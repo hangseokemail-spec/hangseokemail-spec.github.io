@@ -1,0 +1,904 @@
+{
+ "_": "빈 현금흐름 칸을 공시 값으로 채운 목록(2026-12-25). fix.json과 같은 꼴이고 단위는 달러다. [값, 그 값을 알 수 있던 날, \"셈 | 주소\"]. 아직 저울에 넣지 않았다.",
+ "ADP": {
+  "2023-09-30": {
+   "capex": [
+    126300000,
+    "2023-11-02",
+    "PaymentsToAcquireOtherPropertyPlantAndEquipment: 2023-07-01~2023-09-30 석 달 값 + PaymentsToAcquireIntangibleAssets: 2023-07-01~2023-09-30 석 달 값. 설비와 소프트웨어 등 무형자산에 쓴 돈을 더함 | https://data.sec.gov/api/xbrl/companyfacts/CIK0000008670.json 접수번호 0000008670-23-000040"
+   ]
+  },
+  "2023-12-31": {
+   "capex": [
+    133500000,
+    "2024-02-01",
+    "PaymentsToAcquireOtherPropertyPlantAndEquipment: 2023-07-01~2023-12-31 94백만에서 ~2023-09-30 39백만을 뺌 + PaymentsToAcquireIntangibleAssets: 2023-07-01~2023-12-31 166백만에서 ~2023-09-30 87백만을 뺌. 설비와 소프트웨어 등 무형자산에 쓴 돈을 더함 | https://data.sec.gov/api/xbrl/companyfacts/CIK0000008670.json 접수번호 0000008670-24-000007"
+   ]
+  },
+  "2024-03-31": {
+   "capex": [
+    157100000,
+    "2024-05-02",
+    "PaymentsToAcquireOtherPropertyPlantAndEquipment: 2023-07-01~2024-03-31 154백만에서 ~2023-12-31 94백만을 뺌 + PaymentsToAcquireIntangibleAssets: 2023-07-01~2024-03-31 263백만에서 ~2023-12-31 166백만을 뺌. 설비와 소프트웨어 등 무형자산에 쓴 돈을 더함 | https://data.sec.gov/api/xbrl/companyfacts/CIK0000008670.json 접수번호 0000008670-24-000014"
+   ]
+  },
+  "2024-06-30": {
+   "capex": [
+    146500000,
+    "2024-08-07",
+    "PaymentsToAcquireOtherPropertyPlantAndEquipment: 2023-07-01~2024-06-30 208백만에서 ~2024-03-31 154백만을 뺌 + PaymentsToAcquireIntangibleAssets: 2023-07-01~2024-06-30 355백만에서 ~2024-03-31 263백만을 뺌. 설비와 소프트웨어 등 무형자산에 쓴 돈을 더함 | https://data.sec.gov/api/xbrl/companyfacts/CIK0000008670.json 접수번호 0000008670-24-000024"
+   ]
+  },
+  "2024-09-30": {
+   "capex": [
+    139700000,
+    "2024-11-01",
+    "PaymentsToAcquireOtherPropertyPlantAndEquipment: 2024-07-01~2024-09-30 석 달 값 + PaymentsToAcquireIntangibleAssets: 2024-07-01~2024-09-30 석 달 값. 설비와 소프트웨어 등 무형자산에 쓴 돈을 더함 | https://data.sec.gov/api/xbrl/companyfacts/CIK0000008670.json 접수번호 0000008670-24-000030"
+   ]
+  },
+  "2024-12-31": {
+   "capex": [
+    134200000,
+    "2025-01-30",
+    "PaymentsToAcquireOtherPropertyPlantAndEquipment: 2024-07-01~2024-12-31 98백만에서 ~2024-09-30 59백만을 뺌 + PaymentsToAcquireIntangibleAssets: 2024-07-01~2024-12-31 176백만에서 ~2024-09-30 81백만을 뺌. 설비와 소프트웨어 등 무형자산에 쓴 돈을 더함 | https://data.sec.gov/api/xbrl/companyfacts/CIK0000008670.json 접수번호 0000008670-25-000007"
+   ]
+  },
+  "2025-03-31": {
+   "capex": [
+    137500000,
+    "2025-05-01",
+    "PaymentsToAcquireOtherPropertyPlantAndEquipment: 2024-07-01~2025-03-31 135백만에서 ~2024-12-31 98백만을 뺌 + PaymentsToAcquireIntangibleAssets: 2024-07-01~2025-03-31 277백만에서 ~2024-12-31 176백만을 뺌. 설비와 소프트웨어 등 무형자산에 쓴 돈을 더함 | https://data.sec.gov/api/xbrl/companyfacts/CIK0000008670.json 접수번호 0000008670-25-000015"
+   ]
+  },
+  "2025-06-30": {
+   "capex": [
+    135600000,
+    "2025-08-06",
+    "PaymentsToAcquireOtherPropertyPlantAndEquipment: 2024-07-01~2025-06-30 169백만에서 ~2025-03-31 135백만을 뺌 + PaymentsToAcquireIntangibleAssets: 2024-07-01~2025-06-30 378백만에서 ~2025-03-31 277백만을 뺌. 설비와 소프트웨어 등 무형자산에 쓴 돈을 더함 | https://data.sec.gov/api/xbrl/companyfacts/CIK0000008670.json 접수번호 0000008670-25-000037"
+   ]
+  },
+  "2025-09-30": {
+   "capex": [
+    140800000,
+    "2025-10-31",
+    "PaymentsToAcquireOtherPropertyPlantAndEquipment: 2025-07-01~2025-09-30 석 달 값 + PaymentsToAcquireIntangibleAssets: 2025-07-01~2025-09-30 석 달 값. 설비와 소프트웨어 등 무형자산에 쓴 돈을 더함 | https://data.sec.gov/api/xbrl/companyfacts/CIK0000008670.json 접수번호 0000008670-25-000047"
+   ]
+  },
+  "2025-12-31": {
+   "capex": [
+    141500000,
+    "2026-01-29",
+    "PaymentsToAcquireOtherPropertyPlantAndEquipment: 2025-07-01~2025-12-31 73백만에서 ~2025-09-30 47백만을 뺌 + PaymentsToAcquireIntangibleAssets: 2025-07-01~2025-12-31 209백만에서 ~2025-09-30 94백만을 뺌. 설비와 소프트웨어 등 무형자산에 쓴 돈을 더함 | https://data.sec.gov/api/xbrl/companyfacts/CIK0000008670.json 접수번호 0000008670-26-000011"
+   ]
+  },
+  "2026-03-31": {
+   "capex": [
+    193900000,
+    "2026-04-30",
+    "PaymentsToAcquireOtherPropertyPlantAndEquipment: 2025-07-01~2026-03-31 124백만에서 ~2025-12-31 73백만을 뺌 + PaymentsToAcquireIntangibleAssets: 2025-07-01~2026-03-31 352백만에서 ~2025-12-31 209백만을 뺌. 설비와 소프트웨어 등 무형자산에 쓴 돈을 더함 | https://data.sec.gov/api/xbrl/companyfacts/CIK0000008670.json 접수번호 0000008670-26-000022"
+   ]
+  },
+  "2026-06-30": {
+   "capex": [
+    188900000,
+    "2026-08-05",
+    "PaymentsToAcquireOtherPropertyPlantAndEquipment: 2025-07-01~2026-06-30 197백만에서 ~2026-03-31 124백만을 뺌 + PaymentsToAcquireIntangibleAssets: 2025-07-01~2026-06-30 468백만에서 ~2026-03-31 352백만을 뺌. 설비와 소프트웨어 등 무형자산에 쓴 돈을 더함 | https://data.sec.gov/api/xbrl/companyfacts/CIK0000008670.json 접수번호 0000008670-26-000030"
+   ]
+  },
+  "2026-09-30": {
+   "capex": [
+    169800000,
+    "2026-10-30",
+    "PaymentsToAcquireOtherPropertyPlantAndEquipment: 2026-07-01~2026-09-30 석 달 값 + PaymentsToAcquireIntangibleAssets: 2026-07-01~2026-09-30 석 달 값. 설비와 소프트웨어 등 무형자산에 쓴 돈을 더함 | https://data.sec.gov/api/xbrl/companyfacts/CIK0000008670.json 접수번호 0000008670-26-000044"
+   ]
+  }
+ },
+ "CI": {
+  "2023-09-30": {
+   "capex": [
+    403000000,
+    "2023-11-02",
+    "Property and equipment purchases, net. 누계에서 앞 누계를 뺌 | https://s202.q4cdn.com/757723766/files/doc_financials/2023/q3/9ad4ffa8-4cb8-41c2-a7f0-2c4a1f2ae04d.pdf"
+   ]
+  },
+  "2023-12-31": {
+   "capex": [
+    365000000,
+    "2024-02-29",
+    "Property and equipment purchases, net. 누계에서 앞 누계를 뺌 | https://s202.q4cdn.com/757723766/files/doc_financials/2023/q4/CignaGroup_20240229_10-K_21511034.pdf"
+   ]
+  },
+  "2024-03-31": {
+   "capex": [
+    300000000,
+    "2024-05-02",
+    "Property and equipment purchases, net. 누계에서 앞 누계를 뺌 | https://s202.q4cdn.com/757723766/files/doc_financials/2024/q1/b187e927-6c46-4693-b404-efd1f7238c37.pdf"
+   ]
+  },
+  "2024-06-30": {
+   "capex": [
+    370000000,
+    "2024-08-01",
+    "Property and equipment purchases, net. 누계에서 앞 누계를 뺌 | https://s202.q4cdn.com/757723766/files/doc_financials/2024/q2/d9f7fc27-9fc1-454e-8aba-e0ea0b9ee36f.pdf"
+   ]
+  },
+  "2024-09-30": {
+   "capex": [
+    399000000,
+    "2024-10-31",
+    "Property and equipment purchases, net. 누계에서 앞 누계를 뺌 | https://s202.q4cdn.com/757723766/files/doc_financials/2024/q3/CI-10Q-Q3-2024.pdf"
+   ]
+  },
+  "2024-12-31": {
+   "capex": [
+    337000000,
+    "2025-02-27",
+    "Property and equipment purchases, net. 누계에서 앞 누계를 뺌 | https://s202.q4cdn.com/757723766/files/doc_earnings/2024/q4/filing/CI-10K-Q4-2024.pdf"
+   ]
+  },
+  "2025-03-31": {
+   "capex": [
+    327000000,
+    "2025-05-02",
+    "Property and equipment purchases, net. 누계에서 앞 누계를 뺌 | https://s202.q4cdn.com/757723766/files/doc_financials/2025/q1/cee6bcac-23a9-4581-907f-8e6399779699.pdf"
+   ]
+  },
+  "2025-06-30": {
+   "capex": [
+    285000000,
+    "2025-07-31",
+    "Property and equipment purchases, net. 누계에서 앞 누계를 뺌 | https://s202.q4cdn.com/757723766/files/doc_earnings/2025/q2/filing/CI-10Q-Q2-2025.pdf"
+   ]
+  },
+  "2025-09-30": {
+   "capex": [
+    278000000,
+    "2025-10-30",
+    "Property and equipment purchases, net. 누계에서 앞 누계를 뺌 | https://d18rn0p25nwr6d.cloudfront.net/CIK-0001739940/8a9c54d7-c7e7-4117-ad7d-a0b603d41b19.pdf"
+   ]
+  },
+  "2025-12-31": {
+   "capex": [
+    322000000,
+    "2026-02-26",
+    "Property and equipment purchases, net. 누계에서 앞 누계를 뺌 | https://s202.q4cdn.com/757723766/files/doc_earnings/2025/q4/filing/CI-10K-Q4-2025.pdf"
+   ]
+  },
+  "2026-03-31": {
+   "capex": [
+    267000000,
+    "2026-04-30",
+    "Property and equipment purchases, net. 누계에서 앞 누계를 뺌 | https://s202.q4cdn.com/757723766/files/doc_earnings/2026/q1/filing/CI-10Q-Q1-2026.pdf"
+   ]
+  },
+  "2026-06-30": {
+   "capex": [
+    297000000,
+    "2026-07-30",
+    "Property and equipment purchases, net. 누계에서 앞 누계를 뺌 | https://s202.q4cdn.com/757723766/files/doc_earnings/2026/q2/filing/CI-10Q-Q2-2026.pdf"
+   ]
+  },
+  "2026-09-30": {
+   "capex": [
+    278000000,
+    "2026-11-05",
+    "Property and equipment purchases, net. 누계에서 앞 누계를 뺌 | https://s202.q4cdn.com/757723766/files/doc_earnings/2026/q3/filing/CI-10Q-Q3-2026.pdf"
+   ]
+  }
+ },
+ "COST": {
+  "2024-05-12": {
+   "cfo": [
+    2999000000,
+    "2024-06-06",
+    "2023-09-04~2024-05-12 8,381백만에서 ~2024-02-18 5,382백만을 뺌 | https://data.sec.gov/api/xbrl/companyfacts/CIK0000909832.json 접수번호 0000909832-24-000029"
+   ],
+   "capex": [
+    1062000000,
+    "2024-06-06",
+    "PaymentsToAcquirePropertyPlantAndEquipment: 2023-09-04~2024-05-12 3,133백만에서 ~2024-02-18 2,071백만을 뺌 | https://data.sec.gov/api/xbrl/companyfacts/CIK0000909832.json 접수번호 0000909832-24-000029"
+   ]
+  },
+  "2024-09-01": {
+   "cfo": [
+    2958000000,
+    "2024-10-09",
+    "2023-09-04~2024-09-01 11,339백만에서 ~2024-05-12 8,381백만을 뺌 | https://data.sec.gov/api/xbrl/companyfacts/CIK0000909832.json 접수번호 0000909832-24-000049"
+   ],
+   "capex": [
+    1577000000,
+    "2024-10-09",
+    "PaymentsToAcquirePropertyPlantAndEquipment: 2023-09-04~2024-09-01 4,710백만에서 ~2024-05-12 3,133백만을 뺌 | https://data.sec.gov/api/xbrl/companyfacts/CIK0000909832.json 접수번호 0000909832-24-000049"
+   ]
+  },
+  "2025-05-11": {
+   "cfo": [
+    3460000000,
+    "2025-06-05",
+    "2024-09-02~2025-05-11 9,468백만에서 ~2025-02-16 6,008백만을 뺌 | https://data.sec.gov/api/xbrl/companyfacts/CIK0000909832.json 접수번호 0000909832-25-000033"
+   ],
+   "capex": [
+    1131000000,
+    "2025-06-05",
+    "PaymentsToAcquirePropertyPlantAndEquipment: 2024-09-02~2025-05-11 3,532백만에서 ~2025-02-16 2,401백만을 뺌 | https://data.sec.gov/api/xbrl/companyfacts/CIK0000909832.json 접수번호 0000909832-25-000033"
+   ]
+  },
+  "2025-08-31": {
+   "cfo": [
+    3867000000,
+    "2025-10-08",
+    "2024-09-02~2025-08-31 13,335백만에서 ~2025-05-11 9,468백만을 뺌 | https://data.sec.gov/api/xbrl/companyfacts/CIK0000909832.json 접수번호 0000909832-25-000101"
+   ],
+   "capex": [
+    1966000000,
+    "2025-10-08",
+    "PaymentsToAcquirePropertyPlantAndEquipment: 2024-09-02~2025-08-31 5,498백만에서 ~2025-05-11 3,532백만을 뺌 | https://data.sec.gov/api/xbrl/companyfacts/CIK0000909832.json 접수번호 0000909832-25-000101"
+   ]
+  },
+  "2026-05-10": {
+   "cfo": [
+    3449000000,
+    "2026-06-03",
+    "2025-09-01~2026-05-10 11,133백만에서 ~2026-02-15 7,684백만을 뺌 | https://data.sec.gov/api/xbrl/companyfacts/CIK0000909832.json 접수번호 0000909832-26-000051"
+   ],
+   "capex": [
+    1413000000,
+    "2026-06-03",
+    "PaymentsToAcquirePropertyPlantAndEquipment: 2025-09-01~2026-05-10 4,228백만에서 ~2026-02-15 2,815백만을 뺌 | https://data.sec.gov/api/xbrl/companyfacts/CIK0000909832.json 접수번호 0000909832-26-000051"
+   ]
+  },
+  "2026-08-30": {
+   "cfo": [
+    4684000000,
+    "2026-10-07",
+    "2025-09-01~2026-08-30 15,817백만에서 ~2026-05-10 11,133백만을 뺌 | https://data.sec.gov/api/xbrl/companyfacts/CIK0000909832.json 접수번호 0000909832-26-000093"
+   ],
+   "capex": [
+    2207000000,
+    "2026-10-07",
+    "PaymentsToAcquirePropertyPlantAndEquipment: 2025-09-01~2026-08-30 6,435백만에서 ~2026-05-10 4,228백만을 뺌 | https://data.sec.gov/api/xbrl/companyfacts/CIK0000909832.json 접수번호 0000909832-26-000093"
+   ]
+  }
+ },
+ "EOG": {
+  "2023-09-30": {
+   "capex": [
+    1518000000,
+    "2023-11-02",
+    "PaymentsToAcquireOilAndGasPropertyAndEquipment: 2023-01-01~2023-09-30 4,025백만에서 ~2023-06-30 2,646백만을 뺌 + PaymentsToAcquireOtherPropertyPlantAndEquipment: 2023-01-01~2023-09-30 638백만에서 ~2023-06-30 499백만을 뺌. 유전 개발과 그 밖의 설비를 더함. 회사 인수는 뺌 | https://data.sec.gov/api/xbrl/companyfacts/CIK0000821189.json 접수번호 0000821189-23-000051"
+   ]
+  },
+  "2023-12-31": {
+   "capex": [
+    1522000000,
+    "2024-02-22",
+    "PaymentsToAcquireOilAndGasPropertyAndEquipment: 2023-01-01~2023-12-31 5,385백만에서 ~2023-09-30 4,025백만을 뺌 + PaymentsToAcquireOtherPropertyPlantAndEquipment: 2023-01-01~2023-12-31 800백만에서 ~2023-09-30 638백만을 뺌. 유전 개발과 그 밖의 설비를 더함. 회사 인수는 뺌 | https://data.sec.gov/api/xbrl/companyfacts/CIK0000821189.json 접수번호 0000821189-24-000011"
+   ]
+  },
+  "2024-03-31": {
+   "capex": [
+    1835000000,
+    "2024-05-02",
+    "PaymentsToAcquireOilAndGasPropertyAndEquipment: 2024-01-01~2024-03-31 석 달 값 + PaymentsToAcquireOtherPropertyPlantAndEquipment: 2024-01-01~2024-03-31 석 달 값. 유전 개발과 그 밖의 설비를 더함. 회사 인수는 뺌 | https://data.sec.gov/api/xbrl/companyfacts/CIK0000821189.json 접수번호 0000821189-24-000021"
+   ]
+  },
+  "2024-06-30": {
+   "capex": [
+    1670000000,
+    "2024-08-01",
+    "PaymentsToAcquireOilAndGasPropertyAndEquipment: 2024-01-01~2024-06-30 2,842백만에서 ~2024-03-31 1,485백만을 뺌 + PaymentsToAcquireOtherPropertyPlantAndEquipment: 2024-01-01~2024-06-30 663백만에서 ~2024-03-31 350백만을 뺌. 유전 개발과 그 밖의 설비를 더함. 회사 인수는 뺌 | https://data.sec.gov/api/xbrl/companyfacts/CIK0000821189.json 접수번호 0000821189-24-000031"
+   ]
+  },
+  "2024-09-30": {
+   "capex": [
+    1502000000,
+    "2024-11-07",
+    "PaymentsToAcquireOilAndGasPropertyAndEquipment: 2024-01-01~2024-09-30 4,105백만에서 ~2024-06-30 2,842백만을 뺌 + PaymentsToAcquireOtherPropertyPlantAndEquipment: 2024-01-01~2024-09-30 902백만에서 ~2024-06-30 663백만을 뺌. 유전 개발과 그 밖의 설비를 더함. 회사 인수는 뺌 | https://data.sec.gov/api/xbrl/companyfacts/CIK0000821189.json 접수번호 0000821189-24-000049"
+   ]
+  },
+  "2024-12-31": {
+   "capex": [
+    1365000000,
+    "2025-02-27",
+    "PaymentsToAcquireOilAndGasPropertyAndEquipment: 2024-01-01~2024-12-31 5,353백만에서 ~2024-09-30 4,105백만을 뺌 + PaymentsToAcquireOtherPropertyPlantAndEquipment: 2024-01-01~2024-12-31 1,019백만에서 ~2024-09-30 902백만을 뺌. 유전 개발과 그 밖의 설비를 더함. 회사 인수는 뺌 | https://data.sec.gov/api/xbrl/companyfacts/CIK0000821189.json 접수번호 0000821189-25-000011"
+   ]
+  },
+  "2025-03-31": {
+   "capex": [
+    1483000000,
+    "2025-05-01",
+    "PaymentsToAcquireOilAndGasPropertyAndEquipment: 2025-01-01~2025-03-31 석 달 값 + PaymentsToAcquireOtherPropertyPlantAndEquipment: 2025-01-01~2025-03-31 석 달 값. 유전 개발과 그 밖의 설비를 더함. 회사 인수는 뺌 | https://data.sec.gov/api/xbrl/companyfacts/CIK0000821189.json 접수번호 0000821189-25-000022"
+   ]
+  },
+  "2025-06-30": {
+   "capex": [
+    1793000000,
+    "2025-08-07",
+    "PaymentsToAcquireOilAndGasPropertyAndEquipment: 2025-01-01~2025-06-30 3,080백만에서 ~2025-03-31 1,381백만을 뺌 + PaymentsToAcquireOtherPropertyPlantAndEquipment: 2025-01-01~2025-06-30 196백만에서 ~2025-03-31 102백만을 뺌. 유전 개발과 그 밖의 설비를 더함. 회사 인수는 뺌 | https://data.sec.gov/api/xbrl/companyfacts/CIK0000821189.json 접수번호 0000821189-25-000070"
+   ]
+  },
+  "2025-09-30": {
+   "capex": [
+    1663000000,
+    "2025-11-06",
+    "PaymentsToAcquireOilAndGasPropertyAndEquipment: 2025-01-01~2025-09-30 4,572백만에서 ~2025-06-30 3,080백만을 뺌 + PaymentsToAcquireOtherPropertyPlantAndEquipment: 2025-01-01~2025-09-30 367백만에서 ~2025-06-30 196백만을 뺌. 유전 개발과 그 밖의 설비를 더함. 회사 인수는 뺌 | https://data.sec.gov/api/xbrl/companyfacts/CIK0000821189.json 접수번호 0000821189-25-000131"
+   ]
+  },
+  "2025-12-31": {
+   "capex": [
+    1655000000,
+    "2026-02-24",
+    "PaymentsToAcquireOilAndGasPropertyAndEquipment: 2025-01-01~2025-12-31 6,115백만에서 ~2025-09-30 4,572백만을 뺌 + PaymentsToAcquireOtherPropertyPlantAndEquipment: 2025-01-01~2025-12-31 479백만에서 ~2025-09-30 367백만을 뺌. 유전 개발과 그 밖의 설비를 더함. 회사 인수는 뺌 | https://data.sec.gov/api/xbrl/companyfacts/CIK0000821189.json 접수번호 0000821189-26-000054"
+   ]
+  },
+  "2026-03-31": {
+   "capex": [
+    1644000000,
+    "2026-05-05",
+    "PaymentsToAcquireOilAndGasPropertyAndEquipment: 2026-01-01~2026-03-31 석 달 값 + PaymentsToAcquireOtherPropertyPlantAndEquipment: 2026-01-01~2026-03-31 석 달 값. 유전 개발과 그 밖의 설비를 더함. 회사 인수는 뺌 | https://data.sec.gov/api/xbrl/companyfacts/CIK0000821189.json 접수번호 0000821189-26-000104"
+   ]
+  },
+  "2026-06-30": {
+   "capex": [
+    1782000000,
+    "2026-08-04",
+    "PaymentsToAcquireOilAndGasPropertyAndEquipment: 2026-01-01~2026-06-30 3,129백만에서 ~2026-03-31 1,491백만을 뺌 + PaymentsToAcquireOtherPropertyPlantAndEquipment: 2026-01-01~2026-06-30 297백만에서 ~2026-03-31 153백만을 뺌. 유전 개발과 그 밖의 설비를 더함. 회사 인수는 뺌 | https://data.sec.gov/api/xbrl/companyfacts/CIK0000821189.json 접수번호 0000821189-26-000149"
+   ]
+  },
+  "2026-09-30": {
+   "capex": [
+    1597000000,
+    "2026-11-05",
+    "PaymentsToAcquireOilAndGasPropertyAndEquipment: 2026-01-01~2026-09-30 4,605백만에서 ~2026-06-30 3,129백만을 뺌 + PaymentsToAcquireOtherPropertyPlantAndEquipment: 2026-01-01~2026-09-30 418백만에서 ~2026-06-30 297백만을 뺌. 유전 개발과 그 밖의 설비를 더함. 회사 인수는 뺌 | https://data.sec.gov/api/xbrl/companyfacts/CIK0000821189.json 접수번호 0000821189-26-000227"
+   ]
+  }
+ },
+ "FANG": {
+  "2023-09-30": {
+   "capex": [
+    749000000,
+    "2024-11-07",
+    "PaymentsToExploreAndDevelopOilAndGasProperties: 2023-01-01~2023-09-30 2,052백만에서 ~2023-06-30 1,303백만을 뺌. 시추와 완결에 쓴 돈만. 광구를 사들인 돈(PaymentsToAcquireOilAndGasProperty)은 뺌 | https://data.sec.gov/api/xbrl/companyfacts/CIK0001539838.json 접수번호 0001539838-24-000198"
+   ]
+  },
+  "2023-12-31": {
+   "capex": [
+    649000000,
+    "2025-02-26",
+    "PaymentsToExploreAndDevelopOilAndGasProperties: 2023-01-01~2023-12-31 2,701백만에서 ~2023-09-30 2,052백만을 뺌. 시추와 완결에 쓴 돈만. 광구를 사들인 돈(PaymentsToAcquireOilAndGasProperty)은 뺌 | https://data.sec.gov/api/xbrl/companyfacts/CIK0001539838.json 접수번호 0001539838-25-000021"
+   ]
+  },
+  "2024-03-31": {
+   "capex": [
+    609000000,
+    "2025-05-07",
+    "PaymentsToExploreAndDevelopOilAndGasProperties: 2024-01-01~2024-03-31 석 달 값. 시추와 완결에 쓴 돈만. 광구를 사들인 돈(PaymentsToAcquireOilAndGasProperty)은 뺌 | https://data.sec.gov/api/xbrl/companyfacts/CIK0001539838.json 접수번호 0001539838-25-000066"
+   ]
+  },
+  "2024-06-30": {
+   "capex": [
+    637000000,
+    "2025-08-06",
+    "PaymentsToExploreAndDevelopOilAndGasProperties: 2024-01-01~2024-06-30 1,246백만에서 ~2024-03-31 609백만을 뺌. 시추와 완결에 쓴 돈만. 광구를 사들인 돈(PaymentsToAcquireOilAndGasProperty)은 뺌 | https://data.sec.gov/api/xbrl/companyfacts/CIK0001539838.json 접수번호 0001539838-25-000127"
+   ]
+  },
+  "2024-09-30": {
+   "capex": [
+    688000000,
+    "2025-08-06",
+    "PaymentsToExploreAndDevelopOilAndGasProperties: 2024-01-01~2024-09-30 1,934백만에서 ~2024-06-30 1,246백만을 뺌. 시추와 완결에 쓴 돈만. 광구를 사들인 돈(PaymentsToAcquireOilAndGasProperty)은 뺌 | https://data.sec.gov/api/xbrl/companyfacts/CIK0001539838.json 접수번호 0001539838-24-000198"
+   ]
+  },
+  "2024-12-31": {
+   "capex": [
+    933000000,
+    "2025-02-26",
+    "PaymentsToExploreAndDevelopOilAndGasProperties: 2024-01-01~2024-12-31 2,867백만에서 ~2024-09-30 1,934백만을 뺌. 시추와 완결에 쓴 돈만. 광구를 사들인 돈(PaymentsToAcquireOilAndGasProperty)은 뺌 | https://data.sec.gov/api/xbrl/companyfacts/CIK0001539838.json 접수번호 0001539838-25-000021"
+   ]
+  },
+  "2025-03-31": {
+   "capex": [
+    942000000,
+    "2025-05-07",
+    "PaymentsToExploreAndDevelopOilAndGasProperties: 2025-01-01~2025-03-31 석 달 값. 시추와 완결에 쓴 돈만. 광구를 사들인 돈(PaymentsToAcquireOilAndGasProperty)은 뺌 | https://data.sec.gov/api/xbrl/companyfacts/CIK0001539838.json 접수번호 0001539838-25-000066"
+   ]
+  },
+  "2025-06-30": {
+   "capex": [
+    864000000,
+    "2025-08-06",
+    "PaymentsToExploreAndDevelopOilAndGasProperties: 2025-01-01~2025-06-30 1,806백만에서 ~2025-03-31 942백만을 뺌. 시추와 완결에 쓴 돈만. 광구를 사들인 돈(PaymentsToAcquireOilAndGasProperty)은 뺌 | https://data.sec.gov/api/xbrl/companyfacts/CIK0001539838.json 접수번호 0001539838-25-000127"
+   ]
+  },
+  "2025-09-30": {
+   "capex": [
+    774000000,
+    "2025-11-05",
+    "PaymentsToExploreAndDevelopOilAndGasProperties: 2025-01-01~2025-09-30 2,580백만에서 ~2025-06-30 1,806백만을 뺌. 시추와 완결에 쓴 돈만. 광구를 사들인 돈(PaymentsToAcquireOilAndGasProperty)은 뺌 | https://data.sec.gov/api/xbrl/companyfacts/CIK0001539838.json 접수번호 0001539838-25-000147"
+   ]
+  },
+  "2025-12-31": {
+   "capex": [
+    943000000,
+    "2026-02-25",
+    "PaymentsToExploreAndDevelopOilAndGasProperties: 2025-01-01~2025-12-31 3,523백만에서 ~2025-09-30 2,580백만을 뺌. 시추와 완결에 쓴 돈만. 광구를 사들인 돈(PaymentsToAcquireOilAndGasProperty)은 뺌 | https://data.sec.gov/api/xbrl/companyfacts/CIK0001539838.json 접수번호 0001539838-26-000010"
+   ]
+  },
+  "2026-03-31": {
+   "capex": [
+    933000000,
+    "2026-05-06",
+    "PaymentsToExploreAndDevelopOilAndGasProperties: 2026-01-01~2026-03-31 석 달 값. 시추와 완결에 쓴 돈만. 광구를 사들인 돈(PaymentsToAcquireOilAndGasProperty)은 뺌 | https://data.sec.gov/api/xbrl/companyfacts/CIK0001539838.json 접수번호 0001539838-26-000077"
+   ]
+  },
+  "2026-06-30": {
+   "capex": [
+    996000000,
+    "2026-08-05",
+    "PaymentsToExploreAndDevelopOilAndGasProperties: 2026-01-01~2026-06-30 1,929백만에서 ~2026-03-31 933백만을 뺌. 시추와 완결에 쓴 돈만. 광구를 사들인 돈(PaymentsToAcquireOilAndGasProperty)은 뺌 | https://data.sec.gov/api/xbrl/companyfacts/CIK0001539838.json 접수번호 0001539838-26-000142"
+   ]
+  },
+  "2026-09-30": {
+   "capex": [
+    1026000000,
+    "2026-11-04",
+    "PaymentsToExploreAndDevelopOilAndGasProperties: 2026-01-01~2026-09-30 2,955백만에서 ~2026-06-30 1,929백만을 뺌. 시추와 완결에 쓴 돈만. 광구를 사들인 돈(PaymentsToAcquireOilAndGasProperty)은 뺌 | https://data.sec.gov/api/xbrl/companyfacts/CIK0001539838.json 접수번호 0001539838-26-000183"
+   ]
+  }
+ },
+ "FDX": {
+  "2025-11-30": {
+   "cfo": [
+    1951000000,
+    "2025-12-18",
+    "2025-06-01~2025-11-30 3,667백만에서 ~2025-08-31 1,716백만을 뺌 | https://data.sec.gov/api/xbrl/companyfacts/CIK0001048911.json 접수번호 0001048911-25-000078"
+   ]
+  }
+ },
+ "GD": {
+  "2026-07-05": {
+   "cfo": [
+    1880000000,
+    "2026-07-29",
+    "2026-01-01~2026-07-05 4,035백만에서 ~2026-04-05 2,155백만을 뺌 | https://data.sec.gov/api/xbrl/companyfacts/CIK0000040533.json 접수번호 0000040533-26-000032"
+   ]
+  }
+ },
+ "IT": {
+  "2023-09-30": {
+   "capex": [
+    28451000,
+    "2023-11-03",
+    "PaymentsForCapitalImprovements: 2023-01-01~2023-09-30 75백만에서 ~2023-06-30 47백만을 뺌 | https://data.sec.gov/api/xbrl/companyfacts/CIK0000749251.json 접수번호 0000749251-23-000052"
+   ]
+  },
+  "2023-12-31": {
+   "capex": [
+    27979000,
+    "2024-02-15",
+    "PaymentsForCapitalImprovements: 2023-01-01~2023-12-31 103백만에서 ~2023-09-30 75백만을 뺌 | https://data.sec.gov/api/xbrl/companyfacts/CIK0000749251.json 접수번호 0000749251-24-000006"
+   ]
+  },
+  "2024-03-31": {
+   "capex": [
+    22660000,
+    "2024-04-30",
+    "PaymentsForCapitalImprovements: 2024-01-01~2024-03-31 석 달 값 | https://data.sec.gov/api/xbrl/companyfacts/CIK0000749251.json 접수번호 0000749251-24-000024"
+   ]
+  },
+  "2024-06-30": {
+   "capex": [
+    29367000,
+    "2024-07-30",
+    "PaymentsForCapitalImprovements: 2024-01-01~2024-06-30 52백만에서 ~2024-03-31 23백만을 뺌 | https://data.sec.gov/api/xbrl/companyfacts/CIK0000749251.json 접수번호 0000749251-24-000035"
+   ]
+  },
+  "2024-09-30": {
+   "capex": [
+    25769000,
+    "2024-11-05",
+    "PaymentsForCapitalImprovements: 2024-01-01~2024-09-30 78백만에서 ~2024-06-30 52백만을 뺌 | https://data.sec.gov/api/xbrl/companyfacts/CIK0000749251.json 접수번호 0000749251-24-000041"
+   ]
+  },
+  "2024-12-31": {
+   "capex": [
+    23941000,
+    "2025-02-13",
+    "PaymentsForCapitalImprovements: 2024-01-01~2024-12-31 102백만에서 ~2024-09-30 78백만을 뺌 | https://data.sec.gov/api/xbrl/companyfacts/CIK0000749251.json 접수번호 0000749251-25-000008"
+   ]
+  },
+  "2025-03-31": {
+   "capex": [
+    25569000,
+    "2025-05-06",
+    "PaymentsForCapitalImprovements: 2025-01-01~2025-03-31 석 달 값 | https://data.sec.gov/api/xbrl/companyfacts/CIK0000749251.json 접수번호 0000749251-25-000028"
+   ]
+  },
+  "2025-06-30": {
+   "capex": [
+    36248000,
+    "2025-08-05",
+    "PaymentsForCapitalImprovements: 2025-01-01~2025-06-30 62백만에서 ~2025-03-31 26백만을 뺌 | https://data.sec.gov/api/xbrl/companyfacts/CIK0000749251.json 접수번호 0000749251-25-000046"
+   ]
+  },
+  "2025-09-30": {
+   "capex": [
+    29493000,
+    "2025-11-04",
+    "PaymentsForCapitalImprovements: 2025-01-01~2025-09-30 91백만에서 ~2025-06-30 62백만을 뺌 | https://data.sec.gov/api/xbrl/companyfacts/CIK0000749251.json 접수번호 0000749251-25-000082"
+   ]
+  },
+  "2025-12-31": {
+   "capex": [
+    23832000,
+    "2026-02-12",
+    "PaymentsForCapitalImprovements: 2025-01-01~2025-12-31 115백만에서 ~2025-09-30 91백만을 뺌 | https://data.sec.gov/api/xbrl/companyfacts/CIK0000749251.json 접수번호 0000749251-26-000112"
+   ]
+  },
+  "2026-03-31": {
+   "capex": [
+    20423000,
+    "2026-05-05",
+    "PaymentsForCapitalImprovements: 2026-01-01~2026-03-31 석 달 값 | https://data.sec.gov/api/xbrl/companyfacts/CIK0000749251.json 접수번호 0000749251-26-000167"
+   ]
+  },
+  "2026-06-30": {
+   "capex": [
+    19923000,
+    "2026-08-04",
+    "PaymentsForCapitalImprovements: 2026-01-01~2026-06-30 40백만에서 ~2026-03-31 20백만을 뺌 | https://data.sec.gov/api/xbrl/companyfacts/CIK0000749251.json 접수번호 0000749251-26-000245"
+   ]
+  },
+  "2026-09-30": {
+   "capex": [
+    19273000,
+    "2026-11-03",
+    "PaymentsForCapitalImprovements: 2026-01-01~2026-09-30 60백만에서 ~2026-06-30 40백만을 뺌 | https://data.sec.gov/api/xbrl/companyfacts/CIK0000749251.json 접수번호 0000749251-26-000307"
+   ]
+  }
+ },
+ "NEE": {
+  "2023-09-30": {
+   "capex": [
+    5848000000,
+    "2023-10-24",
+    "FPL 설비투자, NEER 발전 등 투자, 그 밖의 설비투자를 더함. 누계 18,784백만에서 앞 누계 12,936백만을 뺌. 핵연료 15백만은 넣지 않음 | https://www.investor.nexteraenergy.com/~/media/Files/N/NEE-IR/news-and-events/events-and-presentations/2023/10-24-23/2023-1024%20NEEQ32023News%20Release%20Final.pdf"
+   ]
+  },
+  "2023-12-31": {
+   "capex": [
+    6144000000,
+    "2024-01-25",
+    "FPL 설비투자, NEER 발전 등 투자, 그 밖의 설비투자를 더함. 누계 24,928백만에서 앞 누계 18,784백만을 뺌. 핵연료 59백만은 넣지 않음 | https://www.investor.nexteraenergy.com/~/media/Files/N/NEE-IR/news-and-events/events-and-presentations/2024/01-25-24/2024-0125%20NEEQ42023News%20Release%20Final.pdf"
+   ]
+  },
+  "2024-03-31": {
+   "capex": [
+    9571000000,
+    "2024-04-23",
+    "FPL 설비투자, NEER 발전 등 투자, 그 밖의 설비투자를 더함. 누계 9,571백만. 핵연료 140백만은 넣지 않음 | https://www.investor.nexteraenergy.com/~/media/Files/N/NEE-IR/news-and-events/events-and-presentations/2024/04-23-24/2024-0423%20NEEQ12024News%20Release%20Final.pdf"
+   ]
+  },
+  "2024-06-30": {
+   "capex": [
+    4818000000,
+    "2024-07-24",
+    "FPL 설비투자, NEER 발전 등 투자, 그 밖의 설비투자를 더함. 누계 14,389백만에서 앞 누계 9,571백만을 뺌. 핵연료 105백만은 넣지 않음 | https://www.investor.nexteraenergy.com/~/media/Files/N/NEE-IR/news-and-events/events-and-presentations/2024/7-24-24/2024-0724%20NEEQ22024News%20Release%20Final.pdf"
+   ]
+  },
+  "2024-09-30": {
+   "capex": [
+    5385000000,
+    "2024-10-23",
+    "FPL 설비투자, NEER 발전 등 투자, 그 밖의 설비투자를 더함. 누계 19,774백만에서 앞 누계 14,389백만을 뺌. 핵연료 89백만은 넣지 않음 | https://www.investor.nexteraenergy.com/~/media/Files/N/NEE-IR/news-and-events/events-and-presentations/2024/10-23-24/2024-1023%20NEEQ32024News%20Release%20vFinal.pdf"
+   ]
+  },
+  "2024-12-31": {
+   "capex": [
+    4556000000,
+    "2025-01-24",
+    "FPL 설비투자, NEER 발전 등 투자, 그 밖의 설비투자를 더함. 누계 24,330백만에서 앞 누계 19,774백만을 뺌. 핵연료 65백만은 넣지 않음 | https://www.investor.nexteraenergy.com/~/media/Files/N/NEE-IR/news-and-events/events-and-presentations/2025/2025-0124%20NEEQ42024News%20Release%20vFinal.pdf"
+   ]
+  },
+  "2025-03-31": {
+   "capex": [
+    7789000000,
+    "2025-04-23",
+    "FPL 설비투자, NEER 발전 등 투자, 그 밖의 설비투자를 더함. 누계 7,789백만. 핵연료 153백만은 넣지 않음 | https://www.investor.nexteraenergy.com/~/media/Files/N/NEE-IR/reports-and-fillings/quarterly-earnings/2025/Q1%202025/NEEQ12025Exhibit%2099.pdf"
+   ]
+  },
+  "2025-06-30": {
+   "capex": [
+    5558000000,
+    "2025-07-23",
+    "FPL 설비투자, NEER 발전 등 투자, 그 밖의 설비투자를 더함. 누계 13,347백만에서 앞 누계 7,789백만을 뺌. 핵연료 126백만은 넣지 않음 | https://www.investor.nexteraenergy.com/~/media/Files/N/NEE-IR/reports-and-fillings/quarterly-earnings/2025/Q2%202025/2025-0723%20NEEQ22025News%20Release%20vFINAL.pdf"
+   ]
+  },
+  "2025-09-30": {
+   "capex": [
+    5670000000,
+    "2025-10-28",
+    "FPL 설비투자, NEER 발전 등 투자, 그 밖의 설비투자를 더함. 누계 19,017백만에서 앞 누계 13,347백만을 뺌. 핵연료 32백만은 넣지 않음 | https://www.investor.nexteraenergy.com/~/media/Files/N/NEE-IR/reports-and-fillings/quarterly-earnings/2025/Q3%202025/2025-1028%20NEEQ32025News%20Release%20vFinal.pdf"
+   ]
+  },
+  "2025-12-31": {
+   "capex": [
+    5036000000,
+    "2026-01-27",
+    "FPL 설비투자, NEER 발전 등 투자, 그 밖의 설비투자를 더함. 누계 24,053백만에서 앞 누계 19,017백만을 뺌. 핵연료 242백만은 넣지 않음 | https://www.investor.nexteraenergy.com/~/media/Files/N/NEE-IR/reports-and-fillings/quarterly-earnings/2025/Q4%202025/2026-0127%20NEEQ42025News%20Release%20vF.pdf"
+   ]
+  },
+  "2026-03-31": {
+   "capex": [
+    10918000000,
+    "2026-04-23",
+    "FPL 설비투자, NEER 발전 등 투자, 그 밖의 설비투자를 더함. 누계 10,918백만. 핵연료 144백만은 넣지 않음 | https://www.investor.nexteraenergy.com/~/media/Files/N/NEE-IR/reports-and-fillings/quarterly-earnings/2026/Q1%202026/2026-0423%20NEEQ12026News%20Release%20vF.pdf"
+   ]
+  },
+  "2026-06-30": {
+   "capex": [
+    8208000000,
+    "2026-07-24",
+    "FPL 설비투자, NEER 발전 등 투자, 그 밖의 설비투자를 더함. 누계 19,126백만에서 앞 누계 10,918백만을 뺌. 핵연료 119백만은 넣지 않음 | https://www.investor.nexteraenergy.com/~/media/Files/N/NEE-IR/reports-and-fillings/quarterly-earnings/2026/Q2%202026/2026-0724%20NEEQ22026News%20Release%20vFINAL.pdf"
+   ]
+  },
+  "2026-09-30": {
+   "capex": [
+    8087000000,
+    "2026-10-21",
+    "FPL 설비투자, NEER 발전 등 투자, 그 밖의 설비투자를 더함. 누계 27,213백만에서 앞 누계 19,126백만을 뺌. 핵연료 78백만은 넣지 않음 | https://www.investor.nexteraenergy.com/~/media/Files/N/NEE-IR/reports-and-fillings/quarterly-earnings/2026/Q3%202026/2026-1021%20NEEQ32026News%20Release%20vFinal.pdf"
+   ]
+  }
+ },
+ "PEP": {
+  "2023-09-09": {
+   "cfo": [
+    5611000000,
+    "2023-10-10",
+    "2023-01-01~2023-09-09 7,630백만에서 ~2023-06-17 2,019백만을 뺌 | https://data.sec.gov/api/xbrl/companyfacts/CIK0000077476.json 접수번호 0000077476-23-000058"
+   ]
+  },
+  "2023-12-30": {
+   "cfo": [
+    5812000000,
+    "2024-02-09",
+    "2023-01-01~2023-12-30 13,442백만에서 ~2023-09-09 7,630백만을 뺌 | https://data.sec.gov/api/xbrl/companyfacts/CIK0000077476.json 접수번호 0000077476-24-000008"
+   ]
+  },
+  "2024-09-07": {
+   "cfo": [
+    4905000000,
+    "2024-10-08",
+    "2023-12-31~2024-09-07 6,220백만에서 ~2024-06-15 1,315백만을 뺌 | https://data.sec.gov/api/xbrl/companyfacts/CIK0000077476.json 접수번호 0000077476-24-000052"
+   ]
+  },
+  "2024-12-28": {
+   "cfo": [
+    6287000000,
+    "2025-02-04",
+    "2023-12-31~2024-12-28 12,507백만에서 ~2024-09-07 6,220백만을 뺌 | https://data.sec.gov/api/xbrl/companyfacts/CIK0000077476.json 접수번호 0000077476-25-000007"
+   ]
+  },
+  "2025-09-06": {
+   "cfo": [
+    4472000000,
+    "2025-10-09",
+    "2024-12-29~2025-09-06 5,468백만에서 ~2025-06-14 996백만을 뺌 | https://data.sec.gov/api/xbrl/companyfacts/CIK0000077476.json 접수번호 0000077476-25-000053"
+   ]
+  },
+  "2025-12-27": {
+   "cfo": [
+    6619000000,
+    "2026-02-03",
+    "2024-12-29~2025-12-27 12,087백만에서 ~2025-09-06 5,468백만을 뺌 | https://data.sec.gov/api/xbrl/companyfacts/CIK0000077476.json 접수번호 0000077476-26-000007"
+   ]
+  },
+  "2026-09-05": {
+   "cfo": [
+    5585000000,
+    "2026-10-08",
+    "2025-12-28~2026-09-05 7,950백만에서 ~2026-06-13 2,365백만을 뺌 | https://data.sec.gov/api/xbrl/companyfacts/CIK0000077476.json 접수번호 0000077476-26-000048"
+   ]
+  }
+ },
+ "PSX": {
+  "2023-09-30": {
+   "capex": [
+    592000000,
+    "2024-10-29",
+    "처음 공시한 855백만에서 회사 인수 263백만을 뺌. 2024년 3분기부터 인수를 뺀 기준으로 바뀌어 뒤 분기와 맞춘 값이고, 회사가 이 숫자를 직접 공시하지는 않음 | https://s22.q4cdn.com/128149789/files/doc_financials/2023/q3/3Q-2023-PSX-USQ_Transcript_2023-10-27.pdf"
+   ]
+  },
+  "2023-12-31": {
+   "capex": [
+    634000000,
+    "2024-01-31",
+    "Capital expenditures and investments, 석 달 값. 회사 인수는 뺌 | https://s22.q4cdn.com/128149789/files/doc_financials/2023/q4/Phillips-66-4Q-2023-Earnings-Release.pdf"
+   ]
+  },
+  "2024-03-31": {
+   "capex": [
+    628000000,
+    "2024-04-26",
+    "Capital expenditures and investments, 석 달 값. 회사 인수는 뺌 | https://s22.q4cdn.com/128149789/files/doc_financials/2024/q1/Phillips-66-1Q-24-Earnings-Release-FINAL.pdf"
+   ]
+  },
+  "2024-06-30": {
+   "capex": [
+    367000000,
+    "2024-07-30",
+    "Capital expenditures and investments, 석 달 값. 회사 인수는 뺌 | https://s22.q4cdn.com/128149789/files/doc_financials/2025/sr/4Q25-PSX-Supplemental-Information-Final.pdf"
+   ]
+  },
+  "2024-09-30": {
+   "capex": [
+    358000000,
+    "2024-10-29",
+    "Capital expenditures and investments, 석 달 값. 회사 인수는 뺌 | https://s22.q4cdn.com/128149789/files/doc_financials/2024/q3/Phillips-66-Third-Quarter-2024-Earnings-Release.pdf"
+   ]
+  },
+  "2024-12-31": {
+   "capex": [
+    506000000,
+    "2025-01-31",
+    "Capital expenditures and investments, 석 달 값. 회사 인수는 뺌 | https://s22.q4cdn.com/128149789/files/doc_financials/2024/q4/Phillips-66-4Q24-Earnings-RELEASE-Jan-31-FINAL.pdf"
+   ]
+  },
+  "2025-03-31": {
+   "capex": [
+    423000000,
+    "2025-04-25",
+    "Capital expenditures and investments, 석 달 값. 회사 인수는 뺌 | https://s22.q4cdn.com/128149789/files/doc_financials/2025/sr/4Q25-PSX-Supplemental-Information-Final.pdf"
+   ]
+  },
+  "2025-06-30": {
+   "capex": [
+    587000000,
+    "2025-07-25",
+    "Capital expenditures and investments, 석 달 값. 회사 인수는 뺌 | https://s22.q4cdn.com/128149789/files/doc_financials/2025/q2/PSX-2Q-25-Earnings-Release-FINAL.pdf"
+   ]
+  },
+  "2025-09-30": {
+   "capex": [
+    541000000,
+    "2025-10-29",
+    "Capital expenditures and investments, 석 달 값. 회사 인수는 뺌 | https://s22.q4cdn.com/128149789/files/doc_financials/2025/sr/4Q25-PSX-Supplemental-Information-Final.pdf"
+   ]
+  },
+  "2025-12-31": {
+   "capex": [
+    682000000,
+    "2026-02-04",
+    "Capital expenditures and investments, 석 달 값. 회사 인수는 뺌 | https://s22.q4cdn.com/128149789/files/doc_financials/2025/sr/4Q25-PSX-Supplemental-Information-Final.pdf"
+   ]
+  },
+  "2026-03-31": {
+   "capex": [
+    582000000,
+    "2026-04-29",
+    "Capital expenditures and investments, 석 달 값. 회사 인수는 뺌 | https://s22.q4cdn.com/128149789/files/doc_financials/2026/sr/1Q26-Supplemental-FINAL.pdf"
+   ]
+  },
+  "2026-06-30": {
+   "capex": [
+    726000000,
+    "2026-08-05",
+    "Capital expenditures and investments, 석 달 값. 회사 인수는 뺌 | https://s22.q4cdn.com/128149789/files/doc_financials/2026/q2/Phillips-66-2Q-2026-Earnings-Release.pdf"
+   ]
+  },
+  "2026-09-30": {
+   "capex": [
+    680000000,
+    "2026-10-28",
+    "Capital expenditures and investments, 석 달 값. 회사 인수는 뺌 | https://finviz.com/news/409844/phillips-66-reports-third-quarter-results-delivers-98-refining-utilization-and-strong-midstream-volumes"
+   ]
+  }
+ },
+ "SNA": {
+  "2023-09-30": {
+   "capex": [
+    25100000,
+    "2023-10-19",
+    "PaymentsForCapitalImprovements: 2023-01-01~2023-09-30 74백만에서 ~2023-07-01 49백만을 뺌 | https://data.sec.gov/api/xbrl/companyfacts/CIK0000091440.json 접수번호 0000091440-23-000033"
+   ]
+  },
+  "2023-12-30": {
+   "capex": [
+    21100000,
+    "2024-02-16",
+    "PaymentsForCapitalImprovements: 2023-01-01~2023-12-30 95백만에서 ~2023-09-30 74백만을 뺌 | https://data.sec.gov/api/xbrl/companyfacts/CIK0000091440.json 접수번호 0000091440-24-000005"
+   ]
+  },
+  "2024-03-30": {
+   "capex": [
+    21800000,
+    "2024-04-18",
+    "PaymentsForCapitalImprovements: 2023-12-31~2024-03-30 석 달 값 | https://data.sec.gov/api/xbrl/companyfacts/CIK0000091440.json 접수번호 0000091440-24-000029"
+   ]
+  },
+  "2024-06-29": {
+   "capex": [
+    23200000,
+    "2024-07-18",
+    "PaymentsForCapitalImprovements: 2023-12-31~2024-06-29 45백만에서 ~2024-03-30 22백만을 뺌 | https://data.sec.gov/api/xbrl/companyfacts/CIK0000091440.json 접수번호 0000091440-24-000051"
+   ]
+  },
+  "2024-09-28": {
+   "capex": [
+    20400000,
+    "2024-10-17",
+    "PaymentsForCapitalImprovements: 2023-12-31~2024-09-28 65백만에서 ~2024-06-29 45백만을 뺌 | https://data.sec.gov/api/xbrl/companyfacts/CIK0000091440.json 접수번호 0000091440-24-000062"
+   ]
+  },
+  "2024-12-28": {
+   "capex": [
+    18100000,
+    "2025-02-13",
+    "PaymentsForCapitalImprovements: 2023-12-31~2024-12-28 84백만에서 ~2024-09-28 65백만을 뺌 | https://data.sec.gov/api/xbrl/companyfacts/CIK0000091440.json 접수번호 0000091440-25-000010"
+   ]
+  },
+  "2025-03-29": {
+   "capex": [
+    22900000,
+    "2025-04-17",
+    "PaymentsForCapitalImprovements: 2024-12-29~2025-03-29 석 달 값 | https://data.sec.gov/api/xbrl/companyfacts/CIK0000091440.json 접수번호 0000091440-25-000031"
+   ]
+  },
+  "2025-06-28": {
+   "capex": [
+    19700000,
+    "2025-07-17",
+    "PaymentsForCapitalImprovements: 2024-12-29~2025-06-28 43백만에서 ~2025-03-29 23백만을 뺌 | https://data.sec.gov/api/xbrl/companyfacts/CIK0000091440.json 접수번호 0000091440-25-000064"
+   ]
+  },
+  "2025-09-27": {
+   "capex": [
+    19900000,
+    "2025-10-16",
+    "PaymentsForCapitalImprovements: 2024-12-29~2025-09-27 62백만에서 ~2025-06-28 43백만을 뺌 | https://data.sec.gov/api/xbrl/companyfacts/CIK0000091440.json 접수번호 0000091440-25-000081"
+   ]
+  },
+  "2026-01-03": {
+   "capex": [
+    13500000,
+    "2026-02-12",
+    "PaymentsForCapitalImprovements: 2024-12-29~2026-01-03 76백만에서 ~2025-09-27 62백만을 뺌 | https://data.sec.gov/api/xbrl/companyfacts/CIK0000091440.json 접수번호 0000091440-26-000045"
+   ]
+  },
+  "2026-04-04": {
+   "capex": [
+    21200000,
+    "2026-04-23",
+    "PaymentsForCapitalImprovements: 2026-01-04~2026-04-04 석 달 값 | https://data.sec.gov/api/xbrl/companyfacts/CIK0000091440.json 접수번호 0000091440-26-000109"
+   ]
+  },
+  "2026-07-04": {
+   "capex": [
+    23100000,
+    "2026-07-23",
+    "PaymentsForCapitalImprovements: 2026-01-04~2026-07-04 44백만에서 ~2026-04-04 21백만을 뺌 | https://data.sec.gov/api/xbrl/companyfacts/CIK0000091440.json 접수번호 0000091440-26-000144"
+   ]
+  },
+  "2026-10-03": {
+   "capex": [
+    24700000,
+    "2026-10-22",
+    "PaymentsForCapitalImprovements: 2026-01-04~2026-10-03 69백만에서 ~2026-07-04 44백만을 뺌 | https://data.sec.gov/api/xbrl/companyfacts/CIK0000091440.json 접수번호 0000091440-26-000172"
+   ]
+  }
+ },
+ "XOM": {
+  "2026-06-30": {
+   "cfo": [
+    23555000000,
+    "2026-07-31",
+    "상반기 누계 32,260백만에서 1분기 8,705백만을 뺌. 발표문의 석 달 값과 같음 | https://investor.exxonmobil.com/sec-filings/all-sec-filings/content/0002115436-26-000006/livef8k2q26991.htm , 새 SEC 번호 CIK0002115436"
+   ],
+   "capex": [
+    6527000000,
+    "2026-07-31",
+    "Additions to property, plant and equipment. 상반기 누계 12,997백만에서 1분기 6,470백만을 뺌 | https://investor.exxonmobil.com/sec-filings/all-sec-filings/content/0002115436-26-000006/livef8k2q26991.htm"
+   ]
+  }
+ }
+}
