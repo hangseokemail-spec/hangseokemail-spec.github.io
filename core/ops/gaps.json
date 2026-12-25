@@ -1,12 +1,12 @@
 {
  "_설명": "core/tools/gaps.py가 만든 빈 칸·낡은 칸 표(O-hq-빈칸채우기). 값·보유는 쓰지 않음. blocked는 원천이 없거나 키가 막힌 칸(손으로 덧붙임 — gaps.py가 지우지 않음).",
- "made_at": "2026-12-24T23:44+09:00",
+ "made_at": "2026-12-26T00:57+09:00",
  "root": "/srv/seoks",
  "summary": {
   "top100": {
-   "빈 값": 87,
+   "빈 값": 86,
    "칸별": {
-    "na": 60,
+    "na": 59,
     "blocked": 24,
     "open": 3
    }
@@ -39,7 +39,7 @@
    "빈 값 90개": 1,
    "빈 값 87개": 1,
    "빈 값 17개": 2,
-   "빈 값 29개": 2,
+   "빈 값 29개": 3,
    "빈 값 15개": 7,
    "빈 값 5개": 5,
    "빈 값 18개": 2,
@@ -82,11 +82,10 @@
    "빈 값 7개": 3,
    "빈 값 4개": 3,
    "빈 값 26개": 1,
-   "빈 값 25개": 1,
    "칸별": {
     "na": 5088,
-    "blocked": 1263,
-    "open": 261
+    "blocked": 1257,
+    "open": 271
    }
   },
   "brief": {
@@ -572,6 +571,15 @@
   {
    "app": "top100",
    "file": "top100/data/top100.json",
+   "field": "dy",
+   "ticker": "NFLX",
+   "why": "빈 값",
+   "kind": "na",
+   "kind_why": "무배당(Finviz·공동 풀 모두 배당 없음)"
+  },
+  {
+   "app": "top100",
+   "file": "top100/data/top100.json",
    "field": "eve",
    "ticker": "HSBC",
    "why": "빈 값",
@@ -586,15 +594,6 @@
    "why": "빈 값",
    "kind": "na",
    "kind_why": "금융·보험업 — 매출총이익·EV/EBITDA를 쓰지 않음"
-  },
-  {
-   "app": "top100",
-   "file": "top100/data/top100.json",
-   "field": "dy",
-   "ticker": "NFLX",
-   "why": "빈 값",
-   "kind": "na",
-   "kind_why": "무배당(Finviz·공동 풀 모두 배당 없음)"
   },
   {
    "app": "top100",
@@ -734,20 +733,20 @@
   {
    "app": "top100",
    "file": "top100/data/top100.json",
-   "field": "roe",
-   "ticker": "MCD",
-   "why": "빈 값",
-   "kind": "na",
-   "kind_why": "자기자본 음수 추정(Finviz·풀 모두 ROE를 비움)"
-  },
-  {
-   "app": "top100",
-   "file": "top100/data/top100.json",
    "field": "pe",
    "ticker": "GILD",
    "why": "빈 값",
    "kind": "na",
    "kind_why": "적자(EPS≤0) — PER 없음"
+  },
+  {
+   "app": "top100",
+   "file": "top100/data/top100.json",
+   "field": "roe",
+   "ticker": "MCD",
+   "why": "빈 값",
+   "kind": "na",
+   "kind_why": "자기자본 음수 추정(Finviz·풀 모두 ROE를 비움)"
   },
   {
    "app": "top100",
@@ -797,15 +796,6 @@
   {
    "app": "top100",
    "file": "top100/data/top100.json",
-   "field": "exch",
-   "ticker": "NVO",
-   "why": "빈 값",
-   "kind": "open",
-   "kind_why": "Finviz 빈 값 — 원인 미확인"
-  },
-  {
-   "app": "top100",
-   "file": "top100/data/top100.json",
    "field": "eve",
    "ticker": "TD",
    "why": "빈 값",
@@ -829,6 +819,15 @@
    "why": "빈 값",
    "kind": "blocked",
    "kind_why": "직원 수 원천 없음(Finviz·풀 빈 값, 해외 상장사) — 제미나이가 원문 주소를 찾고 숫자는 원문 확인 뒤"
+  },
+  {
+   "app": "top100",
+   "file": "top100/data/top100.json",
+   "field": "exch",
+   "ticker": "NVO",
+   "why": "빈 값",
+   "kind": "open",
+   "kind_why": "Finviz 빈 값 — 원인 미확인"
   },
   {
    "app": "top100",
@@ -879,19 +878,10 @@
    "app": "top100",
    "file": "top100/data/top100.json",
    "field": "exch",
-   "ticker": "ISRG",
+   "ticker": "PFE",
    "why": "빈 값",
    "kind": "open",
    "kind_why": "Finviz 빈 값 — 원인 미확인"
-  },
-  {
-   "app": "top100",
-   "file": "top100/data/top100.json",
-   "field": "dy",
-   "ticker": "ISRG",
-   "why": "빈 값",
-   "kind": "na",
-   "kind_why": "무배당(Finviz·공동 풀 모두 배당 없음)"
   },
   {
    "app": "guru13f",
@@ -1512,8 +1502,8 @@
    "ticker": "fairfax",
    "why": "빈 값 87개",
    "kinds": {
-    "blocked": 78,
-    "open": 9
+    "blocked": 72,
+    "open": 15
    }
   },
   {
@@ -3812,9 +3802,9 @@
    "file": "guru13f/data/stats.json",
    "field": "dropped[].buys[][]",
    "ticker": "",
-   "why": "빈 값 26개",
+   "why": "빈 값 29개",
    "kinds": {
-    "open": 26
+    "open": 29
    }
   },
   {
@@ -3822,9 +3812,9 @@
    "file": "guru13f/data/stats.json",
    "field": "dropped[].sells[][]",
    "ticker": "",
-   "why": "빈 값 25개",
+   "why": "빈 값 26개",
    "kinds": {
-    "open": 25
+    "open": 26
    }
   },
   {
