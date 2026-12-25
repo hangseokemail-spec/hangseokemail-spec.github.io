@@ -18078,6 +18078,33 @@
     "message": "자료 기준일 점검 {kst_hm}(서버 fresh-map)"
    },
    "note": "12/25 석스님 \"데이터 신선도 생명이야\"·\"문제 생기는 부분을 금융앱 노선도에 실시간으로 표기하라고 해.. 나도 즉시즉시 보고 처리하게\": 노선도 28자리마다 화면 자료의 마지막 기준일·나이·작업 마지막 성공·멈춤 칸을 보고(core/ops/fresh_map.py) 다른 감시(seat-lag·app-fresh·copy-check) 문제와 함께 노선도 health.json(items·issues·done, 노선도 스레드와 맞춘 형식)에 5분마다 씀. 공개 core/ops/fresh_map.json은 바뀌었거나 3시간마다. 읽기만, 몇 초"
+  },
+  {
+   "name": "pw-mirror-1225",
+   "cmd": [
+    "python3 \"$RUNNER_HUB/core/home/pool_sync.py\" pw-mirror --ver 1.63.0"
+   ],
+   "timeout_min": 20,
+   "mem_mb": 60,
+   "mem_src": "1MB씩 흘려 씀",
+   "late_ok_min": 600,
+   "watch": [
+    {
+     "repo": "hangseokemail-spec.github.io",
+     "paths": [
+      "core/runner/kick/pw-mirror-1225.txt"
+     ]
+    }
+   ],
+   "lane": "quick",
+   "env": [
+    "GITHUB_TOKEN"
+   ],
+   "stay_server": "집 회선이 받지 못하는 엔진 묶음을 서버가 받아 줌",
+   "where": "server",
+   "heavy": false,
+   "priority": 8,
+   "note": "한 번짜리(12/25): 집 PC 화면 검사가 webkit 묶음을 MS CDN에서 10분 넘게 못 받음 → 서버가 공식 CDN에서 받아 장부 릴리스 'pool'에 pw-* 첨부(sha256). 집은 gate_home.from_mirror로 씀. 돌면 지움(판이 바뀌면 다시 등록)"
   }
  ],
  "server": {
