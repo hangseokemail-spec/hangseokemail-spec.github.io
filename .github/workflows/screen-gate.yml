@@ -36,7 +36,7 @@ on:
   schedule:
     - cron: "7,22,37,52 * * * *"   # 줍기: 집 PC가 맡았다가 꺼졌거나 끝까지 재지 못한 앱만. 없으면 1분 안에 끝난다
     #   GitHub 예약은 바쁜 낮에 몇 시간씩 빠진다(12/25 오후 한 번도 안 돎). 그래서 집 PC가 시간을 넘겨 포기하면 그 회차를 실패로 올리고,
-    #   다음 main 푸시의 plan이 곧바로 깃허브에서 잰다(turn.home). 줍기는 덤이다
+    #   다음 main 푸시의 plan이 곧바로 깃허브에서 잰다(turn.home). 예약이 빠진 동안은 배포 작업(deploy-site.yml)이 turn.py nudge로 줍기를 깨운다
     - cron: "10 0 * * *"    # 09:10 KST 아침 자료가 나간 뒤
     - cron: "20 11 * * *"   # 20:20 KST 저녁 자료가 나간 뒤
   workflow_dispatch:
@@ -46,6 +46,9 @@ on:
         default: "yes"
       allow:
         description: "급한 고침: 검사 없이 내보낼 앱 이름(pb, ta, fund, regime, brief)"
+        default: ""
+      rescue:
+        description: "아무도 재지 않은 앱만 줍기(yes). 배포 작업이 스스로 부른다(turn.py nudge)"
         default: ""
       why:
         description: "급한 까닭(allow를 쓸 때 꼭)"
@@ -58,16 +61,16 @@ permissions:
   statuses: read      # 집 PC가 남긴 PR 검사 상태(screen-gate/home)
 concurrency:
   # 줍기는 푸시와 한 줄로 선다(같은 앱을 둘이 재지 않게)
-  group: screen-gate-${{ github.event_name == 'pull_request' && github.ref || github.event.schedule == '7,22,37,52 * * * *' && 'push' || github.event_name }}
+  group: screen-gate-${{ github.event_name == 'pull_request' && github.ref || (github.event.schedule == '7,22,37,52 * * * *' || inputs.rescue == 'yes') && 'push' || github.event_name }}
   # main의 검사는 끝까지 둔다. 푸시가 잦은 시간에 서로 끊으면 아무 앱도 통과 표를 받지 못한다(2026-12-25 08:46~09:00에 네 번 끊김)
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 env:
-  RESCUE: ${{ github.event.schedule == '7,22,37,52 * * * *' }}
-  WATCH: ${{ github.event_name == 'schedule' && github.event.schedule != '7,22,37,52 * * * *' || (github.event_name == 'workflow_dispatch' && inputs.allow == '') }}
+  RESCUE: ${{ github.event.schedule == '7,22,37,52 * * * *' || inputs.rescue == 'yes' }}
+  WATCH: ${{ github.event_name == 'schedule' && github.event.schedule != '7,22,37,52 * * * *' || (github.event_name == 'workflow_dispatch' && inputs.allow == '' && inputs.rescue != 'yes') }}
 jobs:
   plan:
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 15
     outputs:
       apps: ${{ steps.p.outputs.apps }}
       watch: ${{ steps.p.outputs.watch }}

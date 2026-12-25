@@ -271,6 +271,27 @@ def test_same_value():
     assert abs(got - (sum(x < raw[-1] for x in raw[:-1]) / len(raw[:-1]))) < .01
 
 
+
+def test_heard():
+    """여섯 앱 몫을 한 번에 받고, 쓴 것만 그대로 나머지는 안씀으로 답한다. 받지 않은 것을 적으면 아무것도 남기지 않는다"""
+    import tempfile
+    from unittest import mock
+    import heard as H
+    t = '2026-12-25T15:00:00+09:00'
+    it = [{'id': f'rep{i}', 'from': 'reports', 'rev': 1, 'kind': '리포트', 'about': '업종', 'on': ['x'], 'line': f'내용 {i}', 'day': '2026-12-25'} for i in (1, 2)]
+    with tempfile.TemporaryDirectory() as L, mock.patch.object(H.lane, 'items', lambda *a, **k: it), mock.patch.object(H.lane, 'matched', lambda *a: True):
+        os.mkdir(os.path.join(L, 'wealth'))
+        got = H.read(L, t)
+        assert len(got) == 2 and got[0]['apps'] == H.APPS and len(H.APPS) == 6
+        for bad in ({'name': 'reports/none', 'app': 'wind', 'did': '참고', 'why': 'x'}, {'name': 'reports/rep1', 'app': 'wind', 'did': '반영', 'why': 'x'}):
+            try:
+                H.done(L, [bad], t)
+                raise SystemExit('막지 못함')
+            except ValueError:
+                assert not H.lane.log(L, 'wind', 'used')
+        assert H.done(L, [{'name': 'reports/rep1', 'app': 'wind', 'did': '참고', 'why': '떠올림'}], t) == 12 and H.done(L, [], t) == 0
+
+
 if __name__ == '__main__':
     for k, f in list(globals().items()):
         if k.startswith('test_'):

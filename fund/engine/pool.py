@@ -91,7 +91,7 @@ def rows(t, asof=None, fix=True):
         if fix: _same(t, R, asof)
         _annual_fix(R); _fixed(t, R, asof); R = [r for r in R if asof is None or r['filed'] <= asof]
         while R and R[-1].get('gap'): R.pop()
-        _capex_real(t, R); _capex_fill(R); _oneoff(R); return R
+        _cash(t, R, asof); _capex_real(t, R); _capex_fill(R); _impair(t, R, asof); _oneoff(R); return R
     f = fund()['t'].get(t)
     if not f: return []
     R = []
@@ -129,10 +129,29 @@ def rows(t, asof=None, fix=True):
     if fix: _same(t, R, asof)
     _annual_fix(R); _fixed(t, R, asof); R = [r for r in R if asof is None or r['filed'] <= asof]
     while R and R[-1].get('gap'): R.pop()
-    _capex_real(t, R); _capex_fill(R); _oneoff(R)
+    _cash(t, R, asof); _capex_real(t, R); _capex_fill(R); _impair(t, R, asof); _oneoff(R)
     return R
 
 AUTO = (1 / 10, 1 / 8, 1 / 5, 1 / 4, 1 / 3, 1 / 2, 2, 3, 4, 5, 6, 7, 8, 10, 15, 20, 25, 30, 50)
+
+_J = lambda n: {k: v for k, v in json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), n))).items() if k[0] != '_'}
+CASH, IMPAIR = _J('fix_cash.json'), _J('impair.json')
+
+def _cash(t, R, asof=None):
+    """SEC 묶음 자료에서 빈 현금흐름 칸을 공시 값으로 채운다(fix_cash.json). 이미 값이 있는 칸은 건드리지 않는다."""
+    for r in R:
+        for c, x in CASH.get(t, {}).get(r['end'], {}).items():
+            if r[c] is None and (asof is None or asof >= x[1]): r[c] = float(x[0])
+
+def _impair(t, R, asof=None):
+    """공시로 확인한 영업권과 무형자산의 손상차손(impair.json). 어림(_oneoff)으로 평소 이익률을 짐작하지 않고 그 금액만 되돌린다.
+    세 해 동안 매출의 1%가 넘는 손상이 여섯 분기 이상 되풀이된 회사(화이자)는 평소의 비용으로 보고 되돌리지 않는다. 작은 손상 하나로 셈이 뒤집히지 않게 금액도 함께 본다. 인수한 연구개발비도 되돌리지 않으며, 그것이 섞인 분기는 어림에 맡긴다."""
+    X = {q: x for q, x in IMPAIR.get(t, {}).items() if any(x.get(k) for k in ('gw', 'ia', 'oi')) and not x.get('rd') and (asof is None or asof >= x['filed'])}
+    big = [r for r in R[-12:] if r['rev'] and (x := X.get(r['end'])) and x.get('gw', 0) + x.get('ia', 0) > .01 * r['rev']]
+    if len(big) >= 6: return
+    for r in R:
+        x = X.get(r['end'])
+        if x: r['imp'] = dict(oi=x['oi'], ni=x['ni']) if 'oi' in x else dict(oi=x.get('gw', 0) + x.get('ia', 0), ni=x.get('gw', 0) + .79 * x.get('ia', 0))   # 영업권은 세금을 줄여 주지 않고, 무형자산은 세율 21%로 본다
 
 def _capex_real(t, R):
     import capex; capex.fill(t, R)
@@ -194,18 +213,24 @@ def _annual_fix(R):
                 if R[i][c] is not None and None not in w and (c == 'rev' or abs(R[i][c]) > 1.8 * max(abs(x) for x in w)): R[i][c] -= sum(w)
             R[i]['fixed'] = True
 
+GUESS = True   # engine.py가 어림 없이도 같은 답인지 볼 때만 잠시 끈다
 def _oneoff(R):
     """한 분기만 이익률이 크게 튄 경우(인수한 연구개발비 상각, 사업 매각 이익 등) 평소 이익률로 바꾼 값을 따로 둔다. 원래 값은 그대로 남긴다.
     해마다 같은 분기에 튀는 계절성(예: 인튜이트 세금 철)이나 몇 분기 이어지는 변화는 일회성으로 보지 않는다."""
     for c in ('oi', 'ni'):
-        M = [r[c] / r['rev'] if r[c] is not None and r['rev'] and r['rev'] > 0 else None for r in R]
+        V = [None if r[c] is None else r[c] + (r.get('imp') or {}).get(c, 0) for r in R]; M = [v / r['rev'] if v is not None and r['rev'] and r['rev'] > 0 else None for v, r in zip(V, R)]
         for i, r in enumerate(R):
-            r[c + '_a'] = r[c]
+            r[c + '_a'] = V[i]
+            if r.get('imp') and r[c] is not None:   # 금액을 아는 분기는 그만큼만 되돌리고 더 다듬지 않는다
+                if r['imp'][c] > .1 * max(abs(V[i]), 1): r.setdefault('odd', {})[c] = -r['imp'][c]   # 매출이 아니라 그 분기의 평소 이익에 견준다
+                continue
             h = [R[k][c + '_a'] / R[k]['rev'] for k in range(max(0, i - 12), i) if M[k] is not None]
             if M[i] is None or len(h) < 6: continue
             m = st.median(h); mad = st.median(abs(x - m) for x in h); d = M[i] - m
             near = [M[k] - m for k in (i - 1, i + 1, i - 4) if 0 <= k < len(R) and M[k] is not None]
-            if abs(d) > max(.15, 6 * mad) and not any(x * d > 0 and abs(x) > .35 * abs(d) for x in near): r[c + '_a'] = m * r['rev']; r.setdefault('odd', {})[c] = r[c] - m * r['rev']
+            if abs(d) > max(.15, 6 * mad) and not any(x * d > 0 and abs(x) > .35 * abs(d) for x in near):
+                r.setdefault('odd', {})[c] = r[c] - m * r['rev']; r.setdefault('guess', set()).add(c + '_a')
+                if GUESS: r[c + '_a'] = m * r['rev']
 
 def _confirm(raw, i, f, ref):
     v = [raw[k] * f for k in range(max(0, i - 3), i + 1) if raw[k]]

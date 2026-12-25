@@ -134,6 +134,22 @@ assert S.verdict(x(), {'ta': c(100)['ta'] | {'feed_off': ['SPY']}}, {})[0] == 'p
 p = S.patch_of([row(d, 2000.0) for d in W], got({d: 2000.01 for d in W}), W)
 assert all(x[0] != 1 and near(x[0], 1.000005) for x in p.values())
 assert S.patch_of([row(d, 354.070007) for d in W], got({d: 354.07 for d in W}), W)[W[0]][0] == 1
+assert S.patch_of([row(d, 200000.0) for d in W], got({d: 200000.01 for d in W}), W)[W[0]][0] != 1      # 큰 값도 32비트로 갈리면 다른 값
+# 기준 2,000에 앱 1,999.98은 반올림으로 설명되지 않는다. 설명되는 차이면 앱이 읽은 값에 곱해 예비 종가가 정확히 나온다
+B = {'_base': {'A': [row(d, 2000.0) for d in W]}, 'A': S.patch_of([row(d, 2000.0) for d in W], got({d: 2000.01 for d in W}), W)}
+sw = S.Swap(B, 'fixed'); sw.check('A', {d: 1999.98 for d in W}); assert sw.off
+B = {'_base': {'A': [row(d, 2000.004321) for d in W]}, 'A': S.patch_of([row(d, 2000.004321) for d in W], got({d: 2000.01 for d in W}), W)}
+sw = S.Swap(B, 'fixed')
+for _ in 'ab':                                    # 두 번 확인해도 두 번 곱하지 않는다
+    sw.check('A', {d: 2000.0 for d in W})
+assert not sw.off and near(2000.0 * sw.close('A', W[1]), 2000.01)
+# 구간 뒤에 온 분할: 기준 종가는 이미 반으로 고쳐졌고, 받은 체결가 200은 100으로 읽는다
+z = [row(d, 100.0) for d in W[:3]] + [row(W[3], 100.0, 0.0, 2.0)]
+assert S.patch_of(z, got({d: 200.0 for d in W}), W[:3])[W[0]] == (1, 1, 1) and near(S.patch_of(z, got({d: 100.0 for d in W}), W[:3])[W[2]][0], .5)
+# 바꾸자 답이 없어지면 한 개라도 '같음'이 아니다. 처음부터 없던 답과는 가른다
+g = {('A', W[2]): '매수'} | {(f'T{i}', W[2]): '매수' for i in range(99)}
+v = S.compare('ta', {'base': g, 'raw': g, 'fixed': {a: b for a, b in g.items() if a[0] != 'A'}}, {}, {}, W, '/없는곳', [])
+assert v['gone'] == {'raw': 0, 'fixed': 1} and S.verdict({'ta': v | {'live_check': {'n': 9, 'same': 9}}}, c(100), {})[0] == 'partial'
 # ⑮ F2: 야후 조정가에서 배당을 빼면 받은 종가 그대로(상수배)가 된다 — 시장국면이 서버에서 쓰는 길
 rows = S.with_adj([row('2026-12-18', 98.0), row(W[0], 100.0), row(W[1], 100.0, 2.0), row(W[2], 101.0, 1.0), row(W[3], 102.0)])
 p = S.patch_of(rows, got({r[0]: r[1] for r in rows[1:]}), W)

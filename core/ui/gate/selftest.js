@@ -19,5 +19,8 @@ const GOOD = [[1376, 948], [1690, 850], [1366, 620], [390, 642, 1], [320, 568, 1
     const c = await b.newContext({ viewport: { width: w, height: h }, isMobile: !!m }), p = await c.newPage(); await p.goto('file://' + encodeURI(path.join(D, f)) + '?' + q); const L = await TB.walk(p, '', () => p.waitForTimeout(80)), O = TB.judge(L), k = [...new Set(O.map(o => o.k))].sort(), ok = L.length === 2 && k.join() === [...want].sort().join();
     if (!ok) fail++; console.log(ok ? '맞음' : '틀림', eng, `${w}×${h}`, '탭 ' + q, k.join(', ') || '걸린 것 없음', ok ? '' : JSON.stringify([L.map(x => [x.m.end, x.blank]), O])); await c.close();
   }
+  /* 안쪽 화면: 첫 화면에서 회사를 눌러 들어가야 보이는 탭 줄도 스스로 찾고, 그 안의 짧은 탭을 잡아야 한다. 고르기 단추(일봉·주봉)와 회사 목록은 탭으로 보지 않는다 */
+  { const c = await b.newContext({ viewport: { width: 1376, height: 948 } }), p = await c.newPage(), calm = () => p.waitForTimeout(80), f = fs.readdirSync(D).find(f => f.startsWith('tabsin')); await p.goto('file://' + encodeURI(path.join(D, f))); const L = await TB.walk(p, 'nav button', calm), G = await TB.inner(p, 'nav button', calm, null, L), O = G.flatMap(g => TB.judge(g)), ok = L.length === 2 && G.length === 1 && G[0].length === 3 && O.some(o => o.k === H && /추세/.test(o.a)) && O.some(o => o.k === E) && !O.some(o => /차트$|점수$/.test(o.a));
+    if (!ok) fail++; console.log(ok ? '맞음' : '틀림', eng, '안쪽 화면의 탭', G.map(g => `${g.screen} ${g.map(x => x.name + ' ' + x.m.end)}`).join(' / '), ok ? '' : JSON.stringify(O)); await c.close(); }
   await b.close(); console.log(fail ? `틀린 것 ${fail}` : '모두 맞음'); process.exit(fail ? 1 : 0);
 })();

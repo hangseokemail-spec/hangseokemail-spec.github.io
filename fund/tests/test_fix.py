@@ -40,6 +40,13 @@ def main():
     pool.px = lambda x: dict(px(x), ref=['2026-09-30', pr['mcap'] * 1e6 / 515470244]) if x == 'FIS' else px(x); o = a('FIS'); pool.px = px
     if was: engine.STOPPED['FIS'] = was
     ok(not o.get('entry'), '두 달 묵은 종가는 쓰지 않는다')
+    # 공시로 확인한 손실만 되돌리고, 어림에 기댄 '사세요'는 내지 않는다
+    r = next(r for r in pool.rows('FISV') if r['end'] == '2026-09-30'); ok(abs(r['oi_a'] - r['oi'] - 6452e6) < 1e6 and r['oi_a'] / r['rev'] < .2, '피서브: 손상만 되돌리고 줄어든 이익은 그대로 보인다')
+    ok(all('imp' not in r for r in pool.rows('MRK') if r['end'] in ('2026-03-31', '2023-12-31')), '인수한 연구개발비는 되돌리지 않는다')
+    ok(not any('imp' in r for r in pool.rows('TPR', '2025-08-01')), '공시 전 날짜에는 쓰지 않는다')
+    ok(all(r['capex'] is not None and not r['capex_est'] for r in pool.rows('NEE')[-4:]) and 'fcf' in a('NEE')['bad'], '넥스트에라: 설비투자를 넣으면 남는 현금에서 걸린다')
+    ok('oneoff' in a('SJM')['bad'], '지난 네 분기에 되돌린 몫이 크면 걸린다')
+    x = pool.IMPAIR.pop('TPR'); z = a('TPR'); pool.IMPAIR['TPR'] = x; ok(z.get('entry') != 'buy', '금액을 확인하지 못한 채로는 사세요를 내지 않는다')
     print(n, '가지 모두 맞음')
 
 

@@ -19,7 +19,7 @@
             공개 허브 core/brief/lens/latest.json·<날짜>.json — 브리프 Lens 탭이 읽음(우리 말·수치·출처(증권사·제목·날짜), 원문 문장 없음).
 비용: 리포트 API 몫(card.py와 같은 상한, core/reports/api/runs).
 """
-import argparse, datetime as dt, glob, json, os, re, subprocess, sys, time
+import argparse, datetime as dt, glob, hashlib, json, os, re, subprocess, sys, time
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 HUB = os.path.normpath(os.path.join(HERE, '..', '..'))   # 이 파일이 든 허브(비용 기록·공개 Lens를 같은 저장소에 커밋)
@@ -262,8 +262,12 @@ def write_bundle(ledger, hub, force=False):
     t0 = time.time()
     m = CA.Meter('reports', 'report-lens-bundle', TODAY)
     payload = {'today': TODAY, 'used_cards': used, 'cards': [bundle_cards(c) for c in sorted(cards.values(), key=lambda c: c['id'], reverse=True)]}
-    raw = CA.call(m, 'Lens 묶음', C.tier(os.environ.get('LENS_TIER', 'top')), [SYS_BUNDLE + motto.guide('reports')],
-                  [json.dumps(payload, ensure_ascii=False), '오늘 묶음 JSON 하나.'], max_tokens=24000, think_budget=8000)
+    system, user = SYS_BUNDLE + motto.guide('reports'), json.dumps(payload, ensure_ascii=False)
+    sig = hashlib.sha256((system + user).encode()).hexdigest()[:16]
+    if hist.get('none') == sig and not force and os.environ.get('LENS_REASK') != '1':
+        write_alt(ledger, hub, cards, hist, '같은 주제 2편 이상 묶음 없음(카드가 그대로라 다시 묻지 않음)'); return
+    raw = CA.call(m, 'Lens 묶음', C.tier(os.environ.get('LENS_TIER', 'top')), [system],
+                  [user, '오늘 묶음 JSON 하나.'], max_tokens=24000, think_budget=8000)
     C.save_cost(m, 'lens-bundle-' + TODAY.replace('-', ''), time.time() - t0)
     try:
         res = CA.parse_json(raw)
@@ -272,6 +276,9 @@ def write_bundle(ledger, hub, force=False):
         write_alt(ledger, hub, cards, hist, '묶음 답 읽기 실패'); return
     items = fill_bundle((res or {}).get('items'), cards)
     if not items:   # 12/11·12/12: 모델은 불렸는데($1.8·$1.9) 묶음이 안 나와 12/10 묶음이 그대로 남았음 — 이제 대체 칸
+        if isinstance(res, dict) and res.get('items') == []:   # 분명히 '없음'이라고 답한 물음만 적어 둔다(12/25: 카드가 그대로인데 하루 열 번까지 다시 묻던 일)
+            hist['none'] = sig
+            jsave(os.path.join(L, 'bundles.json'), hist)
         write_alt(ledger, hub, cards, hist, '같은 주제 2편 이상 묶음 없음'); return
     jsave(bp, {'_설명': 'Lens 7판 묶음 — core/reports/lens.py write_bundle(숫자는 카드에서 코드가 넣음)', 'date': TODAY, 'mode': 'bundle',
                'updated': NOW.isoformat(timespec='minutes'), 'items': items, 'folder': '드라이브 AI/경제 리포트함/브리프 선정 리포트', 'cost_usd': m.usd})

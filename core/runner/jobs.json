@@ -4898,7 +4898,8 @@
    "where_why": "키 없음(SEC_UA만)·표준 라이브러리 · 비공개 원장의 어닝콜 카드를 서버 사본에서 읽음",
    "mem_mb": 800,
    "mem_src": "잼 200MB·53초(12/22 클라우드, 499곳). SEC 원본 한 곳을 읽을 때 더 씀(추정)",
-   "timeout_min": 30,
+   "timeout_min": 60,
+   "timeout_why": "12/25 12:31: 처음 받는 공시(새 분기 75곳, 표지 120곳)와 계산이 겹쳐 30분을 넘겨 끊기고 받은 것까지 버림. 끊기면 다음에도 처음부터라 넉넉히",
    "env": [
     "SEC_UA"
    ],
@@ -18266,6 +18267,41 @@
     ]
    ],
    "note": "야후가 막혀 예비 시세로 바꿔도 앱의 답이 같은지 달마다 한 번 — core/data/PRICES.md 12절. 12/25 예비 시세 시험 스레드 부탁(신선도 B가 넣음, PR 430), 첫 회차 once. always: 시험이 모자라(partial, 끝 코드 1)도 결과를 올려 까닭을 보게"
+  },
+  {
+   "name": "share-recheck",
+   "lane": "signal",
+   "repo": "hangseokemail-spec.github.io",
+   "priority": 5,
+   "nice": 15,
+   "checkouts": [
+    {
+     "repo": "seoks-ledger",
+     "link": "{tmp}/ledger"
+    }
+   ],
+   "where": "server",
+   "where_why": "비공개 장부 share/lane을 읽음 — 코드만(AI 0, 1초)",
+   "mem_mb": 40,
+   "timeout_min": 3,
+   "cron": [
+    "40 10 * * 0"
+   ],
+   "late_ok_min": 600,
+   "cmd": [
+    "python3 core/share/lane.py recheck --ledger \"$RUNNER_TMP/ledger\""
+   ],
+   "commit": [
+    {
+     "checkout": "{tmp}/ledger",
+     "paths": [
+      "share/lane/recheck",
+      "share/lane/out"
+     ],
+     "message": "공용 길 열 건 원문 다시 맞춤 {kst_date}(서버 share-recheck)"
+    }
+   ],
+   "note": "12/25 앱끼리 정보 스레드 부탁(ba7bae5, 신선도 B가 넣음). 첫 주(12/27)는 --apply 없이 결과만 — 틀림 판정이 맞으면 그 스레드가 확인한 뒤 --apply를 더함(추천 길에 닿으므로 12/27 08:40 협의체 뒤부터)"
   }
  ],
  "server": {

@@ -59,6 +59,12 @@ def passed(led, root, app):
     return os.path.isfile(os.path.join(led, 'pass', f'{app}-{code_hash(root, app)}.json'))
 
 
+def when():
+    """지금 이 사본의 커밋 시각(초). 못 읽으면 0."""
+    r = subprocess.run(['git', 'log', '-1', '--format=%ct'], cwd=HUB, capture_output=True, text=True)
+    return int(r.stdout.strip() or 0) if r.returncode == 0 else 0
+
+
 def keep_good(led, root, app, by, commit):
     d = os.path.join(led, 'good', app)
     shutil.rmtree(d, ignore_errors=True)
@@ -66,7 +72,7 @@ def keep_good(led, root, app, by, commit):
         os.makedirs(os.path.dirname(os.path.join(d, f)), exist_ok=True)
         shutil.copyfile(os.path.join(root, f), os.path.join(d, f))
     g = load(os.path.join(led, 'good.json'), {})
-    g[app] = dict(hash=code_hash(root, app), at=now(), commit=commit, by=by)
+    g[app] = dict(hash=code_hash(root, app), at=now(), commit=commit, by=by, ct=when())
     save(os.path.join(led, 'good.json'), g)
 
 
@@ -169,12 +175,16 @@ def news(led, apps):
 
 def settle(led, commit):
     """main에 있는 화면 코드 가운데 통과한 것을 '마지막으로 통과한 판'으로 삼는다."""
-    H, _ = held(led, HUB)
+    H, good = held(led, HUB)
+    ct = when()
     for a in UNITS:   # 문을 처음 세울 때(또는 새 앱을 더할 때) 이미 나가 있던 판
         if a not in load(os.path.join(led, 'good.json'), {}):
             save(os.path.join(led, 'pass', f'{a}-{code_hash(HUB, a)}.json'), dict(at=now(), by='처음 나가 있던 판'))
             keep_good(led, HUB, a, '처음 나가 있던 판', commit)
     for a in UNITS:
+        # 오래 걸린 검사가 끝나며 옛 사본으로 적을 때, 그 사이 새로 통과한 다른 앱의 판을 옛것으로 되돌리지 않는다(12/25)
+        if ct and good.get(a, {}).get('ct', 0) > ct:
+            continue
         if a not in H and passed(led, HUB, a) and load(os.path.join(led, 'good.json'), {}).get(a, {}).get('hash') != code_hash(HUB, a):
             keep_good(led, HUB, a, '검사', commit)
             print(a, '새 판을 통과한 판으로 삼음')

@@ -215,6 +215,66 @@ def test_table():
     assert (row()['used'], row()['put']) == (0, 0)                  # 앞 판을 반영한 것은 새 판의 반영이 아니다
 
 
+def test_read():
+    """read 칸: 모양 검사, at·by만 바뀌면 판 그대로, ok·loc이 바뀌면 판이 오름, sha 없는 리포트는 확인 전"""
+    L = ledger()
+    R = {'id': 'x', 'sha': '0123456789abcdef', 'at': NOW, 'by': 'claude-b', 'ok': '코드'}
+    for b in ({**R, 'sha': 'zz'}, {**R, 'ok': '예'}, {**R, 'more': 1}, 'x', {**R, 'id': ''}):
+        assert 'read' in N.bad({**X, 'read': b}), b
+    assert 'nums.loc' in N.bad({**X, 'nums': [{**X['nums'][0], 'loc': 5}]})
+    put(L, 'reports', [X])
+    assert N.take(L, 'top100', NOW)[0]['pre']                      # 옛 항목(read 없음)은 확인 전
+    put(L, 'reports', [{**X, 'read': R}])
+    assert N.items(L)[0]['rev'] == 2 and not N.take(L, 'top100', NOW)[0].get('pre')
+    put(L, 'reports', [{**X, 'read': {**R, 'at': '2026-12-26T09:00:00+09:00', 'by': 'gpt'}}])
+    assert N.items(L)[0]['rev'] == 2 and N.items(L)[0]['read']['by'] == 'gpt'
+    put(L, 'reports', [{**X, 'read': {**R, 'ok': '아니오'}}])
+    assert N.items(L)[0]['rev'] == 3 and N.take(L, 'top100', NOW, every=True)[0]['pre']
+    put(L, 'reports', [{**X, 'read': {**R, 'ok': '아니오'}, 'nums': [{**X['nums'][0], 'loc': 'p2'}]}])
+    assert N.items(L)[0]['rev'] == 4
+
+
+def text(L, name, body):
+    import gzip
+    os.makedirs(f'{L}/reports/deep/src', exist_ok=True)
+    with gzip.open(f'{L}/reports/deep/src/{name}.txt.gz', 'wt', encoding='utf-8') as f:
+        f.write(body)
+
+
+def test_open():
+    """원문 앞뒤 400자만, loc이 있으면 그 쪽 먼저, 여러 곳이면 자리만, 장부 밖 자리는 읽지 않는다"""
+    L = ledger()
+    body = '[p 1]\n' + '가' * 900 + ' 매출 120억 달러 ' + '나' * 900 + '\n[p 2]\n다시 120억 달러, 1,200명, 3.5% 성장'
+    text(L, 'c1', body)
+    x = {**X, 'src': [{'name': '가 증권', 'ref': 'reports/cards/2026-12/c1.json'}]}
+    put(L, 'reports', [x])
+    o = N.peek(L, 'reports/r:1', '120')
+    assert o['n'] == 2 and o['text'] is None and [a['page'] for a in o['at']] == [1, 2]
+    put(L, 'reports', [{**x, 'nums': [{**X['nums'][0], 'loc': 'p2'}]}])
+    o = N.peek(L, 'r:1', '120')
+    assert o['n'] == 1 and o['page'] == 2 and '다시 120억' in o['text'] and len(o['text']) <= 800
+    assert N.peek(L, 'r:1', '1200')['n'] == 1 and N.peek(L, 'r:1', '3.5')['n'] == 1 and N.peek(L, 'r:1', '12')['n'] == 0
+    assert N.peek(L, 'r:1', '120')['changed'] is False
+    put(L, 'reports', [{**x, 'id': 'r:2', 'src': [{'name': '가', 'ref': '../../etc/passwd.txt'}]}])
+    assert N.peek(L, 'r:2', '120')['text'] is None and 'sha' not in N.peek(L, 'r:2', '120')
+
+
+def test_recheck():
+    """반영 많은 것과 무작위에서 골라 원문과 맞추고, --apply일 때만 틀린 것을 거둔다"""
+    L = ledger()
+    text(L, 'c1', '[p 1] 매출 120억 달러\n[p 2] 이익 30억 달러')
+    good = {**X, 'src': [{'name': '가', 'ref': 'reports/cards/x/c1.json'}]}
+    wrong = {**good, 'id': 'r:2', 'nums': [{'what': '매출', 'v': 125, 'u': '억 달러', 'period': 'FY2027'}]}
+    page = {**good, 'id': 'r:3', 'nums': [{'what': '매출', 'v': 120, 'u': '억 달러', 'period': 'FY2027', 'loc': 'p2'}]}
+    put(L, 'reports', [good, wrong, page, {**X, 'id': 'r:4'}])
+    d = N.recheck(L, NOW)
+    res = {r['id']: r['res'] for r in d['items']}
+    assert res == {'r:1': '맞음', 'r:2': '틀림', 'r:3': '틀림', 'r:4': '원문 없음'} and not any(x.get('off') for x in N.items(L))
+    N.recheck(L, NOW, apply=True)
+    assert {x['id'] for x in N.items(L) if x.get('off')} == {'r:2', 'r:3'}
+    assert os.path.exists(N.home(L, 'recheck', '2026-W52.json'))
+
+
 if __name__ == '__main__':
     for k, f in list(globals().items()):
         if k.startswith('test_'):
