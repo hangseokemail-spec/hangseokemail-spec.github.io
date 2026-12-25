@@ -2013,9 +2013,11 @@ def home_check(job, js, now):
 
 def took_back_min(js, now):
     """집 PC에서 되찾은 지 몇 분(되찾은 표시가 없으면 None)."""
+    p = js.get('pending') or {}
+    t = p.get('took_back') or (p.get('at') if p.get('home_tried') else None)   # 12/25 21:20: 뒤잇기·미룸으로 pending이 새로 쓰이며 took_back을 잃은 옛 표시는 pending.at으로
     try:
-        return (now - dt.datetime.fromisoformat((js.get('pending') or {})['took_back'])).total_seconds() / 60
-    except (KeyError, TypeError, ValueError):
+        return (now - dt.datetime.fromisoformat(t)).total_seconds() / 60
+    except (TypeError, ValueError):
         return None
 
 
@@ -2025,10 +2027,11 @@ def home_blocked(js, now):
     p = js.get('pending') or {}
     if not p.get('home_tried'):
         return False
-    if p.get('back_why') != 'no_claim':
+    if p.get('back_why') == 'home_failed':   # 이유가 없는 옛 표시는 안 잡은 것으로 보고 다시 묻는다(실패하면 이번엔 이유가 적힘)
         return True
     m = took_back_min(js, now)
-    return m is None or m < SERVER.get('home_retry_min', 30)
+    # 이미 굶은 차례(되찾은 지 took_back_starve_min 넘음)면 다시 집에 넘기지 않고 서버가 맨 앞에서 돈다(다시 묻다 안 잡으면 기다림이 처음부터 다시 셈)
+    return m is None or m < SERVER.get('home_retry_min', 30) or m > SERVER.get('took_back_starve_min', 120)
 
 
 EVAL_SOFT = 120   # 한 번에 차례 보기(상태 잠금을 쥔 채)를 이만큼만 — 넘으면 남은 작업은 다음 차례에
