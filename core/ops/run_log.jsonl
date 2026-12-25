@@ -612,3 +612,7 @@
 {"kind": "agent", "date": "2026-12-25", "at": "08:13:17", "app": "brief", "task": "의미쓰기", "role": "원인기사확인", "model": "claude-opus-5-6", "tokens": 17381, "tools": 2, "ms": 306721, "service": "claude_sub"}
 {"kind": "run", "date": "2026-12-25", "at": "08:31:40", "app": "brief", "task": "의미쓰기", "start": "05:41", "end": "08:35", "edition": null, "late_min": null, "missing": 0, "note": "핫이슈 8(12자리 합침), 재조사 77줄(상한 30 넘음), 제미나이 윤문·아스트라 검토 결과 안 옴 — 직접 윤문 48칸, 아스트라 없이 잠금 08:20"}
 {"kind": "run", "date": "2026-12-25", "at": "08:33:48", "app": "brief", "task": "판단", "start": "06:57", "end": "08:36", "edition": null, "late_min": null, "missing": 0, "note": "아스트라·제미나이 결과 없음(일감 통로 대기) — Opus 독립 검토로 대신, 제시각 공개"}
+{"kind": "agent", "date": "2026-12-25", "at": "21:15:58", "app": "seokonomy", "task": "주간-1차", "role": "채점1", "model": "fable", "tokens": 210175, "tools": 7, "ms": 304754, "service": "claude_sub"}
+{"kind": "agent", "date": "2026-12-25", "at": "21:15:58", "app": "seokonomy", "task": "주간-1차", "role": "채점2", "model": "fable", "tokens": 207795, "tools": 9, "ms": 242559, "service": "claude_sub"}
+{"kind": "agent", "date": "2026-12-25", "at": "21:15:58", "app": "seokonomy", "task": "주간-1차", "role": "채점3", "model": "fable", "tokens": 195787, "tools": 6, "ms": 176164, "service": "claude_sub"}
+{"kind": "run", "date": "2026-12-25", "at": "21:15:58", "app": "seokonomy", "task": "주간-1차", "start": "20:41", "end": "21:20", "edition": null, "late_min": null, "missing": 0, "note": "얇은 호, 예약 전에 듀엣에서 미리. 화면 검사 못 돌림"}
