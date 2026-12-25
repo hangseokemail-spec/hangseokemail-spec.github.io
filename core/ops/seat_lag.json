@@ -1,81 +1,75 @@
 {
- "at": "2026-12-26T07:23+09:00",
+ "at": "2026-12-26T07:33+09:00",
  "state": "고장",
  "warn_min": 30,
  "alarm_min": 45,
- "waiting": 28,
+ "waiting": 24,
  "late": [
   {
    "job": "report-lens",
    "why": "after",
    "since": "2026-12-26T06:26+09:00",
-   "min": 56
+   "min": 67
   },
   {
    "job": "chart-sig",
    "why": "after",
    "since": "2026-12-26T06:34+09:00",
-   "min": 48
+   "min": 58
   },
   {
    "job": "wealth-ma-levels",
    "why": "after",
    "since": "2026-12-26T06:34+09:00",
-   "min": 48
+   "min": 58
   },
   {
    "job": "macro-more-daily",
    "why": "after",
    "since": "2026-12-26T06:34+09:00",
-   "min": 48
+   "min": 58
   },
   {
    "job": "agents-sync",
    "why": "watch",
    "since": "2026-12-26T06:42+09:00",
-   "min": 40
-  },
-  {
-   "job": "share-facts",
-   "why": "after",
-   "since": "2026-12-26T06:46+09:00",
-   "min": 36
+   "min": 51
   },
   {
    "job": "radar-briefs",
    "why": "watch",
    "since": "2026-12-26T06:46+09:00",
-   "min": 36
+   "min": 47
   },
   {
    "job": "radar-flow-check",
    "why": "after",
    "since": "2026-12-26T06:46+09:00",
-   "min": 36
+   "min": 47
   },
   {
    "job": "agent-tasks",
    "why": "watch",
    "since": "2026-12-26T06:48+09:00",
-   "min": 34
-  },
-  {
-   "job": "wealth-council-gemini",
-   "why": "cron",
-   "since": "2026-12-26T06:50+09:00",
-   "min": 32
+   "min": 45
   },
   {
    "job": "wealth-score",
    "why": "after",
    "since": "2026-12-26T06:50+09:00",
-   "min": 32
+   "min": 43
   },
   {
    "job": "share-news",
    "why": "after",
    "since": "2026-12-26T06:53+09:00",
-   "min": 30
+   "min": 40
+  },
+  {
+   "job": "fresh-propagate",
+   "why": "after",
+   "since": "2026-12-26T06:55+09:00",
+   "min": 37
   }
  ],
  "letter_at": "2026-12-26T07:11+09:00"
