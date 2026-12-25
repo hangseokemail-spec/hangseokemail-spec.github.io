@@ -5,5 +5,11 @@
  "changed": [
   "agent-tasks"
  ],
- "at": "2026-12-25T18:34:19+09:00"
+ "at": "2026-12-25T18:34:19+09:00",
+ "done": "2026-12-25T18:34:46+09:00",
+ "status": "ok",
+ "pushed": true,
+ "where": "home-desktop-knu9eat",
+ "start": "2026-12-25T18:34:36+09:00",
+ "sec": 10
 }
