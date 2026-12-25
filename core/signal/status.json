@@ -1,14 +1,7 @@
 {
  "about": "신호줄 감시(서버 signal-watch) 편지 상태 — core/signal/README.md",
- "updated": "2026-12-25T18:25:12+09:00",
+ "updated": "2026-12-25T18:37:51+09:00",
  "letters": {
-  "core/b/inbox/20261225-1323-먼저-본-변화-찾기-2026-12-25.md": {
-   "app": "b",
-   "status": "deferred",
-   "at": "2026-12-25T13:23:34+09:00",
-   "not_before": "2026-12-25T13:24:34+09:00",
-   "note": "1분 간격"
-  },
   "core/b/inbox/20261225-1325-금융-침투율-가.md": {
    "app": "b",
    "status": "deferred",
@@ -445,6 +438,11 @@
    "status": "fired",
    "at": "2026-12-25T18:25:12+09:00",
    "note": "Actions 예비 신호선이 먼저 깨움"
+  },
+  "core/signal/a-takeover/inbox/20261225-1836-game-구구탑-3D-가온-달토끼-sprint-넣음.md": {
+   "app": "a-takeover",
+   "status": "no-route",
+   "at": "2026-12-25T18:37:51+09:00"
   }
  }
 }
