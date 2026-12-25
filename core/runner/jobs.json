@@ -15827,7 +15827,8 @@
      "checkout": "{tmp}/ledger",
      "paths": [
       "wealth/relstrength",
-      "wealth/stance"
+      "wealth/stance",
+      "share/lane"
      ],
      "message": "보유 종목 상대 강도·협의체 재료 {kst_date} {kst_hm}(서버 stance-check)"
     }
@@ -16949,7 +16950,8 @@
      "checkout": "{tmp}/ledger",
      "paths": [
       "wealth/relstrength",
-      "wealth/stance"
+      "wealth/stance",
+      "share/lane"
      ],
      "message": "보유 종목 상대 강도·협의체 재료 {kst_date} {kst_hm}(서버 stance-check)"
     }
@@ -16962,9 +16964,6 @@
      "link": "{tmp}/ledger"
     }
    ],
-   "after": [
-    "prices-daily"
-   ],
    "retry": {
     "times": 8,
     "every_min": 15,
@@ -16972,7 +16971,8 @@
    },
    "est_min": 2,
    "est_src": "12/18 수신기 판정 0920 — 실측 몇 초(stance-check 09:11 3초). 없으면 timeout_min(6)이 예상 시간이 되어 브리프 창 brief_hold(08:14~08:35, 판 안 잠기면 09:30까지)에 묶였음(log-tail 09:18: decide·apply pending deferred not_before 08:35, 실행 0)",
-   "late_ok_min": 120
+   "late_ok_min": 120,
+   "after_removed": "12/25 대세 스레드: after ['prices-daily']가 25일 08:19에 회의를 먼저 열게 함 → 뺌(27일 08:40 정시만)"
   },
   {
    "lane": "quick",
@@ -17216,7 +17216,7 @@
   {
    "name": "report-deep",
    "lane": "signal",
-   "priority": 6,
+   "priority": 8,
    "repo": "hangseokemail-spec.github.io",
    "checkouts": [
     {
@@ -17285,7 +17285,9 @@
    ],
    "need_1201": "아니오",
    "note": "12/24 23:08 석스님 \"글로벌 리포트 b한테 맡기기로 했잖아..깊이있게 읽는거..\" — 17시대에 후보를 계정 B 일감으로 넘기고, 6시간 안에 안 끝나면 서버가 두 편을 메움. 채점표와 판정(1/22) 일감도 씀. 절차 core/reports/DEEP.md, 시험 core/reports/test_deep.py",
-   "seat_why": "12/24 금융 신선도: 메우는 날은 agy로 길게(한도 60분) 돎 — 작은 자리는 몇 분짜리 몫이라 큰 자리 전용(21:11 pb-board가 작은 자리를 35분 쥐어 서버가 멈춘 일)"
+   "seat_why": "12/24 금융 신선도: 메우는 날은 agy로 길게(한도 60분) 돎 — 작은 자리는 몇 분짜리 몫이라 큰 자리 전용(21:11 pb-board가 작은 자리를 35분 쥐어 서버가 멈춘 일)",
+   "starve_min": 30,
+   "starve_why": "12/25 10:59 깨움(bulk 1225 — 밀린 리포트를 B에 넘김)이 큰 자리 밀림에 28분 묻힘"
   },
   {
    "name": "report-claims",

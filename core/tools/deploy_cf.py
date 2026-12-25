@@ -191,6 +191,25 @@ def write_stamp(site, hub, src):
         json.dump({'at': kst, 'by': by, 'src': {k: head(d) if os.path.isdir(d) else '?' for k, d in dirs.items()}}, f, ensure_ascii=False)
 
 
+def live_newer(site, hub):
+    """12/25 집 PC·Actions·서버가 같이 배포할 때 늦게 끝난 옛 판이 새 판을 덮지 않게: 지금 seoks.app에 나간 허브 커밋이
+    이번 판보다 뒤(이번 판이 그 조상)면 그 커밋을 돌려줌. 못 읽으면 None(배포는 그대로)."""
+    import json, urllib.request
+    key = 'hangseokemail-spec.github.io@main'
+    try:
+        ours = json.load(open(os.path.join(site, 'deploy-stamp.json'), encoding='utf-8'))['src'][key]
+        req = urllib.request.Request('https://seoks.app/deploy-stamp.json', headers={'User-Agent': 'Mozilla/5.0 (seoks deploy)', 'Cache-Control': 'no-cache'})
+        live = json.loads(urllib.request.urlopen(req, timeout=10).read())['src'][key]
+    except Exception:  # noqa: BLE001
+        return None
+    if not live or live in ('?', ours) or ours == '?':
+        return None
+    g = lambda *x: subprocess.run(['git', '-C', hub, *x], capture_output=True, text=True, timeout=120)
+    if g('cat-file', '-e', live + '^{commit}').returncode:
+        g('fetch', '-q', '--depth', '200', 'origin', 'main')
+    return live if g('merge-base', '--is-ancestor', ours, live).returncode == 0 else None
+
+
 def copy_tree(src, dst):
     for root, dirs, files in os.walk(src):
         dirs[:] = [d for d in dirs if d not in SKIP_DIRS]
@@ -336,6 +355,10 @@ def build_and_deploy(a, site, tmpdirs):
     nfiles = sum(len(fs) for _, _, fs in os.walk(site))
     print(f'모음: {site} · 파일 {nfiles}개 · 주소 바꾼 파일 {changed}개 · 빠진 저장소 {missing or "없음"}')
     if a.dry:
+        return
+    newer = live_newer(site, a.hub)
+    if newer:
+        print(f'더 새 판이 이미 나가 있음({newer}) — 옛 판으로 되돌리지 않게 이번 배포는 건너뜀')
         return
     env = dict(os.environ, **load_env(a.env))
     # 1GB 서버(O-hq-9): 깔아 둔 wrangler를 바로 부른다 — npx를 거치면 메모리가 두 배(잰 값 묶음 166MB ↔ 308MB 이상)

@@ -435,6 +435,8 @@ def ours(u, on, names):
         return []
     own = part[0].replace('-', '')
     w = lambda t: re.findall(r'[a-z0-9]+', names[t][1].lower())[:2]  # noqa: E731
+    if own in ('united', 'american', 'general', 'national', 'first', 'global', 'international', 'advanced', 'applied') or sum(own in w(t)[:1] for t in names) > 1:
+        return [t for t in on if own in (t.lower(), ''.join(w(t)))]      # 여러 회사가 함께 쓰는 낱말이면 두 낱말이 다 맞아야 한다
     return [t for t in on if own in {t.lower(), *w(t), ''.join(w(t))}]
 
 

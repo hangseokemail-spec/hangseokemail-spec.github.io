@@ -241,6 +241,17 @@ def live(hub, span, now):
     return out
 
 
+def plan(hub, ledger, now, hist):
+    """앱마다 새 기준을 어떻게 찾고, 시험하고, 바꾸나(core/evo/plan.py). 못 만들어도 노선도는 나간다"""
+    sys.path.insert(0, os.path.join(hub, 'core/evo'))
+    try:
+        import plan as pl
+        return {k: v for k, v in pl.table(hub, ledger, now, hist).items() if k != 'made'}   # 시각만 다르면 장부에 다시 쓰지 않게
+    except Exception as e:   # noqa: BLE001
+        print('진화 계획표: %s %s' % (type(e).__name__, e), file=sys.stderr)
+        return None
+
+
 def build(hub, ledger, repos, now=None):
     now = now or dt.datetime.now(KST)
     at = now.isoformat(timespec='minutes')
@@ -373,6 +384,12 @@ def build(hub, ledger, repos, now=None):
         n['news'] = [h for h in hist[::-1] if n['id'] in (h.get('id'), h.get('to')) or h.get('id') in near][:12]
     m['say'] = {k: v for k, v in ans.items() if k not in {n['id'] for n in m['nodes']}}
     m['live'] = live(hub, m.get('span') or {}, now)
+    m['plan'] = plan(hub, ledger, now, hist)
+    if not m['plan']:
+        todo.append(dict(id='evo', why='진화 계획표를 만들지 못함', files=['core/evo/plan.py']))
+    else:
+        for e in m['live']['evo']:   # 첫날은 계획표가 휴장일까지 넣고 센 값으로
+            e['first'] = (m['plan']['apps'].get(e['id']) or {}).get('first') or e['first']
     st['history'] = hist[-400:]
     m.update(built=at, history=hist[-60:][::-1], todo=todo,
              sum=dict(nodes=len(m['nodes']), edges=len(E), ok=sum(e['st'] == 'ok' and e['r'] != '끊김' for e in E), cut=sum(e['r'] == '끊김' for e in E), off=sum(e['st'] == 'off' for e in E), unseen=sum(e['st'] == 'none' for e in E), pending=sum(bool(n['pending']) for n in m['nodes'])))

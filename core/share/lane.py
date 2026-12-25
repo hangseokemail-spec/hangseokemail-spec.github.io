@@ -53,6 +53,7 @@ TO = {
     'wealth': dict(name='계좌별 추천', want={(k, a) for k in KIND for a in ABOUT}, use='회의마다'),
     **{a: dict(name=GIVERS[a]['name'], want={('리포트', '업종'), ('변화', '업종'), ('리포트', '시장')}, use='규칙 찾을 때') for a in ('chart', 'ta', 'etf', 'guru', 'wind', 'criteria')},
 }
+FROM = ('news', 'reports', 'future', 'research', 'moves')                # 보내는 이. 새로 보낼 곳이 생기면 여기에 먼저 적는다
 OWN = {'radar': '실적 원문', 'brief': '글과 리포트 원문', 'seokonomy': '글과 리포트 원문', 'future': '글과 리포트 원문', 'research': '리포트 원문'}      # 원문을 직접 읽어 이 길로 받지 않는 앱
 EDGE = {'seokonomy': 'seoko', 'wealth': 'acct'}                       # 노선도(finance-map)에서 쓰는 이름
 
@@ -84,6 +85,7 @@ def bad(x):
             out.append(k)
     out += ['topic'] if x.get('topic') is not None and (x['topic'] not in TOPIC or x.get('about') != '시장') else []
     out += [k for k in ('house', 'due', 'measure') if x.get(k) is not None and not (isinstance(x[k], str) and x[k].strip())]
+    out += ['seen'] if x.get('kind') == '소식' and x.get('seen') == '리포트 원문' else []      # 증권사 리포트로는 소식을 확인할 수 없다
     out += ['open'] if x.get('open') and x.get('kind') == '리포트' else []      # 리포트 내용은 공개할 수 없다
     out += ['to'] if any(a not in TO for a in x.get('to') or []) else []
     return out
@@ -92,9 +94,19 @@ def bad(x):
 FIELDS = ('about', 'on', 'kind', 'line', 'why', 'dir', 'sure', 'day', 'seen', 'part', 'nums', 'roots', 'origins', 'src', 'topic', 'house', 'due', 'measure', 'to', 'until')
 
 
+def matched(L, frm, x):
+    """확인됐거나 공개해도 된다는 소식은 원문과 맞춘 기록(check.json)에 같은 문장과 등급으로 있어야 한다"""
+    if x.get('kind') != '소식' or x.get('off') or x.get('sure') != '확인' and not x.get('open'):
+        return True
+    c = ((load(place(L), 'check.json') or {}).get('items') or {}).get(x['id'].removeprefix('news:')) or {}
+    return frm == 'news' and c.get('ok') is True and all(c.get(k) == x.get(k) for k in ('line', 'sure', 'seen', 'open'))
+
+
 def put(L, frm, new, now, today=None):
     """(넣은 수, 고친 수). 하나라도 틀리면 아무것도 넣지 않는다"""
-    wrong = [f"{(x or {}).get('id') if isinstance(x, dict) else x}: {', '.join(b)}" for x in new if (b := bad(x))]
+    if frm not in FROM:
+        raise ValueError(f"보내는 이 이름: {', '.join(FROM)}")
+    wrong = [f"{(x or {}).get('id') if isinstance(x, dict) else x}: {', '.join(b)}" for x in new if (b := bad(x) or ([] if matched(L, frm, x) else ['원문과 맞춘 기록 없음']))]
     ids = [x['id'] for x in new if isinstance(x, dict) and x.get('id')]
     if wrong or len(ids) != len(set(ids)):
         raise ValueError(' / '.join(wrong) or '같은 id가 두 번')
@@ -165,8 +177,12 @@ def use(L, app, name, rev, did, where, why, now):
     x = next((x for x in items(L) if name in (x['id'], f"{x['from']}/{x['id']}")), None)
     if app not in TO or did not in DID or not x or not (why or '').strip() or did == '반영' and not (where or '').strip():
         raise ValueError('앱·이름·did를 확인하고, 반영이면 where를, 늘 why를 적습니다')
-    if log(L, app, 'took').get(f"{x['from']}/{x['id']}") != rev:
+    k = f"{x['from']}/{x['id']}"
+    if type(rev) is not int or log(L, app, 'took').get(k) != rev:
         raise ValueError('마지막으로 받은 판(rev)이 아닙니다. take로 다시 받아 그 rev를 적습니다')
+    last = next((r for r in reversed(rows(home(L, 'used', f'{app}.jsonl'))) if (r['from'], r['id']) == (x['from'], x['id'])), {})
+    if (last.get('rev'), last.get('did'), last.get('where'), last.get('why')) == (rev, did, where, why):
+        return                                                     # 같은 답을 두 번 적지 않는다. 답을 고치면 새 줄로 남고 마지막 것을 센다
     add(home(L, 'used', f'{app}.jsonl'), {'at': now, 'app': app, 'from': x['from'], 'id': x['id'], 'rev': rev, 'did': did, 'where': where, 'why': why})
 
 
@@ -187,7 +203,7 @@ def table(L, hub, now):
             key = lambda x: f"{x['from']}/{x['id']}"  # noqa: E731
             did = {(u['from'], u['id']): u['did'] for u in rows(home(L, 'used', f'{a}.jsonl'))}
             r.update(use=TO[a]['use'], came=len(mine), took=sum(took.get(key(x), 0) >= x['rev'] or used.get(key(x), 0) >= x['rev'] for x in mine), used=sum(used.get(key(x), 0) >= x['rev'] for x in mine),
-                     put=sum(did.get((x['from'], x['id'])) == '반영' for x in mine))
+                     put=sum(did.get((x['from'], x['id'])) == '반영' and used.get(key(x), 0) >= x['rev'] for x in mine))
             wait = [x for x in mine if used.get(key(x), 0) < x['rev'] and days(x['at'][:10], now[:10]) > (8 if TO[a]['use'] != '날마다' else 2)]
             gap += ['보내 온 것이 없음'] if not mine else ['한 번도 받지 않음'] if not took else []
             gap += [f'받고 답하지 않은 것 {len(wait)}건'] if wait else []

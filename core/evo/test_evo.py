@@ -49,8 +49,48 @@ def test_enter():
 
 
 def test_lost_way_back():
-    p = {'switched': [{'at': 'x'}]}
-    assert A.lost(p, [{'now': 1}]) and not A.lost(p, [{'now': 1, 'prev': 0}]) and not A.lost({}, [{'now': 1}])
+    p, day = {'since': '2027-02-03T15:00:00+09:00'}, lambda asof, made, **r: [{'asof': asof, 'made': made, 'rows': [{'now': 1, **r}]}]
+    new = ('2027-02-03', '2027-02-04T20:20:00+09:00')
+    assert A.lost(p, day(*new)) and not A.lost(p, day(*new, prev=0)) and not A.lost({}, day(*new))
+    assert not A.lost(p, day('2027-02-02', '2027-02-03T20:20:00+09:00'))                 # 바꾸기 전에 만든 자료를 나중에 적은 것
+
+
+def test_missing_price():
+    """고른 것의 시세가 나중에 없어도 다음 차례로 갈아 끼우지 않는다"""
+    cal = days(90)
+    log = [{'asof': cal[70], 'made': cal[70] + 'T22:00:00+00:00', 'rows': [{'id': f'T{i}', 't': [f'T{i}'], 'now': 20 - i, 'mem': i} for i in range(20)]}]
+    px = {f'T{i}': {d: 1.0 + (.1 if d > cal[71] and i == 5 else 0) for d in cal} for i in range(20)}      # 6등만 오른다
+    px['SPY'], full = {d: 1.0 for d in cal}, None
+    g = pool(APP, log)['genes']
+    for gone in ((), ('T0',), ('T0', 'T1', 'T2')):
+        s = list(A.grade(APP, g, log, lambda t: {} if t in gone else px[t], cal)['now'].values())[0]
+        full = s if full is None else full
+        assert s < 0 and abs(s) <= abs(full) + 1e-12, (gone, s)                          # 6등을 산 셈이 되면 +로 뒤집힌다
+
+
+def test_switch():
+    """바꾸기 전에 낸 답은 바꾼 뒤의 성적에 들지 않는다"""
+    cal = days(140)
+    log = world(cal, 0)[0]
+    p = {'since': cal[90] + 'T21:00:00+00:00'}                                           # 이날 밤 바꿈. 이날 답(22시)은 바꾸기 전 자료
+    for d in log[21:]:
+        for r in d['rows']:
+            r['prev'] = 0
+    assert A.begun({}, log) == A.after({}, log, cal) == 0 and A.begun(p, log) == 21 and A.after(p, log, cal) == 92
+    assert A.after(p, log[:21], cal) == 92 and A.enter(cal, log[21]['asof'], log[21]['made']) == 92
+    for d in log[21:]:
+        for r in d['rows']:
+            del r['prev']
+    assert A.after(p, log[:60], cal) == max(A.enter(cal, d['asof'], d['made']) for d in log[:60]) + 1
+
+
+def test_switch_time():
+    """시장 앱: 규칙이 바뀌면 지금 답의 버릇을 새로 재고, 다른 재료는 그대로 잰다"""
+    cal = days(200)
+    r, px = random.Random(3), {d: 100 * 1.001 ** i for i, d in enumerate(cal)}
+    log = [{'asof': d, 'made': d + 'T22:00:00+00:00', 'rows': [{'id': 'market', 't': ['SPY'], 'now': r.random() * .1 + (.9 if i >= 60 else 0), 'mem': r.random()}]} for i, d in enumerate(cal[70:])]
+    s = A.grade(TIME, pool(TIME, log)['genes'], log, lambda t: px, cal, 60)
+    assert not any(131 <= i < 131 + A.SLOW for i in s['now']) and 131 + A.SLOW in s['now'] and 140 in s['mem']
 
 
 def test_ties():
