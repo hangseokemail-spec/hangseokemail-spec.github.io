@@ -1,0 +1,8158 @@
+{
+ "v": 2,
+ "ed": "2026-12-26",
+ "asof": "2026-12-24",
+ "lag": 0,
+ "prev_asof": "2026-12-17",
+ "code": {
+  "path": "core/seokonomy/tools/next_scan.py",
+  "sha256": "5687ace90d8616cb",
+  "rule": "next-2(2026-12-13 Astra 검토 반영)"
+ },
+ "rules": {
+  "price": "4주(20거래일) SPY 대비 초과수익 종목 중앙값. 강 = 중앙값>0 그리고 시장보다 오른 종목 ≥50%. 강 연속 주수는 5거래일 간격으로 8주 전까지 되짚음(9이면 그 이상). 종목은 이번 주 거래대금 충족 종목으로 고정",
+  "earn": "+1y EPS 추정 30일 순상향 기업 비율 (상향−하향)/추정 있는 수. 개선 >0·악화 <0(표본 ≥3), 표본 부족 = 모름",
+  "spread": "시장보다 오른 종목 비율 + 4주 초과 1위 종목을 뺀 중앙값",
+  "aux": "거래대금 배수·국내 액티브 ETF 매매는 설명만, 13F는 표시만(45일 늦음)",
+  "states": "잠재(가격 약·실적 개선) · 초기(강 1~4주·개선) · 확립(강 5주↑·개선 또는 대장 판 상위) · 경계(강·악화) · 가격만(실적 모름) · 해당 없음",
+  "order": "상태 → (가격만은 강해짐·강 지속·약) → 순상향 비율↓(모름 뒤) → 최대 종목 뺀 중앙값↓ → 4주 초과 중앙값↓ → 업종 영문 이름",
+  "exclude": "세 축 업종(반도체 둘) · 세 축 종목(보안 15·AI 빅테크 8)은 업종 안에서 뺌 · 2천만 달러↑ 거래대금 종목 3곳 미만",
+  "prev": "지난주 = 끝에서 5거래일 자른 같은 계산. 실적·ETF는 과거 사본이 없어 이번 주 값 재사용",
+  "overlap": "4주 수익률은 주마다 3/4 겹침 — 연속 주는 독립 검증이 아님. 판가름은 4주 재검증·8주 성과·12주 주도 여부"
+ },
+ "inputs": [
+  {
+   "name": "GICS 세부 업종",
+   "path": "chart/db/sp500.csv",
+   "asof": null,
+   "n": 503,
+   "sha256": "5307d7ebfe868913"
+  },
+  {
+   "name": "업종 한글 이름",
+   "path": "chart/db/subind_ko.json",
+   "asof": null,
+   "n": 126,
+   "sha256": "eb3cca241748d00c"
+  },
+  {
+   "name": "명부·시총",
+   "path": "chart/db/universe.json",
+   "asof": "2026-12-02",
+   "n": 569,
+   "sha256": "b96127cb562e2e00"
+  },
+  {
+   "name": "기업 기본 정보(Finviz)",
+   "path": "core/data/companies/us_profile.json",
+   "asof": "2026-12-20T14:04+09:00",
+   "n": 1871,
+   "sha256": "09d1b51114a80d01"
+  },
+  {
+   "name": "일봉(Seok's Picker 공동 풀)",
+   "path": "chart/data/t",
+   "asof": "2026-12-24",
+   "n": 564,
+   "sha256": "ab955bb0ea56049e",
+   "note": "140거래일 이상 있는 파일만, 해시는 파일별 해시를 이은 것"
+  },
+  {
+   "name": "EPS 추정(yf_est)",
+   "path": "core/data/yf_est.json",
+   "asof": "2026-12-25 09:08 KST",
+   "n": 136,
+   "sha256": "8f67091a0c2463fc"
+  },
+  {
+   "name": "EPS 추정(yf_est S&P 500 나머지)",
+   "path": "core/data/yf_est_sp500.json",
+   "asof": "2026-12-25 11:00 KST",
+   "n": 399,
+   "sha256": "08e1f088915c865d",
+   "note": "이어 둔 값 0 · 5일 넘어 뺀 것 399"
+  },
+  {
+   "name": "국내 액티브 ETF 매매(보조)",
+   "path": "core/etf/board.json",
+   "asof": "2026-12-24",
+   "n": 40,
+   "sha256": "aeac69c73cad479b"
+  },
+  {
+   "name": "대장 업종 판",
+   "path": "core/brief/lead/latest.json",
+   "asof": "2026-12-23",
+   "n": 9,
+   "sha256": "3e45451f77df8cc2",
+   "note": "판 기록이 있는 날짜 수"
+  },
+  {
+   "name": "13F(표시만)",
+   "path": "/home/user/seoks-ledger/snap/guru13f/data/stats.json",
+   "asof": "2026-09-30",
+   "n": 27,
+   "sha256": "83bb7097836dcf14",
+   "note": "분기 말 기준, 45일 늦음 — 판정에 안 씀"
+  }
+ ],
+ "missing_inputs": [],
+ "counts": {
+  "industries": 126,
+  "scored": 66,
+  "excluded": {
+   "거래대금 미달": 58,
+   "세 축": 2
+  },
+  "states": {
+   "잠재 후보": 1,
+   "초기 주도": 2,
+   "확립된 주도": 0,
+   "경계 후보": 0,
+   "가격만": 56,
+   "해당 없음": 7
+  }
+ },
+ "lead_board_known": false,
+ "cards": [
+  {
+   "card": 1,
+   "sub": "Communications Equipment",
+   "sub_ko": "통신 장비",
+   "state": "초기 주도",
+   "rank": 2,
+   "rule": "① 초기 주도 1위"
+  },
+  {
+   "card": 2,
+   "sub": "Biotechnology",
+   "sub_ko": "바이오",
+   "state": "잠재 후보",
+   "rank": 1,
+   "rule": "② 잠재 후보 1위"
+  },
+  {
+   "card": 3,
+   "sub": "Technology Hardware, Storage & Peripherals",
+   "sub_ko": "컴퓨터·저장장치",
+   "state": "초기 주도",
+   "rank": 3,
+   "rule": "③ 남은 잠재·초기 중 순위 1위"
+  }
+ ],
+ "card_rule": "상태 우선 최대 3장: ① 초기 주도 1위 ② 잠재 후보 1위 ③ 남은 잠재·초기 중 순위 1위. 모자라면 빈 채로(확립·경계·가격만은 줄로만)",
+ "states": {
+  "잠재 후보": [
+   "바이오"
+  ],
+  "초기 주도": [
+   "통신 장비",
+   "컴퓨터·저장장치"
+  ],
+  "확립된 주도": [],
+  "경계 후보": [],
+  "가격만": [
+   "전자 부품",
+   "전기 부품·장비",
+   "건설기계·중장비",
+   "전자 제조 서비스(EMS)",
+   "통신탑 리츠",
+   "정유",
+   "전자 장비·계측",
+   "항공우주·방산",
+   "자동차",
+   "영화·엔터테인먼트",
+   "생명과학 장비·서비스",
+   "헬스케어 리츠",
+   "석유·가스 저장·운송",
+   "건설·엔지니어링",
+   "아파트 리츠",
+   "건강보험(관리형 의료)",
+   "복합 유틸리티",
+   "석유·가스 탐사·생산",
+   "전력",
+   "철도",
+   "결제 서비스",
+   "생필품 대형 소매",
+   "IT 컨설팅",
+   "의료 서비스",
+   "음료",
+   "손해보험",
+   "소비자 금융(카드)",
+   "외식",
+   "호텔·리조트·크루즈",
+   "거래소·금융 데이터",
+   "항공 화물·물류",
+   "기업 지원 서비스",
+   "산업 복합기업",
+   "산업 기계·부품",
+   "육상 화물",
+   "의약품 유통",
+   "항공사",
+   "석유 장비·서비스",
+   "환경·시설 관리",
+   "상가 리츠",
+   "산업재 유통",
+   "생활용품",
+   "건축 자재",
+   "건설 소재",
+   "보험 중개",
+   "종합 보험",
+   "가공식품",
+   "특수 화학",
+   "종이·플라스틱 포장",
+   "카지노·게임",
+   "의료 소모품",
+   "생명·건강보험",
+   "의류·명품",
+   "자동차 소매",
+   "지방 은행",
+   "주택 건설"
+  ],
+  "해당 없음": [
+   "종합 석유·가스",
+   "자산운용·수탁은행",
+   "제약",
+   "응용 소프트웨어",
+   "대형 은행",
+   "의료기기",
+   "투자은행·증권"
+  ]
+ },
+ "table": [
+  {
+   "sub": "Biotechnology",
+   "sub_ko": "바이오",
+   "n_all": 8,
+   "axis_removed": [],
+   "n": 8,
+   "price": {
+    "ex4_med": -3.17,
+    "strong": false,
+    "strong_weeks": 0,
+    "weekly": [
+     "약",
+     "강",
+     "강",
+     "강",
+     "강"
+    ],
+    "weekly_med": [
+     -3.17,
+     5.22,
+     6.98,
+     1.35,
+     12.8
+    ]
+   },
+   "spread": {
+    "beat_pct": 37.5,
+    "ex4_med_wo_top": -4.25,
+    "top": "BIIB",
+    "top_ex4": 12.82,
+    "one_stock": false
+   },
+   "earn": {
+    "fy": "+1y",
+    "n_est": 3,
+    "up": 3,
+    "down": 0,
+    "flat": 0,
+    "net_ratio": 1.0,
+    "verdict": "개선",
+    "by_co": [
+     [
+      "ABBV",
+      13,
+      2
+     ],
+     [
+      "AMGN",
+      26,
+      3
+     ],
+     [
+      "GILD",
+      20,
+      4
+     ]
+    ],
+    "val_chg_med": 0.1,
+    "val_n": 3,
+    "val_drop": false
+   },
+   "aux": {
+    "dv_ratio": 1.12,
+    "etf": {
+     "asof": "2026-12-24",
+     "buy": 0,
+     "sell": 0,
+     "tickers": []
+    }
+   },
+   "f13": {
+    "quarter": "2026-09-30",
+    "newbuy_gurus": 0,
+    "netbuy_gurus": 0,
+    "tickers": [],
+    "note": "표시만 — 45일 늦음"
+   },
+   "flags": {
+    "smh_corr": 0.14,
+    "ai_link": false,
+    "beta": 0.49,
+    "defensive": true
+   },
+   "lead_top": null,
+   "state": "잠재 후보",
+   "state_sub": null,
+   "why": "가격 약(4주 초과 중앙값 -3.2%p, 시장보다 오른 종목 38%) · 실적 개선(순상향 +1.00 — 3곳 중 상향 3·하향 0) → 잠재 후보",
+   "picks": {
+    "lead": {
+     "t": "AMGN",
+     "name": "암젠",
+     "mcap": 252.3,
+     "ex4": -2.09,
+     "earn": {
+      "dir": 1,
+      "up": 26,
+      "down": 3
+     },
+     "why": "+1y 추정 30일 상향 26·하향 3(상향) · 4주 초과 -2.1%p(업종 8곳 중 4위) · 시총 2520억 달러"
+    },
+    "rival": {
+     "t": "ABBV",
+     "name": "애브비",
+     "mcap": 514.3,
+     "ex4": -4.25,
+     "earn": {
+      "dir": 1,
+      "up": 13,
+      "down": 2
+     },
+     "why": "같은 업종 2위 · +1y 추정 30일 상향 13·하향 2(상향) · 4주 초과 -4.2%p · 시총 5140억 달러"
+    }
+   },
+   "rank": 1,
+   "prev_rank": 3,
+   "prev_state": "확립된 주도",
+   "picked": {
+    "card": 2,
+    "why": "카드 2 — ② 잠재 후보 1위(전체 1위)"
+   }
+  },
+  {
+   "sub": "Communications Equipment",
+   "sub_ko": "통신 장비",
+   "n_all": 6,
+   "axis_removed": [],
+   "n": 6,
+   "price": {
+    "ex4_med": 33.44,
+    "strong": true,
+    "strong_weeks": 4,
+    "weekly": [
+     "강",
+     "강",
+     "강",
+     "강",
+     "약"
+    ],
+    "weekly_med": [
+     33.44,
+     21.61,
+     6.1,
+     13.84,
+     -6.73
+    ]
+   },
+   "spread": {
+    "beat_pct": 100.0,
+    "ex4_med_wo_top": 29.06,
+    "top": "ANET",
+    "top_ex4": 39.4,
+    "one_stock": false
+   },
+   "earn": {
+    "fy": "+1y",
+    "n_est": 3,
+    "up": 3,
+    "down": 0,
+    "flat": 0,
+    "net_ratio": 1.0,
+    "verdict": "개선",
+    "by_co": [
+     [
+      "ANET",
+      28,
+      0
+     ],
+     [
+      "CSCO",
+      24,
+      1
+     ],
+     [
+      "LITE",
+      18,
+      0
+     ]
+    ],
+    "val_chg_med": 0.48,
+    "val_n": 3,
+    "val_drop": false
+   },
+   "aux": {
+    "dv_ratio": 1.23,
+    "etf": {
+     "asof": "2026-12-24",
+     "buy": 0,
+     "sell": 2,
+     "tickers": [
+      "CSCO",
+      "LITE"
+     ]
+    }
+   },
+   "f13": {
+    "quarter": "2026-09-30",
+    "newbuy_gurus": 0,
+    "netbuy_gurus": 0,
+    "tickers": [],
+    "note": "표시만 — 45일 늦음"
+   },
+   "flags": {
+    "smh_corr": 0.89,
+    "ai_link": true,
+    "beta": 2.04,
+    "defensive": false
+   },
+   "lead_top": null,
+   "state": "초기 주도",
+   "state_sub": null,
+   "why": "가격 강(4주 초과 중앙값 +33.4%p, 시장보다 오른 종목 100%, 강 4주째) · 실적 개선(순상향 +1.00 — 3곳 중 상향 3·하향 0) → 초기 주도",
+   "picks": {
+    "lead": {
+     "t": "ANET",
+     "name": "아리스타",
+     "mcap": 230.0,
+     "ex4": 39.4,
+     "earn": {
+      "dir": 1,
+      "up": 28,
+      "down": 0
+     },
+     "why": "+1y 추정 30일 상향 28·하향 0(상향) · 4주 초과 +39.4%p(업종 6곳 중 1위) · 시총 2300억 달러"
+    },
+    "rival": {
+     "t": "CSCO",
+     "name": "시스코",
+     "mcap": 386.9,
+     "ex4": 37.81,
+     "earn": {
+      "dir": 1,
+      "up": 24,
+      "down": 1
+     },
+     "why": "같은 업종 2위 · +1y 추정 30일 상향 24·하향 1(상향) · 4주 초과 +37.8%p · 시총 3870억 달러"
+    }
+   },
+   "rank": 2,
+   "prev_rank": 2,
+   "prev_state": "확립된 주도",
+   "picked": {
+    "card": 1,
+    "why": "카드 1 — ① 초기 주도 1위(전체 2위)"
+   }
+  },
+  {
+   "sub": "Technology Hardware, Storage & Peripherals",
+   "sub_ko": "컴퓨터·저장장치",
+   "n_all": 11,
+   "axis_removed": [
+    "AAPL"
+   ],
+   "n": 10,
+   "price": {
+    "ex4_med": 21.09,
+    "strong": true,
+    "strong_weeks": 4,
+    "weekly": [
+     "강",
+     "강",
+     "강",
+     "강",
+     "약"
+    ],
+    "weekly_med": [
+     21.09,
+     9.1,
+     0.31,
+     5.02,
+     -24.8
+    ]
+   },
+   "spread": {
+    "beat_pct": 90.0,
+    "ex4_med_wo_top": 20.84,
+    "top": "P",
+    "top_ex4": 44.96,
+    "one_stock": false
+   },
+   "earn": {
+    "fy": "+1y",
+    "n_est": 6,
+    "up": 4,
+    "down": 2,
+    "flat": 0,
+    "net_ratio": 0.33,
+    "verdict": "개선",
+    "by_co": [
+     [
+      "DELL",
+      6,
+      1
+     ],
+     [
+      "NTAP",
+      17,
+      0
+     ],
+     [
+      "SMCI",
+      17,
+      0
+     ],
+     [
+      "SONY",
+      2,
+      1
+     ],
+     [
+      "STX",
+      0,
+      3
+     ],
+     [
+      "WDC",
+      0,
+      3
+     ]
+    ],
+    "val_chg_med": 2.22,
+    "val_n": 6,
+    "val_drop": false
+   },
+   "aux": {
+    "dv_ratio": 0.69,
+    "etf": {
+     "asof": "2026-12-24",
+     "buy": 1,
+     "sell": 0,
+     "tickers": [
+      "DELL"
+     ]
+    }
+   },
+   "f13": {
+    "quarter": "2026-09-30",
+    "newbuy_gurus": 2,
+    "netbuy_gurus": 0,
+    "tickers": [
+     "WDC"
+    ],
+    "note": "표시만 — 45일 늦음"
+   },
+   "flags": {
+    "smh_corr": 0.92,
+    "ai_link": true,
+    "beta": 2.35,
+    "defensive": false
+   },
+   "lead_top": null,
+   "state": "초기 주도",
+   "state_sub": null,
+   "why": "가격 강(4주 초과 중앙값 +21.1%p, 시장보다 오른 종목 90%, 강 4주째) · 실적 개선(순상향 +0.33 — 6곳 중 상향 4·하향 2) → 초기 주도",
+   "picks": {
+    "lead": {
+     "t": "NTAP",
+     "name": "Netapp Inc",
+     "mcap": 33.8,
+     "ex4": 21.34,
+     "earn": {
+      "dir": 1,
+      "up": 17,
+      "down": 0
+     },
+     "why": "+1y 추정 30일 상향 17·하향 0(상향) · 4주 초과 +21.3%p(업종 10곳 중 5위) · 시총 340억 달러"
+    },
+    "rival": {
+     "t": "SONY",
+     "name": "소니",
+     "mcap": 164.0,
+     "ex4": -10.39,
+     "earn": {
+      "dir": 1,
+      "up": 2,
+      "down": 1
+     },
+     "why": "반대 방향인 큰 회사(주가) · +1y 추정 30일 상향 2·하향 1(상향) · 4주 초과 -10.4%p · 시총 1640억 달러"
+    }
+   },
+   "rank": 3,
+   "prev_rank": 1,
+   "prev_state": "초기 주도",
+   "picked": {
+    "card": 3,
+    "why": "카드 3 — ③ 남은 잠재·초기 중 순위 1위(전체 3위)"
+   }
+  },
+  {
+   "sub": "Electronic Components",
+   "sub_ko": "전자 부품",
+   "n_all": 3,
+   "axis_removed": [],
+   "n": 3,
+   "price": {
+    "ex4_med": 3.96,
+    "strong": true,
+    "strong_weeks": 2,
+    "weekly": [
+     "강",
+     "강",
+     "약",
+     "강",
+     "약"
+    ],
+    "weekly_med": [
+     3.96,
+     5.07,
+     -0.22,
+     7.48,
+     -10.91
+    ]
+   },
+   "spread": {
+    "beat_pct": 100.0,
+    "ex4_med_wo_top": 3.6,
+    "top": "COHR",
+    "top_ex4": 27.58,
+    "one_stock": false
+   },
+   "earn": {
+    "fy": "+1y",
+    "n_est": 2,
+    "up": 2,
+    "down": 0,
+    "flat": 0,
+    "net_ratio": 1.0,
+    "verdict": "모름",
+    "by_co": [
+     [
+      "APH",
+      3,
+      1
+     ],
+     [
+      "COHR",
+      18,
+      0
+     ]
+    ],
+    "val_chg_med": 1.11,
+    "val_n": 2,
+    "val_drop": false
+   },
+   "aux": {
+    "dv_ratio": 0.93,
+    "etf": {
+     "asof": "2026-12-24",
+     "buy": 0,
+     "sell": 1,
+     "tickers": [
+      "COHR"
+     ]
+    }
+   },
+   "f13": {
+    "quarter": "2026-09-30",
+    "newbuy_gurus": 0,
+    "netbuy_gurus": 0,
+    "tickers": [],
+    "note": "표시만 — 45일 늦음"
+   },
+   "flags": {
+    "smh_corr": 0.93,
+    "ai_link": true,
+    "beta": 2.78,
+    "defensive": false
+   },
+   "lead_top": null,
+   "state": "가격만",
+   "state_sub": "강해짐",
+   "why": "가격 강(4주 초과 중앙값 +4.0%p, 시장보다 오른 종목 100%, 강 2주째) · 실적 모름(+1y 추정 있는 곳 2곳 < 3) → 가격만(강해짐)",
+   "picks": {
+    "lead": {
+     "t": "COHR",
+     "name": "Coherent Corp",
+     "mcap": 41.9,
+     "ex4": 27.58,
+     "earn": {
+      "dir": 1,
+      "up": 18,
+      "down": 0
+     },
+     "why": "+1y 추정 30일 상향 18·하향 0(상향) · 4주 초과 +27.6%p(업종 3곳 중 1위) · 시총 420억 달러"
+    },
+    "rival": {
+     "t": "APH",
+     "name": "암페놀",
+     "mcap": 195.7,
+     "ex4": 3.96,
+     "earn": {
+      "dir": 1,
+      "up": 3,
+      "down": 1
+     },
+     "why": "같은 업종 2위 · +1y 추정 30일 상향 3·하향 1(상향) · 4주 초과 +4.0%p · 시총 1960억 달러"
+    }
+   },
+   "rank": 4,
+   "prev_rank": 5,
+   "prev_state": "가격만",
+   "picked": {
+    "card": null,
+    "why": "가격만 — 카드 대상 아님(줄로만)"
+   }
+  },
+  {
+   "sub": "Electrical Components & Equipment",
+   "sub_ko": "전기 부품·장비",
+   "n_all": 6,
+   "axis_removed": [],
+   "n": 6,
+   "price": {
+    "ex4_med": 2.27,
+    "strong": true,
+    "strong_weeks": 1,
+    "weekly": [
+     "강",
+     "약",
+     "약",
+     "강",
+     "약"
+    ],
+    "weekly_med": [
+     2.27,
+     -0.09,
+     -2.32,
+     4.2,
+     -8.71
+    ]
+   },
+   "spread": {
+    "beat_pct": 100.0,
+    "ex4_med_wo_top": 1.88,
+    "top": "BE",
+    "top_ex4": 35.32,
+    "one_stock": false
+   },
+   "earn": {
+    "fy": "+1y",
+    "n_est": 2,
+    "up": 2,
+    "down": 0,
+    "flat": 0,
+    "net_ratio": 1.0,
+    "verdict": "모름",
+    "by_co": [
+     [
+      "ETN",
+      13,
+      3
+     ],
+     [
+      "VRT",
+      27,
+      1
+     ]
+    ],
+    "val_chg_med": -0.44,
+    "val_n": 2,
+    "val_drop": false
+   },
+   "aux": {
+    "dv_ratio": 0.88,
+    "etf": {
+     "asof": "2026-12-24",
+     "buy": 1,
+     "sell": 1,
+     "tickers": [
+      "BE"
+     ]
+    }
+   },
+   "f13": {
+    "quarter": "2026-09-30",
+    "newbuy_gurus": 0,
+    "netbuy_gurus": 0,
+    "tickers": [],
+    "note": "표시만 — 45일 늦음"
+   },
+   "flags": {
+    "smh_corr": 0.91,
+    "ai_link": true,
+    "beta": 2.06,
+    "defensive": false
+   },
+   "lead_top": null,
+   "state": "가격만",
+   "state_sub": "강해짐",
+   "why": "가격 강(4주 초과 중앙값 +2.3%p, 시장보다 오른 종목 100%, 강 1주째) · 실적 모름(+1y 추정 있는 곳 2곳 < 3) → 가격만(강해짐)",
+   "picks": {
+    "lead": {
+     "t": "VRT",
+     "name": "버티브",
+     "mcap": 74.9,
+     "ex4": 3.41,
+     "earn": {
+      "dir": 1,
+      "up": 27,
+      "down": 1
+     },
+     "why": "+1y 추정 30일 상향 27·하향 1(상향) · 4주 초과 +3.4%p(업종 6곳 중 2위) · 시총 750억 달러"
+    },
+    "rival": {
+     "t": "ETN",
+     "name": "이튼",
+     "mcap": 131.4,
+     "ex4": 1.88,
+     "earn": {
+      "dir": 1,
+      "up": 13,
+      "down": 3
+     },
+     "why": "같은 업종 2위 · +1y 추정 30일 상향 13·하향 3(상향) · 4주 초과 +1.9%p · 시총 1310억 달러"
+    }
+   },
+   "rank": 5,
+   "prev_rank": 26,
+   "prev_state": "가격만",
+   "picked": {
+    "card": null,
+    "why": "가격만 — 카드 대상 아님(줄로만)"
+   }
+  },
+  {
+   "sub": "Construction Machinery & Heavy Transportation Equipment",
+   "sub_ko": "건설기계·중장비",
+   "n_all": 4,
+   "axis_removed": [],
+   "n": 4,
+   "price": {
+    "ex4_med": 1.21,
+    "strong": true,
+    "strong_weeks": 2,
+    "weekly": [
+     "강",
+     "강",
+     "약",
+     "강",
+     "약"
+    ],
+    "weekly_med": [
+     1.21,
+     2.22,
+     -0.36,
+     5.25,
+     -1.99
+    ]
+   },
+   "spread": {
+    "beat_pct": 50.0,
+    "ex4_med_wo_top": -2.24,
+    "top": "CMI",
+    "top_ex4": 4.89,
+    "one_stock": true
+   },
+   "earn": {
+    "fy": "+1y",
+    "n_est": 1,
+    "up": 0,
+    "down": 1,
+    "flat": 0,
+    "net_ratio": -1.0,
+    "verdict": "모름",
+    "by_co": [
+     [
+      "CAT",
+      4,
+      5
+     ]
+    ],
+    "val_chg_med": 0.04,
+    "val_n": 1,
+    "val_drop": false
+   },
+   "aux": {
+    "dv_ratio": 0.91,
+    "etf": {
+     "asof": "2026-12-24",
+     "buy": 0,
+     "sell": 0,
+     "tickers": []
+    }
+   },
+   "f13": {
+    "quarter": "2026-09-30",
+    "newbuy_gurus": 0,
+    "netbuy_gurus": 0,
+    "tickers": [],
+    "note": "표시만 — 45일 늦음"
+   },
+   "flags": {
+    "smh_corr": 0.8,
+    "ai_link": true,
+    "beta": 1.14,
+    "defensive": false
+   },
+   "lead_top": null,
+   "state": "가격만",
+   "state_sub": "강해짐",
+   "why": "가격 강(4주 초과 중앙값 +1.2%p, 시장보다 오른 종목 50%, 강 2주째) · 실적 모름(+1y 추정 있는 곳 1곳 < 3) · 한 종목 착시 주의(CMI 빼면 중앙값 -2.2%p) → 가격만(강해짐)",
+   "picks": {
+    "lead": {
+     "t": "CMI",
+     "name": "커민스",
+     "mcap": 58.5,
+     "ex4": 4.89,
+     "earn": null,
+     "why": "실적 추정 자료 없음 · 4주 초과 +4.9%p(업종 4곳 중 1위) · 시총 580억 달러"
+    },
+    "rival": {
+     "t": "PCAR",
+     "name": "팩카",
+     "mcap": 54.7,
+     "ex4": -2.24,
+     "earn": null,
+     "why": "같은 업종 2위 · 실적 추정 자료 없음 · 4주 초과 -2.2%p · 시총 550억 달러"
+    }
+   },
+   "rank": 6,
+   "prev_rank": 7,
+   "prev_state": "가격만",
+   "picked": {
+    "card": null,
+    "why": "가격만 — 카드 대상 아님(줄로만)"
+   }
+  },
+  {
+   "sub": "Electronic Manufacturing Services",
+   "sub_ko": "전자 제조 서비스(EMS)",
+   "n_all": 3,
+   "axis_removed": [],
+   "n": 3,
+   "price": {
+    "ex4_med": 23.27,
+    "strong": true,
+    "strong_weeks": 2,
+    "weekly": [
+     "강",
+     "강",
+     "약",
+     "강",
+     "약"
+    ],
+    "weekly_med": [
+     23.27,
+     18.03,
+     -3.31,
+     3.32,
+     -14.36
+    ]
+   },
+   "spread": {
+    "beat_pct": 100.0,
+    "ex4_med_wo_top": 11.93,
+    "top": "JBL",
+    "top_ex4": 28.29,
+    "one_stock": false
+   },
+   "earn": {
+    "fy": "+1y",
+    "n_est": 0,
+    "up": 0,
+    "down": 0,
+    "flat": 0,
+    "net_ratio": null,
+    "verdict": "모름",
+    "by_co": [],
+    "val_chg_med": null,
+    "val_n": 0,
+    "val_drop": false
+   },
+   "aux": {
+    "dv_ratio": 1.0,
+    "etf": {
+     "asof": "2026-12-24",
+     "buy": 0,
+     "sell": 0,
+     "tickers": []
+    }
+   },
+   "f13": {
+    "quarter": "2026-09-30",
+    "newbuy_gurus": 0,
+    "netbuy_gurus": 0,
+    "tickers": [],
+    "note": "표시만 — 45일 늦음"
+   },
+   "flags": {
+    "smh_corr": 0.89,
+    "ai_link": true,
+    "beta": 2.04,
+    "defensive": false
+   },
+   "lead_top": null,
+   "state": "가격만",
+   "state_sub": "강해짐",
+   "why": "가격 강(4주 초과 중앙값 +23.3%p, 시장보다 오른 종목 100%, 강 2주째) · 실적 모름(+1y 추정 있는 곳 0곳 < 3) → 가격만(강해짐)",
+   "picks": {
+    "lead": {
+     "t": "JBL",
+     "name": "자빌",
+     "mcap": 25.5,
+     "ex4": 28.29,
+     "earn": null,
+     "why": "실적 추정 자료 없음 · 4주 초과 +28.3%p(업종 3곳 중 1위) · 시총 260억 달러"
+    },
+    "rival": {
+     "t": "FLEX",
+     "name": "플렉스",
+     "mcap": 27.6,
+     "ex4": 23.27,
+     "earn": null,
+     "why": "같은 업종 2위 · 실적 추정 자료 없음 · 4주 초과 +23.3%p · 시총 280억 달러"
+    }
+   },
+   "rank": 7,
+   "prev_rank": 8,
+   "prev_state": "가격만",
+   "picked": {
+    "card": null,
+    "why": "가격만 — 카드 대상 아님(줄로만)"
+   }
+  },
+  {
+   "sub": "Telecom Tower REITs",
+   "sub_ko": "통신탑 리츠",
+   "n_all": 3,
+   "axis_removed": [],
+   "n": 3,
+   "price": {
+    "ex4_med": 7.05,
+    "strong": true,
+    "strong_weeks": 3,
+    "weekly": [
+     "강",
+     "강",
+     "강",
+     "약",
+     "강"
+    ],
+    "weekly_med": [
+     7.05,
+     7.63,
+     4.18,
+     -6.57,
+     2.52
+    ]
+   },
+   "spread": {
+    "beat_pct": 100.0,
+    "ex4_med_wo_top": 6.82,
+    "top": "CCI",
+    "top_ex4": 7.64,
+    "one_stock": false
+   },
+   "earn": {
+    "fy": "+1y",
+    "n_est": 0,
+    "up": 0,
+    "down": 0,
+    "flat": 0,
+    "net_ratio": null,
+    "verdict": "모름",
+    "by_co": [],
+    "val_chg_med": null,
+    "val_n": 0,
+    "val_drop": false
+   },
+   "aux": {
+    "dv_ratio": 0.88,
+    "etf": {
+     "asof": "2026-12-24",
+     "buy": 0,
+     "sell": 0,
+     "tickers": []
+    }
+   },
+   "f13": {
+    "quarter": "2026-09-30",
+    "newbuy_gurus": 0,
+    "netbuy_gurus": 0,
+    "tickers": [],
+    "note": "표시만 — 45일 늦음"
+   },
+   "flags": {
+    "smh_corr": -0.16,
+    "ai_link": false,
+    "beta": 0.1,
+    "defensive": true
+   },
+   "lead_top": null,
+   "state": "가격만",
+   "state_sub": "강해짐",
+   "why": "가격 강(4주 초과 중앙값 +7.1%p, 시장보다 오른 종목 100%, 강 3주째) · 실적 모름(+1y 추정 있는 곳 0곳 < 3) → 가격만(강해짐)",
+   "picks": {
+    "lead": {
+     "t": "CCI",
+     "name": "Crown Castle Inc",
+     "mcap": 36.5,
+     "ex4": 7.64,
+     "earn": null,
+     "why": "실적 추정 자료 없음 · 4주 초과 +7.6%p(업종 3곳 중 1위) · 시총 360억 달러"
+    },
+    "rival": {
+     "t": "AMT",
+     "name": "아메리칸 타워",
+     "mcap": 85.7,
+     "ex4": 7.05,
+     "earn": null,
+     "why": "같은 업종 2위 · 실적 추정 자료 없음 · 4주 초과 +7.0%p · 시총 860억 달러"
+    }
+   },
+   "rank": 8,
+   "prev_rank": 9,
+   "prev_state": "가격만",
+   "picked": {
+    "card": null,
+    "why": "가격만 — 카드 대상 아님(줄로만)"
+   }
+  },
+  {
+   "sub": "Oil & Gas Refining & Marketing",
+   "sub_ko": "정유",
+   "n_all": 3,
+   "axis_removed": [],
+   "n": 3,
+   "price": {
+    "ex4_med": 3.47,
+    "strong": true,
+    "strong_weeks": 4,
+    "weekly": [
+     "강",
+     "강",
+     "강",
+     "강",
+     "약"
+    ],
+    "weekly_med": [
+     3.47,
+     0.13,
+     2.63,
+     0.86,
+     -9.35
+    ]
+   },
+   "spread": {
+    "beat_pct": 100.0,
+    "ex4_med_wo_top": 2.79,
+    "top": "VLO",
+    "top_ex4": 9.54,
+    "one_stock": false
+   },
+   "earn": {
+    "fy": "+1y",
+    "n_est": 0,
+    "up": 0,
+    "down": 0,
+    "flat": 0,
+    "net_ratio": null,
+    "verdict": "모름",
+    "by_co": [],
+    "val_chg_med": null,
+    "val_n": 0,
+    "val_drop": false
+   },
+   "aux": {
+    "dv_ratio": 0.97,
+    "etf": {
+     "asof": "2026-12-24",
+     "buy": 0,
+     "sell": 0,
+     "tickers": []
+    }
+   },
+   "f13": {
+    "quarter": "2026-09-30",
+    "newbuy_gurus": 0,
+    "netbuy_gurus": 0,
+    "tickers": [],
+    "note": "표시만 — 45일 늦음"
+   },
+   "flags": {
+    "smh_corr": 0.2,
+    "ai_link": false,
+    "beta": 0.43,
+    "defensive": true
+   },
+   "lead_top": null,
+   "state": "가격만",
+   "state_sub": "강해짐",
+   "why": "가격 강(4주 초과 중앙값 +3.5%p, 시장보다 오른 종목 100%, 강 4주째) · 실적 모름(+1y 추정 있는 곳 0곳 < 3) → 가격만(강해짐)",
+   "picks": {
+    "lead": {
+     "t": "VLO",
+     "name": "발레로",
+     "mcap": 95.8,
+     "ex4": 9.54,
+     "earn": null,
+     "why": "실적 추정 자료 없음 · 4주 초과 +9.5%p(업종 3곳 중 1위) · 시총 960억 달러"
+    },
+    "rival": {
+     "t": "PSX",
+     "name": "필립스66",
+     "mcap": 95.5,
+     "ex4": 3.47,
+     "earn": null,
+     "why": "같은 업종 2위 · 실적 추정 자료 없음 · 4주 초과 +3.5%p · 시총 960억 달러"
+    }
+   },
+   "rank": 9,
+   "prev_rank": 13,
+   "prev_state": "가격만",
+   "picked": {
+    "card": null,
+    "why": "가격만 — 카드 대상 아님(줄로만)"
+   }
+  },
+  {
+   "sub": "Electronic Equipment & Instruments",
+   "sub_ko": "전자 장비·계측",
+   "n_all": 4,
+   "axis_removed": [],
+   "n": 4,
+   "price": {
+    "ex4_med": 0.6,
+    "strong": true,
+    "strong_weeks": 4,
+    "weekly": [
+     "강",
+     "강",
+     "강",
+     "강",
+     "약"
+    ],
+    "weekly_med": [
+     0.6,
+     4.52,
+     3.95,
+     6.07,
+     -4.16
+    ]
+   },
+   "spread": {
+    "beat_pct": 50.0,
+    "ex4_med_wo_top": -1.25,
+    "top": "KEYS",
+    "top_ex4": 11.3,
+    "one_stock": true
+   },
+   "earn": {
+    "fy": "+1y",
+    "n_est": 0,
+    "up": 0,
+    "down": 0,
+    "flat": 0,
+    "net_ratio": null,
+    "verdict": "모름",
+    "by_co": [],
+    "val_chg_med": null,
+    "val_n": 0,
+    "val_drop": false
+   },
+   "aux": {
+    "dv_ratio": 0.9,
+    "etf": {
+     "asof": "2026-12-24",
+     "buy": 0,
+     "sell": 0,
+     "tickers": []
+    }
+   },
+   "f13": {
+    "quarter": "2026-09-30",
+    "newbuy_gurus": 0,
+    "netbuy_gurus": 0,
+    "tickers": [],
+    "note": "표시만 — 45일 늦음"
+   },
+   "flags": {
+    "smh_corr": 0.86,
+    "ai_link": true,
+    "beta": 1.04,
+    "defensive": false
+   },
+   "lead_top": null,
+   "state": "가격만",
+   "state_sub": "강해짐",
+   "why": "가격 강(4주 초과 중앙값 +0.6%p, 시장보다 오른 종목 50%, 강 4주째) · 실적 모름(+1y 추정 있는 곳 0곳 < 3) · 한 종목 착시 주의(KEYS 빼면 중앙값 -1.2%p) → 가격만(강해짐)",
+   "picks": {
+    "lead": {
+     "t": "KEYS",
+     "name": "키사이트",
+     "mcap": 48.7,
+     "ex4": 11.3,
+     "earn": null,
+     "why": "실적 추정 자료 없음 · 4주 초과 +11.3%p(업종 4곳 중 1위) · 시총 490억 달러"
+    },
+    "rival": {
+     "t": "ROP",
+     "name": "로퍼",
+     "mcap": 46.6,
+     "ex4": -10.03,
+     "earn": null,
+     "why": "반대 방향인 큰 회사(주가) · 실적 추정 자료 없음 · 4주 초과 -10.0%p · 시총 470억 달러"
+    }
+   },
+   "rank": 10,
+   "prev_rank": 12,
+   "prev_state": "가격만",
+   "picked": {
+    "card": null,
+    "why": "가격만 — 카드 대상 아님(줄로만)"
+   }
+  },
+  {
+   "sub": "Aerospace & Defense",
+   "sub_ko": "항공우주·방산",
+   "n_all": 12,
+   "axis_removed": [],
+   "n": 12,
+   "price": {
+    "ex4_med": 3.17,
+    "strong": true,
+    "strong_weeks": 9,
+    "weekly": [
+     "강",
+     "강",
+     "강",
+     "강",
+     "강"
+    ],
+    "weekly_med": [
+     3.17,
+     2.77,
+     7.64,
+     6.54,
+     8.1
+    ]
+   },
+   "spread": {
+    "beat_pct": 83.3,
+    "ex4_med_wo_top": 2.22,
+    "top": "AXON",
+    "top_ex4": 24.8,
+    "one_stock": false
+   },
+   "earn": {
+    "fy": "+1y",
+    "n_est": 2,
+    "up": 2,
+    "down": 0,
+    "flat": 0,
+    "net_ratio": 1.0,
+    "verdict": "모름",
+    "by_co": [
+     [
+      "GE",
+      8,
+      1
+     ],
+     [
+      "RTX",
+      5,
+      2
+     ]
+    ],
+    "val_chg_med": -0.4,
+    "val_n": 2,
+    "val_drop": false
+   },
+   "aux": {
+    "dv_ratio": 0.87,
+    "etf": {
+     "asof": "2026-12-24",
+     "buy": 0,
+     "sell": 0,
+     "tickers": []
+    }
+   },
+   "f13": {
+    "quarter": "2026-09-30",
+    "newbuy_gurus": 1,
+    "netbuy_gurus": 0,
+    "tickers": [
+     "AXON"
+    ],
+    "note": "표시만 — 45일 늦음"
+   },
+   "flags": {
+    "smh_corr": 0.42,
+    "ai_link": false,
+    "beta": 0.57,
+    "defensive": false
+   },
+   "lead_top": null,
+   "state": "가격만",
+   "state_sub": "강 지속",
+   "why": "가격 강(4주 초과 중앙값 +3.2%p, 시장보다 오른 종목 83%, 강 9주째) · 실적 모름(+1y 추정 있는 곳 2곳 < 3) → 가격만(강 지속)",
+   "picks": {
+    "lead": {
+     "t": "GE",
+     "name": "GE 에어로",
+     "mcap": 342.8,
+     "ex4": 9.99,
+     "earn": {
+      "dir": 1,
+      "up": 8,
+      "down": 1
+     },
+     "why": "+1y 추정 30일 상향 8·하향 1(상향) · 4주 초과 +10.0%p(업종 12곳 중 3위) · 시총 3430억 달러"
+    },
+    "rival": {
+     "t": "BA",
+     "name": "보잉",
+     "mcap": 129.1,
+     "ex4": -5.02,
+     "earn": null,
+     "why": "반대 방향인 큰 회사(주가) · 실적 추정 자료 없음 · 4주 초과 -5.0%p · 시총 1290억 달러"
+    }
+   },
+   "rank": 11,
+   "prev_rank": 14,
+   "prev_state": "가격만",
+   "picked": {
+    "card": null,
+    "why": "가격만 — 카드 대상 아님(줄로만)"
+   }
+  },
+  {
+   "sub": "Automobile Manufacturers",
+   "sub_ko": "자동차",
+   "n_all": 4,
+   "axis_removed": [],
+   "n": 4,
+   "price": {
+    "ex4_med": 0.52,
+    "strong": true,
+    "strong_weeks": 9,
+    "weekly": [
+     "강",
+     "강",
+     "강",
+     "강",
+     "강"
+    ],
+    "weekly_med": [
+     0.52,
+     1.38,
+     0.05,
+     1.98,
+     9.64
+    ]
+   },
+   "spread": {
+    "beat_pct": 50.0,
+    "ex4_med_wo_top": -0.1,
+    "top": "GM",
+    "top_ex4": 5.77,
+    "one_stock": true
+   },
+   "earn": {
+    "fy": "+1y",
+    "n_est": 2,
+    "up": 2,
+    "down": 0,
+    "flat": 0,
+    "net_ratio": 1.0,
+    "verdict": "모름",
+    "by_co": [
+     [
+      "TM",
+      2,
+      0
+     ],
+     [
+      "TSLA",
+      2,
+      0
+     ]
+    ],
+    "val_chg_med": 0.93,
+    "val_n": 2,
+    "val_drop": false
+   },
+   "aux": {
+    "dv_ratio": 1.06,
+    "etf": {
+     "asof": "2026-12-24",
+     "buy": 0,
+     "sell": 0,
+     "tickers": []
+    }
+   },
+   "f13": {
+    "quarter": "2026-09-30",
+    "newbuy_gurus": 0,
+    "netbuy_gurus": 6,
+    "tickers": [
+     "TSLA"
+    ],
+    "note": "표시만 — 45일 늦음"
+   },
+   "flags": {
+    "smh_corr": 0.47,
+    "ai_link": false,
+    "beta": 0.7,
+    "defensive": false
+   },
+   "lead_top": null,
+   "state": "가격만",
+   "state_sub": "강 지속",
+   "why": "가격 강(4주 초과 중앙값 +0.5%p, 시장보다 오른 종목 50%, 강 9주째) · 실적 모름(+1y 추정 있는 곳 2곳 < 3) · 한 종목 착시 주의(GM 빼면 중앙값 -0.1%p) → 가격만(강 지속)",
+   "picks": {
+    "lead": {
+     "t": "TSLA",
+     "name": "테슬라",
+     "mcap": 1635.4,
+     "ex4": -0.1,
+     "earn": {
+      "dir": 1,
+      "up": 2,
+      "down": 0
+     },
+     "why": "+1y 추정 30일 상향 2·하향 0(상향) · 4주 초과 -0.1%p(업종 4곳 중 3위) · 시총 1,6350억 달러"
+    },
+    "rival": {
+     "t": "TM",
+     "name": "Toyota Motor Corp ADR",
+     "mcap": 276.9,
+     "ex4": -1.01,
+     "earn": {
+      "dir": 1,
+      "up": 2,
+      "down": 0
+     },
+     "why": "같은 업종 2위 · +1y 추정 30일 상향 2·하향 0(상향) · 4주 초과 -1.0%p · 시총 2770억 달러"
+    }
+   },
+   "rank": 12,
+   "prev_rank": 15,
+   "prev_state": "가격만",
+   "picked": {
+    "card": null,
+    "why": "가격만 — 카드 대상 아님(줄로만)"
+   }
+  },
+  {
+   "sub": "Movies & Entertainment",
+   "sub_ko": "영화·엔터테인먼트",
+   "n_all": 5,
+   "axis_removed": [],
+   "n": 5,
+   "price": {
+    "ex4_med": 6.78,
+    "strong": true,
+    "strong_weeks": 8,
+    "weekly": [
+     "강",
+     "강",
+     "강",
+     "강",
+     "강"
+    ],
+    "weekly_med": [
+     6.78,
+     5.59,
+     11.85,
+     7.0,
+     12.55
+    ]
+   },
+   "spread": {
+    "beat_pct": 100.0,
+    "ex4_med_wo_top": 6.25,
+    "top": "SKYD",
+    "top_ex4": 30.68,
+    "one_stock": false
+   },
+   "earn": {
+    "fy": "+1y",
+    "n_est": 2,
+    "up": 1,
+    "down": 1,
+    "flat": 0,
+    "net_ratio": 0.0,
+    "verdict": "모름",
+    "by_co": [
+     [
+      "DIS",
+      10,
+      3
+     ],
+     [
+      "NFLX",
+      0,
+      2
+     ]
+    ],
+    "val_chg_med": 0.21,
+    "val_n": 2,
+    "val_drop": false
+   },
+   "aux": {
+    "dv_ratio": 1.22,
+    "etf": {
+     "asof": "2026-12-24",
+     "buy": 1,
+     "sell": 1,
+     "tickers": [
+      "NFLX",
+      "TKO"
+     ]
+    }
+   },
+   "f13": {
+    "quarter": "2026-09-30",
+    "newbuy_gurus": 0,
+    "netbuy_gurus": 6,
+    "tickers": [
+     "NFLX"
+    ],
+    "note": "표시만 — 45일 늦음"
+   },
+   "flags": {
+    "smh_corr": 0.25,
+    "ai_link": false,
+    "beta": 0.55,
+    "defensive": false
+   },
+   "lead_top": null,
+   "state": "가격만",
+   "state_sub": "강 지속",
+   "why": "가격 강(4주 초과 중앙값 +6.8%p, 시장보다 오른 종목 100%, 강 8주째) · 실적 모름(+1y 추정 있는 곳 2곳 < 3) → 가격만(강 지속)",
+   "picks": {
+    "lead": {
+     "t": "DIS",
+     "name": "월트 디즈니",
+     "mcap": 219.6,
+     "ex4": 5.72,
+     "earn": {
+      "dir": 1,
+      "up": 10,
+      "down": 3
+     },
+     "why": "+1y 추정 30일 상향 10·하향 3(상향) · 4주 초과 +5.7%p(업종 5곳 중 4위) · 시총 2200억 달러"
+    },
+    "rival": {
+     "t": "NFLX",
+     "name": "넷플릭스",
+     "mcap": 252.9,
+     "ex4": 6.78,
+     "earn": {
+      "dir": -1,
+      "up": 0,
+      "down": 2
+     },
+     "why": "반대 방향인 큰 회사(실적) · +1y 추정 30일 상향 0·하향 2(하향) · 4주 초과 +6.8%p · 시총 2530억 달러"
+    }
+   },
+   "rank": 13,
+   "prev_rank": 16,
+   "prev_state": "가격만",
+   "picked": {
+    "card": null,
+    "why": "가격만 — 카드 대상 아님(줄로만)"
+   }
+  },
+  {
+   "sub": "Life Sciences Tools & Services",
+   "sub_ko": "생명과학 장비·서비스",
+   "n_all": 8,
+   "axis_removed": [],
+   "n": 8,
+   "price": {
+    "ex4_med": 2.96,
+    "strong": true,
+    "strong_weeks": 9,
+    "weekly": [
+     "강",
+     "강",
+     "강",
+     "강",
+     "강"
+    ],
+    "weekly_med": [
+     2.96,
+     4.91,
+     2.36,
+     2.28,
+     3.46
+    ]
+   },
+   "spread": {
+    "beat_pct": 87.5,
+    "ex4_med_wo_top": 2.69,
+    "top": "ILMN",
+    "top_ex4": 12.53,
+    "one_stock": false
+   },
+   "earn": {
+    "fy": "+1y",
+    "n_est": 2,
+    "up": 0,
+    "down": 1,
+    "flat": 1,
+    "net_ratio": -0.5,
+    "verdict": "모름",
+    "by_co": [
+     [
+      "DHR",
+      0,
+      2
+     ],
+     [
+      "TMO",
+      1,
+      1
+     ]
+    ],
+    "val_chg_med": -0.02,
+    "val_n": 2,
+    "val_drop": false
+   },
+   "aux": {
+    "dv_ratio": 0.81,
+    "etf": {
+     "asof": "2026-12-24",
+     "buy": 0,
+     "sell": 1,
+     "tickers": [
+      "A"
+     ]
+    }
+   },
+   "f13": {
+    "quarter": "2026-09-30",
+    "newbuy_gurus": 2,
+    "netbuy_gurus": 0,
+    "tickers": [
+     "A"
+    ],
+    "note": "표시만 — 45일 늦음"
+   },
+   "flags": {
+    "smh_corr": 0.57,
+    "ai_link": false,
+    "beta": 0.86,
+    "defensive": false
+   },
+   "lead_top": null,
+   "state": "가격만",
+   "state_sub": "강 지속",
+   "why": "가격 강(4주 초과 중앙값 +3.0%p, 시장보다 오른 종목 88%, 강 9주째) · 실적 모름(+1y 추정 있는 곳 2곳 < 3) → 가격만(강 지속)",
+   "picks": {
+    "lead": {
+     "t": "ILMN",
+     "name": "일루미나",
+     "mcap": 31.8,
+     "ex4": 12.53,
+     "earn": null,
+     "why": "실적 추정 자료 없음 · 4주 초과 +12.5%p(업종 8곳 중 1위) · 시총 320억 달러"
+    },
+    "rival": {
+     "t": "IQV",
+     "name": "아이큐비아",
+     "mcap": 42.5,
+     "ex4": 6.55,
+     "earn": null,
+     "why": "같은 업종 2위 · 실적 추정 자료 없음 · 4주 초과 +6.5%p · 시총 420억 달러"
+    }
+   },
+   "rank": 14,
+   "prev_rank": 4,
+   "prev_state": "확립된 주도",
+   "picked": {
+    "card": null,
+    "why": "가격만 — 카드 대상 아님(줄로만)"
+   }
+  },
+  {
+   "sub": "Health Care REITs",
+   "sub_ko": "헬스케어 리츠",
+   "n_all": 3,
+   "axis_removed": [],
+   "n": 3,
+   "price": {
+    "ex4_med": 2.98,
+    "strong": true,
+    "strong_weeks": 8,
+    "weekly": [
+     "강",
+     "강",
+     "강",
+     "강",
+     "강"
+    ],
+    "weekly_med": [
+     2.98,
+     4.43,
+     4.9,
+     5.06,
+     15.93
+    ]
+   },
+   "spread": {
+    "beat_pct": 66.7,
+    "ex4_med_wo_top": 0.63,
+    "top": "WELL",
+    "top_ex4": 4.76,
+    "one_stock": false
+   },
+   "earn": {
+    "fy": "+1y",
+    "n_est": 1,
+    "up": 0,
+    "down": 1,
+    "flat": 0,
+    "net_ratio": -1.0,
+    "verdict": "모름",
+    "by_co": [
+     [
+      "WELL",
+      0,
+      2
+     ]
+    ],
+    "val_chg_med": 0.0,
+    "val_n": 1,
+    "val_drop": false
+   },
+   "aux": {
+    "dv_ratio": 1.14,
+    "etf": {
+     "asof": "2026-12-24",
+     "buy": 0,
+     "sell": 0,
+     "tickers": []
+    }
+   },
+   "f13": {
+    "quarter": "2026-09-30",
+    "newbuy_gurus": 0,
+    "netbuy_gurus": 0,
+    "tickers": [],
+    "note": "표시만 — 45일 늦음"
+   },
+   "flags": {
+    "smh_corr": -0.05,
+    "ai_link": false,
+    "beta": 0.18,
+    "defensive": true
+   },
+   "lead_top": null,
+   "state": "가격만",
+   "state_sub": "강 지속",
+   "why": "가격 강(4주 초과 중앙값 +3.0%p, 시장보다 오른 종목 67%, 강 8주째) · 실적 모름(+1y 추정 있는 곳 1곳 < 3) → 가격만(강 지속)",
+   "picks": {
+    "lead": {
+     "t": "VTR",
+     "name": "벤타스",
+     "mcap": 47.6,
+     "ex4": 2.98,
+     "earn": null,
+     "why": "실적 추정 자료 없음 · 4주 초과 +3.0%p(업종 3곳 중 2위) · 시총 480억 달러"
+    },
+    "rival": {
+     "t": "DOC",
+     "name": "Healthpeak Properties Inc",
+     "mcap": 14.3,
+     "ex4": -1.73,
+     "earn": null,
+     "why": "같은 업종 2위 · 실적 추정 자료 없음 · 4주 초과 -1.7%p · 시총 140억 달러"
+    }
+   },
+   "rank": 15,
+   "prev_rank": 17,
+   "prev_state": "가격만",
+   "picked": {
+    "card": null,
+    "why": "가격만 — 카드 대상 아님(줄로만)"
+   }
+  },
+  {
+   "sub": "Oil & Gas Storage & Transportation",
+   "sub_ko": "석유·가스 저장·운송",
+   "n_all": 4,
+   "axis_removed": [],
+   "n": 4,
+   "price": {
+    "ex4_med": 6.69,
+    "strong": true,
+    "strong_weeks": 5,
+    "weekly": [
+     "강",
+     "강",
+     "강",
+     "강",
+     "강"
+    ],
+    "weekly_med": [
+     6.69,
+     3.71,
+     11.31,
+     9.3,
+     0.29
+    ]
+   },
+   "spread": {
+    "beat_pct": 100.0,
+    "ex4_med_wo_top": 6.15,
+    "top": "WMB",
+    "top_ex4": 9.8,
+    "one_stock": false
+   },
+   "earn": {
+    "fy": "+1y",
+    "n_est": 0,
+    "up": 0,
+    "down": 0,
+    "flat": 0,
+    "net_ratio": null,
+    "verdict": "모름",
+    "by_co": [],
+    "val_chg_med": null,
+    "val_n": 0,
+    "val_drop": false
+   },
+   "aux": {
+    "dv_ratio": 1.05,
+    "etf": {
+     "asof": "2026-12-24",
+     "buy": 0,
+     "sell": 0,
+     "tickers": []
+    }
+   },
+   "f13": {
+    "quarter": "2026-09-30",
+    "newbuy_gurus": 0,
+    "netbuy_gurus": 0,
+    "tickers": [],
+    "note": "표시만 — 45일 늦음"
+   },
+   "flags": {
+    "smh_corr": 0.31,
+    "ai_link": false,
+    "beta": 0.49,
+    "defensive": true
+   },
+   "lead_top": null,
+   "state": "가격만",
+   "state_sub": "강 지속",
+   "why": "가격 강(4주 초과 중앙값 +6.7%p, 시장보다 오른 종목 100%, 강 5주째) · 실적 모름(+1y 추정 있는 곳 0곳 < 3) → 가격만(강 지속)",
+   "picks": {
+    "lead": {
+     "t": "WMB",
+     "name": "Williams Cos Inc",
+     "mcap": 171.8,
+     "ex4": 9.8,
+     "earn": null,
+     "why": "실적 추정 자료 없음 · 4주 초과 +9.8%p(업종 4곳 중 1위) · 시총 1720억 달러"
+    },
+    "rival": {
+     "t": "TRGP",
+     "name": "타르가 리소시스",
+     "mcap": 62.3,
+     "ex4": 7.23,
+     "earn": null,
+     "why": "같은 업종 2위 · 실적 추정 자료 없음 · 4주 초과 +7.2%p · 시총 620억 달러"
+    }
+   },
+   "rank": 16,
+   "prev_rank": 11,
+   "prev_state": "가격만",
+   "picked": {
+    "card": null,
+    "why": "가격만 — 카드 대상 아님(줄로만)"
+   }
+  },
+  {
+   "sub": "Construction & Engineering",
+   "sub_ko": "건설·엔지니어링",
+   "n_all": 4,
+   "axis_removed": [],
+   "n": 4,
+   "price": {
+    "ex4_med": 5.43,
+    "strong": true,
+    "strong_weeks": 6,
+    "weekly": [
+     "강",
+     "강",
+     "강",
+     "강",
+     "강"
+    ],
+    "weekly_med": [
+     5.43,
+     7.27,
+     2.22,
+     15.06,
+     0.12
+    ]
+   },
+   "spread": {
+    "beat_pct": 75.0,
+    "ex4_med_wo_top": 4.72,
+    "top": "PWR",
+    "top_ex4": 14.49,
+    "one_stock": false
+   },
+   "earn": {
+    "fy": "+1y",
+    "n_est": 0,
+    "up": 0,
+    "down": 0,
+    "flat": 0,
+    "net_ratio": null,
+    "verdict": "모름",
+    "by_co": [],
+    "val_chg_med": null,
+    "val_n": 0,
+    "val_drop": false
+   },
+   "aux": {
+    "dv_ratio": 0.85,
+    "etf": {
+     "asof": "2026-12-24",
+     "buy": 0,
+     "sell": 0,
+     "tickers": []
+    }
+   },
+   "f13": {
+    "quarter": "2026-09-30",
+    "newbuy_gurus": 0,
+    "netbuy_gurus": 0,
+    "tickers": [],
+    "note": "표시만 — 45일 늦음"
+   },
+   "flags": {
+    "smh_corr": 0.81,
+    "ai_link": true,
+    "beta": 1.66,
+    "defensive": false
+   },
+   "lead_top": null,
+   "state": "가격만",
+   "state_sub": "강 지속",
+   "why": "가격 강(4주 초과 중앙값 +5.4%p, 시장보다 오른 종목 75%, 강 6주째) · 실적 모름(+1y 추정 있는 곳 0곳 < 3) → 가격만(강 지속)",
+   "picks": {
+    "lead": {
+     "t": "PWR",
+     "name": "Quanta Services Inc",
+     "mcap": 96.4,
+     "ex4": 14.49,
+     "earn": null,
+     "why": "실적 추정 자료 없음 · 4주 초과 +14.5%p(업종 4곳 중 1위) · 시총 960억 달러"
+    },
+    "rival": {
+     "t": "EME",
+     "name": "엠코어",
+     "mcap": 28.3,
+     "ex4": 6.14,
+     "earn": null,
+     "why": "같은 업종 2위 · 실적 추정 자료 없음 · 4주 초과 +6.1%p · 시총 280억 달러"
+    }
+   },
+   "rank": 17,
+   "prev_rank": 19,
+   "prev_state": "가격만",
+   "picked": {
+    "card": null,
+    "why": "가격만 — 카드 대상 아님(줄로만)"
+   }
+  },
+  {
+   "sub": "Multi-Family Residential REITs",
+   "sub_ko": "아파트 리츠",
+   "n_all": 5,
+   "axis_removed": [],
+   "n": 5,
+   "price": {
+    "ex4_med": 1.43,
+    "strong": true,
+    "strong_weeks": 9,
+    "weekly": [
+     "강",
+     "강",
+     "강",
+     "강",
+     "강"
+    ],
+    "weekly_med": [
+     1.43,
+     3.59,
+     5.46,
+     3.6,
+     13.27
+    ]
+   },
+   "spread": {
+    "beat_pct": 80.0,
+    "ex4_med_wo_top": 0.73,
+    "top": "UDR",
+    "top_ex4": 2.35,
+    "one_stock": false
+   },
+   "earn": {
+    "fy": "+1y",
+    "n_est": 0,
+    "up": 0,
+    "down": 0,
+    "flat": 0,
+    "net_ratio": null,
+    "verdict": "모름",
+    "by_co": [],
+    "val_chg_med": null,
+    "val_n": 0,
+    "val_drop": false
+   },
+   "aux": {
+    "dv_ratio": 1.03,
+    "etf": {
+     "asof": "2026-12-24",
+     "buy": 0,
+     "sell": 0,
+     "tickers": []
+    }
+   },
+   "f13": {
+    "quarter": "2026-09-30",
+    "newbuy_gurus": 0,
+    "netbuy_gurus": 0,
+    "tickers": [],
+    "note": "표시만 — 45일 늦음"
+   },
+   "flags": {
+    "smh_corr": -0.21,
+    "ai_link": false,
+    "beta": 0.08,
+    "defensive": true
+   },
+   "lead_top": null,
+   "state": "가격만",
+   "state_sub": "강 지속",
+   "why": "가격 강(4주 초과 중앙값 +1.4%p, 시장보다 오른 종목 80%, 강 9주째) · 실적 모름(+1y 추정 있는 곳 0곳 < 3) → 가격만(강 지속)",
+   "picks": {
+    "lead": {
+     "t": "UDR",
+     "name": "UDR",
+     "mcap": 11.4,
+     "ex4": 2.35,
+     "earn": null,
+     "why": "실적 추정 자료 없음 · 4주 초과 +2.4%p(업종 5곳 중 1위) · 시총 110억 달러"
+    },
+    "rival": {
+     "t": "ESS",
+     "name": "Essex Property Trust Inc",
+     "mcap": 18.2,
+     "ex4": -2.58,
+     "earn": null,
+     "why": "반대 방향인 큰 회사(주가) · 실적 추정 자료 없음 · 4주 초과 -2.6%p · 시총 180억 달러"
+    }
+   },
+   "rank": 18,
+   "prev_rank": 20,
+   "prev_state": "가격만",
+   "picked": {
+    "card": null,
+    "why": "가격만 — 카드 대상 아님(줄로만)"
+   }
+  },
+  {
+   "sub": "Managed Health Care",
+   "sub_ko": "건강보험(관리형 의료)",
+   "n_all": 4,
+   "axis_removed": [],
+   "n": 4,
+   "price": {
+    "ex4_med": -2.75,
+    "strong": false,
+    "strong_weeks": 0,
+    "weekly": [
+     "약",
+     "약",
+     "약",
+     "약",
+     "강"
+    ],
+    "weekly_med": [
+     -2.75,
+     -2.14,
+     -4.55,
+     -7.44,
+     2.5
+    ]
+   },
+   "spread": {
+    "beat_pct": 25.0,
+    "ex4_med_wo_top": -3.73,
+    "top": "HUM",
+    "top_ex4": 3.42,
+    "one_stock": false
+   },
+   "earn": {
+    "fy": "+1y",
+    "n_est": 2,
+    "up": 2,
+    "down": 0,
+    "flat": 0,
+    "net_ratio": 1.0,
+    "verdict": "모름",
+    "by_co": [
+     [
+      "ELV",
+      21,
+      1
+     ],
+     [
+      "UNH",
+      5,
+      1
+     ]
+    ],
+    "val_chg_med": 1.52,
+    "val_n": 2,
+    "val_drop": false
+   },
+   "aux": {
+    "dv_ratio": 0.91,
+    "etf": {
+     "asof": "2026-12-24",
+     "buy": 0,
+     "sell": 1,
+     "tickers": [
+      "HUM"
+     ]
+    }
+   },
+   "f13": {
+    "quarter": "2026-09-30",
+    "newbuy_gurus": 0,
+    "netbuy_gurus": 0,
+    "tickers": [],
+    "note": "표시만 — 45일 늦음"
+   },
+   "flags": {
+    "smh_corr": -0.05,
+    "ai_link": false,
+    "beta": 0.29,
+    "defensive": true
+   },
+   "lead_top": null,
+   "state": "가격만",
+   "state_sub": "약",
+   "why": "가격 약(4주 초과 중앙값 -2.7%p, 시장보다 오른 종목 25%) · 실적 모름(+1y 추정 있는 곳 2곳 < 3) → 가격만(약)",
+   "picks": {
+    "lead": {
+     "t": "UNH",
+     "name": "유나이티드헬스",
+     "mcap": 318.1,
+     "ex4": -1.77,
+     "earn": {
+      "dir": 1,
+      "up": 5,
+      "down": 1
+     },
+     "why": "+1y 추정 30일 상향 5·하향 1(상향) · 4주 초과 -1.8%p(업종 4곳 중 2위) · 시총 3180억 달러"
+    },
+    "rival": {
+     "t": "ELV",
+     "name": "엘리번스 헬스",
+     "mcap": 86.6,
+     "ex4": -3.73,
+     "earn": {
+      "dir": 1,
+      "up": 21,
+      "down": 1
+     },
+     "why": "같은 업종 2위 · +1y 추정 30일 상향 21·하향 1(상향) · 4주 초과 -3.7%p · 시총 870억 달러"
+    }
+   },
+   "rank": 19,
+   "prev_rank": 34,
+   "prev_state": "가격만",
+   "picked": {
+    "card": null,
+    "why": "가격만 — 카드 대상 아님(줄로만)"
+   }
+  },
+  {
+   "sub": "Multi-Utilities",
+   "sub_ko": "복합 유틸리티",
+   "n_all": 12,
+   "axis_removed": [],
+   "n": 12,
+   "price": {
+    "ex4_med": -4.57,
+    "strong": false,
+    "strong_weeks": 0,
+    "weekly": [
+     "약",
+     "약",
+     "강",
+     "강",
+     "강"
+    ],
+    "weekly_med": [
+     -4.57,
+     -1.79,
+     4.7,
+     4.33,
+     12.46
+    ]
+   },
+   "spread": {
+    "beat_pct": 8.3,
+    "ex4_med_wo_top": -4.61,
+    "top": "PCG",
+    "top_ex4": 1.64,
+    "one_stock": false
+   },
+   "earn": {
+    "fy": "+1y",
+    "n_est": 1,
+    "up": 1,
+    "down": 0,
+    "flat": 0,
+    "net_ratio": 1.0,
+    "verdict": "모름",
+    "by_co": [
+     [
+      "NEE",
+      2,
+      1
+     ]
+    ],
+    "val_chg_med": -0.14,
+    "val_n": 1,
+    "val_drop": false
+   },
+   "aux": {
+    "dv_ratio": 0.96,
+    "etf": {
+     "asof": "2026-12-24",
+     "buy": 1,
+     "sell": 0,
+     "tickers": [
+      "NEE"
+     ]
+    }
+   },
+   "f13": {
+    "quarter": "2026-09-30",
+    "newbuy_gurus": 0,
+    "netbuy_gurus": 0,
+    "tickers": [],
+    "note": "표시만 — 45일 늦음"
+   },
+   "flags": {
+    "smh_corr": -0.02,
+    "ai_link": false,
+    "beta": 0.18,
+    "defensive": true
+   },
+   "lead_top": null,
+   "state": "가격만",
+   "state_sub": "약",
+   "why": "가격 약(4주 초과 중앙값 -4.6%p, 시장보다 오른 종목 8%) · 실적 모름(+1y 추정 있는 곳 1곳 < 3) → 가격만(약)",
+   "picks": {
+    "lead": {
+     "t": "NEE",
+     "name": "넥스트에라",
+     "mcap": 178.2,
+     "ex4": -4.61,
+     "earn": {
+      "dir": 1,
+      "up": 2,
+      "down": 1
+     },
+     "why": "+1y 추정 30일 상향 2·하향 1(상향) · 4주 초과 -4.6%p(업종 12곳 중 7위) · 시총 1780억 달러"
+    },
+    "rival": {
+     "t": "PCG",
+     "name": "PG&E",
+     "mcap": 30.2,
+     "ex4": 1.64,
+     "earn": null,
+     "why": "같은 업종 2위 · 실적 추정 자료 없음 · 4주 초과 +1.6%p · 시총 300억 달러"
+    }
+   },
+   "rank": 20,
+   "prev_rank": 29,
+   "prev_state": "가격만",
+   "picked": {
+    "card": null,
+    "why": "가격만 — 카드 대상 아님(줄로만)"
+   }
+  },
+  {
+   "sub": "Oil & Gas Exploration & Production",
+   "sub_ko": "석유·가스 탐사·생산",
+   "n_all": 9,
+   "axis_removed": [],
+   "n": 9,
+   "price": {
+    "ex4_med": -4.35,
+    "strong": false,
+    "strong_weeks": 0,
+    "weekly": [
+     "약",
+     "약",
+     "강",
+     "강",
+     "약"
+    ],
+    "weekly_med": [
+     -4.35,
+     -3.94,
+     3.56,
+     2.85,
+     -3.81
+    ]
+   },
+   "spread": {
+    "beat_pct": 11.1,
+    "ex4_med_wo_top": -5.04,
+    "top": "TPL",
+    "top_ex4": 3.43,
+    "one_stock": false
+   },
+   "earn": {
+    "fy": "+1y",
+    "n_est": 1,
+    "up": 1,
+    "down": 0,
+    "flat": 0,
+    "net_ratio": 1.0,
+    "verdict": "모름",
+    "by_co": [
+     [
+      "COP",
+      15,
+      10
+     ]
+    ],
+    "val_chg_med": -3.71,
+    "val_n": 1,
+    "val_drop": false
+   },
+   "aux": {
+    "dv_ratio": 0.99,
+    "etf": {
+     "asof": "2026-12-24",
+     "buy": 0,
+     "sell": 0,
+     "tickers": []
+    }
+   },
+   "f13": {
+    "quarter": "2026-09-30",
+    "newbuy_gurus": 0,
+    "netbuy_gurus": 0,
+    "tickers": [],
+    "note": "표시만 — 45일 늦음"
+   },
+   "flags": {
+    "smh_corr": 0.07,
+    "ai_link": false,
+    "beta": 0.17,
+    "defensive": true
+   },
+   "lead_top": null,
+   "state": "가격만",
+   "state_sub": "약",
+   "why": "가격 약(4주 초과 중앙값 -4.3%p, 시장보다 오른 종목 11%) · 실적 모름(+1y 추정 있는 곳 1곳 < 3) → 가격만(약)",
+   "picks": {
+    "lead": {
+     "t": "COP",
+     "name": "코노코필립스",
+     "mcap": 163.7,
+     "ex4": -2.72,
+     "earn": {
+      "dir": 1,
+      "up": 15,
+      "down": 10
+     },
+     "why": "+1y 추정 30일 상향 15·하향 10(상향) · 4주 초과 -2.7%p(업종 9곳 중 3위) · 시총 1640억 달러"
+    },
+    "rival": {
+     "t": "DVN",
+     "name": "Devon Energy Corp",
+     "mcap": 47.8,
+     "ex4": -0.11,
+     "earn": null,
+     "why": "같은 업종 2위 · 실적 추정 자료 없음 · 4주 초과 -0.1%p · 시총 480억 달러"
+    }
+   },
+   "rank": 21,
+   "prev_rank": 31,
+   "prev_state": "가격만",
+   "picked": {
+    "card": null,
+    "why": "가격만 — 카드 대상 아님(줄로만)"
+   }
+  },
+  {
+   "sub": "Electric Utilities",
+   "sub_ko": "전력",
+   "n_all": 15,
+   "axis_removed": [],
+   "n": 15,
+   "price": {
+    "ex4_med": -4.65,
+    "strong": false,
+    "strong_weeks": 0,
+    "weekly": [
+     "약",
+     "약",
+     "강",
+     "강",
+     "강"
+    ],
+    "weekly_med": [
+     -4.65,
+     -1.35,
+     5.73,
+     5.6,
+     11.1
+    ]
+   },
+   "spread": {
+    "beat_pct": 13.3,
+    "ex4_med_wo_top": -5.12,
+    "top": "VST",
+    "top_ex4": 19.17,
+    "one_stock": false
+   },
+   "earn": {
+    "fy": "+1y",
+    "n_est": 2,
+    "up": 2,
+    "down": 0,
+    "flat": 0,
+    "net_ratio": 1.0,
+    "verdict": "모름",
+    "by_co": [
+     [
+      "CEG",
+      10,
+      3
+     ],
+     [
+      "VST",
+      2,
+      1
+     ]
+    ],
+    "val_chg_med": -0.75,
+    "val_n": 2,
+    "val_drop": false
+   },
+   "aux": {
+    "dv_ratio": 0.96,
+    "etf": {
+     "asof": "2026-12-24",
+     "buy": 0,
+     "sell": 0,
+     "tickers": []
+    }
+   },
+   "f13": {
+    "quarter": "2026-09-30",
+    "newbuy_gurus": 0,
+    "netbuy_gurus": 0,
+    "tickers": [],
+    "note": "표시만 — 45일 늦음"
+   },
+   "flags": {
+    "smh_corr": 0.24,
+    "ai_link": false,
+    "beta": 0.3,
+    "defensive": true
+   },
+   "lead_top": null,
+   "state": "가격만",
+   "state_sub": "약",
+   "why": "가격 약(4주 초과 중앙값 -4.7%p, 시장보다 오른 종목 13%) · 실적 모름(+1y 추정 있는 곳 2곳 < 3) → 가격만(약)",
+   "picks": {
+    "lead": {
+     "t": "VST",
+     "name": "비스트라",
+     "mcap": 42.6,
+     "ex4": 19.17,
+     "earn": {
+      "dir": 1,
+      "up": 2,
+      "down": 1
+     },
+     "why": "+1y 추정 30일 상향 2·하향 1(상향) · 4주 초과 +19.2%p(업종 15곳 중 1위) · 시총 430억 달러"
+    },
+    "rival": {
+     "t": "SO",
+     "name": "Southern Company",
+     "mcap": 111.8,
+     "ex4": -4.27,
+     "earn": null,
+     "why": "반대 방향인 큰 회사(주가) · 실적 추정 자료 없음 · 4주 초과 -4.3%p · 시총 1120억 달러"
+    }
+   },
+   "rank": 22,
+   "prev_rank": 28,
+   "prev_state": "가격만",
+   "picked": {
+    "card": null,
+    "why": "가격만 — 카드 대상 아님(줄로만)"
+   }
+  },
+  {
+   "sub": "Rail Transportation",
+   "sub_ko": "철도",
+   "n_all": 3,
+   "axis_removed": [],
+   "n": 3,
+   "price": {
+    "ex4_med": -5.94,
+    "strong": false,
+    "strong_weeks": 0,
+    "weekly": [
+     "약",
+     "약",
+     "강",
+     "강",
+     "강"
+    ],
+    "weekly_med": [
+     -5.94,
+     -5.4,
+     2.05,
+     2.28,
+     5.62
+    ]
+   },
+   "spread": {
+    "beat_pct": 0.0,
+    "ex4_med_wo_top": -6.26,
+    "top": "NSC",
+    "top_ex4": -1.8,
+    "one_stock": false
+   },
+   "earn": {
+    "fy": "+1y",
+    "n_est": 1,
+    "up": 1,
+    "down": 0,
+    "flat": 0,
+    "net_ratio": 1.0,
+    "verdict": "모름",
+    "by_co": [
+     [
+      "UNP",
+      19,
+      1
+     ]
+    ],
+    "val_chg_med": 0.55,
+    "val_n": 1,
+    "val_drop": false
+   },
+   "aux": {
+    "dv_ratio": 0.98,
+    "etf": {
+     "asof": "2026-12-24",
+     "buy": 0,
+     "sell": 0,
+     "tickers": []
+    }
+   },
+   "f13": {
+    "quarter": "2026-09-30",
+    "newbuy_gurus": 0,
+    "netbuy_gurus": 0,
+    "tickers": [],
+    "note": "표시만 — 45일 늦음"
+   },
+   "flags": {
+    "smh_corr": 0.2,
+    "ai_link": false,
+    "beta": 0.47,
+    "defensive": true
+   },
+   "lead_top": null,
+   "state": "가격만",
+   "state_sub": "약",
+   "why": "가격 약(4주 초과 중앙값 -5.9%p, 시장보다 오른 종목 0%) · 실적 모름(+1y 추정 있는 곳 1곳 < 3) → 가격만(약)",
+   "picks": {
+    "lead": {
+     "t": "UNP",
+     "name": "유니언 퍼시픽",
+     "mcap": 177.7,
+     "ex4": -5.94,
+     "earn": {
+      "dir": 1,
+      "up": 19,
+      "down": 1
+     },
+     "why": "+1y 추정 30일 상향 19·하향 1(상향) · 4주 초과 -5.9%p(업종 3곳 중 2위) · 시총 1780억 달러"
+    },
+    "rival": {
+     "t": "NSC",
+     "name": "노퍽 서던",
+     "mcap": 72.7,
+     "ex4": -1.8,
+     "earn": null,
+     "why": "같은 업종 2위 · 실적 추정 자료 없음 · 4주 초과 -1.8%p · 시총 730억 달러"
+    }
+   },
+   "rank": 23,
+   "prev_rank": 33,
+   "prev_state": "가격만",
+   "picked": {
+    "card": null,
+    "why": "가격만 — 카드 대상 아님(줄로만)"
+   }
+  },
+  {
+   "sub": "Transaction & Payment Processing Services",
+   "sub_ko": "결제 서비스",
+   "n_all": 9,
+   "axis_removed": [],
+   "n": 9,
+   "price": {
+    "ex4_med": -5.92,
+    "strong": false,
+    "strong_weeks": 0,
+    "weekly": [
+     "약",
+     "약",
+     "약",
+     "강",
+     "강"
+    ],
+    "weekly_med": [
+     -5.92,
+     -4.56,
+     -0.64,
+     0.01,
+     15.34
+    ]
+   },
+   "spread": {
+    "beat_pct": 33.3,
+    "ex4_med_wo_top": -7.61,
+    "top": "V",
+    "top_ex4": 1.8,
+    "one_stock": false
+   },
+   "earn": {
+    "fy": "+1y",
+    "n_est": 2,
+    "up": 2,
+    "down": 0,
+    "flat": 0,
+    "net_ratio": 1.0,
+    "verdict": "모름",
+    "by_co": [
+     [
+      "MA",
+      6,
+      3
+     ],
+     [
+      "V",
+      18,
+      8
+     ]
+    ],
+    "val_chg_med": 0.08,
+    "val_n": 2,
+    "val_drop": false
+   },
+   "aux": {
+    "dv_ratio": 1.02,
+    "etf": {
+     "asof": "2026-12-24",
+     "buy": 0,
+     "sell": 0,
+     "tickers": []
+    }
+   },
+   "f13": {
+    "quarter": "2026-09-30",
+    "newbuy_gurus": 0,
+    "netbuy_gurus": 5,
+    "tickers": [
+     "MA"
+    ],
+    "note": "표시만 — 45일 늦음"
+   },
+   "flags": {
+    "smh_corr": 0.05,
+    "ai_link": false,
+    "beta": 0.42,
+    "defensive": true
+   },
+   "lead_top": null,
+   "state": "가격만",
+   "state_sub": "약",
+   "why": "가격 약(4주 초과 중앙값 -5.9%p, 시장보다 오른 종목 33%) · 실적 모름(+1y 추정 있는 곳 2곳 < 3) → 가격만(약)",
+   "picks": {
+    "lead": {
+     "t": "V",
+     "name": "비자",
+     "mcap": 772.0,
+     "ex4": 1.8,
+     "earn": {
+      "dir": 1,
+      "up": 18,
+      "down": 8
+     },
+     "why": "+1y 추정 30일 상향 18·하향 8(상향) · 4주 초과 +1.8%p(업종 9곳 중 1위) · 시총 7720억 달러"
+    },
+    "rival": {
+     "t": "PYPL",
+     "name": "페이팔",
+     "mcap": 48.1,
+     "ex4": -4.49,
+     "earn": null,
+     "why": "반대 방향인 큰 회사(주가) · 실적 추정 자료 없음 · 4주 초과 -4.5%p · 시총 480억 달러"
+    }
+   },
+   "rank": 24,
+   "prev_rank": 32,
+   "prev_state": "가격만",
+   "picked": {
+    "card": null,
+    "why": "가격만 — 카드 대상 아님(줄로만)"
+   }
+  },
+  {
+   "sub": "Consumer Staples Merchandise Retail",
+   "sub_ko": "생필품 대형 소매",
+   "n_all": 5,
+   "axis_removed": [],
+   "n": 5,
+   "price": {
+    "ex4_med": -6.84,
+    "strong": false,
+    "strong_weeks": 0,
+    "weekly": [
+     "약",
+     "약",
+     "강",
+     "강",
+     "강"
+    ],
+    "weekly_med": [
+     -6.84,
+     -0.14,
+     8.21,
+     4.56,
+     21.07
+    ]
+   },
+   "spread": {
+    "beat_pct": 0.0,
+    "ex4_med_wo_top": -7.88,
+    "top": "DG",
+    "top_ex4": -3.45,
+    "one_stock": false
+   },
+   "earn": {
+    "fy": "+1y",
+    "n_est": 2,
+    "up": 2,
+    "down": 0,
+    "flat": 0,
+    "net_ratio": 1.0,
+    "verdict": "모름",
+    "by_co": [
+     [
+      "COST",
+      11,
+      2
+     ],
+     [
+      "WMT",
+      20,
+      12
+     ]
+    ],
+    "val_chg_med": -0.4,
+    "val_n": 2,
+    "val_drop": false
+   },
+   "aux": {
+    "dv_ratio": 1.06,
+    "etf": {
+     "asof": "2026-12-24",
+     "buy": 0,
+     "sell": 0,
+     "tickers": []
+    }
+   },
+   "f13": {
+    "quarter": "2026-09-30",
+    "newbuy_gurus": 0,
+    "netbuy_gurus": 0,
+    "tickers": [],
+    "note": "표시만 — 45일 늦음"
+   },
+   "flags": {
+    "smh_corr": -0.15,
+    "ai_link": false,
+    "beta": 0.23,
+    "defensive": true
+   },
+   "lead_top": null,
+   "state": "가격만",
+   "state_sub": "약",
+   "why": "가격 약(4주 초과 중앙값 -6.8%p, 시장보다 오른 종목 0%) · 실적 모름(+1y 추정 있는 곳 2곳 < 3) → 가격만(약)",
+   "picks": {
+    "lead": {
+     "t": "COST",
+     "name": "코스트코",
+     "mcap": 478.5,
+     "ex4": -6.84,
+     "earn": {
+      "dir": 1,
+      "up": 11,
+      "down": 2
+     },
+     "why": "+1y 추정 30일 상향 11·하향 2(상향) · 4주 초과 -6.8%p(업종 5곳 중 2위) · 시총 4780억 달러"
+    },
+    "rival": {
+     "t": "WMT",
+     "name": "월마트",
+     "mcap": 1031.6,
+     "ex4": -8.91,
+     "earn": {
+      "dir": 1,
+      "up": 20,
+      "down": 12
+     },
+     "why": "같은 업종 2위 · +1y 추정 30일 상향 20·하향 12(상향) · 4주 초과 -8.9%p · 시총 1,0320억 달러"
+    }
+   },
+   "rank": 25,
+   "prev_rank": 27,
+   "prev_state": "가격만",
+   "picked": {
+    "card": null,
+    "why": "가격만 — 카드 대상 아님(줄로만)"
+   }
+  },
+  {
+   "sub": "IT Consulting & Other Services",
+   "sub_ko": "IT 컨설팅",
+   "n_all": 4,
+   "axis_removed": [],
+   "n": 4,
+   "price": {
+    "ex4_med": -8.32,
+    "strong": false,
+    "strong_weeks": 0,
+    "weekly": [
+     "약",
+     "약",
+     "강",
+     "강",
+     "강"
+    ],
+    "weekly_med": [
+     -8.32,
+     -1.01,
+     3.61,
+     0.28,
+     3.56
+    ]
+   },
+   "spread": {
+    "beat_pct": 25.0,
+    "ex4_med_wo_top": -8.79,
+    "top": "IBM",
+    "top_ex4": 13.24,
+    "one_stock": false
+   },
+   "earn": {
+    "fy": "+1y",
+    "n_est": 1,
+    "up": 1,
+    "down": 0,
+    "flat": 0,
+    "net_ratio": 1.0,
+    "verdict": "모름",
+    "by_co": [
+     [
+      "IBM",
+      17,
+      5
+     ]
+    ],
+    "val_chg_med": 0.15,
+    "val_n": 1,
+    "val_drop": false
+   },
+   "aux": {
+    "dv_ratio": 0.94,
+    "etf": {
+     "asof": "2026-12-24",
+     "buy": 0,
+     "sell": 2,
+     "tickers": [
+      "ACN",
+      "IBM"
+     ]
+    }
+   },
+   "f13": {
+    "quarter": "2026-09-30",
+    "newbuy_gurus": 0,
+    "netbuy_gurus": 0,
+    "tickers": [],
+    "note": "표시만 — 45일 늦음"
+   },
+   "flags": {
+    "smh_corr": -0.15,
+    "ai_link": false,
+    "beta": 0.16,
+    "defensive": true
+   },
+   "lead_top": null,
+   "state": "가격만",
+   "state_sub": "약",
+   "why": "가격 약(4주 초과 중앙값 -8.3%p, 시장보다 오른 종목 25%) · 실적 모름(+1y 추정 있는 곳 1곳 < 3) → 가격만(약)",
+   "picks": {
+    "lead": {
+     "t": "IBM",
+     "name": "IBM",
+     "mcap": 231.8,
+     "ex4": 13.24,
+     "earn": {
+      "dir": 1,
+      "up": 17,
+      "down": 5
+     },
+     "why": "+1y 추정 30일 상향 17·하향 5(상향) · 4주 초과 +13.2%p(업종 4곳 중 1위) · 시총 2320억 달러"
+    },
+    "rival": {
+     "t": "ACN",
+     "name": "액센추어",
+     "mcap": 159.4,
+     "ex4": -9.74,
+     "earn": null,
+     "why": "반대 방향인 큰 회사(주가) · 실적 추정 자료 없음 · 4주 초과 -9.7%p · 시총 1590억 달러"
+    }
+   },
+   "rank": 26,
+   "prev_rank": 30,
+   "prev_state": "가격만",
+   "picked": {
+    "card": null,
+    "why": "가격만 — 카드 대상 아님(줄로만)"
+   }
+  },
+  {
+   "sub": "Health Care Services",
+   "sub_ko": "의료 서비스",
+   "n_all": 5,
+   "axis_removed": [],
+   "n": 5,
+   "price": {
+    "ex4_med": -2.15,
+    "strong": false,
+    "strong_weeks": 0,
+    "weekly": [
+     "약",
+     "강",
+     "약",
+     "강",
+     "약"
+    ],
+    "weekly_med": [
+     -2.15,
+     2.18,
+     -0.93,
+     6.19,
+     -0.79
+    ]
+   },
+   "spread": {
+    "beat_pct": 0.0,
+    "ex4_med_wo_top": -3.27,
+    "top": "LH",
+    "top_ex4": -0.28,
+    "one_stock": false
+   },
+   "earn": {
+    "fy": "+1y",
+    "n_est": 2,
+    "up": 1,
+    "down": 1,
+    "flat": 0,
+    "net_ratio": 0.0,
+    "verdict": "모름",
+    "by_co": [
+     [
+      "CI",
+      7,
+      13
+     ],
+     [
+      "CVS",
+      24,
+      1
+     ]
+    ],
+    "val_chg_med": 0.07,
+    "val_n": 2,
+    "val_drop": false
+   },
+   "aux": {
+    "dv_ratio": 0.98,
+    "etf": {
+     "asof": "2026-12-24",
+     "buy": 0,
+     "sell": 0,
+     "tickers": []
+    }
+   },
+   "f13": {
+    "quarter": "2026-09-30",
+    "newbuy_gurus": 0,
+    "netbuy_gurus": 0,
+    "tickers": [],
+    "note": "표시만 — 45일 늦음"
+   },
+   "flags": {
+    "smh_corr": -0.02,
+    "ai_link": false,
+    "beta": 0.18,
+    "defensive": true
+   },
+   "lead_top": null,
+   "state": "가격만",
+   "state_sub": "약",
+   "why": "가격 약(4주 초과 중앙값 -2.1%p, 시장보다 오른 종목 0%) · 실적 모름(+1y 추정 있는 곳 2곳 < 3) → 가격만(약)",
+   "picks": {
+    "lead": {
+     "t": "CVS",
+     "name": "CVS 헬스",
+     "mcap": 104.1,
+     "ex4": -4.4,
+     "earn": {
+      "dir": 1,
+      "up": 24,
+      "down": 1
+     },
+     "why": "+1y 추정 30일 상향 24·하향 1(상향) · 4주 초과 -4.4%p(업종 5곳 중 4위) · 시총 1040억 달러"
+    },
+    "rival": {
+     "t": "CI",
+     "name": "시그나",
+     "mcap": 75.2,
+     "ex4": -5.52,
+     "earn": {
+      "dir": -1,
+      "up": 7,
+      "down": 13
+     },
+     "why": "반대 방향인 큰 회사(실적) · +1y 추정 30일 상향 7·하향 13(하향) · 4주 초과 -5.5%p · 시총 750억 달러"
+    }
+   },
+   "rank": 27,
+   "prev_rank": 6,
+   "prev_state": "가격만",
+   "picked": {
+    "card": null,
+    "why": "가격만 — 카드 대상 아님(줄로만)"
+   }
+  },
+  {
+   "sub": "Soft Drinks & Non-alcoholic Beverages",
+   "sub_ko": "음료",
+   "n_all": 4,
+   "axis_removed": [],
+   "n": 4,
+   "price": {
+    "ex4_med": -5.32,
+    "strong": false,
+    "strong_weeks": 0,
+    "weekly": [
+     "약",
+     "약",
+     "강",
+     "강",
+     "강"
+    ],
+    "weekly_med": [
+     -5.32,
+     -2.31,
+     1.68,
+     0.13,
+     11.4
+    ]
+   },
+   "spread": {
+    "beat_pct": 25.0,
+    "ex4_med_wo_top": -6.69,
+    "top": "MNST",
+    "top_ex4": 0.89,
+    "one_stock": false
+   },
+   "earn": {
+    "fy": "+1y",
+    "n_est": 2,
+    "up": 1,
+    "down": 1,
+    "flat": 0,
+    "net_ratio": 0.0,
+    "verdict": "모름",
+    "by_co": [
+     [
+      "KO",
+      4,
+      2
+     ],
+     [
+      "PEP",
+      1,
+      2
+     ]
+    ],
+    "val_chg_med": -0.33,
+    "val_n": 2,
+    "val_drop": false
+   },
+   "aux": {
+    "dv_ratio": 1.02,
+    "etf": {
+     "asof": "2026-12-24",
+     "buy": 0,
+     "sell": 0,
+     "tickers": []
+    }
+   },
+   "f13": {
+    "quarter": "2026-09-30",
+    "newbuy_gurus": 0,
+    "netbuy_gurus": 0,
+    "tickers": [],
+    "note": "표시만 — 45일 늦음"
+   },
+   "flags": {
+    "smh_corr": -0.29,
+    "ai_link": false,
+    "beta": 0.03,
+    "defensive": true
+   },
+   "lead_top": null,
+   "state": "가격만",
+   "state_sub": "약",
+   "why": "가격 약(4주 초과 중앙값 -5.3%p, 시장보다 오른 종목 25%) · 실적 모름(+1y 추정 있는 곳 2곳 < 3) → 가격만(약)",
+   "picks": {
+    "lead": {
+     "t": "KO",
+     "name": "코카콜라",
+     "mcap": 413.0,
+     "ex4": -6.69,
+     "earn": {
+      "dir": 1,
+      "up": 4,
+      "down": 2
+     },
+     "why": "+1y 추정 30일 상향 4·하향 2(상향) · 4주 초과 -6.7%p(업종 4곳 중 3위) · 시총 4130억 달러"
+    },
+    "rival": {
+     "t": "PEP",
+     "name": "펩시코",
+     "mcap": 196.0,
+     "ex4": -3.95,
+     "earn": {
+      "dir": -1,
+      "up": 1,
+      "down": 2
+     },
+     "why": "반대 방향인 큰 회사(실적) · +1y 추정 30일 상향 1·하향 2(하향) · 4주 초과 -4.0%p · 시총 1960억 달러"
+    }
+   },
+   "rank": 28,
+   "prev_rank": 35,
+   "prev_state": "가격만",
+   "picked": {
+    "card": null,
+    "why": "가격만 — 카드 대상 아님(줄로만)"
+   }
+  },
+  {
+   "sub": "Property & Casualty Insurance",
+   "sub_ko": "손해보험",
+   "n_all": 8,
+   "axis_removed": [],
+   "n": 8,
+   "price": {
+    "ex4_med": -8.21,
+    "strong": false,
+    "strong_weeks": 0,
+    "weekly": [
+     "약",
+     "약",
+     "강",
+     "강",
+     "강"
+    ],
+    "weekly_med": [
+     -8.21,
+     -3.74,
+     5.15,
+     1.62,
+     14.55
+    ]
+   },
+   "spread": {
+    "beat_pct": 0.0,
+    "ex4_med_wo_top": -8.46,
+    "top": "ALL",
+    "top_ex4": -5.85,
+    "one_stock": false
+   },
+   "earn": {
+    "fy": "+1y",
+    "n_est": 2,
+    "up": 1,
+    "down": 1,
+    "flat": 0,
+    "net_ratio": 0.0,
+    "verdict": "모름",
+    "by_co": [
+     [
+      "CB",
+      19,
+      3
+     ],
+     [
+      "PGR",
+      2,
+      12
+     ]
+    ],
+    "val_chg_med": -0.34,
+    "val_n": 2,
+    "val_drop": false
+   },
+   "aux": {
+    "dv_ratio": 0.98,
+    "etf": {
+     "asof": "2026-12-24",
+     "buy": 0,
+     "sell": 0,
+     "tickers": []
+    }
+   },
+   "f13": {
+    "quarter": "2026-09-30",
+    "newbuy_gurus": 0,
+    "netbuy_gurus": 0,
+    "tickers": [],
+    "note": "표시만 — 45일 늦음"
+   },
+   "flags": {
+    "smh_corr": -0.31,
+    "ai_link": false,
+    "beta": 0.03,
+    "defensive": true
+   },
+   "lead_top": null,
+   "state": "가격만",
+   "state_sub": "약",
+   "why": "가격 약(4주 초과 중앙값 -8.2%p, 시장보다 오른 종목 0%) · 실적 모름(+1y 추정 있는 곳 2곳 < 3) → 가격만(약)",
+   "picks": {
+    "lead": {
+     "t": "CB",
+     "name": "처브",
+     "mcap": 141.8,
+     "ex4": -7.96,
+     "earn": {
+      "dir": 1,
+      "up": 19,
+      "down": 3
+     },
+     "why": "+1y 추정 30일 상향 19·하향 3(상향) · 4주 초과 -8.0%p(업종 8곳 중 4위) · 시총 1420억 달러"
+    },
+    "rival": {
+     "t": "PGR",
+     "name": "프로그레시브",
+     "mcap": 132.4,
+     "ex4": -7.07,
+     "earn": {
+      "dir": -1,
+      "up": 2,
+      "down": 12
+     },
+     "why": "반대 방향인 큰 회사(실적) · +1y 추정 30일 상향 2·하향 12(하향) · 4주 초과 -7.1%p · 시총 1320억 달러"
+    }
+   },
+   "rank": 29,
+   "prev_rank": 36,
+   "prev_state": "가격만",
+   "picked": {
+    "card": null,
+    "why": "가격만 — 카드 대상 아님(줄로만)"
+   }
+  },
+  {
+   "sub": "Consumer Finance",
+   "sub_ko": "소비자 금융(카드)",
+   "n_all": 3,
+   "axis_removed": [],
+   "n": 3,
+   "price": {
+    "ex4_med": -9.45,
+    "strong": false,
+    "strong_weeks": 0,
+    "weekly": [
+     "약",
+     "약",
+     "약",
+     "약",
+     "약"
+    ],
+    "weekly_med": [
+     -9.45,
+     -6.64,
+     -4.67,
+     -7.3,
+     -1.18
+    ]
+   },
+   "spread": {
+    "beat_pct": 0.0,
+    "ex4_med_wo_top": -9.9,
+    "top": "AXP",
+    "top_ex4": -5.45,
+    "one_stock": false
+   },
+   "earn": {
+    "fy": "+1y",
+    "n_est": 1,
+    "up": 0,
+    "down": 0,
+    "flat": 1,
+    "net_ratio": 0.0,
+    "verdict": "모름",
+    "by_co": [
+     [
+      "AXP",
+      2,
+      2
+     ]
+    ],
+    "val_chg_med": -0.03,
+    "val_n": 1,
+    "val_drop": false
+   },
+   "aux": {
+    "dv_ratio": 0.92,
+    "etf": {
+     "asof": "2026-12-24",
+     "buy": 0,
+     "sell": 0,
+     "tickers": []
+    }
+   },
+   "f13": {
+    "quarter": "2026-09-30",
+    "newbuy_gurus": 0,
+    "netbuy_gurus": 0,
+    "tickers": [],
+    "note": "표시만 — 45일 늦음"
+   },
+   "flags": {
+    "smh_corr": 0.3,
+    "ai_link": false,
+    "beta": 0.49,
+    "defensive": true
+   },
+   "lead_top": null,
+   "state": "가격만",
+   "state_sub": "약",
+   "why": "가격 약(4주 초과 중앙값 -9.4%p, 시장보다 오른 종목 0%) · 실적 모름(+1y 추정 있는 곳 1곳 < 3) → 가격만(약)",
+   "picks": {
+    "lead": {
+     "t": "AXP",
+     "name": "아멕스",
+     "mcap": 211.7,
+     "ex4": -5.45,
+     "earn": {
+      "dir": 0,
+      "up": 2,
+      "down": 2
+     },
+     "why": "+1y 추정 30일 상향 2·하향 2(보합) · 4주 초과 -5.5%p(업종 3곳 중 1위) · 시총 2120억 달러"
+    },
+    "rival": {
+     "t": "COF",
+     "name": "캐피털원",
+     "mcap": 110.9,
+     "ex4": -9.45,
+     "earn": null,
+     "why": "같은 업종 2위 · 실적 추정 자료 없음 · 4주 초과 -9.4%p · 시총 1110억 달러"
+    }
+   },
+   "rank": 30,
+   "prev_rank": 37,
+   "prev_state": "가격만",
+   "picked": {
+    "card": null,
+    "why": "가격만 — 카드 대상 아님(줄로만)"
+   }
+  },
+  {
+   "sub": "Restaurants",
+   "sub_ko": "외식",
+   "n_all": 6,
+   "axis_removed": [],
+   "n": 6,
+   "price": {
+    "ex4_med": -2.4,
+    "strong": false,
+    "strong_weeks": 0,
+    "weekly": [
+     "약",
+     "강",
+     "강",
+     "강",
+     "강"
+    ],
+    "weekly_med": [
+     -2.4,
+     1.11,
+     11.98,
+     6.41,
+     19.47
+    ]
+   },
+   "spread": {
+    "beat_pct": 16.7,
+    "ex4_med_wo_top": -2.71,
+    "top": "DPZ",
+    "top_ex4": 1.68,
+    "one_stock": false
+   },
+   "earn": {
+    "fy": "+1y",
+    "n_est": 1,
+    "up": 0,
+    "down": 1,
+    "flat": 0,
+    "net_ratio": -1.0,
+    "verdict": "모름",
+    "by_co": [
+     [
+      "MCD",
+      8,
+      19
+     ]
+    ],
+    "val_chg_med": -0.22,
+    "val_n": 1,
+    "val_drop": false
+   },
+   "aux": {
+    "dv_ratio": 0.93,
+    "etf": {
+     "asof": "2026-12-24",
+     "buy": 0,
+     "sell": 0,
+     "tickers": []
+    }
+   },
+   "f13": {
+    "quarter": "2026-09-30",
+    "newbuy_gurus": 0,
+    "netbuy_gurus": 0,
+    "tickers": [],
+    "note": "표시만 — 45일 늦음"
+   },
+   "flags": {
+    "smh_corr": 0.01,
+    "ai_link": false,
+    "beta": 0.29,
+    "defensive": true
+   },
+   "lead_top": null,
+   "state": "가격만",
+   "state_sub": "약",
+   "why": "가격 약(4주 초과 중앙값 -2.4%p, 시장보다 오른 종목 17%) · 실적 모름(+1y 추정 있는 곳 1곳 < 3) → 가격만(약)",
+   "picks": {
+    "lead": {
+     "t": "DPZ",
+     "name": "도미노피자",
+     "mcap": 11.6,
+     "ex4": 1.68,
+     "earn": null,
+     "why": "실적 추정 자료 없음 · 4주 초과 +1.7%p(업종 6곳 중 1위) · 시총 120억 달러"
+    },
+    "rival": {
+     "t": "MCD",
+     "name": "맥도날드",
+     "mcap": 196.4,
+     "ex4": -1.67,
+     "earn": {
+      "dir": -1,
+      "up": 8,
+      "down": 19
+     },
+     "why": "반대 방향인 큰 회사(주가) · +1y 추정 30일 상향 8·하향 19(하향) · 4주 초과 -1.7%p · 시총 1960억 달러"
+    }
+   },
+   "rank": 31,
+   "prev_rank": 18,
+   "prev_state": "가격만",
+   "picked": {
+    "card": null,
+    "why": "가격만 — 카드 대상 아님(줄로만)"
+   }
+  },
+  {
+   "sub": "Hotels, Resorts & Cruise Lines",
+   "sub_ko": "호텔·리조트·크루즈",
+   "n_all": 8,
+   "axis_removed": [],
+   "n": 8,
+   "price": {
+    "ex4_med": -3.05,
+    "strong": false,
+    "strong_weeks": 0,
+    "weekly": [
+     "약",
+     "약",
+     "강",
+     "강",
+     "강"
+    ],
+    "weekly_med": [
+     -3.05,
+     -2.12,
+     4.64,
+     2.6,
+     11.41
+    ]
+   },
+   "spread": {
+    "beat_pct": 37.5,
+    "ex4_med_wo_top": -5.11,
+    "top": "CCL",
+    "top_ex4": 5.34,
+    "one_stock": false
+   },
+   "earn": {
+    "fy": "+1y",
+    "n_est": 1,
+    "up": 0,
+    "down": 1,
+    "flat": 0,
+    "net_ratio": -1.0,
+    "verdict": "모름",
+    "by_co": [
+     [
+      "BKNG",
+      2,
+      3
+     ]
+    ],
+    "val_chg_med": -0.03,
+    "val_n": 1,
+    "val_drop": false
+   },
+   "aux": {
+    "dv_ratio": 0.98,
+    "etf": {
+     "asof": "2026-12-24",
+     "buy": 0,
+     "sell": 0,
+     "tickers": []
+    }
+   },
+   "f13": {
+    "quarter": "2026-09-30",
+    "newbuy_gurus": 0,
+    "netbuy_gurus": 6,
+    "tickers": [
+     "BKNG"
+    ],
+    "note": "표시만 — 45일 늦음"
+   },
+   "flags": {
+    "smh_corr": 0.38,
+    "ai_link": false,
+    "beta": 0.86,
+    "defensive": false
+   },
+   "lead_top": null,
+   "state": "가격만",
+   "state_sub": "약",
+   "why": "가격 약(4주 초과 중앙값 -3.1%p, 시장보다 오른 종목 38%) · 실적 모름(+1y 추정 있는 곳 1곳 < 3) → 가격만(약)",
+   "picks": {
+    "lead": {
+     "t": "CCL",
+     "name": "카니발",
+     "mcap": 39.0,
+     "ex4": 5.34,
+     "earn": null,
+     "why": "실적 추정 자료 없음 · 4주 초과 +5.3%p(업종 8곳 중 1위) · 시총 390억 달러"
+    },
+    "rival": {
+     "t": "BKNG",
+     "name": "부킹 홀딩스",
+     "mcap": 114.0,
+     "ex4": -1.0,
+     "earn": {
+      "dir": -1,
+      "up": 2,
+      "down": 3
+     },
+     "why": "반대 방향인 큰 회사(주가) · +1y 추정 30일 상향 2·하향 3(하향) · 4주 초과 -1.0%p · 시총 1140억 달러"
+    }
+   },
+   "rank": 32,
+   "prev_rank": 38,
+   "prev_state": "가격만",
+   "picked": {
+    "card": null,
+    "why": "가격만 — 카드 대상 아님(줄로만)"
+   }
+  },
+  {
+   "sub": "Financial Exchanges & Data",
+   "sub_ko": "거래소·금융 데이터",
+   "n_all": 9,
+   "axis_removed": [],
+   "n": 9,
+   "price": {
+    "ex4_med": -1.03,
+    "strong": false,
+    "strong_weeks": 0,
+    "weekly": [
+     "약",
+     "강",
+     "강",
+     "강",
+     "강"
+    ],
+    "weekly_med": [
+     -1.03,
+     0.76,
+     5.55,
+     1.23,
+     10.99
+    ]
+   },
+   "spread": {
+    "beat_pct": 33.3,
+    "ex4_med_wo_top": -1.3,
+    "top": "NDAQ",
+    "top_ex4": 4.19,
+    "one_stock": false
+   },
+   "earn": {
+    "fy": "+1y",
+    "n_est": 0,
+    "up": 0,
+    "down": 0,
+    "flat": 0,
+    "net_ratio": null,
+    "verdict": "모름",
+    "by_co": [],
+    "val_chg_med": null,
+    "val_n": 0,
+    "val_drop": false
+   },
+   "aux": {
+    "dv_ratio": 0.93,
+    "etf": {
+     "asof": "2026-12-24",
+     "buy": 0,
+     "sell": 0,
+     "tickers": []
+    }
+   },
+   "f13": {
+    "quarter": "2026-09-30",
+    "newbuy_gurus": 2,
+    "netbuy_gurus": 5,
+    "tickers": [
+     "ICE"
+    ],
+    "note": "표시만 — 45일 늦음"
+   },
+   "flags": {
+    "smh_corr": 0.09,
+    "ai_link": false,
+    "beta": 0.44,
+    "defensive": true
+   },
+   "lead_top": null,
+   "state": "가격만",
+   "state_sub": "약",
+   "why": "가격 약(4주 초과 중앙값 -1.0%p, 시장보다 오른 종목 33%) · 실적 모름(+1y 추정 있는 곳 0곳 < 3) → 가격만(약)",
+   "picks": {
+    "lead": {
+     "t": "NDAQ",
+     "name": "나스닥",
+     "mcap": 58.7,
+     "ex4": 4.19,
+     "earn": null,
+     "why": "실적 추정 자료 없음 · 4주 초과 +4.2%p(업종 9곳 중 1위) · 시총 590억 달러"
+    },
+    "rival": {
+     "t": "SPGI",
+     "name": "S&P 글로벌",
+     "mcap": 129.4,
+     "ex4": -1.58,
+     "earn": null,
+     "why": "반대 방향인 큰 회사(주가) · 실적 추정 자료 없음 · 4주 초과 -1.6%p · 시총 1290억 달러"
+    }
+   },
+   "rank": 33,
+   "prev_rank": 22,
+   "prev_state": "가격만",
+   "picked": {
+    "card": null,
+    "why": "가격만 — 카드 대상 아님(줄로만)"
+   }
+  },
+  {
+   "sub": "Air Freight & Logistics",
+   "sub_ko": "항공 화물·물류",
+   "n_all": 4,
+   "axis_removed": [],
+   "n": 4,
+   "price": {
+    "ex4_med": -1.13,
+    "strong": false,
+    "strong_weeks": 0,
+    "weekly": [
+     "약",
+     "강",
+     "강",
+     "강",
+     "강"
+    ],
+    "weekly_med": [
+     -1.13,
+     3.67,
+     8.45,
+     9.29,
+     11.45
+    ]
+   },
+   "spread": {
+    "beat_pct": 0.0,
+    "ex4_med_wo_top": -1.44,
+    "top": "UPS",
+    "top_ex4": -0.34,
+    "one_stock": false
+   },
+   "earn": {
+    "fy": "+1y",
+    "n_est": 0,
+    "up": 0,
+    "down": 0,
+    "flat": 0,
+    "net_ratio": null,
+    "verdict": "모름",
+    "by_co": [],
+    "val_chg_med": null,
+    "val_n": 0,
+    "val_drop": false
+   },
+   "aux": {
+    "dv_ratio": 0.98,
+    "etf": {
+     "asof": "2026-12-24",
+     "buy": 0,
+     "sell": 0,
+     "tickers": []
+    }
+   },
+   "f13": {
+    "quarter": "2026-09-30",
+    "newbuy_gurus": 0,
+    "netbuy_gurus": 0,
+    "tickers": [],
+    "note": "표시만 — 45일 늦음"
+   },
+   "flags": {
+    "smh_corr": 0.41,
+    "ai_link": false,
+    "beta": 0.61,
+    "defensive": false
+   },
+   "lead_top": null,
+   "state": "가격만",
+   "state_sub": "약",
+   "why": "가격 약(4주 초과 중앙값 -1.1%p, 시장보다 오른 종목 0%) · 실적 모름(+1y 추정 있는 곳 0곳 < 3) → 가격만(약)",
+   "picks": {
+    "lead": {
+     "t": "UPS",
+     "name": "UPS",
+     "mcap": 94.5,
+     "ex4": -0.34,
+     "earn": null,
+     "why": "실적 추정 자료 없음 · 4주 초과 -0.3%p(업종 4곳 중 1위) · 시총 940억 달러"
+    },
+    "rival": {
+     "t": "EXPD",
+     "name": "Expeditors International Of Washington Inc",
+     "mcap": 24.4,
+     "ex4": -0.82,
+     "earn": null,
+     "why": "같은 업종 2위 · 실적 추정 자료 없음 · 4주 초과 -0.8%p · 시총 240억 달러"
+    }
+   },
+   "rank": 34,
+   "prev_rank": 23,
+   "prev_state": "가격만",
+   "picked": {
+    "card": null,
+    "why": "가격만 — 카드 대상 아님(줄로만)"
+   }
+  },
+  {
+   "sub": "Diversified Support Services",
+   "sub_ko": "기업 지원 서비스",
+   "n_all": 3,
+   "axis_removed": [],
+   "n": 3,
+   "price": {
+    "ex4_med": -0.7,
+    "strong": false,
+    "strong_weeks": 0,
+    "weekly": [
+     "약",
+     "강",
+     "강",
+     "약",
+     "강"
+    ],
+    "weekly_med": [
+     -0.7,
+     5.04,
+     6.73,
+     -0.83,
+     14.42
+    ]
+   },
+   "spread": {
+    "beat_pct": 33.3,
+    "ex4_med_wo_top": -2.01,
+    "top": "LDOS",
+    "top_ex4": 3.62,
+    "one_stock": false
+   },
+   "earn": {
+    "fy": "+1y",
+    "n_est": 0,
+    "up": 0,
+    "down": 0,
+    "flat": 0,
+    "net_ratio": null,
+    "verdict": "모름",
+    "by_co": [],
+    "val_chg_med": null,
+    "val_n": 0,
+    "val_drop": false
+   },
+   "aux": {
+    "dv_ratio": 1.23,
+    "etf": {
+     "asof": "2026-12-24",
+     "buy": 0,
+     "sell": 0,
+     "tickers": []
+    }
+   },
+   "f13": {
+    "quarter": "2026-09-30",
+    "newbuy_gurus": 0,
+    "netbuy_gurus": 0,
+    "tickers": [],
+    "note": "표시만 — 45일 늦음"
+   },
+   "flags": {
+    "smh_corr": -0.16,
+    "ai_link": false,
+    "beta": 0.09,
+    "defensive": true
+   },
+   "lead_top": null,
+   "state": "가격만",
+   "state_sub": "약",
+   "why": "가격 약(4주 초과 중앙값 -0.7%p, 시장보다 오른 종목 33%) · 실적 모름(+1y 추정 있는 곳 0곳 < 3) → 가격만(약)",
+   "picks": {
+    "lead": {
+     "t": "CPRT",
+     "name": "Copart Inc",
+     "mcap": 26.7,
+     "ex4": -0.7,
+     "earn": null,
+     "why": "실적 추정 자료 없음 · 4주 초과 -0.7%p(업종 3곳 중 2위) · 시총 270억 달러"
+    },
+    "rival": {
+     "t": "CTAS",
+     "name": "Cintas Corp",
+     "mcap": 88.2,
+     "ex4": -3.33,
+     "earn": null,
+     "why": "같은 업종 2위 · 실적 추정 자료 없음 · 4주 초과 -3.3%p · 시총 880억 달러"
+    }
+   },
+   "rank": 35,
+   "prev_rank": 10,
+   "prev_state": "가격만",
+   "picked": {
+    "card": null,
+    "why": "가격만 — 카드 대상 아님(줄로만)"
+   }
+  },
+  {
+   "sub": "Industrial Conglomerates",
+   "sub_ko": "산업 복합기업",
+   "n_all": 3,
+   "axis_removed": [],
+   "n": 3,
+   "price": {
+    "ex4_med": -4.38,
+    "strong": false,
+    "strong_weeks": 0,
+    "weekly": [
+     "약",
+     "강",
+     "강",
+     "강",
+     "강"
+    ],
+    "weekly_med": [
+     -4.38,
+     1.85,
+     5.5,
+     7.81,
+     17.52
+    ]
+   },
+   "spread": {
+    "beat_pct": 33.3,
+    "ex4_med_wo_top": -4.75,
+    "top": "HON",
+    "top_ex4": 0.55,
+    "one_stock": false
+   },
+   "earn": {
+    "fy": "+1y",
+    "n_est": 0,
+    "up": 0,
+    "down": 0,
+    "flat": 0,
+    "net_ratio": null,
+    "verdict": "모름",
+    "by_co": [],
+    "val_chg_med": null,
+    "val_n": 0,
+    "val_drop": false
+   },
+   "aux": {
+    "dv_ratio": 0.98,
+    "etf": {
+     "asof": "2026-12-24",
+     "buy": 0,
+     "sell": 0,
+     "tickers": []
+    }
+   },
+   "f13": {
+    "quarter": "2026-09-30",
+    "newbuy_gurus": 0,
+    "netbuy_gurus": 0,
+    "tickers": [],
+    "note": "표시만 — 45일 늦음"
+   },
+   "flags": {
+    "smh_corr": 0.56,
+    "ai_link": false,
+    "beta": 0.83,
+    "defensive": false
+   },
+   "lead_top": null,
+   "state": "가격만",
+   "state_sub": "약",
+   "why": "가격 약(4주 초과 중앙값 -4.4%p, 시장보다 오른 종목 33%) · 실적 모름(+1y 추정 있는 곳 0곳 < 3) → 가격만(약)",
+   "picks": {
+    "lead": {
+     "t": "HON",
+     "name": "허니웰",
+     "mcap": 70.7,
+     "ex4": 0.55,
+     "earn": null,
+     "why": "실적 추정 자료 없음 · 4주 초과 +0.6%p(업종 3곳 중 1위) · 시총 710억 달러"
+    },
+    "rival": {
+     "t": "MMM",
+     "name": "3M",
+     "mcap": 93.5,
+     "ex4": -5.12,
+     "earn": null,
+     "why": "반대 방향인 큰 회사(주가) · 실적 추정 자료 없음 · 4주 초과 -5.1%p · 시총 940억 달러"
+    }
+   },
+   "rank": 36,
+   "prev_rank": 21,
+   "prev_state": "가격만",
+   "picked": {
+    "card": null,
+    "why": "가격만 — 카드 대상 아님(줄로만)"
+   }
+  },
+  {
+   "sub": "Industrial Machinery & Supplies & Components",
+   "sub_ko": "산업 기계·부품",
+   "n_all": 14,
+   "axis_removed": [],
+   "n": 14,
+   "price": {
+    "ex4_med": -3.71,
+    "strong": false,
+    "strong_weeks": 0,
+    "weekly": [
+     "약",
+     "약",
+     "강",
+     "강",
+     "강"
+    ],
+    "weekly_med": [
+     -3.71,
+     -1.64,
+     2.36,
+     3.17,
+     10.39
+    ]
+   },
+   "spread": {
+    "beat_pct": 14.3,
+    "ex4_med_wo_top": -5.01,
+    "top": "PH",
+    "top_ex4": 2.82,
+    "one_stock": false
+   },
+   "earn": {
+    "fy": "+1y",
+    "n_est": 0,
+    "up": 0,
+    "down": 0,
+    "flat": 0,
+    "net_ratio": null,
+    "verdict": "모름",
+    "by_co": [],
+    "val_chg_med": null,
+    "val_n": 0,
+    "val_drop": false
+   },
+   "aux": {
+    "dv_ratio": 0.93,
+    "etf": {
+     "asof": "2026-12-24",
+     "buy": 0,
+     "sell": 0,
+     "tickers": []
+    }
+   },
+   "f13": {
+    "quarter": "2026-09-30",
+    "newbuy_gurus": 0,
+    "netbuy_gurus": 0,
+    "tickers": [],
+    "note": "표시만 — 45일 늦음"
+   },
+   "flags": {
+    "smh_corr": 0.6,
+    "ai_link": true,
+    "beta": 0.72,
+    "defensive": false
+   },
+   "lead_top": null,
+   "state": "가격만",
+   "state_sub": "약",
+   "why": "가격 약(4주 초과 중앙값 -3.7%p, 시장보다 오른 종목 14%) · 실적 모름(+1y 추정 있는 곳 0곳 < 3) → 가격만(약)",
+   "picks": {
+    "lead": {
+     "t": "PH",
+     "name": "Parker-Hannifin Corp",
+     "mcap": 120.0,
+     "ex4": 2.82,
+     "earn": null,
+     "why": "실적 추정 자료 없음 · 4주 초과 +2.8%p(업종 14곳 중 1위) · 시총 1200억 달러"
+    },
+    "rival": {
+     "t": "OTIS",
+     "name": "오티스",
+     "mcap": 29.6,
+     "ex4": -13.2,
+     "earn": null,
+     "why": "반대 방향인 큰 회사(주가) · 실적 추정 자료 없음 · 4주 초과 -13.2%p · 시총 300억 달러"
+    }
+   },
+   "rank": 37,
+   "prev_rank": 42,
+   "prev_state": "가격만",
+   "picked": {
+    "card": null,
+    "why": "가격만 — 카드 대상 아님(줄로만)"
+   }
+  },
+  {
+   "sub": "Cargo Ground Transportation",
+   "sub_ko": "육상 화물",
+   "n_all": 3,
+   "axis_removed": [],
+   "n": 3,
+   "price": {
+    "ex4_med": -4.87,
+    "strong": false,
+    "strong_weeks": 0,
+    "weekly": [
+     "약",
+     "약",
+     "강",
+     "강",
+     "강"
+    ],
+    "weekly_med": [
+     -4.87,
+     -2.57,
+     5.56,
+     7.13,
+     9.5
+    ]
+   },
+   "spread": {
+    "beat_pct": 33.3,
+    "ex4_med_wo_top": -5.03,
+    "top": "FDXF",
+    "top_ex4": 1.46,
+    "one_stock": false
+   },
+   "earn": {
+    "fy": "+1y",
+    "n_est": 0,
+    "up": 0,
+    "down": 0,
+    "flat": 0,
+    "net_ratio": null,
+    "verdict": "모름",
+    "by_co": [],
+    "val_chg_med": null,
+    "val_n": 0,
+    "val_drop": false
+   },
+   "aux": {
+    "dv_ratio": 0.89,
+    "etf": {
+     "asof": "2026-12-24",
+     "buy": 0,
+     "sell": 0,
+     "tickers": []
+    }
+   },
+   "f13": {
+    "quarter": "2026-09-30",
+    "newbuy_gurus": 0,
+    "netbuy_gurus": 0,
+    "tickers": [],
+    "note": "표시만 — 45일 늦음"
+   },
+   "flags": {
+    "smh_corr": 0.38,
+    "ai_link": false,
+    "beta": 0.72,
+    "defensive": false
+   },
+   "lead_top": null,
+   "state": "가격만",
+   "state_sub": "약",
+   "why": "가격 약(4주 초과 중앙값 -4.9%p, 시장보다 오른 종목 33%) · 실적 모름(+1y 추정 있는 곳 0곳 < 3) → 가격만(약)",
+   "picks": {
+    "lead": {
+     "t": "FDXF",
+     "name": "FedEx Freight Holding Company Inc",
+     "mcap": 19.4,
+     "ex4": 1.46,
+     "earn": null,
+     "why": "실적 추정 자료 없음 · 4주 초과 +1.5%p(업종 3곳 중 1위) · 시총 190억 달러"
+    },
+    "rival": {
+     "t": "ODFL",
+     "name": "Old Dominion Freight Line Inc",
+     "mcap": 36.3,
+     "ex4": -4.87,
+     "earn": null,
+     "why": "반대 방향인 큰 회사(주가) · 실적 추정 자료 없음 · 4주 초과 -4.9%p · 시총 360억 달러"
+    }
+   },
+   "rank": 38,
+   "prev_rank": 48,
+   "prev_state": "가격만",
+   "picked": {
+    "card": null,
+    "why": "가격만 — 카드 대상 아님(줄로만)"
+   }
+  },
+  {
+   "sub": "Health Care Distributors",
+   "sub_ko": "의약품 유통",
+   "n_all": 4,
+   "axis_removed": [],
+   "n": 4,
+   "price": {
+    "ex4_med": -3.57,
+    "strong": false,
+    "strong_weeks": 0,
+    "weekly": [
+     "약",
+     "약",
+     "강",
+     "강",
+     "강"
+    ],
+    "weekly_med": [
+     -3.57,
+     -1.75,
+     5.81,
+     2.8,
+     17.96
+    ]
+   },
+   "spread": {
+    "beat_pct": 0.0,
+    "ex4_med_wo_top": -5.06,
+    "top": "COR",
+    "top_ex4": -1.01,
+    "one_stock": false
+   },
+   "earn": {
+    "fy": "+1y",
+    "n_est": 0,
+    "up": 0,
+    "down": 0,
+    "flat": 0,
+    "net_ratio": null,
+    "verdict": "모름",
+    "by_co": [],
+    "val_chg_med": null,
+    "val_n": 0,
+    "val_drop": false
+   },
+   "aux": {
+    "dv_ratio": 1.06,
+    "etf": {
+     "asof": "2026-12-24",
+     "buy": 0,
+     "sell": 0,
+     "tickers": []
+    }
+   },
+   "f13": {
+    "quarter": "2026-09-30",
+    "newbuy_gurus": 0,
+    "netbuy_gurus": 0,
+    "tickers": [],
+    "note": "표시만 — 45일 늦음"
+   },
+   "flags": {
+    "smh_corr": -0.17,
+    "ai_link": false,
+    "beta": 0.18,
+    "defensive": true
+   },
+   "lead_top": null,
+   "state": "가격만",
+   "state_sub": "약",
+   "why": "가격 약(4주 초과 중앙값 -3.6%p, 시장보다 오른 종목 0%) · 실적 모름(+1y 추정 있는 곳 0곳 < 3) → 가격만(약)",
+   "picks": {
+    "lead": {
+     "t": "COR",
+     "name": "센코라",
+     "mcap": 66.5,
+     "ex4": -1.01,
+     "earn": null,
+     "why": "실적 추정 자료 없음 · 4주 초과 -1.0%p(업종 4곳 중 1위) · 시총 660억 달러"
+    },
+    "rival": {
+     "t": "MCK",
+     "name": "맥케슨",
+     "mcap": 125.2,
+     "ex4": -2.09,
+     "earn": null,
+     "why": "같은 업종 2위 · 실적 추정 자료 없음 · 4주 초과 -2.1%p · 시총 1250억 달러"
+    }
+   },
+   "rank": 39,
+   "prev_rank": 46,
+   "prev_state": "가격만",
+   "picked": {
+    "card": null,
+    "why": "가격만 — 카드 대상 아님(줄로만)"
+   }
+  },
+  {
+   "sub": "Passenger Airlines",
+   "sub_ko": "항공사",
+   "n_all": 3,
+   "axis_removed": [],
+   "n": 3,
+   "price": {
+    "ex4_med": -2.05,
+    "strong": false,
+    "strong_weeks": 0,
+    "weekly": [
+     "약",
+     "약",
+     "약",
+     "약",
+     "강"
+    ],
+    "weekly_med": [
+     -2.05,
+     -4.1,
+     -4.81,
+     -2.27,
+     10.44
+    ]
+   },
+   "spread": {
+    "beat_pct": 0.0,
+    "ex4_med_wo_top": -5.13,
+    "top": "UAL",
+    "top_ex4": -0.01,
+    "one_stock": false
+   },
+   "earn": {
+    "fy": "+1y",
+    "n_est": 0,
+    "up": 0,
+    "down": 0,
+    "flat": 0,
+    "net_ratio": null,
+    "verdict": "모름",
+    "by_co": [],
+    "val_chg_med": null,
+    "val_n": 0,
+    "val_drop": false
+   },
+   "aux": {
+    "dv_ratio": 0.8,
+    "etf": {
+     "asof": "2026-12-24",
+     "buy": 0,
+     "sell": 0,
+     "tickers": []
+    }
+   },
+   "f13": {
+    "quarter": "2026-09-30",
+    "newbuy_gurus": 0,
+    "netbuy_gurus": 0,
+    "tickers": [],
+    "note": "표시만 — 45일 늦음"
+   },
+   "flags": {
+    "smh_corr": 0.45,
+    "ai_link": false,
+    "beta": 1.12,
+    "defensive": false
+   },
+   "lead_top": null,
+   "state": "가격만",
+   "state_sub": "약",
+   "why": "가격 약(4주 초과 중앙값 -2.1%p, 시장보다 오른 종목 0%) · 실적 모름(+1y 추정 있는 곳 0곳 < 3) → 가격만(약)",
+   "picks": {
+    "lead": {
+     "t": "UAL",
+     "name": "유나이티드항공",
+     "mcap": 35.0,
+     "ex4": -0.01,
+     "earn": null,
+     "why": "실적 추정 자료 없음 · 4주 초과 -0.0%p(업종 3곳 중 1위) · 시총 350억 달러"
+    },
+    "rival": {
+     "t": "DAL",
+     "name": "델타항공",
+     "mcap": 55.8,
+     "ex4": -2.05,
+     "earn": null,
+     "why": "같은 업종 2위 · 실적 추정 자료 없음 · 4주 초과 -2.0%p · 시총 560억 달러"
+    }
+   },
+   "rank": 40,
+   "prev_rank": 54,
+   "prev_state": "가격만",
+   "picked": {
+    "card": null,
+    "why": "가격만 — 카드 대상 아님(줄로만)"
+   }
+  },
+  {
+   "sub": "Oil & Gas Equipment & Services",
+   "sub_ko": "석유 장비·서비스",
+   "n_all": 3,
+   "axis_removed": [],
+   "n": 3,
+   "price": {
+    "ex4_med": -5.02,
+    "strong": false,
+    "strong_weeks": 0,
+    "weekly": [
+     "약",
+     "약",
+     "약",
+     "약",
+     "약"
+    ],
+    "weekly_med": [
+     -5.02,
+     -6.86,
+     -0.31,
+     -0.23,
+     -4.41
+    ]
+   },
+   "spread": {
+    "beat_pct": 33.3,
+    "ex4_med_wo_top": -5.56,
+    "top": "BKR",
+    "top_ex4": 1.69,
+    "one_stock": false
+   },
+   "earn": {
+    "fy": "+1y",
+    "n_est": 0,
+    "up": 0,
+    "down": 0,
+    "flat": 0,
+    "net_ratio": null,
+    "verdict": "모름",
+    "by_co": [],
+    "val_chg_med": null,
+    "val_n": 0,
+    "val_drop": false
+   },
+   "aux": {
+    "dv_ratio": 0.83,
+    "etf": {
+     "asof": "2026-12-24",
+     "buy": 0,
+     "sell": 0,
+     "tickers": []
+    }
+   },
+   "f13": {
+    "quarter": "2026-09-30",
+    "newbuy_gurus": 0,
+    "netbuy_gurus": 0,
+    "tickers": [],
+    "note": "표시만 — 45일 늦음"
+   },
+   "flags": {
+    "smh_corr": 0.47,
+    "ai_link": false,
+    "beta": 0.82,
+    "defensive": false
+   },
+   "lead_top": null,
+   "state": "가격만",
+   "state_sub": "약",
+   "why": "가격 약(4주 초과 중앙값 -5.0%p, 시장보다 오른 종목 33%) · 실적 모름(+1y 추정 있는 곳 0곳 < 3) → 가격만(약)",
+   "picks": {
+    "lead": {
+     "t": "BKR",
+     "name": "베이커 휴즈",
+     "mcap": 47.0,
+     "ex4": 1.69,
+     "earn": null,
+     "why": "실적 추정 자료 없음 · 4주 초과 +1.7%p(업종 3곳 중 1위) · 시총 470억 달러"
+    },
+    "rival": {
+     "t": "SLB",
+     "name": "SLB",
+     "mcap": 71.5,
+     "ex4": -6.11,
+     "earn": null,
+     "why": "반대 방향인 큰 회사(주가) · 실적 추정 자료 없음 · 4주 초과 -6.1%p · 시총 720억 달러"
+    }
+   },
+   "rank": 41,
+   "prev_rank": 55,
+   "prev_state": "가격만",
+   "picked": {
+    "card": null,
+    "why": "가격만 — 카드 대상 아님(줄로만)"
+   }
+  },
+  {
+   "sub": "Environmental & Facilities Services",
+   "sub_ko": "환경·시설 관리",
+   "n_all": 4,
+   "axis_removed": [],
+   "n": 4,
+   "price": {
+    "ex4_med": -5.65,
+    "strong": false,
+    "strong_weeks": 0,
+    "weekly": [
+     "약",
+     "약",
+     "강",
+     "강",
+     "강"
+    ],
+    "weekly_med": [
+     -5.65,
+     -1.21,
+     5.49,
+     4.73,
+     19.8
+    ]
+   },
+   "spread": {
+    "beat_pct": 0.0,
+    "ex4_med_wo_top": -5.73,
+    "top": "ROL",
+    "top_ex4": -3.05,
+    "one_stock": false
+   },
+   "earn": {
+    "fy": "+1y",
+    "n_est": 0,
+    "up": 0,
+    "down": 0,
+    "flat": 0,
+    "net_ratio": null,
+    "verdict": "모름",
+    "by_co": [],
+    "val_chg_med": null,
+    "val_n": 0,
+    "val_drop": false
+   },
+   "aux": {
+    "dv_ratio": 0.95,
+    "etf": {
+     "asof": "2026-12-24",
+     "buy": 0,
+     "sell": 0,
+     "tickers": []
+    }
+   },
+   "f13": {
+    "quarter": "2026-09-30",
+    "newbuy_gurus": 0,
+    "netbuy_gurus": 0,
+    "tickers": [],
+    "note": "표시만 — 45일 늦음"
+   },
+   "flags": {
+    "smh_corr": -0.33,
+    "ai_link": false,
+    "beta": -0.02,
+    "defensive": true
+   },
+   "lead_top": null,
+   "state": "가격만",
+   "state_sub": "약",
+   "why": "가격 약(4주 초과 중앙값 -5.7%p, 시장보다 오른 종목 0%) · 실적 모름(+1y 추정 있는 곳 0곳 < 3) → 가격만(약)",
+   "picks": {
+    "lead": {
+     "t": "ROL",
+     "name": "Rollins Inc",
+     "mcap": 18.0,
+     "ex4": -3.05,
+     "earn": null,
+     "why": "실적 추정 자료 없음 · 4주 초과 -3.0%p(업종 4곳 중 1위) · 시총 180억 달러"
+    },
+    "rival": {
+     "t": "WM",
+     "name": "Waste Management Inc",
+     "mcap": 97.2,
+     "ex4": -5.57,
+     "earn": null,
+     "why": "같은 업종 2위 · 실적 추정 자료 없음 · 4주 초과 -5.6%p · 시총 970억 달러"
+    }
+   },
+   "rank": 42,
+   "prev_rank": 41,
+   "prev_state": "가격만",
+   "picked": {
+    "card": null,
+    "why": "가격만 — 카드 대상 아님(줄로만)"
+   }
+  },
+  {
+   "sub": "Retail REITs",
+   "sub_ko": "상가 리츠",
+   "n_all": 5,
+   "axis_removed": [],
+   "n": 5,
+   "price": {
+    "ex4_med": -6.42,
+    "strong": false,
+    "strong_weeks": 0,
+    "weekly": [
+     "약",
+     "약",
+     "강",
+     "강",
+     "강"
+    ],
+    "weekly_med": [
+     -6.42,
+     -1.52,
+     5.18,
+     1.77,
+     14.87
+    ]
+   },
+   "spread": {
+    "beat_pct": 0.0,
+    "ex4_med_wo_top": -6.7,
+    "top": "O",
+    "top_ex4": -3.7,
+    "one_stock": false
+   },
+   "earn": {
+    "fy": "+1y",
+    "n_est": 0,
+    "up": 0,
+    "down": 0,
+    "flat": 0,
+    "net_ratio": null,
+    "verdict": "모름",
+    "by_co": [],
+    "val_chg_med": null,
+    "val_n": 0,
+    "val_drop": false
+   },
+   "aux": {
+    "dv_ratio": 1.2,
+    "etf": {
+     "asof": "2026-12-24",
+     "buy": 0,
+     "sell": 0,
+     "tickers": []
+    }
+   },
+   "f13": {
+    "quarter": "2026-09-30",
+    "newbuy_gurus": 0,
+    "netbuy_gurus": 0,
+    "tickers": [],
+    "note": "표시만 — 45일 늦음"
+   },
+   "flags": {
+    "smh_corr": -0.12,
+    "ai_link": false,
+    "beta": 0.13,
+    "defensive": true
+   },
+   "lead_top": null,
+   "state": "가격만",
+   "state_sub": "약",
+   "why": "가격 약(4주 초과 중앙값 -6.4%p, 시장보다 오른 종목 0%) · 실적 모름(+1y 추정 있는 곳 0곳 < 3) → 가격만(약)",
+   "picks": {
+    "lead": {
+     "t": "O",
+     "name": "Realty Income Corp",
+     "mcap": 55.4,
+     "ex4": -3.7,
+     "earn": null,
+     "why": "실적 추정 자료 없음 · 4주 초과 -3.7%p(업종 5곳 중 1위) · 시총 550억 달러"
+    },
+    "rival": {
+     "t": "KIM",
+     "name": "Kimco Realty Corp",
+     "mcap": 17.1,
+     "ex4": -6.42,
+     "earn": null,
+     "why": "같은 업종 2위 · 실적 추정 자료 없음 · 4주 초과 -6.4%p · 시총 170억 달러"
+    }
+   },
+   "rank": 43,
+   "prev_rank": 40,
+   "prev_state": "가격만",
+   "picked": {
+    "card": null,
+    "why": "가격만 — 카드 대상 아님(줄로만)"
+   }
+  },
+  {
+   "sub": "Trading Companies & Distributors",
+   "sub_ko": "산업재 유통",
+   "n_all": 3,
+   "axis_removed": [],
+   "n": 3,
+   "price": {
+    "ex4_med": -4.56,
+    "strong": false,
+    "strong_weeks": 0,
+    "weekly": [
+     "약",
+     "약",
+     "강",
+     "강",
+     "강"
+    ],
+    "weekly_med": [
+     -4.56,
+     -2.41,
+     0.13,
+     7.81,
+     10.08
+    ]
+   },
+   "spread": {
+    "beat_pct": 33.3,
+    "ex4_med_wo_top": -7.03,
+    "top": "URI",
+    "top_ex4": 8.55,
+    "one_stock": false
+   },
+   "earn": {
+    "fy": "+1y",
+    "n_est": 0,
+    "up": 0,
+    "down": 0,
+    "flat": 0,
+    "net_ratio": null,
+    "verdict": "모름",
+    "by_co": [],
+    "val_chg_med": null,
+    "val_n": 0,
+    "val_drop": false
+   },
+   "aux": {
+    "dv_ratio": 0.9,
+    "etf": {
+     "asof": "2026-12-24",
+     "buy": 0,
+     "sell": 0,
+     "tickers": []
+    }
+   },
+   "f13": {
+    "quarter": "2026-09-30",
+    "newbuy_gurus": 0,
+    "netbuy_gurus": 0,
+    "tickers": [],
+    "note": "표시만 — 45일 늦음"
+   },
+   "flags": {
+    "smh_corr": 0.69,
+    "ai_link": true,
+    "beta": 1.13,
+    "defensive": false
+   },
+   "lead_top": null,
+   "state": "가격만",
+   "state_sub": "약",
+   "why": "가격 약(4주 초과 중앙값 -4.6%p, 시장보다 오른 종목 33%) · 실적 모름(+1y 추정 있는 곳 0곳 < 3) → 가격만(약)",
+   "picks": {
+    "lead": {
+     "t": "URI",
+     "name": "유나이티드렌탈",
+     "mcap": 67.4,
+     "ex4": 8.55,
+     "earn": null,
+     "why": "실적 추정 자료 없음 · 4주 초과 +8.6%p(업종 3곳 중 1위) · 시총 670억 달러"
+    },
+    "rival": {
+     "t": "FERG",
+     "name": "퍼거슨",
+     "mcap": 48.6,
+     "ex4": -9.5,
+     "earn": null,
+     "why": "같은 업종 2위 · 실적 추정 자료 없음 · 4주 초과 -9.5%p · 시총 490억 달러"
+    }
+   },
+   "rank": 44,
+   "prev_rank": 44,
+   "prev_state": "가격만",
+   "picked": {
+    "card": null,
+    "why": "가격만 — 카드 대상 아님(줄로만)"
+   }
+  },
+  {
+   "sub": "Household Products",
+   "sub_ko": "생활용품",
+   "n_all": 4,
+   "axis_removed": [],
+   "n": 4,
+   "price": {
+    "ex4_med": -7.53,
+    "strong": false,
+    "strong_weeks": 0,
+    "weekly": [
+     "약",
+     "약",
+     "강",
+     "강",
+     "강"
+    ],
+    "weekly_med": [
+     -7.53,
+     -1.22,
+     7.48,
+     4.74,
+     15.78
+    ]
+   },
+   "spread": {
+    "beat_pct": 0.0,
+    "ex4_med_wo_top": -8.08,
+    "top": "CHD",
+    "top_ex4": -5.88,
+    "one_stock": false
+   },
+   "earn": {
+    "fy": "+1y",
+    "n_est": 0,
+    "up": 0,
+    "down": 0,
+    "flat": 0,
+    "net_ratio": null,
+    "verdict": "모름",
+    "by_co": [],
+    "val_chg_med": null,
+    "val_n": 0,
+    "val_drop": false
+   },
+   "aux": {
+    "dv_ratio": 1.13,
+    "etf": {
+     "asof": "2026-12-24",
+     "buy": 0,
+     "sell": 0,
+     "tickers": []
+    }
+   },
+   "f13": {
+    "quarter": "2026-09-30",
+    "newbuy_gurus": 0,
+    "netbuy_gurus": 0,
+    "tickers": [],
+    "note": "표시만 — 45일 늦음"
+   },
+   "flags": {
+    "smh_corr": -0.27,
+    "ai_link": false,
+    "beta": 0.05,
+    "defensive": true
+   },
+   "lead_top": null,
+   "state": "가격만",
+   "state_sub": "약",
+   "why": "가격 약(4주 초과 중앙값 -7.5%p, 시장보다 오른 종목 0%) · 실적 모름(+1y 추정 있는 곳 0곳 < 3) → 가격만(약)",
+   "picks": {
+    "lead": {
+     "t": "CHD",
+     "name": "Church & Dwight Co Inc",
+     "mcap": 26.8,
+     "ex4": -5.88,
+     "earn": null,
+     "why": "실적 추정 자료 없음 · 4주 초과 -5.9%p(업종 4곳 중 1위) · 시총 270억 달러"
+    },
+    "rival": {
+     "t": "CL",
+     "name": "콜게이트",
+     "mcap": 78.6,
+     "ex4": -6.98,
+     "earn": null,
+     "why": "같은 업종 2위 · 실적 추정 자료 없음 · 4주 초과 -7.0%p · 시총 790억 달러"
+    }
+   },
+   "rank": 45,
+   "prev_rank": 43,
+   "prev_state": "가격만",
+   "picked": {
+    "card": null,
+    "why": "가격만 — 카드 대상 아님(줄로만)"
+   }
+  },
+  {
+   "sub": "Building Products",
+   "sub_ko": "건축 자재",
+   "n_all": 7,
+   "axis_removed": [],
+   "n": 7,
+   "price": {
+    "ex4_med": -8.24,
+    "strong": false,
+    "strong_weeks": 0,
+    "weekly": [
+     "약",
+     "약",
+     "강",
+     "강",
+     "강"
+    ],
+    "weekly_med": [
+     -8.24,
+     -3.13,
+     3.14,
+     4.77,
+     12.41
+    ]
+   },
+   "spread": {
+    "beat_pct": 14.3,
+    "ex4_med_wo_top": -8.64,
+    "top": "JCI",
+    "top_ex4": 0.97,
+    "one_stock": false
+   },
+   "earn": {
+    "fy": "+1y",
+    "n_est": 0,
+    "up": 0,
+    "down": 0,
+    "flat": 0,
+    "net_ratio": null,
+    "verdict": "모름",
+    "by_co": [],
+    "val_chg_med": null,
+    "val_n": 0,
+    "val_drop": false
+   },
+   "aux": {
+    "dv_ratio": 1.05,
+    "etf": {
+     "asof": "2026-12-24",
+     "buy": 0,
+     "sell": 0,
+     "tickers": []
+    }
+   },
+   "f13": {
+    "quarter": "2026-09-30",
+    "newbuy_gurus": 0,
+    "netbuy_gurus": 0,
+    "tickers": [],
+    "note": "표시만 — 45일 늦음"
+   },
+   "flags": {
+    "smh_corr": 0.54,
+    "ai_link": false,
+    "beta": 0.73,
+    "defensive": false
+   },
+   "lead_top": null,
+   "state": "가격만",
+   "state_sub": "약",
+   "why": "가격 약(4주 초과 중앙값 -8.2%p, 시장보다 오른 종목 14%) · 실적 모름(+1y 추정 있는 곳 0곳 < 3) → 가격만(약)",
+   "picks": {
+    "lead": {
+     "t": "JCI",
+     "name": "존슨 컨트롤즈",
+     "mcap": 83.1,
+     "ex4": 0.97,
+     "earn": null,
+     "why": "실적 추정 자료 없음 · 4주 초과 +1.0%p(업종 7곳 중 1위) · 시총 830억 달러"
+    },
+    "rival": {
+     "t": "TT",
+     "name": "트레인",
+     "mcap": 89.7,
+     "ex4": -4.9,
+     "earn": null,
+     "why": "반대 방향인 큰 회사(주가) · 실적 추정 자료 없음 · 4주 초과 -4.9%p · 시총 900억 달러"
+    }
+   },
+   "rank": 46,
+   "prev_rank": 47,
+   "prev_state": "가격만",
+   "picked": {
+    "card": null,
+    "why": "가격만 — 카드 대상 아님(줄로만)"
+   }
+  },
+  {
+   "sub": "Construction Materials",
+   "sub_ko": "건설 소재",
+   "n_all": 3,
+   "axis_removed": [],
+   "n": 3,
+   "price": {
+    "ex4_med": -5.25,
+    "strong": false,
+    "strong_weeks": 0,
+    "weekly": [
+     "약",
+     "강",
+     "강",
+     "강",
+     "강"
+    ],
+    "weekly_med": [
+     -5.25,
+     0.66,
+     6.23,
+     1.62,
+     17.21
+    ]
+   },
+   "spread": {
+    "beat_pct": 33.3,
+    "ex4_med_wo_top": -8.96,
+    "top": "MLM",
+    "top_ex4": 2.04,
+    "one_stock": false
+   },
+   "earn": {
+    "fy": "+1y",
+    "n_est": 0,
+    "up": 0,
+    "down": 0,
+    "flat": 0,
+    "net_ratio": null,
+    "verdict": "모름",
+    "by_co": [],
+    "val_chg_med": null,
+    "val_n": 0,
+    "val_drop": false
+   },
+   "aux": {
+    "dv_ratio": 1.09,
+    "etf": {
+     "asof": "2026-12-24",
+     "buy": 0,
+     "sell": 0,
+     "tickers": []
+    }
+   },
+   "f13": {
+    "quarter": "2026-09-30",
+    "newbuy_gurus": 0,
+    "netbuy_gurus": 0,
+    "tickers": [],
+    "note": "표시만 — 45일 늦음"
+   },
+   "flags": {
+    "smh_corr": 0.33,
+    "ai_link": false,
+    "beta": 0.71,
+    "defensive": false
+   },
+   "lead_top": null,
+   "state": "가격만",
+   "state_sub": "약",
+   "why": "가격 약(4주 초과 중앙값 -5.2%p, 시장보다 오른 종목 33%) · 실적 모름(+1y 추정 있는 곳 0곳 < 3) → 가격만(약)",
+   "picks": {
+    "lead": {
+     "t": "MLM",
+     "name": "Martin Marietta Materials Inc",
+     "mcap": 36.9,
+     "ex4": 2.04,
+     "earn": null,
+     "why": "실적 추정 자료 없음 · 4주 초과 +2.0%p(업종 3곳 중 1위) · 시총 370억 달러"
+    },
+    "rival": {
+     "t": "CRH",
+     "name": "CRH",
+     "mcap": 61.6,
+     "ex4": -12.66,
+     "earn": null,
+     "why": "반대 방향인 큰 회사(주가) · 실적 추정 자료 없음 · 4주 초과 -12.7%p · 시총 620억 달러"
+    }
+   },
+   "rank": 47,
+   "prev_rank": 24,
+   "prev_state": "가격만",
+   "picked": {
+    "card": null,
+    "why": "가격만 — 카드 대상 아님(줄로만)"
+   }
+  },
+  {
+   "sub": "Insurance Brokers",
+   "sub_ko": "보험 중개",
+   "n_all": 6,
+   "axis_removed": [],
+   "n": 6,
+   "price": {
+    "ex4_med": -7.17,
+    "strong": false,
+    "strong_weeks": 0,
+    "weekly": [
+     "약",
+     "약",
+     "강",
+     "강",
+     "강"
+    ],
+    "weekly_med": [
+     -7.17,
+     -0.64,
+     7.23,
+     4.22,
+     19.67
+    ]
+   },
+   "spread": {
+    "beat_pct": 0.0,
+    "ex4_med_wo_top": -9.0,
+    "top": "WTW",
+    "top_ex4": -2.73,
+    "one_stock": false
+   },
+   "earn": {
+    "fy": "+1y",
+    "n_est": 0,
+    "up": 0,
+    "down": 0,
+    "flat": 0,
+    "net_ratio": null,
+    "verdict": "모름",
+    "by_co": [],
+    "val_chg_med": null,
+    "val_n": 0,
+    "val_drop": false
+   },
+   "aux": {
+    "dv_ratio": 0.98,
+    "etf": {
+     "asof": "2026-12-24",
+     "buy": 0,
+     "sell": 0,
+     "tickers": []
+    }
+   },
+   "f13": {
+    "quarter": "2026-09-30",
+    "newbuy_gurus": 1,
+    "netbuy_gurus": 0,
+    "tickers": [
+     "AJG"
+    ],
+    "note": "표시만 — 45일 늦음"
+   },
+   "flags": {
+    "smh_corr": -0.38,
+    "ai_link": false,
+    "beta": -0.05,
+    "defensive": true
+   },
+   "lead_top": null,
+   "state": "가격만",
+   "state_sub": "약",
+   "why": "가격 약(4주 초과 중앙값 -7.2%p, 시장보다 오른 종목 0%) · 실적 모름(+1y 추정 있는 곳 0곳 < 3) → 가격만(약)",
+   "picks": {
+    "lead": {
+     "t": "WTW",
+     "name": "윌리스타워스",
+     "mcap": 30.7,
+     "ex4": -2.73,
+     "earn": null,
+     "why": "실적 추정 자료 없음 · 4주 초과 -2.7%p(업종 6곳 중 1위) · 시총 310억 달러"
+    },
+    "rival": {
+     "t": "MRSH",
+     "name": "Marsh",
+     "mcap": 97.7,
+     "ex4": -4.71,
+     "earn": null,
+     "why": "같은 업종 2위 · 실적 추정 자료 없음 · 4주 초과 -4.7%p · 시총 980억 달러"
+    }
+   },
+   "rank": 48,
+   "prev_rank": 39,
+   "prev_state": "가격만",
+   "picked": {
+    "card": null,
+    "why": "가격만 — 카드 대상 아님(줄로만)"
+   }
+  },
+  {
+   "sub": "Multi-line Insurance",
+   "sub_ko": "종합 보험",
+   "n_all": 3,
+   "axis_removed": [],
+   "n": 3,
+   "price": {
+    "ex4_med": -8.81,
+    "strong": false,
+    "strong_weeks": 0,
+    "weekly": [
+     "약",
+     "약",
+     "강",
+     "강",
+     "강"
+    ],
+    "weekly_med": [
+     -8.81,
+     -5.3,
+     2.26,
+     0.97,
+     10.15
+    ]
+   },
+   "spread": {
+    "beat_pct": 0.0,
+    "ex4_med_wo_top": -9.19,
+    "top": "L",
+    "top_ex4": -7.9,
+    "one_stock": false
+   },
+   "earn": {
+    "fy": "+1y",
+    "n_est": 0,
+    "up": 0,
+    "down": 0,
+    "flat": 0,
+    "net_ratio": null,
+    "verdict": "모름",
+    "by_co": [],
+    "val_chg_med": null,
+    "val_n": 0,
+    "val_drop": false
+   },
+   "aux": {
+    "dv_ratio": 1.1,
+    "etf": {
+     "asof": "2026-12-24",
+     "buy": 0,
+     "sell": 0,
+     "tickers": []
+    }
+   },
+   "f13": {
+    "quarter": "2026-09-30",
+    "newbuy_gurus": 0,
+    "netbuy_gurus": 0,
+    "tickers": [],
+    "note": "표시만 — 45일 늦음"
+   },
+   "flags": {
+    "smh_corr": -0.07,
+    "ai_link": false,
+    "beta": 0.2,
+    "defensive": true
+   },
+   "lead_top": null,
+   "state": "가격만",
+   "state_sub": "약",
+   "why": "가격 약(4주 초과 중앙값 -8.8%p, 시장보다 오른 종목 0%) · 실적 모름(+1y 추정 있는 곳 0곳 < 3) → 가격만(약)",
+   "picks": {
+    "lead": {
+     "t": "AIG",
+     "name": "AIG",
+     "mcap": 41.8,
+     "ex4": -8.81,
+     "earn": null,
+     "why": "실적 추정 자료 없음 · 4주 초과 -8.8%p(업종 3곳 중 2위) · 시총 420억 달러"
+    },
+    "rival": {
+     "t": "AIZ",
+     "name": "어슈어런트",
+     "mcap": 15.7,
+     "ex4": -9.57,
+     "earn": null,
+     "why": "같은 업종 2위 · 실적 추정 자료 없음 · 4주 초과 -9.6%p · 시총 160억 달러"
+    }
+   },
+   "rank": 49,
+   "prev_rank": 52,
+   "prev_state": "가격만",
+   "picked": {
+    "card": null,
+    "why": "가격만 — 카드 대상 아님(줄로만)"
+   }
+  },
+  {
+   "sub": "Packaged Foods & Meats",
+   "sub_ko": "가공식품",
+   "n_all": 8,
+   "axis_removed": [],
+   "n": 8,
+   "price": {
+    "ex4_med": -8.65,
+    "strong": false,
+    "strong_weeks": 0,
+    "weekly": [
+     "약",
+     "약",
+     "강",
+     "강",
+     "강"
+    ],
+    "weekly_med": [
+     -8.65,
+     -4.53,
+     8.56,
+     2.94,
+     17.6
+    ]
+   },
+   "spread": {
+    "beat_pct": 0.0,
+    "ex4_med_wo_top": -9.4,
+    "top": "TSN",
+    "top_ex4": -2.52,
+    "one_stock": false
+   },
+   "earn": {
+    "fy": "+1y",
+    "n_est": 0,
+    "up": 0,
+    "down": 0,
+    "flat": 0,
+    "net_ratio": null,
+    "verdict": "모름",
+    "by_co": [],
+    "val_chg_med": null,
+    "val_n": 0,
+    "val_drop": false
+   },
+   "aux": {
+    "dv_ratio": 1.16,
+    "etf": {
+     "asof": "2026-12-24",
+     "buy": 0,
+     "sell": 0,
+     "tickers": []
+    }
+   },
+   "f13": {
+    "quarter": "2026-09-30",
+    "newbuy_gurus": 0,
+    "netbuy_gurus": 0,
+    "tickers": [],
+    "note": "표시만 — 45일 늦음"
+   },
+   "flags": {
+    "smh_corr": -0.54,
+    "ai_link": false,
+    "beta": -0.23,
+    "defensive": true
+   },
+   "lead_top": null,
+   "state": "가격만",
+   "state_sub": "약",
+   "why": "가격 약(4주 초과 중앙값 -8.7%p, 시장보다 오른 종목 0%) · 실적 모름(+1y 추정 있는 곳 0곳 < 3) → 가격만(약)",
+   "picks": {
+    "lead": {
+     "t": "TSN",
+     "name": "타이슨 푸드",
+     "mcap": 22.1,
+     "ex4": -2.52,
+     "earn": null,
+     "why": "실적 추정 자료 없음 · 4주 초과 -2.5%p(업종 8곳 중 1위) · 시총 220억 달러"
+    },
+    "rival": {
+     "t": "SJM",
+     "name": "J.M. Smucker Co",
+     "mcap": 14.3,
+     "ex4": -3.72,
+     "earn": null,
+     "why": "같은 업종 2위 · 실적 추정 자료 없음 · 4주 초과 -3.7%p · 시총 140억 달러"
+    }
+   },
+   "rank": 50,
+   "prev_rank": 49,
+   "prev_state": "가격만",
+   "picked": {
+    "card": null,
+    "why": "가격만 — 카드 대상 아님(줄로만)"
+   }
+  },
+  {
+   "sub": "Specialty Chemicals",
+   "sub_ko": "특수 화학",
+   "n_all": 6,
+   "axis_removed": [],
+   "n": 6,
+   "price": {
+    "ex4_med": -8.65,
+    "strong": false,
+    "strong_weeks": 0,
+    "weekly": [
+     "약",
+     "약",
+     "강",
+     "강",
+     "강"
+    ],
+    "weekly_med": [
+     -8.65,
+     -2.07,
+     3.23,
+     1.17,
+     7.51
+    ]
+   },
+   "spread": {
+    "beat_pct": 0.0,
+    "ex4_med_wo_top": -9.74,
+    "top": "ALB",
+    "top_ex4": -1.62,
+    "one_stock": false
+   },
+   "earn": {
+    "fy": "+1y",
+    "n_est": 0,
+    "up": 0,
+    "down": 0,
+    "flat": 0,
+    "net_ratio": null,
+    "verdict": "모름",
+    "by_co": [],
+    "val_chg_med": null,
+    "val_n": 0,
+    "val_drop": false
+   },
+   "aux": {
+    "dv_ratio": 0.89,
+    "etf": {
+     "asof": "2026-12-24",
+     "buy": 0,
+     "sell": 0,
+     "tickers": []
+    }
+   },
+   "f13": {
+    "quarter": "2026-09-30",
+    "newbuy_gurus": 0,
+    "netbuy_gurus": 0,
+    "tickers": [],
+    "note": "표시만 — 45일 늦음"
+   },
+   "flags": {
+    "smh_corr": 0.32,
+    "ai_link": false,
+    "beta": 0.5,
+    "defensive": false
+   },
+   "lead_top": null,
+   "state": "가격만",
+   "state_sub": "약",
+   "why": "가격 약(4주 초과 중앙값 -8.6%p, 시장보다 오른 종목 0%) · 실적 모름(+1y 추정 있는 곳 0곳 < 3) → 가격만(약)",
+   "picks": {
+    "lead": {
+     "t": "ALB",
+     "name": "Albemarle Corp",
+     "mcap": 10.1,
+     "ex4": -1.62,
+     "earn": null,
+     "why": "실적 추정 자료 없음 · 4주 초과 -1.6%p(업종 6곳 중 1위) · 시총 100억 달러"
+    },
+    "rival": {
+     "t": "ECL",
+     "name": "에코랩",
+     "mcap": 84.3,
+     "ex4": -4.02,
+     "earn": null,
+     "why": "같은 업종 2위 · 실적 추정 자료 없음 · 4주 초과 -4.0%p · 시총 840억 달러"
+    }
+   },
+   "rank": 51,
+   "prev_rank": 45,
+   "prev_state": "가격만",
+   "picked": {
+    "card": null,
+    "why": "가격만 — 카드 대상 아님(줄로만)"
+   }
+  },
+  {
+   "sub": "Paper & Plastic Packaging Products & Materials",
+   "sub_ko": "종이·플라스틱 포장",
+   "n_all": 5,
+   "axis_removed": [],
+   "n": 5,
+   "price": {
+    "ex4_med": -9.79,
+    "strong": false,
+    "strong_weeks": 0,
+    "weekly": [
+     "약",
+     "약",
+     "강",
+     "약",
+     "강"
+    ],
+    "weekly_med": [
+     -9.79,
+     -5.3,
+     1.74,
+     -2.14,
+     8.16
+    ]
+   },
+   "spread": {
+    "beat_pct": 0.0,
+    "ex4_med_wo_top": -10.53,
+    "top": "PKG",
+    "top_ex4": -9.28,
+    "one_stock": false
+   },
+   "earn": {
+    "fy": "+1y",
+    "n_est": 0,
+    "up": 0,
+    "down": 0,
+    "flat": 0,
+    "net_ratio": null,
+    "verdict": "모름",
+    "by_co": [],
+    "val_chg_med": null,
+    "val_n": 0,
+    "val_drop": false
+   },
+   "aux": {
+    "dv_ratio": 1.04,
+    "etf": {
+     "asof": "2026-12-24",
+     "buy": 0,
+     "sell": 0,
+     "tickers": []
+    }
+   },
+   "f13": {
+    "quarter": "2026-09-30",
+    "newbuy_gurus": 0,
+    "netbuy_gurus": 0,
+    "tickers": [],
+    "note": "표시만 — 45일 늦음"
+   },
+   "flags": {
+    "smh_corr": 0.15,
+    "ai_link": false,
+    "beta": 0.47,
+    "defensive": true
+   },
+   "lead_top": null,
+   "state": "가격만",
+   "state_sub": "약",
+   "why": "가격 약(4주 초과 중앙값 -9.8%p, 시장보다 오른 종목 0%) · 실적 모름(+1y 추정 있는 곳 0곳 < 3) → 가격만(약)",
+   "picks": {
+    "lead": {
+     "t": "SW",
+     "name": "스머피트",
+     "mcap": 21.1,
+     "ex4": -9.57,
+     "earn": null,
+     "why": "실적 추정 자료 없음 · 4주 초과 -9.6%p(업종 5곳 중 2위) · 시총 210억 달러"
+    },
+    "rival": {
+     "t": "IP",
+     "name": "International Paper Co",
+     "mcap": 16.6,
+     "ex4": -9.79,
+     "earn": null,
+     "why": "같은 업종 2위 · 실적 추정 자료 없음 · 4주 초과 -9.8%p · 시총 170억 달러"
+    }
+   },
+   "rank": 52,
+   "prev_rank": 51,
+   "prev_state": "가격만",
+   "picked": {
+    "card": null,
+    "why": "가격만 — 카드 대상 아님(줄로만)"
+   }
+  },
+  {
+   "sub": "Casinos & Gaming",
+   "sub_ko": "카지노·게임",
+   "n_all": 3,
+   "axis_removed": [],
+   "n": 3,
+   "price": {
+    "ex4_med": -9.67,
+    "strong": false,
+    "strong_weeks": 0,
+    "weekly": [
+     "약",
+     "강",
+     "강",
+     "강",
+     "강"
+    ],
+    "weekly_med": [
+     -9.67,
+     0.25,
+     5.45,
+     3.31,
+     28.15
+    ]
+   },
+   "spread": {
+    "beat_pct": 0.0,
+    "ex4_med_wo_top": -10.61,
+    "top": "MGM",
+    "top_ex4": -7.63,
+    "one_stock": false
+   },
+   "earn": {
+    "fy": "+1y",
+    "n_est": 0,
+    "up": 0,
+    "down": 0,
+    "flat": 0,
+    "net_ratio": null,
+    "verdict": "모름",
+    "by_co": [],
+    "val_chg_med": null,
+    "val_n": 0,
+    "val_drop": false
+   },
+   "aux": {
+    "dv_ratio": 0.75,
+    "etf": {
+     "asof": "2026-12-24",
+     "buy": 0,
+     "sell": 0,
+     "tickers": []
+    }
+   },
+   "f13": {
+    "quarter": "2026-09-30",
+    "newbuy_gurus": 0,
+    "netbuy_gurus": 0,
+    "tickers": [],
+    "note": "표시만 — 45일 늦음"
+   },
+   "flags": {
+    "smh_corr": 0.16,
+    "ai_link": false,
+    "beta": 0.52,
+    "defensive": false
+   },
+   "lead_top": null,
+   "state": "가격만",
+   "state_sub": "약",
+   "why": "가격 약(4주 초과 중앙값 -9.7%p, 시장보다 오른 종목 0%) · 실적 모름(+1y 추정 있는 곳 0곳 < 3) → 가격만(약)",
+   "picks": {
+    "lead": {
+     "t": "MGM",
+     "name": "MGM 리조트",
+     "mcap": 8.5,
+     "ex4": -7.63,
+     "earn": null,
+     "why": "실적 추정 자료 없음 · 4주 초과 -7.6%p(업종 3곳 중 1위) · 시총 80억 달러"
+    },
+    "rival": {
+     "t": "WYNN",
+     "name": "윈 리조트",
+     "mcap": 8.5,
+     "ex4": -9.67,
+     "earn": null,
+     "why": "같은 업종 2위 · 실적 추정 자료 없음 · 4주 초과 -9.7%p · 시총 80억 달러"
+    }
+   },
+   "rank": 53,
+   "prev_rank": 25,
+   "prev_state": "가격만",
+   "picked": {
+    "card": null,
+    "why": "가격만 — 카드 대상 아님(줄로만)"
+   }
+  },
+  {
+   "sub": "Health Care Supplies",
+   "sub_ko": "의료 소모품",
+   "n_all": 3,
+   "axis_removed": [],
+   "n": 3,
+   "price": {
+    "ex4_med": -8.79,
+    "strong": false,
+    "strong_weeks": 0,
+    "weekly": [
+     "약",
+     "약",
+     "약",
+     "약",
+     "강"
+    ],
+    "weekly_med": [
+     -8.79,
+     -5.69,
+     -4.18,
+     -6.7,
+     12.05
+    ]
+   },
+   "spread": {
+    "beat_pct": 0.0,
+    "ex4_med_wo_top": -11.7,
+    "top": "WST",
+    "top_ex4": -0.77,
+    "one_stock": false
+   },
+   "earn": {
+    "fy": "+1y",
+    "n_est": 0,
+    "up": 0,
+    "down": 0,
+    "flat": 0,
+    "net_ratio": null,
+    "verdict": "모름",
+    "by_co": [],
+    "val_chg_med": null,
+    "val_n": 0,
+    "val_drop": false
+   },
+   "aux": {
+    "dv_ratio": 1.07,
+    "etf": {
+     "asof": "2026-12-24",
+     "buy": 0,
+     "sell": 0,
+     "tickers": []
+    }
+   },
+   "f13": {
+    "quarter": "2026-09-30",
+    "newbuy_gurus": 0,
+    "netbuy_gurus": 0,
+    "tickers": [],
+    "note": "표시만 — 45일 늦음"
+   },
+   "flags": {
+    "smh_corr": 0.22,
+    "ai_link": false,
+    "beta": 0.5,
+    "defensive": true
+   },
+   "lead_top": null,
+   "state": "가격만",
+   "state_sub": "약",
+   "why": "가격 약(4주 초과 중앙값 -8.8%p, 시장보다 오른 종목 0%) · 실적 모름(+1y 추정 있는 곳 0곳 < 3) → 가격만(약)",
+   "picks": {
+    "lead": {
+     "t": "COO",
+     "name": "Cooper Companies Inc",
+     "mcap": 11.6,
+     "ex4": -8.79,
+     "earn": null,
+     "why": "실적 추정 자료 없음 · 4주 초과 -8.8%p(업종 3곳 중 2위) · 시총 120억 달러"
+    },
+    "rival": {
+     "t": "ALGN",
+     "name": "얼라인",
+     "mcap": 11.6,
+     "ex4": -14.61,
+     "earn": null,
+     "why": "같은 업종 2위 · 실적 추정 자료 없음 · 4주 초과 -14.6%p · 시총 120억 달러"
+    }
+   },
+   "rank": 54,
+   "prev_rank": 56,
+   "prev_state": "가격만",
+   "picked": {
+    "card": null,
+    "why": "가격만 — 카드 대상 아님(줄로만)"
+   }
+  },
+  {
+   "sub": "Life & Health Insurance",
+   "sub_ko": "생명·건강보험",
+   "n_all": 5,
+   "axis_removed": [],
+   "n": 5,
+   "price": {
+    "ex4_med": -11.68,
+    "strong": false,
+    "strong_weeks": 0,
+    "weekly": [
+     "약",
+     "약",
+     "약",
+     "약",
+     "강"
+    ],
+    "weekly_med": [
+     -11.68,
+     -9.44,
+     -2.88,
+     -1.02,
+     7.94
+    ]
+   },
+   "spread": {
+    "beat_pct": 0.0,
+    "ex4_med_wo_top": -11.77,
+    "top": "PRU",
+    "top_ex4": -11.04,
+    "one_stock": false
+   },
+   "earn": {
+    "fy": "+1y",
+    "n_est": 0,
+    "up": 0,
+    "down": 0,
+    "flat": 0,
+    "net_ratio": null,
+    "verdict": "모름",
+    "by_co": [],
+    "val_chg_med": null,
+    "val_n": 0,
+    "val_drop": false
+   },
+   "aux": {
+    "dv_ratio": 1.24,
+    "etf": {
+     "asof": "2026-12-24",
+     "buy": 0,
+     "sell": 0,
+     "tickers": []
+    }
+   },
+   "f13": {
+    "quarter": "2026-09-30",
+    "newbuy_gurus": 0,
+    "netbuy_gurus": 0,
+    "tickers": [],
+    "note": "표시만 — 45일 늦음"
+   },
+   "flags": {
+    "smh_corr": 0.22,
+    "ai_link": false,
+    "beta": 0.58,
+    "defensive": false
+   },
+   "lead_top": null,
+   "state": "가격만",
+   "state_sub": "약",
+   "why": "가격 약(4주 초과 중앙값 -11.7%p, 시장보다 오른 종목 0%) · 실적 모름(+1y 추정 있는 곳 0곳 < 3) → 가격만(약)",
+   "picks": {
+    "lead": {
+     "t": "MET",
+     "name": "Metlife Inc",
+     "mcap": 62.7,
+     "ex4": -11.24,
+     "earn": null,
+     "why": "실적 추정 자료 없음 · 4주 초과 -11.2%p(업종 5곳 중 2위) · 시총 630억 달러"
+    },
+    "rival": {
+     "t": "PFG",
+     "name": "Principal Financial Group Inc",
+     "mcap": 23.4,
+     "ex4": -11.68,
+     "earn": null,
+     "why": "같은 업종 2위 · 실적 추정 자료 없음 · 4주 초과 -11.7%p · 시총 230억 달러"
+    }
+   },
+   "rank": 55,
+   "prev_rank": 58,
+   "prev_state": "가격만",
+   "picked": {
+    "card": null,
+    "why": "가격만 — 카드 대상 아님(줄로만)"
+   }
+  },
+  {
+   "sub": "Apparel, Accessories & Luxury Goods",
+   "sub_ko": "의류·명품",
+   "n_all": 4,
+   "axis_removed": [],
+   "n": 4,
+   "price": {
+    "ex4_med": -10.06,
+    "strong": false,
+    "strong_weeks": 0,
+    "weekly": [
+     "약",
+     "약",
+     "약",
+     "약",
+     "강"
+    ],
+    "weekly_med": [
+     -10.06,
+     -4.69,
+     -2.46,
+     -1.29,
+     9.69
+    ]
+   },
+   "spread": {
+    "beat_pct": 0.0,
+    "ex4_med_wo_top": -11.79,
+    "top": "TPR",
+    "top_ex4": -3.06,
+    "one_stock": false
+   },
+   "earn": {
+    "fy": "+1y",
+    "n_est": 0,
+    "up": 0,
+    "down": 0,
+    "flat": 0,
+    "net_ratio": null,
+    "verdict": "모름",
+    "by_co": [],
+    "val_chg_med": null,
+    "val_n": 0,
+    "val_drop": false
+   },
+   "aux": {
+    "dv_ratio": 0.87,
+    "etf": {
+     "asof": "2026-12-24",
+     "buy": 0,
+     "sell": 0,
+     "tickers": []
+    }
+   },
+   "f13": {
+    "quarter": "2026-09-30",
+    "newbuy_gurus": 0,
+    "netbuy_gurus": 0,
+    "tickers": [],
+    "note": "표시만 — 45일 늦음"
+   },
+   "flags": {
+    "smh_corr": 0.24,
+    "ai_link": false,
+    "beta": 0.68,
+    "defensive": false
+   },
+   "lead_top": null,
+   "state": "가격만",
+   "state_sub": "약",
+   "why": "가격 약(4주 초과 중앙값 -10.1%p, 시장보다 오른 종목 0%) · 실적 모름(+1y 추정 있는 곳 0곳 < 3) → 가격만(약)",
+   "picks": {
+    "lead": {
+     "t": "TPR",
+     "name": "태피스트리",
+     "mcap": 25.2,
+     "ex4": -3.06,
+     "earn": null,
+     "why": "실적 추정 자료 없음 · 4주 초과 -3.1%p(업종 4곳 중 1위) · 시총 250억 달러"
+    },
+    "rival": {
+     "t": "RL",
+     "name": "랄프 로렌",
+     "mcap": 22.7,
+     "ex4": -8.33,
+     "earn": null,
+     "why": "같은 업종 2위 · 실적 추정 자료 없음 · 4주 초과 -8.3%p · 시총 230억 달러"
+    }
+   },
+   "rank": 56,
+   "prev_rank": 50,
+   "prev_state": "가격만",
+   "picked": {
+    "card": null,
+    "why": "가격만 — 카드 대상 아님(줄로만)"
+   }
+  },
+  {
+   "sub": "Automotive Retail",
+   "sub_ko": "자동차 소매",
+   "n_all": 3,
+   "axis_removed": [],
+   "n": 3,
+   "price": {
+    "ex4_med": -10.88,
+    "strong": false,
+    "strong_weeks": 0,
+    "weekly": [
+     "약",
+     "약",
+     "강",
+     "약",
+     "강"
+    ],
+    "weekly_med": [
+     -10.88,
+     -5.2,
+     7.86,
+     -1.48,
+     15.05
+    ]
+   },
+   "spread": {
+    "beat_pct": 33.3,
+    "ex4_med_wo_top": -12.38,
+    "top": "CVNA",
+    "top_ex4": 15.26,
+    "one_stock": false
+   },
+   "earn": {
+    "fy": "+1y",
+    "n_est": 0,
+    "up": 0,
+    "down": 0,
+    "flat": 0,
+    "net_ratio": null,
+    "verdict": "모름",
+    "by_co": [],
+    "val_chg_med": null,
+    "val_n": 0,
+    "val_drop": false
+   },
+   "aux": {
+    "dv_ratio": 0.94,
+    "etf": {
+     "asof": "2026-12-24",
+     "buy": 0,
+     "sell": 0,
+     "tickers": []
+    }
+   },
+   "f13": {
+    "quarter": "2026-09-30",
+    "newbuy_gurus": 0,
+    "netbuy_gurus": 0,
+    "tickers": [],
+    "note": "표시만 — 45일 늦음"
+   },
+   "flags": {
+    "smh_corr": 0.15,
+    "ai_link": false,
+    "beta": 0.48,
+    "defensive": true
+   },
+   "lead_top": null,
+   "state": "가격만",
+   "state_sub": "약",
+   "why": "가격 약(4주 초과 중앙값 -10.9%p, 시장보다 오른 종목 33%) · 실적 모름(+1y 추정 있는 곳 0곳 < 3) → 가격만(약)",
+   "picks": {
+    "lead": {
+     "t": "CVNA",
+     "name": "카바나",
+     "mcap": 79.2,
+     "ex4": 15.26,
+     "earn": null,
+     "why": "실적 추정 자료 없음 · 4주 초과 +15.3%p(업종 3곳 중 1위) · 시총 790억 달러"
+    },
+    "rival": {
+     "t": "ORLY",
+     "name": "오라일리",
+     "mcap": 74.9,
+     "ex4": -10.88,
+     "earn": null,
+     "why": "반대 방향인 큰 회사(주가) · 실적 추정 자료 없음 · 4주 초과 -10.9%p · 시총 750억 달러"
+    }
+   },
+   "rank": 57,
+   "prev_rank": 53,
+   "prev_state": "가격만",
+   "picked": {
+    "card": null,
+    "why": "가격만 — 카드 대상 아님(줄로만)"
+   }
+  },
+  {
+   "sub": "Regional Banks",
+   "sub_ko": "지방 은행",
+   "n_all": 6,
+   "axis_removed": [],
+   "n": 6,
+   "price": {
+    "ex4_med": -12.97,
+    "strong": false,
+    "strong_weeks": 0,
+    "weekly": [
+     "약",
+     "약",
+     "약",
+     "약",
+     "강"
+    ],
+    "weekly_med": [
+     -12.97,
+     -10.63,
+     -6.27,
+     -5.24,
+     3.25
+    ]
+   },
+   "spread": {
+    "beat_pct": 0.0,
+    "ex4_med_wo_top": -13.08,
+    "top": "HBAN",
+    "top_ex4": -11.17,
+    "one_stock": false
+   },
+   "earn": {
+    "fy": "+1y",
+    "n_est": 0,
+    "up": 0,
+    "down": 0,
+    "flat": 0,
+    "net_ratio": null,
+    "verdict": "모름",
+    "by_co": [],
+    "val_chg_med": null,
+    "val_n": 0,
+    "val_drop": false
+   },
+   "aux": {
+    "dv_ratio": 1.0,
+    "etf": {
+     "asof": "2026-12-24",
+     "buy": 0,
+     "sell": 0,
+     "tickers": []
+    }
+   },
+   "f13": {
+    "quarter": "2026-09-30",
+    "newbuy_gurus": 0,
+    "netbuy_gurus": 0,
+    "tickers": [],
+    "note": "표시만 — 45일 늦음"
+   },
+   "flags": {
+    "smh_corr": 0.38,
+    "ai_link": false,
+    "beta": 0.64,
+    "defensive": false
+   },
+   "lead_top": null,
+   "state": "가격만",
+   "state_sub": "약",
+   "why": "가격 약(4주 초과 중앙값 -13.0%p, 시장보다 오른 종목 0%) · 실적 모름(+1y 추정 있는 곳 0곳 < 3) → 가격만(약)",
+   "picks": {
+    "lead": {
+     "t": "FITB",
+     "name": "Fifth Third Bancorp",
+     "mcap": 44.7,
+     "ex4": -12.21,
+     "earn": null,
+     "why": "실적 추정 자료 없음 · 4주 초과 -12.2%p(업종 6곳 중 2위) · 시총 450억 달러"
+    },
+    "rival": {
+     "t": "KEY",
+     "name": "키코프",
+     "mcap": 21.6,
+     "ex4": -12.86,
+     "earn": null,
+     "why": "같은 업종 2위 · 실적 추정 자료 없음 · 4주 초과 -12.9%p · 시총 220억 달러"
+    }
+   },
+   "rank": 58,
+   "prev_rank": 59,
+   "prev_state": "가격만",
+   "picked": {
+    "card": null,
+    "why": "가격만 — 카드 대상 아님(줄로만)"
+   }
+  },
+  {
+   "sub": "Homebuilding",
+   "sub_ko": "주택 건설",
+   "n_all": 4,
+   "axis_removed": [],
+   "n": 4,
+   "price": {
+    "ex4_med": -21.35,
+    "strong": false,
+    "strong_weeks": 0,
+    "weekly": [
+     "약",
+     "약",
+     "강",
+     "약",
+     "강"
+    ],
+    "weekly_med": [
+     -21.35,
+     -8.1,
+     0.57,
+     -5.43,
+     14.24
+    ]
+   },
+   "spread": {
+    "beat_pct": 0.0,
+    "ex4_med_wo_top": -22.89,
+    "top": "PHM",
+    "top_ex4": -18.94,
+    "one_stock": false
+   },
+   "earn": {
+    "fy": "+1y",
+    "n_est": 0,
+    "up": 0,
+    "down": 0,
+    "flat": 0,
+    "net_ratio": null,
+    "verdict": "모름",
+    "by_co": [],
+    "val_chg_med": null,
+    "val_n": 0,
+    "val_drop": false
+   },
+   "aux": {
+    "dv_ratio": 0.93,
+    "etf": {
+     "asof": "2026-12-24",
+     "buy": 0,
+     "sell": 0,
+     "tickers": []
+    }
+   },
+   "f13": {
+    "quarter": "2026-09-30",
+    "newbuy_gurus": 0,
+    "netbuy_gurus": 0,
+    "tickers": [],
+    "note": "표시만 — 45일 늦음"
+   },
+   "flags": {
+    "smh_corr": -0.17,
+    "ai_link": false,
+    "beta": 0.12,
+    "defensive": true
+   },
+   "lead_top": null,
+   "state": "가격만",
+   "state_sub": "약",
+   "why": "가격 약(4주 초과 중앙값 -21.3%p, 시장보다 오른 종목 0%) · 실적 모름(+1y 추정 있는 곳 0곳 < 3) → 가격만(약)",
+   "picks": {
+    "lead": {
+     "t": "PHM",
+     "name": "풀트그룹",
+     "mcap": 23.0,
+     "ex4": -18.94,
+     "earn": null,
+     "why": "실적 추정 자료 없음 · 4주 초과 -18.9%p(업종 4곳 중 1위) · 시총 230억 달러"
+    },
+    "rival": {
+     "t": "DHI",
+     "name": "D.R. 호턴",
+     "mcap": 39.2,
+     "ex4": -19.8,
+     "earn": null,
+     "why": "같은 업종 2위 · 실적 추정 자료 없음 · 4주 초과 -19.8%p · 시총 390억 달러"
+    }
+   },
+   "rank": 59,
+   "prev_rank": 57,
+   "prev_state": "가격만",
+   "picked": {
+    "card": null,
+    "why": "가격만 — 카드 대상 아님(줄로만)"
+   }
+  },
+  {
+   "sub": "Integrated Oil & Gas",
+   "sub_ko": "종합 석유·가스",
+   "n_all": 4,
+   "axis_removed": [],
+   "n": 4,
+   "price": {
+    "ex4_med": -3.25,
+    "strong": false,
+    "strong_weeks": 0,
+    "weekly": [
+     "약",
+     "약",
+     "강",
+     "강",
+     "약"
+    ],
+    "weekly_med": [
+     -3.25,
+     -3.96,
+     5.85,
+     0.29,
+     -1.63
+    ]
+   },
+   "spread": {
+    "beat_pct": 25.0,
+    "ex4_med_wo_top": -4.2,
+    "top": "SHEL",
+    "top_ex4": 0.54,
+    "one_stock": false
+   },
+   "earn": {
+    "fy": "+1y",
+    "n_est": 4,
+    "up": 4,
+    "down": 0,
+    "flat": 0,
+    "net_ratio": 1.0,
+    "verdict": "개선",
+    "by_co": [
+     [
+      "CVX",
+      10,
+      8
+     ],
+     [
+      "SHEL",
+      6,
+      5
+     ],
+     [
+      "TTE",
+      5,
+      2
+     ],
+     [
+      "XOM",
+      9,
+      5
+     ]
+    ],
+    "val_chg_med": -0.21,
+    "val_n": 4,
+    "val_drop": true
+   },
+   "aux": {
+    "dv_ratio": 0.79,
+    "etf": {
+     "asof": "2026-12-24",
+     "buy": 0,
+     "sell": 0,
+     "tickers": []
+    }
+   },
+   "f13": {
+    "quarter": "2026-09-30",
+    "newbuy_gurus": 0,
+    "netbuy_gurus": 0,
+    "tickers": [],
+    "note": "표시만 — 45일 늦음"
+   },
+   "flags": {
+    "smh_corr": -0.05,
+    "ai_link": false,
+    "beta": 0.1,
+    "defensive": true
+   },
+   "lead_top": null,
+   "state": "해당 없음",
+   "state_sub": "추정 올린 곳은 많으나 값 변화 가운데값 0 이하",
+   "why": "가격 약(4주 초과 중앙값 -3.3%p, 시장보다 오른 종목 25%) · 실적 개선(순상향 +1.00 — 4곳 중 상향 4·하향 0) · 추정값 변화 가운데값 -0.21%(4곳) — 탈락 → 해당 없음(추정 올린 곳은 많으나 값 변화 가운데값 0 이하)",
+   "picks": {
+    "lead": {
+     "t": "SHEL",
+     "name": "쉘",
+     "mcap": 270.6,
+     "ex4": 0.54,
+     "earn": {
+      "dir": 1,
+      "up": 6,
+      "down": 5
+     },
+     "why": "+1y 추정 30일 상향 6·하향 5(상향) · 4주 초과 +0.5%p(업종 4곳 중 1위) · 시총 2710억 달러"
+    },
+    "rival": {
+     "t": "XOM",
+     "name": "엑슨모빌",
+     "mcap": 658.6,
+     "ex4": -2.3,
+     "earn": {
+      "dir": 1,
+      "up": 9,
+      "down": 5
+     },
+     "why": "반대 방향인 큰 회사(주가) · +1y 추정 30일 상향 9·하향 5(상향) · 4주 초과 -2.3%p · 시총 6590억 달러"
+    }
+   },
+   "rank": 60,
+   "prev_rank": 60,
+   "prev_state": "해당 없음",
+   "picked": {
+    "card": null,
+    "why": "해당 없음 — 카드 대상 아님(줄로만)"
+   }
+  },
+  {
+   "sub": "Asset Management & Custody Banks",
+   "sub_ko": "자산운용·수탁은행",
+   "n_all": 12,
+   "axis_removed": [],
+   "n": 12,
+   "price": {
+    "ex4_med": -6.56,
+    "strong": false,
+    "strong_weeks": 0,
+    "weekly": [
+     "약",
+     "약",
+     "약",
+     "약",
+     "강"
+    ],
+    "weekly_med": [
+     -6.56,
+     -4.37,
+     -2.21,
+     -0.09,
+     7.65
+    ]
+   },
+   "spread": {
+    "beat_pct": 0.0,
+    "ex4_med_wo_top": -6.75,
+    "top": "IVZ",
+    "top_ex4": -2.91,
+    "one_stock": false
+   },
+   "earn": {
+    "fy": "+1y",
+    "n_est": 3,
+    "up": 2,
+    "down": 1,
+    "flat": 0,
+    "net_ratio": 0.33,
+    "verdict": "개선",
+    "by_co": [
+     [
+      "BLK",
+      9,
+      6
+     ],
+     [
+      "BX",
+      0,
+      3
+     ],
+     [
+      "KKR",
+      13,
+      7
+     ]
+    ],
+    "val_chg_med": -0.43,
+    "val_n": 3,
+    "val_drop": true
+   },
+   "aux": {
+    "dv_ratio": 0.9,
+    "etf": {
+     "asof": "2026-12-24",
+     "buy": 0,
+     "sell": 0,
+     "tickers": []
+    }
+   },
+   "f13": {
+    "quarter": "2026-09-30",
+    "newbuy_gurus": 1,
+    "netbuy_gurus": 0,
+    "tickers": [
+     "APO"
+    ],
+    "note": "표시만 — 45일 늦음"
+   },
+   "flags": {
+    "smh_corr": 0.58,
+    "ai_link": false,
+    "beta": 1.0,
+    "defensive": false
+   },
+   "lead_top": null,
+   "state": "해당 없음",
+   "state_sub": "추정 올린 곳은 많으나 값 변화 가운데값 0 이하",
+   "why": "가격 약(4주 초과 중앙값 -6.6%p, 시장보다 오른 종목 0%) · 실적 개선(순상향 +0.33 — 3곳 중 상향 2·하향 1) · 추정값 변화 가운데값 -0.43%(3곳) — 탈락 → 해당 없음(추정 올린 곳은 많으나 값 변화 가운데값 0 이하)",
+   "picks": {
+    "lead": {
+     "t": "BLK",
+     "name": "블랙록",
+     "mcap": 179.6,
+     "ex4": -3.1,
+     "earn": {
+      "dir": 1,
+      "up": 9,
+      "down": 6
+     },
+     "why": "+1y 추정 30일 상향 9·하향 6(상향) · 4주 초과 -3.1%p(업종 12곳 중 2위) · 시총 1800억 달러"
+    },
+    "rival": {
+     "t": "BX",
+     "name": "블랙스톤",
+     "mcap": 142.8,
+     "ex4": -6.38,
+     "earn": {
+      "dir": -1,
+      "up": 0,
+      "down": 3
+     },
+     "why": "반대 방향인 큰 회사(실적) · +1y 추정 30일 상향 0·하향 3(하향) · 4주 초과 -6.4%p · 시총 1430억 달러"
+    }
+   },
+   "rank": 61,
+   "prev_rank": 61,
+   "prev_state": "해당 없음",
+   "picked": {
+    "card": null,
+    "why": "해당 없음 — 카드 대상 아님(줄로만)"
+   }
+  },
+  {
+   "sub": "Pharmaceuticals",
+   "sub_ko": "제약",
+   "n_all": 10,
+   "axis_removed": [],
+   "n": 10,
+   "price": {
+    "ex4_med": -6.7,
+    "strong": false,
+    "strong_weeks": 0,
+    "weekly": [
+     "약",
+     "약",
+     "강",
+     "강",
+     "강"
+    ],
+    "weekly_med": [
+     -6.7,
+     -2.35,
+     2.75,
+     0.79,
+     11.15
+    ]
+   },
+   "spread": {
+    "beat_pct": 0.0,
+    "ex4_med_wo_top": -6.74,
+    "top": "ZTS",
+    "top_ex4": -1.5,
+    "one_stock": false
+   },
+   "earn": {
+    "fy": "+1y",
+    "n_est": 7,
+    "up": 4,
+    "down": 3,
+    "flat": 0,
+    "net_ratio": 0.14,
+    "verdict": "개선",
+    "by_co": [
+     [
+      "AZN",
+      0,
+      2
+     ],
+     [
+      "JNJ",
+      2,
+      6
+     ],
+     [
+      "LLY",
+      5,
+      1
+     ],
+     [
+      "MRK",
+      2,
+      17
+     ],
+     [
+      "NVO",
+      5,
+      0
+     ],
+     [
+      "NVS",
+      7,
+      1
+     ],
+     [
+      "PFE",
+      8,
+      2
+     ]
+    ],
+    "val_chg_med": -0.67,
+    "val_n": 7,
+    "val_drop": true
+   },
+   "aux": {
+    "dv_ratio": 1.09,
+    "etf": {
+     "asof": "2026-12-24",
+     "buy": 0,
+     "sell": 1,
+     "tickers": [
+      "LLY"
+     ]
+    }
+   },
+   "f13": {
+    "quarter": "2026-09-30",
+    "newbuy_gurus": 0,
+    "netbuy_gurus": 0,
+    "tickers": [],
+    "note": "표시만 — 45일 늦음"
+   },
+   "flags": {
+    "smh_corr": -0.03,
+    "ai_link": false,
+    "beta": 0.33,
+    "defensive": true
+   },
+   "lead_top": null,
+   "state": "해당 없음",
+   "state_sub": "추정 올린 곳은 많으나 값 변화 가운데값 0 이하",
+   "why": "가격 약(4주 초과 중앙값 -6.7%p, 시장보다 오른 종목 0%) · 실적 개선(순상향 +0.14 — 7곳 중 상향 4·하향 3) · 추정값 변화 가운데값 -0.67%(7곳) — 탈락 → 해당 없음(추정 올린 곳은 많으나 값 변화 가운데값 0 이하)",
+   "picks": {
+    "lead": {
+     "t": "NVS",
+     "name": "노바티스",
+     "mcap": 287.3,
+     "ex4": -5.38,
+     "earn": {
+      "dir": 1,
+      "up": 7,
+      "down": 1
+     },
+     "why": "+1y 추정 30일 상향 7·하향 1(상향) · 4주 초과 -5.4%p(업종 10곳 중 4위) · 시총 2870억 달러"
+    },
+    "rival": {
+     "t": "JNJ",
+     "name": "존슨앤존슨",
+     "mcap": 652.2,
+     "ex4": -9.53,
+     "earn": {
+      "dir": -1,
+      "up": 2,
+      "down": 6
+     },
+     "why": "반대 방향인 큰 회사(실적) · +1y 추정 30일 상향 2·하향 6(하향) · 4주 초과 -9.5%p · 시총 6520억 달러"
+    }
+   },
+   "rank": 62,
+   "prev_rank": 62,
+   "prev_state": "해당 없음",
+   "picked": {
+    "card": null,
+    "why": "해당 없음 — 카드 대상 아님(줄로만)"
+   }
+  },
+  {
+   "sub": "Application Software",
+   "sub_ko": "응용 소프트웨어",
+   "n_all": 17,
+   "axis_removed": [
+    "OKTA",
+    "ORCL"
+   ],
+   "n": 15,
+   "price": {
+    "ex4_med": -5.69,
+    "strong": false,
+    "strong_weeks": 0,
+    "weekly": [
+     "약",
+     "약",
+     "약",
+     "약",
+     "약"
+    ],
+    "weekly_med": [
+     -5.69,
+     -1.01,
+     -2.29,
+     -4.31,
+     -6.69
+    ]
+   },
+   "spread": {
+    "beat_pct": 40.0,
+    "ex4_med_wo_top": -5.97,
+    "top": "SHOP",
+    "top_ex4": 31.31,
+    "one_stock": false
+   },
+   "earn": {
+    "fy": "+1y",
+    "n_est": 6,
+    "up": 3,
+    "down": 3,
+    "flat": 0,
+    "net_ratio": 0.0,
+    "verdict": "보합",
+    "by_co": [
+     [
+      "ADBE",
+      0,
+      3
+     ],
+     [
+      "CRM",
+      25,
+      14
+     ],
+     [
+      "INTU",
+      11,
+      14
+     ],
+     [
+      "PLTR",
+      26,
+      1
+     ],
+     [
+      "SAP",
+      2,
+      8
+     ],
+     [
+      "SHOP",
+      7,
+      2
+     ]
+    ],
+    "val_chg_med": 0.22,
+    "val_n": 6,
+    "val_drop": false
+   },
+   "aux": {
+    "dv_ratio": 0.94,
+    "etf": {
+     "asof": "2026-12-24",
+     "buy": 0,
+     "sell": 0,
+     "tickers": []
+    }
+   },
+   "f13": {
+    "quarter": "2026-09-30",
+    "newbuy_gurus": 0,
+    "netbuy_gurus": 7,
+    "tickers": [
+     "CRM",
+     "SHOP"
+    ],
+    "note": "표시만 — 45일 늦음"
+   },
+   "flags": {
+    "smh_corr": 0.53,
+    "ai_link": false,
+    "beta": 0.79,
+    "defensive": false
+   },
+   "lead_top": null,
+   "state": "해당 없음",
+   "state_sub": "실적 보합·가격 약",
+   "why": "가격 약(4주 초과 중앙값 -5.7%p, 시장보다 오른 종목 40%) · 실적 보합(순상향 +0.00 — 6곳 중 상향 3·하향 3) → 해당 없음(실적 보합·가격 약)",
+   "picks": {
+    "lead": {
+     "t": "SHOP",
+     "name": "쇼피파이",
+     "mcap": 176.1,
+     "ex4": 31.31,
+     "earn": {
+      "dir": 1,
+      "up": 7,
+      "down": 2
+     },
+     "why": "+1y 추정 30일 상향 7·하향 2(상향) · 4주 초과 +31.3%p(업종 15곳 중 1위) · 시총 1760억 달러"
+    },
+    "rival": {
+     "t": "SAP",
+     "name": "SAP",
+     "mcap": 254.6,
+     "ex4": -5.69,
+     "earn": {
+      "dir": -1,
+      "up": 2,
+      "down": 8
+     },
+     "why": "반대 방향인 큰 회사(주가·실적) · +1y 추정 30일 상향 2·하향 8(하향) · 4주 초과 -5.7%p · 시총 2550억 달러"
+    }
+   },
+   "rank": 63,
+   "prev_rank": 63,
+   "prev_state": "해당 없음",
+   "picked": {
+    "card": null,
+    "why": "해당 없음 — 카드 대상 아님(줄로만)"
+   }
+  },
+  {
+   "sub": "Diversified Banks",
+   "sub_ko": "대형 은행",
+   "n_all": 12,
+   "axis_removed": [],
+   "n": 12,
+   "price": {
+    "ex4_med": -6.58,
+    "strong": false,
+    "strong_weeks": 0,
+    "weekly": [
+     "약",
+     "약",
+     "약",
+     "약",
+     "강"
+    ],
+    "weekly_med": [
+     -6.58,
+     -5.77,
+     -4.32,
+     -3.68,
+     2.55
+    ]
+   },
+   "spread": {
+    "beat_pct": 0.0,
+    "ex4_med_wo_top": -6.88,
+    "top": "SAN",
+    "top_ex4": -2.56,
+    "one_stock": false
+   },
+   "earn": {
+    "fy": "+1y",
+    "n_est": 9,
+    "up": 2,
+    "down": 4,
+    "flat": 3,
+    "net_ratio": -0.22,
+    "verdict": "악화",
+    "by_co": [
+     [
+      "BAC",
+      0,
+      2
+     ],
+     [
+      "C",
+      0,
+      1
+     ],
+     [
+      "HSBC",
+      1,
+      1
+     ],
+     [
+      "JPM",
+      0,
+      2
+     ],
+     [
+      "MUFG",
+      1,
+      1
+     ],
+     [
+      "RY",
+      2,
+      1
+     ],
+     [
+      "SAN",
+      0,
+      1
+     ],
+     [
+      "TD",
+      2,
+      2
+     ],
+     [
+      "WFC",
+      2,
+      1
+     ]
+    ],
+    "val_chg_med": -0.45,
+    "val_n": 9,
+    "val_drop": false
+   },
+   "aux": {
+    "dv_ratio": 1.02,
+    "etf": {
+     "asof": "2026-12-24",
+     "buy": 0,
+     "sell": 0,
+     "tickers": []
+    }
+   },
+   "f13": {
+    "quarter": "2026-09-30",
+    "newbuy_gurus": 0,
+    "netbuy_gurus": 0,
+    "tickers": [],
+    "note": "표시만 — 45일 늦음"
+   },
+   "flags": {
+    "smh_corr": 0.48,
+    "ai_link": false,
+    "beta": 0.74,
+    "defensive": false
+   },
+   "lead_top": null,
+   "state": "해당 없음",
+   "state_sub": "가격 약·실적 악화",
+   "why": "가격 약(4주 초과 중앙값 -6.6%p, 시장보다 오른 종목 0%) · 실적 악화(순상향 -0.22 — 9곳 중 상향 2·하향 4) → 해당 없음(가격 약·실적 악화)",
+   "picks": {
+    "lead": {
+     "t": "WFC",
+     "name": "웰스파고",
+     "mcap": 244.3,
+     "ex4": -4.98,
+     "earn": {
+      "dir": 1,
+      "up": 2,
+      "down": 1
+     },
+     "why": "+1y 추정 30일 상향 2·하향 1(상향) · 4주 초과 -5.0%p(업종 12곳 중 3위) · 시총 2440억 달러"
+    },
+    "rival": {
+     "t": "JPM",
+     "name": "JP모건 체이스",
+     "mcap": 855.3,
+     "ex4": -5.27,
+     "earn": {
+      "dir": -1,
+      "up": 0,
+      "down": 2
+     },
+     "why": "반대 방향인 큰 회사(실적) · +1y 추정 30일 상향 0·하향 2(하향) · 4주 초과 -5.3%p · 시총 8550억 달러"
+    }
+   },
+   "rank": 64,
+   "prev_rank": 64,
+   "prev_state": "해당 없음",
+   "picked": {
+    "card": null,
+    "why": "해당 없음 — 카드 대상 아님(줄로만)"
+   }
+  },
+  {
+   "sub": "Health Care Equipment",
+   "sub_ko": "의료기기",
+   "n_all": 16,
+   "axis_removed": [],
+   "n": 16,
+   "price": {
+    "ex4_med": -4.68,
+    "strong": false,
+    "strong_weeks": 0,
+    "weekly": [
+     "약",
+     "약",
+     "강",
+     "약",
+     "강"
+    ],
+    "weekly_med": [
+     -4.68,
+     -0.86,
+     2.08,
+     -0.04,
+     14.69
+    ]
+   },
+   "spread": {
+    "beat_pct": 12.5,
+    "ex4_med_wo_top": -4.73,
+    "top": "RVTY",
+    "top_ex4": 1.51,
+    "one_stock": false
+   },
+   "earn": {
+    "fy": "+1y",
+    "n_est": 5,
+    "up": 1,
+    "down": 4,
+    "flat": 0,
+    "net_ratio": -0.6,
+    "verdict": "악화",
+    "by_co": [
+     [
+      "ABT",
+      0,
+      4
+     ],
+     [
+      "BSX",
+      0,
+      2
+     ],
+     [
+      "ISRG",
+      25,
+      1
+     ],
+     [
+      "MDT",
+      5,
+      21
+     ],
+     [
+      "SYK",
+      0,
+      3
+     ]
+    ],
+    "val_chg_med": -0.09,
+    "val_n": 5,
+    "val_drop": false
+   },
+   "aux": {
+    "dv_ratio": 0.91,
+    "etf": {
+     "asof": "2026-12-24",
+     "buy": 0,
+     "sell": 0,
+     "tickers": []
+    }
+   },
+   "f13": {
+    "quarter": "2026-09-30",
+    "newbuy_gurus": 0,
+    "netbuy_gurus": 0,
+    "tickers": [],
+    "note": "표시만 — 45일 늦음"
+   },
+   "flags": {
+    "smh_corr": 0.08,
+    "ai_link": false,
+    "beta": 0.43,
+    "defensive": true
+   },
+   "lead_top": null,
+   "state": "해당 없음",
+   "state_sub": "가격 약·실적 악화",
+   "why": "가격 약(4주 초과 중앙값 -4.7%p, 시장보다 오른 종목 12%) · 실적 악화(순상향 -0.60 — 5곳 중 상향 1·하향 4) → 해당 없음(가격 약·실적 악화)",
+   "picks": {
+    "lead": {
+     "t": "ISRG",
+     "name": "인튜이티브",
+     "mcap": 145.9,
+     "ex4": -1.02,
+     "earn": {
+      "dir": 1,
+      "up": 25,
+      "down": 1
+     },
+     "why": "+1y 추정 30일 상향 25·하향 1(상향) · 4주 초과 -1.0%p(업종 16곳 중 4위) · 시총 1460억 달러"
+    },
+    "rival": {
+     "t": "ABT",
+     "name": "애보트",
+     "mcap": 183.9,
+     "ex4": -3.59,
+     "earn": {
+      "dir": -1,
+      "up": 0,
+      "down": 4
+     },
+     "why": "반대 방향인 큰 회사(실적) · +1y 추정 30일 상향 0·하향 4(하향) · 4주 초과 -3.6%p · 시총 1840억 달러"
+    }
+   },
+   "rank": 65,
+   "prev_rank": 65,
+   "prev_state": "해당 없음",
+   "picked": {
+    "card": null,
+    "why": "해당 없음 — 카드 대상 아님(줄로만)"
+   }
+  },
+  {
+   "sub": "Investment Banking & Brokerage",
+   "sub_ko": "투자은행·증권",
+   "n_all": 6,
+   "axis_removed": [],
+   "n": 6,
+   "price": {
+    "ex4_med": -1.07,
+    "strong": false,
+    "strong_weeks": 0,
+    "weekly": [
+     "약",
+     "약",
+     "약",
+     "약",
+     "약"
+    ],
+    "weekly_med": [
+     -1.07,
+     -1.89,
+     -3.61,
+     -2.68,
+     -3.73
+    ]
+   },
+   "spread": {
+    "beat_pct": 33.3,
+    "ex4_med_wo_top": -1.38,
+    "top": "HOOD",
+    "top_ex4": 12.89,
+    "one_stock": false
+   },
+   "earn": {
+    "fy": "+1y",
+    "n_est": 3,
+    "up": 0,
+    "down": 3,
+    "flat": 0,
+    "net_ratio": -1.0,
+    "verdict": "악화",
+    "by_co": [
+     [
+      "GS",
+      2,
+      3
+     ],
+     [
+      "MS",
+      0,
+      4
+     ],
+     [
+      "SCHW",
+      1,
+      3
+     ]
+    ],
+    "val_chg_med": -0.46,
+    "val_n": 3,
+    "val_drop": false
+   },
+   "aux": {
+    "dv_ratio": 0.93,
+    "etf": {
+     "asof": "2026-12-24",
+     "buy": 1,
+     "sell": 0,
+     "tickers": [
+      "HOOD"
+     ]
+    }
+   },
+   "f13": {
+    "quarter": "2026-09-30",
+    "newbuy_gurus": 0,
+    "netbuy_gurus": 0,
+    "tickers": [],
+    "note": "표시만 — 45일 늦음"
+   },
+   "flags": {
+    "smh_corr": 0.79,
+    "ai_link": true,
+    "beta": 1.29,
+    "defensive": false
+   },
+   "lead_top": null,
+   "state": "해당 없음",
+   "state_sub": "가격 약·실적 악화",
+   "why": "가격 약(4주 초과 중앙값 -1.1%p, 시장보다 오른 종목 33%) · 실적 악화(순상향 -1.00 — 3곳 중 상향 0·하향 3) → 해당 없음(가격 약·실적 악화)",
+   "picks": {
+    "lead": {
+     "t": "HOOD",
+     "name": "로빈후드",
+     "mcap": 62.3,
+     "ex4": 12.89,
+     "earn": null,
+     "why": "실적 추정 자료 없음 · 4주 초과 +12.9%p(업종 6곳 중 1위) · 시총 620억 달러"
+    },
+    "rival": {
+     "t": "MS",
+     "name": "Morgan Stanley",
+     "mcap": 269.0,
+     "ex4": -2.96,
+     "earn": {
+      "dir": -1,
+      "up": 0,
+      "down": 4
+     },
+     "why": "반대 방향인 큰 회사(주가) · +1y 추정 30일 상향 0·하향 4(하향) · 4주 초과 -3.0%p · 시총 2690억 달러"
+    }
+   },
+   "rank": 66,
+   "prev_rank": 66,
+   "prev_state": "해당 없음",
+   "picked": {
+    "card": null,
+    "why": "해당 없음 — 카드 대상 아님(줄로만)"
+   }
+  },
+  {
+   "sub": "Advertising",
+   "sub_ko": "광고",
+   "n_all": 2,
+   "axis_removed": [],
+   "excluded": "거래대금 미달(2천만 달러↑ 2곳 < 3)",
+   "prev_rank": null,
+   "prev_state": "제외: 거래대금 미달(2천만 달러↑ 2곳 < 3)"
+  },
+  {
+   "sub": "Agricultural & Farm Machinery",
+   "sub_ko": "농기계",
+   "n_all": 1,
+   "axis_removed": [],
+   "excluded": "거래대금 미달(2천만 달러↑ 1곳 < 3)",
+   "prev_rank": null,
+   "prev_state": "제외: 거래대금 미달(2천만 달러↑ 1곳 < 3)"
+  },
+  {
+   "sub": "Agricultural Products & Services",
+   "sub_ko": "농산물",
+   "n_all": 2,
+   "axis_removed": [],
+   "excluded": "거래대금 미달(2천만 달러↑ 2곳 < 3)",
+   "prev_rank": null,
+   "prev_state": "제외: 거래대금 미달(2천만 달러↑ 2곳 < 3)"
+  },
+  {
+   "sub": "Apparel Retail",
+   "sub_ko": "의류 소매",
+   "n_all": 2,
+   "axis_removed": [],
+   "excluded": "거래대금 미달(2천만 달러↑ 2곳 < 3)",
+   "prev_rank": null,
+   "prev_state": "제외: 거래대금 미달(2천만 달러↑ 2곳 < 3)"
+  },
+  {
+   "sub": "Automotive Parts & Equipment",
+   "sub_ko": "자동차 부품",
+   "n_all": 1,
+   "axis_removed": [],
+   "excluded": "거래대금 미달(2천만 달러↑ 1곳 < 3)",
+   "prev_rank": null,
+   "prev_state": "제외: 거래대금 미달(2천만 달러↑ 1곳 < 3)"
+  },
+  {
+   "sub": "Broadcasting",
+   "sub_ko": "방송",
+   "n_all": 2,
+   "axis_removed": [],
+   "excluded": "거래대금 미달(2천만 달러↑ 2곳 < 3)",
+   "prev_rank": null,
+   "prev_state": "제외: 거래대금 미달(2천만 달러↑ 2곳 < 3)"
+  },
+  {
+   "sub": "Broadline Retail",
+   "sub_ko": "종합 소매(온라인 포함)",
+   "n_all": 3,
+   "axis_removed": [
+    "AMZN"
+   ],
+   "excluded": "거래대금 미달(2천만 달러↑ 2곳 < 3) · 세 축 종목 1곳 뺌(AMZN)",
+   "prev_rank": null,
+   "prev_state": "제외: 거래대금 미달(2천만 달러↑ 2곳 < 3) · 세 축 종목 1곳 뺌(AMZN)"
+  },
+  {
+   "sub": "Cable & Satellite",
+   "sub_ko": "케이블·위성",
+   "n_all": 2,
+   "axis_removed": [],
+   "excluded": "거래대금 미달(2천만 달러↑ 2곳 < 3)",
+   "prev_rank": null,
+   "prev_state": "제외: 거래대금 미달(2천만 달러↑ 2곳 < 3)"
+  },
+  {
+   "sub": "Commodity Chemicals",
+   "sub_ko": "범용 화학",
+   "n_all": 1,
+   "axis_removed": [],
+   "excluded": "거래대금 미달(2천만 달러↑ 1곳 < 3)",
+   "prev_rank": null,
+   "prev_state": "제외: 거래대금 미달(2천만 달러↑ 1곳 < 3)"
+  },
+  {
+   "sub": "Computer & Electronics Retail",
+   "sub_ko": "전자제품 소매",
+   "n_all": 1,
+   "axis_removed": [],
+   "excluded": "거래대금 미달(2천만 달러↑ 1곳 < 3)",
+   "prev_rank": null,
+   "prev_state": "제외: 거래대금 미달(2천만 달러↑ 1곳 < 3)"
+  },
+  {
+   "sub": "Consumer Electronics",
+   "sub_ko": "가전",
+   "n_all": 1,
+   "axis_removed": [],
+   "excluded": "거래대금 미달(2천만 달러↑ 1곳 < 3)",
+   "prev_rank": null,
+   "prev_state": "제외: 거래대금 미달(2천만 달러↑ 1곳 < 3)"
+  },
+  {
+   "sub": "Copper",
+   "sub_ko": "구리",
+   "n_all": 1,
+   "axis_removed": [],
+   "excluded": "거래대금 미달(2천만 달러↑ 1곳 < 3)",
+   "prev_rank": null,
+   "prev_state": "제외: 거래대금 미달(2천만 달러↑ 1곳 < 3)"
+  },
+  {
+   "sub": "Data Center REITs",
+   "sub_ko": "데이터센터 리츠",
+   "n_all": 2,
+   "axis_removed": [],
+   "excluded": "거래대금 미달(2천만 달러↑ 2곳 < 3)",
+   "prev_rank": null,
+   "prev_state": "제외: 거래대금 미달(2천만 달러↑ 2곳 < 3)"
+  },
+  {
+   "sub": "Data Processing & Outsourced Services",
+   "sub_ko": "데이터 처리·아웃소싱",
+   "n_all": 1,
+   "axis_removed": [],
+   "excluded": "거래대금 미달(2천만 달러↑ 1곳 < 3)",
+   "prev_rank": null,
+   "prev_state": "제외: 거래대금 미달(2천만 달러↑ 1곳 < 3)"
+  },
+  {
+   "sub": "Distillers & Vintners",
+   "sub_ko": "주류",
+   "n_all": 2,
+   "axis_removed": [],
+   "excluded": "거래대금 미달(2천만 달러↑ 2곳 < 3)",
+   "prev_rank": null,
+   "prev_state": "제외: 거래대금 미달(2천만 달러↑ 2곳 < 3)"
+  },
+  {
+   "sub": "Distributors",
+   "sub_ko": "유통",
+   "n_all": 1,
+   "axis_removed": [],
+   "excluded": "거래대금 미달(2천만 달러↑ 1곳 < 3)",
+   "prev_rank": null,
+   "prev_state": "제외: 거래대금 미달(2천만 달러↑ 1곳 < 3)"
+  },
+  {
+   "sub": "Fertilizers & Agricultural Chemicals",
+   "sub_ko": "비료·농화학",
+   "n_all": 2,
+   "axis_removed": [],
+   "excluded": "거래대금 미달(2천만 달러↑ 2곳 < 3)",
+   "prev_rank": null,
+   "prev_state": "제외: 거래대금 미달(2천만 달러↑ 2곳 < 3)"
+  },
+  {
+   "sub": "Food Distributors",
+   "sub_ko": "식품 유통",
+   "n_all": 1,
+   "axis_removed": [],
+   "excluded": "거래대금 미달(2천만 달러↑ 1곳 < 3)",
+   "prev_rank": null,
+   "prev_state": "제외: 거래대금 미달(2천만 달러↑ 1곳 < 3)"
+  },
+  {
+   "sub": "Food Retail",
+   "sub_ko": "식품 소매",
+   "n_all": 2,
+   "axis_removed": [],
+   "excluded": "거래대금 미달(2천만 달러↑ 2곳 < 3)",
+   "prev_rank": null,
+   "prev_state": "제외: 거래대금 미달(2천만 달러↑ 2곳 < 3)"
+  },
+  {
+   "sub": "Footwear",
+   "sub_ko": "신발",
+   "n_all": 1,
+   "axis_removed": [],
+   "excluded": "거래대금 미달(2천만 달러↑ 1곳 < 3)",
+   "prev_rank": null,
+   "prev_state": "제외: 거래대금 미달(2천만 달러↑ 1곳 < 3)"
+  },
+  {
+   "sub": "Gas Utilities",
+   "sub_ko": "가스",
+   "n_all": 1,
+   "axis_removed": [],
+   "excluded": "거래대금 미달(2천만 달러↑ 1곳 < 3)",
+   "prev_rank": null,
+   "prev_state": "제외: 거래대금 미달(2천만 달러↑ 1곳 < 3)"
+  },
+  {
+   "sub": "Gold",
+   "sub_ko": "금광",
+   "n_all": 1,
+   "axis_removed": [],
+   "excluded": "거래대금 미달(2천만 달러↑ 1곳 < 3)",
+   "prev_rank": null,
+   "prev_state": "제외: 거래대금 미달(2천만 달러↑ 1곳 < 3)"
+  },
+  {
+   "sub": "Health Care Facilities",
+   "sub_ko": "병원·의료시설",
+   "n_all": 2,
+   "axis_removed": [],
+   "excluded": "거래대금 미달(2천만 달러↑ 2곳 < 3)",
+   "prev_rank": null,
+   "prev_state": "제외: 거래대금 미달(2천만 달러↑ 2곳 < 3)"
+  },
+  {
+   "sub": "Health Care Technology",
+   "sub_ko": "의료 IT",
+   "n_all": 2,
+   "axis_removed": [],
+   "excluded": "거래대금 미달(2천만 달러↑ 2곳 < 3)",
+   "prev_rank": null,
+   "prev_state": "제외: 거래대금 미달(2천만 달러↑ 2곳 < 3)"
+  },
+  {
+   "sub": "Heavy Electrical Equipment",
+   "sub_ko": "중전기(전력 설비)",
+   "n_all": 2,
+   "axis_removed": [],
+   "excluded": "거래대금 미달(2천만 달러↑ 2곳 < 3)",
+   "prev_rank": null,
+   "prev_state": "제외: 거래대금 미달(2천만 달러↑ 2곳 < 3)"
+  },
+  {
+   "sub": "Home Improvement Retail",
+   "sub_ko": "주택 개량 소매",
+   "n_all": 2,
+   "axis_removed": [],
+   "excluded": "거래대금 미달(2천만 달러↑ 2곳 < 3)",
+   "prev_rank": null,
+   "prev_state": "제외: 거래대금 미달(2천만 달러↑ 2곳 < 3)"
+  },
+  {
+   "sub": "Homefurnishing Retail",
+   "sub_ko": "가구·인테리어 소매",
+   "n_all": 1,
+   "axis_removed": [],
+   "excluded": "거래대금 미달(2천만 달러↑ 1곳 < 3)",
+   "prev_rank": null,
+   "prev_state": "제외: 거래대금 미달(2천만 달러↑ 1곳 < 3)"
+  },
+  {
+   "sub": "Hotel & Resort REITs",
+   "sub_ko": "호텔 리츠",
+   "n_all": 2,
+   "axis_removed": [],
+   "excluded": "거래대금 미달(2천만 달러↑ 2곳 < 3)",
+   "prev_rank": null,
+   "prev_state": "제외: 거래대금 미달(2천만 달러↑ 2곳 < 3)"
+  },
+  {
+   "sub": "Human Resource & Employment Services",
+   "sub_ko": "인력 서비스",
+   "n_all": 2,
+   "axis_removed": [],
+   "excluded": "거래대금 미달(2천만 달러↑ 2곳 < 3)",
+   "prev_rank": null,
+   "prev_state": "제외: 거래대금 미달(2천만 달러↑ 2곳 < 3)"
+  },
+  {
+   "sub": "Independent Power Producers & Energy Traders",
+   "sub_ko": "민간 발전·전력 거래",
+   "n_all": 1,
+   "axis_removed": [],
+   "excluded": "거래대금 미달(2천만 달러↑ 1곳 < 3)",
+   "prev_rank": null,
+   "prev_state": "제외: 거래대금 미달(2천만 달러↑ 1곳 < 3)"
+  },
+  {
+   "sub": "Industrial Gases",
+   "sub_ko": "산업용 가스",
+   "n_all": 2,
+   "axis_removed": [],
+   "excluded": "거래대금 미달(2천만 달러↑ 2곳 < 3)",
+   "prev_rank": null,
+   "prev_state": "제외: 거래대금 미달(2천만 달러↑ 2곳 < 3)"
+  },
+  {
+   "sub": "Industrial REITs",
+   "sub_ko": "물류창고 리츠",
+   "n_all": 1,
+   "axis_removed": [],
+   "excluded": "거래대금 미달(2천만 달러↑ 1곳 < 3)",
+   "prev_rank": null,
+   "prev_state": "제외: 거래대금 미달(2천만 달러↑ 1곳 < 3)"
+  },
+  {
+   "sub": "Integrated Telecommunication Services",
+   "sub_ko": "종합 통신",
+   "n_all": 2,
+   "axis_removed": [],
+   "excluded": "거래대금 미달(2천만 달러↑ 2곳 < 3)",
+   "prev_rank": null,
+   "prev_state": "제외: 거래대금 미달(2천만 달러↑ 2곳 < 3)"
+  },
+  {
+   "sub": "Interactive Home Entertainment",
+   "sub_ko": "게임",
+   "n_all": 1,
+   "axis_removed": [],
+   "excluded": "거래대금 미달(2천만 달러↑ 1곳 < 3)",
+   "prev_rank": null,
+   "prev_state": "제외: 거래대금 미달(2천만 달러↑ 1곳 < 3)"
+  },
+  {
+   "sub": "Interactive Media & Services",
+   "sub_ko": "인터넷 미디어·검색",
+   "n_all": 4,
+   "axis_removed": [
+    "GOOG",
+    "GOOGL",
+    "META"
+   ],
+   "excluded": "거래대금 미달(2천만 달러↑ 1곳 < 3) · 세 축 종목 3곳 뺌(GOOG,GOOGL,META)",
+   "prev_rank": null,
+   "prev_state": "제외: 거래대금 미달(2천만 달러↑ 1곳 < 3) · 세 축 종목 3곳 뺌(GOOG,GOOGL,META)"
+  },
+  {
+   "sub": "Internet Services & Infrastructure",
+   "sub_ko": "인터넷 인프라",
+   "n_all": 3,
+   "axis_removed": [
+    "AKAM"
+   ],
+   "excluded": "거래대금 미달(2천만 달러↑ 2곳 < 3) · 세 축 종목 1곳 뺌(AKAM)",
+   "prev_rank": null,
+   "prev_state": "제외: 거래대금 미달(2천만 달러↑ 2곳 < 3) · 세 축 종목 1곳 뺌(AKAM)"
+  },
+  {
+   "sub": "Leisure Products",
+   "sub_ko": "레저 용품",
+   "n_all": 1,
+   "axis_removed": [],
+   "excluded": "거래대금 미달(2천만 달러↑ 1곳 < 3)",
+   "prev_rank": null,
+   "prev_state": "제외: 거래대금 미달(2천만 달러↑ 1곳 < 3)"
+  },
+  {
+   "sub": "Metal, Glass & Plastic Containers",
+   "sub_ko": "금속·유리·플라스틱 용기",
+   "n_all": 1,
+   "axis_removed": [],
+   "excluded": "거래대금 미달(2천만 달러↑ 1곳 < 3)",
+   "prev_rank": null,
+   "prev_state": "제외: 거래대금 미달(2천만 달러↑ 1곳 < 3)"
+  },
+  {
+   "sub": "Multi-Sector Holdings",
+   "sub_ko": "복합 지주",
+   "n_all": 1,
+   "axis_removed": [],
+   "excluded": "거래대금 미달(2천만 달러↑ 1곳 < 3)",
+   "prev_rank": null,
+   "prev_state": "제외: 거래대금 미달(2천만 달러↑ 1곳 < 3)"
+  },
+  {
+   "sub": "Office REITs",
+   "sub_ko": "오피스 리츠",
+   "n_all": 2,
+   "axis_removed": [],
+   "excluded": "거래대금 미달(2천만 달러↑ 2곳 < 3)",
+   "prev_rank": null,
+   "prev_state": "제외: 거래대금 미달(2천만 달러↑ 2곳 < 3)"
+  },
+  {
+   "sub": "Other Specialized REITs",
+   "sub_ko": "기타 특수 리츠",
+   "n_all": 1,
+   "axis_removed": [],
+   "excluded": "거래대금 미달(2천만 달러↑ 1곳 < 3)",
+   "prev_rank": null,
+   "prev_state": "제외: 거래대금 미달(2천만 달러↑ 1곳 < 3)"
+  },
+  {
+   "sub": "Other Specialty Retail",
+   "sub_ko": "기타 전문 소매",
+   "n_all": 2,
+   "axis_removed": [],
+   "excluded": "거래대금 미달(2천만 달러↑ 2곳 < 3)",
+   "prev_rank": null,
+   "prev_state": "제외: 거래대금 미달(2천만 달러↑ 2곳 < 3)"
+  },
+  {
+   "sub": "Passenger Ground Transportation",
+   "sub_ko": "승차 공유·여객 운송",
+   "n_all": 1,
+   "axis_removed": [],
+   "excluded": "거래대금 미달(2천만 달러↑ 1곳 < 3)",
+   "prev_rank": null,
+   "prev_state": "제외: 거래대금 미달(2천만 달러↑ 1곳 < 3)"
+  },
+  {
+   "sub": "Personal Care Products",
+   "sub_ko": "개인 위생용품",
+   "n_all": 2,
+   "axis_removed": [],
+   "excluded": "거래대금 미달(2천만 달러↑ 2곳 < 3)",
+   "prev_rank": null,
+   "prev_state": "제외: 거래대금 미달(2천만 달러↑ 2곳 < 3)"
+  },
+  {
+   "sub": "Publishing",
+   "sub_ko": "출판",
+   "n_all": 2,
+   "axis_removed": [],
+   "excluded": "거래대금 미달(2천만 달러↑ 2곳 < 3)",
+   "prev_rank": null,
+   "prev_state": "제외: 거래대금 미달(2천만 달러↑ 2곳 < 3)"
+  },
+  {
+   "sub": "Real Estate Services",
+   "sub_ko": "부동산 서비스",
+   "n_all": 2,
+   "axis_removed": [],
+   "excluded": "거래대금 미달(2천만 달러↑ 2곳 < 3)",
+   "prev_rank": null,
+   "prev_state": "제외: 거래대금 미달(2천만 달러↑ 2곳 < 3)"
+  },
+  {
+   "sub": "Reinsurance",
+   "sub_ko": "재보험",
+   "n_all": 1,
+   "axis_removed": [],
+   "excluded": "거래대금 미달(2천만 달러↑ 1곳 < 3)",
+   "prev_rank": null,
+   "prev_state": "제외: 거래대금 미달(2천만 달러↑ 1곳 < 3)"
+  },
+  {
+   "sub": "Research & Consulting Services",
+   "sub_ko": "리서치·컨설팅",
+   "n_all": 2,
+   "axis_removed": [],
+   "excluded": "거래대금 미달(2천만 달러↑ 2곳 < 3)",
+   "prev_rank": null,
+   "prev_state": "제외: 거래대금 미달(2천만 달러↑ 2곳 < 3)"
+  },
+  {
+   "sub": "Self-Storage REITs",
+   "sub_ko": "창고 임대 리츠",
+   "n_all": 2,
+   "axis_removed": [],
+   "excluded": "거래대금 미달(2천만 달러↑ 2곳 < 3)",
+   "prev_rank": null,
+   "prev_state": "제외: 거래대금 미달(2천만 달러↑ 2곳 < 3)"
+  },
+  {
+   "sub": "Semiconductor Materials & Equipment",
+   "sub_ko": "반도체 장비·소재",
+   "n_all": 6,
+   "excluded": "세 축(반도체 업종)",
+   "prev_rank": null,
+   "prev_state": "제외: 세 축(반도체 업종)"
+  },
+  {
+   "sub": "Semiconductors",
+   "sub_ko": "반도체",
+   "n_all": 17,
+   "excluded": "세 축(반도체 업종)",
+   "prev_rank": null,
+   "prev_state": "제외: 세 축(반도체 업종)"
+  },
+  {
+   "sub": "Single-Family Residential REITs",
+   "sub_ko": "단독주택 리츠",
+   "n_all": 1,
+   "axis_removed": [],
+   "excluded": "거래대금 미달(2천만 달러↑ 1곳 < 3)",
+   "prev_rank": null,
+   "prev_state": "제외: 거래대금 미달(2천만 달러↑ 1곳 < 3)"
+  },
+  {
+   "sub": "Specialized Consumer Services",
+   "sub_ko": "생활 서비스",
+   "n_all": 1,
+   "axis_removed": [],
+   "excluded": "거래대금 미달(2천만 달러↑ 1곳 < 3)",
+   "prev_rank": null,
+   "prev_state": "제외: 거래대금 미달(2천만 달러↑ 1곳 < 3)"
+  },
+  {
+   "sub": "Steel",
+   "sub_ko": "철강",
+   "n_all": 2,
+   "axis_removed": [],
+   "excluded": "거래대금 미달(2천만 달러↑ 2곳 < 3)",
+   "prev_rank": null,
+   "prev_state": "제외: 거래대금 미달(2천만 달러↑ 2곳 < 3)"
+  },
+  {
+   "sub": "Systems Software",
+   "sub_ko": "시스템 소프트웨어",
+   "n_all": 7,
+   "axis_removed": [
+    "CRWD",
+    "FTNT",
+    "GEN",
+    "MSFT",
+    "PANW"
+   ],
+   "excluded": "거래대금 미달(2천만 달러↑ 2곳 < 3) · 세 축 종목 5곳 뺌(CRWD,FTNT,GEN,MSFT,PANW)",
+   "prev_rank": null,
+   "prev_state": "제외: 거래대금 미달(2천만 달러↑ 2곳 < 3) · 세 축 종목 5곳 뺌(CRWD,FTNT,GEN,MSFT,PANW)"
+  },
+  {
+   "sub": "Technology Distributors",
+   "sub_ko": "IT 유통",
+   "n_all": 1,
+   "axis_removed": [],
+   "excluded": "거래대금 미달(2천만 달러↑ 1곳 < 3)",
+   "prev_rank": null,
+   "prev_state": "제외: 거래대금 미달(2천만 달러↑ 1곳 < 3)"
+  },
+  {
+   "sub": "Timber REITs",
+   "sub_ko": "산림 리츠",
+   "n_all": 1,
+   "axis_removed": [],
+   "excluded": "거래대금 미달(2천만 달러↑ 1곳 < 3)",
+   "prev_rank": null,
+   "prev_state": "제외: 거래대금 미달(2천만 달러↑ 1곳 < 3)"
+  },
+  {
+   "sub": "Tobacco",
+   "sub_ko": "담배",
+   "n_all": 2,
+   "axis_removed": [],
+   "excluded": "거래대금 미달(2천만 달러↑ 2곳 < 3)",
+   "prev_rank": null,
+   "prev_state": "제외: 거래대금 미달(2천만 달러↑ 2곳 < 3)"
+  },
+  {
+   "sub": "Water Utilities",
+   "sub_ko": "수도",
+   "n_all": 1,
+   "axis_removed": [],
+   "excluded": "거래대금 미달(2천만 달러↑ 1곳 < 3)",
+   "prev_rank": null,
+   "prev_state": "제외: 거래대금 미달(2천만 달러↑ 1곳 < 3)"
+  },
+  {
+   "sub": "Wireless Telecommunication Services",
+   "sub_ko": "무선 통신",
+   "n_all": 2,
+   "axis_removed": [],
+   "excluded": "거래대금 미달(2천만 달러↑ 2곳 < 3)",
+   "prev_rank": null,
+   "prev_state": "제외: 거래대금 미달(2천만 달러↑ 2곳 < 3)"
+  }
+ ],
+ "track": [
+  {
+   "sub": "Biotechnology",
+   "sub_ko": "바이오",
+   "state": "잠재 후보",
+   "is_cand": true,
+   "card": 2,
+   "label": "신규 발견",
+   "first_seen": "2026-12-26",
+   "weeks_in": 1,
+   "weeks_since_first": 0,
+   "history": [
+    [
+     "2026-12-26",
+     "잠재 후보"
+    ]
+   ],
+   "checkpoints": {
+    "w2": {
+     "name": "지속 확인",
+     "due": "2027-01-09",
+     "result": null
+    },
+    "w4": {
+     "name": "재검증",
+     "due": "2027-01-23",
+     "result": null
+    },
+    "w8": {
+     "name": "성과(시장 대비 수익)",
+     "due": "2027-02-20",
+     "result": null
+    },
+    "w12": {
+     "name": "주도 여부",
+     "due": "2027-03-20",
+     "result": null
+    }
+   },
+   "entry": {
+    "ed": "2026-12-26",
+    "asof": "2026-12-24",
+    "state": "잠재 후보",
+    "members": [
+     "ABBV",
+     "AMGN",
+     "BIIB",
+     "GILD",
+     "INCY",
+     "MRNA",
+     "REGN",
+     "VRTX"
+    ]
+   }
+  },
+  {
+   "sub": "Communications Equipment",
+   "sub_ko": "통신 장비",
+   "state": "초기 주도",
+   "is_cand": true,
+   "card": 1,
+   "label": "지속 확인(3주 연속 — 4주 수익률 겹침, 독립 검증 아님)",
+   "first_seen": "2026-12-12",
+   "weeks_in": 3,
+   "weeks_since_first": 2,
+   "history": [
+    [
+     "2026-12-12",
+     "초기 주도"
+    ],
+    [
+     "2026-12-19",
+     "초기 주도"
+    ],
+    [
+     "2026-12-26",
+     "초기 주도"
+    ]
+   ],
+   "checkpoints": {
+    "w2": {
+     "name": "지속 확인",
+     "due": "2026-12-26",
+     "result": "지속"
+    },
+    "w4": {
+     "name": "재검증",
+     "due": "2027-01-09",
+     "result": null
+    },
+    "w8": {
+     "name": "성과(시장 대비 수익)",
+     "due": "2027-02-06",
+     "result": null
+    },
+    "w12": {
+     "name": "주도 여부",
+     "due": "2027-03-06",
+     "result": null
+    }
+   }
+  },
+  {
+   "sub": "Technology Hardware, Storage & Peripherals",
+   "sub_ko": "컴퓨터·저장장치",
+   "state": "초기 주도",
+   "is_cand": true,
+   "card": 3,
+   "label": "지속 확인(3주 연속 — 4주 수익률 겹침, 독립 검증 아님)",
+   "first_seen": "2026-12-12",
+   "weeks_in": 3,
+   "weeks_since_first": 2,
+   "history": [
+    [
+     "2026-12-12",
+     "잠재 후보"
+    ],
+    [
+     "2026-12-19",
+     "초기 주도"
+    ],
+    [
+     "2026-12-26",
+     "초기 주도"
+    ]
+   ],
+   "checkpoints": {
+    "w2": {
+     "name": "지속 확인",
+     "due": "2026-12-26",
+     "result": "지속"
+    },
+    "w4": {
+     "name": "재검증",
+     "due": "2027-01-09",
+     "result": null
+    },
+    "w8": {
+     "name": "성과(시장 대비 수익)",
+     "due": "2027-02-06",
+     "result": null
+    },
+    "w12": {
+     "name": "주도 여부",
+     "due": "2027-03-06",
+     "result": null
+    }
+   }
+  },
+  {
+   "sub": "Integrated Oil & Gas",
+   "sub_ko": "종합 석유·가스",
+   "state": "해당 없음",
+   "is_cand": false,
+   "card": null,
+   "label": "후보 밖(해당 없음)",
+   "first_seen": "2026-12-12",
+   "weeks_in": 0,
+   "weeks_since_first": 2,
+   "history": [
+    [
+     "2026-12-12",
+     "잠재 후보"
+    ],
+    [
+     "2026-12-19",
+     "잠재 후보"
+    ],
+    [
+     "2026-12-26",
+     "해당 없음"
+    ]
+   ],
+   "checkpoints": {
+    "w2": {
+     "name": "지속 확인",
+     "due": "2026-12-26",
+     "result": "이탈(해당 없음)"
+    },
+    "w4": {
+     "name": "재검증",
+     "due": "2027-01-09",
+     "result": null
+    },
+    "w8": {
+     "name": "성과(시장 대비 수익)",
+     "due": "2027-02-06",
+     "result": null
+    },
+    "w12": {
+     "name": "주도 여부",
+     "due": "2027-03-06",
+     "result": null
+    }
+   }
+  },
+  {
+   "sub": "Investment Banking & Brokerage",
+   "sub_ko": "투자은행·증권",
+   "state": "해당 없음",
+   "is_cand": false,
+   "card": null,
+   "label": "후보 밖(해당 없음)",
+   "first_seen": "2026-12-12",
+   "weeks_in": 0,
+   "weeks_since_first": 2,
+   "history": [
+    [
+     "2026-12-12",
+     "잠재 후보"
+    ],
+    [
+     "2026-12-19",
+     "잠재 후보"
+    ],
+    [
+     "2026-12-26",
+     "해당 없음"
+    ]
+   ],
+   "checkpoints": {
+    "w2": {
+     "name": "지속 확인",
+     "due": "2026-12-26",
+     "result": "이탈(해당 없음)"
+    },
+    "w4": {
+     "name": "재검증",
+     "due": "2027-01-09",
+     "result": null
+    },
+    "w8": {
+     "name": "성과(시장 대비 수익)",
+     "due": "2027-02-06",
+     "result": null
+    },
+    "w12": {
+     "name": "주도 여부",
+     "due": "2027-03-06",
+     "result": null
+    }
+   }
+  },
+  {
+   "sub": "Pharmaceuticals",
+   "sub_ko": "제약",
+   "state": "해당 없음",
+   "is_cand": false,
+   "card": null,
+   "label": "후보 밖(해당 없음)",
+   "first_seen": "2026-12-19",
+   "weeks_in": 0,
+   "weeks_since_first": 1,
+   "history": [
+    [
+     "2026-12-19",
+     "잠재 후보"
+    ],
+    [
+     "2026-12-26",
+     "해당 없음"
+    ]
+   ],
+   "checkpoints": {
+    "w2": {
+     "name": "지속 확인",
+     "due": "2027-01-02",
+     "result": null
+    },
+    "w4": {
+     "name": "재검증",
+     "due": "2027-01-16",
+     "result": null
+    },
+    "w8": {
+     "name": "성과(시장 대비 수익)",
+     "due": "2027-02-13",
+     "result": null
+    },
+    "w12": {
+     "name": "주도 여부",
+     "due": "2027-03-13",
+     "result": null
+    }
+   }
+  }
+ ]
+}

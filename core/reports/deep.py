@@ -346,11 +346,24 @@ def b_cards(ledger):
     return out
 
 
+PAIR_DAYS = 21                       # 12/25 a-takeover(편지 20261225-1920): 서버 키가 쉬는 12월 카드가 1월에 빠지지 않게 지난 21일 카드까지 본다
+
+
 def pair_todo(ledger, t):
-    wk = t.isocalendar()[:2]
-    this = [c for d, c in b_cards(ledger) if dt.date.fromisoformat(d).isocalendar()[:2] == wk]
-    have = [c for c in this if os.path.exists(d_(ledger, 'pair', c + '.json'))]
-    return [c for c in this if c not in have and src_text(ledger, c)][:max(0, PAIR_WEEK - len(have))]
+    """비교 읽기할 카드. 지난 PAIR_DAYS일 카드 가운데 아직 견주지 않은 것, 최근 것부터.
+    한 주에 새로 읽는 편수는 PAIR_WEEK 그대로 — 이번 주에 읽은 것(pair 파일의 at, 없으면 카드 날짜가 이번 주)을 뺀 만큼."""
+    day0 = t.date() if isinstance(t, dt.datetime) else t
+    wk, since = day0.isocalendar()[:2], day0 - dt.timedelta(days=PAIR_DAYS)
+    near = [(d, c) for d, c in b_cards(ledger) if dt.date.fromisoformat(d) >= since]
+    done = 0
+    for d, c in near:
+        p = d_(ledger, 'pair', c + '.json')
+        if os.path.exists(p):
+            at = str((C.jload(p, {}) or {}).get('at') or '')[:10]
+            day = dt.date.fromisoformat(at) if at else dt.date.fromisoformat(d)
+            done += day.isocalendar()[:2] == wk
+    todo = [c for d, c in sorted(near, reverse=True) if not os.path.exists(d_(ledger, 'pair', c + '.json')) and src_text(ledger, c)]
+    return todo[:max(0, PAIR_WEEK - done)]
 
 
 def pair(ledger, cid):
@@ -363,7 +376,7 @@ def pair(ledger, cid):
     except (Exception, SystemExit) as e:  # noqa: BLE001
         print('비교 읽기 실패', cid, type(e).__name__); return
     if c:
-        C.jsave(d_(ledger, 'pair', cid + '.json'), {**C.verify(c, txt), 'id': cid, 'reader': who})
+        C.jsave(d_(ledger, 'pair', cid + '.json'), {**C.verify(c, txt), 'id': cid, 'reader': who, 'at': dt.date.today().isoformat()})
         print('비교 읽기', cid, who)
 
 

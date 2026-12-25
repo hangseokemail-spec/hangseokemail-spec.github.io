@@ -4157,7 +4157,8 @@
    "mem_mb": 450,
    "mem_src": "추정(크롬 한 창)",
    "need_1201": "아니오",
-   "note": "12/22 금융 일감 20261221-2040: 금융 탭 카드 수(projects.json)·상태 글 ↔ 일정과 발행 자료로 계산한 기대"
+   "note": "12/22 금융 일감 20261221-2040: 금융 탭 카드 수(projects.json)·상태 글 ↔ 일정과 발행 자료로 계산한 기대",
+   "stay_server": "집 PC에 playwright 없음(12/25 큰 자리 진단)"
   },
   {
    "name": "fin-watch",
@@ -5151,7 +5152,9 @@
    "mem_src": "추정 100~250MB",
    "vars": {
     "BACKUP_KEEP_DAYS": "1"
-   }
+   },
+   "starve_min": 1500,
+   "starve_why": "12/25 큰 자리 진단: heavy·250MB·우선 0이라 09:00 미룸이 풀린 뒤에도 하루 종일 져서 그날 백업이 안 됨"
   },
   {
    "name": "backup-drive",
@@ -5613,6 +5616,41 @@
    "settle": {
     "skip": "장중·발표형·파생 — 굳는 시각 점검 밖(core/data/SETTLE.md 2절)"
    }
+  },
+  {
+   "lane": "signal",
+   "repo": "seoks-ledger",
+   "env": [
+    "KIS_APP_KEY",
+    "KIS_APP_SECRET"
+   ],
+   "where": "server",
+   "where_why": "한투 실전 앱 키 — 토큰 하나(하루 한 번 발급)를 서버 파일에서 같이 씀",
+   "mem_mb": 40,
+   "mem_src": "추정(표준 라이브러리)",
+   "timeout_min": 10,
+   "name": "kis-kr-funds-1225",
+   "cron": [
+    "0 4 1 1 *"
+   ],
+   "cmd": [
+    "python3 \"$RUNNER_HUB/core/kis/collect.py\" kr-funds --ledger ."
+   ],
+   "commit": {
+    "paths": [
+     "snap/kis",
+     "data/ops/api_log.jsonl"
+    ],
+    "message": "한투 {kst_date} {kst_hm} KST — 못 받음 {out:failed|없음}"
+   },
+   "need_1201": "좋음",
+   "settle": {
+    "skip": "장중·발표형·파생 — 굳는 시각 점검 밖(core/data/SETTLE.md 2절)"
+   },
+   "once": "2026-12-25T20:45",
+   "once_until": "2026-12-25T23:50",
+   "once_why": "12/25 18:45 회차가 daily로 건너뛰어 바뀐 코드를 한 번 돌림(신용융자 스레드 부탁, 확인 뒤 지움)",
+   "stay_server": "한투 토큰 파일이 서버에 있음 — 한 번짜리라 집 PC에 넘겨 늦어지지 않게"
   },
   {
    "lane": "signal",
@@ -7118,7 +7156,8 @@
     "message": "실행기 자체 기록 {kst_hm}(서버 runner-journal)",
     "theirs": true
    },
-   "note": "12/23 금융 신선도: 08:35 뒤 허브 쪽 작업(타점·시장국면·저울·레이더)이 차례에 안 오르는 까닭을 실행기 자체 기록으로 봄. 깨울 때만(core/runner/kick/runner-journal.txt). 긴 글자(키 꼴)·key=값은 가림."
+   "note": "12/23 금융 신선도: 08:35 뒤 허브 쪽 작업(타점·시장국면·저울·레이더)이 차례에 안 오르는 까닭을 실행기 자체 기록으로 봄. 깨울 때만(core/runner/kick/runner-journal.txt). 긴 글자(키 꼴)·key=값은 가림.",
+   "stay_server": "서버 journal을 읽는 작업이라 서버에서만 됨(12/25 큰 자리 진단)"
   },
   {
    "name": "seoks-fg",
@@ -7879,6 +7918,8 @@
    "need_1201": "아니오",
    "nice": 15,
    "name": "regime-reports",
+   "priority": 9,
+   "starve_min": 120,
    "where_why": "리포트 내용은 비공개 장부에만, 공식 통계는 서버의 공동 지표 장부에",
    "mem_mb": 80,
    "mem_src": "JSON 몇 장과 지표 CSV(추정)",
@@ -8227,7 +8268,8 @@
    "mem_src": "추정",
    "note": "12/24 석스님 \"쌓이는 이유는 정해져 있으니 코드화 시켜서 자동으로 비우는 방법\": 원인마다 규칙(core/ops/offload.json, core/storage/README.md 1-1절)을 매시간 돌림. 오래 걸릴 수 있어 허브 공용 사본 잠금을 쥐지 않게 ops 사본으로 · 12/19 전략실 — nova 편지 20261217-2030(석스님 12/17 \"필요없는건 바로바로 정리 … 50% 넘으면 드라이브 백업\"): 50% 넘으면 하루 한 번 48시간 지난 임시 파일 정리·조사(disk_survey.json)·backup-drive 깨우기. 옛 줄: O-hq-서버공간(12/3 선생님 '이 공간을 효율적으로'): 매시 df — 80% 휴대폰 한 줄(하루 한 번), 90% 72시간 지난 임시 파일 자동 정리 + core/signal/hq/inbox 즉시 편지(하루 한 번). 목표 60% 아래. 괜찮을 땐 6시간마다만 기록 · 12/22: 87%인데 09:13 칸이 밀려 안 돎 — 우선 9·90분 굶음 방지(몇 초짜리)",
    "priority": 9,
-   "starve_min": 90
+   "starve_min": 90,
+   "stay_server": "집 PC(윈도우)에 fcntl이 없어 실패(12/25 큰 자리 진단)"
   },
   {
    "name": "dg-key-retry",
@@ -10202,7 +10244,8 @@
      ]
     }
    ],
-   "note": "12/22 매매 일기: 장부 wealth/diary/log.jsonl(화면 /wealth/diary/와 텔레그램 PB가 적은 것, wealth-book이 옮김)을 20·60거래일 뒤 시장과 견줘 채점 → scores.json. 규칙은 core/wealth/diary.py 머리. 거울은 wealth-book이 5분 안에 다시 만듦. 토큰 0, 출력에는 건수만"
+   "note": "12/22 매매 일기: 장부 wealth/diary/log.jsonl(화면 /wealth/diary/와 텔레그램 PB가 적은 것, wealth-book이 옮김)을 20·60거래일 뒤 시장과 견줘 채점 → scores.json. 규칙은 core/wealth/diary.py 머리. 거울은 wealth-book이 5분 안에 다시 만듦. 토큰 0, 출력에는 건수만",
+   "stay_server": "집 PC(윈도우)에 fcntl이 없어 실패(12/25 17:21, 큰 자리 진단)"
   },
   {
    "name": "wealth-port-sync",
@@ -13283,7 +13326,8 @@
    "note": "D-hq-2026-12-09-2 연결 고리 사전(core/thesis/LINES.md·lines.json): 고리마다 trigger 판정 → 공개 lines_status.json(상태·since·방향만, 값 없음)과 상태가 바뀐 날만 changes/<날짜>.json. 아침 순서표(server.morning.order)에 넣지 않음 — 06:50은 풀 갱신 뒤 가벼운 작업(작은 자리, nice 10·2분). 첫 회차는 바뀜 기록 없이 상태만 세움. 판 기울기는 frame_score.py line(L-…) 문법.",
    "after": [
     "feed-industry:changed",
-    "kis-kr-funds:changed"
+    "kis-kr-funds:changed",
+    "kis-kr-funds-1225:changed"
    ],
    "after_why": "12/25 장기기억 다섯 잇기 스레드 부탁(신선도 B가 넣음): 업종·신용융자/예탁금·ETF 흐름 새 자료가 들어오면 연결 고리를 그 뒤 바로 다시 셈"
   },
@@ -18241,10 +18285,130 @@
    "mem_src": "표준 라이브러리, 몇 초(매크로 뷰 스레드)",
    "note": "12/25 매크로 뷰 스레드(석스님 13:38 \"매일 브리프 … 석코노미, 등등 뭔가를 보면서 거대뷰가 바뀌면 바로바로 노선도에 체크해\"): 아침 몫 — 브리프 잠근 뒤(일요일은 석코노미 뒤) 계정 B 일감. 몇 초, AI 안 부름, 같은 날 한 번. 감시는 view.py health"
   },
-  {"name": "brain-gate-1225-now", "lane": "slow", "priority": 9, "own_clone": "long", "repo": "hangseokemail-spec.github.io", "where": "server", "once": "2026-12-25T19:40", "once_until": "2026-12-25T23:30", "nice": 10, "mem_mb": 150, "mem_src": "추정(밤 재생 하나 90MB + 여유)", "timeout_min": 14, "cmd": ["mkdir -p core/b/results/2026-12-25 && export LEDGER_DIR=\"$RUNNER_TMP/ledger\" && (timeout 11m python3 core/thesis/gate_backtest.py run --cfg now --step 6 --out core/b/results/2026-12-25/brain-gate-now.json > core/b/results/2026-12-25/brain-gate-now.log 2>&1 || true)"], "commit": {"paths": ["core/b/results/2026-12-25"], "message": "뇌 굳는 문턱 now 지난 자료 견주기 {kst_hm}(서버 — 편지 a-takeover 20261225-1054)"}, "checkouts": [{"repo": "seoks-ledger", "link": "{tmp}/ledger", "own": "long"}], "note": "a-takeover 12/25 19:35: 한 작업으로 넷을 돌리면 set -e라 첫 timeout(124)에 전체가 끝나고 커밋도 안 됨 → cfg마다 따로, || true, 11분(중간 저장 5회마다). 표는 클라우드에서 report."},
-  {"name": "brain-gate-1225-days2", "lane": "slow", "priority": 9, "own_clone": "long", "repo": "hangseokemail-spec.github.io", "where": "server", "once": "2026-12-25T19:56", "once_until": "2026-12-25T23:30", "nice": 10, "mem_mb": 150, "mem_src": "추정(밤 재생 하나 90MB + 여유)", "timeout_min": 14, "cmd": ["mkdir -p core/b/results/2026-12-25 && export LEDGER_DIR=\"$RUNNER_TMP/ledger\" && (timeout 11m python3 core/thesis/gate_backtest.py run --cfg days2 --step 6 --out core/b/results/2026-12-25/brain-gate-days2.json > core/b/results/2026-12-25/brain-gate-days2.log 2>&1 || true)"], "commit": {"paths": ["core/b/results/2026-12-25"], "message": "뇌 굳는 문턱 days2 지난 자료 견주기 {kst_hm}(서버 — 편지 a-takeover 20261225-1054)"}, "checkouts": [{"repo": "seoks-ledger", "link": "{tmp}/ledger", "own": "long"}], "note": "a-takeover 12/25 19:35: 한 작업으로 넷을 돌리면 set -e라 첫 timeout(124)에 전체가 끝나고 커밋도 안 됨 → cfg마다 따로, || true, 11분(중간 저장 5회마다). 표는 클라우드에서 report."},
-  {"name": "brain-gate-1225-shadow1", "lane": "slow", "priority": 9, "own_clone": "long", "repo": "hangseokemail-spec.github.io", "where": "server", "once": "2026-12-25T20:12", "once_until": "2026-12-25T23:30", "nice": 10, "mem_mb": 150, "mem_src": "추정(밤 재생 하나 90MB + 여유)", "timeout_min": 14, "cmd": ["mkdir -p core/b/results/2026-12-25 && export LEDGER_DIR=\"$RUNNER_TMP/ledger\" && (timeout 11m python3 core/thesis/gate_backtest.py run --cfg shadow1 --step 6 --out core/b/results/2026-12-25/brain-gate-shadow1.json > core/b/results/2026-12-25/brain-gate-shadow1.log 2>&1 || true)"], "commit": {"paths": ["core/b/results/2026-12-25"], "message": "뇌 굳는 문턱 shadow1 지난 자료 견주기 {kst_hm}(서버 — 편지 a-takeover 20261225-1054)"}, "checkouts": [{"repo": "seoks-ledger", "link": "{tmp}/ledger", "own": "long"}], "note": "a-takeover 12/25 19:35: 한 작업으로 넷을 돌리면 set -e라 첫 timeout(124)에 전체가 끝나고 커밋도 안 됨 → cfg마다 따로, || true, 11분(중간 저장 5회마다). 표는 클라우드에서 report."},
-  {"name": "brain-gate-1225-nobasket", "lane": "slow", "priority": 9, "own_clone": "long", "repo": "hangseokemail-spec.github.io", "where": "server", "once": "2026-12-25T20:28", "once_until": "2026-12-25T23:30", "nice": 10, "mem_mb": 150, "mem_src": "추정(밤 재생 하나 90MB + 여유)", "timeout_min": 14, "cmd": ["mkdir -p core/b/results/2026-12-25 && export LEDGER_DIR=\"$RUNNER_TMP/ledger\" && (timeout 11m python3 core/thesis/gate_backtest.py run --cfg nobasket --step 6 --out core/b/results/2026-12-25/brain-gate-nobasket.json > core/b/results/2026-12-25/brain-gate-nobasket.log 2>&1 || true)"], "commit": {"paths": ["core/b/results/2026-12-25"], "message": "뇌 굳는 문턱 nobasket 지난 자료 견주기 {kst_hm}(서버 — 편지 a-takeover 20261225-1054)"}, "checkouts": [{"repo": "seoks-ledger", "link": "{tmp}/ledger", "own": "long"}], "note": "a-takeover 12/25 19:35: 한 작업으로 넷을 돌리면 set -e라 첫 timeout(124)에 전체가 끝나고 커밋도 안 됨 → cfg마다 따로, || true, 11분(중간 저장 5회마다). 표는 클라우드에서 report."},
+  {
+   "name": "brain-gate-1225-now",
+   "lane": "slow",
+   "priority": 9,
+   "own_clone": "long",
+   "repo": "hangseokemail-spec.github.io",
+   "where": "server",
+   "once": "2026-12-25T19:40",
+   "once_until": "2026-12-25T23:30",
+   "nice": 10,
+   "mem_mb": 150,
+   "mem_src": "추정(밤 재생 하나 90MB + 여유)",
+   "timeout_min": 14,
+   "cmd": [
+    "mkdir -p core/b/results/2026-12-25 && export LEDGER_DIR=\"$RUNNER_TMP/ledger\" && (timeout 11m python3 core/thesis/gate_backtest.py run --cfg now --step 6 --out core/b/results/2026-12-25/brain-gate-now.json > core/b/results/2026-12-25/brain-gate-now.log 2>&1 || true)"
+   ],
+   "commit": {
+    "paths": [
+     "core/b/results/2026-12-25"
+    ],
+    "message": "뇌 굳는 문턱 now 지난 자료 견주기 {kst_hm}(서버 — 편지 a-takeover 20261225-1054)"
+   },
+   "checkouts": [
+    {
+     "repo": "seoks-ledger",
+     "link": "{tmp}/ledger",
+     "own": "long"
+    }
+   ],
+   "note": "a-takeover 12/25 19:35: 한 작업으로 넷을 돌리면 set -e라 첫 timeout(124)에 전체가 끝나고 커밋도 안 됨 → cfg마다 따로, || true, 11분(중간 저장 5회마다). 표는 클라우드에서 report."
+  },
+  {
+   "name": "brain-gate-1225-days2",
+   "lane": "slow",
+   "priority": 9,
+   "own_clone": "long",
+   "repo": "hangseokemail-spec.github.io",
+   "where": "server",
+   "once": "2026-12-25T19:56",
+   "once_until": "2026-12-25T23:30",
+   "nice": 10,
+   "mem_mb": 150,
+   "mem_src": "추정(밤 재생 하나 90MB + 여유)",
+   "timeout_min": 14,
+   "cmd": [
+    "mkdir -p core/b/results/2026-12-25 && export LEDGER_DIR=\"$RUNNER_TMP/ledger\" && (timeout 11m python3 core/thesis/gate_backtest.py run --cfg days2 --step 6 --out core/b/results/2026-12-25/brain-gate-days2.json > core/b/results/2026-12-25/brain-gate-days2.log 2>&1 || true)"
+   ],
+   "commit": {
+    "paths": [
+     "core/b/results/2026-12-25"
+    ],
+    "message": "뇌 굳는 문턱 days2 지난 자료 견주기 {kst_hm}(서버 — 편지 a-takeover 20261225-1054)"
+   },
+   "checkouts": [
+    {
+     "repo": "seoks-ledger",
+     "link": "{tmp}/ledger",
+     "own": "long"
+    }
+   ],
+   "note": "a-takeover 12/25 19:35: 한 작업으로 넷을 돌리면 set -e라 첫 timeout(124)에 전체가 끝나고 커밋도 안 됨 → cfg마다 따로, || true, 11분(중간 저장 5회마다). 표는 클라우드에서 report."
+  },
+  {
+   "name": "brain-gate-1225-shadow1",
+   "lane": "slow",
+   "priority": 9,
+   "own_clone": "long",
+   "repo": "hangseokemail-spec.github.io",
+   "where": "server",
+   "once": "2026-12-25T20:12",
+   "once_until": "2026-12-25T23:30",
+   "nice": 10,
+   "mem_mb": 150,
+   "mem_src": "추정(밤 재생 하나 90MB + 여유)",
+   "timeout_min": 14,
+   "cmd": [
+    "mkdir -p core/b/results/2026-12-25 && export LEDGER_DIR=\"$RUNNER_TMP/ledger\" && (timeout 11m python3 core/thesis/gate_backtest.py run --cfg shadow1 --step 6 --out core/b/results/2026-12-25/brain-gate-shadow1.json > core/b/results/2026-12-25/brain-gate-shadow1.log 2>&1 || true)"
+   ],
+   "commit": {
+    "paths": [
+     "core/b/results/2026-12-25"
+    ],
+    "message": "뇌 굳는 문턱 shadow1 지난 자료 견주기 {kst_hm}(서버 — 편지 a-takeover 20261225-1054)"
+   },
+   "checkouts": [
+    {
+     "repo": "seoks-ledger",
+     "link": "{tmp}/ledger",
+     "own": "long"
+    }
+   ],
+   "note": "a-takeover 12/25 19:35: 한 작업으로 넷을 돌리면 set -e라 첫 timeout(124)에 전체가 끝나고 커밋도 안 됨 → cfg마다 따로, || true, 11분(중간 저장 5회마다). 표는 클라우드에서 report."
+  },
+  {
+   "name": "brain-gate-1225-nobasket",
+   "lane": "slow",
+   "priority": 9,
+   "own_clone": "long",
+   "repo": "hangseokemail-spec.github.io",
+   "where": "server",
+   "once": "2026-12-25T20:28",
+   "once_until": "2026-12-25T23:30",
+   "nice": 10,
+   "mem_mb": 150,
+   "mem_src": "추정(밤 재생 하나 90MB + 여유)",
+   "timeout_min": 14,
+   "cmd": [
+    "mkdir -p core/b/results/2026-12-25 && export LEDGER_DIR=\"$RUNNER_TMP/ledger\" && (timeout 11m python3 core/thesis/gate_backtest.py run --cfg nobasket --step 6 --out core/b/results/2026-12-25/brain-gate-nobasket.json > core/b/results/2026-12-25/brain-gate-nobasket.log 2>&1 || true)"
+   ],
+   "commit": {
+    "paths": [
+     "core/b/results/2026-12-25"
+    ],
+    "message": "뇌 굳는 문턱 nobasket 지난 자료 견주기 {kst_hm}(서버 — 편지 a-takeover 20261225-1054)"
+   },
+   "checkouts": [
+    {
+     "repo": "seoks-ledger",
+     "link": "{tmp}/ledger",
+     "own": "long"
+    }
+   ],
+   "note": "a-takeover 12/25 19:35: 한 작업으로 넷을 돌리면 set -e라 첫 timeout(124)에 전체가 끝나고 커밋도 안 됨 → cfg마다 따로, || true, 11분(중간 저장 5회마다). 표는 클라우드에서 report."
+  },
   {
    "name": "prices-swap-test",
    "lane": "signal",

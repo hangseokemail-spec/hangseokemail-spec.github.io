@@ -21,6 +21,8 @@ BOX = {'finance': '금융팀', 'finance-apps': '금융팀', 'hq': '전략실'}  
 # 금융 앱과 상관없거나 일감이 오간 자취뿐인 커밋
 SKIP = re.compile(r'^(Merge|합침|B 실행기|B 결과|B 끝|계정 B|편지|전략실 편지|깨움|선점|노선도 다시 만들기|등록:|끝난 장부|이어받기|작업실|매일 윤문)|구구탑|우르릉|헌터|블록팡|오목|칠교|팔도|탐정|몽글|비트 팡|종이비행|게임|앨범|여행|점괘|Nova|꼬옥|디자인팀|수업|책방|README')
 OTHER = re.compile(SKIP.pattern.split(')|', 1)[1] + r'|디자인|캐릭터|만화|발표|도시락|가족|학교|생기부|면접|작업실|정원|gemchat|game|gugutop|mongle|travel|album|kids|design')
+# 이 낱말이 제목이나 보낸 곳에 있으면 다른 일과 섞여 있어도 싣는다. watch.py의 WORDS와 같아야 한다(다르면 여기서는 거르고 점검은 빠짐으로 세어 끝나지 않는다. 12/25 20:14)
+FIN = re.compile('자산관리사|계좌|추천 ?포트|석스 ?콜|저울|시장 ?국면|리포트|레이더|TOP ?100|구루|석코노미|타점|차트|ETF|풍향계|대세|협의체|브리프|장기기억|매크로|노선도|시세|주가|금융|어닝')
 APP = [('acct', '자산관리사|계좌|약정|노후'), ('ports', '추천 ?포트|포트 v2|석스포트'), ('future', '매크로 뷰|큰 뷰|큰 그림|미래|침투율|변화에서 돈'), ('pb', '석스 ?콜|pb-'), ('fund', '저울|fund-'),
        ('regime', '시장 ?국면'), ('research', '글로벌 리서치|리포트|하루 1장'), ('radar', '레이더'), ('top100', 'TOP ?100'), ('guru', '구루|13F'), ('seoko', '석코노미'), ('ta', '타점'), ('chart', '차트 시그널|Picker|차트 계산'),
        ('etf', 'ETF'), ('wind', '풍향계|현황판'), ('stance', '대세|협의체'), ('criteria', '판단 기준'), ('alert', '매수·매도 알림|매매 알림'), ('brief', '브리프'), ('mem', '장기기억|뇌 기억'), ('evo', '진화|겨루기|자연선택|채점'),
@@ -38,6 +40,12 @@ def app_of(t):
 
 def sort_of(t, d='로직'):
     return next((k for k, r in SORT if re.search(r, t)), d)
+
+
+def other(what, by):
+    """전략실 편지가 금융이 아닌 것이 분명한가"""
+    t = '%s %s' % (what or '', by or '')
+    return bool(not app_of(what or '') and OTHER.search(t) and not FIN.search(t))
 
 
 def head_of(p):
@@ -153,14 +161,14 @@ def collect(hub, ledger, repos, st, hist, now):
     # 편지. 금융이 아닌 것이 분명할 때만 빼고, 모르겠으면 싣는다
     for key, at, box, what, who, rush in letters(hub):
         i = app_of(what)
-        if box == 'hq' and not i and OTHER.search(what + ' ' + who):
+        if box == 'hq' and other(what, who):
             leave(key, '금융이 아닌 일')
             continue
         add(key, min(at or at0, at0), '보고', i or BOX[box], what, None, who or None, None, rush.startswith('즉시'))
 
     # 따로 도는 점검이 찾아 준 것
     for r in load_late(ledger):
-        if r['key'].startswith('m|hq/') and not app_of(r.get('what') or '') and OTHER.search('%s %s' % (r.get('what'), r.get('by') or '')):
+        if r['key'].startswith('m|hq/') and other(r.get('what'), r.get('by')):
             leave(r['key'], '금융이 아닌 일')
             continue
         add(r['key'], r.get('at') or at0, r.get('kind') if r.get('kind') in KINDS else sort_of(r.get('what') or ''), r.get('id') or app_of(r.get('what') or '') or '금융팀', r.get('what'), None, r.get('by'), None, bool(r.get('big')))
