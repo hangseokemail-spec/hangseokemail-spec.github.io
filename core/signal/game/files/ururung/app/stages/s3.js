@@ -1,7 +1,7 @@
 // 3번 스테이지 「불가마 대장간」: 쇳물이 흐르는 돌길 → 도깨비 대장간 안 → 쇠먹이의 화덕. 불똥이를 쳐서 폭탄으로 쓴다
 import * as THREE from 'three';
-import {G,X,V,rnd,clamp,dirTo,fwd,angd} from '../state.js';import {S} from '../sound.js';import {ST,cx,hw,lim} from '../level.js';import {say,shout,num,boom,hurt,shake} from '../combat.js';import {Mob,reg,aiming} from '../mobs.js';import {hop} from '../brains.js';
-import {EMBER,RUSH,flame,fireReset} from './s3fire.js';import {merge} from './s2ice.js';import {zoned,breath,geyser} from './zones.js';import {more} from './more.js';import * as P from './props.js';import {Boss} from './s3boss.js';
+import {DIFF,G,X,V,rnd,clamp,dirTo,fwd,angd} from '../state.js';import {S} from '../sound.js';import {ST,cx,hw,lim} from '../level.js';import {say,shout,num,boom,hurt,shake} from '../combat.js';import {Mob,reg,aiming} from '../mobs.js';import {hop} from '../brains.js';
+import {EMBER,RUSH,flame,fireReset} from './s3fire.js';import {merge} from './s2ice.js';import {zoned,breath,geyser,halt} from './zones.js';import {more} from './more.js';import * as P from './props.js';import {Boss} from './s3boss.js';
 reg('ember',EMBER);reg('rush',RUSH);
 // 등이 무쇠라 단단하다. 띄우거나 불똥이로 터뜨리면 발라당 뒤집힌다
 const turnOver=m=>{m.flip=m.open=2.6;m.unwarn();m.st='go';m.t=.6;S.crack();num(V(m.pos.x,2.2,m.pos.z),'발라당!','#ffe36b',1.3);X.fx.rocks(m.pos,8,'#8f97a8',6,.18)};
@@ -17,7 +17,7 @@ reg('mole',{m:'mole',hp:50,tint:'#ffffff',cr:[.24,.24,.7,-.14],take(m,d){if(m.un
 reg('pot',{m:'pot',hp:165,tint:'#ffffff',heavy:1,cr:[.26,-.26,.52,-.2],
  think(m,dt,d,a){if(m.st=='go'){m.yaw+=angd(a,m.yaw)*Math.min(1,dt*4);if(d>5)m.v.lerp(fwd(a,2.2),Math.min(1,dt*5));if(m.t<=0&&d<7&&aiming()<Math.min(3,ST.cap)){m.st='aim';m.t=1.1;m.dir=a;m.w=X.fx.warn('line',m.pos.clone(),a,2,6,1.1);S.warn()}}
   else if(m.st=='aim'){m.yaw=m.dir;m.pitch=-.25*(1-m.t/1.1);m.sqv+=dt*8;if(m.t<=0){m.w=null;m.st='pour';m.t=.36;m.n=0;m.pitch=.42;S.fire(1)}}
-  else{const n=Math.min(3,Math.ceil((.36-m.t)/.102));while(m.n<n){const c=m.pos.clone().add(fwd(m.dir,1.4+m.n*1.9));flame(c,1.4);if(c.distanceTo(X.me.pos)<1.35)hurt(m.pos);m.n++}if(m.t<=0){m.pitch=0;m.st='go';m.t=rnd(1.7,2.2);m.open=1.2}}}});
+  else{const n=Math.min(3,Math.ceil((.36-m.t)/.102));while(m.n<n){const c=m.pos.clone().add(fwd(m.dir,1.4+m.n*1.9));flame(c,1.4);if(c.distanceTo(X.me.pos)<1.35)hurt(m.pos);m.n++}if(m.t<=0){m.pitch=0;m.st='go';m.t=rnd(1.7,2.2);m.open=1.2}}},tick:m=>halt(m)});
 const HAM=[66.5,71.5,76.5,81.5],RUN=[111,122];let rT=0,rN=0;
 const iron=new THREE.MeshLambertMaterial({color:0x6f7a92,flatShading:true}),dark=new THREE.MeshLambertMaterial({color:0x3f3a48,flatShading:true}),hot=new THREE.MeshLambertMaterial({color:0xffb35a,emissive:0xff5a1a,emissiveIntensity:.9});
 const box=(w,h,d,x,y,z)=>new THREE.BoxGeometry(w,h,d).translate(x,y,z);
@@ -32,13 +32,13 @@ export default zoned({no:3,name:'불가마 대장간',bgm:'bgm3',files:['ember',
   fl:{tex:'lava',tint:0xffb090,cover:.42},waves:[[['ember',7,.85,'blob']],[['ember',4,.85,'front'],['mole',3,.95,'back']],[['mole',4,.95,'sides'],['beetle',1,1.1,'back'],['ember',4,.85,'ring']]],
   haz:[['fall',{gap:5.5,look:P.lavarock,r:1.35,T:1.2,col:'#ff8a4a'}]]},
  {a:46,b:62,w:5.8,n:'무쇠 언덕',
-  fl:{tex:'sand',tint:0x9a8f9c,cover:.62},md:{top:0x2a2a48,mid:0x6a5a70,bot:0xd8a080,fog:0x6a5668,sun:0xffe8d0,si:3.2,hs:0xd0d0ff,hg:0x8a7a80},waves:[[['beetle',3,1.1,'front'],['ember',4,.85,'back']],[['ram',2,1.2,'back'],['ember',5,.85,'front']],[['ram',2,1.2,'sides'],['beetle',2,1.1,'back'],['ember',4,.85,'front']]],
+  fl:{tex:'sand',tint:new THREE.Color(.3,.5,1.1),cover:.75},md:{top:0x2a2a48,mid:0x6a5a70,bot:0xd8a080,fog:0x6a5668,sun:0xffe8d0,si:3.2,hs:0xd0d0ff,hg:0x8a7a80},waves:[[['beetle',3,1.1,'front'],['ember',4,.85,'back']],[['ram',2,1.2,'back'],['ember',5,.85,'front']],[['ram',2,1.2,'sides'],['beetle',2,1.1,'back'],['ember',4,.85,'front']]],
   hard:[[['ram',2,1.2,'back'],['beetle',2,1.1,'front'],['ember',3,.85,'blob']],[['mole',4,.95,'sides'],['ram',2,1.2,'back']],[['ram',3,1.2,'ring'],['beetle',2,1.1,'back'],['ember',4,.85,'front']]],
   haz:[['roll',{gap:5.5,look:P.ironball,w:1.7,sp:9,T:1.15,from:'front',len:16,col:'#8f97a8'}]],gift:1},
  {a:93,b:108,w:6,n:'도깨비 대장간',
   fl:{tex:'jade',tint:0x7888a0,cover:.72},md:{top:0x14100c,mid:0x3a2414,bot:0x6a4420,fog:0x40281a,sun:0xfff0d8,si:2.7,hs:0xc8d0e8,hg:0x9a7a50},waves:[[['pot',2,1.5,'back'],['ember',4,.85,'front']],[['bomber',4,.95,'back'],['ember',5,.85,'front']],[['pot',1,1.5,'blob'],['bomber',3,.95,'back'],['ember',4,.85,'sides']]],
   hard:[[['pot',2,1.5,'sides'],['bomber',2,.95,'back']],[['bomber',5,.95,'ring'],['ember',5,.85,'front']],[['pot',2,1.5,'sides'],['bomber',3,.95,'back'],['ember',4,.85,'front']]],
-  haz:[[breath({mouth:P.stovemouth,w:1.9,len:7.5}),{gap:5}]]},
+  haz:[[breath({mouth:P.stovemouth,mode:'cross',at:[[.18,-1],[.5,1],[.82,-1]],w:1.9}),{gap:5}]]},
  {a:127,b:143,w:6,n:'큰 화덕 앞',
   fl:{tex:'lava',tint:0xb87888,cover:.8},md:{top:0x1a0408,mid:0x4a0c10,bot:0x9a2414,fog:0x4c1014,sun:0xffd0c0,si:2.3,hs:0xe0a0b8,hg:0xa04038},waves:[[['mole',5,.95,'ring'],['beetle',2,1.1,'back']],[['ram',3,1.2,'back'],['mole',3,.95,'front']],[['pot',1,1.55,'back'],['ram',2,1.2,'sides'],['beetle',2,1.1,'front'],['ember',4,.85,'blob']]],
   hard:[[['mole',4,.95,'ring'],['ram',2,1.2,'back']],[['ram',3,1.2,'back'],['bomber',3,.95,'sides']],[['pot',2,1.55,'back'],['ram',2,1.2,'sides'],['bomber',2,.95,'ring'],['ember',4,.85,'front']]],
@@ -61,7 +61,7 @@ export default zoned({no:3,name:'불가마 대장간',bgm:'bgm3',files:['ember',
  reset(){fireReset();rT=.3;rN=0;for(const h of this.hm){h.m.position.y=2.7;h.w=0}},
  enter(i){if(i==0)say('불똥이를 치면 날아가서 펑! 몬스터 쪽으로 쳐요',3.2);if(i==1)say('무쇠 등은 띄우거나 터뜨려서 뒤집어요',2.8)},
  // 망치는 네 박마다 번갈아 내려온다
- upd(dt){const me=X.me;for(const[i,h]of this.hm.entries()){const d=Math.abs(me.pos.z-h.p.z);if(d>22){h.m.position.y=2.7;continue}const T=1.632,q=(G.t+i*.408)%T,y=q<.9?2.7*Math.min(1,q/.55):q<1.06?2.7*(1-((q-.9)/.16)**2):0;if(q<h.q){h.w=0}h.q=q;if(!h.w&&q>.1&&q<.4&&d<16){h.w=1;X.fx.warn('line',h.p.clone().add(V(0,0,1.35)),Math.PI,3,2.7,1.06-q)}if(q>=1.06&&h.w==1){h.w=2;const n=d<9;if(n){S.slam(1);shake(d<5?.35:.15)}X.fx.dust(h.p,14,1.6);X.fx.ring(h.p,2.4,'#ffd08a',.3);X.fx.rocks(h.p,6,'#9a8f86',5,.18);if(Math.abs(me.pos.x-h.p.x)<1.75&&d<1.55)hurt(h.p);for(const f of X.foes)if(f.on&&Math.abs(f.pos.x-h.p.x)<1.6&&Math.abs(f.pos.z-h.p.z)<1.4)f.take(40,0,3,8)}h.m.position.y=y;h.m.visible=h.p.z<me.pos.z+(y>1?.2:3); // 영웅과 카메라 사이로 온 것은 숨긴다
+ upd(dt){const me=X.me;this.hc=(this.hc||0)+dt*G.foeT*DIFF[G.df].slow;for(const[i,h]of this.hm.entries()){const d=Math.abs(me.pos.z-h.p.z);if(d>22){h.m.position.y=2.7;continue}const T=1.632,q=(this.hc+i*.408)%T,y=q<.9?2.7*Math.min(1,q/.55):q<1.06?2.7*(1-((q-.9)/.16)**2):0;if(q<h.q){h.w=0}h.q=q;if(!h.w&&q>.1&&q<.4&&d<16){h.w=1;X.fx.warn('line',h.p.clone().add(V(0,0,1.35)),Math.PI,3,2.7,1.06-q)}if(q>=1.06&&h.w==1){h.w=2;const n=d<9;if(n){S.slam(1);shake(d<5?.35:.15)}X.fx.dust(h.p,14,1.6);X.fx.ring(h.p,2.4,'#ffd08a',.3);X.fx.rocks(h.p,6,'#9a8f86',5,.18);if(Math.abs(me.pos.x-h.p.x)<1.75&&d<1.55)hurt(h.p);for(const f of X.foes)if(f.on&&Math.abs(f.pos.x-h.p.x)<1.6&&Math.abs(f.pos.z-h.p.z)<1.4)f.take(40,0,3,8)}h.m.position.y=y;h.m.visible=h.p.z<me.pos.z+(y>1?.2:3); // 영웅과 카메라 사이로 온 것은 숨긴다
    // 내려와 있는 망치는 지나갈 수 없다
    if(y<1.4&&me.st!='skill'&&me.st!='ult'){const dx=me.pos.x-h.p.x,dz=me.pos.z-h.p.z;if(Math.abs(dx)<1.9&&Math.abs(dz)<1.65){if(1.9-Math.abs(dx)<1.65-Math.abs(dz))me.pos.x=h.p.x+Math.sign(dx||-h.s)*1.9;else me.pos.z=h.p.z+Math.sign(dz||1)*1.65}}}},
  warm(){flame(V(0,0,-6))},
