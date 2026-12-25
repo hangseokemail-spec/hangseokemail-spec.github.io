@@ -171,6 +171,17 @@ def test_reread():
     assert '낮추기' not in checks(go(hub, L, lambda *a: ai.q.append(1) or '[]', match=False)['pb']) and ai.q
 
 
+def test_bad_fact_does_not_expire():
+    """확인된 악재는 기간이 지나도 새 분기가 오기 전에는 AI의 '끝남'으로 지워지지 않는다"""
+    s, end = story(1, ['AAA']), AI({'check': '끝남'}, {'check': '끝남'})
+    for now in ('2027-01-25T09:00:00+09:00', '2027-04-26T09:00:00+09:00'):          # 석스 콜 31일 뒤, 저울 121일 뒤
+        hub, L = setup([s])
+        out = go(hub, L, end, now)
+        assert checks(out['pb']) == ['확인 중'] and checks(out['fund']) == ['확인 중'], (now, out)
+    edit(f'{hub}/fund/index.json', lambda d: d['rows'][0].update(end='2026-12-31'))
+    assert not checks(go(hub, L, end, now)['fund'])
+
+
 def test_withdraw():
     ai = AI(LOW, SHAKE)
     for f in (lambda d: d['stories'][0].update(cancel=True, rev=2), lambda d: d['stories'][0].update(on=['BBB']), lambda d: d['stories'].clear()):
