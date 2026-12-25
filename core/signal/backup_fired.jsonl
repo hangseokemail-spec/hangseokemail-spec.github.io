@@ -384,3 +384,4 @@
 {"rel": "core/signal/hq/inbox/20261225-1257-a-takeover-구구탑-3D-셋째-판-답-재촉.md", "at": "2026-12-25T17:27:16+09:00", "app": "hq", "status": "fired", "http": 200}
 {"rel": "core/b/inbox/20261225-1537-A한도-command-pickup.md", "at": "2026-12-25T17:27:16+09:00", "app": "b", "status": "fired", "http": 200}
 {"rel": "core/b/inbox/20261225-1737-글로벌리포트-깊이읽기.md", "at": "2026-12-25T17:41:41+09:00", "app": "b", "status": "fired", "http": 200}
+{"rel": "core/b/inbox/20261225-1741-A한도-vooy-send.md", "at": "2026-12-25T17:47:10+09:00", "app": "b", "status": "fired", "http": 200}
