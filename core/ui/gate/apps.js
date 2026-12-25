@@ -43,6 +43,12 @@ module.exports = {
     menu: 'header nav a',
     pages: J => ['/', '/#future', '/#market', '/#company', '/#chart', ...pick(J('board.json').rows, r => r.buy.a, 'n', 'px').map(t => '/#' + t)],
   },
+  // 자산관리사 시안: 로그인 뒤 화면이라 --dir로 본다. 묶은 폴더는 비공개 장부 wealth/council/20261225-화면시안
+  wealth: {
+    name: '자산관리사 시안', private: 1, own: [], uses: [],
+    menu: '#tabs button',
+    pages: () => ['today', 'account-a1', 'advice-a1', 'advice-a2', 'goal', 'score'].map(h => '/#' + h),
+  },
   // 석코노미 새 화면: 새 호가 토요일 대기판에만 있어 배포 문이 아니라 --dir로 본다. 폴더 만드는 법은 비공개 장부 seokonomy/n3-fix/layout/gate.sh
   seokonomy: {
     name: '석코노미', private: 1, own: [], uses: [],
