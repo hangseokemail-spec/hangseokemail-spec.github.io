@@ -211,7 +211,7 @@ def pbrank(hub, today, shut):
     n = max([(r.get('versus') or {}).get('blocks', 0) for r in rows] or [0])
     if not rows:
         return []
-    return [{'name': f'펀더멘털과 타점을 섞는 비율 {len(rows)}가지', 'state': '실전에서 겨루는 중', 'new': True, 'done': n, 'need': 4, 'say': '아직 결과 없음' if not n else f"{sum((r.get('versus') or {}).get('r60', 0) > 0 for r in rows)}가지가 지금보다 나음",
+    return [{'name': f'순위를 세우는 방법 {len(rows)}가지', 'state': '실전에서 겨루는 중', 'new': True, 'done': n, 'need': 4, 'say': '아직 결과 없음' if not n else f"{sum((r.get('versus') or {}).get('r60', 0) > 0 for r in rows)}가지가 지금보다 나음",
              'next': sunday(max(today, ahead(p.get('since') or today, 240, shut))), 'what': '바꿀 수 있는 첫날'}]
 
 
