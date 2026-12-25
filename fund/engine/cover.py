@@ -11,28 +11,50 @@ import collect, pool
 D = dt.date.fromisoformat
 OUT = pool.EXTRA + '/_cover.json'
 X = '{http://www.xbrl.org/2003/instance}'
-DIL, BAS = ('WeightedAverageNumberOfDilutedSharesOutstanding', 'WeightedAverageNumberOfShareOutstandingBasicAndDiluted'), ('WeightedAverageNumberOfSharesOutstandingBasic', 'WeightedAverageNumberOfShareOutstandingBasicAndDiluted')
+DIL = ('WeightedAverageNumberOfDilutedSharesOutstanding', 'WeightedAverageNumberOfShareOutstandingBasicAndDiluted', 'WeightedAverageNumberOfCommonAndCommonEquivalentSharesOutstanding')
+BAS = ('WeightedAverageNumberOfSharesOutstandingBasic', 'WeightedAverageNumberOfShareOutstandingBasicAndDiluted', 'WeightedAverageNumberOfSharesIssuedBasic')   # 뒤의 이름은 아서 J. 갤러거와 시그나가 쓴다
 BAL, TRE = ('CommonStockSharesOutstanding',), ('TreasuryStockCommonShares', 'TreasuryStockShares')   # 재무상태표의 유통 주식 수, 회사가 되사서 들고 있는 주식 수
 LEGAL = ('StatementClassOfStockAxis', 'ClassOfStockAxis')
 _M = {}
 
+FIX = {t: x for t, x in json.load(open(H + '/cover_fix.json')).items() if t != '_'}
+
+def mend(T):
+    """원문으로 확인한 값(cover_fix.json)을 덮어쓴다. 바로 그 보고서에서 읽은 값에만 쓰고, 새 보고서를 읽은 뒤에는 쓰지 않는다."""
+    for t, x in FIX.items():
+        if T.get(t, {}).get('filed') == x['filed']: T[t] = T[t] | {k: x[k] for k in ('out', 'basic', 'dil') if k in x}
+    return T
+
+def raw():
+    """보고서에서 읽은 그대로의 표. 바로잡은 값을 여기에 섞으면 다음 보고서가 그 비율을 물려받으므로 따로 둔다."""
+    if 'raw' not in _M:
+        try: _M['raw'] = json.load(open(OUT))['t']
+        except FileNotFoundError: _M['raw'] = {}
+    return _M['raw']
+
 def data():
-    if 't' not in _M:
-        try: _M['t'] = json.load(open(OUT))['t']
-        except FileNotFoundError: _M['t'] = {}
+    if 't' not in _M: _M['t'] = mend(dict(raw()))
     return _M['t']
 
 def days(a, b): return (D(b) - D(a)).days
+
+def _sum(part):
+    """종류별 주식 수를 더한다. 끝자리까지 같은 수는 한 종류를 두 이름으로 적은 것이라 한 번만 센다.
+    가장 큰 수가 나머지의 합과 같으면 합계 줄이 섞인 것인데(블랙록: 보통주, 바꿀 권리가 있는 자회사 지분, 합계), 무엇을 써야 하는지는 회사마다 달라 읽지 않고 None을 돌려준다. 사람이 cover_fix.json에 적는다."""
+    v = set(part.values()); top = max(v, default=0)
+    if len(v) > 2 and top > 1e6 and abs(top - (sum(v) - top)) <= 1e-4 * top and top % 1000: return None
+    return sum(v)
 
 def pick(F, d_from=None):
     """F = {항목: [(시작, 끝, 값, 종류)]} → {end, d, out, basic, dil, yr(한 해 평균이면 1)}. 종류가 나뉜 값은 표지는 더하고, 희석은 전환을 이미 넣은 가장 큰 종류를 쓴다."""
     o = {}; S = F.get('shares', [])
     if S:
-        d = max(x[1] for x in S); L = [x for x in S if x[1] == d]; whole = [x[2] for x in L if not x[3]]; part = {x[3]: x[2] for x in L if x[3]}
-        o.update(d=d, out=max(whole + [sum(set(part.values()))]))   # 끝자리까지 같은 수는 한 종류를 두 이름으로 적은 것(블랙록)
+        d = max(x[1] for x in S); L = [x for x in S if x[1] == d]; whole = [x[2] for x in L if not x[3]]; part = {x[3]: x[2] for x in L if x[3] and 'Preferred' not in x[3]}   # 우선주는 보통주가 아니다(에이리스)
+        s = _sum(part)
+        if s is not None: o.update(d=d, out=max(whole + [s]))
     one = lambda L, e, f: (lambda w, p: max(w) if w else f(p.values()) if p else None)([x[2] for x in L if x[1] == e and not x[3]], {x[3]: x[2] for x in L if x[1] == e and x[3]})
-    for lo, hi, y in ((75, 105, 0), (350, 380, 1)):   # 분기 평균이 먼저, 연간 보고서처럼 분기 평균이 없으면 그 보고서의 한 해 평균. 주당순이익의 비율은 이익 쪽 숫자가 달라 틀리므로 쓰지 않는다(씨티: 비율로는 1.018, 실제 1.021)
-        b, l = ([x for t in k for x in F.get(t, []) if x[0] and lo <= days(x[0], x[1]) <= hi and x[2]] for k in (BAS, DIL))
+    for lo, hi, y in ((75, 118, 0), (350, 380, 1)):   # 분기 평균이 먼저, 연간 보고서처럼 분기 평균이 없으면 그 보고서의 한 해 평균. 크로거의 1분기는 16주다. 주당순이익의 비율은 이익 쪽 숫자가 달라 틀리므로 쓰지 않는다(씨티: 비율로는 1.018, 실제 1.021)
+        b, l = (next((v for t in k if (v := [x for x in F.get(t, []) if x[0] and lo <= days(x[0], x[1]) <= hi and x[2]])), []) for k in (BAS, DIL))   # 앞의 이름이 있으면 그것만 쓴다
         if l and b:
             e = max(x[1] for x in l); B, L = one(b, e, sum), one(l, e, max)
             if B and L: o.update(end=e, basic=B, dil=L, **(dict(yr=1) if y else {})); break
@@ -69,10 +91,10 @@ def bulk(j):
     f = max(x[3] for x in S); n = {'dei:shares': 'shares'}; o = pick({n.get(k, k): [(x[0], x[1], x[2], '') for x in F.get(k, []) if x[3] == f] for k in ('dei:shares',) + DIL + BAS})
     return dict(o, filed=f, src='bulk') if o.get('out') else None
 
-def save(T): json.dump(dict(updated=dt.datetime.now(dt.timezone.utc).isoformat(timespec='seconds'), t=dict(sorted(T.items()))), open(OUT, 'w'), separators=(',', ':')); _M['t'] = T
+def save(T): json.dump(dict(updated=dt.datetime.now(dt.timezone.utc).isoformat(timespec='seconds'), t=dict(sorted(T.items()))), open(OUT, 'w'), separators=(',', ':')); _M['raw'] = T; _M['t'] = mend(dict(T))
 
 def seed(d):
-    T = dict(data())
+    T = dict(raw())
     for p in glob.glob(d + '/*.json.gz'):
         t = os.path.basename(p)[:-8]; x = bulk(json.load(gzip.open(p)))
         if T.get(t, {}).get('src') in ('hand', 'filing') and x and x['filed'] <= T[t]['filed']: continue   # 원본에서 읽은 값이 묶음 자료보다 낫다
@@ -82,14 +104,15 @@ def seed(d):
 def update(limit=120, seconds=420, fetch=None):
     """새 보고서가 나왔을 법한 회사부터. 받지 못한 회사는 옛 값을 그대로 두고, 묵은 값은 engine.shares_now가 쓰지 않는다."""
     sys.path.insert(0, pool.HUB + '/stock/tools'); import fetch_fund as ff
-    fetch = fetch or ff.get_archive; T = dict(data()); today = dt.date.today(); t0 = time.time(); ok, err = 0, []
+    fetch = fetch or ff.get_archive; T = dict(raw()); today = dt.date.today(); t0 = time.time(); ok, err = 0, []
     names = sorted(set((pool.sets() or {}).get('sp500', [])) & (set(pool.fund()['t']) | set(pool.extra())))
     age = lambda t: (T.get(t, {}).get('src') == 'filing', T.get(t, {}).get('tried', ''), T.get(t, {}).get('filed', ''))
     due = [t for t in names if T.get(t, {}).get('src') != 'filing' or not T[t].get('v') or (today - D(T[t]['filed'])).days >= 70]
     due = sorted((t for t in due if (T.get(t, {}).get('src') == 'filing' and not T[t].get('v')) or T.get(t, {}).get('tried', '') < (today - dt.timedelta(days=2)).isoformat()), key=age)[:limit]
     ids = None
     for t in due:
-        if time.time() - t0 > seconds or ff.NO_ARCHIVE: break
+        if ff.NO_ARCHIVE: err.append('SEC 원본 받기가 막혀 여기서 멈춤'); break
+        if time.time() - t0 > seconds: break
         try:
             if ids is None: ids = {v['ticker'].upper().replace('.', '-'): v['cik_str'] for v in collect.get('https://www.sec.gov/files/company_tickers.json').values()}
             cik = ids[t]; r = (collect.get(f'https://data.sec.gov/submissions/CIK{int(cik):010d}.json') or {}).get('filings', {}).get('recent', {})

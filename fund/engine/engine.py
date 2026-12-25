@@ -3,7 +3,7 @@
 쓰는 재료: 분기 재무(SEC 공시), 어닝콜에서 회사가 한 말(원문 대조를 마친 카드), 주가(지금 값을 재는 데만).
 쓰지 않는 것: 차트, 수급, 심리, 매크로, 증권사 의견, 언어모델의 짐작.
 """
-import bisect, datetime as dt, json, math, os, pickle, statistics as st, sys
+import bisect, datetime as dt, hashlib, json, math, os, pickle, statistics as st, sys
 import cover, eight, guide, model, pool, reguide
 from model import clip, q
 from panel import ttm, yago
@@ -35,8 +35,8 @@ def josa(w, a, b):
 
 
 def library():
-    """닮은 사례 자료. 재무 파일이 바뀌면 다시 만든다."""
-    src = pool.HUB + '/stock/data/fund/US_STOCK.json'; key = f'{os.path.getsize(src)}-{pool.fund().get("updated")}-{model.VERSION}'; p = CACHE + '/library.pkl'
+    """닮은 사례 자료. 재무 파일이나 바로잡은 칸(fix.json)이 바뀌면 다시 만든다. 바로잡은 칸을 빼면 컴퓨터마다 옛 사례로 다른 답을 낸다."""
+    src = pool.HUB + '/stock/data/fund/US_STOCK.json'; key = f'{model.VERSION}-' + hashlib.md5(open(src, 'rb').read() + json.dumps(pool.FIX, sort_keys=True).encode()).hexdigest(); p = CACHE + '/library.pkl'
     try:
         with open(p, 'rb') as f: k, L = pickle.load(f)
         if k == key: return L
@@ -127,9 +127,10 @@ def quality(R, i, f, note=None):
     return ch, dm, fcf
 
 
-def mixed(R, i):
+def mixed(R, i, t=None):
     """매출 기준이 섞여 성장률을 견줄 수 없으면 그 까닭. 최근 여덟 분기(올해 넷 + 작년 넷)가 모두 같은 기준이어야 한다."""
     W = R[max(0, i - 7):i + 1]; new = sum(not r.get('old') for r in W)
+    if pool.REV_OK.get(t, R[i]['end']) < R[i]['end']: return '새 분기의 매출이 공시된 총매출과 같은지 원문과 맞춰 볼 때까지 판정을 보류합니다'   # 자료에 고객 계약 매출만 들어오는 회사
     if any(r.get('mix') for r in W): return '다시 공시한 연간 매출과 처음 공시한 분기 매출의 기준이 달라 분기 매출을 계산할 수 없습니다. 같은 기준의 숫자가 나올 때까지 판정을 보류합니다'
     if new < len(W): return f'사업 분리 등으로 매출 기준이 바뀌었는데, 새 기준으로 나온 분기가 최근 여덟 분기 가운데 {new}개뿐입니다. 여덟 분기가 모두 같은 기준이 될 때까지 판정을 보류합니다'
     a, b = yago(R, i, 'rev'), yago(R, i - 1, 'rev')
@@ -142,6 +143,8 @@ def series(R, f):
                  ttm=ttm(R, k, 'rev'), ttmm=(ttm(R, k, f['use']) / ttm(R, k, 'rev')) if ttm(R, k, f['use']) is not None and ttm(R, k, 'rev') else None) for k, r in enumerate(R)]
 
 
+STOPPED = {t: x for t, x in json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'hold.json'))).items() if t != '_'}   # 원문으로 확인한 자료 문제로 답을 멈춘 회사
+ACQ = {t: x for t, x in json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'acquired.json'))).items() if t != '_'}   # 최근에 다른 회사를 인수한 회사
 LISTED = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'listed.json')))   # 상장한 지 얼마 안 된 회사. 화면은 listed.py
 MOAT = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'moat.json')))['t']
 RECHECK = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'recheck.json')))   # 나빠졌다는 숫자를 공시로 확인한 결과
@@ -174,13 +177,22 @@ def analyze(t, asof=None, price=None, lib=None):
             o = _analyze(t, asof, price, lib, stop=True)
             return o | dict(kind='hold', status='partial', reason='사업 분리 등으로 매출 기준이 바뀌었습니다. 이전 기준의 이익률을 포함하느냐 제외하느냐에 따라 판정이 달라져 판정을 보류합니다')
     hold = lambda why: _analyze(t, asof, price, lib, stop=True) | dict(kind='hold', status='partial', reason=why, sh_hold=1)
+    if not asof and t in STOPPED and o.get('entry'): return hold(STOPPED[t])
+    a = None if asof else ACQ.get(t)
+    if a and o.get('entry') and o['kind'] == 'normal' and (D(o['end']) - D(a['date'])).days < 640:   # 산 매출은 한 해 뒤 분기 비교에서, 두 해 뒤 네 분기 비교에서 빠진다
+        if a.get('organic') is not None and a['end'] == o['end']:
+            o = _analyze(t, asof, price, lib, org=a['organic'], miss=a['miss'])
+            if o.get('entry'): o['acq'] = a; next(c for c in o['checks'] if c['id'] == 'growth')['text'] += f". {a['what']} 인수로 붙은 매출을 빼면 {a['organic'] * 100:+.0f}%이고, 앞으로의 성장은 이 숫자로 계산했습니다"
+        else:
+            c = _analyze(t, asof, price, lib, org=0)
+            if c.get('entry') != o['entry'] or (c['er'] >= BUY) != (o['er'] >= BUY): return hold(f"{a['what']} 인수로 붙은 매출이 성장률에 섞여 있고, 이것을 빼면 판정이 달라질 수 있습니다. 인수를 뺀 성장률을 확인할 때까지 판정을 보류합니다")
     if o.get('sh_why') and o.get('entry'): return hold(o['sh_why'] + '. 확인할 때까지 판정을 보류합니다')
     if o.get('sh_guess') and o.get('entry'):   # 공시 첫 장을 아직 못 읽은 회사: 주식 수가 10% 틀려도 답이 같을 때만 낸다
-        if any(_analyze(t, asof, price, lib, sh_x=x).get('entry') != o['entry'] for x in (.9, 1.1)): return hold('공시 첫 장의 주식 수를 아직 읽지 못했고, 주식 수가 10% 다르면 판정이 달라집니다. 읽을 때까지 판정을 보류합니다')
+        if any(_analyze(t, asof, price, lib, sh_x=x, **(dict(org=o['acq']['organic'], miss=o['acq']['miss']) if o.get('acq') else {})).get('entry') != o['entry'] for x in (.9, 1.1)): return hold('공시 첫 장의 주식 수를 아직 읽지 못했고, 주식 수가 10% 다르면 판정이 달라집니다. 읽을 때까지 판정을 보류합니다')
     return o
 
 
-def _analyze(t, asof=None, price=None, lib=None, cut=False, stop=False, sh_x=1):
+def _analyze(t, asof=None, price=None, lib=None, cut=False, stop=False, sh_x=1, org=None, miss=0):
     t = t.upper().replace('.', '-'); today = asof or dt.date.today().isoformat(); pr = pool.profile().get(t) or {}; name = NAMES['name'].get(t) or pr.get('name_ko') or pr.get('name') or t; what = pr.get('what_ko') or pr.get('industry_ko') or pr.get('industry')
     o = dict(t=t, name=name, name_en=pr.get('name'), what=NAMES['what'].get(what, what), desc=pr.get('desc_ko'), sector=pr.get('sector'), asof=today, rules=RULES, model=model.VERSION)
     if asof and t in pool.extra(): return o | dict(status='unsupported', reason='이 회사는 지금 시점의 판정만 합니다. 지난 날짜의 자료는 따로 남기지 않았습니다')
@@ -203,14 +215,14 @@ def _analyze(t, asof=None, price=None, lib=None, cut=False, stop=False, sh_x=1):
     q1, yb = R[i - 1]['rev'], yago(R, i, 'rev')
     if q1 and yb and r['rev'] < .72 * q1 and r['rev'] < .72 * yb: return o | dict(kind='split', status='partial', reason='최근 분기 매출이 갑자기 3분의 1 가까이 줄었습니다. 사업을 분리한 것으로 보여, 바뀐 사업 기준으로 네 분기가 쌓일 때까지 가치를 평가하지 않습니다')
     if t in REIT: return o | dict(kind='reit', status='partial', reason='리츠는 감가상각이 커서 순이익으로는 가치를 제대로 평가할 수 없습니다')
-    x = mixed(R, i)
+    x = mixed(R, i, t)
     if x and t not in BANK: return o | dict(kind='hold', status='partial', reason=x)
     if t in HOLD: return o | dict(kind='hold', status='partial', reason=HOLD[t])
     halt = None if asof else eight.stopped(t, [x['end'] for x in R[-12:]])   # 계산의 바탕이 무효가 된 일(파산 절차, 재무제표 철회)
     if halt and not eight.ON: halt = halt | dict(sure=False) if (D(today) - D(halt['d'])).days <= eight.SHOW else None
     if halt and halt['sure']: return o | dict(kind='hold', status='partial', halt=halt, reason=f"{int(halt['d'][5:7])}월 {int(halt['d'][8:])}일 {eight.STOP[halt['no']]}{'' if halt['no'] == '4.02' else ' 공시'}가 나와 지금까지의 숫자로 계산한 답을 멈췄습니다. 새 자료가 나오면 다시 계산합니다")
     if t in pool.extra() and pr.get('mcap') and pr.get('asof'):   # 새로 넓힌 회사: 다른 원천의 시가총액과 크게 어긋나면 주식 수를 믿지 않는다
-        k = pool.close(t, pr['asof'])
+        k = (pool.px(t) or {}).get('ref'); k = k if k and 0 <= pool._gap(k[0], pr['asof']) <= 4 else pool.close(t, pr['asof'])   # 같은 날의 종가로 견준다(쉬는 날이면 바로 앞 거래일). 주식 분할을 짐작하는 pool._late_split에는 쓰지 않는다(킴벌리가 켄뷰를 인수하며 1.87배가 된 것을 분할로 읽는다)
         if k and not .75 < pr['mcap'] * 1e6 / (sh * k[1]) < 1.33: return o | dict(kind='hold', status='partial', reason='시가총액이 다른 자료와 크게 어긋납니다. 합병이나 여러 종류의 주식 때문에 주식 수가 맞지 않는 것으로 보여 판정을 보류합니다')
     if t in pool.extra() and o['ni'] and 0 < mc < 3 * o['ni']: return o | dict(kind='hold', status='partial', reason='시가총액이 한 해 순이익의 세 배에도 못 미치는 것으로 나옵니다. 주식 수 자료가 맞지 않는 것으로 보여 판정을 보류합니다')
     if halt: o['halt'] = halt   # 원문만으로 가리지 못한 것은 답을 두고 확인하는 중이라고 적는다
@@ -221,7 +233,9 @@ def _analyze(t, asof=None, price=None, lib=None, cut=False, stop=False, sh_x=1):
     a, b = ttm(R, i, 'cfo'), ttm(R, i, 'capex')
     base = dict(f); src = None
     if G and G['y0'] is not None: base['y0'] = G['y0']; src = 'q'
+    if org is not None: G = None; base['y0'] = base['g'] = org   # 인수로 붙은 매출을 뺀 성장률로 다시 계산. 회사 전망에도 산 매출이 들어 있어 쓰지 않는다
     gs, info = model.growth(lib or library(), base, today, t, dict(g=G['g'], scope='year') if G and G['g'] is not None else None); plain, _ = model.growth(lib or library(), f, today, t) if src or (G and G['g'] is not None) else (gs, None)
+    if org is not None: gs = [[x + miss for x in gs[0]]] + gs[1:]; plain = gs   # 산 회사의 매출 가운데 아직 네 분기에 들어오지 않은 몫은 첫해에 한 번만 더한다
     cyc = (pr.get('sector') in ('에너지', '소재')) and t not in STEADY
     if cyc:  # 값을 스스로 정하지 못하는 업종: 최근 성장은 원자재 값이 만든 것이라 이어진다고 보지 않는다
         b = info['base']; gs = [[min(x[0], b - .06), min(x[1], b), max(b + .04, min(x[2], b + .10))] for x in gs]; plain = gs

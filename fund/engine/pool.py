@@ -32,7 +32,7 @@ def profile():
     return {k: (dict(zip(c, v)) if isinstance(v, list) else v) for k, v in it}
 @functools.lru_cache(None)
 def px(t):
-    if t in extra(): x = _ex(t)['px']; return dict(d=x['d'], c=x['c'], sh=[tuple(k) for k in x['sh']], dv=[]) if x['d'] else None
+    if t in extra(): x = _ex(t)['px']; return dict(d=x['d'], c=x['c'], sh=[tuple(k) for k in x['sh']], dv=[], ref=x.get('ref')) if x['d'] else None
     p = f'{HUB}/stock/data/px/{t}.json'
     if not os.path.exists(p): return None
     j = json.load(open(p)); d = D(iso(j['d0'])); ds = [d.isoformat()]
@@ -87,7 +87,7 @@ def rows(t, asof=None, fix=True):
     """그날까지 공시된 분기 줄. sh = 순이익÷희석 EPS로 되돌린 희석 주식 수(오늘 기준 분할 반영).
     빠진 분기는 빈 줄로 채워 '네 줄 앞 = 1년 전'이 언제나 맞게 한다."""
     if t in extra():
-        j = _ex(t); R = [dict(zip(j['cols'], x)) for x in j['rows']]
+        j = _ex(t); R = _twins([dict(zip(j['cols'], x)) for x in j['rows']])
         if fix: _same(t, R, asof)
         _annual_fix(R); _fixed(t, R, asof); R = [r for r in R if asof is None or r['filed'] <= asof]
         while R and R[-1].get('gap'): R.pop()
@@ -156,13 +156,31 @@ def _late_split(t, p):
     k = f['mcap'] * 1e6 / (p['sh'][-1][1] * c[1]); b = min(SPLITS, key=lambda s: abs(k / s - 1))
     return b if k > 1.8 and abs(k / b - 1) < .1 else 1
 
-FIX = {k: v for k, v in json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'fix.json'))).items() if k != '_'}
+FIX = {k: v for k, v in json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'fix.json'))).items()}; FIX.pop('_'); REV_OK = FIX.pop('_rev_ok')
 
 def _fixed(t, R, asof=None):
     """공시 원문과 견줘 틀린 것이 확인된 칸(fix.json)을 바로잡는다. 그 값이 공시되기 전 날짜를 재생할 때는 건드리지 않는다."""
     for r in R:
-        for c, (v, d, _) in FIX.get(t, {}).get(r['end'], {}).items():
-            if asof is None or asof >= d: r[c] = v
+        X = {c: x for c, x in FIX.get(t, {}).get(r['end'], {}).items() if asof is None or asof >= x[1]}
+        if not X: continue
+        near = lambda a, b: a is not None and b is not None and abs(a - b) <= .01 * abs(b); hole = r.get('gap')
+        # 고칠 때 들어 있던 값(raw)과 지금 값이 다르면 회사가 다시 공시한 것이다. 옛 값으로 덮지 않고, 매출이면 기준이 섞인 분기로 표시해 답을 멈춘다
+        moved = {c for c, x in X.items() if c not in ('end', 'gap', 'mix', 'seen', 'filed') and t not in REV_OK and not hole and r[c] is not None and not near(r[c], x[0]) and not any(near(r[c], w) for w in (x[3] if len(x) > 3 else []))}
+        w = X.get('mix'); known = w and (len(w) < 4 or any(near(r['rev'], k) for k in w[3]) or 'rev' in X and near(r['rev'], X['rev'][0])) and 'rev' not in moved
+        for c, x in X.items():
+            if c in moved or c == 'mix' and not (known or hole): continue
+            if c in ('end', 'gap', 'seen', 'filed') and not hole and len(x) < 4: continue
+            r[c] = x[0]
+        if 'rev' in moved: r['mix'] = True
+
+def _twins(R):
+    """끝날이 열흘 안쪽인 두 줄은 같은 분기를 두 날짜로 적은 것(워터스, 앰코). 남겨 두면 '네 줄 앞 = 1년 전'이 어긋난다. 매출이 있는 줄, 둘 다 있으면 뒤의 줄을 남긴다."""
+    o = []
+    for r in R:
+        if o and _gap(o[-1]['end'], r['end']) <= 10:
+            if r['rev'] is not None or o[-1]['rev'] is None: o[-1] = r
+        else: o.append(r)
+    return o
 
 def _annual_fix(R):
     """4분기 칸에 연간 합계가 들어온 경우 앞 세 분기를 뺀다(예: 오라클 FY2021·22)."""
