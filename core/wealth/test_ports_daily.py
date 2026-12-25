@@ -47,6 +47,7 @@ ok(D.verdict_errors(verdict('2026-12-24'), '2026-12-24') == [], '멀쩡한 판�
 ok(D.verdict_errors(verdict('2026-12-23'), '2026-12-24'), '앞날 종가로 쓴 판단은 막음')
 for what, edit in (('빠진 포트', lambda v: v['ports'].pop()), ('없는 결정', lambda v: v['ports'][0].update(stance='교체')), ('근거 자료 없음', lambda v: v['ports'][0].update(src=[])),
                    ('계좌 이야기', lambda v: v['ports'][0].update(new='내 포트에서는 이미 줄였다.')), ('빈 이유', lambda v: v['ports'][0].update(why='')),
+                   ('by에 적은 계좌 이야기', lambda v: v.update(by='석스님 계좌')), ('seats의 딴 칸', lambda v: v['seats'].update(memo='메모')), ('돌려 쓴 보유 이야기', lambda v: v['ports'][0].update(new='개인 비중이 커서 이미 들고 있다.')),
                    ('대세 반영 여부 없음', lambda v: v.pop('stance_used')),
                    ('덜 채운 반대 의견', lambda v: v['ports'][0].update(split=[{'who': '아스트라'}]))):
     v = verdict('2026-12-24')
