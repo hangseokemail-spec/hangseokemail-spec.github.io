@@ -63,6 +63,7 @@
           "name": "도전",
           "ids": [
             "plane",
+            "gugudan",
             "ururung",
             "hunter",
             "beat"
@@ -1302,6 +1303,41 @@
         "slimRatio": 0.62,
         "ratio": 1.27,
         "lead": 1
+      }
+    },
+    {
+      "id": "gugudan",
+      "name": "구구단 미니게임",
+      "kind": "구구단 게임",
+      "desc": "풍선 퐁당, 레이저 팝콘, 물수제비, 막차처럼 60초 안에 끝나는 구구단 게임 아홉 가지. 단과 난이도를 고르고 바로 시작한다",
+      "group": "always",
+      "tab": "play",
+      "shelf": "play",
+      "url": "https://gugudan.seoks.app/",
+      "accent": "#f0798c",
+      "source": {
+        "type": "static",
+        "label": "설치 없이 바로 · 로그인 없음",
+        "title": "미니게임 아홉 가지 · 한 판 60초"
+      },
+      "statusText": "언제든 놀 수 있어요",
+      "cover": {
+        "style": "plain"
+      },
+      "added": "2026-12-26",
+      "tile": {
+        "line": "60초 구구단 아홉 가지",
+        "img": "/icons/tile/gugudan.webp",
+        "fg": "/icons/tile/gugudan-f.webp",
+        "ratio": 1.101,
+        "slim": "/icons/tile/gugudan-ft.webp",
+        "slimRatio": 0.528,
+        "bg": "#f3a3ad",
+        "tone": "light",
+        "pos": "62% 66%",
+        "find": "구구단 곱셈 풍선 퐁당 레이저 팝콘 물수제비 한칼 막차 배고픈 구멍 구슬 항아리 땅따먹기 번개 계단",
+        "face": "black",
+        "lead": true
       }
     },
     {
