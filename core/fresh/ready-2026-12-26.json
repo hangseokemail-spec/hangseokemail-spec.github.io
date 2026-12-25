@@ -3,7 +3,7 @@
  "us_date": "2026-12-24",
  "us_close_kst": "03:00",
  "edition": false,
- "made": "2026-12-26 06:25 KST",
+ "made": "2026-12-26 06:52 KST",
  "items": [
   {
    "id": "paper",
@@ -66,9 +66,9 @@
    "id": "pool",
    "app": "공동 시세 풀 일봉",
    "need_by": "06:30",
-   "status": "ok",
+   "status": "late",
    "detail": "asof 2026-12-24 · 묵음 3 · 실패 0 · 장중 마지막 12-25 03:01",
-   "at": "06:17",
+   "at": "06:33",
    "retry": "prices-daily",
    "sev": "mid",
    "used_by": "picker·stock·top100·bridge·paper·wind(전환 뒤)",
@@ -111,12 +111,13 @@
    "id": "grok_x",
    "app": "그록 X 반응(브리프 시장 반응 후보)",
    "need_by": "06:45",
-   "status": "wait",
-   "detail": "확인 파일 없음 — grok-x-pull이 안 돌았거나 실패",
+   "status": "bad",
+   "detail": "[그록X] 20261226 rclone 목록 실패(읽기 실패 — 그록 탓 아님) (06:40까지)",
    "at": null,
    "retry": "grok-x-pull",
    "sev": "low",
-   "used_by": "brief"
+   "used_by": "brief",
+   "retried": "06:52"
   },
   {
    "id": "research",
@@ -134,7 +135,7 @@
    "app": "실적 레이더 어닝콜 묶음(브리프 earn 재료)",
    "need_by": "07:00",
    "status": "ok",
-   "detail": "4시간 전 · 13곳",
+   "detail": "0시간 전 · 13곳",
    "at": null,
    "retry": "radar-rebuild",
    "sev": "low",
@@ -246,8 +247,15 @@
    "at": "06:25",
    "mode": "retry",
    "summary": "ok 17 · skip 1 · wait 2"
+  },
+  {
+   "at": "06:52",
+   "mode": "retry",
+   "summary": "bad 1 · late 1 · ok 16 · skip 1 · wait 1"
   }
  ],
- "retried": [],
- "summary": "ok 17 · skip 1 · wait 2"
+ "retried": [
+  "grok-x-pull"
+ ],
+ "summary": "bad 1 · late 1 · ok 16 · skip 1 · wait 1"
 }
