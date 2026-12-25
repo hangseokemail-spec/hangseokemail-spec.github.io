@@ -1,0 +1,51 @@
+{
+ "about": "check.py가 '당사자 원문'과 '측정 기관'으로 인정하는 곳. 확실한 곳만 적는다. home과 x의 값은 그 회사 티커이고, 상장하지 않은 회사는 null",
+ "home": {
+  "nvidianews.nvidia.com": "NVDA",
+  "blogs.nvidia.com": "NVDA",
+  "news.microsoft.com": "MSFT",
+  "blogs.microsoft.com": "MSFT",
+  "blog.google": "GOOGL",
+  "abc.xyz": "GOOGL",
+  "about.fb.com": "META",
+  "aboutamazon.com": "AMZN",
+  "press.aboutamazon.com": "AMZN",
+  "openai.com": null,
+  "lilly.com": "LLY"
+ },
+ "x": {
+  "nvidia": "NVDA",
+  "tesla": "TSLA",
+  "spacex": "SPCX",
+  "starlink": "SPCX",
+  "amd": "AMD",
+  "palantirtech": "PLTR",
+  "microsoft": "MSFT",
+  "openai": null
+ },
+ "party": [
+  "spglobal.com",
+  "moodys.com",
+  "fitchratings.com",
+  "kbra.com"
+ ],
+ "gauge": [
+  "trendforce.com",
+  "dramexchange.com",
+  "eia.gov",
+  "aaa.com",
+  "freddiemac.com"
+ ],
+ "copy": [
+  "benzinga.com",
+  "yahoo.com",
+  "moomoo.com",
+  "seekingalpha.com",
+  "investing.com",
+  "fool.com",
+  "gurufocus.com",
+  "msn.com",
+  "tipranks.com",
+  "stocktwits.com"
+ ]
+}
