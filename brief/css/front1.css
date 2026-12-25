@@ -6,7 +6,7 @@ main:has(.nf.one):has(#v-front.on){padding-bottom:0}
 .nf.one .nf-ev{grid-template-columns:repeat(var(--n),minmax(0,1fr))!important}
 .nf.one .nf-main{container-type:inline-size}@container (max-width:860px){.nf.one .nf-ev{gap:6px}.nf.one .nf-ev button{padding:7px 8px}.nf.one .nf-ev .a{gap:3px}.nf.one .nf-ev i{width:20px;height:20px;font-size:13px}.nf.one .nf-ev b{font-size:16px;margin-left:1px}.nf.one .nf-ev :is(em,u){font-size:13px}}
 @container (max-width:800px){.nf.one .nf-ev em{display:none}}
-@container (max-width:700px){.nf.one .nf-ev{gap:5px}.nf.one .nf-ev button{padding:7px 6px}.nf.one .nf-ev .a{gap:2px}.nf.one .nf-ev i{width:18px;height:18px}.nf.one .nf-ev b{font-size:15px}.nf.one .nf-ev .w{font-size:14px}.nf.one .nf-ev u{font-size:12.5px;letter-spacing:-.06em}}
+@container (max-width:700px){.nf.one .nf-ev{gap:5px}.nf.one .nf-ev button{padding:7px 6px}.nf.one .nf-ev .a{gap:2px}.nf.one .nf-ev i{width:18px;height:18px}.nf.one .nf-ev b{font-size:15px}.nf.one .nf-ev .w{font-size:14px}.nf.one .nf-ev .a{flex-wrap:wrap}.nf.one .nf-ev u{flex-basis:100%;margin-left:0;font-size:13px}}
 #v-front .nf.one{min-height:0;overflow:visible;display:grid;gap:10px 16px;grid-template-columns:minmax(0,1fr);grid-template-rows:auto auto var(--mid) var(--low)}
 .nf.one .nf-lead{display:block}.nf.one:not(.tall) .nf-h{white-space:nowrap;line-height:44px;height:44px}
 /* 할 일: 한 줄 띠 */
