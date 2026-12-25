@@ -113,7 +113,9 @@ async function visit(br, app, url, sn, live, old, re) { // old: 지금 나가 �
   if (opt('only') === 'tabs') jobs.splice(0, jobs.length, ...jobs.filter(j => j[1].startsWith('탭 ')));
   if (opt('part')) { const [i, m] = opt('part').split('/').map(Number); jobs.splice(0, jobs.length, ...jobs.filter((_, k) => k % m === i - 1)); }
   if (!jobs.length) { console.error('볼 화면이 없다'); process.exit(2); } const total = jobs.length, jobs0 = [...jobs];
-  const br = await (ENG === 'webkit' ? webkit : chromium).launch(); const all = () => Promise.all(Array.from({ length: JOBS }, async () => { let j; while (j = jobs.shift()) await visit(br, ...j); })); await all();
+  // 12/25 GATE_CHANNEL=chrome: 집 PC에 깔린 크롬으로(테스트용 크롬 받기가 막힐 때)
+  const br = await (ENG === 'webkit' ? webkit : chromium).launch(ENG !== 'webkit' && process.env.GATE_CHANNEL ? { channel: process.env.GATE_CHANNEL } : {});
+  const all = () => Promise.all(Array.from({ length: JOBS }, async () => { let j; while (j = jobs.shift()) await visit(br, ...j); })); await all();
   if (GOOD) { const k = new Set(now.filter(r => r.out.some(o => o.lv === '막음')).map(r => JSON.stringify([r.app, (r.tab ? '탭 ' : '') + r.url, r.size, r.live, true]))); jobs.push(...[...k].map(x => JSON.parse(x))); await all(); }
   // 새로 걸린 것은 그 화면을 한 번 더 연다. 다시 열어 안 나오면 그리는 중에 잡힌 것이라 막지 않고 알림으로 남긴다
   { const F = fresh(now, GOOD ? was : null), k = new Set(now.filter(r => r.out.some(o => F.has(gkey(r.app, o)))).map(r => JSON.stringify([r.app, (r.tab ? '탭 ' : '') + r.url, r.size, r.live]))); for (const x of k) { const j = JSON.parse(x); jobs.push([...j, false, true]); if (GOOD) jobs.push([...j, true]); } await all(); }

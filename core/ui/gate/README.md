@@ -11,6 +11,9 @@ node core/ui/gate/gate.js fund --page crm --size 윈도우-1690,아이폰-390   
 ```
 앱 이름은 `pb ta fund regime brief`와 시안 `call`. 끝에 "막음 0"이 나온 뒤 **"눈으로 볼 그림"에 적힌 파일을 열어 직접 본다.** 숫자가 못 잡는 것(어색한 빈자리, 붙어 보이는 느낌)이 있다.
 
+## 검사 코드를 고쳤으면
+`gate.js`·`hold.py`·`core/home/gate_home.py`를 고친 사람은 올리기 전에 `node core/ui/gate/gate.js brief --only tabs --quick`을 실제로 한 번 돌려 '통과'나 앱의 실패 문장이 나오는지 본다. `node --check`는 문법만 보므로 모자란다(12/25 12:09 줄 가운데 넣은 `//` 주석이 시작 코드를 가려 모든 앱의 검사가 'all is not defined'로 24분 멈춤).
+
 ## 무엇을 막고 무엇을 알리기만 하나
 | 막음 | 알림(목록에만) |
 |---|---|

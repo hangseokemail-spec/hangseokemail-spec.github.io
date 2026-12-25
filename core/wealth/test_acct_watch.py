@@ -107,13 +107,18 @@ scan(Ls, Hs, T0, [E1])
 d_ = B.load(W.p(Ls, 'meet', A.meetings(Ls)[0]['key'], 'dossier.json'))
 ok('회의 자료에 그 계좌의 후보 명단이 저절로 붙음', [x['t'] for x in d_['scout']['accounts']['a1']['names']] == [f'X{i}' for i in range(W.SCOUT_N)] and d_['scout']['accounts']['a1']['held']['AAA']['rank'] == 8 and d_['scout']['apps'] == [['X3', [['ta', '사도 됨']]]] and any('fund' in x for x in d_['bad']), d_['scout'])
 ok('글에서 갑자기 많이 나온 회사는 숫자 순위에 없어도 글과 함께 붙음', d_['scout']['words'][0]['t'] == 'YYY' and sorted(d_['scout']['said']) == ['AAA', 'X1', 'YYY'], d_['scout'])
+sc_['future'] = {'names': [{'t': 'FFF', 'grows': False, 'seats': [{'piece': '로봇', 'share': None, 'against': '반대'}]}]}
+sc_['rows']['FFF'] = {'ko': '앞날', 'fund': '사지 마세요', 'er': 5.0, 'pb': '사지 마세요'}
+B.write(W.p(Ls, 'scout.json'), sc_)
+f_ = W.scouted(Ls, ['a1'], T0)[0]['future']
+ok('판을 바꿀 변화의 회사는 순위에 없어도 저울·석스 콜의 답과 함께 붙음', [(x['t'], x['er'], x['pb'], x['seats'][0]['against']) for x in f_] == [('FFF', 5.0, '사지 마세요', '반대')], f_)
 sc_['etf'] = {'name': '은퇴', 'note': '참고', 'names': [{'t': '379810'}], 'mix': [{'t': '0104H0'}], 'held': {'381180': None}}
 sc_['memory'] = {'note': '근거로 세지 않음', 'on': {'379810': ['지난 일'], 'AAA': ['지난 일'], 'ZZZ': ['남의 일']}}
 Lk = world()[0]
 B.write(W.p(Lk, 'scout.json'), sc_)
 k5, l5 = W.scouted(Lk, ['a5'], T0)
 k9, _ = W.scouted(Lk, ['a9', 'a1'], T0)
-ok('연금 계좌에는 국내 ETF 명단이 붙고, 섞은 상품은 IRP에만', k5['accounts']['a5']['names'] == [{'t': '379810'}] and 'mix' not in k5['accounts']['a5'] and k9['accounts']['a9']['mix'] and not k5['words'] and l5 == [], (k5, l5))
+ok('연금 계좌에는 국내 ETF 명단이 붙고, 섞은 상품은 IRP에만', k5['accounts']['a5']['names'] == [{'t': '379810'}] and 'mix' not in k5['accounts']['a5'] and k9['accounts']['a9']['mix'] and not k5['words'] and not k5['future'] and l5 == [], (k5, l5))
 ok('장기기억은 이름이 오른 것만, 근거로 세지 말라는 말과 함께', k5['memory'] == {'note': '근거로 세지 않음', 'on': {'379810': ['지난 일']}} and sorted(k9['memory']['on']) == ['379810', 'AAA'], k9['memory'])
 sc_['etf'], sc_['src']['kr_etf'] = None, {'ok': False}
 B.write(W.p(Lk, 'scout.json'), sc_)

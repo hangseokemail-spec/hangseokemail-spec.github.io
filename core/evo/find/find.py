@@ -393,6 +393,10 @@ def late(now):
     week, month = due(now - dt.timedelta(days=3))
     out = [f'{week} 주 1차 시험이 끝나지 않음'] if week >= S['since'] and not S['weeks'].get(week, {}).get('done') else []
     out += [f'{month} 마지막 시험이 끝나지 않음'] if month >= S['since_month'] and not S['months'].get(month, {}).get('done') else []
+    w = S['weeks'].get(week, {})
+    if w.get('done') and not w.get('tested'):
+        out.append(f'{week} 주에 새로 시험한 후보가 하나도 없음')
+    out += [f'읽지 못한 답 파일 core/evo/find/in/{f}(고쳐서 같은 이름으로 다시 올릴 것)' for f in load(BOOK, {}).get('broken') or {} if os.path.exists(os.path.join(BOX, f))]
     if S.get('at') and now - dt.datetime.fromisoformat(S['at']) > dt.timedelta(days=8):
         out.append('여드레 넘게 돌지 않음')
     return out

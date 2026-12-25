@@ -118,7 +118,7 @@
   {
    "name": "finance-map",
    "lane": "quick",
-   "priority": 6,
+   "priority": 8,
    "nice": 10,
    "repo": "seoks-ledger",
    "checkouts": [
@@ -136,7 +136,7 @@
     }
    ],
    "where": "server",
-   "where_why": "비공개 장부에 쓰고 잠금 서버의 자료 폴더에 놓음",
+   "where_why": "12/25 나눔: 만들기는 켜진 PC 먼저(장부에 out.json), 서버 자료 폴더에 놓기는 finance-map-put",
    "mem_mb": 70,
    "mem_src": "클라우드 5초(추정)",
    "timeout_min": 5,
@@ -257,7 +257,7 @@
     }
    ],
    "cmd": [
-    "python3 \"$RUNNER_HUB/core/map/build.py\" --hub \"$RUNNER_HUB\" --ledger . --repo seoks=\"$RUNNER_TMP/seoks\" --repo top100=\"$RUNNER_TMP/top100\" --repo guru13f=\"$RUNNER_TMP/guru13f\" --copy /srv/seoks/state/radar-data"
+    "python3 \"$RUNNER_HUB/core/map/build.py\" --hub \"$RUNNER_HUB\" --ledger . --repo seoks=\"$RUNNER_TMP/seoks\" --repo top100=\"$RUNNER_TMP/top100\" --repo guru13f=\"$RUNNER_TMP/guru13f\""
    ],
    "commit": {
     "paths": [
@@ -273,7 +273,35 @@
     "skip": "점검"
    },
    "starve_min": 30,
-   "starve_why": "12/25 09:22~10:01 작은 자리 밀림에 묻힘 — 이만큼 안 돌면 맨 앞"
+   "starve_why": "12/25 09:22~10:01 작은 자리 밀림에 묻힘 — 이만큼 안 돌면 맨 앞",
+   "home_first": true,
+   "priority_why": "12/25 석스님이 노선도를 모니터링 도구로 씀 — 24분 밀림(11:53~12:17)"
+  },
+  {
+   "name": "finance-map-put",
+   "lane": "quick",
+   "priority": 8,
+   "repo": "seoks-ledger",
+   "where": "server",
+   "stay_server": "서버 자료 폴더(/srv/seoks/state/radar-data)에 노선도 결과를 놓음",
+   "cmd": [
+    "test -s finance-map/out.json && mkdir -p /srv/seoks/state/radar-data/finance-map && cp finance-map/out.json /srv/seoks/state/radar-data/finance-map/out.json.tmp && mv /srv/seoks/state/radar-data/finance-map/out.json.tmp /srv/seoks/state/radar-data/finance-map/out.json"
+   ],
+   "watch": [
+    {
+     "repo": "seoks-ledger",
+     "paths": [
+      "finance-map/out.json"
+     ]
+    }
+   ],
+   "cron": [
+    "14,44 * * * *"
+   ],
+   "mem_mb": 20,
+   "timeout_min": 2,
+   "late_ok_min": 30,
+   "note": "12/25 노선도 스레드: finance-map이 어디서 만들든(집 PC·서버·스레드) 장부 finance-map/out.json이 바뀌면 서버 자료 폴더에 놓기만"
   },
   {
    "name": "bridge-model",
@@ -1591,6 +1619,36 @@
    "home_why": "12/25 10:5x 서버 작은 자리 밀림(49개) — 키·서버 풀이 필요 없는 가벼운 작업은 집 PC 먼저(석스님 \"켜져있는 컴 우선\")"
   },
   {
+   "name": "pb-evo",
+   "lane": "signal",
+   "repo": "hangseokemail-spec.github.io",
+   "where": "server",
+   "where_why": "공동 시세 풀(서버 디스크가 원본)을 읽음. 키 없음",
+   "home_first": false,
+   "home_why": "집 PC에서 점수판과 함께 돌면 시세 풀이 없어 채점이 조용히 빠짐(12/25 12:12, 12:15, 12:31). 몇 초짜리라 서버에서 따로",
+   "mem_mb": 60,
+   "mem_src": "어림(기록과 시세 351곳)",
+   "timeout_min": 10,
+   "after": [
+    "pb-board"
+   ],
+   "cron": [
+    "35 19 * * *"
+   ],
+   "late_ok_min": 300,
+   "cmd": [
+    "python3 core/pb/evo/arena.py"
+   ],
+   "commit": {
+    "paths": [
+     "pb/evo.json"
+    ],
+    "message": "석스 콜 순위 방법 채점 {kst_date} {kst_hm}(서버)",
+    "theirs": true
+   },
+   "note": "석스 콜의 순위를 세우는 방법들과 사는 방법(한 번에, 나눠서)을 날마다 채점(core/pb/evo/arena.py). pb-board가 적은 기록(core/pb/evo/log)을 읽음. 시세가 없으면 실패로 끝남"
+  },
+  {
    "name": "pb-board",
    "lane": "signal",
    "repo": "hangseokemail-spec.github.io",
@@ -1604,9 +1662,15 @@
     "40 18 * * *"
    ],
    "late_ok_min": 180,
+   "checkouts": [
+    {
+     "repo": "seoks-ledger",
+     "link": "{tmp}/ledger"
+    }
+   ],
+   "checkouts_why": "12/25: 펀더멘털 계산이 비공개 장부의 어닝콜 카드(회사 전망)를 읽음. 집 PC에는 장부 길이 없어 같은 종가에도 세 회사(ABT·AVGO·STX)의 답이 공개 펀더멘털과 달랐음",
    "cmd": [
-    "python3 core/pb/board.py build",
-    "python3 core/pb/evo/arena.py || echo '비중 후보 채점 실패(점수판은 그대로 올림)'",
+    "LEDGER=\"$RUNNER_TMP/ledger\" python3 core/pb/board.py build",
     "python3 core/pb/extra.py || echo '화면 근거 자료 실패(앞 것을 그대로 둠)'",
     "python3 core/pb/future.py || echo '미래 탭 자료 실패(앞 것을 그대로 둠)'"
    ],
@@ -1615,7 +1679,6 @@
      "pb/board.json",
      "pb/extra.json",
      "pb/future.json",
-     "pb/evo.json",
      "core/pb/evo/log"
     ],
     "message": "종합 점수판 {kst_date} {kst_hm}(서버)",
@@ -4824,18 +4887,26 @@
    "mem_mb": 800,
    "mem_src": "잼 200MB·53초(12/22 클라우드, 499곳). SEC 원본 한 곳을 읽을 때 더 씀(추정)",
    "timeout_min": 30,
-   "env_opt": [
+   "env": [
     "SEC_UA"
    ],
+   "env_why": "없으면 새 실적 공시를 못 보고 지나가므로 꼭 있어야 함(이름이 없는 PC는 잡지 않고 서버가 함)",
    "cron": [
     "5 9 * * 2-6",
     "50 17 * * *"
    ],
    "late_ok_min": 60,
+   "checkouts": [
+    {
+     "repo": "seoks-ledger",
+     "link": "{tmp}/ledger"
+    }
+   ],
+   "checkouts_why": "12/25: 어닝콜 카드(회사 전망)가 비공개 장부에 있음. 집 PC에는 장부 길이 없어 카드 없이 계산할 뻔함. 장부가 없으면 fund/engine/build.py가 멈춤",
    "cmd": [
-    "python3 fund/engine/extra.py update --max 80 || true",
-    "python3 fund/engine/evolve.py live || true",
-    "python3 fund/app.py build --public --out fund"
+    "LEDGER=\"$RUNNER_TMP/ledger\" python3 fund/engine/extra.py update --max 80 || true",
+    "LEDGER=\"$RUNNER_TMP/ledger\" python3 fund/engine/evolve.py live || true",
+    "LEDGER=\"$RUNNER_TMP/ledger\" python3 fund/app.py build --public --out fund"
    ],
    "commit": {
     "paths": [
@@ -7714,6 +7785,61 @@
   {
    "lane": "signal",
    "repo": "hangseokemail-spec.github.io",
+   "checkouts": [
+    {
+     "repo": "seoks-ledger",
+     "link": "{tmp}/ledger"
+    }
+   ],
+   "where": "server",
+   "need_1201": "아니오",
+   "nice": 15,
+   "name": "regime-reports",
+   "where_why": "리포트 내용은 비공개 장부에만, 공식 통계는 서버의 공동 지표 장부에",
+   "mem_mb": 80,
+   "mem_src": "JSON 몇 장과 지표 CSV(추정)",
+   "timeout_min": 5,
+   "after": [
+    "report-claims:changed"
+   ],
+   "cron": [
+    "40 9 * * *",
+    "50 19 * * *"
+   ],
+   "late_ok_min": 150,
+   "late_why": "예측은 미국 장이 열리기 전에만 남긴다(23시 뒤에는 스스로 남기지 않음)",
+   "cmd": [
+    "python3 core/regime/reports.py run --hub . --ledger \"$RUNNER_TMP/ledger\" --record"
+   ],
+   "commit": [
+    {
+     "checkout": "{tmp}/ledger",
+     "paths": [
+      "share/regime",
+      "share/lane"
+     ],
+     "message": "리포트 근거를 시장 국면과 비교 {kst_date} {kst_hm}(서버 regime-reports)"
+    },
+    {
+     "paths": [
+      "regime/reports.json"
+     ],
+     "message": "시장 국면의 리포트 근거 {kst_date} {kst_hm}(서버)"
+    }
+   ],
+   "watch": [
+    {
+     "repo": "hangseokemail-spec.github.io",
+     "paths": [
+      "core/runner/kick/regime-reports.txt"
+     ]
+    }
+   ],
+   "note": "12/25 10:50 석스님 '리포트의 내용이 top100, 시장 국면 판단에도 전달되게'. 국면의 답은 바꾸지 않고 나란히 채점(core/regime/REPORTS.md). AI를 부르지 않음"
+  },
+  {
+   "lane": "signal",
+   "repo": "hangseokemail-spec.github.io",
    "where": "server",
    "need_1201": "아니오",
    "nice": 15,
@@ -9896,10 +10022,10 @@
   },
   {
    "name": "wealth-book",
-   "starve_min": 8,
+   "starve_min": 15,
    "starve_why": "12/23 석스님 즉시성: 추천·판단이 화면에 닿는 길인데 자리에 밀려 16분까지 걸림(12/15~12/22 가운데값 3.1분) — 8분 넘게 못 돌면 먼저",
    "lane": "quick",
-   "priority": 5,
+   "priority": 7,
    "repo": "seoks-ledger",
    "cron": [
     "*/5 * * * *"
@@ -9942,7 +10068,8 @@
       "wealth/ma_levels.json",
       "wealth/triggers.json",
       "wealth/score/duel.json",
-      "wealth/acct/view.json"
+      "wealth/acct/view.json",
+      "wealth/acct/look.json"
      ]
     },
     {
@@ -9953,7 +10080,8 @@
      ]
     }
    ],
-   "note": "12/10 B 일감 '자산관리사 2판 ① 장부·입력·화면'(석스님 12/10 13:14~13:25 \"계좌 구성은 데이터베이스에 담아두고 매일매일 기록해\"): 작업 줄을 장부 wealth/db(accounts·holdings·changes.jsonl)에 같은 규칙(캡처=replace, 거래·메시지=delta 이동평균)으로 적용 → 장부(판단·알림·성적표 포함)로 거울을 다시 만들어 GET /api/wealth/book이 읽음. 토큰 0, 출력에 종목·수량 안 찍음. 작업 줄이 없으면 거울만 갱신(장부 판단이 바뀌면 화면에 반영)"
+   "note": "12/10 B 일감 '자산관리사 2판 ① 장부·입력·화면'(석스님 12/10 13:14~13:25 \"계좌 구성은 데이터베이스에 담아두고 매일매일 기록해\"): 작업 줄을 장부 wealth/db(accounts·holdings·changes.jsonl)에 같은 규칙(캡처=replace, 거래·메시지=delta 이동평균)으로 적용 → 장부(판단·알림·성적표 포함)로 거울을 다시 만들어 GET /api/wealth/book이 읽음. 토큰 0, 출력에 종목·수량 안 찍음. 작업 줄이 없으면 거울만 갱신(장부 판단이 바뀌면 화면에 반영)",
+   "priority_why": "12/25 12:13~26 자산관리사 앱 장부 사본이 멈춤(작은 자리가 긴 작업에 잡힘) — 몇 초짜리라 앞으로"
   },
   {
    "name": "wealth-diary",
@@ -17389,8 +17517,8 @@
    ],
    "timeout_min": 60,
    "nice": 12,
-   "mem_mb": 110,
-   "mem_src": "추정(표준 라이브러리와 API 부름)",
+   "mem_mb": 60,
+   "mem_src": "요청 스레드 실측 최대 54MB·CPU 10초(대부분 AI 답 기다림)",
    "commit": [
     {
      "checkout": "{tmp}/ledger",
@@ -17950,6 +18078,33 @@
     "message": "자료 기준일 점검 {kst_hm}(서버 fresh-map)"
    },
    "note": "12/25 석스님 \"데이터 신선도 생명이야\"·\"문제 생기는 부분을 금융앱 노선도에 실시간으로 표기하라고 해.. 나도 즉시즉시 보고 처리하게\": 노선도 28자리마다 화면 자료의 마지막 기준일·나이·작업 마지막 성공·멈춤 칸을 보고(core/ops/fresh_map.py) 다른 감시(seat-lag·app-fresh·copy-check) 문제와 함께 노선도 health.json(items·issues·done, 노선도 스레드와 맞춘 형식)에 5분마다 씀. 공개 core/ops/fresh_map.json은 바뀌었거나 3시간마다. 읽기만, 몇 초"
+  },
+  {
+   "name": "pw-mirror-1225",
+   "cmd": [
+    "python3 \"$RUNNER_HUB/core/home/pool_sync.py\" pw-mirror --ver 1.63.0"
+   ],
+   "timeout_min": 20,
+   "mem_mb": 60,
+   "mem_src": "1MB씩 흘려 씀",
+   "late_ok_min": 600,
+   "watch": [
+    {
+     "repo": "hangseokemail-spec.github.io",
+     "paths": [
+      "core/runner/kick/pw-mirror-1225.txt"
+     ]
+    }
+   ],
+   "lane": "quick",
+   "env": [
+    "GITHUB_TOKEN"
+   ],
+   "stay_server": "집 회선이 받지 못하는 엔진 묶음을 서버가 받아 줌",
+   "where": "server",
+   "heavy": false,
+   "priority": 8,
+   "note": "한 번짜리(12/25): 집 PC 화면 검사가 webkit 묶음을 MS CDN에서 10분 넘게 못 받음 → 서버가 공식 CDN에서 받아 장부 릴리스 'pool'에 pw-* 첨부(sha256). 집은 gate_home.from_mirror로 씀. 돌면 지움(판이 바뀌면 다시 등록)"
   }
  ],
  "server": {

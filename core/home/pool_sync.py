@@ -208,6 +208,51 @@ def pull(dest):
     return s
 
 
+PW_CDN = 'https://cdn.playwright.dev/dbazure/download/playwright'
+
+
+def pw_mirror(ver, engines=('webkit', 'chromium'), plat='win64'):
+    """playwright 공식 CDN에서 윈도우 엔진 묶음을 받아 릴리스 첨부 pw-<엔진>-<판>-<플랫폼>.zip으로 올림(12/25 집 회선이 MS CDN에서 10분 넘게 끊김).
+    PC(gate_home.ensure_pw)는 공식 길이 막힐 때만 이 첨부를 sha256로 확인한 뒤 PLAYWRIGHT_DOWNLOAD_HOST로 씀 — 내용은 공식 파일 그대로."""
+    bj = json.loads(urllib.request.urlopen(urllib.request.Request(f'https://cdn.jsdelivr.net/npm/playwright-core@{ver}/browsers.json',
+                                                                  headers={'User-Agent': 'seoks-pool'}), timeout=60).read())
+    revs = {b['name']: b['revision'] for b in bj['browsers']}
+    want = []
+    for e in engines:
+        if e == 'chromium':
+            want += [('chromium', revs['chromium'], f'chromium-{plat}.zip'), ('chromium', revs['chromium'], f'chromium-headless-shell-{plat}.zip')]
+        else:
+            want.append((e, revs[e], f'{e}-{plat}.zip'))
+    if 'winldd' in revs:
+        want.append(('winldd', revs['winldd'], f'winldd-{plat}.zip'))
+    rel = release()
+    have = assets(rel)
+    out = []
+    for eng, rev, fn in want:
+        name = f'pw-{eng}-{rev}-{fn.replace(eng + "-", "", 1) if fn.startswith(eng + "-") else fn}'
+        if name in have and name + '.sha256' in have:
+            out.append({'name': name, 'have': True})
+            continue
+        fd, tmp = tempfile.mkstemp(suffix='.zip')
+        os.close(fd)
+        try:
+            with urllib.request.urlopen(urllib.request.Request(f'{PW_CDN}/builds/{eng}/{rev}/{fn}', headers={'User-Agent': 'seoks-pool'}), timeout=900) as r, open(tmp, 'wb') as f:
+                while True:
+                    c = r.read(1 << 20)
+                    if not c:
+                        break
+                    f.write(c)
+            h = sha(tmp)
+            upload(rel, name, tmp, 'application/zip')
+            upload(rel, name + '.sha256', json.dumps({'sha': h, 'path': f'builds/{eng}/{rev}/{fn}', 'ver': ver}).encode(), 'application/json')
+            out.append({'name': name, 'mb': round(os.path.getsize(tmp) / 1e6, 1), 'sha': h[:12]})
+        except urllib.error.HTTPError as e:
+            out.append({'name': name, 'skip': e.code})     # 그 판에 없는 묶음(예: headless-shell)은 건너뜀
+        finally:
+            os.remove(tmp)
+    return out
+
+
 if __name__ == '__main__':
     a = sys.argv[1:]
     opt = lambda k, d=None: a[a.index(k) + 1] if k in a else d
@@ -223,6 +268,9 @@ if __name__ == '__main__':
         back = get_asset(up)
         call(f"{API}/releases/assets/{up['id']}", 'DELETE', accept='*/*')
         print(json.dumps({'ok': back.startswith(b'probe'), 'release': rel.get('id'), 'tag': TAG}))
+        sys.exit(0)
+    if a[:1] == ['pw-mirror']:
+        print(json.dumps(pw_mirror(opt('--ver', '1.63.0')), ensure_ascii=False))
         sys.exit(0)
     if a[:1] == ['state']:
         print(json.dumps(state(opt('--dest')), ensure_ascii=False))

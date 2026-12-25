@@ -175,6 +175,18 @@ class T(unittest.TestCase):
         r = E.build(days(len(px)), px, {}, now=dt.datetime(2026, 12, 22, 7, tzinfo=E.KST))
         self.assertTrue(all(a['entry'] == E.stance(a['id'], r['n_alarm'])[0] for a in r['alternatives']))
 
+    def test_drops(self):
+        px = [100 * 1.0004 ** i for i in range(700)]
+        top = px[-1]; px += [top * (1 - .0118 * i) for i in range(1, 11)] + [top * .882 * (1 + .008 * i) for i in range(1, 9)]      # 11.8% 빠졌다가 되오름
+        r = E.build(days(len(px)), px, {}, now=dt.datetime.fromisoformat(days(len(px))[-1] + 'T20:00:00+09:00'))
+        d = r['drops']; self.assertEqual([x['pct'] for x in d['rows']], [10, 12, 15])
+        self.assertEqual(d['rows'][0]['id'], r['pending'] or r['verdict']); self.assertIn(r['verdict'], ('hold', 'bottom', 'deadcat'))
+        self.assertEqual({x['id'] for x in d['rows'][1:]} & {'hold', 'bottom', 'deadcat', 'down'}, set())     # 12%와 15%로는 하락한 적이 없다
+        self.assertTrue(d['split'])
+        px = [100 * 1.0004 ** i for i in range(700)]
+        d = E.build(days(len(px)), px, {}, now=dt.datetime.fromisoformat(days(len(px))[-1] + 'T20:00:00+09:00'))['drops']
+        self.assertEqual((d['split'], d['split_entry'], {x['id'] for x in d['rows']}), (False, False, {'up'}))
+
 
 if __name__ == '__main__':
     unittest.main()

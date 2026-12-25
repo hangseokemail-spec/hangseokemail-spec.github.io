@@ -8,7 +8,7 @@ run: ① 화면 문 장부(screen-gate 갈래) 받기 → ② hold.py need로 �
 같은 화면 코드는 장부의 pass/<앱>-<해시>.json 하나로 통과가 정해지므로 집과 Actions 어느 쪽이 먼저 적어도 같다.
 배포가 겹쳐도 옛 판이 새 판을 덮지 않는다(deploy_cf.py live_newer — 나가 있는 판이 더 새것이면 건너뜀).
 """
-import concurrent.futures as cf, datetime as dt, json, os, shutil, subprocess, sys, time
+import functools, concurrent.futures as cf, datetime as dt, json, os, shutil, subprocess, sys, time
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
@@ -48,17 +48,83 @@ def ensure_pw(log):
     if rc:
         raise RuntimeError('npm i playwright 실패: ' + o[-400:])
     npx = (shutil.which('npx.cmd') or shutil.which('npx'))
+    global CHANNEL
     for eng in ENGINES:   # 하나씩(둘을 함께 깔면 잠금에 걸린 일이 있음, 12/25) — 이미 깔린 엔진은 playwright가 건너뜀
         for i in range(2):
-            rc, o = sh([npx, '--prefix', PW, 'playwright', 'install', eng], cwd=PW, timeout=1800)
+            # 받기 한도 30초가 집 회선에서 모자람(12/25 12:06 chrome-win64.zip 30초 넘김) → 10분
+            rc, o = sh([npx, '--prefix', PW, 'playwright', 'install', eng], cwd=PW, timeout=1800, env={'PLAYWRIGHT_DOWNLOAD_CONNECTION_TIMEOUT': '600000'})
             log.write(o[-2000:])
             if rc == 0:
                 break
+            if i == 0:
+                rc2, o2 = from_mirror(eng, log)     # 공식 CDN이 집 회선에서 끊기면 서버가 받아 둔 같은 파일로(sha256 확인)
+                if rc2 == 0:
+                    rc = 0
+                    break
             time.sleep(20)
+        if rc and eng == 'chromium' and installed_chrome():
+            CHANNEL = 'chrome'      # 깔린 크롬으로 크롬 몫 — 검사는 그대로
+            log.write('테스트용 크롬을 못 받아 깔린 크롬(channel chrome)으로 검사\n')
+            continue
         if rc:
             raise RuntimeError(f'playwright install {eng} 실패: ' + o[-400:])
-    open(mark, 'w').close()
+    if not CHANNEL:
+        open(mark, 'w').close()
     return True
+
+
+def from_mirror(eng, log):
+    """장부 릴리스 'pool'의 pw-<엔진>-* 첨부(서버 pool_sync pw-mirror가 공식 CDN에서 받아 둔 것)를 지문 확인 뒤 127.0.0.1에서 내주고
+    PLAYWRIGHT_DOWNLOAD_HOST로 playwright install을 그대로 돌림 — 풀기·표시 파일은 playwright가 평소대로 함."""
+    import http.server, threading, sys as _s
+    _s.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+    try:
+        import pool_sync as P
+        A = P.assets(P.call(f'{P.API}/releases/tags/{P.TAG}'))
+        root = os.path.join(PW, 'mirror')
+        n = 0
+        for name in A:
+            if not (name.endswith('.sha256') and name.startswith('pw-')):
+                continue
+            meta = json.loads(P.get_asset(A[name]))
+            dst = os.path.join(root, *meta['path'].split('/'))
+            if not (os.path.exists(dst) and P.sha(dst) == meta['sha']):
+                b = P.get_asset(A[name[:-7]])
+                if P.sha(b) != meta['sha']:
+                    log.write(f'{name[:-7]} 지문이 달라 버림\n')
+                    continue
+                os.makedirs(os.path.dirname(dst), exist_ok=True)
+                open(dst, 'wb').write(b)
+            n += 1
+        if not n:
+            log.write('받아 둔 엔진 묶음이 아직 없음(서버 pw-mirror 전)\n')
+            return 1, ''
+        h = functools.partial(http.server.SimpleHTTPRequestHandler, directory=root)
+        srv = http.server.ThreadingHTTPServer(('127.0.0.1', 0), h)
+        threading.Thread(target=srv.serve_forever, daemon=True).start()
+        try:
+            npx = (shutil.which('npx.cmd') or shutil.which('npx'))
+            rc, o = sh([npx, '--prefix', PW, 'playwright', 'install', eng], cwd=PW, timeout=1800,
+                       env={'PLAYWRIGHT_DOWNLOAD_HOST': f'http://127.0.0.1:{srv.server_address[1]}'})
+            log.write('[받아 둔 묶음으로] ' + o[-1500:])
+            return rc, o
+        finally:
+            srv.shutdown()
+    except Exception as e:  # noqa: BLE001
+        log.write(f'받아 둔 묶음 길 실패: {type(e).__name__}: {str(e)[:200]}\n')
+        return 1, ''
+
+
+CHANNEL = ''
+
+
+def installed_chrome():
+    for p in (os.path.join(os.environ.get('ProgramFiles', r'C:\Program Files'), 'Google', 'Chrome', 'Application', 'chrome.exe'),
+              os.path.join(os.environ.get('ProgramFiles(x86)', r'C:\Program Files (x86)'), 'Google', 'Chrome', 'Application', 'chrome.exe'),
+              os.path.join(os.environ.get('LOCALAPPDATA', ''), 'Google', 'Chrome', 'Application', 'chrome.exe')):
+        if os.path.exists(p):
+            return True
+    return False
 
 
 def ledger(log):
@@ -120,7 +186,7 @@ def one(app, eng, led, out, log_lines, src):
         t0 = time.time()
         try:
             rc, o = sh(['node', 'core/ui/gate/gate.js', app, '--engine', eng, '--good', good, '--out', od], cwd=src, timeout=GATE_MAX_S,
-                       env={'NODE_PATH': os.path.join(PW, 'node_modules'), 'GATE_SITES': SITES_JSON})
+                       env={'NODE_PATH': os.path.join(PW, 'node_modules'), 'GATE_SITES': SITES_JSON, **({'GATE_CHANNEL': CHANNEL} if CHANNEL and eng == 'chromium' else {})})
         except subprocess.TimeoutExpired:
             log_lines.append(f'{app} {eng}: {GATE_MAX_S}초 넘어 끊음 — {"한 번 더" if not i else "포기"}')
             continue
@@ -162,8 +228,12 @@ def push_status(me, res, lines):
     """집 화면 검사 결과 한 장을 허브 core/home/gate/<기기>.json에(앱마다·끝날 때만 — 화면 코드가 바뀐 때만 도니 잦지 않음)."""
     try:
         body = dict(res, lines=lines[-20:])
+        try:
+            body['log_tail'] = open(os.path.join(WORK, 'gate.log'), encoding='utf-8', errors='replace').read()[-1500:]
+        except OSError:
+            pass
         T.push_files({f'core/home/gate/{me}.json': json.dumps(body, ensure_ascii=False, indent=1, default=str).encode()},
-                     f"집 화면 검사 {res.get('sha', '')[:8]} {', '.join(res.get('done') or []) or '시작'}", tries=3)
+                     f"집 화면 검사 {res.get('sha', '')[:8]} {', '.join(res.get('done') or []) or ('실패' if res.get('ok') is False else '시작')}", tries=8)
     except Exception:  # noqa: BLE001
         pass
 

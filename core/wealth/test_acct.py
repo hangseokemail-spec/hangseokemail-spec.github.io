@@ -212,6 +212,9 @@ MORE = {'CCC': 20, 'DDD': 20, 'EEE': 20}
 cause = {'kind': '실적', 'line': '시험'}
 blocked('이유 없이 바꾸면 막힘', 'cause', J({'AAA': 20, 'FFF': 20, **MORE}), last)
 blocked('어중간하게 줄이면 막힘', '전부 또는 절반', J({'AAA': 15, 'BBB': 20, 'FFF': 5, **MORE}, cause=cause), last)
+q_ = {**last, 'rows': [{'t': 'QQQM', 'w': 40}, {'t': 'AAA', 'w': 20}, {'t': 'BBB', 'w': 20}, {'t': 'CCC', 'w': 20}]}
+half_ = lambda w: [x for x in errs(J(w, cause=cause), q_) if '전부 또는 절반' in x]      # noqa: E731
+ok('QQQM은 덜어 낸 만큼 다른 종목을 살 때만 일부를 팔 수 있음', not half_({'QQQM': 30, 'AAA': 20, 'BBB': 20, 'CCC': 20, 'DDD': 10}) and half_({'QQQM': 30, 'AAA': 20, 'BBB': 20, 'CCC': 20}) and half_({'QQQM': 40, 'AAA': 15, 'BBB': 20, 'CCC': 20, 'DDD': 5}))
 blocked('절반 비슷하게도 막힘', '전부 또는 절반', J({'AAA': 10.5, 'BBB': 20, 'FFF': 9.5, **MORE}, cause=cause), last)
 ok('절반으로 줄이기는 됨', errs(J({'AAA': 10, 'BBB': 20, 'FFF': 10, **MORE}, cause=cause), last) == [])
 SWAP = {'AAA': 20, 'FFF': 20, **MORE}
@@ -766,6 +769,8 @@ ok('첫 실행이 다른 까닭으로 멈췄던 것은 줄이 없어진 것이 �
 wr('acct/status.json', {'at': 'x'})
 ok('돌기 시작한 뒤 신호 줄이 없어지면 멈춤', A.build(L, B.HUB, now=hh(7, 0, 15), bars=BR).get('broken'))
 os.remove(A.pj(L, 'status.json'))
+ok('첫 추천이어도 이미 가진 계좌면 전 비중과 견줌', A.moves(None, {'rows': [{'t': 'AAA', 'w': 22}, {'t': 'BBB', 'w': 78}], 'alt': []}, {}, {}, A.was_held_of({'was': {'AAA': 20, 'BBB': 78, 'CCC': 2}})) == [{'t': 'AAA', 'name': 'AAA', 'a': 20, 'b': 22}, {'t': 'CCC', 'name': 'CCC', 'a': 2, 'b': 0}])
+ok('전 비중이 숫자가 아니면 쓰지 않음', A.was_held_of({'was': {'AAA': '20'}}) == A.was_held_of(None) == A.was_held_of({'was': [1]}) == {})
 import subprocess  # noqa: E402
 G = tempfile.mkdtemp()
 os.makedirs(G + '/wealth/acct')
