@@ -568,6 +568,11 @@ def apply_v2(out, v):
     return o
 
 
+def rule_of(x):
+    """상태 파일이 쓴 포트 규칙 — 옛 파일(칸 없음)은 v2."""
+    return ((x or {}).get('v2') or {}).get('규칙', 'v2') if (x or {}).get('v') == 2 else None
+
+
 def write_json(path, obj):
     """임시 파일에 쓴 뒤 바꿔치기 — 쓰다 끊긴 state.json이 올라가지 않게(12/22, 실패한 회차도 커밋하므로)."""
     tmp = f'{path}.tmp'
@@ -658,10 +663,15 @@ def order_sheet(s, prev=None):
         if (s.get('참고 v1') or {}).get('오류'):
             txt += '\n참고 신호(옛 v1) 계산 실패 — 주문에는 영향 없음'
         txt += f"\n같은 판정일({s['asof']}) 표가 또 오면 한 건입니다 — 한 번만 맞추세요."   # 보낸 기록을 못 올리면 한 번 더 갈 수 있음(아스트라 12/22)
-        if prev is not None and (prev.get('v') != 2 or prev.get('전환 대기')):
+        newrule = prev is not None and prev.get('v') == 2 and rule_of(prev) != s['v2'].get('규칙', 'v2')
+        if prev is not None and (prev.get('v') != 2 or prev.get('전환 대기') or newrule):
             w = s['v2']['모델 몫']['규칙']
-            txt = ('[전환] 기준판 v1 → 포트 v2(A안 축80·회전3, 석스님 12/20 확정). 옛 10일 −3% 출구·a4 갈아탈 곳은 끝 — 이번 주문표부터 v2 규칙 몫:\n  '
-                   + ' · '.join(f"{t} {V.pct(x)}" for t, x in sorted(w.items(), key=lambda y: (-y[1], y[0]))) + '\n' + txt)
+            if s['v2'].get('규칙') == 'v2.1':
+                lead = ('[전환] 포트 v2 → v2.1(평소 주식판, SPY가 252일 고점 대비 −12·−17·−22%에 닿을 때마다 방어판 1/3씩 — 석스님 12/24 결정). '
+                        'USO·DBC·SLV·HYG는 후보에서 빠짐 — 이번 주문표부터 v2.1 규칙 몫:\n  ')
+            else:
+                lead = '[전환] 기준판 v1 → 포트 v2(A안 축80·회전3, 석스님 12/20 확정). 옛 10일 −3% 출구·a4 갈아탈 곳은 끝 — 이번 주문표부터 v2 규칙 몫:\n  '
+            txt = (lead + ' · '.join(f"{t} {V.pct(x)}" for t, x in sorted(w.items(), key=lambda y: (-y[1], y[0]))) + '\n' + txt)
         elif prev is not None and prev.get('맞춤 대기'):
             txt = f"[맞춤] {prev['맞춤 대기']} 사람 확인으로 기준 판을 다시 잡음 — 계좌가 옛 판일 수 있어 이번 주는 규칙 몫으로 한 번에 맞춤\n" + txt
         return txt
@@ -743,7 +753,7 @@ def main():
         if a.accept_board:
             boards0 = s['v2'].get('점검일 판') or {}
             W0 = max((d for d in boards0 if d <= s['asof']), default=None)
-            prev0['기준 판'] = {'asof': W0, '판': boards0.get(W0), '바꾼 때': now.isoformat(), '까닭': '사람 확인(--accept-board)'}
+            prev0['기준 판'] = {'asof': W0, '판': boards0.get(W0), '규칙': s['v2'].get('규칙', 'v2'), '바꾼 때': now.isoformat(), '까닭': '사람 확인(--accept-board)'}
             prev0.pop('확인 중', None)
             prev0['맞춤 대기'] = now.astimezone(KST).strftime('%m/%d %H:%M')
             write_json(a.out, prev0)
@@ -761,17 +771,23 @@ def main():
         # 기준 판: 마지막으로 주문표를 보낸 점검일의 판. 매 회차 다시 돌린 그날 판과 같아야 하고, 다르면 사람이 확인할 때까지 막음(저절로 안 풀림).
         base = prev0.get('기준 판')
         boards = s['v2'].get('점검일 판') or {}
+        newrule = bool(base) and base.get('규칙', 'v2') != s['v2'].get('규칙', 'v2')
         if base:
             got = boards.get(base['asof'])
-            if got != base['판']:
+            if newrule:
+                # 규칙이 바뀜(v2 → v2.1) — 옛 규칙으로 알린 판과 새 규칙으로 다시 돌린 판은 같을 수 없으니 판 대조만 건너뛰고 전환표로 한 번에 맞춤.
+                # 되돌아감·못 보낸 점검일 확인은 그대로(못 보낸 날은 옛 규칙 달력 = 주 마지막 거래일만 셈 — 새 규칙의 주중 단계 날은 그때 점검일이 아니었음)
+                oks.append(f"규칙 바뀜({base.get('규칙', 'v2')} → {s['v2'].get('규칙')}) — 기준 판({base['asof']}) 대조 대신 전환표")
+            elif got != base['판']:
                 bad.append(f"{base['asof']} 점검일에 알린 판({base['판']})과 오늘 다시 돌린 그날 판({got})이 다름 — 과거 종가·배당 자료가 바뀐 듯, 사람 확인 필요")
             snt0 = prev0.get('보낸 점검일') or {}
             if snt0.get('asof') and snt0['asof'] > s['asof']:
                 bad.append(f"종가 자료가 보낸 점검일({snt0['asof']})보다 앞({s['asof']})으로 되돌아감 — 사람 확인 필요")
-            missed = sorted(d for d in boards if base['asof'] < d < s['asof'])
+            missed = sorted(d for d in boards if base['asof'] < d < s['asof']
+                            and (not newrule or V.is_week_last(dt.date.fromisoformat(d), closed)))
             if missed:
                 bad.append(f"{', '.join(missed[-3:])} 점검일 주문표를 보내지 못한 채 지나감 — 사람 확인 필요")
-            if not bad:
+            if not bad and not newrule:
                 oks.append(f"기준 판({base['asof']})과 이어짐")
         # 점검일이거나, 확정된 마지막 거래일이 점검일인데 자료가 늦은 경우 → 내보내기 전 확인. 모르면 막는다.
         if not past and (s['v2']['점검일'] or (V.is_week_last(exp, closed) and (last is None or last < exp))):
@@ -836,16 +852,17 @@ def main():
             changed = (prev or {}).get('확인 중') != hold   # 같은 까닭이면 '확인 중'을 한 번만
             if (prev or {}).get('전환 대기') or (prev or {}).get('v') != 2:
                 s['전환 대기'] = True
-        if not s['v2']['점검일'] and prev is not None and (prev.get('v') != 2 or prev.get('전환 대기')):
-            s['전환 대기'] = True   # 점검일 전에 v2로 바뀌면 첫 점검일 주문표에 전환표를 붙임
+        if not s['v2']['점검일'] and prev is not None and (prev.get('v') != 2 or prev.get('전환 대기') or rule_of(prev) != s['v2'].get('규칙', 'v2')):
+            s['전환 대기'] = True   # 점검일 전에 v2(·v2.1)로 바뀌면 첫 점검일 주문표에 전환표를 붙임
     nd = a.notify_dir or (NOTIFY if a.out == STATE else None)
     can_send = bool(nd) and not a.no_notify   # --no-notify·알림 폴더 없음이면 '보냄'으로 적지 않음(①)
     if s.get('v') == 2:
         base = (prev or {}).get('기준 판')
         if changed and not hold and s['v2']['점검일'] and not s.get('이미 보냄') and can_send:
-            trans = prev is not None and (prev.get('v') != 2 or bool(prev.get('전환 대기')) or bool(prev.get('맞춤 대기')))
+            trans = prev is not None and (prev.get('v') != 2 or bool(prev.get('전환 대기')) or bool(prev.get('맞춤 대기'))
+                                          or rule_of(prev) != s['v2'].get('규칙', 'v2'))
             s['v2']['맞춤'] = bool(trans or s['주문'])   # 계좌 표가 '이 표대로 맞춤'인지 '참고만'인지 읽는 칸
-            s['기준 판'] = {'asof': s['asof'], '판': s['v2']['판']}
+            s['기준 판'] = {'asof': s['asof'], '판': s['v2']['판'], '규칙': s['v2'].get('규칙', 'v2')}
             s['보낸 점검일'] = {'asof': s['asof'], '판': s['v2']['판'], '맞춤': s['v2']['맞춤']}
             s.pop('전환 대기', None)
         else:

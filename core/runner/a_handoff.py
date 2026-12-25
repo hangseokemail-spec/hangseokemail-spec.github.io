@@ -177,6 +177,7 @@ def body(job, at, now, lim):
             f'- 급함: 즉시\n'
             f'- 실행: {"B 먼저(막히면 API 실행기)" if lim or not shared(job, at) else "B만"}\n'
             f'- 모델: {job.get("model", "judge")}\n'
+            f'- 선점: 90분까지(claim.py가 자름, 30분마다 늘림). 이 회차에서 끝낸다. 시작 전에 열린 PR에 이 일감의 결과가 이미 있는지 본다. main에 못 올리면 초안 PR 제목에 이 일감 이름을 넣고 선점을 그대로 둔다 — 서버가 {LATE_MIN}분 뒤 본부에 알려 합친다.\n'
             f'- 결과 둘 곳: {job.get("result", "core/b/results/<날짜>/").replace("<날짜>", day).replace("<시각>", hm)}\n'
             f'- 까닭: {why}'
             f'A 예약이 이미 해냈으면(결과가 있으면) 처리 줄만 달고 닫는다.\n'
@@ -464,6 +465,48 @@ def close(hub, now, dry=False, say=print):
     return wrote
 
 
+LATE_MIN = 150
+
+
+def unfinished(hub, now):
+    """늘 B가 하는 몫인데 LATE_MIN분이 지나도 안 닫힌 것 [(편지 이름, 일감 이름, 선점)] — 한 일감에 편지 한 장.
+    12/25 그록: B가 평가를 다 썼지만 main에 못 올려 초안 PR로만 두었고, 알리는 편지도 PR 안에 있어 아침까지 아무도 몰랐다."""
+    ids = {j.get('id'): j for j in _load(os.path.join(hub, 'core', 'a', 'HANDOFF.json'), {}).get('jobs', [])}
+    base, hq = os.path.join(hub, 'core', 'b', 'inbox'), os.path.join(hub, 'core', 'signal', 'hq', 'inbox')
+    out = []
+    for n in sorted(os.listdir(base)) if os.path.isdir(base) else []:
+        m = re.match(r'\d{8}-\d{4}-A한도-(.+)\.md$', n)
+        at = _job_time(n) if m else None
+        if not at or not shared(ids.get(m.group(1)) or {}, at):
+            continue
+        if not dt.timedelta(minutes=LATE_MIN) <= now - at < dt.timedelta(hours=24):
+            continue
+        letter = n.replace('-A한도-', '-안끝남-')
+        if any(os.path.exists(os.path.join(hq, sub, letter)) for sub in ('', 'done')):
+            continue
+        with open(os.path.join(base, n), encoding='utf-8') as f:
+            if re.search(r'^(?:- )?처리:', f.read(), re.M):
+                continue
+        c = _load(os.path.join(hub, 'core', 'claims', f'b-{n[:-3]}.json'), {})
+        out.append((letter, n, f'{c.get("by")}({c.get("at")}부터)' if c.get('by') else '없음'))
+    return out
+
+
+def tell_unfinished(hub, now, dry=False, say=print):
+    for letter, n, by in unfinished(hub, now):
+        say('B 몫이 안 끝남:', n)
+        if dry:
+            continue
+        d = os.path.join(hub, 'core', 'signal', 'hq', 'inbox')
+        os.makedirs(d, exist_ok=True)
+        with open(os.path.join(d, letter), 'w', encoding='utf-8') as f:
+            f.write(f'# 계정 B로 옮긴 일이 {LATE_MIN}분이 지나도 안 끝남\n\n'
+                    '- 보낸 곳: 서버 signal-watch(a_handoff)\n- 받는 곳: hq\n- 급함: 즉시\n- 종류: 막힘\n'
+                    f'- 일감: core/b/inbox/{n}\n- 선점: {by}\n\n'
+                    f'1. 열린 초안 PR 가운데 이 일감의 결과가 있으면 내용을 보고 합친다(B 회차가 main에 못 올린 경우).\n'
+                    '2. 없으면 선점을 풀고 일감을 다시 낸다. 마감이 가까우면 바로 대신 한다.\n')
+
+
 def run(hub, now, dry=False, say=print):
     wrote = []
     try:  # 12/24 창 끝 마무리 — 자동 판단보다 먼저(같은 회차에 새 표시가 켜져도 지난 창 마무리는 한 번)
@@ -474,6 +517,10 @@ def run(hub, now, dry=False, say=print):
         auto(hub, now, dry, say)
     except Exception as e:  # noqa: BLE001 — 자동 판단이 깨져도 손 표시 넘김은 그대로
         say('A한도 자동 판단 오류:', e.__class__.__name__, str(e)[:120])
+    try:
+        tell_unfinished(hub, now, dry, say)
+    except Exception as e:  # noqa: BLE001
+        say('안 끝난 몫 보기 오류:', e.__class__.__name__, str(e)[:120])
     warn = limit(hub)[2]
     if warn:
         say('A한도 넘김 경고:', warn)
