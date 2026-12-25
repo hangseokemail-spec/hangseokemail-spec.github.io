@@ -17312,7 +17312,7 @@
   {
    "name": "report-claims",
    "lane": "signal",
-   "priority": 8,
+   "priority": 9,
    "repo": "hangseokemail-spec.github.io",
    "checkouts": [
     {
@@ -17388,7 +17388,8 @@
    "note": "12/25 10:50 석스님 '리포트의 내용이 top100, 시장 국면 판단에도 전달되게 … 수용할만 하면 넣으라는 말이고'. 기준 core/reports/claims.py(SYS·judge), 설명 core/reports/DEEP.md 5절, 시험 core/reports/test_claims.py. 새 카드가 없으면 하루 한 번 상태만 보내고 AI는 부르지 않음. 첫 회차 33편에 2~3달러 어림, 그 뒤 하루 몇 편",
    "own_clone": "watch",
    "own_why": "첫 회차 30~40분 — 허브 기본 사본을 쥐지 않게",
-   "mem_why": "첫 회차가 길어 작은 자리(12/25 밀림)를 막지 않게 큰 자리로. 하루 몇 편이 되면 90으로"
+   "mem_why": "첫 회차가 길어 작은 자리(12/25 밀림)를 막지 않게 큰 자리로. 하루 몇 편이 되면 90으로",
+   "priority_why": "12/25 11:5x 금융: 기다리는 화면(TOP100·석스 콜·저울)이 이 결과 뒤 — 큰 자리 차례 앞으로"
   },
   {
    "name": "wealth-ports-daily",
@@ -17601,7 +17602,7 @@
   },
   {
    "lane": "signal",
-   "priority": 8,
+   "priority": 9,
    "nice": 10,
    "repo": "hangseokemail-spec.github.io",
    "checkouts": [
@@ -17658,7 +17659,8 @@
     }
    ],
    "note": "12/25 10:50 석스님 \"유료기사 x, 텔레그램 글 정보 중 확인된건 들어가게 해\". 원문과 맞춘 소식만 앱으로 보냄. 새 소식이 없으면 AI를 부르지 않음. 한 회차 물음 30번이 상한",
-   "starve_min": 60
+   "starve_min": 60,
+   "priority_why": "12/25 11:5x 금융: 기다리는 화면(TOP100·석스 콜·저울)이 이 결과 뒤 — 큰 자리 차례 앞으로"
   },
   {
    "name": "fund-heard",
