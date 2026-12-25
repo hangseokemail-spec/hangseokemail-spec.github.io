@@ -126,6 +126,28 @@ def push_ledger(led, sha, log):
     return 'fail'
 
 
+def deploy_now(me):
+    import deploy
+    have, miss = deploy.keys()
+    if miss:
+        return '열쇠 없음 — Actions·서버가 배포'
+    if subprocess.run([PY, 'core/tools/claim.py', 'take', 'deploy-home', '--by', me, '--ttl', '40'], cwd=HUB, capture_output=True,
+                      timeout=180, creationflags=NOWIN, env=dict(os.environ, PYTHONUTF8='1')).returncode:
+        return '다른 PC가 배포 중'
+    deploy.run(me)      # 끝나면 deploy-home 선점을 스스로 놓음
+    return T.jload(os.path.join(deploy.WORK, 'result.json'), {})
+
+
+def push_status(me, res, lines):
+    """집 화면 검사 결과 한 장을 허브 core/home/gate/<기기>.json에(앱마다·끝날 때만 — 화면 코드가 바뀐 때만 도니 잦지 않음)."""
+    try:
+        body = dict(res, lines=lines[-20:])
+        T.push_files({f'core/home/gate/{me}.json': json.dumps(body, ensure_ascii=False, indent=1, default=str).encode()},
+                     f"집 화면 검사 {res.get('sha', '')[:8]} {', '.join(res.get('done') or []) or '시작'}", tries=3)
+    except Exception:  # noqa: BLE001
+        pass
+
+
 def run(me, sha):
     os.makedirs(WORK, exist_ok=True)
     res, lines = {'at': dt.datetime.now(T.KST).isoformat(timespec='seconds'), 'sha': sha[:12], 'by': me}, []
@@ -144,28 +166,36 @@ def run(me, sha):
                     raise RuntimeError('playwright를 못 깖')
                 out = os.path.join(WORK, 'out')
                 shutil.rmtree(out, ignore_errors=True)
+                res['done'], res['rcs'] = [], {}
+                # 앱 하나의 두 엔진이 끝나면 그 앱부터 장부에 적고 바로 배포(12/25 코디네이터 — 다섯 앱이 다 끝나길 기다리지 않게)
                 with cf.ThreadPoolExecutor(max_workers=4) as ex:
-                    rcs = list(ex.map(lambda x: one(x[0], x[1], led, out, lines, src), [(a, e) for a in apps for e in ENGINES]))
-                res['rcs'] = rcs
-                rc, o = sh([PY, 'core/ui/gate/hold.py', 'record', out, '--ledger', led, '--main'], cwd=src, env={'GATE_PARTS': str(len(ENGINES)), 'GITHUB_SHA': sha})
-                lines.append(T.tail(o, 6))
-                res['ledger'] = push_ledger(led, sha, log)
+                    fut = {a: [ex.submit(one, a, e, led, os.path.join(out, a), lines, src) for e in ENGINES] for a in apps}
+                    left = dict(fut)
+                    while left:
+                        for a, fs in list(left.items()):
+                            if all(f.done() for f in fs):
+                                left.pop(a)
+                                res['rcs'][a] = [f.result() for f in fs]
+                                rc, o = sh([PY, 'core/ui/gate/hold.py', 'record', os.path.join(out, a), '--ledger', led, '--main'], cwd=src,
+                                           env={'GATE_PARTS': str(len(ENGINES)), 'GITHUB_SHA': sha})
+                                lines.append(f'{a} 적음: ' + T.tail(o, 3))
+                                res['ledger'] = push_ledger(led, sha, log)
+                                res['done'].append(a)
+                                res['deploy'] = deploy_now(me)
+                                push_status(me, res, lines)
+                        time.sleep(3)
             log.write('\n'.join(lines))
-        import deploy
-        have, miss = deploy.keys()
-        if miss:
-            res['deploy'] = '열쇠 없음 — Actions·서버가 배포'
-        elif subprocess.run([PY, 'core/tools/claim.py', 'take', 'deploy-home', '--by', me, '--ttl', '40'], cwd=HUB, capture_output=True,
-                            timeout=180, creationflags=NOWIN, env=dict(os.environ, PYTHONUTF8='1')).returncode:
-            res['deploy'] = '다른 PC가 배포 중'
-        else:
-            deploy.run(me)      # 끝나면 deploy-home 선점을 스스로 놓음
-            res['deploy'] = T.jload(os.path.join(deploy.WORK, 'result.json'), {})
+        if not apps:
+            res['deploy'] = deploy_now(me)
         res['ok'] = True
     except Exception as e:  # noqa: BLE001
         res.update(ok=False, why=f'{type(e).__name__}: {str(e)[:300]}')
     finally:
+        if not res.get('ok'):      # 실패면 같은 화면 코드도 다음 바퀴에 다시(start의 해시 건너뛰기를 풂)
+            lp = os.path.join(WORK, 'last.json')
+            T.jdump({**T.jload(lp, {}), 'hash': '', 'retry_after': time.time() + 900, 'msg': f"실패 — 15분 뒤 다시: {res.get('why', '')[:80]}"}, lp)
         res['lines'] = lines[-20:]
+        push_status(me, res, lines)
         res['sec'] = int(time.time() - time.mktime(time.strptime(res['at'][:19], '%Y-%m-%dT%H:%M:%S')))
         T.jdump(res, os.path.join(WORK, 'result.json'))
         subprocess.run([PY, 'core/tools/claim.py', 'release', f'gate-home-{sha[:8]}', '--by', me], cwd=HUB, capture_output=True, timeout=180,
@@ -192,6 +222,9 @@ def start(cfg, st, me=T.ME):
         hs = subprocess.run([PY, 'core/ui/gate/hold.py', 'hash'], cwd=HUB, capture_output=True, timeout=60, creationflags=NOWIN).stdout.decode().strip()
     except Exception:  # noqa: BLE001
         hs = ''
+    if time.time() < (last.get('retry_after') or 0):
+        st['gate'] = last.get('msg', '실패 뒤 기다림')
+        return
     if hs and last.get('hash') == hs:
         T.jdump({**last, 'sha': sha}, os.path.join(WORK, 'last.json'))
         st['gate'] = '화면 코드 그대로 — 검사 없음' + (f" · 지난번 {last.get('msg', '')}" if last.get('msg') else '')
