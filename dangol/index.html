@@ -503,13 +503,16 @@ function signal(r){
   s += Math.min(pos,2) * 0.25 - Math.min(neg,2) * 0.25;
   return clamp(s, -1, 1);
 }
+/* 작가 칸에는 사람만 있지 않다. 영상은 「TMDB 2026」, 「원제 …」, 방송사가 적힌 것이 많아 「감독」이 있을 때만 사람으로 본다.
+   사람이 아니면 빈 값이고, 빈 값끼리는 같은 작가로 치지 않는다(12/25) */
+const authorOf = w => { const a = String(w.author || "").trim(); return /^(원제|TMDB)/.test(a) || (isVideo(w) && !/감독/.test(a)) ? "" : a; };
 function learn(){
   const L = {tag:{}, author:{}, ip:{}};
   for (const id in S.ratings){
     const r = S.ratings[id], w = W[id]; if (!w || r.deleted) continue;
     const s = signal(r); if (!s) continue;
     for (const t of w.tags){ let f = s < 0 && basePref(t) >= 0.6 ? 0.5 : 1; if (GENERIC.some(g => t.includes(g))) f *= 0.4; L.tag[t] = (L.tag[t] || 0) + 0.45 * s * f; }
-    L.author[w.author] = (L.author[w.author] || 0) + 0.6 * s;
+    const by = authorOf(w); if (by) L.author[by] = (L.author[by] || 0) + 0.6 * s;
     L.ip[w.ip] = (L.ip[w.ip] || 0) + 0.8 * s;
   }
   // 물어보기 대화에서 알게 된 취향(선생님이 직접 말한 것만)
@@ -529,7 +532,7 @@ function rawScore(w, L){
   let sum = 0; const n = w.tags.length || 1;
   for (const t of w.tags) sum += basePref(t) + learnedTag(t, L);
   let raw = sum / Math.sqrt(n);
-  raw += (L.author[w.author] || 0) + (L.ip[w.ip] || 0) * 0.5;
+  raw += (L.author[authorOf(w)] || 0) + (L.ip[w.ip] || 0) * 0.5;
   if (w.checked) raw += 0.05;
   const pk = !MEMBER && (PICK[w.id] || NOTE[w.id]);
   if (pk) raw += (pk.badge === "찰떡" || pk.badge === "강력 추천" ? 0.7 : pk.badge === "좋아하실 거예요" ? 0.4 : 0.1) * (PICK[w.id] ? 1 : 0.6);
@@ -563,7 +566,7 @@ function computeArchive(){
       if (w.id === id || isVideo(w) !== isVideo(src) || w.read || PIN.has(w.id) || activeRating(w.id) || S.restored[w.id] || out[w.id]) continue;
       let why = "";
       if (w.ip === src.ip) why = "같은 작품의 다른 판이에요";
-      else if (authorKey(w.author) === authorKey(src.author)) why = "같은 작가의 작품이에요";
+      else if (authorOf(w) && authorKey(authorOf(w)) === authorKey(authorOf(src))) why = "같은 작가의 작품이에요";
       else {
         const sh = sharedTags(w.tags, src.tags);
         if ((w.section === src.section && sh.length >= 2) || sh.length >= 3) why = `비슷한 결이에요 (${sh.slice(0,3).join(", ")})`;
@@ -683,8 +686,8 @@ function pickTen(sec, good, all, pins){
   const rules = (D.rules || {})[sec] || [];
   const pick = [], ips = new Set(), authors = {}, cnt = rules.map(() => 0);
   const groupsOf = id => rules.map((g, i) => matchRule(W[id], g.match) ? i : -1).filter(i => i >= 0);
-  const ok = (id, strict) => !pick.includes(id) && !ips.has(W[id].ip) && (authors[W[id].author] || 0) < 2 && (!strict || groupsOf(id).every(i => cnt[i] < rules[i].max));
-  const take = id => { pick.push(id); ips.add(W[id].ip); authors[W[id].author] = (authors[W[id].author] || 0) + 1; for (const i of groupsOf(id)) cnt[i]++; };
+  const ok = (id, strict) => !pick.includes(id) && !ips.has(W[id].ip) && (authors[authorOf(W[id])] || 0) < 2 && (!strict || groupsOf(id).every(i => cnt[i] < rules[i].max));
+  const take = id => { pick.push(id); ips.add(W[id].ip); const by = authorOf(W[id]); if (by) authors[by] = (authors[by] || 0) + 1; for (const i of groupsOf(id)) cnt[i]++; };
   for (const id of pins) if (pick.length < TOP_N && W[id] && ok(id, false)) take(id);
   rules.forEach((g, i) => { for (const src of [good, all]) for (const c of src){ if (cnt[i] >= g.min || pick.length >= TOP_N) break; if (matchRule(W[c.id], g.match) && ok(c.id, true)) take(c.id); } });
   for (const c of good){ if (pick.length >= TOP_N) break; if (ok(c.id, true)) take(c.id); }
@@ -754,8 +757,8 @@ function reroll(sec){
   const good = all.filter(c => pct(c.raw) >= 60);
   const pool = good.map(c => ({...c, j: c.key + (prev.has(c.id) ? 0 : 0.2) + Math.random() * 0.3})).sort((a,b) => b.j - a.j);
   const pick = [], ips = new Set(), authors = {};
-  const ok = c => !pick.includes(c.id) && !ips.has(W[c.id].ip) && (authors[W[c.id].author] || 0) < 2;
-  const take = c => { pick.push(c.id); ips.add(W[c.id].ip); authors[W[c.id].author] = (authors[W[c.id].author] || 0) + 1; };
+  const ok = c => !pick.includes(c.id) && !ips.has(W[c.id].ip) && (authors[authorOf(W[c.id])] || 0) < 2;
+  const take = c => { pick.push(c.id); ips.add(W[c.id].ip); const by = authorOf(W[c.id]); if (by) authors[by] = (authors[by] || 0) + 1; };
   for (const id of pinsOf(sec, A)) take({id});
   for (const c of pool){ if (pick.length >= 4) break; if (ok(c)) take(c); }
   const tries = jit(all.filter(c => ok(c) && pct(c.raw) >= 50 && !prev.has(c.id))).slice(0, 6);
