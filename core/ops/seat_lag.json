@@ -1,9 +1,40 @@
 {
- "at": "2026-12-26T06:44+09:00",
- "state": "정상",
+ "at": "2026-12-26T07:11+09:00",
+ "state": "고장",
  "warn_min": 30,
  "alarm_min": 45,
- "waiting": 20,
- "late": [],
- "letter_at": "2026-12-26T03:05+09:00"
+ "waiting": 27,
+ "late": [
+  {
+   "job": "report-lens",
+   "why": "after",
+   "since": "2026-12-26T06:26+09:00",
+   "min": 45
+  },
+  {
+   "job": "card-sync",
+   "why": "watch",
+   "since": "2026-12-26T06:26+09:00",
+   "min": 44
+  },
+  {
+   "job": "chart-sig",
+   "why": "after",
+   "since": "2026-12-26T06:34+09:00",
+   "min": 36
+  },
+  {
+   "job": "wealth-ma-levels",
+   "why": "after",
+   "since": "2026-12-26T06:34+09:00",
+   "min": 36
+  },
+  {
+   "job": "macro-more-daily",
+   "why": "after",
+   "since": "2026-12-26T06:34+09:00",
+   "min": 36
+  }
+ ],
+ "letter_at": "2026-12-26T07:11+09:00"
 }
