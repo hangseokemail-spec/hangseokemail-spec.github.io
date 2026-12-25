@@ -43,8 +43,10 @@ def _memo(q, k, val, now):
 
 
 def lately(q, a, t, now, but='', days=SAME_D):
-    """이 계좌에서 그 회사의 글 소식으로 요 며칠 바로 연 횟수(실적·보유 같은 다른 신호와 but에 적은 그 소식 자신은 세지 않음)."""
-    return sum(1 for k, e in q.items() if k.startswith(a + '|news:') and k != but and e.get('when') == 'now' and (e.get('sig') or {}).get('t') == t and dt.timedelta() <= now - ts(e['found']) <= dt.timedelta(days=days))
+    """이 계좌에서 그 회사의 글 소식으로 요 며칠 바로 연 횟수(실적·보유 같은 다른 신호와, but에 적은 그 소식의 아직 답하지 않은 판은 세지 않음). past = 같은 소식의 앞 판으로 바로 열었던 때들."""
+    near = lambda s: dt.timedelta() <= now - ts(s) <= dt.timedelta(days=days)      # noqa: E731
+    mine = [(k, e) for k, e in q.items() if k.startswith(a + '|news:') and (e.get('sig') or {}).get('t') == t]
+    return sum(near(s) for _, e in mine for s in e.get('past') or []) + sum(e.get('when') == 'now' and not (k == but and e['state'] != '끝') and near(e['found']) for k, e in mine)
 
 
 def ruled(moves):
@@ -77,6 +79,8 @@ def apps(q, a, names, board, now, put, say, nm, rule=frozenset(), rid='', cut=''
                 new = on and day > cut
                 m = _memo(q, k, {'rid': rid, 'on': on and not new, 'was': [None] * len(who) if new else [n['d'] for n in got], 'last': '', 'days': 0, 'n': (m or {'val': {}})['val'].get('n', 0)}, now)
             v = m['val']
+            if not isinstance(v['last'], str):      # 옛 모양(앱마다의 날 목록)
+                v.update(last='', days=0)
             if on == v['on']:
                 v.update(days=0, last='', was=[n['d'] for n in got])
                 continue
@@ -138,11 +142,13 @@ def news(q, a, names, box, cut, now, put, say):
         fast = fast or bool(e and e['state'] != '끝' and e['when'] == 'now')      # 아직 답하지 않은 급한 소식은 새 판이 와도 토요일로 미루지 않음
         src = next((s.get('url') for s in x.get('src') or [] if isinstance(s, dict) and s.get('url')), '')
         put(q, a, key, 'now' if fast else 'week', val, say('바꿀 신호', line if sure else f'확인되지 않은 소식: {line}', src=src, t=t), now, first <= cut and seen <= cut)
+        if e and q[me] is not e and e.get('sig'):      # 답한 소식의 새 판. 앞 판으로 바로 열었던 때를 이어 적어 이레 두 번을 넘지 않게
+            q[me]['past'] = (e.get('past') or []) + ([e['found']] if e['when'] == 'now' and e['state'] == '끝' else [])
 
 
 def news_bad(box, now):
     """글 소식 파일이 믿을 만한가 → 문제들."""
-    if not isinstance(box, dict) or not isinstance(box.get('items', []), list):
+    if not isinstance(box, dict) or not isinstance(box.get('items'), list):
         return ['글에서 나온 큰 소식(news.json)을 읽지 못함']
     try:
         old = not dt.timedelta(minutes=-5) <= now - ts(box['made']) <= dt.timedelta(hours=NEWS_H)
@@ -155,24 +161,24 @@ def news_bad(box, now):
     return bad + [f'글 소식의 원천 {k}을 읽지 못함' for k, v in f.items() if isinstance(v, dict) and v.get('ok') is False]
 
 
-def hold(q, a, now_, rec, rid, now, put, say):
+def hold(q, a, now_, rec, rid, now, put, say, own=None):
     """보유 변화. now_ = {fp 지문, qty {티커: 수량}, val {티커: 원화 값} 또는 None(시세가 빠짐), cash 원화 또는 None(모름)}, rec = {티커: 추천 비중 %} 또는 None(아직 모름), rid = 추천 번호.
-    그 추천을 처음 봤을 때의 보유(base)에 견줘 셈하므로 여러 번 나눠 고치셔도 앞의 것을 잊지 않고, 비중을 모르던 동안의 거래도 알게 된 뒤에 본다.
+    그 추천을 정했을 때의 보유(own, 기록에 없으면 처음 봤을 때의 것)를 base로 삼아 셈하므로 여러 번 나눠 고치셔도 앞의 것을 잊지 않고, 비중을 모르던 동안의 거래도 알게 된 뒤에 본다.
     - 확실한 것(바로): 추천에 없는 종목을 더 샀거나, 추천에 있는 종목을 (이 추천 뒤에 사신 것이라도) 모두 팔았음. 수량만 보면 되므로 현금이나 시세가 틀려도 헛울리지 않는다.
     - 비중으로만 보이는 것(토요일, 매수 안내는 그대로): 장부의 현금은 늦거나 비는 때가 많아 비중은 확실하지 않다. 한 주를 빼도 추천보다 많거나, 한 주를 더해도 모자랄 때만 적는다."""
-    k, qty = f'{a}|seen:hold', now_['qty']
+    k, qty = f'{a}|seen:hold', {t: n for t, n in now_['qty'].items() if n > 0}
     m = q.get(k)
     if not m or m['val'].get('rid') != rid:
-        m = _memo(q, k, {'rid': rid, 'base': qty, 'fp': now_['fp'], 'off': [], 'near': []}, now)
+        m = _memo(q, k, {'rid': rid, 'base': qty if own is None else own, 'fp': now_['fp'], 'off': [], 'near': []}, now)
         for x in ('hold', 'share'):      # 앞 추천에 견준 것은 새 추천에 뜻이 없음
             if (e := q.get(f'{a}|{x}')) and e['state'] == '대기':
                 e['state'] = '끝'
     v = m['val']
     v['fp'] = now_['fp']
+    v['had'] = sorted({*(v.get('had') or []), *v['base'], *qty})      # 이 추천 뒤로 한 번이라도 가졌던 종목. 추천 비중을 모르는 동안에도 쌓음
     if rec is None:
         return
     base, val, cash = v['base'], now_['val'], now_['cash']
-    v['had'] = sorted({t for t, n in {**base, **qty}.items() if n and rec.get(t)} | set(v.get('had') or []))      # 이 추천 뒤로 한 번이라도 가졌던 추천 종목 — 처음에 없던 것도 샀다가 모두 파시면 앎
     d = {t: qty.get(t, 0) - base.get(t, 0) for t in {*base, *qty}}
     off = sorted(t for t, x in d.items() if x > 0 and not rec.get(t)) + [t for t in v['had'] if rec.get(t) and not qty.get(t)]
     if off != v['off']:
@@ -182,7 +188,7 @@ def hold(q, a, now_, rec, rid, now, put, say):
             put(q, a, 'hold', 'now', [rid, off, now_['fp']], say('보유 변화', f"추천과 다르게 사고파셨습니다({', '.join(off)}). 새 보유를 기준으로 추천과 분석을 다시 정합니다.", t=off[0] if len(off) == 1 else None), now)
         elif e:      # 되돌리심. 회의가 이미 답했어도 값을 비워, 같은 것을 다시 하시면 새 일
             e.update(state='끝', val=None)
-    if val is None or not sum(val.values()):
+    if val is None or qty and not sum(val.values()):
         return
     tot, near = sum(val.values()) + (cash or 0), []
     for t, x in d.items():

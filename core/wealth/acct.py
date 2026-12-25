@@ -377,7 +377,7 @@ def hush(x):
     return {**x, 'verdict': '추천을 다시 보고 있어 총평을 잠시 거두었습니다.', 'body': '확인이 끝나면 새 총평을 보여 드립니다.', **{k: [] for k in ADVICE}, 'split': [], 'hushed': True}
 
 
-QUIET = {'rec': ('state', 'stop', 'stop_why', 'since', 'id', 'jid', 'at', 'date', 'buy_day', 'order_day', 'order_close', 'conf', 'cash', 'tentative', 'unasked', 'next'), 'rows': ('t', 'name', 'w', 'hit'), 'alt': ('on', 'test', 'k', 'state', 'rows'),
+QUIET = {'rec': ('state', 'stop', 'stop_why', 'since', 'id', 'jid', 'at', 'date', 'buy_day', 'order_day', 'order_close', 'conf', 'cash', 'tentative', 'unasked', 'next'), 'rows': ('t', 'name', 'w', 'hit'), 'alt': ('on', 'test', 'k', 'state', 'rows'), 'moves': ('t', 'name', 'a', 'b'), 'w': ('t', 'w'), 'next': ('date', 'what'),
          'changes': ('at', 'result', 'status', 'moves', 't'), 'watch': ('date', 'kind', 't', 'what', 'th', 'asof', 'state')}      # 멈춘 화면에 남기는 칸 — 코드가 적은 숫자·날짜·이름·정해진 말뿐
 
 
@@ -386,14 +386,14 @@ def quiet(x):
     pick = lambda k, v: {n: v[n] for n in QUIET[k] if n in v}      # noqa: E731
     each = lambda k, v: [pick(k, y) for y in (v if isinstance(v, list) else []) if isinstance(y, dict)]      # noqa: E731
     rec = x['rec'] if isinstance(x.get('rec'), dict) else {}
-    out = {**x, 'rec': {**pick('rec', rec), 'rows': [{**y, 'fit': ''} for y in each('rows', rec.get('rows'))], 'alt': each('alt', rec.get('alt')), 'headline': '', 'pitch': None, 'fit': {'ok': '모름', 'line': ''}, 'why': {'tickers': {}, 'all': []}, 'split': []}}
+    out = {**x, 'rec': pick('rec', rec) if not rec.get('id') else {**pick('rec', rec), 'rows': [{**y, 'fit': ''} for y in each('rows', rec.get('rows'))], 'alt': [{**y, 'rows': each('w', y.get('rows'))} for y in each('alt', rec.get('alt'))], 'next': pick('next', rec['next']) if isinstance(rec.get('next'), dict) else None, 'headline': '', 'pitch': None, 'fit': {'ok': '모름', 'line': ''}, 'why': {'tickers': {}, 'all': []}, 'split': []}}
     out['changes'] = []
     for y in x['changes'] if isinstance(x.get('changes'), list) else []:
         if isinstance(y, dict):
             kind = y['kind'] if y.get('kind') in KINDS else '새 소식'
             line = f"다시 보는 이유: {kind}" + (f", {y['t']}" if y.get('t') else '') if y.get('result') == '보는 중' else '추천을 다시 보는 동안 설명을 잠시 거두었습니다.'
-            out['changes'].append({**pick('changes', y), 'kind': kind, 'cause': {'line': line, 'num': '', 'src': ''}, 'means': '', 'why': '', 'split': []})
-    out['watch'] = [{**pick('watch', y), 'line': '' if y.get('kind') == '실적' else y.get('line') or '', 'now': '' if y.get('kind') == '실적' else y.get('now') or ''} for y in (x['watch'] if isinstance(x.get('watch'), list) else []) if isinstance(y, dict)]
+            out['changes'].append({**pick('changes', y), 'moves': each('moves', y.get('moves')), 'kind': kind, 'cause': {'line': line, 'num': '', 'src': ''}, 'means': '', 'why': '', 'split': []})
+    out['watch'] = [{**pick('watch', y), 'line': (y.get('line') or '') if y.get('kind') in ('매크로', '시장 국면') else '', 'now': (y.get('now') or '') if y.get('kind') in ('매크로', '시장 국면') else ''} for y in (x['watch'] if isinstance(x.get('watch'), list) else []) if isinstance(y, dict)]
     return out if not isinstance(x.get('advice'), dict) else {**out, 'advice': hush(x['advice'])}
 
 
@@ -429,6 +429,26 @@ def held_now(L, a):
     v = ((B.load(os.path.join(L, 'wealth', 'db', 'holdings.json'), {}) or {}).get('accounts') or {}).get(a) or {}
     own = [h for h in v.get('holdings') or [] if h.get('qty')]
     return BK.fp_of(own), {norm(h['ticker']) for h in own}
+
+
+def holdings_mark(L):
+    """보유 장부 파일의 지문 — 읽는 사이에 바뀌었는지 본다."""
+    try:
+        with open(os.path.join(L, 'wealth', 'db', 'holdings.json'), 'rb') as f:
+            return hashlib.sha256(f.read()).hexdigest()
+    except OSError:
+        return ''
+
+
+def own_qty(L, a):
+    """지금 가진 {티커: 수량}. 장부를 못 읽거나 계좌가 없으면 None(모르는 것을 빈 것으로 적지 않음)."""
+    d = B.load(os.path.join(L, 'wealth', 'db', 'holdings.json'))
+    v = d['accounts'].get(a) if isinstance(d, dict) and isinstance(d.get('accounts'), dict) else None
+    out = {}
+    for h in (v.get('holdings') or []) if isinstance(v, dict) else []:
+        if h.get('qty'):
+            out[norm(h['ticker'])] = round(out.get(norm(h['ticker']), 0) + float(h['qty']), 6)
+    return out if isinstance(v, dict) else None
 
 
 def all_bought(r, w, g, fp, prev, now):
@@ -862,7 +882,7 @@ def sync(L, hub, now=None, dry=False):
                 c = {k: v for k, v in (j.get('cause') or {'kind': '첫 추천', 'line': str(j.get('changed') or j.get('headline') or '')}).items() if k != 'meet'}
                 r = {'n': len(log) + 1, 'id': f"{a}-{os.path.basename(jid)[:-5]}", 'account': a, 'logged': t.isoformat(timespec='seconds'), 'cut': D.ts_of(cut or t).isoformat(timespec='seconds'), 'jid': jid, 'jsha': digest(j),
                      'market': market_of(p['kind']), 'buy_day': day, 'rows': rows_of(j), 'cause': c, **({'meet': meet} if meet else {'allowed': True}),
-                     **{k: j[k] for k in ('alt', 'cash_kind', 'rest_on') if j.get(k)}, 'prev': log[-1]['sha'] if log else ''}
+                     **{k: j[k] for k in ('alt', 'cash_kind', 'rest_on') if j.get(k)}, **({'own': o} if (o := own_qty(L, a)) is not None else {}), 'prev': log[-1]['sha'] if log else ''}
         except Exception as e:  # noqa: BLE001 한 계좌의 이상한 파일이 다른 계좌를 멈추지 않게
             bad = [f'검사하다 멈춤({type(e).__name__})']
         if bad:
@@ -1709,11 +1729,17 @@ def build(L, hub, now=None, fetch=True, bars=None, ctx=None, halt='', inside=Non
         kept_done = done or bool(r and fp) and bought_before.get(a) == (r['id'], fp)
         x = {'judged': {'jid': jid or None, 'date': '-'.join(day.groups()) if day else None}, 'purpose': {k: p.get(k) for k in ('line', 'items')}, 'rec': rec, 'gap': g, **({'bought': [r['id'], fp]} if kept_done else {}), 'advice': advice(L, hub, a, kept, now, mine, done), 'changes': sorted(ch, key=lambda x: x['at'], reverse=True)[:40],
                   'watch': watch(L, hub, r, j, ctx, now), 'perf': perf(L, a, mine, ctx) if mine else {'state': '시작 전', 'start': None, 'n': 0, 'days': [], 'rec': [], 'mine': [], 'spy': []}}
-        return quiet(x) if r and rec['stop'] else x
+        return quiet(x) if rec['stop'] else x
     out, wrong = {}, []
     for a, p in (P.get('accounts') or {}).items():
         try:
-            out[a] = one(a, p)
+            for _ in range(3):      # 만드는 사이에 장부가 바뀌면 옛 비중과 새 지문이 섞이므로 처음부터 다시
+                was = holdings_mark(L)
+                out[a] = one(a, p)
+                if holdings_mark(L) == was:
+                    break
+            else:
+                raise RuntimeError('보유 장부가 계속 바뀜')
         except Exception as e:  # noqa: BLE001 한 계좌의 이상한 자료가 다른 계좌의 화면을 멈추지 않게
             wrong.append(f'{a}: {type(e).__name__}')
             out[a] = {'judged': {'jid': None, 'date': None}, 'purpose': {'line': (p or {}).get('line') if isinstance(p, dict) else '', 'items': []}, 'rec': {'state': '보류', 'stop': True, 'stop_why': '이 계좌의 자료를 만들지 못해 확인하고 있습니다.'},

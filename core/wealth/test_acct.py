@@ -58,9 +58,9 @@ ok('조건에 걸려 줄인 비중은 합이 정한 몫을 넘지 않음', A.sha
 ok('만류하는 말은 조언에 쓸 수 있음', not A.advice_errors({'verdict': '총평 한 문장', 'body': '지금은 매수 시기가 아닙니다.', 'good': [], 'weak': [{'t': 'ㄱ'}], 'caution': [{'t': 'ㄴ'}], 'check': [], 'do': []}))
 h_ = A.hush({'state': '있음', 'at': 'x', 'verdict': '오늘 밤 QQQ에 남은 현금의 절반을 넣으세요.', 'body': 'QQQ', 'good': [{'t': 'QQQ'}], 'weak': [{'t': 'QQQ'}], 'caution': [{'t': 'QQQ'}], 'check': [{'t': 'QQQ'}], 'do': [], 'split': ['QQQ']})
 Z_ = '오늘 밤 QQQ에 남은 현금의 절반을 넣으세요'
-q_ = A.quiet({'rec': {'state': '보류', 'id': 'i', 'headline': Z_, 'pitch': {'need': Z_}, 'fit': {'ok': '예', 'line': Z_}, 'split': [{'say': Z_}], 'why': {'tickers': {'AAA': {'sell': Z_}}, 'all': [Z_]}, 'rows': [{'t': 'AAA', 'w': 5, 'fit': Z_, 'memo': Z_}], 'alt': [{'k': .7, 'memo': Z_}], '새칸': Z_},
-              'changes': [{'at': 'x', 'kind': '실적', 'result': y, 'cause': {'line': Z_, 'num': Z_, 'src': Z_}, 'means': Z_, 'why': Z_, 'split': [{'say': Z_}], 't': 'AAA'} for y in ('바꿈', '그대로', '보는 중')] + [{'at': 'x', 'kind': Z_}],
-              'watch': [{'kind': '실적', 'what': 'AAA 실적', 'line': Z_, 'now': Z_}, {'kind': '매크로', 'line': '정해진 말'}], 'advice': {'state': '있음', 'verdict': Z_, 'body': Z_, 'split': [Z_]}})
+q_ = A.quiet({'rec': {'state': '보류', 'id': 'i', 'headline': Z_, 'pitch': {'need': Z_}, 'fit': {'ok': '예', 'line': Z_}, 'split': [{'say': Z_}], 'why': {'tickers': {'AAA': {'sell': Z_}}, 'all': [Z_]}, 'rows': [{'t': 'AAA', 'w': 5, 'fit': Z_, 'memo': Z_}], 'alt': [{'k': .7, 'memo': Z_, 'rows': [{'t': 'AAA', 'w': 3, 'x': Z_}]}], 'next': {'what': 'a', 'x': Z_}, '새칸': Z_},
+              'changes': [{'at': 'x', 'kind': '실적', 'result': y, 'cause': {'line': Z_, 'num': Z_, 'src': Z_}, 'means': Z_, 'why': Z_, 'split': [{'say': Z_}], 't': 'AAA', 'moves': [{'t': 'AAA', 'a': 1, 'b': 2, 'x': Z_}]} for y in ('바꿈', '그대로', '보는 중')] + [{'at': 'x', 'kind': Z_}],
+              'watch': [{'kind': '실적', 'what': 'AAA 실적', 'line': Z_, 'now': Z_}, {'kind': '매크로', 'line': '정해진 말'}, {'kind': '새 종류', 'line': Z_, 'now': Z_}], 'advice': {'state': '있음', 'verdict': Z_, 'body': Z_, 'split': [Z_]}})
 ok('멈춘 화면에는 어느 칸에도 사람이 쓴 글이 없음', 'QQQ' not in str(q_) and q_['rec']['rows'][0]['w'] == 5 and 'AAA' in q_['changes'][2]['cause']['line'] and q_['watch'][1]['line'] == '정해진 말', q_)
 ok('멈춘 동안에는 사람이 쓴 문장을 모두 거둠', 'QQQ' not in str(h_) and h_['at'] == 'x' and A.hush({'state': '없음'}) == {'state': '없음'})
 ok('추천의 핵심이 없거나 길거나 숫자가 없으면 막음', all(any('핵심' in x for x in errs(J(W5, pitch=v))) for v in (None, {**PITCH, 'need': '가' * 141}, {**PITCH, 'points': ['숫자가 없는 이유 한 줄입니다'] * 2}, {**PITCH, 'points': PITCH['points'][:1]}, {**PITCH, 'cost': ''})))
@@ -131,7 +131,7 @@ with tempfile.TemporaryDirectory() as d_:
     st_(v=1)
     ok('앞 모양의 상태는 믿지 않음', '멈춰 있어' in A.unpledged(d_, 'a1', NOW))
     st_()
-    B.append_jsonl(d_ + '/wealth/turn/pledge_hits.jsonl', {'hit': 'h1', 'id': 'p', 'ticker': 'AAA', 'at': '2026-12-20', 'accounts': ['a1']})
+    B.append_jsonl(d_ + '/wealth/turn/pledge_hits.jsonl', {'hit': 'h1', 'id': 'p', 'ticker': 'AAA', 'at': '2026-12-20T10:00+09:00', 'accounts': ['a1']})
     ok('닿았는데 회의 줄에 아직 없으면 멈춤', '닿은 종목' in A.unpledged(d_, 'a1', NOW) and A.unpledged(d_, 'a1', NOW, {'a1|pledge:h1': {}}) == '' and A.unpledged(d_, 'a2', NOW) == '')
     open(d_ + '/wealth/turn/pledge_hits.jsonl', 'a').write('{깨짐\n')
     ok('닿은 기록이 깨지면 모두 멈춤', '멈춰 있어' in A.unpledged(d_, 'a2', NOW))
@@ -477,6 +477,7 @@ ok('담은 회사의 실적이 나오면 낡음', '실적' in adv()['why'][0])
 fact({'kind': 'earn', 'on': 'BBB', 'state': '발표됨', 'in_at': '2026-12-14T20:00+09:00'})
 ok('갖지 않은 회사의 실적은 상관없음', not adv()['stale'])
 hold(4)
+ok('추천을 정할 때의 보유를 적고, 장부를 못 읽으면 빈 것으로 적지 않음', A.own_qty(L, 'a1') == {'AAA': 4} and A.own_qty(L, '없는 계좌') is None and A.own_qty(L + '/없음', 'a1') is None, A.own_qty(L, 'a1'))
 ok('보유가 바뀌면 낡음', adv()['stale'] and adv()['weak'] == REV['weak'])
 B.write(A.pj(L, 'sv.json'), {'accounts': {'a1': {'rec': {}, 'advice': {'state': '있음', 'stale': False, 'why': [], 'do': REV['do']}}, 'a2': {'rec': {}, 'advice': {'state': '있음', 'why': 1, 'do': REV['do']}}, 'a3': 3}})
 A.stop_view(A.pj(L, 'sv.json'), '고장', NOW)

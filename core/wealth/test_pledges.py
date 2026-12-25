@@ -218,9 +218,11 @@ with tempfile.TemporaryDirectory() as d:
         open(hf, 'w').write(keep + ln + '\n')
         ok(not P.hits(L)[1], '계좌가 목록이 아니거나 번호가 겹치면 온전하지 않음')
     id_, at_ = P.hits(L)[0][0]['hit'], P.hits(L)[0][0]['at']
-    for at in ('"깨진 시각"', 'null', '20261225', '"2026-12-25T깨짐"', '"2000-01-01T00:00:00+09:00"', None):
+    for at in ('"깨진 시각"', 'null', '20261225', '"2026-12-25T깨짐"', '"2027-01-01"', '"2000-01-01T00:00:00+09:00"', None):
         open(hf, 'w').write(keep + f'{{"done":["{id_}"]' + (f',"at":{at}' if at else '') + '}\n')
         ok(not P.hits(L)[1], f'처리 표시의 때가 깨졌거나 닿기 전이면 온전하지 않음 {at}')
+    open(hf, 'w').write(keep + '{"done":[],"at":"2027-01-01T00:00:00+09:00"}\n')
+    ok(not P.hits(L)[1], '빈 목록을 다뤘다는 표시')
     open(hf, 'w').write(keep + '{"at":"2026-12-25T10:00:00+09:00"}\n')
     ok(not P.hits(L)[1], '무엇을 다뤘는지 없는 표시')
     open(hf, 'w').write(keep + f'{{"done":["{id_}"],"at":"2027-01-01T00:00:00+09:00"}}\n')

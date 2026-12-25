@@ -192,7 +192,7 @@ def signs(L, q, recs, names, ctx, board, box, now, moves=None):
 
     def own(a, r):
         x, w = S.now_of(books[a], ctx, D.is_kr, A.norm, A.BK.fp_of), A.weights(r, ctx['alts'])
-        S.hold(q, a, x, {t: v * 100 for t, v in w.items()} if w else None, r['id'], now, put, say)
+        S.hold(q, a, x, {t: v * 100 for t, v in w.items()} if w else None, r['id'], now, put, say, r.get('own'))
     for a, r in recs.items():
         cut = cut_of(r)
         for what, run in (('다른 앱의 답', lambda: S.apps(q, a, names[a], board, now, put, say, ctx['names'], S.ruled(moves), r['id'], A.today(r['market'], cut), lambda t, d: A.shift(d, 'KR' if D.is_kr(t) else 'US'))),
