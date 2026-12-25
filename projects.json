@@ -897,13 +897,13 @@
       },
       "tile": {
         "line": "이번 주 책과 영화",
-        "img": "/icons/tile/dangol.webp",
-        "bg": "#e2ab66",
-        "tone": "dark",
-        "pos": "50% 100%",
+        "img": "/icons/tile/dangol-real.webp",
+        "bg": "#0b0b0d",
+        "tone": "light",
+        "pos": "50% 38%",
         "find": "웹툰 드라마 책방 소설",
         "face": "song",
-        "spine": "/icons/tile/dangol-s.webp",
+        "spine": "/icons/tile/dangol-real-s.webp",
         "about": "취향에 맞는\n책과 영화"
       }
     },
