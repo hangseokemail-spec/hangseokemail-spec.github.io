@@ -377,6 +377,26 @@ def hush(x):
     return {**x, 'verdict': '추천을 다시 보고 있어 총평을 잠시 거두었습니다.', 'body': '확인이 끝나면 새 총평을 보여 드립니다.', **{k: [] for k in ADVICE}, 'split': [], 'hushed': True}
 
 
+QUIET = {'rec': ('state', 'stop', 'stop_why', 'since', 'id', 'jid', 'at', 'date', 'buy_day', 'order_day', 'order_close', 'conf', 'cash', 'tentative', 'unasked', 'next'), 'rows': ('t', 'name', 'w', 'hit'), 'alt': ('on', 'test', 'k', 'state', 'rows'),
+         'changes': ('at', 'result', 'status', 'moves', 't'), 'watch': ('date', 'kind', 't', 'what', 'th', 'asof', 'state')}      # 멈춘 화면에 남기는 칸 — 코드가 적은 숫자·날짜·이름·정해진 말뿐
+
+
+def quiet(x):
+    """추천이 멈춘 계좌의 화면 한 칸. 사람이나 AI가 쓴 글(제목·이유·갈린 의견·바뀐 이유·파는 조건)은 어느 칸에 있든 거두고, QUIET에 적은 칸만 남긴다. 정상 화면이 멈출 때(build)와 새 화면을 못 만들 때(stop_view)가 함께 쓴다."""
+    pick = lambda k, v: {n: v[n] for n in QUIET[k] if n in v}      # noqa: E731
+    each = lambda k, v: [pick(k, y) for y in (v if isinstance(v, list) else []) if isinstance(y, dict)]      # noqa: E731
+    rec = x['rec'] if isinstance(x.get('rec'), dict) else {}
+    out = {**x, 'rec': {**pick('rec', rec), 'rows': [{**y, 'fit': ''} for y in each('rows', rec.get('rows'))], 'alt': each('alt', rec.get('alt')), 'headline': '', 'pitch': None, 'fit': {'ok': '모름', 'line': ''}, 'why': {'tickers': {}, 'all': []}, 'split': []}}
+    out['changes'] = []
+    for y in x['changes'] if isinstance(x.get('changes'), list) else []:
+        if isinstance(y, dict):
+            kind = y['kind'] if y.get('kind') in KINDS else '새 소식'
+            line = f"다시 보는 이유: {kind}" + (f", {y['t']}" if y.get('t') else '') if y.get('result') == '보는 중' else '추천을 다시 보는 동안 설명을 잠시 거두었습니다.'
+            out['changes'].append({**pick('changes', y), 'kind': kind, 'cause': {'line': line, 'num': '', 'src': ''}, 'means': '', 'why': '', 'split': []})
+    out['watch'] = [{**pick('watch', y), 'line': '' if y.get('kind') == '실적' else y.get('line') or '', 'now': '' if y.get('kind') == '실적' else y.get('now') or ''} for y in (x['watch'] if isinstance(x.get('watch'), list) else []) if isinstance(y, dict)]
+    return out if not isinstance(x.get('advice'), dict) else {**out, 'advice': hush(x['advice'])}
+
+
 def advice_errors(x):
     """가진 종목에 대한 조언(review)의 모양: verdict 총평 한 문장, body 두세 문장, 다섯 칸은 [{t: 문장, on: [티커]}]. 아쉬운 점과 주의할 점은 비울 수 없다."""
     if not isinstance(x, dict) or any(not isinstance(x.get(k), str) or len(x[k].strip()) < 5 for k in ('verdict', 'body')):
@@ -1648,7 +1668,7 @@ def build(L, hub, now=None, fetch=True, bars=None, ctx=None, halt='', inside=Non
                'moves': moves(q, x, nm, ctx['alts']), 'why': (was[x['id']] or {}).get('headline') or '', 'split': (was[x['id']] or {}).get('split') or []} for q, x in zip([None] + mine, mine)]
         ch += [{'at': x['at'], 'kind': x.get('kind'), 'cause': x.get('cause') or {}, 'result': '보류' if x.get('held') else '그대로', 'status': '답을 미룸' if x.get('held') else '반영했고 그대로', 'means': x.get('means') or '', 'moves': [], 'why': x.get('why') or '', 'split': x.get('split') or []}
                for x in kept if x.get('account') == a]
-        ch += [{'at': m['at'], 'kind': s.get('kind'), 'cause': {k: s.get(k) or '' for k in ('line', 'num', 'src')}, 'result': '보는 중', 'status': '아직 반영 전', 'means': '', 'moves': [], 'why': '', 'split': []}
+        ch += [{'at': m['at'], 'kind': s.get('kind'), 'cause': {k: s.get(k) or '' for k in ('line', 'num', 'src')}, 'result': '보는 중', 'status': '아직 반영 전', 'means': '', 'moves': [], 'why': '', 'split': [], 't': nm.get(s.get('t'), s.get('t'))}
                for m in here for s in m.get('signals') or [] if a in s.get('accounts', [a])]
         rec = {'state': '준비 중', 'stop': True, 'stop_why': '첫 추천을 정하고 있습니다.'}
         if r:
@@ -1678,7 +1698,7 @@ def build(L, hub, now=None, fetch=True, bars=None, ctx=None, halt='', inside=Non
             rows = [{'t': x['t'], 'name': nm.get(x['t'], x['t']), 'w': pct[x['t']], 'fit': x.get('fit') or '', 'hit': x['t'] in hit} for x in r['rows']]
             days = [x for x in watch(L, hub, r, j, ctx, now) if x['date'] and x['kind'] == '실적']
             alt = [{**x, 'state': '기다림' if w is None else '걸림' if ctx['alts'][r['id']]['hit'] else '안 걸림', 'rows': [{'t': t, 'w': y} for t, y in shares(own, x['k']).items()]} for x in r.get('alt') or []]
-            rec = {'state': state, 'stop': state != '추천', 'stop_why': stop_why, 'since': since, 'id': r['id'], 'jid': r['jid'], 'at': r['logged'], 'date': r['logged'][:10], 'buy_day': r['buy_day'], 'order_day': order, 'order_close': close_at(order, r['market']).isoformat(timespec='seconds') if order else None, 'conf': j.get('confidence'), 'headline': j.get('headline') or '', 'pitch': j.get('pitch') if state == '추천' else None,
+            rec = {'state': state, 'stop': state != '추천', 'stop_why': stop_why, 'since': since, 'id': r['id'], 'jid': r['jid'], 'at': r['logged'], 'date': r['logged'][:10], 'buy_day': r['buy_day'], 'order_day': order, 'order_close': close_at(order, r['market']).isoformat(timespec='seconds') if order else None, 'conf': j.get('confidence'), 'headline': j.get('headline') or '', 'pitch': j.get('pitch'),
                    'fit': j.get('fit') or {'ok': '모름', 'line': ''}, 'rows': rows, 'cash': pct[CASH], 'tentative': w is None, 'why': {'tickers': y, 'all': j.get('why_all') or []}, 'split': j.get('split') or [],
                    'unasked': [x.get('label') or x['k'] for x in p.get('items') or [] if x.get('k') in MUST and not x.get('asked')] + [k for k in NEED + (() if p['kind'] == 'us' else ('scope',)) if k not in {x.get('k') for x in p.get('items') or []}], 'alt': alt, 'next': {'date': days[0]['date'], 'what': days[0]['what']} if days else None}
         jid = r['jid'] if r else (sorted(glob.glob(os.path.join(L, 'wealth', 'judgments', a, '*.json'))) or [''])[-1].replace(os.path.join(L, 'wealth', 'judgments', ''), '')
@@ -1687,8 +1707,9 @@ def build(L, hub, now=None, fetch=True, bars=None, ctx=None, halt='', inside=Non
         fp = held_now(L, a)[0]
         done = all_bought(r, w, g, fp, bought_before.get(a), now) and rec['state'] == '추천'
         kept_done = done or bool(r and fp) and bought_before.get(a) == (r['id'], fp)
-        return {'judged': {'jid': jid or None, 'date': '-'.join(day.groups()) if day else None}, 'purpose': {k: p.get(k) for k in ('line', 'items')}, 'rec': rec, 'gap': g, **({'bought': [r['id'], fp]} if kept_done else {}), 'advice': (hush if r and rec['stop'] else lambda x: x)(advice(L, hub, a, kept, now, mine, done)), 'changes': sorted(ch, key=lambda x: x['at'], reverse=True)[:40],
+        x = {'judged': {'jid': jid or None, 'date': '-'.join(day.groups()) if day else None}, 'purpose': {k: p.get(k) for k in ('line', 'items')}, 'rec': rec, 'gap': g, **({'bought': [r['id'], fp]} if kept_done else {}), 'advice': advice(L, hub, a, kept, now, mine, done), 'changes': sorted(ch, key=lambda x: x['at'], reverse=True)[:40],
                   'watch': watch(L, hub, r, j, ctx, now), 'perf': perf(L, a, mine, ctx) if mine else {'state': '시작 전', 'start': None, 'n': 0, 'days': [], 'rec': [], 'mine': [], 'spy': []}}
+        return quiet(x) if r and rec['stop'] else x
     out, wrong = {}, []
     for a, p in (P.get('accounts') or {}).items():
         try:
@@ -1704,11 +1725,12 @@ def stop_view(p, why, now):
     """새 화면을 만들지 못했을 때 — 앞 화면의 매수 안내를 모두 멈춘 것으로 바꿔 적는다."""
     v = B.load(p, {})
     v = v if isinstance(v, dict) and isinstance(v.get('accounts'), dict) else {'v': 2, 'accounts': {}}
-    for x in v['accounts'].values():
+    for a, x in v['accounts'].items():
         if isinstance(x, dict):
-            x['rec'] = {**(x['rec'] if isinstance(x.get('rec'), dict) else {}), 'state': '보류', 'stop': True, 'stop_why': why, 'since': None, 'order_day': None, 'order_close': None, 'pitch': None}
+            x = v['accounts'][a] = quiet(x)
+            x['rec'].update(state='보류', stop=True, stop_why=why, since=None, order_day=None, order_close=None)
             if isinstance(x.get('advice'), dict) and x['advice'].get('state') == '있음':
-                x['advice'] = {**hush(x['advice']), 'stale': True, 'do': [], 'why': [*(x['advice']['why'] if isinstance(x['advice'].get('why'), list) else []), '새 화면을 만들지 못했습니다']}
+                x['advice'] = {**x['advice'], 'stale': True, 'do': [], 'why': [*(x['advice']['why'] if isinstance(x['advice'].get('why'), list) else []), '새 화면을 만들지 못했습니다']}
     B.write(p, {**v, 'made': B.stamp(now), 'broken': why}, mode=0o644)
 
 

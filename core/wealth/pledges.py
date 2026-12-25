@@ -401,8 +401,13 @@ def hits(L):
                     if 'hit' not in x:      # 앞에 적은 줄에 붙는 표시: told 편지를 보냄 · done 협의체가 그 뒤에 다뤄 handled를 적음
                         if set(x) - {'told', 'done', 'at'} or not all(isinstance(x[k], list) for k in ('told', 'done') if k in x):
                             raise ValueError('표시 줄의 모양이 다름')
+                        if not {'told', 'done'} & set(x):
+                            raise ValueError('무엇을 표시하는지 없음')
+                        dt.datetime.fromisoformat(x['at'])
                         for k in ('told', 'done'):
                             for h in x.get(k, []):
+                                if after(out[h]['at'], x['at']):
+                                    raise ValueError('닿기 전에 다뤘다고 적힘')
                                 out[h][k] = True
                     else:
                         if x['hit'] in out or {'told', 'done'} & set(x) or not x['accounts'] or not isinstance(x['accounts'], list) or not all(isinstance(v, str) and v for v in [x['hit'], x['id'], x['ticker'], *x['accounts']]):

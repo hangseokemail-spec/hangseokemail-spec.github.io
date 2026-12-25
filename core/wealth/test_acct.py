@@ -57,6 +57,11 @@ ok('바른 판단은 막히지 않음', base == [], base)
 ok('조건에 걸려 줄인 비중은 합이 정한 몫을 넘지 않음', A.shares({'A': 20, 'B': 20, 'C': 20, 'D': 20, 'E': 10.01, 'F': 5.01, 'G': 4.98}, .7) == {'A': 14, 'B': 14, 'C': 14, 'D': 14, 'E': 7, 'F': 3.5, 'G': 3.48})
 ok('만류하는 말은 조언에 쓸 수 있음', not A.advice_errors({'verdict': '총평 한 문장', 'body': '지금은 매수 시기가 아닙니다.', 'good': [], 'weak': [{'t': 'ㄱ'}], 'caution': [{'t': 'ㄴ'}], 'check': [], 'do': []}))
 h_ = A.hush({'state': '있음', 'at': 'x', 'verdict': '오늘 밤 QQQ에 남은 현금의 절반을 넣으세요.', 'body': 'QQQ', 'good': [{'t': 'QQQ'}], 'weak': [{'t': 'QQQ'}], 'caution': [{'t': 'QQQ'}], 'check': [{'t': 'QQQ'}], 'do': [], 'split': ['QQQ']})
+Z_ = '오늘 밤 QQQ에 남은 현금의 절반을 넣으세요'
+q_ = A.quiet({'rec': {'state': '보류', 'id': 'i', 'headline': Z_, 'pitch': {'need': Z_}, 'fit': {'ok': '예', 'line': Z_}, 'split': [{'say': Z_}], 'why': {'tickers': {'AAA': {'sell': Z_}}, 'all': [Z_]}, 'rows': [{'t': 'AAA', 'w': 5, 'fit': Z_, 'memo': Z_}], 'alt': [{'k': .7, 'memo': Z_}], '새칸': Z_},
+              'changes': [{'at': 'x', 'kind': '실적', 'result': y, 'cause': {'line': Z_, 'num': Z_, 'src': Z_}, 'means': Z_, 'why': Z_, 'split': [{'say': Z_}], 't': 'AAA'} for y in ('바꿈', '그대로', '보는 중')] + [{'at': 'x', 'kind': Z_}],
+              'watch': [{'kind': '실적', 'what': 'AAA 실적', 'line': Z_, 'now': Z_}, {'kind': '매크로', 'line': '정해진 말'}], 'advice': {'state': '있음', 'verdict': Z_, 'body': Z_, 'split': [Z_]}})
+ok('멈춘 화면에는 어느 칸에도 사람이 쓴 글이 없음', 'QQQ' not in str(q_) and q_['rec']['rows'][0]['w'] == 5 and 'AAA' in q_['changes'][2]['cause']['line'] and q_['watch'][1]['line'] == '정해진 말', q_)
 ok('멈춘 동안에는 사람이 쓴 문장을 모두 거둠', 'QQQ' not in str(h_) and h_['at'] == 'x' and A.hush({'state': '없음'}) == {'state': '없음'})
 ok('추천의 핵심이 없거나 길거나 숫자가 없으면 막음', all(any('핵심' in x for x in errs(J(W5, pitch=v))) for v in (None, {**PITCH, 'need': '가' * 141}, {**PITCH, 'points': ['숫자가 없는 이유 한 줄입니다'] * 2}, {**PITCH, 'points': PITCH['points'][:1]}, {**PITCH, 'cost': ''})))
 

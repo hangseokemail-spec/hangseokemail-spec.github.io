@@ -158,7 +158,7 @@ def news_bad(box, now):
 def hold(q, a, now_, rec, rid, now, put, say):
     """보유 변화. now_ = {fp 지문, qty {티커: 수량}, val {티커: 원화 값} 또는 None(시세가 빠짐), cash 원화 또는 None(모름)}, rec = {티커: 추천 비중 %} 또는 None(아직 모름), rid = 추천 번호.
     그 추천을 처음 봤을 때의 보유(base)에 견줘 셈하므로 여러 번 나눠 고치셔도 앞의 것을 잊지 않고, 비중을 모르던 동안의 거래도 알게 된 뒤에 본다.
-    - 확실한 것(바로): 추천에 없는 종목을 더 샀거나, 추천에 있는 종목을 모두 팔았음. 수량만 보면 되므로 현금이나 시세가 틀려도 헛울리지 않는다.
+    - 확실한 것(바로): 추천에 없는 종목을 더 샀거나, 추천에 있는 종목을 (이 추천 뒤에 사신 것이라도) 모두 팔았음. 수량만 보면 되므로 현금이나 시세가 틀려도 헛울리지 않는다.
     - 비중으로만 보이는 것(토요일, 매수 안내는 그대로): 장부의 현금은 늦거나 비는 때가 많아 비중은 확실하지 않다. 한 주를 빼도 추천보다 많거나, 한 주를 더해도 모자랄 때만 적는다."""
     k, qty = f'{a}|seen:hold', now_['qty']
     m = q.get(k)
@@ -172,15 +172,16 @@ def hold(q, a, now_, rec, rid, now, put, say):
     if rec is None:
         return
     base, val, cash = v['base'], now_['val'], now_['cash']
+    v['had'] = sorted({t for t, n in {**base, **qty}.items() if n and rec.get(t)} | set(v.get('had') or []))      # 이 추천 뒤로 한 번이라도 가졌던 추천 종목 — 처음에 없던 것도 샀다가 모두 파시면 앎
     d = {t: qty.get(t, 0) - base.get(t, 0) for t in {*base, *qty}}
-    off = sorted(t for t, x in d.items() if x > 0 and not rec.get(t) or x < 0 and rec.get(t) and not qty.get(t))
+    off = sorted(t for t, x in d.items() if x > 0 and not rec.get(t)) + [t for t in v['had'] if rec.get(t) and not qty.get(t)]
     if off != v['off']:
         v['off'] = off
         e = q.get(f'{a}|hold')
         if off:
             put(q, a, 'hold', 'now', [rid, off, now_['fp']], say('보유 변화', f"추천과 다르게 사고파셨습니다({', '.join(off)}). 새 보유를 기준으로 추천과 분석을 다시 정합니다.", t=off[0] if len(off) == 1 else None), now)
-        elif e and e['state'] == '대기':      # 회의 전에 되돌리심(잘못 적으셨던 것)
-            e.update(state='끝', val=None)      # 같은 것을 다시 적으시면 새 일
+        elif e:      # 되돌리심. 회의가 이미 답했어도 값을 비워, 같은 것을 다시 하시면 새 일
+            e.update(state='끝', val=None)
     if val is None or not sum(val.values()):
         return
     tot, near = sum(val.values()) + (cash or 0), []
@@ -192,7 +193,7 @@ def hold(q, a, now_, rec, rid, now, put, say):
     if sorted(near) != v['near']:
         v['near'] = sorted(near)
         e = q.get(f'{a}|share')
-        if not near and e and e['state'] == '대기':
+        if not near and e:
             e.update(state='끝', val=None)
         elif near:
             put(q, a, 'share', 'week', [rid, v['near']], say('보유 변화', f"산 뒤의 비중이 추천과 다르게 보입니다({', '.join(v['near'])}). 현금이 맞게 적혔는지와 함께 봅니다."), now)
