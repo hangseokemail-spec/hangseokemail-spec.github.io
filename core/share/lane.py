@@ -139,11 +139,28 @@ def padlock(L):
     return os.path.join(real, '.git', name) if os.path.isdir(os.path.join(real, '.git')) else os.path.join(tempfile.gettempdir(), name)
 
 
+def padlocks(L):
+    """잡을 자물쇠 파일들, 잡는 순서대로. 12/25 앞 판은 늘 임시 폴더에 두었으므로, 옛 판이 아직 도는 동안에도 같은 장부를 함께 고치지 않게 그 자리도 함께 잡는다(아스트라 반론 7).
+    옛 판은 임시 폴더 하나만 잡으니 순서가 엇갈려 서로 막히는 일은 없다"""
+    real = os.path.realpath(L)
+    old = os.path.join(tempfile.gettempdir(), 'lane-' + hashlib.sha256(real.encode()).hexdigest()[:12] + '.lock')
+    return list(dict.fromkeys([padlock(L), old]))
+
+
 @contextlib.contextmanager
 def lock(L, wait=None):
     """한 컴퓨터에서 같은 장부에 두 작업이 함께 적지 않게. 리눅스와 윈도 모두 WAIT초까지만 기다린다. 집 PC와 서버가 함께 도는 것은 작업표가 막는다(파일 잠금은 컴퓨터를 넘지 못한다)"""
-    tries = max(1, int((WAIT if wait is None else wait) / .5))
-    with open(padlock(L), 'a+') as f:
+    sec = WAIT if wait is None else wait
+    end = time.monotonic() + sec
+    with contextlib.ExitStack() as st:
+        for p in padlocks(L):
+            st.enter_context(_one(p, end, sec))
+        yield
+
+
+@contextlib.contextmanager
+def _one(path, end, sec):
+    with open(path, 'a+') as f:
         if fcntl:
             get, free = (lambda: fcntl.flock(f, fcntl.LOCK_EX | fcntl.LOCK_NB)), (lambda: fcntl.flock(f, fcntl.LOCK_UN))
         else:
@@ -156,13 +173,13 @@ def lock(L, wait=None):
             def free():
                 f.seek(0)
                 msvcrt.locking(f.fileno(), msvcrt.LK_UNLCK, 1)
-        for n in range(tries):
+        while True:
             try:
                 get()
                 break
             except OSError:
-                if n == tries - 1:
-                    raise TimeoutError(f'장부 잠금을 {WAIT if wait is None else wait}초 기다려도 풀리지 않음') from None
+                if time.monotonic() >= end:
+                    raise TimeoutError(f'장부 잠금을 {sec}초 기다려도 풀리지 않음') from None
                 time.sleep(.5)
         try:
             yield
