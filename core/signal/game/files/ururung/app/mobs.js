@@ -46,7 +46,7 @@ export class Mob{
   this.sqv+=(-this.sq*300-this.sqv*13)*rdt;this.sq=clamp(this.sq+this.sqv*rdt,-.45,.5);this.b.scale.set(1-this.sq*.55,1+this.sq,1-this.sq*.55);this.b.position.set(Math.sin(performance.now()*.1)*this.shake*.2,this.y/this.sz,0);this.bl.scale.setScalar(Math.max(.25,.72-this.y*.06));
   const sp=this.st=='roll'?30:this.st=='aim'&&this.kind!='toad'&&this.kind!='burr'&&this.kind!='bat'?14:0;this.spin+=(sp-this.spin)*Math.min(1,dt*6);this.sa=(this.sa||0)+this.spin*dt;if(this.spin<1)this.sa*=Math.exp(-dt*9);this.g.rotation.y=this.yaw+this.sa%6.283;
   const wb=this.st=='calm'?0:this.st=='roll'?.32:this.hvy?.03:.1;this.b.rotation.order='YXZ';this.b.rotation.x=(this.st=='calm'||this.kind=='run'?this.roll:air&&!this.big&&!this.hvy?this.roll+=dt*9:(this.roll=0))+this.pitch+Math.sin(G.t*5+this.ph)*wb;this.b.rotation.z=(this.flip?Math.PI*Math.min(1,(2.6-this.flip)*7,this.flip*6)+Math.sin(G.t*20)*.08:0)+Math.cos(G.t*4.3+this.ph)*wb;if(this.flip)this.b.position.y+=.75*Math.min(1,(2.6-this.flip)*7,this.flip*6);
-  if(this.fly&&this.on){const f=Math.sin(G.t*17+this.ph);this.b.scale.x*=1+f*.13;this.b.scale.y*=1-f*.07;this.b.position.y+=f*.08}this.K.tick?.(this,dt,rdt)}
+  if(this.fly&&this.on){const f=Math.sin(G.t*17+this.ph);this.b.scale.x*=1+f*.13;this.b.scale.y*=1-f*.07;this.b.position.y+=f*.08}if(this.jy&&this.st=='jump')this.b.position.y+=this.jy;this.K.tick?.(this,dt,rdt)}
  // 폴짝폴짝 다가와 몸을 부풀렸다가 쾅
  hop(dt,d,a){const wr=this.big?3.1:1.45*Math.max(.8,this.sz);this.yaw=this.st=='aim'?this.yaw:a;if(this.st=='go'&&this.t<=0){if(d<(this.big?5:2.5)&&(this.big||aiming()<Math.min(3,ST.cap||3))){this.st='aim';this.t=this.big?1:.82;this.w=fx1('circle',this.pos.clone(),0,wr,0,this.t);if(this.big)S.warn()}else{this.vy=this.big?7:5;const q=Math.min(5.2,d*2);this.v.set(Math.sin(a)*q,0,Math.cos(a)*q);this.sqv+=4;this.t=rnd(.4,.95)}}
   else if(this.st=='aim'){this.sqv-=dt*12;if(this.t<=0){this.w=null;this.st='go';this.t=1.1;this.sqv+=9;if(this.big)boom(this.pos.clone(),3,1);else{this.vy=4;X.fx.ring(this.pos,wr*1.2,'#ff9a5a',.3)}if(d<wr+.3)hurt(this.pos)}}}
@@ -61,7 +61,7 @@ export class Mob{
  toad(dt,d,a){if(this.st!='jump')this.yaw+=angd(a,this.yaw)*Math.min(1,dt*(this.st=='rest'?0:1.7));if(this.st=='rest'){if(this.t<=0){this.st='go';this.t=rnd(.5,1)}}
   else if(this.st=='go'&&this.t<=0){this.st='aim';this.t=.95;const q=Math.min(d,6);this.to=V(this.pos.x+Math.sin(a)*q,0,this.pos.z+Math.cos(a)*q);lim(this.to,1);this.w=fx1('circle',this.to.clone(),0,2.2,0,1.4);S.warn()}
   else if(this.st=='aim'){this.sqv-=dt*10;if(this.t<=0){this.st='jump';this.t=.45;this.fr=this.pos.clone();this.w=null;this.sqv+=8;S.whoosh()}}
-  else if(this.st=='jump'){const u=clamp(1-this.t/.45,0,1);this.pos.lerpVectors(this.fr,this.to,u);this.b.position.y=0;this.y=Math.sin(u*Math.PI)*2.6;if(this.t<=0){this.y=0;this.vy=0;this.st='rest';this.t=this.open=1.5;this.sqv-=10;boom(this.pos.clone(),2.1,.6);if(X.me.pos.distanceTo(this.pos)<2.5)hurt(this.pos)}}}
+  else if(this.st=='jump'){const u=clamp(1-this.t/.45,0,1);this.pos.lerpVectors(this.fr,this.to,u);this.jy=Math.sin(u*Math.PI)*2.6;if(this.t<=0){this.jy=0;this.st='rest';this.t=this.open=1.5;this.sqv-=10;boom(this.pos.clone(),2.1,.6);if(X.me.pos.distanceTo(this.pos)<2.5)hurt(this.pos)}}}
  // 내리막에서 굴러 내려온다. 치면 도로 굴러간다
  run(dt,d){this.st='roll';this.yaw=0;this.roll+=dt*13;this.v.set((cx(this.pos.z+1)+this.lane-this.pos.x)*3,0,this.spd);if(Math.random()<.4)X.fx.dust(this.pos,1,.2);if(d<.95)hurt(this.pos);if(this.pos.z>X.me.pos.z+9){this.on=false;this.remove()}}
 }

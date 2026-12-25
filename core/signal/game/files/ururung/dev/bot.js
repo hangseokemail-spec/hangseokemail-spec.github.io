@@ -6,7 +6,9 @@ run({width:440,height:956},async({p,snap})=>{await p.click(`[data-k=${hero}]`);a
   if(!b){inp.atk=false;const tx=g.cx(me.pos.z-2)-me.pos.x;inp.x=Math.max(-.7,Math.min(.7,tx));inp.y=-1;if(X.drops.length&&n%2)0;return}
   const r=me.k=='cho'?5:1.3,dx=b.pos.x-me.pos.x,dz=b.pos.z-me.pos.z,l=Math.hypot(dx,dz)||1;if(d>r){inp.x=dx/l;inp.y=dz/l}else inp.x=inp.y=0;
   if(d<r+1){if(me.k=='woong'){if(!inp.atk&&n%9==0){inp.atk=true;inp.atkT=G.t}else if(inp.atk&&(me.st!='chg'?n%9==4&&n%36>9:me.lv>=2+(n%2)))inp.atk=false}else{inp.atk=n%8<3;if(n%8==0)inp.atkT=G.t}}
-  if(n%18==0&&Math.random()<sk&&d<4){const q=me.sl;const i=q[0].win>0?0:q[1].win>0?1:q[0].cd<=0?0:1;g.skill(i)}
+  const near=X.fx.live.some(e=>e.m.userData.k?.startsWith('w')&&e.t>.45&&Math.hypot(e.m.position.x-me.pos.x,e.m.position.z-me.pos.z)<2.8);
+  // 멀리 던지는 스킬은 다가가며 쓰고, 버티는 스킬의 첫 단계는 예고가 가까울 때(없으면 2초에 한 번) 쓴다
+  if(n%18==0&&Math.random()<sk){const q=me.sl,ok=i=>q[i].cd<=0&&d<(q[i].id==4?9:4)&&(q[i].id!=5||q[i].win>0||near||n%120<18);const i=q[0].win>0?0:q[1].win>0?1:ok(0)?0:ok(1)?1:-1;if(i>=0&&d<9)g.skill(i)}
   if(G.ult>=1&&n%30==0&&d<5)g.skill(2);
   if(n%10==0){const w=X.fx.live.some(e=>e.m.userData.k?.startsWith('w')&&e.t>.72&&Math.hypot(e.m.position.x-me.pos.x,e.m.position.z-me.pos.z)<2.6);if(w&&Math.random()<.45)g.dodge()}}},skillP);
  let last='',c=0,si=0;const t0=Date.now();const cap=[];let nid=0;for(let i=0;i<max*2;i++){const st=await p.evaluate(want=>{const{G,X}=__g;let hit=0;for(let k=0;k<30;k++){bot();__g.step(1/60);if(want&&(G.fk>.85||X.me?.st=='ult')){hit=1;break}}return{m:G.mode,ph:G.phase,t:G.time,z:G.zone,hurt:G.hurt,falls:G.falls,best:G.best,ch:G.chains,k:G.kills,ult:G.ult,hp:X.me?.hp,o:G.order.join(','),u:-X.me.pos.z,left:G.left,hit,cr:X.boss?.cr.map(c=>c.hp|0).join('/'),rule:G.rule}},shots.length>0);
