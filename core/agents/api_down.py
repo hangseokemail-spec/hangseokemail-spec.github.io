@@ -17,7 +17,7 @@ KST = dt.timezone(dt.timedelta(hours=9))
 HERE = os.path.dirname(os.path.abspath(__file__))
 BUDGET = os.path.join(HERE, 'api_budget.json')
 API = re.compile(r'^\s*[-*]\s*\**실행\**\s*:\s*API', re.M)
-WEB = re.compile(r'TOP100-[A-Z.\-]{1,8}-새보고서|자산관리사-비공개보고서|sec\.gov|finviz', re.I)
+WEB = re.compile(r'TOP100-[A-Z.\-]{1,8}-새보고서|자산관리사-비공개보고서|sec\.gov|finviz|eia\.gov|프록시 403', re.I)      # 12/25 지표 탐사: eia.gov는 B 클라우드에서 403
 
 
 def live(now=None, path=BUDGET):
@@ -47,7 +47,7 @@ def selftest():
     t0, t1 = dt.datetime(2026, 12, 25, 20, 0, tzinfo=KST), dt.datetime(2027, 1, 1, 0, 1, tzinfo=KST)
     T = [route('x', '- 실행: API\n', t0, p) == 'B', route('x', '- 실행: API\n', t1, p) is None,
          route('20261225-TOP100-NVDA-새보고서', '- 실행: API\n', t0, p) == '집 PC', route('x', '- 실행: API\nhttps://www.sec.gov/x', t0, p) == '집 PC',
-         route('x', '- 실행: B만\n', t0, p) is None, live(t0, '/없음') is None]
+         route('x', '- 실행: B만\n', t0, p) is None, route('x', '- 실행: API (eia.gov — B 클라우드에서 프록시 403)\n', t0, p) == '집 PC', live(t0, '/없음') is None]
     print('api_down selftest', '통과' if all(T) else f'실패 {T}')
     return all(T)
 
