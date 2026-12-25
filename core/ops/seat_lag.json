@@ -1,111 +1,129 @@
 {
- "at": "2026-12-25T19:41+09:00",
+ "at": "2026-12-25T19:53+09:00",
  "state": "고장",
  "warn_min": 30,
  "alarm_min": 45,
- "waiting": 30,
+ "waiting": 36,
  "late": [
   {
    "job": "radar-ko",
    "why": "watch",
    "since": "2026-12-12T09:41+09:00",
-   "min": 19319
+   "min": 19331
   },
   {
    "job": "gh-secret-put",
    "why": "watch",
    "since": "2026-12-20T07:51+09:00",
-   "min": 7910
+   "min": 7922
   },
   {
    "job": "signal-watch",
    "why": "watch",
    "since": "2026-12-20T10:20+09:00",
-   "min": 7761
+   "min": 7773
   },
   {
    "job": "backup-repos",
    "why": "cron",
    "since": "2026-12-25T03:35+09:00",
-   "min": 966
+   "min": 978
   },
   {
    "job": "tg-getfeed",
    "why": "cron",
    "since": "2026-12-25T10:55+09:00",
-   "min": 525
+   "min": 537
   },
   {
    "job": "egzion-pickle",
    "why": "cron",
    "since": "2026-12-25T11:38+09:00",
-   "min": 482
+   "min": 495
   },
   {
    "job": "freeze",
    "why": "cron",
    "since": "2026-12-25T11:44+09:00",
-   "min": 477
+   "min": 489
   },
   {
    "job": "chart-sig",
    "why": "after",
    "since": "2026-12-25T11:46+09:00",
-   "min": 475
+   "min": 487
   },
   {
    "job": "agy-usage",
    "why": "cron",
    "since": "2026-12-25T12:30+09:00",
-   "min": 431
+   "min": 443
   },
   {
    "job": "chart-watch-auto",
    "why": "watch",
    "since": "2026-12-25T13:43+09:00",
-   "min": 357
+   "min": 369
   },
   {
    "job": "stock-data",
    "why": "watch",
    "since": "2026-12-25T14:27+09:00",
-   "min": 314
+   "min": 326
   },
   {
    "job": "regime-reports",
    "why": "queue",
    "since": "2026-12-25T15:36+09:00",
-   "min": 245
-  },
-  {
-   "job": "wealth-diary",
-   "why": "cron",
-   "since": "2026-12-25T17:21+09:00",
-   "min": 139
+   "min": 257
   },
   {
    "job": "macro-eia",
    "why": "cron",
    "since": "2026-12-25T17:28+09:00",
-   "min": 132
+   "min": 144
   },
   {
    "job": "gemchat-push",
    "why": "watch",
    "since": "2026-12-25T18:29+09:00",
-   "min": 71
+   "min": 83
   },
   {
    "job": "pb-evo",
    "why": "after",
    "since": "2026-12-25T18:44+09:00",
-   "min": 57
+   "min": 69
   },
   {
    "job": "radar-briefs",
    "why": "watch",
    "since": "2026-12-25T19:03+09:00",
-   "min": 37
+   "min": 50
+  },
+  {
+   "job": "hq-letter-api",
+   "why": "watch",
+   "since": "2026-12-25T19:12+09:00",
+   "min": 40
+  },
+  {
+   "job": "core-orders",
+   "why": "watch",
+   "since": "2026-12-25T19:13+09:00",
+   "min": 40
+  },
+  {
+   "job": "peer-ideas-collect",
+   "why": "after",
+   "since": "2026-12-25T19:14+09:00",
+   "min": 39
+  },
+  {
+   "job": "late-fill-collect",
+   "why": "after",
+   "since": "2026-12-25T19:14+09:00",
+   "min": 39
   }
  ],
  "letter_at": "2026-12-25T18:56+09:00"
