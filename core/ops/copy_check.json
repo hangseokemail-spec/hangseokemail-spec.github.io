@@ -1,10 +1,10 @@
 {
- "at": "2026-12-25T10:05+09:00",
+ "at": "2026-12-25T17:31+09:00",
  "prints_at": "2026-12-25T09:09+09:00",
  "prints_fresh": true,
  "jobs": 42,
  "bad": 0,
- "warn": 2,
+ "warn": 4,
  "items": [
   {
    "job": "grok",
@@ -154,12 +154,14 @@
   },
   {
    "job": "seokonomy-6",
-   "state": "정상",
+   "state": "주의",
    "copies": [
     "seokonomy-6"
    ],
    "problems": [],
-   "warns": [],
+   "warns": [
+    "넘김표 시각 03:47가 seokonomy-6.md 일정에 없음"
+   ],
    "notes": [
     "seokonomy-6: 원본 지문 없음"
    ]
@@ -310,12 +312,14 @@
   },
   {
    "job": "newmodel",
-   "state": "정상",
+   "state": "주의",
    "copies": [
     "newmodel"
    ],
    "problems": [],
-   "warns": [],
+   "warns": [
+    "넘김표 시각 11:13가 newmodel.md 일정에 없음"
+   ],
    "notes": [
     "newmodel: 원본 지문 없음"
    ]
