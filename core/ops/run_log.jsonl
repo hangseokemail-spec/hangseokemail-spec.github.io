@@ -616,3 +616,4 @@
 {"kind": "agent", "date": "2026-12-25", "at": "21:15:58", "app": "seokonomy", "task": "주간-1차", "role": "채점2", "model": "fable", "tokens": 207795, "tools": 9, "ms": 242559, "service": "claude_sub"}
 {"kind": "agent", "date": "2026-12-25", "at": "21:15:58", "app": "seokonomy", "task": "주간-1차", "role": "채점3", "model": "fable", "tokens": 195787, "tools": 6, "ms": 176164, "service": "claude_sub"}
 {"kind": "run", "date": "2026-12-25", "at": "21:15:58", "app": "seokonomy", "task": "주간-1차", "start": "20:41", "end": "21:20", "edition": null, "late_min": null, "missing": 0, "note": "얇은 호, 예약 전에 듀엣에서 미리. 화면 검사 못 돌림"}
+{"kind": "run", "date": "2026-12-25", "at": "19:15:17", "app": "brief", "task": "소화-pm", "start": "19:08", "end": "19:15", "edition": "정식", "late_min": null, "missing": 0, "note": "12/29판 — 리포트 B 11(핌코·피델리티·JP모간·스티펠 8)·블로그 0·지메일 0, 폐기 3, 주간 실 초안 8. B 즉시 회차 주 세션 혼자 처리"}

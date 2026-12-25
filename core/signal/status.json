@@ -1,23 +1,7 @@
 {
  "about": "신호줄 감시(서버 signal-watch) 편지 상태 — core/signal/README.md",
- "updated": "2026-12-25T21:18:28+09:00",
+ "updated": "2026-12-25T21:37:18+09:00",
  "letters": {
-  "core/signal/kids/inbox/20261225-1645-a-takeover-독서추천-자료조사-결과.md": {
-   "app": "kids",
-   "status": "no-route",
-   "at": "2026-12-25T16:42:38+09:00"
-  },
-  "core/signal/design/inbox/20261225-1700-a-takeover-구구탑-3D-2층-3층-새-몸.md": {
-   "app": "design",
-   "status": "no-route",
-   "at": "2026-12-25T16:47:23+09:00"
-  },
-  "core/signal/hq/inbox/20261225-1643-b-결과.md": {
-   "app": "hq",
-   "status": "fired",
-   "at": "2026-12-25T16:47:23+09:00",
-   "url": "https://claude.ai/code/cse_01AmPJk7FRm2RhMRsvqPsxSk"
-  },
   "core/signal/a-takeover/inbox/20261225-1649-design-단골집-비공개-편지-확인.md": {
    "app": "a-takeover",
    "status": "no-route",
@@ -463,6 +447,25 @@
    "at": "2026-12-25T21:18:28+09:00",
    "not_before": "2026-12-26T00:05:00+09:00",
    "note": "하루 상한 40"
+  },
+  "core/signal/hq/inbox/20261225-2122-b-결과.md": {
+   "app": "hq",
+   "status": "deferred",
+   "at": "2026-12-25T21:34:50+09:00",
+   "not_before": "2026-12-26T00:05:00+09:00",
+   "note": "하루 상한 40"
+  },
+  "core/b/inbox/20261225-2117-A한도-order-exec.md": {
+   "app": "b",
+   "status": "fired",
+   "at": "2026-12-25T21:34:50+09:00",
+   "note": "Actions 예비 신호선이 먼저 깨움"
+  },
+  "core/signal/hq/inbox/20261225-1850-안끝남-digest-pm.md": {
+   "app": "hq",
+   "status": "fired",
+   "at": "2026-12-25T21:37:18+09:00",
+   "url": "https://claude.ai/code/cse_01VsSCNvRNGBsjYtbky6QknQ"
   }
  }
 }
