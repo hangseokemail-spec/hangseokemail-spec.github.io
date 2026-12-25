@@ -167,7 +167,7 @@
    "pan": "2026-12-22",
    "sha": "621d27455bdc",
    "bytes": 3616,
-   "accounts": ""
+   "accounts": "A"
   },
   {
    "name": "seoks-character-sheet",
@@ -175,7 +175,7 @@
    "pan": "2026-12-22",
    "sha": "cbb43d5fc5d5",
    "bytes": 5402,
-   "accounts": ""
+   "accounts": "AB"
   },
   {
    "name": "seoks-handover",
@@ -183,7 +183,7 @@
    "pan": "2026-12-22",
    "sha": "4e495d95b8aa",
    "bytes": 6061,
-   "accounts": ""
+   "accounts": "B"
   }
  ]
 }
