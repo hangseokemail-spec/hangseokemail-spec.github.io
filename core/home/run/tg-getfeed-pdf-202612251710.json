@@ -3,5 +3,9 @@
  "why": "cron",
  "slot": "16:47",
  "changed": [],
- "at": "2026-12-25T17:10:45+09:00"
+ "at": "2026-12-25T17:10:45+09:00",
+ "home_failed": "RuntimeError: 끝 코드 1 |   File \"C:\\Users\\Public\\Documents\\ESTsoft\\CreatorTemp\\seoks-run-0csu8a7k\\hub\\core\\reports\\telegram.py\", line 250, in run\n    from playwright.async_api import async_playwright\nModuleNotFoundError: No module named 'playwright'",
+ "where": "home-desktop-knu9eat",
+ "start": "2026-12-25T17:11:21+09:00",
+ "sec": 11
 }
