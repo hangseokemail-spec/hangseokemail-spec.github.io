@@ -12997,13 +12997,13 @@
    ],
    "commit": {
     "paths": [
-     "frames/scores.jsonl",
-     "frames/origins.jsonl"
+     "frames"
     ],
-    "message": "판단 장부 시나리오 rule 채점 {kst_date}(서버)"
+    "message": "판단 장부 시나리오 rule 채점·만기 지난 틀 이어 예측 {kst_date}(서버)"
    },
    "where_why": "공동 풀(시세·지표 장부)과 비공개 frames/를 읽음 — 코드만(토큰 0)",
-   "note": "12/9 제미나이 기획 검토 4 채택: frames/<id>.json 시나리오마다 rule(코드가 판정할 식)을 다음 확인일이 지나면 채점 — 시나리오별 예·아니오 브라이어 + 참이 하나면 여러 갈래 브라이어, 빈틈·겹침·rule 빈칸은 사유. frames/scores.jsonl에 추가만. 숫자 요약은 23:40 fusion-score가 공개 scorecard.json frames 칸에(이름 없음). frames/ 없으면 할 일 없음. · 12/13 GPT 검토 결정 11·12(B): run이 먼저 면 파일의 새 rev를 frames/origins.jsonl에 보관(추가만 — 등록 검사 validate에 걸린 rev는 frame-invalid, rev 안 올리고 고친 것은 frame-mismatch)하고 채점은 보관본으로 원래 만기에. 같은 면·겹치는 기간은 최초 rev만 official."
+   "note": "12/9 제미나이 기획 검토 4 채택: frames/<id>.json 시나리오마다 rule(코드가 판정할 식)을 다음 확인일이 지나면 채점 — 시나리오별 예·아니오 브라이어 + 참이 하나면 여러 갈래 브라이어, 빈틈·겹침·rule 빈칸은 사유. frames/scores.jsonl에 추가만. 숫자 요약은 23:40 fusion-score가 공개 scorecard.json frames 칸에(이름 없음). frames/ 없으면 할 일 없음. · 12/13 GPT 검토 결정 11·12(B): run이 먼저 면 파일의 새 rev를 frames/origins.jsonl에 보관(추가만 — 등록 검사 validate에 걸린 rev는 frame-invalid, rev 안 올리고 고친 것은 frame-mismatch)하고 채점은 보관본으로 원래 만기에. 같은 면·겹치는 기간은 최초 rev만 official.",
+   "roll_why": "12/25 석스님 \"장기기억 … 프레임을 갖고 그 틀로 즉시 해석하고 미래를 예측\": 12/19 첫 확인 뒤 6개 면 모두 새 예측 없음(석코노미 v3에서 수정안 길 끊김) → frame_score.py roll이 만기 지난 면을 rev+1(확인일 +14일)로 잇고 frames/F-*.json도 올림"
   },
   {
    "name": "frames-patch-apply",

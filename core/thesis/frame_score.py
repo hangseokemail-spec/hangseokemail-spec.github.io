@@ -16,7 +16,8 @@ rule 문법(한 줄):
       참이 0개(빈틈)·2개 이상(겹침)이면 여러 갈래 점수는 비우고 note에 적는다(GPT 검토: 셋이 모든 결과를 덮고 합이 1이어야).
       rule 빈칸·모르는 이름·값 없음은 그 시나리오 '판정 불가' — 사유를 남긴다.
 
-    python3 core/thesis/frame_score.py run  --dir <seoks-ledger>/frames [--today D]   # 확인일 지난 면 채점 → frames/scores.jsonl(추가만)
+    python3 core/thesis/frame_score.py run  --dir <seoks-ledger>/frames [--today D] [--no-roll]   # 확인일 지난 면 채점 → frames/scores.jsonl(추가만)
+                                                                                  #  + roll: 새 rev가 없으면 코드가 이어 예측(12/25)
     python3 core/thesis/frame_score.py seed --dir <seoks-ledger>/frames               # 씨앗 면의 시나리오에 빈 rule 칸 넣기(한 번)
     python3 core/thesis/frame_score.py check "<rule>"                                 # 식 문법만 검사
     python3 core/thesis/frame_score.py check --frame <면.json>                         # 등록 검사(12/13 GPT 검토 12) — 0 통과, 1 거절
@@ -561,6 +562,23 @@ def score_frame(fr, today, cards_dir=None, base=None):
     return out
 
 
+def read_score(fdir, sc):
+    """새 소식 풀이 줄(frames/reads.jsonl — brain_read.py interpret, 12/25)의 채점: 그 rev 기간에 '이 갈래 쪽'이라 한 풀이가
+    확인일에 참이 된 갈래와 같았나. 정보지별로도 나눔(브리프·리서치·석코노미·대세 — 어느 자리의 풀이가 맞는지 따로 잼)."""
+    truth = [x['s'] for x in sc.get('scenarios') or [] if x.get('truth') is True]
+    rows = [r for r in _jsonl(os.path.join(fdir, 'reads.jsonl')) if r.get('frame') == sc.get('frame') and r.get('rev') == sc.get('rev')]
+    if not rows:
+        return None
+    if len(truth) != 1:
+        return {'n': len(rows), 'hit': None, 'why': '참인 갈래가 하나가 아님(판정 불가) — 풀이 채점 보류'}
+    by = {}
+    for r in rows:
+        b = by.setdefault(r.get('pub') or '?', [0, 0])
+        b[0] += 1
+        b[1] += r.get('toward') == truth[0]
+    return {'n': len(rows), 'hit': sum(v[1] for v in by.values()), 'truth': truth[0], 'by_pub': {k: {'n': v[0], 'hit': v[1]} for k, v in by.items()}}
+
+
 def run(fdir, today=None, write=True):
     """① 면 파일의 새 rev를 보관(freeze) ② 확인일 지난 보관본을 그 보관본 그대로 채점(원래 만기). 같은 (면, rev, 확인일)은 한 번만."""
     today = today or dt.datetime.now(KST).strftime('%Y-%m-%d')
@@ -577,6 +595,10 @@ def run(fdir, today=None, write=True):
         if (o.get('frame'), o.get('rev'), o.get('next_check')) in done or str(o.get('next_check') or '9999') >= today:
             continue   # 이미 채점했거나 아직 만기 전 — 풀을 읽지 않음(두 번째 시각 9)
         r = score_frame(o, today, cards_dir)
+        if r and r.get('kind') == 'frame-score':
+            rd = read_score(fdir, r)
+            if rd:
+                r['reads'] = rd
         if r and (r['frame'], r['rev'], r['next_check']) not in done:
             new.append(r)
             done.add((r['frame'], r['rev'], r['next_check']))
@@ -585,6 +607,94 @@ def run(fdir, today=None, write=True):
             for r in new:
                 fh.write(json.dumps(r, ensure_ascii=False) + '\n')
     return new
+
+
+ROLL_DAYS = 14      # 저절로 잇는 새 예측의 확인일(2주 — FRAMES.md 3절 '최대 3개월' 안, 매주 석코노미 고침보다 길게)
+ROLL_LEARN = 0.15   # 맞은 갈래 쪽으로 확률을 옮기는 몫(한 번에 15%, 바닥 0.05)
+P_FLOOR = 0.05
+
+
+def _break_s(fr):
+    """깨짐 갈래 이름 — would_break가 있는 갈래, 없으면 이름에 '깨짐'·'공포'."""
+    for sc in fr.get('scenarios') or []:
+        if sc.get('would_break'):
+            return sc.get('s')
+    for sc in fr.get('scenarios') or []:
+        if sc.get('s') in ('깨짐', '공포'):
+            return sc.get('s')
+    return None
+
+
+def roll(fdir, today=None, write=True, scores=None):
+    """틀이 만기를 넘긴 채 멈추지 않게(12/25 석스님 "장기기억 … 프레임을 갖고 그 틀로 즉시 해석하고 미래를 예측 … 목적에 맞게").
+    12/19 첫 확인 뒤 6개 면 모두 새 예측이 없었다(석코노미 v3에서 면 수정안 길이 끊김). 확인일이 지났고 사람·석코노미가 새 rev를
+    안 냈으면 코드가 rev+1을 낸다: 같은 갈래·같은 rule, 기준일 오늘, 확인일 +14일, 확률은 채점 결과 쪽으로 15% 옮김.
+    깨짐 갈래가 참이면 '흔들림', 흔들림에서 또 깨짐이면 drop_candidate(버림 후보 — 버리기는 사람이 석코노미·전략실에서).
+    판정 불가(자료 없음)면 확률은 그대로 두고 blind 칸에 까닭 — 조용히 넘어가지 않게. → [(면 id, 새 rev, 요약)]"""
+    today = today or dt.datetime.now(KST).strftime('%Y-%m-%d')
+    sc_rows = scores if scores is not None else _jsonl(os.path.join(fdir, 'scores.jsonl'))
+    last = {}
+    for r in sc_rows:
+        if r.get('kind') == 'frame-score':
+            last[(r.get('frame'), r.get('rev'))] = r
+    out = []
+    for path in sorted(glob.glob(os.path.join(fdir, 'F-*.json'))):
+        try:
+            fr = json.load(open(path, encoding='utf-8'))
+        except (OSError, ValueError):
+            continue
+        if not isinstance(fr, dict) or fr.get('state') == '버림' or not isinstance(fr.get('rev'), int):
+            continue
+        nc = str(fr.get('next_check') or '')[:10]
+        if not nc or nc >= today:
+            continue
+        sc = last.get((fr['id'], fr['rev']))
+        if not sc:
+            continue    # 아직 채점 전(오늘 run이 먼저 채점)
+        rows = {r['s']: r for r in sc.get('scenarios') or []}
+        true_s = [s for s, r in rows.items() if r.get('truth') is True]
+        blind = [f"{s}: {r.get('why', '')[:160]}" for s, r in rows.items() if r.get('state') == '판정 불가']
+        new = json.loads(json.dumps(fr, ensure_ascii=False))
+        ps = {x['s']: float(x.get('p') or 0) for x in new['scenarios']}
+        if len(true_s) == 1:
+            for x in new['scenarios']:
+                q = (1 - ROLL_LEARN) * ps[x['s']] + ROLL_LEARN * (1.0 if x['s'] == true_s[0] else 0.0)
+                x['p'] = max(P_FLOOR, q)
+            tot = sum(x['p'] for x in new['scenarios'])
+            for x in new['scenarios']:
+                x['p'] = round(x['p'] / tot, 3)
+            drift = round(1 - sum(x['p'] for x in new['scenarios']), 3)
+            if drift:
+                new['scenarios'][0]['p'] = round(new['scenarios'][0]['p'] + drift, 3)
+        brk = _break_s(fr)
+        was = fr.get('state') or '살아 있음'
+        if brk and true_s == [brk]:
+            new['state'] = '흔들림'
+            if was == '흔들림':
+                new['drop_candidate'] = {'at': today, 'why': f'깨짐 갈래({brk})가 두 번 연속 참 — 버리거나 고쳐 세울지 사람이 정함'}
+        elif len(true_s) == 1:
+            new['state'] = '살아 있음'
+            new.pop('drop_candidate', None)
+        new['rev'] = fr['rev'] + 1
+        new['updated'] = today
+        new['next_check'] = (dt.date.fromisoformat(today) + dt.timedelta(days=ROLL_DAYS)).isoformat()
+        new['by'] = 'auto-roll'
+        new['blind'] = blind or None
+        new.setdefault('track', []).append({'at': today, 'rev': fr['rev'], 'true': true_s[0] if len(true_s) == 1 else None,
+                                             'brier_multi': sc.get('brier_multi'), 'blind': len(blind),
+                                             'p_next': {x['s']: x['p'] for x in new['scenarios']}, 'by': 'auto-roll'})
+        errs = validate(new)
+        if errs:
+            out.append((fr['id'], None, '검사 거절 — 잇지 않음: ' + ' / '.join(errs[:2])))
+            continue
+        if write:
+            tmp = path + '.tmp'
+            with open(tmp, 'w', encoding='utf-8') as fh:
+                json.dump(new, fh, ensure_ascii=False, indent=1)
+            os.replace(tmp, path)
+        out.append((fr['id'], new['rev'], f"{'맞은 갈래 ' + true_s[0] if len(true_s) == 1 else '판정 불가'} → {new['state']}"
+                    + (f" · 자료 없음 {len(blind)}" if blind else '') + (' · 버림 후보' if new.get('drop_candidate') else '')))
+    return out
 
 
 def apply_patch(fdir, patch, hub=None, sat=None, now=None):
@@ -701,6 +811,10 @@ def public_summary(fdir):
             'rule_blank': no_rule, '참고': True,
             'revisions_scored': len(revs), 'invalid_rev': sum(1 for r in org if r.get('kind') == 'frame-invalid'),
             'mismatch': sum(1 for r in org if r.get('kind') == 'frame-mismatch'),
+            'reads': sum((r.get('reads') or {}).get('n') or 0 for r in rows),
+            'reads_hit': sum((r.get('reads') or {}).get('hit') or 0 for r in rows if (r.get('reads') or {}).get('hit') is not None),
+            'reads_scored': sum((r.get('reads') or {}).get('n') or 0 for r in rows if (r.get('reads') or {}).get('hit') is not None),
+            'auto_rolls': sum(1 for p in frames for t in (jload_safe(p) or {}).get('track') or [] if isinstance(t, dict) and t.get('by') == 'auto-roll'),
             'about': '판단 장부 시나리오 rule 채점(비공개 장부의 숫자만, 정식 표본 = 최초 발행 예측). rule_blank = 아직 식이 없는 시나리오 수(채점 불가) · revisions_scored = 같은 기간 개정본(변화 분석용) · invalid_rev = 등록 검사에 걸려 보관 안 한 rev'}
 
 
@@ -847,6 +961,35 @@ def selftest():
     eo2 = dict(eo, scenarios=[{'s': 'a', 'p': 0.3, 'rule': 'chg(px:MU)>0'}, {'s': 'n', 'p': 0.1, 'rule': 'px:NOPE>1'}, {'s': 'b', 'p': 0.6, 'rule': 'else'}])
     r = score_frame(eo2, '2026-12-19')
     assert r['scenarios'][2]['truth'] is False, r                                     # 하나가 참이면 else는 거짓(다른 값이 없어도)
+    # roll(12/25): 만기 지난 면 — 맞은 갈래 쪽으로 확률, 깨짐 두 번이면 버림 후보, 판정 불가는 확률 그대로 + blind
+    rd = tempfile.mkdtemp()
+    base_fr = {'id': 'F-t', 'rev': 1, 'name': 't', 'claim': 'c', 'rival': 'r', 'state': '살아 있음', 'born': '2026-12-01', 'updated': '2026-12-01',
+               'next_check': '2026-12-15', 'scenarios': [{'s': '기본', 'p': 0.7, 'rule': 'else'}, {'s': '강세', 'p': 0.15, 'rule': 'ai.capex4>215'},
+                                                         {'s': '깨짐', 'p': 0.15, 'rule': 'ai.capex4<=195', 'would_break': 'x'}]}
+    json.dump(base_fr, open(os.path.join(rd, 'F-t.json'), 'w'))
+    sc_break = [{'kind': 'frame-score', 'frame': 'F-t', 'rev': 1, 'scenarios': [{'s': '기본', 'truth': False, 'state': '채점 완료'},
+                {'s': '강세', 'truth': False, 'state': '채점 완료'}, {'s': '깨짐', 'truth': True, 'state': '채점 완료'}]}]
+    rl = roll(rd, '2026-12-20', scores=sc_break)
+    f2 = json.load(open(os.path.join(rd, 'F-t.json')))
+    assert rl and rl[0][1] == 2 and f2['state'] == '흔들림' and f2['next_check'] == '2027-01-03', (rl, f2)
+    pp = {x['s']: x['p'] for x in f2['scenarios']}
+    assert pp['깨짐'] > 0.15 and abs(sum(pp.values()) - 1) < 1e-6 and 'drop_candidate' not in f2, pp
+    sc_break[0]['rev'] = 2
+    roll(rd, '2027-01-05', scores=sc_break)
+    f3 = json.load(open(os.path.join(rd, 'F-t.json')))
+    assert f3['rev'] == 3 and f3.get('drop_candidate'), f3
+    sc_blind = [{'kind': 'frame-score', 'frame': 'F-t', 'rev': 3, 'scenarios': [{'s': '기본', 'truth': None, 'state': '판정 불가', 'why': 'x'},
+                {'s': '강세', 'truth': None, 'state': '판정 불가', 'why': 'L: 자료 없음'}, {'s': '깨짐', 'truth': None, 'state': '판정 불가', 'why': 'y'}]}]
+    roll(rd, '2027-01-20', scores=sc_blind)
+    f4 = json.load(open(os.path.join(rd, 'F-t.json')))
+    assert f4['rev'] == 4 and f4['blind'] and {x['s']: x['p'] for x in f4['scenarios']} == {x['s']: x['p'] for x in f3['scenarios']}, f4
+    assert roll(rd, '2027-01-21', scores=sc_blind) == []   # 확인일 전이면 그대로
+    with open(os.path.join(rd, 'reads.jsonl'), 'w') as fh:
+        for pub, tw in (('brief', '깨짐'), ('brief', '기본'), ('research', '깨짐')):
+            fh.write(json.dumps({'frame': 'F-t', 'rev': 1, 'pub': pub, 'toward': tw}) + '\n')
+    rs = read_score(rd, dict(sc_break[0], rev=1))
+    assert rs['n'] == 3 and rs['hit'] == 2 and rs['by_pub']['brief'] == {'n': 2, 'hit': 1}, rs
+    assert read_score(rd, dict(sc_blind[0], rev=1))['hit'] is None
     print('frame_score selftest 통과')
 
 
@@ -883,7 +1026,11 @@ if __name__ == '__main__':
         if a[0] == 'seed':
             print('빈 rule 칸 넣은 면', seed(d))
         else:
-            new = run(d, a[a.index('--today') + 1] if '--today' in a else None)
-            print('채점한 면', len(new), json.dumps(public_summary(d), ensure_ascii=False))
+            td = a[a.index('--today') + 1] if '--today' in a else None
+            new = run(d, td)
+            rl = [] if '--no-roll' in a else roll(d, td)
+            if rl:
+                freeze(d)   # 저절로 이은 새 rev를 같은 회차에 보관본으로(최초 예측 고정)
+            print('채점한 면', len(new), '이은 면', json.dumps(rl, ensure_ascii=False), json.dumps(public_summary(d), ensure_ascii=False))
     else:
         print(__doc__)
