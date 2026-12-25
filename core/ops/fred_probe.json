@@ -1,0 +1,36 @@
+{
+ "at": "2026-12-26T08:15+09:00",
+ "where": "home-desktop-knu9eat",
+ "series": {
+  "WCESTUS1": {
+   "url_id": "WCESTUS1",
+   "code": null,
+   "err": "TimeoutError"
+  },
+  "WCSSTUS1": {
+   "url_id": "WCSSTUS1",
+   "code": null,
+   "err": "TimeoutError"
+  },
+  "WGTSTUS1": {
+   "url_id": "WGTSTUS1",
+   "code": null,
+   "err": "TimeoutError"
+  },
+  "WDISTUS1": {
+   "url_id": "WDISTUS1",
+   "code": null,
+   "err": "TimeoutError"
+  },
+  "WCRFPUS2": {
+   "url_id": "WCRFPUS2",
+   "code": null,
+   "err": "TimeoutError"
+  },
+  "WPULEUS3": {
+   "url_id": "WPULEUS3",
+   "code": null,
+   "err": "TimeoutError"
+  }
+ }
+}
