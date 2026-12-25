@@ -722,11 +722,15 @@ def cli(*a):
         sys.argv = keep
 
 
-jf = os.path.join(L, 'wealth', 'judgments', r['jid'])
-jj_ = B.load(jf)
+jn_ = 'a1/20270112-2000.json'      # 고친 판단은 새 이름으로만
+jf = os.path.join(L, 'wealth', 'judgments', jn_)
+jj_ = B.load(os.path.join(L, 'wealth', 'judgments', r['jid']))
 B.write(jf, {**jj_, 'account': 'a1', 'at': B.stamp(at(12, 20))})
-allow_ = lambda saw: cli('allow', '--jid', r['jid'], '--why', '시험으로 정한 협의체 판단', '--saw', saw, '--saw-why', '목적이 바뀐 것을 보고 정함')   # noqa: E731
+allow_ = lambda saw: cli('allow', '--jid', jn_, '--why', '시험으로 정한 협의체 판단', '--saw', saw, '--saw-why', '목적이 바뀐 것을 보고 정함')   # noqa: E731
 ok('기다리는 소식을 이름과 번호로 보여 줌', v1 != v2 and f'purpose@{v2}' in cli('waiting', '--account', 'a1'), (v1, v2, cli('waiting', '--account', 'a1')))
+B.write(os.path.join(L, 'wealth', 'judgments', r['jid']), {**jj_, 'account': 'a1', 'headline': '고침'})
+ok('기록된 판단을 고쳐 다시 넣을 수 없음', '새 이름' in cli('allow', '--jid', r['jid'], '--why', '시험으로 정한 협의체 판단', '--saw', 'none'))
+B.write(os.path.join(L, 'wealth', 'judgments', r['jid']), jj_)
 ok('읽은 뒤 바뀐 소식은 옛 번호로 닫지 못함', allow_(f'purpose@{v1}').startswith('막힘') and allow_('purpose').startswith('막힘') and '기록할 수 있게' in allow_(f'purpose@{v2}'), (allow_(f'purpose@{v1}'), allow_(f'purpose@{v2}')))
 ok('허락에는 읽은 번호가 적힘', A.lines(L, 'allow.jsonl')[-1]['saw'] == [['purpose', v2]])
 # 산 이유가 깨지는 조건: 닿음 → 멈춤 → 회의 → 답 → 풀림 → 다시 닿음까지 실제 코드로 이어 봄
