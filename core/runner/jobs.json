@@ -2324,7 +2324,7 @@
     "top100-bot@users.noreply.github.com"
    ],
    "cmd": [
-    "python3 \"$RUNNER_HUB/core/data/top100_keep.py\" snap d \"$RUNNER_TMP/t100-keep.json\" && (cd scripts && DATA_DIR=../d SITE_DIR=.. RERANK=0 python update_daily.py) && python3 \"$RUNNER_HUB/core/data/top100_keep.py\" fix d \"$RUNNER_TMP/t100-keep.json\" && (cd scripts && DATA_DIR=../d SITE_DIR=.. FORCE=1 python update_quotes.py)"
+    "python3 \"$RUNNER_HUB/core/data/top100_keep.py\" snap d \"$RUNNER_TMP/t100-keep.json\" && (cd scripts && DATA_DIR=../d SITE_DIR=.. RERANK=0 python update_daily.py) && python3 \"$RUNNER_HUB/core/data/top100_keep.py\" fix d \"$RUNNER_TMP/t100-keep.json\" && (cd scripts && DATA_DIR=../d SITE_DIR=.. FORCE=1 python update_quotes.py) && python3 \"$RUNNER_HUB/core/data/top100_keep.py\" quotes d"
    ],
    "timeout_min": 30,
    "commit": {
@@ -17150,7 +17150,7 @@
     "top100-bot@users.noreply.github.com"
    ],
    "cmd": [
-    "if python3 -c \"import json,sys,os;sys.path.insert(0,os.environ['RUNNER_HUB']+'/core/data');import prices as P;h=json.load(open('d/health.json'));e=P.last_us_session().isoformat();sys.exit(0 if h.get('expected')==e and not h.get('late') else 3)\"; then echo '늦은 종목 없음 — 건너뜀'; else python3 \"$RUNNER_HUB/core/data/top100_keep.py\" snap d \"$RUNNER_TMP/t100-keep.json\" && (cd scripts && DATA_DIR=../d SITE_DIR=.. RERANK=0 python update_daily.py) && python3 \"$RUNNER_HUB/core/data/top100_keep.py\" fix d \"$RUNNER_TMP/t100-keep.json\" && (cd scripts && DATA_DIR=../d SITE_DIR=.. FORCE=1 python update_quotes.py); fi"
+    "if python3 -c \"import json,sys,os;sys.path.insert(0,os.environ['RUNNER_HUB']+'/core/data');import prices as P;h=json.load(open('d/health.json'));e=P.last_us_session().isoformat();sys.exit(0 if h.get('expected')==e and not h.get('late') else 3)\"; then echo '늦은 종목 없음 — 건너뜀'; else python3 \"$RUNNER_HUB/core/data/top100_keep.py\" snap d \"$RUNNER_TMP/t100-keep.json\" && (cd scripts && DATA_DIR=../d SITE_DIR=.. RERANK=0 python update_daily.py) && python3 \"$RUNNER_HUB/core/data/top100_keep.py\" fix d \"$RUNNER_TMP/t100-keep.json\" && (cd scripts && DATA_DIR=../d SITE_DIR=.. FORCE=1 python update_quotes.py) && python3 \"$RUNNER_HUB/core/data/top100_keep.py\" quotes d; fi"
    ],
    "timeout_min": 30,
    "commit": {
