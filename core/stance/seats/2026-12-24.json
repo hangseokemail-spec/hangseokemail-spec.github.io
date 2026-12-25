@@ -1,0 +1,30 @@
+{
+ "day": "2026-12-24",
+ "at": "2026-12-26T08:41+09:00",
+ "seats": {
+  "gpt": {
+   "who": "gpt",
+   "name": "아스트라",
+   "role": "반론",
+   "src": "core/agents/tasks/out/20261224-stance-gpt.gpt.json",
+   "state": "불참",
+   "why": "마감까지 결과 없음"
+  },
+  "gemini": {
+   "who": "gemini",
+   "name": "네온",
+   "role": "매크로·과거 비슷한 국면",
+   "src": "core/agents/tasks/out/20261224-stance-gemini.gemini.json",
+   "state": "불참",
+   "why": "마감까지 결과 없음"
+  },
+  "muse": {
+   "who": "muse",
+   "name": "뮤즈",
+   "role": "센티·현장",
+   "src": "core/agents/muse/out/m-20261224-stance-muse.md",
+   "state": "불참",
+   "why": "마감까지 결과 없음"
+  }
+ }
+}
