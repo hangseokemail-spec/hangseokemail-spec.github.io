@@ -17,6 +17,7 @@ OWNER, HUB_REPO = 'hangseokemail-spec', 'hangseokemail-spec.github.io'
 AUTHOR = {'news-data': ('seoks-paper-bot', 'seoks-paper-bot@users.noreply.github.com'), 'news': ('seoks-paper-bot', 'seoks-paper-bot@users.noreply.github.com')}
 NEVER = {'deploy-site'}
 FRESH_MIN = 10
+HOME_TAKE_S = 70   # 서버는 100초 뒤 이어받음 — 그보다 30초 앞에서만 잡아 두 곳에서 함께 돌지 않게(서버 쪽 원격 선점은 차례 보기를 멈춰 뺌)
 # 12/25 석스님 "켜져있는 컴 우선" — 집이 도중에 꺼져도 서버가 몇 분 안에 이어받게: 선점은 짧게 잡고 도는 동안 늘린다
 CLAIM_MIN, RENEW_S, RENEW_MISS = 12, 240, 2
 
@@ -150,6 +151,11 @@ def start(cfg, st, me=T.ME):
     sys.path.insert(0, HERE)
     import plan as HP
     dev, run = HP.dev_cfg(cfg, me), actives()
+    try:
+        import pool_sync
+        dev['pool_ok'] = bool(pool_sync.state(os.path.join(WORK, 'root', 'data')).get('ok'))
+    except Exception:  # noqa: BLE001
+        dev['pool_ok'] = False
     n = slots({**cfg, **dev})
     busy = set().union(*[set(a.get('repos') or []) for a in run.values()]) if run else set()
     st['runner'] = f'도는 중 {len(run)}/{n}' if run else '할 일 없음'
@@ -174,7 +180,7 @@ def start(cfg, st, me=T.ME):
             age = (now() - dt.datetime.fromisoformat(mk['at'])).total_seconds() / 60
         except (KeyError, ValueError):
             continue
-        if mk.get('done') or mk.get('home_failed') or not -2 < age < FRESH_MIN:
+        if mk.get('done') or mk.get('home_failed') or not -2 < age < HOME_TAKE_S / 60:
             continue
         if not job or job['name'] in NEVER or not re.fullmatch(re.escape(job['name']) + r'-\d{12}', os.path.basename(p)[:-5]):
             continue

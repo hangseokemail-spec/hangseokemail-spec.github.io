@@ -26,7 +26,7 @@ def ans(i=1, **k):
 def again(u, yes=True):
     """마지막 확인을 하는 AI 흉내. 시험 문제는 모두 맞힌다"""
     out = []
-    for i, body in re.findall(r'\[(\w+)\] 문장: .*?\n원문: (.*?)(?=\n\n\[|\Z)', u, re.S):
+    for i, body in re.findall(r'\[([\w~]+)\] 문장: .*?\n원문: (.*?)(?=\n\n\[|\Z)', u, re.S):
         good = C.EXAM[int(i[1:])][4] if i[0] == 'e' else yes
         out.append({'id': i, 'quotes': [body[:300]], **{k: good for k in C.SAME}})
     return json.dumps(out)
@@ -135,12 +135,36 @@ def test_second_look():
     assert 'ok' not in st['items']['s1'] and not lane.items(L)
 
 
+def test_both_pages():
+    """기사 둘로 확인할 때는 둘 다 문장을 받쳐야 하고, 같은 매체의 다른 나라 주소는 하나다. 마지막 확인의 고장은 시도로 세지 않는다"""
+    other = 'The company lifted its forecast for 2027 sales to $12 billion, up from $10 billion, executives told us in an interview. ' + 'Different words fill this second page entirely. ' * 12
+    a = ans(docs=[{'no': i, 'by': '직접 취재', 'origin': None} for i in (1, 2)])
+
+    def one(b, again_=again):
+        L, *_ = go([], [])
+        p = {'https://www.reuters.com/1': BODY, b: other}
+        json.dump({'stories': [story(items=[], src=[{'name': 'x', 'url': u} for u in p])]}, open(f'{L}/share/news.json', 'w'))
+        return C.run(L, NOW, lambda step, s, u: again_(u) if s == C.AGAIN else json.dumps([a]), lambda u, ua: (u, p[u]), [], NAMES, 'ua')[0]['items']['s1']
+    assert one('https://www.cnbc.com/1')['sure'] == '확인' and one('https://www.reuters.co.uk/1')['sure'] == '보도'
+    half = lambda u: json.dumps([x for x in json.loads(again(u)) if x['id'] != 's1~1'])  # noqa: E731
+    assert 'ok' not in one('https://www.cnbc.com/1', half)
+
+    def down(u):
+        if '[e0]' in u:
+            return again(u)
+        raise OSError
+    assert one('https://www.cnbc.com/1', down)['tries'] == 0
+
+
 def test_passed():
     """옮긴 구절이 원문에 있고, 숫자가 그 안에 있고, 다섯 가지가 모두 맞아야 통과한다"""
     a = {'quotes': [BODY[:95]], **{k: True for k in C.SAME}}
     assert C.passed(a, LINE, BODY)
     for x in ({**a, 'quotes': []}, {**a, 'quotes': ['Alpha Corp said it doubled the outlook to $12 billion from $10 billion.']}, {**a, 'quotes': ['More text about the company and its products']}, {**a, 'when': False}, {**a, 'sure': None}, {**a, 'quotes': 'x'}):
         assert not C.passed(x, LINE, BODY), x
+    down = 'Alpha Corp sales fell and the change was -12% in the year.'
+    for x in ({**a, 'quotes': [down.replace('-12', '+12')]},):
+        assert not C.passed(x, '에이사 매출 변화가 +12%였다.', down), x
 
 
 def test_exam():
@@ -160,6 +184,11 @@ def test_same_house():
     assert not C.origin({'name': '악시오스', 'url': 'https://www.axios.com/1', 'text': 'x'}, {'by': '직접 취재'})[1]      # 받아 보지 않은 화면
     n = {'AAA': ('에이사', 'Alpha Corp'), 'URI': ('유나이티드 렌털스', 'United Rentals, Inc.')}
     assert C.party('https://www.globenewswire.com/1', ['AAA'], n, {'text': '(GLOBE NEWSWIRE) -- Tiny Partners Inc. announced a deal with Alpha Corp'}) is None
+    n['AAA'] = ('에이사', 'Alpha Corp')
+    pr = lambda u, t: C.party(u, ['AAA'], n, {'text': f'NEW YORK--(BUSINESS WIRE)--{t}'})  # noqa: E731
+    w = 'https://www.businesswire.com/1'
+    assert all(pr(w, t) for t in ('Alpha Corp today announced', 'Alpha (NYSE: AAA) today', 'The Alpha Corporation said', 'Alpha, a maker of chips, said', 'Alpha Announces Results'))
+    assert not pr('https://evilbusinesswire.com/1', 'Alpha Corp today announced') and not any(pr(w, t) for t in ('Former Alpha Holders today announced', 'Alpha Partners today announced', 'Shareholders of Alpha said'))
     assert C.party('https://ir.united.com/1', ['URI'], n) is None and C.party('https://ir.unitedrentals.com/1', ['URI'], n) == '회사 발표'
     assert C.party('https://www.sec.gov/comments/a.htm', ['AAA'], n) is None
 
@@ -224,6 +253,11 @@ def test_url():
     for u in ('http://127.0.0.1/a', 'http://localhost/a', 'file:///etc/passwd', 'https://t.me/a', 'https://www.wsj.com/a', 'http://169.254.169.254/x', 'http://a.internal/x'):
         assert not C.fine(u), u
     assert C.fine('https://www.sec.gov/a')
+
+
+def test_clean():
+    for a, b in (('https://a.com/x?share_id=9&id=3&utm_source=t#top', 'https://a.com/x?id=3'), ('https://x.com/nvidia/status/1?s=20', 'https://x.com/nvidia/status/1'), ('https://u:p@a.com/x', 'https://a.com/x'), ('https://www.sec.gov/ix?doc=/Archives/edgar/data/1/a.htm', 'https://www.sec.gov/ix?doc=/Archives/edgar/data/1/a.htm')):
+        assert C.clean(a) == b, C.clean(a)
 
 
 def test_apply():

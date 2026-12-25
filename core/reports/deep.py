@@ -29,6 +29,7 @@ STORE = C.STORE
 CAND_DAYS, CAND_MAX = 6, 14          # 후보: 6일 안에 들어온 것 14편까지(토·일에는 올라오는 것이 없어 주중 남은 것에서)
 READ_MIN, READ_MAX = 1, 3
 OFFER_FROM = '17:05'                 # 17:00 훑기가 끝난 뒤. 저녁 소화(18:50)에 들게
+BULK_H, BULK_TRY = 4, 3                 # 밀린 묶음의 기한(시간), 같은 묶음을 넘기는 횟수
 BULK = 10                            # 밀린 것을 한꺼번에 넘길 때 한 묶음의 후보 수
 WAIT_H = 6                           # 이 시간 안에 B가 안 끝내면 서버가 메움
 PAIR_WEEK = 2                        # 한 주에 두 편은 서버도 같은 리포트를 읽어 비교
@@ -88,18 +89,23 @@ def pdf_of(item, tmp):
         return None
 
 
+def held(ledger, q, t):
+    """매일 몫으로 넘겼고 아직 안 끝난 날의 후보. 끝날 때까지 다른 일감에 넣지 않는다"""
+    return {c for day, v in q['days'].items() if not day_file(ledger, day) and t - dt.datetime.fromisoformat(v['offered_at']) <= dt.timedelta(days=3) for c in v['cands']}
+
+
 def candidates(ledger, q, t, most=CAND_MAX):
     """6일 안에 들어온 글로벌 리포트 가운데 아직 아무도 깊이 읽지 않은 것. 여기서는 순서만 어림하고, 고르는 것은 첫 쪽을 읽은 B가 한다."""
     import daily10 as P
     idx = C.jload(os.path.join(ledger, 'reports', 'global', 'index.json'), {}).get('items', {})
     st = C.jload(os.path.join(ledger, 'reports', 'daily10', 'state.json'), {})
-    served = set((st.get('picked') or {}))
+    served, busy_ids = set((st.get('picked') or {})), held(ledger, q, t)
     cut = (t - dt.timedelta(days=CAND_DAYS)).isoformat()
     rows = []
     for md5, r in idx.items():
         key = 'global/' + md5[:16]
         cid = pick_id(key, r.get('date'))
-        if str(r.get('at', '')) < cut or r.get('scanned') or r.get('kind') == 'unread' or key in served or get_card(ledger, cid) or (q['items'].get(cid) or {}).get('bulk'):
+        if str(r.get('at', '')) < cut or r.get('scanned') or r.get('kind') == 'unread' or key in served or cid in busy_ids or get_card(ledger, cid) or (q['items'].get(cid) or {}).get('bulk'):
             continue
         title = str(r.get('title') or '').replace('-', ' ')
         axis = P.axis_of(title, '')
@@ -156,12 +162,22 @@ def offer(ledger, q, t):
 def bulk(ledger, q, t, name):
     """밀린 리포트를 한꺼번에(12/25 10:50 석스님 "무거운 작업들 다 b로 넘겨 … 병렬로 동시에 빠르게"). 매일 몫 14편은 남기고 나머지를 겹치지 않는 묶음으로 나눈다.
     깊이 읽기의 의미를 재는 기록(3절)과는 섞지 않는다"""
-    rows = candidates(ledger, q, t, 200)[CAND_MAX:]
+    rows = candidates(ledger, q, t, 200)[max(0, CAND_MAX - len(held(ledger, q, t))):]
     parts = [rows[i::-(-len(rows) // BULK)] for i in range(-(-len(rows) // BULK))] if rows else []
+    got = q.setdefault('bulk', {})[name] = {'at': t.isoformat(timespec='minutes'), 'n': len(rows), 'parts': {}}
     for n, xs in enumerate(parts, 1):
         for r in xs:
             q['items'][r['id']] = {**r, 'offered': t.strftime('%Y-%m-%d'), 'bulk': f'{name}-{n}'}
-        letter(f"{t:%Y%m%d-%H%M}-금융-밀린리포트-{n}.md", f"""# 밀린 글로벌 리포트 읽기 {n}/{len(parts)} (후보 {len(xs)}편)
+        got['parts'][str(n)] = {'ids': [r['id'] for r in xs], 'left': [r['id'] for r in xs], 'tries': 0}
+        bulk_letter(name, n, len(parts), got['parts'][str(n)], t)
+    print(f'밀린 리포트 {len(rows)}편을 {len(parts)}묶음으로 계정 B에 넘김')
+
+
+def bulk_letter(name, n, of, part, t):
+    """묶음 하나를 넘긴다. 다시 넘길 때는 남은 것만"""
+    part.update(tries=part['tries'] + 1, sent=t.strftime('%Y-%m-%d'), due=(t + dt.timedelta(hours=BULK_H)).isoformat(timespec='minutes'))
+    again = f"-다시{part['tries']}" if part['tries'] > 1 else ''
+    letter(f"{t:%Y%m%d-%H%M}-금융-밀린리포트-{n}{again}.md", f"""# 밀린 글로벌 리포트 읽기 {n}/{of} (후보 {len(part['left'])}편{', 다시 넘김' if again else ''})
 - 바로 B: 예
 - 보낸 곳: report-deep(서버 코드, 석스님 12/25 10:50 "리포트의 내용이 top100, 시장 국면 판단에도 전달되게" · "무거운 작업들 다 b로 넘겨")
 - 받는 곳: b
@@ -169,20 +185,72 @@ def bulk(ledger, q, t, name):
 - 급함: 즉시
 - 실행: B만
 - 모델: judge. 연산을 아끼지 말고, 리포트마다 하위 에이전트를 하나씩 두어 동시에 읽는다. 다른 묶음을 기다리지 않는다
-- 마감: {(t + dt.timedelta(hours=4)):%Y-%m-%d %H:%M} KST
+- 마감: {(t + dt.timedelta(hours=BULK_H)):%Y-%m-%d %H:%M} KST. 서버가 결과 파일과 카드를 확인해 끝난 것으로 적고, 기한이 지나면 남은 것만 다시 넘긴다
 - 상한: 웹 검색 0회
 - 결과 둘 곳: 비공개 seoks-ledger main의 `reports/cards/<YYYY-MM>/<id>.json`과 `reports/deep/bulk/{name}-{n}.json`
 
 허브 뿌리에서 부르고, `L`은 seoks-ledger 경로다.
-1. `python3 core/reports/deep.py list --ledger L --part {name}-{n}`으로 후보의 앞머리를 본다.
-2. 읽을 것을 고른다. **미국 시장 전체(신용, 금리·물가, 고용·소비, 기업 이익, 수급·심리)를 다루거나, 회사 목록 `https://raw.githubusercontent.com/hangseokemail-spec/top100/main/data/reports.json`에 있는 회사를 숫자로 다룬 것만** 읽는다. 시장이 나빠진다는 근거를 든 리포트도 빠뜨리지 않는다. 해당하는 것이 없으면 한 편도 읽지 않아도 된다.
+1. `python3 core/reports/deep.py list --ledger L --part {name}-{n}`으로 후보의 앞머리를 본다. 목록에는 아직 남은 것만 나온다.
+2. 읽을 것을 고른다. **미국 시장 전체(신용, 금리·물가, 고용·소비, 기업 이익, 수급·심리)나 미국의 한 업종을 숫자로 다루거나, 회사 목록 `https://raw.githubusercontent.com/hangseokemail-spec/top100/main/data/reports.json`에 있는 회사를 숫자로 다룬 것만** 읽는다. 시장이 나빠진다는 근거를 든 리포트도 빠뜨리지 않는다. 해당하는 것이 없으면 한 편도 읽지 않아도 된다.
 3. `deep.py text --ledger L <id>`로 원문을 끝까지 읽고 카드를 쓴다. 틀은 `core/reports/card.py`의 `SYS_CARD` 그대로에 `"id"`와 `"reader": "claude-b"`를 더한다. `deep` 칸은 쓰지 않는다. 회사 이름은 `tickers`에 미국 티커로 꼭 적는다.
-4. `deep.py check --ledger L <id>`가 '통과'할 때까지 고친다. 원문에 없는 숫자는 뺀다.
-5. `reports/deep/bulk/{name}-{n}.json`에 `{{"read": ["<id>"], "skip": {{"<id>": "안 읽은 이유 한 줄"}}, "tokens": 쓴 토큰 합계}}`를 남기고 커밋, `git pull --rebase` 뒤 푸시한다.
+4. `deep.py check --ledger L <id>`가 '통과'할 때까지 고친다. 원문에 없는 숫자는 뺀다. 통과하면 카드에 검사한 지문이 남는다. 그 뒤에 카드를 고쳤으면 다시 검사한다.
+5. `reports/deep/bulk/{name}-{n}.json`에 `{{"read": ["<id>"], "skip": {{"<id>": "안 읽은 이유 한 줄"}}, "tokens": 쓴 토큰 합계}}`를 남기고 커밋, `git pull --rebase` 뒤 푸시한다. 목록에 나온 것은 하나도 빠짐없이 read나 skip에 한 번씩 적는다.
 받아들일 내용을 고르는 일은 서버(`core/reports/claims.py`)가 이어서 한다. 이 공개 저장소에는 리포트 제목과 내용을 쓰지 않는다(편수만).
 """)
-    q.setdefault('bulk', {})[name] = {'at': t.isoformat(timespec='minutes'), 'parts': len(parts), 'n': len(rows)}
-    print(f'밀린 리포트 {len(rows)}편을 {len(parts)}묶음으로 계정 B에 넘김')
+
+
+def bulk_open(q):
+    return [(name, n, len(v['parts']), x) for name, v in q.get('bulk', {}).items() for n, x in v['parts'].items() if not x.get('end')]
+
+
+def bulk_result(ledger, name, n, part):
+    """B가 남긴 결과에서 정말 끝난 것. (읽은 것, 안 읽기로 한 것, 결과 파일의 지문)"""
+    import hashlib
+    p = d_(ledger, 'bulk', f'{name}-{n}.json')
+    r = C.jload(p, None)
+    r = r if isinstance(r, dict) else {}
+    left = set(part['left'])
+    read = {c for c in left if C.sealed(get_card(ledger, c) or {})}                # 카드가 검사를 지났으면 파일에 못 적었어도 읽은 것이다
+    skip = {c: str(w).strip() for c, w in (r.get('skip') if isinstance(r.get('skip'), dict) else {}).items() if c in left - read and str(w or '').strip()}
+    return read, skip, hashlib.sha256(open(p, 'rb').read()).hexdigest()[:12] if os.path.exists(p) else ''
+
+
+def bulk_late(ledger, q, t):
+    """새 결과가 왔거나 기한이 지난 묶음"""
+    out = []
+    for name, n, of, x in bulk_open(q):
+        read, skip, sign = bulk_result(ledger, name, n, x)
+        late = t >= dt.datetime.fromisoformat(x['due'])
+        if read or sign and sign != x.get('seen') or late and not busy(x['sent'], f'밀린리포트-{n}[!0-9]'):
+            out.append((name, n, of, x, read, skip, sign, late))
+    return out
+
+
+def bulk_check(ledger, q, t):
+    for name, n, of, x, read, skip, sign, late in bulk_late(ledger, q, t):
+        x['read'], x['skip'] = sorted({*x.get('read', []), *read}), {**x.get('skip', {}), **skip}
+        x['left'] = [c for c in x['left'] if c not in read and c not in skip]
+        new, x['seen'] = bool(sign) and sign != x.get('seen'), sign
+        if not x['left']:
+            x['end'] = t.isoformat(timespec='minutes')
+            print(f"밀린 묶음 {name}-{n} 끝, 읽음 {len(x['read'])} 안 읽음 {len(x['skip'])}")
+        elif not (late or new) or busy(x['sent'], f'밀린리포트-{n}[!0-9]'):
+            continue
+        elif x['tries'] < BULK_TRY:
+            bulk_letter(name, n, of, x, t)
+            print(f"밀린 묶음 {name}-{n}: {len(x['left'])}편 남아 다시 넘김({x['tries']}번째)")
+        else:                                                                       # 세 번 넘겨도 남으면 매일 몫 후보로 돌려놓는다
+            for c in x['left']:
+                (q['items'].get(c) or {}).pop('bulk', None)
+            x.update(end=t.isoformat(timespec='minutes'), back=x['left'], left=[])
+            print(f"밀린 묶음 {name}-{n}: {len(x['back'])}편을 매일 몫 후보로 돌려놓음")
+            letter(f"{t:%Y%m%d-%H%M}-밀린리포트-못끝냄-{n}.md", f"""# 계정 B가 밀린 글로벌 리포트 {len(x['back'])}편을 {BULK_TRY}번 넘겨도 끝내지 못함
+- 보낸 곳: report-deep(서버 코드)
+- 받는 곳: hq
+- 급함: 다음 정기
+- 종류: 막힘
+- 할 일: 계정 B 실행기가 일감 `*-금융-밀린리포트-{n}*.md`를 왜 못 끝냈는지 `core/b/inbox/`와 `core/claims/`에서 본다. 리포트는 매일 읽는 후보로 돌려놓았으니 다시 넘길 필요는 없다.
+""", ('core', 'signal', 'hq', 'inbox'))
 
 
 def bulk_asked(q):
@@ -215,9 +283,9 @@ def overdue(ledger, q, t):
     return out
 
 
-def busy(day):
+def busy(day, word='깊이읽기'):
     """B가 아직 이 일감을 쥐고 있으면(선점이 살아 있으면) 서버가 끼어들지 않는다."""
-    for p in glob.glob(os.path.join(HUB, 'core', 'claims', f"*{day.replace('-', '')}*깊이읽기*.json")):
+    for p in glob.glob(os.path.join(HUB, 'core', 'claims', f"*{day.replace('-', '')}*{word}*json")):
         c = C.jload(p, {})
         try:
             if dt.datetime.fromisoformat(str(c.get('until') or c.get('expires'))) > now():
@@ -456,7 +524,7 @@ def active(ledger):
 
 def due(ledger, t):
     q = queue(ledger)
-    if t.strftime('%Y-%m-%d') not in q['days'] and t.strftime('%H:%M') >= OFFER_FROM:
+    if t.strftime('%Y-%m-%d') not in q['days'] and t.strftime('%H:%M') >= OFFER_FROM or bulk_asked(q) or bulk_late(ledger, q, t):
         return True
     if [d for d in overdue(ledger, q, t) if not busy(d)] or pair_todo(ledger, t):
         return True
@@ -472,6 +540,7 @@ def tick(a):
                 fallback(L, q, day, t)
         if t.strftime('%Y-%m-%d') not in q['days'] and (t.strftime('%H:%M') >= OFFER_FROM or a.force):
             offer(L, q, t)
+        bulk_check(L, q, t)
         if name := bulk_asked(q):
             bulk(L, q, t, name)
     finally:
@@ -485,6 +554,19 @@ def tick(a):
 
 
 # ───────────── 계정 B가 쓰는 것 ─────────────
+def stamp(ledger, cid, plain):
+    """카드를 검사하고, 통과한 내용의 지문을 카드에 남긴다. 고르는 쪽은 지문이 맞는 카드만 쓴다"""
+    c, txt = get_card(ledger, cid), src_text(ledger, cid)
+    if not isinstance(c, dict) or not txt:
+        return ['카드나 원문 글이 없음']
+    if c.get('id') != cid:
+        return [f'카드의 id가 {cid}와 다름']
+    e = problems(c, txt, plain)
+    if not e and not ('seal' in (c.get('check') or {}) and C.sealed(c)):
+        C.jsave(C.card_path(ledger, cid), C.verify(c, txt))
+    return e
+
+
 def problems(c, txt, plain=False):
     """카드가 약속한 모양인지. 빈 목록이면 통과."""
     e = []
@@ -530,7 +612,8 @@ def problems(c, txt, plain=False):
 def cmd_list(a):
     q = queue(a.ledger)
     if a.part:
-        return show(a.ledger, q, [k for k, r in q['items'].items() if r.get('bulk') == a.part])
+        name, _, n = a.part.rpartition('-')
+        return show(a.ledger, q, ((q.get('bulk', {}).get(name) or {}).get('parts', {}).get(n) or {}).get('left', []))
     day = a.date or (sorted(q['days'])[-1] if q['days'] else None)
     if not day or day not in q['days']:
         print('넘긴 후보 없음'); return 1
@@ -553,11 +636,13 @@ def cmd_close(a):
     ids = [x for x in a.read.split(',') if x]
     if day_file(a.ledger, day):
         print(f'{day}은 이미 끝남'); return 1
+    if len(ids) != len(set(ids)):
+        print('같은 id를 두 번 적음'); return 1
     if len(ids) > READ_MAX or (len(ids) < READ_MIN and not a.note):
         print(f'편수 {len(ids)} — {READ_MIN}~{READ_MAX}편. 읽을 만한 것이 없었으면 --note에 이유'); return 1
     tk = json.loads(a.tokens or '{}')
     for cid in ids:
-        e = problems(get_card(a.ledger, cid) or {}, src_text(a.ledger, cid) or '')
+        e = stamp(a.ledger, cid, False)
         if cid not in q['days'][day]['cands']:
             e.append('오늘 후보가 아님')
         if (tk.get(cid) or {}).get('how') not in ('실측', '문맥차', '어림') or not (tk.get(cid) or {}).get('total'):
@@ -610,7 +695,7 @@ def main():
             print('원문 글 없음'); return 1
         print(s if a.cmd == 'text' else s.split('[p 2]')[0]); return 0
     if a.cmd == 'check':
-        e = problems(get_card(a.ledger, a.ids[0]) or {}, src_text(a.ledger, a.ids[0]) or '', bool((queue(a.ledger)['items'].get(a.ids[0]) or {}).get('bulk')))
+        e = stamp(a.ledger, a.ids[0], bool((queue(a.ledger)['items'].get(a.ids[0]) or {}).get('bulk')))
         print('\n'.join(e) or '통과'); return 1 if e else 0
     if a.cmd == 'close':
         return cmd_close(a)

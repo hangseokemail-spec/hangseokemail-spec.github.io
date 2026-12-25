@@ -55,24 +55,57 @@ def _mods(path, seen, depth=0):
                     _mods(cand, seen, depth + 1)
 
 
+POOL_LIBS = {'core/data/ledger.py', 'core/data/prices.py', 'core/data/numfill.py'}
+STATE_PAT = re.compile(r'RUNNER_ROOT|SEOKS_DATA_DIR|/srv/')
+WRITE_PAT = re.compile(r'\b(?:put_series|put_events|put_calendar|write_bars)\(')
+
+
+SUB_STATE = re.compile(r"""['"/](state|repos|radar-data|share|cache|tmp)['"/]""")
+
+
+def state_lines(src):
+    """RUNNER_ROOT·/srv 를 쓰는 줄 가운데 data/ 밖(state·repos·share 등)을 가리키는 첫 하위 폴더 — 없으면 ''(풀 data/만 읽음)."""
+    for line in src.splitlines():
+        if STATE_PAT.search(line):
+            m = SUB_STATE.search(line)
+            if m:
+                return m.group(1)
+    return ''
+
+
 def reads_root(job):
-    """서버 디스크 자료를 읽는가 — (참/거짓, 걸린 파일)."""
-    if job.get('repo', 'hangseokemail-spec.github.io') != 'hangseokemail-spec.github.io':
-        txt = ' '.join(job.get('cmd', [])) + ' ' + (job.get('skip_if') or '')
-        return (True, 'cmd') if ROOT_PAT.search(txt) else (False, '')
+    """서버 디스크 자료를 쓰는가 — (참/거짓, 걸린 파일, 'pool'|'state'|'write').
+    pool: 시세·지표 풀(ledger.root·prices.pool_dir)을 읽기만 함 → 풀을 받은 PC가 맡을 수 있음(pool_sync.py).
+    state: 실행기 상태 폴더·/srv 경로를 직접 봄 · write: 풀에 씀 → 서버 한 곳."""
     txt = ' '.join(job.get('cmd', [])) + ' ' + (job.get('skip_if') or '')
-    if ROOT_PAT.search(txt):
-        return True, '명령'
+    if STATE_PAT.search(txt):
+        st = state_lines(txt)
+        if st or not re.search(r'(RUNNER_ROOT|/srv/seoks)/data\b', txt):
+            return True, '명령' + (f': {st}' if st else ''), 'state'
+    if job.get('repo', 'hangseokemail-spec.github.io') != 'hangseokemail-spec.github.io':
+        return (True, 'cmd', 'pool') if ROOT_PAT.search(txt) else (False, '', '')
     seen = set()
     for p in CMD_PY.findall(txt):
         _mods(os.path.join(HUB, p), seen)
+    hit, kind = '', ''
     for p in sorted(seen):
+        rel = os.path.relpath(p, HUB)
+        if rel in POOL_LIBS:
+            continue
         try:
-            if ROOT_PAT.search(open(p, encoding='utf-8', errors='replace').read()):
-                return True, os.path.relpath(p, HUB)
+            src = open(p, encoding='utf-8', errors='replace').read()
         except OSError:
-            pass
-    return False, ''
+            continue
+        st = state_lines(src)
+        if st:
+            return True, f'{rel}: {st}', 'state'
+        if WRITE_PAT.search(src):
+            hit, kind = rel, 'write'
+        elif ROOT_PAT.search(src) and not kind:
+            hit, kind = rel, 'pool'
+    if not kind and any(os.path.relpath(p, HUB) in POOL_LIBS for p in seen):
+        hit, kind = 'core/data', 'pool'
+    return (True, hit, kind) if kind else (False, '', '')
 
 
 def private(job):
@@ -113,9 +146,11 @@ def decide(job, morning=()):
     if job.get('home_first') is False:
         return False, job.get('home_why') or '작업표에서 서버로 정함'
     explicit = job.get('home_first') is True
-    rr, where = reads_root(job)
-    if rr:
-        return False, f'서버 디스크의 시세·지표 풀이나 상태 폴더를 읽음({where})'
+    rr, where, kind = reads_root(job)
+    if rr and kind == 'state':
+        return False, f'서버 실행기 상태 폴더·/srv 경로를 직접 봄({where})'
+    if rr and kind == 'write':
+        return False, f'시세·지표 풀에 씀({where}) — 풀의 원본은 서버 한 곳'
     if explicit:
         return True, ''
     if n in morning:
@@ -135,7 +170,8 @@ def build(jobs_path=None):
     out = {}
     for j in d['jobs']:
         h, why = decide(j, morning)
-        out[j['name']] = {'pc': h, 'why': why, 'private': private(j)}
+        rr, _, kind = reads_root(j) if h else (False, '', '')
+        out[j['name']] = {'pc': h, 'why': why, 'private': private(j) or kind == 'pool', **({'pool': True} if kind == 'pool' else {})}
     return {'_설명': 'core/home/plan.py가 쓴 판정 — pc 참이면 켜진 PC가 먼저, 거짓이면 why가 서버에 남는 이유. private 참이면 공개 자료 전용 PC(학교 PC 등)는 안 잡음',
             'at': dt.datetime.now(dt.timezone(dt.timedelta(hours=9))).isoformat(timespec='minutes'),
             'n_pc': sum(v['pc'] for v in out.values()), 'n_server': sum(not v['pc'] for v in out.values()), 'jobs': out}
@@ -165,6 +201,8 @@ def take(job, plan, dev, secret_names):
         return False, p.get('why') or '서버 작업'
     if dev.get('public_only') and p.get('private', private(job)):
         return False, '비공개 자료·키를 쓰는 작업 — 공개 자료 전용 PC는 안 잡음'
+    if p.get('pool') and not dev.get('pool_ok'):
+        return False, '자료 풀을 읽는 작업 — 이 PC의 풀 사본이 없거나 30분 넘게 묵음(pool_sync.py)'
     miss = [k for k in job.get('env') or [] if k not in secret_names]
     if miss:
         return False, '이 PC에 없는 비밀값 ' + ', '.join(miss)

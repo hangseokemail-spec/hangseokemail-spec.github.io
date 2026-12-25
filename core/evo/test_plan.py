@@ -43,12 +43,39 @@ def test_grows_by_itself():
     log = lambda n: ''.join(json.dumps({'asof': f'2026-{1 + i // 28:02d}-{1 + i % 28:02d}', 'made': f'2026-{1 + i // 28:02d}-{1 + i % 28:02d}T10:00'}) + '\n' for i in range(n))  # noqa: E731
     put(f'{d}/log/wind/a.jsonl', log(3))
     put(f'{d}/status.json', {'apps': {'wind': {'graded': 0, 'rows': [{'id': 'now', 'w': {'now': 1}}, gene(0, None)]}}})
-    a = P.arena(HUB, d, 'wind', app, CAN, '2026-12-25', set())
+    a = P.arena(HUB, d, 'wind', app, CAN, '2026-01-04', set())
     assert [r['name'] for r in a['rows']] == ['지금 방법에 새 재료 섞기'] and a['rows'][0]['say'] == '아직 결과 없음' and a['rows'][0]['need'] == 4
-    assert a['grade'] > '2027-01-25' and a['first'] == P.ahead(a['grade'], 30, set())                # 스무 번 쌓인 뒤부터 채점, 네 묶음째가 바꿀 수 있는 첫날
-    put(f'{d}/status.json', {'apps': {'wind': {'graded': 25, 'ready': [], 'rows': [gene(3, .01)]}}})
-    b = P.arena(HUB, d, 'wind', app, CAN, '2027-04-01', set())
-    assert b['rows'][0]['say'] == '지금보다 나음' and b['rows'][0]['done'] == 3 and b['grade'] is None and b['first'] == P.ahead('2027-04-01', 10, set())
+    assert a['grade'] == P.ahead('2026-01-03', 28, set()) and a['first'] == P.sunday(P.ahead(a['grade'], 30, set()))      # 스무 번 쌓인 뒤부터 채점, 네 묶음째가 끝난 뒤 첫 일요일이 바꿀 수 있는 첫날
+    put(f'{d}/status.json', {'apps': {'wind': {'graded': 25, 'ready': [], 'rows': [{**gene(3, .01), 'versus': {'blocks': 3, 'diff': .01, 'need': 4, 'last': '2027-03-25'}}]}}})
+    put(f'{d}/log/wind/a.jsonl', log(40))
+    b, c = (P.arena(HUB, d, 'wind', app, CAN, day, set()) for day in ('2027-04-01', '2027-04-08'))
+    assert b['first'] == c['first'] == P.sunday(P.ahead('2027-03-25', 20, set()))                 # 날이 지나도 밀리지 않는다
+    assert b['rows'][0]['say'] == '지금보다 나음, 아직 확실하지 않음' and b['rows'][0]['done'] == 3 and b['grade'] is None
+
+
+def test_broken_is_not_zero():
+    """깨진 파일을 후보 0개로 보이지 않는다"""
+    d, old = tempfile.mkdtemp(), P.load
+    put(f'{d}/log/wind/a.jsonl', json.dumps({'asof': '2026-12-24', 'made': '2026-12-25T10:00'}))
+    for body in (None, '{', '{"apps": {}}'):
+        if body:
+            put(f'{d}/status.json', body)
+        try:
+            P.arena(HUB, d, 'wind', {'how': 'time', 'span': 10}, CAN, '2026-12-25', set())
+            raise AssertionError(body)
+        except P.Unread:
+            pass
+
+    def torn(*p, **k):
+        if p[-1].endswith('book.json') and 'find' in p[-1]:
+            raise P.Unread('book.json')
+        return old(*p, **k)
+    P.load = torn
+    try:
+        t = P.table(HUB, None, NOW)
+    finally:
+        P.load = old
+    assert t['bad'] == ['book'] and t['sum']['bad'] and t['apps']['brief']['cands'][0]['state'].startswith('기록을 읽지 못함') and len(t['apps']['brief']['cands']) > 1
 
 
 def test_hand_turns_by_itself():

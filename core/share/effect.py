@@ -24,7 +24,7 @@ import lane  # noqa: E402
 import news as N  # noqa: E402
 from board import HUB, KST, days, load, place, write  # noqa: E402
 
-RULES = 'effect/2'
+RULES = 'effect/3'
 BATCH, CALLS = 6, 16                       # 한 번에 묻는 소식 수, 한 회차에 묻는 횟수(두 앱이 번갈아)
 LIVE = {'pb': 30, 'fund': 120}             # 기본으로 보이는 날수. 확인된 악재는 이때 다시 묻고, 끝났다고 볼 때까지 둔다
 MOVED = {'fund': 'fund/heard.json'}          # 다른 코드가 맡은 앱(12/25 저울은 fund-heard가 맡음). 묻지도 붙이지도 않고 옮긴 자리만 남긴다. 되돌리려면 비운다
@@ -33,7 +33,7 @@ PARTS = ('매출 성장', '이익률', '주식 수', '한 번뿐인 손익', '�
 LEANS = ('적정 가격', '회사의 앞날', '주가 흐름')
 SETTLE = {'실적': '다음 실적 발표', '회사': '회사의 다음 발표', '당국': '법원이나 정부의 결정', '거래': '거래가 마무리되는지', '모름': None}
 ANSWER = {'buy': '사세요', 'wait': '기다리세요', 'avoid': '사지 마세요'}
-SAY = '누구나 볼 수 있는 출처로 확인한 큰 소식만 보여 드립니다. 여기에 없다고 중요한 일이 없다는 뜻은 아니며, 아래 소식은 지금 답에 아직 들어 있지 않습니다.'
+SAY = '누구나 볼 수 있는 출처에서 원문을 찾은 큰 소식만 보여 드립니다. "보도"는 언론이 전했지만 당사자가 아직 밝히지 않은 소식입니다. 여기에 없다고 중요한 일이 없다는 뜻은 아니며, 아래 소식은 지금 답에 아직 들어 있지 않습니다.'
 LATE = '일부 소식을 아직 확인하지 못했습니다.'
 
 # 화면 문장은 여기서만 만든다
@@ -50,7 +50,7 @@ settle은 무엇이 나오면 결론이 나는지로 실적, 회사, 당국, 거
 
 ASK = {
     'pb': """당신은 석스 콜의 마지막 확인을 맡습니다. 석스 콜은 적정 가격, 시장 상황, 주가 흐름 세 숫자를 정한 순서로 합쳐 "사세요, 기다리세요, 사지 마세요" 가운데 하나를 답합니다. 숫자만 보므로 소송, 전망 철회, 경영진 교체 같은 소식을 모릅니다.
-회사마다 지금 답과 그 이유, 확인된 소식이 주어집니다. 이 소식을 아는 사람이라면 지금 답을 그대로 전해도 되는지 판단합니다.
+회사마다 지금 답과 그 이유, 소식이 주어집니다. 소식에는 '확인'(당사자가 밝혔거나 매체 둘 이상이 따로 취재함)이나 '보도'(언론이 전했지만 당사자가 아직 밝히지 않음)가 붙어 있습니다. 보도는 틀릴 수 있다는 점까지 따집니다. 이 소식을 아는 사람이라면 지금 답을 그대로 전해도 되는지 판단합니다.
 - 그대로: 답이 기대는 이유에 닿지 않는다.
 - 다시 보기: 답의 이유가 달라질 수 있어 새 숫자나 결과를 보고 다시 계산해야 한다. 좋은 소식이어도 답을 올리지 않고 여기까지만 고른다.
 - 낮추기: 회사가 발표했거나 공시, 정부, 법원으로 확인된 나쁜 소식이고, 지금 답의 이유가 이미 맞지 않는다.
@@ -59,7 +59,7 @@ lean은 이 소식이 닿는 곳으로 적정 가격, 회사의 앞날, 주가 �
 [{"id":"1","check":"그대로|다시 보기|낮추기|끝남","lean":"…","settle":"…","why":"그렇게 본 이유 한 문장"}]
 """,
     'fund': """당신은 펀더멘털 저울의 추정을 지키는 사람입니다. 저울은 공시된 분기 숫자와 비슷했던 과거 사례로 앞으로 10년의 매출 성장과 이익률을 추정하고, 지금 주가에 사면 해마다 얼마를 기대할 수 있는지 계산합니다. 아직 공시에 나타나지 않은 일은 모릅니다.
-회사마다 저울이 쓴 추정과 확인된 소식이 주어집니다. 이 소식이 추정을 흔드는지, 흔든다면 어느 숫자를 어느 쪽으로 흔드는지 판단합니다.
+회사마다 저울이 쓴 추정과 소식이 주어집니다. 소식에는 '확인'이나 '보도'가 붙어 있고, 보도는 당사자가 아직 밝히지 않은 것입니다. 이 소식이 추정을 흔드는지, 흔든다면 어느 숫자를 어느 쪽으로 흔드는지 판단합니다.
 - check: 흔듦, 그대로, 끝남 가운데 하나. 흔듦은 매출이나 이익률, 주식 수가 추정에서 벗어날 만큼 큰 일일 때뿐입니다. 회사 매출에 견줘 작은 계약, 이미 예고된 일, 한 분기 안에 끝나는 일은 그대로입니다.
 - part는 %s 가운데 하나입니다.
 - dir은 그 숫자가 추정보다 커지는지 작아지는지로 커짐, 작아짐, 모름 가운데 하나입니다. 회사에 좋은지 나쁜지가 아닙니다. 주식을 새로 찍으면 주식 수는 커짐입니다.
@@ -119,6 +119,11 @@ def stories(news, old, now):
     return {**{i: s for i, s in old.items() if days(s['at'][:10], now) >= N.KEEP}, **{s['id']: {k: s[k] for k in KEEP if k in s} for s in news['stories']}}
 
 
+def said(s):
+    """물을 때 본 문장과 방향. 판 번호가 그대로여도 원문과 다시 맞춘 뒤 이것이 달라지면 옛 판단을 쓰지 않는다"""
+    return [s['line'], s['dir'], s['sure'], s['why']]
+
+
 def question(app, part, ans):
     q = []
     for i, (t, s) in enumerate(part, 1):
@@ -174,7 +179,7 @@ def public(app, now_, seen, ans, now):
             continue
         for t in s['on']:
             v = seen.get(f"{app}:{t}:{s['id']}")
-            v = v if v and t in ans and (v['rev'], v['base']) == (s['rev'], ans[t]['base']) else None
+            v = v if v and t in ans and (v['rev'], v['base'], v.get('said')) == (s['rev'], ans[t]['base'], said(s)) else None
             if t in ans and (days(known(s), now) <= LIVE[app] or hard(s)) and (r := row(app, s, v)):
                 rows.setdefault(t, []).append(r)
     return {t: sorted(v, key=lambda r: ORDER.index(r['check'])) for t, v in sorted(rows.items())}
@@ -189,7 +194,7 @@ def told(L, ans, seen, cur, rows, now):
             say = ('참고', None, '거둔 소식이라 표시도 뺌')
         elif not on and ans:
             say = ('안씀', None, '석스 콜이 다루지 않는 회사')
-        elif s and on and all(x.get(k) == s.get(k) for k in ('line', 'on', 'dir', 'sure')) and all(a and (a['rev'], a['base']) == (s['rev'], ans[t]['base']) for t, a in zip(on, v)):
+        elif s and on and all(x.get(k) == s.get(k) for k in ('line', 'on', 'dir', 'sure', 'why')) and all(a and (a['rev'], a['base'], a.get('said')) == (s['rev'], ans[t]['base'], said(s)) for t, a in zip(on, v)):
             up = any(r['id'] == i for t in on for r in rows.get(t) or [])
             say = ('반영' if up else '참고', '답 옆의 소식 표시' if up else None, ' / '.join(f"{t} {a['check']}. {a['why']}" for t, a in zip(on, v)))
         else:
@@ -217,7 +222,7 @@ def run(L, hub, now, ask, out=None):
     src = home if out and os.path.exists(os.path.join(out, 'news.json')) else place(L)
     chk = load(src, 'check.json')
     news, st = C.apply(load(src, 'news.json'), chk), load(home, 'effect.json') or {}      # 원문과 맞춘 소식은 그 문장과 출처로
-    st = st if st.get('rules') == RULES else {}
+    st = st if st.get('rules') == RULES and st.get('check') == C.RULES else {}      # 원문을 맞추는 규칙이 바뀌면 옛 규칙으로 확인한 소식도 버린다
     (ans, made), seen, bad, logs = answers(hub), st.get('items') or {}, [], []
     late = [f['name'] for f in (news or {'feeds': {}})['feeds'].values() if not f['ok']]
     if not news or N.stamp(news['made']) < N.stamp(now) - dt.timedelta(hours=26):
@@ -236,10 +241,10 @@ def run(L, hub, now, ask, out=None):
                 a, turn = ans[app].get(t), days(known(s), now) // (LIVE[app] + 1)        # 기간이 지날 때마다 다시 묻는다
                 if not a or turn and not hard(s):
                     continue
-                mark, v = {'rev': s['rev'], 'base': a['base'], 'turn': turn}, seen.get(f"{app}:{t}:{s['id']}")
+                mark, v = {'rev': s['rev'], 'base': a['base'], 'turn': turn, 'said': said(s)}, seen.get(f"{app}:{t}:{s['id']}")
                 if v and v['check'] == '끝남':
                     mark['turn'] = v['turn']                          # 끝난 일은 소식이나 답의 이유가 달라질 때만 다시 묻는다
-                if not v or any(v[k] != x for k, x in mark.items()):
+                if not v or any(v.get(k) != x for k, x in mark.items()):
                     todo[app].append((t, s, mark))
         todo[app].sort(key=lambda x: (not hard(x[1]), x[1]['big'] != '바로', known(x[1])))      # 확인된 악재부터, 오래 기다린 것부터
     line = [(app, v[i:i + BATCH]) for app, v in todo.items() for i in range(0, len(v), BATCH)]
@@ -273,7 +278,7 @@ def run(L, hub, now, ask, out=None):
         seen = {k: x for k, x in seen.items() if (s := cur.get(x['id'])) and usable(s) and x['t'] in s['on']}
     cur = {i: s for i, s in cur.items() if usable(s) and (hard(s) or days(known(s), now) <= max(LIVE.values()))}
     good = st.get('good') if bad else now
-    write(os.path.join(home, 'effect.json'), {'rules': RULES, 'made': now, 'ok': not bad, 'bad': ' · '.join(bad) or None, 'good': good, 'left': left, 'items': seen, 'stories': cur})
+    write(os.path.join(home, 'effect.json'), {'rules': RULES, 'check': C.RULES, 'made': now, 'ok': not bad, 'bad': ' · '.join(bad) or None, 'good': good, 'left': left, 'items': seen, 'stories': cur})
     shown = {}
     for app, to in MOVED.items():                                      # 줄이 비었다고 '소식 없음'으로 읽히지 않게 ok를 내린다
         write(os.path.join(out or hub, app, 'news.json'), {'schema': RULES, 'made': now, 'ok': False, 'moved': to, 'rows': {}})

@@ -3,7 +3,7 @@
 석스님 2026-12-25: "펀더멘털 저울에 유료기사 x, 텔레그램 글 정보 중 확인된건 들어가게 해" · "모든걸 다 넣으라는게 아니라 수용할만 하면 넣으라는 말이고"
 
   heard.py run  --ledger L [--auto] [--now T] [--answers A --dry D]   서버 fund-heard(share-check 바로 뒤). --answers는 AI를 부르지 않고 물을 글을 A에 남긴다(끝 코드 3)
-  heard.py back --ledger L --write                           계정 B가 확인한 지난 소식(fund/heard/back/out-*.json)을 받는 길에 넣는다
+  heard.py back --ledger L --write                           계정 B가 확인한 지난 소식(fund/heard/back/out-*.json)을 back.json으로 모은다. run이 원문과 숫자를 맞춰 보고 쓴다
 
 나눠 맡는 일(규칙과 받지 않은 의견은 fund/SCORING.md)
   core/share/check.py  소식을 원문과 맞춰 lane으로 보낸다. 여기서는 다시 맞추지 않는다
@@ -107,7 +107,23 @@ def gather(L, old, first, now):
     out = {k: x for k, x in old.items() if k not in cur and days(x['at'][:10], now[:10]) >= lane.KEEP}
     for k, x in cur.items():
         if not x.get('off'):
-            out[k] = {**{f: x[f] for f in KEEP if f in x}, 'first': first.setdefault(k, x['day'] if x['from'] == 'fundback' else x['at'][:10])}
+            out[k] = {**{f: x[f] for f in KEEP if f in x}, 'first': first.setdefault(k, x['at'][:10])}
+    return out
+
+
+def past(L, st, now):
+    """계정 B가 확인한 지난 소식(back.json). 공용 길은 거기서 원문과 맞춘 것만 받으므로, 여기서 원문을 직접 받아 문장의 숫자가 모두 있는 것만 쓴다"""
+    done, ua, n = st.setdefault('past', {}), os.environ.get('SEC_UA') or '', 0
+    out = {}
+    for x in (load(L, 'fund/heard/back.json') or {}).get('items') or []:
+        v = done.get(x['id']) or {'ok': False, 'n': 0}
+        if not v['ok'] and v['n'] < 3 and n < 30:
+            n, own = n + 1, x['seen'] in OFFICIAL
+            text = [t for s in x['src'] if s.get('url') and (not own or check.party(s['url'], x['on'], None)) for to, t in [check.page(s['url'], ua)] if len(t) >= 400 and N.host(to).split('.')[-2:] == N.host(s['url']).split('.')[-2:]]
+            hit = sum(N.fits(x['line'], t.lower(), x['day']) for t in text)
+            v = done[x['id']] = {'ok': hit >= (1 if own else 2), 'n': v['n'] + 1, 'at': now, 'got': len(text)}
+        if v['ok']:
+            out[f"fundback/{x['id']}"] = {**{f: x[f] for f in KEEP if f in x}, 'from': 'fundback', 'rev': 1, 'at': v['at'], 'first': x['day']}
     return out
 
 
@@ -304,6 +320,7 @@ def run(L, hub, now, ask, out=None):
     st = st if st.get('rules') == RULES else {}
     (C, built), seen, bad, logs, score = companies(hub), st.get('items') or {}, [], [], []
     old, cur = st.get('stories') or {}, gather(L, st.get('stories') or {}, first := st.get('first') or {}, now)
+    cur = {**{k: x for k, x in cur.items() if x['from'] != 'fundback'}, **past(L, st, now)}
     src = load(L, 'share/lane/out/news.json')
     if not src or N.stamp(src['made']) < N.stamp(now) - dt.timedelta(hours=26):
         bad.append('소식 받기가 멈춤')                                # 마지막 것을 두고 ok만 내린다. 빈 목록을 '소식 없음'으로 보이지 않는다
@@ -368,7 +385,7 @@ def run(L, hub, now, ask, out=None):
     shown, home = public(L, cur, seen, C, now, moved), out or os.path.join(L, 'fund/heard')
     sent = st.get('sent') or {}
     good = st.get('good') if bad else now
-    write(os.path.join(home, 'state.json'), state := {'rules': RULES, 'made': now, 'built': built, 'ok': not bad, 'bad': ' · '.join(bad) or None, 'good': good, 'items': seen, 'stories': cur, 'scored': scored, 'sent': sent, 'first': {k: d for k, d in first.items() if days(d, now[:10]) < 400}, 'guide': {k: v for k, v in tried.items() if k.split(':', 1)[1] in cur}})
+    write(os.path.join(home, 'state.json'), state := {'rules': RULES, 'made': now, 'built': built, 'ok': not bad, 'bad': ' · '.join(bad) or None, 'good': good, 'items': seen, 'stories': cur, 'scored': scored, 'past': st.get('past') or {}, 'sent': sent, 'first': {k: d for k, d in first.items() if days(d, now[:10]) < 400}, 'guide': {k: v for k, v in tried.items() if k.split(':', 1)[1] in cur}})
     write(os.path.join(out, 'heard.json') if out else os.path.join(hub, 'fund/heard.json'), {'schema': RULES, 'made': now, 'ok': not bad, 'good': good, 'say': SAY, **({'bad': LATE} if bad else {}), 'rows': shown})
     append(os.path.join(home, 'log.jsonl'), logs)
     append(os.path.join(home, 'score.jsonl'), score)
@@ -407,7 +424,7 @@ def back(L, now, put=False):
             skip.append((i, ','.join(b))) if b else new.append(x)
     print('넣을 것', len(new), '뺀 것', len(skip), skip[:12])
     if put:
-        print(lane.put(L, 'fundback', new, now))
+        write(os.path.join(L, 'fund/heard/back.json'), {'made': now, 'items': new})
     return new
 
 

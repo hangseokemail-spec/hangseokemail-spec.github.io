@@ -199,11 +199,23 @@ def part_frames(ed, private=False, ledger=None):
         if not (f.startswith('F-') and f.endswith('.json')):
             continue
         fr = _load(os.path.join(L, 'frames', f), {}) or {}
-        if fr.get('state') == '버림':
+        if not isinstance(fr, dict) or fr.get('state') == '버림':
             continue
-        nc = now.get(fr.get('id')) or {}
-        if not nc.get('lean'):
-            nc = dict(nc, lean=_nowcast_rules(fr, ed))   # 고리 없이 수치 식으로만 된 틀 — 오늘 값으로 갈래 식을 직접 판정
+        today = dt.datetime.now(KST).date().isoformat()
+        if ed < today:
+            # 지난 판을 다시 볼 때는 그 판 날의 보관본(그때 살아 있던 rev·확률)과 그날 기록만(12/25 아스트라 2-3)
+            org = [o for o in _jl(os.path.join(L, 'frames', 'origins.jsonl')) if o.get('kind') == 'frame-origin' and o.get('frame') == fr.get('id')
+                   and str(o.get('ref'))[:10] <= ed < str(o.get('next_check'))[:10]]
+            if not org:
+                continue
+            o = org[-1]
+            fr = dict(fr, rev=o.get('rev'), next_check=o.get('next_check'), scenarios=[dict(x) for x in o.get('scenarios') or []])
+            h = next((r for r in _jl(os.path.join(L, 'frames', 'now_hist.jsonl')) if r.get('day') == ed), None)
+            nc = {'lean': None, 'partial': None, 'note': '지난 판 — 그날 기록 없음' if not h else '지난 판 — 그날 기록'}
+        else:
+            nc = now.get(fr.get('id')) or {}
+            if not nc.get('lean'):
+                nc = dict(nc, lean=_nowcast_rules(fr, ed))   # 고리 없이 수치 식으로만 된 틀 — 오늘 값으로 갈래 식을 직접 판정
         r = {'id': fr.get('id'), 'state': fr.get('state'), 'rev': fr.get('rev'), 'next_check': fr.get('next_check'),
              'scenarios': [{'s': x.get('s'), 'p': x.get('p')} for x in fr.get('scenarios') or []],
              'now_lean': nc.get('lean'), 'now_partial': nc.get('partial'),
@@ -225,17 +237,22 @@ def interpret(pub, ed, frame, toward, fact, src=None, by=None, ledger=None):
     fr = _load(os.path.join(L, 'frames', f'{frame}.json'))
     if not isinstance(fr, dict):
         raise SystemExit(f'그런 틀 없음: {frame}')
-    today = dt.datetime.now(KST).date().isoformat()
-    if fr.get('next_check') and max(ed, today) > str(fr['next_check'])[:10]:   # 판 날짜가 아니라 실제 적는 날로(12/25 아스트라 5)
-        raise SystemExit(f"이 틀의 확인일({fr['next_check']})이 지남 — 다음 판(roll 뒤)에 적는다(답을 보고 쓴 풀이는 세지 않음)")
+    today = (os.environ.get('BRAIN_TODAY') or dt.datetime.now(KST).date().isoformat())[:10]
+    if fr.get('next_check') and max(ed, today) >= str(fr['next_check'])[:10]:   # 확인일 당일부터는 결과가 보일 수 있음 — 전날까지만(2-1)
+        raise SystemExit(f"이 틀의 확인일({fr['next_check']})이 오늘이거나 지남 — 다음 판(roll 뒤)에 적는다")
+    mine = [r for r in _jl(os.path.join(L, 'frames', 'reads.jsonl')) if r.get('pub') == pub and r.get('ed') == ed]
+    if len(mine) >= 3:
+        raise SystemExit('이 판 풀이는 하루 3줄까지(3-1)')
+    if src and any(r.get('src') == src and r.get('frame') == frame and r.get('rev') == fr.get('rev') for r in mine + [x for x in _jl(os.path.join(L, 'frames', 'reads.jsonl')) if x.get('pub') == pub]):
+        raise SystemExit('같은 소식은 처음 적은 풀이로 고정(3-1)')
     names = [x.get('s') for x in fr.get('scenarios') or []]
     if toward not in names:
         raise SystemExit(f'갈래 이름: {", ".join(names)}')
     row = {'at': _now(), 'pub': pub, 'ed': ed, 'frame': frame, 'rev': fr.get('rev'), 'toward': toward, 'fact': fact[:200],
            'src': src, 'check': fr.get('next_check'), 'by': by}
     _append(row, os.path.join(L, 'frames', 'reads.jsonl'))
-    _append({'kind': 'used', 'pub': pub, 'ed': ed, 'at': row['at'], 'where': 'interpret', 'ids': [frame], 'how': f'틀 풀이 → {toward}', 'by': by})
-    return row
+    _append({'kind': 'interpret', 'pub': pub, 'ed': ed, 'at': row['at'], 'ids': [frame], 'by': by})   # 풀이는 '씀(used)'과 따로 센다(3-6)
+    return {'ok': True, 'frame': frame, 'rev': row['rev'], 'check': row['check']}   # 출력엔 등록 결과만(2-4)
 
 
 def part_journal(ed):
@@ -347,7 +364,7 @@ def check(date, letter=False, ledger=None):
     """그날 판마다 기억을 읽었나·썼나. 빠진 정보지는 status에 '빠짐' + (letter면) hq 편지. 같은 날 같은 빠짐은 한 번만 알림.
     석코노미 판 이름은 토요일(issues/<토>.json) — 토요일에 잰다(묶음 금 23:00·토 07:50, 집필 토 08:35)."""
     d = dt.date.fromisoformat(date)
-    rows = _jl(USE) + (_jl(os.path.join(ledger, 'research', 'brain_used.jsonl')) if ledger else [])
+    rows = [r for r in _jl(USE) if r.get('kind') in ('read', 'used')] + (_jl(os.path.join(ledger, 'research', 'brain_used.jsonl')) if ledger else [])
     prev = _load(STATUS, {}) or {}
     out = {'date': date, 'at': _now(), 'pubs': {}}
     for pub, cfg in PUBS.items():
@@ -364,16 +381,16 @@ def check(date, letter=False, ledger=None):
             miss = [] if st['read'] else ['read']
         st['missing'] = miss
         out['pubs'][pub] = st
+    out['blind'] = blind_lines(date)   # 저장 전에(4-7)
     _save = json.dumps(dict(out, history=((prev.get('history') or []) + [{'date': date, 'missing': {p: v['missing'] for p, v in out['pubs'].items() if v['missing']}}])[-60:]),
                        ensure_ascii=False, indent=1)
     tmp = STATUS + '.tmp'
     with open(tmp, 'w', encoding='utf-8') as f:
         f.write(_save)
     os.replace(tmp, STATUS)
-    out['blind'] = blind_lines(date)
     bad = {p: v['missing'] for p, v in out['pubs'].items() if v['missing']}
     if out['blind']:   # 자료 끊긴 틀 — 주마다 한 번(같은 고리 묶음이면 그 주엔 다시 안 씀)
-        bad['_눈 먼 고리'] = sorted(f"{b['id']}({b['frame']}, {b['days']}일째, {b['needs']})" for b in out['blind'])
+        bad['_눈 먼 고리'] = sorted(f"{b['id']}({b['frame']}, {b['needs']})" for b in out['blind'])   # 경과 일수는 키에서 뺌(4-7)
     # 같은 빠짐 묶음은 7일에 한 번만 편지(매일 같은 '리서치 읽음 빠짐'으로 편지함을 채우지 않게) — 상태 파일에는 매일 남음
     d7 = (d - dt.timedelta(days=7)).isoformat()
     told = {json.dumps(h.get('missing'), ensure_ascii=False, sort_keys=True) for h in prev.get('told') or [] if str(h.get('date')) > d7}
@@ -421,19 +438,38 @@ def selftest():
         # 틀 풀이 줄 — 임시 장부
         lg = os.path.join(t, 'lg')
         os.makedirs(os.path.join(lg, 'frames'))
-        json.dump({'id': 'F-z', 'rev': 2, 'name': 'z', 'state': '살아 있음', 'next_check': '2027-01-08',
+        nc_z = (dt.date.today() + dt.timedelta(days=10)).isoformat()
+        json.dump({'id': 'F-z', 'rev': 2, 'name': 'z', 'state': '살아 있음', 'next_check': nc_z,
                    'scenarios': [{'s': '기본', 'p': 0.7, 'rule': 'else'}, {'s': '깨짐', 'p': 0.3, 'rule': 'x>1'}]},
                   open(os.path.join(lg, 'frames', 'F-z.json'), 'w'))
-        fp = part_frames('2026-12-26', ledger=lg)
+        td = dt.datetime.now(KST).date().isoformat()
+        fp = part_frames(td, ledger=lg)
         assert fp['ok'] and fp['live'][0]['id'] == 'F-z' and 'claim' not in fp['live'][0] and 'name' not in fp['live'][0]
-        assert part_frames('2026-12-26', private=True, ledger=lg)['live'][0]['name'] == 'z'
-        r = interpret('brief', '2026-12-26', 'F-z', '깨짐', '소식', ledger=lg)
-        assert r['rev'] == 2 and r['check'] == '2027-01-08' and _jl(os.path.join(lg, 'frames', 'reads.jsonl'))[0]['toward'] == '깨짐'
+        assert part_frames(td, private=True, ledger=lg)['live'][0]['name'] == 'z'
+        assert part_frames('2000-01-03', ledger=lg)['live'] == []   # 지난 판인데 그날 보관본이 없으면 지금 틀을 보여 주지 않음
+        r = interpret('brief', td, 'F-z', '깨짐', '소식', src='c1', ledger=lg)
+        assert r == {'ok': True, 'frame': 'F-z', 'rev': 2, 'check': nc_z} and _jl(os.path.join(lg, 'frames', 'reads.jsonl'))[0]['toward'] == '깨짐'
+        for bad_args in (('없는갈래', 'c2'), ('기본', 'c1')):   # 없는 갈래 · 같은 소식 다시
+            try:
+                interpret('brief', td, 'F-z', bad_args[0], '소식', src=bad_args[1], ledger=lg)
+                raise AssertionError(bad_args)
+            except SystemExit:
+                pass
+        interpret('brief', td, 'F-z', '기본', '소식2', src='c2', ledger=lg)
+        interpret('brief', td, 'F-z', '기본', '소식3', src='c3', ledger=lg)
         try:
-            interpret('brief', '2026-12-26', 'F-z', '없는갈래', '소식', ledger=lg)
-            raise AssertionError('없는 갈래를 받음')
+            interpret('brief', td, 'F-z', '기본', '소식4', src='c4', ledger=lg)
+            raise AssertionError('하루 4줄을 받음')
         except SystemExit:
             pass
+        os.environ['BRAIN_TODAY'] = nc_z
+        try:
+            interpret('research', td, 'F-z', '기본', '소식', src='c5', ledger=lg)
+            raise AssertionError('확인일 당일 풀이를 받음')
+        except SystemExit:
+            pass
+        finally:
+            os.environ.pop('BRAIN_TODAY', None)
         assert o['parts']['lines']['ok'] and isinstance(o['parts']['lines']['on'], list)
         assert '기억 읽기' in md(o)
         used('seokonomy', '2026-12-26', '1면 해설', ['E-x'], '닮은 사건을 반례로')
