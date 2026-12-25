@@ -127,9 +127,8 @@ def fits(app, x):
 def log(L, app, what):
     """그 앱이 마지막으로 받거나 답한 판"""
     out = {}
-    for r in rows(home(L, f'{what}.jsonl')):
-        if r['app'] == app:
-            out.update({i: v for i, v in r['ids'].items()} if what == 'took' else {f"{r['from']}/{r['id']}": r['rev']})
+    for r in rows(home(L, what, f'{app}.jsonl')):                    # 앱마다 따로 적는다. 서버와 여러 세션이 함께 적어도 부딪치지 않는다
+        out.update(r['ids'] if what == 'took' else {f"{r['from']}/{r['id']}": r['rev']})
     return out
 
 
@@ -144,7 +143,7 @@ def take(L, app, now, on=(), every=False):
             continue
         out.append(x)
     new = {f"{x['from']}/{x['id']}": x['rev'] for x in out if took.get(f"{x['from']}/{x['id']}") != x['rev']}
-    add(home(L, 'took.jsonl'), {'at': now, 'app': app, 'n': len(out), 'ids': new})
+    add(home(L, 'took', f'{app}.jsonl'), {'at': now, 'app': app, 'n': len(out), 'ids': new})
     return out
 
 
@@ -152,7 +151,7 @@ def use(L, app, name, did, where, why, now):
     x = next((x for x in items(L) if name in (x['id'], f"{x['from']}/{x['id']}")), None)
     if app not in TO or did not in DID or not x or not fits(app, x) or not (why or '').strip() or did == '반영' and not (where or '').strip():
         raise ValueError('앱·이름·did를 확인하고, 반영이면 where를, 늘 why를 적습니다')
-    add(home(L, 'used.jsonl'), {'at': now, 'app': app, 'from': x['from'], 'id': x['id'], 'rev': x['rev'], 'did': did, 'where': where, 'why': why})
+    add(home(L, 'used', f'{app}.jsonl'), {'at': now, 'app': app, 'from': x['from'], 'id': x['id'], 'rev': x['rev'], 'did': did, 'where': where, 'why': why})
 
 
 def table(L, hub, now):
@@ -170,7 +169,7 @@ def table(L, hub, now):
             mine = [x for x in xs if fits(a, x) and not x.get('off') and not (x.get('until') and x['until'] < now[:10])]
             took, used = log(L, a, 'took'), log(L, a, 'used')
             key = lambda x: f"{x['from']}/{x['id']}"  # noqa: E731
-            did = {(u['from'], u['id']): u['did'] for u in rows(home(L, 'used.jsonl')) if u['app'] == a}
+            did = {(u['from'], u['id']): u['did'] for u in rows(home(L, 'used', f'{a}.jsonl'))}
             r.update(use=TO[a]['use'], came=len(mine), took=sum(took.get(key(x), 0) >= x['rev'] or used.get(key(x), 0) >= x['rev'] for x in mine), used=sum(used.get(key(x), 0) >= x['rev'] for x in mine),
                      put=sum(did.get((x['from'], x['id'])) == '반영' for x in mine))
             wait = [x for x in mine if used.get(key(x), 0) < x['rev'] and days(x['at'][:10], now[:10]) > (8 if TO[a]['use'] != '날마다' else 2)]
