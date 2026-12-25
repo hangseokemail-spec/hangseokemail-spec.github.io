@@ -1,13 +1,7 @@
 {
  "about": "신호줄 감시(서버 signal-watch) 편지 상태 — core/signal/README.md",
- "updated": "2026-12-25T16:36:17+09:00",
+ "updated": "2026-12-25T16:39:22+09:00",
  "letters": {
-  "core/b/inbox/20261225-1112-금융-저울-보험-계산법.md": {
-   "app": "b",
-   "status": "fired",
-   "at": "2026-12-25T12:14:16+09:00",
-   "url": "https://claude.ai/code/cse_01AmPJk5LPMrXWdgbsKa1Eo5"
-  },
   "core/b/inbox/20261225-1112-금융-저울-자료-구멍.md": {
    "app": "b",
    "status": "fired",
@@ -457,6 +451,12 @@
    "app": "a-takeover",
    "status": "no-route",
    "at": "2026-12-25T16:36:17+09:00"
+  },
+  "core/signal/hq/inbox/20261225-1640-b-노선도-빠짐점검.md": {
+   "app": "hq",
+   "status": "fired",
+   "at": "2026-12-25T16:39:22+09:00",
+   "url": "https://claude.ai/code/cse_01AmPJk8K54yHhdFNwkGXWgo"
   }
  }
 }
