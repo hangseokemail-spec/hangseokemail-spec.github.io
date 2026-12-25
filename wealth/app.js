@@ -13,16 +13,16 @@ import { valuate, mergeByKey, riskCheck, toBacktestAssets, ensureKrAll, matchNam
 import { dayToYmd } from '../stock/js/core/dates.js';
 import { fmtMoney, fmtPrice, fmtPct, esc } from '../stock/js/ui/format.js';
 import { roles, callClaude, escalate, tech, fundamentals, sentiment, twins } from './brain.js?v=20261223q';
-import { BOOK, getBook, warmBook, postBook, flushOutbox, accountsFromBook, topLines, judgeCard, bindJudgeCard, historyHtml, renderBacktestIn, enablePush, pushState, alertsHtml, fmtWhen, markSeenJ, askHtml, sendAsk, getAsk } from './book.js?v=20261225a';
+import { BOOK, getBook, warmBook, postBook, flushOutbox, accountsFromBook, topLines, judgeCard, bindJudgeCard, historyHtml, renderBacktestIn, enablePush, pushState, alertsHtml, fmtWhen, markSeenJ, askHtml, sendAsk, getAsk } from './book.js?v=20261225b';
 import { dividendForecast } from '../stock/js/core/holdings.js';
-import { judgmentFor, judgeTab, bindJudgeTab, pickTab, bindBt, actTab, bindActTab, mixHtml, overlapLine, weeklyCheck, divBars, donutHtml, divPanel, refreshAct, refreshPick, stanceBand } from './panels.js?v=20261225a';
+import { judgmentFor, judgeTab, bindJudgeTab, pickTab, bindBt, actTab, bindActTab, mixHtml, overlapLine, weeklyCheck, divBars, donutHtml, divPanel, refreshAct, refreshPick, stanceBand } from './panels.js?v=20261225b';
 import { duelScreen, VIEWS } from './duel.js?v=20261224f';
-import { askScreen, bindAsk, showAsk } from './today.js?v=20261225a';
-import { renderPb, gateOf } from './pb.js?v=20261225a';
-import { pull as pullLive, live, ysym } from './live.js?v=20261225a';
-import { mkOf, isOpen, every, goodFx, prevDay, closeOn, assetOf, stampOf } from './total.js?v=20261225a';
+import { askScreen, bindAsk, showAsk } from './today.js?v=20261225b';
+import { renderPb, gateOf } from './pb.js?v=20261225b';
+import { pull as pullLive, live, ysym } from './live.js?v=20261225b';
+import { mkOf, isOpen, every, goodFx, prevDay, closeOn, assetOf, stampOf } from './total.js?v=20261225b';
 import { watchCos } from './colink.js?v=20261211b';
-import { perfStrip, bindPerf, calStrip, bindCal, bindCheck, bindCrisis } from './extra.js?v=20261225a';
+import { perfStrip, bindPerf, calStrip, bindCal, bindCheck, bindCrisis } from './extra.js?v=20261225b';
 
 const WKEY = 'ss.wealth';
 PERSONAL.add(WKEY);
