@@ -33,16 +33,16 @@
    "spread": 0.0,
    "blend": 0.0,
    "rescued": 0.0,
-   "n": 8,
-   "n_old": 9,
+   "n": 9,
+   "n_old": 11,
    "ref": true,
    "pass": false
   },
   "M4": {
-   "new": 0.125,
+   "new": 0.111,
    "old": 0.0,
-   "n_new": 8,
-   "n_old": 9,
+   "n_new": 9,
+   "n_old": 11,
    "pass": true
   },
   "M5": {
@@ -63,7 +63,7 @@
   "M8": {
    "low_k": 0.0,
    "high_k": 0.0,
-   "n_each": 22,
+   "n_each": 29,
    "ref": true
   },
   "M9": {
@@ -73,7 +73,7 @@
    "len_base_n": 13,
    "cost_day": 0.0,
    "cost_month": 0.0,
-   "success": 0.955,
+   "success": 0.958,
    "pass": false
   },
   "apply": {
@@ -149,7 +149,7 @@
   ]
  },
  "ver": "brain-metrics-2026-12-09.1",
- "made": "2026-12-26T01:21+09:00",
+ "made": "2026-12-26T01:33+09:00",
  "applied": true,
  "fallback": false,
  "guard": {
