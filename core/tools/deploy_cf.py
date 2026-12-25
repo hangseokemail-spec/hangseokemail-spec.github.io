@@ -120,6 +120,9 @@ NOT_SERVED = ['core/brief/hold', 'core/brief/draft', 'core/brief/locked', 'core/
               'core/brief/sample', 'core/brief/deviation.jsonl', 'core/brief/switch.json', 'core/seokonomy/hold',
               'core/brief/down', 'core/seokonomy/down', 'core/seokonomy/locked']   # 전략실이 내린 판(core/publish/down)·허락 전 판
 REDIRECTS = ''.join(f'/{n} / 302\n/{n}/* / 302\n' for n in CLOSED)
+# 지운 파일도 Cloudflare가 며칠 동안 옛 사본을 내줄 수 있어(12/25 확인), 비공개로 옮긴 파일은 넘김으로 바로 막는다. 넘김은 파일보다 먼저 걸린다.
+GONE = {'dangol': ('shelf.json', 'vault.json', 'FEEDBACK.md', 'HANDOVER.md', 'README.md')}
+REDIRECTS += ''.join(f'/{d}/{n} /{d}/ 302\n' for d, ns in GONE.items() for n in ns)
 
 # 옮긴 앱(2026-12-08 석스 브리프 창간 — S1 6-2): 옛 주소의 index.html만 묶음 안에서 넘김 쪽(JS location.replace + noscript)으로 덮는다.
 # 저장소 파일은 그대로. 302를 쓰지 않는 이유: 해시(#wind 등)는 JS로만 잇고, /seoks/*·/chart/*에 302를 걸면 새 앱이 읽는

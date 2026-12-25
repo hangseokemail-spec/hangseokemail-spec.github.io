@@ -22,7 +22,7 @@ FIX = {t: x for t, x in json.load(open(H + '/cover_fix.json')).items() if t != '
 def mend(T):
     """원문으로 확인한 값(cover_fix.json)을 덮어쓴다. 바로 그 보고서에서 읽은 값에만 쓰고, 새 보고서를 읽은 뒤에는 쓰지 않는다."""
     for t, x in FIX.items():
-        if T.get(t, {}).get('filed') == x['filed']: T[t] = T[t] | {k: x[k] for k in ('out', 'basic', 'dil') if k in x}
+        if T.get(t, {}).get('filed') == x['filed']: T[t] = T[t] | {k: x[k] for k in ('out', 'basic', 'dil', 'bal') if k in x}
     return T
 
 def raw():

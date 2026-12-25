@@ -89,7 +89,7 @@ def run(cfg, since, until, out, step=1):
         except Exception as e:  # noqa: BLE001 — 하루 실패가 전체를 끊지 않게, 셈에 남김
             errs.append({'day': D, 'err': f'{type(e).__name__}: {str(e)[:120]}'})
         n += 1
-        if n % 15 == 0 or d >= end:   # 중간 저장 — 시간 초과로 끊겨도 거기까지는 셈에 씀
+        if n % 5 == 0 or d >= end:   # 중간 저장 — 시간 초과로 끊겨도 거기까지는 셈에 씀(12/25 15→5: 서버 12분에 다 못 감)
             print(f'[{cfg}] {D} 시험 {len(tests)} 통과 {len(passed)} 오류 {len(errs)} {time.time() - t0:.0f}초', flush=True)
             json.dump({'cfg': cfg, 'label': LABEL[cfg], 'since': since, 'until': D, 'step': step, 'sec': round(time.time() - t0),
                        'tests': tests, 'passed': passed, 'errors': errs[:50], 'n_errors': len(errs), 'partial': d < end},

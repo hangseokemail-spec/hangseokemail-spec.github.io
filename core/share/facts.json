@@ -1,44 +1,44 @@
 {
  "rules": "facts/1",
- "made": "2026-12-25T16:40:26+09:00",
+ "made": "2026-12-25T20:51:12+09:00",
  "about": "실적·매크로 발표·지수 종가. 모든 앱이 같은 자리에서 읽는 사실이며 의견은 없다",
  "seq": 198,
  "feeds": {
   "calendar": {
    "ok": true,
-   "at": "2026-12-25T07:51:00+09:00",
+   "at": "2026-12-25T18:40:00+09:00",
    "why": "",
-   "ok_at": "2026-12-25T07:51:00+09:00"
+   "ok_at": "2026-12-25T18:40:00+09:00"
   },
   "radar": {
    "ok": true,
-   "at": "2026-12-25T16:24:00+09:00",
+   "at": "2026-12-25T20:31:00+09:00",
    "why": "",
-   "ok_at": "2026-12-25T16:24:00+09:00"
+   "ok_at": "2026-12-25T20:31:00+09:00"
   },
   "press": {
    "ok": true,
-   "at": "2026-12-25T16:40:26+09:00",
+   "at": "2026-12-25T20:51:12+09:00",
    "why": "",
-   "ok_at": "2026-12-25T16:40:26+09:00"
+   "ok_at": "2026-12-25T20:51:12+09:00"
   },
   "macro": {
    "ok": true,
-   "at": "2026-12-25T16:40:26+09:00",
+   "at": "2026-12-25T20:51:12+09:00",
    "why": "",
-   "ok_at": "2026-12-25T16:40:26+09:00"
+   "ok_at": "2026-12-25T20:51:12+09:00"
   },
   "fed": {
    "ok": true,
-   "at": "2026-12-25T16:40:26+09:00",
+   "at": "2026-12-25T20:51:12+09:00",
    "why": "",
-   "ok_at": "2026-12-25T16:40:26+09:00"
+   "ok_at": "2026-12-25T20:51:12+09:00"
   },
   "close": {
    "ok": true,
-   "at": "2026-12-25T16:40:26+09:00",
+   "at": "2026-12-25T20:51:12+09:00",
    "why": "",
-   "ok_at": "2026-12-25T16:40:26+09:00"
+   "ok_at": "2026-12-25T20:51:12+09:00"
   }
  },
  "facts": [
@@ -174,7 +174,7 @@
 {"id":"earn:BABA:2027Q2","kind":"earn","on":"BABA","day":"2026-11-19","state":"발표됨","v":{"rev_yoy":9.6,"gm":37.46,"op_margin":10.7,"eps_adj":8.1,"revenue":271519.0},"hour":"장 전","est":{"eps_adj":11.3861,"revenue":275208.5},"srcs":{"finnhub":"2026-12-23T19:56:00+09:00","radar":"2026-12-24T11:35:00+09:00"},"by":{"finnhub":{"eps_adj":8.1,"revenue":271519.0},"radar":{"rev_yoy":9.6,"gm":37.46,"op_margin":10.7}},"guide":[{"item":"2030년 외부 클라우드 매출","value":"1,000억 달러","vs_prev":"유지"},{"item":"2030년 클라우드 마진","value":"20% 초과","vs_prev":"유지"},{"item":"FY2028 클라우드 매출 성장률","value":"30~45%","vs_prev":"내림"},{"item":"2028년 클라우드 매출 성장률","value":"50% 이상 반등","vs_prev":"처음"}],"differs":[],"known_at":"2026-12-23T19:56:00+09:00","first":true,"in_at":"2026-12-24T11:35:00+09:00","got":{},"q":"2027Q2","q_src":"finnhub","eps_basis":"실적표","in_first":"2026-12-24T11:35:00+09:00","rev":1,"n":133},
 {"id":"earn:INTU:2027Q1","kind":"earn","on":"INTU","day":"2026-11-19","state":"발표됨","v":{"revenue":4354.0,"eps_gaap":2.59,"rev_yoy":12.1,"gm":75.9,"op_margin":19.9,"eps_adj":2.91},"hour":"장 뒤","est":{"eps_adj":2.7418,"revenue":4391.6},"srcs":{"finnhub":"2026-12-23T19:56:00+09:00","radar":"2026-12-21T02:13:46+09:00"},"by":{"finnhub":{"eps_adj":2.91,"revenue":4354.0},"radar":{"revenue":4354.0,"eps_gaap":2.59,"rev_yoy":12.1,"gm":75.9,"op_margin":19.9}},"guide":[{"item":"FY2027 2분기 전사 매출 성장률","value":"6%~7%","vs_prev":"처음"},{"item":"FY2027 2분기 비GAAP 주당순이익","value":"3.17~3.22달러","vs_prev":"처음"},{"item":"FY2027 연간 전사 매출","value":"230.81억~233.65억 달러","vs_prev":"내림"},{"item":"FY2027 연간 GBS 부문 매출 성장률","value":"13%~14%","vs_prev":"유지"}],"differs":[],"known_at":"2026-12-21T02:13:46+09:00","first":true,"in_at":"2026-12-24T11:35:00+09:00","got":{"fund":"2026-12-24T13:16:34+09:00"},"q":"2027Q1","q_src":"finnhub","eps_basis":"실적표","in_first":"2026-12-24T11:35:00+09:00","rev":1,"n":124,"period":"2026-10-31"},
 {"id":"earn:KEYS:2026Q4","kind":"earn","on":"KEYS","day":"2026-11-19","state":"발표됨","v":{"eps_adj":3.61,"revenue":1994.0},"hour":"장 뒤","est":{"eps_adj":3.4385,"revenue":1984.8},"srcs":{"finnhub":"2026-12-23T19:56:00+09:00"},"by":{"finnhub":{"eps_adj":3.61,"revenue":1994.0}},"differs":[],"known_at":"2026-12-23T19:56:00+09:00","first":true,"in_at":"2026-12-24T11:35:00+09:00","got":{"fund":"2026-12-24T13:16:34+09:00"},"q":"2026Q4","q_src":"finnhub","eps_basis":"실적표","in_first":"2026-12-24T11:35:00+09:00","rev":1,"n":151},
-{"id":"earn:ROST:2027Q3","kind":"earn","on":"ROST","day":"2026-11-19","state":"발표됨","v":{"eps_adj":1.91,"revenue":6256.0},"hour":"장 뒤","est":{"eps_adj":1.916,"revenue":6380.5},"srcs":{"finnhub":"2026-12-23T19:56:00+09:00"},"by":{"finnhub":{"eps_adj":1.91,"revenue":6256.0}},"differs":[],"known_at":"2026-12-23T19:56:00+09:00","first":true,"in_at":"2026-12-24T11:35:00+09:00","got":{},"q":"2027Q3","q_src":"finnhub","eps_basis":"실적표","in_first":"2026-12-24T11:35:00+09:00","rev":1,"n":160},
+{"id":"earn:ROST:2027Q3","kind":"earn","on":"ROST","day":"2026-11-19","state":"발표됨","v":{"eps_adj":1.91,"revenue":6256.0},"hour":"장 뒤","est":{"eps_adj":1.916,"revenue":6380.5},"srcs":{"finnhub":"2026-12-23T19:56:00+09:00"},"by":{"finnhub":{"eps_adj":1.91,"revenue":6256.0}},"differs":[],"known_at":"2026-12-23T19:56:00+09:00","first":true,"in_at":"2026-12-24T11:35:00+09:00","got":{"fund":"2026-12-25T18:42:14+09:00"},"q":"2027Q3","q_src":"finnhub","eps_basis":"실적표","in_first":"2026-12-24T11:35:00+09:00","rev":1,"n":160},
 {"id":"earn:WMT:2027Q3","kind":"earn","on":"WMT","day":"2026-11-19","state":"발표됨","v":{"revenue":188835.0,"eps_gaap":0.62,"rev_yoy":5.2,"gm":25.3,"op_margin":4.1,"eps_adj":0.65},"hour":"장 전","est":{"eps_adj":0.6424,"revenue":189143.8},"srcs":{"finnhub":"2026-12-23T19:56:00+09:00","radar":"2026-12-19T23:00:54+09:00"},"by":{"finnhub":{"eps_adj":0.65,"revenue":188835.0},"radar":{"revenue":188835.0,"eps_gaap":0.62,"rev_yoy":5.2,"gm":25.3,"op_margin":4.1}},"guide":[{"item":"FY2027 연간 전사 매출 성장률","value":"4.9~5.2%","vs_prev":"올림"},{"item":"FY2027 연간 영업이익 성장률(환율 변동 제외)","value":"8~8.6%","vs_prev":"올림"},{"item":"FY2027 연간 주당순이익","value":"2.84~2.89달러","vs_prev":"올림"},{"item":"FY2027 4분기 전사 매출 성장률","value":"4.5~5.5%","vs_prev":"처음"}],"differs":[],"known_at":"2026-12-19T23:00:54+09:00","first":true,"in_at":"2026-12-24T11:35:00+09:00","got":{"fund":"2026-12-24T13:16:34+09:00"},"q":"2027Q3","q_src":"finnhub","eps_basis":"실적표","in_first":"2026-12-24T11:35:00+09:00","rev":1,"n":103,"period":"2026-10-31"},
 {"id":"earn:WSM:2027Q3","kind":"earn","on":"WSM","day":"2026-11-19","state":"발표됨","v":{"eps_adj":2.19,"revenue":1991.2},"hour":"장 전","est":{"eps_adj":2.2094,"revenue":2018.6},"srcs":{"finnhub":"2026-12-23T19:56:00+09:00"},"by":{"finnhub":{"eps_adj":2.19,"revenue":1991.2}},"differs":[],"known_at":"2026-12-23T19:56:00+09:00","first":true,"in_at":"2026-12-24T11:35:00+09:00","got":{"fund":"2026-12-24T13:16:34+09:00"},"q":"2027Q3","q_src":"finnhub","eps_basis":"실적표","in_first":"2026-12-24T11:35:00+09:00","rev":1,"n":169},
 {"id":"earn:A:2026Q4","kind":"earn","on":"A","day":"2026-11-23","state":"발표됨","v":{"eps_adj":1.86,"revenue":2040.0},"hour":"장 뒤","est":{"eps_adj":1.7605,"revenue":2027.7},"srcs":{"finnhub":"2026-12-23T19:56:00+09:00"},"by":{"finnhub":{"eps_adj":1.86,"revenue":2040.0}},"differs":[],"known_at":"2026-12-23T19:56:00+09:00","first":true,"in_at":"2026-12-24T11:35:00+09:00","got":{"fund":"2026-12-24T13:16:34+09:00"},"q":"2026Q4","q_src":"finnhub","eps_basis":"실적표","in_first":"2026-12-24T11:35:00+09:00","rev":1,"n":128},
@@ -226,7 +226,6 @@
 {"id":"earn:GIS:2027Q2","kind":"earn","on":"GIS","day":"2026-12-17","state":"발표됨","v":{"eps_adj":1.06,"revenue":4659.9},"hour":"장 전","est":{"eps_adj":0.9444,"revenue":4754.6},"srcs":{"finnhub":"2026-12-23T19:56:00+09:00"},"by":{"finnhub":{"eps_adj":1.06,"revenue":4659.9}},"differs":[],"known_at":"2026-12-23T19:56:00+09:00","first":true,"in_at":"2026-12-24T11:35:00+09:00","got":{"fund":"2026-12-24T13:16:34+09:00"},"q":"2027Q2","q_src":"finnhub","eps_basis":"실적표","in_first":"2026-12-24T11:35:00+09:00","rev":1,"n":144},
 {"id":"earn:MU:2027Q1","kind":"earn","on":"MU","day":"2026-12-17","state":"발표됨","v":{"revenue":63610.0,"eps_gaap":41.19,"eps_adj":39.93,"rev_yoy":366.3,"gm":86.7,"op_margin":82.9},"hour":"장 뒤","est":{"eps_adj":39.4917,"revenue":63982.6},"srcs":{"finnhub":"2026-12-23T19:56:00+09:00","press":"2026-12-18T06:04:10+09:00","radar":"2026-12-18T09:52:38+09:00"},"by":{"finnhub":{"eps_adj":39.93,"revenue":63613.0},"press":{"revenue":63610.0,"eps_gaap":41.19,"eps_adj":39.93,"rev_yoy":366.3},"radar":{"revenue":63613.0,"eps_gaap":41.19,"rev_yoy":366.3,"gm":86.7,"op_margin":82.9}},"url":"https://www.sec.gov/Archives/edgar/data/723125/000072312526000042/a2027q1ex991-pressrelease.htm","guide":[{"item":"FY2027 2분기 매출","value":"680억 달러(±15억 달러)","vs_prev":"처음"},{"item":"FY2027 2분기 매출총이익률","value":"약 87%","vs_prev":"처음"},{"item":"FY2027 2분기 Non-GAAP EPS","value":"43.50달러(±1.00달러)","vs_prev":"처음"},{"item":"2027 달력연도 HBM 산업 TAM","value":"약 2,000억 달러","vs_prev":"처음"}],"differs":[],"known_at":"2026-12-18T06:04:10+09:00","first":true,"in_at":"2026-12-24T11:35:00+09:00","got":{"fund":"2026-12-24T13:16:34+09:00"},"q":"2027Q1","q_src":"finnhub","eps_basis":"회사 발표","in_first":"2026-12-24T11:35:00+09:00","rev":1,"n":83,"period":"2026-12-03"},
 {"id":"earn:NKE:2027Q2","kind":"earn","on":"NKE","day":"2026-12-17","state":"발표됨","v":{"eps_adj":0.37,"revenue":11023.0},"hour":"장 뒤","est":{"eps_adj":0.3835,"revenue":11205.5},"srcs":{"finnhub":"2026-12-23T19:56:00+09:00"},"by":{"finnhub":{"eps_adj":0.37,"revenue":11023.0}},"differs":[],"known_at":"2026-12-23T19:56:00+09:00","first":true,"in_at":"2026-12-24T11:35:00+09:00","got":{},"q":"2027Q2","q_src":"finnhub","eps_basis":"실적표","in_first":"2026-12-24T11:35:00+09:00","rev":1,"n":157},
-{"id":"earn:PAYX:2027Q2","kind":"earn","on":"PAYX","day":"2026-12-17","state":"늦음","v":null,"hour":"","est":{"eps_adj":1.2986,"revenue":1659.1},"q":"2027Q2","q_src":"finnhub"},
 {"id":"earn:CCL:2026Q4","kind":"earn","on":"CCL","day":"2026-12-18","state":"발표됨","v":{"eps_adj":0.24,"revenue":6463.0},"hour":"장 전","est":{"eps_adj":0.2245,"revenue":6459.8},"srcs":{"finnhub":"2026-12-23T19:56:00+09:00"},"by":{"finnhub":{"eps_adj":0.24,"revenue":6463.0}},"differs":[],"known_at":"2026-12-23T19:56:00+09:00","first":true,"in_at":"2026-12-24T11:35:00+09:00","got":{},"q":"2026Q4","q_src":"finnhub","eps_basis":"실적표","in_first":"2026-12-24T11:35:00+09:00","rev":1,"n":136},
 {"id":"earn:DRI:2027Q2","kind":"earn","on":"DRI","day":"2026-12-18","state":"발표됨","v":{"eps_adj":2.21,"revenue":3287.3},"hour":"장 전","est":{"eps_adj":2.2845,"revenue":3305.1},"srcs":{"finnhub":"2026-12-23T19:56:00+09:00"},"by":{"finnhub":{"eps_adj":2.21,"revenue":3287.3}},"differs":[],"known_at":"2026-12-23T19:56:00+09:00","first":true,"in_at":"2026-12-24T11:35:00+09:00","got":{},"q":"2027Q2","q_src":"finnhub","eps_basis":"실적표","in_first":"2026-12-24T11:35:00+09:00","rev":1,"n":142},
 {"id":"earn:STZ:2027Q3","kind":"earn","on":"STZ","day":"2027-01-05","state":"예정","v":null,"hour":"장 전","est":{"eps_adj":2.7476,"revenue":2205.8},"q":"2027Q3","q_src":"finnhub"},

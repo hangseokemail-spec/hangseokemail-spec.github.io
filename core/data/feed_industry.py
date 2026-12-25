@@ -175,8 +175,14 @@ def mem_public(errs):
     if not any(hist.values()):
         errs.append('mem_public: 장부에 DDR5 16Gb 현물 값 없음')
         return 0
+    upd = feed.now().strftime('%Y-%m-%d %H:%M KST')
+    if any(str(e).startswith('dram') for e in errs):   # 12/25: 이번에 현물 표를 못 받았으면 장부 옛 값에 새 시각을 붙이지 않는다
+        try:
+            upd = _json.load(open(MEM_OUT, encoding='utf-8')).get('updated')
+        except (OSError, ValueError):
+            upd = None
     out = {'about': '메모리 현물가 — DRAMeXchange 첫 화면 현물 평균(Session Average, 대만 장 기준일). 석스 브리프 Desk 칸(12/15 석스님). 원값 서버 장부, 이 한 품목만 공개 — core/data/feed_industry.py mem_public',
-           'src': 'DRAMeXchange (dramexchange.com)', 'updated': feed.now().strftime('%Y-%m-%d %H:%M KST'), 'board': board, 'hist': hist}
+           'src': 'DRAMeXchange (dramexchange.com)', 'updated': upd, 'board': board, 'hist': hist}
     tmp = MEM_OUT + '.tmp'
     with open(tmp, 'w', encoding='utf-8') as fh:
         _json.dump(out, fh, ensure_ascii=False, separators=(',', ':'))

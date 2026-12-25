@@ -91,6 +91,14 @@ def parse(hub, rel):
         f['_app'] = 'b'
         f['_urgent'] = True
         f['_api'] = bool(re.search(r'^\s*[-*]\s*실행\s*:\s*API', txt, re.M))   # 서버 API 실행기 몫 — B를 헛깨우지 않음(12/19)
+        try:   # 서버 키가 모두 막힌 동안(api_budget.json api_down)은 API 일감도 B가 잡는다. SEC·Finviz가 필요한 것은 집 PC 길(12/25 계정 A 편지 1925)
+            sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'agents'))
+            import api_down
+            f['_down'] = api_down.route(os.path.basename(rel), txt, path=os.path.join(hub, 'core', 'agents', 'api_budget.json')) if f['_api'] else None
+        except Exception:  # noqa: BLE001
+            f['_down'] = None
+        if f['_down'] == 'B':
+            f['_api'] = False
         try:   # 계정 A가 보낸 일감은 「계정 A 업무 이어받기」로 넘김(core/b/a_forward.py, 12/20 10:03 석스님) — B를 깨우지 않음
             sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'b'))
             import a_forward
@@ -487,6 +495,9 @@ def _run(dry, hub, state):
         elif f.get('_fwd'):
             rec.update(status='next-regular', note='A 일감 — 「계정 A 업무 이어받기」로 넘김')
             say('  → 계정 A 일감 — a-takeover로 넘어감, B를 깨우지 않음')
+        elif f.get('_api') and f.get('_down') == '집 PC':
+            rec.update(status='next-regular', note='서버 키 막힘 — SEC·Finviz가 필요해 집 PC Remote Control 길(키 없음)')
+            say('  → 서버 키 막힘·SEC·Finviz 필요 — 집 PC 길, B를 깨우지 않음')
         elif f.get('_api'):
             rec.update(status='next-regular', note="'실행: API' — 서버 API 실행기 몫")
             say("  → '실행: API' 일감 — B를 깨우지 않음")

@@ -145,6 +145,8 @@ def c_radar(H, now, out):
 
 def c_b(H, now, out):
     for p in sorted(glob.glob(os.path.join(H, 'core/b/inbox/*.md'))):
+        if os.path.exists(os.path.join(H, 'core/b/inbox/done', os.path.basename(p))):
+            continue   # 이미 끝난 일감(12/25 오늘탭조사: 11:05에 done으로 갔는데 빈 곳으로 네 번 남음 — 작업 사본에 옛 파일이 남아도 세지 않게)
         txt = open(p, encoding='utf-8').read(4000)
         m = re.search(r'마감[^0-9\n]*(\d{4})-(\d\d)-(\d\d)\s+(\d\d):(\d\d)', txt)
         r = re.search(r'결과 둘 곳[:：]\s*`?([^\s`(]+)', txt)

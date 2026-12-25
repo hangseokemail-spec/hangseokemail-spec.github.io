@@ -4,6 +4,8 @@
   claims.py run --ledger L --top100 T            서버 report-claims(카드가 새로 생기면)
   claims.py check-due --ledger L                 새 카드가 없으면 0(skip_if)
   claims.py run --ledger L --top100 T --answers A --dry D   되돌려 보기. AI를 부르지 않고 물을 글을 A에 남기고, 결과는 D에만 쓴다(끝 코드 3이면 답을 넣고 다시)
+  claims.py run --ledger L --top100 T --answers A --by-b    서버 키가 쉬는 동안(12/25~12/31) B가 답을 넣고 진짜로 쓴다. 물음은 A/<물음 키>.물음.md,
+                                                            B가 같은 이름 .답.json에 답을 쓰고 다시 돌린다(끝 코드 3이면 다음 물음). 기준·judge()·거르는 검사는 그대로
 
 재료   원문이 아니라 이미 읽은 리포트 카드(reports/cards)와 TOP100 기업 화면에 지금 적힌 글
 AI     카드마다 후보를 뽑고 다섯 기준으로 받아들일지 정한다(judge 등급). 뺀 것도 이유를 남긴다
@@ -695,6 +697,7 @@ def main():
     a.add_argument('--ledger', required=True)
     for k in ('hub', 'top100', 'answers', 'dry', 'now'):
         a.add_argument(f'--{k}')
+    a.add_argument('--by-b', action='store_true', help='--answers의 답(B가 씀)으로 진짜 장부·화면·공용 길에 쓴다')
     x = a.parse_args()
     now = dt.datetime.fromisoformat(x.now) if x.now else dt.datetime.now(KST)
     if x.do == 'check-due':                                          # 새것이 없는 날도 한 번은 보내 멈춘 날과 가른다. 실적이 나와 내릴 줄이 있어도 할 일이다
@@ -702,8 +705,10 @@ def main():
         settle(st.get('rows') or [], x.ledger, now)
         shown = {r['id'] for r in sent.get('items') or [] if not r.get('off')}
         return 1 if (sent.get('today') or {}).get('day') != now.date().isoformat() or todo(x.ledger, now, st)[0] or untagged(st.get('rows') or [], now, hub) or shown != {r['id'] for r in st.get('rows') or [] if live(r, now, hub)} else 0
-    if x.answers and not x.dry:
-        raise SystemExit('되돌려 볼 때는 --dry로 결과를 쓸 폴더를 정합니다')
+    if x.answers and not x.dry and not x.by_b:
+        raise SystemExit('되돌려 볼 때는 --dry로 결과를 쓸 폴더를 정합니다(B가 답을 넣어 진짜로 쓸 때는 --by-b)')
+    if x.by_b and (not x.answers or x.dry):
+        raise SystemExit('--by-b는 --answers와 함께, --dry 없이 씁니다')
     if any(p and os.path.realpath(p).startswith(os.path.realpath(d) + os.sep) for p in (x.answers, x.dry) for d in (HUB, x.hub, x.top100) if d):
         raise SystemExit('물음과 결과에는 비공개 내용이 있어 공개 저장소 안에는 두지 않습니다')
     try:
