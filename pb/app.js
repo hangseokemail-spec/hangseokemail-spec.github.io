@@ -25,12 +25,13 @@ new MutationObserver(L => { for (const m of L) for (const e of m.addedNodes) if 
 
 /* 들어갈 만큼만 보이고 나머지는 쪽 넘김 */
 const watch = (el, f) => { const o = new ResizeObserver(f); o.observe(el); eyes.push([el, o]) }, sweep = () => { eyes = eyes.filter(([e, o]) => e.isConnected || o.disconnect()) };
-const pages = (box, items, h) => {
+const pages = (box, items, h, tail) => {   // tail: 짧은 목록 아래 남는 줄을 채울 것. 줄 수를 받아 그만큼 돌려준다. 어느 탭이든 같은 자리에서 끝나게 줄 높이를 고르게 늘린다
   let p = S.p, was = '';
   const lay = () => {
     const H = box.clientHeight, all = Math.floor(H / h) >= items.length, per = Math.max(1, Math.floor((all ? H : H - 50) / h)), n = Math.max(1, Math.ceil(items.length / per)); p = Math.min(p, n - 1);
-    S.p = p; const key = [per, p].join(); if (key === was) return; was = key;
-    box.innerHTML = `<div class="pg" style="grid-auto-rows:${h}px">${items.slice(p * per, (p + 1) * per).join('')}</div>${n > 1 ? `<div class="pn"><button type="button" data-g="-1" aria-label="앞 쪽" ${p ? '' : 'disabled'}>‹</button><span>${p + 1} / ${n}</span><button type="button" data-g="1" aria-label="다음 쪽" ${p < n - 1 ? '' : 'disabled'}>›</button></div>` : ''}`;
+    S.p = p; const key = [per, p, Math.round(H)].join(); if (key === was) return; was = key;
+    const spare = all && tail ? per - items.length : 0, L = spare > 1 ? [...items, ...tail(spare)] : items.slice(p * per, (p + 1) * per);
+    box.innerHTML = `<div class="pg" style="grid-auto-rows:${n > 1 || L.length >= per - 1 ? Math.min((n > 1 ? H - 50 : H) / (n > 1 ? per : L.length), h * 1.5) : h}px">${L.join('')}</div>${n > 1 ? `<div class="pn"><button type="button" data-g="-1" aria-label="앞 쪽" ${p ? '' : 'disabled'}>‹</button><span>${p + 1} / ${n}</span><button type="button" data-g="1" aria-label="다음 쪽" ${p < n - 1 ? '' : 'disabled'}>›</button></div>` : ''}`;
     $$('.pn button', box).forEach(b => b.onclick = () => { p += +b.dataset.g; lay() });
   };
   watch(box, lay);
@@ -79,7 +80,12 @@ const report = r => { const o = (r.buy.next || []).find(q => q.by); if (!o) retu
 const TURN = [[.07, 4, 1552], [.075, 8, 1570], [.08, 14, 1240], [.085, 26, 975], [.09, 41, 731]];
 const snag = r => { const s = X[r.t].gd[4][1]; return /고점/.test(s) ? '이익률이 고점일 수 있음' : /일회성/.test(s) ? '일회성 손익이 섞임' : /이익률/.test(s) ? '이익률이 떨어짐' : /매출/.test(s) ? '매출이 줄어듦' : /빚|갚/.test(s) ? '빚 갚을 돈이 모자람' : /현금/.test(s) ? '현금이 덜 들어옴' : '실적 확인 필요' };
 const unread = r => ['none', 'old'].includes(r.mk);
-const row = (side, far) => (r, i) => { const x = r[side], e = X[r.t]; return `<a class="row ${x.a}" href="#${esc(r.t)}"><i class="rk">${i + 1}</i><span class="nm"><b>${esc(r.n)}</b><small class="${side === 'buy' && r.buy.a === 'buy' && (wild(r) || risky(r)) ? 'r' : ''}">${x.soon ? `마감하면 ${SAY[x.soon]}` : side === 'sell' ? `${esc(r.t)} · ${SAY[x.a]}` : r.buy.a === 'buy' && split(r) ? '나눠 사기' : r.buy.a === 'buy' && wild(r) ? '급락 위험 높은 편' : risky(r) ? '차트가 꺾임' : r.mt ? esc(r.ms || '더 확인') : why(r) === 'quality' ? esc(snag(r)) : esc(r.t)}${r.est ? ' · 추정' : ''}</small></span>${app('f', side === 'buy' ? e.fe : e.fh, x.s.f, yr1(e.er))}${app('t', side === 'buy' ? r.c : e.th, x.s.t, fall(e.dr))}<span class="pr">${far ? `${gap(r) == null ? '확인 중' : less(r) + ' 내려야'}<small>${gap(r) == null ? '살 가격' : usd(X[r.t].at)}</small>` : `${usd(r.px)}<small class="${r.chg > 0 ? 'up' : 'dn'}">${r.chg == null ? '' : pct(r.chg)}</small>`}</span><b class="sc">${pt(x.v)}</b></a>` };
+const row = (side, far, need) => (r, i) => { const x = r[side], e = X[r.t]; return `<a class="row ${x.a}" href="#${esc(r.t)}"><i class="rk">${i + 1}</i><span class="nm"><b>${esc(r.n)}</b><small class="${need ? 'need' : side === 'buy' && r.buy.a === 'buy' && (wild(r) || risky(r)) ? 'r' : ''}">${need ? esc(need) : x.soon ? `마감하면 ${SAY[x.soon]}` : side === 'sell' ? `${esc(r.t)} · ${SAY[x.a]}` : r.buy.a === 'buy' && split(r) ? '나눠 사기' : r.buy.a === 'buy' && wild(r) ? '급락 위험 높은 편' : risky(r) ? '차트가 꺾임' : r.mt ? esc(r.ms || '더 확인') : why(r) === 'quality' ? esc(snag(r)) : esc(r.t)}${r.est ? ' · 추정' : ''}</small></span>${app('f', side === 'buy' ? e.fe : e.fh, x.s.f, yr1(e.er))}${app('t', side === 'buy' ? r.c : e.th, x.s.t, fall(e.dr))}<span class="pr">${far ? `${gap(r) == null ? '확인 중' : less(r) + ' 내려야'}<small>${gap(r) == null ? '살 가격' : usd(X[r.t].at)}</small>` : `${usd(r.px)}<small class="${r.chg > 0 ? 'up' : 'dn'}">${r.chg == null ? '' : pct(r.chg)}</small>`}</span><b class="sc">${pt(x.v)}</b></a>` };
+/* 짧은 목록 아래 남는 줄을 제목 하나와 회사로 채운다 */
+const more = (head, note, L, f) => n => L.length ? [`<h3 class="nx">${head}<small>${note}</small></h3>`, ...L.slice(0, n - 1).map(f)] : [];
+/* "사세요" 아래 남는 자리: 순위가 앞선 "기다리세요"와 무엇이 채워져야 사는지 */
+const lack = r => why(r) === 'price' ? `${usd(X[r.t].at)}까지 내려와야 함` : why(r) === 'moat' ? r.ms || '두 AI가 아직 읽지 않음' : snag(r);
+const nextUp = R => { const L = R.filter(r => r.buy.a === 'wait' && why(r) && !(why(r) === 'price' && gap(r) == null)).sort((x, y) => x.buy.rank - y.buy.rank); return more('다음 차례', '아직 사지 마세요. 이름 아래가 아직 모자란 점입니다', L, (r, i) => row('buy', false, lack(r))(r, i)) };
 const odds = p => p < .01 ? '1% 미만' : pt(p * 100) + '%';
 const trig = (o, name = '') => `${name}<span class="w"><b>${o.by ? day(o.by) : esc(o.what)}</b><small>${o.by ? esc(o.what) : o.gap == null ? '' : `지금에서 ${pct(o.gap)}`}</small></span><span class="pb">${o.p == null ? '' : `<em>${odds(o.p)}</em><u><i style="width:${o.p * 100}%"></i></u>`}</span><p>${esc(o.then)}</p>`;
 const flip = r => (r.buy.next || []).find(o => o.p >= .5 && (o.k === 'answer' || o.k === 'risk' && r.buy.a === 'buy'));
@@ -102,6 +108,8 @@ const home = () => {
     const by1 = (side, ...a) => R.filter(r => a.includes(r[side].a)).sort((x, y) => x[side].rank - y[side].rank), soon = R.flatMap(r => { const o = flip(r); return o ? [[o, r]] : [] }).sort((a, b) => b[0].p - a[0].p);
     const by2 = k => by1('buy', 'wait').filter(r => why(r) === k), rest = by1('buy', 'wait').filter(r => !why(r));
     let T = [['사세요', by1('buy', 'buy'), 'buy', row('buy')], ...['price', 'moat', 'quality'].map(k => [WAITS[k][1], by2(k), 'buy', row('buy', k === 'price'), 62, k === 'price']), ...(rest.length ? [['기다리세요', rest, 'buy', row('buy')]] : []), ['사지 마세요', by1('buy', 'avoid'), 'buy', row('buy', true), 62, true], ['팔 때', by1('sell', 'sell', 'trim'), 'sell', row('sell')]];
+    /* 좁은 범위에서 목록이 짧을 때 이어 보일 S&P 500의 같은 답 */
+    const all = (name, side) => R0.filter(r => side === 'sell' ? ['sell', 'trim'].includes(r.sell.a) : name === SAY.avoid ? r.buy.a === 'avoid' : name === WAITS[why(r)]?.[1]);
     if (S.cell === 'wild') T = [['사세요, 급락 위험 높은 편', by1('buy', 'buy').filter(wild), 'buy', row('buy')]];
     else if (S.cell) { const [f, c] = S.cell.split(','); T = [[`펀더멘털 ${CO[f]}, 차트 ${FL[c]}`, cells[V.indexOf(f)][V.indexOf(c)].sort((x, y) => x.buy.rank - y.buy.rank), 'buy', row('buy')]] }
     const open = i => {
@@ -113,7 +121,8 @@ const home = () => {
       $$('.sorts button').forEach(b => b.onclick = () => { const k = b.dataset.k; S.sort = {k, d: S.sort.k === k ? -S.sort.d : (KEYS.find(q => q[0] === k) ?? [, , , 1])[3]}; open(i) });
       $$('.tabs button').forEach(b => b.onclick = () => open(+b.dataset.i)); $$('.filt [data-f]').forEach(b => b.onclick = () => { S.set = b.dataset.f; draw() }); $('#clear') && ($('#clear').onclick = () => { S.cell = null; draw() });
       const old = $('.fill'), box = old.cloneNode(false); old.replaceWith(box); sweep();
-      L ? L.length ? pages(box, L.map(f), h) : box.innerHTML = `<p class="none-yet">${!S.cell && i === 0 && near.length ? `지금은 없습니다. 클로드와 아스트라가 어닝콜을 따로 읽고 둘 다 탄탄하다고 본 회사에만 "사세요"라고 답합니다. 가격이 맞는 ${near.length}곳 가운데 ${unseen.length}곳은 아직 읽지 않았고, ${failed.length}곳은 읽었지만 통과하지 못했습니다.` : '이 범위에는 해당하는 회사가 없습니다.'}</p>` : box.innerHTML = '<p class="none-yet">답이 바뀐 회사, 차트가 새로 꺾이거나 살아난 회사만 모읍니다. 날마다의 기록이 12월 21일 종가부터라, 다음 종가가 나오면 채워집니다.</p>';
+      const tail = S.cell ? null : i === 0 ? nextUp(R) : ok && side ? more(`${F.find(q => q[0] === S.set)[1]} 밖에서는`, `S&P 500의 나머지에서 같은 답을 받은 곳`, order(all(T[i][0], side).filter(r => !ok.has(r.t)), side), f) : null;
+      L ? L.length ? pages(box, L.map(f), h, tail) : (box.innerHTML = `<p class="none-yet">${!S.cell && i === 0 && near.length ? `지금은 없습니다. 클로드와 아스트라가 어닝콜을 따로 읽고 둘 다 탄탄하다고 본 회사에만 "사세요"라고 답합니다. 가격이 맞는 ${near.length}곳 가운데 ${unseen.length}곳은 아직 읽지 않았고, ${failed.length}곳은 읽었지만 통과하지 못했습니다.` : '이 범위에는 해당하는 회사가 없습니다.'}</p><div class="rest"></div>`, box.classList.add('mixed'), tail && pages($('.rest', box), [], h, tail)) : box.innerHTML = '<p class="none-yet">답이 바뀐 회사, 차트가 새로 꺾이거나 살아난 회사만 모읍니다. 날마다의 기록이 12월 21일 종가부터라, 다음 종가가 나오면 채워집니다.</p>';
     };
     open(S.cell ? 0 : S.tab ??= buy.length || !near.length ? 0 : 1);
     $$('.grid button').forEach(b => b.onclick = () => { S.cell = S.cell === b.dataset.c ? null : b.dataset.c; draw() }); $('#risk') && ($('#risk').onclick = () => { S.cell = S.cell === 'wild' ? null : 'wild'; draw() });
