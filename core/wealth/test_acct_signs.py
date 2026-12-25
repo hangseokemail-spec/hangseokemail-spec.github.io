@@ -1,8 +1,10 @@
 #!/usr/bin/env python3
 """acct_signs.py 시험. 티커는 모두 지어낸 것."""
 import datetime as dt
+import json
 import os
 import sys
+import tempfile
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import acct as A  # noqa: E402
@@ -74,7 +76,7 @@ def item(**k):
 
 def news(*xs, q=None, names=('AAA',)):
     q = {} if q is None else q
-    S.news(q, 'a1', set(names), {'items': list(xs)}, CUT, NOW, W.put, say)
+    S.news(q, 'a1', set(names), {'stories': list(xs)}, CUT, NOW, W.put, say)
     return q
 
 
@@ -112,8 +114,8 @@ def radar(day, found):
 
 
 ok('같은 발표로 회의를 열었으면 토요일, 다른 발표면 바로', radar('2026-12-21', '2026-12-22T06:00:00+09:00') == {'radar:AAA': 'week'} and radar('2026-12-21', '2026-12-13T06:00:00+09:00') == {'radar:AAA': 'now'})
-ok('글 소식 파일이 없거나 묵으면 알림', S.news_bad(None, NOW) and S.news_bad({'made': '2026-12-20T00:00:00+09:00'}, NOW) and S.news_bad({}, NOW) and not S.news_bad({'made': NOW.isoformat(), 'items': []}, NOW))
-ok('읽지 못한 원천을 알림', S.news_bad({'made': NOW.isoformat(), 'items': [], 'feeds': {'x': {'ok': False}, 'y': {'ok': True}}}, NOW) == ['글 소식의 원천 x을 읽지 못함'] and S.news_bad({'made': NOW.isoformat(), 'items': [], 'feeds': [1]}, NOW))
+ok('글 소식 파일이 없거나 묵으면 알림', S.news_bad(None, NOW) and S.news_bad({'made': '2026-12-20T00:00:00+09:00'}, NOW) and S.news_bad({}, NOW) and not S.news_bad({'made': NOW.isoformat(), 'stories': []}, NOW))
+ok('읽지 못한 원천을 알림', S.news_bad({'made': NOW.isoformat(), 'stories': [], 'feeds': {'x': {'ok': False}, 'y': {'ok': True}}}, NOW) == ['글 소식의 원천 x을 읽지 못함'] and S.news_bad({'made': NOW.isoformat(), 'stories': [], 'feeds': [1]}, NOW))
 
 REC = {'AAA': 20.0, 'BBB': 20.0, 'DDD': 60.0}
 
@@ -163,8 +165,24 @@ ok('환율이 없으면 비중만 모름', x_ == {'fp': 1, 'qty': {'AAA': 2.0}, 
 q_ = {}
 for i_ in range(4):      # 같은 소식의 새 판이 되풀이됨. 회의가 그때마다 답함
     t_ = NOW + dt.timedelta(hours=6 * i_)
-    S.news(q_, 'a1', {'AAA'}, {'items': [{'id': 'n1', 'on': ['AAA'], 'first_at': t_.isoformat(), 'at': t_.isoformat(), 'line': f'소식 {i_}', 'big': '바로', 'sure': '확인', 'checked': True, 'rev': i_}]}, NOW - dt.timedelta(days=1), t_, W.put, say)
+    S.news(q_, 'a1', {'AAA'}, {'stories': [{'id': 'n1', 'on': ['AAA'], 'first_at': t_.isoformat(), 'at': t_.isoformat(), 'line': f'소식 {i_}', 'big': '바로', 'sure': '확인', 'checked': True, 'rev': i_}]}, NOW - dt.timedelta(days=1), t_, W.put, say)
     ok(f'같은 소식의 새 판도 이레에 두 번까지만 바로 ({i_})', wait(q_) == {'news:n1': 'now' if i_ < 2 else 'week'}, q_)
     q_['a1|news:n1']['state'] = '끝'
-ok('items가 아예 없으면 못 읽은 것', S.news_bad({'made': NOW.isoformat()}, NOW))
+ok('stories가 아예 없으면 못 읽은 것', S.news_bad({'made': NOW.isoformat()}, NOW))
+# 만드는 쪽(core/share/news.py)이 실제로 적은 파일을 그대로 읽는다 — 칸 이름이 어긋나면 여기서 걸림
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'share'))
+import test_news as TN  # noqa: E402
+with tempfile.TemporaryDirectory() as d_:
+    os.makedirs(d_ + '/share')
+    TN.raw(d_, '2026-12-24', ('방1', '로이터에 따르면 에이전자가 전망을 낮췄다', 'https://reuters.com/a'))
+    TN.go(d_, TN.AI([TN.first()], [TN.ok('s1')]))
+    with open(d_ + '/share/news.json', encoding='utf-8') as f_:
+        real = json.load(f_)
+t_ = S.ts(TN.NOW)
+q_ = {}
+S.news(q_, 'a1', {'AAA'}, real, t_ - dt.timedelta(days=2), t_, W.put, say)
+ok('만드는 쪽의 실제 파일이 신호까지 닿음', wait(q_) == {'news:s1': 'now'} and '전망' in q_['a1|news:s1']['sig']['line'], (q_, real))
+ok('실제 파일의 원천 상태를 읽음', real['feeds'] and all('stop' in v for v in real['feeds'].values()) and not [x for x in S.news_bad(real, t_) if '읽지 못함' in x and '원천' not in x], S.news_bad(real, t_))
+ok('미룬 이야기만 있으면 멈춘 것이 아니고, 원천이 멈추면 알림', not S.news_bad({**real, 'feeds': {'judge': {'ok': False, 'stop': False}}}, t_) and S.news_bad({**real, 'feeds': {'judge': {'ok': False, 'stop': True}}}, t_))
+ok('이야기 목록이 없으면 못 읽은 것', S.news_bad({k: v for k, v in real.items() if k != 'stories'}, t_))
 print(f'통과 {N[0]}')

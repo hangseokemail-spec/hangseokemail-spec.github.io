@@ -115,7 +115,7 @@ def radar(q, a, names, board, cut, now, put, say, nm):
 
 def news(q, a, names, box, cut, now, put, say):
     """글에서 나온 큰 소식(장부 share/news.json). 크기와 확실함은 그쪽 AI가 가렸고 여기서는 옮기기만 한다."""
-    for x in box.get('items') or [] if isinstance(box, dict) else []:
+    for x in box.get('stories') or [] if isinstance(box, dict) else []:
         try:
             mine, first, seen = sorted(set(x['on']) & set(names)), ts(x['first_at']), ts(x['at'])
             key, line = f"news:{x['id']}", str(x['line']).strip()
@@ -148,7 +148,7 @@ def news(q, a, names, box, cut, now, put, say):
 
 def news_bad(box, now):
     """글 소식 파일이 믿을 만한가 → 문제들."""
-    if not isinstance(box, dict) or not isinstance(box.get('items'), list):
+    if not isinstance(box, dict) or not isinstance(box.get('stories'), list):
         return ['글에서 나온 큰 소식(news.json)을 읽지 못함']
     try:
         old = not dt.timedelta(minutes=-5) <= now - ts(box['made']) <= dt.timedelta(hours=NEWS_H)
@@ -158,7 +158,7 @@ def news_bad(box, now):
     f = box.get('apps') or box.get('feeds') or {}
     if not isinstance(f, dict):
         return bad + ['글 소식의 원천 상태를 읽지 못함']
-    return bad + [f'글 소식의 원천 {k}을 읽지 못함' for k, v in f.items() if isinstance(v, dict) and v.get('ok') is False]
+    return bad + [f'글 소식의 원천 {k}을 읽지 못함' for k, v in f.items() if isinstance(v, dict) and v.get('stop', v.get('ok') is False)]      # stop = 새 소식을 못 보고 있음. ok는 미룬 이야기 한 건에도 false라 stop이 없을 때만 봄
 
 
 def hold(q, a, now_, rec, rid, now, put, say, own=None):

@@ -125,7 +125,7 @@ scan(L1, H1, T0)
 ok('장부에서 계좌가 사라지면 다 판 것으로 보지 않고 알림', any('보유 장부' in x for x in B.load(W.p(L1, 'status.json'))['bad']) and 'a1|hold' not in B.load(W.p(L1, 'queue.json'))['items'])
 d0 = W.dossier(L0, H0, ['a1'], {'a1': []}, T0, ctx(L0, T0), ['확인되지 않은 것'])
 ok('확인되지 않은 자료가 회의 자료 맨 위에 옴', list(d0)[0] == 'bad' and '확인되지 않은 것' in d0['bad'] and any('news.json' in x for x in d0['bad']))
-B.write(L0 + '/share/news.json', {'made': T0.isoformat(), 'items': [{'id': 'n1', 'on': ['AAA'], 'line': '큰 고객이 떠남', 'sure': '소문', 'big': '토요일'}, {'id': 'n2', 'on': ['ZZZ'], 'line': '남의 소식'}]})
+B.write(L0 + '/share/news.json', {'made': T0.isoformat(), 'stories': [{'id': 'n1', 'on': ['AAA'], 'line': '큰 고객이 떠남', 'sure': '소문', 'big': '토요일'}, {'id': 'n2', 'on': ['ZZZ'], 'line': '남의 소식'}]})
 ok('그 계좌 종목의 소식만 회의 자료에 넣음', [x['line'] for x in W.dossier(L0, H0, ['a1'], {'a1': []}, T0, ctx(L0, T0), [])['news']] == ['큰 고객이 떠남'])
 
 ask = lambda: A.meetings(L)[0]   # noqa: E731

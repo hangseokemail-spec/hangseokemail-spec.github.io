@@ -416,7 +416,7 @@ def dossier(L, hub, accounts, sig, now, ctx, bad):
                   'why': A.why_of((A.judged(L, r) if r else None) or {}), 'now': g, 'trades': [[t, *v] for t, v in A.recent_trades([x for x in log if x['account'] == a], ctx['alts']).items()]}
     look, box = '', B.load(os.path.join(L, 'share', 'news.json'))
     bad = bad + [x for x in S.news_bad(box, now) if x not in bad]
-    told = [{k: x.get(k) for k in ('on', 'line', 'sure', 'big', 'dir', 'first_at', 'roots', 'rooms_n', 'checked', 'doubt', 'cancel', 'src')} for x in (box or {}).get('items') or [] if isinstance(x, dict) and not x.get('out') and set(x.get('on') or []) & tick] if isinstance(box, dict) else []
+    told = [{k: x.get(k) for k in ('on', 'line', 'sure', 'big', 'dir', 'first_at', 'roots', 'rooms_n', 'checked', 'doubt', 'cancel', 'src')} for x in (box or {}).get('stories') or [] if isinstance(x, dict) and not x.get('out') and set(x.get('on') or []) & tick] if isinstance(box, dict) else []
     try:
         got = subprocess.run([sys.executable, os.path.join(hub, 'core', 'share', 'board.py'), 'look', *sorted(tick), 'MARKET'], capture_output=True, text=True, timeout=120, cwd=hub)
         look = got.stdout[:60000]
