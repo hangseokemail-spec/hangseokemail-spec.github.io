@@ -160,6 +160,7 @@ body{grid-template-rows:auto minmax(0,1fr) auto auto}nav{grid-row:3;border-top:1
 /* 아래에 더 있으면 맨 아래 줄이 글자 가운데서 끊겨 보이지 않게 흐려진다. 끝까지 내리면 빈 여백 위에 놓인다 */
 .tall{padding-bottom:26px!important}main:has(>.tall)::after{content:"";display:block;position:sticky;bottom:0;height:26px;margin-top:-26px;background:linear-gradient(transparent,var(--bg));pointer-events:none}}
 @media(min-width:1000px) and (max-height:720px){#foot{margin-top:5px}.comp:not(.tall),.trust:not(.tall){min-height:626px;padding-bottom:26px}main:has(>.comp,>.trust)::after{content:"";display:block;position:sticky;bottom:0;height:26px;margin-top:-26px;background:linear-gradient(transparent,var(--bg));pointer-events:none}}
+@media(max-width:999px){.comp.fresh .mind{order:0!important}}@media(max-width:760px){.comp.fresh .hero .ln{display:block}.comp.fresh .tabs[style]{grid-template-columns:repeat(6,1fr)}.comp.fresh .tabs button{grid-column:span 2;padding-inline:4px}.comp.fresh .tabs button:nth-child(n+4){grid-column:span 3}}
 </style></head><body data-v="rank"><i class="edge" aria-hidden="true"></i>
 <header><div class="logo"><a class="home" href="https://seoks.app/" aria-label="가판대로">‹<span> 가판대</span></a><a href="#">펀더멘털 저울</a></div>
 <div class="find"><input id="find" type="search" autocomplete="off" role="combobox" aria-expanded="false" aria-controls="hits" aria-label="회사 찾기" placeholder="회사 이름이나 티커"><div id="hits" role="listbox"></div></div></header>
@@ -171,5 +172,5 @@ body{grid-template-rows:auto minmax(0,1fr) auto auto}nav{grid-row:3;border-top:1
 <script src="textfit.js?v=a6e37e1bf4" data-phone="left" data-skip=".tr,.w5,.gz,#hits,.nums,header,footer,h1,h2,h3,.pl,.parts,.rk"></script>
 <script src="/core/ui/livequote.js?v=1"></script>
 <script src="band.js?v=3aaf564f6a"></script>
-<script src="app.js?v=a5581b723d"></script>
+<script src="app.js?v=7e75c4ef32"></script>
 </body></html>

@@ -2,7 +2,7 @@
 """화면이 읽을 자료: index.json(모든 회사 한 줄씩) + g0~g7.json(회사 자세히, 여덟 묶음) + 화면 파일. 발행할 것은 이 12개뿐이다.
 d/<티커>.json은 검사용. 판정은 앱 폴더의 record/<날짜>.json에 남겨 나중에 채점한다."""
 import datetime as dt, hashlib, json, os, shutil
-import band, engine, evolve, model, pool, report, score, track, when
+import band, engine, evolve, model, pool, report, score, track, when, listed
 from panel import ttm
 
 def reads(r):
@@ -74,7 +74,7 @@ def main(out, public=False):
     os.makedirs(root + '/record', exist_ok=True); json.dump(dict(rules=engine.RULES, model=model.VERSION, score=score.VERSION, date=track.day(), v=log, held=out_sh), open(f'{root}/record/{track.day()}.json', 'w'), ensure_ascii=False, separators=(',', ':'))
     try: tk = track.brief(track.update()); tk and tk.update(held=len(out_sh))   # 네 방법의 성적(SCORING.md). 시세 풀에 탈이 나도 화면은 만든다
     except Exception as e: print('네 방법의 성적을 재지 못함:', repr(e)); tk = None
-    json.dump(dict(built=dt.datetime.now(report.KST).isoformat(timespec='minutes'), price_d=max(x.get('pd') or '' for x in I), P=model.P, BUY=engine.BUY, AVOID=engine.AVOID, RF=engine.RF, model=model.VERSION, rules=engine.RULES, score=score.VERSION, proof=score.PROOF, of=len(SC), sets=sets, evo=evolve.brief(), rec=report.REC, tk=tk, rows=I), open(out + '/index.json', 'w'), ensure_ascii=False, separators=(',', ':'), allow_nan=False)
+    json.dump(dict(built=dt.datetime.now(report.KST).isoformat(timespec='minutes'), price_d=max(x.get('pd') or '' for x in I), P=model.P, BUY=engine.BUY, AVOID=engine.AVOID, RF=engine.RF, model=model.VERSION, rules=engine.RULES, score=score.VERSION, proof=score.PROOF, of=len(SC), sets=sets, evo=evolve.brief(), rec=report.REC, tk=tk, fresh=listed.build(out), rows=I), open(out + '/index.json', 'w'), ensure_ascii=False, separators=(',', ':'), allow_nan=False)
     for i, g in enumerate(G): json.dump(g, open(f'{out}/g{i}.json', 'w'), ensure_ascii=False, separators=(',', ':'), allow_nan=False)
     for f in ('index.html', 'app.js', 'band.js', 'textfit.js'): shutil.copyfile(f'{root}/web/{f}', f'{out}/{f}')
     # 주소에 내용 지문을 붙여, 브라우저가 기억한 옛 스크립트가 새 화면과 섞이지 않게 한다

@@ -142,6 +142,7 @@ def series(R, f):
                  ttm=ttm(R, k, 'rev'), ttmm=(ttm(R, k, f['use']) / ttm(R, k, 'rev')) if ttm(R, k, f['use']) is not None and ttm(R, k, 'rev') else None) for k, r in enumerate(R)]
 
 
+LISTED = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'listed.json')))   # 상장한 지 얼마 안 된 회사. 화면은 listed.py
 MOAT = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'moat.json')))['t']
 RECHECK = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'recheck.json')))   # 나빠졌다는 숫자를 공시로 확인한 결과
 AFTER = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'after.json')))
@@ -186,6 +187,8 @@ def _analyze(t, asof=None, price=None, lib=None, cut=False, stop=False, sh_x=1):
     if pr.get('etf'): return o | dict(status='unsupported', reason='ETF는 회사가 아니라서 실적으로 가치를 평가하지 않습니다')
     R = pool.rows(t, asof); P = pool.px(t)
     if cut: R = [r for r in R if not r.get('old')]
+    new = LISTED.get(t)
+    if new and not asof: return o | dict(name=new['name'], status='unsupported', reason=f"상장한 지 얼마 안 돼 분기 실적이 {len(new['q'])}개뿐이라 살 가격을 계산할 수 없습니다" + ('' if new['sp500'] else '. S&P 500 회사도 아니어서 추천과 순위에 넣지 않습니다'))
     if not R or not P: return o | dict(status='unsupported', reason='공식 분기 재무 자료를 확보하지 못한 종목입니다')
     c = pool.close(t, today)
     if not c or len(R) < 9: return o | dict(status='unsupported', reason='분기 실적 기록이 2년보다 짧아 추정할 수 없습니다')
