@@ -6,6 +6,7 @@
   python3 core/data/top100_keep.py snap <data 폴더> <기록 파일>   # 돌리기 전 종목마다 마지막 날짜
   python3 core/data/top100_keep.py fix  <data 폴더> <기록 파일>   # 돌린 뒤 날짜가 앞으로 간 종목은 이전 파일로 되돌림
   python3 core/data/top100_keep.py restore <data 폴더> <커밋>  # 그 커밋의 봉이 지금보다 새것인 종목만 그 커밋 것으로(한 번 되살리기)
+  python3 core/data/top100_keep.py quotes <data 폴더>          # update_quotes 뒤: 시세 줄이 일봉보다 옛날인 종목은 일봉 종가로
   python3 core/data/top100_keep.py ok   <data 폴더> <거래일>     # 이미 모든 종목이 그 거래일이면 0(건너뛰기), 아니면 3
 
 fix는 되돌린 종목의 bases.json 칸도 이전 값으로 돌리고 health.json의 late·ok를 다시 계산한다.
@@ -65,7 +66,38 @@ def fix(d, snap, ref='HEAD'):
     return 0
 
 
+def quotes(d):
+    """quotes.json 시세 줄이 hist 일봉보다 옛날인 종목을 일봉 종가로 채운다(야후 5일치가 하루 늦게 온 때)."""
+    qp = os.path.join(d, 'quotes.json')
+    q = json.load(open(qp, encoding='utf-8'))
+    try:
+        bases = json.load(open(os.path.join(d, 'bases.json'), encoding='utf-8'))
+    except (OSError, ValueError):
+        bases = {}
+    rows, done = q.get('rows') or {}, []
+    for t, r in rows.items():
+        try:
+            b = json.load(open(os.path.join(d, 'hist', t + '.json'), encoding='utf-8'))['bars']
+            day, px, prev = b[-1][0], b[-1][4], b[-2][4]
+        except (OSError, ValueError, KeyError, IndexError):
+            continue
+        if str(r[3])[:10] < day:
+            rows[t] = [round(px, 4), round((px / prev - 1) * 100, 3) if prev else None, prev, day + ' 16:00'] + (bases.get(t) or r[4:])
+            done.append(t)
+    if not done:
+        print('시세 줄 채울 것 없음')
+        return 0
+    days, exp = [str(r[3])[:10] for r in rows.values()], q.get('px_expected') or ''
+    top = max(set(days), key=days.count)
+    q.update(px_date=top, px_final=top <= exp, px_late=sum(x < exp for x in days))
+    json.dump(q, open(qp, 'w', encoding='utf-8'), ensure_ascii=False, separators=(',', ':'))
+    print('시세 줄 일봉으로 채움', len(done), '종목 · 남은 늦은 종목', q['px_late'])
+    return 0
+
+
 def main(a):
+    if len(a) == 2 and a[0] == 'quotes':
+        return quotes(a[1])
     if len(a) < 3:
         print(__doc__)
         return 2
