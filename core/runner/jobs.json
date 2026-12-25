@@ -17418,6 +17418,51 @@
    "note": "12/25 석스님 '바로 회의를 열게 하는 시그널은 누가 보는거지?'. 새 글이 없으면 AI를 부르지 않고 바로 끝남. 하루 물음 30번이 상한, 하루 0.5달러 안팎 어림",
    "env_why": "SEC_UA는 꼭 넘김(없으면 공시를 안 읽고 SEC 원천을 비정상으로 적음, 12/25 게시판 스레드)",
    "timeout_why": "첫 회차는 사흘 치 — 코드가 15분에 새 물음을 멈추고 다음 회차로 넘김"
+  },
+  {
+   "name": "wealth-scout",
+   "lane": "signal",
+   "priority": 7,
+   "nice": 10,
+   "repo": "hangseokemail-spec.github.io",
+   "checkouts": [
+    {
+     "repo": "seoks-ledger",
+     "link": "{tmp}/ledger"
+    }
+   ],
+   "where": "server",
+   "where_why": "Finviz 원값·글 원문은 비공개 장부에만",
+   "cron": [
+    "30 9 * * *"
+   ],
+   "late_ok_min": 240,
+   "watch": [
+    {
+     "repo": "hangseokemail-spec.github.io",
+     "paths": [
+      "core/runner/kick/wealth-scout.txt"
+     ]
+    }
+   ],
+   "cmd": [
+    "python3 core/wealth/words.py run --ledger \"$RUNNER_TMP/ledger\"",
+    "python3 core/wealth/scout.py run --ledger \"$RUNNER_TMP/ledger\""
+   ],
+   "timeout_min": 15,
+   "mem_mb": 90,
+   "est_min": 3,
+   "min_gap_min": 60,
+   "commit": {
+    "checkout": "{tmp}/ledger",
+    "paths": [
+     "wealth/acct/words.json",
+     "wealth/acct/scout.json",
+     "wealth/acct/scout_log.jsonl"
+    ],
+    "message": "계좌별 후보 찾기 {kst_date} {kst_hm}(서버 wealth-scout)"
+   },
+   "note": "12/25 「계좌 목적에 맞는 추천」 스레드(PR 316): 글 묶기(words.py) 다음 후보 찾기(scout.py, JUDGE.md 22절). 하루 한 번 09:30 — 아침 창 뒤, 협의체 12/27 08:40 전에 26일 회차가 돎. 명단은 추천이 아님"
   }
  ],
  "server": {
