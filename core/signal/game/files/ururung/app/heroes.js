@@ -5,8 +5,8 @@ import {G,X,V,rnd,clamp,dirTo,fwd,angd,inp,later,haz,lasting,S16,calm} from './s
 export const me=()=>X.me,at=(r=0,y=0)=>V(X.me.pos.x,y,X.me.pos.z).add(fwd(X.me.yaw,r)),flat=p=>V(p.x,0,p.z);
 export function face(max=8){const m=me(),t=target(max);if(t)m.tyaw=m.yaw=dirTo(m.pos,t.pos);else if(inp.x||inp.y)m.tyaw=m.yaw=Math.atan2(inp.x,inp.y);return t}
 // 둥근 자리 안을 모두 때린다. 가시는 되돌리고 항아리는 깬다
-export function area(p,r,dmg,o={}){const l=near(p,r);for(const f of l)hit(f,dmg,o);parry(p,r+.3);smash(p,r);return l.length}
-export function strip(p,yaw,len,w,dmg,o={}){const l=along(p,yaw,len,w);for(const f of l)hit(f,dmg.call?dmg(f):dmg,o);for(let d=0;d<=len;d+=1.2){const q=flat(p).add(fwd(yaw,d));smash(q,w);parry(q,w)}return l.length}
+export function area(p,r,dmg,o={}){const l=near(p,r);for(const f of l)hit(f,dmg,o);parry(p,r+.3);smash(p,r);X.echo?.(p,r,dmg,o);return l.length}
+export function strip(p,yaw,len,w,dmg,o={}){const l=along(p,yaw,len,w);for(const f of l)hit(f,dmg.call?dmg(f):dmg,o);for(let d=0;d<=len;d+=1.2){const q=flat(p).add(fwd(yaw,d));smash(q,w);parry(q,w)}X.echoL?.(p,yaw,len,w,dmg,o);return l.length}
 export const pull=(p,r,k,dt)=>{for(const f of near(p,r))if(f!==X.boss)f.pos.lerp(V(p.x,0,p.z),Math.min(1,dt*k*(f.big?.25:1)))};
 // ---------- 가온: 빠르게 이어 베는 바람 ----------
 const TEAL='#4fe3d8',TL='#aefff4';
