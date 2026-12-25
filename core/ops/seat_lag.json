@@ -1,123 +1,123 @@
 {
- "at": "2026-12-25T11:08+09:00",
+ "at": "2026-12-25T11:10+09:00",
  "state": "고장",
  "warn_min": 30,
  "alarm_min": 45,
- "waiting": 43,
+ "waiting": 39,
  "late": [
   {
    "job": "gh-secret-put",
    "why": "watch",
    "since": "2026-12-20T07:51+09:00",
-   "min": 7397
+   "min": 7399
   },
   {
    "job": "signal-watch",
    "why": "watch",
    "since": "2026-12-20T10:20+09:00",
-   "min": 7248
+   "min": 7249
   },
   {
    "job": "backup-repos",
    "why": "cron",
    "since": "2026-12-25T03:35+09:00",
-   "min": 453
+   "min": 454
   },
   {
    "job": "wealth-council-gemini",
    "why": "cron",
    "since": "2026-12-25T08:05+09:00",
-   "min": 183
+   "min": 185
   },
   {
    "job": "egzion-pickle",
    "why": "cron",
    "since": "2026-12-25T08:05+09:00",
-   "min": 183
+   "min": 185
   },
   {
    "job": "freeze",
    "why": "watch",
    "since": "2026-12-25T08:05+09:00",
-   "min": 183
+   "min": 185
   },
   {
    "job": "gem-model-trial",
    "why": "cron",
    "since": "2026-12-25T08:10+09:00",
-   "min": 178
+   "min": 179
   },
   {
    "job": "gemchat-pull",
    "why": "cron",
    "since": "2026-12-25T08:12+09:00",
-   "min": 176
+   "min": 177
   },
   {
    "job": "egzion-res",
    "why": "cron",
    "since": "2026-12-25T08:12+09:00",
-   "min": 176
+   "min": 177
   },
   {
    "job": "chart-sig",
    "why": "after",
    "since": "2026-12-25T08:15+09:00",
-   "min": 173
+   "min": 174
   },
   {
    "job": "morning-audit",
    "why": "cron",
    "since": "2026-12-25T08:15+09:00",
-   "min": 173
+   "min": 174
   },
   {
    "job": "macro-event-odds",
    "why": "cron",
    "since": "2026-12-25T08:15+09:00",
-   "min": 173
+   "min": 174
   },
   {
    "job": "index-watch",
    "why": "cron",
    "since": "2026-12-25T08:15+09:00",
-   "min": 173
+   "min": 174
   },
   {
    "job": "notify-relay",
    "why": "watch",
    "since": "2026-12-25T08:27+09:00",
-   "min": 161
+   "min": 162
   },
   {
    "job": "radar-ko",
    "why": "cron",
    "since": "2026-12-25T08:32+09:00",
-   "min": 156
+   "min": 157
   },
   {
    "job": "numcheck-daily",
    "why": "after",
    "since": "2026-12-25T08:41+09:00",
-   "min": 147
+   "min": 148
   },
   {
    "job": "agent-post-sync",
    "why": "watch",
    "since": "2026-12-25T08:55+09:00",
-   "min": 133
+   "min": 134
   },
   {
    "job": "pb-future-log",
    "why": "after",
    "since": "2026-12-25T10:25+09:00",
-   "min": 43
+   "min": 44
   },
   {
    "job": "lines-daily",
    "why": "queue",
    "since": "2026-12-25T10:25+09:00",
-   "min": 43
+   "min": 44
   }
  ],
  "letter_at": "2026-12-25T10:11+09:00"
