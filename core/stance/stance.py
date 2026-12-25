@@ -860,6 +860,20 @@ def lane_of(hub, L, day, t):
     return {'건수': len(xs), '재료': f'비공개 장부 wealth/stance/{day}/lane.json'}
 
 
+def drops_of(hub, day, t=None):
+    """시장국면이 하락 기준 10, 12, 15%마다 내는 답 한 줄(regime/verdict.json의 drops를 옮길 뿐 다시 셈하지 않음).
+    결정하는 자리가 읽는 재료(.md)에만 싣는다. 자리마다의 요청(core_material)에는 넣지 않아 의견이 이 답에 끌려가지 않는다."""
+    v = load(os.path.join(hub, 'regime', 'verdict.json'), {}) or {}
+    rows = (v.get('drops') or {}).get('rows') or []
+    if not v.get('usable') or not rows:
+        return '없음(시장국면 결과에 기준별 답이 없음)'
+    if str(v.get('asof') or '9999') > day.isoformat() or not out_by(v.get('made'), judged_at(hub, day, t or now())[0]):
+        return '미확인(판단 시각 뒤에 나온 결과)'      # 지난 날을 다시 묶을 때 뒤에 나온 답을 읽지 않는다
+    say = {'buy': '새로 사도 됨', 'wait': '기다림', 'avoid': '새로 사지 않음'}
+    split = ('이름과 새 돈의 답이 모두 갈림' if v['drops'].get('split_entry') else '이름만 갈리고 새 돈의 답은 같음') if v['drops'].get('split') else '이름은 같고 새 돈의 답만 갈림' if v['drops'].get('split_entry') else '셋이 같음'
+    return f"{v['asof']} 종가, 하락 기준 " + ' · '.join(f"{x['pct']}% → {x['label']}({say.get(x['entry'], x['entry'])})" for x in rows) + f'. {split}'
+
+
 def dossier(hub, day, t=None, dry=False, L=None):
     t = t or now()
     P, LG = _mods(hub)
@@ -887,6 +901,10 @@ def dossier(hub, day, t=None, dry=False, L=None):
         D['실적 참고'] = ref_of(hub, day, D.get('펀더'))
     except Exception as e:  # noqa: BLE001
         D['실적 참고'] = f'없음({type(e).__name__})'
+    try:
+        D['시장국면 기준별 답'] = drops_of(hub, d0, t)
+    except Exception as e:  # noqa: BLE001
+        D['시장국면 기준별 답'] = f'없음({type(e).__name__})'
     D['빈칸'] = blanks(D)
     if dry:
         print(json.dumps(D, ensure_ascii=False, indent=1)[:3000])
@@ -935,6 +953,8 @@ def dossier_md(D):
                 L.append(f'- {kk}: {_j(vv)[:400]}')
         else:
             L.append(f'- {v}')
+    if D.get('시장국면 기준별 답'):
+        L.append(f"\n## 시장국면 기준별 답(대세를 정한 뒤에 본다. 근거로 세지 않는다)\n- {D['시장국면 기준별 답']}")
     b = D.get('장기기억')
     L.append('\n## 장기기억 — 세상을 보는 틀(참고. 근거로 세지 않는다)')
     if isinstance(b, dict):

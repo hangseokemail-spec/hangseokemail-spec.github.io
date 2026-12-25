@@ -302,6 +302,26 @@ with tempfile.TemporaryDirectory() as h:
     assert S.regime_edge(h) == {'hold': '반등 중 · 판단 보류', 'up': '추세 상승'} and '"pick":"hold|up"' in S.edge_text(h)
     put(h, 'regime/verdict.json', {**v, 'alternatives': v['alternatives'][:1]})
     assert S.edge_text(h) == ''                                          # 답이 갈리지 않는 날은 묻지 않는다
+
+# ── 하락 기준 10, 12, 15%마다의 답을 회의 자료에 한 줄로(12/25)
+with tempfile.TemporaryDirectory() as h:
+    row = lambda n, k, name, e: {'pct': n, 'id': k, 'label': name, 'entry': e}
+    d, at = dt.date(2026, 12, 24), dt.datetime(2026, 12, 25, 12, 30, tzinfo=S.KST)
+    v = {'usable': True, 'asof': '2026-12-24', 'made': '2026-12-25T12:09:48+09:00', 'verdict': 'hold', 'drops': {'split': True, 'split_entry': True, 'rows': [
+        row(10, 'hold', '반등 중 · 판단 보류', 'wait'), row(12, 'up', '추세 상승', 'buy'), row(15, 'up', '추세 상승', 'buy')]}}
+    assert S.drops_of(h, d, at).startswith('없음(')                       # 결과 파일이 없어도 자료는 묶인다
+    put(h, 'regime/verdict.json', v)
+    got = S.drops_of(h, d, at)
+    assert '10% → 반등 중 · 판단 보류(기다림) · 12% → 추세 상승(새로 사도 됨) · 15% → 추세 상승(새로 사도 됨)' in got and got.endswith('모두 갈림'), got
+    assert S.drops_of(h, d, at.replace(hour=11)).startswith('미확인')     # 판단 시각 뒤에 만든 답은 읽지 않는다
+    assert S.drops_of(h, dt.date(2026, 12, 23), at).startswith('미확인')  # 그날 뒤 종가의 답도 읽지 않는다
+    D = {'day': '2026-12-24', 'moves': {}, '시장국면 기준별 답': got}
+    assert S.dossier_md(D).count(got) == 1 and got not in S.material(D)   # 결정하는 자리의 자료에만 싣고 자리마다의 요청에는 넣지 않는다
+    same = [row(n, 'up', '추세 상승', 'buy') for n in (10, 12, 15)]
+    put(h, 'regime/verdict.json', {**v, 'drops': {'split': False, 'split_entry': False, 'rows': same}})
+    assert S.drops_of(h, d, at).endswith('셋이 같음')
+    put(h, 'regime/verdict.json', {**v, 'drops': None})
+    assert S.drops_of(h, d, at).startswith('없음(')
     put(h, 'core/stance/current.json', good)
     for e, n in ((None, 0), ({'pick': 'up', 'conf': 55, 'why': '근거'}, 0), ({'pick': '상승', 'conf': 55, 'why': '근거'}, 1)):
         put(h, 'core/stance/log/2026-12-17.json', {**good, **({'regime_edge': e} if e else {})})
