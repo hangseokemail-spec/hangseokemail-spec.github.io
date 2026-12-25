@@ -3,6 +3,7 @@ import json, os, sys, tempfile
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), 'engine'))
 import heard as E, reguide as G
 lane, N = E.lane, E.N
+lane.matched = lambda *a: True      # 원문과 맞춘 기록은 공용 길의 시험이 본다
 G.ON = True      # 꺼 둔 길도 시험은 한다
 NOW, DAY = '2026-12-25T12:00:00+09:00', '2026-12-23'
 
@@ -120,5 +121,7 @@ h, L = hub(); send(L, item(1), item(2)); go(h, L, AI()); assert sum(1 for _ in o
 h, L = hub(); send(L, item(1, day='2026-11-01')); go(h, L, AI()); assert json.loads(open(L + '/fund/heard/score.jsonl').readline())['skip'] == '지난 소식'
 # 13. 지난 소식 넣기: 당사자 주소가 아니면 공식으로 치지 않고, 기사 하나는 한 곳으로만 센다
 f = dict(t='AAA', what='회사가 공장 하나를 닫는다고 발표했다.', day=DAY, part='이익률', dir='작아짐', why='이익률이 달라지는지', press=[])
-L = hub()[1]; put(L + '/fund/heard/back/out-1.json', dict(facts=[f | dict(official=dict(who='글', url='https://example.org/post')), f | dict(press=[dict(name='Reuters, Bloomberg', url='https://x.com/a')]), f | dict(press=[dict(name='로이터', url='https://www.reuters.com/a'), dict(name='CNBC', url='https://www.cnbc.com/a')]), f | dict(official=dict(who='SEC', url='https://www.sec.gov/a'))])); assert [(y['id'], y['seen']) for y in E.back(L, NOW)] == [('back:1-2', '기사 원문'), ('back:1-3', '공시')]
+L = hub()[1]; put(L + '/fund/heard/back/out-1.json', dict(facts=[f | dict(official=dict(who='글', url='https://example.org/post')), f | dict(press=[dict(name='Reuters, Bloomberg', url='https://x.com/a')]), f | dict(press=[dict(name='로이터', url='https://www.reuters.com/a'), dict(name='CNBC', url='https://www.cnbc.com/a')]), f | dict(official=dict(who='SEC', url='https://www.sec.gov/Archives/a'))])); assert [(y['id'], y['seen']) for y in E.back(L, NOW)] == [('back:1-2', '기사 원문'), ('back:1-3', '공시')]
+h, L = hub(); f['official'] = dict(who='SEC', url='https://www.sec.gov/Archives/a'); put(L + '/fund/heard/back/out-1.json', dict(facts=[f | dict(what='회사가 공장 3곳을 닫는다고 발표했다.'), f | dict(what='회사가 공장 9곳을 닫는다고 발표했다.')])); E.back(L, NOW, True)
+E.check.page = lambda u, ua: (u, 'The company will close 3 plants. ' * 20); lane.put(L, 'news', [], NOW); o = go(h, L, AI()); assert [r['id'] for r in o['rows']['AAA']] == ['fundback/back:1-0']      # 원문에 있는 숫자일 때만 쓴다
 print('맞음')
