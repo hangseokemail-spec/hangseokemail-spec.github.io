@@ -840,11 +840,16 @@ def when(v):
         return None
 
 
+def spots(src):
+    """답 파일이 있을 수 있는 자리 — 처리한 뒤 done으로 옮겨진 것도."""
+    return [src, src.replace('.json', '.md'), src.replace('/inbox/', '/inbox/done/')]
+
+
 def _seat(L, hub, who, src, rid, asked, end, held):
     """답 파일 하나를 읽어 참석인지 정한다."""
     base = hub if src.startswith('core/') else L
     raw = None
-    for cand in (src, src.replace('.json', '.md'), src.replace('/inbox/', '/inbox/done/')):
+    for cand in spots(src):
         fp = os.path.join(base, cand)
         if cand and os.path.exists(fp):
             raw = open(fp, encoding='utf-8').read()
@@ -917,7 +922,7 @@ def collect(L, hub, key, until=None):
         if os.path.exists(p):
             o = B.load(p, {}) or {}
             o = o if isinstance(o, dict) else {}
-            still = any(c and os.path.exists(os.path.join(hub if x.startswith('core/') else L, c)) for x, _ in ways for c in (x, x.replace('.json', '.md')))
+            still = any(c and os.path.exists(os.path.join(hub if x.startswith('core/') else L, c)) for x, _ in ways for c in spots(x))
             if not src or o.get('src') in [x for x, _ in ways] and not still:   # 원본이 남아 있으면 늘 원본으로 다시 판정, 새 회의로 다시 물었으면 앞 의견은 안 씀
                 got[who] = {'who': who, 'name': name, 'role': role, **o}
                 continue
@@ -1719,6 +1724,10 @@ def selftest_must():
                        ({**g, 'council_ports': [{'port': '공격', 'stance': '유지'}]}, '불참'), ({**g, 'council_ports': [{**say[0], 'stance': '교체', 'out': ['OLD']}]}, '불참')):
         B.write(os.path.join(hub, 'core/grok/inbox/done/2026-12-12.json'), body, mode=0o644)
         assert collect(L, hub, K)['grok']['state'] == want, want
+    B.write(os.path.join(hub, 'core/grok/inbox/done/2026-12-12.json'), {**g, 'council_ports': say}, mode=0o644)
+    wj(d + 'seat_grok.json', {'state': '불참', 'src': 'core/grok/inbox/2026-12-12.json'})
+    assert collect(L, hub, K)['grok']['state'] == '참석', 'done으로 옮겨진 답도 다시 읽음'
+    os.remove(os.path.join(L, d, 'seat_grok.json'))
     assert collect(L, hub, K)['pickle']['state'] == '불참'
     # 네온만 늦으면 두 시간, 실패가 적혔으면 바로
     L3 = tempfile.mkdtemp()
