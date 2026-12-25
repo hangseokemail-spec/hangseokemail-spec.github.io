@@ -434,13 +434,13 @@ function warn() {
 const COL = [['자료', n => n.kind === 'mat'], ['앱의 분석', n => n.kind === 'app' && n.stage === 0], ['시장 방향', n => n.stage === 1], ['고르기', n => n.stage === 2], ['계좌', n => n.stage === 3], ['채점과 기억', n => n.kind === 'sys']];
 function tile(n) {
   const s = stOf(n.id), x = hs9[n.id] || {}, c = D.holes.filter(h => h.to === n.id).length;
-  const sub = [x.day && `${mdS(x.day)} 자료`, x.ran && (today(x.ran) ? kst(x.ran).slice(11, 16) : mdS(kst(x.ran)))].filter(Boolean).join(' · ');
+  const sub = [x.day && `${mdS(x.day)} 자료`, x.ran && (today(x.ran) ? kst(x.ran).slice(11, 16) : mdS(kst(x.ran))) + (x.day ? '' : ' 실행')].filter(Boolean).join(' · ');
   return `<button class="nt s-${{ '정상': 'ok', '늦음': 'late', '고장': 'bad' }[s] || 'un'}" data-nt="${n.id}" data-go2="${goOf(n.id)}"><b>${nm(n.id)}</b>${s === '정상' ? '' : `<strong>${s}</strong>`}<span>${sub || (s === '모름' ? '상태를 받지 못함' : '')}</span>${c ? `<i title="끊긴 곳">끊긴 곳 ${c}</i>` : ''}</button>`;
 }
 const live = () => $('#nav') && state.view === 'now' && state.app == null;
 function issue(x) {
   const aff = x.id === 'server' ? ['서버에서 도는 모든 금융 앱'] : (nn[x.id].weight?.all || []).map(nm), u = x.you;
-  return `<li class="is ${{ '급함': 'l1', '오늘': 'l2' }[x.lv] || 'l3'}" data-is="${x.id}"><p class="ih"><em>${esc(x.lv)}</em><button data-go2="${goOf(x.id)}">${nm(x.id)}</button>${x.since ? `<time>${ago(x.since)}</time>` : ''}</p><p class="iw">${esc(x.what)}</p>${x.why ? `<p>${esc(x.why)}</p>` : ''}${x.since ? `<p><b>언제부터</b> ${hm(x.since)}</p>` : ''}${x.held ? `<p><b>멈춘 판단</b> ${esc(x.held)}</p>` : ''}${aff.length ? `<p><b>영향</b> ${aff.length > 6 ? aff.slice(0, 5).join(', ') + ` 외 ${aff.length - 5}곳` : aff.join(', ')}</p>` : ''}${u ? `<p class="you"><b>석스님이 하실 일</b> ${esc(u.do)}${/^https:\/\//.test(u.url || '') ? ` <a href="${esc(u.url)}">바로 가기</a>` : ''}</p>` : `<p><b>고치는 곳</b> ${esc(x.by || '담당을 정하는 중')}. 하실 일은 없습니다.</p>`}</li>`;
+  return `<li class="is ${{ '급함': 'l1', '오늘': 'l2' }[x.lv] || 'l3'}" data-is="${x.id}"><p class="ih"><em>${esc(x.lv)}</em><button data-go2="${goOf(x.id)}">${nm(x.id)}</button>${x.since ? `<time>${ago(x.since)}</time>` : ''}</p><p class="iw">${esc(x.what)}</p>${x.why && x.why !== x.what ? `<p>${esc(x.why)}</p>` : ''}${x.since ? `<p><b>언제부터</b> ${hm(x.since)}</p>` : ''}${x.held ? `<p><b>멈춘 판단</b> ${esc(x.held)}</p>` : ''}${aff.length ? `<p><b>영향</b> ${aff.length > 6 ? aff.slice(0, 5).join(', ') + ` 외 ${aff.length - 5}곳` : aff.join(', ')}</p>` : ''}${u ? `<p class="you"><b>석스님이 하실 일</b> ${esc(u.do)}${/^https:\/\//.test(u.url || '') ? ` <a href="${esc(u.url)}">바로 가기</a>` : ''}</p>` : `<p><b>고치는 곳</b> ${esc(x.by || '담당을 정하는 중')}. 하실 일은 없습니다.</p>`}</li>`;
 }
 function nowView(box) {
   const main = IS.filter(x => x.lv !== '지켜봄'), low = IS.filter(x => x.lv === '지켜봄'), done = (fresh && hp.done || []).filter(x => nn[x.id] || x.id === 'server'), op = [...document.querySelectorAll('.ipan details[open]')].map(d => d.dataset.k);
