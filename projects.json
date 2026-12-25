@@ -86,8 +86,8 @@
       "note": "서아가 기획한 과학 교양지, 나만의 단골 책방, 읽은 책을 쌓는 독서기록장, 따라 하며 배우는 AI 잘 쓰는 법, AI 동료들이 함께 일하는 작업실.",
       "order": [
         "nova",
+        "reading",
         "dangol",
-        "book",
         "aimanual",
         "workroom"
       ]
@@ -658,7 +658,7 @@
       "desc": "번호대로 따라 하는 카드 49장과 AI를 쓰는 원칙, 프롬프트 350개, 매뉴얼을 한곳에 모은 앱",
       "group": "always",
       "tab": "library",
-      "shelf": "read",
+      "shelf": "tool",
       "url": "/ai-manual/",
       "accent": "#0b5cad",
       "source": {
@@ -908,13 +908,13 @@
       }
     },
     {
-      "id": "book",
+      "id": "reading",
       "name": "독서기록장",
       "kind": "아이용 독서 기록",
       "desc": "읽은 책을 쌓아 높이를 재고, 별점과 감상을 남기고, 다음 책을 추천받는 독서기록장",
       "group": "always",
       "tab": "library",
-      "shelf": "tool",
+      "shelf": "read",
       "url": "https://book.seoks.app/",
       "added": "2026-12-25",
       "accent": "#c9402f",
@@ -930,12 +930,15 @@
       },
       "tile": {
         "line": "읽은 만큼 쌓이는 책",
-        "img": "/icons/tile/book.webp",
-        "bg": "#f7e3b8",
+        "about": "읽은 만큼\n쌓이는 책",
+        "img": "/icons/tile/reading.webp",
+        "spine": "/icons/tile/reading-long.webp",
+        "bg": "#b5d5cf",
         "tone": "dark",
-        "find": "책탑 독서 감상문 책읽기",
-        "face": "gaegu",
-        "about": "읽은 만큼\n쌓이는 책"
+        "pos": "50% 10%",
+        "lock": true,
+        "hush": true,
+        "find": "책탑 독서 감상문 책읽기"
       }
     },
     {
