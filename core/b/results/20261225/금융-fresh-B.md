@@ -14,3 +14,6 @@
 - 16:45 log-tail 목록에 brain-gate-backtest-1225 더함(다른 스레드가 직접 올림, 오늘 결과 뒤 뺌 — 협의체 뒤 줄과 함께 정리)
 - 17:42 prices-swap-test: 서버 16:29~17:09 40분 제한에 끊김(결과는 클라우드에서 채움, 예비 시세 스레드) → once·once_until·priority 뺌, 매월 3일 회차 timeout 90분
 - 17:55 dangol-put(단골집 자료를 서버 자료 폴더로 복사, 매시 24분·파일 바뀔 때, own_clone map) — 단골집 스레드가 직접 넣음, 확인함. 작업표 고칠 때 빠뜨리지 않음
+- 19:3x 1번(a-takeover 「석스 금융 앱 정보 연계 점검」): core/agents/api_budget.json에 api_down(until 2027-01-01 00:00) 칸. 판정 core/agents/api_down.py. 서버 감시(signal_watch·Actions 예비 신호선)가 그동안 '- 실행: API' 일감도 B 즉시 회차를 깨우고, API 실행기(api_exec)는 잡지 않음(중복 없음). SEC·Finviz가 필요한 일감(TOP100-<티커>-새보고서·자산관리사-비공개보고서·본문 sec.gov/finviz)은 B를 깨우지 않고 '키 없음 — 집 PC Remote Control 길'. CHANNEL.md 0절 7번·22줄 다음 줄에 규칙(판단 일감은 아스트라 CLI 함께, 실제 주문 없음). until이 지나면 코드가 저절로 원래 길. a_forward.py는 이미 '실행: API' 일감을 B 편지함에 두므로 고칠 것 없음.
+- 19:3x 4번: keyhealth.json이 둘 다 ok였던 까닭 — 12/22 고침이 콘솔 월 상한('usage limit')을 '거부 아님'으로 보고 ok로 적었고, B 키는 07:50 검사 뒤(18:38쯤) 막혀 다음 검사(19:05) 전이었음. 이제 월 상한은 status 'blocked' + until(다음 달 1일)로 적고(휴대폰 알림은 안 감 — 다시 발급할 일 아님), 노선도 신선도(fresh_map) issues에 두 키가 다 막혔거나 api_down이 살아 있으면 '서버 AI 키 막힘'(lv 오늘) 한 줄.
+- 시험: core/agents/api_down.py selftest, core/runner/test_keyhealth.py(새), core/runner/test_signal_watch.py, core/b/a_forward.py selftest 통과.
