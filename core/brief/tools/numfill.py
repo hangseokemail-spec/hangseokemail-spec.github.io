@@ -465,7 +465,7 @@ def resolve_radar(body, asof=None, path=None, wide=None):
             return None, f'레이더 값 {head}.eps는 달러가 아닌 보고 통화 — 쓰지 않음'
     b = it.get(box) if isinstance(it.get(box), dict) else {}
     if box == 'reaction' and asof:   # 발표 뒤의 주가는 그날이 지나야 쓴다(11/17 판에 11/18의 등락이 채워지던 틈)
-        d1 = b.get('d1_date') or _later(it.get('call_date'), 1)   # 첫날 날짜가 없는 카드는 발표 다음 거래일로 본다
+        d1 = b.get('d1_date')                                     # 첫날 날짜가 없으면 휴장일을 모르므로 쓰지 않는다
         seen = d1 if field != 'd5' else _later(d1, 5)             # 다섯째 거래일 = 첫날 뒤 네 거래일 + 휴장 하루 여유
         if not isinstance(seen, str) or seen > asof:
             return None, f'레이더 값 {head}.{field}는 {seen or "날짜 모름"}의 주가 — 기준일 {asof}에는 아직 없던 값이라 쓰지 않음'
@@ -925,12 +925,14 @@ def selftest():
     assert bare_numbers('금리가 0.25%p 내렸고 3만 명이 늘었다, 4.5') == ['0.25%p', '3만', '4.5']
     rp = os.path.join(tmp, 'handoff.json')
     json.dump({'items': [{'t': 'MU', 'ko': '마이크론', 'call_date': '2026-12-17', 'period': 'FY2027 1분기',
-                          'numbers': {'revenue': 63613.0, 'rev_yoy': 366.3, 'gm': 86.7, 'period_end': '2026-12-03'}, 'reaction': {'d1': -6.2}}]}, open(rp, 'w'))
+                          'numbers': {'revenue': 63613.0, 'rev_yoy': 366.3, 'gm': 86.7, 'period_end': '2026-12-03'}, 'reaction': {'d1': -6.2, 'd1_date': '2026-12-18'}}]}, open(rp, 'w'))
     rn, re_ = resolve_radar('radar:MU|rev_yoy|pct1', '2026-12-19', rp)
     assert not re_ and rn['d'] == '+366.3%' and rn['asof'] == '2026-12-03' and '마이크론' in rn['src'], (rn, re_)
     assert resolve_radar('radar:MU|revenue|num0', '2026-12-19', rp)[0]['d'] == '63,613'
     assert resolve_radar('radar:MU|d1|pct1', '2026-12-19', rp)[0]['asof'] == '2026-12-17'
     assert resolve_radar('radar:MU|d1|pct1', '2026-12-17', rp)[0] is None and resolve_radar('radar:MU|gm|pct1', '2026-12-17', rp)[0]   # 발표 날 판에 다음 날 주가를 싣지 않는다
+    json.dump({'items': [{'t': 'MU', 'call_date': '2026-12-24', 'reaction': {'d1': -6.2}}]}, open(rp + 'nd', 'w'))
+    assert '날짜 모름' in resolve_radar('radar:MU|d1|pct1', '2026-12-25', rp + 'nd')[1]      # 첫날 날짜가 없으면 휴장일을 첫 거래일로 세지 않고 거절
     assert '뒤' in resolve_radar('radar:MU|gm|pct1', '2026-12-10', rp)[1]          # 미래 값 거절
     assert resolve_radar('radar:MU|bogus|pct1', None, rp)[1] and resolve_radar('radar:ZZ|gm|pct1', None, rp)[1]
     assert resolve_radar('radar:MU|gm|pct1|x', None, rp)[1]                         # 칸 넷 이상 거절

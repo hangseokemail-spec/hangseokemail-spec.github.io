@@ -89,6 +89,16 @@ class Public(unittest.TestCase):
             T.append(os.path.join(L, 'future/public.jsonl'), [{'key': 'broken'}, {**r, 'key': 'p', 'root': '공개 원천'}])
             self.assertEqual((one()['n'], one()['cut']), (3, 3))
 
+    def test_odd_input(self):
+        self.assertEqual((P.clean('adoption &gt; 20%'), P.clean('Fee &lt; 1% for <b>agentic</b> checkout <a href="x')), ('adoption > 20%', 'Fee < 1% for agentic checkout'))
+        self.assertNotEqual(P.same('https://x/#/a/17'), P.same('https://x/#/a/18'))
+        self.assertEqual(P.same('https://x/a#comments'), P.same('https://x/a'))
+        with self.assertRaises(ValueError):     # 오류와 빈 목록이 함께 온 답은 0건이 아니다
+            P.jget('u', lambda u: b'{"error": "maintenance", "studies": []}')
+        s = {'id': 't', 'name': 't', 'kind': 'rss', 'url': 'https://x', 'pieces': ['mrd'], 'direct': True}
+        items = ''.join(f'<item><title>t{i}</title><link>{u}</link><pubDate>2026-12-20</pubDate></item>' for i, u in enumerate(('https://x/1', 'HTTPS://x/2', 'https://[bad')))
+        self.assertEqual(len(run([s], f'<rss>{items}</rss>'.encode())[0]), 2)
+
     def test_eurostat(self):
         s = {'id': 'e', 'name': '공장', 'kind': 'eurostat', 'url': 'https://e', 'pieces': ['factory-eye']}
         d = {'id': ['geo', 'time'], 'size': [1, 2], 'updated': '2026-12-10T23:00:00+0100', 'value': {'0': 2.74, '1': 3.14}, 'dimension': {'time': {'category': {'index': {'2024': 0, '2025': 1}}}}}

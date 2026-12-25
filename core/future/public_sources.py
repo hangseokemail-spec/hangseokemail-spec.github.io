@@ -26,8 +26,13 @@ def conf():
         return json.load(f)
 
 
+# 태그만 지운다. '20% 초과'를 적은 > 20%나 < 1%의 비교 기호는 남긴다. 둘째 줄은 글이 태그 중간에서 잘린 것
+TAG = re.compile(r'''</?[a-zA-Z][^<>]*>|<![^<>]*(?:>|$)
+    |</?[a-zA-Z][\w:-]*(?:\s+[\w:-]+\s*=[^<>]*)?$''', re.X)
+
+
 def clean(s):
-    return re.sub(r'\s+', ' ', re.sub(r'<[^>]*(>|$)|[<>]', ' ', html.unescape(html.unescape(s or '')))).strip()
+    return re.sub(r'\s+', ' ', TAG.sub(' ', html.unescape(html.unescape(s or '')))).strip()
 
 
 def day_of(s):
@@ -60,7 +65,11 @@ def _day(s):
 
 
 def jget(url, get):
-    return json.loads(get(url).decode('utf-8-sig'))
+    d = json.loads(get(url).decode('utf-8-sig'))
+    bad = isinstance(d, dict) and (d.get('error') or d.get('errors'))
+    if bad:     # 오류와 빈 목록이 함께 오기도 한다. 0건으로 읽지 않는다
+        raise ValueError(f'원천이 오류를 냄: {bad}'[:120])
+    return d
 
 
 def listing(d, k):
@@ -71,10 +80,10 @@ def listing(d, k):
 
 
 def same(url):
-    """같은 글을 가리는 이름. 꼬리표(utm), 끝의 /, http와 https 차이는 보지 않는다."""
+    """같은 글을 가리는 이름. 꼬리표(utm), 끝의 /, http와 https 차이는 보지 않는다. # 뒤가 화면 주소(#/, #!)면 다른 글이다."""
     u = up.urlsplit(url)
     q = up.urlencode([(k, v) for k, v in up.parse_qsl(u.query, keep_blank_values=True) if not k.lower().startswith('utm_')])
-    return f"{u.netloc.lower()}{u.path.rstrip('/')}" + (f'?{q}' if q else '')
+    return f"{u.netloc.lower()}{u.path.rstrip('/')}" + (f'?{q}' if q else '') + (f'#{u.fragment}' if u.fragment[:1] in ('/', '!') else '')
 
 
 def _tag(e):
@@ -93,8 +102,12 @@ def rss(s, since, get):
             g.setdefault(t, c.get('href') if t == 'link' and c.get('href') else ''.join(c.itertext()))
         url = (g.get('link') or g.get('id') or '').strip()
         d = day_of(g.get('pubDate') or g.get('published') or g.get('date') or g.get('updated'))
-        if url.startswith(('http://', 'https://')):
-            yield same(url), d, clean(g.get('title')), clean(g.get('description') or g.get('summary') or g.get('content') or g.get('encoded')), url, []
+        try:
+            key = same(url)
+        except ValueError:     # 잘못된 주소 하나가 나머지 글을 막지 않게
+            continue
+        if url.lower().startswith(('http://', 'https://')):
+            yield key, d, clean(g.get('title')), clean(g.get('description') or g.get('summary') or g.get('content') or g.get('encoded')), url, []
 
 
 def arxiv(s, since, get):

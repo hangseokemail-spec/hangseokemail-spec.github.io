@@ -51,7 +51,7 @@ def row(it, day):
     if not isinstance(it.get('t'), str) or not it['t'] or not isinstance(it.get('call_date'), str) or n is None or n < 0:
         return None
     nums = it.get('numbers') if isinstance(it.get('numbers'), dict) else {}
-    out = {'t': it['t'], 'ko': it.get('ko') if isinstance(it.get('ko'), str) else None, '발표일': it['call_date'], '때': '지난 분기' if n > OLD else '최근 분기', '분기': it.get('period') if isinstance(it.get('period'), str) else None,
+    out = {'t': it['t'], 'ko': it.get('ko') if isinstance(it.get('ko'), str) else None, '발표일': dt.date.fromisoformat(it['call_date'][:10]).isoformat(), '때': '지난 분기' if n > OLD else '최근 분기', '분기': it.get('period') if isinstance(it.get('period'), str) else None,
            '숫자': {ko: nums[k] for k, ko, _ in NUM if isinstance(nums.get(k), (int, float)) and not isinstance(nums[k], bool) and math.isfinite(nums[k])},
            '달라진 점': [c['text'] for c in listed(it, 'changed') if isinstance(c.get('text'), str) and c['text']][:2],
            '회사 전망': [f"{g['item']} {g['value']}" for g in listed(it, 'guide') if g.get('item') and g.get('value')][:2]}
@@ -82,8 +82,10 @@ def rows(hub, day, skip=()):
 def block(hub, day, skip=()):
     """대세 협의체 재료의 '실적 참고' 칸."""
     rs = rows(hub, day, skip)
-    if not rs and rows(hub, day) in (None, []):     # 못 읽었거나 쓸 회사가 하나도 없음 — '0곳'으로 넘기지 않는다
-        return '없음(radar/latest.json 못 읽음)'
+    if not rs:     # 못 읽었거나 쓸 회사가 하나도 없으면 '0곳'으로 넘기지 않는다
+        every = rows(hub, day)
+        if not every:
+            return '없음(radar/latest.json 못 읽음)' if every is None else f'없음({day}까지 발표한 회사가 없음)'
     return {'읽는 법': HOW, '회사 수': len(rs), '지난 분기 회사 수': sum(r['때'] == '지난 분기' for r in rs), '회사': rs}
 
 

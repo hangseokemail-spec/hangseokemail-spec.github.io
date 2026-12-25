@@ -74,6 +74,19 @@ class Trace(unittest.TestCase):
         self.assertEqual(T.share(rs[::-1])[0], got)                                      # 적힌 차례가 바뀌어도 같다
         self.assertEqual(T.share([]), ([], 0))
 
+    def test_week_stays(self):
+        # 하루 몫은 글의 날짜마다 한 번. 나중에 받은 글이 지난주 수를 바꾸지 않는다
+        L = self.ledger()
+        r = lambda i, day, added, piece='mrd': {'key': f'k{i}', 'piece': piece, 'day': day, 'root': '공개 원천', 'added': added, 'text': 'x', 'src': 's', 'nums': [], 'url': 'u'}
+        p = os.path.join(L, 'future/public.jsonl')
+        os.makedirs(os.path.dirname(p), exist_ok=True)
+        T.append(p, [r(i, '2026-12-19', '2026-12-19') for i in range(3)] + [r(i, '2026-12-19', '2026-12-20') for i in range(3, 6)])
+        at = lambda d: next((x['n'], x['cut']) for x in T.week(L, d)['pieces'] if x['id'] == 'mrd')
+        a = at(dt.date(2026, 12, 19)), at(dt.date(2026, 12, 26))
+        self.assertEqual(a, ((3, 0), (0, 3)))
+        T.append(p, [r(9, '2026-12-19', '2026-12-27')])
+        self.assertEqual((at(dt.date(2026, 12, 19)), at(dt.date(2026, 12, 26))), a)
+
     def test_public_kept_apart(self):
         L = self.ledger()
         T.collect(L, '2026-12-20', D)

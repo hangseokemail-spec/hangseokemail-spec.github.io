@@ -40,6 +40,9 @@ with tempfile.TemporaryDirectory() as h:
     rs = R.rows(h, '2026-12-25')
     assert [(r['t'], r['발표일']) for r in rs] == [('A', '2026-12-20'), ('D', '2026-12-03'), ('C', '2026-12-02')], rs
     assert rs[1]['달라진 점'] == ['늘었다'] and 'nan' not in ''.join(map(R.line, rs))
+    json.dump({'items': [item('A', '20261201'), item('A', '2026-12-20')]}, open(p, 'w'))
+    assert [r['발표일'] for r in R.rows(h, '2026-12-25')] == ['2026-12-20']      # 날짜 적는 모양이 달라도 새 발표가 이긴다
+    assert '발표한 회사가 없음' in R.block(h, '2026-11-01')
     json.dump({'items': []}, open(p, 'w'))
     assert '없음' in R.block(h, '2026-12-25')
 print('test_radar_ref ok')
