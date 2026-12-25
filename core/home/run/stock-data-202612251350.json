@@ -5,5 +5,9 @@
  "changed": [
   "hangseokemail-spec.github.io@main:stock/tools/**,stock/data/extra_tickers.txt"
  ],
- "at": "2026-12-25T13:50:42+09:00"
+ "at": "2026-12-25T13:50:42+09:00",
+ "home_failed": "RuntimeError: 올리기 실패: hint: have locally. This is usually caused by another repository pushing to\nhint: the same ref. If you want to integrate the remote changes, use\nhint: 'git pull' before pushing again.\nhint: See the 'Note about fast-forwards' in 'git push --help' for details. | done ok=1648 (증분 1647, 전체 1) fail=0 changed=2\nTR check worst: [('FX_USDKRW', 0.0)]\nUS: 받음 6, 바뀜 0, 자료 없음 6 ['ARM', 'ASML', 'BABA', 'CCJ', 'NVO', 'TSM']",
+ "where": "home-desktop-knu9eat",
+ "start": "2026-12-25T13:51:29+09:00",
+ "sec": 330
 }
