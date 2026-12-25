@@ -347,3 +347,8 @@
 {"rel": "core/signal/hq/inbox/20261225-1115-b-결과.md", "at": "2026-12-25T11:21:24+09:00", "app": "hq", "status": "fired", "http": 200}
 {"rel": "core/signal/hq/inbox/20261225-1140-b-결과.md", "at": "2026-12-25T11:45:42+09:00", "app": "hq", "status": "fired", "http": 200}
 {"rel": "core/b/inbox/20261225-1137-A한도-command-pickup.md", "at": "2026-12-25T11:45:42+09:00", "app": "b", "status": "fired", "http": 200}
+{"rel": "core/signal/hq/inbox/20261225-1119-b-결과.md", "at": "2026-12-25T11:58:25+09:00", "app": "hq", "status": "fired", "http": 200}
+{"rel": "core/signal/hq/inbox/20261225-1148-b-결과.md", "at": "2026-12-25T11:58:25+09:00", "app": "hq", "status": "fired", "http": 200}
+{"rel": "core/b/inbox/20261225-1146-금융-밀린리포트-1.md", "at": "2026-12-25T11:58:25+09:00", "app": "b", "status": "fired", "http": 200}
+{"rel": "core/b/inbox/20261225-1146-금융-밀린리포트-2.md", "at": "2026-12-25T11:58:25+09:00", "app": "b", "status": "fired", "http": 200}
+{"rel": "core/b/inbox/20261225-1146-금융-밀린리포트-3.md", "at": "2026-12-25T11:58:25+09:00", "app": "b", "status": "fired", "http": 200}

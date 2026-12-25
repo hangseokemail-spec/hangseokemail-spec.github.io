@@ -8,7 +8,7 @@ import lane as N
 NOW = '2026-12-25T11:00:00+09:00'
 X = {'id': 'r:1', 'about': '회사', 'on': ['AAA'], 'kind': '리포트', 'line': '2027년 매출이 20% 늘어 120억 달러가 된다고 봤다.', 'why': '성장 추정과 견줄 것', 'dir': '좋음', 'sure': '의견', 'day': '2026-12-24', 'seen': '리포트 원문', 'part': '성장',
      'nums': [{'what': '매출', 'v': 120, 'u': '억 달러', 'period': 'FY2027'}], 'roots': 1, 'src': [{'name': '가 증권', 'ref': 'reports/cards/x.json'}]}
-NEWS = {**X, 'id': 'n:1', 'kind': '소식', 'sure': '확인', 'seen': '공시', 'open': True}
+NEWS = {**X, 'id': 'n:1', 'kind': '소식', 'sure': '확인', 'seen': '공시', 'open': True, 'src': [{'name': 'SEC', 'url': 'https://www.sec.gov/Archives/1'}]}
 
 
 def ledger():
@@ -20,7 +20,7 @@ def ledger():
 def put(L, frm, new, now=NOW, *a):
     """news.py 소식은 원문과 맞춘 기록이 먼저 있어야 한다"""
     if frm == 'news':
-        N.write(f'{L}/share/check.json', {'items': {x['id']: {'ok': True, **{k: x[k] for k in ('line', 'sure', 'seen', 'open')}} for x in new if not x.get('off')}})
+        N.write(f'{L}/share/check.json', {'rules': N.CHECK, 'items': {x['id']: {'ok': True, **{k: x.get(k) for k in N.SAME}} for x in new if not x.get('off')}})
     return N.put(L, frm, new, now, *a)
 
 
@@ -28,13 +28,43 @@ def test_senders():
     """등록된 이름만, 확인된 소식은 원문과 맞춘 기록이 있을 때만"""
     L = ledger()
     put(L, 'news', [NEWS])
-    for f, x in (('../../leak', X), ('아무개', X), ('news', {**NEWS, 'line': '맞춰 보지 않은 다른 문장을 보낸다.'}), ('news', {**NEWS, 'id': 'n:9'}), ('reports', NEWS), ('news', {**NEWS, 'seen': '리포트 원문'})):
+    for f, x in (('../../leak', X), ('아무개', X), ('news', {**NEWS, 'line': '맞춰 보지 않은 다른 문장을 보낸다.'}), ('news', {**NEWS, 'id': 'n:9'}), ('reports', NEWS), ('news', {**NEWS, 'dir': '나쁨'}), ('news', {**NEWS, 'on': ['BBB']}), ('reports', {**X, 'kind': '변화', 'about': '업종', 'open': True}), ('news', {**NEWS, 'seen': '리포트 원문'})):
         try:
             N.put(L, f, [x], NOW)
         except ValueError:
             continue
         raise AssertionError((f, x))
     assert N.put(L, 'news', [{**NEWS, 'id': 'n:2', 'sure': '보도', 'open': False}], NOW) == (1, 0)
+
+
+def test_stale():
+    """보낸 뒤 취소됐거나 새 판이 온 소식은 거두기 전이라도 받지 않는다"""
+    L = ledger()
+    put(L, 'news', [NEWS])
+    for s, n in (({'rev': None}, 1), ({'rev': 2}, 0), ({'rev': None, 'cancel': True}, 0)):
+        N.write(f'{L}/share/news.json', {'stories': [{'id': 'n:1', **s}]})
+        assert len(N.take(L, 'fund', NOW)) == n, s
+
+
+def test_together():
+    """여러 작업이 함께 보내도 하나도 잃지 않는다. 윈도에서 쓰는 잠금도 흉내 내 같은 길로 확인한다"""
+    import subprocess
+    import sys
+    import types
+    L = ledger()
+    one = "import sys, test_lane as T; [T.N.put(sys.argv[1], 'reports', [{**T.X, 'id': f'r:{sys.argv[2]}-{i}'}], T.NOW) for i in range(5)]"
+    ps = [subprocess.Popen([sys.executable, '-c', one, L, str(k)], cwd=N.HERE, stdout=subprocess.DEVNULL) for k in range(4)]
+    assert all(p.wait() == 0 for p in ps) and len(N.items(L)) == 20
+    log, real = [], N.fcntl
+    sys.modules['msvcrt'] = types.SimpleNamespace(LK_NBLCK=1, LK_UNLCK=0, locking=lambda f, how, n: log.append(how))
+    N.fcntl = None
+    try:
+        with N.lock(L):
+            assert log == [1]
+        assert log == [1, 0]
+    finally:
+        N.fcntl = real
+        del sys.modules['msvcrt']
 
 
 def test_shape():
@@ -129,7 +159,8 @@ def test_table():
     assert (row()['used'], row()['put']) == (0, 0)                  # 앞 판을 반영한 것은 새 판의 반영이 아니다
 
 
-for k, f in list(globals().items()):
-    if k.startswith('test_'):
-        f()
-        print('통과', k)
+if __name__ == '__main__':
+    for k, f in list(globals().items()):
+        if k.startswith('test_'):
+            f()
+            print('통과', k)

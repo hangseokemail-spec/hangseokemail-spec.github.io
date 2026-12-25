@@ -162,6 +162,9 @@ def test_passed():
     assert C.passed(a, LINE, BODY)
     for x in ({**a, 'quotes': []}, {**a, 'quotes': ['Alpha Corp said it doubled the outlook to $12 billion from $10 billion.']}, {**a, 'quotes': ['More text about the company and its products']}, {**a, 'when': False}, {**a, 'sure': None}, {**a, 'quotes': 'x'}):
         assert not C.passed(x, LINE, BODY), x
+    down = 'Alpha Corp sales fell and the change was -12% in the year.'
+    for x in ({**a, 'quotes': [down.replace('-12', '+12')]},):
+        assert not C.passed(x, '에이사 매출 변화가 +12%였다.', down), x
 
 
 def test_exam():
@@ -250,6 +253,11 @@ def test_url():
     for u in ('http://127.0.0.1/a', 'http://localhost/a', 'file:///etc/passwd', 'https://t.me/a', 'https://www.wsj.com/a', 'http://169.254.169.254/x', 'http://a.internal/x'):
         assert not C.fine(u), u
     assert C.fine('https://www.sec.gov/a')
+
+
+def test_clean():
+    for a, b in (('https://a.com/x?share_id=9&id=3&utm_source=t#top', 'https://a.com/x?id=3'), ('https://x.com/nvidia/status/1?s=20', 'https://x.com/nvidia/status/1'), ('https://u:p@a.com/x', 'https://a.com/x'), ('https://www.sec.gov/ix?doc=/Archives/edgar/data/1/a.htm', 'https://www.sec.gov/ix?doc=/Archives/edgar/data/1/a.htm')):
+        assert C.clean(a) == b, C.clean(a)
 
 
 def test_apply():

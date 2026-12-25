@@ -14,7 +14,7 @@ NOW = dt.datetime(2026, 12, 25, 12, tzinfo=K.KST)
 CARD = {'thesis': '가', 'date': '2026-12-22', 'broker': '하나증권', 'title': '비밀 제목', 'check': {'ok': True, 'imported': '2026-12-22'}, 'tickers': ['MU', 'ZZZ', 'NVDA'], 'us_take': [{'who': '마이크론(MU)'}],
         'nums': [{'id': 'n1', 'what': 'MU 기업용 SSD 비중', 'value': '75', 'unit': '%', 'period': '1분기', 'kind': 'actual', 'ko': '기업용 SSD가 낸드 매출의 약 75%를 차지했다.', 'verified': True},
                  {'id': 'n2', 'what': '목표주가', 'value': '1,000', 'ko': '목표주가는 1,000달러다.', 'kind': 'target', 'verified': True},
-                 {'id': 'n3', 'what': 'MU의 2분기 매출 전망', 'value': '680', 'ko': '회사는 2분기 매출을 680억달러로 내다봤다.', 'kind': 'target', 'verified': True},
+                 {'id': 'n3', 'what': 'MU의 2분기 매출 전망', 'value': '680', 'period': '2분기', 'ko': '회사는 2분기 매출을 680억달러로 내다봤다.', 'kind': 'target', 'verified': True},
                  {'id': 'n4', 'what': 'MU 점유율', 'value': '30', 'ko': '점유율은 30%다.', 'kind': 'actual', 'verified': False}]}
 OK = {'숫자': '예', '원문': '예', '날짜': '예', '새로움': '예', '이해관계': '모름'}
 
@@ -36,7 +36,8 @@ def test_judge():
     assert j(x(on='ZZZ')) is None and j(x(kind='소문')) is None and j(x(checks={})) is None
     assert not j(x(take=False))['take']
     assert '주제' in j(x(on=K.MARKET))['code'] and '가릴지' in j(x(on=K.MARKET, kind='전망', topic='신용'))['code']
-    assert j(x(on=K.MARKET, kind='전망', topic='신용', due='2027-03-31', measure='하이일드 스프레드'))['take']
+    assert j(x(on=K.MARKET, kind='전망', topic='신용', due='2027-03-31', measure='3월 말 하이일드 스프레드가 4% 이상인지'))['take']
+    assert '가릴지' in j(x(on=K.MARKET, kind='전망', topic='신용', due='2027-03-31', measure='경기 상황'))['code']
 
 
 def test_twist():
@@ -113,6 +114,19 @@ def test_event():
         assert K.TRADE.search(K.FLOW.sub(' ', no)), no
 
 
+def test_astra3():
+    """두 번째 점검의 나머지"""
+    two = K.once([K.judge(x(), CARD, ['MU'], ''), K.judge(x(line='기업용 SSD가 1분기 낸드 매출의 75%였다.'), CARD, ['MU'], ''), K.judge(x(on=K.MARKET, topic='기업 이익'), CARD, ['MU'], '')])
+    assert [y['take'] for y in two] == [True, False, True]
+    n = {'what': '증가율', 'unit': '%', 'period': '2026-11'}
+    assert K.number({**n, 'value': 0})['v'] == 0 and K.number({**n, 'value': '10~12'})['v'] == 11 and K.number({**n, 'value': None}) is None and K.number({**n, 'value': '-3'})['v'] == -3
+    assert K.same_month('2026년 11월', '2026-11') and not K.same_month('2026년 11월', '2026-10') and not K.same_month('2025년 11월', '2026-11') and K.same_month('2026년 3분기', '2026-09') and K.same_month('', '2026-11')
+    assert all(K.mark({**CARD, k: '고침'}) != K.mark(CARD) for k in ('risks', 'flow', 'title', 'why_now'))
+    assert not K.one_sided([], NOW, '/x') and K.sides([{'on': [K.MARKET], 'lean': '좋게', 'take': True, 'date': '2026-12-22', 'market': {'topic': '신용'}}], NOW, '/x') == {**{t: '없음' for t in K.TOPICS}, '신용': '좋게'}
+    c = {'tickers': ['AAPL', 'MSFT'], 'nums': []}
+    assert not K.moved({'on': 'AAPL'}, '서비스 매출이 늘었다.', [{'what': '서비스 매출', 'ko': '늘었다'}], c) and K.moved({'on': 'AAPL'}, '서비스 매출이 늘었다.', [{'what': 'MSFT 매출', 'ko': '늘었다'}], c)
+
+
 def test_until():
     with tempfile.TemporaryDirectory() as top:
         K.write(os.path.join(top, 'data/TSM.json'), {'meta': {'next_earn': '2027-01-14'}})
@@ -131,6 +145,8 @@ def test_sides():
 def test_tag():
     with tempfile.TemporaryDirectory() as hub:
         card = {**CARD, 'nums': [{**CARD['nums'][0], 'id': 'n1', 'kind': 'actual'}, {**CARD['nums'][0], 'id': 'n2', 'kind': 'estimate'}, {**CARD['nums'][0], 'id': 'n3', 'kind': 'actual'}]}
+        for n in card['nums']:
+            n['period'] = '2026년 11월'
         row = {'id': '20261222-aaaaaa-1', 'rev': 1, 'card': '20261222-aaaaaa', 'on': [K.MARKET], 'take': True, 'date': '2026-12-22', 'nums': ['n1', 'n2', 'n3']}
         x = {'series': 'fred:UNRATE', 'period': '2026-11'}
         n = []
@@ -196,6 +212,21 @@ def test_run():
         assert priv['cards']['20261222-aaaaaa']['fail'] == K.MAXTRY and len(priv['rows']) == 3, '못 물으면 앞의 줄을 지우지 않고, 세 번까지만 다시 묻는다'
         assert not priv['ok'] and '세 번' in priv['bad'] and all(p.get('off') for p in K.lane().items(L)), '카드가 바뀌었는데 다시 못 봤으면 옛 줄을 가리고, 실패를 정상으로 적지 않는다'
         assert K.todo(L, NOW + dt.timedelta(days=1), priv)[0], '이튿날 한 번 더 묻는다'
+        assert go()[-1] is False and (priv['cards']['20261222-aaaaaa'].update(at='2026-12-24T01:00:00+09:00') or put(L, 'share/reports.json', o=priv) or go()[-1] is True), '한 편도 못 물었으면 실패로 끝낸다'
+        answer, good = [], open(os.path.join(L, 'share/reports.json')).read()
+        go(NOW + dt.timedelta(days=1))
+        assert K.load(L, 'share/reports.json')['bad'], '이유 없는 빈 답은 없음으로 받지 않는다'
+        answer = [{'none': '회사 숫자가 없음'}]
+        go(NOW + dt.timedelta(days=2))
+        assert K.load(L, 'share/reports.json')['ok'] and not K.load(L, 'share/reports.json')['rows']
+        open(os.path.join(L, 'share/reports.json'), 'w').write(good)
+        os.rename(os.path.join(L, 'reports/cards'), os.path.join(L, 'reports/잠시'))
+        try:
+            go()
+            raise AssertionError('카드 폴더를 못 읽었는데 빈 화면을 올렸다')
+        except SystemExit:
+            assert open(os.path.join(L, 'share/reports.json')).read() == good
+        os.rename(os.path.join(L, 'reports/잠시'), os.path.join(L, 'reports/cards'))
         for broken in ('{"rows": [', '[]', 'false', '{}'):
             open(os.path.join(L, 'share/reports.json'), 'w').write(broken)
             try:
@@ -211,6 +242,7 @@ if __name__ == '__main__':
     test_astra()
     test_astra2()
     test_event()
+    test_astra3()
     test_until()
     test_sides()
     test_tag()

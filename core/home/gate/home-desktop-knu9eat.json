@@ -1,0 +1,14 @@
+{
+ "at": "2026-12-25T11:58:38+09:00",
+ "sha": "0dbb425f1eb1",
+ "by": "home-desktop-knu9eat",
+ "apps": [
+  "pb",
+  "fund",
+  "brief",
+  "map"
+ ],
+ "ok": false,
+ "why": "RuntimeError: playwright를 못 깖",
+ "lines": []
+}

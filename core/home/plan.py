@@ -132,6 +132,10 @@ def busy(job):
     return bool(job.get('watch')) and (job.get('min_gap_min') or 0) < 30 and not job.get('cron')
 
 
+def explicit_light(job):
+    return job.get('home_first') is True
+
+
 def decide(job, morning=()):
     """(PC 먼저인가, 서버에 남는 이유 또는 '')."""
     n = job['name']
@@ -157,6 +161,8 @@ def decide(job, morning=()):
         return False, '아침 발행 순서(server.morning.order)는 서버 한 곳에서 지킴'
     if set(job.get('env') or []) & set(AI_KEYS) and not job.get('heavy'):
         return False, 'AI 답을 기다리는 작업 — Claude 키·원문이 서버에 있고 계산은 몇 초라 옮겨도 빨라지지 않음'
+    if (job.get('mem_mb') or 0) < 100 and not job.get('heavy') and not explicit_light(job):
+        return False, '몇 분 안에 끝나는 가벼운 작업 — 넘김 표시·선점·끝 표시 커밋 셋이 허브 main을 붐비게 해 서버 커밋이 밀림(12/25 11:2x~50 노선도·감시 5번 연속 못 올림). 넘김 표시를 따로 갈래로 옮기면 PC 먼저'
     if (job.get('mem_mb') or 0) < 100 and not job.get('heavy') and busy(job):
         return False, '30분보다 자주 도는 가벼운 감시 — PC에 넘기면 회차마다 커밋 세 번과 최대 100초 늦어짐이 일보다 큼'
     if job.get('workflow') and not job.get('cmd'):
