@@ -1,10 +1,11 @@
 {
- "state": "work",
- "at": "2026-12-25T12:35:15+09:00",
- "ttl_h": 2,
- "task": "금융 조사 일감(미래 훑기) 나란히 시작",
+ "state": "rest",
+ "at": "2026-12-25T12:46:40+09:00",
+ "ttl_h": 0.5,
+ "task": "끝냄 — 금융 조사 일감 세 장을 끝내 올림",
+ "kind": "rest",
  "who": "cb",
  "sid": "SDqzF",
- "step": "start",
+ "step": "done",
  "project": "B 실행기"
 }

@@ -318,6 +318,46 @@ def commit(d, spec, job, ctx, branch):
     raise RuntimeError('올리기 실패: ' + T.tail(why))
 
 
+LEDGER_REPO = 'seoks-ledger'
+_RO = threading.Lock()
+_RO_AT = [0.0]
+
+
+def ledger_ro():
+    """작업이 따로 받지 않고 읽기만 하는 장부 사본(서버의 $RUNNER_ROOT/repos/all/seoks-ledger@main 자리) — 3분마다 새로 받음.
+    12/25: 석스 콜 점수판이 집에서 장부의 어닝콜 카드 없이 만들어져 ABT·AVGO·STX 답이 틀림 → 이 사본을 서버와 같은 자리·환경변수로 줌."""
+    d = os.path.join(BASE, 'src', 'ro', f'{LEDGER_REPO}@main')
+    with _RO:
+        if time.time() - _RO_AT[0] > 180 or not os.path.isdir(os.path.join(d, '.git')):
+            if not os.path.isdir(os.path.join(d, '.git')):
+                shutil.rmtree(d, ignore_errors=True)
+                os.makedirs(os.path.dirname(d), exist_ok=True)
+                git(BASE, 'clone', '-q', '-c', 'core.autocrlf=input', '-c', 'core.longpaths=true', '--depth', '1', url(LEDGER_REPO), d)
+            else:
+                git(d, 'fetch', '-q', '--depth', '20', 'origin', 'main')
+                git(d, 'reset', '-q', '--hard', 'FETCH_HEAD')
+            _RO_AT[0] = time.time()
+    return d
+
+
+def HP_load():
+    try:
+        sys.path.insert(0, HERE)
+        import plan as HP
+        return HP.load()
+    except Exception:  # noqa: BLE001
+        return {}
+
+
+def public_only():
+    try:
+        sys.path.insert(0, HERE)
+        import plan as HP
+        return bool(HP.dev_cfg(T.jload(os.path.join(HERE, 'config.json')) or {}, T.ME).get('public_only'))
+    except Exception:  # noqa: BLE001
+        return True
+
+
 def do(job, mk, log):
     """(상태 ok|skip, 올렸나)."""
     import worker
@@ -335,9 +375,25 @@ def do(job, mk, log):
             links[c['link']] = (cd, c.get('branch', 'main'))
         os.makedirs(os.path.join(BASE, 'cache'), exist_ok=True)
         os.makedirs(os.path.join(WORK, 'root'), exist_ok=True)
+        led = {}
+        for c in job.get('checkouts', []):    # 장부를 받는 작업은 그 사본을 LEDGER로(뒤 명령이 LEDGER 없이 집의 다른 장부 폴더를 읽지 않게, 12/25 pb-board future.py)
+            if c['repo'] == LEDGER_REPO and not led:
+                p = fill(c['link'], ctx)
+                led = {k: fwd(p if os.path.isabs(p) else os.path.join(d, p)) for k in ('LEDGER', 'LEDGER_DIR', 'SEOKS_LEDGER_DIR', 'SEOKS_LEDGER')}
+        if not public_only() and not any(c['repo'] == LEDGER_REPO for c in job.get('checkouts', [])) and job.get('repo') != LEDGER_REPO:
+            need = (HP_load().get(job['name']) or {}).get('ledger')
+            try:
+                ro = ledger_ro()
+                dst = os.path.join(WORK, 'root', 'repos', 'all', f'{LEDGER_REPO}@main')
+                if not os.path.lexists(dst):
+                    link(ro, dst)
+                led = {k: fwd(ro) for k in ('LEDGER', 'LEDGER_DIR', 'SEOKS_LEDGER_DIR', 'SEOKS_LEDGER')}
+            except Exception as e:  # noqa: BLE001
+                # 장부를 읽는지 판정표가 다 알지 못함(하위 프로세스로 부르는 엔진 등) — 못 받으면 늘 멈추고 서버로(need는 기록만)
+                raise RuntimeError(f'비공개 장부를 받지 못해 멈춤(서버가 이어받음{", 판정표도 장부 읽음" if need else ""}): ' + T.tail(str(e)))
         keep = {k: v for k, v in worker.shim_env().items() if not re.search(r'KEY|TOKEN|SECRET|PASS|CRED', k, re.I)}
         hub = d if job.get('repo', HUB_REPO) == HUB_REPO else repo(HUB_REPO)
-        env = dict(keep, **secrets(job)[0], LANG='C.UTF-8', LC_ALL='C.UTF-8', TZ='UTC', CI='true', PYTHONUNBUFFERED='1', GIT_TERMINAL_PROMPT='0', RUNNER_HUB=fwd(hub),
+        env = dict(keep, **led, **secrets(job)[0], LANG='C.UTF-8', LC_ALL='C.UTF-8', TZ='UTC', CI='true', PYTHONUNBUFFERED='1', GIT_TERMINAL_PROMPT='0', RUNNER_HUB=fwd(hub),
                    RUNNER_ROOT=fwd(os.path.join(WORK, 'root')), RUNNER_TMP=fwd(tmp), RUNNER_CACHE=fwd(os.path.join(BASE, 'cache')), RUNNER_WHY=mk.get('why', ''), RUNNER_SLOT=mk.get('slot', ''),
                    RUNNER_DOW=str(t0.isoweekday()), RUNNER_CHANGED=' '.join(mk.get('changed') or []), RUNNER_LANE=job.get('lane', 'main'), RUNNER_JOB=job['name'], RUNNER_WHERE='home',
                    **{k: str(v) for k, v in (job.get('vars') or {}).items()})

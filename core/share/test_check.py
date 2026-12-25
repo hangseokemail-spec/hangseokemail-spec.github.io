@@ -256,6 +256,33 @@ def test_url():
     assert C.fine('https://www.sec.gov/a')
 
 
+def test_bad_news_stays():
+    """확인된 악재는 새 글이 붙어 판이 올라도 다시 맞출 때까지 앞 판으로 남는다. 부인·취소면 사라지고, 좋은 소식이나 보도는 남지 않는다"""
+    see = lambda L, st, s: (C.apply({'stories': [s]}, st)['stories'][0], next((x for x in lane.items(L) if not x.get('off')), None))  # noqa: E731
+    for d, stay in (('나쁨', True), ('좋음', False)):
+        L, *_ = go([story()], [ans(dir=d)])
+        for n, a in ((story(rev=2), [ans(2)]), (story(rev=2, checked=False), []), (story(rev=2), [ans(found=False)])):
+            st = go([n], a, L)[1]
+            x, y = see(L, st, n)
+            assert bool(x['checked'] and x['open']) == bool(y) == stay, (d, n, a)
+            assert not y or (x['rev'], x['line']) == (1, LINE) and lane.take(L, 'pb', NOW)
+    st = go([story(rev=3)], [ans(how='부인')], go([story()], [ans(dir='나쁨')])[0])[1]
+    assert not C.apply({'stories': [story(rev=3)]}, st)['stories'][0]['checked']
+    L, *_ = go([story()], [ans(dir='나쁨')])
+    st = go([story(rev=2, cancel=True)], [], L)[1]
+    assert see(L, st, story(rev=2, cancel=True))[1] is None
+
+
+def test_second_outlet():
+    """글에 없던 다른 매체의 기사도 받아 보고 둘째 취재로 센다"""
+    e = {**HK, 'i': 'E:9', 'from': None, 'urls': ['https://www.cnbc.com/9']}
+    other = 'The company lifted its forecast for 2027 sales to $12 billion, up from $10 billion, executives told us in an interview. ' + 'Different words fill this second page entirely. ' * 12
+    p = {'https://www.axios.com/1': BODY, 'https://www.cnbc.com/9': other}
+    a = ans(docs=[{'no': i, 'by': '직접 취재', 'origin': None} for i in (1, 2)])
+    s = story(items=[], src=[{'name': 'x', 'url': 'https://www.axios.com/1'}], line='Alpha Corp 매출 전망을 $12 billion으로 높였다 revenue outlook company')
+    assert go([s], [a], get=lambda u, ua: (u, p[u]), items=[e])[1]['items']['s1']['sure'] == '확인'
+
+
 def test_clean():
     for a, b in (('https://a.com/x?share_id=9&id=3&utm_source=t#top', 'https://a.com/x?id=3'), ('https://x.com/nvidia/status/1?s=20', 'https://x.com/nvidia/status/1'), ('https://u:p@a.com/x', 'https://a.com/x'), ('https://www.sec.gov/ix?doc=/Archives/edgar/data/1/a.htm', 'https://www.sec.gov/ix?doc=/Archives/edgar/data/1/a.htm')):
         assert C.clean(a) == b, C.clean(a)
