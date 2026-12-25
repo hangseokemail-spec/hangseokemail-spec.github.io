@@ -66,7 +66,7 @@ def test_attach_and_private():
     assert not any(w in text for w in ('비밀방', 't.me', '한경', '봐야 한다', '매수 기회', '77')) and out['pb']['rows']['AAA'][0]['src'] == [{'name': 'SEC', 'url': 'https://www.sec.gov/1'}]
     assert json.load(open(f'{hub}/pb/board.json'))['rows'][0]['buy']['a'] == 'buy'      # 답은 그대로
     log = [json.loads(x) for x in open(f'{L}/share/shown.jsonl')]
-    assert log[0]['buys']['pb'] == ['AAA', 'BBB'] and log[0]['rows']['pb'] == {'AAA': [['s1', '낮추기']]}      # 채점할 때 견줄 상대까지 남는다
+    assert log[0]['buys']['pb'] == ['AAA', 'BBB'] and log[0]['rows']['pb'] == out['pb']['rows']      # 채점할 때 견줄 상대까지 남는다
     go(hub, L, AI(LOW, SHAKE))
     assert len(open(f'{L}/share/shown.jsonl').readlines()) == 1
 
@@ -103,7 +103,11 @@ def test_ask_again_only_when_reason_changes():
     edit(f'{hub}/pb/board.json', lambda d: d['rows'][0]['buy'].update(line='해마다 9.9%를 기대합니다.'))
     go(hub, L, ai)
     assert len(ai.q) == 2                                             # 숫자만 움직이면 다시 묻지 않는다
-    edit(f'{hub}/pb/board.json', lambda d: d['rows'][0]['buy'].update(why=['주가가 오르고 있습니다.']))
+    edit(f'{hub}/pb/board.json', lambda d: d['rows'][0]['buy'].update(a='avoid', why=['비쌉니다.']))
+
+    def broken(*a):
+        raise RuntimeError
+    assert checks(go(hub, L, broken)['pb']) == ['확인 중']              # 답이 바뀌었는데 아직 묻지 못했으면 어제 판단을 붙이지 않는다
     go(hub, L, ai)
     assert len(ai.q) == 3
     edit(f'{L}/share/news.json', lambda d: d['stories'][0].update(rev=2))
@@ -150,6 +154,9 @@ def test_quarter_and_time():
     assert checks(out['pb']) == ['낮추기'] and len(ai.q) == n + 1 and not checks(out['pb'], 'BBB') and checks(out['fund'], 'BBB') == ['흔듦']
     edit(f'{hub}/fund/index.json', lambda d: d['rows'][0].update(end='2026-12-31'))
     assert not checks(go(hub, L, end, '2027-02-02T09:00:00+09:00')['fund'])
+    n = len(end.q)
+    go(hub, L, end, '2027-06-20T09:00:00+09:00')
+    assert not any('저울' in q or '해마다' in q and '답: ' not in q for q in end.q[n:])      # 끝난 일은 기간이 또 지나도 다시 묻지 않는다
 
 
 def test_urgent_first_and_fair():

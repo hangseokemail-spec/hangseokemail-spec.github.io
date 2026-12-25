@@ -7,7 +7,7 @@
 나눠 맡는 일
   AI    그 소식이 그 앱의 답이 기대는 것을 흔드는지 판단(judge 등급). 정해진 말 가운데 고르기만 하고 화면에 나갈 글은 쓰지 않는다
   코드  급한 것부터 묻기 · 올리는 쪽과 근거 없는 낮추기 막기 · 화면 문장 붙이기 · 확인된 악재는 AI가 뭐라 하든 사실을 남기기 · 채점용 기록
-비공개  장부 share/effect.json(판단과 이유), effect.jsonl(판단할 때마다), shown.jsonl(화면에 나간 것과 그때의 '사세요' 전체)
+비공개  장부 share/effect.json(판단과 이유), effect.jsonl(판단할 때마다), shown.jsonl(화면에 나간 줄 그대로와 그때의 '사세요' 전체)
 공개    pb/news.json, fund/news.json. 지금 판(rev)의 이야기가 open이고 누구나 볼 수 있는 출처가 있을 때만, news.py가 확인한 문장 그대로"""
 import argparse
 import datetime as dt
@@ -157,21 +157,21 @@ def row(app, s, v):
     else:
         c, note = ('확인된 악재', FACT) if v else ('확인 중', WAIT)
     return {'id': s['id'], 'check': c, **{k: v[k] for k in ('part', 'dir') if v and v.get(k)}, 'line': s['line'], 'note': note, **({'settle': SETTLE[v['settle']]} if v and SETTLE[v['settle']] else {}),
-            'day': s['fact_day'] or known(s), 'known': known(s), 'sure': s['sure'], 'src': sources(s)}
+            'rev': s['rev'], 'day': s['fact_day'] or known(s), 'known': known(s), 'sure': s['sure'], 'src': sources(s)}
 
 
 ORDER = ('낮추기', '확인 중', '확인된 악재', '흔듦', '다시 보기')
 
 
 def public(app, now_, seen, ans, now):
-    """{티커: [줄]}. 지금 판의 이야기에서 새로 만든다. 옛 판의 판단은 쓰지 않는다"""
+    """{티커: [줄]}. 지금 판의 이야기에서 새로 만든다. 소식이나 답의 이유가 달라진 뒤 아직 다시 묻지 못한 판단은 쓰지 않는다"""
     rows = {}
     for s in sorted(now_.values(), key=known, reverse=True):
         if not (usable(s) and s.get('open') is True and sources(s)):
             continue
         for t in s['on']:
             v = seen.get(f"{app}:{t}:{s['id']}")
-            v = v if v and v['rev'] == s['rev'] else None
+            v = v if v and t in ans and (v['rev'], v['base']) == (s['rev'], ans[t]['base']) else None
             if t in ans and (days(known(s), now) <= LIVE[app] or hard(s)) and (r := row(app, s, v)):
                 rows.setdefault(t, []).append(r)
     return {t: sorted(v, key=lambda r: ORDER.index(r['check'])) for t, v in sorted(rows.items())}
@@ -211,6 +211,8 @@ def run(L, hub, now, ask, out=None):
                 if not a or turn and not hard(s):
                     continue
                 mark, v = {'rev': s['rev'], 'base': a['base'], 'turn': turn}, seen.get(f"{app}:{t}:{s['id']}")
+                if v and v['check'] == '끝남':
+                    mark['turn'] = v['turn']                          # 끝난 일은 소식이나 답의 이유가 달라질 때만 다시 묻는다
                 if not v or any(v[k] != x for k, x in mark.items()):
                     todo[app].append((t, s, mark))
         todo[app].sort(key=lambda x: (not hard(x[1]), x[1]['big'] != '바로', known(x[1])))      # 확인된 악재부터, 오래 기다린 것부터
@@ -252,9 +254,9 @@ def run(L, hub, now, ask, out=None):
         write(os.path.join(out or hub, app, 'news.json'), {'schema': RULES, 'made': now, 'ok': not bad, 'good': good, 'say': SAY, **({'bad': LATE} if bad else {}), 'rows': shown[app]})
     append(os.path.join(home, 'effect.jsonl'), logs)
     log = os.path.join(home, 'shown.jsonl')                            # 나중에 채점할 때 견줄 상대. 그때 화면에 나간 것과 그때의 '사세요' 전체
-    pic = {'rules': RULES, 'buys': {app: sorted(t for t, a in ans[app].items() if a['a'] == 'buy') for app in ASK}, 'rows': {app: {t: [[r['id'], r['check']] for r in v] for t, v in x.items()} for app, x in shown.items()}}
+    pic = {'rules': RULES, 'ok': not bad, 'buys': {app: sorted(t for t, a in ans[app].items() if a['a'] == 'buy') for app in ASK}, 'rows': shown}
     if {k: v for k, v in last_line(log).items() if k in pic} != pic:
-        append(log, [{'at': now, 'made': made, 'ok': not bad, **pic}])
+        append(log, [{'at': now, 'made': made, **pic}])
     return shown, len(logs), ' · '.join(bad) or None
 
 
