@@ -497,7 +497,7 @@ def freeze(fdir, now=None, write=True):
                      and o.get('ref', '') < nc and ref < o.get('next_check', '')]
             r = {'kind': 'frame-origin', 'frame': key[0], 'rev': key[1], 'fp': fp, 'at': now, 'ref': ref, 'next_check': nc,
                  'base': _base_values(fr, ref), 'scenarios': [{k: sc.get(k) for k in ('s', 'p', 'rule')} for sc in fr['scenarios']],
-                 'official': not overl}
+                 'official': not overl, 'by': fr.get('by') or 'person'}
             if overl:
                 r['revises'] = overl[0].get('rev')   # 같은 기간의 최초 예측 — 이 rev는 변화 분석용
         new.append(r)
@@ -546,7 +546,28 @@ def score_frame(fr, today, cards_dir=None, base=None):
     for r in rows:
         if r['truth'] is not None and isinstance(r.get('p'), (int, float)):
             r['brier'] = round((float(r['p']) - (1 if r['truth'] else 0)) ** 2, 4)
-    out = {'kind': 'frame-score', 'frame': fr.get('frame') or fr.get('id'), 'rev': fr.get('rev'), 'next_check': day, 'ref': ref, 'at': today, 'scenarios': rows}
+    out = {'kind': 'frame-score', 'frame': fr.get('frame') or fr.get('id'), 'rev': fr.get('rev'), 'next_check': day, 'ref': ref, 'at': today, 'scenarios': rows,
+           'by': fr.get('by') or 'person'}
+    # 그대로 예측(12/25 노선도 점검 1): 기준일에 참이던 갈래가 만기에도 참이라고 보는 예측. 갈래 식이 '지금 값이 문턱 위인가'라 2주 안에
+    # 잘 안 바뀌므로, 성적은 이것과 견준 차이(skill = 그대로 브라이어 − 이 예측 브라이어, +면 그대로보다 나음)로만 낸다.
+    # 기준일과 만기의 값 설명이 같으면(밑의 값이 새로 안 나옴) fresh=False — 정식 평균에서 뺀다.
+    ref_rows, same_vals = {}, True
+    for sc in fr.get('scenarios') or []:
+        rule = sc.get('rule') or ''
+        if not rule.strip() or is_else(rule):
+            continue
+        t0, w0 = eval_rule(rule, ref, ref, cards_dir, base if base is not None else fr.get('base'))
+        ref_rows[sc.get('s')] = t0
+        w1 = next((r['why'] for r in rows if r['s'] == sc.get('s')), None)
+        if w1 is None or (w0 or '')[:300] != w1:
+            same_vals = False
+    els = [r['s'] for r in rows if is_else(next((x.get('rule') for x in fr.get('scenarios') or [] if x.get('s') == r['s']), ''))]
+    tr0 = [k for k, v in ref_rows.items() if v is True]
+    if not tr0 and els and ref_rows and all(v is False for v in ref_rows.values()):
+        tr0 = els[:1]
+    out['fresh'] = not same_vals
+    if len(tr0) == 1:
+        out['ref_true'] = tr0[0]
     if 'official' in fr:
         out['official'] = bool(fr['official'])
     ps = [r['p'] for r in rows if isinstance(r.get('p'), (int, float))]
@@ -557,6 +578,10 @@ def score_frame(fr, today, cards_dir=None, base=None):
         k = sum(1 for t in truths if t)
         if k == 1 and len(ps) == len(rows):
             out['brier_multi'] = round(sum((r['p'] - (1 if r['truth'] else 0)) ** 2 for r in rows), 4)
+            if out.get('ref_true'):
+                bp = 0.0 if next(r['truth'] for r in rows if r['s'] == out['ref_true']) else 2.0
+                out['brier_persist'] = bp
+                out['skill'] = round(bp - out['brier_multi'], 4)
         else:
             out['note'] = (out.get('note', '') + ' · ' if out.get('note') else '') + ('참인 갈래 없음(빈틈)' if k == 0 else f'참인 갈래 {k}개(겹침)') + ' — 여러 갈래 점수 비움'
     return out
@@ -566,7 +591,18 @@ def read_score(fdir, sc):
     """새 소식 풀이 줄(frames/reads.jsonl — brain_read.py interpret, 12/25)의 채점: 그 rev 기간에 '이 갈래 쪽'이라 한 풀이가
     확인일에 참이 된 갈래와 같았나. 정보지별로도 나눔(브리프·리서치·석코노미·대세 — 어느 자리의 풀이가 맞는지 따로 잼)."""
     truth = [x['s'] for x in sc.get('scenarios') or [] if x.get('truth') is True]
-    rows = [r for r in _jsonl(os.path.join(fdir, 'reads.jsonl')) if r.get('frame') == sc.get('frame') and r.get('rev') == sc.get('rev')]
+    rows, seen = [], set()
+    for r in _jsonl(os.path.join(fdir, 'reads.jsonl')):
+        if r.get('frame') != sc.get('frame') or r.get('rev') != sc.get('rev'):
+            continue
+        ed = str(r.get('ed') or '')[:10]
+        if not ed or ed > str(sc.get('next_check'))[:10] or ed < str(sc.get('ref') or '')[:10]:
+            continue   # 확인일 뒤(답을 보고 쓴 풀이)·기준일 앞 풀이는 세지 않음(12/25 노선도 점검 2)
+        k = (r.get('src') or (r.get('fact') or '')[:80], r.get('toward'))
+        if k in seen:
+            continue   # 같은 소식을 여러 정보지가 같은 쪽으로 적으면 한 번(점검 3) — 첫 정보지 몫
+        seen.add(k)
+        rows.append(r)
     if not rows:
         return None
     if len(truth) != 1:
@@ -625,13 +661,15 @@ def _break_s(fr):
     return None
 
 
-def roll(fdir, today=None, write=True, scores=None):
+def roll(fdir, today=None, write=True, scores=None, force=False):
     """틀이 만기를 넘긴 채 멈추지 않게(12/25 석스님 "장기기억 … 프레임을 갖고 그 틀로 즉시 해석하고 미래를 예측 … 목적에 맞게").
     12/19 첫 확인 뒤 6개 면 모두 새 예측이 없었다(석코노미 v3에서 면 수정안 길이 끊김). 확인일이 지났고 사람·석코노미가 새 rev를
     안 냈으면 코드가 rev+1을 낸다: 같은 갈래·같은 rule, 기준일 오늘, 확인일 +14일, 확률은 채점 결과 쪽으로 15% 옮김.
     깨짐 갈래가 참이면 '흔들림', 흔들림에서 또 깨짐이면 drop_candidate(버림 후보 — 버리기는 사람이 석코노미·전략실에서).
     판정 불가(자료 없음)면 확률은 그대로 두고 blind 칸에 까닭 — 조용히 넘어가지 않게. → [(면 id, 새 rev, 요약)]"""
     today = today or dt.datetime.now(KST).strftime('%Y-%m-%d')
+    if dt.date.fromisoformat(today).weekday() in (5, 6) and not force:
+        return []   # 토·일은 잇지 않음 — 일 07:10 석코노미 수정안(base_rev)이 먼저 들어오게(12/25 노선도 점검 참고)
     sc_rows = scores if scores is not None else _jsonl(os.path.join(fdir, 'scores.jsonl'))
     last = {}
     for r in sc_rows:
@@ -793,8 +831,15 @@ def public_summary(fdir):
     rej = {r.get('frame') for r in rows if r.get('kind') == 'frame-reject'}
     rows = [r for r in rows if r.get('kind') != 'frame-reject']
     revs = [r for r in rows if r.get('official') is False]          # 12/13 결정 11 — 같은 기간 개정본은 변화 분석용(정식 표본 밖)
-    rows = [r for r in rows if r.get('official') is not False]
+    stale = [r for r in rows if r.get('official') is not False and r.get('fresh') is False]   # 밑의 값이 새로 안 나온 회차 — 정식 밖
+    rows = [r for r in rows if r.get('official') is not False and r.get('fresh') is not False]
     org = _jsonl(os.path.join(fdir, 'origins.jsonl'))
+
+    def _avg(xs):
+        xs = [x for x in xs if x is not None]
+        return round(sum(xs) / len(xs), 4) if xs else None
+    by_split = {b: {'checks': len([r for r in rows if (r.get('by') or 'person') == b]),
+                    'skill': _avg([r.get('skill') for r in rows if (r.get('by') or 'person') == b])} for b in ('person', 'auto-roll')}
     sc = [s for r in rows for s in r.get('scenarios') or []]
     bb = [s['brier'] for s in sc if s.get('brier') is not None]
     bm = [r['brier_multi'] for r in rows if r.get('brier_multi') is not None]
@@ -811,6 +856,7 @@ def public_summary(fdir):
             'rule_blank': no_rule, '참고': True,
             'revisions_scored': len(revs), 'invalid_rev': sum(1 for r in org if r.get('kind') == 'frame-invalid'),
             'mismatch': sum(1 for r in org if r.get('kind') == 'frame-mismatch'),
+            'stale_checks': len(stale), 'skill_vs_persist': _avg([r.get('skill') for r in rows]), 'by': by_split,
             'reads': sum((r.get('reads') or {}).get('n') or 0 for r in rows),
             'reads_hit': sum((r.get('reads') or {}).get('hit') or 0 for r in rows if (r.get('reads') or {}).get('hit') is not None),
             'reads_scored': sum((r.get('reads') or {}).get('n') or 0 for r in rows if (r.get('reads') or {}).get('hit') is not None),
@@ -969,27 +1015,28 @@ def selftest():
     json.dump(base_fr, open(os.path.join(rd, 'F-t.json'), 'w'))
     sc_break = [{'kind': 'frame-score', 'frame': 'F-t', 'rev': 1, 'scenarios': [{'s': '기본', 'truth': False, 'state': '채점 완료'},
                 {'s': '강세', 'truth': False, 'state': '채점 완료'}, {'s': '깨짐', 'truth': True, 'state': '채점 완료'}]}]
-    rl = roll(rd, '2026-12-20', scores=sc_break)
+    rl = roll(rd, '2026-12-20', scores=sc_break, force=True)
     f2 = json.load(open(os.path.join(rd, 'F-t.json')))
     assert rl and rl[0][1] == 2 and f2['state'] == '흔들림' and f2['next_check'] == '2027-01-03', (rl, f2)
     pp = {x['s']: x['p'] for x in f2['scenarios']}
     assert pp['깨짐'] > 0.15 and abs(sum(pp.values()) - 1) < 1e-6 and 'drop_candidate' not in f2, pp
     sc_break[0]['rev'] = 2
-    roll(rd, '2027-01-05', scores=sc_break)
+    roll(rd, '2027-01-05', scores=sc_break, force=True)
     f3 = json.load(open(os.path.join(rd, 'F-t.json')))
     assert f3['rev'] == 3 and f3.get('drop_candidate'), f3
     sc_blind = [{'kind': 'frame-score', 'frame': 'F-t', 'rev': 3, 'scenarios': [{'s': '기본', 'truth': None, 'state': '판정 불가', 'why': 'x'},
                 {'s': '강세', 'truth': None, 'state': '판정 불가', 'why': 'L: 자료 없음'}, {'s': '깨짐', 'truth': None, 'state': '판정 불가', 'why': 'y'}]}]
-    roll(rd, '2027-01-20', scores=sc_blind)
+    roll(rd, '2027-01-20', scores=sc_blind, force=True)
     f4 = json.load(open(os.path.join(rd, 'F-t.json')))
     assert f4['rev'] == 4 and f4['blind'] and {x['s']: x['p'] for x in f4['scenarios']} == {x['s']: x['p'] for x in f3['scenarios']}, f4
-    assert roll(rd, '2027-01-21', scores=sc_blind) == []   # 확인일 전이면 그대로
+    assert roll(rd, '2027-01-21', scores=sc_blind, force=True) == [] and roll(rd, '2027-01-23', scores=sc_blind) == []   # 확인일 전이면 그대로
     with open(os.path.join(rd, 'reads.jsonl'), 'w') as fh:
-        for pub, tw in (('brief', '깨짐'), ('brief', '기본'), ('research', '깨짐')):
-            fh.write(json.dumps({'frame': 'F-t', 'rev': 1, 'pub': pub, 'toward': tw}) + '\n')
-    rs = read_score(rd, dict(sc_break[0], rev=1))
-    assert rs['n'] == 3 and rs['hit'] == 2 and rs['by_pub']['brief'] == {'n': 2, 'hit': 1}, rs
-    assert read_score(rd, dict(sc_blind[0], rev=1))['hit'] is None
+        for pub, tw, ed, src in (('brief', '깨짐', '2026-12-05', 'c1'), ('brief', '기본', '2026-12-06', 'c2'), ('research', '깨짐', '2026-12-07', 'c3'),
+                                 ('research', '깨짐', '2026-12-07', 'c1'), ('brief', '깨짐', '2026-12-16', 'c9')):
+            fh.write(json.dumps({'frame': 'F-t', 'rev': 1, 'pub': pub, 'toward': tw, 'ed': ed, 'src': src}) + '\n')
+    rs = read_score(rd, dict(sc_break[0], rev=1, next_check='2026-12-15', ref='2026-12-01'))
+    assert rs['n'] == 3 and rs['hit'] == 2 and rs['by_pub']['brief'] == {'n': 2, 'hit': 1}, rs   # 같은 소식 c1 두 번·확인일 뒤 c9 뺌
+    assert read_score(rd, dict(sc_blind[0], rev=1, next_check='2026-12-15', ref='2026-12-01'))['hit'] is None
     print('frame_score selftest 통과')
 
 

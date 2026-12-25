@@ -403,6 +403,11 @@ def newcomers(key, app, pool, rows, now):
                               {'id': 'now+' + x, 'w': {'now': .7, x: .3}, 'born': now, 'gen': pool['generation'], 'from': ['now', c['by']]}]
 
 
+def lost(pool, rows):
+    """앱의 규칙을 바꿨는데 바꾸기 전 답이 기록에 없다. 그러면 다시 나아져도 되돌릴 수 없다"""
+    return bool(pool.get('switched')) and not any(r.get('prev') is not None for r in rows)
+
+
 def step(key, app, hub, ledger, now, prices=None):
     root = os.path.join(ledger, 'wealth/evo') if app.get('private') else HERE if hub == HUB else os.path.join(hub, 'core/evo')
     folder = os.path.join(root, 'log', key)
@@ -445,7 +450,7 @@ def step(key, app, hub, ledger, now, prices=None):
     names = {t for r in last for t in r['t']}
     return {'name': app['name'], 'what': app['what'], 'today': today, 'asof': log[-1]['asof'], 'logged': len(log), 'graded': len(score['now']), 'generation': pool['generation'],
             'alive': len(rows), 'dead': len(pool['dead']), 'memory': round(sum(r.get('mem') is not None for r in last) / len(last), 2), 'priced': round(sum(bool(prices(t)) for t in names) / len(names), 2),
-            'answer': '지금 방법 그대로', 'ready': win, **({'guard': '석스님 말씀 필요'} if app.get('guard') else {}), 'rows': rows}
+            'answer': '지금 방법 그대로', 'ready': win, **({'lost': True} if lost(pool, last) else {}), **({'guard': '석스님 말씀 필요'} if app.get('guard') else {}), 'rows': rows}
 
 
 def others(hub):
@@ -507,6 +512,7 @@ def main():
     old = apps.load(where) or {}
     write(where, {'rules': RULES, 'made': now, 'apps': {**old.get('apps', {}), **new}, **({} if o.only_private else {'others': others(o.hub)})})
     bad = [s['name'] for s in new.values() if s['today'].startswith(('읽기 실패', '멈춤'))]
+    bad += [s['name'] + '(바꾸기 전 답이 적히지 않음)' for s in new.values() if s.get('lost')]
     if bad:
         sys.exit('고칠 앱: ' + ', '.join(bad))
 

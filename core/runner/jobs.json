@@ -16962,9 +16962,6 @@
      "link": "{tmp}/ledger"
     }
    ],
-   "after": [
-    "prices-daily"
-   ],
    "retry": {
     "times": 8,
     "every_min": 15,
@@ -16972,7 +16969,8 @@
    },
    "est_min": 2,
    "est_src": "12/18 수신기 판정 0920 — 실측 몇 초(stance-check 09:11 3초). 없으면 timeout_min(6)이 예상 시간이 되어 브리프 창 brief_hold(08:14~08:35, 판 안 잠기면 09:30까지)에 묶였음(log-tail 09:18: decide·apply pending deferred not_before 08:35, 실행 0)",
-   "late_ok_min": 120
+   "late_ok_min": 120,
+   "after_removed": "12/25 대세 스레드: after ['prices-daily']가 25일 08:19에 회의를 먼저 열게 함 → 뺌(27일 08:40 정시만)"
   },
   {
    "lane": "quick",
