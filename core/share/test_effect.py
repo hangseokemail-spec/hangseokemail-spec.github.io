@@ -168,6 +168,17 @@ def test_urgent_first_and_fair():
     assert sum('답: ' in q for q in ai.q) == E.CALLS // 2
 
 
+def test_moved_app_is_not_asked():
+    hub, L = setup([story(1, ['AAA'])])
+    ai, E.MOVED = AI(LOW, SHAKE), {'fund': 'fund/heard.json'}
+    try:
+        out = go(hub, L, ai)
+    finally:
+        E.MOVED = {}
+    assert checks(out['pb']) == ['낮추기'] and len(ai.q) == 1 and out['fund']['moved'] == 'fund/heard.json'
+    assert not out['fund']['ok'] and not out['fund']['rows']            # 옮긴 뒤에 빈 줄을 '소식 없음'으로 읽지 않게
+
+
 if __name__ == '__main__':
     for k, f in list(globals().items()):
         if k.startswith('test_'):

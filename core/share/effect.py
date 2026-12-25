@@ -25,6 +25,7 @@ from board import HUB, KST, days, load, place, write  # noqa: E402
 RULES = 'effect/2'
 BATCH, CALLS = 6, 16                       # 한 번에 묻는 소식 수, 한 회차에 묻는 횟수(두 앱이 번갈아)
 LIVE = {'pb': 30, 'fund': 120}             # 기본으로 보이는 날수. 확인된 악재는 이때 다시 묻고, 끝났다고 볼 때까지 둔다
+MOVED = {}                                 # 다른 코드가 맡은 앱. {'fund': 'fund/heard.json'}으로 적으면 묻지도 붙이지도 않고 옮긴 자리만 남긴다
 CHECKS = ('그대로', '다시 보기', '낮추기', '끝남')
 PARTS = ('매출 성장', '이익률', '주식 수', '한 번뿐인 손익', '계속 영업')
 LEANS = ('적정 가격', '회사의 앞날', '주가 흐름')
@@ -203,8 +204,9 @@ def run(L, hub, now, ask, out=None):
     if late:
         bad.append(f"멈춘 자료: {', '.join(late)}")
     cur = stories(news, st.get('stories') or {}, now)
-    todo = {app: [] for app in ASK}
-    for app in ASK:
+    on = [app for app in ASK if app not in MOVED]
+    todo = {app: [] for app in on}
+    for app in on:
         for s in cur.values():
             for t in s['on'] if usable(s) else []:
                 a, turn = ans[app].get(t), days(known(s), now) // (LIVE[app] + 1)        # 기간이 지날 때마다 다시 묻는다
@@ -217,7 +219,7 @@ def run(L, hub, now, ask, out=None):
                     todo[app].append((t, s, mark))
         todo[app].sort(key=lambda x: (not hard(x[1]), x[1]['big'] != '바로', known(x[1])))      # 확인된 악재부터, 오래 기다린 것부터
     line = [(app, v[i:i + BATCH]) for app, v in todo.items() for i in range(0, len(v), BATCH)]
-    order = {app: 0 for app in ASK}
+    order = {app: 0 for app in on}
     for n, (app, _) in enumerate(line):
         line[n], order[app] = (order[app], *line[n]), order[app] + 1
     left, fails = sum(map(len, todo.values())), 0
@@ -249,12 +251,14 @@ def run(L, hub, now, ask, out=None):
     good = st.get('good') if bad else now
     write(os.path.join(home, 'effect.json'), {'rules': RULES, 'made': now, 'ok': not bad, 'bad': ' · '.join(bad) or None, 'good': good, 'left': left, 'items': seen, 'stories': cur})
     shown = {}
-    for app in ASK:
+    for app, to in MOVED.items():                                      # 줄이 비었다고 '소식 없음'으로 읽히지 않게 ok를 내린다
+        write(os.path.join(out or hub, app, 'news.json'), {'schema': RULES, 'made': now, 'ok': False, 'moved': to, 'rows': {}})
+    for app in on:
         shown[app] = public(app, cur, seen, ans[app], now)
         write(os.path.join(out or hub, app, 'news.json'), {'schema': RULES, 'made': now, 'ok': not bad, 'good': good, 'say': SAY, **({'bad': LATE} if bad else {}), 'rows': shown[app]})
     append(os.path.join(home, 'effect.jsonl'), logs)
     log = os.path.join(home, 'shown.jsonl')                            # 나중에 채점할 때 견줄 상대. 그때 화면에 나간 것과 그때의 '사세요' 전체
-    pic = {'rules': RULES, 'ok': not bad, 'buys': {app: sorted(t for t, a in ans[app].items() if a['a'] == 'buy') for app in ASK}, 'rows': shown}
+    pic = {'rules': RULES, 'ok': not bad, 'buys': {app: sorted(t for t, a in ans[app].items() if a['a'] == 'buy') for app in on}, 'rows': shown}
     if {k: v for k, v in last_line(log).items() if k in pic} != pic:
         append(log, [{'at': now, 'made': made, **pic}])
     return shown, len(logs), ' · '.join(bad) or None
