@@ -241,6 +241,26 @@ def live(hub, span, now):
     return out
 
 
+def bigview(hub, ledger, now):
+    """매크로 뷰의 축(비공개 장부 wealth/bigview/view.json). 손으로 옮기지 않는다. 모양이 틀리면 축을 비우고 이유를 적는다. 확정(locked) 전에는 초안이다"""
+    v = load(os.path.join(ledger, 'wealth/bigview/view.json'))
+    if not v:
+        return dict(live=False, axes=[], bad='원본이 없거나 깨짐')
+    sys.path.insert(0, os.path.join(hub, 'core/future'))
+    try:
+        import view as V
+        wrong = V.check(v)
+        if wrong:
+            return dict(live=False, axes=[], bad=wrong[0])
+        late, near = V.due(v, now.date())
+    except Exception as e:  # noqa: BLE001 뷰가 깨져도 노선도는 나간다
+        return dict(live=False, axes=[], bad=type(e).__name__)
+    axes = [dict(id=a['id'], name=a['name'], where=a['where'], money=a['money'], traces=a['traces'],
+                 parts=[dict(t=p['claim'], p=p['p'], why=p.get('why_none'), at=p['checked'], late='%s#%s' % (a['id'], p['id']) in late) for p in a['parts']],
+                 wrong=[{k: x.get(k) for k in ('if', 'by', 'hit')} for x in sorted(a['wrong'], key=lambda x: x['by'])]) for a in v['axes']]
+    return dict(live=bool(v.get('locked')), line=v['line'], axes=axes, late=len(late), near=len(near), bad=None)
+
+
 def plan(hub, ledger, now, hist):
     """앱마다 새 기준을 어떻게 찾고, 시험하고, 바꾸나(core/evo/plan.py). 못 만들어도 노선도는 나간다"""
     sys.path.insert(0, os.path.join(hub, 'core/evo'))
@@ -384,6 +404,10 @@ def build(hub, ledger, repos, now=None):
         n['news'] = [h for h in hist[::-1] if n['id'] in (h.get('id'), h.get('to')) or h.get('id') in near][:12]
     m['say'] = {k: v for k, v in ans.items() if k not in {n['id'] for n in m['nodes']}}
     m['live'] = live(hub, m.get('span') or {}, now)
+    if m.get('macro'):
+        m['macro'].update(bigview(hub, ledger, now))
+        if m['macro'].get('bad'):
+            todo.append(dict(id='future', why='매크로 뷰를 읽지 못함: ' + m['macro']['bad'], files=['core/future/view.py']))
     m['plan'] = plan(hub, ledger, now, hist)
     if not m['plan']:
         todo.append(dict(id='evo', why='진화 계획표를 만들지 못함', files=['core/evo/plan.py']))
