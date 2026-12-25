@@ -1,12 +1,7 @@
 {
  "about": "신호줄 감시(서버 signal-watch) 편지 상태 — core/signal/README.md",
- "updated": "2026-12-25T11:05:17+09:00",
+ "updated": "2026-12-25T11:06:54+09:00",
  "letters": {
-  "core/signal/a-takeover/inbox/20261224-1420-game-팔도유람-업그레이드.md": {
-   "app": "a-takeover",
-   "status": "no-route",
-   "at": "2026-12-24T20:05:12+09:00"
-  },
   "core/signal/a-takeover/inbox/20261224-1421-game-비트팡팡-무대와-음표.md": {
    "app": "a-takeover",
    "status": "no-route",
@@ -477,6 +472,13 @@
    "status": "fired",
    "at": "2026-12-25T11:05:17+09:00",
    "url": "https://claude.ai/code/cse_01VsSCNvJNpS9tFTyF95eSae"
+  },
+  "core/signal/hq/inbox/20261225-1106-b-결과.md": {
+   "app": "hq",
+   "status": "deferred",
+   "at": "2026-12-25T11:06:54+09:00",
+   "not_before": "2026-12-25T11:10:17+09:00",
+   "note": "5분 간격"
   }
  }
 }
