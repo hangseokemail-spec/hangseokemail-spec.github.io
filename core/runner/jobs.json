@@ -17502,6 +17502,62 @@
     "message": "자리 밀림 감시 {kst_hm}(서버 seat-lag)"
    },
    "note": "12/25 09:22~10:01 작은 자리 작업이 40분 가까이 안 돈 일(노선도 스레드가 먼저 알아챔) 뒤: 상태 파일의 기다림(pending.at·queue 파일)이 30분 넘으면 늦음, 45분이나 셋 넘으면 고장+hq 편지(2시간에 한 장). 읽기만, 몇 초. 결과는 노선도 health에도 씀"
+  },
+  {
+   "name": "share-effect",
+   "lane": "signal",
+   "priority": 8,
+   "nice": 10,
+   "repo": "hangseokemail-spec.github.io",
+   "checkouts": [
+    {
+     "repo": "seoks-ledger",
+     "link": "{tmp}/ledger"
+    }
+   ],
+   "where": "server",
+   "where_why": "비공개 장부의 소식과 Claude 키는 서버에만",
+   "mem_mb": 80,
+   "mem_src": "JSON 세 장(추정)",
+   "timeout_min": 20,
+   "after": [
+    "share-news",
+    "pb-board"
+   ],
+   "cron": [
+    "20 10 * * 2-6",
+    "20 20 * * *"
+   ],
+   "late_ok_min": 180,
+   "env": [
+    "ANTHROPIC_API_KEY"
+   ],
+   "env_opt": [
+    "ANTHROPIC_API_KEY_B"
+   ],
+   "cmd": [
+    "python3 core/share/effect.py run --ledger \"$RUNNER_TMP/ledger\""
+   ],
+   "commit": [
+    {
+     "checkout": "{tmp}/ledger",
+     "paths": [
+      "share/effect.json",
+      "share/effect.jsonl",
+      "share/shown.jsonl"
+     ],
+     "message": "큰 소식이 앱의 답에 닿는지 확인 {kst_date} {kst_hm}(서버 share-effect)"
+    },
+    {
+     "paths": [
+      "pb/news.json",
+      "fund/news.json"
+     ],
+     "message": "석스 콜·저울의 큰 소식 확인 {kst_date} {kst_hm}(서버 share-effect)"
+    }
+   ],
+   "note": "앞서 물은 소식은 다시 묻지 않아 새 소식이 없으면 AI를 부르지 않는다. 판단은 judge 등급",
+   "starve_min": 240
   }
  ],
  "server": {
