@@ -1,0 +1,9 @@
+{
+ "job": "research-sweep",
+ "why": "watch",
+ "slot": "",
+ "changed": [
+  "seoks-ledger@main:research/www/sheets"
+ ],
+ "at": "2026-12-25T20:17:43+09:00"
+}
