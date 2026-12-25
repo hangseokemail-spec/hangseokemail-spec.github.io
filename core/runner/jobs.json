@@ -1632,8 +1632,15 @@
     "40 18 * * *"
    ],
    "late_ok_min": 180,
+   "checkouts": [
+    {
+     "repo": "seoks-ledger",
+     "link": "{tmp}/ledger"
+    }
+   ],
+   "checkouts_why": "12/25: 펀더멘털 계산이 비공개 장부의 어닝콜 카드(회사 전망)를 읽음. 집 PC에는 장부 길이 없어 같은 종가에도 세 회사(ABT·AVGO·STX)의 답이 공개 펀더멘털과 달랐음",
    "cmd": [
-    "python3 core/pb/board.py build",
+    "LEDGER=\"$RUNNER_TMP/ledger\" python3 core/pb/board.py build",
     "python3 core/pb/evo/arena.py || echo '비중 후보 채점 실패(점수판은 그대로 올림)'",
     "python3 core/pb/extra.py || echo '화면 근거 자료 실패(앞 것을 그대로 둠)'",
     "python3 core/pb/future.py || echo '미래 탭 자료 실패(앞 것을 그대로 둠)'"

@@ -11,6 +11,7 @@ import contextlib
 import datetime as dt
 import json
 import os
+import subprocess
 import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -159,9 +160,17 @@ def ready(subjects, now, folder=os.path.join(HUB, 'ta', 'data', 't')):
     return out
 
 
+def ledger():
+    """펀더멘털 계산이 읽는 장부의 자리(fund/engine/pool.py와 같은 순서)"""
+    r = subprocess.run([sys.executable, '-c', 'import pool; print(pool.LEDGER)'], cwd=os.path.join(HUB, 'fund', 'engine'), capture_output=True, text=True, encoding='utf-8')
+    return r.stdout.strip()
+
+
 def build(o, cfg):
     now = dt.datetime.now(KST)
     cmd = cfg['engines']['macro'] + (['--csv', os.path.abspath(o.csv)] if o.csv else [])
+    if not o.loose and not os.path.isdir(os.path.join(ledger(), 'radar', 'cards_api')):
+        raise ValueError('비공개 장부의 어닝콜 카드를 찾지 못했습니다. 회사 전망 없이 계산하면 답이 공개 펀더멘털과 달라지므로 앞의 점수판을 그대로 둡니다. LEDGER에 장부 자리를 적어 주세요')
     macro, err = engines.run_one('macro', cmd, MARKET, None, cfg['engine_timeout'], cfg['cwd'])
     if err or macro['status'] not in ('ok', 'partial'):
         raise ValueError(f'매크로 답이 없습니다: {err or macro["reason"]}')
