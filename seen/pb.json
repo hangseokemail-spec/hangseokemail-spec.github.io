@@ -1,4 +1,5 @@
 [
+ "선이 글자를 지나감|span.zs>i.slow|span.bar>u",
  "옆이 잘림|span.zs>i.slow|span.zs>i.slow",
  "옆이 잘림|svg>text|div.skc-p>svg"
 ]

@@ -1,1 +1,39 @@
-{}
+{
+ "pb": [
+  {
+   "engine": "chromium",
+   "lv": "막음",
+   "k": "선이 글자를 지나감",
+   "a": "span.zs>i.slow",
+   "b": "span.bar>u",
+   "n": 1,
+   "known": true,
+   "sizes": {
+    "아이폰-클로드앱": 1
+   },
+   "ex": [
+    {
+     "size": "아이폰-클로드앱",
+     "url": "/pb/#APP",
+     "trail": "기술적 분석",
+     "live": false,
+     "t": "HOLD",
+     "t2": "",
+     "px": 3.1,
+     "box": [
+      233,
+      119,
+      3,
+      11
+     ],
+     "off": [
+      0,
+      99
+     ],
+     "shot": "pb-chromium-아이폰-클로드앱-1374.jpg",
+     "frame": "/ta/"
+    }
+   ]
+  }
+ ]
+}
