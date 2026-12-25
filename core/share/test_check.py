@@ -2,6 +2,7 @@
 """python3 core/share/test_check.py — 지어낸 소식과 원문으로 맞추기, 막기, 보내기, 거두기를 확인한다. AI와 인터넷은 쓰지 않는다"""
 import json
 import os
+import re
 import tempfile
 
 import check as C
@@ -15,11 +16,20 @@ LINE = '에이사가 2027년 매출 전망을 100억 달러에서 120억 달러�
 
 def story(i=1, **k):
     return {'id': f's{i}', 'n': i, 'rev': 1, 'on': ['AAA'], 'line': '비밀방이 전한 말로는 에이사가 매출 전망을 120억 달러로 높였다고 한다.', 'kind': '전망', 'big': '바로', 'sure': '보도', 'dir': '좋음', 'fact_day': '2026-12-24', 'first_at': NOW, 'at': NOW, 'why': '성장 추정', 'checked': True,
-            'items': ['C:x'], 'src': [{'name': '비밀방', 'url': 'https://t.me/x/1'}, {'name': 'SEC', 'url': 'https://www.sec.gov/a.htm'}], 'proof': [], 'origins': [], 'rooms': ['비밀방'], **k}
+            'items': ['C:x'], 'src': [{'name': '비밀방', 'url': 'https://t.me/x/1'}, {'name': 'SEC', 'url': 'https://www.sec.gov/Archives/a.htm'}], 'proof': [], 'origins': [], 'rooms': ['비밀방'], **k}
 
 
 def ans(i=1, **k):
     return {'id': f's{i}', 'found': True, 'how': '같은 일', 'dir': '좋음', 'docs': [{'no': 1, 'by': '당사자', 'origin': None}], 'on': ['AAA'], 'line': LINE, 'nums': [{'what': '매출 전망', 'v': 120, 'u': '억 달러', 'period': 'FY2027'}, {'what': '없는 숫자', 'v': 77, 'u': '%', 'period': '2027'}], 'part': '성장', 'why': '성장 추정과 견줄 것', **k}
+
+
+def again(u, yes=True):
+    """마지막 확인을 하는 AI 흉내. 시험 문제는 모두 맞힌다"""
+    out = []
+    for i, body in re.findall(r'\[(\w+)\] 문장: .*?\n원문: (.*?)(?=\n\n\[|\Z)', u, re.S):
+        good = C.EXAM[int(i[1:])][4] if i[0] == 'e' else yes
+        out.append({'id': i, 'quotes': [body[:300]], **{k: good for k in C.SAME}})
+    return json.dumps(out)
 
 
 def go(stories, a, L=None, get=lambda u, ua: (u, BODY), items=(), now=NOW, yes=True):
@@ -29,7 +39,7 @@ def go(stories, a, L=None, get=lambda u, ua: (u, BODY), items=(), now=NOW, yes=T
     os.makedirs(f'{L}/share', exist_ok=True)
     json.dump({'stories': stories}, open(f'{L}/share/news.json', 'w'))
     sent = []
-    st, calls, none, put = C.run(L, now, lambda step, s, u: sent.append(u) or json.dumps([{'id': x['id'], 'all': yes} for x in a] if s == C.AGAIN else a), get, list(items), NAMES, 'ua')
+    st, calls, none, put = C.run(L, now, lambda step, s, u: sent.append(u) or (again(u, yes) if s == C.AGAIN else json.dumps(a)), get, list(items), NAMES, 'ua')
     return L, st, calls, put, sent
 
 
@@ -123,6 +133,35 @@ def test_denied():
 def test_second_look():
     L, st, *_ = go([story()], [ans()], yes=False)
     assert 'ok' not in st['items']['s1'] and not lane.items(L)
+
+
+def test_passed():
+    """옮긴 구절이 원문에 있고, 숫자가 그 안에 있고, 다섯 가지가 모두 맞아야 통과한다"""
+    a = {'quotes': [BODY[:95]], **{k: True for k in C.SAME}}
+    assert C.passed(a, LINE, BODY)
+    for x in ({**a, 'quotes': []}, {**a, 'quotes': ['Alpha Corp said it doubled the outlook to $12 billion from $10 billion.']}, {**a, 'quotes': ['More text about the company and its products']}, {**a, 'when': False}, {**a, 'sure': None}, {**a, 'quotes': 'x'}):
+        assert not C.passed(x, LINE, BODY), x
+
+
+def test_exam():
+    """확인하는 AI가 지어낸 틀린 글을 놓치면 그 회차에는 아무것도 보내지 않는다"""
+    every = lambda u: json.dumps([{**x, **{k: True for k in C.SAME}} for x in json.loads(again(u))])  # noqa: E731
+    L, *_ = go([], [])
+    json.dump({'stories': [story()]}, open(f'{L}/share/news.json', 'w'))
+    st = C.run(L, NOW, lambda step, s, u: every(u) if s == C.AGAIN else json.dumps([ans()]), lambda u, ua: (u, BODY), [], NAMES, 'ua')[0]
+    assert st['exam'] and not st['ok'] and '시험' in st['bad'] and not lane.items(L)
+    assert go([story()], [ans()], L)[1]['exam'] == [] and lane.items(L)
+
+
+def test_same_house():
+    assert C.root('https://edition.cnn.com/1') == C.root('https://www.cnn.com/2') and C.root('https://a.co.kr/1') != C.root('https://b.co.kr/1')
+    w = {'by': '직접 취재', 'origin': 'Reuters'}
+    assert not C.origin({'name': 'newsis.com', 'url': 'https://www.newsis.com/1', 'page': True, 'text': '로이터에 따르면'}, w)[1] and not C.origin({'name': 'newsis.com', 'url': 'https://www.newsis.com/1', 'page': True, 'text': '엔비디아'}, w)[1]
+    assert not C.origin({'name': '악시오스', 'url': 'https://www.axios.com/1', 'text': 'x'}, {'by': '직접 취재'})[1]      # 받아 보지 않은 화면
+    n = {'AAA': ('에이사', 'Alpha Corp'), 'URI': ('유나이티드 렌털스', 'United Rentals, Inc.')}
+    assert C.party('https://www.globenewswire.com/1', ['AAA'], n, {'text': '(GLOBE NEWSWIRE) -- Tiny Partners Inc. announced a deal with Alpha Corp'}) is None
+    assert C.party('https://ir.united.com/1', ['URI'], n) is None and C.party('https://ir.unitedrentals.com/1', ['URI'], n) == '회사 발표'
+    assert C.party('https://www.sec.gov/comments/a.htm', ['AAA'], n) is None
 
 
 def test_our_fault():
