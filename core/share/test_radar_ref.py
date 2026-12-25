@@ -33,4 +33,13 @@ with tempfile.TemporaryDirectory() as h:
     assert 'EPS 1.5 달러' in s['US'] and all('EPS(보고 통화, 달러 아님)' in s[t] and 'EPS 2' not in s[t] and 'EPS 4' not in s[t] for t in ('TSM', 'RY')), s
     open(p, 'w').write('{')
     assert R.rows(h, '2026-12-25') is None and '없음' in R.block(h, '2026-12-25')
+    # 깨진 줄은 그 줄만 빠지고, 같은 회사가 두 번이면 새 발표만, 쓸 회사가 하나도 없으면 '0곳'이 아니라 못 읽음
+    with open(p, 'w') as f:
+        json.dump({'items': [item('A', '2026-12-01'), item('A', '2026-12-20'), item('B', 20261201), item('C', '2026-12-02', changed=3, guide=7), item(5, '2026-12-02'),
+                             item('D', '2026-12-03', changed=[{'text': 9}, {'text': '늘었다'}], numbers={'rev_yoy': float('nan'), 'gm': 50})]}, f)
+    rs = R.rows(h, '2026-12-25')
+    assert [(r['t'], r['발표일']) for r in rs] == [('A', '2026-12-20'), ('D', '2026-12-03'), ('C', '2026-12-02')], rs
+    assert rs[1]['달라진 점'] == ['늘었다'] and 'nan' not in ''.join(map(R.line, rs))
+    json.dump({'items': []}, open(p, 'w'))
+    assert '없음' in R.block(h, '2026-12-25')
 print('test_radar_ref ok')

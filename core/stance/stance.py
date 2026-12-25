@@ -40,9 +40,6 @@ import sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 HUB0 = os.path.abspath(os.path.join(HERE, '..', '..'))
 KST = dt.timezone(dt.timedelta(hours=9))
-_sp = importlib.util.spec_from_file_location('radar_ref', os.path.join(HUB0, 'core', 'share', 'radar_ref.py'))   # 길(sys.path)에 core/share를 넣으면 같은 이름의 facts.py가 core/data 것을 가린다
-radar_ref = importlib.util.module_from_spec(_sp)   # 실적 참고 칸(radar/latest.json, 사실만)
-_sp.loader.exec_module(radar_ref)
 
 BIG = 2.5            # 지수 큰 날 ±%
 EARN_MOVE = 7.0      # 실적 큰 날 — 시간외(또는 다음 날) ±%
@@ -814,10 +811,18 @@ def prev_stance(hub, day, t=None):
     return old or '없음'
 
 
+def radar_ref():
+    """실적 참고 칸을 만드는 코드(core/share/radar_ref.py). 쓸 때만 부르고, 길(sys.path)에 core/share를 넣지 않는다(같은 이름의 facts.py가 core/data 것을 가린다)."""
+    sp = importlib.util.spec_from_file_location('radar_ref', os.path.join(HUB0, 'core', 'share', 'radar_ref.py'))
+    m = importlib.util.module_from_spec(sp)
+    sp.loader.exec_module(m)
+    return m
+
+
 def ref_of(hub, day, fund):
     """실적 참고 칸 — 최근 7일 밖의 회사까지 넓게(radar/latest.json). 사실만이고 판정은 없다. 요지가 있는 '펀더' 카드와 같은 콜은 뺀다."""
     rep = fund.get('reported') or [] if isinstance(fund, dict) else []
-    return radar_ref.block(hub, day, {(x.get('t'), x.get('call_date')) for x in rep if x.get('요지')})
+    return radar_ref().block(hub, day, {(x.get('t'), x.get('call_date')) for x in rep if x.get('요지')})
 
 
 def blanks(D):
@@ -830,7 +835,7 @@ def blanks(D):
     for k in ('펀더', '센티', '매크로', '시장 내부', '우리 해석', '글과 리포트', '상대 강도 안건'):
         v = D.get(k)
         out += [k] if empty(v) else [f'{k} · {n}' for n, x in v.items() if empty(x) and n != '레이더 대기'] if isinstance(v, dict) else []
-    return out
+    return out + (['실적 참고'] if '실적 참고' in D and empty(D['실적 참고']) else [])
 
 
 def brain_of(hub, L, day, D, t):
@@ -943,7 +948,8 @@ def dossier_md(D):
     v = D.get('실적 참고')
     if isinstance(v, dict):
         L.append(f"\n## 실적 참고 — {v.get('회사 수')}곳(지난 분기 {v.get('지난 분기 회사 수')}곳)\n- {v.get('읽는 법')}")
-        L += ['- ' + radar_ref.line(r, short=True) for r in v.get('회사') or []]
+        line = radar_ref().line
+        L += ['- ' + line(r, short=True) for r in v.get('회사') or []]
     elif v:
         L.append(f'\n## 실적 참고\n- {v}')
     return '\n'.join(L) + '\n'
@@ -963,7 +969,8 @@ def material(D):
     if not isinstance(v, dict) or not v.get('회사') or len(out) >= PROMPT_MAX:
         return out
     room, rs = min(REF_MAX, PROMPT_MAX - len(out)) - 200, []
-    for r in (radar_ref.line(x, short=True) for x in v['회사']):   # 새 발표부터, 회사마다 짧은 한 줄
+    line = radar_ref().line
+    for r in (line(x, short=True) for x in v['회사']):   # 새 발표부터, 회사마다 짧은 한 줄
         room -= len(json.dumps(r, ensure_ascii=False)) + 2
         if room < 0:
             break

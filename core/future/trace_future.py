@@ -145,7 +145,7 @@ def public(L, since, now=None, read_=None):
         read_ = public_sources.read
     now = (now or today()).isoformat()
     p = os.path.join(L, 'future/public.jsonl')
-    seen = {(r['key'], r['piece']) for r in rows(p)}
+    seen = {(r['key'], r['piece']) for r in pub_rows(L)}
     got, st = read_(since)
     new = [{**r, 'added': now} for r in got if (r['key'], r['piece']) not in seen]
     append(p, new)
@@ -153,6 +153,11 @@ def public(L, since, now=None, read_=None):
     with open(os.path.join(L, 'future/public_status.json'), 'w', encoding='utf-8') as f:
         json.dump({'at': dt.datetime.now(KST).isoformat(timespec='minutes'), 'since': since, 'new': len(new), 'sources': st}, f, ensure_ascii=False, indent=1)
     return new, st
+
+
+def pub_rows(L):
+    """공개 원천의 흔적. 칸이 빠진 줄은 건너뛴다."""
+    return [r for r in rows(os.path.join(L, 'future/public.jsonl')) if isinstance(r, dict) and all(isinstance(r.get(k), str) for k in ('key', 'piece', 'day', 'root', 'added'))]
 
 
 def share(rs, most=DAY_SHARE):
@@ -175,12 +180,14 @@ def week(L, day=None):
     d = day or today()
     end = d + dt.timedelta(days=(5 - d.weekday()) % 7)
     a, b, c = (end - dt.timedelta(days=6)).isoformat(), end.isoformat(), (end - dt.timedelta(days=34)).isoformat()
-    tr, fo = rows(os.path.join(L, 'future/traces.jsonl')) + rows(os.path.join(L, 'future/public.jsonl')), rows(os.path.join(L, 'future/found.jsonl'))
+    pub = pub_rows(L)
+    tr, fo = rows(os.path.join(L, 'future/traces.jsonl')) + pub, rows(os.path.join(L, 'future/found.jsonl'))
+    most = DAY_SHARE if pub else len(tr) or 1     # 공개 원천이 아직 없으면 하루 몫을 두지 않는다(몫만 두면 자료가 한 변화로 더 쏠린다)
     out = {'week': b, 'from': a, 'made': dt.datetime.now(KST).isoformat(timespec='minutes'), 'pieces': [], 'found': [r for r in fo if a <= r['added'] <= b]}
     for p in pieces():
         mine = [r for r in tr if r['piece'] == p['id']]
-        now, cut = share([r for r in mine if a <= r['added'] <= b])
-        before, _ = share([r for r in mine if c <= r['added'] < a])
+        now, cut = share([r for r in mine if a <= r['added'] <= b], most)
+        before, _ = share([r for r in mine if c <= r['added'] < a], most)
         out['pieces'].append({k: p[k] for k in ('id', 'name', 'kind', 'of', 'now', 'verdict', 'check', 'wrong')} | {
             'n': len(now), 'cut': cut, 'before': round(len(before) / 4, 1), 'roots': sorted({r['root'] for r in now}),
             'due': p['check'] <= (end + dt.timedelta(days=14)).isoformat(), 'traces': now})
@@ -241,7 +248,7 @@ def main():
         if a.task:
             print('일감 ' + ('씀' if task(a.hub, w) else '이미 있음'))
     else:
-        tr = rows(os.path.join(a.ledger, 'future/traces.jsonl')) + rows(os.path.join(a.ledger, 'future/public.jsonl'))
+        tr = rows(os.path.join(a.ledger, 'future/traces.jsonl')) + pub_rows(a.ledger)
         for p in pieces():
             m = [r for r in tr if r['piece'] == p['id']]
             print(f"{p['name']}: {len(m)}개, 자료 종류 {len({r['root'] for r in m})}, 마지막 {max((r['day'] for r in m), default='없음')}")

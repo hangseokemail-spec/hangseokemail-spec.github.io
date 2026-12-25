@@ -27,11 +27,19 @@ def conf():
 
 
 def clean(s):
-    return re.sub(r'\s+', ' ', re.sub(r'<[^>]+>', ' ', html.unescape(html.unescape(s or '')))).strip()
+    return re.sub(r'\s+', ' ', re.sub(r'<[^>]*(>|$)|[<>]', ' ', html.unescape(html.unescape(s or '')))).strip()
 
 
 def day_of(s):
-    """여러 날짜 모양 → YYYY-MM-DD. 못 읽으면 None(오늘로 바꾸지 않는다)."""
+    """여러 날짜 모양 → YYYY-MM-DD. 못 읽거나 없는 날이면 None(오늘로 바꾸지 않는다)."""
+    d = _day(s)
+    try:
+        return d and dt.date.fromisoformat(d).isoformat()
+    except ValueError:
+        return None
+
+
+def _day(s):
     s = (s or '').strip()
     m = re.match(r'\d{4}-\d\d-\d\d', s)
     if m:
@@ -55,6 +63,20 @@ def jget(url, get):
     return json.loads(get(url).decode('utf-8-sig'))
 
 
+def listing(d, k):
+    """목록 칸이 없는 답은 0건이 아니라 고장이다(막힘 안내, 모양 바뀜)."""
+    if not isinstance(d.get(k), list):
+        raise ValueError(f"답에 {k} 칸이 없음: {str(d.get('error') or d.get('errors') or list(d))[:80]}")
+    return d[k]
+
+
+def same(url):
+    """같은 글을 가리는 이름. 꼬리표(utm), 끝의 /, http와 https 차이는 보지 않는다."""
+    u = up.urlsplit(url)
+    q = up.urlencode([(k, v) for k, v in up.parse_qsl(u.query, keep_blank_values=True) if not k.lower().startswith('utm_')])
+    return f"{u.netloc.lower()}{u.path.rstrip('/')}" + (f'?{q}' if q else '')
+
+
 def _tag(e):
     return e.tag.rsplit('}', 1)[-1]
 
@@ -71,8 +93,8 @@ def rss(s, since, get):
             g.setdefault(t, c.get('href') if t == 'link' and c.get('href') else ''.join(c.itertext()))
         url = (g.get('link') or g.get('id') or '').strip()
         d = day_of(g.get('pubDate') or g.get('published') or g.get('date') or g.get('updated'))
-        if url:
-            yield url, d, clean(g.get('title')), clean(g.get('description') or g.get('summary') or g.get('content') or g.get('encoded')), url, []
+        if url.startswith(('http://', 'https://')):
+            yield same(url), d, clean(g.get('title')), clean(g.get('description') or g.get('summary') or g.get('content') or g.get('encoded')), url, []
 
 
 def arxiv(s, since, get):
@@ -88,7 +110,8 @@ def fedreg(s, since, get):
     u = 'https://www.federalregister.gov/api/v1/documents.json?' + up.urlencode(
         [('per_page', MOST), ('order', 'newest'), ('conditions[term]', s['q']), ('conditions[publication_date][gte]', since)]
         + [('fields[]', x) for x in ('title', 'abstract', 'publication_date', 'html_url', 'document_number', 'type')])
-    for r in jget(u, get).get('results') or []:
+    d = jget(u, get)
+    for r in [] if d.get('count') == 0 else listing(d, 'results'):     # 0건이면 results 칸이 빠진다
         yield r['document_number'], day_of(r['publication_date']), clean(r['title']), clean(r.get('abstract')), r['html_url'], []
 
 
@@ -96,7 +119,7 @@ def ctgov(s, since, get):
     u = 'https://clinicaltrials.gov/api/v2/studies?' + up.urlencode({
         'query.term': f"({s['q']}) AND AREA[StudyFirstPostDate]RANGE[{since},MAX]", 'pageSize': MOST,
         'fields': 'NCTId,BriefTitle,OfficialTitle,StudyFirstPostDate,EnrollmentCount,InterventionName'})
-    for r in jget(u, get).get('studies') or []:
+    for r in listing(jget(u, get), 'studies'):
         p = r['protocolSection']
         i, n = p['identificationModule'], ((p.get('designModule') or {}).get('enrollmentInfo') or {}).get('count')
         body = ' '.join([i.get('officialTitle') or '', *(x.get('name') or '' for x in (p.get('armsInterventionsModule') or {}).get('interventions') or [])])     # 설명까지 보면 곁다리로 한 번 나온 말에 걸린다
@@ -106,7 +129,7 @@ def ctgov(s, since, get):
 
 def pma(s, since, get):
     u = 'https://api.fda.gov/device/pma.json?' + up.urlencode({'search': s['q'], 'sort': 'decision_date:desc', 'limit': MOST})
-    for r in jget(u, get).get('results') or []:
+    for r in listing(jget(u, get), 'results'):
         k = r['pma_number'] + (r.get('supplement_number') or '')
         yield (k, day_of(r['decision_date']), clean(f"{r.get('applicant')} {r.get('trade_name')} {r.get('decision_code')}"), clean(r.get('ao_statement') or r.get('generic_name')),
                f"https://www.accessdata.fda.gov/scripts/cdrh/cfdocs/cfpma/pma.cfm?id={k}", [])
@@ -115,7 +138,10 @@ def pma(s, since, get):
 def pubmed(s, since, get):
     base = 'https://eutils.ncbi.nlm.nih.gov/entrez/eutils/'
     q = up.urlencode({'db': 'pubmed', 'term': s['q'], 'datetype': 'edat', 'mindate': since.replace('-', '/'), 'maxdate': '3000/01/01', 'retmax': MOST, 'retmode': 'json'})
-    ids = jget(base + 'esearch.fcgi?' + q, get)['esearchresult']['idlist']
+    found = jget(base + 'esearch.fcgi?' + q, get)['esearchresult']
+    if found.get('ERROR'):
+        raise ValueError(f"펍메드 {found['ERROR']}"[:80])
+    ids = listing(found, 'idlist')
     if not ids:
         return
     res = jget(base + 'esummary.fcgi?' + up.urlencode({'db': 'pubmed', 'id': ','.join(ids), 'retmode': 'json'}), get)['result']
@@ -142,16 +168,23 @@ def eurostat(s, since, get):
 KINDS = {f.__name__: f for f in (rss, arxiv, fedreg, ctgov, pma, pubmed, eurostat)}
 
 
+ALWAYS = ('rss', 'arxiv', 'eurostat')     # 언제나 글이 있는 목록. 0건이면 막힌 것이다
+
+
 def fetch(url):
     return feed.get(url, tries=2, timeout=25, raw=True)
 
 
 def one(s, find, since, get):
-    out, n, undated = [], 0, 0
+    out, n, undated, ahead = [], 0, 0, 0
+    last = (dt.datetime.now(dt.timezone(dt.timedelta(hours=9))).date() + dt.timedelta(days=1)).isoformat()
     for uid, day, title, body, url, nums in KINDS[s['kind']](s, since, get):
         n += 1
         if not day:
             undated += 1
+            continue
+        if day > last:     # 앞날 날짜는 받지 않는다
+            ahead += 1
             continue
         if day < since:
             continue
@@ -160,7 +193,11 @@ def one(s, find, since, get):
             if s.get('direct') or s['kind'] == 'eurostat' or find[p].search(title if s.get('title_only') else text):
                 key = 'pub:' + hashlib.sha1(uid.encode()).hexdigest()[:16]     # 같은 글이 두 원천에 있어도 한 번
                 out.append({'key': key, 'day': day, 'root': '공개 원천', 'src': s['name'], 'text': text[:400], 'nums': nums, 'piece': p, 'url': url, 'from': s['id']})
-    return out, {'ok': True, 'read': n, 'hit': len(out)} | ({'undated': undated} if undated else {})
+    if not n and s['kind'] in ALWAYS:
+        raise ValueError('글이 하나도 없음')
+    if n and undated == n:
+        raise ValueError(f'글 {n}건의 날짜를 하나도 못 읽음')
+    return out, {'ok': True, 'read': n, 'hit': len(out)} | ({'undated': undated} if undated else {}) | ({'ahead': ahead} if ahead else {})
 
 
 def read(since, get=fetch, c=None):

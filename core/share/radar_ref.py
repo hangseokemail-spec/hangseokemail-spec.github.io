@@ -10,6 +10,7 @@ radar/handoff.json은 최근 30일만 담아 실적 철이 아니면 회사가 �
 """
 import datetime as dt
 import json
+import math
 import os
 import sys
 
@@ -39,16 +40,21 @@ def usd_eps(it):
     return (it.get('numbers') or {}).get('revenue') is not None and it.get('t') not in LOCAL_EPS
 
 
+def listed(it, k):
+    v = it.get(k)
+    return [x for x in v if isinstance(x, dict)] if isinstance(v, list) else []
+
+
 def row(it, day):
     """한 회사 → 사실만 담은 줄. 쓸 수 없으면 None."""
     n = age(it.get('call_date'), day)
-    if not it.get('t') or n is None or n < 0:
+    if not isinstance(it.get('t'), str) or not it['t'] or not isinstance(it.get('call_date'), str) or n is None or n < 0:
         return None
     nums = it.get('numbers') if isinstance(it.get('numbers'), dict) else {}
     out = {'t': it['t'], 'ko': it.get('ko'), '발표일': it['call_date'], '때': '지난 분기' if n > OLD else '최근 분기', '분기': it.get('period'),
-           '숫자': {ko: nums[k] for k, ko, _ in NUM if isinstance(nums.get(k), (int, float)) and not isinstance(nums[k], bool)},
-           '달라진 점': [c['text'] for c in it.get('changed') or [] if isinstance(c, dict) and c.get('text')][:2],
-           '회사 전망': [f"{g['item']} {g['value']}" for g in it.get('guide') or [] if isinstance(g, dict) and g.get('item') and g.get('value')][:2]}
+           '숫자': {ko: nums[k] for k, ko, _ in NUM if isinstance(nums.get(k), (int, float)) and not isinstance(nums[k], bool) and math.isfinite(nums[k])},
+           '달라진 점': [c['text'] for c in listed(it, 'changed') if isinstance(c.get('text'), str) and c['text']][:2],
+           '회사 전망': [f"{g['item']} {g['value']}" for g in listed(it, 'guide') if g.get('item') and g.get('value')][:2]}
     if 'EPS' in out['숫자'] and not usd_eps(it):
         out['숫자']['EPS(보고 통화, 달러 아님)'] = out['숫자'].pop('EPS')
     return out if out['숫자'] or out['달라진 점'] or out['회사 전망'] else None
@@ -65,14 +71,18 @@ def rows(hub, day, skip=()):
     if not isinstance(its, list):
         return None
     skip = set(skip)
-    out = [r for r in (row(it, day) for it in its if isinstance(it, dict)) if r and (r['t'], r['발표일']) not in skip]
+    new = {}     # 같은 회사가 두 번 있으면 새 발표만
+    for r in (row(it, day) for it in its if isinstance(it, dict)):
+        if r and (r['t'] not in new or r['발표일'] > new[r['t']]['발표일']):
+            new[r['t']] = r
+    out = [r for r in new.values() if (r['t'], r['발표일']) not in skip]
     return sorted(out, key=lambda r: (r['발표일'], r['t']), reverse=True)
 
 
 def block(hub, day, skip=()):
     """대세 협의체 재료의 '실적 참고' 칸."""
     rs = rows(hub, day, skip)
-    if rs is None:
+    if not rs and rows(hub, day) in (None, []):     # 못 읽었거나 쓸 회사가 하나도 없음 — '0곳'으로 넘기지 않는다
         return '없음(radar/latest.json 못 읽음)'
     return {'읽는 법': HOW, '회사 수': len(rs), '지난 분기 회사 수': sum(r['때'] == '지난 분기' for r in rs), '회사': rs}
 
