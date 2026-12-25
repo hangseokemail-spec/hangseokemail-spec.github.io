@@ -299,6 +299,7 @@ def ask_all(S, book, week, now):
 ## 할 일
 1. `python3 core/evo/find/ask.py claude`가 찍는 물음에 답한다. 웹 검색으로 논문·깃허브·X·스레드·블로그를 직접 찾아본다.
    그 전에 `python3 core/share/board.py look <티커>… MARKET`으로 앱들이 서로 다르게 본 회사와 이유를 읽고, 우리 기준이 무엇을 놓쳤나 떠올린다. 다른 앱의 답을 그대로 재료로 쓰지 않는다. 엇갈린 회사는 core/share/log에 있다.
+   `python3 core/evo/find/heard.py read --ledger <장부>`로 다른 앱이 원문과 맞춰 보고 보낸 리포트 내용도 한 번 읽는다(여섯 앱 몫을 한꺼번에. 원문은 다시 읽지 않는다). 업종이나 시장에서 되풀이되는 원인을 식으로 옮길 때만 쓰고, 그 문장이나 증권사 이름은 공개 저장소에 옮기지 않는다. 후보를 다 적은 뒤 떠올리는 데 쓴 것만 파일에 적어 `heard.py done --ledger <장부> --file <파일>`로 답하고 장부 `share/lane`을 올린다.
 2. 깃허브 코드는 라이선스를 확인하고 읽기만 한다. 실행하지 않는다. SNS의 수익률 주장은 근거로 쓰지 않는다.
 3. 답 JSON을 위 파일에 그대로 저장해 올린다. 시험은 서버가 일요일에 한다.
 4. 스레드·메일로 묻는 AI의 답({week}-새기준찾기)이 지메일에 와 있는데 in/에 없으면 함께 옮긴다(파일 이름 <muse|pickle|dot|grok>-{week}.md).

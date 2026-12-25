@@ -1226,7 +1226,7 @@ def decide(hub, day, t=None, force=False, dry=False):
 - 지킬 것: 공개 허브라 보유·계좌·비중을 쓰지 않는다(시장 판단만). 시장 폭 숫자(상승·하락 종목 수·50일선 위 비율)를 글에 쓰면 그 줄의 기준일(dossier '시장 내부' asof)을 함께 적는다 — 판정일보다 앞선 날이면 'MM/DD 기준'으로(12/22 B 지적: 12/18 판정 글에 12/17 줄). **커밋하기 전에** `python3 core/stance/stance.py lint --day {day} --ledger <장부>` 0(비공개 글의 문장이나 출처 이름이 옮겨졌는지도 봄).
 - 실적·매크로 발표·지수 종가 같은 사실은 판단 전에 `python3 core/share/facts.py tell --as stance`로 꼭 한 번 본다(의견 없음. 받은 기록 `core/share/seen/told/`도 커밋).
 - 결정을 커밋한 **뒤에** 다른 앱이 본 것을 읽는다(`core/share/README.md`): `python3 core/share/board.py read stance --of {rel}/log/{day}.json` → `core/share/seen/` 커밋. 남길 말이 있을 때만 `board.py answer stance …`(`core/share/answers/` 커밋). 이것 때문에 방금 낸 결정을 바꾸지 않는다.
-- 장부 `lane.json`에 있는 것마다 어떻게 썼는지 남긴다: `python3 core/share/lane.py used stance <id> --rev <판> --did 반영|참고|버림 --where <반영이면 어느 칸> --why "한 줄 이유" --ledger <장부>`(off가 true면 자료에서 빼고 답만). 장부 `share/lane`을 커밋한다. 이번 일을 장기기억의 틀로 풀었으면 `python3 core/thesis/brain_read.py interpret --pub stance --ed {day} …`로 세 줄 안에서 남긴다(확인일에 맞았는지 채점. 장부 `frames/reads.jsonl`과 허브 `core/thesis/brain_use.jsonl`도 커밋).
+- 장부 `lane.json`에 있는 것마다 어떻게 썼는지 남긴다: `python3 core/share/lane.py used stance <id> --rev <판> --did 반영|참고|안씀 --where <반영이면 어느 칸> --why "한 줄 이유" --ledger <장부>`(off가 true면 자료에서 빼고 답만). 장부 `share/lane`을 커밋한다. 이번 일을 장기기억의 틀로 풀었으면 `python3 core/thesis/brain_read.py interpret --pub stance --ed {day} …`로 세 줄 안에서 남긴다(확인일에 맞았는지 채점. 장부 `frames/reads.jsonl`과 허브 `core/thesis/brain_use.jsonl`도 커밋).
 
 ## 막힌 것
 없음
