@@ -105,8 +105,8 @@
   .tz .nf-mid{grid-template-columns:minmax(0,1fr) calc(351px*var(--tz))}.tz .nf-low{grid-template-columns:350px minmax(0,1fr) calc(351px*var(--tz))}
   .tz .nf-ev em{display:none}.tz .nf-ev button{padding-inline:10px}
   .tz .nf-buy{padding-inline:15px}.tz .nf-buy th,.tz .nf-buy td{padding-left:5px}.tz .nf-buy small{margin-left:1px}.tz .nf-buy .hd button{padding:0 10px}.nf-buy td.rk{white-space:normal;word-break:keep-all}
-  /* 핫이슈: 줄 높이는 글이 필요한 만큼, 남는 자리만 고르게. 모자라면 지면이 길어진다 */
-  .hn-l{grid-auto-rows:minmax(min-content,1fr)}#v-hot .hn{height:auto;min-height:max(560px,var(--body))}#v-hot .hn>.hn-d{height:0;min-height:100%;box-sizing:border-box}
+  /* 핫이슈: 줄 높이는 글이 필요한 만큼, 남는 자리만 고르게. 모자라면 목록 안에서 밀어 본다 */
+  .hn-l{grid-auto-rows:minmax(min-content,1fr)}#v-hot .hn{height:max(560px,var(--body));grid-template-rows:minmax(0,1fr)}#v-hot .hn-l{min-height:0;overflow-y:auto;overscroll-behavior:contain}#v-hot .hn>.hn-d{height:0;min-height:100%;box-sizing:border-box}
   .tz .hn{grid-template-columns:minmax(0,35.5%) minmax(0,1fr)}.tz .hn-l .t{font-size:15.5px;line-height:1.32}.tz .hn-l .v b{font-size:17.5px}.tz .hn-l .v small{font-size:13px;line-height:1.25}.tz .hn-l button{padding-block:3px;column-gap:9px}
   .hn-f div{min-width:min-content}.tz .hn-f div:first-child b{font-size:31px}.tz .hn-f{gap:10px 20px}
   /* 실적 */
