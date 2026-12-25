@@ -1,19 +1,7 @@
 {
  "about": "신호줄 감시(서버 signal-watch) 편지 상태 — core/signal/README.md",
- "updated": "2026-12-25T17:08:32+09:00",
+ "updated": "2026-12-25T17:12:48+09:00",
  "letters": {
-  "core/b/inbox/20261225-1240-금융-미래훑기-2.md": {
-   "app": "b",
-   "status": "fired",
-   "at": "2026-12-25T12:45:14+09:00",
-   "url": "https://claude.ai/code/cse_01AmPJk6wYUXhEDPNwnfaq6m"
-  },
-  "core/signal/hq/inbox/20261225-1246-b-결과.md": {
-   "app": "hq",
-   "status": "fired",
-   "at": "2026-12-25T12:49:19+09:00",
-   "url": "https://claude.ai/code/cse_01AmPJk7DxiJ1HDRfmqB5jAH"
-  },
   "core/signal/design/inbox/20261225-1257-a-takeover-구구탑-3D-셋째-판-답-재촉.md": {
    "app": "design",
    "status": "no-route",
@@ -451,6 +439,16 @@
    "app": "a-takeover",
    "status": "no-route",
    "at": "2026-12-25T17:08:32+09:00"
+  },
+  "core/signal/a-takeover/inbox/20261225-1709-game-구구탑-3D-쾅-활-완성.md": {
+   "app": "a-takeover",
+   "status": "no-route",
+   "at": "2026-12-25T17:12:48+09:00"
+  },
+  "core/signal/a-takeover/inbox/20261225-1712-game-구구단-여덟-게임-만들기.md": {
+   "app": "a-takeover",
+   "status": "no-route",
+   "at": "2026-12-25T17:12:48+09:00"
   }
  }
 }
