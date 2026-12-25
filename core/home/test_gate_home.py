@@ -131,7 +131,7 @@ def main():
     c = show(f'core/claims/gate-home-{ME}-fast.json')
     ok(set(c['apps']) == {'map'} and c['lane'] == 'fast' and c['ct'], '선점에 재는 앱과 그 해시를 적는다')
     G.kill_tree(W('active-fast.json')['pid'])
-    subprocess.run(['pkill', '-f', 'gate.js map'], check=False)
+    subprocess.run(['pkill', '-f', 'gate.js map .*' + T], check=False)
     time.sleep(1)
     how(); pull()
     for x in G.LANES:       # 2분에 한 번만 푸는 것을 시험에서는 기다리지 않는다
