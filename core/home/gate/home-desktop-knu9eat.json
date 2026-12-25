@@ -1,31 +1,32 @@
 {
- "at": "2026-12-25T12:58:31+09:00",
- "sha": "0efd5ae9cbcb",
+ "at": "2026-12-25T13:10:43+09:00",
+ "sha": "7d4093f05b51",
  "by": "home-desktop-knu9eat",
  "apps": [
-  "map"
+  "brief"
  ],
  "done": [
-  "map"
+  "brief"
  ],
  "rcs": {
-  "map": [
-   0,
-   0
+  "brief": [
+   9,
+   9
   ]
  },
- "ledger": "ok",
+ "ledger": "no-change",
  "deploy": {
-  "at": "2026-12-25T13:07:26+09:00",
+  "at": "2026-12-25T13:25:26+09:00",
   "by": "home-desktop-knu9eat",
   "ok": true,
-  "sec": 139
+  "sec": 130
  },
- "ok": true,
  "lines": [
-  "map chromium: 끝 코드 0 · 14초",
-  "map webkit: 끝 코드 0 · 15초",
-  "map 적음: map 통과\nmap 새 판을 통과한 판으로 삼음"
+  "brief chromium: 360초 넘어 끊음 — 한 번 더",
+  "brief webkit: 360초 넘어 끊음 — 한 번 더",
+  "brief webkit: 360초 넘어 끊음 — 포기",
+  "brief chromium: 360초 넘어 끊음 — 포기",
+  "brief 적음: "
  ],
- "log_tail": "at listOnTimeout (node:internal/timers:687:11)\n    at process.processTimers (node:internal/timers:618:7)\nError: Request to https://playwright.download.prss.microsoft.com/dbazure/download/playwright/builds/winldd/1007/winldd-win64.zip timed out after 600000ms\n    at ClientRequest.<anonymous> (C:\\Users\\user\\seoks-hq\\pw\\node_modules\\playwright-core\\lib\\coreBundle.js:8793:15)\n    at ClientRequest.wrapper (node:events:639:12)\n    at ClientRequest.emit (node:events:514:20)\n    at TLSSocket.emitRequestTimeout (node:_http_client:1153:9)\n    at TLSSocket.wrapper (node:events:639:12)\n    at TLSSocket.emit (node:events:526:24)\n    at Socket._onTimeout (node:net:886:8)\n    at Timeout.onStreamTimeout (node:internal/stream_base_commons:242:10)\n    at listOnTimeout (node:internal/timers:687:11)\n    at process.processTimers (node:internal/timers:618:7)\nTo https://github.com/hangseokemail-spec/hangseokemail-spec.github.io\n ! [rejected]        HEAD -> screen-gate (fetch first)\nerror: failed to push some refs to 'https://github.com/hangseokemail-spec/hangseokemail-spec.github.io'\nhint: Updates were rejected because the remote contains work that you do not\nhint: have locally. This is usually caused by another repository pushing to\nhint: the same ref. If you want to integrate the remote changes, use\nhint: 'git pull' before pushing again.\nhint: See the 'Note about fast-forwards' in 'git push --help' for details.\nmap chromium: 끝 코드 0 · 14초\nmap webkit: 끝 코드 0 · 15초\nmap 적음: map 통과\nmap 새 판을 통과한 판으로 삼음"
+ "log_tail": ""
 }
