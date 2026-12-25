@@ -188,12 +188,12 @@ def mine(rows, by='Claude Fable 5.2', mail=True, **k):
 
 STAY = [{'account': 'a1', 'result': '그대로', 'why': '아직 이유가 살아 있음'}]
 ok('답이 없으면 기다림', W.tick(L, H, at(12, 11)) == ['의견'])
-say('gpt', '옛 자료', [{'account': 'a1', 'result': '그대로', 'why': 'ㄱ'}])
+say('gpt', '옛 자료', [{'account': 'a1', 'result': '그대로', 'why': '이유 한 줄'}])
 ok('다른 자료를 보고 한 답은 받지 않음', W.tick(L, H, at(12, 12, 30)) == ['의견'])
 first = ask()['ids']['gpt']
 W.tick(L, H, at(12, 13, 30))
 ok('네 시간 답이 없으면 새 번호로 다시 물음', ask()['ids']['gpt'] != first)
-for bad, rows in {'다른 계좌': [{'account': 'a2', 'result': '바꿈', 'why': 'ㄱ'}], '겹친 계좌': [{'account': 'a1', 'result': '바꿈', 'why': 'ㄱ'}] * 2, '남의 계좌를 더함': [{'account': a, 'result': '바꿈', 'why': 'ㄱ'} for a in ('a1', 'a3')], '정해지지 않은 말': [{'account': 'a1', 'result': '글쎄', 'why': 'ㄱ'}]}.items():
+for bad, rows in {'다른 계좌': [{'account': 'a2', 'result': '바꿈', 'why': '이유 한 줄'}], '겹친 계좌': [{'account': 'a1', 'result': '바꿈', 'why': '이유 한 줄'}] * 2, '남의 계좌를 더함': [{'account': a, 'result': '바꿈', 'why': '이유 한 줄'} for a in ('a1', 'a3')], '정해지지 않은 말': [{'account': 'a1', 'result': '글쎄', 'why': '이유 한 줄'}]}.items():
     say('gpt', ask()['sha'], rows, rid=first)
     ok(f'아스트라의 답이 물은 것과 다르면 받지 않음: {bad}', W.tick(L, H, at(12, 13, 40)) == ['의견'])
 say('gpt', ask()['sha'], [{'account': 'a1', 'result': '바꿈', 'why': '이유', 'target': [{'ticker': 'BBB', 'pct': 20}], 'p_not_hold': {'AAA': 70}}], rid=first)
@@ -339,7 +339,7 @@ ok('화면에 바뀐 이유가 나옴', v['changes'][0]['result'] == '바꿈' an
 E2 = earn('BBB', '2027-01-12', at(13, 8), revenue=100.0)
 ok('다른 종목의 실적', scan(L, H, at(13, 9), [E2]))
 key = ask()['key']
-say('gpt', ask()['sha'], [{'account': 'a1', 'result': '그대로', 'why': 'ㄱ'}])
+say('gpt', ask()['sha'], [{'account': 'a1', 'result': '그대로', 'why': '이유 한 줄'}])
 v = A.build(L, B.HUB, now=at(13, 9, 10), bars=ctx(L, at(13, 9, 10))['bars'])['accounts']['a1']
 ok('회의 중에는 그 종목이 다시 보는 중', v['rec']['state'] == '다시 보는 중' and next(x for x in v['rec']['rows'] if x['t'] == 'BBB')['hit'] and v['changes'][0]['result'] == '보는 중')
 say('gemini', ask()['sha'], neon)
@@ -609,6 +609,50 @@ old_m['feeds']['macro']['ok'] = False
 ok('실적이나 대세 답을 못 읽었으면 막음', W.unread(None, GOOD, T9) and W.unread({}, GOOD, T9) and W.unread(old_f, GOOD, T9) and W.unread(facts(T9), None, T9) and W.unread(facts(T9), {'notes': []}, T9))
 ok('게시판이 하루 넘게 묵었거나 만든 때를 모르면 막음', W.unread(facts(T9), {**GOOD, 'made': at(11, 6).isoformat()}, T9) and W.unread(facts(T9), {'notes': GOOD['notes']}, T9))
 ok('토요일에 볼 매크로는 막지 않음', W.unread(old_m, GOOD, T9) == [])
+PB_, NEWS_ = {**GOOD, 'notes': [*GOOD['notes'], {'on': 'AAA', 'app': 'pb', 'd': 'up', 'k': '사도 돼요'}]}, {'made': T9.isoformat(), 'stories': [], 'apps': {'tg': {'stop': True}}}
+ok('문이 열렸으면 석스 콜이나 글 소식이 통째로 없어도 막음', W.unread(facts(T9), GOOD, T9, True, NEWS_) and W.unread(facts(T9), PB_, T9, True, None) and W.unread(facts(T9), PB_, T9, True, {**NEWS_, 'made': at(4, 9).isoformat()}))
+ok('글 소식의 원천 하나가 빠진 것만으로는 막지 않음', W.unread(facts(T9), PB_, T9, True, NEWS_) == [], W.unread(facts(T9), PB_, T9, True, NEWS_))
+# 회의 도중에 지켜보기로 바뀌거나 일부만 기록될 때, 깨진 의견 파일
+def two_(step_, put=()):
+    L, H = world()
+    m = {'key': 'k', 'sha': 's', 'at': T0.isoformat(), 'since': T0.isoformat(), 'step': step_, 'accounts': ['a1', 'a2'], 'change': ['a1', 'a2'], 'results': dict.fromkeys(('a1', 'a2'), '바꿈'), 'own': {'a1': {}, 'a2': {}}, 'signals': [], 'ids': {'gpt': 'g', 'gemini': 'n'}, 'old': {}, 'again': {}, 'asked': dict.fromkeys(('gpt', 'gemini'), T0.isoformat())}
+    B.write(W.p(L, 'meet', 'k', 'ask.json'), m)
+    for a in put:
+        rerec(L, T0, T0, a, meet='k')
+    return L, H, m
+
+
+def watching(L, a='a2'):
+    P = B.load(W.p(L, 'purpose.json'))
+    P['accounts'][a]['watch'] = '지켜보기만 합니다'
+    B.write(W.p(L, 'purpose.json'), P)
+
+
+end_ = lambda L: (B.load(W.p(L, 'meet', 'k', 'applied.json')) or {}).get('results')      # noqa: E731
+sync_, A.sync = A.sync, lambda *a, **k: ([], {})
+L, H, m_ = two_('의견')
+watching(L)
+W.tick(L, H, at(12, 9))
+ok('회의 도중에 지켜보기로 한 계좌가 생기면 보류로 닫음', not A.meetings(L) and end_(L) == {'a1': '보류', 'a2': '보류'}, end_(L))
+L, H, m_ = two_('반영', ['a1'])
+watching(L)
+W.tick(L, H, T0)
+ok('기록된 계좌는 지켜보기로 한 계좌 때문에 멈추지 않음', not A.meetings(L) and end_(L) == {'a1': '바꿈', 'a2': '보류'}, end_(L))
+L, H, m_ = two_('반영', ['a1'])
+W.tick(L, H, T0 + dt.timedelta(minutes=30))
+ok('막 기록하는 중이면 기다림', len(A.meetings(L)) == 1)
+W.tick(L, H, T0 + dt.timedelta(hours=3))
+ok('한 계좌가 끝내 기록되지 못하면 기록된 계좌는 풀리고 그 계좌는 보류', not A.meetings(L) and end_(L) == {'a1': '바꿈', 'a2': '보류'} and B.load(W.p(L, 'meet', 'k', 'applied.json'))['change'] == ['a1'], end_(L))
+A.sync = sync_
+L, H, m_ = two_('의견')
+os.makedirs(W.p(L, 'meet', 'k'), exist_ok=True)
+ok('페이블의 의견이 아직 없으면 기다림', W.fable_seat(L, m_) is None)
+open(W.p(L, 'meet', 'k', 'seat_fable.json'), 'w').write('{"sha": ')
+ok('깨진 의견 파일은 기다리지 않고 돌려보냄', isinstance(W.fable_seat(L, m_), str))
+t_ = lambda *w, n=20: {'result': '바꿈', 'target': [{'ticker': x, 'pct': n} for x in w]}      # noqa: E731
+ok('종목은 같고 현금이 크게 다르면 다른 의견', W.apart(t_('AAA', 'BBB', 'CCC', 'DDD', 'EEE'), t_('AAA', 'BBB', 'CCC', 'DDD', 'EEE', n=14)) and not W.apart(t_('AAA', 'BBB'), t_('AAA', 'BBB', n=19)))
+B.write(os.path.join(H, 'core/grok/inbox/2026-13-40.json'), {'growth_picks': [1]})
+ok('그록의 틀린 파일 이름 하나에 멈추지 않음', W.O.grok(H, T9) is None)
 L, H = world()
 pu = B.load(W.p(L, 'purpose.json'))
 B.write(W.p(L, 'purpose.json'), {'accounts': {'a1': pu['accounts']['a1']}})
@@ -722,7 +766,7 @@ B.write(ask_, keep_)
 measure(at(12, 9, 35), 10)
 measure(at(12, 10, 5), 7)      # 회의 중에 풀렸다가 다시 닿음
 key = ask()['key']
-say('gpt', ask()['sha'], [{'account': 'a1', 'result': '그대로', 'why': 'ㄱ'}])
+say('gpt', ask()['sha'], [{'account': 'a1', 'result': '그대로', 'why': '이유 한 줄'}])
 say('gemini', ask()['sha'], neon)
 mine(STAY)
 W.tick(L, H, at(12, 10, 10))
@@ -732,7 +776,7 @@ ok('회의가 끝나도 회의 중에 새로 닿은 것이 있으면 계속 멈�
 key = scan(L, H, at(12, 10, 17))
 ok('새로 닿은 것으로 다시 회의', bool(key))
 key = ask()['key']
-say('gpt', ask()['sha'], [{'account': 'a1', 'result': '그대로', 'why': 'ㄱ'}])
+say('gpt', ask()['sha'], [{'account': 'a1', 'result': '그대로', 'why': '이유 한 줄'}])
 say('gemini', ask()['sha'], neon)
 mine(STAY)
 W.tick(L, H, at(12, 10, 20))

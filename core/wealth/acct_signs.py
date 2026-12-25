@@ -77,7 +77,8 @@ def apps(q, a, names, board, now, put, say, nm, rule=frozenset(), rid='', cut=''
                 continue
             on, m = n['d'] == 'down', q.get(k)
             if not m or m['val'].get('rid') != rid:
-                new = on and day > cut
+                old = (m or {'val': {}})['val']
+                new = on and day > cut and not (old.get('on') and old.get('from', '9') <= cut)      # 앞 추천 때 이미 나쁘다고 세어 회의가 본 답은 새 추천에서 다시 세지 않음
                 m = _memo(q, k, {'rid': rid, 'on': on and not new, 'last': '', 'days': 0, 'from': cut if new else day, 'n': (m or {'val': {}})['val'].get('n', 0)}, now)
             v = m['val']
             if on == v['on']:
@@ -99,17 +100,26 @@ def apps(q, a, names, board, now, put, say, nm, rule=frozenset(), rid='', cut=''
                 put(q, a, f'app-{key}:{t}', 'week' if rose else 'now', v['n'], say('바꿀 신호', line, str(n.get('k')), t=t), now)
 
 
+def side(rec, was, now_, had, qty):
+    """아직 하지 않은 매매의 방향 → '매수' | '매도' | None. rec 추천 비중, was 앞 추천의 비중(앞 추천이 없으면 None), now_ 지금 비중(현금을 모르면 None), had 추천을 정한 때의 수량, qty 지금 수량.
+    주가가 움직여 비중만 달라진 것과 이미 사고파신 것은 방향이 없다."""
+    if rec and qty <= had and (not qty or (was is None or rec > was) and now_ is not None and now_ < rec - NEAR):
+        return '매수'
+    if qty and qty >= had and (not rec or (was is None or rec < was) and now_ is not None and now_ > rec + NEAR):
+        return '매도' if had else None      # 추천을 정한 뒤에 사신 것은 파는 추천이 없었음
+    return None
+
+
 def tone(rows, board, expect):
-    """이미 정한 추천을 얼마나 강하게 말할지(12/25 석스님: "타점은 매수 매도 추천의 얘기 강도를 조절할 때 정도"). rows = [(티커, 지금 비중 또는 None, 추천 비중)] → {티커: {side, lv, line}}.
+    """이미 정한 추천을 얼마나 강하게 말할지(12/25 석스님: "타점은 매수 매도 추천의 얘기 강도를 조절할 때 정도"). rows = [(티커, side의 답)] → {티커: {side, lv, line}}.
     말의 세기만 바꾼다. 종목·비중·사는 날·회의에는 쓰지 않는다. 타점이 없거나 expect(끝난 마지막 거래일)의 것이 아니면 세기를 말하지 않는다."""
     if ((board.get('apps') or {}).get('ta') or {}).get('asof') != expect:
         return {}
     at, out = {n.get('on'): n.get('d') for n in board.get('notes') or [] if isinstance(n, dict) and n.get('app') == 'ta'}, {}
-    for t, now_, rec in rows:
-        d, side = at.get(t), '매수' if rec and (now_ or 0) < rec - NEAR else '매도' if now_ and now_ > (rec or 0) + NEAR else None
-        if side and d in TONE[side]:
-            lv, line = TONE[side][d]
-            out[t] = {'side': side, 'lv': lv, 'line': line}
+    for t, way in rows:
+        if way and at.get(t) in TONE[way]:
+            lv, line = TONE[way][at[t]]
+            out[t] = {'side': way, 'lv': lv, 'line': line}
     return out
 
 

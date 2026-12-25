@@ -49,11 +49,13 @@ MIN_ONE = 10               # 한 종목의 하한(%), ETF도 같음(12/25 석스
 SAME_CO = {'GOOG': 'GOOGL', 'FOX': 'FOXA', 'NWS': 'NWSA', 'BRK-A': 'BRK-B'}      # 주식 종류만 다른 같은 회사
 BUY_H = 6.5                # 기록하고 이만큼 뒤에 끝나는 첫 장에서 사고팖 = 화면에 나온 뒤 여섯 시간(석스님이 보시고 주문하실 시간) + 기록이 화면에 닿는 데 넉넉히 반 시간(12/24에 잰 가장 긴 것이 16분)
 PLEDGE_H = 3             # 산 이유가 깨지는 조건을 잰 지(한 시간에 두 번) 이보다 오래되면 매수 안내를 멈춤
+READ_D = 10               # 이만큼 다시 보지 않은 추천으로는 새로 사시라고 하지 않음
 SHOW_H = 6.5              # 사도 된다고 보여 드린 때부터 장이 끝날 때까지 적어도 이만큼 = 여섯 시간 + 화면에 닿는 시간
 OLD_H = 5      # 화면 자료의 만든 때가 이보다 오래되면 화면이 매수 안내를 감춤(시간)
 BAND_MIN = 3.0             # 우연의 폭은 아무리 좁아도 이만큼(%) — 환율 시각·가격 어림 같은 셈의 오차
+SAY_HEAD = 18
 WAIT_FOR = '네온'          # 이 자리의 의견만 나중에 받을 수 있음(12/25 석스님: 추천을 하루 먼저 보고 판단하심). 받을 때까지 '잠정'이고 매수 안내는 열지 않음
-NO_SAY = r'불참|빠짐|못 부|응답 없|답 없|미응답'
+NO_SAY = r'불참|빠짐(?!없)|못 부|못 불|응답 ?없|답 ?없|미응답|(?:답|답변|응답|참석|의견을 낼) ?할? 수 (?:없|가 없)|(?:답|답변|응답|참석)하지 (?:못|않)|한도(?:에 걸|를 다|가 다|로 (?:못|답))'      # 첫머리에 있으면 의견을 내지 않은 것
 GRADES = ('변화', '해자', '실적', '주가')
 MUST = ('years', 'fall', 'scope')      # 이 가운데 아직 여쭙지 않은 것이 있으면 추천은 '임시'로 표시
 NEED = ('goal', 'years', 'fall', 'products')      # 목적에 이 항목이 비어 있으면 추천을 기록하지 않음
@@ -544,18 +546,23 @@ def why_errors(t, y):
     return bad
 
 
+def spoke(x):
+    """의견을 실제로 말했나 — 글이어야 하고, 뜻이 있는 글자가 두 자는 있어야 하고, 첫머리에 답하지 못했다는 말이 없어야 한다. 긴 의견의 본문에 나오는 같은 말은 보지 않는다."""
+    return isinstance(x, str) and len(re.findall(r'[가-힣A-Za-z]', x)) >= 2 and not re.search(NO_SAY, x.strip()[:SAY_HEAD])
+
+
 def seats_errors(j):
     bad = []
     who = str(j.get('judge') or '')
     if not re.search(r'fable|페이블', who, re.I) or re.search(r'\bnot\b|아님|아닌|빠짐|불참|없', who, re.I):
         bad.append('Fable이 정한 판단이 아님')
     astra = [c for c in j.get('council') or [] if isinstance(c, dict) and re.search(r'아스트라|astra', f"{c.get('seat')} {c.get('model')}", re.I)]
-    if not any(str(c.get('verdict') or '').strip() and not re.match(r'\s*(' + NO_SAY + ')', str(c['verdict'])) for c in astra):
+    if not any(spoke(c.get('verdict')) for c in astra):
         bad.append('아스트라 의견이 없음')
-    if j.get('meet') is not None and not any(isinstance(c, dict) and '네온' in str(c.get('model')) and str(c.get('verdict') or '').strip() for c in j.get('council') or []):
+    if j.get('meet') is not None and not any(isinstance(c, dict) and '네온' in str(c.get('model')) and spoke(c.get('verdict')) for c in j.get('council') or []):
         bad.append('네온 자리의 의견이 없음')
     if j.get('meet') is None:      # 회의 밖(allow)에서 넣는 판단 — 네온을 기다리는 중이면 그렇다고 적어야 하고, 그동안은 '잠정'으로만 보인다
-        neon = any(isinstance(c, dict) and '네온' in f"{c.get('seat')} {c.get('model')}" and str(c.get('verdict') or '').strip() and not re.match(r'\s*(' + NO_SAY + ')', str(c['verdict'])) for c in j.get('council') or [])
+        neon = any(isinstance(c, dict) and '네온' in f"{c.get('seat')} {c.get('model')}" and spoke(c.get('verdict')) for c in j.get('council') or [])
         if j.get('pending') not in (None, WAIT_FOR):
             bad.append(f"기다리는 의견(pending)에는 '{WAIT_FOR}'만 적음")
         elif neon and j.get('pending'):
@@ -1776,6 +1783,11 @@ def build(L, hub, now=None, fetch=True, bars=None, ctx=None, halt='', inside=Non
             own = {x['t']: x['w'] for x in r['rows']}
             if state == '추천' and (r['market'] != market_of(p['kind']) or (us_errors(own, p, can) if r['market'] == 'US' else kr_errors(own, p['kind'], P.get('irp_safe'), etfs))):      # 명단이나 안전자산의 근거가 바뀌었으면 앞서 통과한 추천도 멈춤
                 state, stop_why = '보류', '추천 종목이 이 계좌에 담을 수 있는 범위인지 확인하지 못해 확인이 끝날 때까지 멈춥니다.'
+            if state == '추천' and small_ones(own):
+                state, stop_why = '보류', f'한 종목에 적어도 {MIN_ONE}%를 담는 기준에 맞지 않는 종목이 있어, 다시 정할 때까지 멈춥니다.'
+            read = max([D.ts_of(r['logged']), *(D.ts_of(x['at']) for x in kept if x.get('account') == a and not x.get('held'))])
+            if state == '추천' and now - read > dt.timedelta(days=READ_D) and not all_bought(r, w, g, held_now(L, a)[0], bought_before.get(a), now):      # 회의가 열리지 않는 동안 옛 추천이 기한 없이 남지 않게
+                state, stop_why = '보류', f'이 추천을 다시 본 지 {READ_D}일이 지나, 아직 맞는지 확인할 때까지 멈춥니다.'
             since = order = None
             if state == '추천' and not r.get('pending'):      # 언제부터 사도 된다고 보여 드렸나 — 멈췄다가 풀리면 그때부터 다시 셈
                 since = seen[a][1] if seen.get(a, ('',))[0] == r['id'] and seen[a][1] <= shown else shown
@@ -1792,7 +1804,9 @@ def build(L, hub, now=None, fetch=True, bars=None, ctx=None, halt='', inside=Non
                 stop_why = (f"페이블과 아스트라가 정한 잠정 추천입니다. {r['pending']}의 의견까지 듣고 확정한 뒤 {d.month}월 {d.day}일 매수 안내를 엽니다." if close_at(r['buy_day'], r['market']) > shown
                             else f"{r['pending']}의 의견을 듣지 못해 확정하지 않은 추천입니다. 확정하기 전에는 사지 않습니다.")
             y = why_of(j)
-            loud = SG.tone([(x['t'], x['now'], x['rec']) for x in g['rows'] if x['t'] != CASH], talk, ctx['expect']['US']) if r['market'] == 'US' and w else {}
+            prev = next((target_of(x, ctx['alts']) for x in reversed(effective(mine)) if x['n'] < r['n'] and x['buy_day'] < r['buy_day']), None)
+            qty, share = own_qty(L, a), {x['t']: x['now'] for x in g['rows']}
+            loud = SG.tone([(t, SG.side((w.get(t) or 0) * 100, None if prev is None else prev.get(t, 0), share.get(t), (r.get('own') or qty).get(t, 0) if r.get('own') != {} else 0, qty.get(t, 0))) for t in sorted({*w, *qty} - {CASH})], talk, ctx['expect']['US']) if r['market'] == 'US' and w and qty is not None else {}
             pct = {x['t']: (w or {}).get(x['t'], x['w'] / 100) * 100 for x in r['rows']}
             if r.get('alt') and ctx['alts'].get(r['id'], {}).get('hit'):
                 pct = shares(own, r['alt'][0]['k'])

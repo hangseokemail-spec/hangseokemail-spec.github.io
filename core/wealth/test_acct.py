@@ -84,6 +84,10 @@ blocked('네온이 불참이라고만 적어도 막힘', '네온의 의견이 �
 ok('네온을 기다린다고 적으면 잠정으로 기록할 수 있음', errs(J(W5, council=only_, pending='네온')) == [], errs(J(W5, council=only_, pending='네온')))
 blocked('네온이 답했으면 잠정이 아님', '기다리는 중', J(W5, pending='네온'))
 blocked('아스트라는 기다릴 수 없음', '아스트라', J(W5, council=[NEON], pending='아스트라'))
+for x_ in ('답할 수 없음', '-', ['찬성'], True, '한도에 걸려 답하지 못함', '  불참  ', '응답 없음'):
+    blocked(f'말하지 않은 의견은 참석이 아님 {x_}', '네온의 의견이 없음', J(W5, council=only_ + [{**NEON, 'verdict': x_}]))
+    blocked(f'아스트라도 같음 {x_}', '아스트라 의견이 없음', J(W5, council=[{**only_[0], 'verdict': x_}, NEON]))
+ok('본문에 나오는 같은 말은 의견으로 셈', all(A.spoke(x_) for x_ in ('찬성', '반대', '바꾸는 쪽에 찬성. 실적 발표 때 회사가 전망에 답할 수 없다고 한 점은 걱정', '빠짐없이 확인했고 찬성')))
 blocked('회의에서 정한 것은 잠정이 될 수 없음', '잠정', J(W5, council=only_, pending='네온', meet='m'))
 blocked('아스트라 불참이면 막힘', '아스트라', J(W5, council=[{'seat': '아스트라', 'verdict': '불참'}]))
 blocked('S&P 500 밖은 막힘', 'S&P 500 밖', J({**W5, 'EEE': 10, 'ZZZ': 10}))
@@ -365,6 +369,7 @@ def world(trade, paid=1.0):
     return A.build(L, B.HUB, now=END, bars=BR)['accounts']['a1']
 
 
+READ_, A.READ_D = A.READ_D, 99      # 아래 시험의 추천은 보름 전 것
 x = world({'AAA': 5_000_000, 'BBB': 5_000_000})
 q = x['perf']
 ok('추천대로 사면 같이 가는 중', q['state'] == '같이 가는 중', (q['state'], q['rec'][-3:], q['mine'][-3:]))
@@ -408,6 +413,15 @@ ok('잠정은 비중과 이유를 보이고 매수 안내는 닫음', v['rec']['
 ok('잠정은 산 것으로 세지 않음', A.bought([old_, p_], END)['id'] == 'a1-x' and [y['id'] for y in A.effective([old_, p_, f_])] == ['a1-x', 'a1-f'] and A.effective([p_]) == [])
 v = A.build(L, B.HUB, now=END, bars=BR)['accounts']['a1']
 ok('확정하지 못한 채 사는 날이 지나도 안내를 열지 않음', v['rec']['stop'] is True and v['rec']['order_day'] is None and '사지 않습니다' in v['rec']['stop_why'], v['rec'])
+put_(old_)
+A.READ_D = READ_
+v = A.build(L, B.HUB, now=END, bars=BR)['accounts']['a1']['rec']
+ok('열흘 넘게 다시 보지 않은 추천으로는 새로 사시라고 하지 않음', v['state'] == '보류' and v['stop'] and '다시 본 지' in v['stop_why'], v)
+B.append_jsonl(A.pj(L, 'decisions.jsonl'), {'account': 'a1', 'at': '2026-12-26T10:00:00+09:00', 'result': '그대로', 'why': '다시 봄'})
+v = A.build(L, B.HUB, now=END, bars=BR)['accounts']['a1']['rec']
+ok('그대로 두기로 다시 봤으면 안내가 이어짐', v['state'] == '추천', v)
+os.remove(A.pj(L, 'decisions.jsonl'))
+A.READ_D = 99
 w0_ = B.load(L + '/wealth/db/holdings.json')
 P_ = B.load(A.pj(L, 'purpose.json'))
 at_ = lambda: A.check_for(L, B.HUB, 'a1', P_, [old_], END, SP, '2026-12-29')      # noqa: E731

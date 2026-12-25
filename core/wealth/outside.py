@@ -63,7 +63,10 @@ def grok(hub, now):
     """여드레 안에 적힌 그록의 growth_picks → {'at', 'raw'} 또는 None."""
     for p in sorted(glob.glob(os.path.join(hub, 'core', 'grok', 'inbox', '20*.json')) + glob.glob(os.path.join(hub, 'core', 'grok', 'inbox', 'done', '20*.json')), key=os.path.basename, reverse=True):
         m = re.fullmatch(r'(\d{4}-\d\d-\d\d)\.json', os.path.basename(p))
-        if not m or not 0 <= (now.date() - dt.date.fromisoformat(m[1])).days <= GROK_D:
+        try:
+            if not m or not 0 <= (now.date() - dt.date.fromisoformat(m[1])).days <= GROK_D:
+                continue
+        except ValueError:      # 2026-13-40 같은 이름 하나가 회의를 멈추지 않게
             continue
         j = B.load(p)
         if isinstance(j, dict) and j.get('growth_picks'):

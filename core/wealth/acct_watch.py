@@ -289,8 +289,12 @@ def problems(facts, ctx, inside, now, holes=(), lost=()):
     return bad
 
 
-def unread(facts, board, now):
-    """바로 회의를 열어야 할 소식(실적·대세 답)을 못 읽었거나 묵었나 → 이유들. 토요일에 모아 보는 매크로는 넣지 않는다."""
+PART_H = 2      # 함께 정한 계좌 가운데 일부만 기록됐을 때 나머지를 기다리는 시간
+
+
+def unread(facts, board, now, gate=False, news=None):
+    """바로 회의를 열어야 할 소식(실적·대세 답)을 못 읽었거나 묵었나 → 이유들. 토요일에 모아 보는 매크로는 넣지 않는다.
+    gate = 회의를 저절로 여는 문이 열림. 그때는 석스 콜의 답과 글 소식(news)도 바로 여는 신호라, 통째로 없거나 묵었으면 못 읽은 것이다(원천 하나가 빠진 것은 status.json에만 적음)."""
     bad = [x for x in F.stale(facts, now.isoformat()) if x.split(':')[0] in ('calendar', 'radar', 'press')] if isinstance(facts, dict) and isinstance(facts.get('facts'), list) else ['사실 파일을 읽지 못함']
     if not any(n.get('on') == 'MARKET' and n.get('app') == 'stance' and n.get('k') for n in (board.get('notes') if isinstance(board, dict) else None) or []):
         bad.append('대세 협의체의 답을 읽지 못함')
@@ -300,6 +304,10 @@ def unread(facts, board, now):
         old = True
     if old:
         bad.append('앱끼리 나누는 게시판이 하루 넘게 묵음')
+    if gate:
+        if not any(isinstance(n, dict) and n.get('app') == 'pb' and n.get('on') != 'MARKET' for n in (board.get('notes') if isinstance(board, dict) else None) or []):
+            bad.append('석스 콜의 답을 읽지 못함')
+        bad += [x for x in S.news_bad(news, now) if '원천' not in x or '상태를' in x]
     return bad
 
 
@@ -492,7 +500,7 @@ def seat(j, sha, want, step, more=()):
     """자리 하나의 답이 물은 자료·계좌·말과 맞으면 {accounts, sha}, 아니면 None. more = 그 자리에만 더 받는 말."""
     rows, (k, words) = j.get('accounts'), SAID[step]
     words = (*words, *more)
-    if j.get('sha') != sha or not isinstance(rows, list) or not all(isinstance(x, dict) and x.get(k) in words and str(x.get('why') or '').strip() for x in rows):
+    if j.get('sha') != sha or not isinstance(rows, list) or not all(isinstance(x, dict) and x.get(k) in words and A.spoke(x.get('why')) for x in rows):
         return None
     if step == '의견' and any(x['result'] in CHANGE and A.shape(x) for x in rows):      # 바꾸자면서 무엇으로 바꿀지 없는 답
         return None
@@ -623,9 +631,10 @@ def said(L, m, sha, want, who='gpt'):
 
 def fable_seat(L, m):
     """Fable이 다른 의견을 보기 전에 적은 의견 → {accounts, sha, by, at}, 아직 없으면 None, 받을 수 없으면 이유(글)."""
-    j = B.load(p(L, 'meet', m['key'], 'seat_fable.json'))
+    f = p(L, 'meet', m['key'], 'seat_fable.json')
+    j = B.load(f)
     if j is None:
-        return None
+        return '파일이 JSON으로 읽히지 않음' if os.path.exists(f) else None      # 깨진 파일을 '아직 안 씀'으로 보고 기다리지 않게
     if not isinstance(j, dict) or not FABLE.fullmatch(str(j.get('by') or '').strip()):
         return 'Fable이 쓴 의견이 아님'
     a = seat(j, m['sha'], m['accounts'], '의견', ('보류',))
@@ -641,7 +650,7 @@ def apart(o, x):
     if x['result'] not in CHANGE:
         return False
     u, v = ({r['t']: r['w'] for r in A.rows_of(y)} for y in (o, x))
-    return any((t in u) != (t in v) or abs(u.get(t, 0) - v.get(t, 0)) >= 10 for t in {*u, *v})
+    return abs(sum(u.values()) - sum(v.values())) >= 10 or any((t in u) != (t in v) or abs(u.get(t, 0) - v.get(t, 0)) >= 10 for t in {*u, *v})      # 합의 차이 = 남기자는 현금의 차이
 
 
 def unsaid(L, m, dec):
@@ -701,6 +710,11 @@ def advance(L, hub, m, now, live=False):
         m['results'] = dict.fromkeys(m['accounts'], '보류')
         close(L, m, now)
         return m['step']
+    shut = {a for a, v in ((B.load(p(L, 'purpose.json'), {}) or {}).get('accounts') or {}).items() if v.get('watch')} & set(m['accounts'])
+    if shut and m['step'] != '반영':      # 회의 도중에 지켜보기만 하기로 한 계좌 — 기록할 수 없으니 보류로 닫고, 소식은 줄로 돌아가 남은 계좌만 다시 엶
+        m['results'] = dict.fromkeys(m['accounts'], '보류')
+        close(L, m, now)
+        return m['step']
     if m['step'] == '의견':
         a, n = (said(L, m, m['sha'], m['accounts'], w) for w in ('gpt', 'gemini'))
         for w, got in (('gpt', a), ('gemini', n)):
@@ -754,9 +768,15 @@ def advance(L, hub, m, now, live=False):
         return stop(L, hub, m, bad, now, dec, dec_name(m)) if bad else finish(L, hub, m, dec, now)
     elif m['step'] == '반영':
         A.sync(L, hub, None if live else now)      # 앞일이 오래 걸렸어도 기록하는 그때의 시각으로 사는 날을 정함
-        if set(m['change']) <= {r['account'] for r in A.read_log(L)[0] if r.get('meet') == key}:
+        put_ = {r['account'] for r in A.read_log(L)[0] if r.get('meet') == key}
+        left = set(m['change']) - put_
+        if left and put_ | shut and (left <= shut or now - ts(m['since']) >= dt.timedelta(hours=PART_H)):      # 일부만 기록됨 — 기록된 계좌까지 멈춰 두지 않고, 남은 계좌는 보류로 닫아 소식을 줄로 돌려보냄
+            m['results'] = {**(m.get('results') or {}), **dict.fromkeys(left, '보류')}
+            m['change'] = [a for a in m['change'] if a not in left]
+            left = set()
+        if not left:
             close(L, m, now)
-        elif not set(m['change']) & {r['account'] for r in A.read_log(L)[0] if r.get('meet') == key}:      # 반영을 기다리는 동안 날짜나 명단이 바뀌어 걸리면 다시 정함
+        elif not put_:      # 반영을 기다리는 동안 날짜나 명단이 바뀌어 걸리면 다시 정함
             dec = B.load(d('final.json'), {}) or {}
             bad = rule_errors(L, hub, m, dec, now) if dec.get('accounts') else ['final.json을 읽지 못함']
             if bad:
@@ -771,7 +791,7 @@ def stop(L, hub, m, bad, now, dec, name):
         n = m.get('stops', 0) + 1
         B.write(p(L, 'meet', m['key'], 'errors.json'), {'at': B.stamp(now), 'file': name, 'errors': bad}, mode=0o644)
         if n <= 3:
-            task(L, hub, m['key'], f"고침 {n}차", f'Fable 자리가 정한 것이 규칙에 어긋나 멈췄다. 어긋난 곳은 `{{rel}}/errors.json`. 규칙을 피하려고 사실을 지어내지 말고, 규칙을 지키면서 다시 정해 `{{rel}}/{name}`을 고쳐 쓴다. 지킬 수 없으면 result를 그대로나 보류로 한다.', 'top', now)
+            task(L, hub, m['key'], f"고침 {n}차", f'Fable 자리가 정한 것이 규칙에 어긋나 멈췄다. 어긋난 곳은 `{{rel}}/errors.json`. 규칙을 피하려고 사실을 지어내지 말고, 규칙을 지키면서 다시 정해 `{{rel}}/{name}`을 고쳐 쓴다. 지킬 수 없으면 result를 그대로나 보류로 한다.' + (' **다른 자리의 의견(`seat_astra`·`seat_neon`·`in_*`·`ask_*`·`council-out`)은 아직 열지 않는다.** 본 채로 고치면 독립 의견이 아니다.' if name == 'seat_fable.json' else ''), 'top', now)
         else:
             B.alarm(hub, f"계좌별추천-멈춤-{m['key']}", f"계좌별 추천 회의 {m['key']}의 결정이 네 번 규칙에 어긋나 반영을 멈춤", f"장부 wealth/acct/meet/{m['key']}/errors.json을 보고 {name}을 고치면 이어서 반영됨", now)
         m.update(stopped=sig, stops=n, **({'step': '결정', 'since': B.stamp(now)} if m['step'] in ('검토', '반영') and not all('읽지 못함' in x for x in bad) else {}))
@@ -812,6 +832,8 @@ def rule_errors(L, hub, m, dec, now):
             if r and r['market'] != A.market_of(P['accounts'][x['account']]['kind']):
                 bad.append(f"{x['account']}: 그대로 둘 수 없음 — 계좌 종류가 바뀌어 새 추천이 필요함")
                 continue
+            if r and (few := A.small_ones({y['t']: y['w'] for y in r['rows']})):
+                bad.append(f"{x['account']}: 그대로 둘 수 없음 — 한 종목이 {A.MIN_ONE}%에 못 미침({', '.join(few)})")
             sp = A.sp500() if us and sp is None else sp
             names = {} if us or not r else A.kr_etfs(hub)
             if us:
@@ -894,11 +916,14 @@ def renew(L, hub, fetch):
     if not A.paused(hub):
         try:
             facts, board = (B.load(os.path.join(hub, 'core', 'share', x)) for x in ('facts.json', 'board.json'))
-            miss = unread(facts, board, ctx['now'])
+            gate = (B.load(os.path.join(hub, 'core', 'wealth', 'acct_gate.json'), {}) or {}).get('open') is True
+            miss = unread(facts, board, ctx['now'], gate, B.load(os.path.join(L, 'share', 'news.json')) if gate else None)
             if miss:
                 halt = NOT_READ
                 B.alarm(hub, '계좌별추천-못읽음', '실적이나 대세 협의체의 답을 읽지 못해 매수 안내를 모두 멈춤: ' + ', '.join(miss), 'core/share의 facts.json·board.json을 새로 만드는 서버 작업(share-facts 등)을 확인', None)
             key, s = scan(L, hub, ctx['now'], fetch, ctx, facts or {}, board or {}, inside), tick(L, hub)
+            if gate and any('신호로 옮기지 못함' in str(x) for x in (B.load(p(L, 'status.json'), {}) or {}).get('bad') or []):      # 원천은 읽었는데 신호로 옮기다 깨짐
+                halt = NOT_READ
         except Exception as e:  # noqa: BLE001 소식을 확인하지 못했으면 앞 화면을 남기지 않고 멈춘 화면을 냄
             halt = NOT_READ
             B.alarm(hub, '계좌별추천-신호고장', f'계좌별 추천의 신호를 확인하다 멈춤({type(e).__name__})', 'python3 core/wealth/acct_watch.py scan을 장부 사본에 돌려 고장 난 자료를 찾아 고침. 그동안 모든 계좌의 매수 안내가 멈춤', None)
