@@ -112,6 +112,9 @@ def run(a):
         time.sleep(a.sleep)
         if i and i % 25 == 0:   # 중간 저장(끊겨도 받은 만큼은 남게)
             save(p, book)
+    if not ok:   # 12/25: 한 곳도 못 받으면 파일 시각을 새로 찍지 않음
+        print(f'Yahoo 재무 0곳 받음 · 못 받음 {bad}곳 — 파일 그대로')
+        return 1
     book.update(at=D.datetime.now(KST).isoformat(timespec='minutes'),
                 source='Yahoo Finance 분기 손익·현금흐름(yfinance) — 두 번째 출처: 빈칸 보충·SEC 맞대기용, 1순위 아님',
                 note='core/radar/yf_fin.py → coverage.py. 금액은 원 단위(달러가 아니면 ccy), capex는 양수.')

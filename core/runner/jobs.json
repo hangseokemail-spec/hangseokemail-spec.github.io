@@ -18342,6 +18342,37 @@
     }
    ],
    "note": "12/25 앱끼리 정보 스레드 부탁(ba7bae5, 신선도 B가 넣음). 첫 주(12/27)는 --apply 없이 결과만 — 틀림 판정이 맞으면 그 스레드가 확인한 뒤 --apply를 더함(추천 길에 닿으므로 12/27 08:40 협의체 뒤부터)"
+  },
+  {
+   "name": "contest-week",
+   "enabled": false,
+   "lane": "slow",
+   "repo": "hangseokemail-spec.github.io",
+   "where": "server",
+   "cron": [
+    "20 19 * * 6",
+    "20 19 * * 0"
+   ],
+   "env_opt": [
+    "SEC_UA",
+    "ANTHROPIC_API_KEY",
+    "ANTHROPIC_API_KEY_B"
+   ],
+   "cmd": [
+    "python3 core/contest/ask.py run"
+   ],
+   "timeout_min": 180,
+   "mem_mb": 200,
+   "mem_src": "추정",
+   "commit": {
+    "paths": [
+     "core/contest/data",
+     "core/contest/practice"
+    ],
+    "message": "시합: 이번 주 답 잠금 {kst_date}(서버)",
+    "always": true
+   },
+   "note": "시합(core/contest/README.md). 12/25 finance-apps 편지로 줄만 넣고 꺼 둠: 켜기와 돈은 전략실이 정하고, 12월은 키 B가 상한 188달러 가운데 187.6달러를 써서 물을 돈이 없음. 켤 때는 enabled 줄을 지운다"
   }
  ],
  "server": {

@@ -734,6 +734,37 @@ def px_gate(nums, asof, res, doc=None):
         res['errors'].insert(0, f'{G.HARD}(종목) — 기준일 {asof}, {names} · {G.SINGLE_UNTIL}까지 기다림')
 
 
+def hot_len(front):
+    """핫이슈 총 글자 수와 앞 20판 중앙값 대비 차이 — 뇌 로직 지표 M9와 같은 자(brain_metrics.hot_chars·LEN_TOL). 잠근 뒤 자리표 길이로 맞춰 센다."""
+    sys.path.insert(0, os.path.join(ROOT, 'core', 'thesis'))
+    import brain_metrics as BM  # noqa: E402
+    import statistics
+    one = [BM.hot_chars({'front': {'hot': [json.loads(TOK.sub('{{n00}}', json.dumps(h, ensure_ascii=False)))]}}) for h in (front or {}).get('hot') or []]
+    pp = BM.Paths()
+    old = [BM.hot_chars(BM.edition(pp, d)) for d in BM.edition_dates(pp, ED) if d < ED][-20:]
+    old = [x for x in old if x]
+    med = statistics.median(old) if len(old) >= BM.LEN_BASE_N else None
+    dev = round(sum(one) / med - 1, 3) if one and med else None
+    top = sorted(range(len(one)), key=lambda i: -one[i])[:3]
+    return {'chars': sum(one), 'median': med, 'base_n': len(old), 'dev': dev, 'tol': BM.LEN_TOL, 'longest': [[i, one[i]] for i in top]}
+
+
+def hot_len_note(front, res):
+    """잠금 전 검사에 핫이슈 분량을 적고, 기준을 넘으면 경고만 한다(막지 않음, 12/25)."""
+    try:
+        n = hot_len(front)
+    except Exception as e:  # noqa: BLE001 — 재지 못해도 검사는 간다
+        res['warns'].insert(0, f'핫이슈 분량을 재지 못함: {type(e).__name__}')
+        return
+    res['stats']['hot_len'] = n
+    if n['dev'] is None or abs(n['dev']) <= n['tol']:
+        return
+    line = f"핫이슈 {n['chars']:,}자, 앞 {n['base_n']}판 중앙값보다 {n['dev']:+.1%}(기준 ±{n['tol']:.0%})"
+    if n['dev'] > 0:
+        line += ' · 가장 긴 꼭지 ' + ', '.join(f"hot[{i}] {c:,}자" for i, c in n['longest'])
+    res['warns'].insert(0, line)   # 화면에는 앞 20줄만 나와 맨 앞에 둔다
+
+
 def cmd_pre():
     if skip_day():
         return 0
@@ -745,6 +776,7 @@ def cmd_pre():
     px = {'errors': [], 'warns': []}
     px_gate({}, SRC_ASOF or TD.get('asof'), px)
     res['warns'] += [f'{e} · 원고는 고칠 것 없음, 시세가 들어오면 잠금' for e in px['errors']]
+    hot_len_note(front, res)
     save_check(res, 'pre')
     report(res, f"잠금 전 검사 {ED}{' (시험)' if REH else ''} ({where})")
     return 0 if res['ok'] else 1

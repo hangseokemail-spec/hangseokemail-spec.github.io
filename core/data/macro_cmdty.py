@@ -244,7 +244,8 @@ def main():
         "about": "원자재 매크로(표시·후보 시험용, 점수 밖) — O-hq-핵심매크로-원자재. 원천 야후 일봉·CFTC 분해 보고서(관리 자금). "
                  "pos_3y = 최근 756영업일 수준 백분위, COT pct_3y = 최근 156주. 후보 M14~M16 부호 −(오를수록 위험 쪽). "
                  "금·은·천연가스·브렌트·DBA·BDRY·금/은·브렌트−WTI·COT는 표시 전용.",
-        "updated": now.strftime("%Y-%m-%d %H:%M KST"),
+        # 12/25: 하나도 못 받으면 옛 값에 새 시각을 붙이지 않는다 — 해 본 시각은 status.at
+        "updated": now.strftime("%Y-%m-%d %H:%M KST") if board or cotd else old.get("updated"),
         "board": board or old.get("board", {}),
         "derived": derived or old.get("derived", {}),
         "candidates": cand or old.get("candidates", {}),
