@@ -22,6 +22,7 @@ import math
 import os
 import random
 import statistics
+import struct
 import sys
 import tempfile
 import time
@@ -35,7 +36,6 @@ import prices as P  # noqa: E402
 
 N = 20                       # 견주는 거래일
 SAME = 1e-5                  # 이보다 작은 종가 차이는 까닭을 가를 때 반올림으로 본다(답은 작은 차이도 다시 셈한다)
-F32 = 1.2e-7                 # 야후는 종가를 32비트 실수로 준다(354.07 → 354.070007). 이만큼은 같은 값
 BASIS = {'alpaca': 'raw', 'kiwoom': None}   # 원천이 종가를 적는 방식. raw 그날 체결가(core/data/alpaca.py adjustment=raw), split 받은 날까지의 분할을 반영, None 모름(키움 usa06012 규격에 보정 칸 설명이 없음)
 BIG = 0.2                    # 종가가 20% 넘게 다르면 값이 아니라 자료 잘못(분할·엉뚱한 종목) — 갈아 끼우되 따로 적는다
 APPS = {'regime': '시장국면', 'criteria': '판단 기준', 'ta': '타점', 'chart': '차트', 'fund': '저울'}
@@ -162,13 +162,18 @@ def on_basis(recs, d, ev, basis):
     return c / late, late
 
 
+def same_px(a, c):
+    """야후는 종가를 32비트 실수로 주고 풀은 소수 여섯째 자리까지 적는다(354.07 → 354.070007). 그렇게 적으면 똑같아지는 두 값인가"""
+    return abs(a - c) < 5e-7 or round(struct.unpack('f', struct.pack('f', a))[0], 6) == round(c, 6)
+
+
 def patch_of(rows, alt, window, basis='raw', unknown=None):
     """한 종목의 갈아 끼울 값. {날짜: (e, pc, pa)} — e 종가 비율(예비÷야후), pc 분할을 모를 때 종가에 더 곱할 값, pa 배당까지 모를 때 조정가에 더 곱할 값.
     구간 앞 마지막 날의 보정을 그대로 끌고 가는 것이 '보정을 모르는 판'이다. 보정 방식을 몰라 못 쓴 날은 unknown에 적는다."""
     out, div, prev = {}, 1.0, None
+    ev = [(r[0], r[3] or 1.0) for r in rows if r[2] or r[3]]     # 구간 뒤의 분할도 기준 종가에는 이미 들어 있다
     rows = [r for r in rows if r[0] <= window[-1]]
     have, run, val = {r[0] for r in rows}, [], {}
-    ev = [(r[0], r[3] or 1.0) for r in rows if r[2] or r[3]]
     for d in reversed(window):                   # 중간에 빈 날이 있으면 그 뒤부터만 — 두 원천이 하루씩 섞인 판은 만들지 않는다
         if d not in have or not alt.get(d):
             break
@@ -189,7 +194,7 @@ def patch_of(rows, alt, window, basis='raw', unknown=None):
             if d in val:
                 a, late = val[d]
                 pc = late / whole
-                out[d] = (1.0 if abs(a - c) <= F32 * c + 1e-6 else a / c, pc, div * pc)
+                out[d] = (1.0 if same_px(a, c) else a / c, pc, div * pc)
         prev = c
     return out
 
@@ -225,7 +230,7 @@ class Swap:
     """한 판(base·raw·fixed)의 곱할 값"""
 
     def __init__(self, patch, mode):
-        self.p, self.mode, self.off = dict(patch), mode, {}
+        self.p, self.mode, self.off, self.fit = dict(patch), mode, {}, set()
 
     def check(self, s, app, adj=False):
         """앱이 읽은 종가 {날짜: 값}가 갈아 끼울 때 기준으로 삼은 종가와 같은가. 하루라도 다르면 그 종목은 바꾸지 않고 '비교 못 함'에 적는다.
@@ -235,11 +240,14 @@ class Swap:
         if not days:
             return
         k = statistics.median(app[d] / ref[d] for d in days) if adj else 1.0
-        slack = (_half([app[d] for d in days]) + _half([ref[d] for d in days])) * (2 if adj else 1)      # 배수도 반올림한 값에서 나온다
-        bad = {d: round((app[d] / ref[d] / k - 1) * 100, 3) for d in days if abs(app[d] - ref[d] * k) > slack + 2e-5 * app[d]}
+        slack = max(_half([app[d] for d in days]), _half([ref[d] for d in days])) * (3 if adj else 1)      # 조정가는 배당 비율과 배수도 반올림한 값에서 나온다
+        bad = {d: round((app[d] / ref[d] / k - 1) * 100, 3) for d in days if abs(app[d] - ref[d] * k) > slack + 5.1e-6 * app[d]}       # 뒤의 값은 여섯 자리 숫자로 줄여 적는 파일(stock/data/px)의 반올림
         if bad:
             self.off[s] = {'days': sorted(self.p[s]), 'bad': bad}
             del self.p[s]
+        elif s not in self.fit:                  # 앱이 읽은 값에 곱해서 예비 종가가 정확히 나오게 비율을 앱의 값 기준으로 옮긴다
+            self.fit.add(s)
+            self.p[s] = {d: x if x[0] == 1 or d not in days else (x[0] * ref[d] * k / app[d], *x[1:]) for d, x in self.p[s].items()}
 
     def close(self, s, d):                        # 배당을 넣지 않은 종가
         x = self.p.get(s, {}).get(d) if self.mode != 'base' else None
@@ -480,11 +488,15 @@ def compare(app, A, patch, events, days, hub, feed, off=()):
     B, out = A['base'], []
     n = len(B)
     lost = {m: sorted({k[0] for k in B if k not in A[m]}) for m in ('raw', 'fixed')}
-    last, void, nocmp, checked = days[-1], 0, 0, 0
+    last, void, nocmp, checked, gone = days[-1], 0, 0, 0, collections.Counter()
+    dead = lambda v: v == '답 없음' or str(v).startswith('판정 안 함')
     for k in sorted(set(B) | set(A['raw']) | set(A['fixed']), key=lambda k: (k[1], k[0])):
         b, r, f = (A[m].get(k, '답 없음') for m in MODES)
-        if any(x == '답 없음' or str(x).startswith('판정 안 함') for x in (b, r, f)) and not (app == 'fund' and b == r == f):   # 못 낸 답은 같은 것도 달라진 것도 아니다. 저울은 '판정 안 함'도 답이다
+        if any(map(dead, (b, r, f))) and not (app == 'fund' and b == r == f):   # 못 낸 답은 같은 것도 달라진 것도 아니다. 저울은 '판정 안 함'도 답이다
             void += 1
+            if not dead(b):                      # 기준 판은 답을 냈는데 바꾸니 답이 없어진 것
+                gone['raw'] += dead(r)
+                gone['fixed'] += dead(f)
             continue
         if k[0] in off:                          # 앱이 읽은 종가가 기준과 달라 바꾸지 않은 종목. 같다고 세지 않는다
             nocmp += 1
@@ -499,7 +511,7 @@ def compare(app, A, patch, events, days, hub, feed, off=()):
     mine = {k[0]: v for k, v in B.items() if k[1] == ld}
     both = [t for t in mine if L.get(t) is not None]
     cnt = lambda m, d=None: sum(1 for x in out if x[m] != x['base'] and (d is None or x['day'] == d))
-    return {'name': APPS[app], 'answers': n, 'checked': checked, 'void': void, 'nocmp': nocmp, 'answers_last': sum(k[1] == last for k in B), 'diff_raw': cnt('raw'), 'diff_fixed': cnt('fixed'),
+    return {'name': APPS[app], 'answers': n, 'checked': checked, 'void': void, 'gone': dict(gone), 'nocmp': nocmp, 'answers_last': sum(k[1] == last for k in B), 'diff_raw': cnt('raw'), 'diff_fixed': cnt('fixed'),
             'diff_raw_last': cnt('raw', last), 'diff_fixed_last': cnt('fixed', last), 'who': len({x['on'] for x in out}),
             'kinds': dict(collections.Counter(x['kind'] for x in out)), 'lost': {m: v[:20] for m, v in lost.items() if v},
             'live_check': {'day': ld, 'n': len(both), 'same': sum(mine[t] == L[t] for t in both), 'diff': [[t, mine[t], L[t]] for t in both if mine[t] != L[t]][:10]},
@@ -529,11 +541,13 @@ def verdict(apps, cover, errors):
     for k, x in apps.items():
         c, v = cover[k], x['live_check']
         if c.get('feed_off'):
-            weak.append(f"{x['name']} 시장 값 {', '.join(c['feed_off'])}의 저장본이 기준 종가와 달라 비교 못 함")
+            weak.append(f"{x['name']} 답 전체에 닿는 {', '.join(c['feed_off'][:5])}의 저장본이 기준 종가와 달라 비교 못 함")
         n = sum(1 for s in c['none'] if s.startswith('^')) * N          # 예비 원천이 주지 않는 지수는 빼고 센다
         share = c['swapped'] / max(1, c['cells'] - n)
         if share < ENOUGH:
             weak.append(f"{x['name']} 시세를 {share * 100:.0f}%만 바꿔 봄")
+        if any(x.get('gone', {}).values()):
+            weak.append(f"{x['name']} 시세를 바꾸자 없어진 답이 있음(맞춰 넣음 {x['gone'].get('fixed', 0)}개, 그대로 {x['gone'].get('raw', 0)}개)")
         if x.get('void', 0) > .1 * max(1, x.get('answers', 0)):
             weak.append(f"{x['name']} 답을 못 낸 칸 {x['void']}개")
         if not v['n']:
@@ -601,7 +615,7 @@ def run(a):
     for app in apps:
         A, c, bad = res[app], cover[app], off[app]
         c['swapped'] -= sum(len(x['days']) for s, x in bad.items() if s in by[app])
-        c['off_n'], c['feed_off'] = len(bad), [s for s in feed[app] if s in bad]
+        c['off_n'], c['feed_off'] = len(bad), [s for s in (by if app in ('regime', 'criteria') else feed)[app] if s in bad]      # 두 앱은 답이 종목마다 나오지 않아, 하나만 어긋나도 어느 답에 닿는지 가를 수 없다
         out['cover'][app] |= {'swapped': c['swapped'], 'off_n': len(bad), 'feed_off': c['feed_off'],
                               'off': [[s, d, pct] for s, x in sorted(bad.items()) for d, pct in list(x['bad'].items())[:1]][:15]}      # 앱이 읽은 종가가 기준보다 몇 % 다른가
         if app == 'fund':
