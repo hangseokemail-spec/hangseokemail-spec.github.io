@@ -589,7 +589,7 @@ B.deskAfter = (el, e) => {
     B.secSort = {k, d: S.k === k ? -S.d : -1}; const w = el.querySelector('.dk-secw'); if (!w) return; w.innerHTML = dkSec(!!B.cut, dkLead(e, (e && e.nums) || {})); B.bind(w); bindSort(); });
   bindSort();
   const slot = el.querySelector('#dk-flow'), cut = B.cut, miss = () => { slot.innerHTML = '<p class="note">심리·유동성 지표를 읽지 못했습니다.</p>'; slot.parentElement.classList.add('nof'); };   // 못 읽은 날은 섹터 강도 표가 끝선까지 내려온다
-  need('w1.js?v=21').then(() => window.BRIEF_W1 && window.BRIEF_W1.deskFlow ? window.BRIEF_W1.deskFlow(slot, cut) : false)
+  need('w1.js?v=22').then(() => window.BRIEF_W1 && window.BRIEF_W1.deskFlow ? window.BRIEF_W1.deskFlow(slot, cut) : false)
     .then(ok => { if (!ok && slot) miss(); else if (slot && typeof gloss === 'function') gloss(slot); })
     .catch(() => { if (slot) miss(); });
 };
