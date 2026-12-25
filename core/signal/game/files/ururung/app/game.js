@@ -41,8 +41,8 @@ $('#cards').onclick=e=>{const b=e.target.closest('button');if(!b)return;S.chain(
 export const pause=v=>{if(v&&G.mode!='fight'&&G.mode!='intro')return;G.pause=v;$('#pause').hidden=!v;inp.atk=false;S.duck(v?-14:0,v?9999:.3)};
 // ---------- 되풀이 ----------
 const camP=V(0,3,7),look=V(),want=V(),wl=V(),ta=V(),tb=V();
-export function step(rdt){if(G.pause)return;
- G.t+=rdt;runLater(rdt);if(G.slowT>0)G.slowT-=rdt;let dt=rdt*(G.slowT>0?G.slow:1);if(G.stop>0){G.stop-=rdt;dt=rdt*.03}if(G.mode=='charm')dt=rdt*.05;const ft=dt*G.foeT,fdt=ft*DIFF[G.df].slow;
+export function step(rdt){if(G.pause)return;if(G.mode=='charm'){camera(rdt);return}
+ G.t+=rdt;runLater(rdt);if(G.slowT>0)G.slowT-=rdt;let dt=rdt*(G.slowT>0?G.slow:1);if(G.stop>0){G.stop-=rdt;dt=rdt*.03}const ft=dt*G.foeT,fdt=ft*DIFF[G.df].slow;
  if(G.mode=='fight')G.time+=G.stop>0?rdt:dt;if(G.comboT>0&&!(X.me?.st=='ult')&&(G.comboT-=dt)<=0)dropCombo();runHaz(dt,fdt);const m=X.me;
  if(m){m.hurtT=Math.max(0,m.hurtT-dt);m.inv=Math.max(0,m.inv-dt);m.dcd=Math.max(0,m.dcd-dt);const mv=Math.hypot(inp.x,inp.y),play=G.mode=='fight',dm=G.mode=='demo';if(dm)demoUpd(dt);
   if(play||dm||G.mode=='tame'||G.mode=='intro'){

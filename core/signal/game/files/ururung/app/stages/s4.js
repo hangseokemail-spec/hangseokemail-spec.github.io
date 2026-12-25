@@ -105,6 +105,6 @@ export default zoned({no:4,name:'달빛 갯벌',bgm:'bgm4',files:['crab','jelly'
   if(tc<HIGH)for(const m of X.foes)if(m.on&&m.sz&&!m.fly&&m.y<.1&&Math.random()<.05)X.fx.ring(m.pos,.9,'#cdf6ff',.4)},
  warm(){wave(V(0,0,-6),0,4,0,.1);spit(V(1,0,-5),V(1,0,-6),0);splash(V(0,0,-5))},
  walk(u,dt,once){const me=X.me;
-  if(u>SIDE[0]-3&&u<SIDE[1]){once('side',()=>say('옆에서 파도가 와요! 다치진 않지만 밀려나요',3));if((wT-=dt)<=0){wT=1.7;wd*=-1;const z=me.pos.z-3.2,w=hw(z)+2;wave(V(cx(z)-wd*w,0,z),wd*Math.PI/2,9,6.4,2*w/6.4);if(X.foes.length<8)for(let i=0;i<2;i++){const zz=me.pos.z-7-i*2.2,m=new Mob(cx(zz)-wd*(hw(zz)-.6),zz,'crab',.8);m.hp=m.max=16;m.kind='side';m.K={...m.K,guard:null};m.t=.6;X.foes.push(m)}}}
+  if(u>SIDE[0]-3&&u<SIDE[1]){once('side',()=>say('옆에서 파도가 와요! 다치진 않지만 밀려나요',3));if((wT-=dt)<=0){wT=1.7;wd*=-1;const z=me.pos.z-3.2,w=hw(z)+2;wave(V(cx(z)-wd*w,0,z),wd*Math.PI/2,9,6.4,2*w/6.4);if(X.foes.length<8)for(let i=0;i<2;i++){const zz=me.pos.z-7-i*2.2,m=new Mob(cx(zz)-wd*(hw(zz)-.6),zz,'crab',.8);m.hp=m.max*=16/m.K.hp;m.kind='side';m.K={...m.K,guard:null};m.t=.6;X.foes.push(m)}}}
   if(u>SURF[0]-2&&u<SURF[1]){once('surf',()=>say('집게게가 파도를 타고 와요! 쳐서 날려요',3));if((sT-=dt)<=0){sT=1.5;const z=me.pos.z-16,g=(Math.random()*3|0)-1;wave(V(cx(z),0,z),0,hw(z)*2+1,8,2.5,2.4);for(const L of[-1,0,1])if(L!=g){const m=new Mob(cx(z)+L*1.6,z+.3,'surf',.95);m.lane=L*1.6;m.spd=8;X.fx.warn('line',V(cx(z+7)+L*1.6,0,z+7),dirTo(V(cx(z+7),0,z+7),V(cx(z+16),0,z+16)),1.2,9,1);X.foes.push(m)}}}
   if(u>this.mid+2)once('cave',()=>shout('갯바위 굴로','#7ff5ea'))}});

@@ -21,7 +21,7 @@ export class Boss extends Guard{
   const tx=down?.28:(this.tilt||0);this.body.rotation.x+=(tx-this.body.rotation.x)*Math.min(1,dt*9);this.body.rotation.z=down?Math.sin(G.t*2.4)*.07:0;if(air&&Math.random()<.35)X.fx.p(this.pos.x+rnd(-2,2),this.y+2,this.pos.z+rnd(-1,1),0,-1,0,.9,.35,'#f4f8ff',1)}
  joy(){this.alt=.9;this.fold=null;this.sweep=this.tilt=0}
  calmDown(){super.calmDown();this.ghost=0;this.alt=.35;this.fold=null;this.sweep=this.tilt=this.fall=this.bk=0}
- stun(t,sec){if(this.bk)this.calmDown();super.stun(t,sec)} // 깃이 나는 동안 얼음에 맞으면 깃도 함께 걷힌다
+ stun(t,sec){this.calmDown();super.stun(t,sec)} // 깃이 나는 동안 얼음에 맞으면 깃도 함께 걷힌다
  broken(c,left){this.pat=left==2?['dive','blades',c.add,'dive']:['dive',c.add,'blades',this.add1,'dive'];this.add1=c.add;this.fresh=c.add;this.i=0;this.call(left==2?[['rabbit',4,.82]]:[['penguin',3,1],['rabbit',2,.82]]);if(c.add!=this.easyK)say({gust:'날개바람이 세졌어요! 부채꼴 밖으로 나가요',hail:'고드름 비가 내려요! 빈 곳으로 뛰어요',twin:'이제 두 번 잇따라 내리꽂아요!'}[c.add],2.8)}
  swoop(T,then){const me=X.me,p=this.pos,a=dirTo(p,me.pos),len=Math.min(12,p.distanceTo(me.pos)+3.5),from=p.clone(),to=p.clone().add(fwd(a,len));keep(to,1.9);const L=from.distanceTo(to);this.tyaw=a;this.ghost=1;this.alt=3.2;this.tilt=-.3;this.w=X.fx.warn('line',from,a,3,L+.6,T);S.wind(1);
   late(T-.28,()=>{this.tilt=.55;this.fold=-.35;this.sweep=.8;this.fall=1;this.alt=.15});

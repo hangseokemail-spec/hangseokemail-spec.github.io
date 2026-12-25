@@ -49,7 +49,7 @@ const API = {
   'GET me': q => me(device(q)),
   async 'POST join'(q, r, b) {
     const ip = ipOf(q), name = nameOf(b.id); checkName(name); checkPw(b.pw); count('join:' + ip, 12, DAY, false); if (sql('SELECT COUNT(*) n FROM users').get().n >= MAX_USERS) throw new Bad(403, '지금은 새 아이디를 더 만들 수 없어요'); const dup = () => { if (sql('SELECT 1 FROM users WHERE nkey=?').get(keyOf(name))) throw new Bad(409, '벌써 있는 아이디예요. 다른 이름으로 지어 볼까요?'); }; dup();
-    count('join:' + ip, 12, DAY); const salt = crypto.randomBytes(16).toString('hex'), pw = (await scrypt(b.pw, salt)).toString('hex'), now = Date.now(); dup(); const uid = Number(sql('INSERT INTO users(name,nkey,salt,pw,made,last) VALUES(?,?,?,?,?,?)').run(name, keyOf(name), salt, pw, now, now).lastInsertRowid); return me(remember(q, r, uid));
+    count('join:' + ip, 12, DAY); const salt = crypto.randomBytes(16).toString('hex'), pw = (await scrypt(b.pw, salt)).toString('hex'), now = Date.now(); dup(); const t = device(q); if (t && sql('SELECT COUNT(*) n FROM device_users WHERE tok=?').get(t.tok).n >= 8) throw new Bad(400, '이 기기에는 여덟까지예요. 쓰지 않는 아이디를 먼저 내보내 주세요'); const uid = Number(sql('INSERT INTO users(name,nkey,salt,pw,made,last) VALUES(?,?,?,?,?,?)').run(name, keyOf(name), salt, pw, now, now).lastInsertRowid); return me(remember(q, r, uid));
   },
   async 'POST login'(q, r, b) {
     const ip = ipOf(q), nk = keyOf(nameOf(b.id)); if (!nk || typeof b.pw !== 'string' || b.pw.length > 40) throw new Bad(400, '아이디와 비밀번호를 적어 주세요'); count('lip:' + ip, 15, 9e5, false); count('lid:' + nk, 30, DAY, false);
@@ -80,7 +80,7 @@ const srv = http.createServer(async (q, r) => {
     return out(200, await f(q, r, q.method === 'POST' ? await body(q) : Object.fromEntries(u.searchParams)));
   } catch (e) { if (!(e instanceof Bad)) console.error(new Date().toISOString(), m[1], e.message); return out(e instanceof Bad ? e.code : 500, { ok: false, msg: e instanceof Bad ? e.message : '잠깐 문제가 생겼어요. 다시 해 주세요' }); }
   if (u.pathname === '/health') return out(200, { ok: true });
-  if (WWW) { const f = path.join(WWW, path.normalize(decodeURIComponent(u.pathname)).replace(/\/$/, '/index.html')); if (f.startsWith(WWW)) return fs.readFile(f, (e, d) => { if (e) { r.writeHead(404); return r.end(); } r.writeHead(200, { 'content-type': TYPES[path.extname(f)] || 'application/octet-stream', 'cache-control': 'no-cache' }); r.end(d); }); }
+  if (WWW) { let name; try { name = decodeURIComponent(u.pathname); } catch { r.writeHead(400); return r.end(); } const f = path.join(WWW, path.normalize(name).replace(/\/$/, '/index.html')); if (f.startsWith(WWW)) return fs.readFile(f, (e, d) => { if (e) { r.writeHead(404); return r.end(); } r.writeHead(200, { 'content-type': TYPES[path.extname(f)] || 'application/octet-stream', 'cache-control': 'no-cache' }); r.end(d); }); }
   r.writeHead(404); r.end();
 });
 // 하루 한 번 사본을 만들어 14일치를 둔다

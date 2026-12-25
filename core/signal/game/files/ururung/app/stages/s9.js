@@ -1,6 +1,6 @@
 // 9번 스테이지 「버섯 늪」: 안개 낀 물가 → 등불버섯 숲 → 꿀꺽의 늪. 냠냠이에게 버섯을 날려 먹여 그 힘을 거꾸로 쓴다
 import * as THREE from 'three';
-import {G,X,V,rnd,clamp,dirTo,fwd,inp} from '../state.js';import {S} from '../sound.js';import {cx,hw,lim,BC,BR} from '../level.js';import {say,shout,num,hurt,shake,hit} from '../combat.js';import {mkDrop} from '../mobs.js';import {blast} from '../brains.js';import {roll} from '../hazards.js';import {T} from '../fx.js';import {paint} from './s7.js';
+import {G,X,V,rnd,clamp,dirTo,fwd,inp} from '../state.js';import {S} from '../sound.js';import {cx,hw,lim,BC,BR} from '../level.js';import {say,shout,num,hurt,shake,hit} from '../combat.js';import {mkDrop} from '../mobs.js';import {blast} from '../brains.js';import {roll,safe} from '../hazards.js';import {T} from '../fx.js';import {paint} from './s7.js';
 import {DF,snd,puffFire,ooze,dry,kitReset,kitUpd,icePath} from './s9kit.js';import {Boss} from './s9boss.js';
 const lv=(a,b,c)=>[a,b,c][DF()];
 // ---------- 장치 ----------
@@ -18,8 +18,8 @@ function jet(z,side,T=1.2){const w=hw(z)-.2,x0=cx(z)-side*w,n=6,at=i=>x0+side*w*
 // 싸움터마다 피할 것이 다르다. 바탕이 때를 재어 부른다
 const Z=()=>ZN[Math.min(3,Math.max(0,G.zone))],mid=z=>-(z.a+z.b)/2;
 const podFall=['fall',{gap:3.6,r:1.6,T:1.2,look:podLook,col:'#d8e08a',foes:12}],
- fire=(c,o)=>{const z=Z(),L=[-z.a-3.2,mid(z)+1.6,mid(z)-3,-z.b+2.4];jet(L[++hn%4],hn%2?1:-1,o.T)},
- ball=(c,o)=>{const z=Z(),k=++hn%3,go=i=>roll(V(cx(mid(z))+[-3.7,0,3.7][i],0,-z.b+.4),0,{len:z.b-z.a+.4,w:2.1,sp:9.5,T:o.T??1.2,look:mossLook,col:'#7fa84a',foes:20,on:()=>snd.poong(0)});go(k);if(G.df==2&&hn%2)go((k+1)%3)},
+ fire=(c,o)=>{const z=Z(),L=[-z.a-3.2,mid(z)+1.6,mid(z)-3,-z.b+2.4];zz=L[++hn%4];if(safe(X.me.pos,3.5,p=>Math.abs(p.z-zz)<1.2)>=.45)jet(zz,hn%2?1:-1,o.T)},
+ ball=(c,o)=>{const z=Z(),k=++hn%3,go=i=>roll(V(cx(mid(z))+[-3.7,0,3.7][i],0,-z.b+.4),0,{len:z.b-z.a+.4,w:2.1,sp:9.5,T:o.T??1.2,look:mossLook,col:'#7fa84a',foes:20,on:()=>snd.poong(0)}),ok=l=>safe(X.me.pos,3.5,p=>l.some(i=>Math.abs(p.x-cx(mid(z))-[-3.7,0,3.7][i])<1.4))>=.45;if(ok([k])){go(k);const j=(k+1)%3;if(G.df==2&&hn%2&&ok([k,j]))go(j)}},
  seep=(c,o)=>{const r=o.r||1.7;if(dry(c,r))ooze(c,r,o.T??1.2,o.life||4.2)};
 // ---------- 꾸밈 ----------
 const reed=()=>{const l=[];for(let i=0;i<5;i++){const a=i*1.3,x=Math.cos(a)*.16,z=Math.sin(a)*.16,h=1.1+(i%3)*.32,t=(i-2)*.07;const s=new THREE.CylinderGeometry(.018,.03,h,4).translate(0,h/2,0).rotateZ(t).translate(x,0,z);l.push([s,'#6f8f3a']);l.push([new THREE.CylinderGeometry(.06,.06,.32,6).translate(0,h+.05,0).rotateZ(t).translate(x,0,z),i%2?'#7a4a26':'#8f5a2c']);const b=new THREE.ConeGeometry(.05,h*.95,3).scale(1,1,.3).translate(0,h*.47,0).rotateZ(-t*3.4+.12).rotateY(a).translate(x*1.6,0,z*1.6);l.push([b,'#88a848'])}return paint(l,{side:THREE.DoubleSide})};
