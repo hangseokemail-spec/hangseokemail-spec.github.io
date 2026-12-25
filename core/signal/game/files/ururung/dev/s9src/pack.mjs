@@ -1,0 +1,8 @@
+// 모형 자료와 그림을 게임이 읽는 파일로: node pack.mjs <폴더> <이름> <assets 폴더> [그림 크기]
+import {Document,NodeIO} from '@gltf-transform/core';import {weld,dedup,prune,meshopt,textureCompress} from '@gltf-transform/functions';import {ALL_EXTENSIONS} from '@gltf-transform/extensions';import {MeshoptEncoder} from 'meshoptimizer';import sharp from 'sharp';import fs from 'fs';
+const [,,dir,name,out,sz='512']=process.argv,J=JSON.parse(fs.readFileSync(`${dir}/${name}.json`)),d=new Document(),b=d.createBuffer(),sc=d.createScene();await MeshoptEncoder.ready;
+const tx=d.createTexture('t').setImage(fs.readFileSync(`${dir}/${name}.png`)).setMimeType('image/png'),mt=d.createMaterial('m').setBaseColorTexture(tx).setRoughnessFactor(.8).setMetallicFactor(0);let tri=0;
+for(const g in J.groups){const q=J.groups[g],n=q.p.length/3;tri+=n/3;const A=(t,a)=>d.createAccessor().setType(t).setArray(a).setBuffer(b),pr=d.createPrimitive().setMaterial(mt).setAttribute('POSITION',A('VEC3',new Float32Array(q.p))).setAttribute('NORMAL',A('VEC3',new Float32Array(q.n))).setAttribute('TEXCOORD_0',A('VEC2',new Float32Array(q.uv))).setIndices(A('SCALAR',new Uint32Array(n).map((_,i)=>i)));
+ sc.addChild(d.createNode(g).setTranslation(J.pivot[g]).setMesh(d.createMesh(g).addPrimitive(pr)))}
+await d.transform(weld(),dedup(),textureCompress({encoder:sharp,targetFormat:'webp',quality:84,resize:[+sz,+sz]}),meshopt({encoder:MeshoptEncoder,level:'high'}));
+const u=await new NodeIO().registerExtensions(ALL_EXTENSIONS).registerDependencies({'meshopt.encoder':MeshoptEncoder}).writeBinary(d);fs.writeFileSync(`${out}/${name}.js`,`export default "${Buffer.from(u).toString('base64')}"`);console.log(name,'삼각형',tri,'크기',u.length);

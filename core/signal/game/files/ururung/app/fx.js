@@ -52,6 +52,8 @@ export class FX{
   const sc=(m,k)=>kind=='line'?m.scale.set(a,1,b*k):m.scale.setScalar(a*k);const o={blending:THREE.NormalBlending,depthTest:true};
   const e1=this.mesh('w'+kind,G,null,color,life,(m,t)=>{m.position.set(pos.x,.04,pos.z);m.rotation.y=yaw;sc(m,1);m.material.opacity=.26+.08*Math.sin(t*life*22)},o);
   const e2=this.mesh('w'+kind,G,null,color,life,(m,t)=>{m.position.set(pos.x,.05,pos.z);m.rotation.y=yaw;sc(m,Math.max(.01,t));m.material.opacity=.5},o);e1.sim=e2.sim=e1.foe=e2.foe=true;e1.wk={kind,pos,yaw,a,b};return[e1,e2]}
+ // 떠 있는 입자와 돌조각을 모두 지운다. 미리 데운 뒤 첫 판에 남지 않게
+ wipe(){for(let i=0;i<this.N;i++){this.V[i].l=0;this.S[i]=0}this.pg.attributes.s.needsUpdate=true;this.o.scale.setScalar(0);this.o.updateMatrix();for(let i=0;i<this.RN;i++){this.rk[i].l=0;this.rock.setMatrixAt(i,this.o.matrix)}this.rock.instanceMatrix.needsUpdate=true}
  update(dt,sim,foe=sim){for(let i=this.live.length-1;i>=0;i--){const e=this.live[i];e.t+=(e.foe?foe:e.sim?sim:dt)/e.life;if(e.t>=1||e.kill){e.m.visible=false;this.s.remove(e.m);(this.pool[e.m.userData.k]||=[]).push(e.m);this.live.splice(i,1)}else e.upd(e.m,e.t)}
   for(let i=0;i<this.N;i++){const v=this.V[i];if(v.l<=0)continue;v.l-=dt;const k=Math.max(0,v.l/v.m),d=Math.exp(-v.d*dt);v.vx*=d;v.vz*=d;v.vy=v.vy*d-v.g*dt;const j=i*3;this.P[j]+=v.vx*dt;this.P[j+1]=Math.max(.05,this.P[j+1]+v.vy*dt);this.P[j+2]+=v.vz*dt;this.C[i*4+3]=Math.min(1,k*1.6);this.S[i]=v.l>0?v.s*(v.k?.3+.7*k:1):0}
   for(const n of['position','c','s'])this.pg.attributes[n].needsUpdate=true;

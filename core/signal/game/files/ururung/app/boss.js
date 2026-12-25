@@ -30,8 +30,8 @@ export class Guard extends Actor{
  tame(){this.st='tame';this.on=false;this.t=9;G.mode='tame';document.querySelector('#ui').classList.add('cine');this.calmDown();for(const f of X.foes)if(f!==this&&f.on)f.free();slowmo(.2,1.1);S.heat(0);later(1.5,()=>{S.friend();this.joy?.();for(let i=0;i<5;i++)later(i*.204,()=>{X.fx.pillar(V(this.pos.x+rnd(-3,3),0,this.pos.z+rnd(-3,3)),.9,6,['#ffe36b','#7ff5ea','#ff9bc8'][i%3],.9);X.fx.flower(V(this.pos.x+rnd(-2.6,2.6),rnd(3.5,5.5),this.pos.z+rnd(-1,2)),2.4,['#ffe36b','#ff9bc8','#7ff5ea'][i%3],.9)})});later(4.1,()=>X.onWin?.())}
  // 걷다가 때가 되면 공격한다. go 는 얼마나 가까이 오는지, sp 는 빠르기
  walk(dt,d,a){this.tyaw=a;if(d>(this.go||4.2)){this.cycle('walk',1.1);this.pos.addScaledVector(fwd(this.yaw),dt*(this.sp||2.6))}else this.cycle('idle',1);if(this.t<=0)this.attack(this.next(),d,a)}
- // 상은 둘째 차례부터 세 번에 한 번 새 공격(hard)을 쓰고, 하는 한 공격(easy)을 건너뛴다
- next(){let k=this.fresh||this.pat[this.i++%this.pat.length];this.fresh=null;if(this.hardK&&this.nn++%3==1)k=this.hardK;for(let n=0;this.easyK&&k==this.easyK&&n<9;n++)k=this.pat[this.i++%this.pat.length];this.st='act';S.warn();return k}
+ // 상은 둘째 차례부터 세 번에 한 번 새 공격(hard)을 끼워 쓰고(원래 차례는 그대로 다음에 온다), 하는 한 공격(easy)을 건너뛴다
+ next(){let k;if(this.hardK&&!this.fresh&&this.nn++%3==1)k=this.hardK;else{k=this.fresh||this.pat[this.i++%this.pat.length];this.fresh=null}for(let n=0;this.easyK&&k==this.easyK&&n<9;n++)k=this.pat[this.i++%this.pat.length];this.st='act';S.warn();return k}
  upd(dt,rdt){const me=X.me,P=me.pos,p=this.pos,d=p.distanceTo(P),a=dirTo(p,P);this.t-=dt;this.aim=this.pick(P);
   if(this.st=='intro'){this.tyaw=0;if(this.t<=0){this.st='walk';this.t=.5}}
   else if(this.st=='down'){if(this.t<=0){this.st='walk';this.t=.5}}

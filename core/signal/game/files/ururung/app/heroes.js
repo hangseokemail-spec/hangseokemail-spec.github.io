@@ -100,14 +100,16 @@ const choUlt={n:'반딧불 은하',c:'burst',s:[[0,1.45,.7],[1.45,1.5,1.4],[1.5,
 export const ATK={gaon:gaonAtk,woong:woongAtk,cho:choAtk};
 export const SK={gaon:[gaonS1,gaonS2,gaonUlt],woong:[woongS1,woongS2,woongUlt],cho:[choS1,choS2,choUlt]};
 export const CD=[4.2,6];
-export function initSkills(m){m.sl=[{i:0,win:0,cd:0},{i:0,win:0,cd:0}];m.sk=null;m.buf=null;m.armor=0;m.lan=null;m.pl=null;m.ex=null}
+// 끼운 스킬. 0과 1은 처음 스킬 둘, 2부터 5는 skills2.js 의 새 스킬 넷(X.SK2)
+export const defs=(k,id)=>id<2?SK[k][id]:X.SK2[k][id-2];
+export function initSkills(m){m.sl=(G.eq||[0,1]).map(id=>({id,i:0,win:0,cd:0}));X.sk2Reset?.();m.sk=null;m.buf=null;m.armor=0;m.lan=null;m.pl=null;m.ex=null}
 const free=m=>m.st=='idle'||m.st=='atk'||m.st=='chg'||m.st=='slam';
 // 영웅마다 하나씩 있는 연속기 요령. [단추, 몇째로 넘어갈 때, 앞 기술을 시작하고 몇 초부터, 몇 초까지, 이름]
 // 가온은 방향을 넣어 띄운 상대를 베고, 웅이는 기둥이 다 솟기를 기다리고, 초롱은 불씨 셋을 모아 둔다
 const TRICK={gaon:[0,2,.26,.48,'바람길 가르기'],woong:[1,1,.82,1.12,'줄기둥 와르르'],cho:[0,2,.32,.9,'불씨까지 활짝']};
-export function hot(m,slot){const T=TRICK[m.k],q=m.sl[slot];if(slot!=T[0]||q.i!=T[1]||q.win<=0)return false;const e=q.w0-q.win;return e>=T[2]&&e<=T[3]&&(m.k!='cho'||X.seeds.length>=3)&&(m.k!='woong'||m.pl?.length>=3)}
+export function hot(m,slot){const T=TRICK[m.k],q=m.sl[slot];if(q?.id!=T[0]||q.i!=T[1]||q.win<=0)return false;const e=q.w0-q.win;return e>=T[2]&&e<=T[3]&&(m.k!='cho'||X.seeds.length>=3)&&(m.k!='woong'||m.pl?.length>=3)}
 export function skill(slot){const m=me();if(G.mode!='fight')return;if(slot==2)return ult();m.ex=hot(m,slot)&&(m.k!='gaon'||inp.x||inp.y)?{slot,t:G.t,dir:Math.atan2(inp.x,inp.y)}:null;if(m.st=='skill'){m.buf={slot,t:G.t};return}if(!free(m)){m.buf={slot,t:G.t};return}start(slot)}
-function start(slot){const m=me(),q=m.sl[slot];if(q.cd>0)return false;const i=q.win>0?q.i:0,d=X.alt?.(m.k,slot,i,SK[m.k][slot][i])||SK[m.k][slot][i];m.buf=null;m.st='skill';m.y=0;m.sk={slot,i,def:d,t:0,e:0};const T=TRICK[m.k];if(m.ex&&m.ex.slot==slot&&T[0]==slot&&T[1]==i&&G.t-m.ex.t<.7){m.sk.ex=m.ex;G.tricks++;S.perfect();X.fx.ring(m.pos,4.4,'#ffe36b',.4);X.fx.star(V(m.pos.x,1.4,m.pos.z),3,'#ffe36b',.18);const n=T[4];later(.12,()=>shout(n,'#ffe36b','딱 맞았어!'))}m.ex=null;const ex=m.sk.ex;m.armor=d.armor||0;if(d.inv)m.inv=Math.max(m.inv,d.inv);m.pf=1;d.go?.(m.sk);m.play(d.c,d.s,{fade:.04});m.punch(2.5);X.trail?.clear();
+function start(slot){const m=me(),q=m.sl[slot];if(q.cd>0)return false;const i=q.win>0?q.i:0,b=defs(m.k,q.id)[i],d=q.id<2&&X.alt?.(m.k,q.id,i,b)||b;m.buf=null;m.st='skill';m.y=0;m.sk={slot,i,def:d,t:0,e:0};const T=TRICK[m.k];if(m.ex&&m.ex.slot==slot&&T[0]==q.id&&T[1]==i&&G.t-m.ex.t<.7){m.sk.ex=m.ex;G.tricks++;S.perfect();X.fx.ring(m.pos,4.4,'#ffe36b',.4);X.fx.star(V(m.pos.x,1.4,m.pos.z),3,'#ffe36b',.18);const n=T[4];later(.12,()=>shout(n,'#ffe36b','딱 맞았어!'))}m.ex=null;const ex=m.sk.ex;m.armor=d.armor||0;if(d.inv)m.inv=Math.max(m.inv,d.inv);m.pf=1;d.go?.(m.sk);m.play(d.c,d.s,{fade:.04});m.punch(2.5);X.trail?.clear();
  if(i==2){q.i=0;q.win=0;q.cd=CD[slot];later(.12,()=>{if(!ex)shout(d.n,m.H.c,'3단 연속!');S.chain(1)});G.ult=Math.min(1,G.ult+.05)}else{q.i=i+1;q.win=q.w0=d.T+1.15;}
  const o=m.sl[1-slot];if(m.lastSlot===1-slot&&G.t-m.lastT<1.6&&i==0){num(V(m.pos.x,3.1,m.pos.z),'스킬 잇기!','#ffe36b',1.2);G.links=(G.links||0)+1}m.lastSlot=slot;m.lastT=G.t;return true}
 export function skillUpd(dt){const m=me(),k=m.sk,d=k.def;k.t+=dt;while(d.ev[k.e]&&k.t>=d.ev[k.e][0]){if(k.i==2&&!k.e)G.fin=G.t+1.6;d.ev[k.e++][1](k);if(m.sk!==k)return}d.mv?.(k,dt);
