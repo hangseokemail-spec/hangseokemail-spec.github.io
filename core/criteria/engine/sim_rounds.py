@@ -67,11 +67,17 @@ def add_days(px, gaps):
 # 다른 원천(토스) 대조는 진짜 오늘 값을 읽음 — 가상 종가와 다르니 시험에서는 비워 둠(12/25, 첫 표 뒤 진짜 12/24 값이 생겨 깨짐)
 SIM_ENV = {k: v for k, v in os.environ.items() if k not in ('GITHUB_TOKEN', 'GH_TOKEN', 'TOSS_LEDGER')}
 SIM_ENV['TOSS_SHARE'] = '/tmp/simv2/no-toss'
+# 옛 장면은 v2 규칙으로 고정 — 실제 current.json에 v2.1(12/31부터)이 들어가도 12/31을 넘는 장면이 바뀌지 않게. v2.1 장면은 cur21()로 따로
+CUR_V2 = '/tmp/simv2/cur-v2.json'
+os.makedirs('/tmp/simv2', exist_ok=True)
+_c = json.load(open(os.path.join(HUB, 'core', 'criteria', 'current.json'), encoding='utf-8'))
+_c['portfolio_v2'].pop('v21', None)
+json.dump(_c, open(CUR_V2, 'w'), ensure_ascii=False)
 
 
 def run(px, now, out, nd, cur=None):
     r = subprocess.run([sys.executable, os.path.join(HERE, 'judge.py'), '--now', now, '--px', px, '--out', out, '--notify-dir', nd]
-                       + (['--cur', cur] if cur else []), capture_output=True, text=True, env=SIM_ENV)
+                       + ['--cur', cur or CUR_V2], capture_output=True, text=True, env=SIM_ENV)
     if r.returncode:
         raise AssertionError(r.stderr[-800:])
     return r.stdout
@@ -171,7 +177,7 @@ def main():
         make_px(b + '/px', '2026-12-22')
         good = open(b + '/px/XLV.json').read()
         open(b + '/px/XLV.json', 'w').write(good[:200])
-        cmd = [sys.executable, os.path.join(HERE, 'judge.py'), '--px', b + '/px', '--out', out, '--notify-dir', nd, '--now']
+        cmd = [sys.executable, os.path.join(HERE, 'judge.py'), '--cur', CUR_V2, '--px', b + '/px', '--out', out, '--notify-dir', nd, '--now']
         for t in ('2026-12-23T06:55', '2026-12-23T07:10'):
             assert subprocess.run(cmd + [t], capture_output=True, env=SIM_ENV).returncode == 1
         for t in ('2026-12-23T07:20', '2026-12-23T07:35'):
@@ -257,7 +263,7 @@ def main():
         run(b + '/px', '2026-12-26T06:55', out, nd)
         sh = sheets(nd)
         assert len(sh) == 1 and json.load(open(out)).get('확인 중'), '사람이 확인할 때까지 저절로 안 풀림'
-        r = subprocess.run([sys.executable, os.path.join(HERE, 'judge.py'), '--now', '2026-12-26T09:00', '--px', b + '/px', '--out', out, '--accept-board'],
+        r = subprocess.run([sys.executable, os.path.join(HERE, 'judge.py'), '--cur', CUR_V2, '--now', '2026-12-26T09:00', '--px', b + '/px', '--out', out, '--accept-board'],
                            capture_output=True, env=SIM_ENV, text=True)
         assert r.returncode == 0, r.stderr[-400:]
         s = json.load(open(out))
@@ -284,7 +290,7 @@ def main():
                 x.setdefault('dv', []).append([20261224, round(x['c'][-1] * 0.004, 4)]); json.dump(x, open(f, 'w'))
         run(b + '/px', '2027-01-01T07:00', out, nd)
         assert json.load(open(out)).get('확인 중') and '확인 중' in sheets(nd)[-1]
-        r = subprocess.run([sys.executable, os.path.join(HERE, 'judge.py'), '--now', '2027-01-01T09:00', '--px', b + '/px', '--out', out, '--accept-board'],
+        r = subprocess.run([sys.executable, os.path.join(HERE, 'judge.py'), '--cur', CUR_V2, '--now', '2027-01-01T09:00', '--px', b + '/px', '--out', out, '--accept-board'],
                            capture_output=True, env=SIM_ENV, text=True)
         assert r.returncode == 0, r.stderr[-400:]
         run(b + '/px', '2027-01-01T09:30', out, nd)   # 체결(1/4) 전에 풀었으니 이 점검일 표를 바로 [맞춤]으로
@@ -296,7 +302,7 @@ def main():
         # --no-notify로 점검일을 돌려도 '보냄'이 안 남고 다음 정식 회차가 전환표를 냄 · 상태 파일 깨짐·SPY 깨짐은 '확인 중'
         b, out, nd = fresh('broken', start)
         make_px(b + '/px', '2026-12-24')
-        r = subprocess.run([sys.executable, os.path.join(HERE, 'judge.py'), '--now', '2026-12-25T06:55', '--px', b + '/px', '--out', out, '--no-notify'],
+        r = subprocess.run([sys.executable, os.path.join(HERE, 'judge.py'), '--cur', CUR_V2, '--now', '2026-12-25T06:55', '--px', b + '/px', '--out', out, '--no-notify'],
                            capture_output=True, env=SIM_ENV, text=True)
         assert r.returncode == 0 and not json.load(open(out)).get('보낸 점검일') or json.load(open(out))['보낸 점검일']['asof'] != '2026-12-24', r.stdout
         run(b + '/px', '2026-12-25T07:00', out, nd)
@@ -304,13 +310,13 @@ def main():
         assert len(sh) == 1 and '[전환]' in sh[0], sh
         good = open(out).read()
         open(out, 'w').write(good[:200])   # 깨진 상태 파일
-        r = subprocess.run([sys.executable, os.path.join(HERE, 'judge.py'), '--now', '2026-12-25T07:40', '--px', b + '/px', '--out', out, '--notify-dir', nd],
+        r = subprocess.run([sys.executable, os.path.join(HERE, 'judge.py'), '--cur', CUR_V2, '--now', '2026-12-25T07:40', '--px', b + '/px', '--out', out, '--notify-dir', nd],
                            capture_output=True, env=SIM_ENV, text=True)
         sh = sheets(nd)
         assert r.returncode == 1 and len(sh) == 2 and '확인 중' in sh[-1] and '상태 파일' in sh[-1] and open(out).read() == good[:200], (r.stdout, sh[-1])
         open(out, 'w').write(good)
         spy = b + '/px/SPY.json'; ok = open(spy).read(); open(spy, 'w').write('{')
-        r = subprocess.run([sys.executable, os.path.join(HERE, 'judge.py'), '--now', '2026-12-25T08:00', '--px', b + '/px', '--out', out, '--notify-dir', nd],
+        r = subprocess.run([sys.executable, os.path.join(HERE, 'judge.py'), '--cur', CUR_V2, '--now', '2026-12-25T08:00', '--px', b + '/px', '--out', out, '--notify-dir', nd],
                            capture_output=True, env=SIM_ENV, text=True)
         sh = sheets(nd)
         assert r.returncode != 0 and len(sh) == 3 and '확인 중' in sh[-1], (r.returncode, sh[-1])
@@ -329,7 +335,7 @@ def main():
         assert len(sh) == 1 and '[전환]' in sh[0], [x[:60] for x in sh]
         open(out, 'w').write(after)
         open(out, 'w').write(after[:100])
-        r = subprocess.run([sys.executable, os.path.join(HERE, 'judge.py'), '--now', '2026-12-25T07:40', '--px', b + '/px', '--out', out, '--notify-dir', nd],
+        r = subprocess.run([sys.executable, os.path.join(HERE, 'judge.py'), '--cur', CUR_V2, '--now', '2026-12-25T07:40', '--px', b + '/px', '--out', out, '--notify-dir', nd],
                            capture_output=True, env=SIM_ENV, text=True)
         assert r.returncode == 1 and json.load(open(os.path.join(b, 'hold.json')))['확인 중']
         open(out, 'w').write(after)
@@ -514,6 +520,17 @@ def main():
         s = json.load(open(out))
         assert len(sheets(nd)) == 1 and s['체결일'] == '2027-01-04' and not s.get('전환 대기'), (len(sheets(nd)), s.get('체결일'))
 
+    def v21_missed():
+        # 규칙이 바뀌는 12/31이어도 못 보낸 점검일(12/24) 확인은 그대로 — 판 대조만 건너뜀
+        b, out, nd = fresh('v21missed', start)
+        make_px(b + '/px', '2026-12-23')
+        run(b + '/px', '2026-12-24T06:55', out, nd)
+        make_px(b + '/px', '2026-12-24')
+        add_days(b + '/px', [4, 1, 1, 1])   # 12/28~31
+        run(b + '/px', '2027-01-01T07:00', out, nd, cur21('2026-12-31'))
+        s = json.load(open(out)); sh = sheets(nd)
+        assert s.get('확인 중') and sh and '2026-12-24 점검일 주문표를 보내지 못한 채 지나감' in sh[-1] and '[전환]' not in sh[-1], sh
+
     def v21_stage_days():
         # 주식 ETF가 날마다 5%씩 빠짐 → 단계가 주중에 오르는 날마다 다음 종가 체결 표, 점검일에 방어판(채권)으로
         b, out, nd = fresh('v21stage', start)
@@ -536,7 +553,7 @@ def main():
         assert '[단계] 3/3' in sh[2] and '비주식 100%' in sh[2] and set(w) <= {'TLT', 'IEF', 'LQD', 'TIP', 'GLD', 'BIL'} and abs(sum(w.values()) - 1) < 1e-3, (w, sh[2])
         assert '[들기]' in sh[2] and '단계 2→3' in sh[2] and not any(t in sh[2] for t in ('USO', 'DBC', 'SLV', 'HYG')), sh[2]
 
-    scenes = [('포트 v2.1 — 12/31 점검일 전환표·1/4 체결·재시작', v21_switch), ('포트 v2.1 — 주중 단계 오름·방어판', v21_stage_days), ('틀릴 조건이 주중에 켜짐 → 한 줄, 주문표에도', trip_midweek), ('자료 깨짐·시험 실패 → 확인 중 → 풀림 한 줄', broken_then_fixed), ('다음 거래일 자료 늦음 → 지난 점검일을 다시 막지 않음', next_day_late), ('첫 점검일 전 자료 늦음 → 조용', before_first_check), ('경계 자산 배당 자료 없음 → 확인 중', div_missing), ('지난 점검일 못 보냄 → 확인 중, 다음 점검일에도 안 풀림', missed_check), ('같은 날 두 번째 회차', second_run_same_day), ('알림 없는 회차·상태·SPY 파일 깨짐', broken_files), ('저장 전 멈춤·상태 잠깐 깨짐 → 표 한 장·확인 끝', crash_and_reread), ('같은 까닭 또 막힘·자료 되돌아감·div_ok 목록 모양', repeat_hold_and_back), ('보낸 뒤 막혔다 풀림 → 확인 끝 한 줄', hold_after_send), ('점검일 앞 주중 튐 → 확인 중', early_jump), ('전환 뒤 막힘을 사람이 풀면 그 점검일 맞춤표', accept_after_transition),
+    scenes = [('포트 v2.1 — 12/31 점검일 전환표·1/4 체결·재시작', v21_switch), ('포트 v2.1 — 주중 단계 오름·방어판', v21_stage_days), ('포트 v2.1 — 규칙 바뀌어도 못 보낸 점검일은 막음', v21_missed), ('틀릴 조건이 주중에 켜짐 → 한 줄, 주문표에도', trip_midweek), ('자료 깨짐·시험 실패 → 확인 중 → 풀림 한 줄', broken_then_fixed), ('다음 거래일 자료 늦음 → 지난 점검일을 다시 막지 않음', next_day_late), ('첫 점검일 전 자료 늦음 → 조용', before_first_check), ('경계 자산 배당 자료 없음 → 확인 중', div_missing), ('지난 점검일 못 보냄 → 확인 중, 다음 점검일에도 안 풀림', missed_check), ('같은 날 두 번째 회차', second_run_same_day), ('알림 없는 회차·상태·SPY 파일 깨짐', broken_files), ('저장 전 멈춤·상태 잠깐 깨짐 → 표 한 장·확인 끝', crash_and_reread), ('같은 까닭 또 막힘·자료 되돌아감·div_ok 목록 모양', repeat_hold_and_back), ('보낸 뒤 막혔다 풀림 → 확인 끝 한 줄', hold_after_send), ('점검일 앞 주중 튐 → 확인 중', early_jump), ('전환 뒤 막힘을 사람이 풀면 그 점검일 맞춤표', accept_after_transition),
                  ('기준 판과 어긋남 → 확인 중 → 사람 확인 뒤 그 점검일 전환표', path_changed), ('정상 — 주중 조용, 12/25 아침 전환표 한 장', normal), ('자료 늦음 → 확인 중 → 들어오면 주문표', late),
                  ('한 자산 종가 빠짐 → 확인 중', missing_one), ('하루 50% 튐 → 확인 중', jump), ('장중·조기 마감 직후는 확정 전', intraday),
                  ('축 다시 전부로 — 주문 문구·몫 합 1', big_move), ('계좌 표 — 전환 맞춤·원화 막음·새 잔고면 다시', ledger_tables)]

@@ -771,21 +771,23 @@ def main():
         # 기준 판: 마지막으로 주문표를 보낸 점검일의 판. 매 회차 다시 돌린 그날 판과 같아야 하고, 다르면 사람이 확인할 때까지 막음(저절로 안 풀림).
         base = prev0.get('기준 판')
         boards = s['v2'].get('점검일 판') or {}
-        if base and base.get('규칙', 'v2') != s['v2'].get('규칙', 'v2'):
-            # 규칙이 바뀜(v2 → v2.1) — 옛 규칙으로 알린 판과 새 규칙으로 다시 돌린 판은 같을 수 없으니 대조하지 않고 전환표로 한 번에 맞춤
-            oks.append(f"규칙 바뀜({base.get('규칙', 'v2')} → {s['v2'].get('규칙')}) — 기준 판({base['asof']}) 대조 대신 전환표")
-            base = None
+        newrule = bool(base) and base.get('규칙', 'v2') != s['v2'].get('규칙', 'v2')
         if base:
             got = boards.get(base['asof'])
-            if got != base['판']:
+            if newrule:
+                # 규칙이 바뀜(v2 → v2.1) — 옛 규칙으로 알린 판과 새 규칙으로 다시 돌린 판은 같을 수 없으니 판 대조만 건너뛰고 전환표로 한 번에 맞춤.
+                # 되돌아감·못 보낸 점검일 확인은 그대로(못 보낸 날은 옛 규칙 달력 = 주 마지막 거래일만 셈 — 새 규칙의 주중 단계 날은 그때 점검일이 아니었음)
+                oks.append(f"규칙 바뀜({base.get('규칙', 'v2')} → {s['v2'].get('규칙')}) — 기준 판({base['asof']}) 대조 대신 전환표")
+            elif got != base['판']:
                 bad.append(f"{base['asof']} 점검일에 알린 판({base['판']})과 오늘 다시 돌린 그날 판({got})이 다름 — 과거 종가·배당 자료가 바뀐 듯, 사람 확인 필요")
             snt0 = prev0.get('보낸 점검일') or {}
             if snt0.get('asof') and snt0['asof'] > s['asof']:
                 bad.append(f"종가 자료가 보낸 점검일({snt0['asof']})보다 앞({s['asof']})으로 되돌아감 — 사람 확인 필요")
-            missed = sorted(d for d in boards if base['asof'] < d < s['asof'])
+            missed = sorted(d for d in boards if base['asof'] < d < s['asof']
+                            and (not newrule or V.is_week_last(dt.date.fromisoformat(d), closed)))
             if missed:
                 bad.append(f"{', '.join(missed[-3:])} 점검일 주문표를 보내지 못한 채 지나감 — 사람 확인 필요")
-            if not bad:
+            if not bad and not newrule:
                 oks.append(f"기준 판({base['asof']})과 이어짐")
         # 점검일이거나, 확정된 마지막 거래일이 점검일인데 자료가 늦은 경우 → 내보내기 전 확인. 모르면 막는다.
         if not past and (s['v2']['점검일'] or (V.is_week_last(exp, closed) and (last is None or last < exp))):
