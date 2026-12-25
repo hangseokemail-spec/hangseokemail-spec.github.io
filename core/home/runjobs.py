@@ -150,6 +150,11 @@ def start(cfg, st, me=T.ME):
     sys.path.insert(0, HERE)
     import plan as HP
     dev, run = HP.dev_cfg(cfg, me), actives()
+    try:
+        import pool_sync
+        dev['pool_ok'] = bool(pool_sync.state(os.path.join(WORK, 'root', 'data')).get('ok'))
+    except Exception:  # noqa: BLE001
+        dev['pool_ok'] = False
     n = slots({**cfg, **dev})
     busy = set().union(*[set(a.get('repos') or []) for a in run.values()]) if run else set()
     st['runner'] = f'도는 중 {len(run)}/{n}' if run else '할 일 없음'
