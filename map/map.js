@@ -395,14 +395,29 @@ const weaks = () => Object.values(nn).flatMap(n => (n.weak || []).map(w => ({ n,
 /* 매크로 뷰: 판단의 맨 앞 단계. 글과 축은 모두 자료(X.macro)에서 온다 */
 function macroView(box) {
   const M = X.macro, tag = M.live ? '' : `<mark>${M.axes.length ? '초안' : esc(M.tag)}</mark>`;
-  const li = ([n, q, d, w], i) => `<li class="${i || M.live ? '' : 'mk'}"><h3><em>${i + 1}</em>${esc(n)}${i ? '' : tag}</h3><p><b>${esc(q)}</b></p>${M.axes.length ? '' : `<p>${esc(d)}</p>`}<small>${esc(w)}</small></li>`;
   const day = t => esc(t.replace(/^(\d+)-0?(\d+)-0?(\d+)$/, '$1년 $2월 $3일'));
   const part = p => `<li class="${p.late ? 'late' : ''}">${p.p == null ? '<b class="pc no">안 냄</b><i class="pb0"></i>' : `<b class="pc">${p.p}%</b><i class="pb0"><u style="width:${p.p}%"></u></i>`}<span>${esc(p.t)}${p.late ? '<small>매주 점검이 밀렸습니다</small>' : ''}</span></li>`;
   const axes = M.axes.length ? `<table class="mt ax"><thead><tr><th>방향 축</th><th>얼마나 믿나</th><th>이러면 틀린 것</th></tr></thead><tbody>${M.axes.map(a => { const w = a.wrong.find(x => x.hit == null) || a.wrong[0]; return `<tr><th><button data-axis="${esc(a.id)}">${esc(a.name)}</button><small>${esc(a.where)}</small></th><td><ul class="pp">${a.parts.map(part).join('')}</ul></td><td>${esc(w.if)}<small>${day(w.by)}까지 봅니다</small></td></tr>`; }).join('')}</tbody></table>`
     : `<table class="mt"><thead><tr><th></th><th>지금까지</th><th>첫 판부터</th></tr></thead><tbody>${M.diff.map(([k, a, b]) => `<tr><th>${esc(k)}</th><td>${esc(a)}</td><td><b>${esc(b)}</b></td></tr>`).join('')}</tbody></table>`;
   const use = M.use.length ? `<h4>뷰를 쓰는 앱</h4><ul class="mu2">${M.use.map(([a, t]) => `<li><button data-go2="${goOf(a)}">${nm(a)}</button><span>${esc(t)}</span></li>`).join('')}</ul>` : '';
-  box.innerHTML = `<div class="mac${M.axes.length ? ' on' : ''}"><ol class="mf">${M.flow.map(li).join('')}</ol>
-  <div class="mb"><div class="mr"><i></i><p>${M.back.map(b => `<b>${esc(b)}</b>`).join('')}</p><small>${esc(M.backt)}</small></div><div class="mc"><h4>${esc(M.checkt)}</h4><ul>${M.check.map(([n, t, a]) => `<li><button data-go2="${goOf(a)}"><b>${esc(n)}</b><span>${esc(t)}</span></button></li>`).join('')}</ul></div></div>${M.bad ? '<p class="find"><b>방향 축을 읽지 못했습니다.</b> 원본을 확인하는 중입니다.</p>' : ''}${axes}${use}</div>`;
+  const chg = X.feed.filter(x => x.kind === '뷰').slice(0, 3), seen = M.axes.flatMap(a => a.parts.map(p => p.at)).sort().pop();
+  box.innerHTML = `<div class="mac on"><div class="mtop"><section class="mline"><h4>한 문장으로${tag}</h4><p>${esc(M.line || M.sub)}</p></section>
+  <section class="mchg"><h4>최근에 바뀐 것</h4>${chg.length ? `<ul>${chg.map(x => `<li><time>${hm(x.at)}</time><span>${esc(x.what)}${x.why ? `<small>${esc(x.why)}</small>` : ''}</span></li>`).join('')}</ul>` : `<p>${seen ? `${day(seen)}에 점검한 뒤 그대로입니다.` : '아직 없습니다.'}</p>`}</section></div>
+  <p class="mway">${M.flow.map((x, i) => `<span${i ? '' : ' class="on"'}><b>${esc(x[0])}</b> ${esc(x[1])}</span>`).join('<i>→</i>')}</p>${M.bad ? '<p class="find"><b>방향 축을 읽지 못했습니다.</b> 원본을 확인하는 중입니다.</p>' : ''}${axes}${use}</div>`;
+}
+/* 바뀐 것과 점검 기록 */
+const LOGF = [['모두'], ['추천과 뷰', '추천', '결정', '뷰'], ['로직과 자료', '로직', '자료', '감시'], ['화면', '화면'], ['고장과 고침', '고장', '고침'], ['점검', '점검']];
+const nmx = id => ({ map: '노선도', server: '서버와 컴퓨터' })[id] || nm(id);
+function trouble() { // 고장 감시가 찾은 것과 풀린 것도 같은 줄에 놓는다
+  const now = fresh ? IS.filter(x => x.lv !== '지켜봄' && x.since).map(x => ({ at: kst(x.since).slice(0, 16) + '+09:00', kind: '고장', id: x.id, what: x.what, why: '아직 풀리지 않았습니다.', big: true })) : [];
+  return now.concat((hp?.done || []).filter(x => x.until).map(x => ({ at: kst(x.until).slice(0, 16) + '+09:00', kind: '고침', id: x.id, what: `${x.what} → 풀림`, big: true })));
+}
+const logRow = x => `<li class="${x.big ? '' : 'sm'}"><time>${x.at.slice(11, 16)}</time><em class="k k-${{ '고장': 'bad', '추천': 'y', '결정': 'y', '뷰': 'y', '점검': 'c' }[x.kind] || 'n'}">${esc(x.kind)}</em><b>${nmx(x.id)}</b><span>${esc(x.what)}${x.off ? ' <u>아직 켜지 않음</u>' : ''}${x.res ? `<small><b>결과</b> ${esc(x.res)}</small>` : ''}${x.why ? `<small>${esc(x.why)}</small>` : ''}${x.kind === '점검' && x.by ? `<small>점검한 곳: ${esc(x.by)}</small>` : ''}</span></li>`;
+function logView(box) {
+  const all = X.feed.concat(trouble()).sort((a, b) => a.at < b.at ? 1 : -1), f = LOGF[state.seg] || LOGF[0], v = f.length > 1 ? all.filter(x => f.includes(x.kind)) : all, days = [...new Set(v.map(x => x.at.slice(0, 10)))];
+  const chk = all.filter(x => x.kind === '점검').slice(0, 12), n = k => k.length > 1 ? all.filter(x => k.includes(x.kind)).length : all.length;
+  const one = d => { const g = v.filter(x => x.at.slice(0, 10) === d), big = f.length > 1 ? g : g.filter(x => x.big), sm = f.length > 1 ? [] : g.filter(x => !x.big); return `<h3>${mdS(d)}</h3><ol class="lg">${big.map(logRow).join('')}</ol>${sm.length ? `<details><summary>작은 고침 ${sm.length}건</summary><ol class="lg">${sm.map(logRow).join('')}</ol></details>` : ''}`; };
+  box.innerHTML = `<div class="life"><div class="seg">${LOGF.map((t, k) => `<button data-seg="${k}" ${t === f ? 'aria-current="true"' : ''}>${t[0]} ${n(t)}</button>`).join('')}</div><div class="logg${f.length > 1 ? ' one' : ''}"><div class="lgm">${v.length ? days.map(one).join('') : '<p class="empty">최근 이레 동안 없습니다.</p>'}</div>${f.length > 1 ? '' : `<aside><h3>점검 기록</h3>${chk.length ? `<ol class="ck">${chk.map(x => `<li><time>${hm(x.at)}</time><b>${esc(x.what)}</b>${x.res ? `<p>${esc(x.res)}</p>` : ''}${x.by ? `<small>${esc(x.by)}</small>` : ''}</li>`).join('')}</ol>` : '<p>아직 없습니다.</p>'}</aside>`}</div></div>`;
 }
 /* 축 하나의 자세한 내용 */
 function axisSheet(id) {
@@ -416,14 +431,14 @@ function holeView(box) {
   box.innerHTML = `<div class="life">${seg([`끊긴 곳 ${D.holes.length}`, `약한 곳 ${weaks().length}`])}<div class="fill">${state.seg ? h2 : h1}</div></div>`;
 }
 function moreView(box) {
-  const T = ['시장 방향 일곱', ...X.rules.map(r => r[0]), '보는 순서', '바뀐 기록'], i = state.seg;
+  const T = ['시장 방향 일곱', ...X.rules.map(r => r[0]), '보는 순서', '마지막으로 바뀐 코드'], i = state.seg;
   let h = '';
   if (i === 0) h = `<table class="tb1"><thead><tr><th>누가</th><th>지금 답</th><th>바뀌는 기준</th><th>닿는 곳</th></tr></thead><tbody>${X.dirs.map(d => { const n = nn[d[0]]; return `<tr><th>${n ? esc(n.name) : esc({ ta_market: '타점의 시장 스위치', brief_regime: '브리프 총평', turn: '차트의 시장 꼭지 점수' }[d[0]])}</th><td><b>${esc((n || nn[{ ta_market: 'ta' }[d[0]]])?.now?.a || X.say?.[d[0]]?.a || '읽지 못함')}</b></td><td>${esc(d[1])}</td><td>${esc(d[2])}</td></tr>`; }).join('')}</tbody></table>`;
   else if (i <= X.rules.length) h = `<table class="tb1"><tbody>${X.rules[i - 1][1].map(r => `<tr><th>${esc(r[0])}</th><td><b>${esc(r[1])}</b></td><td>${esc(r[2])}</td></tr>`).join('')}</tbody></table>`;
   else if (i === X.rules.length + 1) h = `<div class="ord">${X.order.map(o => `<section><h3>${esc(o[0])}</h3><ol>${o[1].map(r => `<li><time>${esc(r[1])}</time>${tagApp(r[0])}<span>${esc(r[2])}</span></li>`).join('')}</ol></section>`).join('')}</div>`;
   else {
     const C = A.filter(a => a.changed).sort((a, b) => a.changed.at < b.changed.at ? 1 : -1), row = (t, id, w, y) => `<tr><th>${esc(t.slice(5, 16).replace('T', ' '))}</th><td>${tagApp(id)}</td><td>${esc(w)}${y ? `<small>${esc(y)}</small>` : ''}</td></tr>`;
-    h = `<p class="cap"><b>채점으로 바뀐 로직 ${D.test.live}개.</b> 아래는 사람과 AI가 직접 고친 것입니다.</p>${X.history.length ? `<h3>노선도가 알아챈 변화</h3><table class="tb1"><tbody>${X.history.slice(0, 25).map(r => row(r.at, r.id, r.what, r.why)).join('')}</tbody></table>` : ''}<h3>앱마다 마지막으로 바뀐 코드</h3><table class="tb1"><tbody>${C.map(a => row(a.changed.at, a.id, a.changed.what)).join('')}</tbody></table>`;
+    h = `<p class="cap"><b>채점으로 바뀐 로직 ${D.test.live}개.</b> 아래는 사람과 AI가 직접 고친 것입니다.</p><table class="tb1"><tbody>${C.map(a => row(a.changed.at, a.id, a.changed.what)).join('')}</tbody></table>`;
   }
   box.innerHTML = `<div class="life"><div class="seg">${T.map((t, k) => `<button data-seg="${k}" ${k === i ? 'aria-current="true"' : ''}>${esc(t)}</button>`).join('')}</div><div class="fill">${h}</div></div>`;
 }
@@ -481,8 +496,12 @@ function nowView(box) {
   const fold = (k, t, v, f) => v.length ? `<details data-k="${k}" ${op.includes(k) ? 'open' : ''}><summary>${t} ${v.length}</summary><ul>${v.map(f).join('')}</ul></details>` : '';
   const dn = x => `<li class="dn"><time>${x.since ? hm(x.since) : ''}~${hm(x.until)}</time><span><b>${nm(x.id)}</b> ${esc(x.what)}</span></li>`;
   box.innerHTML = `<div class="nowg"><div class="bd">${COL.map(([t, f], i) => `<section class="c${i}"><h3>${t}</h3><div>${Object.values(nn).filter(f).sort((a, b) => (a.no || 0) - (b.no || 0)).map(tile).join('')}</div></section>`).join('')}</div>
-  <aside class="ipan">${main.length ? `<ul>${main.map(issue).join('')}</ul>` : `<p class="calm">${!fresh ? '문제가 있는지 지금은 알 수 없습니다.' : cnt('모름') ? '확인한 곳에서는 문제가 없습니다.' : '지금 문제가 없습니다.'}</p>`}${fresh && hp.devices?.length ? `<div class="dv"><b>일하는 컴퓨터</b>${hp.devices.map(d => `<p class="${d.on ? 'on' : ''}"><i></i><b>${esc(d.name)}</b><span>${esc(!d.on ? '꺼짐' : (d.busy || []).slice(0, 2).join(', ') || d.note || '켜져 있고 쉬는 중')}</span></p>`).join('')}</div>` : ''}${fold('low', '지켜보는 것', low, issue)}${fold('done', '오늘 풀린 문제', done, dn)}</aside></div>`;
+  <aside class="ipan">${main.length ? `<ul>${main.map(issue).join('')}</ul>` : `<p class="calm">${!fresh ? '문제가 있는지 지금은 알 수 없습니다.' : cnt('모름') ? '확인한 곳에서는 문제가 없습니다.' : '지금 문제가 없습니다.'}</p>`}${fresh && hp.devices?.length ? `<div class="dv"><b>일하는 컴퓨터</b>${hp.devices.map(d => `<p class="${d.on ? 'on' : ''}"><i></i><b>${esc(d.name)}</b><span>${esc(!d.on ? '꺼짐' : (d.busy || []).slice(0, 2).join(', ') || d.note || '켜져 있고 쉬는 중')}</span></p>`).join('')}</div>` : ''}${brief9()}${fold('low', '지켜보는 것', low, issue)}${fold('done', '오늘 풀린 문제', done, dn)}</aside></div>`;
   spread(box);
+}
+function brief9() { // 첫 화면에서 뷰와 방금 바뀐 것을 바로 본다
+  const M = X.macro, c = X.feed.filter(x => x.big && x.kind !== '점검').slice(0, 4), vw = X.feed.find(x => x.kind === '뷰' && Date.now() - new Date(x.at) < 3 * 864e5);
+  return `${M?.line ? `<button class="vw" data-go2="macro"><b>매크로 뷰${vw ? `<em>${hm(vw.at)} 바뀜</em>` : ''}</b><span>${esc(M.line)}</span></button>` : ''}${c.length ? `<div class="jc"><b>방금 바뀐 것</b><button data-go2="log">모두 보기</button><ul>${c.map(x => `<li><time>${hm(x.at)}</time><span><b>${nmx(x.id)}</b> ${esc(x.what)}</span></li>`).join('')}</ul></div>` : ''}`;
 }
 function spread(box) { // 문제가 난 곳의 자료를 곧바로 받아 쓰는 앱
   IS.filter(x => x.lv !== '지켜봄').forEach(x => X.edges.filter(e => e.f === x.id && ['답', '문', '회의'].includes(e.r) && !e.back).forEach(e => {
@@ -494,7 +513,7 @@ function spread(box) { // 문제가 난 곳의 자료를 곧바로 받아 쓰는
 window.MAPLIVE = (h, off) => { cut = !!off; take(h !== undefined ? h : hp); if (live()) { const m = $('#map'), y = m.scrollTop; render(); m.scrollTop = y; } else warn(); };
 const lost = X.edges.filter(e => e.r !== '끊김' && e.st !== 'ok').length, unk = lost ? ['maybe', 'q'] : [];
 let state = { view: 'now', app: null, line: null, seg: 0 };
-const VIEWS = [['now', '지금'], ...(X.macro ? [['macro', '매크로 뷰']] : []), ['loop', '한 바퀴'], ['way', '자료 길'], ['life', '정보의 일생'], ['acct', '앱'], ['sched', '판단'], ['rule', '규칙'], ['hole', '끊긴 곳'], ['more', '더 보기']];
+const VIEWS = [['now', '지금'], ...(X.macro ? [['macro', '매크로 뷰']] : []), ...(X.feed.length ? [['log', '바뀐 것']] : []), ['loop', '한 바퀴'], ['way', '자료 길'], ['life', '정보의 일생'], ['acct', '앱'], ['sched', '판단'], ['rule', '규칙'], ['hole', '끊긴 곳'], ['more', '더 보기']];
 function render() {
   const W = innerWidth, H = innerHeight;
   mode = W < 600 ? 'p' : W / H < 1.12 ? 'v' : 'h';
@@ -520,9 +539,10 @@ function render() {
     say(!fresh ? (cut ? '<span class="red">연결이 끊겨 지금 상태를 알 수 없습니다</span>' : hp ? `<span class="red">${hm(hp.at)} 뒤로 갱신이 멈췄습니다</span>` : '고장 감시 상태를 받지 못했습니다') : b || l ? [sv && (sv.lv === '급함' ? '<span class="red">서버 문제</span>' : '서버 문제'), b && `<span class="red">고장 ${b}곳</span>`, l && `늦음 ${l}곳`].filter(Boolean).join(', ') : IS.some(x => x.lv !== '지켜봄') ? `문제 ${IS.filter(x => x.lv !== '지켜봄').length}건` : un ? `확인한 ${Object.keys(nn).length - un}곳은 정상입니다` : '모두 정상입니다',
       `${ys ? `<b>석스님이 하실 일 ${ys}가지.</b> ` : ''}${fresh ? `${hm(hp.at)}에 확인했습니다. 1분마다 스스로 바뀌고, 칸의 시각은 마지막으로 돈 때입니다.${un ? ` 상태를 받지 못한 곳 ${un}곳.` : ''}` : '고장이 없다는 뜻이 아닙니다. 다시 받아지면 저절로 바뀝니다.'}${old() > 2 ? ` <b>노선도의 다른 화면은 ${hm(X.built)} 내용입니다.</b>` : ''}`);
     key([]); map.className = 'txt'; nowView(map);
-  } else if (state.view === 'macro') { say(esc(X.macro.h1), esc(X.macro.axes.length ? X.macro.line : X.macro.sub)); html(macroView);
+  } else if (state.view === 'macro') { say('우리가 보는 세상', '이 방향에서 회사를 고릅니다. 실적, 어닝콜, 뉴스는 이 뷰가 아직 맞는지 보는 자료입니다.'); html(macroView);
+  } else if (state.view === 'log') { const t = X.feed.filter(x => x.big && x.kind !== '점검' && today(x.at)); say(`오늘 큰 변화 ${t.length}건`, `로직, 추천, 뷰, 화면, 고장과 점검을 일어난 순서로 남깁니다. ${hm(X.built)}까지 모았습니다.`); html(logView);
   } else if (state.view === 'loop') {
-    say(`판단은 매일, 고친 로직은 ${D.test.live}개`, `금융 앱 ${A.length}개가 자료를 읽고, 판단하고, 스스로 고칩니다.${D.test.live ? '' : ' 빈 길은 아직 지나간 것이 없습니다.'}${X.macro && !X.macro.live ? ` 맨 앞의 매크로 뷰는 ${X.macro.axes.length ? '초안' : '만드는 중'}입니다.` : ''}${lost ? ` <b>확인 못 한 연결 ${lost}곳.</b>` : ''}`);
+    say(`매일 판단, 바꾼 로직 ${D.test.live}개`, `금융 앱 ${A.length}개가 자료를 읽고, 판단하고, 스스로 고칩니다.${D.test.live ? '' : ' 빈 길은 아직 지나간 것이 없습니다.'}${X.macro && !X.macro.live ? ` 맨 앞의 매크로 뷰는 ${X.macro.axes.length ? '초안' : '만드는 중'}입니다.` : ''}${lost ? ` <b>확인 못 한 연결 ${lost}곳.</b>` : ''}`);
     key(['stop', 'fix', ...unk]);
     if (mode !== 'h') more.innerHTML = `<div class="holes">${holes(mode === 'v' ? 2 : 6)}</div>`;
     loop(map, f);

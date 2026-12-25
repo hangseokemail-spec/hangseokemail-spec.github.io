@@ -8,6 +8,7 @@
  2 앱마다 근거 코드의 지문을 뜨고, 앞과 다르면 그 칸을 '확인 중'으로 두고 고칠 일감(todo.json)을 쓴다
  3 가판대 금융 탭에 새 앱이 생기면 알아채고, 다른 스레드가 core/map/inbox/*.json에 적은 변경 알림을 싣는다
  4 결과 파일에서 지금의 답과 만든 때를, 코드에서 기준 숫자와 도는 시각을 읽는다. 다른 앱의 결과를 새로 읽는 코드가 생기면 새 연결로 알아챈다
+ 6 바뀐 것과 점검 기록을 모은다(feed.py)
  5 기대는 판단 수, 멈추면 닿는 곳을 연결에서 센다
 원본의 글은 이 프로그램이 고치지 않는다. 공개 저장소이므로 글·내용을 여기에 적지 않는다.
 """
@@ -272,6 +273,17 @@ def plan(hub, ledger, now, hist):
         return None
 
 
+def feed(hub, ledger, repos, st, hist, now):
+    """바뀐 것과 점검 기록. 못 모아도 노선도는 나간다"""
+    sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+    try:
+        import feed as F
+        return F.collect(hub, ledger, repos, st, hist, now)
+    except Exception as e:   # noqa: BLE001
+        print('바뀐 것: %s %s' % (type(e).__name__, e), file=sys.stderr)
+        return None
+
+
 def build(hub, ledger, repos, now=None):
     now = now or dt.datetime.now(KST)
     at = now.isoformat(timespec='minutes')
@@ -370,7 +382,9 @@ def build(hub, ledger, repos, now=None):
         got.append(b)
         for y in x if isinstance(x, list) else [x]:
             i = alias.get(y.get('app'), y.get('app'))
-            hist.append(dict(at=at, kind='알림', id=i, what=y.get('what'), why=y.get('why'), file=y.get('file'), by=y.get('by'), live=y.get('live')))
+            hist.append(dict(at=at, kind='알림', id=i, what=y.get('what'), why=y.get('why'), file=y.get('file'), by=y.get('by'), live=y.get('live'), sort=y.get('kind'), res=y.get('res'), when=y['at'] if re.match(r'\d{4}-\d\d-\d\dT\d\d:\d\d\+09:00$', str(y.get('at'))) and y['at'] <= at else None))
+            if y.get('kind') in ('점검', '고장', '감시', '추천', '결정', '뷰'):   # 기록만 하면 되는 일. 원본을 고칠 것이 없다
+                continue
             notes.append(dict(id=i, at=at, why=('바꿨다는 알림' if i in names else '노선도에 없는 앱') + ('' if y.get('live') else '. 아직 켜지 않음'), what=y.get('what'), files=[b]))
     # 원본의 그 칸에 새 checked가 찍히면 반영한 것으로 본다
     done = {n['id']: str(n.get('checked') or '') for n in m['nodes']}
@@ -414,6 +428,7 @@ def build(hub, ledger, repos, now=None):
     else:
         for e in m['live']['evo']:   # 첫날은 계획표가 휴장일까지 넣고 센 값으로
             e['first'] = (m['plan']['apps'].get(e['id']) or {}).get('first') or e['first']
+    m['feed'] = feed(hub, ledger, repos, st, hist, now)
     st['history'] = hist[-400:]
     m.update(built=at, history=hist[-60:][::-1], todo=todo,
              sum=dict(nodes=len(m['nodes']), edges=len(E), ok=sum(e['st'] == 'ok' and e['r'] != '끊김' for e in E), cut=sum(e['r'] == '끊김' for e in E), off=sum(e['st'] == 'off' for e in E), unseen=sum(e['st'] == 'none' for e in E), pending=sum(bool(n['pending']) for n in m['nodes'])))
