@@ -36,7 +36,7 @@ def save(p, x):
 
 class Src:
     def __init__(self, roots):
-        self.roots, self.c = roots, {}
+        self.roots, self.c, self.deaf = roots, {}, 0
 
     def path(self, p):
         r, _, q = p.partition(':') if re.match(r'^\w+:', p) else ('hub', '', p)
@@ -67,7 +67,7 @@ class Src:
             a = run('log', '-1', '--format=%cI|%s', '--', os.path.basename(f)).split('|', 1)
             return dict(at=self.kst(a[0]), what=a[1]) if len(a) == 2 else None
         # 서버 사본에는 마지막 커밋 하나뿐이라 git log가 모든 파일을 '방금 바뀜'으로 답한다. 깃허브에 묻고, 못 들으면 비워 둔다
-        if (keep.get(p) or {}).get('h') != h:
+        if (keep.get(p) or {}).get('h') != h and self.deaf < 3:   # 잇달아 못 들으면 이번에는 그만 묻는다(작업 제한 5분)
             keep.pop(p, None)
             r, _, q = p.partition(':') if re.match(r'^\w+:', p) else ('hangseokemail-spec.github.io', '', p)
             try:
@@ -76,9 +76,10 @@ class Src:
                     z = json.load(o)[0]['commit']
                 keep[p] = dict(h=h, at=self.kst(z['committer']['date']), what=z['message'].split('\n')[0])
             except (OSError, ValueError, LookupError, TypeError) as x:
+                self.deaf += 1
                 print(' 바뀐 때를 듣지 못함', p, x)
-        z = keep.get(p)
-        return dict(at=z['at'], what=z['what']) if z else None
+        z = keep.get(p) or {}
+        return dict(at=z['at'], what=z['what']) if z.get('h') == h else None
 
     @staticmethod
     def kst(t):
