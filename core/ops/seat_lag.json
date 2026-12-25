@@ -1,99 +1,129 @@
 {
- "at": "2026-12-25T21:08+09:00",
+ "at": "2026-12-25T21:46+09:00",
  "state": "고장",
  "warn_min": 30,
  "alarm_min": 45,
- "waiting": 28,
+ "waiting": 43,
  "late": [
   {
    "job": "tg-getfeed",
    "why": "cron",
    "since": "2026-12-25T10:55+09:00",
-   "min": 612
+   "min": 650
   },
   {
    "job": "egzion-pickle",
    "why": "cron",
    "since": "2026-12-25T11:38+09:00",
-   "min": 569
+   "min": 607
   },
   {
    "job": "freeze",
    "why": "cron",
    "since": "2026-12-25T11:44+09:00",
-   "min": 564
+   "min": 601
   },
   {
    "job": "chart-sig",
    "why": "after",
    "since": "2026-12-25T11:46+09:00",
-   "min": 562
+   "min": 599
   },
   {
    "job": "pb-evo",
    "why": "after",
    "since": "2026-12-25T18:44+09:00",
-   "min": 144
+   "min": 181
   },
   {
    "job": "prices-doctor",
    "why": "queue",
    "since": "2026-12-25T19:41+09:00",
-   "min": 86
+   "min": 124
   },
   {
    "job": "ui-probe-market",
    "why": "watch",
    "since": "2026-12-25T19:53+09:00",
-   "min": 74
+   "min": 112
   },
   {
    "job": "cover-watch",
    "why": "cron",
    "since": "2026-12-25T20:03+09:00",
-   "min": 65
+   "min": 102
   },
   {
    "job": "radar-code-cards",
    "why": "watch",
    "since": "2026-12-25T20:12+09:00",
-   "min": 55
-  },
-  {
-   "job": "research-hub",
-   "why": "watch",
-   "since": "2026-12-25T20:16+09:00",
-   "min": 51
+   "min": 93
   },
   {
    "job": "wealth-council-gemini",
    "why": "cron",
    "since": "2026-12-25T20:26+09:00",
-   "min": 41
-  },
-  {
-   "job": "report-card-import",
-   "why": "cron",
-   "since": "2026-12-25T20:27+09:00",
-   "min": 41
+   "min": 79
   },
   {
    "job": "pb-future-log",
    "why": "cron",
    "since": "2026-12-25T20:26+09:00",
-   "min": 41
+   "min": 79
   },
   {
    "job": "radar-ko",
    "why": "cron",
    "since": "2026-12-25T20:26+09:00",
-   "min": 41
+   "min": 79
   },
   {
-   "job": "fund-heard",
+   "job": "report-card-import",
+   "why": "cron",
+   "since": "2026-12-25T20:27+09:00",
+   "min": 78
+  },
+  {
+   "job": "radar-briefs",
+   "why": "watch",
+   "since": "2026-12-25T20:41+09:00",
+   "min": 64
+  },
+  {
+   "job": "core-orders",
+   "why": "watch",
+   "since": "2026-12-25T20:45+09:00",
+   "min": 60
+  },
+  {
+   "job": "peer-ideas-collect",
    "why": "after",
-   "since": "2026-12-25T20:30+09:00",
-   "min": 37
+   "since": "2026-12-25T20:48+09:00",
+   "min": 57
+  },
+  {
+   "job": "late-fill-collect",
+   "why": "after",
+   "since": "2026-12-25T20:48+09:00",
+   "min": 57
+  },
+  {
+   "job": "criteria-judge",
+   "why": "after",
+   "since": "2026-12-25T20:56+09:00",
+   "min": 49
+  },
+  {
+   "job": "stock-data",
+   "why": "cron",
+   "since": "2026-12-25T21:02+09:00",
+   "min": 43
+  },
+  {
+   "job": "rise-relay",
+   "why": "cron",
+   "since": "2026-12-25T21:02+09:00",
+   "min": 43
   }
  ],
  "letter_at": "2026-12-25T20:57+09:00"
