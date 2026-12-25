@@ -287,7 +287,7 @@ const moved = (k, h) => {
 /* 머리 단추는 둘 중 하나만: 시장 전체를 볼 때의 다섯, 회사 하나를 볼 때의 셋 */
 const ALL = [['call', '콜', '#call'], ['future', '미래', '#future'], ['market', '매크로', '#market'], ['company', '펀더멘털', '#company'], ['chart', '기술적 분석', '#chart']];
 const head = (v, t) => {
-  const r = t && by.get(t), L = r?.fresh ? [['company', '펀더멘털', '#company-' + t]] : t ? [['call', '결론', '#' + t], ['company', '펀더멘털', '#company-' + t], ['chart', '기술적 분석', '#chart-' + t]] : ALL;
+  const r = t && by.get(t), L = t ? [['call', '결론', '#' + t], ['company', '펀더멘털', '#company-' + t], ['chart', '기술적 분석', '#chart-' + t]] : ALL;
   $('header').classList.toggle('one', !!t); $('nav').setAttribute('aria-label', t ? `${r?.n ?? t} 화면` : '시장 전체 화면');
   $('nav').innerHTML = (t ? `<a class="back" href="#call">‹&nbsp;전체</a><p class="who1 ${r?.buy?.a ?? 'none'}"><b>${esc(r?.n ?? t)}</b>${r?.buy && v !== 'call' ? `<span class="pill">${word(r, 'buy')}</span>` : ''}</p>` : '') + L.map(([k, n, h]) => `<a href="${esc(h)}" ${k === v ? 'aria-current="page"' : ''}>${n}</a>`).join('');
 };
@@ -295,14 +295,13 @@ const route = () => {
   if (!B) return; const old = {'#now': '#call', '#test': '#call', '#why': '#market'}[location.hash]; if (old) history.replaceState(null, '', old);   // 예전 주소도 그대로 열린다
   if (location.hash === '#future') { head('future'); main.hidden = false; deep.hidden = true; sweep(); future(); return }
   const h = decodeURIComponent(location.hash.slice(1)), m = /^(market|chart|company)(?:-(.+))?$/.exec(h), t = m ? m[2] : h && h !== 'call' ? h.toUpperCase() : null;
-  if (m?.[1] !== 'company' && by.get(t)?.fresh) { history.replaceState(null, '', '#company-' + t); return route() }   // 아직 점수를 매길 수 없는 새 회사는 펀더멘털 화면만 있다
   head(m ? m[1] : 'call', m?.[1] === 'market' ? null : t);
   main.hidden = !!m; deep.hidden = !m; m ? show(m[1], m[2]) : t ? stock(t) : home(); sweep();
 };
 
 /* 찾기 */
 const q = $('#q'), hits = $('#hits'), flat = s => String(s).toUpperCase().replace(/\s+/g, ''); let found = [], sel = 0;
-const search = s => { s = flat(s); if (!s) return []; const g = r => { const t = r.t, n = flat(r.n), e = flat(r.e || ''); return t === s || n === s ? 0 : t.startsWith(s) ? 1 : n.startsWith(s) || e.startsWith(s) ? 2 : n.includes(s) ? 3 : 9 }; return [...by.values()].map(r => [g(r), r]).filter(x => x[0] < 9).sort((a, b) => a[0] - b[0]).slice(0, 7).map(x => x[1]) };
+const search = s => { s = flat(s); if (!s) return []; const g = r => { const t = r.t, n = flat(r.n); return t === s || n === s ? 0 : t.startsWith(s) ? 1 : n.startsWith(s) ? 2 : n.includes(s) ? 3 : 9 }; return [...by.values()].map(r => [g(r), r]).filter(x => x[0] < 9).sort((a, b) => a[0] - b[0]).slice(0, 7).map(x => x[1]) };
 const list = () => { hits.hidden = !found.length; hits.innerHTML = found.map((r, i) => `<li role="option" data-t="${esc(r.t)}" aria-selected="${i === sel}" class="${r.buy?.a ?? 'none'}"><i></i><b>${esc(r.t)}</b><span>${esc(r.n)}</span></li>`).join('') };
 const go = t => { found = []; list(); q.value = ''; q.blur(); location.hash = t };
 q.oninput = () => { if (B) { found = search(q.value); sel = 0; list() } }; q.onblur = () => setTimeout(() => { found = []; list() }, 150);
@@ -374,7 +373,7 @@ const start = async () => {
 };
 Promise.all([json('board.json'), json('extra.json')]).then(([b, x]) => {
   const none = b.rows.filter(r => !x.rows[r.t]).map(r => ({t: r.t, n: r.n, later: '차트나 실적 자료가 아직 다 모이지 않았습니다.'}));      // 막 편입돼 차트가 아직 없는 회사
-  B = b; M = x.market; X = x.rows; REC = x.rec; b.rows = b.rows.filter(r => X[r.t]); b.later.push(...none); if (none.length) { rank('buy'); rank('sell') } b.rows.forEach(veil); by = new Map([...(x.fresh || []).map(r => ({...r, fresh: 1})), ...b.rows, ...b.later].map(r => [r.t, r]));
+  B = b; M = x.market; X = x.rows; REC = x.rec; b.rows = b.rows.filter(r => X[r.t]); b.later.push(...none); if (none.length) { rank('buy'); rank('sell') } b.rows.forEach(veil); by = new Map([...b.rows, ...b.later].map(r => [r.t, r]));
   for (const r of b.rows) { r.base = JSON.parse(JSON.stringify(r)); const {fe, fh, er, th} = X[r.t]; r.x0 = {fe, fh, er, th} }
   $('#asof').textContent = `${day(b.asof)} 종가${(Date.now() - Date.parse(b.asof)) / 864e5 > 5 ? ' · 갱신이 늦었습니다' : ''}`; route(); start();
 }).catch(e => { console.error(e); main.innerHTML = '<p class="msg">자료를 불러오지 못했습니다. 잠시 뒤 다시 열어 주세요.</p>' });
