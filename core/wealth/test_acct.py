@@ -88,10 +88,19 @@ for x_ in ('답할 수 없음', '-', ['찬성'], True, '한도에 걸려 답하�
     blocked(f'말하지 않은 의견은 참석이 아님 {x_}', '네온의 의견이 없음', J(W5, council=only_ + [{**NEON, 'verdict': x_}]))
     blocked(f'아스트라도 같음 {x_}', '아스트라 의견이 없음', J(W5, council=[{**only_[0], 'verdict': x_}, NEON]))
 ok('본문에 나오는 같은 말은 의견으로 셈', all(A.spoke(x_) for x_ in ('찬성', '반대', '바꾸는 쪽에 찬성. 실적 발표 때 회사가 전망에 답할 수 없다고 한 점은 걱정', '빠짐없이 확인했고 찬성', '경영진이 답하지 못한 수요 둔화 문제가 있어 비중을 줄이자', '실적 발표에 불참한 경영진의 태도가 걱정이라 반대', '불참한 경영진의 태도가 걱정이라 비중을 줄이는 쪽이 낫습니다', '찬성. 답 없는 위험이 하나 있음')))
+for x_ in ('확인 못함', 'timeout', '비중에 이견 없음', '찬성 여부 모름', '반대 의견 없음', '찬성도 반대도 못 정함'):
+    blocked(f'찬성이나 반대로 답하지 않은 것은 의견이 아님 {x_}', '네온의 의견이 없음', J(W5, council=only_ + [{**NEON, 'verdict': x_}]))
+ok('찬성·반대로 시작하면 의견', all(A.said({'verdict': x_}, {}) for x_ in ('찬성. 비중 그대로', '반대. 실적 발표 대기 중', '조건부 찬성: 1월에 다시 봄', '찬성')))
+h_ = tempfile.mkdtemp()
+os.makedirs(h_ + '/wealth/db')
+ok('보유 기록을 못 읽으면 가진 적이 있었던 것으로 봄', A.had_since(h_, 'a1', '2026-12-26T14:00:00+09:00', 'AAA'))
+with open(h_ + '/wealth/db/changes.jsonl', 'w') as f_:
+    f_.write(json.dumps({'ts': '2026-12-29T09:00:00+09:00', 'account': 'a1', 'diff': [{'ticker': 'AAA', 'before': 0, 'after': 10}]}) + '\n' + json.dumps({'ts': '2026-12-30T09:00:00+09:00', 'account': 'a1', 'diff': [{'ticker': 'AAA', 'before': 10, 'after': 0}]}) + '\n')
+ok('샀다가 다 판 종목만 가진 적이 있음', [A.had_since(h_, *x_) for x_ in (('a1', '2026-12-26T14:00:00+09:00', 'AAA'), ('a1', '2026-12-26T14:00:00+09:00', 'BBB'), ('a2', '2026-12-26T14:00:00+09:00', 'AAA'), ('a1', '2026-12-31T00:00:00+09:00', 'AAA'))] == [True, False, False, False])
 blocked('다른 모델이 답한 네온 자리는 네온이 아님', '네온의 의견이 없음', J(W5, council=only_ + [{**NEON, 'model': 'Claude Opus'}]))
 blocked('아스트라도 답을 받은 때가 있어야 함', '아스트라의 답을 받은 때', J(W5, council=[{**only_[0], 'answered': None}, NEON]))
 for x_ in (None, '', True, '2020-12-01T08:00:00+09:00', '2026-12-01', '2026-12-01T08:00:00', '2026-12-01T09:00:01+09:00'):
-    blocked(f'네온의 답을 받은 때가 없거나 판단보다 늦으면 막힘 {x_}', '받은 때', J(W5, council=only_ + [{**NEON, 'verdict': '비중에 동의함', 'answered': x_}]))
+    blocked(f'네온의 답을 받은 때가 없거나 판단보다 늦으면 막힘 {x_}', '받은 때', J(W5, council=only_ + [{**NEON, 'verdict': '찬성. 비중에 동의함', 'answered': x_}]))
 for s_, m_ in (('네온', 'gpt-6.3-astra'), ('아스트라', '네온'), ('아스트라·네온', '')):
     blocked(f'한 줄로 두 자리를 채우지 못함 {s_}', '의견이 없음', J(W5, council=[{**NEON, 'seat': s_, 'model': m_}]))
 blocked('회의에서도 네온 불참은 의견이 아님', '네온 자리', J(W5, council=only_ + [{**NEON, 'verdict': '불참'}], meet='m'))
@@ -519,10 +528,14 @@ for name, word, x, k in (('다른 계좌의 판단은 넣어도 막힘', '다른
 jw_ = {**jj, 'council': [x for x in jj['council'] if '네온' not in str(x.get('model'))], 'pending': '네온'}
 n_, h_ = allowed(jw_)
 ok('네온을 기다리는 판단은 allow 뒤 잠정으로 기록됨', len(n_) == 1 and n_[0]['pending'] == '네온', h_)
-w_ = [{**n_[0], 'logged': '2026-12-14T10:30:00+09:00'}]
+w_ = [{**n_[0], 'cut': '2026-12-14T10:30:00+09:00'}]
 B.append_jsonl(A.pj(L, 'allow.jsonl'), {'jid': 'a1/x.json', 'jsha': A.digest(jj)})
 se_ = lambda log: A.source_errors(L, 'a1', 'a1/x.json', jj, log, [], 'us', NOW)[0]      # noqa: E731
-ok('잠정보다 먼저 받은 네온의 답으로는 확정하지 못함', '앞섬' in str(se_(w_)) and se_([{**w_[0], 'logged': '2026-12-14T09:30:00+09:00'}]) == [], se_(w_))
+ok('잠정보다 먼저 받은 네온의 답으로는 확정하지 못함', '앞섬' in str(se_(w_)) and se_([{**w_[0], 'cut': '2026-12-14T09:30:00+09:00', 'logged': '2026-12-14T23:00:00+09:00'}]) == [], se_(w_))      # 기록이 한 시간 늦어도 정한 때보다 뒤의 답이면 됨
+nx_ = next(c for c in jj['council'] if '네온' in str(c.get('model')))
+two_ = {**jj, 'council': [c for c in jj['council'] if c is not nx_] + [{**nx_, 'answered': '2026-12-14T08:00:00+09:00'}, {**nx_, 'verdict': '이번에는 불참'}]}
+B.append_jsonl(A.pj(L, 'allow.jsonl'), {'jid': 'a1/x.json', 'jsha': A.digest(two_)})
+ok('앞서 받은 의견과 뒤에 온 불참을 섞어 확정하지 못함', '앞섬' in str(A.source_errors(L, 'a1', 'a1/x.json', two_, [{**w_[0], 'cut': '2026-12-14T09:30:00+09:00'}], [], 'us', NOW)[0]))
 ok('이유를 적으면 늦은 날도 됨', len(allowed({**jj, 'buy_day': '2026-12-17'}, day_why='석스님이 그날 환전해 사신다고 하심')[0]) == 1)
 wr('judgments/a1/20261214-1300.json', jj)
 wr('judgments/a2/20261214-1300.json', '{"target": [')

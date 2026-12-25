@@ -18,7 +18,7 @@ import { dividendForecast } from '../stock/js/core/holdings.js';
 import { judgmentFor, judgeTab, bindJudgeTab, pickTab, bindBt, actTab, bindActTab, mixHtml, overlapLine, weeklyCheck, divBars, donutHtml, divPanel, refreshAct, refreshPick, stanceBand } from './panels.js?v=20261225c';
 import { duelScreen, VIEWS } from './duel.js?v=20261224f';
 import { askScreen, bindAsk, showAsk } from './today.js?v=20261225c';
-import { renderPb, gateOf, pbState } from './pb.js?v=20261225d';
+import { renderPb, gateOf, pbState } from './pb.js?v=20261225f';
 import { renderLook } from './look.js?v=1';
 import { pull as pullLive, live, ysym } from './live.js?v=20261225b';
 import { mkOf, isOpen, every, goodFx, prevDay, closeOn, assetOf, stampOf } from './total.js?v=20261225b';

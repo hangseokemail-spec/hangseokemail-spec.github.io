@@ -27,7 +27,7 @@ from board import HUB, KST, days, load, place, write  # noqa: E402
 RULES = 'effect/2'
 BATCH, CALLS = 6, 16                       # 한 번에 묻는 소식 수, 한 회차에 묻는 횟수(두 앱이 번갈아)
 LIVE = {'pb': 30, 'fund': 120}             # 기본으로 보이는 날수. 확인된 악재는 이때 다시 묻고, 끝났다고 볼 때까지 둔다
-MOVED = {}                                 # 다른 코드가 맡은 앱. {'fund': 'fund/heard.json'}으로 적으면 묻지도 붙이지도 않고 옮긴 자리만 남긴다
+MOVED = {'fund': 'fund/heard.json'}          # 다른 코드가 맡은 앱(12/25 저울은 fund-heard가 맡음). 묻지도 붙이지도 않고 옮긴 자리만 남긴다. 되돌리려면 비운다
 CHECKS = ('그대로', '다시 보기', '낮추기', '끝남')
 PARTS = ('매출 성장', '이익률', '주식 수', '한 번뿐인 손익', '계속 영업')
 LEANS = ('적정 가격', '회사의 앞날', '주가 흐름')
@@ -119,6 +119,11 @@ def stories(news, old, now):
     return {**{i: s for i, s in old.items() if days(s['at'][:10], now) >= N.KEEP}, **{s['id']: {k: s[k] for k in KEEP if k in s} for s in news['stories']}}
 
 
+def said(s):
+    """물을 때 본 문장과 방향. 판 번호가 그대로여도 원문과 다시 맞춘 뒤 이것이 달라지면 옛 판단을 쓰지 않는다"""
+    return [s['line'], s['dir'], s['sure']]
+
+
 def question(app, part, ans):
     q = []
     for i, (t, s) in enumerate(part, 1):
@@ -174,7 +179,7 @@ def public(app, now_, seen, ans, now):
             continue
         for t in s['on']:
             v = seen.get(f"{app}:{t}:{s['id']}")
-            v = v if v and t in ans and (v['rev'], v['base']) == (s['rev'], ans[t]['base']) else None
+            v = v if v and t in ans and (v['rev'], v['base'], v.get('said')) == (s['rev'], ans[t]['base'], said(s)) else None
             if t in ans and (days(known(s), now) <= LIVE[app] or hard(s)) and (r := row(app, s, v)):
                 rows.setdefault(t, []).append(r)
     return {t: sorted(v, key=lambda r: ORDER.index(r['check'])) for t, v in sorted(rows.items())}
@@ -189,7 +194,7 @@ def told(L, ans, seen, cur, rows, now):
             say = ('참고', None, '거둔 소식이라 표시도 뺌')
         elif not on and ans:
             say = ('안씀', None, '석스 콜이 다루지 않는 회사')
-        elif s and on and all(x.get(k) == s.get(k) for k in ('line', 'on', 'dir', 'sure')) and all(a and (a['rev'], a['base']) == (s['rev'], ans[t]['base']) for t, a in zip(on, v)):
+        elif s and on and all(x.get(k) == s.get(k) for k in ('line', 'on', 'dir', 'sure')) and all(a and (a['rev'], a['base'], a.get('said')) == (s['rev'], ans[t]['base'], said(s)) for t, a in zip(on, v)):
             up = any(r['id'] == i for t in on for r in rows.get(t) or [])
             say = ('반영' if up else '참고', '답 옆의 소식 표시' if up else None, ' / '.join(f"{t} {a['check']}. {a['why']}" for t, a in zip(on, v)))
         else:
@@ -236,10 +241,10 @@ def run(L, hub, now, ask, out=None):
                 a, turn = ans[app].get(t), days(known(s), now) // (LIVE[app] + 1)        # 기간이 지날 때마다 다시 묻는다
                 if not a or turn and not hard(s):
                     continue
-                mark, v = {'rev': s['rev'], 'base': a['base'], 'turn': turn}, seen.get(f"{app}:{t}:{s['id']}")
+                mark, v = {'rev': s['rev'], 'base': a['base'], 'turn': turn, 'said': said(s)}, seen.get(f"{app}:{t}:{s['id']}")
                 if v and v['check'] == '끝남':
                     mark['turn'] = v['turn']                          # 끝난 일은 소식이나 답의 이유가 달라질 때만 다시 묻는다
-                if not v or any(v[k] != x for k, x in mark.items()):
+                if not v or any(v.get(k) != x for k, x in mark.items()):
                     todo[app].append((t, s, mark))
         todo[app].sort(key=lambda x: (not hard(x[1]), x[1]['big'] != '바로', known(x[1])))      # 확인된 악재부터, 오래 기다린 것부터
     line = [(app, v[i:i + BATCH]) for app, v in todo.items() for i in range(0, len(v), BATCH)]

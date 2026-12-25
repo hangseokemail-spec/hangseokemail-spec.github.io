@@ -187,12 +187,21 @@ def start(cfg, st, me=T.ME):
     if not sha or last.get('sha') == sha:
         st['gate'] = '새 커밋 없음' + (f" · 지난번 {last.get('msg', '')}" if last.get('msg') else '')
         return
+    # 화면 코드가 그대로면 선점도 안 함 — 선점 커밋이 다시 새 커밋을 만들어 바퀴마다 검사가 도는 일을 막음(12/25 11:34 고침)
+    try:
+        hs = subprocess.run([PY, 'core/ui/gate/hold.py', 'hash'], cwd=HUB, capture_output=True, timeout=60, creationflags=NOWIN).stdout.decode().strip()
+    except Exception:  # noqa: BLE001
+        hs = ''
+    if hs and last.get('hash') == hs:
+        T.jdump({**last, 'sha': sha}, os.path.join(WORK, 'last.json'))
+        st['gate'] = '화면 코드 그대로 — 검사 없음' + (f" · 지난번 {last.get('msg', '')}" if last.get('msg') else '')
+        return
     if not shutil.which('node') or not npm():
         st['gate'] = 'node 없음 — Actions가 검사'
         return
     r = subprocess.run([PY, 'core/tools/claim.py', 'take', f'gate-home-{sha[:8]}', '--by', me, '--ttl', str(TTL_MIN)], cwd=HUB, capture_output=True,
                        timeout=180, creationflags=NOWIN, env=dict(os.environ, PYTHONUTF8='1'))
-    T.jdump({'sha': sha, 'msg': f"{dt.datetime.now(T.KST):%H:%M} {sha[:8]} 시작"}, os.path.join(WORK, 'last.json'))
+    T.jdump({'sha': sha, 'hash': hs, 'msg': f"{dt.datetime.now(T.KST):%H:%M} {sha[:8]} 시작"}, os.path.join(WORK, 'last.json'))
     if r.returncode:
         st['gate'] = '다른 PC가 검사 중'
         return

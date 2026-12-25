@@ -1,69 +1,63 @@
 {
- "at": "2026-12-25T11:21+09:00",
+ "at": "2026-12-25T11:46+09:00",
  "state": "고장",
  "warn_min": 30,
  "alarm_min": 45,
- "waiting": 27,
+ "waiting": 41,
  "late": [
   {
    "job": "gh-secret-put",
    "why": "watch",
    "since": "2026-12-20T07:51+09:00",
-   "min": 7410
+   "min": 7434
   },
   {
    "job": "signal-watch",
    "why": "watch",
    "since": "2026-12-20T10:20+09:00",
-   "min": 7261
+   "min": 7285
   },
   {
    "job": "backup-repos",
    "why": "cron",
    "since": "2026-12-25T03:35+09:00",
-   "min": 466
-  },
-  {
-   "job": "wealth-council-gemini",
-   "why": "cron",
-   "since": "2026-12-25T08:05+09:00",
-   "min": 196
-  },
-  {
-   "job": "egzion-pickle",
-   "why": "cron",
-   "since": "2026-12-25T08:05+09:00",
-   "min": 196
-  },
-  {
-   "job": "freeze",
-   "why": "watch",
-   "since": "2026-12-25T08:05+09:00",
-   "min": 196
-  },
-  {
-   "job": "chart-sig",
-   "why": "after",
-   "since": "2026-12-25T08:15+09:00",
-   "min": 186
-  },
-  {
-   "job": "radar-ko",
-   "why": "cron",
-   "since": "2026-12-25T08:32+09:00",
-   "min": 169
+   "min": 490
   },
   {
    "job": "agent-post-sync",
    "why": "watch",
    "since": "2026-12-25T08:55+09:00",
-   "min": 145
+   "min": 170
   },
   {
-   "job": "pb-future-log",
+   "job": "tg-getfeed",
+   "why": "cron",
+   "since": "2026-12-25T10:55+09:00",
+   "min": 50
+  },
+  {
+   "job": "pb-live",
+   "why": "cron",
+   "since": "2026-12-25T10:56+09:00",
+   "min": 49
+  },
+  {
+   "job": "report-deep",
+   "why": "queue",
+   "since": "2026-12-25T11:00+09:00",
+   "min": 45
+  },
+  {
+   "job": "report-lens",
    "why": "after",
-   "since": "2026-12-25T10:25+09:00",
-   "min": 56
+   "since": "2026-12-25T11:10+09:00",
+   "min": 35
+  },
+  {
+   "job": "macro-eia",
+   "why": "queue",
+   "since": "2026-12-25T11:12+09:00",
+   "min": 33
   }
  ],
  "letter_at": "2026-12-25T10:11+09:00"
