@@ -1,13 +1,7 @@
 {
  "about": "신호줄 감시(서버 signal-watch) 편지 상태 — core/signal/README.md",
- "updated": "2026-12-25T14:30:35+09:00",
+ "updated": "2026-12-25T14:31:42+09:00",
  "letters": {
-  "core/signal/hq/inbox/20261225-1113-아침점검.md": {
-   "app": "hq",
-   "status": "fired",
-   "at": "2026-12-25T11:21:32+09:00",
-   "url": "https://claude.ai/code/cse_01VsSCNtZ63hZuZNXZiDcQBv"
-  },
   "core/signal/hq/inbox/20261225-1115-a-takeover-구구탑-3D-디자인팀-컨펌-급함.md": {
    "app": "hq",
    "status": "deferred",
@@ -465,6 +459,13 @@
    "app": "b",
    "status": "deferred",
    "at": "2026-12-25T14:30:35+09:00",
+   "not_before": "2026-12-25T14:33:35+09:00",
+   "note": "수신기 3분 간격"
+  },
+  "core/b/inbox/20261225-1429-금융-저울-일회성-손익.md": {
+   "app": "b",
+   "status": "deferred",
+   "at": "2026-12-25T14:31:42+09:00",
    "not_before": "2026-12-25T14:33:35+09:00",
    "note": "수신기 3분 간격"
   }
