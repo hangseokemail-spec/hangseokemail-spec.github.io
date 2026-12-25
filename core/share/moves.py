@@ -165,9 +165,18 @@ def run(hub, out=HERE, ver=None):
                    'until': (x or {}).get('until'), 'at': b['made'], 'n': (x or {}).get('n') or 0, 'new': len(rows), 'bad': None if x and x['state'] == '정상' else (x or {}).get('state') or '게시판에 없음'}
     rows = [m for m in old if days(m['at'], b['made']) <= KEEP] + fresh
     d = {'rules': 'moves/1', 'about': '앱의 답이 바뀐 것만 모은 줄. 회의를 여는 신호로만 쓰고, 어느 앱의 답도 바꾸지 않는다. 읽는 법은 moves.py 첫머리', 'made': b['made'], 'seq': seq, 'since': rows[0]['n'] if rows else None, 'apps': apps, 'moves': rows}
-    write(os.path.join(out, 'moves_last.json'), {'made': b['made'], 'seq': seq, 'apps': new, 'fresh': fresh or miss})      # 견준 상태와 새 줄을 먼저 함께 적는다. 여기서 멈춰도 다음 회차가 줄을 되찾는다
+    write(os.path.join(out, 'moves_last.json'), {'made': b['made'], 'seq': seq, 'apps': new, 'fresh': miss + fresh})      # 견준 상태와 새 줄을 먼저 함께 적는다. 여기서 멈춰도 다음 회차가 줄을 되찾는다
     save(out, d)
     return d, fresh
+
+
+def aged(d, now=None):
+    """읽는 때를 기준으로 앱의 상태를 다시 본다. 게시판이 멈추면 마지막에 적힌 '정상'이 그대로 남기 때문에 읽는 쪽은 이것을 거쳐 읽는다"""
+    now = clock(now) if now else dt.datetime.now(KST)
+    for x in (d.get('apps') or {}).values():
+        if x.get('ok') and x.get('until') and clock(x['until']) < now:
+            x.update({'ok': False, 'state': '늦음', 'bad': f"새 게시판이 들어오지 않음(마지막 {d.get('made')})"})
+    return d
 
 
 def save(out, d):
@@ -188,7 +197,7 @@ def main():
             if not x['ok']:
                 print(f"{x['name']}: {x['bad']}")
         return
-    d = load(HERE, 'moves.json') or {}
+    d = aged(load(HERE, 'moves.json') or {})
     for a, x in (d.get('apps') or {}).items():
         print(f"{x['name']}: {x['state']} · {x['asof']} 자료 · 새로 바뀐 것 {x['new']}건")
     for m in (d.get('moves') or [])[-30:]:

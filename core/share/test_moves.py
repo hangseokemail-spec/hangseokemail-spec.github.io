@@ -59,6 +59,15 @@ def test_crash(tmp):
     open(os.path.join(f.out, 'moves.json'), 'w').write(keep)           # 견준 상태는 적었는데 줄을 못 적고 멈춘 때
     f.step('2026-12-25', fund={'AAA': UP})
     assert [(m['n'], m['to']['k']) for m in f.d['moves']] == [(1, '사지 마세요'), (2, '사세요')], '빠진 줄을 되찾는다'
+    for day, x in (('2026-12-26', DOWN), ('2026-12-27', UP)):               # 두 번 이어서 못 적어도 첫 줄까지 되찾는다
+        if day == '2026-12-26':
+            keep = open(os.path.join(f.out, 'moves.json')).read()
+        f.step(day, fund={'AAA': x})
+        open(os.path.join(f.out, 'moves.json'), 'w').write(keep)
+    f.step('2026-12-28')
+    assert [m['n'] for m in f.d['moves']] == [1, 2, 3, 4]
+    old = M.aged({'made': 'x', 'apps': {'a': {'ok': True, 'state': '정상', 'until': '2026-12-24T06:00+09:00'}}}, '2026-12-25T06:00:00+09:00')
+    assert not old['apps']['a']['ok'], '게시판이 멈추면 읽을 때 정상이 아니라고 본다'
 
 
 def test_words(tmp):

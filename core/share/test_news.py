@@ -47,8 +47,8 @@ class AI:
         return json.dumps(x, ensure_ascii=False)
 
 
-def go(L, ai, now=NOW, events=lambda k, s: []):
-    return N.run(L, now, out=f'{L}/share', ask=ai, events=events, names=NAMES, finder=finder, same=same)
+def go(L, ai, now=NOW, events=lambda k, s: [], ua='x', get=lambda u, ua, codes: 'Item 본문'):
+    return N.run(L, now, out=f'{L}/share', ask=ai, events=events, names=NAMES, finder=finder, same=same, ua=ua, get=get)
 
 
 def first(**k):
@@ -87,9 +87,10 @@ def test_cards(L):
 def test_verify(L):
     """원문에 없는 회사, 숫자, 출처는 지우고, 근거 없는 '확인'은 낮춘다"""
     raw(L, '2026-12-24', ('방1', '에이전자가 직원을 300명 줄인다는 말이 돈다', ''))
-    d, _, dropped = go(L, AI([first(on=['AAA', 'CCC', 'ZZZ'], line='에이전자가 직원 9,000명을 줄인다', sure='확인', origin=['블룸버그']), first(on=['BBB']), first(items=[9])], [ok('s1', sure='확인', line='에이전자 직원 7,000명 감축')]))
+    bad = [first(on=['AAA', 'CCC', 'ZZZ'], line='에이전자가 직원 9,000명을 줄인다', sure='확인', origin=['블룸버그']), first(on=['BBB']), first(items=[9])]
+    d, _, dropped = go(L, AI(bad, bad, bad, [ok('s1', sure='확인', line='에이전자 직원 7,000명 감축')]))
     s = d['stories'][0]
-    assert s['on'] == ['AAA'] and dropped == 2 and len(d['stories']) == 1
+    assert s['on'] == ['AAA'] and dropped == 6 and len(d['stories']) == 1
     assert '9,000' not in s['line'] and '300명' in s['line'], '없는 숫자를 쓴 문장은 원문으로 바꾼다'
     assert s['sure'] == '소문' and s['origins'] == [], '두 번째 확인도 확실함을 올리지 못한다'
     assert d['count']['2026-12-24'] == {'바로': 0, '바로(소문)': 1, '토요일': 0, '참고': 0}
@@ -104,10 +105,10 @@ def test_grow(L):
     d, *_ = go(L, ai)
     s, = d['stories']
     assert 's1 · AAA · 에이전자 매각설 (소문' in ai.q[0][1] and len(ai.q) == 2
-    assert (s['rev'], s['n'], s['sure'], s['line'], s['first_at'][:10]) == (2, 2, '보도', '에이전자 매각 합의', '2026-12-23')
+    assert (s['rev'], s['n'], s['sure'], s['line'], s['first_at'][:10]) == (3, 3, '보도', '에이전자 매각 합의', '2026-12-23')
     raw(L, '2026-12-25', ('방3', '블룸버그도 에이전자 매각 합의 전함', ''))
     d, *_ = go(L, AI([first(same_as='s1', origin=['블룸버그'], line='에이전자 매각 합의')]), '2026-12-25T09:00:00+09:00')
-    assert (d['stories'][0]['rev'], d['seq'], d['stories'][0]['roots']) == (2, 2, 2), '뿌리만 늘고 새 신호는 아니다'
+    assert (d['stories'][0]['rev'], d['seq'], d['stories'][0]['roots']) == (3, 3, 2), '뿌리만 늘고 새 신호는 아니다'
 
 
 def test_doubt(L):
@@ -121,7 +122,7 @@ def test_stop(L):
     """AI가 멈추면 못 읽은 글을 본 것으로 치지 않고, 정상이 아니라고 적고, 다음 회차에 이어 간다"""
     raw(L, '2026-12-24', ('방1', '로이터: 에이전자 소식', ''))
     d, *_ = go(L, AI(RuntimeError('한도')))
-    assert d['stories'] == [] and not d['feeds']['judge']['ok'] and '한도' in d['feeds']['judge']['bad']
+    assert d['stories'] == [] and not d['feeds']['judge']['ok'] and 'RuntimeError' in d['feeds']['judge']['bad']
     d, *_ = go(L, AI([first()], RuntimeError('한도')))
     assert d['stories'][0]['checked'] is False and not d['feeds']['judge']['ok'], '확인 못 한 바로는 확인 전으로 남는다'
     n = d['seq']
@@ -148,11 +149,11 @@ def test_doubt_later(L):
     raw(L, '2026-12-24', ('방2', '에이전자 매각이 깨졌다는 말', ''))
     d, *_ = go(L, AI([first(same_as='s1', line='에이전자 매각이 깨졌다는 말', sure='소문', origin=[], dir='나쁨')]))
     s, = d['stories']
-    assert (s['line'], s['sure'], s['n'], s['checked'], s['doubt']['sure']) == ('에이전자 매각 합의', '보도', 2, True, '소문')
+    assert (s['line'], s['sure'], s['n'], s['checked'], s['doubt']['sure']) == ('에이전자 매각 합의', '보도', 3, True, '소문')
     raw(L, '2026-12-25', ('방1', '로이터: 에이전자 매각 무산', ''))
     d, *_ = go(L, AI([first(same_as='s1', line='에이전자 매각 무산', cancel=True, dir='나쁨')], [ok('s1', line='에이전자 매각 무산', cancel=True)]), '2026-12-25T09:00:00+09:00')
     s, = d['stories']
-    assert s['cancel'] and s['checked'] and s['line'] == '에이전자 매각 무산' and s['n'] == 3
+    assert s['cancel'] and s['checked'] and s['line'] == '에이전자 매각 무산' and s['n'] == 4
 
 
 def test_crash(L):
@@ -232,10 +233,10 @@ def test_later(L):
 
 
 def test_public(L):
-    """누구나 볼 수 있는 기사나 공시가 있는 이야기만 공개해도 된다"""
+    """방에서 온 글로 쓴 문장은 누구나 볼 수 있는 기사 주소가 붙어 있어도 공개하지 않는다"""
     raw(L, '2026-12-24', ('방1', '로이터: 에이전자 소식', 'https://reuters.com/a'), ('방2', '한경: 비비제약 소식', 'https://www.hankyung.com/a'))
     d, *_ = go(L, AI([first(items=[1], big='토요일', on=['AAA', 'BBB']), first(items=[2], big='토요일', on=['AAA', 'BBB'])]))
-    assert {s['on'][0]: s['open'] for s in d['stories']} == {'AAA': True, 'BBB': False}
+    assert {s['on'][0]: s['open'] for s in d['stories']} == {'AAA': False, 'BBB': False}
 
 
 def test_card_changed(L):
@@ -287,8 +288,8 @@ def test_dup_strong(L):
     a, b = sorted(d['stories'], key=lambda s: s['id'])
     assert (a['line'], a['big'], a['sure'], a['n']) == ('에이전자 매각 합의', '바로', '보도', 3) and b['out'] and b['dup'] == 's1'
     raw(L, '2026-12-25', ('방1', '로이터: 에이전자 소송', ''), ('방2', '블룸버그: 에이전자 피소', ''))
-    d, *_ = go(L, AI([first(items=[1], line='에이전자 소송', origin=[]), first(items=[2], line='에이전자 피소', origin=[])], [ok('s4', dup='s5'), ok('s5', dup='s4')]), '2026-12-25T09:00:00+09:00')
-    assert sorted(bool(s.get('out')) for s in d['stories'] if s['id'] in ('s4', 's5')) == [False, True]
+    d, *_ = go(L, AI([first(items=[1], line='에이전자 소송', origin=[]), first(items=[2], line='에이전자 피소', origin=[])], [ok('s5', dup='s6'), ok('s6', dup='s5')]), '2026-12-25T09:00:00+09:00')
+    assert sorted(bool(s.get('out')) for s in d['stories'] if s['id'] in ('s5', 's6')) == [False, True]
 
 
 def test_other_company(L):
@@ -299,13 +300,15 @@ def test_other_company(L):
 
 
 def test_two_in_one(L):
-    """한 글의 두 일 가운데 하나를 쓸 수 없게 답했으면 그 글을 다시 묻는다"""
+    """한 글의 두 일 가운데 하나를 쓸 수 없게 답했으면 둘 다 넣지 않고 바로 다시 묻는다. 세 번째에는 쓸 수 있는 것만 넣고 못 읽은 글로 적는다"""
     raw(L, '2026-12-24', ('방1', '로이터: 에이전자 계약 해지, 재무책임자 사임', ''))
-    d, *_ = go(L, AI([first(line='에이전자 계약 해지', big='토요일'), first(on=['CCC'], line='사임')]))
-    assert not d['feeds']['judge']['ok']
-    ai = AI([first(line='에이전자 재무책임자 사임', big='토요일')])
-    d, *_ = go(L, ai, '2026-12-24T10:00:00+09:00')
-    assert 's1 · AAA' in ai.q[0][1] and len(d['stories']) == 2 and d['feeds']['judge']['ok']
+    one, bad, two = first(line='에이전자 계약 해지', big='토요일'), first(on=['CCC'], line='사임'), first(line='에이전자 재무책임자 사임', big='토요일')
+    d, *_ = go(L, AI([one, bad], [one, two]))
+    assert [s['line'] for s in d['stories']] == [one['line'], two['line']] and d['feeds']['judge']['ok']
+    os.remove(f'{L}/share/news.json')
+    os.remove(f'{L}/share/news_state.json')
+    d, *_ = go(L, AI([one, bad], [one, bad], [one, bad]))
+    assert [s['line'] for s in d['stories']] == [one['line']] and not d['feeds']['judge']['ok']
 
 
 def test_weak_src(L):
@@ -332,6 +335,84 @@ def test_filing(L):
     s = 'Item 2.02 Results ' + 'x ' * 3000 + 'Item 5.02 Departure of the CFO, effective today. Item 9.01 Exhibits'
     assert N.sections(s, ['5.02']).startswith('Item 5.02 Departure of the CFO') and 'Exhibits' not in N.sections(s, ['5.02'])
     assert N.DEAL.search('Shares Are Trading Higher After Company Wins $2 Billion Contract') and N.DEAL.search('Aaa Announces Public Offering')
+
+
+def test_queue(L):
+    """확인을 기다리는 정정이 둘이면 차례로 확인한다. 하나가 아니라고 해도 다른 하나는 남는다"""
+    raw(L, '2026-12-23', ('방1', '로이터: 에이전자 100억 원 계약', ''))
+    go(L, AI([first(line='에이전자 100억 원 계약')], [ok('s1', line='에이전자 100억 원 계약')]), '2026-12-23T09:00:00+09:00')
+    raw(L, '2026-12-24', ('방1', '로이터: 에이전자 계약 80억 원으로 정정', ''), ('방2', '블룸버그: 에이전자 계약 90억 원', ''))
+    two = [first(items=[2], same_as='s1', line='에이전자 계약 80억 원으로 정정'), first(items=[1], same_as='s1', line='에이전자 계약 90억 원', origin=['블룸버그'])]
+    ai = AI(two, [ok('s1', line='에이전자 계약 80억 원으로 정정')], [{'id': 's1', 'keep': False}])
+    d, *_ = go(L, ai)
+    s, = d['stories']
+    assert s['line'] == '에이전자 계약 80억 원으로 정정' and 'next' not in s and '90억' not in ai.q[1][1] and d['feeds']['judge']['ok']
+
+
+def test_dup_wait(L):
+    """합칠 쪽이 확인 전이면 기다린다. 그쪽이 큰일이 아니었어도 확인을 통과한 이야기는 남는다"""
+    raw(L, '2026-12-24', ('방1', '로이터: 에이전자 매각', ''), ('방2', '블룸버그: 에이전자 팔린다', ''))
+    go(L, AI([first(items=[2], line='에이전자 매각'), first(items=[1], line='에이전자 팔린다', origin=['블룸버그'])], [{'id': 's1', 'keep': None}, ok('s2', dup='s1', line='에이전자 팔린다')]))
+    d, *_ = go(L, AI([{'id': 's1', 'keep': False}, ok('s2', dup='s1', line='에이전자 팔린다')]), '2026-12-24T10:00:00+09:00')
+    assert [s['line'] for s in d['stories'] if not s.get('out')] == ['에이전자 팔린다'] and d['feeds']['judge']['ok']
+
+
+def test_dup_next(L):
+    """고치려던 내용만 다른 이야기의 일이면 앞 이야기는 남고, 이야기 전체가 같으면 하나로 합친다"""
+    for whole in (False, True):
+        for f in ('news.json', 'news_state.json'):
+            if os.path.exists(f'{L}/share/{f}'):
+                os.remove(f'{L}/share/{f}')
+        raw(L, '2026-12-23', ('방1', '로이터: 에이전자 100억 원 계약', ''), ('방2', '로이터: 에이전자 소송', ''))
+        go(L, AI([first(items=[2], line='에이전자 100억 원 계약'), first(items=[1], line='에이전자 소송')], [ok('s1', line='에이전자 100억 원 계약'), ok('s2', line='에이전자 소송')]), '2026-12-23T09:00:00+09:00')
+        raw(L, '2026-12-24', ('방1', '로이터: 에이전자 계약 80억 원으로 정정', ''))
+        d, *_ = go(L, AI([first(same_as='s2', line='에이전자 계약 80억 원으로 정정')], [ok('s2', dup='s1', whole=whole, line='에이전자 계약 80억 원으로 정정')]))
+        live = {s['id']: s['line'] for s in d['stories'] if not s.get('out')}
+        assert live == {'s1': '에이전자 계약 80억 원으로 정정', **({} if whole else {'s2': '에이전자 소송'})}
+
+
+def test_strict(L):
+    """날짜의 숫자, 반대 부호, 다른 회사의 발표는 근거가 되지 않는다. 금액 정정은 앞 금액을 함께 적어도 알아본다"""
+    assert not N.fits('직원 24명 감축', '직원 감축', '2026-12-24') and N.fits('12월 24일 직원 감축', '직원 감축', '2026-12-24')
+    assert not N.fits('매출 +5%', '매출 -5%') and N.fits('매출 5% 감소', '매출 -5%') and N.fits('3-5% 성장', '3-5% 성장')
+    assert N.ours('https://investor.aaa.com/x', ['AAA', 'BBB'], NAMES) == ['AAA'] and not N.ours('https://ir.aaa.example.com/x', ['AAA'], NAMES)
+    s = {'line': '계약액 10억 원', 'dir': '좋음', 'fact_day': None, 'big': '바로', 'sure': '보도', 'on': ['AAA']}
+    assert N.weigh(s, {**s, 'line': '계약액을 10억 원에서 8억 원으로 정정', 'cancel': False, 'raw': False})[2]
+    assert N.copied('에이전자가 어제 저녁 늦게 공장을 모두 닫는다고 밝혔다', ['속보) 에이전자가 어제 저녁 늦게 공장을 모두 닫는다고 밝혔다.'])
+    raw(L, '2026-12-24', ('방1', '에이전자 발표, 비비제약 인수', 'https://investor.aaa.com/deal'))
+    d, *_ = go(L, AI([first(sure='확인', proof=['1-1'], line='에이전자 인수 발표')], [ok('s1', on=['BBB'], sure='확인', line='비비제약 인수')]))
+    assert (d['stories'][0]['on'], d['stories'][0]['sure']) == (['BBB'], '보도')
+
+
+def test_no_filing(L):
+    """공시 원문을 받지 못했으면 확인이 되지 않고, 정상으로 적지도 않는다"""
+    ev = lambda k, s: [{'id': 'k1', 'known_at': '2026-12-23T22:00:00Z', 'syms': ['AAA'], 'title': '에이전자', 'url': 'https://www.sec.gov/x', 'metrics': {'items': '5.02'}}] if k == '8k' else []  # noqa: E731
+    a = first(sure='확인', big='토요일', line='에이전자 임원 변동', proof=['1-1'], origin=['SEC'])
+    for h, ai in ((9, AI()), (10, AI()), (11, AI([a]))):
+        d, *_ = go(L, ai, f'2026-12-24T{h:02d}:00:00+09:00', events=ev, ua=None)
+        assert not d['feeds']['sec']['ok'] and not d['feeds']['judge']['ok'] and ai.a == []
+    assert d['stories'][0]['sure'] == '보도'
+    os.remove(f'{L}/share/news.json')
+    os.remove(f'{L}/share/news_state.json')
+    d, *_ = go(L, AI([a]), events=ev)
+    assert d['stories'][0]['sure'] == '확인' and d['stories'][0]['open'], '공시만 읽고 쓴 확인된 이야기는 공개해도 된다'
+
+
+def test_odd(L):
+    """칸의 모양이 엉뚱한 답이 와도 멈추지 않고 쓸 수 없는 답으로 친다"""
+    raw(L, '2026-12-24', ('방1', '로이터: 에이전자 소식', ''))
+    for a in (first(fact_day='2026-02-31'), first(on=[{}]), first(on=3)):
+        d, _, dropped = go(L, AI([a], [a], [first(big='토요일')]))
+        assert dropped == 2 and len(d['stories']) == 1
+        for f in ('news.json', 'news_state.json'):
+            os.remove(f'{L}/share/{f}')
+
+
+def test_leak(L):
+    """예외 글에 섞인 비공개 글이 실행 기록에 나가지 않는다"""
+    raw(L, '2026-12-24', ('방1', '로이터: 에이전자 비밀', ''))
+    d, *_ = go(L, AI(RuntimeError('에이전자 비밀')))
+    assert '비밀' not in d['feeds']['judge']['bad'] and 'RuntimeError' in d['feeds']['judge']['bad']
 
 
 def test_private(L):
