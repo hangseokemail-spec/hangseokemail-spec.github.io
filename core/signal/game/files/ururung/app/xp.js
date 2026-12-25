@@ -9,5 +9,5 @@ export const gain=r=>r.grade=='Q'?15*Math.min(4,r.zones||0):Math.round((170+(r.s
 export const blank=()=>({xp:{gaon:0,woong:0,cho:0},clr:{gaon:{},woong:{},cho:{}}});
 // 한 판을 더한다. 이 스테이지를 이 영웅으로 처음 깨면 40을 더 받고, 쉬던 두 영웅도 3할을 나눠 받는다
 export function apply(s,r){const c=s.clr[r.hero],n=r.stage||1,b=c[n],first=r.grade!='Q'&&!b,g=gain(r)+(first?40:0);for(const h of TEAM)s.xp[h]+=h==r.hero?g:Math.round(g*.3);
- if(r.grade!='Q')c[n]={score:Math.max(r.score,b?.score||0),time:Math.min(r.time,b?.time||1e9),grade:!b||r.score>b.score?r.grade:b.grade,df:!b||r.score>b.score?r.df??1:b.df??1};return g}
+ if(r.grade!='Q'&&(!b||r.score>b.score))c[n]={score:r.score,time:r.time,grade:r.grade,df:r.df??1};return g}
 export function level(xp){let l=1;while(l<MAXL&&xp>=need(l)){xp-=need(l);l++}return l<MAXL?{lv:l,in:xp,of:need(l)}:{lv:l,in:1,of:1}}

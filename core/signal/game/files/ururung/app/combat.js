@@ -14,7 +14,7 @@ export function stop(ms){if(G.t-lastStop<.1&&ms<=lastMs)return;lastStop=G.t;last
 export function shake(v){if(!calm.on)G.shake=Math.min(1,G.shake+v)}
 let lastFlash=-9;export function flash(c,o=.26,ms=240){if(calm.on||G.t-lastFlash<.5)return;lastFlash=G.t;const f=$('#flash');f.style.background=c;f.animate([{opacity:o},{opacity:0}],{duration:ms})}
 export function slowmo(k,t){G.slow=k;G.slowT=Math.max(G.slowT,t)}
-export function hit(f,dmg,{stopMs=26,kb=2,up=0,color='#fff',size=1.6,sh=.1,from=X.me.pos,big=false,ult=false,snd=true,quiet=false}={}){
+export function hit(f,dmg,{stopMs=26,kb=2,up=0,color='#fff',size=1.6,sh=.1,from=X.me.pos,big=false,ult=false,snd=true,quiet=false,auto=false}={}){
  if(!f.on)return 0;const fx=X.fx,yaw=dirTo(from,f.pos),p=V(f.pos.x,(f.y||0)+f.h*.5,f.pos.z);if(f===X.boss)p.set(f.pos.x-Math.sin(yaw)*f.r*.8,rnd(1.2,2.8),f.pos.z-Math.cos(yaw)*f.r*.8);
  if(G.fin>G.t){G.fin=0;G.chains++;if(G.charms.has('drum'))later(.15,()=>{const p=X.me.pos;S.heavy(.7);for(const i of[0,1,2])later(i*.06,()=>X.fx.ring(p,5+i*1.6,'#ffc27a',.4));for(const q of near(p,4.6))hit(q,10,{up:7,kb:3,color:'#ffc27a',stopMs:30,quiet:true})})} // 셋째 기술이 실제로 맞아야 연속기 완성
  const guard=f.guard?.(from,big,up),open=!guard&&f.open>0;if(guard)dmg*=.15;if(open){dmg*=1.5;if(G.t-(f.oT??-9)>.7){f.oT=G.t;num(p.clone().setY(p.y+1),'빈틈!','#ffe36b',1.2)}}
@@ -23,13 +23,13 @@ export function hit(f,dmg,{stopMs=26,kb=2,up=0,color='#fff',size=1.6,sh=.1,from=
  if(big){if(Math.abs(G.t-bigT)>.05){bigT=G.t;bigN=0}bigN++}const lit=big&&bigN<=2;
  fx.star(p,size*(lit?1.8:quiet?.8:1.05),guard?'#cfd6e6':color);if(!quiet)fx.burst(p,lit?18:big?9:6,[color,'#ffffff'],{sp:big?12:7,size:big?.5:.3});if(lit){fx.ball(p,size*.9,color,.22);if(!calm.on)fx.cut(p,rnd(-1,1),size*3.4,.34,color,.16)}
  stop(stopMs);shake(sh);if(big)G.fk=Math.max(G.fk,.8);
- const up1=G.time-(G.ct??-1)>=.07||G.time<(G.ct??0);G.comboT=2.6;if(up1||ult){G.ct=G.time;G.combo++;if(G.combo>G.best)G.best=G.combo;comboUi()} // 한 번 휘둘러 여럿을 맞혀도 하나로 센다
- if(!ult)G.ult=Math.min(1,G.ult+(f===X.boss?.0075:.0062)*(big?2:1));if((up1||ult)&&G.combo%20==0&&G.charms.has('thunder'))thunder();if((up1||ult)&&G.combo%10==0&&G.charms.has('pouch'))G.ult=Math.min(1,G.ult+.05);
+ const up1=G.time-(G.ct??-1)>=.07||G.time<(G.ct??0);if(!auto||G.combo)G.comboT=2.6;if((up1&&!auto)||ult){G.ct=G.time;G.combo++;if(G.combo>G.best)G.best=G.combo;comboUi()} // 한 번 휘둘러 여럿을 맞혀도 하나로 센다
+ if(!ult&&!auto)G.ult=Math.min(1,G.ult+(f===X.boss?.0075:.0062)*(big?2:1));if(!auto&&(up1||ult)&&G.combo%20==0&&G.charms.has('thunder'))thunder();if(!auto&&(up1||ult)&&G.combo%10==0&&G.charms.has('pouch'))G.ult=Math.min(1,G.ult+.05);
  if(snd)big?S.heavy(.5):S.hit(Math.min(8,G.combo>>3),guard?.5:1);
  if(guard){if(G.t-(f.gT||-9)>.5){f.gT=G.t;num(p.clone().setY(p.y+.6),'단단해요! 뒤로 돌거나 띄워요','#e6ecff',1.05)}}
  else if(dmg>.05&&(!quiet||G.combo%3==0))num(p.clone().setY(p.y+.5),Math.round(dmg*rnd(9,11)),big?'#ffe36b':'#fff',big?1.75:1);
  if(f===X.boss){X.boss.hit(dmg,from,big);return dmg}
- f.take(dmg,yaw,kb,up);return dmg}
+ f.take(dmg,yaw,kb,up,auto);return dmg}
 let cT=0;function comboUi(){const c=$('#combo'),b=c.firstElementChild,n=G.combo;b.textContent=n;c.classList.add('on');c.dataset.lv=n>=100?3:n>=60?2:n>=30?1:0;if(G.t-cT>.05){cT=G.t;b.animate([{transform:'scale(1.55) rotate(-4deg)'},{transform:'scale(1)'}],{duration:130})}
  const w={30:'신난다!',60:'멈출 수 없어!',100:'우르릉!!',150:'전설이야!!'}[n];if(w){S.chain(n>=100?2:1);const e=$('#praise');e.textContent=w;e.classList.remove('fly');void e.offsetWidth;e.classList.add('fly')}}
 // 새 판의 시계는 0부터라 앞 판의 멈춤, 번쩍임 때를 지운다
@@ -38,7 +38,7 @@ export function dropCombo(){G.combo=0;$('#combo').classList.remove('on')}
 export function shout(t,c='#ffd84d',sub=''){const e=$('#link');e.innerHTML=`<b>${t}</b>${sub?`<span>${sub}</span>`:''}`;e.style.setProperty('--k',c);e.classList.remove('fly');void e.offsetWidth;e.classList.add('fly')}
 function thunder(){const l=X.foes.filter(f=>f.on&&f.pos.distanceTo(X.me.pos)<10).sort(()=>Math.random()-.5).slice(0,4);l.forEach((f,i)=>later(i*.1,()=>{if(!f.on)return;X.fx.bolt(f.pos,9,'#ffe36b');hit(f,9,{stopMs:30,up:6,color:'#ffe36b',size:2,from:f.pos})}))}
 export function boom(p,r,k){const fx=X.fx;S.heavy(.55+.4*k);shake(.3+.3*k);fx.ring(p,r*1.5,'#ffd08a',.45);fx.ring(p,r,'#fff',.25);fx.crack(p,r*1.1,'#ffb45a',1.3);fx.rocks(p,8+k*12,ST?.rock||'#9a8f86',5+k*4,.24);fx.dust(p,14,r*.6)}
-export function hurt(from,o={}){const me=X.me;if(G.mode!='fight'||me.hurtT>0||me.st=='ult')return;if(me.grd&&X.onGuard?.(from))return;if(me.inv>0){perfect();return}
+export function hurt(from,o={}){const me=X.me;if(G.mode!='fight'||me.hurtT>0||me.st=='ult')return;if(me.st=='dodge'&&me.inv>0){perfect();return}if(me.grd&&X.onGuard?.(from))return;if(me.inv>0){perfect();return}
  me.hp-=1;me.hurtT=1.2;G.hurt++;S.hurt();me.flash=1;me.shake=.6;shake(.45);stop(80);flash('#ff6a4a');const a=dirTo(from,me.pos);me.v.set(Math.sin(a)*9,0,Math.cos(a)*9);if(!me.armor){me.st='hurt';me.sT=.3;me.sk=null;me.y=0;me.play('hurt',me.H.mv.hurt)}dropCombo();
  if(me.hp<=0){me.hp=5;G.falls++;X.onFall?.();say(me.H.n+(me.k=='woong'?'가':'이')+' 숨을 고르고 다시 일어났어요',2.2);X.fx.pillar(me.pos,1.4,6,'#7ff5ea',.9);X.fx.ring(me.pos,6,'#7ff5ea',.5);me.hurtT=2.6;for(const f of near(me.pos,4))if(f!==X.boss)f.take(0,dirTo(me.pos,f.pos),9,6)}ui()}
 export function perfect(){const me=X.me;if(me.pf)return;me.pf=1;G.perfects++;G.ult=Math.min(1,G.ult+.08);slowmo(.28,.7);S.perfect();X.fx.ring(me.pos,4,'#7ff5ea',.5);num(V(me.pos.x,2.4,me.pos.z),'아슬아슬!','#7ff5ea',1.4);for(const s of me.sl)s.cd=Math.max(0,s.cd-2);document.body.classList.add('pf');setTimeout(()=>document.body.classList.remove('pf'),700);

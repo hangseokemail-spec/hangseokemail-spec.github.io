@@ -4,7 +4,7 @@ run({width:440,height:956},async({p,snap})=>{await p.click(`[data-k=${hero}]`);a
  window.bot=()=>{const{G,X,inp}=g,me=X.me;n++;if(G.mode=='charm'){const c=document.querySelector('#cards button');EV.push('부적 '+c.querySelector('b').textContent);c.click();return}if(G.mode!='fight'){inp.x=inp.y=0;inp.atk=false;return}
   let b=null,d=99;for(const f of X.foes){if(!f.on)continue;const q=Math.hypot(f.pos.x-me.pos.x,f.pos.z-me.pos.z)-f.r;if(q<d){d=q;b=f}}if(G.phase=='walk'&&d>2.5)b=null;
   if(!b){inp.atk=false;const tx=g.cx(me.pos.z-2)-me.pos.x;inp.x=Math.max(-.7,Math.min(.7,tx));inp.y=-1;if(X.drops.length&&n%2)0;return}
-  const r=me.k=='cho'?5:1.3,dx=b.pos.x-me.pos.x,dz=b.pos.z-me.pos.z,l=Math.hypot(dx,dz)||1;if(d>r){inp.x=dx/l;inp.y=dz/l}else inp.x=inp.y=0;
+  const r=me.k=='cho'?5:1.3,dx=b.pos.x-me.pos.x,dz=b.pos.z-me.pos.z,l=Math.hypot(dx,dz)||1;if(d>r){inp.x=dx/l;inp.y=dz/l}else inp.x=inp.y=0;if(d>=r+1&&me.k!='woong')inp.atk=false;
   if(d<r+1){if(me.k=='woong'){if(!inp.atk&&n%9==0){inp.atk=true;inp.atkT=G.t}else if(inp.atk&&(me.st!='chg'?n%9==4&&n%36>9:me.lv>=2+(n%2)))inp.atk=false}else{inp.atk=n%8<3;if(n%8==0)inp.atkT=G.t}}
   const near=X.fx.live.some(e=>e.m.userData.k?.startsWith('w')&&e.t>.45&&Math.hypot(e.m.position.x-me.pos.x,e.m.position.z-me.pos.z)<2.8);
   // 멀리 던지는 스킬은 다가가며 쓰고, 버티는 스킬의 첫 단계는 예고가 가까울 때(없으면 2초에 한 번) 쓴다

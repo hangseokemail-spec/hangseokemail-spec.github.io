@@ -20,9 +20,9 @@ export class Mob{
   if(drop)X.fx.warn('circle',this.pos.clone(),0,this.r+.5,0,Math.sqrt(drop/10));else X.fx.dust(this.pos,6,.4)}
  punch(v){this.sqv+=v*1.6}
  guard(from,big,up){return this.K.guard?this.K.guard(this,from,big,up):this.kind=='toad'&&this.st!='rest'&&!this.flip&&!big&&up<7&&Math.abs(angd(dirTo(this.pos,from),this.yaw))<1.15}
- take(dmg,yaw,kb,up){if(this.K.take&&(dmg=this.K.take(this,dmg,yaw,kb,up))===false)return;this.hp-=dmg;const w=ENV.kb*(this.big?.2:this.hvy?.35:this.sz<.9?1.35:1);this.v.set(Math.sin(yaw)*kb*w,0,Math.cos(yaw)*kb*w);if(up)this.vy=Math.max(this.vy,up*(this.big?.3:this.hvy?.6:this.sz<.9?1.15:1));if(up||kb>3||dmg>6){if(!this.big&&!this.hvy&&this.st=='aim'){this.st='go';this.t=rnd(.6,1.2);this.unwarn()}this.dz=Math.max(this.dz||0,.35)}
+ take(dmg,yaw,kb,up,auto){if(this.K.take&&(dmg=this.K.take(this,dmg,yaw,kb,up))===false)return;this.hp-=dmg;const w=ENV.kb*(this.big?.2:this.hvy?.35:this.sz<.9?1.35:1);this.v.set(Math.sin(yaw)*kb*w,0,Math.cos(yaw)*kb*w);if(up)this.vy=Math.max(this.vy,up*(this.big?.3:this.hvy?.6:this.sz<.9?1.15:1));if(up||kb>3||dmg>6){if(!this.big&&!this.hvy&&this.st=='aim'){this.st='go';this.t=rnd(.6,1.2);this.unwarn()}this.dz=Math.max(this.dz||0,.35)}
   // 가벼운 한 대에도 잠깐 움찔한다. 0.4초에 한 번이라 붙들어 두지는 못한다
-  if(!this.big&&!this.hvy&&this.st!='roll'&&this.st!='swoop'&&G.t-(this.fT??-9)>.4){this.fT=G.t;this.dz=Math.max(this.dz||0,.12)}
+  if(!auto&&!this.big&&!this.hvy&&this.st!='roll'&&this.st!='swoop'&&G.t-(this.fT??-9)>.4){this.fT=G.t;this.dz=Math.max(this.dz||0,.12)}
   if(this.kind=='king'&&this.hp>0&&this.hp<this.max*.6&&!this.called){this.called=1;X.onKing?.(this)}
   if(this.kind=='toad'&&up>=7&&!this.flip){this.flip=2.6;this.unwarn();this.st='go';this.t=1;num(V(this.pos.x,2.4,this.pos.z),'벌러덩!','#ffe36b',1.5);S.jar()}
   if(this.hp<=0)this.free()}
@@ -41,6 +41,8 @@ export class Mob{
   this.pos.addScaledVector(this.v,dt);this.v.multiplyScalar(Math.exp(-(air?1.3:7*ENV.drag)*dt));
   if(this.st=='calm'){this.cT+=dt;if(this.y>0&&this.cT<1.3)this.roll+=dt*(this.tum||8);else this.roll=0;if(this.y<=0){this.vy=5;this.v.set(Math.sign(this.pos.x-cx(this.pos.z)||1)*6,0,rnd(-1,1))}if(this.cT>1.9){fx.dust(this.pos,8);this.remove()}}
   else if(!air&&!this.dz&&!this.flip)if(this.K.think)this.K.think(this,dt,me.pos.distanceTo(this.pos),dirTo(this.pos,me.pos));else this[{king:'hop',mob:'hop',roll:'roll_'}[this.kind]||this.kind](dt,me.pos.distanceTo(this.pos),dirTo(this.pos,me.pos));
+  // 너무 멀리 있으면 제 버릇과 상관없이 다가온다. 화면 밖 구석에 혼자 남아 길이 안 열리는 일이 없게
+  if(this.on&&!air&&!this.dz&&this.st=='go'&&G.phase=='fight'&&me.pos.distanceTo(this.pos)>10)this.v.lerp(V(me.pos.x-this.pos.x,0,me.pos.z-this.pos.z).setLength(3),Math.min(1,dt*5));
   if(this.on&&this.kind!='run'&&this.st!='roll')lim(this.pos,this.r);
   if(this.on)for(const o of X.foes)if(o!==this&&o.on&&o.sz&&!!o.fly==!!this.fly){const dx=this.pos.x-o.pos.x,dz=this.pos.z-o.pos.z,l2=Math.hypot(dx,dz),m=this.r+o.r;if(l2<m&&l2>.01){const k=(m-l2)*.3*(o.big||o.hvy?1:.5);this.pos.x+=dx/l2*k;this.pos.z+=dz/l2*k}}
   this.sqv+=(-this.sq*300-this.sqv*13)*rdt;this.sq=clamp(this.sq+this.sqv*rdt,-.45,.5);this.b.scale.set(1-this.sq*.55,1+this.sq,1-this.sq*.55);this.b.position.set(Math.sin(performance.now()*.1)*this.shake*.2,this.y/this.sz,0);this.bl.scale.setScalar(Math.max(.25,.72-this.y*.06));

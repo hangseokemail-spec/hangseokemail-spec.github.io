@@ -1,5 +1,5 @@
 // 어느 스테이지나 같은 흐름: 길 → 싸움터 넷 → 약수터 → 보스방. 무리를 다 잡으면 길이 열린다
-import {G,X,ENV,envReset,V,rnd,clamp,$,later} from './state.js';import {S} from './sound.js';import {ST,ZONES,SPRING,DOOR,cx,hw} from './level.js';
+import {G,X,ENV,envReset,V,rnd,clamp,$,later} from './state.js';import {S} from './sound.js';import {ST,ZONES,SPRING,DOOR,END,cx,hw} from './level.js';
 import {say,shout,shake,heal,flash,num} from './combat.js';import {Mob,mkJar,KIND} from './mobs.js';import {ui} from './ui.js';import {HERO} from './moves.js';import {heapsReset,heapsTick} from './heaps.js';import {hazReset,hazClear,hazTick} from './hazards.js';
 // 부적: 싸움터 둘째와 넷째 뒤에 셋 중 하나를 고른다. sk 가 있는 것은 그 스킬을 끼웠을 때만 나온다
 const svg=p=>`<svg viewBox="0 0 64 64" fill="#fff6e2" stroke="#2a2230" stroke-width="4" stroke-linejoin="round" stroke-linecap="round">${p}</svg>`;
@@ -29,6 +29,6 @@ export function stageUpd(dt){const me=X.me,u=-me.pos.z;S.cave(ST.look.b?.form=='
  if(u>DOOR+2.6)bossIn()}
 // 한 번 깬 스테이지에는 매주 다른 싸움터에 우두머리가 하나 더 나온다
 const special=()=>(Math.floor((Date.now()+9*36e5)/864e5+3)/7+ST.no|0)%4;
-export function bossIn(){if(G.full&&X.me.hp<5){X.me.hp=4;heal(1)}G.phase='boss';G.zone=ZONES.length;G.hi=-(DOOR+2.4);G.lo=-999;$('#fwd').classList.remove('on');X.world.fence(DOOR+1.6);G.mode='intro';S.heat(3);X.me.v.set(0,0,0);X.me.sk=null;X.me.st='idle';X.me.y=0;$('#ui').classList.add('cine');$('#say').classList.remove('on');const b=X.boss=ST.boss();$('#name').innerHTML=`<small>${ST.bossName[0]}</small><b class="h">${ST.bossName[1]}</b>`;X.foes.push(b);b.far=1;
+export function bossIn(){if(G.full&&X.me.hp<5){X.me.hp=4;heal(1)}G.phase='boss';G.zone=ZONES.length;G.hi=-(DOOR+2.4);G.lo=-(END-.5);$('#fwd').classList.remove('on');X.world.fence(DOOR+1.6);G.mode='intro';S.heat(3);X.me.v.set(0,0,0);X.me.sk=X.me.buf=null;X.me.armor=0;X.me.st='idle';X.me.y=0;$('#ui').classList.add('cine');$('#say').classList.remove('on');const b=X.boss=ST.boss();$('#name').innerHTML=`<small>${ST.bossName[0]}</small><b class="h">${ST.bossName[1]}</b>`;X.foes.push(b);b.far=1;
  later(.35,()=>{S.roar();shake(.9);flash('#b48cff');X.fx.ring(b.pos,11,'#b48cff',.8);X.fx.rocks(b.pos,26,'#8d8a82',9,.3);$('#name').classList.remove('fly');void $('#name').offsetWidth;$('#name').classList.add('fly')});
  later(2.3,()=>{if(G.mode=='intro'){G.mode='fight';$('#ui').classList.remove('cine');later(.5,()=>{$('#name').classList.remove('fly');say(ST.bossSay,3.4)});ST.bossOn?.(b)}});ui()}
