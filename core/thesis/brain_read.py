@@ -225,6 +225,8 @@ def interpret(pub, ed, frame, toward, fact, src=None, by=None, ledger=None):
     fr = _load(os.path.join(L, 'frames', f'{frame}.json'))
     if not isinstance(fr, dict):
         raise SystemExit(f'그런 틀 없음: {frame}')
+    if fr.get('next_check') and ed > str(fr['next_check'])[:10]:
+        raise SystemExit(f"이 틀의 확인일({fr['next_check']})이 지남 — 다음 판(roll 뒤)에 적는다(답을 보고 쓴 풀이는 세지 않음)")
     names = [x.get('s') for x in fr.get('scenarios') or []]
     if toward not in names:
         raise SystemExit(f'갈래 이름: {", ".join(names)}')

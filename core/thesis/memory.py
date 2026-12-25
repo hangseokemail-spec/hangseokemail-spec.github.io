@@ -541,6 +541,10 @@ def scan_scout(today, days=7):
 def scan(today=None, write=True):
     today = today or today_s()
     buf = load_short()
+    # 이미 버퍼에 든 같은 바구니 쌍(12/25 전 들어온 것)도 통계 출처뿐이면 내보냄 — 새로 막기만 하면 여섯 쌍이 감쇠까지 자리를 쥠(노선도 점검)
+    keep = [t for t in buf if not (same_basket(t.get('a'), t.get('b')) and {h[1] if isinstance(h, (list, tuple)) else h for h in (t.get('hits') or [])} <= {'comove', 'surprise'})]
+    if len(keep) != len(buf):
+        buf[:] = keep
     res = []
     for a, b, src, kw in scan_comove(today) + scan_cards(today) + scan_scout(today) + scan_explore(today) + scan_outside(today):
         if src in ('comove', 'surprise') and same_basket(a, b):
