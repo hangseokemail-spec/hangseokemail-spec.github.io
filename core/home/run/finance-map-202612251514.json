@@ -3,5 +3,11 @@
  "why": "queue",
  "slot": "",
  "changed": [],
- "at": "2026-12-25T15:14:54+09:00"
+ "at": "2026-12-25T15:14:54+09:00",
+ "done": "2026-12-25T15:17:04+09:00",
+ "status": "ok",
+ "pushed": true,
+ "where": "home-desktop-knu9eat",
+ "start": "2026-12-25T15:16:13+09:00",
+ "sec": 52
 }
