@@ -51,15 +51,15 @@ SPEC = {
     'ports':    [dict(n='추천 포트 매일 판단', j='wealth-ports-daily', age_h=30), dict(n='추천 포트 지켜보기', j='wealth-ports-watch', age_h=30)],
     'acct':     [dict(n='계좌별 추천 화면 자료', f='l:wealth/acct/view.json', k='made', age_h=5), dict(n='계좌별 추천 계산', j='wealth-acct', age_h=3)],
     'alert':    [dict(n='매수·매도 알림 감시', j='wealth-trigger-watch', age_h=2), dict(n='산 이유 약정 상태', f='l:wealth/turn/pledge_state.json', k='at', age_h=3)],
-    's_text':   [dict(n='회사별 큰 소식', f='l:share/news.json', k='made', age_h=26), dict(n='소식 AI 판단 멈춤', f='l:share/news.json', stop='feeds.judge.stop')],
+    's_text':   [dict(n='회사별 큰 소식', f='l:share/news.json', k='made', age_h=26), dict(n='소식 AI 판단', jb='share-news', f='l:share/news.json', stop='feeds.judge.stop')],
     's_rep':    [dict(n='리포트 소화 묶음', j='digest-build', age_h=30), dict(n='리포트 받아 오기', j='report-sync', age_h=30)],
     's_earn':   [dict(n='실적 녹취 모으기', j='earnings-collect', age_h=30), dict(n='실적 일정·숫자(핀허브)', j='fh-earnings', age_h=30)],
     's_px':     [dict(n='시세 풀 미국 종가', f='h:core/data/prices/status.json', k='daily.us.asof', want='us', due='07:05')],
     's_mac':    [dict(n='매크로판', f='h:core/series/us_macro_board.json', k='updated', age_h=30),
-                 dict(n='시장 폭(종목 몇 %가 200일선 위)', f='h:core/series/us_breadth.json', k='data.@max', want='us', due='08:00'),
-                 dict(n='원유 재고(EIA) 마지막 주', f='h:core/series/us_eia.json', k='last_week', age_h=13 * 24),
-                 dict(n='하이일드 가산금리(풀)', pool='fred:BAMLH0A0HYM2', age_h=5 * 24),
-                 dict(n='연결 고리 판정', f='h:core/thesis/lines_status.json', k='updated', age_h=4 * 24)],
+                 dict(n='시장 폭', jb='macro-more-daily', f='h:core/series/us_breadth.json', k='data.@max', want='us', due='08:00'),
+                 dict(n='원유 재고', jb='macro-eia', f='h:core/series/us_eia.json', k='last_week', age_h=13 * 24),
+                 dict(n='하이일드 가산금리', jb='feed-macro', pool='fred:BAMLH0A0HYM2', age_h=5 * 24),
+                 dict(n='연결 고리 판정', jb='lines-daily', f='h:core/thesis/lines_status.json', k='updated', age_h=4 * 24)],
     's_big':    [dict(n='SEC 공시 받기', j='feed-sec', age_h=30)],
     'score':    [dict(n='날마다 채점', f='h:core/evo/status.json', k='made', age_h=26)],
     'evo':      [dict(n='자연선택 후보 찾기', j='evo-find', age_h=8 * 24)],
@@ -73,6 +73,58 @@ RAN = {'brief': 'brief-lock', 'seoko': 'seokonomy-lock', 'fund': 'fund-daily', '
        'mem': 'memory-replay', 'score': 'evo-daily', 's_px': 'prices-daily', 's_mac': 'macro-us', 's_text': 'share-news', 'radar': 'radar-rebuild'}
 URGENT = {'acct', 'alert', 'ports', 'pb', 'brief', 's_px', 'stance', 'regime', 'ta', 'chart', 'fund'}   # 석스님이 보는 답·알림이 바로 기대는 곳
 WATCH = {'evo', 'mem', 'guru', 'seoko', 'future', 'criteria', 'score'}                                  # 늦어도 오늘 답이 바뀌지 않는 곳
+
+
+def josa(w, a, b):
+    """받침 있으면 a(이·은·을), 없으면 b(가·는·를)."""
+    c = (w or ' ').rstrip(')')[-1]
+    return a if '가' <= c <= '힣' and (ord(c) - 0xAC00) % 28 else b
+
+
+def _field(spec, lo, hi):
+    out = set()
+    for part in spec.split(','):
+        step = 1
+        if '/' in part:
+            part, st = part.split('/')
+            step = int(st)
+        a, b = (lo, hi) if part == '*' else (map(int, part.split('-')) if '-' in part else (int(part), int(part)))
+        out.update(range(a, b + 1, step))
+    return out
+
+
+def next_run(job, now):
+    """작업표 cron으로 다음 정시(2일 안). 없으면 None."""
+    cs = []
+    for e in (job or {}).get('cron') or []:
+        try:
+            m, h, dom, mon, dow = e.split()
+            dw = _field(dow, 0, 7)
+            cs.append((_field(m, 0, 59), _field(h, 0, 23), _field(dom, 1, 31), _field(mon, 1, 12), dw | ({0} if 7 in dw else set()), dom != '*', dow != '*'))
+        except ValueError:
+            pass
+    t = now.replace(second=0, microsecond=0) + dt.timedelta(minutes=1)
+    for _ in range(2 * 24 * 60):
+        for mi, ho, dm, mo, dw, rd, rw in cs:
+            if t.minute in mi and t.hour in ho and t.month in mo:
+                d_ok, w_ok = t.day in dm, ((t.weekday() + 1) % 7) in dw
+                if (d_ok or w_ok) if (rd and rw) else (d_ok and w_ok):
+                    return t
+        t += dt.timedelta(minutes=1)
+    return None
+
+
+_JOBS = {}
+
+
+def jobs_of(hub):
+    if hub not in _JOBS:
+        _JOBS[hub] = {j['name']: j for j in (jload(os.path.join(hub, 'core', 'runner', 'jobs.json'), {}) or {}).get('jobs') or []}
+    return _JOBS[hub]
+
+
+FIN = re.compile(r'^(wealth|prices|macro|feed-|fund|ta-|chart|pb|regime|stance|criteria|radar|earnings|report|digest|brief|etf|top100|share|evo|memory|alpaca|kiwoom|kr-|fh-|sec|stock|seokonomy|lines|thesis|future|research|grok|toss|kis|cycle|app-fresh|fresh)')
+URGENT_JOB = re.compile(r'^(wealth|prices|pb|brief|stance|regime|ta-|chart-daily|fund|stock-data|alpaca|kiwoom|toss|kis)')
 
 
 def jload(p, d=None):
@@ -197,11 +249,16 @@ def fmt_age(h):
 
 def check_one(c, hub, ledger, root, now):
     """→ dict(n, state, got, want, why)"""
-    r = dict(n=c['n'])
+    r = dict(n=c['n'], jb=c.get('jb'))
     if 'j' in c:
         last, streak = job_state(root, hub, c['j'])
         r['got'] = last.isoformat(timespec='minutes') if last else None
         r['want'] = f"{c['age_h']}시간 안 성공"
+        r['job'] = c['j']
+        if last:
+            r['since'] = (last + dt.timedelta(hours=c['age_h'])).isoformat(timespec='minutes')
+        r['plain'] = f"{c['n']}{josa(c['n'], '이', '가')} " + (f'{streak}번 잇달아 실패했습니다.' if streak >= 3 else
+                                                          f"{fmt_age((now - last).total_seconds() / 3600)} 동안 성공하지 못했습니다." if last else '성공 기록이 없습니다.')
         if streak >= 3:
             r.update(state='고장', why=f"{c['n']}: 작업 {c['j']}가 {streak}번 잇달아 실패")
         elif not last:
@@ -217,7 +274,8 @@ def check_one(c, hub, ledger, root, now):
         if not last:
             return dict(r, state='고장', why=f"{c['n']}: 풀에 값이 없음")
         a = (now - ts(last)).total_seconds() / 3600
-        return dict(r, got=last, want=f"{c['age_h'] // 24}일 안", state=age_state(a, c['age_h']), why=f"{c['n']}: 마지막 값 {last}")
+        return dict(r, got=last, want=f"{c['age_h'] // 24}일 안", state=age_state(a, c['age_h']), why=f"{c['n']}: 마지막 값 {last}",
+                    since=(ts(last) + dt.timedelta(hours=c['age_h'])).isoformat(timespec='minutes'), plain=f"{c['n']}{josa(c['n'], '이', '가')} {last[5:].replace('-', '/')} 값에 멈춰 있습니다.")
     if 'glob' in c:
         side, pat = c['glob'].split(':', 1)
         base = hub if side == 'h' else ledger
@@ -229,7 +287,8 @@ def check_one(c, hub, ledger, root, now):
             return dict(r, state='고장', why=f"{c['n']}: 판이 하나도 없음")
         lag = sum(1 for i in range((exp - got.date()).days) if (got.date() + dt.timedelta(days=i + 1)).weekday() in (1, 2, 3, 4, 5))
         st = '정상' if lag <= 0 else ('늦음' if lag == 1 else '고장')
-        return dict(r, state=st, why=f"{c['n']}: {r['got']}(있어야 할 판 {r['want']})")
+        return dict(r, state=st, why=f"{c['n']}: {r['got']}(있어야 할 판 {r['want']})", since=f"{r['want']}T08:30+09:00",
+                    plain=f"{c['n']}{josa(c['n'], '이', '가')} {r['got'][5:].replace('-', '/')} 판에 멈춰 있습니다.")
     side, path = c['f'].split(':', 1)
     base = hub if side == 'h' else ledger
     if not base:
@@ -239,6 +298,8 @@ def check_one(c, hub, ledger, root, now):
         return dict(r, state='고장', why=f"{c['n']}: {path} 없음·깨짐")
     if 'stop' in c:
         v = dig(d, c['stop'])
+        r['since'] = str(dig(d, c['stop'].rsplit('.', 1)[0] + '.asof') or '')[:16] or None
+        r['plain'] = f"{c['n']}{josa(c['n'], '이', '가')} 멈춰 있습니다."
         return dict(r, got=v, want='false', state='늦음' if v is True else '정상',   # 밀린 글을 읽는 동안에도 true — 늦음으로만(게시판 스레드 12/25)
                     why=f"{c['n']}: 멈춤" + (f"({dig(d, c['stop'].rsplit('.', 1)[0] + '.bad')})" if v is True else ' 없음'))
     raw = dig(d, c['k'])
@@ -249,16 +310,20 @@ def check_one(c, hub, ledger, root, now):
     if w == 'us':
         exp = us_expected(hub, now, c.get('due'))
         lag = us_lag(hub, t.date(), exp)
-        r.update(got=t.date().isoformat(), want=exp.isoformat())
+        r.update(got=t.date().isoformat(), want=exp.isoformat(), since=f"{(t.date() + dt.timedelta(days=1)).isoformat()}T{c.get('due') or '10:00'}+09:00",
+                 plain=f"{c['n']}{josa(c['n'], '이', '가')} {t.date().isoformat()[5:].replace('-', '/')} 기준에 멈춰 있습니다.")
         return dict(r, state='정상' if lag == 0 else ('늦음' if lag == 1 else '고장'),
                     why=f"{c['n']}: {r['got']}" + (f"(있어야 할 날 {r['want']}, {lag}거래일 늦음)" if lag else ''))
     if w == 'until':
-        r.update(got=t.date().isoformat(), want=f'{now.date()} 이후')
+        r.update(got=t.date().isoformat(), want=f'{now.date()} 이후', until=True, since=f'{t.date().isoformat()}T23:59+09:00',
+                 plain=f"{c['n']}{josa(c['n'], '이', '가')} {t.date().isoformat()[5:].replace('-', '/')}에 끝났습니다.")
         late = (now.date() - t.date()).days
         return dict(r, state='정상' if late <= 0 else ('늦음' if late <= 2 else '고장'),
                     why=f"{c['n']}: {r['got']}까지" + (f'(기한 {late}일 지남)' if late > 0 else ''))
     a = (now - t).total_seconds() / 3600
-    r.update(got=t.isoformat(timespec='minutes'), want=f"{fmt_age(c['age_h'])} 안")
+    r.update(got=t.isoformat(timespec='minutes'), want=f"{fmt_age(c['age_h'])} 안", since=(t + dt.timedelta(hours=c['age_h'])).isoformat(timespec='minutes'),
+             plain=f"{c['n']}{josa(c['n'], '이', '가')} " + (f"{str(raw)[5:10].replace('-', '/')} 값에 멈춰 있습니다." if re.fullmatch(r'\d{4}-\d\d-\d\d', str(raw))
+                                                       else f"{fmt_age(max(a, 0))} 동안 새로 되지 않았습니다."))
     return dict(r, state=age_state(a, c['age_h']), why=f"{c['n']}: {fmt_age(max(a, 0))} 전(한도 {fmt_age(c['age_h'])})")
 
 
@@ -274,11 +339,11 @@ def sweep(hub, ledger, root, now, spec=SPEC):
                 rs.append(dict(n=c['n'], state='모름', why=f"{c['n']}: 검사 오류 {type(e).__name__}"))
         worst = max(rs, key=lambda x: RANK[x['state']]) if rs else dict(state='모름', why='볼 것이 없음')
         bad = [x['why'] for x in rs if x['state'] in ('고장', '늦음')]
-        days = [x['got'][:10] for x in rs if x.get('got') and re.match(r'\d{4}-\d\d-\d\d', str(x['got'])) and 'want' in x and '시간 안 성공' not in str(x['want'])]
+        days = [x['got'][:10] for x in rs if x.get('got') and re.match(r'\d{4}-\d\d-\d\d', str(x['got'])) and 'want' in x and '시간 안 성공' not in str(x['want']) and not x.get('until')]
         jn = RAN.get(nid) or next((c['j'] for c in cs if 'j' in c), None)
         ran = job_state(root, hub, jn)[0] if jn else None
         out.append(dict(id=nid, state=worst['state'], day=min(days) if days else None, want=worst.get('want'), ran=ran.isoformat(timespec='minutes') if ran else None,
-                        next=None, what=' · '.join(bad) if bad else worst['why'], checks=rs))
+                        next=(lambda t: t.isoformat(timespec='minutes') if t else None)(next_run(jobs_of(hub).get(jn), now)) if jn else None, what=' · '.join(bad) if bad else worst['why'], checks=rs))
     return out
 
 
@@ -288,6 +353,80 @@ def lv_of(nid, state):
     if nid in WATCH:
         return '지켜봄'
     return '오늘' if state in ('고장', '늦음') else '지켜봄'
+
+
+def by_of(hub, job, state, now):
+    """누가·언제 고치나 — 늦음이고 작업이 있으면 다음 정시, 아니면 신선도 스레드."""
+    t = next_run(jobs_of(hub).get(job), now) if job else None
+    if state == '늦음' and t:
+        return f"서버가 {t:%H:%M}에 다시 합니다" if t.date() == now.date() else f"서버가 {t:%m/%d %H:%M}에 다시 합니다"
+    return '신선도 스레드'
+
+
+def other_watchers(hub, now):
+    """이미 있는 감시가 찾은 문제 → issues 줄. 서버 밀림은 금융 작업만 세고, 답·알림에 닿는 작업이 45분 넘게 밀릴 때만 급함."""
+    out = []
+    sl = jload(os.path.join(hub, 'core', 'ops', 'seat_lag.json'), {}) or {}
+    J = jobs_of(hub)
+    lt = [x for x in sl.get('late') or [] if x.get('min', 0) < 24 * 60]   # 하루 넘은 기다림은 실행기가 잊은 옛 표시(따로 정리)
+    fin = [x for x in lt if FIN.match(x['job']) and J.get(x['job'], {}).get('enabled', True)]
+    if sl.get('state') in ('늦음', '고장') and lt:
+        urg = [x for x in fin if URGENT_JOB.match(x['job']) and x['min'] >= 45]
+        top = max(fin or lt, key=lambda x: x['min'])
+        if fin:
+            out.append(dict(key='server-seat-lag', id='server', lv='급함' if urg else '오늘',
+                            what=f"서버에서 금융 작업 {len(fin)}개가 차례를 기다리고 있습니다.",
+                            why=f"가장 오래 기다린 것은 {top['job']} {top['min']}분입니다. " + ', '.join(f"{x['job']} {x['min']}분" for x in sorted(fin, key=lambda x: -x['min'])[:6]),
+                            since=min(x['since'] for x in fin), by='신선도 스레드'))
+        rest = [x for x in lt if x not in fin]
+        if rest:
+            out.append(dict(key='server-seat-lag-other', id='server', lv='지켜봄', what=f"서버에서 금융이 아닌 작업 {len(rest)}개가 밀려 있습니다.",
+                            why=', '.join(f"{x['job']} {x['min']}분" for x in sorted(rest, key=lambda x: -x['min'])[:6]),
+                            since=min(x['since'] for x in rest), by='신선도 스레드'))
+    af = jload(os.path.join(hub, 'core', 'ops', 'app_fresh.json'), {}) or {}
+    amap = {'시세 풀(브리프)': 's_px', '석스 브리프': 'brief', 'Stock 시세': 's_px', '시장국면': 'regime', '차트 시그널': 'chart', '타점': 'ta',
+            '펀더멘털 저울': 'fund', '석스 콜': 'pb', '석스 콜 더 보기': 'pb', '석스 콜 미래 그림': 'pb'}
+    if af.get('day') == now.date().isoformat():
+        for r in af.get('apps') or []:
+            if not r.get('ok') and r.get('late'):
+                out.append(dict(key=f"app-fresh-{r.get('job')}", id=amap.get(r.get('app'), 'server'), lv='급함',
+                                what=f"{r.get('app')}{josa(r.get('app'), '이', '가')} 마감 {r.get('due')}을 넘겼습니다.",
+                                why=f"받은 날 {r.get('got')}, 있어야 할 날 {af.get('expected')}." + (f" {r['why']}" if r.get('why') else ''),
+                                since=f"{af['day']}T{r.get('due')}+09:00", by='신선도 스레드'))
+    cc = jload(os.path.join(hub, 'core', 'ops', 'copy_check.json'), {}) or {}
+    for r in (cc.get('rows') or cc.get('items') or []):
+        if isinstance(r, dict) and r.get('state') == '고장':
+            nm = r.get('name') or r.get('job')
+            out.append(dict(key=f"copy-{nm}", id='server', lv='지켜봄', what='계정 B로 넘긴 지시문이 원본과 어긋납니다.', why=str(nm), by='신선도 스레드'))
+    return out
+
+
+def merge_issues(items, extra, prev, now, hub='.'):
+    """지금 문제(검사 하나하나 + 다른 감시) → issues(열림)·done(오늘 닫힘). since는 실제로 시작한 때, 없으면 앞 회차에서 이어 받음."""
+    at = now.isoformat(timespec='minutes')
+    cur = {}
+    for x in items:
+        for i, c in enumerate(x.get('checks') or []):
+            if c['state'] in ('고장', '늦음'):
+                k = f"fresh-{x['id']}-{i}"
+                job = c.get('job') or c.get('jb') or RAN.get(x['id'])
+                cur[k] = dict(key=k, id=x['id'], lv=lv_of(x['id'], c['state']), what=c.get('plain') or c['why'], why=c['why'],
+                              since=c.get('since'), held=None, by=by_of(hub, job, c['state'], now), you=None)
+    for e in extra:
+        cur[e['key']] = dict(held=None, you=None, **e)
+    old = {i['key']: i for i in prev.get('issues') or []}
+    issues = []
+    for k, v in cur.items():
+        v.setdefault('why', v['what'])
+        v['since'] = v.get('since') or (old.get(k) or {}).get('since') or at
+        issues.append(v)
+    done = [d for d in prev.get('done') or [] if str(d.get('until', ''))[:10] == now.date().isoformat() and d['key'] not in cur]
+    for k, v in old.items():
+        if k not in cur:
+            done.append(dict(v, until=at))
+    order = {'급함': 0, '오늘': 1, '지켜봄': 2}
+    issues.sort(key=lambda i: (order.get(i['lv'], 9), str(i['since'])))
+    return issues, done
 
 
 WATCHERS = {'cycle-watch': '금융 순환 점검', 'app-fresh': '앱 마감 지킴이', 'seat-lag': '자리 밀림 감시', 'fin-watch': '금융 아침 확인 마감',
@@ -301,60 +440,11 @@ def watcher_issues(hub, root, now):
     for j, nm in WATCHERS.items():
         last, streak = job_state(root, hub, j)
         if streak >= 2:
-            out.append(dict(key=f'watch-{j}', id='server', lv='오늘', by='Claude',
-                            what=f"감시 '{nm}'({j})가 {streak}번 잇달아 실패 — 이 감시가 보던 것은 지금 모름"))
+            out.append(dict(key=f'watch-{j}', id='server', lv='오늘', by='신선도 스레드',
+                            since=last.isoformat(timespec='minutes') if last else None,
+                            what=f"감시 '{nm}'{josa(nm, '이', '가')} {streak}번 잇달아 실패해 그 감시가 보던 것은 지금 알 수 없습니다.",
+                            why=f"{j} 잇단 실패 {streak}번, 마지막 성공 {last.isoformat(timespec='minutes') if last else '기록 없음'}."))
     return out
-
-
-def other_watchers(hub, now):
-    """이미 있는 감시가 찾은 문제 → issues 줄(key·id·lv·what·by). 파일이 3시간 넘게 묵었으면 그 감시 자체를 문제로."""
-    out = []
-    sl = jload(os.path.join(hub, 'core', 'ops', 'seat_lag.json'), {}) or {}
-    if sl.get('state') in ('늦음', '고장'):
-        lt = sorted(sl.get('late') or [], key=lambda x: -x.get('min', 0))
-        real = [x for x in lt if x.get('min', 0) < 24 * 60]
-        out.append(dict(key='server-seat-lag', id='server', lv='오늘' if sl['state'] == '늦음' else '급함',
-                        what=f"서버 작업 {sl.get('waiting')}개가 차례를 기다림, 가장 오래 {real[0]['min'] if real else lt[0]['min']}분({(real or lt)[0]['job']})",
-                        by='자동(서버가 차례대로 돌림)·Claude(자리 늘리기)'))
-    af = jload(os.path.join(hub, 'core', 'ops', 'app_fresh.json'), {}) or {}
-    amap = {'시세 풀(브리프)': 's_px', '석스 브리프': 'brief', 'Stock 시세': 's_px', '시장국면': 'regime', '차트 시그널': 'chart', '타점': 'ta',
-            '펀더멘털 저울': 'fund', '석스 콜': 'pb', '석스 콜 더 보기': 'pb', '석스 콜 미래 그림': 'pb'}
-    if af.get('day') == now.date().isoformat():
-        for r in af.get('apps') or []:
-            if not r.get('ok') and r.get('late'):
-                out.append(dict(key=f"app-fresh-{r.get('job')}", id=amap.get(r.get('app'), 'server'), lv='급함' if r.get('app') in ('석스 브리프', '시세 풀(브리프)') else '오늘',
-                                what=f"{r.get('app')} 마감({r.get('due')}) 지남 — 받은 날 {r.get('got')}, 있어야 할 날 {af.get('expected')}" + (f" · {r['why']}" if r.get('why') else ''),
-                                by='자동(줄 세움)·Claude'))
-    cc = jload(os.path.join(hub, 'core', 'ops', 'copy_check.json'), {}) or {}
-    for r in (cc.get('rows') or cc.get('items') or []):
-        if isinstance(r, dict) and r.get('state') == '고장':
-            out.append(dict(key=f"copy-{r.get('name') or r.get('job')}", id='server', lv='지켜봄', what=f"B로 넘긴 지시문 어긋남: {r.get('name') or r.get('job')}", by='Claude'))
-    return out
-
-
-def merge_issues(items, extra, prev, now):
-    """지금 문제(검사 + 다른 감시) → issues(열림)·done(오늘 닫힘). since·until은 앞 회차(prev)에서 이어 받음."""
-    at = now.isoformat(timespec='minutes')
-    cur = {}
-    for x in items:
-        if x['state'] in ('고장', '늦음'):
-            cur[f"fresh-{x['id']}"] = dict(key=f"fresh-{x['id']}", id=x['id'], lv=lv_of(x['id'], x['state']), what=x['what'],
-                                           held=None, by='자동(다음 회차)' if x['state'] == '늦음' else 'Claude', you=None)
-    for e in extra:
-        cur[e['key']] = dict(held=None, you=None, **e)
-    old = {i['key']: i for i in prev.get('issues') or []}
-    issues = []
-    for k, v in cur.items():
-        v.setdefault('why', v['what'])
-        v['since'] = (old.get(k) or {}).get('since') or at
-        issues.append(v)
-    done = [d for d in prev.get('done') or [] if str(d.get('until', ''))[:10] == now.date().isoformat() and d['key'] not in cur]
-    for k, v in old.items():
-        if k not in cur:
-            done.append(dict(v, until=at))
-    order = {'급함': 0, '오늘': 1, '지켜봄': 2}
-    issues.sort(key=lambda i: (order.get(i['lv'], 9), i['since']))
-    return issues, done
 
 
 def main():
@@ -380,10 +470,10 @@ def main():
         if hp:
             os.makedirs(os.path.dirname(hp), exist_ok=True)
             prev = jload(hp, {}) or {}
-            issues, done = merge_issues(items, other_watchers(hub, now) + watcher_issues(hub, root, now), prev, now)
+            issues, done = merge_issues(items, other_watchers(hub, now) + watcher_issues(hub, root, now), prev, now, hub)
             tmp = hp + '.tmp'
             json.dump({'at': at, 'every_min': EVERY_MIN, 'src': 'core/ops/fresh_map.py',
-                       'items': [{k: x[k] for k in ('id', 'state', 'day', 'ran', 'next', 'what')} for x in items],
+                       'items': [{k: x[k] for k in ('id', 'state', 'day', 'want', 'ran', 'next', 'what')} for x in items],
                        'issues': issues, 'done': done},
                       open(tmp, 'w', encoding='utf-8'), ensure_ascii=False)
             os.replace(tmp, hp)
