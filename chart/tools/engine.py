@@ -481,12 +481,13 @@ def file_asof(t):
         return None
 
 
-def merge_index(old, new, dropped, day, asof_of=file_asof):
+def merge_index(old, new, dropped, day, asof_of=file_asof, keep=None):
     """지난 목록에 이번에 계산한 줄을 덮는다. 이번에 계산되지 않아 남는 줄은 그 종목 기준일을 보고
-    너무 늦으면 빼고(dropped에 더함), 조금 늦으면 old=<기준일>을 단다 — old가 있는 줄은 매수·매도 순위에 올리지 않는다."""
+    너무 늦으면 빼고(dropped에 더함), 조금 늦으면 old=<기준일>을 단다 — old가 있는 줄은 매수·매도 순위에 올리지 않는다.
+    keep: 지금 종목 명단(티커 묶음). 명단에서 빠진 종목의 지난 줄은 바로 지운다(12/25: 잘못 들어왔다 뺀 티커 E·G 등이 며칠 더 남던 것)."""
     new_t, gone, out = {x["t"]: x for x in new}, {x["t"] for x in dropped}, []
     for x in old:
-        if x["t"] in gone:
+        if x["t"] in gone or (keep is not None and x["t"] not in keep):
             continue
         if x["t"] in new_t:
             out.append(new_t.pop(x["t"])); continue
@@ -660,7 +661,7 @@ def _finish(px_dir, uni, sel, d, m, log=True, partial=False, intraday=False, ful
     ip = os.path.join(ROOT, "data", "index.json")
     if partial and os.path.exists(ip):
         old_ix = json.load(open(ip))
-        merged = merge_index(old_ix["list"], index, dropped, last_day.date())
+        merged = merge_index(old_ix["list"], index, dropped, last_day.date(), keep={x["t"] for x in uni})
         ix = {"asof": str(last_day.date()), "market": mkt, "model": meta["version"], "list": merged, "full_asof": old_ix.get("full_asof", old_ix["asof"])}
     else:
         ix = {"asof": str(last_day.date()), "market": mkt, "model": meta["version"], "list": index, "full_asof": str(last_day.date())}

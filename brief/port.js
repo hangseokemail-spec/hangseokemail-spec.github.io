@@ -346,7 +346,7 @@
      공개 파일 ../core/wealth/ports/track.json(서버 wealth-ports-track, core/wealth/ports_track.py) — 모델 포트라 잠금 없이 바로 읽음 */
   const PCOL = {'공격': '#c2561c', '방어': '#1f6f6a', '노후': '#3e7cb1', '올라운드': '#9c7a2b', QQQ: '#5b6b75', SPY: '#9aa7ae'};
   let TRACK = null;
-  async function loadTrack() { [TRACK, COUNCIL] = await Promise.all(['track', 'council'].map(f => get(`../core/wealth/ports/${f}.json`).catch(() => null))); return TRACK; }
+  async function loadTrack() { [TRACK, COUNCIL, DAILY] = await Promise.all(['track', 'council', 'daily'].map(f => get(`../core/wealth/ports/${f}.json`).catch(() => null))); return TRACK; }
   function trackSvg(T) {
     const lines = [...Object.entries(T.ports || {}).map(([k, v]) => [k, v.series, false]), ...Object.entries(T.bench || {}).map(([k, v]) => [k, v.series, true])].filter(x => x[1] && x[1].length);
     if (!lines.length) return '';
@@ -406,6 +406,32 @@
     return `<p class="note po-tsub">구성은 매주 토요일에 다시 정하고, 바꾼 구성은 다음 미국 종가부터 적용합니다.</p>${days}${first}`;
   }
 
+  /* 매일 아침 다시 보기(12/25 석스님 "왜 이 판정의 시간은 23일이지?") — daily.json(core/wealth/ports_daily.py). 전에는 계좌 판단 파일의 저장 시각을
+     포트 판단 시각처럼 보여 줬다. 확인한 시각·기준 종가·마지막으로 바꾼 날을 따로 적고, 봐야 할 종가의 마감이 지났는데 자료가 없으면 여기서 스스로 '못 봄'으로 바꾼다. */
+  let DAILY = null;
+  const STW = {'유지': '유지', '토요 안건': '유지, 토요일 재논의', '급한 회의': '급한 회의'}, STC = {'유지': 'g', '토요 안건': 'y', '급한 회의': 'r'};
+  const mdOf = s => when(String(s).slice(0, 10));
+  const missed = D => arr(D && D.next).filter(n => Date.parse(n.due) <= Date.now()).pop();
+  const shut = D => { const y = new Date(Date.now() - 15 * 3600e3).toISOString().slice(0, 10); return arr(D && D.closed).filter(d => d > D.sess && d <= y).pop(); };   // 한국 아침 = 미국 전날
+  const md2 = x => String(x).slice(5, 10).split('-').map(Number).join('/');
+  function atLine(D) {
+    if (!D || !D.sess) return '<span class="po-late">오늘 판단 전</span>';
+    const m = missed(D), c = shut(D);
+    if (m) return `<span class="po-late">${md2(m.sess)} 종가 아직 못 봄</span>`;
+    return `${md2(D.at)} ${String(D.at).slice(11, 16)} 확인 · ${md2(D.sess)} 종가${c ? ` · ${md2(c)} 휴장` : ''}`;
+  }
+  function dayHtml(D) {
+    if (!D || !D.sess) return '<p class="note">아침마다 새 미국 종가로 네 포트를 다시 봅니다. 아직 첫 판단이 나오지 않았습니다.</p>';
+    const m = missed(D), c = shut(D), lc = D.last_change || {}, ch = k => !lc[k] ? '' : TRACK && lc[k] === TRACK.start ? `${mdOf(lc[k])}에 처음 담은 구성 그대로` : `구성은 ${mdOf(lc[k])}에 마지막으로 바꿈`;
+    const line = (h, t) => t ? `<p data-g><b>${h}</b> ${esc(t)}</p>` : '';
+    return `<p class="note po-tsub">${m ? `<b class="po-late">미국 ${mdOf(m.sess)} 종가로는 아직 다시 보지 못했습니다.</b> 아래는 그 전 판단입니다. ` : ''}${when(D.at)}에 미국 ${mdOf(D.sess)} 종가로 네 포트를 다시 봤습니다.${D.spy != null && D.qqq != null ? ` 그날 SPY는 ${sg(D.spy)}, QQQ는 ${sg(D.qqq)} 움직였습니다.` : ''}${c ? ` ${mdOf(c)}은 미국 휴장이라 새 종가가 없습니다.` : ''}</p>
+      ${D.stance && D.stance.used ? `<p data-g class="po-st"><b>대세 협의체${D.stance.direction ? ` ${esc(D.stance.direction)}` : ''}</b>${D.stance.at ? ` <small>${when(D.stance.at)}에 정함${D.stance.expired ? ', 기한 지남' : ''}</small>` : ''} ${esc(D.stance.used)}</p>` : ''}
+      ${arr(D.ports).map(x => `<section class="po-day po-am"><h3><span style="color:${PCOL[x.port] || 'inherit'}">${esc(x.port)}</span></h3><div><article class="po-lg1"><h4><span class="po-tdy ${STC[x.stance] || ''}">${esc(STW[x.stance] || x.stance)}</span> <small>${ch(x.port)}</small></h4>
+        ${line('새로 나온 것', x.new)}${line('이렇게 본 이유', x.why)}${arr(x.flips).length ? `<p data-g><b>달라진 근거</b> ${arr(x.flips).map(f => `${esc(f.cell)} ${esc(f.from)}→${esc(f.to)}(${esc(f.now)})`).join(', ')}</p>` : ''}${line('판단이 바뀌는 때', x.watch)}
+        ${arr(x.split).map(p => `<details><summary>${esc(p.who)}는 다르게 봤습니다</summary>${line('의견', p.say)}${line('근거', p.why)}${line('채택하지 않은 이유', p.not_taken)}</details>`).join('')}${arr(x.src).length ? `<p class="note">자료: ${arr(x.src).map(esc).join(', ')}</p>` : ''}</article></div></section>`).join('')}
+      <p class="note">구성은 이 자리에서 바꾸지 않습니다. 매주 토요일 협의체가 정하고, 급한 일이 생기면 그날 협의체를 엽니다.</p>`;
+  }
+
   function draw(el, d, fresh) {
     const j = d.j, perf = d.perf || {};
     ETF = (d.etf_look && d.etf_look.etfs) || {};
@@ -415,7 +441,8 @@
     const tr = trackHtml(TRACK), trBody = `${recentTable(TRACK, P)}${tr || '<p class="note">운용 기록을 받는 중입니다.</p>'}${P.length ? `<p class="lab po-lab2">과거 성적 비교 <small>포트 넷 · SPY · QQQ${j.benchmarks && j.benchmarks.RSP ? ' · RSP' : ''}</small></p>${btTable('all', P, j.benchmarks)}` : ''}`;   // 12/12 18:49: 옛 '과거 3년 비교' 한 줄 → 카드 [과거 성적 표]와 같은 열의 표
     const openId = (el.querySelector('.po-sheet:not([hidden])') || {}).id || '';
     const rc = recentChanges(TRACK), new1 = rc[0];
-    el.innerHTML = `${P.length ? `<div class="po-hrow"><h2 class="sec po-h" data-textfit="off">추천 포트 ${P.length}</h2><button type="button" class="po-rbtn" data-sheet="po-track">수익률 <span>›</span></button><button type="button" class="po-rbtn" data-sheet="po-log">변경 기록 <span>›</span></button>${new1 ? `<button type="button" class="po-new" data-sheet="po-log" data-textfit="off"><b>${esc(sdate(new1.c.d))} ${esc(new1.k)} 바뀜</b> ${new1.c.moves ? esc(new1.c.moves.slice(0, 3).map(mvWord).join(', ')) + (new1.c.moves.length > 3 ? ` 외 ${new1.c.moves.length - 3}` : '') : '비중 되돌리기'}</button>` : ''}<small class="po-at">${j.at ? when(j.at) + ' 판단' : ''}${fresh ? '' : ' <span class="po-old">저장된 판, 새 판 받는 중</span>'}</small></div><div class="po-cards">${P.map((p, i) => card(p, i, j, perf)).join('')}</div>` : `<p class="note">이번 판단엔 추천이 없습니다. <button type="button" class="po-rbtn" data-sheet="po-track">수익률 <span>›</span></button></p>`}
+    el.innerHTML = `${P.length ? `<div class="po-hrow"><h2 class="sec po-h" data-textfit="off">추천 포트 ${P.length}</h2><button type="button" class="po-rbtn" data-sheet="po-track">수익률 <span>›</span></button><button type="button" class="po-rbtn" data-sheet="po-log">변경 기록 <span>›</span></button>${new1 ? `<button type="button" class="po-new" data-sheet="po-log" data-textfit="off"><b>${esc(sdate(new1.c.d))} ${esc(new1.k)} 바뀜</b> ${new1.c.moves ? esc(new1.c.moves.slice(0, 3).map(mvWord).join(', ')) + (new1.c.moves.length > 3 ? ` 외 ${new1.c.moves.length - 3}` : '') : '비중 되돌리기'}</button>` : ''}<small class="po-at"><button type="button" class="po-atb" data-sheet="po-day">${atLine(DAILY)} <span>›</span></button>${fresh ? '' : ' <span class="po-old">저장된 판, 새 판 받는 중</span>'}</small></div><div class="po-cards">${P.map((p, i) => card(p, i, j, perf)).join('')}</div>` : `<p class="note">이번 판단엔 추천이 없습니다. <button type="button" class="po-rbtn" data-sheet="po-track">수익률 <span>›</span></button></p>`}
+      ${sheet('po', 'day', '추천 포트 아침 판단', dayHtml(DAILY))}
       ${sheet('po', 'track', '추천 포트 운용 기록', trBody)}
       ${sheet('po', 'log', '추천 포트 변경 기록', logHtml(TRACK))}
       ${M.length && !arr(j.picks).length ? oldTable(M, perf) : ''}

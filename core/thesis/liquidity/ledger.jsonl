@@ -1,3 +1,4 @@
 {"id": "LQ-2026-12-22-code", "ed": "2026-12-22", "base_close": "2026-12-21", "L0": -0.052, "regime": "중립", "p_up": 0.508, "hz": 20, "by": "code-baseline-v1", "where": "brief:2026-12-22", "at": "2026-12-22T07:00"}
 {"id": "LQ-2026-12-23-code", "ed": "2026-12-23", "base_close": "2026-12-22", "L0": 0.016, "regime": "중립", "p_up": 0.498, "hz": 20, "by": "code-baseline-v1", "where": "brief:2026-12-23", "at": "2026-12-23T07:00"}
 {"id": "LQ-2026-12-24-code", "ed": "2026-12-24", "base_close": "2026-12-23", "L0": -0.012, "regime": "중립", "p_up": 0.502, "hz": 20, "by": "code-baseline-v1", "where": "brief:2026-12-24", "at": "2026-12-24T07:00"}
+{"id": "LQ-2026-12-25-code", "ed": "2026-12-25", "base_close": "2026-12-24", "L0": 0.194, "regime": "중립", "p_up": 0.471, "hz": 20, "by": "code-baseline-v1", "where": "brief:2026-12-25", "at": "2026-12-25T07:04"}

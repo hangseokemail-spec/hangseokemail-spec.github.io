@@ -49,6 +49,7 @@ EARN_DECIDE = (7, 50)   # 실적 큰 날(1등급 장 뒤 발표가 낀 날)은 �
 CARD_WAIT_MIN = 40   # 결정 뒤 Opus 계좌별 표를 기다리는 시간 — 지나면 표 없이 대세 카드 먼저
 PHASES = ('바닥', '상승 초입', '상승', '과열', '꼭지', '하락 초입', '하락', '중간(반등/조정)')
 DIRS = ('공격', '중립', '수비')
+REGIMES = ('up', 'top', 'down', 'deadcat', 'hold', 'bottom')   # 시장국면 앱의 이름표(core/regime/engine.py LABEL)
 FRAME = {'phase': '|'.join(PHASES), 'direction': '|'.join(DIRS), 'conf': '확신 % (0~100 정수)',
          'why': {'fund': '펀더(실적 레이더) 한 줄', 'senti': '센티 한 줄', 'macro': '매크로 한 줄'},
          'invalid_if': [{'what': 'SPY|QQQ|^GSPC|^NDX|vix|hy|fg|a50|dgs10', 'op': '<|>', 'value': '숫자', 'text': '쉬운 말 한 줄'}],
@@ -941,6 +942,25 @@ def radar_ready(hub, op):
     return not miss, miss
 
 
+def regime_edge(hub):
+    """시장국면이 기준에 따라 답이 갈리는 날이면 {고를 수 있는 답 id: 이름}. 아니면 빈 표(12/25 석스님 "판단이 필요한 부분은 당연히 연산 자원을 적절히 활용해야해")."""
+    v = load(os.path.join(hub, 'regime', 'verdict.json'), {}) or {}
+    side = [a for a in v.get('alternatives') or [] if a.get('entry') and a['entry'] != (v.get('stance') or {}).get('entry')]
+    return {v['verdict']: v['label'], **{a['id']: a['label'] for a in side}} if v.get('usable') and side else {}
+
+
+def edge_text(hub):
+    pick = regime_edge(hub)
+    if not pick:
+        return ''
+    v = load(os.path.join(hub, 'regime', 'verdict.json'), {}) or {}
+    ways = [f"정한 기준(하락 10%, 반등 5%) → {v['label']}"] + [f"{a['text']} 바꾸면 → {a['label']}" for a in v['alternatives']]
+    return (f"\n- 대세를 **정한 뒤에** 하나 더(대세를 이 답에 맞추지 않는다): 시장국면 앱이 {v['asof']} 종가에서 기준을 조금만 바꿔도 새로 사도 되는지가 달라진다. {' · '.join(ways)}. "
+            f"코드로는 어느 쪽인지 정할 수 없으니 위 재료와 자리 의견으로 지금 시장이 어느 쪽에 가까운지 판단해 같은 파일에 "
+            f"\"regime_edge\":{{\"pick\":\"{'|'.join(pick)}\",\"conf\":정수,\"why\":\"처음 보는 사람도 알아듣는 한 문장\"}}를 더한다({', '.join(f'{k}={n}' for k, n in pick.items())}). "
+            f"가리기 어려우면 앱의 지금 답 {v['verdict']}를 고르고 conf를 50 가까이 적는다. 시장국면의 답은 바뀌지 않고 이 확인이 답 옆에 붙는다.")
+
+
 def decide(hub, day, t=None, force=False, dry=False):
     t = t or now()
     op = opened(hub, day)
@@ -991,7 +1011,7 @@ def decide(hub, day, t=None, force=False, dry=False):
 - 자리: {', '.join(came) or '없음'} 참석 · {len(SEATS) - len(came)}자리 불참
 - 할 일: 먼저 `core/future/MOTTO.md`(석스님의 기본 모토)를 읽는다. JUDGE.md 17절대로 Fable 자리가 시장 대세를 정한다. 허브 `{rel}/dossier/{day}.md`(재료 — 펀더는 실적 레이더 중심)·`{rel}/seats/{day}.json`(자리 의견, '불참'이면 그 자리 없이)·`{rel}/current.json`(지금 대세)을 읽고, 자리 의견은 받되 독립으로 판단한다. {note}
   **{two}** 같은 내용으로 쓴다: {{"day":"{day}","at","by":"fable"|"opus×2","phase":"{'|'.join(PHASES)}","direction":"{'|'.join(DIRS)}","conf":정수,"changed":"바뀐 점 한 줄(유지면 '유지 — 까닭')","why":{{"fund","senti","macro","all"}},"valid_until":"YYYY-MM-DD","invalid_if":[{{"what":"SPY|QQQ|^GSPC|^NDX|vix|hy|fg|a50|dgs10","op":"<|>","value":숫자,"text":"쉬운 말"}}],"confirm_if":["…"],"alarm":"","seats":{{"gpt":"한 줄","gemini":"한 줄","muse":"한 줄"}},"next":"다음 협의체(토 07:00 정기 또는 조건)"}}.
-  invalid_if는 코드가 재는 숫자 2~4개(stance.py measure_now가 읽는 what만). Fable이 안 되면 Opus 둘을 서로 안 보게 띄워 합치고 by를 'opus×2' — Fable도 꼭 앉는 자리라 이때는 잠정(provisional true, missing에 'Fable', current.json은 그대로). 행동 요령·트리거·알림·화면은 건드리지 않는다 — 반영은 서버 apply가 낸 다음 일감(Opus).
+  invalid_if는 코드가 재는 숫자 2~4개(stance.py measure_now가 읽는 what만). Fable이 안 되면 Opus 둘을 서로 안 보게 띄워 합치고 by를 'opus×2' — Fable도 꼭 앉는 자리라 이때는 잠정(provisional true, missing에 'Fable', current.json은 그대로). 행동 요령·트리거·알림·화면은 건드리지 않는다 — 반영은 서버 apply가 낸 다음 일감(Opus).{edge_text(hub)}
 - 지킬 것: 공개 허브라 보유·계좌·비중을 쓰지 않는다(시장 판단만). 시장 폭 숫자(상승·하락 종목 수·50일선 위 비율)를 글에 쓰면 그 줄의 기준일(dossier '시장 내부' asof)을 함께 적는다 — 판정일보다 앞선 날이면 'MM/DD 기준'으로(12/22 B 지적: 12/18 판정 글에 12/17 줄). 커밋 뒤 `python3 core/stance/stance.py lint --day {day}` 0.
 - 실적·매크로 발표·지수 종가 같은 사실은 판단 전에 `python3 core/share/facts.py tell --as stance`로 꼭 한 번 본다(의견 없음. 받은 기록 `core/share/seen/told/`도 커밋).
 - 결정을 커밋한 **뒤에** 다른 앱이 본 것을 읽는다(`core/share/README.md`): `python3 core/share/board.py read stance --of {rel}/log/{day}.json` → `core/share/seen/` 커밋. 남길 말이 있을 때만 `board.py answer stance …`(`core/share/answers/` 커밋). 이것 때문에 방금 낸 결정을 바꾸지 않는다.
@@ -1063,6 +1083,9 @@ def lint(hub, day=None):
                 bad.append('잠정인데 current.json이 바뀜')
         elif any(lg.get(k) != cur.get(k) for k in ('day', 'phase', 'direction', 'conf', 'valid_until', 'invalid_if')):
             bad.append(f'current와 log/{day}가 다름')
+        e = lg.get('regime_edge') if isinstance(lg, dict) else None
+        if e is not None and not (isinstance(e, dict) and e.get('pick') in REGIMES and e.get('why') and isinstance(e.get('conf'), (int, float)) and 0 <= e['conf'] <= 100):
+            bad.append('regime_edge(pick·conf·why)')
         if cur.get('day') != day and not (isinstance(lg, dict) and lg.get('provisional')):
             bad.append('day')
     print('대세 모양: ' + ('좋음' if not bad else '고칠 것 ' + ', '.join(bad)))

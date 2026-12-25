@@ -9,18 +9,20 @@
 import { restoreSession, login, logout, currentUser, PERSONAL, wasMoved } from '../stock/js/core/auth.js';
 import { settings, saveSettings, store } from '../stock/js/ui/dom.js';
 import { loadUniverse, assetInfo, loadPx, searchAssets } from '../stock/js/core/data.js';
-import { valuate, mergeByKey, riskCheck, toBacktestAssets, ensureKrAll, matchName, infoOf, refreshFx, fxNow, uid, priceDates, periodPerf, benchPerf } from '../stock/js/core/holdings.js';
+import { valuate, mergeByKey, riskCheck, toBacktestAssets, ensureKrAll, matchName, infoOf, fxNow, uid, priceDates, periodPerf, benchPerf } from '../stock/js/core/holdings.js';
+import { dayToYmd } from '../stock/js/core/dates.js';
 import { fmtMoney, fmtPrice, fmtPct, esc } from '../stock/js/ui/format.js';
 import { roles, callClaude, escalate, tech, fundamentals, sentiment, twins } from './brain.js?v=20261223q';
-import { BOOK, getBook, postBook, flushOutbox, accountsFromBook, topLines, judgeCard, bindJudgeCard, historyHtml, renderBacktestIn, enablePush, pushState, alertsHtml, fmtWhen, markSeenJ, askHtml, sendAsk, getAsk } from './book.js?v=20261223q';
+import { BOOK, getBook, warmBook, postBook, flushOutbox, accountsFromBook, topLines, judgeCard, bindJudgeCard, historyHtml, renderBacktestIn, enablePush, pushState, alertsHtml, fmtWhen, markSeenJ, askHtml, sendAsk, getAsk } from './book.js?v=20261225b';
 import { dividendForecast } from '../stock/js/core/holdings.js';
-import { judgmentFor, judgeTab, bindJudgeTab, pickTab, bindBt, actTab, bindActTab, mixHtml, overlapLine, weeklyCheck, divBars, donutHtml, divPanel, refreshAct, refreshPick, stanceBand } from './panels.js?v=20261224r';
+import { judgmentFor, judgeTab, bindJudgeTab, pickTab, bindBt, actTab, bindActTab, mixHtml, overlapLine, weeklyCheck, divBars, donutHtml, divPanel, refreshAct, refreshPick, stanceBand } from './panels.js?v=20261225b';
 import { duelScreen, VIEWS } from './duel.js?v=20261224f';
-import { askScreen, bindAsk, showAsk } from './today.js?v=20261224r';
-import { renderPb, gateOf } from './pb.js?v=20261224r';
-import { pull as pullLive, live, hm } from './live.js?v=20261223q';
+import { askScreen, bindAsk, showAsk } from './today.js?v=20261225b';
+import { renderPb, gateOf } from './pb.js?v=20261225b';
+import { pull as pullLive, live, ysym } from './live.js?v=20261225b';
+import { mkOf, isOpen, every, goodFx, prevDay, closeOn, assetOf, stampOf } from './total.js?v=20261225b';
 import { watchCos } from './colink.js?v=20261211b';
-import { perfStrip, bindPerf, calStrip, bindCal, bindCheck, bindCrisis } from './extra.js?v=20261223q';
+import { perfStrip, bindPerf, calStrip, bindCal, bindCheck, bindCrisis } from './extra.js?v=20261225b';
 
 const WKEY = 'ss.wealth';
 PERSONAL.add(WKEY);
@@ -56,7 +58,7 @@ const accOf = (id) => D.accounts.find((a) => a.id === id) || null;
 const fixScope = () => { if (scope !== 'all' && !accOf(scope)) setScope('all'); if (scope === 'all' && D.accounts.length === 1) scope = D.accounts[0].id; };
 const hasAny = (a) => (a.holdings || []).length > 0 || !!(a.cash?.KRW || a.cash?.USD);
 /** Stock 평가 함수가 받는 모양으로(읽기 전용 — 저장은 하지 않음) */
-const asH = () => ({ accounts: D.accounts.map((a) => ({ id: a.id, name: a.name, type: 'other', owner: '나', cash: a.cash || {} })), holdings: D.accounts.flatMap((a) => (a.holdings || []).map((h, i) => ({ ...h, id: `${a.id}-${i}`, account: a.id }))) });
+const asH = () => ({ accounts: D.accounts.map((a) => ({ id: a.id, name: a.name, type: 'other', owner: '나', cash: a.cash || {} })), holdings: D.accounts.flatMap((a) => (a.holdings || []).map((h, i) => ({ ...h, ...(!h.manualPrice && !infoOf(h.key) && live(h.key) ? { manualPrice: live(h.key).p } : {}), id: `${a.id}-${i}`, account: a.id }))) });
 const hash = (s) => { let x = 5381; for (let i = 0; i < s.length; i++) x = ((x * 33) ^ s.charCodeAt(i)) >>> 0; return `${s.length}-${x.toString(36)}`; };
 /** 보유 지문 — 종목·수량만(가격·평균단가·현금은 빼서, 시세가 움직여도 판단을 다시 부르지 않게) */
 function fpOf(sc) {
@@ -113,54 +115,96 @@ async function marketCtx() {
 }
 
 // ------------------------------------------------------------------ 시세 최신화(코드 — API 안 씀)
-const QSRV = 'https://picker-api.3-34-169-45.sslip.io'; /* Stock data.js와 같은 우리 서버 시세(1분 묶음) */
 const ymdIn = (ts, tz) => { const o = Object.fromEntries(new Intl.DateTimeFormat('en-US', { timeZone: tz, year: 'numeric', month: '2-digit', day: '2-digit' }).formatToParts(new Date(ts * 1000)).map((x) => [x.type, x.value])); return +`${o.year}${o.month}${o.day}`; };
-let pricing = null, fxAt = 0, slowAt = 0;
+/* 12/25 석스님 "시세 갱신은 빠르게 … 환율 잘 반영하고": 지금 값과 환율을 한 번에 먼저 받고, 하루 몇 번 바뀌는 시세 목록은 뒤에서 따로 받는다(전에는 목록과 환율을 차례로 다 받은 뒤에야 지금 값을 물었음).
+   환율도 시세와 같은 길(1분 안의 값)로 받는다. 전에 쓰던 공개 환율은 하루 한 번짜리라 뺐다. 가격 규칙은 total.js 머리말 */
+const FXK = 'FX_USDKRW';
+let pricing = null, slowAt = 0, restAt = 0, fxBase = null, fxMark = null;
+const heldKeys = () => [...new Set(D.accounts.flatMap((a) => (a.holdings || []).map((h) => h.key)))];
+const infoAny = (k) => assetInfo(k) || infoOf(k);
+/** 받아 둔 지금 값을 시세 목록에 얹음 — 저장된 날보다 새 날이거나 같은 날일 때만. 환율은 말이 되는 값일 때만 */
+function applyLive() {
+  for (const k of heldKeys()) {
+    const it = infoAny(k), q = live(k);
+    if (!it || !q) continue;
+    const d = +q.d.replace(/-/g, '');
+    if (d >= (it.e || 0)) Object.assign(it, { p: q.p, pp: q.pc > 0 ? q.pc : it.pp, e: d });
+  }
+  const f = assetInfo(FXK), q = live(FXK);
+  if (!f) return;
+  fxBase ??= f.p;
+  if (goodFx(q, fxBase, Date.now())) { Object.assign(f, { p: q.p, pp: q.pc > 0 && Math.abs(q.pc / q.p - 1) <= 0.06 ? q.pc : f.pp, e: +ymdIn(q.at, 'Asia/Seoul') }); fxMark = q.at; }
+  if (fxPrev?.v > 0 && fxPrev.day === usDay()) f.pp = fxPrev.v;
+}
+/* 미국 주가의 직전 종가와 같은 날의 환율 — 둘의 날이 어긋나면 '지난 종가보다'의 원화 금액이 틀린다 */
+let fxPrev = null;
+const usDay = () => heldKeys().reduce((m, k) => { const it = infoAny(k); return it && mkOf(ysym(k, it)) === 'us' ? Math.max(m, it.e || 0) : m; }, 0);
+async function pullFxPrev() {
+  const day = usDay(); if (!day || fxPrev?.day === day) return;
+  const L = (p) => [...p.day].map((d, i) => [dayToYmd(d), p.close[i]]), [spy, fx] = await Promise.all([loadPx('SPY'), loadPx(FXK)]);
+  const was = prevDay(L(spy).map((x) => x[0]), day), v = was && closeOn(L(fx), was);
+  if (v > 0) { fxPrev = { day, v }; applyLive(); }
+}
+/** 하루 몇 번 바뀌는 것 — 시세 목록 새 판(바뀌지 않았으면 304)과 국내 전 종목 값 */
+async function pullSlow() {
+  const keys = heldKeys();
+  let ok = false;
+  await Promise.all([
+    (async () => {
+      const j = await (await fetch('/stock/data/universe.json', { cache: 'no-cache', signal: AbortSignal.timeout(2e4) })).json();
+      const m = new Map(j.items.map((x) => [x.k, x]));
+      for (const k of keys) { const it = assetInfo(k), n = m.get(k); if (it && n?.p && ((n.e || 0) > (it.e || 0) || !it.p)) Object.assign(it, { p: n.p, pp: n.pp, e: n.e }); }
+      const f = assetInfo(FXK), n = m.get(FXK); if (n?.p) { fxBase = n.p; if (f && (!fxMark || Date.now() / 1000 - fxMark > 4 * 86400)) { Object.assign(f, { p: n.p, pp: n.pp, e: n.e }); fxMark = null; } }
+      ok = true;
+    })().catch(() => {}),
+    /* 국내 개별주는 시세 목록 값이 비어 있을 수 있어 전 종목 목록 값으로 채움 */
+    ensureKrAll().then((kr) => { for (const k of keys) { const it = assetInfo(k), v = kr.get(k); if (it && !it.p && v?.price) it.p = v.price; } }).catch(() => {}),
+  ]);
+  applyLive();
+  if (ok) pricedAt = new Date();
+  return ok;
+}
 function refreshPrices() {
   if (pricing) return pricing;
   pricing = (async () => {
-    const keys = [...new Set(D.accounts.flatMap((a) => (a.holdings || []).map((h) => h.key)))];
+    const keys = heldKeys(), now = Date.now();
     if (!keys.length && !BOOK.data) return;
-    let fresh = false;
-    /* 12/23 지금 값만 15초마다, 하루 몇 번 바뀌는 시세 목록과 환율은 5분마다 */
-    const slow = Date.now() - slowAt > 29e4; if (slow) slowAt = Date.now();
-    if (Date.now() - fxAt > 18e5) { try { await refreshFx(); fxAt = Date.now(); } catch { /* 다음에 다시 */ } }
-    /* 1) 시세 DB 새 판(바뀌지 않았으면 304) */
-    if (slow) try {
-      const j = await (await fetch('/stock/data/universe.json', { cache: 'no-cache' })).json();
-      const m = new Map(j.items.map((x) => [x.k, x]));
-      for (const k of keys) { const it = assetInfo(k), n = m.get(k); if (it && n?.p && ((n.e || 0) > (it.e || 0) || !it.p)) Object.assign(it, { p: n.p, pp: n.pp, e: n.e }); }
-      fresh = true;
-    } catch { /* 지금 값 그대로 */ }
-    /* 2) 국내 개별주는 시세 목록 값이 비어 있을 수 있어 전 종목 목록 값으로 채움 */
-    if (slow) try { const kr = await ensureKrAll(); for (const k of keys) { const it = assetInfo(k), v = kr.get(k); if (it && !it.p && v?.price) it.p = v.price; } } catch { /* 없음 */ }
-    /* 3) 지금 값 — 보유 + 걸어 둔 트리거 대상 + 추천 비교(포트 종목·추천 종목·SPY·QQQ)를 한 번에(12/15 석스님 "시세 빠르게") */
-    const cmp = BOOK.data?.perf?.model?.compare;
-    const extra = [...(BOOK.data?.triggers || []).filter((t) => !t.state || /대기|발동|확인/.test(t.state)).map((t) => t.target),
-      ...(cmp?.items || []).flatMap((it) => Object.keys(it.lw || {}))];
-    if (await pullLive([...keys, ...extra], (k) => assetInfo(k) || infoOf(k))) {
-      for (const k of keys) {
-        const it = assetInfo(k), q = live(k);
-        if (!it || !q) continue;
-        const d = +q.d.replace(/-/g, '');
-        if (d >= (it.e || 0)) Object.assign(it, { p: q.p, pp: q.pc > 0 ? q.pc : it.pp, e: d });
-      }
-      fresh = true;
+    const slow = now - slowAt > 29e4 ? (slowAt = now, pullSlow()) : null;
+    /* 보유 종목과 환율 먼저. 걸어 둔 조건과 추천 비교에 드는 종목은 15초마다 뒤에서 */
+    if (now - restAt > 14e3) {
+      restAt = now;
+      const cmp = BOOK.data?.perf?.model?.compare, had = new Set(keys);
+      const rest = [...(BOOK.data?.triggers || []).filter((t) => !t.state || /대기|발동|확인/.test(t.state)).map((t) => t.target), ...(cmp?.items || []).flatMap((it) => Object.keys(it.lw || {}))].filter((k) => !had.has(k));
+      if (rest.length) pullLive(rest, infoAny).then((n) => { if (n && tab === 'act') refreshAct(main); if (n && tab === 'pick') refreshPick(main); }).catch(() => {});
     }
-    if (fresh) pricedAt = new Date(); /* 시세를 실제로 받아 본 때만 */
+    if (await pullLive([...keys, FXK], infoAny)) { applyLive(); pricedAt = new Date(); } else await slow; /* 지금 값을 못 받으면 저장된 시세로 */
+    pullFxPrev().catch(() => {});
   })().finally(() => { pricing = null; });
   return pricing;
 }
-function marketOpen() {
-  const at = (tz) => { const o = Object.fromEntries(new Intl.DateTimeFormat('en-US', { timeZone: tz, weekday: 'short', hour: '2-digit', minute: '2-digit', hour12: false }).formatToParts(new Date()).map((x) => [x.type, x.value])); return { wd: o.weekday, m: (+o.hour % 24) * 60 + +o.minute }; };
-  const us = at('America/New_York'), kr = at('Asia/Seoul'), wk = (x) => !['Sat', 'Sun'].includes(x.wd);
-  return (wk(us) && us.m >= 570 && us.m <= 960) || (wk(kr) && kr.m >= 540 && kr.m <= 930);
+/** 가진 시장마다 지금 열려 있는지와 값의 때. 휴장일과 반일장은 새 체결이 없는 것으로 안다 */
+function marks() {
+  const M = {};
+  for (const k of heldKeys()) { const it = infoAny(k); if (!it) continue; const mk = mkOf(ysym(k, it)), q = live(k), m = (M[mk] ||= { mk, at: null, day: 0 }); if (q) m.at = Math.max(m.at || 0, q.at); m.day = Math.max(m.day, it.e || 0); }
+  return ['us', 'kr'].filter((k) => M[k]).map((k) => ({ ...M[k], open: isOpen(k, Date.now(), M[k].at) }));
 }
+const marketOpen = () => { const L = marks(); return L.length ? L.some((x) => x.open) : isOpen('us', Date.now()) || isOpen('kr', Date.now()); };
+/** 총자산 한 묶음 — 화면(pb.js)은 이것만 읽어 그린다. id는 'all' 또는 계좌. 계산은 total.js */
+function asset(id) {
+  const v = view(id).v, M = marks(), f = fxNow();
+  return { ...assetOf(v), fx: { now: f.now, at: fxMark, date: f.date }, stamp: stampOf(M, { now: f.now, at: fxMark, date: f.date }, Date.now()), closed: !M.some((x) => x.open) };
+}
+/* 화면을 누르고 있는 동안에는 다시 그리지 않는다(5초마다 그리므로 누르던 단추가 바뀌어 눌림이 사라지지 않게) */
+let pressAt = 0, pressing = false, drawnPx = '';
+addEventListener('pointerdown', () => { pressing = true; pressAt = Date.now(); }, true);
+for (const e of ['pointerup', 'pointercancel']) addEventListener(e, () => { pressing = false; pressAt = Date.now(); }, true);
+const pxSig = () => { const r = (x) => (x == null ? '' : +(+x).toPrecision(6)); return [r(fxNow().now), r(fxNow().prev), marketOpen(), ...heldKeys().map((k) => { const it = infoAny(k); return `${r(it?.p)}/${r(it?.pp)}`; })].join(); };
 async function tickPrices() {
   if (document.hidden || !currentUser()) return;
   await refreshPrices();
-  if (tab === 'account' && $('#live') && !$('#renF')) drawLive(); /* 이름 고치는 중엔 다시 그리지 않음 */
-  if (PB.includes(tab)) renderFour(); /* 비중·수익률·금액만 지금 값으로. 판단과 조건은 확정 종가로 낸 것 그대로 */
+  if (Date.now() - pressAt < (pressing ? 8e3 : 500)) return;
+  if (tab === 'account' && $('#live') && !$('#renF') && drawnPx !== pxSig()) { drawLive(); drawnPx = pxSig(); } /* 이름 고치는 중엔 다시 그리지 않음 */
+  if (PB.includes(tab) && drawnPx !== pxSig()) renderFour(); /* 비중·수익률·금액만 지금 값으로. 판단과 조건은 확정 종가로 낸 것 그대로 */
   if (tab === 'act') refreshAct(main);   /* 12/15 행동 요령 거리·단계·말을 지금 값으로 */
   if (tab === 'pick') refreshPick(main); /* 12/15 추천 수익률 비교·추천 뒤 숫자를 지금 값으로 */
 }
@@ -900,7 +944,7 @@ const frontAccs = () => D.accounts.filter((a) => hasAny(a) || !!BOOK.data?.scree
 const wonTxt = (v) => { const m = Math.round(Math.abs(v) / 1e4), s = v < 0 ? '−' : '', n = (x) => x.toLocaleString('ko-KR'); return Math.abs(v) < 1e4 ? `${s}${n(Math.round(Math.abs(v)))}원` : m >= 1e4 ? `${s}${n(Math.floor(m / 1e4))}억${m % 1e4 ? ` ${n(m % 1e4)}만` : ''} 원` : `${s}${n(m)}만 원`; };
 const fourCtx = () => ({
   accounts: frontAccs(), rowsOf: (id) => view(id).rows, totals, won: wonTxt, nameK: duelName, stance: STANCE, toast, fp: fpOf,
-  divs: divFc, perfs: async (id) => ({ me: await periodPerf(view(id).rows, [1, 3, 5]), spy: await benchPerf('SPY', [1, 3, 5]) }),
+  asset, divs: divFc, perfs: async (id) => ({ me: await periodPerf(view(id).rows, [1, 3, 5]), spy: await benchPerf('SPY', [1, 3, 5]) }),
   post: async (body) => { const r = await postBook(body), B = BOOK.data; if (B && r.answers) B.answers = r.answers; if (B && r.fills) B.fills = r.fills; if (body.kind) { await syncBook().catch(() => {}); D = loadD(); } },
   go, full: (id) => { setScope(id); go('judge'); },
 });
@@ -915,7 +959,7 @@ function renderFour() {
     bindPending(); if (BOOK.err === '잠금') unlockBox(); return;
   }
   const fresh = fourTab !== tab; fourTab = tab;
-  renderPb(main, tab, fourCtx(), fresh);
+  renderPb(main, tab, fourCtx(), fresh); drawnPx = pxSig();
 }
 /* 성적 › 모델 포트 넷 — 추천과 비교 · 차이 난 이유 · 바뀐 추천(12/23 석스님, 그리기는 duel.js) */
 let portView = 'duel';
@@ -998,11 +1042,11 @@ async function boot() {
   window.onhashchange = () => show(location.hash.slice(1));
   await show(location.hash.slice(1) || 'today');
   /* 2판: 장부 먼저(못 보낸 것 보내고 → 받아서 다시 그림), 그다음 시세 */
-  (async () => { await flushOutbox(D, saveD).catch(() => 0); if (await syncBook().catch(() => false)) { await show(tab); tickPrices().catch(() => {}); } })();   /* 12/15 장부가 오면 트리거·추천 종목 지금 값도 바로 */
+  (async () => { await flushOutbox(D, saveD).catch(() => 0); if (await syncBook().catch(() => false)) { applyLive(); await show(tab); tickPrices().catch(() => {}); } })();   /* 12/15 장부가 오면 트리거·추천 종목 지금 값도 바로 */
   refreshPrices().catch(() => {}).then(() => serverLink()).catch(() => {});
-  /* 시세: 장중(미국·국내)이면 15초마다, 장 밖이면 5분마다. 화면 표시용이고 매수·매도 판단은 서버가 확정 종가로 한다 */
+  /* 시세: 장중이면 5초, 환율만 움직이면 1분, 모두 쉬는 주말이면 5분마다(total.js every). 화면 표시용이고 매수·매도 판단은 서버가 확정 종가로 한다 */
   let lastTick = Date.now();
-  setInterval(() => { if (marketOpen() || Date.now() - lastTick > 29e4) { lastTick = Date.now(); tickPrices().catch(() => {}); } }, 15e3);
+  setInterval(() => { if (Date.now() - lastTick >= every(Date.now(), marketOpen()) - 50) { lastTick = Date.now(); tickPrices().catch(() => {}); } }, 5e3);
   setInterval(() => { if (!document.hidden && currentUser()) syncBook().then((ok) => { if (ok && (SCOPED.includes(tab) || PB.includes(tab) || tab === 'port') && !$('#renF') && !$('#addF') && !$('#accSheet:not([hidden])')) { const y = scrollY; show(tab); scrollTo(0, y); } }).catch(() => {}); }, 6e5);
   /* 추천이 바뀌면 열어 둔 화면에도 바로(12/23 석스님 "언제나 즉시성이 중요") — 추천·내 계좌를 보는 동안 1분마다, 돌아왔을 때 곧바로. 달라진 것이 있을 때만 다시 그림 */
   const recSig = () => { const d = BOOK.data?.perf?.duel; return JSON.stringify([d, BOOK.data?.perf?.acct?.made, BOOK.data?.screen?.at, BOOK.data?.synced_at, BOOK.data?.judgments?.all?.latest?.id, (d?.next || []).map((c) => Date.parse(c.close) <= Date.now())]); };
@@ -1028,13 +1072,14 @@ const PRE = {
 let STANCE = null;
 PRE.stance.then((c) => { STANCE = c; });
 PRE.uni.catch(() => {});
+/* 이 기기에 로그인이 남아 있으면 금고를 여는 동안 장부와 보유 종목의 지금 값, 환율을 미리 받아 둔다. 화면에는 로그인이 끝난 뒤에만 나온다 */
+if ((() => { try { return !!(sessionStorage.getItem('ss.sess') || localStorage.getItem('ss.sess')); } catch { return false; } })()) Promise.all([warmBook(), PRE.uni]).then(([b]) => { const k = (accountsFromBook(b) || []).flatMap((a) => a.holdings.map((h) => h.key)); return k.length ? pullLive([...k, FXK], infoAny) : 0; }).catch(() => {});
 async function start() {
   document.body.classList.remove('locked');
   main.innerHTML = '<p class="loading">시세와 금고를 여는 중…</p>';
   try { await PRE.uni; } catch (e) { try { await loadUniverse(); } catch (e2) { main.innerHTML = `<p class="note warn">시세 목록을 불러오지 못했어요. 새로 고침해 주세요. (${esc(e2.message)})</p>`; return; } }
   AXES = await PRE.axes;
   ensureKrAll().catch(() => {});
-  refreshFx().catch(() => {});
   await boot();
 }
 (async () => {

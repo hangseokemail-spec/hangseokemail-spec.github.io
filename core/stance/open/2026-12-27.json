@@ -1,0 +1,37 @@
+{
+ "day": "2026-12-27",
+ "checked_at": "2026-12-25T08:19+09:00",
+ "moves": {
+  "S&P500": {
+   "sym": "^GSPC",
+   "date": null,
+   "chg": null,
+   "note": "그날 종가 없음(풀 미갱신)"
+  },
+  "나스닥100": {
+   "sym": "^NDX",
+   "date": null,
+   "chg": null,
+   "note": "그날 종가 없음(풀 미갱신)"
+  }
+ },
+ "why": [
+  "손으로 열기: 12/26 잠정 결론 다시 확정(네온 한도 27일 08:29 풀림)"
+ ],
+ "earn_big": [],
+ "radar_wait": [],
+ "inv_hit": false,
+ "mode": "full",
+ "decide_at": "2026-12-25T09:14+09:00",
+ "ids": {
+  "gpt": "20261227-stance-gpt",
+  "gemini": "20261227-stance-gemini",
+  "muse": "20261227-stance-muse"
+ },
+ "asked_at": "2026-12-25T08:19+09:00",
+ "paths": {
+  "gpt": "core/agents/tasks/out/20261227-stance-gpt.gpt.json",
+  "gemini": "core/agents/tasks/out/20261227-stance-gemini.gemini.json",
+  "muse": "core/agents/muse/out/m-20261227-stance-muse.md"
+ }
+}
