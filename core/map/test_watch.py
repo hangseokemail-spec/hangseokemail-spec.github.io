@@ -113,6 +113,20 @@ def test_auto():   # 정해진 시각의 자동 저장과 게임 편지는 세�
     w.build(); assert w.watch()['missing'] == 0
 
 
+def test_mixed():   # 금융과 게임이 한 제목에 있는 편지(12/25 20:14에 거르기와 점검이 서로 달라 끝나지 않던 것)
+    import watch
+    assert F.FIN.pattern == watch.WORDS.pattern
+    t, f = '알림 — B가 하던 금융 일을 멈추고 두 게임부터 합니다', 'core/signal/hq/inbox/20261226-1400-x-알림.md'
+    w = World()
+    put(w.hub, f, L % t); commit(w.hub, '편지', 60)
+    assert any(x['what'] == t for x in w.build()) and w.watch()['missing'] == 0
+    w = World()   # 읽기 전에 닫혀 점검이 건네준 때
+    put(w.hub, f, L % t); commit(w.hub, '편지', 60)
+    os.remove(os.path.join(w.hub, f)); commit(w.hub, '편지 닫음', 58)
+    assert w.watch()['missing'] == 1
+    assert any(x['what'] == t for x in w.build()) and w.watch()['missing'] == 0
+
+
 if __name__ == '__main__':
     for k, f in list(globals().items()):
         if k.startswith('test_'):

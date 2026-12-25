@@ -128,7 +128,7 @@ def card_ai():
             ind.append(scout_fast.indicator(w))
         except Exception as e:  # noqa: BLE001
             ind.append({'id': w, 'name': nm + ' — 그림자', 'shadow': True, 'value': None, 'status': '자료 없음(그림자)', 'note': f'{type(e).__name__}'})
-    for w, nm in (('vix1d', 'VIX1D ÷ VIX'), ('hoodm', 'Robinhood 개인 신용잔액')):   # 12/18 빠른 트랙 편입(서버 회차) 그림자 줄(core/thesis/scout_fast2.py)
+    for w, nm in (('vix1d', 'VIX1D ÷ VIX'), ('hoodm', 'Robinhood 개인 신용잔액'), ('ergis', 'ERCOT 가스발전 연결계약')):   # 12/18 빠른 트랙 편입(서버 회차) 그림자 줄(core/thesis/scout_fast2.py)
         try:
             import scout_fast2
             ind.append(scout_fast2.indicator(w))
