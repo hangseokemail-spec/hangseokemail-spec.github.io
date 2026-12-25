@@ -18244,17 +18244,18 @@
   {
    "name": "brain-gate-backtest-1225",
    "lane": "slow",
+   "priority": 5,
    "own_clone": "long",
    "repo": "hangseokemail-spec.github.io",
    "where": "server",
-   "once": "2026-12-25T17:45",
-   "once_until": "2026-12-25T19:30",
+   "once": "2026-12-25T18:45",
+   "once_until": "2026-12-25T20:30",
    "nice": 15,
-   "mem_mb": 500,
-   "mem_src": "추정(밤 재생 90MB × 4 병렬 + 여유)",
-   "timeout_min": 32,
+   "mem_mb": 150,
+   "mem_src": "추정(밤 재생 90MB 하나씩 차례로 + 여유) — 18:40 병렬 500MB였을 때 작은 자리 배포 중엔 200MB 넘는 작업을 안 집어 줄에서 못 나옴",
+   "timeout_min": 55,
    "cmd": [
-    "mkdir -p core/b/results/2026-12-25 && export LEDGER_DIR=\"$RUNNER_TMP/ledger\" && for c in now days2 shadow1 nobasket; do timeout 26m python3 core/thesis/gate_backtest.py run --cfg $c --step 4 --out core/b/results/2026-12-25/brain-gate-$c.json > core/b/results/2026-12-25/brain-gate-$c.log 2>&1 & done; wait; python3 core/thesis/gate_backtest.py report core/b/results/2026-12-25/brain-gate-now.json core/b/results/2026-12-25/brain-gate-days2.json core/b/results/2026-12-25/brain-gate-shadow1.json core/b/results/2026-12-25/brain-gate-nobasket.json --md core/b/results/2026-12-25/brain-gate-backtest.md --json core/b/results/2026-12-25/brain-gate-backtest.json"
+    "mkdir -p core/b/results/2026-12-25 && export LEDGER_DIR=\"$RUNNER_TMP/ledger\" && for c in now days2 shadow1 nobasket; do timeout 12m python3 core/thesis/gate_backtest.py run --cfg $c --step 6 --out core/b/results/2026-12-25/brain-gate-$c.json > core/b/results/2026-12-25/brain-gate-$c.log 2>&1; done; python3 core/thesis/gate_backtest.py report core/b/results/2026-12-25/brain-gate-now.json core/b/results/2026-12-25/brain-gate-days2.json core/b/results/2026-12-25/brain-gate-shadow1.json core/b/results/2026-12-25/brain-gate-nobasket.json --md core/b/results/2026-12-25/brain-gate-backtest.md --json core/b/results/2026-12-25/brain-gate-backtest.json"
    ],
    "commit": {
     "paths": [
