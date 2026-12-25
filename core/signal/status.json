@@ -1,14 +1,7 @@
 {
  "about": "신호줄 감시(서버 signal-watch) 편지 상태 — core/signal/README.md",
- "updated": "2026-12-25T17:01:15+09:00",
+ "updated": "2026-12-25T17:08:32+09:00",
  "letters": {
-  "core/b/inbox/20261225-1240-금융-미래훑기-3.md": {
-   "app": "b",
-   "status": "deferred",
-   "at": "2026-12-25T12:33:51+09:00",
-   "not_before": "2026-12-25T12:34:51+09:00",
-   "note": "1분 간격"
-  },
   "core/b/inbox/20261225-1240-금융-미래훑기-2.md": {
    "app": "b",
    "status": "fired",
@@ -453,6 +446,11 @@
    "app": "design",
    "status": "no-route",
    "at": "2026-12-25T17:01:15+09:00"
+  },
+  "core/signal/a-takeover/inbox/20261225-1710-game-구구단-풍선-바로-만들기.md": {
+   "app": "a-takeover",
+   "status": "no-route",
+   "at": "2026-12-25T17:08:32+09:00"
   }
  }
 }
