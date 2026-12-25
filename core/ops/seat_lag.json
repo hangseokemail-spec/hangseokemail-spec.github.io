@@ -1,105 +1,99 @@
 {
- "at": "2026-12-26T02:10+09:00",
+ "at": "2026-12-26T02:21+09:00",
  "state": "고장",
  "warn_min": 30,
  "alarm_min": 45,
- "waiting": 23,
+ "waiting": 29,
  "late": [
   {
    "job": "pb-evo",
    "why": "after",
    "since": "2026-12-25T18:44+09:00",
-   "min": 446
+   "min": 457
   },
   {
    "job": "prices-doctor",
    "why": "queue",
    "since": "2026-12-25T19:41+09:00",
-   "min": 389
+   "min": 400
   },
   {
    "job": "etf-us-changes",
    "why": "after",
    "since": "2026-12-25T21:02+09:00",
-   "min": 307
+   "min": 318
   },
   {
    "job": "media-tmdb",
    "why": "watch",
    "since": "2026-12-25T21:28+09:00",
-   "min": 282
+   "min": 293
   },
   {
    "job": "backup-repos",
    "why": "queue",
    "since": "2026-12-25T21:48+09:00",
-   "min": 262
+   "min": 273
   },
   {
    "job": "chart-watch-auto",
    "why": "watch",
    "since": "2026-12-25T22:11+09:00",
-   "min": 239
+   "min": 250
   },
   {
    "job": "indicator-scout-collect",
    "why": "after",
    "since": "2026-12-25T22:27+09:00",
-   "min": 223
+   "min": 234
   },
   {
    "job": "late-fill-collect",
    "why": "after",
    "since": "2026-12-25T22:27+09:00",
-   "min": 223
+   "min": 234
   },
   {
    "job": "sec-boards",
    "why": "after",
    "since": "2026-12-25T22:45+09:00",
-   "min": 204
+   "min": 215
   },
   {
    "job": "wealth-co-need",
    "why": "watch",
    "since": "2026-12-25T23:25+09:00",
-   "min": 164
+   "min": 175
   },
   {
    "job": "core-orders",
    "why": "watch",
    "since": "2026-12-26T00:12+09:00",
-   "min": 118
+   "min": 129
   },
   {
    "job": "now",
    "why": "watch",
    "since": "2026-12-26T00:12+09:00",
-   "min": 118
+   "min": 129
   },
   {
    "job": "agents-sync",
    "why": "watch",
    "since": "2026-12-26T00:31+09:00",
-   "min": 98
+   "min": 109
   },
   {
    "job": "slate-replay",
    "why": "after",
    "since": "2026-12-26T01:30+09:00",
-   "min": 40
+   "min": 51
   },
   {
    "job": "report-lens",
    "why": "after",
    "since": "2026-12-26T01:32+09:00",
-   "min": 38
-  },
-  {
-   "job": "radar-briefs",
-   "why": "watch",
-   "since": "2026-12-26T01:38+09:00",
-   "min": 32
+   "min": 49
   }
  ],
  "letter_at": "2026-12-26T01:03+09:00"
