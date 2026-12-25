@@ -1,37 +1,30 @@
 {
- "at": "2026-12-25T13:30:05+09:00",
- "sha": "2f683845cad7",
+ "at": "2026-12-25T14:04:23+09:00",
+ "sha": "9b2da303894b",
  "by": "home-desktop-knu9eat",
  "apps": [
-  "brief",
   "map"
  ],
  "done": [
-  "map",
-  "brief"
+  "map"
  ],
  "rcs": {
   "map": [
    0,
    0
-  ],
-  "brief": [
-   9,
-   9
   ]
  },
- "ledger": "no-change",
- "deploy": "다른 PC가 배포 중",
- "ok": true,
+ "ledger": "ok",
+ "deploy": {
+  "at": "2026-12-25T14:07:38+09:00",
+  "by": "home-desktop-knu9eat",
+  "ok": true,
+  "sec": 126
+ },
  "lines": [
-  "map webkit: 끝 코드 0 · 32초",
-  "map chromium: 끝 코드 0 · 39초",
-  "map 적음: map 통과\nmap 새 판을 통과한 판으로 삼음",
-  "brief webkit: 360초 넘어 끊음 — 한 번 더",
-  "brief chromium: 360초 넘어 끊음 — 한 번 더",
-  "brief webkit: 360초 넘어 끊음 — 포기",
-  "brief chromium: 360초 넘어 끊음 — 포기",
-  "brief 적음: "
+  "map webkit: 끝 코드 0 · 11초",
+  "map chromium: 끝 코드 0 · 14초",
+  "map 적음: map 통과\nmap 새 판을 통과한 판으로 삼음"
  ],
- "log_tail": "stTimeout (node:_http_client:1153:9)\n    at TLSSocket.wrapper (node:events:639:12)\n    at TLSSocket.emit (node:events:526:24)\n    at Socket._onTimeout (node:net:886:8)\n    at Timeout.onStreamTimeout (node:internal/stream_base_commons:242:10)\n    at listOnTimeout (node:internal/timers:687:11)\n    at process.processTimers (node:internal/timers:618:7)\nError: read ECONNRESET\n    at TLSWrap.onStreamRead (node:internal/stream_base_commons:221:20) {\n  errno: -4077,\n  code: 'ECONNRESET',\n  syscall: 'read'\n}\nError: Request to https://storage.googleapis.com/chrome-for-testing-public/153.0.8010.12/win64/chrome-win64.zip timed out after 600000ms\n    at ClientRequest.<anonymous> (C:\\Users\\user\\seoks-hq\\pw\\node_modules\\playwright-core\\lib\\coreBundle.js:8793:15)\n    at ClientRequest.wrapper (node:events:639:12)\n    at ClientRequest.emit (node:events:514:20)\n    at TLSSocket.emitRequestTimeout (node:_http_client:1153:9)\n    at TLSSocket.wrapper (node:events:639:12)\n    at TLSSocket.emit (node:events:526:24)\n    at Socket._onTimeout (node:net:886:8)\n    at Timeout.onStreamTimeout (node:internal/stream_base_commons:242:10)\n    at listOnTimeout (node:internal/timers:687:11)\n    at process.processTimers (node:internal/timers:618:7)\n테스트용 크롬을 못 받아 깔린 크롬(channel chrome)으로 검사\nmap webkit: 끝 코드 0 · 32초\nmap chromium: 끝 코드 0 · 39초\nmap 적음: map 통과\nmap 새 판을 통과한 판으로 삼음\nbrief webkit: 360초 넘어 끊음 — 한 번 더\nbrief chromium: 360초 넘어 끊음 — 한 번 더\nbrief webkit: 360초 넘어 끊음 — 포기\nbrief chromium: 360초 넘어 끊음 — 포기\nbrief 적음: "
+ "log_tail": ""
 }
