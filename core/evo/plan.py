@@ -267,7 +267,7 @@ def one(app, c, S, book, spans, track, wait, hub, ledger, pub, prv, today, shut,
         cands, nxt = cands + x, nxt + n
     elif app == 'regime':
         cands += regime(hub)
-        cands += [{'name': x['name'], 'state': '과거 시험을 모두 통과, 실전에 넣을 차례', 'new': True, 'done': 0, 'need': 10, 'say': '아직 결과 없음'} for x in book.values() if x['track'] == 'regime' and (x.get('final') or {}).get('ok')]
+        cands += [{'name': x['name'], 'state': '실전에서 겨루는 중', 'new': True, 'done': 0, 'need': 10, 'say': '아직 결과 없음'} for x in book.values() if x['track'] == 'regime' and (x.get('final') or {}).get('rule') and x['final'].get('ok') and x['name'] not in {h['name'] for h in cands}]      # arena.scouts()가 이 장부에서 바로 읽는다
     elif app == 'pb':
         cands = cands[:1] + pbrank(hub, today, shut) + cands[1:]
     elif app == 'future':

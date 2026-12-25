@@ -36,6 +36,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 sys.path.insert(0, os.path.join(HERE, '..', 'data'))
 import wbase as B  # noqa: E402
+import acct_signs as SG  # noqa: E402
 import book as BK  # noqa: E402
 import duel as D  # noqa: E402
 import prices as PR  # noqa: E402
@@ -310,7 +311,7 @@ def shape(j):
     t = j.get('target')
     if not isinstance(t, list) or not t or not all(isinstance(x, dict) and isinstance(x.get('ticker'), str) and x['ticker'].strip() and num(x.get('pct')) for x in t):
         return ['비중(target)이 비었거나 모양이 다름']
-    want = {'stocks': list, 'council': list, 'split': list, 'alt': list, 'cause': dict, 'fit': dict, 'wrong_before': dict, 'buy_day': str, 'cash_why': str, 'cash_kind': str, 'rest_on': str, 'review': dict, 'pitch': dict, 'review_after': dict}
+    want = {'stocks': list, 'council': list, 'heard': list, 'split': list, 'alt': list, 'cause': dict, 'fit': dict, 'wrong_before': dict, 'buy_day': str, 'cash_why': str, 'cash_kind': str, 'rest_on': str, 'review': dict, 'pitch': dict, 'review_after': dict}
     return [f'{k} 칸의 모양이 다름' for k, ty in want.items() if j.get(k) is not None and not isinstance(j[k], ty)]
 
 
@@ -821,7 +822,7 @@ def newest(L, a, after=''):
     return None
 
 
-SAME = ('target', 'cause', 'split', 'fit', 'cash_why', 'cash_kind', 'rest_on', 'wrong_before', 'alt', 'buy_day', 'judge', 'council', 'chair', 'confidence', 'why_all', 'review', 'pitch', 'review_after')      # 회의 뼈대와 판단 파일이 같아야 하는 칸
+SAME = ('target', 'cause', 'split', 'fit', 'cash_why', 'cash_kind', 'rest_on', 'wrong_before', 'alt', 'buy_day', 'judge', 'council', 'chair', 'confidence', 'why_all', 'review', 'pitch', 'review_after', 'heard')      # 회의 뼈대와 판단 파일이 같아야 하는 칸
 
 
 def source_errors(L, a, jid, j, log, opened, kind='us', now=None):
@@ -997,6 +998,18 @@ def risk_off(ma):
         elif on and all(v[0] > v[2] for v in (a, b)):
             on = False
             out.append((d, False))
+    return out
+
+
+def under200(ma):
+    """S&P 500 종가가 이틀 연속 200일선 아래로 마감한 날과 다시 이틀 연속 위로 마감한 날 [(날짜, 아래인가)]. 이틀 사이에 거래일이 빠졌으면 이어진 것으로 보지 않는다."""
+    d, on, out = sorted(ma), False, []
+    for x, y in zip(d, d[1:]):
+        if between(x, y, 'US') != 1:
+            continue
+        if not on and all(ma[z][0] < ma[z][2] for z in (x, y)) or on and all(ma[z][0] > ma[z][2] for z in (x, y)):
+            on = not on
+            out.append((y, on))
     return out
 
 
@@ -1713,6 +1726,8 @@ def build(L, hub, now=None, fetch=True, bars=None, ctx=None, halt='', inside=Non
     can = full(inside) if inside is not None else sp500() if any(r['market'] == 'US' for r in safe) else set()
     lined = good(pj(L, 'queue.json'), {}).get('items') or {}
     etfs = kr_etfs(hub) if any(r['market'] == 'KR' for r in safe) else {}
+    talk = B.load(os.path.join(hub, 'core', 'share', 'board.json'))
+    talk = talk if isinstance(talk, dict) else {}
     fresh = {}
     for k, e in lined.items():
         if e.get('when') == 'now' and (e.get('state') == '대기' or lost_meet(L, e)):
@@ -1726,6 +1741,7 @@ def build(L, hub, now=None, fetch=True, bars=None, ctx=None, halt='', inside=Non
         was = {x['id']: judged(L, x) for x in mine}
         j0 = was[r['id']] if r else None
         j, w = j0 or {}, weights(r, ctx['alts']) if r else None
+        g = gap(L, a, r, w, ctx, now)
         here = [m for m in opened if a in (m.get('accounts') or [])]
         ch = [{'at': x['logged'], 'kind': x['cause'].get('kind'), 'cause': {k: x['cause'].get(k) or '' for k in ('line', 'num', 'src')}, 'result': '바꿈', 'status': '반영함', 'means': x['cause'].get('means') or '',
                'moves': moves(q, x, nm, ctx['alts']), 'why': (was[x['id']] or {}).get('headline') or '', 'split': (was[x['id']] or {}).get('split') or []} for q, x in zip([None] + mine, mine)]
@@ -1754,6 +1770,7 @@ def build(L, hub, now=None, fetch=True, bars=None, ctx=None, halt='', inside=Non
                 since = since.isoformat(timespec='seconds') if state == '추천' else None
                 order = d if state == '추천' else None
             y = why_of(j)
+            loud = SG.tone([(x['t'], x['now'], x['rec']) for x in g['rows'] if x['t'] != CASH], talk, ctx['expect']['US']) if r['market'] == 'US' and w else {}
             pct = {x['t']: (w or {}).get(x['t'], x['w'] / 100) * 100 for x in r['rows']}
             if r.get('alt') and ctx['alts'].get(r['id'], {}).get('hit'):
                 pct = shares(own, r['alt'][0]['k'])
@@ -1762,11 +1779,10 @@ def build(L, hub, now=None, fetch=True, bars=None, ctx=None, halt='', inside=Non
             days = [x for x in watch(L, hub, r, j, ctx, now) if x['date'] and x['kind'] == '실적']
             alt = [{**x, 'state': '기다림' if w is None else '걸림' if ctx['alts'][r['id']]['hit'] else '안 걸림', 'rows': [{'t': t, 'w': y} for t, y in shares(own, x['k']).items()]} for x in r.get('alt') or []]
             rec = {'state': state, 'stop': state != '추천', 'stop_why': stop_why, 'since': since, 'id': r['id'], 'jid': r['jid'], 'at': r['logged'], 'date': r['logged'][:10], 'buy_day': r['buy_day'], 'order_day': order, 'order_close': close_at(order, r['market']).isoformat(timespec='seconds') if order else None, 'conf': j.get('confidence'), 'headline': j.get('headline') or '', 'pitch': j.get('pitch'),
-                   'fit': j.get('fit') or {'ok': '모름', 'line': ''}, 'rows': rows, 'cash': pct[CASH], 'tentative': w is None, 'why': {'tickers': y, 'all': j.get('why_all') or []}, 'split': j.get('split') or [],
+                   'fit': j.get('fit') or {'ok': '모름', 'line': ''}, 'rows': rows, 'tone': loud, 'cash': pct[CASH], 'tentative': w is None, 'why': {'tickers': y, 'all': j.get('why_all') or []}, 'split': j.get('split') or [], 'heard': j.get('heard') or [],
                    'unasked': [x.get('label') or x['k'] for x in p.get('items') or [] if x.get('k') in MUST and not x.get('asked')] + [k for k in NEED + (() if p['kind'] == 'us' else ('scope',)) if k not in {x.get('k') for x in p.get('items') or []}], 'alt': alt, 'next': {'date': days[0]['date'], 'what': days[0]['what']} if days else None}
         jid = r['jid'] if r else (sorted(glob.glob(os.path.join(L, 'wealth', 'judgments', a, '*.json'))) or [''])[-1].replace(os.path.join(L, 'wealth', 'judgments', ''), '')
         day = re.search(r'/(\d{4})(\d\d)(\d\d)', jid)      # 모든 탭이 함께 읽을 판단 한 건 — 추천이 있으면 추천이 된 판단, 없으면 가장 새 판단
-        g = gap(L, a, r, w, ctx, now)
         fp = held_now(L, a)[0]
         done = all_bought(r, w, g, fp, bought_before.get(a), now) and rec['state'] == '추천'
         kept_done = done or bool(r and fp) and bought_before.get(a) == (r['id'], fp)

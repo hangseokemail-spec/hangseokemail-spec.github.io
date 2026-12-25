@@ -5,10 +5,12 @@
 
 | 무엇 | 언제 회의 | 왜 |
 |---|---|---|
-| 석스 콜과 타점이 함께 나빠짐 | 두 거래일 자료에서 이어지면 바로 | 하루 가격으로 답을 뒤집지 않으려고. 석스 콜은 저울과 타점을 합친 답이라 값과 흐름이 함께 나빠진 때다 |
+| 석스 콜이 '사지 마세요'로 바뀜. 그동안 주가는 오르지 않음 | 두 거래일 자료에서 이어지면 바로 | 석스 콜의 '사지 마세요'는 실적과 값이 기준에 못 미칠 때만 나온다. 주가가 오르지 않았는데 나빠졌으면 비싸져서가 아니라 회사 쪽을 보는 눈이 달라진 것이다 |
+| 석스 콜이 '사지 마세요'로 바뀜. 그동안 주가가 오름 | 두 거래일 이어지면 토요일 | 주가가 올라 비싸진 것일 수 있어 급하지 않음 |
 | 앱의 계산법이 바뀌어 달라진 답 | 열지 않음 | 회사 사정이 바뀐 것이 아님(core/share/moves.json의 rule) |
-| 저울만 나빠짐 | 두 거래일 이어지면 토요일 | 주가가 올라 비싸진 때가 많음 |
-| 타점·차트만 바뀜 | 회의를 열지 않음(자료로만) | 12/23~12/25 사흘에 650번 바뀜 |
+| 펀더멘털 저울이 나빠짐(석스 콜이 다루지 않는 회사) | 위와 같음 | 석스 콜이 다루는 회사는 두 답이 같이 움직이므로 한 번만 셈 |
+| 타점·차트가 바뀜 | 회의를 열지 않음 | 12/25 석스님 "타점을 보고 신호로 삼긴 애매함". 이미 나온 추천을 얼마나 강하게 말할지에만 씀(tone) |
+| S&P 500이 이틀 연속 200일선 아래에서 마감 | 바로. 회의가 답할 때까지 매수 안내가 멈춤 | 석코노미의 '새 매수 멈춤' 기준. 파는 신호가 아니다. 다시 이틀 연속 위에서 마감하기 전에는 또 열지 않음(acct_watch.py의 signals) |
 | 큰 소식(확인·보도) | 바로. 같은 회사의 글 소식으로 이레에 두 번까지, 그다음은 토요일 | AI가 읽고 크기를 가린 것만(장부 share/news.json) |
 | 큰 소식(소문, 두 번째 확인 전) | 토요일 | 확인되면 다시 줄에 서고 바로 |
 | 앞서 전한 소식이 취소됨 | 그 소식으로 회의를 세웠으면 같은 빠르기로 다시 | 옛 소식으로 정한 답이 남지 않게 |
@@ -27,6 +29,8 @@ SAME_D, SAME_N = 7, 2      # 같은 회사의 큰 소식으로 이만큼(일) �
 NEWS_H = 26          # 글 소식 파일이 이보다 묵으면 못 읽은 것
 CALL_D = 4           # 실적 신호와 레이더의 콜 날짜가 이만큼(일) 안이면 같은 발표
 QUIET_MIN = 20       # 보유를 고친 지 이만큼(분) 지나야 회의를 엶. 여러 종목을 이어서 넣으실 때 한 번만 열리게
+TONE = {'매수': {'up': ('강하게', '차트도 사기 좋은 자리입니다.'), 'mid': ('보통', '차트는 아직 사기 좋은 자리를 기다리고 있습니다.'), 'down': ('조심스럽게', '차트로는 위험 구간이라 산 뒤에 더 내릴 수 있습니다. 사는 이유는 회사 쪽에 있습니다.')},
+        '매도': {'down': ('강하게', '차트로도 위험 구간입니다.'), 'mid': ('보통', '차트는 아직 방향을 정하지 못했습니다.'), 'up': ('조심스럽게', '차트는 아직 좋습니다. 파는 이유는 회사 쪽에 있습니다.')}}
 NEAR = 3.0           # 추천 비중과 이만큼(%p) 안이면 같은 것으로 봄
 
 
@@ -60,41 +64,53 @@ def ruled(moves):
     return {k for k, m in last.items() if m.get('rule')}
 
 
-def apps(q, a, names, board, now, put, say, nm, rule=frozenset(), rid='', cut='', step=None):
-    """앱의 답. 함께 보는 앱들의 자료의 날(asof)이 같고, 바로 다음 거래일로 이어진 것만 센다. step(티커, 날) = 그날 뒤 첫 거래일.
+def apps(q, a, names, board, now, put, say, nm, rule=frozenset(), rid='', cut='', step=None, close=None):
+    """앱의 답. 자료의 날(asof)이 바로 다음 거래일로 이어진 것만 센다. step(티커, 날) = 그날 뒤 첫 거래일, close(티커, 날) = 그날의 종가 또는 None.
     기준은 추천(rid)마다 새로 잡는다. 회의가 본 자료(cut 날까지)에서 이미 나빴던 답은 기준이고, 처음 봤을 때 나빴어도 자료가 그 뒤 날짜면 새로 나빠진 것으로 센다.
-    이번에 달라진 앱의 답이 모두 계산법 때문(rule)이면 회의를 열지 않고 새 기준으로 삼는다."""
+    달라진 답이 계산법 때문(rule)이면 회의를 열지 않고 새 기준으로 삼는다. 타점은 보지 않는다(12/25 석스님)."""
     asof = {k: v.get('asof') for k, v in (board.get('apps') or {}).items() if isinstance(v, dict)}
     at = {(n.get('app'), n.get('on')): n for n in board.get('notes') or [] if isinstance(n, dict)}
     for t in sorted(names):
-        for key, who in {'down': ('pb', 'ta'), 'value': ('fund',)}.items():
-            got = [at.get((w, t)) for w in who]
-            if not all(n and n.get('d') in ('up', 'mid', 'down') for n in got) or not all(asof.get(w) for w in who):      # 못 읽은 답은 바뀐 것으로 치지 않음
+        for key, w in {'call': 'pb', 'value': 'fund'}.items():
+            n, day, k = at.get((w, t)), asof.get(w), f'{a}|seen:{key}:{t}'
+            if not n or n.get('d') not in ('up', 'mid', 'down') or not day or key == 'value' and (('pb', t) in at or f'{a}|seen:call:{t}' in q):      # 못 읽은 답은 바뀐 것으로 치지 않음. 석스 콜이 다루는 회사의 저울은 따로 세지 않음(오늘만 빠진 때도)
                 continue
-            if len({asof[w] for w in who}) > 1:      # 한 앱이 아직 앞날 자료면 같은 날이 될 때까지 기다림
-                continue
-            day, on, k = asof[who[0]], all(n['d'] == 'down' for n in got), f'{a}|seen:{key}:{t}'
-            m = q.get(k)
+            on, m = n['d'] == 'down', q.get(k)
             if not m or m['val'].get('rid') != rid:
                 new = on and day > cut
-                m = _memo(q, k, {'rid': rid, 'on': on and not new, 'was': [None] * len(who) if new else [n['d'] for n in got], 'last': '', 'days': 0, 'n': (m or {'val': {}})['val'].get('n', 0)}, now)
+                m = _memo(q, k, {'rid': rid, 'on': on and not new, 'last': '', 'days': 0, 'from': cut if new else day, 'n': (m or {'val': {}})['val'].get('n', 0)}, now)
             v = m['val']
-            if not isinstance(v['last'], str):      # 옛 모양(앱마다의 날 목록)
-                v.update(last='', days=0)
             if on == v['on']:
-                v.update(days=0, last='', was=[n['d'] for n in got])
+                if day >= v['from']:
+                    v.update(days=0, last='', **{'from': day})
                 continue
-            if v['last'] and day <= v['last']:      # 아직 새 날의 자료가 아님
+            if v['last'] and day <= v['last'] or day <= v['from']:      # 아직 새 날의 자료가 아님
                 continue
             v.update(days=v['days'] + 1 if v['last'] and step(t, v['last']) == day else 1, last=day)
             if v['days'] < SETTLE_DAYS:
                 continue
-            turned = [w for w, x, n in zip(who, v['was'], got) if x != n['d']]
-            v.update(on=on, days=0, last='', was=[n['d'] for n in got])
-            if on and not (turned and all((w, t) in rule for w in turned)):
+            was, is_ = (close(t, d) if close else None for d in (v['from'], day))
+            v.update(on=on, days=0, last='', **{'from': day})
+            if on and (w, t) not in rule:
                 v['n'] += 1
-                line = f"{nm.get(t, t)}: " + ('석스 콜과 타점의 답이 함께 나빠져 두 거래일째 이어집니다.' if key == 'down' else '펀더멘털 저울이 지금 값이 비싸다고 답을 바꿨습니다.')
-                put(q, a, f'app-{key}:{t}', 'now' if key == 'down' else 'week', v['n'], say('바꿀 신호', line, ' · '.join(str(n.get('k')) for n in got), t=t), now)
+                rose = bool(was and is_ and is_ > was)      # 주가를 모르면 비싸진 것이라고 짐작하지 않고 바로 봄
+                line = f"{nm.get(t, t)}: " + ("석스 콜이 '사지 마세요'로 바뀌어 두 거래일째 이어집니다. " if key == 'call' else "펀더멘털 저울이 '사지 마세요'로 바뀌어 두 거래일째 이어집니다. ") \
+                    + ('그동안 주가가 올라 비싸진 것일 수 있습니다.' if rose else '그동안 주가는 오르지 않아 회사 쪽에서 달라진 것을 확인합니다.' if was and is_ else '무엇이 달라졌는지 확인합니다.')
+                put(q, a, f'app-{key}:{t}', 'week' if rose else 'now', v['n'], say('바꿀 신호', line, str(n.get('k')), t=t), now)
+
+
+def tone(rows, board, expect):
+    """이미 정한 추천을 얼마나 강하게 말할지(12/25 석스님: "타점은 매수 매도 추천의 얘기 강도를 조절할 때 정도"). rows = [(티커, 지금 비중 또는 None, 추천 비중)] → {티커: {side, lv, line}}.
+    말의 세기만 바꾼다. 종목·비중·사는 날·회의에는 쓰지 않는다. 타점이 없거나 expect(끝난 마지막 거래일)의 것이 아니면 세기를 말하지 않는다."""
+    if ((board.get('apps') or {}).get('ta') or {}).get('asof') != expect:
+        return {}
+    at, out = {n.get('on'): n.get('d') for n in board.get('notes') or [] if isinstance(n, dict) and n.get('app') == 'ta'}, {}
+    for t, now_, rec in rows:
+        d, side = at.get(t), '매수' if rec and (now_ or 0) < rec - NEAR else '매도' if now_ and now_ > (rec or 0) + NEAR else None
+        if side and d in TONE[side]:
+            lv, line = TONE[side][d]
+            out[t] = {'side': side, 'lv': lv, 'line': line}
+    return out
 
 
 def radar(q, a, names, board, cut, now, put, say, nm):

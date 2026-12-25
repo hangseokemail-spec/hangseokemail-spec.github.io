@@ -1987,7 +1987,8 @@ def _tick(lane, guard):
         return   # 큰 자리가 무거운 작업을 돌리는 중 — 둘째 자리는 쉼
     # 정시 창에는 이 안에서 작업을 바로 돌리기도 한다(fast_once) — 그 작업 한도만큼(50초 안에 두 번까지) 더
     guard.phase('빠른 감시', PHASE_S + 2 * sum(job_limit(j) for j in jobs.values() if runnable(j) and j.get('fast_watch')))
-    fast_loop(jobs, 'light' if light else 'big')  # 정시 창이면 30초 감시(창 밖이면 바로 지나감)
+    if not second:
+        fast_loop(jobs, 'light' if light else 'big')  # 정시 창이면 30초 감시(창 밖이면 바로 지나감)
     glk = Lock(lane if light else 'server')
     if not glk.ok:
         return  # 이 자리에서 다른 작업이 도는 중 — 다음 1분에 다시
