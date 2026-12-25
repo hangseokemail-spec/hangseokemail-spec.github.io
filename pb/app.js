@@ -139,7 +139,7 @@ const valueFig = (el, t, r, e) => {
     if (!el.isConnected) return; const q = J[k], x = v => v >= 100 ? Math.round(v) : v.toFixed(1);
     if (!q) throw 0;
     $('.bn', el).innerHTML = `<b>${N} 밴드</b> 지금 ${q.now ? x(q.now) + '배' : '적자'}${q.med ? `, 과거 가운데 값 ${x(q.med)}배` : ''}`;
-    const box = $('.bd', el), svg = $('svg', box); watch(box, () => { if (box.clientWidth > 120 && box.clientHeight > 70) Band.draw(svg, box.clientWidth, box.clientHeight, J, k) });
+    const box = $('.bd', el), svg = $('svg', box); watch(box, () => { const ok = box.clientWidth > 120 && box.clientHeight > 70; svg.style.display = ok ? '' : 'none'; if (ok) Band.draw(svg, box.clientWidth, box.clientHeight, J, k) });   // 자리가 줄면 앞서 크게 그린 그림이 글 위로 넘치지 않게 지운다
   }).catch(() => { if (el.isConnected) $('.bn', el).textContent = `${N} 기록이 짧거나 적자라 밴드를 그리지 못합니다` });
 };
 /* 회사 화면의 세 단계(12/24 석스님 "전달하려는 메시지가 있고, 받아들일 수 있게 풀어 주고, 믿을 수 있게 논리를 제공하고"):
