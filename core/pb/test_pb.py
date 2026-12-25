@@ -1091,6 +1091,7 @@ class ScreenFiles(unittest.TestCase):
         self.assertGreaterEqual(len(d['market']['chart']), 100)
         self.assertTrue({'entry', 'low', 'forecast', 'cos'} <= set(d['rec']))
         self.assertNotRegex(extra.basis('PER 15배(지난 4분기, 2026년 9월)'), '2026')
+        self.assertFalse({r['t'] for r in d['fresh']} & {r['t'] for r in b['rows']}, '점수 없는 새 회사는 순위에 없다')
 
     def test_worse_future_never_earns_more(self):
         import future

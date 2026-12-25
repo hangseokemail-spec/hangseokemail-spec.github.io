@@ -55,7 +55,8 @@ def build(hub=HUB):
         rows[t] = x
     if len(rows) < .9 * len(board['rows']):
         raise ValueError(f'근거를 모은 회사가 {len(rows)}곳뿐입니다(점수판 {len(board["rows"])}곳)')
-    return dict(schema='pb.extra/1', asof=board['asof'], market=market(hub, ta['risk']['base']), rec=fund.get('rec') or fund['proof'], rows=rows)
+    return dict(schema='pb.extra/1', asof=board['asof'], market=market(hub, ta['risk']['base']), rec=fund.get('rec') or fund['proof'],
+                fresh=[{k: r[k] for k in ('t', 'n', 'e') if r.get(k)} for r in fund.get('fresh') or [] if r['t'] not in listed], rows=rows)   # fresh: 점수 없이 펀더멘털 화면만 있는 새 회사
 
 
 def main():
