@@ -155,11 +155,12 @@ def top100(hub, ledger):
     if not d or not d.get('data') or not names:
         return None
     fund = load(hub, 'fund/index.json') or {}
-    old, day = d['at'][:10], max(d['at'][:10], str(fund.get('price_d') or '')[:10])          # 의견과 주가 가운데 나중 날짜로 적는다
+    inside = load(hub, 'core/data/fh_insider.json') or {}
+    old, day = d['at'][:10], max(d['at'][:10], str(fund.get('price_d') or '')[:10], str(inside.get('at') or '')[:10])          # 의견, 주가, 내부자 거래 가운데 가장 나중 날짜로 적는다
     if (dt.date.fromisoformat(day) - dt.date.fromisoformat(old)).days > 9:                   # 주가만 새것이고 의견이 묵었으면 적지 않는다
         return None
     px = {r['t']: r.get('price') for r in fund.get('rows') or []}
-    deal, mem, rows = (load(hub, 'core/data/fh_insider.json') or {}).get('data') or {}, memory(hub, day), []
+    deal, mem, rows = inside.get('data') or {}, memory(hub, day), []
     score = lambda v: (v['buy'] - v['sell']) / v['n']  # noqa: E731
     for t, x in sorted(d['data'].items()):
         a, top, i = x.get('all') or {}, x.get('top') or {}, deal.get(t) or {}
