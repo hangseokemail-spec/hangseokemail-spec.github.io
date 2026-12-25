@@ -280,13 +280,16 @@ async function show(el, e, o) { // o = {date, active, head, ev, ift, fby, earnN,
     // 덜 급한 풀이(.opt)는 숨긴 채로 잰다 — 풀이는 들어갈 때만 보이고, 글씨 크기는 본문(제목·갈림)으로 정한다
     if (EV.length > 1) { for (let i = 0; i < EV.length && f > 14; i++) { fill(i); side.querySelectorAll('.opt').forEach(x => x.hidden = true); while (f > 14) { side.style.setProperty('--fs', f + 'px'); if (side.scrollHeight <= side.clientHeight + 1) break; f -= .5; } } fill(pick); }
     sz = {k, f}; return f; };
-  const paint = ask(() => { if (el.classList.contains('on')) { const hh = el.querySelector('.nf-h'); hh.style.fontSize = ''; if (innerWidth >= 1100) { for (let f = 33; f > 22 && hh.scrollWidth > hh.clientWidth + 1; f--) hh.style.fontSize = f - 1 + 'px'; const f = sideSize(); fit(side, f, f); fit(el.querySelector('.nf-key ol'), 17.5); const c = el.querySelector('.nf-con'); if (c) fit(c, 16); } } });
+  // 글을 넣고 재는 일이 칸 높이를 바꾸고, 바뀐 높이가 다시 재기를 부르면 화면이 끝없이 오르내린다(12/25 석스님 "혼자 막 움직여").
+  // 그래서 창 크기, 글꼴, 고른 일정이 바뀐 때에만 다시 맞춘다
+  let fontN = 0, fitKey = '';
+  const paint = ask(() => { if (el.classList.contains('on')) { const fk = [innerWidth, innerHeight, pick, fontN].join(); if (fk === fitKey) return; fitKey = fk; sz.k = ''; const hh = el.querySelector('.nf-h'); hh.style.fontSize = ''; if (innerWidth >= 1100) { for (let f = 33; f > 22 && hh.scrollWidth > hh.clientWidth + 1; f--) hh.style.fontSize = f - 1 + 'px'; const f = sideSize(); fit(side, f, f); fit(el.querySelector('.nf-key ol'), 17.5); const c = el.querySelector('.nf-con'); if (c) fit(c, 16); } } });
   const go = i => { pick = i; el.querySelectorAll('.nf-ev button').forEach((b, k) => b.setAttribute('aria-pressed', k === i)); fill(i); if (main) { plot(main, mainChart(px, G, EV, i)); } paint(); };
   go(pick); if (mv) plot(el.querySelector('.nf-bar'), bars(mv.rows, {name: 118}));
   el.querySelector('.nf-main').addEventListener('click', ev => { const b = ev.target.closest('[data-e]'); if (b) return go(+b.dataset.e); if (ev.target.closest('.nf-ch')) taOpen(asof); });
   const tb = el.querySelector('[data-ta]'); if (tb) tb.onclick = () => taOpen(asof);
   if (ST) ST.ros.forEach(x => x.disconnect()); ST = {ro: new ResizeObserver(paint)}; ST.ros = [ST.ro]; ST.ro.observe(side); ST.ro.observe(el.querySelector('.nf-key'));
-  if (document.fonts && document.fonts.ready) document.fonts.ready.then(paint);
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { fontN++; paint(); });
   el.querySelectorAll('.nf-key,.nf-con').forEach(x => glue(x));
   const cv = el.querySelector('.nf-cal'); if (cv) { const b = el.querySelector('[data-cal]'), shut = () => { cv.hidden = true; document.documentElement.classList.remove('hx-lock'); b.focus({preventScroll: true}); };
     b.onclick = () => { cv.hidden = false; document.documentElement.classList.add('hx-lock'); cv.querySelector('.bx').focus({preventScroll: true}); }; cv.querySelector('.x').onclick = shut; cv.onclick = ev => { if (ev.target === cv) shut(); }; cv.onkeydown = ev => { if (ev.key === 'Escape') { ev.preventDefault(); shut(); } }; glue(cv); }
