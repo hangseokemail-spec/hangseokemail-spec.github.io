@@ -402,3 +402,5 @@
 {"rel": "core/signal/hq/inbox/20261225-1505-b-결과.md", "at": "2026-12-25T19:13:46+09:00", "app": "hq", "status": "fired", "http": 200}
 {"rel": "core/signal/hq/inbox/20261225-1726-b-결과.md", "at": "2026-12-25T19:13:46+09:00", "app": "hq", "status": "fired", "http": 200}
 {"rel": "core/signal/hq/inbox/20261225-1744-b-결과.md", "at": "2026-12-25T19:13:46+09:00", "app": "hq", "status": "fired", "http": 200}
+{"rel": "core/b/inbox/20261225-1436-a-takeover-금융순환-남은빈곳.md", "at": "2026-12-25T19:32:39+09:00", "app": "b", "status": "fired", "http": 200}
+{"rel": "core/b/inbox/20261225-1632-신선도-큰자리-밀린작업-진단.md", "at": "2026-12-25T19:32:39+09:00", "app": "b", "status": "fired", "http": 200}
