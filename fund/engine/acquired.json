@@ -17,7 +17,7 @@
   "src": "https://www.sec.gov/Archives/edgar/data/0001418135/000141813526000064/ex991-keurigdrpepperreport.htm"
  },
  "GPN": {
-  "date": "2026-01-12",
+  "date": "2026-01-09",
   "what": "월드페이",
   "end": "2026-09-30",
   "organic": 0.045,
@@ -25,7 +25,7 @@
   "src": "https://www.sec.gov/Archives/edgar/data/0001123360/000112336026000091/exhibit99120260930.htm"
  },
  "PH": {
-  "date": "2026-07-31",
+  "date": "2026-08-13",
   "what": "필트레이션 그룹",
   "end": "2026-09-30",
   "organic": 0.115,
@@ -41,7 +41,7 @@
   "src": "https://www.sec.gov/Archives/edgar/data/0000063754/000006375426000326/mkcreportssolidthirdquar.htm"
  },
  "APH": {
-  "date": "2026-01-31",
+  "date": "2026-01-09",
   "what": "컴스코프 케이블 사업",
   "end": "2026-09-30",
   "organic": 0.37,
@@ -49,7 +49,7 @@
   "src": "https://finviz.com/news/409950/amphenol-reports-record-third-quarter-2026-results-and-announces-dividend-increase-and-new-stock-repurchase-program"
  },
  "ETN": {
-  "date": "2026-03-31",
+  "date": "2026-03-12",
   "what": "보이드 서멀",
   "end": "2026-09-30",
   "organic": 0.19,
@@ -60,9 +60,10 @@
   "date": "2026-01-30",
   "what": "LS 파워 발전소",
   "end": "2026-09-30",
-  "organic": 0.115,
+  "organic": 0.125,
   "miss": 0.03,
-  "src": "https://sec-api.io/insights/nrg-energy-nrg-q3-2026-earnings-sec-filing-analysis-2-01bn-adjusted-ebitda-4bn-ls-power-asset-sale-and-first-2027-guidance"
+  "src": "https://www.sec.gov/Archives/edgar/data/1013871/000101387126000025/R56.htm",
+  "note": "두 회사를 처음부터 합친 3분기 매출 기준"
  },
  "CPAY": {
   "date": "2025-10-31",
@@ -73,7 +74,7 @@
   "src": "https://www.sec.gov/Archives/edgar/data/0001175454/000117545426000054/ex991q3_2026.htm"
  },
  "HUBB": {
-  "date": "2026-06-30",
+  "date": "2026-06-09",
   "what": "NSI 인더스트리스 등",
   "end": "2026-09-30",
   "organic": 0.113,
@@ -108,9 +109,13 @@
   "src": "https://finviz.com/news/415940/amcor-reports-solid-results-for-quarter-ended-september-30-2026"
  },
  "AME": {
-  "date": "2026-08-31",
+  "date": "2026-08-26",
   "what": "인디코 계측 사업",
-  "src": "https://www.sec.gov/Archives/edgar/data/0001037868/000103786826000196/ame-20260930.htm"
+  "src": "https://www.sec.gov/Archives/edgar/data/0001037868/000103786826000196/ame-20260930.htm",
+  "end": "2026-09-30",
+  "organic": 0.1,
+  "miss": 0.11,
+  "note": "miss는 10-Q의 견줌(연초에 샀다면 9개월 매출이 약 11% 더 많음)에서 셈"
  },
  "AJG": {
   "date": "2025-08-18",
@@ -119,10 +124,29 @@
  },
  "WAT": {
   "date": "2026-02-09",
-  "what": "BD의 진단·생명과학 사업"
+  "what": "BD의 진단·생명과학 사업",
+  "end": "2026-10-03",
+  "organic": 0.1,
+  "miss": 0.2,
+  "note": "환율 영향을 뺀 유기 성장. miss는 3분기에 붙은 매출 8.96억 달러를 한 해로 늘려 셈",
+  "src": "https://www.sec.gov/Archives/edgar/data/0001000697/000119312526444400/d22941dex991.htm"
  },
  "DVN": {
-  "date": "2026-05-31",
-  "what": "코테라"
+  "date": "2026-05-07",
+  "what": "코테라",
+  "end": "2026-09-30",
+  "organic": 0.086,
+  "miss": 0.2,
+  "note": "회사가 밝힌 유기 성장률은 없음. 3분기 총매출 68.60억 달러에서 코테라 21.57억을 빼고 지난해 43.31억과 견줌. 기름값과 가스값의 변화가 섞여 있음",
+  "src": "https://www.sec.gov/Archives/edgar/data/1090012/000119312526451216/R10.htm"
+ },
+ "ABT": {
+  "date": "2026-03-23",
+  "what": "이그잭트 사이언스",
+  "end": "2026-09-30",
+  "organic": 0.07,
+  "miss": 0.03,
+  "note": "회사가 밝힌 비교 가능 매출 성장",
+  "src": "https://www.sec.gov/Archives/edgar/data/1800/000162828026070154/abt-20260930.htm"
  }
 }
