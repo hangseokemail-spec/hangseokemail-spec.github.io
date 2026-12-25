@@ -143,7 +143,7 @@ def news(q, a, names, box, cut, now, put, say):
         src = next((s.get('url') for s in x.get('src') or [] if isinstance(s, dict) and s.get('url')), '')
         put(q, a, key, 'now' if fast else 'week', val, say('바꿀 신호', line if sure else f'확인되지 않은 소식: {line}', src=src, t=t), now, first <= cut and seen <= cut)
         if e and q[me] is not e and e.get('sig'):      # 답한 소식의 새 판. 앞 판으로 바로 열었던 때를 이어 적어 이레 두 번을 넘지 않게
-            q[me]['past'] = (e.get('past') or []) + ([e['found']] if e['when'] == 'now' and e['state'] == '끝' else [])
+            q[me]['past'] = [s for s in e.get('past') or [] if now - ts(s) <= dt.timedelta(days=SAME_D)] + ([e['found']] if e['when'] == 'now' and e['state'] == '끝' else [])
 
 
 def news_bad(box, now):
@@ -169,7 +169,7 @@ def hold(q, a, now_, rec, rid, now, put, say, own=None):
     k, qty = f'{a}|seen:hold', {t: n for t, n in now_['qty'].items() if n > 0}
     m = q.get(k)
     if not m or m['val'].get('rid') != rid:
-        m = _memo(q, k, {'rid': rid, 'base': qty if own is None else own, 'fp': now_['fp'], 'off': [], 'near': []}, now)
+        m = _memo(q, k, {'rid': rid, 'base': qty if own is None else {t: n for t, n in own.items() if n > 0}, 'fp': now_['fp'], 'off': [], 'near': []}, now)
         for x in ('hold', 'share'):      # 앞 추천에 견준 것은 새 추천에 뜻이 없음
             if (e := q.get(f'{a}|{x}')) and e['state'] == '대기':
                 e['state'] = '끝'
@@ -178,7 +178,7 @@ def hold(q, a, now_, rec, rid, now, put, say, own=None):
     v['had'] = sorted({*(v.get('had') or []), *v['base'], *qty})      # 이 추천 뒤로 한 번이라도 가졌던 종목. 추천 비중을 모르는 동안에도 쌓음
     if rec is None:
         return
-    base, val, cash = v['base'], now_['val'], now_['cash']
+    base, val, cash = v['base'], now_['val'] if qty else {}, now_['cash']
     d = {t: qty.get(t, 0) - base.get(t, 0) for t in {*base, *qty}}
     off = sorted(t for t, x in d.items() if x > 0 and not rec.get(t)) + [t for t in v['had'] if rec.get(t) and not qty.get(t)]
     if off != v['off']:
@@ -188,7 +188,7 @@ def hold(q, a, now_, rec, rid, now, put, say, own=None):
             put(q, a, 'hold', 'now', [rid, off, now_['fp']], say('보유 변화', f"추천과 다르게 사고파셨습니다({', '.join(off)}). 새 보유를 기준으로 추천과 분석을 다시 정합니다.", t=off[0] if len(off) == 1 else None), now)
         elif e:      # 되돌리심. 회의가 이미 답했어도 값을 비워, 같은 것을 다시 하시면 새 일
             e.update(state='끝', val=None)
-    if val is None or qty and not sum(val.values()):
+    if val is None or qty and not sum(val.values()):      # 다 파셨으면 값을 몰라도 비중 대기를 끝냄
         return
     tot, near = sum(val.values()) + (cash or 0), []
     for t, x in d.items():
