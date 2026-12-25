@@ -120,7 +120,7 @@ def one(subject, sig, w, now, area=None):
         f, ta = sig['fundamental'], sig['technical']
         n = ta.get('detail', {}).get('numbers', {})
         row.update(px=n.get('close'), chg=n.get('chg'), fl=f['verdict']['label'], tl=ta['verdict']['label'],
-                   say=[f['verdict']['line'], ta['verdict']['line']], f=f['verdict']['entry'], c=ta['verdict']['entry'],
+                   say=[f['verdict']['line'], ta['verdict']['line']], f=f['verdict']['entry'], fh=f['verdict']['holder'], c=ta['verdict']['entry'],
                    cr=(ta.get('detail', {}).get('risk') or {}).get('rate'))      # 이만큼 출렁이는 회사가 석 달 안에 20% 넘게 빠진 비율
     else:
         row.pop('buy', None), row.pop('sell', None)
@@ -225,7 +225,7 @@ def build(o, cfg):
     except (OSError, ValueError, KeyError) as e:
         print(f'시총 200위 명단을 만들지 못했습니다: {e}', file=sys.stderr)
     out = {'schema': 'pb.board/1', 'made': now.isoformat(timespec='seconds'), 'asof': z['date'], 'policy': policy.VERSION, 'gene': gene['id'],
-           'season': z, 'weights': {k: round(v, 4) for k, v in w.items()},
+           'season': z, 'weights': {**dict.fromkeys('ftm', 0), **{k: round(v, 4) for k, v in w.items()}},      # 옛 화면과 자료 점검이 세 칸을 읽으므로 쓰지 않는 점수는 0으로 남긴다
            'macro': {'entry': macro['verdict']['entry'], 'holder': macro['verdict']['holder'], 'label': macro['verdict']['label'], 'line': macro['verdict']['line']},
            'crash': next((x['detail']['risk']['base'] for x in got['technical'].values() if (x.get('detail') or {}).get('risk')), None),      # 같은 비율의 S&P 500 전체 값
            'moat': any('rd' in x for x in listed.values()),      # 펀더멘털이 두 AI의 어닝콜 확인을 사세요의 조건으로 쓰는가
@@ -242,10 +242,10 @@ def record(out, folder, extra):
             old = [x for x in f if json.loads(x)['date'] != out['asof']]
     z = out['season']
     row = {'date': out['asof'], 'policy': out['policy'], 'gene': out['gene'], 'm': out['macro']['entry'], **{k: z[k] for k in ('above', 'rough', 'bear', 'stress')},
-           'cols': ['t', 'px', 'f', 'c', 'fv', 'cv', 'a', 'v', 'sa', 'sf', 'sc', *MADE_OF, 'sector', 'n', 'ok', 'way'],      # n: 변화 점수, way: 사세요를 옮기는 방법(once·split), ok: 가격이 맞는 회사(사세요이거나 어닝콜 확인만 남음). 채점은 이 무리에서 한다
+           'cols': ['t', 'px', 'f', 'c', 'fv', 'cv', 'a', 'v', 'sa', 'sf', 'sc', *MADE_OF, 'sector', 'n', 'ok', 'way', 'w'],      # n: 변화 점수, way: 사세요를 옮기는 방법(once·split), w: 기다리는 이유(두 달 뒤 나머지 절반을 살지 채점할 때 쓴다), ok: 가격이 맞는 회사(사세요이거나 어닝콜 확인만 남음). 채점은 이 무리에서 한다
            'rows': [[r['t'], r['px'], r['buy']['s']['f'], r['buy']['s']['t'], r['f'], r['c'], r['buy']['a'], r['buy']['v'],
                      r['sell']['a'], r['sell']['s']['f'], r['sell']['s']['t'], *extra[r['t']],
-                     r['buy']['s']['n'], int(r['buy']['a'] == 'buy' or bool(r.get('mt'))), council.how('entry', r['buy']['a'], r['c'], r.get('cr'), out.get('crash'))] for r in out['rows']]}
+                     r['buy']['s']['n'], int(r['buy']['a'] == 'buy' or bool(r.get('mt'))), council.how('entry', r['buy']['a'], r['c'], r.get('cr'), out.get('crash')), r.get('w')] for r in out['rows']]}
     write(path, ''.join(old) + json.dumps(row, ensure_ascii=False, separators=(',', ':')) + '\n')
 
 

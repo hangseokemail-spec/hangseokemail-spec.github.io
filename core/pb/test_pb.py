@@ -1029,7 +1029,8 @@ class Ranking(unittest.TestCase):
         import council
         h = council.how
         self.assertEqual([h('entry', 'buy', c, r, .11) for c, r in (('buy', .05), ('avoid', .05), ('buy', .29), ('avoid', .29))], ['once', 'once', 'once', 'split'])
-        self.assertEqual([h('holder', 'sell', 'avoid'), h('holder', 'sell', 'buy'), h('holder', 'trim', 'avoid'), h('entry', 'wait', 'avoid', .29, .11)], ['now', None, None, None])
+        self.assertEqual([h('holder', a, c, fund=f) for a, c, f in (('sell', 'avoid', 'sell'), ('trim', 'avoid', 'sell'), ('sell', 'buy', 'sell'), ('trim', 'avoid', 'trim'))], ['now', 'cut', None, None])
+        self.assertIsNone(h('entry', 'wait', 'avoid', .29, .11))
         b = {**self.table(), 'crash': .11}
         for r in b['rows']:
             r['cr'] = .29
@@ -1038,11 +1039,33 @@ class Ranking(unittest.TestCase):
         self.assertIn('두 번에 나눠 사세요', after('BBB'))
         self.assertIn('한 번에 사도 됩니다', after('AAA'))
 
+    def test_strength_reaches_the_telegram_answer(self):
+        def said(kind, f, chart, rate, p=.62):
+            s = trio()
+            s['fundamental'] = sig('fundamental', **({'entry': 'avoid', 'holder': f} if kind == 'holder' else {'entry': f}), p=p)
+            s['technical']['verdict'].update(entry=chart, holder='sell' if chart == 'avoid' else 'hold')
+            s['technical']['detail'] = {'risk': {'rate': rate, 'base': .11, 'text': '비율'}}
+            d = policy.decide(s, kind, NOW)
+            return render.answer(STOCK, s, d, council.fallback(STOCK, s, d))
+        import council
+        policy.CHART_BLOCKS = False
+        try:
+            self.assertIn('지금 5%, 두 달 뒤 나머지 5%', said('entry', 'buy', 'avoid', .29))
+            wild = said('entry', 'buy', 'buy', .29)
+            self.assertLess(wild.index('먼저 확인하세요'), wild.index('한 번에 사도 됩니다'))          # 급락 위험을 사는 방법보다 먼저
+            self.assertNotIn('먼저 확인하세요', said('entry', 'buy', 'avoid', .05))
+            self.assertIn('미루지 말고 파세요', said('holder', 'sell', 'avoid', .05))
+            weak = said('holder', 'sell', 'avoid', .05, p=.51)                                      # 신호가 약해 답이 '일부만 파세요'로 낮춰진 때
+            self.assertIn('미루지 말고 줄이세요', weak), self.assertIn('비중 원칙에 따라', weak)
+            self.assertNotIn('미루지 말고', said('holder', 'trim', 'avoid', .05))
+        finally:
+            policy.CHART_BLOCKS = True
+
     def test_strength_words_match_the_screen(self):
         import council
         with open(os.path.join(HERE, '..', '..', 'pb', 'app.js'), encoding='utf-8') as f:
             shown = f.read()
-        for w in (*council.HOW.values(), council.FULL):
+        for w in (*council.HOW.values(), council.FULL, council.REST, council.TRIM):
             self.assertIn(w, shown)
 
     def test_ranking_names_only_what_counts(self):

@@ -35,10 +35,10 @@ def outside(hub):
     """자기 경쟁장이 있는 앱들. 지금보다 나은 것이 있으면 [(앱, 이름, 무엇, 방법, 차이, 겨룬 수, 넣는 법)]"""
     out, WAIT = [], 4                                       # 60일 뒤의 결과로 겨루는 곳(README 4절)
     p = load(os.path.join(hub, 'pb/evo.json')) or {}
-    v = [(r['versus']['r60'], r) for r in p.get('rows') or [] if (r.get('versus') or {}).get('blocks', 0) >= WAIT and not r.get('control') and not r.get('twin') and r['versus']['r60'] > 0 and r['versus']['crash'] <= .02]
+    v = [(r['versus']['r60'], r) for r in p.get('rows') or [] if (r.get('versus') or {}).get('blocks', 0) >= WAIT and not r.get('control') and not r.get('twin') and ('lead' in r or 'split' in r) and r['versus']['r60'] > 0 and r['versus']['crash'] <= .02]
     if v:
         _, r = max(v, key=lambda x: x[0])
-        out.append(('pbrank', '석스 콜 순위', '펀더멘털과 타점의 비중', r['id'], r['versus'], len(p['rows']) - 1, 'core/pb/evo/genes.json의 champion과 champion_since를 이 후보로 바꾸고 core/pb/BLEND.md에 적는다'))
+        out.append(('pbrank', '석스 콜 순위', '순위를 정하는 점수의 비중', r['id'], r['versus'], len(p['rows']) - 1, 'core/pb/evo/genes.json의 champion과 champion_since를 이 후보로 바꾸고 core/pb/BLEND.md에 적는다'))
     a = load(os.path.join(hub, 'regime/arena.json')) or {}
     v = [(x['diff'], k, x) for k, x in (a.get('versus') or {}).items() if x['blocks'] >= a.get('need', 10) and x['days'] >= 3 and x['diff'] > 0]
     if v:

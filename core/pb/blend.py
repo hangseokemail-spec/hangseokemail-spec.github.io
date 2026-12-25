@@ -16,7 +16,7 @@ SEASON = {   # 화면과 답에 쓰는 이름
     'up_quiet': '200일선 위, 작은 출렁임', 'up_rough': '200일선 위, 큰 출렁임',
     'down_quiet': '200일선 아래, 작은 출렁임', 'down_rough': '200일선 아래, 큰 출렁임', 'calm': '잔잔함', 'tense': '긴장'}
 PARTS = ('f', 't', 'm')
-NAME = {'f': '펀더멘털', 'n': '변화', 't': '차트', 'm': '매크로'}
+NAME = {'f': '펀더멘털', 'n': '성장·이익률', 't': '차트', 'm': '매크로'}
 GROWTH = .6                            # 변화 점수에서 앞으로의 매출 성장이 갖는 몫. 나머지는 이익률(수준과 1년 사이의 바뀜)
 BUY, WAIT = 60, 45                     # 이 점수부터 사세요 / 기다리세요
 MACRO = {'buy': 85, 'wait': 55, 'avoid': 20}
@@ -131,4 +131,4 @@ MACRO_SELL = {'hold': 20, 'trim': 55, 'sell': 85}
 def place(w, s):
     """점수를 비중대로 더한 값 → {value, parts}. 답이 같은 회사끼리 이 값으로 줄을 세운다."""
     parts = [{'id': k, 'name': NAME[k], 'points': round(w[k] * s[k], 1), 'max': round(w[k] * 100, 1)} for k in w]
-    return {'value': round(sum(w[k] * s[k] for k in w), 1), 'parts': parts}
+    return {'value': math.floor(sum(w[k] * s[k] for k in w) * 10 + .5 + 1e-9) / 10, 'parts': parts}      # 화면(pb/app.js blend)과 같은 반올림. 반반이라 끝이 딱 5인 값이 잦다

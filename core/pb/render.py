@@ -87,13 +87,13 @@ def parts(s, w):
     return ' · '.join(f'{n} {s[k]:.0f}' for k, n in SCORE if w.get(k))
 
 
-def strength(way):
-    """차트로 정하는 세기(council.how)를 읽고 바로 움직일 수 있게 푼 한두 줄"""
+def strength(way, risky=False):
+    """차트로 정하는 세기(council.how)를 읽고 바로 움직일 수 있게 푼 한두 줄. 급락 위험은 사는 방법보다 먼저 말한다"""
     if way == 'split':
-        return ['두 번에 나눠 사세요. 절반은 지금, 나머지 절반은 두 달 뒤에도 답이 "사세요"일 때 삽니다.', f'{council.FULL}이 되게 나눕니다. 10%라면 지금 5%, 두 달 뒤 5%입니다.']
+        return ['급락 위험이 평균보다 높고 차트도 꺾여 두 번에 나눠 삽니다.', f'계좌의 10%를 담는다면 지금 5%, 두 달 뒤 나머지 5%입니다. {council.REST}']
     if way == 'once':
-        return [f'한 번에 사도 됩니다. {council.FULL}이 되게 담습니다.']
-    return ['차트도 꺾였으니 미루지 말고 파세요.'] if way == 'now' else []
+        return ['급락 위험이 평균보다 높으니 크게 떨어져도 버틸 수 있는지 먼저 확인하세요.'] * risky + ['한 번에 사도 됩니다. 계좌의 10% 이상을 담으세요.']
+    return [f'차트도 꺾였으니 {council.HOW[way]}.'] if way else []
 
 
 SCORE = (('f', '회사 가치'), ('n', '성장과 이익률'), ('t', '주가 흐름'), ('m', '시장 상황'))      # 순서를 정하는 점수. 비중이 있는 것만 말한다
@@ -123,13 +123,13 @@ def ranking(b, side, group=None, only=None, top=10):
         x = r[side]
         L.append(f'{i}. <b>{esc(r["n"])}</b> {r["t"]}  <b>{score(r):.0f}점</b>{" · 추정" if r.get("est") else ""}')
         if not only:
-            tail = '' if side != 'buy' else ' · 급락 위험 높은 편' if (r.get('cr') or 0) > (b.get('crash') or 1) else ' · 차트가 꺾임' if r['c'] == 'avoid' else ''
-            way = council.HOW.get(council.how(kind, x['a'], r['c'], r.get('cr'), b.get('crash')))
+            tail = '' if side != 'buy' else ''.join(f' · {x}' for x, on in (('급락 위험 높은 편', (r.get('cr') or 0) > (b.get('crash') or 1)), ('차트가 꺾임', r['c'] == 'avoid')) if on)
+            way = council.HOW.get(council.how(kind, x['a'], r['c'], r.get('cr'), b.get('crash'), r.get('fh')))
             L.append(f'    {council.WORDS[kind][x["a"]]}{f" · {way}" if way else ""} · {parts(x["s"], b["weights"])}{tail}')
     if not only and hit and len(hit) > top:
         L.append(f'나머지 {len(hit) - top}곳은 화면에서 볼 수 있습니다.')
     if not only:
-        L += ['', f'순위는 {mixed(b["weights"])}로 정합니다. 차트는 순위가 아니라 한 번에 살지 나눠 살지를 정합니다.']
+        L += ['', f'순위는 {mixed(b["weights"])}로 정합니다.' + ('' if not b['weights'].get('n') else ' 차트는 순위가 아니라 한 번에 살지 나눠 살지를 정합니다.' if side == 'buy' else f' {council.TRIM}')]
         if side == 'buy':
             L.append('"사세요"는 실적에 비해 가격이 적당하다는 뜻입니다. 순위가 높을수록 더 오른다는 것은 과거 자료로 확인되지 않았습니다.')
     return _fit([*L, '', f'{day(b["asof"])} 미국 종가 기준 · <a href="https://seoks.app/pb/">전체 순위</a>'])
@@ -140,8 +140,8 @@ def answer(subject, signals, d, c, stand=None, ahead=()):
     ask = '지금 새로 산다면' if d['kind'] == 'entry' else '이미 갖고 있다면'
     on = waits(d, c['pick'], signals)
     r = ((signals.get('technical') or {}).get('detail') or {}).get('risk') if 'technical' in d['used'] and d['engines']['technical']['state'] != 'missing' else None
-    way = council.how(d['kind'], c['pick'], d['engines']['technical'].get(d['kind']), (r or {}).get('rate'), (r or {}).get('base')) if r and 'fundamental' in d['used'] else None
-    L = [f'<b>{esc(title(subject))}</b> · {ask}', '', f'<b>{esc(headline(d, c["pick"], on))}</b>', *([esc(today(on))] if on else []), *map(esc, strength(way)), *(['팔고 남는 몫이 계좌의 10%가 안 되면 모두 파세요.'] if d['kind'] == 'holder' and c['pick'] == 'trim' else []), esc(c['line'])]
+    way = council.how(d['kind'], c['pick'], d['engines']['technical'].get('entry'), r.get('rate'), r.get('base'), d['engines']['fundamental'].get('holder')) if r and 'fundamental' in d['used'] else None
+    L = [f'<b>{esc(title(subject))}</b> · {ask}', '', f'<b>{esc(headline(d, c["pick"], on))}</b>', *([esc(today(on))] if on else []), *map(esc, strength(way, bool(r) and r['rate'] > r['base'])), *([council.TRIM] if d['kind'] == 'holder' and c['pick'] == 'trim' and d['lead'] == 'fundamental' else []), esc(c['line'])]
     if (signals.get('fundamental') or {}).get('est') and 'fundamental' in d['used']:
         L += ['', EST]
     if subject.get('outside') and d['kind'] == 'entry':
