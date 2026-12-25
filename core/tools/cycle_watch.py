@@ -240,7 +240,7 @@ def run(A):
     os.makedirs(os.path.dirname(p), exist_ok=True)
     open(p, 'w', encoding='utf-8').write(body)
     print('일감', name)
-    return 0   # 12/25: 점검 실패도 일감에 적혀 있다. 1로 끝내면 실행기가 커밋하지 않아 그 일감이 사라졌다(12/25 0155·0811). 일감이 안 나가는 회차는 위에서 1
+    return 1 if failed else 0
 
 
 def cap(now, lean=None):
