@@ -3,5 +3,9 @@
  "why": "queue",
  "slot": "",
  "changed": [],
- "at": "2026-12-26T07:25:29+09:00"
+ "at": "2026-12-26T07:25:29+09:00",
+ "home_failed": "PermissionError: [WinError 32] 다른 프로세스가 파일을 사용 중이기 때문에 프로세스가 액세스 할 수 없습니다: 'C:\\\\Users\\\\user\\\\seoks-hq\\\\src\\\\hangseokemail-spec.github.io@main\\\\.git\\\\index.lock'",
+ "where": "home-desktop-knu9eat",
+ "start": "2026-12-26T07:26:02+09:00",
+ "sec": 0
 }
