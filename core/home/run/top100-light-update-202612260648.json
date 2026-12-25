@@ -1,0 +1,9 @@
+{
+ "job": "top100-light-update",
+ "why": "after",
+ "slot": "",
+ "changed": [
+  "top100-fund"
+ ],
+ "at": "2026-12-26T06:48:52+09:00"
+}
