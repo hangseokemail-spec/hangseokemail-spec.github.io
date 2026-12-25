@@ -1,12 +1,18 @@
 {
  "_설명": "채점할 날이 지난 결정과 답 기한이 지난 권고. core-decisions 액션이 매일 다시 만든다.",
- "made": "2026-12-24 14:01 KST",
+ "made": "2026-12-26 01:32 KST",
  "to_grade": [
   {
    "id": "D-model_book-2026-11-26-1",
    "app": "model_book",
    "review_on": "2026-12-24",
    "metric": "Keel 최대 낙폭 − SPY 최대 낙폭(%p), Alpha 누적 − QQQ 누적(%p)"
+  },
+  {
+   "id": "D-hq-2026-11-28-1",
+   "app": "hq",
+   "review_on": "2026-12-26",
+   "metric": "12/1~12/26 화~토 발행 중 약속 시각 안에 공개된 비율(Paper·풍향계·Bridge, core/fresh/punctuality.jsonl) 과 빠진 숫자 0인 판 비율"
   },
   {
    "id": "D-paper-2026-12-01-1",
