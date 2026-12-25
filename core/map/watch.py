@@ -19,7 +19,7 @@
 import argparse, datetime as dt, hashlib, json, os, re, subprocess
 
 KST = dt.timezone(dt.timedelta(hours=9))
-DAYS, HAND, GRACE, STOP, TELL, REVIEW = 3, 12, 30, 35, 45, 12   # 며칠치, 건네기(분), 빠짐으로 셈(분), 멈춤(분), 편지(분), 설명 다시 보기(시간)
+DAYS, HAND, GRACE, STOP, TELL, REVIEW = 3, 12, 30, 35, 45, 30   # 며칠치, 건네기(분), 빠짐으로 셈(분), 멈춤(분), 편지(분), 설명 다시 보기(시간)
 START = '2026-12-24T07:00+09:00'   # 노선도가 바뀐 것을 모으기 시작한 때. 그 앞은 세지 않는다
 BOXES = ('finance', 'finance-apps', 'hq')
 # 폴더로 가리는 금융 앱. 앞에 적힌 것이 먼저다
@@ -192,7 +192,7 @@ def main():
     day = 'review-' + now.strftime('%m%d')
     told = {k: v for k, v in told.items() if not k.startswith('review-') or k == day}
     if slow:
-        tell(day, True, '코드가 바뀐 뒤 노선도 설명을 다시 보지 않은 칸 %d개' % len(slow), '\n'.join('- %s: %s부터' % (x['name'], when(x['pending']).strftime('%m/%d %H:%M')) for x in slow) + '\n\n할 일: 장부 finance-map/todo.json을 보고 map.json의 그 칸을 고친 뒤 checked에 때를 찍기.', '오늘 안')
+        tell(day, True, '코드가 바뀐 뒤 노선도 설명을 다시 보지 않은 칸 %d개' % len(slow), '\n'.join('- %s: %s부터' % (x['name'], when(x['pending']).strftime('%m/%d %H:%M')) for x in slow) + '\n\n설명은 하루 한 번 10:30에 core/map/daily.py가 맞춥니다. 할 일: 장부 finance-map/daily.json에서 이 칸이 막힌 이유를 보고, 막힌 줄을 map.json에서 고친 뒤 checked에 때를 찍기.', '오늘 안')
 
     res = dict(at=stamp(now), built=out.get('built'), server=stamp(srv) if srv else None, stop=stop or None, off=off or None, n={k: dict(all=v[0], ok=v[1]) for k, v in n.items()},
                miss=[dict(at=stamp(x['at']), src=x['src'], what=x['what'][:140]) for x in miss[-60:]], missing=len(miss), veil=sum(x['veil'] for x in L), hand=len(hand), review=review, told=told)

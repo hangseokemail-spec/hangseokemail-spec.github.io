@@ -399,9 +399,9 @@ def build(hub, ledger, repos, now=None):
     for n in m['nodes']:
         cur = {p: src.print(p) for p in n.get('code') or []}
         k = 'n:' + n['id']
-        ok = pr.get(k)
+        ok, rd = pr.get(k), n.pop('read', None) or {}
         if ok is None or n.get('checked') and n['checked'] != seen.get(n['id']):
-            pr[k] = ok = {p: h for p, h in cur.items() if h}
+            pr[k] = ok = {p: (rd['p'] if rd.get('at') == n.get('checked') else {}).get(p, h) for p, h in cur.items() if h}   # read는 설명을 맞출 때 실제로 읽은 판(daily.py)
             if n.get('checked'):
                 seen[n['id']] = n['checked']
             st.setdefault('pending', {}).pop(n['id'], None)
