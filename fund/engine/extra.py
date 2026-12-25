@@ -7,7 +7,7 @@ import datetime as dt, json, os, sys, time
 import basis, collect, panel, pool, sec
 D = dt.date.fromisoformat
 COLS = ['end', 'filed', 'filed_src', 'gap', 'rev', 'oi', 'ni', 'gp', 'cfo', 'capex', 'eq', 'ta', 'bb', 'div', 'sh']
-KEEP, MONTHS, DUE, AGAIN = 52, 150, 75, 3
+KEEP, MONTHS, DUE, AGAIN, LATE = 52, 150, 75, 3, 135   # LATE: 마지막 분기 끝에서 이만큼 지나면 새 분기가 나왔어야 한다(engine.py의 '오래된 실적'과 같은 날수)
 NO = {'ARM', 'ASML', 'AZN', 'CCEP', 'HSBC', 'NVS', 'PDD', 'RY', 'SHEL', 'SKHY', 'TSM', 'NBIS'}   # 20-F·6-K로 내는 외국 회사
 
 
@@ -84,12 +84,13 @@ def prices(T):
 
 def update(limit):
     have = {t: json.load(open(f'{pool.EXTRA}/{t}.json')) for t in want() if os.path.exists(f'{pool.EXTRA}/{t}.json')}; today = dt.date.today(); T = want(); err = []; got = 0; probe = {}
-    due = [t for t in T if t not in have or ((today - D(have[t]['rows'][-1][0])).days >= DUE or hole(have[t])) and (today - D(have[t].get('tried') or have[t]['at'])).days >= AGAIN]
+    late = {t for t in T if t in have and (today - D(have[t]['rows'][-1][0])).days > LATE}   # 답이 묵었거나 멈춘 회사: 언제 받았든 맨 먼저 다시 받는다
+    due = [t for t in T if t not in have or t in late or ((today - D(have[t]['rows'][-1][0])).days >= DUE or hole(have[t])) and (today - D(have[t].get('tried') or have[t]['at'])).days >= AGAIN]
     def fee(x):   # 수수료만 매출로 잡힌 은행
         r = x['rows'][-1]; g = lambda k: r[x['cols'].index(k)] or 0
         return int(x.get('sic') or 0) in (6021, 6022) and g('rev') < 1.4 * g('ni')
     due = list(dict.fromkeys(due + [t for t in T if t in have and fee(have[t])]))
-    due.sort(key=lambda t: have[t].get('tried') or have[t]['at'] if t in have else '0')
+    due.sort(key=lambda t: (t not in late and t in have, have[t].get('tried') or have[t]['at'] if t in have else '0'))
     if due:
         try: ciks = {v['ticker'].upper(): v['cik_str'] for v in collect.get('https://www.sec.gov/files/company_tickers.json').values()}
         except Exception as e: ciks = {}; err.append(f'회사 번호표: {e}'[:120])
