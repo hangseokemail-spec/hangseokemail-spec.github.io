@@ -215,7 +215,7 @@ def run(me, sha):
     finally:
         if not res.get('ok'):      # 실패면 같은 화면 코드도 다음 바퀴에 다시(start의 해시 건너뛰기를 풂)
             lp = os.path.join(WORK, 'last.json')
-            T.jdump({**T.jload(lp, {}), 'hash': '', 'retry_after': time.time() + 120, 'msg': f"실패 — 15분 뒤 다시: {res.get('why', '')[:80]}"}, lp)
+            T.jdump({**T.jload(lp, {}), 'hash': '', 'retry_at': time.time() + 120, 'msg': f"실패 — 15분 뒤 다시: {res.get('why', '')[:80]}"}, lp)
         res['lines'] = lines[-20:]
         push_status(me, res, lines)
         res['sec'] = int(time.time() - time.mktime(time.strptime(res['at'][:19], '%Y-%m-%dT%H:%M:%S')))
@@ -244,7 +244,7 @@ def start(cfg, st, me=T.ME):
         hs = subprocess.run([PY, 'core/ui/gate/hold.py', 'hash'], cwd=HUB, capture_output=True, timeout=60, creationflags=NOWIN).stdout.decode().strip() + ' v2'
     except Exception:  # noqa: BLE001
         hs = ''
-    if time.time() < (last.get('retry_after') or 0):
+    if time.time() < (last.get('retry_at') or 0):
         st['gate'] = last.get('msg', '실패 뒤 기다림')
         return
     if hs and last.get('hash') == hs:
