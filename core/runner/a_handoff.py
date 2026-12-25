@@ -97,6 +97,50 @@ def letters_until(hub, now):
     return u if u and now < u else None
 
 
+def b_hold(hub, now=None):
+    """계정 B 쉼 창(12/25 22:09 석스님 "월욜 오후 8시까지는 계정b도 연산이 안남아서") — LIMIT.json b_hold {since, until}. now를 주면 창 안일 때만.
+    창 안에서는 hold: run 몫만 B 일감으로 쓰고, 나머지는 창이 끝난 뒤 일마다 가장 최근 회차 한 장으로 쓴다(plan). 끝나면 저절로 풀린다."""
+    d = _load(os.path.join(hub, 'core', 'a', 'LIMIT.json'), {})
+    h = d.get('b_hold') if isinstance(d, dict) else None
+    s, u = (parse_t(h.get('since')), parse_t(h.get('until'))) if isinstance(h, dict) else (None, None)
+    if not s or not u or (now and not s <= now < u):
+        return None
+    return s, u
+
+
+def hold_letter(hub, now, rel, text='', urgent=''):
+    """B 쉼 창 안에서 B를 깨우지 않고 미룰 편지면 창 끝 시각, 아니면 None. 마감 있는 몫(hold: run)과 '보류 중에도: 예' 일감은 그대로 깨운다."""
+    h = b_hold(hub, now)
+    if not h or '-안끝남-' in rel or re.search('고장|장애', os.path.basename(rel)) or '선생님' in urgent or re.search(r'^- 보류 중에도: 예', text, re.M):
+        return None
+    m = re.match(r'\d{8}-\d{4}-A한도-(.+)\.md$', os.path.basename(rel))
+    if m and any(j.get('id') == m.group(1) and j.get('hold') == 'run' for j in _load(os.path.join(hub, 'core', 'a', 'HANDOFF.json'), {}).get('jobs', [])):
+        return None
+    return h[1]
+
+
+def catch_up(hub, now):
+    """B 쉼 창에 걸러진 '늘 B가 하는 몫' — 창이 끝난 뒤 24시간 안에 일마다 가장 최근 회차 하나 [(이름, job, 시각)]."""
+    h = b_hold(hub)
+    if not h or not h[1] <= now < h[1] + dt.timedelta(hours=24):
+        return []
+    last = {}
+    for job in expand(_load(os.path.join(hub, 'core', 'a', 'HANDOFF.json'), {}).get('jobs', [])):
+        if not isinstance(job, dict) or not job.get('id') or job.get('hold') or not job.get('share_from'):
+            continue
+        day = h[0].astimezone(KST).date()
+        while day <= h[1].astimezone(KST).date():
+            try:
+                at = dt.datetime.combine(day, dt.time(*(int(x) for x in job['at'].split(':'))), KST)
+            except (KeyError, ValueError, TypeError):
+                break
+            if h[0] <= at < h[1] and shared(job, at) and (job.get('days') is None or day.weekday() in job['days']):
+                if job['id'] not in last or at > last[job['id']][2]:
+                    last[job['id']] = (fname(day, job), job, at)
+            day += dt.timedelta(days=1)
+    return sorted((x for x in last.values() if not exists(hub, x[0])), key=lambda x: x[2])
+
+
 def fname(day, job):
     return f'{day:%Y%m%d}-{job["at"].replace(":", "")}-A한도-{job["id"]}.md'
 
@@ -129,7 +173,8 @@ def plan(hub, now):
     since = limit(hub)[1]
     now = now.astimezone(KST)
     day = now.date()
-    out = []
+    out = catch_up(hub, now)
+    hold = b_hold(hub)
     for job in expand(_load(os.path.join(hub, 'core', 'a', 'HANDOFF.json'), {}).get('jobs', [])):
         try:
             hh, mm = (int(x) for x in job['at'].split(':'))
@@ -141,6 +186,8 @@ def plan(hub, now):
             continue
         at = dt.datetime.combine(day, dt.time(hh, mm), KST)
         if at > now:
+            continue
+        if hold and hold[0] <= at < hold[1] and job.get('hold') != 'run':   # B 쉼 창의 회차 — 창이 끝나면 catch_up이 한 장으로
             continue
         if not shared(job, at) and (not until or at >= until or (since and at < since)):
             continue
@@ -478,6 +525,7 @@ LATE_MIN = 150
 def unfinished(hub, now):
     """늘 B가 하는 몫인데 LATE_MIN분이 지나도 안 닫힌 것 [(편지 이름, 일감 이름, 선점)] — 한 일감에 편지 한 장.
     12/25 그록: B가 평가를 다 썼지만 main에 못 올려 초안 PR로만 두었고, 알리는 편지도 PR 안에 있어 아침까지 아무도 몰랐다."""
+    held = b_hold(hub, now)
     ids = {j.get('id'): j for j in _load(os.path.join(hub, 'core', 'a', 'HANDOFF.json'), {}).get('jobs', [])}
     base, hq = os.path.join(hub, 'core', 'b', 'inbox'), os.path.join(hub, 'core', 'signal', 'hq', 'inbox')
     out = []
@@ -485,6 +533,8 @@ def unfinished(hub, now):
         m = re.match(r'\d{8}-\d{4}-A한도-(.+)\.md$', n)
         at = _job_time(n) if m else None
         if not at or not shared(ids.get(m.group(1)) or {}, at):
+            continue
+        if held and (ids.get(m.group(1)) or {}).get('hold') != 'run':   # B 쉼 창 — 늦은 것이 아니라 미룬 것
             continue
         if not dt.timedelta(minutes=LATE_MIN) <= now - at < dt.timedelta(hours=24):
             continue

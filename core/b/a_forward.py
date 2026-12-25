@@ -152,6 +152,11 @@ def net(t=None):
     """서버 안전망(작업 a-late, 15분마다·토큰 0): 새로 늦은 일감이 있으면 목록 한 장을 core/b/inbox에 써서 B 실행기를 깨운다.
     같은 일감은 24시간에 한 번만 올리고, 하루 4장까지."""
     t = t or now()
+    sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'runner'))
+    import a_handoff
+    if a_handoff.b_hold(HUB, t):
+        print('안전망: 계정 B 쉼 창이라 끝날 때까지 쓰지 않음')
+        return 0
     seen, today = set(), 0
     for p in glob.glob(os.path.join(HUB, SRC, '*-a-takeover-안전망.md')) + glob.glob(os.path.join(HUB, SRC, 'done', '*-a-takeover-안전망.md')):
         s = stamp(os.path.basename(p))
