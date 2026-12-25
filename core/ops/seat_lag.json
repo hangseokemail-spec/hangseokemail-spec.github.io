@@ -1,99 +1,123 @@
 {
- "at": "2026-12-25T20:21+09:00",
+ "at": "2026-12-25T20:25+09:00",
  "state": "고장",
  "warn_min": 30,
  "alarm_min": 45,
- "waiting": 32,
+ "waiting": 33,
  "late": [
   {
    "job": "radar-ko",
    "why": "watch",
    "since": "2026-12-12T09:41+09:00",
-   "min": 19359
+   "min": 19363
   },
   {
    "job": "gh-secret-put",
    "why": "watch",
    "since": "2026-12-20T07:51+09:00",
-   "min": 7950
+   "min": 7954
   },
   {
    "job": "signal-watch",
    "why": "watch",
    "since": "2026-12-20T10:20+09:00",
-   "min": 7801
+   "min": 7805
   },
   {
    "job": "backup-repos",
    "why": "cron",
    "since": "2026-12-25T03:35+09:00",
-   "min": 1006
+   "min": 1010
   },
   {
    "job": "tg-getfeed",
    "why": "cron",
    "since": "2026-12-25T10:55+09:00",
-   "min": 566
+   "min": 570
   },
   {
    "job": "egzion-pickle",
    "why": "cron",
    "since": "2026-12-25T11:38+09:00",
-   "min": 523
+   "min": 527
   },
   {
    "job": "freeze",
    "why": "cron",
    "since": "2026-12-25T11:44+09:00",
-   "min": 517
+   "min": 521
   },
   {
    "job": "chart-sig",
    "why": "after",
    "since": "2026-12-25T11:46+09:00",
-   "min": 515
+   "min": 519
   },
   {
    "job": "agy-usage",
    "why": "cron",
    "since": "2026-12-25T12:30+09:00",
-   "min": 471
+   "min": 475
   },
   {
    "job": "chart-watch-auto",
    "why": "watch",
    "since": "2026-12-25T13:43+09:00",
-   "min": 398
+   "min": 402
   },
   {
    "job": "stock-data",
    "why": "watch",
    "since": "2026-12-25T14:27+09:00",
-   "min": 354
+   "min": 358
   },
   {
    "job": "macro-eia",
    "why": "cron",
    "since": "2026-12-25T17:28+09:00",
-   "min": 173
+   "min": 176
   },
   {
    "job": "pb-evo",
    "why": "after",
    "since": "2026-12-25T18:44+09:00",
-   "min": 97
+   "min": 101
   },
   {
    "job": "etf-us-changes",
    "why": "after",
    "since": "2026-12-25T19:26+09:00",
-   "min": 54
+   "min": 58
   },
   {
    "job": "prices-doctor",
    "why": "queue",
    "since": "2026-12-25T19:41+09:00",
-   "min": 40
+   "min": 44
+  },
+  {
+   "job": "hq-letter-api",
+   "why": "watch",
+   "since": "2026-12-25T19:53+09:00",
+   "min": 32
+  },
+  {
+   "job": "rise-relay",
+   "why": "cron",
+   "since": "2026-12-25T19:53+09:00",
+   "min": 32
+  },
+  {
+   "job": "ui-probe-market",
+   "why": "watch",
+   "since": "2026-12-25T19:53+09:00",
+   "min": 32
+  },
+  {
+   "job": "peer-ideas-collect",
+   "why": "after",
+   "since": "2026-12-25T19:55+09:00",
+   "min": 30
   }
  ],
  "letter_at": "2026-12-25T18:56+09:00"
