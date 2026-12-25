@@ -1,6 +1,6 @@
 {
  "about": "신호줄 감시(서버 signal-watch) 편지 상태 — core/signal/README.md",
- "updated": "2026-12-25T12:33:51+09:00",
+ "updated": "2026-12-25T12:45:14+09:00",
  "letters": {
   "core/signal/hq/inbox/20261225-0558-b-결과.md": {
    "app": "hq",
@@ -457,19 +457,18 @@
    "not_before": "2026-12-25T12:34:51+09:00",
    "note": "1분 간격"
   },
-  "core/b/inbox/20261225-1240-금융-미래훑기-2.md": {
-   "app": "b",
-   "status": "deferred",
-   "at": "2026-12-25T12:33:51+09:00",
-   "not_before": "2026-12-25T12:34:51+09:00",
-   "note": "1분 간격"
-  },
   "core/b/inbox/20261225-1240-금융-미래훑기-3.md": {
    "app": "b",
    "status": "deferred",
    "at": "2026-12-25T12:33:51+09:00",
    "not_before": "2026-12-25T12:34:51+09:00",
    "note": "1분 간격"
+  },
+  "core/b/inbox/20261225-1240-금융-미래훑기-2.md": {
+   "app": "b",
+   "status": "fired",
+   "at": "2026-12-25T12:45:14+09:00",
+   "url": "https://claude.ai/code/cse_01AmPJk6wYUXhEDPNwnfaq6m"
   }
  }
 }
