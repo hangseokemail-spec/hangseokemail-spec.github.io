@@ -639,6 +639,206 @@ function signal(r){
 /* 작가 칸에는 사람만 있지 않다. 영상은 「TMDB 2026」, 「원제 …」, 방송사가 적힌 것이 많아 「감독」이 있을 때만 사람으로 본다.
    사람이 아니면 빈 값이고, 빈 값끼리는 같은 작가로 치지 않는다(12/25) */
 const authorOf = w => { const a = String(w.author || "").trim(); return /^(원제|TMDB)/.test(a) || (isVideo(w) && !/감독/.test(a)) ? "" : a; };
+/* ---------- 공통 추천 계산 (engine.js) ----------
+   책탑과 단골집이 함께 쓴다. 화면, 주소, 열쇠, 누구의 취향 값도 들어 있지 않다. 말투도 모른다. 까닭은 「무엇이 점수를 올렸는지」만 돌려준다.
+   작품 = { id, key: 같은 작품의 다른 판을 묶는 이름, by: 지은이, m: [종류마다 0~1], o: [소재], f: [기분 번호], lv: 수준, len: 쪽수나 길이, named: 이름난 목록 0~1, seen: 보여 준 횟수, by본: 이 작가를 며칠 사이에 보여 준 횟수,
+            rev: 평점 0~1, pop: 인기 0~1, co: 함께 빌린 책 0~1, plus: 앱이 더하는 점 }  모르는 값은 비워 둔다
+   반응 = { w: 작품, k: 'read'|'like'|'want'|'no'|'fav'|'on'|'off', s: 별점 1~5, n: 읽은 횟수, liked: 좋아요, u: 때(ms) }
+   물음 = { m: [종류마다 -1~1], o: {소재: -1~1}, mood: 기분 번호, lv: [[수준, 권수], ...], 바닥: [[수준, 0~1], ...] } */
+var 엔진 = (function () {
+  /* 바꿀 만한 숫자는 모두 여기에 있다. 앱마다 다르게 쓰려면 고친 것만 넘긴다 */
+  var 값 = {
+    수준: 30, 종류: 25, 작가: 28, // 좋아한 작가는 종류보다 크게 본다(12/25 석스님). 쏠림은 아래 작가쉼과 앱의 두 권 한도로 막는다
+    작가뺌: 2,                // 싫어요를 이만큼 받은 작가는 아주 뺀다
+    작가쉼: -4,               // 며칠 사이에 이 작가 책을 보여 준 횟수마다(세 번까지) 뺀다
+    소재: 10, 길이: 8, 이름난: 7, 본횟수: -5, 기분: 10,
+    평점: 0, 인기: 0, 함께: 0, // 둘째 판 자리. 켤 때는 인기 5를 넘기지 않는다(인기는 상한에서 자른다)
+    인기상한: .9,
+    반: 182.5, 바닥: .1,      // 며칠마다 절반으로 옅어지나, 아무리 오래돼도 남는 몫
+    물음권: 4,                // 별점이 이만큼 쌓이면 첫 질문의 답과 반반
+    기분권: 6,                // 기록이 이만큼 쌓이면 기분 점수가 절반
+    평균바탕: 3.5, 평균무게: 5, 별폭: 1.5, 좋음최소: .2, 나쁨최대: -.2,
+    좋아요: .35, 다시: .2,    // 별점에 더하는 몫
+    반응: { like: .6, want: .3, no: -.5, fav: .9, on: .3, off: 0 },
+    수준폭: .55, 길이폭: .5, 닮음: 25,
+    나눔: 1,                  // 종류가 여럿인 작품을 어떻게 볼까. 1이면 평균, .5면 맞는 것이 많을수록 유리(태그가 많은 단골집)
+    막음: { a: 2, k: 2, o: 2, m: 3 }, 남길종류: 3
+  };
+  function 섞은값(v) { var o = {}; Object.keys(값).forEach(function (k) { o[k] = 값[k]; }); Object.keys(v || {}).forEach(function (k) { o[k] = v[k]; }); return o; }
+  function 자름(x, a, b) { return Math.max(a, Math.min(b, x)); }
+  function 주종류(w, min) { var m = w.m || [], b = -1, t = min === undefined ? .001 : min; m.forEach(function (n, i) { if (n >= t && (b < 0 || n > m[b])) b = i; }); return b; }
+  function 가운데(a) { a = a.filter(function (x) { return x > 0; }).sort(function (x, y) { return x - y; }); return a.length ? a[Math.floor((a.length - 1) / 2)] : 0; }
+  // 사람마다 후하고 짠 것이 다르다. 그 사람의 평균에서 얼마나 떨어졌는지로 읽는다
+  function 평균별(반응, V) { var s = V.평균바탕 * V.평균무게, n = V.평균무게; 반응.forEach(function (e) { if (e.k === 'read' && e.s) { s += e.s; n++; } }); return s / n; }
+  function 세기(e, 평균, V) {
+    if (e.k !== 'read') return V.반응[e.k] || 0;
+    var g = e.s ? 자름((e.s - 평균) / V.별폭, -1, 1) : 0;
+    if (e.s >= 4) g = Math.max(g, V.좋음최소); else if (e.s === 3) g = Math.min(g, 0); else if (e.s) g = Math.min(g, V.나쁨최대);
+    if (!e.s || e.s > 2) { if (e.liked) g = Math.max(g, 0) + V.좋아요; if (e.n > 1) g = Math.max(g, 0) + Math.min(e.n - 1, 2) * V.다시; } // 별이 낮으면 다른 반응이 있어도 좋아한 것으로 보지 않는다
+    return Math.min(1.3, g);
+  }
+  function 옅음(e, now, V) { return Math.max(V.바닥, Math.pow(.5, Math.max(0, now - (e.u || now)) / 864e5 / V.반)); }
+
+  // 반응과 물음에서 취향을 배운다
+  function 배움(반응, 물음, now, 바꿈) {
+    var V = 섞은값(바꿈), q = 물음 || {}, 평균 = 평균별(반응, V), n = 0, reads = 0, M = [], O = {}, A = {}, K = {};
+    var ev = 반응.map(function (e) { var d = 옅음(e, now, V), g = 세기(e, 평균, V); if (e.k === 'read') { n += d; reads++; } else if (e.k === 'like' || e.k === 'no') n += d * .5; return { e: e, w: e.w, g: g * d, d: d }; });
+    function 더하기(T, k, g, v) { var x = T[k] || (T[k] = { s: 0, a: 0, c: 0 }); x.s += g * v; x.a += Math.abs(g) * v; x.c++; }
+    ev.forEach(function (z) {
+      (z.w.m || []).forEach(function (v, i) { M[i] = M[i] || { s: 0, a: 0, c: 0 }; M[i].s += z.g * v; M[i].a += Math.abs(z.g) * v; if (z.e.k === 'read' && v >= .5) M[i].c++; });
+      (z.w.o || []).forEach(function (k) { 더하기(O, k, z.g, 1); }); if (z.w.by) 더하기(A, z.w.by, z.g, 1); if (z.w.key) 더하기(K, z.w.key, z.g, 1);
+    });
+    var r = n / (n + V.물음권), 하나 = function (x, 덜) { return x ? x.s / (덜 + x.a) : 0; }, m = [], o = {}, a = {}, qm = q.m || [], qo = q.o || {}, len = Math.max(M.length, qm.length);
+    for (var i = 0; i < len; i++) m[i] = 자름((qm.length ? (1 - r) * (qm[i] || 0) + Math.max(r, .5) * 하나(M[i], 1) : 하나(M[i], 1)), -1, 1);
+    Object.keys(O).concat(Object.keys(qo)).forEach(function (k) { o[k] = 자름((1 - r) * (qo[k] || 0) + (q.o ? Math.max(r, .5) : 1) * 하나(O[k], 1), -1, 1); });
+    Object.keys(A).forEach(function (k) { a[k] = 하나(A[k], .5); });
+    // 수준은 평균 하나가 아니라 어디를 얼마나 읽었는지의 분포다
+    var L = (q.lv || []).map(function (x) { return x.slice(); }); ev.forEach(function (z) { if ((z.e.k === 'read' || z.e.k === 'fav') && z.w.lv > 0) L.push([z.w.lv, z.d * (z.e.s && z.e.s < 3 ? .5 : 1)]); });
+    var 높이 = function (lv) { return L.reduce(function (s, x) { var t = (lv - x[0]) / V.수준폭; return s + x[1] * Math.exp(-t * t); }, 0); }, 꼭 = 0, 어디 = 0;
+    for (var l = 1; l <= 6.5; l += .1) { var h = 높이(l); if (h > 꼭) { 꼭 = h; 어디 = l; } }
+    var 최근 = ev.filter(function (z) { return z.e.k === 'read' && z.w.len; }).sort(function (x, y) { return (y.e.u || 0) - (x.e.u || 0); });
+    return { V: V, ev: ev, n: n, reads: reads, m: m, o: o, a: a, c: M.map(function (x) { return x.c; }), mood: q.mood === undefined ? -1 : q.mood, 물음m: qm, 분포: L, 꼭수준: 어디,
+      맞음: function (lv) { if (!(lv > 0) || !꼭) return .5; var f = 높이(lv) / 꼭; (q.바닥 || []).forEach(function (b) { if (Math.abs(lv - b[0]) <= .6) f = Math.max(f, b[1]); }); return Math.min(1, f); },
+      길이: 가운데(최근.filter(function (z) { return z.g > 0; }).slice(0, 12).map(function (z) { return z.w.len; })) || 가운데(최근.slice(0, 12).map(function (z) { return z.w.len; })), 최근길이: 가운데(최근.slice(0, 8).map(function (z) { return z.w.len; })) };
+  }
+
+  // 되풀이된 싫어요. 작가, 같은 작품, 소재는 두 번, 종류는 세 번이면 뺀다. 좋아요가 더 많거나 나중에 다시 좋아하면 빼지 않는다
+  function 표들(w, 종류수) { var o = [], i = 주종류(w, .5); if (w.by) o.push('a' + w.by); if (w.key) o.push('k' + w.key); (w.o || []).forEach(function (k) { o.push('o' + k); }); if (i >= 0) o.push('m' + i); return o; }
+  function 막힘(반응, 종류들, 바꿈) {
+    var V = 섞은값(바꿈), T = {}, 별 = 반응.filter(function (e) { return e.k === 'read' && e.s; }), 다낮음 = 별.length >= 5 && 별.every(function (e) { return e.s < 3; }); // 무엇이든 낮게 주는 사람의 별점으로는 종류를 막지 않는다
+    반응.map(function (e, i) { var y = e.k === 'no' || e.s && e.s < 3 ? -1 : e.k === 'like' || e.k === 'fav' || e.s > 3 || e.liked ? 1 : 0; return [e.u || 0, i, y, e]; }).filter(function (x) { return x[2]; }).sort(function (a, b) { return a[0] - b[0] || a[1] - b[1]; })
+      .forEach(function (x) { 표들(x[3].w).forEach(function (k) { if (다낮음 && k[0] === 'm' && x[3].k === 'read') return; var t = T[k] || (T[k] = { y: 0, n: 0, r: 0 }); if (x[2] > 0) { t.y++; t.r = 0; } else { t.n++; t.r++; } }); });
+    var 막 = {}; Object.keys(T).forEach(function (k) { var t = T[k]; if (t.r >= V.막음[k[0]] && t.n > t.y) 막[k] = t.n - t.y; });
+    // 고를 종류가 몇 가지는 남게, 싫다고 한 횟수가 적은 종류부터 다시 연다
+    if (종류들) { var 닫힘 = 종류들.filter(function (i) { return 막['m' + i]; }).sort(function (a, b) { return 막['m' + a] - 막['m' + b]; }); while (닫힘.length && 종류들.length - 닫힘.length < V.남길종류) delete 막['m' + 닫힘.shift()]; }
+    return { 표: 막, 작품: function (w, main) { return 표들(w).concat(main >= 0 ? ['m' + main] : []).some(function (k) { return 막[k]; }); }, 종류: function (i) { return !!막['m' + i]; } };
+  }
+
+  // 아주 빼기(12/25 석스님: 싫어요를 두 번 받은 작가는 절대 다시 올리지 않는다). 점수와 상관없고, 시간이 지나도, 나중에 좋아해도 풀리지 않는다. 싫어요를 거둘 때만 풀린다
+  // 싫은것 = [{ who: [지은이들], key: 같은 작품이면 같은 글자 }]. 돌려주는 함수는 { who, key }를 받아 빼야 하면 true
+  function 이름틀(s) {
+    s = String(s || '').replace(/\s*[(\[].*?[)\]]/g, '').replace(/\s+(글|그림|글\s*[·.]?\s*그림|지음|엮음|저|원작)$/, ''); var 한 = /[가-힣]/.test(s), k = 한 ? s.replace(/[^가-힣]/g, '') : s.replace(/[^\w\u00C0-\uFFFF]/g, '').toLowerCase();
+    return { k: k, 줄임: 한 && /[A-Za-z]/.test(s) }; // J. K. 롤링처럼 첫 글자만 적은 이름
+  }
+  function 같은이(a, b) { if (!a.k || !b.k) return false; if (a.k === b.k) return true; var 긴 = a.k.length > b.k.length ? a : b, 짧 = 긴 === a ? b : a; return (a.줄임 || b.줄임) && 짧.k.length > 1 && 긴.k.slice(-짧.k.length) === 짧.k; }
+  function 뺌(싫은것) {
+    var 사람 = [], 책 = {}; 싫은것.forEach(function (x) { var who = (x.who || []).map(이름틀).filter(function (n) { return n.k; }); if (x.key) (책[x.key] = 책[x.key] || []).push(who);
+      if (who.length <= 3) who.forEach(function (n) { var g = 사람.filter(function (y) { return 같은이(y.n, n); })[0]; if (g) g.c++; else 사람.push({ n: n, c: 1 }); }); }); // 넷 넘게 함께 쓴 책으로는 사람을 세지 않는다
+    사람 = 사람.filter(function (y) { return y.c >= 값.작가뺌; });
+    return function (w) { var who = (w.who || []).map(이름틀); if (who.some(function (n) { return 사람.some(function (y) { return 같은이(y.n, n); }); })) return true;
+      return !!(w.key && 책[w.key] && 책[w.key].some(function (a) { return !a.length || !who.length || a.some(function (n) { return who.some(function (m) { return 같은이(n, m); }); }); })); };
+  }
+
+  // 점수. by에는 무엇이 몇 점을 보탰는지 남는다
+  function 점수(w, T) {
+    var V = T.V, m = w.m || [], sum = m.reduce(function (a, n) { return a + n; }, 0), by = {}, os = (w.o || []).map(function (k) { return [T.o[k] || 0, k]; }).sort(function (a, b) { return b[0] - a[0]; });
+    by.수준 = V.수준 * T.맞음(w.lv);
+    by.종류 = V.종류 * (sum ? m.reduce(function (s, n, i) { return s + n * (T.m[i] || 0); }, 0) / Math.pow(Math.max(sum, .7), V.나눔) : 0);
+    by.작가 = V.작가 * (T.a[w.by] || 0);
+    by.소재 = V.소재 * (os.length ? os[0][0] + Math.min(0, os[os.length - 1][0]) : 0);
+    by.길이 = V.길이 * (w.len && T.길이 ? Math.exp(-Math.pow(Math.log(w.len / T.길이) / V.길이폭, 2)) : .5);
+    by.이름난 = V.이름난 * (w.named || 0);
+    by.기분 = T.mood >= 0 ? V.기분 * ((w.f || []).indexOf(T.mood) >= 0 ? 1 : (w.f2 || []).indexOf(T.mood) >= 0 ? .4 : 0) * V.기분권 / (V.기분권 + T.n) : 0;
+    by.작가쉼 = V.작가쉼 * Math.min(3, w.by본 || 0);
+    by.본횟수 = V.본횟수 * Math.min(4, w.seen || 0);
+    if (V.평점) by.평점 = V.평점 * (w.rev === undefined || w.rev === null ? .5 : w.rev);
+    if (V.인기) by.인기 = V.인기 * Math.min(V.인기상한, w.pop === undefined || w.pop === null ? .5 : w.pop);
+    if (V.함께) by.함께 = V.함께 * (w.co || 0);
+    by.덤 = w.plus || 0;
+    var sc = 0; Object.keys(by).forEach(function (k) { sc += by[k]; });
+    return { sc: sc, by: by, 소재: os.length ? os[0][1] : null };
+  }
+
+  // 두 작품이 얼마나 닮았나. 겹치는 특징 ÷ 두 작품의 특징
+  function 특징(w) { var o = []; (w.m || []).forEach(function (n, i) { if (n >= .5) o.push('m' + i); }); (w.o || []).forEach(function (k) { o.push('o' + k); }); if (w.by) o.push('a' + w.by); return o; }
+  function 닮음(a, b) { var x = 특징(a), y = 특징(b), c = x.filter(function (k) { return y.indexOf(k) >= 0; }).length; return x.length + y.length - c ? c / (x.length + y.length - c) : 0; }
+
+  /* 여섯 고르기. 자리마다 순서대로 채운다. list = [{w, sc, ...}], 자리 = [{이름, n, 맞나(b), 값(b), 느슨}]
+     한도(b, 고른것, 느슨)가 거짓이면 넣지 않는다. 이미 고른 것과 닮을수록 점수를 깎는다 */
+  function 고르기(list, 자리, 한도, 수, 바꿈) {
+    var V = 섞은값(바꿈), out = [];
+    자리.forEach(function (z) {
+      for (var i = 0; i < z.n && out.length < 수; i++) {
+        var best = null, top = -1e9;
+        list.forEach(function (b) {
+          if (out.some(function (o) { return o === b || o.w.id === b.w.id || o.w.key && o.w.key === b.w.key; }) || z.맞나 && !z.맞나(b) || !한도(b, out, z.느슨 || 0)) return;
+          var s = (z.값 ? z.값(b) : b.sc) - V.닮음 * out.reduce(function (m, o) { return Math.max(m, 닮음(o.w, b.w)); }, 0);
+          if (s > top) { top = s; best = b; }
+        });
+        if (!best) return; best.자리 = z.이름; out.push(best);
+      }
+    });
+    return out;
+  }
+  return { 값: 값, 배움: 배움, 막힘: 막힘, 뺌: 뺌, 점수: 점수, 고르기: 고르기, 닮음: 닮음, 주종류: 주종류, 세기: 세기, 평균별: 평균별 };
+})();
+/* ── 공통 추천 계산 붙이기(12/25 석스님 "독서기록장과 단골집 책 추천 시스템 로직은 같이 가자") ──
+   취향 점수의 태그와 작가 몫만 engine.js로 바꾼다. 60·30·10, 칸 규칙, 매주 월요일 교체, 손으로 고른 추천, 물어보기 취향은 앞의 것을 그대로 쓴다 */
+const 단골값 = {
+  수준: 0, 종류: 25, 작가: 28, 소재: 0, 길이: 0, 이름난: 0, 기분: 0, 작가쉼: 0, 본횟수: 0, // 작가쉼과 본횟수는 회차 벌점에서 따로 본다
+  닮음: 12, 나눔: .5,
+  물음권: 30,              // 석스님이 직접 답하신 취향이 자세해서, 별점 서른 개쯤 되어야 답과 별점이 반반이 된다
+  반응: { like: .6, want: .3, no: -.15, fav: .9, on: .3, off: 0 },
+  바탕: .586, 기울기: .0964       // 새 계산의 눈금을 예전 취향 점수에 맞춘다(견주기.js가 잰 값)
+};
+const 싫음 = r => !!r && !r.deleted && (r.status === "dismissed" || (r.stars > 0 && r.stars <= 2)); // 별 하나나 둘, 「관심 없음」. 「안 볼래요」는 4주 쉬는 것이라 싫어요로 세지 않는다
+/* 지은이 이름들. 영상은 감독, 연출, 극본만 사람으로 보고 배우와 방송사는 빼며, 책은 옮긴이와 감수를 뺀다 */
+const whoOf = w => {
+  const a = String(w.author || "");
+  if (isVideo(w)){
+    const out = [], d = a.match(/^(.+?)\s*감독/); if (d) out.push(...d[1].split("·"));
+    for (const m of a.matchAll(/(?:연출·극본|극본|연출)\s+([^·,]+)/g)) out.push(m[1]);
+    return [...new Set(out.map(x => x.trim()).filter(Boolean))];
+  }
+  if (/^(원제|TMDB)/.test(a)) return [];
+  return a.replace(/\([^)]*\)/g, "").split("·").map(x => x.replace(/ 외$/, "").trim()).filter(Boolean);
+};
+let 태그번 = null, 작품칸 = {};
+function 칸으로(w){
+  if (!태그번){ 태그번 = {}; [...new Set(D.works.flatMap(x => x.tags))].forEach((t, i) => 태그번[t] = i); }
+  if (작품칸[w.id]) return 작품칸[w.id];
+  const m = new Array(Object.keys(태그번).length).fill(0), 큰말 = Object.keys(태그번).filter(t => t.length > 1);
+  for (const t of w.tags){ m[태그번[t]] = GENERIC.some(g => t.includes(g)) ? .5 : 1; for (const k of 큰말) if (k !== t && t.includes(k)) m[태그번[k]] = Math.max(m[태그번[k]], .6); }
+  const who = whoOf(w); return (작품칸[w.id] = {id: w.id, key: (w.video ? "v|" : "b|") + w.ip, by: who[0] || "", who, m, o: []});
+}
+/* 별점에서 배운다. 예전 learn이 만든 L에 새 계산의 취향(T)과 아주 뺄 작가(ban)를 함께 담는다 */
+function 배우기(L){
+  칸으로(D.works[0]);
+  const ev = Object.entries(S.ratings).filter(([id, r]) => W[id] && r && !r.deleted && (r.stars || r.status !== "read")).map(([id, r]) => ({w: 칸으로(W[id]), k: r.stars ? "read" : "no", s: r.stars || undefined, u: r.at}));
+  const 말 = {}; for (const n of S.talk.notes){ if (n.off) continue; for (const t of n.more || []) 말[t] = (말[t] || 0) + .35; for (const t of n.less || []) 말[t] = (말[t] || 0) - .35; }
+  const m = Object.keys(태그번).map(t => clamp(basePref(t) + Object.keys(말).reduce((s, k) => s + (t === k || t.includes(k) ? 말[k] : 0), 0), -1, 1));
+  L.T = 엔진.배움(ev, {m}, Date.now(), 단골값);
+  L.ban = 엔진.뺌(Object.entries(S.ratings).filter(([id, r]) => W[id] && 싫음(r)).map(([id]) => ({who: 칸으로(W[id]).who})));
+  return L;
+}
+const 취향몫 = (w, L) => { const b = 엔진.점수(칸으로(w), L.T).by; return b.종류 + b.작가; };
+/* 칸마다 열 편. 규칙의 자리부터 채우되 닮은 작품은 뒤로 밀고, 다섯째 자리에 취향 밖 작품 한 편을 둔다 */
+function 새고르기(sec, good, all, pins, L){
+  const rules = (D.rules || {})[sec] || [], G = new Set(good.map(c => c.id)), 맞 = (b, g) => matchRule(W[b.w.id], g.match);
+  const list = all.map(c => ({w: 칸으로(W[c.id]), sc: c.adj * 20, c})), 취 = Object.fromEntries(list.map(b => [b.w.id, 취향몫(W[b.w.id], L)]));
+  const 한도 = (b, out, 느슨) => !(b.w.by && out.filter(o => o.w.who.some(n => b.w.who.includes(n))).length >= 2) && (느슨 || rules.every(g => !맞(b, g) || out.filter(o => 맞(o, g)).length < g.max));
+  // 취향 밖: 취향 점수가 칸의 아래쪽 3분의 1이고, 싫어하시는 결은 없으며, 평점과 화제성이 높은 작품. 한글 제목만. 최근에 보여 드린 것은 뒤로
+  const 줄 = Object.values(취).sort((a, b) => a - b), 아래 = q => 줄[Math.floor((줄.length - 1) * q)], 싫은결 = w => w.tags.some(t => L.T.m[태그번[t]] < -.1);
+  const 밖 = (q, 알림) => b => 취[b.w.id] <= 아래(q) && /[가-힣]/.test(W[b.w.id].title) && (!알림 || (W[b.w.id].pop ?? 50) >= 50 && (W[b.w.id].rev ?? 60) >= 60) && !(q < 1 && 싫은결(W[b.w.id])) && !pins.includes(b.w.id), 밖값 = b => -.2 * pct(b.c.raw) + .3 * (W[b.w.id].rev ?? 60) + .1 * (W[b.w.id].pop ?? 50) + (b.c.adj - b.c.key) * 20;
+  const 자리 = [{이름: "고정", n: pins.length, 맞나: b => pins.includes(b.w.id), 느슨: 1}, ...[[1 / 3, 1], [1 / 2, 1], [1 / 2, 0], [1, 0]].map(([q, 알림]) => ({이름: "취향 밖", n: 1, 맞나: 밖(q, 알림), 값: 밖값, 하나: 1}))]; // 맞는 것이 없으면 조금씩 넓힌다
+  for (const g of rules) 자리.push({이름: g.name, n: g.min, 맞나: b => G.has(b.w.id) && 맞(b, g), 규칙: g});
+  const out = [];
+  for (const z of 자리){ // 규칙 자리는 이미 채운 만큼 덜 고른다
+    const have = z.하나 ? out.filter(o => o.자리 === z.이름).length : z.규칙 ? out.filter(o => 맞(o, z.규칙)).length : 0, 더 = Math.max(0, z.n - have);
+    if (더) 뽑기(out, list, z, 더, 한도);
+    if (z.규칙){ const 모자람 = z.n - out.filter(o => 맞(o, z.규칙)).length; if (모자람 > 0) 뽑기(out, list, {이름: z.이름, 맞나: b => 맞(b, z.규칙)}, 모자람, 한도); }
+  }
+  뽑기(out, list, {이름: "점수", 맞나: b => G.has(b.w.id)}, TOP_N, 한도); 뽑기(out, list, {이름: "점수", 맞나: b => G.has(b.w.id), 느슨: 1}, TOP_N, 한도); 뽑기(out, list, {이름: "점수", 느슨: 1}, TOP_N, 한도);
+  const 밖것 = out.find(o => o.자리 === "취향 밖"), 나머지 = out.filter(o => o !== 밖것).sort((a, b) => b.sc - a.sc).map(o => o.w.id);
+  if (밖것){ 나머지.splice(SHOW_N - 1, 0, 밖것.w.id); S.explore[sec] = 밖것.w.id; }
+  return 나머지;
+}
+function 뽑기(out, list, z, n, 한도){ // 이미 고른 것까지 견주어 engine.js로 하나씩 더한다
+  for (let i = 0; i < n && out.length < TOP_N; i++){
+    const 앞 = out.slice(), r = 엔진.고르기(list.filter(b => !앞.some(o => o.w.id === b.w.id || o.w.key === b.w.key)).map(b => ({...b, sc: (z.값 ? z.값(b) : b.sc) - 단골값.닮음 * 앞.reduce((m, o) => Math.max(m, 엔진.닮음(o.w, b.w)), 0), 원: b})), [{이름: z.이름, n: 1, 맞나: z.맞나, 느슨: z.느슨}], (b, _, l) => 한도(b, 앞, l), 1, 단골값)[0];
+    if (!r) return; r.원.자리 = z.이름; out.push(r.원);
+  }
+}
 function learn(){
   const L = {tag:{}, author:{}, ip:{}};
   for (const id in S.ratings){
@@ -654,7 +854,7 @@ function learn(){
     for (const t of n.more || []) L.tag[t] = (L.tag[t] || 0) + 0.35;
     for (const t of n.less || []) L.tag[t] = (L.tag[t] || 0) - 0.35;
   }
-  return L;
+  return 배우기(L);
 }
 function learnedTag(tag, L){
   let v = 0;
@@ -662,10 +862,7 @@ function learnedTag(tag, L){
   return clamp(v, -1.2, 1.2);
 }
 function rawScore(w, L){
-  let sum = 0; const n = w.tags.length || 1;
-  for (const t of w.tags) sum += basePref(t) + learnedTag(t, L);
-  let raw = sum / Math.sqrt(n);
-  raw += (L.author[authorOf(w)] || 0) + (L.ip[w.ip] || 0) * 0.5;
+  let raw = 단골값.바탕 + 단골값.기울기 * 취향몫(w, L) + (L.ip[w.ip] || 0) * 0.5;
   if (w.checked) raw += 0.05;
   const pk = !MEMBER && (PICK[w.id] || NOTE[w.id]);
   if (pk) raw += (pk.badge === "찰떡" || pk.badge === "강력 추천" ? 0.7 : pk.badge === "좋아하실 거예요" ? 0.4 : 0.1) * (PICK[w.id] ? 1 : 0.6);
@@ -691,19 +888,15 @@ function sharedTags(a, b){
   return specific(a).filter(t => specific(b).some(u => u === t || (u.length > 1 && t.includes(u)) || (t.length > 1 && u.includes(t))));
 }
 function computeArchive(){
-  const out = {};
+  const out = {}, ban = learn().ban;
   for (const id in S.ratings){
-    const r = S.ratings[id]; if (signal(r) > -0.4) continue;
+    const r = S.ratings[id]; if (!싫음(r)) continue;
     const src = W[id]; if (!src) continue;
     for (const w of D.works){
-      if (w.id === id || isVideo(w) !== isVideo(src) || w.read || PIN.has(w.id) || activeRating(w.id) || S.restored[w.id] || out[w.id]) continue;
+      if (w.id === id || (isVideo(w) !== isVideo(src) && !ban(칸으로(w))) || w.read || (PIN.has(w.id) && !ban(칸으로(w))) || activeRating(w.id) || (S.restored[w.id] && !ban(칸으로(w))) || out[w.id]) continue;
       let why = "";
       if (w.ip === src.ip) why = "같은 작품의 다른 판이에요";
-      else if (authorOf(w) && authorKey(authorOf(w)) === authorKey(authorOf(src))) why = "같은 작가의 작품이에요";
-      else {
-        const sh = sharedTags(w.tags, src.tags);
-        if ((w.section === src.section && sh.length >= 2) || sh.length >= 3) why = `비슷한 결이에요 (${sh.slice(0,3).join(", ")})`;
-      }
+      else if (ban(칸으로(w))) why = "싫다고 두 번 하신 작가예요"; // 비슷한 결은 치우지 않고 점수만 낮춘다
       if (why) out[w.id] = {from:id, why};
     }
   }
@@ -763,10 +956,11 @@ function shelfOf(sec, L, A){
   const pins = pinsOf(sec, A);
   const pool = candidates(sec, L, A, new Set([...kept, ...others, ...pins]));
   const ips = new Set(kept.map(id => W[id].ip));
+  const 셋째 = (id, l) => 칸으로(W[id]).who.some(n => l.filter(x => W[x] && 칸으로(W[x]).who.includes(n)).length >= 2);
   const bench = (S.bench[sec] || []).filter(id => W[id] && !isOut(id, A) && !kept.includes(id) && !others.has(id));
   const next = () => {
-    while (bench.length){ const id = bench.shift(); if (!ips.has(W[id].ip)){ ips.add(W[id].ip); S.bench[sec] = (S.bench[sec] || []).filter(x => x !== id); return id; } }
-    while (pool.length){ const c = pool.shift(); if (!ips.has(W[c.id].ip)){ ips.add(W[c.id].ip); return c.id; } } return null; };
+    while (bench.length){ const id = bench.shift(); if (!ips.has(W[id].ip) && !셋째(id, [...new Set([...kept, ...out])])){ ips.add(W[id].ip); S.bench[sec] = (S.bench[sec] || []).filter(x => x !== id); return id; } }
+    while (pool.length){ const c = pool.shift(); if (!ips.has(W[c.id].ip) && !셋째(c.id, [...new Set([...kept, ...out])])){ ips.add(W[c.id].ip); return c.id; } } return null; };
   const base = (D.picks[sec] || []).map(p => p.id).filter(id => W[id] && !W[id].read && !prev.includes(id) && !others.has(id) && !isOut(id, A));
   const nextBase = () => { while (base.length){ const id = base.shift(); if (!ips.has(W[id].ip)){ ips.add(W[id].ip); return id; } } return null; };
   const out = [];
@@ -834,13 +1028,15 @@ function weeklyShelf(sec, L, A, recent, sinceDate, fresh){
   const lr = recent[recent.length - 1], lastShelf = new Set(lr && lr.sections[sec] ? lr.sections[sec].map(x => x.id) : []);
   const seen = id => recent.reduce((k, r) => k + (r.sections[sec] && r.sections[sec].some(x => x.id === id) ? 1 : 0), 0);
   // 한 번 추천했다가 고르지 않은 작품도 버리지 않는다: 최근 3회차에 없었으면 조금 올려 다시 꽂는다(2026-12-03 선생님 지시)
+  // 며칠 사이 보여 드린 작가의 다른 작품은 회차마다 4점(0.2×20)씩 뒤로
+  const 작가본 = w => { const who = 칸으로(w).who; return who.length ? recent.reduce((k, r) => k + ((r.sections[sec] || []).some(x => x.id !== w.id && W[x.id] && 칸으로(W[x.id]).who.some(n => who.includes(n))) ? 1 : 0), 0) : 0; };
   const ever = new Set(S.history.flatMap(h => (h.sections[sec] || []).map(x => x.id)));
   const all = candidates(sec, L, A, otherShown(sec))
     .map(c => ({...c, adj: c.key + (CH.has(W[c.id].title) ? CHOSEN_BONUS : 0) + (W[c.id].added && W[c.id].added > sinceDate ? NEW_BONUS : 0)
-      + (fresh ? 0 : - ROT_PEN * seen(c.id) - (lastShelf.has(c.id) ? LAST_PEN : 0) + (ever.has(c.id) && !seen(c.id) ? COMEBACK : 0))}))
+      + (fresh ? 0 : - ROT_PEN * seen(c.id) - 0.2 * Math.min(3, 작가본(W[c.id])) - (lastShelf.has(c.id) ? LAST_PEN : 0) + (ever.has(c.id) && !seen(c.id) ? COMEBACK : 0))}))
     .sort((a, b) => b.adj - a.adj);
   const good = all.filter(c => CH.has(W[c.id].title) || pct(c.raw) >= 55);
-  return pickTen(sec, good, all, pinsOf(sec, A));
+  return 새고르기(sec, good, all, pinsOf(sec, A), L);
 }
 function runRound(fresh){
   const rid = roundId();
