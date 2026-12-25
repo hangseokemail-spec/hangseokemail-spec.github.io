@@ -277,6 +277,7 @@ def lastruns(V, ledger, now):
     return dict(runs=runs, end=e and {k: e.get(k) for k in ('day', 'at', 'by')})
 
 
+BEAT = 15   # 바뀐 것이 없어도 이만큼(분) 지나면 만든 때를 새로 적는다
 FLOOR = 'F-ai-capex'   # 뷰의 바닥(칩, 메모리, 데이터센터)을 날마다 재는 판
 
 
@@ -542,7 +543,8 @@ def main():
     same = lambda x: json.dumps({k: v for k, v in x.items() if k != 'built'}, ensure_ascii=False, sort_keys=True)
     if a.copy:
         save(os.path.join(a.copy, 'finance-map', 'out.json'), m)
-    if same(old) != same(m):   # 바뀐 것이 있을 때만 장부에 씀
+    late = str(old.get('built') or '') < (dt.datetime.fromisoformat(m['built']) - dt.timedelta(minutes=BEAT)).isoformat(timespec='minutes')
+    if same(old) != same(m) or late:   # 바뀐 것이 있거나 앞서 쓴 지 오래됐을 때. 만든 때가 멈추면 작업이 멈춘 것이다(watch.py)
         save(os.path.join(b, 'out.json'), m); save(os.path.join(b, 'state.json'), st); save(os.path.join(b, 'todo.json'), dict(at=m['built'], todo=todo))
     os.makedirs(os.path.join(b, 'apps'), exist_ok=True)
     for n in m['nodes']:

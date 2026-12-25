@@ -455,13 +455,13 @@ function axisSheet(id) {
   dl.showModal();
 }
 /* 바뀐 것과 점검 기록 */
-const LOGF = [['모두'], ['추천과 뷰', '추천', '결정', '뷰'], ['로직과 자료', '로직', '자료', '감시'], ['화면', '화면'], ['고장과 고침', '고장', '고침'], ['점검', '점검']];
+const LOGF = [['모두'], ['보고', '보고'], ['추천과 뷰', '추천', '결정', '뷰'], ['로직과 자료', '로직', '자료', '감시'], ['화면', '화면'], ['고장과 고침', '고장', '고침'], ['점검', '점검']];
 const nmx = id => ({ map: '노선도', server: '서버와 컴퓨터' })[id] || nm(id);
 function trouble() { // 고장 감시가 찾은 것과 풀린 것도 같은 줄에 놓는다
   const now = fresh ? IS.filter(x => x.lv !== '지켜봄' && x.since).map(x => ({ at: kst(x.since).slice(0, 16) + '+09:00', kind: '고장', id: x.id, what: x.what, why: '아직 풀리지 않았습니다.', big: true })) : [];
   return now.concat((hp?.recent || hp?.done || []).filter(x => x.until).map(x => ({ at: kst(x.until).slice(0, 16) + '+09:00', kind: '고침', id: x.id, what: `${x.what} → 풀림`, big: true })));
 }
-const logRow = x => `<li class="${x.big ? '' : 'sm'}"><time>${x.at.slice(11, 16)}</time><em class="k k-${{ '고장': 'bad', '추천': 'y', '결정': 'y', '뷰': 'y', '점검': 'c' }[x.kind] || 'n'}">${esc(x.kind)}</em><b>${nmx(x.id)}</b><span>${esc(x.what)}${x.off ? ' <u>아직 켜지 않음</u>' : ''}${x.res ? `<small><b>결과</b> ${esc(x.res)}</small>` : ''}${x.why ? `<small>${esc(x.why)}</small>` : ''}${x.kind === '점검' && x.by ? `<small>점검한 곳: ${esc(x.by)}</small>` : ''}</span></li>`;
+const logRow = x => `<li class="${x.big ? '' : 'sm'}"><time>${x.at.slice(11, 16)}</time><em class="k k-${{ '고장': 'bad', '추천': 'y', '결정': 'y', '뷰': 'y', '점검': 'c' }[x.kind] || 'n'}">${esc(x.kind)}</em><b>${nmx(x.id)}</b><span>${esc(x.what)}${x.n > 1 ? ` <b class="xn">${x.n}건</b>` : ''}${x.off ? ' <u>아직 켜지 않음</u>' : ''}${x.res ? `<small><b>결과</b> ${esc(x.res)}</small>` : ''}${x.why ? `<small>${esc(x.why)}</small>` : ''}${x.kind === '점검' && x.by ? `<small>점검한 곳: ${esc(x.by)}</small>` : ''}</span></li>`;
 function logView(box) {
   const all = X.feed.concat(trouble()).sort((a, b) => a.at < b.at ? 1 : -1), f = LOGF[state.seg] || LOGF[0], v = f.length > 1 ? all.filter(x => f.includes(x.kind)) : all, days = [...new Set(v.map(x => x.at.slice(0, 10)))];
   const chk = all.filter(x => x.kind === '점검').slice(0, 12), n = k => k.length > 1 ? all.filter(x => k.includes(x.kind)).length : all.length;
@@ -514,13 +514,37 @@ const hm = d => (today(d) ? '' : mdS(kst(d)) + ' ') + kst(d).slice(11, 16);
 const ago = d => { const m = Math.max(0, Math.floor((Date.now() - new Date(d)) / 6e4)); return m < 60 ? `${m}분째` : m < 2880 ? `${Math.floor(m / 60)}시간째` : `${Math.floor(m / 1440)}일째`; };
 const cnt = s => Object.keys(nn).filter(i => stOf(i) === s).length;
 const old = () => (Date.now() - new Date(X.built)) / 36e5;
+/* 빠짐 점검. 서버와 따로 도는 점검(core/map/watch.py)의 결과를 깃허브에서 바로 읽는다. 서버가 멈춰도 여기서 드러난다 */
+let WT, wt = 0;
+const WURL = 'https://raw.githubusercontent.com/hangseokemail-spec/hangseokemail-spec.github.io/map-watch/watch.json';
+async function getWatch() {
+  if (window.FWATCH !== undefined) WT = window.FWATCH;
+  else { if (Date.now() - wt < 24e4) return; wt = Date.now(); try { const r = await fetch(WURL, { cache: 'no-store' }); WT = r.ok ? await r.json() : WT || null; } catch { WT = WT || null; } }
+  if (live()) window.MAPLIVE(); else warn();
+}
+const wOn = () => WT && Date.now() - new Date(WT.at) < 90 * 6e4, wAll = () => Object.values(WT.n || {}).reduce((n, x) => n + x.all, 0);
+const wSay = () => wOn() && !WT.missing ? `보고와 변화 <b>${wAll().toLocaleString()}건이 모두 실렸습니다</b>(${hm(WT.at)} 점검).` : '';
+function wLines() {
+  if (WT === undefined) return [];
+  const P = [];
+  if (!wOn()) P.push(['', `<em class="none">모름</em>${WT ? `빠진 보고가 있는지 세는 점검이 ${hm(WT.at)} 뒤로 멈췄습니다.` : '빠진 보고가 있는지 세는 점검의 결과를 받지 못했습니다.'}`]);
+  else if (WT.missing) P.push(['miss', `<em class="brk">아직 반영 안 됨</em>${WT.missing}건. ${esc(WT.miss[0]?.what || '')}${WT.missing > 1 ? ` 외 ${WT.missing - 1}건` : ''}`]);
+  if (wOn() && WT.off) P.push(['', `<em class="brk late">늦음</em>서버의 노선도 만들기가 ${WT.server ? hm(WT.server) + ' 뒤로 ' : ''}멈췄습니다.${WT.stop ? '' : ' 깃허브가 대신 만들고 있습니다.'}`]);
+  return P;
+}
+function missSheet() {
+  const dl = $('#sheet'), g = WT.n || {};
+  dl.innerHTML = `<div class="sh"><header><h2>아직 반영 안 됨 ${WT.missing}건</h2><button data-close aria-label="닫기">닫기</button></header><p class="one">${hm(WT.at)}에 노선도와 따로 세어 본 결과입니다. 다음에 만들 때 저절로 채워지고, 45분이 넘으면 금융팀과 전략실에 편지가 갑니다.</p><ol class="lg">${WT.miss.slice().reverse().map(x => `<li><time>${hm(x.at)}</time><em class="k k-n">${esc(x.src)}</em><span>${esc(x.what)}</span></li>`).join('')}</ol><h3>센 것</h3><ul>${Object.entries(g).map(([k, v]) => `<li>${esc(k)} ${v.all}건 가운데 ${v.ok}건 실림</li>`).join('')}</ul></div>`;
+  dl.showModal();
+}
 /* 다른 화면의 맨 위에 붙는 한 줄. 자세한 것은 '지금' 화면이 보인다 */
 function warn() {
   const P = [], top = IS.filter(x => x.lv !== '지켜봄');
   if (!fresh) P.push(`<em class="none">모름</em>${hp ? hm(hp.at) + ' 뒤로 고장 감시 상태를 받지 못했습니다.' : '고장 감시 상태를 받지 못했습니다.'} 고장이 없다는 뜻이 아닙니다.`);
   else if (top.length) P.push(`<em class="brk${top[0].lv === '급함' ? '' : ' late'}">${top[0].lv}</em>${nm(top[0].id)}: ${esc(top[0].what)}${top.length > 1 ? ` 외 ${top.length - 1}건` : ''}`);
-  if (old() > 2) P.push(`<em class="brk late">늦음</em>이 노선도의 내용이 ${Math.floor(old())}시간째 새로 고쳐지지 않았습니다.`);
-  $('#warn').innerHTML = P.map(t => `<button data-go2="now">${t}</button>`).join(''); $('#warn').hidden = !P.length || (state.view === 'now' && state.app == null);
+  if (old() > .75) P.push(`<em class="brk late">늦음</em>이 노선도의 내용이 ${ago(X.built)} 새로 고쳐지지 않았습니다.`);
+  const L = wLines(), at0 = state.view === 'now' && state.app == null;   // 첫 화면에는 고장 목록이 따로 있어 빠짐만 보인다
+  $('#warn').innerHTML = L.map(([k, t]) => k ? `<button data-miss>${t}</button>` : `<span class="wl">${t}</span>`).concat(at0 ? [] : P.map(t => `<button data-go2="now">${t}</button>`)).join(''); $('#warn').hidden = !$('#warn').innerHTML;
 }
 /* 지금. 앱마다의 상태와 문제 */
 const COL = [['자료', n => n.kind === 'mat'], ['앱의 분석', n => n.kind === 'app' && n.stage === 0], ['시장 방향', n => n.stage === 1], ['고르기', n => n.stage === 2], ['계좌', n => n.stage === 3], ['채점과 기억', n => n.kind === 'sys']];
@@ -579,12 +603,12 @@ function render() {
     key(ks); if (mode === 'p') map.style.height = '10px'; flows(map, a, f);
   } else if (state.view === 'now') {
     const b = cnt('고장'), l = cnt('늦음'), un = cnt('모름'), ys = IS.filter(x => x.you).length, sv = IS.find(x => x.id === 'server' && x.lv !== '지켜봄');
-    say(!fresh ? (cut ? '<span class="red">연결이 끊겨 지금 상태를 알 수 없습니다</span>' : hp ? `<span class="red">${hm(hp.at)} 뒤로 갱신이 멈췄습니다</span>` : '고장 감시 상태를 받지 못했습니다') : b || l ? [sv && (sv.lv === '급함' ? '<span class="red">서버 문제</span>' : '서버 문제'), b && `<span class="red">고장 ${b}곳</span>`, l && `늦음 ${l}곳`].filter(Boolean).join(', ') : IS.some(x => x.lv !== '지켜봄') ? `문제 ${IS.filter(x => x.lv !== '지켜봄').length}건` : un ? `확인한 ${Object.keys(nn).length - un}곳은 정상입니다` : '모두 정상입니다',
-      `${ys ? `<b>석스님이 하실 일 ${ys}가지.</b> ` : ''}${fresh ? `${hm(hp.at)}에 확인했습니다. 1분마다 스스로 바뀌고, 칸의 시각은 마지막으로 돈 때입니다.${un ? ` 상태를 받지 못한 곳 ${un}곳.` : ''}` : '고장이 없다는 뜻이 아닙니다. 다시 받아지면 저절로 바뀝니다.'}${old() > 2 ? ` <b>노선도의 다른 화면은 ${hm(X.built)} 내용입니다.</b>` : ''}`);
+    say(!fresh ? (cut ? '<span class="red">연결이 끊겨 지금 상태를 알 수 없습니다</span>' : hp ? `<span class="red">${hm(hp.at)} 뒤로 갱신이 멈췄습니다</span>` : '고장 감시 상태를 받지 못했습니다') : b || l ? [sv && (sv.lv === '급함' ? '<span class="red">서버 문제</span>' : '서버 문제'), b && `<span class="red">고장 ${b}곳</span>`, l && `늦음 ${l}곳`].filter(Boolean).join(', ') : IS.some(x => x.lv !== '지켜봄') ? `문제 ${IS.filter(x => x.lv !== '지켜봄').length}건` : un ? `확인한 ${Object.keys(nn).length - un}곳은 정상입니다` : WT?.missing ? `앱은 정상, 아직 반영 안 됨 ${WT.missing}건` : WT?.off ? '앱은 정상, 노선도 만들기 멈춤' : '모두 정상입니다',
+      `${ys ? `<b>석스님이 하실 일 ${ys}가지.</b> ` : ''}${fresh ? `${hm(hp.at)}에 확인했습니다. 1분마다 스스로 바뀌고, 칸의 시각은 마지막으로 돈 때입니다.${un ? ` 상태를 받지 못한 곳 ${un}곳.` : ''}` : '고장이 없다는 뜻이 아닙니다. 다시 받아지면 저절로 바뀝니다.'}${wSay() ? ' ' + wSay() : ''}${old() > .75 ? ` <b>노선도의 다른 화면은 ${hm(X.built)} 내용입니다.</b>` : ''}`);
     key([]); map.className = 'txt'; nowView(map);
   } else if (state.view === 'macro' && state.seg === 1 && hasHow()) { const n = (X.macro.how || []).reduce((n, g) => n + undone(g), 0); say('뷰를 만들고 바꾸는 법', `빈 점은 아직 돌지 않은 단계입니다.${n ? ` <b>정하지 않은 조건 ${n}개는 점선 안에 있습니다.</b>` : ''}`); html(macroView);
   } else if (state.view === 'macro') { say('우리의 매크로 뷰', `${vbtn()}${X.macro.live ? '' : `<b>${esc(X.macro.state || '초안')}.</b> `}이 방향에서 회사를 고릅니다. 방향을 누르면 근거가 모두 나옵니다.`); html(macroView);
-  } else if (state.view === 'log') { const t = X.feed.filter(x => x.big && x.kind !== '점검' && today(x.at)); say(`오늘 큰 변화 ${t.length}건`, `로직, 추천, 뷰, 화면, 고장과 점검을 일어난 순서로 남깁니다. ${hm(X.built)}까지 모았습니다.`); html(logView);
+  } else if (state.view === 'log') { const t = X.feed.filter(x => x.big && x.kind !== '점검' && today(x.at)); say(`오늘 큰 변화 ${t.length}건`, `로직, 추천, 뷰, 화면, 고장과 점검을 일어난 순서로 남깁니다. ${hm(X.built)}까지 모았습니다.${wSay() ? ' ' + wSay() : ''}`); html(logView);
   } else if (state.view === 'loop') {
     say(`매일 판단, 바꾼 로직 ${D.test.live}개`, `금융 앱 ${A.length}개가 자료를 읽고, 판단하고, 스스로 고칩니다.${D.test.live ? '' : ' 빈 길은 아직 지나간 것이 없습니다.'}${X.macro && !X.macro.live ? ` 맨 앞의 매크로 뷰는 ${X.macro.axes.length ? '초안' : '만드는 중'}입니다.` : ''}${lost ? ` <b>확인 못 한 연결 ${lost}곳.</b>` : ''}`);
     key(['stop', 'fix', ...unk]);
@@ -613,7 +637,7 @@ function render() {
 const hash = () => state.app != null ? 'a' + A[state.app].no : state.line != null ? 'l' + (state.line + 1) : state.view + (state.seg ? state.seg : '');
 document.addEventListener('click', e => {
   if (e.target.id === 'sheet') return e.target.close();
-  const b = e.target.closest('button,tr[data-app]'); if (!b) return; const d = b.dataset, dl = $('#sheet'); if (d.axis) return axisSheet(d.axis); if (d.how) return howSheet(d.how); if ('differ' in d) return differSheet();
+  const b = e.target.closest('button,tr[data-app]'); if (!b) return; const d = b.dataset, dl = $('#sheet'); if (d.axis) return axisSheet(d.axis); if (d.how) return howSheet(d.how); if ('differ' in d) return differSheet(); if ('miss' in d) return missSheet();
   if ('close' in d) return dl.close();
   if ('deep' in d) return sheet(A[state.app]);
   if ('home' in d) state = { view: 'acct', app: null, line: null, seg: 0 };
@@ -634,6 +658,6 @@ const read = () => {
 };
 read(); addEventListener('popstate', () => { if ($('#sheet').open) $('#sheet').close(); read(); render(); });
 let tm; addEventListener('resize', () => { clearTimeout(tm); tm = setTimeout(render, 80); });
-render();
+render(); getWatch(); setInterval(getWatch, 3e5); document.addEventListener('visibilitychange', () => { if (!document.hidden) getWatch(); });
 new ResizeObserver(() => { clearTimeout(tm); tm = setTimeout(render, 30); }).observe($('#probe'));
 };

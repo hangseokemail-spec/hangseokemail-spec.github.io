@@ -1,0 +1,97 @@
+name: 노선도 빠짐 점검(서버와 따로)
+# 12/25 16:11 석스님 "이거 코드로 짜고 점검하는 시스템 만들어서 절대 누락이 일어나지 않게 해"
+# 편지, 고친 일, 뷰, 추천이 노선도에 다 실렸는지 core/map/watch.py가 세고, 빠진 것은 장부 finance-map/late.json으로 건넨다.
+# 서버의 노선도 만들기가 35분 넘게 멈추면 여기서 대신 만든다. 결과는 map-watch 갈래의 watch.json 하나(화면이 바로 읽음).
+# 깃허브의 정해진 시각은 몇 시간씩 늦으므로 편지나 코드, 서버 상태가 main에 올라올 때마다 돈다. 겹치면 한 번으로 줄인다.
+on:
+  push:
+    branches: [main]
+    paths:
+      - "core/signal/*/inbox/**"
+      - "core/map/**"
+      - "core/ops/seat_lag.json"
+      - "core/ops/fresh_map.json"
+      - "core/**/*.py"
+      - "wealth/**"
+      - "pb/**"
+      - "fund/**"
+      - "ta/**"
+      - "chart/**"
+      - "radar/**"
+      - "brief/**"
+      - "regime/**"
+      - "stock/**"
+      - "map/**"
+  schedule:
+    - cron: "4,19,34,49 * * * *"
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: map-watch
+  cancel-in-progress: false
+jobs:
+  watch:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      SRC_TOKEN: ${{ secrets.SRC_TOKEN }}
+      OWNER: https://github.com/hangseokemail-spec
+    steps:
+      - name: 받기(허브와 장부의 닷새치 기록)
+        run: |
+          [ -n "$SRC_TOKEN" ] || { echo "::error::SRC_TOKEN 없음. 장부를 볼 수 없음"; exit 1; }
+          git config --global user.name "hangseokemail-spec"
+          git config --global user.email "hangseokemail-spec@users.noreply.github.com"
+          git config --global url."https://x-access-token:${SRC_TOKEN}@github.com/hangseokemail-spec/seoks-ledger".insteadOf "$OWNER/seoks-ledger"
+          git config --global url."https://x-access-token:${{ github.token }}@github.com/hangseokemail-spec/hangseokemail-spec.github.io".insteadOf "$OWNER/hangseokemail-spec.github.io"
+          since=$(date -d '5 days ago' +%F)
+          git clone -q --filter=blob:none --shallow-since="$since" --no-checkout -b main "$OWNER/hangseokemail-spec.github.io" hub &
+          git clone -q --filter=blob:none --shallow-since="$since" --no-checkout -b main "$OWNER/seoks-ledger" ledger &
+          wait
+          # 큰 그림과 자료는 펼치지 않는다
+          (cd hub && git sparse-checkout set --no-cone '/core/map/' '/core/signal/hq/' '/core/signal/finance/' '/core/signal/finance-apps/' '/core/runner/kick/' && git checkout -q main)
+          (cd ledger && git sparse-checkout set --no-cone '/finance-map/*.json' '/finance-map/inbox/' '/finance-map/apps/' '/wealth/acct/log.jsonl' '/wealth/bigview/' && git checkout -q main)
+          curl -sf "https://raw.githubusercontent.com/hangseokemail-spec/hangseokemail-spec.github.io/map-watch/watch.json" -o prev.json || echo '{}' > prev.json
+      - name: 세기
+        id: a
+        run: |
+          python3 hub/core/map/watch.py --hub hub --ledger ledger --out watch.json --prev prev.json --late ledger/finance-map/late.json --letters letters | tee log.txt
+          grep -q '^REBUILD' log.txt && echo "re=1" >> "$GITHUB_OUTPUT" || true
+      - name: 대신 만들기(멈췄거나 빠진 것이 있을 때)
+        if: steps.a.outputs.re == '1'
+        continue-on-error: true
+        run: |
+          for d in hub ledger; do (cd $d && git sparse-checkout set --no-cone '/*' '!*.png' '!*.jpg' '!*.jpeg' '!*.webp' '!*.gif' '!*.mp3' '!*.mp4' '!*.glb' '!*.woff2' '!*.pdf' '!*.zip'); done
+          for r in seoks top100 guru13f; do git clone -q --depth 1 "$OWNER/$r" "$r" & done; wait
+          python3 hub/core/map/build.py --hub hub --ledger ledger --repo seoks=seoks --repo top100=top100 --repo guru13f=guru13f > build.txt || { tail -5 build.txt; exit 1; }
+      - name: 장부에 올리기(건넬 목록, 대신 만든 노선도)
+        id: l
+        run: |
+          cd ledger
+          git add finance-map/late.json finance-map/out.json finance-map/state.json finance-map/todo.json finance-map/apps 2>/dev/null || true
+          git diff --cached --quiet && exit 0
+          cp finance-map/late.json ../late.json 2>/dev/null || true
+          git commit -qm "금융 앱 노선도 점검 $(TZ=Asia/Seoul date '+%F %H:%M')(깃허브 map-watch)"
+          # 그사이 서버가 만들었으면 겹치는 것은 서버 것을 남기고, 건넬 목록만 올린다
+          if ! git pull --rebase -q; then
+            git rebase --abort; git reset -q --hard '@{u}'
+            [ -f ../late.json ] && cp ../late.json finance-map/late.json && git add finance-map/late.json
+            git diff --cached --quiet || git commit -qm "금융 앱 노선도 건넬 목록 $(TZ=Asia/Seoul date '+%F %H:%M')(깃허브 map-watch)"
+          fi
+          git push -q || { git pull --rebase -q && git push -q; }
+      - name: 다시 세기
+        if: steps.a.outputs.re == '1'
+        run: python3 hub/core/map/watch.py --hub hub --ledger ledger --out watch.json --prev prev.json --letters letters2 && rm -rf letters && { [ ! -d letters2 ] || mv letters2 letters; }
+      - name: 결과 올리기(map-watch 갈래, 파일 하나)
+        if: always() && hashFiles('watch.json') != ''
+        run: |
+          mkdir pub && cp watch.json pub/ && cd pub
+          git init -q -b map-watch && git add watch.json && git commit -qm "노선도 점검 $(TZ=Asia/Seoul date '+%F %H:%M')"
+          git push -qf "$OWNER/hangseokemail-spec.github.io" map-watch
+      - name: 금융팀과 전략실에 알리기
+        if: always() && hashFiles('letters/**') != ''
+        run: |
+          cd hub && git pull --rebase -q || true
+          cp -r ../letters/. ./ && git add --sparse core/signal && git commit -qm "편지: 노선도 점검이 찾은 것(깃허브 map-watch)"
+          for i in 1 2 3; do git pull --rebase -q && git push -q && break; sleep 4; done
