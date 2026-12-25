@@ -99,9 +99,9 @@ def get_archive(url, tries=3):
     return None
 
 
-def instance_facts(xml, cik, form, filed, accn=""):
+def instance_facts(xml, cik, form, filed, accn="", units=("USD", "USD/shares"), spaces=("us-gaap",)):
     """XBRL 원본(*_htm.xml) → companyfacts와 같은 모양 {태그: {단위: [사실]}}.
-    회사 전체 값만: 차원(부문·자회사)이 붙은 값과 다른 회사 번호의 값은 버린다. 단위는 USD·USD/shares만."""
+    회사 전체 값만: 차원(부문·자회사)이 붙은 값과 다른 회사 번호의 값은 버린다. 단위와 이름 묶음은 부르는 쪽이 고른다(저울의 collect.py는 주식 수와 표지 dei도 읽는다)."""
     X = "{http://www.xbrl.org/2003/instance}"
     root = ET.fromstring(xml)
     ctx, unit, out = {}, {}, {}
@@ -124,20 +124,24 @@ def instance_facts(xml, cik, form, filed, accn=""):
         else:
             unit[u.get("id")] = "/".join("*".join(loc(m) for m in div.findall(f"{X}{k}/{X}measure")) for k in ("unitNumerator", "unitDenominator"))
     for e in root:
-        if not isinstance(e.tag, str) or "/us-gaap/" not in e.tag or e.get("contextRef") not in ctx:
+        if not isinstance(e.tag, str) or not any(f"/{s}/" in e.tag for s in spaces) or e.get("contextRef") not in ctx:
             continue
         u = unit.get(e.get("unitRef"))
-        if u not in ("USD", "USD/shares"):
+        if u not in units:
             continue
         try:
             v = float((e.text or "").strip())
         except ValueError:   # 빈 값(nil)
             continue
         row = {**ctx[e.get("contextRef")], "val": v if u != "USD" else int(round(v)), "accn": accn, "form": form, "filed": filed}
-        arr = out.setdefault(e.tag.split("}")[-1], {}).setdefault(u, [])
-        if row not in arr:
-            arr.append(row)
-    return out
+        # 같은 기간의 같은 항목이 본문(반올림)과 표(정확)에 두 번 적히면 더 정밀한 값 하나만 — SEC 묶음 자료도 그렇게 고른다
+        dec = e.get("decimals") or ""
+        dec = float("inf") if dec == "INF" else int(dec) if dec.lstrip("-").isdigit() else -99
+        arr = out.setdefault(e.tag.split("}")[-1], {}).setdefault(u, {})
+        k = (row.get("start"), row["end"])
+        if k not in arr or dec > arr[k][0]:
+            arr[k] = (dec, row)
+    return {t: {u: [r for _, r in a.values()] for u, a in us.items()} for t, us in out.items()}
 
 
 def last_end(facts):

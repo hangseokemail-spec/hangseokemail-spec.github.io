@@ -48,6 +48,15 @@ def seed(d):
         else: print('비어 있음', t)
     print(n, '곳 채움', len(index(want())))
 
+def hole(x):
+    """최근 한 해 남짓 안에 빈 분기가 있나"""
+    return any(r[COLS.index('gap')] for r in x['rows'][-6:])
+
+def lost(x, old):
+    """새로 받은 표가 더 못한가: 마지막 분기가 뒤로 갔거나, 있던 최근 분기가 사라졌다(원본을 못 받은 날에 메운 분기가 도로 비지 않게)."""
+    E = lambda z: {r[0] for r in z['rows'] if not r[COLS.index('gap')]}
+    return x['rows'][-1][0] < old['rows'][-1][0] or any(all(abs((D(a) - D(b)).days) > 10 for b in E(x)) for a in sorted(E(old))[-6:])
+
 def prices(T):
     """공동 시세 풀에서 일봉을 읽어 달마다 종가를 다시 만든다. 분할이 나도 통째로 새로 만들므로 어긋나지 않는다."""
     sys.path.insert(0, pool.HUB + '/core/data'); import prices as P
@@ -58,7 +67,7 @@ def prices(T):
 
 def update(limit):
     have = {t: json.load(open(f'{pool.EXTRA}/{t}.json')) for t in want() if os.path.exists(f'{pool.EXTRA}/{t}.json')}; today = dt.date.today(); T = want(); err = []; got = 0; probe = {}
-    due = [t for t in T if t not in have or (today - D(have[t]['rows'][-1][0])).days >= DUE and (today - D(have[t].get('tried') or have[t]['at'])).days >= AGAIN]
+    due = [t for t in T if t not in have or ((today - D(have[t]['rows'][-1][0])).days >= DUE or hole(have[t])) and (today - D(have[t].get('tried') or have[t]['at'])).days >= AGAIN]
     def fee(x):   # 수수료만 매출로 잡힌 은행
         r = x['rows'][-1]; g = lambda k: r[x['cols'].index(k)] or 0
         return int(x.get('sic') or 0) in (6021, 6022) and g('rev') < 1.4 * g('ni')
@@ -71,13 +80,15 @@ def update(limit):
             cik = (have.get(t) or {}).get('cik') or ciks.get(t)
             if not cik: err.append(f'{t}: CIK 없음'); continue
             try:
-                f, name = collect.facts(cik)
+                s = collect.get(f'https://data.sec.gov/submissions/CIK{int(cik):010d}.json') or {}; log = []
+                f, name = collect.facts(cik, s, log); err += [f'{t}: {k}' for k in log]
                 for c in collect.PRED.get(t, []):
                     for k, v in collect.facts(c)[0].items(): f[k] = v + f.get(k, [])
-                s = collect.get(f'https://data.sec.gov/submissions/CIK{int(cik):010d}.json') or {}
                 x = pack(sec.clean(dict(t=t, cik=cik, name=name, sic=s.get('sic'), at=dt.datetime.now(dt.timezone.utc).isoformat(timespec='seconds'), facts=f, px=collect.yahoo(t)))) if f else None
-                if x and (t not in have or x['rows'][-1][0] >= have[t]['rows'][-1][0]): have[t] = x; got += 1
-                elif t in have: have[t]['tried'] = today.isoformat()
+                if x and (t not in have or not lost(x, have[t])): have[t] = x; got += 1
+                elif t in have:
+                    have[t]['tried'] = today.isoformat()
+                    if x: err.append(f'{t}: 새로 받은 표에 있던 분기가 없어 앞 표를 그대로 둠')
                 else: err.append(f'{t}: 분기 자료 없음'); probe[t] = dict(cik=cik, name=name, sic=s.get('sic'), tags=collect.tags(cik, (today - dt.timedelta(days=300)).isoformat()))
             except Exception as e: err.append(f'{t}: {e}'[:120])
     try: B = prices(list(have))
