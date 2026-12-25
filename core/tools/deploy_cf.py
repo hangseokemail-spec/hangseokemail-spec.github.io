@@ -43,6 +43,9 @@ HEADERS = """/*
   Cache-Control: no-cache
 /*.html
   Cache-Control: no-cache
+/core/design/study/real.jsonl
+  Cache-Control: no-cache
+  Content-Type: application/json; charset=utf-8
 /
   Cache-Control: no-cache
 /gyeol/js/*
@@ -316,11 +319,11 @@ def build_and_deploy(a, site, tmpdirs):
     for kp, b in keep.items():
         os.makedirs(os.path.dirname(kp), exist_ok=True)
         open(kp, 'wb').write(b)
-    design = os.path.join(site, 'core', 'design', 'study')   # 연구 카드·기록 글은 화면이 읽지 않음(12/24 파일 2만 개 한도)
+    design = os.path.join(site, 'core', 'design', 'study')   # 연구 카드·기록 글은 화면이 읽지 않음(12/24 파일 2만 개 한도). real.jsonl만 디자인 뱅크 화면이 읽는다(12/25)
     out = {'뺀것', '뺀-것', '버린것', '미완', '견주기'}   # 팀이 거르며 뺀 견본. 어느 화면도 부르지 않는다
     for root, _, files in os.walk(site):
         for f in files:
-            if os.path.splitext(f)[1].lower() in NO_SERVE_EXT or (root.startswith(design) and (f in ('card.json', 'spec.json') or f.endswith(('.md', '.jsonl')) or out & set(root.split(os.sep)))):
+            if os.path.splitext(f)[1].lower() in NO_SERVE_EXT or (root.startswith(design) and (f in ('card.json', 'spec.json') or f.endswith('.md') or (f.endswith('.jsonl') and f != 'real.jsonl') or out & set(root.split(os.sep)))):
                 os.remove(os.path.join(root, f))
     for n in NOT_SERVED:
         q = os.path.join(site, *n.split('/'))
