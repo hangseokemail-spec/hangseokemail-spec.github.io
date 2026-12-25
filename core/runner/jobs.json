@@ -1619,6 +1619,36 @@
    "home_why": "12/25 10:5x 서버 작은 자리 밀림(49개) — 키·서버 풀이 필요 없는 가벼운 작업은 집 PC 먼저(석스님 \"켜져있는 컴 우선\")"
   },
   {
+   "name": "pb-evo",
+   "lane": "signal",
+   "repo": "hangseokemail-spec.github.io",
+   "where": "server",
+   "where_why": "공동 시세 풀(서버 디스크가 원본)을 읽음. 키 없음",
+   "home_first": false,
+   "home_why": "집 PC에서 점수판과 함께 돌면 시세 풀이 없어 채점이 조용히 빠짐(12/25 12:12, 12:15, 12:31). 몇 초짜리라 서버에서 따로",
+   "mem_mb": 60,
+   "mem_src": "어림(기록과 시세 351곳)",
+   "timeout_min": 10,
+   "after": [
+    "pb-board"
+   ],
+   "cron": [
+    "35 19 * * *"
+   ],
+   "late_ok_min": 300,
+   "cmd": [
+    "python3 core/pb/evo/arena.py"
+   ],
+   "commit": {
+    "paths": [
+     "pb/evo.json"
+    ],
+    "message": "석스 콜 순위 방법 채점 {kst_date} {kst_hm}(서버)",
+    "theirs": true
+   },
+   "note": "석스 콜의 순위를 세우는 방법들과 사는 방법(한 번에, 나눠서)을 날마다 채점(core/pb/evo/arena.py). pb-board가 적은 기록(core/pb/evo/log)을 읽음. 시세가 없으면 실패로 끝남"
+  },
+  {
    "name": "pb-board",
    "lane": "signal",
    "repo": "hangseokemail-spec.github.io",
@@ -1641,7 +1671,6 @@
    "checkouts_why": "12/25: 펀더멘털 계산이 비공개 장부의 어닝콜 카드(회사 전망)를 읽음. 집 PC에는 장부 길이 없어 같은 종가에도 세 회사(ABT·AVGO·STX)의 답이 공개 펀더멘털과 달랐음",
    "cmd": [
     "LEDGER=\"$RUNNER_TMP/ledger\" python3 core/pb/board.py build",
-    "python3 core/pb/evo/arena.py || echo '비중 후보 채점 실패(점수판은 그대로 올림)'",
     "python3 core/pb/extra.py || echo '화면 근거 자료 실패(앞 것을 그대로 둠)'",
     "python3 core/pb/future.py || echo '미래 탭 자료 실패(앞 것을 그대로 둠)'"
    ],
@@ -1650,7 +1679,6 @@
      "pb/board.json",
      "pb/extra.json",
      "pb/future.json",
-     "pb/evo.json",
      "core/pb/evo/log"
     ],
     "message": "종합 점수판 {kst_date} {kst_hm}(서버)",
