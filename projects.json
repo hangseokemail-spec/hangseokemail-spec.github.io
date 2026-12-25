@@ -1101,14 +1101,14 @@
       },
       "tile": {
         "line": "다섯 알 먼저",
-        "img": "/icons/tile/omok2.webp",
-        "bg": "#3a7052",
+        "img": "/icons/tile/omok3.webp",
+        "bg": "#1c2550",
         "tone": "light",
-        "pos": "50% 50%",
+        "pos": "64% 50%",
         "find": "바둑 게임",
         "face": "gaegu",
-        "fg": "/icons/tile/omok-f.webp",
-        "ratio": 1.07
+        "fg": "/icons/tile/omok-f3.webp",
+        "ratio": 1.16
       }
     },
     {
