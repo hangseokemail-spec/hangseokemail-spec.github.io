@@ -1,8 +1,8 @@
 {
  "_설명": "core/home/plan.py가 쓴 판정 — pc 참이면 켜진 PC가 먼저, 거짓이면 why가 서버에 남는 이유. private 참이면 공개 자료 전용 PC(학교 PC 등)는 안 잡음",
- "at": "2026-12-25T13:25+09:00",
- "n_pc": 70,
- "n_server": 361,
+ "at": "2026-12-25T13:38+09:00",
+ "n_pc": 190,
+ "n_server": 241,
  "jobs": {
   "share-board": {
    "pc": false,
@@ -10,8 +10,8 @@
    "private": false
   },
   "share-private": {
-   "pc": false,
-   "why": "몇 분 안에 끝나는 가벼운 작업 — 넘김 표시·선점·끝 표시 커밋 셋이 허브 main을 붐비게 해 서버 커밋이 밀림(12/25 11:2x~50 노선도·감시 5번 연속 못 올림). 넘김 표시를 따로 갈래로 옮기면 PC 먼저",
+   "pc": true,
+   "why": "",
    "private": true
   },
   "finance-map": {
@@ -65,9 +65,10 @@
    "private": false
   },
   "flow-check": {
-   "pc": false,
-   "why": "몇 분 안에 끝나는 가벼운 작업 — 넘김 표시·선점·끝 표시 커밋 셋이 허브 main을 붐비게 해 서버 커밋이 밀림(12/25 11:2x~50 노선도·감시 5번 연속 못 올림). 넘김 표시를 따로 갈래로 옮기면 PC 먼저",
-   "private": true
+   "pc": true,
+   "why": "",
+   "private": true,
+   "pool": true
   },
   "chart-daily": {
    "pc": true,
@@ -76,13 +77,13 @@
    "pool": true
   },
   "chart-sectors": {
-   "pc": false,
-   "why": "몇 분 안에 끝나는 가벼운 작업 — 넘김 표시·선점·끝 표시 커밋 셋이 허브 main을 붐비게 해 서버 커밋이 밀림(12/25 11:2x~50 노선도·감시 5번 연속 못 올림). 넘김 표시를 따로 갈래로 옮기면 PC 먼저",
+   "pc": true,
+   "why": "",
    "private": false
   },
   "chart-watch-auto": {
-   "pc": false,
-   "why": "몇 분 안에 끝나는 가벼운 작업 — 넘김 표시·선점·끝 표시 커밋 셋이 허브 main을 붐비게 해 서버 커밋이 밀림(12/25 11:2x~50 노선도·감시 5번 연속 못 올림). 넘김 표시를 따로 갈래로 옮기면 PC 먼저",
+   "pc": true,
+   "why": "",
    "private": true
   },
   "chart-sayo-flags": {
@@ -126,9 +127,10 @@
    "private": true
   },
   "chart-live": {
-   "pc": false,
-   "why": "몇 분 안에 끝나는 가벼운 작업 — 넘김 표시·선점·끝 표시 커밋 셋이 허브 main을 붐비게 해 서버 커밋이 밀림(12/25 11:2x~50 노선도·감시 5번 연속 못 올림). 넘김 표시를 따로 갈래로 옮기면 PC 먼저",
-   "private": false
+   "pc": true,
+   "why": "",
+   "private": true,
+   "pool": true
   },
   "chart-intraday": {
    "pc": true,
@@ -153,18 +155,22 @@
    "private": false
   },
   "fresh-ready-feed": {
-   "pc": false,
-   "why": "몇 분 안에 끝나는 가벼운 작업 — 넘김 표시·선점·끝 표시 커밋 셋이 허브 main을 붐비게 해 서버 커밋이 밀림(12/25 11:2x~50 노선도·감시 5번 연속 못 올림). 넘김 표시를 따로 갈래로 옮기면 PC 먼저",
-   "private": false
+   "pc": true,
+   "why": "",
+   "private": true,
+   "pool": true,
+   "ledger": true
   },
   "morning-audit": {
-   "pc": false,
-   "why": "몇 분 안에 끝나는 가벼운 작업 — 넘김 표시·선점·끝 표시 커밋 셋이 허브 main을 붐비게 해 서버 커밋이 밀림(12/25 11:2x~50 노선도·감시 5번 연속 못 올림). 넘김 표시를 따로 갈래로 옮기면 PC 먼저",
-   "private": false
+   "pc": true,
+   "why": "",
+   "private": true,
+   "pool": true,
+   "ledger": true
   },
   "core-orders": {
    "pc": false,
-   "why": "몇 분 안에 끝나는 가벼운 작업 — 넘김 표시·선점·끝 표시 커밋 셋이 허브 main을 붐비게 해 서버 커밋이 밀림(12/25 11:2x~50 노선도·감시 5번 연속 못 올림). 넘김 표시를 따로 갈래로 옮기면 PC 먼저",
+   "why": "30분보다 자주 도는 가벼운 감시 — PC에 넘기면 회차마다 최대 100초 늦어짐이 일보다 큼",
    "private": false
   },
   "stock-add-ticker": {
@@ -263,23 +269,24 @@
    "private": false
   },
   "gaps-fill-top100": {
-   "pc": false,
-   "why": "몇 분 안에 끝나는 가벼운 작업 — 넘김 표시·선점·끝 표시 커밋 셋이 허브 main을 붐비게 해 서버 커밋이 밀림(12/25 11:2x~50 노선도·감시 5번 연속 못 올림). 넘김 표시를 따로 갈래로 옮기면 PC 먼저",
+   "pc": true,
+   "why": "",
    "private": false
   },
   "gaps-fill-13f": {
-   "pc": false,
-   "why": "몇 분 안에 끝나는 가벼운 작업 — 넘김 표시·선점·끝 표시 커밋 셋이 허브 main을 붐비게 해 서버 커밋이 밀림(12/25 11:2x~50 노선도·감시 5번 연속 못 올림). 넘김 표시를 따로 갈래로 옮기면 PC 먼저",
+   "pc": true,
+   "why": "",
    "private": false
   },
   "gaps-fill-hub": {
-   "pc": false,
-   "why": "몇 분 안에 끝나는 가벼운 작업 — 넘김 표시·선점·끝 표시 커밋 셋이 허브 main을 붐비게 해 서버 커밋이 밀림(12/25 11:2x~50 노선도·감시 5번 연속 못 올림). 넘김 표시를 따로 갈래로 옮기면 PC 먼저",
-   "private": false
+   "pc": true,
+   "why": "",
+   "private": true,
+   "pool": true
   },
   "seoks-macro-db": {
-   "pc": false,
-   "why": "몇 분 안에 끝나는 가벼운 작업 — 넘김 표시·선점·끝 표시 커밋 셋이 허브 main을 붐비게 해 서버 커밋이 밀림(12/25 11:2x~50 노선도·감시 5번 연속 못 올림). 넘김 표시를 따로 갈래로 옮기면 PC 먼저",
+   "pc": true,
+   "why": "",
    "private": false
   },
   "freeze": {
@@ -293,38 +300,38 @@
    "private": false
   },
   "top100-px": {
-   "pc": false,
-   "why": "몇 분 안에 끝나는 가벼운 작업 — 넘김 표시·선점·끝 표시 커밋 셋이 허브 main을 붐비게 해 서버 커밋이 밀림(12/25 11:2x~50 노선도·감시 5번 연속 못 올림). 넘김 표시를 따로 갈래로 옮기면 PC 먼저",
+   "pc": true,
+   "why": "",
    "private": false
   },
   "top100-cal": {
-   "pc": false,
-   "why": "몇 분 안에 끝나는 가벼운 작업 — 넘김 표시·선점·끝 표시 커밋 셋이 허브 main을 붐비게 해 서버 커밋이 밀림(12/25 11:2x~50 노선도·감시 5번 연속 못 올림). 넘김 표시를 따로 갈래로 옮기면 PC 먼저",
+   "pc": true,
+   "why": "",
    "private": false
   },
   "top100-senti-log": {
-   "pc": false,
-   "why": "몇 분 안에 끝나는 가벼운 작업 — 넘김 표시·선점·끝 표시 커밋 셋이 허브 main을 붐비게 해 서버 커밋이 밀림(12/25 11:2x~50 노선도·감시 5번 연속 못 올림). 넘김 표시를 따로 갈래로 옮기면 PC 먼저",
+   "pc": true,
+   "why": "",
    "private": true
   },
   "top100-fund": {
-   "pc": false,
-   "why": "몇 분 안에 끝나는 가벼운 작업 — 넘김 표시·선점·끝 표시 커밋 셋이 허브 main을 붐비게 해 서버 커밋이 밀림(12/25 11:2x~50 노선도·감시 5번 연속 못 올림). 넘김 표시를 따로 갈래로 옮기면 PC 먼저",
+   "pc": true,
+   "why": "",
    "private": true
   },
   "top100-light-update": {
-   "pc": false,
-   "why": "몇 분 안에 끝나는 가벼운 작업 — 넘김 표시·선점·끝 표시 커밋 셋이 허브 main을 붐비게 해 서버 커밋이 밀림(12/25 11:2x~50 노선도·감시 5번 연속 못 올림). 넘김 표시를 따로 갈래로 옮기면 PC 먼저",
+   "pc": true,
+   "why": "",
    "private": true
   },
   "companies-pool": {
-   "pc": false,
-   "why": "몇 분 안에 끝나는 가벼운 작업 — 넘김 표시·선점·끝 표시 커밋 셋이 허브 main을 붐비게 해 서버 커밋이 밀림(12/25 11:2x~50 노선도·감시 5번 연속 못 올림). 넘김 표시를 따로 갈래로 옮기면 PC 먼저",
+   "pc": true,
+   "why": "",
    "private": false
   },
   "top100-alt-shadow": {
-   "pc": false,
-   "why": "몇 분 안에 끝나는 가벼운 작업 — 넘김 표시·선점·끝 표시 커밋 셋이 허브 main을 붐비게 해 서버 커밋이 밀림(12/25 11:2x~50 노선도·감시 5번 연속 못 올림). 넘김 표시를 따로 갈래로 옮기면 PC 먼저",
+   "pc": true,
+   "why": "",
    "private": false
   },
   "top100-quotes": {
@@ -434,7 +441,7 @@
   },
   "deploy-kick": {
    "pc": false,
-   "why": "몇 분 안에 끝나는 가벼운 작업 — 넘김 표시·선점·끝 표시 커밋 셋이 허브 main을 붐비게 해 서버 커밋이 밀림(12/25 11:2x~50 노선도·감시 5번 연속 못 올림). 넘김 표시를 따로 갈래로 옮기면 PC 먼저",
+   "why": "30분보다 자주 도는 가벼운 감시 — PC에 넘기면 회차마다 최대 100초 늦어짐이 일보다 큼",
    "private": true
   },
   "deploy-watch": {
@@ -458,13 +465,13 @@
    "private": false
   },
   "fin-watch": {
-   "pc": false,
-   "why": "몇 분 안에 끝나는 가벼운 작업 — 넘김 표시·선점·끝 표시 커밋 셋이 허브 main을 붐비게 해 서버 커밋이 밀림(12/25 11:2x~50 노선도·감시 5번 연속 못 올림). 넘김 표시를 따로 갈래로 옮기면 PC 먼저",
+   "pc": true,
+   "why": "",
    "private": false
   },
   "a-late": {
    "pc": false,
-   "why": "몇 분 안에 끝나는 가벼운 작업 — 넘김 표시·선점·끝 표시 커밋 셋이 허브 main을 붐비게 해 서버 커밋이 밀림(12/25 11:2x~50 노선도·감시 5번 연속 못 올림). 넘김 표시를 따로 갈래로 옮기면 PC 먼저",
+   "why": "30분보다 자주 도는 가벼운 감시 — PC에 넘기면 회차마다 최대 100초 늦어짐이 일보다 큼",
    "private": false
   },
   "mailbox-bridge": {
@@ -478,8 +485,8 @@
    "private": false
   },
   "cover-watch": {
-   "pc": false,
-   "why": "몇 분 안에 끝나는 가벼운 작업 — 넘김 표시·선점·끝 표시 커밋 셋이 허브 main을 붐비게 해 서버 커밋이 밀림(12/25 11:2x~50 노선도·감시 5번 연속 못 올림). 넘김 표시를 따로 갈래로 옮기면 PC 먼저",
+   "pc": true,
+   "why": "",
    "private": false
   },
   "card-check": {
@@ -494,17 +501,17 @@
   },
   "agent-post-sync": {
    "pc": false,
-   "why": "몇 분 안에 끝나는 가벼운 작업 — 넘김 표시·선점·끝 표시 커밋 셋이 허브 main을 붐비게 해 서버 커밋이 밀림(12/25 11:2x~50 노선도·감시 5번 연속 못 올림). 넘김 표시를 따로 갈래로 옮기면 PC 먼저",
+   "why": "30분보다 자주 도는 가벼운 감시 — PC에 넘기면 회차마다 최대 100초 늦어짐이 일보다 큼",
    "private": true
   },
   "grok-x-pull": {
-   "pc": false,
-   "why": "몇 분 안에 끝나는 가벼운 작업 — 넘김 표시·선점·끝 표시 커밋 셋이 허브 main을 붐비게 해 서버 커밋이 밀림(12/25 11:2x~50 노선도·감시 5번 연속 못 올림). 넘김 표시를 따로 갈래로 옮기면 PC 먼저",
+   "pc": true,
+   "why": "",
    "private": false
   },
   "grok-main-pull": {
-   "pc": false,
-   "why": "몇 분 안에 끝나는 가벼운 작업 — 넘김 표시·선점·끝 표시 커밋 셋이 허브 main을 붐비게 해 서버 커밋이 밀림(12/25 11:2x~50 노선도·감시 5번 연속 못 올림). 넘김 표시를 따로 갈래로 옮기면 PC 먼저",
+   "pc": true,
+   "why": "",
    "private": false
   },
   "grok-close-digest": {
@@ -533,9 +540,10 @@
    "private": true
   },
   "fh-weekly": {
-   "pc": false,
-   "why": "몇 분 안에 끝나는 가벼운 작업 — 넘김 표시·선점·끝 표시 커밋 셋이 허브 main을 붐비게 해 서버 커밋이 밀림(12/25 11:2x~50 노선도·감시 5번 연속 못 올림). 넘김 표시를 따로 갈래로 옮기면 PC 먼저",
-   "private": true
+   "pc": true,
+   "why": "",
+   "private": true,
+   "ledger": true
   },
   "alpaca-daily": {
    "pc": false,
@@ -558,14 +566,16 @@
    "private": true
   },
   "macro-tga-daily": {
-   "pc": false,
-   "why": "몇 분 안에 끝나는 가벼운 작업 — 넘김 표시·선점·끝 표시 커밋 셋이 허브 main을 붐비게 해 서버 커밋이 밀림(12/25 11:2x~50 노선도·감시 5번 연속 못 올림). 넘김 표시를 따로 갈래로 옮기면 PC 먼저",
-   "private": false
+   "pc": true,
+   "why": "",
+   "private": true,
+   "pool": true
   },
   "macro-event-odds": {
-   "pc": false,
-   "why": "몇 분 안에 끝나는 가벼운 작업 — 넘김 표시·선점·끝 표시 커밋 셋이 허브 main을 붐비게 해 서버 커밋이 밀림(12/25 11:2x~50 노선도·감시 5번 연속 못 올림). 넘김 표시를 따로 갈래로 옮기면 PC 먼저",
-   "private": false
+   "pc": true,
+   "why": "",
+   "private": true,
+   "pool": true
   },
   "index-watch": {
    "pc": false,
@@ -583,8 +593,8 @@
    "private": true
   },
   "toss-master": {
-   "pc": false,
-   "why": "몇 분 안에 끝나는 가벼운 작업 — 넘김 표시·선점·끝 표시 커밋 셋이 허브 main을 붐비게 해 서버 커밋이 밀림(12/25 11:2x~50 노선도·감시 5번 연속 못 올림). 넘김 표시를 따로 갈래로 옮기면 PC 먼저",
+   "pc": true,
+   "why": "",
    "private": true
   },
   "toss-us-close": {
@@ -593,9 +603,10 @@
    "private": true
   },
   "toss-us-live": {
-   "pc": false,
-   "why": "몇 분 안에 끝나는 가벼운 작업 — 넘김 표시·선점·끝 표시 커밋 셋이 허브 main을 붐비게 해 서버 커밋이 밀림(12/25 11:2x~50 노선도·감시 5번 연속 못 올림). 넘김 표시를 따로 갈래로 옮기면 PC 먼저",
-   "private": true
+   "pc": true,
+   "why": "",
+   "private": true,
+   "pool": true
   },
   "toss-stream-watch": {
    "pc": false,
@@ -613,13 +624,13 @@
    "private": true
   },
   "toss-kr-close": {
-   "pc": false,
-   "why": "몇 분 안에 끝나는 가벼운 작업 — 넘김 표시·선점·끝 표시 커밋 셋이 허브 main을 붐비게 해 서버 커밋이 밀림(12/25 11:2x~50 노선도·감시 5번 연속 못 올림). 넘김 표시를 따로 갈래로 옮기면 PC 먼저",
+   "pc": true,
+   "why": "",
    "private": true
   },
   "toss-kr-flow": {
-   "pc": false,
-   "why": "몇 분 안에 끝나는 가벼운 작업 — 넘김 표시·선점·끝 표시 커밋 셋이 허브 main을 붐비게 해 서버 커밋이 밀림(12/25 11:2x~50 노선도·감시 5번 연속 못 올림). 넘김 표시를 따로 갈래로 옮기면 PC 먼저",
+   "pc": true,
+   "why": "",
    "private": true
   },
   "core-reports": {
@@ -633,18 +644,18 @@
    "private": true
   },
   "kis-us-news": {
-   "pc": false,
-   "why": "몇 분 안에 끝나는 가벼운 작업 — 넘김 표시·선점·끝 표시 커밋 셋이 허브 main을 붐비게 해 서버 커밋이 밀림(12/25 11:2x~50 노선도·감시 5번 연속 못 올림). 넘김 표시를 따로 갈래로 옮기면 PC 먼저",
+   "pc": true,
+   "why": "",
    "private": true
   },
   "kis-kr-funds": {
-   "pc": false,
-   "why": "몇 분 안에 끝나는 가벼운 작업 — 넘김 표시·선점·끝 표시 커밋 셋이 허브 main을 붐비게 해 서버 커밋이 밀림(12/25 11:2x~50 노선도·감시 5번 연속 못 올림). 넘김 표시를 따로 갈래로 옮기면 PC 먼저",
+   "pc": true,
+   "why": "",
    "private": true
   },
   "kis-kr-view": {
-   "pc": false,
-   "why": "몇 분 안에 끝나는 가벼운 작업 — 넘김 표시·선점·끝 표시 커밋 셋이 허브 main을 붐비게 해 서버 커밋이 밀림(12/25 11:2x~50 노선도·감시 5번 연속 못 올림). 넘김 표시를 따로 갈래로 옮기면 PC 먼저",
+   "pc": true,
+   "why": "",
    "private": true
   },
   "mp-probe": {
@@ -678,9 +689,10 @@
    "private": true
   },
   "etf-krx-daily": {
-   "pc": false,
-   "why": "몇 분 안에 끝나는 가벼운 작업 — 넘김 표시·선점·끝 표시 커밋 셋이 허브 main을 붐비게 해 서버 커밋이 밀림(12/25 11:2x~50 노선도·감시 5번 연속 못 올림). 넘김 표시를 따로 갈래로 옮기면 PC 먼저",
-   "private": true
+   "pc": true,
+   "why": "",
+   "private": true,
+   "pool": true
   },
   "kiwoom-kr": {
    "pc": false,
@@ -713,8 +725,8 @@
    "private": true
   },
   "stock-toss-check": {
-   "pc": false,
-   "why": "몇 분 안에 끝나는 가벼운 작업 — 넘김 표시·선점·끝 표시 커밋 셋이 허브 main을 붐비게 해 서버 커밋이 밀림(12/25 11:2x~50 노선도·감시 5번 연속 못 올림). 넘김 표시를 따로 갈래로 옮기면 PC 먼저",
+   "pc": true,
+   "why": "",
    "private": false
   },
   "mp-probe2": {
@@ -733,18 +745,18 @@
    "private": true
   },
   "report-univ": {
-   "pc": false,
-   "why": "몇 분 안에 끝나는 가벼운 작업 — 넘김 표시·선점·끝 표시 커밋 셋이 허브 main을 붐비게 해 서버 커밋이 밀림(12/25 11:2x~50 노선도·감시 5번 연속 못 올림). 넘김 표시를 따로 갈래로 옮기면 PC 먼저",
+   "pc": true,
+   "why": "",
    "private": true
   },
   "report-feeds": {
-   "pc": false,
-   "why": "몇 분 안에 끝나는 가벼운 작업 — 넘김 표시·선점·끝 표시 커밋 셋이 허브 main을 붐비게 해 서버 커밋이 밀림(12/25 11:2x~50 노선도·감시 5번 연속 못 올림). 넘김 표시를 따로 갈래로 옮기면 PC 먼저",
+   "pc": true,
+   "why": "",
    "private": true
   },
   "report-sync": {
-   "pc": false,
-   "why": "몇 분 안에 끝나는 가벼운 작업 — 넘김 표시·선점·끝 표시 커밋 셋이 허브 main을 붐비게 해 서버 커밋이 밀림(12/25 11:2x~50 노선도·감시 5번 연속 못 올림). 넘김 표시를 따로 갈래로 옮기면 PC 먼저",
+   "pc": true,
+   "why": "",
    "private": true
   },
   "etf-board": {
@@ -763,9 +775,10 @@
    "private": true
   },
   "notify-relay": {
-   "pc": false,
-   "why": "몇 분 안에 끝나는 가벼운 작업 — 넘김 표시·선점·끝 표시 커밋 셋이 허브 main을 붐비게 해 서버 커밋이 밀림(12/25 11:2x~50 노선도·감시 5번 연속 못 올림). 넘김 표시를 따로 갈래로 옮기면 PC 먼저",
-   "private": true
+   "pc": true,
+   "why": "",
+   "private": true,
+   "pool": true
   },
   "rehearsal-1202": {
    "pc": false,
@@ -813,8 +826,8 @@
    "private": false
   },
   "prices-archive": {
-   "pc": false,
-   "why": "몇 분 안에 끝나는 가벼운 작업 — 넘김 표시·선점·끝 표시 커밋 셋이 허브 main을 붐비게 해 서버 커밋이 밀림(12/25 11:2x~50 노선도·감시 5번 연속 못 올림). 넘김 표시를 따로 갈래로 옮기면 PC 먼저",
+   "pc": true,
+   "why": "",
    "private": true
   },
   "prices-doctor": {
@@ -828,13 +841,13 @@
    "private": false
   },
   "runner-journal": {
-   "pc": false,
-   "why": "몇 분 안에 끝나는 가벼운 작업 — 넘김 표시·선점·끝 표시 커밋 셋이 허브 main을 붐비게 해 서버 커밋이 밀림(12/25 11:2x~50 노선도·감시 5번 연속 못 올림). 넘김 표시를 따로 갈래로 옮기면 PC 먼저",
+   "pc": true,
+   "why": "",
    "private": false
   },
   "seoks-fg": {
-   "pc": false,
-   "why": "몇 분 안에 끝나는 가벼운 작업 — 넘김 표시·선점·끝 표시 커밋 셋이 허브 main을 붐비게 해 서버 커밋이 밀림(12/25 11:2x~50 노선도·감시 5번 연속 못 올림). 넘김 표시를 따로 갈래로 옮기면 PC 먼저",
+   "pc": true,
+   "why": "",
    "private": false
   },
   "top100-earn-watch": {
@@ -888,8 +901,8 @@
    "private": false
   },
   "digest-sync": {
-   "pc": false,
-   "why": "몇 분 안에 끝나는 가벼운 작업 — 넘김 표시·선점·끝 표시 커밋 셋이 허브 main을 붐비게 해 서버 커밋이 밀림(12/25 11:2x~50 노선도·감시 5번 연속 못 올림). 넘김 표시를 따로 갈래로 옮기면 PC 먼저",
+   "pc": true,
+   "why": "",
    "private": true
   },
   "probe-keys-1203": {
@@ -903,18 +916,19 @@
    "private": true
   },
   "macro-ecos": {
-   "pc": false,
-   "why": "몇 분 안에 끝나는 가벼운 작업 — 넘김 표시·선점·끝 표시 커밋 셋이 허브 main을 붐비게 해 서버 커밋이 밀림(12/25 11:2x~50 노선도·감시 5번 연속 못 올림). 넘김 표시를 따로 갈래로 옮기면 PC 먼저",
+   "pc": true,
+   "why": "",
    "private": true
   },
   "media-tmdb": {
-   "pc": false,
-   "why": "몇 분 안에 끝나는 가벼운 작업 — 넘김 표시·선점·끝 표시 커밋 셋이 허브 main을 붐비게 해 서버 커밋이 밀림(12/25 11:2x~50 노선도·감시 5번 연속 못 올림). 넘김 표시를 따로 갈래로 옮기면 PC 먼저",
-   "private": true
+   "pc": true,
+   "why": "",
+   "private": true,
+   "pool": true
   },
   "media-kobis": {
-   "pc": false,
-   "why": "몇 분 안에 끝나는 가벼운 작업 — 넘김 표시·선점·끝 표시 커밋 셋이 허브 main을 붐비게 해 서버 커밋이 밀림(12/25 11:2x~50 노선도·감시 5번 연속 못 올림). 넘김 표시를 따로 갈래로 옮기면 PC 먼저",
+   "pc": true,
+   "why": "",
    "private": true
   },
   "macro-cmdty": {
@@ -928,14 +942,16 @@
    "private": false
   },
   "regime-daily": {
-   "pc": false,
-   "why": "몇 분 안에 끝나는 가벼운 작업 — 넘김 표시·선점·끝 표시 커밋 셋이 허브 main을 붐비게 해 서버 커밋이 밀림(12/25 11:2x~50 노선도·감시 5번 연속 못 올림). 넘김 표시를 따로 갈래로 옮기면 PC 먼저",
-   "private": false
+   "pc": true,
+   "why": "",
+   "private": true,
+   "pool": true
   },
   "regime-reports": {
-   "pc": false,
-   "why": "몇 분 안에 끝나는 가벼운 작업 — 넘김 표시·선점·끝 표시 커밋 셋이 허브 main을 붐비게 해 서버 커밋이 밀림(12/25 11:2x~50 노선도·감시 5번 연속 못 올림). 넘김 표시를 따로 갈래로 옮기면 PC 먼저",
-   "private": true
+   "pc": true,
+   "why": "",
+   "private": true,
+   "pool": true
   },
   "regime-arena": {
    "pc": true,
@@ -959,9 +975,11 @@
    "private": true
   },
   "catalog": {
-   "pc": false,
-   "why": "몇 분 안에 끝나는 가벼운 작업 — 넘김 표시·선점·끝 표시 커밋 셋이 허브 main을 붐비게 해 서버 커밋이 밀림(12/25 11:2x~50 노선도·감시 5번 연속 못 올림). 넘김 표시를 따로 갈래로 옮기면 PC 먼저",
-   "private": false
+   "pc": true,
+   "why": "",
+   "private": true,
+   "pool": true,
+   "ledger": true
   },
   "macro-us": {
    "pc": false,
@@ -969,9 +987,11 @@
    "private": false
   },
   "disk-survey-1203": {
-   "pc": false,
-   "why": "몇 분 안에 끝나는 가벼운 작업 — 넘김 표시·선점·끝 표시 커밋 셋이 허브 main을 붐비게 해 서버 커밋이 밀림(12/25 11:2x~50 노선도·감시 5번 연속 못 올림). 넘김 표시를 따로 갈래로 옮기면 PC 먼저",
-   "private": false
+   "pc": true,
+   "why": "",
+   "private": true,
+   "pool": true,
+   "ledger": true
   },
   "server-tidy-1223": {
    "pc": false,
@@ -979,18 +999,21 @@
    "private": false
   },
   "disk-watch": {
-   "pc": false,
-   "why": "몇 분 안에 끝나는 가벼운 작업 — 넘김 표시·선점·끝 표시 커밋 셋이 허브 main을 붐비게 해 서버 커밋이 밀림(12/25 11:2x~50 노선도·감시 5번 연속 못 올림). 넘김 표시를 따로 갈래로 옮기면 PC 먼저",
-   "private": false
+   "pc": true,
+   "why": "",
+   "private": true,
+   "pool": true,
+   "ledger": true
   },
   "dg-key-retry": {
-   "pc": false,
-   "why": "몇 분 안에 끝나는 가벼운 작업 — 넘김 표시·선점·끝 표시 커밋 셋이 허브 main을 붐비게 해 서버 커밋이 밀림(12/25 11:2x~50 노선도·감시 5번 연속 못 올림). 넘김 표시를 따로 갈래로 옮기면 PC 먼저",
-   "private": true
+   "pc": true,
+   "why": "",
+   "private": true,
+   "pool": true
   },
   "now": {
-   "pc": false,
-   "why": "몇 분 안에 끝나는 가벼운 작업 — 넘김 표시·선점·끝 표시 커밋 셋이 허브 main을 붐비게 해 서버 커밋이 밀림(12/25 11:2x~50 노선도·감시 5번 연속 못 올림). 넘김 표시를 따로 갈래로 옮기면 PC 먼저",
+   "pc": true,
+   "why": "",
    "private": false
   },
   "earnings-collect": {
@@ -1010,7 +1033,7 @@
   },
   "earnings-watch": {
    "pc": false,
-   "why": "몇 분 안에 끝나는 가벼운 작업 — 넘김 표시·선점·끝 표시 커밋 셋이 허브 main을 붐비게 해 서버 커밋이 밀림(12/25 11:2x~50 노선도·감시 5번 연속 못 올림). 넘김 표시를 따로 갈래로 옮기면 PC 먼저",
+   "why": "30분보다 자주 도는 가벼운 감시 — PC에 넘기면 회차마다 최대 100초 늦어짐이 일보다 큼",
    "private": true
   },
   "radar-call-chase": {
@@ -1024,18 +1047,18 @@
    "private": true
   },
   "brief-clean": {
-   "pc": false,
-   "why": "몇 분 안에 끝나는 가벼운 작업 — 넘김 표시·선점·끝 표시 커밋 셋이 허브 main을 붐비게 해 서버 커밋이 밀림(12/25 11:2x~50 노선도·감시 5번 연속 못 올림). 넘김 표시를 따로 갈래로 옮기면 PC 먼저",
+   "pc": true,
+   "why": "",
    "private": true
   },
   "brief-clean-x": {
-   "pc": false,
-   "why": "몇 분 안에 끝나는 가벼운 작업 — 넘김 표시·선점·끝 표시 커밋 셋이 허브 main을 붐비게 해 서버 커밋이 밀림(12/25 11:2x~50 노선도·감시 5번 연속 못 올림). 넘김 표시를 따로 갈래로 옮기면 PC 먼저",
+   "pc": true,
+   "why": "",
    "private": true
   },
   "brief-fringe-src": {
-   "pc": false,
-   "why": "몇 분 안에 끝나는 가벼운 작업 — 넘김 표시·선점·끝 표시 커밋 셋이 허브 main을 붐비게 해 서버 커밋이 밀림(12/25 11:2x~50 노선도·감시 5번 연속 못 올림). 넘김 표시를 따로 갈래로 옮기면 PC 먼저",
+   "pc": true,
+   "why": "",
    "private": true
   },
   "drawdown": {
@@ -1049,9 +1072,10 @@
    "private": true
   },
   "newhigh-keep": {
-   "pc": false,
-   "why": "몇 분 안에 끝나는 가벼운 작업 — 넘김 표시·선점·끝 표시 커밋 셋이 허브 main을 붐비게 해 서버 커밋이 밀림(12/25 11:2x~50 노선도·감시 5번 연속 못 올림). 넘김 표시를 따로 갈래로 옮기면 PC 먼저",
-   "private": false
+   "pc": true,
+   "why": "",
+   "private": true,
+   "pool": true
   },
   "brief-lock": {
    "pc": false,
@@ -1094,8 +1118,8 @@
    "private": true
   },
   "seokonomy-agents": {
-   "pc": false,
-   "why": "몇 분 안에 끝나는 가벼운 작업 — 넘김 표시·선점·끝 표시 커밋 셋이 허브 main을 붐비게 해 서버 커밋이 밀림(12/25 11:2x~50 노선도·감시 5번 연속 못 올림). 넘김 표시를 따로 갈래로 옮기면 PC 먼저",
+   "pc": true,
+   "why": "",
    "private": false
   },
   "seokonomy-lock": {
@@ -1110,12 +1134,12 @@
   },
   "hq-approver": {
    "pc": false,
-   "why": "몇 분 안에 끝나는 가벼운 작업 — 넘김 표시·선점·끝 표시 커밋 셋이 허브 main을 붐비게 해 서버 커밋이 밀림(12/25 11:2x~50 노선도·감시 5번 연속 못 올림). 넘김 표시를 따로 갈래로 옮기면 PC 먼저",
+   "why": "30분보다 자주 도는 가벼운 감시 — PC에 넘기면 회차마다 최대 100초 늦어짐이 일보다 큼",
    "private": true
   },
   "publish-down": {
    "pc": false,
-   "why": "몇 분 안에 끝나는 가벼운 작업 — 넘김 표시·선점·끝 표시 커밋 셋이 허브 main을 붐비게 해 서버 커밋이 밀림(12/25 11:2x~50 노선도·감시 5번 연속 못 올림). 넘김 표시를 따로 갈래로 옮기면 PC 먼저",
+   "why": "30분보다 자주 도는 가벼운 감시 — PC에 넘기면 회차마다 최대 100초 늦어짐이 일보다 큼",
    "private": false
   },
   "approver-dry": {
@@ -1174,13 +1198,13 @@
    "private": true
   },
   "research-file": {
-   "pc": false,
-   "why": "몇 분 안에 끝나는 가벼운 작업 — 넘김 표시·선점·끝 표시 커밋 셋이 허브 main을 붐비게 해 서버 커밋이 밀림(12/25 11:2x~50 노선도·감시 5번 연속 못 올림). 넘김 표시를 따로 갈래로 옮기면 PC 먼저",
+   "pc": true,
+   "why": "",
    "private": true
   },
   "research-sweep": {
-   "pc": false,
-   "why": "몇 분 안에 끝나는 가벼운 작업 — 넘김 표시·선점·끝 표시 커밋 셋이 허브 main을 붐비게 해 서버 커밋이 밀림(12/25 11:2x~50 노선도·감시 5번 연속 못 올림). 넘김 표시를 따로 갈래로 옮기면 PC 먼저",
+   "pc": true,
+   "why": "",
    "private": true
   },
   "wealth-score": {
@@ -1194,8 +1218,8 @@
    "private": true
   },
   "wealth-diary": {
-   "pc": false,
-   "why": "몇 분 안에 끝나는 가벼운 작업 — 넘김 표시·선점·끝 표시 커밋 셋이 허브 main을 붐비게 해 서버 커밋이 밀림(12/25 11:2x~50 노선도·감시 5번 연속 못 올림). 넘김 표시를 따로 갈래로 옮기면 PC 먼저",
+   "pc": true,
+   "why": "",
    "private": true
   },
   "wealth-port-sync": {
@@ -1204,9 +1228,10 @@
    "private": true
   },
   "wealth-fresh": {
-   "pc": false,
-   "why": "몇 분 안에 끝나는 가벼운 작업 — 넘김 표시·선점·끝 표시 커밋 셋이 허브 main을 붐비게 해 서버 커밋이 밀림(12/25 11:2x~50 노선도·감시 5번 연속 못 올림). 넘김 표시를 따로 갈래로 옮기면 PC 먼저",
-   "private": true
+   "pc": true,
+   "why": "",
+   "private": true,
+   "pool": true
   },
   "wealth-judge-req": {
    "pc": false,
@@ -1214,8 +1239,8 @@
    "private": false
   },
   "wealth-daily": {
-   "pc": false,
-   "why": "몇 분 안에 끝나는 가벼운 작업 — 넘김 표시·선점·끝 표시 커밋 셋이 허브 main을 붐비게 해 서버 커밋이 밀림(12/25 11:2x~50 노선도·감시 5번 연속 못 올림). 넘김 표시를 따로 갈래로 옮기면 PC 먼저",
+   "pc": true,
+   "why": "",
    "private": true
   },
   "wealth-turn": {
@@ -1234,23 +1259,23 @@
    "private": true
   },
   "wealth-scoreboard": {
-   "pc": false,
-   "why": "몇 분 안에 끝나는 가벼운 작업 — 넘김 표시·선점·끝 표시 커밋 셋이 허브 main을 붐비게 해 서버 커밋이 밀림(12/25 11:2x~50 노선도·감시 5번 연속 못 올림). 넘김 표시를 따로 갈래로 옮기면 PC 먼저",
+   "pc": true,
+   "why": "",
    "private": true
   },
   "wealth-duel": {
-   "pc": false,
-   "why": "몇 분 안에 끝나는 가벼운 작업 — 넘김 표시·선점·끝 표시 커밋 셋이 허브 main을 붐비게 해 서버 커밋이 밀림(12/25 11:2x~50 노선도·감시 5번 연속 못 올림). 넘김 표시를 따로 갈래로 옮기면 PC 먼저",
+   "pc": true,
+   "why": "",
    "private": true
   },
   "wealth-perf": {
-   "pc": false,
-   "why": "몇 분 안에 끝나는 가벼운 작업 — 넘김 표시·선점·끝 표시 커밋 셋이 허브 main을 붐비게 해 서버 커밋이 밀림(12/25 11:2x~50 노선도·감시 5번 연속 못 올림). 넘김 표시를 따로 갈래로 옮기면 PC 먼저",
+   "pc": true,
+   "why": "",
    "private": true
   },
   "wealth-turn-bt": {
-   "pc": false,
-   "why": "몇 분 안에 끝나는 가벼운 작업 — 넘김 표시·선점·끝 표시 커밋 셋이 허브 main을 붐비게 해 서버 커밋이 밀림(12/25 11:2x~50 노선도·감시 5번 연속 못 올림). 넘김 표시를 따로 갈래로 옮기면 PC 먼저",
+   "pc": true,
+   "why": "",
    "private": true
   },
   "wealth-council-gemini": {
@@ -1269,18 +1294,19 @@
    "private": true
   },
   "wealth-beta": {
-   "pc": false,
-   "why": "몇 분 안에 끝나는 가벼운 작업 — 넘김 표시·선점·끝 표시 커밋 셋이 허브 main을 붐비게 해 서버 커밋이 밀림(12/25 11:2x~50 노선도·감시 5번 연속 못 올림). 넘김 표시를 따로 갈래로 옮기면 PC 먼저",
+   "pc": true,
+   "why": "",
    "private": true
   },
   "wealth-ma-levels": {
-   "pc": false,
-   "why": "몇 분 안에 끝나는 가벼운 작업 — 넘김 표시·선점·끝 표시 커밋 셋이 허브 main을 붐비게 해 서버 커밋이 밀림(12/25 11:2x~50 노선도·감시 5번 연속 못 올림). 넘김 표시를 따로 갈래로 옮기면 PC 먼저",
-   "private": true
+   "pc": true,
+   "why": "",
+   "private": true,
+   "pool": true
   },
   "wealth-etf-look": {
-   "pc": false,
-   "why": "몇 분 안에 끝나는 가벼운 작업 — 넘김 표시·선점·끝 표시 커밋 셋이 허브 main을 붐비게 해 서버 커밋이 밀림(12/25 11:2x~50 노선도·감시 5번 연속 못 올림). 넘김 표시를 따로 갈래로 옮기면 PC 먼저",
+   "pc": true,
+   "why": "",
    "private": true
   },
   "radar-candidates": {
@@ -1307,9 +1333,11 @@
    "pool": true
   },
   "radar-flow-check": {
-   "pc": false,
-   "why": "몇 분 안에 끝나는 가벼운 작업 — 넘김 표시·선점·끝 표시 커밋 셋이 허브 main을 붐비게 해 서버 커밋이 밀림(12/25 11:2x~50 노선도·감시 5번 연속 못 올림). 넘김 표시를 따로 갈래로 옮기면 PC 먼저",
-   "private": false
+   "pc": true,
+   "why": "",
+   "private": true,
+   "pool": true,
+   "ledger": true
   },
   "radar-api-card-test": {
    "pc": false,
@@ -1318,7 +1346,7 @@
   },
   "radar-watch-test": {
    "pc": false,
-   "why": "몇 분 안에 끝나는 가벼운 작업 — 넘김 표시·선점·끝 표시 커밋 셋이 허브 main을 붐비게 해 서버 커밋이 밀림(12/25 11:2x~50 노선도·감시 5번 연속 못 올림). 넘김 표시를 따로 갈래로 옮기면 PC 먼저",
+   "why": "30분보다 자주 도는 가벼운 감시 — PC에 넘기면 회차마다 최대 100초 늦어짐이 일보다 큼",
    "private": true
   },
   "radar-watch": {
@@ -1392,8 +1420,8 @@
    "private": false
   },
   "gemini-report": {
-   "pc": false,
-   "why": "몇 분 안에 끝나는 가벼운 작업 — 넘김 표시·선점·끝 표시 커밋 셋이 허브 main을 붐비게 해 서버 커밋이 밀림(12/25 11:2x~50 노선도·감시 5번 연속 못 올림). 넘김 표시를 따로 갈래로 옮기면 PC 먼저",
+   "pc": true,
+   "why": "",
    "private": true
   },
   "gemini-sheet-sync": {
@@ -1428,7 +1456,7 @@
   },
   "report-backlog-export": {
    "pc": false,
-   "why": "몇 분 안에 끝나는 가벼운 작업 — 넘김 표시·선점·끝 표시 커밋 셋이 허브 main을 붐비게 해 서버 커밋이 밀림(12/25 11:2x~50 노선도·감시 5번 연속 못 올림). 넘김 표시를 따로 갈래로 옮기면 PC 먼저",
+   "why": "30분보다 자주 도는 가벼운 감시 — PC에 넘기면 회차마다 최대 100초 늦어짐이 일보다 큼",
    "private": true
   },
   "report-backlog-gemini": {
@@ -1437,8 +1465,8 @@
    "private": true
   },
   "report-card-import": {
-   "pc": false,
-   "why": "몇 분 안에 끝나는 가벼운 작업 — 넘김 표시·선점·끝 표시 커밋 셋이 허브 main을 붐비게 해 서버 커밋이 밀림(12/25 11:2x~50 노선도·감시 5번 연속 못 올림). 넘김 표시를 따로 갈래로 옮기면 PC 먼저",
+   "pc": true,
+   "why": "",
    "private": true
   },
   "probe-datagokr-1208": {
@@ -1447,8 +1475,8 @@
    "private": true
   },
   "fv-insider": {
-   "pc": false,
-   "why": "몇 분 안에 끝나는 가벼운 작업 — 넘김 표시·선점·끝 표시 커밋 셋이 허브 main을 붐비게 해 서버 커밋이 밀림(12/25 11:2x~50 노선도·감시 5번 연속 못 올림). 넘김 표시를 따로 갈래로 옮기면 PC 먼저",
+   "pc": true,
+   "why": "",
    "private": true
   },
   "sec-boards": {
@@ -1457,23 +1485,25 @@
    "private": false
   },
   "peer-ideas": {
-   "pc": false,
-   "why": "몇 분 안에 끝나는 가벼운 작업 — 넘김 표시·선점·끝 표시 커밋 셋이 허브 main을 붐비게 해 서버 커밋이 밀림(12/25 11:2x~50 노선도·감시 5번 연속 못 올림). 넘김 표시를 따로 갈래로 옮기면 PC 먼저",
-   "private": false
+   "pc": true,
+   "why": "",
+   "private": true,
+   "ledger": true
   },
   "peer-ideas-collect": {
-   "pc": false,
-   "why": "몇 분 안에 끝나는 가벼운 작업 — 넘김 표시·선점·끝 표시 커밋 셋이 허브 main을 붐비게 해 서버 커밋이 밀림(12/25 11:2x~50 노선도·감시 5번 연속 못 올림). 넘김 표시를 따로 갈래로 옮기면 PC 먼저",
-   "private": false
+   "pc": true,
+   "why": "",
+   "private": true,
+   "ledger": true
   },
   "indicator-scout": {
-   "pc": false,
-   "why": "몇 분 안에 끝나는 가벼운 작업 — 넘김 표시·선점·끝 표시 커밋 셋이 허브 main을 붐비게 해 서버 커밋이 밀림(12/25 11:2x~50 노선도·감시 5번 연속 못 올림). 넘김 표시를 따로 갈래로 옮기면 PC 먼저",
+   "pc": true,
+   "why": "",
    "private": false
   },
   "indicator-scout-collect": {
-   "pc": false,
-   "why": "몇 분 안에 끝나는 가벼운 작업 — 넘김 표시·선점·끝 표시 커밋 셋이 허브 main을 붐비게 해 서버 커밋이 밀림(12/25 11:2x~50 노선도·감시 5번 연속 못 올림). 넘김 표시를 따로 갈래로 옮기면 PC 먼저",
+   "pc": true,
+   "why": "",
    "private": false
   },
   "gem-model-trial": {
@@ -1482,9 +1512,10 @@
    "private": true
   },
   "routing-review": {
-   "pc": false,
-   "why": "몇 분 안에 끝나는 가벼운 작업 — 넘김 표시·선점·끝 표시 커밋 셋이 허브 main을 붐비게 해 서버 커밋이 밀림(12/25 11:2x~50 노선도·감시 5번 연속 못 올림). 넘김 표시를 따로 갈래로 옮기면 PC 먼저",
-   "private": false
+   "pc": true,
+   "why": "",
+   "private": true,
+   "ledger": true
   },
   "role-trial": {
    "pc": false,
@@ -1507,8 +1538,8 @@
    "private": false
   },
   "radar-consensus": {
-   "pc": false,
-   "why": "몇 분 안에 끝나는 가벼운 작업 — 넘김 표시·선점·끝 표시 커밋 셋이 허브 main을 붐비게 해 서버 커밋이 밀림(12/25 11:2x~50 노선도·감시 5번 연속 못 올림). 넘김 표시를 따로 갈래로 옮기면 PC 먼저",
+   "pc": true,
+   "why": "",
    "private": false
   },
   "radar-press": {
@@ -1517,9 +1548,10 @@
    "private": true
   },
   "numcheck-daily": {
-   "pc": false,
-   "why": "몇 분 안에 끝나는 가벼운 작업 — 넘김 표시·선점·끝 표시 커밋 셋이 허브 main을 붐비게 해 서버 커밋이 밀림(12/25 11:2x~50 노선도·감시 5번 연속 못 올림). 넘김 표시를 따로 갈래로 옮기면 PC 먼저",
-   "private": false
+   "pc": true,
+   "why": "",
+   "private": true,
+   "pool": true
   },
   "late-fill-make": {
    "pc": false,
@@ -1547,13 +1579,13 @@
    "private": true
   },
   "frame-score": {
-   "pc": false,
-   "why": "몇 분 안에 끝나는 가벼운 작업 — 넘김 표시·선점·끝 표시 커밋 셋이 허브 main을 붐비게 해 서버 커밋이 밀림(12/25 11:2x~50 노선도·감시 5번 연속 못 올림). 넘김 표시를 따로 갈래로 옮기면 PC 먼저",
+   "pc": true,
+   "why": "",
    "private": true
   },
   "frames-patch-apply": {
-   "pc": false,
-   "why": "몇 분 안에 끝나는 가벼운 작업 — 넘김 표시·선점·끝 표시 커밋 셋이 허브 main을 붐비게 해 서버 커밋이 밀림(12/25 11:2x~50 노선도·감시 5번 연속 못 올림). 넘김 표시를 따로 갈래로 옮기면 PC 먼저",
+   "pc": true,
+   "why": "",
    "private": true
   },
   "lines-daily": {
@@ -1562,13 +1594,14 @@
    "private": false
   },
   "fresh-propagate": {
-   "pc": false,
-   "why": "몇 분 안에 끝나는 가벼운 작업 — 넘김 표시·선점·끝 표시 커밋 셋이 허브 main을 붐비게 해 서버 커밋이 밀림(12/25 11:2x~50 노선도·감시 5번 연속 못 올림). 넘김 표시를 따로 갈래로 옮기면 PC 먼저",
-   "private": false
+   "pc": true,
+   "why": "",
+   "private": true,
+   "pool": true
   },
   "fresh-propagate-wind": {
-   "pc": false,
-   "why": "몇 분 안에 끝나는 가벼운 작업 — 넘김 표시·선점·끝 표시 커밋 셋이 허브 main을 붐비게 해 서버 커밋이 밀림(12/25 11:2x~50 노선도·감시 5번 연속 못 올림). 넘김 표시를 따로 갈래로 옮기면 PC 먼저",
+   "pc": true,
+   "why": "",
    "private": false
   },
   "fresh-gate-brief": {
@@ -1577,13 +1610,13 @@
    "private": false
   },
   "seoks-shadow-free": {
-   "pc": false,
-   "why": "몇 분 안에 끝나는 가벼운 작업 — 넘김 표시·선점·끝 표시 커밋 셋이 허브 main을 붐비게 해 서버 커밋이 밀림(12/25 11:2x~50 노선도·감시 5번 연속 못 올림). 넘김 표시를 따로 갈래로 옮기면 PC 먼저",
+   "pc": true,
+   "why": "",
    "private": false
   },
   "chart-kiwoom-xcheck": {
-   "pc": false,
-   "why": "몇 분 안에 끝나는 가벼운 작업 — 넘김 표시·선점·끝 표시 커밋 셋이 허브 main을 붐비게 해 서버 커밋이 밀림(12/25 11:2x~50 노선도·감시 5번 연속 못 올림). 넘김 표시를 따로 갈래로 옮기면 PC 먼저",
+   "pc": true,
+   "why": "",
    "private": false
   },
   "hq-letter-api": {
@@ -1622,13 +1655,13 @@
    "private": true
   },
   "brain-imp": {
-   "pc": false,
-   "why": "몇 분 안에 끝나는 가벼운 작업 — 넘김 표시·선점·끝 표시 커밋 셋이 허브 main을 붐비게 해 서버 커밋이 밀림(12/25 11:2x~50 노선도·감시 5번 연속 못 올림). 넘김 표시를 따로 갈래로 옮기면 PC 먼저",
+   "pc": true,
+   "why": "",
    "private": true
   },
   "brain-recall": {
-   "pc": false,
-   "why": "몇 분 안에 끝나는 가벼운 작업 — 넘김 표시·선점·끝 표시 커밋 셋이 허브 main을 붐비게 해 서버 커밋이 밀림(12/25 11:2x~50 노선도·감시 5번 연속 못 올림). 넘김 표시를 따로 갈래로 옮기면 PC 먼저",
+   "pc": true,
+   "why": "",
    "private": true
   },
   "recall-diag": {
@@ -1692,8 +1725,8 @@
    "private": true
   },
   "filings-pull": {
-   "pc": false,
-   "why": "몇 분 안에 끝나는 가벼운 작업 — 넘김 표시·선점·끝 표시 커밋 셋이 허브 main을 붐비게 해 서버 커밋이 밀림(12/25 11:2x~50 노선도·감시 5번 연속 못 올림). 넘김 표시를 따로 갈래로 옮기면 PC 먼저",
+   "pc": true,
+   "why": "",
    "private": true
   },
   "chart-sig": {
@@ -1709,24 +1742,26 @@
    "pool": true
   },
   "hub-archive": {
-   "pc": false,
-   "why": "몇 분 안에 끝나는 가벼운 작업 — 넘김 표시·선점·끝 표시 커밋 셋이 허브 main을 붐비게 해 서버 커밋이 밀림(12/25 11:2x~50 노선도·감시 5번 연속 못 올림). 넘김 표시를 따로 갈래로 옮기면 PC 먼저",
+   "pc": true,
+   "why": "",
    "private": false
   },
   "results-media": {
-   "pc": false,
-   "why": "몇 분 안에 끝나는 가벼운 작업 — 넘김 표시·선점·끝 표시 커밋 셋이 허브 main을 붐비게 해 서버 커밋이 밀림(12/25 11:2x~50 노선도·감시 5번 연속 못 올림). 넘김 표시를 따로 갈래로 옮기면 PC 먼저",
+   "pc": true,
+   "why": "",
    "private": false
   },
   "wealth-ports-watch": {
-   "pc": false,
-   "why": "몇 분 안에 끝나는 가벼운 작업 — 넘김 표시·선점·끝 표시 커밋 셋이 허브 main을 붐비게 해 서버 커밋이 밀림(12/25 11:2x~50 노선도·감시 5번 연속 못 올림). 넘김 표시를 따로 갈래로 옮기면 PC 먼저",
-   "private": true
+   "pc": true,
+   "why": "",
+   "private": true,
+   "pool": true
   },
   "wealth-port-evidence": {
-   "pc": false,
-   "why": "몇 분 안에 끝나는 가벼운 작업 — 넘김 표시·선점·끝 표시 커밋 셋이 허브 main을 붐비게 해 서버 커밋이 밀림(12/25 11:2x~50 노선도·감시 5번 연속 못 올림). 넘김 표시를 따로 갈래로 옮기면 PC 먼저",
-   "private": true
+   "pc": true,
+   "why": "",
+   "private": true,
+   "pool": true
   },
   "wealth-ports-weekly": {
    "pc": false,
@@ -1739,23 +1774,24 @@
    "private": true
   },
   "wealth-ports-track": {
-   "pc": false,
-   "why": "몇 분 안에 끝나는 가벼운 작업 — 넘김 표시·선점·끝 표시 커밋 셋이 허브 main을 붐비게 해 서버 커밋이 밀림(12/25 11:2x~50 노선도·감시 5번 연속 못 올림). 넘김 표시를 따로 갈래로 옮기면 PC 먼저",
-   "private": true
+   "pc": true,
+   "why": "",
+   "private": true,
+   "pool": true
   },
   "tr-assets": {
-   "pc": false,
-   "why": "몇 분 안에 끝나는 가벼운 작업 — 넘김 표시·선점·끝 표시 커밋 셋이 허브 main을 붐비게 해 서버 커밋이 밀림(12/25 11:2x~50 노선도·감시 5번 연속 못 올림). 넘김 표시를 따로 갈래로 옮기면 PC 먼저",
+   "pc": true,
+   "why": "",
    "private": true
   },
   "tr-usage": {
-   "pc": false,
-   "why": "몇 분 안에 끝나는 가벼운 작업 — 넘김 표시·선점·끝 표시 커밋 셋이 허브 main을 붐비게 해 서버 커밋이 밀림(12/25 11:2x~50 노선도·감시 5번 연속 못 올림). 넘김 표시를 따로 갈래로 옮기면 PC 먼저",
+   "pc": true,
+   "why": "",
    "private": true
   },
   "tr-event": {
-   "pc": false,
-   "why": "몇 분 안에 끝나는 가벼운 작업 — 넘김 표시·선점·끝 표시 커밋 셋이 허브 main을 붐비게 해 서버 커밋이 밀림(12/25 11:2x~50 노선도·감시 5번 연속 못 올림). 넘김 표시를 따로 갈래로 옮기면 PC 먼저",
+   "pc": true,
+   "why": "",
    "private": true
   },
   "analyst-score": {
@@ -1765,8 +1801,8 @@
    "pool": true
   },
   "report-prune": {
-   "pc": false,
-   "why": "몇 분 안에 끝나는 가벼운 작업 — 넘김 표시·선점·끝 표시 커밋 셋이 허브 main을 붐비게 해 서버 커밋이 밀림(12/25 11:2x~50 노선도·감시 5번 연속 못 올림). 넘김 표시를 따로 갈래로 옮기면 PC 먼저",
+   "pc": true,
+   "why": "",
    "private": true
   },
   "report-gpt-ask": {
@@ -1861,7 +1897,7 @@
   },
   "codex-login-b": {
    "pc": false,
-   "why": "몇 분 안에 끝나는 가벼운 작업 — 넘김 표시·선점·끝 표시 커밋 셋이 허브 main을 붐비게 해 서버 커밋이 밀림(12/25 11:2x~50 노선도·감시 5번 연속 못 올림). 넘김 표시를 따로 갈래로 옮기면 PC 먼저",
+   "why": "30분보다 자주 도는 가벼운 감시 — PC에 넘기면 회차마다 최대 100초 늦어짐이 일보다 큼",
    "private": true
   },
   "seokonomy-pack": {
@@ -1875,18 +1911,18 @@
    "private": true
   },
   "seokonomy-earn-drift": {
-   "pc": false,
-   "why": "몇 분 안에 끝나는 가벼운 작업 — 넘김 표시·선점·끝 표시 커밋 셋이 허브 main을 붐비게 해 서버 커밋이 밀림(12/25 11:2x~50 노선도·감시 5번 연속 못 올림). 넘김 표시를 따로 갈래로 옮기면 PC 먼저",
+   "pc": true,
+   "why": "",
    "private": false
   },
   "seokonomy-judge": {
-   "pc": false,
-   "why": "몇 분 안에 끝나는 가벼운 작업 — 넘김 표시·선점·끝 표시 커밋 셋이 허브 main을 붐비게 해 서버 커밋이 밀림(12/25 11:2x~50 노선도·감시 5번 연속 못 올림). 넘김 표시를 따로 갈래로 옮기면 PC 먼저",
+   "pc": true,
+   "why": "",
    "private": false
   },
   "src-ledger": {
-   "pc": false,
-   "why": "몇 분 안에 끝나는 가벼운 작업 — 넘김 표시·선점·끝 표시 커밋 셋이 허브 main을 붐비게 해 서버 커밋이 밀림(12/25 11:2x~50 노선도·감시 5번 연속 못 올림). 넘김 표시를 따로 갈래로 옮기면 PC 먼저",
+   "pc": true,
+   "why": "",
    "private": true
   },
   "seokonomy-refs": {
@@ -1895,8 +1931,8 @@
    "private": false
   },
   "seokonomy-eval": {
-   "pc": false,
-   "why": "몇 분 안에 끝나는 가벼운 작업 — 넘김 표시·선점·끝 표시 커밋 셋이 허브 main을 붐비게 해 서버 커밋이 밀림(12/25 11:2x~50 노선도·감시 5번 연속 못 올림). 넘김 표시를 따로 갈래로 옮기면 PC 먼저",
+   "pc": true,
+   "why": "",
    "private": false
   },
   "seokonomy-review": {
@@ -1925,9 +1961,11 @@
    "private": true
   },
   "stance-watch": {
-   "pc": false,
-   "why": "몇 분 안에 끝나는 가벼운 작업 — 넘김 표시·선점·끝 표시 커밋 셋이 허브 main을 붐비게 해 서버 커밋이 밀림(12/25 11:2x~50 노선도·감시 5번 연속 못 올림). 넘김 표시를 따로 갈래로 옮기면 PC 먼저",
-   "private": false
+   "pc": true,
+   "why": "",
+   "private": true,
+   "pool": true,
+   "ledger": true
   },
   "stance-decide": {
    "pc": false,
@@ -1940,18 +1978,18 @@
    "private": true
   },
   "rise-relay": {
-   "pc": false,
-   "why": "몇 분 안에 끝나는 가벼운 작업 — 넘김 표시·선점·끝 표시 커밋 셋이 허브 main을 붐비게 해 서버 커밋이 밀림(12/25 11:2x~50 노선도·감시 5번 연속 못 올림). 넘김 표시를 따로 갈래로 옮기면 PC 먼저",
+   "pc": true,
+   "why": "",
    "private": true
   },
   "etf-funetf-rise": {
-   "pc": false,
-   "why": "몇 분 안에 끝나는 가벼운 작업 — 넘김 표시·선점·끝 표시 커밋 셋이 허브 main을 붐비게 해 서버 커밋이 밀림(12/25 11:2x~50 노선도·감시 5번 연속 못 올림). 넘김 표시를 따로 갈래로 옮기면 PC 먼저",
+   "pc": true,
+   "why": "",
    "private": true
   },
   "etf-src-probe": {
    "pc": false,
-   "why": "몇 분 안에 끝나는 가벼운 작업 — 넘김 표시·선점·끝 표시 커밋 셋이 허브 main을 붐비게 해 서버 커밋이 밀림(12/25 11:2x~50 노선도·감시 5번 연속 못 올림). 넘김 표시를 따로 갈래로 옮기면 PC 먼저",
+   "why": "30분보다 자주 도는 가벼운 감시 — PC에 넘기면 회차마다 최대 100초 늦어짐이 일보다 큼",
    "private": true
   },
   "etf-gem-fill": {
@@ -1965,8 +2003,8 @@
    "private": true
   },
   "top100-rank": {
-   "pc": false,
-   "why": "몇 분 안에 끝나는 가벼운 작업 — 넘김 표시·선점·끝 표시 커밋 셋이 허브 main을 붐비게 해 서버 커밋이 밀림(12/25 11:2x~50 노선도·감시 5번 연속 못 올림). 넘김 표시를 따로 갈래로 옮기면 PC 먼저",
+   "pc": true,
+   "why": "",
    "private": true
   },
   "radar-api-card-1219": {
@@ -1976,12 +2014,12 @@
   },
   "filings-pull-1219": {
    "pc": false,
-   "why": "몇 분 안에 끝나는 가벼운 작업 — 넘김 표시·선점·끝 표시 커밋 셋이 허브 main을 붐비게 해 서버 커밋이 밀림(12/25 11:2x~50 노선도·감시 5번 연속 못 올림). 넘김 표시를 따로 갈래로 옮기면 PC 먼저",
+   "why": "30분보다 자주 도는 가벼운 감시 — PC에 넘기면 회차마다 최대 100초 늦어짐이 일보다 큼",
    "private": true
   },
   "dart-pull-1219": {
    "pc": false,
-   "why": "몇 분 안에 끝나는 가벼운 작업 — 넘김 표시·선점·끝 표시 커밋 셋이 허브 main을 붐비게 해 서버 커밋이 밀림(12/25 11:2x~50 노선도·감시 5번 연속 못 올림). 넘김 표시를 따로 갈래로 옮기면 PC 먼저",
+   "why": "30분보다 자주 도는 가벼운 감시 — PC에 넘기면 회차마다 최대 100초 늦어짐이 일보다 큼",
    "private": true
   },
   "kr-fin": {
@@ -2005,18 +2043,18 @@
    "private": false
   },
   "criteria-ledger": {
-   "pc": false,
-   "why": "몇 분 안에 끝나는 가벼운 작업 — 넘김 표시·선점·끝 표시 커밋 셋이 허브 main을 붐비게 해 서버 커밋이 밀림(12/25 11:2x~50 노선도·감시 5번 연속 못 올림). 넘김 표시를 따로 갈래로 옮기면 PC 먼저",
+   "pc": true,
+   "why": "",
    "private": true
   },
   "cycle-watch": {
-   "pc": false,
-   "why": "몇 분 안에 끝나는 가벼운 작업 — 넘김 표시·선점·끝 표시 커밋 셋이 허브 main을 붐비게 해 서버 커밋이 밀림(12/25 11:2x~50 노선도·감시 5번 연속 못 올림). 넘김 표시를 따로 갈래로 옮기면 PC 먼저",
+   "pc": true,
+   "why": "",
    "private": true
   },
   "album-ps-1220": {
-   "pc": false,
-   "why": "몇 분 안에 끝나는 가벼운 작업 — 넘김 표시·선점·끝 표시 커밋 셋이 허브 main을 붐비게 해 서버 커밋이 밀림(12/25 11:2x~50 노선도·감시 5번 연속 못 올림). 넘김 표시를 따로 갈래로 옮기면 PC 먼저",
+   "pc": true,
+   "why": "",
    "private": false
   },
   "brain-episodes": {
@@ -2032,18 +2070,18 @@
    "private": false
   },
   "silicon-index": {
-   "pc": false,
-   "why": "몇 분 안에 끝나는 가벼운 작업 — 넘김 표시·선점·끝 표시 커밋 셋이 허브 main을 붐비게 해 서버 커밋이 밀림(12/25 11:2x~50 노선도·감시 5번 연속 못 올림). 넘김 표시를 따로 갈래로 옮기면 PC 먼저",
+   "pc": true,
+   "why": "",
    "private": true
   },
   "album-ps-1223": {
-   "pc": false,
-   "why": "몇 분 안에 끝나는 가벼운 작업 — 넘김 표시·선점·끝 표시 커밋 셋이 허브 main을 붐비게 해 서버 커밋이 밀림(12/25 11:2x~50 노선도·감시 5번 연속 못 올림). 넘김 표시를 따로 갈래로 옮기면 PC 먼저",
+   "pc": true,
+   "why": "",
    "private": false
   },
   "future-trace": {
-   "pc": false,
-   "why": "몇 분 안에 끝나는 가벼운 작업 — 넘김 표시·선점·끝 표시 커밋 셋이 허브 main을 붐비게 해 서버 커밋이 밀림(12/25 11:2x~50 노선도·감시 5번 연속 못 올림). 넘김 표시를 따로 갈래로 옮기면 PC 먼저",
+   "pc": true,
+   "why": "",
    "private": true
   },
   "future-public": {
@@ -2062,8 +2100,8 @@
    "private": true
   },
   "future-week": {
-   "pc": false,
-   "why": "몇 분 안에 끝나는 가벼운 작업 — 넘김 표시·선점·끝 표시 커밋 셋이 허브 main을 붐비게 해 서버 커밋이 밀림(12/25 11:2x~50 노선도·감시 5번 연속 못 올림). 넘김 표시를 따로 갈래로 옮기면 PC 먼저",
+   "pc": true,
+   "why": "",
    "private": true
   },
   "share-facts": {
@@ -2077,14 +2115,16 @@
    "private": true
   },
   "stance-recheck-1227": {
-   "pc": false,
-   "why": "몇 분 안에 끝나는 가벼운 작업 — 넘김 표시·선점·끝 표시 커밋 셋이 허브 main을 붐비게 해 서버 커밋이 밀림(12/25 11:2x~50 노선도·감시 5번 연속 못 올림). 넘김 표시를 따로 갈래로 옮기면 PC 먼저",
-   "private": true
+   "pc": true,
+   "why": "",
+   "private": true,
+   "pool": true
   },
   "stance-recheck-1227-tick": {
-   "pc": false,
-   "why": "몇 분 안에 끝나는 가벼운 작업 — 넘김 표시·선점·끝 표시 커밋 셋이 허브 main을 붐비게 해 서버 커밋이 밀림(12/25 11:2x~50 노선도·감시 5번 연속 못 올림). 넘김 표시를 따로 갈래로 옮기면 PC 먼저",
-   "private": true
+   "pc": true,
+   "why": "",
+   "private": true,
+   "pool": true
   },
   "wealth-acct": {
    "pc": false,
@@ -2092,9 +2132,11 @@
    "private": true
   },
   "stance-recheck-1227-verify": {
-   "pc": false,
-   "why": "몇 분 안에 끝나는 가벼운 작업 — 넘김 표시·선점·끝 표시 커밋 셋이 허브 main을 붐비게 해 서버 커밋이 밀림(12/25 11:2x~50 노선도·감시 5번 연속 못 올림). 넘김 표시를 따로 갈래로 옮기면 PC 먼저",
-   "private": false
+   "pc": true,
+   "why": "",
+   "private": true,
+   "pool": true,
+   "ledger": true
   },
   "top100-daily-late": {
    "pc": true,
@@ -2117,13 +2159,13 @@
    "private": true
   },
   "fund-read-ask": {
-   "pc": false,
-   "why": "몇 분 안에 끝나는 가벼운 작업 — 넘김 표시·선점·끝 표시 커밋 셋이 허브 main을 붐비게 해 서버 커밋이 밀림(12/25 11:2x~50 노선도·감시 5번 연속 못 올림). 넘김 표시를 따로 갈래로 옮기면 PC 먼저",
+   "pc": true,
+   "why": "",
    "private": true
   },
   "a-copy-check": {
-   "pc": false,
-   "why": "몇 분 안에 끝나는 가벼운 작업 — 넘김 표시·선점·끝 표시 커밋 셋이 허브 main을 붐비게 해 서버 커밋이 밀림(12/25 11:2x~50 노선도·감시 5번 연속 못 올림). 넘김 표시를 따로 갈래로 옮기면 PC 먼저",
+   "pc": true,
+   "why": "",
    "private": true
   },
   "share-news": {
@@ -2142,9 +2184,10 @@
    "private": true
   },
   "wealth-scout": {
-   "pc": false,
-   "why": "몇 분 안에 끝나는 가벼운 작업 — 넘김 표시·선점·끝 표시 커밋 셋이 허브 main을 붐비게 해 서버 커밋이 밀림(12/25 11:2x~50 노선도·감시 5번 연속 못 올림). 넘김 표시를 따로 갈래로 옮기면 PC 먼저",
-   "private": true
+   "pc": true,
+   "why": "",
+   "private": true,
+   "pool": true
   },
   "seat-lag": {
    "pc": false,
@@ -2172,9 +2215,10 @@
    "private": true
   },
   "future-first": {
-   "pc": false,
-   "why": "몇 분 안에 끝나는 가벼운 작업 — 넘김 표시·선점·끝 표시 커밋 셋이 허브 main을 붐비게 해 서버 커밋이 밀림(12/25 11:2x~50 노선도·감시 5번 연속 못 올림). 넘김 표시를 따로 갈래로 옮기면 PC 먼저",
-   "private": false
+   "pc": true,
+   "why": "",
+   "private": true,
+   "ledger": true
   }
  }
 }

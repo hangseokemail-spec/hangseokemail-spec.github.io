@@ -171,10 +171,17 @@ def start(cfg, st, me=T.ME):
         return
     J, P, have = jobs(), HP.load(), secret_names()
     took = []
-    for p in sorted(glob.glob(os.path.join(HUB, 'core', 'home', 'run', '*.json'))):
+    marks = {os.path.basename(p): T.jload(p, {}) for p in glob.glob(os.path.join(HUB, 'core', 'home', 'run', '*.json'))}   # 옮기기 전 main 표시
+    hr = T.branch_files(['core/home/run'], timeout=40) or {}      # 12/25부터 서버는 home-run 갈래에 올림
+    for k, b in hr.items():
+        try:
+            marks[os.path.basename(k)] = json.loads(b)
+        except ValueError:
+            pass
+    for p in sorted(marks):
         if len(run) + len(took) >= n:
             break
-        mk = T.jload(p, {})
+        mk = marks[p]
         job = J.get(mk.get('job'))
         try:
             age = (now() - dt.datetime.fromisoformat(mk['at'])).total_seconds() / 60
@@ -194,9 +201,7 @@ def start(cfg, st, me=T.ME):
         key, ttl = 'runner-' + os.path.basename(p)[:-5], int(job.get('timeout_min', 30)) + 15
         if key in run:
             continue
-        r = subprocess.run([T.PY, 'core/tools/claim.py', 'take', key, '--by', me, '--ttl', str(CLAIM_MIN)], cwd=HUB, capture_output=True, timeout=180, creationflags=NOWIN,
-                           env=dict(os.environ, PYTHONUTF8='1'))
-        if r.returncode:
+        if take_hr(key, me) != 'ok':      # 먼저 올린 쪽만(home-run 갈래에 그 선점 파일이 없을 때만 씀)
             continue
         ap = os.path.join(WORK, 'active', key + '.json')
         T.jdump({'key': key, 'job': job['name'], 't': time.time(), 'ttl_s': ttl * 60, 'repos': sorted(rs)}, ap)
@@ -424,14 +429,24 @@ def do(job, mk, log):
 STOP = threading.Event()
 
 
+def claim_body(key, me, ttl_min):
+    t = now()
+    return json.dumps({'key': key, 'by': me, 'at': t.isoformat(timespec='seconds'), 'until': (t + dt.timedelta(minutes=ttl_min)).isoformat(timespec='seconds')},
+                      ensure_ascii=False, indent=1).encode()
+
+
+def take_hr(key, me):
+    """'ok' 내가 잡음 · 'dup' 이미 있음 · 그 밖 오류. main이 아니라 home-run 갈래(커밋 몰림을 피함, 12/25)."""
+    return T.push_files({f'core/claims/{key}.json': claim_body(key, me, CLAIM_MIN)}, f'선점: {key} ({me})', branch=T.HR, unless=f'core/claims/{key}.json', tries=4)
+
+
 def renew(key, me):
     """도는 동안 RENEW_S마다 선점을 CLAIM_MIN분으로 늘린다. 잇달아 RENEW_MISS번 못 늘리면 STOP — 서버가 곧 이어받으므로 집은 멈춘다."""
     miss = 0
     while not STOP.wait(RENEW_S):
         try:
-            r = subprocess.run([T.PY, 'core/tools/claim.py', 'take', key, '--by', me, '--ttl', str(CLAIM_MIN)], cwd=HUB, capture_output=True, timeout=120,
-                               creationflags=NOWIN, env=dict(os.environ, PYTHONUTF8='1'))
-            miss = 0 if r.returncode == 0 else miss + 1
+            r = T.push_files({f'core/claims/{key}.json': claim_body(key, me, CLAIM_MIN)}, f'선점 늘림: {key}', branch=T.HR, tries=3)
+            miss = 0 if r == 'ok' else miss + 1
         except Exception:  # noqa: BLE001
             miss += 1
         if miss >= RENEW_MISS:
@@ -460,9 +475,11 @@ def run_one(jp):
         if lost and not mk.get('home_failed') and not mk.get('done'):
             mk['home_failed'] = '선점을 늘리지 못함 — 서버가 이어받음'
         mk.update(where=w['me'], start=t0.isoformat(timespec='seconds'), sec=round((now() - t0).total_seconds()))
-        old = [f'core/home/run/{f}' for f in os.listdir(os.path.join(HUB, 'core', 'home', 'run')) if re.search(r'-(\d{8})\d{4}\.json$', f)
-               and re.search(r'-(\d{8})\d{4}\.json$', f)[1] < f'{t0 - dt.timedelta(days=3):%Y%m%d}']
-        ok = T.push_files({w['path']: json.dumps(mk, ensure_ascii=False, indent=1).encode()}, f'{msg} {now():%m/%d %H:%M}', drop=[f"core/claims/{w['key']}.json", *old])
+        cut = f'{t0 - dt.timedelta(days=3):%Y%m%d}'
+        have = T.branch_files(['core/home/run', 'core/claims'], timeout=40) or {}
+        old = [p for p in have if re.search(r'-(\d{8})\d{4}\.json$', p) and re.search(r'-(\d{8})\d{4}\.json$', p)[1] < cut]
+        ok = T.push_files({w['path']: json.dumps(mk, ensure_ascii=False, indent=1).encode()}, f'{msg} {now():%m/%d %H:%M}', drop=[f"core/claims/{w['key']}.json", *old],
+                          branch=T.HR)
         with open(os.path.join(WORK, 'log.txt'), 'a', encoding='utf-8') as f:
             f.write(f"{now():%m-%d %H:%M:%S} {msg} {mk['sec']}초 · 올리기 {ok} {mk.get('home_failed', '')}\n")
     finally:
