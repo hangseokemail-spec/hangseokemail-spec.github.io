@@ -60,7 +60,7 @@ def test_twist():
 
 def test_astra():
     """아스트라가 12/25에 뚫어 보인 것"""
-    card = {'date': '2026-12-20', 'thesis': '가', 'check': {'ok': True, 'imported': '2026-12-22'}, 'tickers': ['AAA', 'BBB'], 'nums': [{'id': 'n1', 'what': 'AAA 매출 증가율', 'value': '12', 'unit': '%', 'period': '2026년 3분기', 'kind': 'actual', 'ko': '3분기 매출이 12% 증가', 'verified': True}]}
+    card = {'date': '2026-12-20', 'broker': '하나증권', 'thesis': '가', 'check': {'ok': True, 'imported': '2026-12-22'}, 'tickers': ['AAA', 'BBB'], 'nums': [{'id': 'n1', 'what': 'AAA 매출 증가율', 'value': '12', 'unit': '%', 'period': '2026년 3분기', 'kind': 'actual', 'ko': '3분기 매출이 12% 증가', 'verified': True}]}
     why = lambda line, **k: K.judge(x(line=line, **{'on': 'AAA', **k}), card, ['AAA', 'BBB'], '', '2026-12-25').get('code') or ''   # noqa: E731
     assert why('2026년 3분기에 판 금액, 곧 매출이 12% 늘었다.') == ''
     for line in ('분기 매출이 12% 늘어 TP는 USD250이다.', '3분기 매출이 12% 늘어 BUY와 Overweight를 유지했다.', '3분기 매출이 12% 늘어 적정가를 높여 잡았다.'):
@@ -70,7 +70,7 @@ def test_astra():
     macro = dict(on=K.MARKET, kind='전망', topic='금리·물가', measure='소비자물가')
     assert '가릴지' in why('매출이 12% 늘 것으로 봤다.', due='2026-12-22', **macro) and '가릴지' in why('매출이 12% 늘 것으로 봤다.', due='2027-99-99', **macro)
     assert K.house('어느증권 / 목표주가 250달러') == '증권사' and not K.TARGET.search('Best Buy의 재고가 25pt 줄었다.')
-    for bad in ({'date': '2027-12-25'}, {'date': '2026-99-99'}, {'check': {'ok': False}}, {'check': None}, {'check': {'ok': True}}, {'check': {'ok': True, 'seal': '옛것'}}, {'thesis': ''}):
+    for bad in ({'date': '2027-12-25'}, {'date': '2026-99-99'}, {'check': {'ok': False}}, {'check': None}, {'broker': None}, {'broker': ' '}, {'check': {'ok': True}}, {'check': {'ok': True, 'seal': '옛것'}}, {'thesis': ''}):
         assert not K.good({**card, **bad}, NOW), bad
     new = [K.judge(x(line='2026년 3분기에 매출이 12% 늘었다.', on='AAA'), card, ['AAA'], '')]
     assert K.second('c', new, card, lambda *a: [{'n': 0, 'same': '예'}])[0]['take'] and not K.second('c', new, card, lambda *a: [{'n': 0, 'same': '아니오'}])[0]['take'] and not K.second('c', new, card, lambda *a: [])[0]['take']

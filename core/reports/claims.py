@@ -185,8 +185,8 @@ def events(cid, new, c, ask, src):
 
 
 def good(c, now):
-    """써도 되는 카드인가: 원문 대조를 지난 뒤 바뀌지 않았고 날짜가 있는 날이며 앞날이 아니다"""
-    return bool(isinstance(c, dict) and c.get('thesis') and C.sealed(c) and '' < real_day(c.get('date')) <= now.date().isoformat())
+    """써도 되는 카드인가: 낸 곳의 이름이 있고, 원문 대조를 지난 뒤 바뀌지 않았고 날짜가 있는 날이며 앞날이 아니다"""
+    return bool(isinstance(c, dict) and c.get('thesis') and str(c.get('broker') or '').strip() and C.sealed(c) and '' < real_day(c.get('date')) <= now.date().isoformat())
 
 
 def cards(L, now, keep=()):

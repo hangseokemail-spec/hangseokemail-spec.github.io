@@ -13,6 +13,8 @@ const TY = { html: 'text/html; charset=utf-8', js: 'text/javascript; charset=utf
 const FC = path.join(os.tmpdir(), 'screen-gate-fonts'); fs.mkdirSync(FC, { recursive: true });
 const GOOD = opt('good') ? path.resolve(opt('good')) : null; // 지금 나가 있는 화면 코드. 같은 자료로 견주어 전부터 있던 것은 막지 않는다
 const J = p => JSON.parse(fs.readFileSync(path.join(ROOT, p), 'utf8'));
+/* GATE_LIVE=1: GATE_SITES에 없는 다른 저장소 자료는 누구나 보는 실제 주소에서 한 번 받아 쓴다. 비공개 저장소의 열쇠가 필요 없고, 이미 공개된 것만 그림에 남는다 */
+const LIVE = new Map(), live = p => { if (!LIVE.has(p)) LIVE.set(p, (async () => { for (let i = 0; i < 4; i++) { try { const r = await fetch(HOST + encodeURI(p), { headers: { 'user-agent': 'Mozilla/5.0 (seoks screen-gate)' }, signal: AbortSignal.timeout(20000) }); if (r.ok) return Buffer.from(await r.arrayBuffer()); if (r.status === 404) return null; } catch { } await sleep(800 * 2 ** i); } throw Object.assign(new Error('실제 주소의 자료를 못 받음 ' + p), { infra: 1 }); })()); return LIVE.get(p); };
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 
 /* 장중 상태를 흉내 낼 때 쓰는 시세: 종가에서 조금 움직인 값 */
@@ -26,6 +28,7 @@ async function serve(rt, st) {
   const u = rt.request().url();
   if (u.startsWith(HOST + '/')) {
     let p = decodeURIComponent(new URL(u).pathname); if (/^\/api\//.test(p)) return rt.fulfill({ status: 503, body: '{}' });
+    if (process.env.GATE_LIVE && /^\/(seoks|top100)\//.test(p) && !DIR && !SITES.some(([k]) => p.startsWith(k))) { try { const b = await live(p); if (!b) st.miss.add(p); return await rt.fulfill(b ? { body: b, contentType: TY[p.split('.').pop()] || 'application/octet-stream' } : { status: 404, body: '' }); } catch (e) { if (e.infra && !now.infra) { now.infra = 1; console.log(e.message); } return rt.abort().catch(() => { }); } }
     let f = path.join(ROOT, p); const sub = SITES.find(([k]) => p.startsWith(k)); if (sub) f = path.join(sub[1], p.slice(sub[0].length)); if (st.old) { const g = path.join(GOOD, p.endsWith('/') ? p + 'index.html' : p); if (fs.existsSync(g) && fs.statSync(g).isFile()) f = g; } if (!f.startsWith(ROOT) && !st.old && !sub || f.includes('..')) return rt.abort(); 
     try { if (fs.statSync(f).isDirectory()) f = path.join(f, 'index.html'); return await rt.fulfill({ body: fs.readFileSync(f), contentType: TY[f.split('.').pop()] || 'application/octet-stream' }); } catch { st.miss.add(p); return rt.fulfill({ status: 404, body: '' }).catch(() => { }); }
   }
