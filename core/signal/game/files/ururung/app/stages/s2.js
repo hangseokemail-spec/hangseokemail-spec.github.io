@@ -34,7 +34,7 @@ export default zoned({no:2,name:'얼음 호수',bgm:'bgm2',files:['rabbit','urch
  {a:126,b:142,w:6,n:'하얀 둥지 앞',
   fl:{tex:'snow',tint:0xc8b0f0,cover:.68},md:{top:0x14082e,mid:0x4a2a70,bot:0x9a5a8a,fog:0x4c3270,sun:0xffd0e8,si:2.5,hs:0xd8b0ff,hg:0x5a4a90},waves:[[['frost',2,1.5,'sides'],['rabbit',5,.82,'back']],[['snowman',2,1.55,'sides'],['urchin',3,1.05,'front']],[['frost',1,1.55,'back'],['snowman',1,1.6,'blob'],['uroll',2,1.05,'sides'],['rabbit',3,.82,'front']]],
   hard:[[['frost',2,1.5,'sides'],['uroll',3,1.05,'back']],[['snowman',2,1.55,'sides'],['frost',1,1.5,'back'],['rabbit',4,.82,'front']],[['frost',2,1.55,'back'],['snowman',1,1.6,'blob'],['uroll',3,1.05,'ring']]],
-  haz:[['roll',{gap:7,look:P.snowball,w:1.9,sp:8.5,T:1.15,from:'side',len:14,col:'#dfe9ff'}],['fall',{gap:6.5,n:2,look:icicle,r:1.3,T:1.2,col:'#bfe6ff'}]],deco:P.edge(P.sheaf,1.1,4.6,{off:.35}),gift:1}],
+  haz:[['roll',{gap:7,look:P.snowball,w:1.9,sp:8.5,T:1.15,from:'side',col:'#dfe9ff'}],['fall',{gap:6.5,n:2,look:icicle,r:1.3,T:1.2,col:'#bfe6ff'}]],deco:P.edge(P.sheaf,1.1,4.6,{off:.35}),gift:1}],
  jars:[[8,1],[31,-1],[34,1],[40,-1],[66,1],[74,-1],[86,-1],[112,-1],[119,1],[146,-1],[152,1],[152.6,-1]],
  look:{a:{floor:'ice',side:'snow',form:'hill',mist:'snow',top:0x4d7fd0,mid:0xffc2b0,bot:0xffe9dc,fog:0xdcd3ea,sun:0xffd9b8,si:2.6,hs:0xbcd6ff,hg:0x8fa3cf,hi:1.55,near:18,far:50,floorTint:0xd4e6fb,sideTint:0xe9ecff},
   b:{floor:'ice',side:'ice',form:'shore',mist:'snow',top:0x060b2a,mid:0x123a5c,bot:0x1f5f78,fog:0x16405e,sun:0xb9d4ff,si:2.2,hs:0x8fc4ff,hg:0x2b5a80,hi:1.5,near:18,far:48,lamp:12,floorTint:0xbfe0ff,sideTint:0x5f9ccc}},

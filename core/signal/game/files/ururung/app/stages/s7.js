@@ -1,7 +1,7 @@
 // 7번 스테이지 「천둥 하늘길」: 구름 바다 위 옥돌 다리 → 하늘 누각 → 마루의 너른 마당. 따라오는 번개를 몬스터에게 끌고 간다
 import * as THREE from 'three';
-import {G,X,V,rnd,clamp,dirTo,fwd,angd,calm} from '../state.js';import {S} from '../sound.js';import {cx,hw,lim} from '../level.js';import {say,shout,num,boom,hurt,shake} from '../combat.js';import {reg,aiming,mkDrop,jarHit} from '../mobs.js';import {dash,leap,blast,blastSoon} from '../brains.js';import {T} from '../fx.js';
-import {zoned,breath,geyser} from './zones.js';import {more} from './more.js';import * as P from './props.js';import {Boss} from './s7boss.js';
+import {G,X,V,rnd,clamp,dirTo,fwd,angd,calm} from '../state.js';import {S} from '../sound.js';import {ST,cx,hw,lim} from '../level.js';import {say,shout,num,boom,hurt,shake} from '../combat.js';import {reg,aiming,mkDrop,jarHit} from '../mobs.js';import {dash,leap,blast,blastSoon} from '../brains.js';import {T} from '../fx.js';
+import {zoned,breath,geyser,room} from './zones.js';import {more} from './more.js';import * as P from './props.js';import {Boss} from './s7boss.js';
 // ---------- 도우미 ----------
 // [모양, 빛깔] 여럿을 한 덩어리로
 export const paint=(l,o)=>{const p=[],n=[],c=[],k=new THREE.Color;for(const[g,col]of l){const q=g.index?g.toNonIndexed():g;p.push(...q.attributes.position.array);n.push(...q.attributes.normal.array);k.set(col);for(let i=0;i<q.attributes.position.count;i++)c.push(k.r,k.g,k.b)}const g=new THREE.BufferGeometry();for(const[a,v]of[['position',p],['normal',n],['color',c]])g.setAttribute(a,new THREE.Float32BufferAttribute(v,3));return new THREE.Mesh(g,new THREE.MeshLambertMaterial({vertexColors:true,...o}))};
@@ -21,13 +21,13 @@ reg('tbat',{m:'bat',hp:32,tint:new THREE.Color(.75,1.25,2),fly:1.35,cr:[.26,0,.8
 // 구름양: 떠다니다가 찌릿. 치면 둘레가 함께 둥실 떠오른다
 reg('sheep',{m:'sheep',hp:45,tint:'#ffffff',fly:.7,cr:[.24,0,.9,-.1],
  take(m,d){if(G.t-(m.pT??-9)>.9){m.pT=G.t;let n=0;for(const f of X.foes)if(f!==m&&f.on&&f.sz&&!f.big&&f.pos.distanceTo(m.pos)<3){f.vy=Math.max(f.vy,f.hvy?6.5:9);f.dz=Math.max(f.dz||0,.4);if(!f.hvy&&f.st=='aim'){f.st='go';f.t=rnd(.6,1.1);f.unwarn()}n++}X.fx.ring(m.pos,3,'#ffffff',.4);for(let i=0;i<10;i++){const a=i*.628;X.fx.p(m.pos.x+Math.cos(a),.4,m.pos.z+Math.sin(a),Math.cos(a)*3,rnd(2,5),Math.sin(a)*3,.6,.8,'#eaf6ff',3)}if(n)num(V(m.pos.x,2.4,m.pos.z),'둥실!','#bff0ff',1.25)}return d},
- think(m,dt,d,a){if(m.st=='go'){m.yaw+=angd(a,m.yaw)*Math.min(1,dt*4);m.v.lerp(fwd(a+Math.sin(G.t*.7+m.ph)*1.2,d>2.4?3.3:.4),Math.min(1,dt*3));if(m.t<=0)if(d<2.6&&aiming()<4){m.st='aim';m.t=.95;m.at=m.pos.clone().setY(0);m.w=X.fx.warn('circle',m.at.clone(),0,2,0,.95)}else m.t=.25}
+ think(m,dt,d,a){if(m.st=='go'){m.yaw+=angd(a,m.yaw)*Math.min(1,dt*4);m.v.lerp(fwd(a+Math.sin(G.t*.7+m.ph)*1.2,d>2.4?3.3:.4),Math.min(1,dt*3));if(m.t<=0)if(d<2.6&&aiming()<(ST.cap||3)){m.st='aim';m.t=.95;m.at=m.pos.clone().setY(0);m.w=X.fx.warn('circle',m.at.clone(),0,2,0,.95)}else m.t=.25}
   else if(m.st=='aim'){m.v.multiplyScalar(.8);m.sqv+=dt*10;if(Math.random()<.5)X.fx.p(m.pos.x+rnd(-.8,.8),rnd(.2,1.4),m.pos.z+rnd(-.8,.8),0,.5,0,.2,.35,'#fff27a');if(m.t<=0){m.w=null;m.st='go';m.t=1.4*rnd(.85,1.15);m.open=.6;S.shoot();X.fx.ring(m.at,2.3,'#fff27a',.3);for(let i=0;i<4;i++)X.fx.bolt(m.at.clone().add(fwd(i*1.57+m.ph,1.2)),1.6,'#fff27a',.2);if(X.me.pos.distanceTo(m.at)<2.2)hurt(m.at)}}},
  tick(m){if(m.on){m.b.rotation.x*=.3;m.b.position.y+=Math.sin(G.t*2+m.ph)*.1}}});
 // 북채원숭이: 북을 치는 동안 둘레 졸개가 빨라진다. 예고 시간은 그대로 둔다
 reg('monkey',{m:'monkey',hp:58,tint:'#ffffff',cr:[.26,-.2,.86,-.16],
- think(m,dt,d,a){m.yaw+=angd(a,m.yaw)*Math.min(1,dt*6);if(m.st=='go'){if(m.t<=0){if(d<5&&aiming()<4){m.st='aim';m.t=1.2;m.at=m.pos.clone().setY(0);m.w=X.fx.warn('circle',m.at.clone(),0,4,0,1.2)}else{const q=d<3?a+Math.PI:a+rnd(-.6,.6);m.vy=5;m.v.copy(fwd(q,4.2));m.t=rnd(.5,.9)}}}
-  else if(m.t<=0){m.w=null;m.st='go';m.t=2.2*rnd(.85,1.15);m.open=1;m.sqv+=9;boom(m.at.clone(),3.4,.5);if(X.me.pos.distanceTo(m.at)<4.1)hurt(m.at)}},
+ think(m,dt,d,a){m.yaw+=angd(a,m.yaw)*Math.min(1,dt*6);if(m.st=='go'){if(m.t<=0){if(d<5&&aiming()<(ST.cap||3)&&!X.foes.some(f=>f!==m&&f.on&&f.kind=='ttoad'&&f.st=='aim')){m.st='aim';m.t=1.2;m.at=m.pos.clone().setY(0);m.w=X.fx.warn('circle',m.at.clone(),0,3.4,0,1.2)}else{const q=d<3?a+Math.PI:a+rnd(-.6,.6);m.vy=5;m.v.copy(fwd(q,4.2));m.t=rnd(.5,.9)}}}
+  else if(m.t<=0){m.w=null;m.st='go';m.t=2.2*rnd(.85,1.15);m.open=1;m.sqv+=9;boom(m.at.clone(),2.9,.5);if(X.me.pos.distanceTo(m.at)<3.5)hurt(m.at)}},
  tick(m,dt){if(!m.on)return;m.dt_=(m.dt_||0)-dt;if(m.dt_<=0){m.dt_=.408;m.sqv-=m.st=='aim'?6:3;if(m.pos.distanceTo(X.me.pos)<12){X.fx.ring(m.pos,m.st=='aim'?3:1.6,'#ffe36b',.35)}}
   for(const f of X.foes)if(f!==m&&f.on&&f.K&&f.kind!='monkey'&&f.st=='go'&&!f.dz&&f.pos.distanceTo(m.pos)<6.5&&f.hT!==G.t){f.hT=G.t;f.t-=dt*.2;f.pos.addScaledVector(f.v,dt*.2);if(Math.random()<.06)X.fx.p(f.pos.x,f.y+f.sz*1.1,f.pos.z,0,1.6,0,.5,.35,'#ffe36b',-1)}}});
 // 천둥 두꺼비: 뛰어 찍은 자리에 번개가 한 번 더 떨어진다. 맞느라 예고가 늦으면 거두고 다시 한다. 뛰는 높이는 그림에만 준다(몸을 띄우면 움직임이 멈춘다)
@@ -46,7 +46,7 @@ const puff=()=>{const l=[];for(const[x,y,z,r]of[[0,0,0,1],[1,-.1,.2,.75],[-1.05,
 const pole=()=>paint([[cyl(.34,.42,.4,0,.2,0,10),GD],[cyl(.24,.28,4.4,0,2.4,0,10),JW],[new THREE.TorusGeometry(.3,.09,6,14).rotateX(Math.PI/2).rotateZ(.35).translate(0,1.5,0),GR],[new THREE.TorusGeometry(.3,.09,6,14).rotateX(Math.PI/2).rotateZ(-.3).translate(0,2.6,0),GR],[new THREE.TorusGeometry(.3,.09,6,14).rotateX(Math.PI/2).rotateZ(.3).translate(0,3.6,0),GR],[cyl(.42,.3,.35,0,4.7,0,10),GD],[new THREE.SphereGeometry(.34,10,8).translate(0,5.1,0),'#bff6ff']]);
 const NOISE='float h(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5);}float n(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+vec2(1,1)),f.x),f.y);}float fb(vec2 p){return n(p)*.55+n(p*2.1+7.)*.28+n(p*4.3+3.)*.17;}';
 more(7);
-export default zoned({no:7,name:'천둥 하늘길',bgm:'bgm7',files:['bat','sheep','monkey','toad','dragon','dragonb','rock','jar','gate'],par:300,cap:4,
+export default zoned({no:7,name:'천둥 하늘길',bgm:'bgm7',files:['bat','sheep','monkey','toad','dragon','dragonb','rock','jar','gate'],par:300,cap:3,
  curve:u=>3*Math.sin(u/17+1.4)+.7*Math.sin(u/7.4),door:155.5,spring:149,mid:88,midGate:false,springColor:0xbff6ff,
  zones:[
  {a:13,b:28,w:5.6,n:'구름 다리',
@@ -88,7 +88,7 @@ export default zoned({no:7,name:'천둥 하늘길',bgm:'bgm7',files:['bat','shee
  reset(){for(const q of this.sl){q.go=0;q.m.visible=false}sT=2.2;edge=0;pushT=0;ride=null;for(const q of this.pd)q.g.position.set(cx(-q.a),0,-q.a)},
  enter(i){sT=i?2:1.4;if(i==0)say('번개가 따라와요! 몬스터 쪽으로 끌고 가서 피해요',3.4);if(i==1)say('북 치는 원숭이부터 잡아요! 모두 빨라져요',2.8)},
  upd(dt){const me=X.me;
-  if(G.phase=='fight'&&G.left>0&&X.foes.some(f=>f.on)&&(sT-=dt)<=0){sT=[4.2,5.6,5.6,4.4][G.zone];chase();if(G.zone==3)X.haz.push({t:.612,foe:1,f(){if(G.phase=='fight')chase({lead:.35})}})}
+  if(G.phase=='fight'&&G.left>0&&X.foes.some(f=>f.on)&&(sT-=dt)<=0&&room()){sT=[4.2,5.6,5.6,4.4][G.zone];chase();if(G.zone==3)X.haz.push({t:.612,foe:1,f(){if(G.phase=='fight'&&room())chase({lead:.35})}})}
   for(const q of this.pd){const near=Math.abs(me.pos.z+q.a)<20||ride?.q===q;q.g.visible=near||Math.abs(me.pos.z+q.a)<45;if(ride?.q!==q){q.g.position.y=.05+Math.sin(G.t*2.4+q.a)*.05;if(near&&Math.random()<.5){const a=rnd(0,6.28);X.fx.p(q.g.position.x+Math.cos(a)*1.5,.2,q.g.position.z+Math.sin(a)*1.5,-Math.sin(a)*1.6,4,Math.cos(a)*1.6,.6,.35,'#dffcff',-1)}}}
   if(ride){const q=ride.q;ride.t+=dt;const T=1.1,k=clamp(ride.t/T,0,1),e=k*k*(3-2*k),z=-(q.a+(q.b-q.a)*e),y=Math.sin(Math.min(1,k*1.02)*Math.PI)*3.5;q.g.position.set(cx(z),.05+y,z);if(me.st=='skill'||me.st=='ult'){ride.off=1}if(!ride.off){me.pos.x+=(cx(z)-me.pos.x)*Math.min(1,dt*9);me.pos.z=z;me.y=y+.3;me.v.multiplyScalar(.7)}for(let i=0;i<2;i++)X.fx.p(q.g.position.x+rnd(-1.2,1.2),y*rnd(0,1),z+rnd(-1,1),0,6,0,.4,.4,'#eaffff',-1);if(k>=1){if(!ride.off){me.y=0;blast(me.pos.clone(),2.6,14,{up:8,kb:4,color:'#bff6ff'})}q.done=G.t;ride=null}}
   else for(const q of this.pd)if(Math.abs(q.g.position.z+q.b)<.6&&G.t-q.done>1.2&&me.pos.distanceTo(q.g.position)>5)q.g.position.set(cx(-q.a),0,-q.a)},

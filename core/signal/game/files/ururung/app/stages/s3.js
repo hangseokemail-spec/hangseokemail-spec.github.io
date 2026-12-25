@@ -1,6 +1,6 @@
 // 3번 스테이지 「불가마 대장간」: 쇳물이 흐르는 돌길 → 도깨비 대장간 안 → 쇠먹이의 화덕. 불똥이를 쳐서 폭탄으로 쓴다
 import * as THREE from 'three';
-import {G,X,V,rnd,clamp,dirTo,fwd,angd} from '../state.js';import {S} from '../sound.js';import {cx,hw,lim} from '../level.js';import {say,shout,num,boom,hurt,shake} from '../combat.js';import {Mob,reg,aiming} from '../mobs.js';import {hop} from '../brains.js';
+import {G,X,V,rnd,clamp,dirTo,fwd,angd} from '../state.js';import {S} from '../sound.js';import {ST,cx,hw,lim} from '../level.js';import {say,shout,num,boom,hurt,shake} from '../combat.js';import {Mob,reg,aiming} from '../mobs.js';import {hop} from '../brains.js';
 import {EMBER,RUSH,flame,fireReset} from './s3fire.js';import {merge} from './s2ice.js';import {zoned,breath,geyser} from './zones.js';import {more} from './more.js';import * as P from './props.js';import {Boss} from './s3boss.js';
 reg('ember',EMBER);reg('rush',RUSH);
 // 등이 무쇠라 단단하다. 띄우거나 불똥이로 터뜨리면 발라당 뒤집힌다
@@ -10,12 +10,12 @@ reg('beetle',{m:'beetle',hp:88,tint:'#ffffff',cr:[.24,0,.8,-.16],guard:(m,from,b
 const pull=m=>{m.unwarn();m.st='go';m.t=1.6;m.open=1.6;m.vy=8;m.y=.1;S.jar();num(V(m.pos.x,2,m.pos.z),'쏙!','#ffe36b',1.35);X.fx.rocks(m.pos,10,'#8a6a5a',7,.2)};
 reg('mole',{m:'mole',hp:50,tint:'#ffffff',cr:[.24,.24,.7,-.14],take(m,d){if(m.und>.4)pull(m);return d},
  think(m,dt,d,a){m.yaw=a;if(m.st=='go'){if(m.t<=0){m.st='dig';m.t=rnd(1,1.7);S.rock(0);X.fx.rocks(m.pos,8,'#8a6a5a',5,.2)}}
-  else if(m.st=='dig'){m.v.copy(fwd(a,Math.min(6,d*2.5)));if(Math.random()<.7)X.fx.rocks(m.pos,1,'#8a6a5a',2.5,.22);if((d<1.1||m.t<=0)&&aiming()<3){if(d>5)m.t=.5;else{m.st='aim';m.t=1.05;m.v.set(0,0,0);m.w=X.fx.warn('circle',m.pos.clone(),0,1.7,0,1.05)}}}
+  else if(m.st=='dig'){m.v.copy(fwd(a,Math.min(6,d*2.5)));if(Math.random()<.7)X.fx.rocks(m.pos,1,'#8a6a5a',2.5,.22);if((d<1.1||m.t<=0)&&aiming()<Math.min(3,ST.cap)){if(d>5)m.t=.5;else{m.st='aim';m.t=1.05;m.v.set(0,0,0);m.w=X.fx.warn('circle',m.pos.clone(),0,1.7,0,1.05)}}}
   else if(m.st=='aim'){m.v.set(0,0,0);if(Math.random()<.5)X.fx.rocks(m.pos,1,'#8a6a5a',3,.2);if(m.t<=0){m.w=null;m.st='go';m.t=rnd(1.5,2);m.open=1.2;m.vy=8;m.y=.1;boom(m.pos.clone(),1.6,.3);X.fx.rocks(m.pos,10,'#8a6a5a',7,.22);if(d<1.8)hurt(m.pos)}}},
  tick(m,dt){const u=m.on&&(m.st=='dig'||m.st=='aim')?1:0;m.und=(m.und||0)+(u-(m.und||0))*Math.min(1,dt*(u?9:20));m.b.position.y-=m.und*.62;m.b.rotation.z+=Math.sin(G.t*30)*.06*m.und}});
 // 주둥이로 쇳물을 길게 쏟는다. 쏟고 나면 빈틈
 reg('pot',{m:'pot',hp:165,tint:'#ffffff',heavy:1,cr:[.26,-.26,.52,-.2],
- think(m,dt,d,a){if(m.st=='go'){m.yaw+=angd(a,m.yaw)*Math.min(1,dt*4);if(d>5)m.v.lerp(fwd(a,2.2),Math.min(1,dt*5));if(m.t<=0&&d<7&&aiming()<3){m.st='aim';m.t=1.1;m.dir=a;m.w=X.fx.warn('line',m.pos.clone(),a,2,6,1.1);S.warn()}}
+ think(m,dt,d,a){if(m.st=='go'){m.yaw+=angd(a,m.yaw)*Math.min(1,dt*4);if(d>5)m.v.lerp(fwd(a,2.2),Math.min(1,dt*5));if(m.t<=0&&d<7&&aiming()<Math.min(3,ST.cap)){m.st='aim';m.t=1.1;m.dir=a;m.w=X.fx.warn('line',m.pos.clone(),a,2,6,1.1);S.warn()}}
   else if(m.st=='aim'){m.yaw=m.dir;m.pitch=-.25*(1-m.t/1.1);m.sqv+=dt*8;if(m.t<=0){m.w=null;m.st='pour';m.t=.36;m.n=0;m.pitch=.42;S.fire(1)}}
   else{const n=Math.min(3,Math.ceil((.36-m.t)/.102));while(m.n<n){const c=m.pos.clone().add(fwd(m.dir,1.4+m.n*1.9));flame(c,1.4);if(c.distanceTo(X.me.pos)<1.35)hurt(m.pos);m.n++}if(m.t<=0){m.pitch=0;m.st='go';m.t=rnd(1.7,2.2);m.open=1.2}}}});
 const HAM=[66.5,71.5,76.5,81.5],RUN=[111,122];let rT=0,rN=0;

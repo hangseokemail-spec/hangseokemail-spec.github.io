@@ -2,7 +2,7 @@
 // fl {tex 덧깔 그림, tint 빛깔, cover 덮는 정도 0~1, sc 그림 크기, sz 얼룩 크기}  md {top mid bot fog sun si hs hg hi} 바꿀 빛만
 // haz 는 바탕(../stage.js)이 부른다. 여기서는 옆에서 뿜는 입(breath)과 솟는 물기둥(geyser)만 보탠다
 import * as THREE from 'three';
-import {G,X,V,rnd,clamp,smooth,dirTo} from '../state.js';import {S} from '../sound.js';import {cx,hw,lim} from '../level.js';import {hurt} from '../combat.js';import {flame} from '../hazards.js';
+import {G,X,V,rnd,clamp,smooth,dirTo} from '../state.js';import {S} from '../sound.js';import {cx,hw,lim} from '../level.js';import {hurt} from '../combat.js';import {flame,safe} from '../hazards.js';
 // [모양, 빛깔] 여럿을 한 덩어리로
 export const paint=(l,o)=>{const p=[],n=[],c=[],k=new THREE.Color;for(const[g,col]of l){const q=g.index?g.toNonIndexed():g;p.push(...q.attributes.position.array);n.push(...q.attributes.normal.array);k.set(col);for(let i=0;i<q.attributes.position.count;i++)c.push(k.r,k.g,k.b)}const g=new THREE.BufferGeometry();for(const[a,v]of[['position',p],['normal',n],['color',c]])g.setAttribute(a,new THREE.Float32BufferAttribute(v,3));return new THREE.Mesh(g,new THREE.MeshLambertMaterial({vertexColors:true,...o}))};
 // 이미 받아 둔 3D 하나를 키 h 로 맞춰 꺼낸다. 가운데가 0
@@ -24,9 +24,12 @@ let Z=null;const clampA=(a,b,m)=>b+clamp(Math.atan2(Math.sin(a-b),Math.cos(a-b))
 // 싸움터 옆에 세운 입에서 뿜는다. mouth 는 +z 를 보는 3D(바닥이 0), at 은 [[싸움터 길이의 몇 할, 어느 쪽]], 나머지는 flame 에 그대로
 export const breath=({mouth,at=[[.3,-1],[.72,1]],...o})=>Object.assign(()=>{const me=X.me,q=Z?.mouths?.slice().sort((a,b)=>Math.abs(a.p.z-me.pos.z)-Math.abs(b.p.z-me.pos.z))[0];if(!q)return;flame(q.p.clone(),clampA(dirTo(q.p,me.pos),q.yaw,.55),{len:7.5,w:1.8,T:1.15,...o})},{mouth,at});
 // 바닥에서 솟는 물기둥이나 김. 셋이 영웅 쪽으로 차례로 다가온다
-export const geyser=({n=3,r=1.25,T=1.1,col='#bff4ff'}={})=>()=>{const me=X.me,a=rnd(0,6.28);for(let i=0;i<n;i++){const c=V(me.pos.x+Math.sin(a)*(n-1-i)*r*2,0,me.pos.z+Math.cos(a)*(n-1-i)*r*2),t=T+i*.306;lim(c,.7);const w=X.fx.warn('circle',c,0,r,0,t);X.haz.push({t,foe:1,f(){if(G.phase!='fight')return;X.fx.pillar(c,r*.8,5,col,.5);X.fx.ring(c,r*1.4,'#ffffff',.3);S.whoosh();for(let k=0;k<12;k++){const q=rnd(0,6.28);X.fx.p(c.x+Math.cos(q)*r*.4,.2,c.z+Math.sin(q)*r*.4,Math.cos(q)*2,rnd(6,11),Math.sin(q)*2,.7,.5,k%2?col:'#ffffff',16)}if(me.pos.distanceTo(c)<r+.1&&(me.y||0)<1.6)hurt(c);for(const f of X.foes)if(f.on&&f!==X.boss&&f.pos.distanceTo(c)<r+f.r*.6)f.take(6,rnd(0,6.28),1,9)},kill(){for(const e of w)e.kill=1}})}};
+export const geyser=({n=3,r=1.25,T=1.1,col='#bff4ff'}={})=>()=>{const me=X.me,a=rnd(0,6.28);for(let i=0;i<n;i++){const c=V(me.pos.x+Math.sin(a)*(n-1-i)*r*2,0,me.pos.z+Math.cos(a)*(n-1-i)*r*2),t=T+i*.306;lim(c,.7);const w=X.fx.warn('circle',c,0,r,0,t);X.haz.push({t,foe:1,hz:1,f(){if(G.phase!='fight')return;X.fx.pillar(c,r*.8,5,col,.5);X.fx.ring(c,r*1.4,'#ffffff',.3);S.whoosh();for(let k=0;k<12;k++){const q=rnd(0,6.28);X.fx.p(c.x+Math.cos(q)*r*.4,.2,c.z+Math.sin(q)*r*.4,Math.cos(q)*2,rnd(6,11),Math.sin(q)*2,.7,.5,k%2?col:'#ffffff',16)}if(me.pos.distanceTo(c)<r+.1&&(me.y||0)<1.6)hurt(c);for(const f of X.foes)if(f.on&&f!==X.boss&&f.pos.distanceTo(c)<r+f.r*.6)f.take(6,rnd(0,6.28),1,9)},kill(){for(const e of w)e.kill=1}})}};
+// 영웅 둘레 4미터에 피할 자리가 35%보다 적으면 새 공격을 시작하지 않는다. 졸개는 ST.cap 만 보므로 거기서 0을 준다
+let rk='',rv=1;export const room=()=>{const k=G.t+'/'+X.fx.live.length+'/'+X.haz.length;if(k!=rk){rk=k;rv=X.me&&G.phase=='fight'?safe(X.me.pos,4):1}return rv>=.35};
 // 스테이지 자료에 바닥, 빛, 장식을 입힌다. export default zoned({...})
-export function zoned(s){const wrap=(k,f)=>{const o=s[k];s[k]=function(...a){o?.apply(this,a);f.apply(this,a)}};
+export function zoned(s){const wrap=(k,f)=>{const o=s[k];s[k]=function(...a){o?.apply(this,a);f.apply(this,a)}},cap=s.cap||3;
+ Object.defineProperty(s,'cap',{get:()=>room()?cap:-1});
  wrap('dress',function(W){for(const z of this.zones){if(z.fl)for(const f of[].concat(z.fl))ground(W,z,f);const h=z.haz?.find(h=>h[0].mouth)?.[0];z.mouths=null;if(h)z.mouths=h.at.map(([k,sd])=>{const u=z.a+(z.b-z.a)*k,x=cx(-u)+sd*(hw(-u)+.3),m=h.mouth();m.position.set(x,m.position.y,-u);m.rotation.y=-sd*Math.PI/2;W.add(u,m);return{p:V(x-sd*.7,0,-u),yaw:-sd*Math.PI/2}});z.deco?.(W,z)}});
  wrap('tick',function(W){const u=X.me?-X.me.pos.z:-99;for(const z of this.zones){if(!z.md)continue;const k=smooth(z.a-9,z.a-1,u)*(1-smooth(z.b+1,z.b+9,u));if(k>.01)light(W,z.md,k)}});
  wrap('enter',function(i){Z=this.zones[i]});return s}

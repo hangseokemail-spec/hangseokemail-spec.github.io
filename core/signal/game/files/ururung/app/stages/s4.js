@@ -1,6 +1,6 @@
 // 4번 스테이지 「달빛 갯벌」: 달이 뜬 모래톱 → 갯바위 굴 → 여덟발이의 물웅덩이. 6초마다 드는 밀물에 맞춰 높이 띄운다
 import * as THREE from 'three';
-import {G,X,V,rnd,clamp,dirTo,fwd,angd,smooth} from '../state.js';import {S} from '../sound.js';import {cx,hw,lim,BC} from '../level.js';import {say,shout,num,boom,hurt,shake} from '../combat.js';import {Mob,reg,aiming,shoot} from '../mobs.js';import {swipe} from '../brains.js';import {lateRun} from '../boss.js';import {T} from '../fx.js';
+import {G,X,V,rnd,clamp,dirTo,fwd,angd,smooth} from '../state.js';import {S} from '../sound.js';import {ST,cx,hw,lim,BC} from '../level.js';import {say,shout,num,boom,hurt,shake} from '../combat.js';import {Mob,reg,aiming,shoot} from '../mobs.js';import {swipe} from '../brains.js';import {lateRun} from '../boss.js';import {T} from '../fx.js';
 import {zoned,breath,geyser} from './zones.js';import {more} from './more.js';import * as P from './props.js';import {Boss} from './s4boss.js';
 const WC=new THREE.Color; // 싸움터마다 다른 물빛
 // ---------- 밀물 ----------
@@ -21,7 +21,7 @@ reg('crab',{m:'crab',hp:48,tint:'#ffffff',cr:[.24,-.1,.92,-.12],init(m){m.bk=0;m
  tick(m){if(m.st=='go'&&m.on&&m.y<.1){m.b.rotation.z+=Math.sin(G.t*22+m.ph)*.07;m.b.position.y+=Math.abs(Math.sin(G.t*22+m.ph))*.05}}});
 // 떠다니다가 앞으로 길게 찌릿
 reg('jelly',{m:'jelly',hp:34,tint:'#ffffff',fly:.75,cr:[.22,.16,.82,-.14],take:wet,
- think(m,dt,d,a){if(m.st=='go'){m.yaw+=angd(a,m.yaw)*Math.min(1,dt*5);m.v.lerp(fwd(a+Math.sin(G.t*.8+m.ph)*1.4,d>4.6?3.4:d<2.6?-2.6:.9),Math.min(1,dt*3));if(m.t<=0)if(d<5.6&&aiming()<3){m.st='aim';m.t=1.1;m.dir=a;m.w=X.fx.warn('line',m.pos.clone(),a,1.4,6,1.1)}else m.t=.35}
+ think(m,dt,d,a){if(m.st=='go'){m.yaw+=angd(a,m.yaw)*Math.min(1,dt*5);m.v.lerp(fwd(a+Math.sin(G.t*.8+m.ph)*1.4,d>4.6?3.4:d<2.6?-2.6:.9),Math.min(1,dt*3));if(m.t<=0)if(d<5.6&&aiming()<Math.min(3,ST.cap)){m.st='aim';m.t=1.1;m.dir=a;m.w=X.fx.warn('line',m.pos.clone(),a,1.4,6,1.1)}else m.t=.35}
   else if(m.st=='aim'){m.yaw=m.dir;m.v.multiplyScalar(.85);m.sqv+=dt*9;if(Math.random()<.5)X.fx.p(m.pos.x+rnd(-.5,.5),m.y+rnd(.1,.9),m.pos.z+rnd(-.5,.5),0,.6,0,.2,.3,'#fff27a');if(m.t<=0){m.w=null;m.st='go';m.t=1.7*rnd(.85,1.15);m.open=.7;m.sqv-=11;S.shoot();const b=m.pos.clone().add(fwd(m.dir,6));X.fx.streak(m.pos,b,1.5,'#fff27a',.26,.6);X.fx.streak(m.pos,b,.6,'#ffffff',.2,.9);for(let i=1;i<7;i++){const q=m.pos.clone().add(fwd(m.dir,i));X.fx.p(q.x+rnd(-.5,.5),rnd(.2,1.2),q.z+rnd(-.5,.5),0,2,0,.3,.5,'#fff27a')}
    const dx=X.me.pos.x-m.pos.x,dz=X.me.pos.z-m.pos.z,al=dx*Math.sin(m.dir)+dz*Math.cos(m.dir),ac=dx*Math.cos(m.dir)-dz*Math.sin(m.dir);if(al>-.2&&al<6.2&&Math.abs(ac)<.9)hurt(m.pos)}}},
  tick(m){if(m.on){m.b.rotation.x*=.4;m.b.scale.y*=1+Math.sin(G.t*4+m.ph)*.07;m.b.position.y+=Math.sin(G.t*2.2+m.ph)*.12}}});
@@ -32,14 +32,14 @@ export function spit(from,c,wait,{r=1.8,size=1,dmg=16,sp=9,w0}={}){const L=Math.
  lateRun(9,dt=>{t+=dt;if(!s){if(t<wait)return false;S.shoot();s=shoot(V(from.x,.9,from.z),dirTo(from,c),{mk:ink(size),sp,life:fl+1,dmg,on:()=>s.t<fl-.12,onFoe:f=>splash(f.pos,6)});return false}
   if(s.mine||!X.shots.includes(s)){off();return true}s.p.y=.8+Math.sin(clamp(s.t/fl,0,1)*Math.PI)*.9;if(s.t<fl)return false;X.scene.remove(s.m);X.shots.splice(X.shots.indexOf(s),1);S.jar();X.fx.rocks(c,9,'#39437a',6,.2);X.fx.ring(c,r*1.2,'#7f9ae0',.35);X.fx.burst(V(c.x,.3,c.z),10,['#5a6ab8','#8fdcff'],{sp:6});if(X.me.pos.distanceTo(c)<r+.1)hurt(c);return true},cut)}
 reg('inky',{m:'inky',hp:42,tint:'#ffffff',cr:[.22,.22,.7,-.16],take:wet,
- think(m,dt,d,a){m.yaw+=angd(a,m.yaw)*Math.min(1,dt*8);if(m.st=='go'&&m.t<=0){if(d<8&&d>1.7&&aiming()<3){m.st='aim';m.t=.62;m.c=X.me.pos.clone();m.c.y=0;m.fl=Math.max(.6,m.pos.distanceTo(m.c))/9;m.w=X.fx.warn('circle',m.c,0,1.8,0,.62+m.fl)}else{const q=d<3?a+Math.PI+rnd(-.6,.6):a+rnd(-.8,.8);m.vy=5.2;m.v.copy(fwd(q,4.4));m.sqv+=4;m.t=rnd(.5,.9)}}
+ think(m,dt,d,a){m.yaw+=angd(a,m.yaw)*Math.min(1,dt*8);if(m.st=='go'&&m.t<=0){if(d<8&&d>1.7&&aiming()<Math.min(3,ST.cap)){m.st='aim';m.t=.62;m.c=X.me.pos.clone();m.c.y=0;m.fl=Math.max(.6,m.pos.distanceTo(m.c))/9;m.w=X.fx.warn('circle',m.c,0,1.8,0,.62+m.fl)}else{const q=d<3?a+Math.PI+rnd(-.6,.6):a+rnd(-.8,.8);m.vy=5.2;m.v.copy(fwd(q,4.4));m.sqv+=4;m.t=rnd(.5,.9)}}
   else if(m.st=='aim'){m.sqv+=dt*17;m.b.position.x+=Math.sin(G.t*60)*.04;if(m.t<=0){const w0=m.w;m.w=null;m.st='go';m.t=1.6*rnd(.85,1.2);m.sqv-=11;spit(m.pos.clone(),m.c,0,{w0})}}}});
 // 닫히면 단단하다. 센 공격이나 밀물 띄우기로 연다. 스스로 덥석 문 뒤에도 열려 있다
 const gape=m=>{if(m.gp>0)return;m.gp=2.6;m.open=2.6;m.unwarn();m.st='go';m.t=2;S.crack();num(V(m.pos.x,2.2,m.pos.z),'활짝!','#ffe36b',1.35);splash(m.pos,8)};
 reg('clam',{m:'clam',hp:88,tint:'#ffffff',heavy:1,cr:[.24,.3,.8,-.1],init(m){m.gp=0;m.lid=0},
  guard:(m,from,big,up)=>!(m.gp>0)&&m.y<=.05&&!big&&!(up>=6)&&!(tide()&&up>=3)&&hard(m),
  take(m,d,yaw,kb,up){if(up>=6||d>=11||tide()&&up>=3)gape(m);lift(m,up);return d},
- think(m,dt,d,a){if(m.gp>0)return;if(m.st=='go'){m.yaw+=angd(a,m.yaw)*Math.min(1,dt*3);if(m.t<=0){if(d<2.7&&aiming()<3){m.st='aim';m.t=1.2;m.w=X.fx.warn('circle',m.pos.clone(),0,2.3,0,1.2)}else{m.vy=4.6;m.v.copy(fwd(a,Math.min(4.4,d*1.6)));m.t=rnd(.7,1.1)}}}
+ think(m,dt,d,a){if(m.gp>0)return;if(m.st=='go'){m.yaw+=angd(a,m.yaw)*Math.min(1,dt*3);if(m.t<=0){if(d<2.7&&aiming()<Math.min(3,ST.cap)){m.st='aim';m.t=1.2;m.w=X.fx.warn('circle',m.pos.clone(),0,2.3,0,1.2)}else{m.vy=4.6;m.v.copy(fwd(a,Math.min(4.4,d*1.6)));m.t=rnd(.7,1.1)}}}
   else if(m.st=='aim'&&m.t<=0){m.w=null;m.st='go';m.t=2;m.sqv-=12;boom(m.pos.clone(),2,.45);if(d<2.5)hurt(m.pos);m.gp=m.open=1.9}},
  tick(m,dt){if(m.gp>0)m.gp-=dt;const o=m.gp>0?1:m.st=='aim'?.3:0;m.lid+=(o-m.lid)*Math.min(1,dt*12);m.b.scale.y*=.74+.34*m.lid;for(const q of m.mts)q.color.setScalar(.72+.28*m.lid);if(m.gp>0&&Math.random()<.2)X.fx.p(m.pos.x+rnd(-.3,.3),m.sz*.6,m.pos.z+rnd(-.3,.3),0,1.4,0,.5,.3,'#fff4d8',-1)}});
 // 파도를 타고 미끄러져 오는 집게게. 길에서만 나온다
@@ -77,7 +77,7 @@ export default zoned({no:4,name:'달빛 갯벌',bgm:'bgm4',files:['crab','jelly'
  {a:127,b:143,w:6,n:'밀물 웅덩이',wc:[6.5,1.02,1.02],
   fl:{tex:'sea',tint:0x70a8c0,cover:.5},md:{top:0x0a0a2c,mid:0x2a2468,bot:0x5a4aa0,fog:0x2c2a66,sun:0xd8d0ff,si:2.6,hs:0xb0b0ff,hg:0x3a6a8a},waves:[[['jpair',2,.95,'sides'],['crab',5,.95,'lanes']],[['clam',2,1.55,'sides'],['jpair',2,.95,'back'],['crab',3,.95,'front']],[['clam',2,1.55,'back'],['inky',3,1,'ring'],['jpair',2,.95,'sides'],['crab',2,.95,'front']]],
   hard:[[['jpair',4,.95,'ring'],['crab',4,.95,'front']],[['clam',2,1.55,'sides'],['bub',4,.95,'back']],[['clam',2,1.55,'back'],['jpair',2,.95,'sides'],['bub',2,.95,'ring'],['crab',3,.95,'front']]],
-  haz:[['roll',{gap:6,look:P.conch,w:1.7,sp:8.5,T:1.15,from:'side',len:14,col:'#fff0d8'}],['ooze',{gap:8,r:1.6,T:1.25,life:3.5}]],gift:1}],
+  haz:[['roll',{gap:6,look:P.conch,w:1.7,sp:8.5,T:1.15,from:'side',col:'#fff0d8'}],['ooze',{gap:8,r:1.6,T:1.25,life:3.5}]],gift:1}],
  jars:[[8,1],[32,-1],[34,1],[40,1],[66,-1],[80,1],[89,1],[110,-1],[118,1],[146,-1],[152,1],[152.6,-1]],
  look:{a:{floor:'sand',side:'sea',form:'shore',mist:'foam',top:0x081338,mid:0x1c3f78,bot:0x4f8cc0,fog:0x234f80,sun:0xe6eeff,si:3,hs:0xa9c4ff,hg:0x8a7a5a,hi:1.9,near:19,far:50,floorTint:new THREE.Color(.5,.74,1.55),sideTint:0x6aa0d8},
   b:{floor:'sand',side:'cave',form:'wall',mist:'foam',top:0x061022,mid:0x0d2c40,bot:0x155062,fog:0x0f3546,sun:0xc6ecff,si:2.3,hs:0x8fdcff,hg:0x4a6a5a,hi:1.7,near:16,far:42,lamp:16,floorTint:new THREE.Color(.5,.66,1.3),sideTint:0x8fd8d8}},

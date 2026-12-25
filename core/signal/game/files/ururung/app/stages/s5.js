@@ -1,6 +1,6 @@
 // 5번 스테이지 「도깨비 장터」: 도깨비불 고갯길 → 등불 장터 → 뚝딱이의 씨름판. 떨어진 방망이를 주워 "뚝딱!" 한 방으로 모아 터뜨린다
 import * as THREE from 'three';
-import {G,X,V,rnd,clamp,dirTo,fwd,angd} from '../state.js';import {S} from '../sound.js';import {cx,hw,lim} from '../level.js';import {say,shout,num,boom,hurt,shake,flash,target,crowd} from '../combat.js';import {Mob,reg,aiming,shoot,parry,mkDrop} from '../mobs.js';import {hop,dash,leap,blast} from '../brains.js';
+import {G,X,V,rnd,clamp,dirTo,fwd,angd} from '../state.js';import {S} from '../sound.js';import {ST,cx,hw,lim} from '../level.js';import {say,shout,num,boom,hurt,shake,flash,target,crowd} from '../combat.js';import {Mob,reg,aiming,shoot,parry,mkDrop} from '../mobs.js';import {hop,dash,leap,blast} from '../brains.js';
 import {zoned,breath,geyser} from './zones.js';import {more} from './more.js';import * as P from './props.js';import {Boss} from './s5boss.js';
 // ---------- 빛깔을 입힌 덩어리 ----------
 const lam=(c,o)=>new THREE.MeshLambertMaterial({color:c,...o});
@@ -40,7 +40,7 @@ const drumLeap=leap({far:6,T:.95,air:.5,h:0,r:2.5,rest:1.4});
 reg('drum',{m:'drum',hp:64,tint:'#ffffff',cr:[.24,-.24,.7,-.14],free:drop1,think:drumLeap,tick(m){drop0(m);if(m.on&&m.st=='jump')m.b.position.y+=Math.sin(clamp(1-m.t/.5,0,1)*Math.PI)*3/m.sz;if(m.on&&m.y<.05&&m.st!='jump'){const q=Math.abs(Math.sin(G.t*(m.st=='aim'?14:6)+m.ph));m.b.position.y+=q*(m.st=='aim'?.1:.28);m.b.scale.y*=.94+q*.1}}});
 // 엿장수: 가위로 두 번 자른다
 const snip=(m,a)=>{X.fx.slash(m.pos,a,{r:3.3,color:'#ffb45a',ang:2.1,y:.7});S.slash(3);S.jar();m.sqv+=8;const me=X.me;if(m.pos.distanceTo(me.pos)<3.5&&Math.abs(angd(dirTo(m.pos,me.pos),a))<1.05)hurt(m.pos)};
-reg('candy',{m:'candy',hp:92,tint:'#ffffff',heavy:1,cr:[.24,.26,.66,-.24],free:drop1,think(m,dt,d,a){if(m.st=='go'){m.yaw+=angd(a,m.yaw)*Math.min(1,dt*4);if(d>2.6)m.v.lerp(fwd(a,2.5),Math.min(1,dt*5));if(m.t<=0&&d<3&&aiming()<4){m.st='aim';m.t=1.22;m.dir=a;m.w=X.fx.warn('fan',m.pos.clone(),a,3.3,0,1.22)}}
+reg('candy',{m:'candy',hp:92,tint:'#ffffff',heavy:1,cr:[.24,.26,.66,-.24],free:drop1,think(m,dt,d,a){if(m.st=='go'){m.yaw+=angd(a,m.yaw)*Math.min(1,dt*4);if(d>2.6)m.v.lerp(fwd(a,2.5),Math.min(1,dt*5));if(m.t<=0&&d<3&&aiming()<Math.min(4,ST.cap)){m.st='aim';m.t=1.22;m.dir=a;m.w=X.fx.warn('fan',m.pos.clone(),a,3.3,0,1.22)}}
   else if(m.st=='aim'){m.yaw=m.dir;m.sqv-=dt*8;m.b.rotation.z+=Math.sin(G.t*30)*.05;if(m.t<=0){m.w=null;snip(m,m.dir);m.st='two';m.t=.408;m.w=X.fx.warn('fan',m.pos.clone(),m.dir,3.3,0,.408)}}
   else{m.yaw=m.dir;if(m.t<=0){m.w=null;snip(m,m.dir);m.st='go';m.t=1.7*rnd(.85,1.15);m.open=1.2}}},tick:drop0});
 // ---------- 도깨비불 ----------
@@ -66,7 +66,7 @@ export default zoned({no:5,name:'도깨비 장터',bgm:'bgm5',files:['gob','hat'
  {a:46,b:61,w:5.8,n:'장터 들머리',
   fl:{tex:'path',tint:0x7f86d0,cover:.7},md:{top:0x101040,mid:0x4a3070,bot:0xc07060,fog:0x4a3464,sun:0xffd8b0,si:2.9,hs:0xffc8b0},waves:[[['drum',2,1.3,'back'],['gob',5,1.25,'front']],[['hat',5,1.2,'ring'],['gob',3,1.25,'front']],[['gobjar',3,1.25,'back'],['drum',1,1.3,'blob'],['gob',4,1.25,'front']]],
   hard:[[['drum',2,1.3,'back'],['gobjar',3,1.25,'sides'],['gob',2,1.25,'front']],[['hat',6,1.2,'ring'],['drum',1,1.3,'back']],[['candy',1,1.6,'back'],['gobjar',3,1.25,'sides'],['gob',4,1.25,'front']]],
-  haz:[['roll',{gap:5.5,look:P.barrel,w:1.7,sp:8.5,T:1.15,from:'side',len:14,col:'#8a4a34'}]],gift:1},
+  haz:[['roll',{gap:5.5,look:P.barrel,w:1.7,sp:8.5,T:1.15,from:'side',col:'#8a4a34'}]],gift:1},
  {a:92,b:106,w:5.9,n:'등불 골목',
   fl:{tex:'jade',tint:0x588890,cover:.78},md:{top:0x200c20,mid:0x6a2a40,bot:0xd06a40,fog:0x5c2a3c,sun:0xffe8d0,si:2.8,hs:0xe8c0d0,hg:0x906058},waves:[[['hat',4,1.2,'sides'],['dtrio',2,1.3,'back']],[['candy',2,1.6,'front'],['gobjar',4,1.25,'back']],[['dtrio',2,1.3,'sides'],['gobjar',3,1.25,'back'],['hat',3,1.2,'front']]],
   hard:[[['dtrio',3,1.3,'ring'],['hat',4,1.2,'back']],[['candy',2,1.6,'front'],['gobjar',4,1.25,'back'],['hat',2,1.2,'sides']],[['dtrio',2,1.3,'sides'],['candy',1,1.6,'blob'],['gobjar',4,1.25,'back']]],

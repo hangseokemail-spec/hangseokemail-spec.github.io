@@ -11,7 +11,7 @@ export default zoned({no:1,name:'밤나무 숲',files:['boss','mob','burr','bat'
   haz:[['fall',{gap:5.5,look:P.chestnut,r:1.3,T:1.2,col:'#8a6a3a'}]]},
  {a:46,b:62,w:5.7,n:'밤나무 빈터',
   fl:{tex:'grass',tint:0xe6f0b0,cover:.78},md:{top:0x4f7fc8,mid:0xffb070,bot:0xffd9a0,fog:0xf2b070,sun:0xffc878,si:3.5,hs:0xffdcb0,hg:0x6f8a45},waves:[[['mob',7,.72,'front'],['burr',3,1.05,'back']],[['tower',1,2.1,'back'],['mob',5,.72,'front']],[['tower',1,2.1,'blob'],['roll',2,1.05,'sides',.7],['burr',2,1.05,'back']]],
-  haz:[['roll',{gap:6,look:P.log,w:1.7,sp:8.5,T:1.15,from:'side',len:13}]],deco:P.edge(P.stump,1.05,5.5,{off:.45}),gift:1},
+  haz:[['roll',{gap:6,look:P.log,w:1.7,sp:8.5,T:1.15,from:'side'}]],deco:P.edge(P.stump,1.05,5.5,{off:.45}),gift:1},
  {a:93,b:108,w:5.4,n:'박쥐 굴',
   fl:{tex:'night',tint:0x8ff0d0,cover:.5},md:{top:0x06181e,mid:0x0c3438,bot:0x15504c,fog:0x0f3c3c,sun:0xa8ffe0,si:2.1,hs:0x7fffd8,hg:0x2a6a50},waves:[[['bat',4,1,'left'],['bat',4,1,'right']],[['burr',4,1.05,'ring'],['bat',3,1,'back']],[['bat',6,1,'ring'],['burr',2,1.05,'back']]],
   hard:[[['bat',5,1,'left'],['bat',4,1,'right']],[['tower',2,2.1,'sides'],['bat',4,1,'back']],[['burr',4,1.05,'back'],['bat',5,1,'ring']]],
