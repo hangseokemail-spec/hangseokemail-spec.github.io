@@ -1,6 +1,6 @@
 {
  "_설명": "core/home/plan.py가 쓴 판정 — pc 참이면 켜진 PC가 먼저, 거짓이면 why가 서버에 남는 이유. private 참이면 공개 자료 전용 PC(학교 PC 등)는 안 잡음",
- "at": "2026-12-25T11:15+09:00",
+ "at": "2026-12-25T11:20+09:00",
  "n_pc": 59,
  "n_server": 364,
  "jobs": {
@@ -1181,7 +1181,7 @@
   },
   "wealth-fresh": {
    "pc": false,
-   "why": "서버 디스크의 시세·지표 풀이나 상태 폴더를 읽음(core/data/prices.py)",
+   "why": "서버 디스크의 시세·지표 풀이나 상태 폴더를 읽음(core/data/ledger.py)",
    "private": true
   },
   "wealth-judge-req": {
@@ -1196,7 +1196,7 @@
   },
   "wealth-turn": {
    "pc": false,
-   "why": "서버 디스크의 시세·지표 풀이나 상태 폴더를 읽음(core/data/prices.py)",
+   "why": "서버 디스크의 시세·지표 풀이나 상태 폴더를 읽음(core/data/ledger.py)",
    "private": true
   },
   "wealth-push": {

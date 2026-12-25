@@ -219,6 +219,28 @@ def beat(st):
         pass
 
 
+def alive(cfg, st):
+    """켜짐 기록 core/home/alive/<기기>.json — 6분마다(서버 runner.py home_alive가 14분 안의 것만 켜진 PC로 봄, 노선도도 읽음).
+    비밀값은 이름만 적는다(값은 안 씀). 노트북이 전원에 안 꽂혔으면 paused."""
+    p = os.path.join(BASE, 'alive.stamp')
+    if os.path.exists(p) and time.time() - os.path.getmtime(p) < 360:
+        return
+    open(p, 'w').close()
+    try:
+        import plan as HP
+        import runjobs as RJ
+        dev = HP.dev_cfg(cfg, ME)
+        run = RJ.actives()
+        body = {'device': ME, 'at': now().isoformat(timespec='seconds'), 'kind': dev.get('kind', '이름 모르는 PC'), 'rank': dev.get('rank'),
+                'public_only': bool(dev.get('public_only')), 'slots': RJ.slots({**cfg, **dev}), 'busy': sorted({a.get('job', '') for a in run.values()}),
+                'paused': bool(dev.get('ac_only') and RJ.on_battery()), 'secrets': sorted(RJ.secret_names()),
+                'cpu': os.cpu_count(), 'ram_gb': (st.get('diag') or {}).get('ram_gb'), 'runner': bool(cfg.get('runner'))}
+        import tasks
+        st['alive'] = tasks.push_files({f'core/home/alive/{ME}.json': json.dumps(body, ensure_ascii=False, indent=1).encode()}, f'PC 켜짐 {ME} {now():%H:%M}', tries=3)
+    except Exception as e:  # noqa: BLE001
+        st['alive'] = f'{type(e).__name__}: {str(e)[:200]}'
+
+
 def save(st):
     st['at'] = now().isoformat(timespec='seconds')
     json.dump(st, open(os.path.join(BASE, 'status.json'), 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
@@ -254,6 +276,7 @@ def main():
             except Exception as e:  # noqa: BLE001
                 st['deploy'] = f'{type(e).__name__}: {str(e)[:300]}'
         beat(st)
+        alive(cfg, st)
         if cfg.get('heavy'):
             fix_eol(st)
             heavy(cfg, st)
