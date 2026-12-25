@@ -1156,7 +1156,7 @@ def due(lane, job, js, heads, now, since=None):
         keep = old.get('changed', []) if old.get('why') == 'watch' else []  # 한도로 밀린 몫과 합침(급한 감시 표시를 잃지 않게)
         js['pending'] = {'why': 'watch', 'changed': sorted(set(keep + ch)), 'at': now.isoformat()}
         if old.get('home_tried'):  # 12/25 신선도 B: 집 PC에서 넘겨받은 작업은 새 변화가 와도 다시 집에 넘기지 않음(finance-map 넘겨받자마자 다시 넘김 되풀이)
-            js['pending']['home_tried'] = True
+            js['pending'].update({k: old[k] for k in ('home_tried', 'took_back', 'back_why') if k in old})
         night = watch_night(job, js, now)
         if night:
             js['pending'].update(not_before=night.isoformat(), night=True)
@@ -1168,10 +1168,10 @@ def due(lane, job, js, heads, now, since=None):
         if ok_at and ok_at > js.get('after_seen', {}).get(an, js.get('init', '')):
             skip_why = s.get('last_ok_why') in job.get('after_skip_why', [])  # 앞 작업이 이 이유로 돌았으면 따라 돌지 않음(11/29 Picker 편지 — 코드 푸시(watch)로 돈 chart-daily 뒤 Claude API 판정 막기)
             if dt.datetime.fromisoformat(ok_at) > now - dt.timedelta(hours=6) and not skip_why and pinned_ok(job, now):
-                ht = (js.get('pending') or {}).get('home_tried')
+                op = js.get('pending') or {}
                 js['pending'] = {'why': 'after', 'changed': [an], 'at': now.isoformat()}
-                if ht:  # 위와 같은 까닭 — 넘겨받은 표시를 잃지 않게
-                    js['pending']['home_tried'] = True
+                if op.get('home_tried'):  # 위와 같은 까닭 — 넘겨받은 표시를 잃지 않게
+                    js['pending'].update({k: op[k] for k in ('home_tried', 'took_back', 'back_why') if k in op})
             js.setdefault('after_seen', {})[an] = ok_at
     if js.get('pending'):
         nb = js['pending'].get('not_before')
@@ -2006,8 +2006,32 @@ def home_check(job, js, now):
             f.write(json.dumps({'job': name, 'asked': hr['asked'], 'took_back': now.isoformat(timespec='seconds'), 'why': 'home_failed' if mk.get('home_failed') else 'no_claim'}, ensure_ascii=False) + '\n')
     except OSError:
         pass
-    js['pending'] = {'why': hr['why'], 'changed': hr.get('changed', []), 'at': now.isoformat(), 'home_tried': True, 'took_back': now.isoformat(timespec='seconds'), **({'slot': hr['slot']} if hr.get('slot') else {})}
+    js['pending'] = {'why': hr['why'], 'changed': hr.get('changed', []), 'at': now.isoformat(), 'home_tried': True, 'took_back': now.isoformat(timespec='seconds'),
+                     'back_why': 'home_failed' if mk.get('home_failed') else 'no_claim', **({'slot': hr['slot']} if hr.get('slot') else {})}
     return 'back'
+
+
+def took_back_min(js, now):
+    """집 PC에서 되찾은 지 몇 분(되찾은 표시가 없으면 None)."""
+    p = js.get('pending') or {}
+    t = p.get('took_back') or (p.get('at') if p.get('home_tried') else None)   # 12/25 21:20: 뒤잇기·미룸으로 pending이 새로 쓰이며 took_back을 잃은 옛 표시는 pending.at으로
+    try:
+        return (now - dt.datetime.fromisoformat(t)).total_seconds() / 60
+    except (TypeError, ValueError):
+        return None
+
+
+def home_blocked(js, now):
+    """집 PC에 다시 묻지 않을 때 — 12/25 신선도 B(큰 자리 진단): home_tried에 기한이 없어 11:3x에 되찾은 작업 스무 개가 몇 시간 서버 큰 자리 뒤에 갇힘.
+    집 PC가 답하지 않은 것(no_claim)은 되찾은 지 server.home_retry_min(기본 30)분 뒤 다시 묻는다. 집 PC에서 실패한 것(home_failed)은 서버에 둔다."""
+    p = js.get('pending') or {}
+    if not p.get('home_tried'):
+        return False
+    if p.get('back_why') == 'home_failed':   # 이유가 없는 옛 표시는 안 잡은 것으로 보고 다시 묻는다(실패하면 이번엔 이유가 적힘)
+        return True
+    m = took_back_min(js, now)
+    # 이미 굶은 차례(되찾은 지 took_back_starve_min 넘음)면 다시 집에 넘기지 않고 서버가 맨 앞에서 돈다(다시 묻다 안 잡으면 기다림이 처음부터 다시 셈)
+    return m is None or m < SERVER.get('home_retry_min', 30) or m > SERVER.get('took_back_starve_min', 120)
 
 
 EVAL_SOFT = 120   # 한 번에 차례 보기(상태 잠금을 쥔 채)를 이만큼만 — 넘으면 남은 작업은 다음 차례에
@@ -2017,6 +2041,9 @@ EVAL_HARD = 45    # 작업 하나의 차례 보기(감시 git 등) 한도 — �
 def starved(job, js, now):
     """starve_min 칸이 있는 작업이 그 분을 넘게 한 번도 안 돌았으면 참 — 배포가 연달아 큰 자리를 잡아도 한 번은 먼저(12/19: api-exec가 05:54 뒤 차례 0).
     한 번 돌면(건너뜀 포함) last_end가 새로 적혀 다시 보통 차례로 돌아간다. 아침 발행 순서(morning_rank)가 늘 앞."""
+    tb = took_back_min(js, now)   # 12/25 신선도 B: 집 PC에서 되찾은 작업이 server.took_back_starve_min(기본 120)분 넘게 서버에서도 못 돌면 굶은 작업과 같은 차례
+    if tb is not None and tb > SERVER.get('took_back_starve_min', 120):
+        return True
     m = job.get('starve_min')
     if not m:
         return False
@@ -2220,7 +2247,7 @@ def _tick(lane, guard):
                         if first:
                             say(f'{"게임 시간" if game_time(now) else "막는 시간"} — {j["name"]}은 {hu:%H:%M} 뒤로 미룸')
                         continue
-                    if not (js.get('pending') or {}).get('home_tried') and home_wanted(j, now):
+                    if not home_blocked(js, now) and home_wanted(j, now):
                         stamp = now.strftime('%Y%m%d%H%M')
                         js['home_run'] = {'stamp': stamp, 'why': r[0], 'slot': r[1].isoformat() if r[1] else None, 'changed': r[2], 'asked': now.isoformat()}
                         js['last_start'] = now.isoformat()

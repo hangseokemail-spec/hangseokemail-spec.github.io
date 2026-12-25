@@ -33,16 +33,30 @@ def when(s):
     return t if t.tzinfo else t.replace(tzinfo=KST)
 
 
-def scan(state, t):
-    """기다리는 작업 목록 [{job, why, since, min}]."""
+def lanes(hub):
+    """작업 이름 → 작업표의 줄(작업표를 못 읽으면 빈 것 — 그때는 예전처럼 모든 상태 파일을 본다)."""
+    try:
+        with open(os.path.join(hub, 'core', 'runner', 'jobs.json'), encoding='utf-8') as f:
+            return {j['name']: j.get('lane', 'main') for j in json.load(f)['jobs'] if j.get('enabled', True) is not False}
+    except (OSError, ValueError, KeyError, TypeError):
+        return {}
+
+
+def scan(state, t, hub=None):
+    """기다리는 작업 목록 [{job, why, since, min}].
+    12/25 큰 자리 진단: 줄을 옮긴 작업의 옛 상태 파일 칸(radar-ko의 state-codex 12/12 등)이 유령으로 세지던 것 — 작업표의 줄(또는 main, 타이머 없는 줄을 main이 맡음) 파일만 본다."""
     out = {}
+    ln = lanes(hub) if hub else {}
     for p in sorted(glob.glob(os.path.join(state, 'state-*.json'))):
         try:
             with open(p, encoding='utf-8') as f:
                 st = json.load(f)
         except (OSError, ValueError):
             continue
+        fl = os.path.basename(p)[6:-5]
         for name, js in (st.get('jobs') or {}).items():
+            if ln and (name not in ln or fl not in (ln[name], 'main')):
+                continue
             pd = js.get('pending') or {}
             at = when(pd.get('at'))
             nb = when(pd.get('not_before'))
@@ -68,7 +82,7 @@ def scan(state, t):
 
 def run(state, hub, warn, alarm):
     t = now()
-    rows = scan(state, t)
+    rows = scan(state, t, hub)
     late = [r for r in rows if r['min'] >= warn]
     worst = late[0]['min'] if late else 0
     level = '고장' if (worst >= alarm or len(late) >= 3) else ('늦음' if late else '정상')

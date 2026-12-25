@@ -405,3 +405,15 @@
 {"rel": "core/b/inbox/20261225-1436-a-takeover-금융순환-남은빈곳.md", "at": "2026-12-25T19:32:39+09:00", "app": "b", "status": "fired", "http": 200}
 {"rel": "core/b/inbox/20261225-1632-신선도-큰자리-밀린작업-진단.md", "at": "2026-12-25T19:32:39+09:00", "app": "b", "status": "fired", "http": 200}
 {"rel": "core/b/inbox/20261225-1937-A한도-command-pickup.md", "at": "2026-12-25T19:44:15+09:00", "app": "b", "status": "fired", "http": 200}
+{"rel": "core/signal/hq/inbox/20261225-1946-b-결과.md", "at": "2026-12-25T19:50:55+09:00", "app": "hq", "status": "fired", "http": 200}
+{"rel": "core/signal/hq/inbox/20261225-2014-노선도-점검-빠짐.md", "at": "2026-12-25T20:21:22+09:00", "app": "hq", "status": "fired", "http": 200}
+{"rel": "core/signal/hq/inbox/20261225-2016-노선도-점검-빠짐.md", "at": "2026-12-25T20:21:22+09:00", "app": "hq", "status": "fired", "http": 200}
+{"rel": "core/signal/hq/inbox/20261225-2023-노선도-점검-빠짐.md", "at": "2026-12-25T20:31:16+09:00", "app": "hq", "status": "fired", "http": 200}
+{"rel": "core/signal/hq/inbox/20261225-2028-b-결과.md", "at": "2026-12-25T20:36:59+09:00", "app": "hq", "status": "fired", "http": 200}
+{"rel": "core/signal/hq/inbox/20261225-2033-b-결과.md", "at": "2026-12-25T20:42:45+09:00", "app": "hq", "status": "fired", "http": 200}
+{"rel": "core/b/inbox/20261225-1850-A한도-digest-pm.md", "at": "2026-12-25T20:48:25+09:00", "app": "b", "status": "fired", "http": 200}
+{"rel": "core/b/inbox/20261225-2043-A한도-vooy-take.md", "at": "2026-12-25T20:48:25+09:00", "app": "b", "status": "fired", "http": 200}
+{"rel": "core/signal/hq/inbox/20261225-2110-b-결과.md", "at": "2026-12-25T21:18:19+09:00", "app": "hq", "status": "fired", "http": 200}
+{"rel": "core/signal/hq/inbox/20261225-2114-b-결과-리포트고르기.md", "at": "2026-12-25T21:18:19+09:00", "app": "hq", "status": "fired", "http": 200}
+{"rel": "core/b/inbox/20261225-1937-A한도-command-pickup.md", "at": "2026-12-25T21:18:19+09:00", "app": "b", "status": "fired", "http": 200}
+{"rel": "core/b/inbox/20261225-2117-A한도-order-exec.md", "at": "2026-12-25T21:24:00+09:00", "app": "b", "status": "fired", "http": 200}
