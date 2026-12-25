@@ -6,8 +6,12 @@ name: 화면 문(겹침·잘림 검사)
 on:
   pull_request:
     paths: &paths
-      - "core/ui/**"
-      - "core/share/**"
+      # 12/25 12:2x: 화면 파일만(파이썬·자료 json 푸시가 잦아 기다리던 main 검사가 계속 밀림 — core/share는 90분에 89번)
+      - "core/ui/**/*.js"
+      - "core/ui/**/*.css"
+      - "core/ui/**/*.html"
+      - "core/share/**/*.js"
+      - "core/share/**/*.css"
       - "home.js"
       - "pb/*.html"
       - "pb/*.js"
@@ -18,7 +22,9 @@ on:
       - "fund/*.html"
       - "fund/*.js"
       - "regime/*.html"
-      - "brief/**"
+      - "brief/**/*.html"
+      - "brief/**/*.js"
+      - "brief/**/*.css"
       - "map/*.html"
       - "map/*.js"
       - "map/*.css"
