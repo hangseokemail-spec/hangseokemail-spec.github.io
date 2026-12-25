@@ -390,3 +390,4 @@
 {"rel": "core/signal/hq/inbox/20261225-1537-안끝남-command-pickup.md", "at": "2026-12-25T18:20:44+09:00", "app": "hq", "status": "fired", "http": 200}
 {"rel": "core/signal/hq/inbox/20261225-1820-b-결과.md", "at": "2026-12-25T18:26:28+09:00", "app": "hq", "status": "fired", "http": 200}
 {"rel": "core/b/inbox/20261225-1717-A한도-command-pickup.md", "at": "2026-12-25T18:26:28+09:00", "app": "b", "status": "fired", "http": 200}
+{"rel": "core/b/inbox/20261225-1843-A한도-vooy-take.md", "at": "2026-12-25T18:48:12+09:00", "app": "b", "status": "fired", "http": 200}
