@@ -1,122 +1,128 @@
 {
- "at": "2026-12-25T17:48+09:00",
+ "at": "2026-12-25T17:57+09:00",
  "state": "고장",
  "warn_min": 30,
  "alarm_min": 45,
- "waiting": 24,
+ "waiting": 23,
  "late": [
   {
    "job": "gh-secret-put",
    "why": "watch",
    "since": "2026-12-20T07:51+09:00",
-   "min": 7797
+   "min": 7806
   },
   {
    "job": "signal-watch",
    "why": "watch",
    "since": "2026-12-20T10:20+09:00",
-   "min": 7647
+   "min": 7657
   },
   {
    "job": "backup-repos",
    "why": "cron",
    "since": "2026-12-25T03:35+09:00",
-   "min": 852
+   "min": 862
   },
   {
    "job": "agent-post-sync",
    "why": "watch",
    "since": "2026-12-25T08:55+09:00",
-   "min": 532
+   "min": 541
   },
   {
    "job": "tg-getfeed",
    "why": "cron",
    "since": "2026-12-25T10:55+09:00",
-   "min": 412
+   "min": 422
   },
   {
    "job": "radar-ko",
    "why": "cron",
    "since": "2026-12-25T11:38+09:00",
-   "min": 369
+   "min": 379
   },
   {
    "job": "wealth-council-gemini",
    "why": "cron",
    "since": "2026-12-25T11:38+09:00",
-   "min": 369
+   "min": 379
   },
   {
    "job": "report-gpt-fetch",
    "why": "watch",
    "since": "2026-12-25T11:38+09:00",
-   "min": 369
+   "min": 379
   },
   {
    "job": "egzion-pickle",
    "why": "cron",
    "since": "2026-12-25T11:38+09:00",
-   "min": 369
+   "min": 379
   },
   {
    "job": "freeze",
    "why": "cron",
    "since": "2026-12-25T11:44+09:00",
-   "min": 364
+   "min": 373
   },
   {
    "job": "chart-sig",
    "why": "after",
    "since": "2026-12-25T11:46+09:00",
-   "min": 362
+   "min": 371
   },
   {
    "job": "agy-usage",
    "why": "cron",
    "since": "2026-12-25T12:30+09:00",
-   "min": 318
+   "min": 327
   },
   {
    "job": "report-global",
    "why": "cron",
    "since": "2026-12-25T13:29+09:00",
-   "min": 258
+   "min": 267
   },
   {
    "job": "chart-watch-auto",
    "why": "watch",
    "since": "2026-12-25T13:43+09:00",
-   "min": 244
+   "min": 254
   },
   {
    "job": "agents-sync",
    "why": "watch",
    "since": "2026-12-25T14:00+09:00",
-   "min": 227
+   "min": 237
   },
   {
    "job": "stock-data",
    "why": "watch",
    "since": "2026-12-25T14:27+09:00",
-   "min": 201
+   "min": 210
   },
   {
    "job": "regime-reports",
    "why": "queue",
    "since": "2026-12-25T15:36+09:00",
-   "min": 131
+   "min": 141
   },
   {
    "job": "hq-letter-api",
    "why": "watch",
    "since": "2026-12-25T17:10+09:00",
-   "min": 38
+   "min": 47
   },
   {
    "job": "tg-getfeed-pdf",
    "why": "cron",
    "since": "2026-12-25T17:12+09:00",
+   "min": 45
+  },
+  {
+   "job": "wealth-diary",
+   "why": "cron",
+   "since": "2026-12-25T17:21+09:00",
    "min": 35
   }
  ],
