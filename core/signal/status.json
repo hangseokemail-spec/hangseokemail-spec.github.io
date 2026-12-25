@@ -1,17 +1,7 @@
 {
  "about": "신호줄 감시(서버 signal-watch) 편지 상태 — core/signal/README.md",
- "updated": "2026-12-25T17:36:11+09:00",
+ "updated": "2026-12-25T17:43:31+09:00",
  "letters": {
-  "core/signal/a-takeover/inbox/20261225-1306-game-구구탑-3D-시험판-전에-할-것.md": {
-   "app": "a-takeover",
-   "status": "no-route",
-   "at": "2026-12-25T13:08:35+09:00"
-  },
-  "core/signal/design/inbox/20261225-1307-a-takeover-구구탑-3D-넷째-판으로-봐-주세요.md": {
-   "app": "design",
-   "status": "no-route",
-   "at": "2026-12-25T13:08:35+09:00"
-  },
   "core/signal/game/inbox/20261225-1307-a-takeover-구구탑-3D-결과표.md": {
    "app": "game",
    "status": "no-route",
@@ -446,6 +436,19 @@
    "app": "a-takeover",
    "status": "no-route",
    "at": "2026-12-25T17:36:11+09:00"
+  },
+  "core/b/inbox/20261225-1737-글로벌리포트-깊이읽기.md": {
+   "app": "b",
+   "status": "fired",
+   "at": "2026-12-25T17:42:07+09:00",
+   "url": "https://claude.ai/code/cse_01AmPJk7CNDSdrGfp1AP4Vaa"
+  },
+  "core/b/inbox/20261225-1741-A한도-vooy-send.md": {
+   "app": "b",
+   "status": "deferred",
+   "at": "2026-12-25T17:43:31+09:00",
+   "not_before": "2026-12-25T17:45:07+09:00",
+   "note": "수신기 3분 간격"
   }
  }
 }
