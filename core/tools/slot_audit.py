@@ -107,35 +107,52 @@ def once_letter(hub, miss, upto):
     return f
 
 
-_BORN = {}
+_BORN = {}      # {허브: {작업: 처음 들어간 시각}}
 _STATUS = {}
+BORN_SEC = 60   # git 한 번의 제한(초). 넘기면 모두 '모름'으로 두고 점검은 계속한다
+
+
+def born_map(hub):
+    """작업표(jobs.json) 기록을 한 번만 훑어 {작업: 처음 들어간 커밋 시각}. 얕은 사본의 경계 커밋에 이미 있던 작업은 언제 생겼는지 알 수 없어 뺀다.
+    12/25: 작업마다 git log -S를 따로 불러(약 70번) 느린 서버에서 cycle_check가 240초를 넘겨 세 번 연달아 실패하던 것을 한 번으로 줄임."""
+    import re, subprocess
+    try:
+        r = subprocess.run(['git', 'log', '--format=@@@%H %cI', '-p', '-U0', '--', 'core/runner/jobs.json'],
+                           cwd=hub, capture_output=True, text=True, timeout=BORN_SEC)
+        if r.returncode:
+            return {}
+        g = subprocess.run(['git', 'rev-parse', '--git-path', 'shallow'], cwd=hub, capture_output=True, text=True, timeout=10).stdout.strip()
+        sh = os.path.join(hub, g)
+        edge = set(open(sh).read().split()) if g and os.path.exists(sh) else set()
+    except (OSError, subprocess.SubprocessError):
+        return {}
+    first, unknown, cur, t = {}, set(), None, None
+    for line in r.stdout.splitlines():
+        if line.startswith('@@@'):
+            cur, iso = line[3:].split(' ', 1)
+            t = dt.datetime.fromisoformat(iso).astimezone(KST)
+            continue
+        m = re.match(r'\+\s*(?:\{\s*)?"name": "([^"]+)"', line)
+        if not m:
+            continue
+        if cur in edge:
+            unknown.add(m.group(1))
+        elif m.group(1) not in first or t < first[m.group(1)]:
+            first[m.group(1)] = t
+    return {k: v for k, v in first.items() if k not in unknown}
 
 
 def born_at(hub, name):
-    """작업이 작업표(jobs.json)에 처음 들어간 커밋 시각 — git이 없거나 못 찾으면 None(예전처럼 셈)."""
-    if name in _BORN:
-        return _BORN[name]
-    t = None
-    try:
-        import subprocess
-        r = subprocess.run(['git', 'log', '--format=%cI', '--reverse', '-S', f'"name": "{name}"', '--', 'core/runner/jobs.json'],
-                           cwd=hub, capture_output=True, text=True, timeout=60)
-        first = (r.stdout.split() or [None])[0]
-        t = dt.datetime.fromisoformat(first).astimezone(KST) if first else None
-        # 얕게 받은 사본(서버 실행기 --depth 1)이면 가장 옛 커밋이 '생긴 때'로 나온다 — 그 경계면 모름(None, 예전처럼 셈)
-        sh = os.path.join(hub, '.git', 'shallow')
-        if t and os.path.exists(sh):
-            b = subprocess.run(['git', 'log', '--format=%cI', '--reverse', '-1', '--', 'core/runner/jobs.json'], cwd=hub, capture_output=True, text=True, timeout=30)
-            bound = subprocess.run(['git', 'show', '-s', '--format=%cI'] + open(sh).read().split()[:1], cwd=hub, capture_output=True, text=True, timeout=30).stdout.strip()
-            if bound and t <= dt.datetime.fromisoformat(bound).astimezone(KST) + dt.timedelta(seconds=1):
-                t = None
-        st = (_STATUS.get('jobs') or {}).get(name) or {}
-        if st.get('init'):   # 실행기가 처음 본 때(runner_status에 init이 있으면 그것이 더 정확)
-            t = dt.datetime.fromisoformat(st['init'])
-    except Exception:
-        t = None
-    _BORN[name] = t
-    return t
+    """작업이 작업표(jobs.json)에 처음 들어간 시각 — 실행기가 처음 본 때(runner_status의 init)가 있으면 그것, 못 찾으면 None(예전처럼 셈)."""
+    init = ((_STATUS.get('jobs') or {}).get(name) or {}).get('init')
+    if init:
+        try:
+            return dt.datetime.fromisoformat(init)
+        except (TypeError, ValueError):
+            pass
+    if hub not in _BORN:
+        _BORN[hub] = born_map(hub)
+    return _BORN[hub].get(name)
 
 
 def main():
