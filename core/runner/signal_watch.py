@@ -219,7 +219,7 @@ def token_val(app, rt):
     return n, None
 
 
-def hq_route(hub, apps, now):
+def hq_route(hub, apps, now, rel=''):
     """hq 편지를 받을 루틴. 계정 A 한도 표시(core/a/LIMIT.json) 중이면 A 신호 수신기 대신 계정 B 실행기(즉시)로 —
     12/20 석스님 "계정 a가 했던 일도 여기서(계정 B 「계정 A 업무 이어받기」) 해야해.. 제한 걸리기 직전이라".
     A 수신기는 한도에 걸리면 깨워도 일을 못 하므로 편지가 묵는다. B 루틴 id가 없거나 한도 표시가 꺼졌으면 원래 길."""
@@ -228,6 +228,8 @@ def hq_route(hub, apps, now):
     try:
         import a_handoff
         on = a_handoff.limit_until(hub, now)
+        if not on and '-안끝남-' not in rel:   # B가 못 끝낸 일을 알리는 편지는 A가 본다(초안 PR 합치기)
+            on = a_handoff.letters_until(hub, now)
     except Exception:  # noqa: BLE001
         on = None
     if on and b.get('routine_id'):
@@ -511,7 +513,7 @@ def _run(dry, hub, state):
             rec['status'] = 'next-regular'
             say('  → 즉시가 아님: 부르지 않고 그 앱 다음 정기 실행이 읽음')
         else:
-            rt = hq_route(hub, apps, now) if app == 'hq' else apps.get(app)
+            rt = hq_route(hub, apps, now, rel) if app == 'hq' else apps.get(app)
             rid = (rt or {}).get('routine_id')
             if not rid and app == 'b':
                 # B 루틴은 석스님이 만들면 id가 채워진다 — 그 전 일감도 나중에 부를 수 있게 끝냄 처리하지 않고 미룸
