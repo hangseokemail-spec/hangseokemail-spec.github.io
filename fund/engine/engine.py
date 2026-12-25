@@ -4,7 +4,7 @@
 쓰지 않는 것: 차트, 수급, 심리, 매크로, 증권사 의견, 언어모델의 짐작.
 """
 import bisect, datetime as dt, json, math, os, pickle, statistics as st, sys
-import cover, guide, model, pool
+import cover, eight, guide, model, pool, reguide
 from model import clip, q
 from panel import ttm, yago
 
@@ -195,9 +195,9 @@ def _analyze(t, asof=None, price=None, lib=None, cut=False, stop=False, sh_x=1):
     i = len(R) - 1; r = R[i]; f = model.feat(R, i); H = history(t, R, today)
     if not f or not H: return o | dict(status='unsupported', reason='최근 매출이나 주식 수 자료가 비어 있습니다')
     if (D(today) - D(r['end'])).days > 200 or H[-1]['i'] != i: return o | dict(status='unsupported', reason=f"가장 최근 재무 자료가 {r['end']} 분기 것이라 오래됐습니다")
-    S = shares_now(t, R, asof); sh = S['sh'] and S['sh'] * sh_x; px_ = price or c[1]; mc = px_ * sh; cs = pool.cards(t, asof); G = guide.summary(R, cs, today); ne = pool.next_earn(t, today)
+    S = shares_now(t, R, asof); sh = S['sh'] and S['sh'] * sh_x; px_ = price or c[1]; mc = px_ * sh; cs = pool.cards(t, asof); cs = cs if asof else reguide.patch(t, cs); G = guide.summary(R, cs, today); ne = pool.next_earn(t, today)
     note = RECHECK.get(t) if not asof else None; note = note if note and note['end'] == r['end'] else None; ch, dm, fcf = quality(R, i, f, note); late = (D(today) - D(r['end'])).days > 135
-    o |= dict(newfrom=next((x['end'] for x in R if not x.get('old')), None), oldq=sum(bool(x.get('old')) for x in R[max(0, i - 22):]), status='ok', price=px_, price_d=c[0], sh=sh, out=S['out'], sh_why=S['why'], sh_guess=S['guess'], mc=mc, end=r['end'], filed=r['filed'], late=late, next=ne, use=f['use'], rev=f['rev'], y0=f['y0'], g_ttm=f['g'], m=f['m'], mb=f['mb'], dm=dm, fcf=fcf,
+    o |= dict(newfrom=next((x['end'] for x in R if not x.get('old')), None), oldq=sum(bool(x.get('old')) for x in R[max(0, i - 22):]), status='ok', price=px_, price_d=c[0], sh=sh, out=S['out'], sh_why=S['why'], sh_guess=S['guess'], mc=mc, end=r['end'], filed=r['filed'], late=late, next=ne, newq=None if asof else eight.fresh(t, r['end'], today, [x['end'] for x in R[-5:-1]]), use=f['use'], rev=f['rev'], y0=f['y0'], g_ttm=f['g'], m=f['m'], mb=f['mb'], dm=dm, fcf=fcf,
               ni=ttm(R, i, 'ni'), checks=ch, note=note, own=own(H), _H=H, hist=[[h['d'][:7], *(round(h[k], 2) if h[k] else None for k in ('pe', 'pb', 'ps'))] for h in H[-121:]], q=series(R, f)[-44:], said=said(t, cs),
               track=[dict(end=x['end'], gap=x['gap'], guide=x['guide'], actual=x['actual'], said=x['said']) for x in (G or {}).get('track', [])], kind='normal')
     q1, yb = R[i - 1]['rev'], yago(R, i, 'rev')
@@ -206,10 +206,14 @@ def _analyze(t, asof=None, price=None, lib=None, cut=False, stop=False, sh_x=1):
     x = mixed(R, i)
     if x and t not in BANK: return o | dict(kind='hold', status='partial', reason=x)
     if t in HOLD: return o | dict(kind='hold', status='partial', reason=HOLD[t])
+    halt = None if asof else eight.stopped(t, [x['end'] for x in R[-12:]])   # 계산의 바탕이 무효가 된 일(파산 절차, 재무제표 철회)
+    if halt and not eight.ON: halt = halt | dict(sure=False) if (D(today) - D(halt['d'])).days <= eight.SHOW else None
+    if halt and halt['sure']: return o | dict(kind='hold', status='partial', halt=halt, reason=f"{int(halt['d'][5:7])}월 {int(halt['d'][8:])}일 {eight.STOP[halt['no']]}{'' if halt['no'] == '4.02' else ' 공시'}가 나와 지금까지의 숫자로 계산한 답을 멈췄습니다. 새 자료가 나오면 다시 계산합니다")
     if t in pool.extra() and pr.get('mcap') and pr.get('asof'):   # 새로 넓힌 회사: 다른 원천의 시가총액과 크게 어긋나면 주식 수를 믿지 않는다
         k = pool.close(t, pr['asof'])
         if k and not .75 < pr['mcap'] * 1e6 / (sh * k[1]) < 1.33: return o | dict(kind='hold', status='partial', reason='시가총액이 다른 자료와 크게 어긋납니다. 합병이나 여러 종류의 주식 때문에 주식 수가 맞지 않는 것으로 보여 판정을 보류합니다')
     if t in pool.extra() and o['ni'] and 0 < mc < 3 * o['ni']: return o | dict(kind='hold', status='partial', reason='시가총액이 한 해 순이익의 세 배에도 못 미치는 것으로 나옵니다. 주식 수 자료가 맞지 않는 것으로 보여 판정을 보류합니다')
+    if halt: o['halt'] = halt   # 원문만으로 가리지 못한 것은 답을 두고 확인하는 중이라고 적는다
     o |= moat(t, r['end'], cs, asof)
     if t in BANK: return bank(o, R, i, mc, sh)
     if stop: return o
