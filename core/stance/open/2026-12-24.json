@@ -1,0 +1,40 @@
+{
+ "day": "2026-12-24",
+ "checked_at": "2026-12-26T07:44+09:00",
+ "moves": {
+  "S&P500": {
+   "sym": "^GSPC",
+   "date": "2026-12-24",
+   "close": 7430.930176,
+   "prev": 7378.439941,
+   "chg": 0.71
+  },
+  "나스닥100": {
+   "sym": "^NDX",
+   "date": "2026-12-24",
+   "close": 28003.511719,
+   "prev": 27865.039062,
+   "chg": 0.5
+  }
+ },
+ "why": [
+  "무효 조건 닿음: S&P500에서 50일선 위 종목이 절반을 넘으면 반등이 시장 전체로 퍼진 것이라 '상승 초입'으로 올린다."
+ ],
+ "earn_big": [],
+ "radar_wait": [],
+ "inv_hit": true,
+ "mode": "full",
+ "decide_at": "2026-12-26T08:39+09:00",
+ "ids": {
+  "gpt": "20261224-stance-gpt",
+  "gemini": "20261224-stance-gemini",
+  "muse": "20261224-stance-muse"
+ },
+ "asked_at": "2026-12-26T07:44+09:00",
+ "fable_id": "20261224-stance-fable-12260744",
+ "paths": {
+  "gpt": "core/agents/tasks/out/20261224-stance-gpt.gpt.json",
+  "gemini": "core/agents/tasks/out/20261224-stance-gemini.gemini.json",
+  "muse": "core/agents/muse/out/m-20261224-stance-muse.md"
+ }
+}
