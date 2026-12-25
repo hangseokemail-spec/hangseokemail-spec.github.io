@@ -446,6 +446,8 @@ def verify(a, g_items, find, names, today, proof=None):
     ok = []                                                        # 그 일을 발표한 자료와, 그 자료가 말해 주는 회사
     for u in urls if all(it.get('filed') for it in g_items) else [u for u in said if u in urls]:      # 같은 글에 다른 일의 공시가 붙어 있을 수 있어, 그 일을 발표한 자료를 짚었을 때만 받는다
         doc = [it for it in g_items if it.get('sec') == u]
+        if not doc and re.search(r'(^|\.)sec\.gov$', host(u)):           # 공시는 원문을 직접 받아 읽었을 때만. 방에서 온 글에 붙은 주소로는 내용이 맞는지 알 수 없다
+            continue
         who = ours(u, on, names) if not doc else [t for it in doc if it.get('filed') for t in it['on'] if t in on]
         if who:
             ok.append({'url': u, 'on': who})
@@ -455,7 +457,7 @@ def verify(a, g_items, find, names, today, proof=None):
         sure = '보도'
     if sure == '보도' and not (names_ok or hosts):
         sure = '소문'
-    return {'on': on, 'line': line, 'kind': pick(a.get('kind'), KINDS, '기타'), 'big': pick(a.get('big'), BIG, '참고'), 'sure': sure, 'dir': pick(a.get('dir'), DIR, '모름'), 'fact_day': day, 'why': ' '.join(str(a.get('why') or '').split())[:200], 'cancel': a.get('cancel') is True, 'raw': raw or copied(line, texts), 'proof': ok,
+    return {'on': on, 'line': line, 'kind': pick(a.get('kind'), KINDS, '기타'), 'big': pick(a.get('big'), BIG, '참고'), 'sure': sure, 'dir': pick(a.get('dir'), DIR, '모름'), 'fact_day': day, 'why': ' '.join(str(a.get('why') or '').split())[:200], 'cancel': a.get('cancel') is True, 'raw': raw, 'copied': copied(line, texts), 'proof': ok,
             'origins': sorted(names_ok or {norm(h) for h in hosts}), 'rooms': sorted(rooms)}
 
 
@@ -482,7 +484,7 @@ PAID = re.compile(r'(^|\.)(hankyung|theinformation|bloomberg|wsj|ft|barrons|econ
 
 def public(s):
     """공개 화면에 한 문장과 출처를 실어도 되는가. 공개 뉴스와 공시만 읽고 쓴 문장이어야 한다. 방에서 온 글이 하나라도 섞이면 공개하지 않는다"""
-    return bool(s['checked'] and s.get('pub') and not s.get('raw') and not s.get('out') and s['sure'] != '소문')
+    return bool(s['checked'] and s.get('pub') and not s.get('raw') and not s.get('copied') and not s.get('out') and s['sure'] != '소문')
 
 
 def link_facts(d, facts, now):
@@ -514,6 +516,8 @@ def trim(t):
 def merge(s, e, weak=False, strong=False):
     """근거를 보탠다. 더 약한 근거는 옮긴 방과 읽은 글로만 세고, 더 센 근거가 오면 문장을 받치는 출처를 그것으로 바꾼다"""
     s.update({'rooms': sorted(set(s['rooms']) | set(e['rooms'])), 'items': list(dict.fromkeys(s['items'] + e['items']))[-40:]})
+    if s.get('pub') and not e.get('pub'):                         # 공개 자료만 읽고 쓴 문장에는 방에서 온 주소를 붙이지 않는다. 그 근거로 문장까지 고치면 put이 비공개로 바꾼다
+        e = {**e, 'src': [], 'origins': e['origins'] if strong else []}
     if strong:
         s.update({'origins': list(e['origins']), 'src': list(e['src'])})
     if not weak:
@@ -541,7 +545,7 @@ def weigh(s, v):
 def put(s, v, e, against):
     """새 내용으로 고친다"""
     big = v['big'] if against and not v['cancel'] else min(s['big'], v['big'], key=RANK.get)
-    s.update({'line': v['line'], 'raw': v['raw'], 'why': v['why'], 'big': big, 'sure': v['sure'], 'dir': v['dir'] if v['dir'] != '모름' else s['dir'], 'on': s['on'] + [t for t in v['on'] if t not in s['on']], 'fact_day': v['fact_day'] or s['fact_day'], 'cancel': v['cancel'], 'proof': v['proof'], 'pub': bool(s.get('pub') and e['pub'])})      # 앞 문장까지 담아 고쳐 쓰므로 둘 다 공개 자료일 때만 공개다
+    s.update({'line': v['line'], 'raw': v['raw'], 'copied': v['copied'], 'why': v['why'], 'big': big, 'sure': v['sure'], 'dir': v['dir'] if v['dir'] != '모름' else s['dir'], 'on': s['on'] + [t for t in v['on'] if t not in s['on']], 'fact_day': v['fact_day'] or s['fact_day'], 'cancel': v['cancel'], 'proof': v['proof'], 'pub': bool(s.get('pub') and e['pub'])})      # 앞 문장까지 담아 고쳐 쓰므로 둘 다 공개 자료일 때만 공개다
     for k in ('out', 'dup'):
         s.pop(k, None)
 
@@ -575,7 +579,7 @@ def add_story(d, v, its, same_as, now):
     if not s or not set(s['on']) & set(v['on']):
         d['seq'] += 1
         e = evidence(v, its)
-        s = {'id': f"s{d['seq']}", 'n': d['seq'], 'rev': 1, **{k: v[k] for k in ('on', 'line', 'raw', 'kind', 'big', 'sure', 'dir', 'fact_day', 'cancel', 'why', 'proof')}, 'at': now, 'checked': v['big'] != '바로', **e}
+        s = {'id': f"s{d['seq']}", 'n': d['seq'], 'rev': 1, **{k: v[k] for k in ('on', 'line', 'raw', 'copied', 'kind', 'big', 'sure', 'dir', 'fact_day', 'cancel', 'why', 'proof')}, 'at': now, 'checked': v['big'] != '바로', **e}
         if s['checked']:
             s.pop('texts')
         d['stories'].append(s)
@@ -622,7 +626,7 @@ def second(x, s, find, names):
     sure = max(x['sure'], v['sure'], key=SURE.index)
     sure = '보도' if sure == '확인' and not ok else sure            # 회사를 바로잡았으면 앞 회사의 발표는 근거가 아니다
     good = fits(line, blob, v['fact_day'])
-    return {**{k: v[k] for k in ('kind', 'fact_day', 'origins', 'rooms')}, 'on': on, 'proof': ok, 'line': line if good else v['line'], 'raw': copied(line, texts or []) if good else v['raw'], 'big': x['big'], 'sure': sure, 'dir': pick(x.get('dir'), DIR, v['dir']), 'cancel': bool(v['cancel'] or s.get('cancel')) and x['cancel'], 'why': ' '.join(str(x.get('why') or v['why']).split())[:240]}
+    return {**{k: v[k] for k in ('kind', 'fact_day', 'origins', 'rooms')}, 'on': on, 'proof': ok, 'line': line if good else v['line'], 'raw': False if good else v['raw'], 'copied': copied(line if good else v['line'], texts or []), 'big': x['big'], 'sure': sure, 'dir': pick(x.get('dir'), DIR, v['dir']), 'cancel': bool(v['cancel'] or s.get('cancel')) and x['cancel'], 'why': ' '.join(str(x.get('why') or v['why']).split())[:240]}
 
 
 def twin_of(d, s, x, v):
@@ -653,7 +657,7 @@ def settle(d, s, x, v, now):
         s.update({'big': '참고', 'out': True, 'why': '확인해 보니 이 회사에 새로 일어난 큰일이 아님. ' + str(x.get('why') or '')[:160]})
         renew(d, s, now)
     elif fresh:
-        s.update({k: v[k] for k in ('on', 'line', 'raw', 'big', 'sure', 'dir', 'cancel', 'why', 'proof')})
+        s.update({k: v[k] for k in ('on', 'line', 'raw', 'copied', 'big', 'sure', 'dir', 'cancel', 'why', 'proof')})
         renew(d, s, now)                                          # 확인 전 번호를 이미 읽어 간 쪽이 확인된 것을 놓치지 않게
     elif v:
         take(d, s, v, e, now)
@@ -677,7 +681,7 @@ def run(L, now, out=None, ask=claude, replay=False, events=None, names=None, fin
     seen, tries, fetch, lost, marks = (st.get(k) or {} for k in ('seen', 'tries', 'fetch', 'lost', 'marks'))      # tries는 AI에게 물은 횟수, fetch는 공시 원문을 받으러 간 횟수
     facts = (load(HUB, 'core/share/facts.json') or {}).get('facts') or []
     for x in d['stories']:                                       # 이야기는 적었는데 상태를 못 적고 멈췄던 때
-        seen.update({i: today for i in x['items'] if i not in seen and i not in tries})
+        seen.update({i: today for i in x['items'] if i not in seen and i not in tries and i not in (st.get('unread') or [])})
     back = days(st['full'], now) + 1 if st.get('full') else LOOK     # 모든 원천을 다 읽은 마지막 날부터. AI나 원천이 며칠 멈췄어도 그사이 글을 빠뜨리지 않는다
     items, feeds = gather(L, names, find, now, events, min(max(back, LOOK), 10))
     mark = {it['i']: hashlib.sha256(it['text'].encode()).hexdigest()[:8] for it in items}
@@ -716,7 +720,7 @@ def run(L, now, out=None, ask=claude, replay=False, events=None, names=None, fin
         body = [{**s, 'open': public(s), 'roots': len(s['origins']), 'rooms_n': len(s['rooms'])} for s in d['stories']]
         write(os.path.join(out, 'news.json'), {**head, 'stories': body})        # 이야기부터 적는다. 여기서 멈추면 다음 회차가 이야기의 items로 읽은 글을 되찾는다
         full = today if all(f['ok'] for f in feeds.values()) else st.get('full') or (dt.date.fromisoformat(today) - dt.timedelta(days=LOOK)).isoformat()
-        write(os.path.join(out, 'news_state.json'), {'full': full, 'calls': {today: used}, 'dropped': dropped, 'seen': {k: v for k, v in seen.items() if days(v, now) <= 14}, 'marks': {k: v for k, v in marks.items() if k in seen},
+        write(os.path.join(out, 'news_state.json'), {'full': full, 'calls': {today: used}, 'dropped': dropped, 'seen': {k: v for k, v in seen.items() if days(v, now) <= 14}, 'marks': {k: v for k, v in marks.items() if k in seen or k in unread}, 'unread': sorted(unread),
                                                      'tries': {k: v for k, v in tries.items() if k in unread}, 'fetch': {k: v for k, v in fetch.items() if k in unread}, 'lost': {k: v for k, v in lost.items() if days(v, now) <= 14}})
 
     while todo and used < CALLS:
@@ -772,7 +776,7 @@ def run(L, now, out=None, ask=claude, replay=False, events=None, names=None, fin
         try:
             used += 1
             near = [x for x in d['stories'] if x not in part and not x.get('out') and days(x['at'], now) <= OPEN and {t for s in part for t in s['on']} & set(x['on'])]
-            got = {x.get('id'): x for x in parse(ask('확인', SECOND, again(part, near)))}
+            got = {x['id']: {**x, 'dup': x.get('dup') if isinstance(x.get('dup'), str) else None} for x in parse(ask('확인', SECOND, again(part, near))) if isinstance(x.get('id'), str)}
         except Wait:
             raise
         except Exception as e:  # noqa: BLE001
@@ -787,6 +791,9 @@ def run(L, now, out=None, ask=claude, replay=False, events=None, names=None, fin
         for s in sorted(part, key=lambda s: bool((got.get(s['id']) or {}).get('dup'))):      # 합칠 것은 남는 쪽의 확인이 끝난 뒤에
             if res[s['id']] is None or not settle(d, s, got[s['id']], res[s['id']], now):
                 s['asked'] = s.get('asked', 0) + 1               # 빠졌거나 모양이 틀렸거나 판단을 미뤘으면 확인된 것으로 치지 않고 다음 회차에 다시 묻는다
+                if s['checked'] and s['asked'] >= TRIES and len(s['next']) > 1:      # 한 정정이 계속 미뤄져도 뒤에 온 정정이 막히지 않게 줄 뒤로 보낸다
+                    s['next'].append(s['next'].pop(0))
+                    s['asked'] = 0
         if not replay:
             keep()
     keep()
