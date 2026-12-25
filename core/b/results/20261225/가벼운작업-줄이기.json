@@ -12,8 +12,8 @@
   "do": "off",
   "new": "enabled:false",
   "why": "한 번짜리(once_until 12/24 23:00 지남). 조사는 disk-watch가 이어서 한다",
-  "evidence": "jobs.json once_until, disk-watch commit.paths에 disk_survey.json · 3일 8번, 하루 596초, 커밋 8번 · 한 번에 최대 630초",
-  "save_sec_day": 596
+  "evidence": "jobs.json once_until, disk-watch commit.paths에 disk_survey.json · 3일 8번, 하루 596초, 커밋 8번 · 이미 끝나 더 줄어들 시간은 없음",
+  "save_sec_day": 0
  },
  {
   "job": "brain-week1",
