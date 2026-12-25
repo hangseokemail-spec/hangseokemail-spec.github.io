@@ -1,0 +1,9 @@
+{
+ "job": "stock-data",
+ "why": "watch",
+ "slot": "",
+ "changed": [
+  "hangseokemail-spec.github.io@main:stock/tools/**,stock/data/extra_tickers.txt"
+ ],
+ "at": "2026-12-25T13:50:42+09:00"
+}
