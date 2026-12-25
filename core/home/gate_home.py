@@ -219,7 +219,7 @@ def start(cfg, st, me=T.ME):
         return
     # 화면 코드가 그대로면 선점도 안 함 — 선점 커밋이 다시 새 커밋을 만들어 바퀴마다 검사가 도는 일을 막음(12/25 11:34 고침)
     try:
-        hs = subprocess.run([PY, 'core/ui/gate/hold.py', 'hash'], cwd=HUB, capture_output=True, timeout=60, creationflags=NOWIN).stdout.decode().strip()
+        hs = subprocess.run([PY, 'core/ui/gate/hold.py', 'hash'], cwd=HUB, capture_output=True, timeout=60, creationflags=NOWIN).stdout.decode().strip() + ' v2'
     except Exception:  # noqa: BLE001
         hs = ''
     if time.time() < (last.get('retry_after') or 0):
