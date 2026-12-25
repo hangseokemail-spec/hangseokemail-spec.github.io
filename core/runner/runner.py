@@ -1960,11 +1960,8 @@ def home_check(job, js, now):
         held = False
     if not mk.get('home_failed') and (held or now < dt.datetime.fromisoformat(hr['asked']) + dt.timedelta(seconds=HOME_ASK_S)):
         return 'wait'
-    if not mk.get('home_failed') and not c:
-        # 서버가 이어받기 전에 같은 선점 파일을 원격에 '없을 때만' 씀(unless) — 집이 마지막 순간 잡았으면 'dup'이라 기다림.
-        # 서버 한 대 안에서만 통하던 잠금을 두 컴퓨터가 함께 보는 잠금으로(12/25 코디네이터 — 회의·저장이 두 번 돌지 않게)
-        if server_take(name, hr['stamp'], job, now) == 'dup':
-            return 'wait'
+    # (12/25 11:50 되돌림) 원격 선점 푸시를 여기서 하면 상태 잠금을 쥔 채 작업마다 최대 60초 — 차례 보기가 통째로 멈춤.
+    # 두 컴퓨터 잠금은 PC 쪽이 맡음: runjobs는 HOME_TAKE_S 안의 표시만 잡는다(서버 이어받기보다 먼저 끝남).
     js.pop('home_run')
     say(f'집 PC가 {HOME_ASK_S}초 안에 안 잡음 — 서버가 이어받음: {name}')
     try:   # 넘김 기록 — 어느 작업을 집이 안 잡아 서버가 이어받았나(노선도 devices·하루 집계가 읽음)
