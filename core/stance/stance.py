@@ -25,6 +25,7 @@
   wait/<날짜>.json         풀 대기 기록(지수 종가가 풀에 없던 회차 시각·놓침 알림 시각 — 12/18 시각고침)
   seats/<날짜>.json        자리 의견 모음(아스트라·네온·뮤즈, 없으면 '불참')
 비공개 장부(seoks-ledger) wealth/stance/<날짜>/ : todo.json(계좌별 할 일 표 — Opus 반영 일감이 씀) · card.json(보낸 카드 기록)
+  · words.json(글 카드와 리포트 카드의 요지. 공개 재료에는 수와 방향만)
   · wealth/stance/queue.jsonl(대세와 어긋나 쉬는 트리거가 닿은 기록 — 다음 협의체 재료, trigger_watch.py가 씀).
 표준 라이브러리만. 시세는 공동 풀(core/data/prices.py), 매크로 장부(core/data/ledger.py) — 새로 모으지 않는다.
 """
@@ -689,8 +690,13 @@ def ours_of(hub, day, t=None):
     if hit:
         f, e = hit
         b = e.get('brief') or {}
-        out['브리프'] = {'판': os.path.basename(f)[:10], '국면': (b.get('regime') or {}).get('name'), '총평': (b.get('regime') or {}).get('why'),
+        out['브리프'] = {'판': os.path.basename(f)[:10], '총평 읽는 법': '이 총평은 앞선 대세 결론을 받아 보고 쓴 글이다. 결론을 뒷받침하는 새 근거로 세지 않는다',
+                      '국면': (b.get('regime') or {}).get('name'), '총평': (b.get('regime') or {}).get('why'),
+                      '큰 소식(글 카드에서 고른 것)': [x['title'] for x in ((e.get('front') or {}).get('hot') or []) if x.get('title')][:8],
                       '갈림길': [x.get('if') or x.get('text') or x for x in (b.get('ifthen') or [])][:3] if isinstance(b.get('ifthen'), list) else b.get('ifthen')}
+    w = ((hit[1].get('snap') or {}).get('wind') or {}) if hit else {}
+    out['증시 풍향계'] = ({'점수': w['w'], '기준일': w.get('date'), '읽는 법': '앞으로 시장을 미는 힘. 낮으면 역풍, 높으면 순풍. 투자자가 들뜰수록 내려가고 유동성이 늘수록 올라간다. 네 결론과 반대인데 받아들이지 않으면 이유를 한 문장 적는다'}
+                      if w.get('w') is not None else '없음')
     si = load(os.path.join(hub, 'core', 'seokonomy', 'issues', 'index.json'), {}) or {}
     iss = si.get('issues') if isinstance(si, dict) else si
     if isinstance(iss, list) and iss:
@@ -698,18 +704,16 @@ def ours_of(hub, day, t=None):
     if isinstance(iss, list) and iss:
         x = iss[0] if str(iss[0].get('date', '')) >= str(iss[-1].get('date', '')) else iss[-1]
         out['석코노미'] = {'호': x.get('label') or x.get('no') or x.get('issue'), 'date': x.get('date'), 'summary': x.get('summary')}
-    ax = load(os.path.join(hub, 'core', 'thesis', 'axes.json'), {}) or {}
-    if ax and not live:
-        out['점선면 논리 카드'] = '미확인(만든 시각이 없어 그때 있던 것인지 모름)'
+    nx = next((d for d in (load(f, {}) or {} for f in sorted(glob.glob(os.path.join(hub, 'core', 'seokonomy', 'next', '20*.json')), reverse=True)) if str(d.get('ed') or '9999') < cut.date().isoformat()), {})   # 만든 시각이 없어 하루 지난 호까지만
+    if nx.get('cards'):
+        out['다음 대장 업종 후보(석코노미)'] = {'기준일': nx.get('asof'), '후보': [f"{c.get('sub_ko')}({c.get('state')})" for c in nx['cards']]}
+    ax = {k: a for k, a in ((load(os.path.join(hub, 'core', 'thesis', 'status.json'), {}) or {}).get('axes') or {}).items() if a.get('thesis')}
+    if ax and not all(out_by(a.get('made'), cut) for a in ax.values()):
+        out['점선면 논리 카드'] = '미확인(판단 시각 뒤에 만들었거나 시각 모름)'
     elif ax:
-        rows = ax.get('axes') or ax.get('items') or []
-        if isinstance(rows, list):
-            out['점선면 논리 카드'] = [{'id': a.get('id'), 'name': a.get('name') or a.get('ko'), 'state': a.get('state') or a.get('status')} for a in rows][:12]
-    rp = load(os.path.join(hub, 'core', 'reports', 'latest.json'), {}) or {}
-    if rp and not out_by(rp.get('at'), cut):
-        out['새 리포트'] = '미확인(판단 시각 뒤에 나왔거나 시각 모름)'
-    elif rp:
-        out['새 리포트'] = [{'title': r.get('title'), 'firm': r.get('firm') or r.get('broker')} for r in (rp.get('top10') or [])[:5]]
+        out['점선면 논리 카드'] = [{'논리': a['thesis'], '틀릴 조건에 닿음': a.get('touched'), '가까움': a.get('near'), '자료 없음': a.get('missing'),
+                              '닿거나 가까운 것': [f"{x['name']}({x['status']})" for x in a.get('indicators') or [] if x.get('status') in ('닿음', '근처')]} for a in ax.values()]
+    out['새 리포트'] = reports_of(hub, cut)
     st = load(os.path.join(hub, 'core', 'criteria', 'state.json'), {}) or {}
     v = st.get('v2') or {}
     if v and str(st.get('asof') or '9999') <= day.isoformat() and not st.get('확인 중') and (out_by(st.get('made'), cut) or (live and not _timed(st.get('made')))):   # 그날까지의 판만(지난 날을 다시 볼 때 뒤 판을 안 읽음). 만든 시각이 적혀 있으면 지금 하는 판단이어도 그 시각을 지킴
@@ -720,6 +724,50 @@ def ours_of(hub, day, t=None):
     for k in ('브리프', '석코노미', '점선면 논리 카드', '새 리포트'):
         out.setdefault(k, '없음')
     return out
+
+
+def reports_of(hub, cut):
+    """많이 본 리포트. 쉬는 날은 목록이 비므로 나흘 안의 마지막 목록을 날짜와 함께 쓴다(12/25 빈 목록이 '없음'도 아닌 빈칸으로 나갔음)."""
+    fs = [os.path.join(hub, 'core', 'reports', 'latest.json')] + sorted(glob.glob(os.path.join(hub, 'core', 'reports', 'daily', '20*.json')), reverse=True)[:8]
+    rows, late = [r for r in (load(f, {}) or {} for f in fs) if r], False
+    for r in rows:
+        late = late or not out_by(r.get('at'), cut)
+        if out_by(r.get('at'), cut) and r.get('top10') and _kst(r['at']) >= cut - dt.timedelta(days=4):
+            return {'목록 날짜': r.get('date'), '많이 본 것': [{'title': x.get('title'), 'firm': x.get('firm') or x.get('broker')} for x in r['top10'][:5]]}
+    return '미확인(판단 시각 뒤에 나왔거나 시각 모름)' if late else '없음(나흘 안에 모인 리포트가 없음)'
+
+
+WORD_CLS = ('매크로', '전략', '산업', '기업', '기타')
+
+
+def words_of(hub, L, day, t=None):
+    """글(텔레그램·X·유료 기사)과 리포트 카드. 요지와 출처는 비공개 장부 wealth/stance/<날짜>/words.json에만 두고, 공개 재료에는 수와 방향만 적는다.
+    카드에 만든 시각이 없어, 이미 정한 날을 다시 묶을 때는 새로 고르지 않는다."""
+    d0, t = dt.date.fromisoformat(day), t or now()
+    cut, live = judged_at(hub, d0, t)
+    if not live:
+        return '미확인(카드에 만든 시각이 없어 지난 날에는 넣지 않음)'
+    fs = sorted((f for f in glob.glob(os.path.join(L, 'digest', 'day', '20*', '?m.json')) if f.split(os.sep)[-2] <= cut.date().isoformat()))[-2:]
+    cards, seen = [], set()
+    for f in reversed(fs):   # 새 묶음부터. 같은 일은 한 번만
+        for c in (load(f, {}) or {}).get('cards') or []:
+            if c.get('claim') and c.get('event_id') not in seen:
+                seen.add(c.get('event_id'))
+                cards.append({**{k: c.get(k) for k in ('cls', 'claim', 'stance', 'conf', 'score', 'axis', 'syms')}, 'when': f"{f.split(os.sep)[-2]} {'아침' if f.endswith('am.json') else '저녁'}",
+                              'src': sorted({x.get('name') or x.get('src_key') or '' for x in c.get('src') or []})})
+    if not cards:
+        return '없음(정리된 글 카드가 없음)'
+    top = [c for k in WORD_CLS for c in sorted((c for c in cards if c['cls'] == k), key=lambda c: -(c['score'] or 0))[:{'매크로': 12, '전략': 8, '산업': 8, '기업': 8}.get(k, 4)]]
+    lo = (d0 - dt.timedelta(days=10)).isoformat()
+    rp = sorted((r for r in ((load(os.path.join(L, 'reports', 'cards', 'index.json'), {}) or {}).get('cards') or {}).values()
+                 if r.get('ok') is not False and r.get('thesis') and lo <= str(r.get('date')) and out_by(r.get('made_at'), cut)), key=lambda r: r['date'], reverse=True)[:8]
+    write(os.path.join(L, 'wealth', 'stance', day, 'words.json'), {
+        '_설명': '대세 협의체가 읽는 글과 리포트. 공개 저장소에 옮기지 않는다. 참고 자료이며 답을 저절로 바꾸지 않는다', 'made': stamp(t),
+        'cards': top, 'reports': [{k: r.get(k) for k in ('date', 'broker', 'title', 'axis', 'thesis')} for r in rp]})
+    lean = {k: {n: sum(1 for c in cards if c['cls'] == k and c['stance'] == v) for n, v in (('오른다', 'bull'), ('내린다', 'bear'), ('어느 쪽도 아님', 'neutral'))}
+            for k in WORD_CLS if any(c['cls'] == k for c in cards)}
+    return {'가장 새 묶음': cards[0]['when'], '글 카드 수': len(cards), '갈래마다 방향': lean, '리포트 카드 수': len(rp),
+            '읽는 법': '방향의 수는 글쓴이들이 어느 쪽을 말하는지일 뿐 표가 아니다', '재료': f'비공개 장부 wealth/stance/{day}/words.json'}
 
 
 def relstrength_of(hub, L, day):
@@ -761,13 +809,12 @@ def dossier(hub, day, t=None, dry=False, L=None):
             D[k] = f()
         except Exception as e:  # noqa: BLE001 — 한 칸이 죽어도 나머지는 묶는다
             D[k] = f'없음({type(e).__name__})'
-    if L:
-        try:
-            D['상대 강도 안건'] = relstrength_of(hub, L, day)
+    was = load(sdir(hub, 'dossier', f'{day}.json'), {}) or {}
+    for k, f in (('글과 리포트', lambda: words_of(hub, L, day, t)), ('상대 강도 안건', lambda: relstrength_of(hub, L, day))):
+        try:   # 장부 없이 다시 묶을 때(decide)는 앞 판의 것을 이어 씀
+            D[k] = f() if L else was.get(k) or '없음(장부 없이 묶음)'
         except Exception as e:  # noqa: BLE001
-            D['상대 강도 안건'] = f'없음({type(e).__name__})'
-    else:   # 장부 없이 다시 묶을 때(decide)는 앞 판의 걸린 수를 이어 씀
-        D['상대 강도 안건'] = (load(sdir(hub, 'dossier', f'{day}.json'), {}) or {}).get('상대 강도 안건') or '없음(장부 없이 묶음)'
+            D[k] = f'없음({type(e).__name__})'
     if dry:
         print(json.dumps(D, ensure_ascii=False, indent=1)[:3000])
         return D
@@ -805,7 +852,7 @@ def dossier_md(D):
         L.append(f"- 이익 수정 폭: {_j(f.get('eps_revision'))[:300]} · 산업 지도 온도: {_j(f.get('산업 지도 온도'))[:200]}")
     else:
         L.append(f'- {f}')
-    for k in ('센티', '매크로', '시장 내부', '우리 해석', '상대 강도 안건'):
+    for k in ('센티', '매크로', '시장 내부', '우리 해석', '글과 리포트', '상대 강도 안건'):
         L.append(f'\n## {k}')
         v = D.get(k)
         if isinstance(v, dict):
@@ -826,7 +873,7 @@ ROLE = {
 
 def material(D):
     """자리 요청에 넣는 재료 JSON — 한도를 넘으면 오래된 실적 카드부터 요지를 줄이고 빼서 다른 네 칸(센티·매크로…)이 잘리지 않게."""
-    M = {k: D.get(k) for k in ('day', 'why_open', 'moves', 'prev_stance', '펀더', '센티', '매크로', '시장 내부', '우리 해석')}
+    M = {k: D.get(k) for k in ('day', 'why_open', 'moves', 'prev_stance', '펀더', '센티', '매크로', '시장 내부', '우리 해석', '글과 리포트')}
     out = json.dumps(M, ensure_ascii=False)
     if len(out) <= PROMPT_MAX or not isinstance(M.get('펀더'), dict):
         return out[:PROMPT_MAX]
@@ -1009,7 +1056,7 @@ def decide(hub, day, t=None, force=False, dry=False):
 - 모델: top
 - 상한: 웹 검색 3회 · 계정 B 사용량 약 4% 안 · API 0
 - 자리: {', '.join(came) or '없음'} 참석 · {len(SEATS) - len(came)}자리 불참
-- 할 일: 먼저 `core/future/MOTTO.md`(석스님의 기본 모토)를 읽는다. JUDGE.md 17절대로 Fable 자리가 시장 대세를 정한다. 허브 `{rel}/dossier/{day}.md`(재료 — 펀더는 실적 레이더 중심)·`{rel}/seats/{day}.json`(자리 의견, '불참'이면 그 자리 없이)·`{rel}/current.json`(지금 대세)을 읽고, 자리 의견은 받되 독립으로 판단한다. {note}
+- 할 일: 먼저 `core/future/MOTTO.md`(석스님의 기본 모토)를 읽는다. JUDGE.md 17절대로 Fable 자리가 시장 대세를 정한다. 허브 `{rel}/dossier/{day}.md`(재료 — 펀더는 실적 레이더 중심)·`{rel}/seats/{day}.json`(자리 의견, '불참'이면 그 자리 없이)·`{rel}/current.json`(지금 대세)과 비공개 장부 seoks-ledger `wealth/stance/{day}/words.json`(텔레그램·X·유료 기사 카드와 리포트 카드의 요지. 없으면 없이)을 읽고, 글 카드는 참고 자료라 출처가 하나뿐인 주장은 확정된 사실로 쓰지 않고 그 요지와 출처 이름을 공개 파일에 옮기지 않는다. 풍향계와 글이 네 결론과 반대면 받아들이지 않은 이유를 why.all에 한 문장 적는다. 자리 의견은 받되 독립으로 판단한다. {note}
   **{two}** 같은 내용으로 쓴다: {{"day":"{day}","at","by":"fable"|"opus×2","phase":"{'|'.join(PHASES)}","direction":"{'|'.join(DIRS)}","conf":정수,"changed":"바뀐 점 한 줄(유지면 '유지 — 까닭')","why":{{"fund","senti","macro","all"}},"valid_until":"YYYY-MM-DD","invalid_if":[{{"what":"SPY|QQQ|^GSPC|^NDX|vix|hy|fg|a50|dgs10","op":"<|>","value":숫자,"text":"쉬운 말"}}],"confirm_if":["…"],"alarm":"","seats":{{"gpt":"한 줄","gemini":"한 줄","muse":"한 줄"}},"next":"다음 협의체(토 07:00 정기 또는 조건)"}}.
   invalid_if는 코드가 재는 숫자 2~4개(stance.py measure_now가 읽는 what만). Fable이 안 되면 Opus 둘을 서로 안 보게 띄워 합치고 by를 'opus×2' — Fable도 꼭 앉는 자리라 이때는 잠정(provisional true, missing에 'Fable', current.json은 그대로). 행동 요령·트리거·알림·화면은 건드리지 않는다 — 반영은 서버 apply가 낸 다음 일감(Opus).{edge_text(hub)}
 - 지킬 것: 공개 허브라 보유·계좌·비중을 쓰지 않는다(시장 판단만). 시장 폭 숫자(상승·하락 종목 수·50일선 위 비율)를 글에 쓰면 그 줄의 기준일(dossier '시장 내부' asof)을 함께 적는다 — 판정일보다 앞선 날이면 'MM/DD 기준'으로(12/22 B 지적: 12/18 판정 글에 12/17 줄). 커밋 뒤 `python3 core/stance/stance.py lint --day {day}` 0.

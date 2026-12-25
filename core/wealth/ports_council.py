@@ -438,6 +438,15 @@ def stance_of(hub, day):
             'expired': bool(s.get('valid_until')) and str(s['valid_until'])[:10] < day}
 
 
+def next_of(hub, day):
+    """석코노미가 가격과 이익으로 고른 다음 대장 업종 후보. 참고 자료일 뿐 후보 점수(cands_of)에 더하지 않는다(12/25)."""
+    fs = sorted(f for f in glob.glob(os.path.join(hub, 'core', 'seokonomy', 'next', '20*.json')) if os.path.basename(f)[:10] <= day)
+    d = (B.load(fs[-1], {}) or {}) if fs else {}
+    who = {x.get('sub'): [p['t'] for p in (x.get('picks') or {}).values() if isinstance(p, dict) and p.get('t')] for x in d.get('table') or []}
+    rows = [{'업종': c.get('sub_ko'), '상태': c.get('state'), '대표 기업': who.get(c.get('sub')) or []} for c in d.get('cards') or [] if c.get('sub_ko')]
+    return {'기준일': d.get('asof'), '후보': rows, '앞서가는 업종': (d.get('states') or {}).get('확립된 주도') or []} if rows else {}
+
+
 def market_of(hub, sat):
     se = B.load(os.path.join(hub, 'core', 'series', 'us_sentiment.json'), {}) or {}
     data = se.get('data') or {}
@@ -465,7 +474,7 @@ def market_of(hub, sat):
                 nums.append({'label': v['label'], 'v': v.get('v'), 'unit': v.get('unit'), 'asof': v.get('asof'),
                              'd5': mv.get('d5'), 'u5': mv.get('u') or ''})
         macro = {'edition': os.path.basename(fs[-1])[:10], 'regime': rg.get('name'), 'why': rg.get('why'), 'nums': nums}
-    return {'senti': senti, 'macro': macro, 'stance': stance_of(hub, sat.isoformat())}
+    return {'senti': senti, 'macro': macro, 'stance': stance_of(hub, sat.isoformat()), 'next': next_of(hub, sat.isoformat())}
 
 
 def triggers_of(L, key, sat):
@@ -572,6 +581,9 @@ def dossier_md(d):
             f"- 국면: {mc.get('regime', '–')} — {mc.get('why', '')}"]
     head += [f"- {n['label']} {n['v']}{n.get('unit') or ''}" + (f" (5일 {n['d5']:+.2f}{n.get('u5') or ''})" if isinstance(n.get('d5'), (int, float)) else '')
              + f" · {n.get('asof') or ''}" for n in mc.get('nums') or []]
+    nx = m.get('next') or {}
+    head += ['\n## 석코노미의 다음 대장 업종 후보(참고. 후보 점수에는 넣지 않음)',
+             (f"- {nx['기준일']} 종가 기준: " + ' · '.join(f"{x['업종']}({x['상태']}{', ' + '·'.join(x['대표 기업']) if x['대표 기업'] else ''})" for x in nx['후보']) + (f" · 이미 앞서가는 업종 {', '.join(nx['앞서가는 업종'])}" if nx['앞서가는 업종'] else '')) if nx else '- 없음']
     return '\n'.join(head) + '\n\n' + '\n\n'.join(port_md(p) for p in d['ports']) + '\n'
 
 

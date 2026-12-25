@@ -173,13 +173,13 @@ with tempfile.TemporaryDirectory() as h:
     put(h, 'core/seokonomy/issues/2026-12-12.json', {'published_at': '2026-12-13T07:09+09:00'})
     for d in ('18', '19'):
         put(h, f'core/brief/editions/2026-12-{d}.json', {'published_at': f'2026-12-{d}T08:33+09:00'})
-    put(h, 'core/thesis/axes.json', {'axes': [{'id': 'a'}]})
+    put(h, 'core/thesis/status.json', {'axes': {'ai': {'thesis': 'a', 'made': '2026-12-19T08:50+09:00', 'indicators': [{'name': '갑', 'status': '근처'}, {'name': '을', 'status': '멀음'}]}}})
     put(h, 'core/reports/latest.json', {'at': '2026-12-19T08:40+09:00', 'top10': [{'title': 'r'}]})
     put(h, 'core/criteria/state.json', {'asof': '2026-12-18', 'made': '2026-12-21T20:16+09:00', 'v2': {'축': {}}})
     clock = lambda s: setattr(S, 'now', lambda: k9(s))   # noqa: E731  실제 지금
     clock('2026-12-19T09:08')
     x = S.ours_of(h, D18, k9('2026-12-19T09:06'))                          # 지금 하는 판단
-    assert x['석코노미']['호'] == 1 and x['브리프']['판'] == '2026-12-19' and x['점선면 논리 카드'][0]['id'] == 'a' and x['새 리포트'][0]['title'] == 'r', x
+    assert x['석코노미']['호'] == 1 and x['브리프']['판'] == '2026-12-19' and x['점선면 논리 카드'][0]['닿거나 가까운 것'] == ['갑(근처)'] and x['새 리포트']['많이 본 것'][0]['title'] == 'r', x
     pv = '포트 v2(원칙 계좌 기준판)'
     assert '확인 못 함' in x[pv]                                            # 만든 시각(12/21)이 판단 시각 뒤면 지금 하는 판단이어도 안 씀(가3)
     st = {'asof': '2026-12-18', 'v2': {'축': {}}}
@@ -189,7 +189,7 @@ with tempfile.TemporaryDirectory() as h:
     assert S.ours_of(h, D18, k9('2026-12-19T09:06'))[pv]['판정일'] == '2026-12-18'   # 만든 시각을 모르면 지금 하는 판단에만
     clock('2026-12-20T12:00')                                              # 사흘 안이라도 지난 시각을 넣으면 다시 구성하는 것(가3)
     x = S.ours_of(h, D18, k9('2026-12-19T09:06'))
-    assert '미확인' in x['점선면 논리 카드'] and '확인 못 함' in x[pv] and x['브리프']['판'] == '2026-12-19', x
+    assert x['점선면 논리 카드'][0]['논리'] == 'a' and '확인 못 함' in x[pv] and x['브리프']['판'] == '2026-12-19', x   # 만든 시각이 있으니 지난 시각에도 앎
     put(h, 'core/criteria/state.json', {**st, 'made': '2026-12-21T20:16+09:00'})
     assert S.ours_of(h, D18, k9('2026-12-20T07:00'))['석코노미']['호'] == 1 and S.ours_of(h, D18, k9('2026-12-20T08:00'))['석코노미']['호'] == 2   # 나온 시각 앞뒤
     put(h, 'core/stance/log/2026-12-18.json', {**good, 'at': '2026-12-19T08:35+09:00'})
@@ -199,6 +199,10 @@ with tempfile.TemporaryDirectory() as h:
     put(h, 'core/stance/open/2026-12-18.json', {'decide_at': '2026-12-19T08:30+09:00'})
     x = S.ours_of(h, D18, k9('2027-01-10T09:00'))                          # 결정 없이 오래 지난 날 → 정했던 결정 시각까지
     assert x['브리프']['판'] == '2026-12-18' and '미확인' in x['새 리포트'], x
+    # 쉬는 날 빈 목록이면 나흘 안의 앞 목록을 날짜와 함께, 그보다 오래됐으면 '없음'(12/25)
+    put(h, 'core/reports/latest.json', {'at': '2026-12-25T09:37+09:00', 'top10': []})
+    put(h, 'core/reports/daily/2026-12-24.json', {'date': '2026-12-24', 'at': '2026-12-24T22:30+09:00', 'top10': [{'title': 'r', 'broker': 'b'}]})
+    assert S.reports_of(h, k9('2026-12-25T10:00'))['목록 날짜'] == '2026-12-24' and S.reports_of(h, k9('2026-12-30T10:00')).startswith('없음')
     # 아직 안 나온 판이 다섯 장 넘게 쌓여도 그때까지 나온 마지막 판을 찾음(가3 — 전엔 뒤 다섯 장만 봐서 '없음')
     for n, d in enumerate(('2026-12-13', '2026-12-14', '2026-12-15', '2026-12-16', '2026-12-17', '2026-12-18', '2026-12-19')):
         put(h, f'core/brief/editions/{d}.json', {'published_at': f'{d}T08:33+09:00' if n == 0 else '2026-12-25T08:33+09:00'})
@@ -303,3 +307,20 @@ with tempfile.TemporaryDirectory() as h:
         put(h, 'core/stance/log/2026-12-17.json', {**good, **({'regime_edge': e} if e else {})})
         assert S.lint(h, '2026-12-17') == n
 print('test_stance ok(경계에 걸린 날)')
+
+# 글과 리포트: 요지와 출처는 비공개 장부에만, 공개 재료에는 수와 방향만(12/25)
+with tempfile.TemporaryDirectory() as h, tempfile.TemporaryDirectory() as led:
+    t9 = dt.datetime.fromisoformat('2026-12-27T08:40+09:00')
+    S.now = lambda: t9
+    card = lambda i, st: {'event_id': i, 'cls': '매크로', 'claim': f'비밀{i}', 'stance': st, 'score': 5, 'src': [{'name': '어느 방'}]}   # noqa: E731
+    put(led, 'digest/day/2026-12-26/am.json', {'cards': [card('1', 'bull'), card('2', 'bear')]})
+    put(led, 'digest/day/2026-12-26/pm.json', {'cards': [card('2', 'bear')]})
+    put(led, 'digest/day/2026-12-28/am.json', {'cards': [card('9', 'bull')]})                      # 아직 안 온 날
+    put(led, 'reports/cards/index.json', {'cards': {'a': {'date': '2026-12-22', 'thesis': '비밀 리포트', 'made_at': '2026-12-23T01:00+09:00'}, 'b': {'date': '2026-12-01', 'thesis': 'x', 'made_at': '2026-12-02T01:00+09:00'}}})
+    w = S.words_of(h, led, '2026-12-27', t9)
+    assert w['글 카드 수'] == 2 and w['리포트 카드 수'] == 1 and w['갈래마다 방향']['매크로'] == {'오른다': 1, '내린다': 1, '어느 쪽도 아님': 0}, w
+    assert '비밀' not in json.dumps(w, ensure_ascii=False) and '어느 방' not in json.dumps(w, ensure_ascii=False)
+    keep = json.load(open(os.path.join(led, 'wealth/stance/2026-12-27/words.json')))
+    assert {c['claim'] for c in keep['cards']} == {'비밀1', '비밀2'} and keep['cards'][0]['src'] == ['어느 방']
+    assert '없음' in S.words_of(h, os.path.join(led, '없는곳'), '2026-12-27', t9)
+print('test_stance ok(글과 리포트)')
