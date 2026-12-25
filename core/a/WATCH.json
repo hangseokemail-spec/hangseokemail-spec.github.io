@@ -3,7 +3,7 @@
   "window": {"from": [0, "20:00"], "to": [0, "20:00"]},
   "weekly": {"from": [6, "09:45"], "to": [0, "20:00"]},
   "weekly_about": "매주 정해진 넘김(12/20 10:02 석스님 \"매주 이맘 때 a일 넘겨 받아야 할것 같은데\"): 일 09:45 ~ 월 20:00은 A 맥박이 없어도 저절로 켜짐(LIMIT set_by weekly). 그 주만 끄기: python3 core/runner/a_handoff.py clear. 미리 건너뛰기: weekly_skip에 그 일요일 날짜. 더 일찍 막히면: a_handoff.py set --until <월 20:00> --since <막힌 시각>.",
-  "weekly_skip": [],
+  "weekly_skip": ["2026-12-27"],
   "pulse": "core/a/pulse.json",
   "stale_min": 250,
   "stale_min_hours": {"from": "04:00", "to": "11:00", "min": 130},

@@ -237,4 +237,22 @@ lp = os.path.join(d, 'core', 'signal', 'hq', 'inbox', '20261225-1023-안끝남-r
 assert '- 급함: 즉시' in open(lp, encoding='utf-8').read() and H.unfinished(d, t('2026-12-25T16:00')) == []; ok += 1
 os.remove(lp); open(ip, 'a', encoding='utf-8').write('- 처리: 끝\n')
 assert H.unfinished(d, t('2026-12-25T16:00')) == []; ok += 1
+# 14) 계정 B 쉼 창(12/25 b_hold) — 창 안에는 hold: run 몫만, 끝나면 일마다 최근 회차 한 장, 끝난 뒤 회차는 평소대로
+d = hub('')
+hp = os.path.join(d, 'core', 'a', 'HANDOFF.json')
+h = json.load(open(REAL, encoding='utf-8'))
+json.dump(h, open(hp, 'w', encoding='utf-8'), ensure_ascii=False)
+json.dump({'b_hold': {'since': '2026-12-25T22:15+09:00', 'until': '2026-12-28T20:00+09:00'}}, open(os.path.join(d, 'core', 'a', 'LIMIT.json'), 'w'))
+names = lambda s: [n for n, _, _ in H.plan(d, t(s))]
+assert not [n for n in names('2026-12-25T22:14') if '2253' in n] and names('2026-12-26T23:30') == [n for n in names('2026-12-26T23:30') if n < '20261225-2215']; ok += 1
+assert [n for n in names('2026-12-27T19:00')] == ['20261227-0347-A한도-seokonomy-6.md'] and names('2026-12-28T19:59') == []; ok += 1
+up = names('2026-12-28T20:01')
+jobs = [n.split('-A한도-')[1] for n in up]
+assert len(jobs) == len(set(jobs)) and {'20261228-1850-A한도-digest-pm.md', '20261228-1937-A한도-command-pickup.md', '20261226-0737-A한도-crit-weekly-1.md', '20261227-1343-A한도-picker-weekly.md', '20261228-1113-A한도-newmodel.md'} <= set(up) and 'seokonomy-6.md' not in jobs; ok += 1
+assert '20261228-2141-A한도-gmail-daily.md' in names('2026-12-28T21:50') and names('2026-12-29T20:30') and not [n for n in names('2026-12-29T20:30') if n < '20261229']; ok += 1
+open(os.path.join(d, 'core', 'b', 'inbox', '20261225-2141-A한도-gmail-daily.md'), 'w').write('- 할 때: 바로\n')
+assert H.unfinished(d, t('2026-12-26T01:00')) == []; ok += 1
+L = lambda rel, txt='', u='즉시', s='2026-12-26T10:00': H.hold_letter(d, t(s), rel, txt, u)
+assert L('core/b/inbox/20261226-0900-가.md') == t('2026-12-28T20:00') and L('core/b/inbox/20261228-2010-가.md', s='2026-12-28T20:10') is None; ok += 1
+assert L('core/b/inbox/20261226-0900-가.md', '- 보류 중에도: 예') is None and L('core/b/inbox/20261227-0347-A한도-seokonomy-6.md') is None and L('core/signal/hq/inbox/20261226-0900-가.md', u='즉시(선생님)') is None; ok += 1
 print(f'a_handoff 시험 {ok}/{ok} 통과')
