@@ -279,7 +279,7 @@ def apply(box, chk):
     """원문과 맞춘 문장과 출처로 바꾼 소식 묶음. effect.py가 쓴다. 지금 판을 맞추지 못한 이야기는 확인 전으로 돌려 화면에도 판단에도 쓰지 않게 한다"""
     if not box:
         return box
-    got, out = (chk or {}).get('items') or {}, []
+    got, out = (chk or {}).get('items') or {} if (chk or {}).get('rules') == RULES else {}, []      # 옛 규칙으로 맞춘 것은 쓰지 않는다
     for s in box['stories']:
         c = got.get(s['id']) or {}
         if c.get('ok') is True and c['rev'] == s['rev']:

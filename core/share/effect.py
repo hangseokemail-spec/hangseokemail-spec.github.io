@@ -189,7 +189,7 @@ def told(L, ans, seen, cur, rows, now):
             say = ('참고', None, '거둔 소식이라 표시도 뺌')
         elif not on and ans:
             say = ('안씀', None, '석스 콜이 다루지 않는 회사')
-        elif s and on and all(a and (a['rev'], a['base']) == (s['rev'], ans[t]['base']) for t, a in zip(on, v)):
+        elif s and on and all(x.get(k) == s.get(k) for k in ('line', 'on', 'dir', 'sure')) and all(a and (a['rev'], a['base']) == (s['rev'], ans[t]['base']) for t, a in zip(on, v)):
             up = any(r['id'] == i for t in on for r in rows.get(t) or [])
             say = ('반영' if up else '참고', '답 옆의 소식 표시' if up else None, ' / '.join(f"{t} {a['check']}. {a['why']}" for t, a in zip(on, v)))
         else:
