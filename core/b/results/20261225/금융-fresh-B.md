@@ -1,0 +1,1 @@
+- 14:12 · 1 브리프 새 판 배포 확인 · 통과: screen-gate good.json brief.hash 0eb86564326591a3(13:59 검사, e5f45c36) = 지금 main code_hash 같음. seoks.app/brief 실제 파일 w1.css(v=12)·app.js(v=124)·w1.js·phone.css가 main(56f0611e 포함)과 sha1 같음 → 아이패드 가로 탭 높이 판 나가 있음. Actions 51728003665(fc99b682)는 14:07 아직 도는 중(결과는 다음 줄). 브리프 스레드에 hq 편지로 알림
