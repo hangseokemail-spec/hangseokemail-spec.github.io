@@ -640,7 +640,7 @@ MAIL_ASK = {
 def mail_text(who, rid, d, minutes=60):
     """뮤즈·피클에게 보내는 글. 할 일을 본문에 다 쓰고 부탁하는 말투로(PLAYBOOK) — 공개 추천 포트의 종목만, 비중·보유·계좌는 넣지 않는다."""
     call, look = MAIL_ASK[who]
-    ports = '\n'.join(f"{p['port']} (목적: {p['perf']['ruler']}): {', '.join(h['t'] for h in p['holdings'])}" for p in d['ports'])
+    ports = '\n'.join(f"{p['port']} (목적: {p['perf']['ruler']}): {', '.join(m.group() for h in p['holdings'] for m in [re.match(r'[A-Z][A-Z0-9.\-]{0,6}', str(h['t']))] if m)}" for p in d['ports'])
     return (f"일감 번호: {rid}\n약속 기한: {minutes}분\n\n{call}, 앱에 싣는 모델 포트 넷에 대한 의견을 부탁드립니다. 주문을 내거나 돈을 옮기는 일은 아닙니다.\n\n"
             f"할 일\n{look}, 앞으로 2~3개월을 놓고 포트마다 그대로 둘지, 비중을 바꿀지, 종목을 바꿀지 스스로의 생각을 적어 주세요. 다른 AI의 답은 보지 말아 주세요.\n\n"
             f"포트 넷\n{ports}\n\n지킬 것\n직접 열어 본 글만 근거로 쓰고 주소를 적어 주세요. 못 찾은 것은 '못 찾음'이라고 적어 주세요. 주가가 내렸다는 것만으로 팔자고 하지 말아 주세요.\n\n"
@@ -654,7 +654,7 @@ def fable_task(key, rel, rid):
                    f"- 상한: 웹 검색 4회 · 계정 B 사용량 약 3% 안 · API 0\n- 참조(비공개 장부): `{rel}/dossier.md`\n"
                    f"- 할 일: `core/future/MOTTO.md`와 JUDGE.md 14·16절을 읽고 `{rel}/dossier.md`만 본 채 Fable의 독립 의견을 `{rel}/in_fable.json` **한 파일에** 쓴다: "
                    f'{{"who":"fable","id":"{rid}","by":"실제로 쓴 모델","at":"지금 시각(ISO, +09:00)",{json.dumps(QFRAME, ensure_ascii=False)[1:]}. '
-                   f"**다른 자리의 의견(seat_*·in_*·council-out)은 열지 않는다.** 최종 결정은 마감 뒤 다른 일감이다. 같은 id로 쓴 파일이 이미 있으면 아무것도 하지 않고(「다시」 일감이면 결정 일감의 agenda.json이 이미 생겼을 때도 쓰지 않는다), id가 다르면 앞 물음의 답이니 새로 쓴다. 넷을 한 번씩, stance는 유지·비중·교체 가운데 하나로만. {STANCE_ASK}\n"
+                   f"**다른 자리의 의견(seat_*·in_*·council-out)은 열지 않는다.** 최종 결정은 마감 뒤 다른 일감이다. 이미 있는 파일이 id가 같고 by·at이 있고 포트 넷이 한 번씩 유지·비중·교체로 다 적혀 있을 때만 그대로 둔다. 하나라도 비거나 틀리면, 또는 id가 다르면 지금 시각으로 새로 쓴다. agenda.json이 이미 생겼으면 의견을 모은 뒤이니 쓰지 않는다. 넷을 한 번씩, stance는 유지·비중·교체 가운데 하나로만. {STANCE_ASK}\n"
                    "- 지킬 것: Fable이 안 되면 쓰지 않고 끝낸다. 이 일감·결과 편지에 티커·비중을 쓰지 않는다.\n")
 
 
@@ -673,7 +673,11 @@ def mail_task(key, rel, ids, deadline):
 def ask(L, hub, key=None, t=None, dry=False, adhoc=None):
     t = t or B.now()
     if adhoc:
-        key = f'{week_key(saturday_for(t))}-adhoc-{t:%m%d%H%M}'
+        key = base = f'{week_key(saturday_for(t))}-adhoc-{t:%m%d%H%M}'
+        n = 1
+        while os.path.exists(os.path.join(cdir(L, key), 'ask.json')):   # 같은 분에 연 다른 임시 회의를 덮어쓰지 않게
+            n += 1
+            key = f'{base}-{n}'
         deadline = t + dt.timedelta(hours=ADHOC_H)
     else:
         sat = sat_of_key(key) if key else meeting_for(L, t)
@@ -772,12 +776,15 @@ def seat_rows(ports, who):
     return rows
 
 
+NOT_TK = {'ETF', 'ETN', 'ADR', 'AI', 'HBM', 'EPS', 'PER', 'US', 'USD', 'NYSE', 'NASDAQ', 'S', 'P', 'X'}
+
+
 def tickers(v):
     """넣고 빼는 목록의 티커 — 글자든 {ticker}든."""
     out = set()
     for x in v if isinstance(v, list) else [v]:
         out |= set(re.findall(r'\b[A-Z][A-Z0-9.\-]{0,6}\b', str(x.get('ticker') if isinstance(x, dict) else x or '')))
-    return out
+    return out - NOT_TK
 
 
 def differs(o, x):
@@ -912,6 +919,15 @@ def again(L, a, who, t):
         a.update({who + '_n': n, who + '_asked': t.isoformat(timespec='minutes')})
 
 
+def meeting_open(L, t):
+    """아직 반영까지 끝나지 않은 임시 협의체가 있나(12시간 안에 연 것). 같은 포트를 두 회의가 동시에 고치지 않게."""
+    for f in glob.glob(os.path.join(L, 'wealth', 'ports', 'council', '*-adhoc-*', 'ask.json')):
+        at = when((B.load(f, {}) or {}).get('at'))
+        if at and t - at < dt.timedelta(hours=12) and not os.path.exists(os.path.join(os.path.dirname(f), 'applied.json')):
+            return True
+    return False
+
+
 def late_neon(L, hub, key, t):
     """네온 없이 정한 회의 — 네온에게 4시간마다 다시 묻고, 답이 결정과 다르면 바로 알리고 그 의견을 안건으로 임시 협의체를 연다.
     12/24 13:42 석스님 "일단 남은 위원끼리 확정하고.. 향후 다른 ai의 의견을 받아서 전체 의견이 달라진다면 나한테 바로 알리고 수정한거 올리면 됨"."""
@@ -931,16 +947,22 @@ def late_neon(L, hub, key, t):
         return False
     B.write(os.path.join(d, 'late_gemini.json'), g, mode=0o644)
     mine = {x['port']: x for x in dec.get('ports') or [] if isinstance(x, dict) and isinstance(x.get('port'), str)}
-    diff = [o for o in g['ports'] if differs(o, mine.get(o['port']) or {})]
-    a['neon_done'] = B.stamp(t)
-    B.write(p, a, mode=0o644)
+    diff = [o for o in g['ports'] if turned(o, mine.get(o['port']) or {})]
     if not diff:
+        a['neon_done'] = B.stamp(t)
+        B.write(p, a, mode=0o644)
         return True
     names = '·'.join(o['port'] for o in diff)
-    queue(L, [{'port': o['port'], 'trig': [{'code': 'N1', 'why': f"늦게 온 네온 의견({o['stance']}): {o.get('why') or ''}"}]} for o in diff], t)
-    ask(L, hub, t=t, adhoc=f'{NEON_LATE} — {names}')
+    if not a.get('neon_queued'):
+        queue(L, [{'port': o['port'], 'trig': [{'code': 'N1', 'why': f"늦게 온 네온 의견({o['stance']}): {o.get('why') or ''}"}]} for o in diff], t)
+        a['neon_queued'] = B.stamp(t)
+        B.write(p, a, mode=0o644)
     B.task_file(hub, 'hq', f'추천포트-네온-다른의견-{key}', f'# 늦게 온 네온의 의견이 결정과 다름 {key}\n- 보낸 곳: 서버 core/wealth/ports_council.py\n- 받는 곳: hq\n- 급함: 즉시\n- 종류: 알림\n'
-                f'- 다른 포트: {names}\n- 한 일: 네온의 의견을 안건에 넣고 임시 협의체를 엶(결정은 페이블)\n- 할 일: 석스님께 바로 알리고, 임시 협의체의 결정이 앞 결정과 다르면 고친 것을 이어서 알린다. 근거는 장부 wealth/ports/council/{key}/late_gemini.json\n', t)
+                f'- 다른 포트: {names}\n- 한 일: 네온의 의견을 안건에 넣음. 임시 협의체를 엶(열려 있는 회의가 있으면 그 뒤에, 결정은 페이블)\n- 할 일: 석스님께 바로 알리고, 임시 협의체의 결정이 앞 결정과 다르면 고친 것을 이어서 알린다. 근거는 장부 wealth/ports/council/{key}/late_gemini.json\n', t)
+    if meeting_open(L, t) or not ask(L, hub, t=t, adhoc=f'{NEON_LATE} — {names}'):   # 열려 있는 임시 회의가 끝나기를 기다리거나, 못 열었으면 다음 차례에 다시
+        return False
+    a.update(neon_done=B.stamp(t), fable_done=a.get('fable_done') or B.stamp(t))   # 새 회의에서 페이블도 처음부터 다시 의견을 냄
+    B.write(p, a, mode=0o644)
     return True
 
 
@@ -953,12 +975,17 @@ def late_fable(L, hub, key, t):
     if a.get('fable_done') or not (a.get('ids') or {}).get('fable') or str(a.get('adhoc') or '').startswith(FABLE_LATE) or st != {'fable': '불참', 'gpt': '참석'} \
             or not os.path.exists(os.path.join(d, 'applied.json')) or t - dt.datetime.fromisoformat(a['deadline']) > dt.timedelta(hours=NEON_LATE_H):
         return False
+    if meeting_open(L, t):
+        return False
+    rows = [x for x in B.read_jsonl(os.path.join(cdir(L, key.split('-adhoc')[0]), 'queue.jsonl')) if x.get('port') in PORTS and x.get('trig')]
+    if week_key(saturday_for(t)) != key.split('-adhoc')[0] and not a.get('fable_queued'):   # 다음 주로 넘어갔으면 이번 안건을 이어서 가져간다
+        queue(L, rows, t)
+        a['fable_queued'] = B.stamp(t)
+        B.write(p, a, mode=0o644)
+    if not ask(L, hub, t=t, adhoc=f'{FABLE_LATE} — {key}'):   # 구성을 못 읽어 열지 못했으면 다음 차례에 다시
+        return False
     a['fable_done'] = B.stamp(t)
     B.write(p, a, mode=0o644)
-    rows = [x for x in B.read_jsonl(os.path.join(cdir(L, key.split('-adhoc')[0]), 'queue.jsonl')) if x.get('port') in PORTS and x.get('trig')]
-    if week_key(saturday_for(t)) != key.split('-adhoc')[0]:   # 다음 주로 넘어갔으면 이번 안건을 이어서 가져간다
-        queue(L, rows, t)
-    ask(L, hub, t=t, adhoc=f'{FABLE_LATE} — {key}')
     return True
 
 
@@ -979,7 +1006,7 @@ def wait_gpt(L, hub, key, t):
         if (a.get('ids') or {}).get('fable') and got['fable']['state'] != '참석' and t < dt.datetime.fromisoformat(a['deadline']) + dt.timedelta(hours=FABLE_WAIT_H[kind]):
             if not a.get('fable_asked'):   # 처음 의견이 없으면 구성을 바꿀 수 없으니 한 번 더 맡기고 기다린다
                 title, body = fable_task(key, f'wealth/ports/council/{key}', a['ids']['fable'])
-                B.task_file(hub, 'b', title + ' 다시', body.replace(title, title + ' 다시', 1), t)
+                B.task_file(hub, 'b', title + ' 다시', body.replace(title, title + ' 다시', 1) + f"- 다시 맡기는 이유: {got['fable'].get('why') or '의견이 없음'}\n", t)
                 a['fable_asked'] = t.isoformat(timespec='minutes')
                 B.write(p, a, mode=0o644)
             return True
@@ -1344,10 +1371,10 @@ def step(L, hub, d, key, t, dry, did):
     if os.path.exists(os.path.join(d, 'decision.json')) and not os.path.exists(os.path.join(d, 'plan.json')):
         apply(L, hub, key, t, dry)
         did.append(('apply', key))
-    if not dry and late_fable(L, hub, key, t):
-        did.append(('처음 의견을 받아 다시', key))
     if not dry and late_neon(L, hub, key, t):
         did.append(('늦은 네온 의견', key))
+    if not dry and late_fable(L, hub, key, t):
+        did.append(('처음 의견을 받아 다시', key))
     if not dry and stuck(L, hub, key, t):
         did.append(('멈춤 알림', key))
     if os.path.exists(os.path.join(d, 'decision.json')) and any(os.path.exists(os.path.join(d, f)) for f in ('plan.json', 'applied.json')) and not dry:   # 어긋난 결정은 공개 줄도 안 냄
@@ -1545,6 +1572,7 @@ def selftest_guards():
 
 def selftest_must():
     """12/23 — 아스트라 필수·Fable 최종·놓친 토요일·멈춤(가짜 티커만)."""
+    import shutil
     import tempfile
     L, hub, K = tempfile.mkdtemp(), tempfile.mkdtemp(), '2026-W50'
     wj = lambda p, o: B.write(os.path.join(L, p), o, mode=0o644)   # noqa: E731
@@ -1637,6 +1665,8 @@ def selftest_must():
     wj(d + 'seat_muse.json', {'state': '참석', 'ports': [{'port': '공격', 'stance': '교체'}]})
     assert stay() and stay(split=[{**row, 'who': '뮤즈·그록'}]) == []
     swap = {'port': '공격', 'stance': '교체', 'out': [{'ticker': 'AAA'}], 'in': [{'ticker': 'BBB'}]}
+    w_ = lambda x, y: {'stance': '비중', 'weights': {'AAA': x, 'BBB': y}}   # noqa: E731
+    assert turned(w_(70, 30), w_(30, 70)) and not turned(w_(70, 30), w_(69, 31)) and tickers(['SPY ETF']) == {'SPY'}
     assert not differs({'stance': '교체', 'out': ['AAA'], 'in': ['가짜회사 BBB']}, swap) and differs({'stance': '교체', 'out': ['AAA'], 'in': ['CCC']}, swap)
     os.remove(os.path.join(L, d, 'seat_muse.json'))
     a = B.load(os.path.join(L, d, 'ask.json'))
@@ -1680,7 +1710,13 @@ def selftest_must():
     B.append_jsonl(os.path.join(L3, d, 'queue.jsonl'), {'at': 'x', 'port': '공격', 'trig': [{'code': 'P2'}]})
     keep_ask, got = ask, []
     try:
-        ask = lambda L_, h_, t=None, adhoc=None: got.append(adhoc)
+        ask = lambda L_, h_, t=None, adhoc=None: None
+        assert not late_fable(L3, hb, K, at(12, 17)) and not B.load(os.path.join(L3, d, 'ask.json')).get('fable_done'), '회의를 못 열었으면 끝난 것으로 적지 않음'
+        ask = lambda L_, h_, t=None, adhoc=None: got.append(adhoc) or True
+        busy = os.path.join(L3, 'wealth/ports/council/2026-W51-adhoc-12121750/ask.json')
+        B.write(busy, {'at': '2026-12-12T17:50+09:00'}, mode=0o644)
+        assert not late_fable(L3, hb, K, at(12, 18)), '열려 있는 임시 회의가 끝나기를 기다림'
+        shutil.rmtree(os.path.dirname(busy))
         assert late_fable(L3, hb, K, at(12, 18)) and not late_fable(L3, hb, K, at(12, 19)) and len(got) == 1
         assert B.read_jsonl(os.path.join(cdir(L3, '2026-W51'), 'queue.jsonl'))[0]['port'] == '공격', '안건을 이어서 가져감'
     finally:
@@ -1692,7 +1728,7 @@ def selftest_must():
     w3(d + 'applied.json', {})
     keep_ask, got, h3 = ask, [], tempfile.mkdtemp()
     try:
-        ask = lambda L_, h_, t=None, adhoc=None: got.append(adhoc)
+        ask = lambda L_, h_, t=None, adhoc=None: got.append(adhoc) or True
         assert not late_neon(L3, h3, K, at(12, 14)) and not late_neon(L3, h3, K, at(12, 15)) and B.load(os.path.join(L3, d, 'ask.json'))['ids']['gemini'] == 'g1-r1'
         w3('wealth/council-out/g1-r1.gemini.json', {'id': 'g1-r1', 'at': '2026-12-13T09:00:00+09:00', 'data': {'ports': [{'port': k, 'stance': '비중' if k == '공격' else '유지', 'why': '가짜'} for k in PORTS]}})
         assert late_neon(L3, h3, K, at(13, 9, 5)) and not late_neon(L3, h3, K, at(13, 9, 10)) and got == ['늦게 온 네온 의견 — 공격'], got
