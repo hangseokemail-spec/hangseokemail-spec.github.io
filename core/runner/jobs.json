@@ -10040,7 +10040,8 @@
       "wealth/ma_levels.json",
       "wealth/triggers.json",
       "wealth/score/duel.json",
-      "wealth/acct/view.json"
+      "wealth/acct/view.json",
+      "wealth/acct/look.json"
      ]
     },
     {

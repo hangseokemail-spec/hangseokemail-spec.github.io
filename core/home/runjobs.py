@@ -249,9 +249,12 @@ def repo(name, branch='main'):
 
 
 def link(src, dst):
+    src, dst = os.path.normpath(src), os.path.normpath(dst)   # 12/25 '…/seoks'의 '/seoks'를 mklink가 옵션으로 읽어 실패('스위치가 틀립니다')
     os.makedirs(os.path.dirname(dst), exist_ok=True)
     if os.name == 'nt':     # 관리자 권한이 필요 없는 폴더 연결
-        subprocess.run(['cmd', '/c', 'mklink', '/J', dst, src], capture_output=True, check=True, creationflags=NOWIN)
+        r = subprocess.run(['cmd', '/c', 'mklink', '/J', dst, src], capture_output=True, creationflags=NOWIN)
+        if r.returncode:
+            raise RuntimeError(f'폴더 연결 실패({os.path.basename(dst)}): ' + (r.stdout + r.stderr).decode('cp949', 'replace').strip()[:200])
     else:
         os.symlink(src, dst)
 
