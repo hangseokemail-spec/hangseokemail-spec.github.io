@@ -194,7 +194,7 @@ body{min-height:460px}.co{grid-template-rows:auto auto minmax(0,1fr);overflow-y:
 /* 회사 화면: 왜, 언제 바뀌나, 어디까지 믿어도 되나 */
 .pt{display:flex;gap:24px;padding:0 var(--pad);border-bottom:1px solid var(--line)}.pt button{border:0;background:none;padding:0 2px;min-height:44px;font-weight:600;font-size:17px;color:var(--soft);border-bottom:3px solid transparent;margin-bottom:-1px;white-space:nowrap}.pt button[aria-selected=true]{color:var(--ink);font-weight:800;border-color:var(--ink)}
 .v2 .wh{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);grid-template-rows:minmax(min-content,1fr) auto;min-height:0;padding:0 var(--pad) 12px;overflow:auto}.v2 .wh h2{font-size:20px;font-weight:800;margin:0;letter-spacing:0}.v2 .wh p{margin:0}
-.wy{padding:14px 32px 12px 0}.wn{padding:14px 0 12px 32px;border-left:1px solid var(--line)}.tr{grid-column:1/-1;border-top:2px solid var(--ink);padding-top:12px}
+.wy{padding:14px 32px 12px 0}.wr{display:flex;flex-direction:column;min-width:0;border-left:1px solid var(--line);padding-left:32px}.wn{padding:14px 0 12px}.wf{flex:1 1 0;min-height:0;display:flex;flex-direction:column;visibility:hidden;overflow:hidden;padding-bottom:12px}.wf.on{visibility:visible}.wf>div{flex:1;min-height:0;position:relative}.tr{grid-column:1/-1;border-top:2px solid var(--ink);padding-top:12px}
 .wy ul{list-style:none;margin:8px 0 0;padding:0}.wy li{display:grid;grid-template-columns:58px minmax(0,1fr);gap:0 14px;align-items:center;border-top:1px solid var(--line);padding:8px 0;line-height:1.35}.wy li b{display:block;font-size:17px;font-weight:700}.wy li small{font-size:14px;color:var(--soft)}
 .wy em{font-style:normal;font-weight:800;font-size:15px;text-align:center;border-radius:7px;padding:4px 0;white-space:nowrap;background:var(--line);color:var(--ink)}.wy em.good{background:var(--buy);color:#fff}.wy em.bad{background:var(--avoid);color:#fff}
 .v2 .buy,.v2 .hold{--c:var(--buy)}.v2 .wait,.v2 .trim,.v2 .check{--c:var(--wait)}.v2 .avoid,.v2 .sell{--c:var(--avoid)}.fl mark{background:color-mix(in srgb,var(--c) 22%,transparent);color:var(--ink);border-radius:7px;padding:2px 8px}
@@ -231,6 +231,14 @@ body{min-height:460px}.co{grid-template-rows:auto auto minmax(0,1fr);overflow-y:
 @media(max-height:680px) and (min-width:761px){.grid button{padding:4px 9px;gap:2px}.grid button b{font-size:17px}}
 .who1 b{min-width:0}.who1 .pill{flex:none}
 .vf svg,.skc-p>svg{overflow:visible}
+/* 세로로 긴 창: 글 아래에 세 분석의 그림을 함께 둔다. 단계는 app.js fit */
+.v2:is([data-tall="1"],[data-tall="2"]):not([data-p="4"]){--fig:440px;grid-template-rows:auto auto auto minmax(var(--fig),1fr)}.v2[data-tall="2"]:not([data-p="4"]){--fig:270px}
+.v2:is([data-tall="1"],[data-tall="2"]):not([data-p="4"]) .wh{display:grid;grid-template-rows:auto auto}.v2:is([data-tall="1"],[data-tall="2"]):not([data-p="4"]) .apps{display:grid;border-top:2px solid var(--ink);margin:0 var(--pad);padding-inline:0}
+.v2:is([data-tall="1"],[data-tall="2"]) .pt button:nth-child(4){display:none}.v2:is([data-tall="1"],[data-tall="2"]):not([data-p="4"]) .pt button:first-child{color:var(--ink);font-weight:800;border-color:var(--ink)}
+.v2[data-tall="2"] .apps :is(.ln,.open){display:none}.v2[data-tall="2"] .apps>section{gap:6px;padding-top:12px}
+.v2[data-tall="3"] .wh{line-height:1.6}.v2[data-tall="3"] :is(.wy li b,.fl b,.fl mark){font-size:18.5px}.v2[data-tall="3"] :is(.wy li small,.fl small,.fl>p span){font-size:15.5px;line-height:1.5}.v2[data-tall="3"] .stay{font-size:17.5px}.v2[data-tall="3"] .fl li{font-size:16.5px}.v2[data-tall="3"] .tr p{font-size:16px;line-height:1.55}.v2[data-tall="3"] .tr h3{font-size:18px}
+.v2[data-tall="3"] .wy{display:grid;grid-template-rows:auto auto minmax(0,1fr)}.v2[data-tall="3"] .wy ul{display:grid}
+@media(max-width:760px){.v2 .wr{display:block;border:0;padding:0}.v2 .wr .wn{display:none;padding:14px 0 0;border:0}.v2[data-p="1"] .wr .wn{display:block}.wf{display:none}}
 /* 짧은 목록 아래를 채우는 "다음 차례" */
 .nx{margin:0;align-self:end;padding:0 0 9px;font-size:18px;font-weight:800;border-top:1px solid var(--line);align-self:stretch;display:flex;align-items:flex-end;gap:12px}.nx small{font-size:14px;font-weight:400;color:var(--soft)}.nm small.need{color:var(--waitT);font-weight:700}.fill.mixed{display:flex;flex-direction:column}.rest{flex:1;min-height:0}
 @media(max-width:760px){.nx{display:block;padding:10px 0 0;font-size:16px;line-height:1.3}.nx small{display:block;font-size:13px}}

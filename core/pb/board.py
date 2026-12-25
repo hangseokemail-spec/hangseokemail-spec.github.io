@@ -211,6 +211,8 @@ def build(o, cfg):
             r['bp'] = x['buy_px']                          # 살 만한 가격. 거리와 가까운 순서를 셈할 때 쓴다(odd면 화면에 적지 않는다)
         if 'buy' in r and x.get('est'):
             r['est'] = 1                                   # 주식 수를 추정해 계산한 회사. 답과 가격 옆에 "추정"을 적는다
+        if 'buy' in r and x.get('newq') and x.get('end'):
+            r['nq'] = [x['newq'], x['end']]                # 새 분기 실적이 나왔지만 아직 앞 분기로 계산한 회사: 나온 날, 계산한 마지막 분기 말일
         if 'buy' in r and x.get('hc'):
             r['hc'] = why.get(r['t']) or x['hc']           # 펀더멘털이 '팔라'의 근거를 다시 확인하는 회사. sell.a는 채점하려고 그대로 두고, 화면은 "확인 중"이라고 말한다
         if 'buy' in r and x.get('buy_px') and x.get('price') and x['buy_px'] < x['price'] / 3:
