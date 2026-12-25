@@ -38,6 +38,9 @@ class AI:
         self.a, self.q = list(a), []
 
     def __call__(self, step, system, user):
+        if step == '훑기':                                     # 따로 보지 않으면 모두 읽는다
+            self.g = user
+            return json.dumps({'read': getattr(self, 'read', list(range(1, 200)))})
         self.q.append((step, user))
         x = self.a.pop(0)
         if step == '가리기' and isinstance(x, list):              # 따로 적지 않으면 나머지 글은 모두 건너뛴 것으로
@@ -451,6 +454,25 @@ def test_sec_link(L):
     raw(L, '2026-12-24', ('방1', '에이전자 계약', 'https://www.sec.gov/a'))
     d, *_ = go(L, AI([first(sure='확인', proof=['1-1'], line='에이전자 계약')], [ok('s1', dup=['s1'], line='에이전자 계약', sure='확인')]))
     assert d['stories'][0]['sure'] == '보도' and d['stories'][0]['checked']
+
+
+def test_glance(L):
+    """통신사 제목은 먼저 훑어 고른 것만 읽고, 고르지 않은 것은 다시 묻지 않는다. 공시와 방 글은 훑지 않는다"""
+    ev = lambda k, s: [{'id': f'w{i}', 'known_at': '2026-12-23T22:00:00Z', 'syms': ['AAA'], 'title': t, 'metrics': {}} for i, t in enumerate(('Aaa wins deal', 'Aaa history of returns'))] if k == 'alpaca_news' else []  # noqa: E731
+    ai = AI([])
+    ai.read = [1]
+    d, *_ = go(L, ai, events=ev)
+    assert 'wins deal' in ai.q[0][1] and 'history of returns' not in ai.q[0][1] and d['feeds']['judge']['ok']
+    assert go(L, AI(), '2026-12-24T10:00:00+09:00', events=ev)[1] == 0
+
+
+def test_cut(L):
+    """답이 잘려 읽을 수 없으면 묶음을 반으로 나눠 다시 묻는다"""
+    names = [f'{a}{b}' for a in '가나다라마' for b in '바사']
+    raw(L, '2026-12-24', *((f'방{i}', f'에이전자 {n} 소식', '') for i, n in enumerate(names[:9])))
+    ai = AI(ValueError('잘림'), [], [])
+    d, *_ = go(L, ai)
+    assert len(ai.q) == 3 and d['feeds']['judge']['ok']
 
 
 def test_odd(L):
