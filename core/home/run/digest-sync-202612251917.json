@@ -5,5 +5,11 @@
  "changed": [
   "seoks-ledger@main:digest/kick.txt,digest/inbox/*.json,digest/inbox/*.jsonl"
  ],
- "at": "2026-12-25T19:17:36+09:00"
+ "at": "2026-12-25T19:17:36+09:00",
+ "done": "2026-12-25T19:18:22+09:00",
+ "status": "ok",
+ "pushed": true,
+ "where": "home-desktop-knu9eat",
+ "start": "2026-12-25T19:18:09+09:00",
+ "sec": 13
 }
