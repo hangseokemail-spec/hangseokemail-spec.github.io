@@ -53,4 +53,7 @@ def selftest():
 
 
 if __name__ == '__main__':
+    import sys
+    if sys.argv[1:2] == ['down']:     # 실행기 skip_if용: 키가 모두 막힌 동안 0(건너뜀) — Claude API만 쓰는 작업이 자리를 헛되이 쥐지 않게(12/26 report-lens 새벽 4번 실패)
+        raise SystemExit(0 if live() else 1)
     raise SystemExit(0 if selftest() else 1)

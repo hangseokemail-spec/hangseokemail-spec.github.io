@@ -11163,7 +11163,7 @@
      ]
     }
    ],
-   "skip_if": "python3 core/radar/api_card.py --ledger \"$RUNNER_TMP/ledger\" --auto --backfill 8 --new-from 2026-12-09 --backfill-from 2026-12-09 --check",
+   "skip_if": "python3 core/agents/api_down.py down || python3 core/radar/api_card.py --ledger \"$RUNNER_TMP/ledger\" --auto --backfill 8 --new-from 2026-12-09 --backfill-from 2026-12-09 --check",
    "skip_on": [
     "cron",
     "after"
@@ -11204,7 +11204,8 @@
    "need_1201": "아니오",
    "note": "O-hq-실적레이더-2판 4번(12/8 계정 B 일감 20261208-1345): core/radar/api_card.py — 녹취 정리본(digest/calls)·당일 보도자료·IR 준비 원고 → 사실 장부 카드(facts·left·bneck·changed·guide·said_vs_done, 사실마다 주인 한 칸, 인용 원문 대조는 코드·틀리면 그 사실만 1회 다시 묻고 그래도 틀리면 비움) → 비공개 seoks-ledger radar/cards_api/<발표일>-<티커>.json. 추출 = roles.json work, left·bneck = judge, 호출은 공용 통로 core/tools/claude_api.py(등급·키 나눔 A 180→B 180·장부·경보, 프롬프트 캐시 — 12/8 O-hq-API이관). 새 콜(발표 14일 안 정리본·당일 보도자료, 입력이 늘면 다시)은 언제든 — 정리본 수집·당일 감시가 올리면 after로 바로(12/18 MU 06:0x 보도자료 → 1차 카드). 메우기 --backfill 4(빈 마디순, AI 인프라 먼저, 회사마다 최근 4분기)는 13~21시·05:40~09:05엔 시작 안 함(코드가 막음), 밤·오전 cron 6번. 레이더 몫 하루 15달러·월 150달러(core/radar/api/runs 합계)를 넘으면 새 카드 시작 안 함 — 비용은 core/tools/ask_usage.py가 'radar|api-card' 줄로 core/ops/ask/에, 마지막 실행 요약 core/radar/api/last_run.json(인용 없음). --new-from 2026-12-15(리허설 전엔 화면에 안 섞이게)·--backfill-from 2026-12-16(리허설 통과 뒤) — 리허설 결과에 따라 날짜만 고침. 다시 돌리려면 kick 파일을 고침 · 12/8 15:19 석스님 API 적극 사용 → 메우기 12/9부터·회당 8곳(하루 약 48곳, 100곳 이틀) · 12/11 20:4x 전략실(석스님 20:33 \"어닝콜 들어오면 뒤의 내용들 자연스럽게 다 업데이트\"): --new-from 2026-12-15 → 2026-12-09 — 새 콜(AVGO·COST·ORCL…)도 리허설을 기다리지 않고 바로 카드로(검사 check.ok 통과분만 화면에). 카드가 생기면 radar-rebuild가 after로 공개 화면·updates·handoff를 다시 그림",
    "priority_why": "12/23 금융 신선도(실행기 순서 한곳 관리): 묵은 종가 작업이 모두 끝난 뒤(11:10) 레이더 스레드 요청 — 14일 넘은 콜 두 개는 13~21시에 못 만들어 13시 전에 한 번 돌게 우선 9·굶음 120",
-   "starve_min": 120
+   "starve_min": 120,
+   "skip_why": "서버 Claude 키가 모두 막힌 동안(api_budget.json api_down, 1/1까지) 건너뜀 — 12/26 report-lens가 새벽 네 번 실패하며 자리를 쥠"
   },
   {
    "name": "radar-rebuild",
@@ -12313,7 +12314,7 @@
      ]
     }
    ],
-   "skip_if": "python3 core/reports/lens.py --ledger \"$RUNNER_TMP/ledger\" --check",
+   "skip_if": "python3 core/agents/api_down.py down || python3 core/reports/lens.py --ledger \"$RUNNER_TMP/ledger\" --check",
    "skip_on": [
     "cron",
     "after"
@@ -12352,7 +12353,8 @@
     }
    ],
    "need_1201": "아니오",
-   "note": "O-hq-리포트10(12/8 19:01·19:05 석스님 \"여러개를 보면서 일관된 논리가 만들어지면 그걸 말해주고 … 상반된 견해가 있다면 둘다 … 멋진 말로 탭하나\"): core/reports/lens.py — 새 카드 + 논리 장부 → 제미나이 독립 의견 → Claude API top이 장부(논리·충돌·바뀐 것) 고침, 숫자는 카드의 확인된 값으로 코드가 다시 채움. 공개 core/brief/lens/latest.json(브리프 Lens 탭), 비공개 reports/lens/(장부·쓰임 장부 usage.json). 아침 정시 창(04:20~08:45) 전에 끝나도록 00:10·03:50"
+   "note": "O-hq-리포트10(12/8 19:01·19:05 석스님 \"여러개를 보면서 일관된 논리가 만들어지면 그걸 말해주고 … 상반된 견해가 있다면 둘다 … 멋진 말로 탭하나\"): core/reports/lens.py — 새 카드 + 논리 장부 → 제미나이 독립 의견 → Claude API top이 장부(논리·충돌·바뀐 것) 고침, 숫자는 카드의 확인된 값으로 코드가 다시 채움. 공개 core/brief/lens/latest.json(브리프 Lens 탭), 비공개 reports/lens/(장부·쓰임 장부 usage.json). 아침 정시 창(04:20~08:45) 전에 끝나도록 00:10·03:50",
+   "skip_why": "서버 Claude 키가 모두 막힌 동안(api_budget.json api_down, 1/1까지) 건너뜀 — 12/26 report-lens가 새벽 네 번 실패하며 자리를 쥠"
   },
   {
    "name": "report-backlog-export",
