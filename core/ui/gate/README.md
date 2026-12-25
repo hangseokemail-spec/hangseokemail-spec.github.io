@@ -25,6 +25,7 @@ node core/ui/gate/gate.js fund --page crm --size 윈도우-1690,아이폰-390   
 - 지금 나가 있는 화면에 이미 있던 곳은 막지 않고 "전부터 있던 곳"으로 적는다. 새로 생기거나 더 심해진 것만 막는다. 그 목록은 고칠 때마다 줄인다.
 - PR에서 통과한 코드는 병합하면 바로 나간다. main에 바로 올린 코드는 검사가 끝날 때까지(3~12분) 앞 화면이 보인다.
 - 하루 두 번(09:10, 20:20) 그날 자료로 모든 앱을 다시 본다. 자료가 길어져 깨진 곳은 막지 않고 `screen-gate` 갈래의 `last/<앱>.json`에 적고, 처음 보는 것이면 이슈로 알린다.
+- 통과한 화면은 푸시마다 `screen-gate-settle.yml`이 바로 "마지막으로 통과한 판"으로 적는다. 그래야 한 앱의 새 코드가 검사를 기다리는 동안 공용 `home.js`까지 옛것으로 돌아가 다른 앱을 함께 붙잡는 일이 없다(12/25에 겪음).
 - 정말 급하면: `gh api -X POST repos/hangseokemail-spec/hangseokemail-spec.github.io/actions/workflows/screen-gate.yml/dispatches -f ref=main -f 'inputs[allow]=pb' -f 'inputs[why]=이유'`. 이유가 장부에 남는다.
 - **막히면**: PR의 검사가 빨갛게 되어 PR을 만든 쪽이 먼저 안다. 그래도 main에 올라가 막히면 깃허브 이슈 "화면 문: <앱> 새 화면이 막힘"이 열리고 그 PR에도 한 줄 남는다. 새 화면이 나가면 이슈는 스스로 닫힌다. 자료가 바뀌어 깨진 곳은 "자료가 바뀌어 깨진 곳" 이슈로 열린다(`tell.py`).
 - **문을 끄는 법**: 빈 파일 `core/ui/gate/OFF`를 main에 올리면 다음 배포부터 막지 않는다. 지우면 다시 켜진다.
