@@ -3,5 +3,9 @@
  "why": "cron",
  "slot": "11:57",
  "changed": [],
- "at": "2026-12-25T12:04:07+09:00"
+ "at": "2026-12-25T12:04:07+09:00",
+ "home_failed": "CalledProcessError: ",
+ "where": "home-desktop-knu9eat",
+ "start": "2026-12-25T12:04:40+09:00",
+ "sec": 6
 }
