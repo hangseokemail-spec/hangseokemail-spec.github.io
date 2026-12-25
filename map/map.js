@@ -523,7 +523,7 @@ async function getWatch() {
   if (live()) window.MAPLIVE(); else warn();
 }
 const wOn = () => WT && Date.now() - new Date(WT.at) < 90 * 6e4, wAll = () => Object.values(WT.n || {}).reduce((n, x) => n + x.all, 0);
-const wSay = () => wOn() && !WT.missing ? `보고와 변화 <b>${wAll().toLocaleString()}건이 모두 실렸습니다</b>(${hm(WT.at)} 점검).` : '';
+const wSay = () => wOn() && !WT.missing ? `보고와 변화 <b>${wAll().toLocaleString()}건이 모두 실렸습니다</b>(${WT.veil ? `이 가운데 ${WT.veil}건은 내용 가림, ` : ''}${hm(WT.at)} 점검).` : '';
 function wLines() {
   if (WT === undefined) return [];
   const P = [];
@@ -534,7 +534,7 @@ function wLines() {
 }
 function missSheet() {
   const dl = $('#sheet'), g = WT.n || {};
-  dl.innerHTML = `<div class="sh"><header><h2>아직 반영 안 됨 ${WT.missing}건</h2><button data-close aria-label="닫기">닫기</button></header><p class="one">${hm(WT.at)}에 노선도와 따로 세어 본 결과입니다. 다음에 만들 때 저절로 채워지고, 45분이 넘으면 금융팀과 전략실에 편지가 갑니다.</p><ol class="lg ms">${WT.miss.slice().reverse().map(x => `<li><time>${hm(x.at)}</time><em class="k k-n">${esc(x.src)}</em><span>${esc(x.what)}</span></li>`).join('')}</ol><h3>센 것</h3><ul>${Object.entries(g).map(([k, v]) => `<li>${esc(k)} ${v.all}건 가운데 ${v.ok}건 실림</li>`).join('')}</ul></div>`;
+  dl.innerHTML = `<div class="sh"><header><h2>아직 반영 안 됨 ${WT.missing}건</h2><button data-close aria-label="닫기">닫기</button></header><p class="one">${hm(WT.at)}에 노선도와 따로 세어 본 결과입니다. 다음에 만들 때 저절로 채워지고, 45분이 넘으면 금융팀과 전략실에 편지가 갑니다.</p><ol class="lg ms">${WT.miss.slice().reverse().map(x => `<li><time>${hm(x.at)}</time><em class="k k-n">${esc(x.src)}</em><span>${esc(x.what)}</span></li>`).join('')}</ol><h3>센 것</h3><ul>${Object.entries(g).map(([k, v]) => `<li>${esc(k)} ${v.all}건 가운데 ${v.ok}건 실림</li>`).join('')}${WT.veil ? `<li>가림 ${WT.veil}건. 계좌 이야기가 든 장부 기록은 내용 없이 올렸다는 사실만 싣습니다</li>` : ''}</ul></div>`;
   dl.showModal();
 }
 /* 다른 화면의 맨 위에 붙는 한 줄. 자세한 것은 '지금' 화면이 보인다 */

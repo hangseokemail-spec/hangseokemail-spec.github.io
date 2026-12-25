@@ -64,7 +64,7 @@ jobs:
         run: |
           for d in hub ledger; do (cd $d && git sparse-checkout set --no-cone '/*' '!*.png' '!*.jpg' '!*.jpeg' '!*.webp' '!*.gif' '!*.mp3' '!*.mp4' '!*.glb' '!*.woff2' '!*.pdf' '!*.zip'); done
           for r in seoks top100 guru13f; do git clone -q --depth 1 "$OWNER/$r" "$r" & done; wait
-          python3 hub/core/map/build.py --hub hub --ledger ledger --repo seoks=seoks --repo top100=top100 --repo guru13f=guru13f > build.txt || { tail -5 build.txt; exit 1; }
+          python3 hub/core/map/build.py --hub hub --ledger ledger --repo seoks=seoks --repo top100=top100 --repo guru13f=guru13f > build.txt 2>&1 || { tail -1 build.txt | cut -d: -f1; exit 1; }   # 이 기록은 누구나 볼 수 있으므로 내용을 찍지 않는다
       - name: 장부에 올리기(건넬 목록, 대신 만든 노선도)
         id: l
         run: |

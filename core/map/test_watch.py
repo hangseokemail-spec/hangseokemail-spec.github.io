@@ -91,9 +91,11 @@ def test_ledger():   # 비공개 장부의 보고. 공개 결과에는 제목이
     put(w.led, 'wealth/acct/b.md', '1'); commit(w.led, 'ABC 10으로 고친 안\n\nCo-Authored-By: x', 60)
     put(w.led, 'wealth/bigview/view_log.jsonl', json.dumps(dict(at=ago(60), day='2026-12-26', key='k', **{'from': .1, 'to': .2})) + '\n'); commit(w.led, '뷰', 60)
     r = w.watch()
-    assert r['missing'] == 3 and '고리 점검' not in json.dumps(r, ensure_ascii=False) and 'ABC' not in json.dumps(r), r
+    put(w.led, 'frames/c.md', '1'); commit(w.led, '고리에 든 보유 비중 12%\n\nCo-Authored-By: x', 60)
+    r = w.watch()
+    assert r['missing'] == 4 and r['veil'] == 2 and '고리 점검' not in json.dumps(r, ensure_ascii=False) and 'ABC' not in json.dumps(r), r
     o = w.build()
-    assert 'ABC' not in json.dumps(o) and any(x['what'] == '고리 점검 결과' for x in o) and w.watch()['missing'] == 0, o
+    assert 'ABC' not in json.dumps(o) and '12%' not in json.dumps(o, ensure_ascii=False) and any(x['what'] == '고리 점검 결과' for x in o) and w.watch()['missing'] == 0, o
 
 
 def test_stop():   # 만드는 일이 멈춤

@@ -30,7 +30,8 @@ WHERE = [('ports', r'core/wealth/ports|core/wealth/break_rules'), ('alert', r'co
 OWN = re.compile(r'^(core/map/inbox/|core/signal/|core/share/lane/|finance-map/(out|state|todo|late)\.json|finance-map/apps/|core/runner/kick/)')   # 알림과 편지는 따로 세고, 만들어진 결과는 세지 않는다
 CODE = re.compile(r'\.(py|js|mjs|css|html|yml)$')
 WORDS = re.compile('자산관리사|계좌|추천 ?포트|석스 ?콜|저울|시장 ?국면|리포트|레이더|TOP ?100|구루|석코노미|타점|차트|ETF|풍향계|대세|협의체|브리프|장기기억|매크로|노선도|시세|주가|금융|어닝')
-PRIVATE = re.compile(r'가족|계좌|연금|보유|비중|비밀번호|석스님 개별|\b[A-Z]{1,5} ?\d')
+# 비공개 장부에서 온 제목은 이 거름을 지나야 한다. 걸리면 내용 없이 '올렸다'는 사실만 싣고 '가림'으로 센다
+PRIVATE = re.compile(r'가족|아내|아이|자녀|학교|계좌|연금|퇴직|노후|보유|비중|몇 주|\d ?주\b|잔고|평단|매수가|금액|수익률|\d ?(만|억|천)? ?(원|달러)|\$ ?\d|비밀번호|비밀값|토큰|키 |API|석스님 개별|\b[A-Z]{1,5} ?\d|\b[A-Z]{2,5} \d')
 key = lambda s: hashlib.sha1(s.encode()).hexdigest()[:12]   # noqa: E731
 
 
@@ -93,8 +94,8 @@ def count(hub, ledger, now):
     seen, off, notes = set(st.get('feed_seen') or []), st.get('passed') or {}, set(st.get('notes') or [])
     L, names = [], set()
 
-    def need(k, at, src, what, row, ok=None):
-        L.append(dict(key=k, at=at, src=src, what=what, row=row, ok=key(k) in seen if ok is None else ok))
+    def need(k, at, src, what, row, ok=None, veil=False):
+        L.append(dict(key=k, at=at, src=src, what=what, row=row, veil=veil, ok=key(k) in seen if ok is None else ok))
 
     for k, at, sha, f in letters(hub, since):
         if k in names:
@@ -129,9 +130,10 @@ def count(hub, ledger, now):
             if made or not hand:   # 정해진 시각에 도는 자동 저장은 변화가 아니다
                 continue
             k = ('c|' if src == 'hub' else 'l|') + sha
-            if src == 'ledger' and (i in ('acct', 'ports', 'alert') or PRIVATE.search(t)):   # 노선도에는 보유, 비중, 가족 이야기를 옮기지 않는다
+            veil = src == 'ledger' and bool(i in ('acct', 'ports', 'alert') or PRIVATE.search(t))   # 노선도에는 보유, 비중, 가족 이야기를 옮기지 않는다
+            if veil:
                 t = '계좌 판단에 쓰는 기록을 비공개 장부에 올림'
-            need(k, at, '고친 일' if src == 'hub' else '장부 보고', t if src == 'hub' else '비공개 장부에 올린 보고', dict(id=i, what=t, kind=None if src == 'hub' else '보고'))
+            need(k, at, '고친 일' if src == 'hub' else '장부 보고', t if src == 'hub' else '비공개 장부에 올린 보고', dict(id=i, what=t, kind=None if src == 'hub' else '보고'), veil=veil)
 
     for r in lines(os.path.join(ledger, 'wealth/bigview/view_log.jsonl')):
         at = when(r['at'] if r.get('at') else '%sT12:00+09:00' % r.get('day'))
@@ -193,7 +195,7 @@ def main():
         tell(day, True, '코드가 바뀐 뒤 노선도 설명을 다시 보지 않은 칸 %d개' % len(slow), '\n'.join('- %s: %s부터' % (x['name'], when(x['pending']).strftime('%m/%d %H:%M')) for x in slow) + '\n\n할 일: 장부 finance-map/todo.json을 보고 map.json의 그 칸을 고친 뒤 checked에 때를 찍기.', '오늘 안')
 
     res = dict(at=stamp(now), built=out.get('built'), server=stamp(srv) if srv else None, stop=stop or None, off=off or None, n={k: dict(all=v[0], ok=v[1]) for k, v in n.items()},
-               miss=[dict(at=stamp(x['at']), src=x['src'], what=x['what'][:140]) for x in miss[-60:]], missing=len(miss), hand=len(hand), review=review, told=told)
+               miss=[dict(at=stamp(x['at']), src=x['src'], what=x['what'][:140]) for x in miss[-60:]], missing=len(miss), veil=sum(x['veil'] for x in L), hand=len(hand), review=review, told=told)
     with open(a.out, 'w', encoding='utf-8') as f:
         json.dump(res, f, ensure_ascii=False, indent=1)
     if a.late:
@@ -209,7 +211,7 @@ def main():
                 os.makedirs(d, exist_ok=True)
                 with open(os.path.join(d, '%s-노선도-점검-%s.md' % (now.strftime('%Y%m%d-%H%M'), {'stop': '멈춤', 'miss': '빠짐'}.get(k, '설명밀림'))), 'w', encoding='utf-8') as f:
                     f.write('# %s\n\n- 보낸 곳: 깃허브 노선도 점검(core/map/watch.py, 자동)\n- 받는 곳: %s\n- 급함: %s\n- 종류: 고장 알림\n\n%s\n' % (title, box, rush, body))
-    print('셈', ' '.join('%s %d/%d' % (k, v[1], v[0]) for k, v in n.items()), '| 빠짐', len(miss), '건넴', len(hand), '| 만든 때', out.get('built'), '서버', srv and stamp(srv), '| 편지', [k for k, *_ in L2])
+    print('셈', ' '.join('%s %d/%d' % (k, v[1], v[0]) for k, v in n.items()), '| 빠짐', len(miss), '건넴', len(hand), '가림', res['veil'], '| 만든 때', out.get('built'), '서버', srv and stamp(srv), '| 편지', [k for k, *_ in L2])
     if stop or miss:
         print('REBUILD')
 
