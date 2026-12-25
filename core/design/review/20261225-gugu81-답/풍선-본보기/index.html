@@ -1,0 +1,27 @@
+<!doctype html><html lang="ko"><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>가제 81 풍선 화면 본보기</title>
+<style>
+@font-face{font-family:N;src:url(L.woff2)}@font-face{font-family:N;src:url(K.woff2);unicode-range:U+AC00-D7A3}
+*{box-sizing:border-box;margin:0}body{background:#fff}
+#g{position:relative;width:393px;height:852px;overflow:hidden;background:url(바탕그림.jpg) 0 0/100% 100%;font-family:N,sans-serif;color:#17243F}
+.t{position:absolute;transform:translate(-50%,-50%) rotate(var(--r,0deg));white-space:nowrap;line-height:1}
+.q{font-size:33px}.pop{font-size:22px;padding:7px 9px 6px}
+.pop:before,.b:before,.b:after{content:"";position:absolute;inset:0;z-index:-1;filter:url(#rough)}
+.pop:before{background:#FFF6E0}
+.pop,.b{isolation:isolate}
+.hud{font-size:27px;top:36px;transform:translateY(-50%)}
+.b{position:absolute;top:706px;width:82px;height:56px;font-size:35px;display:grid;place-items:center;line-height:1}
+.b:before{background:#F7B733}.b:after{background:#F29CB3;mix-blend-mode:multiply;transform:translate(3px,4px);z-index:-2}
+.on:before{background:#F26B4E}.on{transform:translateY(3px) scale(.96)}.on:after{background:#F7B733;transform:none}
+</style>
+<svg width="0" height="0" style="position:absolute"><filter id="rough" x="-10%" y="-10%" width="120%" height="120%"><feTurbulence type="fractalNoise" baseFrequency=".055" numOctaves="3" seed="4" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="7" result="d"/><feTurbulence type="fractalNoise" baseFrequency=".5" numOctaves="2" seed="9"/><feColorMatrix values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 -7 5.6"/><feComposite in="d" operator="in"/></filter></svg>
+<div id="g">
+<div class="t hud" style="left:20px">1,700</div><div class="t hud" style="right:20px;left:auto">0:27</div>
+<div class="t q" style="left:87px;top:144px;--r:-2deg">2×9</div>
+<div class="t q" style="left:297px;top:158px;--r:-6deg">3×6</div>
+<div class="t q" style="left:51px;top:359px;--r:-1deg">7×6</div>
+<div class="t q" style="left:347px;top:338px;--r:-2deg">4×9</div>
+<div class="t pop" style="left:140px;top:293px;--r:-4deg">3×8=24</div>
+<div class="t pop" style="left:246px;top:304px;--r:3deg">6×4=24</div>
+<div class="b on" style="left:20px">24</div><div class="b" style="left:110px">18</div><div class="b" style="left:200px">32</div><div class="b" style="left:290px">45</div>
+<div class="t" style="right:16px;left:auto;top:830px;transform:none;font:11px sans-serif;top:828px">본보기 v0.1</div>
+</div></html>
