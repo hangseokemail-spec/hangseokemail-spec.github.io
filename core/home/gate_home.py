@@ -238,7 +238,16 @@ def running(pid):
 def kill_tree(pid):
     """딸린 브라우저까지. node만 끊으면 남은 창들이 다음 조각의 코어를 먹는다."""
     if os.name == 'nt':
-        subprocess.run(['taskkill', '/F', '/T', '/PID', str(pid)], capture_output=True, creationflags=NOWIN)
+        # taskkill /T는 부모 번호만 본다. 윈도우는 끝난 프로세스의 번호를 다시 쓰므로, 우리를 띄우고 끝난 일꾼의 번호를 node가 물려받으면
+        # 우리까지 '딸린 것'으로 끊긴다. 그래서 부모보다 나중에 태어난 것만 딸린 것으로 보고, 우리 자신은 늘 뺀다
+        ps = ('$a=@(Get-CimInstance Win32_Process|Select-Object ProcessId,ParentProcessId,CreationDate);$r=@($a|Where-Object{$_.ProcessId -eq %d});$k=@($r);'
+              'while($r.Count){$n=@();foreach($p in $r){$n+=@($a|Where-Object{$_.ParentProcessId -eq $p.ProcessId -and $_.CreationDate -ge $p.CreationDate -and $_.ProcessId -ne $p.ProcessId})};$k+=$n;$r=$n};'
+              '$k|Where-Object{$_.ProcessId -ne %d}|ForEach-Object{Stop-Process -Id $_.ProcessId -Force -ErrorAction SilentlyContinue}') % (pid, os.getpid())
+        try:
+            subprocess.run(['powershell', '-NoProfile', '-Command', ps], capture_output=True, creationflags=NOWIN, timeout=60)
+        except (OSError, subprocess.TimeoutExpired):
+            pass
+        subprocess.run(['taskkill', '/F', '/PID', str(pid)], capture_output=True, creationflags=NOWIN)
     else:
         try:
             os.killpg(pid, signal.SIGKILL)
@@ -579,7 +588,19 @@ def pr_todo():
 def run_pr(me, num, sha):
     os.makedirs(WORK, exist_ok=True)
     set_active('pr', pid=os.getpid())
-    lines, st, why, stop = [], 'error', '', threading.Event()
+    lines, st, why, stop, at = [], 'error', '', threading.Event(), dt.datetime.now(T.KST).isoformat(timespec='seconds')
+
+    def report(**k):
+        res = {'at': at, 'by': me, 'pr': num, 'sha': sha[:12], 'state': st, 'why': why, **k, 'lines': lines[-60:]}
+        T.jdump(res, os.path.join(WORK, 'result-pr.json'))
+        try:
+            return T.push_files({f'core/home/gate_pr/{me}.json': json.dumps(res, ensure_ascii=False, indent=1).encode()}, f"집 화면 검사 PR {num} {k.get('state', st)}", tries=5)
+        except Exception as e:  # noqa: BLE001
+            return type(e).__name__
+
+    def beat():      # 중간에 멈춰도 어디까지 갔는지 남게
+        while not stop.wait(300):
+            report(state='pending')
     try:
         gh(f'statuses/{sha}', 'POST', {'state': 'pending', 'context': PR_CTX, 'description': f'집 PC({me})가 재는 중'})
         with open(os.path.join(WORK, 'gate-pr.log'), 'w', encoding='utf-8') as log:
@@ -593,6 +614,7 @@ def run_pr(me, num, sha):
             apps = json.loads(o.strip().splitlines()[-1])
             if apps:
                 threading.Thread(target=load_watch, args=(lines, stop), daemon=True).start()
+                threading.Thread(target=beat, daemon=True).start()
                 ensure_pw(log)
                 global SITES_JSON
                 SITES_JSON = sites(log)
@@ -613,11 +635,9 @@ def run_pr(me, num, sha):
         d = T.jload(os.path.join(WORK, 'pr_done.json'), {})
         d[str(num)] = sha
         T.jdump(d, os.path.join(WORK, 'pr_done.json'))
-    except Exception:  # noqa: BLE001
-        pass
-    res = {'at': dt.datetime.now(T.KST).isoformat(timespec='seconds'), 'by': me, 'pr': num, 'sha': sha[:12], 'state': st, 'why': why, 'lines': lines[-40:]}
-    T.jdump(res, os.path.join(WORK, 'result-pr.json'))
-    T.push_files({f'core/home/gate_pr/{me}.json': json.dumps(res, ensure_ascii=False, indent=1).encode()}, f'집 화면 검사 PR {num} {st}', tries=5)
+    except Exception as e:  # noqa: BLE001
+        lines.append(f'깃허브에 상태를 못 적음 {type(e).__name__}')
+    report()
     clear_active('pr')
 
 
