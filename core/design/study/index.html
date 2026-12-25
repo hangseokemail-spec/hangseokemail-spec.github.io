@@ -110,7 +110,9 @@ const COL=[['red','빨강','#d92b2b'],['orange','주황','#f08a24'],['yellow','�
 // 계정 B가 main에 넣으면 seoks.app 배포를 기다리지 않고 저장소에서 바로 읽는다. 막히면 함께 올라온 파일을 쓴다
 const RAW='https://raw.githubusercontent.com/hangseokemail-spec/hangseokemail-spec.github.io/main/core/design/study/';
 const read=(f,ms)=>fetch(RAW+f+'?t='+Math.floor(Date.now()/6e4),{signal:AbortSignal.timeout?.(ms)}).then(r=>{if(!r.ok)throw r.status;return r.text()});
-const SRC=(w,big,second)=>{let u=second?w.u2:w.u;if(u.includes('mzstatic'))u=u.replace(/\/\d+x\d+(bb|w)?[^/]*$/,big?'/1000x1000bb.jpg':'/500x500bb.jpg');return u};
+// 보안 주소(https)로 그림을 주지 않는 누리집은 그림을 대신 받아 주는 곳(weserv)을 거친다
+const VIA='https://images.weserv.nl/',via=u=>VIA+'?w=1200&we&url='+encodeURIComponent(u);
+const SRC=(w,big,second)=>{let u=second?w.u2:w.u;if(/^http:|\/\/www\.impawards\.com/.test(u))return via(u.replace(/^https:/,'http:'));if(u.includes('mzstatic'))u=u.replace(/\/\d+x\d+(bb|w)?[^/]*$/,big?'/1000x1000bb.jpg':'/500x500bb.jpg');return u};
 const LINKS=[['글꼴 고르기','teams/P/fonts/'],['AI가 만든 것과 사람이 만든 것','ai-tells/sns/']];
 let D,W,by={},st={room:'all',job:'',col:'',kr:false,q:''},list=[],tiles=[],full=null,cur=null;
 const short=n=>{const m=n.match(/^.{3,}?(?=,|\(|:)/);return(m?m[0]:n).trim()};
@@ -132,7 +134,7 @@ function pic(w,h,o={}){
   if(o.tag!=='span'){b.setAttribute('aria-label',w.n);b.onclick=()=>open(w,o.from)}
   const im=new Image(),x=w.x||[0,0,1,1];im.alt='';im.referrerPolicy='no-referrer';im.decoding='async';
   im.style.cssText=`width:${100/x[2]}%;height:${100/x[3]}%;left:${-100*x[0]/x[2]}%;top:${-100*x[1]/x[3]}%`;
-  im.onerror=()=>{im.remove();b.classList.add('bad')};
+  let again=0;im.onerror=()=>{if(im.src&&!again++&&!im.src.startsWith(VIA)){im.src=via(im.src);return}im.remove();b.classList.add('bad')};
   Promise.resolve(SRC(w,o.big,o.second)).then(s=>s?im.src=s:im.onerror());b.append(im);return b}
 
 // 자르지 않고 줄 폭에 딱 맞춘다
