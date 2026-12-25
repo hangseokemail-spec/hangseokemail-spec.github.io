@@ -304,7 +304,7 @@ def now():
         c = C[t]; k = c['dil'] / c['basic']; a = answer(t, asof, price=pool.close(t, asof), sh=dict(out=c['out'], d=c['d'], filed=c['filed'], k=k if 1 <= k <= 1.2 else 1.0, dil=c['dil']))
         o[t] = a | dict(kind='life' if t in LIFE else 'pc', band=None if a['er'] is None else 'hi' if a['er'] >= BUY else 'mid' if a['er'] >= AVOID else 'lo')
     e = erie(asof); o['ERIE'] = e | dict(band=None if e['er'] is None else 'hi' if e['er'] >= BUY else 'mid' if e['er'] >= AVOID else 'lo')
-    json.dump(dict(rule=VERSION, asof=asof, note='시험 결과. 화면과 지금 나가는 답에 쓰지 않는다', t={t: tidy(a) for t, a in o.items()}), open(H + '/insure_try.json', 'w'), ensure_ascii=False, separators=(',', ':'))
+    json.dump(dict(rule=VERSION, asof=asof, note='시험 결과. 화면과 지금 나가는 답에 쓰지 않는다. passed는 과거로 돌려 본 시험(insure_replay.json)의 합격 여부', passed=json.load(open(H + '/insure_replay.json'))['pass'] if os.path.exists(H + '/insure_replay.json') else None, t={t: tidy(a) for t, a in o.items()}), open(H + '/insure_try.json', 'w'), ensure_ascii=False, separators=(',', ':'))
     for t, a in o.items(): print(line(a))
 
 def line(a):
