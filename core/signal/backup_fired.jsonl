@@ -387,3 +387,4 @@
 {"rel": "core/b/inbox/20261225-1741-A한도-vooy-send.md", "at": "2026-12-25T17:47:10+09:00", "app": "b", "status": "fired", "http": 200}
 {"rel": "core/signal/hq/inbox/20261225-1750-b-결과.md", "at": "2026-12-25T17:57:12+09:00", "app": "hq", "status": "fired", "http": 200}
 {"rel": "core/signal/hq/inbox/20261225-1752-b-결과.md", "at": "2026-12-25T17:57:12+09:00", "app": "hq", "status": "fired", "http": 200}
+{"rel": "core/signal/hq/inbox/20261225-1537-안끝남-command-pickup.md", "at": "2026-12-25T18:20:44+09:00", "app": "hq", "status": "fired", "http": 200}
