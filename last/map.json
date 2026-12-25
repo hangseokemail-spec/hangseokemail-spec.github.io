@@ -1,9 +1,9 @@
 {
- "at": "2026-12-25T11:55:05+09:00",
+ "at": "2026-12-25T12:01:24+09:00",
  "main": false,
- "commit": "1442a7dc64a5",
+ "commit": "38fa654a836f",
  "hash": "b27f0978a548482d",
- "ok": true,
- "parts": 6,
+ "ok": false,
+ "parts": 1,
  "list": []
 }
