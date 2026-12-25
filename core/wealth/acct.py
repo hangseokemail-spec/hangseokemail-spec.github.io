@@ -1682,7 +1682,7 @@ def shown_before(L, now):
             if x['rec']['stop'] is False:
                 out[a] = (x['rec']['id'], D.ts_of(x['rec']['since']))
         except (KeyError, TypeError, ValueError):
-            y = pure(y)
+            pass
     return out
 
 

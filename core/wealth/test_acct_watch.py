@@ -232,6 +232,7 @@ with open(H + '/core/wealth/acct_gate.json', 'w') as f:
     json.dump({'open': True, 'paused': True}, f)
 W.tick(L, H, at(12, 16, 6))
 ok('멈춤 칸이 켜지면 반영도 멈춤', len(A.lines(L, 'log.jsonl')) == 1)
+B.write(H + '/core/wealth/acct_gate.json', {'open': True, 'paused': False})
 for name_, was_, now_ in (('더 샀으면', {'AAA': 10}, 15), ('없던 것을 샀으면', {}, 5), ('회의를 연 때를 못 읽었으면', None, 5)):
     Lc = tempfile.mkdtemp() + '/L'
     shutil.copytree(L, Lc)
@@ -246,8 +247,7 @@ for name_, was_, now_ in (('더 샀으면', {'AAA': 10}, 15), ('없던 것을 �
     ok(name_ + ' 회의를 연 때의 수량으로 적음', n_ == 2 and A.lines(Lc, 'log.jsonl')[1]['own'] == was_, held_)
     scan(Lc, H, at(12, 16, 12))
     it_ = B.load(W.p(Lc, 'queue.json'))['items']
-    ok(name_ + ' 새 추천에서도 변화가 섬', [k_ for k_ in ('hold', 'share') if it_.get(f'a1|{k_}', {}).get('state') == '대기'] == ['share'], it_)
-B.write(H + '/core/wealth/acct_gate.json', {'open': True, 'paused': False})
+    ok(name_ + ' 새 추천에서도 변화가 섬', [k_ for k_ in ('hold', 'share') if it_.get(f'a1|{k_}', {}).get('state') == '대기'] == ['hold'], it_)
 W.tick(L, H, at(12, 16, 10))
 log = A.lines(L, 'log.jsonl')
 ok('결정대로면 추천이 바뀌고 회의가 끝남', len(log) == 2 and log[1]['rows'][0]['t'] == 'BBB' and not A.meetings(L) and not B.load(W.p(L, 'held.json')), B.load(W.p(L, 'held.json')))
