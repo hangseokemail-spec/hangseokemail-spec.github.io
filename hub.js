@@ -513,7 +513,7 @@
   // 주인공(tile.fg)은 이름 아래에서 기울어진 칸에 온전히 들어가는 가장 큰 크기(tile.ratio = 그림의 가로÷세로). 배경에 그려진 인물은 tile.keep = [그림 폭, 높이, 왼쪽, 위, 오른쪽, 아래]가 칸 안에 다 보이게 놓는다
   function comic(t, ps, W, H, ph) {
     const g = ph ? 8 : 13, m = 3, most = ph ? 4 : 6; let sub = rowsOf(t, ps), rows = [], rest = '';
-    if (ps.length > 12) { // 게임이 많으면 자주 여는 것만 만화 칸에, 나머지는 아래 작은 칸에 모두
+    if (ps.length > 15) { // 게임이 열다섯을 넘으면 자주 여는 것만 만화 칸에, 나머지는 아래 작은 칸에 모두
       const o = state.opens || (state.opens = load(OPENS)), all = sub.flat(), top = [...all].sort((a, b) => (o[b.id] || 0) - (o[a.id] || 0) || all.indexOf(a) - all.indexOf(b)).slice(0, most), S = all.filter((p) => top.includes(p)), hb = H * (ph ? 1 - PHI : PHI) - (ph ? 0 : 13), y = hb + (ph ? 13 : 21);
       rest = minis(all.filter((p) => !top.includes(p)), m, y, W - 2 * m, H - y); H = hb; sub = ph ? [S] : [S.slice(0, 3), S.slice(3)];
     }
@@ -524,13 +524,14 @@
     } else {
       rows = sub.flatMap((a) => (a.length > 5 ? [a.slice(0, Math.ceil(a.length / 2)), a.slice(Math.ceil(a.length / 2))] : [a]));
       if (rows.length === 3) rows = [rows[2], rows[0], rows[1]];
+      if (H > W && ps.length > 12) { const flat = rows.flat(), n = Math.ceil(flat.length / 3); rows = Array.from({ length: n }, (_, r) => flat.slice(Math.round(r * flat.length / n), Math.round((r + 1) * flat.length / n))); } // 세로 화면은 한 줄에 셋까지. 다섯이면 이름이 13px로 작아진다
     }
-    const R = rows.length, rh = (H - 2 * m) / R, SK = rows.some((a) => a.length > 3) ? 0.07 : ph ? 0.08 : 0.1, TL = ph ? 5 : 13; // 칸 선은 줄마다 반대로 기운다
+    const R = rows.length, odd = ph && rows[0].length === 1 ? 1 : 0, rh = (H - 2 * m) / R, SK = rows.some((a) => a.length > 3) ? 0.07 : ph ? 0.08 : 0.1, TL = ph ? 5 : 13; // 칸 선은 줄마다 반대로 기운다
     const yAt = (r, x) => (r === 0 ? m : r === R ? H - m : m + r * rh + (r % 2 ? 1 : -1) * TL * (x / W * 2 - 1));
     const wide = (T) => (T.slim && !ph ? 1 : T.ratio || (T.keep ? (T.keep[4] - T.keep[2]) / (T.keep[5] - T.keep[3]) : 1.4)); let ink = '', i = 0; const C = [];
     rows.forEach((a, r) => {
-      const wt = a.map((p, c) => 1 + ((c + r) % 2 ? -0.1 : 0.12) + Math.max(0, Math.min(0.2, (wide(tileOf(p)) - 1.4) * 0.2))), S = wt.reduce((x, y) => x + y, 0), X = [0]; let acc = 0; wt.forEach((q) => X.push((acc += q / S)));
-      const xAt = (c, top) => (c === 0 ? m : c === a.length ? W - m : m + X[c] * (W - 2 * m) + (top ? 1 : -1) * ((r + c) % 2 ? 1 : -1) * rh * SK);
+      const wt = a.map((p, c) => 1 + ((c + r + odd) % 2 ? -0.1 : 0.12) + Math.max(0, Math.min(0.2, (wide(tileOf(p)) - 1.4) * 0.2))), S = wt.reduce((x, y) => x + y, 0), X = [0]; let acc = 0; wt.forEach((q) => X.push((acc += q / S)));
+      const xAt = (c, top) => (c === 0 ? m : c === a.length ? W - m : m + X[c] * (W - 2 * m) + (top ? 1 : -1) * ((r + c + odd) % 2 ? 1 : -1) * rh * SK);
       a.forEach((p, c) => {
         const L = c ? g / 2 : 0, Rr = c < a.length - 1 ? g / 2 : 0, l0 = xAt(c, 1) + L, r0 = xAt(c + 1, 1) - Rr, l1 = xAt(c, 0) + L, r1 = xAt(c + 1, 0) - Rr, up = r ? g / 2 : 0, dn = r < R - 1 ? g / 2 : 0;
         const Q = [[l0, yAt(r, l0) + up], [r0, yAt(r, r0) + up], [r1, yAt(r + 1, r1) - dn], [l1, yAt(r + 1, l1) - dn]], x = Math.min(l0, l1), y = Math.min(Q[0][1], Q[1][1]), w = Math.max(r0, r1) - x, h = Math.max(Q[2][1], Q[3][1]) - y, T = tileOf(p);
@@ -547,14 +548,14 @@
     const lines = (o, f) => o.words.find((k) => room(o, f, k)); C.forEach((o) => { o.words = words(o.p).sort((a, b) => a.L.length - b.L.length || a.n - b.n); });
     let f = ph ? 23 : big(54); while (f > 13 && !C.every((o) => lines(o, f))) f -= 0.5;
     const out = C.map((o) => {
-      const { p, T, x, y, w, h, Q, span, top, end, i } = o, k = lines(o, f) || o.words[0], nh = f * (0.34 + 1.16 * k.L.length), pad = ph || h < 170 ? 5 : 12, low = Math.min(top + nh + (pad > 5 ? 8 : 3), top + (end - top) * 0.45);
+      const { p, T, x, y, w, h, Q, span, top, end, i } = o, k = lines(o, f) || o.words[0], nh = f * (0.34 + 1.16 * k.L.length), pad = ph || h < 170 ? 5 : 12, low = ph && w > W * 0.9 && T.fg ? top + 5 : Math.min(top + nh + (pad > 5 ? 8 : 3), top + (end - top) * 0.45);
       const seat = (ratio, foot = end - pad * 0.8) => { // 가로세로 비율이 ratio인 그림이 이름 아래에 들어가는 가장 큰 자리
         let sh = Math.max(20, foot - low), q; for (;; sh -= 1) { q = span(foot - sh, foot); if (sh < 9 || q[1] - q[0] - 2 * pad >= sh * ratio) break; }
         return { w: sh * ratio, h: sh, x: (q[0] + q[1] - sh * ratio) / 2, y: foot - sh };
-      };
+      }, solo = ph && w > W * 0.9; // 휴대폰에서 한 줄을 혼자 쓰는 칸은 이름 옆이 비니 주인공을 오른쪽에 크게
       let bg = img(T.img, 'im'), hero = '', s = null;
       if (T.fg) { // 키가 큰 칸에서는 세로로 쌓은 그림(tile.slim)이 더 크게 들어가면 그것을 쓴다
-        s = seat(T.ratio || 1.5); const v = T.slim && seat(T.slimRatio), up = v && v.w * v.h > s.w * s.h; if (up) s = v;
+        s = seat(T.ratio || 1.5); const v = T.slim && seat(T.slimRatio), up = v && v.w * v.h > s.w * s.h; if (up) s = v; if (solo) s.x = Math.max(s.x, w * 0.68 - s.w / 2);
         hero = img(up ? T.slim : T.fg, 'hero', `${box(s.x, s.y, s.w, s.h)}--i:${i}`).replace('<img', `<img data-for="${esc(p.id)}"`);
       }
       if (T.keep) {

@@ -126,6 +126,7 @@ https://hangseokemail-spec.github.io/ — 석스가 만든 것들을 한 화면�
 | reading | 읽지 않음(static) | `icons/tile/reading.webp`, 길게 서는 칸은 `reading-long.webp` |
 | ururung | 읽지 않음(static) | `icons/tile/ururung.webp`와 앞에 선 영웅 셋과 우르소리 `ururung-f.webp`, 좁은 칸용 `ururung-s.webp` |
 | plane | 읽지 않음(static) | `icons/tile/plane.webp`와 앞에 선 종이 용과 하늘다람쥐 `plane-f.webp`, 키 큰 칸용 `plane-ft.webp`, 좁은 칸용 `plane-s.webp` |
+| gugudan | 읽지 않음(static) | `icons/tile/gugudan.webp`와 앞에 선 `gugudan-f.webp`·`gugudan-ft.webp`(게임 안 그림) |
 | kkook | 읽지 않음(static) | `icons/tile/kkook.webp`와 앞에 선 친구 `kkook-f.webp`(게임 안 그림) |
 
 ## 가판대로 돌아가는 단추 (home.js)
