@@ -1,7 +1,7 @@
 // 7번 스테이지 「천둥 하늘길」: 구름 바다 위 옥돌 다리 → 하늘 누각 → 마루의 너른 마당. 따라오는 번개를 몬스터에게 끌고 간다
 import * as THREE from 'three';
 import {G,X,V,rnd,clamp,dirTo,fwd,angd,calm} from '../state.js';import {S} from '../sound.js';import {cx,hw,lim} from '../level.js';import {say,shout,num,boom,hurt,shake} from '../combat.js';import {reg,aiming,mkDrop,jarHit} from '../mobs.js';import {dash,leap,blast,blastSoon} from '../brains.js';import {T} from '../fx.js';
-import {Boss} from './s7boss.js';
+import {zoned,breath,geyser} from './zones.js';import {more} from './more.js';import * as P from './props.js';import {Boss} from './s7boss.js';
 // ---------- 도우미 ----------
 // [모양, 빛깔] 여럿을 한 덩어리로
 export const paint=(l,o)=>{const p=[],n=[],c=[],k=new THREE.Color;for(const[g,col]of l){const q=g.index?g.toNonIndexed():g;p.push(...q.attributes.position.array);n.push(...q.attributes.normal.array);k.set(col);for(let i=0;i<q.attributes.position.count;i++)c.push(k.r,k.g,k.b)}const g=new THREE.BufferGeometry();for(const[a,v]of[['position',p],['normal',n],['color',c]])g.setAttribute(a,new THREE.Float32BufferAttribute(v,3));return new THREE.Mesh(g,new THREE.MeshLambertMaterial({vertexColors:true,...o}))};
@@ -45,13 +45,24 @@ const pavilion=()=>{const l=[[box(4.4,.5,4.4,0,.25,0),JW],[box(4.6,.12,4.6,0,.52
 const puff=()=>{const l=[];for(const[x,y,z,r]of[[0,0,0,1],[1,-.1,.2,.75],[-1.05,-.12,.1,.8],[.45,.35,-.3,.7],[-.45,.4,.1,.65],[1.7,-.25,0,.5],[-1.75,-.25,.1,.5]])l.push([new THREE.IcosahedronGeometry(r,2).scale(1,.72,1).translate(x,y,z),y>.2?'#ffffff':'#e2f0fb']);return paint(l,{emissive:0x7f9fc0,emissiveIntensity:.35})};
 const pole=()=>paint([[cyl(.34,.42,.4,0,.2,0,10),GD],[cyl(.24,.28,4.4,0,2.4,0,10),JW],[new THREE.TorusGeometry(.3,.09,6,14).rotateX(Math.PI/2).rotateZ(.35).translate(0,1.5,0),GR],[new THREE.TorusGeometry(.3,.09,6,14).rotateX(Math.PI/2).rotateZ(-.3).translate(0,2.6,0),GR],[new THREE.TorusGeometry(.3,.09,6,14).rotateX(Math.PI/2).rotateZ(.3).translate(0,3.6,0),GR],[cyl(.42,.3,.35,0,4.7,0,10),GD],[new THREE.SphereGeometry(.34,10,8).translate(0,5.1,0),'#bff6ff']]);
 const NOISE='float h(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5);}float n(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+vec2(1,1)),f.x),f.y);}float fb(vec2 p){return n(p)*.55+n(p*2.1+7.)*.28+n(p*4.3+3.)*.17;}';
-export default{no:7,name:'천둥 하늘길',bgm:'bgm7',files:['bat','sheep','monkey','toad','dragon','dragonb','rock','jar','gate'],par:300,cap:4,
+more(7);
+export default zoned({no:7,name:'천둥 하늘길',bgm:'bgm7',files:['bat','sheep','monkey','toad','dragon','dragonb','rock','jar','gate'],par:300,cap:4,
  curve:u=>3*Math.sin(u/17+1.4)+.7*Math.sin(u/7.4),door:155.5,spring:149,mid:88,midGate:false,springColor:0xbff6ff,
  zones:[
- {a:13,b:28,w:5.6,n:'구름 다리',waves:[[['tbat',4,1,'front']],[['tbat',4,1,'back'],['sheep',4,1.15,'blob']],[['sheep',4,1.15,'ring'],['tbat',5,1,'sides']]]},
- {a:46,b:62,w:6,n:'옥돌 너른터',waves:[[['monkey',1,1.3,'back'],['tbat',6,1,'front']],[['sheep',5,1.15,'front'],['monkey',2,1.3,'sides']],[['ttoad',1,1.5,'back'],['tbat',5,1,'ring'],['sheep',2,1.15,'front']]],gift:1},
- {a:92,b:107,w:6,n:'하늘 누각',waves:[[['ttoad',2,1.5,'sides'],['sheep',4,1.15,'front']],[['monkey',2,1.3,'back'],['tbat',7,1,'front']],[['sheep',4,1.15,'blob'],['tbat',4,1,'sides'],['monkey',1,1.3,'back']]]},
- {a:127,b:143,w:6.2,n:'천둥 마당',waves:[[['tbat',5,1,'lanes'],['sheep',4,1.15,'front']],[['ttoad',2,1.55,'back'],['monkey',2,1.3,'sides'],['tbat',4,1,'front']],[['ttoad',1,1.55,'back'],['monkey',1,1.3,'back'],['sheep',4,1.15,'ring'],['tbat',4,1,'sides']]],gift:1}],
+ {a:13,b:28,w:5.6,n:'구름 다리',
+  fl:{tex:'cloud',tint:0xf4ffff,cover:.45},waves:[[['tbat',4,1,'front']],[['tbat',4,1,'back'],['sheep',4,1.15,'blob']],[['sheep',4,1.15,'ring'],['tbat',5,1,'sides']]]},
+ {a:46,b:62,w:6,n:'옥돌 너른터',
+  fl:{tex:'sand',tint:0xd8d8b8,cover:.42},md:{top:0x3a70c0,mid:0xffd8a8,bot:0xfff0c8,fog:0xf0d8b8,sun:0xffecc8,si:3.1,hs:0xfff0dc,hg:0xb0a890},waves:[[['monkey',1,1.3,'back'],['tbat',6,1,'front']],[['sheep',5,1.15,'front'],['mdrum',1,1.3,'back']],[['ttoad',1,1.5,'back'],['tbat',5,1,'ring'],['monkey',1,1.3,'blob']]],
+  hard:[[['monkey',2,1.3,'back'],['tbat',6,1,'front']],[['sheep',5,1.15,'front'],['mdrum',2,1.3,'back']],[['ttoad',2,1.5,'sides'],['tbat',4,1,'ring'],['monkey',1,1.3,'back']]],
+  haz:[['roll',{gap:5.5,look:P.jade,w:1.8,sp:8.5,T:1.15,from:'front',len:16,col:'#a9e6cf'}]],gift:1},
+ {a:92,b:107,w:6,n:'하늘 누각',
+  fl:{tex:'jade',tint:0xb890c0,cover:.78},md:{top:0x2a1a50,mid:0x8a4a90,bot:0xffb0c0,fog:0x8a5a98,sun:0xffe8f0,si:2.8,hs:0xf0d0ff,hg:0x9a7098},waves:[[['ttoad',2,1.5,'sides'],['rain',3,1.15,'back']],[['mdrum',2,1.3,'back'],['rain',4,1.15,'ring']],[['rain',3,1.15,'sides'],['ttoad',1,1.5,'blob'],['mdrum',1,1.3,'back'],['sheep',2,1.15,'front']]],
+  hard:[[['ttoad',2,1.5,'sides'],['rain',4,1.15,'back']],[['mdrum',2,1.3,'back'],['monkey',1,1.3,'blob'],['rain',3,1.15,'sides']],[['rain',4,1.15,'ring'],['ttoad',2,1.5,'sides'],['mdrum',1,1.3,'back']]],
+  haz:[[breath({mouth:P.dragonmouth,w:1.9,len:7.5}),{gap:5.5}]]},
+ {a:127,b:143,w:6.2,n:'천둥 마당',
+  fl:{tex:'cave',tint:0x98a8d8,cover:.62},md:{top:0x080c28,mid:0x1c2a60,bot:0x5a70b8,fog:0x2a3a74,sun:0xc8dcff,si:2.5,hs:0x98b8ff,hg:0x4a6890},waves:[[['tbat',5,1,'lanes'],['sheep',4,1.15,'front']],[['ttoad',2,1.55,'back'],['monkey',2,1.3,'sides'],['tbat',4,1,'front']],[['ttoad',1,1.55,'back'],['mdrum',1,1.3,'back'],['tbat',5,1,'ring'],['sheep',3,1.15,'front']]],
+  hard:[[['tbat',6,1,'lanes'],['rain',2,1.15,'back']],[['ttoad',2,1.55,'back'],['mdrum',2,1.3,'sides'],['tbat',4,1,'front']],[['ttoad',2,1.55,'back'],['monkey',1,1.3,'back'],['rain',3,1.15,'ring'],['tbat',4,1,'sides']]],
+  haz:[['fall',{gap:6.5,n:2,look:P.hail,r:1.3,T:1.2,col:'#cfeaff'}]],gift:1}],
  jars:[[8,1],[32,-1],[36,1],[41,-1],[88.5,-1],[89,1],[125,1],[146,-1],[146.8,-1],[152,1]],
  look:{a:{heap:['#ffffff','#e6f2ff','#ffe7a8'],floor:'jade',side:'cloud',form:'cliff',mist:'foam',top:0x1d5fa8,mid:0x63b8d8,bot:0xffe6b0,fog:0xa4d6dc,sun:0xfff0cc,si:3.1,hs:0xd4f0ff,hg:0x8fc4b0,hi:1.9,near:22,far:60,floorTint:new THREE.Color(.72,1.02,1.02),sideTint:new THREE.Color(1.5,1.7,1.8)},
   b:{heap:['#ffffff','#e6f2ff','#ffe7a8'],floor:'jade',side:'cloud',form:'cliff',mist:'spark',top:0x101a4a,mid:0x2f4a9a,bot:0xa8b8ee,fog:0x5a78b8,sun:0xe0ecff,si:2.9,hs:0xb8d0ff,hg:0x7fb0b8,hi:1.9,near:20,far:56,floorTint:new THREE.Color(.72,.98,1.12),sideTint:new THREE.Color(1.3,1.5,1.9)}},
@@ -72,7 +83,7 @@ export default{no:7,name:'천둥 하늘길',bgm:'bgm7',files:['bat','sheep','mon
   // 바람에 떠오르는 발판 둘
   this.pd=PAD.map(([a,b])=>{const m=paint([[cyl(1.55,1.25,.28,0,.14,0,20),JW],[new THREE.TorusGeometry(1.5,.09,6,28).rotateX(Math.PI/2).translate(0,.28,0),GD],[cyl(.7,.7,.04,0,.3,0,20),JD]]);const c=puff();c.scale.setScalar(.62);c.position.y=-.35;const g=new THREE.Group();g.add(m,c);m.castShadow=true;g.position.set(cx(-a),0,-a);W.s.add(g);return{g,c,a,b}})},
  tick(W,dt,t){const p=W.sky.position,u=this.sea.material.uniforms;this.sea.position.set(p.x,-5.4,p.z-30);u.t.value=t;u.f.value.copy(W.top.fog.color);u.k.value=W.k;u.fl.value*=Math.exp(-dt*6);if((flT-=dt)<0){flT=rnd(2.5,6);u.fp.value.set(p.x+rnd(-26,26),p.z-rnd(14,42));u.fl.value=calm.on?.2:.9}this.cv.material.uniforms.t.value=t;this.cv.material.uniforms.e.value=edge;this.cv.visible=edge>FALL[0]-8&&-p.z<FALL[1]+16},
- kinds:['tbat','sheep','monkey','ttoad'],
+ kinds:['tbat','sheep','monkey','ttoad','rain','mdrum'],
  boss:()=>new Boss,bossName:['하늘을 지키는 큰 용','마루'],wonSay:'마루가 친구가 됐어요',bossSay:'따라오는 번개를 마루에게 끌고 가요',
  reset(){for(const q of this.sl){q.go=0;q.m.visible=false}sT=2.2;edge=0;pushT=0;ride=null;for(const q of this.pd)q.g.position.set(cx(-q.a),0,-q.a)},
  enter(i){sT=i?2:1.4;if(i==0)say('번개가 따라와요! 몬스터 쪽으로 끌고 가서 피해요',3.4);if(i==1)say('북 치는 원숭이부터 잡아요! 모두 빨라져요',2.8)},
@@ -88,4 +99,4 @@ export default{no:7,name:'천둥 하늘길',bgm:'bgm7',files:['bat','sheep','mon
   if(u>FALL[0]&&u<FALL[1]+2){once('fall',()=>{edge=u-4.5;S.rock(2);shout('다리가 흩어져요!','#bff6ff');say('구름이 밀어 줘요! 앞으로 달려요',2.6)});if(edge<FALL[1]){edge=Math.min(FALL[1],Math.max(edge,u-3.5)+4.7*dt);const z=-edge;for(let i=0;i<2;i++)X.fx.p(cx(z)+rnd(-1,1)*hw(z),rnd(.1,.6),z+rnd(-.6,.6),0,rnd(1,3),-1,.7,1.1,'#ffffff',1);if(Math.random()<.16)X.fx.rocks(V(cx(z)+rnd(-1,1)*hw(z),.2,z-.6),2,'#a9e6cf',3,.22)}
    if(u<edge+1.1&&me.st!='skill'&&me.st!='ult'){me.pos.z-=Math.min(9,5+(edge-u)*3)*dt;if((pushT-=dt)<=0){pushT=.7;S.wind(0);num(V(me.pos.x,2.4,me.pos.z),'훅!','#dffcff',1.3);X.fx.ring(me.pos,1.8,'#ffffff',.35)}}}
   if(u>PAD[0][0]-5&&u<PAD[1][1]){once('pad',()=>say('바람 발판에 올라타면 하늘로 두둥실!',3));if(!ride)for(const q of this.pd)if(Math.abs(me.pos.z+q.a)<1.1&&Math.abs(me.pos.x-q.g.position.x)<1.5&&Math.abs(q.g.position.z+q.a)<.2&&me.st!='skill'){ride={q,t:0};S.wind(2);num(V(me.pos.x,2.6,me.pos.z),'두둥실!','#dffcff',1.4);for(let i=1;i<4;i++){const z=-(q.a+(q.b-q.a)*i/3.4);X.drops.push(mkDrop(V(cx(z)+(i%2?.8:-.8),0,z),i==2&&me.hp<4?'heart':'star'))}break}}
-  if(u>this.mid+1)once('in',()=>shout('하늘 누각으로','#ffe38a'))}};
+  if(u>this.mid+1)once('in',()=>shout('하늘 누각으로','#ffe38a'))}});

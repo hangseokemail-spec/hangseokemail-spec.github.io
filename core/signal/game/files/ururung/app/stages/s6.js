@@ -1,7 +1,7 @@
 // 6번 스테이지 「먹빛 서고」: 책장 사이 한지 길 → 등잔 켜진 깊은 서고 → 먹실의 방. 바닥에 그어진 먹선을 쳐서 적 쪽으로 뒤집는다
 import * as THREE from 'three';
 import {G,X,V,rnd,clamp,dirTo,fwd,angd,smooth} from '../state.js';import {S} from '../sound.js';import {cx,hw,lim} from '../level.js';import {say,shout,num,boom,hurt,shake,hit,near} from '../combat.js';import {reg,aiming} from '../mobs.js';import {dash,leap} from '../brains.js';
-import {Boss} from './s6boss.js';
+import {zoned,breath,geyser} from './zones.js';import {more} from './more.js';import * as P from './props.js';import {Boss} from './s6boss.js';
 // ---------- 도우미 ----------
 const lam=(c,o)=>new THREE.MeshLambertMaterial({color:c,...o}),box=(w,h,d,x=0,y=0,z=0)=>new THREE.BoxGeometry(w,h,d).translate(x,y,z),cyl=(a,b,h,x=0,y=0,z=0,n=8)=>new THREE.CylinderGeometry(a,b,h,n).translate(x,y,z);
 // [모양, 빛깔] 여럿을 한 덩어리로
@@ -56,13 +56,25 @@ const shelfG=(w,h,d)=>{const g=new THREE.BoxGeometry(w,h,d).translate(0,h/2,0),u
 const lampM=()=>paint([[cyl(.34,.42,.12,0,.06,0,10),'#5d3a26'],[cyl(.07,.09,1.15,0,.65,0,7),'#7a4a2c'],[cyl(.4,.26,.18,0,1.3,0,10),'#c98a3a'],[cyl(.42,.42,.05,0,1.41,0,10),'#ffcf6a']]);
 const stackM=k=>{const C=['#2f4f8e','#b8433c','#efe0bd','#3a3f63','#c98a4e','#4d7a6a'],l=[];let y=0;for(let i=0;i<10;i++){const h=.3+((i*7+k)%3)*.06,w=1.15-((i*5+k)%4)*.08,o=((i*3+k)%5-2)*.05;l.push([box(w,h*.8,.95,o,y+h/2,0),'#f6ead0'],[box(w+.08,h*.14,1,o,y+h*.07,0),C[(i+k)%6]],[box(w+.08,h*.14,1,o,y+h*.93,0),C[(i+k)%6]],[box(.07,h,1,o-w/2-.02,y+h/2,0),C[(i+k)%6]]);y+=h}const m=paint(l);m.userData.top=y;m.castShadow=true;return m};
 let cd=0,lampSay=0;
-export default{no:6,name:'먹빛 서고',bgm:'bgm6',files:['cat','crane','worm','brush','snake','snakeb','rock','jar','gate'],par:300,cap:4,
+more(6);
+export default zoned({no:6,name:'먹빛 서고',bgm:'bgm6',files:['cat','crane','worm','brush','snake','snakeb','rock','jar','gate'],par:300,cap:4,
  curve:u=>2.5*Math.sin(u/15+3.4)+.8*Math.sin(u/6.8),door:155.5,spring:149,mid:88,springColor:0xffd98a,
  zones:[
- {a:13,b:28,w:5.4,n:'한지 길',waves:[[['brush',1,1.45,'back'],['cat',4,1.15,'front']],[['cat',5,1.15,'blob'],['crane',4,1,'back']],[['brush',1,1.45,'back'],['worm',2,1.2,'front'],['crane',4,1,'sides']]]},
- {a:46,b:61,w:5.8,n:'두루마리 마당',waves:[[['crane',6,1,'ring'],['worm',2,1.2,'front']],[['cat',5,1.15,'front'],['brush',2,1.45,'back']],[['worm',3,1.2,'sides'],['cat',4,1.15,'back']]],gift:1},
- {a:92,b:106,w:5.9,n:'등잔 서고',waves:[[['brush',2,1.45,'back'],['crane',5,1,'front']],[['cat',6,1.15,'ring'],['worm',2,1.2,'front']],[['worm',2,1.2,'sides'],['brush',1,1.45,'back'],['cat',4,1.15,'front']]]},
- {a:127,b:143,w:6.1,n:'먹물 못가',waves:[[['crane',5,1,'back'],['cat',3,1.15,'front']],[['brush',3,1.45,'back'],['worm',2,1.2,'sides'],['cat',2,1.15,'front']],[['brush',2,1.45,'sides'],['worm',2,1.2,'front'],['crane',4,1,'ring']]],gift:1}],
+ {a:13,b:28,w:5.4,n:'한지 길',
+  md:{sun:0xfff4d8,si:3,fog:0x9a7050},waves:[[['brush',1,1.45,'back'],['cat',4,1.15,'front']],[['cat',5,1.15,'blob'],['crane',4,1,'back']],[['brush',1,1.45,'back'],['worm',2,1.2,'front'],['crane',4,1,'sides']]],
+  haz:[['fall',{gap:5.5,look:P.book,r:1.3,T:1.2,col:'#fff1d4'}]]},
+ {a:46,b:61,w:5.8,n:'두루마리 마당',
+  fl:{tex:'cloud',tint:0xe8e0c0,cover:.62},md:{top:0x3a1a20,mid:0x8a4034,bot:0xf0b070,fog:0x8e5c4a,sun:0xfff0d8,si:2.8,hs:0xffe0d0,hg:0x9a6a58},waves:[[['crane',6,1,'ring'],['worm',2,1.2,'front']],[['cat',5,1.15,'front'],['brush',2,1.45,'back']],[['worm',4,1.2,'ring'],['crane',4,1,'back']]],
+  hard:[[['crane',5,1,'ring'],['cfan',3,1,'back']],[['cat',6,1.15,'front'],['brush',2,1.45,'back']],[['worm',4,1.2,'ring'],['cat',4,1.15,'back']]],
+  haz:[['roll',{gap:5.5,look:P.scroll,w:1.8,sp:8.5,T:1.15,from:'side',len:14,col:'#fff1d4'}]],gift:1},
+ {a:92,b:106,w:5.9,n:'등잔 서고',
+  fl:{tex:'jade',tint:0x808070,cover:.75},md:{fog:0x3a2c30,sun:0xffe0b0,hs:0xe8d0c8},waves:[[['cfan',4,1,'back'],['cat',4,1.15,'front']],[['inkcat',4,1.15,'ring'],['brush',1,1.45,'back']],[['cfan',4,1,'sides'],['inkcat',3,1.15,'front'],['brush',1,1.45,'back']]],
+  hard:[[['cfan',5,1,'ring'],['cat',4,1.15,'front']],[['inkcat',5,1.15,'ring'],['brush',2,1.45,'back']],[['cfan',4,1,'back'],['worm',2,1.2,'sides'],['inkcat',3,1.15,'front']]],
+  haz:[[breath({mouth:P.lampmouth,w:1.8,len:7.5}),{gap:5}]]},
+ {a:127,b:143,w:6.1,n:'먹물 못가',
+  fl:{tex:'sea',tint:0x4a5a88,cover:.55},md:{top:0x060a18,mid:0x142840,bot:0x2f5a70,fog:0x1c3048,sun:0xc8e0ff,si:2.1,hs:0x98c0f0,hg:0x4a6078},waves:[[['worm',3,1.2,'back'],['crane',4,1,'sides']],[['brush',3,1.45,'back'],['cfan',3,1,'sides'],['worm',1,1.2,'front']],[['brush',2,1.45,'sides'],['worm',3,1.2,'front'],['crane',4,1,'ring']]],
+  hard:[[['worm',3,1.2,'back'],['cfan',4,1,'sides']],[['brush',3,1.45,'back'],['inkcat',4,1.15,'front']],[['brush',2,1.45,'sides'],['worm',3,1.2,'front'],['cfan',3,1,'back'],['inkcat',2,1.15,'ring']]],
+  haz:[['ooze',{gap:5.5,n:2,r:1.65,T:1.25,life:4}],['fall',{gap:7,look:P.book,r:1.3,T:1.2,col:'#fff1d4'}]],deco:P.edge(P.inkpot,1.7,4.4,{off:.35}),gift:1}],
  jars:[[8,1],[32,-1],[36,1],[42,-1],[59,1],[87,-1],[90,1],[108,-1],[125,1],[146,-1],[152,1],[152.6,1]],
  look:{a:{heap:['#fbf0d8','#ead9b4','#4a5078'],floor:'paper',side:'shelf',form:'wall',mist:'snow',top:0x2c1e2a,mid:0x6b4438,bot:0xe0ad6c,fog:0x7a5440,sun:0xffeccb,si:2.7,hs:0xffe6c4,hg:0x8a6248,hi:1.7,near:19,far:46,lamp:8,floorTint:0xdadff4},
   b:{heap:['#fbf0d8','#ead9b4','#4a5078'],floor:'paper',side:'shelf',form:'wall',mist:'snow',top:0x10111f,mid:0x282a44,bot:0x7a5a48,fog:0x322c3c,sun:0xffe0b0,si:2,hs:0xb8c0f0,hg:0x8a6248,hi:1.6,near:17,far:43,lamp:26,floorTint:0xd6cfdc,sideTint:0xb0a8c0}},
@@ -83,7 +95,7 @@ export default{no:6,name:'먹빛 서고',bgm:'bgm6',files:['cat','crane','worm',
   const pg=new THREE.PlaneGeometry(.36,.5,1,3),pp=pg.attributes.position;for(let i=0;i<pp.count;i++)pp.setZ(i,Math.sin(pp.getY(i)*4)*.07);pg.computeVertexNormals();this.pn=22;this.pp=Array.from({length:this.pn},(_,i)=>({x:rnd(-7,7),y:rnd(.8,4),z:rnd(-16,5),s:rnd(0,6),v:rnd(.3,.8)}));this.pm=new THREE.InstancedMesh(pg,new THREE.MeshLambertMaterial({color:0xfff3da,side:THREE.DoubleSide,emissive:0x5a4630}),this.pn);this.pm.frustumCulled=false;W.s.add(this.pm);this.ob=new THREE.Object3D},
  tick(W,dt,t){const p=X.me?X.me.pos:V(),o=this.ob;this.pp.forEach((q,i)=>{q.y+=Math.sin(t*.7+q.s)*dt*.35;q.x+=Math.sin(t*.4+q.s*2)*dt*q.v;let x=((q.x-p.x+8)%16+16)%16-8,z=((q.z-p.z+17)%23+23)%23-17;o.position.set(p.x+x,q.y,Math.abs(x)<3&&z>-6||X.me&&G.mode!='fight'?p.z-19:p.z+z);o.rotation.set(t*q.v+q.s,t*.5*q.v+q.s,Math.sin(t+q.s)*.6);o.updateMatrix();this.pm.setMatrixAt(i,o.matrix)});this.pm.instanceMatrix.needsUpdate=true;
   for(const l of this.lp){const f=1+Math.sin(t*13+l.p.x)*.08;l.f.scale.setScalar((l.on>0?1.7:.75)*f);l.h.scale.setScalar((l.on>0?7:2.4)*f);l.h.material.opacity=l.on>0?.75:.4}},
- kinds:['cat','crane','worm','brush'],
+ kinds:['cat','crane','worm','brush','inkcat','cfan'],
  boss:()=>new Boss,bossName:['책장 사이를 누비는 먹물 구렁이','먹실'],wonSay:'먹실이가 친구가 됐어요',bossSay:'먹선 셋 가운데 하나라도 쳐서 되돌려요',
  reset(){lines.length=0;lampT=0;cd=0;lampSay=0;for(const l of this.lp){l.on=0;X.props.push({p:l.p,r:.6,strike(){if(l.on>0)return;l.on=lampT=9;S.fire(0);S.ready();X.fx.ball(V(l.p.x,1.8,l.p.z),3.4,'#ffd98a',.45);X.fx.ring(l.p,6,'#ffd98a',.6);if(X.foes.some(f=>f.kind=='cat'&&f.on))num(V(l.p.x,2.8,l.p.z),'고양이가 보여요!','#ffe9b8',1.3)}})}for(const b of this.bk){b.st=0;b.t=0;b.g.rotation.z=0;b.g.position.y=0}},
  enter(i){if(i==0)say('바닥에 먹선이 그어지면 쳐요! 적 쪽으로 뒤집혀요',3.6);},
@@ -97,5 +109,5 @@ export default{no:6,name:'먹빛 서고',bgm:'bgm6',files:['cat','crane','worm',
   // 책 더미: 다가가면 흔들리다 길 쪽으로 쓰러진다
   for(const b of this.bk){const u=-me.pos.z;if(!b.st&&u>b.u-8.5&&u<b.u+2&&G.phase=='walk'){b.st=1;b.t=0;S.warn();const p=V(b.g.position.x,0,b.g.position.z);b.w=X.fx.warn('line',p,-b.sd*Math.PI/2,1.7,4.6,1.15)}if(b.st==1){b.t+=dt;const f=clamp((b.t-.75)/.4,0,1);b.g.rotation.z=b.sd*(f*f*1.5)+(b.t<.75?Math.sin(b.t*26)*.06:0);if(f>=1){b.st=2;b.t=0;S.slam(1);shake(.35);const p=b.g.position;for(let i=1;i<5;i++){const c=V(p.x-b.sd*i,0,p.z);X.fx.dust(c,5,.7);X.fx.burst(V(c.x,.5,c.z),4,['#fff1d4','#d8c49a'],{sp:6,size:.4})}if(Math.abs(me.pos.z-p.z)<1&&(me.pos.x-p.x)*-b.sd<4.9)hurt(p);for(const m of X.foes)if(m.on&&Math.abs(m.pos.z-p.z)<1.2)m.take(30,0,3,8)}}else if(b.st==2){b.t+=dt;if(b.t>6)b.g.position.y=-Math.min(3,(b.t-6)*1.3);if(b.t<.4)b.g.rotation.z=b.sd*(1.5-Math.abs(Math.sin(b.t*8))*.12*(1-b.t*2.5));if(b.t<6&&me.st!='skill'&&me.st!='ult'&&me.st!='dodge'){const p=b.g.position,dz=me.pos.z-p.z,dx=(me.pos.x-p.x)*-b.sd;if(Math.abs(dz)<.75&&dx<3.6&&dx>-1)me.pos.x+=-b.sd*dt*7}}}},
  warm(){inkLine(V(0,0,-6),0,3,1,.1);jet(V(1,0,-6),1,1);jet(V(-1,0,-6),1)},
- walk(u,dt,once){if(u>SH[0]-6&&u<SH[5])once('sh',()=>say('책장이 번갈아 나와요! 들어갈 때 지나가요',3));if(u>BK[0]-9.5&&u<BK[3])once('bk',()=>say('책 더미가 넘어져요! 주황 자리에서 비켜요',3));if(u>this.mid+1)once('in',()=>shout('깊은 서고로','#ffd98a'))}};
+ walk(u,dt,once){if(u>SH[0]-6&&u<SH[5])once('sh',()=>say('책장이 번갈아 나와요! 들어갈 때 지나가요',3));if(u>BK[0]-9.5&&u<BK[3])once('bk',()=>say('책 더미가 넘어져요! 주황 자리에서 비켜요',3));if(u>this.mid+1)once('in',()=>shout('깊은 서고로','#ffd98a'))}});
 function glowT(){const c=document.createElement('canvas');c.width=c.height=64;const g=c.getContext('2d'),r=g.createRadialGradient(32,32,0,32,32,32);r.addColorStop(0,'#fff');r.addColorStop(.3,'rgba(255,255,255,.4)');r.addColorStop(1,'rgba(255,255,255,0)');g.fillStyle=r;g.fillRect(0,0,64,64);return new THREE.CanvasTexture(c)}
