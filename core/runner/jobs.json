@@ -7789,7 +7789,6 @@
    "lane": "signal",
    "repo": "hangseokemail-spec.github.io",
    "env_opt": [
-    "EIA_API_KEY",
     "EIA_KEY"
    ],
    "cron": [
@@ -7817,7 +7816,7 @@
     "always": true
    },
    "where": "server",
-   "where_why": "키는 서버에만(/etc/seoks/secrets.env)",
+   "where_why": "키는 서버(/etc/seoks/secrets.env), 집 PC secrets.env에 있으면 집 먼저",
    "mem_mb": 40,
    "mem_src": "추정(표준 라이브러리, 요청 6번·자료 2003~ 6계열)",
    "note": "O-hq-EIA(12/3): EIA 주간 석유 현황 6계열(원유 상업 재고 WCESTUS1·전략비축유 WCSSTUS1·휘발유 WGTSTUS1·정제유 WDISTUS1·원유 생산 WCRFPUS2·정유 가동률 WPULEUS3, 2003~) → core/series/us_eia.json(5년 같은 주 평균 대비·전주 변화, 후보 M17 재료 m17). 발표 미 동부 수 10:30(겨울 목 00:30 KST) → 목 06:05 본판, 목 10:05·14:05·21:05·금 06:05·14:05 예비(휴일로 밀린 주·EIA 503 — 12/3 첫날 05:55~06:33 데이터 API가 503만 줌, 시험 05:53은 됨). 이어 받기라 이미 받은 주는 요청 1~2번. 매번 전부 다시 받음(호출 6번). 실패해도 끝 상태 1만(status 칸, 지난 값 유지). 12/3 05:52 첫 실행 한 번(once) · 12/3 13:50 재시도 장치(retry 3번·30분, 23:30까지 — 끝까지 안 되면 hq 편지 한 장, O-hq-군살빼기)",
@@ -7829,7 +7828,12 @@
    },
    "settle": {
     "skip": "장중·발표형·파생 — 굳는 시각 점검 밖(core/data/SETTLE.md 2절)"
-   }
+   },
+   "env": [
+    "EIA_API_KEY"
+   ],
+   "home_first": true,
+   "home_why": "12/25 서버 IP가 api.eia.gov에서 403, FRED 길도 404 — 집 PC는 다른 IP. 집에 EIA_API_KEY가 없으면 집은 건너뛰고 서버"
   },
   {
    "name": "catalog",
