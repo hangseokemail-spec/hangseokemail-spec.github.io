@@ -320,7 +320,12 @@ def scan(L, hub, now=None, fetch=True, ctx=None, facts=None, board=None, inside=
     box = B.load(p(L, 'queue.json'), {}) or {}
     q, weeks = box.get('items') or {}, box.get('weeks') or {}
     signals(q, now, {'facts': (facts.get('facts') or []) + more}, recs, ctx, purpose, board, inside, mine, {a for m in A.meetings(L) for a in m['accounts']}, PL.hits(L)[0])
-    names = {a: mine[a] | {t for t in A.held_now(L, a)[1] if not D.is_kr(t)} for a in recs}
+    names, broke = {}, []
+    for a in recs:
+        try:
+            names[a] = mine[a] | {t for t in A.held_now(L, a)[1] if not D.is_kr(t)}
+        except Exception as e:  # noqa: BLE001 깨진 보유 한 줄이 감시 전체를 멈추지 않게
+            names[a], broke = mine[a], ['보유 장부를 읽지 못함(' + type(e).__name__ + ')']
     box_news = B.load(os.path.join(L, 'share', 'news.json'))
     lame = signs(L, q, recs, names, ctx, board, box_news, now, B.load(os.path.join(hub, 'core', 'share', 'moves.json'))) if gate else []
     settle(L, q, weeks, hub, now)
@@ -329,7 +334,7 @@ def scan(L, hub, now=None, fetch=True, ctx=None, facts=None, board=None, inside=
     late = [n for n in [ctx['expect']['US']] if not ctx['ma'] or max(ctx['ma']) < n]      # 지수도 함께 봄
     if any(now - A.close_at(n, 'US') >= dt.timedelta(hours=12) for n in late) or any(now - A.close_at(n, 'KR' if D.is_kr(t) else 'US') >= dt.timedelta(hours=12) for t, x in gone.items() for n in x):
         B.alarm(hub, '계좌별추천-시세빠짐', '지수나 추천 종목의 종가가 반나절 넘게 비어 그 계좌의 매수 안내를 멈춤', '장부 wealth/acct/status.json을 보고 시세 창고(core/data/prices.py)에 빠진 날을 채움', now)
-    bad = problems(facts, ctx, inside, now, holes, lost) + S.news_bad(box_news, now) + lame
+    bad = problems(facts, ctx, inside, now, holes, lost) + S.news_bad(box_news, now) + lame + broke
     keep = lambda: B.write(p(L, 'queue.json'), {'items': q, 'weeks': weeks}, mode=0o644)   # noqa: E731
     keep()
     B.write(p(L, 'status.json'), {'at': B.stamp(now), 'open': gate, 'bad': bad, 'waiting': sum(e['state'] == '대기' for e in q.values()), 'ran': True}, mode=0o644)

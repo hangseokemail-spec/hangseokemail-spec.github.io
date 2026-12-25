@@ -42,9 +42,9 @@ def _memo(q, k, val, now):
     return q[k]
 
 
-def lately(q, a, t, now, days=SAME_D):
-    """이 계좌에서 그 회사의 글 소식으로 요 며칠 바로 연 횟수(실적·보유 같은 다른 신호는 세지 않음)."""
-    return sum(1 for k, e in q.items() if k.startswith(a + '|news:') and e.get('when') == 'now' and (e.get('sig') or {}).get('t') == t and dt.timedelta() <= now - ts(e['found']) <= dt.timedelta(days=days))
+def lately(q, a, t, now, but='', days=SAME_D):
+    """이 계좌에서 그 회사의 글 소식으로 요 며칠 바로 연 횟수(실적·보유 같은 다른 신호와 but에 적은 그 소식 자신은 세지 않음)."""
+    return sum(1 for k, e in q.items() if k.startswith(a + '|news:') and k != but and e.get('when') == 'now' and (e.get('sig') or {}).get('t') == t and dt.timedelta() <= now - ts(e['found']) <= dt.timedelta(days=days))
 
 
 def ruled(moves):
@@ -59,7 +59,7 @@ def ruled(moves):
 
 
 def apps(q, a, names, board, now, put, say, nm, rule=frozenset(), rid='', cut='', step=None):
-    """앱의 답. 앱마다 자료의 날(asof)이 바로 다음 거래일로 이어진 것만 센다. step(티커, 날) = 그날 뒤 첫 거래일.
+    """앱의 답. 함께 보는 앱들의 자료의 날(asof)이 같고, 바로 다음 거래일로 이어진 것만 센다. step(티커, 날) = 그날 뒤 첫 거래일.
     기준은 추천(rid)마다 새로 잡는다. 회의가 본 자료(cut 날까지)에서 이미 나빴던 답은 기준이고, 처음 봤을 때 나빴어도 자료가 그 뒤 날짜면 새로 나빠진 것으로 센다.
     이번에 달라진 앱의 답이 모두 계산법 때문(rule)이면 회의를 열지 않고 새 기준으로 삼는다."""
     asof = {k: v.get('asof') for k, v in (board.get('apps') or {}).items() if isinstance(v, dict)}
@@ -69,22 +69,24 @@ def apps(q, a, names, board, now, put, say, nm, rule=frozenset(), rid='', cut=''
             got = [at.get((w, t)) for w in who]
             if not all(n and n.get('d') in ('up', 'mid', 'down') for n in got) or not all(asof.get(w) for w in who):      # 못 읽은 답은 바뀐 것으로 치지 않음
                 continue
-            days, on, k = [asof[w] for w in who], all(n['d'] == 'down' for n in got), f'{a}|seen:{key}:{t}'
+            if len({asof[w] for w in who}) > 1:      # 한 앱이 아직 앞날 자료면 같은 날이 될 때까지 기다림
+                continue
+            day, on, k = asof[who[0]], all(n['d'] == 'down' for n in got), f'{a}|seen:{key}:{t}'
             m = q.get(k)
             if not m or m['val'].get('rid') != rid:
-                new = on and min(days) > cut
-                m = _memo(q, k, {'rid': rid, 'on': on and not new, 'was': [None] * len(who) if new else [n['d'] for n in got], 'last': [], 'days': 0, 'n': (m or {'val': {}})['val'].get('n', 0)}, now)
+                new = on and day > cut
+                m = _memo(q, k, {'rid': rid, 'on': on and not new, 'was': [None] * len(who) if new else [n['d'] for n in got], 'last': '', 'days': 0, 'n': (m or {'val': {}})['val'].get('n', 0)}, now)
             v = m['val']
             if on == v['on']:
-                v.update(days=0, last=[], was=[n['d'] for n in got])
+                v.update(days=0, last='', was=[n['d'] for n in got])
                 continue
-            if v['last'] and not all(x > y for x, y in zip(days, v['last'])):      # 아직 새 날의 자료가 아니거나 한 앱만 새것
+            if v['last'] and day <= v['last']:      # 아직 새 날의 자료가 아님
                 continue
-            v.update(days=v['days'] + 1 if v['last'] and all(step(t, y) == x for x, y in zip(days, v['last'])) else 1, last=days)
+            v.update(days=v['days'] + 1 if v['last'] and step(t, v['last']) == day else 1, last=day)
             if v['days'] < SETTLE_DAYS:
                 continue
             turned = [w for w, x, n in zip(who, v['was'], got) if x != n['d']]
-            v.update(on=on, days=0, last=[], was=[n['d'] for n in got])
+            v.update(on=on, days=0, last='', was=[n['d'] for n in got])
             if on and not (turned and all((w, t) in rule for w in turned)):
                 v['n'] += 1
                 line = f"{nm.get(t, t)}: " + ('석스 콜과 타점의 답이 함께 나빠져 두 거래일째 이어집니다.' if key == 'down' else '펀더멘털 저울이 지금 값이 비싸다고 답을 바꿨습니다.')
@@ -113,29 +115,34 @@ def news(q, a, names, box, cut, now, put, say):
         try:
             mine, first, seen = sorted(set(x['on']) & set(names)), ts(x['first_at']), ts(x['at'])
             key, line = f"news:{x['id']}", str(x['line']).strip()
-            val = [x.get('rev', 1), x.get('sure') != '소문', x.get('checked') is True, bool(x.get('cancel')), bool(x.get('doubt'))]
+            val = [x.get('rev', 1), x.get('sure') != '소문', x.get('checked') is True, bool(x.get('cancel')), bool(x.get('doubt')), [line, x['big'], x.get('fact')]]
         except (KeyError, TypeError, ValueError):
             continue
         if not mine or x.get('big') not in ('바로', '토요일') or not line or x.get('out'):
             continue
-        t, sure, e = min(mine, key=lambda y: lately(q, a, y, now)), x.get('sure') in ('확인', '보도'), q.get(f'{a}|{key}')
+        me = f'{a}|{key}'
+        t, sure, e = min(mine, key=lambda y: lately(q, a, y, now, me)), x.get('sure') in ('확인', '보도'), q.get(me)
+        if e and e['state'] == '끝' and seen <= cut:      # 이미 답한 소식의 새 판도 추천을 정한 회의가 본 것
+            e['val'] = val
+            continue
         if x.get('cancel'):      # 앞서 넘긴 소식이 취소되거나 부인됨. 그 소식으로 회의를 세운 적이 있을 때만 다시 따짐
             if e and e.get('sig') and e['val'] != val:
                 put(q, a, key, 'now' if e['when'] == 'now' else 'week', val, say('바꿀 신호', f'앞서 전한 소식이 취소되거나 부인됐습니다: {line}', t=t), now)
             continue
-        if e and val[4] and not e['val'][4] and e['val'][1:4] == val[1:4]:      # 엇갈리는 소문만 붙음. 회의 자료에는 실리고 회의를 새로 열지는 않음
+        if e and val[4] and not e['val'][4] and e['val'][1:4] + e['val'][5:] == val[1:4] + val[5:]:      # 내용은 그대로고 엇갈리는 소문만 붙음. 회의 자료에는 실리고 회의를 새로 열지는 않음
             e['val'] = val
             continue
         earn = str(x.get('fact') or '')
         same = earn.startswith('earn:') and bool((q.get(f'{a}|{earn}') or {}).get('sig'))      # 그 발표로는 실적 신호가 이미 회의를 세움. 새 사실일 수 있어 버리지 않고 토요일에 봄
-        fast = not same and x['big'] == '바로' and sure and x.get('checked') is True and lately(q, a, t, now) < SAME_N
+        fast = not same and x['big'] == '바로' and sure and x.get('checked') is True and lately(q, a, t, now, me) < SAME_N
+        fast = fast or bool(e and e['state'] != '끝' and e['when'] == 'now')      # 아직 답하지 않은 급한 소식은 새 판이 와도 토요일로 미루지 않음
         src = next((s.get('url') for s in x.get('src') or [] if isinstance(s, dict) and s.get('url')), '')
         put(q, a, key, 'now' if fast else 'week', val, say('바꿀 신호', line if sure else f'확인되지 않은 소식: {line}', src=src, t=t), now, first <= cut and seen <= cut)
 
 
 def news_bad(box, now):
     """글 소식 파일이 믿을 만한가 → 문제들."""
-    if not isinstance(box, dict):
+    if not isinstance(box, dict) or not isinstance(box.get('items', []), list):
         return ['글에서 나온 큰 소식(news.json)을 읽지 못함']
     try:
         old = not dt.timedelta(minutes=-5) <= now - ts(box['made']) <= dt.timedelta(hours=NEWS_H)
@@ -173,7 +180,7 @@ def hold(q, a, now_, rec, rid, now, put, say):
         if off:
             put(q, a, 'hold', 'now', [rid, off, now_['fp']], say('보유 변화', f"추천과 다르게 사고파셨습니다({', '.join(off)}). 새 보유를 기준으로 추천과 분석을 다시 정합니다.", t=off[0] if len(off) == 1 else None), now)
         elif e and e['state'] == '대기':      # 회의 전에 되돌리심(잘못 적으셨던 것)
-            e['state'] = '끝'
+            e.update(state='끝', val=None)      # 같은 것을 다시 적으시면 새 일
     if val is None or not sum(val.values()):
         return
     tot, near = sum(val.values()) + (cash or 0), []
@@ -184,7 +191,10 @@ def hold(q, a, now_, rec, rid, now, put, say):
                 near.append(t)
     if sorted(near) != v['near']:
         v['near'] = sorted(near)
-        if near:
+        e = q.get(f'{a}|share')
+        if not near and e and e['state'] == '대기':
+            e.update(state='끝', val=None)
+        elif near:
             put(q, a, 'share', 'week', [rid, v['near']], say('보유 변화', f"산 뒤의 비중이 추천과 다르게 보입니다({', '.join(v['near'])}). 현금이 맞게 적혔는지와 함께 봅니다."), now)
 
 

@@ -621,6 +621,14 @@ measure(at(12, 9, 5), 7)
 ok('닿자마자 회의 줄에 서기 전에도 멈춤', '깨지는 조건' in state(at(12, 9, 6))[1], state(at(12, 9, 6)))
 key = scan(L, H, at(12, 9, 17))
 ok('닿은 것으로 회의가 열리고 그동안 멈춤', key and '깨지는 조건' in str(A.meetings(L)[0]['signals']) and state(at(12, 9, 18))[0])
+ask_ = f'{L}/wealth/acct/meet/{key}/ask.json'
+keep_ = B.load(ask_)
+os.remove(ask_)
+q_ = B.load(W.p(L, 'queue.json'))
+B.write(W.p(L, 'queue.json'), {**q_, 'items': {'a1|hold': {**next(e for e in q_['items'].values() if e['state'] == '회의'), 'when': 'now'}}})
+ok('회의 파일이 사라지면 어떤 급한 신호든 멈춤', state(at(12, 9, 19))[0])
+B.write(W.p(L, 'queue.json'), q_)
+B.write(ask_, keep_)
 measure(at(12, 9, 35), 10)
 measure(at(12, 10, 5), 7)      # 회의 중에 풀렸다가 다시 닿음
 key = ask()['key']

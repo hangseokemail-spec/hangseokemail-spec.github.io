@@ -399,11 +399,13 @@ def hits(L):
                 if ln.strip():
                     x = json.loads(ln)
                     if 'hit' not in x:      # 앞에 적은 줄에 붙는 표시: told 편지를 보냄 · done 협의체가 그 뒤에 다뤄 handled를 적음
+                        if set(x) - {'told', 'done', 'at'} or not all(isinstance(x[k], list) for k in ('told', 'done') if k in x):
+                            raise ValueError('표시 줄의 모양이 다름')
                         for k in ('told', 'done'):
                             for h in x.get(k, []):
                                 out[h][k] = True
                     else:
-                        if x['hit'] in out or not isinstance(x['accounts'], list) or not all(isinstance(v, str) and v for v in [x['hit'], x['id'], x['ticker'], *x['accounts']]):
+                        if x['hit'] in out or {'told', 'done'} & set(x) or not x['accounts'] or not isinstance(x['accounts'], list) or not all(isinstance(v, str) and v for v in [x['hit'], x['id'], x['ticker'], *x['accounts']]):
                             raise ValueError('줄의 모양이 다르거나 번호가 겹침')
                         day(x['at'])
                         out[x['hit']] = {**x, 'told': False}
@@ -421,9 +423,9 @@ HITS = ('wealth', 'turn', 'pledge_hits.jsonl')
 
 def answered(mark, h):
     """처리 표시 mark가 닿은 기록 h까지 다룬 것인가. 회의보다 뒤에 닿은 것을 함께 끝내지 않는다."""
-    if mark.get('hits'):
+    if 'hits' in mark:
         return h['hit'] in mark['hits']
-    return not after(h['at'], mark['at']) if len(str(mark['at'])) > 10 else day(h['at']) < day(mark['at'])
+    return after(mark['at'], h['at']) if len(str(mark['at'])) > 10 else day(h['at']) < day(mark['at'])
 
 
 def track(o, r):

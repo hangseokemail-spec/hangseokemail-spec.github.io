@@ -56,8 +56,8 @@ base = errs(J(W5))
 ok('바른 판단은 막히지 않음', base == [], base)
 ok('조건에 걸려 줄인 비중은 합이 정한 몫을 넘지 않음', A.shares({'A': 20, 'B': 20, 'C': 20, 'D': 20, 'E': 10.01, 'F': 5.01, 'G': 4.98}, .7) == {'A': 14, 'B': 14, 'C': 14, 'D': 14, 'E': 7, 'F': 3.5, 'G': 3.48})
 ok('만류하는 말은 조언에 쓸 수 있음', not A.advice_errors({'verdict': '총평 한 문장', 'body': '지금은 매수 시기가 아닙니다.', 'good': [], 'weak': [{'t': 'ㄱ'}], 'caution': [{'t': 'ㄴ'}], 'check': [], 'do': []}))
-h_ = A.hush({'state': '있음', 'verdict': 'AAA 10주를 지금 매수해 주세요.', 'body': '반도체에 몰려 있습니다. 지금 AAA를 10주 사 주세요.', 'good': [{'t': '오늘은 AAA 매수가 필요합니다.'}], 'weak': [{'t': '한 업종이 절반을 넘습니다.'}], 'caution': [], 'check': [], 'do': [{'t': 'x'}]})
-ok('멈춘 동안에는 사고파는 이야기가 든 문장을 뺌', 'AAA' not in str(h_) and h_['body'] == '반도체에 몰려 있습니다.' and h_['weak'] and not h_['do'] and A.hush({'state': '없음'}) == {'state': '없음'})
+h_ = A.hush({'state': '있음', 'at': 'x', 'verdict': '오늘 밤 QQQ에 남은 현금의 절반을 넣으세요.', 'body': 'QQQ', 'good': [{'t': 'QQQ'}], 'weak': [{'t': 'QQQ'}], 'caution': [{'t': 'QQQ'}], 'check': [{'t': 'QQQ'}], 'do': [], 'split': ['QQQ']})
+ok('멈춘 동안에는 사람이 쓴 문장을 모두 거둠', 'QQQ' not in str(h_) and h_['at'] == 'x' and A.hush({'state': '없음'}) == {'state': '없음'})
 ok('추천의 핵심이 없거나 길거나 숫자가 없으면 막음', all(any('핵심' in x for x in errs(J(W5, pitch=v))) for v in (None, {**PITCH, 'need': '가' * 141}, {**PITCH, 'points': ['숫자가 없는 이유 한 줄입니다'] * 2}, {**PITCH, 'points': PITCH['points'][:1]}, {**PITCH, 'cost': ''})))
 
 

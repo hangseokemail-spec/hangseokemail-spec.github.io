@@ -370,19 +370,11 @@ def us_errors(b, p, sp):
 ORDER = r'(매수|매도|매입|처분|정리|청산|손절|익절|추가|축소|확대|교체|투자)(를|을)?\s*(하|해)?\s*(세요|십시오|시기\s*바|시길|시죠|시지요|야\s*합니다|야\s*한다|두세요|시?는\s*(것이|게|편이)\s*(좋|낫)|라\b|할\s*때)|(사|파|담으|파시|늘리|줄이|채우|옮기|갈아타|덜어\s*내|더\s*담으|사\s*두|사\s*모으|들어가)(세요|십시오|시기\s*바|시길|시죠|시지요|시?는\s*(것이|게|편이)\s*(좋|낫))|(사|팔아|담아|늘려|줄여|채워|옮겨|덜어\s*내)야\s*(합니다|한다|할)|(살|팔|담을|늘릴|줄일)\s*때(입니다|다|예요)|(매수|매도|비중\s*(확대|축소))(를|을)?\s*(권|추천)'
 
 
-TRADE = r'매수|매도|매입|처분|청산|손절|익절|(?<![가-힣])(사|파|살|팔|산|판|사서|팔아|팔고|사고)(?![가-힣])|(사|파|담으|늘리|줄이|채우|옮기|모으)(세요|십시오|시|면|는|기|려)|(사|팔|담|늘려|줄여|채워|옮겨|모아)(아|야|어)?\s*(주|두|야)|(담|늘릴|줄일|채울)\s|\d\s*주(?![가-힣]*(일|년|간|주))|비중을'
-
-
 def hush(x):
-    """매수 안내를 멈춘 동안의 조언. 말로 쓴 권고는 코드가 다 가려낼 수 없어, 사고파는 이야기가 든 문장은 통째로 뺀다(12/25 아스트라)."""
+    """매수 안내를 멈춘 동안의 조언. 말로 쓴 권고는 코드가 다 가려낼 수 없어(12/25 아스트라) 사람이 쓴 문장은 모두 거두고 정해진 말만 보낸다."""
     if x.get('state') != '있음':
         return x
-    cut = lambda s: ' '.join(t for t in re.split(r'(?<=[.!?])\s+', str(s or '')) if not re.search(TRADE, t)).strip()   # noqa: E731
-    out = {**x, 'verdict': cut(x.get('verdict')), 'body': cut(x.get('body')), 'do': []}
-    for k in ADVICE:
-        if k != 'do':
-            out[k] = [{**v, 't': t} for v in x.get(k) or [] if (t := cut(v.get('t')))]
-    return {**out, 'split': [], 'hushed': True, 'verdict': out['verdict'] or '추천을 다시 보고 있어 총평을 잠시 줄여 보여 드립니다.'}
+    return {**x, 'verdict': '추천을 다시 보고 있어 총평을 잠시 거두었습니다.', 'body': '확인이 끝나면 새 총평을 보여 드립니다.', **{k: [] for k in ADVICE}, 'split': [], 'hushed': True}
 
 
 def advice_errors(x):
@@ -970,7 +962,7 @@ def unpledged(L, a, now, queue=None):
     touched, whole = PL.hits(L)
     queue = queue or {}
     try:      # 지금 닿아 있는데 그 계좌의 기록이 없으면 기록이 빠진 것
-        whole = whole and all(any(h['id'] == x['id'] and a in h['accounts'] for h in touched) for x in d['rows'] if ok and x.get('live') and a in x['accounts'])
+        whole = whole and all(any(h['id'] == x['id'] and a in h['accounts'] and not h.get('done') for h in touched) for x in d['rows'] if ok and x.get('live') and a in x['accounts'])
     except KeyError:
         whole = False
     if not ok or not whole:
@@ -1640,7 +1632,7 @@ def build(L, hub, now=None, fetch=True, bars=None, ctx=None, halt='', inside=Non
     etfs = kr_etfs(hub) if any(r['market'] == 'KR' for r in safe) else {}
     fresh = {}
     for k, e in lined.items():
-        if e.get('state') == '대기' and e.get('when') == 'now':
+        if e.get('when') == 'now' and (e.get('state') == '대기' or lost_meet(L, e)):
             fresh.setdefault(k.split('|')[0], set()).add(k.split('|')[1])
     fresh = {a: 'hold' if x == {'hold'} else 'news' for a, x in fresh.items()}      # 아직 답하지 않은 급한 소식이 있는 계좌
     nm, held, kept, opened = ctx['names'], good(pj(L, 'held.json'), {}), lines(L, 'decisions.jsonl') if reads(pj(L, 'decisions.jsonl')) else [], meetings(L)
@@ -1666,7 +1658,7 @@ def build(L, hub, now=None, fetch=True, bars=None, ctx=None, halt='', inside=Non
             if why:
                 state, stop_why = '보류', why
             own = {x['t']: x['w'] for x in r['rows']}
-            if state == '추천' and (r['market'] != market_of(p['kind']) or us_errors(own, p, can) if r['market'] == 'US' else kr_errors(own, p['kind'], P.get('irp_safe'), etfs)):      # 명단이나 안전자산의 근거가 바뀌었으면 앞서 통과한 추천도 멈춤
+            if state == '추천' and (r['market'] != market_of(p['kind']) or (us_errors(own, p, can) if r['market'] == 'US' else kr_errors(own, p['kind'], P.get('irp_safe'), etfs))):      # 명단이나 안전자산의 근거가 바뀌었으면 앞서 통과한 추천도 멈춤
                 state, stop_why = '보류', '추천 종목이 이 계좌에 담을 수 있는 범위인지 확인하지 못해 확인이 끝날 때까지 멈춥니다.'
             since = order = None
             if state == '추천':      # 언제부터 사도 된다고 보여 드렸나 — 멈췄다가 풀리면 그때부터 다시 셈
@@ -1686,7 +1678,7 @@ def build(L, hub, now=None, fetch=True, bars=None, ctx=None, halt='', inside=Non
             rows = [{'t': x['t'], 'name': nm.get(x['t'], x['t']), 'w': pct[x['t']], 'fit': x.get('fit') or '', 'hit': x['t'] in hit} for x in r['rows']]
             days = [x for x in watch(L, hub, r, j, ctx, now) if x['date'] and x['kind'] == '실적']
             alt = [{**x, 'state': '기다림' if w is None else '걸림' if ctx['alts'][r['id']]['hit'] else '안 걸림', 'rows': [{'t': t, 'w': y} for t, y in shares(own, x['k']).items()]} for x in r.get('alt') or []]
-            rec = {'state': state, 'stop': state != '추천', 'stop_why': stop_why, 'since': since, 'id': r['id'], 'jid': r['jid'], 'at': r['logged'], 'date': r['logged'][:10], 'buy_day': r['buy_day'], 'order_day': order, 'order_close': close_at(order, r['market']).isoformat(timespec='seconds') if order else None, 'conf': j.get('confidence'), 'headline': j.get('headline') or '', 'pitch': j.get('pitch'),
+            rec = {'state': state, 'stop': state != '추천', 'stop_why': stop_why, 'since': since, 'id': r['id'], 'jid': r['jid'], 'at': r['logged'], 'date': r['logged'][:10], 'buy_day': r['buy_day'], 'order_day': order, 'order_close': close_at(order, r['market']).isoformat(timespec='seconds') if order else None, 'conf': j.get('confidence'), 'headline': j.get('headline') or '', 'pitch': j.get('pitch') if state == '추천' else None,
                    'fit': j.get('fit') or {'ok': '모름', 'line': ''}, 'rows': rows, 'cash': pct[CASH], 'tentative': w is None, 'why': {'tickers': y, 'all': j.get('why_all') or []}, 'split': j.get('split') or [],
                    'unasked': [x.get('label') or x['k'] for x in p.get('items') or [] if x.get('k') in MUST and not x.get('asked')] + [k for k in NEED + (() if p['kind'] == 'us' else ('scope',)) if k not in {x.get('k') for x in p.get('items') or []}], 'alt': alt, 'next': {'date': days[0]['date'], 'what': days[0]['what']} if days else None}
         jid = r['jid'] if r else (sorted(glob.glob(os.path.join(L, 'wealth', 'judgments', a, '*.json'))) or [''])[-1].replace(os.path.join(L, 'wealth', 'judgments', ''), '')
@@ -1714,7 +1706,7 @@ def stop_view(p, why, now):
     v = v if isinstance(v, dict) and isinstance(v.get('accounts'), dict) else {'v': 2, 'accounts': {}}
     for x in v['accounts'].values():
         if isinstance(x, dict):
-            x['rec'] = {**(x['rec'] if isinstance(x.get('rec'), dict) else {}), 'state': '보류', 'stop': True, 'stop_why': why, 'since': None, 'order_day': None, 'order_close': None}
+            x['rec'] = {**(x['rec'] if isinstance(x.get('rec'), dict) else {}), 'state': '보류', 'stop': True, 'stop_why': why, 'since': None, 'order_day': None, 'order_close': None, 'pitch': None}
             if isinstance(x.get('advice'), dict) and x['advice'].get('state') == '있음':
                 x['advice'] = {**hush(x['advice']), 'stale': True, 'do': [], 'why': [*(x['advice']['why'] if isinstance(x['advice'].get('why'), list) else []), '새 화면을 만들지 못했습니다']}
     B.write(p, {**v, 'made': B.stamp(now), 'broken': why}, mode=0o644)

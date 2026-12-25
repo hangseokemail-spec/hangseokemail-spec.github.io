@@ -214,7 +214,7 @@ with tempfile.TemporaryDirectory() as d:
     ok(not P.hits(L)[1] and any('기록깨짐' in f for f in os.listdir(os.path.join(hub, 'core/signal/hq/inbox'))), '다음 회차가 돌아도 저절로 정상이 되지 않고 알림')
     open(hf, 'w').write(keep)
     ok(P.hits(L)[1], '되살리면 풀림')
-    for ln in ('{"hit":"h","id":"P","ticker":"AAA","at":"2026-12-20","accounts":"a1"}', keep.splitlines()[0]):
+    for ln in ('{"hit":"h","id":"P","ticker":"AAA","at":"2026-12-20","accounts":["a1"],"done":"false"}', '{"hit":"h","id":"P","ticker":"AAA","at":"2026-12-20","accounts":[]}', '{"done":"h"}', '{"hit":"h","id":"P","ticker":"AAA","at":"2026-12-20","accounts":"a1"}', keep.splitlines()[0]):
         open(hf, 'w').write(keep + ln + '\n')
         ok(not P.hits(L)[1], '계좌가 목록이 아니거나 번호가 겹치면 온전하지 않음')
     open(hf, 'w').write(keep)
@@ -261,6 +261,7 @@ with tempfile.TemporaryDirectory() as d:
     mark('2026-12-23T09:30:00+09:00')
     go(23, 11)
     ok(state()['rows'][0].get('handled') and all(h.get('done') == (h['at'] <= '2026-12-23T09:30') or not h.get('done') for h in P.hits(L)[0]), '바로 적으면 받아들임')
+    ok(not P.answered({'at': '2026-12-20T10:00:00+09:00'}, {'hit': 'h', 'at': '2026-12-20T10:00:00+09:00'}) and P.answered({'at': '2026-12-20T10:00:01+09:00'}, {'hit': 'h', 'at': '2026-12-20T10:00:00+09:00'}) and not P.answered({'at': '2026-12-21T10:00:00+09:00', 'hits': []}, {'hit': 'h', 'at': '2026-12-20'}), '같은 시각이거나 번호를 비워 적었으면 끝내지 않음')
     # 회의보다 뒤에 닿은 것은 앞 회의의 표시로 끝나지 않음
     os.remove(hf)
     os.remove(sp)
