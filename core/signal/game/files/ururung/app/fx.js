@@ -13,7 +13,7 @@ export const T={
  crack:tex(256,256,(g)=>{g.translate(128,128);g.strokeStyle='#fff';g.lineCap='round';for(let i=0;i<11;i++){let a=i/11*6.283+Math.random()*.3,x=0,y=0;for(let k=0;k<7;k++){g.lineWidth=(7-k)*1.6;g.globalAlpha=1-k/8;g.beginPath();g.moveTo(x,y);a+=(Math.random()-.5)*.9;x+=Math.cos(a)*18;y+=Math.sin(a)*18;g.lineTo(x,y);g.stroke()}}}),
 };
 const bl=(m,c)=>{m.blending=/^#f{3,6}$/i.test(c)?THREE.AdditiveBlending:THREE.NormalBlending};
-const rnd=(a,b)=>a+Math.random()*(b-a), add={transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,side:THREE.DoubleSide};
+const rnd=(a,b)=>a+Math.random()*(b-a), add={transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,side:THREE.DoubleSide,forceSinglePass:true};
 // 부채꼴 고리(베기 궤적)
 function arcGeo(r0,r1,ang,n=28){const p=[],u=[],ix=[];for(let i=0;i<=n;i++){const a=(i/n-.5)*ang,s=Math.sin(a),c=Math.cos(a);p.push(s*r0,0,c*r0,s*r1,0,c*r1);u.push(i/n,1,i/n,0);if(i<n){const k=i*2;ix.push(k,k+1,k+2,k+1,k+3,k+2)}}const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(p,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(u,2));g.setIndex(ix);return g}
 export class FX{
