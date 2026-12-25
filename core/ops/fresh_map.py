@@ -447,6 +447,40 @@ def watcher_issues(hub, root, now):
     return out
 
 
+KIND_NAME = {'집 PC': '집 PC', '노트북': '노트북', '학교 PC': '학교 PC'}
+
+
+def devices(hub, root, now):
+    """노선도 '켜진 컴퓨터' 칸 — PC 켜짐 기록(core/home/alive, 14분 안이면 켜짐)과 서버. 기기 고유 이름·폴더는 안 넣음."""
+    try:
+        J = {j['name']: j for j in json.load(open(os.path.join(hub, 'core', 'runner', 'jobs.json'), encoding='utf-8'))['jobs']}
+    except (OSError, ValueError, KeyError):
+        J = {}
+    label = lambda n: (J.get(n) or {}).get('label') or n
+    out = []
+    for p in sorted(glob.glob(os.path.join(hub, 'core', 'home', 'alive', '*.json'))):
+        a = jload(p, {}) or {}
+        t = ts(a.get('at'))
+        on = bool(t and now - t < dt.timedelta(minutes=14))
+        note = '전원이 안 꽂혀 쉼' if a.get('paused') else ('공개 자료 계산만 맡음' if a.get('public_only') else '')
+        if not on:
+            note = f'{t:%m/%d %H:%M}부터 꺼짐' if t else '꺼짐'
+        out.append({'name': KIND_NAME.get(a.get('kind'), 'PC'), 'on': on and not a.get('paused'), 'at': a.get('at'),
+                    'busy': [label(b) for b in a.get('busy') or []] if on else [], 'note': note})
+    out.sort(key=lambda d: ({'집 PC': 0, '노트북': 1, '학교 PC': 2}.get(d['name'], 3), d['name']))
+    run = []
+    for sp in glob.glob(os.path.join(root, 'state', 'state-*.json')) if root else []:
+        for n, js in ((jload(sp, {}) or {}).get('jobs') or {}).items():
+            if js.get('last_start') and (not js.get('last_end') or js['last_end'] < js['last_start']) and not js.get('home_run'):
+                st = ts(js['last_start'])
+                if st and now - st < dt.timedelta(hours=2):
+                    run.append(label(n))
+    pcs_on = any(d['on'] for d in out)
+    out.append({'name': '서버', 'on': True, 'at': now.isoformat(timespec='minutes'), 'busy': sorted(run)[:8],
+                'note': '켜진 PC가 먼저 맡고 서버는 나머지' if pcs_on else 'PC가 모두 꺼져 서버가 맡음'})
+    return out
+
+
 def main():
     a = sys.argv[1:]
     opt = (lambda k, d=None: a[a.index(k) + 1] if k in a else d)
@@ -474,7 +508,7 @@ def main():
             tmp = hp + '.tmp'
             json.dump({'at': at, 'every_min': EVERY_MIN, 'src': 'core/ops/fresh_map.py',
                        'items': [{k: x[k] for k in ('id', 'state', 'day', 'want', 'ran', 'next', 'what')} for x in items],
-                       'issues': issues, 'done': done},
+                       'issues': issues, 'done': done, 'devices': devices(hub, root, now)},
                       open(tmp, 'w', encoding='utf-8'), ensure_ascii=False)
             os.replace(tmp, hp)
             print(f"health.json: 문제 {len(issues)} · 오늘 풀림 {len(done)}")
