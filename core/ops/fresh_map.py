@@ -1,0 +1,382 @@
+#!/usr/bin/env python3
+"""노선도 자리마다 '화면이 쓰는 자료의 마지막 기준일이 있어야 할 날과 맞는가'를 한 번에 훑는다(12/25 석스님 "데이터 신선도 생명이야").
+
+계기: 하이일드 가산금리가 12/9부터 '자료 없음', 원유 재고가 11번 실패하면서도 만든 시각만 새로 찍혀 아무도 몰랐다.
+그래서 작업이 '성공'했는지가 아니라 결과 파일 안의 기준일·건수·멈춤 칸을 본다.
+
+  python3 core/ops/fresh_map.py run --hub . [--ledger <seoks-ledger>] [--root $RUNNER_ROOT] [--health <health.json>] [--now ISO]
+  python3 core/ops/fresh_map.py check --hub .     # 쓰지 않고 표만 찍음
+
+나오는 것
+- core/ops/fresh_map.json (공개): 자리마다 state(정상·늦음·고장·모름)·what(한 줄)·checks(무엇을 봤나·받은 날짜·있어야 할 날). 값·보유·계좌 없음.
+- --health: 노선도 화면이 읽는 {at, every_min, items:[{id, state, what}]}(서버 /srv/seoks/state/radar-data/finance-map/health.json).
+
+판정: 기준일이 한 거래일 늦으면 늦음, 두 거래일 넘게면 고장 · 나이 한도를 넘으면 늦음, 두 배면 고장 · 파일·칸이 없거나 깨지면 고장 ·
+작업이 3번 잇달아 실패하면 고장 · 볼 것이 하나도 없으면 모름. 자리 상태는 그 자리 검사 가운데 가장 나쁜 것.
+표준 라이브러리만, 토큰 0, 늘 끝 코드 0(감시는 멈추지 않는다).
+"""
+import datetime as dt
+import glob
+import json
+import os
+import re
+import sys
+
+KST = dt.timezone(dt.timedelta(hours=9))
+EVERY_MIN = 5
+RANK = {'정상': 0, '모름': 1, '늦음': 2, '고장': 3}
+
+# 자리 id → 검사들. f=파일(h 허브·l 장부), k=날짜 칸(점으로), want: us(직전 미국 거래일, due 시각 전엔 그 전날 몫)·age_h·until(오늘 이후여야)
+# j=작업(실행기 상태의 last_ok 나이·잇단 실패), pool=서버 지표 풀 계열의 마지막 날 나이(일), stop=그 칸이 true면 고장
+SPEC = {
+    'brief':    [dict(n='석스 브리프 최신 판', glob='h:core/brief/editions/2026-*.json', want='brief')],
+    'seoko':    [dict(n='석스코노미 최신 호', f='h:core/seokonomy/issues/index.json', k='updated', age_h=8 * 24)],
+    'research': [dict(n='글로벌 리서치 모으기', j='research-hub', age_h=30)],
+    'future':   [dict(n='이미 와 있는 미래 지도', f='h:core/future/map.json', k='locked', age_h=9 * 24)],
+    'radar':    [dict(n='실적 레이더 화면', f='h:radar/latest.json', k='built', age_h=26), dict(n='레이더 다시 만들기', j='radar-rebuild', age_h=26)],
+    'fund':     [dict(n='펀더멘털 저울 가격 기준일', f='h:fund/index.json', k='price_d', want='us', due='09:30')],
+    'ta':       [dict(n='타점 기준일', f='h:ta/data/index.json', k='asof', want='us', due='08:15')],
+    'chart':    [dict(n='차트 시그널 기준일', f='h:chart/data/top10.json', k='asof', want='us', due='08:00')],
+    'top100':   [dict(n='기업 TOP100 매일 갱신', j='top100-daily', age_h=30)],
+    'etf':      [dict(n='액티브 ETF 판', f='h:core/etf/board.json', k='updated', age_h=30)],
+    'guru':     [dict(n='구루 13F 빈칸 채우기', j='gaps-fill-13f', age_h=8 * 24)],
+    'regime':   [dict(n='시장국면 기준일', f='h:regime/verdict.json', k='asof', want='us', due='08:00')],
+    'stance':   [dict(n='대세 판정 유효 기한', f='h:core/stance/current.json', k='valid_until', want='until')],
+    'criteria': [dict(n='판단 기준 판정', f='h:core/criteria/current.json', k='made', age_h=8 * 24)],
+    'wind':     [dict(n='매크로판(풍향계 재료)', f='h:core/series/us_macro_board.json', k='updated', age_h=30),
+                 dict(n='풍향계 전파', j='fresh-propagate-wind', age_h=30)],
+    'pb':       [dict(n='석스 콜 기준일', f='h:pb/board.json', k='asof', want='us', due='09:55'),
+                 dict(n='석스 콜 더 보기 기준일', f='h:pb/extra.json', k='asof', want='us', due='09:55'),
+                 dict(n='석스 콜 미래 그림 기준일', f='h:pb/future.json', k='asof', want='us', due='09:55')],
+    'ports':    [dict(n='추천 포트 매일 판단', j='wealth-ports-daily', age_h=30), dict(n='추천 포트 지켜보기', j='wealth-ports-watch', age_h=30)],
+    'acct':     [dict(n='계좌별 추천 화면 자료', f='l:wealth/acct/view.json', k='made', age_h=5), dict(n='계좌별 추천 계산', j='wealth-acct', age_h=3)],
+    'alert':    [dict(n='매수·매도 알림 감시', j='wealth-trigger-watch', age_h=2), dict(n='산 이유 약정 상태', f='l:wealth/turn/pledge_state.json', k='at', age_h=3)],
+    's_text':   [dict(n='회사별 큰 소식', f='l:share/news.json', k='made', age_h=26), dict(n='소식 AI 판단 멈춤', f='l:share/news.json', stop='feeds.judge.stop')],
+    's_rep':    [dict(n='리포트 소화 묶음', j='digest-build', age_h=30), dict(n='리포트 받아 오기', j='report-sync', age_h=30)],
+    's_earn':   [dict(n='실적 발표 감시', j='earnings-watch', age_h=30)],
+    's_px':     [dict(n='시세 풀 미국 종가', f='h:core/data/prices/status.json', k='daily.us.asof', want='us', due='07:05')],
+    's_mac':    [dict(n='매크로판', f='h:core/series/us_macro_board.json', k='updated', age_h=30),
+                 dict(n='원유 재고(EIA) 마지막 주', f='h:core/series/us_eia.json', k='last_week', age_h=13 * 24),
+                 dict(n='하이일드 가산금리(풀)', pool='fred:BAMLH0A0HYM2', age_h=5 * 24),
+                 dict(n='연결 고리 판정', f='h:core/thesis/lines_status.json', k='updated', age_h=4 * 24)],
+    's_big':    [dict(n='SEC 공시 받기', j='feed-sec', age_h=30)],
+    'score':    [dict(n='날마다 채점', f='h:core/evo/status.json', k='made', age_h=26)],
+    'evo':      [dict(n='자연선택 후보 찾기', j='evo-find', age_h=8 * 24)],
+    'mem':      [dict(n='장기기억 밤 재생', f='h:core/thesis/memory/long.json', k='updated', age_h=26)],
+}
+
+
+# 마지막으로 돈 시각을 볼 작업(노선도 map.json nodes.jobs와 같은 이름) — 검사에 j가 있으면 그것도 씀
+RAN = {'brief': 'brief-lock', 'seoko': 'seokonomy-lock', 'fund': 'fund-daily', 'ta': 'ta-build', 'chart': 'chart-daily', 'regime': 'regime-daily',
+       'stance': 'stance-watch', 'criteria': 'criteria-judge', 'pb': 'pb-board', 'etf': 'etf-board', 'future': 'future-week', 'wind': 'fresh-propagate-wind',
+       'mem': 'memory-replay', 'score': 'evo-daily', 's_px': 'prices-daily', 's_mac': 'macro-us', 's_text': 'share-news', 'radar': 'radar-rebuild'}
+URGENT = {'acct', 'alert', 'ports', 'pb', 'brief', 's_px', 'stance', 'regime', 'ta', 'chart', 'fund'}   # 석스님이 보는 답·알림이 바로 기대는 곳
+WATCH = {'evo', 'mem', 'guru', 'seoko', 'future', 'criteria', 'score'}                                  # 늦어도 오늘 답이 바뀌지 않는 곳
+
+
+def jload(p, d=None):
+    try:
+        with open(p, encoding='utf-8') as f:
+            return json.load(f)
+    except (OSError, ValueError):
+        return d
+
+
+def ts(v):
+    """'2026-12-25T10:25+09:00'·'2026-12-25 07:28 KST'·'2026-12-24'·20261224 → aware datetime(KST)."""
+    if v is None:
+        return None
+    s = str(v).strip()
+    if re.fullmatch(r'\d{8}', s):
+        s = f'{s[:4]}-{s[4:6]}-{s[6:]}'
+    s = s.replace(' KST', '').replace('Z', '+00:00')
+    m = re.match(r'(\d{4}-\d\d-\d\d)(?:[T ](\d\d:\d\d(?::\d\d)?))?([+-]\d\d(?::?\d\d)?)?', s)
+    if not m:
+        return None
+    tz = m[3] or '+09:00'
+    if re.fullmatch(r'[+-]\d\d', tz):
+        tz += ':00'
+    try:
+        d = dt.datetime.fromisoformat(f"{m[1]}T{m[2] or '00:00'}{tz}")
+    except ValueError:
+        return None
+    return d.astimezone(KST)
+
+
+def dig(d, key):
+    for k in key.split('.'):
+        d = d.get(k) if isinstance(d, dict) else None
+    return d
+
+
+def us_expected(hub, now, due):
+    """그 자리가 지금 갖고 있어야 할 미국 거래일. 마감(due) 전이면 하루 앞 시각의 몫."""
+    hh, mm = (int(x) for x in (due or '10:00').split(':'))
+    base = now if now.time() >= dt.time(hh, mm) else now - dt.timedelta(days=1)
+    try:
+        sys.path.insert(0, os.path.join(hub, 'core', 'data'))
+        import prices as P  # noqa
+        return P.last_us_session(base.replace(hour=23, minute=59) if base is not now else base)
+    except Exception:  # noqa: BLE001 — 달력을 못 읽으면 평일 셈
+        d = (base - dt.timedelta(hours=7)).date()
+        while d.weekday() >= 5:
+            d -= dt.timedelta(days=1)
+        return d
+
+
+def us_lag(hub, got, exp):
+    """got(날짜)가 exp보다 몇 거래일 늦은가."""
+    if got >= exp:
+        return 0
+    n, d = 0, exp
+    try:
+        sys.path.insert(0, os.path.join(hub, 'core', 'data'))
+        import prices as P  # noqa
+        while d > got and n < 30:
+            d = P.last_us_session(dt.datetime.combine(d, dt.time(5, 0), KST))  # 그 날 새벽 = 전 거래일
+            n += 1
+        return n
+    except Exception:  # noqa: BLE001
+        return sum(1 for i in range((exp - got).days) if (got + dt.timedelta(days=i + 1)).weekday() < 5)
+
+
+def brief_expected(now):
+    """브리프는 화~토 08:30 발행. 그 시각 전이면 앞 발행일."""
+    d = now.date() if now.time() >= dt.time(8, 45) else now.date() - dt.timedelta(days=1)
+    while d.weekday() not in (1, 2, 3, 4, 5):
+        d -= dt.timedelta(days=1)
+    return d
+
+
+def job_state(root, hub, name):
+    """(last_ok datetime|None, fail_streak) — 서버 실행기 상태, 없으면 허브 runner_log."""
+    best, streak = None, 0
+    for p in glob.glob(os.path.join(root, 'state', 'state-*.json')) if root else []:
+        js = ((jload(p, {}) or {}).get('jobs') or {}).get(name) or {}
+        t = ts(js.get('last_ok'))
+        if t and (not best or t > best):
+            best = t
+        streak = max(streak, int(js.get('fail_streak') or 0))
+    if best or streak:
+        return best, streak
+    try:
+        with open(os.path.join(hub, 'core', 'ops', 'runner_log.jsonl'), encoding='utf-8') as f:
+            rows = [r for r in (json.loads(x) for x in f if f'"{name}"' in x) if r.get('job') == name]
+    except (OSError, ValueError):
+        return None, 0
+    for r in rows:
+        if r.get('status') in ('ok', 'skip'):
+            best, streak = ts(r.get('end')), 0
+        elif r.get('status') == 'fail':
+            streak += 1
+    return best, streak
+
+
+def pool_last(name):
+    try:
+        import ledger  # noqa — core/data
+        if not os.path.isdir(os.path.join(ledger.root(), 'series')):
+            return 'no_pool'
+        rows = ledger.get_series([name]).get(name) or []
+        return rows[-1]['date'] if rows else None
+    except Exception:  # noqa: BLE001
+        return 'no_pool'
+
+
+def age_state(age_h, lim):
+    return '정상' if age_h <= lim else ('늦음' if age_h <= 2 * lim else '고장')
+
+
+def fmt_age(h):
+    return f'{h:.0f}시간' if h < 48 else f'{h / 24:.1f}일'
+
+
+def check_one(c, hub, ledger, root, now):
+    """→ dict(n, state, got, want, why)"""
+    r = dict(n=c['n'])
+    if 'j' in c:
+        last, streak = job_state(root, hub, c['j'])
+        r['got'] = last.isoformat(timespec='minutes') if last else None
+        r['want'] = f"{c['age_h']}시간 안 성공"
+        if streak >= 3:
+            r.update(state='고장', why=f"{c['n']}: 작업 {c['j']}가 {streak}번 잇달아 실패")
+        elif not last:
+            r.update(state='모름', why=f"{c['n']}: 작업 {c['j']} 성공 기록을 못 찾음")
+        else:
+            a = (now - last).total_seconds() / 3600
+            r.update(state=age_state(a, c['age_h']), why=f"{c['n']}: 마지막 성공 {fmt_age(a)} 전(한도 {fmt_age(c['age_h'])})")
+        return r
+    if 'pool' in c:
+        last = pool_last(c['pool'])
+        if last == 'no_pool':
+            return dict(r, state='모름', why=f"{c['n']}: 지표 풀이 없는 자리(서버에서만 봄)")
+        if not last:
+            return dict(r, state='고장', why=f"{c['n']}: 풀에 값이 없음")
+        a = (now - ts(last)).total_seconds() / 3600
+        return dict(r, got=last, want=f"{c['age_h'] // 24}일 안", state=age_state(a, c['age_h']), why=f"{c['n']}: 마지막 값 {last}")
+    if 'glob' in c:
+        side, pat = c['glob'].split(':', 1)
+        base = hub if side == 'h' else ledger
+        fs = sorted(glob.glob(os.path.join(base or '', pat)))
+        got = ts(os.path.basename(fs[-1])[:10]) if fs else None
+        exp = brief_expected(now)
+        r.update(got=got.date().isoformat() if got else None, want=exp.isoformat())
+        if not got:
+            return dict(r, state='고장', why=f"{c['n']}: 판이 하나도 없음")
+        lag = sum(1 for i in range((exp - got.date()).days) if (got.date() + dt.timedelta(days=i + 1)).weekday() in (1, 2, 3, 4, 5))
+        st = '정상' if lag <= 0 else ('늦음' if lag == 1 else '고장')
+        return dict(r, state=st, why=f"{c['n']}: {r['got']}(있어야 할 판 {r['want']})")
+    side, path = c['f'].split(':', 1)
+    base = hub if side == 'h' else ledger
+    if not base:
+        return dict(r, state='모름', why=f"{c['n']}: 장부를 붙이지 않은 자리")
+    d = jload(os.path.join(base, path))
+    if d is None:
+        return dict(r, state='고장', why=f"{c['n']}: {path} 없음·깨짐")
+    if 'stop' in c:
+        v = dig(d, c['stop'])
+        return dict(r, got=v, want='false', state='늦음' if v is True else '정상',   # 밀린 글을 읽는 동안에도 true — 늦음으로만(게시판 스레드 12/25)
+                    why=f"{c['n']}: 멈춤" + (f"({dig(d, c['stop'].rsplit('.', 1)[0] + '.bad')})" if v is True else ' 없음'))
+    raw = dig(d, c['k'])
+    t = ts(raw)
+    if not t:
+        return dict(r, state='고장', why=f"{c['n']}: {path}에 {c['k']} 칸이 없음")
+    w = c.get('want')
+    if w == 'us':
+        exp = us_expected(hub, now, c.get('due'))
+        lag = us_lag(hub, t.date(), exp)
+        r.update(got=t.date().isoformat(), want=exp.isoformat())
+        return dict(r, state='정상' if lag == 0 else ('늦음' if lag == 1 else '고장'),
+                    why=f"{c['n']}: {r['got']}" + (f"(있어야 할 날 {r['want']}, {lag}거래일 늦음)" if lag else ''))
+    if w == 'until':
+        r.update(got=t.date().isoformat(), want=f'{now.date()} 이후')
+        late = (now.date() - t.date()).days
+        return dict(r, state='정상' if late <= 0 else ('늦음' if late <= 2 else '고장'),
+                    why=f"{c['n']}: {r['got']}까지" + (f'(기한 {late}일 지남)' if late > 0 else ''))
+    a = (now - t).total_seconds() / 3600
+    r.update(got=t.isoformat(timespec='minutes'), want=f"{fmt_age(c['age_h'])} 안")
+    return dict(r, state=age_state(a, c['age_h']), why=f"{c['n']}: {fmt_age(max(a, 0))} 전(한도 {fmt_age(c['age_h'])})")
+
+
+def sweep(hub, ledger, root, now, spec=SPEC):
+    sys.path.insert(0, os.path.join(hub, 'core', 'data'))
+    out = []
+    for nid, cs in spec.items():
+        rs = []
+        for c in cs:
+            try:
+                rs.append(check_one(c, hub, ledger, root, now))
+            except Exception as e:  # noqa: BLE001 — 검사 코드가 틀려도 다른 자리는 계속
+                rs.append(dict(n=c['n'], state='모름', why=f"{c['n']}: 검사 오류 {type(e).__name__}"))
+        worst = max(rs, key=lambda x: RANK[x['state']]) if rs else dict(state='모름', why='볼 것이 없음')
+        bad = [x['why'] for x in rs if x['state'] in ('고장', '늦음')]
+        days = [x['got'][:10] for x in rs if x.get('got') and re.match(r'\d{4}-\d\d-\d\d', str(x['got'])) and 'want' in x and '시간 안 성공' not in str(x['want'])]
+        jn = RAN.get(nid) or next((c['j'] for c in cs if 'j' in c), None)
+        ran = job_state(root, hub, jn)[0] if jn else None
+        out.append(dict(id=nid, state=worst['state'], day=min(days) if days else None, ran=ran.isoformat(timespec='minutes') if ran else None,
+                        next=None, what=' · '.join(bad) if bad else worst['why'], checks=rs))
+    return out
+
+
+def lv_of(nid, state):
+    if nid in URGENT and state == '고장':
+        return '급함'
+    if nid in WATCH:
+        return '지켜봄'
+    return '오늘' if state in ('고장', '늦음') else '지켜봄'
+
+
+def other_watchers(hub, now):
+    """이미 있는 감시가 찾은 문제 → issues 줄(key·id·lv·what·by). 파일이 3시간 넘게 묵었으면 그 감시 자체를 문제로."""
+    out = []
+    sl = jload(os.path.join(hub, 'core', 'ops', 'seat_lag.json'), {}) or {}
+    if sl.get('state') in ('늦음', '고장'):
+        lt = sorted(sl.get('late') or [], key=lambda x: -x.get('min', 0))
+        real = [x for x in lt if x.get('min', 0) < 24 * 60]
+        out.append(dict(key='server-seat-lag', id='server', lv='오늘' if sl['state'] == '늦음' else '급함',
+                        what=f"서버 작업 {sl.get('waiting')}개가 차례를 기다림, 가장 오래 {real[0]['min'] if real else lt[0]['min']}분({(real or lt)[0]['job']})",
+                        by='자동(서버가 차례대로 돌림)·Claude(자리 늘리기)'))
+    af = jload(os.path.join(hub, 'core', 'ops', 'app_fresh.json'), {}) or {}
+    amap = {'시세 풀(브리프)': 's_px', '석스 브리프': 'brief', 'Stock 시세': 's_px', '시장국면': 'regime', '차트 시그널': 'chart', '타점': 'ta',
+            '펀더멘털 저울': 'fund', '석스 콜': 'pb', '석스 콜 더 보기': 'pb', '석스 콜 미래 그림': 'pb'}
+    if af.get('day') == now.date().isoformat():
+        for r in af.get('apps') or []:
+            if not r.get('ok') and r.get('late'):
+                out.append(dict(key=f"app-fresh-{r.get('job')}", id=amap.get(r.get('app'), 'server'), lv='급함' if r.get('app') in ('석스 브리프', '시세 풀(브리프)') else '오늘',
+                                what=f"{r.get('app')} 마감({r.get('due')}) 지남 — 받은 날 {r.get('got')}, 있어야 할 날 {af.get('expected')}" + (f" · {r['why']}" if r.get('why') else ''),
+                                by='자동(줄 세움)·Claude'))
+    cc = jload(os.path.join(hub, 'core', 'ops', 'copy_check.json'), {}) or {}
+    for r in (cc.get('rows') or cc.get('items') or []):
+        if isinstance(r, dict) and r.get('state') == '고장':
+            out.append(dict(key=f"copy-{r.get('name') or r.get('job')}", id='server', lv='지켜봄', what=f"B로 넘긴 지시문 어긋남: {r.get('name') or r.get('job')}", by='Claude'))
+    return out
+
+
+def merge_issues(items, extra, prev, now):
+    """지금 문제(검사 + 다른 감시) → issues(열림)·done(오늘 닫힘). since·until은 앞 회차(prev)에서 이어 받음."""
+    at = now.isoformat(timespec='minutes')
+    cur = {}
+    for x in items:
+        if x['state'] in ('고장', '늦음'):
+            cur[f"fresh-{x['id']}"] = dict(key=f"fresh-{x['id']}", id=x['id'], lv=lv_of(x['id'], x['state']), what=x['what'],
+                                           held=None, by='자동(다음 회차)' if x['state'] == '늦음' else 'Claude', you=None)
+    for e in extra:
+        cur[e['key']] = dict(held=None, you=None, **e)
+    old = {i['key']: i for i in prev.get('issues') or []}
+    issues = []
+    for k, v in cur.items():
+        v['since'] = (old.get(k) or {}).get('since') or at
+        issues.append(v)
+    done = [d for d in prev.get('done') or [] if str(d.get('until', ''))[:10] == now.date().isoformat() and d['key'] not in cur]
+    for k, v in old.items():
+        if k not in cur:
+            done.append(dict(v, until=at))
+    order = {'급함': 0, '오늘': 1, '지켜봄': 2}
+    issues.sort(key=lambda i: (order.get(i['lv'], 9), i['since']))
+    return issues, done
+
+
+def main():
+    a = sys.argv[1:]
+    opt = (lambda k, d=None: a[a.index(k) + 1] if k in a else d)
+    mode = a[0] if a else 'check'
+    hub = os.path.abspath(opt('--hub', '.'))
+    ledger = opt('--ledger') or os.environ.get('LEDGER_DIR')
+    root = opt('--root', os.environ.get('RUNNER_ROOT', ''))
+    now = dt.datetime.fromisoformat(opt('--now')).astimezone(KST) if opt('--now') else dt.datetime.now(KST)
+    items = sweep(hub, ledger, root, now)
+    at = now.isoformat(timespec='minutes')
+    n = {s: sum(1 for x in items if x['state'] == s) for s in RANK}
+    if mode == 'run':
+        doc = {'_설명': '노선도 자리마다 화면 자료의 마지막 기준일 점검(core/ops/fresh_map.py). 날짜만, 값·보유·계좌 없음', 'at': at,
+               'count': n, 'items': items}
+        p = os.path.join(hub, 'core', 'ops', 'fresh_map.json')
+        old = jload(p, {}) or {}
+        if [(x['id'], x['state'], x['what']) for x in old.get('items') or []] != [(x['id'], x['state'], x['what']) for x in items] \
+                or (now - (ts(old.get('at')) or now - dt.timedelta(days=1))).total_seconds() > 3 * 3600:
+            json.dump(doc, open(p, 'w', encoding='utf-8'), ensure_ascii=False, indent=1)   # 바뀌었거나 3시간마다만 커밋되게
+        hp = opt('--health')
+        if hp:
+            os.makedirs(os.path.dirname(hp), exist_ok=True)
+            prev = jload(hp, {}) or {}
+            issues, done = merge_issues(items, other_watchers(hub, now), prev, now)
+            tmp = hp + '.tmp'
+            json.dump({'at': at, 'every_min': EVERY_MIN, 'src': 'core/ops/fresh_map.py',
+                       'items': [{k: x[k] for k in ('id', 'state', 'day', 'ran', 'next', 'what')} for x in items],
+                       'issues': issues, 'done': done},
+                      open(tmp, 'w', encoding='utf-8'), ensure_ascii=False)
+            os.replace(tmp, hp)
+            print(f"health.json: 문제 {len(issues)} · 오늘 풀림 {len(done)}")
+    print(f"자료 기준일 점검 {at} — " + ' · '.join(f'{k} {v}' for k, v in n.items()))
+    for x in sorted(items, key=lambda x: -RANK[x['state']]):
+        if x['state'] != '정상' or mode == 'check':
+            print(f"  {x['state']:3} {x['id']:9} {x['what']}")
+    return 0
+
+
+if __name__ == '__main__':
+    try:
+        sys.exit(main())
+    except Exception as e:  # noqa: BLE001
+        print('자료 기준일 점검 실패:', type(e).__name__, str(e)[:200])
+        sys.exit(0)
