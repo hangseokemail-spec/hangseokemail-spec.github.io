@@ -273,7 +273,7 @@ def sweep(hub, ledger, root, now, spec=SPEC):
         days = [x['got'][:10] for x in rs if x.get('got') and re.match(r'\d{4}-\d\d-\d\d', str(x['got'])) and 'want' in x and '시간 안 성공' not in str(x['want'])]
         jn = RAN.get(nid) or next((c['j'] for c in cs if 'j' in c), None)
         ran = job_state(root, hub, jn)[0] if jn else None
-        out.append(dict(id=nid, state=worst['state'], day=min(days) if days else None, ran=ran.isoformat(timespec='minutes') if ran else None,
+        out.append(dict(id=nid, state=worst['state'], day=min(days) if days else None, want=worst.get('want'), ran=ran.isoformat(timespec='minutes') if ran else None,
                         next=None, what=' · '.join(bad) if bad else worst['why'], checks=rs))
     return out
 
@@ -325,6 +325,7 @@ def merge_issues(items, extra, prev, now):
     old = {i['key']: i for i in prev.get('issues') or []}
     issues = []
     for k, v in cur.items():
+        v.setdefault('why', v['what'])
         v['since'] = (old.get(k) or {}).get('since') or at
         issues.append(v)
     done = [d for d in prev.get('done') or [] if str(d.get('until', ''))[:10] == now.date().isoformat() and d['key'] not in cur]
