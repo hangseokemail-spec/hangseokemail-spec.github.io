@@ -3461,7 +3461,7 @@
   "with_symbols": 7
  },
  "feed-sec": {
-  "at": "2026-12-24T23:17:55+09:00",
+  "at": "2026-12-25T11:06:44+09:00",
   "cik_added": 0,
   "error_sample": [],
   "errors": 0,
@@ -3469,7 +3469,7 @@
   "facts_refetched": 0,
   "facts_ver": 3,
   "fail_streak": 0,
-  "last_ok": "2026-12-24T23:17:55+09:00",
+  "last_ok": "2026-12-25T11:06:44+09:00",
   "ok": true,
   "q4_fixed": 0,
   "series_rows_added": 0

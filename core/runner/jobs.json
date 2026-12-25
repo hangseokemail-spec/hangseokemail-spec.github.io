@@ -2324,7 +2324,7 @@
     "top100-bot@users.noreply.github.com"
    ],
    "cmd": [
-    "cd scripts && DATA_DIR=../d SITE_DIR=.. RERANK=0 python update_daily.py && DATA_DIR=../d SITE_DIR=.. FORCE=1 python update_quotes.py"
+    "python3 \"$RUNNER_HUB/core/data/top100_keep.py\" snap d \"$RUNNER_TMP/t100-keep.json\" && (cd scripts && DATA_DIR=../d SITE_DIR=.. RERANK=0 python update_daily.py) && python3 \"$RUNNER_HUB/core/data/top100_keep.py\" fix d \"$RUNNER_TMP/t100-keep.json\" && (cd scripts && DATA_DIR=../d SITE_DIR=.. FORCE=1 python update_quotes.py)"
    ],
    "timeout_min": 30,
    "commit": {
@@ -2348,7 +2348,8 @@
     ]
    },
    "fresh_if": "python3 -c \"import json,sys,os;sys.path.insert(0,os.environ['RUNNER_HUB']+'/core/data');import prices as P;h=json.load(open('d/health.json'));e=P.last_us_session().isoformat();print('기대',e,'· 늦은 종목',len(h.get('late') or []));sys.exit(0 if h.get('expected')==e and not h.get('late') else 3)\"",
-   "fresh_why": "12/24 신선도: 06:52 회차가 야후에 전날 종가가 덜 올라온 때 돌아 15종목이 하루 늦은 채 성공으로 끝남 → 옛 자료로 보고 30분 뒤 다시(3번). top100-daily-late(08:25·10:45)는 그 뒤 예비"
+   "fresh_why": "12/24 신선도: 06:52 회차가 야후에 전날 종가가 덜 올라온 때 돌아 15종목이 하루 늦은 채 성공으로 끝남 → 옛 자료로 보고 30분 뒤 다시(3번). top100-daily-late(08:25·10:45)는 그 뒤 예비",
+   "keep_why": "12/25 10:16 98종목 일봉이 12/24→12/23으로 되돌아감(야후가 하루 늦은 봉을 줌) → 돌리기 전 날짜를 적고, 뒤로 간 종목은 이전 봉을 지킴(core/data/top100_keep.py)"
   },
   {
    "name": "top100-px",
@@ -17149,7 +17150,7 @@
     "top100-bot@users.noreply.github.com"
    ],
    "cmd": [
-    "if python3 -c \"import json,sys,os;sys.path.insert(0,os.environ['RUNNER_HUB']+'/core/data');import prices as P;h=json.load(open('d/health.json'));e=P.last_us_session().isoformat();sys.exit(0 if h.get('expected')==e and not h.get('late') else 3)\"; then echo '늦은 종목 없음 — 건너뜀'; else cd scripts && DATA_DIR=../d SITE_DIR=.. RERANK=0 python update_daily.py && DATA_DIR=../d SITE_DIR=.. FORCE=1 python update_quotes.py; fi"
+    "if python3 -c \"import json,sys,os;sys.path.insert(0,os.environ['RUNNER_HUB']+'/core/data');import prices as P;h=json.load(open('d/health.json'));e=P.last_us_session().isoformat();sys.exit(0 if h.get('expected')==e and not h.get('late') else 3)\"; then echo '늦은 종목 없음 — 건너뜀'; else python3 \"$RUNNER_HUB/core/data/top100_keep.py\" snap d \"$RUNNER_TMP/t100-keep.json\" && (cd scripts && DATA_DIR=../d SITE_DIR=.. RERANK=0 python update_daily.py) && python3 \"$RUNNER_HUB/core/data/top100_keep.py\" fix d \"$RUNNER_TMP/t100-keep.json\" && (cd scripts && DATA_DIR=../d SITE_DIR=.. FORCE=1 python update_quotes.py); fi"
    ],
    "timeout_min": 30,
    "commit": {
@@ -17172,7 +17173,45 @@
    },
    "late_ok_min": 60,
    "priority": 7,
-   "note": "12/24 금융 신선도: 06:52 top100-daily가 야후에 전날 종가가 덜 올라온 때 돌아 15종목이 하루 늦은 채 남음(health.json late) — 그 뒤 다시 받는 회차가 없었음. 08:25·10:45에 늦은 종목이 있을 때만 다시 받음(40초, 낮 heavy 미룸 없이)"
+   "note": "12/24 금융 신선도: 06:52 top100-daily가 야후에 전날 종가가 덜 올라온 때 돌아 15종목이 하루 늦은 채 남음(health.json late) — 그 뒤 다시 받는 회차가 없었음. 08:25·10:45에 늦은 종목이 있을 때만 다시 받음(40초, 낮 heavy 미룸 없이)",
+   "keep_why": "12/25 10:16 98종목 일봉이 12/24→12/23으로 되돌아감(야후가 하루 늦은 봉을 줌) → 돌리기 전 날짜를 적고, 뒤로 간 종목은 이전 봉을 지킴(core/data/top100_keep.py)"
+  },
+  {
+   "name": "top100-restore-1225",
+   "lane": "main",
+   "repo": "top100",
+   "checkouts": [
+    {
+     "repo": "top100",
+     "branch": "data",
+     "link": "d"
+    }
+   ],
+   "author": [
+    "top100-bot",
+    "top100-bot@users.noreply.github.com"
+   ],
+   "cmd": [
+    "python3 \"$RUNNER_HUB/core/data/top100_keep.py\" restore d e391c12 && python3 \"$RUNNER_HUB/core/data/top100_keep.py\" ok d \"$(python3 -c \"import sys,os;sys.path.insert(0,os.environ['RUNNER_HUB']+'/core/data');import prices as P;print(P.last_us_session().isoformat())\")\" ; true"
+   ],
+   "timeout_min": 5,
+   "commit": {
+    "checkout": "d",
+    "paths": [
+     "."
+    ],
+    "message": "일봉 되살리기 {utc_date}(12/25 10:16 되돌림, top100_keep restore)"
+   },
+   "need_1201": "꼭",
+   "heavy": false,
+   "where": "server",
+   "mem_mb": 60,
+   "mem_src": "잼 RSS 198MB",
+   "late_ok_min": 60,
+   "priority": 9,
+   "note": "한 번짜리: data 갈래 e391c12(12/25 10:01, 늦음 0)의 봉이 지금보다 새것인 종목만 되살림. 돌고 나면 jobs.json에서 지움",
+   "keep_why": "12/25 10:16 98종목 일봉이 12/24→12/23으로 되돌아감(야후가 하루 늦은 봉을 줌) → 돌리기 전 날짜를 적고, 뒤로 간 종목은 이전 봉을 지킴(core/data/top100_keep.py)",
+   "once": "2026-12-25T11:15"
   },
   {
    "name": "report-deep",
