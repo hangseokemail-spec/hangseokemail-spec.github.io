@@ -1,129 +1,129 @@
 {
- "at": "2026-12-25T14:05+09:00",
+ "at": "2026-12-25T14:18+09:00",
  "state": "고장",
  "warn_min": 30,
  "alarm_min": 45,
- "waiting": 45,
+ "waiting": 54,
  "late": [
   {
    "job": "gh-secret-put",
    "why": "watch",
    "since": "2026-12-20T07:51+09:00",
-   "min": 7574
+   "min": 7587
   },
   {
    "job": "signal-watch",
    "why": "watch",
    "since": "2026-12-20T10:20+09:00",
-   "min": 7425
+   "min": 7438
   },
   {
    "job": "backup-repos",
    "why": "cron",
    "since": "2026-12-25T03:35+09:00",
-   "min": 630
+   "min": 643
   },
   {
    "job": "agent-post-sync",
    "why": "watch",
    "since": "2026-12-25T08:55+09:00",
-   "min": 309
+   "min": 322
   },
   {
    "job": "tg-getfeed",
    "why": "cron",
    "since": "2026-12-25T10:55+09:00",
-   "min": 189
+   "min": 202
   },
   {
    "job": "workroom-order",
    "why": "queue",
    "since": "2026-12-25T11:21+09:00",
-   "min": 164
+   "min": 177
   },
   {
    "job": "radar-ko",
    "why": "cron",
    "since": "2026-12-25T11:38+09:00",
-   "min": 146
+   "min": 159
   },
   {
    "job": "wealth-council-gemini",
    "why": "cron",
    "since": "2026-12-25T11:38+09:00",
-   "min": 146
+   "min": 159
   },
   {
    "job": "report-gpt-fetch",
    "why": "watch",
    "since": "2026-12-25T11:38+09:00",
-   "min": 146
+   "min": 159
   },
   {
    "job": "egzion-pickle",
    "why": "cron",
    "since": "2026-12-25T11:38+09:00",
-   "min": 146
+   "min": 159
   },
   {
    "job": "src-ledger",
    "why": "cron",
    "since": "2026-12-25T11:39+09:00",
-   "min": 145
+   "min": 158
   },
   {
    "job": "wealth-perf",
    "why": "cron",
    "since": "2026-12-25T11:39+09:00",
-   "min": 145
+   "min": 158
   },
   {
    "job": "wealth-diary",
    "why": "cron",
    "since": "2026-12-25T11:39+09:00",
-   "min": 145
+   "min": 158
   },
   {
    "job": "report-sync",
    "why": "cron",
    "since": "2026-12-25T11:39+09:00",
-   "min": 145
+   "min": 158
   },
   {
    "job": "silicon-index",
    "why": "cron",
    "since": "2026-12-25T11:39+09:00",
-   "min": 145
+   "min": 158
   },
   {
    "job": "top100-daily",
    "why": "queue",
    "since": "2026-12-25T11:44+09:00",
-   "min": 141
+   "min": 154
   },
   {
    "job": "freeze",
    "why": "cron",
    "since": "2026-12-25T11:44+09:00",
-   "min": 141
+   "min": 154
   },
   {
    "job": "top100-fund",
    "why": "after",
    "since": "2026-12-25T11:45+09:00",
-   "min": 140
+   "min": 153
   },
   {
    "job": "flow-check",
    "why": "cron",
    "since": "2026-12-25T11:45+09:00",
-   "min": 140
+   "min": 153
   },
   {
    "job": "chart-sig",
    "why": "after",
    "since": "2026-12-25T11:46+09:00",
-   "min": 139
+   "min": 152
   }
  ],
  "letter_at": "2026-12-25T12:31+09:00"
