@@ -1,9 +1,9 @@
 {
  "v": 2,
- "at": "2026-12-25T20:46+09:00",
- "radar_built": "2026-12-25T20:31+09:00",
- "handoff_built": "2026-12-25T20:31+09:00",
- "state": "warn",
+ "at": "2026-12-26T00:06+09:00",
+ "radar_built": "2026-12-25T23:55+09:00",
+ "handoff_built": "2026-12-25T23:55+09:00",
+ "state": "ok",
  "about": "core/radar/flow_check.py — 실적 레이더 → 브리프·석코노미·TOP100 고리와 12/20 P0 고침 다섯 가지 재발 점검(토큰 0)",
  "checks": [
   {
@@ -64,9 +64,9 @@
   },
   {
    "key": "seokonomy",
-   "name": "석코노미 묶음(2026-12-19) = 넘김 묶음",
-   "state": "warn",
-   "detail": "그 주 새 카드 2곳 중 다름 2곳 — MU(revenue·rev_yoy·문장), ORCL(revenue·문장) · 묶음이 레이더 갱신보다 먼저 만들어짐",
+   "name": "석코노미 묶음(2026-12-26) = 넘김 묶음",
+   "state": "ok",
+   "detail": "그 주 새 카드 0곳 중 다름 0곳",
    "fix": "토 07:15 radar-rebuild → 07:50 seokonomy-pack-sat 회차가 돌았는지 본다(12/20 결정 C). 집필 뒤 바뀐 숫자는 core/seokonomy/check/earn-<토>.json(일 04:50)"
   },
   {
