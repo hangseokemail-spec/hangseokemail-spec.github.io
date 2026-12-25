@@ -17458,6 +17458,67 @@
    "starve_why": "12/25 09:22~10:01 작은 자리 밀림에 묻힘 — 이만큼 안 돌면 맨 앞"
   },
   {
+   "lane": "signal",
+   "priority": 8,
+   "nice": 10,
+   "repo": "hangseokemail-spec.github.io",
+   "checkouts": [
+    {
+     "repo": "seoks-ledger",
+     "link": "{tmp}/ledger"
+    }
+   ],
+   "where": "server",
+   "env": [
+    "ANTHROPIC_API_KEY",
+    "SEC_UA"
+   ],
+   "env_opt": [
+    "ANTHROPIC_API_KEY_B"
+   ],
+   "env_why": "SEC_UA는 꼭 넘김(없으면 공시를 안 읽고 SEC 원천을 비정상으로 적음, 12/25 게시판 스레드)",
+   "name": "share-check",
+   "where_why": "글은 비공개 장부, 뉴스·공시 사건 장부와 Claude 키는 서버에만",
+   "mem_mb": 120,
+   "mem_src": "글 모으기와 기사 쪽 몇 장(추정)",
+   "timeout_min": 20,
+   "after": [
+    "share-news"
+   ],
+   "cron": [
+    "50 20 * * *"
+   ],
+   "cmd": [
+    "python3 core/share/check.py run --ledger \"$RUNNER_TMP/ledger\""
+   ],
+   "commit": [
+    {
+     "checkout": "{tmp}/ledger",
+     "paths": [
+      "share/check.json",
+      "share/lane"
+     ],
+     "message": "회사 소식을 원문과 맞춤 {kst_date} {kst_hm}(서버 share-check)"
+    },
+    {
+     "paths": [
+      "core/ops/ask/ledger"
+     ],
+     "message": "API 장부 — 회사 소식 원문 확인 {kst_date} {kst_hm}"
+    }
+   ],
+   "watch": [
+    {
+     "repo": "hangseokemail-spec.github.io",
+     "paths": [
+      "core/runner/kick/share-check.txt"
+     ]
+    }
+   ],
+   "note": "12/25 10:50 석스님 \"유료기사 x, 텔레그램 글 정보 중 확인된건 들어가게 해\". 원문과 맞춘 소식만 앱으로 보냄. 새 소식이 없으면 AI를 부르지 않음. 한 회차 물음 30번이 상한",
+   "starve_min": 60
+  },
+  {
    "name": "wealth-scout",
    "lane": "signal",
    "priority": 7,
@@ -17550,7 +17611,7 @@
    "mem_src": "JSON 세 장(추정)",
    "timeout_min": 20,
    "after": [
-    "share-news",
+    "share-check",
     "pb-board"
    ],
    "cron": [
@@ -17573,7 +17634,8 @@
      "paths": [
       "share/effect.json",
       "share/effect.jsonl",
-      "share/shown.jsonl"
+      "share/shown.jsonl",
+      "share/lane"
      ],
      "message": "큰 소식이 앱의 답에 닿는지 확인 {kst_date} {kst_hm}(서버 share-effect)"
     },
@@ -17586,7 +17648,8 @@
     }
    ],
    "note": "앞서 물은 소식은 다시 묻지 않아 새 소식이 없으면 AI를 부르지 않는다. 판단은 judge 등급",
-   "starve_min": 240
+   "starve_min": 240,
+   "after_why": "12/25 게시판 스레드: 원문과 맞춘 문장을 써야 해서 share-news → share-check → share-effect"
   },
   {
    "name": "lines-replay-1225",
@@ -17797,7 +17860,9 @@
    }
   },
   "light_mb": 100,
-  "light_slots": 1,
+  "light_slots": 2,
+  "light2_min_free_mb": 450,
+  "light2_why": "12/25 10:50 석스님 \"병렬로 동시에 빠르게\" — 작은 자리 둘째(타이머 seoks-runner@light2)는 남은 메모리 450MB 넘을 때만 가벼운 작업 하나. 큰 작업은 넘겨받지 않음. 끄기: light_slots 1",
   "heavy_mb": 200,
   "heavy_rule": "mem_mb가 heavy_mb(200) 이상인 시각표 작업은 같은 10분 칸(:00~:09 등)에 둘 이상 두지 않는다(README 0절 시간표). heavy 칸(게임 시간에 시작 안 함)은 따로",
   "zram": {
