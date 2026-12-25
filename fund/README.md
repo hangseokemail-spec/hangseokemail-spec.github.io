@@ -107,3 +107,10 @@
 ## 회사별 주소
 - `https://seoks.app/fund/#티커`(대소문자 무관, 버크셔는 `#brk-b`). 석스 콜 안에서는 `https://seoks.app/pb/#company-티커`. 티커가 없으면 "여기서 다루지 않습니다"가 나온다.
 - 상장한 지 얼마 안 된 회사(`index.json`의 `fresh`, 지금은 `#ant`)는 `new.json`으로 그리며 `rows`에는 없다.
+
+## 확인된 소식 (12/25부터, 규칙은 SCORING.md 끝)
+- 길: 글방과 뉴스 → `core/share/news.py`(모으기) → `core/share/check.py`(원문과 맞추기) → `core/share/lane.py`(받는 길) → `engine/heard.py`(추정을 흔드나) → `heard.json` → 회사 화면의 띠와 소식 탭.
+- `heard.json`: `{schema, made, ok, good, say, bad, rows: {티커: [{id, check, line, note, by, seen, day, known, bad, src, part, dir, span, settle, again}]}}`. `check`는 바꿈, 흔듦, 확인 중, 사실(판정을 보류한 회사의 나쁜 소식), 그대로. `ok`가 false면 다 확인하지 못한 것이니 빈 목록을 '소식 없음'으로 읽지 않는다. `again`은 '사세요' 회사의 나쁜 소식을 두 AI가 다시 읽은 결과.
+- 꺼 둔 길 둘: `engine/reguide.py`(회사가 바꾼 매출 전망을 계산에 넣기)와 `engine/eight.py`의 멈춤(파산, 재무제표 철회). 지금은 비공개 장부에 기록만 하고 답에는 쓰지 않는다. 이유은 SCORING.md 끝.
+- `extra/_k8.json`(engine/eight.py): 회사마다 최근 실적 발표일과, 파산 절차나 재무제표 철회 공시. `index.json`과 회사 자료의 `newq`는 "새 실적 반영 전"인 발표일, `halt`는 판정에 걸린 공시.
+- 상장한 지 얼마 안 된 회사(앤트로픽)도 새 실적이 나오면 `newq`가 붙고, 숫자를 옮기는 일감이 계정 B에 한 번 나간다(`listed.ask`).

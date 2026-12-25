@@ -95,6 +95,8 @@ def _card_value(name, cards_dir):
         c = json.load(open(os.path.join(cards_dir, f'{ax}.json'), encoding='utf-8'))
     except (OSError, ValueError):
         return None, '카드 파일 없음'
+    if not isinstance(c, dict):
+        return None, '카드 모양이 틀림'
     for i in c.get('indicators') or []:
         if i.get('id') == iid:
             v = i.get('value')
@@ -117,6 +119,13 @@ def _at(rows, d):
 
 
 _LS = None
+_TODAY = None     # run()이 정함 — 확인일이 오늘보다 앞이면 '지금 상태'가 아니라 그날 찍어 둔 기록(now_hist)으로만 판정(12/25 아스트라 2)
+_HIST = {}        # 날 → {'lines': {id: state}, 'cards': {name: [값, made]}} (frames/now_hist.jsonl)
+
+
+def _late(day):
+    # 채점 기준일을 안 정하고 직접 불러도(새 프로세스의 score_frame) 지난 날은 그날 기록으로만(12/25 아스트라 2-5)
+    return day < (_TODAY or dt.datetime.now(KST).strftime('%Y-%m-%d'))
 
 
 def line_states():
@@ -131,7 +140,8 @@ def line_states():
 
 def line_value(lid, states=None):
     """켜짐 1 · 꺼짐·쉼 0 · 자료 없음·모름 None"""
-    st = ((states if states is not None else line_states()).get(lid) or {}).get('state')
+    v = (states if states is not None else line_states()).get(lid)
+    st = v if isinstance(v, str) else (v or {}).get('state')   # now_hist는 {id: 상태 글자}
     return 1.0 if st == '켜짐' else (0.0 if st in ('꺼짐', '쉼') else None)
 
 
@@ -158,7 +168,13 @@ def eval_line_rule(rule, states=None):
 def eval_term(t, day, ref, cards_dir=None, base=None):
     """→ (참|거짓|None, 사유 또는 값). base = 보관본 기준값 {이름: 값}(있으면 풀의 기준일 값 대신 — 풀이 고쳐져도 출발점 고정)"""
     if t['f'] == 'line':
-        v = line_value(t['name'])
+        if _late(day):
+            h = _HIST.get(day)
+            if h is None:
+                return None, f'{t["name"]}: 확인일 {day}의 고리 기록 없음 — 보류(뒤에 켜진 상태로 앞날을 판정하지 않음)'
+            v = line_value(t['name'], h.get('lines') or {})
+        else:
+            v = line_value(t['name'])
         if v is None:
             return None, f'{t["name"]}: 고리 상태 자료 없음'
         return OPS[t['op']](v, t['value']), v
@@ -168,6 +184,11 @@ def eval_term(t, day, ref, cards_dir=None, base=None):
         if not cards_dir:
             return None, f'{t["name"]}: 논리 카드 위치 모름'
         v, why = _card_value(t['name'], cards_dir)
+        if _late(day) and (v is None or why > day):
+            h = (_HIST.get(day) or {}).get('cards') or {}
+            if t['name'] not in h:
+                return None, f'{t["name"]}: 확인일 {day}의 카드 기록 없음 — 보류'
+            v, why = h[t['name']]
         if v is None:
             return None, f'{t["name"]}: {why}'
         if why < day:
@@ -323,6 +344,11 @@ def validate(fr, names=True):
     scs = fr.get('scenarios')
     if not isinstance(scs, list) or len(scs) < 2:
         return ['시나리오가 둘 이상이어야 함']
+    nm = [sc.get('s') for sc in scs if isinstance(sc, dict)]
+    if not all(isinstance(x, str) and x.strip() for x in nm):
+        return ['갈래 이름(s)은 빈칸 아닌 글자여야 함']
+    if len(set(nm)) != len(nm):
+        return ['갈래 이름이 겹침']
     if not any(str(sc.get('would_break') or '').strip() for sc in scs if isinstance(sc, dict)):
         errs.append('would_break(무엇이 오면 버리나) 없음')
     he = horizon_err(fr)
@@ -495,9 +521,15 @@ def freeze(fdir, now=None, write=True):
             nc = str(fr.get('next_check'))[:10]
             overl = [o for o in legacy + old + new if o.get('kind') == 'frame-origin' and o.get('frame') == key[0] and o.get('official')
                      and o.get('ref', '') < nc and ref < o.get('next_check', '')]
+            try:
+                late_reg = now[:10] >= nc or now[:10] > (dt.date.fromisoformat(ref) + dt.timedelta(days=2)).isoformat()
+            except ValueError:
+                late_reg = True
             r = {'kind': 'frame-origin', 'frame': key[0], 'rev': key[1], 'fp': fp, 'at': now, 'ref': ref, 'next_check': nc,
                  'base': _base_values(fr, ref), 'scenarios': [{k: sc.get(k) for k in ('s', 'p', 'rule')} for sc in fr['scenarios']],
-                 'official': not overl, 'by': fr.get('by') or 'person'}
+                 'official': not overl and not late_reg, 'by': fr.get('by') or 'person'}
+            if late_reg:
+                r['late'] = '기준일 이틀 뒤·확인일 뒤에 처음 보관됨 — 답을 알고 낸 예측일 수 있어 정식 아님(12/25 아스트라 3)'
             if overl:
                 r['revises'] = overl[0].get('rev')   # 같은 기간의 최초 예측 — 이 rev는 변화 분석용
         new.append(r)
@@ -588,36 +620,76 @@ def score_frame(fr, today, cards_dir=None, base=None):
 
 
 def read_score(fdir, sc):
-    """새 소식 풀이 줄(frames/reads.jsonl — brain_read.py interpret, 12/25)의 채점: 그 rev 기간에 '이 갈래 쪽'이라 한 풀이가
-    확인일에 참이 된 갈래와 같았나. 정보지별로도 나눔(브리프·리서치·석코노미·대세 — 어느 자리의 풀이가 맞는지 따로 잼)."""
-    truth = [x['s'] for x in sc.get('scenarios') or [] if x.get('truth') is True]
-    rows, seen = [], set()
-    for r in _jsonl(os.path.join(fdir, 'reads.jsonl')):
-        if r.get('frame') != sc.get('frame') or r.get('rev') != sc.get('rev'):
+    """새 소식 풀이 줄(frames/reads.jsonl — brain_read.py interpret)의 채점(12/25 아스트라 2차 반영).
+    · 확인일 전날까지 적은 것만(확인일 당일·뒤는 결과를 볼 수 있음 — 2-1) · 기준일 앞은 뺌
+    · 모든 갈래가 판정됐고 참이 정확히 하나일 때만(3-4)
+    · 같은 소식(src)은 정보지마다 첫 풀이 하나로 고정(3-1) — 정보지별 비율은 그 정보지 안에서, 전체는 소식마다 '맞힌 정보지 몫'의 평균(순서와 무관 — 신규 8)"""
+    rows_sc = sc.get('scenarios') or []
+    truth = [x['s'] for x in rows_sc if x.get('truth') is True]
+    decided = bool(rows_sc) and all(x.get('truth') is not None for x in rows_sc)
+    nc = str(sc.get('next_check'))[:10]
+    reads = sorted((r for r in _jsonl(os.path.join(fdir, 'reads.jsonl'))
+                    if r.get('frame') == sc.get('frame') and r.get('rev') == sc.get('rev')), key=lambda r: str(r.get('at') or ''))
+    first = {}
+    for r in reads:
+        d = str(r.get('at') or '')[:10]
+        if not d or d >= nc or d < str(sc.get('ref') or '')[:10]:
             continue
-        ed = str(r.get('ed') or '')[:10]
-        if not ed or ed > str(sc.get('next_check'))[:10] or ed < str(sc.get('ref') or '')[:10]:
-            continue   # 확인일 뒤(답을 보고 쓴 풀이)·기준일 앞 풀이는 세지 않음(12/25 노선도 점검 2)
-        k = (r.get('src') or (r.get('fact') or '')[:80], r.get('toward'))
-        if k in seen:
-            continue   # 같은 소식을 여러 정보지가 같은 쪽으로 적으면 한 번(점검 3) — 첫 정보지 몫
-        seen.add(k)
-        rows.append(r)
-    if not rows:
+        k = (r.get('pub') or '?', r.get('src') or (r.get('fact') or '')[:80])
+        first.setdefault(k, r)   # 같은 정보지·같은 소식은 첫 풀이만(뒤에 쪽을 바꿔 다시 적어도 무시)
+    if not first:
         return None
-    if len(truth) != 1:
-        return {'n': len(rows), 'hit': None, 'why': '참인 갈래가 하나가 아님(판정 불가) — 풀이 채점 보류'}
-    by = {}
-    for r in rows:
-        b = by.setdefault(r.get('pub') or '?', [0, 0])
+    if not decided or len(truth) != 1:
+        return {'n': len(first), 'hit': None, 'why': '갈래가 모두 판정되지 않았거나 참이 하나가 아님 — 풀이 채점 보류'}
+    by, ev = {}, {}
+    for (pub, src), r in first.items():
+        h = r.get('toward') == truth[0]
+        b = by.setdefault(pub, [0, 0])
         b[0] += 1
-        b[1] += r.get('toward') == truth[0]
-    return {'n': len(rows), 'hit': sum(v[1] for v in by.values()), 'truth': truth[0], 'by_pub': {k: {'n': v[0], 'hit': v[1]} for k, v in by.items()}}
+        b[1] += h
+        ev.setdefault(src, []).append(h)
+    rates = {k: round(v[1] / v[0], 3) for k, v in by.items()}
+    ev_rate = round(sum(sum(v) / len(v) for v in ev.values()) / len(ev), 3)
+    return {'n': len(first), 'events': len(ev), 'hit': sum(v[1] for v in by.values()), 'truth': truth[0], 'rate': ev_rate,
+            'by_pub': {k: {'n': v[0], 'hit': v[1], 'rate': rates[k]} for k, v in by.items()}}
+
+
+def snapshot(fdir, today, cards_dir=None, write=True):
+    """오늘 고리 상태·카드 지표 값을 frames/now_hist.jsonl에 하루 한 줄 — 늦게 채점할 때 그날 값으로 판정하려고."""
+    path = os.path.join(fdir, 'now_hist.jsonl')
+    old = {r.get('day'): r for r in _jsonl(path)}
+    _HIST.clear()
+    _HIST.update(old)
+    if today in old:
+        return old[today]
+    if today != dt.datetime.now(KST).strftime('%Y-%m-%d'):
+        return None   # 지난 날로 돌릴 때 오늘 상태를 그날 기록으로 남기지 않음(12/25 아스트라 2차)
+    cards, lines_now = {}, {}
+    for nm in indicators():
+        try:
+            v, made = _card_value(nm, cards_dir) if cards_dir else (None, '')
+        except Exception:  # noqa: BLE001 — 카드 하나가 깨져도 기록·잇기는 계속(신규 3)
+            continue
+        if v is not None and made == today:
+            cards[nm] = [v, made]
+    try:
+        lines_now = {k: (v or {}).get('state') if isinstance(v, dict) else None for k, v in (line_states() or {}).items()}
+    except Exception:  # noqa: BLE001
+        lines_now = {}
+    row = {'day': today, 'lines': lines_now, 'cards': cards}
+    _HIST[today] = row
+    if write:
+        with open(path, 'a', encoding='utf-8') as fh:
+            fh.write(json.dumps(row, ensure_ascii=False) + '\n')
+    return row
 
 
 def run(fdir, today=None, write=True):
     """① 면 파일의 새 rev를 보관(freeze) ② 확인일 지난 보관본을 그 보관본 그대로 채점(원래 만기). 같은 (면, rev, 확인일)은 한 번만."""
+    global _TODAY
     today = today or dt.datetime.now(KST).strftime('%Y-%m-%d')
+    _TODAY = today
+    snapshot(fdir, today, os.path.join(os.path.dirname(os.path.abspath(fdir)), 'thesis'), write)
     fz = freeze(fdir, write=write)
     path = os.path.join(fdir, 'scores.jsonl')
     done = set()
@@ -646,93 +718,143 @@ def run(fdir, today=None, write=True):
 
 
 ROLL_DAYS = 14      # 저절로 잇는 새 예측의 확인일(2주 — FRAMES.md 3절 '최대 3개월' 안, 매주 석코노미 고침보다 길게)
-ROLL_LEARN = 0.15   # 맞은 갈래 쪽으로 확률을 옮기는 몫(한 번에 15%, 바닥 0.05)
-P_FLOOR = 0.05
 
 
 def _break_s(fr):
-    """깨짐 갈래 이름 — would_break가 있는 갈래, 없으면 이름에 '깨짐'·'공포'."""
-    for sc in fr.get('scenarios') or []:
-        if sc.get('would_break'):
-            return sc.get('s')
-    for sc in fr.get('scenarios') or []:
-        if sc.get('s') in ('깨짐', '공포'):
-            return sc.get('s')
-    return None
+    """깨짐 갈래 하나 — 이름이 '깨짐'·'공포'인 갈래가 먼저, 없으면 would_break가 있는 갈래가 정확히 하나일 때만(4-3)."""
+    named = [sc.get('s') for sc in fr.get('scenarios') or [] if sc.get('s') in ('깨짐', '공포')]
+    if len(named) == 1:
+        return named[0]
+    wb = [sc.get('s') for sc in fr.get('scenarios') or [] if str(sc.get('would_break') or '').strip()]
+    return wb[0] if len(wb) == 1 else None
 
 
-def roll(fdir, today=None, write=True, scores=None, force=False):
+def roll(fdir, today=None, write=True, scores=None, force=False, origins=None):
     """틀이 만기를 넘긴 채 멈추지 않게(12/25 석스님 "장기기억 … 프레임을 갖고 그 틀로 즉시 해석하고 미래를 예측 … 목적에 맞게").
-    12/19 첫 확인 뒤 6개 면 모두 새 예측이 없었다(석코노미 v3에서 면 수정안 길이 끊김). 확인일이 지났고 사람·석코노미가 새 rev를
-    안 냈으면 코드가 rev+1을 낸다: 같은 갈래·같은 rule, 기준일 오늘, 확인일 +14일, 확률은 채점 결과 쪽으로 15% 옮김.
-    깨짐 갈래가 참이면 '흔들림', 흔들림에서 또 깨짐이면 drop_candidate(버림 후보 — 버리기는 사람이 석코노미·전략실에서).
-    판정 불가(자료 없음)면 확률은 그대로 두고 blind 칸에 까닭 — 조용히 넘어가지 않게. → [(면 id, 새 rev, 요약)]"""
+    확인일이 지났고 사람·석코노미가 새 rev를 안 냈으면 코드가 rev+1(같은 갈래·rule, 기준일 오늘, 확인일 +14일).
+    12/25 아스트라 검토 반영:
+      · 갈래가 전부 판정 불가면 잇지 않는다(새 예측이 아님 — 까닭만 돌려줌) [1]
+      · 확률 = (K·첫 사람 확률 + 맞은 횟수) / (K + 셈한 회차), K = 갈래 수 — 라플라스에 사람 앞선값. 셈은 값이 새로 나온 회차(fresh)만.
+        출발값은 보관본(origins — 최초 발행값)이라 파일을 rev 없이 고친 값은 쓰지 않는다 [4·11]
+      · 버림 후보는 앞 회차 채점도 깨짐일 때만(상태 글자가 아니라 채점 줄로) [7]
+      · 파일 하나가 깨져도 나머지는 돈다 [8]
+    토·일은 돌지 않는다(일 07:10 석코노미 수정안 먼저). → [(면 id, 새 rev|None, 요약)]"""
     today = today or dt.datetime.now(KST).strftime('%Y-%m-%d')
     if dt.date.fromisoformat(today).weekday() in (5, 6) and not force:
-        return []   # 토·일은 잇지 않음 — 일 07:10 석코노미 수정안(base_rev)이 먼저 들어오게(12/25 노선도 점검 참고)
+        return []
     sc_rows = scores if scores is not None else _jsonl(os.path.join(fdir, 'scores.jsonl'))
-    last = {}
+    org = origins if origins is not None else _jsonl(os.path.join(fdir, 'origins.jsonl'))
+    org_by = {(o.get('frame'), o.get('rev')): o for o in org if o.get('kind') == 'frame-origin'}
+    by_frame = {}
     for r in sc_rows:
         if r.get('kind') == 'frame-score':
-            last[(r.get('frame'), r.get('rev'))] = r
+            by_frame.setdefault(r.get('frame'), {})[r.get('rev')] = r
     out = []
     for path in sorted(glob.glob(os.path.join(fdir, 'F-*.json'))):
         try:
             fr = json.load(open(path, encoding='utf-8'))
-        except (OSError, ValueError):
-            continue
-        if not isinstance(fr, dict) or fr.get('state') == '버림' or not isinstance(fr.get('rev'), int):
-            continue
-        nc = str(fr.get('next_check') or '')[:10]
-        if not nc or nc >= today:
-            continue
-        sc = last.get((fr['id'], fr['rev']))
-        if not sc:
-            continue    # 아직 채점 전(오늘 run이 먼저 채점)
-        rows = {r['s']: r for r in sc.get('scenarios') or []}
-        true_s = [s for s, r in rows.items() if r.get('truth') is True]
-        blind = [f"{s}: {r.get('why', '')[:160]}" for s, r in rows.items() if r.get('state') == '판정 불가']
-        new = json.loads(json.dumps(fr, ensure_ascii=False))
-        ps = {x['s']: float(x.get('p') or 0) for x in new['scenarios']}
-        if len(true_s) == 1:
+            if not isinstance(fr, dict) or fr.get('state') == '버림' or not isinstance(fr.get('rev'), int):
+                continue
+            nc = str(fr.get('next_check') or '')[:10]
+            if not nc or nc >= today:
+                continue
+            hist = by_frame.get(fr['id']) or {}
+            sc = hist.get(fr['rev'])
+            if not sc:
+                continue
+            rows = {r['s']: r for r in sc.get('scenarios') or []}
+            true_s = [k for k, r in rows.items() if r.get('truth') is True]
+            blind = [f"{k}: {r.get('why', '')[:160]}" for k, r in rows.items() if r.get('state') == '판정 불가']
+            if rows and len(blind) == len(rows):
+                out.append((fr['id'], None, '갈래 전부 판정 불가 — 잇지 않음(자료부터): ' + ' / '.join(blind)[:300]))
+                continue
+            o = org_by.get((fr['id'], fr['rev'])) or {}
+            if not o:
+                out.append((fr['id'], None, '그 rev의 보관본 없음 — 잇지 않음'))
+                continue
+            if o.get('fp') and fingerprint(fr) != o['fp']:
+                out.append((fr['id'], None, 'rev를 안 올리고 파일의 갈래·식·확률을 고침(보관본과 지문 다름) — 잇지 않음, 사람이 rev+1로 다시 등록'))
+                continue
+            src_p = {x['s']: x.get('p') for x in o.get('scenarios') or []}
+            shape = sorted((x['s'], x.get('rule')) for x in o.get('scenarios') or [])
+            same = sorted(k for (f, k), oo in org_by.items() if f == fr['id'] and isinstance(k, int)
+                          and sorted((x['s'], x.get('rule')) for x in oo.get('scenarios') or []) == shape)
+            # 갈래·식이 같은 보관본끼리만 한 줄기로 학습(사람이 갈래를 바꾸면 그 rev부터 새로 — 신규 7)
+            first = org_by.get((fr['id'], same[0])) if same else None
+            p0 = {x['s']: x.get('p') for x in ((first or {}).get('scenarios') or [])} or src_p
+            new = json.loads(json.dumps(fr, ensure_ascii=False))
+            orule = {x['s']: x.get('rule') for x in o.get('scenarios') or []}
+            new['scenarios'] = [dict(x, p=src_p.get(x['s'], x.get('p')), rule=orule.get(x['s'], x.get('rule'))) for x in new['scenarios']]
+            names = [x['s'] for x in new['scenarios']]
+            K = len(names)
+            cnt = {n: 0 for n in names}
+            N = 0
+            for rv, r in hist.items():
+                if rv not in same or r.get('fresh') is not True or r.get('official') is False:
+                    continue
+                if not all(x.get('truth') is not None for x in r.get('scenarios') or []):
+                    continue   # 갈래가 다 판정된 회차만(3-4)   # 값이 새로 나온 회차만 셈(fresh 칸이 없는 12/25 전 채점 줄도 셈 밖)
+                tr = [x['s'] for x in r.get('scenarios') or [] if x.get('truth') is True]
+                if len(tr) == 1 and tr[0] in cnt:
+                    cnt[tr[0]] += 1
+                    N += 1
             for x in new['scenarios']:
-                q = (1 - ROLL_LEARN) * ps[x['s']] + ROLL_LEARN * (1.0 if x['s'] == true_s[0] else 0.0)
-                x['p'] = max(P_FLOOR, q)
-            tot = sum(x['p'] for x in new['scenarios'])
-            for x in new['scenarios']:
-                x['p'] = round(x['p'] / tot, 3)
+                bp = p0.get(x['s'])
+                bp = float(bp) if isinstance(bp, (int, float)) else 1.0 / K
+                x['p'] = round((K * bp + cnt[x['s']]) / (K + N), 3)
             drift = round(1 - sum(x['p'] for x in new['scenarios']), 3)
             if drift:
-                new['scenarios'][0]['p'] = round(new['scenarios'][0]['p'] + drift, 3)
-        brk = _break_s(fr)
-        was = fr.get('state') or '살아 있음'
-        if brk and true_s == [brk]:
-            new['state'] = '흔들림'
-            if was == '흔들림':
-                new['drop_candidate'] = {'at': today, 'why': f'깨짐 갈래({brk})가 두 번 연속 참 — 버리거나 고쳐 세울지 사람이 정함'}
-        elif len(true_s) == 1:
-            new['state'] = '살아 있음'
-            new.pop('drop_candidate', None)
-        new['rev'] = fr['rev'] + 1
-        new['updated'] = today
-        new['next_check'] = (dt.date.fromisoformat(today) + dt.timedelta(days=ROLL_DAYS)).isoformat()
-        new['by'] = 'auto-roll'
-        new['blind'] = blind or None
-        new.setdefault('track', []).append({'at': today, 'rev': fr['rev'], 'true': true_s[0] if len(true_s) == 1 else None,
-                                             'brier_multi': sc.get('brier_multi'), 'blind': len(blind),
-                                             'p_next': {x['s']: x['p'] for x in new['scenarios']}, 'by': 'auto-roll'})
-        errs = validate(new)
-        if errs:
-            out.append((fr['id'], None, '검사 거절 — 잇지 않음: ' + ' / '.join(errs[:2])))
-            continue
-        if write:
-            tmp = path + '.tmp'
-            with open(tmp, 'w', encoding='utf-8') as fh:
-                json.dump(new, fh, ensure_ascii=False, indent=1)
-            os.replace(tmp, path)
-        out.append((fr['id'], new['rev'], f"{'맞은 갈래 ' + true_s[0] if len(true_s) == 1 else '판정 불가'} → {new['state']}"
-                    + (f" · 자료 없음 {len(blind)}" if blind else '') + (' · 버림 후보' if new.get('drop_candidate') else '')))
+                i = max(range(K), key=lambda j: new['scenarios'][j]['p'])
+                new['scenarios'][i]['p'] = round(new['scenarios'][i]['p'] + drift, 3)
+            brk = _break_s(fr)
+            prev = hist.get(fr['rev'] - 1)
+            prev_true = [x['s'] for x in (prev or {}).get('scenarios') or [] if x.get('truth') is True]
+            if brk and true_s == [brk]:
+                new['state'] = '흔들림'
+                if prev_true == [brk]:
+                    new['drop_candidate'] = {'at': today, 'why': f'깨짐 갈래({brk})가 두 회차 연속 참(rev {fr["rev"] - 1}·{fr["rev"]}) — 버리거나 고쳐 세울지 사람이 정함'}
+                else:
+                    new.pop('drop_candidate', None)
+            elif len(true_s) == 1:
+                new['state'] = '살아 있음'
+                new.pop('drop_candidate', None)
+            new['rev'] = fr['rev'] + 1
+            new['updated'] = today
+            new['next_check'] = (dt.date.fromisoformat(today) + dt.timedelta(days=ROLL_DAYS)).isoformat()
+            new['by'] = 'auto-roll'
+            new['blind'] = blind or None
+            new.setdefault('track', []).append({'at': today, 'rev': fr['rev'], 'true': true_s[0] if len(true_s) == 1 else None,
+                                                 'fresh': sc.get('fresh'), 'skill': sc.get('skill'), 'blind': len(blind),
+                                                 'counts': cnt, 'p_next': {x['s']: x['p'] for x in new['scenarios']}, 'by': 'auto-roll'})
+            errs = validate(new)
+            if errs:
+                out.append((fr['id'], None, '검사 거절 — 잇지 않음: ' + ' / '.join(errs[:2])))
+                continue
+            if write:
+                try:
+                    cur = json.load(open(path, encoding='utf-8'))
+                except (OSError, ValueError):
+                    cur = None
+                if cur != fr:   # 읽은 뒤 누가 고쳤으면(석코노미 수정안 등) 덮지 않음(4-1)
+                    out.append((fr['id'], None, '읽은 뒤 파일이 바뀜 — 잇지 않음'))
+                    continue
+                tmp = path + '.tmp'
+                with open(tmp, 'w', encoding='utf-8') as fh:
+                    json.dump(new, fh, ensure_ascii=False, indent=1)
+                os.replace(tmp, path)
+            out.append((fr['id'], new['rev'], f"{'맞은 갈래 ' + true_s[0] if len(true_s) == 1 else '일부 판정 불가'} → {new['state']}"
+                        + (f" · 자료 없음 {len(blind)}" if blind else '') + (' · 버림 후보' if new.get('drop_candidate') else '')))
+        except Exception as e:  # noqa: BLE001 — 틀 하나가 깨져도 나머지는 잇는다
+            out.append((os.path.basename(path), None, f'건너뜀(파일 오류): {type(e).__name__}: {str(e)[:120]}'))
     return out
+
+
+def _lock(fdir):
+    """frames/ 쓰기는 한 번에 하나(채점·잇기·수정안 반영) — 프로세스 끝날 때 풀림(4-1)."""
+    import fcntl
+    fh = open(os.path.join(fdir, '.lock'), 'w')
+    fcntl.flock(fh, fcntl.LOCK_EX)
+    globals()['_LOCK_FH'] = fh
 
 
 def apply_patch(fdir, patch, hub=None, sat=None, now=None):
@@ -856,10 +978,13 @@ def public_summary(fdir):
             'rule_blank': no_rule, '참고': True,
             'revisions_scored': len(revs), 'invalid_rev': sum(1 for r in org if r.get('kind') == 'frame-invalid'),
             'mismatch': sum(1 for r in org if r.get('kind') == 'frame-mismatch'),
-            'stale_checks': len(stale), 'skill_vs_persist': _avg([r.get('skill') for r in rows]), 'by': by_split,
+            'stale_checks': len(stale), 'skill_vs_persist': _avg([r.get('skill') for r in rows]),
+            'skill_n': sum(1 for r in rows if r.get('skill') is not None),
+            'skill_all': _avg([r.get('skill') for r in rows + stale]), 'skill_all_n': sum(1 for r in rows + stale if r.get('skill') is not None),   # 값이 그대로인 회차까지 넣은 전체(신규 5)
+            'by': by_split,
             'reads': sum((r.get('reads') or {}).get('n') or 0 for r in rows),
-            'reads_hit': sum((r.get('reads') or {}).get('hit') or 0 for r in rows if (r.get('reads') or {}).get('hit') is not None),
-            'reads_scored': sum((r.get('reads') or {}).get('n') or 0 for r in rows if (r.get('reads') or {}).get('hit') is not None),
+            'reads_checks': sum(1 for r in rows if (r.get('reads') or {}).get('rate') is not None),
+            'reads_rate': _avg([(r.get('reads') or {}).get('rate') for r in rows]),   # 확인일마다 한 표본
             'auto_rolls': sum(1 for p in frames for t in (jload_safe(p) or {}).get('track') or [] if isinstance(t, dict) and t.get('by') == 'auto-roll'),
             'about': '판단 장부 시나리오 rule 채점(비공개 장부의 숫자만, 정식 표본 = 최초 발행 예측). rule_blank = 아직 식이 없는 시나리오 수(채점 불가) · revisions_scored = 같은 기간 개정본(변화 분석용) · invalid_rev = 등록 검사에 걸려 보관 안 한 rev'}
 
@@ -1007,36 +1132,71 @@ def selftest():
     eo2 = dict(eo, scenarios=[{'s': 'a', 'p': 0.3, 'rule': 'chg(px:MU)>0'}, {'s': 'n', 'p': 0.1, 'rule': 'px:NOPE>1'}, {'s': 'b', 'p': 0.6, 'rule': 'else'}])
     r = score_frame(eo2, '2026-12-19')
     assert r['scenarios'][2]['truth'] is False, r                                     # 하나가 참이면 else는 거짓(다른 값이 없어도)
-    # roll(12/25): 만기 지난 면 — 맞은 갈래 쪽으로 확률, 깨짐 두 번이면 버림 후보, 판정 불가는 확률 그대로 + blind
+    # roll(12/25, 아스트라 검토 반영): 보관본에서 출발·앞선값 섞은 라플라스·두 회차 연속 깨짐만 버림 후보·전부 판정 불가면 안 이음·깨진 파일 건너뜀
     rd = tempfile.mkdtemp()
-    base_fr = {'id': 'F-t', 'rev': 1, 'name': 't', 'claim': 'c', 'rival': 'r', 'state': '살아 있음', 'born': '2026-12-01', 'updated': '2026-12-01',
+    base_fr = {'id': 'F-t', 'rev': 1, 'name': 't', 'claim': 'c', 'rival': 'r', 'state': '흔들림', 'born': '2026-12-01', 'updated': '2026-12-01',
                'next_check': '2026-12-15', 'scenarios': [{'s': '기본', 'p': 0.7, 'rule': 'else'}, {'s': '강세', 'p': 0.15, 'rule': 'ai.capex4>215'},
                                                          {'s': '깨짐', 'p': 0.15, 'rule': 'ai.capex4<=195', 'would_break': 'x'}]}
-    json.dump(base_fr, open(os.path.join(rd, 'F-t.json'), 'w'))
-    sc_break = [{'kind': 'frame-score', 'frame': 'F-t', 'rev': 1, 'scenarios': [{'s': '기본', 'truth': False, 'state': '채점 완료'},
-                {'s': '강세', 'truth': False, 'state': '채점 완료'}, {'s': '깨짐', 'truth': True, 'state': '채점 완료'}]}]
-    rl = roll(rd, '2026-12-20', scores=sc_break, force=True)
+    json.dump(dict(base_fr, scenarios=[dict(x, p=0.9 if x['s'] == '기본' else 0.05) for x in base_fr['scenarios']]),
+              open(os.path.join(rd, 'F-t.json'), 'w'))   # rev 없이 고친 확률(0.9) — 보관본(0.7)에서 출발해야 함
+    open(os.path.join(rd, 'F-bad.json'), 'w').write('{깨짐')
+    org = [{'kind': 'frame-origin', 'frame': 'F-t', 'rev': 1, 'scenarios': [{k: x[k] for k in ('s', 'p', 'rule')} for x in base_fr['scenarios']]}]
+
+    def sc_of(rev, truth, fresh=True):
+        return {'kind': 'frame-score', 'frame': 'F-t', 'rev': rev, 'fresh': fresh,
+                'scenarios': [{'s': n, 'truth': (n == truth) if truth else None, 'state': '채점 완료' if truth else '판정 불가', 'why': 'w'} for n in ('기본', '강세', '깨짐')]}
+    hist = [sc_of(1, '깨짐')]
+    rl = roll(rd, '2026-12-20', scores=hist, force=True, origins=org)
     f2 = json.load(open(os.path.join(rd, 'F-t.json')))
-    assert rl and rl[0][1] == 2 and f2['state'] == '흔들림' and f2['next_check'] == '2027-01-03', (rl, f2)
+    assert any(r[0] == 'F-bad.json' and r[1] is None for r in rl), rl
     pp = {x['s']: x['p'] for x in f2['scenarios']}
-    assert pp['깨짐'] > 0.15 and abs(sum(pp.values()) - 1) < 1e-6 and 'drop_candidate' not in f2, pp
-    sc_break[0]['rev'] = 2
-    roll(rd, '2027-01-05', scores=sc_break, force=True)
+    assert f2['rev'] == 2 and f2['state'] == '흔들림' and 'drop_candidate' not in f2 and f2['next_check'] == '2027-01-03', f2   # 앞 회차 없음 → 버림 후보 아님
+    assert pp == {'기본': 0.525, '강세': 0.112, '깨짐': 0.363} or abs(pp['깨짐'] - (3 * 0.15 + 1) / 4) < 0.002, pp            # (K·p0 + 맞음)/(K+N)
+    assert abs(sum(pp.values()) - 1) < 1e-6 and min(pp.values()) > 0.05, pp
+    org.append({'kind': 'frame-origin', 'frame': 'F-t', 'rev': 2, 'scenarios': [{k: x[k] for k in ('s', 'p', 'rule')} for x in f2['scenarios']]})
+    hist.append(sc_of(2, '깨짐'))
+    roll(rd, '2027-01-05', scores=hist, force=True, origins=org)
     f3 = json.load(open(os.path.join(rd, 'F-t.json')))
     assert f3['rev'] == 3 and f3.get('drop_candidate'), f3
-    sc_blind = [{'kind': 'frame-score', 'frame': 'F-t', 'rev': 3, 'scenarios': [{'s': '기본', 'truth': None, 'state': '판정 불가', 'why': 'x'},
-                {'s': '강세', 'truth': None, 'state': '판정 불가', 'why': 'L: 자료 없음'}, {'s': '깨짐', 'truth': None, 'state': '판정 불가', 'why': 'y'}]}]
-    roll(rd, '2027-01-20', scores=sc_blind, force=True)
+    org.append({'kind': 'frame-origin', 'frame': 'F-t', 'rev': 3, 'scenarios': [{k: x[k] for k in ('s', 'p', 'rule')} for x in f3['scenarios']]})
+    hist.append(sc_of(3, None))
+    assert roll(rd, '2027-01-20', scores=hist, force=True, origins=org)[0][1] is None   # 갈래 전부 판정 불가 → 잇지 않음
+    assert json.load(open(os.path.join(rd, 'F-t.json')))['rev'] == 3
+    hist[-1] = sc_of(3, '기본', fresh=False)
+    roll(rd, '2027-01-20', scores=hist, force=True, origins=org)
     f4 = json.load(open(os.path.join(rd, 'F-t.json')))
-    assert f4['rev'] == 4 and f4['blind'] and {x['s']: x['p'] for x in f4['scenarios']} == {x['s']: x['p'] for x in f3['scenarios']}, f4
-    assert roll(rd, '2027-01-21', scores=sc_blind, force=True) == [] and roll(rd, '2027-01-23', scores=sc_blind) == []   # 확인일 전이면 그대로
+    assert f4['rev'] == 4 and f4['state'] == '살아 있음' and f4['track'][-1]['counts'] == {'기본': 0, '강세': 0, '깨짐': 2}, f4   # 값 안 바뀐 회차는 셈 밖
+    assert roll(rd, '2027-01-23', scores=hist) == []   # 토요일 — 잇지 않음
+    assert validate(dict(base_fr, scenarios=base_fr['scenarios'] + [{'s': '기본', 'p': 0, 'rule': 'x>1'}])) == ['갈래 이름이 겹침']
+    assert validate(dict(base_fr, scenarios=[dict(base_fr['scenarios'][0], s=['a'])] + base_fr['scenarios'][1:]))[0].startswith('갈래 이름')
+    # 보관본과 지문이 다르면(rev 없이 식을 고침) 잇지 않음
+    f4x = json.load(open(os.path.join(rd, 'F-t.json')))
+    org.append({'kind': 'frame-origin', 'frame': 'F-t', 'rev': 4, 'fp': 'deadbeef', 'scenarios': [{k: x[k] for k in ('s', 'p', 'rule')} for x in f4x['scenarios']]})
+    hist.append(sc_of(4, '기본'))
+    rr = roll(rd, '2027-02-10', scores=hist, force=True, origins=org)
+    rr = [r for r in rr if r[0] == 'F-t']
+    assert rr[0][1] is None and '지문' in rr[0][2] and json.load(open(os.path.join(rd, 'F-t.json')))['rev'] == 4, rr
+    # 늦은 채점: 확인일 기록(now_hist)이 없으면 고리 항은 보류
+    global _TODAY
+    _TODAY = '2026-12-24'
+    _HIST.clear()
+    t_, w_ = eval_term({'f': 'line', 'name': 'L-x', 'op': '==', 'value': 1}, '2026-12-19', '2026-12-13')
+    assert t_ is None and '보류' in w_, w_
+    _HIST['2026-12-19'] = {'lines': {'L-x': '켜짐'}}
+    assert eval_term({'f': 'line', 'name': 'L-x', 'op': '==', 'value': 1}, '2026-12-19', '2026-12-13')[0] is True
+    _TODAY = None
+    _HIST.clear()
     with open(os.path.join(rd, 'reads.jsonl'), 'w') as fh:
-        for pub, tw, ed, src in (('brief', '깨짐', '2026-12-05', 'c1'), ('brief', '기본', '2026-12-06', 'c2'), ('research', '깨짐', '2026-12-07', 'c3'),
-                                 ('research', '깨짐', '2026-12-07', 'c1'), ('brief', '깨짐', '2026-12-16', 'c9')):
-            fh.write(json.dumps({'frame': 'F-t', 'rev': 1, 'pub': pub, 'toward': tw, 'ed': ed, 'src': src}) + '\n')
-    rs = read_score(rd, dict(sc_break[0], rev=1, next_check='2026-12-15', ref='2026-12-01'))
-    assert rs['n'] == 3 and rs['hit'] == 2 and rs['by_pub']['brief'] == {'n': 2, 'hit': 1}, rs   # 같은 소식 c1 두 번·확인일 뒤 c9 뺌
-    assert read_score(rd, dict(sc_blind[0], rev=1, next_check='2026-12-15', ref='2026-12-01'))['hit'] is None
+        for pub, tw, at, src in (('brief', '깨짐', '2026-12-05T07:00', 'c1'), ('brief', '기본', '2026-12-06T07:00', 'c2'), ('research', '깨짐', '2026-12-07T06:00', 'c3'),
+                                 ('research', '깨짐', '2026-12-07T06:00', 'c1'), ('brief', '깨짐', '2026-12-16T07:00', 'c9')):
+            fh.write(json.dumps({'frame': 'F-t', 'rev': 1, 'pub': pub, 'toward': tw, 'ed': '2026-12-05', 'at': at, 'src': src}) + '\n')
+    rs = read_score(rd, dict(sc_of(1, '깨짐'), next_check='2026-12-15', ref='2026-12-01'))
+    assert rs['n'] == 4 and rs['events'] == 3 and rs['by_pub']['brief'] == {'n': 2, 'hit': 1, 'rate': 0.5} and rs['rate'] == 0.667, rs   # 확인일 뒤 c9 뺌, 소식마다 맞힌 정보지 몫 평균
+    with open(os.path.join(rd, 'reads.jsonl'), 'a') as fh:   # 같은 정보지·같은 소식을 뒤에 반대로 다시 적음 · 확인일 당일에 적음 → 둘 다 무시
+        fh.write(json.dumps({'frame': 'F-t', 'rev': 1, 'pub': 'brief', 'toward': '기본', 'at': '2026-12-08T07:00', 'src': 'c1'}) + '\n')
+        fh.write(json.dumps({'frame': 'F-t', 'rev': 1, 'pub': 'brief', 'toward': '깨짐', 'at': '2026-12-15T07:00', 'src': 'c8'}) + '\n')
+    assert read_score(rd, dict(sc_of(1, '깨짐'), next_check='2026-12-15', ref='2026-12-01')) == rs
+    assert read_score(rd, dict(sc_of(1, None), next_check='2026-12-15', ref='2026-12-01'))['hit'] is None
     print('frame_score selftest 통과')
 
 
@@ -1050,6 +1210,7 @@ if __name__ == '__main__':
         sys.exit(1 if errs else 0)
     elif a[:1] == ['apply']:
         d, pf = a[a.index('--dir') + 1], a[a.index('--patch') + 1]
+        _lock(d)
         hub = a[a.index('--hub') + 1] if '--hub' in a else None
         sat = a[a.index('--sat') + 1] if '--sat' in a else None
         pt = jload_safe(pf)
@@ -1074,10 +1235,16 @@ if __name__ == '__main__':
             print('빈 rule 칸 넣은 면', seed(d))
         else:
             td = a[a.index('--today') + 1] if '--today' in a else None
+            _lock(d)
             new = run(d, td)
             rl = [] if '--no-roll' in a else roll(d, td)
             if rl:
                 freeze(d)   # 저절로 이은 새 rev를 같은 회차에 보관본으로(최초 예측 고정)
-            print('채점한 면', len(new), '이은 면', json.dumps(rl, ensure_ascii=False), json.dumps(public_summary(d), ensure_ascii=False))
+                at = dt.datetime.now(KST).isoformat(timespec='minutes')
+                with open(os.path.join(d, 'roll_log.jsonl'), 'a', encoding='utf-8') as fh:   # 이은 것·안 이은 까닭을 장부에 남김
+                    for fid, rv, why in rl:
+                        fh.write(json.dumps({'at': at, 'frame': fid, 'new_rev': rv, 'why': why}, ensure_ascii=False) + '\n')
+            print('채점한 면', len(new), '이은 면', len([r for r in rl if r[1]]), '안 이음', len([r for r in rl if not r[1]]),
+                  '(까닭은 장부 frames/roll_log.jsonl)', json.dumps(public_summary(d), ensure_ascii=False))
     else:
         print(__doc__)

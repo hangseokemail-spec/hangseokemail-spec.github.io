@@ -90,6 +90,13 @@ def limit_until(hub, now):
     return u if u and now < u else None
 
 
+def letters_until(hub, now):
+    """hq 편지만 B가 받는 기한(LIMIT.json letters_until). A 예약은 그대로 도는 중이라 A 몫은 넘기지 않는다(12/25)."""
+    d = _load(os.path.join(hub, 'core', 'a', 'LIMIT.json'), {})
+    u = parse_t(d.get('letters_until')) if isinstance(d, dict) else None
+    return u if u and now < u else None
+
+
 def fname(day, job):
     return f'{day:%Y%m%d}-{job["at"].replace(":", "")}-A한도-{job["id"]}.md'
 

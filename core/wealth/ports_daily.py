@@ -21,6 +21,7 @@ import datetime as dt
 import glob
 import json
 import os
+import re
 import subprocess
 import sys
 import tempfile
@@ -227,7 +228,7 @@ def make_pack(L, hub, sess, t, old_pub):
             f.pop('radar', None)
         out['ports'].append({'port': k, 'ruler': PC.RULER[k], 'fund': fund, 'triggers': trig.get(k, []), 'perf': PC.perf_of(P, p, track),
                              'cells': {NAMES[c]: f"{LV.get(v.get('level'), '자료 없음')} — {v.get('text')} ({v.get('asof')})" for c, v in (new.get(k) or {}).items() if c in NAMES},
-                             'flips': flips(old.get(k) or {}, new.get(k) or {}), 'outside': PC.outside_of(p, inside),
+                             'flips': flips(old.get(k) or {}, new.get(k) or {}), 'outside': PC.outside_of(p, inside), 'recent_adhoc': recent_adhoc(L, k, t),
                              'last_time': {x: before.get(x) for x in ('stance', 'why', 'watch') if before.get(x)}})
     return out
 
@@ -235,9 +236,9 @@ def make_pack(L, hub, sess, t, old_pub):
 FIRST_FROM = '2026-12-28'   # 이 종가 판단부터 first가 필수(12/25 10:50 석스님 — 셋이 따로 의견을 내고 페이블이 정한다)
 FRAME = {'sess': '', 'by': 'fable|opus', 'seats': {'gpt': '참석|미도착', 'gemini': '참석|미도착'},
          'first': {k: '다른 의견을 열기 전에 고른 답(유지|토요 안건|급한 회의)' for k in ('공격', '방어', '노후', '올라운드')},
-         'turned': {'first와 최종 답이 다른 포트': '무엇을 듣고 바꿨나 한 문장(같으면 빈칸)'}, 'at': '지금 시각(ISO, +09:00)', 'stance_used': '대세 협의체의 답을 반영했는지와 그 이유 한두 문장',
+         'turned': {'first와 최종 답이 다른 포트': '무엇을 듣고 바꿨나 한 문장(같으면 빈칸)'}, 'heard_at': '의견 파일을 마지막으로 확인한 시각(ISO, +09:00)', 'at': '다 쓴 시각(ISO, +09:00)', 'stance_used': '대세 협의체의 답을 반영했는지와 그 이유 한두 문장',
          'ports': [{'port': '공격|방어|노후|올라운드', 'stance': '유지|토요 안건|급한 회의', 'new': '지난번 판단 뒤 새로 나온 것 한 문장(없으면 "새로 나온 것이 없다")',
-                    'why': '그래서 왜 그대로 두나, 또는 왜 회의에 올리나 — 두세 문장', 'watch': '이 판단이 바뀌는 때 한 문장',
+                    'why': '그래서 왜 그대로 두나, 또는 왜 회의에 올리나 — 두세 문장', 'watch': '이 판단이 바뀌는 때 한 문장', 'fresh': '급한 회의이고 recent_adhoc에 같은 포트 회의가 있을 때만: 그 회의가 다루지 않은 새 사실 한 문장',
                     'src': ['근거 자료 이름과 날짜'], 'split': [{'who': '아스트라', 'say': '그 자리의 의견', 'why': '그 근거', 'not_taken': '채택하지 않은 이유'}]}]}
 
 
@@ -275,27 +276,33 @@ def task_body(sess, title, api=False):
             "- 지킬 것: 이 일감과 결과 편지에 티커·비중을 쓰지 않는다. 공개 파일은 건드리지 않는다.\n")
 
 
-UNPROVEN = ('전언', '텔레그램', 't.me', 'x.com', '[미확인', '[소문')   # 화면 글과 근거에 나오면 안 되는 말
+UNPROVEN = ('전언', '텔레그램', 't.me', '//x.com', ' x.com', '"x.com', '[미확인', '[소문')   # 화면 글과 근거에 나오면 안 되는 말
+SEAT_OK, BY_OK = ('참석', '미도착', '불참'), re.compile(r'(claude[- ])?(fable|opus)[-. 0-9×]*')
+SPLIT_OUT = ('who', 'on', 'ours', 'say', 'why', 'not_taken')
 SEAT_FILES = (('gpt', 'gpt', '아스트라'), ('gemini', 'gem', '네온'))
 
 
 def seat_errors(v, sess, L, rows):
     """판단에 적은 참석·반대 의견이 실제 답 파일과 맞나."""
     bad, seats, done = [], v.get('seats') if isinstance(v.get('seats'), dict) else {}, PC.when(v.get('at'))
+    heard = PC.when(v.get('heard_at')) or done and done - dt.timedelta(minutes=10)   # 의견 받기를 끝낸 때 — 그 뒤 글을 쓰는 동안 온 답은 못 읽은 것이 맞음
     for who, tail, name in SEAT_FILES:
         j = B.load(os.path.join(L, 'wealth', 'council-out', f'daily-{sess}-{tail}.{who}.json'))
         came = PC.when(j.get('finished') or j.get('at')) if isinstance(j, dict) else None
+        mine = isinstance(j, dict) and j.get('id') == f'daily-{sess}-{tail}'
         for box in ('result', 'data'):
             if isinstance(j, dict) and box in j and not j.get('ports'):
                 j = PC._parse(j[box]) or j
-        said = {o['port']: o['stance'] for o in (j.get('ports') if isinstance(j, dict) and isinstance(j.get('ports'), list) else [])
-                if isinstance(o, dict) and o.get('port') in PC.PORTS and o.get('stance') in STANCE}
+        ps = j.get('ports') if mine and isinstance(j, dict) and isinstance(j.get('ports'), list) else []
+        said = {o['port']: o['stance'] for o in ps if isinstance(o, dict) and o.get('port') in PC.PORTS and o.get('stance') in STANCE}
+        if len(ps) != len(PC.PORTS):   # 한 포트를 두 번 적었거나 빠뜨린 답
+            said = {}
         if seats.get(who) == '참석' and len(said) != len(PC.PORTS):
             bad.append(f'{name}: 넷에 답한 파일이 없는데 참석으로 적음')
         if len(said) != len(PC.PORTS):
             continue
         if seats.get(who) != '참석':
-            if not (came and done and came > done):
+            if not (came and heard and came > heard):
                 bad.append(f'{name}: 답이 와 있는데 읽지 않음')
             continue
         for x in rows:
@@ -311,8 +318,11 @@ def verdict_errors(v, sess, L=None):
     bad, rows = [], [x for x in v.get('ports') or [] if isinstance(x, dict)] if isinstance(v.get('ports'), list) else []
     if v.get('sess') != sess:
         bad.append('sess가 기준 종가 날짜와 다름')
-    if not str(v.get('by') or '').strip():
-        bad.append('by(누가 판단했나)가 비었음')
+    if not BY_OK.fullmatch(str(v.get('by') or '').strip().lower()):   # by와 seats도 공개 파일로 나간다
+        bad.append('by(누가 판단했나)가 fable이나 opus로 시작하는 모델 이름이 아님')
+    st = v.get('seats') or {}
+    if not isinstance(st, dict) or any(k not in ('gpt', 'gemini') or x not in SEAT_OK for k, x in st.items()):
+        bad.append('seats에는 gpt·gemini의 참석·미도착만 적음')
     if sess >= FIRST_FROM:
         f1 = v.get('first')
         if not isinstance(f1, dict) or any(f1.get(k) not in STANCE for k in PC.PORTS):
@@ -328,7 +338,7 @@ def verdict_errors(v, sess, L=None):
     su = v.get('stance_used')
     if not isinstance(su, str) or not 15 <= len(su.strip()) <= 260:
         bad.append('stance_used(대세 협의체의 답을 반영했나와 이유)가 15~260자가 아님')
-    elif any(w in su for w in PT.PRIVATE_WORDS):
+    elif PT.private(su):
         bad.append('stance_used: 계좌·보유 이야기가 섞임')
     for k in PC.PORTS:
         if sum(1 for x in rows if x.get('port') == k) != 1:
@@ -350,15 +360,16 @@ def verdict_errors(v, sess, L=None):
         if not isinstance(sp, list) or not all(isinstance(r, dict) and all(str(r.get(f) or '').strip() for f in ('who', 'say', 'why', 'not_taken')) for r in sp):
             bad.append(f'{k}: split 칸이 덜 채워짐')
         txt = json.dumps(x, ensure_ascii=False)
-        if any(w in txt for w in PT.PRIVATE_WORDS):
+        if PT.private(txt):
             bad.append(f'{k}: 계좌·보유 이야기가 섞임')
         if any(w in txt for w in UNPROVEN):
             bad.append(f'{k}: 확인하지 않은 말(전언·텔레그램·X 글)이 섞임 — 공개 원문으로 바꾸거나 뺌')
     return bad
 
 
-def adhoc_open(L, port, t):
-    """그 포트로 요즘 연 임시 협의체가 있나 — 날마다 같은 까닭으로 회의를 다시 열지 않게."""
+def recent_adhoc(L, port, t):
+    """그 포트로 요즘 연 임시 협의체와 연 이유 — 날마다 같은 이유로 회의를 다시 열지 않게. 다른 사건이면 판단 쪽이 fresh에 적어 다시 연다."""
+    out = []
     for f in glob.glob(os.path.join(L, 'wealth', 'ports', 'council', '*-adhoc-*', 'ask.json')):
         a = B.load(f, {}) or {}
         try:
@@ -366,8 +377,8 @@ def adhoc_open(L, port, t):
         except (KeyError, ValueError, TypeError):
             continue
         if port in str(a.get('adhoc') or '') and t - at < dt.timedelta(days=ADHOC_GAP_D):
-            return True
-    return False
+            out.append({'at': a['at'], 'why': str(a.get('adhoc'))[:300]})
+    return out
 
 
 def hand_on(L, hub, sess, rows, t):
@@ -379,19 +390,23 @@ def hand_on(L, hub, sess, rows, t):
     hits = [{'port': x['port'], 'trig': [{'code': 'D1', 'why': f"아침 판단({sess} 종가): {x['new']} {x['why']}"}]} for x in rows if x['stance'] != '유지']
     if hits:
         PC.queue(L, hits, t)
-    fresh = [x for x in now_ if not adhoc_open(L, x['port'], t)]
+    fresh = [x for x in now_ if not recent_adhoc(L, x['port'], t) or len(str(x.get('fresh') or '').strip()) >= 8]
     if fresh:
         PC.ask(L, hub, t=t, adhoc='; '.join(f"{x['port']} 아침 판단 — {x['new']}" for x in fresh))
     B.write(p, {'sent': B.stamp(t), 'queued': len(hits), 'adhoc': len(fresh)}, mode=0o644)
     return True
 
 
-def seat_ask(hub, sess, pack):
+def seat_ask(hub, sess, pack, t):
     """그록이 토요일 04시 본판에서 읽는 공개 물음 — 목적과 종목만(비중·보유 없음). 우리 판단은 싣지 않는다(끌려가지 않게)."""
     ports = [{'port': p['port'], 'purpose': p['ruler'], 'tickers': [f['t'] for f in p['fund']]} for p in pack.get('ports') or []]
     if len(ports) == len(PC.PORTS):
-        B.write(os.path.join(hub, 'core', 'wealth', 'ports', 'seat_ask.json'), {
+        p = os.path.join(hub, 'core', 'wealth', 'ports', 'seat_ask.json')
+        was = B.load(p, {}) or {}
+        same = {x['port']: x['tickers'] for x in was.get('ports') or []} == {x['port']: x['tickers'] for x in ports}
+        B.write(p, {
             'v': 1, 'about': '추천 포트 협의체에 참고 의견을 내는 AI가 읽는 물음(답하는 법은 core/grok/ORDERS.md). 공개 모델 포트이고 누구의 보유도 아님',
+            'since': was.get('since') if same else B.stamp(t),   # 이 구성이 된 때 — 이보다 앞서 쓴 답은 회의가 세지 않는다
             'sess': sess, 'ports': ports}, mode=0o644)
 
 
@@ -400,7 +415,7 @@ def publish(L, hub, sess, v, t):
     pack = B.load(os.path.join(d, 'pack.json'), {}) or {}
     pk = {p['port']: p for p in pack.get('ports') or []}
     nxt, closed = ahead(sess)
-    rows = [{**{f: x.get(f) for f in ('port', 'stance', 'new', 'why', 'watch', 'src')}, 'split': x.get('split') or [],
+    rows = [{**{f: x.get(f) for f in ('port', 'stance', 'new', 'why', 'watch', 'src')}, **({'fresh': x['fresh']} if x.get('fresh') else {}), 'split': [{f: r[f] for f in SPLIT_OUT if r.get(f)} for r in x.get('split') or []],
              'flips': (pk.get(x['port']) or {}).get('flips') or []} for x in sorted(v['ports'], key=lambda x: PC.PORTS.index(x['port']))]
     at = v.get('at')
     try:   # 판단 쪽이 적은 시각은 자료를 만든 뒤, 지금보다 앞일 때만 믿는다
@@ -414,7 +429,7 @@ def publish(L, hub, sess, v, t):
            'stance': {**{k: ((pack.get('market') or {}).get('stance') or {}).get(k) for k in ('direction', 'at', 'expired')}, 'used': v.get('stance_used')}, 'ports': rows, 'next': nxt, 'closed': closed}
     hand_on(L, hub, sess, rows, t)
     B.write(pub_path(hub), doc, mode=0o644)
-    seat_ask(hub, sess, pack)
+    seat_ask(hub, sess, pack, t)
     print(f'{sess}: 화면에 실음 · 유지 {sum(x["stance"] == "유지" for x in rows)} · 토요 안건 {sum(x["stance"] == "토요 안건" for x in rows)} · 급한 회의 {sum(x["stance"] == "급한 회의" for x in rows)}')
 
 

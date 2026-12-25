@@ -1,11 +1,12 @@
 #!/usr/bin/env node
 /* 화면 문: 글자가 겹치거나 잘리거나 갈라진 화면을 내보내기 전에 막는 공용 검사.
-   node core/ui/gate/gate.js <앱,…|all> [--quick] [--engine chromium|webkit] [--size 이름,…] [--page 글자] [--dir 폴더] [--out 폴더] [--good 나가 있는 화면 폴더] [--live] [--jobs 4]
+   node core/ui/gate/gate.js <앱,…|all> [--quick] [--engine chromium|webkit] [--size 이름,…] [--page 글자] [--dir 폴더] [--out 폴더] [--good 나가 있는 화면 폴더] [--live] [--jobs 4] [--only tabs]
+   목록에 없는 화면: gate.js any --url /wealth/ --only tabs, 비공개 시안은 --dir <폴더>를 더한다
    끝 코드 0 통과, 1 막음, 2 검사를 못 함(글꼴이나 자료를 못 받음). 쓰는 법은 README.md */
 const fs = require('fs'), path = require('path'), os = require('os');
 const { chromium, webkit } = require('playwright');
 const A = process.argv.slice(2), opt = (k, d) => { const i = A.indexOf('--' + k); return i < 0 ? d : A[i + 1] && !A[i + 1].startsWith('--') ? A[i + 1] : true; };
-const HUB = path.resolve(__dirname, '../../..'), ALL = require('./apps.js'), SZ = require('./sizes.json').sizes;
+const HUB = path.resolve(__dirname, '../../..'), ALL = require('./apps.js')(opt), SZ = require('./sizes.json').sizes;
 const DIR = opt('dir') ? path.resolve(opt('dir')) : null, ROOT = DIR || HUB, ENG = opt('engine', 'chromium'), OUT = path.resolve(opt('out', path.join(os.tmpdir(), 'screen-gate'))), JOBS = +opt('jobs', Math.max(2, os.cpus().length));
 const ONE = opt('page'), QUICK = opt('quick'), SCAN = fs.readFileSync(path.join(__dirname, 'scan.js'), 'utf8'), HOST = 'https://seoks.app';
 const TY = { html: 'text/html; charset=utf-8', js: 'text/javascript; charset=utf-8', mjs: 'text/javascript', css: 'text/css; charset=utf-8', json: 'application/json', svg: 'image/svg+xml', png: 'image/png', jpg: 'image/jpeg', webp: 'image/webp', woff2: 'font/woff2', webmanifest: 'application/json' };
@@ -39,6 +40,7 @@ async function serve(rt, st) {
 const INIT = `window.__mut=performance.now();new MutationObserver(()=>window.__mut=performance.now()).observe(document,{subtree:true,childList:true,attributes:true,characterData:true});
 addEventListener('DOMContentLoaded',()=>{const s=document.createElement('style');s.textContent='*,*::before,*::after{animation-duration:0s!important;animation-delay:0s!important;transition:none!important;scroll-behavior:auto!important;caret-color:transparent!important}';document.head.append(s)});`;
 const calm = async (pg, max = 2500) => { const t0 = Date.now(); await sleep(60); while (Date.now() - t0 < max) { const ok = await pg.evaluate(() => performance.now() - window.__mut > 140 && document.fonts.status === 'loaded').catch(() => false); if (ok) return; await sleep(50); } };
+const cold = pg => pg.waitForFunction(() => ![...document.querySelectorAll('iframe')].some(f => f.matches('.cold') && f.checkVisibility()), null, { timeout: 8000 }).catch(() => { });
 const frames = async pg => { const L = [pg.mainFrame()]; for (const f of pg.frames()) if (f !== pg.mainFrame()) { const h = await f.frameElement().catch(() => null); if (h && await h.evaluate(e => e.checkVisibility({ visibilityProperty: true }) && e.getBoundingClientRect().width > 50).catch(() => 0)) L.push(f); } return L; };
 
 /* 누를 수 있는 것: 탭, 고르기 단추, 창을 여는 단추, 접힌 칸. 같은 모양이 아홉 개 넘게 늘어서면 처음 것과 글이 가장 긴 것만 */
@@ -55,6 +57,7 @@ const BTN = nope => {
   return { list: o, pop: !!pops.length || root !== document };
 };
 
+const TAB = require('./tabs.js'), tabs = [];
 const { report, key: gkey, fresh } = require('./report.js'), now = [], was = [], again = [], met = new Set(), miss = new Set(), errs = [], shots = [];
 async function visit(br, app, url, sn, live, old, re) { // old: 지금 나가 있는 화면, re: 새로 걸린 화면을 한 번 더
   const z = SZ[sn], cfg = ALL[app], st = { live, miss, font: new Set(), old }, res = re ? again : old ? was : now;
@@ -72,8 +75,19 @@ async function visit(br, app, url, sn, live, old, re) { // old: 지금 나가 �
     }
     return pop;
   };
-  const start = async () => { for (let i = 0; i < 3; i++) { st.font.clear(); await pg.goto(HOST + url, { waitUntil: 'load', timeout: 45000 }).catch(e => errs.push(`${app} ${url} ${sn}: ${e.message.slice(0, 120)}`)); await sleep(300); await calm(pg, 6000); await pg.waitForFunction(() => ![...document.querySelectorAll('iframe')].some(f => f.matches('.cold') && f.checkVisibility()), null, { timeout: 8000 }).catch(() => { }); /* 화면 안에 다른 앱을 불러오는 앱(석스 콜)은 그 앱이 뜬 뒤에 누른다 */ if (await pg.$('iframe')) await calm(pg, 6000); if (!st.font.size) return; } throw Object.assign(new Error('글꼴을 못 받음 ' + [...st.font][0]), { infra: 1 }); };
+  const start = async () => { for (let i = 0; i < 3; i++) { st.font.clear(); await pg.goto(HOST + url, { waitUntil: 'load', timeout: 45000 }).catch(e => errs.push(`${app} ${url} ${sn}: ${e.message.slice(0, 120)}`)); await sleep(300); await calm(pg, 6000); await cold(pg); /* 화면 안에 다른 앱을 불러오는 앱(석스 콜)은 그 앱이 뜬 뒤에 누른다 */ if (await pg.$('iframe')) await calm(pg, 6000); if (!st.font.size) return; } throw Object.assign(new Error('글꼴을 못 받음 ' + [...st.font][0]), { infra: 1 }); };
   const shut = async () => { await pg.keyboard.press('Escape').catch(() => { }); await calm(pg, 500); for (const f of await frames(pg)) await f.evaluate(() => { const P = [...document.querySelectorAll('dialog[open],[aria-modal=true],[role=dialog]')].filter(e => e.checkVisibility({ visibilityProperty: true, opacityProperty: true })); const p = P.pop(); if (!p) return; const b = [...p.querySelectorAll('button')].find(b => /^(닫기|✕|×)/.test((b.getAttribute('aria-label') || b.textContent).trim())); if (b) b.click(); else if (p.close) p.close(); }).catch(() => { }); await calm(pg, 700); };
+  /* 탭 높이: 모든 탭을 한 번에 견줘야 하므로 앱과 크기마다 한 일감으로 따로 돈다 */
+  if (url.startsWith('탭 ')) {
+    url = url.slice(2).trim();
+    try {
+      await start(); const L = await TAB.walk(pg, cfg.tabs || cfg.menu, async q => { await calm(q); await cold(q); }, old || re ? null : async i => { const s = `${app}-${ENG}-${sn}-탭${i}.jpg`; await pg.screenshot({ path: path.join(OUT, s), type: 'jpeg', quality: 72, fullPage: true }).catch(() => { }); return s; });
+      const O = TAB.judge(L), stop = cfg.even; for (const o of O) if (stop && !(o.no && o.k === '큰 빈칸')) o.lv = '막음';
+      L.forEach((x, i) => res.push({ app, url, size: sn, live: !!live, tab: 1, trail: x.name, frame: '', out: O.filter(o => o.i === i), id: `${app}-${sn}-탭${i}`, texts: 0, shot: x.shot }));
+      if (!old && !re) tabs.push({ app, size: sn, w: z.w, h: z.h, list: L.map(x => ({ name: x.name, end: x.m.end, part: x.blank ? Math.round(x.blank.view * 100) : 0, box: x.blank?.box, shot: x.shot })) });
+    } catch (e) { if (e.infra) now.infra = 1; console.log(`탭 높이를 못 잼 ${app} ${sn}: ${e.message.slice(0, 160)}`); if (cfg.even) errs.push(`검사 오류 ${app} 탭 높이 ${sn}: ${e.message.slice(0, 200)}`); }
+    return cx.close().catch(() => { });
+  }
   try {
     await start(); if (await pg.evaluate(() => [document, ...[...document.querySelectorAll('iframe')].filter(f => f.checkVisibility()).map(f => f.contentDocument)].map(d => d?.body?.innerText || '').join('').trim().length < 20)) errs.push(`${app} ${url} ${sn}: 화면이 비어 있음`);
     await look([]); const MAX = +opt('max', QUICK ? 40 : 90); let trail = [];
@@ -91,15 +105,19 @@ async function visit(br, app, url, sn, live, old, re) { // old: 지금 나가 �
 
 (async () => {
   fs.mkdirSync(OUT, { recursive: true }); for (const f of fs.readdirSync(OUT)) if (/\.(jpg|json|md|html)$/.test(f)) fs.unlinkSync(path.join(OUT, f));
-  const names = !A[0] || A[0] === 'all' ? Object.keys(ALL).filter(k => !ALL[k].private) : A[0].split(','), sizes = opt('size') ? opt('size').split(',') : Object.keys(SZ).filter(k => !QUICK || SZ[k].quick), t0 = Date.now(), jobs = [];
+  const names = !A[0] || A[0] === 'all' ? Object.keys(ALL).filter(k => !ALL[k].private) : A[0].split(','), sizes = opt('size') ? opt('size').split(',') : Object.keys(SZ).filter(k => !SZ[k].tabs && (!QUICK || SZ[k].quick)), t0 = Date.now(), jobs = [];
   for (const a of names) { if (!ALL[a]) { console.error('모르는 앱', a); process.exit(2); } for (const u of ALL[a].pages(J)) { if (ONE && !u.includes(ONE)) continue; for (const s of sizes) { jobs.push([a, u, s, !!opt('live')]); if (!QUICK && !opt('live') && !DIR && SZ[s].live) jobs.push([a, u, s, true]); } } }
+    if (!opt('live') && (!ONE || opt('only') === 'tabs')) for (const a of names) for (const s of opt('size') ? sizes : [...sizes, ...(QUICK ? [] : Object.keys(SZ).filter(k => SZ[k].tabs))]) jobs.push([a, '탭 ' + (ONE || ALL[a].pages(J)[0]), s, false]);
+  if (opt('only') === 'tabs') jobs.splice(0, jobs.length, ...jobs.filter(j => j[1].startsWith('탭 ')));
   if (opt('part')) { const [i, m] = opt('part').split('/').map(Number); jobs.splice(0, jobs.length, ...jobs.filter((_, k) => k % m === i - 1)); }
-  if (!jobs.length) { console.error('볼 화면이 없다'); process.exit(2); } const total = jobs.length;
+  if (!jobs.length) { console.error('볼 화면이 없다'); process.exit(2); } const total = jobs.length, jobs0 = [...jobs];
   const br = await (ENG === 'webkit' ? webkit : chromium).launch(); const all = () => Promise.all(Array.from({ length: JOBS }, async () => { let j; while (j = jobs.shift()) await visit(br, ...j); })); await all();
-  if (GOOD) { const k = new Set(now.filter(r => r.out.some(o => o.lv === '막음')).map(r => JSON.stringify([r.app, r.url, r.size, r.live, true]))); jobs.push(...[...k].map(x => JSON.parse(x))); await all(); }
+  if (GOOD) { const k = new Set(now.filter(r => r.out.some(o => o.lv === '막음')).map(r => JSON.stringify([r.app, (r.tab ? '탭 ' : '') + r.url, r.size, r.live, true]))); jobs.push(...[...k].map(x => JSON.parse(x))); await all(); }
   // 새로 걸린 것은 그 화면을 한 번 더 연다. 다시 열어 안 나오면 그리는 중에 잡힌 것이라 막지 않고 알림으로 남긴다
-  { const F = fresh(now, GOOD ? was : null), k = new Set(now.filter(r => r.out.some(o => F.has(gkey(r.app, o)))).map(r => JSON.stringify([r.app, r.url, r.size, r.live]))); for (const x of k) { const j = JSON.parse(x); jobs.push([...j, false, true]); if (GOOD) jobs.push([...j, true]); } await all(); }
-  const code = report({ res: now, again, was: GOOD ? was : null, errs, miss: [...miss], names, engine: ENG, out: OUT, secs: Math.round((Date.now() - t0) / 1000), visits: total, infra: now.infra, sizes: SZ, all: ALL });
+  { const F = fresh(now, GOOD ? was : null), k = new Set(now.filter(r => r.out.some(o => F.has(gkey(r.app, o)))).map(r => JSON.stringify([r.app, (r.tab ? '탭 ' : '') + r.url, r.size, r.live]))); for (const x of k) { const j = JSON.parse(x); jobs.push([...j, false, true]); if (GOOD) jobs.push([...j, true]); } await all(); }
+  // 탭을 한 크기에서도 못 찾았는데 통과라고 하면 안 된다(잠긴 화면, 잘못 적은 단추)
+  for (const a of names) if (ALL[a].even && jobs0.some(j => j[0] === a && j[1].startsWith('탭 ')) && !tabs.some(t => t.app === a && t.list.length > 1)) errs.push(`검사 오류 ${a}: 탭을 못 찾아 세로 길이를 재지 못함. apps.js의 tabs를 본다`);
+  const code = report({ tabs, res: now, again, was: GOOD ? was : null, errs, miss: [...miss], names, engine: ENG, out: OUT, secs: Math.round((Date.now() - t0) / 1000), visits: total, infra: now.infra, sizes: SZ, all: ALL });
   // 눈으로 볼 그림: 걸린 곳 한 장, 앱마다 크기별 화면 모음 한 장
   try { const p = await br.newPage({ viewport: { width: 1500, height: 900 } }); await p.goto('file://' + encodeURI(path.join(OUT, 'sheet.html'))); await p.evaluate(() => Promise.all([...document.images].map(i => { i.loading = 'eager'; return i.decode().catch(() => { }); }))); for (const e of await p.$$('section')) { const id = await e.getAttribute('id'), b = await e.boundingBox(); if (b) { await p.screenshot({ path: path.join(OUT, id + '.jpg'), type: 'jpeg', quality: 70, fullPage: true, clip: { x: b.x, y: b.y, width: b.width, height: Math.min(b.height, 7000) } }); console.log('눈으로 볼 그림: ' + path.join(OUT, id + '.jpg')); } } } catch (e) { console.log('그림 모음을 못 만듦', e.message.slice(0, 100)); }
   await br.close(); process.exit(code);

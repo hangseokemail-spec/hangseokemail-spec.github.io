@@ -219,6 +219,34 @@ def beat(st):
         pass
 
 
+POOL_DEST = os.path.join(BASE, 'runner', 'root', 'data')   # runjobs RUNNER_ROOT/data — 서버 풀과 같은 자리
+
+
+def pool(cfg, st):
+    """자료 풀 사본 받기 — 10분마다 뒤에서(core/home/pool_sync.py pull). 공개 자료 전용 PC는 안 받음(풀에 비공개 사건이 섞임)."""
+    import plan as HP
+    dev = HP.dev_cfg(cfg, ME)
+    if dev.get('public_only') or not cfg.get('runner'):
+        st['pool'] = '안 받음(공개 전용 PC)' if dev.get('public_only') else '꺼짐'
+        return
+    p = os.path.join(BASE, 'pool.stamp')
+    if os.path.exists(p) and time.time() - os.path.getmtime(p) < 600:
+        return
+    open(p, 'w').close()
+    subprocess.Popen([PY, os.path.join(os.path.dirname(os.path.abspath(__file__)), 'pool_sync.py'), 'pull', '--dest', POOL_DEST], cwd=HUB, stdin=subprocess.DEVNULL,
+                     stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, close_fds=True, env=dict(os.environ, PYTHONUTF8='1'),
+                     **({'creationflags': 0x08000000 | 0x200 | 0x4000} if os.name == 'nt' else {'start_new_session': True}))
+    st['pool'] = '받는 중'
+
+
+def pool_state():
+    try:
+        import pool_sync
+        return pool_sync.state(POOL_DEST)
+    except Exception as e:  # noqa: BLE001
+        return {'ok': False, 'why': str(e)[:100]}
+
+
 def alive(cfg, st):
     """켜짐 기록 core/home/alive/<기기>.json — 6분마다(서버 runner.py home_alive가 14분 안의 것만 켜진 PC로 봄, 노선도도 읽음).
     비밀값은 이름만 적는다(값은 안 씀). 노트북이 전원에 안 꽂혔으면 paused."""
@@ -235,6 +263,8 @@ def alive(cfg, st):
                 'public_only': bool(dev.get('public_only')), 'slots': RJ.slots({**cfg, **dev}), 'busy': sorted({a.get('job', '') for a in run.values()}),
                 'paused': bool(dev.get('ac_only') and RJ.on_battery()), 'secrets': sorted(RJ.secret_names()),
                 'cpu': os.cpu_count(), 'ram_gb': (st.get('diag') or {}).get('ram_gb'), 'runner': bool(cfg.get('runner'))}
+        ps = pool_state()
+        body.update(pool_ok=bool(ps.get('ok')), pool_at=ps.get('index_at'), pool_why=ps.get('why', ''))
         import tasks
         st['alive'] = tasks.push_files({f'core/home/alive/{ME}.json': json.dumps(body, ensure_ascii=False, indent=1).encode()}, f'PC 켜짐 {ME} {now():%H:%M}', tries=3)
     except Exception as e:  # noqa: BLE001
@@ -269,6 +299,12 @@ def main():
                 runjobs.start(cfg, st, ME)
             except Exception as e:  # noqa: BLE001
                 st['runner'] = f'{type(e).__name__}: {str(e)[:300]}'
+        if cfg.get('gate', True) and st.get('rank') == 1:   # 6단계 — 화면 문 검사·배포를 집 PC가 먼저(12/25 석스님 "빠르게 해야 하는것들 이 자체 컴에서 먼저")
+            try:
+                import gate_home
+                gate_home.start(cfg, st, ME)
+            except Exception as e:  # noqa: BLE001
+                st['gate'] = f'{type(e).__name__}: {str(e)[:300]}'
         if cfg.get('deploy'):    # 5단계 — seoks.app 배포 3순위(Actions·서버가 deploy_grace_min분 넘게 못 내보낼 때만)
             try:
                 import deploy
@@ -277,6 +313,10 @@ def main():
                 st['deploy'] = f'{type(e).__name__}: {str(e)[:300]}'
         beat(st)
         alive(cfg, st)
+        try:
+            pool(cfg, st)
+        except Exception as e:  # noqa: BLE001
+            st['pool'] = f'{type(e).__name__}: {str(e)[:200]}'
         if cfg.get('heavy'):
             fix_eol(st)
             heavy(cfg, st)

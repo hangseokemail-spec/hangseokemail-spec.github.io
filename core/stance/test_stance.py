@@ -378,6 +378,12 @@ with tempfile.TemporaryDirectory() as h:
         put(h, S.first_path('2026-12-27'), {**first, **bad})
         assert S.first_bad(h, op, lg), bad
     assert S.first_bad(h, {'day': '2026-12-20'}, lg) == []                   # 옛 회차는 보지 않음
+    for late, f in ((False, first), (True, {**first, 'id': '앞 물음'})):          # 다른 의견을 모은 때에 첫 의견이 없었으면 '늦게 적음'이 남음
+        put(h, S.first_path('2026-12-27'), f)
+        o = S.decide(h, '2026-12-27', dt.datetime.fromisoformat('2026-12-27T10:40+09:00'), force=True)
+        assert o['first_late'] is late and ('first_late' in open(os.path.join(h, 'core', 'b', 'inbox', sorted(x for x in os.listdir(os.path.join(h, 'core', 'b', 'inbox')) if '결정' in x)[0]), encoding='utf-8').read()) is late, late
+        for x in [x for x in os.listdir(os.path.join(h, 'core', 'b', 'inbox')) if '결정' in x]:
+            os.remove(os.path.join(h, 'core', 'b', 'inbox', x))
 
 # 쉬는 날 회의에는 마지막 거래일 종가를 싣되 '큰 날'로 다시 세지 않는다
 mv = {'S&P500': {'date': '2026-12-24', 'chg': 3.0}}

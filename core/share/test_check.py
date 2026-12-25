@@ -230,7 +230,7 @@ def test_apply():
     L, st, *_ = go([story(sure='소문')], [ans()])
     s = C.apply({'stories': [story(sure='소문')]}, st)['stories'][0]
     assert s['open'] and s['sure'] == '확인' and s['line'] == LINE and 't.me' not in json.dumps(s['src']) and s['origins']
-    for b, c in ((story(rev=2, open=True), st), (story(open=True), None), (story(open=True), {'items': {'s1': {'rev': 1, 'ok': False}}})):
+    for b, c in ((story(rev=2, open=True), st), (story(open=True), None), (story(open=True), {**st, 'rules': 'check/1'}), (story(open=True), {'rules': C.RULES, 'items': {'s1': {'rev': 1, 'ok': False}}})):
         x = C.apply({'stories': [b]}, c)['stories'][0]
         assert not x['open'] and not x['checked']                 # 맞추지 못한 이야기는 화면에도 판단에도 쓰지 않는다
 
