@@ -1,0 +1,9 @@
+{
+ "job": "radar-rebuild",
+ "why": "after",
+ "slot": "",
+ "changed": [
+  "radar-consensus"
+ ],
+ "at": "2026-12-25T14:04:55+09:00"
+}
