@@ -1,15 +1,15 @@
-# 서버 작업 로그 끝 — 2026-12-25T16:24:36+09:00
+# 서버 작업 로그 끝 — 2026-12-25T16:26:56+09:00
 
 ## 실행기 상태 파일 쓰인 시각(KST)
-- state-codex.json: 2026-12-25T16:24:27+09:00
-- state-live-chart.json: 2026-12-25T16:24:27+09:00
-- state-live-top100.json: 2026-12-25T16:24:27+09:00
-- state-main.json: 2026-12-25T16:24:27+09:00
-- state-paper.json: 2026-12-25T16:24:27+09:00
-- state-quick.json: 2026-12-25T16:24:27+09:00
-- state-seoks.json: 2026-12-25T16:24:27+09:00
-- state-signal.json: 2026-12-25T16:24:28+09:00
-- state-slow.json: 2026-12-25T16:24:28+09:00
+- state-codex.json: 2026-12-25T16:26:45+09:00
+- state-live-chart.json: 2026-12-25T16:26:45+09:00
+- state-live-top100.json: 2026-12-25T16:26:45+09:00
+- state-main.json: 2026-12-25T16:26:45+09:00
+- state-paper.json: 2026-12-25T16:26:45+09:00
+- state-quick.json: 2026-12-25T16:26:45+09:00
+- state-seoks.json: 2026-12-25T16:26:45+09:00
+- state-signal.json: 2026-12-25T16:26:45+09:00
+- state-slow.json: 2026-12-25T16:26:45+09:00
 
 ## 지금 도는 작업(상태 파일 기준)
 - agy-usage (state-codex.json) 시작 2026-12-25T12:17:01
@@ -21,8 +21,7 @@
 - src-ledger (state-paper.json) 시작 2026-12-25T11:37:07
 - wealth-perf (state-quick.json) 시작 2026-12-25T11:37:07
 - wealth-diary (state-quick.json) 시작 2026-12-25T11:37:07
-- wealth-acct (state-quick.json) 시작 2026-12-25T16:21:27
-- log-tail (state-signal.json) 시작 2026-12-25T16:24:27
+- log-tail (state-signal.json) 시작 2026-12-25T16:26:45
 - report-sync (state-signal.json) 시작 2026-12-25T14:37:08
 - report-card-import (state-signal.json) 시작 2026-12-25T14:32:51
 - top100-fund (state-signal.json) 시작 2026-12-25T11:43:09
@@ -39,21 +38,18 @@
 - radar-ko (state-slow.json) 시작 2026-12-25T11:32:51
 
 ## 지금 쥐인 잠금
-- job-log-tail (파일 시각 2026-12-25T16:24:27+09:00)
-- job-radar-rebuild (파일 시각 2026-12-25T16:23:45+09:00)
-- job-wealth-acct (파일 시각 2026-12-25T16:21:27+09:00)
+- job-log-tail (파일 시각 2026-12-25T16:26:45+09:00)
+- job-radar-rebuild (파일 시각 2026-12-25T16:26:24+09:00)
 - light (파일 시각 2026-12-25T16:18:08+09:00)
-- light2 (파일 시각 2026-12-25T16:21:12+09:00)
-- repo-hangseokemail-spec.github.io@main+ops (파일 시각 2026-12-25T16:24:27+09:00)
-- repo-hangseokemail-spec.github.io@main+wealth (파일 시각 2026-12-25T16:21:27+09:00)
-- repo-hangseokemail-spec.github.io@main (파일 시각 2026-12-25T16:24:27+09:00)
-- repo-seoks-ledger@main+wealth (파일 시각 2026-12-25T16:21:27+09:00)
-- repo-seoks-ledger@main (파일 시각 2026-12-25T16:24:27+09:00)
+- light2 (파일 시각 2026-12-25T16:26:51+09:00)
+- repo-hangseokemail-spec.github.io@main+ops (파일 시각 2026-12-25T16:26:45+09:00)
+- repo-hangseokemail-spec.github.io@main (파일 시각 2026-12-25T16:26:45+09:00)
+- repo-seoks-ledger@main (파일 시각 2026-12-25T16:26:45+09:00)
 - repo-top100@main (파일 시각 2026-12-25T16:20:31+09:00)
-- server (파일 시각 2026-12-25T16:21:15+09:00)
+- server (파일 시각 2026-12-25T16:26:52+09:00)
 
-## sched.json (파일 시각 2026-12-25T16:24:28+09:00, 글자·숫자 칸만)
-{"last_eval_light": "2026-12-25T16:20:26.486850+09:00", "last_eval": "2026-12-25T16:20:12.404688+09:00", "last_tick": "2026-12-25T16:23:45.098662+09:00", "kicks_ready": true, "last_eval_light2": "2026-12-25T16:21:22.238496+09:00"}
+## sched.json (파일 시각 2026-12-25T16:26:45+09:00, 글자·숫자 칸만)
+{"last_eval_light": "2026-12-25T16:20:26.486850+09:00", "last_eval": "2026-12-25T16:20:12.404688+09:00", "last_tick": "2026-12-25T16:26:23.680249+09:00", "kicks_ready": true, "last_eval_light2": "2026-12-25T16:25:03.764627+09:00"}
 
 ## light_pass.json (파일 시각 2026-12-25T16:20:31+09:00, 글자·숫자 칸만)
 {"job": "radar-rebuild", "at": "2026-12-25T16:20:31.034032+09:00"}
@@ -145,7 +141,7 @@ hint: 'git pull' before pushing again.
 hint: See the 'Note about fast-forwards' in 'git push --help' for details.
 ----- 끝: 성공 rc=0 올림 메모리 {'rss_mb': 168, 'cpu_s': 444.4, 'cg_mb': 588}
 
-## 상태 state-signal.json · pb-board (파일 쓰인 시각 2026-12-25T16:24:28+09:00)
+## 상태 state-signal.json · pb-board (파일 쓰인 시각 2026-12-25T16:26:45+09:00)
 {"last_slot": "2026-12-25T09:25:00+09:00", "last_start": "2026-12-25T14:44:23.674137+09:00", "last_end": "2026-12-25T15:06:05.590333+09:00", "last_status": "ok", "last_ok": "2026-12-25T15:06:05.590333+09:00", "fail_streak": 0, "runs_day": {"d": "2026-12-25", "n": 6}, "oom_retry": 0, "init": "2026-12-22T12:15:43.025965+09:00"}
 
 ## 줄 대기 표시(state/queue/pb-board): 없음
@@ -181,7 +177,7 @@ hint: See the 'Note about fast-forwards' in 'git push --help' for details.
 2026-12-24 기록 0일, 채점 {20: 0, 60: 0, 252: 0} 앞선 후보 g2-lead 바꿀 만함 []
 ----- 끝: 성공 rc=0 올림 메모리 {'rss_mb': 41, 'cpu_s': 3.3, 'cg_mb': 83}
 
-## 상태 state-signal.json · pb-evo (파일 쓰인 시각 2026-12-25T16:24:28+09:00)
+## 상태 state-signal.json · pb-evo (파일 쓰인 시각 2026-12-25T16:26:45+09:00)
 {"last_slot": "2026-12-25T12:34:17.602873+09:00", "last_start": "2026-12-25T15:18:08.316870+09:00", "last_end": "2026-12-25T15:19:22.885849+09:00", "last_status": "ok", "last_ok": "2026-12-25T15:19:22.885849+09:00", "fail_streak": 0, "runs_day": {"d": "2026-12-25", "n": 2}, "oom_retry": 0, "init": "2026-12-25T12:34:17.602873+09:00"}
 
 ## 줄 대기 표시(state/queue/pb-evo): 없음
@@ -272,7 +268,7 @@ seoks-ledger@main: .git 객체 145MB → 4MB
 디스크 66.0% (ok) — 기록 안 고침
 ----- 끝: 성공 rc=0 바뀐 것 없음 메모리 {'rss_mb': 265, 'cpu_s': 35.5, 'cg_mb': 463}
 
-## 상태 state-signal.json · disk-watch (파일 쓰인 시각 2026-12-25T16:24:28+09:00)
+## 상태 state-signal.json · disk-watch (파일 쓰인 시각 2026-12-25T16:26:45+09:00)
 {"last_slot": "2026-12-25T16:13:00+09:00", "last_start": "2026-12-25T16:14:03.210961+09:00", "last_end": "2026-12-25T16:18:05.764044+09:00", "last_status": "ok", "last_ok": "2026-12-25T16:18:05.764044+09:00", "fail_streak": 0, "runs_day": {"d": "2026-12-25", "n": 16}, "oom_retry": 0, "init": "2026-12-03T08:51:02.232276+09:00"}
 
 ## 줄 대기 표시(state/queue/disk-watch): 없음
@@ -356,7 +352,7 @@ seoks-ledger@main: .git 객체 145MB → 4MB
 }
 ----- 끝: 성공 rc=0 올림 메모리 {'rss_mb': 29, 'cpu_s': 0.1, 'cg_mb': 159}
 
-## 상태 state-quick.json · brain-use-check (파일 쓰인 시각 2026-12-25T16:24:27+09:00)
+## 상태 state-quick.json · brain-use-check (파일 쓰인 시각 2026-12-25T16:26:45+09:00)
 {"last_slot": "2026-12-25T10:30:00+09:00", "last_start": "2026-12-25T10:39:17.470095+09:00", "last_end": "2026-12-25T10:39:24.623000+09:00", "last_status": "ok", "last_ok": "2026-12-25T10:39:24.623000+09:00", "fail_streak": 0, "runs_day": {"d": "2026-12-25", "n": 1}, "oom_retry": 0, "init": "2026-12-23T08:49:28.001289+09:00"}
 
 ## 줄 대기 표시(state/queue/brain-use-check): 없음
@@ -383,7 +379,7 @@ seoks-ledger@main: .git 객체 145MB → 4MB
 쓰면 `brain_read.py used`로 한 줄(어디에·무엇을·어떻게). 안 쓰면 안 적는다 — 효과는 쓴 판과 안 쓴 판을 비교해 잰다.
 ----- 끝: 성공 rc=0 올림 메모리 {'rss_mb': 48, 'cpu_s': 6.9, 'cg_mb': 240}
 
-## 상태 state-quick.json · brain-pack-research (파일 쓰인 시각 2026-12-25T16:24:27+09:00)
+## 상태 state-quick.json · brain-pack-research (파일 쓰인 시각 2026-12-25T16:26:45+09:00)
 {"last_slot": "2026-12-25T05:27:00+09:00", "last_start": "2026-12-25T05:27:45.036972+09:00", "last_end": "2026-12-25T05:28:40.328285+09:00", "last_status": "ok", "last_ok": "2026-12-25T05:28:40.328285+09:00", "fail_streak": 0, "runs_day": {"d": "2026-12-25", "n": 1}, "oom_retry": 0, "init": "2026-12-23T08:49:28.001289+09:00"}
 
 ## 줄 대기 표시(state/queue/brain-pack-research): 없음
@@ -473,7 +469,7 @@ period: SEC로 못 맞춘 곳 20 — 앞 판(씨앗) 그대로: ANT, TSM, SKHY, 
 period: 바뀐 것 없음(91곳)
 ----- 끝: 성공 rc=0 바뀐 것 없음 메모리 {'rss_mb': 62, 'cpu_s': 7.3, 'cg_mb': 158}
 
-## 상태 state-main.json · top100-earn-watch (파일 쓰인 시각 2026-12-25T16:24:27+09:00)
+## 상태 state-main.json · top100-earn-watch (파일 쓰인 시각 2026-12-25T16:26:45+09:00)
 {"last_slot": "2026-12-25T09:05:00+09:00", "last_start": "2026-12-25T11:23:15.033270+09:00", "last_end": "2026-12-25T11:25:45.767737+09:00", "last_status": "ok", "last_ok": "2026-12-25T11:25:45.767737+09:00", "fail_streak": 0, "runs_day": {"d": "2026-12-25", "n": 3}, "oom_retry": 0, "init": "2026-12-01T09:54:06.979242+09:00"}
 
 ## 줄 대기 표시(state/queue/top100-earn-watch): 없음
@@ -543,7 +539,7 @@ hint: See the 'Note about fast-forwards' in 'git push --help' for details.
   수집멈춤 reports: 최근 2일 모음 0 — 수집 작업(feed-reports 매시·tg-getfeed·core-reports·report-univ·report-feeds(feeds.json 고정 원천 — 연준·BIS·EIA·ECB·JP모건·뱅가드·SSGA·미래에셋 3칸·하나 3칸, 월 등급 feeds_grade.py)(서버 보관만 → report-pick이 국내·글로벌 판정 후 1~3편)) 확인
 ----- 끝: 성공 rc=0 올림 메모리 {'rss_mb': 55, 'cpu_s': 3.3, 'cg_mb': 134}
 
-## 상태 state-signal.json · flow-check (파일 쓰인 시각 2026-12-25T16:24:28+09:00)
+## 상태 state-signal.json · flow-check (파일 쓰인 시각 2026-12-25T16:26:45+09:00)
 {"last_slot": "2026-12-25T09:47:00+09:00", "last_start": "2026-12-25T14:40:18.990901+09:00", "last_end": "2026-12-25T14:41:02.106140+09:00", "last_status": "ok", "last_ok": "2026-12-25T14:41:02.106140+09:00", "fail_streak": 0, "runs_day": {"d": "2026-12-25", "n": 2}, "oom_retry": 0, "init": "2026-12-09T19:06:08.282851+09:00"}
 
 ## 줄 대기 표시(state/queue/flow-check): 없음
@@ -634,7 +630,7 @@ hint: 'git pull' before pushing again.
 hint: See the 'Note about fast-forwards' in 'git push --help' for details.
 ----- 끝: 성공 rc=0 올림 메모리 {'rss_mb': 60, 'cpu_s': 18.4, 'cg_mb': 81}
 
-## 상태 state-quick.json · share-facts (파일 쓰인 시각 2026-12-25T16:24:27+09:00)
+## 상태 state-quick.json · share-facts (파일 쓰인 시각 2026-12-25T16:26:45+09:00)
 {"last_slot": "2026-12-25T13:20:00+09:00", "last_start": "2026-12-25T14:09:11.698878+09:00", "last_end": "2026-12-25T14:12:28.986019+09:00", "last_status": "ok", "last_ok": "2026-12-25T14:12:28.986019+09:00", "fail_streak": 0, "runs_day": {"d": "2026-12-25", "n": 25}, "oom_retry": 0, "init": "2026-12-24T11:41:28.445614+09:00"}
 
 ## 줄 대기 표시(state/queue/share-facts): 없음
@@ -699,7 +695,7 @@ hint: See the 'Note about fast-forwards' in 'git push --help' for details.
 - 비공개 앱의 점검에서 문제 1개. 장부 share/status.json을 볼 것
 ----- 끝: 성공 rc=0 올림 메모리 {'rss_mb': 55, 'cpu_s': 19.3, 'cg_mb': 137}
 
-## 상태 state-quick.json · share-drill (파일 쓰인 시각 2026-12-25T16:24:27+09:00)
+## 상태 state-quick.json · share-drill (파일 쓰인 시각 2026-12-25T16:26:45+09:00)
 {"last_slot": "2026-12-24T11:41:59.522331+09:00", "last_start": "2026-12-24T14:59:11.839120+09:00", "last_end": "2026-12-24T14:59:58.693309+09:00", "last_status": "ok", "last_ok": "2026-12-24T14:59:58.693309+09:00", "fail_streak": 0, "runs_day": {"d": "2026-12-24", "n": 7}, "oom_retry": 0, "init": "2026-12-24T11:41:59.522331+09:00"}
 
 ## 줄 대기 표시(state/queue/share-drill): 없음
@@ -788,7 +784,7 @@ hint: See the 'Note about fast-forwards' in 'git push --help' for details.
 제미나이 밀린 카드 0/0장 · 남음 0
 ----- 끝: 성공 rc=0 바뀐 것 없음 메모리 {'rss_mb': 15, 'cpu_s': 0.1, 'cg_mb': 399}
 
-## 상태 state-signal.json · report-backlog-gemini (파일 쓰인 시각 2026-12-25T16:24:28+09:00)
+## 상태 state-signal.json · report-backlog-gemini (파일 쓰인 시각 2026-12-25T16:26:45+09:00)
 {"last_slot": "2026-12-25T09:40:00+09:00", "last_start": "2026-12-25T11:04:50.913473+09:00", "last_end": "2026-12-25T11:05:01.879454+09:00", "last_status": "ok", "last_ok": "2026-12-25T11:05:01.879454+09:00", "fail_streak": 0, "runs_day": {"d": "2026-12-25", "n": 2}, "oom_retry": 0, "init": "2026-12-08T19:20:02.448577+09:00"}
 
 ## 줄 대기 표시(state/queue/report-backlog-gemini): 없음
@@ -879,7 +875,7 @@ hint: See the 'Note about fast-forwards' in 'git push --help' for details.
 error: failed to push some refs to 'https://github.‹가림›.github.io.git'
 ----- 끝: 성공 rc=0 올림 메모리 {'rss_mb': 116, 'cpu_s': 33.6, 'cg_mb': 624}
 
-## 상태 state-slow.json · core-reports (파일 쓰인 시각 2026-12-25T16:24:28+09:00)
+## 상태 state-slow.json · core-reports (파일 쓰인 시각 2026-12-25T16:26:45+09:00)
 {"last_slot": "2026-12-25T11:57:00+09:00", "last_start": "2026-12-25T12:06:11.196405+09:00", "last_end": "2026-12-25T12:09:19.453863+09:00", "last_status": "ok", "last_ok": "2026-12-25T12:09:19.453863+09:00", "fail_streak": 0, "runs_day": {"d": "2026-12-25", "n": 3}, "oom_retry": 0, "init": "2026-11-29T17:03:13.283913+09:00"}
 
 ## 줄 대기 표시(state/queue/core-reports): 없음
@@ -950,7 +946,7 @@ hint: See the 'Note about fast-forwards' in 'git push --help' for details.
 낙폭 585/586 · 야후 직접 11 · 묵음 0 · 빈 곳 1 (ANT)
 ----- 끝: 성공 rc=0 올림 메모리 {'rss_mb': 63, 'cpu_s': 99.9, 'cg_mb': 394}
 
-## 상태 state-signal.json · drawdown (파일 쓰인 시각 2026-12-25T16:24:28+09:00)
+## 상태 state-signal.json · drawdown (파일 쓰인 시각 2026-12-25T16:26:45+09:00)
 {"last_slot": "2026-12-25T07:52:00+09:00", "last_start": "2026-12-25T07:56:06.074019+09:00", "last_end": "2026-12-25T08:00:13.580203+09:00", "last_status": "ok", "last_ok": "2026-12-25T08:00:13.580203+09:00", "fail_streak": 0, "runs_day": {"d": "2026-12-25", "n": 5}, "oom_retry": 0, "init": "2026-12-10T11:34:18.882854+09:00"}
 
 ## 줄 대기 표시(state/queue/drawdown): 없음
@@ -963,10 +959,6 @@ hint: See the 'Note about fast-forwards' in 'git push --help' for details.
 {"job": "drawdown", "lane": "signal", "why": "cron", "slot": "07:52", "start": "2026-12-25T07:56:06+09:00", "end": "2026-12-25T08:00:13+09:00", "sec": 247, "status": "ok", "pushed": true, "seat": "big", "rss_mb": 63, "cpu_s": 99.9, "cg_mb": 394}
 
 ## wealth-acct.log (끝 80줄)
-계좌별 추천: 새 기록 0 · 막힘 2 · 새 회의 없음 · 열린 회의 0
------ 끝: 성공 rc=0 올림 메모리 {'rss_mb': 57, 'cpu_s': 11.2, 'cg_mb': 118}
-
-===== 2026-12-25 12:20:36 KST wealth-acct (cron 12:17) =====
 계좌별 추천: 새 기록 0 · 막힘 2 · 새 회의 없음 · 열린 회의 0
 ----- 끝: 성공 rc=0 바뀐 것 없음 메모리 {'rss_mb': 53, 'cpu_s': 11.6, 'cg_mb': 171}
 
@@ -1044,13 +1036,16 @@ hint: See the 'Note about fast-forwards' in 'git push --help' for details.
 계좌별 추천: 새 기록 0 · 막힘 0 · 새 회의 없음 · 열린 회의 0
 ----- 끝: 성공 rc=0 바뀐 것 없음 메모리 {'rss_mb': 53, 'cpu_s': 56.5, 'cg_mb': 171}
 
-## 상태 state-quick.json · wealth-acct (파일 쓰인 시각 2026-12-25T16:24:27+09:00)
-{"last_slot": "2026-12-25T16:17:00+09:00", "last_start": "2026-12-25T16:21:27.486590+09:00", "last_end": "2026-12-25T15:51:20.316725+09:00", "last_status": "ok", "last_ok": "2026-12-25T15:51:20.316725+09:00", "fail_streak": 0, "runs_day": {"d": "2026-12-25", "n": 46}, "oom_retry": 0, "init": "2026-12-24T13:12:01.486076+09:00"}
+===== 2026-12-25 16:21:27 KST wealth-acct (cron 16:17) =====
+계좌별 추천: 새 기록 0 · 막힘 0 · 새 회의 없음 · 열린 회의 0
+----- 끝: 성공 rc=0 바뀐 것 없음 메모리 {'rss_mb': 53, 'cpu_s': 58.3, 'cg_mb': 118}
+
+## 상태 state-quick.json · wealth-acct (파일 쓰인 시각 2026-12-25T16:26:45+09:00)
+{"last_slot": "2026-12-25T16:17:00+09:00", "last_start": "2026-12-25T16:21:27.486590+09:00", "last_end": "2026-12-25T16:24:52.777242+09:00", "last_status": "ok", "last_ok": "2026-12-25T16:24:52.777242+09:00", "fail_streak": 0, "runs_day": {"d": "2026-12-25", "n": 46}, "oom_retry": 0, "init": "2026-12-24T13:12:01.486076+09:00"}
 
 ## 줄 대기 표시(state/queue/wealth-acct): 없음
 
-## 실행 기록(state/log 최근 이틀) · wealth-acct 45줄
-{"job": "wealth-acct", "lane": "quick", "why": "watch", "slot": null, "start": "2026-12-25T12:09:46+09:00", "end": "2026-12-25T12:14:06+09:00", "sec": 259, "status": "ok", "pushed": true, "seat": "light", "rss_mb": 54, "cpu_s": 51.3, "cg_mb": 121}
+## 실행 기록(state/log 최근 이틀) · wealth-acct 46줄
 {"job": "wealth-acct", "lane": "quick", "why": "after", "slot": null, "start": "2026-12-25T12:20:07+09:00", "end": "2026-12-25T12:20:33+09:00", "sec": 25, "status": "ok", "pushed": true, "seat": "light2", "rss_mb": 57, "cpu_s": 11.2, "cg_mb": 118}
 {"job": "wealth-acct", "lane": "quick", "why": "cron", "slot": "12:17", "start": "2026-12-25T12:20:35+09:00", "end": "2026-12-25T12:20:54+09:00", "sec": 18, "status": "ok", "pushed": true, "seat": "light2", "rss_mb": 53, "cpu_s": 11.6, "cg_mb": 171}
 {"job": "wealth-acct", "lane": "quick", "why": "watch", "slot": null, "start": "2026-12-25T12:30:36+09:00", "end": "2026-12-25T12:31:16+09:00", "sec": 40, "status": "ok", "pushed": true, "seat": "light2", "rss_mb": 57, "cpu_s": 15.7, "cg_mb": 171}
@@ -1070,6 +1065,7 @@ hint: See the 'Note about fast-forwards' in 'git push --help' for details.
 {"job": "wealth-acct", "lane": "quick", "why": "after", "slot": null, "start": "2026-12-25T15:12:28+09:00", "end": "2026-12-25T15:15:48+09:00", "sec": 200, "status": "ok", "pushed": true, "seat": "light", "rss_mb": 53, "cpu_s": 55.5, "cg_mb": 157}
 {"job": "wealth-acct", "lane": "quick", "why": "cron", "slot": "15:17", "start": "2026-12-25T15:22:37+09:00", "end": "2026-12-25T15:25:40+09:00", "sec": 183, "status": "ok", "pushed": true, "seat": "light", "rss_mb": 53, "cpu_s": 63.7, "cg_mb": 224}
 {"job": "wealth-acct", "lane": "quick", "why": "cron", "slot": "15:47", "start": "2026-12-25T15:47:34+09:00", "end": "2026-12-25T15:51:20+09:00", "sec": 225, "status": "ok", "pushed": true, "seat": "light", "rss_mb": 53, "cpu_s": 56.5, "cg_mb": 171}
+{"job": "wealth-acct", "lane": "quick", "why": "cron", "slot": "16:17", "start": "2026-12-25T16:21:27+09:00", "end": "2026-12-25T16:24:52+09:00", "sec": 205, "status": "ok", "pushed": true, "seat": "light2", "rss_mb": 53, "cpu_s": 58.3, "cg_mb": 118}
 
 ## evo-daily.log (끝 80줄)
 ===== 2026-12-25 10:01:26 KST evo-daily (cron 10:00) =====
@@ -1153,10 +1149,10 @@ hint: See the 'Note about fast-forwards' in 'git push --help' for details.
 ?? "‹가림›\352\262\250\353\243\250\352\270\260-\354\261\204\354\240\220.json"
 ----- 끝: 성공 rc=0 올림 메모리 {'rss_mb': 45, 'cpu_s': 163.7, 'cg_mb': 319}
 
-## 상태 state-quick.json · evo-daily (파일 쓰인 시각 2026-12-25T16:24:27+09:00)
+## 상태 state-quick.json · evo-daily (파일 쓰인 시각 2026-12-25T16:26:45+09:00)
 {"last_slot": "2026-12-25T10:00:00+09:00", "last_start": "2026-12-25T15:06:18.397820+09:00", "last_end": "2026-12-25T15:14:29.123390+09:00", "last_status": "ok", "last_ok": "2026-12-25T15:14:29.123390+09:00", "fail_streak": 0, "runs_day": {"d": "2026-12-25", "n": 4}, "oom_retry": 0, "init": "2026-12-22T22:51:27.356203+09:00"}
 
-## 상태 state-signal.json · evo-daily (파일 쓰인 시각 2026-12-25T16:24:28+09:00)
+## 상태 state-signal.json · evo-daily (파일 쓰인 시각 2026-12-25T16:26:45+09:00)
 {"last_slot": "2026-12-22T22:32:04.641438+09:00", "init": "2026-12-22T22:32:04.641438+09:00"}
 
 ## 줄 대기 표시(state/queue/evo-daily): 없음
@@ -1249,7 +1245,7 @@ collect 0.0분
 ===== 2026-12-25 12:12:11 KST evo-find (cron 12:10) =====
 건너뜀(skip_if — 이미 됨)
 
-## 상태 state-codex.json · evo-find (파일 쓰인 시각 2026-12-25T16:24:27+09:00)
+## 상태 state-codex.json · evo-find (파일 쓰인 시각 2026-12-25T16:26:45+09:00)
 {"last_slot": "2026-12-25T12:10:00+09:00", "last_start": "2026-12-25T12:11:53.438013+09:00", "last_end": "2026-12-25T12:13:12.439852+09:00", "last_status": "skip", "last_ok": "2026-12-25T12:13:12.439852+09:00", "fail_streak": 0, "runs_day": {"d": "2026-12-25", "n": 1}, "oom_retry": 0, "init": "2026-12-23T09:02:41.784927+09:00"}
 
 ## 줄 대기 표시(state/queue/evo-find): 없음
@@ -1339,7 +1335,7 @@ collect 0.0분
 ===== 2026-12-25 16:20:20 KST radar-api-card (after) =====
 건너뜀(skip_if — 이미 됨)
 
-## 상태 state-signal.json · radar-api-card (파일 쓰인 시각 2026-12-25T16:24:28+09:00)
+## 상태 state-signal.json · radar-api-card (파일 쓰인 시각 2026-12-25T16:26:45+09:00)
 {"last_slot": "2026-12-25T11:40:00+09:00", "last_start": "2026-12-25T16:20:20.489852+09:00", "last_end": "2026-12-25T16:20:31.356576+09:00", "last_status": "skip", "last_ok": "2026-12-25T16:20:31.356576+09:00", "fail_streak": 0, "runs_day": {"d": "2026-12-25", "n": 6}, "oom_retry": 0, "init": "2026-12-08T13:53:16.703449+09:00"}
 
 ## 줄 대기 표시(state/queue/radar-api-card): 없음
@@ -1353,9 +1349,6 @@ collect 0.0분
 {"job": "radar-api-card", "lane": "signal", "why": "after", "slot": null, "start": "2026-12-25T16:20:20+09:00", "end": "2026-12-25T16:20:31+09:00", "sec": 10, "status": "skip", "pushed": false, "seat": "big", "note": "이미 됨"}
 
 ## radar-rebuild.log (끝 80줄)
-hq 편지: ‹가림›.github.io@‹가림›기본지표.md
-v3: 회사 140곳 · 첫 화면 → ‹가림›
-3판 바꿔 끼움: 140곳 → 140곳
 공개 화면 다시 그림 · 새로 들어온 것 0건 · 어닝콜 묶음 17곳
 ----- 끝: 성공 rc=0 올림 메모리 {'rss_mb': 107, 'cpu_s': 140.1, 'cg_mb': 712}
 
@@ -1433,8 +1426,11 @@ error: failed to push some refs to 'https://github.‹가림›.github.io.git'
 일치 점검: 모두 맞음
 발표함 137 → 137 · 어닝콜 카드 빠짐 0 [] · 더 옛 콜로 돌아감 0 []
 어닝콜 검증대 재료 5곳
+v3: 회사 140곳 · 첫 화면 → ‹가림›
+3판 바꿔 끼움: 140곳 → 140곳
+공개 화면 다시 그림 · 새로 들어온 것 0건 · 어닝콜 묶음 14곳
 
-## 상태 state-signal.json · radar-rebuild (파일 쓰인 시각 2026-12-25T16:24:28+09:00)
+## 상태 state-signal.json · radar-rebuild (파일 쓰인 시각 2026-12-25T16:26:45+09:00)
 {"last_slot": "2026-12-25T11:05:00+09:00", "last_start": "2026-12-25T16:20:31.034032+09:00", "last_end": "2026-12-25T10:59:03.664396+09:00", "last_status": "ok", "last_ok": "2026-12-25T10:59:03.664396+09:00", "fail_streak": 0, "runs_day": {"d": "2026-12-25", "n": 5}, "oom_retry": 0, "init": "2026-12-11T20:49:47.710501+09:00"}
 
 ## 줄 대기 표시(state/queue/radar-rebuild): 없음
@@ -1490,7 +1486,7 @@ hint: 'git pull' before pushing again.
 hint: See the 'Note about fast-forwards' in 'git push --help' for details.
 ----- 끝: 성공 rc=0 올림 메모리 {'rss_mb': 628, 'cpu_s': 34.8, 'cg_mb': 823}
 
-## 상태 state-signal.json · yf-est (파일 쓰인 시각 2026-12-25T16:24:28+09:00)
+## 상태 state-signal.json · yf-est (파일 쓰인 시각 2026-12-25T16:26:45+09:00)
 {"last_slot": "2026-12-25T08:45:00+09:00", "last_start": "2026-12-25T08:58:40.012116+09:00", "last_end": "2026-12-25T09:08:31.193932+09:00", "last_status": "ok", "last_ok": "2026-12-25T09:08:31.193932+09:00", "fail_streak": 0, "runs_day": {"d": "2026-12-25", "n": 1}, "oom_retry": 0, "init": "2026-12-09T06:35:53.748621+09:00"}
 
 ## 줄 대기 표시(state/queue/yf-est): 없음
@@ -1580,7 +1576,7 @@ hint: 'git pull' before pushing again.
 hint: See the 'Note about fast-forwards' in 'git push --help' for details.
 ----- 끝: 성공 rc=0 올림 메모리 {'rss_mb': 56, 'cpu_s': 4.8, 'cg_mb': 80}
 
-## 상태 state-quick.json · share-board (파일 쓰인 시각 2026-12-25T16:24:27+09:00)
+## 상태 state-quick.json · share-board (파일 쓰인 시각 2026-12-25T16:26:45+09:00)
 {"last_slot": "2026-12-25T11:20:00+09:00", "last_start": "2026-12-25T15:10:20.987950+09:00", "last_end": "2026-12-25T15:11:52.649843+09:00", "last_status": "ok", "last_ok": "2026-12-25T15:11:52.649843+09:00", "fail_streak": 0, "runs_day": {"d": "2026-12-25", "n": 16}, "oom_retry": 0, "init": "2026-12-23T08:56:25.149374+09:00"}
 
 ## 줄 대기 표시(state/queue/share-board): 없음
@@ -1685,7 +1681,7 @@ top10 asof 2026-12-23 / 있어야 할 날 2026-12-23
 마감 봉 없는 종목 4/589 ['AES', 'TECH', 'KODEX', 'TIGER']
 ----- 끝: 실패 rc=124  메모리 {'rss_mb': 38, 'cpu_from': 'sampled', 'cpu_s': 594.9, 'cg_mb': 392}
 
-## 상태 state-main.json · chart-daily (파일 쓰인 시각 2026-12-25T16:24:27+09:00)
+## 상태 state-main.json · chart-daily (파일 쓰인 시각 2026-12-25T16:26:45+09:00)
 {"pending": {"why": "watch", "changed": ["hangseokemail-spec.github.io@main:chart/tools/**,chart/data/model/**"], "at": "2026-12-25T15:14:33.887185+09:00", "not_before": "2026-12-25T21:00:00+09:00", "night": true}, "last_slot": "2026-12-25T07:45:00+09:00", "last_start": "2026-12-25T08:39:14.486906+09:00", "last_end": "2026-12-25T08:36:05+09:00", "last_status": "skip", "last_ok": "2026-12-25T08:36:
 
 ## 줄 대기 표시(state/queue/chart-daily): 없음
@@ -1775,7 +1771,7 @@ top10 asof 2026-12-23 / 있어야 할 날 2026-12-23
 마감 봉 없는 종목 4/589 ['AES', 'TECH', 'KODEX', 'TIGER']
 ----- 끝: 실패 rc=124  메모리 {'rss_mb': 38, 'cpu_from': 'sampled', 'cpu_s': 594.9, 'cg_mb': 392}
 
-## 상태 state-main.json · chart-daily (파일 쓰인 시각 2026-12-25T16:24:27+09:00)
+## 상태 state-main.json · chart-daily (파일 쓰인 시각 2026-12-25T16:26:45+09:00)
 {"pending": {"why": "watch", "changed": ["hangseokemail-spec.github.io@main:chart/tools/**,chart/data/model/**"], "at": "2026-12-25T15:14:33.887185+09:00", "not_before": "2026-12-25T21:00:00+09:00", "night": true}, "last_slot": "2026-12-25T07:45:00+09:00", "last_start": "2026-12-25T08:39:14.486906+09:00", "last_end": "2026-12-25T08:36:05+09:00", "last_status": "skip", "last_ok": "2026-12-25T08:36:
 
 ## 줄 대기 표시(state/queue/chart-daily): 없음
@@ -1865,7 +1861,7 @@ PDF 하나 못 받음: TimeoutError
 {"posts": 53, "fetched": 0, "blog_body": 50, "link_ok": 12, "link_fail": 0}
 ----- 끝: 성공 rc=0 올림 메모리 {'rss_mb': 82, 'cpu_s': 140.5, 'cg_mb': 463}
 
-## 상태 state-paper.json · nd-telegram (파일 쓰인 시각 2026-12-25T16:24:27+09:00)
+## 상태 state-paper.json · nd-telegram (파일 쓰인 시각 2026-12-25T16:26:45+09:00)
 {"last_slot": "2026-12-25T03:40:00+09:00", "last_start": "2026-12-25T03:40:14.076865+09:00", "last_end": "2026-12-25T03:49:16.946416+09:00", "last_status": "ok", "last_ok": "2026-12-25T03:49:16.946416+09:00", "fail_streak": 0, "runs_day": {"d": "2026-12-25", "n": 1}, "oom_retry": 0, "init": "2026-11-29T07:06:07.018690+09:00"}
 
 ## 줄 대기 표시(state/queue/nd-telegram): 없음
@@ -1874,9 +1870,6 @@ PDF 하나 못 받음: TimeoutError
 {"job": "nd-telegram", "lane": "paper", "why": "cron", "slot": "03:40", "start": "2026-12-25T03:40:14+09:00", "end": "2026-12-25T03:49:16+09:00", "sec": 542, "status": "ok", "pushed": true, "seat": "big", "rss_mb": 82, "cpu_s": 140.5, "cg_mb": 463}
 
 ## radar-rebuild.log (끝 80줄)
-hq 편지: ‹가림›.github.io@‹가림›기본지표.md
-v3: 회사 140곳 · 첫 화면 → ‹가림›
-3판 바꿔 끼움: 140곳 → 140곳
 공개 화면 다시 그림 · 새로 들어온 것 0건 · 어닝콜 묶음 17곳
 ----- 끝: 성공 rc=0 올림 메모리 {'rss_mb': 107, 'cpu_s': 140.1, 'cg_mb': 712}
 
@@ -1954,8 +1947,11 @@ error: failed to push some refs to 'https://github.‹가림›.github.io.git'
 일치 점검: 모두 맞음
 발표함 137 → 137 · 어닝콜 카드 빠짐 0 [] · 더 옛 콜로 돌아감 0 []
 어닝콜 검증대 재료 5곳
+v3: 회사 140곳 · 첫 화면 → ‹가림›
+3판 바꿔 끼움: 140곳 → 140곳
+공개 화면 다시 그림 · 새로 들어온 것 0건 · 어닝콜 묶음 14곳
 
-## 상태 state-signal.json · radar-rebuild (파일 쓰인 시각 2026-12-25T16:24:28+09:00)
+## 상태 state-signal.json · radar-rebuild (파일 쓰인 시각 2026-12-25T16:26:45+09:00)
 {"last_slot": "2026-12-25T11:05:00+09:00", "last_start": "2026-12-25T16:20:31.034032+09:00", "last_end": "2026-12-25T10:59:03.664396+09:00", "last_status": "ok", "last_ok": "2026-12-25T10:59:03.664396+09:00", "fail_streak": 0, "runs_day": {"d": "2026-12-25", "n": 5}, "oom_retry": 0, "init": "2026-12-11T20:49:47.710501+09:00"}
 
 ## 줄 대기 표시(state/queue/radar-rebuild): 없음
@@ -2049,7 +2045,7 @@ error: failed to push some refs to 'https://github.‹가림›.github.io.git'
 ===== 2026-12-25 16:20:20 KST radar-api-card (after) =====
 건너뜀(skip_if — 이미 됨)
 
-## 상태 state-signal.json · radar-api-card (파일 쓰인 시각 2026-12-25T16:24:28+09:00)
+## 상태 state-signal.json · radar-api-card (파일 쓰인 시각 2026-12-25T16:26:45+09:00)
 {"last_slot": "2026-12-25T11:40:00+09:00", "last_start": "2026-12-25T16:20:20.489852+09:00", "last_end": "2026-12-25T16:20:31.356576+09:00", "last_status": "skip", "last_ok": "2026-12-25T16:20:31.356576+09:00", "fail_streak": 0, "runs_day": {"d": "2026-12-25", "n": 6}, "oom_retry": 0, "init": "2026-12-08T13:53:16.703449+09:00"}
 
 ## 줄 대기 표시(state/queue/radar-api-card): 없음
@@ -2144,7 +2140,7 @@ collect 0.0분
 ===== 2026-12-25 12:12:11 KST evo-find (cron 12:10) =====
 건너뜀(skip_if — 이미 됨)
 
-## 상태 state-codex.json · evo-find (파일 쓰인 시각 2026-12-25T16:24:27+09:00)
+## 상태 state-codex.json · evo-find (파일 쓰인 시각 2026-12-25T16:26:45+09:00)
 {"last_slot": "2026-12-25T12:10:00+09:00", "last_start": "2026-12-25T12:11:53.438013+09:00", "last_end": "2026-12-25T12:13:12.439852+09:00", "last_status": "skip", "last_ok": "2026-12-25T12:13:12.439852+09:00", "fail_streak": 0, "runs_day": {"d": "2026-12-25", "n": 1}, "oom_retry": 0, "init": "2026-12-23T09:02:41.784927+09:00"}
 
 ## 줄 대기 표시(state/queue/evo-find): 없음
@@ -2186,7 +2182,7 @@ collect 0.0분
 {"at": "2026-12-25T08:26:46+09:00", "stream": {"at": "2026-12-25T03:20:00+09:00", "connected": false, "subs": 100, "declared": 100, "last_msg": "2026-12-25T03:20:00+09:00", "msgs": 828313, "reconnects": 0, "last_err": null, "started": "2026-12-25T00:19:42+09:00", "connected_at": "2026-12-25T00:19:44+09:00", "n_quotes": 100, "sleeping": "장 밖"}, "perm": {"/share": "0o755", "/share/toss": "0o755", "/
 ----- 끝: 성공 rc=0 올림 메모리 {'rss_mb': 29, 'cpu_s': 0.5, 'cg_mb': 35}
 
-## 상태 state-signal.json · toss-live-probe (파일 쓰인 시각 2026-12-25T16:24:28+09:00)
+## 상태 state-signal.json · toss-live-probe (파일 쓰인 시각 2026-12-25T16:26:45+09:00)
 {"last_slot": "2026-12-25T03:10:00+09:00", "last_start": "2026-12-25T08:26:44.655673+09:00", "last_end": "2026-12-25T08:27:40.410728+09:00", "last_status": "ok", "last_ok": "2026-12-25T08:27:40.410728+09:00", "fail_streak": 0, "runs_day": {"d": "2026-12-25", "n": 4}, "oom_retry": 0, "init": "2026-12-23T05:28:21.680486+09:00"}
 
 ## 줄 대기 표시(state/queue/toss-live-probe): 없음
@@ -2279,7 +2275,7 @@ collect 0.0분
 ===== 2026-12-25 07:30:38 KST prices-live (cron 06:56) =====
 건너뜀(skip_if — 이미 됨)
 
-## 상태 state-main.json · prices-live (파일 쓰인 시각 2026-12-25T16:24:27+09:00)
+## 상태 state-main.json · prices-live (파일 쓰인 시각 2026-12-25T16:26:45+09:00)
 {"last_slot": "2026-12-25T06:56:00+09:00", "last_start": "2026-12-25T07:30:38.113902+09:00", "last_end": "2026-12-25T07:30:38.791083+09:00", "last_status": "skip", "last_ok": "2026-12-25T07:30:38.791083+09:00", "fail_streak": 0, "runs_day": {"d": "2026-12-25", "n": 21}, "oom_retry": 0, "init": "2026-12-01T08:48:01.502592+09:00"}
 
 ## 줄 대기 표시(state/queue/prices-live): 없음
@@ -2376,7 +2372,7 @@ hint: See the 'Note about fast-forwards' in 'git push --help' for details.
 ===== 2026-12-25 16:23:17 KST union-relay (cron 16:22) =====
 건너뜀(skip_if_pre — 저장소 맞추기 전)
 
-## 상태 state-signal.json · union-relay (파일 쓰인 시각 2026-12-25T16:24:28+09:00)
+## 상태 state-signal.json · union-relay (파일 쓰인 시각 2026-12-25T16:26:45+09:00)
 {"last_slot": "2026-12-25T16:22:00+09:00", "last_start": "2026-12-25T16:23:16.879831+09:00", "last_end": "2026-12-25T16:23:35.587373+09:00", "last_status": "skip", "last_ok": "2026-12-25T16:23:35.587373+09:00", "fail_streak": 0, "runs_day": {"d": "2026-12-25", "n": 165}, "oom_retry": 0, "init": "2026-12-13T08:53:28.600405+09:00"}
 
 ## 줄 대기 표시(state/queue/union-relay): 없음
@@ -2485,10 +2481,10 @@ B 몫이 안 끝남: 20261225-1217-A한도-order-exec.md
 신호줄: 다룬 편지 15장 · 장부 3063장
 ----- 끝: 성공 rc=0 올림 메모리 {'rss_mb': 40, 'cpu_s': 1.4, 'cg_mb': 210}
 
-## 상태 state-quick.json · signal-watch (파일 쓰인 시각 2026-12-25T16:24:27+09:00)
+## 상태 state-quick.json · signal-watch (파일 쓰인 시각 2026-12-25T16:26:45+09:00)
 {"pending": {"why": "watch", "changed": ["hangseokemail-spec.github.io@main:core/signal/*/inbox/*.md,core/signal/routes.json,core/b/inbox/*.md,core/a/LIMIT.json"], "at": "2026-12-25T16:23:45.098662+09:00"}, "last_slot": "2026-12-25T10:05:00+09:00", "last_start": "2026-12-25T16:17:56.650985+09:00", "last_end": "2026-12-25T16:18:44.838294+09:00", "last_status": "ok", "last_ok": "2026-12-25T16:18:44.
 
-## 상태 state-signal.json · signal-watch (파일 쓰인 시각 2026-12-25T16:24:28+09:00)
+## 상태 state-signal.json · signal-watch (파일 쓰인 시각 2026-12-25T16:26:45+09:00)
 {"pending": {"why": "watch", "changed": ["hangseokemail-spec.github.io@main:core/signal/*/inbox/*.md,core/signal/routes.json,core/b/inbox/*.md,core/a/LIMIT.json", "seoks-ledger@main:command/b-duet/inbox/*.md"], "at": "2026-12-20T10:20:30.794993+09:00"}, "last_slot": "2026-12-20T05:40:00+09:00", "last_start": "2026-12-20T07:09:16.560591+09:00", "last_end": "2026-12-20T07:10:15.351873+09:00", "last_
 
 ## 줄 대기 표시(state/queue/signal-watch): 없음
@@ -2597,7 +2593,7 @@ error: failed to push some refs to 'https://github.‹가림›.github.io.git'
 할 일 없음
 ----- 끝: 성공 rc=0 바뀐 것 없음 메모리 {'rss_mb': 44, 'cpu_s': 0.3, 'cg_mb': 59}
 
-## 상태 state-signal.json · mailbox-bridge (파일 쓰인 시각 2026-12-25T16:24:28+09:00)
+## 상태 state-signal.json · mailbox-bridge (파일 쓰인 시각 2026-12-25T16:26:45+09:00)
 {"pending": {"why": "watch", "changed": ["hangseokemail-spec.github.io@main:core/signal/*/inbox/*.md,core/signal/routes.json,core/runner/mailbox/README.md"], "at": "2026-12-25T16:23:45.098662+09:00"}, "last_slot": "2026-12-25T12:30:00+09:00", "last_start": "2026-12-25T15:12:23.432072+09:00", "last_end": "2026-12-25T15:12:33.090788+09:00", "last_status": "ok", "last_ok": "2026-12-25T15:12:33.090788
 
 ## 줄 대기 표시(state/queue/mailbox-bridge): 없음
@@ -2706,7 +2702,7 @@ error: failed to push some refs to 'https://github.‹가림›.github.io.git'
 썼음 ‹가림›.json — 구성원 10, 프로젝트 4, 소식 59
 ----- 끝: 성공 rc=0  메모리 {'rss_mb': 33, 'cpu_s': 4.2, 'cg_mb': 123}
 
-## 상태 state-quick.json · workroom-state (파일 쓰인 시각 2026-12-25T16:24:27+09:00)
+## 상태 state-quick.json · workroom-state (파일 쓰인 시각 2026-12-25T16:26:45+09:00)
 {"last_slot": "2026-12-25T16:05:00+09:00", "last_start": "2026-12-25T16:06:51.999169+09:00", "last_end": "2026-12-25T16:07:36.407986+09:00", "last_status": "ok", "last_ok": "2026-12-25T16:07:36.407986+09:00", "fail_streak": 0, "runs_day": {"d": "2026-12-25", "n": 52}, "oom_retry": 0, "init": "2026-12-18T09:46:47.874101+09:00"}
 
 ## 줄 대기 표시(state/queue/workroom-state): 없음
@@ -2815,7 +2811,7 @@ error: failed to push some refs to 'https://github.‹가림›.github.io.git'
 ===== 2026-12-24 17:49:32 KST workroom-assign (cron 17:49) =====
 건너뜀(skip_if_pre — 저장소 맞추기 전)
 
-## 상태 state-quick.json · workroom-assign (파일 쓰인 시각 2026-12-25T16:24:27+09:00)
+## 상태 state-quick.json · workroom-assign (파일 쓰인 시각 2026-12-25T16:26:45+09:00)
 {"last_slot": "2026-12-24T17:49:00+09:00", "last_start": "2026-12-24T17:49:31.983589+09:00", "last_end": "2026-12-24T17:49:33.028291+09:00", "last_status": "skip", "last_ok": "2026-12-24T17:49:33.028291+09:00", "fail_streak": 0, "runs_day": {"d": "2026-12-24", "n": 90}, "oom_retry": 0, "init": "2026-12-18T10:07:58.060534+09:00"}
 
 ## 줄 대기 표시(state/queue/workroom-assign): 없음
@@ -2879,7 +2875,7 @@ error: failed to push some refs to 'https://github.‹가림›.github.io.git'
 대세 협의체 2026-12-24: 열지 않음 — S&P500 +0.71% · 나스닥100 +0.50%
 ----- 끝: 성공 rc=0 바뀐 것 없음 메모리 {'rss_mb': 37, 'cpu_s': 1.5, 'cg_mb': 324}
 
-## 상태 state-quick.json · stance-check (파일 쓰인 시각 2026-12-25T16:24:27+09:00)
+## 상태 state-quick.json · stance-check (파일 쓰인 시각 2026-12-25T16:26:45+09:00)
 {"last_slot": "2026-12-25T08:10:00+09:00", "last_start": "2026-12-25T08:16:12.398528+09:00", "last_end": "2026-12-25T08:16:25.747686+09:00", "last_status": "ok", "last_ok": "2026-12-25T08:16:25.747686+09:00", "fail_streak": 0, "runs_day": {"d": "2026-12-25", "n": 3}, "oom_retry": 0, "init": "2026-12-18T05:23:05.222484+09:00"}
 
 ## 줄 대기 표시(state/queue/stance-check): 없음
@@ -2971,7 +2967,7 @@ error: failed to push some refs to 'https://github.‹가림›.github.io.git'
 error: failed to push some refs to 'https://github.‹가림›.github.io.git'
 ----- 끝: 성공 rc=0 올림 메모리 {'rss_mb': 39, 'cpu_s': 1.9, 'cg_mb': 59}
 
-## 상태 state-quick.json · stance-decide (파일 쓰인 시각 2026-12-25T16:24:27+09:00)
+## 상태 state-quick.json · stance-decide (파일 쓰인 시각 2026-12-25T16:26:45+09:00)
 {"last_slot": "2026-12-25T09:55:00+09:00", "last_start": "2026-12-25T11:11:15.701267+09:00", "last_end": "2026-12-25T11:12:05.474096+09:00", "last_status": "ok", "last_ok": "2026-12-25T11:12:05.474096+09:00", "fail_streak": 0, "runs_day": {"d": "2026-12-25", "n": 9}, "oom_retry": 0, "init": "2026-12-18T05:23:05.222484+09:00"}
 
 ## 줄 대기 표시(state/queue/stance-decide): 없음
@@ -3069,7 +3065,7 @@ error: failed to push some refs to 'https://github.‹가림›.github.io.git'
 2026-12-18: 잠정 결론(빠진 자리 Fable) — 반영·카드 안 함
 ----- 끝: 성공 rc=0 바뀐 것 없음 메모리 {'rss_mb': 32, 'cpu_s': 0.1, 'cg_mb': 114}
 
-## 상태 state-quick.json · stance-apply (파일 쓰인 시각 2026-12-25T16:24:27+09:00)
+## 상태 state-quick.json · stance-apply (파일 쓰인 시각 2026-12-25T16:26:45+09:00)
 {"last_slot": "2026-12-25T08:25:00+09:00", "last_start": "2026-12-25T08:26:29.033953+09:00", "last_end": "2026-12-25T08:26:31.139696+09:00", "last_status": "ok", "last_ok": "2026-12-25T08:26:31.139696+09:00", "fail_streak": 0, "runs_day": {"d": "2026-12-25", "n": 6}, "oom_retry": 0, "init": "2026-12-18T05:23:05.222484+09:00"}
 
 ## 줄 대기 표시(state/queue/stance-apply): 없음
@@ -3162,7 +3158,7 @@ VIX: 바뀐 것 없음 — 2026-12-24 14.82 (야후 정산값(16:15 ET 뒤))
 VIX: 바뀐 것 없음 — 2026-12-24 14.82 (야후 정산값(16:15 ET 뒤))
 ----- 끝: 성공 rc=0 올림 메모리 {'rss_mb': 104, 'cpu_s': 10.9, 'cg_mb': 541}
 
-## 상태 state-main.json · prices-daily (파일 쓰인 시각 2026-12-25T16:24:27+09:00)
+## 상태 state-main.json · prices-daily (파일 쓰인 시각 2026-12-25T16:26:45+09:00)
 {"last_slot": "2026-12-25T07:40:00+09:00", "last_start": "2026-12-25T07:43:04.677243+09:00", "last_end": "2026-12-25T07:43:40.177576+09:00", "last_status": "ok", "last_ok": "2026-12-25T07:43:40.177576+09:00", "fail_streak": 0, "runs_day": {"d": "2026-12-25", "n": 4}, "oom_retry": 0, "init": "2026-12-01T08:48:01.502592+09:00"}
 
 ## 줄 대기 표시(state/queue/prices-daily): 없음
@@ -3175,7 +3171,7 @@ VIX: 바뀐 것 없음 — 2026-12-24 14.82 (야후 정산값(16:15 ET 뒤))
 
 ## codex-login-b.log (끝 80줄)
 
-## 상태 state-codex.json · codex-login-b (파일 쓰인 시각 2026-12-25T16:24:27+09:00)
+## 상태 state-codex.json · codex-login-b (파일 쓰인 시각 2026-12-25T16:26:45+09:00)
 {"last_slot": "2026-12-17T17:19:57.028647+09:00", "last_start": "2026-12-17T17:47:53.974126+09:00", "last_end": "2026-12-17T17:47:57.778209+09:00", "last_status": "ok", "last_ok": "2026-12-17T17:47:57.778209+09:00", "fail_streak": 0, "runs_day": {"d": "2026-12-17", "n": 5}, "oom_retry": 0, "init": "2026-12-17T17:19:57.028647+09:00"}
 
 ## 줄 대기 표시(state/queue/codex-login-b): 없음
@@ -3264,7 +3260,7 @@ VIX: 바뀐 것 없음 — 2026-12-24 14.82 (야후 정산값(16:15 ET 뒤))
 인증 파일 변화 없음
 ----- 끝: 성공 rc=0 바뀐 것 없음 메모리 {'rss_mb': 276, 'cpu_s': 17.1, 'cg_mb': 262}
 
-## 상태 state-codex.json · agent-tasks (파일 쓰인 시각 2026-12-25T16:24:27+09:00)
+## 상태 state-codex.json · agent-tasks (파일 쓰인 시각 2026-12-25T16:26:45+09:00)
 {"last_slot": "2026-12-25T09:05:00+09:00", "last_start": "2026-12-25T11:06:56.114642+09:00", "last_end": "2026-12-25T11:07:31.716714+09:00", "last_status": "ok", "last_ok": "2026-12-25T11:07:31.716714+09:00", "fail_streak": 0, "runs_day": {"d": "2026-12-25", "n": 3}, "oom_retry": 0, "init": "2026-12-07T20:44:10.303465+09:00"}
 
 ## 줄 대기 표시(state/queue/agent-tasks): 없음
@@ -3356,10 +3352,10 @@ TOP40 수익률 68/68 · 풀 55 · 야후 직접 13 · 빈 곳 0
 고칠 것 있음 — core/brief/check/ 참고(막지 않음)
 ----- 끝: 성공 rc=0 올림 메모리 {'rss_mb': 59, 'cpu_s': 37.2, 'cg_mb': 197}
 
-## 상태 state-main.json · brief-precheck (파일 쓰인 시각 2026-12-25T16:24:27+09:00)
+## 상태 state-main.json · brief-precheck (파일 쓰인 시각 2026-12-25T16:26:45+09:00)
 {"last_slot": "2026-12-07T20:38:52.930643+09:00", "init": "2026-12-07T20:38:52.930643+09:00"}
 
-## 상태 state-signal.json · brief-precheck (파일 쓰인 시각 2026-12-25T16:24:28+09:00)
+## 상태 state-signal.json · brief-precheck (파일 쓰인 시각 2026-12-25T16:26:45+09:00)
 {"last_slot": "2026-12-25T08:12:00+09:00", "last_start": "2026-12-25T08:12:45.586199+09:00", "last_end": "2026-12-25T08:14:31.679463+09:00", "last_status": "ok", "last_ok": "2026-12-25T08:14:31.679463+09:00", "fail_streak": 0, "runs_day": {"d": "2026-12-25", "n": 4}, "oom_retry": 0, "init": "2026-12-07T20:44:10.303465+09:00"}
 
 ## 줄 대기 표시(state/queue/brief-precheck): 없음
@@ -3452,10 +3448,10 @@ TOP40 수익률 68/68 · 풀 55 · 야후 직접 13 · 빈 곳 0
 ===== 2026-12-25 08:41:14 KST brief-lock (cron 08:41) =====
 건너뜀(skip_if — 이미 됨)
 
-## 상태 state-main.json · brief-lock (파일 쓰인 시각 2026-12-25T16:24:27+09:00)
+## 상태 state-main.json · brief-lock (파일 쓰인 시각 2026-12-25T16:26:45+09:00)
 {"last_slot": "2026-12-07T20:38:52.930643+09:00", "init": "2026-12-07T20:38:52.930643+09:00"}
 
-## 상태 state-signal.json · brief-lock (파일 쓰인 시각 2026-12-25T16:24:28+09:00)
+## 상태 state-signal.json · brief-lock (파일 쓰인 시각 2026-12-25T16:26:45+09:00)
 {"last_slot": "2026-12-25T08:41:00+09:00", "last_start": "2026-12-25T08:41:13.931436+09:00", "last_end": "2026-12-25T08:41:18.189159+09:00", "last_status": "skip", "last_ok": "2026-12-25T08:41:18.189159+09:00", "fail_streak": 0, "runs_day": {"d": "2026-12-25", "n": 5}, "oom_retry": 0, "init": "2026-12-07T20:44:10.303465+09:00"}
 
 ## 줄 대기 표시(state/queue/brief-lock): 없음
@@ -3494,10 +3490,10 @@ TOP40 수익률 68/68 · 풀 55 · 야후 직접 13 · 빈 곳 0
 ===== 2026-12-22 08:44:23 KST brief-switch (after) =====
 건너뜀(skip_if — 이미 됨)
 
-## 상태 state-main.json · brief-switch (파일 쓰인 시각 2026-12-25T16:24:27+09:00)
+## 상태 state-main.json · brief-switch (파일 쓰인 시각 2026-12-25T16:26:45+09:00)
 {"last_slot": "2026-12-07T20:38:52.930643+09:00", "init": "2026-12-07T20:38:52.930643+09:00"}
 
-## 상태 state-signal.json · brief-switch (파일 쓰인 시각 2026-12-25T16:24:28+09:00)
+## 상태 state-signal.json · brief-switch (파일 쓰인 시각 2026-12-25T16:26:45+09:00)
 {"last_slot": "2026-12-08T12:10:00+09:00", "last_start": "2026-12-22T08:44:23.103292+09:00", "last_end": "2026-12-22T08:44:24.079735+09:00", "last_status": "skip", "last_ok": "2026-12-22T08:44:24.079735+09:00", "fail_streak": 0, "runs_day": {"d": "2026-12-22", "n": 6}, "oom_retry": 0, "init": "2026-12-07T20:44:10.303465+09:00"}
 
 ## 줄 대기 표시(state/queue/brief-switch): 없음
@@ -3586,10 +3582,10 @@ Lens 고르기 · 보임 ['t4', 't2'] · 겹쳐 뺌 ['t5', 't3', 't7', 't8'] · 
 이미 공개됨(2026-12-25) — 할 일 없음
 ----- 끝: 성공 rc=0 바뀐 것 없음 메모리 {'rss_mb': 41, 'cpu_s': 0.1, 'cg_mb': 250}
 
-## 상태 state-main.json · brief-release (파일 쓰인 시각 2026-12-25T16:24:27+09:00)
+## 상태 state-main.json · brief-release (파일 쓰인 시각 2026-12-25T16:26:45+09:00)
 {"last_slot": "2026-12-07T20:38:52.930643+09:00", "init": "2026-12-07T20:38:52.930643+09:00"}
 
-## 상태 state-signal.json · brief-release (파일 쓰인 시각 2026-12-25T16:24:28+09:00)
+## 상태 state-signal.json · brief-release (파일 쓰인 시각 2026-12-25T16:26:45+09:00)
 {"last_slot": "2026-12-25T08:27:00+09:00", "last_start": "2026-12-25T08:41:27.772022+09:00", "last_end": "2026-12-25T08:41:32.582971+09:00", "last_status": "ok", "last_ok": "2026-12-25T08:41:32.582971+09:00", "fail_streak": 0, "runs_day": {"d": "2026-12-25", "n": 7}, "oom_retry": 0, "init": "2026-12-07T20:44:10.303465+09:00"}
 
 ## 줄 대기 표시(state/queue/brief-release): 없음
@@ -3685,7 +3681,7 @@ hint: See the 'Note about fast-forwards' in 'git push --help' for details.
 {"progress": {"cells": 373, "have": 365, "latest_have": 125, "latest_of": 129, "missing": 34, "queue_left": 0, "av_used_today": 0, "eq_used_today": 0, "eq_cap": 60}, "av": {}, "drive": "ok", "got": 0, "inbox": 0}
 ----- 끝: 성공 rc=0 올림 메모리 {'rss_mb': 48, 'cpu_s': 1.5, 'cg_mb': 120}
 
-## 상태 state-signal.json · earnings-collect (파일 쓰인 시각 2026-12-25T16:24:28+09:00)
+## 상태 state-signal.json · earnings-collect (파일 쓰인 시각 2026-12-25T16:26:45+09:00)
 {"last_slot": "2026-12-25T12:40:00+09:00", "last_start": "2026-12-25T14:35:35.195049+09:00", "last_end": "2026-12-25T14:35:49.721118+09:00", "last_status": "ok", "last_ok": "2026-12-25T14:35:49.721118+09:00", "fail_streak": 0, "runs_day": {"d": "2026-12-25", "n": 3}, "oom_retry": 0, "init": "2026-12-05T10:47:01.486084+09:00"}
 
 ## 줄 대기 표시(state/queue/earnings-collect): 없음
@@ -3697,7 +3693,7 @@ hint: See the 'Note about fast-forwards' in 'git push --help' for details.
 
 ## earnings-collect-radar8.log (끝 80줄)
 
-## 상태 state-signal.json · earnings-collect-radar8 (파일 쓰인 시각 2026-12-25T16:24:28+09:00)
+## 상태 state-signal.json · earnings-collect-radar8 (파일 쓰인 시각 2026-12-25T16:26:45+09:00)
 {"last_slot": "2026-12-08T07:30:01.755243+09:00", "last_start": "2026-12-08T07:44:14.550345+09:00", "last_end": "2026-12-08T07:44:30.463049+09:00", "last_status": "ok", "last_ok": "2026-12-08T07:44:30.463049+09:00", "fail_streak": 0, "runs_day": {"d": "2026-12-08", "n": 2}, "oom_retry": 0, "init": "2026-12-08T07:30:01.755243+09:00"}
 
 ## 줄 대기 표시(state/queue/earnings-collect-radar8): 없음
@@ -3706,7 +3702,7 @@ hint: See the 'Note about fast-forwards' in 'git push --help' for details.
 
 ## radar-qa-api-test.log (끝 80줄)
 
-## 상태 state-signal.json · radar-qa-api-test (파일 쓰인 시각 2026-12-25T16:24:28+09:00)
+## 상태 state-signal.json · radar-qa-api-test (파일 쓰인 시각 2026-12-25T16:26:45+09:00)
 {"last_slot": "2026-12-08T08:38:02.369778+09:00", "last_start": "2026-12-08T09:36:49.860069+09:00", "last_end": "2026-12-08T09:36:51.072147+09:00", "last_status": "fail", "last_ok": "2026-12-08T09:36:33.746004+09:00", "fail_streak": 1, "runs_day": {"d": "2026-12-08", "n": 3}, "oom_retry": 0, "init": "2026-12-08T08:38:02.369778+09:00"}
 
 ## 줄 대기 표시(state/queue/radar-qa-api-test): 없음
@@ -3795,7 +3791,7 @@ hint: See the 'Note about fast-forwards' in 'git push --help' for details.
 ===== 2026-12-25 15:52:27 KST deploy-site (cron 15:50) =====
 건너뜀(skip_if_pre — 저장소 맞추기 전)
 
-## 상태 state-signal.json · deploy-site (파일 쓰인 시각 2026-12-25T16:24:28+09:00)
+## 상태 state-signal.json · deploy-site (파일 쓰인 시각 2026-12-25T16:26:45+09:00)
 {"last_slot": "2026-12-25T15:50:00+09:00", "last_start": "2026-12-25T15:52:26.888258+09:00", "last_end": "2026-12-25T15:52:44.402490+09:00", "last_status": "skip", "last_ok": "2026-12-25T15:52:44.402490+09:00", "fail_streak": 0, "runs_day": {"d": "2026-12-25", "n": 41}, "oom_retry": 0, "init": "2026-11-29T07:06:07.018690+09:00"}
 
 ## 줄 대기 표시(state/queue/deploy-site): 없음
@@ -3884,10 +3880,10 @@ hint: See the 'Note about fast-forwards' in 'git push --help' for details.
 ===== 2026-12-25 16:19:08 KST api-exec (cron 16:10) =====
 건너뜀(skip_if — 이미 됨)
 
-## 상태 state-codex.json · api-exec (파일 쓰인 시각 2026-12-25T16:24:27+09:00)
+## 상태 state-codex.json · api-exec (파일 쓰인 시각 2026-12-25T16:26:45+09:00)
 {"last_slot": "2026-12-25T16:10:00+09:00", "last_start": "2026-12-25T16:19:07.926632+09:00", "last_end": "2026-12-25T16:19:21.033293+09:00", "last_status": "skip", "last_ok": "2026-12-25T16:19:21.033293+09:00", "fail_streak": 0, "runs_day": {"d": "2026-12-25", "n": 23}, "oom_retry": 0, "init": "2026-12-09T19:15:55.116896+09:00"}
 
-## 상태 state-slow.json · api-exec (파일 쓰인 시각 2026-12-25T16:24:28+09:00)
+## 상태 state-slow.json · api-exec (파일 쓰인 시각 2026-12-25T16:26:45+09:00)
 {"last_slot": "2026-12-09T18:10:00+09:00", "last_start": "2026-12-09T18:13:03.479535+09:00", "last_end": "2026-12-09T18:13:04.093558+09:00", "last_status": "skip", "last_ok": "2026-12-09T18:13:04.093558+09:00", "fail_streak": 0, "runs_day": {"d": "2026-12-09", "n": 7}, "oom_retry": 0, "init": "2026-12-09T15:08:02.200849+09:00"}
 
 ## 줄 대기 표시(state/queue/api-exec): 없음
@@ -3996,7 +3992,7 @@ hint: See the 'Note about fast-forwards' in 'git push --help' for details.
 편지 처리기: 편지 없음(이번 달 아끼기 — 물을 것 있는 편지는 신호 수신기가 받음)
 ----- 끝: 성공 rc=0  메모리 {'rss_mb': 49, 'cpu_s': 5.9, 'cg_mb': 390}
 
-## 상태 state-codex.json · hq-letter-api (파일 쓰인 시각 2026-12-25T16:24:27+09:00)
+## 상태 state-codex.json · hq-letter-api (파일 쓰인 시각 2026-12-25T16:26:45+09:00)
 {"last_slot": "2026-12-25T04:50:00+09:00", "last_start": "2026-12-25T16:19:38.001883+09:00", "last_end": "2026-12-25T16:20:01.976746+09:00", "last_status": "ok", "last_ok": "2026-12-25T16:20:01.976746+09:00", "fail_streak": 0, "runs_day": {"d": "2026-12-25", "n": 10}, "oom_retry": 0, "init": "2026-12-09T19:15:55.116896+09:00"}
 
 ## 줄 대기 표시(state/queue/hq-letter-api): 없음
@@ -4095,7 +4091,7 @@ hint: 'git pull' before pushing again.
 hint: See the 'Note about fast-forwards' in 'git push --help' for details.
 ----- 끝: 성공 rc=0 올림 메모리 {'rss_mb': 45, 'cpu_s': 1.5, 'cg_mb': 159}
 
-## 상태 state-signal.json · runner-log (파일 쓰인 시각 2026-12-25T16:24:28+09:00)
+## 상태 state-signal.json · runner-log (파일 쓰인 시각 2026-12-25T16:26:45+09:00)
 {"last_slot": "2026-12-25T15:37:00+09:00", "last_start": "2026-12-25T15:37:22.778724+09:00", "last_end": "2026-12-25T15:40:24.880104+09:00", "last_status": "ok", "last_ok": "2026-12-25T15:40:24.880104+09:00", "fail_streak": 0, "runs_day": {"d": "2026-12-25", "n": 14}, "oom_retry": 0, "init": "2026-11-29T07:06:07.018690+09:00"}
 
 ## 줄 대기 표시(state/queue/runner-log): 없음
@@ -4198,7 +4194,7 @@ hint: See the 'Note about fast-forwards' in 'git push --help' for details.
 비중 파일 weights/latest.json에 원본 보유 7종목이 없음 — 레이더는 이제 port.json을 먼저 읽음
 ----- 끝: 성공 rc=0 바뀐 것 없음 메모리 {'rss_mb': 26, 'cpu_s': 1.5, 'cg_mb': 99}
 
-## 상태 state-quick.json · wealth-port-sync (파일 쓰인 시각 2026-12-25T16:24:27+09:00)
+## 상태 state-quick.json · wealth-port-sync (파일 쓰인 시각 2026-12-25T16:26:45+09:00)
 {"last_slot": "2026-12-25T05:15:00+09:00", "last_start": "2026-12-25T05:29:45.764824+09:00", "last_end": "2026-12-25T05:29:54.482164+09:00", "last_status": "ok", "last_ok": "2026-12-25T05:29:54.482164+09:00", "fail_streak": 0, "runs_day": {"d": "2026-12-25", "n": 6}, "oom_retry": 0, "init": "2026-12-14T09:45:02.213195+09:00"}
 
 ## 줄 대기 표시(state/queue/wealth-port-sync): 없음
@@ -4293,7 +4289,7 @@ hint: See the 'Note about fast-forwards' in 'git push --help' for details.
 판단 요청 일감 0건
 ----- 끝: 성공 rc=0 바뀐 것 없음 메모리 {'rss_mb': 25, 'cpu_s': 0.3, 'cg_mb': 34}
 
-## 상태 state-quick.json · wealth-judge-req (파일 쓰인 시각 2026-12-25T16:24:27+09:00)
+## 상태 state-quick.json · wealth-judge-req (파일 쓰인 시각 2026-12-25T16:26:45+09:00)
 {"last_slot": "2026-12-25T16:10:00+09:00", "last_start": "2026-12-25T16:10:34.999653+09:00", "last_end": "2026-12-25T16:10:44.184975+09:00", "last_status": "ok", "last_ok": "2026-12-25T16:10:44.184975+09:00", "fail_streak": 0, "runs_day": {"d": "2026-12-25", "n": 106}, "oom_retry": 0, "init": "2026-12-10T13:51:01.434423+09:00"}
 
 ## 줄 대기 표시(state/queue/wealth-judge-req): 없음
@@ -4367,7 +4363,7 @@ hint: See the 'Note about fast-forwards' in 'git push --help' for details.
 공개 추천 포트 4 개 · 뺀 칸 0
 ----- 끝: 성공 rc=0 올림 메모리 {'rss_mb': 50, 'cpu_s': 22.5, 'cg_mb': 235}
 
-## 상태 state-quick.json · wealth-ports-track (파일 쓰인 시각 2026-12-25T16:24:27+09:00)
+## 상태 state-quick.json · wealth-ports-track (파일 쓰인 시각 2026-12-25T16:26:45+09:00)
 {"last_slot": "2026-12-25T08:05:00+09:00", "last_start": "2026-12-25T09:42:55.125275+09:00", "last_end": "2026-12-25T09:43:58.177042+09:00", "last_status": "ok", "last_ok": "2026-12-25T09:43:58.177042+09:00", "fail_streak": 0, "runs_day": {"d": "2026-12-25", "n": 1}, "oom_retry": 0, "init": "2026-12-11T20:43:55.760724+09:00"}
 
 ## 줄 대기 표시(state/queue/wealth-ports-track): 없음
@@ -4417,7 +4413,7 @@ hint: See the 'Note about fast-forwards' in 'git push --help' for details.
 포트 방아쇠 0
 ----- 끝: 성공 rc=0 올림 메모리 {'rss_mb': 49, 'cpu_s': 19.1, 'cg_mb': 191}
 
-## 상태 state-quick.json · wealth-ports-watch (파일 쓰인 시각 2026-12-25T16:24:27+09:00)
+## 상태 state-quick.json · wealth-ports-watch (파일 쓰인 시각 2026-12-25T16:26:45+09:00)
 {"last_slot": "2026-12-25T08:40:00+09:00", "last_start": "2026-12-25T09:59:00.981947+09:00", "last_end": "2026-12-25T09:59:54.617195+09:00", "last_status": "ok", "last_ok": "2026-12-25T09:59:54.617195+09:00", "fail_streak": 0, "runs_day": {"d": "2026-12-25", "n": 3}, "oom_retry": 0, "init": "2026-12-11T20:34:03.327397+09:00"}
 
 ## 줄 대기 표시(state/queue/wealth-ports-watch): 없음
@@ -4473,7 +4469,7 @@ hint: See the 'Note about fast-forwards' in 'git push --help' for details.
 자산관리사 베타: 64/81종목 · 기준 2026-12-24(이름 안 찍음)
 ----- 끝: 성공 rc=0 올림 메모리 {'rss_mb': 39, 'cpu_s': 12.0, 'cg_mb': 117}
 
-## 상태 state-quick.json · wealth-beta (파일 쓰인 시각 2026-12-25T16:24:27+09:00)
+## 상태 state-quick.json · wealth-beta (파일 쓰인 시각 2026-12-25T16:26:45+09:00)
 {"last_slot": "2026-12-25T07:35:00+09:00", "last_start": "2026-12-25T08:42:48.792256+09:00", "last_end": "2026-12-25T08:43:18.780048+09:00", "last_status": "ok", "last_ok": "2026-12-25T08:43:18.780048+09:00", "fail_streak": 0, "runs_day": {"d": "2026-12-25", "n": 1}, "oom_retry": 0, "init": "2026-12-10T13:57:49.837771+09:00"}
 
 ## 줄 대기 표시(state/queue/wealth-beta): 없음
@@ -4499,7 +4495,7 @@ hint: See the 'Note about fast-forwards' in 'git push --help' for details.
 자산관리사 신호 2026-12-25: 울림 0 · 보냄 줄 0 · 보유 종목 14개(이름 안 찍음)
 ----- 끝: 성공 rc=0 올림 메모리 {'rss_mb': 34, 'cpu_s': 3.4, 'cg_mb': 332}
 
-## 상태 state-quick.json · wealth-turn (파일 쓰인 시각 2026-12-25T16:24:27+09:00)
+## 상태 state-quick.json · wealth-turn (파일 쓰인 시각 2026-12-25T16:26:45+09:00)
 {"last_slot": "2026-12-25T07:55:00+09:00", "last_start": "2026-12-25T09:08:14.329160+09:00", "last_end": "2026-12-25T09:08:28.403538+09:00", "last_status": "ok", "last_ok": "2026-12-25T09:08:28.403538+09:00", "fail_streak": 0, "runs_day": {"d": "2026-12-25", "n": 1}, "oom_retry": 0, "init": "2026-12-10T13:57:49.837771+09:00"}
 
 ## 줄 대기 표시(state/queue/wealth-turn): 없음
@@ -4589,7 +4585,7 @@ period: SEC로 못 맞춘 곳 20 — 앞 판(씨앗) 그대로: ANT, TSM, SKHY, 
 period: 바뀐 것 없음(91곳)
 ----- 끝: 성공 rc=0 바뀐 것 없음 메모리 {'rss_mb': 62, 'cpu_s': 7.3, 'cg_mb': 158}
 
-## 상태 state-main.json · top100-earn-watch (파일 쓰인 시각 2026-12-25T16:24:27+09:00)
+## 상태 state-main.json · top100-earn-watch (파일 쓰인 시각 2026-12-25T16:26:45+09:00)
 {"last_slot": "2026-12-25T09:05:00+09:00", "last_start": "2026-12-25T11:23:15.033270+09:00", "last_end": "2026-12-25T11:25:45.767737+09:00", "last_status": "ok", "last_ok": "2026-12-25T11:25:45.767737+09:00", "fail_streak": 0, "runs_day": {"d": "2026-12-25", "n": 3}, "oom_retry": 0, "init": "2026-12-01T09:54:06.979242+09:00"}
 
 ## 줄 대기 표시(state/queue/top100-earn-watch): 없음
@@ -4677,7 +4673,7 @@ research-hub: 그대로 2026-12-25
 research-hub: 그대로 2026-12-25
 ----- 끝: 성공 rc=0 바뀐 것 없음 메모리 {'rss_mb': 28, 'cpu_s': 0.1, 'cg_mb': 28}
 
-## 상태 state-signal.json · research-hub (파일 쓰인 시각 2026-12-25T16:24:28+09:00)
+## 상태 state-signal.json · research-hub (파일 쓰인 시각 2026-12-25T16:26:45+09:00)
 {"last_slot": "2026-12-25T11:20:00+09:00", "last_start": "2026-12-25T11:22:05.498121+09:00", "last_end": "2026-12-25T11:22:09.480813+09:00", "last_status": "ok", "last_ok": "2026-12-25T11:22:09.480813+09:00", "fail_streak": 0, "runs_day": {"d": "2026-12-25", "n": 4}, "oom_retry": 0, "init": "2026-12-16T09:44:30.400599+09:00"}
 
 ## 줄 대기 표시(state/queue/research-hub): 없음
@@ -4691,7 +4687,7 @@ research-hub: 그대로 2026-12-25
 ## seokonomy-pool.log (끝 80줄)
 (못 읽음: FileNotFoundError)
 
-## 상태 state-paper.json · seokonomy-pool (파일 쓰인 시각 2026-12-25T16:24:27+09:00)
+## 상태 state-paper.json · seokonomy-pool (파일 쓰인 시각 2026-12-25T16:26:45+09:00)
 {"last_slot": "2026-12-13T13:02:08.255846+09:00", "init": "2026-12-13T13:02:08.255846+09:00"}
 
 ## 줄 대기 표시(state/queue/seokonomy-pool): 없음
@@ -4719,7 +4715,7 @@ research-hub: 그대로 2026-12-25
 대세 협의체 2026-12-24: 열지 않음 — S&P500 +0.71% · 나스닥100 +0.50%
 ----- 끝: 성공 rc=0 바뀐 것 없음 메모리 {'rss_mb': 37, 'cpu_s': 2.5, 'cg_mb': 297}
 
-## 상태 state-quick.json · stance-watch (파일 쓰인 시각 2026-12-25T16:24:27+09:00)
+## 상태 state-quick.json · stance-watch (파일 쓰인 시각 2026-12-25T16:26:45+09:00)
 {"last_slot": "2026-12-25T09:40:00+09:00", "last_start": "2026-12-25T09:44:22.883689+09:00", "last_end": "2026-12-25T09:44:33.835106+09:00", "last_status": "ok", "last_ok": "2026-12-25T09:44:33.835106+09:00", "fail_streak": 0, "runs_day": {"d": "2026-12-25", "n": 2}, "oom_retry": 0, "init": "2026-12-18T09:02:52.573527+09:00"}
 
 ## 줄 대기 표시(state/queue/stance-watch): 없음
@@ -4762,7 +4758,7 @@ research-hub: 그대로 2026-12-25
 아침 소화(04:50~) 중이라 덩이를 갈지 않음 — 소화 세션이 --any-time으로 직접 함(RUN-digest 1번)
 ----- 끝: 성공 rc=0 바뀐 것 없음 메모리 {'rss_mb': 34, 'cpu_s': 0.1, 'cg_mb': 145}
 
-## 상태 state-paper.json · brief-clean-x (파일 쓰인 시각 2026-12-25T16:24:27+09:00)
+## 상태 state-paper.json · brief-clean-x (파일 쓰인 시각 2026-12-25T16:26:45+09:00)
 {"last_slot": "2026-12-25T04:46:00+09:00", "last_start": "2026-12-25T05:09:41.605784+09:00", "last_end": "2026-12-25T05:09:56.960211+09:00", "last_status": "ok", "last_ok": "2026-12-25T05:09:56.960211+09:00", "fail_streak": 0, "runs_day": {"d": "2026-12-25", "n": 2}, "oom_retry": 0, "init": "2026-12-19T12:34:11.075786+09:00"}
 
 ## 줄 대기 표시(state/queue/brief-clean-x): 없음
@@ -4853,7 +4849,7 @@ OK
 error: failed to push some refs to 'https://github.‹가림›.github.io.git'
 ----- 끝: 성공 rc=0 올림 메모리 {'rss_mb': 39, 'cpu_s': 0.3, 'cg_mb': 74}
 
-## 상태 state-signal.json · radar-flow-check (파일 쓰인 시각 2026-12-25T16:24:28+09:00)
+## 상태 state-signal.json · radar-flow-check (파일 쓰인 시각 2026-12-25T16:26:45+09:00)
 {"last_slot": "2026-12-25T07:10:00+09:00", "last_start": "2026-12-25T11:21:42.134083+09:00", "last_end": "2026-12-25T11:22:05.531959+09:00", "last_status": "ok", "last_ok": "2026-12-25T11:22:05.531959+09:00", "fail_streak": 0, "runs_day": {"d": "2026-12-25", "n": 7}, "oom_retry": 0, "init": "2026-12-20T07:24:07.844291+09:00"}
 
 ## 줄 대기 표시(state/queue/radar-flow-check): 없음
@@ -4944,7 +4940,7 @@ error: failed to push some refs to 'https://github.‹가림›.github.io.git'
 같은 판 — 그대로 2026-12-24 668189646e7c
 ----- 끝: 성공 rc=0 바뀐 것 없음 메모리 {'rss_mb': 55, 'cpu_s': 55.0, 'cg_mb': 445}
 
-## 상태 state-main.json · criteria-judge (파일 쓰인 시각 2026-12-25T16:24:27+09:00)
+## 상태 state-main.json · criteria-judge (파일 쓰인 시각 2026-12-25T16:26:45+09:00)
 {"last_slot": "2026-12-25T08:10:00+09:00", "last_start": "2026-12-25T09:04:26.346374+09:00", "last_end": "2026-12-25T09:05:30.881502+09:00", "last_status": "ok", "last_ok": "2026-12-25T09:05:30.881502+09:00", "fail_streak": 0, "runs_day": {"d": "2026-12-25", "n": 4}, "oom_retry": 0, "init": "2026-12-20T10:06:07.513281+09:00"}
 
 ## 줄 대기 표시(state/queue/criteria-judge): 없음
@@ -4958,7 +4954,7 @@ error: failed to push some refs to 'https://github.‹가림›.github.io.git'
 ## fresh-ready-feed.log (끝 80줄)
 (못 읽음: FileNotFoundError)
 
-## 상태 state-signal.json · fresh-ready-feed (파일 쓰인 시각 2026-12-25T16:24:28+09:00)
+## 상태 state-signal.json · fresh-ready-feed (파일 쓰인 시각 2026-12-25T16:26:45+09:00)
 {"last_slot": "2026-12-14T20:55:48.802539+09:00", "last_start": "2026-12-21T12:27:41.833312+09:00", "last_end": "2026-12-21T12:29:38.713245+09:00", "last_status": "ok", "last_ok": "2026-12-21T12:29:38.713245+09:00", "fail_streak": 0, "runs_day": {"d": "2026-12-21", "n": 1}, "oom_retry": 0, "init": "2026-12-14T20:55:48.802539+09:00"}
 
 ## 줄 대기 표시(state/queue/fresh-ready-feed): 없음
@@ -5047,7 +5043,7 @@ ALNY-FY2026Q3 주제 [('340B 약가 제도 개편', 3, '걱정'), ('트리톤 �
 ===== 2026-12-24 16:19:32 KST radar-qa-deep (after) =====
 건너뜀(skip_if — 이미 됨)
 
-## 상태 state-signal.json · radar-qa-deep (파일 쓰인 시각 2026-12-25T16:24:28+09:00)
+## 상태 state-signal.json · radar-qa-deep (파일 쓰인 시각 2026-12-25T16:26:45+09:00)
 {"last_slot": "2026-12-22T11:15:00+09:00", "last_start": "2026-12-24T16:19:32.083700+09:00", "last_end": "2026-12-24T16:19:34.082399+09:00", "last_status": "skip", "last_ok": "2026-12-24T16:19:34.082399+09:00", "fail_streak": 0, "runs_day": {"d": "2026-12-24", "n": 2}, "oom_retry": 0, "init": "2026-12-12T10:00:02.568099+09:00"}
 
 ## 줄 대기 표시(state/queue/radar-qa-deep): 없음
@@ -5136,7 +5132,7 @@ Lens: 논리 7 · 충돌 5 · 새 카드 1 · 쓰인 카드(7일) 5/5 · $0.59
 error: failed to push some refs to 'https://github.‹가림›.github.io.git'
 ----- 끝: 성공 rc=0 올림 메모리 {'rss_mb': 29, 'cpu_s': 0.7, 'cg_mb': 59}
 
-## 상태 state-signal.json · report-lens (파일 쓰인 시각 2026-12-25T16:24:28+09:00)
+## 상태 state-signal.json · report-lens (파일 쓰인 시각 2026-12-25T16:26:45+09:00)
 {"pending": {"why": "after", "changed": ["report-card-import"], "at": "2026-12-25T14:32:51.831630+09:00"}, "last_slot": "2026-12-25T03:50:00+09:00", "last_start": "2026-12-25T09:10:21.935496+09:00", "last_end": "2026-12-25T09:10:47.012483+09:00", "last_status": "ok", "last_ok": "2026-12-25T09:10:47.012483+09:00", "fail_streak": 0, "runs_day": {"d": "2026-12-25", "n": 6}, "oom_retry": 0, "init": "2
 
 ## 줄 대기 표시(state/queue/report-lens): 없음
@@ -5231,7 +5227,7 @@ hint: See the 'Note about fast-forwards' in 'git push --help' for details.
 일감 20261225-1436-a-takeover-금융순환-남은빈곳.md
 ----- 끝: 성공 rc=0 올림 메모리 {'rss_mb': 160, 'cpu_s': 17.7, 'cg_mb': 239}
 
-## 상태 state-signal.json · cycle-watch (파일 쓰인 시각 2026-12-25T16:24:28+09:00)
+## 상태 state-signal.json · cycle-watch (파일 쓰인 시각 2026-12-25T16:26:45+09:00)
 {"last_slot": "2026-12-25T15:48:00+09:00", "last_start": "2026-12-25T15:48:26.799488+09:00", "last_end": "2026-12-25T15:49:17+09:00", "last_status": "ok", "last_ok": "2026-12-25T15:49:17+09:00", "fail_streak": 0, "runs_day": {"d": "2026-12-25", "n": 5}, "oom_retry": 0, "init": "2026-12-20T10:33:50.882861+09:00"}
 
 ## 줄 대기 표시(state/queue/cycle-watch): 없음
@@ -5327,7 +5323,7 @@ hint: See the 'Note about fast-forwards' in 'git push --help' for details.
 ===== 2026-12-25 16:13:24 KST publish-down (cron 16:13) =====
 건너뜀(skip_if_pre — 저장소 맞추기 전)
 
-## 상태 state-quick.json · publish-down (파일 쓰인 시각 2026-12-25T16:24:27+09:00)
+## 상태 state-quick.json · publish-down (파일 쓰인 시각 2026-12-25T16:26:45+09:00)
 {"last_slot": "2026-12-25T16:13:00+09:00", "last_start": "2026-12-25T16:13:16.005776+09:00", "last_end": "2026-12-25T16:13:24.983010+09:00", "last_status": "skip", "last_ok": "2026-12-25T16:13:24.983010+09:00", "fail_streak": 0, "runs_day": {"d": "2026-12-25", "n": 45}, "oom_retry": 0, "init": "2026-12-20T08:29:28.800879+09:00"}
 
 ## 줄 대기 표시(state/queue/publish-down): 없음
@@ -5416,7 +5412,7 @@ preempt 채점 끝 170초 · 줄 523
 {"asof": "2026-12-25", "rooms": 5, "pick": ["루팡", "소수의견", "이형수", "이그전"], "alert": [], "letter": false}
 ----- 끝: 성공 rc=0 올림 메모리 {'rss_mb': 201, 'cpu_s': 63.1, 'cg_mb': 451}
 
-## 상태 state-main.json · brain-preempt (파일 쓰인 시각 2026-12-25T16:24:27+09:00)
+## 상태 state-main.json · brain-preempt (파일 쓰인 시각 2026-12-25T16:26:45+09:00)
 {"last_slot": "2026-12-24T23:45:00+09:00", "last_start": "2026-12-25T01:29:13.357662+09:00", "last_end": "2026-12-25T01:33:14.960121+09:00", "last_status": "ok", "last_ok": "2026-12-25T01:33:14.960121+09:00", "fail_streak": 0, "runs_day": {"d": "2026-12-25", "n": 1}, "oom_retry": 0, "init": "2026-12-09T18:56:14.830538+09:00"}
 
 ## 줄 대기 표시(state/queue/brain-preempt): 없음
@@ -5449,7 +5445,7 @@ preempt 채점 끝 170초 · 줄 523
 {"scan": 3, "replay": {"tested": [], "passed": [], "failed": [], "promoted": [], "shadowed": [], "dropped_pending": [], "reconsolidated": [], "archived": [], "episodes": [], "demoted": [], "retested": [], "regime": false}, "big_moves": 0, "miss_to_seokonomy": [], "counts": {"buffer": 12, "long": 14, "lines_memory": 0, "pending_why": 0, "archive": 0, "pinned": 6, "misses": 13}}
 ----- 끝: 성공 rc=0 올림 메모리 {'rss_mb': 65, 'cpu_s': 22.1, 'cg_mb': 132}
 
-## 상태 state-quick.json · memory-replay (파일 쓰인 시각 2026-12-25T16:24:27+09:00)
+## 상태 state-quick.json · memory-replay (파일 쓰인 시각 2026-12-25T16:26:45+09:00)
 {"last_slot": "2026-12-24T23:30:00+09:00", "last_start": "2026-12-25T00:37:01.292260+09:00", "last_end": "2026-12-25T00:38:54.152565+09:00", "last_status": "ok", "last_ok": "2026-12-25T00:38:54.152565+09:00", "fail_streak": 0, "runs_day": {"d": "2026-12-25", "n": 1}, "oom_retry": 0, "init": "2026-12-09T16:17:19.916503+09:00"}
 
 ## 줄 대기 표시(state/queue/memory-replay): 없음
@@ -5484,7 +5480,7 @@ preempt 채점 끝 170초 · 줄 523
 2026-12-25: 칸 6 · 바뀜 0 · 채점 대기 1
 ----- 끝: 성공 rc=0 올림 메모리 {'rss_mb': 38, 'cpu_s': 0.4, 'cg_mb': 376}
 
-## 상태 state-signal.json · fusion-score (파일 쓰인 시각 2026-12-25T16:24:28+09:00)
+## 상태 state-signal.json · fusion-score (파일 쓰인 시각 2026-12-25T16:26:45+09:00)
 {"last_slot": "2026-12-24T23:40:00+09:00", "last_start": "2026-12-25T01:26:30.792031+09:00", "last_end": "2026-12-25T01:26:55.520369+09:00", "last_status": "ok", "last_ok": "2026-12-25T01:26:55.520369+09:00", "fail_streak": 0, "runs_day": {"d": "2026-12-25", "n": 1}, "oom_retry": 0, "init": "2026-12-01T15:48:05.496759+09:00"}
 
 ## 줄 대기 표시(state/queue/fusion-score): 없음
@@ -5557,7 +5553,7 @@ error: failed to push some refs to 'https://github.‹가림›.github.io.git'
 {"date": "2026-12-24", "live": true, "trips": [], "fallback": null, "states": {"1": "정상", "2": "정상", "3a": "정상", "3b": "정상", "3c": "걸림", "4a": "정상", "4b": "정상", "5a": "정상", "5b": "정상"}}
 ----- 끝: 성공 rc=0 올림 메모리 {'rss_mb': 128, 'cpu_s': 14.7, 'cg_mb': 358}
 
-## 상태 state-main.json · brain-metrics (파일 쓰인 시각 2026-12-25T16:24:27+09:00)
+## 상태 state-main.json · brain-metrics (파일 쓰인 시각 2026-12-25T16:26:45+09:00)
 {"last_slot": "2026-12-24T23:55:00+09:00", "last_start": "2026-12-25T01:44:26.643936+09:00", "last_end": "2026-12-25T01:46:06.922133+09:00", "last_status": "ok", "last_ok": "2026-12-25T01:46:06.922133+09:00", "fail_streak": 0, "runs_day": {"d": "2026-12-25", "n": 2}, "oom_retry": 0, "init": "2026-12-09T18:36:01.327483+09:00"}
 
 ## 줄 대기 표시(state/queue/brain-metrics): 없음
@@ -5589,10 +5585,10 @@ error: failed to push some refs to 'https://github.‹가림›.github.io.git'
 {"date": "2026-12-25", "triggers": 40, "cards_by_kind": {"reappear": 136}}
 ----- 끝: 성공 rc=0 바뀐 것 없음 메모리 {'rss_mb': 167, 'cpu_s': 23.5, 'cg_mb': 259}
 
-## 상태 state-main.json · brain-imp (파일 쓰인 시각 2026-12-25T16:24:27+09:00)
+## 상태 state-main.json · brain-imp (파일 쓰인 시각 2026-12-25T16:26:45+09:00)
 {"last_slot": "2026-12-19T05:47:00+09:00", "last_start": "2026-12-19T05:49:20.686319+09:00", "last_end": "2026-12-19T05:49:23.665475+09:00", "last_status": "ok", "last_ok": "2026-12-19T05:49:23.665475+09:00", "fail_streak": 0, "runs_day": {"d": "2026-12-19", "n": 2}, "oom_retry": 0, "init": "2026-12-10T20:53:12.714723+09:00"}
 
-## 상태 state-quick.json · brain-imp (파일 쓰인 시각 2026-12-25T16:24:27+09:00)
+## 상태 state-quick.json · brain-imp (파일 쓰인 시각 2026-12-25T16:26:45+09:00)
 {"last_slot": "2026-12-25T05:50:00+09:00", "last_start": "2026-12-25T05:54:32.879810+09:00", "last_end": "2026-12-25T05:55:56.960461+09:00", "last_status": "ok", "last_ok": "2026-12-25T05:55:56.960461+09:00", "fail_streak": 0, "runs_day": {"d": "2026-12-25", "n": 2}, "oom_retry": 0, "init": "2026-12-22T07:14:53.513791+09:00"}
 
 ## 줄 대기 표시(state/queue/brain-imp): 없음
@@ -5619,10 +5615,10 @@ error: failed to push some refs to 'https://github.‹가림›.github.io.git'
 {"date": "2026-12-25", "triggers": 3, "cards_by_kind": {"reappear": 11}}
 ----- 끝: 성공 rc=0 올림 메모리 {'rss_mb': 129, 'cpu_s': 10.0, 'cg_mb': 584}
 
-## 상태 state-main.json · brain-recall (파일 쓰인 시각 2026-12-25T16:24:27+09:00)
+## 상태 state-main.json · brain-recall (파일 쓰인 시각 2026-12-25T16:26:45+09:00)
 {"last_slot": "2026-12-19T04:35:00+09:00", "last_start": "2026-12-19T04:43:33.038867+09:00", "last_end": "2026-12-19T04:43:37.825377+09:00", "last_status": "ok", "last_ok": "2026-12-19T04:43:37.825377+09:00", "fail_streak": 0, "runs_day": {"d": "2026-12-19", "n": 1}, "oom_retry": 0, "init": "2026-12-09T18:56:14.830538+09:00"}
 
-## 상태 state-quick.json · brain-recall (파일 쓰인 시각 2026-12-25T16:24:27+09:00)
+## 상태 state-quick.json · brain-recall (파일 쓰인 시각 2026-12-25T16:26:45+09:00)
 {"last_slot": "2026-12-25T04:35:00+09:00", "last_start": "2026-12-25T04:36:11.036544+09:00", "last_end": "2026-12-25T04:37:06.314778+09:00", "last_status": "ok", "last_ok": "2026-12-25T04:37:06.314778+09:00", "fail_streak": 0, "runs_day": {"d": "2026-12-25", "n": 1}, "oom_retry": 0, "init": "2026-12-22T07:14:53.513791+09:00"}
 
 ## 줄 대기 표시(state/queue/brain-recall): 없음
@@ -5683,7 +5679,7 @@ hint: 'git pull' before pushing again.
 hint: See the 'Note about fast-forwards' in 'git push --help' for details.
 ----- 끝: 성공 rc=0 올림 메모리 {'rss_mb': 40, 'cpu_s': 8.2, 'cg_mb': 342}
 
-## 상태 state-signal.json · regime-daily (파일 쓰인 시각 2026-12-25T16:24:28+09:00)
+## 상태 state-signal.json · regime-daily (파일 쓰인 시각 2026-12-25T16:26:45+09:00)
 {"last_slot": "2026-12-25T07:54:00+09:00", "last_start": "2026-12-25T12:09:39.352631+09:00", "last_end": "2026-12-25T12:11:16.584883+09:00", "last_status": "ok", "last_ok": "2026-12-25T12:11:16.584883+09:00", "fail_streak": 0, "runs_day": {"d": "2026-12-25", "n": 3}, "oom_retry": 0, "init": "2026-12-22T09:58:03.009496+09:00"}
 
 ## 줄 대기 표시(state/queue/regime-daily): 없음
@@ -5775,7 +5771,7 @@ error: failed to push some refs to 'https://github.‹가림›.github.io.git'
 562종목 저장, 11종목 제외, 기준일 2026-12-24
 ----- 끝: 성공 rc=0 올림 메모리 {'rss_mb': 307, 'cpu_s': 164.5, 'cg_mb': 430}
 
-## 상태 state-main.json · ta-build (파일 쓰인 시각 2026-12-25T16:24:27+09:00)
+## 상태 state-main.json · ta-build (파일 쓰인 시각 2026-12-25T16:26:45+09:00)
 {"last_slot": "2026-12-25T07:55:00+09:00", "last_start": "2026-12-25T08:35:31.597586+09:00", "last_end": "2026-12-25T08:39:02.404329+09:00", "last_status": "ok", "last_ok": "2026-12-25T08:39:02.404329+09:00", "fail_streak": 0, "runs_day": {"d": "2026-12-25", "n": 2}, "oom_retry": 0, "init": "2026-12-22T10:03:04.197057+09:00"}
 
 ## 줄 대기 표시(state/queue/ta-build): 없음
@@ -5866,7 +5862,7 @@ hint: See the 'Note about fast-forwards' in 'git push --help' for details.
 만드는 동안 규칙이 바뀌어 다시 만듦: fund/engine/build.py fund/engine/pool.py fund/web/app.js
 ----- 끝: 실패 rc=124  메모리 {'rss_mb': 695, 'cpu_from': 'sampled', 'cpu_s': 1156.6, 'cg_mb': 697}
 
-## 상태 state-signal.json · fund-daily (파일 쓰인 시각 2026-12-25T16:24:28+09:00)
+## 상태 state-signal.json · fund-daily (파일 쓰인 시각 2026-12-25T16:26:45+09:00)
 {"last_slot": "2026-12-25T09:05:00+09:00", "last_start": "2026-12-25T15:15:48.328500+09:00", "last_end": "2026-12-25T16:16:37.120273+09:00", "last_status": "fail", "last_ok": "2026-12-25T09:33:13.614873+09:00", "fail_streak": 2, "runs_day": {"d": "2026-12-25", "n": 3}, "oom_retry": 0, "init": "2026-12-22T10:03:27.448972+09:00"}
 
 ## 줄 대기 표시(state/queue/fund-daily): 없음
@@ -5959,7 +5955,7 @@ hint: 'git pull' before pushing again.
 hint: See the 'Note about fast-forwards' in 'git push --help' for details.
 ----- 끝: 성공 rc=0 올림 메모리 {'rss_mb': 168, 'cpu_s': 444.4, 'cg_mb': 588}
 
-## 상태 state-signal.json · pb-board (파일 쓰인 시각 2026-12-25T16:24:28+09:00)
+## 상태 state-signal.json · pb-board (파일 쓰인 시각 2026-12-25T16:26:45+09:00)
 {"last_slot": "2026-12-25T09:25:00+09:00", "last_start": "2026-12-25T14:44:23.674137+09:00", "last_end": "2026-12-25T15:06:05.590333+09:00", "last_status": "ok", "last_ok": "2026-12-25T15:06:05.590333+09:00", "fail_streak": 0, "runs_day": {"d": "2026-12-25", "n": 6}, "oom_retry": 0, "init": "2026-12-22T12:15:43.025965+09:00"}
 
 ## 줄 대기 표시(state/queue/pb-board): 없음
@@ -6037,7 +6033,7 @@ brief 2026-12-25: 큰 문제 0 · 작은 문제 2(새것 0)
  - port: 잘린 글 "12/21 공격 바뀜 NVDA 22→16%, ANET " 4px(button.po-new)
 ----- 끝: 성공 rc=0 올림 메모리 {'rss_mb': 122, 'cpu_s': 21.2, 'cg_mb': 575}
 
-## 상태 state-signal.json · ui-probe-brief (파일 쓰인 시각 2026-12-25T16:24:28+09:00)
+## 상태 state-signal.json · ui-probe-brief (파일 쓰인 시각 2026-12-25T16:26:45+09:00)
 {"last_slot": "2026-12-25T08:41:00+09:00", "last_start": "2026-12-25T09:38:39.355959+09:00", "last_end": "2026-12-25T09:42:39.435049+09:00", "last_status": "ok", "last_ok": "2026-12-25T09:42:39.435049+09:00", "fail_streak": 0, "runs_day": {"d": "2026-12-25", "n": 2}, "oom_retry": 0, "init": "2026-12-22T11:15:53.553037+09:00"}
 
 ## 줄 대기 표시(state/queue/ui-probe-brief): 없음
@@ -6055,7 +6051,7 @@ market 2026-12-22: 큰 문제 0 · 작은 문제 0(새것 0)
 error: failed to push some refs to 'https://github.‹가림›.github.io.git'
 ----- 끝: 성공 rc=0 올림 메모리 {'rss_mb': 123, 'cpu_s': 2.1, 'cg_mb': 623}
 
-## 상태 state-signal.json · ui-probe-market (파일 쓰인 시각 2026-12-25T16:24:28+09:00)
+## 상태 state-signal.json · ui-probe-market (파일 쓰인 시각 2026-12-25T16:26:45+09:00)
 {"last_slot": "2026-12-22T11:15:53.553037+09:00", "last_start": "2026-12-22T11:19:18.418356+09:00", "last_end": "2026-12-22T11:19:46.473066+09:00", "last_status": "ok", "last_ok": "2026-12-22T11:19:46.473066+09:00", "fail_streak": 0, "runs_day": {"d": "2026-12-22", "n": 1}, "oom_retry": 0, "init": "2026-12-22T11:15:53.553037+09:00"}
 
 ## 줄 대기 표시(state/queue/ui-probe-market): 없음
@@ -6096,7 +6092,7 @@ error: failed to push some refs to 'https://github.‹가림›.github.io.git'
 {'at': '2026-12-22T11:22:30+09:00', 'app': 'seokonomy', 'key': '2026-12-12', '판': '작업 메모 남음', 'ok': False, 'note': '첫머리에 자리표시 "[여기에 결론 넣기 — 나중에 채움]"이 남아 있으니, 대괄호 부분을 지우고 뒤의 결론 문장("메모리 값이 오르자 기업은…")부터 시작하게 고치세요. 오늘(12/22) 공개한다면 \'앞으로 볼 것\'의 마이크론 12/17 실적처럼 이미 지난 일정은 기준일(12/11) 시점의 예고임을 함께 밝히는 것이 좋습니다.'}
 ----- 끝: 성공 rc=0 올림 메모리 {'rss_mb': 29, 'cpu_s': 0.7, 'cg_mb': 146}
 
-## 상태 state-quick.json · approver-dry (파일 쓰인 시각 2026-12-25T16:24:27+09:00)
+## 상태 state-quick.json · approver-dry (파일 쓰인 시각 2026-12-25T16:26:45+09:00)
 {"last_slot": "2026-12-22T10:27:00+09:00", "last_start": "2026-12-22T11:21:35.418379+09:00", "last_end": "2026-12-22T11:22:33.755491+09:00", "last_status": "ok", "last_ok": "2026-12-22T11:22:33.755491+09:00", "fail_streak": 0, "runs_day": {"d": "2026-12-22", "n": 1}, "oom_retry": 0, "init": "2026-12-20T08:29:28.800879+09:00"}
 
 ## 줄 대기 표시(state/queue/approver-dry): 없음
@@ -6142,7 +6138,7 @@ error: failed to push some refs to 'https://github.‹가림›.github.io.git'
 넘길 것 없음
 ----- 끝: 성공 rc=0 바뀐 것 없음 메모리 {'rss_mb': 39, 'cpu_s': 0.3, 'cg_mb': 55}
 
-## 상태 state-signal.json · fin-watch (파일 쓰인 시각 2026-12-25T16:24:28+09:00)
+## 상태 state-signal.json · fin-watch (파일 쓰인 시각 2026-12-25T16:26:45+09:00)
 {"last_slot": "2026-12-25T11:15:00+09:00", "last_start": "2026-12-25T11:15:01.787362+09:00", "last_end": "2026-12-25T11:15:21.676232+09:00", "last_status": "ok", "last_ok": "2026-12-25T11:15:21.676232+09:00", "fail_streak": 0, "runs_day": {"d": "2026-12-25", "n": 4}, "oom_retry": 0, "init": "2026-12-22T10:30:49.785485+09:00"}
 
 ## 줄 대기 표시(state/queue/fin-watch): 없음
@@ -6174,7 +6170,7 @@ error: failed to push some refs to 'https://github.‹가림›.github.io.git'
 error: failed to push some refs to 'https://github.‹가림›.github.io.git'
 ----- 끝: 성공 rc=0 올림 메모리 {'rss_mb': 66, 'cpu_s': 4.9, 'cg_mb': 251}
 
-## 상태 state-signal.json · fund-heard (파일 쓰인 시각 2026-12-25T16:24:28+09:00)
+## 상태 state-signal.json · fund-heard (파일 쓰인 시각 2026-12-25T16:26:45+09:00)
 {"last_slot": "2026-12-25T11:53:16.539031+09:00", "last_start": "2026-12-25T14:36:56.019933+09:00", "last_end": "2026-12-25T14:38:12.413674+09:00", "last_status": "ok", "last_ok": "2026-12-25T14:38:12.413674+09:00", "fail_streak": 0, "runs_day": {"d": "2026-12-25", "n": 3}, "oom_retry": 0, "init": "2026-12-25T11:53:16.539031+09:00"}
 
 ## 줄 대기 표시(state/queue/fund-heard): 없음
@@ -6187,7 +6183,7 @@ error: failed to push some refs to 'https://github.‹가림›.github.io.git'
 ## regime-reports.log (끝 80줄)
 (못 읽음: FileNotFoundError)
 
-## 상태 state-signal.json · regime-reports (파일 쓰인 시각 2026-12-25T16:24:28+09:00)
+## 상태 state-signal.json · regime-reports (파일 쓰인 시각 2026-12-25T16:26:45+09:00)
 {"pending": {"why": "queue", "changed": [], "at": "2026-12-25T15:36:25.194569+09:00", "home_tried": true, "took_back": "2026-12-25T15:36:25+09:00"}, "last_slot": "2026-12-25T12:09:20.001974+09:00", "last_start": "2026-12-25T15:34:41.521527+09:00", "last_end": "2026-12-25T14:07:47+09:00", "last_status": "ok", "last_ok": "2026-12-25T14:07:47+09:00", "fail_streak": 0, "init": "2026-12-25T12:09:20.001
 
 ## 줄 대기 표시(state/queue/regime-reports): 없음
@@ -6279,7 +6275,7 @@ hint: See the 'Note about fast-forwards' in 'git push --help' for details.
 물음 3번, 원문과 맞음 59건, 원문에 없음 52건, 남음 10건(원문을 못 찾은 것 1건). 앱으로 새로 보냄 2건, 고치거나 거둠 0건, 틀에 안 맞아 못 보냄 0건 · 아직 맞춰 보지 못한 소식 10건
 ----- 끝: 성공 rc=0 올림 메모리 {'rss_mb': 65, 'cpu_s': 23.9, 'cg_mb': 280}
 
-## 상태 state-signal.json · share-check (파일 쓰인 시각 2026-12-25T16:24:28+09:00)
+## 상태 state-signal.json · share-check (파일 쓰인 시각 2026-12-25T16:26:45+09:00)
 {"last_slot": "2026-12-25T11:00:30.006056+09:00", "last_start": "2026-12-25T14:34:09.520890+09:00", "last_end": "2026-12-25T14:36:24.010765+09:00", "last_status": "ok", "last_ok": "2026-12-25T14:36:24.010765+09:00", "fail_streak": 0, "runs_day": {"d": "2026-12-25", "n": 4}, "oom_retry": 0, "init": "2026-12-25T11:00:30.006056+09:00"}
 
 ## 줄 대기 표시(state/queue/share-check): 없음
@@ -6372,7 +6368,7 @@ error: failed to push some refs to 'https://github.‹가림›.github.io.git'
 error: failed to push some refs to 'https://github.‹가림›.github.io.git'
 ----- 실행기 오류: 올리기 5번 실패(부딪힘 — 까닭은 작업 로그)
 
-## 상태 state-signal.json · share-news (파일 쓰인 시각 2026-12-25T16:24:28+09:00)
+## 상태 state-signal.json · share-news (파일 쓰인 시각 2026-12-25T16:26:45+09:00)
 {"last_slot": "2026-12-25T12:35:00+09:00", "last_start": "2026-12-25T12:36:10.681208+09:00", "last_end": "2026-12-25T12:41:04.490378+09:00", "last_status": "fail", "last_ok": "2026-12-25T11:09:06.630077+09:00", "fail_streak": 1, "runs_day": {"d": "2026-12-25", "n": 6}, "oom_retry": 0, "init": "2026-12-25T09:20:16.722163+09:00"}
 
 ## 줄 대기 표시(state/queue/share-news): 없음
@@ -6467,7 +6463,7 @@ error: failed to push some refs to 'https://github.‹가림›.github.io.git'
 ===== 2026-12-25 14:34:03 KST report-claims (after) =====
 건너뜀(skip_if — 이미 됨)
 
-## 상태 state-signal.json · report-claims (파일 쓰인 시각 2026-12-25T16:24:28+09:00)
+## 상태 state-signal.json · report-claims (파일 쓰인 시각 2026-12-25T16:26:45+09:00)
 {"last_slot": "2026-12-25T13:10:00+09:00", "last_start": "2026-12-25T14:33:59.691461+09:00", "last_end": "2026-12-25T14:34:06.581543+09:00", "last_status": "skip", "last_ok": "2026-12-25T14:34:06.581543+09:00", "fail_streak": 0, "runs_day": {"d": "2026-12-25", "n": 8}, "oom_retry": 0, "init": "2026-12-25T11:03:12.243798+09:00"}
 
 ## 줄 대기 표시(state/queue/report-claims): 없음
