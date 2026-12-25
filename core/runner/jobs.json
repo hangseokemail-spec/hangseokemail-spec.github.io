@@ -2416,7 +2416,9 @@
    "where": "server",
    "where_why": "Finviz 키",
    "mem_mb": 120,
-   "mem_src": "추정(git + Finviz 5,576행)"
+   "mem_src": "추정(git + Finviz 5,576행)",
+   "own_clone": "late",
+   "own_clone_why": "12/25 큰 자리 진단: 11:3x부터 10시간 공용 사본 잠금(허브·장부 main)을 작은 자리 작업이 늘 쥐어 차례가 와도 못 잡음 — 제 사본 late"
   },
   {
    "name": "top100-daily",
@@ -6157,7 +6159,8 @@
    "checkouts": [
     {
      "repo": "hangseokemail-spec.github.io",
-     "link": "{tmp}/hub"
+     "link": "{tmp}/hub",
+     "own": "late"
     }
    ],
    "cmd": [
@@ -6174,7 +6177,9 @@
    "mem_src": "추정",
    "note": "선생님 11/29 '텔레그램에서 받아보자'. 글은 비공개 seoks-ledger reports/telegram/getfeed/<날짜>.jsonl, 리포트 링크는 links.json · 12/24 석스님 \"시간을 전체적으로 당겨\": 시각 ['17 * * * *'](21시 무거운 작업 몰림 앞으로)",
    "home_first": true,
-   "home_why": "12/25 10:5x 서버 작은 자리 밀림(49개) — 키·서버 풀이 필요 없는 가벼운 작업은 집 PC 먼저(석스님 \"켜져있는 컴 우선\")"
+   "home_why": "12/25 10:5x 서버 작은 자리 밀림(49개) — 키·서버 풀이 필요 없는 가벼운 작업은 집 PC 먼저(석스님 \"켜져있는 컴 우선\")",
+   "own_clone": "late",
+   "own_clone_why": "12/25 큰 자리 진단: 11:3x부터 10시간 공용 사본 잠금(허브·장부 main)을 작은 자리 작업이 늘 쥐어 차례가 와도 못 잡음 — 제 사본 late"
   },
   {
    "name": "tg-getfeed-pdf",
@@ -14352,7 +14357,9 @@
    "note": "B 일감 20261210-1625(차트신호 그림자): 신호 6개가 켜진 종목만 core/data/chart_sig/<미국장 날짜>.json에 남김(화면 순위 그대로, 토큰 0). 풀이 묵으면 그날 건너뜀, 같은 날 파일이 있으면 고치지 않음 — 07:50은 06:50이 못 했을 때만. 공식 core/factors/chart_signals.json",
    "settle": {
     "skip": "장중·발표형·파생 — 굳는 시각 점검 밖(core/data/SETTLE.md 2절)"
-   }
+   },
+   "own_clone": "late",
+   "own_clone_why": "12/25 큰 자리 진단: 11:3x부터 10시간 공용 사본 잠금(허브·장부 main)을 작은 자리 작업이 늘 쥐어 차례가 와도 못 잡음 — 제 사본 late"
   },
   {
    "name": "chart-sig-review",
@@ -15998,7 +16005,8 @@
    "checkouts": [
     {
      "repo": "news-data",
-     "link": "{tmp}/nd"
+     "link": "{tmp}/nd",
+     "own": "late"
     }
    ],
    "commit": [
@@ -16016,7 +16024,9 @@
    "mem_src": "추정(PDF 한 개씩 메모리에서 읽음)",
    "need_1201": "아니오",
    "where_why": "드라이브(rclone)·news-data 쓰기·네이버 블로그·리포트 PDF 받기",
-   "note": "12/17 석스님 \"이그전 자료 잘 받아와야 함~ 이거 자료 정리 잘 해줘~ 링크 잘 안열리면 피클 시켜\": 07:55·18:55 = 이그전 서재 갱신(블로그 새 글·링크) + 못 연 링크를 드라이브 AI/원장 보관/뉴스/이그전 링크/req_*.json으로 → 피클 예약 08:10·19:10이 열어 res_*.json → 08:45·19:45 합침(by: pickle). 규칙 core/egzion/README.md · 12/19 석스님 10:07 \"그래 그것도 붙여\" — 결과 줍기 빠르게(B): 답(res_*.json) 합치기는 egzion-res가 4분마다, 이 작업은 고정 시각 그대로(서재 갱신·새로 맡기기)"
+   "note": "12/17 석스님 \"이그전 자료 잘 받아와야 함~ 이거 자료 정리 잘 해줘~ 링크 잘 안열리면 피클 시켜\": 07:55·18:55 = 이그전 서재 갱신(블로그 새 글·링크) + 못 연 링크를 드라이브 AI/원장 보관/뉴스/이그전 링크/req_*.json으로 → 피클 예약 08:10·19:10이 열어 res_*.json → 08:45·19:45 합침(by: pickle). 규칙 core/egzion/README.md · 12/19 석스님 10:07 \"그래 그것도 붙여\" — 결과 줍기 빠르게(B): 답(res_*.json) 합치기는 egzion-res가 4분마다, 이 작업은 고정 시각 그대로(서재 갱신·새로 맡기기)",
+   "own_clone": "late",
+   "own_clone_why": "12/25 큰 자리 진단: 11:3x부터 10시간 공용 사본 잠금(허브·장부 main)을 작은 자리 작업이 늘 쥐어 차례가 와도 못 잡음 — 제 사본 late"
   },
   {
    "name": "egzion-res",
