@@ -398,6 +398,7 @@ def quiet(x):
     out['changes'] = []
     for y in x['changes'] if isinstance(x.get('changes'), list) else []:
         if isinstance(y, dict):
+            y = pure(y)
             kind = y['kind'] if y.get('kind') in KINDS else '새 소식'
             line = f"다시 보는 이유: {kind}" + (f", {y['t']}" if y.get('t') else '') if y.get('result') == '보는 중' else '추천을 다시 보는 동안 설명을 잠시 거두었습니다.'
             out['changes'].append({**pick('changes', y), 'moves': each('moves', y.get('moves')), 'kind': kind, 'cause': {'line': line, 'num': '', 'src': ''}, 'means': '', 'why': '', 'split': []})
@@ -903,7 +904,10 @@ def sync(L, hub, now=None, dry=False):
                 bad = errors(j, day=day, **check_for(L, hub, a, P, log, t, sp, day))
             if not bad and meet:
                 seen = next((m.get('own') or {} for m in opened if m.get('key') == meet), {}).get(a)
-                own = seen if isinstance(seen, dict) else own
+                if isinstance(seen, dict):      # {}는 가진 것이 없던 것
+                    own = seen
+                else:
+                    bad = ['회의를 연 때의 보유를 읽지 못해, 회의 도중에 사고파신 것을 알 수 없어 기록하지 않음']
             if not bad:
                 c = {k: v for k, v in (j.get('cause') or {'kind': '첫 추천', 'line': str(j.get('changed') or j.get('headline') or '')}).items() if k != 'meet'}
                 r = {'n': len(log) + 1, 'id': f"{a}-{os.path.basename(jid)[:-5]}", 'account': a, 'logged': t.isoformat(timespec='seconds'), 'cut': D.ts_of(cut or t).isoformat(timespec='seconds'), 'jid': jid, 'jsha': digest(j),
@@ -1678,7 +1682,7 @@ def shown_before(L, now):
             if x['rec']['stop'] is False:
                 out[a] = (x['rec']['id'], D.ts_of(x['rec']['since']))
         except (KeyError, TypeError, ValueError):
-            pass
+            y = pure(y)
     return out
 
 

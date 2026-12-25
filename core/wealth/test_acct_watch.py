@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """acct_watch.py 시험 — 가짜 장부·가짜 허브로 신호부터 추천 반영까지. python3 core/wealth/test_acct_watch.py"""
-import copy, datetime as dt, glob, json, os, sys, tempfile
+import copy, datetime as dt, glob, json, os, shutil, sys, tempfile
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
@@ -232,6 +232,21 @@ with open(H + '/core/wealth/acct_gate.json', 'w') as f:
     json.dump({'open': True, 'paused': True}, f)
 W.tick(L, H, at(12, 16, 6))
 ok('멈춤 칸이 켜지면 반영도 멈춤', len(A.lines(L, 'log.jsonl')) == 1)
+for name_, was_, now_ in (('더 샀으면', {'AAA': 10}, 15), ('없던 것을 샀으면', {}, 5), ('회의를 연 때를 못 읽었으면', None, 5)):
+    Lc = tempfile.mkdtemp() + '/L'
+    shutil.copytree(L, Lc)
+    ask_ = W.p(Lc, 'meet', fin['meet'], 'ask.json')
+    B.write(ask_, {**B.load(ask_), 'own': {'a1': was_}})
+    B.write(Lc + '/wealth/db/holdings.json', {'accounts': {k_: {'holdings': [{'ticker': 'AAA', 'qty': now_, 'avg': 10, 'cur': 'USD'}], 'cash': {'KRW': 1000}} for k_ in ('a1', 'a2')}})
+    A.sync(Lc, H, at(12, 16, 10))
+    n_, held_ = len(A.lines(Lc, 'log.jsonl')), B.load(W.p(Lc, 'held.json')) or {}
+    if was_ is None:
+        ok(name_ + ' 기록하지 않음', n_ == 1 and '회의를 연 때의 보유' in str(held_['a1']['why']), held_)
+        continue
+    ok(name_ + ' 회의를 연 때의 수량으로 적음', n_ == 2 and A.lines(Lc, 'log.jsonl')[1]['own'] == was_, held_)
+    scan(Lc, H, at(12, 16, 12))
+    it_ = B.load(W.p(Lc, 'queue.json'))['items']
+    ok(name_ + ' 새 추천에서도 변화가 섬', [k_ for k_ in ('hold', 'share') if it_.get(f'a1|{k_}', {}).get('state') == '대기'] == ['share'], it_)
 B.write(H + '/core/wealth/acct_gate.json', {'open': True, 'paused': False})
 W.tick(L, H, at(12, 16, 10))
 log = A.lines(L, 'log.jsonl')
