@@ -1,12 +1,13 @@
 {
  "device": "home-desktop-knu9eat",
- "at": "2026-12-26T07:15:02+09:00",
+ "at": "2026-12-26T07:21:26+09:00",
  "kind": "집 PC",
  "rank": 1,
  "public_only": false,
  "slots": 8,
  "busy": [
-  "criteria-shadow"
+  "criteria-ledger",
+  "radar-yf"
  ],
  "paused": false,
  "secrets": [
@@ -18,5 +19,5 @@
  "runner": true,
  "pool_ok": false,
  "pool_at": "2026-12-26T05:52:42+09:00",
- "pool_why": "서버 묶음이 82분 묵음"
+ "pool_why": "서버 묶음이 89분 묵음"
 }
