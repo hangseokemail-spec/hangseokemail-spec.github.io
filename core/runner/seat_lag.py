@@ -1,0 +1,124 @@
+#!/usr/bin/env python3
+"""자리 밀림 감시(12/25, 신선도 스레드) — 돌아야 할 작업이 자리를 못 잡고 오래 기다리면 몇 분 안에 알린다.
+
+계기: 12/25 09:22~10:01 작은 자리(light) 작업이 40분 가까이 돌지 않았다(finance-map·약정 감시·share-news·후보 찾기).
+서버는 살아 있었고 다른 작업은 돌아서, 노선도 스레드가 먼저 알아챘다. 상태 파일에는 그 기다림이 다 적혀 있다:
+  - state/state-<줄>.json 의 jobs.<이름>.pending.at  (감시·뒤잇기·밀린 정시 칸이 기다리기 시작한 때)
+  - state/queue/<이름>                               (깨움·줄 세움 파일, 파일 시각)
+미룸(not_before가 앞날 — 밤 미룸·게임 시간)은 일부러 기다리는 것이라 세지 않는다.
+
+    python3 core/runner/seat_lag.py run --state /srv/seoks/state --hub . [--warn 30] [--alarm 45]
+결과: core/ops/seat_lag.json(늘), 크게 밀리면 core/signal/hq/inbox/<시각>-자리밀림.md(2시간에 한 장).
+끝 코드는 늘 0 — 감시가 실패로 다시 돌며 자리를 더 잡지 않게.
+"""
+import argparse
+import datetime as dt
+import glob
+import json
+import os
+import sys
+
+KST = dt.timezone(dt.timedelta(hours=9))
+
+
+def now():
+    return dt.datetime.now(KST)
+
+
+def when(s):
+    try:
+        t = dt.datetime.fromisoformat(s)
+    except (TypeError, ValueError):
+        return None
+    return t if t.tzinfo else t.replace(tzinfo=KST)
+
+
+def scan(state, t):
+    """기다리는 작업 목록 [{job, why, since, min}]."""
+    out = {}
+    for p in sorted(glob.glob(os.path.join(state, 'state-*.json'))):
+        try:
+            with open(p, encoding='utf-8') as f:
+                st = json.load(f)
+        except (OSError, ValueError):
+            continue
+        for name, js in (st.get('jobs') or {}).items():
+            pd = js.get('pending') or {}
+            at = when(pd.get('at'))
+            nb = when(pd.get('not_before'))
+            if not at or (nb and nb > t):
+                continue
+            # 기다리는 동안 한 번이라도 시작했으면 그 뒤부터 잰다
+            ls = when(js.get('last_start'))
+            since = max(at, ls) if ls and ls > at else at
+            out[name] = {'job': name, 'why': pd.get('why') or 'pending', 'since': since.isoformat(timespec='minutes'),
+                         'min': int((t - since).total_seconds() // 60)}
+    qd = os.path.join(state, 'queue')
+    for p in sorted(glob.glob(os.path.join(qd, '*'))):
+        name = os.path.basename(p)
+        try:
+            since = dt.datetime.fromtimestamp(os.path.getmtime(p), KST)
+        except OSError:
+            continue
+        m = int((t - since).total_seconds() // 60)
+        if name not in out or out[name]['min'] < m:
+            out[name] = {'job': name, 'why': 'queue', 'since': since.isoformat(timespec='minutes'), 'min': m}
+    return sorted(out.values(), key=lambda r: -r['min'])
+
+
+def run(state, hub, warn, alarm):
+    t = now()
+    rows = scan(state, t)
+    late = [r for r in rows if r['min'] >= warn]
+    worst = late[0]['min'] if late else 0
+    level = '고장' if (worst >= alarm or len(late) >= 3) else ('늦음' if late else '정상')
+    ops = os.path.join(hub, 'core/ops')
+    os.makedirs(ops, exist_ok=True)
+    jp = os.path.join(ops, 'seat_lag.json')
+    try:
+        with open(jp, encoding='utf-8') as f:
+            old = json.load(f)
+    except (OSError, ValueError):
+        old = {}
+    res = {'at': t.isoformat(timespec='minutes'), 'state': level, 'warn_min': warn, 'alarm_min': alarm,
+           'waiting': len(rows), 'late': late[:20], 'letter_at': old.get('letter_at')}
+    letter = None
+    la = when(old.get('letter_at'))
+    if level == '고장' and (not la or (t - la).total_seconds() > 7200):
+        letter = os.path.join(hub, f"core/signal/hq/inbox/{t:%Y%m%d-%H%M}-자리밀림.md")
+        os.makedirs(os.path.dirname(letter), exist_ok=True)
+        body = ['# 서버 자리 밀림', '', '보낸 곳: 서버 seat-lag · 받는 곳: hq · 급함: 즉시', '',
+                f'돌아야 할 작업 {len(late)}개가 {warn}분 넘게 자리를 못 잡았습니다(가장 긴 것 {worst}분). 서버는 살아 있고 차례만 밀린 상태입니다.', '']
+        body += [f"- {r['job']}: {r['why']} · {r['since'][11:16]}부터 {r['min']}분" for r in late[:12]]
+        body += ['', '대안: 먼저 core/runner/kick/log-tail.txt로 지금 도는 작업·잠금을 보고, 오래 쥔 작업이 있으면 그 작업을 제 사본(own_clone)·큰 자리로 옮기거나 간격을 늘립니다.',
+                 '급한 작업이면 jobs.json에 starve_min을 붙여 먼저 돌게 합니다(순서는 신선도 스레드 한곳에서 바꿈).']
+        with open(letter, 'w', encoding='utf-8') as f:
+            f.write('\n'.join(body) + '\n')
+        res['letter_at'] = t.isoformat(timespec='minutes')
+    with open(jp, 'w', encoding='utf-8') as f:
+        json.dump(res, f, ensure_ascii=False, indent=1)
+        f.write('\n')
+    print(f"자리 밀림: {level} · 기다림 {len(rows)} · {warn}분 넘음 {len(late)} · 가장 긴 것 {worst}분" + (f" · 편지 {letter}" if letter else ''))
+    for r in late[:8]:
+        print(f"  {r['job']} {r['why']} {r['min']}분")
+    return res
+
+
+def main(argv=None):
+    ap = argparse.ArgumentParser()
+    sub = ap.add_subparsers(dest='cmd', required=True)
+    r = sub.add_parser('run')
+    r.add_argument('--state', required=True)
+    r.add_argument('--hub', default='.')
+    r.add_argument('--warn', type=int, default=30)
+    r.add_argument('--alarm', type=int, default=45)
+    a = ap.parse_args(argv)
+    try:
+        run(a.state, a.hub, a.warn, a.alarm)
+    except Exception as e:   # 감시가 넘어져 자리를 다시 잡지 않게
+        print('자리 밀림 감시 실패', type(e).__name__, e)
+    return 0
+
+
+if __name__ == '__main__':
+    sys.exit(main())

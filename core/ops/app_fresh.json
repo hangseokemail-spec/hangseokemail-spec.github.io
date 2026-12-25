@@ -1,51 +1,84 @@
 {
  "_설명": "금융 앱 종가 마감 지킴이 — core/tools/app_fresh.py",
- "day": "2026-12-24",
- "at": "2026-12-24T11:55+09:00",
- "expected": "2026-12-23",
+ "day": "2026-12-25",
+ "at": "2026-12-25T11:54+09:00",
+ "expected": "2026-12-24",
  "pool": {
-  "asof": "2026-12-23",
-  "at": "2026-12-24T09:54:04+09:00"
+  "asof": "2026-12-24",
+  "at": "2026-12-25T07:43:07+09:00"
  },
  "apps": [
   {
+   "app": "시세 풀(브리프)",
+   "job": "prices-daily",
+   "got": "2026-12-24",
+   "ok": true
+  },
+  {
+   "app": "석스 브리프",
+   "job": "brief-lock",
+   "got": "2026-12-24",
+   "ok": true
+  },
+  {
    "app": "Stock 시세",
    "job": "stock-data",
-   "got": "2026-12-23",
+   "got": "2026-12-24",
    "ok": true
   },
   {
    "app": "시장국면",
    "job": "regime-daily",
-   "got": "2026-12-23",
+   "got": "2026-12-24",
    "ok": true
   },
   {
    "app": "차트 시그널",
    "job": "chart-daily",
-   "got": "2026-12-23",
+   "got": "2026-12-24",
    "ok": true
   },
   {
    "app": "타점",
    "job": "ta-build",
-   "got": "2026-12-23",
+   "got": "2026-12-24",
    "ok": true
   },
   {
    "app": "펀더멘털 저울",
    "job": "fund-daily",
-   "got": "2026-12-23",
+   "got": "2026-12-24",
    "ok": true
   },
   {
    "app": "석스 콜",
    "job": "pb-board",
-   "got": "2026-12-23",
+   "got": "2026-12-24",
+   "ok": true
+  },
+  {
+   "app": "석스 콜 더 보기",
+   "job": "pb-board",
+   "got": "2026-12-24",
+   "ok": true
+  },
+  {
+   "app": "석스 콜 미래 그림",
+   "job": "pb-board",
+   "got": "2026-12-24",
    "ok": true
   }
  ],
  "late": [],
- "line": "모두 2026-12-23 종가",
- "mem": {}
+ "line": "모두 2026-12-24 종가",
+ "mem": {
+  "stock-data": {
+   "queued": 0,
+   "b": false
+  },
+  "chart-daily": {
+   "queued": 1,
+   "b": false
+  }
+ }
 }

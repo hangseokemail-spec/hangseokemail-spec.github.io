@@ -1,483 +1,458 @@
 {
  "about": "신호줄 감시(서버 signal-watch) 편지 상태 — core/signal/README.md",
- "updated": "2026-12-24T20:23:48+09:00",
+ "updated": "2026-12-25T17:50:35+09:00",
  "letters": {
-  "core/signal/hq/inbox/20261223-0845-아침점검.md": {
-   "app": "hq",
-   "status": "fired",
-   "at": "2026-12-23T08:56:11+09:00",
-   "note": "Actions 예비 신호선이 먼저 깨움"
+  "core/signal/game/inbox/20261225-1309-a-takeover-구구탑-3D-문제-합침과-디자인팀.md": {
+   "app": "game",
+   "status": "no-route",
+   "at": "2026-12-25T13:23:34+09:00"
   },
-  "core/signal/hq/inbox/20261223-0425-b-결과.md": {
-   "app": "hq",
-   "status": "fired",
-   "at": "2026-12-23T08:56:11+09:00",
-   "url": "https://claude.ai/code/cse_01VsSCNswe5d1s6KAqYLGijt"
-  },
-  "core/b/inbox/20261223-0854-b-디자인연구-C3.md": {
+  "core/b/inbox/20261225-1320-금융-큰그림-1.md": {
    "app": "b",
    "status": "fired",
-   "at": "2026-12-23T08:56:11+09:00",
-   "url": "https://claude.ai/code/cse_01AmPJk4pqcDz1u8RgLMcRwp"
+   "at": "2026-12-25T13:23:34+09:00",
+   "url": "https://claude.ai/code/cse_01AmPJk7oPdD1R4WMdZeSVHr"
   },
-  "core/b/inbox/20270122-0930-금융로직-갈아끼우기.md": {
+  "core/b/inbox/20261225-1320-금융-큰그림-2.md": {
    "app": "b",
    "status": "deferred",
-   "at": "2026-12-23T08:56:11+09:00",
-   "not_before": "2027-01-22T09:30:00+09:00",
-   "note": "일감 '할 때'"
+   "at": "2026-12-25T13:23:34+09:00",
+   "not_before": "2026-12-25T13:24:34+09:00",
+   "note": "1분 간격"
   },
-  "core/signal/hq/inbox/20261223-0857-b-결과.md": {
-   "app": "hq",
+  "core/b/inbox/20261225-1320-금융-큰그림-3.md": {
+   "app": "b",
    "status": "deferred",
-   "at": "2026-12-23T08:58:12+09:00",
-   "not_before": "2026-12-23T09:01:11+09:00",
-   "note": "5분 간격"
+   "at": "2026-12-25T13:23:34+09:00",
+   "not_before": "2026-12-25T13:24:34+09:00",
+   "note": "1분 간격"
   },
-  "core/signal/hq/inbox/20261223-0858-b-결과.md": {
-   "app": "hq",
-   "status": "fired",
-   "at": "2026-12-23T09:02:38+09:00",
-   "url": "https://claude.ai/code/cse_01VsSCNtAzWYbjDzge43U6Lq"
-  },
-  "core/signal/hq/inbox/20261223-1020-finance-apps-해석실-deep-빠졌으면-A가-쓰기.md": {
-   "app": "hq",
-   "status": "fired",
-   "at": "2026-12-23T09:09:06+09:00",
-   "url": "https://claude.ai/code/cse_01VsSCNsuwQ8R5Z49yqdgnAo"
-  },
-  "core/signal/hq/inbox/20261223-2220-finance-apps-해석실-claim-빠졌으면-A가-쓰기.md": {
-   "app": "hq",
-   "status": "fired",
-   "at": "2026-12-23T09:14:10+09:00",
-   "again": "2026-12-23T23:01:48+09:00",
-   "url": "https://claude.ai/code/cse_01VsSCNtUhst9r5bAqssUncw"
-  },
-  "core/signal/hq/inbox/20261223-0909-b-결과.md": {
-   "app": "hq",
-   "status": "fired",
-   "at": "2026-12-23T09:14:10+09:00",
-   "note": "Actions 예비 신호선이 먼저 깨움"
-  },
-  "core/b/inbox/20261223-0913-wealth-글맞춤-2026-12-23-6f0c26.md": {
+  "core/b/inbox/20261225-1320-금융-큰그림-4.md": {
    "app": "b",
-   "status": "fired",
-   "at": "2026-12-23T09:14:10+09:00",
-   "url": "https://claude.ai/code/cse_01AmPJk9HHwVsF3YemapU93P"
-  },
-  "core/signal/hq/inbox/20261223-0922-b-결과.md": {
-   "app": "hq",
-   "status": "fired",
-   "at": "2026-12-23T09:19:18+09:00",
-   "url": "https://claude.ai/code/cse_01VsSCNwWuuVRCwXDxhLsrM5"
-  },
-  "core/signal/hq/inbox/20261223-0919-b-결과.md": {
-   "app": "hq",
    "status": "deferred",
-   "at": "2026-12-23T09:20:46+09:00",
-   "not_before": "2026-12-23T09:24:18+09:00",
-   "note": "5분 간격"
+   "at": "2026-12-25T13:23:34+09:00",
+   "not_before": "2026-12-25T13:24:34+09:00",
+   "note": "1분 간격"
   },
-  "core/signal/hq/inbox/20261223-0920-금융-화면-브리프-2026-12-23.md": {
-   "app": "hq",
-   "status": "fired",
-   "at": "2026-12-23T09:26:42+09:00",
-   "url": "https://claude.ai/code/cse_01VsSCNvQMypSpi44MrEccmi"
-  },
-  "core/b/inbox/20261223-app-fresh-chart-daily.md": {
+  "core/b/inbox/20261225-1320-금융-큰그림-5.md": {
    "app": "b",
-   "status": "fired",
-   "at": "2026-12-23T09:28:17+09:00",
-   "url": "https://claude.ai/code/cse_01AmPJk8M6rJMTYrL6npAGvz"
-  },
-  "core/b/inbox/20261223-0930-해석실-deep-20261223.md": {
-   "app": "b",
-   "status": "fired",
-   "at": "2026-12-23T09:36:27+09:00",
-   "url": "https://claude.ai/code/cse_01AmPJk4sLuwyeQQ56o9SfVL"
-  },
-  "core/signal/hq/inbox/20261223-2330-finance-apps-해석실-night-빠졌으면-A가-쓰기.md": {
-   "app": "hq",
-   "status": "fired",
-   "at": "2026-12-23T09:36:27+09:00",
-   "again": "2026-12-24T00:00:19+09:00",
-   "url": "https://claude.ai/code/cse_01VsSCNta9YCUgectTqWc8zx"
-  },
-  "core/signal/hq/inbox/20261223-0933-a-takeover-앨범-디스크-회신.md": {
-   "app": "hq",
-   "status": "fired",
-   "at": "2026-12-23T09:36:27+09:00",
-   "again": "2026-12-23T15:38:08+09:00"
-  },
-  "core/b/inbox/20261223-0940-b-디자인연구-E3F3.md": {
-   "app": "b",
-   "status": "fired",
-   "at": "2026-12-23T09:42:18+09:00",
-   "url": "https://claude.ai/code/cse_01AmPJk8sLmjniy3Yhu7K18R"
-  },
-  "core/signal/hq/inbox/20261223-0942-b-결과-해석실깊이판.md": {
-   "app": "hq",
-   "status": "fired",
-   "at": "2026-12-23T09:43:58+09:00",
-   "url": "https://claude.ai/code/cse_01VsSCNwFfsx1cCR2eeh7b8K"
-  },
-  "core/b/inbox/20261223-app-fresh-ta-build.md": {
-   "app": "b",
-   "status": "fired",
-   "at": "2026-12-23T09:45:55+09:00",
-   "url": "https://claude.ai/code/cse_01AmPJk7H4yqGmmiow6BSbuW"
-  },
-  "core/signal/hq/inbox/20261223-0950-b-결과.md": {
-   "app": "hq",
-   "status": "fired",
-   "at": "2026-12-23T09:52:28+09:00",
-   "url": "https://claude.ai/code/cse_01VsSCNt6RBPbECPj31eMov7"
-  },
-  "core/b/inbox/20261223-0950-자산관리사-의견갈림-화면확인.md": {
-   "app": "b",
-   "status": "fired",
-   "at": "2026-12-23T09:52:28+09:00",
-   "url": "https://claude.ai/code/cse_01AmPJk8pGyXL1NAzo7x7kjF"
-  },
-  "core/signal/hq/inbox/20261223-0953-b-결과-타점지연.md": {
-   "app": "hq",
-   "status": "fired",
-   "at": "2026-12-23T10:02:54+09:00",
-   "note": "Actions 예비 신호선이 먼저 깨움"
-  },
-  "core/signal/hq/inbox/20261223-0859-b-K팀색-결과.md": {
-   "app": "hq",
-   "status": "fired",
-   "at": "2026-12-23T10:02:54+09:00",
-   "url": "https://claude.ai/code/cse_01VsSCNwM9Y56uuQHVgeKnc3"
-  },
-  "core/signal/hq/inbox/20261223-0928-b-결과.md": {
-   "app": "hq",
    "status": "deferred",
-   "at": "2026-12-23T10:02:54+09:00",
-   "not_before": "2026-12-23T10:07:54+09:00",
-   "note": "5분 간격"
+   "at": "2026-12-25T13:23:34+09:00",
+   "not_before": "2026-12-25T13:24:34+09:00",
+   "note": "1분 간격"
   },
-  "core/signal/hq/inbox/20261223-0935-a-takeover-명화탐정-v1.9.1-서버올리기.md": {
-   "app": "hq",
+  "core/b/inbox/20261225-1320-금융-큰그림-6.md": {
+   "app": "b",
    "status": "deferred",
-   "at": "2026-12-23T10:02:54+09:00",
-   "not_before": "2026-12-23T10:07:54+09:00",
-   "note": "5분 간격"
+   "at": "2026-12-25T13:23:34+09:00",
+   "not_before": "2026-12-25T13:24:34+09:00",
+   "note": "1분 간격"
   },
-  "core/b/inbox/20261223-1005-b-디자인연구-L1.md": {
+  "core/b/inbox/20261225-1323-먼저-본-변화-찾기-2026-12-25.md": {
    "app": "b",
-   "status": "fired",
-   "at": "2026-12-23T10:06:16+09:00",
-   "url": "https://claude.ai/code/cse_01AmPJk9Brko1HeZHU6fRyHu"
+   "status": "deferred",
+   "at": "2026-12-25T13:23:34+09:00",
+   "not_before": "2026-12-25T13:24:34+09:00",
+   "note": "1분 간격"
   },
-  "core/b/inbox/20261223-1125-b-디자인연구-L2.md": {
+  "core/b/inbox/20261225-1325-금융-침투율-가.md": {
    "app": "b",
-   "status": "fired",
-   "at": "2026-12-23T11:25:28+09:00",
-   "url": "https://claude.ai/code/cse_01AmPJk5xw3paBV4VP1JUYKB"
+   "status": "deferred",
+   "at": "2026-12-25T13:23:34+09:00",
+   "not_before": "2026-12-25T13:24:34+09:00",
+   "note": "1분 간격"
   },
-  "core/signal/hq/inbox/20261223-1040-b-결과.md": {
-   "app": "hq",
-   "status": "fired",
-   "at": "2026-12-23T12:13:36+09:00",
-   "url": "https://claude.ai/code/cse_01VsSCNvev6PgkWJf6d7KbYM"
+  "core/b/inbox/20261225-1325-금융-침투율-나.md": {
+   "app": "b",
+   "status": "deferred",
+   "at": "2026-12-25T13:23:34+09:00",
+   "not_before": "2026-12-25T13:24:34+09:00",
+   "note": "1분 간격"
   },
-  "core/signal/hq/inbox/20261223-1236-b-결과.md": {
-   "app": "hq",
-   "status": "fired",
-   "at": "2026-12-23T12:22:07+09:00",
-   "url": "https://claude.ai/code/cse_01VsSCNxERkg2PyXHUZNZAsJ"
+  "core/b/inbox/20261225-1325-금융-침투율-다.md": {
+   "app": "b",
+   "status": "deferred",
+   "at": "2026-12-25T13:23:34+09:00",
+   "not_before": "2026-12-25T13:24:34+09:00",
+   "note": "1분 간격"
   },
-  "core/signal/a-takeover/inbox/20261223-1300-텔레그램-받기-뿌리고침.md": {
+  "core/signal/a-takeover/inbox/20261225-1325-game-구구탑-3D-새-몸-넷.md": {
    "app": "a-takeover",
    "status": "no-route",
-   "at": "2026-12-23T12:28:38+09:00"
+   "at": "2026-12-25T13:44:23+09:00"
   },
-  "core/signal/a-takeover/inbox/20261223-1301-브리프-종목화면-적용과-아침고침.md": {
-   "app": "a-takeover",
-   "status": "no-route",
-   "at": "2026-12-23T12:28:38+09:00"
-  },
-  "core/signal/a-takeover/inbox/20261223-1302-자산관리사-모아보기-판단.md": {
-   "app": "a-takeover",
-   "status": "no-route",
-   "at": "2026-12-23T12:28:38+09:00"
-  },
-  "core/signal/a-takeover/inbox/20261223-1348-b-결과-남은PR.md": {
-   "app": "a-takeover",
-   "status": "no-route",
-   "at": "2026-12-23T13:59:14+09:00"
-  },
-  "core/b/inbox/20261223-1255-금융-새기준찾기.md": {
-   "app": "b",
-   "status": "fired",
-   "at": "2026-12-23T13:59:14+09:00",
-   "url": "https://claude.ai/code/cse_01AmPJk6JNatuf2eLfYDvajQ"
-  },
-  "core/b/inbox/20261223-1310-b-디자인연구-L3.md": {
-   "app": "b",
-   "status": "fired",
-   "at": "2026-12-23T13:59:14+09:00",
-   "note": "Actions 예비 신호선이 먼저 깨움"
-  },
-  "core/signal/hq/inbox/20261223-1458-서버-디스크-91.md": {
-   "app": "hq",
-   "status": "fired",
-   "at": "2026-12-23T14:59:41+09:00",
-   "url": "https://claude.ai/code/cse_01VsSCNtbdqV3NeRBJBsVedJ"
-  },
-  "core/signal/hq/inbox/20261223-0740-지수차집합.md": {
-   "app": "hq",
-   "status": "fired",
-   "at": "2026-12-23T15:25:55+09:00",
-   "again": "2026-12-23T15:25:55+09:00"
-  },
-  "core/signal/hq/inbox/20261223-1127-b-결과.md": {
-   "app": "hq",
-   "status": "fired",
-   "at": "2026-12-23T17:39:16+09:00",
-   "url": "https://claude.ai/code/cse_01VsSCNuKRJf5Zcw7rNf5zUx"
-  },
-  "core/signal/hq/inbox/20261223-1238-b-결과.md": {
-   "app": "hq",
-   "status": "deferred",
-   "at": "2026-12-23T17:39:16+09:00",
-   "not_before": "2026-12-23T17:44:16+09:00",
-   "note": "5분 간격"
-  },
-  "core/signal/hq/inbox/20261223-1422-b-결과.md": {
-   "app": "hq",
-   "status": "deferred",
-   "at": "2026-12-23T17:41:09+09:00",
-   "not_before": "2026-12-23T17:44:16+09:00",
-   "note": "5분 간격"
-  },
-  "core/signal/hq/inbox/20261223-1800-a-takeover-텔레그램-서버코드-결과.md": {
-   "app": "hq",
-   "status": "fired",
-   "at": "2026-12-23T17:51:13+09:00",
-   "again": "2026-12-23T23:21:50+09:00"
-  },
-  "core/b/inbox/20261223-1755-b-디자인연구-마지막정리.md": {
-   "app": "b",
-   "status": "fired",
-   "at": "2026-12-23T18:05:20+09:00",
-   "url": "https://claude.ai/code/cse_01AmPJk95FPqubkMcc5wFwCy"
-  },
-  "core/b/inbox/20261223-2130-해석실-claim-20261223.md": {
-   "app": "b",
-   "status": "fired",
-   "at": "2026-12-23T21:38:57+09:00",
-   "note": "Actions 예비 신호선이 먼저 깨움"
-  },
-  "core/b/inbox/20261223-2145-모아보기-판단요청.md": {
-   "app": "b",
-   "status": "fired",
-   "at": "2026-12-23T21:38:57+09:00",
-   "url": "https://claude.ai/code/cse_01AmPJk7SqbyEmaFXjrY2aBU"
-  },
-  "core/b/inbox/20261223-2146-서버점검-멈춘작업-시세풀-ETF원천.md": {
-   "app": "b",
-   "status": "fired",
-   "at": "2026-12-23T21:43:16+09:00",
-   "url": "https://claude.ai/code/cse_01AmPJk7bAf3QTVyb4AumgoS"
-  },
-  "core/b/inbox/20261223-2240-해석실-night-20261223.md": {
-   "app": "b",
-   "status": "fired",
-   "at": "2026-12-23T22:47:53+09:00",
-   "url": "https://claude.ai/code/cse_01AmPJk7KwschLABDWkxxREK"
-  },
-  "core/b/inbox/20261224-0422-a-takeover-안전망.md": {
-   "app": "b",
-   "status": "fired",
-   "at": "2026-12-24T04:29:26+09:00",
-   "note": "Actions 예비 신호선이 먼저 깨움"
-  },
-  "core/b/inbox/20261224-0810-A한도-fin-etf.md": {
-   "app": "b",
-   "status": "fired",
-   "at": "2026-12-24T08:30:22+09:00",
-   "url": "https://claude.ai/code/cse_01AmPJk5trUZ1AkLgPz2dWHq"
-  },
-  "core/signal/hq/inbox/20261224-0731-b-결과.md": {
-   "app": "hq",
-   "status": "fired",
-   "at": "2026-12-24T08:47:19+09:00",
-   "url": "https://claude.ai/code/cse_01VsSCNwmCe5yqv5QmVDKaED"
-  },
-  "core/signal/hq/inbox/20261224-0837-b-결과.md": {
-   "app": "hq",
-   "status": "deferred",
-   "at": "2026-12-24T08:47:19+09:00",
-   "not_before": "2026-12-24T08:52:19+09:00",
-   "note": "5분 간격"
-  },
-  "core/signal/hq/inbox/20261224-0825-공개보류-brief-2026-12-24-d95a16a5.md": {
-   "app": "hq",
-   "status": "fired",
-   "at": "2026-12-24T08:52:52+09:00",
-   "url": "https://claude.ai/code/cse_01VsSCNuYMfS6XkcQNvFc3BC"
-  },
-  "core/signal/hq/inbox/20261224-0832-감시-안돔-brain-recall.md": {
-   "app": "hq",
-   "status": "deferred",
-   "at": "2026-12-24T08:52:52+09:00",
-   "not_before": "2026-12-24T08:57:52+09:00",
-   "note": "5분 간격"
-  },
-  "core/signal/a-takeover/inbox/20261224-0955-자산관리사-협의체확인-첫몫.md": {
-   "app": "a-takeover",
-   "status": "no-route",
-   "at": "2026-12-24T09:16:34+09:00"
-  },
-  "core/b/inbox/20261224-0835-A한도-fin-brief.md": {
-   "app": "b",
-   "status": "fired",
-   "at": "2026-12-24T09:47:20+09:00",
-   "note": "Actions 예비 신호선이 먼저 깨움"
-  },
-  "core/b/inbox/20261224-0850-A한도-fin-flow.md": {
-   "app": "b",
-   "status": "fired",
-   "at": "2026-12-24T09:47:20+09:00",
-   "note": "Actions 예비 신호선이 먼저 깨움"
-  },
-  "core/signal/hq/inbox/20261224-0956-b-결과.md": {
-   "app": "hq",
-   "status": "fired",
-   "at": "2026-12-24T09:58:11+09:00",
-   "url": "https://claude.ai/code/cse_01VsSCNvSRWDHod3DwArUWUp"
-  },
-  "core/signal/finance/inbox/20261224-1001-hq-시장폭-아침순서.md": {
-   "app": "finance",
-   "status": "no-route",
-   "at": "2026-12-24T10:09:04+09:00"
-  },
-  "core/signal/finance/inbox/20261224-1042-criteria-소네트5.6-점검-고칠안.md": {
-   "app": "finance",
-   "status": "no-route",
-   "at": "2026-12-24T10:42:41+09:00"
-  },
-  "core/signal/hq/inbox/20261224-1042-criteria-새모델점검-소네트5.6.md": {
-   "app": "hq",
-   "status": "fired",
-   "at": "2026-12-24T10:42:41+09:00",
-   "url": "https://claude.ai/code/cse_01VsSCNwB35if3ZqeVY28sXa"
-  },
-  "core/signal/a-takeover/inbox/20261224-1109-game-게임-소리-손맛-조사-B몫.md": {
-   "app": "a-takeover",
-   "status": "no-route",
-   "at": "2026-12-24T11:10:31+09:00"
-  },
-  "core/b/inbox/20261224-1211-a-takeover-안전망.md": {
-   "app": "b",
-   "status": "fired",
-   "at": "2026-12-24T12:23:25+09:00",
-   "url": "https://claude.ai/code/cse_01AmPJk58zzdrn9o9ynACKv1"
-  },
-  "core/signal/hq/inbox/20261224-1224-b-결과.md": {
-   "app": "hq",
-   "status": "fired",
-   "at": "2026-12-24T12:27:54+09:00",
-   "url": "https://claude.ai/code/cse_01VsSCNv5Py2uHdwr3UFAani"
-  },
-  "core/signal/hq/inbox/20261224-1233-서버-디스크-90.md": {
-   "app": "hq",
-   "status": "fired",
-   "at": "2026-12-24T12:36:43+09:00",
-   "again": "2026-12-24T13:37:33+09:00",
-   "url": "https://claude.ai/code/cse_01VsSCNutvvms2ouk5xB8WEG"
-  },
-  "core/b/inbox/20261224-1023-A한도-radar-all.md": {
-   "app": "b",
-   "status": "fired",
-   "at": "2026-12-24T13:42:34+09:00",
-   "url": "https://claude.ai/code/cse_01AmPJk88fVw3hHARZyYvcWX"
-  },
-  "core/signal/hq/inbox/20261224-1345-b-결과.md": {
-   "app": "hq",
-   "status": "fired",
-   "at": "2026-12-24T13:46:54+09:00",
-   "url": "https://claude.ai/code/cse_01VsSCNx9VaoqEMdPv2a16Qa"
-  },
-  "core/b/inbox/20261224-1417-a-takeover-안전망.md": {
-   "app": "b",
-   "status": "fired",
-   "at": "2026-12-24T14:28:44+09:00",
-   "note": "Actions 예비 신호선이 먼저 깨움"
-  },
-  "core/signal/hq/inbox/20261224-1517-b-결과.md": {
-   "app": "hq",
-   "status": "fired",
-   "at": "2026-12-24T15:19:26+09:00",
-   "url": "https://claude.ai/code/cse_01VsSCNvvAN31mbkSuRG7Z3K"
-  },
-  "core/b/inbox/20261224-1707-a-takeover-안전망.md": {
-   "app": "b",
-   "status": "fired",
-   "at": "2026-12-24T17:07:54+09:00",
-   "url": "https://claude.ai/code/cse_01AmPJk7YhaHW934PJ6qUPLz"
-  },
-  "core/signal/hq/inbox/20261224-1711-b-결과.md": {
-   "app": "hq",
-   "status": "fired",
-   "at": "2026-12-24T17:12:33+09:00",
-   "url": "https://claude.ai/code/cse_01VsSCNuDizbkX8zjdAYKYfr"
-  },
-  "core/signal/design/inbox/20261224-1725-a-takeover-디자인뱅크-옛견본-쓰지말것.md": {
+  "core/signal/design/inbox/20261225-1327-a-takeover-구구탑-3D-마지막-묶음-고친-것.md": {
    "app": "design",
    "status": "no-route",
-   "at": "2026-12-24T17:16:56+09:00"
+   "at": "2026-12-25T13:44:23+09:00"
   },
-  "core/signal/hq/inbox/20261224-1725-a-takeover-디자인뱅크-옛견본-쓰지말것.md": {
+  "core/signal/hq/inbox/20261225-1343-b-결과.md": {
    "app": "hq",
    "status": "fired",
-   "at": "2026-12-24T17:18:22+09:00",
-   "url": "https://claude.ai/code/cse_01VsSCNvKjgMeRRUggewFYBv"
+   "at": "2026-12-25T13:44:23+09:00",
+   "url": "https://claude.ai/code/cse_01AmPJk8KSPV4HE5SD676GHa"
   },
-  "core/signal/a-takeover/inbox/20261224-1757-업무앱-계산모듈-B몫.md": {
-   "app": "a-takeover",
-   "status": "no-route",
-   "at": "2026-12-24T17:53:48+09:00"
-  },
-  "core/signal/hq/inbox/20261224-1822-b-결과.md": {
-   "app": "hq",
-   "status": "fired",
-   "at": "2026-12-24T18:23:14+09:00",
-   "url": "https://claude.ai/code/cse_01VsSCNxD3QCrrK54UtVio8R"
-  },
-  "core/signal/a-takeover/inbox/20261224-1420-game-팔도유람-업그레이드.md": {
-   "app": "a-takeover",
-   "status": "no-route",
-   "at": "2026-12-24T20:05:12+09:00"
-  },
-  "core/signal/a-takeover/inbox/20261224-1421-game-비트팡팡-무대와-음표.md": {
-   "app": "a-takeover",
-   "status": "no-route",
-   "at": "2026-12-24T20:05:12+09:00"
-  },
-  "core/signal/a-takeover/inbox/20261224-1422-game-일곱-게임-독립-검토.md": {
-   "app": "a-takeover",
-   "status": "no-route",
-   "at": "2026-12-24T20:05:12+09:00"
-  },
-  "core/signal/a-takeover/inbox/20261224-1423-game-여섯-게임-보는맛-2차.md": {
-   "app": "a-takeover",
-   "status": "no-route",
-   "at": "2026-12-24T20:05:12+09:00"
-  },
-  "core/signal/hq/inbox/20261224-2005-nova-디자인검수-넘김규칙.md": {
-   "app": "hq",
-   "status": "fired",
-   "at": "2026-12-24T20:05:12+09:00",
-   "url": "https://claude.ai/code/cse_01VsSCNte7R1swfjoGQuugVf"
-  },
-  "core/signal/design/inbox/20261224-2030-nova-서아신문-디자인협의-통로.md": {
+  "core/signal/design/inbox/20261225-1345-a-takeover-구구탑-3D-새-몸-넷.md": {
    "app": "design",
    "status": "no-route",
-   "at": "2026-12-24T20:23:48+09:00"
+   "at": "2026-12-25T13:53:35+09:00"
+  },
+  "core/signal/game/inbox/20261225-1345-a-takeover-구구탑-3D-시험판-자료.md": {
+   "app": "game",
+   "status": "no-route",
+   "at": "2026-12-25T13:53:35+09:00"
+  },
+  "core/signal/game/inbox/20261225-1353-a-takeover-구구탑-3D-커밋-바꿈.md": {
+   "app": "game",
+   "status": "no-route",
+   "at": "2026-12-25T13:53:35+09:00"
+  },
+  "core/signal/hq/inbox/20261225-1346-b-결과.md": {
+   "app": "hq",
+   "status": "fired",
+   "at": "2026-12-25T13:53:35+09:00",
+   "url": "https://claude.ai/code/cse_01AmPJk8Ay9RWVZrTrTuF2Z8"
+  },
+  "core/b/inbox/20261225-1351-wealth-글맞춤-2026-12-25-c1cc7c.md": {
+   "app": "b",
+   "status": "deferred",
+   "at": "2026-12-25T13:53:35+09:00",
+   "not_before": "2026-12-25T13:56:35+09:00",
+   "note": "수신기 3분 간격"
+  },
+  "core/b/inbox/20261225-1500-금융-저울-빈현금과-손상차손.md": {
+   "app": "b",
+   "status": "deferred",
+   "at": "2026-12-25T13:53:35+09:00",
+   "not_before": "2026-12-25T13:56:35+09:00",
+   "note": "수신기 3분 간격"
+  },
+  "core/signal/a-takeover/inbox/20261225-1357-game-구구탑-3D-시험판-파일까지-만들기.md": {
+   "app": "a-takeover",
+   "status": "no-route",
+   "at": "2026-12-25T14:02:10+09:00"
+  },
+  "core/signal/a-takeover/inbox/20261225-1358-design-구구탑-3D-그림-합격.md": {
+   "app": "a-takeover",
+   "status": "no-route",
+   "at": "2026-12-25T14:02:10+09:00"
+  },
+  "core/signal/a-takeover/inbox/20261225-1400-finance-앱끼리정보-이어받기.md": {
+   "app": "a-takeover",
+   "status": "no-route",
+   "at": "2026-12-25T14:02:10+09:00"
+  },
+  "core/signal/a-takeover/inbox/20261225-1402-finance-아스트라-지적-앱끼리정보-3번.md": {
+   "app": "a-takeover",
+   "status": "no-route",
+   "at": "2026-12-25T14:02:10+09:00"
+  },
+  "core/signal/a-takeover/inbox/20261225-1405-finance-한번읽고-나눠쓰기.md": {
+   "app": "a-takeover",
+   "status": "no-route",
+   "at": "2026-12-25T14:02:10+09:00"
+  },
+  "core/signal/a-takeover/inbox/20261225-1420-design-안쪽-화면-탭-높이.md": {
+   "app": "a-takeover",
+   "status": "no-route",
+   "at": "2026-12-25T14:02:10+09:00"
+  },
+  "core/signal/hq/inbox/20261225-1400-b-결과.md": {
+   "app": "hq",
+   "status": "fired",
+   "at": "2026-12-25T14:02:10+09:00",
+   "url": "https://claude.ai/code/cse_01AmPJk5S2gFb1VzpNt8awLP"
+  },
+  "core/signal/a-takeover/inbox/20261225-1406-finance-집PC-화면검사-건너뜀-고치기.md": {
+   "app": "a-takeover",
+   "status": "no-route",
+   "at": "2026-12-25T14:03:13+09:00"
+  },
+  "core/b/inbox/20261225-1347-A한도-nova-make.md": {
+   "app": "b",
+   "status": "fired",
+   "at": "2026-12-25T14:06:04+09:00",
+   "url": "https://claude.ai/code/cse_01AmPJk5heYPDUjr8u6ujWJ8"
+  },
+  "core/signal/a-takeover/inbox/20261225-1420-finance-노선도-매크로뷰-만드는법-화면.md": {
+   "app": "a-takeover",
+   "status": "no-route",
+   "at": "2026-12-25T14:21:14+09:00"
+  },
+  "core/signal/finance/inbox/20261225-1416-a-takeover-안쪽-탭-빈칸-목록.md": {
+   "app": "finance",
+   "status": "no-route",
+   "at": "2026-12-25T14:30:35+09:00"
+  },
+  "core/signal/hq/inbox/20261225-1429-b-결과.md": {
+   "app": "hq",
+   "status": "fired",
+   "at": "2026-12-25T14:30:35+09:00",
+   "url": "https://claude.ai/code/cse_01AmPJk4zfC8i6hW9BnRyiPz"
+  },
+  "core/signal/kids/inbox/20261225-1429-nova-제7호.md": {
+   "app": "kids",
+   "status": "no-route",
+   "at": "2026-12-25T14:30:35+09:00"
+  },
+  "core/b/inbox/20261225-1429-금융-저울-일회성-손익.md": {
+   "app": "b",
+   "status": "fired",
+   "at": "2026-12-25T14:34:58+09:00",
+   "url": "https://claude.ai/code/cse_01AmPJk89Sd45Tw5wV8ar55m"
+  },
+  "core/b/inbox/20261225-1430-금융-침투율-목록.md": {
+   "app": "b",
+   "status": "fired",
+   "at": "2026-12-25T14:43:10+09:00",
+   "url": "https://claude.ai/code/cse_01AmPJk5QX99dfcGB5apVaoE"
+  },
+  "core/signal/game/inbox/20261225-1445-a-takeover-구구탑-3D-시험판-파일.md": {
+   "app": "game",
+   "status": "no-route",
+   "at": "2026-12-25T14:43:10+09:00"
+  },
+  "core/signal/game/inbox/20261225-1504-a-takeover-우르릉-새-곡-셋-부탁.md": {
+   "app": "game",
+   "status": "no-route",
+   "at": "2026-12-25T15:06:17+09:00"
+  },
+  "core/signal/hq/inbox/20261225-1450-finance-apps-시합-켜기.md": {
+   "app": "hq",
+   "status": "fired",
+   "at": "2026-12-25T15:06:17+09:00",
+   "note": "Actions 예비 신호선이 먼저 깨움"
+  },
+  "core/signal/hq/inbox/20261225-1451-finance-apps-가판대-세카드-내리기.md": {
+   "app": "hq",
+   "status": "fired",
+   "at": "2026-12-25T15:06:17+09:00",
+   "note": "Actions 예비 신호선이 먼저 깨움"
+  },
+  "core/signal/hq/inbox/20261225-1504-a-takeover-우르릉-새-곡-셋-부탁.md": {
+   "app": "hq",
+   "status": "fired",
+   "at": "2026-12-25T15:06:17+09:00",
+   "url": "https://claude.ai/code/cse_01AmPJk6uAMZyDkGfpNmBEPt"
+  },
+  "core/signal/hq/inbox/20261225-1217-안끝남-order-exec.md": {
+   "app": "hq",
+   "status": "fired",
+   "at": "2026-12-25T15:14:28+09:00",
+   "note": "Actions 예비 신호선이 먼저 깨움"
+  },
+  "core/b/inbox/20261225-1403-finance-예비시세-시험-마무리.md": {
+   "app": "b",
+   "status": "fired",
+   "at": "2026-12-25T15:14:28+09:00",
+   "url": "https://claude.ai/code/cse_01AmPJk6kEbDyVL33RubRPvm"
+  },
+  "core/b/inbox/20261225-1406-finance-집PC-화면검사-건너뜀-고치기.md": {
+   "app": "b",
+   "status": "deferred",
+   "at": "2026-12-25T15:14:28+09:00",
+   "not_before": "2026-12-25T15:15:28+09:00",
+   "note": "1분 간격"
+  },
+  "core/b/inbox/20261225-1420-finance-노선도-매크로뷰-만드는법-화면.md": {
+   "app": "b",
+   "status": "deferred",
+   "at": "2026-12-25T15:14:28+09:00",
+   "not_before": "2026-12-25T15:15:28+09:00",
+   "note": "1분 간격"
+  },
+  "core/signal/a-takeover/inbox/20261225-1523-game-구구탑-3D-스킬-성장-가방-제작-덧붙임.md": {
+   "app": "a-takeover",
+   "status": "no-route",
+   "at": "2026-12-25T16:18:25+09:00"
+  },
+  "core/signal/a-takeover/inbox/20261225-1523-game-구구탑-3D-영웅-장비-레벨-직업-같이하기.md": {
+   "app": "a-takeover",
+   "status": "no-route",
+   "at": "2026-12-25T16:18:25+09:00"
+  },
+  "core/signal/a-takeover/inbox/20261225-1535-game-구구탑-3D-새-몸-여덟.md": {
+   "app": "a-takeover",
+   "status": "no-route",
+   "at": "2026-12-25T16:18:25+09:00"
+  },
+  "core/signal/a-takeover/inbox/20261225-1553-game-구구탑-3D-쾅-새얼굴.md": {
+   "app": "a-takeover",
+   "status": "no-route",
+   "at": "2026-12-25T16:18:25+09:00"
+  },
+  "core/signal/design/inbox/20261225-1517-a-takeover-구구탑-3D-새-캐릭터-둘.md": {
+   "app": "design",
+   "status": "no-route",
+   "at": "2026-12-25T16:18:25+09:00"
+  },
+  "core/signal/hq/inbox/20261225-1600-b-노선도-매크로뷰-화면.md": {
+   "app": "hq",
+   "status": "fired",
+   "at": "2026-12-25T16:18:25+09:00",
+   "note": "Actions 예비 신호선이 먼저 깨움"
+  },
+  "core/signal/hq/inbox/20261225-1605-b-결과.md": {
+   "app": "hq",
+   "status": "fired",
+   "at": "2026-12-25T16:18:25+09:00",
+   "note": "Actions 예비 신호선이 먼저 깨움"
+  },
+  "core/b/inbox/20261225-1537-A한도-command-pickup.md": {
+   "app": "b",
+   "status": "fired",
+   "at": "2026-12-25T16:18:25+09:00",
+   "note": "Actions 예비 신호선이 먼저 깨움"
+  },
+  "core/signal/a-takeover/inbox/20261225-1626-game-구구탑-3D-장비-모양-열개.md": {
+   "app": "a-takeover",
+   "status": "no-route",
+   "at": "2026-12-25T16:29:35+09:00"
+  },
+  "core/signal/a-takeover/inbox/20261225-1627-game-구구탑-3D-무기-쥐는-동작-덧붙임.md": {
+   "app": "a-takeover",
+   "status": "no-route",
+   "at": "2026-12-25T16:29:35+09:00"
+  },
+  "core/signal/a-takeover/inbox/20261225-1627-game-구구탑-3D-손과-도구가-붙어-있게.md": {
+   "app": "a-takeover",
+   "status": "no-route",
+   "at": "2026-12-25T16:29:35+09:00"
+  },
+  "core/signal/a-takeover/inbox/20261225-1630-kids-독서추천-자료조사.md": {
+   "app": "a-takeover",
+   "status": "no-route",
+   "at": "2026-12-25T16:29:35+09:00"
+  },
+  "core/signal/a-takeover/inbox/20261225-1635-kids-공통-추천엔진.md": {
+   "app": "a-takeover",
+   "status": "no-route",
+   "at": "2026-12-25T16:29:35+09:00"
+  },
+  "core/signal/design/inbox/20261225-1640-a-takeover-구구탑-3D-1층-완성-묶음.md": {
+   "app": "design",
+   "status": "no-route",
+   "at": "2026-12-25T16:29:35+09:00"
+  },
+  "core/signal/design/inbox/20261225-1655-a-takeover-구구탑-3D-묶음에-더함.md": {
+   "app": "design",
+   "status": "no-route",
+   "at": "2026-12-25T16:30:23+09:00"
+  },
+  "core/signal/a-takeover/inbox/20261225-1631-game-구구탑-3D-직업-짝과-새-몸-답.md": {
+   "app": "a-takeover",
+   "status": "no-route",
+   "at": "2026-12-25T16:36:17+09:00"
+  },
+  "core/signal/a-takeover/inbox/20261225-1632-design-게임아이템-모으기.md": {
+   "app": "a-takeover",
+   "status": "no-route",
+   "at": "2026-12-25T16:36:17+09:00"
+  },
+  "core/signal/hq/inbox/20261225-1640-b-노선도-빠짐점검.md": {
+   "app": "hq",
+   "status": "fired",
+   "at": "2026-12-25T16:39:22+09:00",
+   "url": "https://claude.ai/code/cse_01AmPJk8K54yHhdFNwkGXWgo"
+  },
+  "core/signal/kids/inbox/20261225-1645-a-takeover-독서추천-자료조사-결과.md": {
+   "app": "kids",
+   "status": "no-route",
+   "at": "2026-12-25T16:42:38+09:00"
+  },
+  "core/signal/design/inbox/20261225-1700-a-takeover-구구탑-3D-2층-3층-새-몸.md": {
+   "app": "design",
+   "status": "no-route",
+   "at": "2026-12-25T16:47:23+09:00"
+  },
+  "core/signal/hq/inbox/20261225-1643-b-결과.md": {
+   "app": "hq",
+   "status": "fired",
+   "at": "2026-12-25T16:47:23+09:00",
+   "url": "https://claude.ai/code/cse_01AmPJk7FRm2RhMRsvqPsxSk"
+  },
+  "core/signal/a-takeover/inbox/20261225-1649-design-단골집-비공개-편지-확인.md": {
+   "app": "a-takeover",
+   "status": "no-route",
+   "at": "2026-12-25T16:51:37+09:00"
+  },
+  "core/signal/a-takeover/inbox/20261225-1649-game-우르릉-새-곡-셋-보냄.md": {
+   "app": "a-takeover",
+   "status": "no-route",
+   "at": "2026-12-25T16:51:37+09:00"
+  },
+  "core/signal/kids/inbox/20261225-1655-a-takeover-책탑-추천-첫판.md": {
+   "app": "kids",
+   "status": "no-route",
+   "at": "2026-12-25T16:57:27+09:00"
+  },
+  "core/signal/design/inbox/20261225-1705-a-takeover-구구탑-3D-대장-둘-새-몸.md": {
+   "app": "design",
+   "status": "no-route",
+   "at": "2026-12-25T17:01:15+09:00"
+  },
+  "core/signal/a-takeover/inbox/20261225-1710-game-구구단-풍선-바로-만들기.md": {
+   "app": "a-takeover",
+   "status": "no-route",
+   "at": "2026-12-25T17:08:32+09:00"
+  },
+  "core/signal/a-takeover/inbox/20261225-1709-game-구구탑-3D-쾅-활-완성.md": {
+   "app": "a-takeover",
+   "status": "no-route",
+   "at": "2026-12-25T17:12:48+09:00"
+  },
+  "core/signal/a-takeover/inbox/20261225-1712-game-구구단-여덟-게임-만들기.md": {
+   "app": "a-takeover",
+   "status": "no-route",
+   "at": "2026-12-25T17:12:48+09:00"
+  },
+  "core/signal/game/inbox/20261225-1722-a-takeover-우르릉-v0.7.0-결과.md": {
+   "app": "game",
+   "status": "no-route",
+   "at": "2026-12-25T17:23:54+09:00"
+  },
+  "core/b/inbox/20261225-1717-A한도-command-pickup.md": {
+   "app": "b",
+   "status": "fired",
+   "at": "2026-12-25T17:25:04+09:00",
+   "url": "https://claude.ai/code/cse_01AmPJk4hS7iRGSzr2iuvhGg"
+  },
+  "core/signal/a-takeover/inbox/20261225-1736-game-구구탑-3D-초롱-마법봉-완성.md": {
+   "app": "a-takeover",
+   "status": "no-route",
+   "at": "2026-12-25T17:36:11+09:00"
+  },
+  "core/b/inbox/20261225-1737-글로벌리포트-깊이읽기.md": {
+   "app": "b",
+   "status": "fired",
+   "at": "2026-12-25T17:42:07+09:00",
+   "url": "https://claude.ai/code/cse_01AmPJk7CNDSdrGfp1AP4Vaa"
+  },
+  "core/b/inbox/20261225-1741-A한도-vooy-send.md": {
+   "app": "b",
+   "status": "deferred",
+   "at": "2026-12-25T17:46:38+09:00",
+   "not_before": "2026-12-26T00:05:00+09:00",
+   "note": "하루 상한 40"
+  },
+  "core/signal/a-takeover/inbox/20261225-1744-game-구구탑-3D-가온-룬검-완성.md": {
+   "app": "a-takeover",
+   "status": "no-route",
+   "at": "2026-12-25T17:46:38+09:00"
+  },
+  "core/signal/hq/inbox/20261225-1750-b-결과.md": {
+   "app": "hq",
+   "status": "deferred",
+   "at": "2026-12-25T17:50:35+09:00",
+   "not_before": "2026-12-26T00:05:00+09:00",
+   "note": "하루 상한 40"
+  },
+  "core/signal/hq/inbox/20261225-1752-b-결과.md": {
+   "app": "hq",
+   "status": "deferred",
+   "at": "2026-12-25T17:50:35+09:00",
+   "not_before": "2026-12-26T00:05:00+09:00",
+   "note": "하루 상한 40"
   }
  }
 }

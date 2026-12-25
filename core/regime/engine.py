@@ -16,7 +16,7 @@
   5. 점수: 한 달 뒤 어느 국면일지 합 100으로 나눠 높은 순서로 세운다(scores).
      이름과 경보 수마다 과거에 실제로 어땠는지는 validate.py가 track.json에 쓴다.
 """
-import argparse, contextlib, csv, datetime as dt, json, math, os, sys
+import argparse, glob, contextlib, csv, datetime as dt, json, math, os, sys
 from statistics import NormalDist
 
 VERSION = '2.2'
@@ -235,8 +235,8 @@ def flips(dates, px, data, now_id, now_raw, w):
     return out
 
 
-def alternatives(px, ma):
-    """우리가 정한 기준(-10%, +5%)을 조금 바꾸면 오늘 이름이 달라지나 — 숨기지 않고 화면에 적는다."""
+def alternatives(px, ma, n_alarm=None):
+    """우리가 정한 기준(-10%, +5%)을 조금 바꾸면 오늘 이름과 새 돈의 답이 달라지나 — 숨기지 않고 화면에 적는다."""
     out = []
     for text, kw in (('하락 기준을 -8%로', dict(DROP=.08)), ('하락 기준을 -12%로', dict(DROP=.12)), ('하락 기준을 -15%로', dict(DROP=.15)),
                      ('반등 기준을 +3%로', dict(ARM=.03, DISARM=.015)), ('반등 기준을 +7%로', dict(ARM=.07, DISARM=.035))):
@@ -247,8 +247,37 @@ def alternatives(px, ma):
         else:
             d = max(math.log(x / (P * (1 - kw.get('DROP', DROP)))), 0.0); v = vol20(px, i)
             k = decide(0, False, None, 1 - math.erf(d / (v * math.sqrt(63)) / math.sqrt(2)) if v > 0 and x < P else 0.0)
-        out.append(dict(text=text, id=k, label=LABEL[k]))
+        out.append(dict(text=text, id=k, label=LABEL[k], entry=stance(k, n_alarm)[0], **({'drop': round(100 * kw['DROP'])} if 'DROP' in kw else {})))
     return out
+
+
+def drops(out):
+    """하락 기준만 10, 12, 15%로 바꿨을 때 오늘 자리의 이름과 새 돈의 답. alternatives에서 그대로 옮길 뿐이고 내보내는 답(verdict)은 바꾸지 않는다. 기준 하나라도 빠졌으면 None"""
+    by = {a['drop']: a for a in out['alternatives'] if a.get('drop')}
+    if not {12, 15} <= set(by):
+        return None
+    k = out['pending'] or out['verdict']          # 다른 기준의 답은 이틀 확인을 거치지 않은 오늘 자리다. 견줄 때는 이쪽도 오늘 자리로
+    rows = [dict(pct=10, id=k, label=LABEL[k], entry=stance(k, out['n_alarm'])[0])]
+    rows += [dict(pct=n, **{f: by[n][f] for f in ('id', 'label', 'entry')}) for n in (12, 15)]
+    return dict(rows=rows, split=len({r['id'] for r in rows}) > 1, split_entry=len({r['entry'] for r in rows}) > 1)
+
+
+def edge(out, hub, days=10):
+    """경계에 걸린 날인가: 기준을 조금 바꾸면 새 돈의 답이 달라진다. 어느 쪽이 맞는지는 대세 협의체가 따로 정한 것을 옆에 붙일 뿐, 이름과 행동은 바꾸지 않는다."""
+    side = [a for a in out['alternatives'] if a['entry'] != out['stance']['entry']]
+    r = dict(on=bool(side), other=sorted({a['id'] for a in side}), council=None)
+    if side and hub:
+        for f in sorted(glob.glob(os.path.join(hub, 'core', 'stance', 'log', '20*.json')), reverse=True):
+            day = os.path.basename(f)[:10]
+            if day > out['asof'] or (dt.date.fromisoformat(out['asof']) - dt.date.fromisoformat(day)).days > days:
+                continue
+            with open(f, encoding='utf-8') as h:
+                g = json.load(h)
+            e = g.get('regime_edge') or {}
+            if e.get('pick') in {out['verdict'], *r['other']}:          # 지금 갈리는 답 가운데 하나를 고른 회의만 쓴다
+                r['council'] = dict(day=day, pick=e['pick'], label=LABEL[e['pick']], conf=e.get('conf'), why=e.get('why'), provisional=bool(g.get('provisional')))
+                break
+    return r
 
 
 def stance(k, n_alarm):
@@ -284,7 +313,7 @@ def scores(out, trans):
     n = {k: int(raw[k]) for k in LABEL}
     for k in sorted(LABEL, key=lambda k: n[k] - raw[k])[:100 - sum(n.values())]:      # 반올림해도 합이 100
         n[k] += 1
-    return [dict(id=k, label=LABEL[k], score=n[k]) for k in sorted(LABEL, key=lambda k: -raw[k])]
+    return [dict(id=k, label=LABEL[k], score=n[k], raw=raw[k]) for k in sorted(LABEL, key=lambda k: -raw[k])]
 
 
 def danger(a, grid):
@@ -352,13 +381,14 @@ def build(dates, px, data, src=None, now=None):
                prob=dict(low_breaks_first=r['p_low'] and round(r['p_low'], 3),
                          enter_down_63d_formula=None if r['p_top'] is None else round(r['p_top'], 3)),
                one_liner=None, stale=stale,
-               stance=dict(zip(('entry', 'holder'), stance(r['id'], r['n_alarm']))), alternatives=alternatives(px, ma),
+               stance=dict(zip(('entry', 'holder'), stance(r['id'], r['n_alarm']))), alternatives=alternatives(px, ma, r['n_alarm']),
                price=dict(close=round(r['close'], 2), day=round(chg, 4), peak=round(r['peak'], 2), peak_date=r['peak_date'], ma200=r['ma200'] and round(r['ma200'], 2),
                           **(dict(trough=round(r['trough'], 2), trough_date=r['trough_date'], recovery_line=round(r['line'], 2),
                                   rebound=round(r['close'] / r['trough'] - 1, 4),
                                   retraced=round((r['close'] - r['trough']) / (r['peak'] - r['trough']), 3)) if r['mode'] else {})),
                alarms=r['alarms'], n_alarm=r['n_alarm'], flips=fl, what_if=w, sources=src or {},
                chart=[[h['date'], round(h['close'], 1), h['ma200'] and round(h['ma200'], 1), k, h['n_alarm']] for h, k in zip(H, nm)])
+    out['drops'] = drops(out)
     out['one_liner'] = short(out) if out['usable'] else f'종가가 {age}일 전 것이라 지금 국면을 말할 수 없습니다. 자료 수집부터 확인해야 합니다.'
     return out
 
@@ -572,6 +602,10 @@ def main():
         out['rivals'] = arena.today(*out.pop('_px'))
     except Exception as e:
         out['rivals'] = None; print(f'겨루기 건너뜀: {type(e).__name__} {e}', file=sys.stderr)
+    try:                                       # 협의체의 확인도 곁들임이다
+        out['edge'] = edge(out, a.hub)
+    except Exception as e:
+        out['edge'] = None; print(f'경계 확인 건너뜀: {type(e).__name__} {e}', file=sys.stderr)
     if a.cmd == 'signal':
         if not old:
             r = dict(schema='pb.signal/1', engine='macro', engine_version=VERSION, status='unsupported', subject=dict(type='market', ticker='^GSPC', name='미국 주식시장(S&P 500)'),

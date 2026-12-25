@@ -53,6 +53,7 @@
 - `band/<티커>.json`(fund.band/1, engine/band.py)과 `band.js`: 주가 위로 PER·PBR·PSR 배수 선이 지나간다. 석스 콜도 같은 파일을 쓴다(`Band.draw(svg, 너비, 높이, 자료, 'pe')`, 설명 글은 `Band.note`). PER·PSR은 그때까지 공시된 지난 4분기, PBR은 지난 분기 말 자기자본 기준이다.
 - Fwd PER은 `core/data/yf_est*.json`의 다음 회계연도 추정(증권사 평균, 일회성 비용을 뺀 이익)이다. 보여 주기만 하고 점수와 판정에는 넣지 않는다. 과거 추정치가 없어 `fwd_log`에 달마다 하나씩 쌓는다. 열흘 넘게 묵으면 그리지 않는다.
 - 회사 자료의 `when`(engine/when.py, `signal`에서는 `detail.when`): `{to: buy|careful|sell, ans, what, now, line, gap, near, when}`. 값 하나만 바꿔 `decide`를 다시 돌려 답이 뒤집히는 선이다. 한 가지로 안 되면 `both`가 붙은 줄이 함께 바뀌는 자리를 적는다. `near`가 작을수록 가깝다.
+- 보류한 회사의 `hold`(engine/held.py): head 한 줄, need 확인할 것, when 언제, off 아직 믿을 수 없는 확인 항목(도장은 na), warn 믿지 않을 숫자. 자세한 자료가 없는 회사(`st: unsupported`)는 index.json의 `h`와 `d`. 새 보류 이유를 만들면 held.py에도 적는다(tests/test_held.py가 잡는다).
 - 확인 도장 `checks[].st`: pass 통과, care 주의(선에 바짝 붙음, 또는 혼자서는 답을 바꾸지 않는 잉여현금 적자), fail 탈락, na 자료 없음.
 
 ## 점수와 순위 (fs-1, engine/score.py)
@@ -65,7 +66,7 @@
 
 ## 회사 넓히기 (engine/extra.py, extra/)
 - 화면, 순위, 목록, 날마다의 기록은 지금의 S&P 500 회사만 담는다(석스님 결정 2026-12-22, `pool.screen()`). 나스닥100과 시총 50위 거르개도 그 안에서만 고른다. 공용 명부의 S&P 500은 12/2에 멈춰 있어, 그 뒤 발표는 석스 콜과 함께 쓰는 `core/pb/sp500.json`으로 더한다. 명부가 480곳 아래면 build가 멈추고 지난 화면이 남는다. 밖의 회사도 `signal --ticker`로 물으면 답하고, 자료 수집과 추정법의 자연선택에도 그대로 쓴다.
-- 공동 풀 159곳에 없는 S&P500·나스닥100·시총 50위 회사를 SEC에서 모은다. 구성은 `ta/data/members.json`. 서버의 fund-daily가 build 앞에 `extra.py update`를 돌려, 새 분기가 나올 때가 된 회사만 다시 받고 시세는 공동 풀에서 읽는다.
+- 공동 풀 159곳에 없는 S&P500·나스닥100·시총 50위 회사를 SEC에서 모은다. 구성은 `ta/data/members.json`. 서버 작업 fund-extra가 `extra.py update`를 돌려 먼저 올리고(계산은 뒤이어 fund-daily), 새 분기가 나올 때가 된 회사만 다시 받고 시세는 공동 풀에서 읽는다.
 - 같은 회사가 공동 풀에 들어오면 풀 것을 쓴다. 분기 보고서를 SEC에 내지 않는 외국 회사(TSM, ASML 등)와 SEC 자료가 빈 회사는 넣지 못한다.
 - 닮은 과거 사례는 여전히 처음 159곳 것만 쓴다. 규칙과 봉인 시험의 조건을 바꾸지 않기 위해서다.
 - 시가총액이 핀비즈 값과 25% 넘게 어긋나면 주식 수를 믿지 않고 보류한다. 지난 날짜(--asof) 판정은 하지 않는다.
@@ -88,6 +89,8 @@
 - 지난 날짜를 재생할 때(asof)는 이 조건이 없다. 과거에 두 AI가 읽은 기록이 없기 때문이며, 봉인 시험과 재생의 숫자는 v1.1 그대로다.
 - `when`에서 이런 회사가 사세요로 바뀌는 줄은 id가 moat이고 when은 report, x가 없다. 주가만 내려서는 사세요가 되지 않는다.
 - 읽는 순서: 클로드의 답을 시각과 함께 잠근 다음에 아스트라의 답을 연다. 처음 열 곳은 잠근 시각이 없고 엔비디아는 아스트라의 답을 본 뒤 고친 것이라, 2026-12-24 10:24에 두 답을 모두 모르는 새 클로드가 다시 읽었다(프로젝트 폴더 review/motto/blind1). 뒤에 나온 사실로 다시 본 회사는 `re`에 그렇게 적는다(RJF, STT).
+- 새 어닝콜을 맡기는 일은 `engine/read.py`가 한다(12/25). 가격이 맞는데 새 어닝콜을 읽지 않은 회사를 날마다 찾아 계정 B 편지함에 일감을 쓰고, 전문이 없는 회사는 `calls.py`가 먼저 받는다. 읽는 절차는 `engine/READ.md`, 답은 비공개 장부 `fund/reads/`, 결론은 `read.py merge`가 정한다. 확인은 `tests/test_read.py`.
+- 확인된 큰 소식이 추정을 흔드는지는 `news.json`에 온다(`core/share/effect.py`, 답은 바꾸지 않는다).
 - 순위 화면은 가격이 맞는 회사를 둘로 나눠 센다. `rk`(index.json)가 none이나 old면 '읽기 전', 나머지는 '통과 못 함'이다.
 - 날마다의 기록 `record/<날짜>.json`에 2026-12-24부터 `p`(가격과 확인 항목만 본 옛 규칙의 답)와 `rd`(맞춘 결과 a, 읽은 어닝콜 날짜 call, 세 물음에 클로드 me와 아스트라 as_가 낸 답)를 함께 남긴다. 공개한 답은 `entry`다.
 - 둘 다 통과한 회사는 가장 센 반대를 새 증거로 놓고 한 번 더 답한다. 두 번째 답이 없으면 merge.py가 올리지 않는다. 첫 답은 `rd.first`에 남는다.
@@ -101,3 +104,14 @@
 - 여기에 bad로 적히지 않은 회사가 '파세요'에 걸리면 회사 json의 `hchk`(이유)와 index.json 줄의 `hc`(짧은 이유)가 붙고, 화면은 '파세요' 대신 '확인 중'이라고 말한다. 이 자료를 읽는 앱도 같은 말을 써야 한다. 사람이나 AI가 공시를 읽고 bad나 clear를 적으면 풀린다.
 - 이익률은 일회성 손익을 뺀 값끼리, 넣은 값끼리 따로 견준다. 하나라도 크게 나쁘면 '사세요'에서 걸리고, 둘 다 나빠야 '파세요'의 근거가 된다. 예전에는 1년 전은 뺀 값, 올해는 넣은 값을 견주는 일이 있었다(CRL).
 - `engine/fix.json`: 분기 표의 틀린 칸을 공시 원문 값으로 바로잡은 목록. COIN은 회사가 지난 현금흐름을 새 기준으로 다시 공시했는데 옛 분기와 섞여 있었고, LHX는 9개월 누적을 두 번 뺐고, TSCO는 연간 순이익이 4분기 칸에 있었다. 세 곳 모두 답은 바뀌지 않았다.
+
+## 회사별 주소
+- `https://seoks.app/fund/#티커`(대소문자 무관, 버크셔는 `#brk-b`). 석스 콜 안에서는 `https://seoks.app/pb/#company-티커`. 티커가 없으면 "여기서 다루지 않습니다"가 나온다.
+- 상장한 지 얼마 안 된 회사(`index.json`의 `fresh`, 지금은 `#ant`)는 `new.json`으로 그리며 `rows`에는 없다.
+
+## 확인된 소식 (12/25부터, 규칙은 SCORING.md 끝)
+- 길: 글방과 뉴스 → `core/share/news.py`(모으기) → `core/share/check.py`(원문과 맞추기) → `core/share/lane.py`(받는 길) → `engine/heard.py`(추정을 흔드나) → `heard.json` → 회사 화면의 띠와 소식 탭.
+- `heard.json`: `{schema, made, ok, good, say, bad, rows: {티커: [{id, check, line, note, by, seen, day, known, bad, src, part, dir, span, settle, again}]}}`. `check`는 바꿈, 흔듦, 확인 중, 사실(판정을 보류한 회사의 나쁜 소식), 그대로. `ok`가 false면 다 확인하지 못한 것이니 빈 목록을 '소식 없음'으로 읽지 않는다. `again`은 '사세요' 회사의 나쁜 소식을 두 AI가 다시 읽은 결과.
+- 꺼 둔 길 둘: `engine/reguide.py`(회사가 바꾼 매출 전망을 계산에 넣기)와 `engine/eight.py`의 멈춤(파산, 재무제표 철회). 지금은 비공개 장부에 기록만 하고 답에는 쓰지 않는다. 이유은 SCORING.md 끝.
+- `extra/_k8.json`(engine/eight.py): 회사마다 최근 실적 발표일과, 파산 절차나 재무제표 철회 공시. `index.json`과 회사 자료의 `newq`는 "새 실적 반영 전"인 발표일, `halt`는 판정에 걸린 공시. `late`는 마지막 분기 끝에서 135일이 지났는데 새 분기를 받지 못한 회사(화면에는 "오래된 실적").
+- 상장한 지 얼마 안 된 회사(앤트로픽)도 새 실적이 나오면 `newq`가 붙고, 숫자를 옮기는 일감이 계정 B에 한 번 나간다(`listed.ask`).

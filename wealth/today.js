@@ -3,8 +3,8 @@
    안전 규칙: 정리한 뒤 새 판단이 나왔거나(newer) 보유가 바뀌었거나(moved) 정리의 기한이 지났으면(late) '할 일 없음'이라고 말하지 않는다.
    줄 중간 주석은 쓰지 않는다(블록 주석만). */
 import { esc } from '../stock/js/ui/format.js';
-import { BOOK, splitsOf, splitHtml } from './book.js?v=20261223q';
-import { answerCard } from './panels.js?v=20261224r';
+import { BOOK, splitsOf, splitHtml } from './book.js?v=20261225b';
+import { answerCard } from './panels.js?v=20261225c';
 
 const $ = (s, r = document) => r.querySelector(s);
 const arr = (x) => (Array.isArray(x) ? x : x ? [x] : []);

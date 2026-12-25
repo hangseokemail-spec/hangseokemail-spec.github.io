@@ -4,7 +4,7 @@
 (() => {
 const SPOTS = [['.dk-reads', '오늘 숫자 읽기 모두 보기'], ['.dk1-r', '섹터와 심리 지표 모두 보기']];
 let open = null;
-function shut() { if (!open) return; const {box, hold, ov, btn} = open; open = null; if (hold.isConnected) hold.replaceWith(box); ov.remove(); document.documentElement.classList.remove('hx-lock'); if (btn.isConnected) btn.focus({preventScroll: true}); scan(); }
+function shut() { if (!open) return; const {box, hold, ov, btn, d} = open; open = null; if (d) d.open = false; if (hold.isConnected) hold.replaceWith(box); ov.remove(); document.documentElement.classList.remove('hx-lock'); if (btn.isConnected) btn.focus({preventScroll: true}); scan(); }
 function show(box, name, btn) {
   shut(); const root = box.closest('.view'), hold = document.createElement('div'), ov = document.createElement('div'), st = getComputedStyle(box);
   hold.className = 'fold-hold'; hold.style.cssText = `flex:${st.flex};height:${box.offsetHeight}px`; ov.className = 'fold-ov';
@@ -38,5 +38,5 @@ addEventListener('hashchange', () => { shut(); const o = document.querySelector(
 addEventListener('keydown', e => { if (e.key !== 'Tab') return; const seen = x => x.getClientRects().length > 0, d = [...document.querySelectorAll('.view.on [role=dialog][aria-modal=true]')].filter(seen).pop(); if (!d) return;
   const f = [...d.querySelectorAll('a[href],button:not([disabled]),select,input,summary,[tabindex="0"]')].filter(seen); if (!f.length) { e.preventDefault(); return; }
   const i = f.indexOf(document.activeElement), out = i < 0 && !(d.contains(document.activeElement) && !e.shiftKey); if (out || (e.shiftKey ? i <= 0 : i === f.length - 1)) { e.preventDefault(); f[e.shiftKey ? f.length - 1 : 0].focus(); } });
- addEventListener('resize', later); later();
+ addEventListener('resize', later); document.addEventListener('toggle', e => { later(); const d = e.target; if (d.open && !open) setTimeout(() => { const box = d.closest('.dk1-r.folded'), b = box && box.querySelector(':scope>.fold-b'); if (b && !open) { b.click(); if (open) open.d = d; } }, 200); }, true); document.addEventListener('click', later); later();   // 칸 안의 글을 폈는데 자리가 모자라면 큰 창으로 보이고, 닫으면 접는다
 })();

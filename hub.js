@@ -303,6 +303,16 @@
       const flag = (i, up) => { const x = step * (i + 0.5), yy = up ? Math.min(h - 13, y(c[i][2]) + 4) : Math.max(t + 1, y(c[i][1]) - 15); return `<path class="pop" style="--i:14" d="${up ? `M${R1(x)} ${R1(yy)}l8 11h-16z` : `M${R1(x)} ${R1(yy + 11)}l8 -11h-16z`}" fill="${up ? '#2fc46f' : '#fff'}"/>`; };
       return s + (tight ? flag(mi, true) + flag(ma, false) : tag(mi, true) + tag(ma, false));
     },
+    map(w, h, t) { // 여러 갈래가 한 길로 모인다. 한 갈래는 끊겨 있다
+      const H = h - t, n = 6, th = Math.max(3, Math.min(11, H / 26)), gap = (H - th * 3) / (n - 1), xj = w * 0.7, bw = Math.min(H * 0.5, w * 0.24), ym = t + H / 2, R = Math.max(5, Math.min(15, H / 15)); let s = '';
+      for (let i = 0; i < n; i++) {
+        const y = t + th * 1.5 + gap * i, ye = ym + (i - (n - 1) / 2) * bw / n, cut = i === n - 1;
+        s += cut ? `<path d="M0 ${R1(y)}H${R1(w * 0.36)}" stroke="#17181c" stroke-width="${R1(th)}"/><rect class="pop" style="--i:10" x="${R1(w * 0.36)}" y="${R1(y - R)}" width="${R1(R)}" height="${R1(R * 2)}" fill="#ffc800" stroke="#17181c" stroke-width="2"/>`
+          : `<path d="M0 ${R1(y)}H${R1(w * 0.42)}C${R1(w * 0.58)} ${R1(y)} ${R1(w * 0.54)} ${R1(ye)} ${R1(xj)} ${R1(ye)}" fill="none" stroke="#17181c" stroke-width="${R1(th)}"/>`;
+        [0.13, 0.27, 0.4].forEach((k, q) => { if ((i + q) % 2 || (cut && q === 2)) return; s += `<circle class="pop" style="--i:${i + q * 3}" cx="${R1(w * k)}" cy="${R1(y)}" r="${R1(R)}" fill="${(i + q) % 4 ? '#fff' : '#17181c'}" stroke="${(i + q) % 4 ? '#17181c' : '#fff'}" stroke-width="${R1(Math.max(2, R * 0.28))}"/>`; });
+      }
+      return s + `<rect x="${R1(xj - 1)}" y="${R1(ym - bw / 2)}" width="${R1(w - xj + 1)}" height="${R1(bw)}" fill="#17181c"/>`;
+    },
     fund(w, h, t, it, D) { // 싼 회사와 비싼 회사를 저울 두 접시에 올린다
       const neg = D.fund.filter((v) => v < 0).length, pos = D.fund.length - neg, H = h - t, big = H > 120 && w > 200, cx = w / 2, arm = w * 0.29, tilt = Math.min(H * 0.08, 24);
       const pw = w * 0.36, base = h - (big ? 18 : 8), piv = t + H * (big ? 0.27 : 0.3), yL = piv - tilt, yR = piv + tilt, drop = H * (big ? 0.28 : 0.32), fs = Math.min(24, H * 0.13, Math.max(13, pw * 0.2));
@@ -412,7 +422,7 @@
   const phone = () => innerWidth <= 600;
   // 여백과 크기(12/24 13:39 석스님: 조금 덜어낸 판과 많이 덜어낸 판의 중간, 비율은 황금 비율). 글자와 사이는 8·13·21·34에서, 나눔은 0.618과 0.382에서 고른다
   const PAGE = 0.733, SPREAD = 1.465; // 잡지 한 쪽과 펼친 두 쪽의 가로÷세로. 디자인 뱅크의 잡지 여덟 권을 재어 고름(한 쪽 0.68~0.78, 두 쪽 1.35~1.53)
-  const PHI = 0.618, MX = 0.077, MY = 0.055, FS = 0.7, POP = 0.84, OBJZ = 0.85; // 둘레 여백(폭·높이의 몇 배), 이름 크기, 만화 주인공과 책상 위 물건의 크기
+  const PHI = 0.618, MX = 0.077, MY = 0.055, FS = 0.7, OBJZ = 0.85; // 둘레 여백(폭·높이의 몇 배), 이름 크기, 책상 위 물건의 크기
   const gapOf = () => (phone() ? 8 : innerWidth < innerHeight || innerHeight < 500 ? 13 : 21), big = (n) => n * FS;
   const px = (n) => R1(n) + 'px', box = (x, y, w, h) => `left:${px(x)};top:${px(y)};width:${px(w)};height:${px(h)};`;
   const widths = {};
@@ -499,7 +509,8 @@
     });
     return out;
   }
-  // 놀이: 기울어진 만화 칸. 주인공(tile.fg)은 tile.pop [칸 폭의 몇 배, 칸 높이의 몇 배]만큼 커서 칸 밖으로 나온다
+  // 놀이: 기울어진 만화 칸. 12/24 23:11 석스님 "막 튀어나오고 이럼 안됨": 그림은 모두 제 칸 안에만 놓는다
+  // 주인공(tile.fg)은 이름 아래에서 기울어진 칸에 온전히 들어가는 가장 큰 크기(tile.ratio = 그림의 가로÷세로). 배경에 그려진 인물은 tile.keep = [그림 폭, 높이, 왼쪽, 위, 오른쪽, 아래]가 칸 안에 다 보이게 놓는다
   function comic(t, ps, W, H, ph) {
     const g = ph ? 8 : 13, m = 3, most = ph ? 4 : 6; let sub = rowsOf(t, ps), rows = [], rest = '';
     if (ps.length > 12) { // 게임이 많으면 자주 여는 것만 만화 칸에, 나머지는 아래 작은 칸에 모두
@@ -508,31 +519,52 @@
     }
     if (ph) {
       const flat = sub.flat();
-      if (flat.length % 2) { const big = Math.max(0, flat.findIndex((p) => (tileOf(p).pop || [0])[0] > 1)); rows.push(flat.splice(big, 1)); }
+      if (flat.length % 2) { const big = Math.max(0, flat.findIndex((p) => tileOf(p).lead)); rows.push(flat.splice(big, 1)); }
       for (let i = 0; i < flat.length; i += 2) rows.push(flat.slice(i, i + 2));
     } else {
       rows = sub.flatMap((a) => (a.length > 5 ? [a.slice(0, Math.ceil(a.length / 2)), a.slice(Math.ceil(a.length / 2))] : [a]));
       if (rows.length === 3) rows = [rows[2], rows[0], rows[1]];
     }
-    const R = rows.length, rh = (H - 2 * m) / R, SK = ph ? 0.1 : 0.12, TL = ph ? 5 : 13; // 칸 선은 줄마다 반대로 기운다
+    const R = rows.length, rh = (H - 2 * m) / R, SK = rows.some((a) => a.length > 3) ? 0.07 : ph ? 0.08 : 0.1, TL = ph ? 5 : 13; // 칸 선은 줄마다 반대로 기운다
     const yAt = (r, x) => (r === 0 ? m : r === R ? H - m : m + r * rh + (r % 2 ? 1 : -1) * TL * (x / W * 2 - 1));
-    let out = '', ink = '', fg = '', names = '', i = 0;
+    const wide = (T) => (T.slim && !ph ? 1 : T.ratio || (T.keep ? (T.keep[4] - T.keep[2]) / (T.keep[5] - T.keep[3]) : 1.4)); let ink = '', i = 0; const C = [];
     rows.forEach((a, r) => {
-      const wt = a.map((p, c) => 1 + ((c + r) % 2 ? -0.1 : 0.12) + ((tileOf(p).pop || [0])[0] > 1.1 ? 0.3 : 0)), S = wt.reduce((x, y) => x + y, 0), X = [0]; let acc = 0; wt.forEach((q) => X.push((acc += q / S)));
+      const wt = a.map((p, c) => 1 + ((c + r) % 2 ? -0.1 : 0.12) + Math.max(0, Math.min(0.2, (wide(tileOf(p)) - 1.4) * 0.2))), S = wt.reduce((x, y) => x + y, 0), X = [0]; let acc = 0; wt.forEach((q) => X.push((acc += q / S)));
       const xAt = (c, top) => (c === 0 ? m : c === a.length ? W - m : m + X[c] * (W - 2 * m) + (top ? 1 : -1) * ((r + c) % 2 ? 1 : -1) * rh * SK);
       a.forEach((p, c) => {
         const L = c ? g / 2 : 0, Rr = c < a.length - 1 ? g / 2 : 0, l0 = xAt(c, 1) + L, r0 = xAt(c + 1, 1) - Rr, l1 = xAt(c, 0) + L, r1 = xAt(c + 1, 0) - Rr, up = r ? g / 2 : 0, dn = r < R - 1 ? g / 2 : 0;
         const Q = [[l0, yAt(r, l0) + up], [r0, yAt(r, r0) + up], [r1, yAt(r + 1, r1) - dn], [l1, yAt(r + 1, l1) - dn]], x = Math.min(l0, l1), y = Math.min(Q[0][1], Q[1][1]), w = Math.max(r0, r1) - x, h = Math.max(Q[2][1], Q[3][1]) - y, T = tileOf(p);
-        const f = Math.min(ph ? 23 : big(54), h * 0.24, (Math.min(r0, r1) - Math.max(l0, l1)) * 0.8 / em(p)), right = c === a.length - 1 && a.length > 1 && r % 2 === 1, pop = T.fg && T.pop;
-        const wide = T.wide && !pop && !T.closeup && w / h > 1.15;
-        out += cell(p, 'pn', box(x, y, w, h) + `clip-path:polygon(${Q.map((q) => px(q[0] - x) + ' ' + px(q[1] - y)).join(',')});`, `<div class="ar">${img(wide ? T.wide : T.img, 'im')}</div>`, i);
+        // 높이 a~b(칸 위에서부터)에서 두 빗변 사이에 온전히 들어가는 왼쪽과 오른쪽
+        const span = (a, b) => { const e = (u, v, t) => u + (v - u) * Math.max(0, Math.min(1, t / h)); return [Math.max(e(l0, l1, a), e(l0, l1, b)) - x, Math.min(e(r0, r1, a), e(r0, r1, b)) - x]; };
+        C.push({ p, T, x, y, w, h, Q, span, top: Math.max(Q[0][1], Q[1][1]) - y, end: Math.min(Q[2][1], Q[3][1]) - y, i });
         ink += `<path data-ink="${esc(p.id)}" d="M${Q.map((q) => q.map(R1).join(' ')).join('L')}Z"/>`;
-        if (pop) { const fw = w * pop[0] * POP, fh = h * pop[1] * POP; fg += img(T.fg, 'hero', `${box(x + (w - fw) / 2 + (l1 - l0) / 3, y + h * 0.97 - fh, fw, fh)}--i:${i}`).replace('<img', `<img data-for="${esc(p.id)}"`); }
-        const nx = right ? `right:${px(W - Math.min(r0, r1) + f * 0.3)};` : `left:${px(Math.max(l0, l0 + (l1 - l0) * (f * 1.2) / h) + f * 0.3)};`, ny = `top:${px(Math.max(Q[0][1], Q[1][1]) + f * 0.16)};`;
-        names += `<span class="nm2" data-for="${esc(p.id)}" style="${nx}${ny}--fs:${px(f)};--i:${i};--r:${(i % 3 - 1) * 1.5}deg">${nameTag(p)}</span>`; i++;
+        i++;
       });
     });
-    return `${out}<svg class="ink" width="${W}" height="${H}" aria-hidden="true">${ink}</svg><div class="over">${fg}${names}</div>${rest}`;
+    // 이름은 모든 칸이 같은 크기. 좁은 칸은 띄어 쓴 자리에서 두 줄로 나눈다
+    const words = (p) => { const q = p.name.split(' '), n = em(p), len = p.name.length; return [[p.name], ...q.slice(1).map((_, k) => [q.slice(0, k + 1).join(' '), q.slice(k + 1).join(' ')])].map((L) => ({ L, n: Math.max(...L.map((s) => s.length)) / len * n * (L.length > 1 ? 1.06 : 1) })); };
+    const room = (o, f, k) => { const [a, b] = o.span(o.top, o.top + f * (0.34 + 1.16 * k.L.length)); return b - a - f * 0.7 >= k.n * f && f * 1.16 * k.L.length < o.h * 0.36; };
+    const lines = (o, f) => o.words.find((k) => room(o, f, k)); C.forEach((o) => { o.words = words(o.p).sort((a, b) => a.L.length - b.L.length || a.n - b.n); });
+    let f = ph ? 23 : big(54); while (f > 13 && !C.every((o) => lines(o, f))) f -= 0.5;
+    const out = C.map((o) => {
+      const { p, T, x, y, w, h, Q, span, top, end, i } = o, k = lines(o, f) || o.words[0], nh = f * (0.34 + 1.16 * k.L.length), pad = ph || h < 170 ? 5 : 12, low = Math.min(top + nh + (pad > 5 ? 8 : 3), top + (end - top) * 0.45);
+      const seat = (ratio, foot = end - pad * 0.8) => { // 가로세로 비율이 ratio인 그림이 이름 아래에 들어가는 가장 큰 자리
+        let sh = Math.max(20, foot - low), q; for (;; sh -= 1) { q = span(foot - sh, foot); if (sh < 9 || q[1] - q[0] - 2 * pad >= sh * ratio) break; }
+        return { w: sh * ratio, h: sh, x: (q[0] + q[1] - sh * ratio) / 2, y: foot - sh };
+      };
+      let bg = img(T.img, 'im'), hero = '', s = null;
+      if (T.fg) { // 키가 큰 칸에서는 세로로 쌓은 그림(tile.slim)이 더 크게 들어가면 그것을 쓴다
+        s = seat(T.ratio || 1.5); const v = T.slim && seat(T.slimRatio), up = v && v.w * v.h > s.w * s.h; if (up) s = v;
+        hero = img(up ? T.slim : T.fg, 'hero', `${box(s.x, s.y, s.w, s.h)}--i:${i}`).replace('<img', `<img data-for="${esc(p.id)}"`);
+      }
+      if (T.keep) {
+        const [iw, ih, a, b, c, d] = T.keep, k0 = s ? s.y + s.h * 0.15 : undefined, S = seat((c - a) / (d - b), k0), z = Math.max(w / iw, h / ih, S.w / (c - a)), into = (v, lo) => Math.min(0, Math.max(lo, v));
+        bg = img(T.tall || T.img, 'im', `inset:auto;object-fit:fill;${box(into(S.x + S.w / 2 - (a + c) / 2 * z, w - iw * z), into(S.y + S.h - d * z, h - ih * z), iw * z, ih * z)}`);
+      }
+      const name = `<span class="nm2" data-for="${esc(p.id)}" style="left:${px(x + span(top, top + nh)[0] + f * 0.3)};top:${px(y + top + f * 0.3)};--fs:${px(f)};--i:${i};--r:${(i % 3 - 1) * 1.5}deg">${nameTag({ ...p, name: k.L.join('\n') })}</span>`;
+      return [cell(p, 'pn', box(x, y, w, h) + `clip-path:polygon(${Q.map((q) => px(q[0] - x) + ' ' + px(q[1] - y)).join(',')});`, `<div class="ar">${bg}</div>${hero}`, i), name];
+    });
+    return `${out.map((o) => o[0]).join('')}<svg class="ink" width="${W}" height="${H}" aria-hidden="true">${ink}</svg><div class="over">${out.map((o) => o[1]).join('')}</div>${rest}`;
   }
   // 사람: 책상 위에 놓인 물건. tile.obj가 물건 이름이고, 없으면 사진 한 장으로 놓는다
   const OBJ = {
@@ -624,8 +656,8 @@ else if (t.id === 'play') h = comic(t, t.ps, W, H, ph);
     else if (t.id === 'bio') h = sheet(t.ps, W, H, ph);
     else { // 읽을거리는 책, 도구는 책장 칸
       const b = t.ps.filter(isRead), u = t.ps.filter((p) => !isRead(p));
-      if (ph) { const bh = !u.length ? H : b.length ? H * (u.length > 4 ? 0.33 : 0.44) : 0; h = books(b, W, bh, { lie: 1, lead: b.length < 3 ? bh * 0.6 : 0, about: 1 }) + bays(u, 0, bh + gapOf(), W, H - bh - gapOf(), u.length > 3 ? 2 : 1, { about: 1 }); }
-      else { const pw = (((H + gapOf()) / 2 - gapOf()) - footOf(H, 2)) * SPREAD, bw = !u.length ? W : !b.length ? 0 : b.length > 2 ? W * (tall ? 0.46 : 1 - PHI) : u.length === 2 && !tall ? Math.max(W * 0.5, Math.min(W * 0.64, W - pw - gapOf() * 1.5)) : W * 0.56; const g = b.length ? gapOf() * 1.5 : 0; h = books(b, bw, H, { fronts: b.length < 3, about: 1, foot: b.length > 2 ? footOf(H, u.length > 6 ? (tall ? 4 : 3) : 2) : 0 }) + bays(u, bw + g, 0, W - bw - g, H, u.length > 6 ? (tall ? 2 : 3) : u.length > 3 ? 2 : 1, { about: 1 }); }
+      if (ph) { const bh = !u.length ? H : b.length ? H * (u.length > 4 ? 0.33 : 0.44) : 0; h = books(b, W, bh, { lie: 1, lead: b.length < 3 ? bh * 0.6 : 0, about: 1 }) + bays(u, 0, bh + gapOf(), W, H - bh - gapOf(), u.length > 1 ? 2 : 1, { about: 1 }); }
+      else { const pw = (((H + gapOf()) / 2 - gapOf()) - footOf(H, 2)) * SPREAD, bw = !u.length ? W : !b.length ? 0 : b.length > 2 ? W * (tall ? 0.46 : 1 - PHI) : u.length === 2 && !tall ? Math.max(W * 0.5, Math.min(W * 0.64, W - pw - gapOf() * 1.5)) : W * 0.56; const g = b.length ? gapOf() * 1.5 : 0; h = books(b, bw, H, { fronts: b.length < 3, about: 1, foot: b.length > 2 ? footOf(H, u.length > 6 ? (tall ? 4 : 3) : 2) : 0 }) + bays(u, bw + g, 0, W - bw - g, H, u.length > 6 ? (tall ? 2 : 3) : u.length > (tall ? 3 : 2) ? 2 : 1, { about: 1 }); }
     }
     S.className = `st s-${tab}${anim && !REDUCED ? ' go' : ''}`; S.innerHTML = `<div class="zone" style="${tab === 'all' ? box(mx - (ph ? 12 : 28), 0, W + (ph ? 24 : 56), fh) : box(mx, my, W, H)}">${h}</div>`; if (anim) S.scrollTop = 0;
     clearTimeout(state.go); state.go = setTimeout(() => S.classList.remove('go'), 1200);

@@ -290,22 +290,14 @@ dialog::backdrop{background:rgba(0,0,0,.36);backdrop-filter:blur(6px);-webkit-ba
   <div class="lock__inner">
     <h1 class="lock__name" id="lock-title">단골집</h1>
     <p class="lock__sub" id="lockMsg">서가를 꺼내는 중이에요.</p>
+    <form id="lockForm" hidden>
+      <input type="text" name="username" autocomplete="username" value="seoks" hidden>
+      <div class="lock__field"><input id="pass" type="password" autocomplete="current-password" aria-label="비밀번호" placeholder="비밀번호" required><button class="lock__go" id="goBtn" type="submit">들어가기</button></div>
+      <p class="lock__error" id="lockError" role="alert"></p>
+    </form>
   </div>
 </main>
-<!-- 2026-12-03 v2.0 선생님 지시: 서가는 누구나 보고, 별점·감상평·안 볼래요만 열쇠(예전과 같은 열쇠)로 막는다 -->
-<dialog id="owner" aria-labelledby="ownerTitle">
-  <form class="sheet" id="ownerForm" autocomplete="on">
-    <button class="sheet__close" type="button" data-close aria-label="닫기">×</button>
-    <h2 class="sheet__title" id="ownerTitle">로그인</h2>
-    <p class="hint" id="ownerLead">로그인하면 처음 몇 가지 질문으로 취향을 잡고, 별점을 남길수록 내 서가로 바뀌어요.</p>
-    <label class="fld">아이디<input id="uid" autocomplete="username" autocapitalize="off" spellcheck="false" required></label>
-    <label class="fld">비번<input id="pass" type="password" autocomplete="current-password" required></label>
-    <label class="lock__remember"><input type="checkbox" id="remember" checked> 이 기기에서 기억하기</label>
-    <div class="rate__actions"><button class="pill" id="goBtn" type="submit">들어가기</button><button class="pill pill--ghost" type="button" id="signupBtn">처음이에요, 새로 만들기</button></div>
-    <p class="hint">비번은 다른 사이트에서 쓰는 것과 다르게 만들어 주세요. 비번은 이 기기에서 풀 수 없는 값으로 바꾼 뒤에만 보내고 저장해요.</p>
-    <p class="lock__error" id="lockError" role="alert"></p>
-  </form>
-</dialog>
+<!-- 12/25 석스님: 로그인해야 열린다. 서가 자료는 이 저장소에 없고, 서버가 로그인한 기기에만 준다(/api/radar/dangol) -->
 <dialog id="quiz" aria-labelledby="quizTitle"><form class="sheet" id="quizForm"></form></dialog>
 
 <div id="app" hidden>
@@ -319,7 +311,6 @@ dialog::backdrop{background:rgba(0,0,0,.36);backdrop-filter:blur(6px);-webkit-ba
       <button type="button" data-panel="log"><span id="logName">읽은 책</span><b id="cntLog"></b></button>
       <button type="button" data-panel="archive">보관함<b id="cntArchive"></b></button>
       <button type="button" id="openAsk" class="nav-ask">물어보기</button>
-      <button type="button" id="whoBtn" class="who">로그인</button>
       <button type="button" id="openSettings">설정</button>
     </nav>
   </div></header>
@@ -339,7 +330,7 @@ dialog::backdrop{background:rgba(0,0,0,.36);backdrop-filter:blur(6px);-webkit-ba
 
   <main class="board" id="board" aria-label="칸별 추천"></main>
 
-  <footer><span>단골집. 책·웹툰·웹소설·영화·드라마를 골라 두는 맞춤 서가예요. 로그인하면 내 취향 서가로 바뀌어요. 칸마다 TOP 10을 고르고 5위까지 보여 드려요. 작품을 누르면 핵심 이유가 펼쳐져요.<br>영화·드라마 평점과 볼 곳은 <a href="https://www.themoviedb.org/" target="_blank" rel="noopener">TMDB</a>, 관객 수는 영화진흥위원회 KOBIS 자료를 써요. 이 앱은 TMDB API를 쓰지만 TMDB가 보증하거나 인증한 앱은 아니에요.</span><span id="footVer"></span></footer>
+  <footer><span>단골집. 책·웹툰·웹소설·영화·드라마를 골라 두는 맞춤 서가예요. 칸마다 TOP 10을 고르고 5위까지 보여 드려요. 작품을 누르면 핵심 이유가 펼쳐져요.<br>영화·드라마 평점과 볼 곳은 <a href="https://www.themoviedb.org/" target="_blank" rel="noopener">TMDB</a>, 관객 수는 영화진흥위원회 KOBIS 자료를 써요. 이 앱은 TMDB API를 쓰지만 TMDB가 보증하거나 인증한 앱은 아니에요.</span><span id="footVer"></span></footer>
 </div>
 
 <dialog id="sheet" aria-labelledby="sheetTitle"><div class="sheet" id="sheetBody"></div></dialog>
@@ -367,9 +358,7 @@ const clamp = (x,a,b) => Math.max(a, Math.min(b, x));
 /* ── 잠금 해제 ── */
 function b64(s){ const bin = atob(s); const u = new Uint8Array(bin.length); for (let i=0;i<bin.length;i++) u[i] = bin.charCodeAt(i); return u; }
 async function openVault(pass){
-  const res = await fetch("vault.json", {cache:"no-store"});
-  if (!res.ok) throw new Error("net");
-  const v = await res.json();
+  const v = VAULT; if (!v) throw new Error("net");
   const base = await crypto.subtle.importKey("raw", new TextEncoder().encode(pass.normalize("NFC")), "PBKDF2", false, ["deriveKey"]);
   const key = await crypto.subtle.deriveKey({name:"PBKDF2", salt:b64(v.salt), iterations:v.iter, hash:"SHA-256"}, base, {name:"AES-GCM", length:256}, false, ["decrypt"]);
   let pt;
@@ -378,9 +367,8 @@ async function openVault(pass){
   return JSON.parse(new TextDecoder().decode(pt));
 }
 
-let D = null, S = null, W = {}, PICK = {}, NOTE = {}, SEC = {}, PIN = new Set(), OWNER = false, MEMBER = false, ME = null, pendingOwner = null;
-/* ── 계정(2026-12-03 v2.1 선생님 지시): 로그인 없이 = 석스님 서가(별점으로 배운 취향까지), 아이디·비번 = 각자 서가.
-   주인(석스)은 예전 열쇠 그대로, 회원은 구글 시트(Apps Script)에 사람마다 기록을 둔다. 비번은 PBKDF2로 바꾼 값만 보낸다. ── */
+let VAULT = null, D = null, S = null, W = {}, PICK = {}, NOTE = {}, SEC = {}, PIN = new Set(), OWNER = false, MEMBER = false, ME = null;
+/* ── 계정(12/25): 석스님만 로그인해서 본다. 새 회원 만들기는 닫음(회원 0명). 아래 MEMBER 길은 허락한 사람을 받을 때 다시 쓴다. ── */
 const K2 = {member: "dangol.member", guest: "dangol.state.guest"};
 const stateKey = () => OWNER ? K.state : MEMBER ? "dangol.state.m." + ME.id : K2.guest;
 const memberEp = () => (D && D.endpoint) || "";
@@ -395,10 +383,6 @@ async function callMember(body, signal){
   const ep = memberEp(); if (!ep) throw new Error("noep");
   const r = await fetch(ep, {method: "POST", headers: {"Content-Type": "text/plain;charset=utf-8"}, body: JSON.stringify(body), signal});
   return r.json();
-}
-async function loadPublicTaste(){
-  const ep = memberEp(); if (!ep) return;
-  try { const j = await (await fetch(`${ep}?type=publicTaste`)).json(); if (j && j.ok && j.taste) D.publicTaste = j.taste; } catch (e) {}
 }
 function slimState(){
   return {ratings: S.ratings, restored: S.restored, shown: S.shown, bench: S.bench, filled: S.filled, history: S.history.slice(-12), quiz: S.quiz || null,
@@ -451,17 +435,18 @@ async function memberMerge(){
   if (n){ store.set(stateKey(), T); if (S){ setPrefs(); renderAll(); } }
   return n;
 }
-function setWho(){
-  const b = $("#whoBtn"); if (!b) return;
-  b.textContent = OWNER ? "석스님" : MEMBER ? `${ME.id}님` : "로그인";
+const SHELF_API = "/api/radar/dangol";
+async function loadShelf(){
+  const r = await fetch(SHELF_API, {cache: "no-store", credentials: "same-origin"});
+  if (r.status === 401) throw new Error("lock");
+  if (!r.ok) throw new Error("net");
+  const j = await r.json(); VAULT = j.vault || null; j.shelf.sync = j.sync || null; return j.shelf;
 }
-async function loadShelf(){ const r = await fetch("shelf.json", {cache:"no-store"}); if (!r.ok) throw new Error("net"); return r.json(); }
-/* 열쇠가 맞으면 vault.json(시트 연결 정보만 암호화)을 풀어 주인으로 연다 */
-async function unlockOwner(pass){ const v = await openVault(pass); D.sync = v.sync || null; OWNER = true; }
-function asOwner(fn){
-  if (canRate()) return fn();
-  pendingOwner = fn; $("#lockError").textContent = ""; $("#pass").value = "";
-  const d = $("#owner"); if (!d.open) d.showModal(); setTimeout(() => $("#pass").focus(), 60);
+/* 시트 연결 정보는 예전 단골집 비번으로 잠겨 있다. 한 기기에서 한 번 풀면 서버가 맡아 두고, 로그인한 다른 기기는 묻지 않고 받는다 */
+async function unlockSync(pass){
+  const v = await openVault(pass); if (!v.sync) throw new Error("key");
+  D.sync = v.sync;
+  fetch(SHELF_API + "/sync", {method: "POST", credentials: "same-origin", headers: {"content-type": "application/json"}, body: JSON.stringify(v.sync)}).catch(() => {});
 }
 const POS = ["재밌","재미있","최고","좋았","강추","인생작","몰입","감동","꿀잼","추천","빠져"];
 const NEG = ["재미없","노잼","지루","별로","고구마","답답","실망","하차","유치","늘어지","안 좋","안좋","아쉬"];
@@ -499,11 +484,10 @@ function basePref(tag){
 const DAY = 864e5, REST_DAYS = 28, SKIP_SIG = -0.25;
 /* 한 번 평가한 작품은 다시 추천하지 않는다(2026-12-03 선생님 "내가 한번 평가한게 다시 추천으로 올라오지 않게").
    별점·다 읽음·관심 없음을 남긴 작품과, 같은 작품의 다른 판(웹소설↔웹툰처럼 같은 원제목, 같은 책/영상 쪽)을 뺀다.
-   '안 볼래요'만 4주 쉬고 돌아온다. 로그인 안 한 화면은 석스님이 평가한 목록(publicTaste.seen)도 뺀다. 평가를 지우면 다시 후보. */
+   '안 볼래요'만 4주 쉬고 돌아온다. 평가를 지우면 다시 후보. */
 function ratedSet(){
   const set = new Set(), add = w => w && set.add((w.video ? "v|" : "b|") + w.ip);
   for (const id in S.ratings){ const r = S.ratings[id]; if (r && !r.deleted && r.status !== "skip") add(W[id]); }
-  if (!OWNER && !MEMBER && D.publicTaste) for (const id of D.publicTaste.seen || []) add(W[id]);
   return set;
 }
 const ratedOut = w => ratedSet().has((w.video ? "v|" : "b|") + w.ip);
@@ -519,14 +503,16 @@ function signal(r){
   s += Math.min(pos,2) * 0.25 - Math.min(neg,2) * 0.25;
   return clamp(s, -1, 1);
 }
+/* 작가 칸에는 사람만 있지 않다. 영상은 「TMDB 2026」, 「원제 …」, 방송사가 적힌 것이 많아 「감독」이 있을 때만 사람으로 본다.
+   사람이 아니면 빈 값이고, 빈 값끼리는 같은 작가로 치지 않는다(12/25) */
+const authorOf = w => { const a = String(w.author || "").trim(); return /^(원제|TMDB)/.test(a) || (isVideo(w) && !/감독/.test(a)) ? "" : a; };
 function learn(){
   const L = {tag:{}, author:{}, ip:{}};
-  if (!OWNER && !MEMBER && D.publicTaste){ const T = D.publicTaste; Object.assign(L.tag, T.tag || {}); Object.assign(L.author, T.author || {}); Object.assign(L.ip, T.ip || {}); return L; }
   for (const id in S.ratings){
     const r = S.ratings[id], w = W[id]; if (!w || r.deleted) continue;
     const s = signal(r); if (!s) continue;
     for (const t of w.tags){ let f = s < 0 && basePref(t) >= 0.6 ? 0.5 : 1; if (GENERIC.some(g => t.includes(g))) f *= 0.4; L.tag[t] = (L.tag[t] || 0) + 0.45 * s * f; }
-    L.author[w.author] = (L.author[w.author] || 0) + 0.6 * s;
+    const by = authorOf(w); if (by) L.author[by] = (L.author[by] || 0) + 0.6 * s;
     L.ip[w.ip] = (L.ip[w.ip] || 0) + 0.8 * s;
   }
   // 물어보기 대화에서 알게 된 취향(선생님이 직접 말한 것만)
@@ -546,7 +532,7 @@ function rawScore(w, L){
   let sum = 0; const n = w.tags.length || 1;
   for (const t of w.tags) sum += basePref(t) + learnedTag(t, L);
   let raw = sum / Math.sqrt(n);
-  raw += (L.author[w.author] || 0) + (L.ip[w.ip] || 0) * 0.5;
+  raw += (L.author[authorOf(w)] || 0) + (L.ip[w.ip] || 0) * 0.5;
   if (w.checked) raw += 0.05;
   const pk = !MEMBER && (PICK[w.id] || NOTE[w.id]);
   if (pk) raw += (pk.badge === "찰떡" || pk.badge === "강력 추천" ? 0.7 : pk.badge === "좋아하실 거예요" ? 0.4 : 0.1) * (PICK[w.id] ? 1 : 0.6);
@@ -554,7 +540,7 @@ function rawScore(w, L){
   // 완결작 위주(2026-12-03 선생님 답: 완결된 것 위주, 길이 상관없음)
   if ((!MEMBER || (S.quiz && S.quiz.completed)) && /완결|단권|개정증보판/.test(w.status || "")) raw += 0.12;
   if (MEMBER && S.quiz && S.quiz.newBias){ const y = parseInt(w.year, 10) || 0; if (y) raw += (y >= 2024 ? 1 : -0.5) * S.quiz.newBias; }
-  // 영상: 좋아하신 작가·작품이 원작이면 더한다(로또 1등도 출근합니다 = 서인하, 재벌집 막내아들 = 산경 등)
+  // 영상: 좋아하신 작가·작품이 원작이면 더한다
   if (!MEMBER && w.video && w.adapt && likedOrig(w.adapt)) raw += 0.35;
   const tw = S.talk.works[w.id];
   if (tw && !tw.off) raw += tw.signal === "want" ? 0.5 : tw.signal === "skip" ? -0.9 : 0;
@@ -580,7 +566,7 @@ function computeArchive(){
       if (w.id === id || isVideo(w) !== isVideo(src) || w.read || PIN.has(w.id) || activeRating(w.id) || S.restored[w.id] || out[w.id]) continue;
       let why = "";
       if (w.ip === src.ip) why = "같은 작품의 다른 판이에요";
-      else if (authorKey(w.author) === authorKey(src.author)) why = "같은 작가의 작품이에요";
+      else if (authorOf(w) && authorKey(authorOf(w)) === authorKey(authorOf(src))) why = "같은 작가의 작품이에요";
       else {
         const sh = sharedTags(w.tags, src.tags);
         if ((w.section === src.section && sh.length >= 2) || sh.length >= 3) why = `비슷한 결이에요 (${sh.slice(0,3).join(", ")})`;
@@ -700,8 +686,8 @@ function pickTen(sec, good, all, pins){
   const rules = (D.rules || {})[sec] || [];
   const pick = [], ips = new Set(), authors = {}, cnt = rules.map(() => 0);
   const groupsOf = id => rules.map((g, i) => matchRule(W[id], g.match) ? i : -1).filter(i => i >= 0);
-  const ok = (id, strict) => !pick.includes(id) && !ips.has(W[id].ip) && (authors[W[id].author] || 0) < 2 && (!strict || groupsOf(id).every(i => cnt[i] < rules[i].max));
-  const take = id => { pick.push(id); ips.add(W[id].ip); authors[W[id].author] = (authors[W[id].author] || 0) + 1; for (const i of groupsOf(id)) cnt[i]++; };
+  const ok = (id, strict) => !pick.includes(id) && !ips.has(W[id].ip) && (authors[authorOf(W[id])] || 0) < 2 && (!strict || groupsOf(id).every(i => cnt[i] < rules[i].max));
+  const take = id => { pick.push(id); ips.add(W[id].ip); const by = authorOf(W[id]); if (by) authors[by] = (authors[by] || 0) + 1; for (const i of groupsOf(id)) cnt[i]++; };
   for (const id of pins) if (pick.length < TOP_N && W[id] && ok(id, false)) take(id);
   rules.forEach((g, i) => { for (const src of [good, all]) for (const c of src){ if (cnt[i] >= g.min || pick.length >= TOP_N) break; if (matchRule(W[c.id], g.match) && ok(c.id, true)) take(c.id); } });
   for (const c of good){ if (pick.length >= TOP_N) break; if (ok(c.id, true)) take(c.id); }
@@ -771,8 +757,8 @@ function reroll(sec){
   const good = all.filter(c => pct(c.raw) >= 60);
   const pool = good.map(c => ({...c, j: c.key + (prev.has(c.id) ? 0 : 0.2) + Math.random() * 0.3})).sort((a,b) => b.j - a.j);
   const pick = [], ips = new Set(), authors = {};
-  const ok = c => !pick.includes(c.id) && !ips.has(W[c.id].ip) && (authors[W[c.id].author] || 0) < 2;
-  const take = c => { pick.push(c.id); ips.add(W[c.id].ip); authors[W[c.id].author] = (authors[W[c.id].author] || 0) + 1; };
+  const ok = c => !pick.includes(c.id) && !ips.has(W[c.id].ip) && (authors[authorOf(W[c.id])] || 0) < 2;
+  const take = c => { pick.push(c.id); ips.add(W[c.id].ip); const by = authorOf(W[c.id]); if (by) authors[by] = (authors[by] || 0) + 1; };
   for (const id of pinsOf(sec, A)) take({id});
   for (const c of pool){ if (pick.length >= 4) break; if (ok(c)) take(c); }
   const tries = jit(all.filter(c => ok(c) && pct(c.raw) >= 50 && !prev.has(c.id))).slice(0, 6);
@@ -957,7 +943,7 @@ function commit(rec){
 
 /* ── 구글 시트 동기화 ── */
 const endpoint = () => store.get(K.endpoint) || (D.sync && D.sync.endpoint) || (D && D.endpoint) || "";
-let syncNote = "";
+let syncNote = "", pulled = false;
 function setSync(t){ syncNote = t; const el = $("#syncState"); if (el) el.textContent = t; }
 function tables(){
   const day = t => { const d = new Date(t); return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")} ${String(d.getHours()).padStart(2,"0")}:${String(d.getMinutes()).padStart(2,"0")}`; };
@@ -975,19 +961,13 @@ function tables(){
 async function pushState(){
   if (MEMBER) return memberPush();
   const ep = endpoint(); if (!ep || !OWNER || !D.sync) return;
+  if (!pulled && !(await pullState())) return;   // 새 기기의 빈 기록이 시트의 별점을 덮지 않게
   const t = tables();
   try {
-    const res = await fetch(ep, {method:"POST", headers:{"Content-Type":"text/plain;charset=utf-8"}, body: JSON.stringify({token:D.sync.token, type:"state", state:{ratings:S.ratings, restored:S.restored, history:S.history, talk:S.talk, at:S.at}, table:t.ratings, archive:t.archive, history:t.history, talk:t.talk, talkNotes:t.talkNotes, publicTaste: publicTaste()})});
+    const res = await fetch(ep, {method:"POST", headers:{"Content-Type":"text/plain;charset=utf-8"}, body: JSON.stringify({token:D.sync.token, type:"state", state:{ratings:S.ratings, restored:S.restored, history:S.history, talk:S.talk, at:S.at}, table:t.ratings, archive:t.archive, history:t.history, talk:t.talk, talkNotes:t.talkNotes})});
     const j = await res.json();
     setSync(j.ok ? `구글 시트에 저장했어요. ${new Date().toLocaleTimeString("ko-KR")}` : `시트에 저장하지 못했어요. ${j.error || ""}`);
   } catch(e){ setSync("시트에 연결하지 못했어요. 설정에서 주소를 확인해 주세요."); }
-}
-function publicTaste(){
-  // 로그인 없이 보는 사람에게 줄 석스님 취향 무게(개별 별점·감상평은 넣지 않는다)
-  const L = learn(), r = o => Object.fromEntries(Object.entries(o).filter(([, v]) => Math.abs(v) >= 0.05).map(([k, v]) => [k, Math.round(v * 100) / 100]));
-  // seen: 석스님이 평가한 작품 id(별점·감상평 없이 목록만) — 로그인 안 한 화면에서도 다시 추천하지 않게
-  const seen = Object.entries(S.ratings).filter(([id, x]) => W[id] && x && !x.deleted && x.status !== "skip").map(([id]) => id);
-  return {tag: r(L.tag), author: r(L.author), ip: r(L.ip), seen, at: Date.now()};
 }
 async function pullState(){
   const ep = endpoint(); if (!ep || !OWNER || !D.sync) return false;
@@ -995,6 +975,7 @@ async function pullState(){
     const res = await fetch(`${ep}?token=${encodeURIComponent(D.sync.token)}`);
     const j = await res.json();
     if (!j.ok){ setSync(`시트에서 불러오지 못했어요. ${j.error || ""}`); return false; }
+    pulled = true;
     const changed = mergeState(S, j.state);
     if (changed){ saveState(); renderAll(); }
     setSync(`구글 시트와 맞췄어요. ${new Date().toLocaleTimeString("ko-KR")}`);
@@ -1010,6 +991,8 @@ function openSettings(){
       <label class="sr" for="ep">웹 앱 주소</label>
       <input id="ep" type="url" inputmode="url" placeholder="https://script.google.com/macros/s/…/exec" value="${esc(endpoint())}">
       <div class="rate__actions"><button class="pill" type="button" id="saveEp">연결하기</button><button class="pill pill--ghost" type="button" id="syncNow">지금 맞추기</button></div>
+      ${D.sync ? "" : `<p>지금은 별점이 이 기기에만 남아요. 예전 단골집 비번을 한 번만 넣으면 시트의 별점과 이어지고, 다음부터는 어느 기기에서도 묻지 않아요.</p>
+      <label class="sr" for="oldPass">예전 단골집 비번</label><input id="oldPass" type="password" autocomplete="off" placeholder="예전 단골집 비번"><div class="rate__actions"><button class="pill" type="button" id="oldGo">별점 잇기</button></div>`}
       <p class="sync-state" id="syncState">${esc(syncNote || (endpoint() ? "연결돼 있어요." : "아직 연결하지 않았어요."))}</p>
     </section>
     <section><h3>Claude에게 물어보기</h3>
@@ -1020,7 +1003,7 @@ function openSettings(){
       <p class="sync-state" id="aiState">${aiKey() ? `예전에 넣어 둔 키(끝자리 ${esc(aiKey().slice(-4))})는 이제 쓰지 않아요. 지워도 돼요.` : ""}</p>
     </section>
     <section><h3>기록 내려받기</h3><p>별점, 감상평, 보관함 상태를 파일로 저장해 둘 수 있어요.</p><div class="rate__actions"><button class="pill pill--ghost" type="button" id="exportState">파일로 받기</button></div></section>
-    <section><h3>계정</h3><p>${OWNER ? "석스님으로 들어와 있어요. 별점은 석스님 서가와 로그인 없이 보는 사람의 서가에 쓰여요." : MEMBER ? `${esc(ME.id)}님으로 들어와 있어요. 별점과 첫 질문 답은 ${esc(ME.id)}님 서가에만 쓰여요.` : "로그인하면 처음 질문 몇 개로 내 취향 서가를 만들 수 있어요."}</p><div class="rate__actions">${canRate() ? `<button class="pill pill--ghost" type="button" id="lockNow">로그아웃</button>` : `<button class="pill" type="button" id="ownerIn">로그인</button>`}${MEMBER ? `<button class="pill pill--ghost" type="button" id="redoQuiz">첫 질문 다시 하기</button>` : ""}</div></section>`;
+    <section><h3>로그인</h3><p>AI 작업실과 같은 로그인으로 들어와 있어요. 이 기기는 1년 동안 다시 묻지 않아요.</p></section>`;
   $("#settings").showModal();
 }
 
@@ -1048,7 +1031,7 @@ async function viaServer(body){
 const aiModel = () => { const m = String(store.get(K.aiModel) || '').replace(/^claude-(opus|sonnet)-5-5$/, 'claude-$1-5-6'); return AI_MODELS.some(x => x.id === m) ? m : AI_MODELS[0].id; };
 const aiModelName = () => (AI_MODELS.find(x => x.id === aiModel()) || AI_MODELS[0]).name;
 let chat = store.get(K.aiChat) || [], asking = false;
-const ASK_HINTS = ["이번 주말에 볼 영화 하나만 골라 줘요", "지금 서가에서 뭐부터 읽을까요?", "무빙 같은 작품 더 있어요?", "이번 주말에 한 번에 끝낼 만한 작품은요?", "웹툰 칸 다섯 작품을 비교해 줘요", "최근 별점으로 보면 제 취향이 어떻게 바뀌었나요?"];
+const ASK_HINTS = ["이번 주말에 볼 영화 하나만 골라 줘요", "지금 서가에서 뭐부터 읽을까요?", "요즘 볼 만한 드라마 있어요?", "이번 주말에 한 번에 끝낼 만한 작품은요?", "웹툰 칸 다섯 작품을 비교해 줘요", "최근 별점으로 보면 제 취향이 어떻게 바뀌었나요?"];
 
 function aiContext(){
   const L = learn(), A = computeArchive(), secName = id => (D.sections.find(s => s.id === id) || {}).name || id;
@@ -1087,7 +1070,7 @@ function aiContext(){
   return lines.join("\n");
 }
 function aiSystem(){
-  return `너는 맞춤 서가 「단골집」의 주인이다. 지금 쓰는 사람은 ${MEMBER ? ME.id + "님(회원)" : "석스님(고등학교 생물 교사, 이 서가를 만든 분)"}이고 아래에서 '선생님'은 이 사람을 가리킨다. 선생님이 웹소설·웹툰·무협·판타지·만화·경제·심리·과학(생물 6 + AI·뇌 4) 책과 영상(국내·해외 영화, 국내·해외 드라마)에 대해 묻는 것에 답한다. 영상은 볼 수 있는 OTT가 자료에 있으면 함께 말한다.
+  return `너는 맞춤 서가 「단골집」의 주인이다. 지금 쓰는 사람은 ${MEMBER ? ME.id + "님(회원)" : "석스님(이 서가를 만든 분)"}이고 아래에서 '선생님'은 이 사람을 가리킨다. 선생님이 웹소설·웹툰·무협·판타지·만화·경제·심리·과학(생물 6 + AI·뇌 4) 책과 영상(국내·해외 영화, 국내·해외 드라마)에 대해 묻는 것에 답한다. 영상은 볼 수 있는 OTT가 자료에 있으면 함께 말한다.
 지킬 것:
 - 반드시 한국어로만 쓴다(영어 문장 금지, 원제가 꼭 필요할 때만 괄호로). 해요체, 짧고 따뜻하게. 보통 3~8문장, 목록은 다섯 줄 이내.
 - 작품 제목은 꼭 「」로 감싼다(예: 「화산귀환」). 앱이 이 표시로 작품 카드를 연결한다.
@@ -1361,7 +1344,7 @@ function renderIntro(){
   document.querySelectorAll('[data-panel="taste"]').forEach(b => { b.hidden = !OWNER && !MEMBER; });
   const H = S.history, last = H[H.length - 1];
   $("#introMeta").textContent = last ? `${H.length}회 정리 ${md(last.id)}. 다음 정리 ${nextRound()}.` : "";
-  $("#footVer").textContent = `${D.appVersion || "v2.1"} · 자료 ${D.version} · ${OWNER ? "석스님" : MEMBER ? ME.id + "님" : "로그인 안 함"}`; setWho();
+  $("#footVer").textContent = `${D.appVersion || "v2.1"} · 자료 ${D.version} · ${OWNER ? "석스님" : MEMBER ? ME.id + "님" : "로그인 안 함"}`;
 }
 function renderRoundNote(){
   const el = $("#roundNote"), last = S.history[S.history.length - 1];
@@ -1497,8 +1480,8 @@ document.addEventListener("click", e => {
   if (d.mode){ S.mode = d.mode; openId = null; saveState(); renderAll(); window.scrollTo({top: 0}); return; }
   if (d.otgo){ const el = document.querySelector(`[data-toggle="${CSS.escape(d.otgo)}"]`); if (el){ if (openId !== d.otgo) toggleBook(d.otgo); const n = document.querySelector(`[data-toggle="${CSS.escape(d.otgo)}"]`); if (n) n.scrollIntoView({block: "center"}); } else toast("이 작품은 지금 서가 10위 안에 없어요. 취향 점수로는 아래쪽이에요."); return; }
   if (d.vf){ S.vf[d.vf] = d.v; saveState(); renderFilter(); renderBoard(learn(), computeArchive()); return; }
-  if (d.qstar){ asOwner(() => quickRate(d.id, +d.qstar)); return; }
-  if (d.skip){ asOwner(() => { current = d.skip; commit({stars: 0, review: "", status: "skip"}); }); return; }
+  if (d.qstar){ quickRate(d.id, +d.qstar); return; }
+  if (d.skip){ current = d.skip; commit({stars: 0, review: "", status: "skip"}); return; }
   if (d.expand){ S.expand[d.expand] = !S.expand[d.expand]; saveState(); renderBoard(learn(), computeArchive()); return; }
   if (d.open){ ["panel", "history"].forEach(x => { if ($("#" + x).open) $("#" + x).close(); }); openSheet(d.open); return; }
   if (d.history){ const last = S.history[S.history.length - 1]; if (last){ S.noteSeen = last.id; saveState(); renderRoundNote(); } openHistory(d.history); return; }
@@ -1507,7 +1490,6 @@ document.addEventListener("click", e => {
   if (d.hint){ sendAsk(d.hint); return; }
   if (d.unnote){ const n = S.talk.notes.find(x => x.id === d.unnote); if (n) n.off = Date.now(); saveState(); renderAll(); pushState(); openPanel("taste"); toast("그 취향을 지웠어요. 추천에서도 빠져요."); return; }
   if (d.unwork){ const v = S.talk.works[d.unwork]; if (v) v.off = Date.now(); saveState(); renderAll(); pushState(); openPanel("taste"); toast("그 작품 이야기를 지웠어요."); return; }
-  if (d.talkact && !canRate()){ asOwner(() => toast("주인 확인됐어요. 단추를 한 번 더 눌러 주세요.")); return; }
   if (d.talkact){
     const id = d.id, st = +(d.stars || 0);
     S.ratings[id] = d.talkact === "dismiss" ? {stars: 0, review: "", status: "dismissed", at: Date.now()} : {stars: st, review: "", status: "read", at: Date.now()};
@@ -1518,8 +1500,7 @@ document.addEventListener("click", e => {
   if (d.undismiss){ S.ratings[d.undismiss] = {deleted: true, at: Date.now()}; saveState(); renderAll(); pushState(); toast(`'${cleanTitle(W[d.undismiss].title)}'을(를) 다시 추천 후보로 돌려놨어요.`); return; }
   if (d.restore){ S.restored[d.restore] = Date.now(); saveState(); renderAll(); pushState(); toast(`'${cleanTitle(W[d.restore].title)}'을(를) 다시 꺼냈어요.`); return; }
   if (t.hasAttribute("data-close")){ t.closest("dialog").close(); return; }
-  if (d.star){ asOwner(() => { draftStars = +d.star === draftStars ? 0 : +d.star; paintStars(); }); return; }
-  if (["saveRate", "readOnly", "dismiss", "skip", "clearRate"].includes(t.id) && !canRate()){ asOwner(() => t.click()); return; }
+  if (d.star){ draftStars = +d.star === draftStars ? 0 : +d.star; paintStars(); return; }
   switch (t.id){
     case "saveRate": {
       const review = $("#review").value.trim();
@@ -1560,14 +1541,12 @@ document.addEventListener("click", e => {
       const blob = new Blob([JSON.stringify({exported: new Date().toISOString(), ...S}, null, 1)], {type: "application/json"});
       const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = "단골책방-기록.json"; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1000); return;
     }
-    case "lockNow": store.del(K.pass); store.del(K2.member); seoksKeep().then(async k => { if (k) await Promise.all([k.del("dangol-owner"), k.del("dangol-member")]); location.reload(); }); return;
+    case "oldGo": { const el = $("#oldPass"); setSync("확인하는 중이에요.");
+      unlockSync(el.value).then(() => pullState()).then(ok => { if (ok) pushState(); $("#settings").close(); openSettings(); }).catch(e => setSync(e.message === "key" ? "비번이 맞지 않아요." : "연결하지 못했어요. 잠시 뒤 다시 해 주세요.")); return; }
     case "redoQuiz": $("#settings").close(); openQuiz(); return;
-    case "whoBtn": if (canRate()) openSettings(); else asOwner(() => {}); return;
-    case "signupBtn": signupMode = true; $("#ownerForm").requestSubmit(); return;
-    case "ownerIn": $("#settings").close(); asOwner(() => {}); return;
   }
 });
-["sheet", "panel", "history", "settings", "ask", "owner", "quiz"].forEach(id => {
+["sheet", "panel", "history", "settings", "ask", "quiz"].forEach(id => {
   const dl = document.getElementById(id);
   dl.addEventListener("click", e => { if (e.target === dl) dl.close(); });
 });
@@ -1699,58 +1678,31 @@ function start(){
   else if (rec && rec.changed) toast(`이번 주 새 추천으로 ${rec.changed}개를 바꿨어요.`);
   if (endpoint()) pullState().then(ok => { if (ok && rec) pushState(); });   // 못 받았으면 낡은 기록을 올리지 않는다
 }
-let signupMode = false;
-function switchAccount(){
-  S = loadState(); setPrefs();
-  if (MEMBER && !S.quiz){ S.reset = D.reset; renderAll(); openQuiz(); return; }
-  const rec = (D.reset && S.reset !== D.reset) ? (S.reset = D.reset, runRound(true)) : runRound();
-  saveState(); renderAll();
-  return rec;
-}
-$("#ownerForm").addEventListener("submit", async e => {
-  e.preventDefault();
-  const id = $("#uid").value.trim(), pass = $("#pass").value, btn = $("#goBtn"), signup = signupMode; signupMode = false;
-  if (!id || !pass){ $("#lockError").textContent = "아이디와 비번을 넣어 주세요."; return; }
-  btn.disabled = true; $("#lockError").textContent = "";
-  try {
-    if (id === (D.ownerId || "석스")){
-      await unlockOwner(pass);
-      if ($("#remember").checked){ store.set(K.pass, pass); seoksKeep().then(k => k && k.set("dangol-owner", JSON.stringify(pass))); }
-      MEMBER = false; ME = null;
-    } else {
-      if (!memberEp()){ $("#lockError").textContent = "회원 서가는 곧 열려요."; return; }
-      if (pass.length < 4){ $("#lockError").textContent = "비번은 4자 이상으로 해 주세요."; return; }
-      const key = await deriveKey(id, pass);
-      const j = await callMember({type: signup ? "signup" : "login", id, key});
-      if (!j.ok){ $("#lockError").textContent = j.error || "들어가지 못했어요."; return; }
-      OWNER = false; MEMBER = true; ME = {id, key};
-      if ($("#remember").checked){ store.set(K2.member, ME); seoksKeep().then(k => k && k.set("dangol-member", JSON.stringify(ME))); } else { store.del(K2.member); seoksKeep().then(k => k && k.del("dangol-member")); }
-      if (j.state){ const mine = normState(store.get(stateKey())); mergeMember(mine, j.state); store.set(stateKey(), mine); }
-    }
-    pendingOwner = null; $("#owner").close();
-    switchAccount();
-    if (OWNER && endpoint()) pullState();
-    toast(OWNER ? "석스님, 어서 오세요. 별점을 남길 수 있어요." : (S.quiz ? `${id}님 서가로 바꿨어요.` : `${id}님, 반가워요. 몇 가지만 여쭤볼게요.`));
-  } catch (err){
-    $("#lockError").textContent = err.message === "key" ? "아이디나 비번이 맞지 않아요." : "들어가지 못했어요. 인터넷 연결을 확인해 주세요.";
-    $("#pass").select();
-  } finally { btn.disabled = false; }
-});
-$("#owner").addEventListener("close", () => { pendingOwner = null; });
-(async () => {
-  try { D = await loadShelf(); }
-  catch (e){ $("#lockMsg").textContent = "책방 자료를 불러오지 못했어요. 인터넷 연결을 확인해 주세요."; return; }
-  // 12/19 사파리 7일 정리 막기 — localStorage가 비면 서버 HttpOnly 1년 쿠키(/api/keep, 서버 비밀로 잠근 암호문)에서 되살림
-  const kept = async (app, k) => { let v = store.get(k); if (v) return v; const kk = await seoksKeep(); const raw = kk && await kk.get(app); if (!raw) return null; try { v = JSON.parse(raw); } catch (e){ return null; } store.set(k, v); return v; };
-  const saved = await kept("dangol-owner", K.pass);
-  if (saved){ try { await unlockOwner(saved); } catch (e){ if (e.message === "key"){ store.del(K.pass); seoksKeep().then(k => k && k.del("dangol-owner")); } } }
-  if (!OWNER){ const m = await kept("dangol-member", K2.member); if (m && m.id && m.key){ ME = m; MEMBER = true; } }
-  if (!OWNER && !MEMBER) await loadPublicTaste();
-  // 12/22 회원은 서버 기록과 먼저 합친 뒤 연다 — 옛 순서(열기 → 견주기)는 낡은 기기가 새것으로 보여 서버 별점을 덮었다
-  if (MEMBER){ try { await memberMerge(); } catch (e){ if (e.say) toast(e.say); } }
+async function open_(typed){
+  D = await loadShelf(); OWNER = true;
+  if (!D.sync){
+    // 예전에 이 기기가 기억한 단골집 비번(저장소 또는 /api/keep), 없으면 방금 넣은 비번으로 시트 연결을 한 번 푼다
+    let old = store.get(K.pass);
+    if (!old){ const k = await seoksKeep(), raw = k && await k.get("dangol-owner"); try { old = raw ? JSON.parse(raw) : null; } catch (e){} }
+    for (const p of [old, typed]) if (p && !D.sync) await unlockSync(p).catch(() => {});
+  }
   start();
-  if (MEMBER && S.quiz) memberPush();
-})();
+  if (!D.sync) toast("별점을 이으려면 설정에서 예전 단골집 비번을 한 번만 넣어 주세요.");
+}
+function showLock(msg){ $("#lockMsg").textContent = "비밀번호를 넣으면 서가가 열려요."; $("#lockForm").hidden = false; $("#lockError").textContent = msg || ""; $("#pass").focus(); }
+const openFail = e => { if (e.message === "lock") return showLock(); $("#lockMsg").textContent = "책방 자료를 불러오지 못했어요. 잠시 뒤 다시 열어 주세요."; };
+$("#lockForm").addEventListener("submit", async e => {
+  e.preventDefault();
+  const pw = $("#pass").value, btn = $("#goBtn"); btn.disabled = true; $("#lockError").textContent = "";
+  try {
+    const r = await fetch("/api/radar/login", {method: "POST", credentials: "same-origin", headers: {"content-type": "application/json"}, body: JSON.stringify({pw})});
+    if (!r.ok){ const j = await r.json().catch(() => ({})); $("#lockError").textContent = j.error || "비밀번호가 달라요"; $("#pass").select(); return; }
+    $("#pass").value = ""; await open_(pw);
+  } catch (err){ $("#lockError").textContent = "들어가지 못했어요. 인터넷 연결을 확인해 주세요."; }
+  finally { btn.disabled = false; }
+});
+if (/github\.io$/.test(location.hostname)) location.replace("https://seoks.app/dangol/");
+else open_().catch(openFail);
 
 </script>
 <!-- 석스 가판대로 돌아가는 단추: 가판대 저장소의 home.js (지우지 마세요) -->

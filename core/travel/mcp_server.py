@@ -95,9 +95,9 @@ def spend(bucket):
         while _minute and now - _minute[0] > 60:
             _minute.pop(0)
         if len(_minute) >= MIN_CAP:
-            raise ToolError('rate_limited', '1분 안에 너무 많이 불렀습니다. 잠시 뒤 다시 부르세요.')
+            raise ToolError('rate_limited', '1분 안에 요청이 너무 많았습니다. 잠시 뒤 다시 해 주세요.')
         if _count['n'].get(bucket, 0) >= DAY_CAP[bucket]:
-            raise ToolError('daily_cap', f'오늘 {bucket} 호출 상한({DAY_CAP[bucket]})에 닿았습니다. 내일 다시 쓸 수 있습니다.')
+            raise ToolError('daily_cap', f'오늘 {bucket} 호출 상한({DAY_CAP[bucket]})을 다 썼습니다. 내일 다시 쓸 수 있습니다.')
         _minute.append(now)
         _count['n'][bucket] = _count['n'].get(bucket, 0) + 1
         _save_count()
@@ -123,7 +123,7 @@ def http_json(url, headers=None, timeout=12, body=None):
         body = e.read().decode('utf-8', 'replace')
         status = e.code
     except Exception as e:
-        raise ToolError('upstream_unreachable', scrub(f'상대 서버에 닿지 못했습니다: {type(e).__name__}'))
+        raise ToolError('upstream_unreachable', scrub(f'상대 서버에 연결하지 못했습니다: {type(e).__name__}'))
     try:
         data = json.loads(body)
     except Exception:
@@ -255,7 +255,7 @@ def kakao_err(status, data, raw, what):
     hint = ''
     if status in (401, 403) or str(code) in ('-401', '-3', 'NotAuthorizedError', 'AccessDeniedError'):
         hint = (' — 카카오 디벨로퍼스 앱에서 「카카오맵」 사용 설정이 켜져 있는지 확인하세요.' if what == 'place'
-                else ' — 카카오모빌리티 길찾기 권한이 아직 없는 것일 수 있습니다. 앱은 직선거리로 어림합니다.')
+                else ' — 카카오모빌리티 길찾기 권한이 아직 없는 것일 수 있습니다. 앱은 직선거리로 추정합니다.')
     raise ToolError('kakao_error', scrub(f'카카오 {what} 오류(HTTP {status}, {code}): {msg}{hint}'))
 
 
@@ -474,14 +474,14 @@ def tool_agoda_rates(a):
 POINT = {'type': 'object', 'properties': {'lat': {'type': 'number'}, 'lng': {'type': 'number'}}, 'required': ['lat', 'lng']}
 TYPE_ENUM = {'type': 'string', 'enum': list(TYPES), 'description': 'stay 숙박, sight 관광지, food 음식점, culture 문화시설, leisure 레포츠, festival 행사, shop 쇼핑, all 전체'}
 TOOLS = [
-    ('tour_near', '좌표 둘레의 관광공사 등록 장소(숙박·관광지·음식점 등)를 가까운 순으로. 좌표·주소·전화 포함.', tool_tour_near,
+    ('tour_near', '좌표 주변의 관광공사 등록 장소(숙박·관광지·음식점 등)를 가까운 순으로. 좌표·주소·전화 포함.', tool_tour_near,
      {'type': 'object', 'properties': {'lat': {'type': 'number'}, 'lng': {'type': 'number'}, 'radius_m': {'type': 'integer', 'description': '최대 20000'},
                                        'type': TYPE_ENUM, 'rows': {'type': 'integer', 'description': '최대 50'}}, 'required': ['lat', 'lng']}),
     ('tour_search', '이름이나 낱말로 관광공사 등록 장소 찾기.', tool_tour_search,
      {'type': 'object', 'properties': {'keyword': {'type': 'string'}, 'type': TYPE_ENUM, 'rows': {'type': 'integer'}}, 'required': ['keyword']}),
     ('tour_detail', '관광공사 장소 한 곳의 소개·운영 시간·쉬는 날·주차, 숙박이면 체크인 시간과 객실 인원·비수기 최저가.', tool_tour_detail,
      {'type': 'object', 'properties': {'id': {'type': 'string', 'description': 'tour_near·tour_search의 id'}}, 'required': ['id']}),
-    ('kakao_place', '카카오 장소 검색 — 이름으로 정확한 좌표·도로명 주소·전화. lat·lng를 주면 그 둘레에서 찾는다.', tool_kakao_place,
+    ('kakao_place', '카카오 장소 검색 — 이름으로 정확한 좌표·도로명 주소·전화. lat·lng를 주면 그 주변에서 찾는다.', tool_kakao_place,
      {'type': 'object', 'properties': {'query': {'type': 'string'}, 'lat': {'type': 'number'}, 'lng': {'type': 'number'},
                                        'radius_m': {'type': 'integer'}, 'size': {'type': 'integer'}}, 'required': ['query']}),
     ('kakao_route', '카카오모빌리티 자동차 길찾기 — 걸리는 분·거리·통행료, 들르는 곳(최대 5)마다 구간 시간. 결과는 저장하지 않는다.', tool_kakao_route,
@@ -668,7 +668,7 @@ def _store_read():
     except (OSError, ValueError):
         raise ToolError('store_broken', '기록 파일을 읽지 못했습니다(백업에서 되살려야 함)')
     if not isinstance(d, dict):
-        raise ToolError('store_broken', '기록 파일 모양이 이상합니다')
+        raise ToolError('store_broken', '기록 파일 형식이 올바르지 않습니다')
     return d
 
 
@@ -818,7 +818,7 @@ def _auto_trips(seed):
         reg = reg or _short_region(t.get('place') or '')
         t.update(region=reg or '어딘가', country='한국', title=f"{reg or '사진 속'} {span}", tag=f'{y}.{mo} {reg} {span}'.replace('  ', ' '),
                  season='겨울' if mo in (12, 1, 2) else '봄' if mo < 6 else '여름' if mo < 9 else '가을',
-                 intro=(f"성장 앨범의 사진 {t.get('count', 0)}장으로 찾은 여행입니다. 사진은 같은 서버에 두 번 두지 않으려고 앨범에만 있고, 위 '앨범에서 사진 보기'로 봅니다." if t.get('album') else
+                 intro=(f"성장 앨범의 사진 {t.get('count', 0)}장으로 찾은 여행입니다. 사진은 같은 서버에 두 번 저장하지 않으려고 앨범에만 두었습니다. 위 '앨범에서 사진 보기'로 보세요." if t.get('album') else
                         f"휴대폰 사진 {t.get('count', 0)}장의 찍은 날짜와 위치로 찾은 여행입니다. 장소 이름은 카카오 지도에서 가장 가까운 곳을 붙였습니다."))
         ph = [x for d in t['days'] for s in d['stops'] for x in s.get('ph') or []]
         if ph:
@@ -1101,7 +1101,7 @@ _fired = {}
 _tries = {}
 # 예약 작업의 지침 칸이 짧아도 되게, 깨울 때 할 일을 통째로 함께 보낸다(12/18 석스님이 API로 깨우는 예약 작업을 새로 만듦)
 ROUTINE_HOWTO = """[여행 코스 요청 <id>] 석스님 「여행 계획 세우기」(travel.seoks.app)의 코스 요청 하나를 처리한다. 한국어로만 생각하고 쓰고, 묻지 말고 끝까지 한다.
-1. 아래 [요청 JSON]의 prompt 칸(조건·규칙·출력 형식·숙소)을 그대로 따른다. angles 칸의 다섯 성격마다 코스 한 개씩, 모두 다섯 개를 짜고 다섯 코스끼리 장소가 겹치지 않게 한다. 장소가 지금 영업하는지·운영 시간은 웹 검색으로 확인하고, 확실하지 않은 곳은 넣지 않는다. 좌표는 소수 4자리. 하루에 3~4곳(마지막 날은 2~3곳)을 넣어 하루가 비지 않게 한다. 출발지(집)는 요청 cond.from(좌표 cond.from_lat·from_lng)으로 본다. 운전은 한 번에 최대 2시간이다 — 출발지에서 2시간이 넘는 곳이면 2시간 안쪽에 놀거나 밥 먹을 곳을 넣어 쉬었다 가게 하고(가는 날·오는 날 모두), stops에 그 곳도 넣는다. 숙소는 평점을 반드시 반영한다 — 네이버 지도·구글·아고다·야놀자 중 리뷰가 가장 많은 곳의 평점(5점 만점)과 리뷰 수를 웹에서 확인해 rating·rating_n·rating_src에 적고, 4.0 아래·리뷰 30건 미만은 고르지 않는다(못 찾은 평점은 지어내지 말고 다른 곳으로). 하루 운전 합계는 4시간을 절대 넘지 않는다(kakao_route로 확인, 넘으면 장소를 빼거나 일정을 나눈다). 장소마다 관광공사 tour_search로 사진 주소(image)를 찾아 img 칸에, 숙소도 image 칸에 넣는다(https로, 못 찾으면 빈칸). Seoks MCP 연결(관광공사 tour_*, 카카오 kakao_place·kakao_route, 행안부 lodging_status)이 있으면 장소 좌표·이동 시간·숙소 확인에 쓴다.
+1. 아래 [요청 JSON]의 prompt 칸(조건·규칙·출력 형식·숙소)을 그대로 따른다. angles 칸의 다섯 성격마다 코스 한 개씩, 모두 다섯 개를 짜고 다섯 코스끼리 장소가 겹치지 않게 한다. 장소가 지금 영업하는지·운영 시간은 웹 검색으로 확인하고, 확실하지 않은 곳은 넣지 않는다. 좌표는 소수 4자리. 하루에 3~4곳(마지막 날은 2~3곳)을 넣어 하루가 비지 않게 한다. 출발지(집)는 요청 cond.from(좌표 cond.from_lat·from_lng)으로 본다. 운전은 한 번에 최대 2시간이다 — 출발지에서 2시간이 넘는 곳이면 2시간 안쪽에 놀거나 밥 먹을 곳을 넣어 쉬었다 가게 하고(가는 날·오는 날 모두), stops에 그곳도 넣는다. 숙소는 평점을 반드시 반영한다 — 네이버 지도·구글·아고다·야놀자 중 리뷰가 가장 많은 곳의 평점(5점 만점)과 리뷰 수를 웹에서 확인해 rating·rating_n·rating_src에 적고, 4.0 아래·리뷰 30건 미만은 고르지 않는다(못 찾은 평점은 지어내지 말고 다른 곳으로). 하루 운전 합계는 4시간을 절대 넘지 않는다(kakao_route로 확인, 넘으면 장소를 빼거나 일정을 나눈다). 장소마다 관광공사 tour_search로 사진 주소(image)를 찾아 img 칸에, 숙소도 image 칸에 넣는다(https로, 못 찾으면 빈칸). Seoks MCP 연결(관광공사 tour_*, 카카오 kakao_place·kakao_route, 행안부 lodging_status)이 있으면 장소 좌표·이동 시간·숙소 확인에 쓴다.
 2. 결과는 JSON 하나: {"id":"<id>","region":"<요청 region>","nights":<요청 nights>,"courses":[{"title":"","area":"","why":"","days":[{"day":1,"stops":[{"name":"","lat":0,"lng":0,"note":"","drive_min":0,"img":""}]}],"tip":"","stay":"","stays":[{"night":1,"name":"","tour_id":null,"kind":"","addr":"","room":"","why":"","check":"","price":"","rating":0,"rating_n":0,"rating_src":"","lat":0,"lng":0,"url":"","image":""}]}, … 5개]}. JSON이 올바른지 스스로 확인한다.
 3. 구글 드라이브 연결로 폴더 「AI/여행 지도/코스 결과」를 search_files로 찾고(없으면 「AI」 폴더 아래에 「여행 지도」, 그 아래 「코스 결과」 폴더를 create_file로 만든다), create_file로 그 폴더(parentId)에 제목 res_<id>.json, contentMimeType application/json, disableConversionToGoogleType true, textContent에 그 JSON을 올린다. 같은 이름이 이미 있으면 다시 만들지 않는다. 드라이브 연결이 없으면 "드라이브 연결 없음"이라고만 남기고 끝낸다.
 4. 가족 기록·사진·이름은 결과 파일 말고 다른 곳(깃허브, 메일, 다른 폴더)에 쓰지 않는다. 드라이브 파일은 지우지 않는다. 키·비밀번호는 어디에도 쓰지 않는다. 끝나면 요청 id와 코스 제목만 한 줄로 남긴다."""
@@ -1260,7 +1260,7 @@ def app_write(handler, method, path):
     if method == 'POST' and path == '/api/login':
         ip = _ip(handler)
         if _slow_down(ip):
-            handler._send(429, {'error': 'slow', 'message': '여러 번 틀려 5분 동안 쉽니다.'}); return True
+            handler._send(429, {'error': 'slow', 'message': '여러 번 틀려 5분 동안 열 수 없습니다.'}); return True
         raw = _body(handler, 4000)
         try:
             pw = str(json.loads(raw or b'{}').get('pw') or '')
@@ -1281,7 +1281,7 @@ def app_write(handler, method, path):
     if method == 'POST' and path == '/api/passwd':
         ip = _ip(handler)
         if _slow_down(ip):
-            handler._send(429, {'error': 'slow', 'message': '여러 번 틀려 5분 동안 쉽니다.'}); return True
+            handler._send(429, {'error': 'slow', 'message': '여러 번 틀려 5분 동안 열 수 없습니다.'}); return True
         try:
             a = json.loads(_body(handler, 4000) or b'{}')
         except ValueError:

@@ -28,7 +28,10 @@
   "m-ta-design-20261223": "2026-12-23T14:41:44+09:00",
   "m-20261224-gem-polish-front": "2026-12-24T08:27:01+09:00",
   "m-20261224-gem-polish-judge": "2026-12-24T08:27:01+09:00",
-  "m-20261224-가판대-탭-다듬기": "2026-12-24T17:54:57+09:00"
+  "m-20261224-가판대-탭-다듬기": "2026-12-24T17:54:57+09:00",
+  "m-20261225-gem-polish-front": "2026-12-25T17:59:51+09:00",
+  "m-20261225-gem-polish-judge": "2026-12-25T17:59:51+09:00",
+  "m-20261227-stance-muse": "2026-12-25T17:59:51+09:00"
  },
  "got": {},
  "stuck": [
@@ -51,7 +54,14 @@
   "m-20261222-가판대-탭디자인",
   "m-20261222-etf-첫화면",
   "m-20261223-국면-탭채우기",
-  "m-20261223-레이더-그림설계"
+  "m-20261223-레이더-그림설계",
+  "m-20261223-gem-polish-front",
+  "m-20261223-gem-polish-judge",
+  "m-20261223-결-그리기점괘",
+  "m-20261223-결-점괘화면",
+  "m-ta-design-20261223",
+  "m-20261224-gem-polish-front",
+  "m-20261224-gem-polish-judge"
  ],
  "wake_pending": [
   "20261212-muse-polish-weekly",
@@ -81,9 +91,12 @@
   "m-ta-design-20261223",
   "m-20261224-gem-polish-front",
   "m-20261224-gem-polish-judge",
-  "m-20261224-가판대-탭-다듬기"
+  "m-20261224-가판대-탭-다듬기",
+  "m-20261225-gem-polish-front",
+  "m-20261225-gem-polish-judge",
+  "m-20261227-stance-muse"
  ],
- "checked": "2026-12-24T17:54:56+09:00",
+ "checked": "2026-12-25T17:59:49+09:00",
  "seen": {
   "20261212-muse-polish-weekly": "2026-12-19T15:49:40+09:00",
   "m-20261212-gem-polish-judge": "2026-12-19T15:49:40+09:00",
@@ -112,7 +125,10 @@
   "m-ta-design-20261223": "2026-12-23T14:41:46+09:00",
   "m-20261224-gem-polish-front": "2026-12-24T08:27:03+09:00",
   "m-20261224-gem-polish-judge": "2026-12-24T08:27:03+09:00",
-  "m-20261224-가판대-탭-다듬기": "2026-12-24T17:55:00+09:00"
+  "m-20261224-가판대-탭-다듬기": "2026-12-24T17:55:00+09:00",
+  "m-20261225-gem-polish-front": "2026-12-25T17:59:53+09:00",
+  "m-20261225-gem-polish-judge": "2026-12-25T17:59:53+09:00",
+  "m-20261227-stance-muse": "2026-12-25T17:59:53+09:00"
  },
  "sub": {
   "20261212-muse-polish-weekly": {
@@ -247,6 +263,43 @@
    "at": "2026-12-24T17:19:50+09:00",
    "done": true,
    "why": "비공개 사슬(pickle→dot) 끝 — 답 없음"
+  },
+  "m-20261223-gem-polish-front": {
+   "path": "private",
+   "to": "pickle",
+   "at": "2026-12-25T17:59:53+09:00"
+  },
+  "m-20261223-gem-polish-judge": {
+   "path": "private",
+   "to": "pickle",
+   "at": "2026-12-25T17:59:53+09:00"
+  },
+  "m-20261223-결-그리기점괘": {
+   "path": "public",
+   "to": "gemini",
+   "req": "m-20261223-결-그리기점괘-sub",
+   "at": "2026-12-25T17:59:53+09:00"
+  },
+  "m-20261223-결-점괘화면": {
+   "path": "private",
+   "to": "pickle",
+   "at": "2026-12-25T17:59:53+09:00"
+  },
+  "m-20261224-gem-polish-front": {
+   "path": "private",
+   "to": "pickle",
+   "at": "2026-12-25T17:59:53+09:00"
+  },
+  "m-20261224-gem-polish-judge": {
+   "path": "private",
+   "to": "pickle",
+   "at": "2026-12-25T17:59:53+09:00"
+  },
+  "m-ta-design-20261223": {
+   "path": "public",
+   "to": "gemini",
+   "req": "m-ta-design-20261223-sub",
+   "at": "2026-12-25T17:59:53+09:00"
   }
  },
  "cmd_wake": [
@@ -345,7 +398,37 @@
    "id": "m-20261223-레이더-그림설계",
    "subject": "[지휘:dot] m-20261223-레이더-그림설계",
    "file": "command/dot/substitute/m-20261223-레이더-그림설계.json"
+  },
+  {
+   "to": "pickle",
+   "id": "m-20261223-gem-polish-front",
+   "subject": "[지휘:pickle] m-20261223-gem-polish-front",
+   "file": "command/pickle/substitute/m-20261223-gem-polish-front.json"
+  },
+  {
+   "to": "pickle",
+   "id": "m-20261223-gem-polish-judge",
+   "subject": "[지휘:pickle] m-20261223-gem-polish-judge",
+   "file": "command/pickle/substitute/m-20261223-gem-polish-judge.json"
+  },
+  {
+   "to": "pickle",
+   "id": "m-20261223-결-점괘화면",
+   "subject": "[지휘:pickle] m-20261223-결-점괘화면",
+   "file": "command/pickle/substitute/m-20261223-결-점괘화면.json"
+  },
+  {
+   "to": "pickle",
+   "id": "m-20261224-gem-polish-front",
+   "subject": "[지휘:pickle] m-20261224-gem-polish-front",
+   "file": "command/pickle/substitute/m-20261224-gem-polish-front.json"
+  },
+  {
+   "to": "pickle",
+   "id": "m-20261224-gem-polish-judge",
+   "subject": "[지휘:pickle] m-20261224-gem-polish-judge",
+   "file": "command/pickle/substitute/m-20261224-gem-polish-judge.json"
   }
  ],
- "post_head": "f5833e7d73875a933127b2c0a830c233ebc0dd33"
+ "post_head": "7b88f6465a9718ce05650ca92e5faed2d3f71634"
 }

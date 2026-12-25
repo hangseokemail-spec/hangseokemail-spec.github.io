@@ -48,6 +48,89 @@ def test_enter():
     assert A.enter(cal, cal[-1], cal[-1] + 'T23:00:00+00:00') is None
 
 
+def test_lost_way_back():
+    p, day = {'since': '2027-02-03T15:00:00+09:00'}, lambda asof, made, **r: [{'asof': asof, 'made': made, 'rows': [{'now': 1, **r}]}]
+    many = lambda v: [{'asof': '2027-02-03', 'made': '2027-02-04T20:20:00+09:00', 'rows': [{'now': 1, 'prev': x} for x in v]}]  # noqa: E731
+    assert A.lost(p, many([1] + [None] * 9)) and A.lost(p, many([1] * 10)) and not A.lost(p, many(range(10)))    # 한 줄뿐이거나 모두 같으면 차례를 못 세운다
+    assert A.begun({'since': '2027-02-03'}, many(range(10))) == 0                        # 날짜만 적힌 옛 모양
+    new = ('2027-02-03', '2027-02-04T20:20:00+09:00')
+    assert A.lost(p, day(*new)) and not A.lost(p, day(*new, prev=0)) and not A.lost({}, day(*new))
+    assert not A.lost(p, day('2027-02-02', '2027-02-03T20:20:00+09:00'))                 # 바꾸기 전에 만든 자료를 나중에 적은 것
+
+
+def test_missing_price():
+    """고른 것의 시세가 나중에 없어도 다음 차례로 갈아 끼우지 않는다"""
+    cal = days(90)
+    log = [{'asof': cal[70], 'made': cal[70] + 'T22:00:00+00:00', 'rows': [{'id': f'T{i}', 't': [f'T{i}'], 'now': 20 - i, 'mem': i} for i in range(20)]}]
+    px = {f'T{i}': {d: 1.0 + (.1 if d > cal[71] and i == 5 else 0) for d in cal} for i in range(20)}      # 6등만 오른다
+    px['SPY'], full = {d: 1.0 for d in cal}, None
+    g = pool(APP, log)['genes']
+    for gone in ((), ('T0',), ('T0', 'T1', 'T2')):
+        s = list(A.grade(APP, g, log, lambda t: {} if t in gone else px[t], cal)['now'].values())[0]
+        full = s if full is None else full
+        assert s < 0 and abs(s) <= abs(full) + 1e-12, (gone, s)                          # 6등을 산 셈이 되면 +로 뒤집힌다
+
+
+def test_part_price():
+    """한 줄에 여러 종목이면 시세가 있는 것만으로 부풀리지 않는다"""
+    cal = days(90)
+    px = {'SPY': {d: 1.0 for d in cal}, 'UP': {d: 1.2 if d > cal[71] else 1.0 for d in cal}, 'FLAT': {d: 1.0 for d in cal}}
+    day = {'made': cal[70] + 'T22:00:00+00:00', 'rows': [{'id': 'a', 't': ['UP', 'NONE']}, {'id': 'b', 't': ['FLAT']}, {'id': 'c', 't': ['NONE']}]}
+    r = A.outcomes(APP, day, lambda t: px.get(t, {}), cal, 71)
+    assert set(r) == {'a', 'b'} and abs(r['a'] - .15) < 1e-9 and r['b'] == 0, r           # .2와 그날 평균 .1의 가운데
+
+
+def test_idle_after_switch():
+    """규칙을 바꾼 직후, 전에 꾸준히 답한 방법을 '한 번도 답하지 못함'으로 지우지 않는다"""
+    cal = days(140)
+    log = world(cal, 0)[0]
+    p = pool(APP, log)
+    s = {g['id']: {d: .01 for d in range(75, 135)} for g in p['genes']}
+    A.turn(APP, p, s, log[-3:], log[-1]['made'], cal, 135)
+    assert not p['dead'], p['dead']
+
+
+def test_top100_public():
+    """공개 기록에 목표 주가의 폭을 그대로 적지 않고, 그날 화면에 있던 곳만 넣는다"""
+    import apps
+    d = tempfile.mkdtemp()
+    put = lambda p, v: (os.makedirs(os.path.dirname(f'{d}/{p}'), exist_ok=True), json.dump(v, open(f'{d}/{p}', 'w')))  # noqa: E731
+    put('core/data/analyst_view.json', {'at': '2027-01-04 20:00', 'data': {t: {'all': {'n': 5, 'buy': 3, 'sell': 1, 'pt': pt}} for t, pt in (('A', 110), ('B', 150), ('C', 120), ('Z', 999))}})
+    put('fund/index.json', {'price_d': '2027-01-05', 'rows': [{'t': t, 'price': 100} for t in 'ABCZ']})
+    assert apps.top100(d, None) is None
+    put('core/share/board.json', {'apps': {'top100': {'names': ['A', 'B', 'C']}}})
+    assert {r['id']: r['room'] for r in apps.top100(d, None)[1]} == {'A': 0, 'C': .5, 'B': 1}
+    assert apps.top100(d, None)[0] == '2027-01-05'                                       # 의견보다 새 주가를 썼으면 주가의 날짜로
+    put('fund/index.json', {'price_d': '2027-01-25', 'rows': []})
+    assert apps.top100(d, None) is None                                                  # 의견이 묵으면 적지 않는다
+    shutil.rmtree(d)
+
+
+def test_switch():
+    """바꾸기 전에 낸 답은 바꾼 뒤의 성적에 들지 않는다"""
+    cal = days(140)
+    log = world(cal, 0)[0]
+    p = {'since': cal[90] + 'T21:00:00+00:00'}                                           # 이날 밤 바꿈. 이날 답(22시)은 바꾸기 전 자료
+    for d in log[21:]:
+        for r in d['rows']:
+            r['prev'] = float(r['id'][1:])
+    assert A.begun({}, log) == A.after({}, log, cal) == 0 and A.begun(p, log) == 21 and A.after(p, log, cal) == 92
+    assert A.after(p, log[:21], cal) == 92 and A.enter(cal, log[21]['asof'], log[21]['made']) == 92
+    for d in log[21:]:
+        for r in d['rows']:
+            del r['prev']
+    assert A.after(p, log[:60], cal) == max(A.enter(cal, d['asof'], d['made']) for d in log[:60]) + 1
+
+
+def test_switch_time():
+    """시장 앱: 규칙이 바뀌면 지금 답의 버릇을 새로 재고, 다른 재료는 그대로 잰다"""
+    cal = days(200)
+    r, px = random.Random(3), {d: 100 * 1.001 ** i for i, d in enumerate(cal)}
+    log = [{'asof': d, 'made': d + 'T22:00:00+00:00', 'rows': [{'id': 'market', 't': ['SPY'], 'now': r.random() * .1 + (.9 if i >= 60 else 0), 'mem': r.random()}]} for i, d in enumerate(cal[70:])]
+    s = A.grade(TIME, pool(TIME, log)['genes'], log, lambda t: px, cal, 60)
+    assert not any(131 <= i < 131 + A.SLOW for i in s['now']) and 131 + A.SLOW in s['now'] and 140 in s['mem']
+
+
 def test_ties():
     rows = [{'id': str(i), 'now': 1 if i < 3 else 0} for i in range(10)]
     p = A.pick({'now': 1}, rows, 5)
@@ -194,6 +277,28 @@ def test_private():
     assert APPS['wealth']['private'] and APPS['wealth']['guard'] and APPS['criteria']['guard']
     d = json.load(open(os.path.join(A.HERE, 'status.json'))) if os.path.exists(os.path.join(A.HERE, 'status.json')) else {'apps': {}}
     assert 'wealth' not in d['apps'] and not os.path.exists(os.path.join(A.HERE, 'log', 'wealth'))
+
+
+def test_tell():
+    """새로 한 일이 있는 회차만 노선도에 한 장. 막힌 앱은 처음 막힌 날에만 알린다"""
+    import tell
+    d, now = tempfile.mkdtemp(), '2026-12-25T19:10:05+09:00'
+    s = lambda today, graded=0, ready=(): {'name': '브리프', 'today': today, 'graded': graded, 'ready': list(ready)}  # noqa: E731
+    assert not tell.daily(d, now, {'a': s('이미 적음')}, {'a': s('이미 적음')})
+    assert not tell.daily(d, now, {'a': s('재료 없음')}, {'a': s('재료 없음')})
+    assert tell.daily(d, now, {'a': s('적음')}, {'a': s('재료 없음')}) and tell.daily(d, now, {'a': s('이미 적음', 1)}, {'a': s('이미 적음', 2)})
+    assert tell.daily(d, now, {}, {'a': s('적음', 3, ['mem'])})
+    x = json.load(open(os.path.join(d, 'core/map/inbox/20261225-1910-겨루기-채점.json')))
+    assert x['kind'] == '점검' and x['at'] == '2026-12-25T19:10+09:00' and '3건' in x['res'] and '앞선 후보' in x['res']
+    for n, stage in ((33, 'first'), (0, 'final')):
+        tell.trial(d, now, stage, {'tested': n, 'passed': n // 3})
+    assert len(os.listdir(os.path.join(d, 'core/map/inbox'))) == 3
+    shutil.rmtree(d)
+
+
+def test_pb_pool():
+    """석스 콜은 '사세요'가 적은 날에도 순위를 매기는 회사로 겨룬다"""
+    assert len(A.apps.pb(A.HUB, None)[1]) >= 2 * A.apps.APPS['pb']['k']
 
 
 if __name__ == '__main__':

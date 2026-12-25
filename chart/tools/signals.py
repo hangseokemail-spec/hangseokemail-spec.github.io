@@ -1,4 +1,5 @@
 """패턴·지표 신호 검출 (검증 연구와 같은 정의). 신호일 종가까지의 정보만 사용."""
+import hashlib
 import numpy as np, pandas as pd, talib
 
 GAP = 10  # 같은 신호가 10거래일 안에 반복되면 첫 번째만
@@ -30,8 +31,10 @@ def pivots(h, l, k):
     return (np.flatnonzero(h[k:n - k] == win(h, 2 * k + 1).max(axis=1)) + k,
             np.flatnonzero(l[k:n - k] == win(l, 2 * k + 1).min(axis=1)) + k)
 
-def chart_patterns(df, k=5):
-    """확정된 스윙만 써서 패턴 완성(넥라인 돌파) 시점을 찾는다."""
+def chart_patterns(df, k=5, since=0):
+    """확정된 스윙만 써서 패턴 완성(넥라인 돌파) 시점을 찾는다.
+    since: 이 위치보다 앞에서 끝난 이중바닥·헤드앤숄더는 살피지 않는다(완성일이 서로 얽히지 않아 최근 신호는 그대로).
+    삼각형·깃발은 앞 신호와의 간격(GAP)이 뒤로 이어지므로 늘 처음부터 본다."""
     h, l, c = df.high.values, df.low.values, df.close.values
     n = len(c)
     ph, pl = pivots(h, l, k)
@@ -40,6 +43,9 @@ def chart_patterns(df, k=5):
     # 이중바닥: 저점 L1, 고점 P, 저점 L2 (|L1-L2|<3%, P가 저점보다 5%↑, 간격 10~120일) → L2 확정 후 60일 안에 종가가 P 위로
     seq = sorted([(i, "H") for i in ph] + [(i, "L") for i in pl])
     piv = [(i, t) for i, t in seq]
+    if since:   # 완성일은 아무리 늦어도 마지막 스윙 + k + 59일 → 그보다 앞 스윙으로 끝나는 조합은 since 뒤에 신호를 못 낸다
+        far = next((j for j, (i, _) in enumerate(piv) if i + k + 60 > since), len(piv))
+        piv = piv[max(0, far - 4):]
     for a in range(len(piv) - 2):
         (i1, t1), (i2, t2), (i3, t3) = piv[a], piv[a + 1], piv[a + 2]
         if not (10 <= i3 - i1 <= 120): continue
@@ -88,10 +94,10 @@ def chart_patterns(df, k=5):
             seen = (a, b)
             H3, L3 = ph[a - 3:a], pl[b - 3:b]
             first = int(min(H3[0], L3[0]))
-            hv, lv = h[H3], l[L3]
-            top, bot = float(hv.max()), float(lv.min())
-            flat_h = (hv.max() - hv.min()) / hv.mean() < 0.02
-            flat_l = (lv.max() - lv.min()) / lv.mean() < 0.02
+            hv, lv = h[H3].tolist(), l[L3].tolist()   # 값이 셋뿐이라 numpy보다 그냥 셈이 빠르다(12/24, 값 같음)
+            top, bot = max(hv), min(lv)
+            flat_h = (top - min(hv)) / ((hv[0] + hv[1] + hv[2]) / 3) < 0.02
+            flat_l = (max(lv) - bot) / ((lv[0] + lv[1] + lv[2]) / 3) < 0.02
             rising_l = lv[0] < lv[1] < lv[2]
             falling_h = hv[0] > hv[1] > hv[2]
         if first < t - 120 or not (flat_h or flat_l): continue
@@ -169,8 +175,8 @@ def dedup(idx):
     return keep
 
 
-def detect(df):
-    """모든 신호 발생 (위치, 이름, 방향, 종류) 목록."""
+def detect(df, since=0):
+    """모든 신호 발생 (위치, 이름, 방향, 종류) 목록. since를 주면 그 위치부터의 신호만(전체를 구해 자른 것과 같음)."""
     c, o, h, l = df.close.values, df.open.values, df.high.values, df.low.values
     ev = []
     for fn, nm in CANDLES.items():
@@ -180,5 +186,20 @@ def detect(df):
         for i in dedup(np.where(out < 0)[0]): ev.append((i, nm + "(하락)", -1, "캔들"))
     for (nm, d), mask in indicator_signals(df).items():
         for i in dedup(np.where(np.nan_to_num(mask, nan=0).astype(bool))[0]): ev.append((i, nm, d, "지표"))
-    for i, nm, d in chart_patterns(df): ev.append((i, nm, d, "차트 패턴"))
-    return ev
+    for i, nm, d in chart_patterns(df, since=since): ev.append((i, nm, d, "차트 패턴"))
+    return [e for e in ev if e[0] >= since] if since else ev
+
+
+_RECENT = {}   # 시세 지문 → (몇 봉치, 신호) — 한 번 도는 동안 같은 종목을 두 번 살피지 않게
+
+
+def recent(df, back):
+    """마지막 back봉의 신호 = detect(df)에서 위치 >= len(df) - back인 것. 특징 계산(features)과 화면(engine)이 같은 시세로 두 번 부르던 것을 한 번만 셈한다.
+    지문은 날짜와 값 전체로 만든다 — 한 봉이라도 다르면 새로 셈한다."""
+    n = len(df); h = hashlib.blake2b(digest_size=16)
+    for a in (df.index.values, *(df[c].values for c in ("open", "high", "low", "close", "volume"))):
+        h.update(np.ascontiguousarray(a).tobytes())
+    key = h.digest(); got = _RECENT.get(key)
+    if got is None or got[0] < back:
+        got = _RECENT[key] = (back, detect(df, max(0, n - back)))
+    return [e for e in got[1] if e[0] >= n - back]

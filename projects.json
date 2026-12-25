@@ -8,11 +8,12 @@
     {
       "id": "market",
       "name": "금융",
-      "note": "매일 08:30 사실과 그 이면의 의미·판단을 한 판에 담는 석스 브리프, 아침마다 그날 나온 글로벌 리서치를 한 장으로 쌓는 하루 1장 글로벌 리서치(비공개), 일요일 아침 한 주를 판정하는 석코노미, 실적이 나오면 펼쳐 보는 실적 레이더, 지금 미국 시장이 어느 국면인지 가리는 시장 국면, 차트만 보고 살 때와 팔 때를 신호등으로 보는 타점, 회사가 버는 돈에 비해 지금 주가가 적정한지 보는 펀더멘털 저울, 지금 살 회사를 점수순으로 보여 주는 석스 콜, 분기마다 큰손 구루들이 무엇을 사고팔았는지 보는 구루들의 생각, 전략을 과거로 시험하는 전략 실험실, 비밀번호로 잠근 내 자산 장부 자산관리사, 목표와 노후 현금 흐름을 맞춰 보는 노후 설계.",
+      "note": "매일 08:30 사실과 그 이면의 의미·판단을 한 판에 담는 석스 브리프, 아침마다 그날 나온 글로벌 리서치를 한 장으로 쌓는 하루 1장 글로벌 리서치(비공개), 일요일 아침 한 주를 판정하는 석코노미, 실적이 나오면 펼쳐 보는 실적 레이더, 지금 미국 시장이 어느 국면인지 가리는 시장 국면, 차트만 보고 살 때와 팔 때를 신호등으로 보는 타점, 회사가 버는 돈에 비해 지금 주가가 적정한지 보는 펀더멘털 저울, 지금 살 회사를 점수순으로 보여 주는 석스 콜, 분기마다 큰손 구루들이 무엇을 사고팔았는지 보는 구루들의 생각, 전략을 과거로 시험하는 전략 실험실, 비밀번호로 잠근 내 자산 장부 자산관리사, 목표와 노후 현금 흐름을 맞춰 보는 노후 설계, 비밀번호로 잠근 금융 앱 노선도.",
       "order": [
         "brief",
         "globaldaily",
         "seokonomy",
+        "map",
         "radar",
         "regime",
         "ta",
@@ -35,16 +36,16 @@
     {
       "id": "play",
       "name": "놀이",
-      "note": "가족이 함께 오르는 99층 탑, 동물 젤리 친구가 팡 터지는 블록팡, 천 조각을 쌓아 추운 친구를 재워 주는 꼬옥, 별빛 아래 오목 모험, 일곱 조각 칠교 섬, 팔도 명소를 도는 마블, 명화 속 다른 곳을 찾는 탐정, 가족이 함께 벌고 모으는 말랑한 도시, 폰을 돌려 몬스터를 사냥하는 헌터 필드, 동물 밴드와 박자를 맞추는 비트 팡팡.",
+      "note": "가족이 함께 오르는 99층 탑, 동물 젤리 친구가 팡 터지는 블록팡, 천 조각을 쌓아 추운 친구를 재워 주는 꼬옥, 별빛 아래 오목 모험, 일곱 조각 칠교 섬, 팔도 명소를 도는 마블, 명화 속 다른 곳을 찾는 탐정, 가족이 함께 벌고 모으는 말랑한 도시, 산길을 달려 성난 괴물을 친구로 만드는 우르릉 사냥단, 하늘다람쥐가 종이 용과 겨루며 하늘을 나는 종이비행단, 폰을 돌려 몬스터를 사냥하는 헌터 필드, 동물 밴드와 박자를 맞추는 비트 팡팡.",
       "subs": [
         {
           "id": "puzzle",
           "name": "퍼즐",
           "ids": [
             "kkook",
+            "art",
             "blockpang",
-            "chilgyo",
-            "art"
+            "chilgyo"
           ]
         },
         {
@@ -53,6 +54,7 @@
           "ids": [
             "paldo",
             "mongle",
+            "gugutop",
             "omok"
           ]
         },
@@ -60,7 +62,8 @@
           "id": "challenge",
           "name": "도전",
           "ids": [
-            "gugutop",
+            "plane",
+            "ururung",
             "hunter",
             "beat"
           ]
@@ -80,9 +83,10 @@
     {
       "id": "library",
       "name": "서재",
-      "note": "서아가 기획한 과학 교양지, 나만의 단골 책방, 따라 하며 배우는 AI 잘 쓰는 법, AI 동료들이 함께 일하는 작업실.",
+      "note": "서아가 기획한 과학 교양지, 나만의 단골 책방, 읽은 책을 쌓는 독서기록장, AI 동료들이 함께 일하는 작업실.",
       "order": [
         "nova",
+        "reading",
         "dangol",
         "aimanual",
         "workroom"
@@ -355,6 +359,38 @@
       }
     },
     {
+      "id": "map",
+      "name": "금융 앱 노선도",
+      "kind": "비공개 · 전체 구조",
+      "desc": "자료가 어느 앱을 거쳐 추천에 닿는지, 어디서 끊기는지",
+      "group": "always",
+      "tab": "market",
+      "shelf": "tool",
+      "url": "/map/",
+      "accent": "#ffc800",
+      "added": "2026-12-25",
+      "noAI": true,
+      "source": {
+        "type": "static",
+        "label": "로직이 바뀌면 다시 그림",
+        "title": "비공개 · 잠김",
+        "summary": "금융 앱이 무엇을 받아 어떻게 판단하고 어디로 넘기는지, 어디가 끊겼는지 한 장으로 본다."
+      },
+      "cover": {
+        "style": "plain"
+      },
+      "tile": {
+        "line": "어디로 이어지나",
+        "draw": "map",
+        "bg": "#ffffff",
+        "tone": "dark",
+        "lock": true,
+        "find": "구조도 연결 로직",
+        "face": "black",
+        "about": "자료에서 추천까지\n이어진 길"
+      }
+    },
+    {
       "id": "wealth",
       "name": "자산관리사",
       "kind": "비공개 · 개인 자산",
@@ -617,12 +653,13 @@
     },
     {
       "id": "aimanual",
+      "hidden": true,
       "name": "AI 잘 쓰는 법",
       "kind": "AI 활용 매뉴얼",
       "desc": "번호대로 따라 하는 카드 49장과 AI를 쓰는 원칙, 프롬프트 350개, 매뉴얼을 한곳에 모은 앱",
       "group": "always",
       "tab": "library",
-      "shelf": "read",
+      "shelf": "tool",
       "url": "/ai-manual/",
       "accent": "#0b5cad",
       "source": {
@@ -861,14 +898,48 @@
       },
       "tile": {
         "line": "이번 주 책과 영화",
-        "img": "/icons/tile/dangol.webp",
-        "bg": "#e2ab66",
-        "tone": "dark",
-        "pos": "50% 100%",
+        "img": "/icons/tile/dangol-real.webp",
+        "lock": true,
+        "bg": "#0b0b0d",
+        "tone": "light",
+        "pos": "50% 38%",
         "find": "웹툰 드라마 책방 소설",
         "face": "song",
-        "spine": "/icons/tile/dangol-s.webp",
+        "spine": "/icons/tile/dangol-real-s.webp",
         "about": "취향에 맞는\n책과 영화"
+      }
+    },
+    {
+      "id": "reading",
+      "name": "독서기록장",
+      "kind": "아이용 독서 기록",
+      "desc": "읽은 책을 쌓아 높이를 재고, 별점과 감상을 남기고, 다음 책을 추천받는 독서기록장",
+      "group": "always",
+      "tab": "library",
+      "shelf": "read",
+      "url": "https://book.seoks.app/",
+      "added": "2026-12-25",
+      "accent": "#c9402f",
+      "source": {
+        "type": "static",
+        "label": "아이디마다 따로 쌓는 책",
+        "title": "읽은 만큼 높아지는 책 탑",
+        "summary": "책을 읽을 때마다 진짜 책 두께만큼 탑이 높아지고, 별점을 주면 좋아할 만한 책 여섯 권을 골라 줘요."
+      },
+      "statusText": "언제든 쌓을 수 있어요",
+      "cover": {
+        "style": "plain"
+      },
+      "tile": {
+        "line": "읽은 만큼 쌓이는 책",
+        "about": "읽은 만큼\n쌓이는 책",
+        "img": "/icons/tile/reading.webp",
+        "spine": "/icons/tile/reading-long.webp",
+        "bg": "#b5d5cf",
+        "tone": "dark",
+        "pos": "50% 10%",
+        "hush": true,
+        "find": "책탑 독서 감상문 책읽기"
       }
     },
     {
@@ -932,11 +1003,11 @@
       "group": "always",
       "tab": "play",
       "shelf": "play",
-      "url": "https://game.seoks.app/kkook/",
+      "url": "https://kkook.seoks.app/",
       "accent": "#2f4a86",
       "source": {
         "type": "static",
-        "label": "휴대폰으로 바로 · 로그인 없이",
+        "label": "휴대폰으로 바로 · 친구와 순위",
         "title": "모험 40판 · 끝없이 하기 · 오늘의 판"
       },
       "statusText": "언제든 놀 수 있어요",
@@ -953,9 +1024,14 @@
         "pos": "50% 60%",
         "find": "테트리스 블록 퍼즐 이불",
         "face": "jua",
-        "pop": [
-          0.9,
-          0.68
+        "ratio": 2.41,
+        "keep": [
+          1080,
+          786,
+          690,
+          400,
+          930,
+          640
         ]
       }
     },
@@ -986,16 +1062,13 @@
       "tile": {
         "line": "동물 친구 팡팡",
         "img": "/icons/tile/blockpang.webp",
-        "fg": "/icons/tile/blockpang-f.webp",
+        "fg": "/icons/tile/blockpang-f2.webp",
         "bg": "#c5e4f2",
         "tone": "dark",
         "pos": "50% 0%",
         "find": "퍼즐 게임",
         "face": "bagel",
-        "pop": [
-          0.88,
-          0.72
-        ]
+        "ratio": 1.12
       }
     },
     {
@@ -1024,13 +1097,14 @@
       },
       "tile": {
         "line": "다섯 알 먼저",
-        "img": "/icons/tile/omok.webp",
-        "bg": "#ecc78c",
-        "tone": "dark",
-        "pos": "20% 88%",
+        "img": "/icons/tile/omok2.webp",
+        "bg": "#3a7052",
+        "tone": "light",
+        "pos": "50% 50%",
         "find": "바둑 게임",
         "face": "gaegu",
-        "spine": "/icons/tile/omok-s.webp"
+        "fg": "/icons/tile/omok-f.webp",
+        "ratio": 1.07
       }
     },
     {
@@ -1066,10 +1140,7 @@
         "pos": "40% 100%",
         "find": "퍼즐 게임",
         "face": "jua",
-        "pop": [
-          1,
-          0.98
-        ]
+        "ratio": 1.0
       }
     },
     {
@@ -1098,17 +1169,14 @@
       },
       "tile": {
         "line": "우리나라 한 바퀴",
-        "img": "/icons/tile/paldo.webp",
-        "fg": "/icons/tile/paldo-f.webp",
-        "bg": "#47291f",
-        "tone": "light",
-        "pos": "50% 60%",
+        "img": "/icons/tile/paldo2.webp",
+        "fg": "/icons/tile/paldo-f3.webp",
+        "bg": "#5fd3ee",
+        "tone": "dark",
+        "pos": "0% 50%",
         "find": "마블 보드게임",
         "face": "song",
-        "pop": [
-          0.9,
-          0.74
-        ]
+        "ratio": 0.77
       }
     },
     {
@@ -1145,7 +1213,16 @@
         "face": "serif",
         "spine": "/icons/tile/art-s.webp",
         "wide": "/icons/tile/art-w.webp",
-        "closeup": 1
+        "closeup": 1,
+        "tall": "/icons/tile/art-t.webp",
+        "keep": [
+          896,
+          1200,
+          158,
+          668,
+          745,
+          897
+        ]
       }
     },
     {
@@ -1172,17 +1249,91 @@
       "added": "2026-12-03",
       "tile": {
         "line": "가게 열고 돈 벌기",
-        "img": "/icons/tile/mongle.webp",
-        "fg": "/icons/tile/mongle-f.webp",
+        "img": "/icons/tile/mongle2.webp",
         "bg": "#b9dcf7",
         "tone": "dark",
-        "pos": "50% 40%",
+        "pos": "50% 100%",
         "find": "경제 도시 게임",
         "face": "jua",
-        "pop": [
-          0.9,
-          0.78
+        "keep": [
+          1200,
+          895,
+          300,
+          255,
+          899,
+          895
         ]
+      }
+    },
+    {
+      "id": "ururung",
+      "name": "우르릉 사냥단",
+      "kind": "3D 액션 게임",
+      "desc": "세 영웅 가운데 하나를 골라 산길을 달리며 연속기를 쓰고, 성난 괴물을 친구로 만드는 액션 게임",
+      "group": "always",
+      "tab": "play",
+      "shelf": "play",
+      "url": "https://ururung.seoks.app/",
+      "accent": "#b4533c",
+      "source": {
+        "type": "static",
+        "label": "휴대폰 세로로 · 혼자 하고 순위 겨루기",
+        "title": "영웅 셋 · 스테이지 셋"
+      },
+      "statusText": "언제든 놀 수 있어요",
+      "cover": {
+        "style": "plain"
+      },
+      "added": "2026-12-24",
+      "tile": {
+        "line": "괴물과 친구 되기",
+        "img": "/icons/tile/ururung.webp",
+        "fg": "/icons/tile/ururung-f.webp",
+        "bg": "#f0b7b4",
+        "tone": "dark",
+        "pos": "50% 60%",
+        "find": "액션 몬스터 사냥 3D 게임",
+        "face": "black",
+        "spine": "/icons/tile/ururung-s.webp",
+        "slim": "/icons/tile/ururung-ft.webp",
+        "slimRatio": 0.62,
+        "ratio": 1.27,
+        "lead": 1
+      }
+    },
+    {
+      "id": "plane",
+      "name": "종이비행단",
+      "kind": "비행 슈팅 게임",
+      "desc": "종이배 모자를 쓴 하늘다람쥐가 되어 종이 다트를 쏘며 하늘을 날고, 먹구름과 바람개비, 종이 용, 별고래를 만나는 게임",
+      "group": "always",
+      "tab": "play",
+      "shelf": "play",
+      "url": "https://plane.seoks.app/",
+      "accent": "#1159a8",
+      "source": {
+        "type": "static",
+        "label": "휴대폰 세로로 · 아이디로 순위 겨루기",
+        "title": "여덟 판 · 끝없이 날기"
+      },
+      "statusText": "언제든 놀 수 있어요",
+      "cover": {
+        "style": "plain"
+      },
+      "added": "2026-12-25",
+      "tile": {
+        "line": "하늘 날며 쏘기",
+        "img": "/icons/tile/plane.webp",
+        "fg": "/icons/tile/plane-f.webp",
+        "bg": "#1159a8",
+        "tone": "light",
+        "pos": "70% 100%",
+        "find": "비행기 슈팅 용 하늘다람쥐 게임",
+        "face": "black",
+        "spine": "/icons/tile/plane-s.webp",
+        "slim": "/icons/tile/plane-ft.webp",
+        "slimRatio": 0.735,
+        "ratio": 1.24
       }
     },
     {
@@ -1209,18 +1360,17 @@
       "added": "2026-12-03",
       "tile": {
         "line": "몬스터 잡고 키우기",
-        "img": "/icons/tile/hunter.webp",
-        "fg": "/icons/tile/hunter-f.webp",
-        "bg": "#2b2347",
+        "img": "/icons/tile/hunter2.webp",
+        "fg": "/icons/tile/hunter2-f.webp",
+        "bg": "#1d3350",
         "tone": "light",
         "pos": "50% 50%",
         "find": "괴물 게임",
         "face": "black",
-        "spine": "/icons/tile/hunter-s.webp",
-        "pop": [
-          1.12,
-          1
-        ]
+        "spine": "/icons/tile/hunter2-s.webp",
+        "slim": "/icons/tile/hunter-ft.webp",
+        "slimRatio": 0.84,
+        "ratio": 1.79
       }
     },
     {
@@ -1252,7 +1402,16 @@
         "tone": "light",
         "pos": "50% 58%",
         "find": "음악 노래 게임",
-        "face": "bagel"
+        "face": "bagel",
+        "tall": "/icons/tile/beat-t.webp",
+        "keep": [
+          1300,
+          858,
+          433,
+          231,
+          867,
+          702
+        ]
       }
     },
     {

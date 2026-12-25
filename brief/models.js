@@ -350,7 +350,7 @@ async function showEtf(day) {
   let AEN = '';   // 첫 화면 설명: '자료 설명' 창 맨 위에 넣는다
   const ovHtml = () => {
     const e = b.etfs.find(x => x.code === AE_ST.etf) || b.etfs[0]; AE_ST.etf = e && e.code;
-    const tabs = `<div class="ae1-ovt">${[['house', '운용사별'], ['etf', 'ETF별'], ['win', '시장을 이긴 상품'], ['flow', '보유 증감 전체'], ['common', '많이 담은 회사'], ...((b.newcomers || []).length ? [['new', '새 ETF']] : []), ['note', '자료 설명']].map(([k, n]) => `<button data-ov="${k}" aria-pressed="${k === ov}">${n}</button>`).join('')}${back.length ? '<button class="bk" aria-label="뒤로 — 좀 전에 보던 것">‹ 뒤로</button>' : ''}<button class="x" aria-label="닫기">닫기</button></div>`;
+    const tabs = `<div class="ae1-ovt"><div class="tbs">${[['house', '운용사별'], ['etf', 'ETF별'], ['win', '시장을 이긴 상품'], ['flow', '보유 증감 전체'], ['common', '많이 담은 회사'], ...((b.newcomers || []).length ? [['new', '새 ETF']] : []), ['note', '자료 설명']].map(([k, n]) => `<button data-ov="${k}" aria-pressed="${k === ov}">${n}</button>`).join('')}${back.length ? '<button class="bk" aria-label="뒤로 — 좀 전에 보던 것">‹ 뒤로</button>' : ''}</div><button class="x" aria-label="닫기">닫기</button></div>`;
     const body = ov === 'house' ? aeHouse(b)
       : ov === 'etf' ? `<h2 class="sec">ETF별 <small>목록에서 누르면 바뀐다</small></h2><label class="ae-lab">ETF 고르기 <select id="ae-pick">${b.etfs.map(x => `<option value="${esc(x.code)}" ${x.code === AE_ST.etf ? 'selected' : ''}>${x.new ? '[NEW] ' : ''}${esc(x.name)}</option>`).join('')}</select></label>${e ? aeEtfCard(e, b) : ''}`
       : ov === 'win' ? `<h2 class="sec">시장을 이긴 상품만 <small>무엇을 담고 있나</small></h2><p class="ae-asof">수익률 ${aePriceDay(b)} 종가까지 · 보유 ${aeHoldDay(b)}</p><div class="ae-seg" data-k="bench">${Object.entries(b.bench).map(([k, v]) => `<button data-v="${k}" aria-pressed="${k === AE_ST.bench}">${esc(v.name)} 기준</button>`).join('')}</div><div class="ae-seg" data-k="per">${Object.entries(AE_P).map(([k, v]) => `<button data-v="${k}" aria-pressed="${k === AE_ST.per}">${v}</button>`).join('')}</div>${aeWin(b)}`
@@ -401,7 +401,7 @@ async function showEtf(day) {
       m.onclick = () => { const on = x.parentNode.classList.toggle('all'); x.parentNode.querySelectorAll('button').forEach(z => { z.textContent = on ? '접기' : '모두 보기'; z.setAttribute('aria-expanded', on); }); };
       x.querySelector('h4').append(m); });
     const pk = $('#ae-pick'); if (pk) pk.onchange = () => { keep(); AE_ST.etf = pk.value; D.aeOvTop = 0; draw(); };
-    const tb = el.querySelector('.ae1-ovt'), on = tb && tb.querySelector('[aria-pressed=true]'); if (on && tb.scrollWidth > tb.clientWidth) tb.scrollLeft = on.offsetLeft - 14;   // 폰: 지금 탭이 보이게
+    const tb = el.querySelector('.ae1-ovt .tbs'), on = tb && tb.querySelector('[aria-pressed=true]'); if (on && tb.scrollWidth > tb.clientWidth) tb.scrollLeft = on.offsetLeft - 14;   // 폰: 지금 탭이 보이게
     const bk = el.querySelector('.ae1-ovt .bk'); if (bk) bk.onclick = ev => { ev.stopPropagation(); const s = back.pop(); if (!s) return; ov = s.ov; AE_ST.etf = s.etf; AE_ST.house = s.house; D.aeOvTop = s.top; D.aeOvK = s.ov; draw(); };
     const o = el.querySelector('.ae1-ov');
     if (o) { o.onclick = ev => { if (ev.target === o || ev.target.closest('.ae1-ovt .x')) { ov = ''; back.length = 0; draw(); } };

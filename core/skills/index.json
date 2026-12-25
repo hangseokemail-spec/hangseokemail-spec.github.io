@@ -45,8 +45,8 @@
    "name": "seoks-cli-agents",
    "src": "core/skills/seoks-cli-agents/SKILL.md",
    "pan": "2026-12-24",
-   "sha": "458ab0ac45a8",
-   "bytes": 5975,
+   "sha": "082d17b28b91",
+   "bytes": 6411,
    "accounts": "AB"
   },
   {
@@ -61,8 +61,8 @@
    "name": "seoks-design",
    "src": "core/skills/seoks-design/SKILL.md",
    "pan": "2026-12-24",
-   "sha": "3c18a6d26dfc",
-   "bytes": 14077,
+   "sha": "fd8abc272798",
+   "bytes": 14800,
    "accounts": "AB"
   },
   {
@@ -156,9 +156,9 @@
   {
    "name": "shared-asset-library",
    "src": "core/skills/shared-asset-library/SKILL.md",
-   "pan": "2026-12-22",
-   "sha": "a23c30a551e6",
-   "bytes": 2209,
+   "pan": "2026-12-25",
+   "sha": "53dedc2a7a10",
+   "bytes": 2926,
    "accounts": "B"
   },
   {
@@ -173,8 +173,8 @@
    "name": "seoks-character-sheet",
    "src": "core/b/skills/seoks-character-sheet/SKILL.md",
    "pan": "2026-12-22",
-   "sha": "221a7e1b11f7",
-   "bytes": 5608,
+   "sha": "cbb43d5fc5d5",
+   "bytes": 5402,
    "accounts": "AB"
   },
   {

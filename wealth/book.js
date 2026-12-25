@@ -41,9 +41,14 @@ export function maNote(text, t) {
   const r = maRec(k) || { missing: true };
   return s.replace(MA_RE, (all, n, off) => (MA_OTHER.test(s.slice(Math.max(0, off - 14), off)) ? all : maPhrase(n, r)));
 }
+let early = null;
+const askBook = () => fetch('/api/wealth/book', { cache: 'no-store' });
+/* 로그인을 되살리는 동안 장부를 미리 받아 둠(12/25 첫 숫자를 앞당김). 30초 안에 처음 한 번만 쓰고, 그 사이 무엇이든 저장하면 버린다 */
+export function warmBook() { early = { at: Date.now(), r: askBook() }; early.r.catch(() => {}); return early.r.then((r) => (r.ok ? r.clone().json() : null)).then((j) => j?.book || null).catch(() => null); }
 export async function getBook() {
   try {
-    const r = await fetch('/api/wealth/book', { cache: 'no-store' });
+    const e = early; early = null;
+    const r = await (e && Date.now() - e.at < 3e4 ? e.r.catch(askBook) : askBook());
     if (!r.ok) { BOOK.on = false; BOOK.err = r.status === 401 ? '잠금' : `서버 ${r.status}`; return null; }
     const j = await r.json();
     BOOK.on = true; BOOK.data = j.book || null; BOOK.at = Date.now(); BOOK.err = null;
@@ -51,6 +56,7 @@ export async function getBook() {
   } catch (e) { BOOK.on = false; BOOK.err = '서버에 닿지 못함'; return null; }
 }
 export async function postBook(body) {
+  early = null;
   const r = await fetch('/api/wealth/book', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) });
   let j = {}; try { j = await r.json(); } catch { /* 빈 응답 */ }
   if (!r.ok || !j.ok) throw Object.assign(new Error(j.error || `서버 ${r.status}`), { status: r.status });

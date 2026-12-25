@@ -35,10 +35,10 @@ def outside(hub):
     """자기 경쟁장이 있는 앱들. 지금보다 나은 것이 있으면 [(앱, 이름, 무엇, 방법, 차이, 겨룬 수, 넣는 법)]"""
     out, WAIT = [], 4                                       # 60일 뒤의 결과로 겨루는 곳(README 4절)
     p = load(os.path.join(hub, 'pb/evo.json')) or {}
-    v = [(r['versus']['r60'], r) for r in p.get('rows') or [] if (r.get('versus') or {}).get('blocks', 0) >= WAIT and not r.get('control') and not r.get('twin') and r['versus']['r60'] > 0 and r['versus']['crash'] <= .02]
+    v = [(r['versus']['r60'], r) for r in p.get('rows') or [] if (r.get('versus') or {}).get('blocks', 0) >= WAIT and not r.get('control') and not r.get('twin') and ('lead' in r or 'split' in r) and r['versus']['r60'] > 0 and r['versus']['crash'] <= .02]
     if v:
         _, r = max(v, key=lambda x: x[0])
-        out.append(('pbrank', '석스 콜 순위', '펀더멘털과 타점의 비중', r['id'], r['versus'], len(p['rows']) - 1, 'core/pb/evo/genes.json의 champion과 champion_since를 이 후보로 바꾸고 core/pb/BLEND.md에 적는다'))
+        out.append(('pbrank', '석스 콜 순위', '순위를 정하는 점수의 비중', r['id'], r['versus'], len(p['rows']) - 1, 'core/pb/evo/genes.json의 champion과 champion_since를 이 후보로 바꾸고 core/pb/BLEND.md에 적는다'))
     a = load(os.path.join(hub, 'regime/arena.json')) or {}
     v = [(x['diff'], k, x) for k, x in (a.get('versus') or {}).items() if x['blocks'] >= a.get('need', 10) and x['days'] >= 3 and x['diff'] > 0]
     if v:
@@ -101,7 +101,7 @@ def propose(hub, ledger, month, now):
                 if any(o['gene'] == g and (o['state'] != 'no' or o['versus']['blocks'] >= r['versus']['blocks']) for o in old if o):
                     continue
                 save(os.path.join(home, 'change', f'{month}-{key}.json'), {
-                    'app': key, 'name': s['name'], 'what': s['what'], 'gene': g, 'w': r['w'], 'versus': r['versus'], 'rivals': len(s['rows']) - 1, 'guard': bool(s.get('guard')), 'state': 'ask', 'made': now.isoformat(timespec='minutes'),
+                    'app': key, 'name': s['name'], 'what': s['what'], 'gene': g, 'w': r['w'], 'versus': r['versus'], 'rivals': len(s['rows']) - 1 + (s.get('dead') or 0), 'guard': bool(s.get('guard')), 'state': 'ask', 'made': now.isoformat(timespec='minutes'),
                     'parts': [{k: book[x[2:]].get(k) for k in ('id', 'name', 'expr', 'why', 'source', 'by', 'first', 'final')} for x in r['w'] if x.startswith('x_') and x[2:] in book]})
                 out.append(f'{key}:{g}' if home.startswith(hub) else '비공개')
                 break
@@ -114,9 +114,15 @@ def propose(hub, ledger, month, now):
     return out
 
 
+def fluke(d):
+    """실력이 모두 같아도 지금 방법을 앞서는 것이 하나 이상 나올 비율. 막는 조건이 아니라 함께 보는 값"""
+    n = max(1, d.get('rivals') or 1)
+    return f"\n함께 볼 값: 지금까지 겨룬 {n}벌(중간에 뺀 것까지)의 실력이 지금 방법과 모두 같아도, 우연히 앞서는 것이 하나 이상 나올 비율은 약 {n / (n + 1):.0%}입니다. 이 비율이 높다는 것만으로는 막지 않지만, 앞선 폭과 묶음마다의 차이(by)를 읽을 때 감안해 주세요.\n"
+
+
 def prompt(d):
     if d.get('text'):
-        return d['text'] + ANSWER
+        return d['text'] + fluke(d) + ANSWER
     return f"""할 일: 투자 앱의 규칙 하나를 바꿔도 되는지, 계산과 자료의 잘못을 찾아 주세요. 개인 투자자 한 사람이 쓰는 분석 도구예요.
 
 우리 원칙: 새 규칙이 검증 기준을 통과하면 바꿉니다. 검증 기준은 실제 기록에서 정해진 횟수 넘게 겨뤄 지금 규칙보다 앞서고, 아래 세 가지 잘못이 없는 것입니다. 이보다 높은 기준은 세우지 않아요. 그래서 '차이가 작다'거나 '95% 구간이 0을 넘는다'는 것만으로는 막지 않아요. 막아야 하는 것은 셋입니다.
@@ -136,7 +142,7 @@ days 함께 산 날 · blocks 결과 기간이 겹치지 않는 묶음 수 · di
 {json.dumps(d['parts'], ensure_ascii=False, indent=1)}
 add 이미 쓰는 재료를 다 본 뒤에 더해 준 몫 · t 그 몫의 t값 · tries 지금까지 시험한 후보 수 · luck 그만큼 여러 개를 시험했을 때 우연히 이만큼 나올 확률.
 종목 시험은 지금 지수에 들어 있는 회사로 했기 때문에 살아남은 회사 쪽으로 치우쳐 있습니다. 가장 많이 오른 10%를 뺀 결과(plain)를 함께 봐 주세요.
-""" + ANSWER
+""" + fluke(d) + ANSWER
 
 
 ANSWER = """
@@ -161,6 +167,7 @@ def letters(hub, ledger, home, path, d, now):
     else:
         todo = f"3. {d['how']}\n4. 제안 파일 state를 done으로.\n" if d.get('how') else f"""3. 앱이 답을 만드는 코드에 이 방법을 넣는다. 그 앱의 지침과 시험을 따른다. **바꾸기 전 답은 prev라는 이름으로 계속 계산해** core/evo/apps.py의 그 앱 줄에 넣는다(되돌릴 때 쓴다).
 4. `python3 core/evo/arena.py switched {d['app']} {d['gene']}` → 제안 파일 state를 done으로.
+5. 노선도에 알린다: 같은 커밋에 core/map/inbox/ 한 장(형식 core/map/README.md, kind는 로직). 무엇을 왜 바꿨는지 두 문장으로.
 """
         box = os.path.join(hub, 'core/b/inbox')
         text = f"""# {d['name']} 규칙 바꾸기: {d['gene']}
