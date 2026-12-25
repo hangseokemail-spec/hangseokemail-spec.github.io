@@ -17249,6 +17249,87 @@
    "seat_why": "12/24 금융 신선도: 메우는 날은 agy로 길게(한도 60분) 돎 — 작은 자리는 몇 분짜리 몫이라 큰 자리 전용(21:11 pb-board가 작은 자리를 35분 쥐어 서버가 멈춘 일)"
   },
   {
+   "name": "report-claims",
+   "lane": "signal",
+   "priority": 8,
+   "repo": "hangseokemail-spec.github.io",
+   "checkouts": [
+    {
+     "repo": "seoks-ledger",
+     "link": "{tmp}/ledger"
+    },
+    {
+     "repo": "top100",
+     "link": "{tmp}/top100"
+    }
+   ],
+   "where": "server",
+   "where_why": "리포트 카드는 비공개 장부, Claude 키는 서버에만",
+   "cron": [
+    "10 9,13,19,23 * * *"
+   ],
+   "late_ok_min": 240,
+   "after": [
+    "report-card:changed",
+    "report-card-import:changed",
+    "report-deep:changed"
+   ],
+   "watch": [
+    {
+     "repo": "hangseokemail-spec.github.io",
+     "paths": [
+      "core/runner/kick/report-claims.txt"
+     ]
+    }
+   ],
+   "skip_if": "python3 core/reports/claims.py check-due --ledger \"$RUNNER_TMP/ledger\"",
+   "skip_on": [
+    "cron",
+    "after"
+   ],
+   "env": [
+    "ANTHROPIC_API_KEY"
+   ],
+   "env_opt": [
+    "ANTHROPIC_API_KEY_B"
+   ],
+   "cmd": [
+    "python3 core/reports/claims.py run --ledger \"$RUNNER_TMP/ledger\" --top100 \"$RUNNER_TMP/top100\""
+   ],
+   "timeout_min": 60,
+   "nice": 12,
+   "mem_mb": 110,
+   "mem_src": "추정(표준 라이브러리와 API 부름)",
+   "commit": [
+    {
+     "checkout": "{tmp}/ledger",
+     "paths": [
+      "share/reports.json",
+      "share/lane"
+     ],
+     "message": "리포트에서 받아들인 내용 {kst_date} {kst_hm}(서버 report-claims)"
+    },
+    {
+     "checkout": "{tmp}/top100",
+     "paths": [
+      "data/report_notes.json"
+     ],
+     "message": "증권사 리포트에서 새로 본 것 {kst_date} {kst_hm}(서버 report-claims)"
+    },
+    {
+     "paths": [
+      "core/ops/ask/ledger"
+     ],
+     "message": "리포트 고르기 비용 {kst_date} {kst_hm}(서버)"
+    }
+   ],
+   "need_1201": "아니오",
+   "note": "12/25 10:50 석스님 '리포트의 내용이 top100, 시장 국면 판단에도 전달되게 … 수용할만 하면 넣으라는 말이고'. 기준 core/reports/claims.py(SYS·judge), 설명 core/reports/DEEP.md 5절, 시험 core/reports/test_claims.py. 새 카드가 없으면 하루 한 번 상태만 보내고 AI는 부르지 않음. 첫 회차 33편에 2~3달러 어림, 그 뒤 하루 몇 편",
+   "own_clone": "watch",
+   "own_why": "첫 회차 30~40분 — 허브 기본 사본을 쥐지 않게",
+   "mem_why": "첫 회차가 길어 작은 자리(12/25 밀림)를 막지 않게 큰 자리로. 하루 몇 편이 되면 90으로"
+  },
+  {
    "name": "wealth-ports-daily",
    "lane": "quick",
    "priority": 8,
