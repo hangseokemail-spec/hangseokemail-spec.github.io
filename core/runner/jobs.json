@@ -4859,18 +4859,26 @@
    "mem_mb": 800,
    "mem_src": "잼 200MB·53초(12/22 클라우드, 499곳). SEC 원본 한 곳을 읽을 때 더 씀(추정)",
    "timeout_min": 30,
-   "env_opt": [
+   "env": [
     "SEC_UA"
    ],
+   "env_why": "없으면 새 실적 공시를 못 보고 지나가므로 꼭 있어야 함(이름이 없는 PC는 잡지 않고 서버가 함)",
    "cron": [
     "5 9 * * 2-6",
     "50 17 * * *"
    ],
    "late_ok_min": 60,
+   "checkouts": [
+    {
+     "repo": "seoks-ledger",
+     "link": "{tmp}/ledger"
+    }
+   ],
+   "checkouts_why": "12/25: 어닝콜 카드(회사 전망)가 비공개 장부에 있음. 집 PC에는 장부 길이 없어 카드 없이 계산할 뻔함. 장부가 없으면 fund/engine/build.py가 멈춤",
    "cmd": [
-    "python3 fund/engine/extra.py update --max 80 || true",
-    "python3 fund/engine/evolve.py live || true",
-    "python3 fund/app.py build --public --out fund"
+    "LEDGER=\"$RUNNER_TMP/ledger\" python3 fund/engine/extra.py update --max 80 || true",
+    "LEDGER=\"$RUNNER_TMP/ledger\" python3 fund/engine/evolve.py live || true",
+    "LEDGER=\"$RUNNER_TMP/ledger\" python3 fund/app.py build --public --out fund"
    ],
    "commit": {
     "paths": [
