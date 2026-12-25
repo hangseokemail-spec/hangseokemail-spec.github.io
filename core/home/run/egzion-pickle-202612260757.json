@@ -3,5 +3,9 @@
  "why": "cron",
  "slot": "07:55",
  "changed": [],
- "at": "2026-12-26T07:57:41+09:00"
+ "at": "2026-12-26T07:57:41+09:00",
+ "home_failed": "RuntimeError: 끝 코드 1 | r.strip()[-300:]}')\nRuntimeError: rclone rc=1: 2026/12/26 07:58:23 NOTICE: Config file \"C:\\\\Users\\\\user\\\\AppData\\\\Roaming\\\\rclone\\\\rclone.conf\" not found - using defaults\n2026/12/26 07:58:24 CRITICAL: Failed to create file system for \"seoks-drive:\": didn't find section in config file (\"seoks-drive\")",
+ "where": "home-desktop-knu9eat",
+ "start": "2026-12-26T07:58:15+09:00",
+ "sec": 9
 }
