@@ -17264,43 +17264,6 @@
    "keep_why": "12/25 10:16 98종목 일봉이 12/24→12/23으로 되돌아감(야후가 하루 늦은 봉을 줌) → 돌리기 전 날짜를 적고, 뒤로 간 종목은 이전 봉을 지킴(core/data/top100_keep.py)"
   },
   {
-   "name": "top100-restore-1225",
-   "lane": "main",
-   "repo": "top100",
-   "checkouts": [
-    {
-     "repo": "top100",
-     "branch": "data",
-     "link": "d"
-    }
-   ],
-   "author": [
-    "top100-bot",
-    "top100-bot@users.noreply.github.com"
-   ],
-   "cmd": [
-    "python3 \"$RUNNER_HUB/core/data/top100_keep.py\" restore d e391c12 && python3 \"$RUNNER_HUB/core/data/top100_keep.py\" ok d \"$(python3 -c \"import sys,os;sys.path.insert(0,os.environ['RUNNER_HUB']+'/core/data');import prices as P;print(P.last_us_session().isoformat())\")\" ; true"
-   ],
-   "timeout_min": 5,
-   "commit": {
-    "checkout": "d",
-    "paths": [
-     "."
-    ],
-    "message": "일봉 되살리기 {utc_date}(12/25 10:16 되돌림, top100_keep restore)"
-   },
-   "need_1201": "꼭",
-   "heavy": false,
-   "where": "server",
-   "mem_mb": 60,
-   "mem_src": "잼 RSS 198MB",
-   "late_ok_min": 60,
-   "priority": 9,
-   "note": "한 번짜리: data 갈래 e391c12(12/25 10:01, 늦음 0)의 봉이 지금보다 새것인 종목만 되살림. 돌고 나면 jobs.json에서 지움",
-   "keep_why": "12/25 10:16 98종목 일봉이 12/24→12/23으로 되돌아감(야후가 하루 늦은 봉을 줌) → 돌리기 전 날짜를 적고, 뒤로 간 종목은 이전 봉을 지킴(core/data/top100_keep.py)",
-   "once": "2026-12-25T11:15"
-  },
-  {
    "name": "report-deep",
    "lane": "signal",
    "priority": 8,
