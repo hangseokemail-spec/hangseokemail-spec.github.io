@@ -13,11 +13,11 @@
         "brief",
         "globaldaily",
         "seokonomy",
+        "pb",
         "radar",
         "regime",
         "ta",
         "fund",
-        "pb",
         "guru13f",
         "lab",
         "wealth",
@@ -406,7 +406,7 @@
         "label": "자산관리사",
         "title": "비공개 · 잠김",
         "cover": "/icons/wealth-cover.svg",
-        "summary": "잔고 화면을 올리면 그 계좌만 놓고 지금 괜찮은지 한 장으로 답하고, 가격과 수익률은 열 때마다 새로 계산한다."
+        "summary": "계좌마다 무엇을 담았는지 원형 그래프로 보여 주고, 고민해 볼 것과 추천, 은퇴 목표를 알려 준다."
       },
       "tile": {
         "line": "내 자산 한눈에",
@@ -554,7 +554,7 @@
         "type": "static",
         "label": "평일 장이 끝나면 다시 계산",
         "title": "지금 살 회사를 점수순으로",
-        "summary": "미국 회사를 지금 사도 되는지 기업가치와 차트, 시장 상황을 함께 따져 한마디로 답하고 점수가 높은 순서대로 보여 준다.",
+        "summary": "사도 되는 미국 회사를 골라 펀더멘털과 성장, 이익률로 순위를 매기고, 한 번에 살지 나눠 살지까지 알려 준다.",
         "cover": "icons/pb-cover.svg"
       },
       "cover": {
@@ -1416,9 +1416,8 @@
   ],
   "allNote": "만든 것 전부, 자주 나오는 순서로.",
   "dock": [
+    "pb",
     "radar",
-    "regime",
-    "ta",
     "wealth",
     "gugutop",
     "blockpang",
