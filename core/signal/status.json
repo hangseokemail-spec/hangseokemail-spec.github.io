@@ -1,12 +1,7 @@
 {
  "about": "신호줄 감시(서버 signal-watch) 편지 상태 — core/signal/README.md",
- "updated": "2026-12-26T01:10:03+09:00",
+ "updated": "2026-12-26T01:51:33+09:00",
  "letters": {
-  "core/signal/a-takeover/inbox/20261225-1744-game-구구탑-3D-가온-룬검-완성.md": {
-   "app": "a-takeover",
-   "status": "no-route",
-   "at": "2026-12-25T17:46:38+09:00"
-  },
   "core/signal/hq/inbox/20261225-1750-b-결과.md": {
    "app": "hq",
    "status": "deferred",
@@ -465,6 +460,13 @@
    "app": "hq",
    "status": "deferred",
    "at": "2026-12-26T01:10:03+09:00",
+   "not_before": "2026-12-28T20:00:00+09:00",
+   "note": "계정 B 쉼 창"
+  },
+  "core/signal/hq/inbox/20261226-0148-노선도-점검-설명밀림.md": {
+   "app": "hq",
+   "status": "deferred",
+   "at": "2026-12-26T01:51:33+09:00",
    "not_before": "2026-12-28T20:00:00+09:00",
    "note": "계정 B 쉼 창"
   }
