@@ -61,6 +61,8 @@ def home(s):
         r = last.get(w)
         if not r or r.get('ok') is False or not (r.get('ok') or r.get('done')):
             why = f"{w}가 아직 끝까지 재지 못함: {(r or {}).get('why', '결과 없음')[:80]}"
+        elif mine and str(r.get('sha', ''))[:8] == str(mine[0].get('key', '')).split('-')[-1] and (r.get('end') or r.get('deploy') is not None and set(r.get('done') or []) >= set(r.get('apps') or [1])):
+            why = f'{w}의 {mine[0].get("key")} 회차는 이미 끝남(선점만 남음)'   # 12/25 13:47 풀기가 실패해 14:20까지 '맡김'으로 막힘
         elif len(mine) > 1:
             why = f'{w}의 풀리지 않은 선점이 {len(mine)}개라 중간에 죽은 것으로 봄'
         elif mine and age(mine[0].get('at')) > FRESH_MIN:
