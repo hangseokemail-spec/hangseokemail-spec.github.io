@@ -1,25 +1,7 @@
 {
  "about": "신호줄 감시(서버 signal-watch) 편지 상태 — core/signal/README.md",
- "updated": "2026-12-25T10:39:46+09:00",
+ "updated": "2026-12-25T10:53:28+09:00",
  "letters": {
-  "core/b/inbox/20261223-2145-모아보기-판단요청.md": {
-   "app": "b",
-   "status": "fired",
-   "at": "2026-12-23T21:38:57+09:00",
-   "url": "https://claude.ai/code/cse_01AmPJk7SqbyEmaFXjrY2aBU"
-  },
-  "core/b/inbox/20261223-2146-서버점검-멈춘작업-시세풀-ETF원천.md": {
-   "app": "b",
-   "status": "fired",
-   "at": "2026-12-23T21:43:16+09:00",
-   "url": "https://claude.ai/code/cse_01AmPJk7bAf3QTVyb4AumgoS"
-  },
-  "core/b/inbox/20261223-2240-해석실-night-20261223.md": {
-   "app": "b",
-   "status": "fired",
-   "at": "2026-12-23T22:47:53+09:00",
-   "url": "https://claude.ai/code/cse_01AmPJk7KwschLABDWkxxREK"
-  },
   "core/b/inbox/20261224-0422-a-takeover-안전망.md": {
    "app": "b",
    "status": "fired",
@@ -459,6 +441,26 @@
    "status": "fired",
    "at": "2026-12-25T10:39:46+09:00",
    "url": "https://claude.ai/code/cse_01AmPJk7ZCLsiKwGNAtVYxae"
+  },
+  "core/b/inbox/20261225-1030-금융-추천길-정상검사-코드.md": {
+   "app": "b",
+   "status": "fired",
+   "at": "2026-12-25T10:53:28+09:00",
+   "url": "https://claude.ai/code/cse_01AmPJk53cohPyDTw2pid6JM"
+  },
+  "core/b/inbox/20261225-1035-금융-수집코드-헛시각-훑기.md": {
+   "app": "b",
+   "status": "deferred",
+   "at": "2026-12-25T10:53:28+09:00",
+   "not_before": "2026-12-25T10:55:28+09:00",
+   "note": "2분 간격"
+  },
+  "core/b/inbox/20261225-1100-금융-가벼운작업-줄이기.md": {
+   "app": "b",
+   "status": "deferred",
+   "at": "2026-12-25T10:53:28+09:00",
+   "not_before": "2026-12-25T10:55:28+09:00",
+   "note": "2분 간격"
   }
  }
 }

@@ -1,0 +1,225 @@
+#!/usr/bin/env python3
+"""앱에서 앱으로 자료를 보내는 길 `lane/1`. 게시판(board.py)이 '앱의 답'을 나눈다면, 여기는 답의 재료가 될 **확인된 소식과 리포트 내용**을 보낸다.
+받는 앱의 답을 저절로 바꾸지 않는다. 받아서 어떻게 했는지(반영·참고·안씀)를 꼭 남긴다. 모두 비공개 장부 share/lane/ 에만 둔다.
+
+  lane.py put  <보내는 이> --file 새것.json --ledger L      보내기. 틀에 맞지 않으면 하나도 넣지 않고 이유를 말한다
+  lane.py take <받는 앱> --ledger L [--on NVDA …] [--all]   아직 답하지 않은 것을 JSON으로 받는다(받은 기록이 남는다)
+  lane.py used <받는 앱> <이름> --did 반영|참고|안씀 --where "어느 칸" --why "한 줄" --ledger L
+  lane.py table --ledger L [--write]                        앱마다 냄·받음·씀을 한 표로
+
+보내는 것 하나(put 파일은 이것의 목록)
+  id    보내는 이가 정한 바뀌지 않는 이름. 내용을 고치면 같은 id로 다시 보낸다(rev가 저절로 오른다)
+  about 회사 | 시장 | 업종        on 티커 목록(회사일 때 하나 이상)
+  kind  소식 | 리포트 | 변화 | 기억
+  line  사실과 숫자만으로 쓴 한국어 한 문장      why 이 앱들이 따져 볼 점 한 문장
+  dir   좋음 | 나쁨 | 엇갈림 | 모름     sure 확인 | 보도 | 의견(증권사나 전문가의 전망)
+  day   그 일이나 리포트의 날짜        seen 무엇으로 맞춰 봤나: 공시 | 회사 발표 | 정부 발표 | 기사 원문 | 리포트 원문
+  nums  숫자 목록 [{what 무엇, v 값(수), u 단위('%'·'달러'·'백만 달러'·'배' …), period 어느 기간('2026Q4'·'FY2027'·'2027'·'2026-11')}]. 숫자가 없는 일이면 []
+  part  성장 | 이익률 | 경쟁력 | 위험 | 재무 | 수요 | 시장 | 기타      roots 서로 다른 처음 출처의 수(옮긴 방은 세지 않음)
+  src   [{name, url 또는 ref}]. ref는 비공개 원문이 있는 장부 안의 자리        open 공개 화면에 line을 그대로 실어도 되면 true(리포트와 유료 기사는 늘 false)
+  to    (선택) 받을 앱을 좁힐 때       until (선택) 이날까지만 쓸 것      off (선택) true면 거둔다"""
+import argparse
+import datetime as dt
+import glob
+import json
+import os
+import re
+import sys
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, HERE)
+from board import HUB, KST, add, days, load, place, rows, write  # noqa: E402
+from givers import GIVERS, TAKERS  # noqa: E402
+
+RULES, KEEP = 'lane/1', 60
+ABOUT, KIND, DIR, SURE = ('회사', '시장', '업종'), ('소식', '리포트', '변화', '기억'), ('좋음', '나쁨', '엇갈림', '모름'), ('확인', '보도', '의견')
+PART = ('성장', '이익률', '경쟁력', '위험', '재무', '수요', '시장', '기타')
+SEEN, DID = ('공시', '회사 발표', '정부 발표', '기사 원문', '리포트 원문'), ('반영', '참고', '안씀')
+TRADE = re.compile(r'(사야|팔아야|매수(하|를 권)|매도(하|를 권)|비중을? ?(늘|줄|확대|축소)|담아야|덜어 ?내|목표 ?주가)')
+# 받는 앱: 어떤 것을 받나(kind, about). use는 언제 쓰나. 규칙으로만 계산하는 앱은 날마다의 답이 아니라 규칙을 새로 찾을 때 읽는다
+TO = {
+    'fund': dict(name='펀더멘털 저울', want={('소식', '회사')}, use='날마다'),
+    'pb': dict(name='석스 콜', want={('소식', '회사')}, use='날마다'),
+    'top100': dict(name='기업 TOP100', want={('리포트', '회사')}, use='날마다'),
+    'regime': dict(name='시장국면', want={('리포트', '시장')}, use='날마다'),
+    'stance': dict(name='대세 협의체', want={('리포트', '시장'), ('소식', '시장'), ('리포트', '업종')}, use='회의마다'),
+    'ports': dict(name='추천 포트', want={('소식', '회사'), ('리포트', '회사'), ('리포트', '업종'), ('변화', '업종')}, use='회의마다'),
+    'wealth': dict(name='계좌별 추천', want={(k, a) for k in KIND for a in ABOUT}, use='회의마다'),
+    **{a: dict(name=GIVERS[a]['name'], want={('리포트', '업종'), ('변화', '업종'), ('리포트', '시장')}, use='규칙 찾을 때') for a in ('chart', 'ta', 'etf', 'guru', 'wind', 'criteria')},
+}
+OWN = {'radar': '실적 원문', 'brief': '글과 리포트 원문', 'seokonomy': '글과 리포트 원문', 'future': '글과 리포트 원문', 'research': '리포트 원문'}      # 원문을 직접 읽어 이 길로 받지 않는 앱
+EDGE = {'seokonomy': 'seoko', 'wealth': 'acct'}                       # 노선도(finance-map)에서 쓰는 이름
+
+
+def home(L, *p):
+    return os.path.join(place(L), 'lane', *p)
+
+
+def bad(x):
+    """틀에 맞지 않는 곳. 없으면 빈 목록"""
+    if not isinstance(x, dict) or not re.fullmatch(r'[\w:.-]{3,80}', str(x.get('id') or '')):
+        return ['id']
+    if x.get('off') is True:
+        return []
+    out = [k for k, ok in (('about', ABOUT), ('kind', KIND), ('dir', DIR), ('sure', SURE), ('seen', SEEN), ('part', PART)) if x.get(k) not in ok]
+    on, line, src = x.get('on'), str(x.get('line') or ''), x.get('src')
+    out += ['on'] if not isinstance(on, list) or any(not re.fullmatch(r'[A-Z][A-Z0-9.-]{0,6}', str(t)) for t in on) or x.get('about') == '회사' and not on else []
+    out += ['nums'] if not isinstance(x.get('nums'), list) or any(not isinstance(v, dict) or isinstance(v.get('v'), bool) or not isinstance(v.get('v'), (int, float)) or not all(str(v.get(k) or '').strip() for k in ('what', 'u', 'period')) for v in x['nums']) else []
+    out += ['roots'] if isinstance(x.get('roots'), bool) or not isinstance(x.get('roots'), int) or x['roots'] < 1 else []
+    out += ['line'] if not 10 <= len(line) <= 300 or TRADE.search(line) else []
+    out += ['why'] if not str(x.get('why') or '').strip() else []
+    out += ['src'] if not isinstance(src, list) or not src or any(not isinstance(s, dict) or not s.get('name') or not (s.get('url') or s.get('ref')) for s in src) else []
+    for k in ('day', 'until'):
+        try:
+            if k == 'day' or x.get(k):
+                dt.date.fromisoformat(str(x.get(k)))
+        except ValueError:
+            out.append(k)
+    out += ['open'] if x.get('open') and x.get('kind') == '리포트' else []      # 리포트 내용은 공개할 수 없다
+    out += ['to'] if any(a not in TO for a in x.get('to') or []) else []
+    return out
+
+
+FIELDS = ('about', 'on', 'kind', 'line', 'why', 'dir', 'sure', 'day', 'seen', 'part', 'nums', 'roots', 'src', 'to', 'until')
+
+
+def put(L, frm, new, now):
+    """(넣은 수, 고친 수). 하나라도 틀리면 아무것도 넣지 않는다"""
+    wrong = [f"{(x or {}).get('id') if isinstance(x, dict) else x}: {', '.join(b)}" for x in new if (b := bad(x))]
+    ids = [x['id'] for x in new if isinstance(x, dict) and x.get('id')]
+    if wrong or len(ids) != len(set(ids)):
+        raise ValueError(' / '.join(wrong) or '같은 id가 두 번')
+    p = home(L, 'out', f'{frm}.json')
+    d = load(p) or {'rules': RULES, 'from': frm, 'seq': 0, 'items': []}
+    old, fresh, fixed = {x['id']: x for x in d['items']}, 0, 0
+    for x in new:
+        o = old.get(x['id'])
+        if x.get('off'):
+            if o and not o.get('off'):
+                d['seq'], fixed = d['seq'] + 1, fixed + 1
+                old[x['id']] = {**o, 'off': True, 'n': d['seq'], 'rev': o['rev'] + 1, 'at': now}
+            continue
+        v = {**{k: x[k] for k in FIELDS if x.get(k) is not None}, 'open': x.get('open') is True}
+        if o and not o.get('off') and {k: o.get(k) for k in (*FIELDS, 'open')} == {k: v.get(k) for k in (*FIELDS, 'open')}:
+            continue
+        d['seq'] += 1
+        fresh, fixed = fresh + (not o), fixed + bool(o)
+        old[x['id']] = {'id': x['id'], 'n': d['seq'], 'rev': o['rev'] + 1 if o else 1, 'at': now, **v}
+    d.update(made=now, items=sorted((x for x in old.values() if days(x['at'][:10], now[:10]) <= KEEP), key=lambda x: x['n']))
+    write(p, d)
+    return fresh, fixed
+
+
+def items(L):
+    out = []
+    for p in sorted(glob.glob(home(L, 'out', '*.json'))):
+        d = load(p) or {}
+        out += [{**x, 'from': d['from']} for x in d.get('items') or []]
+    return out
+
+
+def fits(app, x):
+    if x.get('to') and app not in x['to']:
+        return False
+    return (x['kind'], x['about']) in TO[app]['want']
+
+
+def log(L, app, what):
+    """그 앱이 마지막으로 받거나 답한 판"""
+    out = {}
+    for r in rows(home(L, f'{what}.jsonl')):
+        if r['app'] == app:
+            out.update({i: v for i, v in r['ids'].items()} if what == 'took' else {f"{r['from']}/{r['id']}": r['rev']})
+    return out
+
+
+def take(L, app, now, on=(), every=False):
+    """아직 답하지 않은 것. 받은 뒤 거둔 것은 off로 한 번 알려 준다"""
+    took, used, out = log(L, app, 'took'), log(L, app, 'used'), []
+    for x in items(L):
+        k = f"{x['from']}/{x['id']}"
+        if not fits(app, x) or on and not set(on) & set(x['on']) or not every and used.get(k, 0) >= x['rev']:
+            continue
+        if x.get('off') and k not in took and k not in used or x.get('until') and x['until'] < now[:10] and not every:
+            continue
+        out.append(x)
+    new = {f"{x['from']}/{x['id']}": x['rev'] for x in out if took.get(f"{x['from']}/{x['id']}") != x['rev']}
+    add(home(L, 'took.jsonl'), {'at': now, 'app': app, 'n': len(out), 'ids': new})
+    return out
+
+
+def use(L, app, name, did, where, why, now):
+    x = next((x for x in items(L) if name in (x['id'], f"{x['from']}/{x['id']}")), None)
+    if app not in TO or did not in DID or not x or not fits(app, x) or not (why or '').strip() or did == '반영' and not (where or '').strip():
+        raise ValueError('앱·이름·did를 확인하고, 반영이면 where를, 늘 why를 적습니다')
+    add(home(L, 'used.jsonl'), {'at': now, 'app': app, 'from': x['from'], 'id': x['id'], 'rev': x['rev'], 'did': did, 'where': where, 'why': why})
+
+
+def table(L, hub, now):
+    """앱마다: 게시판에 낸 것, 이 길로 온 것, 받은 것, 답한 것, 노선도에서 끊긴 길. 빈 곳은 gap에 말로 적는다"""
+    b, m, xs, out = load(hub, 'core/share/board.json') or {}, load(L, 'finance-map/map.json') or {}, items(L), []
+    apps = [*GIVERS, *(a for a in TO if a not in GIVERS)]
+    for a in apps:
+        g, name, gap = (b.get('apps') or {}).get(a), (GIVERS.get(a) or TO.get(a) or TAKERS[a])['name'], []
+        if a == 'research':
+            g = (load(L, 'share/board.json') or {}).get('apps', {}).get(a)
+        if a in GIVERS and (not g or g['state'] != '정상'):
+            gap.append('내는 것이 멈춤')
+        r = {'app': a, 'name': name, 'gives': (g or {}).get('n'), 'state': (g or {}).get('state')}
+        if a in TO:
+            mine = [x for x in xs if fits(a, x) and not x.get('off') and not (x.get('until') and x['until'] < now[:10])]
+            took, used = log(L, a, 'took'), log(L, a, 'used')
+            key = lambda x: f"{x['from']}/{x['id']}"  # noqa: E731
+            did = {(u['from'], u['id']): u['did'] for u in rows(home(L, 'used.jsonl')) if u['app'] == a}
+            r.update(use=TO[a]['use'], came=len(mine), took=sum(took.get(key(x), 0) >= x['rev'] or used.get(key(x), 0) >= x['rev'] for x in mine), used=sum(used.get(key(x), 0) >= x['rev'] for x in mine),
+                     put=sum(did.get((x['from'], x['id'])) == '반영' for x in mine))
+            wait = [x for x in mine if used.get(key(x), 0) < x['rev'] and days(x['at'][:10], now[:10]) > (8 if TO[a]['use'] != '날마다' else 2)]
+            gap += ['보내 온 것이 없음'] if not mine else ['한 번도 받지 않음'] if not took else []
+            gap += [f'받고 답하지 않은 것 {len(wait)}건'] if wait else []
+        else:
+            r['own'] = OWN.get(a)
+        cut = [e for e in m.get('edges') or [] if e.get('r') == '끊김' and e['t'] == EDGE.get(a, a)]
+        gap += [f"노선도에서 끊김: {e['w']}" for e in cut]
+        out.append({**r, 'gap': gap})
+    return {'rules': RULES, 'made': now, 'about': '앱마다 낸 것, 이 길로 온 것(came), 받은 것(took), 답한 것(used), 그 가운데 반영한 것(put)', 'ok': not any(r['gap'] for r in out), 'apps': out}
+
+
+def main():
+    a = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    a.add_argument('do', choices=['put', 'take', 'used', 'table'])
+    a.add_argument('who', nargs='?')
+    a.add_argument('name', nargs='?')
+    a.add_argument('--ledger', required=True)
+    for k in ('file', 'did', 'where', 'why', 'hub', 'now'):
+        a.add_argument(f'--{k}')
+    a.add_argument('--on', nargs='*', default=[])
+    a.add_argument('--all', action='store_true')
+    a.add_argument('--write', action='store_true')
+    x = a.parse_args()
+    now = x.now or dt.datetime.now(KST).isoformat(timespec='seconds')
+    if x.do in ('take', 'used') and x.who not in TO:
+        raise SystemExit(f"받는 앱 이름: {', '.join(TO)}")
+    try:
+        if x.do == 'put':
+            if not x.who or not x.file:
+                raise SystemExit('put <보내는 이> --file 파일')
+            d = load(x.file)
+            if not isinstance(d, list):
+                raise SystemExit('파일은 목록이어야 합니다')
+            print('새로 {}건, 고친 것 {}건'.format(*put(x.ledger, x.who, d, now)))
+        elif x.do == 'take':
+            print(json.dumps(take(x.ledger, x.who, now, x.on, x.all), ensure_ascii=False, indent=1))
+        elif x.do == 'used':
+            use(x.ledger, x.who, x.name, x.did, x.where, x.why, now)
+        else:
+            d = table(x.ledger, x.hub or HUB, now)
+            if x.write:
+                write(home(x.ledger, 'table.json'), d)
+            for r in d['apps']:
+                print(f"{r['name']} | 냄 {r['gives'] if r['gives'] is not None else '-'} | " + (f"옴 {r['came']} 받음 {r['took']} 답함 {r['used']} 반영 {r['put']} ({r['use']})" if 'came' in r else f"{r['own'] or '받는 길 없음'} 직접 읽음") + (' | ' + ' · '.join(r['gap']) if r['gap'] else ''))
+    except ValueError as e:
+        raise SystemExit(f'넣지 않았습니다. {e}')
+
+
+if __name__ == '__main__':
+    main()
