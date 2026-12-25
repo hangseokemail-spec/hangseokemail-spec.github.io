@@ -21,10 +21,12 @@
   "ok": true,
   "sec": 126
  },
+ "ok": true,
  "lines": [
   "map webkit: 끝 코드 0 · 11초",
   "map chromium: 끝 코드 0 · 14초",
   "map 적음: map 통과\nmap 새 판을 통과한 판으로 삼음"
  ],
- "log_tail": ""
+ "end": true,
+ "log_tail": "nternal/timers:687:11)\n    at process.processTimers (node:internal/timers:618:7)\nError: Request to https://storage.googleapis.com/chrome-for-testing-public/153.0.8010.12/win64/chrome-win64.zip timed out after 600000ms\n    at ClientRequest.<anonymous> (C:\\Users\\user\\seoks-hq\\pw\\node_modules\\playwright-core\\lib\\coreBundle.js:8793:15)\n    at ClientRequest.wrapper (node:events:639:12)\n    at ClientRequest.emit (node:events:514:20)\n    at TLSSocket.emitRequestTimeout (node:_http_client:1153:9)\n    at TLSSocket.wrapper (node:events:639:12)\n    at TLSSocket.emit (node:events:526:24)\n    at Socket._onTimeout (node:net:886:8)\n    at Timeout.onStreamTimeout (node:internal/stream_base_commons:242:10)\n    at listOnTimeout (node:internal/timers:687:11)\n    at process.processTimers (node:internal/timers:618:7)\n테스트용 크롬을 못 받아 깔린 크롬(channel chrome)으로 검사\nTo https://github.com/hangseokemail-spec/hangseokemail-spec.github.io\n ! [rejected]        HEAD -> screen-gate (fetch first)\nerror: failed to push some refs to 'https://github.com/hangseokemail-spec/hangseokemail-spec.github.io'\nhint: Updates were rejected because the remote contains work that you do not\nhint: have locally. This is usually caused by another repository pushing to\nhint: the same ref. If you want to integrate the remote changes, use\nhint: 'git pull' before pushing again.\nhint: See the 'Note about fast-forwards' in 'git push --help' for details.\nmap webkit: 끝 코드 0 · 11초\nmap chromium: 끝 코드 0 · 14초\nmap 적음: map 통과\nmap 새 판을 통과한 판으로 삼음"
 }
