@@ -7009,7 +7009,7 @@
    "lane": "signal",
    "repo": "hangseokemail-spec.github.io",
    "cmd": [
-    "python3 core/runner/logtail.py --root \"$RUNNER_ROOT\" --jobs pb-board,pb-evo,disk-watch,brain-use-check,brain-pack-research,top100-earn-watch,flow-check,share-facts,share-drill,report-backlog-gemini,core-reports,drawdown,wealth-acct,evo-daily,evo-find,radar-api-card,radar-rebuild,yf-est,share-board,chart-daily,chart-daily,nd-telegram,radar-rebuild,radar-api-card,evo-find,toss-live-probe,prices-live,union-relay,signal-watch,mailbox-bridge,workroom-state,workroom-assign,stance-check,stance-decide,stance-apply,prices-daily,codex-login-b,agent-tasks,brief-precheck,brief-lock,brief-switch,brief-release,earnings-collect,earnings-collect-radar8,radar-qa-api-test,deploy-site,api-exec,hq-letter-api,runner-log,wealth-port-sync,wealth-judge-req,wealth-ports-track,wealth-ports-watch,wealth-beta,wealth-turn,top100-earn-watch,research-hub,seokonomy-pool,stance-watch,brief-clean-x,radar-flow-check,criteria-judge,fresh-ready-feed,radar-qa-deep,report-lens,cycle-watch,publish-down,brain-preempt,memory-replay,fusion-score,brain-metrics,brain-imp,brain-recall,regime-daily,ta-build,fund-daily,pb-board,ui-probe-brief,ui-probe-market,approver-dry,fin-watch --out core/ops/logtail.txt"
+    "python3 core/runner/logtail.py --root \"$RUNNER_ROOT\" --jobs pb-board,pb-evo,disk-watch,brain-use-check,brain-pack-research,top100-earn-watch,flow-check,share-facts,share-drill,report-backlog-gemini,core-reports,drawdown,wealth-acct,evo-daily,evo-find,radar-api-card,radar-rebuild,yf-est,share-board,chart-daily,chart-daily,nd-telegram,radar-rebuild,radar-api-card,evo-find,toss-live-probe,prices-live,union-relay,signal-watch,mailbox-bridge,workroom-state,workroom-assign,stance-check,stance-decide,stance-apply,prices-daily,codex-login-b,agent-tasks,brief-precheck,brief-lock,brief-switch,brief-release,earnings-collect,earnings-collect-radar8,radar-qa-api-test,deploy-site,api-exec,hq-letter-api,runner-log,wealth-port-sync,wealth-judge-req,wealth-ports-track,wealth-ports-watch,wealth-beta,wealth-turn,top100-earn-watch,research-hub,seokonomy-pool,stance-watch,brief-clean-x,radar-flow-check,criteria-judge,fresh-ready-feed,radar-qa-deep,report-lens,cycle-watch,publish-down,brain-preempt,memory-replay,fusion-score,brain-metrics,brain-imp,brain-recall,regime-daily,ta-build,fund-daily,pb-board,ui-probe-brief,ui-probe-market,approver-dry,fin-watch,fund-heard,regime-reports,share-check,share-news,report-claims --out core/ops/logtail.txt"
    ],
    "timeout_min": 3,
    "commit": {
@@ -18266,6 +18266,41 @@
     ]
    ],
    "note": "야후가 막혀 예비 시세로 바꿔도 앱의 답이 같은지 달마다 한 번 — core/data/PRICES.md 12절. 12/25 예비 시세 시험 스레드 부탁(신선도 B가 넣음, PR 430), 첫 회차 once. always: 시험이 모자라(partial, 끝 코드 1)도 결과를 올려 까닭을 보게"
+  },
+  {
+   "name": "share-recheck",
+   "lane": "signal",
+   "repo": "hangseokemail-spec.github.io",
+   "priority": 5,
+   "nice": 15,
+   "checkouts": [
+    {
+     "repo": "seoks-ledger",
+     "link": "{tmp}/ledger"
+    }
+   ],
+   "where": "server",
+   "where_why": "비공개 장부 share/lane을 읽음 — 코드만(AI 0, 1초)",
+   "mem_mb": 40,
+   "timeout_min": 3,
+   "cron": [
+    "40 10 * * 0"
+   ],
+   "late_ok_min": 600,
+   "cmd": [
+    "python3 core/share/lane.py recheck --ledger \"$RUNNER_TMP/ledger\""
+   ],
+   "commit": [
+    {
+     "checkout": "{tmp}/ledger",
+     "paths": [
+      "share/lane/recheck",
+      "share/lane/out"
+     ],
+     "message": "공용 길 열 건 원문 다시 맞춤 {kst_date}(서버 share-recheck)"
+    }
+   ],
+   "note": "12/25 앱끼리 정보 스레드 부탁(ba7bae5, 신선도 B가 넣음). 첫 주(12/27)는 --apply 없이 결과만 — 틀림 판정이 맞으면 그 스레드가 확인한 뒤 --apply를 더함(추천 길에 닿으므로 12/27 08:40 협의체 뒤부터)"
   }
  ],
  "server": {

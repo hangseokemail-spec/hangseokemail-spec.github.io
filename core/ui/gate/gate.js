@@ -86,10 +86,14 @@ async function visit(br, app, url, sn, live, old, re) { // old: 지금 나가 �
   if (url.startsWith('탭 ')) {
     url = url.slice(2).trim();
     try {
-      await start(); const L = await TAB.walk(pg, cfg.tabs || cfg.menu, async q => { await calm(q); await cold(q); }, old || re ? null : async i => { const s = `${app}-${ENG}-${sn}-탭${i}.jpg`; await pg.screenshot({ path: path.join(OUT, s), type: 'jpeg', quality: 72, fullPage: true }).catch(() => { }); return s; });
-      const O = TAB.judge(L), stop = cfg.even; for (const o of O) if (stop && !(o.no && o.k === '큰 빈칸')) o.lv = '막음';
-      L.forEach((x, i) => res.push({ app, url, size: sn, live: !!live, tab: 1, trail: x.name, frame: '', out: O.filter(o => o.i === i), id: `${app}-${sn}-탭${i}`, texts: 0, shot: x.shot }));
-      if (!old && !re) tabs.push({ app, size: sn, w: z.w, h: z.h, list: L.map(x => ({ name: x.name, end: x.m.end, part: x.blank ? Math.round(x.blank.view * 100) : 0, box: x.blank?.box, shot: x.shot })) });
+      await start(); let sh = 0; const still = async q => { await calm(q); await cold(q); }, snap = old || re ? null : async () => { const s = `${app}-${ENG}-${sn}-탭${sh++}.jpg`; await pg.screenshot({ path: path.join(OUT, s), type: 'jpeg', quality: 72, fullPage: true }).catch(() => { }); return s; }, L = await TAB.walk(pg, cfg.tabs || cfg.menu, still, snap);
+      /* 안쪽 화면은 빨리 보는 크기와 세로·PC 크기에서만(크기를 골라 부르면 늘). 주소는 apps.js의 pages와 화면에 보이는 링크에서 모은다 */
+      const me = new URL(HOST + url), deep = L.length > 1 && (z.quick || z.tabs || opt('size')) ? await TAB.inner(pg, cfg.tabs || cfg.menu, still, snap, L, cfg.pages(J).map(u => new URL(HOST + u)).filter(u => u.pathname === me.pathname && u.search === me.search && u.hash.length > 1 && !L.own.has(u.hash)).map(u => u.hash)) : [];
+      for (const G of [L, ...deep]) {
+        const at = G.screen || '', O = TAB.judge(G), stop = cfg.even; for (const o of O) if (stop && !(o.no && o.k === '큰 빈칸')) o.lv = '막음';
+        G.forEach((x, i) => res.push({ app, url, size: sn, live: !!live, tab: 1, trail: (at ? at + ' ' : '') + x.name, frame: '', out: O.filter(o => o.i === i), id: `${app}-${sn}-${at}탭${i}`, texts: 0, shot: x.shot }));
+        if (!old && !re) tabs.push({ app, at, size: sn, w: z.w, h: z.h, list: G.map(x => ({ name: x.name, end: x.m.end, part: x.blank ? Math.round(x.blank.view * 100) : 0, box: x.blank?.box, shot: x.shot })) });
+      }
     } catch (e) { if (e.infra) now.infra = 1; console.log(`탭 높이를 못 잼 ${app} ${sn}: ${e.message.slice(0, 160)}`); if (cfg.even) errs.push(`검사 오류 ${app} 탭 높이 ${sn}: ${e.message.slice(0, 200)}`); }
     return cx.close().catch(() => { });
   }
