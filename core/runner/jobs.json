@@ -18244,7 +18244,7 @@
   {
    "name": "brain-gate-backtest-1225",
    "lane": "slow",
-   "priority": 5,
+   "priority": 9,
    "own_clone": "long",
    "repo": "hangseokemail-spec.github.io",
    "where": "server",
