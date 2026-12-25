@@ -20,6 +20,7 @@ description: "석스님의 어느 계정·프로젝트·대화·예약이든 일
    `python3 core/workroom/beat.py <who> <phase> "할 일 한 줄" --project "프로젝트 이름" --model <모델 id> --sid <세션 끝 8자> --push`
 3. **끝나면 꼭 done**(`"result"`에 결과 파일 길이나 한 줄). 빠지면 30분 동안 '일하는 중'으로 잘못 보인다.
 4. 실패해도 하던 일은 멈추지 않는다(한 번만 시도).
+5. **셸이 없는 채팅**은 웹 열기로 같은 일: `https://seoks.app/api/workroom/beat?who=ca&phase=start&project=<프로젝트>&text=<할 일>&model=<모델 id>&sid=<세션 8자>`.
 
 - **who**: lead(대장 듀엣 A) · ca(클로드 A) · bd(듀엣 B) · cb(클로드 B) · astra · gem · muse · pickle · grok · dot · vooy. 모르면 계정 A의 Claude Code는 ca, 계정 B는 cb.
 - **model·sid는 모든 줄에**(12/19 석스님 "오퍼스 A, 페이블 B … 동시에 여럿이면 A1, A2"). 모델 id는 시스템 안내에서 스스로 알아내고, sid는 한 세션 안에서 늘 같게.

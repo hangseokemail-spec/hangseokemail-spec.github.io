@@ -5,10 +5,10 @@
 import { fmtMoney, fmtPrice, fmtPct, esc } from '../stock/js/ui/format.js';
 import { loadPx, assetInfo } from '../stock/js/core/data.js';
 import { infoOf } from '../stock/js/core/holdings.js';
-import { BOOK, postBook, fmtFull, isNewJ, markSeenJ, maNote } from './book.js?v=20261222g';
-import { pickPerf, portPerf, chkBtn, lookThrough, tickOf as tickK } from './extra.js?v=20261222g';
-import { compareHtml, compareState, bindCompare, itemRet, table as cmpTable } from './compare.js?v=20261216a';
-import { live, liveMeasure, stageOf, sayOf, STAGE_KO, liveDoc, hm } from './live.js?v=20261222f';
+import { BOOK, postBook, fmtFull, isNewJ, markSeenJ, maNote, splitHtml } from './book.js?v=20261225b';
+import { pickPerf, portPerf, chkBtn, lookThrough, tickOf as tickK } from './extra.js?v=20261225b';
+import { compareHtml, compareState, bindCompare, itemRet, table as cmpTable } from './compare.js?v=20261223q';
+import { live, liveMeasure, stageOf, sayOf, STAGE_KO, liveDoc, hm } from './live.js?v=20261225b';
 
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
@@ -148,7 +148,7 @@ export function mixHtml(rows, by = 'area') {
   const f = GROUPERS[by]?.[1] || GROUPERS.area[1];
   let g = {}, deepNote = '';
   const D = by === 'deep' ? deepGroups(rows) : null;
-  if (D) { g = D.g; deepNote = `<p class="cap">ETF 안 구성 종목까지 풀어 기업별로 본 몫이에요(상위 8곳)${D.approx ? ' — 일부 ETF는 운용사 구성을 못 받아 같은 지수를 따르는 ETF로 어림' : ''}.</p>`; }
+  if (D) { g = D.g; deepNote = `<p class="cap">ETF에 담긴 종목까지 풀어 기업별로 본 비중이에요(상위 8곳)${D.approx ? ' — 일부 ETF는 운용사 구성을 못 받아 같은 지수를 따르는 ETF로 추정' : ''}.</p>`; }
   else for (const r of rows) { const k = f(r); g[k] = (g[k] || 0) + (r.weight || 0); }
   const segs = Object.entries(g).filter(([, w]) => w > 0.0005).sort((a, b) => (a[0] === '현금') - (b[0] === '현금') || b[1] - a[1]);
   const col = (k, i) => (k === '현금' ? 'var(--cash)' : PAL[i % PAL.length]);
@@ -212,7 +212,7 @@ export function divBars(fc, { after = false, money }) {
   return `<svg viewBox="0 0 ${W} ${H}" class="divsvg" role="img" aria-label="다음 12달 월별 배당">${bars}</svg>
     <ol class="divmon">${months.map((m) => `<li${m.sum ? '' : ' class="zero"'}><span class="mo">${(m.k % 12) + 1}월</span><b class="num">${m.sum ? money(m.sum) : '–'}</b>${m.sum ? `<span class="who">${esc(Object.entries(m.by).sort((a, b) => b[1] - a[1]).slice(0, 2).map(([k]) => nameOfK(k, fc)).join('·'))}</span>` : ''}</li>`).join('')}</ol>
     <ul class="legend inline">${top.map((k) => `<li><span class="dot" style="background:${color(k)}"></span><span class="nm">${esc(nameOfK(k, fc))}</span></li>`).join('')}${keys.length > top.length ? '<li><span class="dot" style="background:var(--other)"></span><span class="nm">그 밖</span></li>' : ''}</ul>
-    <p class="cap">12달 합 ${money(sum)} ${after ? '(세후 어림 — 미국 15%·국내 15.4% 원천징수, 연금 계좌는 과세 이연이라 실제와 다를 수 있음)' : '(세전)'} · 지난 1년 실제 분배를 같은 달로 옮긴 어림</p>`;
+    <p class="cap">12달 합 ${money(sum)} ${after ? '(세후 추정 — 미국 15%·국내 15.4% 원천징수, 연금 계좌는 과세 이연이라 실제와 다를 수 있음)' : '(세전)'} · 지난 1년 실제 분배금을 같은 달로 옮긴 추정치</p>`;
 }
 /* 막대 위 짧은 금액(원): 1.2만·3천 */
 const short = (v) => (v >= 1e8 ? `${(v / 1e8).toFixed(1)}억` : v >= 1e4 ? `${(v / 1e4).toFixed(v >= 1e5 ? 0 : 1)}만` : `${Math.round(v / 1e3)}천`);
@@ -273,7 +273,7 @@ export function divPanel(fc, { after = true, money, rows = [], cal = 0, total = 
     <h3 class="h3">월별 예상 배당 <span class="cap">막대를 누르면 아래 달력이 그 달로</span></h3><svg viewBox="0 0 ${W} ${H}" class="divsvg2" role="img" aria-label="다음 12달 월별 배당">${bars}</svg>
     <div class="spread calhead"><h3 class="h3">배당 캘린더 · ${y0}년 ${mo + 1}월 <span class="cap">합 ${M.sum ? money(M.sum) : '0원'}</span></h3><div class="row"><button type="button" class="chip" data-calm="-1" ${cal <= 0 ? 'disabled' : ''} aria-label="이전 달">이전 달</button><button type="button" class="chip" data-calm="1" ${cal >= 11 ? 'disabled' : ''} aria-label="다음 달">다음 달</button></div></div>
     <div class="calw">${['일', '월', '화', '수', '목', '금', '토'].map((d) => `<span>${d}</span>`).join('')}</div><div class="calg">${cells}</div>
-    <p class="cap">${after ? '세후 — 미국 15%·국내 15.4% 원천징수로 어림(연금·ISA 계좌는 과세 이연이라 실제와 다를 수 있음)' : '세전'} · 지난 1년 실제 분배를 같은 달로 옮긴 어림 · 지급일은 지난해 날짜 기준이라 며칠 다를 수 있음</p>`;
+    <p class="cap">${after ? '세후 — 미국 15%·국내 15.4% 원천징수로 추정(연금·ISA 계좌는 과세 이연이라 실제와 다를 수 있음)' : '세전'} · 지난 1년 실제 분배금을 같은 달로 옮긴 추정치 · 지급일은 지난해 날짜 기준이라 며칠 다를 수 있음</p>`;
 }
 
 /* ------------------------------------------------------------------ 판단 탭 */
@@ -286,7 +286,7 @@ function lights(j) {
 }
 export function judgeTab(sc, { rows, nameOf, earnOf }) {
   const { entry, j, own, line } = judgmentFor(sc);
-  if (!j) return '<section class="card"><h2>판단</h2><p class="sub">아직 장부 판단이 없어요. 보유가 바뀌면 서버가 판단 요청을 올리고, 판단이 나오면 여기에 떠요.</p></section>';
+  if (!j) return '<section class="card"><h2>판단</h2><p class="sub">아직 판단이 없어요. 보유가 바뀌면 새 판단이 여기에 떠요.</p></section>';
   const verdict = own ? j.verdict : (line.split(/\s*—\s*/)[0] || j.verdict);
   const head = own ? j.headline : (line.split(/\s*—\s*/).slice(1).join(' — ') || j.headline);
   const basis = j.basis_scope || j.account || 'all';
@@ -320,7 +320,7 @@ export function judgeTab(sc, { rows, nameOf, earnOf }) {
     <p class="cap">판단 글의 %는 <b>${esc(basis === 'all' ? '모든 계좌 합' : basis)}</b> 기준${!own && sc !== 'all' ? ' — 이 계좌 판단이 따로 없어 모아보기 판단의 이 계좌 줄을 보여 줘요' : ''}${j.by ? ` · ${esc(j.by)}` : ''}</p>
   </section>
   ${lights(j)}
-  <section class="card"><h2>보유 종목 판단</h2><p class="cap">줄을 누르면 위원별 의견 전부. '안 갖는다 1/3' = 위원 3명 중 '나라면 지금 안 갖는다' 표 수(2/3 넘으면 알림). '판단 바뀌는 선' = 줄이자 선까지 남은 거리.</p>
+  <section class="card"><h2>보유 종목 판단</h2><p class="cap">줄을 누르면 위원별 의견이 모두 나와요. '안 갖는다 1/3' = 위원 3명 중 '나라면 지금 안 갖는다' 표 수(2/3 넘으면 알림). '판단 바뀌는 선' = 줄이자 선까지 남은 거리.</p>
     <div class="scroll"><table class="stack jt"><thead><tr><th>종목</th><th>판단</th><th>한 줄 이유</th><th class="r">안 갖는다</th><th>다음 확인</th><th class="r">판단 바뀌는 선</th></tr></thead><tbody>${rowsH}</tbody></table></div></section>
   <details class="card more"><summary>볼 일정 · 하지 말 것 · 위험 · 매크로</summary>
     <div class="grid half"><div><h3>볼 일정</h3>${ul(j.watch)}</div><div><h3>하지 말 것</h3>${ul(j.dont)}</div></div>
@@ -338,7 +338,7 @@ function stockDetail(s) {
   const seen = new Set(), items = [];
   for (const [k, nm] of F) { const v = txt(s[k]); if (v && !seen.has(nm)) { seen.add(nm); items.push(`<li><b>${nm}</b> ${esc(v)}</li>`); } }
   const facts = s.facts && typeof s.facts === 'object' ? Object.entries(s.facts).map(([k, v]) => `<li><b>${esc(k)}</b> ${esc(txt(v))}</li>`).join('') : '';
-  const council = arr(s.hold_vote?.council).map((c) => `<li><b>${esc(c.lens || `위원 ${c.seat}`)}</b> ${c.p_not_hold != null ? (c.p_not_hold >= 50 ? '안 갖는다' : '갖는다') : esc(c.vote || '')}${c.p_not_hold != null ? ` <span class="cap">(안 갖을 확률 ${esc(c.p_not_hold)}%)</span>` : ''}<br><span class="sub">${esc(txt(c.why_score || c.why || ''))}</span></li>`).join('');
+  const council = arr(s.hold_vote?.council).map((c) => `<li><b>${esc(c.lens || `위원 ${c.seat}`)}</b> ${c.p_not_hold != null ? (c.p_not_hold >= 50 ? '안 갖는다' : '갖는다') : esc(c.vote || '')}${c.p_not_hold != null ? ` <span class="cap">(안 가질 확률 ${esc(c.p_not_hold)}%)</span>` : ''}<br><span class="sub">${esc(txt(c.why_score || c.why || ''))}</span></li>`).join('');
   return `<ul class="list">${items.join('')}${facts}</ul>${council ? `<h3>위원별</h3><ul class="list">${council}</ul>` : ''}`;
 }
 export function bindJudgeTab(box, sc) {
@@ -363,7 +363,7 @@ function liveStockPerf(tk, L = CMP()) {
   const r = cmpTable(L, [tk], 'since')[0];
   return r && r.pct != null ? `<p class="cap perfpick">이 추천 뒤 <b data-pp="${esc(tk)}">${sgn(r.pct)}</b> (S&P ${sgn(r.spy)}) · ${esc(it.start)} 종가부터${it.live ? ' · 지금 값' : ''}</p>` : pickPerf(tk);
 }
-const NINE = [['flow', '시대 흐름'], ['growth', '성장(실적)'], ['est', '추정치 변화'], ['val', '밸류(선행 PER·PEG)'], ['trend', '추세'], ['money', '자금흐름'], ['fit', '목적 잣대'], ['counter', '반론'], ['break', '깨지는 조건']];
+const NINE = [['flow', '시대 흐름'], ['growth', '성장(실적)'], ['est', '추정치 변화'], ['val', '밸류(선행 PER·PEG)'], ['trend', '추세'], ['money', '자금흐름'], ['fit', '목적 달성'], ['counter', '반론'], ['break', '깨지는 조건']];
 const ORDER = ['flow', 'growth', 'est', 'val', 'trend', 'money', 'fit', 'counter', 'break'];
 const LV = (v) => (v?.level === 'g' || v?.level === 'ok' ? 'ok' : v?.level === 'r' || v?.level === 'warn' ? 'warn' : v?.level === 'y' || v?.level === 'mid' ? 'mid' : 'none');
 function picksOf(j) {
@@ -411,7 +411,7 @@ function evList(ev) {
 function holdTable(p, i) {
   const H = arr(p.holdings);
   if (!H.length) return '';
-  return `<details class="hold"><summary>담은 것 ${H.length}개 — 고른 이유</summary><table class="ht"><thead><tr><th>종목</th><th class="r">비중</th><th>고른 이유</th></tr></thead><tbody>${H.map((h, k) => `<tr class="hrow" tabindex="0" data-h="${i}-${k}" aria-expanded="false"><td><b>${esc(h.ticker)}</b><br><span class="cap">${esc(h.kind || KINDOF(p, h.ticker))}</span></td><td class="r num">${esc(h.weight)}%</td><td>${esc(txt(h.why) || '')}${h.break_rule?.line ? `<br><span class="cap">빼는 조건: ${esc(h.break_rule.line)}</span>` : ''} <span class="cap">›</span></td></tr><tr class="hmore" data-for="${i}-${k}" hidden><td colspan="3">${/^[A-Z][A-Z.-]{0,5}$/.test(String(h.ticker || '')) ? `<p class="cap"><a class="link" href="/chart/view.html#${encodeURIComponent(String(h.ticker).replace('.', '-'))}" target="_blank" rel="noopener">${esc(h.ticker)} 차트 ›</a></p>` : ''}<div class="nine sm">${NINE.map(([q, nm]) => `<span class="cell ${LV(h.evidence?.[q])}">${nm}</span>`).join('')}</div>${evList(h.evidence)}</td></tr>`).join('')}</tbody></table><p class="cap">줄을 누르면 그 종목 근거 9칸(색 = 초록 좋음·노랑 보통·빨강 조심)</p><details class="more"><summary>교체 규칙</summary><p class="sub">종목마다 숫자로 된 '빼는 조건'(내년 이익 추정 60일 −5% · 실적 뒤 내년 매출 추정 −3% · 200일선 밑 20거래일에 S&P500보다 63일 15%p 넘게 뒤처짐, 현금·국채 ETF는 금리·낙폭)을 서버가 매일 잰다. 하나라도 닿으면 점검, 둘 이상이면 교체를 먼저 본다. 바꿀 때는 같은 목적의 흑자 기업·ETF를 추정치 변화·PEG·추세·매출 성장·베타로 점수 매겨 상위 셋을 백테스트하고, 그 포트 잣대를 지키는 1위를 넣는다. 분기 첫 거래일에 목표 비중에서 5%p 넘게 벗어난 종목은 목표 비중으로 되돌린다.</p></details></details>`;
+  return `<details class="hold"><summary>담은 것 ${H.length}개 — 고른 이유</summary><table class="ht"><thead><tr><th>종목</th><th class="r">비중</th><th>고른 이유</th></tr></thead><tbody>${H.map((h, k) => `<tr class="hrow" tabindex="0" data-h="${i}-${k}" aria-expanded="false"><td><b>${esc(h.ticker)}</b><br><span class="cap">${esc(h.kind || KINDOF(p, h.ticker))}</span></td><td class="r num">${esc(h.weight)}%</td><td>${esc(txt(h.why) || '')}${h.break_rule?.line ? `<br><span class="cap">빼는 조건: ${esc(h.break_rule.line)}</span>` : ''} <span class="cap">›</span></td></tr><tr class="hmore" data-for="${i}-${k}" hidden><td colspan="3">${/^[A-Z][A-Z.-]{0,5}$/.test(String(h.ticker || '')) ? `<p class="cap"><a class="link" href="/chart/view.html#${encodeURIComponent(String(h.ticker).replace('.', '-'))}" target="_blank" rel="noopener">${esc(h.ticker)} 차트 ›</a></p>` : ''}<div class="nine sm">${NINE.map(([q, nm]) => `<span class="cell ${LV(h.evidence?.[q])}">${nm}</span>`).join('')}</div>${evList(h.evidence)}</td></tr>`).join('')}</tbody></table><p class="cap">줄을 누르면 그 종목 근거 9칸(색 = 초록 좋음·노랑 보통·빨강 조심)</p><details class="more"><summary>교체 규칙</summary><p class="sub">종목마다 숫자로 된 '빼는 조건'(내년 이익 추정 60일 −5% · 실적 뒤 내년 매출 추정 −3% · 200일선 밑 20거래일에 S&P500보다 63일 15%p 넘게 뒤처짐, 현금·국채 ETF는 금리·낙폭)을 서버가 매일 확인한다. 하나라도 해당하면 점검, 둘 이상이면 교체를 먼저 검토한다. 바꿀 때는 같은 목적의 흑자 기업·ETF를 추정치 변화·PEG·추세·매출 성장·베타로 점수를 매겨 상위 셋을 백테스트하고, 그 포트 기준을 지키는 1위를 넣는다. 분기 첫 거래일에 목표 비중에서 5%p 넘게 벗어난 종목은 목표 비중으로 되돌린다.</p></details></details>`;
 }
 function pickCard(p, i, j, sc) {
   const filled = NINE.filter(([k]) => p.ev[k] && txt(p.ev[k])).length;
@@ -448,22 +448,23 @@ export function pickTab() {
   return `${j.thesis ? `<section class="card"><p class="head">${esc(j.thesis)}</p></section>` : ''}
     ${compareHtml(cmp, compareState(cmp))}
     ${P.length ? `<div class="picks">${P.map((p, i) => pickCard(p, i, j, sc)).join('')}</div>` : '<p class="sub">이번 판단엔 추천이 없어요.</p>'}
-    ${j.benchmarks ? `<p class="cap">비교 3년 CAGR·MDD — ${Object.entries(j.benchmarks).map(([k, v]) => `${esc(k)} ${esc(v['3y']?.cagr ?? '–')}%·${esc(v['3y']?.mdd ?? '–')}%`).join(' · ')} · 오늘 고른 종목으로 과거를 돌린 값이라 수익은 부풀려져요(낙폭 비교용)${j.at ? ` · 판단 ${esc(fmtFull(j.at).slice(0, 10))}` : ''}</p>` : ''}
+    ${arr(BOOK.data?.port_split).length ? `<section class="card"><h2>의견이 갈린 곳</h2><ul class="sps">${splitHtml(BOOK.data.port_split.map((x) => ({ ...x, on: `${x.port} 포트 · ${x.on}` })))}</ul></section>` : ''}
+    ${j.benchmarks ? `<p class="cap">비교 3년 CAGR·MDD — ${Object.entries(j.benchmarks).map(([k, v]) => `${esc(k)} ${esc(v['3y']?.cagr ?? '–')}%·${esc(v['3y']?.mdd ?? '–')}%`).join(' · ')} · 오늘 고른 종목으로 과거를 계산한 값이라 수익은 실제보다 크게 나와요(낙폭 비교용)${j.at ? ` · 판단 ${esc(fmtFull(j.at).slice(0, 10))}` : ''}</p>` : ''}
     ${M.length && !hasPicks ? `<details class="card"><summary><b>백지 협의체 포트(예전 표)</b></summary>
       <div class="scroll"><table class="stack"><thead><tr><th>방향</th><th>담는 것</th><th class="r">3년 CAGR</th><th class="r">3년 MDD</th><th class="r">2022 MDD</th><th class="r">베타</th><th class="r">추천 뒤</th><th></th></tr></thead><tbody>
       ${M.map((m) => { const b = m.backtest || {}, w = arr(m.holdings).map((h) => `${h.ticker}:${h.weight}`).join(','); return `<tr><td data-l="방향"><b>${esc(m.direction || '')}</b></td><td data-l="담는 것">${esc(arr(m.holdings).map((h) => `${h.ticker} ${h.weight}`).join(' · '))}</td><td data-l="3년 CAGR" class="r num">${esc(b['3y']?.cagr ?? '–')}%</td><td data-l="3년 MDD" class="r num">${esc(b['3y']?.mdd ?? '–')}%</td><td data-l="2022 MDD" class="r num">${esc(b['2022_mdd'] ?? '–')}%</td><td data-l="베타" class="r num">${esc(b.beta ?? '–')}</td><td data-l="추천 뒤" class="r num">${livePortPerf(m.direction, sc)}</td><td>${w ? `<button type="button" class="btn small" data-btw="${esc(w)}" data-btn="${esc(m.direction || '')}">백테스트로 보기 ›</button>` : ''}</td></tr>`; }).join('')}
       </tbody></table></div></details>` : ''}
     ${chgList(j)}
-    <p class="cap">투자 권유가 아니라 장부 자료로 낸 점검이에요. 결정은 석스님 몫.</p>`;
+    <p class="cap">투자 권유가 아니라 장부 자료로 낸 점검이에요. 결정은 석스님이 하시면 돼요.</p>`;
 }
 /* 바뀐 기록(12/11 20:29 석스님 — 빼고 넣은 까닭을 자세히, JUDGE 13절 '포트 운용') */
 /* 12/16 석스님 01:53 — 주마다 '협의체 결정' 줄(유지여도), 자리별 한 줄 요지는 접기(JUDGE 14절 port_councils[]) */
-const SEAT_NAME = { muse: '뮤즈 · 센티', gemini: '제미나이 · 매크로', gpt: '아스트라 · 반론' };
+const SEAT_NAME = { fable: '페이블 · 처음 의견', gpt: '아스트라 · 반론', gemini: '네온 · 매크로', muse: '뮤즈 · 심리', grok: '그록 · X 반응', pickle: '피클 · 해외 리포트' };
 function councilRow(c) {
   const L = arr(c.lines);
   const head = L.map((x) => `${x.port} ${x.stance}`).join(' · ');
   const seats = L.filter((x) => x.seats && Object.keys(x.seats).length).map((x) => `<li><b>${esc(x.port)}</b> — ${Object.entries(x.seats).map(([k, v]) => `${esc(SEAT_NAME[k] || k)}: ${esc(txt(v))}`).join(' / ')}</li>`).join('');
-  return `<details class="more"><summary><b>협의체 결정</b> <span class="cap">${esc(c.week || '')} · ${esc(fmtFull(c.at).slice(0, 16))}${c.by ? ` · ${esc(c.by)}` : ''}</span><br><span class="sub">${esc(head)}</span></summary>${L.map((x) => `<p class="sub"><b>${esc(x.port)} ${esc(x.stance)}</b> — ${esc(txt(x.why))}</p>`).join('')}${seats ? `<details class="more"><summary class="cap">자리별 한 줄 요지</summary><ul>${seats}</ul></details>` : ''}</details>`;
+  return `<details class="more"><summary><b>협의체 결정</b> <span class="cap">${esc(c.week || '')} · ${esc(fmtFull(c.at).slice(0, 16))}${c.by ? ` · ${esc(c.by)}` : ''}</span><br><span class="sub">${esc(head)}</span></summary>${L.map((x) => `<p class="sub"><b>${esc(x.port)} ${esc(x.stance)}</b> — ${esc(txt(x.why))}</p>`).join('')}${seats ? `<details class="more"><summary class="cap">위원별 한 줄 요약</summary><ul>${seats}</ul></details>` : ''}</details>`;
 }
 function chgList(j) {
   const PC = arr(j.port_changes).slice().reverse();
@@ -487,7 +488,7 @@ export function stanceBand(c) {
   const dcls = c.direction === '공격' ? 'buy' : c.direction === '수비' ? 'sell' : '';
   return `<section class="stanceband" id="stance"><h2>지금 대세 <b class="say ${dcls}">${esc(c.direction)}</b> <span class="pill">${esc(c.phase || '')}</span> <span class="cap">확신 ${esc(String(c.conf ?? '–'))}% · ${esc(c.day || '')}${c.by && c.by !== 'fable' ? ` · ${esc(c.by)}` : ''}</span></h2>
     ${c.alarm ? `<p class="alarm"><b>${esc(c.alarm)}</b></p>` : ''}${c.changed ? `<p class="sub">${esc(c.changed)}</p>` : ''}
-    <ul class="list why"><li><b>펀더</b> ${esc(w.fund || '–')}</li><li><b>센티</b> ${esc(w.senti || '–')}</li><li><b>매크로</b> ${esc(w.macro || '–')}</li></ul>
+    <ul class="list why"><li><b>펀더멘털</b> ${esc(w.fund || '–')}</li><li><b>심리</b> ${esc(w.senti || '–')}</li><li><b>매크로</b> ${esc(w.macro || '–')}</li></ul>
     <p class="cap">무효 조건: ${esc(inv.join(' / ') || '–')} · 다음 협의체: ${esc(c.next || '토 07:00 정기')}</p></section>`;
 }
 /* 12/12 05:51 석스님: [했음/안 함] 묻지 않음 — "계좌를 바꾸면 너가 알아서 확인" · 선 위에 '사자/줄이자'를 직접 · 종목별 차트 하나에 선과 수치 */
@@ -521,7 +522,7 @@ function causeCard(L, nm, hold) {
   const t0 = L[0], clash = t0.state === CLASH, dirs = new Set(L.map(sideOf)), dir = clash ? '충돌' : dirs.size > 1 ? '옮기자' : SAY(t0);
   const rows = accRows(L);
   return `<div class="fire${clash ? ' clash' : ''}"><b class="say ${clash ? 'warn' : sideOf(t0)}">${esc(dir)}</b> ${esc(plainCause(t0, nm(t0), hold && !isFired(t0)))}${t0.fired_value && !hold ? ` <span class="cap">(발동 때 ${esc(t0.fired_value)})</span>` : ''}
-    ${clash ? '<p class="sub">같은 원인으로 사자·줄이자가 함께 울려 <b>둘 다 멈췄어요</b> — 협의체가 한 방향으로 정할 때까지 아무것도 하지 않아요.</p>' : ''}${t0.level === 'low' ? '<p class="cap">중간 구간 — 새로 넣는 돈만, 가진 것은 팔지 않음(푸시 없이 여기만)</p>' : ''}
+    ${clash ? '<p class="sub">같은 원인으로 \'사자\'와 \'줄이자\'가 함께 떠서 <b>둘 다 멈췄어요</b> — 협의체가 한 방향으로 정할 때까지 아무것도 하지 않아요.</p>' : ''}${t0.level === 'low' ? '<p class="cap">중간 구간 — 새로 넣는 돈만, 가진 것은 팔지 않음(알림 없이 여기에만 표시)</p>' : ''}
     <table class="ht"><thead><tr><th>계좌</th><th>할 일</th></tr></thead><tbody>${rows.map((r) => `<tr><td><b>${esc(r.a)}</b>${clash ? ` <span class="cap">${esc(SAY({ ...r.t, state: '' }))}</span>` : ''}</td><td>${esc(r.what)}</td></tr>`).join('')}</tbody></table>
     ${hold ? `<p class="sub">다시 볼 때: ${esc(txt(t0.release_note) || t0.council_1218?.재검토 || txt(t0.rearm) || '새 판단에서')}${t0.hold_why ? ` <span class="cap">${esc(t0.hold_why)}</span>` : ''}</p>` : L.length === 1 && !clash ? sayLine(t0) : ''}</div>`;
 }
@@ -544,20 +545,20 @@ export function actTab(sc, { nameOf }) {
   const rung = (t, cls) => `<li class="${cls}"><a href="#act=${esc(t.target)}" data-go="${esc(t.target)}"><b class="say">${SAY(t)}</b> <b>${esc(nm(t))}</b> <span class="num" data-lh="${esc(t.id)}">${howTxt(t)}</span> ${stagePill(t)} <span class="cap">${esc(labOf(t))}</span>${flagTag(t)}</a></li>`;
   const byT = {}; for (const t of open) (byT[t.target] ||= []).push(t);
   const tks = Object.keys(byT).sort((a, b) => Math.min(...byT[a].map((t) => Math.abs(distOf(t) ?? 99))) - Math.min(...byT[b].map((t) => Math.abs(distOf(t) ?? 99))));
-  return `${hot.length ? `<section class="fireband" role="alert" id="t-clash"><h2>지금 울린 트리거 ${hotG.length}${hotG.length !== hot.length ? ` <span class="cap">(${hot.length}장을 원인별로 묶음)</span>` : ''}</h2>${hotG.map((L) => { const t = L[0], la = lastAction(t.id); return `${causeCard(L, nm, false)}${t.if_not ? `<p class="sub">안 하면: ${esc(t.if_not)}</p>` : ''}
-      <p class="cap">${la ? esc(CH[la.choice] || la.choice) : '계좌가 바뀌면 전략실이 자동으로 확인해 채점해요(물어보지 않음 — 다른 종목을 사도 그대로 기록)'}</p>${sideOf(t) === 'buy' && t.state !== CLASH ? `<div class="row">${chkBtn(String(t.target || '').split(':').pop())}</div>` : ''}`; }).join('')}</section>` : ''}
+  return `${hot.length ? `<section class="fireband" role="alert" id="t-clash"><h2>지금 발동한 트리거 ${hotG.length}${hotG.length !== hot.length ? ` <span class="cap">(${hot.length}건을 원인별로 묶음)</span>` : ''}</h2>${hotG.map((L) => { const t = L[0], la = lastAction(t.id); return `${causeCard(L, nm, false)}${t.if_not ? `<p class="sub">안 하면: ${esc(t.if_not)}</p>` : ''}
+      <p class="cap">${la ? esc(CH[la.choice] || la.choice) : '계좌가 바뀌면 자동으로 기록돼요'}</p>${sideOf(t) === 'buy' && t.state !== CLASH ? `<div class="row">${chkBtn(String(t.target || '').split(':').pop())}</div>` : ''}`; }).join('')}</section>` : ''}
     ${need.length ? `<section class="card"><h2>조건 확인 필요 — 아직 사고팔지 마세요 <span class="cap">${need.length}</span></h2><p class="sub">걸어 둔 선에는 닿았지만 함께 약속한 조건(종가·이틀 연속·이익 추정·발표 뒤)을 아직 모두 확인하지 못했어요. 확인이 끝나기 전에는 할 일이 아니에요.</p><ul class="list">${need.map((t) => `<li><b>${esc(nm(t))}</b> ${esc(maNote(condTxt(t.cond), t.target))}${t.fired_value ? ` <span class="cap">(닿을 때 ${esc(t.fired_value)})</span>` : ''}</li>`).join('')}</ul></section>` : ''}
     ${held.length ? `<section class="card"><h2>보류 — 지금은 하지 않음 <span class="cap">${held.length}</span></h2>${groups(held).map((L) => causeCard(L, nm, true)).join('')}</section>` : ''}
-    <section class="card ladder"><h2>사다리 — 지금 값에서 각 선까지</h2>
+    <section class="card ladder"><h2>사다리 — 현재가에서 각 선까지</h2>
       <ul class="rungs">${sells.map((t) => rung(t, 'sell')).join('')}<li class="nowline"><span>지금</span></li>${buys.map((t) => rung(t, 'buy')).join('')}</ul>
-      <p class="cap">위 빨강 = 줄이자, 아래 초록 = 사자. 거리·단계·말은 장중 1분마다 지금 값으로 다시 재요(기다림 → 준비(3% 안) → 지금(선 닿음) → 지나침). 알림은 미리 보내지 않고, 선에 닿는 순간 앱·텔레그램으로 할 일까지 보내요.</p></section>
+      <p class="cap">위 빨강 = 줄이자, 아래 초록 = 사자. 거리·단계·문구는 장중 1분마다 현재가로 다시 계산해요(기다림 → 준비(3% 안) → 지금(선 닿음) → 지나침). 알림은 미리 보내지 않고, 선에 닿는 순간 앱·텔레그램으로 할 일까지 보내요.</p></section>
     <div class="tcards">${tks.map((k) => tickCard(k, byT[k], nm(byT[k][0]))).join('')}</div>
-    ${gated.length ? `<details class="card more"><summary>대세 대기 ${gated.length}개 — 지금 대세와 맞지 않아 쉬어요(울리지 않음)</summary><ul class="list">${gated.map((t) => `<li><b>${SAY(t)}</b> <b>${esc(nm(t))}</b> ${esc(maNote(condTxt(t.cond), t.target))} <span class="cap">${esc(t.gate_why || '')}</span></li>`).join('')}</ul></details>` : ''}
+    ${gated.length ? `<details class="card more"><summary>대세 대기 ${gated.length}개 — 지금 대세와 맞지 않아 쉬는 중이에요(알림 없음)</summary><ul class="list">${gated.map((t) => `<li><b>${SAY(t)}</b> <b>${esc(nm(t))}</b> ${esc(maNote(condTxt(t.cond), t.target))} <span class="cap">${esc(t.gate_why || '')}</span></li>`).join('')}</ul></details>` : ''}
     ${past.length ? `<details class="card more"><summary>지난 트리거 ${past.length}개(발동 처리·해제·만료)</summary><ul class="list">${past.map((t) => `<li><b>${SAY(t)}</b> <b>${esc(nm(t))}</b> ${esc(maNote(condTxt(t.cond), t.target))} → ${esc(txt(t.action))} <span class="pill">${esc(t.state || '')}</span>${t.close_why ? ` <span class="cap">${esc(t.close_why)}</span>` : ''}${lastAction(t.id) ? ` <span class="cap">${esc(CH[lastAction(t.id).choice] || '')}</span>` : ''}</li>`).join('')}</ul></details>` : ''}`;
 }
 // 12/14 A인계 ④-5 — 감시가 단 깃발(포트 바뀜·시세 묵음·잴 수 없음)을 화면에. 숫자·종목 없이 짧은 말만
 const flagTag = (t) => (t.port_stale ? ' <span class="pill warn" title="' + esc(String(t.port_stale)) + '">포트 바뀜 — 먼저 확인</span>' : '')
-  + (t.stale_px ? ' <span class="pill warn" title="시세가 며칠 묵어 발동·가까워짐 판정을 멈춤">시세 묵음</span>' : '')
+  + (t.stale_px ? ' <span class="pill warn" title="시세가 며칠 묵어 발동·가까워짐 판정을 멈춤">시세 오래됨</span>' : '')
   + (t.unmeasurable ? ' <span class="pill" title="' + esc(String(t.unmeasurable)) + '">직접 확인</span>' : '');
 const nearTag = (t) => { const m = mOf(t); const d = distOf(t); return d != null && (Math.abs(d) <= 3 || (m.vol_x != null && m.vol_x <= 1)) ? ' <span class="pill warn">가까워짐</span>' : ''; };
 /* 종목 하나 = 카드 하나: 1년 가격선 위에 모든 선(사자 초록·줄이자 빨강)과 값, 그 아래 선마다 할 일 */
@@ -568,7 +569,7 @@ function tickCard(k, L, nm) {
     <div class="spread"><h3>${esc(nm)}</h3>${m0.now ? `<span class="cap" data-lnow="${esc(k)}">지금 ${esc(fmtPrice(m0.now, curK(k)))}${m0.live ? ` · ${esc(hm(m0.at))}` : ''}</span>` : ''}</div>
     ${priced.length ? `<div class="tchart" data-tk="${esc(k)}"><p class="cap">1년 가격 불러오는 중…</p></div>` : ''}
     <ul class="tlist">${L.map((t) => { const how = howTxt(t);
-      return `<li class="${sideOf(t) || ''}" id="t-${esc(t.id)}"><b class="say ${sideOf(t) || ''}">${SAY(t)}</b> <b>${esc(labOf(t))}</b>${how ? ` <span class="num" data-lh="${esc(t.id)}">${how}</span>` : ' <span class="cap">(실적·지표 — 나오면 판단 쪽이 적음)</span>'} ${stagePill(t)}${flagTag(t)}<br>${sayLine(t)}${t.from_pct != null && t.to_pct != null ? ` <span class="cap">(${esc(t.from_pct)}% → ${esc(t.to_pct)}%)</span>` : ''}${t.basis ? `<br><span class="sub">근거 ${esc(txt(t.basis))}</span>` : ''}${t.release_note ? `<br><span class="sub">풀리는 조건 ${esc(txt(t.release_note))}</span>` : ''}${t.after_note ? `<br><span class="sub">그 뒤 ${esc(txt(t.after_note))}</span>` : ''}${t.until ? ` <span class="cap">· ~${esc(t.until)}</span>` : ''}</li>`; }).join('')}</ul>
+      return `<li class="${sideOf(t) || ''}" id="t-${esc(t.id)}"><b class="say ${sideOf(t) || ''}">${SAY(t)}</b> <b>${esc(labOf(t))}</b>${how ? ` <span class="num" data-lh="${esc(t.id)}">${how}</span>` : ' <span class="cap">(실적·지표 — 나오면 판단 담당이 적음)</span>'} ${stagePill(t)}${flagTag(t)}<br>${sayLine(t)}${t.from_pct != null && t.to_pct != null ? ` <span class="cap">(${esc(t.from_pct)}% → ${esc(t.to_pct)}%)</span>` : ''}${t.basis ? `<br><span class="sub">근거 ${esc(txt(t.basis))}</span>` : ''}${t.release_note ? `<br><span class="sub">해제 조건 ${esc(txt(t.release_note))}</span>` : ''}${t.after_note ? `<br><span class="sub">그 뒤 ${esc(txt(t.after_note))}</span>` : ''}${t.until ? ` <span class="cap">· ~${esc(t.until)}</span>` : ''}</li>`; }).join('')}</ul>
   </section>`;
 }
 async function drawTickChart(el, k, L) {
@@ -618,7 +619,7 @@ async function bigChart(el, t, px) {
     for (let i = from; i < n; i++) { const d = new Date(px.day[i] * 864e5); data.push({ time: d.toISOString().slice(0, 10), value: px.close[i] }); }
     s.setData(data);
     const sd = sideOf(t);
-    if (m.level != null) s.createPriceLine({ price: m.level, color: sd === 'sell' ? '#b4432f' : '#1f7a5c', lineStyle: 2, title: sd === 'sell' ? '줄이는 자리' : '사는 자리' });
+    if (m.level != null) s.createPriceLine({ price: m.level, color: sd === 'sell' ? '#b4432f' : '#1f7a5c', lineStyle: 2, title: sd === 'sell' ? '줄이는 구간' : '사는 구간' });
     if (m.lo != null) s.createPriceLine({ price: m.lo, color: '#1f7a5c', lineStyle: 2, title: '구간 아래' });
     if (m.hi != null) s.createPriceLine({ price: m.hi, color: '#1f7a5c', lineStyle: 2, title: '구간 위' });
     ch.timeScale().fitContent();
@@ -656,7 +657,7 @@ export function refreshAct(box) {
 /* ------------------------------------------------------------------ 물어보기 탭 */
 const mins = (a, b = Date.now()) => Math.max(0, Math.round((b - new Date(a)) / 6e4));
 const tickersIn = (q) => [...new Set((String(q || '').match(/\b[A-Za-z]{2,5}\b/g) || []).map((x) => x.toUpperCase()).filter(hasT))];
-function answerCard(q) {
+export function answerCard(q) {
   const a = q.answer;
   if (!a && q.status === '생각 중' && mins(q.at) < 10) { /* 12/11 물어보기 API 협의체 — 초 단위 시계·위원 진행(app.js가 1초마다 시계만 고침) */
     const P = q.progress || {}, mark = (v) => (v === 'done' ? '끝' : v === 'fail' ? '못 옴' : v === 'run' ? '합치는 중' : v === 'code' ? '코드로 합침' : v === 'skip' ? '' : '생각 중');
@@ -666,7 +667,7 @@ function answerCard(q) {
   if (!a) {
     const n = mins(q.at);
     if (q.note) return `<p class="status">${esc(q.note)} — 보낸 지 ${n}분</p>`;
-    return `<p class="status">${n < 20 ? `보낸 지 ${n}분 — 약속 20분 안` : n < 25 ? `보낸 지 ${n}분 — 약속 20분을 넘겼어요. 25분이면 서버가 한 번 더 깨워요` : `보낸 지 ${n}분 — 서버가 다시 깨웠어요. 곧 와요`}</p>${q.partial ? `<p class="cap">중간 답</p>${answerBody(q.partial)}` : ''}`;
+    return `<p class="status">${n < 20 ? `보낸 지 ${n}분 — 보통 20분 안에 와요` : n < 25 ? `보낸 지 ${n}분 — 조금 늦어지고 있어요` : `보낸 지 ${n}분 — 늦어지고 있어요. 곧 와요`}</p>${q.partial ? `<p class="cap">중간 답</p>${answerBody(q.partial)}` : ''}`;
   }
   return `${answerBody(a)}<p class="cap">${esc(fmtFull(q.answered_at || '').slice(0, 16))}${q.answered_at ? ` · ${mins(q.at, new Date(q.answered_at))}분 걸림` : ''}${a.by ? ` · ${esc(a.by)}` : ''}</p>`;
 }

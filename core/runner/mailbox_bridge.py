@@ -5,6 +5,7 @@
 그래서 서버 폴더 하나를 우편함으로 두고, 이 작업이 허브 신호줄과 이어 준다(키 없음, 표준 라이브러리만).
 
   /srv/seoks/mailbox/in/<앱>/*.md    B 앱 → 지휘 본부   → 허브 core/signal/hq/inbox/<YYYYMMDD-HHMM>-<앱>-<제목>.md
+                                                         ('받는 곳: game'·'kids'면 core/signal/<game|kids>/inbox/ — routes.json mailbox_to)
                                                          (원본은 in/<앱>/sent/로, '급함: 즉시'면 signal-watch가 수신기를 깨움)
                                                          개인 정보가 의심되면 → seoks-ledger mail/<앱>/in/ (허브에는 경로만 적은 짧은 편지)
                                                          키·비밀번호·토큰으로 보이면 → 옮기지 않고 in/<앱>/held/ + out/<앱>/에 보류 안내
@@ -169,6 +170,15 @@ def copy_apps():
             if (v or {}).get('mailbox_copy') and (v or {}).get('via') != 'mailbox' and APP_RE.match(k)}
 
 
+def box_of(f):
+    """편지 '받는 곳'이 routes.json에서 mailbox_to를 단 앱이면 그 편지함, 아니면 hq(12/24 게임 개발팀 game·아이 앱 개발팀 kids)."""
+    to = f.get('받는 곳', '').strip().strip('`').lower()
+    for k, v in (routes().get('apps') or {}).items():
+        if APP_RE.match(k) and any(re.match(re.escape(n.lower()) + r'(?![0-9a-z-])', to) for n in (v or {}).get('mailbox_to') or []):
+            return k
+    return 'hq'
+
+
 def in_apps():
     """in/ 아래 앱 폴더(등록 안 된 앱이 스스로 만든 폴더도 받음 — 편지에 표시)."""
     d = os.path.join(A.root, 'in')
@@ -329,6 +339,7 @@ def take_in(app, p, now, known, log):
     f = fields(txt)
     urgent = f.get('급함', '').replace(' ', '').startswith('즉시')
     gb = f.get('급함', '') if urgent else '다음 정기'
+    box = box_of(f)
     reply_to = f'core/signal/{app}/inbox/ (mailbox-bridge가 서버 out/{app}/로 전달)'
     if has_pii(txt):
         lname = f'{now:%Y-%m-%d-%H%M}-{slug(name)}.md'
@@ -340,19 +351,19 @@ def take_in(app, p, now, known, log):
         lp = unique(os.path.join(A.ledger, 'mail', app, 'in', lname))
         write(lp, txt.rstrip('\n') + f'\n\n<!-- 서버 우편함 in/{app}/{name}에서 {hm} mailbox-bridge가 옮김(개인 정보 의심) -->\n')
         rel = os.path.relpath(lp, A.ledger).replace(os.sep, '/')
-        write(unique(os.path.join(A.hub, 'core', 'signal', 'hq', 'inbox', f'{stamp}-{app}-비공개편지.md')),
-              f'# {app} 비공개 편지 — seoks-ledger에서 읽기\n\n- 보낸 곳: {app}(서버 우편함)\n- 받는 곳: hq\n- 급함: {gb}\n'
+        write(unique(os.path.join(A.hub, 'core', 'signal', box, 'inbox', f'{stamp}-{app}-비공개편지.md')),
+              f'# {app} 비공개 편지 — seoks-ledger에서 읽기\n\n- 보낸 곳: {app}(서버 우편함)\n- 받는 곳: {box}\n- 급함: {gb}\n'
               f'- 할 일: 개인 정보가 의심돼 공개 저장소에 옮기지 않은 편지. seoks-ledger 파일을 읽고 답장은 seoks-ledger mail/{app}/out/에(서버 out/{app}/로 전달됨). '
               f'주문서 실행기 정기 우편함 처리(LAST_READ)가 이미 답했으면 건너뜀.\n'
               f'- 읽을 파일: seoks-ledger {rel}\n- 마감: {f.get("마감", "없음") or "없음"}\n- 회신 받을 곳: seoks-ledger mail/{app}/out/\n'
               f'- 경로: 서버 우편함 in/{app}/{name} ({hm}, mailbox-bridge){note_app}\n')
     else:
         title = title_of(txt, slug(name))
-        hp = unique(os.path.join(A.hub, 'core', 'signal', 'hq', 'inbox', f'{stamp}-{app}-{slug(title)}.md'))
+        hp = unique(os.path.join(A.hub, 'core', 'signal', box, 'inbox', f'{stamp}-{app}-{slug(title)}.md'))
         log.append(f'옮김 {app}/{name} → {os.path.relpath(hp, A.hub)} (급함 {gb})')
         if A.dry:
             return
-        head = (f'# {title}\n\n- 보낸 곳: {app}(서버 우편함)\n- 받는 곳: hq\n- 급함: {gb}\n'
+        head = (f'# {title}\n\n- 보낸 곳: {app}(서버 우편함)\n- 받는 곳: {box}\n- 급함: {gb}\n'
                 f'- 할 일: {f.get("할 일") or "아래 원문을 읽고 답장"}\n- 읽을 파일: {f.get("읽을 파일") or "없음"}\n'
                 f'- 마감: {f.get("마감") or "없음"}\n- 회신 받을 곳: {reply_to}\n'
                 f'- 경로: 서버 우편함 in/{app}/{name} ({hm}, mailbox-bridge){note_app}\n\n## 원문\n\n')

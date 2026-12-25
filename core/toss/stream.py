@@ -4,7 +4,7 @@
 - 연결은 **하나만**(계정 한도의 나머지 하나는 예비로 비워 둔다). 토큰은 toss.py 토큰 파일을 잠금째 재사용(새로 받지 않음 —
   토스는 클라이언트당 토큰 하나라 새로 받으면 다른 작업이 끊긴다. 401·끊김 뒤에만 Toss._issue(bad=옛 토큰)).
 - 미국 정규장(개장 5분 전 ~ 마감 20분 뒤, core/runner/checks.py us-closed 와 같은 창)에만 연결, 그 밖에는 끊고 잔다.
-- 끊기면 지수 백오프(5초 → 최대 5분)로 다시. 받은 체결가는 메모리에 두고 10초마다
+- 끊기면 지수 백오프(5초 → 최대 5분)로 다시. 받은 체결가는 메모리에 두고 2초마다
   $RUNNER_ROOT/share/toss/live/quotes.json = {"at","source":"toss-ws","q":{종목:{"p","t"}}} 원자적 쓰기
   (읽는 쪽 core/data/prices.py toss_live()·read.live_map()이 이 모양을 읽음), 상태 share/toss/live/status.json.
 - 그림자(이틀): 1분마다 서버 공유 폴더의 REST 장중 값(share/toss/latest/us_live.json)과 같은 종목 차이를 재 요약 한 줄을
@@ -25,6 +25,7 @@ from zoneinfo import ZoneInfo
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
+sys.path.append(os.path.join(HERE, '..', 'kis'))       # 국내 예비(sweep.py)
 HUB = os.environ.get('RUNNER_HUB', os.path.normpath(os.path.join(HERE, '..', '..')))
 ROOT = os.environ.get('RUNNER_ROOT', '/srv/seoks')
 KST, NY = ZoneInfo('Asia/Seoul'), ZoneInfo('America/New_York')
@@ -57,12 +58,12 @@ def atomic(path, obj):
 
 
 def load_secrets():
-    """systemd로 돌 때: 비밀값 파일에서 TOSS_ 줄만 환경에 올린다(다른 비밀값은 읽지 않음, 값은 찍지 않음)."""
+    """systemd로 돌 때: 비밀값 파일에서 TOSS_ 두 줄과 KIS_ 두 줄(국내 예비)만 환경에 올린다(다른 비밀값은 읽지 않음, 값은 찍지 않음)."""
     if os.environ.get('TOSS_CLIENT_ID'):
         return
     for line in open(os.environ.get('SEOKS_SECRETS', '/etc/seoks/secrets.env'), encoding='utf-8'):
         k, _, v = line.strip().partition('=')
-        if k in ('TOSS_CLIENT_ID', 'TOSS_CLIENT_SECRET') and v:
+        if k in ('TOSS_CLIENT_ID', 'TOSS_CLIENT_SECRET', 'KIS_APP_KEY', 'KIS_APP_SECRET') and v:
             os.environ[k] = v.strip().strip('"\'')
 
 
@@ -80,14 +81,31 @@ def sd_notify(msg):
         pass
 
 
-CODE_MTIME = os.path.getmtime(os.path.abspath(__file__))
+WRITE_SEC = 2                    # 받은 값을 파일로 옮기는 간격(12/23 10초 → 2초)
+CODE = [os.path.join(HERE, x) for x in ('stream.py', 'sweep.py', 'toss.py', '../kis/kis.py')]
+
+
+def code_text():
+    out = []
+    for p in CODE:
+        with open(p, encoding='utf-8') as f:
+            out.append(f.read())
+    return out
+
+
+CODE_WAS = code_text()
 
 
 def code_changed():
-    """서버 허브는 5분마다 당겨진다 — 이 파일이 바뀌면 끝내고 systemd가 새 코드로 다시 켠다(장 밖·끊긴 때만)."""
+    """서버 허브는 5분마다 당겨진다 — 이 파일이나 sweep.py가 바뀌면 끝내고 systemd가 새 코드로 다시 켠다(20초쯤 빔). 문법이 깨진 판이면 그대로 돈다."""
     try:
-        return os.path.getmtime(os.path.abspath(__file__)) != CODE_MTIME
-    except OSError:
+        now = code_text()
+        if now == CODE_WAS:
+            return False
+        for p, x in zip(CODE, now):
+            compile(x, p, 'exec')
+        return True
+    except (OSError, SyntaxError, ValueError):
         return False
 
 
@@ -355,6 +373,8 @@ class Stream:
                     raise ConnectionError('3분 동안 받은 프레임 없음 — 다시 연결')
                 if n - last_tok >= 60:          # 토큰이 곧 끝나거나(5분 전) 다른 작업이 새로 받았으면 미리 다시 연결
                     last_tok = n
+                    if code_changed():
+                        return
                     cur = t._read_tok()
                     if cur != tok:
                         raise ConnectionError('토큰 바뀜·만료 임박 — 새 토큰으로 다시 연결')
@@ -404,7 +424,7 @@ class Stream:
                 if n - last_ping >= PROTO['ping_sec']:
                     ws.send('PING')
                     last_ping = n
-                if n - last_w >= 10:
+                if n - last_w >= WRITE_SEC:
                     self.write()
                     last_w = n
                 if n - last_sh >= 60:
@@ -420,6 +440,9 @@ class Stream:
             self.write()
 
     def run(self):
+        from sweep import Lag, Sweep
+        Lag(HUB, self.live_dir).start()                              # 화면이 받는 값의 지연을 스스로 잼
+        Sweep(HUB, ROOT, self.live_dir, self.state_dir).start()     # 100종목 밖과 국내까지(core/toss/sweep.py)
         wait = 5
         sd_notify('READY=1')
         while True:

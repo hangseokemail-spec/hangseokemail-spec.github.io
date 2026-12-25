@@ -32,7 +32,7 @@ def tick(s):
     """'KRX:390390' · 'MU 실적(한국 …)' → '390390' · 'MU'."""
     # 앞머리 거래소 표시(KRX:)만 떼고 맨 앞 종목만 — 설명 속 시각 'MU 실적(한국 07:00)'의 ':'에 속지 않게(두 번째 시각 044158)
     m = re.match(r'\s*(?:[A-Za-z]{2,8}:\s*)?([A-Za-z0-9.^-]+)', str(s or ''))
-    return m.group(1).upper() if m else ''
+    return re.sub(r'^(\d[0-9A-Z]{5})\.K[SQ]$', r'\1', m.group(1).upper()) if m else ''   # 390390.KS도 같은 종목(cond_check.norm과 같게)
 
 
 def axis_of(x):
@@ -179,23 +179,32 @@ def regime_of(cond):
 CARRY_FILES, OLD_DAYS = 10, 14   # 빈 시세를 메울 때 뒤질 하루 한 장 수 · 종가가 이보다 묵으면 없는 셈
 
 
-def _val(r, day):
-    """그 줄의 평가액 — 숫자가 아니거나 0 이하·종가가 2주 넘게 묵었으면 None(0으로 치지 않음). 수량 0은 0."""
+def _num(x):
+    """유한한 수만 — 글자·NaN·무한대·참거짓은 None."""
     try:
-        if r.get('qty') is not None and float(r['qty']) == 0:
-            return 0.0
-        v = float(r.get('value'))
+        x = None if isinstance(x, bool) else float(x)
     except (TypeError, ValueError):
         return None
+    return x if x is not None and math.isfinite(x) else None
+
+
+def _val(r, day):
+    """그 줄의 평가액 — 숫자가 아니거나 0 이하면 None(0으로 치지 않음). 수량 0은 0, 수량이 적혀 있는데 수가 아니거나 음수면 None.
+    종가 날짜(px_date)가 없거나·못 읽거나·기준일보다 뒤거나·2주 넘게 묵었으면 None — 0~OLD_DAYS일만 믿는다(12/22 다10 두 번째)."""
+    q = _num(r.get('qty'))
+    if r.get('qty') is not None and (q is None or q < 0):
+        return None
+    if q == 0:
+        return 0.0
+    v = _num(r.get('value'))
     try:
-        if r.get('px_date') and (dt.date.fromisoformat(day) - dt.date.fromisoformat(str(r['px_date'])[:10])).days > OLD_DAYS:
-            return None
+        age = (dt.date.fromisoformat(str(day)[:10]) - dt.date.fromisoformat(str(r.get('px_date'))[:10])).days
     except ValueError:
-        pass
-    return v if math.isfinite(v) and v > 0 else None
+        return None
+    return v if v is not None and v > 0 and 0 <= age <= OLD_DAYS else None
 
 
-def _last_unit(d, files, day, ticker):
+def _last_unit(d, files, day, ticker, cur=None):
     """앞선 하루 한 장들(새것부터)에서 그 종목의 1주 평가액(평가액 ÷ 수량 — 통화 단위가 그대로) — 참고 비중용. 없으면 None."""
     for n in files:
         try:
@@ -203,10 +212,14 @@ def _last_unit(d, files, day, ticker):
                 j = json.load(fh)
         except (OSError, ValueError):
             continue
-        for a in (j.get('accounts') or {}).values():
-            for r in (a.get('holdings') or []) if isinstance(a, dict) else []:
-                if isinstance(r, dict) and r.get('ticker') == ticker and _val(r, day) and r.get('qty'):
-                    return _val(r, day) / float(r['qty'])
+        acc = j.get('accounts') if isinstance(j, dict) else None
+        for a in acc.values() if isinstance(acc, dict) else []:
+            rows = a.get('holdings') if isinstance(a, dict) else None
+            for r in rows if isinstance(rows, list) else []:
+                if isinstance(r, dict) and r.get('ticker') == ticker and (cur is None or r.get('cur') == cur):
+                    v, q = _val(r, day), _num(r.get('qty'))
+                    if v and q and q > 0:   # 수량이 빠졌거나 0·음수·글자면 1주 값을 못 냄 → 다음 줄·다음 장
+                        return v / q
     return None
 
 
@@ -226,19 +239,29 @@ def family_weights(L, ax='semi', hub=None):
         return None
     core = AXES[ax]['core']
     acct, val, tot, axv, unsure, gone = {}, {}, 0.0, 0.0, [], False
-    for aid, a in (j.get('accounts') or {}).items():
-        if not is_slow(aid) or not isinstance(a, dict):
+    if not isinstance(j, dict) or not isinstance(j.get('accounts'), dict):   # 파일은 있는데 모양이 깨짐(accounts가 없거나 null·[]도 — 기본값 {}로 바꾸기 전에 자료형부터, 12/22 다10 세 번째) → 모름(막음). 파일이 아예 없으면 위에서 None(경고)
+        return {'family': None, 'acct': {}, 'value': {}, 'date': f[:-5], 'unsure': ['?'], **axis_rules(L, ax)}
+    day = f[:10]
+    for aid, a in j['accounts'].items():
+        if not is_slow(aid):
+            continue
+        rows, cash = (a.get('holdings'), a.get('cash', {})) if isinstance(a, dict) else (None, None)   # 기본값을 넣지 않고 그대로 — holdings는 목록(빈 목록은 정상), cash는 칸이 아예 없거나 dict
+        cs = [_num(c) for k, c in cash.items() if str(k).upper() in ('KRW', 'KRW_CASH', 'CASH')] if isinstance(cash, dict) else [None]   # 0은 정상, null·False·빈 글자는 모름
+        if not isinstance(rows, list) or None in cs:   # 계좌·보유·현금 모양이 깨짐 → 그 계좌를 빼고 모름
+            unsure.append(aid)
+            gone = True
             continue
         v = s = 0.0
-        lost = False
-        for r in a.get('holdings') or []:
+        lost = held = False
+        for r in rows:
             if not isinstance(r, dict):
+                lost = True
                 continue
-            x = _val(r, f[:10])
+            x = _val(r, day)
             if x is None:
                 if aid not in unsure:
                     unsure.append(aid)
-                c = _last_unit(d, fs[1:1 + CARRY_FILES], f[:10], r.get('ticker'))
+                c = _last_unit(d, fs[1:1 + CARRY_FILES], day, r.get('ticker'), r.get('cur'))
                 try:
                     x = c * float(r['qty']) if c else None
                 except (KeyError, TypeError, ValueError):
@@ -247,21 +270,69 @@ def family_weights(L, ax='semi', hub=None):
                     lost = True
                     continue
             v += x
+            held = held or x > 0
             if tick(r.get('ticker')) in core:
                 s += x
-        if lost:
+        v += sum(cs)
+        if lost or v < 0 or (v == 0 and held):   # v < 0 = 현금이 보유보다 크게 음수 — 비중을 못 냄. 보유가 있는데 음수 현금과 딱 상쇄된 0도 같은 모름(빈 계좌가 아님)
+            if aid not in unsure:
+                unsure.append(aid)
             gone = True
             continue
-        cash = a.get('cash')
-        if isinstance(cash, dict):
-            v += sum(float(c or 0) for k, c in cash.items() if str(k).upper() in ('KRW', 'KRW_CASH', 'CASH'))
-        if v <= 0:
+        if v == 0:
             continue
         acct[aid], val[aid] = round(s / v * 100, 1), v
         tot, axv = tot + v, axv + s
     if tot <= 0:
         return {'family': None, 'acct': {}, 'value': {}, 'date': f[:-5], 'unsure': unsure, **axis_rules(L, ax)} if unsure else None
     return {'unsure': unsure, 'family': None if gone else round(axv / tot * 100, 1), 'acct': acct, 'value': val, 'date': f[:-5], **axis_rules(L, ax)}
+
+
+def family_now(L, ax='semi'):
+    """울릴 때 보는 가족 축 비중 — 하루 한 장의 1주 값에 지금 장부 수량·현금을 곱해 다시 셈(아침 표 뒤에 다른 느린 계좌에서 산 것이 빠지지 않게, 12/22 아스트라 8차).
+    값 모르는 종목·원화가 아닌 줄·묵은 표·빠진 계좌가 있으면 'unsure'. 반올림하지 않음."""
+    base = os.path.join(L, 'wealth', 'db')
+    try:
+        f = max(n for n in os.listdir(os.path.join(base, 'daily')) if n.endswith('.json'))
+        with open(os.path.join(base, 'daily', f), encoding='utf-8') as fh:
+            day = json.load(fh)['accounts']
+        with open(os.path.join(base, 'holdings.json'), encoding='utf-8') as fh:
+            now = json.load(fh)['accounts']
+        old = (dt.datetime.now(dt.timezone(dt.timedelta(hours=9))).date() - dt.date.fromisoformat(f[:10])).days > 5
+        unit, lo = {}, {}
+        for a in day.values():
+            for r in a.get('holdings') or []:
+                v = _val(r, f[:10])
+                if v and str(r.get('cur') or 'KRW').upper() == 'KRW':
+                    k, u = tick(r.get('ticker')), v / float(r['qty'])
+                    lo[k], unit[k] = min(lo.get(k, u), u), max(unit.get(k, u), u)
+                    if unit[k] / lo[k] - 1 > .005:   # 같은 종목인데 1주 값이 다름 — 어느 쪽인지 모름
+                        return None
+        acct, val, tot, axv, unsure = {}, {}, 0.0, 0.0, [a for a in day if is_slow(a) and a not in now]
+        for aid, a in now.items():
+            if not is_slow(aid):
+                continue
+            v = s = 0.0
+            for r in a.get('holdings') or []:
+                k, q = tick(r.get('ticker')), float(r['qty'])
+                if q == 0:
+                    continue
+                if q < 0 or k not in unit or str(r.get('cur') or 'KRW').upper() != 'KRW':
+                    unsure.append(aid)
+                    continue
+                v += q * unit[k]
+                s += q * unit[k] if k in AXES[ax]['core'] else 0.0
+            for k, c in (a.get('cash') or {}).items():
+                if float(c or 0) and str(k).upper() not in ('KRW', 'KRW_CASH', 'CASH'):
+                    unsure.append(aid)
+                else:
+                    v += float(c or 0)
+            if v > 0:
+                acct[aid], val[aid] = s / v * 100, v
+                tot, axv = tot + v, axv + s
+    except (OSError, ValueError, KeyError, TypeError, AttributeError, ZeroDivisionError):
+        return None
+    return {'unsure': sorted(set(unsure)) or (['묵은 평가표'] if old else []), 'family': axv / tot * 100 if tot > 0 else None, 'acct': acct, 'value': val, 'date': f[:-5], **axis_rules(L, ax)}
 
 
 def axis_rules(L, ax='semi'):
@@ -293,6 +364,22 @@ def rules_letter(hub, ax='semi'):
 ## 막힌 것
 없음
 """, t)
+
+
+def needs_band(x):
+    """가족 띠를 보고 울리는 사자인가 — 느린 계좌 전부의 비중에 달려 있음."""
+    return axis_of(x)[0] is not None and dir_of(x) == 1 and any(is_slow(a) for a in accounts_of(x))
+
+
+def band_gate(x, fw):
+    """울릴 때 보는 가족 띠·계좌 상한 문(JUDGE.md 9절 '사자를 막는 문', 린트 L8과 같은 기준) → 막는 까닭 또는 ''. 12/22 — 걸 때만 보고 울릴 때는 안 보던 것. 모르면 막음."""
+    if not needs_band(x):
+        return ''
+    if not has_rules(fw) or fw.get('unsure') or fw.get('family') is None:
+        return '가족 띠·계좌 상한 — 평가액이나 상한 값이 비어 확인 못 함'
+    if fw['family'] > fw['band_hi'] or any(_over_cap(x, a, fw) for a in accounts_of(x) if is_slow(a)):
+        return '가족 띠·계좌 상한을 넘어 지금은 쉼'
+    return ''
 
 
 def _over_cap(x, a, fw):
@@ -397,10 +484,10 @@ def lint(trs, ref=None, fw=None, only=None):
                 block.append(f'L7 {tid}(중간 구간 사자는 level low)')
             if st in LIVE and fw is None:
                 warn.append(f'L8 {tid}(가족 띠를 잴 장부 평가액 없음 — 사람이 확인)')
+            elif st in LIVE and fw.get('unsure'):   # 모르면 막는다 — 가족 띠의 분모에 느린 계좌가 다 들어가므로 한 계좌라도 비면 모름. 상한 장부값이 없어도 이쪽이 먼저(12/22 다10 두 번째)
+                block.append(f'L8 {tid}(시세 빈 줄이 있어 가족 띠·계좌 상한을 확인 못 함 — 보류여야 함)')
             elif st in LIVE and not has_rules(fw):
                 warn.append(f'L8 {tid}(축 상한 장부값 없음 — 판정 보류)')
-            elif st in LIVE and fw.get('unsure'):   # 모르면 막는다 — 가족 띠의 분모에 느린 계좌가 다 들어가므로 한 계좌라도 비면 모름
-                block.append(f'L8 {tid}(시세 빈 줄이 있어 가족 띠·계좌 상한을 확인 못 함 — 보류여야 함)')
             elif st in LIVE:
                 over = fw['family'] > fw['band_hi']
                 cap = any(_over_cap(x, a, fw) for a in accs if is_slow(a))   # 묶음은 계좌마다

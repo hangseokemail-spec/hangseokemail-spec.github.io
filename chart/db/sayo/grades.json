@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-22 09:54 KST",
+ "updated": "2026-12-25 08:11 KST",
  "rule": "사요 맞음 = 20거래일 뒤 SPY 대비 +, 마요 맞음 = −, 기다려요 맞음 = 20일 안 매수가 체결 또는 SPY 대비 −(놓침 = 매수가 못 닿고 +5% 넘게 감)",
  "summary": {
   "하나+검토": {
@@ -20,19 +20,17 @@
   },
   "전체": {
    "n": 197,
-   "채점됨": 0,
-   "맞음": 0,
-   "ex20 합": 0.0,
-   "적중%": null,
-   "평균 ex20": null
+   "채점됨": 76,
+   "맞음": 48,
+   "적중%": 63.2,
+   "평균 ex20": 2.94
   },
   "반영 즉시": {
    "n": 179,
-   "채점됨": 0,
-   "맞음": 0,
-   "ex20 합": 0.0,
-   "적중%": null,
-   "평균 ex20": null
+   "채점됨": 76,
+   "맞음": 48,
+   "적중%": 63.2,
+   "평균 ex20": 2.94
   },
   "반영 즉시(주말)": {
    "n": 18,
@@ -44,43 +42,38 @@
   },
   "하나": {
    "n": 25,
-   "채점됨": 0,
-   "맞음": 0,
-   "ex20 합": 0.0,
-   "적중%": null,
-   "평균 ex20": null
+   "채점됨": 5,
+   "맞음": 3,
+   "적중%": 60.0,
+   "평균 ex20": 2.1
   },
   "하나·기다려요": {
    "n": 25,
-   "채점됨": 0,
-   "맞음": 0,
-   "ex20 합": 0.0,
-   "적중%": null,
-   "평균 ex20": null
+   "채점됨": 5,
+   "맞음": 3,
+   "적중%": 60.0,
+   "평균 ex20": 2.1
   },
   "넷": {
    "n": 125,
-   "채점됨": 0,
-   "맞음": 0,
-   "ex20 합": 0.0,
-   "적중%": null,
-   "평균 ex20": null
+   "채점됨": 71,
+   "맞음": 45,
+   "적중%": 63.4,
+   "평균 ex20": 3.0
   },
   "넷·기다려요": {
    "n": 119,
-   "채점됨": 0,
-   "맞음": 0,
-   "ex20 합": 0.0,
-   "적중%": null,
-   "평균 ex20": null
+   "채점됨": 69,
+   "맞음": 44,
+   "적중%": 63.8,
+   "평균 ex20": 2.97
   },
   "넷·마요": {
    "n": 6,
-   "채점됨": 0,
-   "맞음": 0,
-   "ex20 합": 0.0,
-   "적중%": null,
-   "평균 ex20": null
+   "채점됨": 2,
+   "맞음": 1,
+   "적중%": 50.0,
+   "평균 ex20": 3.93
   }
  },
  "records": [
@@ -91,7 +84,7 @@
    "team": "하나+검토",
    "verdict": "기다려요",
    "price": 351.19,
-   "bars": 14,
+   "bars": 17,
    "deliver": "즉시",
    "r5": 0.81,
    "ex5": 2.8,
@@ -110,7 +103,7 @@
    "team": "하나+검토",
    "verdict": "기다려요",
    "price": 358.54,
-   "bars": 16,
+   "bars": 19,
    "deliver": "즉시(주말)",
    "r5": -3.53,
    "ex5": -3.5,
@@ -129,7 +122,7 @@
    "team": "하나+검토",
    "verdict": "기다려요",
    "price": 358.54,
-   "bars": 16,
+   "bars": 19,
    "deliver": "즉시",
    "r5": -3.53,
    "ex5": -3.5,
@@ -148,10 +141,12 @@
    "team": "하나",
    "verdict": "기다려요",
    "price": 355.58,
-   "bars": 17,
+   "bars": 20,
    "deliver": "즉시",
    "r5": -2.46,
    "ex5": -5.59,
+   "r20": -2.79,
+   "ex20": -6.07,
    "buys_filled": [
     342,
     336.45,
@@ -160,7 +155,8 @@
    "stop_hit": false,
    "takes_hit": [
     359.5
-   ]
+   ],
+   "call": "맞음"
   },
   {
    "t": "AAPL",
@@ -169,10 +165,12 @@
    "team": "넷",
    "verdict": "기다려요",
    "price": 354.07,
-   "bars": 18,
+   "bars": 21,
    "deliver": "즉시",
    "r5": -0.88,
    "ex5": -3.67,
+   "r20": -3.29,
+   "ex20": -5.47,
    "buys_filled": [
     342,
     336.45,
@@ -181,7 +179,8 @@
    "stop_hit": false,
    "takes_hit": [
     359.5
-   ]
+   ],
+   "call": "맞음"
   },
   {
    "t": "ABBV",
@@ -190,7 +189,7 @@
    "team": "하나+검토",
    "verdict": "기다려요",
    "price": 291.88,
-   "bars": 16,
+   "bars": 19,
    "deliver": "즉시(주말)",
    "r5": -0.8,
    "ex5": -0.77,
@@ -207,7 +206,7 @@
    "team": "하나+검토",
    "verdict": "기다려요",
    "price": 291.88,
-   "bars": 16,
+   "bars": 19,
    "deliver": "즉시",
    "r5": -0.8,
    "ex5": -0.77,
@@ -224,15 +223,18 @@
    "team": "넷",
    "verdict": "기다려요",
    "price": 294.48,
-   "bars": 17,
+   "bars": 20,
    "deliver": "즉시",
    "r5": -3.02,
    "ex5": -6.15,
+   "r20": -0.63,
+   "ex20": -3.91,
    "buys_filled": [
     280.27
    ],
    "stop_hit": false,
-   "takes_hit": []
+   "takes_hit": [],
+   "call": "맞음"
   },
   {
    "t": "ABT",
@@ -241,7 +243,7 @@
    "team": "넷",
    "verdict": "기다려요",
    "price": 108.07,
-   "bars": 16,
+   "bars": 19,
    "deliver": "즉시",
    "r5": -3.94,
    "ex5": -3.91,
@@ -259,7 +261,7 @@
    "team": "넷",
    "verdict": "기다려요",
    "price": 346.0,
-   "bars": 16,
+   "bars": 19,
    "deliver": "즉시",
    "r5": 0.86,
    "ex5": 0.9,
@@ -274,7 +276,7 @@
    "team": "하나+검토",
    "verdict": "기다려요",
    "price": 322.04,
-   "bars": 16,
+   "bars": 19,
    "deliver": "즉시(주말)",
    "r5": -0.14,
    "ex5": -0.1,
@@ -291,7 +293,7 @@
    "team": "하나+검토",
    "verdict": "기다려요",
    "price": 322.04,
-   "bars": 16,
+   "bars": 19,
    "deliver": "즉시",
    "r5": -0.14,
    "ex5": -0.1,
@@ -308,15 +310,18 @@
    "team": "넷",
    "verdict": "기다려요",
    "price": 311.18,
-   "bars": 17,
+   "bars": 20,
    "deliver": "즉시",
    "r5": 10.57,
    "ex5": 7.44,
+   "r20": -4.39,
+   "ex20": -7.67,
    "buys_filled": [],
    "stop_hit": false,
    "takes_hit": [
     342.86
-   ]
+   ],
+   "call": "맞음"
   },
   {
    "t": "AMD",
@@ -325,7 +330,7 @@
    "team": "하나",
    "verdict": "기다려요",
    "price": 424.54,
-   "bars": 16,
+   "bars": 19,
    "deliver": "즉시",
    "r5": 6.27,
    "ex5": 6.3,
@@ -342,15 +347,18 @@
    "team": "넷",
    "verdict": "기다려요",
    "price": 406.03,
-   "bars": 17,
+   "bars": 20,
    "deliver": "즉시",
    "r5": 20.79,
    "ex5": 17.65,
+   "r20": 18.49,
+   "ex20": 15.21,
    "buys_filled": [],
    "stop_hit": false,
    "takes_hit": [
     499.03
-   ]
+   ],
+   "call": "놓침"
   },
   {
    "t": "AMGN",
@@ -359,15 +367,18 @@
    "team": "넷",
    "verdict": "기다려요",
    "price": 469.24,
-   "bars": 17,
+   "bars": 20,
    "deliver": "즉시",
    "r5": 1.76,
    "ex5": -1.37,
+   "r20": 1.53,
+   "ex20": -1.75,
    "buys_filled": [],
    "stop_hit": false,
    "takes_hit": [
     481.21
-   ]
+   ],
+   "call": "맞음"
   },
   {
    "t": "AMZN",
@@ -376,13 +387,15 @@
    "team": "넷",
    "verdict": "기다려요",
    "price": 262.48,
-   "bars": 14,
+   "bars": 17,
    "deliver": "즉시",
    "r5": -1.16,
    "ex5": 0.83,
    "buys_filled": [],
    "stop_hit": false,
-   "takes_hit": []
+   "takes_hit": [
+    274.11
+   ]
   },
   {
    "t": "AMZN",
@@ -391,13 +404,15 @@
    "team": "하나+검토",
    "verdict": "기다려요",
    "price": 258.74,
-   "bars": 15,
+   "bars": 18,
    "deliver": "즉시",
    "r5": -1.34,
    "ex5": 0.26,
    "buys_filled": [],
    "stop_hit": false,
-   "takes_hit": []
+   "takes_hit": [
+    274.13
+   ]
   },
   {
    "t": "AMZN",
@@ -406,13 +421,15 @@
    "team": "하나",
    "verdict": "기다려요",
    "price": 254.12,
-   "bars": 16,
+   "bars": 19,
    "deliver": "즉시",
    "r5": 0.16,
    "ex5": 0.19,
    "buys_filled": [],
    "stop_hit": false,
-   "takes_hit": []
+   "takes_hit": [
+    274.09
+   ]
   },
   {
    "t": "AMZN",
@@ -421,13 +438,18 @@
    "team": "하나",
    "verdict": "기다려요",
    "price": 244.43,
-   "bars": 17,
+   "bars": 20,
    "deliver": "즉시",
    "r5": 5.87,
    "ex5": 2.73,
+   "r20": 12.18,
+   "ex20": 8.9,
    "buys_filled": [],
    "stop_hit": false,
-   "takes_hit": []
+   "takes_hit": [
+    274.65
+   ],
+   "call": "놓침"
   },
   {
    "t": "AMZN",
@@ -436,13 +458,18 @@
    "team": "넷",
    "verdict": "기다려요",
    "price": 244.43,
-   "bars": 17,
+   "bars": 20,
    "deliver": "즉시",
    "r5": 5.87,
    "ex5": 2.73,
+   "r20": 12.18,
+   "ex20": 8.9,
    "buys_filled": [],
    "stop_hit": false,
-   "takes_hit": []
+   "takes_hit": [
+    274.65
+   ],
+   "call": "놓침"
   },
   {
    "t": "ANET",
@@ -451,14 +478,15 @@
    "team": "하나+검토",
    "verdict": "기다려요",
    "price": 195.71,
-   "bars": 14,
+   "bars": 17,
    "deliver": "즉시",
    "r5": -1.07,
    "ex5": 0.92,
    "buys_filled": [],
    "stop_hit": false,
    "takes_hit": [
-    208.58
+    208.58,
+    234.73
    ]
   },
   {
@@ -468,7 +496,7 @@
    "team": "하나",
    "verdict": "기다려요",
    "price": 174.73,
-   "bars": 16,
+   "bars": 19,
    "deliver": "즉시",
    "r5": 12.2,
    "ex5": 12.23,
@@ -486,16 +514,19 @@
    "team": "넷",
    "verdict": "기다려요",
    "price": 163.99,
-   "bars": 17,
+   "bars": 20,
    "deliver": "즉시",
    "r5": 22.66,
    "ex5": 19.52,
+   "r20": 43.02,
+   "ex20": 39.74,
    "buys_filled": [],
    "stop_hit": false,
    "takes_hit": [
     179.8,
     208.55
-   ]
+   ],
+   "call": "놓침"
   },
   {
    "t": "APH",
@@ -504,10 +535,10 @@
    "team": "하나+검토",
    "verdict": "기다려요",
    "price": 83.81,
-   "bars": 14,
+   "bars": 17,
    "deliver": "즉시",
-   "r5": -8.19,
-   "ex5": -6.2,
+   "r5": -8.36,
+   "ex5": -6.38,
    "buys_filled": [
     80.28,
     76.95
@@ -522,10 +553,10 @@
    "team": "넷",
    "verdict": "기다려요",
    "price": 75.14,
-   "bars": 16,
+   "bars": 19,
    "deliver": "즉시",
-   "r5": 5.58,
-   "ex5": 5.61,
+   "r5": 5.38,
+   "ex5": 5.41,
    "buys_filled": [
     71.05
    ],
@@ -539,7 +570,7 @@
    "team": "넷",
    "verdict": "기다려요",
    "price": 171.55,
-   "bars": 16,
+   "bars": 19,
    "deliver": "즉시",
    "r5": -5.92,
    "ex5": -5.89,
@@ -554,7 +585,7 @@
    "team": "하나+검토",
    "verdict": "기다려요",
    "price": 1325.82,
-   "bars": 16,
+   "bars": 19,
    "deliver": "즉시(주말)",
    "r5": -0.19,
    "ex5": -0.15,
@@ -569,7 +600,7 @@
    "team": "넷",
    "verdict": "기다려요",
    "price": 1325.82,
-   "bars": 16,
+   "bars": 19,
    "deliver": "즉시",
    "r5": -0.19,
    "ex5": -0.15,
@@ -584,13 +615,16 @@
    "team": "넷",
    "verdict": "기다려요",
    "price": 1303.08,
-   "bars": 17,
+   "bars": 20,
    "deliver": "즉시",
    "r5": 5.0,
    "ex5": 1.86,
+   "r20": 3.18,
+   "ex20": -0.1,
    "buys_filled": [],
    "stop_hit": false,
-   "takes_hit": []
+   "takes_hit": [],
+   "call": "맞음"
   },
   {
    "t": "AVGO",
@@ -599,13 +633,16 @@
    "team": "넷",
    "verdict": "기다려요",
    "price": 300.86,
-   "bars": 17,
+   "bars": 20,
    "deliver": "즉시",
-   "r5": 14.37,
-   "ex5": 11.23,
+   "r5": 14.16,
+   "ex5": 11.02,
+   "r20": 32.41,
+   "ex20": 29.13,
    "buys_filled": [],
    "stop_hit": false,
-   "takes_hit": []
+   "takes_hit": [],
+   "call": "놓침"
   },
   {
    "t": "AXP",
@@ -614,7 +651,7 @@
    "team": "하나+검토",
    "verdict": "기다려요",
    "price": 316.4,
-   "bars": 16,
+   "bars": 19,
    "deliver": "즉시(주말)",
    "r5": -2.33,
    "ex5": -2.29,
@@ -632,16 +669,19 @@
    "team": "넷",
    "verdict": "기다려요",
    "price": 312.39,
-   "bars": 17,
+   "bars": 20,
    "deliver": "즉시",
    "r5": 0.21,
    "ex5": -2.92,
+   "r20": -1.83,
+   "ex20": -5.12,
    "buys_filled": [
     298.62,
     289.09
    ],
    "stop_hit": false,
-   "takes_hit": []
+   "takes_hit": [],
+   "call": "맞음"
   },
   {
    "t": "AZN",
@@ -650,7 +690,7 @@
    "team": "하나",
    "verdict": "기다려요",
    "price": 183.69,
-   "bars": 16,
+   "bars": 19,
    "deliver": "즉시",
    "r5": 2.96,
    "ex5": 2.99,
@@ -667,15 +707,18 @@
    "team": "넷",
    "verdict": "기다려요",
    "price": 184.21,
-   "bars": 17,
+   "bars": 20,
    "deliver": "즉시",
    "r5": 1.12,
    "ex5": -2.02,
+   "r20": -3.12,
+   "ex20": -6.4,
    "buys_filled": [
     176.0
    ],
    "stop_hit": false,
-   "takes_hit": []
+   "takes_hit": [],
+   "call": "맞음"
   },
   {
    "t": "BABA",
@@ -684,7 +727,7 @@
    "team": "넷",
    "verdict": "마요",
    "price": 89.68,
-   "bars": 16,
+   "bars": 19,
    "deliver": "즉시(주말)",
    "r5": -4.79,
    "ex5": -4.76,
@@ -699,13 +742,16 @@
    "team": "넷",
    "verdict": "마요",
    "price": 86.26,
-   "bars": 17,
+   "bars": 20,
    "deliver": "즉시",
    "r5": 1.16,
    "ex5": -1.98,
+   "r20": -1.12,
+   "ex20": -4.41,
    "buys_filled": [],
    "stop_hit": false,
-   "takes_hit": []
+   "takes_hit": [],
+   "call": "맞음"
   },
   {
    "t": "BAC",
@@ -714,7 +760,7 @@
    "team": "넷",
    "verdict": "기다려요",
    "price": 48.64,
-   "bars": 15,
+   "bars": 18,
    "deliver": "즉시",
    "r5": -4.32,
    "ex5": -2.71,
@@ -731,7 +777,7 @@
    "team": "하나",
    "verdict": "기다려요",
    "price": 49.07,
-   "bars": 16,
+   "bars": 19,
    "deliver": "즉시",
    "r5": -4.63,
    "ex5": -4.59,
@@ -748,15 +794,18 @@
    "team": "넷",
    "verdict": "기다려요",
    "price": 48.54,
-   "bars": 17,
+   "bars": 20,
    "deliver": "즉시",
    "r5": -2.82,
    "ex5": -5.96,
+   "r20": -2.25,
+   "ex20": -5.53,
    "buys_filled": [
     45.65
    ],
    "stop_hit": false,
-   "takes_hit": []
+   "takes_hit": [],
+   "call": "맞음"
   },
   {
    "t": "BHP",
@@ -765,7 +814,7 @@
    "team": "넷",
    "verdict": "기다려요",
    "price": 73.66,
-   "bars": 16,
+   "bars": 19,
    "deliver": "즉시",
    "r5": 3.39,
    "ex5": 3.43,
@@ -780,7 +829,7 @@
    "team": "넷",
    "verdict": "기다려요",
    "price": 1166.96,
-   "bars": 16,
+   "bars": 19,
    "deliver": "즉시",
    "r5": -2.4,
    "ex5": -2.37,
@@ -798,7 +847,7 @@
    "team": "넷",
    "verdict": "기다려요",
    "price": 580.79,
-   "bars": 16,
+   "bars": 19,
    "deliver": "즉시",
    "r5": 0.2,
    "ex5": 0.23,
@@ -816,15 +865,18 @@
    "team": "넷",
    "verdict": "기다려요",
    "price": 579.32,
-   "bars": 17,
+   "bars": 20,
    "deliver": "즉시",
    "r5": -0.84,
    "ex5": -3.98,
+   "r20": 1.47,
+   "ex20": -1.81,
    "buys_filled": [
     549.96
    ],
    "stop_hit": false,
-   "takes_hit": []
+   "takes_hit": [],
+   "call": "맞음"
   },
   {
    "t": "BUD",
@@ -833,7 +885,7 @@
    "team": "넷",
    "verdict": "기다려요",
    "price": 78.46,
-   "bars": 16,
+   "bars": 19,
    "deliver": "즉시",
    "r5": -0.46,
    "ex5": -0.43,
@@ -850,7 +902,7 @@
    "team": "하나+검토",
    "verdict": "기다려요",
    "price": 119.09,
-   "bars": 14,
+   "bars": 17,
    "deliver": "즉시",
    "r5": -4.81,
    "ex5": -2.82,
@@ -868,7 +920,7 @@
    "team": "하나+검토",
    "verdict": "기다려요",
    "price": 117.12,
-   "bars": 15,
+   "bars": 18,
    "deliver": "즉시",
    "r5": -1.61,
    "ex5": 0.0,
@@ -888,7 +940,7 @@
    "team": "넷",
    "verdict": "기다려요",
    "price": 115.59,
-   "bars": 16,
+   "bars": 19,
    "deliver": "즉시",
    "r5": 0.87,
    "ex5": 0.9,
@@ -908,7 +960,7 @@
    "team": "하나+검토",
    "verdict": "기다려요",
    "price": 590.01,
-   "bars": 14,
+   "bars": 17,
    "deliver": "즉시",
    "r5": -4.51,
    "ex5": -2.52,
@@ -925,13 +977,16 @@
    "team": "넷",
    "verdict": "기다려요",
    "price": 543.69,
-   "bars": 17,
+   "bars": 20,
    "deliver": "즉시",
    "r5": 9.64,
    "ex5": 6.5,
+   "r20": 8.29,
+   "ex20": 5.01,
    "buys_filled": [],
    "stop_hit": false,
-   "takes_hit": []
+   "takes_hit": [],
+   "call": "놓침"
   },
   {
    "t": "COP",
@@ -940,7 +995,7 @@
    "team": "넷",
    "verdict": "기다려요",
    "price": 136.8,
-   "bars": 16,
+   "bars": 19,
    "deliver": "즉시",
    "r5": 0.39,
    "ex5": 0.42,
@@ -958,17 +1013,20 @@
    "team": "넷",
    "verdict": "기다려요",
    "price": 1086.81,
-   "bars": 17,
+   "bars": 20,
    "deliver": "즉시",
    "r5": 0.78,
    "ex5": -2.36,
+   "r20": -3.22,
+   "ex20": -6.5,
    "buys_filled": [
     1046
    ],
    "stop_hit": false,
    "takes_hit": [
     1100
-   ]
+   ],
+   "call": "맞음"
   },
   {
    "t": "CRM",
@@ -977,7 +1035,7 @@
    "team": "하나+검토",
    "verdict": "기다려요",
    "price": 194.49,
-   "bars": 14,
+   "bars": 17,
    "deliver": "즉시",
    "r5": -5.97,
    "ex5": -3.99,
@@ -995,7 +1053,7 @@
    "team": "넷",
    "verdict": "기다려요",
    "price": 198.21,
-   "bars": 16,
+   "bars": 19,
    "deliver": "즉시",
    "r5": -9.33,
    "ex5": -9.3,
@@ -1013,7 +1071,7 @@
    "team": "하나+검토",
    "verdict": "기다려요",
    "price": 217.2,
-   "bars": 16,
+   "bars": 19,
    "deliver": "즉시(주말)",
    "r5": 23.07,
    "ex5": 23.1,
@@ -1030,7 +1088,7 @@
    "team": "하나",
    "verdict": "기다려요",
    "price": 217.2,
-   "bars": 16,
+   "bars": 19,
    "deliver": "즉시",
    "r5": 23.07,
    "ex5": 23.1,
@@ -1047,15 +1105,18 @@
    "team": "넷",
    "verdict": "기다려요",
    "price": 209.3,
-   "bars": 17,
+   "bars": 20,
    "deliver": "즉시",
    "r5": 29.78,
    "ex5": 26.64,
+   "r20": 24.05,
+   "ex20": 20.77,
    "buys_filled": [],
    "stop_hit": false,
    "takes_hit": [
     252.62
-   ]
+   ],
+   "call": "놓침"
   },
   {
    "t": "CRWD",
@@ -1064,17 +1125,20 @@
    "team": "넷",
    "verdict": "기다려요",
    "price": 210.86,
-   "bars": 18,
+   "bars": 21,
    "deliver": "즉시",
    "r5": 13.46,
    "ex5": 10.67,
+   "r20": 21.92,
+   "ex20": 19.74,
    "buys_filled": [
     196.41
    ],
    "stop_hit": false,
    "takes_hit": [
     255.48
-   ]
+   ],
+   "call": "맞음"
   },
   {
    "t": "CSCO",
@@ -1083,16 +1147,19 @@
    "team": "넷",
    "verdict": "기다려요",
    "price": 94.2,
-   "bars": 17,
+   "bars": 20,
    "deliver": "즉시",
    "r5": 15.77,
    "ex5": 12.64,
+   "r20": 41.43,
+   "ex20": 38.15,
    "buys_filled": [],
    "stop_hit": false,
    "takes_hit": [
     103.01,
     109.87
-   ]
+   ],
+   "call": "놓침"
   },
   {
    "t": "CVX",
@@ -1101,16 +1168,19 @@
    "team": "넷",
    "verdict": "기다려요",
    "price": 210.95,
-   "bars": 17,
+   "bars": 20,
    "deliver": "즉시",
    "r5": 0.65,
    "ex5": -2.48,
+   "r20": -0.58,
+   "ex20": -3.86,
    "buys_filled": [
     204.31,
     199.71
    ],
    "stop_hit": true,
-   "takes_hit": []
+   "takes_hit": [],
+   "call": "맞음"
   },
   {
    "t": "DE",
@@ -1119,7 +1189,7 @@
    "team": "하나+검토",
    "verdict": "기다려요",
    "price": 653.14,
-   "bars": 14,
+   "bars": 17,
    "deliver": "즉시",
    "r5": -0.07,
    "ex5": 1.92,
@@ -1136,7 +1206,7 @@
    "team": "넷",
    "verdict": "기다려요",
    "price": 654.24,
-   "bars": 16,
+   "bars": 19,
    "deliver": "즉시",
    "r5": 2.43,
    "ex5": 2.47,
@@ -1153,7 +1223,7 @@
    "team": "하나+검토",
    "verdict": "기다려요",
    "price": 316.96,
-   "bars": 16,
+   "bars": 19,
    "deliver": "즉시(주말)",
    "r5": 12.06,
    "ex5": 12.09,
@@ -1170,7 +1240,7 @@
    "team": "하나",
    "verdict": "기다려요",
    "price": 316.96,
-   "bars": 16,
+   "bars": 19,
    "deliver": "즉시",
    "r5": 12.06,
    "ex5": 12.09,
@@ -1187,15 +1257,18 @@
    "team": "넷",
    "verdict": "기다려요",
    "price": 297.06,
-   "bars": 17,
+   "bars": 20,
    "deliver": "즉시",
    "r5": 26.63,
    "ex5": 23.5,
+   "r20": 24.46,
+   "ex20": 21.17,
    "buys_filled": [],
    "stop_hit": false,
    "takes_hit": [
     364.73
-   ]
+   ],
+   "call": "놓침"
   },
   {
    "t": "DHR",
@@ -1204,10 +1277,10 @@
    "team": "넷",
    "verdict": "기다려요",
    "price": 228.89,
-   "bars": 16,
+   "bars": 19,
    "deliver": "즉시",
-   "r5": 1.62,
-   "ex5": 1.65,
+   "r5": 1.45,
+   "ex5": 1.48,
    "buys_filled": [],
    "stop_hit": false,
    "takes_hit": [
@@ -1221,13 +1294,15 @@
    "team": "하나+검토",
    "verdict": "기다려요",
    "price": 127.24,
-   "bars": 16,
+   "bars": 19,
    "deliver": "즉시(주말)",
    "r5": 1.41,
    "ex5": 1.44,
    "buys_filled": [],
    "stop_hit": false,
-   "takes_hit": []
+   "takes_hit": [
+    133.73
+   ]
   },
   {
    "t": "DIS",
@@ -1236,13 +1311,15 @@
    "team": "하나",
    "verdict": "기다려요",
    "price": 127.24,
-   "bars": 16,
+   "bars": 19,
    "deliver": "즉시",
    "r5": 1.41,
    "ex5": 1.44,
    "buys_filled": [],
    "stop_hit": false,
-   "takes_hit": []
+   "takes_hit": [
+    133.73
+   ]
   },
   {
    "t": "DIS",
@@ -1251,15 +1328,18 @@
    "team": "넷",
    "verdict": "기다려요",
    "price": 125.6,
-   "bars": 17,
+   "bars": 20,
    "deliver": "즉시",
    "r5": 2.67,
    "ex5": -0.47,
+   "r20": 8.5,
+   "ex20": 5.21,
    "buys_filled": [],
    "stop_hit": false,
    "takes_hit": [
     132.7
-   ]
+   ],
+   "call": "놓침"
   },
   {
    "t": "GE",
@@ -1268,7 +1348,7 @@
    "team": "넷",
    "verdict": "기다려요",
    "price": 337.01,
-   "bars": 14,
+   "bars": 17,
    "deliver": "즉시",
    "r5": -0.68,
    "ex5": 1.31,
@@ -1283,15 +1363,18 @@
    "team": "넷",
    "verdict": "기다려요",
    "price": 316.98,
-   "bars": 17,
+   "bars": 20,
    "deliver": "즉시",
    "r5": 7.12,
    "ex5": 3.98,
+   "r20": 13.61,
+   "ex20": 10.33,
    "buys_filled": [],
    "stop_hit": false,
    "takes_hit": [
     338.15
-   ]
+   ],
+   "call": "놓침"
   },
   {
    "t": "GEV",
@@ -1300,7 +1383,7 @@
    "team": "하나+검토",
    "verdict": "기다려요",
    "price": 735.31,
-   "bars": 16,
+   "bars": 19,
    "deliver": "즉시",
    "r5": 6.78,
    "ex5": 6.81,
@@ -1315,13 +1398,16 @@
    "team": "넷",
    "verdict": "기다려요",
    "price": 715.0,
-   "bars": 17,
+   "bars": 20,
    "deliver": "즉시",
    "r5": 17.68,
    "ex5": 14.54,
+   "r20": 13.81,
+   "ex20": 10.53,
    "buys_filled": [],
    "stop_hit": false,
-   "takes_hit": []
+   "takes_hit": [],
+   "call": "놓침"
   },
   {
    "t": "GILD",
@@ -1330,7 +1416,7 @@
    "team": "하나+검토",
    "verdict": "기다려요",
    "price": 177.0,
-   "bars": 16,
+   "bars": 19,
    "deliver": "즉시",
    "r5": -1.68,
    "ex5": -1.65,
@@ -1348,16 +1434,19 @@
    "team": "넷",
    "verdict": "기다려요",
    "price": 176.74,
-   "bars": 17,
+   "bars": 20,
    "deliver": "즉시",
    "r5": -3.29,
    "ex5": -6.43,
+   "r20": -7.59,
+   "ex20": -10.87,
    "buys_filled": [
     171.8,
     164.0
    ],
    "stop_hit": true,
-   "takes_hit": []
+   "takes_hit": [],
+   "call": "맞음"
   },
   {
    "t": "GOOGL",
@@ -1366,7 +1455,7 @@
    "team": "하나+검토",
    "verdict": "기다려요",
    "price": 299.98,
-   "bars": 14,
+   "bars": 17,
    "deliver": "즉시",
    "r5": -5.14,
    "ex5": -3.16,
@@ -1384,7 +1473,7 @@
    "team": "하나",
    "verdict": "기다려요",
    "price": 274.96,
-   "bars": 16,
+   "bars": 19,
    "deliver": "즉시",
    "r5": 3.71,
    "ex5": 3.75,
@@ -1401,15 +1490,18 @@
    "team": "넷",
    "verdict": "기다려요",
    "price": 273.1,
-   "bars": 17,
+   "bars": 20,
    "deliver": "즉시",
    "r5": 6.73,
    "ex5": 3.6,
+   "r20": 7.25,
+   "ex20": 3.97,
    "buys_filled": [
     266
    ],
    "stop_hit": false,
-   "takes_hit": []
+   "takes_hit": [],
+   "call": "맞음"
   },
   {
    "t": "GS",
@@ -1418,15 +1510,18 @@
    "team": "넷",
    "verdict": "기다려요",
    "price": 801.03,
-   "bars": 17,
+   "bars": 20,
    "deliver": "즉시",
    "r5": 5.19,
    "ex5": 2.05,
+   "r20": 2.27,
+   "ex20": -1.02,
    "buys_filled": [
     781.85
    ],
    "stop_hit": false,
-   "takes_hit": []
+   "takes_hit": [],
+   "call": "맞음"
   },
   {
    "t": "HD",
@@ -1435,16 +1530,19 @@
    "team": "넷",
    "verdict": "기다려요",
    "price": 361.26,
-   "bars": 17,
+   "bars": 20,
    "deliver": "즉시",
    "r5": -1.77,
    "ex5": -4.91,
+   "r20": -7.99,
+   "ex20": -11.27,
    "buys_filled": [
     344.77,
     333
    ],
    "stop_hit": false,
-   "takes_hit": []
+   "takes_hit": [],
+   "call": "맞음"
   },
   {
    "t": "HSBC",
@@ -1453,7 +1551,7 @@
    "team": "하나+검토",
    "verdict": "기다려요",
    "price": 83.37,
-   "bars": 16,
+   "bars": 19,
    "deliver": "즉시(주말)",
    "r5": -0.47,
    "ex5": -0.43,
@@ -1471,7 +1569,7 @@
    "team": "하나+검토",
    "verdict": "기다려요",
    "price": 83.37,
-   "bars": 16,
+   "bars": 19,
    "deliver": "즉시",
    "r5": -0.47,
    "ex5": -0.43,
@@ -1489,16 +1587,19 @@
    "team": "넷",
    "verdict": "기다려요",
    "price": 81.81,
-   "bars": 17,
+   "bars": 20,
    "deliver": "즉시",
    "r5": 2.38,
    "ex5": -0.75,
+   "r20": -4.16,
+   "ex20": -7.44,
    "buys_filled": [
     79.9,
     75.58
    ],
    "stop_hit": false,
-   "takes_hit": []
+   "takes_hit": [],
+   "call": "맞음"
   },
   {
    "t": "IBM",
@@ -1507,16 +1608,19 @@
    "team": "넷",
    "verdict": "기다려요",
    "price": 243.47,
-   "bars": 17,
+   "bars": 20,
    "deliver": "즉시",
    "r5": 12.81,
    "ex5": 9.68,
+   "r20": 16.86,
+   "ex20": 13.58,
    "buys_filled": [],
    "stop_hit": false,
    "takes_hit": [
     259.55,
     281.67
-   ]
+   ],
+   "call": "놓침"
   },
   {
    "t": "INTC",
@@ -1525,7 +1629,7 @@
    "team": "하나+검토",
    "verdict": "기다려요",
    "price": 57.4,
-   "bars": 16,
+   "bars": 19,
    "deliver": "즉시(주말)",
    "r5": 1.93,
    "ex5": 1.97,
@@ -1542,7 +1646,7 @@
    "team": "하나+검토",
    "verdict": "기다려요",
    "price": 57.4,
-   "bars": 16,
+   "bars": 19,
    "deliver": "즉시",
    "r5": 1.93,
    "ex5": 1.97,
@@ -1559,7 +1663,7 @@
    "team": "하나",
    "verdict": "기다려요",
    "price": 57.4,
-   "bars": 16,
+   "bars": 19,
    "deliver": "즉시",
    "r5": 1.93,
    "ex5": 1.97,
@@ -1576,15 +1680,18 @@
    "team": "넷",
    "verdict": "기다려요",
    "price": 54.47,
-   "bars": 17,
+   "bars": 20,
    "deliver": "즉시",
    "r5": 15.77,
    "ex5": 12.63,
+   "r20": 4.77,
+   "ex20": 1.49,
    "buys_filled": [],
    "stop_hit": false,
    "takes_hit": [
     63.23
-   ]
+   ],
+   "call": "보통"
   },
   {
    "t": "JNJ",
@@ -1593,15 +1700,18 @@
    "team": "넷",
    "verdict": "기다려요",
    "price": 273.94,
-   "bars": 17,
+   "bars": 20,
    "deliver": "즉시",
    "r5": -3.49,
    "ex5": -6.63,
+   "r20": -5.91,
+   "ex20": -9.19,
    "buys_filled": [
     263
    ],
    "stop_hit": false,
-   "takes_hit": []
+   "takes_hit": [],
+   "call": "맞음"
   },
   {
    "t": "JPM",
@@ -1610,7 +1720,7 @@
    "team": "하나+검토",
    "verdict": "기다려요",
    "price": 322.96,
-   "bars": 16,
+   "bars": 19,
    "deliver": "즉시(주말)",
    "r5": -1.58,
    "ex5": -1.55,
@@ -1628,7 +1738,7 @@
    "team": "하나+검토",
    "verdict": "기다려요",
    "price": 322.96,
-   "bars": 16,
+   "bars": 19,
    "deliver": "즉시",
    "r5": -1.58,
    "ex5": -1.55,
@@ -1646,7 +1756,7 @@
    "team": "하나",
    "verdict": "기다려요",
    "price": 322.96,
-   "bars": 16,
+   "bars": 19,
    "deliver": "즉시",
    "r5": -1.58,
    "ex5": -1.55,
@@ -1664,16 +1774,19 @@
    "team": "넷",
    "verdict": "기다려요",
    "price": 316.74,
-   "bars": 17,
+   "bars": 20,
    "deliver": "즉시",
    "r5": 1.32,
    "ex5": -1.82,
+   "r20": -1.65,
+   "ex20": -4.94,
    "buys_filled": [
     301.39,
     291.13
    ],
    "stop_hit": false,
-   "takes_hit": []
+   "takes_hit": [],
+   "call": "맞음"
   },
   {
    "t": "KLAC",
@@ -1682,7 +1795,7 @@
    "team": "넷",
    "verdict": "기다려요",
    "price": 140.86,
-   "bars": 16,
+   "bars": 19,
    "deliver": "즉시",
    "r5": 3.4,
    "ex5": 3.43,
@@ -1697,7 +1810,7 @@
    "team": "하나+검토",
    "verdict": "기다려요",
    "price": 97.4,
-   "bars": 16,
+   "bars": 19,
    "deliver": "즉시(주말)",
    "r5": -1.72,
    "ex5": -1.69,
@@ -1715,7 +1828,7 @@
    "team": "넷",
    "verdict": "기다려요",
    "price": 97.4,
-   "bars": 16,
+   "bars": 19,
    "deliver": "즉시",
    "r5": -1.72,
    "ex5": -1.69,
@@ -1733,16 +1846,19 @@
    "team": "넷",
    "verdict": "기다려요",
    "price": 97.59,
-   "bars": 17,
+   "bars": 20,
    "deliver": "즉시",
    "r5": -2.81,
    "ex5": -5.94,
+   "r20": -3.61,
+   "ex20": -6.89,
    "buys_filled": [
     95.37,
     92.47
    ],
    "stop_hit": false,
-   "takes_hit": []
+   "takes_hit": [],
+   "call": "맞음"
   },
   {
    "t": "LIN",
@@ -1751,7 +1867,7 @@
    "team": "하나+검토",
    "verdict": "기다려요",
    "price": 523.75,
-   "bars": 14,
+   "bars": 17,
    "deliver": "즉시",
    "r5": -1.21,
    "ex5": 0.78,
@@ -1769,16 +1885,19 @@
    "team": "넷",
    "verdict": "기다려요",
    "price": 524.61,
-   "bars": 17,
+   "bars": 20,
    "deliver": "즉시",
    "r5": 0.67,
    "ex5": -2.46,
+   "r20": -3.12,
+   "ex20": -6.4,
    "buys_filled": [
     517,
     500
    ],
    "stop_hit": false,
-   "takes_hit": []
+   "takes_hit": [],
+   "call": "맞음"
   },
   {
    "t": "LLY",
@@ -1787,16 +1906,19 @@
    "team": "넷",
    "verdict": "기다려요",
    "price": 1392.22,
-   "bars": 17,
+   "bars": 20,
    "deliver": "즉시",
    "r5": -0.09,
    "ex5": -3.23,
+   "r20": -3.05,
+   "ex20": -6.33,
    "buys_filled": [
     1331.6,
     1291.08
    ],
    "stop_hit": false,
-   "takes_hit": []
+   "takes_hit": [],
+   "call": "맞음"
   },
   {
    "t": "LRCX",
@@ -1805,7 +1927,7 @@
    "team": "하나+검토",
    "verdict": "기다려요",
    "price": 207.14,
-   "bars": 14,
+   "bars": 17,
    "deliver": "즉시",
    "r5": -8.77,
    "ex5": -6.78,
@@ -1820,7 +1942,7 @@
    "team": "넷",
    "verdict": "기다려요",
    "price": 198.08,
-   "bars": 15,
+   "bars": 18,
    "deliver": "즉시",
    "r5": -3.87,
    "ex5": -2.26,
@@ -1835,7 +1957,7 @@
    "team": "넷",
    "verdict": "기다려요",
    "price": 192.69,
-   "bars": 16,
+   "bars": 19,
    "deliver": "즉시",
    "r5": 1.98,
    "ex5": 2.01,
@@ -1852,15 +1974,18 @@
    "team": "넷",
    "verdict": "기다려요",
    "price": 185.01,
-   "bars": 17,
+   "bars": 20,
    "deliver": "즉시",
    "r5": 14.02,
    "ex5": 10.88,
+   "r20": -3.22,
+   "ex20": -6.5,
    "buys_filled": [],
    "stop_hit": false,
    "takes_hit": [
     198.69
-   ]
+   ],
+   "call": "맞음"
   },
   {
    "t": "MA",
@@ -1869,7 +1994,7 @@
    "team": "넷",
    "verdict": "기다려요",
    "price": 663.77,
-   "bars": 15,
+   "bars": 18,
    "deliver": "즉시",
    "r5": 1.62,
    "ex5": 3.23,
@@ -1884,7 +2009,7 @@
    "team": "하나+검토",
    "verdict": "기다려요",
    "price": 666.96,
-   "bars": 16,
+   "bars": 19,
    "deliver": "즉시(주말)",
    "r5": 0.16,
    "ex5": 0.2,
@@ -1899,7 +2024,7 @@
    "team": "넷",
    "verdict": "기다려요",
    "price": 666.96,
-   "bars": 16,
+   "bars": 19,
    "deliver": "즉시",
    "r5": 0.16,
    "ex5": 0.2,
@@ -1914,13 +2039,16 @@
    "team": "넷",
    "verdict": "기다려요",
    "price": 659.97,
-   "bars": 17,
+   "bars": 20,
    "deliver": "즉시",
    "r5": 1.04,
    "ex5": -2.1,
+   "r20": 3.87,
+   "ex20": 0.58,
    "buys_filled": [],
    "stop_hit": false,
-   "takes_hit": []
+   "takes_hit": [],
+   "call": "보통"
   },
   {
    "t": "MCD",
@@ -1929,7 +2057,7 @@
    "team": "하나+검토",
    "verdict": "기다려요",
    "price": 282.62,
-   "bars": 16,
+   "bars": 19,
    "deliver": "즉시",
    "r5": 0.71,
    "ex5": 0.75,
@@ -1946,15 +2074,18 @@
    "team": "넷",
    "verdict": "기다려요",
    "price": 283.5,
-   "bars": 17,
+   "bars": 20,
    "deliver": "즉시",
    "r5": -0.88,
    "ex5": -4.02,
+   "r20": 1.25,
+   "ex20": -2.04,
    "buys_filled": [
     277.28
    ],
    "stop_hit": false,
-   "takes_hit": []
+   "takes_hit": [],
+   "call": "맞음"
   },
   {
    "t": "META",
@@ -1963,7 +2094,7 @@
    "team": "하나+검토",
    "verdict": "기다려요",
    "price": 633.47,
-   "bars": 15,
+   "bars": 18,
    "deliver": "즉시",
    "r5": 2.63,
    "ex5": 4.23,
@@ -1980,7 +2111,7 @@
    "team": "하나",
    "verdict": "기다려요",
    "price": 628.96,
-   "bars": 16,
+   "bars": 19,
    "deliver": "즉시",
    "r5": -0.59,
    "ex5": -0.56,
@@ -1997,15 +2128,18 @@
    "team": "하나",
    "verdict": "기다려요",
    "price": 609.89,
-   "bars": 17,
+   "bars": 20,
    "deliver": "즉시",
    "r5": 2.81,
    "ex5": -0.33,
+   "r20": 20.82,
+   "ex20": 17.54,
    "buys_filled": [],
    "stop_hit": false,
    "takes_hit": [
     675.89
-   ]
+   ],
+   "call": "놓침"
   },
   {
    "t": "META",
@@ -2014,15 +2148,18 @@
    "team": "넷",
    "verdict": "기다려요",
    "price": 609.89,
-   "bars": 17,
+   "bars": 20,
    "deliver": "즉시",
    "r5": 2.81,
    "ex5": -0.33,
+   "r20": 20.82,
+   "ex20": 17.54,
    "buys_filled": [],
    "stop_hit": false,
    "takes_hit": [
     675.89
-   ]
+   ],
+   "call": "놓침"
   },
   {
    "t": "MRK",
@@ -2031,7 +2168,7 @@
    "team": "하나+검토",
    "verdict": "기다려요",
    "price": 141.1,
-   "bars": 14,
+   "bars": 17,
    "deliver": "즉시",
    "r5": 1.3,
    "ex5": 3.29,
@@ -2048,7 +2185,7 @@
    "team": "하나+검토",
    "verdict": "기다려요",
    "price": 141.32,
-   "bars": 16,
+   "bars": 19,
    "deliver": "즉시(주말)",
    "r5": 1.64,
    "ex5": 1.67,
@@ -2065,7 +2202,7 @@
    "team": "하나+검토",
    "verdict": "기다려요",
    "price": 141.32,
-   "bars": 16,
+   "bars": 19,
    "deliver": "즉시",
    "r5": 1.64,
    "ex5": 1.67,
@@ -2082,7 +2219,7 @@
    "team": "하나",
    "verdict": "기다려요",
    "price": 141.32,
-   "bars": 16,
+   "bars": 19,
    "deliver": "즉시",
    "r5": 1.64,
    "ex5": 1.67,
@@ -2099,15 +2236,18 @@
    "team": "넷",
    "verdict": "기다려요",
    "price": 140.29,
-   "bars": 17,
+   "bars": 20,
    "deliver": "즉시",
    "r5": 1.11,
    "ex5": -2.02,
+   "r20": -1.02,
+   "ex20": -4.3,
    "buys_filled": [
     134.26
    ],
    "stop_hit": false,
-   "takes_hit": []
+   "takes_hit": [],
+   "call": "맞음"
   },
   {
    "t": "MS",
@@ -2116,7 +2256,7 @@
    "team": "하나",
    "verdict": "기다려요",
    "price": 170.88,
-   "bars": 16,
+   "bars": 19,
    "deliver": "즉시",
    "r5": -0.57,
    "ex5": -0.54,
@@ -2133,15 +2273,18 @@
    "team": "넷",
    "verdict": "기다려요",
    "price": 167.55,
-   "bars": 17,
+   "bars": 20,
    "deliver": "즉시",
    "r5": 3.69,
    "ex5": 0.55,
+   "r20": 0.66,
+   "ex20": -2.62,
    "buys_filled": [
     160.85
    ],
    "stop_hit": false,
-   "takes_hit": []
+   "takes_hit": [],
+   "call": "맞음"
   },
   {
    "t": "MSFT",
@@ -2150,7 +2293,7 @@
    "team": "하나",
    "verdict": "기다려요",
    "price": 492.85,
-   "bars": 16,
+   "bars": 19,
    "deliver": "즉시",
    "r5": -8.69,
    "ex5": -8.66,
@@ -2168,16 +2311,19 @@
    "team": "넷",
    "verdict": "기다려요",
    "price": 489.93,
-   "bars": 17,
+   "bars": 20,
    "deliver": "즉시",
    "r5": -4.66,
    "ex5": -7.79,
+   "r20": -4.76,
+   "ex20": -8.04,
    "buys_filled": [
     475.91,
     443.23
    ],
    "stop_hit": false,
-   "takes_hit": []
+   "takes_hit": [],
+   "call": "맞음"
   },
   {
    "t": "MU",
@@ -2186,7 +2332,7 @@
    "team": "하나+검토",
    "verdict": "기다려요",
    "price": 690.46,
-   "bars": 15,
+   "bars": 18,
    "deliver": "즉시",
    "r5": -1.79,
    "ex5": -0.18,
@@ -2204,7 +2350,7 @@
    "team": "하나",
    "verdict": "기다려요",
    "price": 646.95,
-   "bars": 16,
+   "bars": 19,
    "deliver": "즉시",
    "r5": 12.39,
    "ex5": 12.42,
@@ -2222,16 +2368,19 @@
    "team": "넷",
    "verdict": "기다려요",
    "price": 601.25,
-   "bars": 17,
+   "bars": 20,
    "deliver": "즉시",
    "r5": 26.59,
    "ex5": 23.45,
+   "r20": 26.43,
+   "ex20": 23.15,
    "buys_filled": [],
    "stop_hit": false,
    "takes_hit": [
     640.68,
     737.76
-   ]
+   ],
+   "call": "놓침"
   },
   {
    "t": "MUFG",
@@ -2240,7 +2389,7 @@
    "team": "하나+검토",
    "verdict": "기다려요",
    "price": 20.02,
-   "bars": 16,
+   "bars": 19,
    "deliver": "즉시(주말)",
    "r5": 2.15,
    "ex5": 2.18,
@@ -2257,7 +2406,7 @@
    "team": "하나",
    "verdict": "기다려요",
    "price": 20.02,
-   "bars": 16,
+   "bars": 19,
    "deliver": "즉시",
    "r5": 2.15,
    "ex5": 2.18,
@@ -2274,15 +2423,18 @@
    "team": "넷",
    "verdict": "기다려요",
    "price": 19.56,
-   "bars": 17,
+   "bars": 20,
    "deliver": "즉시",
    "r5": 5.01,
    "ex5": 1.87,
+   "r20": -2.66,
+   "ex20": -5.94,
    "buys_filled": [
     18.68
    ],
    "stop_hit": false,
-   "takes_hit": []
+   "takes_hit": [],
+   "call": "맞음"
   },
   {
    "t": "NEE",
@@ -2291,7 +2443,7 @@
    "team": "넷",
    "verdict": "기다려요",
    "price": 84.95,
-   "bars": 16,
+   "bars": 19,
    "deliver": "즉시",
    "r5": 2.93,
    "ex5": 2.96,
@@ -2309,13 +2461,16 @@
    "team": "넷",
    "verdict": "기다려요",
    "price": 59.41,
-   "bars": 17,
+   "bars": 20,
    "deliver": "즉시",
    "r5": 0.62,
    "ex5": -2.51,
+   "r20": 10.4,
+   "ex20": 7.12,
    "buys_filled": [],
    "stop_hit": false,
-   "takes_hit": []
+   "takes_hit": [],
+   "call": "놓침"
   },
   {
    "t": "NVDA",
@@ -2324,7 +2479,7 @@
    "team": "넷",
    "verdict": "기다려요",
    "price": 156.67,
-   "bars": 14,
+   "bars": 17,
    "deliver": "즉시",
    "r5": -17.11,
    "ex5": -15.12,
@@ -2342,7 +2497,7 @@
    "team": "넷",
    "verdict": "기다려요",
    "price": 152.55,
-   "bars": 15,
+   "bars": 18,
    "deliver": "즉시",
    "r5": -14.21,
    "ex5": -12.6,
@@ -2360,7 +2515,7 @@
    "team": "넷",
    "verdict": "기다려요",
    "price": 150.49,
-   "bars": 16,
+   "bars": 19,
    "deliver": "즉시",
    "r5": -7.76,
    "ex5": -7.73,
@@ -2378,16 +2533,19 @@
    "team": "하나",
    "verdict": "기다려요",
    "price": 149.3,
-   "bars": 17,
+   "bars": 20,
    "deliver": "즉시",
    "r5": 0.85,
    "ex5": -2.29,
+   "r20": -5.0,
+   "ex20": -8.29,
    "buys_filled": [
     140,
     128
    ],
    "stop_hit": false,
-   "takes_hit": []
+   "takes_hit": [],
+   "call": "맞음"
   },
   {
    "t": "NVDA",
@@ -2396,16 +2554,19 @@
    "team": "넷",
    "verdict": "기다려요",
    "price": 149.3,
-   "bars": 17,
+   "bars": 20,
    "deliver": "즉시",
    "r5": 0.85,
    "ex5": -2.29,
+   "r20": -5.0,
+   "ex20": -8.29,
    "buys_filled": [
     140,
     128
    ],
    "stop_hit": false,
-   "takes_hit": []
+   "takes_hit": [],
+   "call": "맞음"
   },
   {
    "t": "NVO",
@@ -2414,7 +2575,7 @@
    "team": "넷",
    "verdict": "마요",
    "price": 41.07,
-   "bars": 16,
+   "bars": 19,
    "deliver": "즉시",
    "r5": 0.39,
    "ex5": 0.42,
@@ -2429,16 +2590,19 @@
    "team": "넷",
    "verdict": "기다려요",
    "price": 155.29,
-   "bars": 17,
+   "bars": 20,
    "deliver": "즉시",
    "r5": -0.75,
    "ex5": -3.88,
+   "r20": -1.76,
+   "ex20": -5.05,
    "buys_filled": [
     151.4,
     148.5
    ],
    "stop_hit": false,
-   "takes_hit": []
+   "takes_hit": [],
+   "call": "맞음"
   },
   {
    "t": "ORCL",
@@ -2447,7 +2611,7 @@
    "team": "넷",
    "verdict": "마요",
    "price": 109.23,
-   "bars": 14,
+   "bars": 17,
    "deliver": "즉시",
    "r5": -11.03,
    "ex5": -9.04,
@@ -2462,7 +2626,7 @@
    "team": "넷",
    "verdict": "마요",
    "price": 107.13,
-   "bars": 16,
+   "bars": 19,
    "deliver": "즉시",
    "r5": -8.97,
    "ex5": -8.94,
@@ -2477,13 +2641,16 @@
    "team": "넷",
    "verdict": "마요",
    "price": 103.88,
-   "bars": 17,
+   "bars": 20,
    "deliver": "즉시",
    "r5": 3.67,
    "ex5": 0.53,
+   "r20": 15.56,
+   "ex20": 12.27,
    "buys_filled": [],
    "stop_hit": true,
-   "takes_hit": []
+   "takes_hit": [],
+   "call": "틀림"
   },
   {
    "t": "PANW",
@@ -2492,7 +2659,7 @@
    "team": "넷",
    "verdict": "기다려요",
    "price": 403.96,
-   "bars": 15,
+   "bars": 18,
    "deliver": "즉시",
    "r5": 12.67,
    "ex5": 14.28,
@@ -2510,16 +2677,19 @@
    "team": "넷",
    "verdict": "기다려요",
    "price": 356.14,
-   "bars": 17,
+   "bars": 20,
    "deliver": "즉시",
    "r5": 29.7,
    "ex5": 26.56,
+   "r20": 40.66,
+   "ex20": 37.38,
    "buys_filled": [],
    "stop_hit": false,
    "takes_hit": [
     394.65,
     432.33
-   ]
+   ],
+   "call": "놓침"
   },
   {
    "t": "PEP",
@@ -2528,16 +2698,19 @@
    "team": "넷",
    "verdict": "기다려요",
    "price": 143.93,
-   "bars": 17,
+   "bars": 20,
    "deliver": "즉시",
    "r5": -4.1,
    "ex5": -7.24,
+   "r20": -1.39,
+   "ex20": -4.67,
    "buys_filled": [
     139.0,
     134.5
    ],
    "stop_hit": false,
-   "takes_hit": []
+   "takes_hit": [],
+   "call": "맞음"
   },
   {
    "t": "PFE",
@@ -2546,7 +2719,7 @@
    "team": "넷",
    "verdict": "기다려요",
    "price": 28.52,
-   "bars": 16,
+   "bars": 19,
    "deliver": "즉시",
    "r5": 1.19,
    "ex5": 1.23,
@@ -2564,15 +2737,18 @@
    "team": "넷",
    "verdict": "기다려요",
    "price": 173.23,
-   "bars": 17,
+   "bars": 20,
    "deliver": "즉시",
    "r5": 1.11,
    "ex5": -2.03,
+   "r20": 1.88,
+   "ex20": -1.4,
    "buys_filled": [],
    "stop_hit": false,
    "takes_hit": [
     176.9
-   ]
+   ],
+   "call": "맞음"
   },
   {
    "t": "PLTR",
@@ -2581,15 +2757,18 @@
    "team": "넷",
    "verdict": "기다려요",
    "price": 163.59,
-   "bars": 17,
+   "bars": 20,
    "deliver": "즉시",
    "r5": 11.11,
    "ex5": 7.98,
+   "r20": 27.24,
+   "ex20": 23.96,
    "buys_filled": [],
    "stop_hit": false,
    "takes_hit": [
     189.21
-   ]
+   ],
+   "call": "놓침"
   },
   {
    "t": "PM",
@@ -2598,7 +2777,7 @@
    "team": "하나",
    "verdict": "기다려요",
    "price": 187.8,
-   "bars": 16,
+   "bars": 19,
    "deliver": "즉시",
    "r5": 1.5,
    "ex5": 1.53,
@@ -2613,13 +2792,16 @@
    "team": "넷",
    "verdict": "기다려요",
    "price": 184.32,
-   "bars": 17,
+   "bars": 20,
    "deliver": "즉시",
    "r5": 2.02,
    "ex5": -1.11,
+   "r20": 0.03,
+   "ex20": -3.26,
    "buys_filled": [],
    "stop_hit": false,
-   "takes_hit": []
+   "takes_hit": [],
+   "call": "맞음"
   },
   {
    "t": "QCOM",
@@ -2628,7 +2810,7 @@
    "team": "넷",
    "verdict": "기다려요",
    "price": 179.27,
-   "bars": 16,
+   "bars": 19,
    "deliver": "즉시",
    "r5": -9.65,
    "ex5": -9.62,
@@ -2646,13 +2828,16 @@
    "team": "넷",
    "verdict": "기다려요",
    "price": 196.19,
-   "bars": 17,
+   "bars": 20,
    "deliver": "즉시",
    "r5": 4.74,
    "ex5": 1.6,
+   "r20": 7.74,
+   "ex20": 4.46,
    "buys_filled": [],
    "stop_hit": false,
-   "takes_hit": []
+   "takes_hit": [],
+   "call": "보통"
   },
   {
    "t": "RY",
@@ -2661,15 +2846,18 @@
    "team": "넷",
    "verdict": "기다려요",
    "price": 189.42,
-   "bars": 17,
+   "bars": 20,
    "deliver": "즉시",
    "r5": -1.01,
    "ex5": -4.15,
+   "r20": -3.26,
+   "ex20": -6.54,
    "buys_filled": [
     177.14
    ],
    "stop_hit": false,
-   "takes_hit": []
+   "takes_hit": [],
+   "call": "맞음"
   },
   {
    "t": "SAN",
@@ -2678,7 +2866,7 @@
    "team": "넷",
    "verdict": "기다려요",
    "price": 11.91,
-   "bars": 16,
+   "bars": 19,
    "deliver": "즉시",
    "r5": -3.78,
    "ex5": -3.75,
@@ -2696,16 +2884,19 @@
    "team": "넷",
    "verdict": "기다려요",
    "price": 209.37,
-   "bars": 17,
+   "bars": 20,
    "deliver": "즉시",
    "r5": -3.42,
    "ex5": -6.56,
+   "r20": -2.07,
+   "ex20": -5.36,
    "buys_filled": [
     196.39,
     191.5
    ],
    "stop_hit": false,
-   "takes_hit": []
+   "takes_hit": [],
+   "call": "맞음"
   },
   {
    "t": "SCHW",
@@ -2714,7 +2905,7 @@
    "team": "넷",
    "verdict": "기다려요",
    "price": 94.06,
-   "bars": 16,
+   "bars": 19,
    "deliver": "즉시",
    "r5": -4.43,
    "ex5": -4.4,
@@ -2731,17 +2922,20 @@
    "team": "넷",
    "verdict": "기다려요",
    "price": 94.13,
-   "bars": 17,
+   "bars": 20,
    "deliver": "즉시",
    "r5": 3.82,
    "ex5": 0.69,
+   "r20": 4.16,
+   "ex20": 0.88,
    "buys_filled": [
     90.57
    ],
    "stop_hit": false,
    "takes_hit": [
     98.37
-   ]
+   ],
+   "call": "맞음"
   },
   {
    "t": "SHOP",
@@ -2750,7 +2944,7 @@
    "team": "넷",
    "verdict": "기다려요",
    "price": 141.78,
-   "bars": 16,
+   "bars": 19,
    "deliver": "즉시",
    "r5": -0.08,
    "ex5": -0.04,
@@ -2769,13 +2963,16 @@
    "team": "넷",
    "verdict": "기다려요",
    "price": 111.14,
-   "bars": 17,
+   "bars": 20,
    "deliver": "즉시",
    "r5": 26.35,
    "ex5": 23.21,
+   "r20": 11.96,
+   "ex20": 8.67,
    "buys_filled": [],
    "stop_hit": false,
-   "takes_hit": []
+   "takes_hit": [],
+   "call": "놓침"
   },
   {
    "t": "SONY",
@@ -2784,7 +2981,7 @@
    "team": "넷",
    "verdict": "기다려요",
    "price": 27.97,
-   "bars": 16,
+   "bars": 19,
    "deliver": "즉시",
    "r5": -6.08,
    "ex5": -6.04,
@@ -2802,7 +2999,7 @@
    "team": "넷",
    "verdict": "기다려요",
    "price": 137.92,
-   "bars": 15,
+   "bars": 18,
    "deliver": "즉시",
    "r5": -7.05,
    "ex5": -5.44,
@@ -2819,7 +3016,7 @@
    "team": "하나",
    "verdict": "기다려요",
    "price": 133.59,
-   "bars": 16,
+   "bars": 19,
    "deliver": "즉시",
    "r5": -1.18,
    "ex5": -1.15,
@@ -2836,16 +3033,19 @@
    "team": "넷",
    "verdict": "기다려요",
    "price": 127.44,
-   "bars": 17,
+   "bars": 20,
    "deliver": "즉시",
    "r5": 8.87,
    "ex5": 5.73,
+   "r20": 21.74,
+   "ex20": 18.46,
    "buys_filled": [],
    "stop_hit": false,
    "takes_hit": [
     130.39,
     146.97
-   ]
+   ],
+   "call": "놓침"
   },
   {
    "t": "T",
@@ -2854,7 +3054,7 @@
    "team": "하나+검토",
    "verdict": "기다려요",
    "price": 22.77,
-   "bars": 14,
+   "bars": 17,
    "deliver": "즉시",
    "r5": 0.53,
    "ex5": 2.51,
@@ -2874,7 +3074,7 @@
    "team": "하나+검토",
    "verdict": "기다려요",
    "price": 23.1,
-   "bars": 15,
+   "bars": 18,
    "deliver": "즉시",
    "r5": -0.52,
    "ex5": 1.09,
@@ -2883,7 +3083,9 @@
     21.95
    ],
    "stop_hit": false,
-   "takes_hit": []
+   "takes_hit": [
+    23.84
+   ]
   },
   {
    "t": "T",
@@ -2892,7 +3094,7 @@
    "team": "넷",
    "verdict": "기다려요",
    "price": 23.21,
-   "bars": 16,
+   "bars": 19,
    "deliver": "즉시",
    "r5": -1.34,
    "ex5": -1.3,
@@ -2901,7 +3103,9 @@
     21.95
    ],
    "stop_hit": false,
-   "takes_hit": []
+   "takes_hit": [
+    23.84
+   ]
   },
   {
    "t": "TD",
@@ -2910,7 +3114,7 @@
    "team": "넷",
    "verdict": "기다려요",
    "price": 116.9,
-   "bars": 16,
+   "bars": 19,
    "deliver": "즉시",
    "r5": -3.67,
    "ex5": -3.64,
@@ -2928,7 +3132,7 @@
    "team": "넷",
    "verdict": "기다려요",
    "price": 143.77,
-   "bars": 16,
+   "bars": 19,
    "deliver": "즉시",
    "r5": -3.44,
    "ex5": -3.4,
@@ -2945,15 +3149,18 @@
    "team": "넷",
    "verdict": "기다려요",
    "price": 215.79,
-   "bars": 17,
+   "bars": 20,
    "deliver": "즉시",
    "r5": -1.71,
    "ex5": -4.85,
+   "r20": 2.61,
+   "ex20": -0.67,
    "buys_filled": [
     203.0
    ],
    "stop_hit": false,
-   "takes_hit": []
+   "takes_hit": [],
+   "call": "맞음"
   },
   {
    "t": "TMO",
@@ -2962,7 +3169,7 @@
    "team": "하나+검토",
    "verdict": "기다려요",
    "price": 683.04,
-   "bars": 16,
+   "bars": 19,
    "deliver": "즉시(주말)",
    "r5": 3.28,
    "ex5": 3.31,
@@ -2970,7 +3177,9 @@
     661.6
    ],
    "stop_hit": false,
-   "takes_hit": []
+   "takes_hit": [
+    727.56
+   ]
   },
   {
    "t": "TMO",
@@ -2979,7 +3188,7 @@
    "team": "하나+검토",
    "verdict": "기다려요",
    "price": 683.04,
-   "bars": 16,
+   "bars": 19,
    "deliver": "즉시",
    "r5": 3.28,
    "ex5": 3.31,
@@ -2987,7 +3196,9 @@
     661.6
    ],
    "stop_hit": false,
-   "takes_hit": []
+   "takes_hit": [
+    727.56
+   ]
   },
   {
    "t": "TMO",
@@ -2996,15 +3207,20 @@
    "team": "넷",
    "verdict": "기다려요",
    "price": 685.52,
-   "bars": 17,
+   "bars": 20,
    "deliver": "즉시",
    "r5": 1.24,
    "ex5": -1.9,
+   "r20": 6.24,
+   "ex20": 2.95,
    "buys_filled": [
     661.6
    ],
    "stop_hit": false,
-   "takes_hit": []
+   "takes_hit": [
+    727.56
+   ],
+   "call": "맞음"
   },
   {
    "t": "TMUS",
@@ -3013,7 +3229,7 @@
    "team": "넷",
    "verdict": "기다려요",
    "price": 170.19,
-   "bars": 16,
+   "bars": 19,
    "deliver": "즉시",
    "r5": -1.19,
    "ex5": -1.15,
@@ -3031,7 +3247,7 @@
    "team": "넷",
    "verdict": "기다려요",
    "price": 413.73,
-   "bars": 15,
+   "bars": 18,
    "deliver": "즉시",
    "r5": -11.02,
    "ex5": -9.42,
@@ -3048,7 +3264,7 @@
    "team": "넷",
    "verdict": "기다려요",
    "price": 400.0,
-   "bars": 16,
+   "bars": 19,
    "deliver": "즉시",
    "r5": 2.66,
    "ex5": 2.7,
@@ -3065,15 +3281,18 @@
    "team": "넷",
    "verdict": "기다려요",
    "price": 380.14,
-   "bars": 17,
+   "bars": 20,
    "deliver": "즉시",
    "r5": 11.74,
    "ex5": 8.6,
+   "r20": 3.52,
+   "ex20": 0.24,
    "buys_filled": [],
    "stop_hit": false,
    "takes_hit": [
     391.62
-   ]
+   ],
+   "call": "보통"
   },
   {
    "t": "TSM",
@@ -3082,7 +3301,7 @@
    "team": "넷",
    "verdict": "기다려요",
    "price": 378.32,
-   "bars": 14,
+   "bars": 17,
    "deliver": "즉시",
    "r5": -11.03,
    "ex5": -9.04,
@@ -3100,15 +3319,18 @@
    "team": "하나",
    "verdict": "기다려요",
    "price": 342.34,
-   "bars": 17,
+   "bars": 20,
    "deliver": "즉시",
    "r5": 9.51,
    "ex5": 6.37,
+   "r20": 1.69,
+   "ex20": -1.6,
    "buys_filled": [
     318.48
    ],
    "stop_hit": false,
-   "takes_hit": []
+   "takes_hit": [],
+   "call": "맞음"
   },
   {
    "t": "TSM",
@@ -3117,15 +3339,18 @@
    "team": "넷",
    "verdict": "기다려요",
    "price": 342.34,
-   "bars": 17,
+   "bars": 20,
    "deliver": "즉시",
    "r5": 9.51,
    "ex5": 6.37,
+   "r20": 1.69,
+   "ex20": -1.6,
    "buys_filled": [
     318.48
    ],
    "stop_hit": false,
-   "takes_hit": []
+   "takes_hit": [],
+   "call": "맞음"
   },
   {
    "t": "TTE",
@@ -3134,7 +3359,7 @@
    "team": "넷",
    "verdict": "기다려요",
    "price": 85.83,
-   "bars": 16,
+   "bars": 19,
    "deliver": "즉시",
    "r5": 1.85,
    "ex5": 1.89,
@@ -3154,13 +3379,16 @@
    "team": "넷",
    "verdict": "기다려요",
    "price": 270.19,
-   "bars": 17,
+   "bars": 20,
    "deliver": "즉시",
    "r5": 9.05,
    "ex5": 5.91,
+   "r20": 8.7,
+   "ex20": 5.41,
    "buys_filled": [],
    "stop_hit": false,
-   "takes_hit": []
+   "takes_hit": [],
+   "call": "놓침"
   },
   {
    "t": "UNH",
@@ -3169,15 +3397,18 @@
    "team": "넷",
    "verdict": "기다려요",
    "price": 346.19,
-   "bars": 17,
+   "bars": 20,
    "deliver": "즉시",
    "r5": 4.17,
    "ex5": 1.04,
+   "r20": 1.2,
+   "ex20": -2.08,
    "buys_filled": [],
    "stop_hit": false,
    "takes_hit": [
     350.64
-   ]
+   ],
+   "call": "맞음"
   },
   {
    "t": "UNP",
@@ -3186,7 +3417,7 @@
    "team": "넷",
    "verdict": "기다려요",
    "price": 297.89,
-   "bars": 16,
+   "bars": 19,
    "deliver": "즉시",
    "r5": 1.46,
    "ex5": 1.49,
@@ -3204,7 +3435,7 @@
    "team": "넷",
    "verdict": "기다려요",
    "price": 424.97,
-   "bars": 14,
+   "bars": 17,
    "deliver": "즉시",
    "r5": 2.94,
    "ex5": 4.93,
@@ -3223,7 +3454,7 @@
    "team": "넷",
    "verdict": "기다려요",
    "price": 428.75,
-   "bars": 15,
+   "bars": 18,
    "deliver": "즉시",
    "r5": 1.12,
    "ex5": 2.73,
@@ -3242,7 +3473,7 @@
    "team": "하나+검토",
    "verdict": "기다려요",
    "price": 429.56,
-   "bars": 16,
+   "bars": 19,
    "deliver": "즉시(주말)",
    "r5": 0.33,
    "ex5": 0.36,
@@ -3261,7 +3492,7 @@
    "team": "넷",
    "verdict": "기다려요",
    "price": 429.56,
-   "bars": 16,
+   "bars": 19,
    "deliver": "즉시",
    "r5": 0.33,
    "ex5": 0.36,
@@ -3280,7 +3511,7 @@
    "team": "넷",
    "verdict": "기다려요",
    "price": 429.56,
-   "bars": 16,
+   "bars": 19,
    "deliver": "즉시",
    "r5": 0.33,
    "ex5": 0.36,
@@ -3299,17 +3530,20 @@
    "team": "넷",
    "verdict": "기다려요",
    "price": 424.39,
-   "bars": 17,
+   "bars": 20,
    "deliver": "즉시",
    "r5": 1.4,
    "ex5": -1.74,
+   "r20": 5.42,
+   "ex20": 2.14,
    "buys_filled": [
     414
    ],
    "stop_hit": false,
    "takes_hit": [
     440.01
-   ]
+   ],
+   "call": "맞음"
   },
   {
    "t": "VZ",
@@ -3318,14 +3552,15 @@
    "team": "하나+검토",
    "verdict": "기다려요",
    "price": 47.54,
-   "bars": 16,
+   "bars": 19,
    "deliver": "즉시",
    "r5": 1.91,
    "ex5": 1.95,
    "buys_filled": [],
    "stop_hit": false,
    "takes_hit": [
-    49.05
+    49.05,
+    50.67
    ]
   },
   {
@@ -3335,15 +3570,19 @@
    "team": "넷",
    "verdict": "기다려요",
    "price": 47.28,
-   "bars": 17,
+   "bars": 20,
    "deliver": "즉시",
    "r5": 0.32,
    "ex5": -2.82,
+   "r20": 8.48,
+   "ex20": 5.2,
    "buys_filled": [],
    "stop_hit": false,
    "takes_hit": [
-    49.05
-   ]
+    49.05,
+    50.67
+   ],
+   "call": "놓침"
   },
   {
    "t": "WELL",
@@ -3352,7 +3591,7 @@
    "team": "넷",
    "verdict": "기다려요",
    "price": 249.69,
-   "bars": 16,
+   "bars": 19,
    "deliver": "즉시",
    "r5": 1.77,
    "ex5": 1.8,
@@ -3360,7 +3599,9 @@
     244.11
    ],
    "stop_hit": false,
-   "takes_hit": []
+   "takes_hit": [
+    263.27
+   ]
   },
   {
    "t": "WFC",
@@ -3369,7 +3610,7 @@
    "team": "하나",
    "verdict": "기다려요",
    "price": 82.28,
-   "bars": 16,
+   "bars": 19,
    "deliver": "즉시",
    "r5": -2.05,
    "ex5": -2.02,
@@ -3389,10 +3630,12 @@
    "team": "넷",
    "verdict": "기다려요",
    "price": 80.94,
-   "bars": 17,
+   "bars": 20,
    "deliver": "즉시",
    "r5": 0.15,
    "ex5": -2.99,
+   "r20": -1.36,
+   "ex20": -4.64,
    "buys_filled": [
     77.67,
     75.18
@@ -3400,7 +3643,8 @@
    "stop_hit": false,
    "takes_hit": [
     83.5
-   ]
+   ],
+   "call": "맞음"
   },
   {
    "t": "WMB",
@@ -3409,7 +3653,7 @@
    "team": "넷",
    "verdict": "기다려요",
    "price": 67.13,
-   "bars": 16,
+   "bars": 19,
    "deliver": "즉시",
    "r5": 8.09,
    "ex5": 8.12,
@@ -3426,7 +3670,7 @@
    "team": "하나+검토",
    "verdict": "기다려요",
    "price": 130.03,
-   "bars": 15,
+   "bars": 18,
    "deliver": "즉시",
    "r5": -3.51,
    "ex5": -1.9,
@@ -3444,16 +3688,19 @@
    "team": "넷",
    "verdict": "기다려요",
    "price": 131.94,
-   "bars": 17,
+   "bars": 20,
    "deliver": "즉시",
    "r5": -4.66,
    "ex5": -7.8,
+   "r20": -5.48,
+   "ex20": -8.76,
    "buys_filled": [
     127.0,
     121.14
    ],
    "stop_hit": false,
-   "takes_hit": []
+   "takes_hit": [],
+   "call": "맞음"
   },
   {
    "t": "XOM",
@@ -3462,15 +3709,18 @@
    "team": "넷",
    "verdict": "기다려요",
    "price": 158.08,
-   "bars": 17,
+   "bars": 20,
    "deliver": "즉시",
    "r5": 2.08,
    "ex5": -1.06,
+   "r20": 1.32,
+   "ex20": -1.97,
    "buys_filled": [
     147.2
    ],
    "stop_hit": false,
-   "takes_hit": []
+   "takes_hit": [],
+   "call": "맞음"
   }
  ]
 }

@@ -1,50 +1,52 @@
 {
  "_설명": "공동 시세 풀 요약(서버 pool.py status가 일봉 회차마다 씀). 원본은 서버 /srv/seoks/data/prices — core/data/PRICES.md",
- "updated": "2026-12-22T07:50+09:00",
+ "updated": "2026-12-25T07:43+09:00",
  "daily": {
   "us": {
-   "at": "2026-12-22T07:41:24+09:00",
-   "expected": "2026-12-21",
-   "asof": "2026-12-21",
-   "universe": 784,
-   "ok": 700,
-   "fail_n": 3,
-   "stale_n": 12,
-   "calls": 724
+   "at": "2026-12-25T07:43:07+09:00",
+   "expected": "2026-12-24",
+   "asof": "2026-12-24",
+   "universe": 871,
+   "ok": 28,
+   "fail_n": 0,
+   "stale_n": 11,
+   "calls": 28
   },
   "kr": {
-   "at": "2026-12-21T16:55:30+09:00",
-   "expected": "2026-12-21",
-   "asof": "2026-12-21",
-   "universe": 1365,
-   "ok": 1364,
+   "at": "2026-12-24T17:35:06+09:00",
+   "expected": "2026-12-24",
+   "asof": "2026-12-24",
+   "universe": 1372,
+   "ok": 12,
    "fail_n": 1,
-   "stale_n": 6,
-   "calls": 1365
+   "stale_n": 10,
+   "calls": 13
   }
  },
  "live": {
-  "at": "2026-12-19T05:19:41+09:00",
-  "asked": 150,
-  "got": 150
+  "at": "2026-12-25T03:01:43+09:00",
+  "asked": 151,
+  "got": 151
  },
  "universe": {
-  "all": 2149,
-  "live": 150,
+  "all": 2243,
+  "live": 151,
   "apps": {
+   "regime": 3,
+   "stock": 1648,
+   "paper": 25,
+   "wind": 17,
+   "brief_dd": 529,
+   "picker": 570,
    "wealth": 53,
-   "stock": 1619,
-   "picker": 579,
    "top100": 124,
    "bridge": 16,
-   "brief_dd": 527,
-   "brief_t40": 122,
-   "wind": 17,
-   "paper": 25
+   "brief_t40": 211
   },
   "errors": []
  },
  "modes": {
+  "regime": "pool",
   "wealth": "pool",
   "brief_dd": "pool",
   "brief_t40": "pool",
@@ -57,29 +59,29 @@
  },
  "sample": {
   "SPY": {
-   "date": "2026-12-21",
-   "close": 731.48
+   "date": "2026-12-24",
+   "close": 740.23
   },
   "^GSPC": {
-   "date": "2026-12-21",
-   "close": 7349.1602
+   "date": "2026-12-24",
+   "close": 7430.9302
   },
   "^VIX": {
-   "date": "2026-12-21",
-   "close": 17.0
+   "date": "2026-12-24",
+   "close": 14.82
   },
   "KRW=X": {
-   "date": "2026-12-21",
-   "close": 1332.37
+   "date": "2026-12-24",
+   "close": 1332.98
   }
  },
  "kiwoom": {
-  "키움 일치율": 0.9255,
-  "2주 일치율": 0.9262,
-  "2주 날 수": 11,
-  "asof": "2026-12-18",
-  "compared": 1355,
-  "diff_n": 101,
+  "키움 일치율": 0.941,
+  "2주 일치율": 0.93,
+  "2주 날 수": 10,
+  "asof": "2026-12-24",
+  "compared": 1304,
+  "diff_n": 77,
   "전환 후보": false,
   "src": "core/data/kiwoom/kr_shadow.json"
  },
@@ -87,9 +89,9 @@
   "알파카 일치율": 1.0,
   "2주 일치율": 0.9995,
   "2주 날 수": 11,
-  "asof": "2026-12-18",
+  "asof": "2026-12-23",
   "feed": "sip",
-  "compared": 745,
+  "compared": 821,
   "diff_n": 0,
   "대체 후보": true,
   "src": "core/data/alpaca/status.json"

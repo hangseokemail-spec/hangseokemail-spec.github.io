@@ -473,7 +473,12 @@ def kr(hub):
     write_part(hub, 'kr_etf', {**out, 'ok': r.ok and s['n'] > 0, 'asof': day, 'tr': 'ka40004', 'result': r.brief(), 'summary': s}, c)
     briefs, fs = kr_flow(c, day)
     try:  # M13 시계열(O-hq-핵심매크로-보탬): 종합 줄을 core/series/kr_flow_daily.json에 하루 한 줄
-        _flow_put(hub, {day: {k: {x: v.get(x) for x in ('외국인', '기관계', '개인', '연기금')} for k, v in fs.items() if '외국인' in v}})
+        import prices as P
+        row = {k: {x: v.get(x) for x in ('외국인', '기관계', '개인', '연기금')} for k, v in fs.items() if v.get('외국인') is not None}
+        if row and P.market_open(day, 'kr'):   # 12/25: 못 받은 날·휴장일에 빈 줄이나 앞날 값을 오늘 날짜로 적지 않음
+            _flow_put(hub, {day: row})
+        else:
+            print('수급 시계열 안 씀:', '휴장일' if row else '받은 값 없음')
     except Exception as e:  # noqa: BLE001
         print('수급 시계열 못 씀:', e)
     ok = any(b.get('rows') for b in briefs.values())

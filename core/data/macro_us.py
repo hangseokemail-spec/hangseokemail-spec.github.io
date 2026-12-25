@@ -160,12 +160,36 @@ def week_prev(rows, lo=6, hi=8):
     return min(c)[1:] if c else None
 
 
+def cot_weeks(rows, years=3):
+    """3년 위치 표본 — 달력 3년(2월 29일의 대응일은 2월 28일) 하한을 넘는 날부터 끝 줄까지, ISO 주마다 마지막 보고 하나.
+    주 2회 공개(2026-12~) 구간이 주 1회 구간보다 두 배로 세어지지 않게(12/22 다8 두 번째). 끝 줄은 그 주의 마지막 보고라 늘 들어간다."""
+    d1 = dt.date.fromisoformat(rows[-1][0])
+    try:
+        lo = d1.replace(year=d1.year - years).isoformat()
+    except ValueError:
+        lo = d1.replace(year=d1.year - years, day=28).isoformat()
+    wk = {}
+    for d, v in rows:
+        if lo < d <= rows[-1][0]:
+            wk[dt.date.fromisoformat(d).isocalendar()[:2]] = v
+    return list(wk.values())
+
+
+COT_3Y = 'v1'   # 3년 위치: v1 = 보고 건마다(1096일), v2 = 주마다 한 표본(cot_weeks). 아침 묶음 글에 들어가는 값이라 한 달 평가(12/22~1/21) 동안 v1, 1/22에 'v2'로. 둘 다 core/series로 언제든 다시 계산된다(12/22 다8)
+COT_MIN_WEEKS = 52   # 이보다 짧으면 '3년 중 위치'를 비움
+
+
 def cot_card(rows, years=3):
     """COT 카드 — 날짜로 센다. CFTC가 2026년 12월부터 주 2회(월요일 기준 수요일·수요일 기준 금요일 공개)로 바꿔 '바로 앞 줄'은 이틀·닷새 전이다(12/22 다8)."""
     if not rows:
         return None
-    cut = (dt.date.fromisoformat(rows[-1][0]) - dt.timedelta(days=365 * years + 1)).isoformat()
-    c = card([r for r in rows if r[0] > cut], win=len(rows), back=len(rows))
+    if COT_3Y == 'v1':
+        cut = (dt.date.fromisoformat(rows[-1][0]) - dt.timedelta(days=365 * years + 1)).isoformat()
+        c = card([r for r in rows if r[0] > cut], win=len(rows), back=len(rows))
+    else:
+        w = cot_weeks(rows, years)
+        c = card(rows, back=len(rows))
+        c['pos_3y'] = pct_rank(w, rows[-1][1]) if len(w) >= COT_MIN_WEEKS else None
     p = week_prev(rows)
     c.update(chg_1w=round(rows[-1][1] - p[1], 2) if p else None, chg_from=p[0] if p else None)
     return c
@@ -371,8 +395,10 @@ def series(hub):
             cards.append(dict(c, id=f'{b}.{k}'))
     cm = jload(os.path.join(hub, 'core', 'series', 'us_cmdty.json')) or {}
     tga = jload(os.path.join(hub, 'core', 'series', 'tga_daily.json')) or {}
+    t = now_kst().strftime('%Y-%m-%d %H:%M KST')
     board = {'about': '매크로 보조판 — Wind 유동성 탭·Bridge·brief.py가 읽음. 모두 풍향계 점수 밖(점수 반영은 시뮬레이션 통과분만, core/factors/macro_trial_2026-12-03.md)',
-             'updated': now_kst().strftime('%Y-%m-%d %H:%M KST'), 'cards': cards,
+             # 12/25: 묶음이 하나도 안 되면 새 시각을 찍지 않는다(노선도·전파가 이 칸의 나이만 봄) — 해 본 시각은 tried
+             'updated': t if st['ok'] else (jload(os.path.join(hub, 'core', 'series', 'us_macro_board.json')) or {}).get('updated'), 'tried': t, 'cards': cards,
              'more': {'원자재': 'core/series/us_cmdty.json board', 'TGA 일별': 'core/series/tga_daily.json', '사건 확률판': 'core/data/odds.json'},
              'cmdty_brief': {k: {kk: v.get(kk) for kk in ('name', 'value', 'unit', 'chg_1w_pct', 'pos_3y', 'date')} for k, v in (cm.get('board') or {}).items() if k in ('wti', 'brent', 'gold', 'copper', 'natgas')},
              'tga_last': (tga.get('rows') or tga.get('data') or [None])[-1] if isinstance(tga.get('rows') or tga.get('data'), list) else None,
@@ -745,6 +771,9 @@ def odds(hub):
         if kn is not None and pn is not None and q['unit'] == '확률':
             q['gap_pp'] = round((kn - pn) * 100, 1)
         keep.append(q)
+    if not keep and old.get('questions'):   # 12/25: 한 질문도 못 받으면 지난 판을 빈 판으로 덮지 않고 실패만 적는다
+        jsave(p, {**old, 'errors': errs, 'tried': t0.strftime('%Y-%m-%d %H:%M KST')})
+        return {'n': 0, 'dropped': len(dropped), 'errors': errs, 'kept_old': True}
     out = {'about': '사건 확률판 — 시장이 매기는 확률(Kalshi·Polymarket 공개 읽기 API, 거래·지갑·계정 없음). 24시간 거래대금 2만 달러 미만 질문은 뺌. '
                     '연준·물가·고용·경기는 Kalshi가 주, 지정학·유가는 Polymarket이 주. 둘 다 있으면 나란히. 점수에 안 씀(12/3 시험: 침체 확률·인하 기대 5일 변화는 앞날 관계 0 근처)',
            'updated': t0.strftime('%Y-%m-%d %H:%M KST'), 'floor_24h_usd': FLOOR_24H, 'questions': keep, 'dropped_low_volume': dropped,

@@ -465,6 +465,10 @@ def main():
     out = a[a.index('--out') + 1] if '--out' in a else '/var/lib/seoks-travel-inbox'
     dry = '--dry' in a
     os.makedirs(os.path.join(out, 'photos'), exist_ok=True)
+    if not dry:   # 앨범 모드는 아래에서 일찍 끝나므로 여기서 치운다(12/23 — 2.1GB가 남아 있었음)
+        for x in os.listdir(out):   # 지난번에 끊겨 남은 압축 임시 폴더(한 번에 하나만 돌므로 안전)
+            if x.startswith('.zip-'):
+                shutil.rmtree(os.path.join(out, x), ignore_errors=True)
     st = {}
     try:
         build_from_album(out, dry, st)
@@ -479,9 +483,6 @@ def main():
         album_mode(out, dry, at); return
     st['mode'] = 'takeout'
     write_status(out, st)
-    for x in os.listdir(out):   # 지난번에 끊겨 남은 압축 임시 폴더(한 번에 하나만 돌므로 안전)
-        if x.startswith('.zip-'):
-            shutil.rmtree(os.path.join(out, x), ignore_errors=True)
     ip, dp = os.path.join(out, 'index.json'), os.path.join(out, 'done.json')
     index = json.load(open(ip)) if os.path.exists(ip) else {}
     done = set(json.load(open(dp))) if os.path.exists(dp) else set()

@@ -1,142 +1,36 @@
 {
  "schema": "pb.genes/1",
  "generation": 1,
- "champion": "g1-stress-low60",
- "champion_since": "2026-12-22",
+ "champion": "g2-lead",
+ "champion_since": "2026-12-25",
+ "since": "2026-12-25",
  "power": "rank",
- "note": "power가 rank면 가중치는 순위만 정하고 답은 policy.py가 정한다. 바꾸는 기준은 BLEND.md의 자연선택",
+ "note": "power가 rank면 순위만 정하고 답은 policy.py가 정한다. since부터의 기록만 채점한다(규칙 pb.evo/2). 바꾸는 기준은 BLEND.md의 자연선택",
  "genes": [
-  {
-   "id": "g1-one-low60",
-   "split": "one",
-   "target": "low60",
-   "share": {
-    "all": 0.2898
-   },
-   "born": "2026-12-22",
-   "parents": []
-  },
-  {
-   "id": "g1-one-r252",
-   "split": "one",
-   "target": "r252",
-   "share": {
-    "all": 0.5092
-   },
-   "born": "2026-12-22",
-   "parents": []
-  },
-  {
-   "id": "g1-trend-low60",
-   "split": "trend",
-   "target": "low60",
-   "share": {
-    "up": 0.2977,
-    "down": 0.4559
-   },
-   "born": "2026-12-22",
-   "parents": []
-  },
-  {
-   "id": "g1-trend-r252",
-   "split": "trend",
-   "target": "r252",
-   "share": {
-    "up": 0.455,
-    "down": 0.677
-   },
-   "born": "2026-12-22",
-   "parents": []
-  },
-  {
-   "id": "g1-cycle-low60",
-   "split": "cycle",
-   "target": "low60",
-   "share": {
-    "bull": 0.3539,
-    "bear": 0.314
-   },
-   "born": "2026-12-22",
-   "parents": []
-  },
-  {
-   "id": "g1-cycle-r252",
-   "split": "cycle",
-   "target": "r252",
-   "share": {
-    "bull": 0.4541,
-    "bear": 0.6416
-   },
-   "born": "2026-12-22",
-   "parents": []
-  },
-  {
-   "id": "g1-vol-low60",
-   "split": "vol",
-   "target": "low60",
-   "share": {
-    "quiet": 0.2986,
-    "rough": 0.4228
-   },
-   "born": "2026-12-22",
-   "parents": []
-  },
-  {
-   "id": "g1-vol-r252",
-   "split": "vol",
-   "target": "r252",
-   "share": {
-    "quiet": 0.4269,
-    "rough": 0.6279
-   },
-   "born": "2026-12-22",
-   "parents": []
-  },
-  {
-   "id": "g1-trend_vol-low60",
-   "split": "trend_vol",
-   "target": "low60",
-   "share": {
-    "up_quiet": 0.2924,
-    "up_rough": 0.471,
-    "down_rough": 0.4328
-   },
-   "born": "2026-12-22",
-   "parents": []
-  },
-  {
-   "id": "g1-trend_vol-r252",
-   "split": "trend_vol",
-   "target": "r252",
-   "share": {
-    "up_quiet": 0.4195,
-    "up_rough": 0.5059,
-    "down_rough": 0.6701
-   },
-   "born": "2026-12-22",
-   "parents": []
-  },
-  {
-   "id": "g1-stress-low60",
-   "split": "stress",
-   "target": "low60",
-   "share": {
-    "calm": 0.3567,
-    "tense": 0.3256
-   },
-   "born": "2026-12-22",
-   "parents": []
-  },
-  {
-   "id": "g1-stress-r252",
-   "split": "stress",
-   "target": "r252",
-   "share": {
-    "calm": 0.4808,
-    "tense": 0.556
-   },
-   "born": "2026-12-22",
-   "parents": []
-  }
+  {"id": "g2-lead", "lead": {"f": 0.5, "n": 0.5}, "born": "2026-12-25", "parents": []},
+  {"id": "g2-value", "lead": {"f": 1, "n": 0}, "born": "2026-12-25", "parents": []},
+  {"id": "g2-change", "lead": {"f": 0, "n": 1}, "born": "2026-12-25", "parents": []},
+  {"id": "e2-er", "eye": "er", "born": "2026-12-25", "parents": []},
+  {"id": "e2-spread", "eye": "spread", "lead": {"f": 0.5, "n": 0.5}, "born": "2026-12-25", "parents": ["g2-lead"]},
+  {"id": "g1-one-low60", "control": true, "split": "one", "target": "low60", "share": {"all": 0.2898}, "born": "2026-12-22", "parents": []},
+  {"id": "g1-one-r252", "control": true, "split": "one", "target": "r252", "share": {"all": 0.5092}, "born": "2026-12-22", "parents": []},
+  {"id": "g1-trend-low60", "control": true, "split": "trend", "target": "low60", "share": {"up": 0.2977, "down": 0.4559}, "born": "2026-12-22", "parents": []},
+  {"id": "g1-trend-r252", "control": true, "split": "trend", "target": "r252", "share": {"up": 0.455, "down": 0.677}, "born": "2026-12-22", "parents": []},
+  {"id": "g1-cycle-low60", "control": true, "split": "cycle", "target": "low60", "share": {"bull": 0.3539, "bear": 0.314}, "born": "2026-12-22", "parents": []},
+  {"id": "g1-cycle-r252", "control": true, "split": "cycle", "target": "r252", "share": {"bull": 0.4541, "bear": 0.6416}, "born": "2026-12-22", "parents": []},
+  {"id": "g1-vol-low60", "control": true, "split": "vol", "target": "low60", "share": {"quiet": 0.2986, "rough": 0.4228}, "born": "2026-12-22", "parents": []},
+  {"id": "g1-vol-r252", "control": true, "split": "vol", "target": "r252", "share": {"quiet": 0.4269, "rough": 0.6279}, "born": "2026-12-22", "parents": []},
+  {"id": "g1-trend_vol-low60", "control": true, "split": "trend_vol", "target": "low60", "share": {"up_quiet": 0.2924, "up_rough": 0.471, "down_rough": 0.4328}, "born": "2026-12-22", "parents": []},
+  {"id": "g1-trend_vol-r252", "control": true, "split": "trend_vol", "target": "r252", "share": {"up_quiet": 0.4195, "up_rough": 0.5059, "down_rough": 0.6701}, "born": "2026-12-22", "parents": []},
+  {"id": "g1-stress-low60", "control": true, "split": "stress", "target": "low60", "share": {"calm": 0.3567, "tense": 0.3256}, "born": "2026-12-22", "parents": []},
+  {"id": "g1-stress-r252", "control": true, "split": "stress", "target": "r252", "share": {"calm": 0.4808, "tense": 0.556}, "born": "2026-12-22", "parents": []},
+  {"id": "e1-ride", "control": true, "eye": "ride", "born": "2026-12-22", "parents": []},
+  {"id": "e1-dip", "control": true, "eye": "dip", "born": "2026-12-22", "parents": []},
+  {"id": "e1-turn", "control": true, "eye": "turn", "born": "2026-12-22", "parents": []},
+  {"id": "e1-calm", "control": true, "eye": "calm", "born": "2026-12-22", "parents": []},
+  {"id": "e1-grow", "eye": "grow", "born": "2026-12-22", "parents": []},
+  {"id": "e1-margin", "eye": "margin", "born": "2026-12-22", "parents": []},
+  {"id": "e1-cheap", "eye": "cheap", "born": "2026-12-22", "parents": []},
+  {"id": "e1-spread", "control": true, "eye": "spread", "split": "stress", "target": "low60", "share": {"calm": 0.3567, "tense": 0.3256}, "born": "2026-12-22", "parents": ["g1-stress-low60"]}
  ]
 }

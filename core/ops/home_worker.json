@@ -8,13 +8,13 @@
  "bash": true,
  "node": "v26.13.1",
  "codex": "codex-cli 0.169.0",
- "agy": "1.6.1",
+ "agy": "1.6.4",
  "gemini": "0.71.1",
  "grok": null,
- "claude": "2.1.353 (Claude Code)",
+ "claude": "2.1.356 (Claude Code)",
  "wsl": true,
  "wrangler": null,
  "deploy_keys": "있음",
  "codex_login": true,
- "date": "2026-12-22"
+ "date": "2026-12-25"
 }

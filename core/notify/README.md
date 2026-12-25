@@ -4,6 +4,7 @@
 
 - 텔레그램은 **시킨 일이 끝났을 때·막혔을 때만**(선생님 11/30). 예약 소식·정기 보고는 보내지 않는다.
 - 키·보유 종목·개인 정보는 쓰지 않는다. 3,800자 넘으면 자른다.
+- **밤 10시~새벽 5시(KST)는 급한 것만**(12/1 석스님): 급한 글은 첫 세 줄 안에 `급함: 즉시` 한 줄(보낼 때는 뺌)을 쓴다 — 정말 급한 막힘·바로 움직여야 하는 알림만. 행동 알림인 '주문표' 파일은 표시 없이도 보낸다. 나머지는 05:00 뒤 회차가 보낸다.
 - 12/1 고침(O-hq-12월2일준비 ⑩): 11/30~12/1 아무것도 안 간 까닭은 감시 경로가 폴더 이름이라 실행기가 변화를 못 본 것 — `runner.py` tree_sig가 폴더 이름도 받게 고쳤다. 예비 길 `core/runner/kick/notify-relay.txt`. 09:43 아침발행 글은 8시간 늦어 보내지 않음으로 적어 둠(sent.json).
 - `morning_brief.py`: 준비표·신선도·교차 확인을 한 통으로(once 작업 morning-brief-1202, 12/2 07:20).
 - **12/1 17:20 시험 결과 — 길은 열렸고 마지막 한 칸이 막힘**: 중계 작업은 돌지만 `seoks-notify`가 봇 토큰 파일 `/home/seoks-agent/.claude/channels/telegram/.env`를 실행기 사용자(seoks, uid 995)로 못 읽음(PermissionError, rc=1). 서버에서 한 번만: `sudo setfacl -m u:seoks:x /home/seoks-agent /home/seoks-agent/.claude /home/seoks-agent/.claude/channels /home/seoks-agent/.claude/channels/telegram && sudo setfacl -m u:seoks:r /home/seoks-agent/.claude/channels/telegram/.env` (선생님 Lightsail 터미널, 또는 서버 텔레그램 봇에게 sudo 없이 같은 setfacl을 자기 파일에). 그 뒤 `out/`에 시험 한 장. 그 전까지 07:20 아침 요약은 `morning_brief.py --fallback`이 hq 편지(급함: 즉시)로 앱 알림 길에 맡긴다.
@@ -39,3 +40,12 @@
 - 바로: 작업실 지시 흐름(`core/workroom/track.py`, 서버 자료 폴더 radar-data까지)의 **새 빨간 표시** — 지시했는데 30분 넘게 시작 없음·시한 넘김·끝났다는데 결과물 없음·못 함(5건 넘게 한꺼번이면 한 줄로 묶음) / **서버·집 PC가 Actions 대신 배포**(seoks.app/deploy-stamp.json `by`) / 허브 hq 편지 중 **배포 늦음·멈춤**(제목 한 줄).
 - 30분 묶음: 빨간 표시 **풀림**, **석스님 지시·관리실 일이 결과와 함께 끝남**, **Actions 배포 끝**.
 - 처음 켤 때는 지금 것을 본 것으로 적고 요약 한 줄만. 보낸 표시는 서버 `state/union_relay.json`의 `w` 칸, 상태는 seoks-ledger `command/union/relay_status.json`의 `watch` 칸. 시험 `python3 core/notify/union_watch.py selftest`.
+
+### 글은 석스님이 알아보시게 — `plain_say.py` (12/24)
+석스님 12/24 05:58 "ai들끼리의 말이 내가 이해하기 어려운데.. 이거 나보라고 만든 거잖아? 그럼 조금 더 친절하고 구체적으로 뭘 하는지 얘기하게 만들어줘".
+- union-relay가 보내는 소식은 모두 이 파일을 거친다. `union_watch.plan()`은 글이 아니라 소식(사전)을 넘기고, AI들이 장부에 쓴 줄도 그대로 올리지 않는다.
+- 일감 원문과 결과 글까지 읽어 Claude(work 등급, 예산판 misc 칸, 하루 30번까지)가 '누가, 무슨 일을, 왜, 어떻게 됐는지, 석스님이 하실 일'로 풀어 쓴다. 지시문은 `SYSTEM`, 이름표는 `WHO`.
+- 재료에 없는 숫자, 파일 이름, 내부 용어(`JARGON`), 어색한 말이 있으면 한 번 고쳐 쓰게 하고, 그래도 걸리거나 AI가 안 되면 정해진 틀(`fallback`)로 보낸다.
+- 제미나이 구독(agy)은 쓰지 않는다. 메모리를 300MB 써서 서버의 큰 자리 차례를 기다려야 하고, 같은 작업이 보내는 승인 질문까지 늦어진다.
+- 새 소식 갈래를 더할 때는 글을 직접 쓰지 말고 소식 사전을 만들고 `fallback`에 틀을 더한다. 석스님이 못 알아들으신 말은 `JARGON`과 `SYSTEM`의 쉬운 말 줄에 더한다.
+- 상태: 장부 `command/union/relay_status.json`의 `say` 칸(ai·틀 수, 마지막으로 걸린 이유). 시험 `python3 core/notify/plain_say.py selftest`, 실제 글로 시험은 서버 작업 `union-plain-try`(장부 `command/union/plain_try_in.json` → `plain_try_out.json`, 텔레그램에는 안 보냄).

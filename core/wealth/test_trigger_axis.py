@@ -86,8 +86,9 @@ def ledger(tmp, trs):
     L = os.path.join(tmp, 'L')
     os.makedirs(os.path.join(L, 'wealth', 'db', 'daily'), exist_ok=True)
     with open(os.path.join(L, 'wealth', 'db', 'daily', '2026-12-17.json'), 'w') as f:
-        json.dump({'accounts': {'a2': {'holdings': [{'ticker': '390390', 'value': 30}, {'ticker': 'ZZZ', 'value': 70}]},
-                                'a5': {'holdings': [{'ticker': '381180', 'value': 10}, {'ticker': 'ZZZ', 'value': 90}]}}}, f)
+        h = lambda t, v: {'ticker': t, 'value': v, 'px_date': '2026-12-17'}   # noqa: E731  종가 날짜 없는 줄은 이제 모름(다10)
+        json.dump({'accounts': {'a2': {'holdings': [h('390390', 30), h('ZZZ', 70)]},
+                                'a5': {'holdings': [h('381180', 10), h('ZZZ', 90)]}}}, f)
     with open(os.path.join(L, 'wealth', 'triggers.json'), 'w') as f:
         json.dump({'triggers': trs}, f)
     return L
@@ -128,6 +129,72 @@ def t_blank(tmp):
     put('2026-12-18', row('390390', 4, 10), row('ZZZ', 6, 10, px_date='2026-12-11'), row('OLD', 0, None))
     fw, b = l8()
     ok(fw['family'] == 40.0 and not b, '연휴로 며칠 묵은 종가·다 판 종목(수량 0)은 그대로')
+    # 12/22 다10 두 번째(아스트라·dot) — 종가 날짜 0~14일만, 규칙 없음보다 막음이 먼저, 깨진 값에 멈추지 않음
+    D18 = dt.date(2026, 12, 18)
+    for back, want in ((0, False), (14, False), (15, True), (-1, True)):
+        put('2026-12-18', row('390390', 4, 10), row('ZZZ', 6, 10, px_date=(D18 - dt.timedelta(days=back)).isoformat()))
+        ok(bool(l8()[1]) == want, f'종가가 {back}일 앞 → 막음 {want}')
+    for pd in (None, '', '12/17', 'x'):
+        put('2026-12-18', row('390390', 4, 10), row('ZZZ', 6, 10, px_date=pd))
+        ok(l8()[1], f'종가 날짜 {pd!r} → 사자 막음')
+    for q in (-4, float('nan'), 'x'):
+        put('2026-12-18', row('390390', 4, 10), dict(row('ZZZ', 6, 10), qty=q))
+        ok(l8()[1], f'지금 수량 {q!r} → 사자 막음')
+    for q in ('0', float('nan'), -4, 'x', None):   # 앞 장 수량이 이상하면 그 장은 건너뛰고(멈추지 않음) 메울 값 없음
+        put('2026-12-17', dict(row('390390', 4, 10), qty=q), row('ZZZ', 6, 10))
+        put('2026-12-18', row('390390', 8, None), row('ZZZ', 6, 10))
+        fw, b = l8()
+        ok(fw['family'] is None and b, f'앞 장 수량 {q!r} → 이월 안 함·막음 ({fw})')
+    put('2026-12-17', dict(row('390390', 4, 10), cur='USD'), row('ZZZ', 6, 10))
+    put('2026-12-18', dict(row('390390', 8, None), cur='KRW'), row('ZZZ', 6, 10))
+    ok(A.family_weights(L)['family'] is None, '통화가 다른 앞 장 값은 이월 안 함')
+    for cash in ({'KRW': 'x'}, {'KRW': float('nan')}, {'KRW': -1000}):
+        with open(os.path.join(D, '2026-12-18.json'), 'w') as f:
+            json.dump({'accounts': {'a5': {'holdings': [row('390390', 4, 10), row('ZZZ', 6, 10)], 'cash': cash}}}, f)
+        ok(l8()[1], f'현금 {cash} → 멈추지 않고 막음')
+    for raw in ([1], {'accounts': [1]}, {'accounts': {'a5': [1]}}, {'accounts': {'a5': {'holdings': {'x': 1}}}}, {'accounts': {'a5': {'holdings': [1, row('ZZZ', 6, 10)]}}}):
+        with open(os.path.join(D, '2026-12-18.json'), 'w') as f:
+            json.dump(raw, f)
+        ok(l8()[1], f'장부 모양 깨짐 {str(raw)[:30]} → 멈추지 않고 막음')
+    # 12/22 다10 세 번째(아스트라) — 기본값({}·[]·0)을 넣기 전에 자료형부터. 깨진 칸이 정상 빈칸으로 바뀌지 않게
+    good = [row('390390', 4, 10), row('ZZZ', 6, 10)]
+    buy2 = T('b2', 'a2', 'buy', {'type': 'price_below', 'value': 120}, funding='new_cash', regime='bottom')
+
+    def both(a5, want, what):   # a2는 멀쩡, a5만 바꿈 → (a2 사자 막음 여부, unsure)
+        with open(os.path.join(D, '2026-12-18.json'), 'w') as f:
+            json.dump({'accounts': {'a2': {'holdings': good, 'cash': {}}, 'a5': a5}}, f)
+        fw = A.family_weights(L)
+        got = bool([x for x in A.lint([buy2], REF, fw)[0] if x.startswith('L8')])
+        ok(got == want and (fw['unsure'] == ['a5']) == want, f'{what} → 다른 느린 계좌 사자 막음 {want} ({fw})')
+    for raw in ({'accounts': []}, {'accounts': None}, {'date': '2026-12-18'}):
+        with open(os.path.join(D, '2026-12-18.json'), 'w') as f:
+            json.dump(raw, f)
+        ok(l8()[1] and A.family_weights(L)['unsure'] == ['?'], f'accounts 칸이 dict가 아님 {raw} → 막음(전에는 경고)')
+    for h in ({}, None):
+        both({'holdings': h, 'cash': {}}, True, f'holdings {h!r}')
+    both({'cash': {}}, True, 'holdings 칸 없음')
+    for c in (None, [1], 'x', {'KRW': None}, {'KRW': False}, {'KRW': ''}):
+        both({'holdings': good, 'cash': c}, True, f'현금 {c!r}')
+    both({'holdings': good, 'cash': {'KRW': -100}}, True, '보유 100과 현금 -100이 딱 상쇄(순평가액 0)')
+    for a5, what in (({'holdings': [], 'cash': {}}, '정말 빈 계좌'), ({'holdings': [], 'cash': {'KRW': 0}}, '빈 계좌·현금 0원'),
+                     ({'holdings': [row('OLD', 0, None)], 'cash': {'KRW': 0}}, '다 판 계좌'), ({'holdings': good, 'cash': {'KRW': 0}}, '현금 0원'),
+                     ({'holdings': good}, '현금 칸 없음'), ({'holdings': [], 'cash': {'KRW': 500}}, '현금만')):
+        both(a5, False, what)   # 정상 입력은 새로 막히지 않음
+    with open(os.path.join(D, '2026-12-17.json'), 'w') as f:
+        json.dump([1], f)   # 이월을 찾는 앞 장이 깨짐
+    put('2026-12-18', row('390390', 8, None), row('ZZZ', 6, 10))
+    ok(l8()[1], '앞 장이 깨져도 멈추지 않고 막음')
+    os.remove(os.path.join(L, 'wealth', 'axis_rules.json'))   # 규칙 없음 + 시세 빔이 함께 → 경고가 아니라 막음
+    fw = A.family_weights(L)
+    b, w = A.lint([buy], REF, fw)
+    ok(any(x.startswith('L8') for x in b) and not any(x.startswith('L8') for x in w), f'규칙 없음+시세 빔 → 막음 ({b} {w})')
+    with open(os.path.join(D, '2026-12-18.json'), 'w') as f:   # 느린 계좌가 모두 빠짐
+        json.dump({'accounts': {'a2': {'holdings': [row('N1', 1, None)]}, 'a5': {'holdings': [row('N2', 1, None)]}}}, f)
+    fw = A.family_weights(L)
+    ok(fw['family'] is None and fw['unsure'] == ['a2', 'a5'] and [x for x in A.lint([buy], REF, fw)[0] if x.startswith('L8')], '느린 계좌 모두 빠짐·규칙 없음 → 막음')
+    put('2026-12-18', row('390390', 4, 10), row('ZZZ', 6, 10))
+    b, w = A.lint([buy], REF, A.family_weights(L))
+    ok(not any(x.startswith('L8') for x in b) and any(x.startswith('L8') for x in w), '규칙만 없고 시세는 다 있음 → 예전대로 경고')
 
 
 def t_group(tmp):
@@ -249,6 +316,7 @@ def t_run(L, hub, now):
     q = {'px': {'SOXX': 150.0}, 'bars': {}, 'live': set(), 'ind': {}, 'eps': {}, 'px_date': {'SOXX': '2026-11-01'}}
     P = os.path.join(L, 'wealth', 'triggers.json')
     st = lambda: {x['id']: x for x in B.load(P, {})['triggers']}
+    fw0, TW.AX.family_now = TW.AX.family_now, lambda *a, **k: {'unsure': [], 'family': 10.0, 'acct': {'a7': 10.0}, 'value': {'a7': 1}, 'band_hi': 90.0, 'acct_cap': 90.0, 'band_lo': 0.0}
     TW.run(L, hub, '', t=now, q=dict(q))
     ok('rearm_hit' not in st()['h1'], '묵은 시세로는 다시 볼 조건을 찍지 않음')
     with open(P, encoding='utf-8') as f:
@@ -260,6 +328,33 @@ def t_run(L, hub, now):
     r = TW.run(L, hub, '', t=now, q=dict(q, px_date={'SOXX': '2026-12-17'}))
     s = st()
     ok(s['t1']['state'] == '발동' and s['b1']['state'] == '보류', f"논리 깨짐 발동 · 어제 사자는 보류 ({s['t1']['state']}·{s['b1']['state']})")
+    TW.AX.family_now = fw0
+    b1 = {**s['b1'], 'state': '대기'}
+    import tempfile, datetime as dt_
+    d_ = tempfile.mkdtemp(); db = os.path.join(d_, 'wealth', 'db'); os.makedirs(os.path.join(db, 'daily'))
+    core = sorted(A.AXES['semi']['core'])[0]
+    put = lambda p, o: json.dump(o, open(os.path.join(db, p), 'w'))
+    td = dt_.datetime.now(dt_.timezone(dt_.timedelta(hours=9))).date().isoformat()
+    row = lambda k, q, **z: {'ticker': k, 'qty': q, 'cur': 'KRW', **({'px_date': td} if 'value' in z else {}), **z}   # 실제 하루 한 장처럼 값이 있으면 종가 날짜도
+    put(f'daily/{td}.json', {'accounts': {'a2': {'holdings': [row(core, 1, value=100.0), row('ZZZ', 9, value=900.0)]}, 'a3': {'holdings': [row('ZZZ', 1, value=100.0)]}}})
+    H_ = {'a2': {'holdings': [row(core, 1), row('ZZZ', 9)], 'cash': {}}, 'a3': {'holdings': [row('ZZZ', 1), row(core, 9)], 'cash': {}}}
+    put('holdings.json', {'accounts': H_})
+    fn = A.family_now(d_)
+    ok(abs(fn['family'] - 50.0) < 1e-9 and not fn['unsure'], f'아침 표 뒤에 산 것까지 넣어 셈 {fn}')
+    dj = B.load(os.path.join(db, 'daily', f'{td}.json'), {})
+    bad = json.loads(json.dumps(dj))
+    for a_ in bad['accounts'].values():
+        for r_ in a_['holdings']:
+            r_.pop('px_date')
+    put(f'daily/{td}.json', bad)
+    ok(A.family_now(d_)['unsure'], '종가 날짜가 없으면 지금 수량으로 셀 때도 모름')
+    put(f'daily/{td}.json', dj)
+    put('holdings.json', {'accounts': {**H_, 'a3': {'holdings': [row('NEW', 1)], 'cash': {}}}})
+    ok(A.family_now(d_)['unsure'] == ['a3'], '값 모르는 종목이면 모름')
+    put('holdings.json', {'accounts': {**H_, 'a3': {'holdings': [{**row('ZZZ', 1), 'cur': 'USD'}], 'cash': {}}}})
+    ok(A.family_now(d_)['unsure'] == ['a3'], '원화가 아니면 모름')
+    good = {'unsure': [], 'family': 10.0, 'acct': {'a7': 10.0}, 'value': {'a7': 1}, **{k: 90.0 for k in A.RULE_KEYS}}
+    ok(A.band_gate(b1, good) == '' and '확인 못 함' in A.band_gate(b1, None) and '확인 못 함' in A.band_gate(b1, {**good, 'unsure': ['a7']}) and '넘어' in A.band_gate(b1, {**good, 'family': 95.0}) and A.band_gate({**b1, 'side': 'sell', 'axis_dir': -1}, None) == '', '울릴 때도 가족 띠 문 — 모르면 막음, 팔기는 상관없음')
     ok(not r['repeat'] and len(r['fired']) == 1, f'보류로 바뀐 사자의 다시 알림은 나가지 않음 ({r})')
     ok(s['h1'].get('rearm_hit') and any('보류재검토' in f for f in os.listdir(os.path.join(hub, 'core', 'b', 'inbox'))), '신선한 시세면 다시 볼 조건 → 일감')
 

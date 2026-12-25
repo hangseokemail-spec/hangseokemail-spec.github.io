@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex"><title>브리프 차트 미리보기 — 지금과 타점 차트</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
+<style>
+:root{--ink:#14232e;--soft:#5b6b75;--line:#dfe5e8;--bg:#fff;--up:#c62f2f;--down:#2456c8;--paper:#eef2f3;color-scheme:light}
+body{margin:0;background:var(--paper);font-family:Pretendard,system-ui,sans-serif;color:var(--ink);word-break:keep-all}
+main{max-width:1366px;margin:0 auto;padding:20px 24px 40px}
+h1{font-size:26px;margin:0 0 6px}p.s{margin:0 0 18px;color:var(--soft);font-size:15px;line-height:1.6}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+.card{background:#fff;border-radius:16px;padding:16px 18px;display:flex;flex-direction:column;min-width:0}
+.card h2{font-size:18px;margin:0 0 4px}.card .n{font-size:14px;color:var(--soft);margin:0 0 10px;line-height:1.55}
+.card img{width:100%;border-radius:10px;border:1px solid var(--line)}
+.ck{height:430px}.big .ck{height:720px}.big{margin-top:18px}
+ul{margin:8px 0 0;padding-left:20px;font-size:15px;line-height:1.7}
+@media(max-width:900px){.row{grid-template-columns:1fr}}
+</style></head><body><main>
+<h1>브리프 Front 차트 — 지금과 타점 차트 나란히</h1>
+<p class="s">제11호(12/22, 미국 12/21 종가까지) 자료로 그렸습니다. 오른쪽은 타점 앱의 차트 부품(ta/chart.js)을 그대로 끼운 것이고, 자료는 S&amp;P 500을 따르는 SPY 일봉을 12/21까지로 잘랐습니다. 차트를 누르면 크게 열립니다.</p>
+<div class="row">
+ <section class="card"><h2>지금 — 브리프 Front 차트</h2><p class="n">S&amp;P 500 지수 종가 선 하나에, 답이 바뀌는 두 선(7,495·7,217)과 다가오는 일정 다섯 칸.</p><img src="front-now.png" alt="지금 브리프 Front 차트"></section>
+ <section class="card"><h2>새 안 — 타점 차트(작게)</h2><p class="n">봉(시가·고가·저가·종가), 이동평균선, 거래량. 십자선·확대·기간 바꾸기가 됩니다.</p><div class="ck" id="mini"></div></section>
+</div>
+<section class="card big"><h2>새 안 — 눌러서 크게 연 모습</h2><p class="n">타점 앱과 같은 보조지표(볼린저밴드·일목·슈퍼트렌드 등)를 켜고 끌 수 있습니다.</p><div class="ck" id="full"></div></section>
+<section class="card big"><h2>끼우는 길과 걸리는 점</h2><ul>
+<li>타점 차트는 SPY(ETF) 값이라, 지금 차트의 지수 선(7,495·7,217)과 일정 칸을 그대로 얹을 수 없습니다. 차트 부품에 '가로선 얹기' 하나를 더하면 같은 비율로 SPY 값에 옮겨 그릴 수 있습니다.</li>
+<li>지난 호를 열면 그 판 날짜까지만 잘라 그리므로 그날의 차트로 남습니다(이 미리보기처럼).</li>
+<li>색은 브리프 색(빨강 오름·파랑 내림, 진한 남색 글)을 따르게 맞췄습니다.</li></ul></section>
+</main>
+<script src="/ta/chart.js"></script>
+<script>
+(async () => {
+  const cut = (j, d) => { const c = j.chart, n = c.t.filter(x => x <= d).length, o = {}; for (const k of Object.keys(c)) o[k] = Array.isArray(c[k]) && c[k].length === c.t.length ? c[k].slice(0, n) : c[k]; return {...j, chart: o}; };
+  const j = cut(await (await fetch('/ta/data/t/SPY.json', {cache: 'no-store'})).json(), '2026-12-21');
+  j.subject = {...j.subject, name: 'S&P 500 (SPY)'};
+  seoksChart(document.getElementById('mini'), j, {size: 'mini', spy: j.chart});
+  seoksChart(document.getElementById('full'), j, {size: 'full', spy: j.chart});
+})();
+</script></body></html>

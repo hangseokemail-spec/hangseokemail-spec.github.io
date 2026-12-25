@@ -24,7 +24,7 @@ import urllib.parse
 import urllib.request
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from macro_us import week_prev  # noqa: E402  1주 전 보고 고르기(주 2회 COT, 12/22)
+from macro_us import COT_3Y, cot_weeks, week_prev  # noqa: E402  1주 전 보고 고르기·3년 위치 주마다 한 표본(주 2회 COT, 12/22)
 
 UA = "Mozilla/5.0 (seoks macro_cmdty)"
 SYMS = [
@@ -222,9 +222,9 @@ def main():
             rows = cot(code)
             vals = [y for _, y in rows]
             i = len(vals) - 1
-            wp = week_prev(rows)
+            wp, wv = week_prev(rows), cot_weeks(rows) if COT_3Y == "v2" else None   # v2 셈은 v2일 때만 — v1(1/21까지 공식) 카드가 안 쓰는 계산의 예외로 멈추지 않게(12/22 다8 세 번째)
             cotd[key] = {"name": name, "date": rows[i][0], "mm_net_pct_oi": vals[i],
-                         "pct_3y": pct_rank(vals, i, win=sum(d > (dt.date.fromisoformat(rows[i][0]) - dt.timedelta(days=1096)).isoformat() for d, _ in rows), minw=52),   # 12/22 — 주 2회 공개라 줄 수가 아니라 날짜로 3년
+                         "pct_3y": pct_rank(wv, len(wv) - 1, win=len(wv), minw=52) if COT_3Y == "v2" else pct_rank(vals, i, win=sum(d > (dt.date.fromisoformat(rows[i][0]) - dt.timedelta(days=1096)).isoformat() for d, _ in rows), minw=52),   # 12/22 — 달력 3년, 주마다 마지막 보고 하나(주 2회 공개 구간이 두 배로 세어지지 않게)
                          "chg_1w": round(vals[i] - wp[1], 2) if wp else None, "chg_from": wp[0] if wp else None,
                          "hist": [[d, y] for d, y in rows if d >= HIST_FROM]}
         except Exception as e:  # noqa: BLE001
@@ -244,7 +244,8 @@ def main():
         "about": "원자재 매크로(표시·후보 시험용, 점수 밖) — O-hq-핵심매크로-원자재. 원천 야후 일봉·CFTC 분해 보고서(관리 자금). "
                  "pos_3y = 최근 756영업일 수준 백분위, COT pct_3y = 최근 156주. 후보 M14~M16 부호 −(오를수록 위험 쪽). "
                  "금·은·천연가스·브렌트·DBA·BDRY·금/은·브렌트−WTI·COT는 표시 전용.",
-        "updated": now.strftime("%Y-%m-%d %H:%M KST"),
+        # 12/25: 하나도 못 받으면 옛 값에 새 시각을 붙이지 않는다 — 해 본 시각은 status.at
+        "updated": now.strftime("%Y-%m-%d %H:%M KST") if board or cotd else old.get("updated"),
         "board": board or old.get("board", {}),
         "derived": derived or old.get("derived", {}),
         "candidates": cand or old.get("candidates", {}),

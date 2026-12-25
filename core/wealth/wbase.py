@@ -30,6 +30,14 @@ def load(p, default=None):
         return default
 
 
+def px_tail(t, last):
+    """stock/data/px가 아직 못 받은 새 종가를 공동 시세 풀 값으로 잇는 꼬리 {날짜: 마지막 종가 대비 배수}. 추천 포트 아침 판단(ports_daily.py)이
+    환경 변수 PX_TAIL에 파일을 줄 때만 쓴다 — Stock 종가 파일은 07:40쯤, 풀은 07:10쯤 차서 08:30 브리프에 맞추려면 풀을 먼저 읽어야 한다(12/25)."""
+    p = os.environ.get('PX_TAIL')
+    x = ((load(p, {}) if p else {}) or {}).get(t) or {}
+    return dict(sorted((d, float(m)) for d, m in (x.get('mult') or {}).items() if d > last)) if x.get('last') == last else {}
+
+
 def write(p, obj, mode=0o660):
     os.makedirs(os.path.dirname(p) or '.', exist_ok=True)
     tmp = p + '.tmp'
@@ -181,6 +189,11 @@ def opaque_id():
     return os.urandom(6).hex()
 
 
+def body_sig(rec):
+    """휴대폰에 나갈 글의 지문 — 적을 때 글과 보낼 때 글이 한 글자라도 다르면 alert_gate.passed가 막음(12/23 아스트라)."""
+    return alert_id('body', json.dumps([rec.get(k) for k in ('title', 'push', 'tg', 'do')], ensure_ascii=False), '')
+
+
 def queue_alert(L, rec):
     """알림 한 줄을 장부 wealth/alerts.jsonl에 쌓는다(보내기는 push.py). 같은 id가 이미 있으면 안 쌓음 → False."""
     p = os.path.join(L, 'wealth', 'alerts.jsonl')
@@ -188,6 +201,8 @@ def queue_alert(L, rec):
     if rid and any(a.get('id') == rid for a in read_jsonl(p)):
         return False
     rec.setdefault('at', stamp())
+    if rec.get('kind') == 'trigger':
+        rec['body'] = body_sig(rec)
     append_jsonl(p, rec)
     return True
 
@@ -253,6 +268,15 @@ def hq_action_letter(hub, ids, why, t=None):
     with open(p, 'w', encoding='utf-8') as f:
         f.write(body)
     return p
+
+
+def sent_local(data):
+    """서버 자료 폴더의 발송 일지 {id: {at, done}} — 장부 올리기가 실패해 보낸 기록이 되돌아가도 남는다(12/22 페이블). 없으면 {}, 있는데 못 읽으면 None."""
+    p = os.path.join(data, 'wealth', 'push', 'sent_local.json') if data else ''
+    if not p or not os.path.exists(p):
+        return {}
+    j = load(p, None)
+    return {k: v for k, v in j.items() if isinstance(v, dict)} if isinstance(j, dict) else None
 
 
 def sent_log(L, t=None):
@@ -324,6 +348,6 @@ def acked(x, ack):
     """이 울림을 봤다고 눌렀나 — 처음 알림·다시 알림 어느 쪽에 눌러도. 트리거 이름으로 누른 것은 이번에 울린 뒤에 누른 것만(지난 울림의 '봤음'이 새 울림을 막지 않게)."""
     tid = str(x.get('id'))
     since = str(x.get('fired_ts') or x.get('fired_at') or '')
-    if x.get('acked') or str(x.get('fire_id')) in ack or any(str(v) in ack for v in (x.get('repeated') or {}).values()):
+    if x.get('acked') or f"{x.get('fire_id')}:{tid}" in ack or str(x.get('fire_id')) in ack or any(str(v) in ack for v in (x['repeated'] if isinstance(x.get('repeated'), dict) else {}).values()):
         return True
     return any(k in ack and not (ack[k] and since and ack[k][:19 if x.get('fired_ts') else 16] < since[:19 if x.get('fired_ts') else 16]) for k in (tid, alert_id('trigger', tid, 'fire')))

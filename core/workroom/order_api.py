@@ -622,7 +622,7 @@ def _commit_beats(nowt):
         t = datetime.fromtimestamp(int(f[0]), KST)
         mm = re.search(r'Co-Authored-By:\s*Claude\s+(\w+)\s+([\d.]+)', f[2])
         rows.append({'who': who, 'step': 'doing', 'state': 'work', 'task': subj[:80], 'project': proj, 'sid': sid, 'model': _model(' '.join(mm.groups())) if mm else '',
-                     'at': t.isoformat(timespec='seconds'), 'ttl_h': 25 / 60, 'auto': True, 'src': '커밋으로 본 일',
+                     'at': t.isoformat(timespec='seconds'), 'ttl_h': 25 / 60, 'auto': True, 'src': '커밋에서 확인한 일',
                      'kind': next((k for pat, k in BEAT_GUESS if re.search(pat, subj, re.I)), 'code')})
     # 12/19 석스님 "클로드 B 지금 열일하는데 왜 거실" — 계정 B 실행기는 Claude-Session 꼬리 없이 커밋한다.
     # '선점: b-<일감> (B 실행기…' = 그 일감을 잡음(90분 안, '선점 풀기'가 오면 끝), 'B 실행기: <일>' = 진행(25분). '회차: 잡을 일감 없음'은 쉼.
@@ -642,7 +642,7 @@ def _commit_beats(nowt):
         if len(f) < 2:
             continue
         subj, t = f[1].strip(), datetime.fromtimestamp(int(f[0]), KST)
-        m = re.match(r'^선점 풀기:\s*(b-[\w가-힣-]+)', subj)
+        m = re.match(r'^선점 풀기:\s*(b-[\w.가-힣-]+)', subj)
         if m:
             _BJOBS.setdefault(m.group(1), {'t': t})['done'] = True
             continue
@@ -653,7 +653,7 @@ def _commit_beats(nowt):
                     v['done'] = True
             _BDONE.add(m.group(1))
             continue
-        m = re.match(r'^선점:\s*(b-[\w가-힣-]+)\s*\(B 실행기', subj)
+        m = re.match(r'^선점:\s*(b-[\w.가-힣-]+)\s*\(B 실행기', subj)
         if m:
             v = _BJOBS.setdefault(m.group(1), {'t': t})
             v['t'] = max(v['t'], t)
@@ -675,7 +675,7 @@ def _commit_beats(nowt):
         brow = {'task': txt[:80], 'project': txt.split('—')[0].strip()[:40] or 'B 실행기', 't': _BLAST['t'], 'ttl': 25}
     if brow and not any(r['who'] == 'cb' for r in rows):
         rows.append({'who': 'cb', 'step': 'doing', 'state': 'work', 'task': brow['task'], 'project': brow['project'], 'sid': 'brunner', 'model': '',
-                     'at': brow['t'].isoformat(timespec='seconds'), 'ttl_h': brow['ttl'] / 60, 'auto': True, 'src': '계정 B 실행기 커밋으로 본 일',
+                     'at': brow['t'].isoformat(timespec='seconds'), 'ttl_h': brow['ttl'] / 60, 'auto': True, 'src': '계정 B 실행기 커밋에서 확인한 일',
                      'kind': next((k for pat, k in BEAT_GUESS if re.search(pat, brow['task'], re.I)), 'code')})
     _cm_cache.update(t=time.time(), rows=rows)
     return rows
@@ -1012,7 +1012,7 @@ def ask(L, body, ip=''):
     k = (ip or '-', 'ask' + now.strftime('%Y%m%d%H'))
     _hits[k] = _hits.get(k, 0) + 1
     if _hits[k] > 60:
-        raise Reject('한 시간에 너무 많이 물음')
+        raise Reject('한 시간에 질문을 너무 많이 보냄')
     who = str(body.get('who') or '').strip().lower()
     who = {'lead': 'ca', 'a': 'ca', 'b': 'cb', 'claude': 'ca'}.get(who, who)
     if who not in BEAT_IDS:
@@ -1101,20 +1101,21 @@ def push_send(L, payload):
     if not (pv and pb):
         return 0
     p = _psubs(L)
-    S, keep, n = _load(p, []) or [], [], 0
-    for s in S:
-        c = W.send_one(s, payload, pv, pb, urgency='high', ttl=3 * 86400)
+    n, drop, fails = 0, set(), {}
+    for s in _load(p, []) or []:
+        ep, c = s.get('endpoint'), W.send_one(s, payload, pv, pb, urgency='high', ttl=3 * 86400)
         if c in (200, 201, 202):
             n += 1
-            s['fails'] = 0
+            fails[ep] = 0
         elif c in (404, 410):
-            continue
+            drop.add(ep)
         else:
-            s['fails'] = int(s.get('fails') or 0) + 1
-            if s['fails'] >= 5:
-                continue
-        keep.append(s)
-    if keep != S:
+            fails[ep] = int(s.get('fails') or 0) + 1
+            if fails[ep] >= 5:
+                drop.add(ep)
+    cur = _load(p, []) or []   # 보내는 사이 새로 켠 기기를 잃지 않게 다시 읽어 고친다
+    keep = [{**s, 'fails': fails.get(s.get('endpoint'), s.get('fails', 0))} for s in cur if s.get('endpoint') not in drop]
+    if keep != cur:
         _save(p, keep)
     return n
 
@@ -1168,6 +1169,8 @@ def answer(L, body):
     if not r:
         raise Reject('없는 번호')
     if r.get('state') == 'answered':
+        if r.get('relayed') is False:   # 앞서 답은 적었는데 전달이 실패한 것 — 다시 누르면 전달만 다시
+            _relay_answer(L, f, r)
         return {'ok': True, 'id': aid, 'state': 'answered', 'choice': r.get('choice'), 'again': True}
     ch = str(body.get('choice') or '').strip().upper()[:1]
     o = next((x for x in r.get('options') or [] if x['k'] == ch), None)
@@ -1176,16 +1179,26 @@ def answer(L, body):
         raise Reject('보기를 고르거나 한 줄 적어 주세요')
     now = datetime.now(KST)
     r.update({'state': 'answered', 'choice': o['k'] if o else '', 'choice_text': o['t'] if o else '', 'note': note,
-              'answered_at': now.isoformat(timespec='seconds')})
+              'answered_at': now.isoformat(timespec='seconds'), 'relayed': False})
     _save(f, r)
+    _relay_answer(L, f, r)
+    return {'ok': True, 'id': aid, 'state': 'answered', 'choice': r['choice']}
+
+
+def _relay_answer(L, f, r):
+    aid, note = r['id'], r.get('note') or ''
     try:   # 물은 세션이 끝났어도 반영되게 명령 길로도 — 지시서는 비공개 장부, 공개 허브에는 안 씀
-        pick = (o['k'] + '. ' + o['t']) if o else '직접 적음'
+        pick = (r['choice'] + '. ' + r['choice_text']) if r.get('choice') else '직접 적음'
         post(L, {'text': f"[승인실 답 {aid}] {r.get('who')}{('(세션 ' + r['sid'] + ')') if r.get('sid') else ''}가 물은 「{r['q']}」 → 석스님 선택: {pick}"
                          + (f" / 메모: {note}" if note else '') + (f" / 물은 곳: {r['thread']}" if r.get('thread') else '') + ' — 물은 곳에 이 답대로 반영할 것',
                  'project': r.get('project') or '', 'lead': 'lead'})
     except Reject:
-        pass
-    return {'ok': True, 'id': aid, 'state': 'answered', 'choice': r['choice']}
+        pass   # 글 모양 때문이면 다시 해도 같으니 넘김
+    except Exception as e:  # noqa: BLE001 — 저장 실패 등: relayed가 False로 남아 다시 누르면 전달됨
+        print('승인실 답 전달 실패', aid, type(e).__name__, e, flush=True)
+        raise Reject('답은 적었는데 전달이 안 됐어요 — 한 번 더 눌러 주세요')
+    r['relayed'] = True
+    _save(f, r)
 
 
 def handle(L, method, path, raw):
@@ -1209,7 +1222,7 @@ def handle(L, method, path, raw):
         try:
             body = json.loads(raw or '{}') or {}
         except ValueError:
-            return 400, {'ok': False, 'error': '보낸 모양이 틀림'}
+            return 400, {'ok': False, 'error': '보낸 형식이 틀림'}
         try:
             if p.endswith('/workroom/order'):
                 return 200, post(L, body)

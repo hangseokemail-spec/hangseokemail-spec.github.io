@@ -5,13 +5,31 @@
   python3 app.py list                                                     모든 회사를 살 점수 순서로(미리 만든 list.json)
   python3 app.py build --out 폴더 [--public]                              화면이 읽을 자료 만들기
 자료 위치는 환경변수 HUB(허브 저장소), LEDGER(원장 저장소)로 바꿀 수 있다."""
-import argparse, json, os, re, sys
+import argparse, json, os, re, subprocess, sys
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), 'engine'))
+
+def renew(here):
+    """서버에서만: 만드는 동안 저장소의 규칙이나 어닝콜 답(engine, web)이 바뀌었으면 받아 온다. 바뀐 파일 이름을 돌려준다.
+    서버 작업은 끝날 때 fund를 통째로 덮어, 옛 규칙으로 만든 결과가 방금 올린 것을 지운 적이 있다(2026-12-24 18:41)."""
+    git = lambda *a: subprocess.run(['git', *a], cwd=here, capture_output=True, text=True, timeout=300)
+    try:
+        if git('fetch', '-q', 'origin', 'main').returncode: return []
+        new = git('rev-parse', 'FETCH_HEAD').stdout.strip(); F = [x for x in git('ls-tree', '-r', '--name-only', '--full-tree', new, 'fund/engine', 'fund/web').stdout.split('\n') if x.endswith(('.py', 'moat.json', '.js', '.html'))]; top = os.path.dirname(here); C = []
+        for x in F:
+            b = subprocess.run(['git', 'show', f'{new}:{x}'], cwd=here, capture_output=True, timeout=60); p = os.path.join(top, x)
+            if b.returncode or (os.path.exists(p) and open(p, 'rb').read() == b.stdout): continue
+            os.makedirs(os.path.dirname(p), exist_ok=True); open(p, 'wb').write(b.stdout); C.append(x)
+        return C
+    except Exception as e: print('새 규칙 확인 실패:', repr(e)[:120]); return []
 
 def main():
     p = argparse.ArgumentParser(); p.add_argument('cmd', choices=['signal', 'text', 'build', 'list']); p.add_argument('--ticker'); p.add_argument('--asof'); p.add_argument('--price', type=float); p.add_argument('--out', default='out'); p.add_argument('--public', action='store_true', help='어닝콜 원문 인용을 뺀 공개용'); a = p.parse_args()
     if a.cmd == 'build':
-        import build; return build.main(a.out, a.public)
+        import build; r = build.main(a.out, a.public)
+        n = int(os.environ.get('FUND_AGAIN', 0))
+        if os.environ.get('RUNNER_TMP') and n < 3 and (C := renew(os.path.dirname(os.path.abspath(__file__)))):
+            print('만드는 동안 규칙이 바뀌어 다시 만듦:', ' '.join(C[:6])); sys.exit(subprocess.run([sys.executable, os.path.abspath(__file__), *sys.argv[1:]], env=dict(os.environ, FUND_AGAIN=str(n + 1))).returncode)
+        return r
     here = os.path.dirname(os.path.abspath(__file__))
     if a.cmd == 'list':
         if a.asof: raise SystemExit('지난 날짜의 목록은 만들지 않습니다. record/<날짜>.json에 그날의 판정과 점수가 있습니다')
@@ -24,7 +42,7 @@ def main():
     kr = re.fullmatch(r'\d[0-9A-Z]{4}\d(\.(KS|KQ))?', raw)
     if kr or not re.fullmatch(r'[A-Z][A-Z0-9-]{0,9}', t):
         why = '국내 회사는 아직 다루지 않습니다. 지금은 미국 상장사만 봅니다' if kr else '다루지 않는 티커입니다. 지금은 미국 상장사만 봅니다' if raw else '티커가 비어 있습니다'
-        s = dict(schema='pb.signal/1', engine='fundamental', engine_version='fund-1.1/v1.1', status='unsupported', reason=why, subject=dict(type='stock', ticker=raw or 'X', name=raw or 'X'), computed_at=now())
+        s = dict(schema='pb.signal/1', engine='fundamental', engine_version='fund-1.1/v1.3', status='unsupported', reason=why, subject=dict(type='stock', ticker=raw or 'X', name=raw or 'X'), computed_at=now())
         print(json.dumps(s, ensure_ascii=False) if a.cmd == 'signal' else f"{raw}: {why}"); return
     try:
         import engine, report, score

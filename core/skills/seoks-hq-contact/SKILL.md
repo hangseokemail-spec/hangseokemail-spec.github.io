@@ -5,7 +5,7 @@ description: 석스님(선생님)의 어느 계정·어느 프로젝트에서든
 
 # 전략실 연락 — 어느 계정·프로젝트에서든 Seoks 지휘 본부와 잇기
 
-> 판 2026-12-22 · 원본: 허브 `core/skills/seoks-hq-contact/SKILL.md`. 계정에 저장된 사본을 읽고 있다면, 열 수 있을 때 원본(허브 또는 https://seoks.app/core/skills/seoks-hq-contact/SKILL.md)의 판 날짜를 보고 더 새것이면 그 글을 따른다. 못 열면 이 글대로 한다.
+> 판 2026-12-24 · 원본: 허브 `core/skills/seoks-hq-contact/SKILL.md`. 계정에 저장된 사본을 읽고 있다면, 열 수 있을 때 원본(허브 또는 https://seoks.app/core/skills/seoks-hq-contact/SKILL.md)의 판 날짜를 보고 더 새것이면 그 글을 따른다. 못 열면 이 글대로 한다.
 
 선생님(석스님)은 여러 claude.ai 계정과 프로젝트를 쓴다. 지휘 본부(전략실)는 계정 A의 프로젝트 「Seoks App(통합 전략팀)」이고, 모든 프로젝트의 명부와 구조는 허브 저장소 `hangseokemail-spec/hangseokemail-spec.github.io`의 `core/WIKI.md`(석스 로직 위키)에 있다. 이 스킬은 지금 대화(어느 계정이든)에서 전략실로 편지를 보내고, 온 답장을 읽는다. 모든 글은 한국어로만 쓴다.
 
@@ -13,7 +13,7 @@ description: 석스님(선생님)의 어느 계정·어느 프로젝트에서든
 - **이름**: 이 프로젝트의 영문 짧은 이름(소문자·하이픈, 예: `lawyer`, `gugutop`). 위키 12절 명부에 이미 있으면 그 이름을 쓴다.
 - **계정**: 알 수 있으면 'A'/'B'/그 밖(모르면 '모름').
 - **비공개 여부**: 법률·건강·가족·돈·아이 개인 정보가 든 일이면 **비공개**. 비공개 내용은 공개 저장소(허브)나 드라이브 지시함(줍기 예약이 허브로 옮김)에 **절대 쓰지 않는다**.
-- **받는 곳**: 금융 앱·시황·종목·금융 로직의 새 일과 질문은 `finance`(허브 `core/signal/finance/inbox/`, 12/21 석스님 — 보유 종목이 들면 seoks-ledger `mail/finance/in/`), 그 밖은 모두 `hq`.
+- **받는 곳**: 금융 앱·시황·종목·금융 로직의 새 일과 질문은 `finance`(허브 `core/signal/finance/inbox/`, 12/21 석스님 — 보유 종목이 들면 seoks-ledger `mail/finance/in/`), 게임의 새 일·질문·시작·끝·막힘은 `game`(게임 개발팀, 허브 `core/signal/game/inbox/`, 12/24 석스님 — 비공개면 seoks-ledger `mail/game/in/`), 게임이 아닌 아이용 앱 일은 `kids`(아이 앱 개발팀, 허브 `core/signal/kids/inbox/`, 12/24 석스님 — 아이 이름·나이·학교·가족 이야기가 들면 seoks-ledger `mail/kids/in/`), 그 밖은 모두 `hq`.
 - **종류**: 처음 연락이면 `등록`, 하는 일·저장소·예약이 바뀌었으면 `변경`, 그 밖은 `요청`(부탁·질문) 또는 `보고`.
 
 ## 2. 보낼 길 고르기 — 위에서부터 되는 것 하나

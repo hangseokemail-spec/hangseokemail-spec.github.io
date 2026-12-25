@@ -1,5 +1,5 @@
 // seoks.app/api/ai/* → 레이더 API 서버(같은 서버)로 넘기는 Cloudflare Pages 함수 — 2026-12-17 AI 키는 서버 공용 키 하나(석스님 20:18·20:19).
-// POST /api/ai/claude {app, …messages} — 누구나 여는 앱(Stock·Picker·단골집)의 Claude 부르기. 서버가 앱·주소마다 하루 상한을 건다.
+// POST /api/ai/claude {app, …messages} — 누구나 여는 앱(Stock·Picker·단골집·바이오인포)의 Claude 부르기. 서버가 앱·주소마다 하루 상한을 건다.
 // 키·비밀번호는 여기 없음. 원본: 허브 core/radar/cf_functions — 배포기 core/tools/deploy_cf.py가 functions/로 실어 올림.
 const UPSTREAM = 'https://radar.3-34-169-45.sslip.io';
 const J = (code, obj) => new Response(JSON.stringify(obj), { status: code, headers: { 'content-type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store', 'X-Robots-Tag': 'noindex' } });

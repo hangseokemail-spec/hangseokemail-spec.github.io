@@ -62,7 +62,7 @@ export async function renderHeldVerdicts(box, rows) {
   const shown = showAll ? cards : cards.slice(0, LIMIT);
   const chip = ({ t, top }) => `<span class="sy-chip"><a href="${PICKER}#${encodeURIComponent(t)}" target="_blank" rel="noopener">${esc(t)} 판정 의뢰</a>${top ? ` · <a href="${coLink(t)}" target="_blank" rel="noopener">기업 분석</a>` : ''}</span>`;
   box.innerHTML = `<div class="section-title">내 종목 사요? 마요? <span class="cap">Seok's Picker 최신 판정 · ${esc(d.updated)}</span></div>
-    ${cards.length ? `<div class="acct-cards sy-cards">${shown.map(card).join('')}</div>` : '<p class="cap">가진 종목 중 판정이 나온 종목이 아직 없어요.</p>'}
+    ${cards.length ? `<div class="acct-cards sy-cards">${shown.map(card).join('')}</div>` : '<p class="cap">보유 종목 중 판정이 나온 종목이 아직 없어요.</p>'}
     ${cards.length > LIMIT ? `<button class="btn small ghost" type="button" id="syMore" style="margin-top:8px">${showAll ? '접기' : `모두 보기 (${cards.length})`}</button>` : ''}
     ${noVerdict.length ? `<p class="cap sy-rest">아직 판정 없음: ${noVerdict.map(chip).join(' ')}</p>` : ''}
     ${outside.length ? `<p class="cap sy-rest">판정 대상 밖(ETF·국내·Picker 목록에 없는 종목): ${outside.map((r) => esc(r.cur === 'USD' ? r.key : (r.name || r.key))).join(' · ')}</p>` : ''}`;

@@ -100,3 +100,42 @@
 {"at": "2026-12-20T15:21:27+09:00", "id": "t-radar-MUFG-FY2026Q4-qa-v1", "who": "gemchat", "route": "chat", "sec": 49389, "title": "실적 레이더 어닝콜 풀이 MUFG-FY2026Q4 질의응답", "chars": 4177}
 {"at": "2026-12-20T15:21:30+09:00", "id": "t-radar-NBIS-FY2026Q3-card-v1", "who": "gemchat", "route": "chat", "sec": 49387, "title": "실적 레이더 어닝콜 풀이 NBIS-FY2026Q3 카드", "chars": 7507}
 {"at": "2026-12-20T15:21:33+09:00", "id": "t-radar-NBIS-FY2026Q3-qa-v1", "who": "gemchat", "route": "chat", "sec": 49385, "title": "실적 레이더 어닝콜 풀이 NBIS-FY2026Q3 질의응답", "chars": 8997}
+{"at": "2026-12-22T17:12:33+09:00", "id": "20261222-ETF빈칸", "who": "gemchat", "route": "chat", "sec": 31055, "title": "RISE 2개·HANARO 2개 액티브 ETF의 바로 앞 한국 거래일 보유종목(PDF) 받기 — 브리프 ETF 판 이빠짐 막기", "chars": 11717}
+{"at": "2026-12-22T17:12:50+09:00", "id": "20261222-늦은지표", "who": "gemchat", "route": "chat", "sec": 31066, "title": "「수치 조사_gemini」 '일별 기록' 2026-12-22 줄 P~W 칸(미 국채 수익률·EFFR·하이일드 OAS) 채우기", "chars": 770}
+{"at": "2026-12-22T17:13:08+09:00", "id": "t-m-20261220-portv2-mood-sub", "who": "gemchat", "route": "chat", "sec": 28294, "title": "m-20261220-portv2-mood · 마감 2026-12-20 12:50 KST (뮤즈 대신)", "chars": 2334}
+{"at": "2026-12-23T04:26:56+09:00", "id": "20261222-ETF빈칸-거래소", "who": "gemchat", "route": "chat", "sec": 23643, "title": "RISE 2개·HANARO 2개 액티브 ETF의 바로 앞 한국 거래일 보유종목(PDF) 받기 — 브리프 ETF 판 이빠짐 막기", "chars": 10336}
+{"at": "2026-12-23T04:27:15+09:00", "id": "20261222-etf-첫화면", "who": "gemchat", "route": "chat", "sec": 21840, "title": "액티브 ETF 첫 화면 — \"오늘 무엇을 샀고 무엇을 팔았나\"가 바로 보이게 (교차: 두 곳에 같은 질문)", "chars": 1068}
+{"at": "2026-12-23T16:31:17+09:00", "id": "20261223-ETF빈칸", "who": "gemchat", "route": "chat", "sec": 28088, "title": "RISE 2개·HANARO 2개 액티브 ETF의 바로 앞 한국 거래일 보유종목(PDF) 받기 — 브리프 ETF 판 이빠짐 막기", "chars": 11761}
+{"at": "2026-12-23T16:31:36+09:00", "id": "20261223-늦은지표", "who": "gemchat", "route": "chat", "sec": 28099, "title": "「수치 조사_gemini」 '일별 기록' 2026-12-23 줄 P~W 칸(미 국채 수익률·EFFR·하이일드 OAS) 채우기", "chars": 1140}
+{"at": "2026-12-23T16:31:53+09:00", "id": "20261223-레이더-그림설계", "who": "gemchat", "route": "chat", "sec": 37987, "title": "실적 레이더 기업 화면 그림 설계 의견", "chars": 2603}
+{"at": "2026-12-23T16:32:10+09:00", "id": "t-radar-PSTG-FY2027Q3-card-v1", "who": "gemchat", "route": "chat", "sec": 5636, "title": "실적 레이더 어닝콜 풀이 PSTG-FY2027Q3 카드", "chars": 8027}
+{"at": "2026-12-23T16:32:27+09:00", "id": "t-radar-PSTG-FY2027Q3-qa-v1", "who": "gemchat", "route": "chat", "sec": 5649, "title": "실적 레이더 어닝콜 풀이 PSTG-FY2027Q3 질의응답", "chars": 9331}
+{"at": "2026-12-24T04:23:37+09:00", "id": "t-radar-ALNY-FY2026Q3-card-v1", "who": "gemchat", "route": "chat", "sec": 20880, "title": "실적 레이더 어닝콜 풀이 ALNY-FY2026Q3 카드", "chars": 6757}
+{"at": "2026-12-24T04:23:55+09:00", "id": "t-radar-ALNY-FY2026Q3-qa-v1", "who": "gemchat", "route": "chat", "sec": 20889, "title": "실적 레이더 어닝콜 풀이 ALNY-FY2026Q3 질의응답", "chars": 5664}
+{"at": "2026-12-24T04:24:10+09:00", "id": "t-radar-CGNX-FY2026Q3-card-v1", "who": "gemchat", "route": "chat", "sec": 20898, "title": "실적 레이더 어닝콜 풀이 CGNX-FY2026Q3 카드", "chars": 6586}
+{"at": "2026-12-24T04:24:28+09:00", "id": "t-radar-CGNX-FY2026Q3-qa-v1", "who": "gemchat", "route": "chat", "sec": 20923, "title": "실적 레이더 어닝콜 풀이 CGNX-FY2026Q3 질의응답", "chars": 7455}
+{"at": "2026-12-24T04:25:01+09:00", "id": "t-radar-HTFL-FY2026Q3-card-v1", "who": "gemchat", "route": "chat", "sec": 20947, "title": "실적 레이더 어닝콜 풀이 HTFL-FY2026Q3 카드", "chars": 6841}
+{"at": "2026-12-24T04:25:30+09:00", "id": "t-radar-HTFL-FY2026Q3-qa-v1", "who": "gemchat", "route": "chat", "sec": 20968, "title": "실적 레이더 어닝콜 풀이 HTFL-FY2026Q3 질의응답", "chars": 5432}
+{"at": "2026-12-24T04:25:55+09:00", "id": "t-radar-NTRA-FY2026Q3-card-v1", "who": "gemchat", "route": "chat", "sec": 20984, "title": "실적 레이더 어닝콜 풀이 NTRA-FY2026Q3 카드", "chars": 6022}
+{"at": "2026-12-24T04:26:15+09:00", "id": "t-radar-NTRA-FY2026Q3-qa-v1", "who": "gemchat", "route": "chat", "sec": 20999, "title": "실적 레이더 어닝콜 풀이 NTRA-FY2026Q3 질의응답", "chars": 4388}
+{"at": "2026-12-24T04:26:37+09:00", "id": "t-radar-PODD-FY2026Q3-card-v1", "who": "gemchat", "route": "chat", "sec": 21014, "title": "실적 레이더 어닝콜 풀이 PODD-FY2026Q3 카드", "chars": 6367}
+{"at": "2026-12-24T04:26:58+09:00", "id": "t-radar-PODD-FY2026Q3-qa-v1", "who": "gemchat", "route": "chat", "sec": 21030, "title": "실적 레이더 어닝콜 풀이 PODD-FY2026Q3 질의응답", "chars": 5053}
+{"at": "2026-12-24T15:44:39+09:00", "id": "20261224-ETF빈칸", "who": "gemchat", "route": "chat", "sec": 25530, "title": "RISE 2개·HANARO 2개 액티브 ETF의 바로 앞 한국 거래일 보유종목(PDF) 받기 — 브리프 ETF 판 이빠짐 막기", "chars": 11900}
+{"at": "2026-12-24T15:45:02+09:00", "id": "20261224-design-게임캐릭터-둘째의견", "who": "gemchat", "route": "chat", "sec": null, "title": null, "chars": 1658}
+{"at": "2026-12-24T15:45:21+09:00", "id": "20261224-늦은지표", "who": "gemchat", "route": "chat", "sec": 25560, "title": "「수치 조사_gemini」 '일별 기록' 2026-12-24 줄 P~W 칸(미 국채 수익률·EFFR·하이일드 OAS) 채우기", "chars": 1140}
+{"at": "2026-12-24T16:45:42+09:00", "id": "t-radar-ALNY-FY2026Q3-qa-v2", "who": "gemchat", "route": "chat", "sec": 1526, "title": "실적 레이더 어닝콜 풀이 ALNY-FY2026Q3 질의응답", "chars": 0}
+{"at": "2026-12-24T16:45:58+09:00", "id": "t-radar-NTRA-FY2026Q3-qa-v2", "who": "gemchat", "route": "chat", "sec": 1537, "title": "실적 레이더 어닝콜 풀이 NTRA-FY2026Q3 질의응답", "chars": 0}
+{"at": "2026-12-24T16:46:15+09:00", "id": "t-radar-PODD-FY2026Q3-qa-v2", "who": "gemchat", "route": "chat", "sec": 1546, "title": "실적 레이더 어닝콜 풀이 PODD-FY2026Q3 질의응답", "chars": 0}
+{"at": "2026-12-24T19:56:26+09:00", "id": "20261224-1710-real-youtube-1", "who": "gemchat", "route": "chat", "sec": null, "title": null, "chars": 9096}
+{"at": "2026-12-24T19:56:36+09:00", "id": "20261224-1710-real-youtube-2", "who": "gemchat", "route": "chat", "sec": null, "title": null, "chars": 9235}
+{"at": "2026-12-24T19:56:47+09:00", "id": "20261224-1735-real-watch", "who": "gemchat", "route": "chat", "sec": null, "title": null, "chars": 5914}
+{"at": "2026-12-24T19:56:56+09:00", "id": "20261224-nova7-만화-눈오리", "who": "gemchat", "route": "chat", "sec": 150, "title": "Nova 제7호 만화 후보 (가) 「담장 위의 하얀 부대」 8칸 그림(나노바나나3)", "chars": 0}
+{"at": "2026-12-24T19:57:12+09:00", "id": "20261224-nova7-만화-떡국", "who": "gemchat", "route": "chat", "sec": 160, "title": "Nova 제7호 만화 후보 (나) 「나이를 먹는 국」 8칸 그림(나노바나나3)", "chars": 0}
+{"at": "2026-12-25T04:21:30+09:00", "id": "20261224-fund-rule-review", "who": "gemchat", "route": "chat", "sec": 28666, "title": "\"비쌉니다\"와 \"파세요\"를 내는 계산 규칙이 앞뒤가 맞는가", "chars": 2642}
+{"at": "2026-12-25T04:21:35+09:00", "id": "20261224-nova-이야기고르기-디자인검수", "who": "gemchat", "route": "chat", "sec": 29838, "title": "초4 아이 주간 웹 잡지 Nova의 이야기 전환 단추 디자인 검수(채점 + 고칠 점)", "chars": 6996}
+{"at": "2026-12-25T04:21:39+09:00", "id": "20261224-nova7-g1-표지", "who": "gemchat", "route": "chat", "sec": 28668, "title": "Nova 제7호 그림 g1-표지 (표지) — 나노바나나3", "chars": 1037}
+{"at": "2026-12-25T04:21:42+09:00", "id": "20261224-nova7-g2-로켓", "who": "gemchat", "route": "chat", "sec": 28667, "title": "Nova 제7호 그림 g2-로켓 (과학 ① 스타십) — 나노바나나3", "chars": 875}
+{"at": "2026-12-25T04:21:46+09:00", "id": "20261224-nova7-g3-시루", "who": "gemchat", "route": "chat", "sec": 28667, "title": "Nova 제7호 그림 g3-시루 (사회 ② 시루떡) — 나노바나나3", "chars": 790}
+{"at": "2026-12-25T04:21:51+09:00", "id": "20261224-nova7-g4-풍경가", "who": "gemchat", "route": "chat", "sec": 28665, "title": "Nova 제7호 그림 g4-풍경가 (사람 ⓐ 두 그림 고르기 첫째) — 나노바나나3", "chars": 832}
+{"at": "2026-12-25T04:21:56+09:00", "id": "20261224-nova7-g5-풍경나", "who": "gemchat", "route": "chat", "sec": 28664, "title": "Nova 제7호 그림 g5-풍경나 (사람 ⓐ 두 그림 고르기 둘째) — 나노바나나3", "chars": 837}
+{"at": "2026-12-25T04:22:00+09:00", "id": "20261224-nova7-웹툰공방-1화", "who": "gemchat", "route": "chat", "sec": 28663, "title": "Nova 제7호 새 코너 「뾰롱 웹툰 공방」 1화 「첫눈 선물」 3칸 그림(마지막 칸은 빈 배경)", "chars": 1345}

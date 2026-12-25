@@ -4,6 +4,8 @@
 관리 규칙은 `core/b/README.md`, 인수 카드 스킬 원본은 `core/b/skills/seoks-handover/SKILL.md`, 게임 만드는 법은 `core/b/GAME_PLAYBOOK.md`.
 
 ## 1. 앱 표
+게임의 지금 상태는 `core/game/README.md` 4·5절이 최신이다(12/24부터 게임 개발팀이 관리). 게임 인수카드 편지는 `core/signal/game/inbox/`로.
+
 '인수카드' 편지(`core/signal/hq/inbox/<YYYYMMDD-HHMM>-<id>-인수카드.md`)가 오면 지휘 본부가 이 표만 고친다. 키·비밀번호·아이 이름·학교는 쓰지 않는다.
 
 | 앱 | id | 저장소 | 인수 카드 | 상태(마지막 갱신) | B에만 있는 것(복사 여부) |

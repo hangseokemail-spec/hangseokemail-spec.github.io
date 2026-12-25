@@ -11,7 +11,7 @@
 
 원천: Google News RSS 검색(질의 여럿, when:4d) + PR Newswire 금융 RSS(S&P 다우존스 지수 보도자료가 여기로 나옴).
 GlobeNewswire(나스닥 보도자료) RSS는 12/12 작업 공간에서 403 — 시도는 하고 실패는 status에만 적는다(나스닥 발표는 Google 질의로 잡힘).
-칸: {id, index(대표 지수), indexes[], tier(major|minor), kind(편입·편출·편입·편출·정기 변경·비중 조정), title, link, src, pub(KST ISO), tickers[]}.
+칸: {id, index(대표 지수), indexes[], tier(major|minor), kind(편입·편출·편입·편출·정기 변경·비중 조정·전망 — 전망은 발표가 아니라 필수 자리 없음), title, link, src, pub(KST ISO), tickers[]}.
 티커는 제목·요약의 '(Nasdaq: XXX)'·'(NYSE: XXX)' 꼴만 — 회사 이름으로 추정하지 않는다.
 지수 이름 + 변경 낱말(join·add·remove·reconstitution…)이 함께 있는 제목만 받는다('S&P 500 오늘 마감' 같은 시황 기사는 버림).
 실패해도 다른 작업을 막지 않게: 원천마다 오류는 status 칸에 적고, 하나라도 읽었으면 끝 상태 0. 모두 실패하면 옛 items를 지우지 않고 끝 상태 1.
@@ -94,6 +94,24 @@ NOISE = re.compile(r'charts?, data and news|stock market today|futures overview|
                    r'\b\d[\d,.]*[- ]points?\b|\bpoint (?:drop|gain|rally|loss)\b|\bweighs? on\b|\bsell-?off\b|\brall(?:y|ies)\b|\bslides?\b|\bslumps?\b|\btumbles?\b', re.I)
 TICK_RE = re.compile(r'\(\s*(?:NASDAQ|Nasdaq|NasdaqGS|NasdaqGM|NasdaqCM|Nasdaq\s?GS|Nasdaq\s?GM|Nasdaq\s?CM|NYSE|NYSE\s?American|NYSE\s?Arca|NYSEAmerican)'
                      r'\s*:\s*([A-Z][A-Z0-9]{0,5}(?:[.\-][A-Z])?)\s*\)')
+
+# 전망 글(12/23, 편지 20261222-0745 ③: 'Prediction: Nike Will Get Removed From the Dow in 2027 …' 칼럼이 다우 편입·편출로 잡혀 필수 자리가 생김)
+# 발표가 아니라 예측이면 kind '전망' — 목록에는 남기되 브리프 필수 자리(for_edition)·재게시 기억(seen)에는 넣지 않는다.
+FORE_LEAD = re.compile(r'^\W*(?:prediction|predicting|my prediction)\b|^\W*(?:will|could|might|should|is|are)\b[^:;]*\?', re.I)
+FORE_WEAK = re.compile(r"\b(?:could|might|may|should|likely to|poised to|next to|candidates? to|contenders? to|who will|which stocks? will)\s+"
+                       r"(?:(?:soon|also|next|finally|eventually|even|be|get|not)\s+){0,3}"
+                       r"(?:join|enter|replace|added|add|removed|remove|leave|dropped|drop|exit|deleted|included|move|kicked|the boot)\w*", re.I)
+# 확정 발표 기사가 뒤에 전망을 덧붙인 것('A Set to Join S&P 500; B could be added next')은 전망 부분을 떼고도 변경 낱말이 남아 그대로 발표로 본다.
+
+
+def is_forecast(title, src=''):
+    t = title or ''
+    if src in ('PR Newswire', 'GlobeNewswire'):   # 보도자료는 발표
+        return False
+    if FORE_LEAD.search(t):
+        return True
+    return bool(FORE_WEAK.search(t)) and kind_of(FORE_WEAK.sub(' ', t)) is None
+
 
 CALLS = {}
 
@@ -222,6 +240,8 @@ def classify(raw):
     kind = kind_of(title)
     if not idx or not kind:
         return None
+    if is_forecast(title, raw.get('src') or ''):
+        kind = '전망'
     pub = raw.get('pub')
     pub_s = pub.astimezone(KST).isoformat(timespec='minutes') if pub else None
     nt = norm_title(title)
@@ -293,6 +313,8 @@ def for_edition(ed, path=None, doc=None, hours=WINDOW_H):
     lo = ref - dt.timedelta(hours=hours)
     groups = {}
     for x in doc.get('items') or []:
+        if x.get('kind') == '전망' or is_forecast(x.get('title'), x.get('src') or ''):   # 예측 글은 필수 자리를 만들지 않음(옛 파일의 항목도)
+            continue
         try:
             pub = dt.datetime.fromisoformat(x.get('pub'))
         except (TypeError, ValueError):
@@ -349,8 +371,11 @@ def mark_reruns(items, prev_seen, now):
     """지난 SEEN_DAYS 안에 같은 지수·같은 회사(낱말 2개 이상 또는 티커 1개 이상 겹침)를 이미 본 항목은 재게시 —
     pub을 처음 본 시각으로 되돌리고 rerun_of를 단다(판 36시간 창 밖으로). → (items, 새 seen 목록)"""
     cut = (now - dt.timedelta(days=SEEN_DAYS)).isoformat(timespec='minutes')
-    seen = [e for e in (prev_seen or []) if (e.get('pub') or '') >= cut]
+    fore = {x['id'] for x in items if x.get('kind') == '전망'}   # 예측 글을 기억하면 뒤에 난 진짜 발표가 '재게시'로 밀려난다
+    seen = [e for e in (prev_seen or []) if (e.get('pub') or '') >= cut and e.get('id') not in fore]
     for x in sorted(items, key=lambda y: y.get('pub') or ''):
+        if x['id'] in fore:
+            continue
         sg = set(sig_of(x))
         hit = None
         for e in seen:
@@ -481,6 +506,19 @@ def selftest():
     _, sn = mark_reruns([dict(h0)], [], dt.datetime(2026, 11, 7, tzinfo=KST))
     got, sn2 = mark_reruns([dict(h1), dict(h2)], sn, dt.datetime(2026, 12, 17, tzinfo=KST))
     assert got[0]['rerun_of'] == 'ix:a' and got[0]['pub'] == h0['pub'] and 'rerun_of' not in got[1] and len(sn2) == 2, (got, sn2)
+    # 12/23 전망 글 — 목록에는 kind '전망'으로, 필수 자리·재게시 기억에는 없음
+    nk = 'Prediction: Nike Will Get Removed From the Dow in 2027. Here Are 3 Stocks That Could Replace It.'
+    for t in (nk, '3 Stocks That Could Join the S&P 500 Next', 'Palantir might be added to the Dow', 'Will SpaceX Join the Nasdaq-100?'):
+        assert classify({'title': t, 'src': 'Nasdaq'})['kind'] == '전망', t
+    for t in ('Anthropic Joins Nasdaq-100 Monday: Share Unlocks Could Require More Index Fund Buying', 'Acme Set to Join S&P 500; Zeta could be added next',
+              'Anthropic will enter the Nasdaq 100 this Monday', 'Acme to replace Intel in the Dow effective May 4', 'Nasdaq-100 May reconstitution: Acme joins'):
+        assert classify({'title': t, 'src': 'CNBC'})['kind'] != '전망', t
+    assert not is_forecast(nk, 'PR Newswire')
+    fx = {'id': 'ix:n', 'index': 'Dow Jones Industrial Average', 'tier': 'major', 'kind': '전망', 'title': nk, 'src': 'Nasdaq', 'pub': '2026-12-21T22:35+09:00', 'tickers': []}
+    assert for_edition('2026-12-22', doc={'items': [fx, dict(fx, id='ix:o', kind='편입·편출')]}) == []
+    real = dict(fx, id='ix:r', kind='편출', title='Nike removed from the Dow, Prediction Markets', pub='2026-12-24T22:35+09:00')
+    gotf, snf = mark_reruns([dict(fx), dict(real)], [{'id': 'ix:n', 'index': fx['index'], 'sig': sig_of(fx), 'pub': fx['pub']}], dt.datetime(2026, 12, 25, tzinfo=KST))
+    assert 'rerun_of' not in gotf[1] and [e['id'] for e in snf] == ['ix:r'], (gotf, snf)
     assert indexes_of('S&P Dow Jones Indices announces changes') == [] and indexes_of('Nvidia to join the Dow')[0][0] == 'Dow Jones Industrial Average'
     # 판 기준 36시간 묶음: 12/12 판(기준 12/12 08:30) → 12/10 20:30~12/12 08:30 발표만, 지수별, major 먼저, 보도자료가 대표
     gs = for_edition('2026-12-12', doc={'items': items})

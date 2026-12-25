@@ -1,0 +1,118 @@
+{
+ "at": "2026-12-25T19:00+09:00",
+ "state": "고장",
+ "warn_min": 30,
+ "alarm_min": 45,
+ "waiting": 29,
+ "late": [
+  {
+   "job": "radar-ko",
+   "why": "watch",
+   "since": "2026-12-12T09:41+09:00",
+   "min": 19278
+  },
+  {
+   "job": "gh-secret-put",
+   "why": "watch",
+   "since": "2026-12-20T07:51+09:00",
+   "min": 7869
+  },
+  {
+   "job": "signal-watch",
+   "why": "watch",
+   "since": "2026-12-20T10:20+09:00",
+   "min": 7720
+  },
+  {
+   "job": "backup-repos",
+   "why": "cron",
+   "since": "2026-12-25T03:35+09:00",
+   "min": 925
+  },
+  {
+   "job": "tg-getfeed",
+   "why": "cron",
+   "since": "2026-12-25T10:55+09:00",
+   "min": 485
+  },
+  {
+   "job": "wealth-council-gemini",
+   "why": "cron",
+   "since": "2026-12-25T11:38+09:00",
+   "min": 442
+  },
+  {
+   "job": "egzion-pickle",
+   "why": "cron",
+   "since": "2026-12-25T11:38+09:00",
+   "min": 442
+  },
+  {
+   "job": "freeze",
+   "why": "cron",
+   "since": "2026-12-25T11:44+09:00",
+   "min": 436
+  },
+  {
+   "job": "chart-sig",
+   "why": "after",
+   "since": "2026-12-25T11:46+09:00",
+   "min": 434
+  },
+  {
+   "job": "agy-usage",
+   "why": "cron",
+   "since": "2026-12-25T12:30+09:00",
+   "min": 390
+  },
+  {
+   "job": "report-global",
+   "why": "cron",
+   "since": "2026-12-25T13:29+09:00",
+   "min": 330
+  },
+  {
+   "job": "chart-watch-auto",
+   "why": "watch",
+   "since": "2026-12-25T13:43+09:00",
+   "min": 317
+  },
+  {
+   "job": "stock-data",
+   "why": "watch",
+   "since": "2026-12-25T14:27+09:00",
+   "min": 273
+  },
+  {
+   "job": "regime-reports",
+   "why": "queue",
+   "since": "2026-12-25T15:36+09:00",
+   "min": 204
+  },
+  {
+   "job": "wealth-diary",
+   "why": "cron",
+   "since": "2026-12-25T17:21+09:00",
+   "min": 98
+  },
+  {
+   "job": "macro-eia",
+   "why": "cron",
+   "since": "2026-12-25T17:28+09:00",
+   "min": 91
+  },
+  {
+   "job": "report-card",
+   "why": "after",
+   "since": "2026-12-25T17:36+09:00",
+   "min": 84
+  },
+  {
+   "job": "gemchat-push",
+   "why": "watch",
+   "since": "2026-12-25T18:29+09:00",
+   "min": 30
+  }
+ ],
+ "letter_at": "2026-12-25T18:56+09:00"
+}

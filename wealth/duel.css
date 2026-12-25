@@ -1,0 +1,203 @@
+/* 추천 포트와 내 계좌 수익률 비교 — today.css의 .td 색·칸을 그대로 쓴다. 모든 규칙은 .du 안에서만(위 단추 줄은 .du-nav). 색은 둘: 내 계좌 초록, 추천 보라. */
+.du{--d-rec:light-dark(#7A4FB0,#B596E0);--d-rec2:light-dark(#CDBBE3,#5B4A73);--d-b1:light-dark(#A5A89F,#6B736D);
+  display:flex;flex-direction:column;gap:14px;padding-block:4px 0;box-sizing:border-box}
+/* 세 화면이 같은 틀 — 고르는 줄, 결론, 남은 높이를 채우는 상자 둘 */
+.du .du-body{flex:1;display:grid;grid-template-columns:minmax(0,40fr) minmax(0,60fr);gap:16px}
+.du .du-half{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+.du .du-body>.td-box{display:flex;flex-direction:column;margin:0;min-width:0}
+.du button{cursor:pointer;color:inherit;font:inherit}
+.du button:disabled{opacity:.42;cursor:default}
+.du .td-r{text-align:right;white-space:nowrap}
+.du b,.du small,.du svg{font-variant-numeric:tabular-nums}
+.du .du-pick{position:relative;display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px}
+.du .du-chips{display:flex;flex-wrap:wrap;gap:6px}
+.du .du-chips button,.du .du-accs button{min-height:44px;padding:0 15px;border:1px solid var(--line);border-radius:22px;background:var(--card);font-size:15px;white-space:nowrap}
+.du .du-chips [aria-pressed=true],.du .du-accs [aria-pressed=true]{background:var(--soft);color:var(--gtext);border-color:var(--gtext);font-weight:700}
+.du .du-accs{position:absolute;z-index:5;top:calc(100% + 6px);left:0;right:0;padding:14px;border:1px solid var(--line);border-radius:16px;background:var(--card);box-shadow:0 0 0 200vmax rgb(12 24 20/.45);display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
+.du .du-accs button{display:flex;align-items:center;gap:9px;border-radius:12px;text-align:left}
+.du .du-ck{flex:none;width:18px;height:18px;border:2px solid var(--line);border-radius:5px;background:var(--card)}
+.du [aria-pressed=true] .du-ck{border-color:var(--gtext);background:var(--gtext) linear-gradient(var(--card),var(--card)) no-repeat center/8px 8px}
+.du-seg{display:flex;padding:4px;border-radius:14px;background:light-dark(#ECE9DF,#232B27);gap:4px}
+.du-seg button{flex:1 0 auto;min-height:44px;padding:0 14px;border:0;border-radius:10px;background:none;font-size:15px;white-space:nowrap;cursor:pointer;color:inherit}
+.du .du-pick .du-seg button{min-height:36px}
+.du-seg [aria-pressed=true]{background:light-dark(#fff,#38443E);font-weight:700;box-shadow:0 1px 3px rgb(0 0 0/.14)}
+.du-nav{max-width:560px;margin:0 0 10px}
+.du .du-say{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:16px 40px;align-items:center;padding:10px 28px;min-height:164px;box-sizing:border-box;margin:0}
+.du .du-say h1{font-size:32px}
+.du .du-say>div:only-child{grid-column:1/-1}
+.du .du-say p{word-break:keep-all;margin-top:6px}
+.du .du-say li{display:grid;grid-template-columns:22px minmax(0,1fr) auto;gap:0 10px;padding:7px 0;line-height:1.4;font-size:16px;color:#D9E6DF}
+.du .du-say li+li{border-top:1px solid rgb(255 255 255/.18)}
+.du .du-say li b{color:var(--on);text-align:right}
+.du .du-m{font-weight:800;color:#F3B48F}
+.du .du-m.du-y{color:#A9E3CC}
+.du .du-gap{flex:1;display:flex;flex-direction:column;gap:2px}
+.du .du-gap>button,.du .du-gap>div{display:grid;grid-template-columns:92px minmax(0,1fr) 78px;gap:12px;align-items:center;min-height:52px;padding:0;margin:0 -12px;padding-inline:12px;border:0;border-radius:12px;background:none;text-align:left;font-size:16px}
+.du .du-gap>[aria-pressed=true]{background:light-dark(#F1EBF8,#2A2235)}
+.du .du-gap>button:not([aria-pressed=true]) .td-r b,.du .du-gap .du-ix b{font-weight:500}
+.du .du-nm{display:grid;line-height:1.3;white-space:nowrap}
+.du .du-nm small{font-size:14px;color:var(--sub)}
+.du .du-mid{position:relative;height:44px}
+.du .du-mid::after{content:"";position:absolute;left:calc(50% - 1px);top:-5px;bottom:-5px;width:2px;background:var(--gtext)}
+.du .du-mid i{position:absolute;top:13px;height:18px}
+.du .du-ix{color:var(--sub)}
+.du .du-chart{position:relative;flex:1 1 280px;min-height:280px;overflow:hidden;margin-bottom:6px}
+.du .du-chart svg{position:absolute;inset:0;display:block}
+.du .du-txt h3{font-size:17px;margin-bottom:6px}
+.du .du-txt p,.du .du-how span,.du .du-foot p{word-break:normal!important;line-break:strict;text-align:justify}   /* 좁은 칸에서도 글자 사이가 벌어지지 않게 글자 단위로 줄을 바꾼다 */
+.du .du-bar{position:relative;display:block;height:12px;background:var(--bg);overflow:hidden}
+.du .du-bar i{position:absolute;top:0;height:100%}
+.du .du-chg{grid-template-columns:minmax(0,62fr) minmax(0,38fr)}
+.du .du-mv{flex:1;display:flex;flex-direction:column}
+.du .du-mv li:not(.du-hd){flex:1 0 auto;align-content:center}
+.du .du-txt h3+p+h3{margin-top:14px}
+.du .du-mv li{display:grid;grid-template-columns:minmax(0,34fr) minmax(0,27fr) minmax(0,27fr) 80px;gap:3px 14px;align-items:center;padding:8px 0;border-top:1px solid var(--line)}
+.du .du-mv .du-hd{border:0;padding:0 0 6px;font-size:14px;color:var(--sub)}
+.du .du-mv .du-t{font-weight:700;line-height:1.35;word-break:keep-all}
+.du .du-mv .du-tk{white-space:nowrap}
+.du .du-mv .du-v{display:grid;gap:4px}
+.du .du-mv .du-v b{font-size:22px;line-height:1.2;color:var(--sub);font-weight:600}
+.du .du-mv .du-v i{background:var(--d-b1)}
+.du .du-mv .du-af b{color:var(--d-rec);font-weight:800}
+.du .du-mv .du-af i{background:var(--d-rec)}
+.du .du-mv small{grid-column:1/-1;font-size:15px;line-height:1.5;color:var(--sub);word-break:keep-all}
+.du .du-mv .du-kh{padding-top:8px;border-top:1px solid var(--line)}
+.du .du-mv .du-kp{padding:4px 0}
+.du .du-mv .du-kp .du-v{grid-template-columns:42px minmax(0,1fr);align-items:center}
+.du .du-mv .du-kp .du-v b{font-size:17px}
+.du .du-mv .du-kp .du-d{font-weight:500;color:var(--sub)}
+.du .du-how{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px}
+.du .du-how b,.du .du-how span{display:block}
+.du details summary::after{white-space:nowrap;padding-left:12px}
+.du .du-foot details,.du .du-foot details+details{border:0;margin:0;padding:0}
+.du .du-ask li{display:grid;grid-template-columns:130px minmax(0,1fr) auto;gap:12px;padding:8px 0;border-top:1px solid var(--line)}
+.du .du-l{order:1}
+.du .du-main{order:2}
+/* 펼친 글과 계좌 고르기는 뒤를 어둡게 하고 위에 뜬다 */
+.du .du-pick:has(.du-accs) [data-do],.du .du-foot details[open] summary{position:relative;z-index:6}
+.du .du-pick:has(.du-accs) [data-do]{border-color:var(--gtext);font-weight:700}
+.du .du-foot:has([open]){z-index:6}
+/* 맨 아래 한 줄 — 펼친 글은 위로 떠서 화면 길이가 달라지지 않는다 */
+.du .du-foot{position:relative;display:grid;grid-template-columns:1fr 1fr;gap:0 32px;margin:0;padding:0 24px}
+.du .du-foot summary{min-height:48px}
+.du .du-one{grid-template-columns:minmax(0,1fr)}
+.du .du-foot .td-more{min-height:48px;margin:0;padding:0;border:0;background:none;text-align:left;font-size:15px}
+.du .du-foot .sps{max-height:65vh;overflow:auto}
+.du .du-foot details[open]>:not(summary){position:absolute;z-index:4;left:0;right:0;bottom:calc(100% + 6px);margin:0;padding:18px 24px;border:1px solid var(--line);border-radius:16px;background:var(--card);box-shadow:0 0 0 200vmax rgb(12 24 20/.45)}
+.du .du-rec{align-items:center}
+.du .du-rec span{font-size:15px;color:var(--sub);margin-right:4px}
+.du .du-rec [aria-pressed=true]{background:light-dark(#F1EBF8,#2A2235);color:var(--d-rec);border-color:var(--d-rec)}
+.du .du-seg[hidden]{display:none}
+.du .du-note{grid-column:1/-1;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:4px 16px;min-height:52px;padding:12px 20px;border:2px solid var(--d-rec);border-radius:16px;background:var(--card);text-align:left;font-size:17px;word-break:keep-all}
+.du .du-note span{color:var(--d-rec);font-weight:700;font-size:15px}
+.td .du-news{display:flex;flex-wrap:wrap;align-items:center;gap:4px 14px;width:100%;min-height:52px;margin:0 0 12px;padding:10px 20px;border:1px solid var(--line);border-radius:16px;background:var(--card);text-align:left;font-size:17px;word-break:keep-all}
+.td .du-news i{font-style:normal;font-size:14px;font-weight:700;padding:3px 10px;border-radius:8px;background:var(--green);color:var(--on)}
+.td .du-news small{font-size:15px;color:var(--sub)}
+.td .du-news span{margin-left:auto;color:var(--gtext);font-weight:700;font-size:15px}
+.du .du-ax2{display:grid;grid-template-columns:104px 1fr 1fr 90px;font-size:14px;color:var(--sub);margin:0 0 4px}
+.du .du-ax2 b{grid-column:2/4;text-align:center;color:var(--gtext);font-size:16px}
+.du .du-ax2 span{grid-row:2;white-space:nowrap}
+.du .du-ax2 span:nth-of-type(1){grid-column:2;justify-self:end;padding-right:10px}
+.du .du-ax2 span:nth-of-type(2){grid-column:3;padding-left:10px}
+.du .du-stk .du-ax2{grid-template-columns:182px 1fr 1fr 72px}
+.du .du-stk>div{grid-template-columns:170px minmax(0,1fr) 60px}
+.du .du-stk .du-mid::after{background:var(--sub)}
+/* 줄이 상자 높이를 고르게 나눠 갖는다 */
+.du .du-gap>button,.du .du-gap>div{flex:1 0 auto;align-items:stretch;margin-block:0;min-height:42px}
+.du .du-gap>*>:not(.du-mid){align-self:center}
+.du .du-mid{height:auto}
+.du .du-mid i{top:calc(50% - 9px)}
+.du .du-stk .du-nm{white-space:normal;overflow-wrap:anywhere;word-break:keep-all}
+.du .du-ac>div{grid-template-columns:100px minmax(0,1fr) 60px}
+.du .du-ac .du-mid::after{left:calc(var(--z)*100%);width:3px;background:var(--d-rec)}
+.du .du-axp{display:grid;grid-template-columns:100px minmax(0,1fr) 60px;gap:12px;font-size:15px;color:var(--d-rec);margin:0 0 6px}
+.du .du-axp b{display:block;width:max-content;margin-left:calc(var(--z)*100%);transform:translateX(-50%)}
+.du .du-d{font-style:normal;font-weight:700;white-space:nowrap}
+.du .du-mv .du-own{display:block;color:var(--gtext);font-weight:400}
+.du .du-mv .du-own b{font-weight:700}
+.du .du-txt h3 small{font-size:14px;font-weight:400;color:var(--sub);margin-left:6px}
+/* 계좌별 판단 */
+.du .td-pick{display:grid;grid-template-columns:repeat(auto-fit,minmax(112px,1fr));gap:8px}
+.du .td-pick button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;height:68px;box-sizing:border-box;padding:0 4px;border:1px solid var(--line);border-radius:14px;background:var(--card);font-size:15px}
+.du .td-pick [aria-pressed=true]{border-color:var(--gtext);background:var(--soft);box-shadow:inset 0 0 0 1px var(--gtext)}
+.du .td-pick [aria-pressed=true] .td-tagc{background:var(--card)}
+.du .td-pick~.du-say{min-height:140px}
+.du .du-say small{display:block;padding:0;background:none;font-size:16px;font-weight:400;margin-bottom:4px}
+.du .du-say small span{padding:0;background:none;color:inherit;font-size:inherit}
+.du .du-say small .td-w{color:#F3B48F;font-weight:700}
+.du .td-own{flex:1;display:flex;flex-direction:column;list-style:none;margin:0 0 6px;padding:0}
+.du .td-own li{flex:1 0 44px;display:grid;grid-template-columns:minmax(0,220px) minmax(0,1fr) 64px 76px;gap:14px;align-items:center;border-top:1px solid var(--line)}
+.du .td-own .td-tr{height:14px;background:var(--bg);overflow:hidden}
+.du .td-own .td-tr i{display:block;height:100%}
+.du .td-own .td-hd{flex:none;padding-bottom:6px;border:0;font-size:14px;color:var(--sub)}
+.du .td-own .td-hd .td-tr{background:none}
+.du .td-mix ul{list-style:none;margin:10px 0 0;padding:0;display:grid;grid-template-columns:1fr 1fr;gap:4px 28px}
+.du .td-mix li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px}
+.du .td-mix li>span::before{content:"";display:inline-block;width:11px;height:11px;margin-right:7px;background:var(--c)}
+.du .td-do{flex:1;display:flex;flex-direction:column;justify-content:space-evenly;gap:8px;margin:8px 0;padding:8px 0;border-block:1px solid var(--line)}
+.du .td-do h3{font-size:17px;margin-bottom:4px}
+.du .td-do li,.du .td-do p{font-size:16px;line-height:1.5}
+.du .td-do li+li{margin-top:2px}
+@media(min-width:901px){.du .td-pick~.du-body{grid-template-columns:minmax(0,47fr) minmax(0,53fr)}.du .td-own li{grid-template-columns:minmax(0,200px) minmax(0,1fr) 58px 72px}}
+/* 살 계획이 있는 계좌: 순서와 할 일을 옆으로 나란히 두어 다른 계좌와 길이를 맞춘다 */
+@media(min-width:1100px){
+  .du .td-pick~.du-body:has(.td-steps){grid-template-columns:minmax(0,36fr) minmax(0,64fr)}
+  .du .td-plan .td-own li{grid-template-columns:minmax(0,1fr) 44px 54px 46px;gap:8px}
+  .du .td-box:has(>.td-steps){display:grid;grid-template-columns:minmax(0,45fr) minmax(0,55fr);grid-template-rows:auto 1fr;gap:0 24px}
+  .du .td-steps{display:flex;flex-direction:column;justify-content:space-between;margin:0}
+  .du .td-steps li{gap:8px;padding:7px 0;grid-template-columns:78px minmax(0,1fr);font-size:16px;line-height:1.5}
+  .du .td-steps~.td-do{grid-column:2;grid-row:1/3;margin:0;padding:0 0 0 24px;gap:0;border:0;border-left:1px solid var(--line)}
+  .du .td-steps~.td-do li{text-align:left;word-break:keep-all}
+}
+@media(max-width:900px){
+  .du .du-body{grid-template-columns:minmax(0,1fr);gap:14px}
+  .du .du-l{order:3}
+  .du .du-say{grid-template-columns:minmax(0,1fr)}
+  .du .du-how{grid-template-columns:minmax(0,1fr);gap:14px}
+}
+@media(max-width:600px){
+  .du .du-say{padding:18px 20px;min-height:0}
+  .du .du-foot{grid-template-columns:minmax(0,1fr);padding:0 20px}
+  .du .du-foot details+details{border-top:1px solid var(--line)}
+  .du .du-pick .du-seg{flex:1 0 100%}
+  .du .du-pick .du-seg button{min-height:44px;padding:0 8px}
+  .du .du-chips button{padding:0 13px}
+  .du .du-accs{grid-template-columns:1fr 1fr}
+  .du .du-gap>button,.du .du-gap>div{grid-template-columns:80px minmax(0,1fr) 78px;gap:8px}
+  .du .du-ask li{grid-template-columns:minmax(0,1fr);gap:0}
+  .du .du-rec span{flex:0 0 100%}
+  .du .td-pick{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .du .td-pick:has(>:nth-child(4):last-child){grid-template-columns:repeat(2,minmax(0,1fr))}
+  .du .td-pick~.du-say{min-height:0}
+  .du .td-pick~.du-body{grid-template-rows:1fr auto}
+  .du .td-mix ul{grid-template-columns:minmax(0,1fr);gap:8px}
+  .du .td-own li{flex-basis:62px;grid-template-columns:minmax(0,1fr) 58px 66px;grid-template-rows:auto 12px;gap:4px 10px;align-content:center}
+  .du .td-own .td-tr{grid-row:2;grid-column:1/-1;height:12px}
+  .du .td-own .td-hd{display:none}
+  .du .du-say li{grid-template-columns:22px minmax(0,1fr);padding:5px 0}
+  .du .du-say li b{grid-column:2;text-align:left}
+  .du .du-say p{margin-top:10px}
+  .du .du-say h1{font-size:25px}
+  .du .du-ax2{grid-template-columns:88px 1fr 1fr 86px}
+  .du .du-stk .du-ax2{grid-template-columns:120px 1fr 1fr 60px;font-size:13px}
+  .du .du-stk>div{grid-template-columns:112px minmax(0,1fr) 52px}
+  .du .du-ac>div,.du .du-axp{grid-template-columns:92px minmax(0,1fr) 58px;gap:8px}
+  .du .du-mv li{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:4px 12px}
+  .du .du-mv .du-hd:not(.du-kh){display:none}
+  .du .du-mv .du-d{order:1;text-align:right}
+  .du .du-mv .du-v{order:2}
+  .du .du-mv small{order:3}
+  .du .du-mv li:not(.du-kp):not(.du-kh)>.du-t{grid-column:1}
+  .du .du-mv .du-hd+li{border-top:0;padding-top:0}
+  .du .du-mv .du-v::before{content:"바꾸기 전";font-size:14px;color:var(--sub)}
+  .du .du-mv .du-af::before{content:"바꾼 뒤"}
+  .du .du-mv .du-kp .du-v:not(.du-af),.du .du-mv .du-kp .du-d{display:none}
+  .du .du-mv .du-kp .du-af{grid-template-columns:44px minmax(0,1fr);align-items:center}
+  .du .du-mv .du-kp .du-af::before{content:none}
+  .du-nav{max-width:none}
+  .du-nav button{padding:0 4px;font-size:14px;letter-spacing:-.02em}
+}
+@media(min-width:901px){main:has(.du){padding-bottom:24px}.du .du-txt p{font-size:17px;line-height:1.7}.du .du-txt h3+p+h3{margin-top:20px}}
+.du .du-foot:has(.td-whys){grid-template-columns:1.3fr 1fr auto}   /* 사는 이유까지 셋이면 한 줄에 셋 */
+.du .du-foot .td-whys{max-height:70vh;overflow:auto;align-content:start}
+@media (max-width:820px){.du .du-foot:has(.td-whys){grid-template-columns:minmax(0,1fr)}}

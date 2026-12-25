@@ -197,7 +197,9 @@ def main():
         # 5. 새로 들어온 분석 · 넘김 묶음
         added = events.log_updates(old, new, os.path.join(H, 'radar', 'updates.json'))
         n = events.handoff(new, os.path.join(H, 'radar', 'handoff.json'))
-        hleft = stage0.leaks(json.load(open(os.path.join(H, 'radar', 'handoff.json'), encoding='utf-8')))
+        # 회사마다 가장 최근 콜(날짜 제한 없음) — handoff.json은 30일 것만 있어, 실적 철이 아니면 다른 앱이 100곳 넘게 못 봤다(12/23)
+        events.handoff(new, os.path.join(H, 'radar', 'latest.json'), days=400)
+        hleft = stage0.leaks(json.load(open(os.path.join(H, 'radar', 'latest.json'), encoding='utf-8'))) or stage0.leaks(json.load(open(os.path.join(H, 'radar', 'handoff.json'), encoding='utf-8')))
         if hleft:   # 넘김 묶음에 판정이 남으면 받는 곳(브리프·석코노미)으로 퍼지기 전에 알린다
             letter(H, '묶음-판정남음', f"radar/handoff.json에 판정 칸이 남았다: {', '.join(hleft[:20])}\n- 할 일: core/radar/events.py handoff가 verdict.tag·label·reaction.read를 싣지 않는지 본다.")
         try:  # 석코노미 '어닝콜 검증대' 재료(12/11 20:52 석스님)

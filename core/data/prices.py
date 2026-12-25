@@ -320,6 +320,52 @@ def _miss_log(kind, app, syms):
         pass
 
 
+def market_open(ds, mk):
+    """그 날짜가 그 시장 거래일인가(국내·미국만 안다)."""
+    d = dt.date.fromisoformat(ds)
+    return us_open(d) if mk == 'us' else d.weekday() < 5 and ds not in calendar().get('kr', {}).get('closed', {})
+
+
+def lost_days(dates, mk, last=20):
+    """받은 줄 안쪽에서 빠진 거래일(뒤에서 last 거래일만). 거래일이 뚜렷한 국내·미국만."""
+    if mk not in ('kr', 'us') or len(dates) < 2:
+        return []
+    have, d, out, seen = set(dates), dt.date.fromisoformat(dates[-1]), [], 0
+    while seen < last and d.isoformat() > dates[0]:
+        ds = d.isoformat()
+        if market_open(ds, mk):
+            seen += 1
+            if ds not in have:
+                out.append(ds)
+        d -= dt.timedelta(days=1)
+    return out[::-1]
+
+
+def lost_rows(old, new, mk):
+    """원천이 뒤늦게 비운 거래일(12/23 코스피 12/22, 12/24 미국 12/22를 야후가 null로 줌) — 받아 둔 옛 줄을 살려 돌려준다.
+    새로 받은 구간 안쪽이고, 그 시장 거래일이며, 종가가 있는 줄만(환율·선물·해외 지수는 빼고).
+    그사이 분할·배당으로 새 줄의 값이 다시 매겨졌으면 바로 앞 겹친 날의 비율로 옛 줄도 맞춘다."""
+    if mk not in ('kr', 'us') or not new:
+        return []
+    have, a, z, om, out = {r['date'] for r in new}, new[0]['date'], new[-1]['date'], {r['date']: r for r in old}, []
+    for o in old:
+        if not (a < o['date'] < z) or o['date'] in have or not o.get('close') or not market_open(o['date'], mk):
+            continue
+        n = next((r for r in reversed(new) if r['date'] < o['date'] and r.get('close') and (om.get(r['date']) or {}).get('close')), None)
+        m = om[n['date']] if n else None
+        k = n['close'] / m['close'] if n else 1
+        ka = n['adjclose'] / m['adjclose'] if n and n.get('adjclose') and m.get('adjclose') else k
+        r = dict(o)
+        if abs(k - 1) > 0.002:
+            r.update({c: r[c] * k for c in ('open', 'high', 'low', 'close') if r.get(c)})
+            if r.get('volume'):
+                r['volume'] = round(r['volume'] / k)
+        if abs(ka - 1) > 1e-6 and r.get('adjclose'):
+            r['adjclose'] *= ka
+        out.append(r)
+    return out
+
+
 def get_daily(tickers, since=None, app=None, allow_fetch=True, workers=6, now=None):
     """일봉. since(date 또는 'YYYY-MM-DD')부터. 풀에 없거나 묵었으면 allow_fetch면 야후에서 바로(src='direct')."""
     now = now or now_kst()
@@ -327,7 +373,7 @@ def get_daily(tickers, since=None, app=None, allow_fetch=True, workers=6, now=No
         since = dt.date.fromisoformat(since)
     p = pool_dir()
     res = Result(); res.meta = {'pool': p, 'stale': [], 'missing': [], 'direct': [], 'asof_us': last_us_session(now).isoformat()}
-    need = []
+    need, olds = [], {}
     for t in dict.fromkeys(tickers):
         rows = read_bars(os.path.join(p, 'bars', fname(t) + '.csv')) if p else []
         exp = expected_date(t, now)
@@ -341,6 +387,7 @@ def get_daily(tickers, since=None, app=None, allow_fetch=True, workers=6, now=No
                     res.meta['stale'].append(t)
                 continue
         need.append(t)
+        olds[t] = rows
     if need and allow_fetch:
         _miss_log('daily', app, need)
         def one(t):
@@ -353,6 +400,7 @@ def get_daily(tickers, since=None, app=None, allow_fetch=True, workers=6, now=No
             for t, rows in ex.map(one, need):
                 if not rows:
                     res.meta['missing'].append(t); continue
+                rows = sorted(rows + lost_rows(olds.get(t) or [], rows, market_of(t)), key=lambda r: r['date'])   # 풀처럼 비운 날을 메움
                 b = Bars(rows); b.sym, b.src, b.last = t, 'direct', rows[-1]['date']
                 b.expected = expected_date(t, now).isoformat(); b.stale = b.last < b.expected
                 res[t] = b; res.meta['direct'].append(t)
@@ -386,6 +434,54 @@ def toss_live(now=None, max_age_min=3):
     return out
 
 
+KR_CLOSE = (15, 30)
+KR_CLOSE_GRACE = 20    # 마감 뒤 분 — 무료 시세가 종가로 굳을 때까지
+
+
+def last_kr_close(now):
+    """마지막 국내 마감(+여유) 시각."""
+    closed = calendar().get('kr', {}).get('closed', {})
+    t = now.astimezone(KST).replace(hour=KR_CLOSE[0], minute=KR_CLOSE[1], second=0, microsecond=0) + dt.timedelta(minutes=KR_CLOSE_GRACE)
+    while t > now or t.weekday() >= 5 or t.date().isoformat() in closed:
+        t -= dt.timedelta(days=1)
+    return t
+
+
+def fx_open_hours(a, b):
+    """a~b 사이 환율·선물이 열린 시간(시간) — 뉴욕 금 17:00~일 18:00을 뺀다."""
+    if b <= a:
+        return 0.0
+    shut = dt.timedelta()
+    d = a.date() - dt.timedelta(days=3)
+    while d <= b.date():
+        if d.weekday() == 4:   # 뉴욕 금요일
+            def ny(day, h):
+                return (dt.datetime(day.year, day.month, day.day, h) - dt.timedelta(hours=_ny_offset(day))).replace(tzinfo=dt.timezone.utc)
+            x, y = ny(d, 17), ny(d + dt.timedelta(days=2), 18)
+            shut += max(dt.timedelta(), min(b, y) - max(a, x))
+        d += dt.timedelta(days=1)
+    return (b - a - shut).total_seconds() / 3600
+
+
+def pool_stale(sym, at, now, opened, max_age_min=10):
+    """풀 값(받은 시각 at)이 묵었나. 미국 장중이면 max_age_min, 닫혀 있으면 시장마다(12/22 — 전에는 미국 것만 봄):
+    미국 = 마지막 미국 마감 앞, 국내 = 마지막 국내 마감 앞, 환율·선물 = 주말 뺀 24시간, 코인 = 24시간."""
+    if at is None:
+        return True
+    if opened:
+        return (now - at).total_seconds() / 60 > max_age_min
+    m, s = market_of(sym), str(sym).upper()
+    if m == 'us':
+        return at < us_close_kst(last_us_session(now))
+    if m == 'kr':
+        return at < last_kr_close(now)
+    if s.endswith('-USD'):
+        return now - at > dt.timedelta(hours=24)
+    if m == '24h':
+        return fx_open_hours(at, now) > 24
+    return False   # 그 밖 나라는 휴장 달력이 없어 예전대로
+
+
 def get_quote(tickers, max_age_min=10, app=None, allow_fetch=True, now=None):
     """지금 가격. 장중이면 토스 웹소켓 live(3분 안)를 먼저, 그다음 풀 quote.json, 묵었거나 없으면 allow_fetch면 spark로 바로."""
     now = now or now_kst()
@@ -410,8 +506,7 @@ def get_quote(tickers, max_age_min=10, app=None, allow_fetch=True, now=None):
                       'age_min': lv[2], 'stale': False, 'src': 'toss-ws', 'open': opened}
             continue
         age = (now - at).total_seconds() / 60 if at else None
-        # 장이 닫혀 있으면 마지막 값이 곧 종가 — 마감 뒤에 받은 값이면 안 묵음
-        stale = v is None or age is None or (opened and age > max_age_min) or (not opened and at < us_close_kst(last_us_session(now)) and market_of(t) == 'us')
+        stale = v is None or pool_stale(t, at, now, opened, max_age_min)   # 장이 닫혀 있으면 마감 뒤에 받은 값은 안 묵음
         if v is not None and (not stale or not allow_fetch):
             out[t] = {'price': v[0], 'chg_pct': v[1], 'time': v[2], 'prev_close': v[3], 'volume': v[4] if len(v) > 4 else None,
                       'age_min': round(age, 1) if age is not None else None, 'stale': stale, 'src': 'pool', 'open': opened}

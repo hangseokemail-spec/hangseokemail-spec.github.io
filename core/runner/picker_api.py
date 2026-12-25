@@ -15,8 +15,9 @@ HTTP
   GET  /health                                                           → {"ok":true,"key_set":bool,"queued":n,"today":n,"limit_day":20}
   POST /usage    {"app","feature","model","in","out","cache_read","cache_write","usd"} → 204  (키 없음, seoks.app 출처만, 한 주소 분당 30줄)
        앱별 질문하기 사용량 기록(주문 O-hq-질문사용량 12/1) — 질문·답 내용은 받지 않는다. <dir>/usage/<KST날짜>.jsonl 에 한 줄.
-  GET  /quote?t=AAPL,005930.KS,^GSPC,…(야후 기호 그대로 120개까지, 키 없음 — Picker·Stock)                          → {"at","q":{티커:[가격, 전일 대비 %, 시각(초), 전일 종가]}}  (2026-12-01 선생님 "토큰 안 드는 실시간에 가까운 시세")
-       야후 spark(20개씩 한 번에, 지연 거의 없음)를 서버가 대신 받아 종목마다 60초 묶어 둠 — 화면이 1분마다 불러도 야후에는 1분에 한 번. 같은 주소 10분 200번까지.
+  GET  /quote?t=AAPL,005930.KS,^GSPC,…(야후 기호 그대로 120개까지, 키 없음 — Picker·Stock)                          → {"at","q":{티커:[가격, 전일 대비 %, 시각(초), 전일 종가, 시가, 고가, 저가]}}  (2026-12-01 선생님 "토큰 안 드는 실시간에 가까운 시세")
+       정규장이면 서버의 토스 값이 먼저(몇 초), 없는 종목은 야후 spark(20개씩 한 번에, 종목마다 20초 묶음). 화면은 5초마다 불러도 됨. 같은 주소 10분 1,500번까지.
+       이 값은 화면 표시용 — 매수·매도 판단과 알림은 확정 종가로 한다(12/23 석스님).
   POST /calc    {"ticker":"BE"}  (키 없음, seoks.app 출처만 — 2026-12-02 O-picker-전종목실시간 3 '찾아본 종목은 즉시')   → 202 {"req","state","position"}
        티커 화면이 연 종목 파일이 묵었을 때(기준일 < 보드 기준일) 그 한 종목 기술적 분석만 다시 계산(토큰 0, AI 판정 없음).
        분석 범위(S&P 500 + 시총 상위 100 — <dir>/calc_universe.json, 실행기가 씀) 안 종목만, 한 주소 분당 3번, 하루 300건, 같은 티커 10분 안이면 그 요청을 돌려줌.
@@ -30,10 +31,13 @@ HTTP
 키·이유 원문은 로그에 쓰지 않는다(이유는 요청 파일에만 — 서버 안, 커밋 안 함).
 """
 import argparse, datetime as dt, hmac, json, os, re, secrets as _sec, subprocess, sys, threading, time, urllib.request
+from concurrent.futures import ThreadPoolExecutor
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import urlparse, parse_qs
+from zoneinfo import ZoneInfo
 
 KST = dt.timezone(dt.timedelta(hours=9))
+NY = ZoneInfo('America/New_York')
 ORIGIN = 'https://seoks.app'
 DAY_LIMIT = 20
 TICKER_GAP_S = 600
@@ -97,12 +101,16 @@ class Usage:
 
 # ───────────────────────── 시세(/quote) ─────────────────────────
 class Quotes:
-    """야후 spark를 20개씩 묶어 받고 종목마다 TTL초 동안 묶어 둔다. 표준 라이브러리만, 메모리는 종목 수백 개 분."""
-    TTL, MAX_T, IP_LIMIT, IP_WINDOW = 60, 120, 200, 600
+    """지금 가격. 정규장이면 서버의 토스 값(웹소켓 100종목은 1~2초, 나머지는 몇 초마다 훑은 값 — core/toss/stream.py·sweep.py)이 먼저고,
+    없는 종목(지수·환율·선물)과 장 밖은 야후 spark. 전일 종가·시가·고가·저가는 늘 야후 것. 표준 라이브러리만, 메모리는 종목 수백 개 분.
+    토스 값을 쓰는 조건: 야후보다 새 체결 · 3분 안에 쓴 파일 · 야후와 크게 어긋나지 않음. 하나라도 아니면 야후 값 그대로."""
+    TTL, TTL_TOSS, MAX_T, IP_LIMIT, IP_WINDOW = 20, 180, 120, 1500, 600
     UA = {'User-Agent': 'Mozilla/5.0 (seoks-picker quote)'}
+    LIVE = os.path.join(os.environ.get('RUNNER_ROOT', '/srv/seoks'), 'share', 'toss', 'live')
 
     def __init__(self):
         self.c, self.lock, self.hits = {}, threading.Lock(), {}
+        self.files, self.want, self.want_at, self.hold = {}, {}, 0, 0
 
     def allow(self, ip):
         t = time.time()
@@ -123,25 +131,108 @@ class Quotes:
             pc = v.get('chartPreviousClose') or v.get('previousClose')
             if not cl: continue
             p = float(cl[-1])
-            out[k] = [round(p, 4), round((p / pc - 1) * 100, 2) if pc else None, int(ts[-1]) if ts else int(time.time()), pc]
+            out[k] = [round(p, 4), round((p / pc - 1) * 100, 2) if pc else None, int(ts[-1]) if ts else int(time.time()), pc,
+                      *(round(float(x), 4) for x in (cl[0], max(cl), min(cl)))]       # 오늘의 시가·고가·저가(5분 값에서 잰 것)
         return out
+
+    # ── 토스 값(서버 안 파일) ──
+    def _file(self, name):
+        """바뀐 때만 다시 읽는다. 3분 넘게 안 바뀌었으면 없는 것으로."""
+        p = os.path.join(self.LIVE, name)
+        try:
+            m = os.stat(p).st_mtime
+            if time.time() - m > 180:
+                return {}
+            if self.files.get(name, (0,))[0] != m:
+                with open(p, encoding='utf-8') as f:
+                    self.files[name] = (m, json.load(f).get('q') or {})
+            return self.files[name][1]
+        except (OSError, ValueError, AttributeError):
+            return {}
+
+    def toss(self, sym):
+        """[가격, 체결 초] — 웹소켓과 훑은 값 중 새 체결. 없으면 None."""
+        best = None
+        v = self._file('sweep.json').get(sym)
+        if v:
+            best = [float(v[0]), int(v[1])]
+        if '.' not in sym:
+            w = self._file('quotes.json')
+            w = w.get(sym) or w.get(sym.replace('-', '.'))
+            try:
+                if w and (best is None or dt.datetime.fromisoformat(w['t']).timestamp() > best[1]):
+                    best = [float(w['p']), int(dt.datetime.fromisoformat(w['t']).timestamp())]
+            except (KeyError, TypeError, ValueError):
+                pass
+        return best
+
+    @staticmethod
+    def day(sym, ts):
+        return dt.datetime.fromtimestamp(ts, KST if sym.endswith(('.KS', '.KQ')) else NY).date()
+
+    def merge(self, sym, y, x, asked):
+        """야후 값 y 위에 토스 값 x. asked: 야후를 받은 시각."""
+        if not x or x[1] <= y[2]:
+            return y
+        p, ts = x
+        if self.day(sym, ts) == self.day(sym, y[2]):
+            if not y[0] or abs(p / y[0] - 1) > (0.02 if ts - y[2] < 120 else 0.12):     # 같은 때 값이 어긋나면 야후
+                return y
+            pc, o, h, l = y[3], y[4], max(y[5], p), min(y[6], p)
+        elif ts - y[2] < 5 * 86400 and asked >= ts - 120 and abs(p / y[0] - 1) <= 0.31:   # 오늘 첫 체결 — 야후에 아직 오늘 값이 없음(국내는 20분 늦음)
+            pc, o, h, l = y[0], p, p, p
+        else:
+            return y
+        return [round(p, 4), round((p / pc - 1) * 100, 2) if pc else None, ts, pc, o, h, l]
+
+    def ask(self, tickers, t):
+        """지금 화면이 보는 종목을 적어 둔다 → sweep.py가 보고 더 자주 훑는다(서버 안 파일, 밖으로 안 나감)."""
+        with self.lock:
+            self.want.update((x, int(t)) for x in tickers)
+            if t - self.want_at < 3 or not USAGE_DIR[0]:
+                return
+            self.want_at = t
+            self.want = {k: v for k, v in self.want.items() if t - v < 120}
+            body = json.dumps(self.want)
+        try:
+            p = os.path.join(USAGE_DIR[0], 'want.json')
+            with open(p + '.tmp', 'w', encoding='utf-8') as f:
+                f.write(body)
+            os.chmod(p + '.tmp', 0o640)
+            os.replace(p + '.tmp', p)
+        except OSError:
+            pass
 
     def get(self, tickers):
         t = time.time()
+        self.ask(tickers, t)
+        T = {x: self.toss(x) for x in tickers}
         with self.lock:
-            need = [x for x in tickers if x not in self.c or t - self.c[x][0] > self.TTL]
-        for i in range(0, len(need), 20):
+            def old(x):
+                if x not in self.c: return True
+                a, v = self.c[x]; f = T[x]
+                if t < self.hold: return False                                    # 야후가 막으면 1분 쉼(있던 값과 토스 값으로)
+                if f and f[1] > v[2]: return t - a > (self.TTL_TOSS if self.day(x, f[1]) == self.day(x, v[2]) else 60)
+                return t - a > (self.TTL if t - v[2] < 1800 else 60)      # 장이 닫힌 종목은 1분에 한 번이면 충분
+            need = [x for x in tickers if old(x)]
+        def pull(part):
             try:
-                got = self._spark(need[i:i + 20])
+                got = self._spark(part)
             except Exception as e:
                 sys.stderr.write('%s quote 실패 %s\n' % (iso(), str(e)[:80])); got = {}
+                if getattr(e, 'code', 0) == 429: self.hold = t + 60
             with self.lock:
                 for k, v in got.items(): self.c[k] = (t, v)
+        parts = [need[i:i + 20] for i in range(0, len(need), 20)]
+        if len(parts) > 1:                                                        # 종목이 많은 화면도 한 번 받는 시간에(12/25 — 묶음을 차례로 받아 종목 수만큼 늦었음). 부르는 수는 그대로
+            with ThreadPoolExecutor(3) as ex: list(ex.map(pull, parts))
+        elif parts: pull(parts[0])
         with self.lock:
             if len(self.c) > 3000: self.c = {k: v for k, v in self.c.items() if t - v[0] < 3600}
-            return {x: self.c[x][1] for x in tickers if x in self.c}
+            return {x: self.merge(x, self.c[x][1], T[x], self.c[x][0]) for x in tickers if x in self.c}
 
 
+USAGE_DIR = ['']            # serve()가 --dir 로 바꿈(서버에서 이 사용자가 쓸 수 있는 유일한 자리)
 QUOTES = Quotes()
 USAGE = Usage('/tmp/seoks-usage')   # serve()가 --dir 로 바꿈
 
@@ -548,9 +639,32 @@ def make_handler(app):
     return H
 
 
+def reload_when_changed():
+    """서버 허브가 이 파일의 새 판을 당기면(5분마다) 스스로 끝나고 systemd(Restart=always, 3초)가 새 판으로 켠다. 문법이 깨진 판이면 그대로 돈다."""
+    me = os.path.abspath(__file__)
+    try:
+        with open(me, encoding='utf-8') as f:
+            was = f.read()
+    except OSError:
+        return
+    while True:
+        time.sleep(30)
+        try:
+            with open(me, encoding='utf-8') as f:
+                new = f.read()
+            if new and new != was:
+                compile(new, me, 'exec')
+                sys.stderr.write(f'{iso()} 새 판 — 다시 켬\n')
+                os._exit(0)
+        except (OSError, SyntaxError, ValueError):
+            pass
+
+
 def serve(A):
     global USAGE
     USAGE = Usage(A.dir)
+    USAGE_DIR[0] = A.dir
+    threading.Thread(target=reload_when_changed, daemon=True).start()
     app = App(A.dir, A.key_file)
     try:
         app.q.ensure()

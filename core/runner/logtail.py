@@ -2,7 +2,7 @@
 """서버 작업 로그 끝을 허브로(12/1 O-hq-12월1일판단 — deploy-site 08:25 실패 원인 보기).
 깨우기 `core/runner/kick/log-tail.txt`로 돈다. 비밀값이 섞이지 않게 긴 글자열·키 냄새 나는 줄은 가린다.
 쓰는 법: logtail.py --root /srv/seoks --jobs deploy-site --out core/ops/logtail.txt [--n 80]"""
-import argparse, glob, json, os, re, datetime as dt
+import argparse, glob, json, os, re, subprocess, datetime as dt
 
 LONG = re.compile(r'[A-Za-z0-9_\-+/=]{28,}')
 RISKY = re.compile(r'(token|secret|password|passwd|authorization|bearer|api[_-]?key|cookie)', re.I)
@@ -23,6 +23,18 @@ def mtime(p):
         return dt.datetime.fromtimestamp(os.path.getmtime(p), KST).isoformat(timespec='seconds')
     except OSError:
         return '(못 읽음)'
+
+
+def unit_since(u):
+    """서비스가 켜진 뒤 지난 시간으로 켜진 시각을 낸다(ps etimes — 시간대 표기에 흔들리지 않게)."""
+    try:
+        run = lambda *a: subprocess.run(a, capture_output=True, text=True, timeout=10).stdout.strip()
+        pid = run('systemctl', 'show', '-p', 'MainPID', '--value', u)
+        if not pid.isdigit() or pid == '0':
+            return '(꺼져 있음)'
+        return (dt.datetime.now(KST) - dt.timedelta(seconds=int(run('ps', '-o', 'etimes=', '-p', pid)))).isoformat(timespec='seconds')
+    except (OSError, ValueError, subprocess.SubprocessError) as e:
+        return f'(못 읽음: {e.__class__.__name__})'
 
 
 def tail(p, n):
@@ -46,6 +58,43 @@ def main():
     for f in sorted(glob.glob(os.path.join(A.root, 'state', 'state-*.json'))):
         out.append(f'- {os.path.basename(f)}: {mtime(f)}')
     out.append('')
+    # 작업실·레이더 API가 새 코드로 다시 켜졌나(12/22 B — 잠금 밖에서 볼 길이 없어서). 시각만, 내용은 안 읽는다
+    # 지금 도는 작업 전부(12/23 금융 신선도 — 목록 밖 작업이 허브 잠금을 쥐어 ta-build·regime-daily가 밀린 것을 보려고)
+    run = []
+    for f in sorted(glob.glob(os.path.join(A.root, 'state', 'state-*.json'))):
+        try:
+            jobs = json.load(open(f, encoding='utf-8')).get('jobs') or {}
+        except (OSError, ValueError):
+            continue
+        for n, js in jobs.items():
+            st, en = str(js.get('last_start') or ''), str(js.get('last_end') or '')
+            if st and (not en or en < st):
+                run.append(f'- {n} ({os.path.basename(f)}) 시작 {st[:19]}')
+    out += ['## 지금 도는 작업(상태 파일 기준)', *(run or ['- 없음']), '']
+    # 쥐인 잠금(flock을 잠깐 시험만 — 잡히면 바로 놓음)과 자리별 마지막 차례(12/23 금융 신선도 — 08:35 뒤 큰 작업이 하나도 안 돈 까닭 보기)
+    import fcntl
+    held = []
+    for f in sorted(glob.glob(os.path.join(A.root, 'state', 'locks', '*.lock'))):
+        try:
+            with open(f, 'a') as fh:
+                try:
+                    fcntl.flock(fh, fcntl.LOCK_EX | fcntl.LOCK_NB)
+                    fcntl.flock(fh, fcntl.LOCK_UN)
+                except BlockingIOError:
+                    held.append(f'- {os.path.basename(f)[:-5]} (파일 시각 {mtime(f)})')
+        except OSError:
+            pass
+    out += ['## 지금 쥐인 잠금', *(held or ['- 없음']), '']
+    for n in ('sched.json', 'light_pass.json'):
+        try:
+            js = json.load(open(os.path.join(A.root, 'state', n), encoding='utf-8'))
+            js = {k: v for k, v in js.items() if not isinstance(v, (dict, list))} if isinstance(js, dict) else js
+            out += [f'## {n} (파일 시각 {mtime(os.path.join(A.root, "state", n))}, 글자·숫자 칸만)', clean(json.dumps(js, ensure_ascii=False))[:1200], '']
+        except (OSError, ValueError):
+            out += [f'## {n}: 없음', '']
+    out += ['## 작업실 상태 서버(시각만, KST)', f'- seoks-radar-api 켜진 시각: {unit_since("seoks-radar-api")}',
+            f'- 서버 order_api.py: {mtime(os.path.join(A.root, "hub/core/workroom/order_api.py"))}',
+            f'- 작업실 state.json: {mtime(os.path.join(A.root, "state/radar-data/workroom/state.json"))}', '']
     for j in A.jobs.split(','):
         out += [f'## {j}.log (끝 {A.n}줄)', *tail(os.path.join(A.root, 'logs', f'{j}.log'), A.n), '']
         # 실행기 상태 칸(시작했나·미룸·줄 대기)과 오늘·어제 실행 기록(12/2 picker 편지 — chart-intraday 23:47 회차 확인)

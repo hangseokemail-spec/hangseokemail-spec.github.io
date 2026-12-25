@@ -37,7 +37,7 @@ MAX_FIRE_TRY = 3
 MAX_TEXT = 3000
 HEART_H = 6          # 새 글이 없어도 이 시간마다 상태 장부를 새로 씀(살아 있음 표시)
 ERR_RETRY_MIN = 30   # 읽기 오류가 이어지면 이 간격으로 다시 기록
-BOT_HEADS = re.compile(r'^(받음 · |✓ 승인|승인 적용 못 함|답 · |남은 승인|\[승인실\]|연합 작전 중계|\[(막힘|끝남)[^\]]*\] 연합 작전 중계)')   # 우리 봇이 올리는 글 머리(남의 글 수에서 뺌)
+BOT_HEADS = re.compile(r'^(받음 · |✓ 승인|승인 적용 못 함|답 · |남은 승인|\[승인실\]|연합 작전 중계|AI들이 하는 일 · |\[(막힘|끝남)[^\]]*\] 연합 작전 중계)')   # 우리 봇이 올리는 글 머리(남의 글 수에서 뺌)
 SHEET_ID = '13Hq0vwWtvsoqsFElVA7ZoOoLzJBCp65gxJd7wpnpCOQ'
 SHEET_URL = f'https://docs.google.com/spreadsheets/d/{SHEET_ID}/edit'
 GUIDE_URL = 'https://docs.google.com/document/d/14eVoAZuBpjGjH2GApm2CBf-RwtFzxLmyEH-64y5USq4/edit'
@@ -283,7 +283,7 @@ def do_picks(a, chat_id, picks):
             if r.get('again'):
                 line = f"✓ 승인 {R.ask_short(aid)} · 이미 {r.get('choice') or '답'}(으)로 정해져 있어 그대로 둡니다"
             else:
-                line = f"✓ 승인 {R.ask_short(aid)} · {k} 적용 — 물은 친구에게 전했어요"
+                line = f"✓ 승인 {R.ask_short(aid)} · {k} 적용했어요. 여쭤본 AI에게도 전했어요"
             done.append({'id': aid, 'k': k, 'ok': True})
         except Exception as e:  # noqa: BLE001
             line = f"승인 적용 못 함({R.ask_short(aid)} {k}): {R.mask(str(e))[:120]} — 다시 눌러 주시면 한 번 더 해 볼게요"
@@ -518,14 +518,15 @@ def try_fire(a, st, new_rels, metas):
 
 def ack(chat_id, ms, how, pre=''):
     R = relay()
-    when = {'fired-tg': '통합 전략팀 창구를 깨웠어요 — 답을 찾아 이 방으로 보내 드릴게요.',
-            'fired': '대장(A 듀엣)을 깨웠어요 — 장부 대화 탭에 적고 받는이에게 알립니다.',
-            'gap': '3분 안에 대장을 깨운 적이 있어 곧 같이 넘깁니다.',
-            'deferred': '발행 보호 시간(화~토 04:20~08:45)이라 08:45 뒤 대장에게 넘깁니다.',
-            'capped': f'오늘 깨우기 {MAX_FIRE_PER_DAY}번을 다 써서 정기 처리로 넘깁니다(장부 지시서에는 남김).'}.get(
-        how, '대장 깨우기가 지금 안 돼 다시 해 볼게요(장부 지시서에는 남김).')
+    when = {'fired-tg': '전략실의 클로드에게 바로 전했어요. 답을 찾는 대로 이 방에 보내 드릴게요.',
+            'fired': '전략실의 클로드에게 전했어요. 내용을 보고 맡을 AI에게 넘길 거예요.',
+            'gap': '조금 전에 보내신 말씀과 묶어 몇 분 안에 전할게요.',
+            'deferred': '지금은 아침 신문을 만드는 시간(화~토 04:20~08:45)이라 08:45가 지나면 전할게요.',
+            'capped': '오늘 바로 전할 수 있는 횟수를 다 썼어요. 말씀은 적어 두었고, 다음 정기 확인 때 처리해요.'}.get(
+        how, '지금은 전하지 못했어요. 말씀은 적어 두었고 다시 전해 볼게요.')
     to = sorted({x for m in ms for x in address(m['text'])[1]})
-    head = f'받음 · {pre}{now():%H:%M} · 석스님 말 {len(ms)}건 → {", ".join(to)}'
+    names = '' if to == ['전체'] else ' 받는 이: ' + R.say().whos(to) + '.'
+    head = f'받음 · {pre}{now():%H:%M} · 석스님 말씀 {len(ms)}건을 받았어요.' + names
     r = R.send(chat_id, head + '\n' + when)
     return bool(r.get('ok'))
 

@@ -424,7 +424,7 @@ export async function riskCheck(view, cfg) {
   const over = W.filter((x) => !x.isCash && x.w > (x.cls === '개별주' ? capS : capP) + 1e-9);
   if (over.length) {
     const after = capped((x) => (x.cls === '개별주' ? capS : capP), () => true);
-    cards.push({ id: 'R1', level: 'warning', title: `${over.map((x) => x.name).join(', ')}이(가) 상한을 넘었어요`, why: over.map((x) => `${x.name} ${(x.w * 100).toFixed(1)}% (상한 ${((x.cls === '개별주' ? capS : capP) * 100).toFixed(0)}%)`).join(' · '), altLabel: `상한까지 줄이고 넘친 만큼 나머지에 비례로 나누기`, after, cmp: await compare(after), diff: diffText(W, after) });
+    cards.push({ id: 'R1', level: 'warning', title: `${over.map((x) => x.name).join(', ')}이(가) 상한을 넘었어요`, why: over.map((x) => `${x.name} ${(x.w * 100).toFixed(1)}% (상한 ${((x.cls === '개별주' ? capS : capP) * 100).toFixed(0)}%)`).join(' · '), altLabel: `상한까지 줄이고 넘는 만큼은 나머지에 비율대로 나누기`, after, cmp: await compare(after), diff: diffText(W, after) });
   }
   // R2 집중도
   const hhi = W.reduce((t, x) => t + x.w * x.w, 0);
@@ -439,7 +439,7 @@ export async function riskCheck(view, cfg) {
     const rt = rest.reduce((t, x) => t + x.w, 0) || 1;
     rest.forEach((x) => { x.w += cut * x.w / rt; });
     const effN2 = 1 / after.reduce((t, x) => t + x.w * x.w, 0);
-    cards.push({ id: 'R2', level: 'caution', title: `상위 3개가 ${(top3 * 100).toFixed(0)}%, 실제로는 ${effN.toFixed(1)}종목처럼 움직여요`, why: `${W.filter((x) => !x.isCash).length}종목을 들고 있지만 비중이 몰려 있어 유효 종목 수(1/HHI)가 ${effN.toFixed(1)}개예요.`, altLabel: `상위 3개를 각각 20%씩 줄여 나머지 보유 종목에 나누기 → 유효 종목 수 ${effN2.toFixed(1)}개`, after, cmp: await compare(after), diff: diffText(W, after) });
+    cards.push({ id: 'R2', level: 'caution', title: `상위 3개가 ${(top3 * 100).toFixed(0)}%, 실제로는 ${effN.toFixed(1)}종목처럼 움직여요`, why: `${W.filter((x) => !x.isCash).length}종목을 보유하고 있지만 비중이 쏠려 있어 유효 종목 수(1/HHI)가 ${effN.toFixed(1)}개예요.`, altLabel: `상위 3개를 각각 20%씩 줄여 나머지 보유 종목에 나누기 → 유효 종목 수 ${effN2.toFixed(1)}개`, after, cmp: await compare(after), diff: diffText(W, after) });
   }
   // R4 사실상 중복(상관 0.95 이상)
   const dup = await duplicates(W.filter((x) => !x.isCash && assetInfo(x.key)).slice(0, 12));
@@ -447,19 +447,19 @@ export async function riskCheck(view, cfg) {
     const [a, b, c] = dup;
     const after = W.map((x) => ({ ...x })).filter((x) => x.key !== b.key);
     after.find((x) => x.key === a.key).w += b.w;
-    cards.push({ id: 'R4', level: 'info', title: `${a.name}와 ${b.name}는 거의 똑같이 움직여요`, why: `최근 3년 월간 상관계수 ${c.toFixed(2)}. 두 개를 들고 있어도 분산 효과는 거의 없어요.`, altLabel: `${b.name}를 ${a.name}로 합치기 → 관리할 종목 1개 줄이고 그 자리를 다른 노출에 쓰기`, after, cmp: await compare(after), diff: diffText(W, after) });
+    cards.push({ id: 'R4', level: 'info', title: `${a.name}와 ${b.name}는 거의 똑같이 움직여요`, why: `최근 3년 월간 상관계수 ${c.toFixed(2)}. 둘 다 보유해도 분산 효과는 거의 없어요.`, altLabel: `${b.name}를 ${a.name}로 합치기 → 관리할 종목 1개 줄이고 그 자리에 다른 자산 담기`, after, cmp: await compare(after), diff: diffText(W, after) });
   }
   // R5 통화 노출
   const usd = W.filter((x) => x.fx === 'USD').reduce((t, x) => t + x.w, 0);
   if (usd > 0.85) {
     const loss = usd * 0.1 * view.total;
     const target = 0.7;
-    cards.push({ id: 'R5', level: 'info', title: `달러 노출이 ${(usd * 100).toFixed(0)}%예요`, why: `원/달러 환율이 10% 내리면 원화 평가액이 약 ${Math.round(loss / 1e4).toLocaleString('ko-KR')}만원 줄어요(주가 변화 없을 때).`, altLabel: `달러 노출 일부(${((usd - target) * 100).toFixed(0)}%p)를 환헤지(H) ETF나 국내 자산으로 바꾸면 같은 상황에서 ${Math.round((target * 0.1 * view.total) / 1e4).toLocaleString('ko-KR')}만원 감소`, fxOnly: { before: usd, after: target } });
+    cards.push({ id: 'R5', level: 'info', title: `달러 노출이 ${(usd * 100).toFixed(0)}%예요`, why: `원/달러 환율이 10% 내리면 원화 평가액이 약 ${Math.round(loss / 1e4).toLocaleString('ko-KR')}만원 줄어요(주가 변화 없을 때).`, altLabel: `달러 노출 일부(${((usd - target) * 100).toFixed(0)}%p)를 환헤지(H) ETF나 국내 자산으로 바꾸면 같은 상황의 평가액 감소가 ${Math.round((target * 0.1 * view.total) / 1e4).toLocaleString('ko-KR')}만원에 그쳐요`, fxOnly: { before: usd, after: target } });
   }
   // R6 스트레스
   const st = await stressTest(W);
   const worst = st.reduce((a, b) => ((b.ret ?? 0) < (a.ret ?? 0) ? b : a), st[0]);
-  const stressCard = { id: 'R6', level: worst.ret < -0.4 ? 'warning' : 'info', title: worst.ret == null ? '과거 위기 구간 손실' : `과거 위기 때라면: ${worst.name} ${(worst.ret * 100).toFixed(1)}%`, why: `지금 비중을 그대로 과거 급락 구간에 넣어 본 손실률이에요(원화 기준, 상장 전 국내 ETF는 같은 지수 ETF로 대신 계산).`, table: st };
+  const stressCard = { id: 'R6', level: worst.ret < -0.4 ? 'warning' : 'info', title: worst.ret == null ? '과거 위기 구간 손실' : `과거 위기 때라면: ${worst.name} ${(worst.ret * 100).toFixed(1)}%`, why: `과거 급락 때 지금 비중대로 보유했다고 가정하고 계산한 손실률이에요(원화 기준, 상장 전 국내 ETF는 같은 지수 ETF로 대신 계산).`, table: st };
   if (worst.ret < -0.35 && cards[0]?.after) stressCard.altLabel = `위 첫 번째 대안을 쓰면 가장 나빴던 구간 손실이 ${(cards[0].cmp?.before.stress * 100 || 0).toFixed(1)}% → ${(cards[0].cmp?.after.stress * 100 || 0).toFixed(1)}%`;
   cards.push(stressCard);
   // R8 평균 상관 높음 → 상관 낮은 후보 10% 편입
@@ -470,7 +470,7 @@ export async function riskCheck(view, cfg) {
     if (best) {
       const after = W.map((x) => ({ ...x, w: x.w * 0.9 }));
       after.push({ key: best.key, name: assetInfo(best.key)?.n || best.key, w: 0.1, cls: 'ETF', fx: 'USD' });
-      cards.push({ id: 'R8', level: 'caution', title: `보유 종목끼리 평균 상관이 ${avgC.toFixed(2)}로 높아요`, why: '떨어질 때 함께 떨어질 가능성이 커요.', altLabel: `지금과 상관이 가장 낮은 ${assetInfo(best.key)?.n}(${best.key}, 상관 ${best.c.toFixed(2)})를 10% 편입`, after, cmp: await compare(after), diff: diffText(W, after) });
+      cards.push({ id: 'R8', level: 'caution', title: `보유 종목 간 평균 상관계수가 ${avgC.toFixed(2)}로 높아요`, why: '떨어질 때 함께 떨어질 가능성이 커요.', altLabel: `지금 보유 자산과 상관계수가 가장 낮은 ${assetInfo(best.key)?.n}(${best.key}, 상관계수 ${best.c.toFixed(2)})를 10% 담기`, after, cmp: await compare(after), diff: diffText(W, after) });
     }
   }
   // 기간별 성적: 지금 구성 + 대안마다

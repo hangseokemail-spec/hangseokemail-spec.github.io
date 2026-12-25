@@ -59,6 +59,7 @@ USAGE = os.path.join(HERE, 'feeds', 'usage.json')
 TYPES = ('event', 'report', 'blog', 'fringe', 'gist')
 AXES = ('ai', 'semi', 'cyber')
 STANCES = ('bull', 'bear', 'neutral')
+FACTS = ('발표', '보도', '소문')   # 회사·정부가 직접 낸 것 / 언론·증권사가 확인해 전한 것 / 이름 없는 출처나 방에서만 도는 말(12/25)
 STANCE_ALIAS = {'긍정': 'bull', '부정': 'bear', '중립': 'neutral', 'positive': 'bull', 'negative': 'bear'}
 VIEWS = ('up', 'keep', 'down', 'new', 'none')
 VIEW_ALIAS = {'상향': 'up', '유지': 'keep', '하향': 'down', '신규': 'new', '없음': 'none', '': 'none'}
@@ -309,7 +310,7 @@ LEAD_NEG_RE = re.compile(r'(?:앞서|선행하|뒤따르|뒤따라|이어지|이
                          r"\b(?:does|do|did)\s?n[o']t\s+(?:lead|precede|drive|follow)|\bnot\s+(?:lead|precede|drive)|\bno\s+lead", re.I)
 # 우리 산출물·모델 글(되먹임 금지 — taint=1). src_key·url·by에서 찾는다.
 # 12/9 판정 1-④(brain4 검수): '석스'·'seoks'는 낱말로만 — '카리스석스'(석스님 개인 방, 사람 글) 같은 이름 안 글자는 오탐
-TAINT_RE = re.compile(r'seoks\.app|hangseokemail-spec|(?<![가-힣A-Za-z])석스(?![가-힣]*님)(?=\s|$|[^가-힣]|\s?브리프|\s?가판대)|\bseoks\b|seokonomy|석코노미|'
+TAINT_RE = re.compile(r'seoks\.app|hangseokemail-spec|(?<![가-힣A-Za-z])석스(?![가-힣]*님|-리서치)(?=\s|$|[^가-힣]|\s?브리프|\s?가판대)|\bseoks\b|seokonomy|석코노미|'
                       r'^(?:brief|bridge|paper|wind|seoks|model|ai|gpt|gemini|claude|llm)[:/]|:(?:gpt|gemini|claude|chatgpt)$|chatgpt\.com|perplexity\.ai', re.I)
 
 
@@ -528,6 +529,9 @@ def _norm_brief(c, typed):
             warn.append(f'stance 모름: {st}')
             st = None
         c['stance'] = st
+    if c.get('fact') not in (None, '') + FACTS:
+        warn.append(f"fact 모름: {c['fact']}")
+        c['fact'] = None
     src = c.get('src')
     if isinstance(src, dict):
         src = [src]
@@ -959,7 +963,7 @@ def _selftest_point():
     pf = _norm_card(dict(base, src=[{'url': 'https://t.me/lupin/123'}, {'url': 'https://t.me/s/somong/9'}, {'url': 'https://www.youtube.com/@abc/videos'},
                                     {'url': 'https://x.com/someone/status/1'}, {'url': 'https://blog.naver.com/kim/2233'}]))
     assert pf['root'] == ['t.me/lupin', 't.me/somong', 'youtube.com/@abc', 'x.com/someone', 'blog.naver.com/kim'], pf['root']   # ③ 플랫폼은 채널 단위
-    for nm, t in (('telegram:카리스석스의 주식 이야기 Chat', 0), ('news:석스님 인터뷰', 0), ('telegram:석스 브리프', 1), ('blog:seoks', 1), ('blog:seoksan', 0)):
+    for nm, t in (('telegram:카리스석스의 주식 이야기 Chat', 0), ('news:석스님 인터뷰', 0), ('telegram:석스 브리프', 1), ('blog:seoks', 1), ('blog:seoksan', 0), ('석스-리서치·Yardeni QuickTakes', 0)):
         assert _norm_card(dict(base, src=[{'src_key': nm}]))['taint'] == t, nm                # ④ 이름 오탐은 낱말 경계로
     tu = _norm_card(dict(base, known_at=None, ts_pub=''))
     assert tu['ts_pub'] is None and tu['ts_unknown'] is True                                 # ⑤ ts_pub 빈 값 — 막지 않고 '시각 모름'
@@ -971,7 +975,7 @@ def _selftest_brief(ev):
     assert old['type'] == 'report' and old['axis'] == [] and old['conf'] is None and old['src'] == [] and old['report'] is None
     assert '_typed' not in old
     n = put_cards([{'event_id': 'cl:t:hbm', 'type': 'event', 'claim': 'HBM 가격이 또 올랐다', 'conf': 130, 'score': '72',
-                    'axis': ['semi', 'bio'], 'thr': ['memory-cycle', 'new:hbm4', 'new:x', 'new:y', 'zzz'], 'stance': '긍정',
+                    'axis': ['semi', 'bio'], 'thr': ['memory-cycle', 'new:hbm4', 'new:x', 'new:y', 'zzz'], 'stance': '긍정', 'fact': '소문',
                     'src': [{'name': '갑', 'src_key': 'report:갑증권', 'grade': 'A'}, {'name': '을', 'src_key': 'news:을일보'}],
                     'members': ['news:n1'], 'nums': [{'label': 'HBM', 'value': '23.5', 'unit': '%', 'asof': '2026-12-07'}]}])
     assert n == 1, n
@@ -981,8 +985,9 @@ def _selftest_brief(ev):
     assert c['nums'][0]['v'] == '23.5' and c['nums'][0]['u'] == '%' and any('모르는 실' in w for w in c['_warn'])
     assert card_src_keys(c) == ['report:갑증권', 'news:을일보']
     # 새 실은 같은 날 다음 카드에서도 2개를 넘지 않는다
-    put_cards([{'event_id': 'cl:t:2', 'type': 'event', 'claim': 'x', 'thr': ['new:z', 'new:hbm4']}])
+    put_cards([{'event_id': 'cl:t:2', 'type': 'event', 'claim': 'x', 'thr': ['new:z', 'new:hbm4'], 'fact': '풍문'}])
     assert get_cards(ids=['card:cl:t:2'])[0]['thr'] == ['new:hbm4']
+    assert c['fact'] == '소문' and get_cards(ids=['card:cl:t:2'])[0]['fact'] is None
     # report 칸 통과·view 이름 바꾸기, 리포트 A 하루 5편
     reps = [{'event_id': f'report:a{i}', 'type': 'report', 'grade': 'A', 'cls': '산업', 'claim': f'논지 {i}',
              'report': {'broker': '병증권', 'title': 't', 'view': '상향', 'read': 'full'}} for i in range(7)]
@@ -1151,7 +1156,8 @@ def main():
         lk = d.get('links') or {}
         print(f'묶음 {when} {d["date"]}: 카드 {d["n"]}', json.dumps({k: len(v) for k, v in d['by_cls'].items()}, ensure_ascii=False),
               f'· links ok/전체 {lk.get("ok", 0)}/{lk.get("total", 0)}(글 {lk.get("posts", 0)})')
-        if not d['n'] and not a.date:
+        # pm 0장은 편지를 쓰지 않는다(12/22): 저녁 소화(18:50)가 묶음(18:20)보다 뒤라 늘 빌 수 있음 — 저녁 회차가 빠지면 다음 am 0장 편지와 watchdog(24시간 0장)이 잡음
+        if not d['n'] and not a.date and when != 'pm':
             off = no_publish_slot(d['date'], when)
             print(f'편지 없음 — 발행 없는 회차({d["date"]} {when}, today.py --slot digest = none)' if off else ('편지', zero_letter(d)))
     elif a.cmd == 'sync':

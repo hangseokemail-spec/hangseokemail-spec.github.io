@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8"><title>디자인 뱅크</title>
+<meta name="claude:search" content="세계 곳곳에서 뽑힌 실제 디자인 작품을 벽에 걸어 놓고 보는 전시장. 갈래, 하는 일, 색, 한국 작품으로 고르고 작품을 누르면 크게 보며 무엇이 좋은지 읽는다.">
+<meta name="robots" content="noindex,nofollow,noarchive,noimageindex">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/static/pretendard-dynamic-subset.css">
+<style>
+:root{color-scheme:light;--ink:#111;--sub:#55585c;--line:#d9d9d9;--g:#fff}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:#fff;color:var(--ink);font:17px/1.6 Pretendard,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;word-break:keep-all;overflow:hidden}
+button,input{font:inherit;color:inherit}button{cursor:pointer;background:none;border:0;padding:0;text-align:left}
+a{color:inherit;text-underline-offset:4px}
+:focus-visible{outline:3px solid #0a5bd8;outline-offset:2px}
+#app{display:grid;grid-template-columns:224px minmax(0,1fr);height:100%}
+nav{padding:20px 0 0 24px;border-right:1px solid var(--line);display:flex;flex-direction:column;overflow-y:auto;scrollbar-width:none}
+nav h1{font-size:30px;line-height:1.2;letter-spacing:-.03em;margin:0 0 12px;font-weight:800}
+nav h1 button{font-weight:800}
+nav .i{display:flex;justify-content:space-between;align-items:baseline;width:100%;height:clamp(36px,5vh,46px);padding:0 16px 0 0;font-size:18px;line-height:clamp(36px,5vh,46px);font-weight:600;flex:none}
+nav .i span{font-size:15px;font-weight:400;color:var(--sub);font-variant-numeric:tabular-nums}
+nav .i[aria-current=true]{background:var(--g);margin-left:-24px;padding-left:24px;width:calc(100% + 24px);font-weight:800}
+nav .i[aria-current=true] span{color:#111}
+main{overflow-y:auto;overflow-x:hidden;height:100%;position:relative}
+#head{padding:0 32px}
+/* 모아 보기 */
+.row{padding:18px 0 0}
+.row>button{display:flex;align-items:baseline;gap:12px;font-size:26px;font-weight:800;letter-spacing:-.02em;line-height:1.3;margin-bottom:8px;min-height:40px}
+.row>button span{font-size:16px;font-weight:400;letter-spacing:0;color:var(--sub)}
+.strip{display:flex;gap:12px}
+.more{padding:36px 0 80px;display:flex;flex-wrap:wrap;gap:8px 28px;font-size:17px}nav .more{padding:18px 16px 0 0;flex-direction:column;font-size:15px;line-height:1.4;color:var(--sub)}
+@media(max-height:880px){nav .more{display:none}}@media(max-width:820px){nav .more{display:none}}
+/* 방 머리 */
+.lead{margin:0 -32px;background:var(--g);display:grid;grid-template-columns:minmax(0,1fr) auto;gap:40px;padding:0 40px 0 32px;height:clamp(270px,40vh,400px);overflow:hidden}
+.lead .t{display:flex;flex-direction:column;justify-content:flex-end;padding:0 0 28px}
+.lead h2{font-size:clamp(56px,7.4vw,108px);line-height:1.12;letter-spacing:-.045em;font-weight:800;margin:0 0 12px;white-space:nowrap;width:max-content}
+.lead p{margin:0;font-size:19px;line-height:1.55;max-width:32em}
+.lead .p{height:100%;padding:24px 0;display:flex;gap:20px;align-items:center}
+.lead .w{box-shadow:0 14px 34px rgba(0,0,0,.2)}
+.lead .w.cut{box-shadow:none}
+/* 고르는 줄 */
+#pick{position:sticky;top:0;background:#fff;z-index:3;padding:10px 32px 8px;display:flex;flex-wrap:wrap;gap:4px 24px;align-items:center;border-bottom:1px solid var(--line)}
+.jobs{display:flex;flex-wrap:wrap;gap:0 18px}
+.jobs button,.kr{height:44px;font-size:16px;color:var(--sub);white-space:nowrap}
+.jobs button[aria-pressed=true],.kr[aria-pressed=true]{color:#111;font-weight:800;box-shadow:inset 0 -3px #111}
+.jobs small{font-size:14px;margin-left:4px;font-weight:400}
+.cols{display:flex}
+.cols button{width:32px;height:44px;padding:8px 0}
+.cols i{display:block;height:28px}
+.cols button[aria-pressed=true] i{height:40px;margin-top:-6px;outline:2px solid #111;outline-offset:1px}
+.cols button:disabled{opacity:.15;cursor:default}
+#q{width:150px;height:40px;border:0;border-bottom:2px solid #111;border-radius:0;background:none;font-size:16px;padding:0}
+#wall{position:relative;margin:20px 32px 0}
+.w{position:relative;display:block;overflow:hidden;flex:none;background:#f1f1ef}
+.w img{position:absolute;display:block;max-width:none}
+.w.cut{background:#fff}
+.w.bad{background:#f1f1ef}.w.bad::after{content:attr(data-n);position:absolute;inset:10px;font-size:15px;line-height:1.4;color:var(--sub);overflow:hidden}
+.tile{position:absolute}.tile .w{width:100%}
+.cap{font-size:15px;line-height:1.35;padding-top:6px;height:46px;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;color:#333}
+@media(hover:hover){.tile:hover .cap,.strip button:hover{opacity:.75}}
+#rest{margin:28px 32px 90px;border-top:1px solid var(--line);padding-top:14px}
+#rest h3{font-size:19px;margin:0 0 6px}
+#rest ul{list-style:none;margin:0;padding:0;columns:260px;column-gap:28px}
+#rest li button{padding:6px 0;font-size:16px;line-height:1.45;min-height:36px}
+.none{padding:60px 0;font-size:20px}
+/* 도판 */
+dialog{border:0;padding:0;margin:0;width:100vw;height:100dvh;max-width:none;max-height:none;background:#fff;color:var(--ink);overflow:hidden}
+dialog[open]{display:grid;grid-template-columns:minmax(0,61fr) minmax(0,39fr);grid-template-rows:minmax(0,1fr) auto}
+#pic:focus{outline:0}#pic{background:var(--g);display:flex;align-items:center;justify-content:center;gap:28px;padding:32px;position:relative}
+#pic .w{background:none}
+#txt{overflow-y:auto;padding:28px 36px 24px}
+#txt h2{font-size:32px;line-height:1.3;letter-spacing:-.025em;margin:0 56px 6px 0;font-weight:800}
+#txt .by{color:var(--sub);font-size:16px;margin:0 0 18px}
+#txt .why{font-size:22px;line-height:1.5;font-weight:600;letter-spacing:-.015em;margin:0 0 20px}
+.pal{display:flex;height:56px;margin-bottom:4px;border:1px solid var(--line)}.pal i{display:block}
+.pl{display:flex;flex-wrap:wrap;gap:2px 18px;font-size:15px;color:var(--sub);margin-bottom:18px;font-variant-numeric:tabular-nums}
+.pl b{display:inline-block;width:11px;height:11px;margin-right:5px;border:1px solid #0002}
+#txt dl{margin:0;border-bottom:1px solid var(--line)}#txt dl div{display:grid;grid-template-columns:104px minmax(0,1fr);border-top:1px solid var(--line)}
+#txt dt,#txt dd{margin:0;padding:11px 0}
+#txt dt{font-weight:700;font-size:16px;padding-right:10px}
+#txt dd{font-size:16px;line-height:1.55}#txt dd span{display:block;color:var(--sub)}
+#txt .ch{font-size:16px;margin:16px 0;color:var(--sub)}
+.go{display:inline-block;background:#111;color:#fff;text-decoration:none;font-weight:700;padding:0 22px;height:48px;line-height:48px}
+#x{position:absolute;right:20px;top:20px;width:48px;height:48px;font-size:34px;line-height:46px;text-align:center;z-index:2}
+#next{grid-column:1/-1;border-top:1px solid var(--line);display:flex;align-items:center;gap:14px;padding:12px 24px 12px 200px;height:128px;background:#fff}
+#next>div{display:flex;gap:10px;overflow:hidden;flex:1;height:104px;align-items:center}
+#next .w[aria-current=true]{outline:4px solid #111;outline-offset:-4px}
+#next>button{font-size:17px;font-weight:700;height:48px;padding:0 12px;flex:none}
+@media(max-height:760px){#next{height:92px;padding-block:8px}#next>div{height:76px}#txt h2{font-size:27px}#txt .why{font-size:19px}.pal{height:40px}#pic{padding:20px}}
+@media(max-width:1100px) and (orientation:portrait) and (min-width:821px){dialog[open]{grid-template-columns:minmax(0,1fr);grid-template-rows:52fr 48fr auto}}
+@media(max-width:820px){
+ body{overflow:auto}html,body,#app,main{height:auto}#app{display:block}main{overflow:visible}
+ nav{position:static;flex-direction:row;overflow-x:auto;padding:12px 16px;gap:16px;border:0;border-bottom:1px solid var(--line);align-items:center}nav h1{margin:0;font-size:22px;white-space:nowrap;flex:none}
+ nav .i,nav .i[aria-current=true]{flex:none;width:auto;padding:0;white-space:nowrap;height:44px;line-height:44px;gap:5px}nav .i[aria-current=true]{margin:0;padding:0 10px;width:auto}
+ #head,#pick{padding-inline:16px}#pick{position:static}.cols{margin:0}.cols button{width:28px}#wall,#rest{margin-inline:16px}
+ .lead{margin:0 -16px;padding:0 16px;grid-template-columns:1fr;height:auto}.lead .t{padding:24px 0}.lead .p{height:220px;padding:0 0 20px;overflow:hidden}.lead h2{font-size:52px}
+ .strip{overflow-x:auto}
+ dialog[open]{display:block;overflow:auto}#txt h2{font-size:24px;margin-right:44px}#pic{height:52vh}#txt{padding:20px 16px 100px}#next{position:fixed;bottom:0;left:0;right:0;height:64px;padding:8px 16px}#next>div{height:48px}
+}
+</style></head><body>
+<div id="app"><nav id="nav" aria-label="갈래"></nav><main id="main"><div id="head"></div><div id="pick" hidden></div><div id="wall"></div><div id="rest" hidden></div></main></div>
+<dialog id="dlg" aria-labelledby="dt"><button id="x" aria-label="닫기">×</button><div id="pic" tabindex="-1" autofocus></div><div id="txt"></div><div id="next"></div></dialog>
+<script>
+{
+// 날짜와 숫자가 줄 끝에서 갈라지지 않게 묶는다
+const $=i=>document.getElementById(i),el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=nb(x);return e},nb=x=>String(x).replace(/(\d)([-~/.:])(?=\d)/g,'$1\u2060$2\u2060').replace(/(?=[)」])/g,'\u2060').replace(/(\S)(?=[(「])/g,'$1\u200b');
+// 방마다 바탕색 하나. 앞에 거는 작품의 색에서 가져왔다
+const G={all:'#ececea',new:'#ffd3b0',korea:'#cbe7ef',app:'#9ee86f',game:'#74cfc3',character:'#ffc9d6',slides:'#ffd85e',press:'#ffe81a',poster:'#f28b82',film:'#f29a3a',letters:'#e6ddc4',science:'#b9dc9a',web:'#c7bdf5',goods:'#ffc02e',space:'#e09a74',photo:'#c3d3e6'};
+const SAY={korea:'한국에서 뽑힌 작품만 모았습니다. 보는 사람이 한국 아이들이라면 여기부터 봅니다.',app:'화면 하나에 무엇을 크게 두었는지 봅니다.',game:'첫 화면과 놀이판이 한눈에 읽히는지 봅니다.',character:'눈, 몸의 모양, 색 가운데 무엇으로 기억되는지 봅니다.',slides:'한 장에 할 말을 어떻게 하나로 줄였는지 봅니다.',press:'주제를 물건 하나로 바꾼 표지가 많습니다.',poster:'멀리서도 보이는 큰 덩어리와 제목의 자리를 봅니다.',film:'사람을 얼마나 작게, 빛을 어디에 두었는지 봅니다.',letters:'글자가 그림 일을 하는 작품입니다.',science:'보이지 않는 것을 어떻게 보이게 했는지 봅니다.',web:'첫 화면에서 가장 먼저 읽히는 것을 봅니다.',goods:'모양 하나로 무엇인지 알게 하는 물건들입니다.',space:'빛과 빈 곳을 쓰는 법을 봅니다.',photo:'주인공 둘레를 어떻게 비웠는지 봅니다.'};
+const COL=[['red','빨강','#d92b2b'],['orange','주황','#f08a24'],['yellow','노랑','#ffd91f'],['green','초록','#3fa552'],['sky','하늘','#58c0e0'],['blue','파랑','#2456c9'],['violet','보라','#7b4cd0'],['pink','분홍','#f27fa8'],['brown','갈색','#8a5a3a'],['white','흰색','#ffffff'],['gray','회색','#a9a9a6'],['black','검정','#141414']];
+// 계정 B가 main에 넣으면 seoks.app 배포를 기다리지 않고 저장소에서 바로 읽는다. 막히면 함께 올라온 파일을 쓴다
+const RAW='https://raw.githubusercontent.com/hangseokemail-spec/hangseokemail-spec.github.io/main/core/design/study/';
+const read=(f,ms)=>fetch(RAW+f+'?t='+Math.floor(Date.now()/6e4),{signal:AbortSignal.timeout?.(ms)}).then(r=>{if(!r.ok)throw r.status;return r.text()});
+// 보안 주소(https)로 그림을 주지 않는 누리집은 그림을 대신 받아 주는 곳(weserv)을 거친다
+const VIA='https://images.weserv.nl/',via=u=>VIA+'?w=1200&we&url='+encodeURIComponent(u);
+const SRC=(w,big,second)=>{let u=second?w.u2:w.u;if(/^http:|\/\/www\.impawards\.com/.test(u))return via(u.replace(/^https:/,'http:'));if(u.includes('mzstatic'))u=u.replace(/\/\d+x\d+(bb|w)?[^/]*$/,big?'/1000x1000bb.jpg':'/500x500bb.jpg');return u};
+const LINKS=[['글꼴 고르기','teams/P/fonts/'],['AI가 만든 것과 사람이 만든 것','ai-tells/sns/']];
+let D,W,by={},st={room:'all',job:'',col:'',kr:false,q:''},list=[],tiles=[],full=null,cur=null;
+const short=n=>{const m=n.match(/^.{3,}?(?=,|\(|:)/);return(m?m[0]:n).trim()};
+const inRoom=(w,r)=>r==='korea'?w.k:r==='new'?NEW.has(w):w.r.includes(r);
+const mixed=()=>st.room==='korea'||st.room==='new';
+const name=r=>r==='korea'?'한국':r==='new'?'새로 들어온 것':r==='all'?'모아 보기':D.rooms.find(x=>x[0]===r)[1];
+
+// 지난번에 「새로 들어온 것」을 연 뒤에 들어온 작품. 60점이 안 되면 가장 최근 것으로 채운다
+let NEW=new Set,fresh=0,last=0,base0,first;
+const KEY='seoks-bank-seen-v1',day=t=>new Date(t*6e4).toLocaleString('ko-KR',{timeZone:'Asia/Seoul',month:'long',day:'numeric',hour:'numeric',minute:'2-digit'});
+function news(){const a=W.filter(w=>w.in).sort((x,y)=>y.in-x.in||y.s-x.s);last=a[0]?.in||0;
+  if(base0==null){try{base0=+localStorage.getItem(KEY)||0}catch{base0=0}first=!base0;base0||=Math.floor(new Date().setHours(0,0,0,0)/6e4)}
+  fresh=a.filter(w=>w.in>base0).length;NEW=new Set(a.slice(0,Math.max(60,fresh)))}
+const reps=r=>r==='new'?[...NEW].filter(w=>w.u).slice(0,10):D.reps[r].map(i=>by[i]).filter(w=>w&&w.u);
+
+// 그림 한 장. x는 흰 여백이나 검은 띠를 뺀 자리
+function pic(w,h,o={}){
+  const b=el(o.tag||'button','w'+(w.x?' cut':''));const a=o.a||w.a,wd=Math.round(h*a);b.style.height=h+'px';b.style.width=(o.w||wd)+'px';b.dataset.n=short(w.n);
+  if(o.tag!=='span'){b.setAttribute('aria-label',w.n);b.onclick=()=>open(w,o.from)}
+  const im=new Image(),x=w.x||[0,0,1,1];im.alt='';im.referrerPolicy='no-referrer';im.decoding='async';
+  im.style.cssText=`width:${100/x[2]}%;height:${100/x[3]}%;left:${-100*x[0]/x[2]}%;top:${-100*x[1]/x[3]}%`;
+  let again=0;im.onerror=()=>{if(im.src&&!again++&&!im.src.startsWith(VIA)){im.src=via(im.src);return}im.remove();b.classList.add('bad')};
+  Promise.resolve(SRC(w,o.big,o.second)).then(s=>s?im.src=s:im.onerror());b.append(im);return b}
+
+// 자르지 않고 줄 폭에 딱 맞춘다
+function fit(ws,width,gap,max){const s=ws.reduce((t,w)=>t+w.a,0);return Math.min(max,(width-gap*(ws.length-1))/s)}
+
+function nav(){const n=$('nav');n.replaceChildren();const h=el('h1'),b=el('button','','디자인 뱅크');b.onclick=()=>go('all');h.append(b);n.append(h);
+  for(const r of['all','new','korea',...D.rooms.map(x=>x[0])]){const c=r==='all'?W.length:r==='new'?fresh:W.filter(w=>inRoom(w,r)).length,b=el('button','i',name(r));b.style.setProperty('--g',G[r]);b.setAttribute('aria-current',st.room===r);b.append(el('span','',c.toLocaleString()));b.onclick=()=>go(r);n.append(b)}n.append(links())}
+
+function go(r){st={room:r,job:'',col:'',kr:false,q:''};if(location.hash.slice(1)!==r)history.replaceState(null,'','#'+r);draw();$('main').scrollTop=0;if(r==='new')try{localStorage.setItem(KEY,last)}catch{}}
+
+function lobby(){const h=$('head');h.replaceChildren();$('wall').replaceChildren();$('wall').style.height=0;$('rest').hidden=$('pick').hidden=true;tiles=[];
+  const width=h.clientWidth-64,phone=innerWidth<=820;
+  for(const r of['new','korea',...D.rooms.map(x=>x[0])]){let ws=reps(r);
+    const s=el('section','row'),b=el('button','',name(r));b.append(el('span','',(r==='new'?fresh:W.filter(w=>inRoom(w,r)).length).toLocaleString()+'점'));b.onclick=()=>go(r);
+    // 줄 높이가 215에 가장 가깝게 앞에서부터 고른다
+    let best=ws,bh=0,gap=1e9;for(let n=3;n<=ws.length;n++){const v=fit(ws.slice(0,n),width,12,999),g=Math.abs(v-215);if(g<gap){gap=g;best=ws.slice(0,n);bh=v}}
+    bh=Math.min(bh,300);if(phone){best=ws;bh=170}
+    const t=el('div','strip');best.forEach(w=>t.append(pic(w,Math.floor(bh),{from:ws,big:1})));s.append(b,t);h.append(s)}
+  h.append(links())}
+function links(){const d=el('div','more');for(const[t,u]of LINKS){const a=el('a','',t);a.href=u;a.target='_blank';a.rel='noopener';d.append(a)}return d}
+
+function lead(){const h=$('head');h.replaceChildren();const r=st.room,L=el('div','lead');L.style.setProperty('--g',G[r]);
+  const t=el('div','t');t.append(el('h2','',name(r)),el('p','',r==='new'?(fresh?`${first?'오늘':'지난번 보신 뒤'} ${fresh.toLocaleString()}점이 들어왔습니다. `:'그 뒤로 새로 들어온 것은 없어 최근 것을 보여 드립니다. ')+`가장 최근은 ${day(last)}입니다.`:SAY[r]));const p=el('div','p');L.append(t,p);h.append(L);
+  const H=p.clientHeight-(innerWidth<=820?20:48),room=L.clientWidth-72-Math.max(320,t.querySelector('h2').offsetWidth)-40;let used=0;
+  for(const w of reps(r)){const v=H*w.a;if(used&&used+v>room)continue;if(used>room*.8)break;used+=v+20;p.append(pic(w,H,{big:1,from:reps(r)}))}}
+
+function pick(){const p=$('pick');p.hidden=false;p.replaceChildren();const base=W.filter(w=>inRoom(w,st.room)),J=new Map;
+  const keys=mixed()?null:1;
+  if(keys)for(const w of base)for(const t of w.t){if(ROOM(t)===st.room)J.set(t,(J.get(t)||0)+1)}else for(const x of D.rooms){const c=base.filter(w=>w.r.includes(x[0])).length;if(c)J.set('@'+x[0],c)}
+  const j=el('div','jobs'),add=(k,n,c)=>{const b=el('button','',n);b.append(el('small','',c));b.setAttribute('aria-pressed',st.job===k);b.onclick=()=>{st.job=k;draw(1)};j.append(b)};
+  add('','모두',base.length);const dup={};for(const k of J.keys()){const s=k.split('/')[1];dup[s]=(dup[s]||0)+1}
+  [...J].sort((a,b)=>keys?b[1]-a[1]:0).forEach(([k,c])=>add(k,k[0]==='@'?name(k.slice(1)):dup[k.split('/')[1]]>1?k.replace('/',' '):k.split('/')[1],c));p.append(j);
+  const c=el('div','cols');c.setAttribute('role','group');c.setAttribute('aria-label','색으로 고르기');const pool=base.filter(w=>w.u&&okJob(w)&&(!st.kr||w.k));
+  for(const[k,n,v]of COL){const b=el('button'),i=el('i');i.style.background=v;if(k==='white')i.style.boxShadow='inset 0 0 0 1px #bbb';b.append(i);const m=pool.filter(w=>w.b===k).length;b.title=b.ariaLabel=`${n} ${m}점`;b.disabled=!m;b.setAttribute('aria-pressed',st.col===k);b.onclick=()=>{st.col=st.col===k?'':k;draw(1)};c.append(b)}
+  p.append(c);
+  if(st.room!=='korea'){const k=el('button','kr','한국 먼저');k.textContent='한국만';k.setAttribute('aria-pressed',st.kr);k.onclick=()=>{st.kr=!st.kr;draw(1)};p.append(k)}
+  const q=el('input');q.id='q';q.type='search';q.placeholder='이름으로 찾기';q.setAttribute('aria-label','이름으로 찾기');q.value=st.q;q.oninput=()=>{st.q=q.value;wall()};p.append(q)}
+const okJob=w=>!st.job||(st.job[0]==='@'?w.r.includes(st.job.slice(1)):w.t.includes(st.job));
+
+// 이 방의 대표, 이 방이 첫 쓰임인 작품, 나머지 차례
+const rank=w=>st.room==='new'?w.in+w.s/10:w.s%9+(D.reps[st.room].includes(w.id)?20:0)+(st.room==='korea'||w.r[0]===st.room?4:0);
+function wall(){const el0=$('wall'),q=st.q.trim().toLowerCase();el0.replaceChildren();tiles=[];
+  const all=W.filter(w=>inRoom(w,st.room)&&okJob(w)&&(!st.kr||w.k)&&(!q||(w.n+' '+w.m).toLowerCase().includes(q)));
+  list=all.filter(w=>w.u&&(!st.col||w.b===st.col)).sort((a,b)=>rank(b)-rank(a));
+  const width=el0.clientWidth,phone=innerWidth<=820,base=phone?150:{app:340,film:190,character:210,korea:240,new:240}[st.room]||250,G1=16;let y=0,i=0,n=0;
+  while(i<list.length){const target=base*(phone?1:[1.12,.86,1][n++%3]);let r=[],s=0;while(i<list.length){r.push(list[i]);s+=Math.max(list[i++].a,96/target);if(s*target+G1*(r.length-1)>=width)break}
+    let h=(width-G1*(r.length-1))/s;if(h>target*1.35)h=target;h=Math.floor(h);let x=0;for(const w of r){const v=Math.max(w.a,96/target)*h;tiles.push({w,x,y,v,h:Math.min(h,v/w.a)});x+=v+G1}y+=h+46+14}
+  el0.style.height=y+'px';if(!list.length&&(st.col||!all.length))el0.append(el('p','none','맞는 작품이 없습니다. 색이나 하는 일을 하나 풀어 보세요.')),el0.style.height='auto';
+  const no=st.col?[]:all.filter(w=>!w.u),R=$('rest');R.hidden=!no.length;R.replaceChildren();if(no.length){R.append(el('h3','',`그림을 바로 불러올 수 없는 작품 ${no.length}점`));const u=el('ul');for(const w of no){const l=el('li'),b=el('button','',w.n);b.onclick=()=>open(w,no);l.append(b);u.append(l)}R.append(u)}
+  paint()}
+// 보이는 자리의 그림만 건다. 수천 점이 되어도 화면에는 수십 장뿐
+function paint(){const m=$('main'),phone=innerWidth<=820,top=(phone?scrollY:m.scrollTop)-$('wall').offsetTop,H=innerHeight,a=top-H*.6,b=top+H*1.8;
+  for(const t of tiles){const on=t.y+t.h>a&&t.y<b;if(on&&!t.e){const e=el('div','tile');e.style.cssText=`left:${t.x}px;top:${t.y}px;width:${t.v}px`;e.append(pic(t.w,t.h,{w:t.v,from:list}),el('div','cap',short(t.w.n)));$('wall').append(t.e=e)}else if(!on&&t.e){t.e.remove();t.e=null}}}
+function draw(keep){nav();if(st.room==='all')return lobby();if(!keep)lead();pick();wall();if(keep){const y=$('head').offsetHeight;if($('main').scrollTop>y)$('main').scrollTop=y}}
+
+let from=[];
+async function details(){full??=read('real.jsonl',20000).catch(()=>fetch('real.jsonl',{cache:'no-cache'}).then(r=>r.text())).then(t=>{const m={};for(const l of t.split('\n')){const s=l.trim().replace(/^\[|,$|\]$/g,'');if(s)try{const o=JSON.parse(s);m[o.id]=o}catch{}}return m});return full}
+const detail=async w=>(await details())[w.id];
+async function open(w,f){cur=w;if(f)from=f.filter(Boolean);const d=$('dlg');if(!d.open)d.showModal();
+  const P=$('pic');P.replaceChildren();P.style.setProperty('--g',w.x&&w.x[1]!==.125?'#fff':'#f1f1ef');const bw=P.clientWidth-64,bh=P.clientHeight-(innerHeight<760?40:64);
+  if(w.u){const two=w.u2&&w.a<1&&bw>560,H=Math.min(bh,(two?(bw-28)/2:bw)/w.a);P.append(pic(w,Math.floor(H),{tag:'span',big:1}));if(two)P.append(pic(w,Math.floor(H),{tag:'span',big:1,second:1}))}else P.append(el('p','','이 작품의 그림은 원본 자리에서 볼 수 있습니다.'));
+  const T=$('txt');T.scrollTop=0;const h=el('h2','',w.n);h.id='dt';T.replaceChildren(h,el('p','by',`${w.m}, ${w.d}${w.k?', 한국':''}`));
+  const why=el('p','why');T.append(why);
+  if(w.c){const a=el('div','pal'),l=el('div','pl');for(const[c,n]of w.c){const i=el('i');i.style.cssText=`background:${c};flex:${n}`;a.append(i);const s=el('span'),k=el('b');k.style.background=c;s.append(k,`${c} ${n}%`);l.append(s)}T.append(a,l)}
+  strip();const x=await detail(w);if(cur!==w||!x)return;why.textContent=x.why;
+  const dl=el('dl');for(const p of x.parts||[]){const dd=el('dd','',p.read);dd.append(el('span','',p.value));const g=el('div');g.append(el('dt','',p.what),dd);dl.append(g)}
+  const a=el('a','go','원본 보기');a.href=/^https?:/.test(x.url)?x.url:'#';a.target='_blank';a.rel='noopener noreferrer';T.append(dl,el('p','ch','뽑힌 까닭: '+x.chosen),a)}
+function strip(){const n=$('next'),i=Math.max(0,from.indexOf(cur)),b=(t,k)=>{const e=el('button','',t);e.onclick=()=>step(k);return e},s=el('div'),h=innerWidth<=820?48:innerHeight<760?76:104;
+  let u=0;const m=s.clientWidth||innerWidth-420;for(let k=Math.max(0,i-2);k<from.length&&u<m;k++){const w=from[k];if(!w.u)continue;const e=pic(w,h,{});if(w===cur)e.setAttribute('aria-current',true);u+=h*w.a+10;s.append(e)}
+  n.replaceChildren(b('이전',-1),s,b('다음',1))}
+function step(k){if(!from.length)return;open(from[(from.indexOf(cur)+k+from.length)%from.length])}
+$('x').onclick=()=>$('dlg').close();$('dlg').addEventListener('keydown',e=>{if(e.key==='ArrowRight')step(1);if(e.key==='ArrowLeft')step(-1)});
+let ro;addEventListener('resize',()=>{clearTimeout(ro);ro=setTimeout(()=>{draw();if($('dlg').open)open(cur)},150)});
+let tick;const sc=()=>{if(!tick)tick=requestAnimationFrame(()=>{tick=0;paint()})};$('main').addEventListener('scroll',sc);addEventListener('scroll',sc);
+addEventListener('hashchange',()=>{const r=location.hash.slice(1);if(r!==st.room&&G[r])go(r)});
+let ROOM;
+// show.json을 만든 뒤 real.jsonl에 들어오거나 빠진 작품을 맞춘다. 그림 주소를 바로 알 수 있는 것만 걸고 나머지는 이름으로 둔다
+const setup=d=>{D=d;W=d.works;by={};for(const w of W){by[w.id]=w;w.s??=0}ROOM=t=>d.map[t]||d.top[t.split('/')[0]]||'goods'};
+let when=0;
+async function late(){when=Date.now();full=null;const sign=()=>W.map(w=>w.id+(w.u||'')+(w.x||'')).sort().join(),sig=sign();
+  try{const s=JSON.parse(await read('show.json',12000));if(s.works?.length>W.length/2)setup(s)}catch{}
+  const F=await details().catch(()=>({})),ids=Object.keys(F);
+  if(ids.length>W.length/2){const now=Math.floor(Date.now()/6e4),add=ids.filter(i=>!by[i]);
+    const made=await Promise.all(add.map(async(i,n)=>{const o=F[i],w={id:i,n:o.name,m:o.maker,d:o.date,t:o.work,r:[...new Set(o.work.map(ROOM))],k:+['KR','한국'].includes(o.country),s:1,in:now};
+      const yt=o.url.match(/youtu.*(?:v=|\.be\/|shorts\/|embed\/)([\w-]{11})/),u=yt?`https://i.ytimg.com/vi/${yt[1]}/hqdefault.jpg`:/^https:.*\.(jpe?g|png|webp|gif|avif)($|\?)/i.test(o.url)?o.url:'';
+      if(u&&n<200){const a=await new Promise(ok=>{const im=new Image();im.referrerPolicy='no-referrer';im.onload=()=>ok(im.naturalWidth/im.naturalHeight);im.onerror=()=>ok(0);setTimeout(()=>ok(0),12000);im.src=u});
+        if(a>.25&&a<4){w.u=u;w.a=a;if(yt){w.x=[0,.125,1,.75];w.a=a/.75}}}return w}));
+    W=D.works=W.filter(w=>F[w.id]).concat(made);by={};for(const w of W)by[w.id]=w}
+  news();if(sign()===sig)return;
+  if($('dlg').open)return nav();
+  const m=$('main'),y=m.scrollTop,f=document.activeElement===$('q');if(st.room==='new')draw();else if(st.room==='all'){nav();lobby()}else{nav();pick();wall()}m.scrollTop=y;if(f)$('q')?.focus()}
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&W&&Date.now()-when>3e5)late()});
+fetch('show.json',{cache:'no-cache'}).then(r=>r.json()).then(d=>{setup(d);news();const r=location.hash.slice(1);go(G[r]?r:'all');setTimeout(late,1500)});
+}
+</script>
+<script src="/core/ui/textfit.js?v=5" data-all data-skip="nav,#txt h2,.cap,.jobs,.pl,.lead h2,#next" defer></script></body></html>

@@ -63,14 +63,14 @@ def _model(h):
 
 
 def _post1(body):
-    """0=보냄, 1=거절(글이 걸림), 2=길 막힘"""
+    """0=보냄, 1=거절(글이 걸림), 2=길 막힘, 3=이 기계에선 닿지 않음(403 — 클라우드 프록시 등)"""
     try:
         req = urllib.request.Request(URL, data=json.dumps(body, ensure_ascii=False).encode(), method='POST',
                                      headers={'Content-Type': 'application/json', 'User-Agent': 'Mozilla/5.0 (seoks-workroom-hook/1)'})
         urllib.request.urlopen(req, timeout=3).read()
         return 0
     except urllib.error.HTTPError as e:
-        return 1 if e.code == 400 else 2
+        return 1 if e.code == 400 else 3 if e.code == 403 else 2
     except Exception:  # noqa: BLE001 — 보고가 실패해도 일은 계속
         return 2
 
@@ -81,22 +81,25 @@ def _post(body):
         q = [json.loads(x) for x in open(SPOOL, encoding='utf-8') if x.strip()][-20:]
     except Exception:  # noqa: BLE001
         q = []
-    left = []
-    for b in q[:5]:
-        if _post1(b) == 2:
-            left.append(b)
+    left, r = [], 0
+    for i, b in enumerate(q[:5]):
+        r = _post1(b)
+        if r >= 2:   # 첫 하나가 막히면 나머지도 막힌 것 — 그만 두드린다(12/22: 막힌 세션에서 도구마다 최대 6번 요청)
+            left += q[i:5]
+            break
     left += q[5:]
-    r = _post1(body)
+    if r < 2:
+        r = _post1(body)
     if r == 1:
         r = _post1(dict(body, text='요청 처리'))
-    if r == 2:
+    if r >= 2:
         left.append(body)
     try:
         with open(SPOOL, 'w', encoding='utf-8') as f:
             f.writelines(json.dumps(b, ensure_ascii=False) + '\n' for b in left[-20:])
     except OSError:
         pass
-    return r == 0
+    return r
 
 
 _Q = __import__('re').compile(r"[\'‘「『\"“]([^\'’」』\"”\n]{2,20})[\'’」』\"”]")
@@ -139,7 +142,7 @@ def main():
         body = {'phase': 'start' if not s.get('seen') else 'doing', 'text': s['text']}
         s['seen'] = 1
     elif ev == 'PostToolUse':
-        if now - s.get('last', 0) >= BEAT_GAP:
+        if now - s.get('last', 0) >= BEAT_GAP and now >= s.get('rest', 0):
             body = {'phase': 'doing', 'text': s.get('text') or '작업 중'}
     elif ev in ('Stop', 'SessionEnd'):
         body = {'phase': 'done', 'text': s.get('text') or '요청 처리'}
@@ -149,8 +152,9 @@ def main():
             s['model'] = _model(h)
         if s.get('model'):
             body['model'] = s['model']
-        if _post(body):
-            s['last'] = now
+        r = _post(body)
+        s['last'] = now   # 실패해도 간격은 지킨다
+        s['rest'] = now + 1800 if r == 3 else 0   # 403이면 30분 쉼
     try:
         json.dump(s, open(sp, 'w', encoding='utf-8'), ensure_ascii=False)
     except OSError:

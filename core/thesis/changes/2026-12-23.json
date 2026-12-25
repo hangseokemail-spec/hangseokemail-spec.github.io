@@ -1,0 +1,24 @@
+{
+ "date": "2026-12-23",
+ "about": "상태가 바뀐 고리·판만 — 이 파일이 있을 때만 브리프 1면 한 단락(RUN-front 5-2)",
+ "changes": [
+  {
+   "line": "L-kr-3",
+   "frame": "F-kr-flow",
+   "from": "krx_deriv:코스피200 선물 베이시스·미결제약정",
+   "to": "코스피 1~2주 수익",
+   "lag": "1~2주",
+   "before": "켜짐",
+   "after": "꺼짐",
+   "dir": "내림",
+   "toward": null,
+   "rival": "배당·만기 효과로 베이시스가 일시적으로 음수가 될 수 있다(만기 주는 뺌)"
+  },
+  {
+   "frame": "F-kr-flow",
+   "kind": "기울기",
+   "before": "공포",
+   "after": "기본"
+  }
+ ]
+}

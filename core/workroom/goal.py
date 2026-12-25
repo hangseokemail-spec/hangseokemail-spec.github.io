@@ -43,9 +43,10 @@ def main():
     if a.push:
         g = lambda *x: subprocess.run(['git', *x], cwd=HUB, capture_output=True, text=True); g('add', P)
         g('-c', 'user.name=hangseokemail-spec', '-c', 'user.email=hangseokemail-spec@users.noreply.github.com', 'commit', '-q', '-m', '작업실 목표 %s: %s' % (a.cmd, a.text[:30]))
-        for _ in range(4):
-            if g('pull', '-q', '--rebase', 'origin', 'main').returncode == 0 and g('push', '-q', 'origin', 'HEAD:main').returncode == 0: return print('올림')
-        print('올리기 실패 — 다시', file=sys.stderr)
+        sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+        from beat import push_main   # 고치던 파일이 있어도 올라가는 길(12/22)
+        if not push_main(g): sys.exit('올리기 실패 — 다시')
+        print('올림')
 
 
 if __name__ == '__main__':

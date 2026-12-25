@@ -141,9 +141,73 @@ def t_sync_lost(tmp):
     ok(qty() == 6, f'옮기다 죽은 줄도 넣음 ({qty()})')
     B._append(ops, {'op': 'apply', 'account': 'a1', 'kind': 'delta', 'trades': [{'side': 'buy', 'ticker': 'AAA', 'qty': 'x'}]}); B.sync(L, D)
     ok(len(B._jsonl(ops + '.bad')) == 1 and os.path.exists(os.path.join(L, 'wealth', 'turn', 'alarm_book.json')), '못 넣은 작업은 남기고 경보')
+    # 읽기가 한 번 실패 — 지우지 않고 다음 회차에 그대로 넣음(작업 줄·옮긴 줄·일지 셋 다)
+    was, real = qty(), B.open if hasattr(B, 'open') else open
+    for what in ('.take-', '.applied'):
+        shutil.rmtree(remote); shutil.copytree(L, remote)
+        B._append(ops, buy(1))
+        if what == '.applied':
+            B.sync(L, D); fetch()                                  # 일지에만 남은 상태(올리기 실패)
+        def boom(p, *a, _w=what, **k):
+            if _w in str(p) and (a[0] if a else k.get('mode', 'r')).startswith('r'):
+                raise OSError('시험')
+            return real(p, *a, **k)
+        B.open = boom
+        try:
+            n = B.sync(L, D)[0]
+        finally:
+            B.open = real
+        ok(n == 0 and qty() == was, '못 읽은 회차는 쉼')
+        B.sync(L, D); was += 1
+        ok(qty() == was, f'다음 회차에 그대로 넣음 {what} ({qty()} / {was})')
+    with open(ops, 'a') as f_:
+        f_.write('{깨진 줄\n')
+    B._append(ops, buy(1)); B.sync(L, D)
+    ok(qty() == was + 1 and any('깨진 줄' in str(z.get('raw')) for z in B._jsonl(ops + '.bad')), '깨진 줄은 남기고 멀쩡한 줄은 넣음')
     jobs = {j['name']: j for j in json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'runner', 'jobs.json'), encoding='utf-8'))['jobs']}
-    want = {'wealth/db', 'wealth/qa', 'wealth/acks.jsonl', 'wealth/actions.jsonl', 'wealth/alerts.jsonl', 'wealth/turn/alarm_book.json'}
+    want = {'wealth/db', 'wealth/qa', 'wealth/acks.jsonl', 'wealth/actions.jsonl', 'wealth/alerts.jsonl', 'wealth/turn/alarm_book.json', 'wealth/acct/answers.jsonl', 'wealth/acct/fills.jsonl'}
     ok(want <= set(jobs['wealth-book']['commit']['paths']), '장부가 쓰는 파일이 모두 올리는 경로에 있음')
+
+
+def t_acct(tmp):
+    """12/24 새 화면 — 목적의 답·주문 진행·남은 현금만 바꾸기. 숫자와 종목은 모두 지어낸 것."""
+    import acct as AC
+    D, L = os.path.join(tmp, 'd3'), os.path.join(tmp, 'l3')
+    os.makedirs(os.path.join(D, 'wealth', 'in')); os.makedirs(os.path.join(L, 'wealth', 'db')); os.makedirs(os.path.join(L, 'wealth', 'acct'))
+    dump = lambda o, *p: json.dump(o, open(os.path.join(L, 'wealth', *p), 'w'), ensure_ascii=False)
+    dump({'v': 1, 'accounts': [{'id': 'a1', 'name': '가짜1'}, {'id': 'a2', 'name': '가짜2'}]}, 'db', 'accounts.json')
+    row = {'ticker': 'AAA', 'name': 'A', 'qty': 3, 'avg': 10.0, 'cur': 'USD'}
+    dump({'v': 1, 'accounts': {'a1': {'holdings': [row], 'cash': {'KRW': 700, 'USD': 5}, 'fp': B.fp_of([row]), 'updated': None, 'source': None}}}, 'db', 'holdings.json')
+    item = lambda: {'k': 'years', 'label': '기간', 'v': '', 'src': {}, 'asked': False}
+    dump({'accounts': {'a1': {'items': [item()]}, 'a2': {'items': [item()]}}}, 'acct', 'purpose.json')
+    B.sync(L, D)
+    P = lambda b: B.apply_post(D, B.check_post(json.dumps(b)))
+    r = P({'op': 'answer', 'k': 'years', 'v': ' 15년  뒤 ', 'text': '15', 'accounts': ['a2', 'a1', 'a1']})
+    ok(r['ok'] and r['answer']['v'] == '15년 뒤' and r['answer']['accounts'] == ['a1', 'a2'] and r['answer']['id'] and '+09:00' in r['answer']['at'], '답 하나에 id·시각·계좌가 붙음')
+    ok(len(B.read_book(D)['answers']) == 1, '보낸 답이 거울에 바로 보임')
+    B.sync(L, D); B.sync(L, D)
+    ok([x['id'] for x in B._jsonl(os.path.join(L, 'wealth', 'acct', 'answers.jsonl'))] == [r['answer']['id']] and len(B.read_book(D)['answers']) == 1, '장부에 한 번만 적히고 거울에도 남음')
+    ok(all(a['items'][0]['v'] == '15년 뒤' and a['items'][0]['asked'] for a in AC.take_answers(L)['accounts'].values()), '엔진이 두 계좌의 목적에 옮김')
+    P({'op': 'answer', 'k': 'years', 'v': '20년 뒤', 'accounts': ['a1']}); B.sync(L, D)
+    A = AC.take_answers(L)['accounts']
+    ok(A['a1']['items'][0]['v'] == '20년 뒤' and A['a2']['items'][0]['v'] == '15년 뒤', '고친 답은 뒤의 것이 이기고 다른 계좌는 그대로')
+    f = {'op': 'fill', 'account': 'a2', 'rec': 'a2-x', 'paid': True, 'done': {'AAA': 2}}
+    P(f); r = P({**f, 'fx': True, 'done': {'AAA': 2, 'BBB': 0}}); B.sync(L, D)
+    ok(r['fills']['a2']['done'] == {'AAA': 2, 'BBB': 0} and B.read_book(D)['fills']['a2']['fx'] and B.read_book(D)['holdings']['accounts'].get('a2') is None, '주문 진행은 마지막 것이 남고 보유는 바꾸지 않음')
+    h0 = B.read_book(D)['holdings']['accounts']['a1']
+    r = P({'account': 'a1', 'kind': 'delta', 'source': 'message', 'trades': [], 'cash': {'KRW': 0}})
+    h = r['holdings']
+    ok(h['holdings'] == h0['holdings'] and h['cash'] == {'KRW': 0, 'USD': 5} and not r['changed'], f'현금만 바꿈 — 주식은 그대로, 0도 0으로 ({h["cash"]})')
+    ok(not os.path.exists(os.path.join(B._paths(D)['req'], 'a1.json')), '현금만 바뀌면 판단 요청 없음')
+    B.sync(L, D)
+    ok(json.load(open(os.path.join(L, 'wealth', 'db', 'holdings.json')))['accounts']['a1']['cash'] == {'KRW': 0, 'USD': 5}, '장부에도 현금 0이 0으로 남음')
+    for bad in ({'op': 'answer', 'k': 'years', 'v': '', 'accounts': ['a1']}, {'op': 'answer', 'k': 'years', 'v': 'x' * 201, 'accounts': ['a1']}, {'op': 'answer', 'k': '../x', 'v': '1', 'accounts': ['a1']},
+                {'op': 'answer', 'k': 'years', 'v': '1', 'accounts': []}, {'op': 'answer', 'k': 'years', 'v': '1', 'accounts': ['a9']}, {'op': 'fill', 'account': 'a1', 'rec': 'x', 'done': {'AAA': -1}},
+                {'account': 'a1', 'kind': 'delta', 'trades': []}, {'account': 'a1', 'kind': 'delta', 'trades': [], 'cash': {}}, {'account': 'a1', 'kind': 'delta', 'trades': [], 'cash': {'USD': -1}}):
+        try:
+            P(bad); ok(False, f'거절해야 함 {bad}')
+        except B.Reject:
+            ok(True, '틀린 모양은 거절')
 
 
 def t_daily(tmp, L):
@@ -154,17 +218,54 @@ def t_daily(tmp, L):
     p, msg = B.daily(L, hub, '2026-12-10')
     d = json.load(open(p))
     r = d['accounts']['a1']['holdings'][0]
-    ok(r['close'] == 20 and r['div_ttm_ps'] == 0.5 and r['yield_pct'] == 2.5, f'종가·1년 배당·수익률 ({r})')
+    ok(r['close'] == 20 and r['div_ttm_ps'] == 0.5 and r['div_even_ps'] == 0.5 and r['yield_pct'] == 2.5, f'종가·1년 배당·수익률 ({r})')
     ok('시세 없는 종목 8개' in msg, '없는 시세는 세기만')
     # 12/22 다13 — 실제 px 파일의 숫자 날짜·경계·미래·해마다 앞당겨지는 배당락일
     day = B.dt.date(2026, 12, 18)
     dv = lambda *x: round(B._div_1y([[d, a] for d, a in x], day), 6)   # noqa: E731
     ok(dv((20250320, 9), (20260320, 1), ('2026-06-18', 1)) == 2, '숫자·글자 날짜 섞여도 1년만')
     ok(dv((20251218, 9), (20261218, 1), (20261219, 9)) == 1, '365일 전 당일·기준일 뒤 배당은 빼고 기준일 당일은 넣음')
-    ok(dv((20251219, 1.993), (20260320, 1.797), (20260618, 1.904), (20260918, 1.889), (20261218, 2.337)) == 7.927, '분기 배당은 네 번만(배당락일이 하루 앞당겨진 해)')
-    ok(dv((20251219, 1), *[(int(f'2026{m:02d}15'), 1) for m in range(1, 12)]) == 12, '달마다 배당 열두 번')
+    ev = lambda *x: round(B._div_1y([[d, a] for d, a in x], day, even=True), 6)   # noqa: E731
+    spy = ((20251219, 1.993), (20260320, 1.797), (20260618, 1.904), (20260918, 1.889), (20261218, 2.337))
+    ok(dv(*spy) == 9.92 and ev(*spy) == 7.927, '1년 합은 실제 지급 다섯 번 모두, 고른 한 해치는 네 번(배당락일이 하루 앞당겨진 해)')
+    mon = ((20251219, 1), *[(int(f'2026{m:02d}15'), 1) for m in range(1, 13)])
+    ok(dv(*mon) == 13 and ev(*mon) == 12, '달마다 배당 — 1년 합 열세 번·고른 한 해치 열두 번')
+    # 12/22 다13 두 번째(아스트라·dot) — 실제 지급건을 지우지 않는다
+    ok(dv((20251218, 9), (20251219, 1), (20261218, 2), (20261219, 9)) == 3, '경계: 2025-12-18 제외·2025-12-19 포함·2026-12-18 포함·2026-12-19 제외')
+    sp = ((20251222, 2), (20260320, 1), (20260618, 1), (20260918, 1), (20261218, 1))
+    ok(dv(*sp) == 6 and ev(*sp) == 4, '특별배당 2 + 정기 1×4 → 1년 합 6(전엔 4)')
+    ok(dv((20251224, 100), (20261215, 100)) == 200 and ev((20251224, 100), (20261215, 100)) == 100, '연 1회·356일 간격 → 1년 합은 둘 다, 고른 한 해치는 한 번')
+    ok(dv((20260102, 1), (20261218, 1)) == 2 and dv((20251228, 1), (20260625, 1), (20261215, 1)) == 3, '350일 간격·횟수 바뀐 해도 1년 합은 그대로')
+    wk = [(int((day - B.dt.timedelta(days=9 * i)).strftime('%Y%m%d')), 1) for i in range(41)]
+    ok(dv(*wk[:40]) == 40 and dv(*wk) == 41, '40번·41번을 넘어갈 때 1년 합이 튀지 않음(전엔 39·40)')
+    ok(B._ymd('2026-1-15') is None and B._ymd('26-12-18') is None and B._ymd(202612180) is None, '여덟 자리가 아닌 날짜는 못 읽음으로(전엔 2026-1-15 → 11월 5일)')
+    ok(B._ymd(20261218) == day and B._ymd('2026-12-18T09:00') == day and B._ymd('2026/12/18') == day and B._ymd(20261218.0) == day, '숫자·글자·시각 붙은 날짜')
     ok(dv((20251230, 1), (20260330, 1), (20260629, 1), (20260929, 1)) == 4, '이번 차례 배당 전이면 지난 네 번')
     ok(dv((20260230, 1), ('', 1)) == 0 and B._div_1y(None, day) == 0, '못 읽는 날짜·배당 없음')
+    # 12/22 다13 세 번째(아스트라) — 풀 종가가 더 새것이면 배당 두 합계도 그 날짜 기준으로
+    json.dump({'k': 'T1', 'd0': '2026-12-16', 'dd': [1], 'c': [10, 20], 'dv': [[20251219, 1.0], [20260618, 2.0], [20261218, 4.0]]},
+              open(os.path.join(hub, 'stock', 'data', 'px', 'T1.json'), 'w'))
+    pool = B._pool_close
+    try:
+        B._pool_close = lambda h, t: None
+        ok(B._px(hub, 'T1') == ('2026-12-17', 20.0, 3.0, 3.0), 'px 파일만 — 12/17 기준 1년(2025-12-19·2026-06-18)')
+        B._pool_close = lambda h, t: ('2026-12-21', 25.0, False)
+        ok(B._px(hub, 'T1') == ('2026-12-21', 25.0, 6.0, 6.0), f'풀이 더 새것 — 12/21 기준 1년(2026-06-18·12-18), 전엔 옛 기준 3.0 ({B._px(hub, "T1")})')
+        load, n = B._load, []
+        try:   # 네 번째(아스트라) — 파일을 두 번 읽다 둘째만 실패하면 배당이 0이 되던 것: 한 번만 읽는다
+            B._load = lambda p: (n.append(p), load(p) if len(n) == 1 else None)[1]
+            ok(B._px(hub, 'T1') == ('2026-12-21', 25.0, 6.0, 6.0) and len(n) == 1, f'px 파일은 한 번만 읽음({len(n)}번)')
+        finally:
+            B._load = load
+        B._pool_close = lambda h, t: ('2026-12-16', 25.0, False)
+        ok(B._px(hub, 'T1') == ('2026-12-17', 20.0, 3.0, 3.0), '풀이 더 옛것이면 날짜·종가·배당 모두 px 파일 기준')
+        B._pool_close = lambda h, t: ('2026-12-21', 25.0, False)
+        ok(B._px(hub, 'NONE') == ('2026-12-21', 25.0, 0, 0), 'px 파일이 없으면 배당 0 그대로')
+        B._pool_close = lambda h, t: ('2026-12-17', 25.0, False)
+        ok(B._px(hub, 'T1') == ('2026-12-17', 20.0, 3.0, 3.0), '풀이 같은 날이면 px 파일 그대로')
+    finally:
+        B._pool_close = pool
+    ok(B._px_file(hub, 'T1', 'x') == B._px_file(hub, 'T1'), '못 읽는 기준일은 파일 마지막 봉으로')
 
 
 def free_port():
@@ -345,6 +446,7 @@ def main():
         t_qa(tmp)
         D = t_rules(tmp)
         L = t_sync(tmp, D)
+        t_acct(tmp)
         t_daily(tmp, L)
         t_http(tmp)
     t_money_exact()

@@ -7,7 +7,7 @@
 <meta name="description" content="미국 주식 티커를 넣으면 차트만으로 판단 결과, 지금 볼 것, 앞으로의 계획을 보여 줍니다.">
 <link rel="preconnect" href="https://cdn.jsdelivr.net">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
-<link rel="stylesheet" href="style.css?v=20261217c">
+<link rel="stylesheet" href="style.css?v=20261223f">
 </head>
 <body>
 <header class="top">
@@ -26,6 +26,8 @@
     <button type="button" class="set-btn" data-api="open" aria-label="설정" title="설정 · 판정 단추 비밀번호"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg><span class="set-lb">설정</span></button>
   </div>
 </header>
+<!-- 이전·가판대 단추 — 공용 home.js 머리줄 모드, 지우지 마세요 -->
+<script src="/home.js?v=1222a" data-head=".back"></script>
 
 <main class="wrap" id="app">
   <div class="recent" id="recent" hidden></div>
@@ -109,9 +111,9 @@
       <button data-k="ma" class="on">이동평균</button><button data-k="plan" class="on">매수·매도·손절</button><button data-k="tl" class="on">추세선</button><button data-k="sup">지지선</button><button data-k="res">저항선</button><button data-k="calls" class="on">매매 콜 화살표</button><button data-k="pat">패턴 표시</button>
     </div>
     <div class="chart-wrap"><div id="chart" class="chart"></div><div class="ohlc" id="ohlc"></div></div>
-    <div class="pane-label">RSI(14) <span class="tfn"></span> <span class="hint">70 위 과열 · 30 아래 과매도</span> <button class="g-btn" data-g="rsi14">?</button></div>
+    <div class="pane-label">RSI(14) <span class="tfn"></span> <span class="hint">70 위 과열 · 30 아래 과매도 · <b style="color:#e03131">▲ 매수</b> <b style="color:#1c7ed6">▼ 매도</b> 30 위로, 70 아래로 넘은 봉(이 지표만 본 신호)</span> <button class="g-btn" style="flex:none" data-g="rsi14">?</button></div>
     <div id="chart-rsi" class="chart-sub"></div>
-    <div class="pane-label">MACD(12·26·9) <span class="tfn"></span> <span class="hint">선이 신호선 위면 상승 탄력</span> <button class="g-btn" data-g="macd_h">?</button></div>
+    <div class="pane-label">MACD(12·26·9) <span class="tfn"></span> <span class="hint"><b style="color:#e8590c">━ MACD</b> <b style="color:#7f858c">━ 시그널</b> · MACD가 시그널 위면 상승 탄력 · <b style="color:#e03131">▲ 매수</b> <b style="color:#1c7ed6">▼ 매도</b> 시그널을 위로, 아래로 뚫은 봉(이 지표만 본 신호)</span> <button class="g-btn" style="flex:none" data-g="macd_h">?</button></div>
     <div id="chart-macd" class="chart-sub"></div>
     <div class="chart-read" id="chart-read"></div>
     <div class="calls-card" id="calls-card"></div>
@@ -179,7 +181,7 @@
   <section id="ask-card" hidden></section>
 
   <footer class="foot">
-    <p>시세: 야후 파이낸스 일봉(수정주가). 판단: S&amp;P 500·미국 상장 시총 상위 기업의 20년 자료로 학습하고 해마다 과거로만 학습해 다음 해로 시험한 모델 + 판정자 A·B·C 합의와 의견 종합. 미국 상장 시총 상위 100종목(ADR 포함)과 요청 종목은 매일(미국 장 마감 뒤), 나머지는 매주 토요일 갱신합니다. 시총 순위는 매달 다시 확인해 상위 100을 맞춥니다. 매주 판정을 채점하고 매달 가중치를 다시 맞춥니다.</p>
+    <p>시세: 야후 파이낸스 일봉(수정주가). 판단: S&amp;P 500·미국 상장 시총 상위 기업의 20년 자료로 학습하고 매년 과거 자료로만 학습해 다음 해 자료로 시험한 모델 + 판정자 A·B·C 합의와 의견 종합. 미국 상장 시총 상위 100종목(ADR 포함)과 요청 종목은 매일(미국 장 마감 뒤), 나머지는 매주 토요일 갱신합니다. 시총 순위는 매달 다시 확인해 상위 100을 맞춥니다. 매주 판정을 채점하고 매달 가중치를 다시 맞춥니다.</p>
     <p>차트: <a href="https://www.tradingview.com/" target="_blank" rel="noopener">TradingView</a> Lightweight Charts. 지표 계산: TA-Lib, ta, pandas-ta-classic(세 라이브러리 값 교차 확인).</p>
     <p>이 화면은 개인 판단을 돕는 도구이며 투자 자문이 아닙니다. 과거 통계는 미래 수익을 보장하지 않습니다.</p>
     <p class="ver" id="ver">v0.2 · 2026-11-24</p>
@@ -204,8 +206,9 @@
 <script src="https://unpkg.com/lightweight-charts@4.2.0/dist/lightweight-charts.standalone.production.js"></script>
 <!-- 글자 맞춤(양쪽 정렬 + 줄마다 글자 사이 고르게) — 공용 core/ui/textfit.js, 지우지 마세요 -->
 <script src="/core/ui/textfit.js?v=4" data-all defer></script>
-<script src="api.js?v=20261222b"></script>
-<script src="xsig.js?v=20261214r"></script>
-<script src="app.js?v=20261222a"></script>
+<script src="api.js?v=20261224p"></script>
+<script src="xsig.js?v=20261224p"></script>
+<script src="../ta/chart.js?v=aa486e25b"></script>
+<script src="app.js?v=20261224p"></script>
 </body>
 </html>

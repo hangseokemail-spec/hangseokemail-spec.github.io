@@ -1,0 +1,151 @@
+{
+ "all_days": 405,
+ "stocks": 230,
+ "in_universe": 132,
+ "bounced": 7,
+ "open_jump": 258,
+ "G1": {
+  "trades": 656,
+  "touched": 2,
+  "touched_pnl": -0.5612,
+  "total_pnl": 19.5112,
+  "open_fill": 0,
+  "touched_list": [
+   [
+    "2000-01-20",
+    "2000-03-20",
+    "MSTR",
+    -0.192
+   ],
+   [
+    "2021-06-14",
+    "2021-07-30",
+    "ANVS",
+    -0.612
+   ]
+  ],
+  "hits": [
+   {
+    "day": "2021-07-29",
+    "tick": "ANVS",
+    "ret": -0.603,
+    "pct_of_equity": -2.34,
+    "bounced": false
+   }
+  ],
+  "end": 24.039,
+  "end_without": 26.999,
+  "n_without": 614,
+  "top10_share": 0.99
+ },
+ "G2": {
+  "trades": 1051,
+  "touched": 3,
+  "touched_pnl": -0.2923,
+  "total_pnl": 20.8083,
+  "open_fill": 0,
+  "touched_list": [
+   [
+    "1999-10-01",
+    "2000-04-03",
+    "MSTR",
+    0.898
+   ],
+   [
+    "2013-11-08",
+    "2014-03-13",
+    "GERN",
+    -0.666
+   ],
+   [
+    "2021-06-22",
+    "2021-07-30",
+    "ANVS",
+    -0.65
+   ]
+  ],
+  "hits": [
+   {
+    "day": "2000-03-20",
+    "tick": "MSTR",
+    "ret": -0.617,
+    "pct_of_equity": -2.98,
+    "bounced": false
+   },
+   {
+    "day": "2014-03-12",
+    "tick": "GERN",
+    "ret": -0.616,
+    "pct_of_equity": -0.5,
+    "bounced": false
+   },
+   {
+    "day": "2021-07-29",
+    "tick": "ANVS",
+    "ret": -0.603,
+    "pct_of_equity": -1.24,
+    "bounced": false
+   }
+  ],
+  "end": 27.485,
+  "end_without": 34.731,
+  "n_without": 1022,
+  "top10_share": 0.564
+ },
+ "G3": {
+  "trades": 1337,
+  "touched": 1,
+  "touched_pnl": -0.1307,
+  "total_pnl": 25.4624,
+  "open_fill": 0,
+  "touched_list": [
+   [
+    "2013-09-17",
+    "2014-03-13",
+    "GERN",
+    -0.249
+   ]
+  ],
+  "hits": [
+   {
+    "day": "2014-03-12",
+    "tick": "GERN",
+    "ret": -0.616,
+    "pct_of_equity": -4.45,
+    "bounced": false
+   }
+  ],
+  "end": 42.273,
+  "end_without": 37.034,
+  "n_without": 1290,
+  "top10_share": 0.66
+ },
+ "G4": {
+  "trades": 538,
+  "touched": 1,
+  "touched_pnl": -0.0919,
+  "total_pnl": 9.1331,
+  "open_fill": 0,
+  "touched_list": [
+   [
+    "2024-02-20",
+    "2024-02-21",
+    "HOLO",
+    -0.582
+   ]
+  ],
+  "hits": [
+   {
+    "day": "2024-02-20",
+    "tick": "HOLO",
+    "ret": -0.753,
+    "pct_of_equity": -0.74,
+    "bounced": false
+   }
+  ],
+  "end": 16.931,
+  "end_without": 18.807,
+  "n_without": 489,
+  "top10_share": 1.212
+ }
+}

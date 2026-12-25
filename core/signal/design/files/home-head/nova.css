@@ -1,0 +1,5 @@
+#tabs{overflow:hidden!important;padding-left:0!important}
+html body a.sk-nav.sk-home{min-width:42px!important;min-height:41px!important}
+#tabs .tab{flex:0 0 46px!important;width:46px!important;padding:0!important;text-align:center}
+#tabs .more{flex:0 0 30px;display:grid;place-items:center;font-size:22px;color:inherit}
+#tabs .tab:nth-of-type(n+9){display:none}

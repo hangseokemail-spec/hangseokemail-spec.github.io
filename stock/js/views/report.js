@@ -49,7 +49,7 @@ function render() {
   const goalOk = G ? G.ratePct <= 15 : false;
   const steps = [
     { n: 1, t: '지금 가진 돈', v: assets ? fmtKRW(assets) : fmtKRW(p.initial), sub: assets ? `${esc(assetsLb || '내 자산')} 기준${Math.abs(assets - p.initial) / Math.max(1, assets) > 0.1 ? ` · 노후 계획엔 ${esc(fmtKRWShort(p.initial))}로 넣었어요` : ''}` : '노후 계획에 넣은 돈 · 내 자산 탭에 넣으면 실제 금액으로 보여요', href: '#assets' },
-    G ? { n: 2, t: '목표', v: `${Math.max(1, Math.ceil(G.months / 12))}년 뒤 ${fmtKRWShort(G.target)}`, sub: `그때 통장 숫자 · 현재 가치 ${esc(fmtKRWShort(G.today))}`, href: '#goal' }
+    G ? { n: 2, t: '목표', v: `${Math.max(1, Math.ceil(G.months / 12))}년 뒤 ${fmtKRWShort(G.target)}`, sub: `그때 통장 금액 · 현재 가치 ${esc(fmtKRWShort(G.today))}`, href: '#goal' }
       : { n: 2, t: '목표', v: '아직 없음', sub: '목표 탭에서 정하면 여기 나와요', href: '#goal' },
     G ? { n: 3, t: '모으는 방법', v: `매달 ${fmtKRWShort(G.monthly)} · 연 ${G.ratePct}%`, sub: `처음 ${esc(fmtKRWShort(G.initial))}로 시작 → ${esc(span(G.months))} 뒤 ${esc(fmtKRWShort(G.end))}`, stamp: goalOk ? ['good', '목표 달성 가능'] : ['caution', '수익률이 높아요'], href: '#goal' }
       : { n: 3, t: '모으는 방법', v: `매달 ${fmtKRWShort(p.monthly)}`, sub: `연 ${(needRate * 100).toFixed(1)}% 가정`, href: '#plan' },
@@ -81,7 +81,7 @@ function render() {
     : `<section class="rp2-fix surface ok"><h2>지금 계획이면 충분해요</h2><p class="cap">${goalLow ? `다만 목표(${esc(fmtKRWShort(G.target))})는 은퇴 뒤 필요한 돈보다 작게 잡혀 있어요.` : '수익률이 계획보다 낮은 해도 있으니, 계획대로 가고 있는지 가끔 기록해 보세요.'}</p></section>`}
     <section class="rp2-track surface" id="rpTrack">${trackHtml(rd)}</section>
     <section class="rp2-more surface"><h2>함께 보면 좋은 것</h2><ul class="rp2-list">${btLine}</ul></section>
-    <div class="rp2-links"><a class="btn" href="#goal">목표 고치기</a><a class="btn" href="#plan">노후 계획 고치기</a><a class="btn" href="#finder">연 ${fmtPct(needRate)} 내는 투자 규칙 찾기</a></div>`;
+    <div class="rp2-links"><a class="btn" href="#goal">목표 고치기</a><a class="btn" href="#plan">노후 계획 고치기</a><a class="btn" href="#finder">연 ${fmtPct(needRate)} 수익을 내는 투자 규칙 찾기</a></div>`;
   wireTrack(rd);
   renderAi(rd, bt);
   $$('.rp2-links a[href="#finder"]', root).forEach((a) => { a.onclick = (e) => { e.preventDefault(); const pre = { targetCagr: +(needRate * 100).toFixed(1), years: [5, 10, 15, 20].reduce((x, y) => (Math.abs(y - yrsToRetire) < Math.abs(x - yrsToRetire) ? y : x), 15) }; sessionStorage.setItem('ss.finderPrefill', JSON.stringify(pre)); location.hash = '#finder'; window.dispatchEvent(new CustomEvent('finder:prefill', { detail: pre })); }; });
@@ -129,7 +129,7 @@ function wireTrack(rd) {
   $('#rebase', box)?.addEventListener('click', () => {
     const lastP = V.lastP;
     updateActivePlan((x) => { x.initial = Math.round(lastP.v); x.link = { ...x.link, initial: false }; x.startedAt = lastP.date; });
-    render(); toast('지금 자산에서 다시 출발하도록 노후 계획을 바꿨어요.');
+    render(); toast('지금 자산에서 다시 시작하도록 노후 계획을 바꿨어요.');
   });
   void trackVerdict;
 }
@@ -188,6 +188,12 @@ function aiPayload(rd, bt) {
     내자산_구성: mix,
   };
 }
+/** 노후 설계 새 화면: 같은 요약을 서랍 안에 그린다 */
+export function aiInto(container, rd) {
+  root = container;
+  container.innerHTML = '<section class="rp2-ai" id="rpAi"></section>';
+  renderAi(rd, (store('ss.btHistory') || [])[0]);
+}
 let aiBusy = false;
 function renderAi(rd, bt) {
   const box = $('#rpAi', root);
@@ -195,7 +201,7 @@ function renderAi(rd, bt) {
   const pay = aiPayload(rd, bt), sig = JSON.stringify(pay);
   const saved = store('ss.aiReport');
   if (!hasKey()) {
-    box.innerHTML = `<div class="ai-head"><span class="ai-badge">Claude 요약</span><span class="cap">seoks.app에서 열면 이 한 장을 읽고 “그래서 지금 무엇을 해야 하나”를 정리해 줘요(단추를 눌렀을 때만, 금액 없이 비율만 보내요).</span></div>`;
+    box.innerHTML = `<div class="ai-head"><span class="ai-badge">Claude 요약</span><span class="cap">seoks.app에서 열면 이 한 장을 읽고 “그래서 지금 무엇을 해야 하나”를 정리해 줘요(버튼을 눌렀을 때만, 금액 없이 비율만 보내요).</span></div>`;
     return;
   }
   const o = saved?.out;
@@ -206,7 +212,7 @@ function renderAi(rd, bt) {
       ${o.actions?.length ? `<ol class="ai-acts">${o.actions.map((a) => `<li><b>${esc(a.do)}</b><span class="cap">${esc(a.why || '')}</span></li>`).join('')}</ol>` : ''}
       <div class="ai-kw">${o.keep ? `<p><i class="t-good">유지</i> ${esc(o.keep)}</p>` : ''}${o.watch ? `<p><i class="t-bad">조심</i> ${esc(o.watch)}</p>` : ''}</div>
       <p class="cap">${esc(saved.at)} · ${esc(saved.model || '')} 기준${changed ? ' · <b class="t-caution">그 뒤로 숫자가 바뀌었어요. 다시 받으면 지금 숫자로 정리해요.</b>' : ''} · 투자 권유가 아니라 계획 정리예요.</p>`
-      : `<p class="cap">이 한 장(목표·노후·내 자산·시험한 투자 방법)을 Claude가 읽고 할 일 1~3개로 정리해요. <b>단추를 눌렀을 때만</b> 보내고, <b>금액은 빼고 비율·나이·연도만</b> 보내요.</p>`}
+      : `<p class="cap">이 한 장(목표·노후·내 자산·시험한 투자 방법)을 Claude가 읽고 할 일 1~3개로 정리해요. <b>버튼을 눌렀을 때만</b> 보내고, <b>금액은 빼고 비율·나이·연도만</b> 보내요.</p>`}
     <details class="ai-sent"><summary>보내는 내용 보기</summary><pre>${esc(JSON.stringify(pay, null, 1))}</pre></details>`;
   $('#rpAiGo', box).onclick = async () => {
     aiBusy = true; renderAi(rd, bt);

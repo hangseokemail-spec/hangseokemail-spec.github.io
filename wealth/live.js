@@ -20,25 +20,25 @@ const ymd = (sec, tz) => {
   return `${o.year}-${o.month}-${o.day}`;
 };
 
-/* keys 받기 — info(k)는 Stock 시세 목록 항목(없으면 null). 서버가 안 되면 있던 값 그대로 */
+/* keys 받기 — info(k)는 Stock 시세 목록 항목(없으면 null). 서버가 안 되면 있던 값 그대로. 묶음은 나란히 받고, 8초 안에 답이 없으면 이번은 접는다(다음 차례를 막지 않게) */
 export async function pull(keys, info = () => null) {
   if (location.origin !== 'https://seoks.app') return 0;
-  const want = [...new Set(keys.filter(Boolean).map((k) => String(k).trim()).filter((k) => /^[A-Za-z0-9][A-Za-z0-9.\-^=]{0,14}$/.test(k) && !/^CASH/i.test(k)))];
-  const Y = new Map(want.map((k) => [k, ysym(k, info(k))]));
+  const want = [...new Set(keys.filter(Boolean).map((k) => String(k).trim()).filter((k) => /^[A-Za-z0-9][A-Za-z0-9._\-^=]{0,14}$/.test(k) && !/^CASH/i.test(k)))];
+  const Y = new Map(want.map((k) => [k, ysym(k, info(k))])), part = [];
+  for (let i = 0; i < want.length; i += 100) part.push(want.slice(i, i + 100));
   let n = 0;
-  for (let i = 0; i < want.length; i += 100) {
-    const part = want.slice(i, i + 100);
+  await Promise.all(part.map(async (L) => {
     try {
-      const q = (await (await fetch(`${QSRV}/quote?t=${encodeURIComponent([...new Set(part.map((k) => Y.get(k)))].join(','))}`, { cache: 'no-store' })).json()).q || {};
-      for (const k of part) {
-        const y = Y.get(k), v = q[y];
-        if (!v || !(v[0] > 0) || !v[2]) continue;
+      const q = (await (await fetch(`${QSRV}/quote?t=${encodeURIComponent([...new Set(L.map((k) => Y.get(k)))].join(','))}`, { cache: 'no-store', signal: AbortSignal.timeout(8000) })).json()).q || {};
+      for (const k of L) {
+        const y = Y.get(k), v = q[y], K = k.toUpperCase();
+        if (!v || !(v[0] > 0) || !v[2] || (LQ.get(K)?.at || 0) > v[2]) continue;
         const tz = /\.(KS|KQ)$/.test(y) ? 'Asia/Seoul' : 'America/New_York';
-        LQ.set(k.toUpperCase(), { p: +v[0], pc: v[3] > 0 ? +v[3] : null, at: +v[2], d: ymd(+v[2], tz), y });
+        LQ.set(K, { p: +v[0], pc: v[3] > 0 ? +v[3] : null, at: +v[2], d: ymd(+v[2], tz), y });
         n += 1;
       }
     } catch (e) { /* 서버가 안 되면 저장된 값 */ }
-  }
+  }));
   if (n) lastAt = Date.now();
   return n;
 }
@@ -59,7 +59,7 @@ export const SAY_DEFAULT = {
   hit: '선에 닿음({now}) — 지금 할 일: {action}',
   past: '선({lv})은 이미 지났고 지금 {now} — 안 했으면 지금: {action}. 했으면 더 하지 않음(더 하려면 새 판단)',   // 12/18 쉬운 말(선과 지금 값을 나란히)
   back: '발동 뒤 선 밖으로 {d}% 되돌아옴({now}) — 했으면 그대로, 안 했으면 다시 닿을 때: {action}',
-  watch: '코드가 못 재는 조건 — 숫자가 나오면 판단 쪽이 적음. 그때 할 일: {action}',
+  watch: '코드로 확인할 수 없는 조건 — 숫자가 나오면 판단 쪽에서 기록함. 그때 할 일: {action}',
 };
 const g = (v) => String(+(+v).toPrecision(12));
 export function planOf(t) {
@@ -91,8 +91,9 @@ export function stageOf(t, m) {
   const d = +m.dist_pct, r = reached(t.cond, m), fired = /발동/.test(t.state || '');
   if (fired && t.fired_say) return ['past', r && m.level ? Math.round(Math.abs((m.now / m.level - 1) * 100) * 10) / 10 : 0];
   if (r) {
-    const over = t.cond?.type === 'price_range' || !m.level ? 0 : Math.abs((m.now / m.level - 1) * 100);
+    const over = t.cond?.type === 'price_range' || !m.level ? 0 : Math.round(Math.abs((m.now / m.level - 1) * 100) * 1e9) / 1e9;
     const pp = +(t.past_pct || PAST_PCT) || PAST_PCT;
+    if (!fired) return ['near', Math.round(over * 10) / 10];
     return [over >= pp ? 'past' : 'hit', Math.round(over * 10) / 10];
   }
   if (fired) return ['back', Math.abs(d)];
@@ -103,10 +104,16 @@ const fmt = (v) => {
   const x = +v;
   return Math.abs(x) >= 1000 ? x.toLocaleString('en-US', { maximumFractionDigits: 0 }) : x.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 };
+/* 선에는 닿았지만 아직 발동이 아님 = 약속한 조건이 남음 — '지금 할 일'이라고 하지 않음(서버 trigger_watch.touch_say와 같게, 12/22) */
+const touchSay = (t, m) => {
+  const left = (Array.isArray(t.checks) ? t.checks : []).filter((c) => c && c.ok !== true).map((c) => String(c.text || ''));
+  return `선에는 닿음(${fmt(m?.now)}) — 아직 할 일 아님.${left.length ? ` 남은 확인: ${left.slice(0, 3).join(' / ')}` : ''}`;
+};
 export function sayOf(t, m, st, d) {
   if (t.state === '확인 필요') return t.check_why || '선에 닿았지만 약속한 조건을 모두 확인하지 못함 — 아직 사고팔지 마세요';
   if (t.fired_say && /발동/.test(t.state || '')) return t.fired_say;   // '지나침' 말로 울린 것은 값이 되돌아와도 그 말 그대로(서버와 같게)
   if (st == null) [st, d] = stageOf(t, m);
+  if (!/발동/.test(t.state || '') && m?.kind === 'price' && m.now != null && reached(t.cond, m)) return touchSay(t, m);
   if (/발동/.test(t.state || '') && st === 'watch') { st = 'hit'; d = 0; }
   let tpl = (t.say && typeof t.say === 'object' && t.say[st]) || SAY_DEFAULT[st] || '';
   if (st === 'hit') tpl = SAY_DEFAULT.hit;   // 닿았을 때의 할 일은 action 하나(서버 say_of와 같게)

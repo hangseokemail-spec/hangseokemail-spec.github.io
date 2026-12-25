@@ -1,0 +1,14 @@
+{
+ "id": "20261222-ncc-backfill",
+ "to": [
+  "gemini"
+ ],
+ "rules": "review",
+ "want": "json",
+ "timeout_min": 9,
+ "title": "CLI 바로 부르기 20261222-ncc-backfill",
+ "prompt": "웹 검색이 되면 써서, NCC Group 「Monthly Threat Pulse」가 발표한 **월별 전 세계 랜섬웨어 공격(피해) 총건수**를 2024-01부터 2026-11까지 모아 줘.\n- 달마다: month(YYYY-MM), total(그 달 첫 발표 건수), published(발표일 YYYY-MM-DD, 모르면 null), url(근거 주소).\n- 실제로 연 문서나 검색 결과에서 본 숫자만. 추정·보간·기억으로 채우지 말고 못 찾은 달은 total null.\n- 뒤 발표가 앞 달 값을 고쳤으면 revised에 따로.\nJSON 하나만: {\"web_used\": true|false, \"rows\":[{\"month\":\"\",\"total\":0,\"published\":null,\"url\":\"\",\"revised\":null}], \"note\":\"\"}\n웹을 못 쓰면 web_used=false, rows는 빈 목록.\n",
+ "gmodel": "neon",
+ "via": "cli",
+ "made": "2026-12-23T00:12+09:00"
+}

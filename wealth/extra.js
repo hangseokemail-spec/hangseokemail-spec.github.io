@@ -1,7 +1,7 @@
 /* 자산관리사 — 성적표 · 모델 포트 성과 · 실적·결정 달력 · 매수 전 1분 점검(주수 계산기·다음 납입 자리) · 위기 재현
    (석스님 12/11 10:54 일감 1~4·6). 숫자는 서버 장부 거울(BOOK.data.perf·cal — core/wealth/perf.py)만 읽고, 위기 재현은 Stock stressTest 그대로.
    보유·비중은 화면 안에서만 계산한다(어디에도 보내지 않음). 줄 중간 // 주석 금지(지침). */
-import { BOOK } from './book.js?v=20261222g';
+import { BOOK } from './book.js?v=20261225b';
 import { fmtPct, esc } from '../stock/js/ui/format.js';
 import { stressTest } from '../stock/js/core/holdings.js';
 import { loadPx } from '../stock/js/core/data.js';
@@ -22,7 +22,7 @@ const pname = (k) => PNAME[k] || (k.startsWith('blank-') ? `백지 ${Object.keys
 /* ------------------------------------------------------------------ 1. 성적표 */
 export function perfStrip(sc) {
   const s = P().score;
-  if (!s) return '<p class="cap perfline">성적표: 서버가 장 마감 뒤(07:50) 첫 기록을 쓰면 여기에 "이번 달 나 · S&P · 추천 포트"가 떠요.</p>';
+  if (!s) return '<p class="cap perfline">성적표: 아침 07:50이 지나면 여기에 "이번 달 나 · S&P · 추천 포트"가 떠요.</p>';
   const mine = sc !== 'all' && s.periods?.[sc] ? s.periods[sc] : null;
   const line = mine ? `이번 달 이 계좌 ${sgn(mine['1m']?.pct)} · S&P ${sgn(s.month?.spy)} · ${esc(s.month?.model_label || '추천 포트')} ${sgn(s.month?.model)}` : esc(s.line || '');
   return `<button type="button" class="perfline" id="perfBtn" aria-expanded="false"><b>성적표</b> ${line} <span class="cap">›</span></button><div id="perfBox" hidden></div>`;
@@ -50,10 +50,10 @@ function perfFull(sc) {
   return `<section class="card"><h2>성적표 — 내가 시장을 이기나</h2><p class="cap">보유 기준 일간 수익률(전날 보유 × 오늘 가격 — 넣고 뺀 돈은 수익 아님)을 이어 붙인 시간가중 누적. 시작 ${esc(s.start || '–')} · 미국장 ${esc(s.asof_us || '–')}까지.</p>
     ${curveSvg(s.curves)}
     <div class="scroll"><table class="stack"><thead><tr><th>비교</th>${PK.map(([, n]) => `<th class="r">${n}</th>`).join('')}</tr></thead><tbody>${scopes.map((k) => `<tr><td data-l="비교"><b>${esc(pname(k))}</b></td>${PK.map(([p, n]) => { const v = s.periods[k]?.[p]; return `<td data-l="${n}" class="r num ${dcls(v?.pct)}">${sgn(v?.pct)}${v?.short ? '<span class="cap">*</span>' : ''}</td>`; }).join('')}</tr>`).join('')}</tbody></table></div>
-    <p class="cap">* 기록이 그 기간보다 짧아 있는 만큼만. 모델 포트는 추천이 나온 뒤 처음 끝나는 미국장 종가에 샀다고 보고(수수료 0·배당 재투자) 서버가 매일 적어요.</p>
-    <h3>결정 채점(트리거가 울린 뒤 계좌가 어떻게 바뀌었는지로 자동)</h3>${arr(D.recent).filter((r) => Object.keys(r.h || {}).length).length ? `<ul class="list">${D.recent.filter((r) => Object.keys(r.h || {}).length).map((r) => `<li>${esc(r.date || '')} ${r.did ? '했음' : r.other ? '다른 것을 함' : '그대로'} — 1주 ${sgn(r.h['5'])}${r.h['21'] != null ? ` · 1달 ${sgn(r.h['21'])}` : ''}</li>`).join('')}</ul>` : `<p class="sub">기록 ${D.n || 0}건 — 1주가 지나면 '했을 때 vs 안 했을 때' 차이가 떠요.</p>`}
+    <p class="cap">* 기록이 그 기간보다 짧아 있는 만큼만 계산. 모델 포트는 추천이 나온 뒤 처음 마감하는 미국장 종가에 샀다고 보고 계산해요(수수료 0·배당 재투자).</p>
+    <h3>알림 뒤 내 결정의 결과</h3>${arr(D.recent).filter((r) => Object.keys(r.h || {}).length).length ? `<ul class="list">${D.recent.filter((r) => Object.keys(r.h || {}).length).map((r) => `<li>${esc(r.date || '')} ${r.did ? '했음' : r.other ? '다르게 함' : '그대로'} — 1주 ${sgn(r.h['5'])}${r.h['21'] != null ? ` · 1달 ${sgn(r.h['21'])}` : ''}</li>`).join('')}</ul>` : `<p class="sub">기록 ${D.n || 0}건 — 1주가 지나면 '했을 때 vs 안 했을 때' 차이가 떠요.</p>`}
     ${s.scoreboard_line ? `<p class="sub">${esc(s.scoreboard_line)}</p>` : ''}
-    ${arr(m.pending).length ? `<h3>추천만, 아직 안 삼</h3><ul class="list">${m.pending.map((p) => `<li>${esc(p.ticker || p.port || '')} <span class="cap">${esc(p.state || '')}${p.conclusion ? ` · ${esc(p.conclusion)}` : ''}</span></li>`).join('')}</ul>` : ''}</section>`;
+    ${arr(m.pending).length ? `<h3>추천만, 아직 매수 안 함</h3><ul class="list">${m.pending.map((p) => `<li>${esc(p.ticker || p.port || '')} <span class="cap">${esc(p.state || '')}${p.conclusion ? ` · ${esc(p.conclusion)}` : ''}</span></li>`).join('')}</ul>` : ''}</section>`;
 }
 export function bindPerf(box, sc) {
   const b = $('#perfBtn', box), x = $('#perfBox', box);
@@ -68,7 +68,7 @@ export function pickPerf(ticker) {
   const l = arr(m.lines).filter((x) => x.ticker === ticker).at(-1);
   if (l) return `<p class="cap perfpick">${esc(l.line)}${l.sold ? ' · 판 것으로 기록' : ''}</p>`;
   const p = arr(m.pending).find((x) => x.ticker === ticker);
-  return p ? `<p class="cap perfpick">추천만, 아직 안 삼 — 트리거가 울리면 그날 종가로 모델 포트에 담아요</p>` : '';
+  return p ? `<p class="cap perfpick">추천만, 아직 매수 안 함 — 트리거가 울리면 그날 종가로 모델 포트에 담아요</p>` : '';
 }
 export function portPerf(direction, scope = 'all') {
   const k = DIRK[direction];
@@ -86,7 +86,7 @@ const money = (v) => (v == null ? '–' : `${Math.round(v / 1e8).toLocaleString(
 function d1Card(e, nameOf) {
   const t = arr(e.triggers);
   return `<div class="d1"><b>내일 ${esc(nameOf(e.ticker))} 실적</b> <span class="cap">${esc(HOUR[e.hour] || '')}</span>
-    <p class="sub">이 숫자 2개만: 매출 예상 <b class="num">${esc(money(e.est?.rev))}</b> · 주당순이익(EPS) 예상 <b class="num">${e.est?.eps ?? '–'}</b> — 위면 계획대로, 아래면 아래 할 일.</p>
+    <p class="sub">이 숫자 2개만: 매출 예상 <b class="num">${esc(money(e.est?.rev))}</b> · 주당순이익(EPS) 예상 <b class="num">${e.est?.eps ?? '–'}</b> — 높으면 계획대로, 낮으면 아래 할 일대로.</p>
     ${t.length ? `<ul class="list">${t.map((x) => `<li>${esc(x.cond || '')} → <b>${esc(x.action || '')}</b></li>`).join('')}</ul>` : '<p class="cap">걸어 둔 트리거 없음 — 숫자만 보고 판단 탭으로.</p>'}</div>`;
 }
 /* 12/18 석스님 행동 요령 협의체 — 위쪽 날짜 칩: 같은 회사는 한 칩(가장 이른 날 + '외 N일'), 짧은 이름, 지난 실적은 뺌 */
@@ -110,7 +110,7 @@ export function calNear(events, t0, t14) {
 }
 export function calStrip(sc, { nameOf }) {
   const c = BOOK.data?.cal;
-  if (!c || !arr(c.events).length) return '<p class="cap">다가오는 일: 서버 달력(07:50)이 첫 장을 쓰면 실적·FOMC·CPI·다시 볼 날이 여기에 떠요.</p>';
+  if (!c || !arr(c.events).length) return '<p class="cap">다가오는 일: 서버 달력(07:50)이 처음 만들어지면 실적·FOMC·CPI·다시 볼 날이 여기에 떠요.</p>';
   const t0 = KST_TODAY(), t14 = addD(t0, 14), tom = addD(t0, 1);
   const near = calNear(c.events, t0, t14);
   const d1 = c.events.filter((e) => e.kind === 'earn' && !earnPast(e) && (e.date === tom || (e.date === t0 && e.hour === 'amc')));
@@ -171,11 +171,11 @@ function checks(k, ctx, pool) {
   const e = earnSoon(k);
   const beta = ctx.judgment?.risk?.beta_now;
   const out = [
-    ctx.scope === 'all' ? ['mid', `종목 수: 8종목 상한은 계좌마다 — 위 '개별 계좌'에서 넣을 계좌를 고르면 정확히 세요`] : [n <= 8 ? 'ok' : 'warn', `종목 수: 넣으면 ${n}종목${n > 8 ? ` — 8 넘음, 빼야 할 후보: ${held.slice().sort((a, b) => a.weight - b.weight).slice(0, 2).map((r) => ctx.nameOf(r.key)).join('·')}` : ' (8 안)'}`],
-    [has || deep ? 'mid' : 'ok', (has ? `겹침: 이미 ${fmtPct(has.weight, 1)} 들고 있음` : '겹침: 개별로는 안 들고 있음') + (deep ? ` · ETF 속까지 합치면 ${fmtPct(deep.w, 1)}${look.approx ? '(일부는 지수 대용 어림)' : ''}` : look ? ' · ETF 속에는 없음' : '')],
+    ctx.scope === 'all' ? ['mid', `종목 수: 8종목 상한은 계좌마다 — 위 '개별 계좌'에서 넣을 계좌를 고르면 정확히 세어 드려요`] : [n <= 8 ? 'ok' : 'warn', `종목 수: 넣으면 ${n}종목${n > 8 ? ` — 8종목 초과, 빼야 할 후보: ${held.slice().sort((a, b) => a.weight - b.weight).slice(0, 2).map((r) => ctx.nameOf(r.key)).join('·')}` : ' (8 안)'}`],
+    [has || deep ? 'mid' : 'ok', (has ? `겹침: 이미 ${fmtPct(has.weight, 1)} 들고 있음` : '겹침: 개별로는 안 들고 있음') + (deep ? ` · ETF 속까지 합치면 ${fmtPct(deep.w, 1)}${look.approx ? '(일부는 대용 지수로 추정)' : ''}` : look ? ' · ETF 속에는 없음' : '')],
     [beta == null ? 'mid' : beta > 1.25 ? 'warn' : 'ok', beta == null ? '베타: 판단 자료에 아직 없음' : `베타: 지금 포트 ${beta}${beta > 1.25 ? ' — 이미 공격적' : ''}`],
     [trg.length ? (inZone ? 'ok' : 'mid') : 'mid', trg.length ? (inZone ? '트리거: 사는 구간 안' : '트리거: 걸어 둔 구간 밖 — 기다리는 편') : '트리거: 걸어 둔 것 없음'],
-    [e ? 'warn' : 'ok', e ? `실적: ${e.date} 발표(7일 안) — 숫자 본 뒤가 안전` : '실적: 7일 안에 없음'],
+    [e ? 'warn' : 'ok', e ? `실적: ${e.date} 발표(7일 안) — 숫자를 확인한 뒤가 안전` : '실적: 7일 안에 없음'],
     !pool.size ? ['mid', '추천 풀: 목록을 못 읽음'] : [pool.has(k) ? 'ok' : 'mid', pool.has(k) ? '추천 풀: 150위 안' : '추천 풀: 150위 밖(또는 ETF) — 보고서 근거 약함'],
   ];
   const bad = out.filter((x) => x[0] === 'warn').length, mid = out.filter((x) => x[0] === 'mid').length;
@@ -184,7 +184,7 @@ function checks(k, ctx, pool) {
 }
 function calcHtml(k, pxInfo) {
   return `<h3>주수 계산기</h3><form class="calc" id="calcF"><div class="row"><label class="f">금액<input name="amt" inputmode="decimal" placeholder="예: 3000000" autocomplete="off"></label><label class="f">또는 비중 %<input name="w" inputmode="decimal" placeholder="예: 5" autocomplete="off"></label></div>
-    <p class="sub" id="calcOut">지금 값 ${pxInfo.px == null ? '–' : `${pxInfo.cur === 'USD' ? '$' : ''}${(+pxInfo.px).toLocaleString('ko-KR', { maximumFractionDigits: 2 })}${pxInfo.cur === 'KRW' ? '원' : ''}`} — 금액이나 비중을 넣으면 몇 주인지.</p></form>`;
+    <p class="sub" id="calcOut">현재가 ${pxInfo.px == null ? '–' : `${pxInfo.cur === 'USD' ? '$' : ''}${(+pxInfo.px).toLocaleString('ko-KR', { maximumFractionDigits: 2 })}${pxInfo.cur === 'KRW' ? '원' : ''}`} — 금액이나 비중을 넣으면 몇 주인지 알려 드려요.</p></form>`;
 }
 function calcRun(f, k, pxInfo, ctx) {
   const amt = +String(f.amt.value).replace(/[^\d.]/g, ''), w = +String(f.w.value).replace(/[^\d.]/g, '');
@@ -196,12 +196,12 @@ function calcRun(f, k, pxInfo, ctx) {
   const h = ctx.rows.find((r) => r.key === k && r.avg);
   const gain = h && pxInfo.px ? (pxInfo.px - h.avg) * Math.min(q, h.qty) * (pxInfo.cur === 'USD' ? fx : 1) : null;
   const tax = pxInfo.cur === 'USD' && gain != null ? Math.max(0, gain - 2.5e6) * 0.22 : null;
-  return `<b class="num">${q.toLocaleString('ko-KR')}주</b> ≈ ${Math.round(q * unitKrw).toLocaleString('ko-KR')}원${pxInfo.cur === 'USD' ? ` (환율 ${Math.round(fx).toLocaleString('ko-KR')}원, 보는 날)` : ''} · 수수료 어림 ${Math.round(fee).toLocaleString('ko-KR')}원${tax != null ? `<br>팔 때(같은 주수): 차익 ${Math.round(gain).toLocaleString('ko-KR')}원 → 양도세 어림 ${Math.round(tax).toLocaleString('ko-KR')}원(250만 원 공제 뒤 22%, 한 해 다른 손익과 합산 전)` : ''}`;
+  return `<b class="num">${q.toLocaleString('ko-KR')}주</b> ≈ ${Math.round(q * unitKrw).toLocaleString('ko-KR')}원${pxInfo.cur === 'USD' ? ` (환율 ${Math.round(fx).toLocaleString('ko-KR')}원, 조회일 기준)` : ''} · 예상 수수료 ${Math.round(fee).toLocaleString('ko-KR')}원${tax != null ? `<br>팔 때(같은 주수): 차익 ${Math.round(gain).toLocaleString('ko-KR')}원 → 예상 양도세 ${Math.round(tax).toLocaleString('ko-KR')}원(250만 원 공제 뒤 22%, 한 해 다른 손익과 합산 전)` : ''}`;
 }
 function nextPay(ctx) {
   const paths = arr(ctx.judgment?.paths);
-  if (!paths.length) return '<h3>다음 납입 자리</h3><p class="sub">판단의 \'당신 길\'(목표 비중)이 나오면 넣을 돈을 어디에 몇 주 넣을지 계산해요.</p>';
-  return `<h3>다음 납입 자리</h3><form id="payF" class="row"><select name="p" aria-label="목표 길">${paths.map((p, i) => `<option value="${i}">${esc(p.direction || `길 ${i + 1}`)}</option>`).join('')}</select><input name="amt" inputmode="decimal" placeholder="넣을 돈(원)" aria-label="넣을 돈" style="flex:1"><button class="btn small gold" type="submit">계산</button></form><div id="payOut" class="sub"></div>`;
+  if (!paths.length) return '<h3>다음 납입금 넣을 곳</h3><p class="sub">판단의 \'당신 길\'(목표 비중)이 나오면 넣을 돈을 어디에 몇 주 넣을지 계산해요.</p>';
+  return `<h3>다음 납입금 넣을 곳</h3><form id="payF" class="row"><select name="p" aria-label="목표 길">${paths.map((p, i) => `<option value="${i}">${esc(p.direction || `길 ${i + 1}`)}</option>`).join('')}</select><input name="amt" inputmode="decimal" placeholder="넣을 돈(원)" aria-label="넣을 돈" style="flex:1"><button class="btn small gold" type="submit">계산</button></form><div id="payOut" class="sub"></div>`;
 }
 async function payRun(f, ctx) {
   const p = arr(ctx.judgment?.paths)[+f.p.value] || {}, W = p.weights_after || {}, add = +String(f.amt.value).replace(/[^\d.]/g, '');
@@ -216,7 +216,7 @@ async function payRun(f, ctx) {
     const money = add * g / gs, pi = await lastPx(k, ctx.rows), u = pi.px ? (pi.cur === 'USD' ? pi.px * fx : pi.px) : null;
     lines.push(`<li><b>${esc(ctx.nameOf(k))}</b> ${Math.round(money).toLocaleString('ko-KR')}원${u ? ` ≈ <b class="num">${Math.floor(money / u)}주</b>` : ''}</li>`);
   }
-  return lines.length ? `<ul class="list">${lines.join('')}</ul><p class="cap">팔지 않고 새 돈만으로 '${esc(p.direction || '')}' 비중에 가까워지게 — 모자란 몫 비율대로.</p>` : '이미 목표 비중보다 많이 들고 있어요 — 새 돈은 지수 몫에.';
+  return lines.length ? `<ul class="list">${lines.join('')}</ul><p class="cap">팔지 않고 새 돈만으로 '${esc(p.direction || '')}' 비중에 가까워지게 — 부족한 비중의 비율대로.</p>` : '이미 목표 비중보다 많이 들고 있어요 — 새 돈은 지수 부분에.';
 }
 export function bindCheck(box, ctx) {
   $$('[data-chk]', box).forEach((b) => b.onclick = async () => {

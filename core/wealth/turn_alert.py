@@ -16,7 +16,7 @@
                                        — 2027-01-10까지 그림자(기록만, 1월 과거 재생으로 문턱 확정)
   내 종목 중 '추가 매수 멈춤 + 부검 3문' = 가격만(50일선 이탈·자기 평균 낙폭의 k배·52주 신저 — 경기형 k 2.5, 복리형 k 2.0)
   내 종목 강(P+F2) = 가격 + 숫자(EPS 추정 30일 하향 — 경기형 −5%·복리형 −3% / 그 축 논리 카드 닿음) → 강 + 종목 표결 일감
-상한: 강 하루 1·주 3, 같은 대상 10거래일 쉼, 종목 경보 월 4. 약정 알림(triggers.py)은 상한 밖.
+상한: 강 하루 1·주 3, 같은 대상 10거래일 쉼, 종목 경보 월 4. 약정은 휴대폰으로 보내지 않음(pledges.py).
 """
 import argparse, datetime as dt, json, os, sys
 
@@ -36,7 +36,7 @@ TH = {
     'cap_strong_day': 1, 'cap_strong_week': 3, 'rest_days': 10, 'cap_stock_month': 4,
 }
 AXIS_KO = {'ai': 'AI·빅테크', 'semi': '반도체', 'cyber': '사이버보안', 'other': '그 밖'}
-AUTOPSY = '① 산 이유가 아직 맞나 ② 오늘 처음 본다면 이 값에 사겠나 ③ 이 돈을 지수 ETF에 두면 더 나은가'
+AUTOPSY = '① 산 이유가 아직 맞나 ② 오늘 처음 본다면 이 가격에 사겠나 ③ 이 돈을 지수 ETF에 두면 더 나은가'
 
 
 def thresholds(L):
@@ -223,19 +223,19 @@ def evaluate(inp, held, st, th, today, hub=B.HUB, names=None):
                                   (f'VIX {M["vix"]:.1f}' if M['vix'] is not None else ''),
                                   (f'공포탐욕 {M["fg"]:.0f}' if M.get('fg') is not None else '')) if x)
     if new_turn:
-        rings.append({'sig': 'bottom_turn', 'kind': 'bottom', 'target': 'market:bottom', 'level': 'strong', 'title': '겁내지 말고 사세요 — 바닥 돌아섬',
+        rings.append({'sig': 'bottom_turn', 'kind': 'bottom', 'target': 'market:bottom', 'level': 'strong', 'title': '겁내지 말고 사세요 — 바닥에서 반전',
                       'score': {'turn': M['turn_parts'], 'a50': M['a50'], 'vix': M['vix']},
-                      'push': text('바닥 신호가 공포에서 돌아섬으로 바뀌었다', ', '.join(k for k, v in M['turn_parts'].items() if v) + f' ({why_f})',
-                                   past_line(th, 'bottom_turn', '공포 뒤 돌아섬 확인 때 60일 뒤 오른 때가 많았다(되짚기 표 참고)'),
-                                   '현금 몫이 있는 계좌에서 기준 비중보다 모자란 축부터, 지수 ETF로 나눠 산다(한 번에 다 말고 2~3번)',
+                      'push': text('바닥 신호가 공포에서 반전으로 바뀌었다', ', '.join(k for k, v in M['turn_parts'].items() if v) + f' ({why_f})',
+                                   past_line(th, 'bottom_turn', '공포 뒤 반전이 확인됐을 때는 60일 뒤 오른 경우가 많았다(과거 검증 표 참고)'),
+                                   '현금 비중이 있는 계좌에서 기준 비중보다 부족한 축부터, 지수 ETF로 나눠 산다(한 번에 다 말고 2~3번)',
                                    '바닥에서 사지 못하면 반등 첫 구간을 놓친다 — 역사적으로 가장 큰 수익이 나는 구간')})
     elif new_fear:
         rings.append({'sig': 'bottom_fear', 'kind': 'bottom', 'target': 'market:fear', 'level': 'mid', 'title': '팔지 마세요 — 시장이 공포 구간',
                       'score': {'a50': M['a50'], 'vix': M['vix'], 'fg': M.get('fg')},
-                      'push': text('시장 폭이 씻겼다(공포)', why_f,
-                                   past_line(th, 'bottom_fear', '깊이만 보고 산 때 60일 평균 −1.3% — 그래서 아직 사라고 하지 않는다'),
-                                   '파는 것만 멈춘다. 돌아섬(FTD·50일선 회복·VIX 꺾임)이 오면 다시 알린다',
-                                   '공포에서 판 몫은 대개 반등에서 다시 비싸게 산다')})
+                      'push': text('시장 폭이 크게 위축됐다(공포)', why_f,
+                                   past_line(th, 'bottom_fear', '낙폭만 보고 샀을 때는 60일 평균 −1.3% — 그래서 아직 사라고 하지 않는다'),
+                                   '파는 것만 멈춘다. 반전 신호(FTD·50일선 회복·VIX 하락 전환)가 오면 다시 알린다',
+                                   '공포에 판 물량은 대개 반등할 때 다시 비싸게 산다')})
     # 꼭지
     ts = M.get('top_score')
     new_top, top = flip('top_mid', ts is not None and ts >= th['top_on'], ts is not None and ts < th['top_off'])
@@ -245,7 +245,7 @@ def evaluate(inp, held, st, th, today, hub=B.HUB, names=None):
                       'push': text(f'Picker 꼭지 점수 {ts}({M.get("top_band") or ""})', '분산일·주도주 약화가 쌓임',
                                    turn_stats_line(hub, M.get('top_band') or '위험'),
                                    '새로 사는 것만 멈춘다. 갖고 있는 것은 그대로(점수대로 줄이면 연수익이 반 토막 났다)',
-                                   '꼭지 근처 추격 매수는 흔들림을 가장 크게 맞는다')})
+                                   '고점 근처에서 추격 매수하면 흔들릴 때 타격이 가장 크다')})
     held_axes = {}
     for t, h in held.items():
         for ax in h.get('axes') or []:
@@ -261,9 +261,9 @@ def evaluate(inp, held, st, th, today, hub=B.HUB, names=None):
             rings.append({'sig': key, 'kind': 'top', 'target': key, 'level': 'strong', 'shadow': d < th['shadow_top_until'],
                           'title': f'너무 취하지 말고 파세요 — {AXIS_KO[ax]} 과열',
                           'score': {'top_score': ts, 'gap200': g, 'etf': etf},
-                          'push': text(f'꼭지 점수 {ts} + {AXIS_KO[ax]} ETF({etf}) 200일선보다 {g:+.0f}%', '시장 꼭지와 축 과열이 겹침',
+                          'push': text(f'꼭지 점수 {ts} + {AXIS_KO[ax]} ETF({etf}) 200일선보다 {g:+.0f}%', '시장 고점과 축 과열이 겹침',
                                        turn_stats_line(hub, M.get('top_band') or '위험'),
-                                       f'{", ".join(names.get(a, a) for a in accts)}에서 {AXIS_KO[ax]} 몫 중 기준 비중을 넘은 만큼만 덜어 지수 ETF로(전부 팔지 않음)',
+                                       f'{", ".join(names.get(a, a) for a in accts)}에서 {AXIS_KO[ax]} 비중 가운데 기준 비중을 넘은 만큼만 덜어 지수 ETF로(전부 팔지 않음)',
                                        '축 쏠림 그대로 조정을 맞으면 그 축 낙폭이 포트 낙폭이 된다')})
     # 내 종목
     for t, h in held.items():
@@ -292,7 +292,7 @@ def evaluate(inp, held, st, th, today, hub=B.HUB, names=None):
                                        '가격과 숫자가 같이 꺾임' if strong else '가격만 꺾임 — 숫자는 아직',
                                        '가격만 꺾인 때 팔면 평균 수익이 낮았다(차트 약세만으로는 근거 없음)' if not strong else '',
                                        ('종목 표결(3명)을 바로 연다 — 결과가 \'보유 안 함\' 2표면 대안과 함께 다시 알린다' if strong
-                                        else f'추가 매수만 멈추고 부검 3문: {AUTOPSY}'),
+                                        else f'추가 매수만 멈추고 점검 질문 3개: {AUTOPSY}'),
                                        '산 이유가 깨진 종목을 들고 있으면 회복을 기다리는 시간이 길어진다' if strong else '')})
     return rings, M
 
@@ -374,7 +374,7 @@ def vote_task(hub, L, ticker, why, t):
 - 상한: 웹 검색 0회 · 계정 B 사용량 약 5% 안
 - 결과 둘 곳: 비공개 장부 wealth/votes/<티커>.json (core/wealth/triggers.py가 읽음) — 공개 허브에는 '처리' 줄만
 - 할 일: 보유 종목 1개 — 티커는 비공개 장부 `wealth/turn/vote_req/{rid}.json`. core/wealth/JUDGE.md 5절대로 위원 셋(실적·밸류 / 추세·수급·심리 / 반론·과거 사례)을 서로 의견을 안 보게 띄워 '보유 안 함' 확률·채점표를 받고, `wealth/votes/<티커>.json`에 {{"ticker","at","req":"{rid}","votes":[{{"who","hold":true|false,"prob":0~100,"score":{{…}}}}],"alt":"빼고 넣기 한 줄"}}로 쓴다.
-- 까닭: {why['text']}
+- 이유: {why['text']}
 - 지킬 것: 이 파일·결과 편지에 티커·보유·비중을 쓰지 않는다.
 """
     return B.task_file(hub, 'b', f'자산관리사-표결-{rid}', body, t)

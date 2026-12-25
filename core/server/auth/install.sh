@@ -4,6 +4,8 @@
 #   sudo bash /srv/seoks/hub/core/server/auth/install.sh                         (install / re-run safely)
 #   sudo bash /srv/seoks/hub/core/server/auth/install.sh --password album.seoks.app   (change one site's password;
 #        every device of that site has to log in again)
+#   sudo bash /srv/seoks/hub/core/server/auth/install.sh --update                (only refresh the login service code;
+#        Caddy is not touched, devices stay logged in, the old code is put back if it does not start)
 # What it does:
 #   1. read-only scan of /etc/caddy (Caddyfile + imported files) for basic_auth blocks - nothing inside the sites is read
 #   2. full backup of /etc/caddy -> /root/caddy-backup-seoksauth-<time>.tgz
@@ -31,6 +33,19 @@ rollback(){
   tar -xzf "$BK" -C / && systemctl reload caddy && echo "caddy restored and reloaded (nothing changed)"
   exit 1
 }
+
+if [ "${1:-}" = "--update" ]; then
+  P=/opt/seoks-auth/seoks_auth.py
+  [ -f "$P" ] || { echo "seoks-auth is not installed - run without --update"; exit 1; }
+  python3 -I -c 'import ast,sys; ast.parse(open(sys.argv[1], encoding="utf-8").read())' "$HUB/seoks_auth.py" || { echo "new code is broken - nothing changed"; exit 1; }
+  cp -a "$P" "$P.old"
+  install -o root -g root -m 644 "$HUB/seoks_auth.py" "$P"
+  systemctl restart seoks-auth; sleep 2
+  A=$(curl -s -o /dev/null -w '%{http_code}' "http://127.0.0.1:$APORT/healthz")
+  if [ "$A" != 204 ]; then cp -a "$P.old" "$P"; systemctl restart seoks-auth; echo "did not start ($A) - old code is back, nothing changed"; exit 1; fi
+  echo "done. research.seoks.app now uses the same password as the other finance apps."
+  exit 0
+fi
 
 if [ "${1:-}" = "--password" ]; then
   HOST="${2:-}"; [ -n "$HOST" ] || { echo "usage: --password <host>"; exit 1; }

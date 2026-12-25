@@ -45,6 +45,18 @@ def failures(st, i):
     return n
 
 
+def scouts():
+    """새로 찾은 지표 가운데 마지막 시험까지 넘은 것. '지표 22개 고루'에 하나를 더한 규칙으로, 넘은 다음 날부터 채점한다(core/evo/find). 화면과 이름에는 쓰지 않는다"""
+    try:
+        sys.path.insert(0, os.path.join(os.path.dirname(HERE), 'evo', 'find'))
+        import expr as X
+        with open(os.path.join(os.path.dirname(HERE), 'evo', 'find', 'book.json'), encoding='utf-8') as f:
+            C = json.load(f)['cands'].values()
+        return [dict(id='x_' + c['id'], kind='plus', name=c['name'], born=c['final']['at'], f=X.compile_(c['expr'], 'regime'), Day=X.Day, **c['final']['rule']) for c in C if c['track'] == 'regime' and (c.get('final') or {}).get('ok') and c['final'].get('rule')]
+    except (OSError, ValueError, KeyError, ImportError):
+        return []
+
+
 def prob(r, f, G, over, frac):
     """규칙 하나가 말하는 '회복선에 먼저 닿을 확률'"""
     if r['kind'] == 'ma200':
@@ -65,6 +77,11 @@ def votes(px, ma, st, i, G):
     for r in G['rules']:
         if r['kind'] == 'mean':
             p[r['id']] = sum(own) / len(own)
+    for r in G.get('scouts', ()):
+        v = r['f'](r['Day']({'c': px}, i, scalar=dict(depth=1 - T / P, days_lo=i - st[i][4], days_hi=i - st[i][3], pos=(px[i] - T) / (P - T))))
+        if v is not None:
+            b = min(max(p['all22'], .001), .999)
+            p[r['id']] = 1 / (1 + math.exp(-(math.log(b / (1 - b)) + r['w'] * min(max((v - r['mu']) / r['sd'], -3), 3))))
     return p
 
 
@@ -94,6 +111,7 @@ def ends(st):
 def score(dates, px, G, born):
     """born 뒤의 날만. 반등이 켜진 뒤 n번째 날의 무게 = 1/n(결과를 알아야 정해지는 무게는 쓰지 않는다)."""
     ma = E.sma(px, 200); st = E.machine(px, ma); y = ends(st); acc, n, key, done, live = {}, 0, None, set(), None
+    since = {r['id']: r['born'] for r in G.get('scouts', ())}
     for i in range(260, len(px)):
         if st[i][0] == 0 or not st[i][5]:
             continue
@@ -103,23 +121,28 @@ def score(dates, px, G, born):
         if y[i] is None:
             live = key; continue
         done.add(key)
-        for k, p in votes(px, ma, st, i, G).items():
-            a = acc.setdefault(k, [0.0, 0.0]); a[0] += (p - y[i]) ** 2 / n; a[1] += 1 / n
+        V = votes(px, ma, st, i, G); base = (V['now'] - y[i]) ** 2 / n
+        for k, p in V.items():
+            if dates[i] <= since.get(k, ''):
+                continue
+            a = acc.setdefault(k, [0.0, 0.0, 0.0, {}]); a[0] += (p - y[i]) ** 2 / n; a[1] += 1 / n; a[2] += base
+            b = a[3].setdefault(key, [0.0, 0.0]); b[0] += base - (p - y[i]) ** 2 / n; b[1] += 1 / n       # 반등마다 지금 규칙보다 줄인 오차
     return acc, len(done), live is not None
 
 
 def compute(series):
     """series = {티커: (날짜들, 종가들)} → 화면이 읽는 겨루기 표"""
-    G = rules(); acc, n, live, seen = {}, 0, [], []
+    G = rules(); G['scouts'] = scouts(); acc, n, live, seen = {}, 0, [], []
     for t, (d, px) in series.items():
         a, k, on = score(d, px, G, G['born']); n += k; seen.append(WORLD[t])
         if on:
             live.append(WORLD[t])
-        for q, (e, w) in a.items():
-            b = acc.setdefault(q, [0.0, 0.0]); b[0] += e; b[1] += w
+        for q, (e, w, base, each) in a.items():
+            b = acc.setdefault(q, [0.0, 0.0, 0.0, []]); b[0] += e; b[1] += w; b[2] += base; b[3] += [(d[k], u) for k, (u, v) in each.items()]
     R = [dict(id=r['id'], name=r['name'], how=r['how'], exam=r['exam'], real=round(100 * (1 - acc[r['id']][0] / acc[r['id']][1]), 1) if n and r['id'] in acc else None) for r in G['rules']]
     R.sort(key=lambda r: -(r['real'] if n >= NEED else r['exam']['score']))
     return dict(born=G['born'], made=dt.datetime.now(E.KST).strftime('%Y-%m-%d %H:%M'), by='real' if n >= NEED else 'exam', need=NEED, done=n, live=live, seen=len(seen),
+                versus={k: dict(blocks=len(v[3]), days=len({x[0][:7] for x in v[3]}), diff=round(100 * (v[2] - v[0]) / v[1], 3), by=[[x[0], round(100 * x[1], 2)] for x in sorted(v[3])]) for k, v in acc.items() if k != 'now'},
                 missing=[v for k, v in WORLD.items() if v not in seen], tried=G['tried'], study=G['study'], rows=R)
 
 

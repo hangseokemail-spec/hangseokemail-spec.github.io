@@ -1,5 +1,7 @@
 # 서버 실행기 `core/runner/` — 깃허브 Actions 대신 아마존 서버가 돌린다
 
+> **처리 순서(12/25 석스님 11:27 "이 컴이 켜 있으면 모든 처리 작업의 1순위는 이 자체 컴이야. 서버는 이 컴이 꺼 있을때만")**: 집 PC → 노트북·학교 PC → 서버. 원본 규칙은 `core/home/README.md` 맨 위 절, 작업마다 판정 `core/home/plan.json`.
+
 > **12/10 석스님**: 서버 메모리를 늘리지 않는다 — 700MB를 넘을 계산·OOM 난 계산·게임 시간의 큰 한 번짜리는 `core/heavy/`(깃허브 Actions)로. Actions는 서버가 멈출 때의 예비이기도 하다(정기 반복은 넣지 않음).
 
 **2026-11-28 선생님 결정(14:36~14:40, 새 판)**: 깃허브는 코드·자료 창고로만 쓴다(Actions·Pages 안 씀). **아마존 서버(3.34.169.45, 서울, 구구탑과 같이 씀)가 시계·계산**, 화면은 Cloudflare(seoks.app), 글·판단은 계정 A Claude 예약. 서버 첫 설치는 구구탑 프로젝트가 한 번 하고, 그 뒤 서버는 **1분마다 허브를 당겨 이 폴더의 `jobs.json`을 읽고 스스로 맞춰 돈다** — 지휘 본부는 작업표만 고친다(클라우드에서 서버 SSH 불가). 주문 O-hq-5(조사)·O-hq-7(실행기). 조사 첫 판·잰 시간: `core/ops/actions-fallback.md`.
@@ -68,10 +70,11 @@ systemd 타이머 seoks-runner@all.timer(큰 자리)·seoks-runner@light.timer(�
 | `cmd` `finally` | bash 줄들(`set -eo pipefail` 한 스크립트로) · 성공·실패와 상관없이 마지막에 |
 | `env` `env_opt` `env_map` `vars` | 꼭 필요한 비밀값 이름 · 있으면 넣는 이름 · 다른 이름으로 넣기(`GITHUB_TOKEN←GH_TOKEN`) · 비밀 아닌 고정값 |
 | `timeout_min` | 시간 한도(넘으면 묶음째 끔) |
-| `commit` | `{paths, message, always, theirs, checkout, post, message_cmd}` — 바뀐 것만 커밋·올림. message 안 `{kst_date} {kst_hm} {utc} {utc_date} {out:이름|기본}` |
+| `commit` | `{paths, message, always, theirs, checkout, post, message_cmd}` — 바뀐 것만 커밋·올림. 칸이 여럿이면 모두 커밋한 뒤 한 번에 올림(12/24, 시험 `test_commit_push.py`). message 안 `{kst_date} {kst_hm} {utc} {utc_date} {out:이름|기본}` |
 | `min_gap_min` `max_per_day` | 감시·뒤 잇기로 도는 횟수 조절(배포: 5분 간격·하루 30번 + 정시 6번 — 12/1 10→30) |
 | watch 칸의 `gap_min` | 그 감시만 바뀌었을 때의 간격(분). 배포: 화면·코드 5분, 자료만 바뀐 것 30분(12/19). 여러 칸이 밀렸으면 가장 짧은 것 |
-| `own_clone` | 그 작업만 쓰는 저장소 사본을 따로 둠(값은 이름) — 긴 작업이 저장소 잠금을 쥐어도 안 기다림(배포, 12/19) |
+| `own_clone` | 그 작업만 쓰는 저장소 사본을 따로 둠(값은 이름) — 긴 작업이 저장소 잠금을 쥐어도 안 기다림(배포 12/19 · 장부를 쓰는 짧은 중계 넷은 `relay` 한 벌을 함께, 12/22) |
+| (tick 하드 한도) | 작업표 칸이 아니라 실행기 기본 동작(12/22 `TickGuard`) — 작업은 `timeout_min`+5분, 작업 밖 단계는 5분(허브 당기기 25분). 넘으면 쥔 잠금을 `state/tick_guard.jsonl`에 적고 정리하며 끝냄, 정리도 60초 멈추면 프로세스를 바로 끝냄 |
 | `light_if` | 큰 작업을 작은 자리에서도: `{big_busy_min, stale_min, free_mb}` — 큰 자리가 그만큼 막혔거나 마지막 성공이 그만큼 지났고 남은 메모리가 그 이상일 때. 도는 동안 큰 자리는 `heavy_mb` 이상 작업을 새로 시작 안 함 |
 | `skip_if_pre` | `skip_if`를 저장소 맞추기 전에 봄(허브 조종 사본에서, 비밀값 없이) — 자주 도는 작업의 git 호출을 아낌 |
 | watch 칸의 `bypass_cap: true` | 그 감시가 바꾼 것이면 정시 창 밖이어도 `min_gap_min`·`max_per_day` 없이 바로 돈다(배포: news 전체·허브 `desk/**`·`core/bridge/editions/**` — 수정판·발행 푸시, 12/1 O-hq-12월1일판단). 한도로 밀린 감시 몫은 다음 감시 변화와 합쳐 둔다 |

@@ -66,6 +66,9 @@ def _px_series(hub, t):
             idx = idx * (c + div.get(k, 0)) / prev
         out[k] = idx
         prev = c
+    if out:
+        d1 = max(out)
+        out.update({k: out[d1] * m for k, m in B.px_tail(t, d1).items()})
     return out
 
 
@@ -175,30 +178,46 @@ def _fx(px, day):
     return float(v) if v else 1400.0
 
 
-def _is_usd(a):
-    """달러 계좌인가 — 종목 통화로, 종목이 없으면 현금 통화로(현금만 든 달러 계좌도 분모에 들어가므로)."""
-    if a['cur']:
-        return any(c == 'USD' for c in a['cur'].values())
-    c = a['cash'] if isinstance(a['cash'], dict) else {}
-    return any(str(k).upper().startswith('USD') and float(v or 0) for k, v in c.items())
-
-
-def late_days(snaps, px, cal):
+def late_days(snaps, px, cal, today=None):
     """그 시장이 열렸는데(core/calendar.json) 들고 있는 종목 봉이 아직 없는 날 → {날짜: [계좌]}. 그날 모아보기 수익률은 잠정 —
-    봉이 오면 다음 회차가 처음부터 다시 계산해 바로잡는다. 휴장은 여기 안 들어감(직전 종가 이월이 맞는 값)."""
+    봉이 오면 다음 회차가 처음부터 다시 계산해 바로잡는다. 휴장은 여기 안 들어감(직전 종가 이월이 맞는 값).
+    today(기준일)를 주면 그날까지만 — 기준일 뒤 날짜가 찍힌 봉 하나에 그 사이 평일이 모두 잠정이 되지 않게(12/22 다1 세 번째)."""
     if not snaps or not isinstance(cal, dict):
         return {}
     out = {}
     held = {t for _, s in snaps for a in s.values() for t in a['rows']}
-    for day in sorted({d for t in held for d in px.p.get(t, {}) if d >= snaps[0][0]}):
-        wd = dt.date.fromisoformat(day).weekday()
-        snap = [s for d, s in snaps if d <= day][-1]
+    # 12/22 다1 두 번째 — 봉이 있는 날만 훑으면 '모든 보유 종목 봉이 빠진 날'과 '이력이 통째로 없는 종목'을 놓친다 → 달력 날짜를 하루씩(끝 = 보유 종목·비교선의 마지막 봉)
+    ends = [px.sorted[t][-1] for t in held | set(BENCH) if px.sorted.get(t)]
+    if not ends:
+        return {}
+    d, end, years = dt.date.fromisoformat(snaps[0][0]), dt.date.fromisoformat(min(max(ends), str(today)[:10]) if today else max(ends)), cal.get('years')
+    while d <= end:
+        day = d.isoformat()
+        if d.weekday() < 5 and (not years or d.year in years):   # 달력에 없는 해는 휴장을 몰라 판정 안 함
+            snap = [s for x, s in snaps if x <= day][-1]
+            for aid, a in snap.items():
+                for t in a['rows']:
+                    m = 'kr' if a['cur'].get(t) == 'KRW' else 'us'
+                    if day not in ((cal.get(m) or {}).get('closed') or {}) and not px.has(t, day):
+                        out.setdefault(day, []).append(aid)
+                        break
+        d += dt.timedelta(days=1)
+    return out
+
+
+def held_since(snaps):
+    """→ {범위: 지금까지 끊기지 않고 이어진 보유(종목이나 현금)가 시작된 장부 날짜} — 범위 = 계좌 id들 + 'all'. 지금 빈 범위는 없음.
+    기간표의 short 판정용(12/22 다1 세 번째): 한 번 비었다가 다시 채운 계좌는 첫 수익률 줄이 옛날이어도 그 사이 이력이 없다."""
+    out = {}
+    for day, snap in snaps:
+        if not snap:   # 못 읽은 장 하나(계좌가 통째로 없음)로 이력이 끊긴 것으로 치지 않는다
+            continue
+        now = set()
         for aid, a in snap.items():
-            for t in a['rows']:
-                m = 'kr' if a['cur'].get(t) == 'KRW' else 'us'
-                if wd < 5 and day not in ((cal.get(m) or {}).get('closed') or {}) and px.sorted.get(t) and not px.has(t, day):
-                    out.setdefault(day, []).append(aid)
-                    break
+            cash = a['cash'].values() if isinstance(a['cash'], dict) else ()
+            if a['rows'] or any(isinstance(x, (int, float)) and x > 0 for x in cash):
+                now |= {aid, 'all'}
+        out = {k: out.get(k, day) for k in now}
     return out
 
 
@@ -216,6 +235,7 @@ def account_returns(snaps, px, fx_view):
             v0 = v1 = 0.0
             moved = False
             for t, q in a['rows'].items():
+                q = q * (fx_view if a['cur'].get(t) == 'USD' else 1.0)   # 12/22 다1 두 번째 — 줄마다 그 종목 통화로 원화 환산(전엔 계좌에 환율 하나 — 원화·달러가 섞인 계좌가 틀림)
                 p1 = px.p.get(t, {}).get(day)
                 p0 = None
                 if p1 is not None:
@@ -232,16 +252,15 @@ def account_returns(snaps, px, fx_view):
                 moved = True
                 v0 += q * p0
                 v1 += q * p1
-            cash = sum(float(x or 0) for x in (a['cash'] or {}).values()) if isinstance(a['cash'], dict) else 0.0
+            cash = sum(float(x or 0) * (fx_view if str(c).upper().startswith('USD') else 1.0) for c, x in a['cash'].items()) if isinstance(a['cash'], dict) else 0.0
             if v0 + cash <= 0:
                 continue
             if moved:   # moved = 그날 봉이 있음(가격이 그대로인 보합일도 봉이 있어 0%로 남음)
                 any_moved = True
                 res.setdefault(aid, []).append((day, (v1 - v0) / (v0 + cash)))
             # 12/22 다1 — 쉬는 시장·시세 늦은 계좌도 모아보기 분모에(손익 0). 전에는 통째로 빠져 열린 시장 계좌 수익률이 전체 수익률로 남았다
-            k = fx_view if _is_usd(a) else 1.0
-            tot_v += (v0 + cash) * k
-            tot_pnl += (v1 - v0) * k
+            tot_v += v0 + cash
+            tot_pnl += v1 - v0
         if any_moved and tot_v > 0:
             allr[day] = tot_pnl / tot_v
     if allr:
@@ -266,23 +285,34 @@ def cum_rows(rows):
     return out
 
 
-def period_table(rows, today, us_days=None):
-    """[(날짜, r)] → {기간: 누적 %} (이력이 기간보다 짧으면 있는 만큼 + short 표시)."""
+def period_table(rows, today, us_days=None, late=(), since=None):
+    """[(날짜, r)] → {기간: 누적 %} (이력이 기간보다 짧으면 있는 만큼 + short 표시). late = 시세가 덜 온 날 — 그날이 기간에 들면 그 칸에 late(잠정).
+    since = 지금 이어진 보유가 시작된 날(held_since) — 주면 구간 시작에 실제 이력이 있었는지는 이 날로만 본다(첫 줄 날짜는 그 시장이 쉬면 늦어진다)."""
     out = {}
     for key, n in PERIODS:
+        short = False
+        d0, d1 = '', '9999'   # 잠정 날을 찾는 날짜 경계 d0 <= 날 <= d1 — 수익률 줄이 없는 날(모든 보유 봉이 빠진 날)도 잡히게(12/22 다1 세 번째)
         if key == 'ytd':
-            sel = [r for d, r in rows if d >= f'{today[:4]}-01-01']
+            sel = [(d, r) for d, r in rows if d >= f'{today[:4]}-01-01']
+            d0 = f'{today[:4]}-01-01'
         elif key == 'all' or n is None:
-            sel = [r for d, r in rows]
+            sel = list(rows)
+        elif not us_days:
+            sel, short = list(rows)[-n:], len(rows) < n
+            d0 = sel[0][0] if sel else '9999'
         else:
-            # 12/22 다1 — 줄 수가 아니라 미국 거래일 날짜로 자른다: 한국만 연 날이 모아보기에 줄로 남아 '1달'이 SPY와 다른 구간이 되던 것
-            d0 = us_days[-n] if us_days and len(us_days) >= n else ''
-            sel = [r for d, r in rows if d >= d0] if us_days else [r for d, r in rows][-n:]
+            # 12/22 다1 — 줄 수가 아니라 미국 거래일 날짜로 자른다: 한국만 연 날이 모아보기에 줄로 남아 '1달'이 SPY와 다른 구간이 되던 것.
+            # 일간 수익률은 '앞 관측 → 그날'이라 SPY n일과 같은 구간은 (n+1번째 앞 미국 종가, 마지막 미국 종가] — 앞 끝을 d >= us_days[-n]으로 두면
+            # 그 직전 한국 단독 거래일이 빠지고, 뒤 끝이 열려 있으면 미국장이 아직 안 끝난 날이 든다(12/22 두 번째)
+            lo = us_days[-n - 1] if len(us_days) > n else ''
+            sel = [(d, r) for d, r in rows if lo < d <= us_days[-1]]
+            short = not lo or not rows or str(since or rows[0][0]) > us_days[-n]
+            d0, d1 = lo + ' ', us_days[-1]   # lo 다음 날부터(lo 자신은 빼고) 마지막 미국 거래일까지
         c = 1.0
-        for r in sel:
+        for _, r in sel:
             c *= 1 + r
-        out[key] = {'pct': round((c - 1) * 100, 2) if sel else None, 'days': len(sel),
-                    'short': bool(n and len(rows) < n)}
+        out[key] = {'pct': round((c - 1) * 100, 2) if sel else None, 'days': len(sel), 'short': short,
+                    **({'late': True} if any(d0 <= d <= d1 for d in late) else {})}
     return out
 
 
@@ -444,7 +474,7 @@ def run_port(events, px, us_days, last_day, state_out=None):
         ln['spy'] = round((s1 / ln['spy0'] - 1) * 100, 2) if ln.get('spy0') and s1 else None
         ln['line'] = (f"이 추천 뒤 {ln['ret']:+.1f}% (S&P {ln['spy']:+.1f}%)" if ln['ret'] is not None and ln['spy'] is not None else '시세 기다림')
     if missing:
-        trades.append({'date': days[-1] if days else last_day, 'kind': 'note', 'missing': sorted(missing), 'text': '시세 없는 종목 몫은 현금(0%)'})
+        trades.append({'date': days[-1] if days else last_day, 'kind': 'note', 'missing': sorted(missing), 'text': '시세 없는 종목의 비중은 현금(0%)'})
     return rows, trades, lines, pend
 
 
@@ -574,7 +604,7 @@ def calendar(L, hub, today=None, days=30):
                        'title': '트리거 다시 볼 날', 'action': g.get('action')})
     ev.sort(key=lambda e: (e['date'], {'earn': 0, 'macro': 1, 'trigger': 2}.get(e['kind'], 3)))
     return {'v': 1, 'made': B.stamp(), 'today': t0.isoformat(), 'days': days, 'events': ev,
-            'note': '실적일은 미국 날짜(장 뒤 발표는 한국 다음 날 아침). ETF 분배 기준일은 원천이 없어 아직 빠짐'}
+            'note': '실적일은 미국 날짜(장 뒤 발표는 한국 다음 날 아침). ETF 분배 기준일은 자료 출처가 없어 아직 빠짐'}
 
 
 def cal_run(L, hub, dry=False, today=None):
@@ -669,7 +699,7 @@ def compare_doc(L, ports, trades_all, port_lines, px, us_days, last_us, today, n
         pid = f'blank-all-{DIR_KEY[d]}'
         rows = ports.get(pid) or []
         if not rows:
-            missing.append({'id': pid, 'name': d, 'kind': 'port', 'why': '미국장 종가 기다림(아직 안 삼)'})
+            missing.append({'id': pid, 'name': d, 'kind': 'port', 'why': '미국장 종가 기다림(아직 매수 안 함)'})
             continue
         sw = [t for t in trades_all.get(pid) or [] if t.get('kind') == 'switch']
         last = set((sw[-1].get('weights') or {}) if sw else {})
@@ -692,7 +722,7 @@ def compare_doc(L, ports, trades_all, port_lines, px, us_days, last_us, today, n
                 want(t, jd)
     for t, d in sorted(stock_start.items()):
         if d is None:
-            missing.append({'id': t, 'name': t, 'kind': 'stock', 'why': '미국장 종가 기다림(아직 안 삼)'})
+            missing.append({'id': t, 'name': t, 'kind': 'stock', 'why': '미국장 종가 기다림(아직 매수 안 함)'})
             continue
         if not px.sorted.get(t):
             missing.append({'id': t, 'name': t, 'kind': 'stock', 'why': '시세 없음(공동 풀·허브 px 둘 다 없음)'})
@@ -788,7 +818,7 @@ def run(L, hub, dry=False, fetch=True, today=None):
 
     acc, start = account_returns(snaps, px, fx)
     start = start or start0
-    late = late_days(snaps, px, B.load(os.path.join(hub, 'core', 'calendar.json'), {}))
+    late = late_days(snaps, px, B.load(os.path.join(hub, 'core', 'calendar.json'), {}), today)
     series = {k: v for k, v in acc.items()}
     for b in BENCH:
         series[b] = bench_returns(px, b, start)
@@ -805,9 +835,11 @@ def run(L, hub, dry=False, fetch=True, today=None):
     daily = []
     for scope, rows in series.items():
         for r in cum_rows(rows):
-            daily.append({**r, 'scope': scope, **({'late': True} if scope == 'all' and r['date'] in late else {})})
+            daily.append({**r, 'scope': scope, **({'late': True} if r['date'] in late and (scope == 'all' or scope in late[r['date']]) else {})})
     daily.sort(key=lambda r: (r['date'], r['scope']))
-    table = {scope: period_table(rows, today, us_days) for scope, rows in series.items()}
+    late_of = lambda sc: {d for d, ids in late.items() if sc == 'all' or sc in ids}   # noqa: E731  잠정 표시를 기간표·이번 달까지(12/22 두 번째)
+    since = held_since(snaps)
+    table = {scope: period_table(rows, today, us_days, late_of(scope), since.get(scope)) for scope, rows in series.items()}
     me = month_pct(series.get('all') or [], today)
     sp = month_pct(series.get('SPY') or [], today)
     pk = month_pct(series.get('picks') or [], today)
@@ -829,7 +861,9 @@ def run(L, hub, dry=False, fetch=True, today=None):
             curves[scope] = [[r['date'], r['cum']] for r in cum_rows(series[scope])]
     summary = {'v': 1, 'made': B.stamp(), 'start': start, 'asof_us': last_us, 'fx_view': round(fx, 2),
                'late': sorted(late)[-10:],   # 시세가 덜 온 날(잠정) — 오면 다음 회차에 바로잡힘
-               'line': line, 'month': {'me': me, 'spy': sp, 'model': pk, 'model_label': pk_lab},
+               'late_from': min(late) if late else None,   # 이날부터의 누적 곡선(curves.all)은 잠정
+               'no_px': sorted({aid for aid, a in snaps[-1][1].items() for t in a['rows'] if not px.sorted.get(t)}) if snaps else [],   # 시세 이력이 통째로 없는 종목을 든 계좌 — 그 종목은 분모에서도 빠짐(평가 불가)
+               'line': line, 'month': {'me': me, 'spy': sp, 'model': pk, 'model_label': pk_lab, **({'me_late': True} if any(d[:7] == today[:7] for d in late) else {})},
                'periods': table, 'curves': curves,
                'decisions': {'n': len(decs), 'scored': sum(1 for d in decs if d['h']), 'recent': decs[-30:]},
                'scoreboard_line': sb.get('line'),
@@ -840,7 +874,7 @@ def run(L, hub, dry=False, fetch=True, today=None):
                       for pid, rows in ports.items()},
             'lines': port_lines, 'pending': pend_all,
             'compare': _safe_compare(L, ports, trades_all, port_lines, px, us_days, last_us, today, None, None, states),
-            'how': '추천 뒤 처음 끝나는 미국장 종가 체결, 수수료 0, 배당 재투자, 새 판이면 그날 종가로 갈아탐'}
+            'how': '추천 뒤 처음 끝나는 미국장 종가 체결, 수수료 0, 배당 재투자, 새 버전이 나오면 그날 종가로 갈아탐'}
     if not dry:
         sd = os.path.join(L, 'wealth', 'score')
         os.makedirs(sd, exist_ok=True)

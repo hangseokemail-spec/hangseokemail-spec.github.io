@@ -12,13 +12,19 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,900;1,600&family=Noto+Serif+KR:wght@600;900&display=swap">
-<link rel="stylesheet" href="brief.css?v=38">
+<link rel="stylesheet" href="brief.css?v=39">
 <!-- 12/12 석스님 단순화(탭마다 한 쪽): 탭별 스타일은 따로 — 계획서 core/council/2026-12-12-brief-simplify/final.md -->
 <link rel="stylesheet" href="css/onepage.css?v=5">
 <link rel="stylesheet" href="css/hot.css?v=4">
-<link rel="stylesheet" href="css/w1.css?v=9">
-<link rel="stylesheet" href="css/desk1.css?v=9">
+<link rel="stylesheet" href="css/w1.css?v=12">
+<link rel="stylesheet" href="css/desk1.css?v=10">
 <link rel="stylesheet" href="css/lcp.css?v=12">
+<link rel="stylesheet" href="css/nu.css?v=18">
+<link rel="stylesheet" href="/core/ui/answer.css?v=1">
+<link rel="stylesheet" href="css/frame.css?v=11">
+<link rel="stylesheet" href="css/phone.css?v=8">
+<link rel="stylesheet" href="css/front1.css?v=3">
+<link rel="stylesheet" href="css/tall.css?v=1">
 </head>
 <body>
 
@@ -34,12 +40,14 @@
     <button class="tab" role="tab" data-v="desk" aria-selected="false">Desk</button>
     <button class="tab" role="tab" data-v="earn" aria-selected="false">실적</button>
     <button class="tab" role="tab" data-v="etf" aria-selected="false"><span class="tl">Active&nbsp;</span>ETF</button>
-    <button class="tab" role="tab" data-v="lens" aria-selected="false">Lens</button>
+    <!-- 12/22 19:56 석스님: Lens는 탭에서 뺌. 기록(core/brief/lens/)과 매일 밤 추적(서버 report-lens)은 그대로 돌고, 주소 #lens로는 열린다 -->
     <button class="tab" role="tab" data-v="chart" aria-selected="false">Chart</button>
     <button class="tab" role="tab" data-v="port" aria-selected="false" title="추천 포트 4 — 공격·방어·노후·올라운드"><span class="tl">Model&nbsp;</span>Port</button>
   </nav>
     <label class="arch arch-r"><span>지난 호</span><select id="arch" aria-label="지난 호 보기"><option>최신 호</option></select></label>
 </header>
+<!-- 이전·가판대 단추 — 공용 home.js 머리줄 모드, 지우지 마세요 -->
+<script src="/home.js?v=1222a" data-head=".back"></script>
 
 <main>
 <section class="view on" id="v-front" role="tabpanel"><div class="empty">오늘 판을 불러오는 중입니다.</div></section>
@@ -56,9 +64,10 @@
 <div id="pop" role="dialog" aria-live="polite"></div>
 
 <!-- 글자 맞춤(양쪽 정렬 + 줄마다 글자 사이 고르게) — 공용 core/ui/textfit.js, 지우지 마세요 -->
-<script src="/core/ui/textfit.js?v=5" data-all data-skip=".bf-tile" data-nowrap="all" defer></script>
-<script src="lib.js?v=13"></script>
-<script src="app.js?v=83"></script>
-<!-- 12/12 18:49 석스님: 브리프는 머리의 ‹ 가판대 링크로 충분 — 떠 있는 가판대 단추(home.js)는 넣지 않는다 -->
+<script src="/core/ui/textfit.js?v=9" data-phone="left" data-words data-all data-skip=".bf-tile" data-nowrap="all" defer></script>
+<script src="lib.js?v=22"></script>
+<script src="app.js?v=124"></script>
+<script src="fold.js?v=4" defer></script>
+<!-- 12/12 18:49 석스님: 떠 있는 가판대 단추는 넣지 않는다 — 머리줄 단추로 충분(home.js는 위 머리줄 모드로만) -->
 </body>
 </html>

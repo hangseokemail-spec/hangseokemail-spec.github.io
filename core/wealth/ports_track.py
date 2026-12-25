@@ -21,6 +21,7 @@ import glob
 import json
 import math
 import os
+import re
 import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -197,6 +198,39 @@ def _extend(series, t, hub):
         return series
 
 
+def _clean(s):
+    """공개 화면에 실을 글 — 석스님 계좌·보유 이야기가 섞인 글은 통째로 뺀다."""
+    s = str(s or '').strip()
+    return '' if any(w in s for w in PRIVATE_WORDS) else s
+
+
+def change_records(L, port, evs):
+    """포트가 바뀐 기록 — 언제 무엇이 몇 %에서 몇 %로, 왜(석스님 2026-12-22 19:58 "언제 뭐가 뭐로 바뀌었는지 확인하게").
+    숫자는 앞뒤 구성(evs)을 견줘 내고, 까닭은 그 판단 파일의 port_changes에서 가져온다. 까닭이 없으면 비워 둔다."""
+    out, prev = [], None
+    for d, w, f in evs:
+        now = {t: round(v * 100, 1) for t, v in w.items()}
+        r = {'d': d, 'n': len(w), 'from': f}
+        if prev is None:
+            r.update(kind='start', w=now)
+        else:
+            j = B.load(os.path.join(L, 'wealth', 'judgments', 'all', f), {}) or {}
+            at = PF._at_of(j, f)
+            rec = next((c for c in reversed(j.get('port_changes') or [])
+                        if c.get('port') == port and c.get('kind') != 'rebalance' and str(c.get('at'))[:10] == str(at)[:10]), {})
+            why = {x.get('ticker'): _clean(x.get('why')) for k in ('out', 'in') for x in rec.get(k) or [] if isinstance(x, dict)}
+            mv = [{'t': t, 'a': prev.get(t, 0), 'b': now.get(t, 0)} for t in set(prev) | set(now) if abs(prev.get(t, 0) - now.get(t, 0)) >= .05]
+            for m in mv:
+                if why.get(m['t']):
+                    m['why'] = why[m['t']]
+            r.update(kind='change', moves=sorted(mv, key=lambda m: (m['b'] - m['a'], m['t'])), at=str(at)[:16])
+            if _clean(rec.get('summary')):
+                r['why'] = _clean(rec['summary'])
+        out.append(r)
+        prev = now
+    return out
+
+
 def build(L, hub):
     spy_s = _extend(PF._px_series(hub, 'SPY'), 'SPY', hub)
     us_days = sorted(spy_s)
@@ -218,9 +252,9 @@ def build(L, hub):
         st = rows[0][0]
         q = [x for x in bench['QQQ'] if x[0] >= st]
         s = [x for x in bench['SPY'] if x[0] >= st]
+        recs = change_records(L, p, ev[p])
         out['ports'][p] = {'series': [[d, round(v, 3)] for d, v in rows], 'm': metrics(rows, q, s, max(0, len(ev[p]) - 1), len(ev[p][-1][1])),
-                           'changes': sorted([{'d': d, 'n': len(w), 'from': f} for d, w, f in ev[p]]
-                                             + [{'d': r['d'], 'kind': 'rebalance', 'why': r['why']} for r in reb], key=lambda x: x['d'])}
+                           'changes': sorted(recs + [{'d': r['d'], 'kind': 'rebalance', 'why': r['why']} for r in reb], key=lambda x: x['d'])}
         if reb:
             out.setdefault('_rebal', {})[p] = reb
     for b in BENCH:
@@ -255,6 +289,13 @@ def selftest():
     d3 = ['2026-12-09', '2026-12-10', '2026-12-11', '2026-12-14']
     r3 = simulate([('2026-12-10', {'AAA': .5, 'BBB': .5}, 'x')], {'AAA': {'2026-12-09': 50, '2026-12-11': 40, '2026-12-14': 55}, 'BBB': dict(zip(d3, [20] * 4))}, d3)
     assert [round(v, 2) for _, v in r3] == [100.0, 90.0, 105.0], r3   # 12/21 아스트라: 앞 종가(50)와 복귀 시세(40)를 달리 둬 첫 시세 기준 구현은 실패하게
+    # 바뀐 기록 — 숫자는 앞뒤 구성에서, 까닭은 판단 파일에서. 석스님 보유 이야기는 싣지 않음
+    json.dump({'at': '2026-12-20T14:28+09:00', 'port_changes': [{'port': '공격', 'at': '2026-12-20T14:28+09:00', 'summary': 'AAA를 줄였다.',
+               'out': [{'ticker': 'AAA', 'why': '내 포트에도 많다'}], 'in': [{'ticker': 'CCC', 'why': '이익 전망이 오른다'}]}]},
+              open(os.path.join(d, 'wealth', 'judgments', 'all', '20261220-1428.json'), 'w'))
+    c = change_records(d, '공격', [('2026-12-10', {'AAA': .5, 'BBB': .5}, '20261211-2017.json'), ('2026-12-21', {'AAA': .3, 'BBB': .5, 'CCC': .2}, '20261220-1428.json')])
+    assert c[0]['w'] == {'AAA': 50.0, 'BBB': 50.0} and c[1]['why'] == 'AAA를 줄였다.', c
+    assert c[1]['moves'] == [{'t': 'AAA', 'a': 50.0, 'b': 30.0}, {'t': 'CCC', 'a': 0, 'b': 20.0, 'why': '이익 전망이 오른다'}], c
     selftest_bt()
     print('selftest ok')
 
@@ -300,6 +341,12 @@ def selftest_bt():
 # (port_changes·port_checks — '뺀다·넣는다'는 내 포트 기준 말)은 넣지 않고, 글 칸에 계좌·석스님 보유 이야기가 섞이면 그 칸을 뺀다.
 PUB_KEYS = ('at', 'picks', 'alternatives', 'paths', 'benchmarks', 'model_ports')
 PRIVATE_WORDS = ('석스님', '계좌', '내 포트', '보유 중', '보유하신', '내 보유')
+PRIVATE_RX = re.compile(r'개인\s*비중|이미\s*(들고|갖고|가지고)\s*(있|계)|내가\s*(산|들고|가진|보유)|본인\s*(비중|보유)|평단|평균\s*매수가|(?<![가-힣])(배우자|아내|남편)|(?<![가-힣])(제|내|나의|저의)\s*(연금|IRP|ISA|통장|노후\s*자금)|(아들|딸|아이들?)의?\s*(몫|비중|보유)')
+
+
+def private(s):
+    """공개 글에 석스님의 계좌·보유 이야기가 섞였나 — 낱말 목록과 돌려 쓴 표현(12/25 아스트라 지적)."""
+    return any(w in s for w in PRIVATE_WORDS) or bool(PRIVATE_RX.search(s))
 
 
 def _scrub(x, dropped, path=''):
@@ -484,6 +531,31 @@ def refresh_backtests(pj, hub):
     return info
 
 
+def refresh_evidence(pj, hub, asof):
+    """카드의 근거 9칸 가운데 코드가 쓴 칸을 오늘 자료로 다시 잰다. 처음 채운 날(12/10) 값이 그대로 남아
+    '좋음·나쁨'이 열흘 넘게 묵던 것을 고침(2026-12-22). 판단 담당이 쓴 칸은 건드리지 않는다."""
+    import port_evidence as PE
+    PE.HUB = hub
+    Y, yat, U = PE.load_pool()
+    spy = PE.px('SPY')
+    ts = {t for p in pj.get('picks') or [] for t in p.get('weights') or {}}
+    techs = {t: x for t in ts for x in [PE.tech(t, spy)] if x}
+    n = 0
+    for p in pj.get('picks') or []:
+        ev, w = p.get('evidence') or {}, p.get('weights') or {}
+        eq = {t: float(v) for t, v in w.items() if t.upper() not in PE.CASH}
+        if any(t not in techs for t in eq) or sum(v for t, v in eq.items() if t in Y) < .75 * sum(eq.values()):
+            continue      # 시세가 하나라도 없거나 이익 추정이 주식 몫의 4분의 3에 못 미치면 앞의 값을 둔다(버크셔는 원래 추정이 없음)
+        new = PE.cells(p, pj.get('benchmarks'), Y, yat, U, techs)
+        if asof:
+            new['fit']['asof'] = asof
+        for k in PE.KEYS:
+            if (ev.get(k) or {}).get('by') == 'code:port_evidence' and str(new[k].get('asof') or '') >= str(ev[k].get('asof') or ''):
+                ev[k] = new[k]
+                n += 1
+    return n
+
+
 def public_picks(L, hub=None):
     """모아보기 최신 판단에서 모델 포트 명세만 → {j, etf_look, dropped}(브리프 Port 탭 /api/wealth/pick과 같은 모양)."""
     fs = sorted(glob.glob(os.path.join(L, 'wealth', 'judgments', 'all', '*.json')))
@@ -500,11 +572,16 @@ def public_picks(L, hub=None):
         pj['editor'] = {'method': ed['method']}
     look = B.load(os.path.join(L, 'wealth', 'etf_look.json'), None)
     if hub:   # 12/12 19:32 시세 갱신과 같은 날 백테스트 — 위 refresh_backtests
+        rb = {}
         try:
             rb = refresh_backtests(pj, hub)
             print('백테스트 다시 계산', rb.get('asof') or rb.get('err'), '· 못 구한 칸', sum(len(v[2]) for d in rb['ports'].values() for v in d.values()))
         except Exception as e:  # noqa: BLE001 — 실패하면 판단일 값 그대로
             print(f'백테스트 다시 계산 실패 — 판단일 값 그대로: {type(e).__name__}: {e}', file=sys.stderr)
+        try:
+            print('근거 칸 다시 잼', refresh_evidence(pj, hub, rb.get('asof')))
+        except Exception as e:  # noqa: BLE001 — 실패하면 앞의 근거 그대로
+            print(f'근거 칸 다시 재기 실패 — 앞의 값 그대로: {type(e).__name__}: {e}', file=sys.stderr)
     return {'v': 1, 'made': B.stamp(), 'from': os.path.basename(f), 'j': pj, 'etf_look': look, 'dropped': dropped}
 
 

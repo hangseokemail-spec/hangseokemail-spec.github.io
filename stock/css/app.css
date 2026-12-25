@@ -556,6 +556,8 @@ input[type="month"], input[type="date"] { min-width: 0; }
 .account-btn { height: 34px; padding: 0 12px; border-radius: var(--r-pill); border: 1px solid var(--border); background: var(--bg-surface); font-size: var(--fs-label); font-weight: 600; cursor: pointer; white-space: nowrap; }
 body.guest .top-tabs .priv::after, body.guest .tabbar .priv::after { content: ' 🔒'; font-size: 11px; }
 body.locked { overflow: hidden; }
+body.locked .login-screen { top: var(--header-h); }  /* 로그인 창이 떠 있어도 머리줄의 이전·가판대 단추는 누를 수 있게(12/22 석스님) */
+body.locked .app-header > :not(.sk-nav) { visibility: hidden; }
 .login-screen { position: fixed; inset: 0; z-index: 100; display: grid; place-items: center; padding: 20px; background: color-mix(in srgb, var(--bg-page) 92%, transparent); backdrop-filter: blur(6px); }
 .login-card { width: min(400px, 100%); display: grid; gap: 14px; padding: 28px; border-radius: var(--r-sheet); background: var(--bg-surface); border: 1px solid var(--border); box-shadow: var(--shadow-pop); }
 .login-card h1 { font-size: var(--fs-title); margin: 0; line-height: 1.35; }
@@ -1365,3 +1367,4 @@ body.lab .top-tabs .priv, body.lab .tabbar .priv { display: none; }
 /* 백테스트만(?only=bt, 2026-12-08): 석스 자산관리사 안에 끼워 넣을 때 — 백테스트 화면만 */
 body.embed .app-header, body.embed .tabbar, body.embed .footer-note, body.embed #seoks-home-host { display: none !important; }
 body.embed main { padding-top: 12px; padding-bottom: 24px; }
+.ff-big #fTurn::placeholder { font-size: 14px; font-weight: 600; letter-spacing: -.02em; }

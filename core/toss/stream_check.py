@@ -89,6 +89,9 @@ def report():
         out['quotes_n'] = len(q.get('q') or {})
         m = age_min(st.get('last_msg'), now)
         out['state'] = ('받는 중' if (m is not None and m <= 3) else '장중인데 못 받음') if out['market_open'] else '장 밖'
+    sw = jload(os.path.join(LIVE, 'sweep.json'), {}) or {}        # 100종목 밖·국내 훑기(sweep.py) — 종목은 적지 않고 개수만
+    if sw:
+        out['sweep'] = {'at': dt.datetime.fromtimestamp(sw.get('at') or 0, KST).isoformat(timespec='seconds'), 'n': sw.get('n'), **(sw.get('st') or {})}
     # 그림자 요약(서버 shadow_ws.jsonl → 허브 하루 한 줄)
     rows = []
     try:

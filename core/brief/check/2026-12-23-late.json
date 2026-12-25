@@ -1,0 +1,50 @@
+{
+ "ed": "2026-12-23",
+ "at": "2026-12-23T12:13+09:00",
+ "edition": true,
+ "groups": 5,
+ "major_miss": 0,
+ "revised_today": 0,
+ "revise_max": 1,
+ "revise_until": "13:00",
+ "revise_open": true,
+ "miss": [
+  {
+   "index": "S&P MidCap 400",
+   "tier": "minor",
+   "kinds": [
+    "편입"
+   ],
+   "ids": [
+    "ix:962aae713db5"
+   ],
+   "tickers": [],
+   "rep": {
+    "title": "SS&C Technologies Joins the S&P MidCap 400 Index",
+    "link": "https://news.google.com/rss/articles/CBMif0FVX3lxTE84QmFIY3NjYndtTlZacEpVSll2a3lrdXNET0Q3azhSS015eDFSM3FUcHA0S3pZbFh2YXQ0SVhYZUxpaEJGa1JhZ2ZhLUtDNkFHNmpLSWRPTThZRDF4QkhBNmJ0RTdoSHBCWENZU05xckw3bjRoZnU1OU1MSWhLVUk?oc=5",
+    "src": "Yahoo Finance Australia",
+    "pub": "2026-12-22T23:00+09:00",
+    "kind": "편입"
+   }
+  },
+  {
+   "index": "S&P SmallCap 600",
+   "tier": "minor",
+   "kinds": [
+    "편입"
+   ],
+   "ids": [
+    "ix:2ea7445f8738",
+    "ix:107d6e0a582b"
+   ],
+   "tickers": [],
+   "rep": {
+    "title": "MIAX to Join S&P SmallCap 600 Index on Dec. 22",
+    "link": "https://news.google.com/rss/articles/CBMimgFBVV95cUxOMEVGQ1FYdndHbThKYWVGM25DTXY4a2t3LVhnT1RDSURnV21oMnBEc0lrTWRZZlQ5SUZ4dFAtZFNXVG53bUFVVTN1R21XUVd2cnZKTTdBYWMzUmRHNXpEbjlvWE5YNHFUNUVSRkRZN1dOdUpVTmd3SnlEUEY3NkdKcWlEVV9ST0tIVGZUT1dVOG1LLVVkbGw2SklB?oc=5",
+    "src": "StockTitan",
+    "pub": "2026-12-21T20:45+09:00",
+    "kind": "편입"
+   }
+  }
+ ]
+}

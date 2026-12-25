@@ -11,7 +11,7 @@
   6 b        core/b/inbox(완료 폴더 밖)의 B 일감 중 마감이 지났는데 결과 파일이 없는 것
   7 feeds    core/series/mem_cn.json(중국 메모리 도매, feed-industry 19:40·평일 23:10) updated 28시간 안·원천 날짜 3일 안·바구니 5칸
   7b silicon 장부 snap/silicon/series.json(Silicon Data 비공개 쌓기) updated 30시간 안
-  8 etf      화~토 08:10 뒤(12/22부터): 원장 snap/etf/home/<집>-<앞 한국 거래일>.json에 빈칸 ETF 4개(RISE 0176E0·495940, HANARO 461340·0219Z0) 줄이 있나
+  8 etf      화~토 08:10 뒤(12/22부터): 빈칸 ETF 4개(RISE 0176E0·495940, HANARO 461340·0219Z0)의 앞 한국 거래일 보유가 원장 집 파일(snap/etf/home) 또는 홈페이지 수집(snap/etf/us_hold, src=site)에 있나
 
   python3 core/tools/cycle_check.py --ledger <seoks-ledger> [--hub .] [--json 경로] [--md 경로] [--now 2026-12-20T08:37+09:00]
 --json에 이전 결과가 있으면 빈 곳마다 연속 횟수(runs)를 이어 센다.
@@ -80,7 +80,7 @@ def c_fresh(L, H, now, out):
 def c_slots(H, out):
     try:
         r = subprocess.run([sys.executable, os.path.join(H, 'core/tools/slot_audit.py'), '--days', '2', '--hub', H],
-                           capture_output=True, text=True, timeout=300)
+                           capture_output=True, text=True, timeout=180)   # 12/25: cycle_watch가 이 도구를 240초에 끊는다 — 그보다 짧아야 나머지 점검이라도 남음
         txt = r.stdout
     except Exception as e:
         gap(out, 'slots:error', f'slot_audit 실행 실패 {type(e).__name__}', 'slot_audit.py 고침')
@@ -100,11 +100,12 @@ def c_slots(H, out):
                 lm = dt.datetime.strptime(f'{now.year}-{c[4]}', '%Y-%m-%d %H:%M').replace(tzinfo=KST)
                 if lm > now + dt.timedelta(days=1):
                     lm = lm.replace(year=now.year - 1)
-                if now - lm > dt.timedelta(hours=12):
+                if now - lm > dt.timedelta(hours=12) and (len(c) < 7 or c[6] not in ('fail', 'stale', 'oom')):   # 12/24: 마지막 회차가 실패면 지난 칸이 아님
                     old = ' · 지난 칸(그 뒤 새 놓침 없음 — 창에서 빠질 때까지 남음)'
             except ValueError:
                 pass
-            gap(out, f'slot:{c[0]}', f'{c[0]} 놓침 {c[2]}·실패 {c[3]} (마지막 {c[4]}{" · " + c[5] if c[5] else ""}){old}',
+            lastfail = len(c) >= 7 and c[6] in ('fail', 'stale', 'oom')
+            gap(out, f'slot:{c[0]}', f'{c[0]} 놓침 {c[2]}·실패 {c[3]} (마지막 {c[4]}{" · " + c[5] if c[5] else ""}{" · 마지막 회차 " + c[6] if lastfail else ""}){old}',
                 '지난 칸이면 할 일 없음' if old else '실행기 state·jobs.json 칸 확인, 끈 것이면 off와 까닭')
     return m.group(1) if m else None
 
@@ -193,17 +194,28 @@ def prev_kr_day(H, d):
     return d
 
 
+def site_held(hold, code, day):
+    """us_changes 장부(us_hold)의 지금·직전 보유 중에 그날 운용사 원천(src=site) 보유가 있나."""
+    for k in ('cur', 'prev'):
+        x = (hold.get(code) or {}).get(k) or {}
+        if x.get('src') == 'site' and x.get('date') == day.isoformat() and x.get('h'):
+            return True
+    return False
+
+
 def c_etf(L, H, now, out):
     """브리프 Active ETF 빈칸 4개(제미나이 채움 etf-gem-fill 07:35 → etf-board 08:00, 첫 실행 12/22 화)가 실제로 채워졌나."""
     if now.date() < dt.date(2026, 12, 22) or now.weekday() not in (1, 2, 3, 4, 5) or now.time() < dt.time(8, 10):
         return
     want = prev_kr_day(H, now.date())
+    # 12/22: 채움 길은 둘 — 집 파일(컴퓨터·제미나이)과 운용사 홈페이지 직접 수집(HANARO는 집 파일 없이 us_hold에 src=site로 들어옴). 둘 다 없을 때만 빈 곳.
+    hold = jload(os.path.join(L, 'snap/etf/us_hold/state.json')) or {}
     for house, codes in ETF_FILL.items():
         f = os.path.join(L, 'snap/etf/home', f'{house}-{want:%Y%m%d}.json')
         e = (jload(f) or {}).get('etfs') or {}
-        miss = [c for c in codes if not (e.get(c) or {}).get('rows')]
+        miss = [c for c in codes if not (e.get(c) or {}).get('rows') and not site_held(hold, c, want)]
         if miss:
-            gap(out, f'etf:{house}', f'ETF 빈칸 {house} {",".join(miss)} — {want:%m-%d} 집 파일에 보유 줄 없음',
+            gap(out, f'etf:{house}', f'ETF 빈칸 {house} {",".join(miss)} — {want:%m-%d} 집 파일·홈페이지 수집 모두 보유 없음',
                 'etf-gem-fill(07:35) 기록·core/agents/gemchat/out/<오늘>-ETF빈칸.md(제미나이 결과) 있나, gem_fill.py 상태 줄의 까닭(ISIN 빠짐·기준일 옛날)')
 
 

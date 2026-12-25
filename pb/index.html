@@ -2,26 +2,43 @@
 <html lang="ko">
 <head>
 <meta charset="utf-8">
-<title>사 말아</title>
-<meta name="claude:search" content="미국 회사 350여 곳을 지금 사도 되는지 종합 점수로 줄 세운 화면. 펀더멘털, 차트, 매크로 세 앱의 답을 시장 시기에 맞춘 비중으로 합친다. 지금 뭐 살까, 종합 점수, 순위, 나스닥100, S&P500, 시총 50위.">
+<title>석스 콜</title>
+<meta name="claude:search" content="S&P 500 회사를 지금 사도 되는지 한마디로 답하고 순서대로 세우는 투자 화면. 매크로, 펀더멘털, 기술적 분석 세 앱이 함께 들어 있다. 지금 뭐 살까, 사 말아, 종합 점수, 순위, 팔 때, 살 가격, 나스닥100, 시총 200위.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
-<link rel="stylesheet" href="app.css?v=53b4c115">
+<link rel="stylesheet" href="/core/ui/answer.css?v=1">
+<link rel="stylesheet" href="app.css?v=adc7f153">
 </head>
 <body>
 <header>
   <a class="home" href="/" aria-label="가판대로">‹<span>가판대</span></a>
-  <a class="logo" href="#now" aria-label="사 말아, 순위로">사 말아<i>?</i></a>
-  <form id="find" role="search">
-    <input id="q" type="search" placeholder="종목 찾기" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-label="종목 찾기" role="combobox" aria-expanded="false" aria-controls="hits">
-    <ul id="hits" role="listbox" hidden></ul>
-  </form>
+  <a class="logo" href="#call" aria-label="석스 콜, 첫 화면으로">석스 콜</a>
+  <form id="find" role="search"><input id="q" type="search" placeholder="종목 찾기" autocomplete="off" spellcheck="false" aria-label="종목 찾기"><ul id="hits" role="listbox" hidden></ul></form>
   <span id="asof"></span>
-  <nav><a href="#now" data-v="now">순위</a><a href="#why" data-v="why">시기</a><a href="#test" data-v="test">성적</a></nav>
+  <nav></nav>
 </header>
-<main id="main"><p class="load">점수판을 불러오는 중입니다.</p></main>
-<script src="app.js?v=c0aaa6ec"></script>
+<!-- 이전·가판대 단추 — 공용 home.js 머리줄 모드, 지우지 마세요 -->
+<script src="/home.js?v=1222a" data-head="header .home"></script>
+<main id="main"><p class="msg">점수판을 불러오는 중입니다.</p></main>
+<div id="deep" hidden><div class="ctx" hidden></div></div>
+<dialog id="trust" aria-labelledby="tr1"><div class="dh"><h2 id="tr1">크게 다칠 곳은 가려냈고, 더 오를 곳은 못 골랐습니다</h2><button type="button" aria-label="닫기">✕</button></div>
+<p class="dl">"사세요"는 "곧 오른다"가 아니라 "값이 실적에 견줘 맞다"는 뜻입니다.</p>
+<div class="ev">
+<section><h3>펀더멘털</h3><p>비싸다고 본 회사가 3년 뒤 30% 넘게 잃은 비율</p><div class="b"><span>비싸다고 본 때</span><u><i class="a" style="width:38.4%"></i></u><b>9.6%</b><span>나머지</span><u><i style="width:16.8%"></i></u><b>4.2%</b></div><p class="ok">위험 가려내기 통과</p></section>
+<section><h3>기술적 분석의 급락 비율</h3><p>석 달 안에 20% 넘게 빠진 비율, 최근 5년 S&amp;P 500</p><div class="b"><span>가장 거친 10%</span><u><i class="a" style="width:95%"></i></u><b>29%</b><span>가장 조용한 10%</span><u><i style="width:8%"></i></u><b>2%</b></div><p class="ok">출렁임으로 가려짐</p></section>
+<section><h3>펀더멘털의 "사세요"</h3><p>3년 뒤 중간 회사보다 나았던 비율</p><div class="b"><span>사세요</span><u class="h"><i style="width:50.5%"></i></u><b>50.5%</b></div><p class="no">동전 던지기와 같음</p></section>
+<section><h3>매크로</h3><p>1967년부터 반등 71번 가운데 진짜와 헛반등을 맞힌 횟수</p><div class="b"><span>우리 규칙</span><u><i style="width:70.4%"></i></u><b>50번</b><span>200일 평균만</span><u><i style="width:70.4%"></i></u><b>50번</b></div><p class="no">단순한 규칙과 같음</p></section>
+<section><h3>순위를 정하는 두 점수</h3><p>위쪽 3분의 1이 가격이 맞는 회사 평균보다 석 달 동안 더 번 폭, 2012~2025년</p><div class="b"><span>두 점수로</span><u class="h"><i style="margin-left:50%;width:45%"></i></u><b>+0.9%p</b><span>차트로</span><u class="h"><i class="a" style="margin-left:25%;width:25%"></i></u><b>−0.5%p</b></div><p class="no">1년 뒤에는 차이가 뚜렷하지 않음</p></section>
+<section><h3>앞으로의 성적</h3><p>12월 21일 종가부터 날마다 답을 기록합니다. 첫 채점은 1월 하순이고, 그 뒤로는 실제 성적을 여기에 싣습니다.</p></section>
+</div>
+<p class="df">과거 시험은 지금까지 살아남은 회사로 했으므로 수익은 실제보다 좋게 나옵니다. 순위가 높아도 더 안전하지 않습니다. 두 점수로 고른 위쪽은 석 달 안에 급락한 비율이 1.4%포인트 높았습니다. 차트가 꺾이고 급락 비율도 높은 회사를 나눠 산 시험에서는 1년 안에 20% 넘게 물린 일이 30%에서 23%로 줄고, 1년 수익도 7%포인트 줄었습니다. 시장과 어닝콜로 멈추는 조건은 이 시험에 없습니다. 두 규칙 모두 과거 결과를 보고 골라 실제보다 좋게 나왔을 수 있습니다.</p></dialog>
+<script src="/ta/chart.js?v=aa486e25"></script>
+<script src="/fund/band.js?v=3aaf564f"></script>
+<script src="live.js?v=485d18d8"></script>
+<script src="/core/share/others.js?v=1"></script>
+<script src="turn.js?v=16a49a7c"></script>
+<script src="app.js?v=faa52400"></script>
 <!-- 글자 맞춤(양쪽 정렬 + 줄마다 글자 사이 고르게) — 공용 core/ui/textfit.js, 지우지 마세요 -->
-<script src="/core/ui/textfit.js?v=5" data-all data-skip="header,h1,h2,.big,.row,.pn,.tabs,.filt,.mix,.eq,.warn,table" defer></script>
+<script src="/core/ui/textfit.js?v=9" data-phone="left" data-words data-skip="header,h1,h2,h3,.row,.fr,.pn,.tabs,.filt,.sorts,.grid,.mix,.bar,.br,.b,.lead,.ans,.apps,.wy,.fl,.db,.lim,.tr,.one1,.skc" defer></script>
 </body>
 </html>

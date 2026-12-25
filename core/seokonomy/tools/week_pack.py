@@ -22,6 +22,7 @@
   research     하루 1장 글로벌 리서치(research.seoks.app, 비공개) — 그 주 장 찾는 곳만(내용 없음). 제목·날짜·주소는 --ledger 비공개 몫 research_week
                (12/14 수신기 판정 4 — 석코노미 재료 목록에만 먼저, 주 1회 참고 재료이지 판단 글 아님. 브리프 등 다른 판 재료는 아직 아님)
   brain        뇌 로직의 '지금 알려도 의미 있는 놓침'(core/seokonomy/indepth_candidates/<토>.json, 있으면)
+               + memory: 장기기억 공용 창구(core/thesis/brain_read.py pack — 브리프·글로벌 리서치와 같은 읽기, 12/23)
   bundles      묶일 후보 — 서로 다른 날·다른 산업의 사실 셋 이상이 같은 낱말 무리(주제 사전 TOPICS)로 묶이는 무리, 점수 순 최대 8
 """
 import datetime as dt
@@ -542,12 +543,26 @@ def research_week(ledger, sat):
     return {'n': len(rows), 'sheets': rows}
 
 
-def brain_part(sat):
+def brain_memory(sat, texts, ledger=None):
+    """장기기억 공용 창구(core/thesis/brain_read.py — 12/23 석스님 '모든 정보지에 동일하게'). 브리프·글로벌 리서치와 같은 읽기:
+    유동성 국면·닮은 과거 사건 3·켜진 장기 고리·잊지 않는 목록·이번 주 기억 일지. 읽은 기록은 brain_use.jsonl(쓴 것은 편집장이 used로)."""
+    try:
+        sys.path.insert(0, P('core', 'thesis'))
+        import brain_read
+        o = brain_read.pack('seokonomy', sat.isoformat(), '\n'.join(t[:300] for t in texts[:12]), (), write=True, src=f'week_pack:{len(texts)}', ledger=ledger)
+        return {'parts': o['parts'], 'how': brain_read.__doc__.split('\n')[0],
+                'rule': '쓰면 brain_read.py used --pub seokonomy --ed <토> --where <탭·문단> --ids <E-…,L-…> --how <한 줄>. hindsight_*는 근거로 쓰지 않음. 판단은 편집장이.'}
+    except Exception as e:  # noqa: BLE001 — 기억이 빠져도 묶음은 나간다, 대신 빠짐이 보이게
+        return {'missing': f'장기기억 못 읽음 — {type(e).__name__}: {str(e)[:120]}'}
+
+
+def brain_part(sat, texts=(), ledger=None):
     d = jload(P('core', 'seokonomy', 'indepth_candidates', f'{sat.isoformat()}.json'))
+    mem = brain_memory(sat, list(texts), ledger)
     if not isinstance(d, (dict, list)):
-        return {'missing': f'뇌 로직 놓침 후보 없음(core/seokonomy/indepth_candidates/{sat.isoformat()}.json)'}
+        return {'missing': f'뇌 로직 놓침 후보 없음(core/seokonomy/indepth_candidates/{sat.isoformat()}.json)', 'memory': mem}
     items = d.get('items') if isinstance(d, dict) else d
-    return {'items': items or [], 'note': "'지금 알려도 의미 있는 놓침' — 깊이 1순위 후보(셀렉션 덧점 +5)"}
+    return {'items': items or [], 'note': "'지금 알려도 의미 있는 놓침' — 깊이 1순위 후보(셀렉션 덧점 +5)", 'memory': mem}
 
 
 # ───────── ⑨ 묶일 후보 ─────────
@@ -663,7 +678,7 @@ def build(sat, ledger=None, now=None):
         ('bundles', bundles(f1 + f2)),
         ('brief', br), ('lens', lens_part(sat)), ('reports', reports_part(sat)), ('earnings', ea),
         ('tables', tb), ('due', due_part(sat, issues, series)), ('questions', questions_part(issues)),
-        ('global', global_part(sat)), ('research', research_part(sat)), ('brain', brain_part(sat)),
+        ('global', global_part(sat)), ('research', research_part(sat)), ('brain', brain_part(sat, [f.get('text') or '' for f in f1], ledger)),
         ('cards', cards_part(sat)), ('mem_cn', memcn_part(sat)),
     ])
     priv = None

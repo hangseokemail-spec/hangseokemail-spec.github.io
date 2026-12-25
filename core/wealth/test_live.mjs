@@ -1,5 +1,5 @@
 /* 자산관리사 지금 값 시험(12/15) — wealth/live.js의 단계·말이 서버 trigger_watch.py와 같은지, liveDoc이 오늘 점을 바르게 얹는지.
-   돌리기: node core/wealth/test_live.mjs  (python3가 있으면 서버 쪽 답을 바로 뽑아 대조) */
+   돌리기: node --experimental-default-type=module core/wealth/test_live.mjs (서버 Node 20)  (python3가 있으면 서버 쪽 답을 바로 뽑아 대조) */
 import { execFileSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import path from 'node:path';
@@ -33,7 +33,7 @@ F.forEach(([t, m], i) => {
   const say = L.sayOf(t, m, st, d);
   if (PY) ok(PY[i][0] === st && PY[i][1] === say, `서버와 같은 단계·말 #${i}: 화면 ${st} "${say}" / 서버 ${PY[i][0]} "${PY[i][1]}"`);
 });
-ok(L.stageOf(F[0][0], F[0][1])[0] === 'far' && L.stageOf(F[1][0], F[1][1])[0] === 'near' && L.stageOf(F[2][0], F[2][1])[0] === 'hit', '기다림 → 준비 → 지금');
+ok(L.stageOf(F[0][0], F[0][1])[0] === 'far' && L.stageOf(F[1][0], F[1][1])[0] === 'near' && L.stageOf(F[2][0], F[2][1])[0] === 'near' && L.sayOf(F[2][0], F[2][1]).includes('아직 할 일 아님') && L.stageOf({ ...F[2][0], state: '발동' }, F[2][1])[0] === 'hit', '기다림 → 준비 → 선만 닿음은 준비 → 발동하면 지금');
 
 /* liveMeasure — 서버 문턱에 지금 값 */
 const t1 = { target: 'AAA', cond: { type: 'price_below', value: 90 }, measure: { kind: 'price', now: 100, level: 90, dist_pct: -10, vol: 2 } };

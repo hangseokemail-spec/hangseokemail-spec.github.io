@@ -52,11 +52,23 @@ def _sentences(t):
     return [s.strip() for s in re.split(r'(?<=[.?!。])\s+|(?<=다\.)|\n+', t) if s and s.strip()]
 
 
+try:      # 어색한 표현 규칙(core/polish/plain.json — 12/23 석스님). 못 읽어도 이 검사는 돈다
+    sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'polish'))
+    import plain as PLAIN
+except Exception:  # noqa: BLE001
+    PLAIN = None
+
+
 def lint_text(t, where=''):
     """→ [{'level','kind','hit','how','where'}]"""
     out = []
     if not isinstance(t, str) or not t.strip():
         return out
+    try:
+        for r, w, _ in PLAIN.scan_text(t) if PLAIN else []:
+            out.append({'level': 'fix' if r['lv'] == '막음' else 'warn', 'kind': '어색한 표현', 'hit': w, 'how': r['good'], 'where': where})
+    except Exception:  # noqa: BLE001
+        pass
     for lv, kind, rx, how in COMP:
         for m in rx.finditer(t):
             out.append({'level': lv, 'kind': kind, 'hit': m.group(0), 'how': how, 'where': where})

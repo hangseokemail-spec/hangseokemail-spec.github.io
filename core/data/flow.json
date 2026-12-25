@@ -98,6 +98,7 @@
    },
    "card": {
     "prefix": "report:",
+    "made_dir": "reports/cards",
     "field": "report",
     "_field": "12/19: 리포트 카드는 src_key가 card:<rid>(report: 아님)라 머리글로 못 세던 거짓 '소화누락' — 카드에 report 칸이 있으면 리포트 카드로 셈",
     "where": "서버 report-card(하루 1~3편 — report-pick --n 3, 20쪽↑·미국) → pm 소화가 옮겨 적음"
@@ -121,6 +122,10 @@
    "card": {
     "prefix": "blog:",
     "where": "am·pm 소화 첫머리(feed_blogs.py pending)"
+   },
+   "unused_ok": {
+    "until": "2027-01-22",
+    "why": "카드 대부분이 저녁 소화(pm) 것인데 저녁 블로그 카드는 한 달 평가 동안 비교 기록만 한다(brief_select.PM_BLOG_FROM, 1/22에 켬 — 12/22 다11)"
    },
    "use": [
     "브리프 핫이슈·Lens",
@@ -157,6 +162,10 @@
     "investing": "끊음(12/13)",
     "미국주식노사기(美股老司機)": "끊음(12/13)",
     "g2ai": "끊음(12/13)"
+   },
+   "unused_ok": {
+    "until": "2026-12-28",
+    "why": "핫이슈 후보에서 뺀 원천(12/13)이고 의장 메모·레이더는 카드 id를 지면에 남기지 않아 0으로 보임. 보낸 곳마다 끊을지는 12/27 판정(judge 칸)"
    },
    "judge": "보낸 곳마다 2주(12/27 판정) 지면 0번이면 끊음 — 카드 src_key gmail:<보낸 곳>·sender 칸으로 셈"
   },

@@ -19,7 +19,7 @@
             공개 허브 core/brief/lens/latest.json·<날짜>.json — 브리프 Lens 탭이 읽음(우리 말·수치·출처(증권사·제목·날짜), 원문 문장 없음).
 비용: 리포트 API 몫(card.py와 같은 상한, core/reports/api/runs).
 """
-import argparse, datetime as dt, glob, json, os, re, subprocess, sys, time
+import argparse, datetime as dt, glob, hashlib, json, os, re, subprocess, sys, time
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 HUB = os.path.normpath(os.path.join(HERE, '..', '..'))   # 이 파일이 든 허브(비용 기록·공개 Lens를 같은 저장소에 커밋)
@@ -256,14 +256,18 @@ def write_bundle(ledger, hub, force=False):
     if not cards or not (set(cards) - set(used)):
         write_alt(ledger, hub, cards, hist, '새 카드로 묶을 것 없음'); return
     sys.path.insert(0, os.path.join(HUB, 'core', 'tools'))   # 12/21 B: 공용 claude_api(401·한도면 B 키로 넘김) — chart 사본은 A 키만이라 A 키 거절에 멈췄음
-    import claude_api as CA
+    import claude_api as CA, motto
     if not C.budget_ok(1.5):
         write_alt(ledger, hub, cards, hist, '묶음 API 몫 상한'); return
     t0 = time.time()
     m = CA.Meter('reports', 'report-lens-bundle', TODAY)
     payload = {'today': TODAY, 'used_cards': used, 'cards': [bundle_cards(c) for c in sorted(cards.values(), key=lambda c: c['id'], reverse=True)]}
-    raw = CA.call(m, 'Lens 묶음', C.tier(os.environ.get('LENS_TIER', 'top')), [SYS_BUNDLE],
-                  [json.dumps(payload, ensure_ascii=False), '오늘 묶음 JSON 하나.'], max_tokens=24000, think_budget=8000)
+    system, user = SYS_BUNDLE + motto.guide('reports'), json.dumps(payload, ensure_ascii=False)
+    sig = hashlib.sha256((system + user).encode()).hexdigest()[:16]
+    if hist.get('none') == sig and not force and os.environ.get('LENS_REASK') != '1':
+        write_alt(ledger, hub, cards, hist, '같은 주제 2편 이상 묶음 없음(카드가 그대로라 다시 묻지 않음)'); return
+    raw = CA.call(m, 'Lens 묶음', C.tier(os.environ.get('LENS_TIER', 'top')), [system],
+                  [user, '오늘 묶음 JSON 하나.'], max_tokens=24000, think_budget=8000)
     C.save_cost(m, 'lens-bundle-' + TODAY.replace('-', ''), time.time() - t0)
     try:
         res = CA.parse_json(raw)
@@ -272,6 +276,9 @@ def write_bundle(ledger, hub, force=False):
         write_alt(ledger, hub, cards, hist, '묶음 답 읽기 실패'); return
     items = fill_bundle((res or {}).get('items'), cards)
     if not items:   # 12/11·12/12: 모델은 불렸는데($1.8·$1.9) 묶음이 안 나와 12/10 묶음이 그대로 남았음 — 이제 대체 칸
+        if isinstance(res, dict) and res.get('items') == []:   # 분명히 '없음'이라고 답한 물음만 적어 둔다(12/25: 카드가 그대로인데 하루 열 번까지 다시 묻던 일)
+            hist['none'] = sig
+            jsave(os.path.join(L, 'bundles.json'), hist)
         write_alt(ledger, hub, cards, hist, '같은 주제 2편 이상 묶음 없음'); return
     jsave(bp, {'_설명': 'Lens 7판 묶음 — core/reports/lens.py write_bundle(숫자는 카드에서 코드가 넣음)', 'date': TODAY, 'mode': 'bundle',
                'updated': NOW.isoformat(timespec='minutes'), 'items': items, 'folder': '드라이브 AI/경제 리포트함/브리프 선정 리포트', 'cost_usd': m.usd})
@@ -300,15 +307,20 @@ def compact(card):
             'tags': card.get('tags'), 'tickers': card.get('tickers'), 'stance': card.get('stance'),
             # 12/9 19:58 석스님 "가지고 온 정보 누락하지 마 … 수집한건 알뜰하게 우리 점선면으로" — 6판 카드의 깊은 칸도 장부 판단에
             'flow': [{'head': f.get('head'), 'body': f.get('body')} for f in (card.get('flow') or [])][:7],
-            'assumptions': card.get('assumptions'), 'us_take': card.get('us_take'), 'risks': card.get('risks')}
+            'assumptions': card.get('assumptions'), 'us_take': card.get('us_take'), 'risks': card.get('risks'),
+            # 12/24 계정 B 깊이 읽기: 시장이 놓친 변화·반대 근거도 장부 판단의 재료로(결론은 장부가 따로 낸다)
+            **({k: [x.get(f) for x in card['deep'].get(k) or []] for k, f in (('missed', 'change'), ('against', 'what'))} if isinstance(card.get('deep'), dict) else {})}
 
 
 def deep_today(ledger, cards):
     """5판(12/9 19:29 석스님 "매일 1~2개만 깊이 있게 인뎁스처럼 브리프에 넣어줘"): 가장 최근 고른 날의 1~2편 카드 → 브리프 Lens 탭 맨 위 '오늘의 인뎁스'.
     카드에 있는 우리 말·확인된 숫자만(원문 문장 없음). 모델을 부르지 않는다(토큰 0)."""
-    for p in sorted(glob.glob(os.path.join(ledger, 'reports', 'daily10', '20*.json')), reverse=True)[:4]:
+    fs = {os.path.basename(p) for k in (('daily10',), ('deep', 'day')) for p in glob.glob(os.path.join(ledger, 'reports', *k, '20*.json'))}
+    for p in [os.path.join(ledger, 'reports', 'daily10', f) for f in sorted(fs, reverse=True)[:4]]:
         U = {k for k, v in used_load().items() if v.get('date') != TODAY}   # 12/12 12:45 석스님: 어제 낸 인뎁스를 오늘 다시 내지 않음(4·5호가 같았음)
-        picks = [r for r in jload(p, {}).get('picks', []) if r.get('id') in cards and r.get('screen') and r.get('id') not in U]   # 4판 이후(국내·글로벌 판정을 거친) 것만
+        b = jload(os.path.join(ledger, 'reports', 'deep', 'day', os.path.basename(p)), {}).get('read', [])   # 12/24: 그날 계정 B가 깊이 읽은 것 먼저
+        picks = [{'id': i, 'screen': {'by': 'b'}} for i in b if i in cards and i not in U]
+        picks += [r for r in jload(p, {}).get('picks', []) if r.get('id') in cards and r.get('screen') and r.get('id') not in U and r.get('id') not in b]   # 4판 이후(국내·글로벌 판정을 거친) 것만
         if not picks:
             continue
         out = []
@@ -503,7 +515,7 @@ def main():
     gem, gem_how = gemini_view(payload)
     print(f'제미나이 의견: {gem_how}')
     sys.path.insert(0, os.path.join(HUB, 'core', 'tools'))   # 12/21 B: 공용 claude_api(401·한도면 B 키로 넘김) — chart 사본은 A 키만이라 A 키 거절에 멈췄음
-    import claude_api as CA
+    import claude_api as CA, motto
     if not C.budget_ok(1.5):
         print('리포트 API 몫 상한 — 오늘 장부는 쉼(대안: 내일 몫으로 이어서, 카드는 그대로 쌓임)'); return
     m = CA.Meter('reports', 'report-lens', TODAY)
@@ -513,7 +525,7 @@ def main():
     model = C.tier(os.environ.get('LENS_TIER', 'top'))
     res = None
     for k, (mx, extra) in enumerate(((32000, ''), (24000, '\n\n[다시] 앞 답이 길어 끊겼다. 논리 최대 6개·충돌 최대 3개·사슬 단계 최대 4개·싹 최대 5개로 줄여 JSON 하나만.'))):
-        raw = CA.call(m, f'Lens 장부{" 다시" if k else ""}', model, [SYS_LENS], blocks[:-1] + [blocks[-1] + extra], max_tokens=mx, think_budget=6000)
+        raw = CA.call(m, f'Lens 장부{" 다시" if k else ""}', model, [SYS_LENS + motto.guide('reports')], blocks[:-1] + [blocks[-1] + extra], max_tokens=mx, think_budget=6000)
         try:
             res = CA.parse_json(raw)
             break

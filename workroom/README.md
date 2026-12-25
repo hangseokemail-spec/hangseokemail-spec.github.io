@@ -19,7 +19,7 @@
 - `img/ch/<캐릭터>-c.webp` — 세 번째 아틀라스(12/18 v10): 0~1 노래, 2~3 촬영, 4 수업, 5 채점, 6~7 코코아, 8 서류 들고 걷기, 9 상자 배달, 10 기지개, 11 춤. 음악·영상실(노래/영상), 교무 일(수업/채점 — 편집실), 일 들고 들어올 때 서류·끝내고 나갈 때 상자. 쉬는 친구는 코코아·기지개·춤도.
 - 화면 아래는 명령 줄 대신 상태 줄(지금 대장·계정별 일/막힘·원주 날씨와 시간대). 빛은 Open-Meteo(원주 37.34,127.92) 일출·일몰과 날씨로 밤·새벽·낮·저녁, 비·눈·흐림. 명령은 프로젝트 채팅으로(12/18 석스님 — 작업실은 모니터링 전용).
 - `img/room/<방>.webp` — 옆에서 본 방 그림(방 모니터용), `img/top/<방>.webp` — 위에서 본 방 9장(지도용, Higgsfield nano_banana_3).
-- 상태: `core/workroom/state.json` ← `core/workroom/build_state.py`(순서 코드, 모델 호출 없음). 화면은 raw의 `workroom-state` 갈래 → `main` → `/core/workroom/state.json` 순서로 읽고, 못 읽으면 시연으로 돈다(위 '시연' 표시).
+- 상태: `core/workroom/state.json` ← `core/workroom/build_state.py`(순서 코드, 모델 호출 없음). 화면은 `/api/workroom/state` 하나만 읽는다(12/22 — 멈춘 공개 사본으로 넘어가던 예비 주소를 뺌). 못 읽으면 마지막 상태를 두고 위에 '서버 답 없음'을 띄운다. 내 컴퓨터(localhost)만 `/core/workroom/state.json`과 시연을 쓴다.
   **공개 `core/workroom/state.json`은 12/18 09:44에 멈춰 있는 것이 정상**(`frozen` 칸). 진짜 상태는 서버 workroom-state가 2분마다 잠금 뒤 `/api/workroom/state`로만 낸다(`workroom-state` 갈래는 만들지 않음). 점검은 이 파일의 `updated`가 아니라 `core/ops/runner_status.json`의 `workroom-state.last_ok`(10분 안이면 정상)로 본다(12/21).
 - '하는 중' 줄 스스로 닫기(12/21): 서버 workroom-stall이 10분마다 결과가 온 줄은 끝 줄로, 하루 넘게 결과 없는 줄은 오류로 닫는다(`core/workroom/stall.py` ③). 일감 통로는 `run.py close_overdue`가 받은 지 24시간 넘은 일감을 not_before(2099 세워 둠 포함)·집 PC 선점과 상관없이 오류로 닫는다.
 

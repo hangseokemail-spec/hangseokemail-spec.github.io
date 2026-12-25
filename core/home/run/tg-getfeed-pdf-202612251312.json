@@ -1,0 +1,7 @@
+{
+ "job": "tg-getfeed-pdf",
+ "why": "cron",
+ "slot": "13:07",
+ "changed": [],
+ "at": "2026-12-25T13:12:28+09:00"
+}

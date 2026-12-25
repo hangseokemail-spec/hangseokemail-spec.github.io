@@ -1,0 +1,90 @@
+{
+ "id": "radar-NTRA-FY2026Q3-qa-v1",
+ "to": "gemini",
+ "title": "실적 레이더 어닝콜 풀이 NTRA-FY2026Q3 질의응답",
+ "model": "gemini-chat",
+ "route": "chat(agy 안 됨 → 제미나이 채팅)",
+ "finished": "2026-12-24T04:26:15+09:00",
+ "result": {
+  "qa": [
+   {
+    "n": 1,
+    "topic": "가이던스",
+    "asker": "Dan Brennan",
+    "firm_ko": "TD코웬",
+    "q_short": "신임 CEO 우선순위와 60억 달러 목표 가정",
+    "q_ko": "브레넌(TD코웬)은 모슈케비치(CEO)의 우선순위와 전략 변화 여부를 물었다. 후속 질문으로 연평균 25% 성장에 해당하는 2029년 60억 달러 목표에서 Signatera 물량·ASP 가정과 보수적 여유 요인을 확인했다.",
+    "a_by": "Solomon·Michael Brophy",
+    "a_role": "CEO·CFO",
+    "a_ko": "모슈케비치는 15년간 기존 전략과 의사결정에 대부분 참여해 급진적 전략 변화는 없다고 답했다. 고객 서비스·임상 데이터·제품 신뢰도라는 기존 공식 실행에 집중할 계획이다. ①60억 달러 목표는 대장암 선별검사를 거의 제외해도 가능하며 ②Signatera ASP가 1,450달러를 크게 넘지 않아도 달성할 수 있다고 밝혔다. 브로피(CFO)는 현재 약 1,290달러인 ASP가 Molde-X 승인과 바이오마커 주법 적용, 미국 주요 진료지침 편입으로 1,450달러에 충분히 도달할 수 있다고 설명했다. 물량 역시 기존 환자의 반복 검사 기반이 받쳐 주어 무리한 가정은 아니라고 덧붙였다.",
+    "quote": "we can hit that 6 billion really without getting much beyond 1450 ASP",
+    "quote_loc": "qa#1.3"
+   },
+   {
+    "n": 2,
+    "topic": "경영·비용",
+    "asker": "Puneet Souda",
+    "firm_ko": "리링크파트너스",
+    "q_short": "60억 달러 성장 경로와 CEO 교체 배경·OPEX",
+    "q_ko": "수다(리링크파트너스)는 향후 3년간 조기암검진 대신 MRD가 성장을 주도하는지 성장 경로를 물었다. 이어 CEO 교체의 배경·시점과 2027년 OPEX 추가 확대 여부를 질문했다.",
+    "a_by": "Solomon·Michael Brophy",
+    "a_role": "CEO·CFO",
+    "a_ko": "모슈케비치는 Signal·AFT-70과 다수 제약 임상은 수년 뒤 결과가 나오므로 2029년 목표 달성에 필수가 아니라고 선을 그었다. 조기암검진도 내년 말 FIND 결과 발표 후 FDA 허가·상업화 일정을 감안하면 2028~2029년 기여는 상대적으로 작을 것이라고 전망했다. CEO 교체 배경에 대해서는 회사가 강한 위치에 있을 때 채프먼과 이사회가 협의해 적절한 시점으로 판단했다고 설명했다. 브로피는 2027년 OPEX가 2026년 대비 10~12% 늘 것으로 예상했다. 증가분의 가장 큰 동인은 조기암검진·MRD 임상 투자이며 SG&A 증가는 R&D 대비 상대적으로 완만할 것이라고 답했다.",
+    "quote": "the time is right for a leadership transition from a position of strength",
+    "quote_loc": "qa#2.3"
+   },
+   {
+    "n": 3,
+    "topic": "마진·규제",
+    "asker": "Daniel Markowitz",
+    "firm_ko": "에버코어ISI",
+    "q_short": "Molde-X 추가 승인 규모와 매출총이익률 경로",
+    "q_ko": "마코위츠(에버코어ISI)는 간세포암(HCC) 승인 이후 남은 Molde-X 신청 건의 2027~2028년 매출 기여 규모를 물었다. 후속 질문으로 ASP 상승과 신제품 초기 원가 부담 사이에서 2027~2029년 매출총이익률 경로를 확인했다.",
+    "a_by": "Solomon·Michael Brophy",
+    "a_role": "CEO·CFO",
+    "a_ko": "모슈케비치는 HCC 승인 데이터를 긍정적으로 평가하면서도 남은 신청 건의 승인 순서와 시점은 알 수 없다며 확답을 피했다. 브로피는 진행 중인 Molde-X 신청 건이 9~10건에 달하며, 물량 증가를 감안하면 전체 시장 규모는 기존 2억 5,000만~3억 달러 추정보다 더 클 수 있다고 답했다. 장기적으로 Signatera ASP 2,000달러와 매출총이익률 70% 이상 목표가 보수적으로 보일 수 있다고 전망했다. 다만 단기적으로는 Signatera Genome·Fetal Focus 같은 신제품 수요가 선행할 경우 원가 부담을 감수할 수 있다고 밝혔다. 해당 원가는 향후 18~24개월 내 절감 프로젝트와 ASP 상승으로 상쇄될 수 있으며, 2027년 이후 70% 목표를 향해 나아갈 것으로 설명했다.",
+    "quote": "9, 10 additional submissions currently in flight with MoldiX",
+    "quote_loc": "qa#3.2"
+   },
+   {
+    "n": 4,
+    "topic": "제약·데이터",
+    "asker": "Casey Woodring",
+    "firm_ko": "JP모건",
+    "q_short": "60억 달러 내 제약·데이터 비중과 투자 계획",
+    "q_ko": "우드링(JP모건)은 2029년 60억 달러 목표의 구성 요소와 성장률을 물었다. 이어 제약·데이터 사업이 목표에서 차지하는 규모와 2027년 OPEX 11~12% 증가분 중 데이터 사업에 투입되는 구체적 투자 내역을 질문했다.",
+    "a_by": "Michael Brophy·Solomon",
+    "a_role": "CFO·CEO",
+    "a_ko": "브로피는 질문 앞부분이 끊겨 목표 구성을 중심으로 답변했다. 여성건강·장기이식은 큰 ASP 확대 없이 꾸준한 성장을 가정하고, Signatera는 반복 검사 기반과 진료지침 편입으로 1,450달러 ASP와 물량을 실행하면 달성 가능하다고 설명했다. 모슈케비치는 2029년 목표에서 제약·데이터 사업이 수억 달러 규모를 기여해야 한다고 밝혔다. 이미 50만 명 이상의 환자 시료·다중 시점 검사·종양 및 정상 DNA 염기서열·임상 정보를 축적해 신약 임상 설계에 독보적인 자산이라고 강조했다. 향후 투자는 실시간 데이터 추출·정제, 고객 분석을 도울 과학자 채용, 소프트웨어 도구 개발에 배분할 계획이라고 덧붙였다.",
+    "quote": "several hundred million dollars of contribution in 2029",
+    "quote_loc": "qa#4.4"
+   },
+   {
+    "n": 5,
+    "topic": "경쟁",
+    "asker": "Suvo Nambi",
+    "firm_ko": "구겐하임",
+    "q_short": "CEO 경영 철학과 산전검사 시장 통합 영향",
+    "q_ko": "남비(구겐하임)는 모슈케비치(CEO)의 경영 원칙에 영향을 준 경험을 물었다. 이어 LabCorp의 태아 열성유전검사 인수를 포함한 산전검사 시장 통합이 경쟁 환경에 미치는 영향을 질문했다.",
+    "a_by": "Solomon",
+    "a_role": "CEO",
+    "a_ko": "모슈케비치는 제1원칙으로 정직·성실·책임감을 꼽았다. 입사 당시 40명 수준에서 6,500명으로 성장하는 동안 조직 프로세스를 구축하고 위기를 함께 극복한 경험이 밑바탕이 됐다고 밝혔다. 산전검사 시장 통합에 대해서는 변화는 맞지만 Natera에 중대한 영향을 주지는 않는다고 답했다. Myriad·LabCorp와 수년간 경쟁해 온 흐름의 연장선이며, 오히려 시장 내 변화와 혼선이 고객과의 신규 대화·유입 문의로 이어지는 긍정적 신호가 있다고 설명했다.",
+    "quote": "it doesn't really change anything significant for us",
+    "quote_loc": "qa#5.3"
+   },
+   {
+    "n": 6,
+    "topic": "일본·경쟁",
+    "asker": "Tycho Peterson",
+    "firm_ko": "제프리스",
+    "q_short": "일본 출시·약가 전망과 Signatera 믹스·경쟁",
+    "q_ko": "피터슨(제프리스)은 일본 출시 성공 기준과 약가·보험 경로를 물었다. 후속 질문으로 Signatera 내 대장암·유방암 대비 신규 암종 비중, Signatera Genome 출시 비용, 종양 맞춤형 경쟁사 진입에 따른 경쟁 환경을 질문했다.",
+    "a_by": "Solomon·Michael Brophy",
+    "a_role": "CEO·CFO",
+    "a_ko": "모슈케비치는 일본 대장암 신규 환자가 연간 약 15만 명으로 미국과 비슷하고 Galaxy·InVigor 011 임상에 100곳 이상이 참여해 의료진 이해도가 높다고 설명했다. 일본 학회 지침도 강해 미국만큼 또는 더 빠른 도입 속도를 기대했다. 약가는 아직 결정되지 않아 확정 발표는 없으나, 일본 정부가 미국 Medicare와 유사한 수준을 지급해 온 만큼 미국 ASP를 높이는(accretive) 가격을 기대한다고 밝혔다. Signatera 믹스는 대장암·유방암이 1·2위를 유지하되 폐암·면역항암제 모니터링·방광암 비중이 늘고 있다. Signatera Genome 비용 부담은 계획에 반영돼 있으며 후속 검사 비중 상승으로 희석될 것이라고 답했고, 경쟁사 진입은 환영하며 검사 성능·임상 데이터·주문 편의성에 집중하겠다고 밝혔다.",
+    "quote": "we're going to be able to get pricing that's accretive",
+    "quote_loc": "qa#6.1"
+   }
+  ]
+ }
+}

@@ -35,8 +35,8 @@ def outcome(px, spy, t, date, row, raw=None, rec=None):
     w = raw[raw.index > d0].iloc[:20] if k else []
     if len(w):
         b = (row.get("buy") or [None])[0]; s = (row.get("sell") or [None])[0]; st = row.get("stop")
-        for name, line, hit in (("buy_fill", b, lambda x: (w.low <= x).any()), ("sell_hit", s, lambda x: (w.high >= x).any()), ("stop_hit", st, lambda x: (w.close < x).any())):
-            if line and (hit(line * k) or len(w) == 20): res[name] = bool(hit(line * k))   # 20거래일이 안 찼는데 아직 안 닿음은 비워 둠
+        for name, line, col, hit in (("buy_fill", b, "low", lambda x: (w.low <= x).any()), ("sell_hit", s, "high", lambda x: (w.high >= x).any()), ("stop_hit", st, "close", lambda x: (w.close < x).any())):
+            if line and w[col].notna().any() and (hit(line * k) or len(w) == 20): res[name] = bool(hit(line * k))   # 20거래일이 안 찼는데 아직 안 닿음은 비워 둠. 견줄 값이 모두 빈 창도 보류
     return res
 
 

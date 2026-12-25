@@ -2,7 +2,7 @@
 "asof": "2026-12-02",
 "top_n": 100,
 "rank_asof": "2026-12-02",
-"count": 580,
+"count": 569,
 "top100": 100,
 "list": [
 {
@@ -6470,19 +6470,6 @@
 "auto": true
 },
 {
-"t": "E",
-"name": "E",
-"sector": null,
-"sector_ko": null,
-"etf": null,
-"sp500": false,
-"top100": false,
-"rank": null,
-"mcap": null,
-"watch": false,
-"auto": true
-},
-{
 "t": "EEM",
 "name": "iShares MSCI Emerging Markets ETF",
 "sector": null,
@@ -6509,19 +6496,6 @@
 "auto": true
 },
 {
-"t": "G",
-"name": "G",
-"sector": null,
-"sector_ko": null,
-"etf": null,
-"sp500": false,
-"top100": false,
-"rank": null,
-"mcap": null,
-"watch": false,
-"auto": true
-},
-{
 "t": "GLD",
 "name": "SPDR Gold Shares",
 "sector": null,
@@ -6535,34 +6509,8 @@
 "auto": true
 },
 {
-"t": "H",
-"name": "Hyatt Hotels Corp",
-"sector": null,
-"sector_ko": null,
-"etf": null,
-"sp500": false,
-"top100": false,
-"rank": null,
-"mcap": null,
-"watch": false,
-"auto": true
-},
-{
 "t": "HYG",
 "name": "iShares iBoxx USD High Yield Corporate Bond ETF",
-"sector": null,
-"sector_ko": null,
-"etf": null,
-"sp500": false,
-"top100": false,
-"rank": null,
-"mcap": null,
-"watch": false,
-"auto": true
-},
-{
-"t": "I",
-"name": "I",
 "sector": null,
 "sector_ko": null,
 "etf": null,
@@ -6613,47 +6561,8 @@
 "auto": true
 },
 {
-"t": "K",
-"name": "K",
-"sector": null,
-"sector_ko": null,
-"etf": null,
-"sp500": false,
-"top100": false,
-"rank": null,
-"mcap": null,
-"watch": false,
-"auto": true
-},
-{
 "t": "LQD",
 "name": "iShares iBoxx USD Investment Grade Corporate Bond ETF",
-"sector": null,
-"sector_ko": null,
-"etf": null,
-"sp500": false,
-"top100": false,
-"rank": null,
-"mcap": null,
-"watch": false,
-"auto": true
-},
-{
-"t": "M",
-"name": "Macy's Inc",
-"sector": null,
-"sector_ko": null,
-"etf": null,
-"sp500": false,
-"top100": false,
-"rank": null,
-"mcap": null,
-"watch": false,
-"auto": true
-},
-{
-"t": "N",
-"name": "N",
 "sector": null,
 "sector_ko": null,
 "etf": null,
@@ -6704,34 +6613,8 @@
 "auto": true
 },
 {
-"t": "R",
-"name": "R",
-"sector": null,
-"sector_ko": null,
-"etf": null,
-"sp500": false,
-"top100": false,
-"rank": null,
-"mcap": null,
-"watch": false,
-"auto": true
-},
-{
 "t": "RSP",
 "name": "Invesco S&P 500 Equal Weight ETF",
-"sector": null,
-"sector_ko": null,
-"etf": null,
-"sp500": false,
-"top100": false,
-"rank": null,
-"mcap": null,
-"watch": false,
-"auto": true
-},
-{
-"t": "S",
-"name": "SentinelOne Inc",
 "sector": null,
 "sector_ko": null,
 "etf": null,
@@ -6951,19 +6834,6 @@
 "auto": true
 },
 {
-"t": "X",
-"name": "X",
-"sector": null,
-"sector_ko": null,
-"etf": null,
-"sp500": false,
-"top100": false,
-"rank": null,
-"mcap": null,
-"watch": false,
-"auto": true
-},
-{
 "t": "XLB",
 "name": "XLB",
 "sector": null,
@@ -7105,20 +6975,7 @@
 "mcap": null,
 "watch": false,
 "auto": true
-},
-{
-"t": "Z",
-"name": "Zillow Group Inc",
-"sector": null,
-"sector_ko": null,
-"etf": null,
-"sp500": false,
-"top100": false,
-"rank": null,
-"mcap": null,
-"watch": false,
-"auto": true
 }
 ],
-"auto": 54
+"auto": 43
 }

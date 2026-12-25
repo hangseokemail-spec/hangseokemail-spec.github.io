@@ -1,0 +1,136 @@
+{
+ "about": "12/23~1/5 매일 윤문 일정(석스님 12/23 06:13). 하루 끝나면 done에 결과를 적는다. 순서는 core/polish/DAILY.md",
+ "week1": {
+  "from": "2026-12-23",
+  "to": "2026-12-29",
+  "model": "opus",
+  "seats": 3
+ },
+ "week2": {
+  "from": "2026-12-30",
+  "to": "2027-01-05",
+  "model": "sonnet",
+  "seats": 2
+ },
+ "days": {
+  "2026-12-23": {
+   "what": [
+    [
+     "금융 앱 12개 화면 글 전체"
+    ]
+   ],
+   "done": "1,838문장(소넷 1,040 · 경제지 기준 오퍼스 3명 798) + 아침에 바뀐 타점·펀더멘털 저울 48칸 + 실적 레이더 새 화면에 남아 있던 약 45문장. 레이더 연결 문단(core/radar/v3/gen.py parts·reads)은 company.html이 정규식으로 다시 고쳐 쓰므로 한쪽만 바꾸지 말 것"
+  },
+  "2026-12-24": {
+   "what": [
+    [
+     "12/24 브리프 판(발행된 글, 걸린 수를 재고 다음 판 기자에게 줄 예 뽑기)",
+     "returns.jsonl의 brief·seoks·guru13f·top100·regime"
+    ],
+    [
+     "실적 레이더가 날마다 만드는 카드 글(core/radar, radar 자료)과 그 지시문",
+     "returns.jsonl의 radar"
+    ],
+    [
+     "chart·desk·허브 홈·market·library 화면 글",
+     "returns.jsonl의 stock·fund·pb·ta(B/M 이름, PEAD 뜻, VIX 30 조건, 피신을 한꺼번에)"
+    ]
+   ],
+   "done": "고침 화면 글 168문장 + 돌려보낸 60줄 가운데 52줄(나머지 8줄은 확인하고 둠) + 레이더 카드 원본 218곳 + 코드·자료 문구 약 200곳. 되돌림 3(데스크 '오를 힘' 2, 레이더 자료 열쇠 '이익률 오름' 1). 새 규칙 19개, 잘못 잡던 규칙 6개 바로잡음(버팀·눌러·장바구니·만들고 있·이내에 있어·~% 위예요). 화면 문제 2(layout.jsonl). 걸린 수(1만 자당, 전→후): chart 22.9→3.0(막음 10→0), stock 8.4→7.1, ta 30.7→19.1, 12/24 브리프 판은 어제까지 규칙으로 3.7(12/23 판 6.9). 오늘 규칙이 늘어 같은 판이 12.5로 재어지므로 다음 비교는 12.5와 한다. 레이더 막음 580은 대부분 회사 화면 140여 장에 되풀이된 한 문장이라 23:55 서버 빌드 뒤에 줄어든다. 남은 것: chart/data/why.json(저장소 밖 예약이 씀), 레이더 카드 원본의 '역풍'·'로 인한'·'레버리지'·'가시성'은 문장마다 원문 확인 필요. 주의: 코드가 startswith로 읽는 열쇠를 화면 글로 잘못 뽑은 일이 있었음(v2_build.py). 넣은 뒤 짧은 말은 grep으로 열쇠인지 꼭 본다."
+  },
+  "2026-12-25": {
+   "what": [
+    [
+     "bioinfo-manual"
+    ],
+    [
+     "ai-manual"
+    ],
+    [
+     "workroom",
+     "travel"
+    ]
+   ],
+   "done": "419문장(ai-manual 268 · bioinfo 78 · workroom 42 · travel 31) + 짝을 맞춘 글과 그림 글자 16곳 + ai-manual '판에 따라'→'버전에 따라' 17곳. 원문으로 둔 것 5(적대적 심사 이름 2, 좌석 2, 8단계 검증 1). 새 규칙 13개(모두 표시). 화면 77장을 폭 1366·390에서 전후 비교해 넘침·오류 늘어난 곳 0. 걸린 수(1만 자당, 오늘 규칙으로 전→후): bioinfo 11.7→9.3(남은 것은 대부분 뜻이 맞는 '자리입니다'), ai-manual 막음 19→3, wr.js 33.5→8.3, 여행 앱 19.7→0(막음 9→0). 내용이 의심되는 곳 29건은 고치지 않고 returns.jsonl에 적고, 과학 내용은 bioinfo 편지로 보냄. 뿌리: 바이오 매뉴얼을 만드는 tools/*.py에도 같은 고침, 물어보기 답변 지시문(ask.js)과 ai-manual CLAUDE.md에 말투 기준 한 줄, 여행 추천 지시문의 '까닭·어림' 고침. 남은 것: ai-manual guide/usage/a.html(프롬프트 부록 7만 자)·b.html(1만 8천 자)은 규칙에 걸린 곳과 다른 장과 겹친 문구만 고쳤고 눈으로 다 읽지 못했음 → 12/26에 이어서."
+  },
+  "2026-12-26": {
+   "what": [
+    [
+     "gyeol",
+     "모둠결(gyeol/modum)"
+    ],
+    [
+     "album",
+     "dangol",
+     "ai-manual guide/usage/a.html·b.html(12/25에 다 읽지 못한 부록 — 고친 뒤 tools/build.py·check.py)"
+    ],
+    [
+     "석코노미 이번 호 원고(토요일 제작 뒤)",
+     "seokonomy 지시문"
+    ]
+   ]
+  },
+  "2026-12-27": {
+   "what": [
+    [
+     "gugutop",
+     "omok"
+    ],
+    [
+     "chilgyo",
+     "paldomarble",
+     "blockpang"
+    ],
+    [
+     "beat",
+     "hunter"
+    ]
+   ]
+  },
+  "2026-12-28": {
+   "what": [
+    [
+     "nova(어린이 잡지 — 서아가 쓴 글은 고치지 않음)"
+    ],
+    [
+     "art",
+     "mongle"
+    ],
+    [
+     "globaldaily(비공개 — 장부 research/www, 결과도 장부에만)",
+     "석코노미 발행 호 걸린 수"
+    ]
+   ]
+  },
+  "2026-12-29": {
+   "what": [
+    [
+     "금융 앱 실제 화면 사진(1366×1024·세로·폰)으로 글 놓임과 남은 걸린 문장: brief·seoks·regime·seokonomy·guru13f·top100"
+    ],
+    [
+     "같은 일: stock·fund·pb·ta"
+    ],
+    [
+     "같은 일: wealth(비공개)·radar·chart"
+    ]
+   ],
+   "extra": "1주 결과: 날마다 걸린 수, 규칙 수, 많이 나온 실수 5개와 지시문 고친 곳"
+  },
+  "week2_daily": {
+   "what": [
+    [
+     "그날 나온 글(브리프 판·레이더 카드·석코노미)에서 걸린 문장과, 규칙은 못 잡았지만 어색한 문장을 표시. 고치는 것은 쓴 자리"
+    ],
+    [
+     "어제 하루 바뀐 화면 글(git log --since)과 앱 하나 표본 50칸"
+    ]
+   ],
+   "extra": "1/5에는 2주 결과를 석스님께 보고하고 예약을 끈다"
+  }
+ },
+ "notes": {
+  "gyeol": "3.13(12/23) 새 글: js/copy/jeomText.js, js/copy/futureFit.js, js/copy/yearText.js, js/hourWave.js. 다정한 해요체를 지킨다(경제지 말투 아님). 고친 뒤 저장소 맨 위에서 python3 modum/tools/sync_from_gyeol.py 와 python3 tools/stamp.py를 꼭 돌린다(stamp를 빼면 브라우저가 옛 글을 보여 준다).",
+  "bioinfo": "매뉴얼 문장은 data/manuals/*.json과 그것을 만드는 tools/build_*.py·wire*.py·tours*.py 두 곳에 있다. 함께 고친다. 단계 제목을 바꾸면 python3 tools/sync.py.",
+  "ai-manual": "원본은 tools/content/*.py와 guide/. 고친 뒤 tools/build.py(그림 글자는 tools/figs.py)·tools/check.py. guide.json의 장 요약은 usage 각 장 첫 문장과 같은 글이라 함께 고친다."
+ }
+}

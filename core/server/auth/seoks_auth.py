@@ -21,6 +21,9 @@ SITES = os.path.join(STATE, "sites.json")
 PEPPER = os.path.join(STATE, "pepper")
 PWCHECK = os.environ.get("SA_PWCHECK", "http://127.0.0.1:8841")
 LOGOUT = "/__seoks_auth/logout"
+# 금융 사이트는 실적 레이더와 같은 비밀번호(12/24 석스님 "모든 금융 비번을 그걸로 통일") — 해시는 radar/gate.json 한 곳, 확인은 그 서비스에 묻는다
+LINKED = {"research"}
+RADAR = os.environ.get("SA_RADAR", "http://127.0.0.1:8830/radar/login")
 PER_IP, GLOBAL, WINDOW = 5, 30, 60
 MAX_BUSY_IP, MAX_BUSY = 1, 4
 
@@ -71,10 +74,24 @@ def check_token(key, tok, now=None):
     return hmac.compare_digest(mac, parts[3]) and int(parts[1]) > (now or time.time())
 
 
-def password_ok(site, pw):
+def radar_ok(pw, ip):
+    """True/False, 서비스가 답하지 않거나 잠시 막혔으면 None."""
+    req = urllib.request.Request(RADAR, data=json.dumps({"pw": pw}).encode(), headers={"Content-Type": "application/json", "X-Radar-Client-IP": ip})
+    try:
+        with urllib.request.urlopen(req, timeout=8) as r:
+            return bool(json.loads(r.read() or b"{}").get("ok")) or None
+    except urllib.error.HTTPError as e:
+        return False if e.code == 401 else None
+    except Exception:
+        return None
+
+
+def password_ok(site, pw, ip=""):
     """True/False, 확인 블록 장애면 None. 사용자 이름은 묻지 않고 그 사이트의 사용자마다 한 번씩."""
     if not pw or len(pw) > 200:
         return False
+    if site["id"] in LINKED:
+        return radar_ok(pw, ip)
     for user, _h in site["users"][:5]:
         cred = base64.b64encode(f"{user}:{pw}".encode()).decode()
         req = urllib.request.Request(f"{PWCHECK}/{site['id']}", headers={"Authorization": "Basic " + cred})
@@ -218,7 +235,7 @@ class H(http.server.BaseHTTPRequestHandler):
         if not reserve(ip):
             return self.j(429, {"ok": False})
         try:
-            ok = password_ok(site, pw)
+            ok = password_ok(site, pw, ip)
             if ok is False:
                 note_fail(ip)
         finally:

@@ -1,0 +1,14 @@
+{
+ "id": "20261225-scout-gem",
+ "to": "gemini",
+ "title": "새 지표 탐사 20261225 — gem",
+ "model": null,
+ "route": null,
+ "note": null,
+ "kind": "research",
+ "started": "2026-12-25T18:27:13+09:00",
+ "finished": "2026-12-25T18:27:15+09:00",
+ "error": "agy 제미나이 주간 남은 양 12% 아래 → 제미나이 채팅으로 넘김(일감 t-20261225-scout-gem)",
+ "tries": 2,
+ "chat": "t-20261225-scout-gem"
+}

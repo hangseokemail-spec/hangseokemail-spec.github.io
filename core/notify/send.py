@@ -1,11 +1,28 @@
 """텔레그램 한 줄 보내기 중계(서버 작업 notify-relay, 2026-11-30 지휘 본부).
 클라우드 예약은 서버에 들어갈 수 없으니 core/notify/out/<이름>.md 를 올리면, 서버가 seoks-notify(텔레그램 봇,
 /usr/local/bin — 서버 봇 쪽에서 설치)로 그 글을 보낸다. 보낸 결과는 sent.json 에(성공·실패·없음). 키는 쓰지 않는다."""
-import glob, json, os, pwd, re, shutil, subprocess, urllib.parse, urllib.request, datetime as dt
+import glob, json, os, sys, pwd, re, shutil, subprocess, urllib.parse, urllib.request, datetime as dt
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 KST = dt.timezone(dt.timedelta(hours=9))
 SENT = os.path.join(HERE, 'sent.json')
+QUIET_FROM, QUIET_TO = 22, 5     # 밤 10시~새벽 5시(KST)는 급한 것만(12/1 석스님)
+URGENT_MARK = re.compile(r'^[-#>\s]*급함\s*:\s*즉시')
+
+
+def now_kst():
+    return dt.datetime.now(KST)
+
+
+def quiet(now):
+    return now.hour >= QUIET_FROM or now.hour < QUIET_TO
+
+
+def urgency(name, text):
+    """(밤에도 보낼지, 표시 줄을 뺀 본문). 급함 = 첫 세 줄 안의 '급함: 즉시' 줄 또는 행동 알림(파일 이름에 '주문표')."""
+    lines = text.split('\n')
+    keep = [l for i, l in enumerate(lines) if not (i < 3 and URGENT_MARK.match(l))]
+    return (len(keep) < len(lines) or '주문표' in name), '\n'.join(keep).strip()
 
 
 def _mask(t):
@@ -96,13 +113,18 @@ def main():
     if '--check' in sys.argv:
         return check()
     sent = json.load(open(SENT, encoding='utf-8')) if os.path.exists(SENT) else {}
+    held = []
     for p in sorted(glob.glob(os.path.join(HERE, 'out', '*.md'))):
         k = os.path.basename(p)
         if str(sent.get(k, {}).get('result') or '').startswith('ok'):   # 'ok (직접)'도 성공 — 같은 글을 세 번 보내던 것(12/22)
             continue
         if sent.get(k, {}).get('tries', 0) >= 3:
             continue
-        text = open(p, encoding='utf-8').read().strip()[:3800]
+        urgent, text = urgency(k, open(p, encoding='utf-8').read().strip())
+        if quiet(now_kst()) and not urgent:   # 05:00 뒤 회차(jobs.json cron)가 보낸다 — 시도 횟수에 안 넣음
+            held.append(k)
+            continue
+        text = text[:3800]
         res = send(text)
         sent[k] = {'result': res, 'at': dt.datetime.now(KST).isoformat(timespec='seconds'),
                    'tries': sent.get(k, {}).get('tries', 0) + 1}
@@ -110,7 +132,14 @@ def main():
         if not res.startswith('ok') and sent[k]['tries'] >= 3:
             fallback_letter(k, res, text)
     json.dump(sent, open(SENT, 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
+    if held:
+        print('밤이라 05:00 뒤로 미룸', len(held), held[:5])
+    left = [k for k, v in sent.items() if k not in held and not str(v.get('result') or '').startswith('ok') and v.get('tries', 0) < 3]
+    if left:   # 못 보낸 글이 남음 — 실행기가 실패로 보고 다시 돌게(12/22 포트 v2 검증 5)
+        print('못 보낸 글', len(left), left[:5])
+        return 1
+    return 0
 
 
 if __name__ == '__main__':
-    main()
+    sys.exit(main())

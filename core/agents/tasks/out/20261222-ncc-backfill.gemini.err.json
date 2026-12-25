@@ -1,0 +1,13 @@
+{
+ "id": "20261222-ncc-backfill",
+ "to": "gemini",
+ "title": "CLI 바로 부르기 20261222-ncc-backfill",
+ "model": null,
+ "route": "cli",
+ "note": null,
+ "started": "2026-12-23T00:12:55+09:00",
+ "finished": "2026-12-23T00:13:49+09:00",
+ "where": "cli-now",
+ "error": "agy rc=3: Individual quota reached. Please upgrade your subscription to increase your limits. Resets in 104h15m22s.",
+ "tries": 1
+}

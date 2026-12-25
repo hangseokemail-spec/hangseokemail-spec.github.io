@@ -11,6 +11,8 @@ board.json `agents.b-duet.routine`(계정 B 듀엣 루틴 「지휘 편지 확�
   · 12/20 보고길 덧붙임(ai-link): 루틴 번호·토큰이 없거나 4xx(12/12부터 401)면 3시간 정기를 기다리지 않고
     허브 core/b/inbox/ 에 '대신 줍기' 일감 한 장(편지 이름·내용 없이 장 수만) → 같은 signal-watch가 다음 차례에
     B 즉시 루틴(SIG_TOKEN_b, 살아 있음)을 깨운다. B 즉시는 장부를 붙여 새편지를 b-duet 규칙대로 처리. 상태 줄(가져감)로 겹침을 막는다.
+  · 12/23 묵은 편지(전략실 1007-4): b-duet 말고 다른 동료(지메일로 받는 dot·muse·pickle·vooy 등) 편지가 '새편지'인 채
+    답 기록(outbox) 없이 48시간 지나면 장 수만 hq에 한 장. 같은 편지로 두 번 알리지 않는다(state/command_stale.json).
 """
 import datetime as dt, glob, json, os, re
 
@@ -90,10 +92,60 @@ def _handoff(hub, now, n, why, say):
     return True
 
 
+STALE_H = 48
+
+
+def stale(ledger, now):
+    """{동료: [id…]} — 답 기록 없이 48시간 넘게 '새편지'인 편지. 보낸 때는 파일 이름 앞 YYYYMMDD-HHMM."""
+    out = {}
+    for fp in sorted(glob.glob(os.path.join(ledger or '', 'command', '*', 'inbox', '*.md'))):
+        who = fp.split(os.sep)[-3]
+        lid = os.path.basename(fp)[:-3]
+        m = re.match(r'(\d{8}-\d{4})', lid)
+        if who == AGENT or not m or _state_of(fp) != '새편지':
+            continue
+        if os.path.exists(os.path.join(ledger, 'command', who, 'outbox', lid + '.md')):
+            continue
+        try:
+            at = dt.datetime.strptime(m.group(1), '%Y%m%d-%H%M').replace(tzinfo=KST)
+        except ValueError:
+            continue
+        if (now - at).total_seconds() > STALE_H * 3600:
+            out.setdefault(who, []).append(lid)
+    return out
+
+
+def stale_new(ledger, state, now):
+    """아직 안 알린 묵은 편지가 있으면 지금 묵은 것 전부, 없으면 {}."""
+    seen = set(_jload(os.path.join(state, 'command_stale.json'), []) or [])
+    cur = stale(ledger, now)
+    return cur if any(f'{w}/{i}' not in seen for w, v in cur.items() for i in v) else {}
+
+
+def stale_notice(ledger, state, hub, now, dry=False, say=print):
+    cur = stale_new(ledger, state, now)
+    if not cur or not hub:
+        return
+    n = sum(len(v) for v in cur.values())
+    say(f'지휘 우편함: 48시간 넘게 답 없는 동료 편지 {n}장')
+    if dry:
+        return
+    p = os.path.join(hub, 'core', 'signal', 'hq', 'inbox', f'{now:%Y%m%d-%H%M}-지휘우편함-묵은편지.md')
+    os.makedirs(os.path.dirname(p), exist_ok=True)
+    with open(p, 'w', encoding='utf-8') as f:
+        f.write(f'# 답 없는 동료 편지 {n}장\n- 보낸 곳: 서버 signal-watch(지휘 우편함)\n- 받는 곳: hq\n- 급함: 다음 정기\n- 종류: 알림\n'
+                f'- {STALE_H}시간 넘게 \'새편지\'이고 답 기록이 없는 편지: ' + ' · '.join(f'{w} {len(v)}장' for w, v in sorted(cur.items())) + '\n'
+                '- 할 일: 장부 command/<동료>/inbox/에서 아직 필요한 것만 다시 보내고, 때가 지난 것은 상태를 \'끝남\'으로 닫는다. '
+                '내용은 비공개라 여기 적지 않음. 같은 편지로 다시 알리지 않는다.\n')
+    _save(os.path.join(state, 'command_stale.json'), state, sorted(f'{w}/{i}' for w, v in cur.items() for i in v))
+
+
 def todo(ledger, state):
     """idle용: 아직 부르지도 넘기지도 않은 새편지가 있으면 True(토큰이 없어도 B 즉시로 넘기므로)."""
     rid, tname = _cfg(ledger) if ledger else ('', '')
     seen = _jload(_book(state), {}) or {}
+    if ledger and stale_new(ledger, state, dt.datetime.now(KST)):
+        return True
     return any(lid not in seen for _, lid in candidates(ledger))
 
 
@@ -101,6 +153,10 @@ def run(ledger, state, hub, now, fire, dry=False, say=print):
     """signal_watch.run 끝에서 부름. fire(rid, token, text) → (code, body, retry_after)."""
     if not ledger or not os.path.isdir(os.path.join(ledger, 'command')):
         return
+    try:
+        stale_notice(ledger, state, hub, now, dry, say)
+    except Exception as e:   # 알림이 틀려도 깨우기는 그대로
+        say(f'지휘 우편함: 묵은 편지 보기 실패 {type(e).__name__}')
     cands = candidates(ledger)
     if not cands:
         return

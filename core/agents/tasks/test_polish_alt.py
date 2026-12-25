@@ -58,6 +58,11 @@ def main():
         ok(not R.polish_alt_on(r4), '배치표 깨짐 → 끔')
         ok('다시 쓰지 않는다' in g['prompt'] and g['prompt'].startswith('[GPT 검수'), 'GPT 지시: 검수 머리·꼬리')
         ok(len(R.POLISH_NEW) == 4, '이번 실행이 만든 파일 4개만 기록')
+        # ⑤ 배치표 alt에 gpt가 없는 지금(muse → pickle)도 한도 바닥의 윤문은 GPT로 새지 않고 뮤즈로(12/14·12/22)
+        json.dump({'jobs': {'polish': {'alt': 'muse → pickle'}}}, open(R.ROUTING, 'w'))
+        R.agy_gem_low = lambda: True
+        res = R._run_one('gemini', None, dict(req, id='t5-polish'), 60)
+        ok(res.get('chat') and res.get('route') == 'muse(윤문)' and os.path.exists(os.path.join(R.MUSE_REQ, 'm-t5-polish.md')), '윤문: GPT 아닌 뮤즈')
     print('통과', N)
 
 

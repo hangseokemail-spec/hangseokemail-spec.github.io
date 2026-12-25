@@ -260,11 +260,86 @@ def check_slots(hub, state, now, dry=False):
     return out
 
 
+def last_slots(job, now, n=4, days=95):
+    """이 작업의 지난 정시 칸 가운데 최근 n개(새것 먼저). 하루씩 거슬러 올라가 분 단위로 훑지 않는다."""
+    import slot_audit
+    cs, out = [slot_audit.cron_parse(e) for e in job.get('cron') or []], []
+    for k in range(days):
+        d = (now - dt.timedelta(days=k)).replace(hour=0, minute=0, second=0, microsecond=0)
+        ts = {d.replace(hour=h, minute=m) for c in cs for h in c[1] for m in c[0] if slot_audit.match(c, d.replace(hour=h, minute=m))}
+        out += sorted((t for t in ts if t <= now), reverse=True)
+        if len(out) >= n:
+            return out[:n]
+    return out
+
+
+SILENT_MIN_H = 6      # 실패·기록 없음 — 몇 분마다 도는 작업도 이만큼은 조용해야 알림
+SILENT_WAIT_H = 24    # 마지막 결과가 성공(ok·skip)인 작업 — 하루 안쪽은 자리가 차서 밀린 것(12/23 헛경보 21개 중 13개: 아침 창·낮 밀림에 잠깐 못 돈 잦은 작업)
+SILENT_AGAIN_D = 7    # 같은 작업만 남아 있으면 이 날마다 다시
+
+
+def check_silent(hub, state, now, memo):
+    """켜져 있는데 정시 칸 셋이 지나도록(주기의 3배 넘게) 성공이 없는 작업 — 모아서 하루 한 장(12/22 오퍼스 5.6 점검 나).
+    '이미 됨'(skip)은 성공으로 친다. 상태가 아예 없는 새 작업은 watchdog이 처음 본 때부터 센다. memo = 지난번 알린 것(고쳐 씀)."""
+    if not state or not glob.glob(os.path.join(state, 'state-*.json')):
+        return None
+    jobs = {j['name']: j for j in json.load(open(os.path.join(hub, 'core', 'runner', 'jobs.json'), encoding='utf-8'))['jobs']}
+    try:
+        lanes = set(open(os.path.join(state, 'lanes.txt'), encoding='utf-8').read().split())
+    except OSError:
+        lanes = None
+    sts = {}
+    for p in glob.glob(os.path.join(state, 'state-*.json')):
+        try:
+            sts[os.path.basename(p)[6:-5]] = json.load(open(p, encoding='utf-8')).get('jobs') or {}
+        except (OSError, ValueError, AttributeError):
+            continue
+    sys.path.insert(0, os.path.join(HUB0, 'core', 'tools'))
+    first, bad = memo.setdefault('first', {}), []
+    for n, j in jobs.items():
+        if not j.get('enabled', True) or not j.get('cron') or j.get('once') or j.get('where', 'server') == 'cloud':
+            continue
+        seen = _ts(first.setdefault(n, now.isoformat(timespec='seconds')))
+        lane = j.get('lane', 'main')
+        s = sts.get(lane if lanes is None or lane in lanes else 'main', {}).get(n) or {}
+        ok = _ts(s.get('last_ok')) or _ts(s.get('init')) or seen
+        sl = last_slots(j, now)
+        if n == 'watchdog':
+            continue   # 이 검사가 도는 것 자체가 살아 있다는 뜻
+        wait = SILENT_WAIT_H if s.get('last_ok') and s.get('last_status') in ('ok', 'skip') else SILENT_MIN_H
+        if len(sl) == 4 and ok < sl[3] and now - ok > dt.timedelta(hours=wait):
+            bad.append((n, f'{ok:%m-%d %H:%M}' if s.get('last_ok') else '없음', s.get('last_status') or '기록 없음'))
+    names = [b[0] for b in bad]
+    for n in [x for x in first if x not in jobs]:
+        first.pop(n)
+    told = memo.get('names', [])
+    again = memo.get('at', '') <= (now - dt.timedelta(days=SILENT_AGAIN_D)).date().isoformat()
+    tell = bool(set(names) - set(told)) or bool(names and again)
+    if tell:
+        memo.update(names=names, at=now.date().isoformat())
+    else:
+        memo['names'] = [n for n in told if n in names]   # 고쳐진 것은 지움 — 다시 멈추면 새로 알림
+    return {'kind': '오래-성공없음', 'ok': not tell, 'urgent': False,
+            'why': (f'켜져 있는데 정시 칸 셋이 지나도록 성공이 없는 작업 {len(bad)}개: ' + ', '.join(f'{n}(마지막 성공 {t}, 상태 {st})' for n, t, st in bad)) if bad else '이상 없음',
+            'fix': '작업마다 core/ops/runner_log.jsonl의 마지막 실패 메모를 보고 고치거나, 더는 필요 없으면 enabled를 false로. 새로 멈춘 것이 있을 때만(그대로면 7일마다) 온다'}
+
+
+def check_deferred(state, now):
+    """아침 창에서 끊겨 미뤄진 큰 작업 — 실패로 세지 않아 알림이 없던 것(12/22). 작업마다 하루 한 장."""
+    out = {}
+    for r in _log_rows(state, now) if state else []:
+        if r.get('deferred') and str(r.get('start'))[:10] == now.date().isoformat():
+            out[r['job']] = {'kind': f'미룸-{r["job"]}', 'ok': False, 'urgent': False,
+                             'why': f'{r["job"]}이(가) {str(r["start"])[11:16]}에 시작해 {round((r.get("sec") or 0) / 60)}분 만에 아침 창 한도로 끊기고 {str(r.get("retry_at"))[11:16]}로 미뤄짐',
+                             'fix': '되풀이되면 그 작업이 오래 걸리는 까닭을 본다. 그때까지는 앞 회차 자료가 쓰인다'}
+    return list(out.values())
+
+
 def letter(hub, now, r, dry=False):
     box = os.path.join(hub, 'core', 'signal', 'hq', 'inbox')
     os.makedirs(box, exist_ok=True)
     p = os.path.join(box, now.strftime('%Y%m%d-%H%M') + f'-감시-{r["kind"]}.md')
-    body = (f'# 생존 감시 — {r["kind"]} 멈춤 의심\n\n- 보낸 곳: 서버(watchdog)\n- 받는 곳: hq\n- 급함: 즉시\n- 종류: 경보\n'
+    body = (f'# 생존 감시 — {r["kind"]} 멈춤 의심\n\n- 보낸 곳: 서버(watchdog)\n- 받는 곳: hq\n- 급함: {"즉시" if r.get("urgent", True) else "다음 정기"}\n- 종류: 경보\n'
             f'- 본 것: {r["why"]}\n- 할 일: {r.get("fix", "")}\n- 같은 일은 하루 한 장 — 고쳐지면 감시가 조용해진다(core/tools/watchdog.py).\n')
     if not dry:
         open(p, 'w', encoding='utf-8').write(body)
@@ -287,6 +362,14 @@ def run(hub=HUB0, state=None, now=None, dry=False, cards_fn=None, ledger=None):
         res += check_slots(hub, state, now, dry)
     except Exception as e:  # noqa: BLE001 — 칸 점검이 깨져도 앞 감시 편지는 나가게
         res.append({'kind': '안돔', 'ok': None, 'why': f'확인 못 함({type(e).__name__})'})
+    try:
+        memo = json.loads(json.dumps(st.get('_silent') or {}))
+        r = check_silent(hub, state, now, memo)
+        res += ([r] if r else []) + check_deferred(state, now)
+        if r:
+            st['_silent'] = memo
+    except Exception as e:  # noqa: BLE001
+        res.append({'kind': '오래-성공없음', 'ok': None, 'why': f'확인 못 함({type(e).__name__})'})
     sent = []
     for r in res:
         if r['ok'] is False:
@@ -384,6 +467,37 @@ def selftest():
     os.remove(lg)
     json.dump({'jobs': {'b': {'last_start': '2026-12-22T05:49:00+09:00'}}}, open(os.path.join(st3, 'state-quick.json'), 'w'))
     assert check_slots(hub3, st3, t6)[0]['ok'] is True, '도는 중이면 상태로 봄'
+    # 12/22 ⑥ 오래 성공 없음 — 지금 줄의 상태만, 새 이름이 있을 때만, 새 작업은 처음 본 때부터
+    hub4, st4 = tempfile.mkdtemp(), tempfile.mkdtemp()
+    os.makedirs(os.path.join(hub4, 'core', 'runner')); os.makedirs(os.path.join(st4, 'log'))
+    J = lambda n, c, **k: dict({'name': n, 'cron': [c]}, **k)
+    json.dump({'jobs': [J('d', '30 6 * * *'), J('wk', '0 9 * * 1'), J('off', '30 6 * * *', enabled=False), J('new', '30 6 * * *'), J('q', '*/2 * * * *'), J('mv', '30 6 * * *', lane='x')]},
+              open(os.path.join(hub4, 'core', 'runner', 'jobs.json'), 'w'))
+    S = lambda d: {'last_ok': d + 'T06:31:00+09:00', 'last_status': 'fail'}
+    json.dump({'jobs': {'d': S('2026-12-18'), 'wk': S('2026-12-07'), 'off': S('2026-12-01'), 'q': S('2026-12-22'), 'mv': S('2026-12-01')}}, open(os.path.join(st4, 'state-main.json'), 'w'))
+    json.dump({'jobs': {'mv': S('2026-12-22')}}, open(os.path.join(st4, 'state-x.json'), 'w'))
+    t7, memo = dt.datetime(2026, 12, 22, 10, 23, tzinfo=KST), {}
+    r = check_silent(hub4, st4, t7, memo)
+    assert r['ok'] is False and memo['names'] == ['d'], (r, memo)
+    assert check_silent(hub4, st4, t7 + dt.timedelta(hours=1), memo)['ok'] is True, '같은 것은 되풀이 안 함'
+    r = check_silent(hub4, st4, t7 + dt.timedelta(days=5), memo)
+    assert r['ok'] is False and set(memo['names']) == {'d', 'new', 'q', 'mv'}, memo
+    # 12/23 헛경보 — 마지막이 성공이면 하루까지는 밀린 것, 실패면 6시간, watchdog 자신은 안 셈
+    hub5, st5 = tempfile.mkdtemp(), tempfile.mkdtemp()
+    os.makedirs(os.path.join(hub5, 'core', 'runner'))
+    json.dump({'jobs': [J('late', '*/2 * * * *'), J('skp', '*/10 * * * *'), J('bad', '*/2 * * * *'), J('watchdog', '23,53 * * * *')]}, open(os.path.join(hub5, 'core', 'runner', 'jobs.json'), 'w'))
+    S5 = lambda x: {'last_ok': '2026-12-23T04:28:00+09:00', 'last_status': x}
+    json.dump({'jobs': {'late': S5('ok'), 'skp': S5('skip'), 'bad': S5('fail'), 'watchdog': S5('ok')}}, open(os.path.join(st5, 'state-main.json'), 'w'))
+    t8, memo = dt.datetime(2026, 12, 23, 14, 40, tzinfo=KST), {}
+    assert check_silent(hub5, st5, t8, memo)['ok'] is False and memo['names'] == ['bad'], memo
+    check_silent(hub5, st5, t8 + dt.timedelta(hours=15), memo)
+    assert set(memo['names']) == {'bad', 'late', 'skp'}, '하루가 넘으면 진짜 멈춤으로 봄'
+    with open(os.path.join(st4, 'log', '2026-12-22.jsonl'), 'w') as f:
+        f.write(json.dumps({'job': 'd', 'start': '2026-12-22T06:38:00+09:00', 'sec': 1800, 'status': 'fail', 'deferred': True, 'retry_at': '2026-12-22T08:45+09:00'}) + '\n')
+    res, sent = run(hub4, st4, t7, cards_fn=good)
+    txt = [open(p, encoding='utf-8').read() for p in sent if '미룸-d' in p]
+    assert len(txt) == 1 and '08:45로 미뤄짐' in txt[0] and '급함: 다음 정기' in txt[0], sent
+    assert not run(hub4, st4, t7 + dt.timedelta(minutes=30), cards_fn=good)[1], '하루 한 장'
     print('watchdog selftest 통과')
 
 

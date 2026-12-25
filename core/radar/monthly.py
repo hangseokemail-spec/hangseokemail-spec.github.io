@@ -39,6 +39,7 @@ def load_R():
 
 
 sys.path.insert(0, os.path.join(HUB, 'core', 'tools'))
+import motto  # 12/23 석스님 기본 모토(core/future/MOTTO.md)
 import claude_api as CA  # 공용 통로(O-hq-API이관 12/8) — 키 나눔·장부·경보는 거기서
 from numcheck import keep_sourced  # 12/9 수치 자동화 — 모델 글의 숫자 ↔ 입력 카드 대조(코드)
 
@@ -95,7 +96,7 @@ SYS_BRIEF = ('너는 미국 기업 실적 콜을 읽고 한국 개인 투자자(
              '한 줄은 완결된 한국어 문장(한다체), 40~80자. 매수·매도 권유 금지. 주어진 자료 밖의 숫자·사실을 지어내지 않는다. '
              'JSON만: {"lines": ["…", "…", "…"], "tag": "수요↑|공급 부족|마진 압박|위험|혼조 중 하나"}')
 
-SYS_MONTH = ('너는 실적 레이더의 월간 총평을 쓰는 수석 애널리스트다. 독자는 한국 개인 투자자이고 병목 투자(공급이 모자란 곳)와 AI 인프라→AI 활용 흐름을 본다. '
+SYS_MONTH = ('너는 실적 레이더의 월간 총평을 쓰는 수석 애널리스트다. 독자는 한국 개인 투자자이고 병목 투자(공급이 부족한 곳)와 AI 인프라→AI 활용 흐름을 본다. '
              '주어진 회사 카드 요지(숫자·주장·달라진 말·가이던스·경고)만 근거로, 그 달까지 나온 어닝콜 결과를 종합한다. '
              '구체적으로: 어디가 좋은가(회사·마디 이름과 근거), 어디가 문제인가, 어떤 위험이 커지는가, 병목이 어디에 있고 어디로 옮겨 가는가, 다음 달 확인할 것. '
              '항목마다 근거 회사 이름을 붙인다. 지어낸 숫자 금지, 매수·매도 권유 금지, 한다체. '
@@ -103,7 +104,7 @@ SYS_MONTH = ('너는 실적 레이더의 월간 총평을 쓰는 수석 애널�
              '"bottleneck": ["…"], "watch": ["…"]} — 목록마다 3~6개, 각 60~120자.')
 
 
-SYS_WEEK = ('너는 실적 레이더의 주간 총평을 쓰는 수석 애널리스트다. 독자는 한국 개인 투자자이고 병목 투자(공급이 모자란 곳)와 AI 인프라→AI 활용 흐름을 본다. '
+SYS_WEEK = ('너는 실적 레이더의 주간 총평을 쓰는 수석 애널리스트다. 독자는 한국 개인 투자자이고 병목 투자(공급이 부족한 곳)와 AI 인프라→AI 활용 흐름을 본다. '
             '총평은 그 달 1일부터 이번 주까지 나온 어닝콜을 누적해서 본다(달이 바뀌면 처음부터). 주어진 회사 카드 요지만 근거로 쓴다. '
             '"이번 주 새 발표"를 먼저 읽고, 그것이 이달 앞서 나온 발표들과 합쳐 전체 그림을 어떻게 바꾸는지(강해짐·약해짐·새로 생김)를 말한다. '
             '지난주 총평이 주어지면 그 판단에서 이번 주에 바뀐 것을 분명히 적는다. '
@@ -111,6 +112,65 @@ SYS_WEEK = ('너는 실적 레이더의 주간 총평을 쓰는 수석 애널리
             'JSON만: {"title": "한 문장 제목", "summary": "이달 누적 맥락의 총평 3~4문장", "this_week": ["이번 주 발표에서 새로 본 것"], '
             '"changed": ["지난주 판단에서 바뀐 것(첫째 주면 빈 목록)"], "good": ["…"], "bad": ["…"], "risk": ["…"], "bottleneck": ["…"], '
             '"watch": ["다음 주 확인할 것"]} — this_week·changed는 2~4개, 나머지 목록은 3~5개, 각 60~110자.')
+
+
+SYS_ONE = ('너는 신문사 논설위원이다. 아래 주간 총평을 읽고 독자가 이번 주에 기억할 것 하나를 골라 쓴다. 한 사람의 의견이며 여러 의견을 늘어놓지 않는다. '
+           '비즈니스 경제지 사설의 말투(한다체, 단정문)로 쓰고 직역체·비유·줄표를 쓰지 않는다. 총평에 없는 사실·숫자·판단을 넣지 않고 매수·매도를 권하지 않는다. '
+           '그림(chart)은 그 한 문장을 증명하는 것 하나만 고른다. 값은 코드가 회사 실적에서 넣으니 종류와 티커만 적는다: '
+           '{"kind":"fcf","t":[비교할 두 곳]}=분기 잉여현금흐름 다섯 분기, {"kind":"d1x","t":[3~5곳]}=발표 다음 날 주가(S&P500 대비), {"kind":"yoy","t":[3~6곳]}=분기 매출 성장률. title은 그림이 보여 주는 결론을 38자 이내 문장으로. '
+           'title은 그림에 나온 기업만 말하고 업종 전체로 넓히지 않는다. d1x는 S&P500과의 차이이므로 주가가 내렸다고 쓰지 않고 시장에 뒤졌다고 쓴다. 이익률은 매출총이익률인지 영업이익률인지 적고, 주가가 움직인 이유를 사실처럼 단정하지 않는다. '
+           'JSON만: {"line":"완결된 한 문장, 40자 안팎","lead":"왜 그렇게 보는지 110~140자","counter":"반대 근거 60~110자",'
+           '"three":[{"k":"강해진 것","n":"대표 숫자와 단위(예 146%)","u":"무엇의 값인지 20자 이내","s":"45자 이내 한 문장"},{"k":"약해진 것","n":"","u":"","s":""},{"k":"다음 주 확인할 것","n":"","u":"","s":""}],"chart":{"kind":"","t":[],"title":""}}')
+
+
+def one_chart(c, frm, through):
+    """주간 총평의 그림 — 모델은 종류와 티커만 고르고 값은 기업 화면(radar/v3)에서 코드가 넣는다. 자료가 모자라면 None(화면이 매출 성장률로 대신)."""
+    c = c or {}
+    ts = [str(x) for x in c.get('t') or []]
+    page = lambda p: open(os.path.join(HUB, 'radar', 'v3', p), encoding='utf-8').read()
+    if c.get('kind') == 'fcf':
+        out = []
+        for t in ts[:2]:
+            try:
+                Q = json.loads(re.search(r'^const D=(.*);$', page(f'c/{t}.html'), re.M)[1])
+            except (OSError, TypeError, ValueError):
+                return None
+            q = (Q.get('Q') or [])[-5:]
+            if Q.get('U') != '억 달러' or len(q) < 5 or any(x.get('fcf') is None or not x.get('end') for x in q):
+                return None   # 단위가 다른 돈을 한 눈금에 놓지 않는다
+            out.append({'t': t, 'q': [{'e': x['end'][:7], 'v': x['fcf']} for x in q]})
+        return {'title': c.get('title') or '분기 잉여현금흐름', 'sub': '분기 잉여현금흐름, 억 달러. 날짜는 분기 마감 연월', 'unit': '억 달러', 'series': out,
+                'src': '각 사 분기 실적(기업 화면과 같은 값)'} if len(out) == 2 else None
+    if c.get('kind') not in ('d1x', 'yoy'):
+        return None
+    F = json.loads(re.search(r'^const F=(.*);$', page('index.html'), re.M)[1])
+    it = [{'t': r['t'], 'v': r[c['kind']]} for r in F['rows'] if r['t'] in ts and r.get(c['kind']) is not None and frm <= (r.get('call_date') or '') <= through]
+    if len(it) < 3:
+        return None
+    sub, u = ('발표 다음 날 주가, S&P500 등락률과의 차이', '%p') if c['kind'] == 'd1x' else ('분기 매출 성장률, 1년 전 대비', '%')
+    return {'title': c.get('title') or sub, 'sub': sub, 'unit': u, 'items': sorted(it, key=lambda x: -x['v']), 'src': '기업 화면과 같은 값'}
+
+
+def make_one(j, user):
+    """기억할 한 문장·짧은 사설·반대 근거·세 칸·그림(12/23 석스님 "핵심 메세지가 확 오지 않아"). 원문에 없는 숫자가 있으면 쓰지 않는다. 실패해도 총평은 그대로 나간다."""
+    src = json.dumps({k: j.get(k) for k in ('title', 'summary', 'this_week', 'changed', 'good', 'bad', 'risk', 'bottleneck', 'watch')}, ensure_ascii=False)
+    ok = lambda x: bool(x) and not keep_sourced([x], src + user)[1]
+    try:
+        o = jfrom(ask(tier('judge'), SYS_ONE, src, 4000))
+        T = [x for x in o.get('three') or [] if x.get('k') and ok(x.get('s')) and (not x.get('n') or ok(x['n'])) and (not x.get('u') or ok(x['u']))]
+        if not ok(o.get('line')) or not ok(o.get('lead')) or len(T) < 3:
+            print('  주간 한 문장: 근거 없는 숫자나 빈 글 — 뺌')
+            return None
+        out = {'line': o['line'], 'lead': o['lead'], 'three': T[:3]}
+        if ok(o.get('counter')):
+            out['counter'] = o['counter']
+        c = one_chart(o.get('chart'), j['month'] + '-01', j['through'])
+        if c and ok(c['title']):
+            out['chart'] = c
+        return out
+    except Exception as e:  # noqa: BLE001
+        print('  주간 한 문장 실패:', type(e).__name__, str(e)[:120])
+        return None
 
 
 def week_span(friday):
@@ -136,7 +196,7 @@ def do_week(R, friday, final=False):
     month = m0.strftime('%Y-%m')
     end = friday + dt.timedelta(days=1)   # 금요일 장 뒤 발표까지(한국 토요일 아침)
     C = R.get('companies') or {}
-    allm = [c for c in C.values() if c.get('status') == 'reported' and c.get('call_date') and m0.isoformat() <= c['call_date'][:10] < end.isoformat()]
+    allm = [c for c in C.values() if not c.get('scout') and c.get('status') == 'reported' and c.get('call_date') and m0.isoformat() <= c['call_date'][:10] < end.isoformat()]
     new = [c for c in allm if c['call_date'][:10] >= start.isoformat()]
     if not allm:
         print(f'week {friday}: 이달 발표 없음 — 건너뜀')
@@ -147,9 +207,9 @@ def do_week(R, friday, final=False):
                        '이번 주 새 발표': [dict(card_digest(c, short=False), 마디=chain_of(c)) for c in new],
                        '이달 앞서 나온 발표': [dict(card_digest(c, short=True), 마디=chain_of(c)) for c in allm if c not in new],
                        '지난주 총평': {k: prev.get(k) for k in ('title', 'summary', 'good', 'bad', 'risk', 'bottleneck')} if prev else None}, ensure_ascii=False)
-    j = jfrom(ask(tier('judge'), SYS_WEEK, user, 12000))
+    j = jfrom(ask(tier('judge'), motto.guide('radar').strip() + '\n\n' + SYS_WEEK, user, 12000))
     if not j.get('title'):
-        j = jfrom(ask(tier('judge'), SYS_WEEK + ' 목록마다 3개, 각 80자 이내로 짧게.', user, 12000))
+        j = jfrom(ask(tier('judge'), motto.guide('radar').strip() + '\n\n' + SYS_WEEK + ' 목록마다 3개, 각 80자 이내로 짧게.', user, 12000))
     if not j.get('title'):
         raise RuntimeError('주간 총평 형식이 틀림')
     for k in ('this_week', 'changed', 'good', 'bad', 'risk', 'bottleneck', 'watch'):
@@ -161,6 +221,9 @@ def do_week(R, friday, final=False):
     j.update({'month': month, 'week': no, 'label': f"{m0.month}월 {wk} 주" + (' · 월 마감' if final else ''), 'from': start.isoformat(), 'to': friday.isoformat(),
               'n_calls': len(allm), 'n_new': len(new), 'new': [c['ticker'] for c in new], 'final': final,
               'through': max(c['call_date'][:10] for c in allm), 'model': tier('judge'), 'made_at': now().isoformat(timespec='seconds')})
+    one = make_one(j, user)
+    if one:
+        j['one'] = one
     doc['weeks'] = [w for w in doc['weeks'] if not (w.get('month') == month and w.get('week') == no)] + [j]
     doc['weeks'].sort(key=lambda w: w['to'], reverse=True)
     doc['weeks'] = doc['weeks'][:30]
@@ -236,13 +299,13 @@ def do_month(R, month):
             pass
     C = R.get('companies') or {}
     end = (dt.date.fromisoformat(month + '-01') + dt.timedelta(days=32)).replace(day=1)
-    rep = [c for c in C.values() if c.get('status') == 'reported' and c.get('call_date') and c['call_date'] < end.isoformat()]
+    rep = [c for c in C.values() if not c.get('scout') and c.get('status') == 'reported' and c.get('call_date') and c['call_date'] < end.isoformat()]
     rep.sort(key=lambda c: (c.get('chain') or '', c.get('node') or '', c.get('mcap_rank') or 999))
     user = json.dumps({'기준 달': month, '회사 수': len(rep), '회사 카드': [dict(card_digest(c, short=True), 마디=chain_of(c)) for c in rep]}, ensure_ascii=False)
-    j = jfrom(ask(tier('judge'), SYS_MONTH, user, 12000))
+    j = jfrom(ask(tier('judge'), motto.guide('radar').strip() + '\n\n' + SYS_MONTH, user, 12000))
     if not j.get('title'):
         # 12/8 20:35 첫 실행이 4000토큰에서 잘려 형식이 깨짐 — 한도를 늘리고, 그래도 깨지면 짧게 한 번 더
-        j = jfrom(ask(tier('judge'), SYS_MONTH + ' 목록마다 3~4개, 각 80자 이내로 짧게.', user, 12000))
+        j = jfrom(ask(tier('judge'), motto.guide('radar').strip() + '\n\n' + SYS_MONTH + ' 목록마다 3~4개, 각 80자 이내로 짧게.', user, 12000))
     if not j.get('title'):
         raise RuntimeError('총평 형식이 틀림')
     for k in ('good', 'bad', 'risk', 'bottleneck', 'watch'):  # 12/9 수치 자동화 — 카드 요지에 없는 숫자를 쓴 항목은 뺀다

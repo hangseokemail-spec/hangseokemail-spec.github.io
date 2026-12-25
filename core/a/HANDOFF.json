@@ -1,30 +1,28 @@
 {
-  "about": "A 한도(core/a/LIMIT.json) 동안 B 일감으로 넘길 A 몫 — 2026-12-14 수신기 판정(B 편지 20261214-1341 채택 1). 시각은 A 예약이 원래 도는 KST. days 0=월…6=일(칸이 없으면 매일, 빈 []면 안 함). 할 일 글의 <날짜>는 YYYYMMDD, <날짜-iso>는 YYYY-MM-DD로 바뀜. 일감은 core/b/inbox/<날짜>-<HHMM>-A한도-<id>.md 하루 한 장(있거나 done·hold에 있으면 다시 안 씀). A 예약 자체는 고치지 않는다. · 12/14 20:30 A인계 ④-1: 브리프 A 회차(05:40·06:57·08:05, 화~토)·Vooy 보내기·받기·주문서 실행기·지휘 결과 줍기(4시간마다) 더함 — 석스님 PC가 필요한 RISE·Paper X는 넘기지 않음. \"at\"은 목록 가능. · 12/20 석스님 \"계정 a의 연산이 다 떨어지면 자연스럽게 계정 b가 이어받을 수 있게 … 매주 토,일, 월\" — 켜진 A 예약 47개와 맞춰 봄: vooy-take에 요일(화~토), digest에 18:50 저녁 회차·요일(월~토) 더함, 빠졌던 A 예약 21개(주간 회의·석코노미 ⑤⑥·실적 레이더 두 회차·Picker·현황판·신선도·지메일·토큰 조사·Nova 등) 더함. 새로 더한 몫의 할 일은 비공개 장부 seoks-ledger command/a-routines/<KEY>.md(원본 A 예약 지시문 사본)를 따른다. 넘기지 않는 것: 석스님 PC가 필요한 RISE·SMIC·첫 기준판(컴퓨터 묶임), A 아티팩트를 고치는 위젯 「글로벌 리서치 3장」, 서버가 부르는 신호 수신기(대신 주문서 실행기 몫이 hq 우편함을 하루 두 번 처리), 한 번짜리 세션 깨우기(빅테크 실적·의회 감시·뇌 로직 동결 점검·추천 포트 한 달 점검). · 12/21 A 복귀 점검(석스님): 대행 중 빠졌던 「표지 그림실」(매일 20:46·화~토 05:46 안전망) 더함 — 옛 A 예약이 사라져 12/21 다시 만듦(trig_01LxQFrgeDomq8bTfkxBvft4), 할 일은 COVER_STUDIO.md 3절을 따른다. · 12/21 20:40 금융 프로젝트(계정 A 스레드 방식, 석스님 \"너 혼자 다 하다가 사용량 제한 걸려서 아무것도 못하는 상태가 벌어지면 절대 안되\"): 금융 전담 스레드의 아침 점검 여섯 몫 fin-brain·fin-etf·fin-brief·fin-flow·fin-cards·fin-fresh 더함 — 할 일은 seoks-ledger command/a-routines/fin-*.md, A 스레드가 먼저 했으면(core/b/results/<날짜>/금융-*-A.md) 닫음.",
+  "about": "A 한도(core/a/LIMIT.json) 동안 B 일감으로 넘길 A 몫 — 2026-12-14 수신기 판정(B 편지 20261214-1341 채택 1). 시각은 A 예약이 원래 도는 KST. days 0=월…6=일(칸이 없으면 매일, 빈 []면 안 함). 할 일 글의 <날짜>는 YYYYMMDD, <날짜-iso>는 YYYY-MM-DD로 바뀜. 일감은 core/b/inbox/<날짜>-<HHMM>-A한도-<id>.md 하루 한 장(있거나 done·hold에 있으면 다시 안 씀). A 예약 자체는 고치지 않는다. · 12/14 20:30 A인계 ④-1: 브리프 A 회차(05:40·06:57·08:05, 화~토)·Vooy 보내기·받기·주문서 실행기·지휘 결과 줍기(4시간마다) 더함 — 석스님 PC가 필요한 RISE·Paper X는 넘기지 않음. \"at\"은 목록 가능. · 12/20 석스님 \"계정 a의 연산이 다 떨어지면 자연스럽게 계정 b가 이어받을 수 있게 … 매주 토,일, 월\" — 켜진 A 예약 47개와 맞춰 봄: vooy-take에 요일(화~토), digest에 18:50 저녁 회차·요일(월~토) 더함, 빠졌던 A 예약 21개(주간 회의·석코노미 ⑤⑥·실적 레이더 두 회차·Picker·현황판·신선도·지메일·토큰 조사·Nova 등) 더함. 새로 더한 몫의 할 일은 비공개 장부 seoks-ledger command/a-routines/<KEY>.md(원본 A 예약 지시문 사본)를 따른다. 넘기지 않는 것: 석스님 PC가 필요한 RISE·SMIC·첫 기준판(컴퓨터 묶임), A 아티팩트를 고치는 위젯 「글로벌 리서치 3장」, 서버가 부르는 신호 수신기(대신 주문서 실행기 몫이 hq 우편함을 하루 두 번 처리), 한 번짜리 세션 깨우기(빅테크 실적·의회 감시·뇌 로직 동결 점검·추천 포트 한 달 점검). · 12/21 A 복귀 점검(석스님): 대행 중 빠졌던 「표지 그림실」(매일 20:46·화~토 05:46 안전망) 더함 — 옛 A 예약이 사라져 12/21 다시 만듦(trig_01LxQFrgeDomq8bTfkxBvft4), 할 일은 COVER_STUDIO.md 3절을 따른다. · 12/21 20:40 금융 프로젝트(계정 A 스레드 방식, 석스님 \"너 혼자 다 하다가 사용량 제한 걸려서 아무것도 못하는 상태가 벌어지면 절대 안되\"): 금융 전담 스레드의 아침 점검 여섯 몫 fin-brain·fin-etf·fin-brief·fin-flow·fin-cards·fin-fresh 더함 — 할 일은 seoks-ledger command/a-routines/fin-*.md, A 스레드가 먼저 했으면(core/b/results/<날짜>/금융-*-A.md) 닫음. · 12/24 duet-check 몫은 없앰 — duet-share에 \"if\": \"duet_down\"을 달아 서버 코드가 듀엣 A 멈춤(듀엣 맥박 없음·오래됨 + A 맥박 끊김)일 때만 일감을 쓴다(헛걸음 B 회차 하루 6번 → 0). · 12/24 석스님 \"지금 연산을 b와 잘 나눠서 쓰도록.. 무거운거 혼자 다하지 말고\": share_from이 있는 네 몫(실적 레이더 두 회차, 하루 1장 글로벌 리서치, 자료 창구 점검)은 A 한도와 상관없이 늘 B가 한다. 그 A 예약은 꺼 둔다. · 12/24 23:06 석스님 \"계정a 보다 계정b 연산력을 좀 더 많이 쓰자.. 연산력 제한 걸리지 않게 관리하면서 써\": 그록 받기, 저녁 소화(digest-pm으로 나눔), 카드 일감 보내기, 지휘 결과 줍기(두 시간마다), 주문서 실행기, Picker 주간 검토, 일요일 성장 정리도 12/25부터 share_from. share_from 몫은 유료 API로 넘어가지 않는다(실행: B만). 12/25: B가 읽는 지시문은 장부 command/a-routines/<이름>.md 사본만(B는 A 예약을 못 읽음). A 예약을 고치거나 끄면 사본 본문도 고치고 `python3 core/a/copy_check.py synced --ledger <장부> <이름> <원본 updated_at>`와 `copy_check.py stamp --hub . <trig_id> <updated_at> <on|off> \"<cron>\"`를 남긴다. 서버 a-copy-check(매일 23:25·넘김표 바뀔 때)가 어긋나면 hq 편지.",
   "jobs": [
     {
       "id": "grok",
-      "name": "그록 받기·평가",
-      "at": "04:35",
+      "name": "그록 평가·다음 지시",
+      "at": "09:20",
       "model": "judge",
-      "result": "각 원래 자리(news-data·core/grok) + 요약 core/b/results/<날짜>/A한도-grok.md",
+      "result": "core/grok/ORDERS.md·score.jsonl + 요약 core/b/results/<날짜>/A한도-grok.md",
       "todo": [
-        "core/grok/README.md·ORDERS.md를 읽고 그 순서대로 오늘 본판을 찾는다. 서버 grok-main-pull이 이미 합쳤으면(inbox/done·score.jsonl `evaluated: false`) 합치기는 건너뛰고 평가 글만 ORDERS.md '지난 회차 평가'에 쓴다.",
-        "네 자리 어디에도 없으면 hq 편지로 '그록 앱 실행이 안 남았음'(대안 함께)."
-      ]
+        "합치기·옮기기는 서버 grok-main-pull이 새벽에 끝낸다. 본판은 core/grok/inbox/done/<날짜-iso>.json. 거기 없고 inbox에 있으면 `python3 core/grok/pull_main.py run --nd <news-data 사본>`으로 합친다. 둘 다 없으면 드라이브 `AI/Seoks App/그록수집/`과 지메일(README '길')을 보고, 없으면 hq 편지로 '그록 앱 실행이 안 남았음'(대안 함께).",
+        "core/grok/README.md(12/15 절)와 ORDERS.md를 읽고 본판을 평가한다. ORDERS.md 세 곳을 모두 고친다: ① '★ 다음 회차 꼭 할 것' 칸을 새로 쓰고 판 시각을 지금으로 ② '지난 회차 평가' 맨 위에 한 줄 ③ core/grok/score.jsonl의 오늘 줄에 평가 칸을 채우고 `evaluated: true`. 앞날에 `evaluated: false`가 남아 있으면 그 줄도 같이.",
+        "그록은 다음 날 04:00에 이 파일을 읽는다. 이 회차 안에서 끝내고 올린다(기다리거나 내일로 미루지 않음)."
+      ],
+      "share_from": "2026-12-25T00:00+09:00"
     },
     {
       "id": "digest",
       "name": "석스 브리프 ① 소화(am)",
-      "at": [
-        "04:50",
-        "18:50"
-      ],
+      "at": "04:50",
       "model": "judge",
       "result": "core/brief/RUN-digest.md가 정한 자리 + 요약 core/b/results/<날짜>/A한도-digest.md",
       "todo": [
         "먼저 `python3 core/brief/tools/today.py --slot digest` — none이면 '할 일 없음'으로 닫는다.",
-        "am이면 `claim.py take brief-digest-<date>-am`(<date>는 RUN-digest.md·today.py가 쓰는 꼴 그대로)을 먼저 걸고 core/brief/RUN-digest.md 1절 그대로. 마감(05:38)이 지났으면 그래도 하고 결과 편지에 늦음을 적는다.",
-        "18:50 저녁 회차면 slot pm으로 같은 절차(RUN-digest.md). 원본 지시문 사본은 seoks-ledger command/a-routines/digest.md."
+        "am이면 `claim.py take brief-digest-<date>-am`(<date>는 RUN-digest.md·today.py가 쓰는 꼴 그대로)을 먼저 걸고 core/brief/RUN-digest.md 1절 그대로. 마감(05:38)이 지났으면 그래도 하고 결과 편지에 늦음을 적는다."
       ],
       "days": [
         0,
@@ -36,6 +34,26 @@
       ]
     },
     {
+      "id": "digest-pm",
+      "name": "석스 브리프 ① 소화(pm)",
+      "at": "18:50",
+      "model": "judge",
+      "result": "core/brief/RUN-digest.md가 정한 자리 + 요약 core/b/results/<날짜>/A한도-digest-pm.md",
+      "todo": [
+        "먼저 `python3 core/brief/tools/today.py --slot digest` — none이면 '할 일 없음'으로 닫는다.",
+        "core/brief/RUN-digest.md 2절(pm) 그대로. 선점은 `claim.py take brief-digest-<date>-pm`(<date>는 today.py가 주는 꼴). 원본 지시문 사본은 seoks-ledger command/a-routines/digest.md."
+      ],
+      "days": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5
+      ],
+      "share_from": "2026-12-25T00:00+09:00"
+    },
+    {
       "id": "research",
       "name": "하루 1장 글로벌 리서치",
       "at": "05:47",
@@ -43,8 +61,10 @@
       "result": "seoks-ledger research/www/sheets/<날짜>.html + 요약 core/b/results/<날짜>/A한도-research.md('오늘의 1장' 한 줄)",
       "todo": [
         "먼저 오늘 장(<날짜>)이 이미 있는지 본다 — 있으면 건너뜀.",
-        "절차는 계정 A 예약 「하루 1장 글로벌 리서치」와 같다 — 12/14 대행 지시 seoks-ledger command/b-duet/inbox/20261214-0820-b-duet-글로벌리서치-1214.md를 날짜만 바꿔 따른다(장부는 add_repo push로). 마감 12:00 KST."
-      ]
+        "절차는 비공개 장부 seoks-ledger command/a-routines/research.md를 처음부터 끝까지 읽고 따른다(12/14 대행 지시는 옛 판이라 쓰지 않는다. 장부는 add_repo push로). 마감 12:00 KST.",
+        "그 문서 맨 위의 기본 모토 줄대로, 주제를 고르고 '그래서 무엇을 보나'를 쓰기 전에 core/future/MOTTO.md를 읽는다."
+      ],
+      "share_from": "2026-12-24T18:00+09:00"
     },
     {
       "id": "brief-front",
@@ -102,18 +122,19 @@
     },
     {
       "id": "vooy-send",
-      "name": "Vooy 리포트 카드 일감 보내기",
+      "name": "리포트 카드 일감 보내기(피클·dot·뮤즈)",
       "at": "17:41",
       "model": "work",
       "result": "드라이브 일감 + 요약 core/b/results/<날짜>/A한도-vooy-send.md",
       "todo": [
-        "계정 A 예약 「Vooy 리포트 카드 일감 보내기」(trig_014EVVUEU3zrzFWQRwvbWdMY, core/orders/handover.json vooy_cards) 지시와 같게 — 피클 리포트 1차 카드를 Vooy 일감으로(드라이브 일감 + 깨움 메일). 오늘 이미 보냈으면 건너뜀.",
+        "seoks-ledger(add_repo push)를 붙여 command/a-routines/card-send.md 의 지시문을 그대로 따른다(사본 머리 'B가 읽는 법'대로 — 작업실 who는 cb). 원본 A 예약은 B가 읽을 수 없으니 사본만 본다(12/25 대조에서 고침). 12/17 석스님 결정으로 Vooy는 빠졌고 일감은 피클·dot·뮤즈 셋에게 [카드일감]으로 나눈다. 오늘 이미 보냈으면 건너뜀.",
         "드라이브·지메일 연결이 없으면 '연결 없음'으로 닫고 hq 편지."
-      ]
+      ],
+      "share_from": "2026-12-25T00:00+09:00"
     },
     {
       "id": "vooy-take",
-      "name": "Vooy 리포트 카드 받기",
+      "name": "리포트 카드 받기·검증",
       "at": [
         "18:43",
         "20:43"
@@ -121,7 +142,7 @@
       "model": "work",
       "result": "리서치카드 시트 + 요약 core/b/results/<날짜>/A한도-vooy-take-<시각>.md",
       "todo": [
-        "계정 A 예약 「Vooy 리포트 카드 받기」(trig_01KotVEhCDoMrmxFRT23pYCQ) 지시와 같게 — Vooy 결과를 숫자 검증 뒤 리서치카드 시트로. 이미 받았으면 건너뜀(20:43은 18:43에 못 받은 몫만)."
+        "seoks-ledger(add_repo push)를 붙여 command/a-routines/card-take.md 의 지시문을 그대로 따른다(사본 머리 'B가 읽는 법'대로 — 작업실 who는 cb). 원본 A 예약은 B가 읽을 수 없으니 사본만 본다(12/25 대조에서 고침). 이미 받았으면 건너뜀(20:43은 18:43에 못 받은 몫만)."
       ],
       "days": [
         1,
@@ -129,7 +150,8 @@
         3,
         4,
         5
-      ]
+      ],
+      "share_from": "2026-12-25T11:40+09:00"
     },
     {
       "id": "order-exec",
@@ -141,25 +163,31 @@
       "model": "judge",
       "result": "주문서가 정한 자리 + 요약 core/b/results/<날짜>/A한도-order-exec-<시각>.md",
       "todo": [
-        "계정 A 예약 「주문서 실행기·우편함」(trig_01P11CDU8MKN8HUG4bZ9azLb)과 같게 — core/orders/의 '실행: A 실행기' 미처리 주문과 hq 우편함 처리. 석스님 PC가 필요한 일(RISE·Paper X)은 하지 않고 hq 편지로 남긴다.",
-        "판단이 필요한 주문은 결과에 '제 안: A'로 적고 전략실 판정을 기다리지 않는다(CHANNEL 3-1)."
-      ]
+        "seoks-ledger(add_repo push)를 붙여 command/a-routines/order-exec.md 의 지시문을 그대로 따른다(사본 머리 'B가 읽는 법'대로 — 작업실 who는 cb). 원본 A 예약은 B가 읽을 수 없으니 사본만 본다(12/25 대조에서 고침). core/orders/의 '실행: A 실행기' 미처리 주문과 hq 우편함 처리. 석스님 PC가 필요한 일(RISE·Paper X)은 하지 않고 hq 편지로 남긴다.",
+        "판단이 필요한 주문은 결과에 '제 안: A'로 적고 전략실 판정을 기다리지 않는다(CHANNEL 3-1).",
+        "석스님만 할 수 있는 일이나 막힌 일이 나오면 휴대폰 알림 대신 core/notify/out/에 텔레그램 한 장(공개해도 되는 말만). 계정 A 예약을 고쳐야 하는 주문은 하지 않고 hq 편지(급함: 즉시)로."
+      ],
+      "share_from": "2026-12-25T00:00+09:00"
     },
     {
       "id": "command-pickup",
       "name": "지휘 결과 줍기",
       "at": [
         "09:37",
+        "11:37",
         "13:37",
-        "17:37",
-        "21:37"
+        "15:37",
+        "17:17",
+        "19:37",
+        "21:57"
       ],
       "model": "work",
       "result": "seoks-ledger command/outbox/ + 요약 core/b/results/<날짜>/A한도-command-pickup-<시각>.md",
       "todo": [
-        "계정 A 예약 「지휘 결과 줍기」(trig_01AkR98HZjKHNBAFb11G7rmz)와 같게 — seoks-ledger(add_repo push)의 `command/tools/pickup.py`로 지메일 [지휘:<이름>] 답을 outbox/로. 4시간마다 한 번이라 그 사이 몫을 한꺼번에.",
+        "seoks-ledger(add_repo push)를 붙여 command/a-routines/command-pickup.md 의 지시문을 그대로 따른다(사본 머리 'B가 읽는 법'대로 — 작업실 who는 cb). 원본 A 예약은 B가 읽을 수 없으니 사본만 본다(12/25 대조에서 고침). `command/tools/pickup.py`로 지메일 [지휘:<이름>] 답을 outbox/로. 두 시간마다 한 번이라 그 사이 몫을 한꺼번에.",
         "지메일 연결이 없으면 '연결 없음'으로 닫는다. 내용은 허브로 옮기지 않는다."
-      ]
+      ],
+      "share_from": "2026-12-25T00:00+09:00"
     },
     {
       "id": "crit-weekly-1",
@@ -174,7 +202,8 @@
       ],
       "days": [
         5
-      ]
+      ],
+      "share_from": "2026-12-25T11:40+09:00"
     },
     {
       "id": "tipranks-weekly",
@@ -205,22 +234,25 @@
       "days": [
         2,
         5
-      ]
+      ],
+      "share_from": "2026-12-24T18:00+09:00"
     },
     {
       "id": "seokonomy-6",
       "name": "석코노미 ⑥ 일요 반론 반영·다듬기",
-      "at": "05:00",
+      "at": "03:47",
       "model": "top",
       "result": "원본 지시문이 정한 자리 + 요약 core/b/results/<날짜>/A한도-seokonomy-6.md",
       "todo": [
         "원본 A 예약이 이미 해냈는지 먼저 본다 — 원본 지시문이 정한 결과 자리에 오늘(<날짜-iso>) 몫이 있으면 '처리: A가 이미 함'으로 닫는다.",
         "seoks-ledger(add_repo push)를 붙여 command/a-routines/seokonomy-6.md 의 지시문을 그대로 따른다. 작업실 한 줄 who는 cb, 지시문의 '계정 A'는 '계정 B(A 대행)'로 읽는다.",
-        "A 예약을 고치거나 끄라는 단계(update_trigger·send_later 등), 석스님 PC·계정 A 아티팩트가 필요한 단계는 하지 않고 결과에 '전략실 몫: <무엇>'으로 적는다. 드라이브·지메일·시트 연결이 없으면 그 단계만 '연결 없음'으로 닫고 hq 편지."
+        "A 예약을 고치거나 끄라는 단계(update_trigger·send_later 등), 석스님 PC·계정 A 아티팩트가 필요한 단계는 하지 않고 결과에 '전략실 몫: <무엇>'으로 적는다. 드라이브·지메일·시트 연결이 없으면 그 단계만 '연결 없음'으로 닫고 hq 편지.",
+        "늘 B가 하는 몫이다(12/25). 05:00이 아니라 받는 대로 시작해 06:20까지 main에 마지막 푸시를 한다. 어닝콜 숫자 변경 확인(earn-<토>.json)은 서버가 04:50에 쓰므로 그 뒤에 본다. main에 못 올리면 바로 hq 편지에 가지와 PR 번호를 적는다. 06:31 점검은 A가 하고, 통과본이 없으면 1차 판으로 낸다."
       ],
       "days": [
         6
-      ]
+      ],
+      "share_from": "2026-12-25T14:00+09:00"
     },
     {
       "id": "seokonomy-5",
@@ -265,7 +297,8 @@
       ],
       "days": [
         6
-      ]
+      ],
+      "share_from": "2026-12-25T11:40+09:00"
     },
     {
       "id": "hyunhwang-weights",
@@ -280,7 +313,8 @@
       ],
       "days": [
         6
-      ]
+      ],
+      "share_from": "2026-12-25T11:40+09:00"
     },
     {
       "id": "picker-weekly",
@@ -295,7 +329,8 @@
       ],
       "days": [
         6
-      ]
+      ],
+      "share_from": "2026-12-25T00:00+09:00"
     },
     {
       "id": "sunday-growth",
@@ -310,7 +345,8 @@
       ],
       "days": [
         6
-      ]
+      ],
+      "share_from": "2026-12-25T00:00+09:00"
     },
     {
       "id": "gmail-daily",
@@ -321,8 +357,10 @@
       "todo": [
         "원본 A 예약이 이미 해냈는지 먼저 본다 — 원본 지시문이 정한 결과 자리에 오늘(<날짜-iso>) 몫이 있으면 '처리: A가 이미 함'으로 닫는다.",
         "seoks-ledger(add_repo push)를 붙여 command/a-routines/gmail-daily.md 의 지시문을 그대로 따른다. 작업실 한 줄 who는 cb, 지시문의 '계정 A'는 '계정 B(A 대행)'로 읽는다.",
-        "A 예약을 고치거나 끄라는 단계(update_trigger·send_later 등), 석스님 PC·계정 A 아티팩트가 필요한 단계는 하지 않고 결과에 '전략실 몫: <무엇>'으로 적는다. 드라이브·지메일·시트 연결이 없으면 그 단계만 '연결 없음'으로 닫고 hq 편지."
-      ]
+        "A 예약을 고치거나 끄라는 단계(update_trigger·send_later 등), 석스님 PC·계정 A 아티팩트가 필요한 단계는 하지 않고 결과에 '전략실 몫: <무엇>'으로 적는다. 드라이브·지메일·시트 연결이 없으면 그 단계만 '연결 없음'으로 닫고 hq 편지.",
+        "늘 B가 하는 몫이다(12/25). 급한 메일은 휴대폰 알림 대신 core/notify/out/에 텔레그램 한 장으로 알린다(보낸 이와 내용은 쓰지 않고 \"급한 메일이 있으니 지메일을 봐 주세요\"만)."
+      ],
+      "share_from": "2026-12-25T14:00+09:00"
     },
     {
       "id": "radar-all",
@@ -342,7 +380,8 @@
         3,
         4,
         5
-      ]
+      ],
+      "share_from": "2026-12-24T10:00+09:00"
     },
     {
       "id": "radar-top50",
@@ -362,7 +401,8 @@
         3,
         4,
         5
-      ]
+      ],
+      "share_from": "2026-12-24T18:00+09:00"
     },
     {
       "id": "picker-sector",
@@ -381,7 +421,8 @@
         3,
         4,
         5
-      ]
+      ],
+      "share_from": "2026-12-25T14:00+09:00"
     },
     {
       "id": "hyunhwang-comment",
@@ -424,13 +465,18 @@
     {
       "id": "newmodel",
       "name": "새 모델 — 금융 판단 체계 구조 점검",
-      "at": "10:23",
+      "at": "11:13",
       "model": "judge",
       "result": "원본 지시문이 정한 자리 + 요약 core/b/results/<날짜>/A한도-newmodel.md",
       "todo": [
         "원본 A 예약이 이미 해냈는지 먼저 본다 — 원본 지시문이 정한 결과 자리에 오늘(<날짜-iso>) 몫이 있으면 '처리: A가 이미 함'으로 닫는다.",
         "seoks-ledger(add_repo push)를 붙여 command/a-routines/newmodel.md 의 지시문을 그대로 따른다. 작업실 한 줄 who는 cb, 지시문의 '계정 A'는 '계정 B(A 대행)'로 읽는다.",
         "A 예약을 고치거나 끄라는 단계(update_trigger·send_later 등), 석스님 PC·계정 A 아티팩트가 필요한 단계는 하지 않고 결과에 '전략실 몫: <무엇>'으로 적는다. 드라이브·지메일·시트 연결이 없으면 그 단계만 '연결 없음'으로 닫고 hq 편지."
+      ],
+      "share_from": "2026-12-25T11:40+09:00",
+      "days": [
+        0,
+        3
       ]
     },
     {
@@ -446,7 +492,8 @@
       ],
       "days": [
         3
-      ]
+      ],
+      "share_from": "2026-12-25T14:00+09:00"
     },
     {
       "id": "nova-plan",
@@ -461,7 +508,8 @@
       ],
       "days": [
         3
-      ]
+      ],
+      "share_from": "2026-12-25T14:00+09:00"
     },
     {
       "id": "nova-make",
@@ -472,11 +520,14 @@
       "todo": [
         "원본 A 예약이 이미 해냈는지 먼저 본다 — 원본 지시문이 정한 결과 자리에 오늘(<날짜-iso>) 몫이 있으면 '처리: A가 이미 함'으로 닫는다.",
         "seoks-ledger(add_repo push)를 붙여 command/a-routines/nova-make.md 의 지시문을 그대로 따른다. 작업실 한 줄 who는 cb, 지시문의 '계정 A'는 '계정 B(A 대행)'로 읽는다.",
-        "A 예약을 고치거나 끄라는 단계(update_trigger·send_later 등), 석스님 PC·계정 A 아티팩트가 필요한 단계는 하지 않고 결과에 '전략실 몫: <무엇>'으로 적는다. 드라이브·지메일·시트 연결이 없으면 그 단계만 '연결 없음'으로 닫고 hq 편지."
+        "A 예약을 고치거나 끄라는 단계(update_trigger·send_later 등), 석스님 PC·계정 A 아티팩트가 필요한 단계는 하지 않고 결과에 '전략실 몫: <무엇>'으로 적는다. 드라이브·지메일·시트 연결이 없으면 그 단계만 '연결 없음'으로 닫고 hq 편지.",
+        "[2026-12-25 회차만 — 이 줄이 원본 지시문과 다른 일감 줄보다 먼저] main이 아니라 nova 저장소 가지 claude/project-thread-23p5go(PR 4)의 최신 것에서 시작한다. 먼저 그 가지의 `편집실/issues/2026-12-25/인계_금요일제작.md`를 끝까지 읽고 그대로 따른다. 그림, 만화, 웹툰 공방은 끝났으니 다시 만들지 않는다. 남은 것은 기사 원고(18:30), 조립과 시험(19:30)이다. 폴더 issues/2026-12-25가 이미 있는 것은 준비분이지 'A가 이미 함'이 아니다. main에는 올리지도 합치지도 않는다(석스님이 시안을 먼저 보신다). 19:30까지 그 가지에 push하고, 권한이 없으면 그 가지에서 새 가지를 따 초안 PR로 낸다. 시작할 때와 넘길 때 허브 core/signal/kids/inbox/<YYYYMMDD-HHMM>-nova-제7호.md 한 장에 상태, 가지나 PR 번호, 남은 것을 적는다. 가지를 읽지 못하면 그 자리에서 멈추고 바로 같은 자리에 알린다(아이 앱 개발팀이 이어받는다).",
+        "[그 밖의 금요일] 밤 22:00에 공개된다. nova 저장소 main에 21:00까지 올린다. main에 못 올리면 초안 PR을 내고 바로 hq 편지(급함: 즉시, 허브 main에)로 PR 번호를 알린다."
       ],
       "days": [
         4
-      ]
+      ],
+      "share_from": "2026-12-25T11:40+09:00"
     },
     {
       "id": "nova-finish",
@@ -494,24 +545,8 @@
       ]
     },
     {
-      "id": "duet-check",
-      "name": "듀엣 A 살아 있는지 보고, 멈췄으면 듀엣 B로 넘기기",
-      "at": [
-        "08:03",
-        "14:03",
-        "20:03"
-      ],
-      "model": "work",
-      "result": "seoks-ledger command/b-duet/inbox/ 편지(넘길 때만) + 요약 core/b/results/<날짜>/A한도-duet-check-<시각>.md",
-      "todo": [
-        "허브 core/a/duet_pulse.json의 at을 본다. 7시간 안이면 '듀엣 A 살아 있음 — 넘김 없음'으로 닫는다(파일이 없어도 닫음).",
-        "7시간 넘게 오래됐으면 듀엣 A도 멈춘 것이다. 12/20부터 b-duet 몫은 계정 B 프로젝트 「계정 A 업무 이어받기」로 넘어갔으므로 b-duet 편지는 쓰지 않는다 — 같은 날 'A한도-duet-share' 일감이 듀엣 A 몫을 처리한다. 결과에 '듀엣 A 멈춤 — duet-share가 맡음' 한 줄.",
-        "편지에 보유 종목·비중·키는 쓰지 않는다."
-      ]
-    },
-    {
       "id": "duet-share",
-      "name": "듀엣 A 몫 대행(3시간 회차) — 듀엣 A가 멈췄을 때만",
+      "name": "듀엣 A 몫 대행(3시간 회차) — 서버가 듀엣 A 멈춤으로 볼 때만",
       "at": [
         "08:37",
         "11:37",
@@ -523,10 +558,11 @@
       "model": "work",
       "result": "seoks-ledger command/b-duet/outbox/20261220-0947-b-duet-A한도-듀엣몫.md 에 회차 한 줄 + 요약 core/b/results/<날짜>/A한도-duet-share-<시각>.md",
       "todo": [
-        "허브 core/a/duet_pulse.json의 at을 본다. 6시간 안이면 '듀엣 A 살아 있음 — 지켜보기만'으로 닫는다. 파일이 없으면 seoks-ledger command/b-duet/outbox/·허브 커밋 기록에서 듀엣 A의 최근 6시간 흔적(커밋·결과 파일)을 보고, 있으면 같은 말로 닫는다.",
+        "이 일감은 서버가 듀엣 A 멈춤으로 판정했을 때만 온다(a_handoff.duet_down — 듀엣 맥박 core/a/duet_pulse.json이 없거나 7시간 넘었고, 계정 A 맥박 core/a/pulse.json도 끊김 기준보다 오래됨. 듀엣 A는 계정 A 사용량을 같이 씀). 혹시 최근 1시간 안에 듀엣 A 흔적(허브·seoks-ledger 커밋에 듀엣 A 이름)이 보이면 '듀엣 A 살아 있음 — 지켜보기만'으로 닫는다.",
         "멈췄으면 seoks-ledger(add_repo push)를 붙여 command/a-routines/DUET.md 9줄 중 지난 회차 뒤에 원래 돌았어야 할 몫만 한 번에 처리한다(결과는 원래 자리). 석스님께 알려야 할 것(막힘·석스님 손)만 허브 core/signal/hq/inbox/ 즉시 편지로. 지메일은 지우지 않는다.",
         "seoks-ledger command/b-duet/outbox/20261220-0947-b-duet-A한도-듀엣몫.md 에 '<시각> 듀엣 A <살아 있음|멈춤> · 처리한 몫 · 막힌 것과 대안' 한 줄을 더한다. 월 20:00이 지나면 하지 않는다."
-      ]
+      ],
+      "if": "duet_down"
     },
     {
       "id": "cover-studio",
@@ -536,7 +572,7 @@
       "result": "core/assets/cover_requests/done/ + 요약 core/b/results/<날짜>/A한도-cover-studio.md",
       "todo": [
         "먼저 core/assets/cover_requests/*.json 중 done/에 없는 대기 요청이 있는지 본다 — 없으면 '할 일 없음'으로 닫는다(힉스필드 잔액도 부르지 않음).",
-        "있으면 core/assets/COVER_STUDIO.md 3절 그대로 '그림실의 즉시 손'으로 그린다(신호 수신기와 같은 자격 — 1절): 요청마다 `python3 core/tools/claim.py take cover-<요청 파일 이름> --by \"B 실행기(그림실 대행)\"`, 시작·끝 잔액, ledger.jsonl에 by 'B 대행', done/ 옮기고 release. 2027-01-03까지는 힉스필드 상한 풂, 1/4부터는 GPT·제미나이 이미지(1절).",
+        "있으면 core/assets/COVER_STUDIO.md 3절 그대로 '그림실의 즉시 손'으로 그린다(신호 수신기와 같은 자격 — 1절): 요청마다 `python3 core/tools/claim.py take cover-<요청 파일 이름> --by \"B 실행기(그림실 대행)\"`, 시작·끝 잔액, ledger.jsonl에 by 'B 대행', done/ 옮기고 release. 힉스필드는 남은 크레딧 안에서 쓴다(12/25 석스님, 1절).",
         "기다리지 않는다 — 한 번만 보고 끝(대기 루프 금지). 계정 B에 힉스필드 연결이 없으면 그리지 말고 결과에 '연결 없음' + hq 편지(급함: 즉시, 요청 파일 이름·need_by)."
       ]
     },
@@ -548,7 +584,7 @@
       "result": "core/assets/cover_requests/done/ + 요약 core/b/results/<날짜>/A한도-cover-studio-am.md",
       "todo": [
         "먼저 core/assets/cover_requests/*.json 중 done/에 없는 대기 요청이 있는지 본다 — 없으면 '할 일 없음'으로 닫는다(힉스필드 잔액도 부르지 않음).",
-        "있으면 core/assets/COVER_STUDIO.md 3절 그대로 '그림실의 즉시 손'으로 그린다(신호 수신기와 같은 자격 — 1절): 요청마다 `python3 core/tools/claim.py take cover-<요청 파일 이름> --by \"B 실행기(그림실 대행)\"`, 시작·끝 잔액, ledger.jsonl에 by 'B 대행', done/ 옮기고 release. 2027-01-03까지는 힉스필드 상한 풂, 1/4부터는 GPT·제미나이 이미지(1절).",
+        "있으면 core/assets/COVER_STUDIO.md 3절 그대로 '그림실의 즉시 손'으로 그린다(신호 수신기와 같은 자격 — 1절): 요청마다 `python3 core/tools/claim.py take cover-<요청 파일 이름> --by \"B 실행기(그림실 대행)\"`, 시작·끝 잔액, ledger.jsonl에 by 'B 대행', done/ 옮기고 release. 힉스필드는 남은 크레딧 안에서 쓴다(12/25 석스님, 1절).",
         "기다리지 않는다 — 한 번만 보고 끝(대기 루프 금지). 계정 B에 힉스필드 연결이 없으면 그리지 말고 결과에 '연결 없음' + hq 편지(급함: 즉시, 요청 파일 이름·need_by)."
       ]
     },
@@ -659,6 +695,22 @@
         3,
         4,
         5
+      ]
+    },
+    {
+      "id": "fin-find",
+      "name": "금융: 새 판단 기준 물음 보내기·거두기",
+      "at": "11:40",
+      "model": "work",
+      "result": "요약 core/b/results/<날짜>/A한도-fin-find.md",
+      "todo": [
+        "계정 A가 오늘 이미 했는지 먼저 본다 — core/b/results/<날짜>/금융-find-A.md 가 있으면 '처리: A가 이미 함'으로 닫는다.",
+        "core/evo/find/README.md 5절(메일로 묻는 AI)을 그대로 따른다. 작업실 한 줄 who는 cb.",
+        "지메일 연결이 없으면 웹 검색으로 직접 찾은 후보를 core/evo/find/in/claude2-<날짜>.json 으로 낸다. 그대로 비워 두지 않는다."
+      ],
+      "days": [
+        5,
+        6
       ]
     }
   ]

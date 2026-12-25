@@ -1,0 +1,68 @@
+{
+ "cands": [
+  {
+   "track": "stock",
+   "name": "업종 바람 받기",
+   "expr": "corr(rel(c,spy),rel(xlk,spy),120)*ret(rel(xlk,spy),120)+corr(rel(c,spy),rel(xlf,spy),120)*ret(rel(xlf,spy),120)+corr(rel(c,spy),rel(xle,spy),120)*ret(rel(xle,spy),120)+corr(rel(c,spy),rel(xlv,spy),120)*ret(rel(xlv,spy),120)+corr(rel(c,spy),rel(xlp,spy),120)*ret(rel(xlp,spy),120)",
+   "parts": "업종 다섯의 시장 대비 120일 오름세 × 그 회사가 그 업종과 함께 움직인 정도(120일 상관)",
+   "why": "한 업종에 도는 힘은 함께 움직이는 회사로 천천히 번진다. 회사 자신의 오름세가 아니라 그 회사가 받는 업종의 힘만 재서, 앞서 떨어진 '시장빼고 꾸준한 힘'과 겹치지 않는다.",
+   "source": "직접 만듦. 착안: Ehsani & Linnainmaa, Factor Momentum and the Momentum Factor (NBER w25551) https://www.nber.org/papers/w25551.pdf"
+  },
+  {
+   "track": "stock",
+   "name": "해마다 같은 달",
+   "expr": "last(c,231)/last(c,251)+last(c,483)/last(c,503)+last(c,735)/last(c,755)",
+   "parts": "앞으로 20거래일에 해당하는 달의 1·2·3년 전 수익 셋의 합",
+   "why": "실적철, 계절 수요, 기관의 정해진 매매처럼 해마다 같은 때 되풀이되는 힘이 있으면 같은 달에 강했던 회사가 다시 강하다. 날 수는 한 해 252거래일에서 바로 나온 값이다.",
+   "source": "Heston & Sadka, Seasonality in the Cross-Section of Stock Returns (JFE 2008) https://econpapers.repec.org/RePEc:eee:jfinec:v:87:y:2008:i:2:p:418-445 ; Keloharju, Linnainmaa & Nyberg, Return Seasonalities https://www.nber.org/papers/w20815.pdf"
+  },
+  {
+   "track": "move",
+   "name": "실적 발표 시계",
+   "expr": "max(max(max(last(v,58),last(v,59)),max(last(v,60),last(v,61))),last(v,62))/ma(v,120)",
+   "parts": "한 분기(63거래일) 전 발표가 있었을 닷새의 최대 거래량 ÷ 120일 평균 거래량",
+   "why": "실적은 약 63거래일마다 나오고 그날 거래가 몰린다. 58~62일 전에 거래가 터졌다면 앞으로 닷새 안에 다음 발표가 올 가능성이 크다. 최근 출렁임을 보는 기존 재료와 달리 다가올 일정을 짐작한다.",
+   "source": "직접 만듦. 착안: Frazzini & Lamont, The Earnings Announcement Premium and Trading Volume (NBER w13090) https://www.nber.org/papers/w13090"
+  },
+  {
+   "track": "move",
+   "name": "시장 열기 전달",
+   "expr": "corr(c,spy,60)*(sd(spy,5)/sd(spy,60)-1)",
+   "parts": "시장과 함께 움직인 정도(60일 상관) × 시장의 최근 5일 출렁임이 60일보다 커진 정도",
+   "why": "시장이 갑자기 출렁이면 시장을 따라가는 회사가, 시장이 잠잠하면 따로 노는 회사가 평소보다 크게 움직인다. 시장 상태에 따라 고르는 쪽이 저절로 바뀐다.",
+   "source": "직접 만듦(시장 갈래의 출렁임을 움직임 갈래의 조건으로 섞음)"
+  },
+  {
+   "track": "market",
+   "name": "겁값의 크기",
+   "expr": "last(vix,0)/(100*sqrt(252)*sd(spy,20))",
+   "parts": "VIX(앞으로의 출렁임에 매긴 값) ÷ 지난 20일 실제 출렁임(연율)",
+   "why": "투자자가 실제 출렁임보다 보험료를 비싸게 낼 때 주식을 든 사람이 받는 보상도 크다. VIX 높이만 본 '공포 지수 순위'에서 실제 출렁임 몫을 덜어 냈다. 열흘짜리 짧은 기간의 근거는 약하고, 표본 밖에서 실패했다는 재검증도 있다.",
+   "source": "Bollerslev, Tauchen & Zhou, Expected Stock Returns and Variance Risk Premia (RFS 2009) https://papers.ssrn.com/abstract=948309 (차이 대신 비율로 바꿈) ; 반대 결과: github.com/kahtongtan/variance-risk-premium (README에 MIT, 읽기만 함)"
+  },
+  {
+   "track": "market",
+   "name": "업종 함께 움직임",
+   "expr": "(corr(xlk,xlp,60)+corr(xlf,xlv,60)+corr(xle,xly,60))/3",
+   "parts": "성격이 다른 업종 세 쌍의 60일 상관 평균",
+   "why": "성격이 다른 업종까지 한꺼번에 움직이면 나눠 담아도 줄지 않는 시장 전체의 위험이 커진 것이고, 그 위험을 지는 대가로 뒤 수익이 높아진다. 앞서 떨어진 채권·업종 상대 수익 신호와 다른 정보를 본다.",
+   "source": "Pollet & Wilson, Average Correlation and Stock Market Returns (JFE 2010) https://econpapers.repec.org/RePEc:eee:jfinec:v:96:y:2010:i:3:p:364-380 (개별 주식 대신 업종 ETF 세 쌍으로 줄임)"
+  },
+  {
+   "track": "regime",
+   "name": "덜 부풀었던 하락",
+   "expr": "-(hi(c,250)/lo(c,750)-1)",
+   "parts": "지난 1년 최고가가 지난 3년 최저가보다 얼마나 높았나에 음의 부호",
+   "why": "빠지기 전에 크게 부풀었던 시장은 되돌릴 거품이 남아 첫 반등이 꺾이기 쉽고, 덜 올랐던 시장의 하락은 일찍 끝난다. 이미 쓰는 지표는 하락 뒤만 보고 그 앞에 얼마나 올랐는지는 보지 않는다.",
+   "source": "직접 만듦. 착안: Greenwood, Shleifer & You, Bubbles for Fama (JFE 2019) https://www.nber.org/system/files/working_papers/w23191/w23191.pdf (업종 연구를 나라 지수로 옮김)"
+  },
+  {
+   "track": "regime",
+   "name": "높아진 바닥",
+   "expr": "lo(c,5)/lo(c,20)-1",
+   "parts": "최근 5일 최저가 ÷ 최근 20일 최저가",
+   "why": "저점을 찍은 뒤 다시 눌려도 앞 저점보다 높은 데서 사는 사람이 나오면 파는 힘이 줄었다는 뜻이다. 하루 크게 오른 날보다 눌림에서 버틴 높이를 본다.",
+   "source": "직접 만듦. 차트에서 흔히 쓰는 '높아진 저점'을 식으로 옮김"
+  }
+ ]
+}

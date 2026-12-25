@@ -6,6 +6,21 @@
 <title>석코노미</title>
 <meta name="description" content="일요일 07:00 한 번. 한 주 · 깊이 · 겹쳐 읽기 · 세 산업 · 길목 · 공부.">
 <meta name="theme-color" content="#edf1f2">
+<script>
+/* 가장 새 호에 새 글(issues/n3/<토>.json)이 있으면 새 화면 new/로 보낸다. 지난 호를 고르거나 ?old면 이 화면에 머문다 */
+(() => {
+  const ISS = '../core/seokonomy/issues/', el = document.documentElement, show = () => el.style.visibility = '';
+  const day = () => (location.hash.split('/')[1] || ''), old = /^\?old\b/.test(location.search);
+  let newest = null;
+  const move = () => { if (newest && (day() ? day() === newest : !old)) { location.replace('new/'); return true; } };
+  addEventListener('hashchange', move);
+  if (!day() && !old) { el.style.visibility = 'hidden'; setTimeout(show, 2500); }
+  fetch(ISS + 'index.json', {cache: 'no-cache'}).then(r => r.json()).then(x => {
+    const d = x.issues.map(i => i.date).sort().pop();
+    return fetch(ISS + 'n3/' + d + '.json', {method: 'HEAD', cache: 'no-cache'}).then(r => { if (r.ok && /json/.test(r.headers.get('content-type') || '')) newest = d; });
+  }).catch(() => {}).then(() => { if (!move()) show(); });
+})();
+</script>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%237A1426'/%3E%3Ctext x='32' y='44' text-anchor='middle' font-family='Georgia,serif' font-weight='900' font-size='34' fill='%23f3ead4'%3ES%3C/text%3E%3C/svg%3E">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -175,7 +190,12 @@ article.v3w{grid-template-columns:minmax(0,350px) minmax(0,1fr)}
 .v3-intro .v3-more{margin-top:8px}
 .v3-fill{overflow:hidden}
 .v3-fill .v3-fps{flex:0 1 auto;min-height:0;overflow:hidden;position:relative}
-.v3-fps.fade{-webkit-mask-image:linear-gradient(to bottom,#000 calc(100% - 3.2em),transparent);mask-image:linear-gradient(to bottom,#000 calc(100% - 3.2em),transparent)}
+/* 한 주 단 맞춤 단계(v3.js fitCols) */
+.v3w.week .v3c[data-k="1"] :is(.v3-side .v3-list li,.v3-box p,.v3-w p){font-size:15.2px;line-height:1.62;margin-bottom:8px}.v3w.week .v3c[data-k="1"] .v3-tbl :is(td,th){padding-top:4px;padding-bottom:4px;font-size:14.5px}.v3w.week .v3c[data-k="1"] :is(.v3-box,.v3-watch,.v3-head+*){margin-top:18px}.v3w.week .v3c[data-k="1"] .v3-box{padding:12px 18px}
+.v3w.week .v3c[data-k="2"] :is(.v3-side .v3-list li,.v3-box p,.v3-w p){font-size:14.8px;line-height:1.58;margin-bottom:7px}.v3w.week .v3c[data-k="2"] .v3-tbl :is(td,th){padding-top:3.5px;padding-bottom:3.5px;font-size:14.5px}.v3w.week .v3c[data-k="2"] :is(.v3-box,.v3-watch,.v3-head+*){margin-top:16px}.v3w.week .v3c[data-k="2"] .v3-box{padding:11px 18px}
+.v3w.week .v3c[data-k="3"] :is(.v3-side .v3-list li,.v3-box p,.v3-w p){font-size:14.5px;line-height:1.54;margin-bottom:6px}.v3w.week .v3c[data-k="3"] .v3-tbl :is(td,th){padding-top:3px;padding-bottom:3px;font-size:14.5px}.v3w.week .v3c[data-k="3"] :is(.v3-box,.v3-watch,.v3-head+*){margin-top:14px}.v3w.week .v3c[data-k="3"] .v3-box{padding:10px 18px}
+.v3w.week .v3c[data-k="4"] :is(.v3-side .v3-list li,.v3-box p,.v3-w p){font-size:14.2px;line-height:1.5;margin-bottom:5px}.v3w.week .v3c[data-k="4"] .v3-tbl :is(td,th){padding-top:2px;padding-bottom:2px;font-size:14.2px}.v3w.week .v3c[data-k="4"] :is(.v3-box,.v3-watch,.v3-head+*){margin-top:12px}.v3w.week .v3c[data-k="4"] .v3-box{padding:9px 18px}
+.v3w.week .v3c[data-k="5"] :is(.v3-side .v3-list li,.v3-box p,.v3-w p){font-size:14px;line-height:1.46;margin-bottom:4px}.v3w.week .v3c[data-k="5"] .v3-tbl :is(td,th){padding-top:1.5px;padding-bottom:1.5px;font-size:14px}.v3w.week .v3c[data-k="5"] :is(.v3-box,.v3-watch,.v3-head+*){margin-top:10px}.v3w.week .v3c[data-k="5"] .v3-box{padding:8px 18px}
 .v3-fps>*{position:relative}
 .v3-fill .v3-fp{font-size:var(--v3cf,16px);line-height:1.72;margin:0 0 10px;color:var(--ink2)}
 .v3-col.v3-fill>.v3-more{margin-top:4px}
@@ -225,6 +245,8 @@ ol.v3-refs a{color:var(--ink);text-decoration:underline;text-decoration-color:va
     <button class="tab" role="tab" data-v="study" aria-selected="false">공부</button>
   </nav>
 </header>
+<!-- 이전·가판대 단추 — 공용 home.js 머리줄 모드, 지우지 마세요 -->
+<script src="/home.js?v=1222a" data-head=".back"></script>
 <main>
 <section class="view on" id="v-week" role="tabpanel"></section>
 </main>
@@ -232,9 +254,9 @@ ol.v3-refs a{color:var(--ink);text-decoration:underline;text-decoration-color:va
 <p class="sk-ver" style="margin:40px 0 24px;text-align:center;font-size:12px;color:var(--mute)">v3.1</p>
 <!-- 글자 맞춤(양쪽 정렬 + 줄마다 글자 사이 고르게) — 공용 core/ui/textfit.js, 지우지 마세요 -->
 <script src="/core/ui/textfit.js?v=6" data-all data-skip="#pop,nav.tabs,#v3pw,ol.v3-refs,.v3-react,.v3-wli,.v3-chip,.v3-more,.v3-cn,h1.v3-title,.v3-side h3,.v3-tbl,.v3-th,.v3-wh,.v3-flow b,.sk-ver" defer></script>
-<script src="../brief/lib.js?v=13"></script>
-<script src="v3.js?v=21"></script>
-<script src="weekly.js?v=18"></script>
+<script src="../brief/lib.js?v=16"></script>
+<script src="v3.js?v=26"></script>
+<script src="weekly.js?v=21"></script>
 <!-- 떠 있는 가판대 단추는 12/13 석스님 지시로 뺌 — 머리줄 ‹ 가판대가 늘 있음 -->
 </body>
 </html>

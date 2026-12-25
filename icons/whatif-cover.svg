@@ -1,7 +1,0 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 400" role="img" aria-label="만약에 표지. 충격이 왔을 때 흔들리는 폭을 나타낸 막대">
-<rect width="300" height="400" fill="#f1f2ed"/>
-<text x="150" y="150" text-anchor="middle" font-family="'Noto Serif KR',serif" font-weight="900" font-size="70" fill="#10130f">만약에</text>
-<path d="M232 206v128" stroke="#10130f" stroke-width="3" stroke-linecap="round"/>
-<g fill="#c9daf8"><rect x="30" y="212" width="178" height="24" rx="12"/><rect x="84" y="258" width="136" height="24" rx="12"/><rect x="148" y="304" width="112" height="24" rx="12"/></g>
-<g fill="#1f5fd0"><rect x="112" y="206" width="9" height="36" rx="4.5"/><rect x="148" y="252" width="9" height="36" rx="4.5"/><rect x="200" y="298" width="9" height="36" rx="4.5"/></g>
-</svg>

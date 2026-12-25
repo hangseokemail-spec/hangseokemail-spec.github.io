@@ -59,18 +59,18 @@ export function renderGoalCards(box, goal, hooks) {
    <div class="goal-cond">
     <section class="gcard gscale" aria-labelledby="gsTitle">
       <div class="gtitle-row"><span class="gstep">1</span><h2 class="gtitle" id="gsTitle">목표 금액 정하기 <small>돈의 가치 저울</small></h2><button class="help" type="button" id="gsHelp" aria-label="저울 설명">?</button>
-        <div class="seg gs-view" role="group" aria-label="보는 방법"><button type="button" data-view="scale" aria-pressed="${goal.view !== 'num'}">저울로 보기</button><button type="button" data-view="num" aria-pressed="${goal.view === 'num'}">숫자로 넣기</button></div></div>
+        <div class="seg gs-view" role="group" aria-label="보는 방법"><button type="button" data-view="scale" aria-pressed="${goal.view !== 'num'}">저울로 보기</button><button type="button" data-view="num" aria-pressed="${goal.view === 'num'}">숫자로 입력</button></div></div>
       <p class="gsub">물가가 오르면 같은 돈으로 살 수 있는 게 줄어요. 한쪽에 금액을 넣으면 다른 쪽이 같은 가치로 맞춰져요.</p>
       <div class="gs-wrap">
         <div class="gs-stage" ${goal.view === 'num' ? 'hidden' : ''}>
           ${SCALE_SVG}
           <label class="gs-plate l"><span class="gs-lb">현재 가치 <span class="gs-kr" data-kr="today"></span></span><span class="gs-in"><input class="gs-amt" data-amt="today" inputmode="numeric" aria-label="현재 가치"><i>원</i></span></label>
-          <label class="gs-plate r"><span class="gs-flag" aria-hidden="true">${FLAG}목표</span><span class="gs-lb"><span data-then-lb></span> <span class="gs-kr" data-kr="then"></span></span><span class="gs-in"><input class="gs-amt" data-amt="then" inputmode="numeric" aria-label="그때 통장 숫자"><i>원</i></span></label>
+          <label class="gs-plate r"><span class="gs-flag" aria-hidden="true">${FLAG}목표</span><span class="gs-lb"><span data-then-lb></span> <span class="gs-kr" data-kr="then"></span></span><span class="gs-in"><input class="gs-amt" data-amt="then" inputmode="numeric" aria-label="그때 통장 금액"><i>원</i></span></label>
         </div>
         <div class="gs-num" ${goal.view === 'num' ? '' : 'hidden'}>
           <label class="field"><span class="gs-lb">현재 가치 <span class="gs-kr" data-kr="today"></span></span><span class="input-unit"><input class="input num" data-amt="today" inputmode="numeric" aria-label="현재 가치"><span>원</span></span></label>
           <span class="gs-num-eq" aria-hidden="true">=</span>
-          <label class="field gs-num-then"><span class="gs-lb"><span data-then-lb></span> <span class="gs-kr" data-kr="then"></span></span><span class="input-unit"><input class="input num" data-amt="then" inputmode="numeric" aria-label="그때 통장 숫자"><span>원</span></span></label>
+          <label class="field gs-num-then"><span class="gs-lb"><span data-then-lb></span> <span class="gs-kr" data-kr="then"></span></span><span class="input-unit"><input class="input num" data-amt="then" inputmode="numeric" aria-label="그때 통장 금액"><span>원</span></span></label>
         </div>
         <div class="gs-stand-in">
           <label class="field"><span class="gs-lb">기간</span><span class="input-unit"><input class="input num" id="gsYears" inputmode="numeric" value="${S.years}" aria-label="기간(년)"><span>년</span></span></label>
@@ -91,7 +91,7 @@ export function renderGoalCards(box, goal, hooks) {
         <div class="gc-targetnote" id="gcTargetNote"></div>
       </div>
       <div class="gc-params" id="gcParams"></div>
-      <p class="gc-cap">수익률 한 가지 · 매달 같은 금액 · 월말에 넣는다고 보고 계산해요.</p>
+      <p class="gc-cap">수익률은 일정하고 매달 같은 금액을 월말에 넣는다고 가정해 계산해요.</p>
     </section>
    </div>
     <section class="gcard ganswer" aria-labelledby="gaTitle">
@@ -121,7 +121,7 @@ export function renderGoalCards(box, goal, hooks) {
     $$('[data-amt]', box).forEach((x) => { if (document.activeElement !== x) x.value = won(p[x.dataset.amt]); });
     // 괄호 속 한글 읽기: 지금 넣는 쪽은 정확히, 계산된 쪽은 두 단위로
     $$('[data-kr]', box).forEach((x) => { const k = x.dataset.kr; const v = p[k]; x.textContent = v > 0 ? `(${krRead(v, 'KRW', S.last === k)})` : ''; });
-    $$('[data-then-lb]', box).forEach((x) => { x.textContent = `${yrsLb(y)} 통장 숫자`; });
+    $$('[data-then-lb]', box).forEach((x) => { x.textContent = `${yrsLb(y)} 통장 금액`; });
     plR.classList.toggle('is-goal', C.link === 'scale');
     let t;
     if (!y) t = '같은 해라 금액도 같아요.';
@@ -132,9 +132,9 @@ export function renderGoalCards(box, goal, hooks) {
     // 목표 상자: 목표는 늘 '그때 통장 숫자'
     const G = $('#gsGoal', box);
     if (C.link === 'scale') {
-      G.innerHTML = `<div class="gs-goalbox">${FLAG}<div><b>목표 = ${esc(yrsLb(y))} 통장에 찍힐 ${esc(fmtKRW(p.then))}</b><small>현재 가치 ${esc(fmtKRW(p.today))}을 그대로 지키려면 물가가 오른 만큼 통장 숫자도 커야 해요. 그래서 목표는 오른쪽 접시의 금액으로 잡아요.</small></div><span class="gs-goalarrow" aria-hidden="true">2번에 들어감 →</span></div>`;
+      G.innerHTML = `<div class="gs-goalbox">${FLAG}<div><b>목표 = ${esc(yrsLb(y))} 통장에 찍힐 ${esc(fmtKRW(p.then))}</b><small>현재 가치 ${esc(fmtKRW(p.today))}을 그대로 지키려면 물가가 오른 만큼 통장 금액도 커야 해요. 그래서 목표는 오른쪽 접시의 금액으로 잡아요.</small></div><span class="gs-goalarrow" aria-hidden="true">2번에 들어감 →</span></div>`;
     } else {
-      G.innerHTML = `<div class="gs-goalbox off"><div><b>지금 목표는 직접 넣은 ${esc(fmtKRW(+C.target || 0))}이에요</b><small>저울 금액과 연결이 풀려 있어요.</small></div><button class="btn primary" type="button" id="gsUse">${esc(yrsLb(y))} 통장 숫자 ${esc(fmtKRW(p.then))}을 목표로 ▶</button></div>`;
+      G.innerHTML = `<div class="gs-goalbox off"><div><b>지금 목표는 직접 넣은 ${esc(fmtKRW(+C.target || 0))}이에요</b><small>저울 금액과 연결이 풀려 있어요.</small></div><button class="btn primary" type="button" id="gsUse">${esc(yrsLb(y))} 통장 금액 ${esc(fmtKRW(p.then))}을 목표로 ▶</button></div>`;
       $('#gsUse', G).onclick = () => { const before = structuredClone(C); C.link = 'scale'; afterScale(); hooks.toast('저울의 금액을 목표로 넣었어요.', { label: '되돌리기', fn: () => { Object.assign(C, before); hooks.save(); paintScale(); drawParams(); drawCalc(); } }); flash(); };
     }
   }
@@ -153,15 +153,15 @@ export function renderGoalCards(box, goal, hooks) {
     });
     x.addEventListener('blur', () => paintScale());
   });
-  $('#gsYears', box).addEventListener('input', (e) => { const v = num(e.target.value); $('#gsErr', box).textContent = v < 0 || v > 100 ? '기간은 0~100년으로 넣어 주세요.' : ''; S.years = Math.max(0, Math.min(100, Math.round(v))); afterScale(); });
-  $('#gsInfl', box).addEventListener('input', (e) => { const v = num(e.target.value); $('#gsErr', box).textContent = v < -2 || v > 10 ? '물가는 −2%에서 10% 사이로 넣어 주세요.' : ''; goal.inflation = Math.max(-2, Math.min(10, v)); afterScale(); });
+  $('#gsYears', box).addEventListener('input', (e) => { const v = num(e.target.value); $('#gsErr', box).textContent = v < 0 || v > 100 ? '기간은 0~100년으로 입력해 주세요.' : ''; S.years = Math.max(0, Math.min(100, Math.round(v))); afterScale(); });
+  $('#gsInfl', box).addEventListener('input', (e) => { const v = num(e.target.value); $('#gsErr', box).textContent = v < -2 || v > 10 ? '물가는 −2%에서 10% 사이로 입력해 주세요.' : ''; goal.inflation = Math.max(-2, Math.min(10, v)); afterScale(); });
   $$('[data-view]', box).forEach((b) => { b.onclick = () => {
     goal.view = b.dataset.view; hooks.save();
     $$('[data-view]', box).forEach((q) => q.setAttribute('aria-pressed', String(q === b)));
     $('.gs-stage', box).hidden = goal.view === 'num'; $('.gs-num', box).hidden = goal.view !== 'num';
     paintScale();
   }; });
-  $('#gsHelp', box).onclick = (e) => { const p = pair(); popover(e.currentTarget, `<b>돈의 가치 저울</b><p style="margin:6px 0">왼쪽은 오늘 물가로 본 돈, 오른쪽은 나중에 통장에 실제로 찍힐 숫자예요. 물가가 해마다 ${goal.inflation}%씩 오르면 ${S.years}년 뒤엔 ${esc(fmtKRW(p.then))}이 있어야 오늘 ${esc(fmtKRW(p.today))}만큼 살 수 있어요.</p><p class="cap" style="margin:0">예) 오늘 1만원짜리 국밥 → ${esc(yrsLb(+S.years || 0))} ${Math.round(toThen(10000, +S.years || 0, infl())).toLocaleString('ko-KR')}원</p>`); };
+  $('#gsHelp', box).onclick = (e) => { const p = pair(); popover(e.currentTarget, `<b>돈의 가치 저울</b><p style="margin:6px 0">왼쪽은 오늘 물가로 본 돈, 오른쪽은 나중에 통장에 실제로 찍힐 금액이에요. 물가가 매년 ${goal.inflation}%씩 오르면 ${S.years}년 뒤엔 ${esc(fmtKRW(p.then))}이 있어야 오늘 ${esc(fmtKRW(p.today))}만큼 살 수 있어요.</p><p class="cap" style="margin:0">예) 오늘 1만원짜리 국밥 → ${esc(yrsLb(+S.years || 0))} ${Math.round(toThen(10000, +S.years || 0, infl())).toLocaleString('ko-KR')}원</p>`); };
 
   // ---------------- ② 실행 목표
   const fieldHtml = (k, label, val, unit, money, extra = '') => C.ask === k
@@ -190,13 +190,13 @@ export function renderGoalCards(box, goal, hooks) {
     const v = gi.inp, yrs = gi.years;
     const tgt = $('#gcTarget', box);
     if (document.activeElement !== tgt) tgt.value = won(gi.target);
-    $('#gcTargetWhen', box).textContent = C.ask === 'years' ? (gi.linked ? `${yrsLb(+S.years || 0)} 통장 숫자` : '그때 통장 숫자') : `${yrsLb(yrs)} 통장 숫자`;
+    $('#gcTargetWhen', box).textContent = C.ask === 'years' ? (gi.linked ? `${yrsLb(+S.years || 0)} 통장 금액` : '그때 통장 금액') : `${yrsLb(yrs)} 통장 금액`;
     $('#gcLinkTag', box).hidden = !gi.linked;
     $('#gcTargetNote', box).innerHTML = gi.linked ? '' : '<button class="linkbtn" type="button" id="gcRelink">저울 금액과 다시 연결</button>';
     $('#gcRelink', box)?.addEventListener('click', () => { C.link = 'scale'; afterScale(); flash(); });
     // 입력 오류
-    const err = !(v.target > 0) ? '목표 금액을 넣어 주세요.' : (C.ask !== 'years' && yrs > 100) ? '기간은 100년까지 넣을 수 있어요.' : (C.ask !== 'rate' && (+C.rate < -50 || +C.rate > 100)) ? '수익률은 −50%에서 100% 사이로 넣어 주세요.'
-      : (C.ask === 'monthly' && !(v.months > 0)) ? '기간을 1년 이상 넣어 주세요.' : '';
+    const err = !(v.target > 0) ? '목표 금액을 입력해 주세요.' : (C.ask !== 'years' && yrs > 100) ? '기간은 100년까지 입력할 수 있어요.' : (C.ask !== 'rate' && (+C.rate < -50 || +C.rate > 100)) ? '수익률은 −50%에서 100% 사이로 입력해 주세요.'
+      : (C.ask === 'monthly' && !(v.months > 0)) ? '기간을 1년 이상 입력해 주세요.' : '';
     const A = $('#gcAnswer', box);
     if (err) { A.innerHTML = `<p class="gc-err">${esc(err)}</p>`; $('#gcAlts', box).innerHTML = ''; last = null; baseInfo = null; hooks.onSolved?.({ ok: false }); return; }
     const s = solve(C.ask, v); last = s;
@@ -207,9 +207,9 @@ export function renderGoalCards(box, goal, hooks) {
       else if (a.status === 'ok') {
         head = `${span(a.months)} 걸려요`;
         line = `그때 통장에 ${fmtKRW(s.end)}이 모여 목표 ${fmtKRW(v.target)}을 넘어요.`;
-        if (gi.linked) { const r = solveMonthsReal({ today: gi.pair.today, infl: infl(), initial: v.initial, monthlyAmt: v.monthlyAmt, rate: v.rate }); if (r && Math.abs(r.months - a.months) >= 1) extra = `현재 가치 ${fmtKRW(gi.pair.today)}의 가치를 끝까지 지키려면(기간이 늘면 목표도 물가만큼 커짐) <b>${span(r.months)}</b> · 그때 목표 ${esc(fmtKRW(r.target))}`; }
+        if (gi.linked) { const r = solveMonthsReal({ today: gi.pair.today, infl: infl(), initial: v.initial, monthlyAmt: v.monthlyAmt, rate: v.rate }); if (r && Math.abs(r.months - a.months) >= 1) extra = `현재 가치 기준 ${fmtKRW(gi.pair.today)}의 구매력을 끝까지 지키려면(기간이 늘면 목표도 물가만큼 커짐) <b>${span(r.months)}</b> · 그때 목표 ${esc(fmtKRW(r.target))}`; }
       } else {
-        ok = false; head = '100년 안에는 닿지 않아요';
+        ok = false; head = '100년 안에는 달성하지 못해요';
         const i = (1 + v.rate) ** (1 / 12) - 1; const g = Math.pow(1 + i, 1200);
         const end100 = v.initial * g + (Math.abs(i) < 1e-12 ? v.monthlyAmt * 1200 : v.monthlyAmt * ((g - 1) / i));
         line = `100년 뒤에도 ${fmtKRW(end100)}이에요.${v.rate < 0 && v.monthlyAmt > 0 ? ` 수익률이 마이너스라 돈이 ${fmtKRW(v.monthlyAmt / Math.abs(i))} 근처에서 더 늘지 않아요.` : ''}`;
@@ -222,11 +222,11 @@ export function renderGoalCards(box, goal, hooks) {
       else if (a.status === 'enough') { head = '처음 목돈 없이도 돼요'; line = `매달 ${fmtKRW(v.monthlyAmt)}만 ${yrs}년 넣어도 ${fmtKRW(a.fromMonthly)}이 모여요.`; }
       else { head = `처음에 ${fmtKRW(s.shown)}이 있으면 돼요`; line = `${v.monthlyAmt ? `매달 ${fmtKRW(v.monthlyAmt)}씩 ` : '예금처럼 한 번에 넣고 '}${yrs}년${v.monthlyAmt ? ' 넣으면' : ' 두면'} ${fmtKRW(s.end)}이 돼요.`; }
     } else {
-      if (!(v.months > 0)) { ok = v.initial >= v.target; head = ok ? '지금 바로 닿아요' : '기간을 넣어 주세요'; line = ok ? '' : '기간이 0년이면 불릴 시간이 없어요.'; }
-      else if (a.status === 'never' || a.status === 'hard') { ok = false; head = '수익률만으로는 어려워요'; line = a.status === 'hard' ? `연 ${pct1(s.shown)}가 필요해요. 연 30%가 넘는 수익률은 현실적이지 않아요.` : '연 100% 수익률로도 모자라요.'; }
+      if (!(v.months > 0)) { ok = v.initial >= v.target; head = ok ? '지금 바로 닿아요' : '기간을 입력해 주세요'; line = ok ? '' : '기간이 0년이면 불릴 시간이 없어요.'; }
+      else if (a.status === 'never' || a.status === 'hard') { ok = false; head = '수익률만으로는 어려워요'; line = a.status === 'hard' ? `연 ${pct1(s.shown)}가 필요해요. 연 30%가 넘는 수익률은 현실적이지 않아요.` : '연 100% 수익률로도 부족해요.'; }
       else if (a.status === 'zero' || s.shown <= 0) {
-        head = a.value <= -0.5 + 1e-9 ? '수익률과 상관없이 닿아요' : `수익률이 연 ${pct1(s.shown)}여도 닿아요`;
-        line = `넣는 돈만 ${fmtKRW(v.initial + v.monthlyAmt * v.months)}으로 목표 ${fmtKRW(v.target)}보다 많아요.`;
+        head = a.value <= -0.5 + 1e-9 ? '수익률과 상관없이 달성해요' : `수익률이 연 ${pct1(s.shown)}여도 달성해요`;
+        line = `넣는 돈만 합쳐도 ${fmtKRW(v.initial + v.monthlyAmt * v.months)}으로 목표 ${fmtKRW(v.target)}보다 많아요.`;
       } else {
         head = `연 ${pct1(s.shown)} 수익률이면 돼요`;
         line = `${yrs}년 동안 ${v.monthlyAmt ? `매달 ${fmtKRW(v.monthlyAmt)}씩 넣으면` : '굴리면'} ${fmtKRW(s.end)}이 모여요.`;
@@ -272,7 +272,7 @@ export function renderGoalCards(box, goal, hooks) {
     needRate: { p: 'years', pre: '', post: '년 안에 닿으려면', res: (v) => { const r = whatIf({ years: v }, 'rate'); return r.s.shown != null ? `연 ${pct1(r.s.shown)} 수익률` : '수익률만으론 어려워요'; }, set: (v) => ({ years: v }), ask: 'rate' },
     needInitial: { p: 'years', pre: '', post: '년 안에 닿으려면', res: (v) => { const r = whatIf({ years: v }, 'initial'); return r.s.shown != null ? `처음 목돈 ${fmtKRW(r.s.shown)}` : '–'; }, set: (v) => ({ years: v }), ask: 'initial' },
     yearsAtReal: { p: 'rate', pre: '수익률을 연', post: '%로 잡으면', res: (v) => { const m = yearsAt({ rate: v }); return m == null ? '100년 안엔 어려워요' : `${span(m)} 걸려요`; }, set: (v) => { const m = yearsAt({ rate: v }); return m == null ? {} : { years: Math.ceil(m / 12) }; } },
-    monthlyAtReal: { p: 'rate', pre: '수익률을 연', post: '%로 잡고 기간 안에 닿으려면', res: (v) => { const r = whatIf({ rate: v }, 'monthly'); return r.s.shown != null ? `매달 ${fmtKRW(r.s.shown)}` : '–'; }, set: (v) => { const r = whatIf({ rate: v }, 'monthly'); return r.s.shown != null ? { monthly: r.s.shown } : {}; } },
+    monthlyAtReal: { p: 'rate', pre: '수익률을 연', post: '%로 잡고 기간 안에 달성하려면', res: (v) => { const r = whatIf({ rate: v }, 'monthly'); return r.s.shown != null ? `매달 ${fmtKRW(r.s.shown)}` : '–'; }, set: (v) => { const r = whatIf({ rate: v }, 'monthly'); return r.s.shown != null ? { monthly: r.s.shown } : {}; } },
   };
   // 그래프에 겹쳐 볼 대안: 종류 → 값. 위 조건(목표)은 바꾸지 않는다.
   const compares = new Map();
@@ -305,7 +305,7 @@ export function renderGoalCards(box, goal, hooks) {
     const zero = s.alts.find((x) => x.kind === 'zeroMonthly');
     [...compares.keys()].forEach((k) => { if (!list.some((x) => x.kind === k)) compares.delete(k); }); // 질문이 바뀌어 없어진 대안은 비교에서도 뺌
     if (!list.length && !zero) { box2.innerHTML = ''; return; }
-    const title = !ok ? '이렇게 하면 닿아요' : C.ask === 'monthly' || C.ask === 'initial' ? '부담을 줄이는 길' : '다른 길';
+    const title = !ok ? '이렇게 하면 달성해요' : C.ask === 'monthly' || C.ask === 'initial' ? '부담을 줄이는 방법' : '다른 길';
     box2.innerHTML = `<span class="gs-lb">${title} <span class="faint">· 숫자를 바꿔 보고, 아래 그래프에 겹쳐 비교하세요</span></span>${list.map((x, i) => {
       const A2 = ALT[x.kind], p = A2.p, v = compares.has(x.kind) ? compares.get(x.kind) : defVal(x)[p];
       const money = p === 'initial' || p === 'monthly', on = compares.has(x.kind);

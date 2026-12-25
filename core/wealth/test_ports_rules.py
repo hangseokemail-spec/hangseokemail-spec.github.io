@@ -183,13 +183,37 @@ def t_council():
     ok(PC.agenda(r[0])[0]['head'] == '교체 검토', 'P9 둘 이상 → 안건 맨 앞 교체 검토')
     PC.ask(L, hub, key, t)
     ok(os.path.exists(os.path.join(L, 'wealth', 'council-req', f"ports-{key.replace('-', '').lower()}-gem.json")), '제미나이 자리 요청(장부)')
-    mreq = glob.glob(os.path.join(hub, 'core', 'agents', 'tasks', 'req', '*-muse.json'))
-    ok(mreq and '"w"' not in open(mreq[0]).read(), '뮤즈 요청엔 비중 없음')
+    mreq = open(os.path.join(PC.cdir(L, key), 'ask_muse.txt')).read()
+    ok('AAA' in mreq and '%)' not in mreq, '뮤즈에게 보낼 글엔 종목만, 비중 없음')
+    asked = {os.path.basename(f) for f in glob.glob(os.path.join(hub, 'core', 'b', 'inbox', '*.md'))}
+    ok(len(asked) == 2 and not any('AAA' in open(os.path.join(hub, 'core', 'b', 'inbox', f)).read() for f in asked), '페이블 의견·다른 AI 의견 일감(티커 없음)')
+    # 다시 묻기 — 같은 날 같은 안건은 그대로, 안건이 바뀌면 새 번호·새 일감이고 앞 회차 파일은 비켜 둔다
+    d, box = PC.cdir(L, key), os.path.join(hub, 'core', 'b', 'inbox')
+    first = json.load(open(os.path.join(d, 'ask.json')))
+    ok(PC.ask(L, hub, key, t) is None and json.load(open(os.path.join(d, 'ask.json'))) == first, '같은 날 같은 안건은 다시 묻지 않음')
+    ok(all('claim.py take' in open(os.path.join(box, f)).read() and 'sent_' in open(os.path.join(box, f)).read() for f in asked if '다른-AI' in f), '메일은 차례를 잡은 실행기만 보냄')
+    for f in ('agenda.json', 'decision.json', 'plan.json', 'applied.json', 'seat_gpt.json'):
+        B.write(os.path.join(d, f), {'old': 1}, mode=0o644)
+    PC.queue(L, [{'port': r[0]['ports'][0]['port'], 'trig': [{'code': 'X1', 'why': '새 사고'}]}], t, key)
+    PC.dossier(L, hub, key, t)
+    PC.ask(L, hub, key, t)
+    again = json.load(open(os.path.join(d, 'ask.json')))
+    ok(again['round'] == 2 and not set(again['ids'].values()) & set(first['ids'].values()), '안건이 바뀌면 새 번호')
+    ok(not any(os.path.exists(os.path.join(d, f)) for f in ('agenda.json', 'decision.json', 'plan.json', 'applied.json', 'seat_gpt.json'))
+       and glob.glob(os.path.join(d, 'before-*', 'decision.json')) and glob.glob(os.path.join(d, 'before-*', 'ask.json')), '앞 회차 파일은 옆 폴더로')
+    ok(len(glob.glob(os.path.join(box, '*2회차*'))) == 2, '새 회차 일감 두 장')
+    ad = PC.ask(L, hub, t=t + dt.timedelta(days=5), adhoc='시험', week=key)[0]
+    ok(ad['week'].startswith(key + '-adhoc-') and json.load(open(os.path.join(L, 'wealth/ports/council', ad['week'], 'dossier.json')))['us_window'] == r[0]['us_window'], '다시 여는 회의는 원래 주의 자료 창')
+    shutil.rmtree(PC.cdir(L, ad['week']))
     PC.tick(L, hub, t=t + dt.timedelta(days=8))
-    inbox = glob.glob(os.path.join(hub, 'core', 'b', 'inbox', '*.md'))
+    inbox = [f for f in glob.glob(os.path.join(hub, 'core', 'b', 'inbox', '*.md')) if '협의체-결정' in f]
     ok(len(inbox) == 1 and '모델: top' in open(inbox[0]).read() and 'AAA' not in open(inbox[0]).read(), '마감 뒤 결정 일감(top, 티커 없음)')
     seats = [json.load(open(f))['state'] for f in glob.glob(os.path.join(PC.cdir(L, key), 'seat_*.json'))]
-    ok(seats.count('불참') == 3, '안 온 자리는 불참')
+    ok(seats.count('불참') == 6, '안 온 자리는 불참')
+    sat = dt.datetime(2027, 1, 9, 9, 15, tzinfo=B.KST)
+    B.write(os.path.join(L, 'wealth/ports/council', PC.week_key(sat.date()), 'ask.json'), ['x'], mode=0o644)
+    PC.tick(L, hub, t=sat)
+    ok(True, '깨진 ask.json이 있어도 차례가 끝까지 돎')
     shutil.rmtree(hub); shutil.rmtree(L)
 
 
@@ -199,12 +223,15 @@ def t_p4_shadow_isolated():
     real, keep_loop = PW.earnings_hits_v2, os.environ.get('SEOKS_NO_PUSH')
     os.environ['SEOKS_NO_PUSH'] = '1'
 
-    def one(v2, block=False, pre=None):
+    def one(v2, block=False, pre=None, pre2=None):
         hub, L = make(bad_eps=True, bad_trend=True)
         P_ = lambda *a: os.path.join(L, 'wealth', 'ports', *a)   # noqa: E731
         os.makedirs(P_(), exist_ok=True)
         if block:
             open(P_('shadow'), 'w').close()   # 폴더 자리에 파일 — 쓰기 실패
+        if pre2 is not None:
+            os.makedirs(P_('shadow'))
+            json.dump(pre2, open(P_('shadow', 'p4_v2_seen.json'), 'w'))   # 깨진(배열) 그림자 중복 기록
         if pre:
             json.dump(pre, open(P_('seen.json'), 'w'), ensure_ascii=False)
         day = dt.date.fromisoformat(max(PW.series(hub, 'SPY'))) + dt.timedelta(days=1)
@@ -231,6 +258,16 @@ def t_p4_shadow_isolated():
     ok(base == on == one(hit, block=True)[0] == one(boom)[0], '끔 = 켬 = 쓰기 실패 = 계산 실패')
     mix, _, sn = one(lambda *a: [], pre={'v2|공격|BBB|2026-01-01': '2026-01-02'})
     ok('v2|' not in mix[0] and sn == {'공격|BBB|2026-01-01': '2026-01-02'}, '섞여 든 키는 그림자 파일로 옮김')
+    # 12/22 다4 재검증: 그림자 중복 기록이 배열이어도 공식 실행은 끝까지, 이관 저장이 실패하면 공식 seen에서 지우지 않음
+    try:
+        arr, sh, sn = one(hit, pre2=[1])
+    except Exception as e:  # noqa: BLE001
+        arr, sh, sn = [type(e).__name__], None, None
+    ok(arr == base and sh and list(sn or {}) == ['공격|BBB|2026-01-01'], f'그림자 중복 기록이 배열이어도 공식은 같고 비교는 새로 시작 {arr[-1:] if arr != base else ""}')
+    lost, _, sn = one(lambda *a: [], block=True, pre={'v2|공격|BBB|2026-01-01': '2026-01-02'})
+    ok('v2|공격|BBB|2026-01-01' in lost[0] and not sn, '이관 저장이 실패하면 섞인 키를 공식 seen에 남김(기록이 사라지지 않음)')
+    drop = lambda o: [re.sub(r'\s*"v2\|[^"]+": ?"[^"]+",?', '', o[0])] + o[1:]   # noqa: E731
+    ok(drop(lost) == drop(mix), '남긴 키 말고는 공식 상태·요청·안건·출력이 같음')
     os.environ.pop('SEOKS_NO_PUSH') if keep_loop is None else None
 
 
@@ -263,7 +300,11 @@ def t_nav_start():
     import ports_council as PC
     P = types.SimpleNamespace(prof={'X1': {'t': 'X1', 'income': 5, 'country': 'USA', 'mcap': 10, 'fpe': -20, 'eps_next_y': 10, 'sales_yoy': 10}},
                               px=lambda t: {'d': 1}, est=lambda t, w: 0.0, ma_pos=lambda t: (False, False), beta=lambda t: 1.0)
+    keep_sp, PC.sp500_now = PC.sp500_now, lambda: {'X1'}
     c = PC.cands_of(P, {'port': '올라운드', 'holdings': []})
+    PC.sp500_now = lambda: {'X2'}
+    ok(PC.cands_of(P, {'port': '올라운드', 'holdings': []}) == [], 'S&P 500 밖의 회사는 대체 후보에 없음')
+    PC.sp500_now = keep_sp
     ok(c and c[0]['parts']['peg'] == 0 and c[0]['peg'] is None, '선행 PER 음수 PEG 0점(전 25점)')
 
 

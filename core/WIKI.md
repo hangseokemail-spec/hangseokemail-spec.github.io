@@ -30,10 +30,20 @@
 - **조사 중복 금지**: 웹 검색 전에 이미 받은 자료(그날 묶음·소화 카드·원인 카드 `core/data/why/`·다른 앱 결과물)를 먼저 본다. 출처와 함께 있는 사실은 다시 찾지 않는다. 확인 규칙('출처 3곳')은 새로 찾은 사실·출처 없는 SNS 숫자에만. 숫자는 자료에 있는 것만, 확인 못 하면 partial·rumor·추정 표시.
 - **화면 숫자 = 공동 풀 최신값**: 석스님이 보는 모든 화면은 풀에서 코드로 읽는다(손 입력은 풀에 없을 때만).
 - **아이패드 프로 먼저**: 화면 기준은 아이패드 프로 13형·11형 가로·세로, PC·휴대폰은 반응형(부딪치면 태블릿이 이김) — `core/WRITING.md` 3절, 가판대 `tools/check.py` 네 화면.
+- **휴대폰도 꼭 확인(12/24 16:37 석스님)**: 기준은 아이패드 가로 그대로이고, 화면을 고칠 때마다 휴대폰 폭에서도 읽히는지 연다. 금융 앱은 휴대폰(폭 760 이하)에서 왼쪽 정렬·자간 0(`core/ui/textfit.js` `data-phone="left"`, 적은 앱에만 적용 — 석스님께 알림, 답은 아직 없음). 확인은 WebKitGTK 폭 375·390·430과 글자 1.3배.
+- **아이패드 Claude 앱 글자 1.12배(12/24 21:27 석스님 "선이랑 글자가 겹치잖아 … 내보내기 전에 점검해")**: 석스님 아이패드의 Claude 앱은 글자를 약 1.12배로 키워 보여 준다. 시안을 보여 드리기 전에도 화면 문(`core/ui/gate/README.md`)을 같은 크기로 돌린다.
+- **판단을 전하는 화면(12/24 19:29 석스님 "전달하고자 하는 메세지 … 받아들일 수 있게 잘 풀어주고 … 믿을 수 있게 논리를 제공")**: 석스 콜(/pb/)은 조건 → 바뀐 답 → 그때 할 일 순서, 가능성 %는 빼고 과거 비율은 눌러야 보인다.
+- **디자인 뱅크는 실제 작품만(12/24 19:10)**: 1,398개, 하나마다 선택받은 근거와 원본 주소. `python3 core/design/study/pick.py --work <갈래>`로 꺼내고 원본 그림·상표는 화면에 넣지 않는다. 되풀이되는 원리는 `core/design/study/정수.md`.
 - **읽히는 글·화면**: `core/WRITING.md` 한 장 — 결론 → 근거 2~3(숫자마다 뜻·출처·관측일) → 반대 근거 → 다음에 볼 것, AI 티 금지표, 한 화면 한 메시지, 늘리면 접기.
 - **금융 판단 기준 = 상위법(12/19 석스님)**: 모든 금융 앱(브리프 기사 고르기·자산관리사 콜·대세/시장 분위기·레이더·TOP100)은 `core/criteria/current.json`(주간판) > 월간 대협의체판 > 기존 앱 로직 순으로 따른다. 주간 기준 회의(클로드·아스트라·제미나이 Neon·뮤즈, 토 재료→일 결정), 대협의체 월 1회, 독립 평가팀(클로드·피클·GPT·제미나이) 월 1회 → 대협의체 기초 자료. 역할: 브리프 = 시장을 빠르게 따라가기(감지기·발동·후보 소식), 석코노미 = 깊이·논리 공부와 다음 세대 주도주 찾기(구성 그대로, 새 후보를 주간 회의에 넘김). 목적: 큰 추세(3파)를 최대한 먹고 추세 안 조정은 더 사기, 판정은 모든 재료·여러 AI로. **새 모델이 나오면 이 체계 구조 점검이 첫 일**(헌장 6절, 예약 「새 모델 — 금융 판단 체계 구조 점검」 trig_01Pcym8ryEbhXc1VUpsxh2qc 월·목 10:23 — 12/21 매일에서 바꿈). 원본 `core/criteria/CHARTER.md`.
+- **누적적 자연선택 — 모든 로직(12/22 석스님)**: 다양성을 만들고(여러 벌) → 미리 적은 기준·새 결과로 고르고 → 살아남은 것에서 되풀이, 서로 다른 무리는 살려 둔다. 방법 `core/decisions/APP_DECIDE.md` '누적적 자연선택'. 투자 앱은 설명보다 **가까운 앞날·남보다 먼저 아는 방아쇠**에 초점(12/22 14:26).
+- **검증 기준을 통과하면 교체(12/24 20:17 석스님 "검증 기준을 너무 높이지는 말고")**: 12/23의 "조금이라도 좋으면 적용"보다 우선한다. 실제 기록에서 지금 방법보다 앞서고(6번 이상 겨룸, 과거 시험을 끝까지 넘은 재료나 결과가 40거래일 넘게 걸리는 앱은 4번 이상), 아스트라가 잘못을 찾지 못하고, 페이블이 마지막으로 확인하면 바꾼다. 이보다 높은 기준은 새로 세우지 않는다. 자산관리사와 판단 기준(포트 v2)은 석스님께 여쭌 뒤에만. 원본 `core/evo/find/README.md` 4절.
 - **점·선·면**: 선·면·조언은 내 앱 안(브리프 Front 꼬리표·Brief 조건판·석코노미·자산관리사 결정판)에, 외부 거울(가격·컨센서스·반대 진영·실계좌 성적)도 앱 안으로. '기대 깨짐' 줄이 울리면 추가 매수 멈춤+부검 3문. 새 정기 비용 상한 API 월 10달러·A 판단 주 2건. 원본 `core/council/2026-12-08-dot-line-plane/final.md`.
 - **면 장부**: `core/thesis/FRAMES.md` 규칙 — 원본 seoks-ledger `frames/`(씨앗 ai·semi·cyber), 석코노미가 세우거나 고치고, 브리프 regime이 '오늘 기운 면'을 가리키고, 시나리오 확률은 fusion-score가 채점.
+- **금융 앱 글·로직 기준(12/23 07:48~08:01 석스님 음성, 금융 앱 모두)**: ① 모든 글은 근거·수치·데이터로 설득 — 읽고 움직일 수 있어야 함 ② 다른 데서도 볼 수 있는 글은 싣지 않음 ③ 다양성은 로직의 절대 명제 — 좋아하실 이야기만 쓰지 않고 새 관점을 계속 둠(자연선택으로 키움) ④ 금융 로직은 적어도 아스트라와 협의한 뒤 바꿈(큰 것은 다른 AI까지) ⑤ 처음 보는 사람도 메시지가 바로 보이게, 번역체 금지.
+- **비교는 전후를 동시에(12/23 08:06 석스님)**: 화면을 바꿀 때는 처음부터 전후를 한 장에 나란히 보여 드린다.
+- **금융·디자인 일 나눔(12/23 전략실, 석스님 '따로 놀지 않게')**: 화면·배포 = finance(열어 둔 화면은 끝까지) · 자산관리사 추천 글 틀 = finance-apps가 써서 finance에 넘김 · 글 스킬은 하나만 = finance-apps가 `core/WRITING.md` 바탕 초안(finance의 말 목록·검사 도구를 그대로 부름), 이미 쓴 글 윤문은 finance · 석코노미 = 12/26 호부터 짜임·시안은 finance-apps, 자료 준비·제작 예약은 그대로, 인뎁스 원칙(P-20261208-11)은 그대로 · 브리프 자료는 읽기만 · 디자인 기준·요소·시안 검사 = 디자인팀 · 새로 여는 화면은 시작 전에 서로 편지함에 한 줄 · 겹치면 전략실이 정함.
+- **12/22~23 공통 틀**: 고르기·순위 = `core/evo`(자연선택, 새 기준은 매주 찾아 겨룸) · 앱 사이 정보 = `core/share/` · 장중 시세 = `core/ui/livequote.js`(판단은 확정 종가) · 글 = 스킬 「석스 글 거르기」+`core/polish/STYLE.md` · 차트 선·화살표 = `ta/README.md` · 디자인 이야기 = `core/signal/design/inbox/`. 모든 화면에 이전·가판대 단추.
 - **12/14 석스님 원칙(듀엣 인계)**:
   - **손일·반복은 계정 B(듀엣 B 아님)**: 듀엣은 같은 일에 토큰을 더 쓴다(12/14 08:26).
   - **시킨 일은 길어도 3시간 안에 끝**(12/14 08:52) — 마감은 작업 시간만큼만.
@@ -58,14 +68,15 @@
 - **GPT·제미나이 = 동료**: 기획·코드 검토·자료 분석에 적극, 협의체 각 1자리↑, 기본은 받아들임·버릴 때 까닭 한 줄(hq.md 공통 규칙). 두 번째 시각: `core/tools/second_opinion.py`(`ask --kind plan <문서>`), 기록 `core/agents/second_opinion.jsonl`. 금 18:00 `peer-ideas` → `core/agents/ideas/<주>.json`.
 - **윤문 나눔**: 1순위 agy 제미나이, 한도가 모자라면 GPT(논리·숫자·중복 검수)+뮤즈(윤문). routing.json `polish`.
 - **배치표·교체**: 일 → 회사·모델 `core/agents/routing.json`(전략실 통제), 서버 `routing-review`(일 09:40)가 채택률·오류·늦음으로 자동 교체. 새 모델은 `core/models/trials/roles-battery.md` 6과목을 먼저 돌려 과목별 승자로(클로드 자리도 고정 아님).
-- **바깥 에이전트(무료 한도만)**: 피클(글로벌 리서치 수집)·뮤즈(브라우저 웹 조사·윤문, `core/agents/muse/`)·dot(30분 감시병·반론)·듀엣(리서치 읽기·카드)·Vooy(국내 찾기·비교·예약, 금융 판단엔 안 씀)·버드(네이버)는 12/21 20:31 석스님 지시로 쉼 — 지휘에서 쓰지 않음. 배치표 `core/agents/EXTERNAL.md`, 성적 `core/agents/agent_eval.jsonl`.
+- **바깥 에이전트(무료 한도만)**: 피클(글로벌 리서치 수집)·뮤즈(브라우저 웹 조사·윤문, `core/agents/muse/`)·dot(30분 감시병·반론)·듀엣(리서치 읽기·카드)·Vooy(국내 찾기·비교·예약, 금융 판단엔 안 씀). 버드(네이버)는 12/23 석스님 "버드는 일에서 빼"로 뺌. 배치표 `core/agents/EXTERNAL.md`, 성적 `core/agents/agent_eval.jsonl`.
 - **에이전트 지휘 우편함**: 비공개 seoks-ledger `command/`(`README.md`·`board.json`) — 계정 A Claude Duet(hq)이 dot·muse·pickle·vooy·b-duet을 지휘. 넷은 지메일 `[지휘:<이름>] <id>` → 예약 「지휘 결과 줍기」(`command/tools/pickup.py`)가 `outbox/`로, b-duet은 장부를 직접 쓰고 서버 signal-watch가 B 루틴 「지휘 편지 확인」을 깨움(`core/runner/command_watch.py`). outbox 푸시 → 액션 `command-wake` → Duet 세션이 깸. 깨우기 간격 muse·pickle 5분 · vooy 15분 · dot 30분 · b-duet 3시간(급한 일도 이 순서). 내용은 허브로 옮기지 않음.
 
 ### 0-3. 그림
-- **디자인 우선(12/18 석스님 "모든 것들의 우선 순위에 디자인 … 누가 봐도 한번 더 보게 되는")**: 화면·게임·신문·문서·표지는 스킬 「석스 디자인」(`core/skills/seoks-design/SKILL.md`) — 수치 정확 → 디자인 → 기능 순, 월 1회 트렌드 노트 `core/design/trends/`(뮤즈·제미나이 Neon·그록 동시 일감), 디자인 협의체 Opus·Neon·아스트라(Fable 아님), 검수 네 항목 평균 8점, 결정 장부 `core/design/log.jsonl`. 계정 A·B 모두, GPT·제미나이 지침(`core/agents/AGENTS.md`·`GEMINI.md`)에도.
+- **디자인 우선(12/18 석스님 "모든 것들의 우선 순위에 디자인 … 누가 봐도 한번 더 보게 되는")**: 화면·게임·신문·문서·표지는 스킬 「석스 디자인」(`core/skills/seoks-design/SKILL.md`) — 수치 정확 → 디자인 → 기능 순, 월 1회 트렌드 노트 `core/design/trends/`(뮤즈·제미나이 Neon·그록 동시 일감), 디자인 협의체 Opus·Neon·아스트라(Fable 아님), 검수 네 항목 평균 8점, 결정 장부 `core/design/log.jsonl`. 계정 A·B 모두, GPT·제미나이 지침(`core/agents/AGENTS.md`·`GEMINI.md`)에도. **디자인 뱅크(12/24 석스님, 옛 디자인 연구 창고)** = `core/design/study/` — 화면·게임·발표·신문을 만들거나 고치기 전에 꺼내 쓰고(`pick.py --work …`, 쓰는 법 `꺼내쓰기.md`), 결과에 꺼낸 조각 id와 뱅크에 없던 것을 적음(없던 것은 a-takeover 편지함). seoks.app 파일 2만 개 한도 — 많이 올리기 전 배포 기록의 파일 수 확인.
+- **디자인팀 일하는 법(12/23 석스님)**: 모든 앱·PPT·문서 디자인의 기준·검사·시안은 디자인팀. 시각화가 먼저, 설득할 논리를 붙이고 쉬운 말로(금융은 경제지 말투·총평은 사설 말투). 앱 개성은 살리되 글씨·여백·색·그래프 기본 기준은 하나, 탭은 화면을 꽉 채우고 위아래가 안 잘리게. 새 화면은 아스트라 등 AI 검사 → 이전 화면과 나란히 미리보기 → 석스님이 좋다고 하신 뒤 그 앱 맡은 프로젝트가 올림(맡은 곳 없는 앱만 디자인팀). 점수는 석스님이 더 낫다고 고른 시안의 요소에만, 배움·점수는 상황별로 따로, 다른 AI 평가는 따로 적고 반영은 디자인팀이 정함. 화~토 04:20~08:45 금융 앱에 쓰지 않음.
 - **캐릭터 시트 먼저**: 주요 캐릭터는 모델시트(턴어라운드 4~5칸)→표정시트(3×3 9칸)를 먼저 확정하고 공용 자료실·앱 `assets/characters/<이름>/`에 두어 참조로 쓴다(계정 A·B 모두). 스킬 seoks-character-sheet.
 - **금융 앱 표지는 「표지 그림실」만**(trig_01LxQFrgeDomq8bTfkxBvft4 — 12/21 다시 만듦, 매일 05:46·20:46, 옛 trig_01HPMRH3…는 사라짐; A 한도 중 안전망은 HANDOFF `cover-studio`): 요청 파일 `core/assets/cover_requests/*.json` → 서버 `cover-watch` → 수신기가 그림실 절차대로. 매일 20:46 안전망. 다른 세션은 금융 표지를 직접 만들지 않는다. 원본 `core/assets/COVER_STUDIO.md`.
-- **힉스필드는 2027-01-03(KST)까지 크레딧 상한 없이** 마음껏(표지는 여전히 그림실 한 곳, 장부 기록·자료실 등록 그대로). **2027-01-04부터 새 그림은 GPT(이미지)·제미나이(이미지)로** — 이미 만든 그림은 그대로 씀. 그림실·캐릭터 시트·앱 그림 길을 12/27까지 GPT·제미나이로 옮겨 둔다(전략실).
+- **힉스필드 크레딧 상한**: **12/25 18:08 석스님 "힉스필드는 1년 계정 구독했으니까 이제 크레딧 있는 만큼 쓰면 됨"**: 날짜 제한(1월 3일까지)과 앱별 크레딧 상한, 상한 초과 허락 받기를 모두 푼다. 남은 크레딧 안에서 쓰고, 크레딧이나 요금제를 새로 결제하는 일은 석스님께 여쭙는다. 표지는 여전히 「표지 그림실」 한 곳에서 그리고, 장부 기록과 자료실 등록도 그대로다. GPT와 제미나이 이미지도 알맞으면 함께 쓴다.
 
 ---
 
@@ -77,7 +88,7 @@
 | 창고 | 깃허브 = 코드·작은 자료(최근 90일). Actions 실행기·raw 주소는 됨, **Pages 배포만 실패** — 화면은 seoks.app(Cloudflare)으로만 | `core/storage/README.md` |
 | 화면 | Cloudflare **seoks.app** — 배포 3중 길(12/20 석스님): 1순위 GitHub Actions `deploy-site.yml`(푸시 즉시·10분 살피기) → 2순위 서버 `deploy-site`(25분 넘게 안 나가면, `core/tools/deploy_standby.py`) → 3순위 집 PC(45분), 꼬리표 `by` actions·server·home, 급하면 `deploy_standby.py kick`. 새 자동 작업도 1·2·3순위와 넘김 시간을 작업표에 같이 적는다. 여러 저장소 main을 모아 올림. 지난 주소는 `MOVED`가 넘김(/desk/·/news/·/seoks/·/chart/ → /brief/, /news/seokonomy/ → /seokonomy/, /shelf/ → /radar/). 배포는 wrangler 힙 768MB·실패 드러내기, 묶음에서 허브 안쪽 기록·.py 뺌(`HUB_INTERNAL`) | `core/tools/deploy_cf.py` |
 | 영구 보관 | 구글 드라이브 `AI/원장 보관/`(원본), `AI/Seoks App/원장/`(사본), 비공개 `seoks-ledger`(원장). 30일 지난 허브 안쪽 기록은 `hub-archive`(일 03:40)가 드라이브 `AI/원장 보관/허브/`로 | storage README 6절 |
-- 계정 B 관리판 `core/b/README.md` — B는 개별 앱(게임 등) 작업실 + 보조 연산(0-2절).
+- 계정 B 관리판 `core/b/README.md` — B는 개별 앱(게임 등) 작업실 + 보조 연산(0-2절). 게임의 지휘는 게임 개발팀 `core/game/README.md`(12/24 석스님).
 
 ## 2. 프로젝트(대화 창) — 규칙 원본은 `core/projects/<이름>.md`
 | 프로젝트 | 맡는 것 | 규칙 |
@@ -97,18 +108,18 @@
 |---|---|---|---|
 | **석스 브리프** | /brief/ | 허브 `brief/`·`core/brief/` | 화~토 08:30 공개(서버 brief-clean 04:20 → precheck 08:05·08:12 → lock 08:20 → release 08:27). 예약 ①②③은 5절. 원본 `core/brief/CONTRACT.md` |
 | **석코노미** | /seokonomy/ | 허브 `seokonomy/`·`core/seokonomy/` | 일 07:00 — 3-2절 |
-| 글로벌 리서치(globaldaily, 석스님 전용) | https://research.seoks.app/ (서버 Caddy, 비밀번호 — 바꾸기 `sudo bash /srv/seoks/hub/core/research/server/install.sh --password`) | 비공개 seoks-ledger `research/www/` → 서버 `research-sync`(바뀌면 1분 안, `core/research/server/sync.py`) · 가판대 새 장 알림은 서버 `research-hub`가 날짜만 `core/research/hub.json`에(12/16) · 읽음 표시는 사이트 안(장마다)과 가판대 카드 둘 다 | 매일 05:47 예약(5절). 공개 허브·seoks.app에는 리포트 내용을 싣지 않는다 |
+| 글로벌 리서치(globaldaily, 석스님 전용) | https://research.seoks.app/ (서버 Caddy, 비밀번호는 실적 레이더와 같음 — 금융 앱 비밀번호는 모두 https://seoks.app/password/ 한 창에서 바꿈, 시험 `core/server/auth/test_password_window.cjs`) | 비공개 seoks-ledger `research/www/` → 서버 `research-sync`(바뀌면 1분 안, `core/research/server/sync.py`) · 가판대 새 장 알림은 서버 `research-hub`가 날짜만 `core/research/hub.json`에(12/16) · 읽음 표시는 사이트 안(장마다)과 가판대 카드 둘 다 | 매일 05:47 예약(5절). 공개 허브·seoks.app에는 리포트 내용을 싣지 않는다 |
 | 실적 레이더 | /radar/ | 허브 `core/radar/`(비공개 원본 seoks-ledger `radar/`) | 서버 `radar-rebuild`(바뀌면 바로 + 11:05·23:55) → `radar/index.html`·`updates.json`·`handoff.json`(어닝콜 묶음 — 브리프·TOP100·석코노미가 읽음). 어닝콜 해석만 비밀번호, API 키는 서버 금고 하나. API `/api/radar/*` → 서버 `seoks-radar-api`(127.0.0.1:8830) |
 | 증시 풍향계 | 화면은 브리프 Brief 탭(/seoks/는 /brief/로 넘김) | seoks | 화~토 05:56 코멘트, 가중치 일 10:47 · 유동성 점수(`scripts/liq2.py` 6지표 3개월 변화 백분위, 11지표 판은 그림자로 표시) · Flow 숫자는 공동 풀 먼저(`scripts/flowpool.py`·`data/pool_map.json`, 서버 `seoks-flow-sync`, 신선도 `data/runs/flow_fresh.json`) |
 | Seok's Picker | 화면은 브리프 Chart 탭(/chart/는 넘김) | 허브 `chart/` + 서버 picker-api(`/calc`·`/quote`) | 판정 chart-daily 06:35·07:45, 주간 토 10:43 코드만(`chart-weekly`), 월간 2일 10:37, 장중 chart-live·intraday · 새 기술적 분석은 '검증된 보조 신호' 한 길(`chart/XSIG.md`, 등록부 `chart/data/xsig_registry.json`, 월 1회 관문·그림자·자동 올림/내림) · 변곡점(매수·매도 시점) 신호 12/13 회차 33개 통과 0 → 표시 0·그림자 1(`chart/TURNPTS.md`) |
-| 사 말아 | /pb/ · 가판대 금융 '도구'(`shelf:"tool"`) | 허브 `pb/`(화면)·`core/pb/`(계산, README·BLEND.md) | 서버 `pb-board` 화~토 09:25·매일 18:40 → `pb/board.json`, 날마다 기록 `core/pb/evo/log/`. 키 없음. 손 실행 `core/runner/kick/pb-board.txt` |
+| 석스 콜(옛 이름 사 말아) | /pb/ · 가판대 금융 '도구'(`shelf:"tool"`) | 허브 `pb/`(화면)·`core/pb/`(계산, README·BLEND.md) | 서버 `pb-board` 화~토 09:25·매일 18:40 → `pb/board.json`, 날마다 기록 `core/pb/evo/log/`. 키 없음. 손 실행 `core/runner/kick/pb-board.txt` · **'사세요'는 클로드와 아스트라가 어닝콜을 따로 읽고 모두 탄탄하다고 본 회사만**(규칙 v1.2, 12/24 05:59 석스님 — 펀더멘털 저울과 함께, `fund/README.md`) · 화면 다섯: 콜·미래·매크로·펀더멘털·기술적 분석(시장 국면·타점·저울을 안에 담음, 세 앱의 주소와 채점은 그대로) · 순위는 펀더멘털 50%와 성장·이익률 50%, 차트와 매크로는 순위에 넣지 않음(`core/pb/BLEND.md`) · "기다리세요"는 가격·어닝콜·실적 가운데 무엇을 기다리는지 나눠 말함(12/24 21:56 석스님) |
 | Seok's Stock | /stock/ · 가판대 「전략 실험실」 `/stock/?only=lab#backtest`(백테스트·전략 찾기만, 로그인 창 없음) · 「노후 설계」 `/stock/?only=retire#plan`(목표·노후·리포트, 로그인, 입력은 Stock 계정 저장소에 암호화) | 허브 `stock/` | 시세 매일(서버) |
-| TOP100 | /top100/ | top100-work(비공개) → top100 | **순위 = Finviz 화면 순위 그대로(12/20 석스님 "핀비즈 기준 … 심플하게" — 주식마다 한 칸, 100위 안 주식만, 같은 회사 두 주식은 한 줄이라 98줄 안팎, 토 09:20 `top100-rank`·`scripts/rerank.py`)** · 보고서 갱신 월~토 10:23·22:53(상위 50) · 표 시세 `top100-px`(화~토 06:40, 공동 풀) · 실적 칸 `top100-fund`(07:35, Finviz·공동 풀) · 어닝콜은 레이더만 읽음(`data/radar_link.json`) |
-| 구루 13F | /guru13f/ | guru13f — 구루 30곳(1·4·12·20분기 상위 10곳씩 + 채움) | 2·5·8·11월 18일 10:23 — 순서 guru13f `doc/분기갱신_절차.md`(코드 `pipeline/`, 글은 분기 1회 `pipeline/copy/<분기말>.json`) |
-| 석스 자산관리사(wealth, 비공개) | /wealth/ — 가판대 잠긴 카드, Stock 계정 비밀번호로 잠김·noindex | 화면 허브 `wealth/`, 정본 서버 장부(비공개 seoks-ledger `wealth/db`, `/api/wealth/book`, `core/wealth/book.py`) | 서버 `wealth-book`·`wealth-judge-req`(5분 → `core/b/inbox` 판단 일감)·`wealth-daily`(화~토 07:30) · 알림·방아쇠 `core/wealth/`(turn_alert·triggers·push·trigger_watch·scoreboard·beta) · **지금 값(12/15)**: 화면 `wealth/live.js`가 1분마다 보유·트리거 대상·추천 비교 종목을 picker-api /quote로 받아 행동 요령(거리·단계·말)·추천 수익률(서버 비교 lw·lp 위에 오늘 점)·계좌를 다시 잼, 서버 `wealth-trigger-watch`는 미국·국내 장중 1분(새 시세 없으면 skip_if `trigger_watch.py fresh`), 종목표 비공개 `wealth/live_syms.json` → 풀 소비자 `wealth`(5분)·토스 구독 맨 앞. 가까워짐 알림 없음(핀 P-20261215-17), 발동 텔레그램에 할 일까지 · 판단 `wealth/brain.js` escalate, 규칙 `JUDGE.md`. 보유·비중은 화면 코드·저장소 어디에도 쓰지 않는다 |
+| TOP100 | /top100/ | top100-work(비공개) → top100 | **순위 = Finviz 화면 순위 그대로(12/20 석스님 "핀비즈 기준 … 심플하게" — 주식마다 한 칸, 100위 안 주식만, 같은 회사 두 주식은 한 줄이라 98줄 안팎, 토 09:20 `top100-rank`·`scripts/rerank.py`)** · 보고서 갱신 월~토 10:23·22:53(상위 50) · 표 시세 `top100-px`(화~토 06:40, 공동 풀) · 실적 칸 `top100-fund`(07:35, Finviz·공동 풀) · 어닝콜은 레이더만 읽음(`data/radar_link.json`) · 보고서 절차서에 기본 모토(12/23, `core/future/MOTTO.md`) 들어감 — 순위·숫자·화면은 그대로 |
+| 구루 13F | /guru13f/ | guru13f — 구루 30곳(1·4·12·20분기 상위 10곳씩 + 채움) | 2·5·8·11월 18일 10:23 — 순서 guru13f `doc/분기갱신_절차.md`(코드 `pipeline/`, 글은 분기 1회 `pipeline/copy/<분기말>.json`) · 산 곳·판 곳은 주식 수가 2% 넘게 늘거나 준 구루만 셈, 전체를 다시 낸 정정 공시는 더하지 않고 바꿈(12/24) · 절차서에 기본 모토(12/23) |
+| 석스 자산관리사(wealth, 비공개) | /wealth/ — 가판대 잠긴 카드, Stock 계정 비밀번호로 잠김·noindex · **탭(12/24 새 화면)**: 오늘·계좌·추천·성적, 자료가 5시간 넘게 늦거나 멈춤 표시·장 마감이면 매수 안내를 거둠(시험 `core/wealth/test_pb.mjs`) | 화면 허브 `wealth/`, 정본 서버 장부(비공개 seoks-ledger `wealth/db`, `/api/wealth/book`, `core/wealth/book.py`) | 서버 `wealth-book`·`wealth-judge-req`(5분 → `core/b/inbox` 판단 일감)·`wealth-daily`(화~토 07:30) · 알림·방아쇠 `core/wealth/`(turn_alert·triggers·push·trigger_watch·scoreboard·beta) · **지금 값(12/15)**: 화면 `wealth/live.js`가 1분마다 보유·트리거 대상·추천 비교 종목을 picker-api /quote로 받아 행동 요령(거리·단계·말)·추천 수익률(서버 비교 lw·lp 위에 오늘 점)·계좌를 다시 잼, 서버 `wealth-trigger-watch`는 미국·국내 장중 1분(새 시세 없으면 skip_if `trigger_watch.py fresh`), 종목표 비공개 `wealth/live_syms.json` → 풀 소비자 `wealth`(5분)·토스 구독 맨 앞. 가까워짐 알림 없음(핀 P-20261215-17), 발동 텔레그램에 할 일까지 · 판단 `wealth/brain.js` escalate, 규칙 `JUDGE.md`. 보유·비중은 화면 코드·저장소 어디에도 쓰지 않는다 |
 | 대세 협의체(시장 방향) | 자산관리사 행동 요령 맨 위 '지금 대세' 띠 · 브리프 총평 재료 | 허브 `core/stance/`(current.json·log·dossier·seats — 공개, 보유 없음) · 계좌별 할 일·카드 기록은 비공개 seoks-ledger `wealth/stance/` | JUDGE 17절(12/18): 화~토 미국 마감 뒤 `stance-check`(06:10, 서머타임 05:10)가 지수 ±2.5%·무효 조건·실적 큰 날(레이더 1등급)·토 07:00 정기면 엶 → 재료 → 아스트라·네온·뮤즈 → `stance-decide`(55분 뒤, 1등급 장 뒤 실적 날은 07:50) Fable(B top) → `stance-apply` Opus 반영(stance_gate·계좌별 표) + 대세 카드(텔레그램 본문·앱 푸시) |
 | 추천 포트 넷 | 브리프 Model Port 탭·자산관리사 | `core/wealth/ports/` | 공격·방어·노후·올라운드(흑자·성장 기업만, 석스님 포트 기준 아님). 방아쇠 `wealth-ports-watch`·`wealth-ports-weekly` → B 판단 일감 → 바꾸면 `port_changes[]`에 까닭(JUDGE 13절). `wealth-ports-track`(화~토 08:05)이 nav·낙폭·백테스트를 `track.json`·공개 `picks.json`에. 2027-01-10 주간 정리에서 계좌 목적별로 따를 포트를 석스님과 정함 |
-| 가판대(홈) | seoks.app/ | 허브 맨 위 | 예약 없음 — 카드 요약은 각 앱이 직접. 편지 `## 가판대 카드` 칸은 서버 `card-sync`(15분)가 반영·빠지면 되묻기, 호 있는 앱은 `card-check`(`core/signal/README.md` 2-1절) |
+| 가판대(홈) | seoks.app/ | 허브 맨 위 · **12/24 13:07 새 첫 화면**: 탭마다 모양이 다르고 앱 겉모습은 `projects.json` `tile`(`tools/GUIDE.md` 맨 위 12/24 상자) · 시장 국면(/regime/)·타점(/ta/)·펀더멘털 저울(/fund/)은 석스 콜 안에서 봄(12/25 카드만 내림, 주소와 서버 작업은 그대로) | 예약 없음 — 카드 요약은 각 앱이 직접. 편지 `## 가판대 카드` 칸은 서버 `card-sync`(15분)가 반영·빠지면 되묻기, 호 있는 앱은 `card-check`(`core/signal/README.md` 2-1절) |
 | Nova·바이오인포·AI 사용설명서·결·오목 | /nova/ 등 | 각 저장소 | Nova 금 22:00 |
 | 계정 B 게임(구구탑·블록팡·칠교·팔도·명화 탐정·몽글시티·헌터 필드·비트 팡팡) | *.seoks.app | 각 앱(서버는 앱 몫) | — |
 - 발행 끝: Seok's Paper·Seok's Bridge(자리는 석스 브리프), 바이오스·Seok's Question, ETF 트래커 화면.
@@ -123,10 +134,12 @@
 - **글로벌 리서치는 Lens에 넣지 않는다** — globaldaily 카드로 따로, 총평에 필요할 때만 우리 말 2문장 이하(증권사 이름만, 원문 문장·목표가 금지, RUN-judge 1-2절).
 - **윤문**: `core/brief/tools/polish.py req`가 일감 통로(`rules:"polish"`)로 agy 검토 → 클로드 판정(`apply`, 자리표·숫자 바뀐 칸은 코드가 막음). 핫이슈·반론 07:40~07:58(RUN-front 5-1) · 1면·Brief 08:00~08:14(RUN-judge 2-1) · 기록 `core/brief/polish/`. 늦으면 클로드 혼자 같은 기준(GUIDE)으로.
 - 가판대로 가는 길은 브리프 메뉴(떠 있는 단추 없음).
+- **12/22 저녁 새 지면(석스님 결정 — 초안 PR #67, PR #67·#68 합쳐 12/22 저녁 공개, finance 편지 20261222-1932)**: ① 화면을 새로 만들어도 추천은 정해 둔 답을 그대로 받아 온다("형식과 로직은 다른거야" 19:14) ② 아이패드 12.9 가로에 딱 맞게, 스크롤 없이 — 길면 팝업·탭(19:17) ③ '사 말아'의 새 이름은 **석스 콜**(주소 /pb/는 그대로, 19:22) ④ 앞날 예보는 석코노미와 합침(브리프 마친 뒤). 합치면 Front 옆칸 '대장 업종'은 첫 장에서 빠지고 Desk에 남는다(P-20261212-1 자리 바뀜).
+- **12/22 공개 때 석스님 결정**(finance-apps 편지 20261222-2025): 첫 장 석스 콜 칸은 시총 200위 안만(순위 모두 보기는 S&P 500 전부) · **Lens는 탭에서 뺌**(자료 만들기·기록·추적은 그대로, P-20261222-20) · 모든 탭의 공간 활용은 똑같이(기준 아이패드 12.9 가로) · Model Port는 바뀌면 바뀌었다고 알리고 수익률 옆에 변경 기록 단추 · 실적의 어닝콜 요약은 최근 10건.
 
 ### 3-2. 석코노미 — 일요일 주간지
 - **발행**: 일 07:00 — **제작한 쪽(계정 A ⑥ 통과 직후)이 공개 요청(`core/publish/req/`) → 전략실 승인기 허락(`publish/ok/`, 전략실만 씀) → 멈춤(`publish/stop/`)·내리기(`publish/down/`) 없으면 스스로 잠금·공개**(12/20 석스님, hq.md 공통 규칙). 서버 `seokonomy-lock` 일 06:50·`seokonomy-release` 06:57은 예비. 판 키·경로는 그 주 토요일(`core/seokonomy/hold/<토>/`·`issues/<토>.json`·`issues/index.json`). 제작은 **계정 B**(토 08:35 1차), 계정 A ⑥이 일 05:00~06:30 반론·윤문 반영. 주간 묶음은 서버 `seokonomy-week`·`seokonomy-pool`.
-- **탭 다섯**: 한 주 · 깊이 · 겹쳐 읽기 · 세 산업 · 길목.
+- **탭 다섯**: 한 주 · 깊이 · 겹쳐 읽기 · 세 산업 · 길목. 12/26 호부터 새 글이 있으면 새 화면(`seokonomy/new/`), 없으면 옛 화면(12/24 22:31 석스님, `core/seokonomy/PLAN.md` 「새 화면」).
 - **규칙 원본은 `core/seokonomy/SPEC.md` 한 장** — 다른 문서(EDITOR.md·PLAN.md·RUN-weekly.md·prompts/)는 이것을 가리킨다.
 - **발행 전 검사**: 관문 `gate_v3`·문장 사전 `style_v3`·화면 `screen_v3`(`core/seokonomy/tools/`) + 품질 채점 두 자리(페이블 + 안티그래비티).
 - **원문 번호 링크**: 원고의 꼬리표 `[@…]` → `refs_auto.py`가 번호를 달고 → `refs_lock.mjs`로 잠금.
@@ -149,7 +162,7 @@
 | 계정 B 통로 | 전략실 → 계정 B 일감·결과 | A는 `core/signal/a-takeover/inbox/*.md`(12/20 석스님, `- 마감:` 줄 꼭) → 「계정 A 업무 이어받기」가 하거나 `core/b/inbox/`에 다시 내려 줌 → 서버 signal-watch가 B 루틴 「B 실행기 — 즉시」를 깨움 + 예약 「B 실행기」 하루 7번(07·09·12·15·18·21·23시 7분) → `core/b/results/`·`core/signal/hq/inbox/*-b-결과.md`. 석스님이 나르지 않음 | `core/b/CHANNEL.md` |
 | 서브 지휘선 | 본부 채팅이 막힐 때·드라이브만 쓰는 곳 | 드라이브 `AI/Seoks App/지시함` → 서버 drive-inbox 2분마다 → seoks-ledger `dispatch/<받는 곳>/` → 수신기. 답은 드라이브 `회신함/<보낸 곳>/`. 화~토 04:20~08:45엔 옮기기만 | `core/dispatch/README.md` 1-1절 |
 | 텔레그램 | 시킨 일이 끝났을 때·막혔을 때만 | `core/notify/out/*.md` → 서버 notify-relay(결과 `sent.json`) | `core/notify/README.md` |
-| 연합 작전 중계 | 연합 모임 장부 ↔ 텔레그램 방 | 서버 `union-relay`(2분)가 시트 「연합 모임 장부」 대화 탭 새 줄을 방 「연합 작전 중계」로(막힘·끝남 바로, 나머지 30분 묶음, 키·계좌·보유 가림, `core/notify/union_relay.py`) · `union-listen`(2분)이 방의 석스님 글 → 장부 지시서 → 수신기 | `core/notify/README.md` |
+| 연합 작전 중계 | 연합 모임 장부 ↔ 텔레그램 방 | 서버 `union-relay`(2분)가 시트 「연합 모임 장부」 대화 탭 새 줄을 방 「연합 작전 중계」로(막힘·끝남 바로, 나머지 30분 묶음, 키·계좌·보유 가림, `core/notify/union_relay.py`) · `union-listen`(2분)이 방의 석스님 글 → 장부 지시서 → 수신기 | `core/notify/README.md` · 방 글은 석스님이 읽으시는 쉬운 말(`core/notify/plain_say.py`, 12/24) |
 | 텔레그램 → 통합 전략팀 창구 | 석스님이 「연합 작전 중계」 방에 쓴 말 → 답을 찾아 같은 방으로(12/21) | union-listen → 루틴 trig_0172PScceNSe4zUyJdLqwYkc(SIG_TOKEN_tg, 통합 전략팀 새 스레드) → 나눠 맡김 → seoks-ledger `command/union/room_out/` → 서버 union-room-out | `core/notify/TELEGRAM_HQ.md` |
 | TipRanks | 컨센서스·목표가·스마트스코어·헤지펀드·내부자 | MCP 커넥터(A basic 월 10회, 호출 1번=1회). A 예약 「TipRanks 주간 수집」(5절) + 보유 실적 뒤 1회 점검, B는 넓은 후보. 결과는 비공개 드라이브 `AI/Seoks App/TipRanks 장부`에만. 평균 목표가가 AI 목표가와 30%p↑ 벌어지면 ⚠ | 드라이브 「TipRanks 운영 규칙·감시 목록」 |
 | 휴대폰 알림 | 예약·수신기가 끝낼 때 한 줄 | PushNotification(200자, 키·보유 종목 금지) | hq.md 9 |
@@ -172,6 +185,7 @@
 | 실적 레이더 · TOP100 보고서 갱신 | 월~토 10:23 전 기업 / 22:53 상위 50 | trig_019wcgM5ADZbEonDDQ6uruvG / trig_018sTSpLZn7QL3x5988a4PG5 |
 | 13F 분기 | 2·5·8·11월 18일 10:23 | trig_014qJ6JTPQqwQWAXAqksq4By |
 | Paper 편집국 예약(저녁 점검 18:40 등) | — | handover `paper_*` |
+| 매주 새 디자인 자료 모으기(디자인팀) | 일 13:48, 첫 12/27 — 12/24 편지 때는 석스님 허용 전(꺼짐) | id 아직 못 받음 — 실물만 모음, 규칙 `core/design/study/실물.md`(12/24 17:02 석스님, 만든 견본 넣지 않음) |
 | 표지 그림실 | 요청 오면 바로 + 매일 05:46·20:46 | trig_01LxQFrgeDomq8bTfkxBvft4 |
 | 지휘 결과 줍기 | 07~23시 매시 37분 | trig_01AkR98HZjKHNBAFb11G7rmz |
 | Vooy 카드 보내기·받기 | 매일 17:41 / 18:43 | trig_014EVVUEU3zrzFWQRwvbWdMY / trig_01KotVEhCDoMrmxFRT23pYCQ |
@@ -222,6 +236,7 @@
 - **한경 프리미엄(12/14~ 피클 전담 시험)**: 피클 17:40·22:20 → 드라이브 `AI/원장 보관/뉴스/한경/hk_<날짜>_<시각>.json` → 서버 `hk-pickle-pull`(17:52·18:02·22:32·22:47) 검사·합침 → news-data `hankyung_evening.json`+`hk_passes` → 집 컴퓨터 18:07 회차는 건너뜀(예비). 이상하면 hq 편지 → 재지시, 두 번째면 위임 중지. `core/hk/README.md`.
 - **이그전 서재(12/17~)**: 텔레그램 이그전 방 + 블로그 egzion(RSS) + 글 속 링크(KB 리포트 PDF 포함) → news-data `data/archive/egzion/`(posts.json·INDEX.md), nd-telegram 끝·서버 `egzion-pickle` 07:55·18:55 갱신. 못 연 링크는 드라이브 `AI/원장 보관/뉴스/이그전 링크/req_*` → 피클 08:10·19:10 → `res_*` → 08:45·19:45 합침. 규칙 `core/egzion/README.md`.
 - **글로벌 리서치**: 피클이 매주 목 드라이브 `AI/원장 보관/리포트/글로벌/<YYYY>/<MM>/` → duet 「글로벌 리서치 주간 읽기」 `주간정리_<목>` → 연결 예약(5절) 카드 → 석코노미·브리프 대장 업종 talk. 받은 날 → 다음 날 아침 1장(화~토), 소화된 원문은 `글로벌/반영완료/<YYYY-MM>`, 그 주에 못 쓴 원문은 월 07:15 휴지통(`core/research/files.py`). 원문 재배포 금지.
+- **글로벌 리포트 깊이 읽기**: 계정 B가 매일 두세 편을 끝까지 읽어 카드로 남기고, 6시간 안에 못 끝내면 서버가 두 편을 대신 읽는다. 토큰도 함께 적고, 의미가 있는지는 2027-01-22와 03-26에 미리 정한 기준으로 판정한다(12/24 석스님, `core/reports/DEEP.md`).
 - **어닝콜 전문**: 시총 1~100, 회사별 최근 4개 분기 — 규칙 `core/earnings/README.md`. 원문 드라이브 `AI/경제 리포트함/어닝콜/<YYYY>Q<n>/`, 정리본 seoks-ledger `digest/calls/`. 수집은 서버 `earnings-collect` 한 곳, 크롬은 `_missing.json` 빈 칸 메우기만.
 - 실적 숫자: 원천 수집은 서버 feed-sec(클라우드 작업실은 SEC·야후·나스닥이 403). XBRL 함정(매출 개념 섞임·재작성 역산 오류·분할 EPS·10-Q 늦음) 주의, 체인은 YoY보다 달러 비율로.
 - **X 글**: 외국어 글은 '원본 보기'로 원문을 담고 `lang`에 원문 언어(news-data `tools/x_collect.js`). 꼭 지켜볼 계정 @Rocketesla_KR(최근 24시간 글 전부 `watch: true`), 영어 몫 0.65(`tools/x_merge.py`). X를 쓰는 다른 앱도 같은 잣대, 합친 묶음을 먼저.
@@ -254,6 +269,10 @@
 |---|---|---|---|---|
 | Seoks App 통합 전략팀 (hq) | A | 지휘 본부·전략실 — **12/21 20:13 석스님 "이제부터 너가 나랑 지휘를 맡아서 할꺼야": 지휘는 석스님과 이 프로젝트, 모든 계정·프로젝트에 공지 돌림(각 받는 길 20261221-2015-hq-공지-지휘복귀.md)** · **12/21 석스님: 여기엔 예약·편지 길(core/signal)·위키·가판대만 남김, 금융 새 일은 「Seoks 금융 지휘실」(finance)로 보냄** · `core/a/LIMIT.json` 한도 중(매주 토~월 20:00)에만 a-takeover가 한시 대행, 그 뒤 A 복귀 | 허브 외 다수 | — |
 | Seoks 금융 지휘실 (finance) | A(스레드 방식 새 프로젝트, 12/21 개설) | **금융 일 전부** — 금융 앱 연계 점검·로직 평가(뇌·가중치·추천·기사 셀렉션, 12/22~1/21 한 달 평가)·신선도·포트 v2·브리프 화면·점선면(brief-chart 합침)·메모리·ETF 원천·가판대 금융 탭 8장 관리·새 모델 점검 고칠 안. 금융 예약 자체는 옛 프로젝트(hq)에 남고 결과·막힘 편지는 이 길로 | 허브·seoks-ledger(인수인계 command/a-return/20261221-A복귀-인수인계.md 2·7절) | `core/signal/finance/inbox/` · 비공개 seoks-ledger `mail/finance/out/` |
+| 최고의 금융 앱 개발 (finance-apps) | A | 금융 앱 글·짜임 — 석코노미 새 짜임·시안, 한 회사 깊게 예보, 자산관리사 추천 글 틀, 글 스킬 (나눔은 0-1절) | 허브 | `core/signal/finance-apps/inbox/` |
+| 디자인팀 (design) | A(프로젝트 「디자인팀」) | 모든 앱·PPT·문서 디자인의 기준·검사·시안(일하는 법 0-3절). 매일 배우는 앱 디자이너(~2027-01-22)·PPT 전문가(~01-03)를 예약 「매일 디자인 배우기」 하나로 합침(12/24부터 11:23) | 허브 / 매일 디자인 배우기 | `core/signal/design/inbox/` · 비공개 seoks-ledger `mail/design/out/` |
+| 게임 개발팀 (game) | A(프로젝트 「게임 개발팀」, 12/24 개설) | **모든 계정의 게임 지휘** — 우선순위·배정·검수·올리는 순서, 게임 명부, 게임성 플레이북. 디자인은 디자인팀과 협의, 서버·예약·편지 길은 전략실 | 허브 `core/game/README.md` + 게임 저장소들 | `core/signal/game/inbox/` · 비공개 seoks-ledger `mail/game/in/` |
+| 아이 앱 개발팀 (kids) | A(프로젝트 「아이 앱 개발팀」, 12/24 개설) | **게임이 아닌 아이용 앱** — 기획·제작·검수. 지휘·서버·주소·가판대는 전략실, 아이가 하는 게임은 game | 허브 `core/kids/README.md` | `core/signal/kids/inbox/` · 비공개 seoks-ledger `mail/kids/in/` |
 | 실적 레이더 정보 순환 고치기 (radarflow) | B(프로젝트 「실적 레이더 정보 순환 고치기」) | 금융 순환 P0 고침 — 분기 맞댐·판정 확정 뒤 한 번·공개 판정 차단, 서버 radar-flow-check(07:10·21:10) → `core/ops/radar_flow.json` · 인수 카드 `core/radar/HANDOVER-금융순환.md` · **12/21 새 구조: 예약·기존 일은 그대로, 금융 새 일은 「Seoks 금융 지휘실」(finance)** | 허브 `core/radar/` | `core/signal/hq/inbox/`로 보고 |
 | 금융 데이터 신선도 관리실 (fresh) | A(프로젝트 「석스 금융 데이터 신선도 관리실」) | 금융 앱 자료가 제때 갱신되는지 장부 25줄(기존 점검은 읽기만, 감시자 감시) — 12/21 20:00까지 a-takeover가 점검 대행 · **12/21 새 구조: 예약·기존 일은 그대로, 금융 새 일은 「Seoks 금융 지휘실」(finance)** | 읽기만 / A 09:20·13:20·18:20·22:20 | `core/signal/fresh/inbox/` |
 | 계정 A 업무 이어받기 (a-takeover) | B(프로젝트 「계정 A 업무 이어받기」 — 12/20 석스님: 금융은 계정 A 새 금융 프로젝트로, 작업실은 A 「워크 스페이스 구축」, 성장 앨범은 이 프로젝트에서 계속, 인수인계 비공개 장부 command/a-return/) | 계정 A 업무를 계정 B에서 받아 처리하는 사람 창구(스레드마다 일 하나). **A 한도 중에만 한시 전략실 대행(12/21 20:00 이번 대행 끝 — 지휘는 계정 A로 돌아옴, 다음은 LIMIT.json이 켜질 때만) — 그 뒤엔 계정 A가 다시 맡음** — hq 즉시 편지는 서버가 B 실행기(즉시)로 돌림(`signal_watch.hq_route`), 듀엣 A 몫은 HANDOFF `duet-share`, b-duet 장부 몫도 여기로(12/20) | 허브·seoks-ledger / 예약 아직 없음 | `core/signal/a-takeover/inbox/` |
@@ -264,13 +283,15 @@
 | Seoks 검증실 (lab) | A | Picker·Stock · **12/21 새 구조: 예약·기존 일은 그대로, 금융 새 일은 「Seoks 금융 지휘실」(finance)** | 허브 chart/·stock/ | `core/signal/picker/`·`stock/inbox/` |
 | 석스 브리프 수정 보완 (brief-chart) | **A 「Seoks 금융 지휘실」(finance)로 합침(12/21)** — 석스님 12/20 21:28 "금융의 로직 파트"; 계정 B 쪽 예약·서버 chart-xsig-monthly는 그대로 돌고 편지는 finance가 읽음 | 브리프 화면 수정·차트 기술적 분석 개선 한 길('검증된 보조 신호') | 허브 chart/ (chart/XSIG.md·chart/MONTHLY.md 2-4) / 서버 chart-xsig-monthly | core/signal/brief-chart/inbox/ |
 | 기업 서재 (top100) | A | TOP100·13F · **12/21 새 구조: 예약·기존 일은 그대로, 금융 새 일은 「Seoks 금융 지휘실」(finance)** | top100-work·top100·guru13f | `core/signal/top100/`·`guru13f/inbox/` |
+| 시간 저금통 (timebank) | 모름(프로젝트 「시간저금통」) | 비공개 앱 — 인수인계서와 코드 묶음은 드라이브 `AI/작업 인수인계서/` 폴더(12/24) | 저장소 없음 | 드라이브 `AI/Seoks App/회신함/timebank/` |
 | Nova (nova) | A(「서아 신문」) | 서아 주간 과학지 /nova/ — 질문 서버 Lightsail nova_ask | hangseokemail-spec/nova / 금 22:00 | `core/signal/nova/inbox/` · 드라이브 `AI/Seoks App/회신함/nova/` |
-| 계정 B 게임들 (gugutop 등) | B | 개별 게임 앱 | 각 앱 / 서버 우편함 | 서버 `out/<앱>/` |
+| 계정 B 게임들 (gugutop 등) | B | 개별 게임 앱 — **지휘는 게임 개발팀(game), 명부 `core/game/README.md`** | 각 앱 / 서버 우편함 | 서버 `out/<앱>/` |
 | GPT (gpt) | 외부 | 코덱스 CLI(서버·텔레그램 창구)·웹 ChatGPT | 지침 `core/agents/AGENTS.md`·`WEB.md` | 서버 `out/gpt/` |
 | 제미나이 (gemini) | 외부 | agy·제미나이 채팅 — 이중 수집·조사 | 지침 `core/agents/GEMINI.md`·`WEB.md` | 서버 `out/gemini/` |
 | 탐구 슈퍼앱 (inquiry) | A(프로젝트 「과학 탐구 매니저」) | 과학 대회 주제 추천 → 보고서·발표·교수 연결 | hangseokemail-spec/inquiry(비공개) | `core/signal/inquiry/inbox/` · 드라이브 `AI/Seoks App/회신함/inquiry/` |
-| 단골집 (dangol) | B(「만화, 판타지 소설, 도서 추천앱」) | 맞춤 서가 /dangol/ (별점만 열쇠, 회원은 각자 서가, 성인용) | 허브 `dangol/`(vault.json 암호화) / 일 20:41 trig_01DqtKhMAWMr9xX85MLfEXME | `core/signal/dangol/inbox/` |
+| 단골집 (dangol) | B(「만화, 판타지 소설, 도서 추천앱」) | 맞춤 서가 /dangol/ (로그인해야 열림, 성인용) | 화면 허브 `dangol/`, 자료·문서 seoks-ledger `docs/dangol/` / 일 20:41 trig_01DqtKhMAWMr9xX85MLfEXME | `core/signal/dangol/inbox/` |
 | 몬스터 사냥 (monster-hunt) | B(「몬스터 사냥」) | 폰 세로 액션 게임 — 시험판 뒤 범위 결정 | 없음 | 드라이브 `AI/Seoks App/회신함/monster-hunt/` |
+| 꼬옥(가칭, kkook) | B(「테트리스」) | 휴대폰 세로 어린이 블록 게임 — 12/22 비공개 첫 판 v0.1, 지휘는 game | 없음 | 드라이브 `AI/Seoks App/회신함/kkook/` |
 | 몽글시티 (mongle) | B(「힐링 게임」) | 가족 경제 놀이 https://mongle.seoks.app/ | hangseokemail-spec/mongle(비공개) · 127.0.0.1:18200 | `core/signal/mongle/inbox/` |
 | 헌터 필드 (city-monster) | B(「헌터」) | 아이용 몬스터 사냥 https://hunter.seoks.app/ (제자리 방식, 걷기 AR 끔 `WALK_ON=false`, 점수판 127.0.0.1:18300) | 허브 `city-monster/` → 서버 /opt/city-monster/ | `core/signal/city-monster/inbox/` |
 | 비트 팡팡 (beat) | B(「리듬게임」) | 가족 리듬게임 https://beat.seoks.app/ — 최신 상용곡은 안 넣음 | hangseokemail-spec/beat(비공개) · /opt/beat/www | `core/signal/beat/inbox/` |
@@ -280,11 +301,12 @@
 | 실적 레이더 (earnings) | B(프로젝트 「실적 트래킹」) | 미국 시총 상위 100 실적을 점·선·면으로. 모으는 것은 SEC 실적 숫자·어닝콜 녹취록·공식 자료 셋뿐, 결과는 서버 `/srv/seoks/radar/radar.db`(주 1회 드라이브 백업) · **12/21 새 구조: 예약·기존 일은 그대로, 금융 새 일은 「Seoks 금융 지휘실」(finance)** | 드라이브 `AI/실적 트래킹/` | 드라이브 `AI/Seoks App/회신함/earnings/` |
 | 자료조사 (research) | B(프로젝트 「자료조사」) | 서버가 못 닿는 리포트 원천만 목록으로 알림(매일 고르기는 서버 report-pick) — 기준 `core/reports/SOURCES.md` 2-7 | 저장소·예약 없음 | 드라이브 `AI/Seoks App/회신함/research/` |
 | 바이오인포 매뉴얼 (bioinfo) | A로 보임(프로젝트 「매뉴얼 만들기」) | 과학고 생명과학 바이오인포매틱스 실습 매뉴얼 20주제 https://seoks.app/bioinfo-manual/ — 물어보기 단추(열쇠는 브라우저에만 암호화) | hangseokemail-spec/bioinfo-manual(공개) · Actions 「매뉴얼 검사」 | `core/signal/bioinfo/inbox/` |
-| 학교 업무 (school-work) | B(프로젝트 「학교 업무」) | 업무분장 정량화(업무 무게 계획서·시뮬레이터) + 과학부장 업무 에이전트 앱 기획(사업 보드, 1단계 MVP 2027년 3월 전) — 12/6 등록 | 저장소·예약 아직 없음(기획 문서는 계정 B 비공개 아티팩트) | 드라이브 `AI/Seoks App/회신함/school-work/` |
+| 학교 업무 전담팀 (school-work) | 계정 확인 전(프로젝트 「학교 업무 전담팀」, 12/24 등록) | 학교 업무 처리(첫 일: 공개 도구 ray-math/gwork-helper 설치) · 계정 B 「학교 업무」의 업무분장 정량화·과학부장 업무 에이전트 기획을 12/24 인계받음(드라이브 `AI/Seoks App/인수함/school-work-20261224/`, 비공개) | 저장소·예약 없음 | 드라이브 `AI/Seoks App/회신함/school-work/` |
+| 수업 전담팀 (class-team) | 계정 확인 전(프로젝트 「수업 전담팀」) | 고등학교 생명과학 차시 설계·자료(PPT·활동지·평가·그림·시뮬레이터·실험·바이오인포 수업). 행정·세특·채점 운영은 school-work 몫. 학생 이름은 남기지 않음 — 12/24 등록 | 저장소·예약 없음 | 드라이브 `AI/Seoks App/회신함/class-team/` |
 | 법률팀 · 개인 변호사 (lawyer) | A | 내용 비공개 — 스킬 seoks-lawyer·드라이브 석스 변호사 자료실 | 「교원 법령·지침 총목록 갱신」 1·3·7·9월 3일(12/1 등록 편지 기준) | 비공개 — seoks-ledger `mail/lawyer/out/` |
 | 성장 앨범 (album) | **B(프로젝트 「계정 A 업무 이어받기」)** — 석스님 12/20 22:30 "성장 앨범은 여기에", 옛 A 「아이들의 성장 앨범」은 쉼(인수인계 비공개 장부 command/a-return/20261221-가족앨범-인수인계.md) | 내용 비공개 — 가족 사진 앨범, 비밀번호 잠금 https://album.seoks.app/ (가판대 사람 탭 잠긴 카드). 가족 사진은 공개 저장소·공개 링크 금지. 사진 원본·색인은 앨범 한 곳(공용 원본 = 구글 테이크아웃 2개월 정기 + 드라이브 `AI/여행 사진함`), 여행 지도는 앨범 `trips.json` 목록만 읽음(12/19 석스님) | 서버 `/srv/album`(앱 몫) · 저장소 없음 | 비공개 — seoks-ledger `mail/album/out/` |
 | 나를 위한 에이전트 (assistant) | 모름(프로젝트 「나를 위한 에이전트」) | 개인 비서 — 업무(학교 계획서·보고서·조사)·성장(금융·생물교육·교양) 에이전트, 가족 쪽은 내용 비공개 — 12/9 등록 | 저장소·예약 없음 | `core/signal/assistant/inbox/` |
 | 업무 자동화 (work-auto) | B(프로젝트 「업무 자동화」) | 강원 교직원 AI 비서 gwork-helper 0.2 베타 — 이름만 말하면 업무분장 공문 검색·업무 기록부·오늘 브리핑·작년 이맘때 준비. 학교 PC를 켜 두고 밖에서 원격 처리(12/15 석스님). school-work와 이어짐 — 12/15 등록 | 저장소·예약 없음(석스님 PC 바탕화면 '업무 자동화' 폴더) | `core/signal/work-auto/inbox/` |
-| AI 작업실 (workroom) | A(프로젝트 「워크 스페이스 구축」 — 12/20 석스님: AI 모니터링은 금융·앨범과 따로 이 프로젝트, A 한도 중엔 a-takeover 작업실 스레드가 대행) | 구독 AI(클로드 A·B·듀엣·아스트라·제미나이·뮤즈·피클·그록·Dot·Vooy·버드)가 일 나누는 모습을 비추는 작업실 /workroom/(잠김) — 명령 창구는 텔레그램 「연합 작전 중계」 하나, 모든 계정·프로젝트가 시작·끝 한 줄(`/api/workroom/beat`, 스킬 seoks-workroom-beat) — 한도 걸린 계정은 수면실 침대에서 자고, 대장 결정은 회의실(12/20 석스님) — 승인실(세션이 석스님 결정 질문·보기를 올리는 곳, `POST /api/workroom/ask`, 스킬 seoks-workroom-beat 승인실 절, 12/21) — 12/18 등록 | 허브 `workroom/`·`core/workroom/` / 서버 workroom-state·workroom-order·workroom-assign | `core/signal/workroom/inbox/` |
+| AI 작업실 (workroom) | A(프로젝트 「워크 스페이스 구축」 — 12/20 석스님: AI 모니터링은 금융·앨범과 따로 이 프로젝트, A 한도 중엔 a-takeover 작업실 스레드가 대행) | 구독 AI(클로드 A·B·듀엣·아스트라·제미나이·뮤즈·피클·그록·Dot·Vooy)가 일 나누는 모습을 비추는 작업실 /workroom/(잠김) — 명령 창구는 텔레그램 「연합 작전 중계」 하나, 모든 계정·프로젝트가 시작·끝 한 줄(`/api/workroom/beat`, 스킬 seoks-workroom-beat) — 한도 걸린 계정은 수면실 침대에서 자고, 대장 결정은 회의실(12/20 석스님) — 승인실(세션이 석스님 결정 질문·보기를 올리는 곳, `POST /api/workroom/ask`, 스킬 seoks-workroom-beat 승인실 절, 12/21) — 12/18 등록 | 허브 `workroom/`·`core/workroom/` / 서버 workroom-state·workroom-order·workroom-assign | `core/signal/workroom/inbox/` |
 | 여행 지도 (travel) | A(프로젝트 「여행-후기-앱」) | 내용 비공개 — 가족 여행 기록·추천 https://travel.seoks.app/(앱 안 비밀번호, 카카오맵·관광공사·숙박업 조회). 가족 자료는 seoks-ledger `travel/`만 — 12/17 등록 | 허브 `core/travel/`(서버 8850, seoks-travel-sync) | `core/signal/travel/inbox/` · 비공개 seoks-ledger `mail/travel/out/` |
 - 새 줄은 등록 편지를 받은 전략실·실행기·수신기가 넣는다. '받는 길'은 그 프로젝트가 읽을 수 있는 곳: 깃허브가 붙으면 `core/signal/<이름>/inbox/`, 비공개면 seoks-ledger `mail/<이름>/out/`, 깃허브가 없으면 드라이브 `AI/Seoks App/회신함/<이름>/`. 새 프로젝트는 전략실 대화에서 먼저 `준비` 줄로 들어오고 첫 대화의 등록 편지로 독립한다(hq.md 20).

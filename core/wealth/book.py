@@ -23,6 +23,7 @@
 """
 import argparse
 import datetime as dt
+import fcntl
 import glob
 import hashlib
 import json
@@ -112,8 +113,17 @@ def _write(p, obj, mode=0o660):
 def _append(p, obj, mode=0o660):
     _mkdir(os.path.dirname(p))
     new = not os.path.exists(p)
-    with open(p, 'a', encoding='utf-8') as f:
-        f.write(json.dumps(obj, ensure_ascii=False) + '\n')
+    while True:
+        with open(p, 'a', encoding='utf-8') as f:
+            fcntl.flock(f, fcntl.LOCK_EX)
+            try:   # 여는 사이 다른 회차가 이 파일을 옮겨 갔으면 새 파일에 다시 — 옮겨진 파일에 적으면 사라짐
+                if os.stat(p).st_ino != os.fstat(f.fileno()).st_ino:
+                    continue
+            except FileNotFoundError:
+                continue
+            f.write(json.dumps(obj, ensure_ascii=False) + '\n')
+            f.flush()
+        break
     if new:
         _rq(p)
         try:
@@ -187,6 +197,10 @@ def _date(v):
     return s if re.match(r'^\d{4}-\d{2}-\d{2}$', s) else None
 
 
+def _line(v):
+    return re.sub(r'\s+', ' ', re.sub(r'[\x00-\x1f<>]', ' ', str(v or ''))).strip()
+
+
 def check_post(raw):
     """POST /api/wealth/book 본문 검사 → 정리한 작업(op). 틀리면 Reject."""
     try:
@@ -197,9 +211,11 @@ def check_post(raw):
         raise Reject('보낸 모양이 틀림')
     if body.get('op') == 'ack':   # JUDGE 9절 — 발동한 트리거·알림을 석스님이 '봤음'(하루 한 번 다시 알림을 멈춤)
         rid = str(body.get('id') or '')
-        if not re.match(r'^[A-Za-z0-9가-힣._:/\-]{1,80}$', rid):
+        if not re.match(r'^[A-Za-z0-9가-힣._:/\-]{1,96}$', rid):
             raise Reject('봤음 id 모양이 틀림')
         return {'op': 'ack', 'id': rid, 'what': body.get('what') if body.get('what') in ('trigger', 'judgment', 'qa') else 'alert'}
+    if body.get('op') == 'diary':    # 12/22 매매 일기 — 검사와 규칙은 diary.py
+        return {'op': 'diary', 'body': body}
     if body.get('op') == 'action':   # 12/11 화면 개편 — 발동 띠 [했음][안 함][나중에] → 장부 wealth/actions.jsonl(성적표가 채점)
         tid = str(body.get('trigger') or '')
         if not re.match(r'^[A-Za-z0-9가-힣._:\-]{1,80}$', tid):
@@ -208,6 +224,24 @@ def check_post(raw):
         if ch not in ('done', 'skip', 'later'):
             raise Reject('choice는 done·skip·later')
         return {'op': 'action', 'trigger': tid, 'choice': ch, 'note': _name(body.get('note'))[:200]}
+    if body.get('op') == 'answer':   # 12/24 계좌의 목적에 답하신 것 → 장부 wealth/acct/answers.jsonl(acct.take_answers가 purpose.json에 옮김)
+        k, v = str(body.get('k') or ''), _line(body.get('v'))
+        ids = body.get('accounts')
+        if not re.match(r'^[a-z_]{1,20}$', k):
+            raise Reject('목적 칸 이름이 틀림')
+        if not v or len(v) > 200:
+            raise Reject('답은 1~200자')
+        if not isinstance(ids, list) or not ids or len(ids) > 30 or not all(isinstance(x, str) and ACC_RE.match(x) for x in ids):
+            raise Reject('답을 넣을 계좌가 틀림')
+        return {'op': 'answer', 'k': k, 'v': v, 'text': (_line(body.get('text')) or v)[:300], 'accounts': sorted(set(ids))}
+    if body.get('op') == 'fill':     # 12/24 주문표를 어디까지 했는지(입금·환전 확인, 종목마다 산 주식 수) → 장부 wealth/acct/fills.jsonl. 보유는 바꾸지 않는다
+        acc, rec, done = str(body.get('account') or ''), str(body.get('rec') or ''), body.get('done') or {}
+        if not ACC_RE.match(acc) or not re.match(r'^[A-Za-z0-9_\-]{1,60}$', rec):
+            raise Reject('계좌나 추천 id가 틀림')
+        if not isinstance(done, dict) or len(done) > MAX_ROWS:
+            raise Reject('산 주식 수 모양이 틀림')
+        return {'op': 'fill', 'account': acc, 'rec': rec, 'paid': bool(body.get('paid')), 'fx': bool(body.get('fx')), 'end': bool(body.get('end')),
+                'done': {_ticker(t, '산 종목'): _num(n, '산 주식 수', neg=False) for t, n in done.items()}}
     if body.get('op') == 'qa':   # JUDGE 12절 물어보기 — 질문만(공개 쪽엔 id만)
         q = re.sub(r'[\x00-\x08\x0b-\x1f]', '', str(body.get('text') or '')).strip()
         if not q:
@@ -252,7 +286,8 @@ def check_post(raw):
         op['rows'] = out
     else:
         tr = body.get('trades')
-        if not isinstance(tr, list) or not tr or len(tr) > MAX_ROWS:
+        only_cash = tr == [] and isinstance(body.get('cash'), dict) and any(k in CUR and v not in (None, '') for k, v in body['cash'].items())   # 주식은 그대로, 남은 현금만
+        if not isinstance(tr, list) or (not tr and not only_cash) or len(tr) > MAX_ROWS:
             raise Reject(f'trades는 1~{MAX_ROWS}줄 목록')
         out = []
         for i, t in enumerate(tr):
@@ -447,6 +482,12 @@ def _judge_req(data, acc, fp0, fp1, why):
 
 def apply_post(data, op):
     """서비스가 부른다(잠금 안). 거울 고침 + 작업 줄 + 판단 요청 → 응답 dict."""
+    if op['op'] == 'diary':
+        D = _diary()
+        try:
+            return {'ok': True, 'note': D.record(data, op['body']), 'diary': D.view(data)}
+        except D.Reject as e:
+            raise Reject(str(e)) from None
     P = _paths(data)
     with LOCK:
         b = _load(P['mirror'])
@@ -467,6 +508,15 @@ def apply_post(data, op):
             b['actions'] = ([{k: v for k, v in rec.items() if k != 'op'}] + list(b.get('actions') or []))[:50]
             _write(P['mirror'], b)
             return {'ok': True, 'action': {k: v for k, v in rec.items() if k != 'op'}}
+        if op['op'] in ('answer', 'fill'):
+            known = {x.get('id') for x in b['accounts'].get('accounts') or []}
+            if not set(op['accounts'] if op['op'] == 'answer' else [op['account']]) <= known:
+                raise Reject('장부에 없는 계좌')
+            rec = {**op, 'at': t, **({'id': f'{now():%Y%m%d-%H%M%S}-{os.urandom(3).hex()}'} if op['op'] == 'answer' else {})}
+            _append(P['ops'], rec)
+            _replay(b, [rec])
+            _write(P['mirror'], b)
+            return {'ok': True, op['op']: _bare(rec), 'answers': b.get('answers') or [], 'fills': b.get('fills') or {}}
         if op['op'] == 'ack':
             _append(P['ops'], {**op, 'at': t})
             b.setdefault('acks', {})[op['id']] = t
@@ -500,6 +550,14 @@ def apply_post(data, op):
             _judge_req(data, op['account'], fp0, fp1, f'{t[5:16]} {op["source"]} {op["kind"]} {len(change["diff"])}종목 바뀜')
         return {'ok': True, 'account': op['account'], 'changed': fp0 != fp1, 'fp': fp1, 'warnings': warn,
                 'holdings': b['holdings']['accounts'][op['account']], 'change': change}
+
+
+def _diary():
+    import sys
+    if HERE not in sys.path:
+        sys.path.insert(0, HERE)
+    import diary
+    return diary
 
 
 # ───────────── 장부 쪽 — 서버 작업 ─────────────
@@ -557,7 +615,8 @@ def build_mirror(L):
             'changes': list(reversed(_jsonl(os.path.join(db, 'changes.jsonl'), tail=60))),
             'judgments': _judgments(L), 'alerts': list(reversed(_jsonl(os.path.join(L, 'wealth', 'alerts.jsonl'), tail=30))),
             'scoreboard': _scoreboard(L), 'triggers': _triggers(L), 'acks': _acks(L), 'qa': _qa(L),
-            'actions': list(reversed(_jsonl(os.path.join(L, 'wealth', 'actions.jsonl'), tail=50))), 'perf': _perf(L), 'cal': _load(os.path.join(L, 'wealth', 'cal.json')), 'etf_look': _etf_look(L), 'ma_levels': _ma_levels(L), 'synced_at': stamp()}
+            'actions': list(reversed(_jsonl(os.path.join(L, 'wealth', 'actions.jsonl'), tail=50))), 'perf': _perf(L), 'cal': _load(os.path.join(L, 'wealth', 'cal.json')), 'etf_look': _etf_look(L), 'ma_levels': _ma_levels(L), 'screen': _screen(L), 'look': _look(L), 'port_split': _port_split(),
+            'answers': _jsonl(os.path.join(L, 'wealth', 'acct', 'answers.jsonl'), tail=60), 'fills': _fills(_jsonl(os.path.join(L, 'wealth', 'acct', 'fills.jsonl'), tail=300)), 'synced_at': stamp()}
 
 
 def _ma_levels(L):
@@ -566,6 +625,27 @@ def _ma_levels(L):
     if not isinstance(j, dict) or not isinstance(j.get('tickers'), dict):
         return None
     return {'made': j.get('made'), 'tickers': j['tickers'], 'check': j.get('check')}
+
+
+def _port_split():
+    """추천 포트에서 갈린 의견(공개 core/wealth/ports/council.json의 split — ports_council.publish가 결정에서 옮김)."""
+    j = _load(os.path.join(HUB, 'core', 'wealth', 'ports', 'council.json'))
+    s = j.get('split') if isinstance(j, dict) else None
+    return s if isinstance(s, list) else []
+
+
+def _look(L):
+    """첫 화면 다섯의 글(장부 wealth/acct/look.json — 고민해 볼 것·종목마다 생각해 볼 점·좋은 점과 위험·목표의 가정). 모양이 틀리면 싣지 않는다."""
+    s = _load(os.path.join(L, 'wealth', 'acct', 'look.json'))
+    ok = isinstance(s, dict) and isinstance(s.get('at'), str) and isinstance(s.get('acc'), dict) and isinstance(s.get('goals'), dict)
+    return s if ok else None
+
+
+def _screen(L):
+    """첫 화면 글(장부 wealth/screen.json — 판단 쪽이 씀, JUDGE.md 19절). 모양이 틀리면 싣지 않는다(화면은 '정리 없음')."""
+    s = _load(os.path.join(L, 'wealth', 'screen.json'))
+    ok = isinstance(s, dict) and s.get('until') and isinstance(s.get('accounts'), dict) and isinstance(s.get('axes'), list) and len(s['axes']) == 7
+    return s if ok else None
 
 
 def _etf_look(L):
@@ -587,6 +667,17 @@ def _perf(L):
         out['score'] = {k: s[k] for k in ('line', 'month', 'periods', 'curves', 'decisions', 'start', 'asof_us', 'scoreboard_line', 'made') if k in s}
     if isinstance(m, dict):
         out['model'] = {k: m[k] for k in ('ports', 'lines', 'pending', 'asof_us', 'made', 'compare') if k in m}
+    d = _load(os.path.join(L, 'wealth', 'score', 'duel.json'))   # 추천 포트와 내 계좌 비교(core/wealth/duel.py)
+    if isinstance(d, dict):
+        out['duel'] = d
+        try:                                            # 바뀐 추천은 계산을 기다리지 않고 판단 파일에서 바로(12/23 석스님 "즉시성")
+            import duel
+            d['next'] = duel.changes(L, duel.B.HUB)
+        except Exception as e:  # noqa: BLE001
+            print(f'바뀐 추천 못 읽음: {type(e).__name__}')
+    a = _load(os.path.join(L, 'wealth', 'acct', 'view.json'))    # 계좌마다의 목적·추천·비교(core/wealth/acct.py, JUDGE.md 21절)
+    if isinstance(a, dict) and isinstance(a.get('accounts'), dict):
+        out['acct'] = a
     return out
 
 
@@ -647,10 +738,23 @@ def _acks(L):
     return {a.get('id'): a.get('at') for a in _jsonl(os.path.join(L, 'wealth', 'acks.jsonl'), tail=200) if a.get('id')}
 
 
+def _bare(op):
+    return {k: v for k, v in op.items() if k not in ('op', 'oid')}
+
+
+def _fills(rows):
+    """계좌마다 가장 나중에 적은 주문 진행 하나."""
+    return {r['account']: r for r in rows if r.get('account')}
+
+
 def _replay(doc, ops):
     for op in ops:
         try:
-            if op.get('op') == 'account':
+            if op.get('op') == 'answer':
+                doc['answers'] = (list(doc.get('answers') or []) + [_bare(op)])[-60:]
+            elif op.get('op') == 'fill':
+                doc['fills'] = {**(doc.get('fills') or {}), op['account']: _bare(op)}
+            elif op.get('op') == 'account':
                 add_account(doc['accounts'], op)
             elif op.get('op') == 'apply':
                 ch, _, _, _ = apply_op(doc['holdings'], op, op.get('at'))
@@ -679,15 +783,15 @@ def _take_ops(P, applied):
     일지는 장부가 실제로 올라간 것이 확인될 때까지(새로 받은 장부의 op_ids에 있음) 남아, 올리기가 실패했거나 도중에 죽어도 다음 회차가 같은 순서로 다시 넣는다.
     이름표가 장부에 있는 줄은 다시 넣지 않으므로 거래가 두 번 더해지지 않는다."""
     jp = P['ops'] + '.applied'
-    jour = [o for o in _jsonl(jp) if o.get('oid') and o['oid'] not in applied]
+    jour = [o for o in _read_ops(P, jp) if o.get('oid') and o['oid'] not in applied]
     have = {o['oid'] for o in jour}
     for w in sorted(glob.glob(P['ops'] + '.take-*')):      # 옮긴 직후 죽은 회차 — 아직 넣지 않은 줄
-        jour += [o for o in _tagged(w) if o['oid'] not in have and o['oid'] not in applied]
+        jour += [o for o in _tagged(P, w) if o['oid'] not in have and o['oid'] not in applied]
         have = {o['oid'] for o in jour}
     if os.path.exists(P['ops']):
         w = P['ops'] + f'.take-{dt.datetime.now(KST):%Y%m%d%H%M%S}-{os.getpid()}'
         os.replace(P['ops'], w)          # 그사이 서비스가 쓰는 줄은 새 파일로
-        jour += _tagged(w)
+        jour += _tagged(P, w)
     if jour or os.path.exists(jp):
         with open(jp + '.tmp', 'w', encoding='utf-8') as f:
             f.write(''.join(json.dumps(o, ensure_ascii=False) + '\n' for o in jour))
@@ -698,9 +802,69 @@ def _take_ops(P, applied):
     return jour
 
 
-def _tagged(w):
+def _read_ops(P, p):
+    """작업 줄 읽기 — 못 읽으면 OSError를 그대로 올림('빈 파일'로 보고 지우면 화면에서 넣은 매매 기록이 사라져 이미 한 일을 또 하라고 알림, 12/22 아스트라 6차).
+    깨진 줄은 버리지 않고 .bad에 남김."""
+    if not os.path.exists(p):
+        return []
+    with open(p, 'rb') as f:
+        fcntl.flock(f, fcntl.LOCK_SH)   # 쓰는 중이면 끝날 때까지
+        raw = f.read()
+    out = []
+    for ln in raw.split(b'\n'):
+        if not ln.strip():
+            continue
+        try:
+            o = json.loads(ln.decode('utf-8'))
+            if not isinstance(o, dict):
+                raise ValueError
+            out.append(o)
+        except ValueError:
+            _append(P['ops'] + '.bad', {'raw': ln.decode('utf-8', 'replace'), 'err': '줄이 깨짐', 'failed_at': stamp()})
+    return out
+
+
+def pending_accounts(L, data):
+    """화면에서 넣었지만 아직 장부에 안 들어간 보유 변경의 {계좌: 넣은 때}. 어느 계좌인지 모르면 '*', 못 읽으면 None."""
+    P, out = _paths(data), {}
+    ids = _load(os.path.join(_db(os.path.realpath(L)), 'op_ids.json'), [])
+    try:
+        for p in (P['ops'], P['ops'] + '.applied', *glob.glob(P['ops'] + '.take-*')):
+            if not os.path.exists(p):
+                continue
+            with open(p, encoding='utf-8') as f:
+                fcntl.flock(f, fcntl.LOCK_SH)
+                rows = [json.loads(z) for z in f if z.strip()]
+            for o in rows:
+                if o.get('op') in ('apply', 'import') and not (o.get('oid') and isinstance(ids, list) and o['oid'] in ids):
+                    a = str(o.get('account') or '*') if o['op'] == 'apply' else '*'
+                    out[a] = min(out.get(a) or '9', str(o.get('at') or ''))
+        # 못 넣고 .bad로 빠진 보유 변경 — 다시 넣거나(그 계좌의 더 새 변경이 장부에 생김) .bad에서 지울 때까지 반영 전으로 봄. 어느 계좌인지 모르는 것(깨진 줄·통째 넣기)은 지워야만 풀림
+        done = {}
+        for c in _jsonl(os.path.join(_db(os.path.realpath(L)), 'changes.jsonl')):
+            a = str(c.get('account'))
+            done[a] = max(done.get(a) or '', str(c.get('ts') or ''))
+        for o in _jsonl(P['ops'] + '.bad'):
+            if o.get('op') in ('apply', 'import') or 'raw' in o:
+                a, at = str(o.get('account') or '*') if o.get('op') == 'apply' else '*', str(o.get('failed_at') or '')
+                if at and (a == '*' or _secs(done.get(a)) <= _secs(at)):
+                    out[a] = min(out.get(a) or '9', at)
+    except (OSError, ValueError, AttributeError):
+        return None
+    return out
+
+
+def _secs(s):
+    try:
+        d = dt.datetime.fromisoformat(str(s))
+        return (d if d.tzinfo else d.replace(tzinfo=KST)).timestamp()
+    except ValueError:
+        return 0.0
+
+
+def _tagged(P, w):
     """옮겨 둔 줄에 이름표를 붙여 그 파일에 다시 적고 돌려준다(두 번 읽어도 같은 이름표)."""
-    ops = _jsonl(w)
+    ops = _read_ops(P, w)
     if any(not o.get('oid') for o in ops):
         for o in ops:
             o.setdefault('oid', uuid.uuid4().hex[:16])
@@ -710,14 +874,14 @@ def _tagged(w):
     return ops
 
 
-def _ops_alarm(L, n):
+def _ops_alarm(L, n, todo='서버 자료 폴더 wealth/in/book_ops.jsonl.bad의 까닭을 보고 손으로 넣는다.'):
     try:
         import sys
         if HERE not in sys.path:
             sys.path.insert(0, HERE)
         import wbase as W
         t = W.now()
-        W.leave_alarm(L, 'book', f'wealth-화면입력실패-{t:%m%d}', W.alarm_body(f'화면에서 넣은 작업 {n}건을 장부에 못 넣음', '서버 자료 폴더 wealth/in/book_ops.jsonl.bad의 까닭을 보고 손으로 넣는다.', t), t)
+        W.leave_alarm(L, 'book', f'wealth-화면입력실패-{t:%m%d}', W.alarm_body(f'화면에서 넣은 작업 {n}건을 장부에 못 넣음', todo, t), t)
     except Exception as e:
         print(f'작업 실패 경보 못 씀 {type(e).__name__}')
 
@@ -736,7 +900,15 @@ def sync(L, data):
     ids = _load(ids_p, None if os.path.exists(ids_p) else [])
     if not isinstance(ids, list):
         return 0, '장부(op_ids)를 못 읽어 쓰지 않음 — 작업 줄은 그대로 두고 다음 회차에 다시'
-    ops = _take_ops(P, set(ids))
+    bad_p = P['ops'] + '.bad'
+    bad0 = os.path.getsize(bad_p) if os.path.exists(bad_p) else 0
+    try:
+        ops = _take_ops(P, set(ids))
+    except OSError as e:
+        _ops_alarm(L, '몇', '작업 줄 파일을 못 읽거나 못 씀 — 지우지 않고 다음 회차에 다시')
+        return 0, f'화면 작업 줄을 못 읽음({type(e).__name__}) — 지우지 않고 다음 회차에 다시'
+    if os.path.exists(bad_p) and os.path.getsize(bad_p) > bad0:   # 깨진 줄 — 무엇을 잃었는지 모르니 알림
+        _ops_alarm(L, '몇')
     n, failed = 0, 0
     if ops:
         for op in ops:
@@ -745,6 +917,14 @@ def sync(L, data):
                     os.makedirs(os.path.join(L, 'wealth'), exist_ok=True)
                     with open(os.path.join(L, 'wealth', 'actions.jsonl'), 'a', encoding='utf-8') as f:
                         f.write(json.dumps({k: v for k, v in op.items() if k not in ('op', 'oid')}, ensure_ascii=False) + '\n')
+                    n += 1
+                elif op.get('op') in ('answer', 'fill'):
+                    os.makedirs(os.path.join(L, 'wealth', 'acct'), exist_ok=True)
+                    with open(os.path.join(L, 'wealth', 'acct', op['op'] + 's.jsonl'), 'a', encoding='utf-8') as f:
+                        f.write(json.dumps(_bare(op), ensure_ascii=False) + '\n')
+                    n += 1
+                elif op.get('op') == 'diary':
+                    _diary().to_ledger(L, op)
                     n += 1
                 elif op.get('op') == 'ack':
                     os.makedirs(os.path.join(L, 'wealth'), exist_ok=True)
@@ -823,7 +1003,23 @@ def sync(L, data):
             m = build_mirror(L)
             _replay(m, _jsonl(P['ops']))      # 이 사이 들어온 작업
             _write(P['mirror'], m)
+            try:
+                _diary().sync_mirror(L, data)
+            except Exception as e:
+                print(f'매매 일기 거울 못 씀 {type(e).__name__}')
     return n, f'장부에 작업 {n}건 넣음'
+
+
+def _runs(name):
+    """누가 할지(예산판 lean 칸 — B 구독이 먼저인 달이 있다). 못 읽으면 전처럼 API."""
+    try:
+        import importlib.util
+        sp = importlib.util.spec_from_file_location('seoks_api_exec', os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'tools', 'api_exec.py'))
+        m = importlib.util.module_from_spec(sp)
+        sp.loader.exec_module(m)
+        return m.runs_line(name)
+    except Exception:  # noqa: BLE001
+        return 'API'
 
 
 def _letter(acc, req, t):
@@ -834,7 +1030,7 @@ def _letter(acc, req, t):
 - 급함: 즉시
 - 할 때: 바로
 - 모델: judge
-- 실행: API
+- 실행: {_runs('판단요청')}
 - 상한: 웹 검색 0회 · 계정 B 사용량 약 8% 안
 - 결과 둘 곳: 비공개 장부 seoks-ledger `wealth/judgments/{acc}/<YYYYMMDD-HHMM>.json` (B가 못 쓰면 드라이브 `AI/자산관리사/판단_B/` — 전략실이 옮김) + hq 결과 편지(보유·숫자 없이)
 - 계좌: {acc} · 지문은 공개 편지에 쓰지 않음(12/14 — 종목 적은 계좌는 대입으로 풀림) → 장부 holdings.json의 이 계좌 `fp`(없으면 `python3 -c "import sys;sys.path.insert(0,'core/wealth');import book"`의 book.fp_of)로 · 처음 바뀐 때 {str(req.get('first'))[:16]} · 마지막 {str(req.get('last'))[:16]}
@@ -979,10 +1175,12 @@ def _pool_close(hub, ticker):
 
 
 def _px(hub, ticker):
-    """px 파일 값에, 풀 종가가 더 새것이면 그 날짜·종가로 → (날짜, 종가, 최근 1년 주당 배당 합) 또는 None. 배당은 px 파일 그대로."""
-    a, b = _px_file(hub, ticker), _pool_close(hub, ticker)
+    """px 파일 값에, 풀 종가가 더 새것이면 그 날짜·종가로 → (날짜, 종가, 최근 1년 주당 배당 합, 고른 한 해치) 또는 None.
+    배당 내역은 px 파일 것이지만 두 합계는 고른 종가 날짜를 기준일로 다시 센다(12/22 다13 세 번째 — 종가는 새 날짜인데 1년 창은 옛 날짜이던 것)."""
+    b = _pool_close(hub, ticker)
+    a = _px_file(hub, ticker, b[0] if b else None)   # 파일은 한 번만 읽는다 — 두 번째 읽기만 실패하면 배당이 0이 되던 것
     if b and (a is None or b[0] > a[0]):
-        return b[0], b[1], a[2] if a else 0
+        return (b[0], b[1], *(a[2:] if a else (0, 0)))
     return a
 
 
@@ -995,8 +1193,9 @@ def _px_stale(d, cur):
         return False
 
 
-def _px_file(hub, ticker):
-    """허브 stock/data/px/<키>.json(Stock 시세 형식 d0·dd·c·dv) → (날짜, 종가, 최근 1년 주당 배당 합) 또는 None."""
+def _px_file(hub, ticker, asof=None):
+    """허브 stock/data/px/<키>.json(Stock 시세 형식 d0·dd·c·dv) → (날짜, 종가, 최근 1년 주당 배당 합, 고른 한 해치) 또는 None.
+    asof(날짜 글자)가 파일의 마지막 봉보다 뒤면 배당 두 합계만 그 날을 기준일로 센다 — 날짜·종가는 파일의 마지막 봉 그대로."""
     o = _load(os.path.join(hub, 'stock', 'data', 'px', f'{ticker}.json'))
     if not isinstance(o, dict) or not o.get('c'):
         return None
@@ -1006,27 +1205,29 @@ def _px_file(hub, ticker):
         d = d + dt.timedelta(days=int(x))
         days.append(d)
     last = days[min(len(days), len(o['c'])) - 1]
-    return last.isoformat(), float(o['c'][-1]), round(_div_1y(o.get('dv'), last), 6)
+    base = max(last, _ymd(asof) or last)
+    return last.isoformat(), float(o['c'][-1]), round(_div_1y(o.get('dv'), base), 6), round(_div_1y(o.get('dv'), base, even=True), 6)
 
 
 def _ymd(s):
-    """20251219 · '2025-12-19' → date. 못 읽으면 None."""
-    s = re.sub(r'\D', '', str(s))[:8]
+    """20251219 · '2025-12-19' · '2025/12/19' → date. 여덟 자리(연 넷·달 둘·날 둘)가 아니면 None — 숫자만 이어 붙이면 '2026-1-15'가 11월 5일로 읽힌다."""
+    m = re.match(r'\s*(\d{4})[-/.]?(\d{2})[-/.]?(\d{2})(?!\d)', str(s))
     try:
-        return dt.date(int(s[:4]), int(s[4:6]), int(s[6:8]))
+        return dt.date(*map(int, m.groups())) if m else None
     except ValueError:
         return None
 
 
-def _div_1y(dv, last):
-    """배당락일이 (기준일−365일, 기준일] 안인 주당 배당 합. 날짜는 숫자·글자 모두 date로 바꿔 견준다(12/22 다13 — 글자 비교라 기준 해 1월부터 다 들어가 최대 두 배).
-    배당락일이 해마다 며칠씩 앞당겨지면 365일 안에 같은 차례가 두 번 든다(SPY 2025-12-19·2026-12-18 → 분기 배당 5번) — 가장 새 배당과 350일 넘게 떨어진 옛 차례는 뺀다.
-    주마다 주는 종목(1년 40번 넘음)은 옛 차례 폭이 좁아 360일로."""
+def _div_1y(dv, last, even=False):
+    """배당락일이 (기준일−365일, 기준일] 안인 주당 배당 합 — 실제 지급건을 모두 더한다(12/22 다13 두 번째: 350일 컷이 특별배당·연 1회 배당의 실제 지급을 지웠다).
+    날짜는 숫자·글자 모두 date로 바꿔 견준다(글자 비교라 기준 해 1월부터 다 들어가 최대 두 배이던 것).
+    even=True = '고른 한 해치'(칸 이름 div_even_ps) — 배당락일이 해마다 며칠씩 앞당겨지면 365일 안에 같은 차례가 두 번 든다(연 1회 배당이면 두 해치).
+    가장 새 배당에서 350일(한 해 40번 넘게 주면 360일) 이상 떨어진 옛 차례를 뺀 어림값이고 특별배당·횟수가 바뀐 해에는 틀릴 수 있다."""
     win = sorted((d, float(a)) for d, a in ((_ymd(x[0]), x[1]) for x in dv or []) if d and last - dt.timedelta(days=365) < d <= last)
-    if not win:
-        return 0.0
-    cut = win[-1][0] - dt.timedelta(days=360 if len(win) > 40 else 350)
-    return sum(a for d, a in win if d > cut)
+    if even and win:
+        cut = win[-1][0] - dt.timedelta(days=360 if len(win) > 40 else 350)
+        win = [(d, a) for d, a in win if d > cut]
+    return sum(a for _, a in win)
 
 
 def daily(L, hub, date=None):
@@ -1044,7 +1245,7 @@ def daily(L, hub, date=None):
             r = {'ticker': h.get('ticker'), 'qty': h.get('qty'), 'avg': h.get('avg'), 'cur': h.get('cur')}
             if p:
                 r.update({'px_date': p[0], 'close': p[1], 'value': round(p[1] * float(h.get('qty') or 0), 2),
-                          'div_ttm_ps': p[2], 'div_ttm': round(p[2] * float(h.get('qty') or 0), 2),
+                          'div_ttm_ps': p[2], 'div_ttm': round(p[2] * float(h.get('qty') or 0), 2), 'div_even_ps': p[3],   # div_even_ps = 겹친 차례를 뺀 고른 한 해치(어림)
                           'yield_pct': round(p[2] / p[1] * 100, 2) if p[1] else None})
                 if _px_stale(p[0], h.get('cur')):
                     r['stale'] = True

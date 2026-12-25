@@ -6,7 +6,7 @@ const ISS = '../core/seokonomy/issues/';
 const WK = '../core/seokonomy/week/';
 let IDX = null; const CACHE = {}, TBL = {};
 let SIG = '';
-const OLD = '<p class="empty">옛 판은 더 보여 주지 않는다.</p>';
+const OLD = '<p class="empty">이전 판은 더 이상 보여 주지 않습니다.</p>';
 function setTabs(x) {
   const tabs = x && Number(x.v) >= 3 ? (x.tabs || []).map(t => [t.id, t.name]) : [];
   const sig = tabs.map(t => t[0]).join(',') || '-';
@@ -45,7 +45,7 @@ async function show(v0, date) {
   document.querySelectorAll('.tab').forEach(b => b.setAttribute('aria-selected', b.dataset.v === view));
   document.querySelectorAll('.view').forEach(s => s.classList.toggle('on', s.id === 'v-' + view));
   const el = $('#v-' + view);
-  if (!iss) { el.innerHTML = '<p class="empty">아직 나온 호가 없다.</p>'; return; }
+  if (!iss) { el.innerHTML = '<p class="empty">아직 나온 호가 없습니다.</p>'; return; }
   if (!x) { el.innerHTML = '<p class="empty">이 호를 읽지 못했습니다. 잠시 뒤 다시 열어 주세요.</p>'; return; }
   if (!v3) { el.innerHTML = OLD; return; }
   el.innerHTML = SKV3.render(view, x, x._t);

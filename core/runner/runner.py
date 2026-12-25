@@ -29,7 +29,7 @@
 저장소는 줄과 상관없이 한 벌씩(/srv/seoks/repos/all/<저장소>@<갈래>, server.repos의 sparse_exclude면 그 경로는 안 받음).
 키 값은 어디에도 쓰지 않는다: 로그에서는 값이 *** 로 가려지고, 저장소 기록에는 작업 이름·시각·성공 여부·메모리만 남는다.
 """
-import argparse, concurrent.futures, contextlib, copy, datetime as dt, fcntl, fnmatch, hashlib, json, os, re, shlex, shutil, signal, subprocess, sys, threading, time
+import argparse, concurrent.futures, contextlib, copy, datetime as dt, fcntl, fnmatch, glob, hashlib, json, os, re, shlex, shutil, signal, subprocess, sys, threading, time
 
 KST = dt.timezone(dt.timedelta(hours=9))
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -75,9 +75,13 @@ def say(*a):
     print(now_kst().strftime('%m-%d %H:%M:%S'), *a, flush=True)
 
 
+PROCS = set()   # 지금 떠 있는 아래 프로세스(묶음 우두머리 pid) — 하드 한도로 끝낼 때 같이 끝냄
+
+
 def git(args, cwd, check=True, quiet=True, timeout=600):
     p = subprocess.Popen(['git'] + args, cwd=cwd, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True, start_new_session=True,
                          env=dict(os.environ, GIT_TERMINAL_PROMPT='0'))
+    PROCS.add(p.pid)
     try:
         out, err = p.communicate(timeout=timeout)
     except BaseException:   # 시간 초과·TickTimeout — git이 띄운 전송 도우미까지 같이 끝낸다(남으면 다음 차례와 같은 사본을 만짐)
@@ -87,6 +91,8 @@ def git(args, cwd, check=True, quiet=True, timeout=600):
             pass
         p.wait()
         raise
+    finally:
+        PROCS.discard(p.pid)
     r = subprocess.CompletedProcess(['git'] + args, p.returncode, out, err)
     if check and r.returncode != 0:
         last = ((r.stderr or r.stdout).strip().splitlines() or [''])[-1]
@@ -116,16 +122,83 @@ def time_limit(sec, what=''):
         signal.signal(signal.SIGALRM, old)
 
 
+class TickHard(BaseException):
+    """tick 전체 하드 한도(TickGuard) — 작업별로 `except TickTimeout`에 삼켜지지 않게 따로 둔다."""
+
+
+HELD = {}   # 이 tick이 쥔 잠금 {이름: 잡은 때} — 하드 한도 기록에 남김
+
+
+class TickGuard:
+    """tick 하드 시간 한도(12/22 — 잠금을 쥔 채 멈춘 tick이 자리를 끝없이 막지 않게).
+    단계마다 phase(이름, 초)로 마감을 새로 적는다. 넘으면 ① 쥔 잠금을 기록하고 ② 큰 줄기에 TickHard를 던져 정리하며 끝내고
+    ③ 그래도 GRACE초 안에 단계가 안 바뀌면 아래 프로세스를 끊고 프로세스를 바로 끝낸다(flock은 운영체제가 풂)."""
+    GRACE = 60
+
+    def __init__(self, lane):
+        self.lane, self.n, self.fired, self.what, self.end = lane, 0, None, '', None
+        self.mu = threading.Lock()
+        self.stop = threading.Event()
+        self.old = signal.signal(signal.SIGUSR1, self._boom)
+        threading.Thread(target=self._watch, daemon=True).start()
+
+    def phase(self, what, sec):
+        with self.mu:
+            self.n, self.what, self.sec, self.end, self.t0 = self.n + 1, what, sec, time.monotonic() + sec, now_kst()
+
+    def close(self):
+        with self.mu:
+            self.n, self.end = self.n + 1, None
+        self.stop.set()
+        signal.signal(signal.SIGUSR1, self.old or signal.SIG_DFL)
+
+    def _boom(self, *_):
+        if self.fired == self.n:   # 신호가 오는 사이 다음 단계로 넘어갔으면 무시
+            raise TickHard(f'tick 하드 한도 — {self.what} {self.sec:.0f}초 넘음')
+
+    def _watch(self):
+        while not self.stop.wait(0.5):
+            with self.mu:
+                late = time.monotonic() - self.end if self.end else -1
+                if late < 0:
+                    continue
+                first = self.fired != self.n
+                self.fired = self.n
+            if first:
+                self._note()
+                os.kill(os.getpid(), signal.SIGUSR1)
+            elif late > self.GRACE:
+                say(f'tick 하드 한도 — {self.what}: 정리도 {self.GRACE}초 넘게 멈춰 바로 끝냄')
+                for pid in list(PROCS):
+                    try:
+                        os.killpg(pid, signal.SIGKILL)
+                    except OSError:
+                        pass
+                os._exit(75)
+
+    def _note(self):
+        try:
+            held = {k: v for k, v in list(HELD.items())}
+            say(f'tick 하드 한도 — {self.lane} · {self.what} {self.sec:.0f}초 넘음 · 쥔 잠금 {held}')
+            with open(root('state', 'tick_guard.jsonl'), 'a', encoding='utf-8') as f:
+                f.write(json.dumps({'at': now_kst().isoformat(timespec='seconds'), 'lane': self.lane, 'what': self.what, 'limit_s': self.sec,
+                                    'since': self.t0.isoformat(timespec='seconds'), 'held': held, 'pid': os.getpid()}, ensure_ascii=False) + '\n')
+        except Exception as e:  # noqa: BLE001 — 기록 실패가 한도를 막지 않게
+            say('하드 한도 기록 실패', type(e).__name__)
+
+
 class Lock:
     """flock 잠금. 못 잡으면 ok=False(기다리지 않음). wait=True면 끝까지, 숫자면 그 초만큼만 기다림."""
     def __init__(self, name, wait=False):
         os.makedirs(root('state', 'locks'), exist_ok=True)
+        self.name = name
         self.f = open(root('state', 'locks', name + '.lock'), 'w')
         end = time.time() + (wait if not isinstance(wait, bool) else 0)
         while True:
             try:
                 fcntl.flock(self.f, fcntl.LOCK_EX | (0 if wait is True else fcntl.LOCK_NB))
                 self.ok = True
+                HELD[name] = now_kst().strftime('%H:%M:%S')
             except BlockingIOError:
                 self.ok = False
                 if time.time() < end:
@@ -134,6 +207,8 @@ class Lock:
             break
 
     def release(self):
+        if self.ok:
+            HELD.pop(self.name, None)
         try:
             fcntl.flock(self.f, fcntl.LOCK_UN)
             self.f.close()
@@ -143,7 +218,7 @@ class Lock:
 
 def repo_keys(job):
     ks = [f"{job.get('repo', HUB_REPO)}@{job.get('branch', 'main')}" + (f"+{job['own_clone']}" if job.get('own_clone') else '')]
-    ks += [f"{c['repo']}@{c.get('branch', 'main')}" for c in job.get('checkouts', [])]
+    ks += [f"{c['repo']}@{c.get('branch', 'main')}" + (f"+{c['own']}" if c.get('own') else '') for c in job.get('checkouts', [])]
     return sorted(set(ks))
 
 
@@ -362,11 +437,14 @@ def load_jobs():
             if k in j and j[k] is None:
                 del j[k]
     jobs = {j['name']: j for j in d['jobs']}
+    JOBS.clear()
+    JOBS.update(jobs)
     SERVER.clear()
     SERVER.update(d.get('server') or {})
     return d, jobs
 
 
+JOBS = {}    # 이름 → 작업(load_jobs가 채움) — 뒤잇기가 앞 작업의 지금 줄을 찾을 때
 SERVER = {}  # jobs.json 'server' 칸(2GB 모드 설정)
 # skip_if를 보는 실행 이유 기본값 — 12/11 검수 12: once 잡이 skip_if를 평가하지 않아 04:05 안전장치가 오작동(상대 경로 탓이 아니었음).
 SKIP_ON_DEFAULT = ['cron', 'after', 'queue', 'once']
@@ -486,14 +564,27 @@ def _window_hold(job, now, bw):
 
 
 def heavy_cut(job, now):
-    """아침 창 보호(12/19 — chart-daily가 42분 큰 자리를 쥠): server.heavy_guard 창에 시작한 heavy 작업은 (최대 분, 미룰 시각 "21:00"). 아니면 None."""
+    """아침 창 보호(12/19 — chart-daily가 42분 큰 자리를 쥠): server.heavy_guard 창에 시작한 heavy 작업은 (최대 분, 미룰 시각들). 아니면 None.
+    미룰 시각은 작업의 defer_to가 있으면 그것, 없으면 heavy_guard의 것 — 글자 하나나 목록(12/22: ["08:45", "21:00"])."""
     g = SERVER.get('heavy_guard') or {}
     if not job.get('heavy'):
         return None
     for w in g.get('windows', []):
         if ((now.weekday() + 1) % 7) in cron_parse('0 0 * * ' + w['days'])[4] and in_window(now, w['from'], w['to']):
-            return float(g.get('max_min', 30)), g.get('defer_to', '21:00')
+            return float(g.get('max_min', 30)), job.get('defer_to') or g.get('defer_to', '21:00')
     return None
+
+
+def defer_time(at, t):
+    """미룰 시각 목록에서 '지금+10분보다 뒤인 같은 날 첫 시각'. 남은 시각이 없으면 다음 날로 넘기지 않고 10분 뒤
+    (12/22: 꺼진 게임 시간에 맞춘 21:00 하나뿐이라 아침에 끊긴 chart-daily가 11시간 밀림)."""
+    soon = t + dt.timedelta(minutes=10)
+    for hm in sorted([at] if isinstance(at, str) else at):
+        h, m = map(int, hm.split(':'))
+        x = t.replace(hour=h, minute=m, second=0, microsecond=0)
+        if x > soon:
+            return x
+    return soon
 
 
 def mem_free_mb():
@@ -501,6 +592,17 @@ def mem_free_mb():
         return int(re.search(r'^MemAvailable:\s+(\d+)', open('/proc/meminfo').read(), re.M).group(1)) // 1024
     except (OSError, AttributeError):
         return None
+
+
+def mem_free_mb():
+    """남은 메모리(MB, /proc/meminfo MemAvailable). 못 읽으면 0 — 작은 자리 둘째는 쉰다."""
+    try:
+        for line in open('/proc/meminfo'):
+            if line.startswith('MemAvailable:'):
+                return int(line.split()[1]) // 1024
+    except OSError:
+        pass
+    return 0
 
 
 def light_pass(job, js, sched, now):
@@ -566,13 +668,26 @@ def read_state(lane):
     return jload(state_path(lane), None)
 
 
-def all_job_state(name):
-    for f in os.listdir(root('state')) if os.path.isdir(root('state')) else []:
+def job_states(jobs):
+    """{작업: 상태} — 줄을 옮긴 작업은 옛 줄 상태 파일에도 칸이 남아 있다(12/22: brief-lock이 돌았는데 빈 칸이 덮음).
+    작업표에 있는 작업은 지금 줄(lane_of)의 것만, 작업표에 없는 옛 작업은 가장 늦게 끝난 것."""
+    out = {}
+    for f in sorted(os.listdir(root('state'))) if os.path.isdir(root('state')) else []:
         if f.startswith('state-') and f.endswith('.json'):
-            s = jload(root('state', f), {}) or {}
-            if name in s.get('jobs', {}):
-                return s['jobs'][name]
-    return {}
+            for n, v in ((jload(root('state', f), {}) or {}).get('jobs') or {}).items():
+                if n in jobs:
+                    if f == f'state-{lane_of(jobs[n])}.json':
+                        out[n] = v
+                elif n not in out or str(v.get('last_end') or '') > str(out[n].get('last_end') or ''):
+                    out[n] = v
+    return out
+
+
+def all_job_state(name, jobs=None):
+    job = (jobs or {}).get(name)
+    if job:
+        return ((read_state(lane_of(job)) or {}).get('jobs') or {}).get(name, {})
+    return job_states({}).get(name, {})
 
 
 # ───────────────────────── 저장소 ─────────────────────────
@@ -597,10 +712,61 @@ def drop_stale_locks(d):
             pass
 
 
-def ensure_repo(lane, repo, branch='main', fresh=True, own=None, timeout=1800):
+def link_or_copy(src, dst):
+    """사본 베끼기: git 객체(한번 쓰면 안 바뀜)는 하드 링크로 나눠 쓰고, 나머지는 복사(12/24 디스크 90%)."""
+    sep = os.sep
+    if f'{sep}.git{sep}objects{sep}' in src and f'{sep}objects{sep}info{sep}' not in src:
+        try:
+            os.link(src, dst)
+            return dst
+        except OSError:
+            pass
+    return shutil.copy2(src, dst)
+
+
+def ahead(d):
+    """아직 못 올린 내 커밋 수(원격 갈래 기준). 모르면 0."""
+    r = git(['rev-list', '--count', 'FETCH_HEAD..HEAD'], cwd=d, check=False)
+    try:
+        return int((r.stdout or '0').strip() or 0)
+    except ValueError:
+        return 0
+
+
+def lost_alternate(d):
+    """백업 거울의 객체를 빌려 쓰는 사본(disk.py share, 12/24)인데 그 거울이 사라졌나 — 그러면 사본을 새로 받아야 한다."""
+    try:
+        with open(os.path.join(d, '.git', 'objects', 'info', 'alternates'), encoding='utf-8') as f:
+            return any(p.strip() and not os.path.isdir(p.strip()) for p in f)
+    except OSError:
+        return False
+
+
+def own_sparse(d, repo, own):
+    """작업용 따로 사본(own_clone)에는 큰 그림 파일을 펼치지 않는다(12/24 디스크 90%). own_full 에 적힌 사본(배포)은 전부 펼침."""
+    conf = (SERVER.get('repos') or {}).get(repo) or {}
+    ex = conf.get('own_sparse_exclude')
+    if not ex or own in conf.get('own_full', []):
+        return
+    want = ['/*'] + ['!' + x for x in (conf.get('sparse_exclude') or []) + ex]
+    try:
+        with open(os.path.join(d, '.git', 'info', 'sparse-checkout'), encoding='utf-8') as f:
+            if f.read().split() == want:
+                return
+    except OSError:
+        pass
+    git(['sparse-checkout', 'set', '--no-cone', *want], cwd=d, timeout=1800)
+
+
+def ensure_repo(lane, repo, branch='main', fresh=True, own=None, timeout=1800, keep=False):
+    """keep(12/24 계좌별 추천 wealth-acct): 한 번 적으면 고치지 않는 기록을 쓰는 사본 — 올리기가 실패해 남은 내 커밋을 버리지 않고
+    원격 위에 다시 얹는다(옛 장부로 돌아가 다른 값을 적지 않게). 얹다 부딪히면 사본을 그대로 두고 멈춘다(사람이 봐야 함)."""
     d = repo_dir(lane, repo, branch, own)
     base = repo_dir(lane, repo, branch)
-    if own and not os.path.isdir(os.path.join(d, '.git')) and os.path.isdir(os.path.join(base, '.git')):
+    if lost_alternate(d):
+        say(f'{os.path.basename(d)}: 빌려 쓰던 백업 거울이 없어 새로 받음')
+        shutil.rmtree(d, ignore_errors=True)
+    if own and not os.path.isdir(os.path.join(d, '.git')) and os.path.isdir(os.path.join(base, '.git')) and not lost_alternate(base):
         # 처음 한 번은 이미 받아 둔 사본의 .git을 베낌(새로 받기보다 싸다) — 아래 fetch·reset이 최신으로 맞춤
         tmp = d + '.new'
         shutil.rmtree(tmp, ignore_errors=True)
@@ -608,7 +774,8 @@ def ensure_repo(lane, repo, branch='main', fresh=True, own=None, timeout=1800):
         try:
             if not bl.ok:
                 raise RuntimeError('다른 작업이 쓰는 중')
-            shutil.copytree(os.path.join(base, '.git'), os.path.join(tmp, '.git'), symlinks=True, ignore=shutil.ignore_patterns('*.lock', 'rebase-*', 'tmp_*'))
+            shutil.copytree(os.path.join(base, '.git'), os.path.join(tmp, '.git'), symlinks=True, ignore=shutil.ignore_patterns('*.lock', 'rebase-*', 'tmp_*'),
+                            copy_function=link_or_copy)
             git(['rev-parse', '--verify', '-q', 'HEAD^{tree}'], cwd=tmp)
             shutil.rmtree(d, ignore_errors=True)
             os.rename(tmp, d)
@@ -621,17 +788,31 @@ def ensure_repo(lane, repo, branch='main', fresh=True, own=None, timeout=1800):
         os.makedirs(os.path.dirname(d), exist_ok=True)
         shutil.rmtree(d, ignore_errors=True)
         ex = ((SERVER.get('repos') or {}).get(repo) or {}).get('sparse_exclude')
+        ref = ['--reference-if-able', root('backup', 'mirror', repo + '.git')]   # 처음부터 백업 거울의 객체를 빌려 써 새로 쌓지 않는다(12/24)
         if ex:  # 쓰지 않는 큰 폴더는 안 받는다(비원뿔 sparse — 나머지는 그대로)
-            git(['clone', '-q', '--depth', '1', '--no-checkout', '-b', branch, repo_url(repo), d], cwd=root(), timeout=1800)
+            git(['clone', '-q', *ref, '--depth', '1', '--no-checkout', '-b', branch, repo_url(repo), d], cwd=root(), timeout=1800)
             git(['sparse-checkout', 'set', '--no-cone', '/*'] + ['!' + x for x in ex], cwd=d)
             git(['checkout', '-q', branch], cwd=d, timeout=1800)
         else:
-            git(['clone', '-q', '--depth', '1', '-b', branch, repo_url(repo), d], cwd=root(), timeout=1800)
+            git(['clone', '-q', *ref, '--depth', '1', '-b', branch, repo_url(repo), d], cwd=root(), timeout=1800)
+        if own:
+            own_sparse(d, repo, own)
     elif fresh:
         drop_stale_locks(d)
         git(['rebase', '--abort'], cwd=d, check=False)
+        if own:
+            own_sparse(d, repo, own)
         # 깊이 없이 받으면 가진 커밋까지만 이어 받아 pull --rebase가 성립한다
         git(['fetch', '-q', 'origin', branch], cwd=d, timeout=timeout)
+        if keep and ahead(d):
+            git(['reset', '-q', '--hard', 'HEAD'], cwd=d)   # 커밋 안 된 찌꺼기만 버림
+            git(['clean', '-qfd'], cwd=d)
+            r = git(['rebase', '-q', 'FETCH_HEAD'], cwd=d, check=False)
+            if r.returncode:
+                git(['rebase', '--abort'], cwd=d, check=False)
+                raise RuntimeError(f'{repo}: 못 올린 기록이 원격과 부딪힘 — 사본을 그대로 둠(버리지 않음)')
+            say(f'{repo}: 못 올린 커밋 {ahead(d)}개를 원격 위에 다시 얹음')
+            return d
         git(['reset', '-q', '--hard', 'FETCH_HEAD'], cwd=d)
         git(['clean', '-qfd'], cwd=d)
     return d
@@ -898,6 +1079,61 @@ def light_wants(job):
     return light_pass(job, js, sched, now_kst())
 
 
+def watch_night(job, js, now):
+    """watch_after_ok("21:00")가 있는 작업이 오늘 이미 성공했으면, 코드 푸시 감시는 그 시각까지 미룬다(그 시각을 넘겼으면 None = 바로).
+    12/22 chart-daily가 10:16~10:57 코드 푸시로 다시 돌아 큰 자리를 쥐고 다른 작업이 50분 밀림."""
+    hm = job.get('watch_after_ok')
+    if not hm or js.get('last_ok_date') != now.date().isoformat():
+        return None
+    h, m = map(int, hm.split(':'))
+    t = now.replace(hour=h, minute=m, second=0, microsecond=0)
+    return t if t > now else None
+
+
+def cron_due(job, js, now, since=None):
+    """정시 칸 차례면 ('cron', 칸 시각, []), 아니면 None."""
+    if job.get('cron'):
+        if job.get('daily'):
+            start = now.replace(hour=0, minute=0, second=0, microsecond=0)
+            if 'late_ok_min' in job:  # 12/19 O-hq-편지묶음-1219 7: 밤 늦은 시각(23:40 fusion-score)이 자정을 넘겨 밀리면 줍지 못하던 구멍 — 적어 둔 한도만큼은 어제 시각도 줍는다
+                start = min(start, now - dt.timedelta(minutes=job['late_ok_min']))
+        else:
+            start = now - dt.timedelta(minutes=job.get('late_ok_min', 90))
+            if since:  # 다른 작업이 서버를 쓰는 동안 지나간 시각도 한 번 줍는다(최대 12시간)
+                start = max(min(start, since), now - dt.timedelta(hours=12))
+        if starved(job, js, now):  # 12/23 O-hq-실행기밀림-1223 2: 줍는 창(late_ok_min)이 지나 칸이 사라지면 굶은 작업(starve_min)이 후보조차 되지 않던 빈틈 — 마지막으로 돈 뒤의 칸을 이틀까지 되짚어 한 번 줍는다
+            try:
+                start = min(start, max(dt.datetime.fromisoformat(js.get('last_end') or js.get('init')), now - dt.timedelta(hours=48)))
+            except (TypeError, ValueError):
+                pass
+        s = last_slot(job, start, now)
+        if s and s.isoformat() > js.get('last_slot', js.get('init', '')):
+            if job.get('daily') and js.get('last_ok_date') == now.date().isoformat() and not job.get('daily_recheck'):
+                js['last_slot'] = s.isoformat()  # 오늘 이미 성공 — 예비 시각은 건너뜀
+                return None
+            # daily_recheck(12/1 O-hq-재발방지): 오늘 이미 성공했어도 정시 시각에는 돌려 skip_if가 '정말 됐나'를 다시 본다
+            # (12/1 chart-daily: 05:01 코드 푸시로 돈 장중 판이 '오늘 성공'으로 잡혀 06:35·07:45 종가 판이 모두 건너뛰어짐)
+            return ('cron', s, [])
+    return None
+
+
+def pinned_days(job):
+    """정시 칸이 모두 날짜(일·월)를 박은 작업이면 그 날짜 모음 {(월, 일)}, 아니면 None.
+    12/25 stance-recheck-1227(정시 '40 8 27 12 *')이 after prices-daily 때문에 25일에 먼저 돈 일 — 날짜가 박힌 작업은 그날만 after로 돈다."""
+    days = set()
+    for c in job.get('cron') or []:
+        f = c.split()
+        if len(f) != 5 or not re.fullmatch(r'[\d,]+', f[2]) or not re.fullmatch(r'[\d,]+', f[3]):
+            return None
+        days |= {(int(m), int(d)) for m in f[3].split(',') for d in f[2].split(',')}
+    return days or None
+
+
+def pinned_ok(job, now):
+    d = pinned_days(job)
+    return d is None or (now.month, now.day) in d
+
+
 def due(lane, job, js, heads, now, since=None):
     """(이유, 시각표 시각, 바뀐 감시 목록) 또는 None. since = 실행기가 마지막으로 차례를 본 시각(그 뒤 놓친 시각도 줍는다)."""
     name = job['name']
@@ -919,20 +1155,29 @@ def due(lane, job, js, heads, now, since=None):
         old = js.get('pending') or {}
         keep = old.get('changed', []) if old.get('why') == 'watch' else []  # 한도로 밀린 몫과 합침(급한 감시 표시를 잃지 않게)
         js['pending'] = {'why': 'watch', 'changed': sorted(set(keep + ch)), 'at': now.isoformat()}
+        if old.get('home_tried'):  # 12/25 신선도 B: 집 PC에서 넘겨받은 작업은 새 변화가 와도 다시 집에 넘기지 않음(finance-map 넘겨받자마자 다시 넘김 되풀이)
+            js['pending']['home_tried'] = True
+        night = watch_night(job, js, now)
+        if night:
+            js['pending'].update(not_before=night.isoformat(), night=True)
     for a in job.get('after', []):
         need_change = a.endswith(':changed')
         an = a.split(':')[0]
-        s = all_job_state(an)
+        s = all_job_state(an, JOBS)
         ok_at = s.get('last_pushed' if need_change else 'last_ok')
         if ok_at and ok_at > js.get('after_seen', {}).get(an, js.get('init', '')):
             skip_why = s.get('last_ok_why') in job.get('after_skip_why', [])  # 앞 작업이 이 이유로 돌았으면 따라 돌지 않음(11/29 Picker 편지 — 코드 푸시(watch)로 돈 chart-daily 뒤 Claude API 판정 막기)
-            if dt.datetime.fromisoformat(ok_at) > now - dt.timedelta(hours=6) and not skip_why:
+            if dt.datetime.fromisoformat(ok_at) > now - dt.timedelta(hours=6) and not skip_why and pinned_ok(job, now):
+                ht = (js.get('pending') or {}).get('home_tried')
                 js['pending'] = {'why': 'after', 'changed': [an], 'at': now.isoformat()}
+                if ht:  # 위와 같은 까닭 — 넘겨받은 표시를 잃지 않게
+                    js['pending']['home_tried'] = True
             js.setdefault('after_seen', {})[an] = ok_at
     if js.get('pending'):
         nb = js['pending'].get('not_before')
         if nb and dt.datetime.fromisoformat(nb) > now:
-            return None  # 게임 시간·메모리 넘침으로 미뤄 둔 것
+            # 게임 시간·메모리 넘침으로 미뤄 둔 것은 기다림. 밤으로 미룬 코드 감시(night)는 정시 칸을 막지 않는다
+            return cron_due(job, js, now, since) if js['pending'].get('night') else None
         fast = bool(fast_active(job, now))  # 정시 창(fast_watch)에는 간격·하루 횟수 한도를 보지 않음
         # bypass_cap 감시(12/1 O-hq-12월1일판단): 수정판·발행 푸시(news·허브 desk)가 바꾼 것이면 창 밖이어도 간격·하루 한도를 보지 않고 바로
         urgent = {f"{w.get('repo', job.get('repo', HUB_REPO))}@{w.get('branch', 'main')}:{','.join(w.get('paths', ['**']))}"
@@ -951,24 +1196,7 @@ def due(lane, job, js, heads, now, since=None):
         t1, tu = once_times(job)
         if now >= t1 and js.get('once_done') != job['once'] and (tu is None or now <= tu):
             return ('once', t1, [])
-    if job.get('cron'):
-        if job.get('daily'):
-            start = now.replace(hour=0, minute=0, second=0, microsecond=0)
-            if 'late_ok_min' in job:  # 12/19 O-hq-편지묶음-1219 7: 밤 늦은 시각(23:40 fusion-score)이 자정을 넘겨 밀리면 줍지 못하던 구멍 — 적어 둔 한도만큼은 어제 시각도 줍는다
-                start = min(start, now - dt.timedelta(minutes=job['late_ok_min']))
-        else:
-            start = now - dt.timedelta(minutes=job.get('late_ok_min', 90))
-            if since:  # 다른 작업이 서버를 쓰는 동안 지나간 시각도 한 번 줍는다(최대 12시간)
-                start = max(min(start, since), now - dt.timedelta(hours=12))
-        s = last_slot(job, start, now)
-        if s and s.isoformat() > js.get('last_slot', js.get('init', '')):
-            if job.get('daily') and js.get('last_ok_date') == now.date().isoformat() and not job.get('daily_recheck'):
-                js['last_slot'] = s.isoformat()  # 오늘 이미 성공 — 예비 시각은 건너뜀
-                return None
-            # daily_recheck(12/1 O-hq-재발방지): 오늘 이미 성공했어도 정시 시각에는 돌려 skip_if가 '정말 됐나'를 다시 본다
-            # (12/1 chart-daily: 05:01 코드 푸시로 돈 장중 판이 '오늘 성공'으로 잡혀 06:35·07:45 종가 판이 모두 건너뛰어짐)
-            return ('cron', s, [])
-    return None
+    return cron_due(job, js, now, since)
 
 
 # ───────────────────────── 실행 ─────────────────────────
@@ -1047,20 +1275,43 @@ def _nicer(want):
     return f
 
 
+def _cpu_sample(pgid, seen):
+    """프로세스 묶음 pgid에 든 프로세스마다 utime+stime(틱)의 가장 큰 값을 seen에 둔다 — /proc만, 실패해도 조용히."""
+    try:
+        for d in os.listdir('/proc'):
+            if not d.isdigit():
+                continue
+            try:
+                with open(f'/proc/{d}/stat') as f:
+                    rest = f.read().rsplit(')', 1)[1].split()
+            except (OSError, IndexError):
+                continue
+            if len(rest) > 12 and rest[2] == str(pgid):
+                t = int(rest[11]) + int(rest[12])
+                if t > seen.get(d, 0):
+                    seen[d] = t
+    except Exception:  # noqa: BLE001 — 재기가 작업을 막지 않게
+        pass
+
+
 def run_script(lines, cwd, env, timeout_min, logf, mem=None, nice=None):
     """(끝 상태, 마지막 줄들). mem(dict)이 있으면 rss_mb(가장 큰 프로세스)·cg_mb(묶음 전체 최고치)를 채운다."""
     script = 'set -eo pipefail\n' + '\n'.join(lines) + '\n'
     p = subprocess.Popen(['bash', '-c', script], cwd=cwd, env=env, stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
                          start_new_session=True, text=True, errors='replace', preexec_fn=_nicer(nice))
+    PROCS.add(p.pid)
     tail = []
     peak = [0]
     stop = threading.Event()
+
+    cpu_seen = {}   # pid → 본 가장 큰 utime+stime(틱) — 같은 프로세스 묶음(pgid = 작업 bash)만
 
     def sample():  # 묶음 전체 메모리(작업 + 실행기) 최고치 — 2초마다
         while not stop.is_set():
             v = cg_read('current')
             if v and v.strip().isdigit():
                 peak[0] = max(peak[0], int(v))
+            _cpu_sample(p.pid, cpu_seen)
             stop.wait(2)
     sm = threading.Thread(target=sample, daemon=True)
     sm.start()
@@ -1076,45 +1327,62 @@ def run_script(lines, cwd, env, timeout_min, logf, mem=None, nice=None):
     th = threading.Thread(target=pump, daemon=True)
     th.start()
     end, rc, ru = time.time() + timeout_min * 60, None, None
-    while rc is None:  # wait4: 끝난 작업과 그 아래 프로세스 중 가장 큰 RSS까지 받는다
-        pid, status, ru = os.wait4(p.pid, os.WNOHANG)
-        if pid:
-            rc = p.returncode = os.waitstatus_to_exitcode(status)
-            break
-        if time.time() > end:
-            os.killpg(p.pid, signal.SIGTERM)
-            time.sleep(10)
-            try:
-                os.killpg(p.pid, signal.SIGKILL)
-            except ProcessLookupError:
-                pass
-            pid, status, ru = os.wait4(p.pid, 0)
-            p.returncode = os.waitstatus_to_exitcode(status)
-            rc = 124
-            tail.append(f'시간 초과({timeout_min}분)')
-            break
-        time.sleep(0.5)
+    try:
+        while rc is None:  # wait4: 끝난 작업과 그 아래 프로세스 중 가장 큰 RSS까지 받는다
+            pid, status, ru = os.wait4(p.pid, os.WNOHANG)
+            if pid:
+                rc = p.returncode = os.waitstatus_to_exitcode(status)
+                break
+            if time.time() > end:
+                os.killpg(p.pid, signal.SIGTERM)
+                time.sleep(10)
+                try:
+                    os.killpg(p.pid, signal.SIGKILL)
+                except ProcessLookupError:
+                    pass
+                pid, status, ru = os.wait4(p.pid, 0)
+                p.returncode = os.waitstatus_to_exitcode(status)
+                rc = 124
+                tail.append(f'시간 초과({timeout_min}분)')
+                break
+            time.sleep(0.5)
+    except BaseException:   # TickHard 등 — 작업이 뒤에 남아 다음 차례와 겹치지 않게 묶음째 끝냄
+        try:
+            os.killpg(p.pid, signal.SIGKILL)
+        except ProcessLookupError:
+            pass
+        stop.set()
+        raise
+    finally:
+        PROCS.discard(p.pid)
     th.join(timeout=5)
     stop.set()
     sm.join(timeout=3)
     if mem is not None:
         if ru is not None:
             mem['rss_mb'] = max(mem.get('rss_mb', 0), int(ru.ru_maxrss / 1024))
-            mem['cpu_s'] = round(mem.get('cpu_s', 0) + ru.ru_utime + ru.ru_stime, 1)   # 서버 CPU 크레딧을 무엇이 쓰나(12/19)
+            got = ru.ru_utime + ru.ru_stime
+            # 12/22 A 신선도: 시간 초과로 끊으면 bash 아래 프로세스(python 등)는 우리가 거두지 않아 ru에 안 잡혀 0으로 적혔다
+            # (pb-board·chart-daily·etf-us-changes '계산 없이 기다림' 오판) — 2초마다 본 묶음 CPU 합이 더 크면 그 값
+            smp = sum(cpu_seen.values()) / (os.sysconf('SC_CLK_TCK') or 100)
+            if smp > got:
+                got = smp
+                mem['cpu_from'] = 'sampled'
+            mem['cpu_s'] = round(mem.get('cpu_s', 0) + got, 1)   # 서버 CPU 크레딧을 무엇이 쓰나(12/19)
         if peak[0]:
             mem['cg_mb'] = max(mem.get('cg_mb', 0), int(peak[0] / 1048576))
     return rc, tail
 
 
-def commit_push(d, spec, ctx, author, push_branch, no_push, logf):
-    """바뀐 것만 커밋하고 pull --rebase 뒤 올린다. (올렸나, 메모)"""
+def commit_one(d, spec, ctx, author):
+    """spec.paths에서 바뀐 것만 커밋(올리지는 않음). 커밋했으면 True."""
     for p in spec.get('paths', ['.']):
         git(['add', '-A', '--', p], cwd=d, check=False)
     # API 비용 장부(claude_api가 호출마다 한 줄)는 작업표에 안 적어도 늘 같이 싣는다 — 빠지면 pull --rebase가 막힘(12/12 radar-weekly)
     if spec.get('paths') and os.path.isdir(os.path.join(d, 'core', 'ops', 'ask', 'ledger')):
         git(['add', '-A', '--', 'core/ops/ask/ledger'], cwd=d, check=False)
     if git(['diff', '--cached', '--quiet'], cwd=d, check=False).returncode == 0:
-        return False, '바뀐 것 없음'
+        return False
     msg = fill(spec.get('message', '서버 작업 {name} {kst_date} {kst_hm}'), ctx)
     if spec.get('message_cmd'):
         r = subprocess.run(['bash', '-c', spec['message_cmd']], cwd=d, capture_output=True, text=True)
@@ -1123,9 +1391,26 @@ def commit_push(d, spec, ctx, author, push_branch, no_push, logf):
     env = dict(os.environ, GIT_AUTHOR_NAME=author[0], GIT_AUTHOR_EMAIL=author[1],
                GIT_COMMITTER_NAME=author[0], GIT_COMMITTER_EMAIL=author[1])
     subprocess.run(['git', 'commit', '-q', '-m', msg + '\n\n(서버 실행기 core/runner)'], cwd=d, env=env, check=True)
+    return True
+
+
+def commit_push(d, specs, ctx, author, push_branch, no_push, logf):
+    """바뀐 것만 커밋하고 pull --rebase 뒤 올린다. (올렸나, 메모)
+    specs: 커밋 칸 하나 또는 같은 저장소·같은 갈래·같은 theirs인 칸 여럿 — 먼저 모두 커밋한 뒤 한 번에 올린다.
+    (12/24 브리프: 첫 칸만 커밋하고 당기면 둘째 칸 파일이 --autostash에 들어가 원격과 부딪히고, -X theirs가 안 먹어 5번 다 실패 → 공개 판이 버려짐)"""
+    specs = [specs] if isinstance(specs, dict) else specs
+    first = specs[0]
+    specs = [x for x in specs if commit_one(d, x, ctx, author)]
+    if not specs:
+        if not (first.get('keep_local') and ahead(d)):
+            return False, '바뀐 것 없음'
+        specs = [first]   # 새로 바뀐 것은 없어도 지난번에 못 올린 커밋이 남음 — 올린다
+    spec = specs[0]
+    env = dict(os.environ, GIT_AUTHOR_NAME=author[0], GIT_AUTHOR_EMAIL=author[1],
+               GIT_COMMITTER_NAME=author[0], GIT_COMMITTER_EMAIL=author[1])
     branch = spec.get('branch') or ctx['branch']
     if no_push:
-        logf.write(git(['show', '--stat', '--format=%s', 'HEAD'], cwd=d).stdout[:3000])
+        logf.write(git(['log', '--stat', '--format=%s', f'-{len(specs)}'], cwd=d).stdout[:3000])
         return False, '커밋만(--no-push)'
     if push_branch:  # 시험용: 다른 갈래로만
         git(['push', '-q', '-f', 'origin', f'HEAD:refs/heads/{push_branch}'], cwd=d)
@@ -1135,7 +1420,7 @@ def commit_push(d, spec, ctx, author, push_branch, no_push, logf):
         r1 = git(pull, cwd=d, check=False)
         r2 = git(['push', '-q', 'origin', f'HEAD:{branch}'], cwd=d, check=False) if r1.returncode == 0 else None
         if r2 is not None and r2.returncode == 0:
-            for c in spec.get('post', []):
+            for c in [c for x in specs for c in x.get('post', [])]:
                 subprocess.run(['bash', '-c', fill(c, ctx)], cwd=d, env=env, stdout=logf, stderr=subprocess.STDOUT)
             return True, '올림'
         bad = r1 if r1.returncode else r2
@@ -1183,10 +1468,10 @@ def run_job(lane, job, why, slot, changed, no_push=False, push_branch=None):
         os.makedirs(tmp, exist_ok=True)
         try:
             repo = job.get('repo', HUB_REPO)
-            d = ensure_repo(lane, repo, job.get('branch', 'main'), own=job.get('own_clone'))
+            d = ensure_repo(lane, repo, job.get('branch', 'main'), own=job.get('own_clone'), keep=bool(job.get('keep_local')))
             links = {}
             for c in job.get('checkouts', []):
-                cd = ensure_repo(lane, c['repo'], c.get('branch', 'main'))
+                cd = ensure_repo(lane, c['repo'], c.get('branch', 'main'), own=c.get('own'), keep=bool(c.get('keep_local')))
                 link = fill(c['link'], {'tmp': tmp})
                 link = link if os.path.isabs(link) else os.path.join(d, link)
                 os.makedirs(os.path.dirname(link), exist_ok=True)
@@ -1244,15 +1529,21 @@ def run_job(lane, job, why, slot, changed, no_push=False, push_branch=None):
             if job.get('finally'):
                 run_script(job['finally'], cwd, env, 10, logf)
             ctx['out'] = read_outputs(out_file)
-            pushed, cnote = False, ''
+            pushed, cnote, groups = False, '', {}
             for spec in ([job['commit']] if isinstance(job.get('commit'), dict) else job.get('commit') or []):
                 if rc != 0 and not spec.get('always'):
                     continue
                 target = d
                 if spec.get('checkout'):
                     target = links[spec['checkout']][0]
-                    spec = dict(spec, branch=links[spec['checkout']][1].get('branch', 'main'))
-                p, cnote = commit_push(target, spec, ctx, au, push_branch, no_push, logf)
+                    c = links[spec['checkout']][1]
+                    spec = dict(spec, branch=c.get('branch', 'main'), keep_local=bool(c.get('keep_local')))
+                else:
+                    spec = dict(spec, keep_local=bool(job.get('keep_local')))
+                groups.setdefault((target, spec.get('branch'), bool(spec.get('theirs'))), []).append(spec)
+            # 버리면 안 되는 기록(keep_local)을 먼저 커밋·올림 — 다른 칸이 올리다 멈춰도 커밋은 남아 다음 차례가 이어 올린다
+            for (target, _, _), specs in sorted(groups.items(), key=lambda kv: not kv[1][0].get('keep_local')):
+                p, cnote = commit_push(target, specs, ctx, au, push_branch, no_push, logf)
                 pushed = pushed or p
             ok = rc == 0
             note = '' if ok else (tail[-1] if tail else f'끝 상태 {rc}')[:160]
@@ -1404,7 +1695,9 @@ def rec_start(st, job, slot):
     wr_beat(name, 'run', t0, model=job_model(job))
     if slot:
         js['last_slot'] = slot.isoformat()
-    js.pop('pending', None)
+    p = js.pop('pending', None) or {}
+    if p.get('night'):
+        js['night_watch'] = p   # 이 회차가 '이미 됨'으로 건너뛰거나 실패하면 rec_finish가 되살림
     try:
         os.remove(root('state', 'queue', name))
     except OSError:
@@ -1466,14 +1759,16 @@ def rec_finish(lane, job, why, slot, changed, res, t0):
         elif res['ok'] is not None:
             js['oom_retry'] = 0
         if res.get('defer_to'):  # 아침 창 heavy 30분 넘김 — 끊고 밤으로(실패로 세지 않음)
-            h, m = map(int, res['defer_to'].split(':'))
-            nb = t1.replace(hour=h, minute=m, second=0, microsecond=0)
-            nb = nb if nb > t1 else nb + dt.timedelta(days=1)
+            nb = defer_time(res['defer_to'], t1)
             js['fail_streak'] = max(0, js.get('fail_streak', 1) - 1)
             js['pending'] = {'why': why, 'changed': changed, 'at': t1.isoformat(), 'deferred': True, 'not_before': nb.isoformat()}
             if slot:
                 js['pending']['slot'] = slot.isoformat()
             rec['retry_at'] = nb.isoformat(timespec='minutes')
+            rec['deferred'] = True   # watchdog이 hq에 한 줄(실패로 세지 않아 알림이 없던 것)
+        nw = js.pop('night_watch', None)
+        if nw and why != 'watch' and res['status'] != 'ok' and not js.get('pending'):
+            js['pending'] = nw
         gave_up = retry_plan(job, js, res, why, slot, changed, t1, rec)  # 재시도 장치(O-hq-군살빼기 ④)
         if not (res['status'] == 'skip' and job.get('log_skip') is False):  # 자주 도는 감시(신호줄)는 '건너뜀'을 기록에 안 남김
             write_log(rec)
@@ -1586,6 +1881,41 @@ def home_window(now):
     return any(in_window(now, a, b) for a, b in (cfg.get('on_hours') or {}).get('weekend' if now.weekday() >= 5 else 'weekday', []))
 
 
+ALIVE_MIN = 14   # PC가 core/home/alive/<기기>.json을 이만큼 안에 올렸으면 켜진 것(6분마다 올림)
+
+
+def home_alive(now):
+    """켜진 PC 목록 [{device, public_only, secrets, free, paused …}] — 없으면 []."""
+    out = []
+    for p in glob.glob(root('hub', 'core', 'home', 'alive', '*.json')):
+        a = jload(p) or {}
+        try:
+            if now - dt.datetime.fromisoformat(a['at']) < dt.timedelta(minutes=ALIVE_MIN) and not a.get('paused'):
+                out.append(a)
+        except (KeyError, ValueError, TypeError):
+            pass
+    return out
+
+
+_PLAN = {'t': 0, 'p': {}}
+
+
+def home_wanted(job, now):
+    """이 작업을 켜진 PC에 먼저 물을까(12/25 석스님 11:07 "켜져 있을때는 그걸 최대한 먼저 활용해").
+    PC가 켜졌다는 기록(alive)이 하나라도 있으면 core/home/plan.json 판정 + 그 PC가 잡을 수 있는지(공개 전용·비밀값)로,
+    아직 아무 PC도 alive를 안 올렸으면 예전처럼 home_first 작업만 시간 창(on_hours)으로."""
+    if not home_window(now):
+        return False
+    alive = home_alive(now)
+    if not alive:
+        return bool(job.get('home_first'))
+    sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(HERE)), 'core', 'home'))
+    import plan as HP
+    if time.time() - _PLAN['t'] > 120:
+        _PLAN.update(t=time.time(), p=HP.load())
+    return any(HP.take(job, _PLAN['p'], a, set(a.get('secrets') or []))[0] for a in alive)
+
+
 def home_key(name, stamp):
     return f'runner-{name}-{stamp}'
 
@@ -1595,14 +1925,62 @@ def home_ask(name, stamp, r):
     sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(HERE)), 'core', 'home'))
     import tasks as HT
     body = {'job': name, 'why': r[0], 'slot': r[1].strftime('%H:%M') if r[1] else '', 'changed': r[2], 'at': now_kst().isoformat(timespec='seconds')}
+    # 12/25 main이 아니라 기계 갈래 home-run에(넘김 표시·선점·끝 표시 커밋 셋이 main을 붐비게 해 서버 커밋이 밀리던 것)
     return HT.push_files({f'core/home/run/{name}-{stamp}.json': json.dumps(body, ensure_ascii=False, indent=1).encode()}, f'집 PC 먼저: {name} {stamp}(서버)',
-                         url=repo_url(HUB_REPO), repo=root('repos', 'home-push.git'), tries=3)
+                         url=repo_url(HUB_REPO), repo=root('repos', 'home-push.git'), tries=3, branch=HT.HR)
+
+
+_HR = {'t': 0.0, 'files': {}}
+
+
+def hr_view(now_s=None):
+    """home-run 갈래의 넘김 표시·선점(20초마다 한 번 받음, 못 받으면 앞의 것). 상태 잠금 안에서 불리므로 짧게."""
+    t = now_s or time.time()
+    if t - _HR['t'] > 20:
+        _HR['t'] = t
+        try:
+            sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(HERE)), 'core', 'home'))
+            import tasks as HT
+            with time_limit(30, '집 갈래 읽기'):
+                f = HT.branch_files(['core/home/run', 'core/claims'], url=repo_url(HUB_REPO), repo=root('repos', 'home-view.git'), timeout=20)
+            if f is not None:
+                _HR['files'] = f
+        except (Exception, TickTimeout) as e:  # noqa: BLE001
+            say('집 갈래 읽기 실패(앞의 것으로)', mask(str(e)))
+    return _HR['files']
+
+
+def hr_json(rel):
+    """home-run 갈래에서 먼저, 없으면 main 사본에서(갈래로 옮기기 전 표시)."""
+    b = hr_view().get(rel)
+    if b is not None:
+        try:
+            return json.loads(b)
+        except ValueError:
+            return None
+    return jload(root('hub', *rel.split('/')))
+
+
+def server_take(name, stamp, job, now):
+    """집 선점 자리(core/claims/runner-<작업>-<시각>.json)를 서버 몫으로 씀 — 원격에 이미 있으면 'dup'(집이 먼저). 못 밀면 그대로 진행(서버가 한다)."""
+    try:
+        sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(HERE)), 'core', 'home'))
+        import tasks as HT
+        key = home_key(name, stamp)
+        body = {'key': key, 'by': 'server', 'at': now.isoformat(timespec='seconds'),
+                'until': (now + dt.timedelta(minutes=int(job.get('timeout_min', 30)) + 15)).isoformat(timespec='seconds'), 'why': '집 PC가 안 잡아 서버가 이어받음'}
+        with time_limit(60, '서버 이어받기 선점'):
+            return HT.push_files({f'core/claims/{key}.json': json.dumps(body, ensure_ascii=False, indent=1).encode()}, f'서버가 이어받음: {name} {stamp}',
+                                 unless=f'core/claims/{key}.json', url=repo_url(HUB_REPO), repo=root('repos', 'home-push.git'), tries=3)
+    except (Exception, TickTimeout) as e:   # noqa: BLE001
+        say('서버 이어받기 선점 실패(그대로 서버가 돎)', mask(str(e)))
+        return 'err'
 
 
 def home_check(job, js, now):
     """집에 물어본 작업의 지금 — 'wait'(집이 도는 중·답 기다림) · 'done'(집에서 끝남, 기록 옮김) · 'back'(서버가 한다)."""
     hr, name = js['home_run'], job['name']
-    mk = jload(root('hub', 'core', 'home', 'run', f"{name}-{hr['stamp']}.json")) or {}
+    mk = hr_json(f"core/home/run/{name}-{hr['stamp']}.json") or {}
     if mk.get('done'):
         js.pop('home_run')
         js['last_end'], js['last_status'] = mk['done'], mk.get('status', 'ok')
@@ -1612,15 +1990,23 @@ def home_check(job, js, now):
         write_log({'job': name, 'lane': lane_of(job), 'why': hr['why'], 'slot': (hr.get('slot') or '')[11:16] or None, 'start': mk.get('start', hr['asked']), 'end': mk['done'],
                    'sec': mk.get('sec'), 'status': mk.get('status', 'ok'), 'pushed': bool(mk.get('pushed')), 'seat': mk.get('where', 'home')})
         return 'done'
-    c = jload(root('hub', 'core', 'claims', home_key(name, hr['stamp']) + '.json')) or {}
+    c = hr_json(f"core/claims/{home_key(name, hr['stamp'])}.json") or {}
     try:
         held = str(c.get('by', '')).startswith('home') and dt.datetime.fromisoformat(c['until']) > now
     except (KeyError, ValueError):
         held = False
     if not mk.get('home_failed') and (held or now < dt.datetime.fromisoformat(hr['asked']) + dt.timedelta(seconds=HOME_ASK_S)):
         return 'wait'
+    # (12/25 11:50 되돌림) 원격 선점 푸시를 여기서 하면 상태 잠금을 쥔 채 작업마다 최대 60초 — 차례 보기가 통째로 멈춤.
+    # 두 컴퓨터 잠금은 PC 쪽이 맡음: runjobs는 HOME_TAKE_S 안의 표시만 잡는다(서버 이어받기보다 먼저 끝남).
     js.pop('home_run')
-    js['pending'] = {'why': hr['why'], 'changed': hr.get('changed', []), 'at': now.isoformat(), 'home_tried': True, **({'slot': hr['slot']} if hr.get('slot') else {})}
+    say(f'집 PC가 {HOME_ASK_S}초 안에 안 잡음 — 서버가 이어받음: {name}')
+    try:   # 넘김 기록 — 어느 작업을 집이 안 잡아 서버가 이어받았나(노선도 devices·하루 집계가 읽음)
+        with open(root('state', 'log', 'home-takeback.jsonl'), 'a', encoding='utf-8') as f:
+            f.write(json.dumps({'job': name, 'asked': hr['asked'], 'took_back': now.isoformat(timespec='seconds'), 'why': 'home_failed' if mk.get('home_failed') else 'no_claim'}, ensure_ascii=False) + '\n')
+    except OSError:
+        pass
+    js['pending'] = {'why': hr['why'], 'changed': hr.get('changed', []), 'at': now.isoformat(), 'home_tried': True, 'took_back': now.isoformat(timespec='seconds'), **({'slot': hr['slot']} if hr.get('slot') else {})}
     return 'back'
 
 
@@ -1676,29 +2062,67 @@ def eval_order(jobs, start):
     return names[k:] + names[:k]
 
 
+PHASE_S = 300        # 작업 밖 단계(당기기·원격 보기·차례 보기·끝 기록) 하나의 하드 한도
+PULL_S = 1500        # 허브 당기기 — 잠금 90초 + 받기 240초, 패키지 목록이 바뀐 날은 pip 설치까지(중간에 끊으면 venv가 깨짐)
+LIGHT_CHAIN_S = 300  # 작은 자리는 tick이 이만큼 지나면 뒤 작업을 잇지 않고 끝냄(다음 1분에 새 tick)
+
+
+def job_limit(job):
+    """작업 하나의 하드 한도(초): timeout_min + 5분. finally(최대 10분)가 있거나 저장소를 처음 받아야 하면(최대 30분) 그만큼 더."""
+    ks = [(job.get('repo', HUB_REPO), job.get('branch', 'main'), job.get('own_clone'))] + [(c['repo'], c.get('branch', 'main'), c.get('own')) for c in job.get('checkouts', [])]
+    new = any(not os.path.isdir(os.path.join(repo_dir('', *k), '.git')) for k in ks)
+    return (job.get('timeout_min', 30) + 5 + (10 if job.get('finally') else 0) + (30 if new else 0)) * 60
+
+
 def tick(lane):
+    """하드 한도(TickGuard)를 걸고 한 차례."""
+    g = TickGuard(lane)
+    try:
+        return _tick(lane, g)
+    except TickHard as e:
+        say('이번 차례를 접음 —', e)
+    finally:
+        g.close()
+
+
+def _tick(lane, guard):
     """타이머가 1분마다 부른다. lane이 'light'면 작은 자리(가벼운 작업만), 그 밖은 큰 자리(무엇이든 하나).
     두 자리 모두 모든 줄의 차례를 본다 — 상태는 상태 잠금 안에서만 읽고 쓴다(2GB 모드)."""
-    light = lane == 'light'
+    light = lane in ('light', 'light2')
+    second = lane == 'light2'   # 작은 자리 둘째(12/25 석스님 10:50 "병렬로 동시에 빠르게") — light_slots 2이고 남은 메모리가 넉넉할 때만
+    t_tick = time.monotonic()
+    guard.phase('허브 당기기', PULL_S)
     pull_control()
     _, jobs = load_jobs()
-    if light and SERVER.get('light_slots', 1) < 1:
+    if light and SERVER.get('light_slots', 1) < (2 if second else 1):
         return
-    fast_loop(jobs, 'light' if light else 'big')  # 정시 창이면 30초 감시(창 밖이면 바로 지나감)
-    glk = Lock('light' if light else 'server')
+    if second and mem_free_mb() < SERVER.get('light2_min_free_mb', 450):
+        return   # 큰 자리가 무거운 작업을 돌리는 중 — 둘째 자리는 쉼
+    # 정시 창에는 이 안에서 작업을 바로 돌리기도 한다(fast_once) — 그 작업 한도만큼(50초 안에 두 번까지) 더
+    guard.phase('빠른 감시', PHASE_S + 2 * sum(job_limit(j) for j in jobs.values() if runnable(j) and j.get('fast_watch')))
+    if not second:
+        fast_loop(jobs, 'light' if light else 'big')  # 정시 창이면 30초 감시(창 밖이면 바로 지나감)
+    glk = Lock(lane if light else 'server')
     if not glk.ok:
         return  # 이 자리에서 다른 작업이 도는 중 — 다음 1분에 다시
-    ev_key = 'last_eval_light' if light else 'last_eval'
+    ev_key = ('last_eval_' + lane) if light else 'last_eval'
+    nx_key = ('eval_next_' + lane) if light else 'eval_next'
     try:
         for n_loop in range(12):  # 한 번 부를 때 최대 12개(뒤 작업 잇기 포함)
             if n_loop:
+                if light and time.monotonic() - t_tick > LIGHT_CHAIN_S:
+                    break
+                guard.phase('허브 당기기', PULL_S)
                 pull_control()
             pick = None
+            guard.phase('원격 보기', PHASE_S)
             watched = [j for j in jobs.values() if runnable(j) and (not light or is_light(j) or light_wants(j))]
             if not n_loop or time.time() - heads['_t'] > 20:    # 짧은 작업이 이어질 때 같은 것을 되묻지 않게
                 heads = remote_heads(watched)
             if not n_loop:
+                guard.phase('처음 받기', 2100)   # 새 저장소를 처음 받을 때만 길다(보통 0초)
                 first_clones(watched)
+            guard.phase('차례 보기', PHASE_S + 60)   # 상태 잠금 90초 + EVAL_SOFT 120초 + 마지막 작업 하나
             sl = Lock('state', wait=90)
             if not sl.ok:
                 sl.release()
@@ -1735,19 +2159,19 @@ def tick(lane):
                     sched['kicks_ready'] = True
                 cands, asks = [], []
                 since = dt.datetime.fromisoformat(sched[ev_key]) if sched.get(ev_key) else None
-                t_soft, names, full = time.time() + EVAL_SOFT, eval_order(jobs, sched.get('eval_next_light' if light else 'eval_next')), True
+                t_soft, names, full = time.time() + EVAL_SOFT, eval_order(jobs, sched.get(nx_key)), True
                 cut_at = None
                 busy_light = None if light else passing()
                 for name in names:
                     j = jobs[name]
                     ln = lane_of(j)
-                    if not runnable(j) or (light and not is_light(j) and not light_pass(j, sts[ln]['jobs'].get(name, {}), sched, now)):
+                    if not runnable(j) or (light and not is_light(j) and (second or not light_pass(j, sts[ln]['jobs'].get(name, {}), sched, now))):
                         continue
                     if busy_light and busy_light != name and (j.get('mem_mb') or 0) >= SERVER.get('heavy_mb', 200):
                         full = False
                         continue   # 작은 자리에서 배포가 도는 동안 무거운 작업을 겹쳐 시작하지 않음(차례는 남아 다음 1분에)
                     if time.time() > t_soft:   # 차례 보기가 길어지면(서버가 느림) 잠금을 놓고 남은 작업은 다음 차례에 이어서
-                        sched['eval_next_light' if light else 'eval_next'], full, cut_at = name, False, name
+                        sched[nx_key], full, cut_at = name, False, name
                         say(f'차례 보기 {EVAL_SOFT}초 넘음 — {name}부터는 다음에')
                         break
                     js = sts[ln]['jobs'].setdefault(j['name'], {'init': now.isoformat(), 'last_slot': now.isoformat()})
@@ -1796,7 +2220,7 @@ def tick(lane):
                         if first:
                             say(f'{"게임 시간" if game_time(now) else "막는 시간"} — {j["name"]}은 {hu:%H:%M} 뒤로 미룸')
                         continue
-                    if j.get('home_first') and not (js.get('pending') or {}).get('home_tried') and home_window(now):
+                    if not (js.get('pending') or {}).get('home_tried') and home_wanted(j, now):
                         stamp = now.strftime('%Y%m%d%H%M')
                         js['home_run'] = {'stamp': stamp, 'why': r[0], 'slot': r[1].isoformat() if r[1] else None, 'changed': r[2], 'asked': now.isoformat()}
                         js['last_start'] = now.isoformat()
@@ -1817,7 +2241,7 @@ def tick(lane):
                 if full:     # 다 본 때만 — 못 본 작업의 지나간 시각을 다음에 줍게
                     sched[ev_key] = now.isoformat()
                 if not cut_at:
-                    sched.pop('eval_next_light' if light else 'eval_next', None)
+                    sched.pop(nx_key, None)
                 cands.sort()
                 for c in cands:  # 앞에서부터, 작업·저장소 잠금을 잡을 수 있는 첫 작업(다른 자리가 쓰는 저장소는 건너뜀)
                     name = c[4]
@@ -1827,7 +2251,7 @@ def tick(lane):
                         why, slot, changed = c[5]
                         t0 = rec_start(sts[ln], jobs[name], slot)
                         pick = (ln, jobs[name], why, slot, changed, lk, t0)
-                        if light and not is_light(jobs[name]):   # 상태 잠금 안에서 적어야 큰 자리가 틈 없이 본다
+                        if light and not second and not is_light(jobs[name]):   # 상태 잠금 안에서 적어야 큰 자리가 틈 없이 본다
                             jdump({'job': name, 'at': t0.isoformat()}, root('state', 'light_pass.json'))
                         break
                 for ln in lanes:
@@ -1836,6 +2260,7 @@ def tick(lane):
             finally:
                 sl.release()
                 heads.pop('_trees', None)   # 작업이 도는 동안 파일 목록을 메모리에 쥐고 있지 않게
+            guard.phase('집 PC 깨우기', PHASE_S)
             for a in asks:   # 잠금을 놓은 뒤에 — 못 올려도 HOME_ASK_S 뒤 서버가 그대로 돈다
                 try:
                     with time_limit(90, '집 PC 깨우기'):
@@ -1847,14 +2272,21 @@ def tick(lane):
             ln, job, why, slot, changed, lk, t0 = pick
             say(f'시작 {job["name"]} ({why}{" " + slot.strftime("%H:%M") if slot else ""}) — {"작은" if light else "큰"} 자리')
             big_in_light = light and not is_light(job)
+            hard = None
+            guard.phase(f'작업 {job["name"]}', job_limit(job))
             try:
                 res = run_job(ln, job, why, slot, changed, A.no_push)
+            except TickHard as e:
+                hard, res = e, {'ok': False, 'status': 'fail', 'rc': 124, 'note': str(e)[:160], 'pushed': False}
             finally:
                 drop_locks(lk)
                 if big_in_light:
                     jdump({}, root('state', 'light_pass.json'))
-            res['seat'] = 'light' if light else 'big'
+            res['seat'] = lane if light else 'big'
+            guard.phase('끝 기록', PHASE_S)
             rec_finish(ln, job, why, slot, changed, res, t0)
+            if hard:
+                break
     finally:
         glk.release()
 
@@ -1927,6 +2359,45 @@ def cmd_run(name):
         lk.release()
 
 
+LOG_KEEP_D, LOG_SPLIT_D = 8, 9   # 본 파일에 두는 날 · 가장 옛 줄이 이만큼 묵으면 나눔(하루 한 번쯤만 달 파일을 고치게)
+
+
+def split_log(to, now):
+    """본 기록 파일에서 8일 넘은 줄을 달마다 한 파일(<본 파일 이름>/2026-12.jsonl)로 옮긴다(12/22 — 9.8MB를 매시 다시 올리던 것).
+    달 파일을 먼저 쓰고 본 파일을 줄인다. 이미 옮긴 줄은 다시 붙이지 않는다. 옛 기록까지 볼 때는 core/tools/runner_log.py."""
+    with open(to, encoding='utf-8') as f:
+        rows = f.read().splitlines()
+
+    def day(l):
+        try:
+            return str(json.loads(l)['start'])[:10]
+        except (ValueError, KeyError, TypeError):
+            return None   # 깨진 줄은 본 파일에 그대로
+    days = [day(l) for l in rows]
+    old = [d for d in days if d]
+    if not old or min(old) >= (now - dt.timedelta(days=LOG_SPLIT_D)).date().isoformat():
+        return 0
+    cut = (now - dt.timedelta(days=LOG_KEEP_D)).date().isoformat()
+    month, keep = {}, []
+    for l, d in zip(rows, days):
+        if d and d < cut:
+            month.setdefault(d[:7], []).append(l)
+        else:
+            keep.append(l)
+    box = os.path.splitext(to)[0]
+    os.makedirs(box, exist_ok=True)
+    for m, ls in month.items():
+        p = os.path.join(box, m + '.jsonl')
+        have = set(open(p, encoding='utf-8').read().splitlines()) if os.path.exists(p) else set()
+        with open(p, 'a', encoding='utf-8') as f:
+            f.writelines(l + '\n' for l in ls if l not in have)
+    tmp = to + '.tmp'
+    with open(tmp, 'w', encoding='utf-8') as f:
+        f.writelines(l + '\n' for l in keep)
+    os.replace(tmp, to)
+    return sum(map(len, month.values()))
+
+
 def cmd_flush(to):
     """허브 작업 폴더(지금 폴더) 안의 to 파일에 아직 안 옮긴 기록을 덧붙인다."""
     d = root('state', 'log')
@@ -1938,13 +2409,12 @@ def cmd_flush(to):
         lines += rows[done.get(f, 0):]
         done[f] = len(rows)
     status = {}
-    for f in os.listdir(root('state')):
-        if f.startswith('state-') and f.endswith('.json'):
-            for k, v in (jload(root('state', f), {}) or {}).get('jobs', {}).items():
-                status[k] = {x: v.get(x) for x in ('last_status', 'last_ok', 'last_end', 'fail_streak', 'mem', 'mem_peak') if v.get(x) is not None}
+    jobs = load_jobs()[1]
+    for k, v in job_states(jobs).items():
+        status[k] = {x: v.get(x) for x in ('last_status', 'last_ok', 'last_end', 'fail_streak', 'mem', 'mem_peak') if v.get(x) is not None}
     # 비밀값은 '들어 있나'만(이름 → 참·거짓, 값·길이 없음) — 지휘 본부가 서버에 안 들어가고 빠진 이름을 안다(O-hq-액션서버)
     want = set(SECRET_NAMES)
-    for j in (load_jobs()[1].values()):
+    for j in jobs.values():
         if j.get('enabled', True) and j.get('where', 'server') != 'cloud':
             want.update(j.get('env', []))
             want.update(j.get('env_opt', []))
@@ -1962,6 +2432,9 @@ def cmd_flush(to):
     with open(to, 'a', encoding='utf-8') as f:
         for l in lines:
             f.write(l + '\n')
+    moved = split_log(to, now_kst())
+    if moved:
+        print(f'묵은 기록 {moved}줄은 달 파일로')
     jdump(done, root('state', 'flushed.json'))
     print(f'기록 {len(lines)}줄 옮김, 상태 {len(status)}개 작업')
 
@@ -1976,7 +2449,8 @@ def cmd_list():
 def main():
     global A
     ap = argparse.ArgumentParser(description='Seoks 서버 실행기')
-    ap.add_argument('what', nargs='?', default='tick', help='tick | list | queue | flush-log')
+    ap.add_argument('what', nargs='?', default='tick', choices=['tick', 'list', 'queue', 'flush-log'],
+                    help='tick | list | queue | flush-log (12/23: 모르는 낱말이면 tick으로 돌지 않고 멈춤 — 시험 컨테이너에서 lint를 줬다가 한 차례 돈 일)')
     ap.add_argument('arg', nargs='?')
     ap.add_argument('--lane', default='main')
     ap.add_argument('--dry', action='store_true')

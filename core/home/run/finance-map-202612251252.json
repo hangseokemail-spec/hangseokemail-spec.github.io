@@ -1,0 +1,13 @@
+{
+ "job": "finance-map",
+ "why": "cron",
+ "slot": "12:42",
+ "changed": [],
+ "at": "2026-12-25T12:53:05+09:00",
+ "done": "2026-12-25T12:53:36+09:00",
+ "status": "ok",
+ "pushed": false,
+ "where": "home-desktop-knu9eat",
+ "start": "2026-12-25T12:53:23+09:00",
+ "sec": 13
+}

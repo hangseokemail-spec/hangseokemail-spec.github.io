@@ -1,0 +1,10 @@
+== 2026-12-23 15:51:20
+33M	/srv/seoks/home/.gemini/antigravity-cli/conversations
+2026/12/23 06:51:26 INFO  : There was nothing to transfer
+2026/12/23 06:51:26 INFO  :           0 B / 0 B, -, 0 B/s, ETA -
+남은 것 33M	/srv/seoks/home/.gemini/antigravity-cli/conversations
+== 여행 받은함
+72K	/var/lib/seoks-travel-inbox/auto_trips.json
+4.0K	/var/lib/seoks-travel-inbox/photos
+4.0K	/var/lib/seoks-travel-inbox/status.json
+64K	/var/lib/seoks-travel-inbox/trips_from_album.json

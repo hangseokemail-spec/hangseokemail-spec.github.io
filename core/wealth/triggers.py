@@ -9,10 +9,8 @@
 ① 보유 종목 실적(core/data/earnings_cal.json — Finnhub 오늘~+14일)
    D-1: '미리 적기' 일감(이렇게 나오면 유지/저렇게 나오면 표결) · 발표 날 21:00 KST 웹 푸시(한국 새벽 발표 대비 — 21:30 전 닿게)
    D+1 미국 종가 뒤(장 전 발표면 그날 종가 뒤): 종목 표결 일감(JUDGE 5절 — 3명 독립·확률·채점표)
-② 약정(장부 wealth/why/<티커>.json, status '확정'만)의 코드 조건에 닿음 → 석스님이 확정한 문장 그대로 인용한 알림(상한 밖) + 표결 일감
-   조건 kind: price_below(종가 < value) · dd_from_high(1년 고점 대비 −value% 이하) · eps_cut(EPS 추정 30일 −value% 이하)
-             · rev_growth_below(매출 전년비 < value%) · margin_below(순이익률 < value%) · thesis_touch(그 축 논리 카드 닿음)
-   review_by가 지나면 조용히 판단 요청(알림 없음)
+② 약정(장부 wealth/why/<티커>.json)의 깨지는 조건을 잼(pledges.py) → 닿으면 전략실 편지로 협의체를 엶. 휴대폰 알림은 보내지 않음(12/25).
+   재검토 기한(review)이 지나면 조용히 판단 요청(알림 없음)
 ③ 논리 카드 '기대 깨짐'(core/thesis/status.json 축 touched·닿음) → 그 축 보유 종목마다 표결 일감
 ④ 계좌 판단이 90일 넘음(장부 wealth/judgments/<계좌>/) → 조용히 판단 요청 일감
 ⑤ 표결 결과(장부 wealth/votes/<티커>.json — 판단 쪽이 씀)에서 '보유 안 함' 2표 이상이 새로 생김 → 즉시 웹 푸시 + 대안 한 줄.
@@ -24,10 +22,7 @@ import argparse, datetime as dt, glob, os, sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 import wbase as B  # noqa: E402
-import turn_alert as T  # noqa: E402
-
-COND_KO = {'price_below': '종가가 {v} 아래', 'dd_from_high': '1년 고점보다 {v}% 넘게 내려감', 'eps_cut': 'EPS 추정치가 30일 새 {v}% 넘게 내려감',
-           'rev_growth_below': '매출 성장률(전년비)이 {v}% 아래', 'margin_below': '순이익률이 {v}% 아래', 'thesis_touch': '이 축 논리 카드의 깨짐 조건에 닿음'}
+import pledges as PL  # noqa: E402
 
 
 def us_date_after(d):
@@ -129,49 +124,22 @@ def run(L, hub, dry=False, t=None):
         if sess >= R and (today - R).days <= 5 and once(f'earn_vote:{k}'):
             mk('자산관리사-실적표결', '실적 뒤 종목 표결', 'vote', sym, {'key': f'earn:{k}', 'why': '실적 발표 뒤 첫 미국 종가'}, VOTE_TODO)
 
-    # ② 약정
-    est = (B.load(os.path.join(hub, 'core', 'data', 'yf_est.json'), {}) or {}).get('data') or {}
-    prof = B.load(os.path.join(hub, 'core', 'data', 'companies', 'us_profile.json'), {}) or {}
-    pc = prof.get('cols') or []
-    profile = {r[0]: dict(zip(pc, r)) for r in prof.get('rows') or [] if r}
-    axes_st = (B.load(os.path.join(hub, 'core', 'thesis', 'status.json'), {}) or {}).get('axes') or {}
-    pledges = {}
-    for p in sorted(glob.glob(os.path.join(L, 'wealth', 'why', '*.json'))):
-        j = B.load(p, {}) or {}
-        if j.get('ticker'):
-            pledges[j['ticker']] = j
-    bars = {}
-    need = [tk for tk, j in pledges.items() if tk in held and any(c.get('kind') in ('price_below', 'dd_from_high') for c in j.get('conditions') or [])]
-    if need:
-        try:
-            sys.path.insert(0, os.path.join(hub, 'core', 'data'))
-            import prices as P
-            r = P.get_daily(need, since=(today - dt.timedelta(days=380)).isoformat(), app='wealth', allow_fetch=False)
-            bars = {k: list(v) for k, v in r.items()}
-        except Exception:  # noqa: BLE001
-            pass
-    for tk, j in pledges.items():
-        if tk not in held:
-            continue
-        if str(j.get('status') or '') != '확정':
-            continue
-        hit = pledge_hits(j, T.closes(bars.get(tk) or []), est.get(tk), profile.get(tk), axes_st)
-        for c in hit:
-            if not once(f'pledge:{tk}:{c.get("id")}:{j.get("confirmed")}'):
-                continue
-            cd = str(j.get('confirmed') or '')
-            md = f'{int(cd[5:7])}월 {int(cd[8:10])}일' if len(cd) >= 10 else '전에'
-            alert({'id': B.alert_id('pledge', tk, f'{c.get("id")}:{today}'), 'send_at': B.stamp(t), 'src': 'trigger', 'kind': 'pledge',
-                   'target': f'pledge:{tk}', 'level': 'strong', 'title': f'{tk} — {md}에 적으신 조건이 왔습니다',
-                   'push': f'{md}에 적으신 조건이 왔습니다 — “{j.get("sentence") or ""}” · 닿은 조건: {cond_text(c)} · '
-                           f'할 일: 종목 표결(3명)을 바로 엽니다 — \'보유 안 함\' 2표면 대안과 함께 다시 알림',
-                   'url': '/wealth/#alerts'})
-            mk('자산관리사-약정표결', '약정 조건 닿음 — 종목 표결', 'vote', tk, {'key': f'pledge:{c.get("id")}:{today}', 'why': '약정 조건 닿음'}, VOTE_TODO)
-        rb = str(j.get('review_by') or '')
+    # ② 약정 — 재는 것은 pledges.py. 닿아도 매매 글은 보내지 않고 협의체가 확인
+    try:
+        hit, bad = PL.run(L, hub, t, dry)
+        out['tasks'] += [f"pledge:{r['id']}" for r in hit]
+        print(f'약정: 새로 닿음 {len(hit)} · 못 재는 것 {len(bad)}')
+    except Exception as e:  # noqa: BLE001 — 약정이 멈춰도 나머지 방아쇠는 돌되, 멈춘 것은 알림
+        print(f'약정을 재지 못함: {type(e).__name__}: {e}', file=sys.stderr)
+        if not dry:
+            B.alarm(hub, '자산관리사-약정감시멈춤', f'약정 조건을 재는 코드가 멈춤({type(e).__name__})', 'python3 core/wealth/pledges.py show --ledger <장부>로 원인을 찾아 고침', t)
+    for tk, j in PL.cards(L, held):
+        rb = str((j or {}).get('review_by') or (j or {}).get('review') or '')
         if rb and rb <= today.isoformat() and once(f'pledge_review:{tk}:{rb}'):
-            mk('자산관리사-약정기한', '약정 재검토 기한', 'judge', tk, {'key': f'review:{rb}', 'why': '약정 재검토 기한 지남'},
-               '약정 카드 재검토 기한이 지났다. 산 이유·깨지는 조건이 아직 맞는지 보고 고칠 초안을 장부 wealth/why/에 둔다(알림 없음 — 석스님 확정은 대화로).',
+            mk('자산관리사-약정기한', '약정 재검토 기한', 'judge', j['ticker'], {'key': f'review:{rb}', 'why': '약정 재검토 기한 지남'},
+               '약정 카드 재검토 기한이 지났다. 산 이유·깨지는 조건이 아직 맞는지 보고 고칠 초안을 장부 그 약정 파일의 draft 칸에 둔다(알림 없음 — 석스님 확정은 대화로).',
                urgent=False)
+    axes_st = (B.load(os.path.join(hub, 'core', 'thesis', 'status.json'), {}) or {}).get('axes') or {}
 
     # ③ 논리 카드 깨짐
     sys.path.insert(0, HERE)
@@ -235,40 +203,6 @@ def run(L, hub, dry=False, t=None):
         B.write(stp, st, mode=0o644)
     print(f'자산관리사 방아쇠: 일감 {len(out["tasks"])} · 알림 {len(out["alerts"])} · 보유 종목 {len(held)}개(이름 안 찍음)')
     return out
-
-
-def cond_text(c):
-    return c.get('text') or COND_KO.get(c.get('kind'), c.get('kind', '')).format(v=c.get('value'))
-
-
-def pledge_hits(j, cl, est, prof, axes_st):
-    """확정 약정 하나 → 닿은 조건 목록(코드로 잴 수 있는 것만)."""
-    hits = []
-    for c in j.get('conditions') or []:
-        k, v = c.get('kind'), c.get('value')
-        try:
-            v = float(v) if v is not None else None
-        except (TypeError, ValueError):
-            continue
-        ok = False
-        if k == 'price_below' and cl and v is not None:
-            ok = cl[-1] < v
-        elif k == 'dd_from_high' and len(cl) >= 20 and v is not None:
-            ok = (cl[-1] / max(cl[-252:]) - 1) * 100 <= -abs(v)
-        elif k == 'eps_cut' and est and v is not None:
-            e = (est.get('eps_trend') or {}).get('0y') or {}
-            if e.get('current') and e.get('30daysAgo'):
-                ok = (e['current'] / e['30daysAgo'] - 1) * 100 <= -abs(v)
-        elif k == 'rev_growth_below' and prof and v is not None and isinstance(prof.get('sales_yoy'), (int, float)):
-            ok = prof['sales_yoy'] < v
-        elif k == 'margin_below' and prof and v is not None and isinstance(prof.get('pm'), (int, float)):
-            ok = prof['pm'] < v
-        elif k == 'thesis_touch':
-            a = axes_st.get(c.get('axis') or '') or {}
-            ok = bool(a.get('touched')) or a.get('expect') in ('닿음', '깨짐')
-        if ok:
-            hits.append(c)
-    return hits
 
 
 def main():

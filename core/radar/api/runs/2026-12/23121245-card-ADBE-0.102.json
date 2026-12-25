@@ -1,0 +1,41 @@
+{
+ "at": "2026-12-23T12:12:45+09:00",
+ "app": "radar",
+ "service": "claude_api",
+ "job": "api-card",
+ "target": "2026-09-10-ADBE",
+ "usd": 0.1015,
+ "sec": 35.9,
+ "tokens_in": 23810,
+ "tokens_out": 4531,
+ "tokens": {
+  "in": 1560,
+  "out": 4531,
+  "cache_write": 17599,
+  "cache_read": 4651
+ },
+ "models": [
+  "claude-opus-5-6",
+  "claude-sonnet-5-6"
+ ],
+ "calls": [
+  {
+   "label": "ADBE 추출",
+   "model": "claude-sonnet-5-6",
+   "in": 117,
+   "out": 3974,
+   "cache_write": 17599,
+   "cache_read": 2507,
+   "usd": 0.0842
+  },
+  {
+   "label": "ADBE 병목 판정",
+   "model": "claude-opus-5-6",
+   "in": 1443,
+   "out": 557,
+   "cache_write": 0,
+   "cache_read": 2144,
+   "usd": 0.0173
+  }
+ ]
+}

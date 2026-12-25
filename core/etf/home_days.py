@@ -11,6 +11,17 @@ etf-tracker pipeline/us_changes.py home_rows()는 `etfs[코드].days[YYYYMMDD]`�
 import argparse, glob, json, os, re
 
 
+def eng_name(v):
+    """'엔비디아/NVIDIA Corp'처럼 한글이 섞인 이름 → 영문 조각만(us_changes는 영문 이름으로 미국 종목표와 맞춘다 —
+    12/23 04:21 판에서 HANARO 집 파일 한글/영문 이름이 하나도 안 맞아 보유 36개가 '뺌'으로 잘못 잡힘)."""
+    v = str(v or '')
+    if not re.search('[가-힣]', v):
+        return v
+    segs = [x.strip() for x in v.split('/')]
+    eng = [x for x in segs if re.search('[A-Za-z]', x) and not re.search('[가-힣]', x)]
+    return max(eng, key=len) if eng else v
+
+
 def add_days(doc, fname=''):
     """doc을 고쳐 바뀌었으면 True. 날짜는 doc['date'] → 파일 이름 끝 8자리."""
     d = re.sub(r'\D', '', str(doc.get('date') or ''))[:8]
@@ -23,6 +34,13 @@ def add_days(doc, fname=''):
     for e in (doc.get('etfs') or {}).values():
         if not isinstance(e, dict):
             continue
+        nm = e.get('names')
+        if isinstance(nm, dict):
+            for k, v in list(nm.items()):
+                ev = eng_name(v)
+                if ev != v:
+                    nm[k] = ev
+                    changed = True
         rows = e.get('rows')
         if not rows:
             continue

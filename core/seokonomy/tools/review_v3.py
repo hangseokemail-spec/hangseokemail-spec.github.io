@@ -183,8 +183,8 @@ def main():
     body, err = None, ''
     try:
         sys.path.insert(0, os.path.join(ROOT, 'core', 'tools'))
-        import claude_api as CA
-        body = CA.call(CA.Meter('seokonomy', 'review', target=date, bucket='weekly_draft'), '석코노미 주간 점검', 'judge', [SYSTEM], [user], max_tokens=16000, bucket='weekly_draft')   # 예산판 칸: 석코노미 보조(weekly_draft)
+        import claude_api as CA, motto
+        body = CA.call(CA.Meter('seokonomy', 'review', target=date, bucket='weekly_draft'), '석코노미 주간 점검', 'judge', [SYSTEM + motto.guide('seokonomy')], [user], max_tokens=16000, bucket='weekly_draft')   # 예산판 칸: 석코노미 보조(weekly_draft)
     except Exception as e:
         err = re.sub(r'[A-Za-z0-9_\-]{32,}', '[가림]', f'{type(e).__name__}: {e}')[:300]
         print('점검관 부르기 실패 — 코드 평가만:', err)

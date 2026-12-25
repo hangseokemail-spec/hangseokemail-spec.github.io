@@ -109,7 +109,7 @@
     // 12/10 석스님 5번: 매크로 보조판 — 제목은 이름만, '읽는 중' 빼고, '3년 중 87%' 대신 뜻(최근 3년 위쪽 끝 근처)으로. 작은 선의 3년 최고·최저 가로선은 auxSpark
     js = js.split('<h3 class="lqh">매크로 보조판 — 점수에는 안 들어갑니다</h3>').join('<h3 class="lqh">매크로 보조판</h3>');
     js = js.split('<div class="cap">매크로 보조판 읽는 중…</div>').join('');
-    js = js.split('값 · 1주 변화 · 최근 3년 중 위치(100에 가까울수록 3년 중 높은 쪽).').join('값 · 1주 변화 · 최근 3년 중 어디쯤인가(작은 선의 연한 가로선 두 줄이 최근 3년 최고·최저). 점수에는 안 들어갑니다.');
+    js = js.split('값 · 1주 변화 · 최근 3년 중 위치(100에 가까울수록 3년 중 높은 쪽).').join('값 · 1주 변화 · 최근 3년 중 어디쯤인가(작은 그래프의 연한 가로선 두 줄이 최근 3년 최고·최저). 점수에는 안 들어갑니다.');
     js = js.split('` <span class="w">3년 중 ${Math.round(p)}%</span>`').join('` <span class="w">${window.POS3Y ? window.POS3Y(p) : "3년 중 " + Math.round(p) + "%"}</span>`');
     js = js.split('` <span class="w">3년 중 ${Math.round(x.pos_3y)}%</span>`').join('` <span class="w">${window.POS3Y ? window.POS3Y(x.pos_3y) : "3년 중 " + Math.round(x.pos_3y) + "%"}</span>`');
     js = js.split('return `${full ? "최근 3년" : `기록 시작(${S.wind.start.slice(2, 7).replace("-", ".")}) 이후`} 중 ${p}백분위`;').join('return window.POS3Y ? window.POS3Y(p, full ? "" : `기록 시작(${S.wind.start.slice(2, 7).replace("-", ".")}) 이후`) : `${full ? "최근 3년" : "기록 시작 이후"} 중 ${p}백분위`;');
@@ -396,17 +396,17 @@
       caption(root);
       root.querySelectorAll('.wtab').forEach(b => b.addEventListener('click', () => setTimeout(() => caption(root), 0)));
     } catch (e) {
-      root.querySelector('#view').innerHTML = `<p class="wload">풍향계 화면을 불러오지 못했습니다(${String(e).slice(0, 60)}). 잠시 뒤 다시 열어 주세요.</p>`;
+      root.querySelector('#view').innerHTML = `<p class="wload">풍향계 화면을 불러오지 못했습니다. 잠시 뒤 다시 열어 주세요.</p>`;
     }
   }
 
   // 화면마다 '이게 뭘 보여 주나' 한 줄(쉬운 말)
   const CAP = {
-    wind: '시장에 부는 바람(심리 + 돈의 흐름)을 0~100 점수로. 점수가 어느 구간이고, 과거 그 구간 뒤에 지수가 어땠는지를 본다. <button class="term bf-i" type="button" data-k="경고선" aria-label="경고선 뜻">경고선 ⓘ</button>',
+    wind: '시장에 부는 바람(심리 + 돈의 흐름)을 0~100 점수로 나타낸다. 점수가 어느 구간이고, 과거 그 구간 뒤에 지수가 어땠는지를 본다. <button class="term bf-i" type="button" data-k="경고선" aria-label="경고선 뜻">경고선 ⓘ</button>',
     board: '어제 미국 증시 한눈에 — 지수·금리·달러·원자재와 오른 종목·내린 종목 수.',
     ind: '약 145개 세부 산업 중 돈이 몰린 곳과 빠진 곳, 52주 신고가·신저가 개수.',
     tc: '투자자 심리 점수. 공포 ← 불안 · 중립 · 과열 → 광기. 극단일수록 시장이 반대로 움직일 때가 많다.',
-    lq: '시장에 도는 돈의 양. 경색 ← 긴축 · 중립 · 우호 → 풍부. 돈이 풍부할수록 주가에 바람이 분다.',
+    lq: '시장에 도는 돈의 양. 경색 ← 긴축 · 중립 · 우호 → 풍부. 돈이 풍부할수록 주가에 순풍이 분다.',
   };
   function caption(root) {
     const on = root.querySelector('.wtab[aria-selected="true"], .wtab.on, .wtab.active');

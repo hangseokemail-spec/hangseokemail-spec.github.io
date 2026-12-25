@@ -1,0 +1,8 @@
+.top__in{gap:6px!important;padding:0 10px 0 4px!important}
+html body a.sk-nav.sk-home{min-width:36px!important}
+.mode button{padding:5px 11px!important}
+.top__nav{overflow:visible!important;margin-left:auto;gap:0!important}
+.top__nav button{padding:7px 7px!important}
+.top__nav [data-panel=archive],#openAsk,#openSettings{display:none!important}
+.book__row{height:var(--r)!important}
+.book{height:var(--r)!important}

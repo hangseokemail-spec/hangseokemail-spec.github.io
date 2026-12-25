@@ -64,4 +64,4 @@
 - 남은 흠: 번식장에서 2007년 안에 끝나지 않은 국면을 뺀 것은 바닥 쪽으로 조금 치우치게 한다. 다음 세대에서는 그날까지 정해진 반등만 쓰도록 바꾼다.
 
 ## 다음 세대를 돌리는 법
-`python3 fetch_world.py`(자료) → 나라를 추린 폴더 `use/` → `python3 real.py use out breed` → `python3 evo.py use out 20 150`(가짜 세계) → `python3 real.py use out exam`(한 번만) → `python3 freeze.py use out ../rivals.json`. 실전에서 끝난 반등이 10번 넘게 모이거나 새 지표가 5개 쌓이면 돌린다. 이번 졸업 시험 자료는 써 버렸으므로 다음 졸업 시험은 2026-12-22 이후 자료로 한다. 지금 규칙보다 실전 점수가 높고 95% 구간이 0을 넘지 않을 때만 바꾼다.
+`python3 fetch_world.py`(자료) → 나라를 추린 폴더 `use/` → `python3 real.py use out breed` → `python3 evo.py use out 20 150`(가짜 세계) → `python3 real.py use out exam`(한 번만) → `python3 freeze.py use out ../rivals.json`. 실전에서 끝난 반등이 10번 넘게 모이거나 새 지표가 5개 쌓이면 돌린다. 이번 졸업 시험 자료는 써 버렸으므로 다음 졸업 시험은 2026-12-22 이후 자료로 한다. **바꾸는 조건은 12/24 석스님 말씀대로 검증 기준 통과다**: 새로 끝난 반등 10번 이상에서 지금 규칙보다 앞서면 아스트라 검증과 페이블의 판단을 거쳐 바꾼다(core/evo/find/README.md 4절). 위 합격 조건의 95% 구간은 함께 보는 값이다. 새 지표는 매주 찾고, 마지막 시험(2008년 뒤)을 넘은 것은 '지표 22개 고루'에 하나를 더한 규칙으로 arena.json의 versus에서 함께 채점한다. 그 시기는 다른 규칙들로 이미 한 번 열었으므로 새 지표마다 한 번씩만 연다.

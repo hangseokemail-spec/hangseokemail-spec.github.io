@@ -26,7 +26,7 @@ export const RULE_LABEL = {
   bb: (r) => `볼린저 밴드 ${r.op === 'aboveUpper' ? '위쪽 선 돌파' : '아래쪽 선 이탈'}`,
   macd: (r) => `MACD ${r.op === 'bull' ? '시그널선 위(상승 전환)' : '시그널선 아래(하락 전환)'}`,
   vix: (r) => `VIX ${r.th} ${r.op === 'above' ? '이상' : '이하'}`,
-  trail: (r) => `산 뒤 최고가 대비 ${r.th}% 하락`,
+  trail: (r) => `매수 후 최고가 대비 ${r.th}% 하락`,
 };
 export function ruleText(r) { return r ? (RULE_LABEL[r.type]?.(r) || r.type) : ''; }
 /** '…면'으로 끝나는 조건절: 'S&P 500이 10개월선 아래로 내려가면' */
@@ -37,12 +37,12 @@ export function condText(r) {
     case 'ma': return `${r.n}${unit}선 ${r.op === 'above' ? '위로 올라오면' : '아래로 내려가면'}`;
     case 'cross': return r.op === 'golden' ? `${r.fast}일선이 ${r.slow}일선 위로 올라가면(골든크로스)` : `${r.fast}일선이 ${r.slow}일선 아래로 내려가면(데드크로스)`;
     case 'ret': return `${r.n}${r.unit === 'd' ? '거래일' : '개월'} 수익률이 ${r.th === 'cash' ? '단기채보다' : `${r.th}%보다`} ${r.op === 'above' ? '높으면' : '낮으면'}`;
-    case 'dd': return r.op === 'above' ? `고점 대비 ${r.th}% 안으로 회복하면` : `고점 대비 ${Math.abs(r.th)}% 넘게 빠지면`;
+    case 'dd': return r.op === 'above' ? `고점 대비 ${r.th}% 안으로 회복하면` : `고점 대비 ${Math.abs(r.th)}% 넘게 하락하면`;
     case 'rsi': return `RSI가 ${r.th} ${r.op === 'above' ? '이상이면' : '이하면'}`;
     case 'vix': return `VIX가 ${r.th} ${r.op === 'above' ? '이상이면' : '이하면'}`;
-    case 'bb': return r.op === 'aboveUpper' ? '볼린저 밴드 위쪽 선을 넘으면' : '볼린저 밴드 아래쪽 선 밑으로 가면';
+    case 'bb': return r.op === 'aboveUpper' ? '볼린저 밴드 위쪽 선을 넘으면' : '볼린저 밴드 아래쪽 선 아래로 내려가면';
     case 'macd': return r.op === 'bull' ? 'MACD가 시그널선 위로 올라가면' : 'MACD가 시그널선 아래로 내려가면';
-    case 'trail': return `산 뒤 최고가에서 ${Math.abs(r.th)}% 빠지면`;
+    case 'trail': return `매수 후 최고가에서 ${Math.abs(r.th)}% 하락하면`;
     default: return ruleText(r);
   }
 }
@@ -265,15 +265,15 @@ export function checkMask(days, check) {
 
 /** 프리셋(초보자용 카드) */
 export const TIMING_PRESETS = [
-  { id: 'ma10m', title: '10개월선 아래면 쉬기', desc: '월말에 신호 대상이 10개월 평균보다 낮으면 단기채로 피했다가, 다시 올라서면 돌아와요. 하락장 방어의 고전.', tm: { kind: 'switch', signal: 'SPY', sell: { type: 'ma', n: 10, unit: 'm', op: 'below' }, buy: null, to: 'BIL', check: 'M' } },
-  { id: 'ma200', title: '200일선 아래면 쉬기', desc: '매일 종가가 200일 평균선 아래로 내려가면 다음 날 팔고, 위로 올라오면 다시 사요. 신호가 잦을 수 있어요.', tm: { kind: 'switch', signal: 'SPY', sell: { type: 'ma', n: 200, unit: 'd', op: 'below' }, buy: null, to: 'BIL', check: 'D' } },
-  { id: 'absmom', title: '12개월 수익률이 단기채보다 낮으면 채권으로', desc: '절대 모멘텀(듀얼 모멘텀의 방어 규칙). 1년 성적이 현금만 못하면 국채로 옮겨요.', tm: { kind: 'switch', signal: 'SPY', sell: { type: 'ret', n: 12, unit: 'm', op: 'below', th: 'cash' }, buy: null, to: 'IEF', check: 'M' } },
-  { id: 'cross', title: '데드크로스면 쉬기', desc: '50일선이 200일선 아래로 내려가면 팔고, 골든크로스면 다시 사요.', tm: { kind: 'switch', signal: 'SPY', sell: { type: 'cross', fast: 50, slow: 200, op: 'dead' }, buy: null, to: 'BIL', check: 'D' } },
-  { id: 'stop15', title: '고점 대비 −15%면 손절, 10개월선 회복 때 복귀', desc: '큰 하락을 끊고, 추세가 돌아오면 다시 들어가요.', tm: { kind: 'switch', signal: 'self', sell: { type: 'dd', th: -15, op: 'below' }, buy: { type: 'ma', n: 10, unit: 'm', op: 'above' }, to: 'BIL', check: 'D' } },
-  { id: 'trail10', title: '트레일링 스톱 −10%', desc: '산 뒤 가장 높았던 값에서 10% 빠지면 팔고, 10개월선 위로 오면 다시 사요.', tm: { kind: 'switch', signal: 'self', sell: { type: 'trail', th: -10 }, buy: { type: 'ma', n: 10, unit: 'm', op: 'above' }, to: 'BIL', check: 'D' } },
-  { id: 'rsi', title: 'RSI 30 이하에서 사고 70 이상에서 팔기', desc: '많이 빠졌을 때 사고 과열 때 파는 역추세 규칙. 처음엔 현금으로 기다려요.', tm: { kind: 'switch', signal: 'SPY', sell: { type: 'rsi', n: 14, op: 'above', th: 70 }, buy: { type: 'rsi', n: 14, op: 'below', th: 30 }, to: 'BIL', check: 'D', startIn: false } },
-  { id: 'vix30', title: 'VIX 30 넘으면 쉬기', desc: '공포 지수가 30 이상이면 피했다가 30 아래로 내려오면 돌아와요.', tm: { kind: 'switch', signal: 'SPY', sell: { type: 'vix', op: 'above', th: 30 }, buy: null, to: 'BIL', check: 'D' } },
-  { id: 'vol15', title: '변동성 연 15%에 맞추기', desc: '최근 3개월 흔들림이 크면 그만큼 덜 담고 나머지는 단기채에. 월말마다 조정.', tm: { kind: 'scale', signal: 'self', targetVol: 15, volWindow: 63, to: 'BIL', check: 'M' } },
+  { id: 'ma10m', title: '10개월선 아래면 투자 쉬기', desc: '월말에 신호 대상이 10개월 평균보다 낮으면 단기채로 옮겼다가, 평균 위로 다시 올라서면 되돌아와요. 하락장을 방어하는 대표적인 방법이에요.', tm: { kind: 'switch', signal: 'SPY', sell: { type: 'ma', n: 10, unit: 'm', op: 'below' }, buy: null, to: 'BIL', check: 'M' } },
+  { id: 'ma200', title: '200일선 아래면 투자 쉬기', desc: '매일 종가가 200일 평균선 아래로 내려가면 다음 날 팔고, 위로 올라오면 다시 사요. 신호가 자주 나올 수 있어요.', tm: { kind: 'switch', signal: 'SPY', sell: { type: 'ma', n: 200, unit: 'd', op: 'below' }, buy: null, to: 'BIL', check: 'D' } },
+  { id: 'absmom', title: '12개월 수익률이 단기채보다 낮으면 채권으로', desc: '절대 모멘텀(듀얼 모멘텀의 방어 규칙). 1년 수익률이 단기채보다 낮으면 국채로 옮겨요.', tm: { kind: 'switch', signal: 'SPY', sell: { type: 'ret', n: 12, unit: 'm', op: 'below', th: 'cash' }, buy: null, to: 'IEF', check: 'M' } },
+  { id: 'cross', title: '데드크로스면 투자 쉬기', desc: '50일선이 200일선 아래로 내려가면 팔고, 골든크로스면 다시 사요.', tm: { kind: 'switch', signal: 'SPY', sell: { type: 'cross', fast: 50, slow: 200, op: 'dead' }, buy: null, to: 'BIL', check: 'D' } },
+  { id: 'stop15', title: '고점 대비 −15%면 손절, 10개월선 회복 때 복귀', desc: '큰 하락은 피하고, 추세가 회복되면 다시 투자해요.', tm: { kind: 'switch', signal: 'self', sell: { type: 'dd', th: -15, op: 'below' }, buy: { type: 'ma', n: 10, unit: 'm', op: 'above' }, to: 'BIL', check: 'D' } },
+  { id: 'trail10', title: '트레일링 스톱 −10%', desc: '매수 후 최고가에서 10% 하락하면 팔고, 10개월선 위로 올라오면 다시 사요.', tm: { kind: 'switch', signal: 'self', sell: { type: 'trail', th: -10 }, buy: { type: 'ma', n: 10, unit: 'm', op: 'above' }, to: 'BIL', check: 'D' } },
+  { id: 'rsi', title: 'RSI 30 이하에서 사고 70 이상에서 팔기', desc: '많이 떨어졌을 때 사고 과열 때 파는 역추세 규칙. 처음엔 현금으로 기다려요.', tm: { kind: 'switch', signal: 'SPY', sell: { type: 'rsi', n: 14, op: 'above', th: 70 }, buy: { type: 'rsi', n: 14, op: 'below', th: 30 }, to: 'BIL', check: 'D', startIn: false } },
+  { id: 'vix30', title: 'VIX 30 이상이면 투자 쉬기', desc: '공포 지수가 30 이상이면 투자를 쉬었다가 30 아래로 내려오면 다시 투자해요.', tm: { kind: 'switch', signal: 'SPY', sell: { type: 'vix', op: 'above', th: 30 }, buy: null, to: 'BIL', check: 'D' } },
+  { id: 'vol15', title: '변동성 연 15%에 맞추기', desc: '최근 3개월 변동성이 크면 그만큼 투자 비중을 줄이고 나머지는 단기채에 담아요. 월말마다 조정해요.', tm: { kind: 'scale', signal: 'self', targetVol: 15, volWindow: 63, to: 'BIL', check: 'M' } },
   { id: 'each10m', title: '종목마다 10개월선 확인', desc: '종목별로 10개월선 아래인 것만 단기채로 바꿔요(나머지는 그대로).', tm: { kind: 'switch', signal: 'each', sell: { type: 'ma', n: 10, unit: 'm', op: 'below' }, buy: null, to: 'BIL', check: 'M' } },
-  { id: 'dd15reb', title: 'SPY가 고점 대비 −15%면 리밸런싱', desc: '크게 빠질 때 목표 비중으로 되돌려 싸진 자산을 더 사요(조건부 리밸런싱).', tm: { kind: 'trigger', signal: 'SPY', rule: { type: 'dd', th: -15, op: 'below' }, check: 'D', cooldown: 20 } },
+  { id: 'dd15reb', title: 'SPY가 고점 대비 −15%면 리밸런싱', desc: '크게 떨어질 때 목표 비중으로 되돌려 싸진 자산을 더 사요(조건부 리밸런싱).', tm: { kind: 'trigger', signal: 'SPY', rule: { type: 'dd', th: -15, op: 'below' }, check: 'D', cooldown: 20 } },
 ];

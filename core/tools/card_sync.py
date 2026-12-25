@@ -20,7 +20,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 SIG = ROOT / 'core' / 'signal'
-INBOX = SIG / 'hq' / 'inbox'
+INBOXES = [SIG / 'hq' / 'inbox', SIG / 'game' / 'inbox', SIG / 'kids' / 'inbox']  # 12/24부터 게임 개발팀(game)·아이 앱 개발팀(kids) 편지함으로도 온다
 STATE = SIG / 'card_sync.json'
 PROJ = ROOT / 'projects.json'
 KST = dt.timezone(dt.timedelta(hours=9))
@@ -91,13 +91,13 @@ def save_state(st):
 
 
 def folders():
-    return sorted((p.name for p in SIG.iterdir() if p.is_dir() and (p / 'inbox').is_dir() and p.name != 'hq'),
+    return sorted((p.name for p in SIG.iterdir() if p.is_dir() and (p / 'inbox').is_dir() and p.name not in ('hq', 'game', 'kids')),
                   key=len, reverse=True)
 
 
 def letters(st):
     out = []
-    for d in (INBOX, INBOX / 'done'):
+    for d in [x for b in INBOXES for x in (b, b / 'done')]:
         if not d.is_dir():
             continue
         for f in d.glob('*.md'):

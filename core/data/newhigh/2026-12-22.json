@@ -1,0 +1,409 @@
+{
+ "date": "2026-12-22",
+ "nh_total": 107,
+ "sectors": [
+  {
+   "name": "헬스케어",
+   "count": 13,
+   "pct": 32.5
+  },
+  {
+   "name": "기술",
+   "count": 11,
+   "pct": 27.5
+  },
+  {
+   "name": "커뮤니케이션",
+   "count": 5,
+   "pct": 12.5
+  },
+  {
+   "name": "부동산",
+   "count": 3,
+   "pct": 7.5
+  },
+  {
+   "name": "금융",
+   "count": 3,
+   "pct": 7.5
+  },
+  {
+   "name": "에너지",
+   "count": 2,
+   "pct": 5.0
+  },
+  {
+   "name": "산업재",
+   "count": 2,
+   "pct": 5.0
+  },
+  {
+   "name": "경기소비재",
+   "count": 1,
+   "pct": 2.5
+  }
+ ],
+ "top40": [
+  {
+   "t": "WELL",
+   "name": "Welltower Inc",
+   "sector": "부동산",
+   "ind": "REIT - Healthcare Facilities",
+   "mcap": 189748.18,
+   "chg": 1.21,
+   "desc": "노인 주거·의료 시설 리츠"
+  },
+  {
+   "t": "FTNT",
+   "name": "Fortinet Inc",
+   "sector": "기술",
+   "ind": "Software - Infrastructure",
+   "mcap": 144539.45,
+   "chg": 0.82,
+   "desc": "사이버보안 (방화벽 장비)"
+  },
+  {
+   "t": "RBRK",
+   "name": "Rubrik Inc",
+   "sector": "기술",
+   "ind": "Software - Infrastructure",
+   "mcap": 29367.22,
+   "chg": 0.7,
+   "desc": null
+  },
+  {
+   "t": "THC",
+   "name": "Tenet Healthcare Corp",
+   "sector": "헬스케어",
+   "ind": "Medical Care Facilities",
+   "mcap": 24596.67,
+   "chg": 1.64,
+   "desc": "미국 병원 운영사"
+  },
+  {
+   "t": "GKOS",
+   "name": "Glaukos Corp",
+   "sector": "헬스케어",
+   "ind": "Medical Devices",
+   "mcap": 16276.77,
+   "chg": -0.01,
+   "desc": "녹내장 치료 의료기기"
+  },
+  {
+   "t": "AHR",
+   "name": "American Healthcare REIT Inc",
+   "sector": "부동산",
+   "ind": "REIT - Healthcare Facilities",
+   "mcap": 15055.87,
+   "chg": 1.24,
+   "desc": "미국 헬스케어 리츠"
+  },
+  {
+   "t": "FRHC",
+   "name": "Freedom Holding Corp",
+   "sector": "금융",
+   "ind": "Financial Conglomerates",
+   "mcap": 12544.66,
+   "chg": 1.71,
+   "desc": "카자흐스탄 증권·은행 지주"
+  },
+  {
+   "t": "HNGE",
+   "name": "Hinge Health Inc",
+   "sector": "헬스케어",
+   "ind": "Health Information Services",
+   "mcap": 10687.99,
+   "chg": -1.16,
+   "desc": "디지털 근골격 치료 앱 (힌지 헬스)"
+  },
+  {
+   "t": "RAL",
+   "name": "Ralliant Corp",
+   "sector": "기술",
+   "ind": "Electronic Components",
+   "mcap": 8775.07,
+   "chg": -0.79,
+   "desc": "미국 전자부품·계측 장비"
+  },
+  {
+   "t": "PACS",
+   "name": "PACS Group Inc",
+   "sector": "헬스케어",
+   "ind": "Medical Care Facilities",
+   "mcap": 7994.9,
+   "chg": -2.69,
+   "desc": "미국 요양·재활 시설 운영"
+  },
+  {
+   "t": "HAE",
+   "name": "Haemonetics Corp",
+   "sector": "헬스케어",
+   "ind": "Medical Devices",
+   "mcap": 6081.08,
+   "chg": -0.61,
+   "desc": "혈액·혈장 채취 의료기기"
+  },
+  {
+   "t": "CMBT",
+   "name": "CMB.Tech NV",
+   "sector": "에너지",
+   "ind": "Oil & Gas Midstream",
+   "mcap": 5922.37,
+   "chg": 1.69,
+   "desc": "벨기에 해운사 (옛 유로나브)"
+  },
+  {
+   "t": "CON",
+   "name": "Concentra Group Holdings Parent Inc",
+   "sector": "헬스케어",
+   "ind": "Medical Care Facilities",
+   "mcap": 5659.14,
+   "chg": 0.43,
+   "desc": "미국 산업보건 클리닉 운영"
+  },
+  {
+   "t": "RLAY",
+   "name": "Relay Therapeutics Inc",
+   "sector": "헬스케어",
+   "ind": "Biotechnology",
+   "mcap": 5636.67,
+   "chg": 0.55,
+   "desc": "정밀 표적 항암제 개발 바이오"
+  },
+  {
+   "t": "EE",
+   "name": "Excelerate Energy Inc",
+   "sector": "에너지",
+   "ind": "Oil & Gas Midstream",
+   "mcap": 4738.47,
+   "chg": -1.98,
+   "desc": null
+  },
+  {
+   "t": "PLMR",
+   "name": "Palomar Holdings Inc",
+   "sector": "금융",
+   "ind": "Insurance - Property & Casualty",
+   "mcap": 4510.9,
+   "chg": 0.37,
+   "desc": "지진 등 특수 손해보험"
+  },
+  {
+   "t": "JOYY",
+   "name": "JOYY Inc ADR",
+   "sector": "커뮤니케이션",
+   "ind": "Internet Content & Information",
+   "mcap": 4068.45,
+   "chg": -0.98,
+   "desc": "해외 라이브 방송 플랫폼"
+  },
+  {
+   "t": "ZIM",
+   "name": "Zim Integrated Shipping Services Ltd",
+   "sector": "산업재",
+   "ind": "Marine Shipping",
+   "mcap": 4053.81,
+   "chg": 1.45,
+   "desc": "이스라엘 컨테이너 해운사"
+  },
+  {
+   "t": "XERS",
+   "name": "Xeris Biopharma Holdings Inc",
+   "sector": "헬스케어",
+   "ind": "Drug Manufacturers - Specialty & Generic",
+   "mcap": 3823.91,
+   "chg": 0.92,
+   "desc": "미국 특수·복제약 제약"
+  },
+  {
+   "t": "ATEN",
+   "name": "A10 Networks Inc",
+   "sector": "기술",
+   "ind": "Software - Infrastructure",
+   "mcap": 3494.13,
+   "chg": -0.83,
+   "desc": "네트워크·보안 장비 (A10)"
+  },
+  {
+   "t": "GRND",
+   "name": "Grindr Inc",
+   "sector": "기술",
+   "ind": "Software - Application",
+   "mcap": 3258.89,
+   "chg": -1.28,
+   "desc": "성소수자 데이팅 앱"
+  },
+  {
+   "t": "PGNY",
+   "name": "Progyny Inc",
+   "sector": "헬스케어",
+   "ind": "Healthcare Plans",
+   "mcap": 2811.86,
+   "chg": -0.37,
+   "desc": null
+  },
+  {
+   "t": "CHA",
+   "name": "Chagee Holdings Ltd ADR",
+   "sector": "경기소비재",
+   "ind": "Restaurants",
+   "mcap": 2716.47,
+   "chg": 3.87,
+   "desc": "중국 차 음료 체인 (패왕차희)"
+  },
+  {
+   "t": "SEPN",
+   "name": "Septerna Inc",
+   "sector": "헬스케어",
+   "ind": "Biotechnology",
+   "mcap": 2550.54,
+   "chg": 1.53,
+   "desc": "미국 바이오 (신약 개발)"
+  },
+  {
+   "t": "SONO",
+   "name": "Sonos Inc",
+   "sector": "기술",
+   "ind": "Consumer Electronics",
+   "mcap": 2419.86,
+   "chg": -1.48,
+   "desc": "무선 스피커 (소노스)"
+  },
+  {
+   "t": "MGRT",
+   "name": "Mega Fortune Co Ltd",
+   "sector": "기술",
+   "ind": "Information Technology Services",
+   "mcap": 2380.13,
+   "chg": 2.47,
+   "desc": "홍콩 IT 서비스"
+  },
+  {
+   "t": "LILA",
+   "name": "Liberty Latin America Ltd",
+   "sector": "커뮤니케이션",
+   "ind": "Telecom Services",
+   "mcap": 2031.55,
+   "chg": 0.27,
+   "desc": "중남미·카리브 통신·케이블"
+  },
+  {
+   "t": "LYNX",
+   "name": "Lyntris Inc",
+   "sector": "산업재",
+   "ind": "Aerospace & Defense",
+   "mcap": 1922.44,
+   "chg": -5.2,
+   "desc": "미국 항공우주·방산"
+  },
+  {
+   "t": "TRUP",
+   "name": "Trupanion Inc",
+   "sector": "금융",
+   "ind": "Insurance - Property & Casualty",
+   "mcap": 1698.62,
+   "chg": -2.73,
+   "desc": "반려동물 의료보험"
+  },
+  {
+   "t": "RSKD",
+   "name": "Riskified Ltd",
+   "sector": "기술",
+   "ind": "Software - Application",
+   "mcap": 1458.99,
+   "chg": 2.63,
+   "desc": null
+  },
+  {
+   "t": "SBGI",
+   "name": "Sinclair Inc",
+   "sector": "커뮤니케이션",
+   "ind": "Broadcasting",
+   "mcap": 1311.62,
+   "chg": 0.78,
+   "desc": "미국 지역 방송국 운영 (싱클레어)"
+  },
+  {
+   "t": "AMPH",
+   "name": "Amphastar Pharmaceuticals Inc",
+   "sector": "헬스케어",
+   "ind": "Drug Manufacturers - Specialty & Generic",
+   "mcap": 1299.61,
+   "chg": 3.43,
+   "desc": null
+  },
+  {
+   "t": "NHP",
+   "name": "National Healthcare Properties Inc",
+   "sector": "부동산",
+   "ind": "REIT - Healthcare Facilities",
+   "mcap": 1262.21,
+   "chg": 0.64,
+   "desc": null
+  },
+  {
+   "t": "GDYN",
+   "name": "Grid Dynamics Holdings Inc",
+   "sector": "기술",
+   "ind": "Information Technology Services",
+   "mcap": 1258.2,
+   "chg": -0.98,
+   "desc": "디지털 전환 IT 서비스"
+  },
+  {
+   "t": "NXDR",
+   "name": "Nextdoor Holdings Inc",
+   "sector": "커뮤니케이션",
+   "ind": "Internet Content & Information",
+   "mcap": 1110.07,
+   "chg": 6.3,
+   "desc": null
+  },
+  {
+   "t": "IRWD",
+   "name": "Ironwood Pharmaceuticals Inc",
+   "sector": "헬스케어",
+   "ind": "Drug Manufacturers - Specialty & Generic",
+   "mcap": 1084.36,
+   "chg": 0.85,
+   "desc": null
+  },
+  {
+   "t": "DCBO",
+   "name": "Docebo Inc",
+   "sector": "기술",
+   "ind": "Software - Application",
+   "mcap": 961.17,
+   "chg": 3.68,
+   "desc": null
+  },
+  {
+   "t": "PAYS",
+   "name": "PaySign Inc",
+   "sector": "기술",
+   "ind": "Software - Infrastructure",
+   "mcap": 874.7,
+   "chg": -7.04,
+   "desc": null
+  },
+  {
+   "t": "GTN",
+   "name": "Gray Media Inc",
+   "sector": "커뮤니케이션",
+   "ind": "Broadcasting",
+   "mcap": 828.55,
+   "chg": 5.26,
+   "desc": "미국 지역 방송국 운영"
+  },
+  {
+   "t": "SGHT",
+   "name": "Sight Sciences Inc",
+   "sector": "헬스케어",
+   "ind": "Medical Devices",
+   "mcap": 808.67,
+   "chg": 1.61,
+   "desc": "녹내장 등 안과 의료기기"
+  }
+ ],
+ "_설명": "신고가 업종 칩 보관(그날 풍향계 숫자판 sectors·top40) — core/data/t40_ret.py newhigh. 브리프 지난 호가 숫자판이 없을 때 읽음."
+}

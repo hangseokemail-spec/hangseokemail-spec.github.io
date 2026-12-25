@@ -1,0 +1,84 @@
+{
+ "at": "2026-12-23T09:20+09:00",
+ "date": "2026-12-23",
+ "what": "brief",
+ "ok": false,
+ "hard": [
+  "첫 화면의 판 날짜가 오늘(12월 23일)이 아님",
+  "front: 화면에 불러오는 중",
+  "hot: 화면에 불러오는 중",
+  "brief: 화면에 불러오는 중",
+  "desk: 화면에 불러오는 중",
+  "desk: '대장 업종' 칸에 업종 이름이 없음",
+  "etf: 화면에 불러오는 중"
+ ],
+ "soft": [
+  "desk: 잘린 글 \"오늘 숫자 읽기 점이 찍힌 칸을 누르면 그 숫자의 풀이\" 30px(section.dk-reads.folded)",
+  "chart: 잘린 글 \"확인된 특이 사항 12/21, 이유가 기사나 공시로 확\" 8px(section.ch-mv)",
+  "port: 잘린 글 \"12/21 공격 바뀜 NVDA 22→16%, ANET \" 4px(button.po-new)"
+ ],
+ "new_soft": [
+  "desk: 잘린 글 \"오늘 숫자 읽기 점이 찍힌 칸을 누르면 그 숫자의 풀이\" 30px(section.dk-reads.folded)",
+  "chart: 잘린 글 \"확인된 특이 사항 12/21, 이유가 기사나 공시로 확\" 8px(section.ch-mv)",
+  "port: 잘린 글 \"12/21 공격 바뀜 NVDA 22→16%, ANET \" 4px(button.po-new)"
+ ],
+ "tabs": {
+  "front": {
+   "len": 16,
+   "scroll": [],
+   "spill": 0,
+   "clip": 0
+  },
+  "hot": {
+   "len": 10,
+   "scroll": [],
+   "spill": 0,
+   "clip": 0
+  },
+  "brief": {
+   "len": 10,
+   "scroll": [],
+   "spill": 0,
+   "clip": 0
+  },
+  "desk": {
+   "len": 2099,
+   "scroll": [],
+   "spill": 0,
+   "clip": 1
+  },
+  "earn": {
+   "len": 1543,
+   "scroll": [],
+   "spill": 0,
+   "clip": 0
+  },
+  "etf": {
+   "len": 10,
+   "scroll": [],
+   "spill": 0,
+   "clip": 0
+  },
+  "chart": {
+   "len": 1630,
+   "scroll": [],
+   "spill": 0,
+   "clip": 1
+  },
+  "port": {
+   "len": 1351,
+   "scroll": [],
+   "spill": 0,
+   "clip": 1
+  }
+ },
+ "shots": [
+  "2026-12-23-brief-front.jpg",
+  "2026-12-23-brief-hot.jpg",
+  "2026-12-23-brief-brief.jpg",
+  "2026-12-23-brief-desk.jpg",
+  "2026-12-23-brief-etf.jpg",
+  "2026-12-23-brief-chart.jpg",
+  "2026-12-23-brief-port.jpg"
+ ]
+}

@@ -1,0 +1,16 @@
+{
+ "id": "20261227-stance-muse",
+ "to": "muse",
+ "title": "대세 협의체 2026-12-27 — 뮤즈 센티·현장",
+ "model": null,
+ "route": "muse",
+ "note": null,
+ "kind": "council",
+ "job": "council_seats",
+ "seat": "muse",
+ "started": "2026-12-25T08:51:38+09:00",
+ "finished": "2026-12-25T08:51:39+09:00",
+ "error": "뮤즈 우편함으로 넘김(일감 m-20261227-stance-muse) — 결과는 core/agents/muse/out",
+ "tries": 2,
+ "muse": "m-20261227-stance-muse"
+}

@@ -83,6 +83,36 @@ def cap():
         return 0.0
 
 
+def lean():
+    """예산판 lean 칸의 실행기 규칙(그 달만). exec.general=false면 'B가 60분 안 잡음'·'B 선점 만료'로는 이어받지 않는다(B가 다음 회차에 함)."""
+    try:
+        b = json.load(open(BUDGET, encoding='utf-8'))
+        return ((b.get('lean') or {}).get(now().strftime('%Y-%m')) or {}).get('exec') or {}
+    except Exception:  # noqa: BLE001
+        return {}
+
+
+def is_first(name, ln=None):
+    """이번 달 'B 먼저' 일감인가(b_first)."""
+    pat = (lean() if ln is None else ln).get('b_first')
+    return bool(pat and re.search(pat, name))
+
+
+def first_wait(ln, posted):
+    """B 먼저 일감이 B를 기다리는 분. 밤에 올라온 일은 짧게 — 급락이 난 밤에 늦으면 안 된다."""
+    n = ln.get('b_first_night') or {}
+    if posted and n.get('wait_min'):
+        t, a, b = posted.strftime('%H:%M'), n['from'], n['to']
+        if (a <= t < b) if a <= b else (t >= a or t < b):
+            return int(n['wait_min'])
+    return int(ln.get('b_first_wait_min') or WAIT_MIN)
+
+
+def runs_line(name):
+    """일감에 적을 '실행' 칸. 이번 달 B 먼저인 일이면 B를 깨우고, 정한 시간까지 안 잡으면 API가 이어받는다."""
+    return 'B 먼저(정한 시간 안에 안 잡으면 API 실행기)' if is_first(name) else 'API'
+
+
 def model_of(tier):
     try:
         r = json.load(open(ROLES, encoding='utf-8'))
@@ -117,6 +147,9 @@ def posted_at(name, text):
     m = re.match(r'(\d{8})-(\d{4})', name)
     if m:
         return dt.datetime.strptime(m.group(1) + m.group(2), '%Y%m%d%H%M').replace(tzinfo=KST)
+    m = re.match(r'(\d{8})-', name)   # 날짜만 있는 이름(예 '20261222-지표탐사-시험') — 그날 0시(12/22 B 고침: 시각이 없어 영영 안 줍던 일)
+    if m:
+        return dt.datetime.strptime(m.group(1), '%Y%m%d').replace(tzinfo=KST)
     m = re.search(r'(\d{4}-\d{2}-\d{2})\s+(\d{1,2}:\d{2})', text)
     if m:
         return dt.datetime.strptime(m.group(1) + ' ' + m.group(2), '%Y-%m-%d %H:%M').replace(tzinfo=KST)
@@ -150,6 +183,9 @@ def due(text):
 def why_take(name, text):
     """이어받을 까닭(문자열) 또는 None(B에게 맡김)."""
     rec = claim_rec('b-' + name)
+    ln = lean()
+    first = is_first(name, ln)
+    saving = ln.get('general') is False and not first and not b_limited()
     if rec:
         until = parse_t(rec.get('until', ''))
         if until and now() < until:
@@ -159,12 +195,19 @@ def why_take(name, text):
                 return None                 # 만료 직후 — B가 선점을 다시 잡을 틈
             if b_recent(name):
                 return None                 # B가 아직 커밋하는 중(선점만 늦음)
+            if saving:
+                return None                 # 이번 달 아끼기 — B 다음 회차가 이어서 함
             return f"B 선점 만료({rec.get('until')}) — 멈춘 일감 이어받음"
+    if not rec and not first and re.search(r'^- 실행:\s*API', text, re.M):
+        return "'- 실행: API' 표시 — B가 못 닿는 일감(CHANNEL 2절)"   # 12/22 B 고침: 표시가 있어도 60분·시각 조건을 기다리던 일
     if b_limited():
         return 'B 한도 표시(LIMIT.json)'
+    if saving:
+        return None
     t = posted_at(name, text)
-    if t and (now() - t).total_seconds() >= WAIT_MIN * 60 and not rec:
-        return f'올라온 지 {WAIT_MIN}분 넘도록 B가 안 잡음'
+    wait = first_wait(ln, t) if first else WAIT_MIN
+    if t and (now() - t).total_seconds() >= wait * 60 and not rec:
+        return f'올라온 지 {wait}분 넘도록 B가 안 잡음'
     return None
 
 
@@ -205,6 +248,8 @@ PROMPT = """너는 석스님 투자 시스템의 'API 실행기'다 — 계정 B
 - 하지 않는 것: 파일·데이터·브랜치 지우기(되돌릴 수 없는 일), 키·비밀값 읽기·쓰기·출력, claude.ai 예약·결제·로그인, 보유 종목·계좌 쓰기,
   화~토 04:20~08:45의 Paper·풍향계(seoks)·Picker(chart/)·브리프(brief/·core/brief/tools/) 파일 수정, 강제 푸시.
   일감이 이런 일을 시키면 그 부분은 하지 말고 결과 편지에 '전략실 몫'으로 남긴다.
+- 비공개 장부(seoks-ledger)에 쓸 때는 따로 받은 사본(git clone)에서 쓴다 — 서버의 공용 사본은 몇 분마다 원격으로 되돌려져 커밋 전 파일이 지워진다.
+  장부는 크다(1.5GB 안팎): `git clone --depth 1 --filter=blob:none --sparse` 뒤 `git sparse-checkout set <쓸 폴더>`로 필요한 곳만 받는다. 다 올린 사본은 disk-watch가 치운다.
 - 숫자는 공동 데이터 풀(core/data/CATALOG.md)에서만. 원천을 화면용으로 직접 부르지 않는다.
 - 커밋 신원 hangseokemail-spec / hangseokemail-spec@users.noreply.github.com, 푸시 전 항상 git pull --rebase. 커밋 메시지 끝 줄에 'API 실행기(Claude API)'.
 - 끝나면: 결과를 일감이 정한 곳에 쓰고, 일감 파일 맨 아래에 '- 처리: <KST 시각> API 실행기 — <한 줄>'을 더해 core/b/inbox/done/으로 옮긴 뒤
@@ -399,6 +444,9 @@ def letters(dry=False):
             return 0
         print('편지 처리기: 편지 없음(남은 물음 없음)')
         return 0
+    if lean().get('letters') is False:
+        print('편지 처리기: 편지 없음(이번 달 아끼기 — 물을 것 있는 편지는 신호 수신기가 받음)')
+        return 0
     if dry:
         print(f'편지 처리기(시험): {len(todo)}장 — ' + ', '.join(os.path.basename(x) for x in todo))
         return 0
@@ -556,10 +604,13 @@ def main(argv):
     if c and spent >= c:
         print(f'API 실행기: 일감 없음(이번 달 몫 다 씀 {spent:.2f}/{c:.0f}달러)')
         return 0
+    keep = float(lean().get('b_first_reserve_usd') or 0)   # 상한의 마지막 몫은 B 먼저 일감(계좌 판단)에만 — 다른 일이 다 써 버리지 않게
     done = 0
     for path, name, text, why in candidates():
         if done >= mx:
             break
+        if c and spent >= c - keep and not is_first(name):
+            continue
         if run_one(path, name, text, why, dry) is not None:
             done += 1
     if not done:

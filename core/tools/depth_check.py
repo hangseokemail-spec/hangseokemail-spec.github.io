@@ -19,7 +19,7 @@ B. 쌓임 — 최근 WIN일
     석코노미 일요일 공개 · 성적 장부 score/daily.jsonl 'picks' 줄 · 판단 파일 주 1개 이상 · track.json 시리즈 덮어쓰기(이전 결과와 비교)
 
   python3 core/tools/depth_check.py --ledger <seoks-ledger> [--hub .] [--json core/ops/depth_check/latest.json] [--md core/ops/depth_check/latest.md] [--now ISO]
-끝 코드 0 = 빈 곳 없음, 1 = 있음. 고친 뒤에도 지난 기록 때문에 남는 빈 곳은 core/ops/depth_check/ack.json {key: 까닭}에 적으면 따로 보이고 끝 코드에서 빠진다. 공개 저장소 — 계좌·보유·비중은 읽지도 쓰지도 않는다(추천 포트 종목은 공개 picks.json과 같은 범위).
+끝 코드 0 = 빈 곳 없음, 1 = 있음. 고친 뒤에도 지난 기록 때문에 남는 빈 곳은 core/ops/depth_check/ack.json {key: 까닭 또는 {why, until}}에 적으면 따로 보이고 끝 코드·B 일감에서 빠진다. 공개 저장소 — 계좌·보유·비중은 읽지도 쓰지도 않는다(추천 포트 종목은 공개 picks.json과 같은 범위).
 """
 import argparse, datetime as dt, glob, json, math, os, re, sys
 
@@ -237,6 +237,19 @@ def depth(H, L, now, out, rows):
 
 # ───────────────────────── B. 쌓임
 
+BRIEF_OPTIONAL = {'gloss'}   # 판에 따라 없을 수 있는 칸(core/brief/CONTRACT.md 9절 용어) — 형식 비교에서 뺌
+
+
+def ack_why(a, now):
+    """ack.json 한 칸 → 까닭(없거나 기한이 지났으면 None). 값은 '까닭' 또는 {'why': 까닭, 'until': 'YYYY-MM-DD'} —
+    키에 날짜가 없는 빈 곳(lag:·stance:)은 until을 적는다. 안 적으면 다음 분기에 다시 난 것까지 묻힌다."""
+    if isinstance(a, dict):
+        if a.get('until') and now.astimezone(KST).date().isoformat() > str(a['until']):
+            return None
+        return a.get('why')
+    return a
+
+
 def stack(H, L, now, out, prev):
     today = now.date()
     days = [today - dt.timedelta(days=i) for i in range(1, WIN + 1)]
@@ -249,7 +262,7 @@ def stack(H, L, now, out, prev):
     miss = [str(d) for d in chk if str(d) >= first and str(d) not in eds]
     if miss:
         gap(out, 'stack:brief', 'store', f'브리프 판 파일 빠진 날 {", ".join(miss)}', 'brief-release 기록·editions 커밋 확인')
-    keysets = [tuple(sorted((jl(os.path.join(H, 'core/brief/editions', f'{e}.json'), {}) or {}).keys())) for e in eds[-2:]]
+    keysets = [tuple(sorted(set(jl(os.path.join(H, 'core/brief/editions', f'{e}.json'), {}) or {}) - BRIEF_OPTIONAL)) for e in eds[-2:]]
     if len(keysets) == 2 and keysets[0] != keysets[1]:
         a, b = set(keysets[0]), set(keysets[1])
         gap(out, 'stack:brief-shape', 'store', f'브리프 판 형식 바뀜 {eds[-2]}→{eds[-1]} (빠짐 {sorted(a - b)} · 새로 {sorted(b - a)})',
@@ -381,8 +394,9 @@ def main():
     ack = jl(os.path.join(a.hub, 'core/ops/depth_check/ack.json'), {}) or {}
     for g in out:
         g['runs'] = pr.get(g['key'], 0) + 1
-        if g['key'] in ack:
-            g['ack'] = ack[g['key']]
+        why = ack_why(ack.get(g['key']), now)
+        if why:
+            g['ack'] = why
     res = {'v': 1, 'at': now.astimezone(KST).isoformat(timespec='minutes'), 'gaps': out, 'rows': rows, 'track': track}
     md = md_of(res)
     for p, s in ((a.json, json.dumps(res, ensure_ascii=False, indent=1)), (a.md, md)):

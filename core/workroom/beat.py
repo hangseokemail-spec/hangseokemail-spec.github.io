@@ -34,17 +34,40 @@ STATE = {'start': 'work', 'doing': 'work', 'done': 'rest', 'wait': 'wait'}
 BAD = re.compile(r'(sk-[A-Za-z0-9_-]{8,}|github_pat_\w+|password|비밀번호\s*[:=])', re.I)
 
 
+def push_main(g):
+    """방금 만든 커밋(HEAD) 하나를 main에 올린다. 고치던 파일이 있으면 pull --rebase가 거절되니(12/22 — 그래서 일하는 중인 세션의 보고가 늘 실패),
+    그때는 작업 폴더를 건드리지 않고 최신 main 위에 그 커밋만 얹어 올린다. 세션의 파일에는 손대지 않는다."""
+    c = g('rev-parse', 'HEAD').stdout.strip()
+    dirty = bool(g('status', '--porcelain', '--untracked-files=no').stdout.strip())
+    for _ in range(4):
+        if not dirty:
+            if g('pull', '-q', '--rebase', 'origin', 'main').returncode == 0:
+                if g('push', '-q', 'origin', 'HEAD:main').returncode == 0:
+                    return True
+                continue
+            g('rebase', '--abort')
+        if g('fetch', '-q', 'origin', 'main').returncode:
+            continue
+        base = g('rev-parse', 'FETCH_HEAD').stdout.strip()
+        t = g('merge-tree', '--write-tree', '--merge-base=' + c + '^', base, c)   # git 2.40+
+        if t.returncode:
+            continue
+        n = g('-c', 'user.name=hangseokemail-spec', '-c', 'user.email=hangseokemail-spec@users.noreply.github.com',
+              'commit-tree', t.stdout.split()[0], '-p', base, '-m', g('log', '-1', '--format=%B', c).stdout.strip()).stdout.strip()
+        if n and g('push', '-q', 'origin', n + ':refs/heads/main').returncode == 0:
+            return True
+    return False
+
+
 def push(a, sid, paths):
     h = os.path.abspath(a.hub)
     g = lambda *x: subprocess.run(['git', *x], cwd=h, capture_output=True, text=True)
     g('add', *paths)
     g('-c', 'user.name=hangseokemail-spec', '-c', 'user.email=hangseokemail-spec@users.noreply.github.com',
       'commit', '-q', '-m', f'작업실 한 줄: {a.who}{"-" + sid if sid else ""} {a.phase}', '--', *paths)
-    for _ in range(4):
-        if g('pull', '-q', '--rebase', 'origin', 'main').returncode == 0 and g('push', '-q', 'origin', 'HEAD:main').returncode == 0:
-            print('올림')
-            return
-    print('올리기 실패 — 다음에 다시', file=sys.stderr)
+    if not push_main(g):
+        sys.exit('올리기 실패 — 다음에 다시')
+    print('올림')
 
 
 def main():

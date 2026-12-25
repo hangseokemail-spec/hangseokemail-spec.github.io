@@ -18,7 +18,7 @@
     막음이 있으면 장부에 쓰지 않고 협의체 안건으로 돌린다. --fix는 대상으로 알 수 있는 axis·axis_dir를 채운다.
 출력에 종목·숫자를 찍지 않는다.
 """
-import argparse, json, os, sys
+import argparse, json, os, re, sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import trigger_axis as AX  # noqa: E402  12/18 한 축 한 방향(협의체 K1~K11·린트 L1~L18)
@@ -123,6 +123,10 @@ def bad_conds(j):
     """잴 수 없는 cond·release(글은 fix_trigger가 release_note로 옮긴 뒤) — id만."""
     out = []
     for x in trig_list(j):
+        say = x.get('say')
+        if say is not None and not (isinstance(say, dict) and all(isinstance(v, str) for v in say.values())):   # 글이 아닌 모양이면 단계 말을 만들다 멈춤
+            out.append(str(x.get('id') or '?') + '(say)')
+            continue
         if (x.get('state') or '대기') != '대기':
             continue
         tg = x.get('target')
@@ -216,12 +220,69 @@ def verify_check(trs):
     return block, warn
 
 
+SPLIT_FROM = '2026-12-23T10:00'   # 이때부터 쓴 계좌 판단은 split 칸이 꼭 있어야 함
+SPLIT_KEYS = ('who', 'on', 'ours', 'say', 'why', 'not_taken')
+
+
+def split_shape(rows):
+    """의견이 갈린 곳(split[]) 한 줄마다 반대한 위원·무엇·우리 결정·의견·근거·채택하지 않은 이유가 있나(12/23 석스님 — JUDGE 5-1절)."""
+    if not isinstance(rows, list):
+        return ['split이 목록이 아님']
+    bad = []
+    for i, x in enumerate(rows, 1):
+        gone = [k for k in SPLIT_KEYS if not (isinstance(x, dict) and isinstance(x.get(k), str) and x[k].strip())]
+        if gone:
+            bad.append(f'split {i}번째에 {"·".join(gone)} 빠짐')
+        elif min(len(x['why'].strip()), len(x['not_taken'].strip())) < 15:
+            bad.append(f'split {i}번째의 근거나 채택하지 않은 이유가 너무 짧음')
+    return bad
+
+
+def _not_hold(s):
+    return bool(re.match(r'(안 갖|보유 안|비보유)', str(s or '').strip()))
+
+
+def split_check(j):
+    """갈린 의견이 split에 다 적혔나 → 막는 것. 종목 표결에서 결론과 다른 표, 아스트라의 비보유 50% 이상, 의장의 not_taken을 본다."""
+    if not j.get('council') or str(j.get('at') or '') < SPLIT_FROM:
+        return split_shape(j['split']) if 'split' in j else []
+    if 'split' not in j:
+        return ['split 칸이 없음 — 갈린 의견을 적거나 없으면 빈 목록 []']
+    bad = split_shape(j['split'])
+    if bad:
+        return bad
+    on = [(x['on'], x['who']) for x in j['split']]
+    has = lambda t, who='': any(re.search(rf'(?<![A-Z0-9]){re.escape(t)}(?![A-Z0-9])', o) and who in w for o, w in on)   # noqa: E731
+    seats = [m for m in j['council'] if isinstance(m, dict)]
+    astra = [m for m in seats if re.search(r'아스트라|astra', f"{m.get('seat')} {m.get('model')} {m.get('lens')}", re.I)]
+    for m in astra:
+        if not isinstance(m.get('p_not_hold'), dict):
+            bad.append('아스트라 칸에 p_not_hold{종목: 확률}가 없음')
+    held = {}
+    for s in j.get('stocks') or []:
+        v, t = (s.get('hold_vote') or {}), str(s.get('ticker') or s.get('key') or '')
+        if not isinstance(v, dict) or not t:
+            continue
+        held[t] = _not_hold(v.get('result'))
+        if any(c.get('vote') and _not_hold(c['vote']) != held[t] for c in v.get('council') or [] if isinstance(c, dict)) and not has(t):
+            bad.append(f'{t}: 표결이 갈렸는데 split에 없음')
+    for m in astra:
+        for t, p in (m['p_not_hold'] if isinstance(m.get('p_not_hold'), dict) else {}).items():
+            if isinstance(p, (int, float)) and p >= 50 and not held.get(t) and not has(t, '아스트라'):
+                bad.append(f'{t}: 아스트라가 반대했는데 split에 없음')
+    if not on and any(str(m.get('not_taken') or '').strip() for m in seats):
+        bad.append('채택하지 않은 의견(not_taken)이 있는데 split이 비었음')
+    return bad
+
+
 def check(j, scope=None, prev=None, ledger=None, hub=None):
     """→ (고친 것, 막는 것)."""
     fixed = normalize(j, scope)
     block = [f'옛 이름: {w}' for w in old_names(j)]
     block += [f'앞 판 베낌: {k}' for k in copied(j, prev)]
     block += [f'트리거 조건을 잴 수 없음: {i}' for i in bad_conds(j)]
+    if scope != 'all':
+        block += split_check(j)
     if trig_list(j):
         f2, b2, _ = axis_check(trig_list(j), ledger, fix=True, hub=hub)
         fixed += f2
@@ -269,6 +330,8 @@ def main():
         with open(a.file, 'w', encoding='utf-8') as f:
             json.dump(j, f, ensure_ascii=False, indent=1)
     print(f"고침 {len(fixed)}{' (씀)' if a.fix and fixed else ''}: {', '.join(fixed) or '-'} · 막음 {len(block)}: {', '.join(block) or '-'}")
+    if not block:
+        print('다음 차례(JUDGE.md 20절): 이 파일을 저장한 뒤 다른 앱의 의견을 board.py read wealth로 읽는다. 빠뜨리면 정보 점검에 걸린다')
     sys.exit(1 if block else 0)
 
 

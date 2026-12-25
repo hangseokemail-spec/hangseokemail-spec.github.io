@@ -95,6 +95,25 @@ def top100_rows():
     return _TOP['rows']
 
 
+def eq_ready(v, call_date, now=None):
+    """Equibles에 (다시) 물어도 되는가. 새 콜은 자주, 지난 콜은 14일 뒤.
+    전에는 한 번 비면 새 콜도 14일을 기다려, 15분마다 도는 '바로 받기'가 사실상 하루 한 번이었다(12/23 고침)."""
+    now = now or dt.datetime.now(UTC)
+    ev, at = v.get('eq_empty'), v.get('eq_at')
+    if not ev:
+        return True
+    last = dt.datetime.fromisoformat(at) if at else dt.datetime.fromisoformat(ev).replace(tzinfo=UTC)
+    age = (now.date() - dt.date.fromisoformat(call_date)).days
+    gap = dt.timedelta(hours=3) if age <= 3 else dt.timedelta(hours=20) if age <= 14 else dt.timedelta(days=OLD_RETRY)
+    return now - last >= gap
+
+
+def radar_core(path, have):
+    """레이더 명부에서 100위 밖(core)·상장 회사만. 전에는 발표 이틀 안에 녹취가 안 나오면 다시 찾지 않아 ADBE 12/9 콜이 열흘 늦었다(12/23)."""
+    es = (jload(path, {}) or {}).get('entries') or [] if path else []
+    return {e['ticker'] for e in es if e.get('ticker') and e.get('group') in ('core', 'outside') and '.' not in e['ticker'] and not e.get('private')} - set(have)
+
+
 def top100_earn(sym):
     for r in top100_rows():
         if r.get('t') == sym and (r.get('earn') or '').strip():
@@ -107,7 +126,13 @@ def top100_earn(sym):
     return None
 
 
+RENAMED = {'PSTG': 'P'}        # 우리 명부는 옛 티커, 원천은 새 티커(퓨어스토리지 → Everpure, 2026)
+CIK_FIX = {'PSTG': '0001474432'}
+
+
 def cik_of(sym):
+    if sym in CIK_FIX:
+        return CIK_FIX[sym]
     try:
         for s in json.load(open(os.path.join(HUB, 'core/data/symbols.json'), encoding='utf-8'))['symbols']:
             if s.get('sym') == sym and s.get('cik'):
@@ -234,7 +259,7 @@ class Quota:
 
 
 def av_transcript(sym, quarter, key):
-    base = f'https://www.alphavantage.co/query?function=EARNINGS_CALL_TRANSCRIPT&symbol={urllib.parse.quote(sym)}&quarter={quarter}'
+    base = f'https://www.alphavantage.co/query?function=EARNINGS_CALL_TRANSCRIPT&symbol={urllib.parse.quote(RENAMED.get(sym, sym))}&quarter={quarter}'
     d, err = http_json(base + '&apikey=' + urllib.parse.quote(key), tries=2)
     if d is None:
         return None, base, f'error {err}', ''
@@ -291,7 +316,7 @@ def locked(src, who='server', now=None):
 def eq_transcript(sym, fiscal, key, quota):
     """(turns|None, url, result, note, meta). fiscal='2027Q1'(회사 회계 기준 — Equibles도 회사 회계). 쪽마다 1회 셈(limit 200)."""
     fy, q = fiscal[:4], fiscal[-1]
-    base = f'{EQ_BASE}/stocks/{urllib.parse.quote(sym)}/earnings-calls/{fy}/{q}/speakers'
+    base = f'{EQ_BASE}/stocks/{urllib.parse.quote(RENAMED.get(sym, sym))}/earnings-calls/{fy}/{q}/speakers'
     turns, offset, meta, pages = [], 0, {}, 0
     while True:
         if quota.left() <= 0:
@@ -550,6 +575,7 @@ def main():
     ap.add_argument('--ledger', required=True)
     ap.add_argument('--tickers', default='')
     ap.add_argument('--top', type=int, default=100)
+    ap.add_argument('--radar-core', default='', help='실적 레이더 명부(core/radar/universe.json) — 100위 밖 핵심 회사도 최근 콜과 직전 콜을 챙긴다')
     ap.add_argument('--back', type=int, default=3, help='최근 콜 앞으로 몇 분기 더 메울지')
     ap.add_argument('--state', default='')
     ap.add_argument('--no-drive', action='store_true')
@@ -600,9 +626,10 @@ def main():
         rank = {r['t']: r['rank'] for r in rows}
         syms = [s.strip().upper() for s in a.tickers.split(',') if s.strip()] or \
                [r['t'] for r in sorted(rows, key=lambda r: r['rank'])[:a.top]]
+        extra = set() if a.tickers else radar_core(a.radar_core, syms)
         cells, sec_fail = [], {}
-        for sym in syms:
-            calls, why = sec_calls(sym, a.back, cache)
+        for sym in syms + sorted(extra):
+            calls, why = sec_calls(sym, min(a.back, 1) if sym in extra else a.back, cache)
             if not calls:
                 sec_fail[sym] = why
                 continue
@@ -612,13 +639,21 @@ def main():
 
         def due(c):
             k = f"{c['sym']}|{c['call_date']}"
-            v = cov.get(k, {})
-            if v.get('result') == 'ok' or os.path.exists(os.path.join(out, f"{c['call_date']}-{c['sym']}.json")):
+            if cov.get(k, {}).get('result') == 'ok' or os.path.exists(os.path.join(out, f"{c['call_date']}-{c['sym']}.json")):
                 return False
+            return av_due(c) or ((TODAY - dt.date.fromisoformat(c['call_date'])).days <= 45 and bool(eq_key) and eq_ready(cov.get(k, {}), c['call_date']))
+
+        def is_new(c):
+            return (TODAY - dt.date.fromisoformat(c['call_date'])).days <= 14
+
+        def av_due(c):
+            v = cov.get(f"{c['sym']}|{c['call_date']}", {})
             tries = v.get('tries', [])
             if not tries:
                 return True
             last = dt.date.fromisoformat(tries[-1])
+            if last >= TODAY:      # 밀린 재시도를 하루에 몰아 쓰지 않는다
+                return False
             age = (TODAY - dt.date.fromisoformat(c['call_date'])).days
             if age <= 14 + 14:  # 새 콜: D+1·2·4·7·14
                 n = len(tries)
@@ -655,13 +690,15 @@ def main():
             for c in order:
                 k = f"{c['sym']}|{c['call_date']}"
                 fp = os.path.join(out, f"{c['call_date']}-{c['sym']}.json")
-                if eq_quota.left() <= 0 or not os.path.exists(fp) or cov.get(k, {}).get('main_tried'):
+                if eq_quota.left() <= 0 or not os.path.exists(fp):
                     continue
                 old_doc = jload(fp, {})
                 kind0 = old_doc.get('call_kind') or call_kind_of((old_doc.get('sections') or {}).get('prepared', []))
-                if kind0 == 'earnings':
+                v = cov.setdefault(k, {})
+                # 새 콜은 본 콜이 늦게 올라올 수 있어 간격을 두고 다시(전에는 한 번 비면 영영 안 찾음, 12/23 아스트라 검토). 지난 콜은 한 번만
+                if kind0 == 'earnings' or (v.get('main_tried') and not (is_new(c) and eq_ready({'eq_empty': v['main_tried'], 'eq_at': v.get('main_at')}, c['call_date']))):
                     continue
-                cov.setdefault(k, {})['main_tried'] = TODAY.isoformat()
+                v.update(main_tried=TODAY.isoformat(), main_at=dt.datetime.now(UTC).isoformat(timespec='minutes'))
                 turns, url, res, note, meta = eq_transcript(c['sym'], c['fiscal'], eq_key, eq_quota)
                 log(t=c['sym'], call_date=c['call_date'], fq=c['fiscal'], route='R1b-equibles', url=url, result=res, note='본 콜 찾기 ' + note)
                 if not turns:
@@ -678,8 +715,7 @@ def main():
                 status['got'].append({'sym': c['sym'], 'call_date': c['call_date'], 'fiscal_q': c['fiscal_q'], 'main_over': kind0, **res2})
         for c in queue:
             k = f"{c['sym']}|{c['call_date']}"
-            ev = cov.get(k, {}).get('eq_empty')
-            eq_skip = bool(ev) and (TODAY - dt.date.fromisoformat(ev)).days < OLD_RETRY and not a.probe
+            eq_skip = not a.probe and not eq_ready(cov.get(k, {}), c['call_date'])
             if eq_key and not eq_lock and eq_quota.left() > 0 and not eq_skip:
                 t0 = time.time()
                 turns, url, res, note, meta = eq_transcript(c['sym'], c['fiscal'], eq_key, eq_quota)
@@ -696,12 +732,12 @@ def main():
                 if res in ('limit', 'error 키'):
                     status['eq']['stop'] = f'{res}: {note}'
                 elif res == 'empty':
-                    cov.setdefault(k, {})['eq_empty'] = TODAY.isoformat()
+                    cov.setdefault(k, {}).update(eq_empty=TODAY.isoformat(), eq_at=dt.datetime.now(UTC).isoformat(timespec='minutes'))
                 if turns:
                     pr_, _ = split(to_rows(turns))
                     if q_check_of(pr_, c['q_num'], int(c['fiscal'][:4]), c.get('fye_month')) == 'mismatch':
                         log(t=c['sym'], call_date=c['call_date'], fq=c['fiscal'], route='R1b-equibles', url=url, result='mismatch', note='분기 불일치 — 버림')
-                        cov.setdefault(k, {})['eq_empty'] = TODAY.isoformat()
+                        cov.setdefault(k, {}).update(eq_empty=TODAY.isoformat(), eq_at=dt.datetime.now(UTC).isoformat(timespec='minutes'))
                         turns = None  # 14일 안에는 Equibles를 다시 안 물음
                 if turns:
                     rws = to_rows(turns)
@@ -710,7 +746,7 @@ def main():
                     cov[k] = {'result': 'ok', 'route': 'R1b-equibles', 'fiscal_q': c['fiscal_q'], 'q_check': res2['q_check']}
                     status['got'].append({'sym': c['sym'], 'call_date': c['call_date'], 'fiscal_q': c['fiscal_q'], **res2})
                     continue
-            if a.probe:
+            if a.probe or not av_due(c):   # Alpha Vantage(하루 23회)는 정한 날에만 다시
                 continue
             if not key:
                 status['av']['stop'] = 'ALPHAVANTAGE_KEY 없음'

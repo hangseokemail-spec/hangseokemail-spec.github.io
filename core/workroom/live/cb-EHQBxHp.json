@@ -1,0 +1,12 @@
+{
+ "state": "rest",
+ "at": "2026-12-22T15:41:47+09:00",
+ "ttl_h": 0.5,
+ "task": "끝냄 — 금융 앱·판단 체계 마지막 답 적용 끝, 합치기 결정만 남음",
+ "kind": "rest",
+ "who": "cb",
+ "sid": "EHQBxHp",
+ "step": "done",
+ "project": "B 실행기",
+ "model": "claude-opus-5-6"
+}

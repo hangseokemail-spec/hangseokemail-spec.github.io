@@ -1,0 +1,131 @@
+{
+ "date": "2026-12-22",
+ "made": "2026-12-23 06:14",
+ "by": "why_targets.py",
+ "board": "/home/claude/seoks/data/board/2026-12-22.json",
+ "items": [
+  {
+   "t": "CDNS",
+   "chg": -13.86,
+   "why_for": [
+    "S&P500 약세 상위"
+   ],
+   "name": "Cadence Design Systems Inc"
+  },
+  {
+   "t": "COHR",
+   "chg": -12.67,
+   "why_for": [
+    "S&P500 약세 상위"
+   ],
+   "name": "Coherent Corp"
+  },
+  {
+   "t": "SNPS",
+   "chg": -10.68,
+   "why_for": [
+    "S&P500 약세 상위"
+   ],
+   "name": "Synopsys Inc"
+  },
+  {
+   "t": "EXE",
+   "chg": 4.96,
+   "why_for": [
+    "S&P500 강세 상위"
+   ],
+   "name": "Expand Energy Corp"
+  },
+  {
+   "t": "NVDA",
+   "chg": -4.6,
+   "why_for": [
+    "시총 상위 ±3%"
+   ],
+   "name": "NVIDIA Corp"
+  },
+  {
+   "t": "EQT",
+   "chg": 4.42,
+   "why_for": [
+    "S&P500 강세 상위"
+   ],
+   "name": "EQT Corp"
+  },
+  {
+   "t": "GILD",
+   "chg": 3.76,
+   "why_for": [
+    "S&P500 강세 상위"
+   ],
+   "name": "Gilead Sciences Inc"
+  },
+  {
+   "t": "TSM",
+   "chg": -3.05,
+   "why_for": [
+    "Bridge 모델 보유·관심 ±3%"
+   ]
+  },
+  {
+   "t": "WELL",
+   "chg": 1.15,
+   "why_for": [
+    "52주 신고가"
+   ]
+  },
+  {
+   "t": "FTNT",
+   "chg": 0.82,
+   "why_for": [
+    "52주 신고가"
+   ]
+  }
+ ],
+ "sectors": [
+  {
+   "s": "XLE",
+   "chg": 1.46,
+   "chg_1m": 2.21,
+   "why_for": [
+    "1일 상위"
+   ]
+  },
+  {
+   "s": "XLC",
+   "chg": 0.87,
+   "chg_1m": 16.57,
+   "why_for": [
+    "1일 상위",
+    "1개월 상위"
+   ]
+  },
+  {
+   "s": "XLI",
+   "chg": -0.19,
+   "chg_1m": 6.78,
+   "why_for": [
+    "1일 하위"
+   ]
+  },
+  {
+   "s": "XLK",
+   "chg": -2.25,
+   "chg_1m": 10.76,
+   "why_for": [
+    "1일 하위"
+   ]
+  },
+  {
+   "s": "XLP",
+   "chg": 0.76,
+   "chg_1m": -1.83,
+   "why_for": [
+    "1개월 하위"
+   ]
+  }
+ ],
+ "note": [
+  "신저가 목록 없음 — 현황판 nl_list 없음(O-seoks-신저가목록 전)·공동 시세 풀 없는 곳"
+ ]
+}

@@ -31,8 +31,8 @@ def feat(R, i):
     y0 = R[i]['rev'] / ya - 1; g = T / T0 - 1 if T0 and T0 > 0 else y0
     use = 'oi_a' if ttm(R, i, 'oi_a') is not None else 'ni_a'
     m = ttm(R, i, use); m = m / T if m is not None else None
-    hist = [ttm(R, k, use) / ttm(R, k, 'rev') for k in range(max(3, i - 19), i + 1) if ttm(R, k, use) is not None and ttm(R, k, 'rev')]
-    L10 = [ttm(R, k, use) / ttm(R, k, 'rev') for k in range(max(3, i - 39), i + 1) if ttm(R, k, use) is not None and ttm(R, k, 'rev')]
+    V = [(k, a / b) for k in range(max(3, i - 39), i + 1) if (a := ttm(R, k, use)) is not None and (b := ttm(R, k, 'rev'))]
+    L10 = [x for _, x in V]; hist = [x for k, x in V if k >= i - 19]
     norm = False
     if use == 'ni_a' and m is not None:  # 영업이익 자료가 없는 회사: 큰 비용이 두 분기 이상 겹쳐 순이익이 평소의 절반 아래면 평소 이익률로 본다
         v = [r['ni'] / r['rev'] for r in R[max(0, i - 11):i + 1] if r['ni'] is not None and r['rev']]
@@ -129,11 +129,14 @@ def core(R, i, f):
 
 
 def irr(rev, gs, ms, conv, pay0, mc):
-    """지금 시가총액에 사면 해마다 얼마를 버는가: 앞으로의 현금 현재가치가 시가총액과 같아지는 할인율."""
-    lo, hi = P['gT'] + .001, .8
+    """지금 시가총액에 사면 해마다 얼마를 버는가: 앞으로의 현금 현재가치가 시가총액과 같아지는 할인율.
+    해마다의 현금은 할인율과 상관없으므로 한 번만 만들고 할인만 되풀이한다(값은 dcf와 끝자리까지 같다)."""
+    path = dcf(rev, gs, ms, conv, pay0)[1]; cash = [(x['cash'], h + .5) for h, x in enumerate(path)]; gT = P['gT']
+    end = path[-1]['ni'] * (1 + gT) * (1 - gT / P['roeT']); lo, hi = gT + .001, .8
     for _ in range(36):
-        x = (lo + hi) / 2
-        if dcf(rev, gs, ms, conv, pay0, r=x)[0] > mc: lo = x
+        x = (lo + hi) / 2; pv = 0; k = 1 + x
+        for c, y in cash: pv += c / k ** y
+        if pv + end / (x - gT) / k ** 9.5 > mc: lo = x
         else: hi = x
     return lo
 

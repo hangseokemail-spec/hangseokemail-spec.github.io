@@ -221,9 +221,9 @@ def build(R, chains, days=21, at=None, hub=None):
         peers = pick([(x, order.get(f'{ch}/{nd}', (0, 0, nd))[2]) for x in members.get(f'{ch}/{nd}', [])]) if ch else []
         linked = []
         for L in co.get('links') or []:
-            if L.get('ticker') in C and L.get('conf') == 'confirmed':
+            if L.get('ticker') in C and L.get('conf') in ('confirmed', 'said'):
                 b = brief(C[L['ticker']], at.date().isoformat())
-                b.update(rel=L.get('rel'), why=L.get('line'))
+                b.update(rel=L.get('rel'), why=L.get('line'), conf=L.get('conf'), said_at=L.get('at'))
                 linked.append(b)
         # 앞으로 판가름 날 날짜(이웃 회사의 다음 발표, 오늘 뒤 60일 안)
         upcoming = sorted({(b['next_date'], b['t'], bool(b.get('next_est'))) for b in cust + supp + peers + linked if b.get('next_date') and b['next_date'] >= at.date().isoformat()
@@ -244,7 +244,7 @@ def build(R, chains, days=21, at=None, hub=None):
     items.sort(key=lambda x: (x['rank'] or 999))
     return {'v': 1, 'built': at.isoformat(timespec='minutes'), 'days': days, 'n': len(items),
             'semi': {'src': S.get('src'), 'facts': S.get('facts'), 'about': '반도체 숫자 맞대 보기 — 대만 월매출·관세청 수출(금액·물량·kg당 값)·서버 메모리 현물(방향만). 회사의 말이 공급망 숫자와 같은 쪽인지 보는 재료'},
-            'about': ('어닝콜 검증대 재료(core/radar/crosscheck.py, AI 0) — 콜에서 한 말마다 체인 위(up)·아래(down)·같은 마디(peers)·10-K 거래선(linked) 회사의 '
+            'about': ('어닝콜 검증대 재료(core/radar/crosscheck.py, AI 0) — 콜에서 한 말마다 체인 위(up)·아래(down)·같은 마디(peers)·콜과 10-K에서 나온 거래선(linked, conf confirmed가 더 확실) 회사의 '
                       '지금 판정과 다음 발표일(next_est = 지난 발표+91일 어림). supply_chain이 참이면 up = 고객·down = 공급처. '
                       '맞음·아직·틀림 판단은 석코노미 편집장(RUN-weekly 3-1절). 인용 원문 없음'),
             'items': items}

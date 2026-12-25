@@ -7,7 +7,7 @@ const VAULT_DIR = '../core/brief/vault/';
 const AX = {ai: 'AI', semi: '반도체', cyber: '보안'};
 const WIN = {macro: '거시', policy: '정책', geo: '지정학', energy: '에너지', consumer: '소비', bio: '바이오', china: '중국', eujp: '유럽·일본'};
 const VIEWS = ['front', 'hot', 'brief', 'desk', 'earn', 'etf', 'lens', 'flow', 'chart', 'port'];  // 12/12 14:18·14:50 석스님 단순화: 탭마다 한 쪽, 핫이슈·실적·ETF 탭 독립(계획서 core/council/2026-12-12-brief-simplify/final.md)  // 12/11 17:42 석스님: 자산관리사 추천 포트를 Port 탭으로(잠김 — 장부 API)  // 12/9 석스님 25번: Desk를 Brief 옆으로  // 12/8 19:05 석스님 "멋진 말로 탭하나" — Lens(리포트로 세상을 보는 눈)  // 12/8 구성 개편: Models 탭 → Desk, 12:43 석스님 A안: Wind 탭을 풀어 Brief(풍향계)·Flow(심리·유동성)·Desk(미국 증시 현황)·Chart(산업 풍향계)로
-const boards = () => need('desk.js?v=44').then(() => window.BRIEF_BOARDS ? window.BRIEF_BOARDS.load().then(() => window.BRIEF_BOARDS) : null).catch(() => null);
+const boards = () => need('desk.js?v=60').then(() => window.BRIEF_BOARDS ? window.BRIEF_BOARDS.load().then(() => window.BRIEF_BOARDS) : null).catch(() => null);
 function validDay(s) {
   if (typeof s !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(s)) return false;
   const d = new Date(s + 'T00:00:00Z');
@@ -64,7 +64,7 @@ function head(e) {
   $('#edno').textContent = e.no ? ` 제${e.no}호` : '';
   const rev = (e.revisions || []).slice(-1)[0];
   const pa = String(e.published_at || e.publishedAt || ''), pub = (/T(\d{2}:\d{2})/.exec(pa) || [])[1] || '';
-  const test = e.sample || e.rehearsal ? `<p class="bf-test">시험 판 — 문장은 자리 채움이고 숫자는 잠글 때 들어간다${e._mock ? `(숫자 자리 ${e._mock}곳)` : ''}</p>` : '';
+  const test = e.sample || e.rehearsal ? `<p class="bf-test">시험 판 — 문장은 임시로 채운 것이고 숫자는 확정할 때 들어간다${e._mock ? `(숫자 자리 ${e._mock}곳)` : ''}</p>` : '';
   return `${test}<p class="dateline bf-date"><b>${e.no ? `제${esc(e.no)}호` : ''}${sat ? ' · 토요판' : ''}</b>${e.no || sat ? ' · ' : ''}${wdk(d)} · ${validDay(asof) ? `미국 ${sdate(asof)} 종가까지` : '미국 종가 기준일 없음'}${pub && (e.late || pub !== '08:30') ? ` · ${esc(pub)} 공개` : ''}${rev ? ` <span class="bf-rev" title="${esc(rev.what || '')}">${rev.kind === '개정판' ? '개정판' : '수정판'} ${esc(rev.at || '')}</span>` : ''}</p>`;
 }
 const failBox = msg => `<div class="empty">${msg}</div>`;
@@ -87,7 +87,7 @@ function hotItem(h, i, N, wide) {
       <div class="mean"><p class="lab">이면의 의미</p>${lines(h.meaning).map(l => `<p data-g>${fillNums(l, N)}</p>`).join('')}
         ${h.link || thr.length ? `<p class="link"><b>함께 볼 흐름</b> ${h.link ? fillNums(h.link, N) : ''}${thr.map(t => ` <span class="bf-thr" data-thr="${esc(t)}">${esc(threadName(t))}</span>`).join('')}</p>` : ''}</div>
     </div>
-    ${h.wrong_if ? `<p class="bf-wrong"><b>이 해석이 틀리려면</b>${fillNums(h.wrong_if, N)}</p>` : ''}
+    ${h.wrong_if ? `<p class="bf-wrong"><b>이 해석이 틀리는 경우</b>${fillNums(h.wrong_if, N)}</p>` : ''}
   </details>`;
 }
 const VIEW_MARK = {up: ['▲', '상향', 'up'], down: ['▼', '하향', 'down'], keep: ['–', '유지', ''], hold: ['–', '유지', ''], new: ['●', '신규', ''], none: ['', '', '']};
@@ -120,16 +120,16 @@ function leadHtml(T, S, N) {
     ${(L.leaders || []).length ? `<p class="lk">대장주는 지금</p><div class="chips">${L.leaders.map(chip).join('')}</div>` : ''}
     ${T.text ? `<p data-g>${fillNums(T.text, N)}</p>` : ''}
     ${T.talk ? `<p class="lk">이 업종에서 나오는 이야기</p><p data-g>${fillNums(T.talk, N)}</p>` : ''}
-    ${(S && (S.chase || []).length) ? `<p class="ln">뒤쫓는 업종 · ${S.chase.slice(0, 3).map(c => esc(c.name)).join(' · ')}${(S.dropped || []).length ? ` <br>위에서 밀려난 업종 · ${S.dropped.map(esc).join(' · ')}` : ''}</p>` : ''}
-    ${ax.length ? `<p class="ln">관심 업종 자리 · ${ax.map(a => `${esc(a.label)} ${esc(a.rank)}위${a.review ? ' <b class="dn">점검</b>' : ''}`).join(' · ')} <small>(무리 ${esc(S.groups_n || '')}개 중)</small></p>` : ''}
+    ${(S && (S.chase || []).length) ? `<p class="ln">뒤쫓는 업종 · ${S.chase.slice(0, 3).map(c => esc(c.name)).join(' · ')}${(S.dropped || []).length ? ` <br>상위권에서 밀려난 업종 · ${S.dropped.map(esc).join(' · ')}` : ''}</p>` : ''}
+    ${ax.length ? `<p class="ln">관심 업종 순위 · ${ax.map(a => `${esc(a.label)} ${esc(a.rank)}위${a.review ? ' <b class="dn">점검</b>' : ''}`).join(' · ')} <small>(그룹 ${esc(S.groups_n || '')}개 중)</small></p>` : ''}
   </div></div>`;
 }
 /* 총평 문단이 기댄 핫이슈 — 문단의 숫자 자리({{nN}}·⟦⟧)가 그 핫이슈 사실·의미·숫자 줄에 있거나, meaning.basis(카드 id)가 가리키는 기사. 못 찾으면 -1(링크 없음) */
 function evOf(M, H) {
   const T = /\{\{\s*n\d+\s*\}\}|⟦[^⟧]*⟧/g, flat = x => typeof x === 'string' ? x : Array.isArray(x) ? x.map(flat).join(' ') : x && typeof x === 'object' ? Object.values(x).map(flat).join(' ') : '';
   const own = {}, basis = new Set(Array.isArray(M.basis) ? M.basis.map(String) : []);
-  H.forEach((h, i) => { (flat([h.fact, h.numrow, h.meaning, h.grid && h.grid.big]).match(T) || []).forEach(t => { const k = t.replace(/\s/g, ''); if (!(k in own)) own[k] = i; }); });
-  const bi = H.findIndex(h => basis.has(String(h.card || (h.cards || [])[0] || '')));
+  H.forEach((h, i) => { if (h) (flat([h.fact, h.numrow, h.meaning, h.grid && h.grid.big]).match(T) || []).forEach(t => { const k = t.replace(/\s/g, ''); if (!(k in own)) own[k] = i; }); });
+  const bi = H.findIndex(h => h && basis.has(String(h.card || (h.cards || [])[0] || '')));
   return l => { const ts = (String(l).match(T) || []).map(t => t.replace(/\s/g, '')); const hit = ts.map(t => own[t]).filter(i => i != null);
     if (hit.length) return Math.min(...hit);
     return bi >= 0 && H[bi] && String(l).includes(String(H[bi].title || '').split(/\s/)[0] || '\u0000') ? bi : -1; };
@@ -152,8 +152,7 @@ function forkIft(fork, fpred, rows) {
 async function showFront(date, active) {
   const el = $('#v-front');
   let e; try { e = await loadEd(date); } catch (err) { if (active()) el.innerHTML = readFail(date); return; }
-  const F = e.front || {}, N = e.nums || {}, M = F.meaning || {}, H = F.hot || [], S = F.street || [], C = F.contra, wide = innerWidth > 640;
-  const axes = M.axes || {}, axList = Array.isArray(axes) ? axes.map(a => [a.axis, a.text]) : Object.entries(axes);
+  const F = e.front || {}, N = e.nums || {}, M = F.meaning || {}, H = F.hot || [];
   const fork = M.fork, BB = await boards();
   if (!active()) return;
   D.cur = dayOf(edDate(e)); archFill(D.cur);
@@ -166,38 +165,15 @@ async function showFront(date, active) {
   // 12/11 석스님 검수(본문·숫자표 숫자 대조): Front 숫자 10칸은 오늘 판도 본문과 같은 기준일(미국 종가일)까지만 — 원자재처럼 밤사이 더 쌓인 계열이 본문 숫자와 엇갈리지 않게
   const asof = dayOf(e.asof), cal = BB && validDay(asof);
   if (cal) BB.cut = asof;
-  // 12/12 석스님 단순화: Front = 이번 주 볼 것(맨 위) → 총평(오늘의 의미 그대로 — "10% 이상 줄이지 마", 이 칸만 스크롤).
-  // 숫자 10칸은 Desk, 핫이슈·반대로 보면은 핫이슈 탭, 대장 업종은 Desk, 오늘의 논쟁·사건 확률은 뺌, 실적은 실적 탭.
-  // 12/12 16:56 석스님 3차: 제목은 한 문장(— 앞), 그 아래 작은 글씨로 덧붙임(— 뒤), 선 아래 내일 갈림길. 본문 끝 갈림길·'금요일 미국 지수는…' 요약은 뺌.
-  // 이번 주 볼 것은 월~금·기호·티커 한 줄(B.cal compact). 제목 칸 폭을 줄여 본문을 더 넓게.
-  const L0 = String(M.line || ''), cut = L0.search(/\s[—–-]\s/), tt = cut > 0 ? L0.slice(0, cut) : L0, sub = cut > 0 ? L0.slice(cut).replace(/^\s[—–-]\s/, '') : '';
-  // 12/13 GPT 검토 14번 — 탭 잇기: 총평 문단 → 그 문단이 기댄 핫이슈 상세(닫으면 읽던 자리로), 내일 갈림길 → Brief 조건판의 같은 조건. 대응이 없으면 링크 없음
+  // 12/22 19:06 석스님: 새 첫 장(front.js) — 차트와 답이 바뀌는 선, 번호로 이은 일정, 총평 핵심 셋(전문은 겹창), 살 만한 회사.
+  // 12/13 GPT 검토 14번(탭 잇기)은 그대로 — 총평 문단 → 근거 핫이슈(닫으면 읽던 자리로), 내일 갈림길 → Brief 조건판의 같은 조건
   const ev = evOf(M, H), ift = forkIft(fork, fpred, (e.brief || {}).ifthen);
-  const forkHtml = fork && fork.text ? `<div class="fr-fork"><b>내일 갈림길</b><span data-g>${fillNums(fork.text, N)}</span>${ift >= 0 ? `<button type="button" class="fr-go" data-ift="${ift}">Brief 조건 ›</button>` : ''}${fby ? `<span class="by">${fby > String(D.cur || '').slice(0, 10) ? '다음 판부터 중간 점검 · ' : ''}${sdate(fby)} 종가로 채점</span>` : fork.pid ? '<span class="by">만기에 채점</span>' : ''}</div>` : '';
-  el.innerHTML = `${head(e)}<div class="fr-wrap">
-    <div class="fr-cal">${cal ? BB.cal(F.cal_look || {}, {compact: true}) : '<p class="note">이번 주 일정을 읽지 못했습니다.</p>'}</div>
-    <section class="fr-tp" aria-label="총평">
-      <div class="fr-tl">
-        <p class="bf-kick">총평 · 오늘의 의미 <a class="fr-hot" href="#hot${date ? '/' + esc(D.cur) : ''}">핫이슈 ›</a>${earnN ? `<a class="fr-hot fr-earn" href="#earn${date ? '/' + esc(D.cur) : ''}">최근 7일 어닝콜 ${earnN}건 ›</a>` : ''}</p>
-        <h1 class="head">${tt ? fillNums(tt, N) : '<span class="miss-t">빠짐</span>'}</h1>
-        ${sub ? `<p class="fr-sub" data-g>${fillNums(sub, N)}</p>` : ''}
-        ${forkHtml}
-      </div>
-      <div class="fr-body" tabindex="0">${M.why ? lines(M.why).map((l, i) => { const k = ev(l); return `<p class="lede" data-g data-p="${i}">${fillNums(l, N)}${k >= 0 ? ` <button type="button" class="fr-ev" data-h="${k}" aria-label="근거 — 핫이슈 ${esc(H[k].rank || k + 1)}위 자세히">근거 ${esc(H[k].rank || k + 1)}위 ›</button>` : ''}</p>`; }).join('') : '<p class="miss-t">총평 빠짐</p>'}</div>
-    </section></div>`;
-  gloss(el); if (BB) BB.bind(el); mvBind(el, N, e.asof);
-  el.querySelectorAll('.fr-cal .ev').forEach(v => { if (!v.querySelector('.why')) return; v.tabIndex = 0; v.setAttribute('role', 'button');
-    v.onkeydown = ev => { if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); v.click(); } };
-    v.onclick = ev => { ev.stopPropagation(); const o = v.classList.contains('open'); el.querySelectorAll('.fr-cal .ev.open').forEach(x => x.classList.remove('open')); if (!o) v.classList.add('open'); }; });
-  el.onclick = () => el.querySelectorAll('.fr-cal .ev.open').forEach(x => x.classList.remove('open'));
-  const day = date ? '/' + D.cur : '', body = el.querySelector('.fr-body');
-  el.querySelectorAll('.fr-ev').forEach(b => b.onclick = ev2 => { ev2.stopPropagation();
-    window.__bfReturn = {hash: location.hash || '#front', top: body ? body.scrollTop : 0, p: +b.closest('[data-p]').dataset.p};
-    window.__hxOpenAfter = {i: +b.dataset.h, hash: '#hot' + day}; location.hash = '#hot' + day; });
-  el.querySelectorAll('.fr-go').forEach(b => b.onclick = ev2 => { ev2.stopPropagation(); window.__bfFocus = {ift: +b.dataset.ift, hash: '#brief' + day}; location.hash = '#brief' + day; });
-  const R0 = window.__bfRestore; window.__bfRestore = null;
-  if (R0 && body) { body.scrollTop = R0.top || 0; const p = body.querySelector(`[data-p="${R0.p}"]`); if (p) { p.classList.add('fr-back'); setTimeout(() => p.classList.remove('fr-back'), 1600); } }
-  if (!D.threads && el.querySelector('.bf-thr')) get('../core/data/threads.json').then(x => { if (!active()) return; D.threads = {}; (x.threads || []).forEach(t => D.threads[t.id] = t); el.querySelectorAll('.bf-thr').forEach(s => s.textContent = threadName(s.dataset.thr)); }).catch(err => console.warn('[브리프] 흐름 이름을 읽지 못했습니다.', err));
+  await need('front.js?v=21');
+  if (!active()) return;
+  if (!window.BRIEF_FRONT) { el.innerHTML = failBox('첫 화면을 불러오지 못했습니다. 잠시 뒤 다시 열어 주세요.'); return; }
+  await window.BRIEF_FRONT.show(el, e, {date, active, head: head(e), ev, ift, fby, earnN, BB: cal ? BB : null});
+  if (!active()) return;
+  gloss(el); mvBind(el, N, e.asof);
 }
 
 /* ---------- 지난 호 표시 (12/11 외부 검수 2번: 지난 호에 최신 풍향계·맥박이 섞였다) ----------
@@ -210,13 +186,13 @@ async function pastBand(e) {
   try { const W = await get('/seoks/data/wind.json'), D0 = W.dates || [], i = D0.lastIndexOf(D0.filter(x => x <= d).pop());
     if (i >= 0 && w == null) w = (Array.isArray(W.w) ? W.w : [])[i]; } catch (err) { console.warn('[브리프] 지난 호 풍향계 점수를 읽지 못했습니다.', err); }
   const t = e.snap && e.snap.turn;
-  return `<p class="bf-past"><b>지난 호를 보는 중</b>${e.no ? `제${esc(e.no)}호 · ` : ''}미국 ${sdate(d)} 종가 기준 판이다. ${w != null ? `그날 풍향계 ${fmt(w, 1)}점. ` : ''}${t ? `맥박(꼭지 점수)은 그 판 값 ${fmt(t.top_score, 0)}점(${esc(t.top_band || '')}). ` : ''}아래 풍향계·사분면·업종·심리·유동성 화면은 그날(미국 ${sdate(d)}) 값이다. ${t ? '' : '이 판에는 맥박 값이 없어 맥박 칸을 뺐다. '}풍향계 '자세히' 겹창만 앱 그대로라 지금 데이터다.</p>`;   // 12/12 19:32 석스님 "지난 호는 그때 당시 값으로"
+  return `<p class="bf-past"><b>지난 호를 보는 중</b>${e.no ? `제${esc(e.no)}호 · ` : ''}미국 ${sdate(d)} 종가 기준 판이다. ${w != null ? `그날 풍향계 ${fmt(w, 1)}점. ` : ''}${t ? `맥박(꼭지 점수)은 그 판 값 ${fmt(t.top_score, 0)}점(${esc(t.top_band || '')}). ` : ''}아래 풍향계·사분면·업종·심리·유동성 화면은 그날(미국 ${sdate(d)}) 값이다. ${t ? '' : '이 판에는 맥박 값이 없어 맥박 칸을 뺐다. '}풍향계 '자세히' 팝업만은 앱 화면을 그대로 띄워 지금 데이터가 나온다.</p>`;   // 12/12 19:32 석스님 "지난 호는 그때 당시 값으로"
 }
 
 /* ---------- Brief — 어떻게 꿰고 무엇을 의심하나 (12/8 구성 개편: 모델 셋 뺌) ---------- */
 /* Brief 안쪽 탭 4 (12/8 13:06·13:10 석스님): 증시 풍향계 · 산업 풍향계 · 맥박(낙폭 경고등 + 시장 체력) · 레이더(신호와 소음 + 조건판 + 판단 장부) */
 const BSUB = [['wind', '증시 풍향계'], ['ind', '산업 풍향계'], ['pulse', '맥박'], ['radar', '레이더']];
-const BSUB_CAP = {wind: '바람이 얼마나 센가 — 심리와 돈의 흐름을 합친 점수', ind: '바람이 어디로 부나 — 업종·세부 산업·강한 종목', pulse: '크게 빠질 위험과 대장주의 버티는 힘', radar: '오늘 눈여겨볼 신호, 생각을 고칠 문턱, 지난 판단의 성적'};
+const BSUB_CAP = {wind: '바람이 얼마나 센가 — 심리와 돈의 흐름을 합친 점수', ind: '바람이 어디로 부나 — 업종·세부 산업·강한 종목', pulse: '급락 위험과 대장주의 방어력', radar: '오늘 눈여겨볼 신호, 판단을 바꿀 기준, 지난 판단의 성적'};
 let bsub = 'wind';
 function briefSub(el, k) {
   bsub = BSUB.some(x => x[0] === k) ? k : 'wind';
@@ -234,7 +210,7 @@ async function showBrief(date, sub, active) {
   const asof = dayOf(e.asof);
   if (date && !validDay(asof)) { el.innerHTML = failBox('이 판에는 미국 종가 기준일이 없습니다.'); return; }
   try {
-    await need('w1.js?v=12');
+    await need('w1.js?v=23');
     if (!active()) return;
       if (window.BRIEF_W1 && window.BRIEF_W1.brief) { const done = await window.BRIEF_W1.brief(el, date, sub); if (done !== false) return; }
   } catch (err) { console.warn('[브리프] w1 brief', err); }
@@ -258,14 +234,14 @@ async function showBrief(date, sub, active) {
     <div data-bp="ind" hidden>${PB}${BB ? BB.secFlow() : ''}<h2 class="sec">산업 풍향계 <small>세부 산업 약 145개 중 돈이 몰린 곳·빠진 곳, 강세주·약세주, 신고가 업종</small></h2><div id="slot-ind" class="bf-wslot"></div></div>
     <div data-bp="pulse" hidden>${past && !(e.snap && e.snap.turn) ? PB : ''}${BB ? BB.pulse() + BB.leaders() : ''}</div>
     <div data-bp="radar" hidden>
-    ${sig.length || noi.length ? `<h2 class="sec">신호와 소음 <small>눈여겨볼 것과 흘려도 될 것</small></h2><div class="bf-sn">
+    ${sig.length || noi.length ? `<h2 class="sec">신호와 소음 <small>눈여겨볼 것과 넘겨도 될 것</small></h2><div class="bf-sn">
       <div class="sg"><p class="lab">신호 <small>눈여겨볼 것</small></p>${sig.map(x => `<article class="it"><h4>${fillNums(x.what || '', N)}</h4>${lines(x.why).map(l => `<p data-g>${fillNums(l, N)}</p>`).join('')}</article>`).join('')}</div>
       <div class="ns"><p class="lab">소음 <small>흘려도 될 것</small></p>${noi.map(x => `<article class="it"><h4>${fillNums(x.what || '', N)}</h4>${lines(x.why).map(l => `<p data-g>${fillNums(l, N)}</p>`).join('')}</article>`).join('')}</div></div>` : ''}
     ${BB ? BB.ifthen(B.ifthen, N, e.asof) : ''}
     <h2 class="sec">판단 장부 <small>지난 예측이 맞았나</small></h2>
     ${Y ? `<div class="bf-score">${typeof Y === 'string' ? `<p>${fillNums(Y, N)}</p>` : `${Y.n && Y.hit != null ? `<b class="num">${fmt(Y.hit, 0)} / ${fmt(Y.n, 0)}</b>` : ''}<p>${fillNums(Y.text || '', N)}</p>`}</div>` : `<p class="note">첫 채점은 12/11 마감 예측부터 나온다. 20건이 쌓이기 전에는 비율 대신 건수만 싣는다.</p>`}
     <div id="bf-lock"></div></div>
-    <p class="note bf-foot">${['규칙값', '코드판'].includes(B.by) ? '오늘은 판단이 빠져 숫자 칸만 실었다. ' : B.fallback || B.by === '편집장 대체' ? '오늘 판단은 편집장이 대신 정리했다. ' : ''}<b>Brief</b>는 지금 시장이 어디에 있고 무엇이 바뀌면 생각을 고칠지. 오늘 일어난 일과 그 뜻은 <a href="#front">Front</a>, 심리·유동성 지표는 <a href="#desk">Desk</a>, 종목은 <a href="#chart">Chart</a>.</p>`;
+    <p class="note bf-foot">${['규칙값', '코드판'].includes(B.by) ? '오늘은 판단이 빠져 숫자 칸만 실었다. ' : B.fallback || B.by === '편집장 대체' ? '오늘 판단은 편집장이 대신 정리했다. ' : ''}<b>Brief</b>는 지금 시장이 어디에 있고 무엇이 바뀌면 판단을 바꿀지를 다룬다. 오늘 일어난 일과 그 뜻은 <a href="#front">Front</a>, 심리·유동성 지표는 <a href="#desk">Desk</a>, 종목은 <a href="#chart">Chart</a>.</p>`;
   gloss(el); if (BB) { BB.bind(el); BB.secBind(el); }
   el.querySelectorAll('[data-bs]').forEach(b => b.onclick = () => { if (!date) history.replaceState(null, '', '#brief/' + b.dataset.bs); briefSub(el, b.dataset.bs); });
   briefSub(el, sub || bsub);
@@ -298,7 +274,7 @@ async function windFact() {
     const score = last(w.w), p3 = last(w.pct3y), Z = w.zones || [];
     const zone = Z.filter(z => score >= z.from).pop() || {}, st = ((w.stats || {}).spx || {})['60'] || {}, zs = st[zone.name] || {};
     const word = (window.WIND_ZONE || (x => x))(zone.name || ''), tr = (t && t.turn) || {};
-    window.WIND_FACT = `지금 <b>${esc(word)}</b> 구간(${fmt(score)}점${POS3Y(p3) ? ', ' + POS3Y(p3) : ''}) — 과거 3년 이 구간이던 ${fmt(zs.n || 0, 0)}일 뒤 석 달 S&amp;P 500은 평균 <b class="${cls(zs.mean)}">${pct(zs.mean)}</b>, 오른 비율 <b>${fmt(zs.win, 0)}%</b> · 꼭지 점수 ${fmt(tr.top_score)} ${esc(tr.top_band || '')}`;
+    window.WIND_FACT = `지금 <b>${esc(word)}</b> 구간(${fmt(score)}점${POS3Y(p3) ? ', ' + POS3Y(p3) : ''}) — 과거 3년 중 이 구간이었던 ${fmt(zs.n || 0, 0)}일을 보면, 석 달 뒤 S&amp;P 500은 평균 <b class="${cls(zs.mean)}">${pct(zs.mean)}</b>, 오른 비율 <b>${fmt(zs.win, 0)}%</b> · 꼭지 점수 ${fmt(tr.top_score)} ${esc(tr.top_band || '')}`;
   } catch (err) { console.warn('[브리프] 풍향계 설명을 읽지 못했습니다.', err); }
 }
 let windRequest = 0;
@@ -310,7 +286,7 @@ async function windIn(slot, t, g) {
   if (windHost.parentNode !== slot) slot.appendChild(windHost);
   if (!windReady) windReady = (async () => {
     await windFact();
-    await need('wind.js?v=12');
+    await need('wind.js?v=16');
     if (!window.WIND) throw new Error('wind');
     await WIND.mount(windHost.querySelector('#wind-app'));
     for (let i = 0; i < 80 && !windHost.querySelector('.wtab.on'); i++) await new Promise(r => setTimeout(r, 100));
@@ -328,7 +304,7 @@ window.windIn = windIn;
 async function showFlow(date, active) {
   const el = $('#v-flow');
   // 12/12 단순화: 심리·유동성 한 쪽(w1.js). 실패하면 옛 화면.
-  try { await need('w1.js?v=12'); if (!active()) return; if (window.BRIEF_W1 && window.BRIEF_W1.flow) { const done = await window.BRIEF_W1.flow(el, date); if (done !== false) return; } } catch (err) { console.warn('[브리프] w1 flow', err); }
+  try { await need('w1.js?v=23'); if (!active()) return; if (window.BRIEF_W1 && window.BRIEF_W1.flow) { const done = await window.BRIEF_W1.flow(el, date); if (done !== false) return; } } catch (err) { console.warn('[브리프] w1 flow', err); }
   if (!active()) return;
   if (date) { el.innerHTML = failBox('이 판의 심리·유동성 화면을 불러오지 못했습니다.'); return; }
   if (!el.querySelector('#slot-flow')) {
@@ -337,13 +313,13 @@ async function showFlow(date, active) {
   windIn($('#slot-flow'), cur && ['tc', 'lq'].includes(cur.dataset.t) ? cur.dataset.t : 'tc', 'flow');
 }
 async function showChart(t, active) {
-  await need('chart.js?v=29');
+  await need('chart.js?v=42');
   if (!active()) return;
   if (window.BRIEF_CHART) return window.BRIEF_CHART.show($('#v-chart'), t);
   $('#v-chart').innerHTML = failBox('차트 화면을 불러오지 못했습니다.');
 }
 async function showLens(date, active) {
-  await need('lens.js?v=15');
+  await need('lens.js?v=17');
   const I = await loadIndex();
   if (!active()) return;
   archFill(date || I?.latest);
@@ -351,7 +327,7 @@ async function showLens(date, active) {
   $('#v-lens').innerHTML = failBox('Lens 화면을 불러오지 못했습니다.');
 }
 async function showPort(active) {
-  await need('port.js?v=14');
+  await need('port.js?v=23');
   if (!active()) return;
   if (window.BRIEF_PORT) return window.BRIEF_PORT.show($('#v-port'));
   $('#v-port').innerHTML = failBox('Model Port 화면을 불러오지 못했습니다.');
@@ -360,11 +336,11 @@ async function showHot(date, active) {
   const el = $('#v-hot');
   let e; try { e = await loadEd(date); } catch (err) { if (active()) el.innerHTML = readFail(date); return; }
   if (!active()) return;
-  await need('hot.js?v=5');
+  await need('hot.js?v=11').then(() => need('front.js?v=21'));
   if (!active()) return;
   D.cur = dayOf(edDate(e)); archFill(D.cur);
   if (window.BRIEF_HOT) { window.BRIEF_HOT.show(el, e, head(e)); gloss(el); mvBind(el, e.nums || {}, e.asof);
-    const q = window.__hxOpenAfter; window.__hxOpenAfter = null; if (q && q.hash === location.hash && Number.isInteger(q.i)) window.BRIEF_HOT.open(q.i); }   // 총평 근거에서 왔으면 그 상세를 바로(14번)
+    const q = window.__hxOpenAfter; window.__hxOpenAfter = null; if (q && q.hash === location.hash && Number.isInteger(q.i)) window.BRIEF_HOT.openSrc(q.i); }   // 총평 근거에서 왔으면 그 상세를 바로(14번)
   else el.innerHTML = failBox('핫이슈 화면을 불러오지 못했습니다.');
 }
 async function showEarn(date, active) {
@@ -373,15 +349,17 @@ async function showEarn(date, active) {
   if (!active()) return;
   const asof = dayOf(e && e.asof);
   if (date && !validDay(asof)) { el.innerHTML = failBox('이 판에는 미국 종가 기준일이 없습니다.'); return; }
-  const BB = await boards();
+  const [BB] = await Promise.all([boards(), need('front.js?v=21')]);
   if (!active()) return;
-  if (!BB || !BB.earnPage) { el.innerHTML = failBox('실적 화면을 불러오지 못했습니다.'); return; }
+  if (!BB || !BB.earnPage || !window.BRIEF_FRONT) { el.innerHTML = failBox('실적 화면을 불러오지 못했습니다.'); return; }
   if (e) { D.cur = dayOf(edDate(e)); archFill(D.cur); }
   BB.cut = date ? asof : '';
-  BB.earnPage(el, e); BB.bind(el); gloss(el);
+  await BB.earnPage(el, e, active);
 }
 async function showEtfTab(active) {
-  await need('models.js?v=9');
+  await need('models.js?v=21');
+  if (!active()) return;
+  await need('front.js?v=21');
   if (!active()) return;
   if (window.BRIEF_MODELS) return window.BRIEF_MODELS.etf();
   $('#v-etf').innerHTML = failBox('Active ETF 화면을 불러오지 못했습니다.');
@@ -415,6 +393,7 @@ async function route() {
   const v = ['model', 'models', 'flow'].includes(v0) ? 'desk' : v0 === 'wind' ? 'brief' : v0 === 'desk' && a === 'etf' ? 'etf' : v0 === 'desk' && a === 'sector' ? 'earn' : v0;
   const view = VIEWS.includes(v) ? v : 'front';
   document.querySelectorAll('.tab').forEach(b => b.setAttribute('aria-selected', b.dataset.v === view));
+  { const on = document.querySelector('.tab[aria-selected=true]'), tb = on && on.parentNode; if (tb && tb.scrollWidth > tb.clientWidth) tb.scrollLeft = on.offsetLeft - tb.offsetLeft - (tb.clientWidth - on.offsetWidth) / 2; }   // 고른 탭 이름이 가려지지 않게
   document.querySelectorAll('.view').forEach(s => s.classList.toggle('on', s.id === 'v-' + view));
   const date = /^\d{4}-\d{2}-\d{2}$/.test(a || '') ? a : undefined;
   // 탭 잇기 요청은 그 주소에서 한 번만 — 다른 주소로 가면 버림(두 번째 시각 9)

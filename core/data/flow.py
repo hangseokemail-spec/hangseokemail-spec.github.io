@@ -123,6 +123,15 @@ def match_card(src, c):
     return not names or any(n in s for n in names)
 
 
+def made_cards(src, ledger_dir, days):
+    """서버가 먼저 만들어 두고 저녁 소화가 옮겨 적는 카드(card.made_dir) — 파일 이름 앞 날짜로 센다.
+    12/23 reports: 밤 23:10에 고르고 00:36에 카드가 됐는데, 옮겨 적기 전인 아침 09:01 점검이 '카드 0'으로 알렸다."""
+    d = (src.get('card') or {}).get('made_dir')
+    if not d or not ledger_dir:
+        return 0
+    return sum(len(glob.glob(os.path.join(ledger_dir, d, x[:7], x.replace('-', '') + '-*.json'))) for x in days)
+
+
 # ── ③ 쓰임 ──
 def used_ids(date):
     ed = jl(os.path.join(HUB, 'core', 'brief', 'editions', f'{date}.json'), {}) or {}
@@ -200,9 +209,12 @@ def evaluate(flow, date, nd, ledger_dir, lc):
         recent2 = sum((got.get(d) or 0) for d in days[:2])
         # 12/21 B 대행: 브리프 소화는 화~토만(일·월 발행 없음) — 최근 2일이 둘 다 일·월이면 카드 0이 정상
         digest_day = any(dt.date.fromisoformat(d).weekday() in (1, 2, 3, 4, 5) for d in days[:2])
-        if digest_day and src.get('card') and (src.get('expect_cards_per_day') or 0) > 0 and recent2 >= 3 and sum(ncard[d] for d in days[:2]) == 0 and ledger_dir:
+        if digest_day and src.get('card') and (src.get('expect_cards_per_day') or 0) > 0 and recent2 >= 3 and sum(ncard[d] for d in days[:2]) + made_cards(src, ledger_dir, days[:2]) == 0 and ledger_dir:
             flags.append({'src': src['id'], 'kind': '소화누락', 'why': f'최근 2일 {recent2}건 모았는데 카드 0 — {src["card"].get("where")}'})
-        if src.get('card') and sum(ncard.values()) >= 5 and sum(nused.values()) == 0:
+        ok = src.get('unused_ok') or {}   # 까닭과 끝 날짜가 있는 '미사용'은 그날까지 알리지 않음(12/23) — 지나면 다시 깃발
+        if ok.get('why') and date < str(ok.get('until') or ''):
+            row['unused_ok'] = ok
+        elif src.get('card') and sum(ncard.values()) >= 5 and sum(nused.values()) == 0:
             flags.append({'src': src['id'], 'kind': '미사용', 'why': f'7일 카드 {sum(ncard.values())}장 중 지면 0 — 쓰는 곳 {src.get("use")}'})
         rows.append(row)
     if lc:
@@ -299,6 +311,14 @@ def selftest():
         json.dump({'chats': [{'title': '루팡', 'messages': [{}] * 5}]}, open(os.path.join(nd, 'data', 'raw', d, 'telegram.json'), 'w'))
     _, mflags = evaluate(flow, mon, nd, ld, {})
     assert not [f for f in mflags if f['kind'] == '소화누락'], mflags
+    # 까닭 있는 미사용은 끝 날짜까지만 조용
+    for i in range(6):
+        d = days_back(date, 3)[i % 3]
+        q = os.path.join(ld, 'digest', 'day', d, 'am.json')
+        j = json.load(open(q)); j['cards'].append({'event_id': f'blog:{i}', 'src': [{'src_key': 'blog:x'}]}); json.dump(j, open(q, 'w'))
+    b = [{**flow['sources'][2], 'unused_ok': {'until': '2026-12-11', 'why': '시험'}}]
+    miss = lambda s, d0=date: [f for f in evaluate({'sources': s}, d0, nd, ld, lc)[1] if f['kind'] == '미사용']   # noqa: E731
+    assert miss([flow['sources'][2]]) and not miss(b) and miss(b, '2026-12-11'), miss(b)
     print('flow selftest 통과 —', sorted(kinds))
     return 0
 

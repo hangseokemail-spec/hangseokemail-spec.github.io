@@ -1,0 +1,30 @@
+{
+ "since": "20261219",
+ "since_month": "202612",
+ "weeks": {
+  "20261219": {
+   "who": {
+    "claude": "맡김",
+    "mail": "메일로 묻고 받음(12/23)",
+    "gpt": "받음 6",
+    "gemini": "실패: RuntimeError agy rc=3 quota: error: Individual quota reached. Please upgrade your subscription to increase your limits. Resets in 89h55m21s. / API로 넘기지 않음(api_fallback false"
+   },
+   "bred": 9,
+   "done": "2026-12-23T12:55+09:00",
+   "tested": 33,
+   "passed": 11,
+   "tries": 1,
+   "asked": "2026-12-23T14:31+09:00"
+  }
+ },
+ "months": {
+  "202612": {
+   "done": "2026-12-23T12:55+09:00",
+   "tested": 11,
+   "passed": 5,
+   "asked": []
+  }
+ },
+ "at": "2026-12-24T12:21+09:00",
+ "bad": []
+}

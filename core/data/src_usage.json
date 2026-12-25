@@ -1,46 +1,62 @@
 {
  "_설명": "석스 출처 장부 공개 몫 — 원천 이름별 쓴 횟수만(제목·주소는 비공개 장부와 드라이브 「AI/Seoks App/출처 장부」). core/tools/src_ledger.py",
- "updated": "2026-12-22",
+ "updated": "2026-12-25",
  "sources": [
   {
-   "who": "스티펠",
-   "recent30": 46,
-   "times": 46,
-   "media": "석코노미",
-   "grade": "",
-   "last": "2026-12-19"
-  },
-  {
    "who": "루팡",
-   "recent30": 42,
-   "times": 42,
+   "recent30": 55,
+   "times": 55,
    "media": "석스 브리프",
    "grade": "C",
-   "last": "2026-12-22"
+   "last": "2026-12-25"
   },
   {
    "who": "한경",
-   "recent30": 41,
-   "times": 41,
+   "recent30": 50,
+   "times": 50,
    "media": "석스 브리프",
    "grade": "C",
-   "last": "2026-12-22"
+   "last": "2026-12-24"
+  },
+  {
+   "who": "스티펠",
+   "recent30": 47,
+   "times": 47,
+   "media": "석스 브리프·석코노미",
+   "grade": "B",
+   "last": "2026-12-25"
   },
   {
    "who": "하나 중국/신흥국 전략 김경환",
-   "recent30": 36,
-   "times": 36,
+   "recent30": 39,
+   "times": 39,
    "media": "석스 브리프",
    "grade": "C",
-   "last": "2026-12-22"
+   "last": "2026-12-25"
   },
   {
    "who": "TNBfolio",
-   "recent30": 20,
-   "times": 20,
+   "recent30": 25,
+   "times": 25,
    "media": "석스 브리프·석코노미",
    "grade": "C",
-   "last": "2026-12-22"
+   "last": "2026-12-25"
+  },
+  {
+   "who": "소수의견",
+   "recent30": 25,
+   "times": 25,
+   "media": "석스 브리프",
+   "grade": "C",
+   "last": "2026-12-25"
+  },
+  {
+   "who": "미국 주식 인사이더",
+   "recent30": 22,
+   "times": 22,
+   "media": "석스 브리프",
+   "grade": "C",
+   "last": "2026-12-24"
   },
   {
    "who": "넷앱",
@@ -51,20 +67,36 @@
    "last": "2026-12-12"
   },
   {
-   "who": "소수의견",
-   "recent30": 18,
-   "times": 18,
+   "who": "[하나증권 ETF] 박승진",
+   "recent30": 15,
+   "times": 15,
    "media": "석스 브리프",
    "grade": "C",
-   "last": "2026-12-19"
+   "last": "2026-12-25"
   },
   {
-   "who": "미국 주식 인사이더",
-   "recent30": 17,
-   "times": 17,
+   "who": "하나증권 김경환",
+   "recent30": 15,
+   "times": 15,
    "media": "석스 브리프",
    "grade": "C",
-   "last": "2026-12-22"
+   "last": "2026-12-25"
+  },
+  {
+   "who": "그로쓰리서치",
+   "recent30": 14,
+   "times": 14,
+   "media": "석스 브리프",
+   "grade": "C",
+   "last": "2026-12-24"
+  },
+  {
+   "who": "로이터",
+   "recent30": 14,
+   "times": 14,
+   "media": "석스 브리프",
+   "grade": "B",
+   "last": "2026-12-24"
   },
   {
    "who": "석스 브리프",
@@ -83,28 +115,12 @@
    "last": "2026-12-22"
   },
   {
-   "who": "[하나증권 ETF] 박승진",
-   "recent30": 12,
-   "times": 12,
-   "media": "석스 브리프",
-   "grade": "C",
-   "last": "2026-12-22"
-  },
-  {
    "who": "신한투자증권",
    "recent30": 11,
    "times": 11,
    "media": "석코노미",
    "grade": "",
    "last": "2026-12-19"
-  },
-  {
-   "who": "그로쓰리서치",
-   "recent30": 9,
-   "times": 9,
-   "media": "석스 브리프",
-   "grade": "C",
-   "last": "2026-12-18"
   },
   {
    "who": "@wallstengine",
@@ -123,12 +139,36 @@
    "last": "2026-12-19"
   },
   {
+   "who": "[삼성 이영진] 글로벌 AI/SW",
+   "recent30": 8,
+   "times": 8,
+   "media": "석스 브리프",
+   "grade": "C",
+   "last": "2026-12-25"
+  },
+  {
+   "who": "딘스티커",
+   "recent30": 8,
+   "times": 8,
+   "media": "석스 브리프",
+   "grade": "C",
+   "last": "2026-12-24"
+  },
+  {
    "who": "습관이 부자를 만든다",
    "recent30": 8,
    "times": 8,
    "media": "석스 브리프",
    "grade": "C",
    "last": "2026-12-18"
+  },
+  {
+   "who": "야후 파이낸스",
+   "recent30": 8,
+   "times": 8,
+   "media": "석스 브리프",
+   "grade": "B",
+   "last": "2026-12-25"
   },
   {
    "who": "키움증권",
@@ -139,6 +179,14 @@
    "last": "2026-12-19"
   },
   {
+   "who": "테크밸리 Insight",
+   "recent30": 8,
+   "times": 8,
+   "media": "석스 브리프",
+   "grade": "C",
+   "last": "2026-12-24"
+  },
+  {
    "who": "하나증권 미국주식 강재구",
    "recent30": 8,
    "times": 8,
@@ -147,36 +195,36 @@
    "last": "2026-12-18"
   },
   {
-   "who": "딘스티커",
+   "who": "@zerohedge",
    "recent30": 7,
    "times": 7,
    "media": "석스 브리프",
    "grade": "C",
-   "last": "2026-12-19"
-  },
-  {
-   "who": "로이터",
-   "recent30": 7,
-   "times": 7,
-   "media": "석스 브리프",
-   "grade": "B",
-   "last": "2026-12-22"
-  },
-  {
-   "who": "테크밸리 Insight",
-   "recent30": 7,
-   "times": 7,
-   "media": "석스 브리프",
-   "grade": "C",
-   "last": "2026-12-18"
+   "last": "2026-12-24"
   },
   {
    "who": "CTRINE",
+   "recent30": 7,
+   "times": 7,
+   "media": "석스 브리프",
+   "grade": "C",
+   "last": "2026-12-25"
+  },
+  {
+   "who": "한투증권 정정영",
+   "recent30": 7,
+   "times": 7,
+   "media": "석스 브리프",
+   "grade": "C",
+   "last": "2026-12-24"
+  },
+  {
+   "who": "@StockSavvyShay",
    "recent30": 6,
    "times": 6,
    "media": "석스 브리프",
    "grade": "C",
-   "last": "2026-12-18"
+   "last": "2026-12-25"
   },
   {
    "who": "딘스티커 Dean's Ticker",
@@ -193,6 +241,30 @@
    "media": "석스 브리프·석코노미",
    "grade": "B",
    "last": "2026-12-12"
+  },
+  {
+   "who": "트렌드포스",
+   "recent30": 6,
+   "times": 6,
+   "media": "석스 브리프",
+   "grade": "B",
+   "last": "2026-12-25"
+  },
+  {
+   "who": "하나증권 강재구",
+   "recent30": 6,
+   "times": 6,
+   "media": "석스 브리프",
+   "grade": "C",
+   "last": "2026-12-25"
+  },
+  {
+   "who": "한국경제",
+   "recent30": 6,
+   "times": 6,
+   "media": "석스 브리프·석코노미",
+   "grade": "B",
+   "last": "2026-12-25"
   },
   {
    "who": "COINNESS News Feed",
@@ -219,12 +291,12 @@
    "last": "2026-12-12"
   },
   {
-   "who": "[삼성 이영진] 글로벌 AI/SW",
+   "who": "YIELD & SPREAD",
    "recent30": 5,
    "times": 5,
    "media": "석스 브리프",
    "grade": "C",
-   "last": "2026-12-22"
+   "last": "2026-12-24"
   },
   {
    "who": "급등일보 미국주식",
@@ -235,12 +307,60 @@
    "last": "2026-12-16"
   },
   {
+   "who": "메르의 블로그",
+   "recent30": 5,
+   "times": 5,
+   "media": "석스 브리프",
+   "grade": "C",
+   "last": "2026-12-25"
+  },
+  {
+   "who": "벤징가",
+   "recent30": 5,
+   "times": 5,
+   "media": "석스 브리프",
+   "grade": "C",
+   "last": "2026-12-24"
+  },
+  {
+   "who": "양파농장",
+   "recent30": 5,
+   "times": 5,
+   "media": "석스 브리프",
+   "grade": "C",
+   "last": "2026-12-24"
+  },
+  {
+   "who": "주식소리통 NEO",
+   "recent30": 5,
+   "times": 5,
+   "media": "석스 브리프",
+   "grade": "C",
+   "last": "2026-12-24"
+  },
+  {
+   "who": "투자의 빅 픽처를 위한 퍼즐 한 조각",
+   "recent30": 5,
+   "times": 5,
+   "media": "석스 브리프",
+   "grade": "D",
+   "last": "2026-12-24"
+  },
+  {
    "who": "하나증권 ETF 박승진",
    "recent30": 5,
    "times": 5,
    "media": "석스 브리프",
    "grade": "C",
    "last": "2026-12-19"
+  },
+  {
+   "who": "@FirstSquawk",
+   "recent30": 4,
+   "times": 4,
+   "media": "석스 브리프",
+   "grade": "C",
+   "last": "2026-12-24"
   },
   {
    "who": "@WatcherGuru",
@@ -251,20 +371,20 @@
    "last": "2026-12-09"
   },
   {
+   "who": "@financialjuice",
+   "recent30": 4,
+   "times": 4,
+   "media": "석스 브리프",
+   "grade": "D",
+   "last": "2026-12-25"
+  },
+  {
    "who": "@unusual_whales",
    "recent30": 4,
    "times": 4,
    "media": "석스 브리프",
    "grade": "D",
    "last": "2026-12-09"
-  },
-  {
-   "who": "@zerohedge",
-   "recent30": 4,
-   "times": 4,
-   "media": "석스 브리프",
-   "grade": "D",
-   "last": "2026-12-22"
   },
   {
    "who": "FRED(세인트루이스 연은)",
@@ -281,6 +401,14 @@
    "media": "석스 브리프",
    "grade": "C",
    "last": "2026-12-22"
+  },
+  {
+   "who": "S&P 다우존스 지수",
+   "recent30": 4,
+   "times": 4,
+   "media": "석스 브리프",
+   "grade": "A",
+   "last": "2026-12-24"
   },
   {
    "who": "S&P 다우존스 지수 보도자료",
@@ -307,14 +435,6 @@
    "last": "2026-12-12"
   },
   {
-   "who": "벤징가",
-   "recent30": 4,
-   "times": 4,
-   "media": "석스 브리프",
-   "grade": "C",
-   "last": "2026-12-22"
-  },
-  {
    "who": "브로드컴",
    "recent30": 4,
    "times": 4,
@@ -323,12 +443,12 @@
    "last": "2026-12-12"
   },
   {
-   "who": "양파농장",
+   "who": "스톡타이탄",
    "recent30": 4,
    "times": 4,
    "media": "석스 브리프",
    "grade": "C",
-   "last": "2026-12-18"
+   "last": "2026-12-25"
   },
   {
    "who": "오라클",
@@ -347,20 +467,76 @@
    "last": "2026-12-19"
   },
   {
-   "who": "@StockSavvyShay",
-   "recent30": 3,
-   "times": 3,
+   "who": "유진투자증권 강송철",
+   "recent30": 4,
+   "times": 4,
    "media": "석스 브리프",
-   "grade": "D",
-   "last": "2026-12-22"
+   "grade": "C",
+   "last": "2026-12-25"
   },
   {
-   "who": "@financialjuice",
+   "who": "인베스팅닷컴",
+   "recent30": 4,
+   "times": 4,
+   "media": "석스 브리프",
+   "grade": "C",
+   "last": "2026-12-25"
+  },
+  {
+   "who": "카이에 de market",
+   "recent30": 4,
+   "times": 4,
+   "media": "석스 브리프",
+   "grade": "C",
+   "last": "2026-12-23"
+  },
+  {
+   "who": "@DrNHJ",
+   "recent30": 3,
+   "times": 3,
+   "media": "석스 브리프",
+   "grade": "C",
+   "last": "2026-12-23"
+  },
+  {
+   "who": "@KobeissiLetter",
    "recent30": 3,
    "times": 3,
    "media": "석스 브리프",
    "grade": "D",
-   "last": "2026-12-10"
+   "last": "2026-12-24"
+  },
+  {
+   "who": "@Rocketesla_KR",
+   "recent30": 3,
+   "times": 3,
+   "media": "석스 브리프",
+   "grade": "C",
+   "last": "2026-12-23"
+  },
+  {
+   "who": "@fulllleverage",
+   "recent30": 3,
+   "times": 3,
+   "media": "석스 브리프",
+   "grade": "C",
+   "last": "2026-12-24"
+  },
+  {
+   "who": "CNBC",
+   "recent30": 3,
+   "times": 3,
+   "media": "석스 브리프",
+   "grade": "B",
+   "last": "2026-12-24"
+  },
+  {
+   "who": "FRED",
+   "recent30": 3,
+   "times": 3,
+   "media": "석스 브리프",
+   "grade": "A",
+   "last": "2026-12-23"
   },
   {
    "who": "Fund Easy 잡담모드",
@@ -379,6 +555,14 @@
    "last": "2026-12-12"
   },
   {
+   "who": "MLQ",
+   "recent30": 3,
+   "times": 3,
+   "media": "석스 브리프",
+   "grade": "C",
+   "last": "2026-12-25"
+  },
+  {
    "who": "Semafor",
    "recent30": 3,
    "times": 3,
@@ -387,12 +571,12 @@
    "last": "2026-12-09"
   },
   {
-   "who": "YIELD & SPREAD",
+   "who": "VLSI 코리아",
    "recent30": 3,
    "times": 3,
    "media": "석스 브리프",
    "grade": "C",
-   "last": "2026-12-19"
+   "last": "2026-12-24"
   },
   {
    "who": "Yahoo Finance",
@@ -451,14 +635,6 @@
    "last": "2026-12-15"
   },
   {
-   "who": "메르의 블로그",
-   "recent30": 3,
-   "times": 3,
-   "media": "석스 브리프",
-   "grade": "C",
-   "last": "2026-12-15"
-  },
-  {
    "who": "미국 주식 인사이더 🇺🇸",
    "recent30": 3,
    "times": 3,
@@ -473,6 +649,14 @@
    "media": "석스 브리프",
    "grade": "C",
    "last": "2026-12-17"
+  },
+  {
+   "who": "신한 리서치",
+   "recent30": 3,
+   "times": 3,
+   "media": "석스 브리프",
+   "grade": "C",
+   "last": "2026-12-24"
   },
   {
    "who": "아폴로",
@@ -491,12 +675,36 @@
    "last": "2026-12-19"
   },
   {
+   "who": "엄브렐라리서치",
+   "recent30": 3,
+   "times": 3,
+   "media": "석스 브리프",
+   "grade": "C",
+   "last": "2026-12-24"
+  },
+  {
    "who": "엄브렐라리서치 Jay의 주식투자교실",
    "recent30": 3,
    "times": 3,
    "media": "석스 브리프",
    "grade": "C",
    "last": "2026-12-17"
+  },
+  {
+   "who": "우주방산AI로봇 아카이브",
+   "recent30": 3,
+   "times": 3,
+   "media": "석스 브리프",
+   "grade": "C",
+   "last": "2026-12-24"
+  },
+  {
+   "who": "인베즈",
+   "recent30": 3,
+   "times": 3,
+   "media": "석스 브리프",
+   "grade": "C",
+   "last": "2026-12-24"
   },
   {
    "who": "재야의 고수들",
@@ -507,12 +715,12 @@
    "last": "2026-12-18"
   },
   {
-   "who": "카이에 de market",
+   "who": "컴퍼니 크로니클",
    "recent30": 3,
    "times": 3,
    "media": "석스 브리프",
    "grade": "C",
-   "last": "2026-12-19"
+   "last": "2026-12-23"
   },
   {
    "who": "코인니스",
@@ -523,28 +731,28 @@
    "last": "2026-12-18"
   },
   {
-   "who": "투자의 빅 픽처를 위한 퍼즐 한 조각",
-   "recent30": 3,
-   "times": 3,
-   "media": "석스 브리프",
-   "grade": "D",
-   "last": "2026-12-12"
-  },
-  {
-   "who": "하나증권 김경환",
+   "who": "파이낸셜마켓",
    "recent30": 3,
    "times": 3,
    "media": "석스 브리프",
    "grade": "C",
-   "last": "2026-12-18"
+   "last": "2026-12-23"
   },
   {
-   "who": "한투증권 정정영",
+   "who": "퍼즐 한 조각",
    "recent30": 3,
    "times": 3,
    "media": "석스 브리프",
    "grade": "C",
-   "last": "2026-12-18"
+   "last": "2026-12-25"
+  },
+  {
+   "who": "하나증권 박승진",
+   "recent30": 3,
+   "times": 3,
+   "media": "석스 브리프",
+   "grade": "C",
+   "last": "2026-12-24"
   },
   {
    "who": "한화투자증권 경제 임혜윤",
@@ -555,20 +763,20 @@
    "last": "2026-12-15"
   },
   {
+   "who": "24/7 월스트리트",
+   "recent30": 2,
+   "times": 2,
+   "media": "석스 브리프",
+   "grade": "B",
+   "last": "2026-12-25"
+  },
+  {
    "who": "@DeItaone",
    "recent30": 2,
    "times": 2,
    "media": "석스 브리프",
    "grade": "D",
    "last": "2026-12-09"
-  },
-  {
-   "who": "@FirstSquawk",
-   "recent30": 2,
-   "times": 2,
-   "media": "석스 브리프",
-   "grade": "D",
-   "last": "2026-12-10"
   },
   {
    "who": "@GONOGO_Korea",
@@ -579,12 +787,12 @@
    "last": "2026-12-12"
   },
   {
-   "who": "@KobeissiLetter",
+   "who": "@PolarisLog",
    "recent30": 2,
    "times": 2,
    "media": "석스 브리프",
-   "grade": "D",
-   "last": "2026-12-08"
+   "grade": "C",
+   "last": "2026-12-23"
   },
   {
    "who": "@Reuters",
@@ -595,12 +803,20 @@
    "last": "2026-12-12"
   },
   {
-   "who": "@Rocketesla_KR",
+   "who": "@SemiAnalysis_",
    "recent30": 2,
    "times": 2,
    "media": "석스 브리프",
    "grade": "C",
-   "last": "2026-12-22"
+   "last": "2026-12-25"
+  },
+  {
+   "who": "@VulcanMK5",
+   "recent30": 2,
+   "times": 2,
+   "media": "석스 브리프",
+   "grade": "C",
+   "last": "2026-12-25"
   },
   {
    "who": "@coinbureau",
@@ -611,27 +827,11 @@
    "last": "2026-12-09"
   },
   {
-   "who": "CNBC",
-   "recent30": 2,
-   "times": 2,
-   "media": "석스 브리프",
-   "grade": "D",
-   "last": "2026-12-12"
-  },
-  {
    "who": "DCD",
    "recent30": 2,
    "times": 2,
    "media": "석스 브리프",
    "grade": "C",
-   "last": "2026-12-22"
-  },
-  {
-   "who": "FRED",
-   "recent30": 2,
-   "times": 2,
-   "media": "석스 브리프",
-   "grade": "A",
    "last": "2026-12-22"
   },
   {
@@ -665,6 +865,14 @@
    "media": "석스 브리프",
    "grade": "C",
    "last": "2026-12-22"
+  },
+  {
+   "who": "TIKR",
+   "recent30": 2,
+   "times": 2,
+   "media": "석스 브리프",
+   "grade": "C",
+   "last": "2026-12-24"
   },
   {
    "who": "TIME ACT!VE ETF",
@@ -723,12 +931,28 @@
    "last": "2026-12-19"
   },
   {
+   "who": "가치투자클럽",
+   "recent30": 2,
+   "times": 2,
+   "media": "석스 브리프",
+   "grade": "C",
+   "last": "2026-12-25"
+  },
+  {
    "who": "골드만삭스 자산운용",
    "recent30": 2,
    "times": 2,
    "media": "석코노미",
    "grade": "",
    "last": "2026-12-19"
+  },
+  {
+   "who": "나스닥",
+   "recent30": 2,
+   "times": 2,
+   "media": "석스 브리프",
+   "grade": "A",
+   "last": "2026-12-25"
   },
   {
    "who": "대신증권 원자재 최진영",
@@ -745,6 +969,38 @@
    "media": "석스 브리프",
    "grade": "C",
    "last": "2026-12-17"
+  },
+  {
+   "who": "마이크론 1분기",
+   "recent30": 2,
+   "times": 2,
+   "media": "석스 브리프",
+   "grade": "A",
+   "last": "2026-12-23"
+  },
+  {
+   "who": "매경 월가월부",
+   "recent30": 2,
+   "times": 2,
+   "media": "석스 브리프",
+   "grade": "C",
+   "last": "2026-12-25"
+  },
+  {
+   "who": "매뉴팩처링 다이브",
+   "recent30": 2,
+   "times": 2,
+   "media": "석스 브리프",
+   "grade": "B",
+   "last": "2026-12-24"
+  },
+  {
+   "who": "메리츠 Tech 양승수",
+   "recent30": 2,
+   "times": 2,
+   "media": "석스 브리프",
+   "grade": "C",
+   "last": "2026-12-23"
   },
   {
    "who": "메타",
@@ -779,6 +1035,22 @@
    "last": "2026-12-19"
   },
   {
+   "who": "뺀지뤼의 SKLab",
+   "recent30": 2,
+   "times": 2,
+   "media": "석스 브리프",
+   "grade": "C",
+   "last": "2026-12-24"
+  },
+  {
+   "who": "삼성증권 이영진",
+   "recent30": 2,
+   "times": 2,
+   "media": "석스 브리프",
+   "grade": "C",
+   "last": "2026-12-24"
+  },
+  {
    "who": "석학들의 마켓",
    "recent30": 2,
    "times": 2,
@@ -793,14 +1065,6 @@
    "media": "석스 브리프",
    "grade": "C",
    "last": "2026-12-19"
-  },
-  {
-   "who": "신한 리서치",
-   "recent30": 2,
-   "times": 2,
-   "media": "석스 브리프",
-   "grade": "C",
-   "last": "2026-12-16"
   },
   {
    "who": "씨게이트",
@@ -819,12 +1083,20 @@
    "last": "2026-12-19"
   },
   {
-   "who": "엄브렐라리서치",
+   "who": "아이커넥트007",
    "recent30": 2,
    "times": 2,
    "media": "석스 브리프",
-   "grade": "C",
-   "last": "2026-12-18"
+   "grade": "B",
+   "last": "2026-12-25"
+  },
+  {
+   "who": "앤트로픽",
+   "recent30": 2,
+   "times": 2,
+   "media": "석스 브리프",
+   "grade": "B",
+   "last": "2026-12-23"
   },
   {
    "who": "엔비디아",
@@ -851,28 +1123,12 @@
    "last": "2026-12-18"
   },
   {
-   "who": "우주방산AI로봇 아카이브",
+   "who": "유진투자증권 ETF/파생 강송철",
    "recent30": 2,
    "times": 2,
    "media": "석스 브리프",
    "grade": "C",
-   "last": "2026-12-18"
-  },
-  {
-   "who": "유진투자증권 강송철",
-   "recent30": 2,
-   "times": 2,
-   "media": "석스 브리프",
-   "grade": "C",
-   "last": "2026-12-18"
-  },
-  {
-   "who": "인베스팅닷컴",
-   "recent30": 2,
-   "times": 2,
-   "media": "석스 브리프",
-   "grade": "C",
-   "last": "2026-12-22"
+   "last": "2026-12-25"
   },
   {
    "who": "자빌",
@@ -883,12 +1139,20 @@
    "last": "2026-12-19"
   },
   {
-   "who": "주식소리통 NEO",
+   "who": "제노스펙트럼",
    "recent30": 2,
    "times": 2,
    "media": "석스 브리프",
    "grade": "C",
-   "last": "2026-12-15"
+   "last": "2026-12-23"
+  },
+  {
+   "who": "제로헤지",
+   "recent30": 2,
+   "times": 2,
+   "media": "석스 브리프",
+   "grade": "C",
+   "last": "2026-12-25"
   },
   {
    "who": "키움 반도체·이차전지",
@@ -899,12 +1163,20 @@
    "last": "2026-12-16"
   },
   {
-   "who": "파이낸셜마켓",
+   "who": "키움증권 미국주식 톡톡",
    "recent30": 2,
    "times": 2,
    "media": "석스 브리프",
    "grade": "C",
-   "last": "2026-12-22"
+   "last": "2026-12-23"
+  },
+  {
+   "who": "트레이딩이코노믹스",
+   "recent30": 2,
+   "times": 2,
+   "media": "석스 브리프",
+   "grade": "B",
+   "last": "2026-12-24"
   },
   {
    "who": "팔로알토 네트웍스",
@@ -915,6 +1187,14 @@
    "last": "2026-12-12"
   },
   {
+   "who": "포위크MBA",
+   "recent30": 2,
+   "times": 2,
+   "media": "석스 브리프",
+   "grade": "C",
+   "last": "2026-12-25"
+  },
+  {
    "who": "핌코",
    "recent30": 2,
    "times": 2,
@@ -923,12 +1203,28 @@
    "last": "2026-12-19"
   },
   {
-   "who": "한국경제",
+   "who": "하나증권 해외주식분석",
    "recent30": 2,
    "times": 2,
-   "media": "석스 브리프·석코노미",
+   "media": "석스 브리프",
    "grade": "C",
-   "last": "2026-12-12"
+   "last": "2026-12-23"
+  },
+  {
+   "who": "한국투자증권 이민근",
+   "recent30": 2,
+   "times": 2,
+   "media": "석스 브리프",
+   "grade": "C",
+   "last": "2026-12-24"
+  },
+  {
+   "who": "한화투자증권 임혜윤",
+   "recent30": 2,
+   "times": 2,
+   "media": "석스 브리프",
+   "grade": "C",
+   "last": "2026-12-23"
   },
   {
    "who": "회색인간의 매크로 + 투자",
@@ -937,6 +1233,14 @@
    "media": "석스 브리프",
    "grade": "C",
    "last": "2026-12-19"
+  },
+  {
+   "who": "@AllFactsAI",
+   "recent30": 1,
+   "times": 1,
+   "media": "석스 브리프",
+   "grade": "C",
+   "last": "2026-12-25"
   },
   {
    "who": "@BBCWorld",
@@ -963,6 +1267,14 @@
    "last": "2026-12-09"
   },
   {
+   "who": "@FY30Turbo",
+   "recent30": 1,
+   "times": 1,
+   "media": "석스 브리프",
+   "grade": "C",
+   "last": "2026-12-25"
+  },
+  {
    "who": "@HyperTechInvest",
    "recent30": 1,
    "times": 1,
@@ -979,6 +1291,14 @@
    "last": "2026-12-10"
   },
   {
+   "who": "@Keith985211",
+   "recent30": 1,
+   "times": 1,
+   "media": "석스 브리프",
+   "grade": "C",
+   "last": "2026-12-23"
+  },
+  {
    "who": "@LizAnnSonders",
    "recent30": 1,
    "times": 1,
@@ -987,12 +1307,36 @@
    "last": "2026-12-12"
   },
   {
-   "who": "@PolarisLog",
+   "who": "@MarcusWallStX",
    "recent30": 1,
    "times": 1,
    "media": "석스 브리프",
-   "grade": "D",
-   "last": "2026-12-10"
+   "grade": "C",
+   "last": "2026-12-25"
+  },
+  {
+   "who": "@MarketsAndAI789",
+   "recent30": 1,
+   "times": 1,
+   "media": "석스 브리프",
+   "grade": "C",
+   "last": "2026-12-24"
+  },
+  {
+   "who": "@OptionsMir",
+   "recent30": 1,
+   "times": 1,
+   "media": "석스 브리프",
+   "grade": "C",
+   "last": "2026-12-24"
+  },
+  {
+   "who": "@OptionsPro101",
+   "recent30": 1,
+   "times": 1,
+   "media": "석스 브리프",
+   "grade": "C",
+   "last": "2026-12-23"
   },
   {
    "who": "@PolymarketMoney",
@@ -1019,6 +1363,14 @@
    "last": "2026-12-10"
   },
   {
+   "who": "@Schulz_Research",
+   "recent30": 1,
+   "times": 1,
+   "media": "석스 브리프",
+   "grade": "C",
+   "last": "2026-12-23"
+  },
+  {
    "who": "@StockMKTNewz",
    "recent30": 1,
    "times": 1,
@@ -1035,12 +1387,12 @@
    "last": "2026-12-12"
   },
   {
-   "who": "@VulcanMK5",
+   "who": "@Tomson667799",
    "recent30": 1,
    "times": 1,
    "media": "석스 브리프",
-   "grade": "D",
-   "last": "2026-12-12"
+   "grade": "C",
+   "last": "2026-12-23"
   },
   {
    "who": "@WhiteHouse",
@@ -1059,12 +1411,12 @@
    "last": "2026-12-22"
   },
   {
-   "who": "@fulllleverage",
+   "who": "@fatcat07",
    "recent30": 1,
    "times": 1,
    "media": "석스 브리프",
-   "grade": "D",
-   "last": "2026-12-12"
+   "grade": "C",
+   "last": "2026-12-25"
   },
   {
    "who": "@garyblack00",
@@ -1107,6 +1459,14 @@
    "last": "2026-12-22"
   },
   {
+   "who": "@mdm420xx",
+   "recent30": 1,
+   "times": 1,
+   "media": "석스 브리프",
+   "grade": "C",
+   "last": "2026-12-23"
+  },
+  {
    "who": "@ns123abc",
    "recent30": 1,
    "times": 1,
@@ -1147,12 +1507,44 @@
    "last": "2026-12-12"
   },
   {
+   "who": "@rowdy_ebooks",
+   "recent30": 1,
+   "times": 1,
+   "media": "석스 브리프",
+   "grade": "C",
+   "last": "2026-12-23"
+  },
+  {
+   "who": "AFP — 채널스TV 전재",
+   "recent30": 1,
+   "times": 1,
+   "media": "석스 브리프",
+   "grade": "B",
+   "last": "2026-12-23"
+  },
+  {
    "who": "AI Weekly",
    "recent30": 1,
    "times": 1,
    "media": "석스 브리프",
    "grade": "D",
    "last": "2026-12-09"
+  },
+  {
+   "who": "AI 드리븐 트레이딩",
+   "recent30": 1,
+   "times": 1,
+   "media": "석스 브리프",
+   "grade": "C",
+   "last": "2026-12-25"
+  },
+  {
+   "who": "AI스톡와이어",
+   "recent30": 1,
+   "times": 1,
+   "media": "석스 브리프",
+   "grade": "C",
+   "last": "2026-12-25"
   },
   {
    "who": "Air & Space Forces Magazine",
@@ -1219,12 +1611,28 @@
    "last": "2026-12-09"
   },
   {
+   "who": "CASRAI",
+   "recent30": 1,
+   "times": 1,
+   "media": "석스 브리프",
+   "grade": "C",
+   "last": "2026-12-25"
+  },
+  {
    "who": "CMS",
    "recent30": 1,
    "times": 1,
    "media": "석코노미",
    "grade": "",
    "last": "2026-12-19"
+  },
+  {
+   "who": "CRN아시아",
+   "recent30": 1,
+   "times": 1,
+   "media": "석스 브리프",
+   "grade": "C",
+   "last": "2026-12-25"
   },
   {
    "who": "Chip Dispatch",
@@ -1291,6 +1699,14 @@
    "last": "2026-12-09"
   },
   {
+   "who": "Fund Easy",
+   "recent30": 1,
+   "times": 1,
+   "media": "석스 브리프",
+   "grade": "C",
+   "last": "2026-12-24"
+  },
+  {
    "who": "Futurum",
    "recent30": 1,
    "times": 1,
@@ -1345,6 +1761,14 @@
    "media": "석스 브리프",
    "grade": "A",
    "last": "2026-12-16"
+  },
+  {
+   "who": "METR",
+   "recent30": 1,
+   "times": 1,
+   "media": "석스 브리프",
+   "grade": "A",
+   "last": "2026-12-24"
   },
   {
    "who": "Macro Jungle | micro lens",
@@ -1427,12 +1851,28 @@
    "last": "2026-12-11"
   },
   {
+   "who": "SK증권 한동희",
+   "recent30": 1,
+   "times": 1,
+   "media": "석스 브리프",
+   "grade": "C",
+   "last": "2026-12-24"
+  },
+  {
    "who": "StreetInsider",
    "recent30": 1,
    "times": 1,
    "media": "석스 브리프",
    "grade": "C",
    "last": "2026-12-16"
+  },
+  {
+   "who": "T&D월드",
+   "recent30": 1,
+   "times": 1,
+   "media": "석스 브리프",
+   "grade": "B",
+   "last": "2026-12-25"
   },
   {
    "who": "TD은행",
@@ -1443,12 +1883,12 @@
    "last": "2026-12-12"
   },
   {
-   "who": "TIKR",
+   "who": "TNW",
    "recent30": 1,
    "times": 1,
    "media": "석스 브리프",
-   "grade": "C",
-   "last": "2026-12-09"
+   "grade": "B",
+   "last": "2026-12-25"
   },
   {
    "who": "TechCrunch",
@@ -1571,14 +2011,6 @@
    "last": "2026-12-09"
   },
   {
-   "who": "가치투자클럽",
-   "recent30": 1,
-   "times": 1,
-   "media": "석스 브리프",
-   "grade": "C",
-   "last": "2026-12-18"
-  },
-  {
    "who": "군포금융치료센터",
    "recent30": 1,
    "times": 1,
@@ -1625,6 +2057,14 @@
    "media": "석스 브리프",
    "grade": "C",
    "last": "2026-12-22"
+  },
+  {
+   "who": "뉴스쿼크",
+   "recent30": 1,
+   "times": 1,
+   "media": "석스 브리프",
+   "grade": "B",
+   "last": "2026-12-25"
   },
   {
    "who": "뉴스핌",
@@ -1675,6 +2115,14 @@
    "last": "2026-12-19"
   },
   {
+   "who": "랜스 로버츠",
+   "recent30": 1,
+   "times": 1,
+   "media": "석스 브리프",
+   "grade": "C",
+   "last": "2026-12-25"
+  },
+  {
    "who": "레나",
    "recent30": 1,
    "times": 1,
@@ -1691,12 +2139,28 @@
    "last": "2026-12-19"
   },
   {
+   "who": "레지스1",
+   "recent30": 1,
+   "times": 1,
+   "media": "석스 브리프",
+   "grade": "C",
+   "last": "2026-12-24"
+  },
+  {
    "who": "로열은행",
    "recent30": 1,
    "times": 1,
    "media": "석코노미",
    "grade": "",
    "last": "2026-12-12"
+  },
+  {
+   "who": "롱브리지",
+   "recent30": 1,
+   "times": 1,
+   "media": "석스 브리프",
+   "grade": "C",
+   "last": "2026-12-25"
   },
   {
    "who": "리제네론",
@@ -1715,12 +2179,12 @@
    "last": "2026-12-19"
   },
   {
-   "who": "마이크론 1분기",
+   "who": "마이크론 2027회계연도 1분기 보고서",
    "recent30": 1,
    "times": 1,
    "media": "석스 브리프",
    "grade": "A",
-   "last": "2026-12-18"
+   "last": "2026-12-24"
   },
   {
    "who": "마이크론 4분기",
@@ -1739,12 +2203,28 @@
    "last": "2026-12-11"
   },
   {
-   "who": "매경 월가월부",
+   "who": "마이클 버리 서브스택",
    "recent30": 1,
    "times": 1,
    "media": "석스 브리프",
    "grade": "C",
-   "last": "2026-12-11"
+   "last": "2026-12-23"
+  },
+  {
+   "who": "마켓비트",
+   "recent30": 1,
+   "times": 1,
+   "media": "석스 브리프",
+   "grade": "B",
+   "last": "2026-12-25"
+  },
+  {
+   "who": "매크로 비욘드 성상현",
+   "recent30": 1,
+   "times": 1,
+   "media": "석스 브리프",
+   "grade": "C",
+   "last": "2026-12-23"
   },
   {
    "who": "메리츠 Tech",
@@ -1753,6 +2233,14 @@
    "media": "석스 브리프",
    "grade": "C",
    "last": "2026-12-19"
+  },
+  {
+   "who": "메리츠 Tech 김선우",
+   "recent30": 1,
+   "times": 1,
+   "media": "석스 브리프",
+   "grade": "C",
+   "last": "2026-12-23"
   },
   {
    "who": "메리츠증권",
@@ -1779,12 +2267,28 @@
    "last": "2026-12-08"
   },
   {
+   "who": "메리츠증권 양승수",
+   "recent30": 1,
+   "times": 1,
+   "media": "석스 브리프",
+   "grade": "C",
+   "last": "2026-12-23"
+  },
+  {
    "who": "모간스탠리운용",
    "recent30": 1,
    "times": 1,
    "media": "석코노미",
    "grade": "",
    "last": "2026-12-12"
+  },
+  {
+   "who": "무무 커뮤니티",
+   "recent30": 1,
+   "times": 1,
+   "media": "석스 브리프",
+   "grade": "C",
+   "last": "2026-12-24"
   },
   {
    "who": "미 노동통계국 고용 보고서",
@@ -1801,6 +2305,14 @@
    "media": "석코노미",
    "grade": "",
    "last": "2026-12-12"
+  },
+  {
+   "who": "미국 의회 공식 기록",
+   "recent30": 1,
+   "times": 1,
+   "media": "석스 브리프",
+   "grade": "A",
+   "last": "2026-12-25"
   },
   {
    "who": "미국 하원 서기실",
@@ -1859,6 +2371,14 @@
    "last": "2026-12-19"
   },
   {
+   "who": "미스터 디센트럴라이즈",
+   "recent30": 1,
+   "times": 1,
+   "media": "석스 브리프",
+   "grade": "C",
+   "last": "2026-12-25"
+  },
+  {
    "who": "뱅가드",
    "recent30": 1,
    "times": 1,
@@ -1873,6 +2393,14 @@
    "media": "석코노미",
    "grade": "",
    "last": "2026-12-19"
+  },
+  {
+   "who": "베선트 재무장관 X",
+   "recent30": 1,
+   "times": 1,
+   "media": "석스 브리프",
+   "grade": "A",
+   "last": "2026-12-24"
   },
   {
    "who": "브로드컴 보도자료",
@@ -1891,6 +2419,22 @@
    "last": "2026-12-19"
   },
   {
+   "who": "블록비츠",
+   "recent30": 1,
+   "times": 1,
+   "media": "석스 브리프",
+   "grade": "C",
+   "last": "2026-12-23"
+  },
+  {
+   "who": "블록스페이스",
+   "recent30": 1,
+   "times": 1,
+   "media": "석스 브리프",
+   "grade": "C",
+   "last": "2026-12-25"
+  },
+  {
    "who": "블룸에너지 설문 발표",
    "recent30": 1,
    "times": 1,
@@ -1905,6 +2449,22 @@
    "media": "석스 브리프",
    "grade": "C",
    "last": "2026-12-22"
+  },
+  {
+   "who": "비즈니스모델애널리스트",
+   "recent30": 1,
+   "times": 1,
+   "media": "석스 브리프",
+   "grade": "C",
+   "last": "2026-12-25"
+  },
+  {
+   "who": "빅고 파이낸스",
+   "recent30": 1,
+   "times": 1,
+   "media": "석스 브리프",
+   "grade": "C",
+   "last": "2026-12-25"
   },
   {
    "who": "빠르고 정확한 주식정보방",
@@ -1923,6 +2483,14 @@
    "last": "2026-12-12"
   },
   {
+   "who": "사제콩이_서상영",
+   "recent30": 1,
+   "times": 1,
+   "media": "석스 브리프",
+   "grade": "C",
+   "last": "2026-12-25"
+  },
+  {
    "who": "삼성리서치 매크로 정성태",
    "recent30": 1,
    "times": 1,
@@ -1939,12 +2507,12 @@
    "last": "2026-12-12"
   },
   {
-   "who": "삼성증권 이영진",
+   "who": "서상영",
    "recent30": 1,
    "times": 1,
    "media": "석스 브리프",
    "grade": "C",
-   "last": "2026-12-22"
+   "last": "2026-12-23"
   },
   {
    "who": "석스 시세 계산",
@@ -1955,12 +2523,36 @@
    "last": "2026-12-22"
   },
   {
+   "who": "셰어토크",
+   "recent30": 1,
+   "times": 1,
+   "media": "석스 브리프",
+   "grade": "C",
+   "last": "2026-12-23"
+  },
+  {
    "who": "슈퍼개미 이세무사TV",
    "recent30": 1,
    "times": 1,
    "media": "석스 브리프",
    "grade": "C",
    "last": "2026-12-16"
+  },
+  {
+   "who": "스텝토",
+   "recent30": 1,
+   "times": 1,
+   "media": "석스 브리프",
+   "grade": "B",
+   "last": "2026-12-25"
+  },
+  {
+   "who": "스톰미디어",
+   "recent30": 1,
+   "times": 1,
+   "media": "석스 브리프",
+   "grade": "C",
+   "last": "2026-12-25"
   },
   {
    "who": "스티펠 — 2027년 거래소·증권사 및 운용사 전망",
@@ -1995,6 +2587,22 @@
    "last": "2026-12-19"
   },
   {
+   "who": "아메리칸 저널 오브 트랜스포테이션",
+   "recent30": 1,
+   "times": 1,
+   "media": "석스 브리프",
+   "grade": "B",
+   "last": "2026-12-25"
+  },
+  {
+   "who": "악시오스",
+   "recent30": 1,
+   "times": 1,
+   "media": "석스 브리프",
+   "grade": "B",
+   "last": "2026-12-25"
+  },
+  {
    "who": "알자지라",
    "recent30": 1,
    "times": 1,
@@ -2019,7 +2627,7 @@
    "last": "2026-12-15"
   },
   {
-   "who": "앤트로픽",
+   "who": "야후 파이낸스 라이브",
    "recent30": 1,
    "times": 1,
    "media": "석스 브리프",
@@ -2027,12 +2635,28 @@
    "last": "2026-12-22"
   },
   {
-   "who": "야후 파이낸스 라이브",
+   "who": "야후 파이낸스·TIKR",
+   "recent30": 1,
+   "times": 1,
+   "media": "석스 브리프",
+   "grade": "C",
+   "last": "2026-12-25"
+  },
+  {
+   "who": "야후 파이낸스·인베스팅닷컴",
    "recent30": 1,
    "times": 1,
    "media": "석스 브리프",
    "grade": "B",
-   "last": "2026-12-22"
+   "last": "2026-12-25"
+  },
+  {
+   "who": "야후파이낸스",
+   "recent30": 1,
+   "times": 1,
+   "media": "석스 브리프",
+   "grade": "B",
+   "last": "2026-12-25"
   },
   {
    "who": "야후파이낸스 FOMC 실시간",
@@ -2075,6 +2699,14 @@
    "last": "2026-12-11"
   },
   {
+   "who": "엔비디아 실적 자료",
+   "recent30": 1,
+   "times": 1,
+   "media": "석스 브리프",
+   "grade": "A",
+   "last": "2026-12-25"
+  },
+  {
    "who": "엔비디아 직전 분기 10-Q",
    "recent30": 1,
    "times": 1,
@@ -2083,12 +2715,36 @@
    "last": "2026-12-11"
   },
   {
+   "who": "엠그리드",
+   "recent30": 1,
+   "times": 1,
+   "media": "석스 브리프",
+   "grade": "C",
+   "last": "2026-12-25"
+  },
+  {
+   "who": "여의도주식맛집",
+   "recent30": 1,
+   "times": 1,
+   "media": "석스 브리프",
+   "grade": "C",
+   "last": "2026-12-24"
+  },
+  {
    "who": "연합뉴스",
    "recent30": 1,
    "times": 1,
    "media": "석스 브리프",
    "grade": "C",
    "last": "2026-12-09"
+  },
+  {
+   "who": "오라클 IR",
+   "recent30": 1,
+   "times": 1,
+   "media": "석스 브리프",
+   "grade": "A",
+   "last": "2026-12-24"
   },
   {
    "who": "오라클 IR 보도자료",
@@ -2115,14 +2771,6 @@
    "last": "2026-12-12"
   },
   {
-   "who": "유진투자증권 ETF/파생 강송철",
-   "recent30": 1,
-   "times": 1,
-   "media": "석스 브리프",
-   "grade": "C",
-   "last": "2026-12-16"
-  },
-  {
    "who": "이그전",
    "recent30": 1,
    "times": 1,
@@ -2137,6 +2785,14 @@
    "media": "석스 브리프",
    "grade": "C",
    "last": "2026-12-15"
+  },
+  {
+   "who": "이위크",
+   "recent30": 1,
+   "times": 1,
+   "media": "석스 브리프",
+   "grade": "C",
+   "last": "2026-12-24"
   },
   {
    "who": "이지스스트레티지 리서치",
@@ -2155,12 +2811,20 @@
    "last": "2026-12-12"
   },
   {
-   "who": "인베즈",
+   "who": "익스플레인엑스",
    "recent30": 1,
    "times": 1,
    "media": "석스 브리프",
    "grade": "C",
-   "last": "2026-12-22"
+   "last": "2026-12-24"
+  },
+  {
+   "who": "인베스트레이드",
+   "recent30": 1,
+   "times": 1,
+   "media": "석스 브리프",
+   "grade": "C",
+   "last": "2026-12-23"
   },
   {
    "who": "전자신문",
@@ -2169,14 +2833,6 @@
    "media": "석스 브리프",
    "grade": "C",
    "last": "2026-12-08"
-  },
-  {
-   "who": "제로헤지",
-   "recent30": 1,
-   "times": 1,
-   "media": "석스 브리프",
-   "grade": "C",
-   "last": "2026-12-22"
   },
   {
    "who": "조선일보",
@@ -2195,12 +2851,44 @@
    "last": "2026-12-10"
   },
   {
+   "who": "칩 디스패치",
+   "recent30": 1,
+   "times": 1,
+   "media": "석스 브리프",
+   "grade": "C",
+   "last": "2026-12-25"
+  },
+  {
    "who": "칼시 금리 시장",
    "recent30": 1,
    "times": 1,
    "media": "석스 브리프",
    "grade": "B",
    "last": "2026-12-08"
+  },
+  {
+   "who": "칼카인",
+   "recent30": 1,
+   "times": 1,
+   "media": "석스 브리프",
+   "grade": "C",
+   "last": "2026-12-23"
+  },
+  {
+   "who": "캔자스주 노동부",
+   "recent30": 1,
+   "times": 1,
+   "media": "석스 브리프",
+   "grade": "A",
+   "last": "2026-12-23"
+  },
+  {
+   "who": "컨퍼런스보드",
+   "recent30": 1,
+   "times": 1,
+   "media": "석스 브리프",
+   "grade": "A",
+   "last": "2026-12-23"
   },
   {
    "who": "코리아중앙데일리",
@@ -2217,6 +2905,14 @@
    "media": "석코노미",
    "grade": "",
    "last": "2026-12-12"
+  },
+  {
+   "who": "크립토브리핑",
+   "recent30": 1,
+   "times": 1,
+   "media": "석스 브리프",
+   "grade": "C",
+   "last": "2026-12-25"
   },
   {
    "who": "키움 반도체",
@@ -2243,12 +2939,12 @@
    "last": "2026-12-09"
   },
   {
-   "who": "키움증권 미국주식 톡톡",
+   "who": "키움증권 리서치센터 박유악",
    "recent30": 1,
    "times": 1,
    "media": "석스 브리프",
    "grade": "C",
-   "last": "2026-12-16"
+   "last": "2026-12-24"
   },
   {
    "who": "테크타임스",
@@ -2259,12 +2955,36 @@
    "last": "2026-12-22"
   },
   {
-   "who": "트레이딩이코노믹스",
+   "who": "투자의 빅 픽처",
    "recent30": 1,
    "times": 1,
    "media": "석스 브리프",
    "grade": "C",
-   "last": "2026-12-19"
+   "last": "2026-12-24"
+  },
+  {
+   "who": "트랜스포트 토픽스",
+   "recent30": 1,
+   "times": 1,
+   "media": "석스 브리프",
+   "grade": "B",
+   "last": "2026-12-23"
+  },
+  {
+   "who": "트렌드포스 AI 서버 전망",
+   "recent30": 1,
+   "times": 1,
+   "media": "석스 브리프",
+   "grade": "C",
+   "last": "2026-12-24"
+  },
+  {
+   "who": "트렌드포스 보고서",
+   "recent30": 1,
+   "times": 1,
+   "media": "석스 브리프",
+   "grade": "B",
+   "last": "2026-12-24"
   },
   {
    "who": "파이낸셜뉴스",
@@ -2273,6 +2993,22 @@
    "media": "석스 브리프",
    "grade": "C",
    "last": "2026-12-12"
+  },
+  {
+   "who": "팔로알토네트웍스 2027회계연도 1분기 실적 발표",
+   "recent30": 1,
+   "times": 1,
+   "media": "석스 브리프",
+   "grade": "A",
+   "last": "2026-12-25"
+  },
+  {
+   "who": "포커스타이완",
+   "recent30": 1,
+   "times": 1,
+   "media": "석스 브리프",
+   "grade": "B",
+   "last": "2026-12-24"
   },
   {
    "who": "폭스뉴스",
@@ -2289,6 +3025,14 @@
    "media": "석스 브리프",
    "grade": "C",
    "last": "2026-12-10"
+  },
+  {
+   "who": "핀허브",
+   "recent30": 1,
+   "times": 1,
+   "media": "석스 브리프",
+   "grade": "B",
+   "last": "2026-12-24"
   },
   {
    "who": "하나 글로벌 바텀업",
@@ -2323,12 +3067,12 @@
    "last": "2026-12-15"
   },
   {
-   "who": "하나증권 해외주식분석",
+   "who": "하나증권 이영주",
    "recent30": 1,
    "times": 1,
    "media": "석스 브리프",
    "grade": "C",
-   "last": "2026-12-18"
+   "last": "2026-12-24"
   },
   {
    "who": "하나증권 해외채권 허성우",
@@ -2337,6 +3081,14 @@
    "media": "석스 브리프",
    "grade": "C",
    "last": "2026-12-11"
+  },
+  {
+   "who": "하이와이어",
+   "recent30": 1,
+   "times": 1,
+   "media": "석스 브리프",
+   "grade": "C",
+   "last": "2026-12-25"
   },
   {
    "who": "한국투자증권",
@@ -2355,20 +3107,28 @@
    "last": "2026-12-11"
   },
   {
-   "who": "한국투자증권 이민근",
+   "who": "한투 테크팀",
    "recent30": 1,
    "times": 1,
    "media": "석스 브리프",
    "grade": "C",
-   "last": "2026-12-19"
+   "last": "2026-12-24"
   },
   {
-   "who": "한화투자증권 임혜윤",
+   "who": "한투증권 테크팀",
    "recent30": 1,
    "times": 1,
    "media": "석스 브리프",
    "grade": "C",
-   "last": "2026-12-15"
+   "last": "2026-12-25"
+  },
+  {
+   "who": "헬리오스 일정표",
+   "recent30": 1,
+   "times": 1,
+   "media": "석스 브리프",
+   "grade": "C",
+   "last": "2026-12-23"
   },
   {
    "who": "홍명수인사이트 구독자",

@@ -192,6 +192,53 @@ def cfm(errs):
     return day, rows, n
 
 
+CXMT_MAIN = {16: '金百达 刃灯条16G DDR5 6000Hz', 24: '金百达 星刃无灯24G DDR5 6000Hz'}   # 브리프 Desk 칸 설명과 같은 짝
+
+
+def _main_pairs(pairs):
+    """용량마다 대표 짝 하나 — 정해 둔 줄(CXMT_MAIN)이 있으면 그것, 없으면 이름순 첫 짝."""
+    main = {}
+    for p in pairs:
+        if p['key'] == CXMT_MAIN.get(p['cap']):
+            main[p['cap']] = p
+    for p in pairs:
+        main.setdefault(p['cap'], p)
+    return main
+
+
+SEED = os.path.join(os.path.dirname(OUT), 'mem_cn_seed.json')   # 12/23 되살린 이력(커밋 d954e5600, 12/21 20:32 수집)
+
+
+def splice_hist(hist):
+    """새로 계산한 이력의 첫날보다 앞선 날을 지난 공개 파일·씨앗 파일에서 이어 붙인다(바구니 구성이 바뀌어 이력이 짧아져도 그림이 끊기지 않게).
+    지수·값 계열은 겹치는 첫날 값의 비율로 맞추고, 할인폭(cxmt_*)은 그대로."""
+    olds = []
+    for f in (OUT, SEED):
+        try:
+            olds.append(json.load(open(f, encoding='utf-8')).get('hist') or {})
+        except (OSError, ValueError):
+            pass
+    for k, new in hist.items():
+        for old in olds:
+            o = old.get(k) or []
+            if not new or not o or o[0][0] >= new[0][0]:
+                continue
+            od = dict((d, v) for d, v in o)
+            d0 = new[0][0]
+            if k.startswith('cxmt_'):
+                r = 1.0
+            else:   # 겹치는 날 값(없으면 그 앞 마지막 날 값 — 사이는 그대로였다고 봄)
+                b = od.get(d0) or ([v for d, v in o if d < d0] or [None])[-1]
+                if not b:
+                    continue
+                r = new[0][1] / b
+            dp = 2 if k.startswith('cxmt_') else (0 if k.endswith('_px') else 3)
+            pre = [[d, round(v * r, dp) if dp else round(v * r)] for d, v in o if d < d0]
+            new[:0] = pre
+        hist[k] = new[-60:]
+    return hist
+
+
 def run(errs):
     try:
         day, upd, items = fetch_lists()
@@ -210,10 +257,20 @@ def run(errs):
     pairs = chip_pairs(items)
     want = set(i for v in members.values() for i in v) | {p[k] for p in pairs for k in ('cxmt_id', 'hynix_id')}
     filled = 0
-    for i in sorted(want - set(px)):       # 처음 보는 품목만 한 번 — 최근 30 보고일 기록
+    # 12/23 고침: 예전엔 px에 아예 없는 품목만 30일 기록을 받았다. 그런데 px는 목록의 모든 품목 오늘 값을 쌓으므로,
+    # 바구니 밖에 있다 늦게 바구니에 들어온 품목은 기록이 며칠뿐 → '절반 넘는 날' 조건에 걸려 DDR4 16GB 이력이 하루로 줄었다(12/22).
+    # 이제 바구니·짝 품목 가운데 기록이 20일 미만이고 아직 채운 적 없는 것도 한 번 받는다(filled.json에 적어 되풀이 안 함).
+    fp = os.path.join(st, 'filled.json')
+    try:
+        done = set(json.load(open(fp, encoding='utf-8')))
+    except (OSError, ValueError):
+        done = set()
+    need = sorted(i for i in want if i not in px or (len(px[i]) < 20 and i not in done))
+    for i in need:       # 최근 30 보고일 기록
         try:
             h = (feed.get(f'{API}?action=item&id={i}').get('data') or {}).get('history') or []
-            px[i] = {r['d']: r['p'] for r in h if r.get('p')}
+            px[i] = {**{r['d']: r['p'] for r in h if r.get('p')}, **px.get(i, {})}
+            done.add(i)
             filled += 1
         except Exception as e:  # noqa: BLE001
             errs.append(f'mem_cn item {i}: {e}'[:120])
@@ -221,6 +278,7 @@ def run(errs):
         if x.get('price'):
             px.setdefault(x['id'], {})[day] = x['price']
     json.dump(px, open(pp, 'w', encoding='utf-8'), ensure_ascii=False, separators=(',', ':'))
+    json.dump(sorted(done), open(fp, 'w', encoding='utf-8'))
 
     dates = sorted({d for v in px.values() for d in v})
     kn = feed.now().isoformat(timespec='seconds')
@@ -248,7 +306,10 @@ def run(errs):
         n += ledger.put_series(sid, [{'date': d, 'value': v, 'known_at': kn} for d, v in idx])
         ledger.register(sid, src='diannaobaojia', unit='지수(첫날=100)', freq='일', axis=['semi'], history='2026-11-21~(첫날 30일 메움)',
                         note=f'중국 도매 채널 참고가(위안·세전) {name} 바구니 같은 비중 사슬 지수 — 공개 core/series/mem_cn.json')
+    main = _main_pairs(pairs)
     for p in pairs:
+        p['main'] = main.get(p['cap']) is p
+    for p in [q for q in pairs if q['main']]:
         sid = f"mem_cn:cxmt_disc_{p['cap']}g"
         n += ledger.put_series(sid, [{'date': day, 'value': p['disc'], 'known_at': kn}])
         ledger.register(sid, src='diannaobaojia', unit='%', freq='일', axis=['semi'], history='2026-12-20~',
@@ -257,7 +318,7 @@ def run(errs):
             d0 = _back(dates, day, k)
             c0, h0 = px.get(p['cxmt_id'], {}).get(d0), px.get(p['hynix_id'], {}).get(d0)
             p[f'disc{k}'] = round((h0 - c0) / h0 * 100, 2) if (c0 and h0) else None
-    for p in pairs:   # CXMT 할인폭 날짜별(두 품목 값이 모두 있는 날)
+    for p in [q for q in pairs if q['main']]:   # CXMT 할인폭 날짜별(두 품목 값이 모두 있는 날) — 용량마다 대표 한 짝만(12/23: 16GB 짝이 셋으로 늘며 마지막 짝이 이력을 덮었다)
         c, h = px.get(p['cxmt_id'], {}), px.get(p['hynix_id'], {})
         hist[f"cxmt_{p['cap']}g"] = [[d, round((h[d] - c[d]) / h[d] * 100, 2)] for d in dates if d <= day and c.get(d) and h.get(d)][-60:]
     breadth = {}
@@ -273,6 +334,7 @@ def run(errs):
                             note=f'중국 도매 채널 {cat} 전날보다 {k} 줄 수')
     movers = sorted([x for x in items if x.get('pct') and abs(x['pct']) < 60], key=lambda x: x['pct'])
     pick = lambda L: [{'cat': x['cat'], 'name': x['name'], 'price': x['price'], 'prev': x['prev'], 'pct': x['pct']} for x in L]  # noqa: E731
+    hist = splice_hist(hist)
     cday, crows, cn = cfm(errs)
     out = {'about': '중국 메모리 도매(채널) 시세 — 电脑报价网(diannaobaojia.com) 채널 참고가(위안·세전·소매가 아님, 하루 한 번) + CFM 闪存市场 주간 채널가(달러). '
                     '바구니는 같은 품목 같은 비중. core/data/feed_mem_cn.py (12/20 석스님)',

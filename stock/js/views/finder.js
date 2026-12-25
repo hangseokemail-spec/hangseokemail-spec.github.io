@@ -17,14 +17,14 @@ export function initFinder(container) {
   if (pre) { try { Object.assign(opt, JSON.parse(pre)); } catch { /* 무시 */ } sessionStorage.removeItem('ss.finderPrefill'); }
   render(opt);
   window.addEventListener('finder:prefill', (e) => { Object.assign(opt, e.detail); render(opt); go(opt); });
-  if (pre) go(opt);
+  if (pre || matchMedia('(min-width:1000px)').matches) go(opt); // 넓은 화면은 열자마자 지난 목표(처음엔 연 10%·낙폭 20%)로 찾아 결과까지 채운다(12/23)
 }
 
 function render(opt) {
   root.innerHTML = `
     <div class="finder-head">
       <h1 class="ask-title">목표를 정하면, 맞는 투자 <em>규칙</em>을 찾아 드려요</h1>
-      <p class="cap">종목을 찍어 주는 게 아니라 “무엇을 어떤 기준으로 고르고, 언제 바꾸고, 언제 피할지” 규칙을 수백 개 시험해서 과거에 목표를 지킨 규칙을 보여 줘요.</p>
+      <p class="cap">종목을 추천하는 대신 “무엇을 어떤 기준으로 고르고, 언제 바꾸고, 언제 피할지” 규칙 수백 개를 시험해 과거에 목표를 충족한 규칙을 보여 줘요.</p>
     </div>
     <form class="surface finder-form" id="fForm">
       <label class="ff"><span class="lb">목표 연수익률</span><span class="ff-big"><input class="input num" id="fTarget" inputmode="decimal" value="${opt.targetCagr}"><b>%</b></span><input type="range" min="3" max="25" step="0.5" value="${opt.targetCagr}" id="fTargetR" aria-label="목표 연수익률"></label>
@@ -39,12 +39,12 @@ function render(opt) {
   sync('#fTarget', '#fTargetR'); sync('#fTargetR', '#fTarget'); sync('#fMdd', '#fMddR'); sync('#fMddR', '#fMdd');
   $$('.seg button', root).forEach((b) => { b.onclick = () => { $$('button', b.parentElement).forEach((x) => x.setAttribute('aria-pressed', String(x === b))); }; });
   $('#fTurn', root).addEventListener('input', (e) => { $('#fTurnSub', root).textContent = turnHint(+e.target.value || 0); });
-  $('#fTurnHelp', root).onclick = (e) => { e.preventDefault(); toast('연 회전율 = 1년 동안 사고판 금액 ÷ 평가액(한쪽 기준). 100%면 1년에 포트폴리오 전체를 한 번 갈아 끼우는 정도예요. 낮을수록 손댈 일·거래비용·세금이 적어요.'); };
+  $('#fTurnHelp', root).onclick = (e) => { e.preventDefault(); toast('연 회전율 = 1년 동안 사고판 금액 ÷ 평가액(한쪽 기준). 100%면 1년에 포트폴리오 전체를 한 번 바꾸는 정도예요. 낮을수록 매매할 일·거래비용·세금이 적어요.'); };
   $('#fForm', root).onsubmit = (e) => { e.preventDefault(); go(readOpt()); };
   $$('[data-ex]', root).forEach((b) => { b.onclick = () => { const [t, m] = b.dataset.ex.split(','); $('#fTarget', root).value = t; $('#fTargetR', root).value = t; $('#fMdd', root).value = m; $('#fMddR', root).value = m; go(readOpt()); }; });
 }
 function emptyHtml() {
-  return `<div class="surface empty finder-empty"><p>목표를 넣고 <b>규칙 찾기</b>를 누르세요. 휴대폰에서도 몇 초면 끝나요.</p>
+  return `<div class="surface empty finder-empty"><p>목표를 입력하고 <b>규칙 찾기</b>를 누르세요. 휴대폰에서도 몇 초면 끝나요.</p>
     <div class="chips" style="justify-content:center">${[['8', '15', '안정형: 연 8% · 낙폭 15% 이내'], ['12', '25', '균형형: 연 12% · 낙폭 25% 이내'], ['18', '35', '공격형: 연 18% · 낙폭 35% 이내']].map(([t, m, l]) => `<button class="chip" type="button" data-ex="${t},${m}">${l}</button>`).join('')}</div></div>`;
 }
 function readOpt() {
@@ -52,9 +52,9 @@ function readOpt() {
   const p = (id) => $(`${id} button[aria-pressed="true"]`, root)?.dataset.v;
   return { targetCagr: v('#fTarget') || 10, maxMdd: Math.abs(v('#fMdd')) || 20, maxTurnover: Math.max(0, v('#fTurn')) || 0, years: +p('#fYears') || 15, market: p('#fMkt') || 'US', allowLev: $('#fLev', root).checked };
 }
-function turnHint(v) {
+export function turnHint(v) {
   if (!v) return '비우면 제한 없음 · 100% = 1년에 전체를 한 번 바꾸는 정도';
-  return v >= 150 ? '매달 바꾸는 규칙까지' : v >= 80 ? '1년에 전체를 한 번 바꾸는 정도까지' : v >= 35 ? '분기~반기에 조금씩 바꾸는 규칙까지' : '거의 손대지 않는 규칙만';
+  return v >= 150 ? '매달 바꾸는 규칙까지' : v >= 80 ? '1년에 전체를 한 번 바꾸는 정도까지' : v >= 35 ? '분기~반기에 조금씩 바꾸는 규칙까지' : '거의 매매하지 않는 규칙만';
 }
 const goalText = (opt) => `연 ${opt.targetCagr}% 이상 · 낙폭 −${opt.maxMdd}% 이내${+opt.maxTurnover ? ` · 연 회전율 ${opt.maxTurnover}% 이하` : ''}`;
 
@@ -82,24 +82,24 @@ function renderResult() {
   R.innerHTML = `
     <div class="finder-verdict ${met ? 'ok' : 'miss'}">
       <div class="fv-n">${all.length}<small>개 규칙 시험</small></div>
-      <div><b>${met ? `목표(${goalText(opt)})를 지킨 규칙 ${met}개를 찾았어요.` : `목표(${goalText(opt)})를 모두 지킨 규칙은 없었어요. 가장 가까운 규칙을 보여 드려요.`}</b>
+      <div><b>${met ? `목표(${goalText(opt)})를 충족한 규칙 ${met}개를 찾았어요.` : `목표(${goalText(opt)})를 모두 충족한 규칙은 없었어요. 가장 가까운 규칙을 보여 드려요.`}</b>
       <p class="cap">${fmtYm(yms[1])} ~ ${fmtYm(yms[yms.length - 1])}(${yrs}년), ${last.base === 'USD' ? '달러' : '원화'} 기준, 거래비용 0.1%, 월말 판단. 아래 점 하나가 규칙 하나예요.</p></div>
     </div>
     ${met ? '' : relaxChips(opt)}
     <div class="surface finder-chart-box">
       <div class="row" style="justify-content:space-between"><div class="section-title" style="margin:0">수익률과 낙폭 지도</div><div class="fc-legend"><span><i class="ok"></i>목표 안</span><span><i class="no"></i>목표 밖</span><span><i class="rec"></i>추천</span></div></div>
       <div class="chart" id="fScatter" style="height:${isMobile() ? 320 : 380}px" role="img" aria-label="규칙별 연수익률과 최대 낙폭"></div>
-      <p class="cap">오른쪽 위(덜 빠지고 더 번)로 갈수록 좋아요. 색칠한 칸이 목표 영역이에요. 점을 누르면 그 규칙이 아래에 나와요. 속 빈 점은 그래프 밖 값이에요.</p>
+      <p class="cap">오른쪽 위(낙폭이 작고 수익이 큰 쪽)로 갈수록 좋아요. 색칠한 칸이 목표 영역이에요. 점을 누르면 그 규칙이 아래에 나와요. 속 빈 점은 그래프 밖 값이에요.</p>
     </div>
     <div id="fPicked"></div>
     <div class="section-title" style="margin-top:20px">${met ? '추천 규칙' : '목표에 가장 가까운 규칙'} <span class="cap">계열이 겹치지 않게 골랐어요</span></div>
     <div class="rec-list">${recs.map((c, i) => recCard(c, i, halfY)).join('')}</div>
-    <details class="more" style="margin-top:16px"><summary>${met ? `목표를 지킨 규칙 ${met}개 모두 보기` : '전체 순위 보기'}</summary>${allTable(met ? qualified : all.slice(0, 40))}</details>
+    <details class="more" style="margin-top:16px"><summary>${met ? `목표를 충족한 규칙 ${met}개 모두 보기` : '전체 순위 보기'}</summary>${allTable(met ? qualified : all.slice(0, 40))}</details>
     <div class="honest"><b>읽기 전에</b><ul>
-      <li>과거 ${yrs}년에 잘 맞은 규칙을 수백 개 중에서 골랐기 때문에 운이 섞여 있어요. <b>앞 ${halfY}년과 뒤 ${halfY}년 성적이 둘 다 괜찮은 규칙</b>(✓ 앞·뒤 모두 목표)일수록 덜 우연이에요.</li>
+      <li>과거 ${yrs}년에 잘 맞은 규칙을 수백 개 중에서 골랐기 때문에 운이 섞여 있어요. <b>앞 ${halfY}년과 뒤 ${halfY}년 성적이 둘 다 괜찮은 규칙</b>(✓ 앞·뒤 모두 목표 충족)일수록 우연일 가능성이 낮아요.</li>
       <li>순위 규칙은 지금 DB에 있는 종목 안에서만 고르므로 과거에 사라진 종목이 빠져 실제보다 좋게 나올 수 있어요(생존 편향).</li>
       <li>팩터 규칙(가치·복합·매출 가중)은 분기 실적이 있어야 해서 미국은 2010년, 국내는 2016년 무렵부터 시험할 수 있어요. 시험 기간이 그보다 길면 후보에서 빠져요.${last.fundMissing?.length ? ' 국내 실적 자료는 아직 받는 중이라 이번에는 국내 팩터 규칙을 시험하지 못했어요.' : ''}</li>
-      <li>여기 수치는 월 단위 빠른 계산이에요. <b>이 규칙으로 백테스트</b>를 누르면 일별 정밀 계산을 해서 조금 다를 수 있어요.</li>
+      <li>여기 수치는 월 단위로 빠르게 계산한 값이에요. <b>이 규칙으로 백테스트</b>를 누르면 일별로 정밀하게 계산해서 결과가 조금 다를 수 있어요.</li>
     </ul></div>`;
   drawScatter();
   $$('[data-relax]', R).forEach((b) => { b.onclick = () => { const [k, v] = b.dataset.relax.split(':'); const o = { ...last.opt, [k]: +v }; render(o); go(o); }; });
@@ -125,17 +125,17 @@ function spark(values, w = 120, h = 34) {
   return `<svg class="spark" viewBox="0 0 ${w} ${h}" width="${w}" height="${h}" aria-hidden="true"><polyline points="${pts}" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg>`;
 }
 /** 그대로 따라 할 수 있는 행동 규칙 + 과거에 몇 번 사고팔았나 + 지금 상태 */
-function ruleBlock(c, halfY) {
+export function ruleBlock(c, halfY) {
   const r = candRule(c);
   const yrs = Math.round(((c.values?.length || 1) - 1) / 12) || halfY * 2;
   const stat = c.timing && c.nOut != null && c.timing.signal !== 'each'
-    ? `<p class="rc-stat">지난 ${yrs}년 동안 ${c.nOut ? `피신 <b>${c.nOut}번</b>, 피신해 있던 기간 합계 <b>${c.outMonths}개월</b>` : '한 번도 피신하지 않았어요'}${c.nowIn != null ? ` · <span class="rc-now ${c.nowIn ? 'in' : 'out'}">${fmtYm(c.nowYm)} 말 기준 ${c.nowIn ? '투자하는 때' : '피신해 있을 때'}</span>` : ''}</p>` : '';
+    ? `<p class="rc-stat">지난 ${yrs}년 동안 ${c.nOut ? `대피 <b>${c.nOut}번</b>, 대피해 있던 기간 합계 <b>${c.outMonths}개월</b>` : '한 번도 대피하지 않았어요'}${c.nowIn != null ? ` · <span class="rc-now ${c.nowIn ? 'in' : 'out'}">${fmtYm(c.nowYm)} 말 기준 ${c.nowIn ? '투자하는 때' : '대피해 있을 때'}</span>` : ''}</p>` : '';
   return `<p class="rc-rule">${esc(r.title)}</p>
     <ol class="rc-steps">${r.steps.map((x) => `<li><b>${esc(x.k)}</b><span>${x.fx ? `${formulaHtml(x.fx, esc)}${esc(x.after)}` : esc(x.t)}${x.doc ? metricDocHtml(x.doc, esc) : ''}</span></li>`).join('')}</ol>${stat}`;
 }
 function recCard(c, i, halfY) {
   return `<article class="rec-card${c.ok ? ' ok' : ''}">
-    <div class="rc-top"><span class="rc-n">${i + 1}</span><span class="rc-fam">${esc(c.fam)}${c.mk === 'KR' ? ' · 국내' : ''}</span>${c.consistent ? '<span class="status-pill good" title="앞·뒤 절반 기간 모두 목표의 60% 이상, 낙폭도 한도의 1.25배 안">✓ 앞·뒤 모두 목표</span>' : '<span class="status-pill caution" title="한쪽 절반에서만 좋았어요">기간 편차 큼</span>'}</div>
+    <div class="rc-top"><span class="rc-n">${i + 1}</span><span class="rc-fam">${esc(c.fam)}${c.mk === 'KR' ? ' · 국내' : ''}</span>${c.consistent ? '<span class="status-pill good" title="앞·뒤 절반 기간 모두 목표의 60% 이상, 낙폭도 한도의 1.25배 안">✓ 앞·뒤 모두 목표 충족</span>' : '<span class="status-pill caution" title="한쪽 절반에서만 좋았어요">기간별 차이 큼</span>'}</div>
     ${ruleBlock(c, halfY)}
     <div class="rc-nums">
       <div><span class="lb">연수익률</span><b class="${dirClass(c.m.cagr)}">${fmtPct(c.m.cagr)}</b></div>
@@ -187,7 +187,7 @@ function drawScatter() {
       animationDuration: 300, textStyle: { fontFamily: css('--font'), color: css('--text-2') },
       grid: { left: 8, right: 16, top: 16, bottom: 28, containLabel: true },
       tooltip: { trigger: 'item', confine: true, backgroundColor: css('--bg-surface'), borderColor: css('--border'), textStyle: { color: css('--text-1'), fontSize: 12 }, extraCssText: 'max-width:280px;white-space:normal;', formatter: (p) => { const v = p.data.real || p.value; return `<b>연 ${v[1].toFixed(1)}% · 낙폭 ${v[0].toFixed(1)}%</b>${p.data.real ? ' <span style="opacity:.7">(그래프 밖)</span>' : ''}<br>${esc(p.data.name)}`; } },
-      xAxis: { type: 'value', min: xmin, max: 0, name: '최대 낙폭(%) →  덜 빠짐', nameLocation: 'middle', nameGap: 26, nameTextStyle: { color: css('--text-3'), fontSize: 12 }, axisLabel: { color: css('--text-3'), formatter: (v) => `${v}%` }, splitLine: { lineStyle: { color: css('--border') } } },
+      xAxis: { type: 'value', min: xmin, max: 0, name: '최대 낙폭(%) →  낙폭 작음', nameLocation: 'middle', nameGap: 26, nameTextStyle: { color: css('--text-3'), fontSize: 12 }, axisLabel: { color: css('--text-3'), formatter: (v) => `${v}%` }, splitLine: { lineStyle: { color: css('--border') } } },
       yAxis: { type: 'value', min: ymin, max: ymax, name: '연수익률', nameTextStyle: { color: css('--text-3'), fontSize: 12 }, axisLabel: { color: css('--text-3'), formatter: (v) => `${v}%` }, splitLine: { lineStyle: { color: css('--border') } } },
       series: [
         { type: 'scatter', name: '목표 밖', data: all.filter((x) => !x.ok && !recIds.has(x.id)).map(pt).map(clamp), symbolSize: 7, itemStyle: { color: css('--dot-muted') },

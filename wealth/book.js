@@ -26,10 +26,10 @@ const maMD = (d) => { const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(String(d || ''))
 const maOld = (d) => { const t = Date.parse(`${String(d || '').slice(0, 10)}T00:00:00+09:00`); if (!t) return true; const age = (Date.now() - t) / 864e5; return age > 6 || age < -1; };
 export function maPhrase(n, r, now = true) {
   if (!r || r.missing) return `${n}일선(시세 없음)`;
-  if ((r.warn || []).includes('unchecked')) return `${n}일선(기준일 확인 못 함 — 숫자 안 보임)`;
+  if ((r.warn || []).includes('unchecked')) return `${n}일선(기준일 확인 못 함 — 숫자 표시 안 함)`;
   if (r.fresh === false || (now && maOld(r.asof))) return `${n}일선(종가 갱신 전 — 기준 ${r.asof})`;
   const m = (r.ma || {})[String(n)];
-  if (!m) return `${n}일선(계산 불가 — 거래일 모자람)`;
+  if (!m) return `${n}일선(계산 불가 — 거래일 부족)`;
   const cur = r.cur || 'USD', gap = (r.warn || []).includes('gap') ? ' · 이상값 의심' : '';
   return `${n}일선(${maMoney(m.level, cur)}, ${maMD(r.asof)} 종가보다 ${maSign(m.diff)}${maMoney(Math.abs(m.diff), cur)} · ${maSign(m.pct)}${Math.abs(m.pct).toFixed(1)}%${gap})`;
 }
@@ -41,9 +41,14 @@ export function maNote(text, t) {
   const r = maRec(k) || { missing: true };
   return s.replace(MA_RE, (all, n, off) => (MA_OTHER.test(s.slice(Math.max(0, off - 14), off)) ? all : maPhrase(n, r)));
 }
+let early = null;
+const askBook = () => fetch('/api/wealth/book', { cache: 'no-store' });
+/* 로그인을 되살리는 동안 장부를 미리 받아 둠(12/25 첫 숫자를 앞당김). 30초 안에 처음 한 번만 쓰고, 그 사이 무엇이든 저장하면 버린다 */
+export function warmBook() { early = { at: Date.now(), r: askBook() }; early.r.catch(() => {}); return early.r.then((r) => (r.ok ? r.clone().json() : null)).then((j) => j?.book || null).catch(() => null); }
 export async function getBook() {
   try {
-    const r = await fetch('/api/wealth/book', { cache: 'no-store' });
+    const e = early; early = null;
+    const r = await (e && Date.now() - e.at < 3e4 ? e.r.catch(askBook) : askBook());
     if (!r.ok) { BOOK.on = false; BOOK.err = r.status === 401 ? '잠금' : `서버 ${r.status}`; return null; }
     const j = await r.json();
     BOOK.on = true; BOOK.data = j.book || null; BOOK.at = Date.now(); BOOK.err = null;
@@ -51,6 +56,7 @@ export async function getBook() {
   } catch (e) { BOOK.on = false; BOOK.err = '서버에 닿지 못함'; return null; }
 }
 export async function postBook(body) {
+  early = null;
   const r = await fetch('/api/wealth/book', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) });
   let j = {}; try { j = await r.json(); } catch { /* 빈 응답 */ }
   if (!r.ok || !j.ok) throw Object.assign(new Error(j.error || `서버 ${r.status}`), { status: r.status });
@@ -107,7 +113,7 @@ export function topLines(b, sc) {
   return `${nj ? `<p class="newj"><span class="pill new">새 판단 ${nj}건</span> <span class="sub">아래 판단 카드·계좌에서 보세요</span></p>` : ''}<section class="three" aria-label="오늘 요약">
     <div><span class="k">지금 할 일</span><b>${esc(doTxt || (j ? '할 일 없음' : '판단 대기 중'))}</b>${!doTxt && j?.headline ? `<span class="sub"> — ${esc(j.headline)}</span>` : ''}</div>
     <div><span class="k">다음 결정일</span><b>${next ? esc(typeof next === 'string' ? next : `${next.d || next.date || ''} ${next.what || ''}`) : '정해진 날 없음'}</b></div>
-    <div><span class="k">성적표</span><b>${esc(sb?.line || (sb?.n != null ? `판단 ${sb.n}건 채점${sb.hit != null ? ` · 맞음 ${pct(sb.hit, 0)}` : ''}` : '채점 전 — 판단이 쌓이면 1·3개월 뒤 코드가 채점'))}</b>${sb?.n != null && sb.n < 30 ? '<span class="sub"> (30건 전 — 참고)</span>' : ''}</div>
+    <div><span class="k">성적표</span><b>${esc(sb?.line || (sb?.n != null ? `판단 ${sb.n}건 채점${sb.hit != null ? ` · 맞음 ${pct(sb.hit, 0)}` : ''}` : '아직 결과 없음 — 1·3개월 뒤부터 나와요'))}</b>${sb?.n != null && sb.n < 30 ? '<span class="sub"> (30건 미만 — 참고)</span>' : ''}</div>
   </section>`;
 }
 
@@ -132,6 +138,12 @@ function altHtml(alts, i) {
     ${bt && (bt.mdd != null || bt.alt_mdd != null) ? `<table class="mini"><thead><tr><th></th><th class="r">MDD</th><th class="r">CAGR</th></tr></thead><tbody>${row('지금', bt.mdd, bt.cagr)}${row('대안', bt.alt_mdd, bt.alt_cagr)}${row('위기 구간', bt.crisis, bt.alt_crisis)}</tbody></table>` : ''}
     <div class="row">${q ? `<button type="button" class="btn small gold" data-btw="${esc(q)}" data-btn="${esc(a.direction || a.name || '대안')}">백테스트로 보기 ›</button>` : ''}${arr(a.in || a.add).slice(0, 2).map((t) => { const k = typeof t === 'string' ? t.split(/[\s(]/)[0] : t.key || t.ticker; return k ? `<a class="btn small" href="/chart/view.html#${encodeURIComponent(k)}" target="_blank" rel="noopener">${esc(k)} 차트</a>` : ''; }).join('')}</div></div>`;
 }
+/* 12/23 석스님 "아스트라가 뭘 반대하면 그 근거도 같이 알려줘" — 의견이 갈린 곳: 누가·무엇을·근거·채택하지 않은 이유(JUDGE.md 5-1절). 판단 파일의 split이 먼저, 없으면 첫 화면 정리(screen.split)의 같은 판단 것 */
+export function splitsOf(latest, S = BOOK.data?.screen) {
+  if (!latest) return [];
+  return Array.isArray(latest.split) ? latest.split : arr(S?.split).filter((x) => x.jid && x.jid === latest.id);
+}
+export const splitHtml = (L) => arr(L).map((x) => `<li class="sp"><p class="sp-h"><b>${esc(x.on)}</b><span>결정: ${esc(x.ours)}</span></p><p class="sp-w"><b>${esc(x.who)}</b> ${esc(x.say)}${x.blind ? '<small>계좌를 모르고 종목만 본 의견</small>' : ''}</p><dl><div><dt>반대한 근거</dt><dd>${esc(x.why)}</dd></div><div><dt>채택하지 않은 이유</dt><dd>${esc(x.not_taken)}</dd></div></dl></li>`).join('');
 function councilHtml(c) {
   const a = arr(c); if (!a.length) return '';
   return `<details class="council"><summary>위원별 의견 ${a.length}명</summary>${a.map((m) => `<div class="member"><div class="spread"><b>${esc(m.lens || m.member || m.name || '위원')}</b><span class="pill ${vCls(m.conclusion || m.verdict)}">${esc(m.conclusion || m.verdict || '')}${m.prob != null ? ` · ${esc(m.prob)}%` : ''}</span></div>
@@ -146,7 +158,12 @@ function condTxt(c) {
 }
 const fired = (t) => /발동|fired/.test(t.state || t.status || '');
 /* 이번에 울린 뒤에 누른 '봤음'만 — 지난 울림의 봤음이 새 울림의 띠와 단추를 숨기지 않게(서버 wbase.acked와 같게) */
+/* '봤음'은 트리거 이름이 아니라 이번 울림에 — 옛 화면에서 눌러도 그 뒤에 새로 울린 할 일이 사라지지 않게 */
+const ackKey = (t) => (t.fire_id ? `${t.fire_id}:${t.id}` : t.id);
+/* 울린 카드의 할 일 — 지나쳤거나 되돌아왔으면 휴대폰과 같은 그 단계의 말 */
+const doTxt = (t) => (!fired(t) ? t.action : t.fired_say || (/^(past|back)$/.test(t.stage || '') && t.say_now) || t.action);
 export function ackedNow(t, acks) {
+  if (acks?.[ackKey(t)]) return true;
   const at = acks?.[t.id], since = t.fired_ts || t.fired_at;
   if (!at) return false;
   const a = Date.parse(at), s = Date.parse(since);
@@ -155,12 +172,12 @@ export function ackedNow(t, acks) {
 function trigHtml(trigs, acks) {
   const T = arr(trigs); if (!T.length) return '';
   const hot = T.filter((t) => fired(t) && !ackedNow(t, acks)), wait = T.filter((t) => !fired(t));
-  const one = (t) => `${esc(txt(t.target || t.ticker || ''))}${t.cond || t.condition ? ` — ${esc(maNote(condTxt(t.cond || t.condition), t.target || t.ticker))}` : ''}${t.action ? ` → <b>${esc(txt(t.action))}</b>` : ''}`;
-  return `${hot.map((t) => `<div class="fire" role="alert"><b>트리거 발동</b> ${one(t)}${t.now ? `<br><span>지금: ${esc(txt(t.now))}</span>` : ''}${t.if_not || t.risk ? `<br><span>안 하면: ${esc(txt(t.if_not || t.risk))}</span>` : ''}<br><button type="button" class="btn small" data-ack="${esc(t.id)}">봤음</button></div>`).join('')}
+  const one = (t) => `${esc(txt(t.target || t.ticker || ''))}${t.cond || t.condition ? ` — ${esc(maNote(condTxt(t.cond || t.condition), t.target || t.ticker))}` : ''}${doTxt(t) ? ` → <b>${esc(txt(doTxt(t)))}</b>` : ''}`;
+  return `${hot.map((t) => `<div class="fire" role="alert"><b>트리거 발동</b> ${one(t)}${t.now ? `<br><span>지금: ${esc(txt(t.now))}</span>` : ''}${t.if_not || t.risk ? `<br><span>안 하면: ${esc(txt(t.if_not || t.risk))}</span>` : ''}<br><button type="button" class="btn small" data-ack="${esc(ackKey(t))}">확인</button></div>`).join('')}
     ${wait.length ? `<details class="trig"><summary>걸어 둔 트리거 ${wait.length}개 — 이 구간에 오면 이렇게</summary><ul class="list">${wait.map((t) => `<li>${one(t)}${t.until || t.expires ? ` <span class="cap">~${esc(t.until || t.expires)}</span>` : ''}${t.why || t.basis ? `<br><span class="sub">${esc(txt(t.why || t.basis))}</span>` : ''}</li>`).join('')}</ul></details>` : ''}`;
 }
 /* 장부 판단 칸 이름 맞추기(12/10 — 판단 쪽이 쓴 칸: stocks[].me·fund·senti·beta_qqq·hold_vote{probs,avg,result}, alternatives[].dir·when·beta, risk·council 객체) */
-const RISKK = { beta_now: '포트 베타', mix: '구성', overlap: '겹침', fx: '환율', crisis: '위기 낙폭', roles: '계좌 역할', level: '수준', why: '까닭' };
+const RISKK = { beta_now: '포트 베타', mix: '구성', overlap: '겹침', fx: '환율', crisis: '위기 낙폭', roles: '계좌 역할', level: '수준', why: '이유' };
 function riskTxt(r) {
   if (!r || typeof r !== 'object') return r;
   return Object.entries(r).map(([k, v]) => `${RISKK[k] || k}: ${v && typeof v === 'object' ? Object.entries(v).map(([a, b]) => `${a} ${b}${typeof b === 'number' && k === 'mix' ? '%' : ''}`).join(', ') : v}`).join(' / ');
@@ -185,7 +202,7 @@ function normJ(j0) {
 export function judgeCard(entry, { fpNow = '', nameOf = (k) => k, title = '판단', triggers = [], acks = {} } = {}) {
   const j = normJ(entry?.latest);
   const tg = trigHtml(triggers, acks);
-  if (!j) return `<section class="card judge"><h2>${esc(title)}</h2>${tg}<p class="sub">아직 장부 판단이 없어요. 보유가 바뀌면 서버가 판단 요청을 올리고, 판단이 나오면 여기에 떠요.</p></section>`;
+  if (!j) return `<section class="card judge"><h2>${esc(title)}</h2>${tg}<p class="sub">아직 판단이 없어요. 보유가 바뀌면 새 판단이 여기에 떠요.</p></section>`;
   const waiting = fpNow && j.fp && j.fp !== fpNow;
   const alts = arr(j.alternatives);
   const stocks = arr(j.stocks);
@@ -205,14 +222,15 @@ export function judgeCard(entry, { fpNow = '', nameOf = (k) => k, title = '판�
     </div>
     ${j.risk || j.macro ? `<div class="grid half">${j.risk ? `<div><h3>위험</h3><p class="sub">${esc(txt(j.risk))}</p></div>` : ''}${j.macro ? `<div><h3>매크로</h3><p class="sub">${esc(txt(j.macro))}</p></div>` : ''}</div>` : ''}
     ${stocks.length ? `<h3>종목마다</h3><div class="stks">${stocks.map((s) => stockHtml(s, nameOf)).join('')}</div>` : ''}
-    ${arr(j.model_ports).length ? `<h3>협의체 추천 포트(백지 — 석스님 포트와 상관없이)</h3><div class="stks">${arr(j.model_ports).map((m) => { const b = m.backtest || {}; const w = arr(m.holdings).map((h) => `${h.ticker}:${h.weight}`).join(','); return `<details class="stk"><summary><b>${esc(m.direction)}</b> <span class="sub">3년 MDD ${esc(b['3y']?.mdd ?? '–')}% · CAGR ${esc(b['3y']?.cagr ?? '–')}% · 2022 ${esc(b['2022_mdd'] ?? '–')}% · 베타 ${esc(b.beta ?? '–')}</span></summary><p class="sub">${esc(m.note || '')}</p><table class="rt zebra"><tbody>${arr(m.holdings).map((h) => `<tr><td><b>${esc(h.ticker)}</b></td><td class="r num">${esc(h.weight)}%</td><td class="sub">${esc(h.why || '')}</td></tr>`).join('')}</tbody></table><button type="button" class="btn small" data-btw="${esc(w)}" data-btn="${esc(m.direction)}">백테스트로 보기</button></details>`; }).join('')}</div>${j.benchmarks ? `<p class="cap">비교 3년 MDD·CAGR — ${Object.entries(j.benchmarks).map(([k, v]) => `${esc(k)} ${esc(v['3y']?.mdd ?? '–')}%·${esc(v['3y']?.cagr ?? '–')}%`).join(' · ')} (오늘 고른 종목으로 과거를 돌린 값이라 수익은 부풀려짐 — 낙폭 비교용)</p>` : ''}` : ''}
+    ${arr(j.model_ports).length ? `<h3>협의체 추천 포트(백지 상태 — 석스님 포트와 상관없이)</h3><div class="stks">${arr(j.model_ports).map((m) => { const b = m.backtest || {}; const w = arr(m.holdings).map((h) => `${h.ticker}:${h.weight}`).join(','); return `<details class="stk"><summary><b>${esc(m.direction)}</b> <span class="sub">3년 MDD ${esc(b['3y']?.mdd ?? '–')}% · CAGR ${esc(b['3y']?.cagr ?? '–')}% · 2022 ${esc(b['2022_mdd'] ?? '–')}% · 베타 ${esc(b.beta ?? '–')}</span></summary><p class="sub">${esc(m.note || '')}</p><table class="rt zebra"><tbody>${arr(m.holdings).map((h) => `<tr><td><b>${esc(h.ticker)}</b></td><td class="r num">${esc(h.weight)}%</td><td class="sub">${esc(h.why || '')}</td></tr>`).join('')}</tbody></table><button type="button" class="btn small" data-btw="${esc(w)}" data-btn="${esc(m.direction)}">백테스트로 보기</button></details>`; }).join('')}</div>${j.benchmarks ? `<p class="cap">비교 3년 MDD·CAGR — ${Object.entries(j.benchmarks).map(([k, v]) => `${esc(k)} ${esc(v['3y']?.mdd ?? '–')}%·${esc(v['3y']?.cagr ?? '–')}%`).join(' · ')} (오늘 고른 종목으로 과거 시세에 대입한 값이라 수익은 실제보다 크게 나옴 — 낙폭 비교용)</p>` : ''}` : ''}
     ${alts.length ? `<h3>대안 방향</h3><div class="alttabs" role="tablist">${alts.map((a, i) => `<button type="button" role="tab" class="chip" data-alt="${i}" aria-selected="${i === 0}">${esc(a.direction || a.name || `대안 ${i + 1}`)}</button>`).join('')}</div><div class="altbox">${altHtml(alts, 0)}</div>` : ''}
+    ${splitsOf(j).length ? `<h3>의견이 갈린 곳</h3><ul class="sps">${splitHtml(splitsOf(j))}</ul>` : ''}
     ${councilHtml(j.council)}
     ${arr(entry.history).length ? `<details class="hist dim"><summary>이전 판단 ${entry.history.length}개(${esc(fmtFull(entry.history[0].at).slice(0, 10))}부터)</summary><ul class="list">${entry.history.map((h) => `<li>이전 판단(<b class="num">${esc(fmtFull(h.at))}</b>) <span class="pill ${vCls(h.verdict)}">${esc(h.verdict || '')}</span> ${esc(h.headline || '')}</li>`).join('')}</ul></details>` : ''}
-    <p class="cap">투자 권유가 아니라 장부 자료로 낸 점검이에요. 결정은 석스님 몫.</p></section>`;
+    <p class="cap">투자 권유가 아니라 장부 자료로 낸 점검이에요. 결정은 석스님이 하시면 돼요.</p></section>`;
 }
 export function bindJudgeCard(box, entry, onBacktest, onAck = null) {
-  if (onAck) $$('[data-ack]', box).forEach((b) => b.onclick = async () => { b.disabled = true; try { await fetch('/api/wealth/ack', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ id: b.dataset.ack }) }).then((r) => { if (!r.ok) throw new Error('적지 못했어요'); }); await postBook({ op: 'ack', id: b.dataset.ack, what: 'trigger' }); /* 다시 알림 멈춤(push/ack.json)이 된 뒤에만 장부에 — 앞이 실패했는데 단추가 사라지지 않게 */ b.closest('.fire')?.remove(); onAck(); } catch (e) { b.disabled = false; b.textContent = `다시(${e.message})`; } });
+  if (onAck) $$('[data-ack]', box).forEach((b) => b.onclick = async () => { b.disabled = true; try { await fetch('/api/wealth/ack', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ id: b.dataset.ack }) }).then((r) => { if (!r.ok) throw new Error('기록하지 못했어요'); }); await postBook({ op: 'ack', id: b.dataset.ack, what: 'trigger' }); /* 다시 알림 멈춤(push/ack.json)이 된 뒤에만 장부에 — 앞이 실패했는데 단추가 사라지지 않게 */ b.closest('.fire')?.remove(); onAck(); } catch (e) { b.disabled = false; b.textContent = `다시(${e.message})`; } });
   const alts = arr(entry?.latest?.alternatives);
   $$('[data-alt]', box).forEach((b) => b.onclick = () => { $$('[data-alt]', box).forEach((x) => x.setAttribute('aria-selected', x === b)); $('.altbox', box).innerHTML = altHtml(alts, +b.dataset.alt); bindBt(); });
   const bindBt = () => $$('[data-btw]', box).forEach((b) => b.onclick = () => onBacktest(Object.fromEntries(b.dataset.btw.split(',').map((x) => x.split(':')).map(([k, v]) => [k, +v])), b.dataset.btn));
@@ -269,7 +287,7 @@ async function runOne(name, assets, period, from = null) {
 }
 const nameK = (k) => assetInfo(k)?.n || k;
 function btResult() {
-  if (!BT.runs.length) return '<p class="sub">위에서 고르고 ‘돌리기’를 누르면 이 창 안에서 바로 계산해요.</p>';
+  if (!BT.runs.length) return '<p class="sub">위에서 고르고 ‘계산하기’를 누르면 이 창 안에서 바로 계산해요.</p>';
   const R = BT.runs, f = (x) => (x == null || !isFinite(x) ? '–' : pct(x));
   const aligned = (() => { const n = Math.min(...R.map((r) => r.level.length)); return R.map((r) => ({ ...r, level: r.level.slice(-n).map((v, i, a) => v / a[0]), dd: r.dd.slice(-n), labels: r.labels.slice(-n) })); })();
   const years = [...new Set(R.flatMap((r) => r.m.years.map((y) => y.year)))].sort((a, b) => b - a).slice(0, 12);
@@ -290,7 +308,7 @@ function btResult() {
 /* mine = [{key,w}] 지금 포트, extra = {name, weights{키:%}} 판단 카드 대안에서 넘어온 것 */
 export function renderBacktestIn(main, { scopes, current, mineOf, extra, toast }) {
   if (extra) BT.pendingAlt = extra;
-  main.innerHTML = `<div><h1>백테스트</h1><p class="sub">지금 비중(또는 판단 카드의 대안)을 과거 시세로 돌려 가장 깊은 낙폭(MDD)과 수익을 봐요. 이 창 안에서 계산해요.</p></div>
+  main.innerHTML = `<div><h1>백테스트</h1><p class="sub">지금 비중(또는 판단 카드의 대안)을 과거 시세에 대입해 최대 낙폭(MDD)과 수익을 확인해요. 이 창 안에서 계산해요.</p></div>
     <section class="card" style="margin-top:12px">
       <div class="row" role="group" aria-label="어느 포트">${scopes.map((s) => `<button type="button" class="chip" data-bs="${esc(s.id)}" aria-pressed="${s.id === current}">${esc(s.name)}</button>`).join('')}</div>
       <div class="row" role="group" aria-label="기간" style="margin-top:8px">${PERIODS.map(([k, t]) => `<button type="button" class="chip" data-bp="${k}" aria-pressed="${BT.period === k}">${t}</button>`).join('')}</div>
@@ -317,11 +335,11 @@ export function renderBacktestIn(main, { scopes, current, mineOf, extra, toast }
       const st = BT.runs.map((r) => r.labels[0]).sort().at(-1);
       if (BT.runs.length > 1 && BT.runs.some((r) => r.labels[0] !== st)) { const f2 = st.replace('.', '-'); BT.runs = (await Promise.allSettled(BT.runs.map((r) => runOne(r.name, r.assets, BT.period, f2)))).filter((x) => x.status === 'fulfilled').map((x) => x.value); }
       const dropAll = [...new Set([...(mine.skipped || []), ...sets.flatMap((x) => x.drop)])];
-      BT.info = [late && (!want || late.st > want) ? `기간은 가장 늦게 상장한 ${nameK(late.k)}에 맞춰 ${st || ymStr(late.st)}부터` : '', dropAll.length ? `상장 1년 안·비상장이라 뺀 것: ${dropAll.join(' · ')}` : ''].filter(Boolean).join(' · ');
+      BT.info = [late && (!want || late.st > want) ? `기간은 가장 늦게 상장한 ${nameK(late.k)}에 맞춰 ${st || ymStr(late.st)}부터` : '', dropAll.length ? `상장 1년 미만·비상장이라 뺀 것: ${dropAll.join(' · ')}` : ''].filter(Boolean).join(' · ');
       const bad = out.filter((x) => x.status === 'rejected');
       if (bad.length) toast(`계산 못 한 대안 ${bad.length}개 — ${bad[0].reason?.message || ''}`);
       if ($('#btOut')) $('#btOut').innerHTML = btResult();
-    } catch (e) { toast(`백테스트를 못 했어요 — ${e.message}`); }
+    } catch (e) { toast(`백테스트를 하지 못했어요 — ${e.message}`); }
     finally { clearInterval(tick); BT.busy = false; if (step.isConnected) step.textContent = `${((performance.now() - t0) / 1000).toFixed(1)}초`; }
   };
   $('#btRun').onclick = run;
@@ -337,18 +355,18 @@ export async function pushState() {
   try { const r = await navigator.serviceWorker.getRegistration('/wealth/'); const s = r && await r.pushManager.getSubscription(); return s ? 'on' : 'off'; } catch { return 'off'; }
 }
 export async function enablePush() {
-  if (!standalone()) return { ok: false, msg: '홈 화면에 추가하면 알림을 받을 수 있어요 — 아이폰·아이패드는 사파리 공유 단추 → ‘홈 화면에 추가’, 그다음 거기서 연 앱에서 켜 주세요.' };
-  if (!('serviceWorker' in navigator) || !('PushManager' in window)) return { ok: false, msg: '이 브라우저는 웹 알림을 못 받아요.' };
+  if (!standalone()) return { ok: false, msg: '홈 화면에 추가하면 알림을 받을 수 있어요 — 아이폰·아이패드는 사파리 공유 버튼 → ‘홈 화면에 추가’, 그다음 거기서 연 앱에서 켜 주세요.' };
+  if (!('serviceWorker' in navigator) || !('PushManager' in window)) return { ok: false, msg: '이 브라우저는 웹 알림을 받지 못해요.' };
   const perm = await Notification.requestPermission();
   if (perm !== 'granted') return { ok: false, msg: '알림 허용이 꺼져 있어요 — 기기 설정에서 켜 주세요.' };
   const reg = await navigator.serviceWorker.register('/wealth/sw.js', { scope: '/wealth/' });
   await navigator.serviceWorker.ready;
   let key = null;
   try { const r = await fetch('/api/wealth/push/key', { cache: 'no-store' }); if (r.ok) key = (await r.json()).key; } catch { /* 없음 */ }
-  if (!key) return { ok: false, msg: '알림 서버가 아직 준비 중이에요(짝 작업) — 준비되면 이 단추가 바로 켜요.' };
+  if (!key) return { ok: false, msg: '알림 서버가 아직 준비 중이에요(짝 작업) — 준비되면 이 버튼으로 바로 켤 수 있어요.' };
   const sub = await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: b64u(key) });
   const r = await fetch('/api/wealth/push/subscribe', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(sub) });
-  return r.ok ? { ok: true, msg: '알림을 켰어요' } : { ok: false, msg: `알림 등록을 못 했어요(서버 ${r.status})` };
+  return r.ok ? { ok: true, msg: '알림을 켰어요' } : { ok: false, msg: `알림을 등록하지 못했어요(서버 ${r.status})` };
 }
 export function alertsHtml(alerts) {
   const a = arr(alerts);
@@ -371,7 +389,7 @@ export function askHtml(list) {
   const took = (q) => { const a = new Date(q.at), b = new Date(q.answered_at); return isNaN(a) || isNaN(b) ? '' : ` · ${Math.max(1, Math.round((b - a) / 6e4))}분 걸림`; };
   return `<div class="chat" id="chat">${L.length ? L.map((q) => `<div class="bub me"><p>${esc(q.q)}</p><span class="cap">${esc(fmtFull(q.at))}</span></div>
     <div class="bub ai">${q.answer ? `${answerHtml(q.answer)}<span class="cap">${esc(fmtFull(q.answered_at || ''))}${took(q)}${q.answer.by ? ` · ${esc(q.answer.by)}` : ''}</span>`
-      : `<p class="sub">협의체가 보는 중 — 보통 20분 안(사실 질문은 5분 안)</p>${q.partial ? `<p class="cap">중간 답</p>${answerHtml(q.partial)}` : ''}`}</div>`).join('') : '<p class="sub">살까 말까 고민될 때 여기 적어 주세요. 사실 질문은 한 명이 짧게, 살까·팔까는 협의체(Claude 둘 + 제미나이)가 깊게 답해요.</p>'}</div>
+      : `<p class="sub">협의체가 검토 중 — 보통 20분 안(사실 질문은 5분 안)</p>${q.partial ? `<p class="cap">중간 답</p>${answerHtml(q.partial)}` : ''}`}</div>`).join('') : '<p class="sub">살까 말까 고민될 때 여기 적어 주세요. 사실 질문은 한 명이 짧게, 살까·팔까는 협의체(Claude 둘 + 제미나이)가 깊게 답해요.</p>'}</div>
     <form class="askf" id="askF"><textarea name="t" rows="3" maxlength="2000" placeholder="예: 지금 이 종목 더 사도 될까?" aria-label="질문"></textarea><button class="btn gold" type="submit">묻기</button></form>`;
 }
 export async function sendAsk(text) {

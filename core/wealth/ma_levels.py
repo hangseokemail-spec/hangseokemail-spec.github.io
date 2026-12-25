@@ -112,7 +112,7 @@ def phrase(n, rec):
     if not rec.get('fresh', True):
         return f'{n}일선(종가 갱신 전 — 기준 {rec.get("asof")})'
     if not m:
-        return f'{n}일선(계산 불가 — 거래일 모자람)'
+        return f'{n}일선(계산 불가 — 거래일 부족)'
     cur = rec.get('cur') or 'USD'
     p = m['pct']
     ps = f'{"+" if p > 0 else "−" if p < 0 else "±"}{abs(p):.1f}%'

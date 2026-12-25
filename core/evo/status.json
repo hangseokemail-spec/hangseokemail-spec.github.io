@@ -1,0 +1,2495 @@
+{
+ "rules": "evo/3",
+ "made": "2026-12-25T15:06:34+09:00",
+ "apps": {
+  "brief": {
+   "name": "석스 브리프",
+   "what": "소식 고르기와 순서",
+   "today": "이미 적음",
+   "asof": "2026-12-25",
+   "logged": 4,
+   "graded": 0,
+   "generation": 1,
+   "alive": 17,
+   "dead": 0,
+   "memory": 1.0,
+   "priced": 0.78,
+   "answer": "지금 방법 그대로",
+   "ready": [],
+   "rows": [
+    {
+     "id": "now",
+     "w": {
+      "now": 1.0
+     },
+     "gen": 1,
+     "same": 1.0,
+     "days": 0,
+     "score": null
+    },
+    {
+     "id": "now+mem",
+     "w": {
+      "now": 0.7,
+      "mem": 0.3
+     },
+     "gen": 1,
+     "same": 0.88,
+     "days": 0,
+     "score": null,
+     "versus": {
+      "days": 0,
+      "blocks": 0,
+      "diff": null,
+      "every": null,
+      "by": [],
+      "last": null,
+      "sure": false,
+      "need": 6,
+      "better": false
+     }
+    },
+    {
+     "id": "mem",
+     "w": {
+      "mem": 1.0
+     },
+     "gen": 1,
+     "same": 0.75,
+     "days": 0,
+     "score": null,
+     "versus": {
+      "days": 0,
+      "blocks": 0,
+      "diff": null,
+      "every": null,
+      "by": [],
+      "last": null,
+      "sure": false,
+      "need": 6,
+      "better": false
+     }
+    },
+    {
+     "id": "score",
+     "w": {
+      "score": 1.0
+     },
+     "gen": 1,
+     "same": 0.45,
+     "days": 0,
+     "score": null,
+     "versus": {
+      "days": 0,
+      "blocks": 0,
+      "diff": null,
+      "every": null,
+      "by": [],
+      "last": null,
+      "sure": false,
+      "need": 6,
+      "better": false
+     }
+    },
+    {
+     "id": "lead",
+     "w": {
+      "lead": 1.0
+     },
+     "gen": 1,
+     "same": 0.5,
+     "days": 0,
+     "score": null,
+     "versus": {
+      "days": 0,
+      "blocks": 0,
+      "diff": null,
+      "every": null,
+      "by": [],
+      "last": null,
+      "sure": false,
+      "need": 6,
+      "better": false
+     }
+    },
+    {
+     "id": "quiet",
+     "w": {
+      "quiet": 1.0
+     },
+     "gen": 1,
+     "same": 0.16,
+     "days": 0,
+     "score": null,
+     "versus": {
+      "days": 0,
+      "blocks": 0,
+      "diff": null,
+      "every": null,
+      "by": [],
+      "last": null,
+      "sure": false,
+      "need": 6,
+      "better": false
+     }
+    },
+    {
+     "id": "fresh",
+     "w": {
+      "fresh": 1.0
+     },
+     "gen": 1,
+     "same": 0.04,
+     "days": 0,
+     "score": null,
+     "versus": {
+      "days": 0,
+      "blocks": 0,
+      "diff": null,
+      "every": null,
+      "by": [],
+      "last": null,
+      "sure": false,
+      "need": 6,
+      "better": false
+     }
+    },
+    {
+     "id": "source",
+     "w": {
+      "source": 1.0
+     },
+     "gen": 1,
+     "same": 0.24,
+     "days": 0,
+     "score": null,
+     "versus": {
+      "days": 0,
+      "blocks": 0,
+      "diff": null,
+      "every": null,
+      "by": [],
+      "last": null,
+      "sure": false,
+      "need": 6,
+      "better": false
+     }
+    },
+    {
+     "id": "logic",
+     "w": {
+      "logic": 1.0
+     },
+     "gen": 1,
+     "same": 0.26,
+     "days": 0,
+     "score": null,
+     "versus": {
+      "days": 0,
+      "blocks": 0,
+      "diff": null,
+      "every": null,
+      "by": [],
+      "last": null,
+      "sure": false,
+      "need": 6,
+      "better": false
+     }
+    },
+    {
+     "id": "many",
+     "w": {
+      "many": 1.0
+     },
+     "gen": 1,
+     "same": 0.2,
+     "days": 0,
+     "score": null,
+     "versus": {
+      "days": 0,
+      "blocks": 0,
+      "diff": null,
+      "every": null,
+      "by": [],
+      "last": null,
+      "sure": false,
+      "need": 6,
+      "better": false
+     }
+    },
+    {
+     "id": "all",
+     "w": {
+      "now": 1.0,
+      "mem": 1.0,
+      "score": 1.0,
+      "lead": 1.0,
+      "quiet": 1.0,
+      "fresh": 1.0,
+      "source": 1.0,
+      "logic": 1.0,
+      "many": 1.0
+     },
+     "gen": 1,
+     "same": 0.62,
+     "days": 0,
+     "score": null,
+     "versus": {
+      "days": 0,
+      "blocks": 0,
+      "diff": null,
+      "every": null,
+      "by": [],
+      "last": null,
+      "sure": false,
+      "need": 6,
+      "better": false
+     }
+    },
+    {
+     "id": "x_2391b3",
+     "w": {
+      "x_2391b3": 1.0
+     },
+     "gen": 1,
+     "same": 0.0,
+     "days": 0,
+     "score": null,
+     "versus": {
+      "days": 0,
+      "blocks": 0,
+      "diff": null,
+      "every": null,
+      "by": [],
+      "last": null,
+      "sure": false,
+      "need": 4,
+      "better": false
+     }
+    },
+    {
+     "id": "now+x_2391b3",
+     "w": {
+      "now": 0.7,
+      "x_2391b3": 0.3
+     },
+     "gen": 1,
+     "same": 0.81,
+     "days": 0,
+     "score": null,
+     "versus": {
+      "days": 0,
+      "blocks": 0,
+      "diff": null,
+      "every": null,
+      "by": [],
+      "last": null,
+      "sure": false,
+      "need": 4,
+      "better": false
+     }
+    },
+    {
+     "id": "x_eec742",
+     "w": {
+      "x_eec742": 1.0
+     },
+     "gen": 1,
+     "same": 0.14,
+     "days": 0,
+     "score": null,
+     "versus": {
+      "days": 0,
+      "blocks": 0,
+      "diff": null,
+      "every": null,
+      "by": [],
+      "last": null,
+      "sure": false,
+      "need": 4,
+      "better": false
+     }
+    },
+    {
+     "id": "now+x_eec742",
+     "w": {
+      "now": 0.7,
+      "x_eec742": 0.3
+     },
+     "gen": 1,
+     "same": 0.88,
+     "days": 0,
+     "score": null,
+     "versus": {
+      "days": 0,
+      "blocks": 0,
+      "diff": null,
+      "every": null,
+      "by": [],
+      "last": null,
+      "sure": false,
+      "need": 4,
+      "better": false
+     }
+    },
+    {
+     "id": "x_36b408",
+     "w": {
+      "x_36b408": 1.0
+     },
+     "gen": 1,
+     "same": 0.0,
+     "days": 0,
+     "score": null,
+     "versus": {
+      "days": 0,
+      "blocks": 0,
+      "diff": null,
+      "every": null,
+      "by": [],
+      "last": null,
+      "sure": false,
+      "need": 4,
+      "better": false
+     }
+    },
+    {
+     "id": "now+x_36b408",
+     "w": {
+      "now": 0.7,
+      "x_36b408": 0.3
+     },
+     "gen": 1,
+     "same": 0.84,
+     "days": 0,
+     "score": null,
+     "versus": {
+      "days": 0,
+      "blocks": 0,
+      "diff": null,
+      "every": null,
+      "by": [],
+      "last": null,
+      "sure": false,
+      "need": 4,
+      "better": false
+     }
+    }
+   ]
+  },
+  "seokonomy": {
+   "name": "석코노미",
+   "what": "다음 대장 업종",
+   "today": "이미 적음",
+   "asof": "2026-12-18",
+   "logged": 1,
+   "graded": 0,
+   "generation": 1,
+   "alive": 9,
+   "dead": 0,
+   "memory": 1.0,
+   "priced": 1.0,
+   "answer": "지금 방법 그대로",
+   "ready": [],
+   "rows": [
+    {
+     "id": "now",
+     "w": {
+      "now": 1.0
+     },
+     "gen": 1,
+     "same": 1.0,
+     "days": 0,
+     "score": null
+    },
+    {
+     "id": "now+mem",
+     "w": {
+      "now": 0.7,
+      "mem": 0.3
+     },
+     "gen": 1,
+     "same": 0.67,
+     "days": 0,
+     "score": null,
+     "versus": {
+      "days": 0,
+      "blocks": 0,
+      "diff": null,
+      "every": null,
+      "by": [],
+      "last": null,
+      "sure": false,
+      "need": 4,
+      "better": false
+     }
+    },
+    {
+     "id": "mem",
+     "w": {
+      "mem": 1.0
+     },
+     "gen": 1,
+     "same": 0.33,
+     "days": 0,
+     "score": null,
+     "versus": {
+      "days": 0,
+      "blocks": 0,
+      "diff": null,
+      "every": null,
+      "by": [],
+      "last": null,
+      "sure": false,
+      "need": 4,
+      "better": false
+     }
+    },
+    {
+     "id": "price",
+     "w": {
+      "price": 1.0
+     },
+     "gen": 1,
+     "same": 0.33,
+     "days": 0,
+     "score": null,
+     "versus": {
+      "days": 0,
+      "blocks": 0,
+      "diff": null,
+      "every": null,
+      "by": [],
+      "last": null,
+      "sure": false,
+      "need": 4,
+      "better": false
+     }
+    },
+    {
+     "id": "earn",
+     "w": {
+      "earn": 1.0
+     },
+     "gen": 1,
+     "same": 0.13,
+     "days": 0,
+     "score": null,
+     "versus": {
+      "days": 0,
+      "blocks": 0,
+      "diff": null,
+      "every": null,
+      "by": [],
+      "last": null,
+      "sure": false,
+      "need": 4,
+      "better": false
+     }
+    },
+    {
+     "id": "spread",
+     "w": {
+      "spread": 1.0
+     },
+     "gen": 1,
+     "same": 0.11,
+     "days": 0,
+     "score": null,
+     "versus": {
+      "days": 0,
+      "blocks": 0,
+      "diff": null,
+      "every": null,
+      "by": [],
+      "last": null,
+      "sure": false,
+      "need": 4,
+      "better": false
+     }
+    },
+    {
+     "id": "early",
+     "w": {
+      "early": 1.0
+     },
+     "gen": 1,
+     "same": 0.05,
+     "days": 0,
+     "score": null,
+     "versus": {
+      "days": 0,
+      "blocks": 0,
+      "diff": null,
+      "every": null,
+      "by": [],
+      "last": null,
+      "sure": false,
+      "need": 4,
+      "better": false
+     }
+    },
+    {
+     "id": "volume",
+     "w": {
+      "volume": 1.0
+     },
+     "gen": 1,
+     "same": 0.33,
+     "days": 0,
+     "score": null,
+     "versus": {
+      "days": 0,
+      "blocks": 0,
+      "diff": null,
+      "every": null,
+      "by": [],
+      "last": null,
+      "sure": false,
+      "need": 4,
+      "better": false
+     }
+    },
+    {
+     "id": "all",
+     "w": {
+      "now": 1.0,
+      "mem": 1.0,
+      "price": 1.0,
+      "earn": 1.0,
+      "spread": 1.0,
+      "early": 1.0,
+      "volume": 1.0
+     },
+     "gen": 1,
+     "same": 0.33,
+     "days": 0,
+     "score": null,
+     "versus": {
+      "days": 0,
+      "blocks": 0,
+      "diff": null,
+      "every": null,
+      "by": [],
+      "last": null,
+      "sure": false,
+      "need": 4,
+      "better": false
+     }
+    }
+   ]
+  },
+  "radar": {
+   "name": "실적 레이더",
+   "what": "발표한 회사의 판정",
+   "today": "이미 적음",
+   "asof": "2026-12-25",
+   "logged": 4,
+   "graded": 0,
+   "generation": 1,
+   "alive": 10,
+   "dead": 0,
+   "memory": 1.0,
+   "priced": 1.0,
+   "answer": "지금 방법 그대로",
+   "ready": [],
+   "rows": [
+    {
+     "id": "now",
+     "w": {
+      "now": 1.0
+     },
+     "gen": 1,
+     "same": 1.0,
+     "days": 0,
+     "score": null
+    },
+    {
+     "id": "now+mem",
+     "w": {
+      "now": 0.7,
+      "mem": 0.3
+     },
+     "gen": 1,
+     "same": 0.9,
+     "days": 0,
+     "score": null,
+     "versus": {
+      "days": 0,
+      "blocks": 0,
+      "diff": null,
+      "every": null,
+      "by": [],
+      "last": null,
+      "sure": false,
+      "need": 4,
+      "better": false
+     }
+    },
+    {
+     "id": "mem",
+     "w": {
+      "mem": 1.0
+     },
+     "gen": 1,
+     "same": 0.6,
+     "days": 0,
+     "score": null,
+     "versus": {
+      "days": 0,
+      "blocks": 0,
+      "diff": null,
+      "every": null,
+      "by": [],
+      "last": null,
+      "sure": false,
+      "need": 4,
+      "better": false
+     }
+    },
+    {
+     "id": "promise",
+     "w": {
+      "promise": 1.0
+     },
+     "gen": 1,
+     "same": 0.45,
+     "days": 0,
+     "score": null,
+     "versus": {
+      "days": 0,
+      "blocks": 0,
+      "diff": null,
+      "every": null,
+      "by": [],
+      "last": null,
+      "sure": false,
+      "need": 4,
+      "better": false
+     }
+    },
+    {
+     "id": "change",
+     "w": {
+      "change": 1.0
+     },
+     "gen": 1,
+     "same": 0.65,
+     "days": 0,
+     "score": null,
+     "versus": {
+      "days": 0,
+      "blocks": 0,
+      "diff": null,
+      "every": null,
+      "by": [],
+      "last": null,
+      "sure": false,
+      "need": 4,
+      "better": false
+     }
+    },
+    {
+     "id": "guide",
+     "w": {
+      "guide": 1.0
+     },
+     "gen": 1,
+     "same": 0.38,
+     "days": 0,
+     "score": null,
+     "versus": {
+      "days": 0,
+      "blocks": 0,
+      "diff": null,
+      "every": null,
+      "by": [],
+      "last": null,
+      "sure": false,
+      "need": 4,
+      "better": false
+     }
+    },
+    {
+     "id": "speed",
+     "w": {
+      "speed": 1.0
+     },
+     "gen": 1,
+     "same": 0.61,
+     "days": 0,
+     "score": null,
+     "versus": {
+      "days": 0,
+      "blocks": 0,
+      "diff": null,
+      "every": null,
+      "by": [],
+      "last": null,
+      "sure": false,
+      "need": 4,
+      "better": false
+     }
+    },
+    {
+     "id": "clean",
+     "w": {
+      "clean": 1.0
+     },
+     "gen": 1,
+     "same": 0.4,
+     "days": 0,
+     "score": null,
+     "versus": {
+      "days": 0,
+      "blocks": 0,
+      "diff": null,
+      "every": null,
+      "by": [],
+      "last": null,
+      "sure": false,
+      "need": 4,
+      "better": false
+     }
+    },
+    {
+     "id": "react",
+     "w": {
+      "react": 1.0
+     },
+     "gen": 1,
+     "same": 0.29,
+     "days": 0,
+     "score": null,
+     "versus": {
+      "days": 0,
+      "blocks": 0,
+      "diff": null,
+      "every": null,
+      "by": [],
+      "last": null,
+      "sure": false,
+      "need": 4,
+      "better": false
+     }
+    },
+    {
+     "id": "all",
+     "w": {
+      "now": 1.0,
+      "mem": 1.0,
+      "promise": 1.0,
+      "change": 1.0,
+      "guide": 1.0,
+      "speed": 1.0,
+      "clean": 1.0,
+      "react": 1.0
+     },
+     "gen": 1,
+     "same": 0.8,
+     "days": 0,
+     "score": null,
+     "versus": {
+      "days": 0,
+      "blocks": 0,
+      "diff": null,
+      "every": null,
+      "by": [],
+      "last": null,
+      "sure": false,
+      "need": 4,
+      "better": false
+     }
+    }
+   ]
+  },
+  "etf": {
+   "name": "액티브 ETF",
+   "what": "여러 운용사가 함께 든 회사의 순서",
+   "today": "이미 적음",
+   "asof": "2026-12-24",
+   "logged": 3,
+   "graded": 0,
+   "generation": 1,
+   "alive": 7,
+   "dead": 0,
+   "memory": 1.0,
+   "priced": 1.0,
+   "answer": "지금 방법 그대로",
+   "ready": [],
+   "rows": [
+    {
+     "id": "now",
+     "w": {
+      "now": 1.0
+     },
+     "gen": 1,
+     "same": 1.0,
+     "days": 0,
+     "score": null
+    },
+    {
+     "id": "now+mem",
+     "w": {
+      "now": 0.7,
+      "mem": 0.3
+     },
+     "gen": 1,
+     "same": 0.71,
+     "days": 0,
+     "score": null,
+     "versus": {
+      "days": 0,
+      "blocks": 0,
+      "diff": null,
+      "every": null,
+      "by": [],
+      "last": null,
+      "sure": false,
+      "need": 6,
+      "better": false
+     }
+    },
+    {
+     "id": "mem",
+     "w": {
+      "mem": 1.0
+     },
+     "gen": 1,
+     "same": 0.5,
+     "days": 0,
+     "score": null,
+     "versus": {
+      "days": 0,
+      "blocks": 0,
+      "diff": null,
+      "every": null,
+      "by": [],
+      "last": null,
+      "sure": false,
+      "need": 6,
+      "better": false
+     }
+    },
+    {
+     "id": "weight",
+     "w": {
+      "weight": 1.0
+     },
+     "gen": 1,
+     "same": 0.63,
+     "days": 0,
+     "score": null,
+     "versus": {
+      "days": 0,
+      "blocks": 0,
+      "diff": null,
+      "every": null,
+      "by": [],
+      "last": null,
+      "sure": false,
+      "need": 6,
+      "better": false
+     }
+    },
+    {
+     "id": "buying",
+     "w": {
+      "buying": 1.0
+     },
+     "gen": 1,
+     "same": 0.33,
+     "days": 0,
+     "score": null,
+     "versus": {
+      "days": 0,
+      "blocks": 0,
+      "diff": null,
+      "every": null,
+      "by": [],
+      "last": null,
+      "sure": false,
+      "need": 6,
+      "better": false
+     }
+    },
+    {
+     "id": "rare",
+     "w": {
+      "rare": 1.0
+     },
+     "gen": 1,
+     "same": 0.0,
+     "days": 0,
+     "score": null,
+     "versus": {
+      "days": 0,
+      "blocks": 0,
+      "diff": null,
+      "every": null,
+      "by": [],
+      "last": null,
+      "sure": false,
+      "need": 6,
+      "better": false
+     }
+    },
+    {
+     "id": "all",
+     "w": {
+      "now": 1.0,
+      "mem": 1.0,
+      "weight": 1.0,
+      "buying": 1.0,
+      "rare": 1.0
+     },
+     "gen": 1,
+     "same": 0.51,
+     "days": 0,
+     "score": null,
+     "versus": {
+      "days": 0,
+      "blocks": 0,
+      "diff": null,
+      "every": null,
+      "by": [],
+      "last": null,
+      "sure": false,
+      "need": 6,
+      "better": false
+     }
+    }
+   ]
+  },
+  "ports": {
+   "name": "추천 포트",
+   "what": "담은 회사의 비중",
+   "today": "이미 적음",
+   "asof": "2026-12-25",
+   "logged": 4,
+   "graded": 0,
+   "generation": 1,
+   "alive": 13,
+   "dead": 0,
+   "memory": 1.0,
+   "priced": 1.0,
+   "answer": "지금 방법 그대로",
+   "ready": [],
+   "rows": [
+    {
+     "id": "now",
+     "w": {
+      "now": 1.0
+     },
+     "gen": 1,
+     "same": 1.0,
+     "days": 0,
+     "score": null
+    },
+    {
+     "id": "now+mem",
+     "w": {
+      "now": 0.7,
+      "mem": 0.3
+     },
+     "gen": 1,
+     "same": 0.89,
+     "days": 0,
+     "score": null,
+     "versus": {
+      "days": 0,
+      "blocks": 0,
+      "diff": null,
+      "every": null,
+      "by": [],
+      "last": null,
+      "sure": false,
+      "need": 4,
+      "better": false
+     }
+    },
+    {
+     "id": "mem",
+     "w": {
+      "mem": 1.0
+     },
+     "gen": 1,
+     "same": 0.78,
+     "days": 0,
+     "score": null,
+     "versus": {
+      "days": 0,
+      "blocks": 0,
+      "diff": null,
+      "every": null,
+      "by": [],
+      "last": null,
+      "sure": false,
+      "need": 4,
+      "better": false
+     }
+    },
+    {
+     "id": "flow",
+     "w": {
+      "flow": 1.0
+     },
+     "gen": 1,
+     "same": 0.75,
+     "days": 0,
+     "score": null,
+     "versus": {
+      "days": 0,
+      "blocks": 0,
+      "diff": null,
+      "every": null,
+      "by": [],
+      "last": null,
+      "sure": false,
+      "need": 4,
+      "better": false
+     }
+    },
+    {
+     "id": "growth",
+     "w": {
+      "growth": 1.0
+     },
+     "gen": 1,
+     "same": 0.81,
+     "days": 0,
+     "score": null,
+     "versus": {
+      "days": 0,
+      "blocks": 0,
+      "diff": null,
+      "every": null,
+      "by": [],
+      "last": null,
+      "sure": false,
+      "need": 4,
+      "better": false
+     }
+    },
+    {
+     "id": "est",
+     "w": {
+      "est": 1.0
+     },
+     "gen": 1,
+     "same": 0.79,
+     "days": 0,
+     "score": null,
+     "versus": {
+      "days": 0,
+      "blocks": 0,
+      "diff": null,
+      "every": null,
+      "by": [],
+      "last": null,
+      "sure": false,
+      "need": 4,
+      "better": false
+     }
+    },
+    {
+     "id": "val",
+     "w": {
+      "val": 1.0
+     },
+     "gen": 1,
+     "same": 0.82,
+     "days": 0,
+     "score": null,
+     "versus": {
+      "days": 0,
+      "blocks": 0,
+      "diff": null,
+      "every": null,
+      "by": [],
+      "last": null,
+      "sure": false,
+      "need": 4,
+      "better": false
+     }
+    },
+    {
+     "id": "trend",
+     "w": {
+      "trend": 1.0
+     },
+     "gen": 1,
+     "same": 0.75,
+     "days": 0,
+     "score": null,
+     "versus": {
+      "days": 0,
+      "blocks": 0,
+      "diff": null,
+      "every": null,
+      "by": [],
+      "last": null,
+      "sure": false,
+      "need": 4,
+      "better": false
+     }
+    },
+    {
+     "id": "money",
+     "w": {
+      "money": 1.0
+     },
+     "gen": 1,
+     "same": 0.76,
+     "days": 0,
+     "score": null,
+     "versus": {
+      "days": 0,
+      "blocks": 0,
+      "diff": null,
+      "every": null,
+      "by": [],
+      "last": null,
+      "sure": false,
+      "need": 4,
+      "better": false
+     }
+    },
+    {
+     "id": "fit",
+     "w": {
+      "fit": 1.0
+     },
+     "gen": 1,
+     "same": 0.75,
+     "days": 0,
+     "score": null,
+     "versus": {
+      "days": 0,
+      "blocks": 0,
+      "diff": null,
+      "every": null,
+      "by": [],
+      "last": null,
+      "sure": false,
+      "need": 4,
+      "better": false
+     }
+    },
+    {
+     "id": "counter",
+     "w": {
+      "counter": 1.0
+     },
+     "gen": 1,
+     "same": 0.78,
+     "days": 0,
+     "score": null,
+     "versus": {
+      "days": 0,
+      "blocks": 0,
+      "diff": null,
+      "every": null,
+      "by": [],
+      "last": null,
+      "sure": false,
+      "need": 4,
+      "better": false
+     }
+    },
+    {
+     "id": "break",
+     "w": {
+      "break": 1.0
+     },
+     "gen": 1,
+     "same": 0.76,
+     "days": 0,
+     "score": null,
+     "versus": {
+      "days": 0,
+      "blocks": 0,
+      "diff": null,
+      "every": null,
+      "by": [],
+      "last": null,
+      "sure": false,
+      "need": 4,
+      "better": false
+     }
+    },
+    {
+     "id": "all",
+     "w": {
+      "now": 1.0,
+      "mem": 1.0,
+      "flow": 1.0,
+      "growth": 1.0,
+      "est": 1.0,
+      "val": 1.0,
+      "trend": 1.0,
+      "money": 1.0,
+      "fit": 1.0,
+      "counter": 1.0,
+      "break": 1.0
+     },
+     "gen": 1,
+     "same": 0.83,
+     "days": 0,
+     "score": null,
+     "versus": {
+      "days": 0,
+      "blocks": 0,
+      "diff": null,
+      "every": null,
+      "by": [],
+      "last": null,
+      "sure": false,
+      "need": 4,
+      "better": false
+     }
+    }
+   ]
+  },
+  "chart": {
+   "name": "차트",
+   "what": "매수·매도 판정",
+   "today": "이미 적음",
+   "asof": "2026-12-24",
+   "logged": 4,
+   "graded": 0,
+   "generation": 1,
+   "alive": 9,
+   "dead": 0,
+   "memory": 1.0,
+   "priced": 1.0,
+   "answer": "지금 방법 그대로",
+   "ready": [],
+   "rows": [
+    {
+     "id": "now",
+     "w": {
+      "now": 1.0
+     },
+     "gen": 1,
+     "same": 1.0,
+     "days": 0,
+     "score": null
+    },
+    {
+     "id": "now+mem",
+     "w": {
+      "now": 0.7,
+      "mem": 0.3
+     },
+     "gen": 1,
+     "same": 0.75,
+     "days": 0,
+     "score": null,
+     "versus": {
+      "days": 0,
+      "blocks": 0,
+      "diff": null,
+      "every": null,
+      "by": [],
+      "last": null,
+      "sure": false,
+      "need": 6,
+      "better": false
+     }
+    },
+    {
+     "id": "mem",
+     "w": {
+      "mem": 1.0
+     },
+     "gen": 1,
+     "same": 0.39,
+     "days": 0,
+     "score": null,
+     "versus": {
+      "days": 0,
+      "blocks": 0,
+      "diff": null,
+      "every": null,
+      "by": [],
+      "last": null,
+      "sure": false,
+      "need": 6,
+      "better": false
+     }
+    },
+    {
+     "id": "strong",
+     "w": {
+      "strong": 1.0
+     },
+     "gen": 1,
+     "same": 0.24,
+     "days": 0,
+     "score": null,
+     "versus": {
+      "days": 0,
+      "blocks": 0,
+      "diff": null,
+      "every": null,
+      "by": [],
+      "last": null,
+      "sure": false,
+      "need": 6,
+      "better": false
+     }
+    },
+    {
+     "id": "template",
+     "w": {
+      "template": 1.0
+     },
+     "gen": 1,
+     "same": 0.09,
+     "days": 0,
+     "score": null,
+     "versus": {
+      "days": 0,
+      "blocks": 0,
+      "diff": null,
+      "every": null,
+      "by": [],
+      "last": null,
+      "sure": false,
+      "need": 6,
+      "better": false
+     }
+    },
+    {
+     "id": "high",
+     "w": {
+      "high": 1.0
+     },
+     "gen": 1,
+     "same": 0.03,
+     "days": 0,
+     "score": null,
+     "versus": {
+      "days": 0,
+      "blocks": 0,
+      "diff": null,
+      "every": null,
+      "by": [],
+      "last": null,
+      "sure": false,
+      "need": 6,
+      "better": false
+     }
+    },
+    {
+     "id": "dip",
+     "w": {
+      "dip": 1.0
+     },
+     "gen": 1,
+     "same": 0.15,
+     "days": 0,
+     "score": null,
+     "versus": {
+      "days": 0,
+      "blocks": 0,
+      "diff": null,
+      "every": null,
+      "by": [],
+      "last": null,
+      "sure": false,
+      "need": 6,
+      "better": false
+     }
+    },
+    {
+     "id": "far200",
+     "w": {
+      "far200": 1.0
+     },
+     "gen": 1,
+     "same": 0.1,
+     "days": 0,
+     "score": null,
+     "versus": {
+      "days": 0,
+      "blocks": 0,
+      "diff": null,
+      "every": null,
+      "by": [],
+      "last": null,
+      "sure": false,
+      "need": 6,
+      "better": false
+     }
+    },
+    {
+     "id": "all",
+     "w": {
+      "now": 1.0,
+      "mem": 1.0,
+      "strong": 1.0,
+      "template": 1.0,
+      "high": 1.0,
+      "dip": 1.0,
+      "far200": 1.0
+     },
+     "gen": 1,
+     "same": 0.11,
+     "days": 0,
+     "score": null,
+     "versus": {
+      "days": 0,
+      "blocks": 0,
+      "diff": null,
+      "every": null,
+      "by": [],
+      "last": null,
+      "sure": false,
+      "need": 6,
+      "better": false
+     }
+    }
+   ]
+  },
+  "pb": {
+   "name": "석스 콜·펀더멘털 저울",
+   "what": "뇌 기억을 더한 순서",
+   "today": "적음",
+   "asof": "2026-12-24",
+   "logged": 1,
+   "graded": 0,
+   "generation": 1,
+   "alive": 5,
+   "dead": 0,
+   "memory": 1.0,
+   "priced": 1.0,
+   "answer": "지금 방법 그대로",
+   "ready": [],
+   "rows": [
+    {
+     "id": "now",
+     "w": {
+      "now": 1.0
+     },
+     "gen": 1,
+     "same": 1.0,
+     "days": 0,
+     "score": null
+    },
+    {
+     "id": "now+mem",
+     "w": {
+      "now": 0.7,
+      "mem": 0.3
+     },
+     "gen": 1,
+     "same": 1.0,
+     "days": 0,
+     "score": null,
+     "versus": {
+      "days": 0,
+      "blocks": 0,
+      "diff": null,
+      "every": null,
+      "by": [],
+      "last": null,
+      "sure": false,
+      "need": 4,
+      "better": false
+     }
+    },
+    {
+     "id": "fund",
+     "w": {
+      "fund": 1.0
+     },
+     "gen": 1,
+     "same": 0.5,
+     "days": 0,
+     "score": null,
+     "versus": {
+      "days": 0,
+      "blocks": 0,
+      "diff": null,
+      "every": null,
+      "by": [],
+      "last": null,
+      "sure": false,
+      "need": 4,
+      "better": false
+     }
+    },
+    {
+     "id": "mem",
+     "w": {
+      "mem": 1.0
+     },
+     "gen": 1,
+     "same": 0.17,
+     "days": 0,
+     "score": null,
+     "versus": {
+      "days": 0,
+      "blocks": 0,
+      "diff": null,
+      "every": null,
+      "by": [],
+      "last": null,
+      "sure": false,
+      "need": 4,
+      "better": false
+     }
+    },
+    {
+     "id": "all",
+     "w": {
+      "now": 1.0,
+      "fund": 1.0,
+      "mem": 1.0
+     },
+     "gen": 1,
+     "same": 0.7,
+     "days": 0,
+     "score": null,
+     "versus": {
+      "days": 0,
+      "blocks": 0,
+      "diff": null,
+      "every": null,
+      "by": [],
+      "last": null,
+      "sure": false,
+      "need": 4,
+      "better": false
+     }
+    }
+   ]
+  },
+  "stance": {
+   "name": "대세 협의체",
+   "what": "시장 방향",
+   "today": "이미 적음",
+   "asof": "2026-12-24",
+   "logged": 4,
+   "graded": 0,
+   "generation": 1,
+   "alive": 11,
+   "dead": 0,
+   "memory": 1.0,
+   "priced": 1.0,
+   "answer": "지금 방법 그대로",
+   "ready": [],
+   "rows": [
+    {
+     "id": "now",
+     "w": {
+      "now": 1.0
+     },
+     "gen": 1,
+     "same": 1.0,
+     "days": 0,
+     "score": null
+    },
+    {
+     "id": "now+mem",
+     "w": {
+      "now": 0.7,
+      "mem": 0.3
+     },
+     "gen": 1,
+     "same": 0.85,
+     "days": 0,
+     "score": null,
+     "versus": {
+      "days": 0,
+      "blocks": 0,
+      "diff": null,
+      "every": null,
+      "by": [],
+      "last": null,
+      "sure": false,
+      "need": 6,
+      "better": false
+     }
+    },
+    {
+     "id": "gpt",
+     "w": {
+      "gpt": 1.0
+     },
+     "gen": 1,
+     "same": 1.0,
+     "days": 0,
+     "score": null,
+     "versus": {
+      "days": 0,
+      "blocks": 0,
+      "diff": null,
+      "every": null,
+      "by": [],
+      "last": null,
+      "sure": false,
+      "need": 6,
+      "better": false
+     }
+    },
+    {
+     "id": "gemini",
+     "w": {
+      "gemini": 1.0
+     },
+     "gen": 1,
+     "same": 0.5,
+     "days": 0,
+     "score": null,
+     "versus": {
+      "days": 0,
+      "blocks": 0,
+      "diff": null,
+      "every": null,
+      "by": [],
+      "last": null,
+      "sure": false,
+      "need": 6,
+      "better": false
+     }
+    },
+    {
+     "id": "muse",
+     "w": {
+      "muse": 1.0
+     },
+     "gen": 1,
+     "same": null,
+     "days": 0,
+     "score": null,
+     "versus": {
+      "days": 0,
+      "blocks": 0,
+      "diff": null,
+      "every": null,
+      "by": [],
+      "last": null,
+      "sure": false,
+      "need": 6,
+      "better": false
+     }
+    },
+    {
+     "id": "regime",
+     "w": {
+      "regime": 1.0
+     },
+     "gen": 1,
+     "same": 1.0,
+     "days": 0,
+     "score": null,
+     "versus": {
+      "days": 0,
+      "blocks": 0,
+      "diff": null,
+      "every": null,
+      "by": [],
+      "last": null,
+      "sure": false,
+      "need": 6,
+      "better": false
+     }
+    },
+    {
+     "id": "trend",
+     "w": {
+      "trend": 1.0
+     },
+     "gen": 1,
+     "same": 0.5,
+     "days": 0,
+     "score": null,
+     "versus": {
+      "days": 0,
+      "blocks": 0,
+      "diff": null,
+      "every": null,
+      "by": [],
+      "last": null,
+      "sure": false,
+      "need": 6,
+      "better": false
+     }
+    },
+    {
+     "id": "calm",
+     "w": {
+      "calm": 1.0
+     },
+     "gen": 1,
+     "same": 0.58,
+     "days": 0,
+     "score": null,
+     "versus": {
+      "days": 0,
+      "blocks": 0,
+      "diff": null,
+      "every": null,
+      "by": [],
+      "last": null,
+      "sure": false,
+      "need": 6,
+      "better": false
+     }
+    },
+    {
+     "id": "wide",
+     "w": {
+      "wide": 1.0
+     },
+     "gen": 1,
+     "same": 0.96,
+     "days": 0,
+     "score": null,
+     "versus": {
+      "days": 0,
+      "blocks": 0,
+      "diff": null,
+      "every": null,
+      "by": [],
+      "last": null,
+      "sure": false,
+      "need": 6,
+      "better": false
+     }
+    },
+    {
+     "id": "mem",
+     "w": {
+      "mem": 1.0
+     },
+     "gen": 1,
+     "same": 0.5,
+     "days": 0,
+     "score": null,
+     "versus": {
+      "days": 0,
+      "blocks": 0,
+      "diff": null,
+      "every": null,
+      "by": [],
+      "last": null,
+      "sure": false,
+      "need": 6,
+      "better": false
+     }
+    },
+    {
+     "id": "all",
+     "w": {
+      "now": 1.0,
+      "gpt": 1.0,
+      "gemini": 1.0,
+      "muse": 1.0,
+      "regime": 1.0,
+      "trend": 1.0,
+      "calm": 1.0,
+      "wide": 1.0,
+      "mem": 1.0
+     },
+     "gen": 1,
+     "same": 0.89,
+     "days": 0,
+     "score": null,
+     "versus": {
+      "days": 0,
+      "blocks": 0,
+      "diff": null,
+      "every": null,
+      "by": [],
+      "last": null,
+      "sure": false,
+      "need": 6,
+      "better": false
+     }
+    }
+   ]
+  },
+  "criteria": {
+   "name": "판단 기준",
+   "what": "안전층에서 나오고 들어가는 때",
+   "today": "이미 적음",
+   "asof": "2026-12-24",
+   "logged": 4,
+   "graded": 0,
+   "generation": 1,
+   "alive": 12,
+   "dead": 0,
+   "memory": 1.0,
+   "priced": 1.0,
+   "answer": "지금 방법 그대로",
+   "ready": [],
+   "guard": "석스님 말씀 필요",
+   "rows": [
+    {
+     "id": "now",
+     "w": {
+      "now": 1.0
+     },
+     "gen": 1,
+     "same": 1.0,
+     "days": 0,
+     "score": null
+    },
+    {
+     "id": "now+mem",
+     "w": {
+      "now": 0.7,
+      "mem": 0.3
+     },
+     "gen": 1,
+     "same": 0.7,
+     "days": 0,
+     "score": null,
+     "versus": {
+      "days": 0,
+      "blocks": 0,
+      "diff": null,
+      "every": null,
+      "by": [],
+      "last": null,
+      "sure": false,
+      "need": 6,
+      "better": false
+     }
+    },
+    {
+     "id": "exit3",
+     "w": {
+      "exit3": 1.0
+     },
+     "gen": 1,
+     "same": 1.0,
+     "days": 0,
+     "score": null,
+     "versus": {
+      "days": 0,
+      "blocks": 0,
+      "diff": null,
+      "every": null,
+      "by": [],
+      "last": null,
+      "sure": false,
+      "need": 6,
+      "better": false
+     }
+    },
+    {
+     "id": "exit5",
+     "w": {
+      "exit5": 1.0
+     },
+     "gen": 1,
+     "same": 1.0,
+     "days": 0,
+     "score": null,
+     "versus": {
+      "days": 0,
+      "blocks": 0,
+      "diff": null,
+      "every": null,
+      "by": [],
+      "last": null,
+      "sure": false,
+      "need": 6,
+      "better": false
+     }
+    },
+    {
+     "id": "exit8",
+     "w": {
+      "exit8": 1.0
+     },
+     "gen": 1,
+     "same": 1.0,
+     "days": 0,
+     "score": null,
+     "versus": {
+      "days": 0,
+      "blocks": 0,
+      "diff": null,
+      "every": null,
+      "by": [],
+      "last": null,
+      "sure": false,
+      "need": 6,
+      "better": false
+     }
+    },
+    {
+     "id": "slow",
+     "w": {
+      "slow": 1.0
+     },
+     "gen": 1,
+     "same": 0.0,
+     "days": 0,
+     "score": null,
+     "versus": {
+      "days": 0,
+      "blocks": 0,
+      "diff": null,
+      "every": null,
+      "by": [],
+      "last": null,
+      "sure": false,
+      "need": 6,
+      "better": false
+     }
+    },
+    {
+     "id": "regime",
+     "w": {
+      "regime": 1.0
+     },
+     "gen": 1,
+     "same": 0.5,
+     "days": 0,
+     "score": null,
+     "versus": {
+      "days": 0,
+      "blocks": 0,
+      "diff": null,
+      "every": null,
+      "by": [],
+      "last": null,
+      "sure": false,
+      "need": 6,
+      "better": false
+     }
+    },
+    {
+     "id": "trend",
+     "w": {
+      "trend": 1.0
+     },
+     "gen": 1,
+     "same": 0.25,
+     "days": 0,
+     "score": null,
+     "versus": {
+      "days": 0,
+      "blocks": 0,
+      "diff": null,
+      "every": null,
+      "by": [],
+      "last": null,
+      "sure": false,
+      "need": 6,
+      "better": false
+     }
+    },
+    {
+     "id": "calm",
+     "w": {
+      "calm": 1.0
+     },
+     "gen": 1,
+     "same": 0.92,
+     "days": 0,
+     "score": null,
+     "versus": {
+      "days": 0,
+      "blocks": 0,
+      "diff": null,
+      "every": null,
+      "by": [],
+      "last": null,
+      "sure": false,
+      "need": 6,
+      "better": false
+     }
+    },
+    {
+     "id": "wide",
+     "w": {
+      "wide": 1.0
+     },
+     "gen": 1,
+     "same": 0.46,
+     "days": 0,
+     "score": null,
+     "versus": {
+      "days": 0,
+      "blocks": 0,
+      "diff": null,
+      "every": null,
+      "by": [],
+      "last": null,
+      "sure": false,
+      "need": 6,
+      "better": false
+     }
+    },
+    {
+     "id": "mem",
+     "w": {
+      "mem": 1.0
+     },
+     "gen": 1,
+     "same": 0.0,
+     "days": 0,
+     "score": null,
+     "versus": {
+      "days": 0,
+      "blocks": 0,
+      "diff": null,
+      "every": null,
+      "by": [],
+      "last": null,
+      "sure": false,
+      "need": 6,
+      "better": false
+     }
+    },
+    {
+     "id": "all",
+     "w": {
+      "now": 1.0,
+      "exit3": 1.0,
+      "exit5": 1.0,
+      "exit8": 1.0,
+      "slow": 1.0,
+      "regime": 1.0,
+      "trend": 1.0,
+      "calm": 1.0,
+      "wide": 1.0,
+      "mem": 1.0
+     },
+     "gen": 1,
+     "same": 0.61,
+     "days": 0,
+     "score": null,
+     "versus": {
+      "days": 0,
+      "blocks": 0,
+      "diff": null,
+      "every": null,
+      "by": [],
+      "last": null,
+      "sure": false,
+      "need": 6,
+      "better": false
+     }
+    }
+   ]
+  },
+  "wind": {
+   "name": "증시 풍향계",
+   "what": "시장 점수",
+   "today": "이미 적음",
+   "asof": "2026-12-24",
+   "logged": 4,
+   "graded": 0,
+   "generation": 1,
+   "alive": 9,
+   "dead": 0,
+   "memory": 1.0,
+   "priced": 1.0,
+   "answer": "지금 방법 그대로",
+   "ready": [],
+   "rows": [
+    {
+     "id": "now",
+     "w": {
+      "now": 1.0
+     },
+     "gen": 1,
+     "same": 1.0,
+     "days": 0,
+     "score": null
+    },
+    {
+     "id": "now+mem",
+     "w": {
+      "now": 0.7,
+      "mem": 0.3
+     },
+     "gen": 1,
+     "same": 0.87,
+     "days": 0,
+     "score": null,
+     "versus": {
+      "days": 0,
+      "blocks": 0,
+      "diff": null,
+      "every": null,
+      "by": [],
+      "last": null,
+      "sure": false,
+      "need": 6,
+      "better": false
+     }
+    },
+    {
+     "id": "turn",
+     "w": {
+      "turn": 1.0
+     },
+     "gen": 1,
+     "same": 0.79,
+     "days": 0,
+     "score": null,
+     "versus": {
+      "days": 0,
+      "blocks": 0,
+      "diff": null,
+      "every": null,
+      "by": [],
+      "last": null,
+      "sure": false,
+      "need": 6,
+      "better": false
+     }
+    },
+    {
+     "id": "regime",
+     "w": {
+      "regime": 1.0
+     },
+     "gen": 1,
+     "same": 0.94,
+     "days": 0,
+     "score": null,
+     "versus": {
+      "days": 0,
+      "blocks": 0,
+      "diff": null,
+      "every": null,
+      "by": [],
+      "last": null,
+      "sure": false,
+      "need": 6,
+      "better": false
+     }
+    },
+    {
+     "id": "trend",
+     "w": {
+      "trend": 1.0
+     },
+     "gen": 1,
+     "same": 0.52,
+     "days": 0,
+     "score": null,
+     "versus": {
+      "days": 0,
+      "blocks": 0,
+      "diff": null,
+      "every": null,
+      "by": [],
+      "last": null,
+      "sure": false,
+      "need": 6,
+      "better": false
+     }
+    },
+    {
+     "id": "calm",
+     "w": {
+      "calm": 1.0
+     },
+     "gen": 1,
+     "same": 0.52,
+     "days": 0,
+     "score": null,
+     "versus": {
+      "days": 0,
+      "blocks": 0,
+      "diff": null,
+      "every": null,
+      "by": [],
+      "last": null,
+      "sure": false,
+      "need": 6,
+      "better": false
+     }
+    },
+    {
+     "id": "wide",
+     "w": {
+      "wide": 1.0
+     },
+     "gen": 1,
+     "same": 0.95,
+     "days": 0,
+     "score": null,
+     "versus": {
+      "days": 0,
+      "blocks": 0,
+      "diff": null,
+      "every": null,
+      "by": [],
+      "last": null,
+      "sure": false,
+      "need": 6,
+      "better": false
+     }
+    },
+    {
+     "id": "mem",
+     "w": {
+      "mem": 1.0
+     },
+     "gen": 1,
+     "same": 0.56,
+     "days": 0,
+     "score": null,
+     "versus": {
+      "days": 0,
+      "blocks": 0,
+      "diff": null,
+      "every": null,
+      "by": [],
+      "last": null,
+      "sure": false,
+      "need": 6,
+      "better": false
+     }
+    },
+    {
+     "id": "all",
+     "w": {
+      "now": 1.0,
+      "turn": 1.0,
+      "regime": 1.0,
+      "trend": 1.0,
+      "calm": 1.0,
+      "wide": 1.0,
+      "mem": 1.0
+     },
+     "gen": 1,
+     "same": 0.92,
+     "days": 0,
+     "score": null,
+     "versus": {
+      "days": 0,
+      "blocks": 0,
+      "diff": null,
+      "every": null,
+      "by": [],
+      "last": null,
+      "sure": false,
+      "need": 6,
+      "better": false
+     }
+    }
+   ]
+  },
+  "top100": {
+   "name": "기업 TOP100",
+   "what": "증권가 의견을 보는 법",
+   "today": "이미 적음",
+   "asof": "2026-12-24",
+   "logged": 1,
+   "graded": 0,
+   "generation": 1,
+   "alive": 8,
+   "dead": 0,
+   "memory": 1.0,
+   "priced": 1.0,
+   "answer": "지금 방법 그대로",
+   "ready": [],
+   "rows": [
+    {
+     "id": "now",
+     "w": {
+      "now": 1.0
+     },
+     "gen": 1,
+     "same": 1.0,
+     "days": 0,
+     "score": null
+    },
+    {
+     "id": "now+mem",
+     "w": {
+      "now": 0.7,
+      "mem": 0.3
+     },
+     "gen": 1,
+     "same": 0.31,
+     "days": 0,
+     "score": null,
+     "versus": {
+      "days": 0,
+      "blocks": 0,
+      "diff": null,
+      "every": null,
+      "by": [],
+      "last": null,
+      "sure": false,
+      "need": 4,
+      "better": false
+     }
+    },
+    {
+     "id": "mem",
+     "w": {
+      "mem": 1.0
+     },
+     "gen": 1,
+     "same": 0.08,
+     "days": 0,
+     "score": null,
+     "versus": {
+      "days": 0,
+      "blocks": 0,
+      "diff": null,
+      "every": null,
+      "by": [],
+      "last": null,
+      "sure": false,
+      "need": 4,
+      "better": false
+     }
+    },
+    {
+     "id": "skill",
+     "w": {
+      "skill": 1.0
+     },
+     "gen": 1,
+     "same": 0.2,
+     "days": 0,
+     "score": null,
+     "versus": {
+      "days": 0,
+      "blocks": 0,
+      "diff": null,
+      "every": null,
+      "by": [],
+      "last": null,
+      "sure": false,
+      "need": 4,
+      "better": false
+     }
+    },
+    {
+     "id": "turn",
+     "w": {
+      "turn": 1.0
+     },
+     "gen": 1,
+     "same": 0.0,
+     "days": 0,
+     "score": null,
+     "versus": {
+      "days": 0,
+      "blocks": 0,
+      "diff": null,
+      "every": null,
+      "by": [],
+      "last": null,
+      "sure": false,
+      "need": 4,
+      "better": false
+     }
+    },
+    {
+     "id": "room",
+     "w": {
+      "room": 1.0
+     },
+     "gen": 1,
+     "same": 0.23,
+     "days": 0,
+     "score": null,
+     "versus": {
+      "days": 0,
+      "blocks": 0,
+      "diff": null,
+      "every": null,
+      "by": [],
+      "last": null,
+      "sure": false,
+      "need": 4,
+      "better": false
+     }
+    },
+    {
+     "id": "inside",
+     "w": {
+      "inside": 1.0
+     },
+     "gen": 1,
+     "same": 0.12,
+     "days": 0,
+     "score": null,
+     "versus": {
+      "days": 0,
+      "blocks": 0,
+      "diff": null,
+      "every": null,
+      "by": [],
+      "last": null,
+      "sure": false,
+      "need": 4,
+      "better": false
+     }
+    },
+    {
+     "id": "all",
+     "w": {
+      "now": 1.0,
+      "mem": 1.0,
+      "skill": 1.0,
+      "turn": 1.0,
+      "room": 1.0,
+      "inside": 1.0
+     },
+     "gen": 1,
+     "same": 0.23,
+     "days": 0,
+     "score": null,
+     "versus": {
+      "days": 0,
+      "blocks": 0,
+      "diff": null,
+      "every": null,
+      "by": [],
+      "last": null,
+      "sure": false,
+      "need": 4,
+      "better": false
+     }
+    }
+   ]
+  }
+ },
+ "others": {
+  "pb": {
+   "name": "석스 콜",
+   "where": "core/pb/evo",
+   "alive": 8,
+   "logged": 0,
+   "graded": 0
+  },
+  "regime": {
+   "name": "시장 국면",
+   "where": "core/regime/arena.py",
+   "alive": 11,
+   "graded": 0
+  },
+  "fund": {
+   "name": "펀더멘털 저울",
+   "where": "fund/engine/evolve.py",
+   "alive": 64,
+   "generation": 56
+  },
+  "ta": {
+   "name": "타점",
+   "where": "ta/evo",
+   "found": true,
+   "logged": 4
+  }
+ }
+}

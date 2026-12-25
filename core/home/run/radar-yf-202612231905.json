@@ -1,0 +1,13 @@
+{
+ "job": "radar-yf",
+ "why": "queue",
+ "slot": "",
+ "changed": [],
+ "at": "2026-12-23T19:05:36+09:00",
+ "done": "2026-12-23T19:13:50+09:00",
+ "status": "ok",
+ "pushed": true,
+ "where": "home-desktop-knu9eat",
+ "start": "2026-12-23T19:06:09+09:00",
+ "sec": 461
+}

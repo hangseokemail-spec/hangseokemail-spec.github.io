@@ -39,6 +39,8 @@
 - 지휘 본부가 B 앱 저장소를 직접 고칠 수도 있다(같은 GitHub). 고치기 전에 그 앱에 편지로 알리고, 그 저장소의 CLAUDE.md를 따른다.
 
 ## 3. 계정 B 앱
+**게임은 게임 개발팀(game)이 지휘한다(12/24 석스님)** — 우선순위·배정·검수·올리는 순서와 시작·끝·막힘 보고는 `core/signal/game/inbox/`로. 게임 명부와 남은 일은 `core/game/README.md` 4·5절이 최신이다. 아래 표에서 게임이 아닌 앱(단골 책방, 결·모둠결, 석스 영상 편집기)과 서버·주소·포트·키는 지금처럼 전략실.
+
 | 앱 | 우편함 이름 | 서버 폴더 | 주소 | 비고 |
 |---|---|---|---|---|
 | 구구탑 | gugutop | /opt/gugutop | gugutop.seoks.app | 가족 전용·입장 암호. 저장소 hangseokemail-spec/gugutop(비공개) |
@@ -48,8 +50,9 @@
 | 명화 탐정(명화 틀린그림 찾기) | art | /opt/art/app(코드)·/opt/art/data(기록) | art.seoks.app(임시 art.3-34-169-45.sslip.io) | 11/29 20:10 등록·21:26 v1.0 출시·21:56 v1.1(서양 59판 더해 107판) 편지 → 가판대 놀이 탭 카드(신호 수신기). Node 서버 127.0.0.1:18120, systemd `art`(사용자 art), Caddy 블록 추가. 저장소 hangseokemail-spec/art(비공개, main — 11/29 생김, CLAUDE.md·HQ_NOTES.md·HANDOVER.md). 계정은 앱 안 가입. 11/30 v1.2('가족 순위'→'대전 순위', 꾸미기 아이템)·v1.3(같은 아이디 두 기기 막음·결과 문구)·v1.4 운영. 서버 자동 배포 통로 요청(11/30 08:15)은 12/4 02:55 선생님 승인 — 실행기 작업 art-deploy는 금융 새 판 구축으로 jobs.json 손대지 않는 중이라 미룸(12/7 편지 1조, 길 고르기는 석스님 판단). 12/4 v1.9(155판·탐정 모드)는 앱이 드라이브 「명화탐정 서버 배포함」 조각으로 직접 올림 |
 | 오목 별빛 대모험 | omok | /opt/omok/www(정적) | 카드 seoks.app/omok/ · 서버 임시 omok.3-34-169-45.sslip.io | 11/29 20:22 등록. 저장소 hangseokemail-spec/omok, 파이어베이스 omok-byeolbit(무료) |
 | 데스크 마스코트 | deskmascot | (서버 안 씀) | (없음 — 윈도우 exe zip) | 11/29 20:25 등록. 가판대 카드 없음. 남의 캐릭터 닮은 그림은 가족판에만. 저장소 hangseokemail-spec/deskmascot(비공개, 11/30 생김 — v1.9 소스·CLAUDE.md·HANDOVER.md·HQ_NOTES.md) |
-| 단골 책방 | dangol | (서버 안 씀 — 허브 `dangol/` 정적, 자료 vault.json 암호화) | seoks.app/dangol/ (가판대 서재 카드) | 12/3 07:25 등록(신호 수신기). 프로젝트 「만화, 판타지 소설, 도서 추천앱」, 예약 일 20:41(trig_01DqtKhMAWMr9xX85MLfEXME). 영상 탭 착수 — 원천 TMDB·KOBIS(서버 비밀값, 12/3) |
+| 단골 책방 | dangol | (화면은 허브 `dangol/`, 자료와 문서는 seoks-ledger `docs/dangol/`, 서버 `/api/radar/dangol`) | seoks.app/dangol/ (가판대 서재 카드) | 12/3 07:25 등록(신호 수신기). 프로젝트 「만화, 판타지 소설, 도서 추천앱」, 예약 일 20:41(trig_01DqtKhMAWMr9xX85MLfEXME). 영상 탭 착수 — 원천 TMDB·KOBIS(서버 비밀값, 12/3) |
 | 몬스터 사냥 | monster-hunt | (아직 없음) | (아직 없음 — 비공개 아티팩트 시험판) | 12/3 11:42 등록(드라이브 지시서 → 신호 수신기). 폰 세로 액션 몬스터 게임, 웹 타격감 시험판 v0.1(1:1 AI 대전·콤보·필살기·히트스톱·진동). 저장소·서버·가판대 카드는 선생님이 방향 정한 뒤. 받는 길 드라이브 `AI/Seoks App/회신함/monster-hunt/` |
+| 꼬옥(가칭) | kkook | (아직 없음) | (아직 없음 — 비공개 첫 판) | 12/22 등록(프로젝트 「테트리스」). 휴대폰 세로 어린이 블록 게임 v0.1, 저장소·서버 없음. 받는 길 드라이브 `AI/Seoks App/회신함/kkook/` |
 | 몽글시티(옛 솔내·힐링 경제 게임) | mongle(옛 maeul) | /opt/mongle/app(코드)·/opt/mongle/data(기록, secret.key 스스로 만듦) | mongle.seoks.app(임시 mongle.3-34-169-45.sslip.io) | 12/3 12:21 등록, 15:05 v0.1, 17:34 몽글시티로 이름 변경(돈 단위 '몽')·v0.1.5 그래픽 개편, **17:53 배포·17:55 등록 편지(선생님 "일단 올려봐") → 가판대 놀이 탭 카드(신호 수신기)**. Node.js+ws+SQLite+Phaser 3, 127.0.0.1:18200, systemd `mongle.service`(사용자 mongle), Caddy 블록 mongle.seoks.app. 저장소 hangseokemail-spec/mongle(비공개, main). 가족 멀티플레이 경제 체험(직업 17종·세금·금리·주식·부동산, 채널 4명·초대 코드, 부모 중앙은행 모드), 밤 21~07시 마을 잠듦. 힉스필드 그림 125장·수노 음악 4곡 공용 자료실 등록. 12/4 v0.1.6~v0.1.8.3(직업 7개·스승 견습·몽글 증권·조이스틱), 카드 문구는 12/4 13:40 세트(12/7 편지 1조 반영). 서버 git 받기는 막힘 — 읽기 전용 Deploy key 길 안내(12/7) |
 | 헌터 필드(옛 생활 속 몬스터 잡기) | city-monster | /opt/city-monster/www(정적, root 읽기만) | hunter.seoks.app(임시 city-monster.3-34-169-45.sslip.io) | 12/3 16:15 등록·18:05 v0.4·20:05 v2.0(주소 이름 hunter — 선생님)·**20:40 v2.1 등록 편지 → 가판대 놀이 탭 카드(신호 수신기)**. 전용 저장소 없음(그 세션이 만들 권한 없음) — 허브 `city-monster/`가 원본, 서버가 /etc/cron.d/city-monster-sync로 10분마다 rsync. Caddy 블록 `hunter.seoks.app, city-monster.3-34-169-45.sslip.io`, 새 포트·서비스 없음. 힉스필드 스프라이트 41장·360° 배경 4장(약 77크레딧). 아이들 전체 화면 게임이라 가판대 단추 없음. **12/4 v3.6 걸어 다니기 뺌(선생님 "제자리만") → 12/5 v4.6**(도전 전장 3·초급/중급/고급·콤보 20·업적 23). **12/5 06:14 점수판 서버** 127.0.0.1:18300 `city-monster-api`(/opt/city-monster/app/server.js, 사용자 city-monster, Caddy hunter 블록 `handle /api/*`) — 서버는 앱 몫, 포트 장부에 한 줄 |
 | 비트 팡팡(리듬게임) | beat | /opt/beat/www(정적, root 읽기만) | beat.seoks.app(임시 beat.3-34-169-45.sslip.io) | 12/4 08:30 v1.0 등록 편지 → 가판대 놀이 탭 카드(신호 수신기, 갈래 도전). 저장소 hangseokemail-spec/beat(비공개, main — 원본 game/), Caddy 블록 `beat.seoks.app, beat.3-34-169-45.sslip.io`, 새 포트·서비스 없음. 9곡(수노 5 + ccMixter CC BY 4)·동물 밴드 27종·무대 9곳, 공용 자료실 49줄 등록 확인(찾기 칸 용도·태그·규격은 비어 있어 앱에 요청). 카드 요약은 안 옴(회신으로 요청). 아이들 전체 화면 게임이라 가판대 단추 없음. **12/5 06:33 v2.0 리빌딩 서버 반영**(앱이 크롬 확장 → Lightsail 터미널, 옛 v1.2는 /root/beat-www-v12-bak) — 지금 v2.1, 카드는 card-sync가 v2.0 문구로 |
@@ -57,7 +60,7 @@
 | 석스 영상 편집기 | videdit | (서버 안 씀 — 석스님 윈도우 PC 문서\SeoksVideoEdit) | (없음 — PC 설치형) | 12/6 06:10 등록 편지(계정 B 프로젝트 「설치형 프로그램 제작」). 받아쓰기(faster-whisper)로 무음·군말 자르기 → 바탕화면 완성본, 쇼츠 후보 3개 9:16 자막. 저장소 없음(앱이 비공개 videdit 요청 — 계정 A가 만들면 앱 폴더를 올림). 가판대 카드 없음. 받는 길 `core/signal/videdit/inbox/` |
 
 ## 4. 계정 B가 혼자 하는 것 / 본부에 묻는 것
-- 혼자: 자기 앱 코드·화면·게임 내용, 자기 서버 폴더 안 배포, 힉스필드·수노로 자료 만들기(프롬프트 앞 `[앱 이름]`) — 힉스필드 크레딧 상한 앱 하나 기본 150·city-monster 225(12/5 석스님 결정, 50% 올림), 절반을 넘기면 한 줄 알림, **새 상한 초과는 석스님 허락 후**, 멈출 때마다 인수 카드(`HANDOVER.md`) 갱신. 새 게임 시작·업데이트 때 `core/b/GAME_PLAYBOOK.md`를 먼저 읽고 '늘 넣는 것'을 처음부터 넣는다. 선생님 수정 요청은 앱 저장소 `FEEDBACK.md`에 한 줄씩(스킬 seoks-handover 3-1절).
+- 혼자: 자기 앱 코드·화면·게임 내용, 자기 서버 폴더 안 배포, 힉스필드·수노로 자료 만들기(프롬프트 앞 `[앱 이름]`)(남은 크레딧 안에서 자유롭게, 앱별 상한 없음 — 12/25 석스님), 멈출 때마다 인수 카드(`HANDOVER.md`) 갱신. 새 게임 시작·업데이트 때 `core/b/GAME_PLAYBOOK.md`를 먼저 읽고 '늘 넣는 것'을 처음부터 넣는다. 선생님 수정 요청은 앱 저장소 `FEEDBACK.md`에 한 줄씩(스킬 seoks-handover 3-1절).
 - 편지로(본부가 처리): 홈페이지 카드 등록·변경, 새 주소, 새 포트, 공용 자료실 목록에 없는 것 올리기, 다른 앱과 겹치는 일.
 - 선생님 확인 뒤(본부가 여쭘): 돈이 드는 일, 새 키·계정, 앱 내리기, 이름·주소 바꾸기.
 - 키·비밀번호·아이 이름·학교는 편지·저장소·시트 어디에도 쓰지 않는다.

@@ -27,10 +27,11 @@ SKIP_DIRS = {'.git', '.github', '__pycache__', 'node_modules'}
 # 화면 코드(html·js)에서 이 경로를 읽는 곳이 없음을 확인함(12/11 grep). 화면이 읽는 core/ui·brief·data·series·thesis·bridge·etf·model(s)·seokonomy·radar·fresh·reports·assets는 그대로.
 HUB_INTERNAL = ['core/signal', 'core/orders', 'core/agents', 'core/b', 'core/claims', 'core/runner', 'core/council', 'core/ops',
                 'core/tools', 'core/heavy', 'core/kick', 'core/decisions', 'core/projects', 'core/skills', 'core/wealth', 'core/fusion',
-                'core/notify', 'core/mp', 'core/storage', 'core/factors']
+                'core/notify', 'core/mp', 'core/storage', 'core/factors', 'core/map',
+                'core/design/study/sources']   # 12/24 디자인 연구 원자료 약 980개. Pages는 파일 2만 개까지라(12/24 묶음 18,767개) 화면이 읽지 않는 것부터 뺀다
 # 안쪽 폴더 중 화면이 읽는 공개 파일 — 묶음에 남긴다(12/11 브리프 Port '운용 기록' · 12/12 15:55 석스님 "모델 포트 비공개 아니니까"로 공개한
 # 추천 명세 picks.json — 여기 빠져 있어 seoks.app Port 탭이 '준비 중'만 보였음, 12/22 실제 화면 확인에서 찾음)
-HUB_INTERNAL_KEEP = ['core/wealth/ports/track.json', 'core/wealth/ports/picks.json']
+HUB_INTERNAL_KEEP = ['core/wealth/ports/track.json', 'core/wealth/ports/picks.json', 'core/wealth/ports/daily.json']
 NO_SERVE_EXT = {'.py', '.pyc'}   # 서버·도구 코드 — 화면이 받지 않음
 TEXT_EXT = {'.html', '.htm', '.js', '.mjs', '.json', '.css', '.webmanifest', '.svg', '.txt', '.xml'}
 OLD = 'hangseokemail-spec.github.io'
@@ -42,9 +43,72 @@ HEADERS = """/*
   Cache-Control: no-cache
 /*.html
   Cache-Control: no-cache
+/core/design/study/real.jsonl
+  Cache-Control: no-cache
+  Content-Type: application/json; charset=utf-8
 /
   Cache-Control: no-cache
+/gyeol/js/*
+  Cache-Control: no-cache
+/gyeol/css/*
+  Cache-Control: no-cache
+/gyeol/modum/js/*
+  Cache-Control: no-cache
+/gyeol/modum/css/*
+  Cache-Control: no-cache
+/wealth/*.js
+  Cache-Control: no-cache
+/wealth/*.css
+  Cache-Control: no-cache
+/pb/*.js
+  Cache-Control: no-cache
+/pb/*.css
+  Cache-Control: no-cache
+/ta/*.js
+  Cache-Control: no-cache
+/ta/*.css
+  Cache-Control: no-cache
+/fund/*.js
+  Cache-Control: no-cache
+/fund/*.css
+  Cache-Control: no-cache
+/regime/*.js
+  Cache-Control: no-cache
+/map/*.js
+  Cache-Control: no-cache
+/map/*.css
+  Cache-Control: no-cache
+/regime/*.css
+  Cache-Control: no-cache
+/chart/*.js
+  Cache-Control: no-cache
+/chart/*.css
+  Cache-Control: no-cache
+/stock/*.js
+  Cache-Control: no-cache
+/stock/*.css
+  Cache-Control: no-cache
+/brief/*.js
+  Cache-Control: no-cache
+/brief/*.css
+  Cache-Control: no-cache
+/radar/*.js
+  Cache-Control: no-cache
+/radar/*.css
+  Cache-Control: no-cache
+/core/ui/*.js
+  Cache-Control: no-cache
+/core/ui/*.css
+  Cache-Control: no-cache
+/core/share/*.js
+  Cache-Control: no-cache
+/core/share/*.css
+  Cache-Control: no-cache
+/home.js
+  Cache-Control: no-cache
 """
+# 금융 앱 js·css(2026-12-23 금융 신선도, 코디네이터 요청): 결과 같은 까닭 — 옛 가격·옛 판단 화면이 남으면 매수·매도에 바로 걸린다. 자산관리사·석스 콜·타점·저울·국면·차트·Stock·브리프·레이더와 공용 core/ui·core/share·home.js만(놀이 앱 등 다른 곳 몫은 그대로).
+# 결 js·css(2026-12-23): 배포가 퍼지는 1~2분 사이 새 주소(?h=)로 옛 파일이 와서 기기에 4시간 남던 것을 막는다. 열 때마다 바뀌었는지만 묻고, 그대로면 다시 받지 않는다.
 
 # 내린 앱(폐간): 지난 호 주소까지 닫는다. 404.html이 없으면 Pages가 없는 주소에 홈 화면을 200으로 주므로 홈으로 넘긴다(302 — 되살릴 때 브라우저에 남지 않게).
 # 바이오스 2026-11-29 선생님 "지난호 주소도 다 없애줘"(O-hq-바이오스폐간-2). 저장소 hangseokemail-spec/bios는 지우지 않음.
@@ -56,6 +120,9 @@ NOT_SERVED = ['core/brief/hold', 'core/brief/draft', 'core/brief/locked', 'core/
               'core/brief/sample', 'core/brief/deviation.jsonl', 'core/brief/switch.json', 'core/seokonomy/hold',
               'core/brief/down', 'core/seokonomy/down', 'core/seokonomy/locked']   # 전략실이 내린 판(core/publish/down)·허락 전 판
 REDIRECTS = ''.join(f'/{n} / 302\n/{n}/* / 302\n' for n in CLOSED)
+# 지운 파일도 Cloudflare가 며칠 동안 옛 사본을 내줄 수 있어(12/25 확인), 비공개로 옮긴 파일은 넘김으로 바로 막는다. 넘김은 파일보다 먼저 걸린다.
+GONE = {'dangol': ('shelf.json', 'vault.json', 'FEEDBACK.md', 'HANDOVER.md', 'README.md')}
+REDIRECTS += ''.join(f'/{d}/{n} /{d}/ 302\n' for d, ns in GONE.items() for n in ns)
 
 # 옮긴 앱(2026-12-08 석스 브리프 창간 — S1 6-2): 옛 주소의 index.html만 묶음 안에서 넘김 쪽(JS location.replace + noscript)으로 덮는다.
 # 저장소 파일은 그대로. 302를 쓰지 않는 이유: 해시(#wind 등)는 JS로만 잇고, /seoks/*·/chart/*에 302를 걸면 새 앱이 읽는
@@ -125,6 +192,25 @@ def write_stamp(site, hub, src):
     kst = dt.datetime.now(dt.timezone(dt.timedelta(hours=9))).isoformat(timespec='seconds')
     with open(out, 'w', encoding='utf-8') as f:
         json.dump({'at': kst, 'by': by, 'src': {k: head(d) if os.path.isdir(d) else '?' for k, d in dirs.items()}}, f, ensure_ascii=False)
+
+
+def live_newer(site, hub):
+    """12/25 집 PC·Actions·서버가 같이 배포할 때 늦게 끝난 옛 판이 새 판을 덮지 않게: 지금 seoks.app에 나간 허브 커밋이
+    이번 판보다 뒤(이번 판이 그 조상)면 그 커밋을 돌려줌. 못 읽으면 None(배포는 그대로)."""
+    import json, urllib.request
+    key = 'hangseokemail-spec.github.io@main'
+    try:
+        ours = json.load(open(os.path.join(site, 'deploy-stamp.json'), encoding='utf-8'))['src'][key]
+        req = urllib.request.Request('https://seoks.app/deploy-stamp.json', headers={'User-Agent': 'Mozilla/5.0 (seoks deploy)', 'Cache-Control': 'no-cache'})
+        live = json.loads(urllib.request.urlopen(req, timeout=10).read())['src'][key]
+    except Exception:  # noqa: BLE001
+        return None
+    if not live or live in ('?', ours) or ours == '?':
+        return None
+    g = lambda *x: subprocess.run(['git', '-C', hub, *x], capture_output=True, text=True, timeout=120)
+    if g('cat-file', '-e', live + '^{commit}').returncode:
+        g('fetch', '-q', '--depth', '200', 'origin', 'main')
+    return live if g('merge-base', '--is-ancestor', ours, live).returncode == 0 else None
 
 
 def copy_tree(src, dst):
@@ -200,6 +286,13 @@ def main():
 
 def build_and_deploy(a, site, tmpdirs):
     copy_tree(a.hub, site)
+    # 화면 문(12/24 석스님 "내보내기 전에 점검해"): 겹침·잘림 검사를 통과하지 못한 앱은 화면 코드만 앞 판으로 둔다. 자료는 그대로 나간다
+    sys.path.insert(0, os.path.join(a.hub, 'core/ui/gate'))
+    try:
+        import hold
+        hold.apply(site)
+    except Exception as e:  # noqa: BLE001
+        print(f'::warning::화면 문을 돌리지 못함(배포는 계속): {type(e).__name__}')
     # 석스 브리프 Chart 탭 종목 창: Picker 원본을 view.html로 복사(MOVED가 /chart/index.html을 넘김 쪽으로 덮기 전에 — 12/7 지휘 본부)
     _cv = os.path.join(site, 'chart', 'index.html')
     if os.path.isfile(_cv):
@@ -248,9 +341,11 @@ def build_and_deploy(a, site, tmpdirs):
     for kp, b in keep.items():
         os.makedirs(os.path.dirname(kp), exist_ok=True)
         open(kp, 'wb').write(b)
+    design = os.path.join(site, 'core', 'design', 'study')   # 연구 카드·기록 글은 화면이 읽지 않음(12/24 파일 2만 개 한도). real.jsonl만 디자인 뱅크 화면이 읽는다(12/25)
+    out = {'뺀것', '뺀-것', '버린것', '미완', '견주기'}   # 팀이 거르며 뺀 견본. 어느 화면도 부르지 않는다
     for root, _, files in os.walk(site):
         for f in files:
-            if os.path.splitext(f)[1].lower() in NO_SERVE_EXT:
+            if os.path.splitext(f)[1].lower() in NO_SERVE_EXT or (root.startswith(design) and (f in ('card.json', 'spec.json') or f.endswith('.md') or (f.endswith('.jsonl') and f != 'real.jsonl') or out & set(root.split(os.sep)))):
                 os.remove(os.path.join(root, f))
     for n in NOT_SERVED:
         q = os.path.join(site, *n.split('/'))
@@ -263,6 +358,10 @@ def build_and_deploy(a, site, tmpdirs):
     nfiles = sum(len(fs) for _, _, fs in os.walk(site))
     print(f'모음: {site} · 파일 {nfiles}개 · 주소 바꾼 파일 {changed}개 · 빠진 저장소 {missing or "없음"}')
     if a.dry:
+        return
+    newer = live_newer(site, a.hub)
+    if newer:
+        print(f'더 새 판이 이미 나가 있음({newer}) — 옛 판으로 되돌리지 않게 이번 배포는 건너뜀')
         return
     env = dict(os.environ, **load_env(a.env))
     # 1GB 서버(O-hq-9): 깔아 둔 wrangler를 바로 부른다 — npx를 거치면 메모리가 두 배(잰 값 묶음 166MB ↔ 308MB 이상)

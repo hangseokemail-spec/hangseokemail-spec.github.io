@@ -23,6 +23,7 @@
   claude_api 등급으로 부르고 장부에 rjob·slot을 남긴다(성적표 core/tools/routing_review.py가 job×자리로 묶음).
 쓰는 법(명령):
   python3 core/tools/claude_api.py status        # 이번 달 키별·오늘 합계, 다음 호출이 쓸 키
+  python3 core/tools/claude_api.py held <앱/일>   # 이번 달 쉬는 일이면 끝 코드 0(서버 skip_if에 쓴다)
   python3 core/tools/claude_api.py ping [등급]    # 아주 짧은 시험 호출(기본 fast, 1센트 안)
 """
 import datetime as dt, glob, http.client, json, os, random, re, ssl, sys, time, urllib.error, urllib.request
@@ -71,10 +72,24 @@ def budget():
         for n, _, c in ks:
             KEY_CAP[n] = c
             KEY_HARD.setdefault(n, 200.0)
+        for n, c in (lean(b).get('key_cap_usd') or {}).items():   # 그 달만 다른 몫 — 나머지는 꼭 필요한 일(essential)에 남김
+            if n in KEY_CAP:
+                KEY_CAP[n] = float(c)
     MONTH_TOTAL = float(b.get('month_usd') or MONTH_TOTAL)
     al = b.get('alarm') or {}
     DAY_ALERT, MONTH_ALERT = float(al.get('day_usd') or DAY_ALERT), float(al.get('month_usd') or MONTH_ALERT)
     return b
+
+
+def lean(b=None):
+    """예산판 lean 칸 — 그 달에만 걸리는 아끼기 규칙({'2026-12': {...}}). 달이 바뀌면 저절로 풀린다. 없으면 {}."""
+    b = budget() if b is None else b
+    return (b.get('lean') or {}).get(now().strftime('%Y-%m')) or {}
+
+
+def held(name, b=None):
+    """이번 달 쉬는 일인가 — name은 '앱/일'(예 'hq/role-trial', 메우기는 'radar/qa-deep:backlog')."""
+    return name in (lean(b).get('hold') or {})
 
 
 def bucket_spent(bucket, month=None):
@@ -380,6 +395,7 @@ def build(model, system, blocks, max_tokens=16000, cache=True):
         system = []
     if isinstance(system, str):
         system = [system]
+    system = _plain_guide(system)
     if isinstance(blocks, tuple) and len(blocks) == 2 and isinstance(blocks[1], bool):
         blocks = [blocks]
     sys_b = [{'type': 'text', 'text': s} for s in system if s]
@@ -498,6 +514,68 @@ def own_end(meter, job, key, ok):
         pass
 
 
+# ── 말투(12/23 석스님 "첨부터 이렇게 안쓰면 되는데") — 한국어 글을 쓰는 호출이면 지시문 끝에 말투 기준을 붙이고,
+#    답에 '막음' 표현이 있으면 같은 모델이 그 문장만 한 번 고친다. 기준·규칙 core/polish/plain.py.
+#    무엇이 잘못돼도 원래 답을 그대로 돌려준다. 끄기: 환경 변수 PLAIN_OFF=1.
+_PLAIN = None
+
+
+def _plain():
+    global _PLAIN
+    if _PLAIN is None:
+        _PLAIN = False
+        if not os.environ.get('PLAIN_OFF'):
+            try:
+                import importlib.util
+                sp = importlib.util.spec_from_file_location('seoks_plain', os.path.join(HUB, 'core', 'polish', 'plain.py'))
+                m = importlib.util.module_from_spec(sp)
+                sp.loader.exec_module(m)
+                _PLAIN = m
+            except Exception as e:  # noqa: BLE001
+                print(f'  말투 기준 못 읽음(건너뜀): {type(e).__name__}', file=sys.stderr)
+    return _PLAIN
+
+
+def _plain_guide(system):
+    m = _plain()
+    try:
+        if m and m.wants(system):
+            system = list(system)
+            i = max(i for i, x in enumerate(system) if x)
+            system[i] = system[i] + '\n\n' + m.guide()
+    except Exception as e:  # noqa: BLE001
+        print(f'  말투 기준 못 붙임(건너뜀): {type(e).__name__}', file=sys.stderr)
+    return system
+
+
+def _plain_fix(text, system, again):
+    """again(지시문) → 같은 모델의 답. 급한 호출(질문하기 등)은 부르는 쪽에서 거른다."""
+    m = _plain()
+    try:
+        if not (m and text and system and m.wants(system)):
+            return text, []
+        ask_ = m.fix_prompt(text)
+        return m.apply_fix(text, ask_[1], again(ask_[0])) if ask_ else (text, [])
+    except Exception as e:  # noqa: BLE001
+        print(f'  말투 고침 건너뜀: {type(e).__name__}', file=sys.stderr)
+        return text, []
+
+
+def _plain_log(app, done):
+    """고친 문장은 하루 한 번 learn.py harvest가 목록에 더한다. 비공개 앱은 남기지 않는다."""
+    m = _plain()
+    if not done or not m or app in m.PRIVATE:
+        return
+    try:
+        d = os.path.join(LEDGER, 'plain')
+        os.makedirs(d, exist_ok=True)
+        with open(os.path.join(d, now().strftime('%Y-%m') + '.jsonl'), 'a', encoding='utf-8') as f:
+            for b, a in done:
+                f.write(json.dumps({'app': app, 'before': b, 'after': a, 'kind': '', 'src': '쓴 모델이 스스로', 'at': now().strftime('%Y-%m-%d')}, ensure_ascii=False) + '\n')
+    except OSError:
+        pass
+
+
 def call(meter, label, model, system, blocks, max_tokens=16000, tries=6, think_budget=None, urgent=False, cache=True, timeout=900, bucket=None,
          job=None, key=None, own=True, redo=False):
     """바로 부르기(스트리밍). 답 글을 돌려준다. model은 등급 이름('work') 또는 모델 id.
@@ -529,6 +607,9 @@ def _call(meter, label, model, system, blocks, max_tokens, tries, think_budget, 
         model = None
     if bucket:
         meter.bucket = bucket
+    if held(f'{meter.app}/{meter.job}'):
+        raise BudgetStop(f'{meter.app}/{meter.job} — 이번 달은 쉼(예산판 lean.hold)')
+    must = urgent or meter.bucket in (lean().get('essential_buckets') or [])   # 사람이 기다리는 일은 마지막 몫까지
     model, note = plan_call(model, meter.bucket)
     if note:
         meter.notes.append(note)
@@ -540,7 +621,7 @@ def _call(meter, label, model, system, blocks, max_tokens, tries, think_budget, 
             b['thinking'] = th
         i = 0
         while i < tries:
-            kname, kval = pick_key(urgent, skip)
+            kname, kval = pick_key(must, skip)
             try:
                 with _req('/v1/messages', b, kval, timeout=timeout) as r:
                     text, usage, stop = _read_stream(r)
@@ -549,6 +630,10 @@ def _call(meter, label, model, system, blocks, max_tokens, tries, think_budget, 
                 meter.add(model, usage, label, key=kname)
                 if stop == 'max_tokens':
                     print(f'  주의: {label} 답이 길이 한도에서 끊김', file=sys.stderr)
+                elif not urgent and not str(label).endswith('·말투') and _plain() and meter.app not in _plain().PRIVATE:
+                    text, done = _plain_fix(text, system, lambda q: _call(
+                        meter, f'{label}·말투', model, None, [q], 3000, 2, None, False, False, 120, meter.bucket, None, None))
+                    _plain_log(meter.app, done)
                 return text
             except urllib.error.HTTPError as e:
                 msg = e.read().decode('utf-8', 'replace')[:600]
@@ -788,6 +873,8 @@ def _main(argv):
         for k, v in (b.get('buckets_usd') or {}).items():
             print(f"  칸 {k}: ${bucket_spent(k):.2f}/{v.get('cap')} ({v.get('tier')}{'·batch' if v.get('batch') else ''})")
         return 0
+    if cmd == 'held':
+        return 0 if len(argv) > 2 and held(argv[2]) else 1
     if cmd == 'ping':
         t = argv[2] if len(argv) > 2 else 'fast'
         m = Meter('hq', 'ping')

@@ -1,59 +1,49 @@
 {
- "made": "2026-12-22T09:22+09:00",
+ "made": "2026-12-25T04:10+09:00",
  "mode": "fill",
  "ok": true,
- "list": "오늘 이미 받음",
- "calls": 0,
- "token": {},
- "minutes": 0.3,
+ "list": "코스피 934 · 코스닥 1841",
+ "calls": 1,
+ "token": {
+  "ok": true,
+  "cached": true,
+  "exp": "2026-12-25T17:35:17+09:00"
+ },
+ "minutes": 4.2,
  "universe": {
-  "live": 2773,
-  "ready": 2773,
-  "delisted": 4,
-  "common": 2662,
+  "live": 2775,
+  "ready": 2775,
+  "delisted": 5,
+  "common": 2664,
   "pref": 111
  },
  "stats": {
   "daily": 0,
   "daily_new": 0,
   "adjusted": 0,
-  "filled": 0,
-  "fill_rows": 0,
-  "pages": 0,
+  "filled": 1,
+  "fill_rows": 1,
+  "pages": 1,
   "fails": 0,
   "skipped_time": 0
  },
  "fails": [],
  "fill_eta": null,
- "rows_per_page": null,
+ "rows_per_page": 1.0,
  "shadow": {
   "today": {
-   "day": "2026-12-22",
-   "n": 846,
-   "match": 519,
-   "rate": 0.6135,
-   "diff_n": 327,
+   "day": "2026-12-25",
+   "n": 840,
+   "match": 461,
+   "rate": 0.5488,
+   "diff_n": 379,
    "top": [
     {
-     "k": "377300",
-     "d": 20261215,
-     "kiwoom": 43350,
-     "stock_px": 39050.0,
-     "pct": 11.01
-    },
-    {
-     "k": "226950",
-     "d": 20261215,
-     "kiwoom": 120100,
-     "stock_px": 114000.0,
-     "pct": 5.35
-    },
-    {
-     "k": "000990",
-     "d": 20261214,
-     "kiwoom": 79600,
-     "stock_px": 76200.0,
-     "pct": 4.46
+     "k": "052690",
+     "d": 20261223,
+     "kiwoom": 88100,
+     "stock_px": 84000.0,
+     "pct": 4.88
     },
     {
      "k": "053800",
@@ -68,6 +58,13 @@
      "kiwoom": 54500,
      "stock_px": 53000.0,
      "pct": 2.83
+    },
+    {
+     "k": "053800",
+     "d": 20261222,
+     "kiwoom": 351500,
+     "stock_px": 342500.0,
+     "pct": 2.63
     },
     {
      "k": "240810",
@@ -91,11 +88,11 @@
      "pct": 2.38
     },
     {
-     "k": "298380",
-     "d": 20261214,
-     "kiwoom": 53700,
-     "stock_px": 52500.0,
-     "pct": 2.29
+     "k": "034020",
+     "d": 20261223,
+     "kiwoom": 57200,
+     "stock_px": 55900.0,
+     "pct": 2.33
     },
     {
      "k": "377300",
@@ -103,13 +100,20 @@
      "kiwoom": 33750,
      "stock_px": 33100.0,
      "pct": 1.96
+    },
+    {
+     "k": "039490",
+     "d": 20261217,
+     "kiwoom": 237000,
+     "stock_px": 232500.0,
+     "pct": 1.94
     }
    ]
   },
-  "days": 19,
-  "rate_7d": 0.5924,
+  "days": 22,
+  "rate_7d": 0.5782,
   "tol_pct": 0.5,
   "mode": "shadow(일치율 부족)"
  },
- "publish": "바뀐 것 없음"
+ "publish": "올림 5707b3eb"
 }

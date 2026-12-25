@@ -1,0 +1,7 @@
+{
+ "candidates": [],
+ "contra": [],
+ "contra_n": 0,
+ "contra_none": "반대 시각 없음(후보 0)",
+ "_설명": "same_as_us는 증권가 기자가 판단해 정한다(contra=true면 반대 후보). 목표가 숫자는 싣지 않는다 — 변화율 토큰만."
+}

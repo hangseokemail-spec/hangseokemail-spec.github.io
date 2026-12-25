@@ -1258,6 +1258,9 @@ def _pm_blog_selftest():
     ids = lambda h, m=0: [c['event_id'] for c in pm_blog(root, D, am, dt.datetime(2026, 12, 23, h, m, tzinfo=K))]   # noqa: E731
     assert ids(5, 45) == ['blog:1', 'blog:2'], ids(5, 45)
     assert ids(20) == ['blog:2'], '지난 판 재실행에서는 시각이 적힌 것만'
+    at = lambda *a: [c['event_id'] for c in pm_blog(root, D, am, dt.datetime(*a, tzinfo=K))]   # noqa: E731  카드·문서 둘 다 시각이 없는 blog:1로 live 양 끝을 봄
+    assert at(2026, 12, 20, 12, 0) == ['blog:2'] and at(2026, 12, 22, 17, 59) == ['blog:2'], '며칠 앞서(전날 18:00 전) 돌리면 시각 없는 카드는 안 믿음'
+    assert at(2026, 12, 22, 18, 0) == ['blog:1', 'blog:2'] and at(2026, 12, 23, 8, 0) == ['blog:1', 'blog:2'] and at(2026, 12, 23, 8, 1) == ['blog:2'], '전날 18:00~판 날 08:00에만 믿음'
     json.dump({'made_at': '2026-12-22T19:00+09:00', 'cards': [b('blog:1')]}, open(p, 'w'))
     assert 'blog:1' in ids(20) and len(pm_blog(root, D, am, dt.datetime(2026, 12, 20, 12, 0, tzinfo=K))) <= len(ids(20)), '며칠 앞서 돌리면 시각 없는 카드는 안 믿음'
     assert ids(20) == ['blog:1'] and pm_blog(root, '2026-12-24', am) == [] and pm_blog(None, D, am) == []

@@ -2,16 +2,17 @@
 <html lang="ko">
 <head>
 <meta charset="utf-8">
-<title>타점 신호등</title>
-<meta name="claude:search" content="미국 주식 차트 신호등. 종목을 찾으면 지금 사도 되는지, 안 되면 얼마에 언제 사는지, 언제 파는지를 초록·노랑·빨강 큰 글자와 가격이 적힌 차트로 보여 준다. 주식 매매 타이밍, 기술적 분석, 매수 매도 신호, 성적표.">
+<title>타점</title>
+<meta name="claude:search" content="미국 주식을 차트만 보고 판정하는 화면. 종목을 찾으면 지금 사도 되는지, 안 되면 얼마에 언제 사는지, 언제 파는지를 BUY·HOLD·위험과 가격이 적힌 차트로 보여 준다. 주식 매매 타이밍, 기술적 분석, 매수 매도 신호, 성적표.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
-<link rel="stylesheet" href="app.css?v=76f15e52">
+<link rel="stylesheet" href="/core/ui/answer.css?v=1">
+<link rel="stylesheet" href="app.css?v=fa885f00b">
 </head>
 <body>
 <header>
   <a class="home" href="/" aria-label="가판대로">‹<span>가판대</span></a>
-  <a class="logo" href="#board" aria-label="타점, 오늘의 목록으로"><i></i><i></i><i></i><b>타점</b></a>
+  <a class="logo" href="#board" aria-label="타점, 오늘의 목록으로"><b>타점</b></a>
   <form id="find" role="search">
     <input id="q" type="search" placeholder="종목 이름이나 티커" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-label="종목 찾기" role="combobox" aria-expanded="false" aria-controls="hits">
     <ul id="hits" role="listbox" hidden></ul>
@@ -22,10 +23,16 @@
     <a href="#record" data-v="record">성적표</a>
   </nav>
 </header>
+<!-- 이전·가판대 단추 — 공용 home.js 머리줄 모드, 지우지 마세요 -->
+<script src="/home.js?v=1222a" data-head="header .home"></script>
 <main id="main"><p class="load">판정을 불러오는 중입니다.</p></main>
-<script src="record.js?v=6772a28b"></script>
-<script src="evolve.js?v=0e784f9c"></script>
-<script src="chart.js?v=7d692ac7"></script>
-<script src="app.js?v=33cc8b01"></script>
+<!-- 장중 시세와 판정 계산: 석스 콜과 같은 파일 -->
+<script src="/pb/live.js"></script>
+<script src="record.js?v=f877865ab"></script>
+<script src="chart.js?v=aa486e25b"></script>
+<script src="act.js?v=ceb4debab"></script>
+<script src="trend.js?v=78a69cb8b"></script>
+<script src="live.js?v=e9a83be6b"></script>
+<script src="app.js?v=cf26b205b"></script>
 </body>
 </html>

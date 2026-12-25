@@ -1,11 +1,11 @@
 {
  "_설명": "연결 고리 상태(공개) — 값·문턱 넘은 정도는 없음. 원본 core/thesis/lines.json, 코드 core/thesis/lines.py",
- "updated": "2026-12-22 07:39",
- "asof": "2026-12-22",
+ "updated": "2026-12-25 17:44",
+ "asof": "2026-12-25",
  "counts": {
-  "켜짐": 4,
-  "꺼짐": 4,
-  "자료 없음": 6,
+  "켜짐": 5,
+  "꺼짐": 8,
+  "자료 없음": 1,
   "쉼": 0
  },
  "lines": {
@@ -31,15 +31,15 @@
    "toward": "깨짐"
   },
   "L-mem-3": {
-   "since": "2026-12-09",
-   "state": "자료 없음",
+   "since": "2026-12-25",
+   "state": "켜짐",
    "test": {
     "verdict": "대기",
     "at": "2026-12-09"
    },
    "frame": "F-mem-cycle",
    "toward": "기본",
-   "why_none": "dram:ddr5_16gb_spot: 비교할 앞 값 없음"
+   "dir": "내림"
   },
   "L-mem-4": {
    "since": "2026-12-10",
@@ -74,15 +74,15 @@
    "toward": "기본"
   },
   "L-ai-1": {
-   "since": "2026-12-09",
-   "state": "자료 없음",
+   "since": "2026-12-25",
+   "state": "켜짐",
    "test": {
     "verdict": "대기",
     "at": "2026-12-09"
    },
    "frame": "F-ai-capex",
    "toward": "기본",
-   "why_none": "twse:server_odm_rev_yoy: 자료 없음"
+   "dir": "내림"
   },
   "L-ai-2": {
    "since": "2026-12-09",
@@ -95,32 +95,24 @@
    "toward": "깨짐"
   },
   "L-ai-3": {
-   "since": "2026-12-09",
-   "state": "자료 없음",
+   "since": "2026-12-25",
+   "state": "꺼짐",
    "test": {
     "verdict": "대기",
     "at": "2026-12-09"
    },
    "frame": "F-ai-capex",
-   "toward": "깨짐",
-   "why_none": "fred:BAMLH0A0HYM2: 자료 없음",
-   "need": [
-    "오라클 CDS 계열(없으면 하이일드만)"
-   ]
+   "toward": "깨짐"
   },
   "L-ai-4": {
-   "since": "2026-12-09",
-   "state": "자료 없음",
+   "since": "2026-12-25",
+   "state": "꺼짐",
    "test": {
     "verdict": "대기",
     "at": "2026-12-09"
    },
    "frame": "F-ai-capex",
-   "toward": "기본",
-   "why_none": "tw_export_orders_yoy: 자료 없음",
-   "need": [
-    "탐사 후보 시험(20261209-지표탐사-시험)"
-   ]
+   "toward": "기본"
   },
   "L-kr-1": {
    "since": "2026-12-09",
@@ -141,31 +133,26 @@
    },
    "frame": "F-kr-flow",
    "toward": "과열",
-   "why_none": "credit_deposit: 자료 없음",
-   "need": [
-    "krx_deriv 옵션(응답 지연 확인)"
-   ]
+   "why_none": "credit_deposit: 자료 없음"
   },
   "L-kr-3": {
-   "since": "2026-12-21",
-   "state": "켜짐",
+   "since": "2026-12-23",
+   "state": "꺼짐",
    "test": {
     "verdict": "대기",
     "at": "2026-12-09"
    },
    "frame": "F-kr-flow",
-   "toward": "공포",
-   "dir": "내림"
+   "toward": "공포"
   },
   "L-kr-4": {
-   "since": "2026-12-09",
-   "state": "자료 없음",
+   "since": "2026-12-25",
+   "state": "꺼짐",
    "test": {
     "verdict": "대기",
     "at": "2026-12-09"
    },
-   "frame": "F-kr-flow",
-   "why_none": "flow5d_rank: 자료 없음"
+   "frame": "F-kr-flow"
   }
  },
  "frames": {
@@ -173,7 +160,7 @@
    "lean": "기본",
    "partial": null,
    "votes": {
-    "기본": 3
+    "기본": 4
    },
    "rules": {
     "기본": true,
@@ -182,46 +169,40 @@
    },
    "on": [
     "L-mem-1",
+    "L-mem-3",
     "L-mem-4",
     "L-mem-5"
    ],
-   "nodata": [
-    "L-mem-3"
-   ]
+   "nodata": []
   },
   "F-ai-capex": {
-   "lean": null,
+   "lean": "기본",
    "partial": null,
+   "votes": {
+    "기본": 1
+   },
+   "rules": {
+    "기본": true,
+    "강세": false,
+    "깨짐": false
+   },
+   "on": [
+    "L-ai-1"
+   ],
+   "nodata": []
+  },
+  "F-kr-flow": {
+   "lean": "기본",
+   "partial": true,
    "votes": {},
    "rules": {
     "기본": null,
-    "강세": null,
-    "깨짐": null
+    "과열": null,
+    "공포": false
    },
    "on": [],
    "nodata": [
-    "L-ai-1",
-    "L-ai-3",
-    "L-ai-4"
-   ]
-  },
-  "F-kr-flow": {
-   "lean": "공포",
-   "partial": null,
-   "votes": {
-    "공포": 1
-   },
-   "rules": {
-    "기본": false,
-    "과열": null,
-    "공포": true
-   },
-   "on": [
-    "L-kr-3"
-   ],
-   "nodata": [
-    "L-kr-2",
-    "L-kr-4"
+    "L-kr-2"
    ]
   }
  }

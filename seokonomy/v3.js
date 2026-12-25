@@ -48,7 +48,7 @@ window.SKV3 = (() => {
   function render(id, x, TB) {
     const N = x.nums || {};
     const tab = (x.tabs || []).find(t => t.id === id) || (x.tabs || [])[0];
-    ENC = x.refs_enc || null; if (ENC && ENC !== REFS) { REFS = ENC; URLS = null; } CUR = tab.id;
+    ENC = x.refs_enc || null; if (ENC && ENC !== REFS) { REFS = ENC; URLS = null; unlockSaved().catch(() => null); } CUR = tab.id;
     if (!tab) return '<p>이 호를 읽지 못했습니다.</p>';
     const first = tab === (x.tabs || [])[0];
     const title = first && x.title ? x.title : tab.title;
@@ -129,38 +129,56 @@ window.SKV3 = (() => {
       if (raw) try { localStorage.setItem(LSK, raw); } catch (e) { /* 없음 */ }
     }
     if (!raw) return null;
-    try { return await openWith(b64(raw)); } catch (e) { return null; }   // 예전처럼 지우지 않음(X25519 못 하는 옛 브라우저에서 열쇠를 잃지 않게)
+    try { const u = await openWith(b64(raw)); shareSeed(raw); return u; } catch (e) { return null; }   // 예전처럼 지우지 않음(X25519 못 하는 옛 브라우저에서 열쇠를 잃지 않게)
   }
-  async function unlockPw(pw) {
-    const seed = await seedFrom(pw); await openWith(seed);
-    const raw = btoa(String.fromCharCode(...seed));
+  /* 12/24 석스님 '금융 앱 비밀번호 하나로': 원문 열쇠는 서버가 맡아 두고, 실적 레이더·자산관리사와 같은 잠금(/api/radar/login)이 풀린 기기에만 준다.
+     이미 열리는 기기가 한 번 맡기면(shareSeed) 그 뒤로는 새 비밀번호 하나로 어느 기기에서나 열린다. */
+  const api = (p, body) => fetch('/api/radar/' + p, body ? {method: 'POST', headers: {'content-type': 'application/json'}, body: JSON.stringify(body)} : {cache: 'no-store'});
+  let shared = false;
+  function shareSeed(raw) {
+    if (shared) return; shared = true;
+    api('refkey').then(r => { if (r.status === 404) return api('refkey', {k: raw}); if (r.status === 401) shared = false; }).catch(() => { shared = false; });
+  }
+  function saveSeed(raw) {
     try { localStorage.setItem(LSK, raw); } catch (e) { /* 저장 못 해도 이번엔 열림 */ }
     seoksKeep().then(K => K && K.set('seokonomy-ref', raw));
+  }
+  async function unlockServer() {
+    const r = await api('refkey'); if (!r.ok) return null;
+    const {k} = await r.json(); const u = await openWith(b64(k)); saveSeed(k); return u;
+  }
+  async function unlockPw(pw) {
+    const lg = await api('login', {pw}).catch(() => null);
+    if (lg && lg.status === 429) throw new Error('여러 번 틀려 10분 동안 막혔습니다. 잠시 뒤 다시 넣어 주십시오.');
+    if (lg && lg.ok) { const u = await unlockServer().catch(() => null); if (u) return u; }
+    const seed = await seedFrom(pw), raw = btoa(String.fromCharCode(...seed));
+    try { await openWith(seed); } catch (e) { throw new Error(lg && lg.ok ? '비밀번호는 맞습니다. 원문을 열어 본 적이 있는 기기에서 석코노미를 한 번 열어 두면 이 기기에서도 열립니다.' : '비밀번호가 맞지 않습니다.'); }
+    saveSeed(raw); shareSeed(raw);
     return URLS;
   }
   function refsHtml(refs) {
     return `<h2 class="v3-h">원문</h2><ol class="v3-refs">${refs.map(r => `<li><a class="v3-ref" data-ref="${r.n}" href="#">${esc(r.broker || '')}${r.date ? ` · ${esc(sdate(r.date))}` : ''} — ${esc(r.title || '')}</a></li>`).join('')}</ol>`;
   }
   async function goRef(n) {
-    let u = URLS || await unlockSaved();
+    let u = URLS || await unlockSaved() || await unlockServer().catch(() => null);
     if (!u) { askPw(n); return; }
-    const url = u[`${CUR}:${n}`] || u[n]; if (url) window.open(url, '_blank', 'noopener'); else alert('이 원문은 아직 주소가 없습니다.');
+    const url = u[`${CUR}:${n}`] || u[n]; if (url) window.open(url, '_blank', 'noopener'); else alert('이 원문은 아직 링크가 없습니다.');
   }
   function askPw(n) {
     let m = document.getElementById('v3pw');
-    if (!m) { m = document.createElement('div'); m.id = 'v3pw'; m.innerHTML = '<form class="v3-pwbox"><p>원문 링크는 비밀번호를 한 번 넣으면 이 기기에서 계속 열립니다.</p><input type="password" inputmode="numeric" autocomplete="current-password" aria-label="비밀번호"><button>열기</button><p class="v3-pwerr"></p></form>'; document.body.appendChild(m);
+    if (!m) { m = document.createElement('div'); m.id = 'v3pw'; m.innerHTML = '<form class="v3-pwbox"><p>원문 링크는 비밀번호를 한 번 넣으면 이 기기에서 계속 열립니다.</p><input type="password" autocomplete="current-password" aria-label="비밀번호"><button>열기</button><p class="v3-pwerr"></p></form>'; document.body.appendChild(m);
       m.addEventListener('click', e => { if (e.target === m) m.classList.remove('on'); }); }
     const f = m.querySelector('form'), inp = m.querySelector('input'), er = m.querySelector('.v3-pwerr');
     er.textContent = ''; inp.value = ''; m.classList.add('on'); setTimeout(() => inp.focus(), 50);
-    f.onsubmit = async ev => { ev.preventDefault(); try { await unlockPw(inp.value); m.classList.remove('on'); goRef(n); } catch (e) { er.textContent = '비밀번호가 맞지 않습니다.'; } };
+    f.onsubmit = async ev => { ev.preventDefault(); try { await unlockPw(inp.value); m.classList.remove('on'); goRef(n); } catch (e) { er.textContent = e.message; } };
   }
   /* 석스님 반응(12/13 15:06 "그리고 내 반응") — 한 번 누르면 메일 앱에 제목이 채워진 편지(보내기만). 토요일 편집장이 [석코노미반응] 메일을 읽어
      core/seokonomy/feedback.jsonl에 적고 다음 호 주제 가중치·기준서에 반영(FEEDBACK.md). 주소는 이미 공개된 privacy 페이지의 것. */
-  const REACT = [['좋았다', '남은 게 있었다'], ['보통', '그저 그랬다'], ['없었다', '남은 게 없었다']];
+  const REACT = [['좋았다', '남는 게 있었다'], ['보통', '그저 그랬다'], ['없었다', '남는 게 없었다']];
   function react(x) {
     const no = x.issue, d = x.date, to = 'hangseokemail' + '@' + 'gmail.com';
     const href = r => `mailto:${to}?subject=${encodeURIComponent(`[석코노미반응] 제${no}호(${d}) ${r}`)}&body=${encodeURIComponent('한 줄(선택): \n어느 탭(선택): ')}`;
-    return `<div class="v3-react"><p class="v3-rq">이번 호에서 남은 게 있었나요?</p><div class="v3-rb">${REACT.map(([k, t]) => `<a class="v3-rbtn" href="${href(t)}" data-r="${k}">${k}</a>`).join('')}</div></div>`;
+    return `<div class="v3-react"><p class="v3-rq">이번 호에서 남는 게 있었나요?</p><div class="v3-rb">${REACT.map(([k, t]) => `<a class="v3-rbtn" href="${href(t)}" data-r="${k}">${k}</a>`).join('')}</div></div>`;
   }
   let OV = {};
   const arr_ = v => Array.isArray(v) ? v : [v];
@@ -191,22 +209,43 @@ window.SKV3 = (() => {
   document.addEventListener('keydown', e => { if (e.key === 'Escape') closeOv(); });
   document.addEventListener('click', e => { const r = e.target.closest('a.v3-ref'); if (r) { e.preventDefault(); goRef(r.dataset.ref); } });
   addEventListener('hashchange', closeOv);
-  /* 채우기: .v3-fill 안 .v3-fps의 문단을 하나씩 보이며 카드(단)가 넘치기 직전까지 — 문단 중간에서 자르지 않는다 */
+  /* 채우기: 카드에 들어가는 데까지 '온전한 문장'만 보인다(12/22 석스님 "위아래 잘리지 않게" — 줄 중간에서 자르고 흐리게 하던 것을 없앰). 전체는 '자세히'로. */
+  const raw = new WeakMap();   // 글자 맞춤(textfit)이 손대기 전 문단 원문
+  function fullP(p) { if (!raw.has(p)) raw.set(p, p.innerHTML); return raw.get(p); }
+  function upto(p, n) {   // 문단을 앞 n문장으로. 문장이 n개보다 적으면 false
+    p.innerHTML = fullP(p);
+    const w = document.createTreeWalker(p, NodeFilter.SHOW_TEXT), full = p.textContent, ends = [];
+    for (const m of full.matchAll(/[다요까죠][.?!][”"’')]*(?=\s|$)|[?!][”"’')]*(?=\s|$)/g)) ends.push(m.index + m[0].length);
+    if (n > ends.length || !ends.length) return false;
+    let at = ends[n - 1], node; while ((node = w.nextNode()) && at > node.data.length) at -= node.data.length;
+    if (!node) return false;
+    // 문장 끝에 바로 붙은 원문 번호(위첨자)는 함께 남긴다
+    const r = document.createRange(); r.setStart(node, at); r.setEnd(p, p.childNodes.length);
+    if (at === node.data.length && node.nextSibling && node.nextSibling.nodeName === 'A') r.setStartAfter(node.nextSibling);
+    r.deleteContents(); return true;
+  }
   function fillAll(a) {
     a.querySelectorAll('.v3-fill').forEach(c => {
       const box = c.querySelector('.v3-fps'); if (!box) return;
-      const ps = [...box.children]; ps.forEach(p => { p.style.display = ''; }); box.style.maxHeight = ''; box.classList.remove('fade');
-      const over = () => c.scrollHeight > c.clientHeight + 1 || box.scrollHeight > box.clientHeight + 1;
-      if (!over()) return;
-      // 상자 바닥 아래에서 시작하는 문단은 숨기고, 걸친 문단은 줄 단위로 잘라 끝 두 줄을 흐리게(이어짐 표시) — 두 줄도 안 남으면 그 문단도 숨김
-      const H0 = box.clientHeight;
-      for (const p of ps) if (p.offsetTop >= H0) p.style.display = 'none';
-      const vis = ps.filter(p => p.style.display !== 'none'), last = vis[vis.length - 1];
-      if (!last) return;
-      const lh = parseFloat(getComputedStyle(last).lineHeight) || 27, room = H0 - last.offsetTop, lines = Math.floor(room / lh);
-      if (lines < 2) { last.style.display = 'none'; return; }
-      if (last.offsetTop + last.offsetHeight > H0) { box.style.maxHeight = (last.offsetTop + lines * lh) + 'px'; box.classList.add('fade'); }
+      const ps = [...box.children]; box.style.maxHeight = ''; box.classList.remove('fade');
+      ps.forEach(p => { p.style.display = ''; const cut = p.dataset.cut; if (p.tagName === 'P') { fullP(p); if (cut) { p.innerHTML = raw.get(p); delete p.dataset.cut; } } });
+      const m = c.querySelector(':scope>.v3-more');
+      const over = () => c.scrollHeight > c.clientHeight + 1 || box.scrollHeight > box.clientHeight + 1 || (m && m.getBoundingClientRect().bottom > c.getBoundingClientRect().bottom - 6);
+      for (let i = ps.length - 1; i >= 0 && over(); i--) {
+        const p = ps[i]; p.style.display = 'none';
+        if (p.tagName !== 'P' || over()) continue;   // 이 문단을 통째로 빼도 넘치면 앞 문단으로
+        p.style.display = ''; let n = 0;
+        while (upto(p, n + 1) && !over()) n++;
+        if (n === 1 && (i || c.querySelector('.v3-short'))) n = 0;   // 문단에서 한 문장만 남으면 뜬금없으니 뺀다
+        if (n) { upto(p, n); p.dataset.cut = n; } else { p.innerHTML = raw.get(p); p.style.display = 'none'; }
+        break;
+      }
     });
+  }
+  /* 한 주: 왼쪽·가운데 단이 화면보다 길면 글자와 줄 사이를 한 단계씩 줄여 담는다(그래도 길면 그 단만 안에서 밀어 봄) */
+  function fitCols(a) {
+    if (!a.classList.contains('week')) return;
+    a.querySelectorAll('.v3c1,.v3c2').forEach(c => { for (let k = 0; k <= 5; k++) { c.dataset.k = k; if (c.scrollHeight <= c.clientHeight + 1) break; } });
   }
   const MQ = matchMedia('(min-width: 1180px) and (min-height: 680px)');
   const WIDE = () => MQ.matches;
@@ -220,7 +259,7 @@ window.SKV3 = (() => {
     const lead = cards[0].classList.contains('v3-lead');
     const rest = cards.filter(c => c !== last && !c.classList.contains('v3-lead')).length, rows = Math.ceil(rest / 2);
     if (!rows) return;
-    last.querySelectorAll('.v3-fps > *').forEach(p => { p.style.display = ''; });
+    last.querySelectorAll('.v3-fps > *').forEach(p => { p.style.display = ''; if (p.dataset.cut) { p.innerHTML = fullP(p); delete p.dataset.cut; } });
     const box = last.querySelector('.v3-fps'); if (box) { box.style.maxHeight = ''; box.classList.remove('fade'); }
     last.style.alignSelf = 'start'; last.style.overflow = 'visible';
     const need = Math.ceil(last.getBoundingClientRect().height) + 2;
@@ -233,8 +272,7 @@ window.SKV3 = (() => {
     (root || document).querySelectorAll('article.v3w').forEach(a => {
       const top = a.getBoundingClientRect().top + scrollY;
       a.style.setProperty('--v3h', Math.max(520, innerHeight - top - 18) + 'px');
-      boardRows(a);
-      fillAll(a);
+      fitCols(a);
       // 화면이 낮으면(사파리 도구 막대 등) 카드 글이 잘리지 않게 글 크기를 한 단계씩 줄임(16→14px, 맨 위 큰 카드 19→16px)
       // 잘림 = 요약 글이 넘치거나, 카드의 '자세히' 단추가 카드 바닥 안쪽(6px)에 다 들어오지 않음(12/13 16:00 "자세히 카드 잘린다")
       const btnCut = () => [...a.querySelectorAll('.v3-card')].some(c => { const m = c.querySelector(':scope>.v3-more'); return m && m.getBoundingClientRect().bottom > c.getBoundingClientRect().bottom - 6; });

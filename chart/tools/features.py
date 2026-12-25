@@ -4,13 +4,47 @@
 사용(모듈): build(px_dir, dates="sample"|"last:N"|list) → DataFrame(행 = 종목·날짜)
 """
 import os, json, warnings, numpy as np, pandas as pd, talib
-import ta as ta_lib  # bukosabino/ta: 볼텍스·KST
-import pandas_ta_classic as pta  # pandas-ta-classic: 슈퍼트렌드·스퀴즈
+from decimal import Decimal
+import pandas_ta_classic as pta  # pandas-ta-classic: 슈퍼트렌드
 warnings.filterwarnings("ignore")
-from signals import load_csv, detect
+from signals import load_csv, detect, recent
 import minervini as MV   # 미너비니 SEPA·시장 꼭지/바닥(2026-11-26 선생님 지시)
 
 HERE = os.path.dirname(os.path.abspath(__file__))
+
+
+def _supertrend_loop_py(c_arr, ub_arr, lb_arr, m):
+    """pandas-ta-classic 0.9.0 슈퍼트렌드 반복과 같은 계산(한 줄씩 대응). 다른 점은 넘파이 칸 대신 파이썬 실수를 쓰는 것뿐.
+    서버엔 numba가 없어 패키지 반복이 순수 파이썬으로 돌아 종목당 0.4~1.4초가 걸렸다(12/23 진단 core/ops/chart_st_diag.txt)."""
+    nan = float("nan")
+    c, ub, lb = c_arr.tolist(), ub_arr.tolist(), lb_arr.tolist()
+    dir_, trend, long, short = [nan] * m, [nan] * m, [nan] * m, [nan] * m
+    fu = fl = nan
+    for i in range(1, m):
+        if fu != fu or fl != fl:
+            nu, nl, d = ub[i], lb[i], 1.0
+        else:
+            nu = ub[i] if ub[i] < fu or c[i - 1] > fu else fu
+            nl = lb[i] if lb[i] > fl or c[i - 1] < fl else fl
+            d = 1.0 if c[i] > fu else -1.0 if c[i] < fl else dir_[i - 1]
+        fu, fl = nu, nl
+        if fu != fu or fl != fl: continue
+        dir_[i] = d
+        if d > 0: trend[i] = long[i] = fl
+        else: trend[i] = short[i] = fu
+    return tuple(np.array(x, dtype=float) for x in (dir_, trend, long, short))
+
+
+def _fast_supertrend():
+    """numba가 없고 패키지가 위에서 옮긴 판(0.9.0)일 때만 반복을 바꿔 끼운다. 판이 바뀌면 패키지 것을 그대로 쓴다(느려도 값이 먼저)."""
+    import importlib, importlib.util
+    try: mod = importlib.import_module("pandas_ta_classic.overlap.supertrend")   # 패키지가 늦게 불러오므로 먼저 부른다
+    except ImportError: return
+    if importlib.util.find_spec("numba") is None and getattr(pta, "__version__", "") == "0.9.0" and hasattr(mod, "_supertrend_loop"):
+        mod._supertrend_loop = _supertrend_loop_py
+
+
+_fast_supertrend()
 
 # 특징 이름 → (각도, 화면 이름)
 FEATURES = {
@@ -52,8 +86,8 @@ FEATURES = {
     # 미너비니 SEPA(2026-11-26) — 하나의 스타일·각도로 넣고 모델이 비중을 배운다(표본 밖 검증으로 채택)
     "rs_rating": ("미너비니", "RS 등급(1~99, IBD식)"), "tt8": ("미너비니", "트렌드 템플릿 8개 충족 수(RS 포함)"),
     "stage": ("미너비니", "스테이지(1 바닥·2 상승·3 천정·4 하락)"), "vcp_cnt": ("미너비니", "변동성 수축(VCP) 횟수"),
-    "vcp_last": ("미너비니", "최근 2주 변동 폭(수축 정도)"), "vol_dry": ("미너비니", "거래량 마름(10일/50일)"),
-    "piv_dist": ("미너비니", "피벗(8주 고가)과의 거리"), "bo5": ("미너비니", "최근 1주 거래량 실은 돌파"),
+    "vcp_last": ("미너비니", "최근 2주 변동 폭(수축 정도)"), "vol_dry": ("미너비니", "거래량 감소(10일/50일)"),
+    "piv_dist": ("미너비니", "피벗(8주 고가)과의 거리"), "bo5": ("미너비니", "최근 1주 거래량 동반 돌파"),
     "climax": ("미너비니", "소진형 급등"), "sell50v": ("미너비니", "최근 1주 큰 거래량 50일선 이탈"), "sepa": ("미너비니", "SEPA 종합 점수"),
     "top_score": ("시장", "시장 꼭지 점수(0~100)"), "bot_score": ("시장", "시장 바닥 점수(0~100)"),
     "lead50": ("시장", "주도주(RS 90+) 50일선 아래 비율"), "expo": ("시장", "제안 주식 노출(%)"),
@@ -80,8 +114,8 @@ def line_scale(raw, date, rec):
     try: c, r = float(raw.close.loc[d]), float(rec)
     except (TypeError, ValueError): return None
     if not (c > 0 and r > 0 and c != float("inf") and r != float("inf")): return None   # 유한한 양수끼리만(NaN은 비교에서 거짓)
-    k = c / r
-    return 1.0 if abs(k - 1) <= 0.02 else k
+    C, R = Decimal(repr(c)), Decimal(repr(r))   # 경계는 적힌 가격의 십진값으로 — 102/100 − 1 = 0.020000000000000018이라 딱 2%가 분할로 읽히던 것
+    return 1.0 if 98 * R <= 100 * C <= 102 * R else c / r
 
 
 def distribution_days(d):
@@ -174,25 +208,69 @@ def market_frame(px_dir, tickers):
     return m, secs
 
 
-def stock_features(df, m, sec):
-    """종목 하나의 매일 특징값과 목표값."""
+LOOKBACK = 330   # 창이 정해진 특징이 돌아보는 가장 긴 길이(252거래일 + 여유) — tests/engine_same.py가 전체 계산과 견준다
+PANEL = 100      # 한 번에 묶어 셈하는 종목 수(메모리)
+
+
+def weekly_close(c):
+    """c.resample("W-FRI").last().dropna()과 같은 값 — 20년치 금요일 달력을 종목마다 새로 만들지 않는다(12/24)."""
+    c = c.dropna(); d = c.index.values.astype("datetime64[D]").astype(np.int64)
+    fri = d + (1 - d) % 7   # 1970-01-01(0)은 목요일 → 금요일은 7로 나눈 나머지 1
+    end = np.flatnonzero(np.r_[fri[1:] != fri[:-1], True]) if len(d) else np.array([], dtype=int)
+    return pd.Series(c.values[end], index=pd.DatetimeIndex(fri[end].astype("datetime64[D]")).as_unit(c.index.unit))
+
+
+def long_part(df, m, last=None):
+    """한 종목에서 처음부터 이어지는 지표(지수평균·RSI·ATR·MACD·SAR·슈퍼트렌드·주봉)와 신호 간격 — 늘 전체 이력으로 셈한다.
+    last=N이면 창이 정해진 특징에 필요한 마지막 N + LOOKBACK봉만 남겨 돌려준다. → {"px": 봉, "w": {이름: 배열}}"""
     df = df[~df.index.duplicated()].reindex(m.index.intersection(df.index))
-    c, h, l, o, v = df.close, df.high, df.low, df.open, df.volume
+    c, h, l, v = df.close, df.high, df.low, df.volume
     C, H, L, V = c.values, h.values, l.values, v.values.astype(float)
-    f = pd.DataFrame(index=df.index)
+    macd, _, mh = talib.MACD(C, 12, 26, 9)
+    W = {"atr": talib.ATR(H, L, C, 14), "adx": talib.ADX(H, L, C, 14), "rsi14": talib.RSI(C, 14),
+         "stoch": talib.STOCH(H, L, C, 14, 3, 0, 3, 0)[0], "stochrsi": talib.STOCHRSI(C, 14, 3, 3, 0)[0], "macd": macd, "mh": mh,
+         "ema20": c.ewm(span=20, adjust=False).mean().values, "cci": talib.CCI(H, L, C, 20), "willr": talib.WILLR(H, L, C, 14),
+         "mfi": talib.MFI(H, L, C, V, 14), "roc10": talib.ROC(C, 10), "trix": talib.TRIX(C, 15), "ultosc": talib.ULTOSC(H, L, C, 7, 14, 28),
+         "aroon": talib.AROONOSC(H, L, 25), "dmi": talib.PLUS_DI(H, L, C, 14) - talib.MINUS_DI(H, L, C, 14), "sar": talib.SAR(H, L, 0.02, 0.2),
+         "bar": np.arange(len(c), dtype=float)}
+    try: W["st"] = pta.supertrend(h, l, c, 10, 3.0).iloc[:, 0].values
+    except Exception: W["st"] = np.full(len(c), np.nan)
+    wk = weekly_close(c)
+    w10, w30, w40 = wk.rolling(10).mean(), wk.rolling(30).mean(), wk.rolling(40).mean()
+    wal = ((wk > w10).astype(float) + (w10 > w30).astype(float) + (w30 > w40).astype(float)).where(w40.notna())
+    wrsi = pd.Series(talib.RSI(wk.values, 14), index=wk.index)
+    # 주봉 값은 그 주가 끝난 다음 날부터 쓴다(미래 정보 방지)
+    W["wk_align"] = wal.shift(1).reindex(df.index, method="ffill").values
+    W["wk_rsi"] = wrsi.shift(1).reindex(df.index, method="ffill").values
+    n = len(df)
+    for k in ("cb", "cs", "ib", "is", "pb", "ps"): W[k] = np.zeros(n)
+    for i, nm, d, kind in (detect(df) if last is None else recent(df, last + 20)):   # 가장 긴 신호 창이 20봉
+        W[{"캔들": "c", "지표": "i", "차트 패턴": "p"}[kind] + ("b" if d > 0 else "s")][i] += 1
+    cut = 0 if last is None else max(0, n - last - LOOKBACK)
+    return {"px": df.iloc[cut:], "w": {k: x[cut:].copy() for k, x in W.items()} if cut else W}
+
+
+def window_part(P, m, secs):
+    """창이 정해진 특징과 목표값. P: [(열 이름, 섹터 ETF, long_part 결과)] — 날짜가 모두 같은 종목끼리 묶어 표(날짜 × 종목) 하나로 셈한다.
+    한 종목씩 셈하면 값은 같은데 판다스를 부르는 비용이 종목마다 100번씩 되풀이된다. → {특징: 표}"""
+    idx, cols = P[0][2]["px"].index, [t for t, _, _ in P]
+    tab = lambda get: pd.DataFrame(np.column_stack([get(x) for _, _, x in P]), index=idx, columns=cols)
+    c, h, l, o, v = (tab(lambda x, k=k: x["px"][k].values) for k in ("close", "high", "low", "open", "volume"))
+    W = {k: tab(lambda x, k=k: x["w"][k]) for k in P[0][2]["w"]}
+    M = m.reindex(idx)
+    minus = lambda a, k: a.sub(M[k], axis=0)
+    same = lambda k: pd.DataFrame(np.repeat(M[k].values[:, None], len(cols), axis=1) if k in M else np.nan, index=idx, columns=cols)
+    f = {}
     ma20, ma50, ma200 = c.rolling(20).mean(), c.rolling(50).mean(), c.rolling(200).mean()
-    atr = pd.Series(talib.ATR(H, L, C, 14), index=df.index)
-    ret = c.pct_change()
+    atr = W["atr"]
+    ret = c / c.shift(1) - 1
     f["d200"] = c / ma200 - 1
     f["d50"] = c / ma50 - 1
     f["slope200"] = ma200 / ma200.shift(20) - 1
     f["slope50"] = ma50 / ma50.shift(10) - 1
-    f["align"] = (c > ma20).astype(float) + (ma20 > ma50).astype(float) + (ma50 > ma200).astype(float)
-    f.loc[ma200.isna(), "align"] = np.nan
-    f["adx"] = talib.ADX(H, L, C, 14)
-    lc = np.log(c)
-    tt = pd.Series(np.arange(len(c), dtype=float), index=c.index)
-    rr = lc.rolling(126).corr(tt)
+    f["align"] = ((c > ma20).astype(float) + (ma20 > ma50).astype(float) + (ma50 > ma200).astype(float)).where(ma200.notna())
+    f["adx"] = W["adx"]
+    rr = np.log(c).rolling(126).corr(W["bar"], pairwise=False)
     f["r2_126"] = np.sign(rr) * rr ** 2
     f["r12_1"] = c.shift(21) / c.shift(252) - 1
     f["r6_1"] = c.shift(21) / c.shift(126) - 1
@@ -201,115 +279,110 @@ def stock_features(df, m, sec):
     f["up52lo"] = c / l.rolling(252, min_periods=120).min() - 1
     f["r5"] = c / c.shift(5) - 1
     f["r21"] = c / c.shift(21) - 1
-    f["rsi14"] = talib.RSI(C, 14)
+    f["rsi14"] = W["rsi14"]
     sd20 = c.rolling(20).std()
     f["z20"] = (c - ma20) / sd20
     f["ma20_atr"] = (c - ma20) / atr
-    k_, _ = talib.STOCH(H, L, C, 14, 3, 0, 3, 0)
-    f["stoch"] = k_
-    sk, _ = talib.STOCHRSI(C, 14, 3, 3, 0)
-    f["stochrsi"] = sk
-    macd, msig, mh = talib.MACD(C, 12, 26, 9)
-    A = atr.values
-    f["macd_h"] = mh / A
-    f["macd_n"] = macd / A
-    f["macd_slope"] = f.macd_h - f.macd_h.shift(5)
+    f["stoch"] = W["stoch"]
+    f["stochrsi"] = W["stochrsi"]
+    f["macd_h"] = W["mh"] / atr
+    f["macd_n"] = W["macd"] / atr
+    f["macd_slope"] = f["macd_h"] - f["macd_h"].shift(5)
     bbw = 4 * sd20 / ma20
     f["bbw_rk"] = bbw.rolling(120, min_periods=60).rank(pct=True)
-    ema20 = c.ewm(span=20, adjust=False).mean()
-    f["keltner"] = (c - ema20) / (2 * atr)
+    f["keltner"] = (c - W["ema20"]) / (2 * atr)
     hh20, ll20 = h.rolling(20).max(), l.rolling(20).min()
     f["donch"] = (c - ll20) / (hh20 - ll20).replace(0, np.nan)
-    f["cci"] = talib.CCI(H, L, C, 20)
-    f["willr"] = talib.WILLR(H, L, C, 14)
-    f["mfi"] = talib.MFI(H, L, C, V, 14)
-    f["cmf"] = talib.ADOSC(H, L, C, V, 3, 10) / v.rolling(20).mean().replace(0, np.nan)
+    f["cci"] = W["cci"]
+    f["willr"] = W["willr"]
+    f["mfi"] = W["mfi"]
     mfm = ((c - l) - (h - c)) / (h - l).replace(0, np.nan)
-    f["cmf"] = (mfm * v).rolling(20).sum() / v.rolling(20).sum().replace(0, np.nan)
-    f["roc10"] = talib.ROC(C, 10)
-    f["trix"] = talib.TRIX(C, 15)
-    f["ultosc"] = talib.ULTOSC(H, L, C, 7, 14, 28)
-    f["aroon"] = talib.AROONOSC(H, L, 25)
-    f["dmi"] = talib.PLUS_DI(H, L, C, 14) - talib.MINUS_DI(H, L, C, 14)
-    f["psar"] = (c - talib.SAR(H, L, 0.02, 0.2)) / atr
+    vs20 = v.rolling(20).sum().replace(0, np.nan)
+    f["cmf"] = (mfm * v).rolling(20).sum() / vs20
+    for k in ("roc10", "trix", "ultosc", "aroon", "dmi"): f[k] = W[k]
+    f["psar"] = (c - W["sar"]) / atr
     tenkan = (h.rolling(9).max() + l.rolling(9).min()) / 2
     kijun = (h.rolling(26).max() + l.rolling(26).min()) / 2
     span_a = ((tenkan + kijun) / 2).shift(26)
     span_b = ((h.rolling(52).max() + l.rolling(52).min()) / 2).shift(26)
     top, bot = np.maximum(span_a, span_b), np.minimum(span_a, span_b)
-    f["ichi_cloud"] = np.where(c > top, (c - top) / atr, np.where(c < bot, (c - bot) / atr, 0.0))
-    f.loc[span_b.isna(), "ichi_cloud"] = np.nan
+    f["ichi_cloud"] = pd.DataFrame(np.where(c > top, (c - top) / atr, np.where(c < bot, (c - bot) / atr, 0.0)), index=idx, columns=cols).where(span_b.notna())
     f["ichi_tk"] = (tenkan - kijun) / atr
-    try:
-        st = pta.supertrend(h, l, c, 10, 3.0)
-        f["supertrend"] = (c - st.iloc[:, 0]) / atr
-        sq = pta.squeeze(h, l, c)
-        f["sqz_on"] = sq["SQZ_ON"]; f["sqz_mom"] = sq.iloc[:, 0] / atr
-    except Exception:
-        f["supertrend"] = np.nan; f["sqz_on"] = np.nan; f["sqz_mom"] = np.nan
-    vi = ta_lib.trend.VortexIndicator(h, l, c, 14)
-    f["vortex"] = vi.vortex_indicator_diff()
-    kst = ta_lib.trend.KSTIndicator(c)
-    f["kst"] = kst.kst_diff() / 100
+    f["supertrend"] = (c - W["st"]) / atr
+    # TTM 스퀴즈(pandas-ta-classic squeeze 기본값): 볼린저(20·2, 모표준편차)가 켈트너(20일 평균 ± 1.5 × 평균 실제 변동폭) 안이면 응축
+    pc = c.shift(1)
+    tr = np.maximum(np.maximum(h - l, (h - pc).abs()), (pc - l).abs())
+    bb, kc = 2.0 * c.rolling(20).std(ddof=0), 1.5 * tr.rolling(20).mean()
+    f["sqz_on"] = ((ma20 - bb > ma20 - kc) & (ma20 + bb < ma20 + kc)).astype(float).where(kc.notna() & bb.notna())
+    f["sqz_mom"] = c.diff(12).rolling(6).mean() / atr
+    # 볼텍스(14)·KST — ta 라이브러리 식 그대로. 앞 값이 없는 첫 봉들은 라이브러리처럼 평균 종가로 채운다
+    def back(k):
+        x = c.shift(k); x.iloc[:k] = np.broadcast_to(c.mean().values, x.iloc[:k].shape); return x
+    p1 = back(1)
+    trn = np.maximum(np.maximum(h - l, (h - p1).abs()), (l - p1).abs()).rolling(14).sum()
+    f["vortex"] = (h - l.shift(1)).abs().rolling(14).sum() / trn - (l - h.shift(1)).abs().rolling(14).sum() / trn
+    rc = [((c - back(k)) / back(k)).rolling(w).mean() for k, w in ((10, 10), (15, 10), (20, 10), (30, 15))]
+    kst = 100 * (rc[0] + 2 * rc[1] + 3 * rc[2] + 4 * rc[3])
+    f["kst"] = (kst - kst.rolling(9, min_periods=0).mean()) / 100
     ma150 = c.rolling(150).mean()
-    rk = None
     tt = ((c > ma150) & (c > ma200)).astype(float) + (ma150 > ma200).astype(float) + (ma200 > ma200.shift(21)).astype(float) \
         + ((ma50 > ma150) & (ma50 > ma200)).astype(float) + (c > ma50).astype(float) \
-        + (f.up52lo >= 0.30).astype(float) + (f.near52 >= 0.75).astype(float)
+        + (f["up52lo"] >= 0.30).astype(float) + (f["near52"] >= 0.75).astype(float)
     f["tt_score"] = tt.where(ma200.notna())
-    wk = c.resample("W-FRI").last().dropna()
-    w10, w30, w40 = wk.rolling(10).mean(), wk.rolling(30).mean(), wk.rolling(40).mean()
-    wal = ((wk > w10).astype(float) + (w10 > w30).astype(float) + (w30 > w40).astype(float)).where(w40.notna())
-    wrsi = pd.Series(talib.RSI(wk.values, 14), index=wk.index)
-    # 주봉 값은 그 주가 끝난 다음 날부터 쓴다(미래 정보 방지)
-    f["wk_align"] = wal.shift(1).reindex(df.index, method="ffill")
-    f["wk_rsi"] = wrsi.shift(1).reindex(df.index, method="ffill")
+    f["wk_align"], f["wk_rsi"] = W["wk_align"], W["wk_rsi"]
     f["relvol5"] = v.rolling(5).mean() / v.rolling(50).mean().replace(0, np.nan)
     up = (ret > 0).astype(float); dn = (ret < 0).astype(float)
     f["updown20"] = np.log((v * up).rolling(20).sum() + 1) - np.log((v * dn).rolling(20).sum() + 1)
     obv = (np.sign(ret.fillna(0)) * v).cumsum()
-    f["obv20"] = (obv - obv.shift(20)) / v.rolling(20).sum().replace(0, np.nan)
+    f["obv20"] = (obv - obv.shift(20)) / vs20
     f["ldv20"] = np.log((c * v).rolling(20).mean() + 1)
     f["vol20"] = ret.rolling(20).std() * np.sqrt(252)
     f["vol60"] = ret.rolling(60).std() * np.sqrt(252)
-    f["volratio"] = f.vol20 / f.vol60
+    f["volratio"] = f["vol20"] / f["vol60"]
     f["atr_pct"] = atr / c
     f["max1m"] = ret.rolling(21).max()
-    mr = m.spy_ret.reindex(df.index)
-    f["beta"] = ret.rolling(126, min_periods=60).cov(mr) / mr.rolling(126, min_periods=60).var()
-    f["rs1"] = f.r21 - m.spy_r21.reindex(df.index)
-    f["rs3"] = f.r3 - m.spy_r63.reindex(df.index)
-    f["rs6"] = (c / c.shift(126) - 1) - m.spy_r126.reindex(df.index)
-    if sec is not None:
-        s = sec.reindex(df.index)
-        f["rs_sec3"] = f.r3 - s.sec_r63; f["sec_r6"] = s.sec_r6; f["sec_d200"] = s.sec_d200
-    else:
-        f["rs_sec3"] = np.nan; f["sec_r6"] = np.nan; f["sec_d200"] = np.nan
+    mr = M.spy_ret
+    f["beta"] = ret.rolling(126, min_periods=60).cov(mr, pairwise=False).div(mr.rolling(126, min_periods=60).var(), axis=0)
+    f["rs1"] = minus(f["r21"], "spy_r21")
+    f["rs3"] = minus(f["r3"], "spy_r63")
+    f["rs6"] = minus(c / c.shift(126) - 1, "spy_r126")
+    none = np.full(len(idx), np.nan)
+    S = {e: secs[e].reindex(idx) for e in {e for _, e, _ in P} if e in secs}
+    sec = lambda k: pd.DataFrame(np.column_stack([S[e][k].values if e in S else none for _, e, _ in P]), index=idx, columns=cols)
+    f["rs_sec3"] = f["r3"] - sec("sec_r63"); f["sec_r6"] = sec("sec_r6"); f["sec_d200"] = sec("sec_d200")
     for k in ("spy_r12", "spy_r1", "spy_d200", "br200", "br50", "br200_chg", "vix", "vix_chg5", "vix_rel", "credit20", "ew63", "small63", "dist25", "ftd_age", "defensive63"):
-        f[k] = m[k].reindex(df.index) if k in m else np.nan
+        f[k] = same(k)
     # 패턴 신호 수
-    n = len(df)
-    arr = {k: np.zeros(n) for k in ("cb", "cs", "ib", "is", "pb", "ps")}
-    for i, nm, d, kind in detect(df):
-        key = {"캔들": "c", "지표": "i", "차트 패턴": "p"}[kind] + ("b" if d > 0 else "s")
-        arr[key][i] += 1
-    s = lambda a, w: pd.Series(a, index=df.index).rolling(w, min_periods=1).sum()
-    f["c_bull5"], f["c_bear5"] = s(arr["cb"], 5), s(arr["cs"], 5)
-    f["i_bull5"], f["i_bear5"] = s(arr["ib"], 5), s(arr["is"], 5)
-    f["p_bull20"], f["p_bear20"] = s(arr["pb"], 20), s(arr["ps"], 20)
-    gap = (o / c.shift(1) - 1).where(lambda x: x.abs() >= 0.04, 0.0)
-    f["gap21"] = gap.rolling(21, min_periods=1).apply(lambda w: w[np.argmax(np.abs(w))], raw=True)
-    MV.sepa_series(df, f)
+    for k, a, w in (("c_bull5", "cb", 5), ("c_bear5", "cs", 5), ("i_bull5", "ib", 5), ("i_bear5", "is", 5), ("p_bull20", "pb", 20), ("p_bear20", "ps", 20)):
+        f[k] = W[a].rolling(w, min_periods=1).sum()
+    gap = (o / pc - 1).where(lambda x: x.abs() >= 0.04, 0.0).values
+    win = np.lib.stride_tricks.sliding_window_view(np.vstack([np.zeros((20, len(cols))), gap]), 21, axis=0)   # 21봉 가운데 가장 큰 갭(앞쪽 빈 곳은 0)
+    f["gap21"] = pd.DataFrame(np.take_along_axis(win, np.abs(win).argmax(axis=2)[:, :, None], axis=2)[:, :, 0], index=idx, columns=cols)
+    MV.sepa_series({"close": c, "high": h, "low": l, "volume": v}, f)
     # 목표값(앞으로)
     for k, hzn in (("ex5", 5), ("ex20", 20), ("ex60", 60)):
-        f[k] = (c.shift(-hzn) / c - 1) - m[f"spy_r{hzn}f"].reindex(df.index)
-    f["up20"] = (f.ex20 > 0).astype(float).where(f.ex20.notna())
+        f[k] = minus(c.shift(-hzn) / c - 1, f"spy_r{hzn}f")
+    f["up20"] = (f["ex20"] > 0).astype(float).where(f["ex20"].notna())
     fmin = l.shift(-1).rolling(20).min().shift(-19)
     fmax = h.shift(-1).rolling(20).max().shift(-19)
     f["bottom20"] = ((c - fmin <= 0.5 * atr) & (fmax - c >= 1.5 * atr)).astype(float).where(fmin.notna())
     f["top20"] = ((fmax - c <= 0.5 * atr) & (c - fmin >= 1.5 * atr)).astype(float).where(fmax.notna())
     f["close"] = c; f["atr"] = atr
     return f
+
+
+def long_rows(P, m, secs, sel):
+    """window_part 결과를 (종목, 날짜) 줄로 편다 — sel 날짜만. 열: t, 특징들. 색인: 날짜. P의 종목 차례 그대로."""
+    f = window_part(P, m, secs)
+    at = np.flatnonzero(P[0][2]["px"].index.isin(sel)) if sel is not None else np.arange(len(P[0][2]["px"]))
+    out = pd.DataFrame({k: x.values[at].T.ravel() for k, x in f.items()}, index=pd.DatetimeIndex(np.tile(P[0][2]["px"].index[at], len(P))))
+    out.insert(0, "t", np.repeat([t for t, _, _ in P], len(at)))
+    return out
+
+
+def stock_features(df, m, sec, last=None):
+    """종목 하나의 매일 특징값과 목표값(long_part + window_part). last=N: 마지막 N봉의 값만 쓸 때 — 창이 정해진 특징은 최근 봉만 셈한다."""
+    return long_rows([("x", "s", long_part(df, m, last))], m, {"s": sec} if sec is not None else {}, None).drop(columns="t")
 
 
 def build(px_dir, uni, dates="sample", step=5, min_bars=60):
@@ -328,18 +401,30 @@ def build(px_dir, uni, dates="sample", step=5, min_bars=60):
         sel = idx[-int(dates.split(":")[1]):]
     else:
         sel = pd.DatetimeIndex(dates)
-    rows = []
+    last = len(sel) if isinstance(dates, str) and dates.startswith("last:") else None
+    rows, groups = {}, {}
+    def flush(g):
+        """날짜가 같은 종목 묶음 하나. 묶음이 실패하면 한 종목씩 다시 해서 문제 있는 종목만 뺀다."""
+        P = [(t, e, w) for t, e, w in g]
+        try:
+            r = long_rows(P, m, secs, sel)
+        except Exception as e:
+            if len(P) == 1: print("특징 실패", P[0][0], e); return
+            for q in P: flush([q])
+            return
+        for t, part in r.groupby("t", sort=False): rows[t] = part
     for x in uni:
         df = load_px(px_dir, x["t"])
         if df is None or len(df) < min_bars: continue
         try:
-            f = stock_features(df, m, secs.get(x.get("etf")))
+            w = long_part(df, m, last)
         except Exception as e:
             print("특징 실패", x["t"], e); continue
-        f = f[f.index.isin(sel)]
-        if not len(f): continue
-        f.insert(0, "t", x["t"])
-        rows.append(f)
+        key = (len(w["px"]), w["px"].index.values.tobytes()) if last is not None else x["t"]
+        g = groups.setdefault(key, []); g.append((x["t"], x.get("etf"), w))
+        if last is None or len(g) >= PANEL: flush(groups.pop(key))
+    for g in groups.values(): flush(g)
+    rows = [rows[x["t"]] for x in uni if len(rows.get(x["t"], ()))]   # 줄 차례는 명단 차례 그대로
     d = pd.concat(rows)
     d.index.name = "date"
     d = d.reset_index()

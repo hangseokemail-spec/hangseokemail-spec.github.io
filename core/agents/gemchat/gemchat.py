@@ -209,6 +209,15 @@ def pull(st, dry=False):
         txt = r.stdout.replace('\r\n', '\n').lstrip('﻿').strip()
         if dry:
             print('받을 결과:', rid, len(txt)); continue
+        if rid.startswith('cards-'):   # 리서치 카드(증권사 리포트 요약)는 재배포 금지 — 공개 저장소에 쓰지 않는다. 받기 예약이 드라이브에서 직접 읽음(12/22)
+            st['got'][rid] = now().isoformat(timespec='seconds')
+            save_state(st)
+            if not again:
+                move(d, name, OUTBOX + '/받음')
+                for it2 in listing(INBOX):
+                    if rid in it2.get('Name', ''):
+                        move(INBOX, it2['Name'], INBOX + '/끝남')
+            continue
         meta = st['pushed'].get(rid, {})
         out = os.path.join(HERE, 'out', f'{rid}.md')
         open(out, 'w', encoding='utf-8').write(

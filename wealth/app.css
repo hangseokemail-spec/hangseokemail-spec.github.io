@@ -452,3 +452,6 @@ table.bq td,table.bq th{padding:8px 10px}table.bq .up{color:var(--up,#1f7a5c)}ta
 .cmpcol .swb.on{box-shadow:0 0 0 3px var(--ink)}
 @media(max-width:700px){.cmpcol .colrow .nm{min-width:100%}.cmpcol .swb{width:30px;height:30px}}
 .cmp .chip i{box-shadow:0 0 0 1.5px #fff}
+
+/* 더 보기 안의 매매 일기(다른 화면으로 가는 링크) */
+.more>div a{display:flex;align-items:center;min-height:44px;padding:10px 12px;border-radius:8px;color:inherit;text-decoration:none}.more>div a:hover{background:color-mix(in srgb,var(--band) 8%,transparent)}

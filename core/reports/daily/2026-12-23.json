@@ -1,0 +1,425 @@
+{
+ "date": "2026-12-23",
+ "at": "2026-12-23T22:24+09:00",
+ "count": 26,
+ "top10": [
+  {
+   "cat": "산업분석",
+   "nid": "47637",
+   "title": "산업용 전기료 인하 효과 분석",
+   "broker": "유진투자증권",
+   "item": "",
+   "views": 2169,
+   "url": "https://stock.naver.com/research/industry/47637"
+  },
+  {
+   "cat": "산업분석",
+   "nid": "47641",
+   "title": "안녕하세요 데일리에요(로봇/방산/조선)",
+   "broker": "유진투자증권",
+   "item": "",
+   "views": 2121,
+   "url": "https://stock.naver.com/research/industry/47641"
+  },
+  {
+   "cat": "산업분석",
+   "nid": "47645",
+   "title": "[ESG] 出애굽記 못지않은 脫저PBR記: ②환인제약",
+   "broker": "한화투자증권",
+   "item": "",
+   "views": 1942,
+   "url": "https://stock.naver.com/research/industry/47645"
+  },
+  {
+   "cat": "산업분석",
+   "nid": "47642",
+   "title": "Weekly Amazon Beauty Check",
+   "broker": "SK증권",
+   "item": "",
+   "views": 1817,
+   "url": "https://stock.naver.com/research/industry/47642"
+  },
+  {
+   "cat": "산업분석",
+   "nid": "47640",
+   "title": "[IBKS Daily] 인터넷/게임",
+   "broker": "IBK투자증권",
+   "item": "",
+   "views": 1781,
+   "url": "https://stock.naver.com/research/industry/47640"
+  },
+  {
+   "cat": "산업분석",
+   "nid": "47643",
+   "title": "통신 Weekly - SKB 인적분할 조건부 승인. SKT AIDC 사업가치 부각",
+   "broker": "유안타증권",
+   "item": "",
+   "views": 1777,
+   "url": "https://stock.naver.com/research/industry/47643"
+  },
+  {
+   "cat": "산업분석",
+   "nid": "47646",
+   "title": "CES 2027에서 로봇과 함께 부각될 '자율주행'",
+   "broker": "한화투자증권",
+   "item": "",
+   "views": 1764,
+   "url": "https://stock.naver.com/research/industry/47646"
+  },
+  {
+   "cat": "산업분석",
+   "nid": "47644",
+   "title": "디지털 자산Daily",
+   "broker": "유안타증권",
+   "item": "",
+   "views": 1645,
+   "url": "https://stock.naver.com/research/industry/47644"
+  },
+  {
+   "cat": "산업분석",
+   "nid": "47647",
+   "title": "리튬: 우려는 앞섰고 남은 건 회복",
+   "broker": "한화투자증권",
+   "item": "",
+   "views": 1404,
+   "url": "https://stock.naver.com/research/industry/47647"
+  },
+  {
+   "cat": "산업분석",
+   "nid": "47638",
+   "title": "12월 아마존 트렌드도 이상 無",
+   "broker": "신한투자증권",
+   "item": "",
+   "views": 1258,
+   "url": "https://stock.naver.com/research/industry/47638"
+  }
+ ],
+ "top10_company": [
+  {
+   "cat": "국내종목",
+   "nid": "98886",
+   "title": "목표주가를 건드릴 변수는 없다",
+   "broker": "IBK투자증권",
+   "item": "삼성전자",
+   "views": 12120,
+   "url": "https://stock.naver.com/research/company/98886"
+  },
+  {
+   "cat": "국내종목",
+   "nid": "98885",
+   "title": "FLNG 와 환헤지는 방어, FDC 는 공격 카드",
+   "broker": "유진투자증권",
+   "item": "삼성중공업",
+   "views": 3656,
+   "url": "https://stock.naver.com/research/company/98885"
+  },
+  {
+   "cat": "국내종목",
+   "nid": "98890",
+   "title": "기대감 팽창 국면, 높은 PBR 형성 전망",
+   "broker": "하나증권",
+   "item": "RFHIC",
+   "views": 3451,
+   "url": "https://stock.naver.com/research/company/98890"
+  },
+  {
+   "cat": "국내종목",
+   "nid": "98892",
+   "title": "4Q26 Pre: 내년을 기대하세요",
+   "broker": "하나증권",
+   "item": "대한항공",
+   "views": 2947,
+   "url": "https://stock.naver.com/research/company/98892"
+  },
+  {
+   "cat": "국내종목",
+   "nid": "98897",
+   "title": "수확의 해",
+   "broker": "대신증권",
+   "item": "포스코인터내셔널",
+   "views": 2780,
+   "url": "https://stock.naver.com/research/company/98897"
+  },
+  {
+   "cat": "국내종목",
+   "nid": "98888",
+   "title": "안정적인 주주환원 재원 확보",
+   "broker": "유안타증권",
+   "item": "LG",
+   "views": 2628,
+   "url": "https://stock.naver.com/research/company/98888"
+  },
+  {
+   "cat": "국내종목",
+   "nid": "98896",
+   "title": "트럼프가 샤라웃한 주식",
+   "broker": "대신증권",
+   "item": "고려아연",
+   "views": 2525,
+   "url": "https://stock.naver.com/research/company/98896"
+  },
+  {
+   "cat": "국내종목",
+   "nid": "98889",
+   "title": "Analyst Day: 성장과 주주 환원을 모두 잡는다",
+   "broker": "미래에셋증권",
+   "item": "CJ대한통운",
+   "views": 2387,
+   "url": "https://stock.naver.com/research/company/98889"
+  },
+  {
+   "cat": "국내종목",
+   "nid": "98891",
+   "title": "4Q26 Pre: 국내 제과 선방, 해외는 부정적 환율 부담",
+   "broker": "하나증권",
+   "item": "롯데웰푸드",
+   "views": 2355,
+   "url": "https://stock.naver.com/research/company/98891"
+  },
+  {
+   "cat": "국내종목",
+   "nid": "98887",
+   "title": "PD-1 결합력, 다중 항체에서 경쟁력 기대",
+   "broker": "유안타증권",
+   "item": "와이바이오로직스",
+   "views": 2305,
+   "url": "https://stock.naver.com/research/company/98887"
+  }
+ ],
+ "all": [
+  {
+   "cat": "국내종목",
+   "nid": "98886",
+   "title": "목표주가를 건드릴 변수는 없다",
+   "broker": "IBK투자증권",
+   "item": "삼성전자",
+   "views": 12120,
+   "url": "https://stock.naver.com/research/company/98886"
+  },
+  {
+   "cat": "국내종목",
+   "nid": "98885",
+   "title": "FLNG 와 환헤지는 방어, FDC 는 공격 카드",
+   "broker": "유진투자증권",
+   "item": "삼성중공업",
+   "views": 3656,
+   "url": "https://stock.naver.com/research/company/98885"
+  },
+  {
+   "cat": "국내종목",
+   "nid": "98890",
+   "title": "기대감 팽창 국면, 높은 PBR 형성 전망",
+   "broker": "하나증권",
+   "item": "RFHIC",
+   "views": 3451,
+   "url": "https://stock.naver.com/research/company/98890"
+  },
+  {
+   "cat": "국내종목",
+   "nid": "98892",
+   "title": "4Q26 Pre: 내년을 기대하세요",
+   "broker": "하나증권",
+   "item": "대한항공",
+   "views": 2947,
+   "url": "https://stock.naver.com/research/company/98892"
+  },
+  {
+   "cat": "국내종목",
+   "nid": "98897",
+   "title": "수확의 해",
+   "broker": "대신증권",
+   "item": "포스코인터내셔널",
+   "views": 2780,
+   "url": "https://stock.naver.com/research/company/98897"
+  },
+  {
+   "cat": "국내종목",
+   "nid": "98888",
+   "title": "안정적인 주주환원 재원 확보",
+   "broker": "유안타증권",
+   "item": "LG",
+   "views": 2628,
+   "url": "https://stock.naver.com/research/company/98888"
+  },
+  {
+   "cat": "국내종목",
+   "nid": "98896",
+   "title": "트럼프가 샤라웃한 주식",
+   "broker": "대신증권",
+   "item": "고려아연",
+   "views": 2525,
+   "url": "https://stock.naver.com/research/company/98896"
+  },
+  {
+   "cat": "국내종목",
+   "nid": "98889",
+   "title": "Analyst Day: 성장과 주주 환원을 모두 잡는다",
+   "broker": "미래에셋증권",
+   "item": "CJ대한통운",
+   "views": 2387,
+   "url": "https://stock.naver.com/research/company/98889"
+  },
+  {
+   "cat": "국내종목",
+   "nid": "98891",
+   "title": "4Q26 Pre: 국내 제과 선방, 해외는 부정적 환율 부담",
+   "broker": "하나증권",
+   "item": "롯데웰푸드",
+   "views": 2355,
+   "url": "https://stock.naver.com/research/company/98891"
+  },
+  {
+   "cat": "국내종목",
+   "nid": "98887",
+   "title": "PD-1 결합력, 다중 항체에서 경쟁력 기대",
+   "broker": "유안타증권",
+   "item": "와이바이오로직스",
+   "views": 2305,
+   "url": "https://stock.naver.com/research/company/98887"
+  },
+  {
+   "cat": "산업분석",
+   "nid": "47637",
+   "title": "산업용 전기료 인하 효과 분석",
+   "broker": "유진투자증권",
+   "item": "",
+   "views": 2169,
+   "url": "https://stock.naver.com/research/industry/47637"
+  },
+  {
+   "cat": "산업분석",
+   "nid": "47641",
+   "title": "안녕하세요 데일리에요(로봇/방산/조선)",
+   "broker": "유진투자증권",
+   "item": "",
+   "views": 2121,
+   "url": "https://stock.naver.com/research/industry/47641"
+  },
+  {
+   "cat": "국내종목",
+   "nid": "98894",
+   "title": "AIDC를 위한 실탄은 충분",
+   "broker": "대신증권",
+   "item": "SK텔레콤",
+   "views": 2114,
+   "url": "https://stock.naver.com/research/company/98894"
+  },
+  {
+   "cat": "국내종목",
+   "nid": "98883",
+   "title": "2027년 사업 재편 및 수익성 정상화의 시기",
+   "broker": "IBK투자증권",
+   "item": "LG생활건강",
+   "views": 1993,
+   "url": "https://stock.naver.com/research/company/98883"
+  },
+  {
+   "cat": "산업분석",
+   "nid": "47645",
+   "title": "[ESG] 出애굽記 못지않은 脫저PBR記: ②환인제약",
+   "broker": "한화투자증권",
+   "item": "",
+   "views": 1942,
+   "url": "https://stock.naver.com/research/industry/47645"
+  },
+  {
+   "cat": "국내종목",
+   "nid": "98884",
+   "title": "2027년 신제품 출시로 분위기 반전",
+   "broker": "IBK투자증권",
+   "item": "알트",
+   "views": 1857,
+   "url": "https://stock.naver.com/research/company/98884"
+  },
+  {
+   "cat": "산업분석",
+   "nid": "47642",
+   "title": "Weekly Amazon Beauty Check",
+   "broker": "SK증권",
+   "item": "",
+   "views": 1817,
+   "url": "https://stock.naver.com/research/industry/47642"
+  },
+  {
+   "cat": "국내종목",
+   "nid": "98893",
+   "title": "더멘털 강화와 주주 환원 확대",
+   "broker": "DS투자증권",
+   "item": "오리온",
+   "views": 1788,
+   "url": "https://stock.naver.com/research/company/98893"
+  },
+  {
+   "cat": "산업분석",
+   "nid": "47640",
+   "title": "[IBKS Daily] 인터넷/게임",
+   "broker": "IBK투자증권",
+   "item": "",
+   "views": 1781,
+   "url": "https://stock.naver.com/research/industry/47640"
+  },
+  {
+   "cat": "산업분석",
+   "nid": "47643",
+   "title": "통신 Weekly - SKB 인적분할 조건부 승인. SKT AIDC 사업가치 부각",
+   "broker": "유안타증권",
+   "item": "",
+   "views": 1777,
+   "url": "https://stock.naver.com/research/industry/47643"
+  },
+  {
+   "cat": "산업분석",
+   "nid": "47646",
+   "title": "CES 2027에서 로봇과 함께 부각될 '자율주행'",
+   "broker": "한화투자증권",
+   "item": "",
+   "views": 1764,
+   "url": "https://stock.naver.com/research/industry/47646"
+  },
+  {
+   "cat": "산업분석",
+   "nid": "47644",
+   "title": "디지털 자산Daily",
+   "broker": "유안타증권",
+   "item": "",
+   "views": 1645,
+   "url": "https://stock.naver.com/research/industry/47644"
+  },
+  {
+   "cat": "산업분석",
+   "nid": "47647",
+   "title": "리튬: 우려는 앞섰고 남은 건 회복",
+   "broker": "한화투자증권",
+   "item": "",
+   "views": 1404,
+   "url": "https://stock.naver.com/research/industry/47647"
+  },
+  {
+   "cat": "국내종목",
+   "nid": "98895",
+   "title": "금 기반 스테이블 코인의 꿈",
+   "broker": "대신증권",
+   "item": "아이티센글로벌",
+   "views": 1288,
+   "url": "https://stock.naver.com/research/company/98895"
+  },
+  {
+   "cat": "산업분석",
+   "nid": "47638",
+   "title": "12월 아마존 트렌드도 이상 無",
+   "broker": "신한투자증권",
+   "item": "",
+   "views": 1258,
+   "url": "https://stock.naver.com/research/industry/47638"
+  },
+  {
+   "cat": "산업분석",
+   "nid": "47639",
+   "title": "11월 여수신 동향 - 조달 구조 개선은 여전히 어려운 상황",
+   "broker": "SK증권",
+   "item": "",
+   "views": 1090,
+   "url": "https://stock.naver.com/research/industry/47639"
+  }
+ ]
+}

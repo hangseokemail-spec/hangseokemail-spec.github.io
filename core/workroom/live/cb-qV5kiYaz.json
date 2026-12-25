@@ -1,0 +1,12 @@
+{
+ "state": "rest",
+ "at": "2026-12-24T22:46:47+09:00",
+ "ttl_h": 0.5,
+ "task": "끝냄 — 팔도유람 v1.5.0과 비트 팡팡 v2.4.0 초안 올림, 일곱 게임 검토 끝",
+ "kind": "rest",
+ "who": "cb",
+ "sid": "qV5kiYaz",
+ "step": "done",
+ "project": "B 실행기",
+ "model": "claude-opus-5-6"
+}

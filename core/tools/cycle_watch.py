@@ -78,7 +78,7 @@ def pick(gaps, sent, today, now=None):
     out, seen = [], set()
     for g in gaps:
         k = g.get('key')
-        if not isinstance(k, str) or not k or k in seen or k in done:
+        if not isinstance(k, str) or not k or k in seen or k in done or g.get('ack'):   # ack = 고침 끝, 지난 기록만 남음(depth_check)
             continue
         try:
             runs = int(g.get('runs') or 0)
@@ -243,8 +243,12 @@ def run(A):
     return 1 if failed else 0
 
 
-def cap(now):
-    return MAX_LETTERS + (now.hour >= EVENING)
+def cap(now, lean=None):
+    """하루 일감 장수. 예산판 lean 칸에 그 달 장수가 있으면 그것(일감 한 장이 API 0.5달러쯤)."""
+    if lean is None:
+        b = jload(os.path.join(HERE, '..', 'agents', 'api_budget.json'), {}) or {}
+        lean = (b.get('lean') or {}).get(now.strftime('%Y-%m')) or {}
+    return lean.get('cycle_letters_day') or MAX_LETTERS + (now.hour >= EVENING)
 
 
 def selftest():
@@ -262,10 +266,11 @@ def selftest():
            {'key': 'slot:f', 'runs': 2, 'what': 'f (마지막 12-20 14:00)'}, {'key': 'slot:g', 'runs': 2, 'what': 'g (마지막 02-30 10:00)'}]
     assert [x['key'] for x in pick(bad, {}, '2026-12-20', t0)] == ['e']
     assert pick([{'key': 'e', 'runs': 2}], {'last': {'e': '2026-12-20T02:00+09:00'}}, '2026-12-20', t0) == []
+    assert pick([{'key': 'h', 'runs': 27, 'ack': '고침 끝'}], {}, '2026-12-20', t0) == []
     ny = dt.datetime(2027, 1, 1, 0, 30, tzinfo=KST)
     assert last_miss({'what': '(마지막 12-31 23:55)'}, ny).year == 2026
     assert ts('2026-12-20T10:00') and ts('2026-12-20T01:00Z').hour == 1 and ts('x') is None
-    assert [cap(t0.replace(hour=h)) for h in (0, 17, 18, 23)] == [3, 3, 4, 4]
+    assert [cap(t0.replace(hour=h), {}) for h in (0, 17, 18, 23)] == [3, 3, 4, 4]
     print('통과 9')
 
 

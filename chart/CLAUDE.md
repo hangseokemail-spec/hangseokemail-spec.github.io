@@ -10,6 +10,8 @@
 
 # Seok's Picker(예전 이름 Seok's Chart) — 이 폴더를 고치는 Claude에게
 
+> **기본 모토(12/23 석스님)**: 판단하거나 고르거나 의견을 쓰기 전에 `core/future/MOTTO.md`를 읽는다. 차트는 작은 참고다. 신호 계산은 코드가 하므로 모토로 답이 바뀌지 않는다.
+
 이 앱은 Seoks 통합 계획(https://github.com/hangseokemail-spec/hangseokemail-spec.github.io/blob/main/core/PLAN.md)을 따른다. 원천 수집·휴장일·종목 이름표는 core/에서 읽고, 계약(5절)을 바꿀 때는 STATUS.md에 먼저 적는다.
 
 > 2026-11-26 선생님 결정으로 앱 이름을 Seok's Chart → **Seok's Picker**(부제 "살 종목과 살 자리를 골라 드려요")로 바꿈. 주소 /chart/, 폴더 chart/, 묶음 키 `기술적 분석(Seok's Chart)`는 저장된 링크·예약·기록과 맞추려고 그대로 둔다. 화면·글에는 새 이름만 쓴다.
@@ -105,7 +107,7 @@ https://hangseokemail-spec.github.io/chart/ 는 미국 주식 티커를 넣으�
 | `tools/fab.py` `data/fab_series.json` `data/shadow/fab_readiness.jsonl` | **석스 Fab·주도주 준비**(12/19 O-picker-주도주준비도, 사전 등록 허브 `core/factors/fab/prereg.md` — 칸을 더하면 새 사전 등록): engine 전 종목 판(장중 아님)이 `market_turn.json` `turn.fab`(매수 조건 갖춘 종목 수·20일 전·리더 비율·50·200일선 모두 위 비율·명단 12·석스 Fab 상위 12·FTD 두 판 v1 ETF/v2 지수 거래량)을 붙이고, 시계열에 하루 덧붙이고, 그림자(C0·h2_p, 화면 0)를 쓴다. 우주 S&P 500 + 상위 100(auto 제외), 실적 `stock/data/fund/US_STOCK.json`(없는 종목 50). 꼭지·바닥 점수의 FTD 계산은 바꾸지 않음. 화면 브리프 맥박 '주도주 준비' 줄(`brief/w1.js` fabLine). 손 실행 `fab.py backfill|attach|selftest` |
 | `db/sepa_validation.json` `db/sepa_policy.json` `data/market_turn.json` | 시뮬레이션 결과 · 반영 정책(모델 특징 사용·섞는 비중·노출 최소값) · 오늘 시장 꼭지·바닥 점검과 RS 분포(요청 종목 하나 다시 계산할 때 RS 등급용) |
 | `tools/live_loop.py` | 장중 15분 반복(위 주기 작업) |
-| `tools/intraday.py` `data/intraday.json` | **장중 임시 판정**(2026-12-01 선생님 "판정이 27일 종가면 너무 늦잖아"): 장중 30분마다 서버 작업 `chart-intraday`가 시세 캐시를 임시 폴더에 복사 → 야후 오늘 봉(장중 값, 거래량은 장 경과 비율로 하루치로 늘림)을 붙여 `engine.run(daily=True, intraday=True)` — 종가 판정과 같은 계산, `data/intraday.json` 한 장만 씀(종목 파일·index·TOP10·db/log·채점은 안 건드림, 토큰 없음, 약 2.5분). 화면: 보드가 종가 판정보다 새 날짜·3시간 안이면 판정을 장중 값으로 바꾸고 칸에 '장중'·'장중 바뀜 · 종가 X' 표시, 머리 줄에 시각. 모델은 종가로 학습 — 장중 값은 임시, 확정은 06:35 |
+| `tools/intraday.py` `data/intraday.json` | **장중 임시 판정**(2026-12-01 선생님 "판정이 27일 종가면 너무 늦잖아"): 장중 한 시간마다(12/24부터 :47 — 30분마다는 서버 자리가 모자라 15분 한도에 계속 끊김, 한도 30분. 특징을 최근 1500봉으로 줄이는 안은 12/24 시험에서 25%만 빨라지고 wk_rsi·r2_126이 옛 계산과 미세하게 달라 넣지 않음) 서버 작업 `chart-intraday`가 시세 캐시를 임시 폴더에 복사 → 야후 오늘 봉(장중 값, 거래량은 장 경과 비율로 하루치로 늘림)을 붙여 `engine.run(daily=True, intraday=True)` — 종가 판정과 같은 계산, `data/intraday.json` 한 장만 씀(종목 파일·index·TOP10·db/log·채점은 안 건드림, 토큰 없음, 약 2.5분). 화면: 보드가 종가 판정보다 새 날짜·3시간 안이면 판정을 장중 값으로 바꾸고 칸에 '장중'·'장중 바뀜 · 종가 X' 표시, 머리 줄에 시각. 모델은 종가로 학습 — 장중 값은 임시, 확정은 06:35 |
 | 지금 가격 1분(`app.js` `loadQuotes`) | Picker 받는 곳 `GET /quote`(허브 `core/runner/picker_api.py`, 키 없음, seoks.app만): 서버가 야후 spark를 20개씩 받아 종목마다 60초 묶어 둠 → 장중 화면이 1분마다 보드 100종목·종목 화면 가격을 갱신(지연 거의 없음). 서버가 안 되면 30분마다 쓰는 `data/live.json` 그대로. Stock(`stock/js/core/data.js` `withLive`)도 같은 길로 마지막 날 값을 채움 |
 | `api.js` | 머리 '설정' 창(2026-11-27, 11-29 서버 전환): 판정 단추 비밀번호·질문하기 Claude API 키·질문 모델(모두 그 기기 브라우저에만) · 이번 달 사용액(공개 기록 읽기). 담당별 모델·비용·예약 설정(`db/api/config.json`)은 읽기만. 사요? 마요? 판정 단추(Picker 서버 `POST /sayo`·`GET /status`, 진행 표시), 종목 화면 아래 '물어보기'. app.js가 `window.PICKER`로 화면 함수를 넘긴다. (`vendor/sealbox.js`는 예전 저장소 비밀값 넣기용 — 지금은 안 씀) |
 | `tools/claude_api.py` `tools/sayo_api.py` `tools/weekly_api.py` `tools/api_commit.py` | API 공용 실행기(스트리밍·재시도·생각하기·캐시·배치·비용 기록·월 한도) · 사요 판정(한 종목·아침 자동 갱신) · 주간 판정자 A·B·C·D · 부딪침 없이 올리기 |

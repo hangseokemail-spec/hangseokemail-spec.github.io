@@ -1,0 +1,27 @@
+# chart-daily 슈퍼트렌드 진단 2026-12-23 01:35:17 KST
+python 3.12.3 /srv/seoks/venv/bin/python
+pkg numpy 2.5.5 /srv/seoks/venv/lib/python3.12/site-packages/numpy/__init__.py
+pkg pandas 3.1.1 /srv/seoks/venv/lib/python3.12/site-packages/pandas/__init__.py
+pkg pandas_ta_classic 0.9.0 /srv/seoks/venv/lib/python3.12/site-packages/pandas_ta_classic/__init__.py
+pkg numba 없음 ModuleNotFoundError
+pkg talib 0.8.3 /srv/seoks/venv/lib/python3.12/site-packages/talib/__init__.py
+pkg ta ? /srv/seoks/venv/lib/python3.12/site-packages/ta/__init__.py
+loadavg 1.56 1.58 1.39 2/479 3756544
+cpu 5초 user1% sys1% idle38% steal43%
+cache /srv/seoks/cache/chart_px 579 파일 합 306.7MB
+큰 파일 NVDA.csv 0.63MB 5529 줄
+큰 파일 NFLX.csv 0.62MB 5529 줄
+큰 파일 T.csv 0.62MB 5529 줄
+큰 파일 PFE.csv 0.62MB 5529 줄
+큰 파일 XLF.csv 0.62MB 5529 줄
+큰 파일 CMCSA.csv 0.62MB 5529 줄
+큰 파일 GOOG.csv 0.62MB 5529 줄
+큰 파일 WMT.csv 0.62MB 5529 줄
+200초 넘어 멈춤 399 개 잼
+supertrend 399 종목 합 161.7초
+  느림 PH.csv 5528 봉 2.94초
+  느림 GRMN.csv 5528 봉 2.49초
+  느림 LLY.csv 5528 봉 1.75초
+  느림 ROK.csv 5528 봉 1.60초
+  느림 HSBC.csv 5528 봉 1.43초
+  느림 MAA.csv 5528 봉 1.41초

@@ -762,10 +762,15 @@ def apply_state(P, date):
     return st if isinstance(st, dict) else None
 
 
+def _sent(P, tail):
+    """같은 편지를 이미 썼나 — 처리해 done/으로 옮긴 것도 센다(12/23: 처리한 12/22 판 경보가 밤 회차에 다시 생김)."""
+    return any(f.endswith(tail) for d in (P.inbox, os.path.join(P.inbox, 'done')) if os.path.isdir(d) for f in os.listdir(d))
+
+
 def apply_letter(P, date, st):
     """새 순서가 정상 적용되지 않은 판 — hq 편지(즉시) 한 장, 같은 날 두 번 쓰지 않는다."""
     os.makedirs(P.inbox, exist_ok=True)
-    if any(f.endswith(f'-brain-적용실패-{date}.md') for f in os.listdir(P.inbox)):
+    if _sent(P, f'-brain-적용실패-{date}.md'):
         return None
     name = P.now.strftime('%Y%m%d-%H%M') + f'-brain-적용실패-{date}.md'
     body = (f'# 뇌 로직 — {date} 판 새 순서 정상 적용 아님({st.get("why")})\n- 보낸 곳: server(brain-metrics)\n- 받는 곳: hq\n- 급함: 즉시\n- 종류: 경보\n'
@@ -783,7 +788,7 @@ def cover_letter(P, date):
     if not cv or cv[1] >= IMP_COVER_MIN * cv[2]:   # 반올림 전 건수로 견줌(GPT 8 — 999/2000이 0.5로 올라 통과하지 않게)
         return None
     os.makedirs(P.inbox, exist_ok=True)
-    if any(f.endswith(f'-brain-I빠짐-{date}.md') for f in os.listdir(P.inbox)):
+    if _sent(P, f'-brain-I빠짐-{date}.md'):
         return None
     name = P.now.strftime('%Y%m%d-%H%M') + f'-brain-I빠짐-{date}.md'
     body = (f'# 뇌 로직 — {date} 판 후보의 I 계산 {int(cv[0] * 100)}%({cv[1]}/{cv[2]})\n- 보낸 곳: server(brain-metrics)\n- 받는 곳: hq\n'
@@ -950,6 +955,11 @@ def selftest():
         # 검수 11: 후보 중 I 계산 25%(1/4) → hq 편지 한 장(두 번째는 안 씀)
         P2 = Paths(hub=root, ledger=L, now=now)
         assert imp_cover(P2, '2026-12-12') == (0.25, 1, 4) and cover_letter(P2, '2026-12-12') and cover_letter(P2, '2026-12-12') is None
+        os.makedirs(os.path.join(P2.inbox, 'done'), exist_ok=True)   # 처리해 done/으로 옮겨도 다시 쓰지 않는다
+        for f in os.listdir(P2.inbox):
+            if f.endswith('-brain-I빠짐-2026-12-12.md'):
+                os.rename(os.path.join(P2.inbox, f), os.path.join(P2.inbox, 'done', f))
+        assert cover_letter(P2, '2026-12-12') is None
         assert 'brain-imp' in BRAIN_JOBS
         # 검수 10: 핵심 피드는 at(실패도 찍힘)이 아니라 last_ok로
         _save(P2.feeds, {k: {'at': now.isoformat(), 'last_ok': (now - dt.timedelta(days=5)).isoformat()} for k in CORE_FEEDS})

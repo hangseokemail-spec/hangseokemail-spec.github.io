@@ -32,7 +32,7 @@ function render() {
     <div class="view-intro"><h1>목표</h1><p>얼마를 언제까지 모을지 정해요. <span class="n-dot">1</span>목표 금액 → <span class="n-dot">2</span>모으는 방법 → <span class="n-dot">3</span>모이는 모습 순서로 보면 되고, 여기서 정한 값이 노후·리포트 탭의 기본값이 돼요.</p></div>
     <div id="goalCards"></div>
     <section class="gcard gpath" aria-labelledby="gpTitle">
-      <div class="gtitle-row"><span class="gstep">3</span><h2 class="gtitle" id="gpTitle">돈이 모이는 모습 <small>2번대로 넣었을 때 해마다 통장 숫자</small></h2></div>
+      <div class="gtitle-row"><span class="gstep">3</span><h2 class="gtitle" id="gpTitle">돈이 모이는 모습 <small>2번대로 넣었을 때 매년 통장에 찍히는 금액</small></h2></div>
       <div class="gpath-grid">
         <div><div class="chart-tools"><div class="legend" id="goalLegend"></div></div><div class="readout" id="goalReadout"></div><div class="chart-box"><div class="chart" id="goalChart" role="img" aria-label="돈이 모이는 모습"></div></div></div>
         <ul class="gpath-facts" id="goalFacts"></ul>
@@ -68,7 +68,7 @@ function drawPath() {
   const info = lastInfo;
   if (!info?.ok || !info.s?.full || !(info.s.full.months > 0)) {
     window.echarts?.getInstanceByDom(chartEl)?.dispose();
-    chartEl.innerHTML = '<p class="empty" style="padding:40px 0;text-align:center">2번에서 목표에 닿는 방법이 나오면 여기에 그려져요.</p>';
+    chartEl.innerHTML = '<p class="empty" style="padding:40px 0;text-align:center">2번에서 목표를 달성하는 방법이 나오면 여기에 그려져요.</p>';
     facts.innerHTML = ''; $('#goalLegend', root).innerHTML = '';
     return;
   }
@@ -80,7 +80,7 @@ function drawPath() {
   const stepOf = (len) => (len > 240 ? 12 : len > 60 ? 3 : 1);
   const pts = (arr) => { const len = arr.length - 1, st = stepOf(len); return arr.map((v, m) => [x(m), v]).filter((_, m) => m % st === 0 || m === len); };
   const series = [
-    { name: cmps.length ? '지금 조건' : '통장 숫자', color: css('--series-1'), area: !cmps.length, data: pts(bal), width: 2.5 },
+    { name: cmps.length ? '지금 조건' : '통장 금액', color: css('--series-1'), area: !cmps.length, data: pts(bal), width: 2.5 },
     { name: cmps.length ? '넣은 돈(지금 조건)' : '넣은 돈', color: css('--text-3'), data: pts(paid), width: 1.5 },
     ...cmps.map((c) => ({ name: c.label, color: c.color, data: pts(c.bal), width: 2.2 })),
     { name: '목표', color: css('--accent'), dashed: true, width: 1.5, data: [[0, T], [x(nMax), T]] },
@@ -97,9 +97,9 @@ function drawPath() {
     ...cmps.map((c) => { const m = c.full.months; return [c.label, `${span(m)} 뒤 ${fmtKRWShort(c.bal[m])}`, `넣은 돈 ${fmtKRWShort(c.paid[m])}${c.paid[m] < paid[n] ? `(${fmtKRWShort(paid[n] - c.paid[m])} 덜)` : c.paid[m] > paid[n] ? `(${fmtKRWShort(c.paid[m] - paid[n])} 더)` : ''} · 매달 ${fmtKRWShort(c.full.monthlyAmt)} · 연 ${(c.full.rate * 100).toFixed(1)}%`, c.color]; })] : null;
   if (cmpFacts) { facts.innerHTML = cmpFacts.map(([lb, v, c, col]) => `<li class="cmp" style="--c:${col}"><span class="lb">${esc(lb)}</span><b>${esc(v)}</b><span class="cap">${esc(c)}</span></li>`).join(''); return; }
   facts.innerHTML = [
-    ['목표에 닿는 때', `${span(n)} 뒤`, `통장 ${fmtKRW(bal[n])}`],
+    ['목표 달성 시점', `${span(n)} 뒤`, `통장 ${fmtKRW(bal[n])}`],
     half != null ? ['목표의 절반', half ? `${span(half)} 뒤` : '지금', '뒤로 갈수록 빨리 불어나요'] : null,
-    ['불어난 돈 > 넣은 돈', cross != null ? `${span(cross)} 뒤` : '기간 안엔 아직', cross != null ? '이때부터 굴린 돈이 더 많아요' : '기간이 길수록 이 순간이 와요'],
+    ['불어난 돈 > 넣은 돈', cross != null ? `${span(cross)} 뒤` : '기간 안엔 아직', cross != null ? '이때부터 불어난 돈이 더 많아요' : '기간이 길어지면 이 시점이 와요'],
     lastYear != null ? ['마지막 1년에 불어나는 돈', fmtKRW(lastYear), `첫해 ${fmtKRW(firstYear)}의 ${firstYear > 0 ? `${(lastYear / firstYear).toFixed(1)}배` : '–'}`] : null,
   ].filter(Boolean).map(([lb, v, c]) => `<li><span class="lb">${esc(lb)}</span><b>${esc(v)}</b><span class="cap">${esc(c)}</span></li>`).join('');
 }
@@ -112,8 +112,8 @@ function drawNext() {
   const yrs = f ? Math.max(1, Math.ceil(f.months / 12)) : null;
   box.innerHTML = `<div class="gnext-in">
       <div><span class="gstep">4</span><b>이 목표로 노후 준비하기</b>
-        <p class="cap">${ok ? `노후 탭에 처음 목돈 ${esc(fmtKRW(f.initial))} · 매달 ${esc(fmtKRW(f.monthlyAmt))} · 연 ${(f.rate * 100).toFixed(1)}% · ${yrs}년 뒤 은퇴가 기본값으로 들어가요. 거기서 은퇴 뒤 생활비와 연금을 넣으면 이 돈으로 몇 살까지 쓸 수 있는지 보여 줘요.` : '2번에서 목표에 닿는 방법이 나오면 노후 탭으로 넘길 수 있어요.'}</p></div>
-      <div class="gnext-btns"><button class="btn primary big" type="button" id="toRetire" ${ok ? '' : 'disabled'}>노후 탭에서 이어 가기 →</button>${ok && f.rate > 0 && f.rate <= 0.3 ? `<button class="btn" type="button" id="toFinderNext">연 ${(f.rate * 100).toFixed(1)}% 내는 투자 규칙 찾기 →</button>` : ''}</div>
+        <p class="cap">${ok ? `노후 탭에 처음 목돈 ${esc(fmtKRW(f.initial))} · 매달 ${esc(fmtKRW(f.monthlyAmt))} · 연 ${(f.rate * 100).toFixed(1)}% · ${yrs}년 뒤 은퇴가 기본값으로 들어가요. 거기서 은퇴 뒤 생활비와 연금을 입력하면 이 돈으로 몇 살까지 쓸 수 있는지 보여 줘요.` : '2번에서 목표를 달성하는 방법이 나오면 노후 탭으로 넘길 수 있어요.'}</p></div>
+      <div class="gnext-btns"><button class="btn primary big" type="button" id="toRetire" ${ok ? '' : 'disabled'}>노후 탭에서 이어 가기 →</button>${ok && f.rate > 0 && f.rate <= 0.3 ? `<button class="btn" type="button" id="toFinderNext">연 ${(f.rate * 100).toFixed(1)}% 수익을 내는 투자 규칙 찾기 →</button>` : ''}</div>
     </div>`;
   $('#toRetire', box)?.addEventListener('click', () => { sessionStorage.setItem('ss.useGoal', '1'); location.hash = '#plan'; });
   $('#toFinderNext', box)?.addEventListener('click', () => goFinder(+(f.rate * 100).toFixed(1), f.months / 12));

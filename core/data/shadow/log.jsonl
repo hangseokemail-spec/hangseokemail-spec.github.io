@@ -58,3 +58,13 @@
 {"day": "2026-12-22", "app": "paper", "n": 25, "diff": 0, "date_diff": 1, "pool_missing": 0, "ok": true}
 {"day": "2026-12-22", "app": "wind", "n": 4, "diff": 0, "date_diff": 4, "pool_missing": 0, "ok": true}
 {"day": "2026-12-22", "app": "bridge", "n": 0, "diff": 0, "date_diff": 0, "pool_missing": 0, "ok": null}
+{"day": "2026-12-23", "app": "picker", "n": 576, "diff": 0, "date_diff": 1, "pool_missing": 2, "adj_n": 575, "adj_diff": 0, "ok": true}
+{"day": "2026-12-23", "app": "stock", "n": 1607, "diff": 0, "date_diff": 11, "pool_missing": 1, "adj_n": null, "adj_diff": null, "ok": true}
+{"day": "2026-12-23", "app": "top100", "n": 128, "diff": 0, "date_diff": 5, "pool_missing": 0, "adj_n": null, "adj_diff": null, "ok": true}
+{"day": "2026-12-23", "app": "wind", "n": 4, "diff": 0, "date_diff": 4, "pool_missing": 0, "adj_n": null, "adj_diff": null, "ok": true}
+{"day": "2026-12-23", "app": "bridge", "n": 0, "diff": 0, "date_diff": 0, "pool_missing": 0, "adj_n": null, "adj_diff": null, "ok": null}
+{"day": "2026-12-24", "app": "picker", "n": 576, "diff": 0, "date_diff": 1, "pool_missing": 2, "adj_n": 575, "adj_diff": 0, "ok": true}
+{"day": "2026-12-24", "app": "stock", "n": 1638, "diff": 4, "date_diff": 9, "pool_missing": 2, "adj_n": null, "adj_diff": null, "ok": false}
+{"day": "2026-12-24", "app": "top100", "n": 128, "diff": 0, "date_diff": 30, "pool_missing": 0, "adj_n": null, "adj_diff": null, "ok": true}
+{"day": "2026-12-24", "app": "wind", "n": 4, "diff": 0, "date_diff": 4, "pool_missing": 0, "adj_n": null, "adj_diff": null, "ok": true}
+{"day": "2026-12-24", "app": "bridge", "n": 0, "diff": 0, "date_diff": 0, "pool_missing": 0, "adj_n": null, "adj_diff": null, "ok": null}

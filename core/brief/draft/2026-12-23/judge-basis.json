@@ -1,0 +1,167 @@
+{
+ "how": "meaning.basis",
+ "why_hash": "5f7b97187ee5",
+ "basis": {
+  "cl:2026-12-23:us-intraday-1222-chips-only": {
+   "rank": 8,
+   "title": "미국 증시 하락, 반도체에 집중 — 소비심리 꺾인 채 오늘 밤 PCE",
+   "tokens": [
+    "⟦card:cl:2026-12-23:cb-confidence-92#1⟧",
+    "⟦card:cl:2026-12-23:cb-confidence-92#2⟧",
+    "⟦card:cl:2026-12-23:cb-confidence-92#3⟧",
+    "⟦card:cl:2026-12-23:job-postings-minus-14#2⟧",
+    "⟦card:cl:2026-12-23:pce-1223-setup#1⟧",
+    "⟦card:cl:2026-12-23:pce-1223-setup#2⟧",
+    "⟦card:cl:2026-12-23:ust-20y-544-strong-bid#1⟧",
+    "⟦card:cl:2026-12-23:ust-20y-544-strong-bid#2⟧",
+    "⟦card:cl:2026-12-23:ust-20y-544-strong-bid#3⟧",
+    "⟦card:cl:2026-12-23:wilson-vs-hartnett-200d#1⟧",
+    "⟦card:cl:2026-12-23:wilson-vs-hartnett-200d#3⟧",
+    "⟦dji|d1|pct2⟧",
+    "⟦rsp|d1|pct1⟧",
+    "⟦sox|d1|pct1⟧",
+    "⟦spx|d1|pct1⟧",
+    "⟦us10y|last|num2⟧"
+   ],
+   "big": [
+    "⟦sox|d1|pct1⟧"
+   ],
+   "numrow": [
+    "⟦card:cl:2026-12-23:cb-confidence-92#1⟧",
+    "⟦card:cl:2026-12-23:pce-1223-setup#2⟧",
+    "⟦rsp|d1|pct1⟧",
+    "⟦sox|d1|pct1⟧"
+   ],
+   "concl": {
+    "last": "d7782e17296a",
+    "one": "d6d0b8f95d64",
+    "dir": "down",
+    "stance": null
+   }
+  },
+  "cl:2026-12-23:s6088-passed-331-0": {
+   "rank": 4,
+   "title": "수출통제법 통과 첫날 설계 소프트웨어·장비주 급락, 백악관은 찬반 안 밝혀",
+   "tokens": [
+    "⟦card:cl:2026-12-23:hbm-bonder-control-korea#1⟧",
+    "⟦card:cl:2026-12-23:match-act-asml-eu#1⟧",
+    "⟦card:cl:2026-12-23:match-act-service-revenue#1⟧",
+    "⟦card:cl:2026-12-23:match-act-service-revenue#3⟧",
+    "⟦card:cl:2026-12-23:s6088-trump-unsigned#1⟧",
+    "⟦px:AMAT|d1|pct1⟧",
+    "⟦px:AMD|d1|pct1⟧",
+    "⟦px:ASML|d1|pct1⟧",
+    "⟦px:CDNS|d1|pct1⟧",
+    "⟦px:KLAC|d1|pct1⟧",
+    "⟦px:LRCX|d1|pct1⟧",
+    "⟦px:NVDA|d1|pct1⟧",
+    "⟦px:SNPS|d1|pct1⟧"
+   ],
+   "big": [
+    "⟦px:CDNS|d1|pct1⟧"
+   ],
+   "numrow": [
+    "⟦card:cl:2026-12-23:match-act-service-revenue#1⟧",
+    "⟦card:cl:2026-12-23:match-act-service-revenue#3⟧",
+    "⟦px:AMAT|d1|pct1⟧",
+    "⟦px:CDNS|d1|pct1⟧"
+   ],
+   "concl": {
+    "last": "2e22e836ddd4",
+    "one": "d9d64088d2c3",
+    "dir": "down",
+    "stance": null
+   }
+  },
+  "cl:2026-12-23:nvda-gpu-lease-model": {
+   "rank": 6,
+   "title": "S&P, 엔비디아 신용등급 강등 — 수요보다 신뢰와 통제가 문제로",
+   "tokens": [
+    "⟦card:cl:2026-12-23:intc-crescent-island-2m#1⟧",
+    "⟦card:cl:2026-12-23:intc-crescent-island-2m#2⟧",
+    "⟦card:cl:2026-12-23:intc-crescent-island-2m#3⟧",
+    "⟦card:cl:2026-12-23:nvda-sp-cut-aa-minus#1⟧",
+    "⟦px:INTC|d1|pct1⟧",
+    "⟦px:NVDA|d1|pct1⟧"
+   ],
+   "big": [
+    "⟦px:NVDA|d1|pct1⟧"
+   ],
+   "numrow": [
+    "⟦card:cl:2026-12-23:intc-crescent-island-2m#1⟧",
+    "⟦card:cl:2026-12-23:intc-crescent-island-2m#3⟧",
+    "⟦card:cl:2026-12-23:nvda-sp-cut-aa-minus#1⟧",
+    "⟦px:NVDA|d1|pct1⟧"
+   ],
+   "concl": {
+    "last": "3aa11f84681b",
+    "one": "21094a4c1264",
+    "dir": "down",
+    "stance": null
+   }
+  },
+  "cl:2026-12-23:ai-credit-spread-doubled": {
+   "rank": 3,
+   "title": "오라클 가산금리 반년 새 두 배 — 빚 많은 AI 회사부터 느려질 위험",
+   "tokens": [
+    "⟦card:cl:2026-12-22:fringe-hana-memory-roe-70pct#2⟧",
+    "⟦card:cl:2026-12-23:ai-credit-spread-doubled#1⟧",
+    "⟦card:cl:2026-12-23:ms-ai-debt-940bn-terawulf#1⟧",
+    "⟦card:cl:2026-12-23:ms-ai-debt-940bn-terawulf#2⟧",
+    "⟦card:cl:2026-12-23:nbis-cantor-cut-israel#1⟧",
+    "⟦card:cl:2026-12-23:nbis-cantor-cut-israel#2⟧",
+    "⟦card:tg:somong-weekly-20261220-ai-funding#4⟧",
+    "⟦hy_oas|last|num2⟧",
+    "⟦px:ORCL|d1|pct1⟧",
+    "⟦us10y|last|num2⟧"
+   ],
+   "big": [
+    "⟦card:cl:2026-12-23:ai-credit-spread-doubled#1⟧"
+   ],
+   "numrow": [
+    "⟦card:cl:2026-12-23:ai-credit-spread-doubled#1⟧",
+    "⟦card:cl:2026-12-23:ms-ai-debt-940bn-terawulf#1⟧",
+    "⟦card:cl:2026-12-23:ms-ai-debt-940bn-terawulf#2⟧",
+    "⟦hy_oas|last|num2⟧"
+   ],
+   "concl": {
+    "last": "3760e102dc1a",
+    "one": "77c76ed115d8",
+    "dir": "down",
+    "stance": null
+   }
+  },
+  "cl:2026-12-23:dram-spot-below-contract-hold": {
+   "rank": 1,
+   "title": "PC용 D램 현물가, 고정거래가 밑돌아 — 출하 줄여도 주문은 못 되살려",
+   "tokens": [
+    "⟦card:cl:2026-12-23:counterpoint-dram-q4-50pct#1⟧",
+    "⟦card:cl:2026-12-23:dram-spot-below-contract-hold#1⟧",
+    "⟦card:cl:2026-12-23:dram-spot-below-contract-hold#2⟧",
+    "⟦card:cl:2026-12-23:dram-spot-below-contract-hold#3⟧",
+    "⟦card:cl:2026-12-23:kospi-1222-chip-rout#3⟧",
+    "⟦card:cl:2026-12-23:set-makers-1q27-cut#1⟧",
+    "⟦card:cl:2026-12-23:set-makers-1q27-cut#2⟧",
+    "⟦kospi|d1|pct1⟧",
+    "⟦px:000660.KS|d1|pct1⟧",
+    "⟦px:005930.KS|d1|pct1⟧"
+   ],
+   "big": [
+    "⟦card:cl:2026-12-23:dram-spot-below-contract-hold#2⟧"
+   ],
+   "numrow": [
+    "⟦card:cl:2026-12-23:dram-spot-below-contract-hold#1⟧",
+    "⟦card:cl:2026-12-23:dram-spot-below-contract-hold#2⟧",
+    "⟦card:cl:2026-12-23:set-makers-1q27-cut#1⟧",
+    "⟦px:000660.KS|d1|pct1⟧"
+   ],
+   "concl": {
+    "last": "bb6b4289863c",
+    "one": "cd1e89853e78",
+    "dir": "down",
+    "stance": null
+   }
+  }
+ },
+ "missing_at_snap": []
+}

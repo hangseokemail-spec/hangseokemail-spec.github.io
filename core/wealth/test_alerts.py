@@ -109,7 +109,7 @@ def t_signals(hub):
     drop = up + [up[-1] * (1 - 0.02 * k) for k in range(1, 26)]
     h = {'AAA': {'axes': ['semi'], 'accts': ['acc1'], 'cls': 'stock', 'style': 'comp', 'bars': bars(drop), 'eps_chg': None}}
     R, _ = T.evaluate({}, h, {}, th, today, hub)
-    ok(len(R) == 1 and R[0]['level'] == 'mid' and '부검' in R[0]['push'] and not R[0]['vote'], '내 종목 가격만 → 중(추가 매수 멈춤 + 부검 3문)')
+    ok(len(R) == 1 and R[0]['level'] == 'mid' and '점검 질문' in R[0]['push'] and not R[0]['vote'], '내 종목 가격만 → 중(추가 매수 멈춤 + 부검 3문)')
     h['AAA']['eps_chg'] = -6.0
     R, _ = T.evaluate({}, h, {}, th, today, hub)
     ok(len(R) == 1 and R[0]['level'] == 'strong' and R[0]['vote'], '가격 + EPS 하향(P+F2) → 강 + 표결')
@@ -231,19 +231,19 @@ def t_triggers(tmp, hub):
         ok(sum('실적표결' in f for f in ib) == 1, 'D+1 미국 종가 뒤 → 표결 일감 한 번')
         G.run(L, hub, t=dt.datetime(2026, 12, 12, 7, 30, tzinfo=KST))
         ok(sum('실적표결' in f for f in os.listdir(os.path.join(hub, 'core/b/inbox'))) == 1, '30분 뒤 다시 돌아도 한 번만')
-        # 약정
+        # 약정 — 실제 장부와 같은 칸(state·breaks). 재는 규칙은 test_pledges.py
         os.makedirs(os.path.join(L, 'wealth/why'))
-        sent = '메모리 값이 두 달 연속 내리면 판다'
-        json.dump({'ticker': 'AAA', 'status': '확정', 'confirmed': '2026-12-10', 'sentence': sent,
-                   'conditions': [{'id': 'c1', 'kind': 'eps_cut', 'value': 5}]}, open(os.path.join(L, 'wealth/why/AAA.json'), 'w'))
-        json.dump({'ticker': 'CCC', 'status': '초안', 'sentence': '초안 문장', 'conditions': [{'id': 'c1', 'kind': 'eps_cut', 'value': 0}]},
-                  open(os.path.join(L, 'wealth/why/CCC.json'), 'w'))
-        G.run(L, hub, t=dt.datetime(2026, 12, 12, 8, 0, tzinfo=KST))
-        P = [a for a in B.read_jsonl(os.path.join(L, 'wealth/alerts.jsonl')) if a['kind'] == 'pledge']
-        ok(len(P) == 1 and f'“{sent}”' in P[0]['push'] and '12월 10일에 적으신 조건이 왔습니다' in P[0]['push'], '약정 조건 → 확정 문장 그대로 인용')
-        ok(any('약정표결' in f for f in os.listdir(os.path.join(hub, 'core/b/inbox'))), '약정 → 표결 일감')
-        G.run(L, hub, t=dt.datetime(2026, 12, 12, 8, 30, tzinfo=KST))
-        ok(len([a for a in B.read_jsonl(os.path.join(L, 'wealth/alerts.jsonl')) if a['kind'] == 'pledge']) == 1, '약정 알림은 조건마다 한 번, 초안은 안 울림')
+        json.dump({'ticker': 'AAA', 'state': '확정', 'review': '2026-12-11', 'breaks': [{'text': '올해 추정이 5% 넘게 내려감', 'verify': [[{'type': 'eps', 'ticker': 'AAA', 'period': '0y', 'days': 30, 'op': '<=', 'value': -5}]]}]},
+                  open(os.path.join(L, 'wealth/why/AAA.json'), 'w'))
+        est = B.load(os.path.join(hub, 'core/data/yf_est.json'))
+        json.dump({**est, 'at': '2026-12-12'}, open(os.path.join(hub, 'core/data/yf_est.json'), 'w'))
+        for m in (0, 30):
+            G.run(L, hub, t=dt.datetime(2026, 12, 12, 8, m, tzinfo=KST))
+        json.dump(est, open(os.path.join(hub, 'core/data/yf_est.json'), 'w'))
+        ok([r['ok'] for r in B.load(os.path.join(L, 'wealth/turn/pledge_state.json'))['rows']] == [True], '실제 모양의 약정을 읽어 닿음을 앎')
+        ok(sum('약정닿음' in f for f in os.listdir(os.path.join(hub, 'core/signal/hq/inbox'))) == 1, '약정 닿음 → 전략실 편지는 한 번')
+        ok(not any(a['kind'] == 'pledge' for a in B.read_jsonl(os.path.join(L, 'wealth/alerts.jsonl'))), '약정 닿음은 휴대폰으로 나가지 않음')
+        ok(sum('약정기한' in f for f in os.listdir(os.path.join(hub, 'core/b/inbox'))) == 1, '약정 재검토 기한(review 칸) → 판단 일감 한 번')
         # 표결 2표 → 즉시, 풀림 40%
         os.makedirs(os.path.join(L, 'wealth/votes'))
         vp = os.path.join(L, 'wealth/votes/AAA.json')
@@ -464,18 +464,20 @@ def t_live_stage(tmp, hub):
     m2 = dict(m, now=92.0, dist_pct=-2.2)
     ok(TW_.stage_of(x, m2)[0] == 'near', '3% 안 → near')
     m3 = dict(m, now=89.0, dist_pct=1.1)
-    ok(TW_.stage_of(x, m3)[0] == 'hit', '닿음 → hit(발동 전이라도 값으로)')
+    ok(TW_.stage_of(x, m3)[0] == 'near' and '아직 할 일 아님' in TW_.say_of(dict(x, checks=[{'text': '추정 하향', 'ok': False}]), m3) and '남은 확인: 추정 하향' in TW_.say_of(dict(x, checks=[{'text': '추정 하향', 'ok': False}]), m3), '선만 닿고 발동 전 → 지금 할 일이라고 하지 않음(12/22 페이블)')
+    F_ = lambda z: dict(z, state='발동')
+    ok(TW_.stage_of(F_(x), m3)[0] == 'hit', '발동하면 → hit')
     m4 = dict(m, now=84.0, dist_pct=7.1)
-    ok(TW_.stage_of(x, m4)[0] == 'past', '선 넘어 5% 넘게 더 → past')
+    ok(TW_.stage_of(F_(x), m4)[0] == 'past', '선 넘어 5% 넘게 더 → past')
     xs = dict(x, say={'far': '아직 — {d}% 남음', 'past': '{d}% 더 빠짐: 남은 몫 나눠 담기'}, past_pct=8)
     ok(TW_.say_of(xs, m) == '아직 — 10.0% 남음', '판단 쪽 say가 기본 말을 대신')
-    ok(TW_.stage_of(xs, m4)[0] == 'hit', 'past_pct(8)를 트리거가 정하면 그 기준')
+    ok(TW_.stage_of(F_(xs), m4)[0] == 'hit', 'past_pct(8)를 트리거가 정하면 그 기준')
     m5 = dict(m, now=97.0, dist_pct=-7.2)
     ok(TW_.stage_of(dict(x, state='발동'), m5)[0] == 'back', '발동 뒤 선 밖으로 되돌아옴 → back')
     xa = {'cond': {'type': 'price_above', 'value': 110}, 'action': '줄이기', 'state': '대기'}
-    ok(TW_.stage_of(xa, {'kind': 'price', 'now': 111.0, 'level': 110.0, 'dist_pct': -0.9})[0] == 'hit', '위로 닿는 조건도 hit')
+    ok(TW_.stage_of(F_(xa), {'kind': 'price', 'now': 111.0, 'level': 110.0, 'dist_pct': -0.9})[0] == 'hit', '위로 닿는 조건도 hit')
     xg = {'cond': {'type': 'ma_gap', 'ma': 200, 'op': '<=', 'value': -10}, 'action': 'z', 'state': '대기'}
-    ok(TW_.stage_of(xg, {'kind': 'price', 'now': 88.0, 'level': 90.0, 'dist_pct': 2.3})[0] == 'hit', '이격 <= 조건은 아래로 닿음')
+    ok(TW_.stage_of(F_(xg), {'kind': 'price', 'now': 88.0, 'level': 90.0, 'dist_pct': 2.3})[0] == 'hit', '이격 <= 조건은 아래로 닿음')
     ok(TW_.stage_of(x, {'kind': 'manual'})[0] == 'watch', '글 조건 → watch')
     ok('(a1 0%→5%)' in TW_.say_of(dict(x, account='a1', from_pct=0, to_pct=5), m2), '준비 말에 주문 크기(계좌·몇 %→몇 %)')
     # 국내 6자리 → 풀 기호

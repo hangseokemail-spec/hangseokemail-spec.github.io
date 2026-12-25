@@ -145,6 +145,12 @@ def load_cards():
     if led:
         if REH or 'rehearsal' in str(src or ''):  # 시험 모드 소화물은 digest/rehearsal/<판>/ (RUN-front 0절 — 없으면 day/). --date를 주면 REH가 꺼지므로 --src로도 판정
             paths += [os.path.join(led, 'digest', 'rehearsal', ED, f'{x}.json') for x in ('am', 'pm')]
+        # 12/23 의미 쓰기: slate가 지난 며칠 카드도 자리에 넣는다('선점 구제') — 지난 5일 카드를 앞에 둔다(같은 id면 뒤의 오늘 카드가 이긴다)
+        try:
+            d0 = dt.date.fromisoformat(str(ED)[:10])
+            paths[0:0] = [os.path.join(led, 'digest', 'day', (d0 - dt.timedelta(days=n)).isoformat(), f'{x}.json') for n in range(5, 0, -1) for x in ('am', 'pm')]
+        except ValueError:
+            pass
         paths += [os.path.join(led, 'digest', 'day', ED, f'{x}.json') for x in ('am', 'pm')]
     paths.append(os.path.join(ROOT, 'core', 'brief', 'asks', f'{ED}.json'))   # 석스님 지정 꼭지 카드(숫자 전부 — 소화 장부는 3개까지만 남김)라 맨 뒤(같은 id면 이긴다)
     out = []
@@ -216,7 +222,7 @@ META_KEYS = re.compile(r'(^|\.)(by|seat|seats|pid|id|ed|no|link|url|src|cards|ca
 
 # ───────────── 검사 (계약 3·4·6·7·9절) ─────────────
 MISSING = '[숫자 빠짐]'
-HARD = ('front 대기판 없음', '손 숫자', '숫자 빠짐(사실 칸)', 'front.summary', 'front.meaning.line')  # 잠금을 막는 것
+HARD = ('front 대기판 없음', '손 숫자', '숫자 빠짐(사실 칸)', 'front.summary', 'front.meaning.line', '옛 시세')  # 잠금을 막는 것('옛 시세'는 px_gate.py)
 
 
 def tlen(t):
@@ -699,6 +705,66 @@ def fred_fresh(res):
         res['warns'].append(f'feed-macro 깨우기 실패: {type(e).__name__}')
 
 
+def px_gate(nums, asof, res, doc=None):
+    """옛 시세 관문(px_gate.py, 12/24 제13호가 12/22 종가로 잠긴 뒤). 풀이 늦으면 막고, 종목 하나만 늦으면 SINGLE_UNTIL 뒤부터 그 칸만 비운다.
+    풀이 없는 자리(클라우드)와 견본 판은 건너뜀 — 거기서는 숫자를 채우지 않는다."""
+    if SRC_SAMPLE or not NUMFILL or not NUMFILL.pool_here():
+        return
+    import px_gate as G  # noqa: E402 — 같은 폴더
+    if not REH and not SRC_ASOF and asof != G.expected(ED):
+        res['errors'].insert(0, f'{G.HARD} — 판 기준일 {asof}가 직전 미국 거래일 {G.expected(ED)}와 다름')
+    pool, single = G.check(nums, asof)
+    if pool:
+        res['errors'].insert(0, f'{G.HARD}(풀) — 기준일 {asof}, 풀 {", ".join(pool)}')
+        res.setdefault('checks', {})['px_late'] = pool
+    if (pool or single) and not REH and not arg('--src') and G.wake(NOW):
+        print('옛 시세 — prices-daily를 다시 깨움')
+    if not pool:
+        G.pin(nums, asof)
+    gone = G.drop_moves(nums, asof)
+    if gone:
+        res['warns'].append(f'변화 폭 창을 뺌(최근 거래일이 빠진 계열) — {", ".join(gone)}')
+    names = ', '.join(sorted(set(single.values())))
+    if single and ('--deadline' in A or (not pool and (NOW.date().isoformat() > ED or NOW.strftime('%H:%M') >= G.SINGLE_UNTIL))):
+        G.hold(nums, single)
+        res['warns'].append(f'{len(single)}칸을 확인 중으로 비움 — 기준일 {asof}, {names}')
+        for p in G.held_lines(doc or {}, single):
+            res['errors'].append(f'확인 중이 문장 가운데 들어감 {p} — 그 수치를 말하는 문장을 고칠 것(값이 오면 fresh-propagate가 채움)')
+    elif single and not pool:
+        res['errors'].insert(0, f'{G.HARD}(종목) — 기준일 {asof}, {names} · {G.SINGLE_UNTIL}까지 기다림')
+
+
+def hot_len(front):
+    """핫이슈 총 글자 수와 앞 20판 중앙값 대비 차이 — 뇌 로직 지표 M9와 같은 자(brain_metrics.hot_chars·LEN_TOL). 잠근 뒤 자리표 길이로 맞춰 센다."""
+    sys.path.insert(0, os.path.join(ROOT, 'core', 'thesis'))
+    import brain_metrics as BM  # noqa: E402
+    import statistics
+    one = [BM.hot_chars({'front': {'hot': [json.loads(TOK.sub('{{n00}}', json.dumps(h, ensure_ascii=False)))]}}) for h in (front or {}).get('hot') or []]
+    pp = BM.Paths()
+    old = [BM.hot_chars(BM.edition(pp, d)) for d in BM.edition_dates(pp, ED) if d < ED][-20:]
+    old = [x for x in old if x]
+    med = statistics.median(old) if len(old) >= BM.LEN_BASE_N else None
+    dev = round(sum(one) / med - 1, 3) if one and med else None
+    top = sorted(range(len(one)), key=lambda i: -one[i])[:3]
+    return {'chars': sum(one), 'median': med, 'base_n': len(old), 'dev': dev, 'tol': BM.LEN_TOL, 'longest': [[i, one[i]] for i in top]}
+
+
+def hot_len_note(front, res):
+    """잠금 전 검사에 핫이슈 분량을 적고, 기준을 넘으면 경고만 한다(막지 않음, 12/25)."""
+    try:
+        n = hot_len(front)
+    except Exception as e:  # noqa: BLE001 — 재지 못해도 검사는 간다
+        res['warns'].insert(0, f'핫이슈 분량을 재지 못함: {type(e).__name__}')
+        return
+    res['stats']['hot_len'] = n
+    if n['dev'] is None or abs(n['dev']) <= n['tol']:
+        return
+    line = f"핫이슈 {n['chars']:,}자, 앞 {n['base_n']}판 중앙값보다 {n['dev']:+.1%}(기준 ±{n['tol']:.0%})"
+    if n['dev'] > 0:
+        line += ' · 가장 긴 꼭지 ' + ', '.join(f"hot[{i}] {c:,}자" for i, c in n['longest'])
+    res['warns'].insert(0, line)   # 화면에는 앞 20줄만 나와 맨 앞에 둔다
+
+
 def cmd_pre():
     if skip_day():
         return 0
@@ -707,6 +773,10 @@ def cmd_pre():
     res['src'] = where
     res['fp'] = fp_of(front, brief)   # 결정 7번 — 잠글 때 이 지문과 같아야 '검사본 = 잠금본'
     fred_fresh(res)
+    px = {'errors': [], 'warns': []}
+    px_gate({}, SRC_ASOF or TD.get('asof'), px)
+    res['warns'] += [f'{e} · 원고는 고칠 것 없음, 시세가 들어오면 잠금' for e in px['errors']]
+    hot_len_note(front, res)
     save_check(res, 'pre')
     report(res, f"잠금 전 검사 {ED}{' (시험)' if REH else ''} ({where})")
     return 0 if res['ok'] else 1
@@ -750,6 +820,7 @@ def lock_doc(front, brief, where, state, sd=None):
             ln = f'숫자 빠짐(사실 칸) hot[{i}] — 토큰을 못 채움'
             if not any(x.startswith(f'숫자 빠짐(사실 칸) front.hot[{i}]') for x in res['errors']):
                 res['errors'].append(ln)
+    px_gate(doc['nums'], doc['asof'], res, doc)
     res['checks']['missing'] = sum(t.count(MISSING) for _, t in texts([doc['front'], doc['brief']]))
     if res['checks']['missing']:
         res['checks']['nums'] = 'bad'
@@ -841,7 +912,10 @@ def cmd_lock():
     save_check(res, 'lock')
     report(res, f"잠금 {ED}{' (시험)' if REH else ''}")
     if hard and '--allow' not in A:
-        print(f'막음({len(hard)}): 손 숫자·사실 칸 숫자 빠짐·틀 빠짐은 잠그지 않는다 — 편집 진행이 고쳐 대기판을 다시 쓰면 다음 시도에 잠금')
+        if all(e.startswith('옛 시세') for e in hard):
+            print(f'막음({len(hard)}): 옛 시세로는 잠그지 않는다 — 시세가 들어오면 다음 시도에 잠금')
+        else:
+            print(f'막음({len(hard)}): 손 숫자·사실 칸 숫자 빠짐·틀 빠짐은 잠그지 않는다 — 편집 진행이 고쳐 대기판을 다시 쓰면 다음 시도에 잠금')
         return 1
     doc['locked_at'] = NOW.isoformat(timespec='minutes')
     doc['snap'] = snap_now(doc.get('asof'))
@@ -864,7 +938,10 @@ def snap_now(asof):
         pass
     try:   # 12/12 대장 업종 판 — 그날 판 숫자를 찍어 둠(없으면 지금 만듦)
         lp = os.path.join(ROOT, 'core', 'brief', 'lead', f'{ED}.json')
-        if not os.path.exists(lp) and not REH:
+        old = jload(lp) if os.path.exists(lp) else None
+        # 12/23: 편집장이 아침 차트 갱신 전에 만든 파일은 기준일이 하루 늦어 버려졌다(대장 업종 이름 빈 칸, 12/19·12/22 판) → 기준일이 판과 다르면 다시 만든다
+        stale = not isinstance(old, dict) or str(old.get('asof') or '')[:10] != str(asof or '')[:10]
+        if stale and not REH and not arg('--out'):
             import subprocess
             r = subprocess.run([sys.executable, os.path.join(os.path.dirname(os.path.abspath(__file__)), 'lead_sector.py'), '--date', ED],
                                timeout=120, check=False, capture_output=True, text=True)
@@ -873,6 +950,9 @@ def snap_now(asof):
         ld = jload(lp) if os.path.exists(lp) else None   # latest.json 대신 넣지 않음(12/12 GPT 검토 — 다른 날 숫자가 섞임)
         if isinstance(ld, dict) and ld.get('lead') and str(ld.get('asof') or '')[:10] == str(asof or '')[:10]:
             out['lead'] = ld
+            o1 = (old or {}).get('lead') or {} if isinstance(old, dict) else {}
+            if o1.get('id') and o1['id'] != ld['lead'].get('id'):   # 글(meaning.lead)은 옛 1위로 썼을 수 있음 — 막지 않고 알림만
+                print(f"대장 업종이 바뀜: 글을 쓸 때 {o1.get('name')}({old.get('asof')}) → 잠글 때 {ld['lead'].get('name')}({ld.get('asof')}) — meaning.lead 글 확인", file=sys.stderr)
         elif isinstance(ld, dict):
             print(f"대장 업종 판 기준일 {ld.get('asof')} ≠ 판 {asof} — 붙이지 않음", file=sys.stderr)
     except Exception:  # noqa: BLE001

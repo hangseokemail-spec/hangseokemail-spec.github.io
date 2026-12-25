@@ -14,7 +14,7 @@ def load_px(px_dir, t):
     p = os.path.join(px_dir, t.replace("^", "") + ".csv")
     if not os.path.exists(p): return None
     try:
-        df = pd.read_csv(p)
+        df = pd.read_csv(p, usecols=lambda c: c in ("ts", "adjclose"))   # 쓰는 칸만 읽는다(12/24)
     except Exception:
         return None
     if "ts" not in df or "adjclose" not in df: return None
@@ -54,7 +54,7 @@ def sectors(px_dir):
 
 def hilo(px_dir):
     uni = json.load(open(os.path.join(ROOT, "db", "universe.json")))["list"]
-    out, asof = {}, None
+    out, last, asof = {}, {}, None
     for u in uni:
         df = load_px(px_dir, u["t"])
         if df is None or df.empty: continue
@@ -69,7 +69,8 @@ def hilo(px_dir):
                   "ytd": r((a.iloc[-1] / prev.iloc[-1] - 1) * 100) if len(prev) else None, "y1": ret(a, 252)}
         if now >= hi: x["nh"] = 1
         if now <= lo: x["nl"] = 1
-        out[u["t"]] = x
+        out[u["t"]], last[u["t"]] = x, c.index[-1]
+    out = {t: x for t, x in out.items() if last[t] == asof}   # 시세가 늦은 종목은 뺀다(12/24 상장 폐지된 TECH가 '오늘 52주 신고가'로 남음)
     return {"asof": str(asof.date()) if asof is not None else None, "list": out}
 
 
