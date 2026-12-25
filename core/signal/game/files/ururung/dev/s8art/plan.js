@@ -1,0 +1,5 @@
+// 스테이지에 놓인 소품의 세모를 세계 좌표로 뽑는다: node plan.js 나갈파일.bin (light.py 가 읽는다). ST 로 스테이지 번호
+const run=require('../play'),fs=require('fs');process.env.ST||=8;
+run({width:220,height:478},async({p})=>{const b=await p.evaluate(()=>{const w=__g.world,out=[],THREE_M=[];w.s.updateMatrixWorld(true);const v=w.s.position.clone(),mx=w.s.matrixWorld.clone(),im=mx.clone();let gl=[];if(w.gl)gl=[...w.gl.geometry.attributes.position.array];
+ for(const c of w.chunks)for(const m of c.g.children){if(!m.isInstancedMesh)continue;const a=m.geometry.attributes.position,ix=m.geometry.index;for(let i=0;i<m.count;i++){m.getMatrixAt(i,im);im.premultiply(m.matrixWorld);for(let k=0;k<ix.count;k++){v.fromBufferAttribute(a,ix.getX(k)).applyMatrix4(im);out.push(v.x,v.y,v.z)}}}
+ const f=new Float32Array([gl.length/3,...gl,...out]),u=new Uint8Array(f.buffer);let s='';for(let i=0;i<u.length;i+=32768)s+=String.fromCharCode(...u.subarray(i,i+32768));return btoa(s)});fs.writeFileSync(process.argv[2]||'/tmp/plan.bin',Buffer.from(b,'base64'));console.log('세모',fs.statSync(process.argv[2]||'/tmp/plan.bin').size/36|0)});

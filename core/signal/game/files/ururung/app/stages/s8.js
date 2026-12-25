@@ -72,7 +72,7 @@ let bA=0,bLock=0,bT=0;
 // 싸움터마다의 빛 [자리, 해 빛깔, 해 세기, 하늘빛 세기]
 const LIT=[[0,'#cfe0ff',.92,1],[26,'#cfe0ff',.92,1],[44,'#ffd9b0',1.12,.95],[62,'#ffe0b8',1.15,.95],[90,'#ffc98a',.95,.9],[107,'#ffc07a',.95,.92],[125,'#c8dcff',1.05,1.05],[180,'#e2ecff',1.12,1.08]].map(l=>[l[0],new THREE.Color(l[1]),l[2],l[3]]);const LC=new THREE.Color;
 // 구운 빛 지도를 길에 입힌다. 끊긴 다리 자리는 비운다
-const LM={v:{value:null},on:{value:0}};
+let discT;const LM={v:{value:null},on:{value:0}};
 const lit=(m,gap)=>{m.onBeforeCompile=s=>{s.uniforms.lm=LM.v;s.uniforms.lo=LM.on;s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\nvarying vec3 w8;').replace('#include <begin_vertex>','#include <begin_vertex>\nw8=(modelMatrix*vec4(position,1.)).xyz;');s.fragmentShader=s.fragmentShader.replace('#include <common>','#include <common>\nvarying vec3 w8;uniform sampler2D lm;uniform float lo;').replace('#include <map_fragment>',(gap?`if(w8.z<-${GAP[0].toFixed(2)}&&w8.z>-${GAP[1].toFixed(2)})discard;\n`:'')+'#include <map_fragment>\nif(lo>.5){vec3 l8=texture2D(lm,vec2(w8.x/28.+.5,(w8.z+190.)/205.)).rgb;diffuseColor.rgb*=l8*2.;}')};m.customProgramCacheKey=()=>'k8'+(gap?1:0);m.needsUpdate=true};
 // 도는 톱니들: 한 벌로 묶어 그린다. {x,y,z,r 크기,w 빠르기,tx,tz 기울기}
 class Cogs{constructor(W,k,l){const src=X.M[k].scene;let o;src.updateMatrixWorld(true);src.traverse(q=>{if(q.isMesh)o=q});this.mx=o.matrixWorld.clone();this.l=l;this.m=new THREE.InstancedMesh(o.geometry,new THREE.MeshLambertMaterial({map:o.material.map}),l.length);this.m.frustumCulled=false;W.s.add(this.m);this.o=new THREE.Object3D;this.o.rotation.order='ZXY';this.t=new THREE.Matrix4}
@@ -93,7 +93,7 @@ const WV=[
  [[[['ctop',4,1.15,'lanes']],[['cbell',1,1.55,'back'],['cmouse',4,1.05,'front']],[['ctop',4,1.15,'ring'],['cmoth',4,1.1,'back']]],
   [[['ctop',4,1.15,'lanes'],['cmouse',3,1.05,'back']],[['cbell',2,1.55,'back'],['ctop',4,1.15,'front']],[['cbell',1,1.55,'back'],['cmouse',4,1.05,'front'],['cmoth',5,1.1,'ring']]],
   [[['ctop',5,1.15,'lanes'],['cmoth',4,1.1,'back']],[['cbell',2,1.55,'back'],['ctop',5,1.15,'front'],['cmouse',3,1.05,'back']],[['cbell',2,1.55,'sides'],['cmouse',5,1.05,'front'],['cmoth',5,1.1,'ring']]]]];
-export default{no:8,name:'태엽 궁',bgm:'bgm3',files:['cmouse','ctop','cbell','cmoth','jjk','k_pillar','k_gear','k_gearb','k_wall','k_tower','k_lamp','k_key','k_bob','k_cog','k_drop','k_fire','k_bridge','jar','gate'],par:300,cap:4,
+export default{no:8,name:'태엽 궁',bgm:'bgm3',files:['cmouse','ctop','cbell','cmoth','jjk','k_pillar','k_gear','k_gearb','k_wall','k_tower','k_lamp','k_key','k_bob','k_cog','k_drop','k_fire','k_bridge','jar','gate','k_gate'],gate:'k_gate',lm:LM,par:300,cap:4,
  curve:u=>2.6*Math.sin(u/19+.6)+.6*Math.sin(u/8.1+1),door:155.5,spring:149,mid:88,midGate:false,springColor:0xffe0a0,
  zones:[{a:13,b:28,w:5.4,n:'새벽 앞마당',...W3(0),haz:[['roll',{gap:5.4,look:cogLook,w:1.9,sp:8.5,T:1.05,foes:18,col:BRASS}],['fall',{gap:6,look:dropLook,r:1.5,col:BRASS,hard:1}]]},
   {a:46,b:62,w:6,n:'해시계 마당',...W3(1),gift:1,haz:[['ooze',{gap:4.6,n:2,r:1.8,T:1.1,life:3.4,col:RUST}],['roll',{gap:8,look:cogLook,w:1.7,T:1.1,foes:16,col:BRASS,hard:1}]]},
@@ -122,7 +122,7 @@ export default{no:8,name:'태엽 궁',bgm:'bgm3',files:['cmouse','ctop','cbell',
   this.gt=GATE.map((u,i)=>{const l=[-1,1].map(s=>{const g={x:0,y:1.55,z:-u-(s>0?.12:-.12),r:2,w:0,a:0,tx:Math.PI/2};A.push(g);return{g,s}});return{u,l,k:0,T:i*1.1,f:0}});
   this.cA=new Cogs(W,'k_gear',A);this.cB=new Cogs(W,'k_gearb',B);
   // 도는 판
-  const tx=new THREE.TextureLoader().load('assets/k8disc.webp');tx.colorSpace=THREE.SRGBColorSpace;tx.anisotropy=8;DM=new THREE.MeshLambertMaterial({map:tx,transparent:true,depthWrite:false,color:0xe6e8f2});const dg=new THREE.CircleGeometry(1,64).rotateX(-Math.PI/2),rg=new THREE.RingGeometry(.86,1,36).rotateX(-Math.PI/2),rm=new THREE.MeshBasicMaterial({color:0xffe9a0,transparent:true,opacity:.8,depthWrite:false});
+  const tx=discT||=new THREE.TextureLoader().load('assets/k8disc.webp');tx.colorSpace=THREE.SRGBColorSpace;tx.anisotropy=8;DM=new THREE.MeshLambertMaterial({map:tx,transparent:true,depthWrite:false,color:0xe6e8f2});const dg=new THREE.CircleGeometry(1,64).rotateX(-Math.PI/2),rg=new THREE.RingGeometry(.86,1,36).rotateX(-Math.PI/2),rm=new THREE.MeshBasicMaterial({color:0xffe9a0,transparent:true,opacity:.8,depthWrite:false});
   const disc=(u,R,w,keys=[[0,0]],boss)=>{const m=new THREE.Mesh(dg,DM);m.scale.setScalar(R);m.position.set(boss?0:cx(-u),.03,-u);m.receiveShadow=true;m.renderOrder=1;W.s.add(m);return{u,c:m.position.clone().setY(0),R,w,wi:w,w0:w,a:0,cd:0,sn:0,m,boss,keys:keys.map(([r,a0])=>{const g=obj('k_key');g.traverse(o=>o.castShadow=true);const ring=new THREE.Mesh(rg,rm);ring.renderOrder=3;W.s.add(g,ring);return{r,a0,g,ring,p:V(m.position.x,0,m.position.z),up:1,want:1,spin:0}})}};
   this.D=[disc(20.5,3.8,.42),disc(54,5.1,-.4),disc(95.7,3.3,.5),disc(103,3.3,-.5),disc(135,5.6,.36),disc(167,9.4,.12,[[6.2,0],[6.2,2.094],[6.2,4.189]],1)];
   // 시계추: 문틀 셋
@@ -131,7 +131,7 @@ export default{no:8,name:'태엽 궁',bgm:'bgm3',files:['cmouse','ctop','cbell',
   this.br=obj('k_bridge');this.br.position.set(cx(-BM),0,-BM);W.s.add(this.br);this.br.traverse(o=>{if(o.isMesh)o.material.color.set(0xa89cae)});const fc=new THREE.Mesh(new THREE.PlaneGeometry(6.4,9),W.mt.b.side.clone());fc.material.vertexColors=false;fc.material.onBeforeCompile=()=>{};fc.position.set(cx(-GAP[1]),-4.5,-GAP[1]);W.s.add(fc);this.lk=obj('k_key');this.lk.scale.setScalar(.85);W.s.add(this.lk);
   // 불 뿜는 화로 넷(태엽실)
   this.fr=[[93.6,-1],[98.6,1],[101.4,-1],[105.6,1]].map(([u,sd])=>{const g=obj('k_fire'),p=V(e(u,sd,-.75),0,-u);g.position.copy(p);g.rotation.y=-sd*Math.PI/2;W.s.add(g);return{p,yaw:-sd*Math.PI/2,len:hw(-u)*2-1.6}});
-  lit(W.mt.a.floor);lit(W.mt.a.side);lit(W.mt.b.floor,1);lit(W.mt.b.side,1);LM.on.value=0;new THREE.TextureLoader().load('assets/k8light.webp',t=>{t.colorSpace=THREE.NoColorSpace;LM.v.value=t;LM.on.value=window.__nolm?0:1},undefined,()=>{})},
+  lit(DM);lit(W.mt.a.floor);lit(W.mt.a.side);lit(W.mt.b.floor,1);lit(W.mt.b.side,1);if(!LM.v.value)new THREE.TextureLoader().load('assets/k8light.webp',t=>{t.colorSpace=THREE.NoColorSpace;t.flipY=false;t.needsUpdate=true;LM.v.value=t;LM.on.value=window.__nolm?0:1},undefined,()=>{})},
  tick(W,dt,t){const p=W.sky.position,u=-p.z;let i=0;while(i<LIT.length-2&&u>LIT[i+1][0])i++;const a=LIT[i],b=LIT[i+1],k=clamp((u-a[0])/(b[0]-a[0]),0,1);W.sun.color.multiply(LC.lerpColors(a[1],b[1],k));W.sun.intensity*=a[2]+(b[2]-a[2])*k;W.hem.intensity*=a[3]+(b[3]-a[3])*k;
   this.cA.upd(t,u);this.cB.upd(t,u);
   for(const q of this.bb){q.g.visible=q.f.visible=q.s.visible=Math.abs(u-q.u)<36&&u<q.u+7.5;q.hold=Math.max(0,q.hold-dt);if(!(q.hold>0))q.ph+=dt*2.05;const an=Math.sin(q.ph)*.62;q.g.rotation.z=an;q.bx=q.x+Math.sin(an)*5.2;const c=Math.abs(Math.sin(q.ph));q.s.material.opacity=q.hold>0?.08:.16+.34*(1-c)}

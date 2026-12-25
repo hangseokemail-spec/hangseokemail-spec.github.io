@@ -127,8 +127,18 @@ def bridge():
         L+=[box(.28,11,.26,'red',(s*2.36,0,-.02),b=.04),box(.1,11,.06,'gold',(s*2.36,0,.13),b=.01),box(.5,10.4,.34,'dwood',(s*1.3,0,-.32))]
         for i in range(8): L.append(ball(.07,'gold',8,5,at=(s*2.36,-4.9+i*1.4,.17)))
     L.append(cyl(1.3,1.0,.5,'brass',20,at=(0,0,-.75)));L.append(cyl(.9,.9,.05,'brass',24,at=(0,0,.0),b=.01));L.append(tf(gear(.62,.05,12,'gold','red',5),(0,0,.06)));return join(L)
+def gate():
+    # 보스 앞 궁문: 폭 9.4, 가운데 6미터가 비어 있다
+    L=[]
+    for s in(-1,1):
+        L+=[box(1.3,1.5,.6,'stone',(s*3.95,0,.3),b=.06),box(1.0,1.15,4.3,'red',(s*3.95,0,2.7),b=.04),box(1.14,1.28,.3,'dan',(s*3.95,0,1.0)),box(1.14,1.28,.34,'dan',(s*3.95,0,4.5))]
+        L+=[tf(gear(.44,.12,14,'gold','copper',5,b=.01),(s*3.95,-.62,z),(pi/2,0,0)) for z in(2.0,2.95)];L.append(tf(gear(.3,.12,10,'iron','brass',4,b=.01),(s*3.95,-.62,3.68),(pi/2,0,0)))
+    L+=[box(9.3,.9,.62,'dan',(0,0,5.0)),box(9.5,1.05,.12,'gold',(0,0,4.66),b=.02),box(9.5,1.05,.12,'gold',(0,0,5.36),b=.02)]
+    L+=[tf(o,(0,0,5.45)) for o in roof(9.2,3.2,1.25,eave=.3,rows=15)]
+    L+=[tf(plate(.86,'dial',30,0,2.2),rot=(pi/2,0,0),at=(0,-.78,5.0)),torus(.92,.12,'gold',30,7,at=(0,-.74,5.0),rot=(pi/2,0,0),w=1.2),tf(gear(1.2,.16,18,'brass',None,5,b=.012),(0,-.58,5.0),(pi/2,0,0)),tf(box(.07,.05,.5,'iron',at=(0,0,.2),b=.01),(0,-.84,5.0),(0,.8,0)),tf(box(.05,.05,.72,'iron',at=(0,0,.28),b=.01),(0,-.86,5.0),(0,-.5,0)),ball(.09,'red',8,6,(1,.6,1),(0,-.87,5.0))]
+    return join(L)
 from mobs_eye import eye
-P={'k_pillar':(pillar,384,1500,1),'k_gear':(gearA,384,900,.7),'k_gearb':(gearB,256,700,.7),'k_wall':(wall,512,1900,2),'k_tower':(tower,768,3400,3),'k_lamp':(lantern,256,700,1),'k_key':(tkey,384,1500,.8),'k_bob':(bob,256,800,1.5),'k_cog':(cog,256,900,.8),'k_drop':(drop_,256,700,.6),'k_fire':(spout,256,1200,.6),'k_bridge':(bridge,640,1300,2.4)}
+P={'k_pillar':(pillar,384,1500,1),'k_gear':(gearA,384,900,.7),'k_gearb':(gearB,256,700,.7),'k_wall':(wall,512,1900,2),'k_tower':(tower,768,3400,3),'k_lamp':(lantern,256,700,1),'k_key':(tkey,384,1500,.8),'k_bob':(bob,256,800,1.5),'k_cog':(cog,256,900,.8),'k_drop':(drop_,256,700,.6),'k_fire':(spout,256,1200,.6),'k_bridge':(bridge,640,1300,2.4),'k_gate':(gate,640,2600,2.4)}
 if __name__=='__main__':
     for n in(sys.argv[1:] or P):
         reset();pics();f,sz,tg,k=P[n];kit.scaleK(k);world();sun(1.4);o=f();o.name=n;bake(n,[o],sz,target=tg)
