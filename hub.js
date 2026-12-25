@@ -656,7 +656,7 @@ else if (t.id === 'play') h = comic(t, t.ps, W, H, ph);
     else if (t.id === 'bio') h = sheet(t.ps, W, H, ph);
     else { // 읽을거리는 책, 도구는 책장 칸
       const b = t.ps.filter(isRead), u = t.ps.filter((p) => !isRead(p));
-      if (ph) { const bh = !u.length ? H : b.length ? H * (u.length > 4 ? 0.33 : 0.44) : 0; h = books(b, W, bh, { lie: 1, lead: b.length < 3 ? bh * 0.6 : 0, about: 1 }) + bays(u, 0, bh + gapOf(), W, H - bh - gapOf(), u.length > 2 ? 2 : 1, { about: 1 }); }
+      if (ph) { const bh = !u.length ? H : b.length ? H * (u.length > 4 ? 0.33 : 0.44) : 0; h = books(b, W, bh, { lie: 1, lead: b.length < 3 ? bh * 0.6 : 0, about: 1 }) + bays(u, 0, bh + gapOf(), W, H - bh - gapOf(), u.length > 1 ? 2 : 1, { about: 1 }); }
       else { const pw = (((H + gapOf()) / 2 - gapOf()) - footOf(H, 2)) * SPREAD, bw = !u.length ? W : !b.length ? 0 : b.length > 2 ? W * (tall ? 0.46 : 1 - PHI) : u.length === 2 && !tall ? Math.max(W * 0.5, Math.min(W * 0.64, W - pw - gapOf() * 1.5)) : W * 0.56; const g = b.length ? gapOf() * 1.5 : 0; h = books(b, bw, H, { fronts: b.length < 3, about: 1, foot: b.length > 2 ? footOf(H, u.length > 6 ? (tall ? 4 : 3) : 2) : 0 }) + bays(u, bw + g, 0, W - bw - g, H, u.length > 6 ? (tall ? 2 : 3) : u.length > (tall ? 3 : 2) ? 2 : 1, { about: 1 }); }
     }
     S.className = `st s-${tab}${anim && !REDUCED ? ' go' : ''}`; S.innerHTML = `<div class="zone" style="${tab === 'all' ? box(mx - (ph ? 12 : 28), 0, W + (ph ? 24 : 56), fh) : box(mx, my, W, H)}">${h}</div>`; if (anim) S.scrollTop = 0;

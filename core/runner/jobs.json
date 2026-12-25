@@ -124,15 +124,18 @@
    "checkouts": [
     {
      "repo": "seoks",
-     "link": "{tmp}/seoks"
+     "link": "{tmp}/seoks",
+     "own": "map"
     },
     {
      "repo": "top100",
-     "link": "{tmp}/top100"
+     "link": "{tmp}/top100",
+     "own": "map"
     },
     {
      "repo": "guru13f",
-     "link": "{tmp}/guru13f"
+     "link": "{tmp}/guru13f",
+     "own": "map"
     }
    ],
    "where": "server",
@@ -226,7 +229,10 @@
       "ta/data.py",
       "ta/engine.py",
       "ta/rules.py",
-      "ta/stage.py"
+      "ta/stage.py",
+      "core/signal/hq/inbox/*.md",
+      "core/signal/finance/inbox/*.md",
+      "core/signal/finance-apps/inbox/*.md"
      ]
     },
     {
@@ -237,7 +243,9 @@
       "wealth/bigview/day.jsonl",
       "wealth/bigview/look/**",
       "wealth/bigview/view.json",
-      "wealth/bigview/view_log.jsonl"
+      "wealth/bigview/view_log.jsonl",
+      "finance-map/late.json",
+      "finance-map/inbox/*.json"
      ]
     },
     {
@@ -279,13 +287,16 @@
    "settle": {
     "skip": "점검"
    },
-   "starve_min": 30,
+   "starve_min": 20,
    "starve_why": "12/25 09:22~10:01 작은 자리 밀림에 묻힘 — 이만큼 안 돌면 맨 앞",
-   "home_first": true,
+   "home_first": false,
    "priority_why": "12/25 석스님이 노선도를 모니터링 도구로 씀 — 24분 밀림(11:53~12:17)",
    "cron_why": "12/25 13:38 석스님 \"어떤 변화라도 생긴다면 즉시 노선도에 기록해\" — 노선도 스레드 부탁으로 12·42분 → 10분마다(1분 안쪽, 켜진 PC 먼저)",
    "min_gap_min": 5,
-   "gap_why": "12/25 신선도 B: 감시 경로(jobs.json·core/map/inbox)가 자주 바뀌어 몰릴 때 1~3분마다 돌고 집 PC 넘김·갈래 커밋이 셋씩 생김 — 몰린 변화만 5분 안 한 번으로(처음 변화·정시 10분 칸은 그대로)"
+   "gap_why": "12/25 신선도 B: 감시 경로(jobs.json·core/map/inbox)가 자주 바뀌어 몰릴 때 1~3분마다 돌고 집 PC 넘김·갈래 커밋이 셋씩 생김 — 몰린 변화만 5분 안 한 번으로(처음 변화·정시 10분 칸은 그대로)",
+   "home_why": "12/25 16:20 신선도 B: 노선도는 금융 앱 전체 감시 화면 — 집 PC가 바쁘면 넘김·되찾기(no_claim 3분)가 회차마다 되풀이돼 15:17 뒤 새 자료 없음. 서버 한 곳에서만",
+   "own_clone": "map",
+   "own_why": "12/25 16:25 노선도 스레드 부탁(신선도 B가 넣음): 큰 자리 긴 작업(pb-board 등)이 seoks-ledger·seoks·top100·guru13f 공용 사본 잠금을 쥐면 노선도가 멈춤 — 제 사본으로"
   },
   {
    "name": "finance-map-put",
@@ -311,7 +322,9 @@
    "mem_mb": 20,
    "timeout_min": 2,
    "late_ok_min": 30,
-   "note": "12/25 노선도 스레드: finance-map이 어디서 만들든(집 PC·서버·스레드) 장부 finance-map/out.json이 바뀌면 서버 자료 폴더에 놓기만"
+   "note": "12/25 노선도 스레드: finance-map이 어디서 만들든(집 PC·서버·스레드) 장부 finance-map/out.json이 바뀌면 서버 자료 폴더에 놓기만",
+   "own_clone": "map",
+   "own_why": "12/25 16:25 노선도 스레드 부탁(신선도 B가 넣음): 큰 자리 긴 작업(pb-board 등)이 seoks-ledger·seoks·top100·guru13f 공용 사본 잠금을 쥐면 노선도가 멈춤 — 제 사본으로"
   },
   {
    "name": "bridge-model",
@@ -4889,6 +4902,39 @@
    "cron_why": "12/25 게시판 스레드: 미국 장중 소식이 아침까지 기다림 → 정규장(KST 23:30~06:00) 동안 매시 10분"
   },
   {
+   "name": "fund-extra",
+   "lane": "signal",
+   "priority": 9,
+   "nice": 15,
+   "repo": "hangseokemail-spec.github.io",
+   "where": "server",
+   "where_why": "SEC_UA가 서버에만",
+   "env": [
+    "SEC_UA"
+   ],
+   "mem_mb": 400,
+   "mem_src": "SEC 원본 한 곳씩과 시세를 읽음(추정)",
+   "timeout_min": 40,
+   "cron": [
+    "46 8 * * 2-6",
+    "20 17 * * *"
+   ],
+   "late_ok_min": 60,
+   "cmd": [
+    "python3 fund/engine/extra.py update --max 80"
+   ],
+   "commit": {
+    "paths": [
+     "fund/extra"
+    ],
+    "message": "펀더멘털 새 공시 {kst_date} {kst_hm}(서버)",
+    "theirs": true
+   },
+   "note": "12/25 12:31, 15:15: fund-daily 한 작업에서 공시를 받고 계산까지 하다 시간을 넘기면 받은 공시도 버려졌음(두 번). 받기를 떼어 먼저 올리고, 계산(fund-daily 09:05, 17:50)은 올라온 자료로 함. 같은 사본(fund)을 써서 겹치지 않음",
+   "starve_min": 60,
+   "own_clone": "fund"
+  },
+  {
    "lane": "signal",
    "repo": "hangseokemail-spec.github.io",
    "where": "server",
@@ -4900,10 +4946,7 @@
    "mem_src": "잼 200MB·53초(12/22 클라우드, 499곳). SEC 원본 한 곳을 읽을 때 더 씀(추정)",
    "timeout_min": 60,
    "timeout_why": "12/25 12:31: 처음 받는 공시(새 분기 75곳, 표지 120곳)와 계산이 겹쳐 30분을 넘겨 끊기고 받은 것까지 버림. 끊기면 다음에도 처음부터라 넉넉히",
-   "env": [
-    "SEC_UA"
-   ],
-   "env_why": "없으면 새 실적 공시를 못 보고 지나가므로 꼭 있어야 함(이름이 없는 PC는 잡지 않고 서버가 함)",
+   "env_why": "12/25: SEC에서 받는 일은 fund-extra로 떼어 비밀값이 필요 없음. 집 PC가 켜져 있으면 PC가 먼저 계산",
    "cron": [
     "5 9 * * 2-6",
     "50 17 * * *"
@@ -4917,7 +4960,6 @@
    ],
    "checkouts_why": "12/25: 어닝콜 카드(회사 전망)가 비공개 장부에 있음. 집 PC에는 장부 길이 없어 카드 없이 계산할 뻔함. 장부가 없으면 fund/engine/build.py가 멈춤",
    "cmd": [
-    "LEDGER=\"$RUNNER_TMP/ledger\" python3 fund/engine/extra.py update --max 80 || true",
     "LEDGER=\"$RUNNER_TMP/ledger\" python3 fund/engine/evolve.py live || true",
     "LEDGER=\"$RUNNER_TMP/ledger\" python3 fund/app.py build --public --out fund"
    ],
@@ -7010,7 +7052,7 @@
    "lane": "signal",
    "repo": "hangseokemail-spec.github.io",
    "cmd": [
-    "python3 core/runner/logtail.py --root \"$RUNNER_ROOT\" --jobs pb-board,pb-evo,disk-watch,brain-use-check,brain-pack-research,top100-earn-watch,flow-check,share-facts,share-drill,report-backlog-gemini,core-reports,drawdown,wealth-acct,evo-daily,evo-find,radar-api-card,radar-rebuild,yf-est,share-board,chart-daily,chart-daily,nd-telegram,radar-rebuild,radar-api-card,evo-find,toss-live-probe,prices-live,union-relay,signal-watch,mailbox-bridge,workroom-state,workroom-assign,stance-check,stance-decide,stance-apply,prices-daily,codex-login-b,agent-tasks,brief-precheck,brief-lock,brief-switch,brief-release,earnings-collect,earnings-collect-radar8,radar-qa-api-test,deploy-site,api-exec,hq-letter-api,runner-log,wealth-port-sync,wealth-judge-req,wealth-ports-track,wealth-ports-watch,wealth-beta,wealth-turn,top100-earn-watch,research-hub,seokonomy-pool,stance-watch,brief-clean-x,radar-flow-check,criteria-judge,fresh-ready-feed,radar-qa-deep,report-lens,cycle-watch,publish-down,brain-preempt,memory-replay,fusion-score,brain-metrics,brain-imp,brain-recall,regime-daily,ta-build,fund-daily,pb-board,ui-probe-brief,ui-probe-market,approver-dry,fin-watch,fund-heard,regime-reports,share-check,share-news,report-claims --out core/ops/logtail.txt"
+    "python3 core/runner/logtail.py --root \"$RUNNER_ROOT\" --jobs pb-board,pb-evo,disk-watch,brain-use-check,brain-pack-research,top100-earn-watch,flow-check,share-facts,share-drill,report-backlog-gemini,core-reports,drawdown,wealth-acct,evo-daily,evo-find,radar-api-card,radar-rebuild,yf-est,share-board,chart-daily,chart-daily,nd-telegram,radar-rebuild,radar-api-card,evo-find,toss-live-probe,prices-live,union-relay,signal-watch,mailbox-bridge,workroom-state,workroom-assign,stance-check,stance-decide,stance-apply,prices-daily,codex-login-b,agent-tasks,brief-precheck,brief-lock,brief-switch,brief-release,earnings-collect,earnings-collect-radar8,radar-qa-api-test,deploy-site,api-exec,hq-letter-api,runner-log,wealth-port-sync,wealth-judge-req,wealth-ports-track,wealth-ports-watch,wealth-beta,wealth-turn,top100-earn-watch,research-hub,seokonomy-pool,stance-watch,brief-clean-x,radar-flow-check,criteria-judge,fresh-ready-feed,radar-qa-deep,report-lens,cycle-watch,publish-down,brain-preempt,memory-replay,fusion-score,brain-metrics,brain-imp,brain-recall,regime-daily,ta-build,fund-daily,pb-board,ui-probe-brief,ui-probe-market,approver-dry,fin-watch,fund-heard,regime-reports,share-check,share-news,report-claims,freeze,radar-ko,report-global,chart-sig,prices-swap-test,src-ledger,wealth-council-gemini,tg-getfeed,backup-repos,brain-gate-backtest-1225 --out core/ops/logtail.txt"
    ],
    "timeout_min": 3,
    "commit": {
