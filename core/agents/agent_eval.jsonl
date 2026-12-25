@@ -108,3 +108,11 @@
 {"at": "2026-12-25T17:59+09:00", "id": "m-ta-design-20261223", "who": "muse", "minutes": null, "verdict": "안 옴", "note": "넘김: muse→gemini 까닭 30시간 답 없음"}
 {"at": "2026-12-26T06:41+09:00", "id": "grok-x-20261226", "who": "grok", "minutes": null, "verdict": "보류", "note": "[그록X] 20261226 rclone 목록 실패(읽기 실패 — 그록 탓 아님) — 06:40까지 없음 · 넘김 grok→gpt(grok-x-20261226-gpt)"}
 {"at": "2026-12-26T08:40+09:00", "id": "grok-x-20261226-gpt", "who": "gpt", "minutes": null, "verdict": "안 옴", "note": "07:20까지 답 없음 — 넘김 gpt→muse"}
+{"at": "2026-12-26T08:57+09:00", "id": "m-20261223-결-그리기점괘", "who": "gemini", "minutes": 897, "verdict": null, "note": "뮤즈 보류 대신(공개 길) — 결과 core/agents/tasks/out/m-20261223-결-그리기점괘-sub.gemini.md"}
+{"at": "2026-12-26T08:57+09:00", "id": "m-ta-design-20261223", "who": "gemini", "minutes": 897, "verdict": null, "note": "뮤즈 보류 대신(공개 길) — 결과 core/agents/tasks/out/m-ta-design-20261223-sub.gemini.md"}
+{"at": "2026-12-26T08:57+09:00", "id": "m-20261223-gem-polish-front", "who": "pickle", "minutes": null, "verdict": "안 옴", "note": "30분 안 답 없음 — 넘김: pickle→dot"}
+{"at": "2026-12-26T08:57+09:00", "id": "m-20261223-gem-polish-judge", "who": "pickle", "minutes": null, "verdict": "안 옴", "note": "30분 안 답 없음 — 넘김: pickle→dot"}
+{"at": "2026-12-26T08:57+09:00", "id": "m-20261223-결-점괘화면", "who": "pickle", "minutes": null, "verdict": "안 옴", "note": "30분 안 답 없음 — 넘김: pickle→dot"}
+{"at": "2026-12-26T08:57+09:00", "id": "m-20261224-gem-polish-front", "who": "pickle", "minutes": null, "verdict": "안 옴", "note": "30분 안 답 없음 — 넘김: pickle→dot"}
+{"at": "2026-12-26T08:57+09:00", "id": "m-20261224-gem-polish-judge", "who": "pickle", "minutes": null, "verdict": "안 옴", "note": "30분 안 답 없음 — 넘김: pickle→dot"}
+{"at": "2026-12-26T08:57+09:00", "id": "m-20261224-가판대-탭-다듬기", "who": "muse", "minutes": null, "verdict": "안 옴", "note": "넘김: muse→gemini 까닭 30시간 답 없음"}
