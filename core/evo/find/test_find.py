@@ -151,6 +151,31 @@ def test_take_and_breed():
     assert find.breed({'cands': {k: dict(v) for k, v in book['cands'].items() if v['by'] != 'mix'}}, '20261226') == n       # 같은 주는 같은 결과
 
 
+def test_exam_does_not_leak():
+    """마지막 시험의 결과가 달라도 섞는 부모와 물음 글은 같다"""
+    import ask
+    out = []
+    for add in (.9, -.9):
+        book = {'cands': {}}
+        find.take(book, '{"cands": [' + ','.join('{"track":"stock","name":"%d","expr":"ret(c,%d)"}' % (n, n) for n in (30, 60, 90, 120)) + ']}', 'gpt', '20261226')
+        for i, c in enumerate(book['cands'].values()):
+            c['first'] = {'ok': True, 'add': .01 * (i + 1)}
+        c = next(iter(book['cands'].values()))
+        c.update(final={'ok': add > 0, 'add': add}, say='마지막 시험 넘음' if add > 0 else '마지막 시험에서 떨어짐')
+        find.breed(book, '20261226')
+        out.append(([x['expr'] for x in book['cands'].values()], [ask.seen(x) for x in book['cands'].values()]))
+    assert out[0] == out[1] and '마지막' not in ' '.join(out[0][1])
+
+
+def test_unlisted():
+    import tempfile
+    at, d = lambda t: dt.datetime.fromisoformat(t + '+09:00'), tempfile.mkdtemp()  # noqa: E731
+    assert find.unlisted(at('2027-01-02T10:00'), d) is None and find.unlisted(at('2027-01-02T19:10'), d) == 'chart/db/xsig/prereg/2027-01.json' and find.unlisted(at('2026-12-25T19:10'), d) is None
+    os.makedirs(f'{d}/chart/db/xsig/prereg')
+    open(f'{d}/chart/db/xsig/prereg/2027-01.json', 'w').close()
+    assert find.unlisted(at('2027-01-03T10:00'), d) is None
+
+
 def test_change():
     """아스트라가 답하지 않으면 바뀌지 않고, 막으면 끝나고, 맞다고 하면 다음 사람에게 간다. 지켜야 할 앱은 석스님께 여쭙는 편지까지만"""
     hub, led, now = tempfile.mkdtemp(), tempfile.mkdtemp(), dt.datetime(2027, 1, 3, 14, tzinfo=KST)

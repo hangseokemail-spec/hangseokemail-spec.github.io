@@ -42,7 +42,7 @@ class AI:
 def matched(L, now):
     """원문과 모두 맞았다고 치는 check.py의 결과"""
     ss = (E.load(f'{L}/share/news.json') or {}).get('stories') or []
-    put(f'{L}/share/check.json', {'rules': E.C.RULES, 'made': now, 'ok': True, 'items': {s['id']: {'rev': s['rev'], 'ok': True, **{k: s[k] for k in ('line', 'on', 'why', 'sure', 'open', 'origins', 'src')}} for s in ss if s['sure'] != '소문'}})
+    put(f'{L}/share/check.json', {'rules': E.C.RULES, 'made': now, 'ok': True, 'items': {s['id']: {'rev': s['rev'], 'ok': True, **{k: s[k] for k in ('line', 'on', 'why', 'sure', 'dir', 'open', 'origins', 'src')}} for s in ss if s['sure'] != '소문'}})
 
 
 def go(hub, L, ai, now=NOW, match=True):

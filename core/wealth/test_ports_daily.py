@@ -27,7 +27,7 @@ def at(s):
 
 
 def verdict(sess, **st):
-    return {'sess': sess, 'by': 'fable', 'at': sess, 'seats': {'gpt': '참석'}, 'first': dict.fromkeys(('공격', '방어', '노후', '올라운드'), '유지'), 'stance_used': '대세 협의체의 답은 중립이고 구성을 지키는 판단과 맞는다.', 'ports': [
+    return {'sess': sess, 'by': 'fable', 'at': sess + 'T22:30+09:00', 'seats': {'gpt': '참석'}, 'first': dict.fromkeys(('공격', '방어', '노후', '올라운드'), '유지'), 'stance_used': '대세 협의체의 답은 중립이고 구성을 지키는 판단과 맞는다.', 'ports': [
         {'port': k, 'stance': st.get(k, '유지'), 'new': '새로 나온 것이 없다.', 'why': '이익 전망이 그대로이고 넣은 이유를 깨는 소식이 나오지 않았다. 지금 구성을 지킨다.',
          'watch': '이익 전망이 내려가면 다시 본다.', 'src': ['시험 자료 12/24'], 'split': []} for k in ('공격', '방어', '노후', '올라운드')]}
 
@@ -57,6 +57,36 @@ ok(D.verdict_errors(v, '2026-12-28') == [], '처음 의견을 적은 판단')
 v.pop('first')
 ok(D.verdict_errors(v, '2026-12-28'), '다른 의견을 보기 전의 답이 없으면 막음')
 ok(D.verdict_errors(None, '2026-12-24') and D.verdict_errors({'ports': 'x'}, '2026-12-24'), '깨진 파일')
+
+for w in ('모건 보고서(12/25 전언)', '텔레그램 글'):
+    v = verdict('2026-12-24')
+    v['ports'][0]['src'] = [w]
+    ok(D.verdict_errors(v, '2026-12-24'), '확인 안 된 근거는 막음')
+_L = tempfile.mkdtemp()
+S8 = '2026-12-28'
+v = verdict(S8)
+ok(D.verdict_errors(v, S8, _L), '답 파일이 없는데 참석으로 적으면 막음')
+_out = lambda st, at_='2026-12-28T22:00+09:00': D.B.write(os.path.join(_L, 'wealth/council-out', f'daily-{S8}-gpt.gpt.json'), {'at': at_, 'data': {'ports': [{'port': k, 'stance': st} for k in D.PC.PORTS]}})
+_out('유지')
+ok(D.verdict_errors(v, S8, _L) == [], '답이 같으면 통과')
+_out('토요 안건')
+ok(len(D.verdict_errors(v, S8, _L)) == 4, '의견이 갈렸는데 split이 비면 막음')
+v['seats'] = {'gpt': '미도착'}
+ok(D.verdict_errors(v, S8, _L), '와 있는 답을 미도착으로 적으면 막음')
+_out('토요 안건', '2026-12-28T23:00+09:00')
+ok(D.verdict_errors(v, S8, _L) == [], '판단 뒤에 온 답은 미도착이 맞음')
+v['first']['공격'] = '토요 안건'
+ok(D.verdict_errors(v, S8, _L), '처음 답과 달라졌는데 이유가 없음')
+v['turned'] = {'공격': '아스트라가 짚은 추정치를 확인하고 유지로 바꿨다.'}
+ok(D.verdict_errors(v, S8, _L) == [], '바꾼 이유가 있으면 통과')
+# 확인 안 된 소식 표시 — 방 이름은 싣지 않음
+_c = lambda i, g, key, **k: {'event_id': i, 'syms': ['AAA'], 'claim': i, 'src': [{'name': '비밀방', 'grade': g, 'src_key': key}], **k}
+D.B.write(os.path.join(_L, 'digest/day/2026-12-28/am.json'), {'cards': [_c('c1', 'C', 'tg:비밀방'), _c('c2', 'B', 'hk:한경'), _c('c3', 'B', 'hk:한경', fact='소문')]})
+D.B.write(os.path.join(_L, 'digest/day/2026-12-28/gist.json'), {'lines': [{'text': '가', 'cards': ['c1', 'c2']}, {'text': '나', 'cards': ['c2']}]})
+nw, gs = D.news_of(_L, {'AAA'}, '2026-12-27', '2026-12-29')
+ok(sorted(x['say'] for x in nw['AAA']) == ['[미확인] c1', '[소문] c3', 'c2'] and [x['src'] for x in nw['AAA'] if 'c1' in x['say']] == [['텔레그램']], '미확인 표시와 방 이름')
+ok(gs == ['[미확인 섞임] 가', '나'], '줄거리의 미확인 표시')
+shutil.rmtree(_L)
 
 # 달라진 칸
 ok([f['cell'] for f in D.flips({'trend': {'level': 'y'}, 'est': {'level': 'g'}}, {'trend': {'level': 'r', 'text': 'x'}, 'est': {'level': 'g', 'text': 'y'}})] == ['추세'], '달라진 칸만')

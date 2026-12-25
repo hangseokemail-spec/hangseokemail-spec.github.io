@@ -48,6 +48,11 @@ def test_enter():
     assert A.enter(cal, cal[-1], cal[-1] + 'T23:00:00+00:00') is None
 
 
+def test_lost_way_back():
+    p = {'switched': [{'at': 'x'}]}
+    assert A.lost(p, [{'now': 1}]) and not A.lost(p, [{'now': 1, 'prev': 0}]) and not A.lost({}, [{'now': 1}])
+
+
 def test_ties():
     rows = [{'id': str(i), 'now': 1 if i < 3 else 0} for i in range(10)]
     p = A.pick({'now': 1}, rows, 5)

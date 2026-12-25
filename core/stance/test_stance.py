@@ -331,3 +331,12 @@ D = {'moves': {'S&P500': {'chg': None}}, '펀더': {'reported': [], '레이더 �
 assert S.blanks(D) == ['S&P500 등락', '펀더 · reported', '센티 · putcall', '매크로', '상대 강도 안건'], S.blanks(D)
 assert '비어 있는 칸' in S.dossier_md({'day': '2026-12-27', '빈칸': S.blanks(D), **D})
 print('test_stance ok(빈칸)')
+
+# 아직 오지 않은 날의 회의는 손으로 열어도 열리지 않는다(12/25). 같은 날을 다시 물으면 새 번호로 묻는다
+with tempfile.TemporaryDirectory() as h:
+    assert S.check(h, dt.datetime.fromisoformat('2026-12-25T08:19+09:00'), '2026-12-27', force='다시 확정') is None and not S.opened(h, '2026-12-27')
+    put(h, 'core/stance/dossier/2026-12-27.json', {'day': '2026-12-27'})
+    put(h, 'core/agents/tasks/out/20261227-stance-gpt.gpt.json', {})
+    ids = S.ask(h, '2026-12-27', dt.datetime.fromisoformat('2026-12-27T08:41+09:00'))['ids']
+    assert ids['gpt'] == '20261227-stance-gpt-12270841' and ids['gemini'] == '20261227-stance-gemini', ids
+print('test_stance ok(먼저 열림 막기)')
