@@ -68,11 +68,16 @@ base = [['379810', 'KODEX 미국나스닥100', 1, 5e12], ['133690', 'TIGER 미�
         ['418670', 'TIGER 글로벌AI사이버보안', 1, 1e10], ['069500', 'KODEX 200', 1, 9e13], ['487230', 'KODEX 미국AI전력핵심인프라', 1, 1e12], ['999991', 'SOL 미국AI전력인프라', 1, 9e11], ['999992', 'RISE 글로벌원자력', 1, 8e11], ['999993', 'SOL 미국양자컴퓨팅TOP10', 1, 8e11]]
 got = K.pick(base, ['418670'])
 assert set(got) == {'379810', '133690', '381180', '0104H0', '435420', '203780', '418670', '487230', '999991', '999992', '999993'} and got['0104H0'][2] and not got['203780'][2], got
+bad_ = [['111111', 'TEST 미국나스닥100레버리지(합성)', 1, 1e12], ['222222', 'TEST 미국반도체고배당', 1, 9e10], ['333333', 'TEST 미국원유선물', 1, 9e10], ['444444', 'TEST 미국배당채권혼합', 1, 9e10], ['555555', 'TEST 글로벌천연가스밸류체인', 1, 9e10], ['666666', 'TEST 미국S&P500선물(H)', 1, 9e10]]
+got = K.pick(bad_, ['111111'])
+assert set(got) == {'111111', '555555', '666666'} and not got['111111'][3], '가진 레버리지는 재기만 하고, 배당·원자재는 이름 어디에 있어도 빠짐'
 day = lambda n: [(dt.date(2025, 12, 1) + dt.timedelta(days=i)).isoformat() for i in range(n)]   # noqa: E731
 wave = lambda n, up, k=1: [(d, 100 * (1 + up * i / n) * (1 + .01 * k * (i % 2))) for i, d in enumerate(day(n))]   # noqa: E731
 m = K.measure(wave(300, .5), wave(300, .2), wave(300, .2, -1))
 assert m['with_ndx'] > .99 and m['with_semi'] < -.99 and m['year'] and -2 < m['fall'] < 0, m
-assert K.measure(wave(200, .5), wave(300, .2), wave(300, .2))['year'] is None and K.measure(wave(50, .5), wave(300, .2), wave(300, .2))['half'] is None
+short_ = K.measure(wave(200, .5), wave(300, .2), wave(300, .2))
+assert short_['fall'] is None and short_['fall_short'] < 0, '1년이 안 된 상품의 낙폭을 1년 낙폭이라고 하지 않음'
+assert short_['year'] is None and K.measure(wave(50, .5), wave(300, .2), wave(300, .2))['half'] is None
 fall = [(d, v) for d, v in zip(day(300), [100] * 200 + [200] * 50 + [100] * 50)]
 assert K.measure(fall, fall, fall)['fall'] == -50 and K.measure(fall, fall, fall)['year'] == 0
 with tempfile.TemporaryDirectory() as d:
@@ -88,6 +93,9 @@ with tempfile.TemporaryDirectory() as d:
     assert not {'0104H0', '435420'} & set(names) and {x['t'] for x in e['mix']} == {'0104H0', '435420'} and e['held']['418670']['group'] == 'AI·소프트웨어' and e['young'] == [['999993', 'SOL 미국양자컴퓨팅TOP10']], e
     assert e['names'][0]['won'] == 9000
     miss = lambda *gone: lambda codes, now: {c: v for c, v in read(codes, now).items() if c not in gone}   # noqa: E731
+    few = lambda codes, now: {c: wave(50, .3) for c in codes}   # noqa: E731
+    e, src = K.build(d, [], NOW, few)
+    assert e is None and not src['ok'], '후보가 하나도 없으면 정상이 아님'
     e, src = K.build(d, ['418670'], NOW, miss('418670'))
     assert e['names'] and not src['ok'] and e['held']['418670'] is None, '가진 것의 값을 못 받으면 명단은 두고 못 받았다고 적음'
     assert K.build(d, [], NOW, miss('379810'))[0] is None and K.build(d, [], NOW, lambda c, n: {})[0] is None

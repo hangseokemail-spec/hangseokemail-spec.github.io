@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """집 PC 3단계 — 서버 작업표(core/runner/jobs.json)의 home_first 작업을 집에서 먼저(core/home/README.md).
 
-start(cfg, st, me): worker.py가 바퀴마다 — 서버가 올린 표시 core/home/run/<작업>-<시각>.json(10분 안) 중 하나를 claim.py로 잡아 뒤에서 돌린다(한 번에 하나).
+start(cfg, st, me): worker.py가 바퀴마다 — 서버가 올린 표시 core/home/run/<작업>-<시각>.json(10분 안) 중 하나를 claim.py로 잡아 뒤에서 돌린다(빈 자리만큼 — config runner_slots, PC마다 devices).
 run <일감 파일>   : 서버 runner.py run_job과 같은 차례 — 사본 최신으로 → skip_if → cmd → 커밋·푸시 → 표시 파일에 done·where. 안 되면 home_failed(서버가 다음 바퀴에 돈다).
 작업 사본은 seoks-hq/src/<저장소>@<갈래>, 캐시는 seoks-hq/cache, 비밀값은 seoks-hq/secrets.env(그 작업 env에 적힌 이름만 넘김 — 없으면 안 잡음).
 서버 작업표의 배포(deploy-site)는 여기서 잡지 않는다(NEVER) — 집 배포는 따로 도는 3순위 바퀴 core/home/deploy.py(12/20 석스님, 12/19 11:15 공지를 바꿈)."""
@@ -43,13 +43,131 @@ def secrets(job):
     return {k: have[k] for k in want + list(job.get('env_opt') or []) if have.get(k)}, [k for k in want if not have.get(k)]
 
 
+def actives():
+    """지금 이 PC에서 도는 서버 작업 {선점 키: 기록}(제한 시간 지난 것은 버림)."""
+    d = os.path.join(WORK, 'active')
+    os.makedirs(d, exist_ok=True)
+    old = os.path.join(WORK, 'active.json')      # 예전 한 자리 판 — 남아 있으면 같이 셈
+    out = {}
+    for p in glob.glob(os.path.join(d, '*.json')) + ([old] if os.path.exists(old) else []):
+        a = T.jload(p, {})
+        if a and time.time() - a.get('t', 0) < a.get('ttl_s', 3600):
+            out[a.get('key', p)] = a
+        else:
+            try:
+                os.remove(p)
+            except OSError:
+                pass
+    return out
+
+
+def repos_of(job):
+    return {f"{job.get('repo', HUB_REPO)}@{job.get('branch', 'main')}"} | {f"{c['repo']}@{c.get('branch', 'main')}" for c in job.get('checkouts', [])}
+
+
+def slots(cfg):
+    """동시에 돌릴 서버 작업 수 — config runner_slots, 없으면 CPU 4개마다 하나(1~4)."""
+    n = cfg.get('slots') or cfg.get('runner_slots')
+    return int(n) if n else max(1, min(4, (os.cpu_count() or 4) // 4))
+
+
+def load_now():
+    """(CPU 사용 %, 남은 메모리 GB) — 윈도우는 GetSystemTimes 0.5초 차이·GlobalMemoryStatusEx, 리눅스는 /proc. 못 재면 (None, None)."""
+    try:
+        if os.name == 'nt':
+            import ctypes
+            import time as _t
+            k = ctypes.windll.kernel32
+            F = ctypes.c_ulonglong
+
+            def tm():
+                i, ke, u = F(), F(), F()
+                k.GetSystemTimes(ctypes.byref(i), ctypes.byref(ke), ctypes.byref(u))
+                return i.value, ke.value + u.value
+            i0, t0 = tm(); _t.sleep(0.5); i1, t1 = tm()
+            cpu = 100.0 * (1 - (i1 - i0) / max(1, t1 - t0))
+
+            class M(ctypes.Structure):
+                _fields_ = [('len', ctypes.c_ulong), ('load', ctypes.c_ulong), ('total', F), ('avail', F), ('pt', F), ('pa', F), ('vt', F), ('va', F), ('ve', F)]
+            m = M(); m.len = ctypes.sizeof(M)
+            k.GlobalMemoryStatusEx(ctypes.byref(m))
+            return round(cpu, 1), round(m.avail / 2**30, 1)
+        import time as _t
+
+        def st():
+            v = [int(x) for x in open('/proc/stat').readline().split()[1:]]
+            return v[3] + v[4], sum(v)
+        i0, t0 = st(); _t.sleep(0.5); i1, t1 = st()
+        av = next(int(l.split()[1]) for l in open('/proc/meminfo') if l.startswith('MemAvailable'))
+        return round(100.0 * (1 - (i1 - i0) / max(1, t1 - t0)), 1), round(av / 2**20, 1)
+    except Exception:  # noqa: BLE001
+        return None, None
+
+
+def roomy(cfg):
+    """새 작업을 더 잡아도 되나 — CPU가 cpu_max_pct(기본 70) 아래이고 남은 메모리가 free_min_gb(기본 6) 위일 때만.
+    석스님이 PC를 쓰시는 중에 느려지지 않게(12/25 11:27 "가장 적극적으로 활용해" — 남는 만큼은 다 씀)."""
+    cpu, free = load_now()
+    if cpu is None:
+        return True, ''
+    if cpu > float(cfg.get('cpu_max_pct') or 70):
+        return False, f'CPU {cpu:.0f}% — 새로 안 잡음'
+    if free < float(cfg.get('free_min_gb') or 6):
+        return False, f'남은 메모리 {free}GB — 새로 안 잡음'
+    return True, f'CPU {cpu:.0f}% · 남은 메모리 {free}GB'
+
+
+def on_battery():
+    """노트북이 전원에 안 꽂혀 있으면 참(윈도우만 잼, 못 재면 거짓)."""
+    if os.name != 'nt':
+        return False
+    try:
+        import ctypes
+
+        class S(ctypes.Structure):
+            _fields_ = [('ac', ctypes.c_byte), ('flag', ctypes.c_byte), ('pct', ctypes.c_byte), ('saver', ctypes.c_byte), ('life', ctypes.c_ulong), ('full', ctypes.c_ulong)]
+        s = S()
+        return bool(ctypes.windll.kernel32.GetSystemPowerStatus(ctypes.byref(s))) and s.ac == 0
+    except Exception:  # noqa: BLE001
+        return False
+
+
+def secret_names():
+    """이 PC secrets.env에 있는 이름만(값은 읽지 않음)."""
+    out = set()
+    try:
+        for line in open(os.path.join(BASE, 'secrets.env'), encoding='utf-8-sig'):
+            m = re.match(r'\s*([A-Z][A-Z0-9_]*)\s*=\s*\S', line)
+            if m:
+                out.add(m[1])
+    except OSError:
+        pass
+    return out
+
+
 def start(cfg, st, me=T.ME):
-    a = T.jload(os.path.join(WORK, 'active.json'), {})
-    if a and time.time() - a.get('t', 0) < a.get('ttl_s', 3600):
-        st['runner'] = f"{a.get('key')} 도는 중"
+    """서버가 올린 표시 중 이 PC가 잡을 수 있는 것을 빈 자리만큼 뒤에서 돌린다(12/25 석스님 11:07 "켜져 있을때는 그걸 최대한 먼저 활용해")."""
+    sys.path.insert(0, HERE)
+    import plan as HP
+    dev, run = HP.dev_cfg(cfg, me), actives()
+    n = slots({**cfg, **dev})
+    busy = set().union(*[set(a.get('repos') or []) for a in run.values()]) if run else set()
+    st['runner'] = f'도는 중 {len(run)}/{n}' if run else '할 일 없음'
+    if dev.get('ac_only') and on_battery():
+        st['runner'] += ' · 전원 안 꽂힘 — 새로 안 잡음'
         return
-    J, st['runner'] = jobs(), '할 일 없음'
+    if len(run) >= n:
+        return
+    ok, why = roomy({**cfg, **dev})
+    if why:
+        st['runner'] += ' · ' + why
+    if not ok:
+        return
+    J, P, have = jobs(), HP.load(), secret_names()
+    took = []
     for p in sorted(glob.glob(os.path.join(HUB, 'core', 'home', 'run', '*.json'))):
+        if len(run) + len(took) >= n:
+            break
         mk = T.jload(p, {})
         job = J.get(mk.get('job'))
         try:
@@ -58,24 +176,34 @@ def start(cfg, st, me=T.ME):
             continue
         if mk.get('done') or mk.get('home_failed') or not -2 < age < FRESH_MIN:
             continue
-        if not job or not job.get('home_first') or job['name'] in NEVER or not re.fullmatch(re.escape(job['name']) + r'-\d{12}', os.path.basename(p)[:-5]):
+        if not job or job['name'] in NEVER or not re.fullmatch(re.escape(job['name']) + r'-\d{12}', os.path.basename(p)[:-5]):
             continue
-        miss = secrets(job)[1]
-        if miss:
-            st['runner'] = f"skip-secret {job['name']}: {', '.join(miss)}"
+        ok, why = HP.take(job, P, dev, have)
+        if not ok:
+            st['runner'] += f" · 안 잡음 {job['name']}: {why}"
             continue
+        rs = repos_of(job)
+        if rs & busy:
+            continue      # 같은 저장소 사본을 쓰는 작업이 도는 중 — 다음 바퀴에
         key, ttl = 'runner-' + os.path.basename(p)[:-5], int(job.get('timeout_min', 30)) + 15
+        if key in run:
+            continue
         r = subprocess.run([T.PY, 'core/tools/claim.py', 'take', key, '--by', me, '--ttl', str(CLAIM_MIN)], cwd=HUB, capture_output=True, timeout=180, creationflags=NOWIN,
                            env=dict(os.environ, PYTHONUTF8='1'))
         if r.returncode:
             continue
-        T.jdump({'key': key, 't': time.time(), 'ttl_s': ttl * 60}, os.path.join(WORK, 'active.json'))
-        jp = os.path.join(WORK, 'job.json')
-        T.jdump({'job': job, 'mark': mk, 'key': key, 'me': me, 'path': 'core/home/run/' + os.path.basename(p)}, jp)
+        ap = os.path.join(WORK, 'active', key + '.json')
+        T.jdump({'key': key, 'job': job['name'], 't': time.time(), 'ttl_s': ttl * 60, 'repos': sorted(rs)}, ap)
+        jp = os.path.join(WORK, f'job-{key}.json')
+        T.jdump({'job': job, 'mark': mk, 'key': key, 'me': me, 'path': 'core/home/run/' + os.path.basename(p), 'active': ap}, jp)
+        low = 0x4000 if os.name == 'nt' else 0       # BELOW_NORMAL — 석스님이 쓰시는 동안 느려지지 않게
         subprocess.Popen([T.PY, os.path.abspath(__file__), 'run', jp], cwd=BASE, stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
-                         close_fds=True, env=dict(os.environ, PYTHONUTF8='1'), **({'creationflags': NOWIN | 0x200} if os.name == 'nt' else {'start_new_session': True}))
-        st['runner'] = f'{key} 새로 잡음'
-        return
+                         close_fds=True, env=dict(os.environ, PYTHONUTF8='1'),
+                         **({'creationflags': NOWIN | 0x200 | low} if os.name == 'nt' else {'start_new_session': True, 'preexec_fn': lambda: os.nice(10)}))
+        busy |= rs
+        took.append(key)
+    if took:
+        st['runner'] = f"도는 중 {len(run) + len(took)}/{n} · 새로 잡음 {', '.join(took)}"
 
 
 # ───────────── 뒤에서 도는 몫 ─────────────
@@ -273,7 +401,7 @@ def run_one(jp):
         with open(os.path.join(WORK, 'log.txt'), 'a', encoding='utf-8') as f:
             f.write(f"{now():%m-%d %H:%M:%S} {msg} {mk['sec']}초 · 올리기 {ok} {mk.get('home_failed', '')}\n")
     finally:
-        for p in (os.path.join(WORK, 'active.json'), jp):
+        for p in (w.get('active') or os.path.join(WORK, 'active.json'), jp):
             if os.path.exists(p):
                 os.remove(p)
 

@@ -1,0 +1,217 @@
+#!/usr/bin/env python3
+"""집 PC가 켜져 있으면 화면 문 검사와 seoks.app 배포를 먼저(12/25 11:24 석스님 "빠르게 해야 하는것들 이 자체 컴에서 먼저 처리해.. 이 컴이 켜있을 땐 서버에서 작업하지 말고 이컴 컴퓨팅 활용해").
+
+start(cfg, st, me): worker.py가 바퀴마다 — 허브 main 끝 커밋이 지난번과 다르면 선점(gate-home-<커밋 8자>)을 잡고 뒤에서 run.
+run: ① 화면 문 장부(screen-gate 갈래) 받기 → ② hold.py need로 검사할 앱 → ③ 앱 × 엔진(chromium·webkit)을 동시에 gate.js로
+     (하나가 GATE_MAX_S를 넘으면 끊고 한 번 더) → ④ hold.py record(GATE_PARTS=2, --main)로 장부에 적고 푸시 → ⑤ 집 배포(deploy.py run).
+검사는 건너뛰지 않는다. Actions 검사(screen-gate.yml)·배포(deploy-site.yml)·서버 배포는 그대로 남아, 집이 꺼져 있으면 그쪽이 한다.
+같은 화면 코드는 장부의 pass/<앱>-<해시>.json 하나로 통과가 정해지므로 집과 Actions 어느 쪽이 먼저 적어도 같다.
+배포가 겹쳐도 옛 판이 새 판을 덮지 않는다(deploy_cf.py live_newer — 나가 있는 판이 더 새것이면 건너뜀).
+"""
+import concurrent.futures as cf, datetime as dt, json, os, shutil, subprocess, sys, time
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, HERE)
+import tasks as T  # noqa: E402
+
+HUB, BASE, NOWIN, PY = T.HUB, T.BASE, T.NOWIN, T.PY
+WORK = os.path.join(BASE, 'gate')
+PW = os.path.join(BASE, 'pw')
+PW_VER = '1.63.0'            # screen-gate.yml과 같게
+GATE_MAX_S = 360             # 검사 하나(앱 × 엔진) 상한 — 넘으면 끊고 한 번 더
+ENGINES = ('chromium', 'webkit')
+TTL_MIN = 50
+
+
+def sh(a, cwd=HUB, timeout=600, env=None):
+    r = subprocess.run(a, cwd=cwd, capture_output=True, text=True, encoding='utf-8', errors='replace', timeout=timeout, creationflags=NOWIN,
+                       stdin=subprocess.DEVNULL, env=dict(os.environ, PYTHONUTF8='1', GIT_TERMINAL_PROMPT='0', **(env or {})), shell=False)
+    return r.returncode, (r.stdout or '') + (r.stderr or '')
+
+
+def head():
+    return sh(['git', 'rev-parse', 'HEAD'])[1].strip()
+
+
+def npm():
+    return shutil.which('npm.cmd') or shutil.which('npm')
+
+
+def ensure_pw(log):
+    """playwright와 두 엔진을 seoks-hq/pw에 한 번 깖(Actions와 같은 판)."""
+    mark = os.path.join(PW, f'ready-{PW_VER}')
+    if os.path.exists(mark):
+        return True
+    os.makedirs(PW, exist_ok=True)
+    rc, o = sh([npm(), 'i', '--prefix', PW, '-s', f'playwright@{PW_VER}'], cwd=PW, timeout=900)
+    log.write(o[-2000:])
+    if rc:
+        return False
+    npx = (shutil.which('npx.cmd') or shutil.which('npx'))
+    rc, o = sh([npx, '--prefix', PW, 'playwright', 'install', *ENGINES], cwd=PW, timeout=1800)
+    log.write(o[-2000:])
+    if rc:
+        return False
+    open(mark, 'w').close()
+    return True
+
+
+def ledger(log):
+    """screen-gate 갈래 사본(seoks-hq/gate/led)을 원격 그대로."""
+    led = os.path.join(WORK, 'led')
+    url = sh(['git', 'remote', 'get-url', 'origin'])[1].strip()
+    if not os.path.isdir(os.path.join(led, '.git')):
+        shutil.rmtree(led, ignore_errors=True)
+        rc, o = sh(['git', 'clone', '-q', '--depth', '1', '-b', 'screen-gate', url, led], cwd=BASE, timeout=600)
+        if rc:
+            log.write(o)
+            return None
+    for a in (['git', 'fetch', '-q', '--depth', '1', 'origin', 'screen-gate'], ['git', 'reset', '-q', '--hard', 'FETCH_HEAD']):
+        rc, o = sh(a, cwd=led)
+        if rc:
+            log.write(o)
+            return None
+    return led
+
+
+def snapshot(sha, log):
+    """검사하는 동안 허브 사본이 30초마다 새 커밋으로 바뀌어도 흔들리지 않게, 그 커밋을 따로 펼친 사본(git worktree)."""
+    src = os.path.join(WORK, 'src')
+    if not os.path.isdir(os.path.join(src, 'core')):
+        shutil.rmtree(src, ignore_errors=True)
+        sh(['git', 'worktree', 'prune'])
+        rc, o = sh(['git', 'worktree', 'add', '-q', '--detach', src, sha])
+        if rc:
+            log.write(o)
+            return None
+    rc, o = sh(['git', 'checkout', '-q', '--detach', '--force', sha], cwd=src)
+    if rc:
+        log.write(o)
+        return None
+    return src
+
+
+def one(app, eng, led, out, log_lines, src):
+    good = os.path.join(led, 'good', app)
+    good = good if os.path.isdir(good) else src
+    od = os.path.join(out, f'{app}-{eng}')
+    for i in range(2):
+        shutil.rmtree(od, ignore_errors=True)
+        t0 = time.time()
+        try:
+            rc, o = sh(['node', 'core/ui/gate/gate.js', app, '--engine', eng, '--good', good, '--out', od], cwd=src, timeout=GATE_MAX_S,
+                       env={'NODE_PATH': os.path.join(PW, 'node_modules')})
+        except subprocess.TimeoutExpired:
+            log_lines.append(f'{app} {eng}: {GATE_MAX_S}초 넘어 끊음 — {"한 번 더" if not i else "포기"}')
+            continue
+        log_lines.append(f'{app} {eng}: 끝 코드 {rc} · {time.time() - t0:.0f}초')
+        return rc
+    return 9
+
+
+def push_ledger(led, sha, log):
+    for i in range(5):
+        sh(['git', 'add', '-A'], cwd=led)
+        if sh(['git', 'diff', '--cached', '--quiet'], cwd=led)[0] == 0:
+            return 'no-change'
+        sh(['git', '-c', 'user.name=hangseokemail-spec', '-c', 'user.email=hangseokemail-spec@users.noreply.github.com', 'commit', '-qm',
+            f'화면 문 집 PC {sha[:8]}'], cwd=led)
+        rc, o = sh(['git', 'push', '-q', 'origin', 'HEAD:screen-gate'], cwd=led)
+        if rc == 0:
+            return 'ok'
+        log.write(o)
+        time.sleep(4 * (i + 1))
+        sh(['git', 'fetch', '-q', '--depth', '1', 'origin', 'screen-gate'], cwd=led)
+        sh(['git', 'reset', '-q', '--soft', 'FETCH_HEAD'], cwd=led)   # 남이 먼저 적은 것 위에 다시(이번 결과 파일은 작업 폴더에 남음)
+    return 'fail'
+
+
+def run(me, sha):
+    os.makedirs(WORK, exist_ok=True)
+    res, lines = {'at': dt.datetime.now(T.KST).isoformat(timespec='seconds'), 'sha': sha[:12], 'by': me}, []
+    try:
+        with open(os.path.join(WORK, 'gate.log'), 'w', encoding='utf-8') as log:
+            led, src = ledger(log), snapshot(sha, log)
+            if not led or not src:
+                raise RuntimeError('화면 문 장부나 그 커밋 사본을 못 받음')
+            rc, o = sh([PY, 'core/ui/gate/hold.py', 'need', '--ledger', led], cwd=src)
+            apps = json.loads(o.strip().splitlines()[-1]) if rc == 0 else None
+            if apps is None:
+                raise RuntimeError('검사할 앱을 못 정함: ' + T.tail(o))
+            res['apps'] = apps
+            if apps:
+                if not ensure_pw(log):
+                    raise RuntimeError('playwright를 못 깖')
+                out = os.path.join(WORK, 'out')
+                shutil.rmtree(out, ignore_errors=True)
+                with cf.ThreadPoolExecutor(max_workers=4) as ex:
+                    rcs = list(ex.map(lambda x: one(x[0], x[1], led, out, lines, src), [(a, e) for a in apps for e in ENGINES]))
+                res['rcs'] = rcs
+                rc, o = sh([PY, 'core/ui/gate/hold.py', 'record', out, '--ledger', led, '--main'], cwd=src, env={'GATE_PARTS': str(len(ENGINES)), 'GITHUB_SHA': sha})
+                lines.append(T.tail(o, 6))
+                res['ledger'] = push_ledger(led, sha, log)
+            log.write('\n'.join(lines))
+        import deploy
+        have, miss = deploy.keys()
+        if miss:
+            res['deploy'] = '열쇠 없음 — Actions·서버가 배포'
+        elif subprocess.run([PY, 'core/tools/claim.py', 'take', 'deploy-home', '--by', me, '--ttl', '40'], cwd=HUB, capture_output=True,
+                            timeout=180, creationflags=NOWIN, env=dict(os.environ, PYTHONUTF8='1')).returncode:
+            res['deploy'] = '다른 PC가 배포 중'
+        else:
+            deploy.run(me)      # 끝나면 deploy-home 선점을 스스로 놓음
+            res['deploy'] = T.jload(os.path.join(deploy.WORK, 'result.json'), {})
+        res['ok'] = True
+    except Exception as e:  # noqa: BLE001
+        res.update(ok=False, why=f'{type(e).__name__}: {str(e)[:300]}')
+    finally:
+        res['lines'] = lines[-20:]
+        res['sec'] = int(time.time() - time.mktime(time.strptime(res['at'][:19], '%Y-%m-%dT%H:%M:%S')))
+        T.jdump(res, os.path.join(WORK, 'result.json'))
+        subprocess.run([PY, 'core/tools/claim.py', 'release', f'gate-home-{sha[:8]}', '--by', me], cwd=HUB, capture_output=True, timeout=180,
+                       creationflags=NOWIN, env=dict(os.environ, PYTHONUTF8='1'))
+        try:
+            os.remove(os.path.join(WORK, 'active.json'))
+        except OSError:
+            pass
+
+
+def start(cfg, st, me=T.ME):
+    os.makedirs(WORK, exist_ok=True)
+    a = T.jload(os.path.join(WORK, 'active.json'), {})
+    if a and time.time() - a.get('t', 0) < TTL_MIN * 60:
+        st['gate'] = f"화면 검사·배포 도는 중({a.get('sha', '')[:8]})"
+        return
+    sha = head()
+    last = T.jload(os.path.join(WORK, 'last.json'), {})
+    if not sha or last.get('sha') == sha:
+        st['gate'] = '새 커밋 없음' + (f" · 지난번 {last.get('msg', '')}" if last.get('msg') else '')
+        return
+    # 화면 코드가 그대로면 선점도 안 함 — 선점 커밋이 다시 새 커밋을 만들어 바퀴마다 검사가 도는 일을 막음(12/25 11:34 고침)
+    try:
+        hs = subprocess.run([PY, 'core/ui/gate/hold.py', 'hash'], cwd=HUB, capture_output=True, timeout=60, creationflags=NOWIN).stdout.decode().strip()
+    except Exception:  # noqa: BLE001
+        hs = ''
+    if hs and last.get('hash') == hs:
+        T.jdump({**last, 'sha': sha}, os.path.join(WORK, 'last.json'))
+        st['gate'] = '화면 코드 그대로 — 검사 없음' + (f" · 지난번 {last.get('msg', '')}" if last.get('msg') else '')
+        return
+    if not shutil.which('node') or not npm():
+        st['gate'] = 'node 없음 — Actions가 검사'
+        return
+    r = subprocess.run([PY, 'core/tools/claim.py', 'take', f'gate-home-{sha[:8]}', '--by', me, '--ttl', str(TTL_MIN)], cwd=HUB, capture_output=True,
+                       timeout=180, creationflags=NOWIN, env=dict(os.environ, PYTHONUTF8='1'))
+    T.jdump({'sha': sha, 'hash': hs, 'msg': f"{dt.datetime.now(T.KST):%H:%M} {sha[:8]} 시작"}, os.path.join(WORK, 'last.json'))
+    if r.returncode:
+        st['gate'] = '다른 PC가 검사 중'
+        return
+    T.jdump({'t': time.time(), 'sha': sha}, os.path.join(WORK, 'active.json'))
+    subprocess.Popen([PY, os.path.abspath(__file__), 'run', me, sha], cwd=BASE, stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL,
+                     stderr=subprocess.DEVNULL, close_fds=True, env=dict(os.environ, PYTHONUTF8='1'),
+                     **({'creationflags': NOWIN | 0x200} if os.name == 'nt' else {'start_new_session': True}))
+    st['gate'] = f'{sha[:8]} 화면 검사·배포 시작'
+
+
+if __name__ == '__main__':
+    if len(sys.argv) > 3 and sys.argv[1] == 'run':
+        run(sys.argv[2], sys.argv[3])

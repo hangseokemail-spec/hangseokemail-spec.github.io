@@ -1,0 +1,17 @@
+{
+ "device": "home-desktop-knu9eat",
+ "at": "2026-12-25T11:33:12+09:00",
+ "kind": "집 PC",
+ "rank": 1,
+ "public_only": false,
+ "slots": 4,
+ "busy": [],
+ "paused": false,
+ "secrets": [
+  "CLOUDFLARE_ACCOUNT_ID",
+  "CLOUDFLARE_API_TOKEN"
+ ],
+ "cpu": 12,
+ "ram_gb": 31.6,
+ "runner": true
+}

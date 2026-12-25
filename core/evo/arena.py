@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""모든 금융 앱의 자연선택. 규칙은 README.md(evo/1). 표준 라이브러리만, 토큰 0, 어느 앱의 답도 바꾸지 않는다.
+"""모든 금융 앱의 자연선택. 규칙은 README.md. 표준 라이브러리만, 토큰 0, 어느 앱의 답도 바꾸지 않는다.
 
   python3 core/evo/arena.py run [--ledger <seoks-ledger>]            적기 → 채점 → 다음 세대 → status.json
   python3 core/evo/arena.py run --only-private --ledger <seoks-ledger>  비공개 장부에 쓰는 앱만(장부 저장소에서 도는 작업)
@@ -22,7 +22,7 @@ sys.path.insert(0, os.path.join(HERE, 'find'))
 import apps  # noqa: E402
 import find  # noqa: E402
 
-RULES = 'evo/2'                                         # 2 = 검증 기준(find/README.md 4절)을 통과하면 바꾼다(12/24 석스님). 채점하는 법은 evo/1 그대로다
+RULES = 'evo/3'                                         # 2 = 검증 기준(find/README.md 4절)을 통과하면 바꾼다(12/24 석스님). 3 = 시세가 없는 것의 셈과 규칙이 바뀐 날의 경계(12/25)
 UTC, KST = dt.timezone.utc, dt.timezone(dt.timedelta(hours=9))
 TURN, READY, CAP, TWIN, DRAWS = 20, 12, 20, .9, 4000    # 한 세대의 거래일 수, 참고 구간을 내는 묶음 수, 정원, 같은 방법으로 보는 겹침, 재추출 수
 CALM, SLOW, IDLE = 60, 20, 40                           # 시장 앱이 평소 몫을 보는 날 수와 가장 적은 날 수, 이만큼 채점돼도 답이 없으면 뺀다
@@ -176,8 +176,25 @@ def outcomes(app, day, prices, cal, i):
 
 
 # ── 채점 ──
-def grade(app, genes, log, prices, cal):
-    """{방법: {들어간 자리: 점수}}"""
+def begun(pool, log):
+    """앱의 규칙을 바꾼 뒤 새 규칙으로 낸 첫 기록의 차례. 바꾸기 전에 만든 자료를 나중에 적은 것은 넣지 않는다. 바꾼 적이 없으면 0"""
+    at = pool.get('since')
+    if not at:
+        return 0
+    t = dt.datetime.fromisoformat(at)
+    return next((n for n, d in enumerate(log) if dt.datetime.fromisoformat(d['made']) > t and d['asof'] >= at[:10] and any(r.get('prev') is not None for r in d['rows'])), len(log))
+
+
+def after(pool, log, cal):
+    """새 규칙의 성적으로 세는 첫 자리. 옛 규칙으로 낸 답이 들어간 날은 모두 앞에 남는다"""
+    old = [enter(cal, d['asof'], d['made']) for d in log[:begun(pool, log)]]
+    return max((len(cal) if i is None else i + 1 for i in old), default=0)
+
+
+def grade(app, genes, log, prices, cal, start=0):
+    """{방법: {들어간 자리: 점수}}. start = 앱이 새 규칙으로 답한 첫 기록의 차례.
+    고르는 일은 그날 있던 모든 줄에서 한다. 나중에 시세가 없던 것은 빼고 다음 차례를 넣지 않고, 평균만큼 오른 것(차이 0)으로 센다"""
+    seen = set()
     out = {g['id']: {} for g in genes}
     lean = {g['id']: [hold(g['w'], d['rows'][0]) for d in log] if app['how'] == 'time' else None for g in genes}
     for n, day in enumerate(log):
@@ -187,12 +204,15 @@ def grade(app, genes, log, prices, cal):
         res = outcomes(app, day, prices, cal, i)
         if not res or (app['how'] in ('rise', 'move') and len(res) < 2 * app['k']):
             continue
-        rows = [r for r in day['rows'] if r['id'] in res]
+        if i in seen:                                                           # 같은 날에 산 두 기록은 먼저 적은 것만. 모든 방법이 같은 기록으로 겨룬다
+            continue
+        seen.add(i)
+        rows = day['rows']
         for g in genes:
-            if day['made'] < g['born'] or i in out[g['id']]:                    # 같은 날에 산 두 기록은 먼저 적은 것만
+            if day['made'] < g['born']:
                 continue
             if app['how'] == 'time':
-                past = [x for x in lean[g['id']][max(0, n - CALM):n] if x is not None]
+                past = [x for x in lean[g['id']][max(start if 'now' in g['w'] and n >= start else 0, n - CALM):n] if x is not None]      # 지금 답의 버릇은 규칙이 바뀌면 새로 잰다
                 x = lean[g['id']][n]
                 if x is not None and len(past) >= SLOW:                         # 평소보다 얼마나 더 들었나를 그때까지의 버릇으로 잰다. 늘 같으면 0
                     sd = st.pstdev(past)
@@ -204,13 +224,20 @@ def grade(app, genes, log, prices, cal):
             if app['how'] == 'weight':                                         # 포트마다 고르게 담은 것과의 차이, 포트끼리는 평균
                 by = {}
                 for r in rows:
-                    by.setdefault(r['group'], []).append(r['id'])
-                v = [sum(p[t] * res[t] for t in ids) - st.fmean(res[t] for t in ids) for ids in by.values() if all(t in p for t in ids) and len(ids) >= app['k']]
+                    if r['id'] in res:
+                        by.setdefault(r['group'], []).append(r['id'])
+                v = [over(p, {t: res[t] for t in ids}) for ids in by.values() if all(t in p for t in ids) and len(ids) >= app['k']]
                 if v:
                     out[g['id']][i] = st.fmean(v)
             else:
-                out[g['id']][i] = sum(x * res[t] for t, x in p.items()) - st.fmean(res.values())
+                out[g['id']][i] = over(p, res)
     return out
+
+
+def over(p, res):
+    """몫 p대로 들었을 때 평균보다 얼마나 더 벌었나. 결과를 모르는 것은 차이 0"""
+    m = st.fmean(res.values())
+    return sum(x * (res[t] - m) for t, x in p.items() if t in res)
 
 
 def blocks(days, span):
@@ -297,14 +324,14 @@ def same(app, a, b, logs):
     return st.fmean(v) if v else None
 
 
-def turn(app, pool, score, logs, now, cal):
+def turn(app, pool, score, logs, now, cal, since=0):
     """새로 채점된 날이 거래일로 TURN만큼 쌓였으면 한 세대 나아간다. 겹치는 날도 쓰므로 여기서 이긴 것은 증거가 아니라 다음에 겨룰 자격이다"""
     fresh = sorted(d for d in score['now'] if cal[d] > pool.get('turned', ''))
     if len(fresh) < 3 or fresh[-1] - fresh[0] < TURN - 1:
         return False
     genes, v, out = pool['genes'], {'now': 0.0}, []
     for g in genes[:]:
-        both = sorted(d for d in set(score[g['id']]) & set(score['now']) if cal[d] > pool.get('since', ''))
+        both = sorted(d for d in set(score[g['id']]) & set(score['now']) if d >= since)
         if g['id'] == 'now':
             continue
         if both:                                                # 함께 산 날이 적은 새 방법은 0 쪽으로 당겨 운으로 살고 죽지 않게
@@ -403,6 +430,13 @@ def newcomers(key, app, pool, rows, now):
                               {'id': 'now+' + x, 'w': {'now': .7, x: .3}, 'born': now, 'gen': pool['generation'], 'from': ['now', c['by']]}]
 
 
+def lost(pool, log):
+    """앱의 규칙을 바꾼 뒤의 기록에 바꾸기 전 답이 없다. 그러면 다시 나아져도 되돌릴 수 없다"""
+    at = pool.get('since')
+    d = log[-1]
+    return bool(at) and d['asof'] >= at[:10] and dt.datetime.fromisoformat(d['made']) > dt.datetime.fromisoformat(at) and not any(r.get('prev') is not None for r in d['rows'])
+
+
 def step(key, app, hub, ledger, now, prices=None):
     root = os.path.join(ledger, 'wealth/evo') if app.get('private') else HERE if hub == HUB else os.path.join(hub, 'core/evo')
     folder = os.path.join(root, 'log', key)
@@ -430,10 +464,10 @@ def step(key, app, hub, ledger, now, prices=None):
     # 자리는 첫 기록 앞에서부터 세어 날이 더해져도 변하지 않는다
     cal = [d for d in sorted(prices('SPY')) if d >= (dt.date.fromisoformat(start) - dt.timedelta(days=110)).isoformat()]
     near = log[-20:]
-    score = grade(app, pool['genes'], log, prices, cal)
-    if turn(app, pool, score, near, now, cal):
-        score = grade(app, pool['genes'], log, prices, cal)
-    since = next((i for i, d in enumerate(cal) if d > pool.get('since', '')), len(cal))
+    start, since = begun(pool, log), after(pool, log, cal)
+    score = grade(app, pool['genes'], log, prices, cal, start)
+    if turn(app, pool, score, near, now, cal, since):
+        score = grade(app, pool['genes'], log, prices, cal, start)
     versus, rows = compare(app, score, pool['genes'], since=since), []
     for g in pool['genes']:
         s, c = score[g['id']], versus.get(g['id'])
@@ -445,7 +479,7 @@ def step(key, app, hub, ledger, now, prices=None):
     names = {t for r in last for t in r['t']}
     return {'name': app['name'], 'what': app['what'], 'today': today, 'asof': log[-1]['asof'], 'logged': len(log), 'graded': len(score['now']), 'generation': pool['generation'],
             'alive': len(rows), 'dead': len(pool['dead']), 'memory': round(sum(r.get('mem') is not None for r in last) / len(last), 2), 'priced': round(sum(bool(prices(t)) for t in names) / len(names), 2),
-            'answer': '지금 방법 그대로', 'ready': win, **({'guard': '석스님 말씀 필요'} if app.get('guard') else {}), 'rows': rows}
+            'answer': '지금 방법 그대로', 'ready': win, **({'lost': True} if lost(pool, log) else {}), **({'guard': '석스님 말씀 필요'} if app.get('guard') else {}), 'rows': rows}
 
 
 def others(hub):
@@ -498,7 +532,7 @@ def main():
         book = apps.load(gf)
         pool = book['apps'][key]
         g = next(g for g in pool['genes'] if g['id'] == gene)
-        pool['since'] = now[:10]
+        pool['since'] = now
         pool.setdefault('switched', []).append({'at': now, 'to': gene, 'w': g['w']})
         write(gf, book)
         print(apps.APPS[key]['name'], '이날부터 새 답으로 견준다', gene)
@@ -507,6 +541,7 @@ def main():
     old = apps.load(where) or {}
     write(where, {'rules': RULES, 'made': now, 'apps': {**old.get('apps', {}), **new}, **({} if o.only_private else {'others': others(o.hub)})})
     bad = [s['name'] for s in new.values() if s['today'].startswith(('읽기 실패', '멈춤'))]
+    bad += [s['name'] + '(바꾸기 전 답이 적히지 않음)' for s in new.values() if s.get('lost')]
     if bad:
         sys.exit('고칠 앱: ' + ', '.join(bad))
 

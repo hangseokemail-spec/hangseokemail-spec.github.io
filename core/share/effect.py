@@ -27,7 +27,7 @@ from board import HUB, KST, days, load, place, write  # noqa: E402
 RULES = 'effect/2'
 BATCH, CALLS = 6, 16                       # 한 번에 묻는 소식 수, 한 회차에 묻는 횟수(두 앱이 번갈아)
 LIVE = {'pb': 30, 'fund': 120}             # 기본으로 보이는 날수. 확인된 악재는 이때 다시 묻고, 끝났다고 볼 때까지 둔다
-MOVED = {}                                 # 다른 코드가 맡은 앱. {'fund': 'fund/heard.json'}으로 적으면 묻지도 붙이지도 않고 옮긴 자리만 남긴다
+MOVED = {'fund': 'fund/heard.json'}          # 다른 코드가 맡은 앱(12/25 저울은 fund-heard가 맡음). 묻지도 붙이지도 않고 옮긴 자리만 남긴다. 되돌리려면 비운다
 CHECKS = ('그대로', '다시 보기', '낮추기', '끝남')
 PARTS = ('매출 성장', '이익률', '주식 수', '한 번뿐인 손익', '계속 영업')
 LEANS = ('적정 가격', '회사의 앞날', '주가 흐름')
@@ -189,7 +189,7 @@ def told(L, ans, seen, cur, rows, now):
             say = ('참고', None, '거둔 소식이라 표시도 뺌')
         elif not on and ans:
             say = ('안씀', None, '석스 콜이 다루지 않는 회사')
-        elif s and on and all(a and (a['rev'], a['base']) == (s['rev'], ans[t]['base']) for t, a in zip(on, v)):
+        elif s and on and all(x.get(k) == s.get(k) for k in ('line', 'on', 'dir', 'sure')) and all(a and (a['rev'], a['base']) == (s['rev'], ans[t]['base']) for t, a in zip(on, v)):
             up = any(r['id'] == i for t in on for r in rows.get(t) or [])
             say = ('반영' if up else '참고', '답 옆의 소식 표시' if up else None, ' / '.join(f"{t} {a['check']}. {a['why']}" for t, a in zip(on, v)))
         else:

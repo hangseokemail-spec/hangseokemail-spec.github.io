@@ -29,7 +29,7 @@
 저장소는 줄과 상관없이 한 벌씩(/srv/seoks/repos/all/<저장소>@<갈래>, server.repos의 sparse_exclude면 그 경로는 안 받음).
 키 값은 어디에도 쓰지 않는다: 로그에서는 값이 *** 로 가려지고, 저장소 기록에는 작업 이름·시각·성공 여부·메모리만 남는다.
 """
-import argparse, concurrent.futures, contextlib, copy, datetime as dt, fcntl, fnmatch, hashlib, json, os, re, shlex, shutil, signal, subprocess, sys, threading, time
+import argparse, concurrent.futures, contextlib, copy, datetime as dt, fcntl, fnmatch, glob, hashlib, json, os, re, shlex, shutil, signal, subprocess, sys, threading, time
 
 KST = dt.timezone(dt.timedelta(hours=9))
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -1117,6 +1117,23 @@ def cron_due(job, js, now, since=None):
     return None
 
 
+def pinned_days(job):
+    """정시 칸이 모두 날짜(일·월)를 박은 작업이면 그 날짜 모음 {(월, 일)}, 아니면 None.
+    12/25 stance-recheck-1227(정시 '40 8 27 12 *')이 after prices-daily 때문에 25일에 먼저 돈 일 — 날짜가 박힌 작업은 그날만 after로 돈다."""
+    days = set()
+    for c in job.get('cron') or []:
+        f = c.split()
+        if len(f) != 5 or not re.fullmatch(r'[\d,]+', f[2]) or not re.fullmatch(r'[\d,]+', f[3]):
+            return None
+        days |= {(int(m), int(d)) for m in f[3].split(',') for d in f[2].split(',')}
+    return days or None
+
+
+def pinned_ok(job, now):
+    d = pinned_days(job)
+    return d is None or (now.month, now.day) in d
+
+
 def due(lane, job, js, heads, now, since=None):
     """(이유, 시각표 시각, 바뀐 감시 목록) 또는 None. since = 실행기가 마지막으로 차례를 본 시각(그 뒤 놓친 시각도 줍는다)."""
     name = job['name']
@@ -1148,7 +1165,7 @@ def due(lane, job, js, heads, now, since=None):
         ok_at = s.get('last_pushed' if need_change else 'last_ok')
         if ok_at and ok_at > js.get('after_seen', {}).get(an, js.get('init', '')):
             skip_why = s.get('last_ok_why') in job.get('after_skip_why', [])  # 앞 작업이 이 이유로 돌았으면 따라 돌지 않음(11/29 Picker 편지 — 코드 푸시(watch)로 돈 chart-daily 뒤 Claude API 판정 막기)
-            if dt.datetime.fromisoformat(ok_at) > now - dt.timedelta(hours=6) and not skip_why:
+            if dt.datetime.fromisoformat(ok_at) > now - dt.timedelta(hours=6) and not skip_why and pinned_ok(job, now):
                 js['pending'] = {'why': 'after', 'changed': [an], 'at': now.isoformat()}
             js.setdefault('after_seen', {})[an] = ok_at
     if js.get('pending'):
@@ -1859,6 +1876,41 @@ def home_window(now):
     return any(in_window(now, a, b) for a, b in (cfg.get('on_hours') or {}).get('weekend' if now.weekday() >= 5 else 'weekday', []))
 
 
+ALIVE_MIN = 14   # PC가 core/home/alive/<기기>.json을 이만큼 안에 올렸으면 켜진 것(6분마다 올림)
+
+
+def home_alive(now):
+    """켜진 PC 목록 [{device, public_only, secrets, free, paused …}] — 없으면 []."""
+    out = []
+    for p in glob.glob(root('hub', 'core', 'home', 'alive', '*.json')):
+        a = jload(p) or {}
+        try:
+            if now - dt.datetime.fromisoformat(a['at']) < dt.timedelta(minutes=ALIVE_MIN) and not a.get('paused'):
+                out.append(a)
+        except (KeyError, ValueError, TypeError):
+            pass
+    return out
+
+
+_PLAN = {'t': 0, 'p': {}}
+
+
+def home_wanted(job, now):
+    """이 작업을 켜진 PC에 먼저 물을까(12/25 석스님 11:07 "켜져 있을때는 그걸 최대한 먼저 활용해").
+    PC가 켜졌다는 기록(alive)이 하나라도 있으면 core/home/plan.json 판정 + 그 PC가 잡을 수 있는지(공개 전용·비밀값)로,
+    아직 아무 PC도 alive를 안 올렸으면 예전처럼 home_first 작업만 시간 창(on_hours)으로."""
+    if not home_window(now):
+        return False
+    alive = home_alive(now)
+    if not alive:
+        return bool(job.get('home_first'))
+    sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(HERE)), 'core', 'home'))
+    import plan as HP
+    if time.time() - _PLAN['t'] > 120:
+        _PLAN.update(t=time.time(), p=HP.load())
+    return any(HP.take(job, _PLAN['p'], a, set(a.get('secrets') or []))[0] for a in alive)
+
+
 def home_key(name, stamp):
     return f'runner-{name}-{stamp}'
 
@@ -1870,6 +1922,22 @@ def home_ask(name, stamp, r):
     body = {'job': name, 'why': r[0], 'slot': r[1].strftime('%H:%M') if r[1] else '', 'changed': r[2], 'at': now_kst().isoformat(timespec='seconds')}
     return HT.push_files({f'core/home/run/{name}-{stamp}.json': json.dumps(body, ensure_ascii=False, indent=1).encode()}, f'집 PC 먼저: {name} {stamp}(서버)',
                          url=repo_url(HUB_REPO), repo=root('repos', 'home-push.git'), tries=3)
+
+
+def server_take(name, stamp, job, now):
+    """집 선점 자리(core/claims/runner-<작업>-<시각>.json)를 서버 몫으로 씀 — 원격에 이미 있으면 'dup'(집이 먼저). 못 밀면 그대로 진행(서버가 한다)."""
+    try:
+        sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(HERE)), 'core', 'home'))
+        import tasks as HT
+        key = home_key(name, stamp)
+        body = {'key': key, 'by': 'server', 'at': now.isoformat(timespec='seconds'),
+                'until': (now + dt.timedelta(minutes=int(job.get('timeout_min', 30)) + 15)).isoformat(timespec='seconds'), 'why': '집 PC가 안 잡아 서버가 이어받음'}
+        with time_limit(60, '서버 이어받기 선점'):
+            return HT.push_files({f'core/claims/{key}.json': json.dumps(body, ensure_ascii=False, indent=1).encode()}, f'서버가 이어받음: {name} {stamp}',
+                                 unless=f'core/claims/{key}.json', url=repo_url(HUB_REPO), repo=root('repos', 'home-push.git'), tries=3)
+    except (Exception, TickTimeout) as e:   # noqa: BLE001
+        say('서버 이어받기 선점 실패(그대로 서버가 돎)', mask(str(e)))
+        return 'err'
 
 
 def home_check(job, js, now):
@@ -1892,8 +1960,19 @@ def home_check(job, js, now):
         held = False
     if not mk.get('home_failed') and (held or now < dt.datetime.fromisoformat(hr['asked']) + dt.timedelta(seconds=HOME_ASK_S)):
         return 'wait'
+    if not mk.get('home_failed') and not c:
+        # 서버가 이어받기 전에 같은 선점 파일을 원격에 '없을 때만' 씀(unless) — 집이 마지막 순간 잡았으면 'dup'이라 기다림.
+        # 서버 한 대 안에서만 통하던 잠금을 두 컴퓨터가 함께 보는 잠금으로(12/25 코디네이터 — 회의·저장이 두 번 돌지 않게)
+        if server_take(name, hr['stamp'], job, now) == 'dup':
+            return 'wait'
     js.pop('home_run')
-    js['pending'] = {'why': hr['why'], 'changed': hr.get('changed', []), 'at': now.isoformat(), 'home_tried': True, **({'slot': hr['slot']} if hr.get('slot') else {})}
+    say(f'집 PC가 {HOME_ASK_S}초 안에 안 잡음 — 서버가 이어받음: {name}')
+    try:   # 넘김 기록 — 어느 작업을 집이 안 잡아 서버가 이어받았나(노선도 devices·하루 집계가 읽음)
+        with open(root('state', 'log', 'home-takeback.jsonl'), 'a', encoding='utf-8') as f:
+            f.write(json.dumps({'job': name, 'asked': hr['asked'], 'took_back': now.isoformat(timespec='seconds'), 'why': 'home_failed' if mk.get('home_failed') else 'no_claim'}, ensure_ascii=False) + '\n')
+    except OSError:
+        pass
+    js['pending'] = {'why': hr['why'], 'changed': hr.get('changed', []), 'at': now.isoformat(), 'home_tried': True, 'took_back': now.isoformat(timespec='seconds'), **({'slot': hr['slot']} if hr.get('slot') else {})}
     return 'back'
 
 
@@ -2107,7 +2186,7 @@ def _tick(lane, guard):
                         if first:
                             say(f'{"게임 시간" if game_time(now) else "막는 시간"} — {j["name"]}은 {hu:%H:%M} 뒤로 미룸')
                         continue
-                    if j.get('home_first') and not (js.get('pending') or {}).get('home_tried') and home_window(now):
+                    if not (js.get('pending') or {}).get('home_tried') and home_wanted(j, now):
                         stamp = now.strftime('%Y%m%d%H%M')
                         js['home_run'] = {'stamp': stamp, 'why': r[0], 'slot': r[1].isoformat() if r[1] else None, 'changed': r[2], 'asked': now.isoformat()}
                         js['last_start'] = now.isoformat()

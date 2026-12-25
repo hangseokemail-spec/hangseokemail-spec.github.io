@@ -158,12 +158,13 @@ def swap(tree, old, new):
 
 
 def breed(book, week):
-    """1차를 넘은 것과 이미 쓰는 재료를 부품으로 쪼개, 부품을 바꿔 끼우거나 날 수를 바꾸거나 하나를 다른 하나의 조건으로 건다"""
+    """1차를 넘은 것과 이미 쓰는 재료를 부품으로 쪼개, 부품을 바꿔 끼우거나 날 수를 바꾸거나 하나를 다른 하나의 조건으로 건다.
+    부모의 차례는 1차 점수로만 정한다. 마지막 시험의 점수를 보면 아껴 둔 자료가 다음 후보로 샌다"""
     import back
     n = 0
     for track in ('stock', 'move', 'market', 'regime'):
         C = [c for c in book['cands'].values() if c['track'] == track]
-        good = [(c['expr'], c['name'], c['id']) for c in sorted(C, key=lambda c: -((c.get('final') or c.get('first') or {}).get('add') or 0)) if (c.get('first') or {}).get('ok')][:12]
+        good = [(c['expr'], c['name'], c['id']) for c in sorted(C, key=lambda c: -((c.get('first') or {}).get('add') or 0)) if (c.get('first') or {}).get('ok')][:12]
         old = [(e, '이미 쓰는 재료', None) for e in back.BASE.get(track, ['ret(c,20)/(sd(c,60)+0.001)', 'last(c,0)/ma(c,200)-1', '-depth', 'pos'])]
         if not good:
             continue
@@ -384,6 +385,12 @@ def late(now):
     return out
 
 
+def unlisted(now, hub=HUB):
+    """차트의 새 신호는 매달 2일에 시험할 것을 먼저 적어야 3일 00:30에 시험한다. 2일 저녁까지 없으면 그 파일 이름"""
+    f = f'chart/db/xsig/prereg/{now:%Y-%m}.json'
+    return f if (now.day, now.hour) >= (2, 19) and now.strftime('%Y%m') >= '202701' and not os.path.exists(os.path.join(hub, f)) else None
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument('cmd', choices=['take', 'tick', 'idle', 'late', 'show'])
@@ -406,6 +413,18 @@ def main():
         busy = S is None or jobs(S, load(BOOK, {'cands': {}}), now)[2] or change.waiting(HUB, o.ledger)
         sys.exit(1 if busy else 0)
     elif o.cmd == 'late':
+        miss = unlisted(now)
+        f = os.path.join(HUB, 'core/b/inbox', f'{now:%Y%m}02-1900-금융-차트-새신호-등록없음.md')
+        if miss and not glob.glob(f) + glob.glob(f.replace('/inbox/', '/inbox/done/')):
+            with open(f, 'w', encoding='utf-8') as h:                # 한 달에 한 장
+                h.write(f'''# 이번 달 차트 새 신호의 등록 파일이 없습니다
+- 바로 B: 예
+- 보낸 곳: 서버 evo-daily(core/evo/find/find.py late)
+- 급함: 즉시
+- 모델: judge 등급
+- 할 일: chart/MONTHLY.md 2-4절대로 후보를 고르고 `{miss}`를 커밋한다. 새 후보가 없으면 빈 목록으로 두고 이유를 적는다. 3일 00:30이 지났으면 `core/runner/kick/chart-xsig-monthly.txt`를 바꿔 시험을 다시 돌린다. 이달 월간 작업 전체가 빠졌으면 그것부터 한다.
+- 결과 둘 곳: core/signal/finance/inbox/ 한 장
+''')
         bad = late(now)
         f = os.path.join(HUB, 'core/b/inbox', f'{due(now)[0]}-0900-금융-새기준-밀림.md')
         if bad and not glob.glob(f) + glob.glob(f.replace('/inbox/', '/inbox/done/')):
