@@ -1,8 +1,10 @@
 #!/usr/bin/env python3
 """acct_signs.py 시험. 티커는 모두 지어낸 것."""
 import datetime as dt
+import json
 import os
 import sys
+import tempfile
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import acct as A  # noqa: E402
@@ -74,7 +76,7 @@ def item(**k):
 
 def news(*xs, q=None, names=('AAA',)):
     q = {} if q is None else q
-    S.news(q, 'a1', set(names), {'items': list(xs)}, CUT, NOW, W.put, say)
+    S.news(q, 'a1', set(names), {'stories': list(xs)}, CUT, NOW, W.put, say)
     return q
 
 
@@ -86,7 +88,7 @@ q_ = news(item())
 q_['a1|news:n1']['state'] = '끝'
 ok('엇갈리는 소문만 붙으면 새로 열지 않고, 그 뒤 새 사실은 엶', not wait(news(item(rev=2, doubt='부인하는 글'), q=q_)) and wait(news(item(rev=3, doubt='부인하는 글'), q=q_)) == {'news:n1': 'now'})
 q_['a1|news:n1']['state'] = '끝'
-q_['a1|news:n1'].update(state='끝', val=news(item(rev=3))['a1|news:n1']['val'])
+q_['a1|news:n1'].update(state='끝', val=news(item(rev=3))['a1|news:n1']['val'], runs=[])
 ok('소문과 새 사실이 함께 붙으면 엶', wait(news(item(rev=4, doubt='ㄱ', line='두 번째 고객도 떠남'), q=q_)) == {'news:n1': 'now'})
 q_['a1|news:n1']['state'] = '끝'
 ok('추천을 정한 회의가 본 새 판은 다시 열지 않음', not wait(news(item(rev=9, first_at='2026-12-10T08:00:00+09:00', at='2026-12-10T08:00:00+09:00'), q=q_)))
@@ -112,8 +114,8 @@ def radar(day, found):
 
 
 ok('같은 발표로 회의를 열었으면 토요일, 다른 발표면 바로', radar('2026-12-21', '2026-12-22T06:00:00+09:00') == {'radar:AAA': 'week'} and radar('2026-12-21', '2026-12-13T06:00:00+09:00') == {'radar:AAA': 'now'})
-ok('글 소식 파일이 없거나 묵으면 알림', S.news_bad(None, NOW) and S.news_bad({'made': '2026-12-20T00:00:00+09:00'}, NOW) and S.news_bad({}, NOW) and not S.news_bad({'made': NOW.isoformat()}, NOW))
-ok('읽지 못한 원천을 알림', S.news_bad({'made': NOW.isoformat(), 'feeds': {'x': {'ok': False}, 'y': {'ok': True}}}, NOW) == ['글 소식의 원천 x을 읽지 못함'] and S.news_bad({'made': NOW.isoformat(), 'feeds': [1]}, NOW))
+ok('글 소식 파일이 없거나 묵으면 알림', S.news_bad(None, NOW) and S.news_bad({'made': '2026-12-20T00:00:00+09:00'}, NOW) and S.news_bad({}, NOW) and not S.news_bad({'made': NOW.isoformat(), 'stories': []}, NOW))
+ok('읽지 못한 원천을 알림', S.news_bad({'made': NOW.isoformat(), 'stories': [], 'feeds': {'x': {'ok': False}, 'y': {'ok': True}}}, NOW) == ['글 소식의 원천 x을 읽지 못함'] and S.news_bad({'made': NOW.isoformat(), 'stories': [], 'feeds': [1]}, NOW))
 
 REC = {'AAA': 20.0, 'BBB': 20.0, 'DDD': 60.0}
 
@@ -146,6 +148,16 @@ for i_, n_ in enumerate(({}, {'CCC': 1})):
     S.hold(q_, 'a1', {'fp': str(sorted(n_.items())), 'qty': n_, 'val': {t: 10.0 for t in n_}, 'cash': 990.0}, REC, 'r1', NOW + dt.timedelta(hours=1 + i_), W.put, say)
     ok('회의가 답한 뒤 팔았다가 같은 수량을 다시 사셔도 새 일', wait(q_) == ({'hold': 'now'} if i_ else {}), q_)
 ok('처음에 없던 추천 종목을 샀다가 모두 파셔도 바로', wait(hold(({}, 1000.0), (a_(20), 800.0), ({}, 1000.0))) == {'hold': 'now'} and not wait(hold(({}, 1000.0), (a_(20), 800.0), ({}, 1000.0), (a_(20), 800.0))))
+ok('비중을 모르던 동안 샀다가 안 뒤에 모두 파셔도 바로', wait(hold(({}, 1000.0, {'rec': None}), (a_(20), 800.0, {'rec': None}), ({}, 1000.0))) == {'hold': 'now'})
+ok('0주로 남은 줄은 없는 것', wait(hold((a_(20), 0.0), (a_(0), 200.0))) == {'hold': 'now'} and not wait(hold((a_(0), 1000.0), (a_(20), 800.0))))
+ok('다 팔아 합이 0이면 비중 대기는 끝남', wait(hold(({}, 1000.0), ({'AAA': 25}, 750.0), ({}, 1000.0))) == {'hold': 'now'})
+q_ = {}
+S.hold(q_, 'a1', {'fp': 'x', 'qty': {'CCC': 1}, 'val': {'CCC': 10.0}, 'cash': 990.0}, REC, 'r1', NOW, W.put, say, {})
+q2_ = {}
+for t_ in (0, 1):
+    S.hold(q2_, 'a1', {'fp': 'x', 'qty': {}, 'val': None, 'cash': 990.0}, REC, 'r1', NOW, W.put, say, {'AAA': 0.0})
+ok('기준에 0주가 있어도 모두 판 것이 아님', not wait(q2_))
+ok('추천을 정한 뒤 처음 보기 전에 사신 것도 앎', wait(q_) == {'hold': 'now'})
 ok('추천에 없는 것을 팔면 추천을 따르는 중', not wait(hold(({'AAA': 20, 'CCC': 50}, 0.0), (a_(20), 500.0))))
 ok('추천보다 많이 산 것은 현금이 바르게 적힌 뒤 토요일에', not wait(hold(({}, 1000.0), (a_(25), 1000.0))) and wait(hold(({}, 1000.0), (a_(25), 1000.0), (a_(25), 750.0))) == {'share': 'week'})
 ok('추천보다 많이 판 것도 토요일에', wait(hold(({'AAA': 20, 'BBB': 80}, 0.0), ({'AAA': 5, 'BBB': 80}, 150.0))) == {'share': 'week'})
@@ -154,4 +166,40 @@ ok('추천이 새로 정해지면 그때의 보유가 기준', not wait(hold(({}
 c_ = {'cells': {'US': [['x', '2026-12-22']], 'KR': [['2026-12-22']]}, 'fxs': {}, 'bars': {'AAA': {'2026-12-22': {'c': 1}}}}
 x_ = S.now_of({'holdings': [{'ticker': 'AAA', 'qty': 2}], 'cash': {'USD': 1}}, c_, lambda t: False, A.norm, len)
 ok('환율이 없으면 비중만 모름', x_ == {'fp': 1, 'qty': {'AAA': 2.0}, 'val': None, 'cash': None}, x_)
+q_ = {}
+for i_ in range(4):      # 같은 소식의 새 판이 되풀이됨. 회의가 그때마다 답함
+    t_ = NOW + dt.timedelta(hours=6 * i_)
+    S.news(q_, 'a1', {'AAA'}, {'stories': [{'id': 'n1', 'on': ['AAA'], 'first_at': t_.isoformat(), 'at': t_.isoformat(), 'line': f'소식 {i_}', 'big': '바로', 'sure': '확인', 'checked': True, 'rev': i_}]}, NOW - dt.timedelta(days=1), t_, W.put, say)
+    ok(f'같은 소식의 새 판도 이레에 두 번까지만 바로 ({i_})', wait(q_) == {'news:n1': 'now' if i_ < 2 else 'week'}, q_)
+    q_['a1|news:n1']['state'] = '끝'
+ok('stories가 아예 없으면 못 읽은 것', S.news_bad({'made': NOW.isoformat()}, NOW))
+# 실제 회의가 끝난 소식(settle이 past에 회의 이름을 적음)에 새 판이 와도 이레 제한이 그대로 돌아감
+with tempfile.TemporaryDirectory() as d_:
+    q_ = {}
+    for i_ in range(3):
+        t_ = NOW + dt.timedelta(hours=6 * i_)
+        S.news(q_, 'a1', {'AAA'}, {'stories': [{'id': 'n1', 'on': ['AAA'], 'first_at': t_.isoformat(), 'at': t_.isoformat(), 'line': f'소식 {i_}', 'big': '바로', 'sure': '확인', 'checked': True, 'rev': i_}]}, NOW - dt.timedelta(days=1), t_, W.put, say)
+        ok(f'회의가 끝난 소식의 새 판 {i_}', wait(q_) == {'news:n1': 'now' if i_ < 2 else 'week'}, q_)
+        k_ = t_.strftime('%Y%m%d-%H%M%S') if i_ else '2026-W53'
+        A.B.write(W.p(d_, 'meet', k_, 'ask.json'), {'key': k_, 'at': t_.isoformat(), 'accounts': ['a1'], 'signals': [{**q_['a1|news:n1']['sig'], 'accounts': ['a1']}]})
+        A.B.write(W.p(d_, 'meet', k_, 'applied.json'), {'at': t_.isoformat(), 'results': {'a1': '그대로'}})
+        W.settle(d_, q_, {}, d_, t_)
+        ok('회의가 끝나면 소식도 끝', q_['a1|news:n1']['state'] == '끝' and q_['a1|news:n1']['past'] == [k_], q_)
+
+# 만드는 쪽(core/share/news.py)이 실제로 적은 파일을 그대로 읽는다 — 칸 이름이 어긋나면 여기서 걸림
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'share'))
+import test_news as TN  # noqa: E402
+with tempfile.TemporaryDirectory() as d_:
+    os.makedirs(d_ + '/share')
+    TN.raw(d_, '2026-12-24', ('방1', '로이터에 따르면 에이전자가 전망을 낮췄다', 'https://reuters.com/a'))
+    TN.go(d_, TN.AI([TN.first()], [TN.ok('s1')]))
+    with open(d_ + '/share/news.json', encoding='utf-8') as f_:
+        real = json.load(f_)
+t_ = S.ts(TN.NOW)
+q_ = {}
+S.news(q_, 'a1', {'AAA'}, real, t_ - dt.timedelta(days=2), t_, W.put, say)
+ok('만드는 쪽의 실제 파일이 신호까지 닿음', wait(q_) == {'news:s1': 'now'} and '전망' in q_['a1|news:s1']['sig']['line'], (q_, real))
+ok('실제 파일의 원천 상태를 읽음', real['feeds'] and all('stop' in v for v in real['feeds'].values()) and not [x for x in S.news_bad(real, t_) if '읽지 못함' in x and '원천' not in x], S.news_bad(real, t_))
+ok('미룬 이야기만 있으면 멈춘 것이 아니고, 원천이 멈추면 알림', not S.news_bad({**real, 'feeds': {'judge': {'ok': False, 'stop': False}}}, t_) and S.news_bad({**real, 'feeds': {'judge': {'ok': False, 'stop': True}}}, t_))
+ok('이야기 목록이 없으면 못 읽은 것', S.news_bad({k: v for k, v in real.items() if k != 'stories'}, t_))
 print(f'통과 {N[0]}')

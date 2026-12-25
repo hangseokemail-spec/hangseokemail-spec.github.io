@@ -59,6 +59,13 @@ def day(s):
     return dt.date.fromisoformat(str(s)[:10])
 
 
+def moment(s):
+    """시각까지 적힌 때만 받는다. 날짜뿐이면 같은 날 무엇이 먼저였는지 알 수 없다."""
+    if not isinstance(s, str) or len(s) < 16:
+        raise ValueError('시각이 없음')
+    return dt.datetime.fromisoformat(s)
+
+
 def K(t):
     """티커를 한 모양으로. 약정의 BRK.B와 보유의 BRK-B는 같은 회사다."""
     return str(t).strip().upper().replace('.', '-')
@@ -399,11 +406,11 @@ def hits(L):
                 if ln.strip():
                     x = json.loads(ln)
                     if 'hit' not in x:      # 앞에 적은 줄에 붙는 표시: told 편지를 보냄 · done 협의체가 그 뒤에 다뤄 handled를 적음
-                        if set(x) - {'told', 'done', 'at'} or not all(isinstance(x[k], list) for k in ('told', 'done') if k in x):
+                        if set(x) - {'told', 'done', 'at'} or not all(isinstance(x[k], list) and x[k] for k in ('told', 'done') if k in x):
                             raise ValueError('표시 줄의 모양이 다름')
                         if not {'told', 'done'} & set(x):
                             raise ValueError('무엇을 표시하는지 없음')
-                        dt.datetime.fromisoformat(x['at'])
+                        moment(x['at'])
                         for k in ('told', 'done'):
                             for h in x.get(k, []):
                                 if after(out[h]['at'], x['at']):
@@ -412,7 +419,7 @@ def hits(L):
                     else:
                         if x['hit'] in out or {'told', 'done'} & set(x) or not x['accounts'] or not isinstance(x['accounts'], list) or not all(isinstance(v, str) and v for v in [x['hit'], x['id'], x['ticker'], *x['accounts']]):
                             raise ValueError('줄의 모양이 다르거나 번호가 겹침')
-                        day(x['at'])
+                        moment(x['at'])
                         out[x['hit']] = {**x, 'told': False}
     except FileNotFoundError:
         pass
