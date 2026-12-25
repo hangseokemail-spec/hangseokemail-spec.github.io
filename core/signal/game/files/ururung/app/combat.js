@@ -1,5 +1,5 @@
 // 맞히기, 멈춤, 흔들림, 숫자, 내가 맞거나 아슬아슬하게 피할 때
-import {G,X,V,rnd,clamp,$,dirTo,angd,later,calm} from './state.js';import {S} from './sound.js';import {MOVES,HERO} from './moves.js';import {ui} from './ui.js';
+import {G,X,V,rnd,clamp,$,dirTo,angd,later,calm} from './state.js';import {S} from './sound.js';import {MOVES,HERO} from './moves.js';import {ui} from './ui.js';import {ST} from './level.js';
 export const near=(p,r)=>X.foes.filter(f=>f.on&&Math.hypot(f.pos.x-p.x,f.pos.z-p.z)<r+f.r);
 // 길쭉한 자리 안의 상대: p에서 yaw 쪽으로 len, 반폭 w
 export const along=(p,yaw,len,w)=>X.foes.filter(f=>{if(!f.on)return false;const dx=f.pos.x-p.x,dz=f.pos.z-p.z,s=Math.sin(yaw),c=Math.cos(yaw),al=dx*s+dz*c,ac=dx*c-dz*s;return al>-f.r&&al<len+f.r&&Math.abs(ac)<w+f.r});
@@ -37,8 +37,8 @@ export function resetCombat(){lastStop=lastFlash=bigT=-9;lastMs=0;cT=-9}
 export function dropCombo(){G.combo=0;$('#combo').classList.remove('on')}
 export function shout(t,c='#ffd84d',sub=''){const e=$('#link');e.innerHTML=`<b>${t}</b>${sub?`<span>${sub}</span>`:''}`;e.style.setProperty('--k',c);e.classList.remove('fly');void e.offsetWidth;e.classList.add('fly')}
 function thunder(){const l=X.foes.filter(f=>f.on&&f.pos.distanceTo(X.me.pos)<10).sort(()=>Math.random()-.5).slice(0,4);l.forEach((f,i)=>later(i*.1,()=>{if(!f.on)return;X.fx.bolt(f.pos,9,'#ffe36b');hit(f,9,{stopMs:30,up:6,color:'#ffe36b',size:2,from:f.pos})}))}
-export function boom(p,r,k){const fx=X.fx;S.heavy(.55+.4*k);shake(.3+.3*k);fx.ring(p,r*1.5,'#ffd08a',.45);fx.ring(p,r,'#fff',.25);fx.crack(p,r*1.1,'#ffb45a',1.3);fx.rocks(p,8+k*12,'#9a8f86',5+k*4,.24);fx.dust(p,14,r*.6)}
-export function hurt(from,o={}){const me=X.me;if(G.mode!='fight'||me.hurtT>0||me.st=='ult')return;if(me.inv>0){perfect();return}
+export function boom(p,r,k){const fx=X.fx;S.heavy(.55+.4*k);shake(.3+.3*k);fx.ring(p,r*1.5,'#ffd08a',.45);fx.ring(p,r,'#fff',.25);fx.crack(p,r*1.1,'#ffb45a',1.3);fx.rocks(p,8+k*12,ST?.rock||'#9a8f86',5+k*4,.24);fx.dust(p,14,r*.6)}
+export function hurt(from,o={}){const me=X.me;if(G.mode!='fight'||me.hurtT>0||me.st=='ult')return;if(me.grd&&X.onGuard?.(from))return;if(me.inv>0){perfect();return}
  me.hp-=1;me.hurtT=1.2;G.hurt++;S.hurt();me.flash=1;me.shake=.6;shake(.45);stop(80);flash('#ff6a4a');const a=dirTo(from,me.pos);me.v.set(Math.sin(a)*9,0,Math.cos(a)*9);if(!me.armor){me.st='hurt';me.sT=.3;me.sk=null;me.y=0;me.play('hurt',me.H.mv.hurt)}dropCombo();
  if(me.hp<=0){me.hp=5;G.falls++;X.onFall?.();say(me.H.n+(me.k=='woong'?'가':'이')+' 숨을 고르고 다시 일어났어요',2.2);X.fx.pillar(me.pos,1.4,6,'#7ff5ea',.9);X.fx.ring(me.pos,6,'#7ff5ea',.5);me.hurtT=2.6;for(const f of near(me.pos,4))if(f!==X.boss)f.take(0,dirTo(me.pos,f.pos),9,6)}ui()}
 export function perfect(){const me=X.me;if(me.pf)return;me.pf=1;G.perfects++;G.ult=Math.min(1,G.ult+.08);slowmo(.28,.7);S.perfect();X.fx.ring(me.pos,4,'#7ff5ea',.5);num(V(me.pos.x,2.4,me.pos.z),'아슬아슬!','#7ff5ea',1.4);for(const s of me.sl)s.cd=Math.max(0,s.cd-2);document.body.classList.add('pf');setTimeout(()=>document.body.classList.remove('pf'),700);

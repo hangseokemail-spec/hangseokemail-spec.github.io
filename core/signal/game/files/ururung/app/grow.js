@@ -1,6 +1,6 @@
 // 레벨에 따라 달라지는 것: 갈래, 부적, 칼바람 빛깔, 발자국, 길동무. 때리는 힘은 레벨로 오르지 않는다(순위가 공평하게)
 import * as THREE from 'three';
-import {G,X,V,rnd,later} from './state.js';import {S} from './sound.js';import {TEAM,blank,apply,level} from './xp.js';import {LS,Net} from './net.js';import {PATHS} from './paths.js';import {ST} from './level.js';import {say,shout} from './combat.js';import {HERO} from './moves.js';
+import {G,X,V,rnd,later} from './state.js';import {S} from './sound.js';import {TEAM,LEARN,knows,blank,apply,level} from './xp.js';import {LS,Net} from './net.js';import {PATHS} from './paths.js';import {ST} from './level.js';import {say,shout} from './combat.js';import {HERO} from './moves.js';
 export const BR=[4,8,12,16];
 export const COL=[[1,'처음 빛깔',null],[3,'살구','#ffb27a'],[9,'라임','#c8ff5a'],[17,'하늘','#7ab8ff'],[23,'장미','#ff6fa0'],[29,'무지개','rain']];
 export const FOOT=[[1,'없음',null],[5,'꽃잎',['#ff9fc4','#ffe3ef']],[11,'별',['#ffd84d','#fff']],[19,'눈송이',['#bfe9ff','#fff']],[26,'불꽃',['#ff7a2a','#ffd84d']]];
@@ -17,11 +17,13 @@ export function picks(h){return LS.get('pick'+uid(),{})[h]||{}}
 export function choose(h,k,v){const P=LS.get('pick'+uid(),{});(P[h]||={})[k]=v;LS.set('pick'+uid(),P);if(Net.cur){LS.set('pdirty',uid());Net.pick(P)}}
 // ---------- 한 판을 시작할 때 ----------
 let taste=null,rain=0;const rc=new THREE.Color;
-X.grow=h=>{const s=state(),l=lvOf(h,s).lv,p=picks(h);G.lv=l;for(const b of BR)G.pt[b]=l>=b?p[b]||0:0;G.gr={4:l>=20,8:l>=24};G.maxPal=[18,13,7].reduce((n,q)=>n+(l>=q?1:0),1)+(l>=27?1:0);G.nCh=l>=15?4:3;G.pre=l>=25?2:l>=10?1:0;if(l>=28)G.ult=.5;G.full=l>=21;G.seen=cleared(ST.no,s);
+// 끼운 스킬 둘. 아직 배우지 않은 것이 섞여 있으면 처음 스킬 둘로 돌아간다
+export const eqOf=(h,s=state())=>{const e=picks(h).eq;return Array.isArray(e)&&e.length==2&&e[0]!=e[1]&&e.every(i=>i>=0&&i<6&&knows(s,i))?e.slice():[0,1]};
+X.grow=h=>{const s=state(),l=lvOf(h,s).lv,p=picks(h);G.lv=l;G.eq=eqOf(h,s);for(const b of BR)G.pt[b]=l>=b?p[b]||0:0;G.gr={4:l>=20,8:l>=24};G.maxPal=[18,13,7].reduce((n,q)=>n+(l>=q?1:0),1)+(l>=27?1:0);G.nCh=l>=15?4:3;G.pre=l>=25?2:l>=10?1:0;if(l>=28)G.ult=.5;G.full=l>=21;G.seen=cleared(ST.no,s);
  const c=COL.find((_,i)=>i==(p.col||0)&&l>=COL[i][0])?.[2];rain=c=='rain';G.tint=c;X.trails?.[h]?.m.material.color.set(rain?'#fff':c||HERO[h].c);G.foot=FOOT.find((_,i)=>i==(p.foot||0)&&l>=FOOT[i][0])?.[2];
- const nx=BR.find(b=>b>l);taste=nx&&nx-l<=3?nx:null;if(G.pre)later(1.1,()=>{if(G.mode=='fight'&&G.phase=='walk')X.onCharm()})};
+ const nx=BR.find(b=>b>l&&(b>8||G.eq.includes(b/4-1)));taste=nx&&nx-l<=3?nx:null;if(G.pre)later(1.1,()=>{if(G.mode=='fight'&&G.phase=='walk')X.onCharm()})};
 // 곧 열릴 갈래를 셋째 싸움터부터 미리 써 본다
-X.taste=i=>{if(!taste||i<2)return;const w=1+(i&1);G.pt[taste]=w;const n=PATHS[X.me.k][taste][w][0];later(1.5,()=>{if(G.mode=='fight')say(`맛보기: ${taste}레벨에 배울 「${n}」${taste==16?', 필살기로 써 봐요':taste==12?', 기본 공격으로 써 봐요':taste==8?', 둘째 단추를 세 번 이어요':', 첫 단추를 세 번 이어요'}`,4)})};
+X.taste=i=>{if(!taste||i<2)return;const w=1+(i&1);G.pt[taste]=w;const n=PATHS[X.me.k][taste][w][0];later(1.5,()=>{if(G.mode=='fight')say(`맛보기: ${taste}레벨에 배울 「${n}」${taste==16?', 필살기로 써 봐요':taste==12?', 기본 공격으로 써 봐요':`, ${G.eq.indexOf(taste/4-1)?'둘째':'첫'} 단추를 세 번 이어요`}`,4)})};
 export function growTick(dt){const m=X.me;if(!m)return;if(rain)X.trails[m.k].m.material.color.copy(rc.setHSL(G.t*.5%1,.9,.62));
  if(G.foot&&m.st=='idle'&&Math.hypot(m.v.x,m.v.z)>2&&(G.fT=(G.fT||0)-dt)<=0){G.fT=.09;X.fx.p(m.pos.x+rnd(-.25,.25),.12,m.pos.z+rnd(-.25,.25),rnd(-.4,.4),rnd(.3,.9),rnd(-.4,.4),.75,.34,G.foot[Math.random()*2|0],0)}}
-export {TEAM,apply,level};
+export {TEAM,LEARN,knows,apply,level};

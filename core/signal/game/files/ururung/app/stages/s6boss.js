@@ -42,7 +42,7 @@ export class Boss extends Guard{
  joy(){this.glad=1}
  tame(){for(const p of this.px)p.on=false;super.tame()}
  gone(){super.gone();for(const g of this.sg)X.scene.remove(g);X.scene.remove(this.tail);for(const p of this.px){p.on=false;p.dead=true}}
- broken(c,left){this.nn=2;const k=3-left;for(const q of this.cr)if(q.on){q.hp*=HPS[k]/HPS[k-1];q.max*=HPS[k]/HPS[k-1]}this.pat=left==2?['three',c.add,'lunge','three','rain']:[c.add,'three',this.add1,'lunge','three'];this.add1=c.add;this.fresh=c.add;this.i=0;this.w0*=-1;this.call(left==2?[['cat',4,1.15]]:[['crane',3,1],['cat',2,1.15]]);if(c.add!=this.easyK)say({coil:'몸으로 빙 둘러싸요! 가운데를 벗어나요',sweep:'꼬리로 크게 쓸어요! 뒤로 물러나요',page:'종이가 날아와요! 쳐서 되돌려요'}[c.add],2.8)}
+ broken(c,left){const k=3-left;for(const q of this.cr)if(q.on){q.hp*=HPS[k]/HPS[k-1];q.max*=HPS[k]/HPS[k-1]}this.pat=left==2?['three',c.add,'lunge','three','rain']:[c.add,'three',this.add1,'lunge','three'];this.add1=c.add;this.fresh=c.add;this.i=0;this.w0*=-1;this.call(left==2?[['cat',4,1.15]]:[['crane',3,1],['cat',2,1.15]]);if(c.add!=this.easyK)say({coil:'몸으로 빙 둘러싸요! 가운데를 벗어나요',sweep:'꼬리로 크게 쓸어요! 뒤로 물러나요',page:'종이가 날아와요! 쳐서 되돌려요'}[c.add],2.8)}
  // 파도 한 줄: 가운데 o, 가는 쪽 y, 옆 s, 반너비 h, 빈 데 g 의 양옆 1.8미터, 깊이 H
  surge(o,y,s,h,g,H,TS){const fx=X.fx,me=X.me,T=1.15,L=[[-h,g-1.8],[g+1.8,h]].filter(q=>q[1]-q[0]>.5),W=L.flatMap(q=>fx.warn('line',o.clone().addScaledVector(s,q[0]),y+Math.PI/2,H,q[1]-q[0],T)),f=fwd(y);let t=0,M=null,hh=0;
   lateRun(9,dt=>{t+=dt;if(t<T)return false;if(!M){S.whoosh();shake(.16);M=L.map(q=>{const m=crest(q[1]-q[0]);m.rotation.y=y;m.scale.y=.1;X.scene.add(m);m.c=(q[0]+q[1])/2;return m})}
@@ -58,7 +58,7 @@ export class Boss extends Guard{
   // 먹 방울 비
   if(k=='rain'){this.t=2.6;S.roar();for(let i=0;i<7;i++){const c=i%3?V(me.pos.x+rnd(-4.6,4.6),0,me.pos.z+rnd(-4.6,4.6)):me.pos.clone().addScaledVector(me.v,.3);c.y=0;if(off(c)<BR-.8)late(.1+i*.153,()=>rockFall(c,1.5,1.1,drop,'#343a5e'))}}
   // 상: 먹물 파도가 방을 가로지른다. 물결마다 빈 데가 조금씩 옆으로 옮겨 간다
-  if(k=='tide'){if(this.i)this.i--;const y=a,f=fwd(y),s=V(f.z,0,-f.x),x=me.pos.x-BC.x,z=me.pos.z-BC.z,l0=x*f.x+z*f.z,H=2.5,TS=.4;let g=clamp(x*s.x+z*s.z+(Math.random()<.5?-1:1)*rnd(1.6,2.6),-9,9),n=0;S.roar();S.wind(0);say('먹물 파도! 빈 데로 지나가요',2);
+  if(k=='tide'){const y=a,f=fwd(y),s=V(f.z,0,-f.x),x=me.pos.x-BC.x,z=me.pos.z-BC.z,l0=x*f.x+z*f.z,H=2.5,TS=.4;let g=clamp(x*s.x+z*s.z+(Math.random()<.5?-1:1)*rnd(1.6,2.6),-9,9),n=0;S.roar();S.wind(0);say('먹물 파도! 빈 데로 지나가요',2);
    for(let l=Math.max(-10.5,l0-6.5);l<10.6;l+=H){const h=Math.sqrt(Math.max(4,(BR-.3)**2-l*l)),G0=clamp(g,-h+1.6,h-1.6),i=n++;late(.15+i*TS,()=>this.surge(V(BC.x+f.x*l,0,BC.z+f.z*l),y,s,h,G0,H,TS));g=clamp(g+rnd(-2,2),-9,9)}
    this.t=.15+n*TS+1.5;let t=0;this.fn=dt=>{t+=dt;this.tyaw=y;this.duck=t<1?-.24:t<1.5?.35:0;if(t>=1.1&&!this.sp6){this.sp6=1;this.punch(-6);S.slam(2);S.whoosh();shake(.5)}if(this.t<.1)this.sp6=0}}
   // 몸으로 빙 둘러싸고 가운데를 조인다

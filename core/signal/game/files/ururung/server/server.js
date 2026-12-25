@@ -12,6 +12,8 @@ CREATE TABLE IF NOT EXISTS devices(tok TEXT PRIMARY KEY, cur INTEGER, last INTEG
 CREATE TABLE IF NOT EXISTS device_users(tok TEXT NOT NULL REFERENCES devices(tok) ON DELETE CASCADE, uid INTEGER NOT NULL REFERENCES users(uid) ON DELETE CASCADE, PRIMARY KEY(tok,uid));
 CREATE TABLE IF NOT EXISTS plays(uid INTEGER NOT NULL REFERENCES users(uid) ON DELETE CASCADE, k TEXT NOT NULL, stage INTEGER NOT NULL, hero TEXT NOT NULL, score INTEGER NOT NULL, time REAL NOT NULL, grade TEXT NOT NULL, zones INTEGER NOT NULL, combo INTEGER NOT NULL, chains INTEGER NOT NULL, hurt INTEGER NOT NULL, perfects INTEGER NOT NULL, kills INTEGER NOT NULL, week INTEGER NOT NULL, ts INTEGER NOT NULL, PRIMARY KEY(uid,k));
 CREATE INDEX IF NOT EXISTS plays_rank ON plays(stage,hero,week,score); CREATE INDEX IF NOT EXISTS plays_ts ON plays(ts);`);
+// v0.7: 난이도 칸. 옛 기록은 지우지 않고 중(1)으로 둔다. 옮기기 앞에 사본을 하나 따로 남긴다(되돌리는 법은 SERVER.md)
+if (!db.prepare('PRAGMA table_info(plays)').all().some(c => c.name === 'df')) { if (db.prepare('SELECT COUNT(*) n FROM plays').get().n) { const f = path.join(DATA, 'backup', 'before-v0.7.db'); fs.mkdirSync(path.dirname(f), { recursive: true }); if (!fs.existsSync(f)) db.exec(`VACUUM INTO '${f.replace(/'/g, "''")}'`); } db.exec('ALTER TABLE plays ADD COLUMN df INTEGER NOT NULL DEFAULT 1'); }
 const Q = {}, sql = s => Q[s] || (Q[s] = db.prepare(s)), DAY = 864e5;
 const { ymd, monday } = KS;
 const sha = s => crypto.createHash('sha256').update(s).digest('hex'), scrypt = (pw, salt) => new Promise((ok, no) => crypto.scrypt(pw, salt, 32, (e, k) => e ? no(e) : ok(k)));
@@ -33,11 +35,12 @@ const checkPw = p => { if (typeof p !== 'string' || p.length < 4 || p.length > 4
 const brief = u => ({ uid: u.uid, name: u.name });
 function me(d) { const us = d ? sql('SELECT u.* FROM device_users x JOIN users u USING(uid) WHERE x.tok=? ORDER BY u.uid').all(d.tok) : [], c = d ? sql('SELECT cur FROM devices WHERE tok=?').get(d.tok) : null, cur = us.find(u => c && u.uid === c.cur) || null; return { ok: true, ururung: 1, users: us.map(brief), cur: cur && cur.uid, ...(cur ? { grow: grow(cur.uid), pick: JSON.parse(cur.pick) } : {}) }; }
 // 레벨과 스테이지 기록은 저장해 두지 않고 한 판 기록에서 그때그때 센다. 그래서 어긋날 일이 없다
-function grow(uid) { const s = KS.blank(); for (const r of sql('SELECT hero,stage,grade,zones,score,time FROM plays WHERE uid=? ORDER BY ts,k').all(uid)) KS.apply(s, r); return s; }
+function grow(uid) { const s = KS.blank(); for (const r of sql('SELECT hero,stage,grade,zones,score,time,df FROM plays WHERE uid=? ORDER BY ts,k').all(uid)) KS.apply(s, r); return s; }
 function mine(q, uid) { const d = device(q); if (!d) throw new Bad(401, '다시 들어와 주세요'); uid = +uid || d.cur; const u = sql('SELECT u.* FROM device_users x JOIN users u USING(uid) WHERE x.tok=? AND u.uid=?').get(d.tok, uid); if (!u) throw new Bad(401, '다시 들어와 주세요'); return { d, u }; }
 
 // ---------- 순위: 영웅마다 따로, 점수 높은 차례나 빨리 깬 차례 ----------
-function rank(hero, by, week, stage) { const t = by === 'time'; return sql(`SELECT uid, name, score, time, grade, ts FROM (SELECT p.uid, u.name, p.score, p.time, p.grade, p.ts, ROW_NUMBER() OVER (PARTITION BY p.uid ORDER BY ${t ? 'p.time, p.score DESC' : 'p.score DESC, p.time'}, p.ts) n FROM plays p JOIN users u USING(uid) WHERE p.stage=?3 AND p.grade<>'Q' AND p.hero=?1 AND (?2=0 OR p.week=?2)) WHERE n=1 ORDER BY ${t ? 'time, score DESC' : 'score DESC, time'}, ts`).all(hero, week, stage).map((r, i) => ({ no: i + 1, ...r })); }
+// 하에서 깬 판은 상대가 느려 「빨리 깬 차례」에는 넣지 않는다
+function rank(hero, by, week, stage) { const t = by === 'time'; return sql(`SELECT uid, name, score, time, grade, ts, df FROM (SELECT p.uid, u.name, p.score, p.time, p.grade, p.ts, p.df, ROW_NUMBER() OVER (PARTITION BY p.uid ORDER BY ${t ? 'p.time, p.score DESC' : 'p.score DESC, p.time'}, p.ts) n FROM plays p JOIN users u USING(uid) WHERE p.stage=?3 AND p.grade<>'Q' AND ${t ? 'p.df>0 AND ' : ''}p.hero=?1 AND (?2=0 OR p.week=?2)) WHERE n=1 ORDER BY ${t ? 'time, score DESC' : 'score DESC, time'}, ts`).all(hero, week, stage).map((r, i) => ({ no: i + 1, ...r })); }
 // 모두 더한 점수: 영웅 셋과 스테이지마다 내 최고 점수를 더한 것
 function total() { return sql("SELECT uid, u.name, SUM(b) score, COUNT(*) n FROM (SELECT uid, MAX(score) b FROM plays WHERE grade<>'Q' GROUP BY uid, hero, stage) JOIN users u USING(uid) GROUP BY uid ORDER BY score DESC, u.name").all().map((r, i) => ({ no: i + 1, ...r })); }
 
@@ -59,11 +62,11 @@ const API = {
   'POST save'(q, r, b) {
     const { d, u } = mine(q, b.uid), now = Date.now(); count('save:' + u.uid, 400, 36e5); setCookie(r, d.raw); const ps = (Array.isArray(b.plays) ? b.plays.slice(0, 60) : []).map(KS.play).filter(Boolean);
     db.exec('BEGIN IMMEDIATE'); try {
-      for (const p of ps) { const ts = !p.ts || p.ts > now ? now : Math.max(p.ts, now - 30 * DAY); sql('INSERT OR IGNORE INTO plays VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)').run(u.uid, p.k, p.stage, p.hero, p.score, p.time, p.grade, p.zones, p.combo, p.chains, p.hurt, p.perfects, p.kills, monday(ts), ts); }
+      for (const p of ps) { const ts = !p.ts || p.ts > now ? now : Math.max(p.ts, now - 30 * DAY); sql('INSERT OR IGNORE INTO plays(uid,k,stage,hero,score,time,grade,zones,combo,chains,hurt,perfects,kills,week,ts,df) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)').run(u.uid, p.k, p.stage, p.hero, p.score, p.time, p.grade, p.zones, p.combo, p.chains, p.hurt, p.perfects, p.kills, monday(ts), ts, p.df); }
       sql('UPDATE users SET last=? WHERE uid=?').run(now, u.uid); sql('UPDATE devices SET last=? WHERE tok=?').run(now, d.tok); db.exec('COMMIT');
     } catch (e) { db.exec('ROLLBACK'); throw e; } return { ok: true, uid: u.uid, took: ps.map(p => p.k), grow: grow(u.uid) };
   },
-  'POST pick'(q, r, b) { const { u } = mine(q, b.uid); count('pick:' + u.uid, 300, 36e5); sql('UPDATE users SET pick=? WHERE uid=?').run(JSON.stringify(KS.pick(b.pick)), u.uid); return { ok: true }; },
+  'POST pick'(q, r, b) { const { u } = mine(q, b.uid); count('pick:' + u.uid, 300, 36e5); const pick = KS.pick(b.pick, grow(u.uid)); sql('UPDATE users SET pick=? WHERE uid=?').run(JSON.stringify(pick), u.uid); return { ok: true, pick }; },
   'GET rank'(q, r, b) { const { u } = mine(q, b.uid), h = KS.HEROES.includes(b.h) ? b.h : 'gaon', st = Math.min(KS.STAGES, Math.max(1, Math.floor(+b.s) || 1)), l = b.by === 'sum' ? total() : rank(h, b.by === 'time' ? 'time' : 'score', b.w === 'all' ? 0 : monday(Date.now()), st); return { ok: true, list: l.slice(0, 30), me: l.find(x => x.uid === u.uid) || null, n: l.length }; }
 };
 const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.json': 'application/json', '.webp': 'image/webp', '.jpg': 'image/jpeg', '.png': 'image/png', '.mp3': 'audio/mpeg', '.woff2': 'font/woff2' };

@@ -1,9 +1,9 @@
 // 화면 위의 글과 단추
-import {G,X,$,clamp,dirTo} from './state.js';import {ZONES,DOOR,END} from './level.js';import {CD,hot} from './heroes.js';
+import {G,X,$,clamp,dirTo} from './state.js';import {ZONES,DOOR,END} from './level.js';import {CD,hot} from './heroes.js';import {ic} from './moves.js';
 export const tm=t=>`${Math.floor(t/60)}:${String(Math.floor(t%60)).padStart(2,'0')}`;
 export function buildHud(){$('#hp').innerHTML='<i></i>'.repeat(5);$('#road').innerHTML='<u></u>'+ZONES.map(z=>`<i style="left:${(z.a+z.b)/2/END*100}%"></i>`).join('')+`<i class="bs" style="left:${DOOR/END*100}%"></i><b></b>`;
  document.querySelectorAll('.sk').forEach(b=>{b.innerHTML='<s></s><em>'+(b.dataset.i<2?'<i></i><i></i><i></i>':'')+'</em>'})}
-export function heroHud(){const m=X.me,o={gaon:0,woong:3,cho:6}[m.k];$('#who').textContent=m.H.n;document.body.style.setProperty('--me',m.H.c);document.querySelectorAll('.sk').forEach(b=>b.style.setProperty('--ic',o+ +b.dataset.i));$('#atk span').textContent={gaon:'베기',woong:'쾅',cho:'불씨'}[m.k]}
+export function heroHud(){const m=X.me;$('#who').textContent=m.H.n;document.body.style.setProperty('--me',m.H.c);document.querySelectorAll('.sk').forEach(b=>b.style.setProperty('--ic',ic(m.k,b.dataset.i==2?'u':m.sl[b.dataset.i].id)));$('#atk span').textContent={gaon:'베기',woong:'쾅',cho:'불씨'}[m.k]}
 export function ui(){const m=X.me;if(!m)return;[...$('#hp').children].forEach((e,i)=>e.className=i<m.hp?'':'x');$('#hp').classList.toggle('low',m.hp<=1);
  const b=X.boss;$('#boss').hidden=!b;$('#road').hidden=!!b;if(b){if($('#cr').childElementCount!=b.cr.length||$('#cr').textContent!=b.cr.map(c=>c.n).join(''))$('#cr').innerHTML=b.cr.map(c=>`<span><i></i><b>${c.n}</b></span>`).join('');b.cr.forEach((c,i)=>{const e=$('#cr').children[i];e.className=c.on?'':'x';e.firstChild.style.width=Math.max(0,c.hp/c.max*100)+'%'})}}
 let las='',tS=-1;
