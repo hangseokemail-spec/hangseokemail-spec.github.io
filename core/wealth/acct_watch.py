@@ -334,7 +334,8 @@ def scan(L, hub, now=None, fetch=True, ctx=None, facts=None, board=None, inside=
     late = [n for n in [ctx['expect']['US']] if not ctx['ma'] or max(ctx['ma']) < n]      # 지수도 함께 봄
     if any(now - A.close_at(n, 'US') >= dt.timedelta(hours=12) for n in late) or any(now - A.close_at(n, 'KR' if D.is_kr(t) else 'US') >= dt.timedelta(hours=12) for t, x in gone.items() for n in x):
         B.alarm(hub, '계좌별추천-시세빠짐', '지수나 추천 종목의 종가가 반나절 넘게 비어 그 계좌의 매수 안내를 멈춤', '장부 wealth/acct/status.json을 보고 시세 창고(core/data/prices.py)에 빠진 날을 채움', now)
-    bad = problems(facts, ctx, inside, now, holes, lost) + S.news_bad(box_news, now) + lame + broke
+    dark = {a for a in purpose.get('accounts') or {} if A.own_qty(L, a) is None}      # 지금 보유를 모르는 계좌는 회의를 열지 않고 소식을 줄에 둠
+    bad = problems(facts, ctx, inside, now, holes, lost) + S.news_bad(box_news, now) + lame + broke + ([f'종목과 수량을 읽지 못한 계좌 {len(dark)}개'] if dark else [])
     keep = lambda: B.write(p(L, 'queue.json'), {'items': q, 'weeks': weeks}, mode=0o644)   # noqa: E731
     keep()
     B.write(p(L, 'status.json'), {'at': B.stamp(now), 'open': gate, 'bad': bad, 'waiting': sum(e['state'] == '대기' for e in q.values()), 'ran': True}, mode=0o644)
@@ -348,7 +349,7 @@ def scan(L, hub, now=None, fetch=True, ctx=None, facts=None, board=None, inside=
     for a in purpose.get('accounts') or {}:
         if a not in weeks and now - sat >= dt.timedelta(hours=16):
             weeks[a] = wk      # 처음 켠 때가 토요일이 아니면 다음 토요일부터
-        if a in busy:
+        if a in busy or a in dark:
             continue
         early = lambda k, e: k == f'{a}|hold' and now - ts(e['found']) < dt.timedelta(minutes=S.QUIET_MIN)      # 여러 종목을 이어서 고치시는 중일 수 있어 보유 변화만으로는 기다렸다 엶   # noqa: E731
         if weeks.get(a) != wk and now - sat < dt.timedelta(days=5):
@@ -593,6 +594,10 @@ def advance(L, hub, m, now, live=False):
     """한 회의를 한 단계 나아가게 한다 → 지금 단계 이름."""
     key, d = m['key'], lambda n: p(L, 'meet', m['key'], n)
     recs = last_recs(A.read_log(L)[0])
+    if not all(isinstance((m.get('own') or {}).get(a), dict) for a in m['accounts']):      # 회의를 연 때의 보유를 모르면 끝까지 가도 기록할 수 없으니(acct.sync) 답을 기다리지 않고 보류로 닫음. 소식은 줄로 돌아가 다시 엶
+        m['results'] = dict.fromkeys(m['accounts'], '보류')
+        close(L, m, now)
+        return m['step']
     if m['step'] == '의견':
         a, n = (said(L, m, m['sha'], m['accounts'], w) for w in ('gpt', 'gemini'))
         if not a or not n:
@@ -826,6 +831,9 @@ def main():
                 sys.exit('멈춤 칸이 켜져 있거나 추천 기록이 어긋나 회의를 열 수 없음')
             if not accts or not a.why or any(x not in known or x in busy for x in accts):
                 sys.exit('계좌와 이유가 있어야 하고, 이미 회의 중인 계좌는 열 수 없음')
+            dark = [x for x in accts if A.own_qty(L, x) is None]
+            if dark:
+                sys.exit(f"종목과 수량을 읽지 못해 회의를 열 수 없음: {', '.join(dark)}. 장부 wealth/db/holdings.json의 그 계좌를 고친 뒤 다시 엶")
             ctx = A.context(L, hub, log, now, not a.no_fetch)
             facts = B.load(os.path.join(hub, 'core', 'share', 'facts.json'), {}) or {}
             key = by_hand(L, hub, accts, a.why, a.kind, now, ctx, problems(facts, ctx, A.sp500(), now))
