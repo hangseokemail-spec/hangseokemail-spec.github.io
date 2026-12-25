@@ -324,3 +324,10 @@ with tempfile.TemporaryDirectory() as h, tempfile.TemporaryDirectory() as led:
     assert {c['claim'] for c in keep['cards']} == {'비밀1', '비밀2'} and keep['cards'][0]['src'] == ['어느 방']
     assert '없음' in S.words_of(h, os.path.join(led, '없는곳'), '2026-12-27', t9)
 print('test_stance ok(글과 리포트)')
+
+# 비어 나간 칸은 재료에 이름을 적는다. 찾아보고 없던 '없음'은 세지 않는다(12/25)
+D = {'moves': {'S&P500': {'chg': None}}, '펀더': {'reported': [], '레이더 대기': []}, '센티': {'vix': 14.8, 'putcall': None}, '매크로': '없음(KeyError)',
+     '시장 내부': {'섹터': {'XLK': 1}}, '우리 해석': {'새 리포트': '없음', '브리프': {'판': 'x'}}, '글과 리포트': {'글 카드 수': 0}, '상대 강도 안건': {}}
+assert S.blanks(D) == ['S&P500 등락', '펀더 · reported', '센티 · putcall', '매크로', '상대 강도 안건'], S.blanks(D)
+assert '비어 있는 칸' in S.dossier_md({'day': '2026-12-27', '빈칸': S.blanks(D), **D})
+print('test_stance ok(빈칸)')

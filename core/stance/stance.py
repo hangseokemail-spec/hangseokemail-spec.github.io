@@ -793,6 +793,19 @@ def prev_stance(hub, day, t=None):
     return old or '없음'
 
 
+def blanks(D):
+    """재료에서 비어 나간 칸. '없음'은 찾아보고 없던 것이라 빼고, 값이 비었거나 읽지 못한 칸만 센다."""
+    def empty(v):
+        return v is None or v == '' or v == [] or v == {} or (isinstance(v, str) and v.startswith(('없음(', '미확인', '확인 못 함', '있음(형식')))
+    out = [f'{k} {n}' for k, v in (D.get('moves') or {}).items() for n in ['등락'] if (v or {}).get('chg') is None]
+    if not D.get('moves'):
+        out.append('지수 등락')
+    for k in ('펀더', '센티', '매크로', '시장 내부', '우리 해석', '글과 리포트', '상대 강도 안건'):
+        v = D.get(k)
+        out += [k] if empty(v) else [f'{k} · {n}' for n, x in v.items() if empty(x) and n != '레이더 대기'] if isinstance(v, dict) else []
+    return out
+
+
 def dossier(hub, day, t=None, dry=False, L=None):
     t = t or now()
     P, LG = _mods(hub)
@@ -815,6 +828,7 @@ def dossier(hub, day, t=None, dry=False, L=None):
             D[k] = f() if L else was.get(k) or '없음(장부 없이 묶음)'
         except Exception as e:  # noqa: BLE001
             D[k] = f'없음({type(e).__name__})'
+    D['빈칸'] = blanks(D)
     if dry:
         print(json.dumps(D, ensure_ascii=False, indent=1)[:3000])
         return D
@@ -832,6 +846,8 @@ def _j(v):
 def dossier_md(D):
     L = [f"# 대세 협의체 재료 {D['day']}", f"- 연 까닭: {' / '.join(D.get('why_open') or [])} · 방식: {'어제 판단 유지/수정' if D.get('mode') == 'review' else '전체 판단'}",
          '- 지수: ' + ' · '.join(f"{k} {v.get('chg'):+.2f}%" if v.get('chg') is not None else f'{k} 없음' for k, v in (D.get('moves') or {}).items())]
+    if D.get('빈칸'):
+        L.append(f"- 비어 있는 칸(근거로 쓰지 않는다): {', '.join(D['빈칸'])}")
     pv = D.get('prev_stance')
     if isinstance(pv, dict) and pv.get('direction'):
         L.append(f"- 지금 대세: {pv.get('phase')} · {pv.get('direction')} · 확신 {pv.get('conf')}% ({pv.get('day')})")
@@ -873,7 +889,7 @@ ROLE = {
 
 def material(D):
     """자리 요청에 넣는 재료 JSON — 한도를 넘으면 오래된 실적 카드부터 요지를 줄이고 빼서 다른 네 칸(센티·매크로…)이 잘리지 않게."""
-    M = {k: D.get(k) for k in ('day', 'why_open', 'moves', 'prev_stance', '펀더', '센티', '매크로', '시장 내부', '우리 해석', '글과 리포트')}
+    M = {k: D.get(k) for k in ('day', 'why_open', '빈칸', 'moves', 'prev_stance', '펀더', '센티', '매크로', '시장 내부', '우리 해석', '글과 리포트')}
     out = json.dumps(M, ensure_ascii=False)
     if len(out) <= PROMPT_MAX or not isinstance(M.get('펀더'), dict):
         return out[:PROMPT_MAX]
