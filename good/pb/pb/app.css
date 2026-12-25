@@ -95,6 +95,8 @@ header.one{background:var(--panel)}.one #q{background:var(--bg)}.one #asof{displ
 .vf{container-type:size;display:flex;flex-direction:column;gap:4px;font-size:15px}.vf .at{display:flex;justify-content:space-between;gap:12px;color:var(--soft)}.vf .at b{font-size:18px;color:var(--ink)}.vf .at .buy{color:var(--buyT)}.vf .at .avoid{color:var(--avoidT)}.vf .bn{color:var(--soft)}.vf .bn b{color:var(--ink)}.vf .bd{flex:1 1 0;min-height:0;position:relative}.vf svg{position:absolute;inset:0}.vf ul{list-style:none;margin:0;padding:0}.vf li{display:grid;grid-template-columns:62px minmax(0,1fr);line-height:1.65}.vf li i{font-style:normal;color:var(--soft)}.vf li span{white-space:nowrap;overflow:hidden}
 @container (max-height:330px){.vf li:nth-child(n+3):not(:last-child){display:none}}
 @container (max-height:290px){.vf li{display:none}}
+@container (max-width:340px) and (max-height:480px){.vf li:nth-child(n+3):not(:last-child){display:none}}
+@container (max-width:340px) and (max-height:360px){.vf li:not(:last-child){display:none}}
 @media(max-width:760px){.next{display:block}.next>div+div{margin-top:6px}.next li:nth-child(n+2){display:none}.next h3{font-size:15px;margin:0}.next li{padding:4px 0}.next li b{font-size:15px}}
 .tw{font-size:14px;font-weight:500;color:var(--soft);margin-left:6px}
 
@@ -230,9 +232,9 @@ body{min-height:460px}.co{grid-template-rows:auto auto minmax(0,1fr);overflow-y:
 @media(max-width:350px){.who button[aria-pressed=false] b{white-space:normal;word-break:keep-all}.who button{padding-inline:9px}.who button[aria-pressed=true] b{font-size:20px}}
 @media(max-height:680px) and (min-width:761px){.grid button{padding:4px 9px;gap:2px}.grid button b{font-size:17px}}
 .who1 b{min-width:0}.who1 .pill{flex:none}
-.vf svg,.skc-p>svg{overflow:visible}
+.vf .bd>svg,.skc-p>svg{overflow:visible}
 /* 세로로 긴 창: 글 아래에 세 분석의 그림을 함께 둔다. 단계는 app.js fit */
-.v2:is([data-tall="1"],[data-tall="2"]):not([data-p="4"]){--fig:440px;grid-template-rows:auto auto auto minmax(var(--fig),1fr)}.v2[data-tall="2"]:not([data-p="4"]){--fig:270px}
+.v2:is([data-tall="1"],[data-tall="2"]):not([data-p="4"]){--fig:440px;grid-template-rows:auto auto auto minmax(var(--fig),1fr)}.v2[data-tall="2"]:not([data-p="4"]){--fig:340px}
 .v2:is([data-tall="1"],[data-tall="2"]):not([data-p="4"]) .wh{display:grid;grid-template-rows:auto auto}.v2:is([data-tall="1"],[data-tall="2"]):not([data-p="4"]) .apps{display:grid;border-top:2px solid var(--ink);margin:0 var(--pad);padding-inline:0}
 .v2:is([data-tall="1"],[data-tall="2"]) .pt button:nth-child(4){display:none}.v2:is([data-tall="1"],[data-tall="2"]):not([data-p="4"]) .pt button:first-child{color:var(--ink);font-weight:800;border-color:var(--ink)}
 .v2[data-tall="2"] .apps :is(.ln,.open){display:none}.v2[data-tall="2"] .apps>section{gap:6px;padding-top:12px}
