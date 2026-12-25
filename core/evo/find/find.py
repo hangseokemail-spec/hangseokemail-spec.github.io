@@ -386,9 +386,20 @@ def late(now):
 
 
 def unlisted(now, hub=HUB):
-    """차트의 새 신호는 매달 2일에 시험할 것을 먼저 적어야 3일 00:30에 시험한다. 2일 저녁까지 없으면 그 파일 이름"""
+    """차트의 새 신호는 매달 2일에 시험할 것을 먼저 적어야 3일 00:30에 시험한다. 2일 저녁까지 없거나 읽을 수 없으면 그 파일 이름"""
     f = f'chart/db/xsig/prereg/{now:%Y-%m}.json'
-    return f if (now.day, now.hour) >= (2, 19) and now.strftime('%Y%m') >= '202701' and not os.path.exists(os.path.join(hub, f)) else None
+    if (now.day, now.hour) < (2, 19) or now.strftime('%Y%m') < '202701':
+        return None
+    try:
+        d = load(os.path.join(hub, f), None)
+    except ValueError:                                       # 0바이트이거나 깨진 파일
+        d = None
+    return None if isinstance(d, dict) and isinstance(d.get('candidates'), list) else f
+
+
+def sent(f):
+    """보낸 요청서가 그 자리나 done에 있나"""
+    return os.path.exists(f) or os.path.exists(os.path.join(os.path.dirname(f), 'done', os.path.basename(f)))
 
 
 def main():
@@ -415,21 +426,22 @@ def main():
     elif o.cmd == 'late':
         miss = unlisted(now)
         f = os.path.join(HUB, 'core/b/inbox', f'{now:%Y%m}02-1900-금융-차트-새신호-등록없음.md')
-        if miss and not glob.glob(f) + glob.glob(f.replace('/inbox/', '/inbox/done/')):
+        if miss and not sent(f):
             with open(f, 'w', encoding='utf-8') as h:                # 한 달에 한 장
                 h.write(f'''# 이번 달 차트 새 신호의 등록 파일이 없습니다
 - 바로 B: 예
 - 보낸 곳: 서버 evo-daily(core/evo/find/find.py late)
 - 급함: 즉시
 - 모델: judge 등급
-- 할 일: chart/MONTHLY.md 2-4절대로 후보를 고르고 `{miss}`를 커밋한다. 새 후보가 없으면 빈 목록으로 두고 이유를 적는다. 3일 00:30이 지났으면 `core/runner/kick/chart-xsig-monthly.txt`를 바꿔 시험을 다시 돌린다. 이달 월간 작업 전체가 빠졌으면 그것부터 한다.
+- 할 일: chart/MONTHLY.md 2-4절대로 후보를 고르고 `{miss}`를 커밋한다. 새 후보가 없으면 `candidates`를 빈 목록으로 두고 이유를 `note`에 적는다. 3일 00:30이 지났으면 `core/runner/kick/chart-xsig-monthly.txt`를 바꿔 시험을 다시 돌린다. 이달 월간 작업 전체가 빠졌으면 그것부터 한다.
 - 결과 둘 곳: core/signal/finance/inbox/ 한 장
 ''')
         bad = late(now)
         f = os.path.join(HUB, 'core/b/inbox', f'{due(now)[0]}-0900-금융-새기준-밀림.md')
-        if bad and not glob.glob(f) + glob.glob(f.replace('/inbox/', '/inbox/done/')):
+        if bad and not sent(f):
             with open(f, 'w', encoding='utf-8') as h:                # 한 주에 한 장. 고치는 일은 계정 B에게 바로 간다
                 h.write(f'''# 새 기준 찾기가 밀렸습니다: {' · '.join(bad)}
+- 바로 B: 예
 - 보낸 곳: 서버 evo-daily(core/evo/find/find.py late)
 - 할 때: 바로
 - 실행: 모델 judge
@@ -442,6 +454,7 @@ def main():
 1. core/evo/find/state.json의 bad와 core/ops/runner_log.jsonl의 evo-find 줄로 원인을 찾는다. 한도 때문이면 기다리면 되고(날마다 12:10에 다시 돈다), 코드나 자료 때문이면 고친다.
 2. core/runner/kick/evo-find.txt에 한 줄 적어 바로 한 번 돌리고, 끝난 것을 state.json에서 확인한다.
 ''')
+        bad += [f'이번 달 차트 새 신호의 등록 파일이 없거나 비어 있음({miss})'] if miss else []
         print(' · '.join(bad) or '밀린 회차 없음')
         sys.exit(1 if bad else 0)
     elif o.cmd == 'tick':

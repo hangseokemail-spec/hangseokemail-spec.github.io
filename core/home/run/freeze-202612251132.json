@@ -5,5 +5,11 @@
  "changed": [
   "seoks-ledger@main:freeze/kick.txt"
  ],
- "at": "2026-12-25T11:33:07+09:00"
+ "at": "2026-12-25T11:33:07+09:00",
+ "done": "2026-12-25T11:36:15+09:00",
+ "status": "ok",
+ "pushed": true,
+ "where": "home-desktop-knu9eat",
+ "start": "2026-12-25T11:35:21+09:00",
+ "sec": 53
 }

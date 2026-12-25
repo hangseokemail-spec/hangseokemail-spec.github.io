@@ -116,17 +116,18 @@ def collect(hub, extra, now, private, before, only=None):
             continue
         for n in prev:                                            # 앱이 답의 이름만 바꾼 것은 답이 바뀐 것이 아니다
             n.update({x: a.get('renamed', {}).get(n[x], n[x]) for x in ('k', 'say', 'was') if x in n})
-        mine, state, asof = prev, '자료 없음', old.get('asof')
+        mine, state, asof, names = prev, '자료 없음', old.get('asof'), old.get('names')
         try:
             got = a['read'](hub, extra)
             if got:
+                names = a['names'](hub, extra) if 'names' in a else None
                 age = days(got[0], now)
                 fresh = tidy(key, *got, had)
                 mine, asof, state = fresh, got[0], '늦음' if age > a['late'] else '날짜가 앞섬' if age < -1 else '정상'
         except (KeyError, TypeError, ValueError, IndexError, AttributeError, OSError, StopIteration) as e:
             state = f'읽기 실패({type(e).__name__})'
         seen = {n['on'] for n in mine}
-        apps[key] = {'name': a['name'], 'way': a['way'], 'root': a['root'], 'uses': list(a.get('uses', ())), 'asof': asof, **({'until': until(hub, asof)} if a.get('us') and state in ('정상', '늦음') else {}), 'state': state, 'n': len(mine), 'gone': sorted(n['on'] for n in prev if n['on'] not in seen)[:40],
+        apps[key] = {'name': a['name'], 'way': a['way'], 'root': a['root'], 'uses': list(a.get('uses', ())), 'asof': asof, **({'until': until(hub, asof)} if a.get('us') and state in ('정상', '늦음') else {}), 'state': state, 'n': len(mine), **({'names': names} if names else {}), 'gone': sorted(n['on'] for n in prev if n['on'] not in seen)[:40],
                      'left': {**{on: at for on, at in (old.get('left') or {}).items() if on not in seen and days(at, now) <= 14}, **{n['on']: now for n in prev if n['on'] not in seen}}}
         notes = notes + [{**n, 'at': n.get('at', now)} for n in mine]
     return apps, notes

@@ -4839,7 +4839,8 @@
    ],
    "commit": {
     "paths": [
-     "fund"
+     "fund",
+     "core/b/inbox"
     ],
     "message": "펀더멘털 판정 {kst_date} {kst_hm}(서버)",
     "theirs": true
@@ -17214,6 +17215,25 @@
    "once": "2026-12-25T11:15"
   },
   {
+   "name": "pool-probe-1225",
+   "lane": "main",
+   "cmd": [
+    "POOL_TAG=pool python3 \"$RUNNER_HUB/core/home/pool_sync.py\" probe"
+   ],
+   "env": [
+    "GITHUB_TOKEN"
+   ],
+   "timeout_min": 3,
+   "mem_mb": 40,
+   "priority": 9,
+   "late_ok_min": 60,
+   "once": "2026-12-25T11:50",
+   "where": "server",
+   "heavy": false,
+   "stay_server": "서버 토큰으로 릴리스 권한을 보는 한 번짜리",
+   "note": "한 번짜리(12/25): 서버 GITHUB_TOKEN으로 seoks-ledger 릴리스 'pool'을 만들고 작은 첨부를 올렸다 지울 수 있는지 봄 — 되면 pool-pack 등록, 안 되면 드라이브 길. 돌고 나면 지움"
+  },
+  {
    "name": "report-deep",
    "lane": "signal",
    "priority": 8,
@@ -17639,6 +17659,72 @@
    ],
    "note": "12/25 10:50 석스님 \"유료기사 x, 텔레그램 글 정보 중 확인된건 들어가게 해\". 원문과 맞춘 소식만 앱으로 보냄. 새 소식이 없으면 AI를 부르지 않음. 한 회차 물음 30번이 상한",
    "starve_min": 60
+  },
+  {
+   "name": "fund-heard",
+   "lane": "signal",
+   "priority": 8,
+   "nice": 10,
+   "repo": "hangseokemail-spec.github.io",
+   "checkouts": [
+    {
+     "repo": "seoks-ledger",
+     "link": "{tmp}/ledger"
+    }
+   ],
+   "where": "server",
+   "where_why": "확인된 소식과 판단은 비공개 장부, Claude 키와 SEC_UA는 서버에만",
+   "env": [
+    "ANTHROPIC_API_KEY",
+    "SEC_UA"
+   ],
+   "env_opt": [
+    "ANTHROPIC_API_KEY_B"
+   ],
+   "mem_mb": 150,
+   "mem_src": "회사 자료 여덟 묶음 5.4MB를 읽음(추정)",
+   "timeout_min": 20,
+   "after": [
+    "share-check"
+   ],
+   "cron": [
+    "35 9 * * 2-6",
+    "20 18 * * *",
+    "20 21 * * *"
+   ],
+   "late_ok_min": 180,
+   "cmd": [
+    "python3 fund/engine/heard.py run --auto --ledger \"$RUNNER_TMP/ledger\""
+   ],
+   "commit": [
+    {
+     "checkout": "{tmp}/ledger",
+     "paths": [
+      "fund/heard",
+      "share/lane/took/fund.jsonl",
+      "share/lane/used/fund.jsonl"
+     ],
+     "message": "저울이 받은 소식과 판단 {kst_date} {kst_hm}(서버 fund-heard)"
+    },
+    {
+     "paths": [
+      "fund/heard.json",
+      "core/b/inbox",
+      "core/ops/ask/ledger"
+     ],
+     "message": "펀더멘털 저울의 확인된 소식 {kst_date} {kst_hm}(서버 fund-heard)"
+    }
+   ],
+   "watch": [
+    {
+     "repo": "hangseokemail-spec.github.io",
+     "paths": [
+      "core/runner/kick/fund-heard.txt"
+     ]
+    }
+   ],
+   "note": "12/25 10:50 석스님 \"펀더멘털 저울에 유료기사 x, 텔레그램 글 정보 중 확인된건 들어가게 해\". share-check가 보낸 확인된 소식이 추정을 흔드는지 judge 등급에 묻고 화면에 붙임. 답은 바꾸지 않음. 새 소식이 없으면 AI를 부르지 않음. 한 회차 물음 12번이 상한. 크론은 저울이 새로 계산된 뒤(09:05, 17:50)",
+   "starve_min": 120
   },
   {
    "name": "wealth-scout",

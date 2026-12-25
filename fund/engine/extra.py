@@ -91,6 +91,8 @@ def update(limit):
     json.dump(probe, open(pool.EXTRA + '/_probe.json', 'w'), ensure_ascii=False, indent=0)
     try: import capex; capex.update()
     except Exception as e: err.append(f'설비투자 항목: {e}'[:120])
+    try: import eight; eight.update()
+    except Exception as e: err.append(f'8-K: {e}'[:120])
     try: import cover; cover.update()
     except Exception as e: err.append(f'표지 주식 수: {e}'[:120])
     index(T); print(f'새로 받은 곳 {got}, 전체 {len(have)}, 아직 {len([t for t in T if t not in have])}, 시세 풀에 없음 {len(miss)} {miss[:8]}, 오류 {len(err)} {err[:5]}')

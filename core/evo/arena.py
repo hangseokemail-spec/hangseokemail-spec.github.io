@@ -169,20 +169,34 @@ def outcomes(app, day, prices, cal, i):
                 u = usual(prices, cal, t, i)
                 g = min(6, abs(g - m) / u / math.sqrt(span)) if u else None
             v.append(g)
-        v = [x for x in v if x is not None]
-        if v:
-            out[r['id']] = st.fmean(v)
-    return out
+        if any(x is not None for x in v):
+            out[r['id']] = v
+    if not out:
+        return out
+    mid = st.fmean(st.fmean(x for x in v if x is not None) for v in out.values())
+    return {i: st.fmean(mid if x is None else x for x in v) for i, v in out.items()}    # 한 줄의 여러 종목 가운데 시세가 없는 것은 평균만큼 움직인 것으로 센다
 
 
 # ── 채점 ──
+def answers(day):
+    """바꾸기 전 답으로 차례를 세울 수 있나. 시장 앱은 값 하나면 되고, 고르는 앱은 서로 다른 값이 반 넘는 줄에 있어야 한다"""
+    v = [r['prev'] for r in day['rows'] if r.get('prev') is not None]
+    return bool(v) if len(day['rows']) == 1 else len(v) * 2 > len(day['rows']) and len(set(v)) > 1
+
+
+def moment(at):
+    """날짜만 있으면 그날 한국 밤 12시로 읽는다"""
+    t = dt.datetime.fromisoformat(at)
+    return t if t.tzinfo else t.replace(tzinfo=KST)
+
+
 def begun(pool, log):
     """앱의 규칙을 바꾼 뒤 새 규칙으로 낸 첫 기록의 차례. 바꾸기 전에 만든 자료를 나중에 적은 것은 넣지 않는다. 바꾼 적이 없으면 0"""
     at = pool.get('since')
     if not at:
         return 0
-    t = dt.datetime.fromisoformat(at)
-    return next((n for n, d in enumerate(log) if dt.datetime.fromisoformat(d['made']) > t and d['asof'] >= at[:10] and any(r.get('prev') is not None for r in d['rows'])), len(log))
+    t = moment(at)
+    return next((n for n, d in enumerate(log) if dt.datetime.fromisoformat(d['made']) > t and d['asof'] >= at[:10] and answers(d)), len(log))
 
 
 def after(pool, log, cal):
@@ -336,7 +350,7 @@ def turn(app, pool, score, logs, now, cal, since=0):
             continue
         if both:                                                # 함께 산 날이 적은 새 방법은 0 쪽으로 당겨 운으로 살고 죽지 않게
             v[g['id']] = st.fmean(score[g['id']][d] - score['now'][d] for d in both) * len(both) / (len(both) + 60)
-        elif g['id'] not in KEEP and sum(cal[d] >= g['born'][:10] for d in score['now']) >= IDLE:
+        elif g['id'] not in KEEP and sum(d >= since and cal[d] >= g['born'][:10] for d in score['now']) >= IDLE:
             out.append((g, '재료가 없어 한 번도 답하지 못함'))
     old = [g for g in genes if g['id'] in v]
     best = {}
@@ -434,7 +448,7 @@ def lost(pool, log):
     """앱의 규칙을 바꾼 뒤의 기록에 바꾸기 전 답이 없다. 그러면 다시 나아져도 되돌릴 수 없다"""
     at = pool.get('since')
     d = log[-1]
-    return bool(at) and d['asof'] >= at[:10] and dt.datetime.fromisoformat(d['made']) > dt.datetime.fromisoformat(at) and not any(r.get('prev') is not None for r in d['rows'])
+    return bool(at) and d['asof'] >= at[:10] and dt.datetime.fromisoformat(d['made']) > moment(at) and not answers(d)
 
 
 def step(key, app, hub, ledger, now, prices=None):
@@ -532,6 +546,8 @@ def main():
         book = apps.load(gf)
         pool = book['apps'][key]
         g = next(g for g in pool['genes'] if g['id'] == gene)
+        if gene == 'now' or (pool.get('switched') or [{}])[-1].get('to') == gene:
+            sys.exit(f'이미 바꾼 방법입니다: {gene}. 견주는 첫날을 뒤로 밀지 않도록 그대로 둡니다')
         pool['since'] = now
         pool.setdefault('switched', []).append({'at': now, 'to': gene, 'w': g['w']})
         write(gf, book)

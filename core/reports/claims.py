@@ -24,20 +24,20 @@ import sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 HUB = os.path.normpath(os.path.join(HERE, '..', '..'))
 KST = dt.timezone(dt.timedelta(hours=9))
-RULES = 'claims/3'                                  # 기준을 바꾸면 올린다. 앞 기준으로 고른 카드를 모두 다시 본다
+RULES = 'claims/4'                                  # 기준을 바꾸면 올린다. 앞 기준으로 고른 카드를 모두 다시 본다
 FRESH, LIVE, CALLS, MAXTRY = 45, 90, 40, 3          # 카드를 새로 볼 날수, 화면에 두는 날수, 한 회차에 묻는 카드 수, 같은 카드를 다시 묻는 횟수
 MARKET, SECTOR = 'MARKET', '업종'
 KINDS, LEANS = ('사실', '전망', '의견'), ('좋게', '나쁘게', '사실만')
 PARTS = ('성장', '이익률', '경쟁력', '위험', '재무', '수요', '시장')
 TOPICS = ('신용', '금리·물가', '고용·소비', '기업 이익', '수급·심리')
 CHECKS = ('숫자', '원문', '날짜', '새로움', '이해관계')
-TARGET = re.compile(r'목표\s*(주)?가|(적정|공정|내재)\s*(주가|가치|가격|가(?![가-힣])|가[를는가로와도에])|투자\s*의견|투자\s*등급\s*(을|를|은|이|도)|(매입|매수|중립|보유|비중\s*확대|비중\s*축소)\s*(의견|등급|으로\s*(상향|하향|유지|바꾸|올|내|낮|높))'
+TARGET = re.compile(r'목표\s*(주)?가|(적정|공정|내재)\s*(주가|가격|가(?![가-힣])|가[를는로와도에])|(적정|내재)\s*가치|주당\s*공정\s*가치|투자\s*의견|투자\s*등급\s*(을|를|은|이|도)|(매입|매수|중립|보유|비중\s*확대|비중\s*축소)\s*(의견|등급|으로\s*(상향|하향|유지|바꾸|올|내|낮|높))'
                     r'|(상승|하락|주가)\s*(여력|여지)|(오를|내릴|상승할|하락할)\s*(여력|여지)|업사이드|다운사이드|최선호|톱\s*픽|탑\s*픽|아웃퍼폼|언더퍼폼|오버웨이트|언더웨이트|시장\s*수익률'
                     r'|(?i:(?<![a-z0-9])(price\s*target|target\s*price|TP|PT|(?<!best )buy|sell|hold|accumulate|reduce|over\s?weight|under\s?weight|equal\s?-?weight|out\s?perform|under\s?perform|neutral|top\s*pick)(?![a-z]))')
-AIM = re.compile(r'목표\s*(주)?가|(적정|공정|내재)\s*(주가|가치|가격|가(?![가-힣]))|투자\s*의견|(?i:price\s*target|target\s*price)')      # 숫자의 이름에서 보는 것. 화면에 나가는 문장은 위의 넓은 것으로 본다
+AIM = re.compile(r'목표\s*(주)?가|(적정|공정|내재)\s*(주가|가격|가(?![가-힣]))|(적정|내재)\s*가치|주당\s*공정\s*가치|투자\s*의견|(?i:price\s*target|target\s*price)')      # 숫자의 이름에서 보는 것. 화면에 나가는 문장은 위의 넓은 것으로 본다
 PRICE = re.compile(r'^(주당\s*)?(달러|원|엔|유로|위안|파운드|\$|₩|USD|KRW|pt|p|포인트)(/주)?$')      # 목표로 적힌 숫자의 단위가 주가나 지수면 목표주가다
 SAME = 20                                           # 카드 글과 빈칸 빼고 이만큼 이어서 같으면 옮긴 것으로 본다
-TRADE = re.compile(r'매수|매도|비중\s*(을|를)?\s*(늘|줄|확대|축소)|담아야|사야|팔아야|저가\s*매수|차익\s*실현')
+TRADE = re.compile(r'매수|매도|비중\s*(을|를)?\s*(늘|줄|확대|축소)|담아야|사야|팔아야|(?<![가-힣])(사|팔아|담아|사들여)라(?![가-힣])|(?<![가-힣])(사|파|담으|사들이|팔)(세요|십시오|시오)|(?<![가-힣])(살|팔)\s*(때|만하|기회)|저가\s*매수|차익\s*실현')
 NUM = re.compile(r'(?<![A-Za-z0-9.])\d[\d,]*(?:\.\d+)?')
 PLAIN = re.compile(r'20\d\d\s?(?:년|회계연도)|\d{1,2}월|\d{1,2}일|\d분기|(?:상|하)반기|FY\s?\d+|S&P\s?500|나스닥\s?100|\d+(?:년|개월|주일|분기)\s?(?:뒤|안|동안|연속|만에|간)|(?<![A-Za-z])[A-Z]+\d+[A-Z]*|\d나노')
 
@@ -79,7 +79,7 @@ def write(p, o):
     os.replace(p + '.tmp', p)
 
 
-REWRITE = ('단위가 카드와 다름', '기간이 카드와 다름', '늘고 준 방향이 카드와 다름', '카드 문장을 옮김', '문장이 너무 김', '문장에 숫자가 없음')
+REWRITE = ('단위가 카드와 다름', '기간이 카드와 다름', '카드 문장을 옮김', '문장이 너무 김', '문장에 숫자가 없음')
 SYS_FIX = """받아들일 만한 내용인데 문장이 잘못된 줄입니다. '고칠 점'에 맞춰 문장만 다시 씁니다. 뜻은 바꾸지 않습니다. 숫자의 값, 단위, 기간, 늘고 준 방향은 '카드의 숫자'와 똑같이 씁니다. 카드 문장과 말 순서와 낱말을 달리해 새로 씁니다. 한국어 한 문장, 90자 안팎, '~다'로 끝냅니다. 목표주가와 투자의견은 쓰지 않습니다.
 JSON 배열로만 답합니다: [{"n": 0, "line": "…"}]"""
 
@@ -100,7 +100,7 @@ def rewrite(cid, new, c, ts, known, ask, today=''):
     return new
 
 
-SYS_TWO = """다른 사람이 리포트 카드에서 뽑아 쓴 문장을 처음 보는 눈으로 맞춰 봅니다. 문장마다 카드의 숫자와 견줘 넷을 봅니다. 회사: 그 숫자가 정말 '대상'의 것인가(대상이 MARKET이면 미국 경제나 시장 전체, 업종이면 문장에 적은 업종). 지표: 매출을 이익률로 적는 것처럼 다른 것으로 바꿔 적지 않았나. 방향: 늘고 준 것, 좋고 나쁜 것이 같은가. 기간: 언제의 숫자인지, 이미 나온 값인지 전망인지가 같은가. 목표주가, 적정가치, 투자의견이 어떤 말로든 들어 있어도 틀린 것입니다. 하나라도 틀리거나 가릴 수 없으면 '아니오'입니다.
+SYS_TWO = """다른 사람이 리포트 카드에서 뽑아 쓴 문장을 처음 보는 눈으로 맞춰 봅니다. 문장마다 카드의 숫자와 견줘 넷을 봅니다. 회사: 그 숫자가 정말 '대상'의 것인가(대상이 MARKET이면 미국 경제나 시장 전체, 업종이면 문장에 적은 업종). 지표: 매출을 이익률로 적는 것처럼 다른 것으로 바꿔 적지 않았나. 방향: 늘고 준 것, 좋고 나쁜 것이 같은가. 기간: 언제의 숫자인지, 이미 나온 값인지 전망인지가 같은가. '표시'(좋게·나쁘게)가 문장의 내용과 맞는지, measure와 due가 있으면 그 문장의 전망을 가리는 값과 날이 맞는지도 봅니다. 목표주가, 적정가치, 투자의견, 사거나 팔라는 말이 어떤 말로든 들어 있어도 틀린 것입니다. 하나라도 틀리거나 가릴 수 없으면 '아니오'입니다.
 JSON 배열로만 답합니다: [{"n": 0, "same": "예|아니오", "why": "아니오면 무엇이 다른지"}]"""
 
 
@@ -109,10 +109,13 @@ def second(cid, new, c, ask):
     wait = [i for i, x in enumerate(new) if x and x['take']]
     if not wait:
         return new
-    got = ask(f'{cid}-확인', SYS_TWO, json.dumps({'문장': [{'n': i, '대상': new[i]['on'][0], 'line': new[i]['line'], '숫자': new[i]['nums']} for i in wait], '카드': {k: c.get(k) for k in ('title', 'date', 'thesis', 'flow', 'nums')}}, ensure_ascii=False))
+    got = ask(f'{cid}-확인', SYS_TWO, json.dumps({'문장': [{'n': i, '대상': new[i]['on'][0], 'line': new[i]['line'], '숫자': new[i]['nums'], '종류': new[i]['kind'], '표시': new[i]['lean'], **{k: v for k, v in (new[i].get('market') or {}).items()}} for i in wait], '카드': {k: c.get(k) for k in ('title', 'date', 'thesis', 'flow', 'nums')}}, ensure_ascii=False))
     if not isinstance(got, list):
         raise ValueError('답 모양이 다름')
-    said = {g.get('n'): g for g in got if isinstance(g, dict)}
+    said = {}
+    for g in got:                                        # 같은 줄에 답이 둘이면 '아니오'를 따른다
+        if isinstance(g, dict) and (said.get(g.get('n')) or {}).get('same') in (None, '예'):
+            said[g.get('n')] = g
     for i in wait:
         g = said.get(i) or {}
         if g.get('same') != '예':
@@ -180,7 +183,7 @@ def digits(s):
 
 UNIT = re.compile(r'(\d[\d,]*(?:\.\d+)?)\s*((?:십|백|천)?(?:조|억|만)?\s?(?:달러|원|엔|위안|유로|파운드)|%\s?p|%\s?포인트|퍼센트|%|배|bps?|베이시스포인트|포인트|pt|[GMTk]Wh?|나노|명|대|건|개월|개|톤)')
 UP, DOWN = re.compile(r'늘(었|어|린|릴|고|며|리)|증가|상승|올랐|올라|오르|상향|확대|개선|웃돌|상회|높아|높였'), re.compile(r'줄(었|어|인|일|이|고|며)|감소|하락|내렸|내려|하향|축소|악화|밑돌|하회|낮아|낮췄|둔화')
-SPAN = {'해': r"(20\d\d)|FY\s?'?(\d\d)(?!\d)|(?<!\d)(\d\d)년|\d[QH]\s?(\d\d)(?!\d)|[QH]\d\s?'?(\d\d)(?!\d)", '분기': r'([1-4])\s?분기|([1-4])\s?Q|Q\s?([1-4])', '달': r'(?<!\d)(1[0-2]|[1-9])월|20\d\d-(0[1-9]|1[0-2])|~\s?(0?[1-9]|1[0-2])[-/]\d'}
+SPAN = {'해': r"(20\d\d)|FY\s?'?(\d\d)(?!\d)|(?<!\d)(\d\d)년(?!\s?(?:물|간|만|평균|동안|뒤|후|래|짜리|치|전|이상|넘|가까|연속|내|째|새))|\d[QH]\s?(\d\d)(?!\d)|[QH]\d\s?'?(\d\d)(?!\d)", '분기': r'([1-4])\s?분기|([1-4])\s?Q|Q\s?([1-4])', '달': r'(?<!\d)(1[0-2]|[1-9])월|20\d\d-(0[1-9]|1[0-2])|~\s?(0?[1-9]|1[0-2])[-/]\d'}
 
 
 def units(s):
@@ -212,7 +215,7 @@ NAMES = {}                                          # TOP100 회사의 한국어
 ALIAS = {'GOOGL': ['알파벳', '구글'], 'META': ['메타'], 'TSM': ['TSMC'], 'CVX': ['셰브론', '셰브런'], 'BRK-B': ['버크셔'], 'JPM': ['JP모간', 'JP모건', 'JPMorgan'], 'SKHY': ['SK하이닉스']}
 # 긴 말부터 본다. 영업이익률을 영업이익으로 읽지 않게
 METRIC = ['영업이익률', '순이익률', '매출총이익률', '이익률', '영업이익', '주당순이익', '순이익', '잉여현금흐름', '영업현금흐름', '현금흐름', '설비투자', '점유율', '수주잔고', '수주', '매출', '배당', '자사주', '부채', '재고', '출하', '가동률', '물가', '실업률', '기준금리', '국채금리', '연체율', '부도율', '스프레드', '운용자산', '고객 수', '판매량', '발행']
-SAY = {'주당순이익': r'주당\s?순이익|EPS', '설비투자': r'설비투자|투자\s?지출|CAPEX|capex|Capex', '잉여현금흐름': r'잉여\s?현금\s?흐름|FCF', '이익률': r'이익률|(?<!정제)마진', '물가': r'물가|CPI|PCE', '매출': r'매출|번 돈|판매액', '수주잔고': r'수주\s?잔고|백로그'}
+SAY = {'영업이익률': r'영업\s?이익률|영업\s?마진|OPM', '순이익률': r'순이익률|순\s?마진|NPM', '매출총이익률': r'매출\s?총이익률|총이익률|총\s?마진|GPM', '주당순이익': r'주당\s?순이익|EPS', '설비투자': r'설비투자|투자\s?지출|CAPEX|capex|Capex', '잉여현금흐름': r'잉여\s?현금\s?흐름|FCF', '이익률': r'이익률|(?<!정제)마진', '물가': r'물가|CPI|PCE', '매출': r'매출|번 돈|판매액', '수주잔고': r'수주\s?잔고|백로그'}
 
 
 def metrics(s):
@@ -245,8 +248,15 @@ def twisted(line, ns, c):
     """숫자는 같은데 단위, 기간, 방향이 카드와 다른 곳"""
     mine = ' '.join(f"{n.get('what')} {n.get('value')}{n.get('unit') or ''} {n.get('ko')} {n.get('period')}" for n in ns)
     have, out = units(mine), []
-    if [1 for v, u in units(line) if (v, u) not in have and not (u == '%p' and (v, '%') in have) and any(v == h for h, _ in have)]:
+    if [1 for v, u in units(line) if (v, u) not in have and not (u == '%p' and (v, '%') in have and re.search(r'차이|격차|스프레드| - |보다|(상승|하락|개선|축소|확대)\s?폭|%\s?p|%\s?포인트', mine)) and any(v == h for h, _ in have)]:
         out.append('단위가 카드와 다름')
+    neg = lambda x: re.search(rf'(?<![\d.\w])[-−]\s?{re.escape(x)}(?![\d.])', money(line).replace(',', ''))   # noqa: E731
+    for n in ns:                                                                       # 부호: 음수를 양수처럼 적거나 그 반대
+        v = str(n.get('value') or '').replace(',', '').replace('−', '-').strip()
+        m = re.fullmatch(r'약?\s*([-+]?)(\d+(?:\.\d+)?)', v)
+        if m and m[2] in {x for x in digits(line)} and (neg(m[2]) if m[1] != '-' else not (neg(m[2]) or DOWN.search(line) or re.search(r'적자|손실|마이너스|역성장|낮|못\s?미|미달|빠[졌지]|순유출|깎|할인|적[다게었은어]', line))):
+            out.append('부호가 카드와 다름')
+            break
     a, b, whole = spans(line), spans(mine), spans(json.dumps(c, ensure_ascii=False))
     if any(a[k] - whole[k] or a[k] and b[k] and not a[k] & b[k] for k in a):          # 카드에 있는 기간이어야 하고, 그 숫자의 기간과 하나는 겹쳐야 한다
         out.append('기간이 카드와 다름')
@@ -287,7 +297,7 @@ def judge(x, c, ts, day_known, today=''):
             elif not digits(line):
                 bad.append('문장에 숫자가 없음')
             bad += twisted(line, [nums[n] for n in use], c) + moved(x, line, [nums[n] for n in use], c)
-        if alike(line, c) >= SAME:
+        if alike(line, c) >= min(SAME, len(re.sub(r'\s', '', line)) - 2):                             # 짧아도 문장 전체가 같으면 옮긴 것이다
             bad.append('카드 문장을 옮김')
         if TRADE.search(line):
             bad.append('사거나 팔라는 말')
@@ -330,7 +340,7 @@ def live(r, now, hub):
 def until(top, t, day):
     """발표일을 모르는 회사(해외 상장사)도 새 실적이 나올 때 내리게, 받아들일 때 다음 실적 예정일을 적어 둔다. 예정일도 모르면 45일"""
     due = str(((load(top, 'data', f'{t}.json') or {}).get('meta') or {}).get('next_earn') or '')
-    return due if re.fullmatch(r'20\d\d-\d\d-\d\d', due) and due > day else (dt.date.fromisoformat(day) + dt.timedelta(days=45)).isoformat()
+    return due if real_day(due) > day else (dt.date.fromisoformat(day) + dt.timedelta(days=45)).isoformat()
 
 
 HOUSES = {'스티펠', '하나증권', '신한투자증권', '미국 연준', 'iM증권', '뱅가드', '대신증권', 'SK증권', '미국 에너지정보청(EIA)', 'KKR', 'JP모건 자산운용', 'JP모건', 'JP모간', '골드만삭스', '골드만삭스 자산운용', '키움증권', '유진투자증권', '국태해통증권', '피델리티',
@@ -340,7 +350,7 @@ HOUSES = {'스티펠', '하나증권', '신한투자증권', '미국 연준', 'i
 
 def house(s):
     """증권사 칸은 이 목록에 있는 이름만 내보낸다. 칸에 다른 말이 섞여 들어와도 화면에 나가지 않는다. 새 이름은 목록에 더한다"""
-    return s if s in HOUSES else '증권사'
+    return s if isinstance(s, str) and s in HOUSES else '증권사'
 
 
 PUBLIC = ('kind', 'part', 'lean', 'line', 'broker', 'date')
@@ -424,7 +434,7 @@ def run(L, hub, top, now, ask, out=None):
     priv = os.path.join(out, 'private.json') if out else os.path.join(L, 'share', 'reports.json')
     pub = os.path.join(out, 'public.json') if out else os.path.join(top, 'data', 'report_notes.json')
     st = load(priv)
-    if st is None and os.path.exists(priv):
+    if os.path.exists(priv) and not (isinstance(st, dict) and isinstance(st.get('rows'), list) and isinstance(st.get('cards'), dict)):
         raise SystemExit('장부 share/reports.json을 읽지 못함. 덮어쓰지 않고 멈춤')
     st = st or {}
     rows, done, seq = st.get('rows') or [], st.get('cards') or {}, st.get('seq') or 0
