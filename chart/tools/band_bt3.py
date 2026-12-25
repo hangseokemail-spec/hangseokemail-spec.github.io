@@ -5,6 +5,8 @@
   python3 band_bt3.py data  <시세 폴더> <작업 폴더>          특징 표(5거래일마다 + 최근 275거래일 매일)
   python3 band_bt3.py fit   <작업 폴더> <raw|clip|nomkt> <씨앗>   해마다 학습해 예측을 남긴다. 끊기면 남은 해부터 잇는다
   python3 band_bt3.py score <작업 폴더> <결과 JSON>
+  python3 band_bt3.py show  <결과 JSON>                      표로 찍는다
+  python3 band_bt3.py extra <작업 폴더>                       성적을 본 뒤에 더한 풀이(합격 여부에 쓰지 않음)
 """
 import json
 import os
@@ -204,6 +206,41 @@ def screen(work, m):
     return out
 
 
+def show(path):
+    r = json.load(open(path, encoding="utf-8")); R, S = r["rules"], [str(x) for x in SEEDS]; one = lambda k, b, f: [R[k][x][b][f] for x in S]
+    for b in list(BLOCKS)[:2]:
+        print(f"[{b}] 씨앗 셋 평균\n판         판단수익  한번당  AUC    그날AUC 매도%  매수%  매수쪽  매도뒤 | now와의 차이(씨앗 7/11/23), 시차 8의 t")
+        for k in RULES:
+            a = {f: np.mean(one(k, b, f)) for f in ("edge", "per_call", "auc", "auc_day", "sell_share", "buy_share", "buy", "sell")}; v = one(k, b, "vs_now")
+            print(f"{k:<10} {a['edge']:+.3f}  {a['per_call']:+.3f}  {a['auc']:.4f} {a['auc_day']:.4f} {a['sell_share']:5.1f}  {a['buy_share']:5.1f}  {a['buy']:+.3f}  {a['sell']:+.3f} | "
+                  + ("" if k == "now" else "/".join(f"{x['diff']:+.3f}" for x in v) + "  t " + "/".join(str(x["t"]["8"]) for x in v)))
+    print("[두 해씩 판단 수익] " + " ".join(list(BLOCKS)[2:]))
+    for k in RULES: print(f"{k:<10}", " ".join(f"{np.mean(one(k, b, 'edge')):+.3f}" for b in list(BLOCKS)[2:]))
+    print("[S&P 500 편입일 뒤만, 시험 2023~] 판단수익 AUC 매수쪽 매도뒤")
+    for k in RULES: print(f"{k:<10}", " ".join(f"{np.mean([R[k][x]['그때 구성원만']['시험 2023~'][f] for x in S]):+.4f}" for f in ("edge", "auc", "buy", "sell")))
+    print("[최근 252거래일의 매도 비율] 평균 표준편차 최고 절반넘은날 하루변화 | 전부 학습했을 때 마지막 날 매도 수(씨앗 7/11/23)")
+    for k in RULES: print(f"{k:<10}", " ".join(f"{np.mean(one(k, 'year', f)):.1f}" for f in ("mean", "sd", "max", "over50", "jump")), "|", "/".join(str(list(R[k][x]["today"].values())[-1]) for x in S))
+    print("[합격 여부]")
+    for k, d in r["decide"].items(): print(f"{k:<10}", " · ".join(f"{a} {'예' if v else '아니오'}" for a, v in d.items() if a != "차이"))
+    print("[ew63]", {k: round(v, 4) for k, v in r["info"]["ew63"].items() if not isinstance(v, dict)}, "1~99% 밖", [round(x, 4) for x in r["screen"]["bounds_ew63"]])
+    print("[화면 모델 매도 수: 그대로/자름]", " ".join(f"{d[5:]} {x['now']}/{x['cut_in']}" for d, x in r["screen"]["days"].items()))
+    print("[화면 모델, 마지막 날 종목에 ew63만 바꿔 넣음] %값:매도 수", r["screen"]["grid"])
+
+
+def extra(work):
+    """판단 수익을 매수 쪽과 매도 쪽 몫으로 가르고, 매수 쪽 성적 차이가 우연과 구별되는지 날짜마다 짝지어 본다."""
+    cal = pd.read_pickle(f"{work}/m.pkl").index
+    for s in SEEDS:
+        base = None
+        for k in ("now", "same", "nomkt_rank", "nomkt", "rank"):
+            g = cut_block(table(work, k, s)[0], *TEST, cal); w = g.v.map(DIR).astype(float); x = w * g.ex20; n = g.date.nunique()
+            part = [daymean(x.where(c, 0.), g).mean() * 100 for c in (w > 0, w < 0)]
+            b = w > 0; day = x[b].groupby(g.date[b]).sum() / w[b].groupby(g.date[b]).sum()
+            if base is None: base = day
+            d = (day - base).dropna()
+            print(s, f"{k:<10} 매수 몫 {part[0]:+.3f} 매도 몫 {part[1]:+.3f} | 매수가 있던 날 {len(day)}/{n}, 날짜 고르게 {day.mean() * 100:+.3f}, 짝지은 {len(d)}일 차이 {d.mean() * 100:+.3f} t {nw_t(d, 8) if d.abs().sum() else None}")
+
+
 def selftest():
     rng = np.random.default_rng(1); days = pd.bdate_range("2020-01-01", periods=300)
     x = pd.DataFrame([(d, f"T{i}") for d in days for i in range(20)], columns=["date", "t"])
@@ -228,4 +265,4 @@ def data(px, work):
 
 if __name__ == "__main__":
     a = sys.argv[1:]
-    {"selftest": selftest, "data": data, "fit": lambda w, k, s: fit(w, k, int(s)), "score": score}[a[0]](*a[1:])
+    {"selftest": selftest, "data": data, "fit": lambda w, k, s: fit(w, k, int(s)), "score": score, "show": show, "extra": extra}[a[0]](*a[1:])
