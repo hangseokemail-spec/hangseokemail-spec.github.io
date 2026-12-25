@@ -2,7 +2,7 @@
    종목 이름, 금액, 가족의 목표, 글은 모두 비공개 장부에서 온다(글은 장부 wealth/acct/look.json → 거울 look). 이 파일에 적지 않는다.
    글은 쓸 때의 보유(held)와 지금 보유가 같을 때만 쓴다. 다르면 그 계좌는 숫자만 다시 계산해 보인다. */
 import { merge, steps, run as runPf } from '../duel.js?v=20261224f';
-import { table, inside } from './calc.js?v=1';
+import { table, inside } from './calc.js?v=2';
 
 const arr = (x) => (Array.isArray(x) ? x : []), CASH = 'CASH', DAY = 864e5;
 const ORDER = ['회사', 'AI·보안', '반도체', '바이오', '채권혼합', '지수', '현금'];
@@ -37,8 +37,8 @@ export function collect(ctx, B, px, ports, now = Date.now()) {
   /* 담은 것마다: 비중과 하루 등락은 지금 값, 글은 장부 */
   const hold = old ? [] : arr(L.hold).map((h) => { const big = share((a) => a.s.filter((s) => h.t.includes(s.id)).reduce((x, s) => x + s.w, 0)), ws = h.t.map((t) => [t, share((a) => a.s.find((s) => s.id === t)?.w || 0)]).filter(([t, w]) => w && dayOf[t] != null), wt = ws.reduce((x, y) => x + y[1], 0); return { ...h, big, w: h.co ? co[h.co]?.w || 0 : big, day: wt ? ws.reduce((x, [t, w]) => x + w * dayOf[t], 0) / wt : null }; }).filter((h) => h.big > 0 || h.w > .5);
   const pfx = perfOf(B?.perf?.duel, A), G = L.goals || {}, V = view.goals || {};
-  return { L, old, asof: all.stamp, S, A, pl: A.reduce((x, a) => x + (a.gain || 0), 0), all: { co: list.slice(0, 10) }, names: { ...Object.fromEntries(list.map((x) => [x.t, x.n])), ...nmOf },
-    day: { won: all.day, pct: all.dayPct == null ? null : all.dayPct * 100, fx: all.byFx, stock: all.byStock, rate: all.fx.now }, now: old ? [] : arr(L.now), hold, well: old ? [] : arr(L.well).filter((w) => !w.go || !A.find((a) => a.id === w.go)?.stale), src: L.src || {}, goals: { ...G, ret: V.retire || null, kid: V.kids || {} }, perf: pfx, model: modelOf(ports, L), px: px ? Object.fromEntries(A.map((a) => { const k = a.s.filter((s) => s.id !== CASH).map((s) => s.id); return [a.id, k.some((t) => px.files[t]) ? px : null]; })) : null };
+  return { L, old, asof: all.stamp, S, A, pl: A.reduce((x, a) => x + (a.gain || 0), 0), all: { co: list.slice(0, 14) }, names: { ...Object.fromEntries(list.map((x) => [x.t, x.n])), ...nmOf },
+    day: { won: all.day, pct: all.dayPct == null ? null : all.dayPct * 100, fx: all.byFx, stock: all.byStock, rate: all.fx?.now }, now: old ? [] : arr(L.now), hold, well: old ? [] : arr(L.well).filter((w) => !w.go || !A.find((a) => a.id === w.go)?.stale), src: L.src || {}, goals: { ...G, ret: V.retire || null, kid: V.kids || {} }, perf: pfx, model: modelOf(ports, L), px: px ? Object.fromEntries(A.map((a) => { const k = a.s.filter((s) => s.id !== CASH).map((s) => s.id); return [a.id, k.some((t) => px.files[t]) ? px : null]; })) : null };
 }
 /** 시세표 하나(계좌의 종목 + 견줄 구성의 종목). 같은 종목들이면 다시 만들지 않는다 */
 export function tableOf(px, ids) { const k = [...ids].sort().join(), m = (px.memo ||= {}); return (m[k] ||= table(px.files, px.fx, px.cal, ids)); }
