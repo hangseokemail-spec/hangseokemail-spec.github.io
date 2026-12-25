@@ -8,6 +8,7 @@
 <title>단골집</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 64 64%27%3E%3Crect width=%2764%27 height=%2764%27 rx=%2714%27 fill=%27%231d1d1f%27/%3E%3Crect x=%2716%27 y=%2714%27 width=%2710%27 height=%2736%27 rx=%272%27 fill=%27%23f5f5f7%27/%3E%3Crect x=%2729%27 y=%2720%27 width=%279%27 height=%2730%27 rx=%272%27 fill=%27%23f5f5f7%27/%3E%3Crect x=%2741%27 y=%2716%27 width=%278%27 height=%2734%27 rx=%272%27 transform=%27rotate(8 45 33)%27 fill=%27%23f5f5f7%27/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+<link rel="preconnect" href="https://image.tmdb.org">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
 <style>
 :root{
@@ -267,6 +268,137 @@ dialog::backdrop{background:rgba(0,0,0,.36);backdrop-filter:blur(6px);-webkit-ba
 #toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,16px);opacity:0;pointer-events:none;background:rgba(29,29,31,.92);color:#fff;border-radius:14px;padding:12px 18px;font-size:14.5px;max-width:min(540px,calc(100% - 32px));transition:opacity .25s,transform .25s;z-index:50}
 #toast.show{opacity:1;transform:translate(-50%,0)}
 
+/* ── 영상 탭(12/25 석스님 "단골집 ott 추천 화면 별로인데.. 손봐"): 포스터가 주인공. 책 탭은 그대로 ── */
+.vmenu{display:none}
+html.video{--bg:#0f0f10;--card:#1b1b1d;--ink:#f4f3f0;--ink2:#a9a7a2;--ink3:#85837e;--line:#2b2b2e;--line2:#3d3d41;--link:#ffc53d;--new:#ffc53d;--lamp:#ffc53d;color-scheme:dark;background:var(--bg)}
+html.video .top{background:rgba(15,15,16,.86);border-bottom-color:transparent}
+html.video .mode{background:#29292c}
+html.video .mode button[aria-pressed="true"]{background:var(--ink);color:#0f0f10;box-shadow:none}
+html.video .top__nav button:hover{background:#29292c}
+html.video .top__nav .nav-ask,html.video .top__nav .nav-ask:hover,html.video .pill:not(.pill--ghost),html.video .msg--me{background:var(--ink);border-color:var(--ink);color:#0f0f10}
+html.video .pill--ghost{border-color:var(--line2);color:var(--ink)}
+html.video .sheet__close{background:#333337;color:var(--ink)}
+html.video .meter__bar{background:#333337}
+html.video .chips li.is-strong,html.video .seg button[aria-pressed="true"],html.video .chipset label:has(input:checked){color:#0f0f10}
+html.video .msg--note{background:none}
+html.video .msg--err{background:#3a2115;color:#ffc9a8}
+html.video .stars-input button{color:#4a4a4f}html.video .stars-input button.on{color:var(--lamp)}
+html.video .plist .stars{color:var(--lamp)}
+html.video .intro,html.video .roundnote{display:none}
+html.video .board{display:block;max-width:none;padding:0 0 36px}
+html.video footer{border-top:1px solid var(--line);padding-top:20px}
+html.video{--side:16px;--pw:clamp(124px,32.6vw,140px);--gap:10px}
+@media (min-width:700px){html.video{--side:28px;--pw:168px;--gap:14px}}
+@media (min-width:1200px){html.video{--side:max(32px,calc(50vw - 668px));--pw:196px;--gap:18px}}
+
+.vbar{display:flex;gap:7px;align-items:center;overflow-x:auto;scrollbar-width:none;padding:6px var(--side) 10px}
+.vbar::-webkit-scrollbar,.reel::-webkit-scrollbar{display:none}
+html.video .vfilter{max-width:none;margin:0;padding:0;display:block}
+.vbar button,.vbar select{flex:none;height:36px;border:0;border-radius:8px;background:#222225;color:var(--ink);font-size:14px;font-weight:500;padding:0 13px;cursor:pointer;white-space:nowrap}
+.vbar button[aria-pressed="true"],.vbar select.on{background:var(--ink);color:#0f0f10}
+.vbar select{appearance:none;-webkit-appearance:none;padding-right:30px;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6' fill='none' stroke='%23999' stroke-width='1.6'%3E%3Cpath d='M1 1l4 4 4-4'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 12px center}
+.vbar i{flex:none;width:1px;height:20px;background:var(--line2);margin:0 3px}
+
+/* 포스터 */
+.po{position:relative;display:block;aspect-ratio:2/3;overflow:hidden;border-radius:5px;background:#242427}
+.po img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.po__t{position:absolute;inset:0;display:flex;align-items:flex-end;padding:12px;font-size:19px;font-weight:700;line-height:1.22;letter-spacing:-.03em;color:var(--ink);text-align:left}
+
+/* 오늘의 한 편 */
+.hero{position:relative;overflow:hidden;padding:14px var(--side) 24px;text-align:center;isolation:isolate}
+.hero__bg{position:absolute;inset:-70px;z-index:-1;background-size:cover;background-position:50% 25%;filter:blur(44px) saturate(1.15);opacity:.5}
+.hero::before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(rgba(15,15,16,.25),rgba(15,15,16,.42) 55%,#0f0f10);z-index:0}
+.hero>*:not(.hero__bg){position:relative}
+.hero__po{border:0;background:none;padding:0;width:min(58vw,224px);margin:0 auto;display:block;cursor:pointer}
+.hero__po .po{box-shadow:0 18px 44px rgba(0,0,0,.55)}
+.hero__k{margin:16px 0 0;font-size:13.5px;font-weight:600;color:var(--lamp)}
+.hero h2{margin:3px 0 0;font-size:27px;font-weight:700;letter-spacing:-.035em;line-height:1.18;text-wrap:balance}
+.hero__m{margin:6px 0 0;font-size:14px;color:#cfcdc8}
+.hero__y{margin:10px auto 0;max-width:22em;font-size:15.5px;line-height:1.5;text-wrap:pretty;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden}
+.hero__a{display:flex;gap:8px;margin:16px auto 0;max-width:358px}
+.hero__s{margin:4px 0 -8px}
+.hero__n{display:none}
+.vgo,.vsub{flex:1;display:inline-flex;align-items:center;justify-content:center;min-height:46px;border:0;border-radius:8px;font-size:15.5px;font-weight:600;cursor:pointer;padding:0 14px;text-decoration:none!important;white-space:nowrap}
+.vgo{flex:1.5;background:var(--ink);color:#0f0f10}.vsub{background:rgba(255,255,255,.15);color:var(--ink)}
+.vtext{border:0;background:none;color:var(--ink2);font-size:14px;padding:10px 12px;cursor:pointer}
+@media (min-width:700px){
+  .hero{display:grid;grid-template-columns:auto minmax(0,1fr);column-gap:44px;align-items:center;text-align:left;padding:30px var(--side) 40px}
+  .hero__po{width:264px;margin:0}.hero__k{margin:0;font-size:15px}.hero h2{font-size:44px;margin-top:6px}.hero__m{font-size:16px;margin-top:10px}
+  .hero__y{font-size:19px;margin:18px 0 0;max-width:27em}.hero__a{margin:26px 0 0}.hero__s{margin:6px 0 0 -12px}
+}
+@media (min-width:1200px){.hero__po{width:300px}.hero h2{font-size:50px}
+  .hero{grid-template-columns:auto minmax(0,1fr) auto}
+  .hero__n{display:block}.hero__n p{margin:0 0 12px;font-size:15px;font-weight:600;color:#cfcdc8}
+  .hero__n>div{display:flex;gap:14px}.hero__n .film{width:138px}.hero__n .film .po::after{display:none}
+}
+
+/* 칸마다 한 줄 */
+.reelbox{margin:26px 0 0}
+.reelbox>header{display:flex;align-items:baseline;gap:10px;padding:0 var(--side) 11px}
+.reelbox h2{margin:0;font-size:20px;font-weight:700;letter-spacing:-.03em;flex:1;white-space:nowrap}
+.reelbox h2 small{font-size:13px;font-weight:500;color:var(--ink2);letter-spacing:-.01em;margin-left:7px}
+.reelbox>header button{border:0;background:none;color:var(--ink2);font-size:13.5px;padding:6px 0 6px 6px;cursor:pointer;white-space:nowrap}
+.reel{list-style:none;margin:0;display:flex;gap:var(--gap);overflow-x:auto;padding:0 var(--side) 4px;scroll-padding:0 var(--side);scroll-snap-type:x proximity;scrollbar-width:none;overscroll-behavior-x:contain}
+.reel>li{flex:none;width:var(--pw);scroll-snap-align:start}
+.film{display:block;width:100%;border:0;background:none;padding:0;text-align:left;cursor:pointer}
+.film .po::after{content:"";position:absolute;inset:0 0 auto;height:42%;background:linear-gradient(rgba(0,0,0,.62),transparent)}
+.film__n{position:absolute;left:9px;top:5px;z-index:1;font-size:33px;font-weight:800;line-height:1.1;letter-spacing:-.05em;color:#fff;font-variant-numeric:tabular-nums}
+.film__f{position:absolute;right:7px;top:8px;z-index:1;font-size:12px;font-weight:700;line-height:1;color:#0f0f10;background:var(--lamp);border-radius:4px;padding:4px 6px}
+.film__t{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;margin-top:9px;font-size:15px;font-weight:600;line-height:1.3;letter-spacing:-.025em}
+.film__m{display:block;margin-top:3px;font-size:13px;line-height:1.4;color:var(--ink2)}
+.film__m b{font-weight:600;color:var(--lamp);font-variant-numeric:tabular-nums}
+.film:active .po{opacity:.75}
+.reel__more{width:100%;aspect-ratio:2/3;border:1px solid var(--line2);border-radius:5px;background:none;color:var(--ink);font-size:15px;font-weight:600;line-height:1.4;cursor:pointer}
+@media (min-width:700px){.reelbox{margin-top:34px}.reelbox h2{font-size:24px}.reelbox h2 small{font-size:14.5px}.film__t{font-size:16.5px}.film__n{font-size:42px}}
+@media (hover:hover){.film:hover .film__t{text-decoration:underline;text-underline-offset:3px}.reel{scrollbar-width:thin;scrollbar-color:#444 transparent}}
+
+/* 지금 인기 · 이 서가는 */
+.chart{padding:0 var(--side);margin-top:38px}
+.chart h2{margin:0;font-size:20px;letter-spacing:-.03em}
+.chart>p{margin:3px 0 0;font-size:13px;color:var(--ink2)}
+.chart__g{display:grid;grid-template-columns:1fr 1fr;gap:0 20px;margin-top:14px}
+.chart h3{margin:0;font-size:15px;padding-bottom:8px;border-bottom:1px solid var(--line2)}
+.chart ol{list-style:none;margin:0;padding:0}
+.chart li{display:grid;grid-template-columns:27px minmax(0,1fr);align-items:baseline;font-size:14.5px;line-height:1.35;color:var(--ink2)}
+.chart li>i{font-style:normal;font-weight:700;color:var(--ink3);font-variant-numeric:tabular-nums}
+.chart li>span,.chart li>button{padding:9px 0;text-align:left}
+.chart li>button{border:0;background:none;color:var(--ink);font-weight:600;cursor:pointer}
+@media (min-width:1000px){.chart ol{columns:2;column-gap:24px}.chart li{break-inside:avoid}}
+.about{margin:38px var(--side) 0;padding:20px 0 0;border-top:1px solid var(--line);font-size:14.5px;color:var(--ink2);line-height:1.6}
+.about p{margin:0 0 8px}@media (min-width:700px){.about{display:flex;justify-content:space-between;gap:10px 40px;margin-top:26px;padding-top:16px;flex-wrap:wrap}.about p{margin:0}html.video .board{padding-bottom:18px}}.about strong{color:var(--ink);font-weight:600}
+
+/* 작품 화면 */
+html.video #sheet .sheet{padding-top:0;scrollbar-width:none}
+.vs__top{position:relative;margin:0 calc(-1*clamp(20px,4vw,44px));padding:26px clamp(20px,4vw,44px) 20px;display:grid;grid-template-columns:128px minmax(0,1fr);gap:18px;align-items:end;isolation:isolate;overflow:hidden}
+.vs__top .hero__bg{opacity:.5;z-index:-2}
+html.video .sheet:focus,html.video .sheet:focus-visible{outline:none}
+.vs__top::before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(transparent 30%,var(--card) 96%)}
+.vs__top .sheet__title{font-size:26px;line-height:1.18}
+.vs__p{margin:0 0 5px;font-size:14px;font-weight:600;color:var(--lamp)}
+.vs__m{margin:8px 0 0;font-size:14px;line-height:1.45;color:#cfcdc8}
+.vs__x{position:sticky;top:12px;z-index:3;height:0;display:flex;justify-content:flex-end}
+.vs__x .sheet__close{float:none;position:static;margin:0 -8px 0 0;flex:none}
+.vs__go{display:flex;flex-wrap:wrap;gap:8px}.vs__go .vgo{flex:1 0 100%}.vs__go .vsub{min-height:42px;font-size:14.5px;background:#2b2b2e}
+.vs__r{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:14px;padding:10px 0;border:solid var(--line);border-width:1px 0}
+.vs__r p{margin:0;font-size:14.5px;font-weight:600}.vs__r p small{display:block;font-weight:400;font-size:12.5px;color:var(--ink2)}
+.vs__r .qrate button{font-size:27px;width:35px;height:44px;padding:0;color:#4a4a4f}.vs__r .qrate button.on{color:var(--lamp)}
+html.video #sheet .sheet__hook{margin-top:22px;font-size:19px}
+html.video .why li::before{background:var(--lamp)}
+html.video .score3 div{background:#262629}
+.vs__w{margin-top:24px;border-top:1px solid var(--line)}
+.vs__w summary{padding:16px 0;font-weight:600;cursor:pointer}
+.vs__w .rate{margin:0;padding:0;border:0}
+@media (min-width:700px){.vs__top{grid-template-columns:184px minmax(0,1fr);gap:26px;padding-top:36px}.vs__top .sheet__title{font-size:36px}.vs__go .vgo{flex:1.4}}
+
+@media (max-width:760px){
+  html.video .top__in{padding:0 var(--side)}
+  .vmenu{display:none;border:0;background:none;padding:10px 0 10px 8px;font-size:14.5px;font-weight:600;cursor:pointer;color:var(--ink)}
+  html.video .vmenu{display:block}
+  html.video .top__nav{display:none;position:absolute;top:calc(var(--nav) - 4px);right:var(--side);width:216px;flex-direction:column;gap:0;background:#242427;border-radius:10px;padding:6px 0;box-shadow:0 14px 40px rgba(0,0,0,.6)}
+  html.video .top__nav.open{display:flex}
+  html.video .top__nav button{text-align:left;border-radius:0;padding:12px 18px;font-size:15.5px;background:none;color:var(--ink)}
+}
+
 @media (max-width:760px){
   .top__in{padding:0 14px;gap:8px}
   .top__nav button{padding:7px 9px;font-size:13.5px}
@@ -304,7 +436,8 @@ dialog::backdrop{background:rgba(0,0,0,.36);backdrop-filter:blur(6px);-webkit-ba
   <header class="top"><div class="top__in">
     <span class="top__brand">단골집</span>
     <div class="mode" role="group" aria-label="책과 영상"><button type="button" data-mode="book" aria-pressed="true">책</button><button type="button" data-mode="video" aria-pressed="false">영상</button></div>
-    <nav class="top__nav" aria-label="메뉴">
+    <button type="button" class="vmenu" id="vmenu" aria-expanded="false" aria-controls="topnav">메뉴</button>
+    <nav class="top__nav" id="topnav" aria-label="메뉴">
       <button type="button" data-panel="taste">취향</button>
       <button type="button" data-panel="fresh" id="navFresh" hidden>새로 들어온 작품<b id="cntFresh"></b></button>
       <button type="button" data-history="all">지난 추천</button>
@@ -780,12 +913,13 @@ function bestTraits(w, L){
     return {t, s};
   }).filter(x => x.s > 0).sort((a,b) => b.s - a.s).map(x => x.t);
 }
+const josa = (t, a, b) => { const c = String(t).replace(/[^가-힣]+$/, "").slice(-1).charCodeAt(0); return t + (c >= 0xac00 && (c - 0xac00) % 28 ? a : b); };
 const fromNames = t => t.from.slice(0, 2).join("·");
 function auto(w, L){
   const tr = bestTraits(w, L);
   const hook = tr.length ? `좋아하신 ${fromNames(tr[0])}에서 보인 '${tr[0].name}' 결이 이 작품에도 있어요.` : (w.forWhom ? `${w.forWhom}에게 맞는 작품이에요.` : w.intro);
   const why = [w.intro];
-  for (const t of tr.slice(0, 2)) why.push(`${fromNames(t)}을(를) 좋아하신 취향 중 '${t.name}'과 닿아 있어요.`);
+  for (const t of tr.slice(0, 2)) why.push(`${josa(fromNames(t), "을", "를")} 좋아하신 취향 가운데 '${t.name}'에 닿아 있어요.`);
   if (w.forWhom) why.push(`이런 분께 맞아요. ${w.forWhom}.`);
   const caution = [w.mood >= 4 ? "분위기가 어두운 편이에요." : "", w.entry >= 3 ? "처음 몇 장은 진입 장벽이 있어요." : "", /연재 중|미완/.test(w.status) ? "아직 완결되지 않았어요." : ""].filter(Boolean).join(" ") || "손으로 쓴 추천이 아니라 취향 점수로 고른 작품이에요.";
   return {hook, why, moment:"", caution, proof:w.buzz || ""};
@@ -880,20 +1014,7 @@ function openSheet(id){
     ["미리 알아 둘 점", c.caution],
     ["작품 정보", [w.medium, w.sub && isVideo(w) ? w.sub : "", w.year && (isVideo(w) ? `${w.year}년` : `${w.year}년 시작`), w.status, isVideo(w) && w.adapt ? `원작 ${w.adapt}` : ""].filter(Boolean).join(", ")],
   ].filter(Boolean);
-  $("#sheetBody").innerHTML = `
-    <button class="sheet__close" type="button" data-close aria-label="닫기">×</button>
-    <p class="sheet__badge">${esc(badgeFor(w, raw, sec))}</p>
-    <h2 class="sheet__title" id="sheetTitle">${esc(cleanTitle(w.title))}</h2>
-    <p class="sheet__by">${esc(w.author)}. ${esc(SEC[sec].name)} 칸${isVideo(w) ? (w.ott && w.ott.length ? `, ${esc(w.ott.join("·"))}` : "") : w.platform ? `, ${esc(w.platform)} 연재` : ""}</p>
-    <div class="sheet__links">${links}</div>
-    <div class="meter"><div class="meter__row"><span>취향 일치도${inPool(w, raw) ? " · 선호 풀" : ""}</span><span>${pct(raw)}%</span></div><div class="meter__bar"><i style="width:${pct(raw)}%"></i></div></div>
-    <div class="score3"><div><span>취향 60%</span><b>${pct(raw)}</b></div><div><span>평점 30%</span><b>${w.rev != null ? w.rev : "–"}</b></div><div><span>화제성 10%</span><b>${w.pop != null ? w.pop : "–"}</b></div></div>
-    <p class="scorenote">${w.scoreNote ? esc(w.scoreNote) : "평점·화제성 자료는 2주마다 채워요."} 점수는 취향 60%, 평점 30%, 화제성 10%로 매겨요. 별점은 다음 달 알고리즘 점검 때 무게를 다시 정하는 데 써요.</p>
-    <p class="sheet__hook">${esc(c.hook)}</p>
-    <ul class="why">${c.why.map(x => `<li>${esc(x)}</li>`).join("")}</ul>
-    <dl class="facts">${facts.map(([k,v]) => `<div><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`).join("")}</dl>
-    ${c.proof ? `<p class="proof">인기 근거: ${esc(c.proof)}${w.source ? ` <a href="${esc(w.source)}" target="_blank" rel="noopener">출처</a>` : ""}</p>` : ""}
-    <div class="rate">
+  const rateForm = `<div class="rate">
       <h3>${r ? (r.status === "skip" ? "안 볼래요로 쉬는 작품" : r.status === "dismissed" ? "관심 없다고 하신 작품" : isVideo(w) ? "본 작품 기록" : "읽은 책 기록") : isVideo(w) ? "다 보셨나요?" : "다 읽으셨나요?"}</h3>
       <p class="hint">별점을 남기면 ${isVideo(w) ? "본 작품" : "읽은 책"}으로 옮기고 그 자리에 다음 작품을 꺼내 둬요. 별 셋은 '볼 만했지만 비슷한 건 안 찾음'으로 읽고, 별 두 개 이하면 비슷한 작품도 보관함으로 옮겨요. 안 볼래요는 별점 없이 4주 쉬었다가 다시 후보로 돌아와요.</p>
       ${canRate() ? "" : `<p class="hint">별점·감상평은 로그인하면 남길 수 있어요. 내 별점은 내 서가에만 쓰여요.</p>`}
@@ -907,7 +1028,23 @@ function openSheet(id){
         ${r ? `<button class="textlink" type="button" id="clearRate">기록 지우기</button>` : ""}
       </div>
     </div>`;
-  const dlg = $("#sheet"); if (!dlg.open) dlg.showModal();
+  if (S.filled[id]){ delete S.filled[id]; saveState(); }
+  if (isVideo(w)) $("#sheetBody").innerHTML = videoSheetHTML(w, L, raw, c, r, facts, rateForm);
+  else $("#sheetBody").innerHTML = `
+    <button class="sheet__close" type="button" data-close aria-label="닫기">×</button>
+    <p class="sheet__badge">${esc(badgeFor(w, raw, sec))}</p>
+    <h2 class="sheet__title" id="sheetTitle">${esc(cleanTitle(w.title))}</h2>
+    <p class="sheet__by">${esc(w.author)}. ${esc(SEC[sec].name)} 칸${isVideo(w) ? (w.ott && w.ott.length ? `, ${esc(w.ott.join("·"))}` : "") : w.platform ? `, ${esc(w.platform)} 연재` : ""}</p>
+    <div class="sheet__links">${links}</div>
+    <div class="meter"><div class="meter__row"><span>취향 일치도${inPool(w, raw) ? " · 선호 풀" : ""}</span><span>${pct(raw)}%</span></div><div class="meter__bar"><i style="width:${pct(raw)}%"></i></div></div>
+    <div class="score3"><div><span>취향 60%</span><b>${pct(raw)}</b></div><div><span>평점 30%</span><b>${w.rev != null ? w.rev : "–"}</b></div><div><span>화제성 10%</span><b>${w.pop != null ? w.pop : "–"}</b></div></div>
+    <p class="scorenote">${w.scoreNote ? esc(w.scoreNote) : "평점·화제성 자료는 2주마다 채워요."} 점수는 취향 60%, 평점 30%, 화제성 10%로 매겨요. 별점은 다음 달 알고리즘 점검 때 무게를 다시 정하는 데 써요.</p>
+    <p class="sheet__hook">${esc(c.hook)}</p>
+    <ul class="why">${c.why.map(x => `<li>${esc(x)}</li>`).join("")}</ul>
+    <dl class="facts">${facts.map(([k,v]) => `<div><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`).join("")}</dl>
+    ${c.proof ? `<p class="proof">인기 근거: ${esc(c.proof)}${w.source ? ` <a href="${esc(w.source)}" target="_blank" rel="noopener">출처</a>` : ""}</p>` : ""}
+    ${rateForm}`;
+  const dlg = $("#sheet"); if (!dlg.open) dlg.showModal(); $("#sheetBody").scrollTop = 0;
 }
 function paintStars(){
   document.querySelectorAll("[data-star]").forEach(b => { const n = +b.dataset.star; b.classList.toggle("on", n <= draftStars); b.setAttribute("aria-checked", String(n === draftStars)); });
@@ -1242,13 +1379,6 @@ function newThisRound(id, sec){
 /* 2026-12-03 선생님 "넷플릭스 디즈니+ 순위 받아오면 됨": 키노라이츠 OTT 순위 10위 안이면 "넷플릭스 3위" 표시 */
 const otRankTag = w => { const e = Object.entries(w.otRank || {}).filter(([, n]) => n <= 10).sort((a, b) => a[1] - b[1])[0];
   return e ? `<span class="tag tag--rank" title="키노라이츠 ${esc(e[0])} 인기 순위(${esc(D.otAt || "")})">${esc(e[0])} ${e[1]}위</span>` : ""; };
-function otBox(){  /* 영상 탭 맨 위: 지금 OTT 인기 순위(키노라이츠, 주 1회) — 서가 추천과 따로 보여 준다 */
-  const T = D.otTop || {}; if (S.mode !== "video" || !Object.keys(T).length) return "";
-  const byT = {}; for (const w of Object.values(W)) if (isVideo(w)) byT[cleanTitle(w.title).replace(/\s+/g, "")] = w;
-  const row = (o, ts) => `<div class="ot__row"><b>${esc(o)}</b><ol>${ts.slice(0, 10).map((t, i) => { const w = byT[t.replace(/\s+/g, "")];
-    return `<li>${i + 1}. ${w ? `<button type="button" class="ot__go" data-otgo="${esc(w.id)}">${esc(t)}</button>` : esc(t)}</li>`; }).join("")}</ol></div>`;
-  return `<section class="ot" aria-label="지금 OTT 인기 순위"><h2>지금 OTT 인기 <small>키노라이츠 ${esc(D.otAt || "")} 기준 · 내 취향과 무관한 전체 인기</small></h2>${Object.entries(T).map(([o, ts]) => row(o, ts)).join("")}</section>`;
-}
 function bookRow(w, sec, rank, L, bench){
   const raw = rawScore(w, L), r = S.ratings[w.id], done = r && !r.deleted && (r.stars || r.status === "read");
   const badge = badgeFor(w, raw, sec), open = openId === w.id, go = goLink(w);
@@ -1290,11 +1420,9 @@ function renderFilter(){
   if (S.mode !== "video"){ el.hidden = true; return; }
   el.hidden = false;
   const G = D.genres || VF_DEF.genres, O = D.otts || VF_DEF.otts;
-  const btn = (k, v, name) => `<button type="button" data-vf="${k}" data-v="${esc(v)}" aria-pressed="${S.vf[k] === v}">${esc(name)}</button>`;
-  const on = S.vf.genre || S.vf.ott;
-  el.innerHTML = `<div class="row" role="group" aria-label="장르"><span>장르</span>${btn("genre", "", "전체")}${G.map(g => btn("genre", g, GENRE_ONLY[g] ? `${g}(영화)` : g)).join("")}</div>
-    <div class="row" role="group" aria-label="볼 곳"><span>볼 곳</span>${btn("ott", "", "전체")}${O.map(o => btn("ott", o, o)).join("")}</div>
-    ${on ? `<p class="note">고른 조건 안에서 칸마다 TOP 10을 다시 세워 5위까지 보여 드려요. 이번 주 서가는 그대로예요.</p>` : ""}`;
+  const x = el.querySelector(".vbar") ? el.querySelector(".vbar").scrollLeft : 0;
+  el.innerHTML = `<div class="vbar" role="group" aria-label="장르와 볼 곳"><select id="vgenre" class="${S.vf.genre ? "on" : ""}" aria-label="장르"><option value="">모든 장르</option>${G.map(g => `<option value="${esc(g)}"${S.vf.genre === g ? " selected" : ""}>${esc(GENRE_ONLY[g] ? `${g}(영화)` : g)}</option>`).join("")}</select><i></i>${["", ...O].map(o => `<button type="button" data-vf="ott" data-v="${esc(o)}" aria-pressed="${S.vf.ott === o}">${o ? esc(o) : "모든 곳"}</button>`).join("")}</div>`;
+  el.querySelector(".vbar").scrollLeft = x;
 }
 function benchOf(sec, L, A, shown){
   const out = [], need = TOP_N - shown.length, ips = new Set(shown.map(id => W[id] && W[id].ip));
@@ -1315,10 +1443,86 @@ function filteredTop(sec, L, A, n){
   }
   return pick.slice(0, n || SHOW_N);
 }
+/* ── 영상 탭 화면(12/25): 포스터는 TMDB 원본 주소를 그대로 부른다(shelf.json poster, 장부 docs/dangol/tools/posters.py가 넣음).
+   고르는 셈은 책과 같은 함수(shelfOf·filteredTop·benchOf)를 쓰고, 여기서는 보여 주기만 한다. ── */
+const poUrl = (w, size) => /^\/[\w.-]+$/.test(w.poster || "") ? `https://image.tmdb.org/t/p/${size}${w.poster}` : "";
+function posterHTML(w, big, lazy){
+  const u = poUrl(w, big ? "w780" : "w342");
+  return `<span class="po__t" aria-hidden="true">${esc(cleanTitle(w.title))}</span>${u ? `<img src="${u}"${big ? "" : ` srcset="${u} 342w, ${poUrl(w, "w500")} 500w" sizes="(min-width:1200px) 196px, (min-width:700px) 168px, 130px"`} alt=""${lazy ? ` loading="lazy"` : ""} decoding="async" referrerpolicy="no-referrer">` : ""}`;
+}
+const blurBg = w => { const u = poUrl(w, "w154"); return u ? `<div class="hero__bg" style="background-image:url('${u}')"></div>` : ""; };
+document.addEventListener("error", e => { if (e.target.matches && e.target.matches(".po img")) e.target.remove(); }, true);   // 그림이 안 오면 제목이 보인다
+const topRank = w => Object.entries(w.otRank || {}).filter(([, n]) => n <= 10).sort((a, b) => a[1] - b[1])[0];
+const videoMeta = w => [w.year, (w.sub || "").split(",")[0], ageLabel(w)].filter(Boolean).join(" · ");
+function filmHTML(w, sec, rank, L, manyNew){
+  const r = S.ratings[w.id], done = r && !r.deleted && (r.stars || r.status === "read"), top = topRank(w);
+  const flag = done ? (r.stars ? "★" + r.stars : "봤어요") : top ? `${top[0]} ${top[1]}위` : badgeFor(w, rawScore(w, L), sec) === "강력 추천" ? "강력 추천" : !manyNew && (newThisRound(w.id, sec) || S.filled[w.id]) ? "새로" : "";
+  return `<li><button class="film" type="button" data-open="${w.id}">
+    <span class="po">${posterHTML(w, false, true)}<span class="film__n">${rank}</span>${flag ? `<span class="film__f">${esc(flag)}</span>` : ""}</span>
+    <span class="film__t">${esc(cleanTitle(w.title))}</span>
+    <span class="film__m"><b>취향 ${pct(rawScore(w, L))}%</b><br>${NEAR.has(w.id) ? "비슷한 결" : esc((w.ott || [])[0] || "볼 곳 찾기")}</span></button></li>`;
+}
+function heroHTML(w, L, next){
+  const go = goLink(w), filt = S.vf.genre || S.vf.ott;
+  return `<section class="hero" aria-labelledby="heroT">${blurBg(w)}
+    <button class="hero__po" type="button" data-open="${w.id}" aria-label="${esc(cleanTitle(w.title))} 자세히"><span class="po">${posterHTML(w, true)}</span></button>
+    <div><p class="hero__k">${filt ? `${esc([S.vf.genre, S.vf.ott].filter(Boolean).join(", "))}에서 한 편만 본다면` : "오늘 한 편만 본다면"}</p>
+    <h2 id="heroT">${esc(cleanTitle(w.title))}</h2>
+    <p class="hero__m">${esc(videoMeta(w))} · 취향 ${pct(rawScore(w, L))}%</p>
+    <p class="hero__y">${esc(w.intro)}</p>
+    <div class="hero__a"><a class="vgo" href="${esc(go.url)}" target="_blank" rel="noopener">${esc(go.label)}</a><button class="vsub" type="button" data-open="${w.id}">왜 골랐나</button></div>
+    <p class="hero__s" ><button class="vtext" type="button" data-skip="${w.id}">안 볼래요, 다른 작품으로</button></p></div>
+    ${next.length ? `<div class="hero__n"><p>그다음으로 볼 만한 작품</p><div>${next.map(x => `<button class="film" type="button" data-open="${x.id}"><span class="po">${posterHTML(x)}</span><span class="film__t">${esc(cleanTitle(x.title))}</span><span class="film__m"><b>취향 ${pct(rawScore(x, L))}%</b></span></button>`).join("")}</div></div>` : ""}</section>`;
+}
+function chartHTML(){  /* 지금 OTT 인기 순위(키노라이츠, 주 1회): 내 취향과 무관해 추천 아래에 둔다 */
+  const T = D.otTop || {}; if (!Object.keys(T).length) return "";
+  const byT = {}; for (const w of Object.values(W)) if (isVideo(w)) byT[cleanTitle(w.title).replace(/\s+/g, "")] = w;
+  const day = (D.otAt || "").split("-");
+  return `<section class="chart" aria-label="지금 OTT 인기 순위"><h2>지금 많이 보는 작품</h2><p>키노라이츠 ${day.length === 3 ? `${+day[1]}월 ${+day[2]}일` : ""} 순위. 취향과 상관없는 전체 인기예요.</p><div class="chart__g">${Object.entries(T).map(([o, ts]) => `<div><h3>${esc(o)}</h3><ol>${ts.slice(0, 10).map((t, i) => { const w = byT[t.replace(/\s+/g, "")];
+    return `<li><i>${i + 1}</i>${w ? `<button type="button" data-open="${esc(w.id)}">${esc(t)}</button>` : `<span>${esc(t)}</span>`}</li>`; }).join("")}</ol></div>`).join("")}</div></section>`;
+}
+function renderVideoBoard(L, A){
+  const filt = S.vf.genre || S.vf.ott; NEAR = new Set();
+  const only = filt && GENRE_ONLY[S.vf.genre], secs = secsOf("video").filter(s => !only || only.includes(s.id));
+  const board = $("#board"), left = {}; board.querySelectorAll(".reel").forEach(r => { left[r.dataset.sec] = r.scrollLeft; });
+  const rows = secs.map(s => {
+    const open = !!S.expand[s.id], ids = filt ? filteredTop(s.id, L, A, open ? TOP_N : SHOW_N) : shelfOf(s.id, L, A), top = ids.slice(0, SHOW_N);
+    return {s, open, top, more: open ? (filt ? ids.slice(SHOW_N) : benchOf(s.id, L, A, top)) : []};
+  });
+  const best = rows.flatMap(r => r.top).filter(id => !NEAR.has(id)).map(id => ({w: W[id], key: rankKey(W[id], rawScore(W[id], L))})).sort((a, b) => (b.w.poster ? 1 : 0) - (a.w.poster ? 1 : 0) || b.key - a.key).map(x => x.w);
+  const last = S.history[S.history.length - 1];
+  board.innerHTML = (best.length ? heroHTML(best[0], L, best.slice(1, 4)) : "") + rows.map(({s, open, top, more}) => {
+    const manyNew = top.filter(id => newThisRound(id, s.id) || S.filled[id]).length > 2;
+    return `<section class="reelbox" id="sec-${s.id}" aria-labelledby="h-${s.id}"><header><h2 id="h-${s.id}">${esc(s.name)}<small>${open ? "10위까지" : "5위까지"}</small></h2>
+      ${open ? `<button type="button" data-expand="${s.id}" aria-expanded="true">접기</button>` : ""}<button type="button" data-history="${s.id}">지난 추천</button><button type="button" data-reroll="${s.id}">다시 추천</button></header>
+      ${top.length ? `<ol class="reel" data-sec="${s.id}">${top.concat(more).map((id, i) => filmHTML(W[id], s.id, i + 1, L, manyNew)).join("")}${open ? "" : `<li><button class="reel__more" type="button" data-expand="${s.id}" aria-expanded="false">6~10위<br>펴기</button></li>`}</ol>` : `<p class="pnote" style="padding:0 var(--side)">이 조건에 맞는 작품이 아직 없어요.</p>`}</section>`;
+  }).join("") + (only ? `<p class="pnote" style="padding:14px var(--side) 0">${esc(S.vf.genre)}는 영화 칸에서만 골라요. 드라마는 장르를 바꿔서 보세요.</p>` : "") + chartHTML()
+    + `<section class="about">${canRate() ? `<p><strong>${esc(MEMBER ? (S.quiz ? S.quiz.summary : "") : D.headline)}</strong> <button class="linkbtn" type="button" data-panel="taste">취향 자세히</button></p>` : ""}
+      ${last ? `<p>${md(last.id)}에 골랐고, 다음에는 ${nextRound()}에 바꿔요.${last.changed ? ` 이번에 책과 영상에서 ${last.changed}개가 바뀌었어요.` : ""} <button class="linkbtn" type="button" data-history="all">지난 추천과 비교</button></p>` : ""}</section>`;
+  board.querySelectorAll(".reel").forEach(r => { if (left[r.dataset.sec]) r.scrollLeft = left[r.dataset.sec]; });
+}
+function videoSheetHTML(w, L, raw, c, r, facts, rateForm){
+  const main = goLink(w), mainUrl = main.url, mine = r ? r.stars || 0 : 0, badge = badgeFor(w, raw, w.section);
+  const rest = w.links.filter(l => l.url !== mainUrl), why = c.why.filter(x => x !== w.intro && x !== c.hook);
+  return `<div class="vs__x"><button class="sheet__close" type="button" data-close aria-label="닫기">×</button></div>
+    <div class="vs__top">${blurBg(w)}<span class="po">${posterHTML(w, true)}</span><div>
+      <p class="vs__p">취향 ${pct(raw)}% · ${esc(SHORT[badge] || badge)}</p>
+      <h2 class="sheet__title" id="sheetTitle">${esc(cleanTitle(w.title))}</h2>
+      <p class="vs__m">${esc(videoMeta(w))}<br>${esc(w.author)}</p></div></div>
+    <div class="vs__go"><a class="vgo" href="${esc(mainUrl)}" target="_blank" rel="noopener">${esc(main.label)}</a>${rest.map(l => `<a class="vsub" href="${esc(l.url)}" target="_blank" rel="noopener">${esc(l.name)}</a>`).join("")}<button class="vsub" type="button" data-skip="${w.id}">안 볼래요</button></div>
+    ${canRate() ? `<div class="vs__r"><p>${mine ? "내 별점" : "보셨나요?"}<small>별을 누르면 바로 남아요</small></p><span class="qrate" role="group" aria-label="별점 바로 남기기">${[1,2,3,4,5].map(n => `<button type="button" data-qstar="${n}" data-id="${w.id}" aria-label="별 ${n}개" aria-pressed="${n <= mine}" class="${n <= mine ? "on" : ""}">★</button>`).join("")}</span></div>` : ""}
+    <p class="sheet__hook">${esc(c.hook)}</p>
+    ${why.length ? `<ul class="why">${why.map(x => `<li>${esc(x)}</li>`).join("")}</ul>` : ""}
+    <dl class="facts">${facts.map(([k, v]) => `<div><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`).join("")}</dl>
+    <div class="score3"><div><span>취향 60%</span><b>${pct(raw)}</b></div><div><span>평점 30%</span><b>${w.rev != null ? w.rev : "아직"}</b></div><div><span>화제성 10%</span><b>${w.pop != null ? w.pop : "아직"}</b></div></div>
+    <p class="scorenote">${w.scoreNote ? esc(w.scoreNote) : "평점과 화제성 자료는 2주마다 채워요."}</p>
+    ${c.proof ? `<p class="proof">인기 근거: ${esc(c.proof)}${w.source ? ` <a href="${esc(w.source)}" target="_blank" rel="noopener">출처</a>` : ""}</p>` : ""}
+    <details class="vs__w"${r ? " open" : ""}><summary>감상평 남기기</summary>${rateForm}</details>`;
+}
 function renderBoard(L, A){
-  const filt = S.mode === "video" && (S.vf.genre || S.vf.ott); NEAR = new Set();
-  const only = filt && GENRE_ONLY[S.vf.genre], secs = secsOf(S.mode).filter(s => !only || only.includes(s.id));
-  $("#board").innerHTML = otBox() + secs.map(s => {
+  if (S.mode === "video") return renderVideoBoard(L, A);
+  const filt = false, only = false, secs = secsOf(S.mode); NEAR = new Set();
+  $("#board").innerHTML = secs.map(s => {
     const open = !!S.expand[s.id];
     const ids = filt ? filteredTop(s.id, L, A, open ? TOP_N : SHOW_N) : shelfOf(s.id, L, A);
     const top = ids.slice(0, SHOW_N), more = open ? (filt ? ids.slice(SHOW_N) : benchOf(s.id, L, A, top)) : [];
@@ -1337,6 +1541,7 @@ function nextRound(){
 function renderIntro(){
   const n = secsOf(S.mode).reduce((k, s) => k + (S.shown[s.id] || []).length, 0);
   $("#introTitle").textContent = S.mode === "video" ? `오늘 골라 둔 ${n}편` : `오늘 꺼내 둔 ${n}권`;
+  document.documentElement.classList.toggle("video", S.mode === "video"); $('meta[name="theme-color"]').content = S.mode === "video" ? "#0f0f10" : "#f5f5f7";
   document.querySelectorAll("[data-mode]").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.mode === S.mode)));
   $("#logName").textContent = S.mode === "video" ? "본 작품" : "읽은 책";
   $("#introTaste").textContent = MEMBER ? (S.quiz ? `${ME.id}님 취향: ${S.quiz.summary}` : `${ME.id}님, 처음 질문에 답하면 서가가 내 취향으로 바뀌어요.`) : OWNER ? D.headline : "로그인하면 내 취향 서가로 바뀌어요.";
@@ -1423,9 +1628,9 @@ function archiveHTML(A){
 }
 function logHTML(){
   const items = logItems();
-  if (!items.length) return `<p class="p-empty">아직 읽은 책이 없어요. 서가에서 작품을 누르고 별을 눌러 보세요. 별을 누르면 여기로 옮겨지고 서가에는 다른 작품이 들어와요.</p>`;
+  if (!items.length) return `<p class="p-empty">아직 ${S.mode === "video" ? "본 작품" : "읽은 책"}이 없어요. 서가에서 작품을 누르고 별을 눌러 보세요. 별을 누르면 여기로 옮겨지고 서가에는 다른 작품이 들어와요.</p>`;
   const avg = items.filter(([, r]) => r.stars).map(([, r]) => r.stars);
-  const head = `<p class="pnote">모두 ${items.length}권${avg.length ? `, 평균 별점 ${(avg.reduce((a, b) => a + b, 0) / avg.length).toFixed(1)}` : ""}. 작품을 열어 감상평을 고치거나 기록을 지울 수 있어요.</p>`;
+  const head = `<p class="pnote">모두 ${items.length}${S.mode === "video" ? "편" : "권"}${avg.length ? `, 평균 별점 ${(avg.reduce((a, b) => a + b, 0) / avg.length).toFixed(1)}` : ""}. 작품을 열어 감상평을 고치거나 기록을 지울 수 있어요.</p>`;
   return head + `<ul class="plist">${items.map(([id, r]) => {
     const w = W[id], d = new Date(r.at);
     const state = r.stars ? `<b class="stars">${starsText(r.stars)}</b>` : "별점 없이 다 읽음";
@@ -1473,12 +1678,14 @@ let toastTimer;
 function toast(t){ const el = $("#toast"); el.textContent = t; el.classList.add("show"); clearTimeout(toastTimer); toastTimer = setTimeout(() => el.classList.remove("show"), 4200); }
 
 /* ── 이벤트 ── */
+document.addEventListener("change", e => { if (e.target.id === "vgenre"){ S.vf.genre = e.target.value; saveState(); renderFilter(); renderBoard(learn(), computeArchive()); } });
 document.addEventListener("click", e => {
+  const nav = $("#topnav"), on = !!e.target.closest("#vmenu") && !nav.classList.contains("open");
+  nav.classList.toggle("open", on); $("#vmenu").setAttribute("aria-expanded", String(on));
   const t = e.target.closest("button, a"); if (!t) return;
   const d = t.dataset;
   if (d.toggle){ toggleBook(d.toggle); return; }
   if (d.mode){ S.mode = d.mode; openId = null; saveState(); renderAll(); window.scrollTo({top: 0}); return; }
-  if (d.otgo){ const el = document.querySelector(`[data-toggle="${CSS.escape(d.otgo)}"]`); if (el){ if (openId !== d.otgo) toggleBook(d.otgo); const n = document.querySelector(`[data-toggle="${CSS.escape(d.otgo)}"]`); if (n) n.scrollIntoView({block: "center"}); } else toast("이 작품은 지금 서가 10위 안에 없어요. 취향 점수로는 아래쪽이에요."); return; }
   if (d.vf){ S.vf[d.vf] = d.v; saveState(); renderFilter(); renderBoard(learn(), computeArchive()); return; }
   if (d.qstar){ quickRate(d.id, +d.qstar); return; }
   if (d.skip){ current = d.skip; commit({stars: 0, review: "", status: "skip"}); return; }
