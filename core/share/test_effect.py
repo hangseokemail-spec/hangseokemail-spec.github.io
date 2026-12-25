@@ -148,12 +148,16 @@ def test_needs_match():
 def test_receipt():
     """석스 콜이 실제로 본 판만 썼다고 적는다"""
     hub, L = setup([story(1, ['AAA'])])
-    x = {'id': 'news:s1', 'about': '회사', 'on': ['AAA'], 'kind': '소식', 'line': '올해 매출 전망을 80억 달러로 낮췄다.', 'why': '볼 점', 'dir': '나쁨', 'sure': '확인', 'day': '2026-12-22', 'seen': '공시', 'part': '성장', 'nums': [], 'roots': 1, 'src': [{'name': 'SEC', 'url': 'https://www.sec.gov/1'}], 'open': True}
-    E.lane.put(L, 'news', [x], NOW)
+    x = {'id': 'news:s1', 'about': '회사', 'on': ['AAA'], 'kind': '소식', 'line': story(1, ['AAA'])['line'], 'why': '볼 점', 'dir': '나쁨', 'sure': '확인', 'day': '2026-12-22', 'seen': '공시', 'part': '성장', 'nums': [], 'roots': 1, 'src': [{'name': 'SEC', 'url': 'https://www.sec.gov/1'}], 'open': True}
+    send = lambda x: (put(f'{L}/share/check.json', {'items': {'s1': {'ok': True, **{k: x[k] for k in ('line', 'sure', 'seen', 'open')}}}}), E.lane.put(L, 'news', [x], NOW))  # noqa: E731
+    send(x)
     go(hub, L, lambda *a: '[]')
     assert E.lane.log(L, 'pb', 'used') == {}                       # AI가 답하지 못했으면 다음에 다시 받는다
     go(hub, L, lambda *a: json.dumps([{'id': '1', 'check': '낮추기', 'lean': '적정 가격', 'settle': '실적', 'why': '이유'}]))
     assert E.lane.log(L, 'pb', 'used') == {'news/news:s1': 1} and E.lane.rows(f'{L}/share/lane/used/pb.jsonl')[0]['did'] == '반영'
+    send({**x, 'line': '올해 매출 전망을 다시 100억 달러로 올렸다.'})      # 판단하는 사이에 온 새 판에는 옛 판단으로 답하지 않는다
+    go(hub, L, lambda *a: '[]')
+    assert E.lane.log(L, 'pb', 'used') == {'news/news:s1': 1} and E.lane.take(L, 'pb', NOW)[0]['rev'] == 2
 
 
 def test_withdraw():

@@ -15827,7 +15827,8 @@
      "checkout": "{tmp}/ledger",
      "paths": [
       "wealth/relstrength",
-      "wealth/stance"
+      "wealth/stance",
+      "share/lane"
      ],
      "message": "보유 종목 상대 강도·협의체 재료 {kst_date} {kst_hm}(서버 stance-check)"
     }
@@ -16949,7 +16950,8 @@
      "checkout": "{tmp}/ledger",
      "paths": [
       "wealth/relstrength",
-      "wealth/stance"
+      "wealth/stance",
+      "share/lane"
      ],
      "message": "보유 종목 상대 강도·협의체 재료 {kst_date} {kst_hm}(서버 stance-check)"
     }

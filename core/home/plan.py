@@ -124,8 +124,10 @@ def load():
 def dev_cfg(cfg, me):
     """이 PC의 설정: devices[me] 위에 기본값. 이름이 없는 PC는 공개 자료 전용·2순위(실수로 비공개를 잡지 않게)."""
     d = dict((cfg.get('devices') or {}).get(me) or {})
+    known = me in (cfg.get('devices') or {})
     d.setdefault('rank', 2)
-    d.setdefault('public_only', me not in (cfg.get('devices') or {}))
+    d.setdefault('public_only', not known)
+    d.setdefault('ac_only', not known)
     return d
 
 

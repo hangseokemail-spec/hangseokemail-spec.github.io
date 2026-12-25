@@ -2,10 +2,10 @@
  "about": "집 PC 일꾼 설정(core/home/README.md). 고치면 1분 안에 집 PC가 따른다(켜져 있을 때).",
  "primary": "home-desktop-knu9eat",
  "second": {
-  "about": "석스님 12/20 05:2x \"다른 pc 1순위, 이거 2순위, 3순위는 기존대로 서버\" — primary가 아닌 PC에 덮어쓰는 값. 가벼운 GPT·제미나이 일감만, 1순위가 안 잡은 것을 wait_s초 뒤에.",
+  "about": "석스님 12/20 05:2x \"다른 pc 1순위, 이거 2순위, 3순위는 기존대로 서버\" — primary가 아닌 PC에 덮어쓰는 값. 가벼운 GPT·제미나이 일감만, 1순위가 안 잡은 것을 wait_s초 뒤에. · 12/25 11:07 석스님 \"서버보다 이 자체 컴과 노트북이 더 좋으니까 켜져 있을때는 그걸 최대한 먼저 활용해\" → 2순위 PC도 서버 작업을 맡음(devices 칸이 공개 전용·자리 수를 정함)",
   "tasks": true,
   "heavy": false,
-  "runner": false,
+  "runner": true,
   "tasks_max": 3,
   "wait_s": 22,
   "deploy": false
@@ -36,5 +36,17 @@
  },
  "deploy": true,
  "deploy_grace_min": 45,
- "deploy_about": "석스님 12/20 07:18 배포 3중 길 — 1 Actions · 2 서버 25분 · 3 집 PC 45분(core/home/deploy.py). 열쇠(secrets.env CLOUDFLARE_*)가 없으면 대기만."
+ "deploy_about": "석스님 12/20 07:18 배포 3중 길 — 1 Actions · 2 서버 25분 · 3 집 PC 45분(core/home/deploy.py). 열쇠(secrets.env CLOUDFLARE_*)가 없으면 대기만.",
+ "devices": {
+  "about": "PC마다 설정(core/home/plan.py dev_cfg). 여기 이름이 없는 PC는 공개 자료 전용(비공개 장부·키 쓰는 작업 안 잡음)·2순위·전원에 꽂혔을 때만. 학교 PC는 보안 프로그램이 파일을 검사하므로 public_only를 늘 참으로 둔다(12/25 석스님 \"학교에 있는 컴도 자체컴\").",
+  "home-desktop-knu9eat": {
+   "kind": "집 PC",
+   "rank": 1,
+   "public_only": false,
+   "slots": 4,
+   "ac_only": false,
+   "why": "CPU 12·메모리 32GB, 석스님 비밀값 파일 있음"
+  }
+ },
+ "runner_slots_about": "동시에 도는 서버 작업 수 — devices.<기기>.slots, 없으면 CPU 4개마다 하나(1~4). 낮은 우선순위(BELOW_NORMAL)로 돌아 석스님이 쓰시는 동안 느려지지 않음"
 }

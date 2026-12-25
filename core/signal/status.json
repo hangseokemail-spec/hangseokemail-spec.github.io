@@ -1,56 +1,7 @@
 {
  "about": "신호줄 감시(서버 signal-watch) 편지 상태 — core/signal/README.md",
- "updated": "2026-12-25T11:07:40+09:00",
+ "updated": "2026-12-25T11:23:47+09:00",
  "letters": {
-  "core/signal/a-takeover/inbox/20261224-1421-game-비트팡팡-무대와-음표.md": {
-   "app": "a-takeover",
-   "status": "no-route",
-   "at": "2026-12-24T20:05:12+09:00"
-  },
-  "core/signal/a-takeover/inbox/20261224-1422-game-일곱-게임-독립-검토.md": {
-   "app": "a-takeover",
-   "status": "no-route",
-   "at": "2026-12-24T20:05:12+09:00"
-  },
-  "core/signal/a-takeover/inbox/20261224-1423-game-여섯-게임-보는맛-2차.md": {
-   "app": "a-takeover",
-   "status": "no-route",
-   "at": "2026-12-24T20:05:12+09:00"
-  },
-  "core/signal/hq/inbox/20261224-2005-nova-디자인검수-넘김규칙.md": {
-   "app": "hq",
-   "status": "fired",
-   "at": "2026-12-24T20:05:12+09:00",
-   "url": "https://claude.ai/code/cse_01VsSCNte7R1swfjoGQuugVf"
-  },
-  "core/signal/design/inbox/20261224-2030-nova-서아신문-디자인협의-통로.md": {
-   "app": "design",
-   "status": "no-route",
-   "at": "2026-12-24T20:23:48+09:00"
-  },
-  "core/signal/a-takeover/inbox/20261224-2140-hq-서버디스크-사본공유.md": {
-   "app": "a-takeover",
-   "status": "no-route",
-   "at": "2026-12-24T21:49:51+09:00"
-  },
-  "core/b/inbox/20261224-2115-game-팔도유람-업그레이드.md": {
-   "app": "b",
-   "status": "fired",
-   "at": "2026-12-24T21:49:51+09:00",
-   "note": "Actions 예비 신호선이 먼저 깨움"
-  },
-  "core/b/inbox/20261224-2116-game-비트팡팡-무대와-음표.md": {
-   "app": "b",
-   "status": "fired",
-   "at": "2026-12-24T21:49:51+09:00",
-   "note": "Actions 예비 신호선이 먼저 깨움"
-  },
-  "core/b/inbox/20261224-2117-game-일곱-게임-독립-검토.md": {
-   "app": "b",
-   "status": "fired",
-   "at": "2026-12-24T21:49:51+09:00",
-   "note": "Actions 예비 신호선이 먼저 깨움"
-  },
   "core/b/inbox/20261224-2118-game-여섯-게임-보는맛-2차.md": {
    "app": "b",
    "status": "fired",
@@ -367,27 +318,6 @@
    "at": "2026-12-25T11:07:40+09:00",
    "url": "https://claude.ai/code/cse_01AmPJk8EZwaNR1417LstQm6"
   },
-  "core/b/inbox/20261225-1100-금융-저울-소식-확인-2.md": {
-   "app": "b",
-   "status": "deferred",
-   "at": "2026-12-25T11:07:40+09:00",
-   "not_before": "2026-12-25T11:08:40+09:00",
-   "note": "1분 간격"
-  },
-  "core/b/inbox/20261225-1100-금융-저울-소식-확인-3.md": {
-   "app": "b",
-   "status": "deferred",
-   "at": "2026-12-25T11:07:40+09:00",
-   "not_before": "2026-12-25T11:08:40+09:00",
-   "note": "1분 간격"
-  },
-  "core/b/inbox/20261225-1100-금융-저울-소식-확인-4.md": {
-   "app": "b",
-   "status": "deferred",
-   "at": "2026-12-25T11:07:40+09:00",
-   "not_before": "2026-12-25T11:08:40+09:00",
-   "note": "1분 간격"
-  },
   "core/b/inbox/20261225-1105-노선도-구루-주식분할.md": {
    "app": "b",
    "status": "deferred",
@@ -402,82 +332,148 @@
    "not_before": "2026-12-25T11:08:40+09:00",
    "note": "1분 간격"
   },
+  "core/b/inbox/20261225-1100-금융-저울-소식-확인-2.md": {
+   "app": "b",
+   "status": "fired",
+   "at": "2026-12-25T11:21:32+09:00",
+   "url": "https://claude.ai/code/cse_01AmPJk8h1vH1RJjN4riVFLx"
+  },
   "core/b/inbox/20261225-1105-노선도-미래-빈분야-원천.md": {
    "app": "b",
-   "status": "deferred",
-   "at": "2026-12-25T11:07:40+09:00",
-   "not_before": "2026-12-25T11:08:40+09:00",
-   "note": "1분 간격"
+   "status": "fired",
+   "at": "2026-12-25T11:21:32+09:00",
+   "note": "Actions 예비 신호선이 먼저 깨움"
   },
   "core/b/inbox/20261225-1105-노선도-예비시세-달마다-시험.md": {
    "app": "b",
-   "status": "deferred",
-   "at": "2026-12-25T11:07:40+09:00",
-   "not_before": "2026-12-25T11:08:40+09:00",
-   "note": "1분 간격"
+   "status": "fired",
+   "at": "2026-12-25T11:21:32+09:00",
+   "note": "Actions 예비 신호선이 먼저 깨움"
   },
   "core/b/inbox/20261225-1105-노선도-차트-매도쏠림과-단계경계.md": {
    "app": "b",
+   "status": "fired",
+   "at": "2026-12-25T11:21:32+09:00",
+   "note": "Actions 예비 신호선이 먼저 깨움"
+  },
+  "core/b/inbox/20261225-1110-금융-돈버는-회사-2.md": {
+   "app": "b",
+   "status": "fired",
+   "at": "2026-12-25T11:21:32+09:00",
+   "note": "Actions 예비 신호선이 먼저 깨움"
+  },
+  "core/b/inbox/20261225-1110-금융-돈버는-회사-3.md": {
+   "app": "b",
+   "status": "fired",
+   "at": "2026-12-25T11:21:32+09:00",
+   "note": "Actions 예비 신호선이 먼저 깨움"
+  },
+  "core/b/inbox/20261225-1110-금융-큰소식-확인-되돌려보기.md": {
+   "app": "b",
+   "status": "fired",
+   "at": "2026-12-25T11:21:32+09:00",
+   "note": "Actions 예비 신호선이 먼저 깨움"
+  },
+  "core/signal/design/inbox/20261225-1115-a-takeover-구구탑-3D-그림-컨펌-부탁.md": {
+   "app": "design",
+   "status": "no-route",
+   "at": "2026-12-25T11:21:32+09:00"
+  },
+  "core/signal/finance/inbox/20261225-1110-hq-B결과-정상검사-가벼운작업.md": {
+   "app": "finance",
+   "status": "no-route",
+   "at": "2026-12-25T11:21:32+09:00"
+  },
+  "core/signal/game/inbox/20261225-1112-a-takeover-구구탑-3D-그림-다시-만듦.md": {
+   "app": "game",
+   "status": "no-route",
+   "at": "2026-12-25T11:21:32+09:00"
+  },
+  "core/signal/game/inbox/20261225-1115-a-takeover-구구탑-3D-그림-방향-바뀜.md": {
+   "app": "game",
+   "status": "no-route",
+   "at": "2026-12-25T11:21:32+09:00"
+  },
+  "core/signal/hq/inbox/20261225-1113-아침점검.md": {
+   "app": "hq",
+   "status": "fired",
+   "at": "2026-12-25T11:21:32+09:00",
+   "url": "https://claude.ai/code/cse_01VsSCNtZ63hZuZNXZiDcQBv"
+  },
+  "core/signal/hq/inbox/20261225-1115-a-takeover-구구탑-3D-디자인팀-컨펌-급함.md": {
+   "app": "hq",
    "status": "deferred",
-   "at": "2026-12-25T11:07:40+09:00",
-   "not_before": "2026-12-25T11:08:40+09:00",
-   "note": "1분 간격"
+   "at": "2026-12-25T11:21:32+09:00",
+   "not_before": "2026-12-25T11:26:32+09:00",
+   "note": "5분 간격"
+  },
+  "core/signal/hq/inbox/20261225-1115-b-결과.md": {
+   "app": "hq",
+   "status": "deferred",
+   "at": "2026-12-25T11:21:32+09:00",
+   "not_before": "2026-12-25T11:26:32+09:00",
+   "note": "5분 간격"
+  },
+  "core/b/inbox/20261225-1100-금융-저울-소식-확인-3.md": {
+   "app": "b",
+   "status": "deferred",
+   "at": "2026-12-25T11:23:47+09:00",
+   "not_before": "2026-12-25T11:24:32+09:00",
+   "note": "수신기 3분 간격"
+  },
+  "core/b/inbox/20261225-1100-금융-저울-소식-확인-4.md": {
+   "app": "b",
+   "status": "deferred",
+   "at": "2026-12-25T11:23:47+09:00",
+   "not_before": "2026-12-25T11:24:32+09:00",
+   "note": "수신기 3분 간격"
   },
   "core/b/inbox/20261225-1110-금융-돈버는-회사-1.md": {
    "app": "b",
    "status": "deferred",
-   "at": "2026-12-25T11:07:40+09:00",
-   "not_before": "2026-12-25T11:08:40+09:00",
-   "note": "1분 간격"
-  },
-  "core/b/inbox/20261225-1110-금융-돈버는-회사-2.md": {
-   "app": "b",
-   "status": "deferred",
-   "at": "2026-12-25T11:07:40+09:00",
-   "not_before": "2026-12-25T11:08:40+09:00",
-   "note": "1분 간격"
-  },
-  "core/b/inbox/20261225-1110-금융-돈버는-회사-3.md": {
-   "app": "b",
-   "status": "deferred",
-   "at": "2026-12-25T11:07:40+09:00",
-   "not_before": "2026-12-25T11:08:40+09:00",
-   "note": "1분 간격"
-  },
-  "core/b/inbox/20261225-1110-금융-큰소식-확인-되돌려보기.md": {
-   "app": "b",
-   "status": "deferred",
-   "at": "2026-12-25T11:07:40+09:00",
-   "not_before": "2026-12-25T11:08:40+09:00",
-   "note": "1분 간격"
+   "at": "2026-12-25T11:23:47+09:00",
+   "not_before": "2026-12-25T11:24:32+09:00",
+   "note": "수신기 3분 간격"
   },
   "core/b/inbox/20261225-1112-금융-저울-리츠-계산법.md": {
    "app": "b",
    "status": "deferred",
-   "at": "2026-12-25T11:07:40+09:00",
-   "not_before": "2026-12-25T11:08:40+09:00",
-   "note": "1분 간격"
+   "at": "2026-12-25T11:23:47+09:00",
+   "not_before": "2026-12-25T11:24:32+09:00",
+   "note": "수신기 3분 간격"
   },
   "core/b/inbox/20261225-1112-금융-저울-보험-계산법.md": {
    "app": "b",
    "status": "deferred",
-   "at": "2026-12-25T11:07:40+09:00",
-   "not_before": "2026-12-25T11:08:40+09:00",
-   "note": "1분 간격"
+   "at": "2026-12-25T11:23:47+09:00",
+   "not_before": "2026-12-25T11:24:32+09:00",
+   "note": "수신기 3분 간격"
   },
   "core/b/inbox/20261225-1112-금융-저울-자료-구멍.md": {
    "app": "b",
    "status": "deferred",
-   "at": "2026-12-25T11:07:40+09:00",
-   "not_before": "2026-12-25T11:08:40+09:00",
-   "note": "1분 간격"
+   "at": "2026-12-25T11:23:47+09:00",
+   "not_before": "2026-12-25T11:24:32+09:00",
+   "note": "수신기 3분 간격"
   },
   "core/b/inbox/20261225-1103-계좌별-추천-다른-AI-의견-받기-20261227.md": {
    "app": "b",
    "status": "deferred",
-   "at": "2026-12-25T11:07:40+09:00",
-   "not_before": "2026-12-25T11:08:40+09:00",
-   "note": "1분 간격"
+   "at": "2026-12-25T11:23:47+09:00",
+   "not_before": "2026-12-25T11:24:32+09:00",
+   "note": "수신기 3분 간격"
+  },
+  "core/signal/a-takeover/inbox/20261225-1121-design-구구탑-3D-물음-셋-답.md": {
+   "app": "a-takeover",
+   "status": "no-route",
+   "at": "2026-12-25T11:23:47+09:00"
+  },
+  "core/b/inbox/20261225-1122-wealth-협의체확인-2026-12-25-37e0e5.md": {
+   "app": "b",
+   "status": "deferred",
+   "at": "2026-12-25T11:23:47+09:00",
+   "not_before": "2026-12-25T11:24:32+09:00",
+   "note": "수신기 3분 간격"
   }
  }
 }

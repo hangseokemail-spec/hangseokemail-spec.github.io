@@ -342,3 +342,6 @@
 {"rel": "core/b/inbox/20261225-1110-금융-돈버는-회사-2.md", "at": "2026-12-25T11:15:57+09:00", "app": "b", "status": "fired", "http": 200}
 {"rel": "core/b/inbox/20261225-1110-금융-돈버는-회사-3.md", "at": "2026-12-25T11:15:57+09:00", "app": "b", "status": "fired", "http": 200}
 {"rel": "core/b/inbox/20261225-1110-금융-큰소식-확인-되돌려보기.md", "at": "2026-12-25T11:15:57+09:00", "app": "b", "status": "fired", "http": 200}
+{"rel": "core/signal/hq/inbox/20261225-1113-아침점검.md", "at": "2026-12-25T11:21:24+09:00", "app": "hq", "status": "fired", "http": 200}
+{"rel": "core/signal/hq/inbox/20261225-1115-a-takeover-구구탑-3D-디자인팀-컨펌-급함.md", "at": "2026-12-25T11:21:24+09:00", "app": "hq", "status": "fired", "http": 200}
+{"rel": "core/signal/hq/inbox/20261225-1115-b-결과.md", "at": "2026-12-25T11:21:24+09:00", "app": "hq", "status": "fired", "http": 200}
