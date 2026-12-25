@@ -8,13 +8,63 @@ import lane as N
 NOW = '2026-12-25T11:00:00+09:00'
 X = {'id': 'r:1', 'about': '회사', 'on': ['AAA'], 'kind': '리포트', 'line': '2027년 매출이 20% 늘어 120억 달러가 된다고 봤다.', 'why': '성장 추정과 견줄 것', 'dir': '좋음', 'sure': '의견', 'day': '2026-12-24', 'seen': '리포트 원문', 'part': '성장',
      'nums': [{'what': '매출', 'v': 120, 'u': '억 달러', 'period': 'FY2027'}], 'roots': 1, 'src': [{'name': '가 증권', 'ref': 'reports/cards/x.json'}]}
-NEWS = {**X, 'id': 'n:1', 'kind': '소식', 'sure': '확인', 'seen': '공시', 'open': True}
+NEWS = {**X, 'id': 'n:1', 'kind': '소식', 'sure': '확인', 'seen': '공시', 'open': True, 'src': [{'name': 'SEC', 'url': 'https://www.sec.gov/Archives/1'}]}
 
 
 def ledger():
     d = tempfile.mkdtemp()
     os.makedirs(f'{d}/wealth')
     return d
+
+
+def put(L, frm, new, now=NOW, *a):
+    """news.py 소식은 원문과 맞춘 기록이 먼저 있어야 한다"""
+    if frm == 'news':
+        N.write(f'{L}/share/check.json', {'rules': N.CHECK, 'items': {x['id']: {'ok': True, **{k: x.get(k) for k in N.SAME}} for x in new if not x.get('off')}})
+    return N.put(L, frm, new, now, *a)
+
+
+def test_senders():
+    """등록된 이름만, 확인된 소식은 원문과 맞춘 기록이 있을 때만"""
+    L = ledger()
+    put(L, 'news', [NEWS])
+    for f, x in (('../../leak', X), ('아무개', X), ('news', {**NEWS, 'line': '맞춰 보지 않은 다른 문장을 보낸다.'}), ('news', {**NEWS, 'id': 'n:9'}), ('reports', NEWS), ('news', {**NEWS, 'dir': '나쁨'}), ('news', {**NEWS, 'on': ['BBB']}), ('reports', {**X, 'kind': '변화', 'about': '업종', 'open': True}), ('news', {**NEWS, 'seen': '리포트 원문'})):
+        try:
+            N.put(L, f, [x], NOW)
+        except ValueError:
+            continue
+        raise AssertionError((f, x))
+    assert N.put(L, 'news', [{**NEWS, 'id': 'n:2', 'sure': '보도', 'open': False}], NOW) == (1, 0)
+
+
+def test_stale():
+    """보낸 뒤 취소됐거나 새 판이 온 소식은 거두기 전이라도 받지 않는다"""
+    L = ledger()
+    put(L, 'news', [NEWS])
+    for s, n in (({'rev': None}, 1), ({'rev': 2}, 0), ({'rev': None, 'cancel': True}, 0)):
+        N.write(f'{L}/share/news.json', {'stories': [{'id': 'n:1', **s}]})
+        assert len(N.take(L, 'fund', NOW)) == n, s
+
+
+def test_together():
+    """여러 작업이 함께 보내도 하나도 잃지 않는다. 윈도에서 쓰는 잠금도 흉내 내 같은 길로 확인한다"""
+    import subprocess
+    import sys
+    import types
+    L = ledger()
+    one = "import sys, test_lane as T; [T.N.put(sys.argv[1], 'reports', [{**T.X, 'id': f'r:{sys.argv[2]}-{i}'}], T.NOW) for i in range(5)]"
+    ps = [subprocess.Popen([sys.executable, '-c', one, L, str(k)], cwd=N.HERE, stdout=subprocess.DEVNULL) for k in range(4)]
+    assert all(p.wait() == 0 for p in ps) and len(N.items(L)) == 20
+    log, real = [], N.fcntl
+    sys.modules['msvcrt'] = types.SimpleNamespace(LK_NBLCK=1, LK_UNLCK=0, locking=lambda f, how, n: log.append(how))
+    N.fcntl = None
+    try:
+        with N.lock(L):
+            assert log == [1]
+        assert log == [1, 0]
+    finally:
+        N.fcntl = real
+        del sys.modules['msvcrt']
 
 
 def test_shape():
@@ -49,22 +99,22 @@ def test_market_fields():
 def test_take():
     L = ledger()
     N.put(L, 'reports', [X, {**X, 'id': 'r:m', 'about': '시장', 'on': [], 'part': '시장'}], NOW)
-    N.put(L, 'news', [NEWS], NOW)
+    put(L, 'news', [NEWS], NOW)
     assert [x['id'] for x in N.take(L, 'top100', NOW)] == ['r:1'] and [x['id'] for x in N.take(L, 'regime', NOW)] == ['r:m'] and [x['id'] for x in N.take(L, 'fund', NOW)] == ['n:1']
     assert N.take(L, 'fund', NOW, on=['BBB']) == [] and len(N.take(L, 'fund', NOW)) == 1      # 받기만 하고 답하지 않으면 다시 온다
     N.use(L, 'fund', 'n:1', 1, '반영', '추정', '매출 추정을 고침', NOW)
     assert N.take(L, 'fund', NOW) == [] and len(N.take(L, 'fund', NOW, every=True)) == 1
-    N.put(L, 'news', [{**NEWS, 'line': '회사가 숫자를 80억 달러로 고쳐 다시 알렸다.'}], NOW)
+    put(L, 'news', [{**NEWS, 'line': '회사가 숫자를 80억 달러로 고쳐 다시 알렸다.'}], NOW)
     assert len(N.take(L, 'fund', NOW)) == 1               # 고쳐지면 다시 온다
-    N.put(L, 'news', [{'id': 'n:1', 'off': True}], NOW)
+    put(L, 'news', [{'id': 'n:1', 'off': True}], NOW)
     assert N.take(L, 'fund', NOW)[0]['off'] and N.take(L, 'pb', NOW) == []                      # 받은 앱에만 거둔 것을 알린다
 
 
 def test_use_needs_why():
     L = ledger()
-    N.put(L, 'news', [NEWS], NOW)
+    put(L, 'news', [NEWS], NOW)
     N.take(L, 'fund', NOW)
-    for a in (('fund', 'n:1', 1, '반영', '', '이유'), ('fund', 'n:1', 1, '참고', '', ''), ('regime', 'n:1', 1, '참고', '', '이유'), ('fund', '없음', 1, '참고', '', '이유'), ('fund', 'n:1', 2, '참고', '', '이유')):
+    for a in (('fund', 'n:1', 1, '반영', '', '이유'), ('fund', 'n:1', 1, '참고', '', ''), ('regime', 'n:1', 1, '참고', '', '이유'), ('fund', '없음', 1, '참고', '', '이유'), ('fund', 'n:1', 2, '참고', '', '이유'), ('pb', 'n:1', None, '참고', '', '받지 않음')):
         try:
             N.use(L, *a, NOW)
         except ValueError:
@@ -75,37 +125,42 @@ def test_use_needs_why():
 def test_versions():
     """받은 판에만 답한다. 거둔 것은 기한이 지났거나 받을 앱에서 빠져도 받았던 앱에 닿는다"""
     L = ledger()
-    N.put(L, 'news', [{**NEWS, 'until': '2026-12-26'}], NOW)
+    put(L, 'news', [{**NEWS, 'until': '2026-12-26'}], NOW)
     N.take(L, 'fund', NOW)
-    N.put(L, 'news', [{**NEWS, 'why': '새 판', 'until': '2026-12-26'}], NOW)
+    put(L, 'news', [{**NEWS, 'why': '새 판', 'until': '2026-12-26'}], NOW)
     N.use(L, 'fund', 'n:1', 1, '참고', None, '첫 판만 봄', NOW)
     assert N.take(L, 'fund', NOW)[0]['rev'] == 2
-    N.put(L, 'news', [{'id': 'n:1', 'off': True}], '2026-12-28T09:00:00+09:00')
+    put(L, 'news', [{'id': 'n:1', 'off': True}], '2026-12-28T09:00:00+09:00')
     assert N.take(L, 'fund', '2026-12-28T09:00:00+09:00', on=['ZZZ'])[0]['off']
     L = ledger()
-    N.put(L, 'news', [NEWS], NOW)
+    put(L, 'news', [NEWS], NOW)
     N.take(L, 'fund', NOW)
-    N.put(L, 'news', [{**NEWS, 'to': ['pb']}], NOW)
+    put(L, 'news', [{**NEWS, 'to': ['pb']}], NOW)
     assert N.take(L, 'fund', NOW)[0]['off'] and not N.take(L, 'pb', NOW)[0].get('off')
     late = '2027-03-10T09:00:00+09:00'                        # 오래돼 지워진 뒤 같은 이름이 다시 와도 판 번호가 이어진다
-    N.put(L, 'news', [], late)
+    put(L, 'news', [], late)
     assert not N.items(L)
-    N.put(L, 'news', [NEWS], late)
+    put(L, 'news', [NEWS], late)
     assert N.items(L)[0]['rev'] == 3
 
 
 def test_table():
     L = ledger()
-    N.put(L, 'news', [NEWS], NOW)
+    put(L, 'news', [NEWS], NOW)
     row = lambda now=NOW: next(r for r in N.table(L, '/nowhere', now)['apps'] if r['app'] == 'fund')  # noqa: E731
     assert '한 번도 받지 않음' in row()['gap']
     N.take(L, 'fund', NOW)
     assert row()['took'] == 1 and any('답하지 않은' in g for g in row('2026-12-29T09:00:00+09:00')['gap'])
     N.use(L, 'fund', 'n:1', 1, '반영', '추정', '이유', NOW)
+    N.use(L, 'fund', 'n:1', 1, '반영', '추정', '이유', NOW)
+    assert len(N.rows(N.home(L, 'used', 'fund.jsonl'))) == 1        # 같은 답은 한 번만
     assert (row()['used'], row()['put']) == (1, 1) and not any('답하지' in g for g in row('2026-12-29T09:00:00+09:00')['gap'])
+    put(L, 'news', [{**NEWS, 'why': '새 판'}], NOW)
+    assert (row()['used'], row()['put']) == (0, 0)                  # 앞 판을 반영한 것은 새 판의 반영이 아니다
 
 
-for k, f in list(globals().items()):
-    if k.startswith('test_'):
-        f()
-        print('통과', k)
+if __name__ == '__main__':
+    for k, f in list(globals().items()):
+        if k.startswith('test_'):
+            f()
+            print('통과', k)

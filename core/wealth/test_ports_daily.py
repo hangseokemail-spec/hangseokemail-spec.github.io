@@ -47,6 +47,7 @@ ok(D.verdict_errors(verdict('2026-12-24'), '2026-12-24') == [], '멀쩡한 판�
 ok(D.verdict_errors(verdict('2026-12-23'), '2026-12-24'), '앞날 종가로 쓴 판단은 막음')
 for what, edit in (('빠진 포트', lambda v: v['ports'].pop()), ('없는 결정', lambda v: v['ports'][0].update(stance='교체')), ('근거 자료 없음', lambda v: v['ports'][0].update(src=[])),
                    ('계좌 이야기', lambda v: v['ports'][0].update(new='내 포트에서는 이미 줄였다.')), ('빈 이유', lambda v: v['ports'][0].update(why='')),
+                   ('by에 적은 계좌 이야기', lambda v: v.update(by='석스님 계좌')), ('seats의 딴 칸', lambda v: v['seats'].update(memo='메모')), ('돌려 쓴 보유 이야기', lambda v: v['ports'][0].update(new='개인 비중이 커서 이미 들고 있다.')),
                    ('대세 반영 여부 없음', lambda v: v.pop('stance_used')),
                    ('덜 채운 반대 의견', lambda v: v['ports'][0].update(split=[{'who': '아스트라'}]))):
     v = verdict('2026-12-24')
@@ -66,7 +67,7 @@ _L = tempfile.mkdtemp()
 S8 = '2026-12-28'
 v = verdict(S8)
 ok(D.verdict_errors(v, S8, _L), '답 파일이 없는데 참석으로 적으면 막음')
-_out = lambda st, at_='2026-12-28T22:00+09:00': D.B.write(os.path.join(_L, 'wealth/council-out', f'daily-{S8}-gpt.gpt.json'), {'at': at_, 'data': {'ports': [{'port': k, 'stance': st} for k in D.PC.PORTS]}})
+_out = lambda st, at_='2026-12-28T22:00+09:00', id_=f'daily-{S8}-gpt': D.B.write(os.path.join(_L, 'wealth/council-out', f'daily-{S8}-gpt.gpt.json'), {'id': id_, 'at': at_, 'data': {'ports': [{'port': k, 'stance': st} for k in D.PC.PORTS]}})
 _out('유지')
 ok(D.verdict_errors(v, S8, _L) == [], '답이 같으면 통과')
 _out('토요 안건')
@@ -75,6 +76,15 @@ v['seats'] = {'gpt': '미도착'}
 ok(D.verdict_errors(v, S8, _L), '와 있는 답을 미도착으로 적으면 막음')
 _out('토요 안건', '2026-12-28T23:00+09:00')
 ok(D.verdict_errors(v, S8, _L) == [], '판단 뒤에 온 답은 미도착이 맞음')
+_out('토요 안건', '2026-12-28T22:27+09:00')
+ok(D.verdict_errors(v, S8, _L) == [], '글을 쓰는 동안 온 답은 미도착이 맞음')
+v['heard_at'] = '2026-12-28T22:28+09:00'
+ok(D.verdict_errors(v, S8, _L), '확인을 끝내기 전에 온 답은 읽어야 함')
+v.pop('heard_at'), v.update(seats={'gpt': '참석'})
+_out('유지', id_='daily-2026-12-24-gpt')
+ok(D.verdict_errors(v, S8, _L), '어제 번호의 답은 세지 않음')
+v['seats'] = {'gpt': '미도착'}
+ok(not D.PT.private('원가 상승을 막아내고 있다') and D.PT.private('제 연금에 담았습니다') and not any(w in 'https://ir.netflix.com/' for w in D.UNPROVEN), '보유 이야기만 걸림')
 v['first']['공격'] = '토요 안건'
 ok(D.verdict_errors(v, S8, _L), '처음 답과 달라졌는데 이유가 없음')
 v['turned'] = {'공격': '아스트라가 짚은 추정치를 확인하고 유지로 바꿨다.'}
@@ -139,7 +149,12 @@ os.remove(D.pub_path(hub))
 D.tick(L, hub, t)
 ok(len(asked) == 1 and len(D.B.read_jsonl(os.path.join(L, 'wealth/ports/council/2026-W52/queue.jsonl'))) == 2, '다시 실어도 회의·안건은 그대로')
 D.B.write(os.path.join(L, 'wealth/ports/council/2026-W52-adhoc-12250740/ask.json'), {'at': '2026-12-25T07:40+09:00', 'adhoc': '공격 아침 판단'})
-ok(D.adhoc_open(L, '공격', at('2026-12-27T07:00')) and not D.adhoc_open(L, '공격', at('2026-12-29T07:00')) and not D.adhoc_open(L, '노후', t), '사흘 안에는 같은 포트 회의를 다시 열지 않음')
+ok(D.recent_adhoc(L, '공격', at('2026-12-27T07:00')) and not D.recent_adhoc(L, '공격', at('2026-12-29T07:00')) and not D.recent_adhoc(L, '노후', t), '사흘 안에 연 같은 포트 회의를 앎')
+_r = {'port': '공격', 'stance': '급한 회의', 'new': '새 사고', 'why': '이유'}
+for _f, _n in (({}, 1), ({'fresh': '앞 회의 뒤에 나온 새 사고'}, 2)):
+    os.remove(os.path.join(L, 'wealth/ports/daily', S, 'done.json')) if os.path.exists(os.path.join(L, 'wealth/ports/daily', S, 'done.json')) else None
+    D.hand_on(L, hub, S, [{**_r, **_f}], t)
+    ok(len(asked) == _n, '같은 이유면 안 열고 새 사건이면 엶')
 os.remove(os.path.join(L, 'wealth/ports/daily', S, 'done.json')), os.remove(os.path.join(L, 'wealth/ports/council/2026-W52/queue.jsonl'))
 ok(D.tick(L, hub, t) == 'done' and len(D.B.read_jsonl(os.path.join(L, 'wealth/ports/council/2026-W52/queue.jsonl'))) == 2, '화면에만 오른 날은 다음 회차가 안건을 메움')
 v2 = copy.deepcopy(v)

@@ -26,7 +26,7 @@ def ans(i=1, **k):
 def again(u, yes=True):
     """마지막 확인을 하는 AI 흉내. 시험 문제는 모두 맞힌다"""
     out = []
-    for i, body in re.findall(r'\[(\w+)\] 문장: .*?\n원문: (.*?)(?=\n\n\[|\Z)', u, re.S):
+    for i, body in re.findall(r'\[([\w~]+)\] 문장: .*?\n원문: (.*?)(?=\n\n\[|\Z)', u, re.S):
         good = C.EXAM[int(i[1:])][4] if i[0] == 'e' else yes
         out.append({'id': i, 'quotes': [body[:300]], **{k: good for k in C.SAME}})
     return json.dumps(out)
@@ -114,6 +114,7 @@ def test_not_party():
     assert C.party(w, ['AAA'], n, d('NEW YORK, Dec. 24, 2026 (GLOBE NEWSWIRE) -- Alpha Corp today announced a deal.')) == '회사 발표'
     assert C.party(w, ['AAA'], n, d('NEW YORK (GLOBE NEWSWIRE) -- Smith Law Firm reminds investors in Alpha Corp of a class action.')) is None
     assert C.party(w, ['AAA'], n, d('NEW YORK (GLOBE NEWSWIRE) -- Beta Inc today announced a deal with a rival.')) is None
+    assert C.party('https://www.prnewswire.com/1', ['AAA'], n, d('PR Newswire - News provided by Alpha. WILMINGTON, Del., Dec. 22, 2026 /PRNewswire/ -- Alpha (NYSE: AAA) today announced')) == '회사 발표'
     m = 'https://www.moodys.com/1'
     assert C.party(m, ['AAA'], n, d('We expect the sector to grow.'), '에이사 매출이 는다.') is None and C.party(m, ['AAA'], n, d("Moody's downgrades Alpha rating to Baa1"), '에이사 신용등급을 낮췄다.') == '당사자 발표'
     o = 'https://openai.com/1'
@@ -132,15 +133,39 @@ def test_denied():
 
 def test_second_look():
     L, st, *_ = go([story()], [ans()], yes=False)
-    assert 'ok' not in st['items']['s1'] and not lane.items(L)
+    assert 'ok' not in st['items']['s1'] and not lane.items(L) and '마지막 확인' in st['items']['s1']['say']
+
+
+def test_both_pages():
+    """기사 둘로 확인할 때는 둘 다 문장을 받쳐야 하고, 같은 매체의 다른 나라 주소는 하나다. 마지막 확인의 고장은 시도로 세지 않는다"""
+    other = 'The company lifted its forecast for 2027 sales to $12 billion, up from $10 billion, executives told us in an interview. ' + 'Different words fill this second page entirely. ' * 12
+    a = ans(docs=[{'no': i, 'by': '직접 취재', 'origin': None} for i in (1, 2)])
+
+    def one(b, again_=again):
+        L, *_ = go([], [])
+        p = {'https://www.reuters.com/1': BODY, b: other}
+        json.dump({'stories': [story(items=[], src=[{'name': 'x', 'url': u} for u in p])]}, open(f'{L}/share/news.json', 'w'))
+        return C.run(L, NOW, lambda step, s, u: again_(u) if s == C.AGAIN else json.dumps([a]), lambda u, ua: (u, p[u]), [], NAMES, 'ua')[0]['items']['s1']
+    assert one('https://www.cnbc.com/1')['sure'] == '확인' and one('https://www.reuters.co.uk/1')['sure'] == '보도'
+    half = lambda u: json.dumps([x for x in json.loads(again(u)) if x['id'] != 's1~1'])  # noqa: E731
+    assert 'ok' not in one('https://www.cnbc.com/1', half)
+
+    def down(u):
+        if '[e0]' in u:
+            return again(u)
+        raise OSError
+    assert one('https://www.cnbc.com/1', down)['tries'] == 0
 
 
 def test_passed():
     """옮긴 구절이 원문에 있고, 숫자가 그 안에 있고, 다섯 가지가 모두 맞아야 통과한다"""
     a = {'quotes': [BODY[:95]], **{k: True for k in C.SAME}}
-    assert C.passed(a, LINE, BODY)
+    assert not C.passed(a, LINE, BODY)
     for x in ({**a, 'quotes': []}, {**a, 'quotes': ['Alpha Corp said it doubled the outlook to $12 billion from $10 billion.']}, {**a, 'quotes': ['More text about the company and its products']}, {**a, 'when': False}, {**a, 'sure': None}, {**a, 'quotes': 'x'}):
-        assert not C.passed(x, LINE, BODY), x
+        assert C.passed(x, LINE, BODY), x
+    down = 'Alpha Corp sales fell and the change was -12% in the year.'
+    for x in ({**a, 'quotes': [down.replace('-12', '+12')]},):
+        assert C.passed(x, '에이사 매출 변화가 +12%였다.', down), x
 
 
 def test_exam():
@@ -160,6 +185,11 @@ def test_same_house():
     assert not C.origin({'name': '악시오스', 'url': 'https://www.axios.com/1', 'text': 'x'}, {'by': '직접 취재'})[1]      # 받아 보지 않은 화면
     n = {'AAA': ('에이사', 'Alpha Corp'), 'URI': ('유나이티드 렌털스', 'United Rentals, Inc.')}
     assert C.party('https://www.globenewswire.com/1', ['AAA'], n, {'text': '(GLOBE NEWSWIRE) -- Tiny Partners Inc. announced a deal with Alpha Corp'}) is None
+    n['AAA'] = ('에이사', 'Alpha Corp')
+    pr = lambda u, t: C.party(u, ['AAA'], n, {'text': f'NEW YORK--(BUSINESS WIRE)--{t}'})  # noqa: E731
+    w = 'https://www.businesswire.com/1'
+    assert all(pr(w, t) for t in ('Alpha Corp today announced', 'Alpha (NYSE: AAA) today', 'The Alpha Corporation said', 'Alpha, a maker of chips, said', 'Alpha Announces Results'))
+    assert not pr('https://evilbusinesswire.com/1', 'Alpha Corp today announced') and not any(pr(w, t) for t in ('Former Alpha Holders today announced', 'Alpha Partners today announced', 'Shareholders of Alpha said'))
     assert C.party('https://ir.united.com/1', ['URI'], n) is None and C.party('https://ir.unitedrentals.com/1', ['URI'], n) == '회사 발표'
     assert C.party('https://www.sec.gov/comments/a.htm', ['AAA'], n) is None
 
@@ -226,11 +256,43 @@ def test_url():
     assert C.fine('https://www.sec.gov/a')
 
 
+def test_bad_news_stays():
+    """확인된 악재는 새 글이 붙어 판이 올라도 다시 맞출 때까지 앞 판으로 남는다. 부인·취소면 사라지고, 좋은 소식이나 보도는 남지 않는다"""
+    see = lambda L, st, s: (C.apply({'stories': [s]}, st)['stories'][0], next((x for x in lane.items(L) if not x.get('off')), None))  # noqa: E731
+    for d, stay in (('나쁨', True), ('좋음', False)):
+        L, *_ = go([story()], [ans(dir=d)])
+        for n, a in ((story(rev=2), [ans(2)]), (story(rev=2, checked=False), []), (story(rev=2), [ans(found=False)])):
+            st = go([n], a, L)[1]
+            x, y = see(L, st, n)
+            assert bool(x['checked'] and x['open']) == bool(y) == stay, (d, n, a)
+            assert not y or (x['rev'], x['line']) == (1, LINE) and lane.take(L, 'pb', NOW)
+    st = go([story(rev=3)], [ans(how='부인')], go([story()], [ans(dir='나쁨')])[0])[1]
+    assert not C.apply({'stories': [story(rev=3)]}, st)['stories'][0]['checked']
+    L, *_ = go([story()], [ans(dir='나쁨')])
+    st = go([story(rev=2, cancel=True)], [], L)[1]
+    assert see(L, st, story(rev=2, cancel=True))[1] is None
+
+
+def test_second_outlet():
+    """글에 없던 다른 매체의 기사도 받아 보고 둘째 취재로 센다"""
+    e = {**HK, 'i': 'E:9', 'from': None, 'urls': ['https://www.cnbc.com/9']}
+    other = 'The company lifted its forecast for 2027 sales to $12 billion, up from $10 billion, executives told us in an interview. ' + 'Different words fill this second page entirely. ' * 12
+    p = {'https://www.axios.com/1': BODY, 'https://www.cnbc.com/9': other}
+    a = ans(docs=[{'no': i, 'by': '직접 취재', 'origin': None} for i in (1, 2)])
+    s = story(items=[], src=[{'name': 'x', 'url': 'https://www.axios.com/1'}], line='Alpha Corp 매출 전망을 $12 billion으로 높였다 revenue outlook company')
+    assert go([s], [a], get=lambda u, ua: (u, p[u]), items=[e])[1]['items']['s1']['sure'] == '확인'
+
+
+def test_clean():
+    for a, b in (('https://a.com/x?share_id=9&id=3&utm_source=t#top', 'https://a.com/x?id=3'), ('https://x.com/nvidia/status/1?s=20', 'https://x.com/nvidia/status/1'), ('https://u:p@a.com/x', 'https://a.com/x'), ('https://www.sec.gov/ix?doc=/Archives/edgar/data/1/a.htm', 'https://www.sec.gov/ix?doc=/Archives/edgar/data/1/a.htm')):
+        assert C.clean(a) == b, C.clean(a)
+
+
 def test_apply():
     L, st, *_ = go([story(sure='소문')], [ans()])
     s = C.apply({'stories': [story(sure='소문')]}, st)['stories'][0]
     assert s['open'] and s['sure'] == '확인' and s['line'] == LINE and 't.me' not in json.dumps(s['src']) and s['origins']
-    for b, c in ((story(rev=2, open=True), st), (story(open=True), None), (story(open=True), {'items': {'s1': {'rev': 1, 'ok': False}}})):
+    for b, c in ((story(rev=2, open=True), st), (story(open=True), None), (story(open=True), {**st, 'rules': 'check/1'}), (story(open=True), {'rules': C.RULES, 'items': {'s1': {'rev': 1, 'ok': False}}})):
         x = C.apply({'stories': [b]}, c)['stories'][0]
         assert not x['open'] and not x['checked']                 # 맞추지 못한 이야기는 화면에도 판단에도 쓰지 않는다
 

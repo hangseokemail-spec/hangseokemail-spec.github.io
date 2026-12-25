@@ -1,9 +1,325 @@
 {
- "schema": "effect/2",
- "made": "2026-12-25T11:08:03+09:00",
+ "schema": "effect/3",
+ "made": "2026-12-25T13:31:49+09:00",
  "ok": false,
  "good": null,
- "say": "누구나 볼 수 있는 출처로 확인한 큰 소식만 보여 드립니다. 여기에 없다고 중요한 일이 없다는 뜻은 아니며, 아래 소식은 지금 답에 아직 들어 있지 않습니다.",
+ "say": "누구나 볼 수 있는 출처에서 원문을 찾은 큰 소식만 보여 드립니다. \"보도\"는 언론이 전했지만 당사자가 아직 밝히지 않은 소식입니다. 여기에 없다고 중요한 일이 없다는 뜻은 아니며, 아래 소식은 지금 답에 아직 들어 있지 않습니다.",
  "bad": "일부 소식을 아직 확인하지 못했습니다.",
- "rows": {}
+ "rows": {
+  "AMAT": [
+   {
+    "id": "s137",
+    "check": "다시 보기",
+    "line": "미국 상원은 2026년 12월 20일 엔비디아 등 공급업체에 영향을 주는 대중국 첨단 AI 칩 수출통제 강화 법안 묶음을 만장일치로 통과시켰다.",
+    "note": "적정 가격을 다시 계산해야 할 수 있습니다.",
+    "settle": "법원이나 정부의 결정",
+    "rev": 3,
+    "day": "2026-12-22",
+    "known": "2026-12-22",
+    "sure": "보도",
+    "src": [
+     {
+      "name": "digg.com",
+      "url": "https://digg.com/world-business/zby436ln"
+     }
+    ]
+   }
+  ],
+  "AVGO": [
+   {
+    "id": "s39",
+    "check": "다시 보기",
+    "line": "브로드컴이 오픈AI가 자체 맞춤형 AI 칩을 배치하는 데 필요한 수백억 달러 가운데 상당 부분에 대해 금융 보증을 서기로 합의한 것으로 전해졌다.",
+    "note": "적정 가격을 다시 계산해야 할 수 있습니다.",
+    "settle": "회사의 다음 발표",
+    "rev": 3,
+    "day": "2026-12-21",
+    "known": "2026-12-21",
+    "sure": "보도",
+    "src": [
+     {
+      "name": "moomoo.com",
+      "url": "https://www.moomoo.com/news/post/1008181013/openai-faces-tighter-financing-conditions-reports-say-broadcom-avgous-pledges"
+     }
+    ]
+   }
+  ],
+  "BIIB": [
+   {
+    "id": "s151",
+    "check": "다시 보기",
+    "line": "이탈리아 경쟁당국이 경쟁법 위반 혐의로 바이오젠, 삼성, 제넨텍, 노바티스 등의 계열사에 과징금을 부과했다.",
+    "note": "이 회사를 보는 눈이 달라질 수 있는 일입니다.",
+    "settle": "회사의 다음 발표",
+    "rev": 1,
+    "day": "2026-12-23",
+    "known": "2026-12-23",
+    "sure": "보도",
+    "src": [
+     {
+      "name": "marketscreener.com",
+      "url": "https://www.marketscreener.com/news/italy-s-competition-authority-fines-affiliates-of-samsung-biogen-genentech-novartis-over-competit-ce7959dadd8ff726"
+     },
+     {
+      "name": "moomoo.com",
+      "url": "https://www.moomoo.com/hans/news/post/1008399561/update-biogen-novartis-violated-eu-competition-rules-italian-regulator-says"
+     }
+    ]
+   }
+  ],
+  "GM": [
+   {
+    "id": "s148",
+    "check": "다시 보기",
+    "line": "혼다와 제너럴 모터스(GM)가 미국에서 운영해 온 합작 사업을 끝내겠다고 발표한 것으로 전해졌다.",
+    "note": "적정 가격을 다시 계산해야 할 수 있습니다.",
+    "settle": "회사의 다음 발표",
+    "rev": 1,
+    "day": "2026-12-22",
+    "known": "2026-12-22",
+    "sure": "보도",
+    "src": [
+     {
+      "name": "de.marketscreener.com",
+      "url": "https://de.marketscreener.com/boerse-nachrichten/honda-und-general-motors-beenden-gemeinschaftsunternehmen-in-den-usa-ce7850d3de8cf521"
+     }
+    ]
+   }
+  ],
+  "INTC": [
+   {
+    "id": "s13",
+    "check": "다시 보기",
+    "line": "로이터 보도에 따르면 인텔은 중국 기술기업들로부터 크레센트 아일랜드 AI 칩 200만 개 이상, 약 160억~220억 달러어치의 구매 약정을 확보했으며 바이트댄스·알리바바·텐센트도 잠재 구매자로 거론된다.",
+    "note": "적정 가격을 다시 계산해야 할 수 있습니다.",
+    "settle": "회사의 다음 발표",
+    "rev": 3,
+    "day": "2026-12-23",
+    "known": "2026-12-23",
+    "sure": "보도",
+    "src": [
+     {
+      "name": "trendforce.com",
+      "url": "https://www.trendforce.com/news/2026/12/22/news-intel-reportedly-secures-up-to-us22b-in-china-ai-chip-commitments-amid-nvidia-shipment-disruptions"
+     }
+    ]
+   }
+  ],
+  "KLAC": [
+   {
+    "id": "s137",
+    "check": "다시 보기",
+    "line": "미국 상원은 2026년 12월 20일 엔비디아 등 공급업체에 영향을 주는 대중국 첨단 AI 칩 수출통제 강화 법안 묶음을 만장일치로 통과시켰다.",
+    "note": "적정 가격을 다시 계산해야 할 수 있습니다.",
+    "settle": "법원이나 정부의 결정",
+    "rev": 3,
+    "day": "2026-12-22",
+    "known": "2026-12-22",
+    "sure": "보도",
+    "src": [
+     {
+      "name": "digg.com",
+      "url": "https://digg.com/world-business/zby436ln"
+     }
+    ]
+   }
+  ],
+  "LRCX": [
+   {
+    "id": "s137",
+    "check": "다시 보기",
+    "line": "미국 상원은 2026년 12월 20일 엔비디아 등 공급업체에 영향을 주는 대중국 첨단 AI 칩 수출통제 강화 법안 묶음을 만장일치로 통과시켰다.",
+    "note": "적정 가격을 다시 계산해야 할 수 있습니다.",
+    "settle": "법원이나 정부의 결정",
+    "rev": 3,
+    "day": "2026-12-22",
+    "known": "2026-12-22",
+    "sure": "보도",
+    "src": [
+     {
+      "name": "digg.com",
+      "url": "https://digg.com/world-business/zby436ln"
+     }
+    ]
+   }
+  ],
+  "MO": [
+   {
+    "id": "s112",
+    "check": "다시 보기",
+    "line": "임페리얼브랜즈는 알트리아와 일본담배(JT)로부터 주당 38.50파운드, 총 약 291억 파운드의 현금 인수 제안을 추가로 받아 검토 중이며, 앞선 세 차례 제안은 이사회가 거절했다고 밝혔다.",
+    "note": "이 회사를 보는 눈이 달라질 수 있는 일입니다.",
+    "settle": "회사의 다음 발표",
+    "rev": 2,
+    "day": "2026-12-24",
+    "known": "2026-12-21",
+    "sure": "보도",
+    "src": [
+     {
+      "name": "investegate.co.uk",
+      "url": "https://www.investegate.co.uk/announcement/rns/imperial-brands--imb/statement-re-possible-offer-/9936275"
+     }
+    ]
+   }
+  ],
+  "NVDA": [
+   {
+    "id": "s105",
+    "check": "다시 보기",
+    "line": "싱가포르에서 클라우드 업체 메가스피드가 연루된 범죄수익 수사에서 엔비디아 하드웨어가 핵심 요소로 지목됐다.",
+    "note": "이 회사를 보는 눈이 달라질 수 있는 일입니다.",
+    "settle": "법원이나 정부의 결정",
+    "rev": 1,
+    "day": "2026-12-24",
+    "known": "2026-12-24",
+    "sure": "보도",
+    "src": [
+     {
+      "name": "marketscreener.com",
+      "url": "https://www.marketscreener.com/news/nvidia-chips-at-center-of-singapore-criminal-proceeds-case-against-megaspeed-ce7959dbd981f522"
+     }
+    ]
+   },
+   {
+    "id": "s14",
+    "check": "다시 보기",
+    "line": "엔비디아는 2026년 AI 분야에 최소 700억 달러를 투자했다고 공개했으며, 경영진은 2027년에는 자본 배분에 더 신중하겠다는 뜻을 내비친 것으로 전해졌다.",
+    "note": "적정 가격을 다시 계산해야 할 수 있습니다.",
+    "settle": "다음 실적 발표",
+    "rev": 1,
+    "day": "2026-12-23",
+    "known": "2026-12-23",
+    "sure": "보도",
+    "src": [
+     {
+      "name": "moomoo.com",
+      "url": "https://www.moomoo.com/news/post/1008399244/nvidia-invests-at-least-70-billion-in-ai-sector-this"
+     }
+    ]
+   },
+   {
+    "id": "s6",
+    "check": "다시 보기",
+    "line": "S&P글로벌의 신용등급 하향과 수출 규제 우려가 겹치며 4.6% 급락했던 엔비디아 주가는 12월 23일(현지시간) 4.36% 반등했다.",
+    "note": "이 회사를 보는 눈이 달라질 수 있는 일입니다.",
+    "settle": "법원이나 정부의 결정",
+    "rev": 4,
+    "day": "2026-12-22",
+    "known": "2026-12-23",
+    "sure": "보도",
+    "src": [
+     {
+      "name": "n.news.naver.com",
+      "url": "https://n.news.naver.com/article/016/0002741209"
+     }
+    ]
+   },
+   {
+    "id": "s1",
+    "check": "다시 보기",
+    "line": "트럼프 대통령이 12월 24일 NBC 뉴스 전화 인터뷰에서 엔비디아 등이 영향권에 있는 첨단 AI 칩 수출통제 강화 법안에 우려는 있지만 서명하겠다고 밝혔으며, 법안은 아직 발효되지 않았다.",
+    "note": "이 회사를 보는 눈이 달라질 수 있는 일입니다.",
+    "settle": "법원이나 정부의 결정",
+    "rev": 2,
+    "day": "2026-12-24",
+    "known": "2026-12-23",
+    "sure": "보도",
+    "src": [
+     {
+      "name": "superpowerdaily.com",
+      "url": "https://superpowerdaily.com/posts/trump-rules-out-veto-of-ai-chip-export-bill-after-warning-of-a-trade-war"
+     }
+    ]
+   },
+   {
+    "id": "s137",
+    "check": "다시 보기",
+    "line": "미국 상원은 2026년 12월 20일 엔비디아 등 공급업체에 영향을 주는 대중국 첨단 AI 칩 수출통제 강화 법안 묶음을 만장일치로 통과시켰다.",
+    "note": "이 회사를 보는 눈이 달라질 수 있는 일입니다.",
+    "settle": "법원이나 정부의 결정",
+    "rev": 3,
+    "day": "2026-12-22",
+    "known": "2026-12-22",
+    "sure": "보도",
+    "src": [
+     {
+      "name": "digg.com",
+      "url": "https://digg.com/world-business/zby436ln"
+     }
+    ]
+   },
+   {
+    "id": "s36",
+    "check": "다시 보기",
+    "line": "엔비디아는 일부 칩이 중국 업체에 원격 컴퓨팅 능력을 대 주는 데 쓰였다는 보도가 나오자 동남아시아 고객 여러 곳을 파트너 명단에서 뺐다.",
+    "note": "이 회사를 보는 눈이 달라질 수 있는 일입니다.",
+    "settle": "회사의 다음 발표",
+    "rev": 1,
+    "day": "2026-12-21",
+    "known": "2026-12-21",
+    "sure": "보도",
+    "src": [
+     {
+      "name": "finimize.com",
+      "url": "https://finimize.com/content/wsj-says-nvidias-southeast-asia-sales-raised-china-questions"
+     }
+    ]
+   }
+  ],
+  "TT": [
+   {
+    "id": "s134",
+    "check": "다시 보기",
+    "line": "트레인 테크놀로지스는 열 방출 기술 업체 볼티모어 에어코일을 암스테드 인더스트리스로부터 67억5000만 달러에 인수하는 확정 계약을 맺었다.",
+    "note": "적정 가격을 다시 계산해야 할 수 있습니다.",
+    "settle": "회사의 다음 발표",
+    "rev": 2,
+    "day": "2026-12-23",
+    "known": "2026-12-23",
+    "sure": "보도",
+    "src": [
+     {
+      "name": "businesswire.com",
+      "url": "https://www.businesswire.com/newsroom/subject/merger-acquisition"
+     }
+    ]
+   }
+  ],
+  "VST": [
+   {
+    "id": "s154",
+    "check": "다시 보기",
+    "line": "비스트라는 PJM 2029/2030 계획연도 용량 경매에서 약 12,529MW가 MW당 하루 가중평균 337.83달러에 낙찰됐다고 8-K로 공시했다.",
+    "note": "적정 가격을 다시 계산해야 할 수 있습니다.",
+    "settle": "다음 실적 발표",
+    "rev": 2,
+    "day": "2026-12-22",
+    "known": "2026-12-23",
+    "sure": "확인",
+    "src": [
+     {
+      "name": "SEC",
+      "url": "https://www.sec.gov/Archives/edgar/data/1692819/000114036126049274/ef20088413_8k.htm"
+     }
+    ]
+   },
+   {
+    "id": "s77",
+    "check": "다시 보기",
+    "line": "비스트라는 비버밸리 원전의 1,872MW를 아마존에 20년간 공급하기로 했고(2027년 1월 시작, 2029년 1월 전량), 같은 부지의 960MW 소형모듈원전 타당성을 검토하는 계약도 맺었다.",
+    "note": "적정 가격을 다시 계산해야 할 수 있습니다.",
+    "settle": "회사의 다음 발표",
+    "rev": 3,
+    "day": "2026-12-21",
+    "known": "2026-12-21",
+    "sure": "확인",
+    "src": [
+     {
+      "name": "SEC",
+      "url": "https://www.sec.gov/Archives/edgar/data/1692819/000114036126048913/ef20088225_8k.htm"
+     }
+    ]
+   }
+  ]
+ }
 }

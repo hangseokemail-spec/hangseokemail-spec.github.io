@@ -50,7 +50,8 @@
      "workroom",
      "travel"
     ]
-   ]
+   ],
+   "done": "419문장(ai-manual 268 · bioinfo 78 · workroom 42 · travel 31) + 짝을 맞춘 글과 그림 글자 16곳 + ai-manual '판에 따라'→'버전에 따라' 17곳. 원문으로 둔 것 5(적대적 심사 이름 2, 좌석 2, 8단계 검증 1). 새 규칙 13개(모두 표시). 화면 77장을 폭 1366·390에서 전후 비교해 넘침·오류 늘어난 곳 0. 걸린 수(1만 자당, 오늘 규칙으로 전→후): bioinfo 11.7→9.3(남은 것은 대부분 뜻이 맞는 '자리입니다'), ai-manual 막음 19→3, wr.js 33.5→8.3, 여행 앱 19.7→0(막음 9→0). 내용이 의심되는 곳 29건은 고치지 않고 returns.jsonl에 적고, 과학 내용은 bioinfo 편지로 보냄. 뿌리: 바이오 매뉴얼을 만드는 tools/*.py에도 같은 고침, 물어보기 답변 지시문(ask.js)과 ai-manual CLAUDE.md에 말투 기준 한 줄, 여행 추천 지시문의 '까닭·어림' 고침. 남은 것: ai-manual guide/usage/a.html(프롬프트 부록 7만 자)·b.html(1만 8천 자)은 규칙에 걸린 곳과 다른 장과 겹친 문구만 고쳤고 눈으로 다 읽지 못했음 → 12/26에 이어서."
   },
   "2026-12-26": {
    "what": [
@@ -60,7 +61,8 @@
     ],
     [
      "album",
-     "dangol"
+     "dangol",
+     "ai-manual guide/usage/a.html·b.html(12/25에 다 읽지 못한 부록 — 고친 뒤 tools/build.py·check.py)"
     ],
     [
      "석코노미 이번 호 원고(토요일 제작 뒤)",
@@ -127,6 +129,8 @@
   }
  },
  "notes": {
-  "gyeol": "3.13(12/23) 새 글: js/copy/jeomText.js, js/copy/futureFit.js, js/copy/yearText.js, js/hourWave.js. 다정한 해요체를 지킨다(경제지 말투 아님). 고친 뒤 저장소 맨 위에서 python3 modum/tools/sync_from_gyeol.py 와 python3 tools/stamp.py를 꼭 돌린다(stamp를 빼면 브라우저가 옛 글을 보여 준다)."
+  "gyeol": "3.13(12/23) 새 글: js/copy/jeomText.js, js/copy/futureFit.js, js/copy/yearText.js, js/hourWave.js. 다정한 해요체를 지킨다(경제지 말투 아님). 고친 뒤 저장소 맨 위에서 python3 modum/tools/sync_from_gyeol.py 와 python3 tools/stamp.py를 꼭 돌린다(stamp를 빼면 브라우저가 옛 글을 보여 준다).",
+  "bioinfo": "매뉴얼 문장은 data/manuals/*.json과 그것을 만드는 tools/build_*.py·wire*.py·tours*.py 두 곳에 있다. 함께 고친다. 단계 제목을 바꾸면 python3 tools/sync.py.",
+  "ai-manual": "원본은 tools/content/*.py와 guide/. 고친 뒤 tools/build.py(그림 글자는 tools/figs.py)·tools/check.py. guide.json의 장 요약은 usage 각 장 첫 문장과 같은 글이라 함께 고친다."
  }
 }

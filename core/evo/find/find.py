@@ -49,18 +49,18 @@ def save(path, d):
 
 # ── 날마다의 겨루기가 부르는 둘 ──
 def live(app):
-    """이 앱에서 지금 함께 겨룰 후보. 마지막 시험까지 넘은 것 가운데 가장 많이 보탠 것부터"""
+    """이 앱에서 지금 함께 겨룰 후보. 마지막 시험까지 넘은 것 가운데 1차에서 많이 보탠 것부터"""
     c = [c for c in load(BOOK, {'cands': {}})['cands'].values() if app in c.get('apps', ()) and (c.get('final') or {}).get('ok')]
-    return sorted(c, key=lambda c: -c['final']['add'])[:SEATS]
+    return sorted(c, key=lambda c: (-((c.get('first') or c['final']).get('add') or 0), c['id']))[:SEATS]
 
 
 def assign(book):
     """앱마다 각각의 방식이 있어야 한다(12/23 석스님). 새 재료 하나는 앱 하나(종목 앱은 둘)에만 보낸다. 재료가 잘 맞힌 기간이 앱이 보는 기간과 같은 곳, 새 재료가 적은 곳부터.
-    한 번 정한 자리는 옮기지 않는다"""
+    한 번 정한 자리는 옮기지 않는다. 마지막 시험에서는 넘었는지만 보고, 차례와 자리는 1차 점수로 정한다"""
     C = [c for c in book['cands'].values() if (c.get('final') or {}).get('ok')]
-    for c in sorted((c for c in C if 'apps' not in c), key=lambda c: (-c['final']['add'], c['id'])):
+    for c in sorted((c for c in C if 'apps' not in c), key=lambda c: (-((c.get('first') or c['final']).get('add') or 0), c['id'])):
         mine = [a for a, t in APPS.items() if t == c['track']]
-        by = {int(k): (v or {}).get('t', 0) for k, v in (c['final'].get('by') or {}).items()}
+        by = {int(k): (v or {}).get('t', 0) for k, v in ((c.get('first') or c['final']).get('by') or {}).items()}
         short = by.get(20, 0) >= by.get(60, 0)
         busy = lambda a: sum(a in x.get('apps', ()) for x in C)  # noqa: E731
         c['apps'] = sorted(mine, key=lambda a: (busy(a) >= SEATS, c['track'] == 'stock' and (a in SHORT) != short, busy(a), mine.index(a)))[:2 if c['track'] == 'stock' else 1]
@@ -126,21 +126,34 @@ def take(book, text, who, week):
     return got
 
 
-def collect(book, week):
-    """받은 답 폴더(in/)의 새 파일. 이름은 <누구>-<주>.json 또는 .md"""
-    done, n = set(book.setdefault('files', [])), 0
+def unread(book):
+    """아직 받지 않은 답 파일 [(이름, 글, 지문)]. 읽지 못한 파일은 내용이 바뀌면 같은 이름이어도 다시 읽는다"""
+    out = []
     for p in sorted(glob.glob(os.path.join(BOX, '*'))):
         f = os.path.basename(p)
-        if f in done or f.startswith('.'):
+        if f in book.get('files', []) or f.startswith('.'):
             continue
-        with open(p, encoding='utf-8') as h:
+        with open(p, encoding='utf-8', errors='replace') as h:
             text = h.read()
+        k = hashlib.sha1(text.encode()).hexdigest()[:10]
+        if book.get('broken', {}).get(f) != k:
+            out.append((f, text, k))
+    return out
+
+
+def collect(book, week):
+    """받은 답 폴더(in/)의 새 파일. 이름은 <누구>-<주>.json 또는 .md"""
+    n = 0
+    for f, text, k in unread(book):
         try:
             n += len(take(book, text, f.split('-')[0], (re.search(r'20\d{6}', f) or [week])[0]))
         except ValueError as e:
             print(f, '읽지 못함', e)
             book.setdefault('takes', []).append({'who': f.split('-')[0], 'week': week, 'got': [], 'no': [str(e)[:200]]})
-        book['files'].append(f)
+            book.setdefault('broken', {})[f] = k
+            continue
+        book.setdefault('files', []).append(f)
+        book.get('broken', {}).pop(f, None)
     return n
 
 
@@ -223,7 +236,7 @@ def jobs(S, book, now):
     begun = S.get('since', '')
     if week >= begun and not w.get('asked'):
         out.append('ask')
-    if any(os.path.basename(p) not in book.get('files', []) for p in glob.glob(os.path.join(BOX, '*'))):
+    if unread(book):
         out.append('collect')
     test = dt.datetime.strptime(week, '%Y%m%d').replace(tzinfo=KST) + dt.timedelta(days=1, hours=14)
     if week >= begun and now >= test and not w.get('done'):
@@ -380,15 +393,30 @@ def late(now):
     week, month = due(now - dt.timedelta(days=3))
     out = [f'{week} 주 1차 시험이 끝나지 않음'] if week >= S['since'] and not S['weeks'].get(week, {}).get('done') else []
     out += [f'{month} 마지막 시험이 끝나지 않음'] if month >= S['since_month'] and not S['months'].get(month, {}).get('done') else []
+    w = S['weeks'].get(week, {})
+    if w.get('done') and not w.get('tested'):
+        out.append(f'{week} 주에 새로 시험한 후보가 하나도 없음')
+    out += [f'읽지 못한 답 파일 core/evo/find/in/{f}(고쳐서 같은 이름으로 다시 올릴 것)' for f in load(BOOK, {}).get('broken') or {} if os.path.exists(os.path.join(BOX, f))]
     if S.get('at') and now - dt.datetime.fromisoformat(S['at']) > dt.timedelta(days=8):
         out.append('여드레 넘게 돌지 않음')
     return out
 
 
 def unlisted(now, hub=HUB):
-    """차트의 새 신호는 매달 2일에 시험할 것을 먼저 적어야 3일 00:30에 시험한다. 2일 저녁까지 없으면 그 파일 이름"""
+    """차트의 새 신호는 매달 2일에 시험할 것을 먼저 적어야 3일 00:30에 시험한다. 2일 저녁까지 없거나 읽을 수 없으면 그 파일 이름"""
     f = f'chart/db/xsig/prereg/{now:%Y-%m}.json'
-    return f if (now.day, now.hour) >= (2, 19) and now.strftime('%Y%m') >= '202701' and not os.path.exists(os.path.join(hub, f)) else None
+    if (now.day, now.hour) < (2, 19) or now.strftime('%Y%m') < '202701':
+        return None
+    try:
+        d = load(os.path.join(hub, f), None)
+    except ValueError:                                       # 0바이트이거나 깨진 파일
+        d = None
+    return None if isinstance(d, dict) and isinstance(d.get('candidates'), list) else f
+
+
+def sent(f):
+    """보낸 요청서가 그 자리나 done에 있나"""
+    return os.path.exists(f) or os.path.exists(os.path.join(os.path.dirname(f), 'done', os.path.basename(f)))
 
 
 def main():
@@ -415,21 +443,22 @@ def main():
     elif o.cmd == 'late':
         miss = unlisted(now)
         f = os.path.join(HUB, 'core/b/inbox', f'{now:%Y%m}02-1900-금융-차트-새신호-등록없음.md')
-        if miss and not glob.glob(f) + glob.glob(f.replace('/inbox/', '/inbox/done/')):
+        if miss and not sent(f):
             with open(f, 'w', encoding='utf-8') as h:                # 한 달에 한 장
                 h.write(f'''# 이번 달 차트 새 신호의 등록 파일이 없습니다
 - 바로 B: 예
 - 보낸 곳: 서버 evo-daily(core/evo/find/find.py late)
 - 급함: 즉시
 - 모델: judge 등급
-- 할 일: chart/MONTHLY.md 2-4절대로 후보를 고르고 `{miss}`를 커밋한다. 새 후보가 없으면 빈 목록으로 두고 이유를 적는다. 3일 00:30이 지났으면 `core/runner/kick/chart-xsig-monthly.txt`를 바꿔 시험을 다시 돌린다. 이달 월간 작업 전체가 빠졌으면 그것부터 한다.
+- 할 일: chart/MONTHLY.md 2-4절대로 후보를 고르고 `{miss}`를 커밋한다. 새 후보가 없으면 `candidates`를 빈 목록으로 두고 이유를 `note`에 적는다. 3일 00:30이 지났으면 `core/runner/kick/chart-xsig-monthly.txt`를 바꿔 시험을 다시 돌린다. 이달 월간 작업 전체가 빠졌으면 그것부터 한다.
 - 결과 둘 곳: core/signal/finance/inbox/ 한 장
 ''')
         bad = late(now)
         f = os.path.join(HUB, 'core/b/inbox', f'{due(now)[0]}-0900-금융-새기준-밀림.md')
-        if bad and not glob.glob(f) + glob.glob(f.replace('/inbox/', '/inbox/done/')):
+        if bad and not sent(f):
             with open(f, 'w', encoding='utf-8') as h:                # 한 주에 한 장. 고치는 일은 계정 B에게 바로 간다
                 h.write(f'''# 새 기준 찾기가 밀렸습니다: {' · '.join(bad)}
+- 바로 B: 예
 - 보낸 곳: 서버 evo-daily(core/evo/find/find.py late)
 - 할 때: 바로
 - 실행: 모델 judge
@@ -442,6 +471,7 @@ def main():
 1. core/evo/find/state.json의 bad와 core/ops/runner_log.jsonl의 evo-find 줄로 원인을 찾는다. 한도 때문이면 기다리면 되고(날마다 12:10에 다시 돈다), 코드나 자료 때문이면 고친다.
 2. core/runner/kick/evo-find.txt에 한 줄 적어 바로 한 번 돌리고, 끝난 것을 state.json에서 확인한다.
 ''')
+        bad += [f'이번 달 차트 새 신호의 등록 파일이 없거나 비어 있음({miss})'] if miss else []
         print(' · '.join(bad) or '밀린 회차 없음')
         sys.exit(1 if bad else 0)
     elif o.cmd == 'tick':

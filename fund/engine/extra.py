@@ -52,10 +52,27 @@ def hole(x):
     """최근 한 해 남짓 안에 빈 분기가 있나"""
     return any(r[COLS.index('gap')] for r in x['rows'][-6:])
 
+def keep(x, old):
+    """새로 받은 표의 최근 여섯 분기에 빈 분기나 빈 칸이 생겼으면 앞 표에서 확인된 값을 옮겨 온다. 빠진 보고서는 BACK일 안의 것만 원본에서 다시 읽으므로, 옮겨 두지 않으면 한 해 뒤에 도로 빈다."""
+    if old.get('cols') != x['cols']: return x
+    I = {c: i for i, c in enumerate(COLS)}; O = [r for r in old['rows'][-8:] if not r[I['gap']]]
+    for n, r in enumerate(x['rows']):
+        if n < len(x['rows']) - 8: continue
+        near = min(O, key=lambda o: abs((D(o[0]) - D(r[0])).days), default=None)
+        if near is None: break
+        g = abs((D(near[0]) - D(r[0])).days)
+        if r[I['gap']] and g <= 46:
+            x['rows'][n] = list(near); a, b = x.get('b'), old.get('b'); e = near[0]
+            if a and b and a.get('tag') == b.get('tag') and a.get('brk') == b.get('brk') and e in b['q']: a['q'].setdefault(e, b['q'][e])
+        elif g <= 10 and not r[I['gap']]:
+            for c in ('rev', 'oi', 'ni', 'cfo', 'capex', 'eq', 'ta', 'sh'):
+                if r[I[c]] is None and near[I[c]] is not None: r[I[c]] = near[I[c]]
+    return x
+
 def lost(x, old):
-    """새로 받은 표가 더 못한가: 마지막 분기가 뒤로 갔거나, 있던 최근 분기가 사라졌다(원본을 못 받은 날에 메운 분기가 도로 비지 않게)."""
-    E = lambda z: {r[0] for r in z['rows'] if not r[COLS.index('gap')]}
-    return x['rows'][-1][0] < old['rows'][-1][0] or any(all(abs((D(a) - D(b)).days) > 10 for b in E(x)) for a in sorted(E(old))[-6:])
+    """새로 받은 표가 더 못한가: 마지막 분기가 뒤로 갔거나, 앞 표에 있던 분기가 새 표에서 비었다. 회계연도 끝이 바뀌어 분기 끝날이 통째로 달라진 회사는 빈 분기가 없으면 받는다."""
+    g = lambda z: sum(bool(r[COLS.index('gap')]) for r in z['rows'][-6:])
+    return x['rows'][-1][0] < old['rows'][-1][0] or g(x) > g(old)
 
 def prices(T):
     """공동 시세 풀에서 일봉을 읽어 달마다 종가를 다시 만든다. 분할이 나도 통째로 새로 만들므로 어긋나지 않는다."""
@@ -85,6 +102,7 @@ def update(limit):
                 for c in collect.PRED.get(t, []):
                     for k, v in collect.facts(c)[0].items(): f[k] = v + f.get(k, [])
                 x = pack(sec.clean(dict(t=t, cik=cik, name=name, sic=s.get('sic'), at=dt.datetime.now(dt.timezone.utc).isoformat(timespec='seconds'), facts=f, px=collect.yahoo(t)))) if f else None
+                if x and t in have: x = keep(x, have[t])
                 if x and (t not in have or not lost(x, have[t])): have[t] = x; got += 1
                 elif t in have:
                     have[t]['tried'] = today.isoformat()
@@ -96,12 +114,16 @@ def update(limit):
     miss = []
     for t, x in have.items():
         b = B.get(t)
-        if b: x['px']['d'], x['px']['c'] = months([(r['date'], r['close']) for r in b if r.get('close')])
+        if b:
+            x['px']['d'], x['px']['c'] = months([(r['date'], r['close']) for r in b if r.get('close')]); a = (pool.profile().get(t) or {}).get('asof')
+            x['px']['ref'] = next(([r['date'], round(r['close'], 4)] for r in reversed(b) if a and r.get('close') and r['date'] <= a), None)   # 다른 원천의 시가총액이 적힌 날의 종가. 달마다 하나뿐인 종가로는 한 달까지 어긋난다
         else: miss.append(t)
         write(x)
     json.dump(probe, open(pool.EXTRA + '/_probe.json', 'w'), ensure_ascii=False, indent=0)
     try: import capex; capex.update()
     except Exception as e: err.append(f'설비투자 항목: {e}'[:120])
+    try: import eight; eight.update()
+    except Exception as e: err.append(f'8-K: {e}'[:120])
     try: import cover; cover.update()
     except Exception as e: err.append(f'표지 주식 수: {e}'[:120])
     index(T); print(f'새로 받은 곳 {got}, 전체 {len(have)}, 아직 {len([t for t in T if t not in have])}, 시세 풀에 없음 {len(miss)} {miss[:8]}, 오류 {len(err)} {err[:5]}')

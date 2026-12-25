@@ -5,7 +5,7 @@
   lane.py put  <보내는 이> --file 새것.json --ledger L      보내기. 틀에 맞지 않으면 하나도 넣지 않고 이유를 말한다
                                                             목록 대신 {"ok":…, "day":…, "items":[…]}이면 items 말고는 그날의 상태로 out/<보내는 이>.json 머리의 today에 적는다. 새것이 없는 날도 보낸다. none_against true는 반대쪽 근거를 읽고도 고르지 못한 날
   lane.py take <받는 앱> --ledger L [--on NVDA …] [--all]   아직 답하지 않은 것을 JSON으로 받는다(받은 기록이 남는다)
-  lane.py used <받는 앱> <이름> --rev <받은 판> --did 반영|참고|안씀 --where "어느 칸" --why "한 줄" --ledger L
+  lane.py used <받는 앱> <보내는 이/이름> --rev <받은 판> --did 반영|참고|안씀 --where "어느 칸" --why "한 줄" --ledger L
   lane.py table --ledger L [--write]                        앱마다 냄·받음·씀을 한 표로
 
 보내는 것 하나(put 파일은 이것의 목록)
@@ -24,19 +24,28 @@
   house (선택) 증권사 이름 하나      due, measure (선택) 전망일 때 언제, 어느 지표의 어느 값으로 가릴지. 이미 나온 숫자면 비움
   to    (선택) 받을 앱을 좁힐 때       until (선택) 이날까지만 쓸 것      off (선택) true면 거둔다"""
 import argparse
+import contextlib
 import datetime as dt
 import glob
+import hashlib
 import json
 import os
 import re
 import sys
+import tempfile
+import time
+
+try:
+    import fcntl
+except ImportError:                                               # 윈도(집 PC)는 msvcrt로 잠근다
+    fcntl = None
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 from board import HUB, KST, add, days, load, place, rows, write  # noqa: E402
 from givers import GIVERS, TAKERS  # noqa: E402
 
-RULES, KEEP = 'lane/1', 60
+RULES, KEEP, CHECK = 'lane/1', 60, 'check/6'      # CHECK는 원문을 맞추는 규칙(check.py)의 판. 옛 판으로 맞춘 소식은 보내지도 받지도 않는다
 ABOUT, KIND, DIR, SURE = ('회사', '시장', '업종'), ('소식', '리포트', '변화', '기억'), ('좋음', '나쁨', '엇갈림', '모름'), ('확인', '보도', '의견')
 TOPIC = ('신용', '금리·물가', '고용·소비', '기업 이익', '수급·심리')
 PART = ('성장', '이익률', '경쟁력', '위험', '재무', '수요', '시장', '기타')
@@ -53,6 +62,7 @@ TO = {
     'wealth': dict(name='계좌별 추천', want={(k, a) for k in KIND for a in ABOUT}, use='회의마다'),
     **{a: dict(name=GIVERS[a]['name'], want={('리포트', '업종'), ('변화', '업종'), ('리포트', '시장')}, use='규칙 찾을 때') for a in ('chart', 'ta', 'etf', 'guru', 'wind', 'criteria')},
 }
+FROM = ('news', 'reports', 'future', 'research', 'moves')                # 보내는 이. 새로 보낼 곳이 생기면 여기에 먼저 적는다
 OWN = {'radar': '실적 원문', 'brief': '글과 리포트 원문', 'seokonomy': '글과 리포트 원문', 'future': '글과 리포트 원문', 'research': '리포트 원문'}      # 원문을 직접 읽어 이 길로 받지 않는 앱
 EDGE = {'seokonomy': 'seoko', 'wealth': 'acct'}                       # 노선도(finance-map)에서 쓰는 이름
 
@@ -84,7 +94,8 @@ def bad(x):
             out.append(k)
     out += ['topic'] if x.get('topic') is not None and (x['topic'] not in TOPIC or x.get('about') != '시장') else []
     out += [k for k in ('house', 'due', 'measure') if x.get(k) is not None and not (isinstance(x[k], str) and x[k].strip())]
-    out += ['open'] if x.get('open') and x.get('kind') == '리포트' else []      # 리포트 내용은 공개할 수 없다
+    out += ['seen'] if x.get('kind') == '소식' and x.get('seen') == '리포트 원문' else []      # 증권사 리포트로는 소식을 확인할 수 없다
+    out += ['open'] if x.get('open') and (x.get('kind') == '리포트' or x.get('seen') == '리포트 원문' or not any(isinstance(s, dict) and s.get('url') for s in src or [])) else []      # 리포트에서 나온 내용은 이름을 바꿔도 공개할 수 없다
     out += ['to'] if any(a not in TO for a in x.get('to') or []) else []
     return out
 
@@ -92,9 +103,65 @@ def bad(x):
 FIELDS = ('about', 'on', 'kind', 'line', 'why', 'dir', 'sure', 'day', 'seen', 'part', 'nums', 'roots', 'origins', 'src', 'topic', 'house', 'due', 'measure', 'to', 'until')
 
 
+@contextlib.contextmanager
+def lock(L):
+    """한 컴퓨터에서 같은 장부에 두 작업이 함께 적지 않게. 자물쇠 파일은 장부 밖에 둔다. 집 PC와 서버가 함께 도는 것은 작업표가 막는다"""
+    with open(os.path.join(tempfile.gettempdir(), 'lane-' + hashlib.sha256(os.path.realpath(L).encode()).hexdigest()[:12] + '.lock'), 'a+') as f:
+        if fcntl:
+            fcntl.flock(f, fcntl.LOCK_EX)
+            yield
+            return
+        import msvcrt
+        f.seek(0)
+        for n in range(240):
+            try:
+                msvcrt.locking(f.fileno(), msvcrt.LK_NBLCK, 1)
+                break
+            except OSError:
+                if n == 239:
+                    raise
+                time.sleep(.5)
+        try:
+            yield
+        finally:
+            f.seek(0)
+            msvcrt.locking(f.fileno(), msvcrt.LK_UNLCK, 1)
+
+
+SAME = ('on', 'line', 'why', 'dir', 'nums', 'part', 'sure', 'seen', 'src', 'open', 'roots', 'origins')
+
+
+def held(c, s):
+    """이 이야기에 쓸 수 있는 원문 확인 기록. 지금 판의 것만 쓰되, 확인된 악재는 새 판을 맞출 때까지 앞 판을 둔다(새 글이 붙었다고 사라지지 않게). 취소·부인이면 없다"""
+    if not c or s.get('cancel') or s.get('out'):
+        return None
+    if c.get('ok') is True and c.get('rev') == s.get('rev'):
+        return c
+    old = c.get('prev') if c.get('rev') == s.get('rev') else c if c.get('ok') is True else c.get('prev')
+    return old if old and old.get('ok') is True and (old['sure'], old['dir']) == ('확인', '나쁨') and c.get('say') != '당사자나 당국이 부인' else None
+
+
+def matched(L, frm, x):
+    """확인됐거나 공개해도 된다는 소식은 원문과 맞춘 기록(check.json)에 같은 문장과 등급으로 있어야 한다"""
+    if x.get('kind') != '소식' or x.get('off') or x.get('sure') != '확인' and not x.get('open'):
+        return True
+    i, d = x['id'].removeprefix('news:'), load(place(L), 'check.json') or {}
+    c, s = (d.get('items') or {}).get(i) or {}, next((s for s in (load(place(L), 'news.json') or {}).get('stories') or [] if s['id'] == i), None)
+    if s:                                                         # 그사이 취소됐거나 새 판이 왔으면 막는다. 한 달이 지나 지워진 것은 그대로 쓴다
+        c = held(c, s) or {}
+    return frm == 'news' and d.get('rules') == CHECK and c.get('ok') is True and all(c.get(k) == x.get(k) for k in SAME)
+
+
 def put(L, frm, new, now, today=None):
+    with lock(L):
+        return _put(L, frm, new, now, today)
+
+
+def _put(L, frm, new, now, today):
     """(넣은 수, 고친 수). 하나라도 틀리면 아무것도 넣지 않는다"""
-    wrong = [f"{(x or {}).get('id') if isinstance(x, dict) else x}: {', '.join(b)}" for x in new if (b := bad(x))]
+    if frm not in FROM:
+        raise ValueError(f"보내는 이 이름: {', '.join(FROM)}")
+    wrong = [f"{(x or {}).get('id') if isinstance(x, dict) else x}: {', '.join(b)}" for x in new if (b := bad(x) or ([] if matched(L, frm, x) else ['원문과 맞춘 기록 없음']))]
     ids = [x['id'] for x in new if isinstance(x, dict) and x.get('id')]
     if wrong or len(ids) != len(set(ids)):
         raise ValueError(' / '.join(wrong) or '같은 id가 두 번')
@@ -144,6 +211,11 @@ def log(L, app, what):
 
 
 def take(L, app, now, on=(), every=False):
+    with lock(L):
+        return _take(L, app, now, on, every)
+
+
+def _take(L, app, now, on, every):
     """아직 답하지 않은 것. 받았던 것을 거두거나 받을 앱에서 빼면 off로 한 번 알려 준다"""
     took, used, out = log(L, app, 'took'), log(L, app, 'used'), []
     for x in items(L):
@@ -154,6 +226,8 @@ def take(L, app, now, on=(), every=False):
             continue
         if on and not set(on) & set(x['on']) or not every and (used.get(k, 0) >= x['rev'] or x.get('until') and x['until'] < now[:10]):
             continue
+        if not matched(L, x['from'], x):                          # 보낸 뒤 취소됐거나 다시 맞추는 중. 다음 회차에 거두거나 새 판이 온다
+            continue
         out.append(x)
     new = {f"{x['from']}/{x['id']}": x['rev'] for x in out if took.get(f"{x['from']}/{x['id']}") != x['rev']}
     add(home(L, 'took', f'{app}.jsonl'), {'at': now, 'app': app, 'n': len(out), 'ids': new})
@@ -161,12 +235,24 @@ def take(L, app, now, on=(), every=False):
 
 
 def use(L, app, name, rev, did, where, why, now):
+    with lock(L):
+        return _use(L, app, name, rev, did, where, why, now)
+
+
+def _use(L, app, name, rev, did, where, why, now):
     """받은 판(rev)에만 답한다. 그사이 새 판이 왔으면 그것은 다음에 다시 온다"""
-    x = next((x for x in items(L) if name in (x['id'], f"{x['from']}/{x['id']}")), None)
+    hit = [x for x in items(L) if name in (x['id'], f"{x['from']}/{x['id']}")]
+    if len(hit) > 1:
+        raise ValueError(f"같은 이름이 둘입니다. '보내는 이/이름'으로 적습니다: {', '.join(x['from'] for x in hit)}")
+    x = hit[0] if hit else None
     if app not in TO or did not in DID or not x or not (why or '').strip() or did == '반영' and not (where or '').strip():
         raise ValueError('앱·이름·did를 확인하고, 반영이면 where를, 늘 why를 적습니다')
-    if log(L, app, 'took').get(f"{x['from']}/{x['id']}") != rev:
+    k = f"{x['from']}/{x['id']}"
+    if type(rev) is not int or log(L, app, 'took').get(k) != rev:
         raise ValueError('마지막으로 받은 판(rev)이 아닙니다. take로 다시 받아 그 rev를 적습니다')
+    last = next((r for r in reversed(rows(home(L, 'used', f'{app}.jsonl'))) if (r['from'], r['id']) == (x['from'], x['id'])), {})
+    if (last.get('rev'), last.get('did'), last.get('where'), last.get('why')) == (rev, did, where, why):
+        return                                                     # 같은 답을 두 번 적지 않는다. 답을 고치면 새 줄로 남고 마지막 것을 센다
     add(home(L, 'used', f'{app}.jsonl'), {'at': now, 'app': app, 'from': x['from'], 'id': x['id'], 'rev': rev, 'did': did, 'where': where, 'why': why})
 
 
@@ -187,7 +273,7 @@ def table(L, hub, now):
             key = lambda x: f"{x['from']}/{x['id']}"  # noqa: E731
             did = {(u['from'], u['id']): u['did'] for u in rows(home(L, 'used', f'{a}.jsonl'))}
             r.update(use=TO[a]['use'], came=len(mine), took=sum(took.get(key(x), 0) >= x['rev'] or used.get(key(x), 0) >= x['rev'] for x in mine), used=sum(used.get(key(x), 0) >= x['rev'] for x in mine),
-                     put=sum(did.get((x['from'], x['id'])) == '반영' for x in mine))
+                     put=sum(did.get((x['from'], x['id'])) == '반영' and used.get(key(x), 0) >= x['rev'] for x in mine))
             wait = [x for x in mine if used.get(key(x), 0) < x['rev'] and days(x['at'][:10], now[:10]) > (8 if TO[a]['use'] != '날마다' else 2)]
             gap += ['보내 온 것이 없음'] if not mine else ['한 번도 받지 않음'] if not took else []
             gap += [f'받고 답하지 않은 것 {len(wait)}건'] if wait else []

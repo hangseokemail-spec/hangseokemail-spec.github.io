@@ -84,10 +84,16 @@ def main():
             ok(x['rows'][-1][:2] == ['2026-09-30', '2026-10-28'] and x['rows'][-1][I('rev')] == REV['2026-09-30'], f"마지막 분기 {x['rows'][-1][:2]}")
             ok(max(x['b']['q']) == '2026-09-30', '같은 기준 매출 표도 새 분기까지')
             box['fetch'] = lambda u: None; ok(again()['rows'] == x['rows'], '원본을 못 받은 날에 메운 분기가 도로 사라지지 않는다')
-            box['skip'] = ('2026-06-30',); ok(again()['rows'] == x['rows'], '가운데 분기를 못 받은 날에도 있던 줄을 지킨다')
+            box['skip'] = ('2026-06-30',); z = again(); cut = lambda y: [r[:I('ta')] + r[I('ta') + 1:] for r in y['rows']]; ok(cut(z) == cut(x) and '2026-06-30' in z['b']['q'], '가운데 분기를 못 받은 날에도 있던 줄을 지킨다')
             y = read(); r = y['rows'][-2]; r[2:] = [None] * len(r[2:]); r[I('gap')] = True; json.dump(y, open(d + '/AEP.json', 'w'))
             box['fetch'] = fetch; ok(again()['rows'][-2][I('rev')] == REV['2026-06-30'], '이미 비어 있던 가운데 분기를 찾아 채운다')
         finally: collect.get, collect.yahoo, ff.get_archive, extra.want, extra.prices, capex.update, cover.update, pool.EXTRA, collect.dt, extra.dt, sec.raw = old
+    row = lambda e, gap=None, rev=1.: [e, e, None, gap, rev] + [None] * 10; mk = lambda *r: dict(rows=list(r), cols=extra.COLS)
+    ok(extra.lost(mk(row('2026-06-30'), row('2026-09-30', True)), mk(row('2026-06-30'), row('2026-09-30'))) and not extra.lost(mk(row('2026-09-30'), row('2026-12-31')), mk(row('2026-07-31'), row('2026-10-31'))), '빈 분기가 늘면 거절, 회계연도 끝이 바뀐 것은 받는다')
+    ok(extra.keep(mk(row('2026-09-30', rev=None)), mk(row('2026-09-30')))['rows'][0][I('rev')] == 1, '있던 칸이 비면 앞 값을 지킨다')
+    k = dict(facts={'us-gaap': {}, 'dei': {'EntityCommonStockSharesOutstanding': {'units': {'shares': [dict(accn=s['accn'], end='x', val=1) for s in collect.absent(dict(facts={}), SUB, NOW)]}}}}); ok(len(collect.absent(k, SUB, NOW)) == len(collect.absent(dict(facts={}), SUB, NOW)) > 0, '표지 숫자만 있는 보고서도 빠진 것으로 본다')
+    ok(collect.absent(dict(facts={}), SUB, dt.date(2026, 7, 1)) and all(s['filed'] <= '2026-07-01' for s in collect.absent(dict(facts={}), SUB, dt.date(2026, 7, 1))), '아직 나오지 않은 보고서는 보지 않는다')
+    two = report('2026-07-01', '2026-09-30').replace(b'</xbrl>', b'<us-gaap:NetIncomeLoss contextRef="q" unitRef="u" decimals="0">900</us-gaap:NetIncomeLoss><us-gaap:NetIncomeLoss contextRef="q" unitRef="u" decimals="0">1200</us-gaap:NetIncomeLoss></xbrl>'); ok('NetIncomeLoss' not in ff.instance_facts(two, CIK, '10-Q', 'x'), '서로 다른 값이 둘이면 어느 쪽도 쓰지 않는다')
     y = dict(rows=[['2026-11-30'] + [None] * 14], cols=extra.COLS); ok(not extra.hole(y), '빈 분기가 없으면 날마다 다시 받지 않는다')
     print(f'통과 {n}')
 

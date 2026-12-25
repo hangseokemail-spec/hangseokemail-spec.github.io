@@ -24,7 +24,7 @@ function toMap(o) {
   });
   const mem = o.live.mem, val = { short: mem.short?.n, long: mem.long?.n, trials: mem.trials?.n, misses: mem.misses?.n };
   return { mats: o.mats.map(m => m[0]), stages: ['앱의 분석', '시장 방향', '고르기', '계좌'], apps: list, holes: o.holes, turn: o.turn, turnCut: [], rules: [], mems: o.mems.map(x => ({ ...x, v: val[x.key] })), memRule: { t: '매일 밤 11:30', who: '프로그램', rule: '되풀이되면 굳히고, 안 보이면 잊는다' }, test: o.test,
-    x: { byId, edges: o.edges, life: o.life, seats: o.seats, rules: o.rules, matIds: o.mats.map(m => m[1]), dirs: o.dirs, order: o.order, history: o.history, evo: o.live.evo, mem, memuse: o.memuse, built: o.built, say: o.say, steps: o.steps, sig: o.sig, move: o.move, health: o.health } };
+    x: { byId, edges: o.edges, life: o.life, seats: o.seats, rules: o.rules, matIds: o.mats.map(m => m[1]), dirs: o.dirs, order: o.order, history: o.history, feed: o.feed || [], evo: o.live.evo, plan: o.plan, macro: o.macro, mem, memuse: o.memuse, built: o.built, say: o.say, steps: o.steps, sig: o.sig, move: o.move, health: o.health } };
 }
 const show = o => { const c = o.nodes.find(n => n.id === 'acct'); if (/꺼짐/.test(c?.now?.a || '')) o.turn[2].t = '저절로 열기는 꺼짐'; o.turn[2].go = 'app:acct'; $('#gate').hidden = true; $('#app').hidden = false; window.MAP = toMap(o); window.drawMap(); };
 const ask = t => { $('#app').hidden = true; $('#gate').hidden = false; $('#gmsg').textContent = t || ''; };

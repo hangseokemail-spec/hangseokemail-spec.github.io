@@ -27,6 +27,7 @@ import datetime as dt
 SETTLE_DAYS = 2      # 답이 이만큼의 거래일 자료에서 이어져야 바뀐 것으로 침
 SAME_D, SAME_N = 7, 2      # 같은 회사의 큰 소식으로 이만큼(일) 안에 바로 여는 횟수
 NEWS_H = 26          # 글 소식 파일이 이보다 묵으면 못 읽은 것
+CALL_OFF = 10        # 석스 콜의 답이 이만큼(일) 넘게 없으면 다루지 않는 회사로 봄
 CALL_D = 4           # 실적 신호와 레이더의 콜 날짜가 이만큼(일) 안이면 같은 발표
 QUIET_MIN = 20       # 보유를 고친 지 이만큼(분) 지나야 회의를 엶. 여러 종목을 이어서 넣으실 때 한 번만 열리게
 TONE = {'매수': {'up': ('강하게', '차트도 사기 좋은 자리입니다.'), 'mid': ('보통', '차트는 아직 사기 좋은 자리를 기다리고 있습니다.'), 'down': ('조심스럽게', '차트로는 위험 구간이라 산 뒤에 더 내릴 수 있습니다. 사는 이유는 회사 쪽에 있습니다.')},
@@ -54,17 +55,32 @@ def lately(q, a, t, now, but='', days=SAME_D):
 
 
 def ruled(moves):
-    """{(앱, 티커)} = 지금 답이 회사 사정이 아니라 앱의 계산법이 바뀌어 달라진 것(core/share/moves.json의 rule)."""
+    """{(앱, 티커): 그 자료의 날} = 가장 새로 달라진 답이 회사 사정이 아니라 앱의 계산법 때문인 것(core/share/moves.json의 rule)."""
     last = {}
     for m in (moves or {}).get('moves') or [] if isinstance(moves, dict) else []:
         if isinstance(m, dict) and m.get('turn'):
             k = (m.get('app'), m.get('on'))
             if k not in last or m.get('n', 0) > last[k].get('n', 0):
                 last[k] = m
-    return {k for k, m in last.items() if m.get('rule')}
+    return {k: str(m.get('asof') or '') for k, m in last.items() if m.get('rule')}
 
 
-def apps(q, a, names, board, now, put, say, nm, rule=frozenset(), rid='', cut='', step=None, close=None):
+def called(q, a, t, day):
+    """석스 콜이 요즘 다루던 회사인가 — 하루 이틀 빠진 것은 다루는 것으로, CALL_OFF일 넘게 답이 없으면 그만 다루는 것으로 보고 저울을 읽는다."""
+    v = (q.get(f'{a}|seen:call:{t}') or {}).get('val') or {}
+    seen = max(str(v.get('from') or ''), str(v.get('last') or ''))
+    return bool(seen) and (dt.date.fromisoformat(day) - dt.date.fromisoformat(seen)).days <= CALL_OFF
+
+
+def last_open(t, day, step):
+    """그날이나 그 앞의 마지막 거래일 — 추천을 정한 날이 휴장일이어도 그때의 종가를 찾게."""
+    d = dt.date.fromisoformat(day)
+    while step(t, (d - dt.timedelta(days=1)).isoformat()) != d.isoformat():
+        d -= dt.timedelta(days=1)
+    return d.isoformat()
+
+
+def apps(q, a, names, board, now, put, say, nm, rule=None, rid='', cut='', step=None, close=None):
     """앱의 답. 자료의 날(asof)이 바로 다음 거래일로 이어진 것만 센다. step(티커, 날) = 그날 뒤 첫 거래일, close(티커, 날) = 그날의 종가 또는 None.
     기준은 추천(rid)마다 새로 잡는다. 회의가 본 자료(cut 날까지)에서 이미 나빴던 답은 기준이고, 처음 봤을 때 나빴어도 자료가 그 뒤 날짜면 새로 나빠진 것으로 센다.
     달라진 답이 계산법 때문(rule)이면 회의를 열지 않고 새 기준으로 삼는다. 타점은 보지 않는다(12/25 석스님)."""
@@ -73,15 +89,18 @@ def apps(q, a, names, board, now, put, say, nm, rule=frozenset(), rid='', cut=''
     for t in sorted(names):
         for key, w in {'call': 'pb', 'value': 'fund'}.items():
             n, day, k = at.get((w, t)), asof.get(w), f'{a}|seen:{key}:{t}'
-            if not n or n.get('d') not in ('up', 'mid', 'down') or not day or key == 'value' and (('pb', t) in at or f'{a}|seen:call:{t}' in q):      # 못 읽은 답은 바뀐 것으로 치지 않음. 석스 콜이 다루는 회사의 저울은 따로 세지 않음(오늘만 빠진 때도)
+            if not n or n.get('d') not in ('up', 'mid', 'down') or not day or key == 'value' and (('pb', t) in at or called(q, a, t, day)):      # 못 읽은 답은 바뀐 것으로 치지 않음. 석스 콜이 다루는 회사의 저울은 따로 세지 않음(오늘만 빠진 때도)
                 continue
             on, m = n['d'] == 'down', q.get(k)
-            if not m or m['val'].get('rid') != rid:
-                new = on and day > cut
+            if step(t, (dt.date.fromisoformat(day) - dt.timedelta(days=1)).isoformat()) != day:      # 휴장일에 찍힌 자료는 새 거래일의 것이 아님
+                continue
+            if not m or m['val'].get('rid') != rid or not {'on', 'last', 'days', 'from', 'n'} <= set(m['val']):      # 옛 모양으로 적힌 것도 기준부터 다시
+                old = (m or {'val': {}})['val']
+                new = on and day > cut and not (old.get('on') and old.get('from', '9') <= cut)      # 앞 추천 때 이미 나쁘다고 세어 회의가 본 답은 새 추천에서 다시 세지 않음
                 m = _memo(q, k, {'rid': rid, 'on': on and not new, 'last': '', 'days': 0, 'from': cut if new else day, 'n': (m or {'val': {}})['val'].get('n', 0)}, now)
             v = m['val']
             if on == v['on']:
-                if day >= v['from']:
+                if day >= max(v['from'], v['last']):      # 묵은 자료가 다시 온 것으로 이어지던 날을 지우지 않음
                     v.update(days=0, last='', **{'from': day})
                 continue
             if v['last'] and day <= v['last'] or day <= v['from']:      # 아직 새 날의 자료가 아님
@@ -89,9 +108,10 @@ def apps(q, a, names, board, now, put, say, nm, rule=frozenset(), rid='', cut=''
             v.update(days=v['days'] + 1 if v['last'] and step(t, v['last']) == day else 1, last=day)
             if v['days'] < SETTLE_DAYS:
                 continue
-            was, is_ = (close(t, d) if close else None for d in (v['from'], day))
+            was, is_ = (close(t, last_open(t, d, step)) if close else None for d in (v['from'], day))
+            by_rule = (rule or {}).get((w, t), '') > v['from']      # 마지막으로 괜찮았던 날 뒤의 계산법 변경만. 한 달 전의 변경이 이번 소식을 가리지 않게
             v.update(on=on, days=0, last='', **{'from': day})
-            if on and (w, t) not in rule:
+            if on and day > cut and not by_rule:      # 두 날 모두 추천을 정한 회의가 본 자료면 새 소식이 아님
                 v['n'] += 1
                 rose = bool(was and is_ and is_ > was)      # 주가를 모르면 비싸진 것이라고 짐작하지 않고 바로 봄
                 line = f"{nm.get(t, t)}: " + ("석스 콜이 '사지 마세요'로 바뀌어 두 거래일째 이어집니다. " if key == 'call' else "펀더멘털 저울이 '사지 마세요'로 바뀌어 두 거래일째 이어집니다. ") \
@@ -99,17 +119,26 @@ def apps(q, a, names, board, now, put, say, nm, rule=frozenset(), rid='', cut=''
                 put(q, a, f'app-{key}:{t}', 'week' if rose else 'now', v['n'], say('바꿀 신호', line, str(n.get('k')), t=t), now)
 
 
+def side(rec, was, now_, had, qty):
+    """아직 하지 않은 매매의 방향 → '매수' | '매도' | None. rec 추천 비중, was 앞 추천의 비중(앞 추천이 없으면 None), now_ 지금 비중(현금을 모르면 None), had 추천을 정한 때의 수량, qty 지금 수량.
+    주가가 움직여 비중만 달라진 것과 이미 사고파신 것(추천을 정한 뒤 다 파신 것도)은 방향이 없다."""
+    if rec and qty <= had and (not qty and not had or (was is None or rec > was) and now_ is not None and now_ < rec - NEAR):
+        return '매수'
+    if qty and qty >= had and (not rec or (was is None or rec < was) and now_ is not None and now_ > rec + NEAR):
+        return '매도' if had else None      # 추천을 정한 뒤에 사신 것은 파는 추천이 없었음
+    return None
+
+
 def tone(rows, board, expect):
-    """이미 정한 추천을 얼마나 강하게 말할지(12/25 석스님: "타점은 매수 매도 추천의 얘기 강도를 조절할 때 정도"). rows = [(티커, 지금 비중 또는 None, 추천 비중)] → {티커: {side, lv, line}}.
+    """이미 정한 추천을 얼마나 강하게 말할지(12/25 석스님: "타점은 매수 매도 추천의 얘기 강도를 조절할 때 정도"). rows = [(티커, side의 답)] → {티커: {side, lv, line}}.
     말의 세기만 바꾼다. 종목·비중·사는 날·회의에는 쓰지 않는다. 타점이 없거나 expect(끝난 마지막 거래일)의 것이 아니면 세기를 말하지 않는다."""
     if ((board.get('apps') or {}).get('ta') or {}).get('asof') != expect:
         return {}
     at, out = {n.get('on'): n.get('d') for n in board.get('notes') or [] if isinstance(n, dict) and n.get('app') == 'ta'}, {}
-    for t, now_, rec in rows:
-        d, side = at.get(t), '매수' if rec and (now_ or 0) < rec - NEAR else '매도' if now_ and now_ > (rec or 0) + NEAR else None
-        if side and d in TONE[side]:
-            lv, line = TONE[side][d]
-            out[t] = {'side': side, 'lv': lv, 'line': line}
+    for t, way in rows:
+        if way and at.get(t) in TONE[way]:
+            lv, line = TONE[way][at[t]]
+            out[t] = {'side': way, 'lv': lv, 'line': line}
     return out
 
 
@@ -172,7 +201,7 @@ def news_bad(box, now):
         old = True
     bad = ['글에서 나온 큰 소식이 하루 넘게 묵음'] if old else []
     f = box.get('apps') or box.get('feeds') or {}
-    if not isinstance(f, dict):
+    if not isinstance(f, dict) or not f:      # 원천 목록이 비었으면 새 소식이 없는 것이 아니라 어디서도 읽지 않은 것
         return bad + ['글 소식의 원천 상태를 읽지 못함']
     return bad + [f'글 소식의 원천 {k}을 읽지 못함' for k, v in f.items() if isinstance(v, dict) and v.get('stop', v.get('ok') is False)]      # stop = 새 소식을 못 보고 있음. ok는 미룬 이야기 한 건에도 false라 stop이 없을 때만 봄
 

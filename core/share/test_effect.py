@@ -5,6 +5,7 @@ import os
 import tempfile
 
 import effect as E
+E.MOVED = {}                                # 여기서는 두 앱을 모두 시험한다
 
 NOW = '2026-12-24T09:00:00+09:00'
 
@@ -42,7 +43,7 @@ class AI:
 def matched(L, now):
     """원문과 모두 맞았다고 치는 check.py의 결과"""
     ss = (E.load(f'{L}/share/news.json') or {}).get('stories') or []
-    put(f'{L}/share/check.json', {'rules': E.C.RULES, 'made': now, 'ok': True, 'items': {s['id']: {'rev': s['rev'], 'ok': True, **{k: s[k] for k in ('line', 'on', 'why', 'sure', 'dir', 'open', 'origins', 'src')}} for s in ss if s['sure'] != '소문'}})
+    put(f'{L}/share/check.json', {'rules': E.C.RULES, 'made': now, 'ok': True, 'items': {s['id']: {'rev': s['rev'], 'ok': True, **{k: s[k] for k in ('line', 'on', 'why', 'sure', 'dir', 'open', 'origins', 'src')}, **({'seen': '공시', 'part': '성장', 'nums': [], 'roots': 1})} for s in ss if s['sure'] != '소문'}})
 
 
 def go(hub, L, ai, now=NOW, match=True):
@@ -148,12 +149,37 @@ def test_needs_match():
 def test_receipt():
     """석스 콜이 실제로 본 판만 썼다고 적는다"""
     hub, L = setup([story(1, ['AAA'])])
-    x = {'id': 'news:s1', 'about': '회사', 'on': ['AAA'], 'kind': '소식', 'line': '올해 매출 전망을 80억 달러로 낮췄다.', 'why': '볼 점', 'dir': '나쁨', 'sure': '확인', 'day': '2026-12-22', 'seen': '공시', 'part': '성장', 'nums': [], 'roots': 1, 'src': [{'name': 'SEC', 'url': 'https://www.sec.gov/1'}], 'open': True}
-    E.lane.put(L, 'news', [x], NOW)
+    x = {'id': 'news:s1', 'about': '회사', 'on': ['AAA'], 'kind': '소식', 'line': story(1, ['AAA'])['line'], 'why': story(1, ['AAA'])['why'], 'dir': '나쁨', 'sure': '확인', 'day': '2026-12-22', 'seen': '공시', 'part': '성장', 'nums': [], 'roots': 1, 'src': story(1, ['AAA'])['src'], 'origins': story(1, ['AAA'])['origins'], 'open': True}
+    send = lambda x: (put(f'{L}/share/check.json', {'rules': E.C.RULES, 'items': {'s1': {'ok': True, 'rev': 1, **{k: x.get(k) for k in E.lane.SAME}}}}), E.lane.put(L, 'news', [x], NOW))  # noqa: E731
+    send(x)
     go(hub, L, lambda *a: '[]')
     assert E.lane.log(L, 'pb', 'used') == {}                       # AI가 답하지 못했으면 다음에 다시 받는다
     go(hub, L, lambda *a: json.dumps([{'id': '1', 'check': '낮추기', 'lean': '적정 가격', 'settle': '실적', 'why': '이유'}]))
     assert E.lane.log(L, 'pb', 'used') == {'news/news:s1': 1} and E.lane.rows(f'{L}/share/lane/used/pb.jsonl')[0]['did'] == '반영'
+    send({**x, 'line': '올해 매출 전망을 다시 100억 달러로 올렸다.'})      # 판단하는 사이에 온 새 판에는 옛 판단으로 답하지 않는다
+    go(hub, L, lambda *a: '[]', match=False)
+    assert E.lane.log(L, 'pb', 'used') == {'news/news:s1': 1} and E.lane.take(L, 'pb', NOW)[0]['rev'] == 2
+
+
+def test_reread():
+    """판 번호가 그대로여도 원문과 다시 맞춰 문장이나 방향이 바뀌면 옛 판단을 떼고 다시 묻는다"""
+    hub, L = setup([story(1, ['AAA'])])
+    assert checks(go(hub, L, AI(LOW, SHAKE))['pb']) == ['낮추기']
+    edit(f'{L}/share/check.json', lambda d: d['items']['s1'].update(dir='좋음', line='올해 매출 전망을 다시 100억 달러로 올렸다.'))
+    ai = AI(LOW, SHAKE)
+    ai.a = {'': LOW}
+    assert '낮추기' not in checks(go(hub, L, lambda *a: ai.q.append(1) or '[]', match=False)['pb']) and ai.q
+
+
+def test_bad_fact_does_not_expire():
+    """확인된 악재는 기간이 지나도 새 분기가 오기 전에는 AI의 '끝남'으로 지워지지 않는다"""
+    s, end = story(1, ['AAA']), AI({'check': '끝남'}, {'check': '끝남'})
+    for now in ('2027-01-25T09:00:00+09:00', '2027-04-26T09:00:00+09:00'):          # 석스 콜 31일 뒤, 저울 121일 뒤
+        hub, L = setup([s])
+        out = go(hub, L, end, now)
+        assert checks(out['pb']) == ['확인 중'] and checks(out['fund']) == ['확인 중'], (now, out)
+    edit(f'{hub}/fund/index.json', lambda d: d['rows'][0].update(end='2026-12-31'))
+    assert not checks(go(hub, L, end, now)['fund'])
 
 
 def test_withdraw():

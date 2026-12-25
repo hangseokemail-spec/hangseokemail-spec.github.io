@@ -1,6 +1,6 @@
 {
- "rules": "evo/2",
- "made": "2026-12-25T11:09:16+09:00",
+ "rules": "evo/3",
+ "made": "2026-12-25T13:02:55+09:00",
  "apps": {
   "brief": {
    "name": "석스 브리프",
@@ -43,6 +43,7 @@
       "diff": null,
       "every": null,
       "by": [],
+      "last": null,
       "sure": false,
       "need": 6,
       "better": false
@@ -63,6 +64,7 @@
       "diff": null,
       "every": null,
       "by": [],
+      "last": null,
       "sure": false,
       "need": 6,
       "better": false
@@ -83,6 +85,7 @@
       "diff": null,
       "every": null,
       "by": [],
+      "last": null,
       "sure": false,
       "need": 6,
       "better": false
@@ -103,6 +106,7 @@
       "diff": null,
       "every": null,
       "by": [],
+      "last": null,
       "sure": false,
       "need": 6,
       "better": false
@@ -123,6 +127,7 @@
       "diff": null,
       "every": null,
       "by": [],
+      "last": null,
       "sure": false,
       "need": 6,
       "better": false
@@ -143,6 +148,7 @@
       "diff": null,
       "every": null,
       "by": [],
+      "last": null,
       "sure": false,
       "need": 6,
       "better": false
@@ -163,6 +169,7 @@
       "diff": null,
       "every": null,
       "by": [],
+      "last": null,
       "sure": false,
       "need": 6,
       "better": false
@@ -183,6 +190,7 @@
       "diff": null,
       "every": null,
       "by": [],
+      "last": null,
       "sure": false,
       "need": 6,
       "better": false
@@ -203,6 +211,7 @@
       "diff": null,
       "every": null,
       "by": [],
+      "last": null,
       "sure": false,
       "need": 6,
       "better": false
@@ -231,6 +240,7 @@
       "diff": null,
       "every": null,
       "by": [],
+      "last": null,
       "sure": false,
       "need": 6,
       "better": false
@@ -251,6 +261,7 @@
       "diff": null,
       "every": null,
       "by": [],
+      "last": null,
       "sure": false,
       "need": 4,
       "better": false
@@ -272,6 +283,7 @@
       "diff": null,
       "every": null,
       "by": [],
+      "last": null,
       "sure": false,
       "need": 4,
       "better": false
@@ -292,6 +304,7 @@
       "diff": null,
       "every": null,
       "by": [],
+      "last": null,
       "sure": false,
       "need": 4,
       "better": false
@@ -313,6 +326,7 @@
       "diff": null,
       "every": null,
       "by": [],
+      "last": null,
       "sure": false,
       "need": 4,
       "better": false
@@ -333,6 +347,7 @@
       "diff": null,
       "every": null,
       "by": [],
+      "last": null,
       "sure": false,
       "need": 4,
       "better": false
@@ -354,6 +369,7 @@
       "diff": null,
       "every": null,
       "by": [],
+      "last": null,
       "sure": false,
       "need": 4,
       "better": false
@@ -402,6 +418,7 @@
       "diff": null,
       "every": null,
       "by": [],
+      "last": null,
       "sure": false,
       "need": 4,
       "better": false
@@ -422,6 +439,7 @@
       "diff": null,
       "every": null,
       "by": [],
+      "last": null,
       "sure": false,
       "need": 4,
       "better": false
@@ -442,6 +460,7 @@
       "diff": null,
       "every": null,
       "by": [],
+      "last": null,
       "sure": false,
       "need": 4,
       "better": false
@@ -462,6 +481,7 @@
       "diff": null,
       "every": null,
       "by": [],
+      "last": null,
       "sure": false,
       "need": 4,
       "better": false
@@ -482,6 +502,7 @@
       "diff": null,
       "every": null,
       "by": [],
+      "last": null,
       "sure": false,
       "need": 4,
       "better": false
@@ -502,6 +523,7 @@
       "diff": null,
       "every": null,
       "by": [],
+      "last": null,
       "sure": false,
       "need": 4,
       "better": false
@@ -522,6 +544,7 @@
       "diff": null,
       "every": null,
       "by": [],
+      "last": null,
       "sure": false,
       "need": 4,
       "better": false
@@ -548,6 +571,7 @@
       "diff": null,
       "every": null,
       "by": [],
+      "last": null,
       "sure": false,
       "need": 4,
       "better": false
@@ -596,6 +620,7 @@
       "diff": null,
       "every": null,
       "by": [],
+      "last": null,
       "sure": false,
       "need": 4,
       "better": false
@@ -616,6 +641,7 @@
       "diff": null,
       "every": null,
       "by": [],
+      "last": null,
       "sure": false,
       "need": 4,
       "better": false
@@ -636,6 +662,7 @@
       "diff": null,
       "every": null,
       "by": [],
+      "last": null,
       "sure": false,
       "need": 4,
       "better": false
@@ -656,6 +683,7 @@
       "diff": null,
       "every": null,
       "by": [],
+      "last": null,
       "sure": false,
       "need": 4,
       "better": false
@@ -676,6 +704,7 @@
       "diff": null,
       "every": null,
       "by": [],
+      "last": null,
       "sure": false,
       "need": 4,
       "better": false
@@ -696,6 +725,7 @@
       "diff": null,
       "every": null,
       "by": [],
+      "last": null,
       "sure": false,
       "need": 4,
       "better": false
@@ -716,6 +746,7 @@
       "diff": null,
       "every": null,
       "by": [],
+      "last": null,
       "sure": false,
       "need": 4,
       "better": false
@@ -736,6 +767,7 @@
       "diff": null,
       "every": null,
       "by": [],
+      "last": null,
       "sure": false,
       "need": 4,
       "better": false
@@ -763,6 +795,7 @@
       "diff": null,
       "every": null,
       "by": [],
+      "last": null,
       "sure": false,
       "need": 4,
       "better": false
@@ -811,6 +844,7 @@
       "diff": null,
       "every": null,
       "by": [],
+      "last": null,
       "sure": false,
       "need": 6,
       "better": false
@@ -831,6 +865,7 @@
       "diff": null,
       "every": null,
       "by": [],
+      "last": null,
       "sure": false,
       "need": 6,
       "better": false
@@ -851,6 +886,7 @@
       "diff": null,
       "every": null,
       "by": [],
+      "last": null,
       "sure": false,
       "need": 6,
       "better": false
@@ -871,6 +907,7 @@
       "diff": null,
       "every": null,
       "by": [],
+      "last": null,
       "sure": false,
       "need": 6,
       "better": false
@@ -891,6 +928,7 @@
       "diff": null,
       "every": null,
       "by": [],
+      "last": null,
       "sure": false,
       "need": 6,
       "better": false
@@ -915,6 +953,7 @@
       "diff": null,
       "every": null,
       "by": [],
+      "last": null,
       "sure": false,
       "need": 6,
       "better": false
@@ -963,6 +1002,7 @@
       "diff": null,
       "every": null,
       "by": [],
+      "last": null,
       "sure": false,
       "need": 4,
       "better": false
@@ -983,6 +1023,7 @@
       "diff": null,
       "every": null,
       "by": [],
+      "last": null,
       "sure": false,
       "need": 4,
       "better": false
@@ -1003,6 +1044,7 @@
       "diff": null,
       "every": null,
       "by": [],
+      "last": null,
       "sure": false,
       "need": 4,
       "better": false
@@ -1023,6 +1065,7 @@
       "diff": null,
       "every": null,
       "by": [],
+      "last": null,
       "sure": false,
       "need": 4,
       "better": false
@@ -1043,6 +1086,7 @@
       "diff": null,
       "every": null,
       "by": [],
+      "last": null,
       "sure": false,
       "need": 4,
       "better": false
@@ -1063,6 +1107,7 @@
       "diff": null,
       "every": null,
       "by": [],
+      "last": null,
       "sure": false,
       "need": 4,
       "better": false
@@ -1083,6 +1128,7 @@
       "diff": null,
       "every": null,
       "by": [],
+      "last": null,
       "sure": false,
       "need": 4,
       "better": false
@@ -1103,6 +1149,7 @@
       "diff": null,
       "every": null,
       "by": [],
+      "last": null,
       "sure": false,
       "need": 4,
       "better": false
@@ -1123,6 +1170,7 @@
       "diff": null,
       "every": null,
       "by": [],
+      "last": null,
       "sure": false,
       "need": 4,
       "better": false
@@ -1143,6 +1191,7 @@
       "diff": null,
       "every": null,
       "by": [],
+      "last": null,
       "sure": false,
       "need": 4,
       "better": false
@@ -1163,6 +1212,7 @@
       "diff": null,
       "every": null,
       "by": [],
+      "last": null,
       "sure": false,
       "need": 4,
       "better": false
@@ -1193,6 +1243,7 @@
       "diff": null,
       "every": null,
       "by": [],
+      "last": null,
       "sure": false,
       "need": 4,
       "better": false
@@ -1241,6 +1292,7 @@
       "diff": null,
       "every": null,
       "by": [],
+      "last": null,
       "sure": false,
       "need": 6,
       "better": false
@@ -1261,6 +1313,7 @@
       "diff": null,
       "every": null,
       "by": [],
+      "last": null,
       "sure": false,
       "need": 6,
       "better": false
@@ -1281,6 +1334,7 @@
       "diff": null,
       "every": null,
       "by": [],
+      "last": null,
       "sure": false,
       "need": 6,
       "better": false
@@ -1301,6 +1355,7 @@
       "diff": null,
       "every": null,
       "by": [],
+      "last": null,
       "sure": false,
       "need": 6,
       "better": false
@@ -1321,6 +1376,7 @@
       "diff": null,
       "every": null,
       "by": [],
+      "last": null,
       "sure": false,
       "need": 6,
       "better": false
@@ -1341,6 +1397,7 @@
       "diff": null,
       "every": null,
       "by": [],
+      "last": null,
       "sure": false,
       "need": 6,
       "better": false
@@ -1361,6 +1418,7 @@
       "diff": null,
       "every": null,
       "by": [],
+      "last": null,
       "sure": false,
       "need": 6,
       "better": false
@@ -1387,6 +1445,7 @@
       "diff": null,
       "every": null,
       "by": [],
+      "last": null,
       "sure": false,
       "need": 6,
       "better": false
@@ -1435,6 +1494,7 @@
       "diff": null,
       "every": null,
       "by": [],
+      "last": null,
       "sure": false,
       "need": 4,
       "better": false
@@ -1455,6 +1515,7 @@
       "diff": null,
       "every": null,
       "by": [],
+      "last": null,
       "sure": false,
       "need": 4,
       "better": false
@@ -1475,6 +1536,7 @@
       "diff": null,
       "every": null,
       "by": [],
+      "last": null,
       "sure": false,
       "need": 4,
       "better": false
@@ -1495,6 +1557,7 @@
       "diff": null,
       "every": null,
       "by": [],
+      "last": null,
       "sure": false,
       "need": 4,
       "better": false
@@ -1518,6 +1581,7 @@
       "diff": null,
       "every": null,
       "by": [],
+      "last": null,
       "sure": false,
       "need": 4,
       "better": false
@@ -1566,6 +1630,7 @@
       "diff": null,
       "every": null,
       "by": [],
+      "last": null,
       "sure": false,
       "need": 6,
       "better": false
@@ -1586,6 +1651,7 @@
       "diff": null,
       "every": null,
       "by": [],
+      "last": null,
       "sure": false,
       "need": 6,
       "better": false
@@ -1606,6 +1672,7 @@
       "diff": null,
       "every": null,
       "by": [],
+      "last": null,
       "sure": false,
       "need": 6,
       "better": false
@@ -1626,6 +1693,7 @@
       "diff": null,
       "every": null,
       "by": [],
+      "last": null,
       "sure": false,
       "need": 6,
       "better": false
@@ -1646,6 +1714,7 @@
       "diff": null,
       "every": null,
       "by": [],
+      "last": null,
       "sure": false,
       "need": 6,
       "better": false
@@ -1666,6 +1735,7 @@
       "diff": null,
       "every": null,
       "by": [],
+      "last": null,
       "sure": false,
       "need": 6,
       "better": false
@@ -1686,6 +1756,7 @@
       "diff": null,
       "every": null,
       "by": [],
+      "last": null,
       "sure": false,
       "need": 6,
       "better": false
@@ -1706,6 +1777,7 @@
       "diff": null,
       "every": null,
       "by": [],
+      "last": null,
       "sure": false,
       "need": 6,
       "better": false
@@ -1726,6 +1798,7 @@
       "diff": null,
       "every": null,
       "by": [],
+      "last": null,
       "sure": false,
       "need": 6,
       "better": false
@@ -1754,6 +1827,7 @@
       "diff": null,
       "every": null,
       "by": [],
+      "last": null,
       "sure": false,
       "need": 6,
       "better": false
@@ -1803,6 +1877,7 @@
       "diff": null,
       "every": null,
       "by": [],
+      "last": null,
       "sure": false,
       "need": 6,
       "better": false
@@ -1823,6 +1898,7 @@
       "diff": null,
       "every": null,
       "by": [],
+      "last": null,
       "sure": false,
       "need": 6,
       "better": false
@@ -1843,6 +1919,7 @@
       "diff": null,
       "every": null,
       "by": [],
+      "last": null,
       "sure": false,
       "need": 6,
       "better": false
@@ -1863,6 +1940,7 @@
       "diff": null,
       "every": null,
       "by": [],
+      "last": null,
       "sure": false,
       "need": 6,
       "better": false
@@ -1883,6 +1961,7 @@
       "diff": null,
       "every": null,
       "by": [],
+      "last": null,
       "sure": false,
       "need": 6,
       "better": false
@@ -1903,6 +1982,7 @@
       "diff": null,
       "every": null,
       "by": [],
+      "last": null,
       "sure": false,
       "need": 6,
       "better": false
@@ -1923,6 +2003,7 @@
       "diff": null,
       "every": null,
       "by": [],
+      "last": null,
       "sure": false,
       "need": 6,
       "better": false
@@ -1943,6 +2024,7 @@
       "diff": null,
       "every": null,
       "by": [],
+      "last": null,
       "sure": false,
       "need": 6,
       "better": false
@@ -1963,6 +2045,7 @@
       "diff": null,
       "every": null,
       "by": [],
+      "last": null,
       "sure": false,
       "need": 6,
       "better": false
@@ -1983,6 +2066,7 @@
       "diff": null,
       "every": null,
       "by": [],
+      "last": null,
       "sure": false,
       "need": 6,
       "better": false
@@ -2012,6 +2096,7 @@
       "diff": null,
       "every": null,
       "by": [],
+      "last": null,
       "sure": false,
       "need": 6,
       "better": false
@@ -2060,6 +2145,7 @@
       "diff": null,
       "every": null,
       "by": [],
+      "last": null,
       "sure": false,
       "need": 6,
       "better": false
@@ -2080,6 +2166,7 @@
       "diff": null,
       "every": null,
       "by": [],
+      "last": null,
       "sure": false,
       "need": 6,
       "better": false
@@ -2100,6 +2187,7 @@
       "diff": null,
       "every": null,
       "by": [],
+      "last": null,
       "sure": false,
       "need": 6,
       "better": false
@@ -2120,6 +2208,7 @@
       "diff": null,
       "every": null,
       "by": [],
+      "last": null,
       "sure": false,
       "need": 6,
       "better": false
@@ -2140,6 +2229,7 @@
       "diff": null,
       "every": null,
       "by": [],
+      "last": null,
       "sure": false,
       "need": 6,
       "better": false
@@ -2160,6 +2250,7 @@
       "diff": null,
       "every": null,
       "by": [],
+      "last": null,
       "sure": false,
       "need": 6,
       "better": false
@@ -2180,6 +2271,7 @@
       "diff": null,
       "every": null,
       "by": [],
+      "last": null,
       "sure": false,
       "need": 6,
       "better": false
@@ -2206,6 +2298,7 @@
       "diff": null,
       "every": null,
       "by": [],
+      "last": null,
       "sure": false,
       "need": 6,
       "better": false
@@ -2217,14 +2310,14 @@
    "name": "기업 TOP100",
    "what": "증권가 의견을 보는 법",
    "today": "적음",
-   "asof": "2026-12-23",
+   "asof": "2026-12-24",
    "logged": 1,
    "graded": 0,
    "generation": 1,
    "alive": 8,
    "dead": 0,
    "memory": 1.0,
-   "priced": 0.93,
+   "priced": 1.0,
    "answer": "지금 방법 그대로",
    "ready": [],
    "rows": [
@@ -2245,7 +2338,7 @@
       "mem": 0.3
      },
      "gen": 1,
-     "same": 0.28,
+     "same": 0.31,
      "days": 0,
      "score": null,
      "versus": {
@@ -2254,6 +2347,7 @@
       "diff": null,
       "every": null,
       "by": [],
+      "last": null,
       "sure": false,
       "need": 4,
       "better": false
@@ -2265,7 +2359,7 @@
       "mem": 1.0
      },
      "gen": 1,
-     "same": 0.06,
+     "same": 0.08,
      "days": 0,
      "score": null,
      "versus": {
@@ -2274,6 +2368,7 @@
       "diff": null,
       "every": null,
       "by": [],
+      "last": null,
       "sure": false,
       "need": 4,
       "better": false
@@ -2285,7 +2380,7 @@
       "skill": 1.0
      },
      "gen": 1,
-     "same": 0.18,
+     "same": 0.2,
      "days": 0,
      "score": null,
      "versus": {
@@ -2294,6 +2389,7 @@
       "diff": null,
       "every": null,
       "by": [],
+      "last": null,
       "sure": false,
       "need": 4,
       "better": false
@@ -2305,7 +2401,7 @@
       "turn": 1.0
      },
      "gen": 1,
-     "same": 0.04,
+     "same": 0.0,
      "days": 0,
      "score": null,
      "versus": {
@@ -2314,6 +2410,7 @@
       "diff": null,
       "every": null,
       "by": [],
+      "last": null,
       "sure": false,
       "need": 4,
       "better": false
@@ -2325,7 +2422,7 @@
       "room": 1.0
      },
      "gen": 1,
-     "same": 0.06,
+     "same": 0.23,
      "days": 0,
      "score": null,
      "versus": {
@@ -2334,6 +2431,7 @@
       "diff": null,
       "every": null,
       "by": [],
+      "last": null,
       "sure": false,
       "need": 4,
       "better": false
@@ -2345,7 +2443,7 @@
       "inside": 1.0
      },
      "gen": 1,
-     "same": 0.1,
+     "same": 0.12,
      "days": 0,
      "score": null,
      "versus": {
@@ -2354,6 +2452,7 @@
       "diff": null,
       "every": null,
       "by": [],
+      "last": null,
       "sure": false,
       "need": 4,
       "better": false
@@ -2370,7 +2469,7 @@
       "inside": 1.0
      },
      "gen": 1,
-     "same": 0.11,
+     "same": 0.23,
      "days": 0,
      "score": null,
      "versus": {
@@ -2379,6 +2478,7 @@
       "diff": null,
       "every": null,
       "by": [],
+      "last": null,
       "sure": false,
       "need": 4,
       "better": false

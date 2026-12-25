@@ -309,7 +309,7 @@ def main():
         ws.sort(key=lambda w: w['t'])
         w0 = ws[-1]
         rec = {'state': 'wait', 'kind': w0['kind'], 'task': w0['task'] + (' 외 %d건' % (len(ws) - 1) if len(ws) > 1 else ''), 'project': w0['project'],
-               'why': '통로 멈춤', 'waiting_on': '서버 일감 통로가 %s 뒤로 결과를 하나도 못 냄 — 이 AI 잘못 아님, 통로가 살아나면 받은 %d건이 바로 돎' % (last_out.strftime('%m/%d %H:%M'), len(ws)),
+               'why': '통로 멈춤', 'waiting_on': '서버 일감 통로가 %s 이후로 결과를 하나도 못 냄 — 이 AI 문제가 아님, 통로가 살아나면 받은 %d건을 바로 처리' % (last_out.strftime('%m/%d %H:%M'), len(ws)),
                'since': ws[0]['t'].isoformat(timespec='minutes'), 'src': '일감 통로 — 서버 쪽 멈춤', 'rid': w0['rid'], '_t': NOW, 'model': w0['model'],
                'also': [{'state': 'wait', 'kind': w['kind'], 'task': w['task'], 'project': w['project'], 'since': w['t'].isoformat(timespec='minutes'), 'model': w['model'], 'why': '통로 멈춤'} for w in ws[:-1]][-5:]}
         members[mid] = rec
@@ -361,7 +361,7 @@ def main():
             q = live[-1]
             late = NOW - gtime(bd) > timedelta(hours=SLOW_CHANNEL_H)
             if late:   # 그록봇은 아침 정해진 시각에만 답한다 — 늦은 건 막힘이 아니라 차례 기다림(12/19 석스님 '10시간째' 경고 정리)
-                busy('grok', {'state': 'rest', 'kind': 'rest', 'task': '아침 정해진 시각에 답할 차례 — ' + q[1].strip(), 'project': proj_of(q[1]),
+                busy('grok', {'state': 'rest', 'kind': 'rest', 'task': '아침 정해진 시각에 답할 예정 — ' + q[1].strip(), 'project': proj_of(q[1]),
                               'since': gtime(bd).isoformat(timespec='minutes'), 'src': '그록봇 판 ' + q[0], '_t': gtime(bd)})
                 raise StopIteration
             busy('grok', {'state': 'wait' if late else 'work', **({'why': '무소식', 'waiting_on': f'판에 올린 뒤 {SLOW_CHANNEL_H}시간 넘게 답 없음'} if late else {}), 'kind': 'research', 'task': q[1].strip(), 'project': proj_of(q[1]),
@@ -400,7 +400,7 @@ def main():
         if isinstance(rec.get('files'), list):
             rec['files'] = [str(x)[:80] for x in rec['files'][:6]]
         if not rec.get('task'):   # 12/20 석스님 "정확하게 뭐하는지 써" — 'doing'만 온 줄(beat.py doing을 start 없이)은 그 글이 할 일, 둘 다 없으면 비었다고 드러냄
-            rec['task'] = str(rec.get('doing') or '').strip()[:200] or '일 내용 없음 — 보고 줄에 할 일이 비어 옴'
+            rec['task'] = str(rec.get('doing') or '').strip()[:200] or '일 내용 없음 — 보고에 할 일이 비어 있음'
         rec.update({'since': t.isoformat(timespec='minutes'), 'src': '직접 남긴 한 줄 live/' + base, '_t': t})
         if d.get('sid') or fsid:
             rec['sid'] = str(d.get('sid') or fsid)[-8:]
@@ -457,7 +457,7 @@ def main():
     for m in (ros.get('members') or []) + join:
         mid = m.get('id')
         if mid and mid not in members and m.get('wake'):
-            members[mid] = {'state': 'rest', 'kind': 'rest', 'task': '대기 — 부르면 바로 옵니다', 'src': '깨우는 길: ' + m['wake']}
+            members[mid] = {'state': 'rest', 'kind': 'rest', 'task': '대기 — 부르면 바로 옵니다', 'src': '깨우는 방법: ' + m['wake']}
 
     plist = []
     for p in projects.values():

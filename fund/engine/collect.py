@@ -29,6 +29,7 @@ FRAMES_INST = ['Assets', 'StockholdersEquity']
 PRED = {'SYY': [96021], 'APA': [6769], 'XOM': [34088], 'GOOGL': [1288776], 'DIS': [1001039], 'BLK': [1364742], 'ETN': [31277], 'LIN': [884905], 'MDT': [64670], 'MRVL': [1058057], 'AVGO': [1649338, 1441634]}
 _last = [0.0]
 FORMS = ('10-K', '10-Q', '10-KT', '10-QT')
+CORE = ('Assets', 'NetIncomeLoss', 'ProfitLoss')   # 이 가운데 하나도 없으면 재무제표가 빠진 보고서다
 BACK = 400   # 며칠 앞의 보고서까지 빠졌는지 보나
 
 
@@ -61,9 +62,9 @@ def save(p, o):
 def absent(j, s, today=None):
     """제출 목록(s)에는 있는데 묶음 자료(j)에 값이 하나도 없는 정기 보고서, 오래된 것부터. 접수번호로 맞춰 보므로 가운데 분기만 빠진 것도 찾는다."""
     today = today or dt.date.today(); r = ((s or {}).get('filings') or {}).get('recent') or {}
-    have = {x.get('accn') for G in (j.get('facts') or {}).values() for v in G.values() for L in v.get('units', {}).values() for x in L}
+    G = (j.get('facts') or {}).get('us-gaap') or {}; have = {x.get('accn') for k in CORE for L in (G.get(k) or {}).get('units', {}).values() for x in L}   # 표지 숫자만 있고 재무제표가 빠진 보고서도 빠진 것으로 본다
     o = [dict(form=f, end=r['reportDate'][i], filed=r['filingDate'][i], accn=r['accessionNumber'][i], doc=r['primaryDocument'][i]) for i, f in enumerate(r.get('form') or [])
-         if f.split('/')[0] in FORMS and r['isInlineXBRL'][i] and r['accessionNumber'][i] not in have and (today - dt.date.fromisoformat(r['filingDate'][i])).days <= BACK]
+         if f.split('/')[0] in FORMS and r['isInlineXBRL'][i] and r['accessionNumber'][i] not in have and 0 <= (today - dt.date.fromisoformat(r['filingDate'][i])).days <= BACK]
     return sorted(o, key=lambda x: (x['filed'], x['accn']))
 
 
@@ -81,10 +82,11 @@ def fill(j, cik, s, log=None, today=None, fetch=None):
         try: g = ff.instance_facts(x, cik, r['form'], r['filed'], r['accn'], ('USD', 'shares', 'USD/shares'), ('us-gaap', 'dei')) if x else {}
         except ff.ET.ParseError: x, g = None, {}
         if not x: log.append(f"{r['form']} {r['end']} 원본을 못 읽음")
+        elif not any(t in g for t in CORE) and not r['form'].endswith('/A'): log.append(f"{r['form']} {r['end']} 원본에 이 회사의 재무제표가 없음")
         for t, U in g.items():
             n = 'dei' if t.startswith('Entity') else 'us-gaap'
-            for u, rows in U.items(): j.setdefault('facts', {}).setdefault(n, {}).setdefault(t, {}).setdefault('units', {}).setdefault(u, []).extend(rows)
-        if any(t in g for t in ('Assets', 'NetIncomeLoss', 'ProfitLoss')): done.append(r['end'])   # 표지만 고친 정정 보고서는 세지 않는다
+            for u, rows in U.items(): A = j.setdefault('facts', {}).setdefault(n, {}).setdefault(t, {}).setdefault('units', {}).setdefault(u, []); A.extend(z for z in rows if not any(y.get('accn') == z['accn'] and y.get('start') == z.get('start') and y['end'] == z['end'] for y in A))
+        if any(t in g for t in CORE): done.append(r['end'])   # 표지만 고친 정정 보고서는 세지 않는다
     return done
 
 

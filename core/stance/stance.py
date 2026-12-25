@@ -31,8 +31,10 @@
 """
 import datetime as dt
 import glob
+import importlib.util
 import json
 import os
+import re
 import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -62,6 +64,7 @@ SEATS = (('gpt', '아스트라', '반론', 'gpt-6.3-astra'), ('gemini', '네온'
 INDEXES = ('S&P500', '나스닥100')   # index_moves가 내는 칸
 MEASURABLE = ('SPY', 'QQQ', '^GSPC', '^NDX', 'vix', '^vix', 'hy', 'fg', 'a50', 'dgs10', 'dgs2')   # invalid_if what — measure_now가 읽는 것
 PROMPT_MAX = 60000   # 자리 요청 재료 글자 한도 — 넘으면 실적 카드부터 줄임(중간에서 자르지 않음)
+REF_MAX = 30000      # 그 가운데 실적 참고(radar/latest.json)가 쓸 수 있는 몫
 REQUIRED = ('gpt', 'gemini')   # 프로젝트 지침: Fable(최종 판단)·아스트라·네온이 반드시 앉음 — 평소 회차는 하나라도 빠지면 '잠정'(판단은 내되 확정·반영만 미룸).
 #   12/24 13:42 석스님(급한 날 카드 답): "일단 남은 위원끼리 확정하고.. 향후 다른 ai의 의견을 받아서 전체 의견이 달라진다면 나한테 바로 알리고 수정한거 올리면 됨"
 #   → 급한 날(±2.5%·무효 조건)은 남은 위원끼리 확정 + recheck(빠진 위원), 돌아온 회차에서 국면·방향이 달라지면 '[대세 고침]' 카드(텔레그램), 같으면 카드 없음
@@ -138,6 +141,9 @@ def session_of(P, t):
 
 
 def index_moves(P, day):
+    """쉬는 날(27일 일요일처럼) 여는 회의는 마지막 거래일 종가를 씀 — date 칸에 그날이 남음."""
+    while not P.us_open(day):
+        day -= dt.timedelta(days=1)
     since = (day - dt.timedelta(days=20)).isoformat()
     c = closes(P, ['^GSPC', '^NDX', 'SPY', 'QQQ'], since)
     out = {}
@@ -385,7 +391,7 @@ def emergency(op):
     무효 조건은 check가 남긴 논리값(inv_hit)으로 봄 — 옛 기록만 why 글로."""
     op = op or {}
     inv = op['inv_hit'] if 'inv_hit' in op else any(str(w).startswith('무효 조건') for w in op.get('why') or [])
-    return _big(op.get('moves')) or bool(inv)
+    return _big(_today(op.get('moves'), op.get('day')) if op.get('day') else op.get('moves')) or bool(inv)
 
 
 def _alarm(hub, name, what, todo, t):
@@ -406,10 +412,14 @@ def _big(mv):
     return any(isinstance(v, dict) and v.get('chg') is not None and abs(v['chg']) >= BIG for v in ((mv or {}).get(k) for k in INDEXES))
 
 
+def _today(mv, day):
+    return {k: v for k, v in (mv or {}).items() if not isinstance(v, dict) or v.get('date') in (None, str(day))}
+
+
 def open_mode(hub, P, day, mv, inv, big):
     """'review'(어제 판단 유지/수정만)는 지수 큰 날이 이틀 연속일 때만 — 오늘 무효 조건·실적 큰 날이 있으면 늘 full(JUDGE 17절).
     직전 거래일은 그날 협의체 기록(open/<날짜>.json)의 moves로 봄. 기록이 없으면 full."""
-    if inv or big or not _big(mv):
+    if inv or big or not _big(_today(mv, day)):
         return 'full'
     pday = _prev_session(P, day).isoformat()
     lg = load(sdir(hub, 'log', f'{pday}.json'))
@@ -450,7 +460,7 @@ def check(hub, t=None, day=None, force=None, dry=False, L=None):
         return {'day': day.isoformat(), 'wait': True}
     why = []
     for k, v in mv.items():
-        if v.get('chg') is not None and abs(v['chg']) >= BIG:
+        if v.get('date') == day.isoformat() and v.get('chg') is not None and abs(v['chg']) >= BIG:   # 쉬는 날 회의에 실린 지난 종가로 '큰 날'을 다시 세지 않음
             why.append(f"{k} {v['chg']:+.2f}%")
     cur = load(sdir(hub, 'current.json'), {}) or {}
     inv = invalid_hits(hub, P, LG, cur) if cur.get('direction') else []
@@ -750,27 +760,32 @@ def words_of(hub, L, day, t=None):
     cut, live = judged_at(hub, d0, t)
     if not live:
         return '미확인(카드에 만든 시각이 없어 지난 날에는 넣지 않음)'
-    fs = sorted((f for f in glob.glob(os.path.join(L, 'digest', 'day', '20*', '?m.json')) if f.split(os.sep)[-2] <= cut.date().isoformat()))[-2:]
+    fs = sorted((f for f in glob.glob(os.path.join(L, 'digest', 'day', '20*', '?m.json')) if (f.split(os.sep)[-2], f[-7:-5]) <= (cut.date().isoformat(), 'pm' if cut.hour >= 18 else 'am')))[-2:]
     cards, seen = [], set()
     for f in reversed(fs):   # 새 묶음부터. 같은 일은 한 번만
         for c in (load(f, {}) or {}).get('cards') or []:
             if c.get('claim') and c.get('event_id') not in seen:
                 seen.add(c.get('event_id'))
                 cards.append({**{k: c.get(k) for k in ('cls', 'claim', 'fact', 'stance', 'conf', 'score', 'axis', 'syms')}, 'when': f"{f.split(os.sep)[-2]} {'아침' if f.endswith('am.json') else '저녁'}",
-                              'src': sorted({x.get('name') or x.get('src_key') or '' for x in c.get('src') or []})})
+                              'src': sorted({x.get('name') or x.get('src_key') or '' for x in c.get('src') or []}),
+                              'rooms': sorted({x.get('name') for x in c.get('src') or [] if x.get('name') and not str(x.get('src_key') or '').startswith(('x:', 'news:', 'web:'))})})
     if not cards:
+        old = os.path.join(L, 'wealth', 'stance', day, 'words.json')
+        if os.path.exists(old):   # 앞에 묶은 글이 이번 자료처럼 읽히지 않게
+            os.remove(old)
         return '없음(정리된 글 카드가 없음)'
     top = [c for k in WORD_CLS for c in sorted((c for c in cards if c['cls'] == k), key=lambda c: -(c['score'] or 0))[:{'매크로': 12, '전략': 8, '산업': 8, '기업': 8}.get(k, 4)]]
     lo = (d0 - dt.timedelta(days=10)).isoformat()
     rp = sorted((r for r in ((load(os.path.join(L, 'reports', 'cards', 'index.json'), {}) or {}).get('cards') or {}).values()
-                 if r.get('ok') is not False and r.get('thesis') and lo <= str(r.get('date')) and out_by(r.get('made_at'), cut)), key=lambda r: r['date'], reverse=True)[:8]
+                 if r.get('ok') is not False and r.get('thesis') and lo <= str(r.get('date'))[:10] <= cut.date().isoformat() and out_by(r.get('made_at'), cut)), key=lambda r: r['date'], reverse=True)[:8]
     write(os.path.join(L, 'wealth', 'stance', day, 'words.json'), {
         '_설명': '대세 협의체가 읽는 글과 리포트. 공개 저장소에 옮기지 않는다. 참고 자료이며 답을 저절로 바꾸지 않는다', 'made': stamp(t),
         'cards': top, 'reports': [{k: r.get(k) for k in ('date', 'broker', 'title', 'axis', 'thesis')} for r in rp]})
-    lean = {k: {n: sum(1 for c in cards if c['cls'] == k and c['stance'] == v) for n, v in (('오른다', 'bull'), ('내린다', 'bear'), ('어느 쪽도 아님', 'neutral'))}
+    lean = {k: {n: len({tuple(c['src']) or c['claim'] for c in cards if c['cls'] == k and c['stance'] == v}) for n, v in (('오른다', 'bull'), ('내린다', 'bear'), ('어느 쪽도 아님', 'neutral'))}
             for k in WORD_CLS if any(c['cls'] == k for c in cards)}
     return {'가장 새 묶음': cards[0]['when'], '글 카드 수': len(cards), '갈래마다 방향': lean, '리포트 카드 수': len(rp),
-            '읽는 법': '방향의 수는 글쓴이들이 어느 쪽을 말하는지일 뿐 표가 아니다', '재료': f'비공개 장부 wealth/stance/{day}/words.json'}
+            '소문으로 적힌 글': sum(1 for c in cards if c.get('fact') == '소문'), '확인 표시가 없는 글': sum(1 for c in cards if not c.get('fact')),
+            '읽는 법': '방향의 수는 그쪽을 말한 출처의 수다(한 곳이 여러 장을 써도 하나). 표가 아니다', '재료': f'비공개 장부 wealth/stance/{day}/words.json'}
 
 
 def relstrength_of(hub, L, day):
@@ -796,6 +811,20 @@ def prev_stance(hub, day, t=None):
     return old or '없음'
 
 
+def radar_ref():
+    """실적 참고 칸을 만드는 코드(core/share/radar_ref.py). 쓸 때만 부르고, 길(sys.path)에 core/share를 넣지 않는다(같은 이름의 facts.py가 core/data 것을 가린다)."""
+    sp = importlib.util.spec_from_file_location('radar_ref', os.path.join(HUB0, 'core', 'share', 'radar_ref.py'))
+    m = importlib.util.module_from_spec(sp)
+    sp.loader.exec_module(m)
+    return m
+
+
+def ref_of(hub, day, fund):
+    """실적 참고 칸 — 최근 7일 밖의 회사까지 넓게(radar/latest.json). 사실만이고 판정은 없다. 요지가 있는 '펀더' 카드와 같은 콜은 뺀다."""
+    rep = fund.get('reported') or [] if isinstance(fund, dict) else []
+    return radar_ref().block(hub, day, {(x.get('t'), x.get('call_date')) for x in rep if x.get('요지')})
+
+
 def blanks(D):
     """재료에서 비어 나간 칸. '없음'은 찾아보고 없던 것이라 빼고, 값이 비었거나 읽지 못한 칸만 센다."""
     def empty(v):
@@ -806,7 +835,29 @@ def blanks(D):
     for k in ('펀더', '센티', '매크로', '시장 내부', '우리 해석', '글과 리포트', '상대 강도 안건'):
         v = D.get(k)
         out += [k] if empty(v) else [f'{k} · {n}' for n, x in v.items() if empty(x) and n != '레이더 대기'] if isinstance(v, dict) else []
-    return out
+    return out + (['실적 참고'] if '실적 참고' in D and empty(D['실적 참고']) else [])
+
+
+def brain_of(hub, L, day, D, t):
+    """장기기억 — 우리가 세상을 보는 틀(이름·상태·확률)과 이어지는 줄기, 비슷했던 과거. 공개해도 되는 칸만(틀의 주장·맞수는 private이라 안 옴). 참고이고 답을 저절로 바꾸지 않는다."""
+    if not judged_at(hub, dt.date.fromisoformat(day), t)[1]:
+        return '미확인(이미 정한 날에는 넣지 않음)'
+    sys.path.insert(0, os.path.join(hub, 'core', 'thesis'))
+    import brain_read
+    prev = D.get('prev_stance') if isinstance(D.get('prev_stance'), dict) else {}
+    text = ' · '.join(str(x) for x in [prev.get('phase'), prev.get('direction')] + [f"{k} {v.get('chg')}%" for k, v in (D.get('moves') or {}).items() if isinstance(v, dict)] + list(D.get('why_open') or []) if x)
+    return {'읽는 법': '지금 일어난 일이 어느 틀의 어느 갈래를 미는지 풀어 볼 것. 틀의 확률은 우리 예상이지 증거가 아니다', **brain_read.pack('stance', day, text, write=False, ledger=L)['parts']}
+
+
+def lane_of(hub, L, day, t):
+    """다른 앱이 공용 길(core/share/lane.py)로 보낸 시장·업종 정보. 비공개라 장부에만 두고 공개 재료에는 수만."""
+    if not judged_at(hub, dt.date.fromisoformat(day), t)[1]:
+        return '미확인(이미 정한 날에는 넣지 않음)'
+    sys.path.insert(0, os.path.join(hub, 'core', 'share'))
+    import lane
+    xs = lane.take(L, 'stance', t.isoformat(timespec='seconds'))
+    write(os.path.join(L, 'wealth', 'stance', day, 'lane.json'), {'_설명': '다른 앱이 보낸 정보. 공개 저장소에 옮기지 않는다. 참고 자료이며 답을 저절로 바꾸지 않는다', 'made': stamp(t), 'items': xs})
+    return {'건수': len(xs), '재료': f'비공개 장부 wealth/stance/{day}/lane.json'}
 
 
 def dossier(hub, day, t=None, dry=False, L=None):
@@ -826,11 +877,16 @@ def dossier(hub, day, t=None, dry=False, L=None):
         except Exception as e:  # noqa: BLE001 — 한 칸이 죽어도 나머지는 묶는다
             D[k] = f'없음({type(e).__name__})'
     was = load(sdir(hub, 'dossier', f'{day}.json'), {}) or {}
-    for k, f in (('글과 리포트', lambda: words_of(hub, L, day, t)), ('상대 강도 안건', lambda: relstrength_of(hub, L, day))):
+    for k, f in (('글과 리포트', lambda: words_of(hub, L, day, t)), ('상대 강도 안건', lambda: relstrength_of(hub, L, day)),
+                 ('장기기억', lambda: brain_of(hub, L, day, D, t)), ('다른 앱이 보낸 정보', lambda: lane_of(hub, L, day, t))):
         try:   # 장부 없이 다시 묶을 때(decide)는 앞 판의 것을 이어 씀
-            D[k] = f() if L else was.get(k) or '없음(장부 없이 묶음)'
-        except Exception as e:  # noqa: BLE001
+            D[k] = f() if L and not dry else was.get(k) or '없음(장부 없이 묶음)'
+        except (Exception, SystemExit) as e:  # noqa: BLE001
             D[k] = f'없음({type(e).__name__})'
+    try:
+        D['실적 참고'] = ref_of(hub, day, D.get('펀더'))
+    except Exception as e:  # noqa: BLE001
+        D['실적 참고'] = f'없음({type(e).__name__})'
     D['빈칸'] = blanks(D)
     if dry:
         print(json.dumps(D, ensure_ascii=False, indent=1)[:3000])
@@ -879,6 +935,23 @@ def dossier_md(D):
                 L.append(f'- {kk}: {_j(vv)[:400]}')
         else:
             L.append(f'- {v}')
+    b = D.get('장기기억')
+    L.append('\n## 장기기억 — 세상을 보는 틀(참고. 근거로 세지 않는다)')
+    if isinstance(b, dict):
+        sys.path.insert(0, os.path.join(HUB0, 'core', 'thesis'))
+        import brain_read
+        L.append(f"- {b.get('읽는 법')}")
+        L.append('\n'.join(brain_read.md({'pub': 'stance', 'ed': D['day'], 'parts': {k: v for k, v in b.items() if k != '읽는 법'}}).split('\n')[2:]).split('\n\n오늘 소식이')[0])
+    else:
+        L.append(f'- {b}')
+    L.append(f"\n## 다른 앱이 보낸 정보\n- {_j(D.get('다른 앱이 보낸 정보'))}")
+    v = D.get('실적 참고')
+    if isinstance(v, dict):
+        L.append(f"\n## 실적 참고 — {v.get('회사 수')}곳(지난 분기 {v.get('지난 분기 회사 수')}곳)\n- {v.get('읽는 법')}")
+        line = radar_ref().line
+        L += ['- ' + line(r, short=True) for r in v.get('회사') or []]
+    elif v:
+        L.append(f'\n## 실적 참고\n- {v}')
     return '\n'.join(L) + '\n'
 
 
@@ -891,8 +964,26 @@ ROLE = {
 
 
 def material(D):
+    """자리 요청에 넣는 재료 JSON — 앞서 쓰던 재료를 그대로 두고, 남는 글자 안에서만 실적 참고를 맨 뒤에 붙인다(다른 칸을 밀어내지 않게)."""
+    out, v = core_material(D), D.get('실적 참고')
+    if not isinstance(v, dict) or not v.get('회사') or len(out) >= PROMPT_MAX:
+        return out
+    room, rs = min(REF_MAX, PROMPT_MAX - len(out)) - 200, []
+    line = radar_ref().line
+    for r in (line(x, short=True) for x in v['회사']):   # 새 발표부터, 회사마다 짧은 한 줄
+        room -= len(json.dumps(r, ensure_ascii=False)) + 2
+        if room < 0:
+            break
+        rs.append(r)
+    if not rs:
+        return out
+    ref = dict(v, 회사=rs, **({'뺀 회사 수(글자 한도)': len(v['회사']) - len(rs)} if len(rs) < len(v['회사']) else {}))
+    return out[:-1] + ', "실적 참고": ' + json.dumps(ref, ensure_ascii=False) + '}'
+
+
+def core_material(D):
     """자리 요청에 넣는 재료 JSON — 한도를 넘으면 오래된 실적 카드부터 요지를 줄이고 빼서 다른 네 칸(센티·매크로…)이 잘리지 않게."""
-    M = {k: D.get(k) for k in ('day', 'why_open', '빈칸', 'moves', 'prev_stance', '펀더', '센티', '매크로', '시장 내부', '우리 해석', '글과 리포트')}
+    M = {k: D.get(k) for k in ('day', 'why_open', '빈칸', 'moves', 'prev_stance', '펀더', '센티', '매크로', '시장 내부', '우리 해석', '글과 리포트', '장기기억')}
     out = json.dumps(M, ensure_ascii=False)
     if len(out) <= PROMPT_MAX or not isinstance(M.get('펀더'), dict):
         return out[:PROMPT_MAX]
@@ -919,6 +1010,50 @@ def seat_prompt(who, D):
             '\n\n[재료]\n' + material(D))
 
 
+def first_path(day):
+    return f'core/stance/first/{day}.json'
+
+
+def first_task(day, fid):
+    """12/25 석스님 "협의체는 아스트라, 페이블, 네온이 각각 의견 내고,, 최종 결정을 페이블이 하는걸로" — 페이블도 다른 의견을 보기 전에 자기 답을 먼저 적는다."""
+    title = f'대세 협의체 페이블 의견 {day}'
+    return title, (f"# {title} (자동 — 서버 core/stance/stance.py ask)\n- 보낸 곳: hq(서버 코드)\n- 받는 곳: b\n- 급함: 즉시\n- 할 때: 바로\n- 바로 B: 예\n- 모델: top\n"
+                   f"- 상한: 웹 검색 2회 · 계정 B 사용량 약 3% 안 · API 0\n"
+                   f"- 할 일: {first_how(day, fid)} 최종 결정은 마감 뒤 다른 일감이다.\n"
+                   "- 지킬 것: Fable이 안 되면 쓰지 않고 끝낸다. 공개 파일이라 보유·계좌·비중과 비공개 장부의 문장·출처 이름을 쓰지 않는다.\n\n## 막힌 것\n없음\n")
+
+
+def first_how(day, fid):
+    return (f"`core/future/MOTTO.md`와 JUDGE.md 17절을 읽고, 허브 `core/stance/dossier/{day}.md`와 비공개 장부 `wealth/stance/{day}/words.json`·`lane.json`(없으면 없이)만 본 채 Fable의 독립 의견을 "
+            f'`{first_path(day)}` 한 파일에 쓴다: {{"who":"fable","id":"{fid}","by":"실제로 쓴 모델","at":"지금 시각(ISO, +09:00)",{json.dumps(FRAME, ensure_ascii=False)[1:]}. '
+            f"**다른 자리의 의견(`core/stance/seats/`·`core/agents/tasks/out/`·`core/agents/muse/out/`)은 열지 않는다.** 같은 id로 쓴 파일이 이미 있으면 그대로 두고, id가 다르면 앞 물음의 답이니 새로 쓴다.")
+
+
+def first_bad(hub, op, lg=None):
+    """페이블 첫 의견이 제때, 이번 물음에, 제 모양으로 적혔나 — 틀린 것 목록(빈 목록이면 맞음). 옛 회차(fable_id 없음)는 보지 않음."""
+    if not (op or {}).get('fable_id'):
+        return []
+    f = load(os.path.join(hub, first_path(op['day'])))
+    if not isinstance(f, dict):
+        return [f"{first_path(op['day'])} 없음·못 읽음"]
+    bad = []
+    if f.get('id') != op['fable_id']:
+        bad.append('페이블 첫 의견 id')
+    if 'fable' not in str(f.get('by') or '').lower():
+        bad.append('페이블 첫 의견 by(Fable이 아님)')
+    if f.get('phase') not in PHASES or f.get('direction') not in DIRS:
+        bad.append('페이블 첫 의견 phase·direction')
+    try:
+        at = dt.datetime.fromisoformat(str(f.get('at')))
+        if at < dt.datetime.fromisoformat(op['asked_at']) or (lg or {}).get('at') and at > dt.datetime.fromisoformat(str(lg['at'])):
+            bad.append('페이블 첫 의견 at(물은 뒤, 결정 앞이어야 함)')
+    except (ValueError, TypeError):
+        bad.append('페이블 첫 의견 at')
+    if lg and not bad and (f['phase'], f['direction']) != (lg.get('phase'), lg.get('direction')) and not lg.get('turned'):
+        bad.append('turned(처음 의견과 최종이 다른 이유)')
+    return bad
+
+
 def ask(hub, day, t=None, dry=False):
     t = t or now()
     D = load(sdir(hub, 'dossier', f'{day}.json')) or dossier(hub, day, t, dry=dry)
@@ -941,14 +1076,18 @@ def ask(hub, day, t=None, dry=False):
         reqs.append(r)
     op['ids'] = ids
     op['asked_at'] = stamp(t)
+    op['fable_id'] = f'{stem}-stance-fable-{t:%m%d%H%M}'
     op['paths'] = {'gpt': f'core/agents/tasks/out/{ids["gpt"]}.gpt.json', 'gemini': f'core/agents/tasks/out/{ids["gemini"]}.gemini.json',
                    'muse': f'core/agents/muse/out/m-{ids["muse"]}.md'}
     if dry:
         return op, reqs
     for r in reqs:
         write(os.path.join(hub, 'core', 'agents', 'tasks', 'req', r['id'] + '.json'), r)
+    sys.path.insert(0, os.path.join(hub, 'core', 'wealth'))
+    import wbase as B  # noqa
+    B.task_file(hub, 'b', *first_task(day, op['fable_id']), t)
     write(sdir(hub, 'open', f'{day}.json'), op)
-    print(f'대세 협의체 {day}: 세 자리 요청 — 결정 {op.get("decide_at")}')
+    print(f'대세 협의체 {day}: 세 자리와 페이블 첫 의견 요청 — 결정 {op.get("decide_at")}')
     return op
 
 
@@ -1048,6 +1187,10 @@ def decide(hub, day, t=None, force=False, dry=False):
         write(sdir(hub, 'seats', f'{day}.json'), {'day': day, 'at': stamp(t), 'seats': seats})
     note = ('' if ok else f"레이더 콜 풀이 대기: {', '.join(miss)} — 숫자·가이던스만으로 정하고 log에 '콜 풀이 대기'로 적는다. ")
     rel = f'core/stance'
+    if op.get('fable_id'):
+        if first_bad(hub, op):   # 첫 의견 일감이 늦거나 빠졌으면 결정하는 자리가 다른 의견을 열기 전에 먼저 적음
+            note += f"**다른 의견을 열기 전에 먼저 할 것**: {first_how(day, op['fable_id'])} 이 파일을 커밋한 다음에 자리 의견을 열고, log에 \"first_late\":true(다른 답이 온 뒤에 적음)를 더한다. "
+        note += (f"페이블의 첫 의견 `{first_path(day)}`와 다른 자리 의견을 견주어 최종을 정한다. 최종의 phase나 direction이 첫 의견과 다르면 log와 current에 \"turned\":\"무엇을 보고 바꿨는지 한 줄\"을 반드시 더한다. ")
     gone = [n for w, n, _r, _m in SEATS if w in REQUIRED and (seats.get(w) or {}).get('state') != '참석']
     prov = bool(gone) and not emergency(op)   # 급한 날은 남은 위원끼리 확정(12/24 석스님)
     if gone:   # 잠정으로 가기 전에 다른 PC에서 그 자리를 먼저 다시 불러 봄
@@ -1077,12 +1220,13 @@ def decide(hub, day, t=None, force=False, dry=False):
 - 모델: top
 - 상한: 웹 검색 3회 · 계정 B 사용량 약 4% 안 · API 0
 - 자리: {', '.join(came) or '없음'} 참석 · {len(SEATS) - len(came)}자리 불참
-- 할 일: 먼저 `core/future/MOTTO.md`(석스님의 기본 모토)를 읽는다. JUDGE.md 17절대로 Fable 자리가 시장 대세를 정한다. 허브 `{rel}/dossier/{day}.md`(재료 — 펀더는 실적 레이더 중심)·`{rel}/seats/{day}.json`(자리 의견, '불참'이면 그 자리 없이)·`{rel}/current.json`(지금 대세)과 비공개 장부 seoks-ledger `wealth/stance/{day}/words.json`(텔레그램·X·유료 기사 카드와 리포트 카드의 요지. 없으면 없이)을 읽고, 글 카드는 참고 자료라 출처가 하나뿐인 주장은 확정된 사실로 쓰지 않고 그 요지와 출처 이름을 공개 파일에 옮기지 않는다. 풍향계와 글이 네 결론과 반대면 받아들이지 않은 이유를 why.all에 한 문장 적는다. 자리 의견은 받되 독립으로 판단한다. {note}
+- 할 일: 먼저 `core/future/MOTTO.md`(석스님의 기본 모토)를 읽는다. JUDGE.md 17절대로 Fable 자리가 시장 대세를 정한다. 허브 `{rel}/dossier/{day}.md`(재료 — 펀더는 실적 레이더 중심)·`{rel}/seats/{day}.json`(자리 의견, '불참'이면 그 자리 없이)·`{rel}/current.json`(지금 대세)과 비공개 장부 seoks-ledger `wealth/stance/{day}/words.json`(텔레그램·X·유료 기사 카드와 리포트 카드의 요지. 없으면 없이)·`lane.json`(다른 앱이 보낸 정보. 참고만)을 읽고, 글 카드는 참고 자료라 출처가 하나뿐인 주장은 확정된 사실로 쓰지 않고 그 요지와 출처 이름을 공개 파일에 옮기지 않는다. 풍향계와 글이 네 결론과 반대면 받아들이지 않은 이유를 why.all에 한 문장 적는다. 자리 의견은 받되 독립으로 판단한다. {note}
   **{two}** 같은 내용으로 쓴다: {{"day":"{day}","at","by":"fable"|"opus×2","phase":"{'|'.join(PHASES)}","direction":"{'|'.join(DIRS)}","conf":정수,"changed":"바뀐 점 한 줄(유지면 '유지 — 까닭')","why":{{"fund","senti","macro","all"}},"valid_until":"YYYY-MM-DD","invalid_if":[{{"what":"SPY|QQQ|^GSPC|^NDX|vix|hy|fg|a50|dgs10","op":"<|>","value":숫자,"text":"쉬운 말"}}],"confirm_if":["…"],"alarm":"","seats":{{"gpt":"한 줄","gemini":"한 줄","muse":"한 줄"}},"next":"다음 협의체(토 07:00 정기 또는 조건)"}}.
   invalid_if는 코드가 재는 숫자 2~4개(stance.py measure_now가 읽는 what만). Fable이 안 되면 Opus 둘을 서로 안 보게 띄워 합치고 by를 'opus×2' — Fable도 꼭 앉는 자리라 이때는 잠정(provisional true, missing에 'Fable', current.json은 그대로). 행동 요령·트리거·알림·화면은 건드리지 않는다 — 반영은 서버 apply가 낸 다음 일감(Opus).{edge_text(hub)}
-- 지킬 것: 공개 허브라 보유·계좌·비중을 쓰지 않는다(시장 판단만). 시장 폭 숫자(상승·하락 종목 수·50일선 위 비율)를 글에 쓰면 그 줄의 기준일(dossier '시장 내부' asof)을 함께 적는다 — 판정일보다 앞선 날이면 'MM/DD 기준'으로(12/22 B 지적: 12/18 판정 글에 12/17 줄). 커밋 뒤 `python3 core/stance/stance.py lint --day {day}` 0.
+- 지킬 것: 공개 허브라 보유·계좌·비중을 쓰지 않는다(시장 판단만). 시장 폭 숫자(상승·하락 종목 수·50일선 위 비율)를 글에 쓰면 그 줄의 기준일(dossier '시장 내부' asof)을 함께 적는다 — 판정일보다 앞선 날이면 'MM/DD 기준'으로(12/22 B 지적: 12/18 판정 글에 12/17 줄). **커밋하기 전에** `python3 core/stance/stance.py lint --day {day} --ledger <장부>` 0(비공개 글의 문장이나 출처 이름이 옮겨졌는지도 봄).
 - 실적·매크로 발표·지수 종가 같은 사실은 판단 전에 `python3 core/share/facts.py tell --as stance`로 꼭 한 번 본다(의견 없음. 받은 기록 `core/share/seen/told/`도 커밋).
 - 결정을 커밋한 **뒤에** 다른 앱이 본 것을 읽는다(`core/share/README.md`): `python3 core/share/board.py read stance --of {rel}/log/{day}.json` → `core/share/seen/` 커밋. 남길 말이 있을 때만 `board.py answer stance …`(`core/share/answers/` 커밋). 이것 때문에 방금 낸 결정을 바꾸지 않는다.
+- 장부 `lane.json`에 있는 것마다 어떻게 썼는지 남긴다: `python3 core/share/lane.py used stance <id> --rev <판> --did 반영|참고|버림 --where <반영이면 어느 칸> --why "한 줄 이유" --ledger <장부>`(off가 true면 자료에서 빼고 답만). 장부 `share/lane`을 커밋한다. 이번 일을 장기기억의 틀로 풀었으면 `python3 core/thesis/brain_read.py interpret --pub stance --ed {day} …`로 세 줄 안에서 남긴다(확인일에 맞았는지 채점. 장부 `frames/reads.jsonl`과 허브 `core/thesis/brain_use.jsonl`도 커밋).
 
 ## 막힌 것
 없음
@@ -1095,6 +1239,8 @@ def decide(hub, day, t=None, force=False, dry=False):
     op['task'] = os.path.relpath(p, hub) if p else op.get('task') or '이미 있음'
     op['decided_ask_at'] = stamp(t)
     op['seats_came'] = came
+    if op.get('fable_id'):
+        op['first_late'] = bool(first_bad(hub, op))   # 다른 의견을 모은 때에 페이블의 첫 의견이 아직 없었음 — 따로 낸 의견이라고 할 수 없어 기록에 남김
     op['provisional'] = gone if prov else []    # 다시 돌 때마다 새로 적음(옛 잠정 표시가 남지 않게)
     op['recheck'] = gone if (gone and not prov) else []
     # 급한 날 빠진 위원 없이 확정한 결론을, 그 위원이 돌아온 이번 회차가 다시 봄 — 국면·방향이 달라지면 카드가 '[대세 고침]'으로 바로 알림, 같으면 카드 없음
@@ -1130,7 +1276,21 @@ def bad_fields(cur):
     return bad
 
 
-def lint(hub, day=None):
+def leaked(L, day, lg):
+    """비공개 글·리포트의 문장이나 출처 이름이 공개 결정문에 옮겨졌나 — 빈칸을 뺀 열다섯 글자가 이어서 같거나 출처 이름이 그대로 있으면 걸림."""
+    if not L or not isinstance(lg, dict):
+        return []
+    d = os.path.join(L, 'wealth', 'stance', str(day))
+    w, ln = load(os.path.join(d, 'words.json'), {}) or {}, load(os.path.join(d, 'lane.json'), {}) or {}
+    flat = lambda x: re.sub(r'\s+', '', str(x or ''))   # noqa: E731
+    pub = flat(json.dumps(lg, ensure_ascii=False))
+    said = [c.get('claim') for c in w.get('cards') or []] + [r.get('thesis') for r in w.get('reports') or []] + [x.get('line') for x in ln.get('items') or [] if not x.get('open')]
+    hit = [str(x)[:20] for x in said if any(flat(x)[i:i + 15] in pub for i in range(max(0, len(flat(x)) - 14)))]
+    names = {n for c in w.get('cards') or [] for n in c.get('rooms') or [] if len(flat(n)) >= 4}   # 언론사와 공개 X 이름은 세지 않음
+    return hit + sorted(n for n in names if flat(n) in pub)
+
+
+def lint(hub, day=None, L=None):
     cur = load(sdir(hub, 'current.json'), {}) or {}
     bad = bad_fields(cur)
     if day:
@@ -1151,6 +1311,8 @@ def lint(hub, day=None):
                 bad.append('잠정인데 current.json이 바뀜')
         elif any(lg.get(k) != cur.get(k) for k in ('day', 'phase', 'direction', 'conf', 'valid_until', 'invalid_if')):
             bad.append(f'current와 log/{day}가 다름')
+        bad += first_bad(hub, opened(hub, day), lg) if isinstance(lg, dict) else []
+        bad += [f'비공개 글이 옮겨짐: {x}' for x in leaked(L, day, lg)]
         e = lg.get('regime_edge') if isinstance(lg, dict) else None
         if e is not None and not (isinstance(e, dict) and e.get('pick') in REGIMES and e.get('why') and isinstance(e.get('conf'), (int, float)) and 0 <= e['conf'] <= 100):
             bad.append('regime_edge(pick·conf·why)')
@@ -1180,7 +1342,7 @@ def apply(hub, L, day, t=None, dry=False):
         # 서버가 직접 지킴(12/24 아스트라): 기록(open)이 잠정인데 log에 표시가 빠졌거나, current.json까지 바뀌었으면 되돌리고 경보
         before = op.get('cur_before')
         cur = load(sdir(hub, 'current.json'), {}) or {}
-        if not dry and before is not None and before != cur:
+        if not dry and before is not None and before != cur and str(cur.get('day') or '') <= day:   # 그 뒤 회차가 확정한 대세까지 되돌리지 않게(12/25 아스트라)
             write(sdir(hub, 'current.json'), before)
             _alarm(hub, '대세-잠정인데-current-바뀜', f'{day} 잠정 회차에서 current.json이 바뀌어 서버가 되돌림', 'log만 쓰게 한 결정 일감을 다시 보고, 되돌린 current가 맞는지 확인', t)
         if not dry and not dec.get('provisional'):
@@ -1431,7 +1593,7 @@ def main():
     elif cmd == 'card':
         card(hub, L, day, t, dry, force=True)
     elif cmd == 'lint':
-        sys.exit(1 if lint(hub, day) else 0)
+        sys.exit(1 if lint(hub, day, L) else 0)
     elif cmd == 'verify':
         sys.exit(verify(hub, day, t, dry))
     elif cmd == 'tick':

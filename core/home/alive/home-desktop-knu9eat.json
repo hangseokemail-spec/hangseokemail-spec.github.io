@@ -1,0 +1,20 @@
+{
+ "device": "home-desktop-knu9eat",
+ "at": "2026-12-25T13:45:21+09:00",
+ "kind": "집 PC",
+ "rank": 1,
+ "public_only": false,
+ "slots": 8,
+ "busy": [],
+ "paused": false,
+ "secrets": [
+  "CLOUDFLARE_ACCOUNT_ID",
+  "CLOUDFLARE_API_TOKEN"
+ ],
+ "cpu": 12,
+ "ram_gb": 31.6,
+ "runner": true,
+ "pool_ok": false,
+ "pool_at": null,
+ "pool_why": "KeyError: 'pool-index.json'"
+}

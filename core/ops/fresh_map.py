@@ -32,7 +32,9 @@ SPEC = {
     'brief':    [dict(n='석스 브리프 최신 판', glob='h:core/brief/editions/2026-*.json', want='brief')],
     'seoko':    [dict(n='석스코노미 최신 호', f='h:core/seokonomy/issues/index.json', k='updated', age_h=8 * 24)],
     'research': [dict(n='글로벌 리서치 모으기', j='research-hub', age_h=30)],
-    'future':   [dict(n='이미 와 있는 미래 지도', f='h:core/future/map.json', k='locked', age_h=9 * 24)],
+    'future':   [dict(n='이미 와 있는 미래 지도', f='h:core/future/map.json', k='locked', age_h=9 * 24),
+                 dict(n='먼저 본 변화 일감', j='future-first', age_h=30),          # 12/25 매크로 뷰 스레드
+                 dict(n='먼저 본 변화 답', kind='first'), dict(n='매크로 뷰 갈래 점검', kind='view8')],
     'radar':    [dict(n='실적 레이더 화면', f='h:radar/latest.json', k='built', age_h=26), dict(n='레이더 다시 만들기', j='radar-rebuild', age_h=26)],
     'fund':     [dict(n='펀더멘털 저울 가격 기준일', f='h:fund/index.json', k='price_d', want='us', due='09:30')],
     'ta':       [dict(n='타점 기준일', f='h:ta/data/index.json', k='asof', want='us', due='08:15')],
@@ -250,6 +252,32 @@ def fmt_age(h):
 def check_one(c, hub, ledger, root, now):
     """→ dict(n, state, got, want, why)"""
     r = dict(n=c['n'], jb=c.get('jb'))
+    if c.get('kind') == 'first':      # 장부 wealth/bigview/first/in/<날짜>.json — 어제 몫이 오늘 09:00까지(첫 회차 12/26 18:40)
+        if not ledger:
+            return dict(r, state='모름', why=f"{c['n']}: 장부를 붙이지 않은 자리")
+        day = (now - dt.timedelta(hours=33)).date()     # 09:00 전엔 그저께 몫, 뒤엔 어제 몫
+        if day < dt.date(2026, 12, 25):
+            return dict(r, state='정상', why=f"{c['n']}: 첫 회차 전")
+        p = os.path.join(ledger, 'wealth', 'bigview', 'first', 'in', f'{day.isoformat()}.json')
+        r.update(got=None, want=f'{day.isoformat()} 답', since=f'{(day + dt.timedelta(days=1)).isoformat()}T09:00+09:00')
+        if not os.path.exists(p):
+            return dict(r, state='늦음', why=f"{c['n']}: {day.isoformat()} 답 파일이 없음", plain=f"{c['n']}{josa(c['n'], '이', '가')} {day.isoformat()[5:].replace('-', '/')} 몫이 아직 없습니다.")
+        d = jload(p)
+        if not isinstance(d, dict):
+            return dict(r, state='늦음', why=f"{c['n']}: {day.isoformat()} 답이 JSON이 아님", plain=f"{c['n']}{josa(c['n'], '이', '가')} 깨져 있습니다.")
+        if not d.get('items') and not d.get('none'):
+            return dict(r, state='고장', why=f"{c['n']}: {day.isoformat()} 답의 items·none이 둘 다 빔", plain=f"{c['n']}{josa(c['n'], '이', '가')} 비어 있습니다.")
+        return dict(r, got=day.isoformat(), state='정상', why=f"{c['n']}: {day.isoformat()} 답 있음")
+    if c.get('kind') == 'view8':      # 장부 wealth/bigview/view.json 갈래마다 checked 8일
+        if not ledger:
+            return dict(r, state='모름', why=f"{c['n']}: 장부를 붙이지 않은 자리")
+        d = jload(os.path.join(ledger, 'wealth', 'bigview', 'view.json'))
+        if not isinstance(d, dict):
+            return dict(r, state='모름', why=f"{c['n']}: view.json 없음")
+        rows = [dict(p, key=f"{a.get('id')}#{p.get('id')}") for a in d.get('axes') or [] for p in a.get('parts') or []]   # view.py parts()와 같은 모양
+        old = [x['key'] for x in rows if not ts(x.get('checked')) or (now - ts(x.get('checked'))).days > 8]
+        return dict(r, state='늦음' if old else '정상', why=f"{c['n']}: " + (f"점검이 밀린 갈래 {', '.join(old[:5])}" if old else f'{len(rows)}갈래 모두 8일 안'),
+                    **({'plain': f"매크로 뷰 갈래 {len(old)}곳의 점검이 8일 넘게 밀렸습니다."} if old else {}))
     if 'j' in c:
         last, streak = job_state(root, hub, c['j'])
         r['got'] = last.isoformat(timespec='minutes') if last else None
@@ -447,6 +475,40 @@ def watcher_issues(hub, root, now):
     return out
 
 
+KIND_NAME = {'집 PC': '집 PC', '노트북': '노트북', '학교 PC': '학교 PC'}
+
+
+def devices(hub, root, now):
+    """노선도 '켜진 컴퓨터' 칸 — PC 켜짐 기록(core/home/alive, 14분 안이면 켜짐)과 서버. 기기 고유 이름·폴더는 안 넣음."""
+    try:
+        J = {j['name']: j for j in json.load(open(os.path.join(hub, 'core', 'runner', 'jobs.json'), encoding='utf-8'))['jobs']}
+    except (OSError, ValueError, KeyError):
+        J = {}
+    label = lambda n: (J.get(n) or {}).get('label') or n
+    out = []
+    for p in sorted(glob.glob(os.path.join(hub, 'core', 'home', 'alive', '*.json'))):
+        a = jload(p, {}) or {}
+        t = ts(a.get('at'))
+        on = bool(t and now - t < dt.timedelta(minutes=14))
+        note = '전원이 안 꽂혀 쉼' if a.get('paused') else ('공개 자료 계산만 맡음' if a.get('public_only') else '')
+        if not on:
+            note = f'{t:%m/%d %H:%M}부터 꺼짐' if t else '꺼짐'
+        out.append({'name': KIND_NAME.get(a.get('kind'), 'PC'), 'on': on and not a.get('paused'), 'at': a.get('at'),
+                    'busy': [label(b) for b in a.get('busy') or []] if on else [], 'note': note})
+    out.sort(key=lambda d: ({'집 PC': 0, '노트북': 1, '학교 PC': 2}.get(d['name'], 3), d['name']))
+    run = []
+    for sp in glob.glob(os.path.join(root, 'state', 'state-*.json')) if root else []:
+        for n, js in ((jload(sp, {}) or {}).get('jobs') or {}).items():
+            if js.get('last_start') and (not js.get('last_end') or js['last_end'] < js['last_start']) and not js.get('home_run'):
+                st = ts(js['last_start'])
+                if st and now - st < dt.timedelta(hours=2):
+                    run.append(label(n))
+    pcs_on = any(d['on'] for d in out)
+    out.append({'name': '서버', 'on': True, 'at': now.isoformat(timespec='minutes'), 'busy': sorted(run)[:8],
+                'note': '켜진 PC가 먼저 맡고 서버는 나머지' if pcs_on else 'PC가 모두 꺼져 서버가 맡음'})
+    return out
+
+
 def main():
     a = sys.argv[1:]
     opt = (lambda k, d=None: a[a.index(k) + 1] if k in a else d)
@@ -474,7 +536,7 @@ def main():
             tmp = hp + '.tmp'
             json.dump({'at': at, 'every_min': EVERY_MIN, 'src': 'core/ops/fresh_map.py',
                        'items': [{k: x[k] for k in ('id', 'state', 'day', 'want', 'ran', 'next', 'what')} for x in items],
-                       'issues': issues, 'done': done},
+                       'issues': issues, 'done': done, 'devices': devices(hub, root, now)},
                       open(tmp, 'w', encoding='utf-8'), ensure_ascii=False)
             os.replace(tmp, hp)
             print(f"health.json: 문제 {len(issues)} · 오늘 풀림 {len(done)}")

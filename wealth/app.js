@@ -18,7 +18,8 @@ import { dividendForecast } from '../stock/js/core/holdings.js';
 import { judgmentFor, judgeTab, bindJudgeTab, pickTab, bindBt, actTab, bindActTab, mixHtml, overlapLine, weeklyCheck, divBars, donutHtml, divPanel, refreshAct, refreshPick, stanceBand } from './panels.js?v=20261225c';
 import { duelScreen, VIEWS } from './duel.js?v=20261224f';
 import { askScreen, bindAsk, showAsk } from './today.js?v=20261225c';
-import { renderPb, gateOf } from './pb.js?v=20261225c';
+import { renderPb, gateOf, pbState } from './pb.js?v=20261225g';
+import { renderLook } from './look.js?v=9';
 import { pull as pullLive, live, ysym } from './live.js?v=20261225b';
 import { mkOf, isOpen, every, goodFx, prevDay, closeOn, assetOf, stampOf } from './total.js?v=20261225b';
 import { watchCos } from './colink.js?v=20261211b';
@@ -28,10 +29,12 @@ const WKEY = 'ss.wealth';
 PERSONAL.add(WKEY);
 const AX_PROXY = { ai: 'QQQ', semi: 'SOXX', cyber: 'CIBR' };
 /* 12/11 22:13 물어보기 탭 뺌 → 22:18 석스님 "질문하기에 클로드 api 붙여서 바로 답하게 … 오퍼스 2명 협의체로" — 서버 API 협의체로 되살림 */
-const TABS = ['today', 'acc', 'why', 'perf', 'port', 'account', 'judge', 'pick', 'act', 'ask', 'upload', 'history', 'backtest', 'report'];
+const TABS = ['today', 'acc', 'why', 'goal', 'perf', 'order', 'reason', 'port', 'account', 'judge', 'pick', 'act', 'ask', 'upload', 'history', 'backtest', 'report'];
 const SCOPED = ['account', 'judge', 'pick', 'act'];
-const PB = ['today', 'acc', 'why', 'perf']; /* 첫 화면 넷(12/24 석스님 승인) — 그리기는 pb.js·pb.css. 이때는 옛 모양(data-old) 셋을 끈다 */
-const FRONT = [...PB, 'port', 'ask']; /* 범위 막대 하나를 네 탭이 같이 씀(12/11 화면 개편) */
+const LOOK = ['today', 'acc', 'why', 'goal', 'perf']; /* 첫 화면 다섯(12/25 석스님 시안) — 그리기는 look.js와 look/ */
+const DEEP = { order: 'acc', reason: 'why' }; /* 주문 순서·종목별 이유는 12/24 화면(pb.js)을 그대로 쓴다. 추천 화면의 단추로만 들어간다 */
+const PB = [...LOOK, ...Object.keys(DEEP)]; /* 이때는 옛 모양(data-old) 셋을 끈다 */
+const FRONT = [...LOOK, 'port', 'ask']; /* 범위 막대 하나를 네 탭이 같이 씀(12/11 화면 개편) */
 const KEEP = 20; /* 계좌마다 남기는 판단 수 */
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
@@ -812,14 +815,14 @@ async function show(t) {
   if (t === 'mine') t = 'acc'; /* 옛 '내 계좌' 주소 */
   tab = TABS.includes(t) ? t : 'today';
   if (tab !== 'report') document.title = '석스 자산관리사';
-  $$('.tabs button').forEach((b) => b.setAttribute('aria-selected', b.dataset.tab === (tab === 'port' ? 'perf' : tab)));
+  $$('.tabs button').forEach((b) => b.setAttribute('aria-selected', b.dataset.tab === (tab === 'port' ? 'perf' : DEEP[tab] ? 'why' : tab)));
   $('.askb')?.setAttribute('aria-current', tab === 'ask' ? 'page' : 'false');
   const four = PB.includes(tab); document.body.classList.toggle('pbm', four); $$('link[data-old]').forEach((l) => { l.disabled = four; });
   $$('#moreMenu [data-tab]').forEach((b) => b.setAttribute('aria-current', b.dataset.tab === tab ? 'page' : 'false'));
   if ($('#moreMenu')) $('#moreMenu').open = false;
   D = loadD();
   document.body.classList.toggle('rep', tab === 'report');
-  try { ({ today: renderFour, acc: renderFour, why: renderFour, perf: renderFour, port: renderPort, report: renderReport, account: renderAccount, judge: renderJudge, pick: renderPick, act: renderAct, ask: renderAsk, upload: renderUpload, history: renderHistory, backtest: renderBacktest })[tab](); }
+  try { ({ today: renderFour, acc: renderFour, why: renderFour, perf: renderFour, goal: renderFour, order: renderFour, reason: renderFour, port: renderPort, report: renderReport, account: renderAccount, judge: renderJudge, pick: renderPick, act: renderAct, ask: renderAsk, upload: renderUpload, history: renderHistory, backtest: renderBacktest })[tab](); }
   catch (e) { console.error(e); main.innerHTML = `<p class="note warn">화면을 표시하다가 멈췄어요: ${esc(e.message)}</p>`; }
   if (tab === 'account') tickPrices().catch(() => {});
 }
@@ -947,7 +950,11 @@ const fourCtx = () => ({
   asset, divs: divFc, perfs: async (id) => ({ me: await periodPerf(view(id).rows, [1, 3, 5]), spy: await benchPerf('SPY', [1, 3, 5]) }),
   post: async (body) => { const r = await postBook(body), B = BOOK.data; if (B && r.answers) B.answers = r.answers; if (B && r.fills) B.fills = r.fills; if (body.kind) { await syncBook().catch(() => {}); D = loadD(); } },
   go, full: (id) => { setScope(id); go('judge'); },
+  old: (t, id) => { if (id) pbState.acc = pbState.ra = id; pbState.part = 'do'; pbState.rs = null; go(t); },
+  hidden: () => !!settings().hideAmounts, hide: (v) => { saveSettings({ hideAmounts: v }); applyMask(); },
 });
+/* 12/24 화면 안에서 누른 이동: 주문·이유 사이는 그 안에서, 나머지는 새 화면으로 */
+const oldCtx = () => ({ ...fourCtx(), go: (t) => go({ acc: 'order', why: 'reason' }[t] || t) });
 let fourTab = null;
 function renderFour() {
   const f = $('#fresh'), P = BOOK.data?.perf?.acct, g = BOOK.data ? gateOf(P) : null, bad = g?.k === 'stale' || g?.k === 'broken';
@@ -959,7 +966,11 @@ function renderFour() {
     bindPending(); if (BOOK.err === '잠금') unlockBox(); return;
   }
   const fresh = fourTab !== tab; fourTab = tab;
-  renderPb(main, tab, fourCtx(), fresh); drawnPx = pxSig();
+  if (DEEP[tab]) {
+    if (fresh) main.innerHTML = '<div class="pbk"><button type="button">‹ 추천으로</button></div><div id="pbHost"></div>';
+    $('.pbk button', main).onclick = () => go('why'); renderPb($('#pbHost'), DEEP[tab], oldCtx(), fresh);
+  } else renderLook(main, tab, fourCtx(), fresh);
+  drawnPx = pxSig();
 }
 /* 성적 › 모델 포트 넷 — 추천과 비교 · 차이 난 이유 · 바뀐 추천(12/23 석스님, 그리기는 duel.js) */
 let portView = 'duel';
@@ -1034,7 +1045,7 @@ async function boot() {
   const u = currentUser();
   $('#userBtn').textContent = u ? u.name : '로그인';
   $('#userBtn').onclick = () => { if (!u) { location.reload(); return; } if ($('#userBtn').dataset.sure) logout(true); else { $('#userBtn').dataset.sure = '1'; $('#userBtn').textContent = '한 번 더 누르면 로그아웃'; setTimeout(() => { delete $('#userBtn').dataset.sure; $('#userBtn').textContent = u.name; }, 3000); } };
-  $('#hideBtn').onclick = () => { saveSettings({ hideAmounts: !settings().hideAmounts }); applyMask(); };
+  $('#hideBtn').onclick = () => { saveSettings({ hideAmounts: !settings().hideAmounts }); applyMask(); if (LOOK.includes(tab)) renderFour(); };
   $$('.tabs button, .askb, #moreMenu [data-tab]').forEach((b) => b.onclick = () => go(b.dataset.tab));
   if ($('#upBtn')) $('#upBtn').onclick = () => { upTo = accOf(scope)?.id || null; go('upload'); };
   if ($('#repMenu')) $('#repMenu').onclick = () => { repScope = scope; go('report'); };

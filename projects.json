@@ -13,6 +13,7 @@
         "brief",
         "globaldaily",
         "seokonomy",
+        "map",
         "radar",
         "regime",
         "ta",
@@ -21,8 +22,7 @@
         "guru13f",
         "lab",
         "wealth",
-        "retire",
-        "map"
+        "retire"
       ],
       "split": "shelf",
       "start": "read",

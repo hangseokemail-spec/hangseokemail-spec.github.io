@@ -139,9 +139,16 @@ def instance_facts(xml, cik, form, filed, accn="", units=("USD", "USD/shares"), 
         dec = float("inf") if dec == "INF" else int(dec) if dec.lstrip("-").isdigit() else -99
         arr = out.setdefault(e.tag.split("}")[-1], {}).setdefault(u, {})
         k = (row.get("start"), row["end"])
-        if k not in arr or dec > arr[k][0]:
+        old = arr.get(k)
+        if old and old[1] and min(dec, old[0]) > -99:   # 두 값이 반올림으로 설명되지 않으면 어느 쪽도 쓰지 않는다
+            slack = sum(0 if d == float("inf") else .5 * 10 ** -d for d in (dec, old[0]))
+            if abs(v - old[1]["val"]) > slack * 1.001 + 1:
+                arr[k] = (float("inf"), None)
+                continue
+        if not old or old[1] and dec > old[0]:
             arr[k] = (dec, row)
-    return {t: {u: [r for _, r in a.values()] for u, a in us.items()} for t, us in out.items()}
+    out = {t: {u: [r for _, r in a.values() if r] for u, a in us.items()} for t, us in out.items()}
+    return {t: {u: a for u, a in us.items() if a} for t, us in out.items() if any(us.values())}
 
 
 def last_end(facts):
