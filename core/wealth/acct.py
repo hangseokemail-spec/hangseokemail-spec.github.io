@@ -44,6 +44,7 @@ COST, CAP = D.COST, 1.03
 SHORT, LONG = 63, 252      # 이 거래일 전에는 앞뒤도 말하지 않음 · 이만큼 쌓이기 전에는 '낫다'고 하지 않음
 FLIP = 20                  # 이 거래일 안에 뒤집으려면 처음 이유가 사실로 틀렸다는 글이 있어야 함
 MAX_ONE = 20               # 한 회사의 상한(%)
+MIN_ONE = 10               # 한 종목의 하한(%), ETF도 같음(12/25 석스님 "한개 종목의 최소한의 비중은 10%야. 그정도도 못살거면 그 종목을 내 계좌에 편입할 이유가 없어")
 SAME_CO = {'GOOG': 'GOOGL', 'FOX': 'FOXA', 'NWS': 'NWSA', 'BRK-A': 'BRK-B'}      # 주식 종류만 다른 같은 회사
 BUY_H = 6.5                # 기록하고 이만큼 뒤에 끝나는 첫 장에서 사고팖 = 화면에 나온 뒤 여섯 시간(석스님이 보시고 주문하실 시간) + 기록이 화면에 닿는 데 넉넉히 반 시간(12/24에 잰 가장 긴 것이 16분)
 PLEDGE_H = 3             # 산 이유가 깨지는 조건을 잰 지(한 시간에 두 번) 이보다 오래되면 매수 안내를 멈춤
@@ -377,7 +378,7 @@ def hush(x):
     return {**x, 'verdict': '추천을 다시 보고 있어 총평을 잠시 거두었습니다.', 'body': '확인이 끝나면 새 총평을 보여 드립니다.', **{k: [] for k in ADVICE}, 'split': [], 'hushed': True}
 
 
-QUIET = {'rec': ('state', 'stop', 'stop_why', 'since', 'id', 'jid', 'at', 'date', 'buy_day', 'order_day', 'order_close', 'conf', 'cash', 'tentative', 'unasked', 'next'), 'rows': ('t', 'name', 'w', 'hit'), 'alt': ('on', 'test', 'k', 'state', 'rows'), 'moves': ('t', 'name', 'a', 'b'), 'w': ('t', 'w'),
+QUIET = {'rec': ('state', 'stop', 'stop_why', 'watch', 'since', 'id', 'jid', 'at', 'date', 'buy_day', 'order_day', 'order_close', 'conf', 'cash', 'tentative', 'unasked', 'next'), 'rows': ('t', 'name', 'w', 'hit'), 'alt': ('on', 'test', 'k', 'state', 'rows'), 'moves': ('t', 'name', 'a', 'b'), 'w': ('t', 'w'),
          'changes': ('at', 'result', 'status', 'moves', 't'), 'watch': ('date', 'kind', 't', 'what', 'th', 'asof', 'state')}      # 멈춘 화면에 남기는 칸 — 코드가 적은 숫자·날짜·이름·정해진 말뿐
 
 
@@ -598,6 +599,14 @@ def kr_errors(b, kind, safe, etfs):
     return bad
 
 
+def small_ones(bp):
+    """하한에 못 미치는 종목들. 현금을 남기는 때(대세 하락, 나눠 사기)는 담는 돈 가운데의 몫으로 봄. 주식 종류만 다른 한 회사는 합침. bp {티커: 비중}"""
+    co, tot = {}, sum(bp.values())
+    for t, w in bp.items():
+        co[SAME_CO.get(t, t)] = co.get(SAME_CO.get(t, t), 0) + w
+    return sorted(t for t, w in co.items() if w * 100 < tot * MIN_ONE - 1e-6)
+
+
 def errors(j, acc, now, sp500=(), etfs=None, day=None, last=None, base=None, sold=None):
     """판단 파일 하나를 추천으로 기록해도 되나 → 막는 이유들. 하나라도 있으면 앞 추천이 그대로 남는다.
     acc 계좌(kind·items·safe), etfs {국내 ETF 코드: 이름}, day 사는 날, last 앞 추천 줄, base 이미 산 마지막 추천 줄, sold {티커: (방향, 그 매매를 한 날)}."""
@@ -620,6 +629,8 @@ def errors(j, acc, now, sp500=(), etfs=None, day=None, last=None, base=None, sol
     if left < 0:
         bad.append('비중 합이 100을 넘음')
     bad += cash_errors(j, max(0, left), now, mk)
+    if small := small_ones(bp):
+        bad.append(f"한 종목이 {MIN_ONE}%에 못 미침({', '.join(small)}). 그만큼 담지 못할 종목은 넣지 않음")
     if any(D.is_kr(t) != kr for t in bp):
         bad.append('이 계좌에서 살 수 없는 종목이 있음')
     elif kr:
@@ -675,7 +686,7 @@ def errors(j, acc, now, sp500=(), etfs=None, day=None, last=None, base=None, sol
         a = {r['t']: round(r['w'] * 100) for r in base['rows']}
         for t, w in a.items():
             if 0 < bp.get(t, 0) < w and abs(bp[t] * 2 - w) > 1:
-                bad.append(f'{t}: 줄일 때는 전부 또는 절반')
+                bad.append(f'{t}: 줄일 때는 전부 또는 절반(절반이 {MIN_ONE}%에 못 미치면 전부)')
         said = j.get('wrong_before') or {}
         for t in set(a) | set(bp):
             side, was = (bp.get(t, 0) > a.get(t, 0)) - (bp.get(t, 0) < a.get(t, 0)), sold.get(t)
@@ -879,6 +890,8 @@ def sync(L, hub, now=None, dry=False):
     P, new, held, opened, sp = take_answers(L, dry), [], {}, meetings(L), None      # own = 그 판단이 본 보유(회의면 회의를 연 때, 회의 밖이면 지금). 기록한 뒤의 거래를 이것에 견줌
     seeded = (B.load(pj(L, 'queue.json'), {}) or {}).get('items') or {} if ran(L) else None
     for a, p in (P.get('accounts') or {}).items():
+        if p.get('watch'):      # 추천을 내지 않고 지켜보기만 하는 계좌(새로 넣을 돈이 없음)
+            continue
         mine = [r for r in log if r['account'] == a]
         got = newest(L, a, mine[-1]['jid'] if mine else '')
         if not got:
@@ -1720,7 +1733,7 @@ def build(L, hub, now=None, fetch=True, bars=None, ctx=None, halt='', inside=Non
                for x in kept if x.get('account') == a]
         ch += [{'at': m['at'], 'kind': s.get('kind'), 'cause': {k: s.get(k) or '' for k in ('line', 'num', 'src')}, 'result': '보는 중', 'status': '아직 반영 전', 'means': '', 'moves': [], 'why': '', 'split': [], 't': nm.get(s.get('t'), s.get('t'))}
                for m in here for s in m.get('signals') or [] if a in s.get('accounts', [a])]
-        rec = {'state': '준비 중', 'stop': True, 'stop_why': '첫 추천을 정하고 있습니다.'}
+        rec = {'state': '준비 중', 'stop': True, 'stop_why': str(p.get('watch') or '첫 추천을 정하고 있습니다.'), **({'watch': True} if p.get('watch') else {})}
         if r:
             hit = {s.get('t') for m in here for s in m.get('signals') or [] if a in s.get('accounts', [a])}
             state, stop_why = state_of(a, r, j0, w, whole, off, here, held, kept, fresh.get(a, ''))

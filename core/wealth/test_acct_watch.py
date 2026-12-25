@@ -110,6 +110,16 @@ ok('글에서 갑자기 많이 나온 회사는 숫자 순위에 없어도 글�
 ok('명단이 없는 계좌에는 붙이지 않고 없다고도 하지 않음', W.scouted(Ls, ['a2'], T0) == (None, []))
 ok('낡았거나 깨진 명단은 붙이지 않고 못 읽었다고 적음', all(x is None and y for x, y in (W.scouted(Ls, ['a1'], at(15, 8)), W.scouted(L, ['a1'], T0))))
 
+Lw, Hw = world()
+pw_ = B.load(W.p(Lw, 'purpose.json'))
+pw_['accounts']['a1']['watch'] = '지켜보기만 합니다'
+pw_['accounts']['a2']['watch'] = '새로 넣을 돈이 없어 지켜봅니다'
+B.write(W.p(Lw, 'purpose.json'), pw_)
+B.write(Lw + '/wealth/judgments/a2/20270112-0900.json', {'target': [{'ticker': 'AAA', 'pct': 100}]})
+A.sync(Lw, Hw, T0)
+r_ = A.build(Lw, B.HUB, now=T0, bars=ctx(Lw, T0)['bars'])['accounts']['a2']['rec']
+ok('지켜보기만 하는 계좌는 회의도 추천도 없고 이유가 보임', scan(Lw, Hw, T0, [E1]) is None and 'a2' not in (B.load(W.p(Lw, 'held.json')) or {}) and r_['stop'] and r_['watch'] is True and r_['stop_why'] == '새로 넣을 돈이 없어 지켜봅니다', r_)
+
 Ld, Hd = world()
 hd_ = B.load(Ld + '/wealth/db/holdings.json')
 B.write(Ld + '/wealth/db/holdings.json', {'accounts': {**hd_['accounts'], 'a1': {'holdings': [{'ticker': 'AAA'}], 'cash': {}}}})
