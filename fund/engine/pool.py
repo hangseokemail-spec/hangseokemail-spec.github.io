@@ -176,6 +176,8 @@ def _late_split(t, p):
     return b if k > 1.8 and abs(k / b - 1) < .1 else 1
 
 FIX = {k: v for k, v in json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'fix.json'))).items()}; FIX.pop('_'); REV_OK = FIX.pop('_rev_ok')
+for _t, _q in _J('fix_rev.json').items():   # 총매출로 바로잡은 11곳과 이리 인뎀니티의 주식 수. 같은 칸이 fix.json에 있으면 그것이 먼저
+    for _e, _x in _q.items(): FIX.setdefault(_t, {})[_e] = _x | FIX.get(_t, {}).get(_e, {})
 
 def _fixed(t, R, asof=None):
     """공시 원문과 견줘 틀린 것이 확인된 칸(fix.json)을 바로잡는다. 그 값이 공시되기 전 날짜를 재생할 때는 건드리지 않는다."""
