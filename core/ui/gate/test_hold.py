@@ -41,4 +41,6 @@ base(); open(os.path.join(T, 'OFF'), 'w').close(); put('fund/app.js', '깨짐');
 g = lambda t: dict(lv='막음', k='글자끼리 겹침', a=t, b='', n=1, known=True, sizes={}, ex=[{}])
 base(); f = os.path.join(led, 'last', 'pb.json'); h.save(f, dict(list=[g('a')])); assert h.news(led, ['pb']) == {}, '처음 살핀 날은 바탕만 적는다'
 h.save(f, dict(list=[g('a'), g('b'), dict(g('c'), k='숫자 가운데서 줄이 갈라짐')])); assert [x['a'] for x in h.news(led, ['pb'])['pb']] == ['b'] and h.news(led, ['pb']) == {}, '새로 겹친 곳만 한 번 알린다'
-shutil.rmtree(T); print('자물쇠 시험 9가지 통과')
+base(); put('home.js', 'h2'); [ok(a) for a in h.UNITS]; hub, h.HUB = h.HUB, site; h.settle(led, 'y'); h.HUB = hub; put('brief/app.js', '새 판')
+assert h.apply(site, led) == {'brief'} and get('home.js') == 'h2', '통과한 판을 제때 적으면 한 앱의 새 코드가 다른 앱을 옛 화면으로 끌고 가지 않는다'
+shutil.rmtree(T); print('자물쇠 시험 10가지 통과')

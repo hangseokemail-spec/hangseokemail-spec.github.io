@@ -19,6 +19,9 @@ on:
       - "fund/*.js"
       - "regime/*.html"
       - "brief/**"
+      - "map/*.html"
+      - "map/*.js"
+      - "map/*.css"
       - ".github/workflows/screen-gate.yml"
   push:
     branches: [main]

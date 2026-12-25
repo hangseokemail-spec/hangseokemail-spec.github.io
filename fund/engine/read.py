@@ -150,7 +150,7 @@ def entry(r):
     return {'call': r['call'], 'a': a, 'who': next((k for k, v in ok.items() if v), None) if a == 'split' else None, 'line': s['line'],
             'q': [{'a': one(x, y), 'me': x, 'as_': y, 'text': q['text'], 'src': q.get('src'), 'other': q.get('other') if x != y else None} for x, y, q in zip(me, as_, s['q'])],
             'against': s['against'], 'signal': {k: s['signal'][k] for k in ('what', 'by', 'p')}, 'up': s['up'], 'brief': r.get('brief'),
-            **({'first': {'me': answers(r, 'me'), 'as_': answers(r, 'as_')}} if two else {}), 'seen': r['as_']['at'][:16]}
+            **({'first': {'me': answers(r, 'me'), 'as_': answers(r, 'as_')}} if two else {}), 'at': r['as_']['at'][:16]}   # 'seen'은 상대의 결론을 먼저 전해 들은 답에만 쓴다(SCORING.md)
 
 
 def found(L, t):

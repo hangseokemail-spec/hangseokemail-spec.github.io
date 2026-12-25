@@ -1,0 +1,53 @@
+name: 화면 문(통과한 판 적기)
+# 2026-12-25: 새 화면이 통과해 나간 뒤에도 '마지막으로 통과한 판'(good)은 긴 검사가 끝나야 바뀌었다. 그 사이 다른 앱(브리프)의 새 코드가 올라오자
+# 옛 home.js까지 되돌아가 통과한 다섯 앱이 함께 옛 화면이 됐다. 그래서 푸시마다 검사를 기다리지 않고, 이미 통과 표가 있는 앱의 판을 바로 적는다
+on:
+  push:
+    branches: [main]
+    paths:
+      - "core/ui/**"
+      - "core/share/**"
+      - "home.js"
+      - "pb/*.html"
+      - "pb/*.js"
+      - "pb/*.css"
+      - "ta/*.html"
+      - "ta/*.js"
+      - "ta/*.css"
+      - "fund/*.html"
+      - "fund/*.js"
+      - "regime/*.html"
+      - "brief/**"
+      - "map/*.html"
+      - "map/*.js"
+      - "map/*.css"
+      - ".github/workflows/screen-gate-settle.yml"
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: screen-gate-settle
+  cancel-in-progress: false
+jobs:
+  settle:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - name: 장부에 적기
+        env:
+          TOK: ${{ github.token }}
+        run: |
+          R="https://x-access-token:$TOK@github.com/$GITHUB_REPOSITORY.git"; export GITHUB_SHA=$(git rev-parse HEAD)
+          for i in 1 2 3 4 5; do
+            L="$RUNNER_TEMP/led$i"
+            git clone -q --depth 1 -b screen-gate "$R" "$L"
+            python3 core/ui/gate/hold.py settle --ledger "$L"
+            git -C "$L" add -A; git -C "$L" diff --cached --quiet && exit 0
+            git -C "$L" -c user.name="hangseokemail-spec" -c user.email="hangseokemail-spec@users.noreply.github.com" commit -qm "화면 문 통과한 판 ${GITHUB_SHA:0:8}"
+            git -C "$L" push -q origin screen-gate && exit 0
+            sleep $((i * 4))
+          done
+          exit 1
