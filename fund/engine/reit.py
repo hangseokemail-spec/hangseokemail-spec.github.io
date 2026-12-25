@@ -230,7 +230,7 @@ def gate(d, asof='2026-12-24'):
     B = json.load(open(H + '/reit_pub.json'))['t']; o = {}
     for t in T:
         c = Co(load(d, t), asof); b = B.get(t)
-        if not b: o[t] = dict(ok=False, why='회사가 FFO를 발표하지 않아 견줄 값이 없습니다'); continue
+        if not b: o[t] = dict(ok=False, why='회사가 FFO를 발표하지 않아 비교할 수 없습니다'); continue
         r = dict(ours=[], pub=[b['ffo25'], b['ffo24']], gap=[])
         for y, v in ((2025, b['ffo25']), (2024, b['ffo24'])):
             F = c.flow(f'{y}-01-01', f'{y}-12-31'); f = c.fps(F)
@@ -238,9 +238,15 @@ def gate(d, asof='2026-12-24'):
                 N = c.flow(f'{y}-01-01', f'{y}-09-30'); f = (F['ffo'] - N['ffo']) / (4 * F['sh'] - 3 * N['sh']) if None not in (F['ffo'], N['ffo'], F['sh'], N['sh']) else None
             r['ours'].append(f and round(f, 3)); r['gap'].append(f / v - 1 if f else None)
         g = r['gap']; r['ok'] = None not in g and max(map(abs, g)) <= P['gate']
-        if not r['ok']: r['why'] = '주당 FFO를 만들 자료가 비어 발표한 값과 견줄 수 없습니다' if None in g else '계산한 주당 FFO가 회사가 발표한 값과 ' + ', '.join(f'{y}년 {abs(x):.1%}' for y, x in zip((2025, 2024), g) if abs(x) > P['gate']) + ' 다릅니다'
+        if not r['ok']: r['why'] = '주당 FFO를 만들 자료가 비어 발표한 값과 비교할 수 없습니다' if None in g else '계산한 주당 FFO가 회사가 발표한 값과 ' + ', '.join(f'{y}년 {abs(x):.1%}' for y, x in zip((2025, 2024), g) if abs(x) > P['gate']) + ' 다릅니다'
         o[t] = r
     return o
+
+def grown(c):
+    """가장 최근 3개월의 희석 주식 수 ÷ 1년 전 같은 3개월."""
+    q = {b: a for a, b, v, f, _ in c.j['facts'].get(SH[0], []) if a and f <= c.asof and 80 <= days(a, b) <= 100}
+    if not q: return None
+    e = max(q); b = f'{int(e[:4]) - 1}{e[4:]}'; x, y = c.get(SH[0], q[e], e), b in q and c.get(SH[0], q[b], b); return x[2] / y[2] if x and y else None
 
 R4 = lambda x: round(x, 4) if isinstance(x, float) and abs(x) < 1000 else round(x) if isinstance(x, float) else [R4(y) for y in x] if isinstance(x, list) else {k: R4(y) for k, y in x.items()} if isinstance(x, dict) else x
 def now(d, asof):
@@ -249,6 +255,8 @@ def now(d, asof):
         a = look(load(d, t), asof, X); g = G[t]; r = dict(kind=KIND.get(t, '건물 임대'), check={k: v for k, v in g.items() if k != 'why'}); no = g.get('why') or a.get('no')
         keep = B.get(t, {}).get('keep')
         if keep and a.get('sh'): a['affo'] = a['ffo'] - keep * 1e6 / a['sh']; a['keep'] = dict(musd=keep, acc=B[t]['keep_acc'], note='회사가 발표한 2025년 유지 투자')
+        m = grown(Co(load(d, t), asof))   # 성적을 본 뒤에 더한 보류(2026-12-25). 답을 막기만 하고 성적 계산에는 쓰지 않는다. reit_rule.md 끝
+        if not no and m and m > P['merge']: no = f'최근 분기 주식 수가 1년 전보다 {m - 1:.0%} 많습니다. 늘기 전 실적이 최근 네 분기에 섞여 주당 FFO와 빚이 맞지 않습니다'
         if no: r |= dict(er=None, lo=None, hi=None, why=no, ref={k: v for k, v in a.items() if k not in ('er', 'lo', 'hi', 'part')})
         else: r |= a
         o[t] = r
