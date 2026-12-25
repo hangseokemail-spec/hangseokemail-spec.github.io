@@ -1,129 +1,129 @@
 {
- "at": "2026-12-25T17:02+09:00",
+ "at": "2026-12-25T17:06+09:00",
  "state": "고장",
  "warn_min": 30,
  "alarm_min": 45,
- "waiting": 36,
+ "waiting": 31,
  "late": [
   {
    "job": "gh-secret-put",
    "why": "watch",
    "since": "2026-12-20T07:51+09:00",
-   "min": 7751
+   "min": 7754
   },
   {
    "job": "signal-watch",
    "why": "watch",
    "since": "2026-12-20T10:20+09:00",
-   "min": 7601
+   "min": 7605
   },
   {
    "job": "backup-repos",
    "why": "cron",
    "since": "2026-12-25T03:35+09:00",
-   "min": 807
+   "min": 810
   },
   {
    "job": "agent-post-sync",
    "why": "watch",
    "since": "2026-12-25T08:55+09:00",
-   "min": 486
+   "min": 490
   },
   {
    "job": "tg-getfeed",
    "why": "cron",
    "since": "2026-12-25T10:55+09:00",
-   "min": 366
+   "min": 370
   },
   {
    "job": "workroom-order",
    "why": "queue",
    "since": "2026-12-25T11:21+09:00",
-   "min": 340
+   "min": 344
   },
   {
    "job": "radar-ko",
    "why": "cron",
    "since": "2026-12-25T11:38+09:00",
-   "min": 323
+   "min": 327
   },
   {
    "job": "wealth-council-gemini",
    "why": "cron",
    "since": "2026-12-25T11:38+09:00",
-   "min": 323
+   "min": 327
   },
   {
    "job": "report-gpt-fetch",
    "why": "watch",
    "since": "2026-12-25T11:38+09:00",
-   "min": 323
+   "min": 327
   },
   {
    "job": "egzion-pickle",
    "why": "cron",
    "since": "2026-12-25T11:38+09:00",
-   "min": 323
+   "min": 327
   },
   {
    "job": "src-ledger",
    "why": "cron",
    "since": "2026-12-25T11:39+09:00",
-   "min": 322
-  },
-  {
-   "job": "wealth-perf",
-   "why": "cron",
-   "since": "2026-12-25T11:39+09:00",
-   "min": 322
+   "min": 326
   },
   {
    "job": "wealth-diary",
    "why": "cron",
    "since": "2026-12-25T11:39+09:00",
-   "min": 322
+   "min": 326
   },
   {
    "job": "silicon-index",
    "why": "cron",
    "since": "2026-12-25T11:39+09:00",
-   "min": 322
+   "min": 326
   },
   {
    "job": "freeze",
    "why": "cron",
    "since": "2026-12-25T11:44+09:00",
-   "min": 318
+   "min": 321
   },
   {
    "job": "chart-sig",
    "why": "after",
    "since": "2026-12-25T11:46+09:00",
-   "min": 316
+   "min": 319
   },
   {
    "job": "agy-usage",
    "why": "cron",
    "since": "2026-12-25T12:30+09:00",
-   "min": 272
+   "min": 275
   },
   {
    "job": "wealth-co-need",
    "why": "watch",
    "since": "2026-12-25T13:29+09:00",
-   "min": 212
+   "min": 216
   },
   {
    "job": "report-global",
    "why": "cron",
    "since": "2026-12-25T13:29+09:00",
-   "min": 212
+   "min": 216
   },
   {
    "job": "chart-watch-auto",
    "why": "watch",
    "since": "2026-12-25T13:43+09:00",
-   "min": 198
+   "min": 202
+  },
+  {
+   "job": "agents-sync",
+   "why": "watch",
+   "since": "2026-12-25T14:00+09:00",
+   "min": 185
   }
  ],
  "letter_at": "2026-12-25T16:50+09:00"
