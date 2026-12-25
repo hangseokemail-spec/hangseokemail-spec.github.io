@@ -1,45 +1,7 @@
 {
  "about": "신호줄 감시(서버 signal-watch) 편지 상태 — core/signal/README.md",
- "updated": "2026-12-25T19:11:31+09:00",
+ "updated": "2026-12-25T19:40:46+09:00",
  "letters": {
-  "core/signal/a-takeover/inbox/20261225-1420-design-안쪽-화면-탭-높이.md": {
-   "app": "a-takeover",
-   "status": "no-route",
-   "at": "2026-12-25T14:02:10+09:00"
-  },
-  "core/signal/hq/inbox/20261225-1400-b-결과.md": {
-   "app": "hq",
-   "status": "fired",
-   "at": "2026-12-25T14:02:10+09:00",
-   "url": "https://claude.ai/code/cse_01AmPJk5S2gFb1VzpNt8awLP"
-  },
-  "core/signal/a-takeover/inbox/20261225-1406-finance-집PC-화면검사-건너뜀-고치기.md": {
-   "app": "a-takeover",
-   "status": "no-route",
-   "at": "2026-12-25T14:03:13+09:00"
-  },
-  "core/b/inbox/20261225-1347-A한도-nova-make.md": {
-   "app": "b",
-   "status": "fired",
-   "at": "2026-12-25T14:06:04+09:00",
-   "url": "https://claude.ai/code/cse_01AmPJk5heYPDUjr8u6ujWJ8"
-  },
-  "core/signal/a-takeover/inbox/20261225-1420-finance-노선도-매크로뷰-만드는법-화면.md": {
-   "app": "a-takeover",
-   "status": "no-route",
-   "at": "2026-12-25T14:21:14+09:00"
-  },
-  "core/signal/finance/inbox/20261225-1416-a-takeover-안쪽-탭-빈칸-목록.md": {
-   "app": "finance",
-   "status": "no-route",
-   "at": "2026-12-25T14:30:35+09:00"
-  },
-  "core/signal/hq/inbox/20261225-1429-b-결과.md": {
-   "app": "hq",
-   "status": "fired",
-   "at": "2026-12-25T14:30:35+09:00",
-   "url": "https://claude.ai/code/cse_01AmPJk4zfC8i6hW9BnRyiPz"
-  },
   "core/signal/kids/inbox/20261225-1429-nova-제7호.md": {
    "app": "kids",
    "status": "no-route",
@@ -457,6 +419,45 @@
    "at": "2026-12-25T19:11:31+09:00",
    "not_before": "2026-12-29T09:00:00+09:00",
    "note": "일감 '할 때'"
+  },
+  "core/signal/a-takeover/inbox/20261225-1920-design-구구탑-3D-1층-합격.md": {
+   "app": "a-takeover",
+   "status": "no-route",
+   "at": "2026-12-25T19:17:55+09:00"
+  },
+  "core/signal/design/inbox/20261225-1917-a-takeover-구구탑-3D-1층-입은-모습-새-그림.md": {
+   "app": "design",
+   "status": "no-route",
+   "at": "2026-12-25T19:17:55+09:00"
+  },
+  "core/signal/a-takeover/inbox/20261225-1925-design-구구탑-3D-사냥꾼은-냥-달토끼는-공격도.md": {
+   "app": "a-takeover",
+   "status": "no-route",
+   "at": "2026-12-25T19:24:38+09:00"
+  },
+  "core/signal/design/inbox/20261225-1920-a-takeover-구구탑-3D-2층부터-5층-한-묶음.md": {
+   "app": "design",
+   "status": "no-route",
+   "at": "2026-12-25T19:24:38+09:00"
+  },
+  "core/b/inbox/20261225-1925-finance-노선도-저울-바뀐점-확인하고-적기.md": {
+   "app": "b",
+   "status": "deferred",
+   "at": "2026-12-25T19:24:38+09:00",
+   "not_before": "2026-12-26T00:05:00+09:00",
+   "note": "하루 상한 40"
+  },
+  "core/signal/a-takeover/inbox/20261225-1930-design-구구탑-3D-2층부터-5층-묶음-답.md": {
+   "app": "a-takeover",
+   "status": "no-route",
+   "at": "2026-12-25T19:31:07+09:00"
+  },
+  "core/b/inbox/20261225-1937-A한도-command-pickup.md": {
+   "app": "b",
+   "status": "deferred",
+   "at": "2026-12-25T19:40:46+09:00",
+   "not_before": "2026-12-26T00:05:00+09:00",
+   "note": "하루 상한 40"
   }
  }
 }

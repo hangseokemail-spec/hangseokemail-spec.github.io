@@ -394,6 +394,25 @@ def by_of(hub, job, state, now):
     return '신선도 스레드'
 
 
+def key_down(hub, now):
+    """서버 Claude 키가 모두 막혔나(api_budget.json의 api_down 칸이 살아 있거나, keyhealth.json에서 두 키가 다 blocked·bad). 그동안 판독·리포트 읽기 서버 작업이 멈춘다(12/25 계정 A 편지 1925)"""
+    kh = (jload(os.path.join(hub, 'core', 'ops', 'keyhealth.json'), {}) or {}).get('keys') or {}
+    ks = {k: (kh.get(k) or {}) for k in ('ANTHROPIC_API_KEY', 'ANTHROPIC_API_KEY_B')}
+    dead = [k for k, v in ks.items() if v.get('status') in ('blocked', 'bad')]
+    d = (jload(os.path.join(hub, 'core', 'agents', 'api_budget.json'), {}) or {}).get('api_down') or {}
+    try:
+        live = bool(d) and now < dt.datetime.fromisoformat(d['until'])
+    except (KeyError, ValueError, TypeError):
+        live = False
+    if not live and len(dead) < len(ks):
+        return []
+    until = d.get('until') if live else max((ks[k].get('until') or '') for k in dead) or None
+    why = (d.get('why') or '') if live else ', '.join(f"{k} {ks[k].get('why') or ks[k].get('status')}" for k in dead)
+    return [dict(key='server-ai-key-down', id='server', lv='오늘', by='금융 연계 스레드',
+                 what='서버 AI 키 막힘 — 리포트 읽기·소식 판독 같은 서버 AI 작업이 멈춰 있고, API 일감은 계정 B가 대신 잡습니다.',
+                 why=f"{why}. 풀리는 때 {str(until or '모름')[:16]}.", since=now.replace(hour=0, minute=0, second=0, microsecond=0).isoformat(timespec='seconds'))]
+
+
 def other_watchers(hub, now):
     """이미 있는 감시가 찾은 문제 → issues 줄. 서버 밀림은 금융 작업만 세고, 답·알림에 닿는 작업이 45분 넘게 밀릴 때만 급함."""
     out = []
@@ -424,6 +443,7 @@ def other_watchers(hub, now):
                                 what=f"{r.get('app')}{josa(r.get('app'), '이', '가')} 마감 {r.get('due')}을 넘겼습니다.",
                                 why=f"받은 날 {r.get('got')}, 있어야 할 날 {af.get('expected')}." + (f" {r['why']}" if r.get('why') else ''),
                                 since=f"{af['day']}T{r.get('due')}+09:00", by='신선도 스레드'))
+    out += key_down(hub, now)
     cc = jload(os.path.join(hub, 'core', 'ops', 'copy_check.json'), {}) or {}
     for r in (cc.get('rows') or cc.get('items') or []):
         if isinstance(r, dict) and r.get('state') == '고장':
