@@ -1,0 +1,748 @@
+{
+ "sat": "2026-12-26",
+ "made_by": "core/seokonomy/tools/week_pool.py",
+ "made": "2026-12-25T20:42+09:00",
+ "calls_tone": {
+  "n": 145,
+  "tight": 68,
+  "cut": "2026-11-20",
+  "guide": {
+   "early": {
+    "raise": 67,
+    "lower": 8,
+    "n": 127
+   },
+   "late": {
+    "raise": 12,
+    "lower": 0,
+    "n": 18
+   }
+  },
+  "margin_q_share": {
+   "early": 46.5,
+   "late": 49.1
+  },
+  "lower_after_cut": [
+   "AAPL",
+   "ABT",
+   "BSX",
+   "INTU",
+   "MCD",
+   "PEP",
+   "SCHW",
+   "SYK"
+  ],
+  "note": "건수는 코드가 다시 셈(견본 숫자는 자료석 값 — 12/13 판정)"
+ },
+ "lens_week": {
+  "days": 4,
+  "theses": {
+   "c1": {
+    "other": 2
+   },
+   "c2": {
+    "other": 2
+   },
+   "c3": {
+    "other": 1
+   },
+   "c5": {
+    "other": 1
+   },
+   "c6": {
+    "other": 1
+   },
+   "t1": {
+    "other": 2
+   },
+   "t2": {
+    "other": 1
+   },
+   "t3": {
+    "other": 3
+   },
+   "t4": {
+    "other": 2
+   },
+   "t5": {
+    "other": 1
+   },
+   "t7": {
+    "other": 2
+   },
+   "t8": {
+    "other": 2
+   },
+   "t9": {
+    "other": 1
+   }
+  }
+ },
+ "lead_vs_est": {
+  "asof": "2026-12-23",
+  "groups": [
+   {
+    "name": "사이버보안",
+    "rank": 1,
+    "score": 94.5,
+    "rel_m1": 33.8,
+    "est30_med": 1.64,
+    "est_n": 3,
+    "same_side": true
+   },
+   {
+    "name": "거래소·금융 데이터",
+    "rank": 1,
+    "score": 81.7,
+    "rel_m1": 1.9,
+    "est30_med": 0.21,
+    "est_n": 4,
+    "same_side": true
+   },
+   {
+    "name": "영화·엔터테인먼트",
+    "rank": 2,
+    "score": 81.3,
+    "rel_m1": 11.1,
+    "est30_med": 0.62,
+    "est_n": 4,
+    "same_side": true
+   },
+   {
+    "name": "인터넷 인프라",
+    "rank": 3,
+    "score": 81.2,
+    "rel_m1": 17.8,
+    "est30_med": 0.24,
+    "est_n": 3,
+    "same_side": true
+   },
+   {
+    "name": "통신 장비",
+    "rank": 4,
+    "score": 79.1,
+    "rel_m1": 22.1,
+    "est30_med": 0.48,
+    "est_n": 4,
+    "same_side": true
+   },
+   {
+    "name": "반도체 장비·소재",
+    "rank": 37,
+    "score": 8.1,
+    "rel_m1": -6.2,
+    "est30_med": 0.14,
+    "est_n": 4,
+    "same_side": false
+   },
+   {
+    "name": "지방 은행",
+    "rank": 36,
+    "score": 15.3,
+    "rel_m1": -10.5,
+    "est30_med": 0.16,
+    "est_n": 4,
+    "same_side": false
+   },
+   {
+    "name": "종이·플라스틱 포장",
+    "rank": 35,
+    "score": 17.3,
+    "rel_m1": -5.2,
+    "est30_med": -0.32,
+    "est_n": 4,
+    "same_side": true
+   }
+  ],
+  "est_up": [
+   {
+    "t": "NTRA",
+    "pct": 57.0
+   },
+   {
+    "t": "SKYD",
+    "pct": 43.2
+   },
+   {
+    "t": "MPWR",
+    "pct": 33.4
+   },
+   {
+    "t": "JBL",
+    "pct": 25.1
+   },
+   {
+    "t": "MRVL",
+    "pct": 17.9
+   },
+   {
+    "t": "ARE",
+    "pct": 16.0
+   },
+   {
+    "t": "NTAP",
+    "pct": 13.0
+   },
+   {
+    "t": "HUM",
+    "pct": 10.5
+   }
+  ],
+  "est_down": [
+   {
+    "t": "ANT",
+    "pct": -206.7
+   },
+   {
+    "t": "VMRK",
+    "pct": -161.2
+   },
+   {
+    "t": "LEN",
+    "pct": -68.0
+   },
+   {
+    "t": "VTR",
+    "pct": -20.2
+   },
+   {
+    "t": "ALB",
+    "pct": -18.9
+   },
+   {
+    "t": "LULU",
+    "pct": -18.3
+   }
+  ]
+ },
+ "etf_week": {
+  "days": 4,
+  "new": [
+   {
+    "t": "META",
+    "n": 2
+   },
+   {
+    "t": "PANW",
+    "n": 2
+   },
+   {
+    "t": "U",
+    "n": 2
+   },
+   {
+    "t": "TEM",
+    "n": 2
+   },
+   {
+    "t": "TKO",
+    "n": 2
+   },
+   {
+    "t": "HMC",
+    "n": 2
+   },
+   {
+    "t": "E",
+    "n": 2
+   },
+   {
+    "t": "HOOD",
+    "n": 2
+   }
+  ],
+  "buy": [
+   {
+    "t": "META",
+    "n": 6
+   },
+   {
+    "t": "AMD",
+    "n": 5
+   },
+   {
+    "t": "ANT",
+    "n": 4
+   },
+   {
+    "t": "NVDA",
+    "n": 4
+   },
+   {
+    "t": "PANW",
+    "n": 3
+   },
+   {
+    "t": "AVGO",
+    "n": 3
+   },
+   {
+    "t": "BE",
+    "n": 3
+   },
+   {
+    "t": "PLTR",
+    "n": 2
+   }
+  ],
+  "sell": [
+   {
+    "t": "AAPL",
+    "n": 4
+   },
+   {
+    "t": "MSFT",
+    "n": 4
+   },
+   {
+    "t": "ANT",
+    "n": 3
+   },
+   {
+    "t": "AMD",
+    "n": 3
+   },
+   {
+    "t": "AVGO",
+    "n": 3
+   },
+   {
+    "t": "GOOGL",
+    "n": 3
+   },
+   {
+    "t": "MRVL",
+    "n": 3
+   },
+   {
+    "t": "LLY",
+    "n": 3
+   }
+  ],
+  "out": [
+   {
+    "t": "HUM",
+    "n": 3
+   },
+   {
+    "t": "COHR",
+    "n": 2
+   },
+   {
+    "t": "A",
+    "n": 2
+   },
+   {
+    "t": "ACN",
+    "n": 2
+   },
+   {
+    "t": "SRE",
+    "n": 1
+   },
+   {
+    "t": "CME",
+    "n": 1
+   },
+   {
+    "t": "GM",
+    "n": 1
+   },
+   {
+    "t": "LNG",
+    "n": 1
+   }
+  ]
+ },
+ "analyst_diverge": {
+  "at": "2026-12-23 20:23 KST",
+  "top_more_bull": [
+   {
+    "t": "CVX",
+    "top": "StrongBuy",
+    "all": "Buy"
+   },
+   {
+    "t": "AMGN",
+    "top": "StrongBuy",
+    "all": "Buy"
+   },
+   {
+    "t": "PFE",
+    "top": "StrongBuy",
+    "all": "Buy"
+   }
+  ],
+  "top_more_bear": [
+   {
+    "t": "GOOGL",
+    "top": "Buy",
+    "all": "StrongBuy"
+   },
+   {
+    "t": "SPCX",
+    "top": "Buy",
+    "all": "StrongBuy"
+   },
+   {
+    "t": "LLY",
+    "top": "Buy",
+    "all": "StrongBuy"
+   },
+   {
+    "t": "XOM",
+    "top": "Buy",
+    "all": "StrongBuy"
+   },
+   {
+    "t": "JNJ",
+    "top": "Buy",
+    "all": "StrongBuy"
+   },
+   {
+    "t": "COST",
+    "top": "Neutral",
+    "all": "Buy"
+   },
+   {
+    "t": "HD",
+    "top": "Buy",
+    "all": "StrongBuy"
+   },
+   {
+    "t": "INTC",
+    "top": "Neutral",
+    "all": "Buy"
+   },
+   {
+    "t": "SHEL",
+    "top": "Neutral",
+    "all": "Buy"
+   },
+   {
+    "t": "MS",
+    "top": "Neutral",
+    "all": "Buy"
+   }
+  ]
+ },
+ "surprise_week": {
+  "n": 1,
+  "big": [
+   {
+    "t": "EBF",
+    "date": "2026-12-21",
+    "surprise": -3.5
+   }
+  ]
+ },
+ "index_events": {
+  "made": "2026-12-25T11:13+09:00",
+  "major": [
+   {
+    "index": "Nasdaq-100",
+    "kind": "정기 변경",
+    "title": "Nasdaq Inc. stock: Nasdaq-100 reshuffle takes effect"
+   },
+   {
+    "index": "Nasdaq-100",
+    "kind": "정기 변경",
+    "title": "How Nasdaq-100 Rebalancing Impacts New and Old Stocks"
+   },
+   {
+    "index": "Nasdaq-100",
+    "kind": "편입",
+    "title": "Anthropic shares fall 8.47% on first day of Nasdaq 100 inclusion"
+   },
+   {
+    "index": "S&P 500",
+    "kind": "편출",
+    "title": "Mosaic Company stock moves to S&P SmallCap 600 after S&P 500 exit"
+   },
+   {
+    "index": "Nasdaq-100",
+    "kind": "편입",
+    "title": "Anthropic to Join Nasdaq-100 on Monday"
+   },
+   {
+    "index": "Nasdaq-100",
+    "kind": "편입",
+    "title": "Kimberly Clark (KMB) Joins The NASDAQ 100 And Draws Fresh Fund Attention"
+   },
+   {
+    "index": "Nasdaq-100",
+    "kind": "편입",
+    "title": "Anthropic joins the Nasdaq-100, so index funds now own it"
+   },
+   {
+    "index": "Nasdaq-100",
+    "kind": "편입",
+    "title": "A Carmaker, a Hotel Group and a Household Brands Giant Join the Nasdaq-100"
+   },
+   {
+    "index": "Nasdaq-100",
+    "kind": "편입",
+    "title": "Why Did Hilton, Kimberly-Clark and Medline Join the Nasdaq-100 Alongside Anthropic and General Motors?"
+   },
+   {
+    "index": "Nasdaq-100",
+    "kind": "정기 변경",
+    "title": "General Motors stock enters Nasdaq-100 after Monday reconstitution"
+   }
+  ]
+ },
+ "global_tags": {
+  "n": 53,
+  "houses": [
+   [
+    "스티펠",
+    34
+   ],
+   [
+    "국태해통증권",
+    8
+   ],
+   [
+    "피델리티",
+    6
+   ],
+   [
+    "JP모간",
+    4
+   ],
+   [
+    "핌코",
+    1
+   ]
+  ],
+  "tags": [
+   [
+    "macro",
+    41
+   ],
+   [
+    "other",
+    9
+   ],
+   [
+    "note",
+    3
+   ],
+   [
+    "ACN",
+    1
+   ],
+   [
+    "FTNT",
+    1
+   ],
+   [
+    "ORCL",
+    1
+   ],
+   [
+    "WMT",
+    1
+   ],
+   [
+    "SHOP",
+    1
+   ]
+  ]
+ },
+ "unseen_cards": {
+  "n_cards": 289,
+  "n_unseen": 12
+ },
+ "depth_topics": [
+  {
+   "industry": "대형 제약",
+   "kind": "갈림",
+   "sources": [
+    "애널리스트",
+    "어닝콜",
+    "추정"
+   ],
+   "n_sources": 3,
+   "up": 1,
+   "down": 1,
+   "tickers": [
+    "ABBV",
+    "AMGN",
+    "JNJ",
+    "LLY",
+    "MRK",
+    "NVO",
+    "NVS",
+    "PFE"
+   ],
+   "brief_hits": 0,
+   "score": 48,
+   "dirs": {
+    "애널리스트": 0,
+    "어닝콜": 1,
+    "추정": -1
+   },
+   "v21": {
+    "logic": {
+     "pt": 30,
+     "max": 30,
+     "name": "투자 논리를 바꿀 가능성",
+     "why": "갈림 · 회사 말과 값이 반대"
+    },
+    "link": {
+     "pt": 15,
+     "max": 25,
+     "name": "여러 자료를 이어야만 보임",
+     "why": "자료 3곳(애널리스트, 어닝콜, 추정)"
+    },
+    "rival": {
+     "pt": 20,
+     "max": 20,
+     "name": "경쟁 설명 검증 가능",
+     "why": "갈림 — 두 해석이 다른 숫자를 예상"
+    },
+    "concept": {
+     "pt": 15,
+     "max": 15,
+     "name": "새 개념",
+     "why": "그 주 브리프 업종 이름 0번"
+    },
+    "check": {
+     "pt": 10,
+     "max": 10,
+     "name": "2~3개월 안 확인",
+     "why": "90일 안 실적: ABBV · AMGN · JNJ(일정 파일이 2027-02-28까지만)"
+    }
+   },
+   "v21_total": 90,
+   "qtype_hint": "전환"
+  },
+  {
+   "industry": "인프라 소프트웨어",
+   "kind": "갈림",
+   "sources": [
+    "ETF",
+    "애널리스트",
+    "어닝콜",
+    "추정"
+   ],
+   "n_sources": 4,
+   "up": 2,
+   "down": 2,
+   "tickers": [
+    "CRWD",
+    "MDB",
+    "MSFT",
+    "NBIS",
+    "NTAP",
+    "OKTA",
+    "ORCL",
+    "PANW"
+   ],
+   "brief_hits": 0,
+   "score": 58,
+   "dirs": {
+    "ETF": -1,
+    "애널리스트": -1,
+    "어닝콜": 1,
+    "추정": 1
+   },
+   "v21": {
+    "logic": {
+     "pt": 18,
+     "max": 30,
+     "name": "투자 논리를 바꿀 가능성",
+     "why": "갈림"
+    },
+    "link": {
+     "pt": 20,
+     "max": 25,
+     "name": "여러 자료를 이어야만 보임",
+     "why": "자료 4곳(ETF, 애널리스트, 어닝콜, 추정)"
+    },
+    "rival": {
+     "pt": 20,
+     "max": 20,
+     "name": "경쟁 설명 검증 가능",
+     "why": "갈림 — 두 해석이 다른 숫자를 예상"
+    },
+    "concept": {
+     "pt": 15,
+     "max": 15,
+     "name": "새 개념",
+     "why": "그 주 브리프 업종 이름 0번"
+    },
+    "check": {
+     "pt": 10,
+     "max": 10,
+     "name": "2~3개월 안 확인",
+     "why": "90일 안 실적: MSFT · NBIS · PANW(일정 파일이 2027-02-28까지만)"
+    }
+   },
+   "v21_total": 83,
+   "qtype_hint": "엇갈림"
+  },
+  {
+   "industry": "통신 서비스",
+   "kind": "갈림",
+   "sources": [
+    "애널리스트",
+    "어닝콜",
+    "추정"
+   ],
+   "n_sources": 3,
+   "up": 1,
+   "down": 2,
+   "tickers": [
+    "CHTR",
+    "T",
+    "TMUS",
+    "VZ"
+   ],
+   "brief_hits": 0,
+   "score": 44,
+   "dirs": {
+    "애널리스트": -1,
+    "어닝콜": 1,
+    "추정": -1
+   },
+   "v21": {
+    "logic": {
+     "pt": 18,
+     "max": 30,
+     "name": "투자 논리를 바꿀 가능성",
+     "why": "갈림"
+    },
+    "link": {
+     "pt": 15,
+     "max": 25,
+     "name": "여러 자료를 이어야만 보임",
+     "why": "자료 3곳(애널리스트, 어닝콜, 추정)"
+    },
+    "rival": {
+     "pt": 20,
+     "max": 20,
+     "name": "경쟁 설명 검증 가능",
+     "why": "갈림 — 두 해석이 다른 숫자를 예상"
+    },
+    "concept": {
+     "pt": 15,
+     "max": 15,
+     "name": "새 개념",
+     "why": "그 주 브리프 업종 이름 0번"
+    },
+    "check": {
+     "pt": 10,
+     "max": 10,
+     "name": "2~3개월 안 확인",
+     "why": "90일 안 실적: T · TMUS · VZ(일정 파일이 2027-02-28까지만)"
+    }
+   },
+   "v21_total": 78,
+   "qtype_hint": "엇갈림"
+  }
+ ],
+ "depth_rule": "v2.1 배점 초안(코드) — v21 칸마다 pt·why, 합 v21_total 순. 편집장이 칸마다 까닭을 붙여 최종 점수·질문 유형을 정한다(RUN-weekly 깊이 주제 고르기)",
+ "missing": []
+}

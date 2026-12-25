@@ -1,0 +1,39 @@
+{
+ "cfg": "nobasket",
+ "label": "지금 + ETF·구성종목 쌍 뺌",
+ "since": "2025-06-01",
+ "until": "2026-04-21",
+ "step": 6,
+ "sec": 562,
+ "tests": [
+  {
+   "day": "2025-10-05",
+   "key": "dram:ddr5_16gb_spot>px:MU",
+   "srcs": [
+    "comove",
+    "surprise"
+   ],
+   "basket": false
+  },
+  {
+   "day": "2025-11-10",
+   "key": "dram:ddr5_16gb_spot>px:MU",
+   "srcs": [
+    "surprise"
+   ],
+   "basket": false
+  },
+  {
+   "day": "2025-11-28",
+   "key": "px:NVDA~px:TSM",
+   "srcs": [
+    "comove"
+   ],
+   "basket": false
+  }
+ ],
+ "passed": [],
+ "errors": [],
+ "n_errors": 0,
+ "partial": true
+}

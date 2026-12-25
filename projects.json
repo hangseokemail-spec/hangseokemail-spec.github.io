@@ -994,7 +994,8 @@
         "tone": "light",
         "pos": "68% 60%",
         "find": "구구단 게임",
-        "face": "jua"
+        "face": "jua",
+        "lock": true
       }
     },
     {

@@ -52,7 +52,8 @@ jobs:
           # 큰 그림과 자료는 펼치지 않는다
           (cd hub && git sparse-checkout set --no-cone '/core/map/' '/core/signal/hq/' '/core/signal/finance/' '/core/signal/finance-apps/' '/core/runner/kick/' && git checkout -q main)
           (cd ledger && git sparse-checkout set --no-cone '/finance-map/*.json' '/finance-map/inbox/' '/finance-map/apps/' '/wealth/acct/log.jsonl' '/wealth/bigview/' && git checkout -q main)
-          curl -sf "https://raw.githubusercontent.com/hangseokemail-spec/hangseokemail-spec.github.io/map-watch/watch.json" -o prev.json || echo '{}' > prev.json
+          # 앞 결과는 git에서 바로 읽는다. raw 주소는 저장된 옛 판을 줄 때가 있어 이미 보낸 편지를 또 보냈다(12/25 20:14, 20:16, 20:23)
+          { git -C hub fetch -q --depth 1 origin map-watch && git -C hub show FETCH_HEAD:watch.json > prev.json; } || echo '{}' > prev.json
       - name: 세기
         id: a
         run: |
