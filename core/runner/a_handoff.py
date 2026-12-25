@@ -177,6 +177,7 @@ def body(job, at, now, lim):
             f'- 급함: 즉시\n'
             f'- 실행: {"B 먼저(막히면 API 실행기)" if lim or not shared(job, at) else "B만"}\n'
             f'- 모델: {job.get("model", "judge")}\n'
+            f'- 선점: 90분까지(claim.py가 자름, 30분마다 늘림). 이 회차에서 끝낸다. 못 끝내면 선점을 풀고 이 파일에 까닭 한 줄 — 다음 정기 회차가 이어서 한다.\n'
             f'- 결과 둘 곳: {job.get("result", "core/b/results/<날짜>/").replace("<날짜>", day).replace("<시각>", hm)}\n'
             f'- 까닭: {why}'
             f'A 예약이 이미 해냈으면(결과가 있으면) 처리 줄만 달고 닫는다.\n'

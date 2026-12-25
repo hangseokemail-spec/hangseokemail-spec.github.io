@@ -4429,7 +4429,7 @@
    "lane": "signal",
    "repo": "hangseokemail-spec.github.io",
    "cron": [
-    "45 4 * * *",
+    "33 4 * * *", "45 4 * * *",
     "15 5 * * *",
     "40 5 * * *"
    ],
