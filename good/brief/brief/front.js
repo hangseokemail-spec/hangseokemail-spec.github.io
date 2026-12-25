@@ -123,7 +123,7 @@ function gates(V, e, latest, close) {
 /* ---------- 큰 그림 ---------- */
 function mainChart(px, G, EV, pick) {
   return (W, H) => {
-    const sm = W < 620, B = 30, all = px.slice(sm ? -34 : -58), close = all[all.length - 1][1], vs = all.map(p => p[1]).concat([G.up && G.up.p, G.lo && G.lo.p].filter(Boolean));
+    const sm = W < 720, B = 30, all = px.slice(sm ? -34 : -58), close = all[all.length - 1][1], vs = all.map(p => p[1]).concat([G.up && G.up.p, G.lo && G.lo.p].filter(Boolean));
     let lo = Math.min(...vs), hi = Math.max(...vs); if (hi === lo) { hi += Math.max(1, hi * .01); lo -= Math.max(1, lo * .01); } const pad = (hi - lo) * .1; lo -= pad * 1.7; hi += pad * 1.3;
     const cu = ANS[G.up && G.up.k] || [C.up, '#fbecea'], cl = ANS[G.lo && G.lo.k] || [C.dn, '#e9effb'];   // 답이 없는 지난 호의 선은 오름과 내림의 색
     const nx = W * (sm ? .52 : .63), yb = H - B, GL = 46, X = i => GL + i / (all.length - 1) * (nx - GL), Y = v => 8 + (hi - v) / (hi - lo) * (yb - 8), ny = Y(close); let g = '';
@@ -153,7 +153,8 @@ function mainChart(px, G, EV, pick) {
     if (ih < all.length - 3) g += `<circle cx="${X(ih)}" cy="${Y(val[ih])}" r="3.5" fill="${C.ink}"/>` + T(X(ih), Y(val[ih]) - 10, lab(ih), {a: an(ih), h: 1, f: '#2c3d48'});
     if (il < all.length - 1) g += `<circle cx="${X(il)}" cy="${Y(val[il])}" r="3.5" fill="${C.ink}"/>` + T(X(il), Y(val[il]) + 21, lab(il), {a: an(il), h: 1, f: '#2c3d48'});
     const up2 = G.lo && Y(G.lo.p) > ny ? Math.max(0, Math.min(25 - (Y(G.lo.p) - ny), G.up ? ny - Y(G.up.p) - 18 : 99)) : 0;   // 아래 선에 바짝 붙은 날은 값과 날짜를 위로 올린다
-    g += `<circle cx="${nx}" cy="${ny.toFixed(1)}" r="7" fill="${C.ink}" stroke="#fff" stroke-width="3"/>` + (sm ? TB(nx + 12, ny - 3, n0(close), {s: 15, w: 800, h: 1}) : TB(nx + 14, ny + 2 - up2, n0(close), {s: 17, w: 800, h: 1}) + TB(nx + 14, ny + 19 - up2, `${sdate(all[all.length - 1][0])} 종가`, {s: 14, w: 650, h: 1, f: C.mute}));
+    const dn2 = !up2 && G.up ? Math.max(0, Math.min(19 - (ny - Y(G.up.p)), G.lo ? Y(G.lo.p) - ny - 25 : 99)) : 0;   // 위 선에 바짝 붙은 날은 아래로 내린다
+    g += `<circle cx="${nx}" cy="${ny.toFixed(1)}" r="7" fill="${C.ink}" stroke="#fff" stroke-width="3"/>` + (sm ? TB(nx + 12, ny - 3 + Math.min(8, dn2), n0(close), {s: 15, w: 800, h: 1}) : TB(nx + 14, ny + 2 - up2 + dn2, n0(close), {s: 17, w: 800, h: 1}) + TB(nx + 14, ny + 19 - up2 + dn2, `${sdate(all[all.length - 1][0])} 종가`, {s: 14, w: 650, h: 1, f: C.mute}));
     if (!sm && EV[pick]) { const a = ex(pick), b = W / EV.length * (pick + .5), m = H + 6; g += `<path d="M${a.toFixed(1)} ${yb}V${m}H${b.toFixed(1)}V${H + 22}" fill="none" stroke="${C.ink}" stroke-width="2" stroke-linejoin="round"/>`; }   // 고른 번호와 아래 카드를 한 줄로 잇는다
     EV.forEach((q, i) => { const x = ex(i), on = i === pick; g += `<g data-e="${i}" style="cursor:pointer"><circle cx="${x.toFixed(1)}" cy="${yb}" r="${on ? 13 : 11}" fill="${on ? C.ink : '#fff'}" stroke="${on ? C.ink : '#7a8992'}" stroke-width="1.5"/>` + T(x, yb + 5, i + 1, {a: 'middle', w: 800, f: on ? '#fff' : C.ink}) + '</g>'; });
     let ev = ''; EV.forEach((q, i) => { const x = ex(i), on = i === pick; let y = 0; box.filter(b => b[0] - 5 < x && x < b[1] + 5).map(b => [b[2] - 3, b[3] + 3]).concat([[yb, yb]]).sort((a, b) => a[0] - b[0]).forEach(([a, b]) => { if (a > y + 2) ev += L(x, y, x, a, on ? C.ink : '#b9c5ca', on ? 1.5 : 1, on ? '' : 'stroke-dasharray="2 5"'); y = Math.max(y, b); }); });
@@ -208,6 +209,12 @@ async function taOpen(asof) {
   } catch (err) { console.warn('[첫 장] 타점 차트', err); location.href = '/ta/#SPY'; }
 }
 
+/* ---------- 한 쪽 ---------- */
+// 한 쪽으로 보이는 창: 컴퓨터와 아이패드(가로, 세로). 휴대폰은 읽을 만한 글자 크기로 다 담을 수 없어 아래로 이어 읽는다
+const onePage = () => innerWidth >= 1100 || innerWidth >= 760 && innerHeight >= 900;
+// 석스 콜은 순위의 앞부분만 보이는 칸이라(전체는 '순위 모두 보기') 칸에 온전히 들어가는 줄까지만 둔다
+const trim = box => { if (!onePage() || !box.clientHeight) return; const R = [...box.querySelectorAll('tbody tr')]; while (R.length > 1 && box.scrollHeight > box.clientHeight + 1) R.pop().remove(); const z = R[R.length - 1]; if (z && z.classList.contains('nh') && R.length > 1 && box.querySelector('tr.mt') === null) z.classList.add('end'); };
+
 /* ---------- 그리기 ---------- */
 let ST = null, seq = 0;
 async function show(el, e, o) { // o = {date, active, head, ev, ift, fby, earnN, BB}
@@ -234,12 +241,14 @@ async function show(el, e, o) { // o = {date, active, head, ev, ift, fby, earnN,
   const hx = (okPx ? '<button type="button" class="fr-hot" data-ta>S&amp;P 500 봉 차트 ›</button>' : '') + (cal ? '<button type="button" class="fr-hot" data-cal>이번 주 일정 전체 ›</button>' : '') + (o.earnN ? `<a class="fr-hot" href="#earn${day}">최근 7일 어닝콜 ${o.earnN}건 ›</a>` : ''), hd = hx ? o.head.replace(/<\/p>\s*$/, `<span class="fr-hs">${hx}</span></p>`) : o.head;
   el.innerHTML = `${hd}<div class="nf">
     <header class="nf-lead"><h1 class="nf-h" data-textfit="off">${String(h1 || '총평 빠짐').replace(/<br>/g, ' <br>')}</h1></header>
+    <dl class="nf-do">${todo.map(([a, b, c]) => `<div><dt>${a}</dt><dd${c ? ' data-call' : ''}>${b}</dd></div>`).join('')}</dl>
     <div class="nf-mid">
       <section class="nf-main" aria-label="S&amp;P 500과 다가오는 일정">${okPx ? ch('nf-ch', 'S&P 500 석 달 흐름과 판단이 바뀌는 선') : '<div class="empty">지수 흐름을 읽지 못했습니다. 잠시 뒤 다시 열어 주세요.</div>'}
         ${EV.length ? `<ol class="nf-ev" style="--n:${EV.length}">${EV.map((q, i) => `<li><button type="button" data-e="${i}" aria-pressed="false"${q.gone ? ' class="gone"' : ''} data-textfit="off"><span class="a"><i>${i + 1}</i><b class="num">${+q.d.slice(5, 7)}/${+q.d.slice(8)}</b><em>${wkd(q.d)}</em><u>${q.gone ? '지남' : ['오늘', '내일', '모레'][dn(q.d) - dn(now)] || `${dn(q.d) - dn(now)}일 뒤`}</u></span><span class="w">${esc(short(q.what)).replace(/·(?=\S)/g, '\u2060·\u200b')}</span></button></li>`).join('')}</ol>` : ''}</section>
-      <div class="nf-r"><aside class="nf-side" aria-live="polite"></aside><dl class="nf-do">${todo.map(([a, b, c]) => `<div><dt>${a}</dt><dd${c ? ' data-call' : ''}>${b}</dd></div>`).join('')}</dl></div>
+      <div class="nf-r"><aside class="nf-side" aria-live="polite"></aside></div>
     </div>
     <div class="nf-low">
+      <div class="nf-tb" role="group" aria-label="오른쪽 칸에서 볼 것">${[['key', '총평'], ['side', '고른 일정'], ['buy', latest ? '석스 콜' : '반대로 보면'], ['mv', '어제 움직인 것']].filter(x => x[1]).map(([k, n]) => `<button type="button" data-tab="${k}" data-one="${n}" data-two="${k === 'side' ? '일정과 총평' : `${latest ? '석스 콜' : '반대로 보면'}, 어제 움직인 것`}" aria-pressed="false">${n}</button>`).join('')}</div>
       <section class="nf-c nf-mv"><h2 data-textfit="off">${mv ? esc(mv.t) : '어제 움직인 것'}</h2>${mv ? `<p class="sb">${esc(sdate(asof))} 하루 등락률</p>` + ch('nf-bar', '하루 등락률') : '<p class="note">이 판에는 하루 등락률 자료가 부족합니다.</p>'}</section>
       <section class="nf-c nf-key"><div class="hd"><h2 data-textfit="off">총평, 세 가지만</h2><button type="button" class="nu-btn" data-why>총평 전문 읽기</button></div><ol>${K.map((k, i) => `<li><i>${i + 1}</i><p><b>${fillNums(k.h, N)}</b>${k.t ? ` <span class="opt">${fillNums(k.t, N)}</span>` : ''}</p></li>`).join('')}</ol></section>
       ${latest ? '<section class="nf-c nf-buy" aria-live="polite"><h2 data-textfit="off">석스 콜</h2><p>답을 불러오는 중입니다.</p></section>'
@@ -249,11 +258,12 @@ async function show(el, e, o) { // o = {date, active, head, ev, ift, fby, earnN,
     <div class="l"><h2>${fillNums(line, N) || '총평 빠짐'}</h2>${M.fork && M.fork.text ? `<div class="tb" role="group" aria-label="나눠 읽기"><button type="button" data-w="0" aria-pressed="true">총평 전문</button><button type="button" data-w="1" aria-pressed="false">${fkN}</button></div>` : ''}<button type="button" class="nx" hidden></button></div>
     ${M.fork && M.fork.text ? `<div class="fk" hidden><p data-g>${fillNums(M.fork.text, N)}</p>${o.fby || o.ift >= 0 ? `<div class="gx">${o.fby ? `<small>${sdate(o.fby)} 종가로 채점합니다</small>` : ''}${o.ift >= 0 ? `<button type="button" class="nu-btn fr-go" data-ift="${o.ift}">Brief 조건에서 보기</button>` : ''}</div>` : ''}</div>` : ''}
     <div class="fr-body" tabindex="0">${M.why ? lines(M.why).map((l, i, A) => { if (i && i === A.length - 1 && fkD && /^내일 갈림길/.test(l)) return ''; /* 옆 탭에 같은 이야기가 더 자세히 있다 */ const k = o.ev(l), S = sents(l), lead = S.length > 2 ? S[0] : ''; return `<p class="lede" data-g data-p="${i}">${lead ? `<strong>${fillNums(lead, N)}</strong> ${fillNums(l.slice(l.indexOf(lead) + lead.length).trim(), N)}` : fillNums(l, N)}${k >= 0 ? ` <button type="button" class="fr-ev" data-h="${k}" aria-label="근거 — 핫이슈 ${esc(H[k].rank || k + 1)}위 자세히">핫이슈 ${esc(H[k].rank || k + 1)}위 ›</button>` : ''}</p>`; }).join('') : '<p class="miss-t">총평 빠짐</p>'}</div></div></div>${cal ? `<div class="nf-ov nf-cal" hidden><div class="bx" role="dialog" aria-modal="true" aria-label="이번 주 일정" tabindex="-1"><button type="button" class="x">닫기</button>${cal}</div></div>` : ''}`;
+  let callDraw = null;
   if (latest) { const box = el.querySelector('.nf-buy'), live = () => my === seq && box.isConnected;
     const fail = err => { if (err) console.warn('[석스 콜]', err); RP = null; if (live()) box.innerHTML = '<h2>석스 콜</h2><p>답을 읽지 못했습니다. <a href="/pb/">석스 콜에서 직접 보기</a></p>'; };
     recLoad().then(a => { if (!live()) return; const q = recOf(...a); if (!q) return fail(); let turn = 0;
       const dd = el.querySelector('[data-call]'); if (dd && !q.val.length) dd.textContent = q.out ? `'사세요' ${q.out}곳 외에는 기다립니다` : '아직 사지 않고 기다립니다'; else if (dd && q.near.length) dd.textContent = `'사세요' ${q.val.length + q.out}곳 외에는 기다립니다`;
-      const draw = async (k, focus) => { const me = ++turn, v = k === 'val', all = q[k], near = v ? q.near : [], room = innerWidth >= 1100 && innerHeight < 860 ? 3 : innerWidth >= 1100 && innerHeight >= 950 ? 5 : 4, L4 = (all || []).slice(0, near.length ? room - 1 : room), N4 = near.slice(0, L4.length ? room - 1 - L4.length : room), X = await Promise.all(L4.map(r => trendOf(r.t, q.asof))); if (!live() || me !== turn) return;
+      let kNow = 'val'; const draw = async (k, focus) => { kNow = k; const me = ++turn, v = k === 'val', all = q[k], near = v ? q.near : [], room = onePage() ? 6 : 4, L4 = (all || []).slice(0, near.length ? room - 1 : room), N4 = near.slice(0, L4.length ? room - 1 - L4.length : room), X = await Promise.all(L4.map(r => trendOf(r.t, q.asof))); if (!live() || me !== turn) return;
         const pt = X.map(x => x && Array.isArray(x.share) && isFinite(x.share[1]) ? +x.share[1] : null), one = pt.length && !L4.some(r => r.mt) && pt[0] > 0 && pt.every(p => p === pt[0]) ? partWord(pt[0]) : '';
         const line = (r, i) => { const p = pt[i], x = X[i] || {}, px = x.close || r.px, sub = [r.sub, one || r.risk || r.mt ? '' : p == null ? '몫 미확인' : p > 0 ? partWord(p) : ''].filter(Boolean).join(', ');
           return `<tr><th><a href="/${v ? 'pb' : 'ta'}/#${encodeURIComponent(r.t)}">${esc(r.n)}</a> <small>${esc(sub)}</small></th>${r.risk ? `<td class="num">${px > 0 ? usd(px) : '–'}</td><td class="rk">${r.risk}</td>` : p === 0 ? '<td colspan="2" class="rk">차트는 아직 대기</td>' : `<td class="num">${px > 0 ? usd(px) : '–'}</td><td class="num sl">${x.line > 0 ? usd(x.line) : '–'}</td>`}</tr>`; };
@@ -264,9 +274,9 @@ async function show(el, e, o) { // o = {date, active, head, ev, ift, fby, earnN,
         box.innerHTML = `<div class="hd"><h2 data-textfit="off">석스 콜</h2><div role="group">${[['val', '주가가 적정한'], ['trd', '추세를 탄']].map(([x, n]) => `<button type="button" data-k="${x}" aria-pressed="${x === k}">${n}</button>`).join('')}</div></div>
           ${table}
           <p class="ft" data-textfit="off">${v && L4.length && q.out ? `'사세요'는 시총 ${q.cap}위 밖에도 ${q.out}곳 있습니다. 확인 중인 회사도 확인을 통과하면 바뀝니다.` : near.length && !L4.length && q.out ? `확인을 통과하면 '사세요'로 바뀝니다. 지금 '사세요' ${q.out}곳은 시총 ${q.cap}위 밖입니다.` : near.length ? `${L4.length ? '' : "지금 '사세요'는 없습니다. "}두 AI가 어닝콜을 읽고 모두 탄탄하다고 보면 '사세요'로 바뀝니다.` : v ? `${q.cap ? `시총 ${q.cap}위 안 ` : ''}'사세요' 회사를 종합 점수(100점 만점)가 높은 순으로 정리했습니다.` : `${q.cap ? `시총 ${q.cap}위 안에서 ` : ''}추세 규칙을 많이 충족한 순서입니다. 주가는 비쌀 수 있습니다.`} <a href="/${v ? 'pb' : 'ta'}/">순위 모두 보기</a></p>`;
-        if (innerWidth >= 1100) for (let m = box.querySelectorAll('tr.mt'), i = m.length - 1; i >= (L4.length ? 0 : 1) && box.scrollHeight > box.clientHeight + 1; i--) m[i].remove();   // 확인 상태가 긴 문장이면 줄 수를 줄인다
+        trim(box);
         box.querySelectorAll('[data-k]').forEach(b => b.onclick = () => draw(b.dataset.k, 1).catch(fail)); if (focus) box.querySelector(`[data-k="${k}"]`).focus({preventScroll: true}); };
-      return draw('val'); }).catch(fail); }
+      callDraw = () => draw(kNow).catch(fail); return draw('val'); }).catch(fail); }
   const side = el.querySelector('.nf-side'), main = el.querySelector('.nf-ch');
   const sideHtml = q => { if (!q) return '<p>이번 주에 예정된 큰 일정이 없습니다.</p>'; const w = [dayWord(q.d, now), hourWord(q.t) || q.t].filter(Boolean).join(' '), od = q.odds;
     return `<p class="wh">${esc(w)}${q.gone ? ', 지난 일정' : ''}</p><h2 data-textfit="off">${esc(q.what.replace(/^미국\s*/, ''))}</h2>${q.lead ? `<p class="ld${q.br.length ? ' opt' : ''}">${fillNums(q.lead, N)}</p>` : ''}
@@ -274,21 +284,46 @@ async function show(el, e, o) { // o = {date, active, head, ev, ift, fby, earnN,
       ${od ? `<div class="od" data-textfit="off">${od.rows.map(([n, p]) => `<div${p === Math.max(...od.rows.map(x => x[1])) ? ' class="t"' : ''}><span>${esc(n)}</span><i><b style="width:${(p * 100).toFixed(0)}%"></b></i><em class="num">${p > 0 && p < .01 ? '1% 미만' : Math.round(p * 100) + '%'}</em></div>`).join('')}</div><p class="ft">예측 시장(칼시, 폴리마켓)의 값${od.rows.length > 3 ? '' : ' 평균'}</p>` : ''}
       ${q.br.length ? `<div class="br">${q.br.map(b => `<div><b>${fillNums(b.if, N)}</b><p>${fillNums(b.then, N)}</p></div>`).join('')}</div>` : ''}`; };
   const fill = i => { side.innerHTML = sideHtml(EV[i]); glue(side); if (typeof mvBind === 'function') mvBind(side, N, e.asof); };
-  // 12/22 석스님: 날짜를 눌러도 글씨 크기가 같게 — 일정 다섯을 모두 칸에 넣어 보고, 가장 긴 것이 들어가는 크기 하나로 모두 쓴다
-  let sz = {k: '', f: 18};
-  const sideSize = () => { const k = side.clientWidth + 'x' + side.parentElement.clientHeight; if (k === sz.k) return sz.f; let f = 18;
-    // 덜 급한 풀이(.opt)는 숨긴 채로 잰다 — 풀이는 들어갈 때만 보이고, 글씨 크기는 본문(제목·갈림)으로 정한다
-    if (EV.length > 1) { for (let i = 0; i < EV.length && f > 14; i++) { fill(i); side.querySelectorAll('.opt').forEach(x => x.hidden = true); while (f > 14) { side.style.setProperty('--fs', f + 'px'); if (side.scrollHeight <= side.clientHeight + 1) break; f -= .5; } } fill(pick); }
-    sz = {k, f}; return f; };
-  // 글을 넣고 재는 일이 칸 높이를 바꾸고, 바뀐 높이가 다시 재기를 부르면 화면이 끝없이 오르내린다(12/25 석스님 "혼자 막 움직여").
-  // 그래서 창 크기, 글꼴, 고른 일정이 바뀐 때에만 다시 맞춘다
-  let fontN = 0, fitKey = '';
-  const paint = ask(() => { if (el.classList.contains('on')) { const fk = [innerWidth, innerHeight, pick, fontN].join(); if (fk === fitKey) return; fitKey = fk; sz.k = ''; const hh = el.querySelector('.nf-h'); hh.style.fontSize = ''; if (innerWidth >= 1100) { for (let f = 33; f > 22 && hh.scrollWidth > hh.clientWidth + 1; f--) hh.style.fontSize = f - 1 + 'px'; const f = sideSize(); fit(side, f, f); fit(el.querySelector('.nf-key ol'), 17.5); const c = el.querySelector('.nf-con'); if (c) fit(c, 16); } } });
-  const go = i => { pick = i; el.querySelectorAll('.nf-ev button').forEach((b, k) => b.setAttribute('aria-pressed', k === i)); fill(i); if (main) { plot(main, mainChart(px, G, EV, i)); } paint(); };
-  go(pick); if (mv) plot(el.querySelector('.nf-bar'), bars(mv.rows, {name: 118}));
-  el.querySelector('.nf-main').addEventListener('click', ev => { const b = ev.target.closest('[data-e]'); if (b) return go(+b.dataset.e); if (ev.target.closest('.nf-ch')) taOpen(asof); });
+  /* 한 쪽에 맞추기(12/25 석스님 "스크롤 내리지 않게 … 한페이지로 딱"): 창 크기에서 칸 높이를 먼저 정하고 글을 그 안에 앉힌다.
+     글을 자르거나 숨기지 않는다. 15px보다 작아져야 들어가는 창이면 아래 셋과 일정 풀이를 한 칸에 모으고 단추로 고르게 한다(tabs).
+     다시 맞추는 때는 창 크기와 글꼴이 바뀔 때뿐이다. 글이 칸 높이를 바꾸고 그 높이가 다시 글을 바꾸면 화면이 끝없이 오르내린다(12/25에 겪음). */
+  const nf = el.querySelector('.nf'), hh = el.querySelector('.nf-h'), key = el.querySelector('.nf-key'), con = el.querySelector('.nf-con'), evs = el.querySelector('.nf-ev'), tie = x => { if (window.TextFit && TextFit.nowrap) TextFit.nowrap(x); }, all = i => { fill(i); tie(side); return side.scrollHeight; };
+  let fontN = 0, fitKey = '', tab = 'key', cap = 18, wt = 0;
+  const PAIR = {key: 'side', side: 'side', buy: 'buy', mv: 'buy'};
+  const show1 = t => { tab = t; const two = nf.classList.contains('two'), on = two ? PAIR[t] : t; nf.dataset.tab = on; nf.querySelectorAll('.nf-tb [data-tab]').forEach(b => { const k = b.dataset.tab; b.hidden = two && PAIR[k] !== k; b.textContent = b.dataset[two ? 'two' : 'one']; b.setAttribute('aria-pressed', String(k === on)); }); };
+  nf.querySelectorAll('.nf-tb [data-tab]').forEach(b => b.onclick = () => show1(b.dataset.tab)); show1(tab);
+  // 글자 사이를 고르는 일(textfit)이 끝난 뒤 한 줄이 늘어 넘치면 글자를 한 단 낮춘다. 낮추기만 하므로 오르내리지 않는다
+  let again = false; const check = () => { if (!nf.isConnected || !nf.classList.contains('one') || cap <= 14.5) return; if (![side, key, con].some(x => x && x.scrollHeight > x.clientHeight + 1)) return; cap = Math.max(14, parseFloat(nf.style.getPropertyValue('--fs')) - .5); again = true; fitKey = ''; paint(); };
+  const layout = () => {
+    const fk = [innerWidth, innerHeight, fontN].join(); if (fk === fitKey || !el.classList.contains('on')) return; if (!again) cap = 18; again = false; fitKey = fk; clearTimeout(wt); wt = setTimeout(check, 500); tie(key); if (con) tie(con);
+    nf.className = 'nf'; nf.style.cssText = ''; hh.style.fontSize = ''; side.style.cssText = ''; if (!onePage()) return;
+    const tall = innerWidth < 1100, size = f => nf.style.setProperty('--fs', f + 'px'), rows = (a, b) => { nf.style.setProperty('--mid', a); nf.style.setProperty('--low', b); };
+    nf.classList.add('one'); nf.classList.toggle('tall', tall);
+    if (!tall) for (let f = 33; f > 20 && hh.scrollWidth > hh.clientWidth + 1; f--) hh.style.fontSize = f - 1 + 'px';
+    const H = innerHeight - nf.getBoundingClientRect().top - scrollY - 16; nf.style.height = H + 'px';
+    const g = parseFloat(getComputedStyle(nf).rowGap) || 0, room = H - nf.querySelector('.nf-lead').offsetHeight - nf.querySelector('.nf-do').offsetHeight - 2 * g;
+    const sideH = () => { let m = 0; for (let i = 0; i < Math.max(1, EV.length); i++) m = Math.max(m, all(i)); return m; }, bar = 34, evH = () => 26 + 12 + (evs ? evs.offsetHeight + 8 : 0), MV = mv ? 62 + mv.rows.length * 21 : 120, CALL = latest ? 214 : 0, conH = () => con ? con.scrollHeight : CALL;
+    const W = tall ? [0] : [351, 430, 510, 590].filter(w => nf.clientWidth - w >= 820), F = [18, 17, 16, 15.5, 15].filter(f => f <= Math.max(15, cap)), put = (a, b) => { rows(a, b); fill(pick); };
+    // 1. 모든 칸을 한꺼번에. 오른쪽 칸을 넓혀 가며 글이 들어가는 가장 큰 글자를 찾는다
+    for (const f of F) for (const w of W) { size(f); nf.style.setProperty('--sw', w + 'px'); rows('1px', '1px'); const s1 = sideH(), k1 = key.scrollHeight, c1 = conH(), m1 = evH() + (tall ? 260 : 236);
+      if (tall) { const a = Math.max(s1, k1) + 2, b = Math.max(MV, c1) + 2, left = room - 2 * g - a - b - m1; if (left >= 0) return put(a + 'px', Math.round(b + left * .25) + 'px'); continue; }
+      const low = Math.max(k1, c1, MV) + 2, left = room - g - low - Math.max(s1, m1) - 2; if (left >= 0) return put('minmax(0,1fr)', Math.round(low + Math.min(left * .3, 80)) + 'px'); }
+    // 2. 둘씩 묶어 단추로: 일정과 총평, 석스 콜과 움직인 것
+    nf.style.removeProperty('--sw'); nf.classList.add('tabs', 'two'); show1(tab);
+    for (const f of F) { size(f); rows('1px', '1px'); const s1 = sideH() + 2, k1 = key.scrollHeight + 2;
+      if (tall) { const a = Math.max(s1, k1, MV, conH()); if (a + bar + 2 * g + evH() + 250 <= room) return put(a + 'px', '0px'); continue; }
+      const left = room - bar - 2 * g - s1 - k1; if (left >= 0) return put(Math.round(s1 + left / 2) + 'px', 'minmax(0,1fr)'); }
+    // 3. 하나씩 단추로
+    nf.classList.remove('two'); show1(tab);
+    for (let f = cap; ; f -= .5) { size(f); if (!tall && f < 15.5) nf.style.setProperty('--rw', '46%'); rows('1px', '1px'); const n = Math.max(sideH(), key.scrollHeight, con ? con.scrollHeight : 0) + 2, box = room - bar - (tall ? 2 * g + evH() + (f > 14.5 ? 230 : 170) : g);
+      if (n > box && f > 14) continue; nf.classList.toggle('spill', n > box); return put(tall ? Math.min(n, Math.max(box, 200)) + 'px' : 'minmax(0,1fr)', '0px'); }
+  };
+  const paint = ask(() => { const k = fitKey; layout(); if (k !== fitKey && callDraw) callDraw(); });
+  const go = i => { pick = i; el.querySelectorAll('.nf-ev button').forEach((b, k) => b.setAttribute('aria-pressed', k === i)); fill(i); if (main) plot(main, mainChart(px, G, EV, i)); };
+  go(pick); layout(); if (mv) plot(el.querySelector('.nf-bar'), bars(mv.rows, {name: 118}));
+  el.querySelector('.nf-main').addEventListener('click', ev => { const b = ev.target.closest('[data-e]'); if (b) { go(+b.dataset.e); return show1('side'); } if (ev.target.closest('.nf-ch')) taOpen(asof); });
   const tb = el.querySelector('[data-ta]'); if (tb) tb.onclick = () => taOpen(asof);
-  if (ST) ST.ros.forEach(x => x.disconnect()); ST = {ro: new ResizeObserver(paint)}; ST.ros = [ST.ro]; ST.ro.observe(side); ST.ro.observe(el.querySelector('.nf-key'));
+  if (ST) { ST.ros.forEach(x => x.disconnect()); removeEventListener('resize', ST.fn); } ST = {ro: new ResizeObserver(paint), fn: paint}; ST.ros = [ST.ro]; ST.ro.observe(el); addEventListener('resize', paint);   // el: 다른 탭에 있다가 돌아온 때
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { fontN++; paint(); });
   el.querySelectorAll('.nf-key,.nf-con').forEach(x => glue(x));
   const cv = el.querySelector('.nf-cal'); if (cv) { const b = el.querySelector('[data-cal]'), shut = () => { cv.hidden = true; document.documentElement.classList.remove('hx-lock'); b.focus({preventScroll: true}); };

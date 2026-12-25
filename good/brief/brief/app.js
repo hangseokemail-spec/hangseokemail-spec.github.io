@@ -168,7 +168,7 @@ async function showFront(date, active) {
   // 12/22 19:06 석스님: 새 첫 장(front.js) — 차트와 답이 바뀌는 선, 번호로 이은 일정, 총평 핵심 셋(전문은 겹창), 살 만한 회사.
   // 12/13 GPT 검토 14번(탭 잇기)은 그대로 — 총평 문단 → 근거 핫이슈(닫으면 읽던 자리로), 내일 갈림길 → Brief 조건판의 같은 조건
   const ev = evOf(M, H), ift = forkIft(fork, fpred, (e.brief || {}).ifthen);
-  await need('front.js?v=18');
+  await need('front.js?v=19');
   if (!active()) return;
   if (!window.BRIEF_FRONT) { el.innerHTML = failBox('첫 화면을 불러오지 못했습니다. 잠시 뒤 다시 열어 주세요.'); return; }
   await window.BRIEF_FRONT.show(el, e, {date, active, head: head(e), ev, ift, fby, earnN, BB: cal ? BB : null});
@@ -313,7 +313,7 @@ async function showFlow(date, active) {
   windIn($('#slot-flow'), cur && ['tc', 'lq'].includes(cur.dataset.t) ? cur.dataset.t : 'tc', 'flow');
 }
 async function showChart(t, active) {
-  await need('chart.js?v=41');
+  await need('chart.js?v=42');
   if (!active()) return;
   if (window.BRIEF_CHART) return window.BRIEF_CHART.show($('#v-chart'), t);
   $('#v-chart').innerHTML = failBox('차트 화면을 불러오지 못했습니다.');
@@ -336,7 +336,7 @@ async function showHot(date, active) {
   const el = $('#v-hot');
   let e; try { e = await loadEd(date); } catch (err) { if (active()) el.innerHTML = readFail(date); return; }
   if (!active()) return;
-  await need('hot.js?v=10').then(() => need('front.js?v=18'));
+  await need('hot.js?v=10').then(() => need('front.js?v=19'));
   if (!active()) return;
   D.cur = dayOf(edDate(e)); archFill(D.cur);
   if (window.BRIEF_HOT) { window.BRIEF_HOT.show(el, e, head(e)); gloss(el); mvBind(el, e.nums || {}, e.asof);
@@ -349,7 +349,7 @@ async function showEarn(date, active) {
   if (!active()) return;
   const asof = dayOf(e && e.asof);
   if (date && !validDay(asof)) { el.innerHTML = failBox('이 판에는 미국 종가 기준일이 없습니다.'); return; }
-  const [BB] = await Promise.all([boards(), need('front.js?v=18')]);
+  const [BB] = await Promise.all([boards(), need('front.js?v=19')]);
   if (!active()) return;
   if (!BB || !BB.earnPage || !window.BRIEF_FRONT) { el.innerHTML = failBox('실적 화면을 불러오지 못했습니다.'); return; }
   if (e) { D.cur = dayOf(edDate(e)); archFill(D.cur); }
@@ -359,7 +359,7 @@ async function showEarn(date, active) {
 async function showEtfTab(active) {
   await need('models.js?v=21');
   if (!active()) return;
-  await need('front.js?v=18');
+  await need('front.js?v=19');
   if (!active()) return;
   if (window.BRIEF_MODELS) return window.BRIEF_MODELS.etf();
   $('#v-etf').innerHTML = failBox('Active ETF 화면을 불러오지 못했습니다.');
