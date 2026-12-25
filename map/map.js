@@ -398,16 +398,26 @@ const vpart = k => { for (const a of X.macro.axes) { const p = a.parts.find(p =>
 const vlog = () => X.macro.day?.log || [], VST = { '바뀜': '오늘 바뀌었습니다', '그대로': '오늘은 그대로입니다', '확인 중': '바꿀 만한 글이 나와 오늘 밤 판단합니다', '읽음': '오늘 글을 읽었고 밤에 정리합니다', '아직': '오늘 점검은 아직입니다', '빠짐': '점검을 빠뜨렸습니다' };
 const vmove = r => { const n = v => v == null ? '안 냄' : v + '%'; return `<b class="mvn">${n(r.from)} → ${n(r.to)}</b>`; };
 const hasHow = () => !!(X.macro?.how?.length || X.macro?.howbad), mseg = () => hasHow() ? seg(['지금 뷰', '만들고 바꾸는 법']) : '';
-function macroView(box) {
+const vbar = (n, was) => n == null ? '<b class="pc no">안 냄</b><i class="pb0"></i>' : `<b class="pc">${n}%</b><i class="pb0">${was > n ? `<s style="width:${was}%"></s>` : ''}<u style="width:${n}%"></u></i>`;
+function vmoves() { // 바뀐 것: 무엇이 무엇으로, 왜, 무엇을 보고. 까닭의 갈래는 원본에 적힌 것만 붙이고 짐작하지 않는다
+  const b = X.macro.base, m = b?.move, on = (m?.by || []).filter(x => x.on);
+  const L = vlog().slice(0, 2).map(r => ({ day: r.day, mv: vmove(r), t: vpart(r.key).p?.t || r.key, tag: r.src?.from ? '새 근거를 보고 고침' : '', why: esc(r.why), src: r.src?.from }));
+  if (m) L.push({ day: m.day, mv: `<b class="mvn">${esc(m.from)} → ${esc(m.to)}</b>`, t: '바닥: ' + b.name, tag: m.fresh ? '비어 있던 자료가 들어옴' : on.length ? '시장 자료가 움직임' : '', why: `${m.was ? `「${esc(m.was)}」에서 ` : ''}「${esc(b.look || m.to)}」\u2060로 바꿨습니다.${m.fresh ? ' 빠져 있던 자료가 처음 이어져 다시 판정한 결과이고, 이날 시장이 변한 것이 아닙니다.' : on.length ? '' : ' 이유는 기록에 없습니다.'}`, src: on.map(x => x.what + (x.dir ? ` ${x.dir}` : '')).join(', ') });
+  return L.map(x => `<li><div>${x.mv}<b>${esc(x.t)}</b></div><p data-textfit="off">${x.tag ? `<em>${x.tag}</em>` : ''}${x.why}</p><small>${mdS(x.day)}${x.src ? `, 본 것: ${esc(x.src)}` : ''}</small></li>`).join('');
+}
+const vbtn = () => { const M = X.macro; return `<span class="vf">${M.differ?.length ? `<button data-differ>석스님과 다르게 보는 곳 ${M.differ.length}</button>` : ''}${hasHow() ? '<button data-seg="1">만들고 바꾸는 법</button>' : ''}</span>`; };
+function macroView(box) { // 주인공은 뷰 자체다. 다섯 방향의 확신, 근거, 반대 근거, 틀렸다고 볼 신호를 누르지 않아도 보이게 한다
   if (state.seg === 1 && hasHow()) return howView(box);
-  const M = X.macro, tag = M.live ? '' : `<mark>${M.axes.length ? '초안' : esc(M.tag)}</mark>`, d = M.day?.days?.[0], log = vlog(), wk = r => Date.now() - new Date(r.at || r.day) < 7 * 864e5;
-  const part = p => { const r = log.find(r => r.key === p.k && wk(r)); return `<li class="${p.late ? 'late' : ''}">${p.p == null ? '<b class="pc no">안 냄</b><i class="pb0"></i>' : `<b class="pc">${p.p}%</b><i class="pb0"><u style="width:${p.p}%"></u></i>`}<span>${esc(p.t)}${r ? ` <em class="mvd">${mdS(r.day)} ${r.from == null ? '새로 냄' : `${r.from}%에서 바뀜`}</em>` : ''}${p.late ? '<small>매주 점검이 밀렸습니다</small>' : ''}</span></li>`; };
-  const hit = a => { const h = (d?.hits || []).filter(h => h.key.split('#')[0] === a.id), up = h.filter(x => x.dir === '강하게').length, dn = h.filter(x => x.dir === '약하게').length; return up || dn ? `<small class="ht">오늘 본 글: ${[up && `힘을 싣는 것 ${up}`, dn && `맞서는 것 ${dn}`].filter(Boolean).join(', ')}</small>` : ''; };
-  const chg = log.slice(0, 2).map(r => { const { a, p } = vpart(r.key); return `<li><p><time>${mdS(r.day)}</time> ${vmove(r)} ${esc(p ? p.t : r.key)}</p><small>${esc(r.why)}</small>${r.src?.from ? `<small>본 것: ${esc(r.src.from)}</small>` : ''}</li>`; }).join('');
-  box.innerHTML = `<div class="mac on">${mseg()}${M.bad ? '<p class="find"><b>방향 축을 읽지 못했습니다.</b> 원본을 확인하는 중입니다.</p>' : ''}<div class="mtop"><section class="mline"><h4>한 문장으로${tag}${hasHow() ? '<button class="hgo" data-seg="1">만들고 바꾸는 법 보기</button>' : ''}</h4><p>${esc(M.line || M.sub)}</p>${M.say ? `<div>${esc(M.say)}</div>` : ''}${M.floor ? `<div class="flo">${esc(M.floor)}</div>` : ''}</section>
-  <section class="mchg"><h4>${d ? VST[d.state] || esc(d.state) : '오늘 점검 기록을 받지 못했습니다'}</h4>${d?.line ? `<p>${esc(d.line)}</p>` : ''}${d?.read?.length ? `<small>읽은 것: ${d.read.map(esc).join(', ')}</small>` : ''}${chg ? `<h5>최근에 바뀐 것</h5><ul>${chg}</ul>` : ''}</section></div>
-  <div class="mgrid"><section><table class="mt ax"><thead><tr><th>방향 축</th><th>얼마나 믿나</th></tr></thead><tbody>${M.axes.map(a => `<tr><th><button data-axis="${esc(a.id)}">${esc(a.name)}</button><small>${esc(a.where)}</small>${hit(a)}</th><td><ul class="pp">${a.parts.map(part).join('')}</ul></td></tr>`).join('')}</tbody></table></section>
-  ${M.differ?.length ? `<section class="mdif"><h4>석스님과 다르게 보는 곳</h4>${M.differ.map(x => `<div><h5>${esc(x.on)}</h5><p><b>석스님</b>${esc(x.you)}</p><p><b>우리</b>${esc(x.we)}</p></div>`).join('')}</section>` : ''}</div></div>`;
+  const M = X.macro, d = M.day?.days?.[0], chg = vmoves(), was = p => vlog().find(r => r.key === p.k)?.from;
+  const ev = v => v[0] ? `<p>${esc(v[0].t)}</p><small>${esc(v[0].from)}, ${mdS(v[0].day)}</small>` : '<p>아직 없음</p>';
+  const wr = a => { const w = a.wrong.find(w => w.hit) || a.wrong.find(w => w.hit == null) || a.wrong[0]; return w ? `<p>${esc(w.if)}</p><small>${w.hit ? '<b>틀림</b>, ' : ''}${vday(w.by)}까지</small>` : '<p>아직 없음</p>'; };
+  box.innerHTML = `<div class="mac on">${M.bad ? '<p class="find"><b>방향 축을 읽지 못했습니다.</b> 원본을 확인하는 중입니다.</p>' : ''}<div class="mtop"><section class="mline"><p>${esc(M.line || M.sub)}</p>${M.say ? `<div>${esc(M.say)}</div>` : ''}${M.floor ? `<div class="flo">${esc(M.floor)}</div>` : ''}</section>
+  <section class="mchg"><h4>바뀐 것${d ? `<small>${VST[d.state] || esc(d.state)}</small>` : ''}</h4>${chg ? `<ul>${chg}</ul>` : '<p>처음 세운 뒤로 아직 바뀐 것이 없습니다.</p>'}</section></div>
+  ${M.axes.length ? `<table class="vt" data-textfit="off"><thead><tr><th>방향</th><th>얼마나 믿나</th><th>이렇게 보는 근거</th><th>반대 근거</th><th>틀렸다고 볼 신호</th></tr></thead><tbody>${M.axes.map(a => `<tr><th><button data-axis="${esc(a.id)}">${esc(a.name)}</button><small>${esc(a.where)}</small></th><td><ul class="pp">${a.parts.map(p => `<li class="${p.late ? 'late' : ''}">${vbar(p.p, was(p))}<span>${esc(p.t)}${p.late ? '<small>매주 점검이 밀렸습니다</small>' : ''}</span></li>`).join('')}</ul></td><td>${ev(a.why)}</td><td>${ev(a.against)}</td><td>${wr(a)}</td></tr>`).join('')}</tbody></table>` : ''}</div>`;
+}
+function differSheet() {
+  const dl = $('#sheet');
+  dl.innerHTML = `<div class="sh"><header><h2>석스님과 다르게 보는 곳</h2><button data-close aria-label="닫기">닫기</button></header>${X.macro.differ.map(x => `<h3>${esc(x.on)}</h3><p><b>석스님</b> ${esc(x.you)}</p><p><b>우리</b> ${esc(x.we)}</p>`).join('')}${X.macro.floor ? `<h3>이 뷰의 바닥</h3><p>${esc(X.macro.floor)}</p>` : ''}</div>`; dl.showModal();
 }
 /* 만들고 바꾸는 법: 규칙의 글은 모두 자료(X.macro.how)에서 온다. 규칙이 있다는 것과 실제로 돌았다는 것을 섞지 않는다 */
 const undone = g => g.items.filter(x => x.s !== '지금 씀').length;
@@ -573,7 +583,7 @@ function render() {
       `${ys ? `<b>석스님이 하실 일 ${ys}가지.</b> ` : ''}${fresh ? `${hm(hp.at)}에 확인했습니다. 1분마다 스스로 바뀌고, 칸의 시각은 마지막으로 돈 때입니다.${un ? ` 상태를 받지 못한 곳 ${un}곳.` : ''}` : '고장이 없다는 뜻이 아닙니다. 다시 받아지면 저절로 바뀝니다.'}${old() > 2 ? ` <b>노선도의 다른 화면은 ${hm(X.built)} 내용입니다.</b>` : ''}`);
     key([]); map.className = 'txt'; nowView(map);
   } else if (state.view === 'macro' && state.seg === 1 && hasHow()) { const n = (X.macro.how || []).reduce((n, g) => n + undone(g), 0); say('뷰를 만들고 바꾸는 법', `빈 점은 아직 돌지 않은 단계입니다.${n ? ` <b>정하지 않은 조건 ${n}개는 점선 안에 있습니다.</b>` : ''}`); html(macroView);
-  } else if (state.view === 'macro') { say('우리가 보는 세상', '이 방향에서 회사를 고릅니다. 실적, 어닝콜, 뉴스는 이 뷰가 아직 맞는지 보는 자료입니다.'); html(macroView);
+  } else if (state.view === 'macro') { say('우리의 매크로 뷰', `${vbtn()}${X.macro.live ? '' : `<b>${esc(X.macro.state || '초안')}.</b> `}이 방향에서 회사를 고릅니다. 방향을 누르면 근거가 모두 나옵니다.`); html(macroView);
   } else if (state.view === 'log') { const t = X.feed.filter(x => x.big && x.kind !== '점검' && today(x.at)); say(`오늘 큰 변화 ${t.length}건`, `로직, 추천, 뷰, 화면, 고장과 점검을 일어난 순서로 남깁니다. ${hm(X.built)}까지 모았습니다.`); html(logView);
   } else if (state.view === 'loop') {
     say(`매일 판단, 바꾼 로직 ${D.test.live}개`, `금융 앱 ${A.length}개가 자료를 읽고, 판단하고, 스스로 고칩니다.${D.test.live ? '' : ' 빈 길은 아직 지나간 것이 없습니다.'}${X.macro && !X.macro.live ? ` 맨 앞의 매크로 뷰는 ${X.macro.axes.length ? '초안' : '만드는 중'}입니다.` : ''}${lost ? ` <b>확인 못 한 연결 ${lost}곳.</b>` : ''}`);
@@ -603,7 +613,7 @@ function render() {
 const hash = () => state.app != null ? 'a' + A[state.app].no : state.line != null ? 'l' + (state.line + 1) : state.view + (state.seg ? state.seg : '');
 document.addEventListener('click', e => {
   if (e.target.id === 'sheet') return e.target.close();
-  const b = e.target.closest('button,tr[data-app]'); if (!b) return; const d = b.dataset, dl = $('#sheet'); if (d.axis) return axisSheet(d.axis); if (d.how) return howSheet(d.how);
+  const b = e.target.closest('button,tr[data-app]'); if (!b) return; const d = b.dataset, dl = $('#sheet'); if (d.axis) return axisSheet(d.axis); if (d.how) return howSheet(d.how); if ('differ' in d) return differSheet();
   if ('close' in d) return dl.close();
   if ('deep' in d) return sheet(A[state.app]);
   if ('home' in d) state = { view: 'acct', app: null, line: null, seg: 0 };

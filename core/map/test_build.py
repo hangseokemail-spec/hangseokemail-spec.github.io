@@ -44,6 +44,27 @@ def test_lastruns():
         assert got['end']['day'] == d1
 
 
+def test_floormove():
+    with tempfile.TemporaryDirectory() as H, tempfile.TemporaryDirectory() as L:
+        os.makedirs(H + '/core/thesis/changes'); os.makedirs(L + '/frames')
+        put = lambda p, x: json.dump(x, open(p, 'w'))   # noqa: E731
+        assert b.floormove(H, L) is None   # 원본이 없으면 지어내지 않는다
+        put(L + '/frames/%s.json' % b.FLOOR, dict(name='물음', scenarios=[dict(s='기본', looks_like='느려짐'), dict(s='강세', looks_like='빨라짐')]))
+        st = H + '/core/thesis/lines_status.json'
+        put(st, dict(frames={b.FLOOR: dict(lean='기본')}))
+        assert b.floormove(H, L)['move'] is None
+        tilt = lambda x, y, **k: dict(frame=b.FLOOR, kind='기울기', before=x, after=y, **k)   # noqa: E731
+        line = {'line': 'L', 'frame': b.FLOOR, 'from': 'twse:매출', 'after': '켜짐', 'dir': '내림', 'first_data': '처음'}
+        put(H + '/core/thesis/changes/2026-01-02.json', dict(changes=[tilt(None, '강세', first_data='처음'), line, tilt('강세', '기본', first_data='처음'), dict(tilt('강세', '깨짐'), frame='F-other')]))
+        put(H + '/core/thesis/changes/2026-01-03.json', dict(changes=[dict(line, frame='F-other')]))
+        m = b.floormove(H, L)['move']
+        assert (m['day'], m['from'], m['to'], m['was'], m['fresh']) == ('2026-01-02', '강세', '기본', '빨라짐', True) and m['by'] == [dict(what='매출', dir='내림', on=True, fresh=True)]
+        put(H + '/core/thesis/changes/2026-01-02.json', dict(changes=[tilt('강세', '기본')]))
+        assert b.floormove(H, L)['move']['fresh'] is False
+        put(st, dict(frames={b.FLOOR: dict(lean='강세')}))
+        assert b.floormove(H, L)['move'] is None   # 지금 답과 어긋나는 기록은 싣지 않는다
+
+
 if __name__ == '__main__':
     for k, f in list(globals().items()):
         if k.startswith('test_'):

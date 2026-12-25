@@ -277,6 +277,30 @@ def lastruns(V, ledger, now):
     return dict(runs=runs, end=e and {k: e.get(k) for k in ('day', 'at', 'by')})
 
 
+FLOOR = 'F-ai-capex'   # 뷰의 바닥(칩, 메모리, 데이터센터)을 날마다 재는 판
+
+
+def floormove(hub, ledger):
+    """바닥을 재는 판의 지금 답과 마지막으로 바뀐 것. 바뀐 까닭은 원본(core/thesis/changes)에 적힌 것만 옮긴다. fresh는 빈 자료가 처음 이어져 바뀐 것으로, 그날 시장이 변한 것이 아니다"""
+    f = load(os.path.join(ledger, 'frames', FLOOR + '.json')) or {}
+    lean = (((load(os.path.join(hub, 'core/thesis/lines_status.json')) or {}).get('frames') or {}).get(FLOOR) or {}).get('lean')
+    if not f.get('name') or not lean:
+        return None
+    look = {x.get('s'): x.get('looks_like') for x in f.get('scenarios') or []}
+    out = dict(name=f['name'], now=lean, look=look.get(lean), move=None)
+    d = os.path.join(hub, 'core/thesis/changes')
+    for n in sorted((n for n in os.listdir(d) if re.fullmatch(r'\d{4}-\d\d-\d\d\.json', n)) if os.path.isdir(d) else [], reverse=True):
+        c = [x for x in (load(os.path.join(d, n)) or {}).get('changes') or [] if x.get('frame') == FLOOR]
+        t = [x for x in c if x.get('kind') == '기울기' and x.get('before')]
+        if t:
+            t = t[-1]
+            if t.get('after') == lean:   # 지금 답과 어긋나는 기록은 싣지 않는다
+                out['move'] = {'day': n[:10], 'from': t['before'], 'to': t['after'], 'was': look.get(t['before']), 'fresh': bool(t.get('first_data')),
+                               'by': [dict(what=re.sub(r'^\w+:', '', x.get('from') or ''), dir=x.get('dir'), on=x.get('after') == '켜짐', fresh=bool(x.get('first_data'))) for x in c if x.get('line')]}
+            break
+    return out
+
+
 def bigview(hub, ledger, now):
     """매크로 뷰의 축(비공개 장부 wealth/bigview/view.json). 손으로 옮기지 않는다. 모양이 틀리면 축을 비우고 이유를 적는다. 확정(locked) 전에는 초안이다"""
     v = load(os.path.join(ledger, 'wealth/bigview/view.json'))
@@ -302,7 +326,12 @@ def bigview(hub, ledger, now):
     how, howbad = howto(v)
     if howbad:
         print('매크로 뷰를 만들고 바꾸는 규칙: %s' % howbad, file=sys.stderr)
-    return dict(live=bool(v.get('locked')), line=v['line'], say=v.get('say'), floor=v.get('floor'), differ=v.get('differ') or [], day=day, axes=axes, late=len(late), near=len(near), how=how, howbad=howbad, bad=None)
+    try:
+        base = floormove(hub, ledger)
+    except Exception as e:  # noqa: BLE001 바닥의 기록이 깨져도 축은 보인다
+        print('매크로 뷰의 바닥: %s %s' % (type(e).__name__, e), file=sys.stderr)
+        base = None
+    return dict(live=bool(v.get('locked')), state=v.get('state'), base=base, line=v['line'], say=v.get('say'), floor=v.get('floor'), differ=v.get('differ') or [], day=day, axes=axes, late=len(late), near=len(near), how=how, howbad=howbad, bad=None)
 
 
 def plan(hub, ledger, now, hist):
