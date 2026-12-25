@@ -168,7 +168,7 @@ class T(unittest.TestCase):
         drop = lambda x: {k: y for k, y in x.items() if k not in ('rev', 'at', 'from')}  # noqa: E731
         odd = item('odd', house='비밀셋'); odd['nums'][0]['series'] = ['fred:RSAFS']
         worse = item('worse', house='비밀넷'); worse['nums'][0]['period'] = {'a': 1}
-        list_house = item('lis', house='비밀다섯'); badday = item('unt', house='비밀여섯')
+        list_house = item('lis', house='비밀다섯'); badday = item('unt', house='비밀여섯', topic=None)
         new = [drop(x) for x in (list_house, badday, {**item('aaa'), 'line': '비밀스러운 리포트 문장입니다', 'house': '비밀증권'}, item('bbb', house='비밀투자', sid='fred:BUSLOANS'), item('ccc', due='2027-02-01', measure='실업률'), odd, worse)]
         R.lane.put(L, 'reports', copy.deepcopy(new), '2026-12-29T07:00:00+09:00', dict(ok=True, none_against=False))
         p = R.lane.home(L, 'out', 'reports.json'); d = R.load(p)                                      # 보내는 길의 검사를 지나온 이상한 칸도 그 항목만 건너뛴다
