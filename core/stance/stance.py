@@ -1144,7 +1144,7 @@ def decide(hub, day, t=None, force=False, dry=False):
     rel = f'core/stance'
     if op.get('fable_id'):
         if first_bad(hub, op):   # 첫 의견 일감이 늦거나 빠졌으면 결정하는 자리가 다른 의견을 열기 전에 먼저 적음
-            note += f"**다른 의견을 열기 전에 먼저 할 것**: {first_how(day, op['fable_id'])} 이 파일을 커밋한 다음에 자리 의견을 연다. "
+            note += f"**다른 의견을 열기 전에 먼저 할 것**: {first_how(day, op['fable_id'])} 이 파일을 커밋한 다음에 자리 의견을 열고, log에 \"first_late\":true(다른 답이 온 뒤에 적음)를 더한다. "
         note += (f"페이블의 첫 의견 `{first_path(day)}`와 다른 자리 의견을 견주어 최종을 정한다. 최종의 phase나 direction이 첫 의견과 다르면 log와 current에 \"turned\":\"무엇을 보고 바꿨는지 한 줄\"을 반드시 더한다. ")
     gone = [n for w, n, _r, _m in SEATS if w in REQUIRED and (seats.get(w) or {}).get('state') != '참석']
     prov = bool(gone) and not emergency(op)   # 급한 날은 남은 위원끼리 확정(12/24 석스님)
@@ -1194,6 +1194,8 @@ def decide(hub, day, t=None, force=False, dry=False):
     op['task'] = os.path.relpath(p, hub) if p else op.get('task') or '이미 있음'
     op['decided_ask_at'] = stamp(t)
     op['seats_came'] = came
+    if op.get('fable_id'):
+        op['first_late'] = bool(first_bad(hub, op))   # 다른 의견을 모은 때에 페이블의 첫 의견이 아직 없었음 — 따로 낸 의견이라고 할 수 없어 기록에 남김
     op['provisional'] = gone if prov else []    # 다시 돌 때마다 새로 적음(옛 잠정 표시가 남지 않게)
     op['recheck'] = gone if (gone and not prov) else []
     # 급한 날 빠진 위원 없이 확정한 결론을, 그 위원이 돌아온 이번 회차가 다시 봄 — 국면·방향이 달라지면 카드가 '[대세 고침]'으로 바로 알림, 같으면 카드 없음
