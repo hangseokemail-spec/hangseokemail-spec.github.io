@@ -1,0 +1,9 @@
+{
+ "job": "core-decisions",
+ "why": "watch",
+ "slot": "",
+ "changed": [
+  "hangseokemail-spec.github.io@main:core/decisions/*.jsonl,core/kick/core-decisions.txt"
+ ],
+ "at": "2026-12-25T23:44:41+09:00"
+}
