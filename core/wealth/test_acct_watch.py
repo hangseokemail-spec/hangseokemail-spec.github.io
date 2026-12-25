@@ -11,6 +11,7 @@ import wbase as B  # noqa: E402
 N = []
 SP = {f'X{i}' for i in range(500)} | {'AAA', 'BBB', 'CCC', 'DDD', 'EEE', 'FFF', 'GGG'}
 W.F.universe = lambda hub: SP      # 공용 사실 파일이 다루는 회사
+W.A.SPX_MIN = 0
 W.PC.sp500_now = lambda: SP
 
 
@@ -32,6 +33,13 @@ W5 = ['AAA', 'BBB', 'CCC', 'DDD', 'EEE']
 FIT = '이 계좌의 목적에 맞는 이유 한 줄입니다'
 
 
+REV = {'verdict': '총평 한 문장', 'body': '두세 문장으로', 'good': [], 'weak': [{'t': '아쉬움'}], 'caution': [{'t': '주의'}], 'check': [], 'do': []}
+
+
+A.PLEDGE_H = 24 * 400      # 약정을 잰 때는 test_acct·test_pledges에서 봄
+PLEDGED = {'v': 2, 'at': at(1, 0).isoformat(), 'rows': [], 'bad': []}
+
+
 def world(open_=True):
     L, H = tempfile.mkdtemp(), tempfile.mkdtemp()
 
@@ -40,6 +48,7 @@ def world(open_=True):
     wr(H, 'core/wealth/acct_gate.json', {'open': open_, 'paused': False})
     acc = {k: {'kind': 'us', 'line': '시험', 'items': [{'k': k, 'label': k, 'v': '1', 'asked': True} for k in ('goal', 'years', 'fall', 'products')]} for k in ('a1', 'a2')}
     wr(L, 'wealth/acct/purpose.json', {'accounts': acc})
+    wr(L, 'wealth/turn/pledge_state.json', PLEDGED)
     wr(L, 'wealth/db/accounts.json', {'accounts': [{'id': 'a1'}, {'id': 'a2'}]})
     wr(L, 'wealth/db/holdings.json', {'accounts': {k: {'holdings': [{'ticker': 'AAA', 'qty': 1, 'avg': 10, 'cur': 'USD'}], 'cash': {'KRW': 1000}} for k in acc}})
     wr(L, 'wealth/db/daily/2027-01-02.json', {'date': '2027-01-02', 'accounts': {}})
@@ -91,6 +100,34 @@ ok('같은 실적으로 두 번 열지 않음', scan(L, H, at(12, 10), [E1]) is 
 q = [B.load(f) for f in glob.glob(L + '/wealth/council-req/*.json')]
 ok('아스트라와 네온에게 물음', sorted(x['to'] for x in q) == ['gemini', 'gpt'])
 
+L0, H0 = world()
+own = lambda **v: B.write(L0 + '/wealth/db/holdings.json', {'accounts': {'a1': {'holdings': [{'ticker': t, 'qty': n, 'avg': 10, 'cur': 'USD'} for t, n in v.items()], 'cash': {'KRW': 0}}}})   # noqa: E731
+own(**dict.fromkeys(W5, 1))
+scan(L0, H0, T0)
+own(**dict.fromkeys(W5, 1), FFF=1)
+ok('추천과 다르게 산 것을 찾아도 이어서 고치시는 동안은 기다림', scan(L0, H0, at(12, 9, 5)) is None and scan(L0, H0, at(12, 9, 20)) is None and B.load(W.p(L0, 'queue.json'))['items']['a1|hold']['state'] == '대기')
+ok('스무 분 뒤 회의가 열리고 이유가 적힘', scan(L0, H0, at(12, 9, 26)) and '사고파셨습니다' in str(A.meetings(L0)[0]) and '보유 변화' in str(A.meetings(L0)[0]))
+L1, H1 = world(open_=False)
+B.write(L1 + '/wealth/db/holdings.json', {'accounts': {'a1': {'holdings': [], 'cash': {'KRW': 0}}}})
+scan(L1, H1, T0)
+B.write(L1 + '/wealth/db/holdings.json', {'accounts': {'a1': {'holdings': [{'ticker': 'FFF', 'qty': 1, 'avg': 10, 'cur': 'USD'}], 'cash': {'KRW': 0}}}})
+scan(L1, H1, at(12, 9, 5))
+ok('회의 문이 닫혀 있으면 새 신호가 줄에 서지 않아 매수 안내도 그대로', not any('hold' in k or 'seen:' in k for k in B.load(W.p(L1, 'queue.json'))['items']))
+L1, H1 = world()
+own1 = lambda **v: B.write(L1 + '/wealth/db/holdings.json', {'accounts': {'a1': {'holdings': [{'ticker': t, 'qty': n, 'avg': 10, 'cur': 'USD'} for t, n in v.items()], 'cash': {'KRW': 0}}}})   # noqa: E731
+own1(**dict.fromkeys(W5, 1))
+scan(L1, H1, T0)
+own1(**dict.fromkeys(W5, 1), FFF=1)
+ok('보유를 고치시는 동안에도 실적 회의는 바로 열림', scan(L1, H1, at(12, 9, 5), [E1]) and '실적' in str(A.meetings(L1)[0]['signals']))
+L1, H1 = world()
+B.write(L1 + '/wealth/db/holdings.json', {'accounts': {}})
+scan(L1, H1, T0)
+ok('장부에서 계좌가 사라지면 다 판 것으로 보지 않고 알림', any('보유 장부' in x for x in B.load(W.p(L1, 'status.json'))['bad']) and 'a1|hold' not in B.load(W.p(L1, 'queue.json'))['items'])
+d0 = W.dossier(L0, H0, ['a1'], {'a1': []}, T0, ctx(L0, T0), ['확인되지 않은 것'])
+ok('확인되지 않은 자료가 회의 자료 맨 위에 옴', list(d0)[0] == 'bad' and '확인되지 않은 것' in d0['bad'] and any('news.json' in x for x in d0['bad']))
+B.write(L0 + '/share/news.json', {'made': T0.isoformat(), 'items': [{'id': 'n1', 'on': ['AAA'], 'line': '큰 고객이 떠남', 'sure': '소문', 'big': '토요일'}, {'id': 'n2', 'on': ['ZZZ'], 'line': '남의 소식'}]})
+ok('그 계좌 종목의 소식만 회의 자료에 넣음', [x['line'] for x in W.dossier(L0, H0, ['a1'], {'a1': []}, T0, ctx(L0, T0), [])['news']] == ['큰 고객이 떠남'])
+
 ask = lambda: A.meetings(L)[0]   # noqa: E731
 
 
@@ -127,8 +164,11 @@ ok('공개 일감에 종목·계좌가 없음', len(inbox()) == 1 and not any(x 
 new = [('BBB', 20), ('CCC', 20), ('DDD', 20), ('EEE', 20), ('FFF', 20)]
 
 
+PITCH = {'need': '이 계좌의 목표에 닿으려면 이익이 빨리 느는 회사가 필요합니다', 'points': ['매출이 한 해 30% 늘었습니다', '빚보다 현금이 많아 버틸 힘이 있습니다'], 'cost': '한 해에 30% 넘게 빠질 수 있습니다'}
+
+
 def dec(rows=new, result='바꿈', **k):
-    return {'sha': ask()['sha'], 'by': 'fable', 'accounts': [{'account': 'a1', 'result': result, 'cause': {'kind': '실적', 'line': '매출 전망을 낮춤', 'num': '10%', 'src': '', 'ids': []}, 'means': '뜻', 'why': '이유',
+    return {'sha': ask()['sha'], 'by': 'fable', 'accounts': [{'account': 'a1', 'result': result, 'cause': {'kind': '실적', 'line': '매출 전망을 낮춤', 'num': '10%', 'src': '', 'ids': []}, 'means': '뜻', 'why': '이유', 'review': REV, 'pitch': PITCH,
             'target': [{'ticker': t, 'pct': w, 'fit': FIT} for t, w in rows], 'stocks': [why(t) for t, _ in rows], 'split': [], 'fit': {'ok': '모름', 'line': 'ㅎ'}, 'confidence': 60, **k}]}
 
 
@@ -247,10 +287,10 @@ def end(L, now, **res):
     return m['key']
 
 
-def rerec(L, now, cut, acct='a1'):
+def rerec(L, now, cut, acct='a1', **k):
     """추천이 now에 바뀜(회의가 자료를 본 때는 cut)."""
     log = A.lines(L, 'log.jsonl')
-    r = {**log[0], 'n': len(log) + 1, 'id': f'{acct}-y{len(log)}', 'account': acct, 'logged': now.isoformat(), 'cut': cut.isoformat(), 'buy_day': now.date().isoformat(), 'prev': log[-1]['sha']}
+    r = {**log[0], 'n': len(log) + 1, 'id': f'{acct}-y{len(log)}', 'account': acct, 'logged': now.isoformat(), 'cut': cut.isoformat(), 'buy_day': now.date().isoformat(), 'prev': log[-1]['sha'], **k}
     r['sha'] = A.sha(r)
     B.append_jsonl(W.p(L, 'log.jsonl'), r)
 
@@ -416,7 +456,7 @@ r0 = W.last_recs(A.read_log(L)[0])
 stay = {**dec(result='그대로')}
 ok('담을 수 있는 것이면 그대로 둘 수 있음', W.rule_errors(L, H, m, stay, T0) == [])
 W.PC.sp500_now = lambda: SP - {'AAA'}
-ok('S&P 500에서 빠진 종목을 둔 채 그대로라고 할 수 없음', '담을 수 없게' in W.rule_errors(L, H, m, stay, T0)[0])
+ok('S&P 500에서 빠진 종목을 둔 채 그대로라고 할 수 없음', 'S&P 500 밖' in W.rule_errors(L, H, m, stay, T0)[0])
 W.PC.sp500_now = lambda: SP
 ok('Fable이 아닌 이름은 받지 않음', 'Fable이 정한 것이 아님' in W.plan_errors(m, {**stay, 'by': 'not-fable'}, r0) and 'Fable이 정한 것이 아님' not in W.plan_errors(m, {**stay, 'by': 'Claude Fable 5.2'}, r0))
 old_L = L
@@ -489,4 +529,134 @@ new, held = A.sync(L, H, T9)
 ok('새로 넣은 계좌는 신호의 기준을 적은 뒤에 기록함', not new and 'a2' not in held and A.unsound(L, A.read_log(L)[0]) == [])
 scan(L, H, at(12, 10))
 ok('기준을 적은 다음 실행에서는 살핌', 'a2' in A.sync(L, H, at(12, 11))[1])
+
+# 목적이 바뀐 뒤 회의 밖에서 정한 추천
+L, H = world(False)
+scan(L, H, T0)
+P = B.load(W.p(L, 'purpose.json'))
+P['accounts']['a1']['line'] = '더 짧고 공격적으로'
+B.write(W.p(L, 'purpose.json'), P)
+scan(L, H, at(12, 10))
+w1 = A.waiting(L, 'a1', at(12, 11).isoformat())
+ok('목적이 바뀌면 급한 소식으로 기다림', [e['sig']['key'] for e in w1] == ['purpose'] and A.waiting(L, 'a1', at(12, 9).isoformat()) == [], w1)
+rerec(L, at(12, 12), at(12, 11), allowed=True)
+r = A.lines(L, 'log.jsonl')[-1]
+B.append_jsonl(W.p(L, 'allow.jsonl'), {'jid': r['jid'], 'jsha': r['jsha'], 'why': '시험'})
+scan(L, H, at(12, 13))
+ok('보았다고 적지 않으면 계속 기다림', q(L)['a1|purpose']['state'] == '대기')
+B.append_jsonl(W.p(L, 'allow.jsonl'), {'jid': r['jid'], 'jsha': 'x', 'saw': [['purpose', w1[0]['sig']['vid']]]})
+scan(L, H, at(12, 14))
+ok('내용이 다른 허락은 치지 않음', q(L)['a1|purpose']['state'] == '대기')
+vid = w1[0]['sig']['vid']
+for name, saw_ in (('이름 없이 번호만 적은 옛 기록', [vid]), ('이름이 다른 소식', [['app:stance', vid]])):
+    B.append_jsonl(W.p(L, 'allow.jsonl'), {'jid': r['jid'], 'jsha': r['jsha'], 'saw': saw_})
+    scan(L, H, at(12, 15))
+    ok(name + '으로는 닫지 않음', q(L)['a1|purpose']['state'] == '대기')
+B.append_jsonl(W.p(L, 'allow.jsonl'), {'jid': r['jid'], 'jsha': r['jsha'], 'saw': [['purpose', vid]]})
+scan(L, H, at(12, 15))
+ok('협의체가 보고 정한 소식은 추천이 기록되면 끝남', q(L)['a1|purpose']['state'] == '끝')
+P['accounts']['a1']['also'] = {'etf': 50}
+B.write(W.p(L, 'purpose.json'), P)
+scan(L, H, at(12, 16))
+ok('담을 수 있는 범위(also)만 바뀌어도 급한 소식', q(L)['a1|purpose']['state'] == '대기')
+x_ = {'account': 'a1', 'review': REV}
+ok('조언에는 회의가 자료를 본 때와 그때의 보유가 붙음', W.seen_review({'at': 'b', 'cut': 'a', 'fp': {'a1': 'F'}}, x_)['review'] == {**REV, 'fp': 'F', 'seen': 'a'} and W.seen_review({'at': 'b'}, x_)['review']['fp'] == '모름')
+P['accounts']['a1']['also'] = {'etf': 50, 'names': []}
+B.write(W.p(L, 'purpose.json'), P)
+was_ = q(L)['a1|purpose']['val']
+scan(L, H, at(12, 17))
+ok('뜻이 같은 예외를 달리 적은 것은 바뀐 것이 아님', q(L)['a1|purpose']['val'] == was_)
+# 읽은 뒤 같은 이름의 새 소식이 오면 새 소식은 닫히지 않음 — 실제 명령으로
+import io, contextlib
+v1 = A.waiting(L, 'a1', None)[0]['sig']['vid']
+P['accounts']['a1']['line'] = '또 바뀜'
+B.write(W.p(L, 'purpose.json'), P)
+scan(L, H, at(12, 18))
+v2 = A.waiting(L, 'a1', None)[0]['sig']['vid']
+
+
+def cli(*a):
+    out, keep = io.StringIO(), sys.argv
+    sys.argv = ['acct.py', *a, '--ledger', L]
+    try:
+        with contextlib.redirect_stdout(out):
+            A.main()
+        return out.getvalue()
+    except SystemExit as e:
+        return f'막힘 {e.code}'
+    finally:
+        sys.argv = keep
+
+
+jf = os.path.join(L, 'wealth', 'judgments', r['jid'])
+jj_ = B.load(jf)
+B.write(jf, {**jj_, 'account': 'a1', 'at': B.stamp(at(12, 20))})
+allow_ = lambda saw: cli('allow', '--jid', r['jid'], '--why', '시험으로 정한 협의체 판단', '--saw', saw, '--saw-why', '목적이 바뀐 것을 보고 정함')   # noqa: E731
+ok('기다리는 소식을 이름과 번호로 보여 줌', v1 != v2 and f'purpose@{v2}' in cli('waiting', '--account', 'a1'), (v1, v2, cli('waiting', '--account', 'a1')))
+ok('읽은 뒤 바뀐 소식은 옛 번호로 닫지 못함', allow_(f'purpose@{v1}').startswith('막힘') and allow_('purpose').startswith('막힘') and '기록할 수 있게' in allow_(f'purpose@{v2}'), (allow_(f'purpose@{v1}'), allow_(f'purpose@{v2}')))
+ok('허락에는 읽은 번호가 적힘', A.lines(L, 'allow.jsonl')[-1]['saw'] == [['purpose', v2]])
+# 산 이유가 깨지는 조건: 닿음 → 멈춤 → 회의 → 답 → 풀림 → 다시 닿음까지 실제 코드로 이어 봄
+import pledges as PL  # noqa: E402
+A.PLEDGE_H = 3
+L, H = world()
+card = {'ticker': 'AAA', 'state': '확정', 'breaks': [{'text': '이익 전망이 20% 넘게 낮아짐', 'verify': [[{'type': 'eps', 'ticker': 'AAA', 'period': '+1y', 'days': 30, 'op': '<=', 'value': -20}]]}]}
+B.write(L + '/wealth/why/AAA.json', card)
+B.write(L + '/wealth/db/holdings.json', {'accounts': {'a1': {'holdings': [{'ticker': 'AAA', 'qty': 1, 'avg': 10, 'cur': 'USD'}], 'cash': {'KRW': 1000}}}})
+os.remove(L + '/wealth/turn/pledge_state.json')
+
+
+def measure(now, eps):
+    PL.run(L, H, now, F={'today': now.date(), 'est_at': now.date(), 'axes': {}, 'hold': {'a1': {'AAA': 1}}, 'bars': {}, 'est': {'AAA': {'eps_trend': {'+1y': {'current': eps, '30daysAgo': 10}}}}})
+
+
+def state(now):
+    r = A.build(L, B.HUB, now=now, bars=ctx(L, now)['bars'], inside=SP)['accounts']['a1']['rec']
+    return r['stop'], r['stop_why']
+
+
+measure(at(12, 9), 10)
+scan(L, H, at(12, 9))
+ok('닿기 전에는 안내가 나감', state(at(12, 9, 1))[0] is False, state(at(12, 9, 1)))
+measure(at(12, 9, 5), 7)
+ok('닿자마자 회의 줄에 서기 전에도 멈춤', '깨지는 조건' in state(at(12, 9, 6))[1], state(at(12, 9, 6)))
+key = scan(L, H, at(12, 9, 17))
+ok('닿은 것으로 회의가 열리고 그동안 멈춤', key and '깨지는 조건' in str(A.meetings(L)[0]['signals']) and state(at(12, 9, 18))[0])
+ask_ = f'{L}/wealth/acct/meet/{key}/ask.json'
+keep_ = B.load(ask_)
+os.remove(ask_)
+q_ = B.load(W.p(L, 'queue.json'))
+B.write(W.p(L, 'queue.json'), {**q_, 'items': {'a1|hold': {**next(e for e in q_['items'].values() if e['state'] == '회의'), 'when': 'now'}}})
+ok('회의 파일이 사라지면 어떤 급한 신호든 멈춤', state(at(12, 9, 19))[0])
+B.write(W.p(L, 'queue.json'), q_)
+B.write(ask_, keep_)
+measure(at(12, 9, 35), 10)
+measure(at(12, 10, 5), 7)      # 회의 중에 풀렸다가 다시 닿음
+key = ask()['key']
+say('gpt', ask()['sha'], [{'account': 'a1', 'result': '그대로', 'why': 'ㄱ'}])
+say('gemini', ask()['sha'], neon)
+W.tick(L, H, at(12, 10, 10))
+B.write(mp('draft.json'), dec(result='그대로'))
+W.tick(L, H, at(12, 10, 12))
+ok('회의가 끝나도 회의 중에 새로 닿은 것이 있으면 계속 멈춤', not A.meetings(L) and state(at(12, 10, 13))[0], state(at(12, 10, 13)))
+key = scan(L, H, at(12, 10, 17))
+ok('새로 닿은 것으로 다시 회의', bool(key))
+key = ask()['key']
+say('gpt', ask()['sha'], [{'account': 'a1', 'result': '그대로', 'why': 'ㄱ'}])
+say('gemini', ask()['sha'], neon)
+W.tick(L, H, at(12, 10, 20))
+B.write(mp('draft.json'), dec(result='그대로'))
+W.tick(L, H, at(12, 10, 22))
+scan(L, H, at(12, 10, 23))
+ok('모두 답하면 풀림', state(at(12, 10, 24))[0] is False, state(at(12, 10, 24)))
+card['breaks'][0]['handled'] = {'at': at(12, 10, 22).isoformat(), 'until': '2027-02-01', 'by': '협의체'}
+B.write(L + '/wealth/why/AAA.json', card)
+measure(at(12, 10, 35), 7)
+ok('다룬 표시를 적으면 끝난 기록으로 남고 그대로 풀려 있음', all(h.get('done') for h in PL.hits(L)[0]) and state(at(12, 10, 36))[0] is False, state(at(12, 10, 36)))
+del card['breaks'][0]['handled']
+B.write(L + '/wealth/why/AAA.json', card)
+measure(at(12, 11, 5), 10)
+measure(at(12, 11, 35), 7)
+ok('다시 닿으면 다시 멈춤', state(at(12, 11, 36))[0])
+measure(at(12, 12, 5), 7)
+ok('재는 일이 세 시간 넘게 멈추면 멈춤', '멈춰 있어' in A.unpledged(L, 'a1', at(12, 15, 30)))
 print(f'신호와 회의 시험 {len(N)}개 통과')

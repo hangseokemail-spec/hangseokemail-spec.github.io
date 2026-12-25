@@ -43,7 +43,7 @@ def J(p):
         return None
 
 
-TOK = re.compile(r'(?<![A-Za-z0-9.-])\$?[A-Z]{1,6}(?:[.-]\$?[A-Z]{1,6})*(?![A-Za-z0-9])')
+TOK = re.compile(r'(?:(?<![A-Za-z0-9.-])|(?<=^-)|(?<=\s-))\$?[A-Z]{1,6}(?:[.-]\$?[A-Z]{1,6})*(?![A-Za-z0-9])')
 
 
 def split(tok, tick):

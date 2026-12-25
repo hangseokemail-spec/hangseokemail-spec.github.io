@@ -68,7 +68,7 @@ def build(cache_p, names_p=None, desc_cut=300):
         if len(d) > desc_cut:
             d = d[:desc_cut - 1].rsplit(' ', 1)[0].rstrip(',;:') + '…'
         rows.append([t, c.get('name'), ko, what, SECTOR_KO.get(c.get('sector'), c.get('sector')), c.get('industry'), c.get('ind_ko'),
-                     c.get('country'), str(c.get('etf')).lower() == 'true', c.get('index') if c.get('index') not in ('-', '') else None,
+                     c.get('country'), {'true': True, 'false': False}.get(str(c.get('etf')).lower()), c.get('index') if c.get('index') not in ('-', '') else None,
                      _money(c.get('mcap')), _money(c.get('sales')), _money(c.get('income')), _num(c.get('pe')), _num(c.get('fpe')),
                      _num(c.get('eps')), _num(c.get('eps_next_y')), _num(c.get('eps_yoy')), _num(c.get('sales_yoy')), _num(c.get('pm')),
                      _num(c.get('roe')), _divy(c.get('div')), _num(c.get('employees')), c.get('earnings') if c.get('earnings') not in ('-', '') else None,
