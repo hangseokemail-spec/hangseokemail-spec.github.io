@@ -643,7 +643,7 @@ def settle(d, s, x, v, now):
             return False
         twin = None
     e = {k: s[k] for k in ('origins', 'rooms', 'items', 'src', 'first_at', 'pub')} if fresh else s['next'][0]['e']
-    turn = '' if fresh else s['next'].pop(0)['k']
+    turn = '' if fresh else s['next'].pop(0).get('k', '')
     s.pop('asked', None)
     if fresh:
         s.pop('texts', None)
@@ -664,7 +664,7 @@ def settle(d, s, x, v, now):
         renew(d, s, now)                                          # 확인 전 번호를 이미 읽어 간 쪽이 확인된 것을 놓치지 않게
     elif v:
         take(d, s, v, e, now)
-        s['next'] = [c for c in s['next'] if c['k'] > turn or c['v']['cancel']]      # 더 늦은 정정이 반영됐으면 그보다 먼저 온 숫자로 되돌아가지 않는다. 취소는 남겨 확인한다
+        s['next'] = [c for c in s['next'] if c.get('k', '') > turn or c['v']['cancel']]      # 더 늦은 정정이 반영됐으면 그보다 먼저 온 숫자로 되돌아가지 않는다. 취소는 남겨 확인한다
     for o in (s, twin or s):
         if not o.get('next'):
             o.pop('next', None)
