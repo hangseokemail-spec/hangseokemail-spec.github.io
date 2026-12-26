@@ -38,8 +38,8 @@ def measured(root, sat, doc):
 
 
 def audit(t):
-    r = subprocess.run([sys.executable, 'core/ui/audit_textfit.py', '--root', t, '--url', '/seokonomy/', '--sizes', '세로,가로,폰'],
-                       cwd=ROOT, capture_output=True, text=True, timeout=600)
+    r = subprocess.run([sys.executable, 'core/ui/audit_textfit.py', '--root', t, '--url', '/seokonomy/', '--sizes', '세로,가로,폰', '--wait', '12'],
+                       cwd=ROOT, capture_output=True, text=True, timeout=600)   # 글꼴이 늦게 오면 5초로는 값이 흔들림(12/26 0 → 1)
     m = re.search(r'합계 들쭉 (\d+)상자', r.stdout)
     boxes = [int(x) for x in re.findall(r'여러 줄 상자 (\d+)', r.stdout)]
     return (int(m.group(1)) if m else None), sum(boxes), [x for x in (r.stdout + '\n' + r.stderr).splitlines() if x.strip()][-40:]
@@ -92,7 +92,7 @@ def main(a):
     ix['issues'] = [{'issue': 0, 'date': sat, 'headline': '', 'summary': '', 'v': 3}] + [x for x in ix['issues'] if x.get('date') != sat]
     with open(p, 'w', encoding='utf-8') as f:
         json.dump(ix, f, ensure_ascii=False)
-    old, b1, l1 = audit(t)
+    old, b1, l1 = max((audit(t) for _ in range(3)), key=lambda x: (x[0] is None, x[0] or 0))   # 세 번 재서 가장 나쁜 값
     if not b1:   # 빈 화면을 재고 0이라 하지 않게
         old = None
     sys.path.insert(0, HERE)
