@@ -1,12 +1,11 @@
 {
  "device": "home-desktop-knu9eat",
- "at": "2026-12-26T14:48:43+09:00",
+ "at": "2026-12-26T14:54:47+09:00",
  "kind": "집 PC",
  "rank": 1,
  "public_only": false,
  "slots": 8,
  "busy": [
-  "peer-ideas-collect",
   "wealth-council-gemini"
  ],
  "paused": false,
@@ -18,6 +17,6 @@
  "ram_gb": 31.6,
  "runner": true,
  "pool_ok": true,
- "pool_at": "2026-12-26T14:36:23+09:00",
+ "pool_at": "2026-12-26T14:44:58+09:00",
  "pool_why": ""
 }
