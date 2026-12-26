@@ -1,129 +1,129 @@
 {
- "at": "2026-12-26T13:01+09:00",
+ "at": "2026-12-26T13:06+09:00",
  "state": "고장",
  "warn_min": 30,
  "alarm_min": 45,
- "waiting": 31,
+ "waiting": 30,
  "late": [
   {
    "job": "agy-usage",
    "why": "cron",
    "since": "2026-12-26T09:19+09:00",
-   "min": 222
+   "min": 226
   },
   {
    "job": "peer-model-watch",
    "why": "cron",
    "since": "2026-12-26T09:27+09:00",
-   "min": 214
-  },
-  {
-   "job": "chart-sig",
-   "why": "after",
-   "since": "2026-12-26T09:28+09:00",
-   "min": 213
-  },
-  {
-   "job": "ui-probe-market",
-   "why": "cron",
-   "since": "2026-12-26T09:28+09:00",
-   "min": 213
-  },
-  {
-   "job": "etf-us-changes",
-   "why": "cron",
-   "since": "2026-12-26T09:28+09:00",
-   "min": 213
+   "min": 219
   },
   {
    "job": "prices-shadow",
    "why": "cron",
    "since": "2026-12-26T09:29+09:00",
-   "min": 212
+   "min": 217
+  },
+  {
+   "job": "chart-sig",
+   "why": "after",
+   "since": "2026-12-26T09:28+09:00",
+   "min": 217
   },
   {
    "job": "seokonomy-week",
    "why": "cron",
    "since": "2026-12-26T09:29+09:00",
-   "min": 212
+   "min": 217
   },
   {
    "job": "wealth-ports-weekly",
    "why": "cron",
    "since": "2026-12-26T09:29+09:00",
-   "min": 212
+   "min": 217
   },
   {
    "job": "drive-inbox",
    "why": "cron",
    "since": "2026-12-26T09:29+09:00",
-   "min": 212
+   "min": 217
+  },
+  {
+   "job": "ui-probe-market",
+   "why": "cron",
+   "since": "2026-12-26T09:28+09:00",
+   "min": 217
+  },
+  {
+   "job": "etf-us-changes",
+   "why": "cron",
+   "since": "2026-12-26T09:28+09:00",
+   "min": 217
   },
   {
    "job": "etf-board",
    "why": "watch",
    "since": "2026-12-26T10:10+09:00",
-   "min": 171
+   "min": 175
   },
   {
    "job": "digest-sync",
    "why": "watch",
    "since": "2026-12-26T10:17+09:00",
-   "min": 164
+   "min": 168
   },
   {
    "job": "wealth-co-need",
    "why": "watch",
    "since": "2026-12-26T10:17+09:00",
-   "min": 164
+   "min": 168
   },
   {
    "job": "agent-tasks",
    "why": "watch",
    "since": "2026-12-26T10:28+09:00",
-   "min": 153
+   "min": 157
   },
   {
    "job": "hq-letter-api",
    "why": "watch",
    "since": "2026-12-26T10:28+09:00",
-   "min": 153
+   "min": 157
   },
   {
    "job": "kr-stocks-daily",
    "why": "queue",
    "since": "2026-12-26T10:28+09:00",
-   "min": 153
+   "min": 157
   },
   {
    "job": "pb-board",
    "why": "after",
    "since": "2026-12-26T11:44+09:00",
-   "min": 77
+   "min": 81
   },
   {
    "job": "radar-api-card",
    "why": "after",
    "since": "2026-12-26T11:54+09:00",
-   "min": 67
+   "min": 71
   },
   {
    "job": "criteria-shadow",
    "why": "after",
    "since": "2026-12-26T12:10+09:00",
-   "min": 50
+   "min": 55
   },
   {
    "job": "radar-numbers",
    "why": "cron",
    "since": "2026-12-26T12:10+09:00",
-   "min": 50
+   "min": 55
   },
   {
    "job": "wealth-council-gemini",
    "why": "cron",
    "since": "2026-12-26T12:15+09:00",
-   "min": 45
+   "min": 50
   }
  ],
  "letter_at": "2026-12-26T11:59+09:00"
