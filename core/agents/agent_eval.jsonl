@@ -116,3 +116,5 @@
 {"at": "2026-12-26T08:57+09:00", "id": "m-20261224-gem-polish-front", "who": "pickle", "minutes": null, "verdict": "안 옴", "note": "30분 안 답 없음 — 넘김: pickle→dot"}
 {"at": "2026-12-26T08:57+09:00", "id": "m-20261224-gem-polish-judge", "who": "pickle", "minutes": null, "verdict": "안 옴", "note": "30분 안 답 없음 — 넘김: pickle→dot"}
 {"at": "2026-12-26T08:57+09:00", "id": "m-20261224-가판대-탭-다듬기", "who": "muse", "minutes": null, "verdict": "안 옴", "note": "넘김: muse→gemini 까닭 30시간 답 없음"}
+{"at": "2026-12-26T10:20+09:00", "id": "hk-hk_20261225_1742", "who": "pickle", "minutes": null, "verdict": "채택", "note": "한경 수집 검사 통과 — 새로 27건, 그날 27건"}
+{"at": "2026-12-26T10:20+09:00", "id": "hk-hk_20261225_2221", "who": "pickle", "minutes": null, "verdict": "채택", "note": "한경 수집 검사 통과 — 새로 0건, 그날 27건"}
