@@ -1,9 +1,28 @@
 {
- "at": "2026-12-26T21:22+09:00",
- "state": "정상",
+ "at": "2026-12-26T21:25+09:00",
+ "state": "고장",
  "warn_min": 30,
  "alarm_min": 45,
- "waiting": 9,
- "late": [],
- "letter_at": "2026-12-26T14:02+09:00"
+ "waiting": 8,
+ "late": [
+  {
+   "job": "wealth-council-gemini",
+   "why": "cron",
+   "since": "2026-12-26T20:53+09:00",
+   "min": 31
+  },
+  {
+   "job": "report-global",
+   "why": "cron",
+   "since": "2026-12-26T20:53+09:00",
+   "min": 31
+  },
+  {
+   "job": "radar-ko",
+   "why": "cron",
+   "since": "2026-12-26T20:53+09:00",
+   "min": 31
+  }
+ ],
+ "letter_at": "2026-12-26T21:25+09:00"
 }
