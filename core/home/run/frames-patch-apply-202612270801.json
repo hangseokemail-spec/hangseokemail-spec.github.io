@@ -5,5 +5,9 @@
  "changed": [
   "seokonomy-release"
  ],
- "at": "2026-12-27T08:01:56+09:00"
+ "at": "2026-12-27T08:01:56+09:00",
+ "home_failed": "RuntimeError: 끝 코드 1",
+ "where": "home-desktop-knu9eat",
+ "start": "2026-12-27T08:02:54+09:00",
+ "sec": 28
 }
