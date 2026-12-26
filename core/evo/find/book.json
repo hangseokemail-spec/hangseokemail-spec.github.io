@@ -1895,6 +1895,160 @@
    "source": "아스트라 12/23 답에서 식 해석기가 못 읽던 것",
    "by": "gpt",
    "week": "20261219"
+  },
+  "1ecf75": {
+   "id": "1ecf75",
+   "track": "stock",
+   "name": "잔걸음 상대강세",
+   "expr": "max(0, ret(rel(c, spy), 120)) * max(0, 2 * up(rel(c, spy), 120) - 1)",
+   "parts": "정보가 조금씩 반영되는 정도를 재는 논문 지표에서 상승일 비중을 가져와 시장 대비 120일 초과수익과 결합",
+   "why": "[추정] 같은 폭으로 시장을 앞선 대형주라면 여러 날에 걸쳐 꾸준히 앞선 쪽에 아직 가격에 덜 반영된 정보가 남아 있을 수 있다.",
+   "source": "Frog in the Pan: Continuous Information and Momentum (2014-07, https://doi.org/10.1093/rfs/hhu003). 재검증의 대형주 가중치 참고: Replicating Anomalies (2020-05, https://www.nber.org/papers/w23394)",
+   "by": "gpt",
+   "week": "20261226"
+  },
+  "7fe620": {
+   "id": "7fe620",
+   "track": "stock",
+   "name": "한산한 상대낙폭",
+   "expr": "max(0, -ret(rel(c, spy), 20)) * (1 - rank(ma(dv, 20), 120))",
+   "parts": "시장 대비 한 달 하락폭과 자기 과거 대비 낮은 한 달 평균 거래대금. 거래대금은 기업 뉴스 강도의 간접 대용치",
+   "why": "[추정] 거래가 한산한 가운데 시장 대비 밀린 대형주는 기업가치 재평가보다 일시적인 매도 압력으로 가격이 내려 다음 달에 되돌릴 여지가 있을 수 있다.",
+   "source": "직접 만듦",
+   "by": "gpt",
+   "week": "20261226"
+  },
+  "d356dd": {
+   "id": "d356dd",
+   "track": "move",
+   "name": "겹친 하락 충격",
+   "expr": "rank(max(0, -ret(c, 5)) / sqrt(5) + max(0, -ret(c, 20)) / sqrt(20), 120)",
+   "parts": "변동성 예측 논문의 주간·월간 하락 항만 남기고 기간의 제곱근으로 환산한 뒤 종목별 과거 순위로 변환. 근거 표본은 S&P 500 선물과 IBM이며 대형주 횡단면 적용은 별도 검증 대상",
+   "why": "[추정] 최근 한 주와 한 달의 하락 충격이 그 회사의 평소 수준을 넘으면 위험 재평가가 이어져 다음 닷새의 움직임도 커질 수 있다.",
+   "source": "Discrete-Time Volatility Forecasting With Persistent Leverage Effect and the Link With Continuous-Time Volatility Modeling (2012, https://openaccess.city.ac.uk/id/eprint/4434/1/CorsiReno_LHAR_sub2012.pdf). IBM 표본의 모형 비교: A Forecast Comparison of Volatility Models: Does Anything Beat a GARCH(1,1)? (2",
+   "by": "gpt",
+   "week": "20261226"
+  },
+  "cc3092": {
+   "id": "cc3092",
+   "track": "market",
+   "name": "소비주의 앞걸음",
+   "expr": "ret(rel(xly, spy), 20)",
+   "parts": "업종 수익률의 시장 선행 연구에서 소매업만 골라 임의소비재 ETF를 대용으로 쓰고 시장 공통 움직임을 비율로 제거. 논문의 월간 결과를 열흘 목표로 옮긴 후보",
+   "why": "[추정] 임의소비재가 시장을 앞서면 소비 수요에 관한 긍정적 정보가 먼저 반영되어 이후 열흘에 다른 업종으로 퍼질 수 있다.",
+   "source": "Do Industries Lead Stock Markets? (2007-02, https://www.sciencedirect.com/science/article/pii/S0304405X06001383)",
+   "by": "gpt",
+   "week": "20261226"
+  },
+  "ecc560": {
+   "id": "ecc560",
+   "track": "market",
+   "name": "하락장 공포 완화",
+   "expr": "-ret(vix, 5) if ret(spy, 5) < 0 else 0",
+   "parts": "미국 주식의 닷새 하락을 조건으로 걸고 같은 기간 옵션 내재변동성의 변화 방향을 사용",
+   "why": "[추정] 지수가 하락하는 동안에도 옵션 내재변동성이 낮아지면 추가 급락에 대비한 헤지 압력이 완화되면서 이후 열흘에 반등할 여지가 커질 수 있다.",
+   "source": "직접 만듦",
+   "by": "gpt",
+   "week": "20261226"
+  },
+  "b65cbb": {
+   "id": "b65cbb",
+   "track": "regime",
+   "name": "반등의 쏠림도",
+   "expr": "0.5 - min(1, max(0, best(c, 5)) / ret(c, 5)) if days_lo >= 5 and ret(c, 5) > 0 else 0",
+   "parts": "5% 반등 판정 시점에 최근 닷새의 순상승 중 가장 큰 하루 상승이 차지하는 몫을 측정. 닷새가 모두 저점 이후이고 순상승일 때만 평가하며 최대 상승일이 순상승의 절반이면 중립",
+   "why": "[추정] 같은 반등이라도 상승이 여러 날에 분산되면 하루짜리 숏커버에 의존한 반등보다 매수 수요가 이어져 저점이 유지될 가능성이 높을 수 있다.",
+   "source": "직접 만듦",
+   "by": "gpt",
+   "week": "20261226"
+  },
+  "e8db61": {
+   "id": "e8db61",
+   "track": "stock",
+   "name": "정규화 복권급등 억제",
+   "expr": "-(best(c, 20) / sd(c, 60)) if sd(c, 60) > 0 else 0",
+   "parts": "Bali·Cakici·Whitelaw의 20일 최대 일간수익(MAX)에서 60일 변동성을 나누어 순수 급등 편향만 분리",
+   "why": "평소 변동성 대비 하루에 과도하게 치솟은 복권형 종목은 개인 과열 매수로 고평가되어 이후 한두 달 상대 수익이 낮아집니다.",
+   "source": "Bali, Cakici, Whitelaw (2011) Maxing out: Stocks as lotteries and the cross-section of expected returns, https://doi.org/10.1016/j.jfineco.2010.08.014",
+   "by": "gemini",
+   "week": "20261226"
+  },
+  "0a6396": {
+   "id": "0a6396",
+   "track": "stock",
+   "name": "금리·물가 추세 정합성",
+   "expr": "(corr(rel(c, spy), tlt, 60) * ret(tlt, 60) / sd(tlt, 60) if sd(tlt, 60) > 0 else 0) + (corr(rel(c, spy), rel(tip, ief), 60) * ret(rel(tip, ief), 60) / sd(rel(tip, ief), 60) if sd(rel(tip, ief), 60) > 0 else 0)",
+   "parts": "종목 시장대비 상대수익(rel(c,spy))과 장기국채(tlt)·기대인플레이션(rel(tip,ief))의 60일 상관계수 × 각 거시 추세 표준화 수익",
+   "why": "금리와 기대인플레이션 추세는 한두 달 이어지는 경향이 강하므로, 시장 대비 초과수익이 현재 거시 추세와 같은 방향으로 움직이는 종목이 유리합니다.",
+   "source": "직접 만듦",
+   "by": "gemini",
+   "week": "20261226"
+  },
+  "492e30": {
+   "id": "492e30",
+   "track": "move",
+   "name": "다중기간 하락 레버리지",
+   "expr": "(max(0, -ret(c, 5)) / (sqrt(5) * sd(c, 60)) + max(0, -ret(c, 20)) / (sqrt(20) * sd(c, 60))) / 2 if sd(c, 60) > 0 else 0",
+   "parts": "Corsi·Renò LHAR 모형의 다중기간 하락 레버리지 효과를 5일·20일 낙폭의 60일 변동성 대비 표준화 점수로 단순화",
+   "why": "평소 변동성 대비 단기·중기 하락 충격이 클수록 부채 레버리지 상승과 손절·반발 매매가 겹쳐 앞으로 닷새 변동 폭이 커집니다.",
+   "source": "Corsi, Renò (2012) Discrete-Time Volatility Forecasting with Persistent Leverage Effect and the Link with Continuous-Time Volatility Modeling, https://doi.org/10.1080/07350015.2012.663261",
+   "by": "gemini",
+   "week": "20261226"
+  },
+  "5c2051": {
+   "id": "5c2051",
+   "track": "move",
+   "name": "거시 변동성 전이 노출",
+   "expr": "(abs(corr(c, tlt, 60)) * (sd(tlt, 5) / sd(tlt, 60)) ** 2 if sd(tlt, 60) > 0 else 0) + (abs(corr(c, rel(hyg, ief), 60)) * (sd(rel(hyg, ief), 5) / sd(rel(hyg, ief), 60)) ** 2 if sd(rel(hyg, ief), 60) > 0 else 0) + (abs(corr(c, dbc, 60)) * (sd(dbc, 5) / sd(dbc, 60)) ** 2 if sd(dbc, 60) > 0 else 0)",
+   "parts": "종목과 국채(tlt)·순수 신용스프레드(rel(hyg,ief))·원자재(dbc)의 60일 절대 상관계수 × 각 거시 자산 5일/60일 분산 팽창비",
+   "why": "금리·신용·원자재 가운데 최근 닷새 변동성이 급증한 거시 축에 강하게 연동된 종목은 방향과 무관하게 단기 큰 움직임이 전이됩니다.",
+   "source": "직접 만듦",
+   "by": "gemini",
+   "week": "20261226"
+  },
+  "4e411e": {
+   "id": "4e411e",
+   "track": "market",
+   "name": "국채 변동성 안정도",
+   "expr": "-log(sd(tlt, 20) / sd(tlt, 120)) if sd(tlt, 20) > 0 and sd(tlt, 120) > 0 else 0",
+   "parts": "국채 변동성 충격(MOVE 대용)을 장기국채 ETF(tlt) 20일/120일 변동성 로그비율의 음수로 표현",
+   "why": "국채 시장 변동성이 평소보다 급등하면 담보 할인율 상승과 레버리지 축소가 주식시장으로 번지므로, 국채 변동성이 진정될수록 미국 주식 비중을 늘리는 편이 유리합니다.",
+   "source": "Kumar, Mallick, Mohanty, Zampolli (2017) Market volatility, monetary policy and the term premium (BIS Working Paper No. 606), https://www.bis.org/publ/work606.htm",
+   "by": "gemini",
+   "week": "20261226"
+  },
+  "4c9aae": {
+   "id": "4c9aae",
+   "track": "market",
+   "name": "달러유동성·반도체 선행",
+   "expr": "(-ret(usdkrw, 60) / sd(usdkrw, 60) if sd(usdkrw, 60) > 0 else 0) + (ret(rel(sox, spy), 60) / sd(rel(sox, spy), 60) if sd(rel(sox, spy), 60) > 0 else 0)",
+   "parts": "글로벌 달러 자금 여건(-ret(usdkrw,60) 변동성 표준화) + 경기 선행 업종 반도체 상대강도(ret(rel(sox,spy),60) 변동성 표준화)",
+   "why": "원/달러 하락으로 글로벌 달러 유동성이 완화되고 경기 선행 업종인 반도체가 시장을 앞서갈 때 위험자산 선호가 이어져 향후 열흘 미국 주식에 유리합니다.",
+   "source": "직접 만듦",
+   "by": "gemini",
+   "week": "20261226"
+  },
+  "83bb15": {
+   "id": "83bb15",
+   "track": "regime",
+   "name": "하락 꼬리 왜도 회복",
+   "expr": "skew(c, 20) - skew(c, 60)",
+   "parts": "Chen·Hong·Stein 조건부 왜도(급락 꼬리 위험) 개념을 20일 대 60일 왜도 개선폭으로 변형",
+   "why": "급락 국면에서 깊어진 음의 왜도가 최근 20일 들어 양의 방향으로 돌아섰다면 투매 꼬리 위험이 걷힌 진짜 바닥일 가능성이 높습니다.",
+   "source": "Chen, Hong, Stein (2001) Forecasting crashes: trading volume, past returns, and conditional skewness in stock prices, https://doi.org/10.1016/S0304-405X(01)00066-6",
+   "by": "gemini",
+   "week": "20261226"
+  },
+  "93b852": {
+   "id": "93b852",
+   "track": "regime",
+   "name": "투매 후 단기변동 진정",
+   "expr": "(1 - rank(sd(c, 5), 60)) * rank(sd(c, 60), 250)",
+   "parts": "연간(250일) 대비 60일 변동성 순위(충분한 투매 통과) × 60일 대비 5일 변동성 역순위(단기 공포 진정)",
+   "why": "연간 기준 높은 변동성 투매를 이미 겪은 뒤 최근 닷새 출렁임이 뚜렷이 가라앉은 반등은 거친 약세장 기술적 반등이 아닌 진짜 바닥 다지기일 가능성이 높습니다.",
+   "source": "직접 만듦",
+   "by": "gemini",
+   "week": "20261226"
   }
  },
  "takes": [
@@ -1991,6 +2145,38 @@
    "at": "2026-12-24T12:21+09:00",
    "got": [
     "44a948"
+   ],
+   "no": []
+  },
+  {
+   "who": "gpt",
+   "week": "20261226",
+   "at": "2026-12-26T12:19+09:00",
+   "got": [
+    "1ecf75",
+    "7fe620",
+    "d356dd",
+    "cc3092",
+    "ecc560",
+    "b65cbb"
+   ],
+   "no": [
+    "(1 - rank(hi(last(c, 5), 20) / lo(last(c, 5), 20) - 1, 120)) * rank(abs(ret(c, 5)), 120): 이 갈래에 없는 줄: last(c, 5)"
+   ]
+  },
+  {
+   "who": "gemini",
+   "week": "20261226",
+   "at": "2026-12-26T12:26+09:00",
+   "got": [
+    "e8db61",
+    "0a6396",
+    "492e30",
+    "5c2051",
+    "4e411e",
+    "4c9aae",
+    "83bb15",
+    "93b852"
    ],
    "no": []
   }
