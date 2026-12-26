@@ -1,7 +1,7 @@
 {
  "sat": "2026-12-26",
  "made_by": "core/seokonomy/tools/week_pool.py",
- "made": "2026-12-25T20:42+09:00",
+ "made": "2026-12-26T09:43+09:00",
  "calls_tone": {
   "n": 145,
   "tight": 68,
@@ -216,7 +216,7 @@
   ]
  },
  "etf_week": {
-  "days": 4,
+  "days": 5,
   "new": [
    {
     "t": "META",
@@ -253,16 +253,16 @@
   ],
   "buy": [
    {
+    "t": "ANT",
+    "n": 7
+   },
+   {
     "t": "META",
     "n": 6
    },
    {
     "t": "AMD",
     "n": 5
-   },
-   {
-    "t": "ANT",
-    "n": 4
    },
    {
     "t": "NVDA",
@@ -437,8 +437,13 @@
   ]
  },
  "index_events": {
-  "made": "2026-12-25T11:13+09:00",
+  "made": "2026-12-26T05:27+09:00",
   "major": [
+   {
+    "index": "S&P 500",
+    "kind": "편입",
+    "title": "RKT Stock Eyes Third Straight Week Of Gains On Upcoming S&P 500 Inclusion"
+   },
    {
     "index": "Nasdaq-100",
     "kind": "정기 변경",
@@ -461,6 +466,11 @@
    },
    {
     "index": "Nasdaq-100",
+    "kind": "정기 변경",
+    "title": "Who’s In And Who’s Out In Nasdaq-100 Reconstitution"
+   },
+   {
+    "index": "Nasdaq-100",
     "kind": "편입",
     "title": "Anthropic to Join Nasdaq-100 on Monday"
    },
@@ -478,16 +488,6 @@
     "index": "Nasdaq-100",
     "kind": "편입",
     "title": "A Carmaker, a Hotel Group and a Household Brands Giant Join the Nasdaq-100"
-   },
-   {
-    "index": "Nasdaq-100",
-    "kind": "편입",
-    "title": "Why Did Hilton, Kimberly-Clark and Medline Join the Nasdaq-100 Alongside Anthropic and General Motors?"
-   },
-   {
-    "index": "Nasdaq-100",
-    "kind": "정기 변경",
-    "title": "General Motors stock enters Nasdaq-100 after Monday reconstitution"
    }
   ]
  },
