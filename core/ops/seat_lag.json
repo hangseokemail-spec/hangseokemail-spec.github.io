@@ -1,123 +1,117 @@
 {
- "at": "2026-12-26T12:18+09:00",
+ "at": "2026-12-26T12:20+09:00",
  "state": "고장",
  "warn_min": 30,
  "alarm_min": 45,
- "waiting": 34,
+ "waiting": 31,
  "late": [
   {
    "job": "agy-usage",
    "why": "cron",
    "since": "2026-12-26T09:19+09:00",
-   "min": 178
+   "min": 180
   },
   {
    "job": "peer-model-watch",
    "why": "cron",
    "since": "2026-12-26T09:27+09:00",
-   "min": 171
+   "min": 173
   },
   {
    "job": "prices-shadow",
    "why": "cron",
    "since": "2026-12-26T09:29+09:00",
-   "min": 169
+   "min": 171
   },
   {
    "job": "chart-sig",
    "why": "after",
    "since": "2026-12-26T09:28+09:00",
-   "min": 169
+   "min": 171
   },
   {
    "job": "seokonomy-week",
    "why": "cron",
    "since": "2026-12-26T09:29+09:00",
-   "min": 169
+   "min": 171
   },
   {
    "job": "wealth-ports-weekly",
    "why": "cron",
    "since": "2026-12-26T09:29+09:00",
-   "min": 169
+   "min": 171
   },
   {
    "job": "drive-inbox",
    "why": "cron",
    "since": "2026-12-26T09:29+09:00",
-   "min": 169
+   "min": 171
   },
   {
    "job": "gemchat-pull",
    "why": "cron",
    "since": "2026-12-26T09:29+09:00",
-   "min": 169
+   "min": 171
   },
   {
    "job": "radar-weekly",
    "why": "cron",
    "since": "2026-12-26T09:29+09:00",
-   "min": 169
+   "min": 171
   },
   {
    "job": "ui-probe-market",
    "why": "cron",
    "since": "2026-12-26T09:28+09:00",
-   "min": 169
+   "min": 171
   },
   {
    "job": "etf-us-changes",
    "why": "cron",
    "since": "2026-12-26T09:28+09:00",
-   "min": 169
+   "min": 171
   },
   {
    "job": "etf-board",
    "why": "watch",
    "since": "2026-12-26T10:10+09:00",
-   "min": 128
+   "min": 130
   },
   {
    "job": "digest-sync",
    "why": "watch",
    "since": "2026-12-26T10:17+09:00",
-   "min": 121
+   "min": 123
   },
   {
    "job": "wealth-co-need",
    "why": "watch",
    "since": "2026-12-26T10:17+09:00",
-   "min": 121
+   "min": 123
   },
   {
    "job": "agent-tasks",
    "why": "watch",
    "since": "2026-12-26T10:28+09:00",
-   "min": 109
+   "min": 112
   },
   {
    "job": "hq-letter-api",
    "why": "watch",
    "since": "2026-12-26T10:28+09:00",
-   "min": 109
+   "min": 112
   },
   {
    "job": "kr-stocks-daily",
    "why": "queue",
    "since": "2026-12-26T10:28+09:00",
-   "min": 109
-  },
-  {
-   "job": "pb-live",
-   "why": "cron",
-   "since": "2026-12-26T11:43+09:00",
-   "min": 34
+   "min": 112
   },
   {
    "job": "pb-board",
    "why": "after",
    "since": "2026-12-26T11:44+09:00",
-   "min": 33
+   "min": 36
   }
  ],
  "letter_at": "2026-12-26T11:59+09:00"
