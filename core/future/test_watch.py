@@ -14,8 +14,8 @@ import trace_future as T  # noqa: E402
 import watch as W  # noqa: E402
 
 F = {'id': 'truck', 'name': '무인 트럭', 'of': '미국 장거리 화물 거리', 'why_of': '운임이 거리를 따라간다', 'lo': 0.1, 'hi': 1.5, 'methods': [{}, {}], 'prev': 0.0,
-     'stage': '넘어가는 중', 'signs': dict.fromkeys(W.SIGNS), 'next': [{'date': '2027-02-10', 'what': '분기 주주 편지'}], 'drop': '대수가 줄면', 'keys': ['무인 트럭'],
-     'firms': [{'t': 'X', 'name': '가', 'sp500': False, 'mcap_b': 8, 'mcap_at': '2026-12-24', 'share': 100, 'against': '현금', 'core': True, 'x10': '매출 100억',
+     'stage': '넘어가는 중', 'signs': dict.fromkeys(W.SIGNS), 'next': [{'date': '2027-02-10', 'what': '분기 주주 편지'}], 'drop': '대수가 줄면', 'keys': ['무인 트럭'], 'axis': 'machine',
+     'firms': [{'t': 'X', 'name': '가', 'sp500': False, 'mcap_b': 8, 'mcap_at': '2026-12-24', 'share': 100, 'against': '현금', 'core': True, 'x10': '매출 100억', 'cap': {'px': 12.5, 'why': '5년 뒤 매출 100억의 3배'},
                 'buy': [{'what': '200대', 'by': '2027-02-28', 'src': '주주 편지'}]}]}
 
 
@@ -30,7 +30,8 @@ def ledger(*fs):
 class Watch(unittest.TestCase):
     def test_check(self):
         self.assertEqual(W.check({'fields': [F]}), [])
-        for path, v in ((('lo',), 3), (('stage',), '?'), (('methods',), [{}]), (('next',), []), (('signs',), {}), (('firms', 0, 'buy', 0, 'by'), '봄'), (('firms', 0, 'x10'), '')):
+        for path, v in ((('lo',), 3), (('stage',), '?'), (('methods',), [{}]), (('next',), []), (('signs',), {}), (('firms', 0, 'buy', 0, 'by'), '봄'), (('firms', 0, 'x10'), ''),
+                        (('axis',), '바다'), (('axis',), None), (('firms', 0, 'cap'), None), (('firms', 0, 'cap'), 12.5), (('firms', 0, 'cap', 'px'), 0), (('firms', 0, 'cap', 'px'), '12'), (('firms', 0, 'cap', 'why'), '')):
             g = copy.deepcopy(F)
             o = g
             for k in path[:-1]:
@@ -38,6 +39,10 @@ class Watch(unittest.TestCase):
             o[path[-1]] = v
             self.assertTrue(W.check({'fields': [g]}), path)
         self.assertTrue(W.check({'fields': [F, F]}))
+        self.assertTrue(W.check({'fields': [{k: v for k, v in F.items() if k != 'axis'}]}))
+        self.assertEqual(W.check({'fields': [{**F, 'axis': '없음'}]}), [])
+        far = {k: v for k, v in F['firms'][0].items() if k not in ('core', 'cap', 'buy', 'x10')}      # 가까이 볼 회사가 아니면 상한이 없어도 된다
+        self.assertEqual(W.check({'fields': [{**F, 'firms': [far]}]}), [])
 
     def test_due(self):
         d, day = {'fields': [F]}, dt.date(2027, 2, 9)
