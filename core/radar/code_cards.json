@@ -1,6 +1,6 @@
 {
-"asof": "2026-12-25",
-"built_at": "2026-12-26T01:36+09:00",
+"asof": "2026-12-26",
+"built_at": "2026-12-26T14:47+09:00",
 "note": "SEC companyfacts·submissions 공개 숫자만(AI 0) — core/radar/code_cards.py",
 "by": {
 "ABT": {
@@ -717,7 +717,7 @@
 "gross_margin_qoq_bp": 200
 }
 ],
-"fetched_at": "2026-12-21T04:16:43+00:00"
+"fetched_at": "2026-12-26T05:47:21+00:00"
 },
 "ALNY": {
 "cik": 1178670,
@@ -1902,7 +1902,7 @@
 "gross_margin_qoq_bp": -120
 }
 ],
-"fetched_at": "2026-12-21T04:15:58+00:00"
+"fetched_at": "2026-12-26T05:47:18+00:00"
 },
 "ARM": {
 "cik": 1973239,
@@ -1911,7 +1911,7 @@
 "release_form": null,
 "foreign": true,
 "quarters": [],
-"fetched_at": "2026-12-21T04:16:29+00:00"
+"fetched_at": "2026-12-26T05:47:20+00:00"
 },
 "AXP": {
 "cik": 4962,
@@ -2061,7 +2061,7 @@
 "capex_qoq_pct": 5.5
 }
 ],
-"fetched_at": "2026-12-20T04:33:45+00:00"
+"fetched_at": "2026-12-26T05:47:15+00:00"
 },
 "BABA": {
 "cik": 1577552,
@@ -2079,7 +2079,7 @@
 "release_form": null,
 "foreign": true,
 "quarters": [],
-"fetched_at": "2026-12-21T04:16:46+00:00"
+"fetched_at": "2026-12-26T05:47:21+00:00"
 },
 "BKNG": {
 "cik": 1075531,
@@ -2424,7 +2424,7 @@
 "op_income_yoy_pct": 19.1
 }
 ],
-"fetched_at": "2026-12-21T04:16:36+00:00"
+"fetched_at": "2026-12-26T05:47:21+00:00"
 },
 "BRK-A": {
 "cik": 1067983,
@@ -2584,7 +2584,7 @@
 "inventory_yoy_pct": 38.6
 }
 ],
-"fetched_at": "2026-12-25T16:35:44+00:00"
+"fetched_at": "2026-12-26T05:47:14+00:00"
 },
 "BSX": {
 "cik": 885725,
@@ -3095,7 +3095,7 @@
 "capex_qoq_pct": 0.9
 }
 ],
-"fetched_at": "2026-12-21T04:16:26+00:00"
+"fetched_at": "2026-12-26T05:47:19+00:00"
 },
 "CAT": {
 "cik": 18230,
@@ -6111,7 +6111,7 @@
 "rpo_yoy_pct": 12.5
 }
 ],
-"fetched_at": "2026-12-20T04:33:46+00:00"
+"fetched_at": "2026-12-26T05:47:15+00:00"
 },
 "ELV": {
 "cik": 1156039,
@@ -6986,7 +6986,7 @@
 "gross_margin_qoq_bp": 330
 }
 ],
-"fetched_at": "2026-12-20T04:33:47+00:00"
+"fetched_at": "2026-12-26T05:47:16+00:00"
 },
 "GILD": {
 "cik": 882095,
@@ -7226,7 +7226,7 @@
 "gross_margin_qoq_bp": 130
 }
 ],
-"fetched_at": "2026-12-20T04:33:44+00:00"
+"fetched_at": "2026-12-26T05:47:14+00:00"
 },
 "GS": {
 "cik": 886982,
@@ -8567,7 +8567,7 @@
 "gross_margin_qoq_bp": 50
 }
 ],
-"fetched_at": "2026-12-21T04:16:12+00:00"
+"fetched_at": "2026-12-26T05:47:19+00:00"
 },
 "LIN": {
 "cik": 1707925,
@@ -9236,7 +9236,7 @@
 "gross_margin_qoq_bp": 0
 }
 ],
-"fetched_at": "2026-12-21T04:15:51+00:00"
+"fetched_at": "2026-12-26T05:47:17+00:00"
 },
 "MDT": {
 "cik": 1613103,
@@ -10584,7 +10584,7 @@
 "gross_margin_qoq_bp": 20
 }
 ],
-"fetched_at": "2026-12-21T04:16:05+00:00"
+"fetched_at": "2026-12-26T05:47:18+00:00"
 },
 "PFE": {
 "cik": 78003,
@@ -13010,7 +13010,7 @@
 "release_form": null,
 "foreign": true,
 "quarters": [],
-"fetched_at": "2026-12-21T04:15:46+00:00"
+"fetched_at": "2026-12-26T05:47:16+00:00"
 },
 "TJX": {
 "cik": 109198,
@@ -13453,7 +13453,7 @@
 "release_form": null,
 "foreign": true,
 "quarters": [],
-"fetched_at": "2026-12-21T04:16:33+00:00"
+"fetched_at": "2026-12-26T05:47:20+00:00"
 },
 "UBER": {
 "cik": 1543151,
