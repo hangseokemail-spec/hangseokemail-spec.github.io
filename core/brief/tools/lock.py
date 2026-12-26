@@ -765,6 +765,18 @@ def hot_len_note(front, res):
     res['warns'].insert(0, line)   # 화면에는 앞 20줄만 나와 맨 앞에 둔다
 
 
+def px_late_cells(front, brief, asof):
+    """판 기준일보다 늦은 시세를 쓰는 칸 — 12/25 07:45까지 ^SOX가 12/23 값이라 방향이 거꾸로 찍힐 뻔했다. → 한 줄 또는 None"""
+    if SRC_SAMPLE or not NUMFILL or not NUMFILL.pool_here():
+        return None
+    import px_gate as G  # noqa: E402 — 같은 폴더
+    cells = {f'{p}·{t}': {'tok': t} for p, t in NUMFILL.tokens({'front': front, 'brief': brief})}
+    single = G.check(cells, asof)[1]
+    if not single:
+        return None
+    return f'{G.HARD}를 쓰는 칸 {len(single)}개(기준일 {asof}) — ' + ', '.join(f'{k}({why})' for k, why in list(single.items())[:8]) + ' · 방향을 말하는 문장이면 값이 들어온 뒤 다시 볼 것'
+
+
 def cmd_pre():
     if skip_day():
         return 0
@@ -776,6 +788,9 @@ def cmd_pre():
     px = {'errors': [], 'warns': []}
     px_gate({}, SRC_ASOF or TD.get('asof'), px)
     res['warns'] += [f'{e} · 원고는 고칠 것 없음, 시세가 들어오면 잠금' for e in px['errors']]
+    late = px_late_cells(front, brief, SRC_ASOF or TD.get('asof'))
+    if late:
+        res['warns'].insert(0, late)
     hot_len_note(front, res)
     save_check(res, 'pre')
     report(res, f"잠금 전 검사 {ED}{' (시험)' if REH else ''} ({where})")

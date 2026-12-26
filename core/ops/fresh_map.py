@@ -95,8 +95,7 @@ def _field(spec, lo, hi):
     return out
 
 
-def next_run(job, now):
-    """작업표 cron으로 다음 정시(2일 안). 없으면 None."""
+def cron_sets(job):
     cs = []
     for e in (job or {}).get('cron') or []:
         try:
@@ -105,15 +104,41 @@ def next_run(job, now):
             cs.append((_field(m, 0, 59), _field(h, 0, 23), _field(dom, 1, 31), _field(mon, 1, 12), dw | ({0} if 7 in dw else set()), dom != '*', dow != '*'))
         except ValueError:
             pass
+    return cs
+
+
+def on_slot(cs, t):
+    for mi, ho, dm, mo, dw, rd, rw in cs:
+        if t.minute in mi and t.hour in ho and t.month in mo:
+            d_ok, w_ok = t.day in dm, ((t.weekday() + 1) % 7) in dw
+            if (d_ok or w_ok) if (rd and rw) else (d_ok and w_ok):
+                return True
+    return False
+
+
+def next_run(job, now):
+    """작업표 cron으로 다음 정시(2일 안). 없으면 None."""
+    cs = cron_sets(job)
     t = now.replace(second=0, microsecond=0) + dt.timedelta(minutes=1)
     for _ in range(2 * 24 * 60):
-        for mi, ho, dm, mo, dw, rd, rw in cs:
-            if t.minute in mi and t.hour in ho and t.month in mo:
-                d_ok, w_ok = t.day in dm, ((t.weekday() + 1) % 7) in dw
-                if (d_ok or w_ok) if (rd and rw) else (d_ok and w_ok):
-                    return t
+        if on_slot(cs, t):
+            return t
         t += dt.timedelta(minutes=1)
     return None
+
+
+def resting(job, last, now):
+    """마지막 성공 뒤로 지금까지 돌 차례(줍는 시간까지 지난 정시)가 한 번도 없었나 — 주말에 칸이 없는 작업을 늦었다고 하지 않게.
+    12/26: 추천 포트 감시는 화~금 아침과 월~금 밤에만 돌고 토요일은 wealth-ports-weekly가 대신하는데, 빈 토·일을 고장으로 읽어 헛수리를 맡길 뻔했다."""
+    cs = cron_sets(job)
+    if not cs or len(cs) != len((job or {}).get('cron') or []) or now - last > dt.timedelta(days=8):
+        return False
+    t, end = last.replace(second=0, microsecond=0) + dt.timedelta(minutes=1), now - dt.timedelta(minutes=(job or {}).get('late_ok_min') or 90)
+    while t <= end:
+        if on_slot(cs, t):
+            return False
+        t += dt.timedelta(minutes=1)
+    return True
 
 
 _JOBS = {}
@@ -297,6 +322,8 @@ def check_one(c, hub, ledger, root, now):
         else:
             a = (now - last).total_seconds() / 3600
             r.update(state=age_state(a, c['age_h']), why=f"{c['n']}: 마지막 성공 {fmt_age(a)} 전(한도 {fmt_age(c['age_h'])})")
+            if r['state'] != '정상' and resting(jobs_of(hub).get(c['j']), last, now):
+                r.update(state='정상', why=f"{c['n']}: 마지막 성공 {fmt_age(a)} 전, 그 뒤로 도는 날이 없었음(작업표 요일)")
         return r
     if 'pool' in c:
         last = pool_last(c['pool'])

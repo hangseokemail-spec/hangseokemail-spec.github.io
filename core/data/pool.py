@@ -341,11 +341,18 @@ def live(force=False, hub=None, every=30):
         print('장 밖 — 건너뜀'); return None
     u, _ = universe(pool, save=False)
     syms = sorted(s for s, v in u.items() if v.get('live'))
-    got = P.yahoo_spark(syms)
+    got = P.yahoo_spark(syms) if syms else {}
     qp = os.path.join(pool, 'quote.json')
     old = (jload(qp, {}) or {}).get('q', {})
-    q = dict(old); q.update(got)
     stamp = now.isoformat(timespec='seconds')
+    if not got:   # 하나도 못 받았으면 앞 값과 앞 시각을 그대로 둔다(묵은 값에 새 시각이 찍혀 새것처럼 보이던 것 — 편지 20261225-1938)
+        man_p = os.path.join(pool, 'manifest.json')
+        man = jload(man_p, {}) or {}
+        man['live'] = {**(man.get('live') or {}), 'tried': stamp, 'asked': len(syms), 'got': 0}
+        jsave(man_p, man, indent=1)
+        print(f'장중: 0/{len(syms)}종목 — 받은 것이 없어 앞 값과 시각을 그대로 둠')
+        return man['live']
+    q = dict(old); q.update(got)
     jsave(qp, {'at': stamp, 'n': len(got), 'asked': len(syms), 'q': q})
     ch = {s: v for s, v in got.items() if old.get(s, [None])[0] != v[0]}
     if ch:

@@ -96,7 +96,7 @@ python3 core/brief/tools/brief_select.py check  D/slate.json                    
 - **축-semi 메모리 알림(12/9 O-hq-서버디램선행)**: 코드(`core/thesis/memory_srv.py`, feed-industry 18:25)가 서버 DDR5 RDIMM 현물의 문턱 넘음(4주 부호 바뀜·±10%·현물이 계약 아래로/다시 위로·전고점 −20% 첫 돌파)에 소화 카드(`thr: memory-cycle`, 등급 A, `by: code:memory_srv`) 한 장을 만든다 — desk는 이 카드를 반도체 핫이슈 후보로 받고, 기자는 '뷰 다시 보기' 신호로만 쓴다(단독 매매 신호·꺾임 단정 금지, 값은 방향만). 12/23까지는 그림자라 카드가 오지 않는다.
 
 **기자 규칙(지시문에 그대로)**
-1. 카드에 있는 사실은 다시 찾지 않는다. **확신(conf) 80 미만만** 원문·웹을 **항목당 3회, 판 전체 30회**까지 다시 본다. 볼 때마다 `D/research.jsonl`에 한 줄 `{"hot":N,"q":"…","url":"…","seat":"…","at":"HH:MM"}` — 판 전체 줄 수가 30이면 멈춘다(`wc -l`). 핫이슈 칸 `research`에 그 항목 횟수.
+1. 카드에 있는 사실은 다시 찾지 않는다. **확신(conf) 80 미만만** 원문·웹을 **항목당 3회**까지 다시 본다. 자리마다 몫이 있다: 축 12줄, 창문 12줄, 반론 5줄. 같은 자리에 기자가 둘 이상이면 편집 진행이 지시문에 기자마다의 몫을 나눠 적는다(축 셋이면 4줄씩). 기자는 제 줄만 세고 몫이 차면 멈춘다(함께 도는 기자의 줄 수는 볼 수 없어 12/25에 77줄이 됐다). 볼 때마다 `D/research.jsonl`에 한 줄 `{"hot":N,"q":"…","url":"…","seat":"…","at":"HH:MM"}`. 핫이슈 칸 `research`에 그 항목 횟수.
 2. 사실 칸(`fact` 3~4줄 배열, `numrow` 2~4칸)의 숫자는 **모두 토큰** `⟦series|measure|fmt⟧`(예 `⟦px:^SOX|d1|pct1⟧`·`⟦us10y|d1|bp⟧`·`⟦card:<event_id>#1⟧`). 직접 친 숫자(%·$·bp·억·조·배·쉼표 숫자·소수)는 잠금 실패. 날짜·호수·만기(10년물)·제품 이름(H100)은 괜찮다.
 3. `meaning`(이면의 의미)은 사실보다 길게, 세 축·실과 잇는 `link`, `wrong_if`(이 해석이 틀리려면), `src[{name,url,grade}]`, `conf`, `by`(자리), 근거 `cards`.
 4. 예측 한 줄 `pred`(계약 7절 모양 — `id` = `P-brief-<date>-<rank+10>`, `area:"brief-front"`(시험이면 `"rehearsal:brief-front"`), `check.series`는 풀에 있는 계열) → `python3 core/brief/tools/predict.py check D/hot-N.json --ed <date>`가 통과해야 한다(파일 안 `preds`가 아니어도 `pred` 한 줄을 배열로 감싸 검사해도 됨).
@@ -158,6 +158,7 @@ python3 core/brief/tools/numfill.py lint H
 > "일간지 다 나오면 아스트로 6.3한테 검토 한번만 받자.. 최종적으로~ 그거 반영해서 마무리" · "아스트라한테 받아야 하는건 윤문 같은게 아니라 로직, 판단, 기사를 해석하는 관점 같은거야.. 윤문은 gemini, 피클, 뮤즈 같은 애들 시켜"
 1. **07:57** 윤문 반영·`polish.py finish` 뒤 바로: 요청 한 장 `core/agents/tasks/req/<YYYYMMDD>-gpt-astra-brief.json` = `{"id","to":"gpt","model":"gpt-6.3-astra","rules":"review","want":"json","timeout_min":12,"title":"브리프 최종 검토 — 로직·판단·해석","prompt":<아래 질문 + hold/<날짜>의 front(총평 meaning·핫이슈 제목·본문·stance·fork)와 brief.json 판단 칸>}` → 커밋·푸시(서버 agent-tasks가 1~2분 안에 돌림). B가 `astra.py`를 만들면 그것으로 대신한다.
    - 질문: "윤문·문장·맞춤법·숫자는 보지 마라. 다음만 본다 — ① 근거에서 결론으로 건너뛴 곳 ② 총평·핫이슈 판단(stance·fork)이 근거와 맞나 ③ 같은 기사를 다르게 읽을 관점·반대 해석 ④ 시장이 이미 반영한 것을 새것처럼 쓴 곳 ⑤ 대장 업종·순위 판단 ⑥ 빠진 큰 흐름. JSON {issues:[{where:칸 id, kind:로직|판단|해석|빠진 관점, problem, alt:다른 해석·판단, why, severity:고침|권함}]} 최대 8개, 중요한 순."
+   - **07:50까지 아스트라 결과가 올 길이 없으면**(일감이 안 돌거나 한도·오류) 기다리지 않고 Opus 하위 일꾼 하나에 같은 질문으로 독립 검토를 맡긴다. 12/25에 2분 30초, 약 20만 토큰이 들었다. 이때 `second_opinion.py decide`는 부르지 않고, 받은 것과 버린 것을 판 메모에 한 줄로 적는다.
 2. **~08:10** 결과 `core/agents/tasks/out/<id>.gpt.json`. 지적마다 받음/버림을 정하고 버리면 까닭 한 줄(`second_opinion.py decide --id <id> --who gpt`). 받은 것은 판을 고친다 — 숫자는 아스트라 값이 아니라 풀(core/data/)과 대조해서만. 08:12 검사 '고칠 것'과 함께 → `polish.py finish` → **08:18 마감**.
 3. **08:10까지 결과가 없으면 기다리지 않고 잠근다.** 늦게 온 지적 중 총평 결론을 뒤집는 것만 5-2 낮 개정판(13:00 전 1번), 나머지는 다음 판 규칙으로.
 4. 한 번만 — 되돌려 보내기·재검토 요청 없음. 윤문(문장)은 5-1(윤문 기자 + 제미나이, 막히면 뮤즈 → 피클)이 맡고 아스트라에게 보내지 않는다.
