@@ -249,6 +249,17 @@ def m17(rows5):
     return out
 
 
+def next_out(week):
+    """그다음 주 값이 나오는 때 — 그 주 금요일 + 12일(수) 15:30 UTC(미 동부 10:30, 겨울). 여름은 한 시간 이르지만 늦게 보는 쪽이 안전."""
+    d = dt.date.fromisoformat(week) + dt.timedelta(days=12)
+    return dt.datetime(d.year, d.month, d.day, 15, 30, tzinfo=dt.timezone.utc)
+
+
+def current(series, at=None):
+    """여섯 계열이 모두 지금까지 나온 마지막 주를 갖고 있나."""
+    return all((series.get(s[0]) or {}).get('last_week') and (at or now_kst()) < next_out(series[s[0]]['last_week']) for s in SERIES)
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('--hub', default='.')
@@ -345,6 +356,9 @@ def main():
     w = (res.get('series') or {}).get('WCESTUS1', {}).get('last')
     if w:
         print(f"  원유 상업 재고 {w['week']}: 5년 평균 대비 {w['vs5_pct']}% · 전주 {w['wow']}")
+    if status['fail'] and current(res.get('series') or {}):   # 12/26: 받는 길은 막혔지만 새로 나온 주가 없음 — 되풀이 재시도·편지가 필요 없음
+        print('  이미 최신 주를 갖고 있음(다음 발표 ' + next_out(res['last_week']).astimezone(KST).strftime('%m-%d %H:%M') + ' KST) — 실패로 세지 않음')
+        sys.exit(0)
     sys.exit(0 if not status['fail'] and not status.get('partial') else 1)
 
 

@@ -22,9 +22,10 @@ for bad in ({}, {'2026-12-04': 1.0, '2026-12-11': 422481.0}, {'2026-11-27': 1.0}
 # 키 없는 자리·API 403 자리에서 공개 화면으로 끝까지 도는지
 HUB = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 src = json.load(open(os.path.join(HUB, 'core', 'series', 'us_eia.json'), encoding='utf-8'))
-src['series'] = {k: {**v, 'rows': [r for r in v['rows'] if r[0] <= '2026-12-11']} for k, v in src['series'].items()}
+src['series'] = {k: {**v, 'last_week': '2026-12-11', 'rows': [r for r in v['rows'] if r[0] <= '2026-12-11']} for k, v in src['series'].items()}
 vals = {k: v['rows'][-1][1] for k, v in src['series'].items()}
 E.time.sleep = lambda s: None
+_cur, E.current = E.current, (lambda *a, **k: False)   # 아래 시험은 받기 결과만 봄
 
 
 def run(env, get=None, leaf_fail=()):
@@ -82,4 +83,11 @@ with tempfile.TemporaryDirectory() as d:   # --add: 맞는 값은 붙이고, 지
             assert e.code == 1
     r = json.load(open(p, encoding='utf-8'))
     assert r['last_week'] == '2026-12-18' and list(r['status']['fail']) == ['WGTSTUS1'], r['status']
+E.current = _cur
+S = {s[0]: {'last_week': '2026-12-18'} for s in E.SERIES}
+at = lambda s: E.dt.datetime.fromisoformat(s)
+assert E.current(S, at('2026-12-26T11:27+09:00')) and E.current(S, at('2026-12-31T00:20+09:00'))
+assert not E.current(S, at('2026-12-31T06:05+09:00'))                       # 새 주가 나온 뒤에는 실패로 셈
+assert not E.current({**S, 'WPULEUS3': {'last_week': '2026-12-11'}}, at('2026-12-26T11:27+09:00'))
+assert not E.current({}, at('2026-12-26T11:27+09:00'))
 print('feed_eia 시험 통과')
