@@ -1,12 +1,7 @@
 {
  "about": "신호줄 감시(서버 signal-watch) 편지 상태 — core/signal/README.md",
- "updated": "2026-12-26T22:27:16+09:00",
+ "updated": "2026-12-27T00:51:31+09:00",
  "letters": {
-  "core/signal/a-takeover/inbox/20261225-2100-design-구구단-gugudan-주소로-바로-올리기.md": {
-   "app": "a-takeover",
-   "status": "no-route",
-   "at": "2026-12-25T20:58:46+09:00"
-  },
   "core/signal/hq/inbox/20261225-2110-b-결과.md": {
    "app": "hq",
    "status": "deferred",
@@ -528,6 +523,13 @@
    "app": "b",
    "status": "deferred",
    "at": "2026-12-26T22:27:16+09:00",
+   "not_before": "2026-12-28T20:00:00+09:00",
+   "note": "계정 B 쉼 창"
+  },
+  "core/b/inbox/20261227-0050-a-takeover-금융순환-남은빈곳.md": {
+   "app": "b",
+   "status": "deferred",
+   "at": "2026-12-27T00:51:31+09:00",
    "not_before": "2026-12-28T20:00:00+09:00",
    "note": "계정 B 쉼 창"
   }
