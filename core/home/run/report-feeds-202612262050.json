@@ -1,0 +1,7 @@
+{
+ "job": "report-feeds",
+ "why": "cron",
+ "slot": "20:50",
+ "changed": [],
+ "at": "2026-12-26T20:50:22+09:00"
+}
