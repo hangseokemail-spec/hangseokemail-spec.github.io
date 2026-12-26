@@ -1,6 +1,6 @@
 {
  "v": 1,
- "made": "2026-12-26T11:37+09:00",
+ "made": "2026-12-26T12:54+09:00",
  "_설명": "지수 편입·편출·정기 변경 발표(최근 4일) — core/data/index_watch.py(서버 index-watch). 브리프는 그 판 기준 36시간 안 발표를 핫이슈에 반드시 싣는다(RUN-front 맨 위 상자·checks.py index_check). tickers는 (Nasdaq: X)·(NYSE: X) 꼴만.",
  "items": [
   {
@@ -201,8 +201,8 @@
    "tier": "minor",
    "kind": "편입",
    "title": "SS&C Technologies Joins the S&P MidCap 400 Index",
-   "link": "https://news.google.com/rss/articles/CBMilAFBVV95cUxOV2RzNlRhNFBicnJZWkoxenVsSlNYb19PYnl0Y0xJakVldXE2ZlNHV1YwZ0xkakl3ZjB5dUtySHZaYVlOeWpCYWlqRTQ1SDRnN3UzRVR4UURUV0VUQXgwMU15b05FS2hfREd1ZVdnZUVZUTZkbXNXc3htSFFZVHg1VkY2VTRGSzNkbUR6cTY0c183MEkx?oc=5",
-   "src": "Yahoo Finance",
+   "link": "https://news.google.com/rss/articles/CBMinwFBVV95cUxNd29oOGNaampuWERna0haTEdKYUhiUy1xdjFJdUlSdjJMaEZpXzRyNTJXdkh0N1dMUUg1VDlwVFA0eFZnN3ltUWYzQm9sbHpwazlEbE9IMDNRbVpZa3BCZ2FXZTNjWFhhRFk1eWtoVFdWbllheldnX0J5LUdtTndWWVlTenFlRlFxSkdyMjRQUk4yN21XazJnU0xfVGVfVG8?oc=5",
+   "src": "StockTitan",
    "pub": "2026-12-22T23:00+09:00",
    "tickers": []
   },
@@ -1365,9 +1365,9 @@
   }
  ],
  "status": {
-  "at": "2026-12-26T11:37+09:00",
+  "at": "2026-12-26T12:54+09:00",
   "ok": true,
-  "raw": 241,
+  "raw": 242,
   "calls": {
    "google": 11,
    "PR Newswire": 1,
@@ -1375,14 +1375,14 @@
   },
   "src": {
    "gn:\"set to join S&P 500\"": 10,
-   "gn:\"S&P 500\" index changes": 30,
+   "gn:\"S&P 500\" index changes": 29,
    "gn:\"join the S&P 500\"": 6,
    "gn:\"Nasdaq-100\" annual reconstitution": 8,
    "gn:\"added to the Nasdaq-100\"": 23,
-   "gn:\"join the Nasdaq-100\"": 8,
+   "gn:\"join the Nasdaq-100\"": 9,
    "gn:\"Dow Jones Industrial Average\" change join replace": 1,
    "gn:Russell reconstitution": 6,
-   "gn:\"S&P MidCap 400\" \"S&P SmallCap 600\" join": 9,
+   "gn:\"S&P MidCap 400\" \"S&P SmallCap 600\" join": 10,
    "gn:\"S&P Dow Jones Indices\" site:prnewswire.com": 0,
    "gn:Nasdaq-100 site:globenewswire.com": 100,
    "PR Newswire": 20,
