@@ -712,6 +712,12 @@ def main(A=None):
     ledger = arg(A, '--ledger')
     pack, priv = build(sat, ledger, now)
     out = arg(A, '--out') or P('core', 'seokonomy', 'week', f'{sat.isoformat()}-pack.json')
+    try:   # 집필 자리가 받는 묶음에 되풀이된 실수와 고친 예를 저절로 붙인다(12/27 석스님)
+        sys.path.insert(0, P('core', 'polish'))
+        import plain
+        pack['writing'] = plain.guide()
+    except Exception as e:  # noqa: BLE001
+        print(f'글 기준 못 붙임: {type(e).__name__}')
     jsave(out, pack)
     if priv is not None:
         jsave(os.path.join(ledger, 'seokonomy', 'pack', f'{sat.isoformat()}.json'), {'sat': sat.isoformat(), 'made': pack['made'], **priv})

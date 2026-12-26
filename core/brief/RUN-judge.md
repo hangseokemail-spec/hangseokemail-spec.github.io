@@ -153,15 +153,16 @@ python3 core/brief/tools/checks.py H/front.json H/brief.json --mode pre --ed <da
 > - 기자·의장·바깥 AI의 의견을 '한쪽에서는, 다른 쪽에서는' 하고 늘어놓지 않는다. 반대 근거는 인정하고 답한다. 짜임은 현상 → 원인 → 평가 → 반대 근거와 답 → 내일 볼 것.
 > - 말투 때문에 근거에 없는 단정이나 새 판단을 넣지 않는다. 확신의 세기는 판단 칸(stance·확률)과 같게 둔다. 사고팔라는 말은 넣지 않는다.
 > - `cal_look`·`desk_reads`·`signals`처럼 사실을 전하는 칸은 기사체(2절)다.
-> - **되풀이된 실수(12/24 판)**: 주식 쪽 조건은 맞았고 금리 쪽은 어긋났다 → 주식 조건은 충족됐지만 금리 조건은 충족되지 않았다 · 어제 꼽은 시한은 바로잡는다 → 시한을 꼽았던 어제 설명은 바로잡는다 · ~ 여부가 고비다 → 관건이다 · 분명한 것은 ~라는 사실이다 → 하려는 말을 바로 쓴다 · (조건판) ~라는 해석을 고친다 → 판단을 바꾼다.
+> - **되풀이된 실수(12/24 판)**: 주식 쪽 조건은 맞았고 금리 쪽은 어긋났다 → 주식 조건은 충족됐지만 금리 조건은 충족되지 않았다 · 결정 기한도 어제 쓴 1/3이 아니라 1/1로 바로잡는다 → 결정 기한은 당초 알려진 1/3이 아니라 1/1이다 · ~ 여부가 고비다 → 관건이다 · 분명한 것은 ~라는 사실이다 → 하려는 말을 바로 쓴다 · (조건판) ~라는 해석을 고친다 → 판단을 바꾼다.
+> - **"이 판단은 바로잡는다"를 쓰지 않는다**(12/27 석스님 "이 판단은 바로 잡는다..이런 표현 너무 거슬리고"). '바로잡는다', '이 지면은', '어제 ○위 기사에서는 ~라고 봤는데 거둔다' 모두 막힌다(`core/polish/voice.py` — `finish`와 `lock.py --pre` 끝 코드 1). 판단이 바뀌었으면 바뀐 판단과 까닭만 기사 문장으로 쓴다. 쓰기 전에 `python3 core/polish/plain.py --guide`의 [되풀이된 실수]를 읽는다.
 > - 다 쓰면 편집장이 스스로 소리 내어 읽듯 한 번 다시 읽고 `python3 core/polish/plain.py --warn-only H/front.json H/brief.json`에 걸린 문장을 고친 뒤 윤문으로 넘긴다. 윤문 기자의 자리와 기간은 RUN-front 5-1절과 같다.
 
-**판이 먼저다**: 08:12가 되면 된 것만 넣고, 하나도 안 됐으면 원래 원고 그대로 낸다. 08:18 마지막 푸시와 08:20 잠금은 늦추지 않는다.
+**판이 먼저다**: 08:12가 되면 된 것만 넣고, 하나도 안 됐으면 편집장이 `voice.py`가 짚은 문장만 직접 고쳐 낸다. 08:18 마지막 푸시와 08:20 잠금은 늦추지 않는다.
 1. 편집장 칸(`summary`·`meaning.*`·`cal_look`·`desk_reads`)과 의장 칸(`regime`·`signals`·`noise`·`ifthen`의 if/then)이 다 쓰이면(늦어도 08:00) 둘을 **동시에** 시작한다.
-   - 제미나이: `python3 core/brief/tools/polish.py req --id <YYYYMMDD>-gem-polish-judge --src H/front.json H/brief.json --only summary,meaning,cal_look,desk_reads,regime,signals,noise,ifthen` → 커밋·푸시(시험 모드는 id 끝 `-rehearsal`). 핫이슈·반론은 RUN-front 5-1절에서 끝났으니 넣지 않는다.
+   - 제미나이·뮤즈·피클: 서버가 07:20에 원고를 열었으면 `polish_round.py show --stage judge --date <date>`로 07:55까지 온 답을 본다(RUN-front 5-1절). 원고가 안 열렸을 때만 `python3 core/brief/tools/polish.py req --id <YYYYMMDD>-gem-polish-judge --src H/front.json H/brief.json --only summary,meaning,cal_look,desk_reads,regime,signals,noise,ifthen` → 커밋·푸시(시험 모드는 id 끝 `-rehearsal`). 핫이슈·반론은 RUN-front 5-1절에서 끝났으니 넣지 않는다.
    - **윤문 기자**(judge 등급 새 자리 하나, 총평을 쓰지 않은 사람): 위 칸의 글, `core/polish/STYLE.md`, polish.py `GUIDE`만 읽고 다시 쓴다. 총평은 논지와 글쓴이의 목소리가 하나로 이어지는지를 먼저 본다. 순서는 `meaning.line`(첫 장 큰 제목)·`summary` → `meaning.keys` → `meaning.why` → `cal_look`·`fork`·`lead` → `regime`·`signals`·`ifthen` → `desk_reads`. 칸마다 바로 `D/polish-judge-decisions.json`에 덧붙인다. "자료는 12/21까지다" 같은 묵은 날짜 안내를 지운 칸에는 `"drop_date": true`를 붙인다(붙이지 않으면 막힌다).
 2. 제미나이 결과가 08:08 전에 오면(`polish.py wait --id … --until 08:08` → `show`) 아직 안 쓴 칸에 참고한다. 판정 기준은 RUN-front 5-1절 2와 같다.
-3. 08:10 의장이 뜻이 달라진 칸이 없는지, 지난 판의 정정·철회가 첫 화면(제목 또는 `meaning.keys`)에 남아 있는지 훑고(총평은 원문 길이의 90% 아래로 줄면 `reject` — 석스님 12/12 총평 길이 유지) `polish.py apply` → `predict.py check`·`numfill.py lint`·`checks.py --mode pre`를 다시 돌려 fail 0을 확인하고 08:18 전 푸시. 실패하면 그 칸만 원문으로.
+3. 08:10 의장이 뜻이 달라진 칸이 없는지, 지난 판과 달라진 판단이 첫 화면(제목 또는 `meaning.keys`)에 바뀐 내용으로 들어 있는지 훑고(총평은 원문 길이의 90% 아래로 줄면 `reject` — 석스님 12/12 총평 길이 유지) `polish.py apply` → `predict.py check`·`numfill.py lint`·`checks.py --mode pre`를 다시 돌려 fail 0을 확인하고 08:18 전 푸시. 실패하면 그 칸만 원문으로.
 4. 윤문 기자가 실패하면 제미나이 제안을 판정해 넣고, 둘 다 없으면 `meaning.line`·`summary`만 GUIDE 기준으로 직접 다듬어 `self`로 기록한다.
 5. 기록 `core/brief/polish/<id>.json` 커밋. 석코노미(토)도 같은 길을 쓴다(id `<날짜>-gem-polish-weekly`).
 

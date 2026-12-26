@@ -1906,6 +1906,7 @@
    "late_ok_min": 240,
    "cmd": [
     "python3 core/polish/learn.py harvest",
+    "python3 core/polish/learn.py book",
     "python3 core/polish/learn.py test",
     "python3 core/polish/learn.py status"
    ],
@@ -1913,12 +1914,75 @@
     "paths": [
      "core/polish/corpus",
      "core/polish/plain_auto.json",
+     "core/polish/BOOK.md",
+     "core/polish/book.json",
      "core/polish/status.json"
     ],
     "message": "어색한 표현 목록·걸린 수 {kst_date} {kst_hm}(서버)",
     "always": true
    },
    "note": "그날 고친 문장을 목록에 더하고 어색한 표현이 얼마나 남았는지 잰다(core/polish/README.md). 글이나 화면은 바꾸지 않음. 손 실행 core/runner/kick/polish-daily.txt"
+  },
+  {
+   "name": "polish-open",
+   "lane": "quick",
+   "priority": 9,
+   "nice": 10,
+   "repo": "hangseokemail-spec.github.io",
+   "where": "server",
+   "where_why": "키 없음·표준 라이브러리 — 제미나이는 일감 통로(구독)로만",
+   "mem_mb": 60,
+   "mem_src": "추정(판 JSON 하나)",
+   "timeout_min": 4,
+   "cron": [
+    "45 6 * * 2-6",
+    "20 7 * * 2-6",
+    "42 8 * * 2-6",
+    "20 11 * * 6"
+   ],
+   "late_ok_min": 40,
+   "cmd": [
+    "python3 core/brief/tools/polish_round.py auto"
+   ],
+   "commit": {
+    "paths": [
+     "core/polish/read",
+     "core/brief/polish/round",
+     "core/agents/tasks/req"
+    ],
+    "message": "윤문 원고 열기 {kst_date} {kst_hm}(서버)",
+    "theirs": true
+   },
+   "note": "12/27 석스님 \"이거 제미나이도 의뢰해.. 시간안에 안오면 일단 빼고 올리고 나중에 업데이트해..\" — 06:45 핫이슈, 07:20 총평, 08:42 나간 화면, 토 11:20 석코노미 원고를 core/polish/read/에 열고 제미나이 일감을 만든다. 뮤즈·피클은 각자 예약으로 같은 자리를 읽는다. 대기판이 없으면 아무것도 안 함. 손 실행 core/runner/kick/polish-open.txt"
+  },
+  {
+   "name": "polish-fetch",
+   "lane": "quick",
+   "priority": 8,
+   "nice": 10,
+   "repo": "hangseokemail-spec.github.io",
+   "where": "server",
+   "where_why": "rclone 원격 seoks-drive:(gemchat과 같은 설정)",
+   "mem_mb": 60,
+   "mem_src": "gemchat-pull과 같음",
+   "timeout_min": 6,
+   "cron": [
+    "5-55/10 7 * * 2-6",
+    "5-55/20 8-9 * * 2-6",
+    "10 12-22/2 * * 6"
+   ],
+   "late_ok_min": 15,
+   "cmd": [
+    "python3 core/brief/tools/polish_round.py fetch"
+   ],
+   "commit": {
+    "paths": [
+     "core/brief/polish/round"
+    ],
+    "message": "윤문 답 받기 {kst_date} {kst_hm}(서버)",
+    "theirs": true
+   },
+   "note": "뮤즈·피클이 드라이브 AI/Seoks App/윤문 답에 둔 [윤문답] 문서를 core/brief/polish/round/에 넣는다. 폴더 하나만 봄(드라이브 한도). 손 실행 core/runner/kick/polish-fetch.txt"
   },
   {
    "name": "evo-wealth",
