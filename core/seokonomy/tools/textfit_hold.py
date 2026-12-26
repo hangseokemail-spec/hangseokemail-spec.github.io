@@ -42,8 +42,37 @@ def audit(t):
                        cwd=ROOT, capture_output=True, text=True, timeout=600)
     m = re.search(r'합계 들쭉 (\d+)상자', r.stdout)
     boxes = [int(x) for x in re.findall(r'여러 줄 상자 (\d+)', r.stdout)]
-    ok = m and boxes and min(boxes) > 0   # 빈 화면을 재고 0이라 하지 않게
-    return (int(m.group(1)) if ok else None), [x for x in (r.stdout + '\n' + r.stderr).splitlines() if x.strip()][-40:]
+    return (int(m.group(1)) if m else None), sum(boxes), [x for x in (r.stdout + '\n' + r.stderr).splitlines() if x.strip()][-40:]
+
+
+def look(t, sat):
+    """새 화면이 정말 떴나 — 주소·글자 수·스크립트 오류를 보고 첫 화면을 한 장씩 찍는다(check/shot-<토>-*.jpg)."""
+    import functools
+    import http.server
+    import threading
+    from playwright.sync_api import sync_playwright
+
+    class Q(http.server.SimpleHTTPRequestHandler):
+        def log_message(self, *a):
+            pass
+    srv = http.server.ThreadingHTTPServer(('127.0.0.1', 0), functools.partial(Q, directory=t))
+    threading.Thread(target=srv.serve_forever, daemon=True).start()
+    out = []
+    with sync_playwright() as pw:
+        b = pw.chromium.launch()
+        for name, w, h in (('가로', 1376, 1032), ('폰', 390, 844)):
+            pg = b.new_page(viewport={'width': w, 'height': h})
+            err = []
+            pg.on('pageerror', lambda e: err.append(str(e)[:200]))
+            pg.goto(f'http://127.0.0.1:{srv.server_port}/seokonomy/', wait_until='load')
+            pg.wait_for_timeout(5000)
+            txt = pg.evaluate('document.body.innerText')
+            pg.screenshot(path=os.path.join(ROOT, 'core/seokonomy/check', f'shot-{sat}-{"wide" if w > 700 else "phone"}.jpg'), type='jpeg', quality=60)
+            out.append({'화면': name, '주소': pg.url.split('/', 3)[-1], '글자': len(txt), '오류': err[:5], '첫 글': txt[:160]})
+            pg.close()
+        b.close()
+    srv.shutdown()
+    return out
 
 
 def main(a):
@@ -63,15 +92,20 @@ def main(a):
     ix['issues'] = [{'issue': 0, 'date': sat, 'headline': '', 'summary': '', 'v': 3}] + [x for x in ix['issues'] if x.get('date') != sat]
     with open(p, 'w', encoding='utf-8') as f:
         json.dump(ix, f, ensure_ascii=False)
-    old, l1 = audit(t)
+    old, b1, l1 = audit(t)
+    if not b1:   # 빈 화면을 재고 0이라 하지 않게
+        old = None
     sys.path.insert(0, HERE)
     import n3
     said = n3.put(t, sat, doc)
-    new, l2 = audit(t)
+    new, b2, l2 = audit(t)
+    seen = look(t, sat)
+    if not b2 and not all('/new' in x['주소'] and x['글자'] > 300 and not x['오류'] for x in seen):   # 새 화면은 여러 줄 상자가 없을 수 있어 글이 떴는지로 가른다
+        new = None
     fit = None if old is None or new is None else old + new
     kst = dt.datetime.now(dt.timezone(dt.timedelta(hours=9))).isoformat(timespec='seconds')
     with open(os.path.join(ROOT, 'core/seokonomy/check', f'textfit-{sat}.json'), 'w', encoding='utf-8') as f:
-        json.dump({'sat': sat, 'at': kst, 'text_sha': text_sha(doc), 'textfit': fit, 'old': old, 'new': new, 'n3': str(said), 'lines_old': l1, 'lines_new': l2}, f, ensure_ascii=False, indent=1)
+        json.dump({'sat': sat, 'at': kst, 'text_sha': text_sha(doc), 'textfit': fit, 'old': old, 'new': new, 'n3': str(said), 'seen': seen, 'lines_old': l1, 'lines_new': l2}, f, ensure_ascii=False, indent=1)
         f.write('\n')
     print('글자 맞춤', sat, '들쭉', fit, f'(v3 {old} · 새 화면 {new})')
     return 0 if fit == 0 else 1
