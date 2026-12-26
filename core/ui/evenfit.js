@@ -3,7 +3,7 @@
    하는 일: ① 낱말과 조사, 숫자와 단위를 가르지 않는 자리에서만 줄을 바꾼다 ② 문단 전체를 보고 줄마다 남는 폭이 가장 고른 줄바꿈 자리를 셈으로 고른다(줄 수는 늘지 않는다. 좁은 칸의 긴 글만 한 줄까지)
      ③ 남는 폭을 글자 사이(글자 폭의 6%까지, 좁은 칸은 8%, 한 줄이 유난히 짧을 때만 9%)와 낱말 사이에 나눠 넣는다 ④ 실제로 그려진 줄을 재서 끝을 마저 맞춘다.
    브라우저의 양쪽 정렬을 쓰지 않으므로 사파리와 크롬이 같은 모양이다. 한 줄에 글자가 18개보다 적게 드는 좁은 칸은 벌리면 구멍이 나서 왼쪽 정렬로 둔다.
-   여섯 줄까지의 짧은 글이 좁은 칸(글자 26개 안)에서 낱말 사이가 0.32글자(글자 22개 안의 칸은 0.22글자) 넘게 벌어지면, 같은 목록의 글을 모두 왼쪽 정렬로 돌리고 줄 길이만 고르게 나눈다(fit(el, true), textfit.js가 부름).
+   여섯 줄까지의 짧은 글이 좁은 칸(글자 26개 안)에서 낱말 사이가 0.32글자(글자 22개 안의 칸은 0.22글자, 넓은 칸은 0.55글자) 넘게 벌어지면, 같은 목록의 글을 모두 왼쪽 정렬로 돌리고 줄 길이만 고르게 나눈다(fit(el, true), textfit.js가 부름).
    쓰기: 이 파일을 textfit.js 앞에 걸고 textfit.js 태그에 data-engine="even"을 붙인다. 고를 글, 다시 하는 때, 빼는 자리(data-textfit="off")는 textfit.js가 하던 그대로다.
    시험 node core/ui/test_evenfit.mjs */
 (() => {
@@ -63,10 +63,10 @@
         css(bx, 'letter-spacing', (LS.get(P) + q.tr * fs).toFixed(3) + 'px'); css(bx, 'word-spacing', (q.gp * fs).toFixed(3) + 'px'); P.insertBefore(bx, mid); bx.append(mid); rec.box.push(bx); (ln[k] = ln[k] || []).push(bx); if (j === i0) first = bx; }
       if (k) { const [nd, at] = S[i0], br = document.createElement('br'); br.className = 'ef-br'; const ref = first || (at > 0 ? nd.splitText(at) : nd); ref.parentNode.insertBefore(br, ref); rec.br.push(br); } }
     // 셈과 실제의 차이(브라우저의 반올림, 꾸밈 경계)를 재서 낱말 사이로 마저 맞춘다
-    for (let pass = 0; pass < 2; pass++) { const fix = [];
-      for (let k = 0; k < cut.length - 1; k++) { const g = cut[k][1] - cut[k][0] - 1; if (!ln[k] || !g) continue; let l = 1e9, r = -1e9; for (const x of [...ln[k], ...(at0[k] || [])]) for (const z of x.getClientRects()) if (z.width) { l = Math.min(l, z.left); r = Math.max(r, z.right); }
-        const d = W - (r - l) + Math.max(0, lay(...cut[k]).tr * fs); if (Math.abs(d) > .4 && Math.abs(d) < fs * 2) fix.push([ln[k], d / g, lay(...cut[k]).tr]); }   // 끝 글자 뒤에 붙는 자간은 줄 밖으로 친다
-      for (const [B, d, tr] of fix) for (const bx of B) css(bx, 'word-spacing', Math.max(n(bx.style.wordSpacing) + d, Math.min(0, .2 * fs - sp - tr * fs)).toFixed(3) + 'px'); if (!fix.length) break; }
+    for (let pass = 0; pass < 3; pass++) { const fix = [];
+      for (let k = 0; k < cut.length - 1; k++) { if (!ln[k]) continue; const g = (ln[k].map(x => x.textContent).join('').match(/[ \t\n]/g) || []).length;   /* '7월 10일'처럼 떼지 않는 빈칸까지 센다. 안 세면 두 배로 벌어지거나 덜 찬다 */  let l = 1e9, r = -1e9; for (const x of [...ln[k], ...(at0[k] || [])]) for (const z of x.getClientRects()) if (z.width) { l = Math.min(l, z.left); r = Math.max(r, z.right); }
+        const d = W - (r - l) + Math.max(0, lay(...cut[k]).tr * fs); if (Math.abs(d) > .4 && Math.abs(d) < fs * 2) fix.push([ln[k], g ? d / g : d, lay(...cut[k]).tr, g, pc[cut[k][1]] - pc[cut[k][0]] + g]); }   // 끝 글자 뒤에 붙는 자간은 줄 밖으로 친다
+      for (const [B, d, tr, g, ch] of fix) for (const bx of B) { if (!g) { css(bx, 'letter-spacing', Math.min(.1 * fs, n(bx.style.letterSpacing) + d / Math.max(1, ch - 1)).toFixed(3) + 'px'); continue; } const w = n(bx.style.wordSpacing) + d, lo = Math.min(0, .2 * fs - sp - tr * fs); css(bx, 'word-spacing', Math.max(w, lo).toFixed(3) + 'px'); if (w < lo) css(bx, 'letter-spacing', (n(bx.style.letterSpacing) - (lo - w) * g / ch).toFixed(3) + 'px'); } /* 빈칸이 글자의 0.2배보다 좁아질 몫은 글자 사이로 */ if (!fix.length) break; }
     rec.w = Math.round(el.clientWidth); rec.fs = fs; el.dataset.ef = L + '/' + L0 + (left ? 'L' : ''); return {L, gp: rec.gp, em: W / fs};
   }
   window.EvenFit = {fit(el, left) { try { return fit(el, left); } catch (e) { undo(el); console.warn('고른 줄 맞춤', e); } }, undo};
