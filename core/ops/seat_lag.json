@@ -1,51 +1,39 @@
 {
- "at": "2026-12-26T14:30+09:00",
+ "at": "2026-12-26T14:35+09:00",
  "state": "고장",
  "warn_min": 30,
  "alarm_min": 45,
- "waiting": 13,
+ "waiting": 9,
  "late": [
   {
    "job": "peer-model-watch",
    "why": "cron",
    "since": "2026-12-26T09:27+09:00",
-   "min": 303
-  },
-  {
-   "job": "wealth-ports-weekly",
-   "why": "cron",
-   "since": "2026-12-26T09:29+09:00",
-   "min": 301
-  },
-  {
-   "job": "drive-inbox",
-   "why": "cron",
-   "since": "2026-12-26T09:29+09:00",
-   "min": 301
+   "min": 308
   },
   {
    "job": "ui-probe-market",
    "why": "cron",
    "since": "2026-12-26T09:28+09:00",
-   "min": 301
+   "min": 307
   },
   {
    "job": "kr-stocks-daily",
    "why": "queue",
    "since": "2026-12-26T10:28+09:00",
-   "min": 241
+   "min": 247
   },
   {
    "job": "radar-code-cards",
    "why": "cron",
    "since": "2026-12-26T13:36+09:00",
-   "min": 53
+   "min": 59
   },
   {
-   "job": "digest-sync",
-   "why": "watch",
-   "since": "2026-12-26T13:40+09:00",
-   "min": 50
+   "job": "etf-us-changes",
+   "why": "after",
+   "since": "2026-12-26T14:03+09:00",
+   "min": 31
   }
  ],
  "letter_at": "2026-12-26T14:02+09:00"
