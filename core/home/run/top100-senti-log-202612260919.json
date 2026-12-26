@@ -1,0 +1,9 @@
+{
+ "job": "top100-senti-log",
+ "why": "after",
+ "slot": "",
+ "changed": [
+  "brief-release"
+ ],
+ "at": "2026-12-26T09:19:56+09:00"
+}
