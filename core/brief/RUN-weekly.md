@@ -35,7 +35,7 @@ python3 core/tools/claim.py take seokonomy-make-<토> --by "<예약 이름>" --t
 
 > **12/26호 재료(듀엣 지시서 12/24, 전략실 반영 12/25)**: 「주간정리_20261224」(드라이브 문서 id `1NT2w8FcN6lsM6vx6cdeL0BHcIU5tU-SIvT3QOhk2leU`) **⑥절 문단 A~F**를 재료로 쓴다(1차 ④·2차 ⑥ 모두). 재배포 금지 자료라 문단을 통째로 옮기지 않고 논리·숫자를 우리 말로, 출처는 회사·날짜만. 수출통제 법안(S. 6088) 서명 여부는 12/22 기준이라 쓰기 전에 최신 소식을 한 번 확인한다.
 
-**숫자 토큰(12/20 07:51 석스님 "이미 있는거에서 가져와야지")**: `nums` 칸마다 `tok`을 단다 — 매크로·시세는 풀 계열(`spx|d5|pct1`·`fred:…`), 실적 숫자는 실적 레이더 `radar:<티커>|<칸>|fmt`(칸 revenue·rev_yoy·rev_yoy_prev·gm·op_margin·eps·d1·d5·d1_excess, 수준 값은 num1. 최근 30일에 없는 회사는 가장 새 콜에서 찾고 출처에 발표일이 붙는다 — '지난 분기'가 붙었으면 글에도 그렇게 적는다), 리포트·소화 카드는 `card:<id>|nN`. 잠금 때 `weekly.py` fill_toks가 numfill로 값을 채운다(사람이 적은 v·d는 덮음). **원고를 쓰기 전에** 그 주에 쓸 회사 보도자료·공시·설명회·운용사 전망 숫자를 먼저 `core/data/facts.py add`로 공동 풀에 넣고 `fact:<id>|num0`으로 부른다(원문 한 줄에 그 숫자가 없으면 안 들어감, 형식은 그 파일 머리말. 한 번 넣으면 레이더·브리프도 씀, 넣은 파일은 원고와 함께 커밋). 계산값은 넣지 않고 '석코노미 계산' 그대로. 매크로·시세인데 풀에 없으면 수집 일감으로(전략실 `core/signal/hq/inbox/`). `tok` 없는 칸은 관문 gate_v3 ③숫자가 '손 숫자'로 세고 `core/seokonomy/token_rule.json` strict_from 판부터 막는다.
+**숫자 토큰(12/20 07:51 석스님 "이미 있는거에서 가져와야지")**: `nums` 칸마다 `tok`을 단다 — 매크로·시세는 풀 계열(`spx|d5|pct1`·`fred:…`), 실적 숫자는 실적 레이더 `radar:<티커>|<칸>|fmt`(칸 revenue·rev_yoy·rev_yoy_prev·gm·op_margin·eps·d1·d5·d1_excess, 수준 값은 num1. 최근 30일에 없는 회사는 가장 새 콜에서 찾고 출처에 발표일이 붙는다 — '지난 분기'가 붙었으면 글에도 그렇게 적는다), 리포트·소화 카드는 `card:<id>|nN`. 잠금 때 `weekly.py` fill_toks가 numfill로 값을 채운다(사람이 적은 v·d는 덮음). **원고를 쓰기 전에** 그 주에 쓸 회사 보도자료·공시·설명회·운용사 전망 숫자를 먼저 `core/data/facts.py add`로 공동 풀에 넣고 `fact:<id>|num0`으로 부른다(원문 한 줄에 그 숫자가 없으면 안 들어감, 형식은 그 파일 머리말. 한 번 넣으면 레이더·브리프도 씀, 넣은 파일은 원고와 함께 커밋). **계산값에도 `tok`을 단다**(12/26 석스님 "예외는 없어"): 계산 줄을 `core/seokonomy/num/<토>.spec.json`에 적고 `python3 core/seokonomy/tools/numcalc.py run <토>`로 값을 만든 뒤 `json:core/seokonomy/num/<토>.json#items.<칸>.value|last|num1`로 부른다(함수와 틀은 그 파일 머리말, 예는 `num/2026-12-26.*`). 단위와 + 부호는 문장에 적는다(`+{{nx_n5}}%`). 이을 자료가 없는 숫자는 쓰지 않거나 같은 뜻의 자동 숫자로 바꾼다. `tok` 없는 칸이 하나라도 있으면 일요일 공개가 멈춘다. 매크로·시세인데 풀에 없으면 수집 일감으로(전략실 `core/signal/hq/inbox/`). `tok` 없는 칸은 관문 gate_v3 ③숫자가 '손 숫자'로 세고 `core/seokonomy/token_rule.json` strict_from 판부터 막는다.
 
 원문은 깊이석만 확인한다(실적 설명회 녹취·분기 보고서·공시, 3~5회). 원장·유료·글로벌 리서치는 숫자와 우리 말 요지만, 출처는 회사·날짜만.
 
@@ -45,13 +45,14 @@ python3 core/tools/claim.py take seokonomy-make-<토> --by "<예약 이름>" --t
 2. **고르기 08:35~09:05**(편집장 — `prompts/editor.md` ①) → `core/seokonomy/week/<토>-pick.json`. 쉼이면 여기서 끝(`rest_line`).
 3. **쓰기 09:05~10:30**(두 하위 자리 동시): 편집장 `prompts/editor.md` ② → `week/<토>-editor.json` · 깊이석 `prompts/writer.md` ① → `week/<토>-writer.json`.
 4. **맞검수 10:30~10:45**: `week/<토>-grade-editor.json`·`-grade-writer.json`.
-5. **마무리 1차 10:45~11:00**(`prompts/chief.md` ①) → `W/seokonomy.json` + `week/<토>-chief.json`. 엮은 뒤 특집 붙이기 `python3 core/seokonomy/tools/ask_merge.py W/seokonomy.json --sat <토>`(끝 코드 1이면 특집 없는 주) → 공부 초고 붙이기 `python3 core/seokonomy/tools/study_merge.py W/seokonomy.json --sat <토>`(끝 코드 1이면 공부 없이, 드라이브 초고면 `--draft <경로>`), 그리고 5절 검사 차례 1~4·6·7.
+5. **마무리 1차 10:45~11:00**(`prompts/chief.md` ①) → `W/seokonomy.json` + `week/<토>-chief.json`. 엮은 뒤 특집 붙이기 `python3 core/seokonomy/tools/ask_merge.py W/seokonomy.json --sat <토>`(끝 코드 1이면 특집 없는 주) → 공부 초고 붙이기 `python3 core/seokonomy/tools/study_merge.py W/seokonomy.json --sat <토>`(끝 코드 1이면 공부 없이, 드라이브 초고면 `--draft <경로>`), 그리고 5절 검사 차례 1~4·6~8.
 6. **페이블 채점**:
    ```
    python3 core/seokonomy/tools/judge_v3.py prompt W/seokonomy.json --sat <토>      # → check/judge-fable-<토>.prompt.md
    ```
    지시문을 하위 에이전트(model fable)에 그대로 넘기고 답 JSON을 `core/seokonomy/check/judge-fable-<토>.json`에 둔다. 80점 아래면 items로 한 번 고치고 다시 채점.
 7. **윤문·반론 요청**: 원고를 드라이브 `AI/연합 모임/석코노미<토>`에 「석코노미<토>_원고」(탭별 `[탭id-번호 종류]` 머리표)로 올리고, 연합 모임 장부 대화 탭에 뮤즈(고칠 곳만 '머리표/원문/고친 문장/까닭' 표)·Dot(가장 약한 고리 셋, 반대 숫자·출처) 지시 한 줄씩 + 초인종 `[지휘:muse] 석코노미<토>윤문`·`[지휘:dot] 석코노미<토>반론`. 마감 토 22:00. 도구가 없으면 듀엣 편지함 `core/signal/duet/inbox/`에 같은 일감.
+7-1. **공개 연습**(12/26부터): 5절 8·9번. 토요일 낮에 '연습 통과'까지 나와야 1차가 끝난다. 막히면 그 자리에서 고치고, 못 고치면 11:30 전에 까닭과 대안을 편지로 알린다.
 8. **11:00 1차 푸시**(커밋 신원 hangseokemail-spec, `git pull --rebase` 먼저) — 같은 커밋에 1차 통과 기록 `W/passed1.json` = `{"sha256": "<sha256sum seokonomy.json>", "at": "<KST>", "by": "B ④"}`. 서버 `seokonomy-judge`가 11:05에 이 대기판으로 안티그래비티 채점을 묻는다.
 8-1. **다른 앱이 본 것 읽기**(12/26부터, `core/share/README.md`): 사실(실적·매크로 발표·지수 종가)은 쓰기 전에도 `python3 core/share/facts.py tell <티커들> --as seokonomy`로 꼭 한 번 본다(받은 기록 `core/share/seen/told/`도 커밋). 의견은 1차를 푸시한 **뒤에** `python3 core/share/board.py read seokonomy --of W/seokonomy.json`. 고르기와 결론은 이것 때문에 바꾸지 않는다. 틀린 사실을 찾았을 때만 원자료를 확인하고 `answer`로 남긴 뒤 2차가 고치게 결과 편지에 적는다. `core/share/seen/`·`core/share/answers/` 푸시.
 9. 끝: `python3 core/tools/claim.py release seokonomy-make-<토> --by "<예약 이름>"` → 8절 기록(작업 이름 `주간-1차`) → 결과 편지(`core/signal/hq/inbox/`)에 '1차 몇 시 푸시 · 페이블 점수 · 뮤즈·Dot 요청함' 한 줄.
@@ -68,7 +69,7 @@ python3 core/tools/claim.py take seokonomy-final-<토> --by "<예약 이름>" --
 3-0. **12/26호만**: 1절의 「주간정리_20261224」 ⑥절 문단 A~F가 대기판에 담겼는지 대조하고, 빠진 논리는 고치는 범위에서 우리 말로 채운다(안 쓴 문단은 결과 편지에 이유 한 줄).
 3-1. **어닝콜 숫자 변경 확인**(12/20 석스님 결정 C): `core/seokonomy/check/earn-<토>.json`(서버 일 04:50 seokonomy-earn-drift)이 `drift`면, `in_article: true`인 회사만 기사 속 그 회사 숫자·문장을 `now` 값으로 맞춘다(새 내용을 보태지 않음 — 숫자만). 파일이 없거나 `ok`면 건너뜀.
 4. **장부 넣기**(관문 통과 뒤): `principles.json`·`map.json`·`questions.jsonl`(`chief.json` `ledger_updates.applied: true`).
-5. 5절 검사 차례 전부 → **06:30까지 마지막 푸시** — 같은 커밋에 통과본 지문 `W/passed.json` = `{"sha256", "at", "by": "A ⑥"}`. 06:30이 넘으면 고친 데까지 푸시하고 끝(06:40 뒤에는 푸시하지 않는다). 06:30 뒤 늦은 수정은 대기판을 덮지 말고 `W/late.json`(후보)로만.
+5. 5절 검사 차례 전부(9번 공개 연습 '통과'까지) → **06:30까지 마지막 푸시** — 같은 커밋에 통과본 지문 `W/passed.json` = `{"sha256", "at", "by": "A ⑥"}`. 06:30이 넘으면 고친 데까지 푸시하고 끝(06:40 뒤에는 푸시하지 않는다). 06:30 뒤 늦은 수정은 대기판을 덮지 말고 `W/late.json`(후보)로만.
 5-1. **전략실에 공개 보고(12/20 08:09 석스님 "공개전에 전략실에 보고 필수.. 전략실 허락 없이 올리는건 안됨")**: 마지막 푸시 바로 뒤 `python3 core/tools/publish.py ask seokonomy --push` — 잠그고, 잠근 판을 화면에 띄워 글자 맞춤(들쭉)을 재고, `core/publish/req/seokonomy-<토>.json`에 보고한다. 1~2분 안에 전략실 승인기가 관문을 다시 돌리고 읽은 뒤 `core/publish/ok/`에 허락·보류를 쓴다. 관문 셋(잠금 관문·숫자 대조·들쭉 0) 가운데 하나라도 걸리면 보류다 — 까닭은 ok 파일의 note. 고친 뒤에는 `locked/<토>.json`을 지우고 다시 ask(지문이 바뀌면 앞 허락은 안 통한다). **ok·stop·down 파일은 쓰지도 지우지도 않는다(전략실만).**
 6. 결과 편지에 '몇 시 끝 · 채점 두 자리 점수 · 반론 고리별 판정 · 윤문 받음/버림' 한 줄. 8절 기록(작업 이름 `주간-2차`). 2차 claim은 풀지 않는다(만료까지 둔다).
 
@@ -92,8 +93,11 @@ python3 core/seokonomy/tools/test_v3.py                                         
 node core/seokonomy/tools/refs_lock.mjs W/seokonomy.json                     # 5 원문 주소 잠금
 python3 core/seokonomy/tools/screen_v3.py --root <사본> --issue <토>                        # 6 화면 걸림 0
 python3 core/brief/tools/lock.py --pre --weekly                                              # 7 잠금 전 검사 0
+python3 core/seokonomy/tools/numcalc.py check <토>                                           # 8 계산값 다시 계산, 다름 0
+python3 core/seokonomy/tools/rehearse.py <토>                                                # 9 공개 연습, 마지막 줄 '연습 통과'
 ```
 - 1: 해외 리서치 목록은 제작 대화가 드라이브 '글로벌' 폴더를 읽어 `[{broker,date,title,url}]`로 `/tmp/global-refs.json`에만 쓴다. '못 찾음·후보 여럿' 줄만 사람이 본다.
+- 9: 9 앞에 글자 맞춤을 잰다. `core/heavy/req/<YYYYMMDD-HHMM>-seokonomy-textfit.json`에 `{"name":"seokonomy_textfit","args":"--sat <토>","home_failed":"깃허브에서만 돌림"}`를 푸시하면 5~8분 뒤 `core/seokonomy/check/textfit-<토>.json`이 온다. 0이 아니면 문장을 고치고 다시 잰다. **글이나 숫자를 한 글자라도 고치면 글자 맞춤부터 9까지 다시 한다.** '연습 통과'가 나오기 전에는 1차도 2차도 끝난 것이 아니다(12/26 석스님 "앞으론 이런 일 없게 미리미리 잘하자").
 - 5: 공개 열쇠로 잠근다(비밀번호 필요 없음). 안 해도 서버 seokonomy-refs가 일 06:44에 대기판에 꼬리표 → 번호 → 잠금을 한다.
 - 6: `screen_v3.py`는 공개 폴더의 호를 연다. 대기판은 임시 사본에서 연다:
   ```
