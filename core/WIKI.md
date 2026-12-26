@@ -218,6 +218,7 @@
 4. 자료 가중: 긴 리포트 A 1.5 > 리포트·추천 B 1.2 · 이웃 블로그 6곳 1.2 > 기사 C 1.0 > SNS D 0.5, 화자 명부 `core/voices/speakers.json`(`core/reports/WEIGHTS.md`).
 5. 성과 판정: 3·6개월 = 분석 보고, 1년 예비, 3년 본 판정.
 6. **넣고 빼기 순환(팩터 순환)** — 원본 `core/factors/README.md`: 같은 잣대로 시험 → Δ>1σ면 편입, 0.4~1σ는 대기열에서 둘씩 합쳐 재시험(축마다 월 최대 2개) → 매일 뺀 판 그림자 → 6주 연속 0.05 넘게 나쁘면 자동으로 뺌·매달 첫 일요일 후진 제거. 검증실 월간(첫 회 2027-01-03)·풍향계 일요일 점검이 돌림.
+7. **금융 로직의 차례(12/25 13:13 석스님)**: 매크로 뷰(방향 축) → 회사 고르기 → 비중 → 계좌. 실적과 어닝콜은 고르는 출발점이 아니라 뷰가 아직 맞는지 보는 점검 자료다. 금융 앱을 기획하기 전에 노선도(`/map/`)의 '매크로 뷰' 탭부터 본다. 뷰는 매주 일요일에 점검하며, 첫 판은 12/27 10:00이다. 내용은 비공개 장부에만 둔다. 원본 `core/map/README.md`.
 
 ## 8. 자료 — 어디서 받나
 - **자료 지도**: 풀에 무엇이 어디에·읽는 법·쓰는 앱·신선도는 `core/data/CATALOG.md`(코드용 `catalog.json`, 서버 `catalog` 06:50·18:50). 새 기능·새 앱은 먼저 이것을 보고 있는 자료는 풀에서 읽는다. 없는 자료는 전략실에 원천 요청(`core/signal/hq/inbox/`). 새 원천 붙이는 순서는 `core/data/README.md` 맨 위 체크리스트.
@@ -230,6 +231,7 @@
 - **굳는 시각표**: 주식 16:00·VIX 16:15·금리 지수 15:00·선물/달러인덱스 17:00 ET, 한국 15:30 — `core/data/settle.py`, 규칙 `SETTLE.md`. 굳기 전 값은 종가로 저장 금지, 마지막 회차는 굳는 시각 뒤(`jobs.json` `settle.reads`), 점검 `core/tools/settle_check.py`(prices-doctor 09:05).
 - 그 밖 원천(조회만 — 주문·계좌는 코드가 막음): 키움 `core/data/kiwoom.py`(PRICES.md 8절) · 알파카 `core/data/alpaca.py`(미국 일봉·장중 그림자, 10절) · Finnhub `core/data/finnhub.py`(fh-earnings → `core/data/earnings_cal.json`·`earnings_cal_ahead.json`·`earnings_season.json`, fh-weekly → `fh_reco.json`·`fh_insider.json`). 원천 배분·전환 기준 `core/data/SOURCES.md`(앱 칸 `consumers.json`).
 - **리포트** — 원본 `core/reports/README.md`: 서버 `report-pick` 21:40 → `report-card` 22:20 → `report-lens` 00:10. 하루 1~3편(표지+목차 판정, 떨어진 것은 `탈락` 폴더), 대기열 최대 15편, 고른 것은 제미나이가 먼저 읽고 `opus.need`만 Opus. Lens 한 리포트 한 번(`core/brief/lens/used.json`). 반영완료·브리프 선정 리포트는 지우지 않고 안 읽은 리포트만 3주 뒤 `report-prune`(03:25).
+  - **받아들일 것만 골라 보낸다(12/25 10:50 석스님)**: 서버 `report-claims`가 리포트 카드에서 후보를 뽑아 다섯 기준으로 고르고, 다른 회차의 AI가 다시 맞춰 본 것만 TOP100과 시장국면에 보낸다. 시장국면은 자료로만 받고 답은 저절로 바뀌지 않는다. 원본 `core/reports/DEEP.md`.
 - **브리프 선정 리포트 폴더**: 드라이브 `AI/경제 리포트함/브리프 선정 리포트`(id `1Kh1PQGIhmhVibtXcfq0sVo6TUZtvk9aX`) — 소화가 seoks-ledger `reports/drive/brief_pick.jsonl`에 적으면 `report-sync`가 옮김. 증권사는 질이 먼저, 비슷하면 덜 나온 증권사를 먼저.
 - **소화 리포트 거르기**: 20쪽 넘고 미국 주식이 들었거나 미국이 기준인 리포트만, 본문 날짜 14일 지나면 산업 전망·밸류체인만 — `core/brief/RUN-digest.md` 2절 0번.
 - 대학 투자학회 리서치: 서버 `report-univ`(09:20·17:20)가 성균관대 STAR·고려대 KUVIC를 리포트함으로, 서울대 SMIC는 크롬 예약(5절).
