@@ -5,5 +5,11 @@
  "changed": [
   "radar-briefs"
  ],
- "at": "2026-12-26T20:26:26+09:00"
+ "at": "2026-12-26T20:26:26+09:00",
+ "done": "2026-12-26T20:26:58+09:00",
+ "status": "ok",
+ "pushed": true,
+ "where": "home-desktop-knu9eat",
+ "start": "2026-12-26T20:26:46+09:00",
+ "sec": 12
 }
