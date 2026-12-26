@@ -1,44 +1,56 @@
 {
- "at": "2026-12-27T07:12+09:00",
+ "at": "2026-12-27T07:23+09:00",
  "state": "고장",
  "warn_min": 30,
  "alarm_min": 45,
- "waiting": 31,
+ "waiting": 33,
  "late": [
-  {
-   "job": "api-exec",
-   "why": "cron",
-   "since": "2026-12-27T05:50+09:00",
-   "min": 82
-  },
   {
    "job": "hq-letter-api",
    "why": "cron",
    "since": "2026-12-27T06:15+09:00",
-   "min": 56
-  },
-  {
-   "job": "report-lens",
-   "why": "after",
-   "since": "2026-12-27T06:33+09:00",
-   "min": 39
+   "min": 67
   },
   {
    "job": "gem-model-trial",
    "why": "cron",
    "since": "2026-12-27T06:40+09:00",
-   "min": 32
+   "min": 42
   },
   {
    "job": "pool-pack",
    "why": "cron",
    "since": "2026-12-27T06:42+09:00",
-   "min": 30
+   "min": 40
   },
   {
    "job": "gemchat-pull",
    "why": "cron",
    "since": "2026-12-27T06:42+09:00",
+   "min": 40
+  },
+  {
+   "job": "drive-inbox",
+   "why": "cron",
+   "since": "2026-12-27T06:45+09:00",
+   "min": 37
+  },
+  {
+   "job": "index-watch",
+   "why": "cron",
+   "since": "2026-12-27T06:45+09:00",
+   "min": 37
+  },
+  {
+   "job": "fresh-ready-feed",
+   "why": "cron",
+   "since": "2026-12-27T06:51+09:00",
+   "min": 31
+  },
+  {
+   "job": "feed-reports",
+   "why": "cron",
+   "since": "2026-12-27T06:52+09:00",
    "min": 30
   }
  ],
