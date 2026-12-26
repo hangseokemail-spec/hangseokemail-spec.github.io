@@ -58,3 +58,32 @@
 {"at": "2026-12-23", "app": "stock", "sentence": "은퇴를 걸치는 해마다 반복 목돈이 은퇴 뒤에도 끝까지 계산됨", "why": "문장이 꼬여 뜻이 분명하지 않고, 화면 안내가 아니라 점검 항목 이름처럼 보임", "state": "둠 12/24", "note": "화면 글이 아니라 시험 항목 이름(stock/tests/plan_check.mjs)"}
 {"at": "2026-12-23", "app": "stock", "sentence": "현재 가치 ⟦1⟧의 가치를 끝까지 지키려면(기간이 늘면 목표도 물가만큼 커짐) ⟦2⟧ · 그때 목표 ", "why": "'현재 가치 …의 가치'로 '가치'가 겹침. 자리 뒤 조사를 새로 만들지 않고는 다듬기 어려움", "state": "고침 12/24", "note": "지금 코드는 이미 …의 구매력을 끝까지 지키려면으로 바뀜(goalcards.js:210). 더 고칠 것 없음"}
 {"at": "2026-12-23", "app": "ta", "sentence": "\"팔 때\"에는 원래 조용한 회사가 섞여 15~39점이 낮습니다.", "why": "'15~39점이 낮습니다'가 무엇이 낮다는 것인지(급락 비율?) 알 수 없음", "state": "고침 12/24", "note": "낮은 것은 석 달 안에 20% 넘게 빠진 비율(15~39점 14.5%, 전체 19.7%, score.json)이라 밝힘"}
+{"at": "2026-12-25", "app": "bioinfo", "sentence": "data/manuals/abo.json — 받침대", "why": "개념 글·STEP 09 목표에서는 H 항원(FUT1이 만듦)을 가리키고, 1단계·시뮬레이터에서는 푸코스가 붙기 전 당 사슬을 가리켜 뜻이 어긋난다", "state": "새로"}
+{"at": "2026-12-25", "app": "bioinfo", "sentence": "data/manuals/primer.json — R 프라이머는 아래 가닥에 붙으므로 위 가닥의 역상보 서열로", "why": "R 프라이머는 위(+) 가닥에 붙는다. 뒤 단계 설명과도 어긋난다", "state": "새로"}
+{"at": "2026-12-25", "app": "bioinfo", "sentence": "data/manuals/barcode.json — 일치율 83.9% / 약 85%", "why": "같은 비교의 일치율이 두 값으로 섞여 있다", "state": "새로"}
+{"at": "2026-12-25", "app": "bioinfo", "sentence": "data/manuals/barcode.json — Thunnus albacore 계열: Thunnus alalunga", "why": "Thunnus albacore는 학명이 아니다(albacore는 T. alalunga의 영어 이름)", "state": "새로"}
+{"at": "2026-12-25", "app": "bioinfo", "sentence": "data/manuals/clinvar.json — CFTR 수만 건 / 시뮬레이터 6,600건", "why": "같은 유전자의 등록 수가 서로 다르다", "state": "새로"}
+{"at": "2026-12-25", "app": "bioinfo", "sentence": "data/manuals/clinvar.json — 별 3~4개는 여러 기관이 일치", "why": "ClinVar 기준은 여러 기관 일치 2개, 전문가 패널 3개, 진료 지침 4개다. E7V 별 4개와 화면 그림 ★★★☆도 어긋난다", "state": "새로"}
+{"at": "2026-12-25", "app": "bioinfo", "sentence": "data/manuals/clinvar.json — 낭포성 섬유증 / 낭성섬유증, 겸형 / 겸상적혈구", "why": "crispr·sickle과 용어가 섞여 있다. 하나로 정할지 판단이 필요하다", "state": "새로"}
+{"at": "2026-12-25", "app": "bioinfo", "sentence": "data/manuals/crispr.json — GC 40~70% / 40~60%", "why": "기준이 두 가지이고, GC 35% 후보를 쓸 수 있다고 분류한다", "state": "새로"}
+{"at": "2026-12-25", "app": "bioinfo", "sentence": "data/manuals/hiv-dock.json — 거울처럼 마주 보고 / 180° 돌린 관계", "why": "동일 이량체는 회전 대칭이라 거울 비유는 틀릴 수 있다. flap도 뚜껑/덮개로 섞여 있다", "state": "새로"}
+{"at": "2026-12-25", "app": "bioinfo", "sentence": "data/manuals/insulin.json — 세 동물의 110개 서열", "why": "같은 매뉴얼 앞 단계에는 사람 110, 소 105, 돼지 108개로 적혀 있다", "state": "새로"}
+{"at": "2026-12-25", "app": "bioinfo", "sentence": "data/manuals/insulin.json — 차이와 빈칸이 모두 C-펩타이드 구간에", "why": "신호 펩타이드와 A8·A10·B30 자리의 차이와 어긋난다", "state": "새로"}
+{"at": "2026-12-25", "app": "bioinfo", "sentence": "data/manuals/phylo.json — STEP 08", "why": "웹 대안은 STEP 07인데 데모 안내는 STEP 08로 적는다", "state": "새로"}
+{"at": "2026-12-25", "app": "bioinfo", "sentence": "data/manuals/phylo.json — 미토콘드리아 유전체 전체(16,569염기) 안에서 cytb 구간만 가져오는 길을 보여 줍니다", "why": "바로 이어지는 GenBank 투어의 그림·설명은 ABO 예시라 힌트와 맞지 않는다", "state": "새로"}
+{"at": "2026-12-25", "app": "bioinfo", "sentence": "data/manuals/lactase.json — dbSNP 투어", "why": "화면이 rs334(HBB) 예시인데 그렇다는 안내가 없다", "state": "새로"}
+{"at": "2026-12-25", "app": "bioinfo", "sentence": "data/manuals/string.json — FDR 설명(우연일 확률)", "why": "FDR은 위발견율이다. 하나하나가 우연일 확률이 아니다", "state": "새로"}
+{"at": "2026-12-25", "app": "bioinfo", "sentence": "data/manuals/pdb.json — 헴·철 색 설명", "why": "시뮬레이터마다 다르게 적혀 있다(헴 주황·철 빨강 / 헴 빨강·철 주황). 실제 화면 색은 확인하지 못했다", "state": "새로"}
+{"at": "2026-12-25", "app": "ai-manual", "sentence": "guide/usage/1.html — 지금까지 합의한 결정 표를 첫 판 1장 주문서 7단계 모양으로 바꿔라", "why": "복사용 프롬프트인데 \"첫 판 1장 주문서\"가 무엇인지 Claude도 읽는 사람도 알 수 없다. 뒤에 적은 칸은 다섯이라 \"7단계\"와도 맞지 않는다", "state": "새로"}
+{"at": "2026-12-25", "app": "ai-manual", "sentence": "guide/full/2.html — 함대 수사", "why": "무엇을 가리키는지 알 수 없다(여러 에이전트를 부풀린 표현의 직역으로 짐작).", "state": "새로"}
+{"at": "2026-12-25", "app": "ai-manual", "sentence": "guide/manual/3.html — 1. 결정론, 힘 없음, p=0.7", "why": "「힘 없음」은 진화 요인(선택·돌연변이·이주) 없음의 직역으로 보인다. 검증표·요청문이라 뜻을 확정하지 않았다.", "state": "새로"}
+{"at": "2026-12-25", "app": "ai-manual", "sentence": "guide/manual/a.html — 고정된 대립유전자는 힘 없이는 안 변함", "why": "위와 같음. A3-1 검증표의 「힘 없음」도 함께 고쳐야 한다.", "state": "새로"}
+{"at": "2026-12-25", "app": "ai-manual", "sentence": "guide/manual/3.html — \"완료의 뜻\"을 합의한 것과 같은 역할", "why": "definition of done의 직역으로 보인다. 원문 인용인지 몰라 둔다(후보: 완료 기준). manual/d 41번에도 있다.", "state": "새로"}
+{"at": "2026-12-25", "app": "ai-manual", "sentence": "guide/manual/d.html — R3 권고 / R1 / R4 / R6 / R7", "why": "조사관 번호인데 독자에게 풀이가 없다. 숫자·영문을 바꿔야 해서 고치지 않았다. manual/e의 「R7이 같은 방법으로 조회한 값」도 같다.", "state": "새로"}
+{"at": "2026-12-25", "app": "travel", "sentence": "core/travel/mcp_server.py — 세금·봉사료 빼기 전 1박 값", "why": "'빼기 전'이면 세금이 든 값, '더하기 전'이면 빠진 값이다. 아고다 dailyRate의 뜻을 확인하고 '세금·봉사료 포함' 또는 '제외'로 적어야 한다.", "state": "새로"}
+{"at": "2026-12-25", "app": "ai-manual", "sentence": "guide/usage/6.html — Apache-2.0이라 학교에서 써도 라이선스 조건이 없다.", "why": "Apache-2.0에도 고지·라이선스 사본 유지 조건이 있다. \"따로 허락이나 비용이 필요 없다\"는 뜻인지 확인해야 한다.", "state": "새로"}
+{"at": "2026-12-25", "app": "ai-manual", "sentence": "guide/usage/7.html — 예시 ⑤ 교사의 \"두 번째 뇌\"", "why": "예시 ①②③ 다음이 바로 ⑤다. ④가 책 어디에도 없어, 번호를 ④로 고칠지 빠진 예시를 넣을지 정해야 한다.", "state": "새로"}
+{"at": "2026-12-25", "app": "ai-manual", "sentence": "guide/usage/8.html — 8.1의 \"숫자가 가장 약한 고리\" 문제", "why": "8.1에 이 말이 없다. 가리키는 곳을 확인해야 한다.", "state": "새로"}
+{"at": "2026-12-25", "app": "ai-manual", "sentence": "guide/usage/8.html — P8-46 \"0단계 규칙을 따른다\"", "why": "8.4에 0단계가 없다. 규칙을 정하는 지침 P8-21은 단계 1에 있다.", "state": "새로"}
+{"at": "2026-12-25", "app": "ai-manual", "sentence": "guide/usage/8.html — P8-28 \"6단계 변수\"·\"5단계 지표\"", "why": "본문의 실제 번호는 단계 4·단계 3이라 맞지 않는다.", "state": "새로"}
+{"at": "2026-12-25", "app": "ai-manual", "sentence": "guide/usage/8.html — P8-09 \"3~8단계 결과 파일\"", "why": "P8-09는 단계 7에서 쓰므로 8단계 결과는 아직 없다.", "state": "새로"}

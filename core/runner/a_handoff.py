@@ -41,6 +41,7 @@ until = 창 끝(월 20:00), since = 마지막 맥박, set_by = auto 로 채운�
   · 늘 B가 하는 몫(12/24 석스님 "지금 연산을 b와 잘 나눠서 쓰도록.. 무거운거 혼자 다하지 말고"): job에 "share_from"(KST 시각)이 있으면
     A 한도 표시와 상관없이 그 시각 뒤 회차부터 제시각에 B 일감으로 쓴다. 그 A 예약은 꺼 둔다. 되돌리기 = share_from을 지우고 A 예약을 켠다.
     창 끝 마무리(A 복귀)도 이 몫은 취소하지 않는다.
+    '실행: B만'으로 써서 유료 API 실행기가 대신 하지 않는다(12/24 — 급하지 않은 몫이라 B가 막히면 기다린다).
   · job "at"은 "HH:MM" 하나 또는 목록(하루 여러 번 — 시각마다 한 장, 파일 이름에 시각이 들어 겹치지 않음).
 """
 import argparse, datetime as dt, json, os, re, sys
@@ -89,6 +90,57 @@ def limit_until(hub, now):
     return u if u and now < u else None
 
 
+def letters_until(hub, now):
+    """hq 편지만 B가 받는 기한(LIMIT.json letters_until). A 예약은 그대로 도는 중이라 A 몫은 넘기지 않는다(12/25)."""
+    d = _load(os.path.join(hub, 'core', 'a', 'LIMIT.json'), {})
+    u = parse_t(d.get('letters_until')) if isinstance(d, dict) else None
+    return u if u and now < u else None
+
+
+def b_hold(hub, now=None):
+    """계정 B 쉼 창(12/25 22:09 석스님 "월욜 오후 8시까지는 계정b도 연산이 안남아서") — LIMIT.json b_hold {since, until}. now를 주면 창 안일 때만.
+    창 안에서는 hold: run 몫만 B 일감으로 쓰고, 나머지는 창이 끝난 뒤 일마다 가장 최근 회차 한 장으로 쓴다(plan). 끝나면 저절로 풀린다."""
+    d = _load(os.path.join(hub, 'core', 'a', 'LIMIT.json'), {})
+    h = d.get('b_hold') if isinstance(d, dict) else None
+    s, u = (parse_t(h.get('since')), parse_t(h.get('until'))) if isinstance(h, dict) else (None, None)
+    if not s or not u or (now and not s <= now < u):
+        return None
+    return s, u
+
+
+def hold_letter(hub, now, rel, text='', urgent=''):
+    """B 쉼 창 안에서 B를 깨우지 않고 미룰 편지면 창 끝 시각, 아니면 None. 마감 있는 몫(hold: run)과 '보류 중에도: 예' 일감은 그대로 깨운다."""
+    h = b_hold(hub, now)
+    if not h or '-안끝남-' in rel or re.search('고장|장애', os.path.basename(rel)) or '선생님' in urgent or re.search(r'^- 보류 중에도: 예', text, re.M):
+        return None
+    m = re.match(r'\d{8}-\d{4}-A한도-(.+)\.md$', os.path.basename(rel))
+    if m and any(j.get('id') == m.group(1) and j.get('hold') == 'run' for j in _load(os.path.join(hub, 'core', 'a', 'HANDOFF.json'), {}).get('jobs', [])):
+        return None
+    return h[1]
+
+
+def catch_up(hub, now):
+    """B 쉼 창에 걸러진 '늘 B가 하는 몫' — 창이 끝난 뒤 24시간 안에 일마다 가장 최근 회차 하나 [(이름, job, 시각)]."""
+    h = b_hold(hub)
+    if not h or not h[1] <= now < h[1] + dt.timedelta(hours=24):
+        return []
+    last = {}
+    for job in expand(_load(os.path.join(hub, 'core', 'a', 'HANDOFF.json'), {}).get('jobs', [])):
+        if not isinstance(job, dict) or not job.get('id') or job.get('hold') or not job.get('share_from'):
+            continue
+        day = h[0].astimezone(KST).date()
+        while day <= h[1].astimezone(KST).date():
+            try:
+                at = dt.datetime.combine(day, dt.time(*(int(x) for x in job['at'].split(':'))), KST)
+            except (KeyError, ValueError, TypeError):
+                break
+            if h[0] <= at < h[1] and shared(job, at) and (job.get('days') is None or day.weekday() in job['days']):
+                if job['id'] not in last or at > last[job['id']][2]:
+                    last[job['id']] = (fname(day, job), job, at)
+            day += dt.timedelta(days=1)
+    return sorted((x for x in last.values() if not exists(hub, x[0])), key=lambda x: x[2])
+
+
 def fname(day, job):
     return f'{day:%Y%m%d}-{job["at"].replace(":", "")}-A한도-{job["id"]}.md'
 
@@ -121,7 +173,8 @@ def plan(hub, now):
     since = limit(hub)[1]
     now = now.astimezone(KST)
     day = now.date()
-    out = []
+    out = catch_up(hub, now)
+    hold = b_hold(hub)
     for job in expand(_load(os.path.join(hub, 'core', 'a', 'HANDOFF.json'), {}).get('jobs', [])):
         try:
             hh, mm = (int(x) for x in job['at'].split(':'))
@@ -133,6 +186,8 @@ def plan(hub, now):
             continue
         at = dt.datetime.combine(day, dt.time(hh, mm), KST)
         if at > now:
+            continue
+        if hold and hold[0] <= at < hold[1] and job.get('hold') != 'run':   # B 쉼 창의 회차 — 창이 끝나면 catch_up이 한 장으로
             continue
         if not shared(job, at) and (not until or at >= until or (since and at < since)):
             continue
@@ -163,9 +218,9 @@ def duet_down(hub, now):
     return not pat or now - pat >= dt.timedelta(minutes=stale_for(conf, now))
 
 
-def body(job, at, now, lim):
+def body(job, at, now, lim, late=()):
     day = at.strftime('%Y%m%d')
-    when = '바로'
+    when = f'{now:%Y-%m-%d %H:%M} (B 쉼 창에 미룬 회차)' if any(j[0] == fname(at.date(), job) for j in late) else '바로'
     hm = at.strftime('%H%M')   # <시각> — 하루 여러 번 도는 몫의 회차별 결과 파일(두 번째 시각 8)
     todo = '\n'.join(f'  {i}. {t.replace("<날짜>", day).replace("<날짜-iso>", at.date().isoformat()).replace("<시각>", hm)}' for i, t in enumerate(job.get('todo', []), 1))
     why = (f'core/a/LIMIT.json 계정 A 한도 표시(until {lim:%m/%d %H:%M}) — 원래 A 예약 {job["at"]} 몫. ' if lim else
@@ -174,8 +229,9 @@ def body(job, at, now, lim):
             f'- 보낸 곳: hq(서버 signal-watch · a_handoff.py)\n'
             f'- 할 때: {when}\n'
             f'- 급함: 즉시\n'
-            f'- 실행: B 먼저(막히면 API 실행기)\n'
+            f'- 실행: {"B 먼저(막히면 API 실행기)" if lim or not shared(job, at) else "B만"}\n'
             f'- 모델: {job.get("model", "judge")}\n'
+            f'- 선점: 90분까지(claim.py가 자름, 30분마다 늘림). 이 회차에서 끝낸다. 시작 전에 열린 PR에 이 일감의 결과가 이미 있는지 본다. main에 못 올리면 초안 PR 제목에 이 일감 이름을 넣고 선점을 그대로 둔다 — 서버가 {LATE_MIN}분 뒤 본부에 알려 합친다.\n'
             f'- 결과 둘 곳: {job.get("result", "core/b/results/<날짜>/").replace("<날짜>", day).replace("<시각>", hm)}\n'
             f'- 까닭: {why}'
             f'A 예약이 이미 해냈으면(결과가 있으면) 처리 줄만 달고 닫는다.\n'
@@ -463,6 +519,53 @@ def close(hub, now, dry=False, say=print):
     return wrote
 
 
+LATE_MIN = 150
+
+
+def unfinished(hub, now):
+    """늘 B가 하는 몫인데 LATE_MIN분이 지나도 안 닫힌 것 [(편지 이름, 일감 이름, 선점)] — 한 일감에 편지 한 장.
+    12/25 그록: B가 평가를 다 썼지만 main에 못 올려 초안 PR로만 두었고, 알리는 편지도 PR 안에 있어 아침까지 아무도 몰랐다."""
+    held, win = b_hold(hub, now), b_hold(hub)
+    ids = {j.get('id'): j for j in _load(os.path.join(hub, 'core', 'a', 'HANDOFF.json'), {}).get('jobs', [])}
+    base, hq = os.path.join(hub, 'core', 'b', 'inbox'), os.path.join(hub, 'core', 'signal', 'hq', 'inbox')
+    out = []
+    for n in sorted(os.listdir(base)) if os.path.isdir(base) else []:
+        m = re.match(r'\d{8}-\d{4}-A한도-(.+)\.md$', n)
+        at = _job_time(n) if m else None
+        if not at or not shared(ids.get(m.group(1)) or {}, at):
+            continue
+        if held and (ids.get(m.group(1)) or {}).get('hold') != 'run':   # B 쉼 창 — 늦은 것이 아니라 미룬 것
+            continue
+        if win and not held and win[0] - dt.timedelta(hours=24) <= at < win[1] <= now:   # 쉼 창에 미룬 몫·창 전에 못 끝낸 몫은 창이 끝난 때부터 센다(아스트라 검토)
+            at = win[1]
+        if not dt.timedelta(minutes=LATE_MIN) <= now - at < dt.timedelta(hours=24):
+            continue
+        letter = n.replace('-A한도-', '-안끝남-')
+        if any(os.path.exists(os.path.join(hq, sub, letter)) for sub in ('', 'done')):
+            continue
+        with open(os.path.join(base, n), encoding='utf-8') as f:
+            if re.search(r'^(?:- )?처리:', f.read(), re.M):
+                continue
+        c = _load(os.path.join(hub, 'core', 'claims', f'b-{n[:-3]}.json'), {})
+        out.append((letter, n, f'{c.get("by")}({c.get("at")}부터)' if c.get('by') else '없음'))
+    return out
+
+
+def tell_unfinished(hub, now, dry=False, say=print):
+    for letter, n, by in unfinished(hub, now):
+        say('B 몫이 안 끝남:', n)
+        if dry:
+            continue
+        d = os.path.join(hub, 'core', 'signal', 'hq', 'inbox')
+        os.makedirs(d, exist_ok=True)
+        with open(os.path.join(d, letter), 'w', encoding='utf-8') as f:
+            f.write(f'# 계정 B로 옮긴 일이 {LATE_MIN}분이 지나도 안 끝남\n\n'
+                    '- 보낸 곳: 서버 signal-watch(a_handoff)\n- 받는 곳: hq\n- 급함: 즉시\n- 종류: 막힘\n'
+                    f'- 일감: core/b/inbox/{n}\n- 선점: {by}\n\n'
+                    f'1. 열린 초안 PR 가운데 이 일감의 결과가 있으면 내용을 보고 합친다(B 회차가 main에 못 올린 경우).\n'
+                    '2. 없으면 선점을 풀고 일감을 다시 낸다. 마감이 가까우면 바로 대신 한다.\n')
+
+
 def run(hub, now, dry=False, say=print):
     wrote = []
     try:  # 12/24 창 끝 마무리 — 자동 판단보다 먼저(같은 회차에 새 표시가 켜져도 지난 창 마무리는 한 번)
@@ -473,10 +576,15 @@ def run(hub, now, dry=False, say=print):
         auto(hub, now, dry, say)
     except Exception as e:  # noqa: BLE001 — 자동 판단이 깨져도 손 표시 넘김은 그대로
         say('A한도 자동 판단 오류:', e.__class__.__name__, str(e)[:120])
+    try:
+        tell_unfinished(hub, now, dry, say)
+    except Exception as e:  # noqa: BLE001
+        say('안 끝난 몫 보기 오류:', e.__class__.__name__, str(e)[:120])
     warn = limit(hub)[2]
     if warn:
         say('A한도 넘김 경고:', warn)
     lim = limit_until(hub, now)
+    late = catch_up(hub, now)
     for name, job, at in plan(hub, now):
         p = os.path.join(hub, 'core', 'b', 'inbox', name)
         if dry:
@@ -484,7 +592,7 @@ def run(hub, now, dry=False, say=print):
         else:
             os.makedirs(os.path.dirname(p), exist_ok=True)
             with open(p, 'w', encoding='utf-8') as f:
-                f.write(body(job, at, now.astimezone(KST), lim))
+                f.write(body(job, at, now.astimezone(KST), lim, late))
             say('A한도 넘김:', name)
         wrote.append(name)
     return wrote

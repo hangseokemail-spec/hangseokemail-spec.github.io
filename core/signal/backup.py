@@ -46,6 +46,8 @@ def b_todo(hub, now, seen):
         if not rel.startswith('core/b/inbox/') or ts is None or now - ts < dt.timedelta(minutes=FRESH_MIN):
             continue
         f = W.parse(hub, rel)
+        if W.b_held(hub, now, rel, f):
+            continue
         w = seen.get(rel) or {}
         due = max(ts, f.get('_not_before') or ts)      # 앞날로 잡아 둔 일감은 그때부터 센다
         if f['_handled'] or due > now or now - due > dt.timedelta(hours=W.OLD_H) or f.get('_api') or f.get('_fwd'):

@@ -575,6 +575,68 @@ def c53_v2_table_stops_on_broken_universe():
         assert 'rows' not in tb and '관리 대상' in tb['표 못 만듦'][0] and '깨짐' in e.getvalue(), (bad, tb)
 
 
+ST21 = [(-0.12, -0.04), (-0.17, -0.08), (-0.22, -0.12)]   # v2.1 단계 B(아스트라 2차·페이블, 12/24)
+
+
+@case
+def c54_v21_stage_boundaries():
+    """v2.1 단계 — 정확히 −12%는 켬(78/100−1 부동소수 오차 허용), −4%는 아직 켜짐, −4% 위면 끔. 단계마다 따로."""
+    K = lambda *xs: list(P.stage_flags(np.array(xs, float), ST21)[0])   # noqa: E731
+    assert K(100, 88) == [0, 1] and K(100, 88.0001) == [0, 0], '−12% 정확히 켬, 그 위는 안 켬'
+    assert K(100, 78) == [0, 3], '78/100 − 1 = −0.21999…98 → 부동소수 오차여도 −22% 단계(전엔 놓침)'
+    assert K(100, 88, 96) == [0, 1, 1] and K(100, 88, 96.01) == [0, 1, 0], '해제는 −4% 위로 올라야(같으면 그대로)'
+    assert K(100, 80, 90) == [0, 2, 2] and K(100, 80, 93) == [0, 2, 1] and K(100, 80, 97) == [0, 2, 0], '−8% 위면 2단계만 끔, −4% 위면 1단계도'
+    assert K(100, 85, 87, 83) == [0, 1, 1, 2], '켜는 값은 단계마다 — 한 번에 오를 때도 내려갈 때도'
+    k, dd = P.stage_flags(np.array([100, np.nan, 87], float), ST21)
+    assert list(k) == [0, 0, 1] and np.isnan(dd[1]), '빈 날은 앞 단계 그대로'
+
+
+@case
+def c55_v21_window_includes_today():
+    """고점 창은 오늘 포함 252개(i−251..i) — 253개로 세던 것(아스트라 12/24 1차) 고침."""
+    tr = np.array([120.0] + [100.0] * 251 + [100.0], float)
+    k, dd = P.stage_flags(tr, ST21)
+    assert dd[251] == 100 / 120 - 1 and k[251] == 1, '251번째 날엔 첫날 고점이 아직 창 안'
+    assert dd[252] == 0 and k[252] == 0, '252개 창이면 첫날이 빠져 고점 100 → 단계 0(253개면 아직 −16.7%)'
+    assert P.stage_on(tr, ST21, 251) == [True, False, False] and P.stage_on(tr, ST21, 252) == [False, False, False], 'stage_on은 stage_flags와 같은 길'
+
+
+@case
+def c56_v21_blend():
+    e, d = {'QQQ': 0.4, 'SMH': 0.4, 'XLV': 0.2}, {'TLT': 0.5, 'GLD': 0.3, 'XLV': 0.2}
+    assert P.blend(e, d, 0) == e and P.blend(e, d, 1) == d
+    w = P.blend(e, d, 1 / 3)
+    assert abs(w['XLV'] - 0.2) < 1e-12 and abs(w['TLT'] - 0.5 / 3) < 1e-12 and abs(sum(w.values()) - 1) < 1e-12, w
+
+
+@case
+def c57_v21_rule_of():
+    assert J.rule_of({'v': 2, 'v2': {}}) == 'v2' and J.rule_of({'v': 2, 'v2': {'규칙': 'v2.1'}}) == 'v2.1'
+    assert J.rule_of({'v': 1}) is None and J.rule_of(None) is None
+
+
+@case
+def c58_v21_fill_next_day_cost():
+    """v2.1 과거 재생 — 신호 다음 거래일에 한 번 체결, 그날만 수익이 (1 + r)(1 − 회전 × 비용) − 1로 깎임(아스트라 12/25 5번 시험)."""
+    cfg = json.load(open(V2, encoding='utf-8'))['portfolio_v2']
+    cfg['v21'] = {'on_from': '2000-01-01', 'defense': ['TLT', 'IEF', 'LQD', 'TIP', 'GLD'], 'removed': ['USO', 'DBC', 'SLV', 'HYG'],
+                  'equity_filler': 'SPY', 'stages': [list(x) for x in ST21]}
+    closed = set(json.load(open(os.path.join(J.HUB, 'projects.json'), encoding='utf-8')).get('usMarketClosed', []))
+    m0 = P.Model(cfg, '2026-12-18', FPX, closed).run(0.0)
+    m1 = P.Model(cfg, '2026-12-18', FPX, closed).run(0.001)
+    assert m0.v21 and len(m0.events) > 50 and m0.events == m1.events, '비용은 신호를 바꾸지 않음'
+    fills = {i + 1: k for i, k in m0.events if i + 1 < m0.N}
+    ratio = (1 + m1.rets) / (1 + m0.rets)
+    for i in range(1, m0.N):
+        if i in fills:
+            assert ratio[i] < 1 - 1e-7 and m0.n_chg[i] == fills[i], (m0.D[i], ratio[i], m0.n_chg[i], fills[i])
+            assert 1 - ratio[i] <= 2 * 0.001 + 1e-12, '회전은 2를 넘지 않음'
+        else:
+            assert abs(ratio[i] - 1) < 1e-12, (m0.D[i], '체결 없는 날은 비용 없음')
+    stg = [k for i, k in enumerate(m0.STAGE) if m0.CHK[i] and not m0.FRI[i]]
+    assert stg and all(m0.STAGE[i] != m0.STAGE[i - 1] for i in range(1, m0.N) if m0.CHK[i] and not m0.FRI[i]), '주중 점검일은 단계가 바뀐 날뿐'
+
+
 def main():
     bad = 0
     for f in CASES:

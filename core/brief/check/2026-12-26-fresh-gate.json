@@ -1,0 +1,43 @@
+{
+ "at": "2026-12-26T08:15+09:00",
+ "want_us": "2026-12-24",
+ "line": "수치 관문 08:15: 기대 2026-12-24 — 옛 값 하이일드 OAS(없음)",
+ "rows": [
+  {
+   "series": "시세 풀(미국 일봉)",
+   "want": "2026-12-24",
+   "got": "2026-12-24",
+   "next": "prices-daily 다시 깨움 → 들어오면 brief-lock이 잠금",
+   "ok": true
+  },
+  {
+   "series": "VIX(vix.json 한 원천)",
+   "want": "2026-12-24",
+   "got": "2026-12-24",
+   "next": "06:26·07:40 prices-daily 끝 vix.py build(정산 16:15 ET 뒤)",
+   "ok": true
+  },
+  {
+   "series": "미 10년물",
+   "want": "2026-12-24",
+   "got": "2026-12-24",
+   "next": "재무부 일별 CSV(late_fill.py treasury)",
+   "ok": true
+  },
+  {
+   "series": "미 2년물",
+   "want": "2026-12-24",
+   "got": "2026-12-24",
+   "next": "재무부 일별 CSV(late_fill.py treasury)",
+   "ok": true
+  },
+  {
+   "series": "하이일드 OAS",
+   "want": "2026-12-24",
+   "got": null,
+   "next": "다음 영업일 FRED(아침엔 대개 없음 — 확인 중 표기)",
+   "ok": false
+  }
+ ],
+ "pulled": null
+}

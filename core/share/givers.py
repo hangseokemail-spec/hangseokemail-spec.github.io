@@ -81,12 +81,13 @@ def ta(hub, x):
     if not d:
         return None
     c = {k: i for i, k in enumerate(d['cols'])}
-    way = {'buy': ('up', '사도 됨'), 'wait': ('mid', '기다리기, 평균선 위'), 'edge': ('mid', '기다리기, 평균선 아래'), 'avoid': ('down', '팔 때')}
+    way = {'buy': ('up', '사도 됨'), 'wait': ('mid', '기다리기, 평균선 위'), 'edge': ('mid', '기다리기, 평균선 아래'), 'avoid': ('down', '위험')}      # 앱과 같은 이름. 차트만 본 답이라 매도 권유가 아니다(12/24 석스님)
 
     def more(r):
         g = lambda k: r[c[k]] if k in c else None  # noqa: E731
         up = g('need') and g('need') > g('close') * 1.0001
-        return lines(f"{money(g('need'))} 위에서 마감해야 살 조건을 다시 봅니다" if up and g('state') != 'buy' else '', f"파는 선 {money(g('sell'))}, 확정 종가 {money(g('close'))}" if g('sell') else '', f"이 상태로 {g('days')}거래일째" if g('days') else '')
+        some = g('stage') == 'trim' and g('state') != 'avoid' and (g('peak') or 0) > (g('sell') or 0)      # ta/act.js have()와 같은 조건
+        return lines('차트만 본 답이라 매도 권유가 아닙니다' if g('state') == 'avoid' else '이미 갖고 있다면 위험 시작(고점에서 내려옴)' if some else '', f"{money(g('need'))} 위에서 마감해야 살 조건을 다시 봅니다" if up and g('state') != 'buy' else '', f"파는 선 {money(g('sell'))}, 확정 종가 {money(g('close'))}" if g('sell') else '', f"이 상태로 {g('days')}거래일째" if g('days') else '')
     return d['asof'], [(r[c['t']], *way[r[c['state']]], way[r[c['state']]][1], more(r)) for r in d['rows'] if r[c['state']] in way]
 
 
@@ -184,6 +185,12 @@ def top100(hub, x):
                 f"증권가 목표 주가 평균 {money(r['tgt'])}(지금보다 {(r['tgt'] / r['px'] - 1) * 100:+.0f}%)" if r.get('tgt') and r.get('px') else '',
                 f"앞으로 1년 이익으로 본 PER {r['fpe']:g}배" if r.get('fpe') else '')))
     return d['snap'][:10], out
+
+
+def names100(hub, x):
+    """지금 명단 100곳. 자연선택(core/evo)이 이 안에서만 겨룬다"""
+    d = load(x['top100'], 'data/top100.json') if x.get('top100') else None
+    return sorted({r['t'] for r in d['rows']}) if d else None
 
 
 def edition(hub):
@@ -288,11 +295,11 @@ GIVERS = {
     'fund': dict(name='펀더멘털 저울', way='공시와 어닝콜로 회사의 값을 셈합니다', root='실적·공시', read=fund, late=5, us=True),
     'radar': dict(name='실적 레이더', way='실적과 어닝콜에서 달라진 점을 찾습니다', root='실적·공시', read=radar, late=3),
     'chart': dict(name='차트 시그널', way='주가 흐름과 상대 강도로 매수·매도를 가릅니다', root='주가', read=chart, late=5, us=True),
-    'ta': dict(name='타점', way='차트만 보고 살 가격과 파는 선을 정합니다', root='주가', read=ta, late=5, us=True),
+    'ta': dict(name='타점', way='차트만 보고 살 가격과 파는 선을 정합니다', root='주가', read=ta, late=5, us=True, renamed={'팔 때': '위험'}),
     'pb': dict(name='석스 콜', way='펀더멘털 저울·타점·시장국면을 합쳐 한마디로 답합니다', root='합친 답', read=pb, late=5, us=True, uses=('fund', 'ta', 'regime'), mix=True),
     'etf': dict(name='액티브 ETF', way='국내 운용사가 실제로 늘리고 줄인 것을 셉니다', root='국내 운용사 매매', read=etf, late=5),
     'guru': dict(name='구루들의 생각', way='미국 큰손의 분기 매매를 모읍니다', root='미국 큰손 매매', read=guru, late=140),
-    'top100': dict(name='기업 TOP100', way='큰 회사 100곳의 숫자와 증권가 의견을 모읍니다', root='증권가·내부자', read=top100, late=5, us=True, uses=('radar', 'brief')),
+    'top100': dict(name='기업 TOP100', way='큰 회사 100곳의 숫자와 증권가 의견을 모읍니다', root='증권가·내부자', read=top100, late=5, us=True, uses=('radar', 'brief'), names=names100),
     'brief': dict(name='석스 브리프', way='밤새 나온 소식을 고르고 해석합니다', root='소식', read=brief, late=5, uses=('radar', 'chart', 'etf', 'stance')),
     'seokonomy': dict(name='석코노미', way='한 주의 이야기를 엮고 다음 대장 업종을 찾습니다', root='소식', read=seokonomy, late=10, uses=('brief', 'radar', 'guru', 'etf', 'research')),
     'research': dict(name='글로벌 리서치', way='그날 나온 글로벌 증권사 리포트를 한 장에 담습니다', root='증권사 리포트', read=research, late=4, private=True),

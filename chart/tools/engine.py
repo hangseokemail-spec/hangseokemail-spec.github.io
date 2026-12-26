@@ -7,7 +7,7 @@ import os, sys, json, math, datetime as dt, numpy as np, pandas as pd, talib
 import features as F
 import model as M
 import minervini as MV   # 미너비니 SEPA·시장 꼭지/바닥(2026-11-26)
-from signals import load_csv, detect
+from signals import load_csv, detect, recent
 import aggregate as AG   # AI 판정과 모델이 엇갈릴 때 맞추는 규칙(reconcile)
 import xsig as XS   # 검증된 보조 신호 — 차트 전체 한 곳(2026-12-13, chart/XSIG.md)
 try:   # 변곡점 '참고(검증 미달)' 표시 — xsig와 따로(2026-12-14, chart/TURNPTS.md 14절). 불러오기 실패해도 기존 엔진은 그대로(아스트라 검증 must_fix 2)
@@ -319,8 +319,7 @@ def analyze(x, df, frow, contrib, models_meta, mkt, secs, imp):
     lv = hold_low_sells(build_levels(df, price, a, verdict, [ma20.iloc[-1], ma50.iloc[-1], ma200.iloc[-1]]), price)
     # 최근 10거래일 패턴
     pats = []
-    for i, nm, d_, kind in detect(df):
-        if i < n - 10: continue
+    for i, nm, d_, kind in recent(df, 10):
         s = stat_for(nm, mkt["state"], vg)
         valid = bool(s and s.get("t") is not None and abs(s["t"]) >= 2 and s["n"] >= 300)
         pats.append({"date": str(df.index[i].date()), "name": nm, "base": nm.replace("(상승)", "").replace("(하락)", ""), "kind": kind, "dir": d_,
@@ -482,12 +481,13 @@ def file_asof(t):
         return None
 
 
-def merge_index(old, new, dropped, day, asof_of=file_asof):
+def merge_index(old, new, dropped, day, asof_of=file_asof, keep=None):
     """지난 목록에 이번에 계산한 줄을 덮는다. 이번에 계산되지 않아 남는 줄은 그 종목 기준일을 보고
-    너무 늦으면 빼고(dropped에 더함), 조금 늦으면 old=<기준일>을 단다 — old가 있는 줄은 매수·매도 순위에 올리지 않는다."""
+    너무 늦으면 빼고(dropped에 더함), 조금 늦으면 old=<기준일>을 단다 — old가 있는 줄은 매수·매도 순위에 올리지 않는다.
+    keep: 지금 종목 명단(티커 묶음). 명단에서 빠진 종목의 지난 줄은 바로 지운다(12/25: 잘못 들어왔다 뺀 티커 E·G 등이 며칠 더 남던 것)."""
     new_t, gone, out = {x["t"]: x for x in new}, {x["t"] for x in dropped}, []
     for x in old:
-        if x["t"] in gone:
+        if x["t"] in gone or (keep is not None and x["t"] not in keep):
             continue
         if x["t"] in new_t:
             out.append(new_t.pop(x["t"])); continue
@@ -533,8 +533,9 @@ def _finish(px_dir, uni, sel, d, m, log=True, partial=False, intraday=False, ful
         if len(core_rs) > 300 and not intraday:   # 전 종목으로 계산한 날만 RS 분포를 남긴다(요청 종목 하나 다시 계산할 때 RS 등급을 매기려고)
             try:   # 석스 Fab·주도주 준비(O-picker-주도주준비도, prereg core/factors/fab) — 사실 숫자·명단·FTD 두 판 + 그림자. 실패해도 맥박은 그대로
                 import fab as FAB
+                import sectors as SEC
                 def _cl(t_):
-                    x_ = F.load_px(px_dir, t_)
+                    x_ = SEC.load_px(px_dir, t_)   # 종가만 읽는다(값은 F.load_px의 close와 같음)
                     return None if x_ is None else x_["close"]
                 mkt["turn"]["fab"] = FAB.attach(mkt["turn"], _cl, uni, str(last_day.date()))
             except Exception as e:
@@ -660,7 +661,7 @@ def _finish(px_dir, uni, sel, d, m, log=True, partial=False, intraday=False, ful
     ip = os.path.join(ROOT, "data", "index.json")
     if partial and os.path.exists(ip):
         old_ix = json.load(open(ip))
-        merged = merge_index(old_ix["list"], index, dropped, last_day.date())
+        merged = merge_index(old_ix["list"], index, dropped, last_day.date(), keep={x["t"] for x in uni})
         ix = {"asof": str(last_day.date()), "market": mkt, "model": meta["version"], "list": merged, "full_asof": old_ix.get("full_asof", old_ix["asof"])}
     else:
         ix = {"asof": str(last_day.date()), "market": mkt, "model": meta["version"], "list": index, "full_asof": str(last_day.date())}
@@ -784,7 +785,7 @@ def build_subset(px_dir, uni, sel):
     for x in sel:
         df = F.load_px(px_dir, x["t"])
         if df is None or len(df) < 60: continue
-        f = F.stock_features(df, m, secs.get(x.get("etf")))
+        f = F.stock_features(df, m, secs.get(x.get("etf")), last=len(sel_dates))
         f = f[f.index.isin(sel_dates)]; f.insert(0, "t", x["t"]); rows.append(f)
     d = pd.concat(rows); d.index.name = "date"; d = d.reset_index()
     # 순위 특징은 전 종목 기준이어야 하므로 직전 index.json 계산값이 없으면 0.5로 둔다
@@ -800,9 +801,19 @@ def build_subset(px_dir, uni, sel):
     return d, m
 
 
+def _steal():
+    """서버가 옆 가상 서버에 CPU를 빼앗긴 시간(초, 리눅스만). 읽지 못하면 None."""
+    try:
+        with open("/proc/stat") as f: return int(f.readline().split()[8]) / os.sysconf("SC_CLK_TCK")
+    except (OSError, ValueError, IndexError, AttributeError): return None
+
+
 if __name__ == "__main__":
-    px = sys.argv[1]
-    if "--daily" in sys.argv:
-        run(px, daily=True)
-    else:
-        run(px, sys.argv[2:] or None)
+    import time
+    t0, s0 = time.time(), _steal(); px = sys.argv[1]
+    try:
+        if "--daily" in sys.argv: run(px, daily=True)
+        else: run(px, sys.argv[2:] or None)
+    finally:   # 12/24: 계산이 느려지면(서버 CPU 몫이 바닥나면) 기록에서 바로 보이게
+        w, s1 = time.time() - t0, _steal()
+        print(f"걸린 시간 {w:.0f}초 · CPU {time.process_time():.0f}초" + (f" · 빼앗긴 CPU {s1 - s0:.0f}초" if s0 is not None and s1 is not None else ""), flush=True)

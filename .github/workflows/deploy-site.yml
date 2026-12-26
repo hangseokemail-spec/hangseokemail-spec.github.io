@@ -63,6 +63,7 @@ on:
         default: "yes"
 permissions:
   contents: write
+  actions: write      # 아무도 재지 않은 화면이 있으면 화면 문을 깨움(맨 끝 단계)
 concurrency:
   group: deploy-site
   cancel-in-progress: false
@@ -147,3 +148,10 @@ jobs:
           git diff --cached --quiet && exit 0
           git commit -qm "배포 뒤 확인 편지 $(TZ=Asia/Seoul date '+%F %H:%M')(Actions deploy-site)"
           for i in 1 2 3; do git pull --rebase -q && git push -q && break; sleep 5; done
+      - name: 아무도 재지 않은 화면 줍기(core/ui/gate/turn.py nudge)
+        if: always() && env.SKIP != '1'
+        continue-on-error: true
+        timeout-minutes: 3
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: git -C hub fetch -q --depth 1 origin main && git -C hub checkout -q --force --detach FETCH_HEAD && python3 hub/core/ui/gate/turn.py nudge

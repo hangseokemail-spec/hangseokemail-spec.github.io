@@ -53,7 +53,7 @@ def _ta(d):
     r = d['rows'][0]
     was = r[c['state']]
     r[c['state']] = 'avoid' if was != 'avoid' else 'buy'
-    return r[c['t']], '팔 때' if was != 'avoid' else '사도 됨'
+    return r[c['t']], '위험' if was != 'avoid' else '사도 됨'
 
 
 def _label(d):

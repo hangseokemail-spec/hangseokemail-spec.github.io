@@ -33,6 +33,8 @@
   const newHighOf = d => once('nh' + d, () => get(`../core/data/newhigh/${d}.json`)
     .then(x => x && x.date === d && Array.isArray(x.sectors) && Array.isArray(x.top40) ? x : null))
     .catch(() => null);
+  // 구간 이름이 제 칸의 호를 넘어 옆 이름과 붙지 않게 글자 크기를 맞춘다
+  const zfs = (t, span, r) => { const n = [...String(t)].reduce((a, c) => a + (c === ' ' ? .28 : .92), 0); return Math.max(10.5, Math.min(16, (span / 100 * Math.PI * r - 5 + .8 * [...String(t)].length) / n)).toFixed(1); };
   const zoneWords = () => once('wz', () => need('wind.js?v=15').then(() => true).catch(() => false));   // 앱 화면은 띄우지 않고 구간 이름 함수만
   // 지난 호(12/12 석스님 19:32 "그때 당시 값으로"): CUT = 판 기준일(미국 장 날짜). 최신 판이면 ''(지금과 똑같이).
   let CUT = '';
@@ -79,7 +81,7 @@
     const arcs = zs.map((z, k) => { const [x1, y1] = pt(bd[k] + .4, r), [x2, y2] = pt(bd[k + 1] - .4, r);
       return `<path d="M${x1},${y1} A${r},${r} 0 0 1 ${x2},${y2}" stroke="${z.color}" stroke-width="${sw}" fill="none" opacity="${on(k) ? 1 : .38}"/>`; }).join('');
     const labs = zs.map((z, k) => { const [x1, y1] = pt(bd[k] + .4, r), [x2, y2] = pt(bd[k + 1] - .4, r);
-      return `<path id="w1gz${k}" d="M${x1},${y1} A${r},${r} 0 0 1 ${x2},${y2}" fill="none" stroke="none"/><text fill="#14232e" font-size="${(bd[k + 1] - bd[k]) < 13 ? 13 : 16}" letter-spacing="-.8" font-weight="800" dy="5.5"><textPath href="#w1gz${k}" startOffset="50%" text-anchor="middle">${esc(zw(z.name))}</textPath></text>`; }).join('');
+      return `<path id="w1gz${k}" d="M${x1},${y1} A${r},${r} 0 0 1 ${x2},${y2}" fill="none" stroke="none"/><text fill="#14232e" font-size="${zfs(zw(z.name), bd[k + 1] - bd[k], r)}" letter-spacing="-.8" font-weight="800" dy="5.5"><textPath href="#w1gz${k}" startOffset="50%" text-anchor="middle">${esc(zw(z.name))}</textPath></text>`; }).join('');
     const nd = v == null ? '' : (() => { const [x, y] = pt(v, r - sw / 2 - 8); return `<line x1="${cx}" y1="${cy}" x2="${x}" y2="${y}" stroke="#14232e" stroke-width="5" stroke-linecap="round"/><circle cx="${cx}" cy="${cy}" r="10" fill="#14232e"/><circle cx="${cx}" cy="${cy}" r="4" fill="#9c7a2b"/>`; })();
     return `<svg viewBox="22 16 296 160" class="w1-gsvg" role="img" aria-label="풍향계 ${v ?? ''}점">${arcs}${labs}<text x="${pt(0, r)[0]}" y="${cy + 14}" fill="#5b6b75" font-size="15" text-anchor="middle">0</text><text x="${pt(100, r)[0]}" y="${cy + 14}" fill="#5b6b75" font-size="15" text-anchor="middle">100</text>${nd}</svg>`;
   }
@@ -205,7 +207,7 @@
     if (!b || !(b.ind_top || []).length) return '<p class="w1-miss">산업 풍향계 자료가 아직 없습니다. 자세히 ›에서 풍향계 앱을 보세요.</p>';
     const ko = x => (x && M && M.IND_KO && M.IND_KO[x]) || x || '';
     const top = b.ind_top.slice(0, 5), bot = (b.ind_bottom || []).slice(0, 5), mx = Math.max(.5, ...top.concat(bot).map(x => Math.abs(x.chg || 0)));
-    const row = x => `<li><span class="w1-in">${esc(ko(x.name))}<small>${esc(x.sector || '')}</small></span><span class="w1-ib"><i class="${x.chg >= 0 ? 'u' : 'd'}" style="width:${(Math.abs(x.chg || 0) / mx * 100).toFixed(1)}%"></i></span><b class="num ${cls(x.chg)}">${sgn(x.chg, 2, '%')}</b></li>`;
+    const row = x => `<li><span class="w1-in">${esc(ko(x.name))} <small>${esc(x.sector || '')}</small></span><span class="w1-ib"><i class="${x.chg >= 0 ? 'u' : 'd'}" style="width:${(Math.abs(x.chg || 0) / mx * 100).toFixed(1)}%"></i></span><b class="num ${cls(x.chg)}">${sgn(x.chg, 2, '%')}</b></li>`;
     return `<div class="w1-i2"><div><p class="w1-lab up">돈이 몰린 곳 5</p><ol class="w1-ind">${top.map(row).join('')}</ol></div>
       <div><p class="w1-lab dn">돈이 빠진 곳 5</p><ol class="w1-ind">${bot.map(row).join('')}</ol></div></div>`;
   }
@@ -465,7 +467,7 @@
   const FIT = ['f1', 'f2', 'f3', 'f4'];
   function fitBrief(el) {
     const run = () => { if (!el.isConnected || !el.classList.contains('on')) return; el.classList.remove(...FIT); if (innerWidth < 1100) return;
-      for (const c of FIT) { if (document.documentElement.scrollHeight <= innerHeight + 1) break; el.classList.add(c); } };
+      const ic = el.querySelector('.w1-icol'); for (const c of FIT) { if (document.documentElement.scrollHeight <= innerHeight + 1 && (!ic || ic.scrollHeight <= ic.clientHeight + 1)) break; el.classList.add(c); } };
     run(); (document.fonts ? document.fonts.ready : Promise.resolve()).then(() => setTimeout(run, 60)); setTimeout(run, 900);
     if (!window.__w1Fit) { window.__w1Fit = true; let t; addEventListener('resize', () => { clearTimeout(t); t = setTimeout(() => { const v = document.getElementById('v-brief'); if (v && v.classList.contains('on') && v.querySelector('.w1b')) fitBrief(v); }, 150); }); }
   }

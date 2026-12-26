@@ -15,7 +15,7 @@ const spark = (a, {col = 'var(--ink2)', base = null, fill = false} = {}) => { co
 let SPY, DD, PAGES, TA, seq = 0, stop = null;
 const none = () => null, usOpen = () => { const n = new Date(new Date().toLocaleString('en-US', {timeZone: 'America/New_York'})), m = n.getHours() * 60 + n.getMinutes(); return n.getDay() > 0 && n.getDay() < 6 && m >= 570 && m <= 980 };
 const taLib = () => window.seoksChart ? Promise.resolve() : TA = TA || new Promise((ok, no) => { const x = document.createElement('script'); x.src = '/ta/chart.js?v=' + Date.now().toString(36).slice(0, -4); x.onload = ok; x.onerror = () => { TA = null; no(new Error('ta/chart.js')) }; document.head.append(x) });
-const css = () => { if (!document.getElementById('bs-css')) { const x = document.createElement('link'); x.id = 'bs-css'; x.rel = 'stylesheet'; x.href = '/brief/css/stock.css?v=3'; document.head.append(x) } };
+const css = () => { if (!document.getElementById('bs-css')) { const x = document.createElement('link'); x.id = 'bs-css'; x.rel = 'stylesheet'; x.href = '/brief/css/stock.css?v=4'; document.head.append(x) } };
 /* 시세: 서버의 1분 묶음, 안 되면 30분마다 쓰는 live.json */
 const quote = async t => { const q = location.origin === 'https://seoks.app' ? await get(`https://picker-api.3-34-169-45.sslip.io/quote?t=${encodeURIComponent(t)}`).then(x => x.q?.[t]).catch(none) : null; return q || await get('/chart/data/live.json').then(x => x.q?.[t]).catch(none) };
 const FIND = `<form class="find"><input name="q" placeholder="다른 티커" aria-label="다른 티커" autocapitalize="characters" autocomplete="off" spellcheck="false"></form>`;

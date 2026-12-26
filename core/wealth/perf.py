@@ -66,6 +66,9 @@ def _px_series(hub, t):
             idx = idx * (c + div.get(k, 0)) / prev
         out[k] = idx
         prev = c
+    if out:
+        d1 = max(out)
+        out.update({k: out[d1] * m for k, m in B.px_tail(t, d1).items()})
     return out
 
 

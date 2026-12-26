@@ -1,0 +1,3817 @@
+{
+ "v": 1,
+ "about": "노선도 id마다의 정상 기준(12/25). 칸의 뜻은 README.md. 추천 길(acct.*)은 check.py에 있음. unknown은 확인하지 못한 것이며 짐작으로 채우지 않음",
+ "items": [
+  {
+   "id": "s_text",
+   "name": "글로 읽는 자료",
+   "files": [
+    {
+     "repo": "ledger",
+     "path": "digest/clean/*-am/clean.done",
+     "how": "json",
+     "time": "at",
+     "time_kind": "at",
+     "max_h": 80,
+     "fields": [
+      "ed",
+      "src_date",
+      "chunks",
+      "rows",
+      "at",
+      "by_src.tg"
+     ],
+     "ranges": [
+      {
+       "path": "by_src.tg",
+       "min": 200,
+       "max": 4000
+      },
+      {
+       "path": "chunks",
+       "min": 1,
+       "max": 6
+      }
+     ],
+     "evidence": [
+      "core/runner/brief_clean.py:104-107 at과 갈래별 줄 수를 회차마다 씀",
+      "core/runner/jobs.json brief-clean: nd-telegram 뒤에 먼저 돌고, 만들어졌으면 04:20 칸은 건너뜀"
+     ],
+     "note": "정리층. 확장자는 .done이지만 내용은 JSON. 예정 시각(04:20)보다 먼저(03:49) 만들어지는 날이 보통이라 job을 못 씀. 월요일 판이 없는 주가 있어 80시간. by_src.x는 0이면 칸이 없음"
+    },
+    {
+     "repo": "ledger",
+     "path": "digest/day/*/am.json",
+     "how": "json",
+     "time": "date",
+     "time_kind": "date",
+     "max_h": 84,
+     "fields": [
+      "date",
+      "when",
+      "cards[].event_id",
+      "cards[].claim",
+      "cards[].conf",
+      "cards[].score",
+      "cards[].stance",
+      "cards[].src",
+      "cards[].valid_until",
+      "cards[].by"
+     ],
+     "count": {
+      "path": "cards",
+      "min": 35,
+      "max": 120
+     },
+     "ranges": [
+      {
+       "path": "cards[].conf",
+       "min": 0,
+       "max": 100
+      },
+      {
+       "path": "cards[].score",
+       "min": 0,
+       "max": 100
+      }
+     ],
+     "evidence": [
+      "실제 파일 12/24(70장)·12/25(66장)를 열어 모든 카드의 공통 칸 확인. AI 예약(석스 소화 am)이 쓰는 파일이라 만드는 코드 줄은 없음"
+     ],
+     "note": "아침 카드. made_at은 있는 날도 없는 날도 있어 date를 봄. 일·월에는 판이 없어 토요일 0시부터 화요일 아침까지 84시간"
+    },
+    {
+     "repo": "hub",
+     "path": "core/data/flow_status.json",
+     "how": "json",
+     "time": "at",
+     "time_kind": "at",
+     "job": "flow-check",
+     "grace_min": 200,
+     "fields": [
+      "at",
+      "date",
+      "seen.news_data",
+      "seen.ledger_dir",
+      "seen.ledger_events",
+      "flags",
+      "sources[].id",
+      "sources[].name",
+      "alerted"
+     ],
+     "count": {
+      "path": "sources",
+      "min": 14,
+      "max": 25,
+      "drop_pct": 10
+     },
+     "evidence": [
+      "core/data/flow.py:267-271 at을 회차마다 씀",
+      "core/runner/jobs.json flow-check: 09:47·21:47, late_ok_min 180"
+     ],
+     "note": "자료가 모이고 쓰이는지 세는 점검판. 09:47 칸이 12:40에 돈 적이 있어 여유 200분"
+    }
+   ],
+   "unknown": [
+    "X 글: 정리층의 X 줄이 12/14~12/19와 12/25에 0이다. 카드에는 따로 더해지므로 0을 이상으로 볼지 정하지 못해 기준에서 뺌",
+    "텔레그램·X 원자료(news-data 저장소)는 이 작업 자리에 없어 열어 보지 못함"
+   ]
+  },
+  {
+   "id": "s_rep",
+   "name": "리포트",
+   "files": [
+    {
+     "repo": "ledger",
+     "path": "reports/daily10/20*.json",
+     "how": "json",
+     "time": "updated",
+     "time_kind": "at",
+     "max_h": 30,
+     "fields": [
+      "date",
+      "picks[].id",
+      "picks[].title",
+      "picks[].broker",
+      "picks[].date",
+      "picks[].pages",
+      "picks[].us",
+      "picks[].axis",
+      "picks[].text",
+      "picks[].picked_at",
+      "done",
+      "updated"
+     ],
+     "count": {
+      "path": "picks",
+      "min": 0,
+      "max": 4
+     },
+     "ranges": [
+      {
+       "path": "picks[].pages",
+       "min": 3,
+       "max": 400
+      }
+     ],
+     "evidence": [
+      "core/reports/daily10.py:703-709 고른 뒤 updated를 찍고 씀",
+      "core/reports/daily10.py:559-560 이미 세 편이거나 21시 뒤에 끝났으면 건너뜀"
+     ],
+     "note": "낮에 세 편을 채우면 17:30 칸을 건너뛰므로 job 대신 30시간(하루 + 밤 지연 5시간). 문턱을 못 넘은 날은 0편도 정상. 글로벌은 3쪽부터 받음"
+    },
+    {
+     "repo": "ledger",
+     "path": "reports/cards/index.json",
+     "how": "json",
+     "time": "updated",
+     "time_kind": "at",
+     "max_h": 96,
+     "fields": [
+      "updated",
+      "cards.*.title",
+      "cards.*.broker",
+      "cards.*.date",
+      "cards.*.pages",
+      "cards.*.axis",
+      "cards.*.tags",
+      "cards.*.tickers",
+      "cards.*.thesis",
+      "cards.*.reader",
+      "cards.*.ok",
+      "cards.*.made_at"
+     ],
+     "count": {
+      "path": "cards",
+      "min": 30,
+      "max": 2000,
+      "drop_pct": 10
+     },
+     "evidence": [
+      "core/reports/card.py:389 자리, core/reports/card.py:396 updated를 찍음",
+      "실제 파일 34장의 공통 칸 확인. 깃 이력: 12/20, 12/23 0시, 12/24 15시, 12/25 02:50에 바뀜"
+     ],
+     "note": "카드가 늘 때만 바뀜. 고르기가 이틀 빠지는 날이 있어 96시간"
+    },
+    {
+     "repo": "ledger",
+     "path": "reports/global/index.json",
+     "how": "json",
+     "time": "updated",
+     "time_kind": "at",
+     "max_h": 110,
+     "fields": [
+      "updated",
+      "count.macro",
+      "items.*.name",
+      "items.*.date",
+      "items.*.broker",
+      "items.*.title",
+      "items.*.pages",
+      "items.*.kind",
+      "items.*.at"
+     ],
+     "count": {
+      "path": "items",
+      "min": 230,
+      "max": 20000,
+      "drop_pct": 5
+     },
+     "evidence": [
+      "core/reports/global_in.py:411-418 새 글이 있을 때만 씀(바뀐 게 없는 날은 그대로)"
+     ],
+     "note": "글로벌 증권사 PDF 장부. 바뀐 날만 쓰므로 주말과 휴일을 넣어 110시간"
+    }
+   ],
+   "unknown": [
+    "깊이 읽기(reports/deep/queue.json): 첫 회차 전이라 items와 days가 비어 있고 updated도 없음. 첫 결과가 나온 뒤 기준을 정해야 함"
+   ]
+  },
+  {
+   "id": "s_earn",
+   "name": "실적과 어닝콜",
+   "files": [
+    {
+     "repo": "hub",
+     "path": "core/data/yf_est.json",
+     "how": "json",
+     "time": "at",
+     "time_kind": "at",
+     "job": "yf-est",
+     "grace_min": 300,
+     "fields": [
+      "at",
+      "count",
+      "want",
+      "data.*.eps_trend",
+      "data.*.eps_revisions",
+      "data.*.earnings_estimate",
+      "data.*.revenue_estimate",
+      "data.*.price_targets",
+      "data.*.derived.n",
+      "data.*.derived.tgt",
+      "data.*.got",
+      "hist.fail"
+     ],
+     "count": {
+      "path": "data",
+      "min": 125,
+      "max": 180,
+      "drop_pct": 10
+     },
+     "ranges": [
+      {
+       "path": "hist.fail",
+       "min": 0,
+       "max": 0
+      }
+     ],
+     "evidence": [
+      "core/data/yf_est.py:286-294 at을 회차마다 찍고 씀",
+      "core/runner/jobs.json yf-est: 화~토 08:45, late_ok_min 240"
+     ],
+     "note": "시각이 '2026-12-25 07:28 KST' 꼴이라 ISO가 아님. 검사기가 이 꼴도 읽어야 함. 야후 추정치. 140곳 가운데 136곳, 늘 비는 4곳은 비상장·야후에 없음"
+    },
+    {
+     "repo": "hub",
+     "path": "core/radar/yf_fin.json",
+     "how": "json",
+     "time": "at",
+     "time_kind": "at",
+     "job": "radar-yf",
+     "grace_min": 540,
+     "fields": [
+      "at",
+      "by.*.ccy",
+      "by.*.at",
+      "by.*.q[].end"
+     ],
+     "count": {
+      "path": "by",
+      "min": 130,
+      "max": 200,
+      "drop_pct": 5
+     },
+     "evidence": [
+      "core/radar/yf_fin.py:110-115 회사마다와 파일 전체에 at을 찍음",
+      "core/runner/jobs.json radar-yf: 07:15·19:45"
+     ],
+     "note": "분기 숫자 칸(revenue 등)은 회사마다 빠진 것이 있어 필수에서 뺌. 07:15 칸이 15:58에 돈 적이 있어 여유 9시간"
+    },
+    {
+     "repo": "ledger",
+     "path": "digest/calls/_status.json",
+     "how": "json",
+     "time": "at",
+     "time_kind": "at",
+     "job": "earnings-collect",
+     "grace_min": 180,
+     "fields": [
+      "at",
+      "contract",
+      "progress.cells",
+      "progress.have",
+      "progress.latest_have",
+      "progress.latest_of",
+      "progress.missing",
+      "drive"
+     ],
+     "evidence": [
+      "core/earnings/collect.py:604 at(UTC)",
+      "core/earnings/collect.py:830-839 progress를 회차마다 씀"
+     ],
+     "note": "at이 UTC(+00:00)라 시간대를 바꿔 견줌. radar-call-chase도 회사 몇 곳만 넣고 같은 파일을 덮어써 progress 수가 작아질 수 있으므로 건수 기준은 두지 않음"
+    },
+    {
+     "repo": "hub",
+     "path": "radar/crosscheck.json",
+     "how": "json",
+     "time": "built",
+     "time_kind": "at",
+     "max_h": 30,
+     "fields": [
+      "built",
+      "days",
+      "n",
+      "items[].t",
+      "items[].call_date",
+      "items[].fq",
+      "items[].claims",
+      "items[].peers",
+      "items[].url",
+      "semi.facts"
+     ],
+     "count": {
+      "path": "items",
+      "min": 0,
+      "max": 140
+     },
+     "evidence": [
+      "core/radar/crosscheck.py:245-250 built를 회차마다 찍음",
+      "core/radar/crosscheck.py:188 뒤: 최근 21일 콜만 담음"
+     ],
+     "note": "어닝콜 검증대. radar-rebuild 말고도 다른 작업 뒤에 자주 다시 만들어져 30시간으로 봄. 실적 철이 아니면 회사 수가 0에 가까워도 정상"
+    }
+   ],
+   "unknown": [
+    "SEC·보도자료와 야후를 견준 결과(radar/coverage.json)는 이번에 열어 보지 않아 뺌. crosscheck.py는 어닝콜 검증대 재료이고 숫자 대조는 coverage.py 몫으로 보임"
+   ]
+  },
+  {
+   "id": "s_px",
+   "name": "주가",
+   "files": [
+    {
+     "repo": "hub",
+     "path": "core/data/prices/status.json",
+     "how": "json",
+     "time": "daily.us.asof",
+     "time_kind": "asof_us",
+     "late_days": 1,
+     "fields": [
+      "updated",
+      "daily.us.at",
+      "daily.us.expected",
+      "daily.us.asof",
+      "sample.SPY.close",
+      "sample.^GSPC.close",
+      "sample.^VIX.close",
+      "live.at",
+      "universe.apps"
+     ],
+     "ranges": [
+      {
+       "path": "daily.us.universe",
+       "min": 800,
+       "max": 1200
+      },
+      {
+       "path": "daily.us.stale_n",
+       "min": 0,
+       "max": 17
+      },
+      {
+       "path": "daily.us.fail_n",
+       "min": 0,
+       "max": 17
+      }
+     ],
+     "evidence": [
+      "core/data/pool.py:324 묵은 종목이 2% 안일 때만 asof를 적고 아니면 null",
+      "core/data/pool.py:383-391 status에 옮김"
+     ],
+     "note": "asof가 null이면 그 자체로 이상. ok는 그 회차에 새로 받은 수라 작아도 정상. 아침 06:12~07:40 사이를 봐주려고 하루 여유"
+    },
+    {
+     "repo": "hub",
+     "path": "core/data/prices/status.json",
+     "how": "json",
+     "time": "daily.kr.asof",
+     "time_kind": "asof_kr",
+     "late_days": 1,
+     "fields": [
+      "daily.kr.at",
+      "daily.kr.expected",
+      "daily.kr.asof"
+     ],
+     "ranges": [
+      {
+       "path": "daily.kr.universe",
+       "min": 1250,
+       "max": 1700
+      },
+      {
+       "path": "daily.kr.stale_n",
+       "min": 0,
+       "max": 27
+      },
+      {
+       "path": "daily.kr.fail_n",
+       "min": 0,
+       "max": 27
+      }
+     ],
+     "evidence": [
+      "core/data/pool.py:320-324 국내도 같은 규칙(묵은 종목 2% 안)"
+     ],
+     "note": "국내 일봉은 16:40·17:20에 받음. 장 마감부터 그때까지를 봐주려고 하루 여유"
+    },
+    {
+     "repo": "hub",
+     "path": "core/data/alpaca/daily.json",
+     "how": "json",
+     "time": "made",
+     "time_kind": "at",
+     "job": "alpaca-daily",
+     "grace_min": 600,
+     "fields": [
+      "made",
+      "ok",
+      "feed",
+      "asof",
+      "summary.universe",
+      "summary.got",
+      "summary.compared",
+      "summary.near_rate",
+      "summary.diff_n",
+      "errors"
+     ],
+     "ranges": [
+      {
+       "path": "summary.got",
+       "min": 780,
+       "max": 1200
+      },
+      {
+       "path": "summary.compared",
+       "min": 780,
+       "max": 1200
+      },
+      {
+       "path": "summary.near_rate",
+       "min": 0.98,
+       "max": 1
+      }
+     ],
+     "evidence": [
+      "core/data/alpaca.py:177 made",
+      "core/data/alpaca.py:248 asof와 summary"
+     ],
+     "note": "야후 종가와 알파카 대조. 07:52 칸이 08:38~16:00에 돌아 여유 10시간"
+    },
+    {
+     "repo": "hub",
+     "path": "core/data/kiwoom/us.json",
+     "how": "json",
+     "time": "made",
+     "time_kind": "at",
+     "job": "kiwoom-us",
+     "grace_min": 600,
+     "fields": [
+      "made",
+      "ok",
+      "asof",
+      "summary.us_daily.universe",
+      "summary.us_daily.got",
+      "summary.us_daily.compared",
+      "token.ok"
+     ],
+     "ranges": [
+      {
+       "path": "summary.us_daily.got",
+       "min": 115,
+       "max": 200
+      },
+      {
+       "path": "summary.us_daily.compared",
+       "min": 100,
+       "max": 200
+      }
+     ],
+     "evidence": [
+      "core/data/kiwoom.py:511-556 키움 미국 일봉과 풀 종가 대조",
+      "core/data/kiwoom.py:563-605 made와 ok를 씀"
+     ],
+     "note": "작업 폴더의 12/24 14:28 판은 compared 0이라 이 기준에 걸리고, 깃허브의 12/25 10:54 판은 125로 통과. ok는 견준 수가 0이어도 true라 믿을 수 없음. 06:20 칸이 14:54까지 밀려 여유 10시간"
+    }
+   ],
+   "unknown": [
+    "키움 미국 종가 일치율(summary.us_daily.match_rate)이 0.35~0.61로 낮다. 까닭을 확인하지 못해 정상 범위를 정하지 못함",
+    "종목별 일봉 원본(/srv/seoks/data/prices)은 서버에만 있어 열어 보지 못함"
+   ]
+  },
+  {
+   "id": "s_mac",
+   "name": "금리·유동성·심리",
+   "files": [
+    {
+     "repo": "hub",
+     "path": "core/series/us_macro_board.json",
+     "how": "json",
+     "time": "updated",
+     "time_kind": "at",
+     "job": "macro-us",
+     "grace_min": 150,
+     "fields": [
+      "updated",
+      "cards[].id",
+      "cards[].name",
+      "cards[].read",
+      "cmdty_brief.*.value",
+      "cmdty_brief.*.date",
+      "tga_last",
+      "status.ok"
+     ],
+     "count": {
+      "path": "cards",
+      "min": 14,
+      "max": 24,
+      "drop_pct": 10
+     },
+     "ranges": [
+      {
+       "path": "cards[].pos_3y",
+       "min": 0,
+       "max": 100
+      }
+     ],
+     "evidence": [
+      "core/data/macro_us.py:391-403 카드 모음과 updated를 회차마다 씀",
+      "core/runner/jobs.json macro-us: 06:05·06:42·18:30"
+     ],
+     "note": "시각이 '2026-12-25 07:28 KST' 꼴이라 ISO가 아님. 검사기가 이 꼴도 읽어야 함. 금리·유동성·변동성 카드 16장. COT 넷과 국채 입찰 카드는 value·date가 없는 다른 모양이라 필수에서 뺌"
+    },
+    {
+     "repo": "hub",
+     "path": "core/series/us_sentiment.json",
+     "how": "json",
+     "time": "updated",
+     "time_kind": "at",
+     "job": "gemini-sheet-sync",
+     "grace_min": 180,
+     "fields": [
+      "updated",
+      "last.fg",
+      "last.pc",
+      "last.aaii",
+      "last.margin",
+      "n",
+      "run.sheet.ok",
+      "run.cboe.ok",
+      "data"
+     ],
+     "count": {
+      "path": "data",
+      "min": 24,
+      "max": 3000,
+      "drop_pct": 0
+     },
+     "ranges": [
+      {
+       "path": "data.*.fg",
+       "min": 0,
+       "max": 100
+      },
+      {
+       "path": "data.*.pc.total",
+       "min": 0.3,
+       "max": 2.5
+      }
+     ],
+     "evidence": [
+      "core/data/sheet_sync.py:374-376 updated와 지표별 마지막 날",
+      "core/data/sheet_sync.py:382-389 시트와 Cboe가 둘 다 실패하면 안 씀"
+     ],
+     "note": "CNN 공포탐욕·풋콜·AAII·증거금. 날마다 있는 칸이 달라 data 속 칸은 범위만 봄"
+    },
+    {
+     "repo": "hub",
+     "path": "core/series/us_breadth.json",
+     "how": "json",
+     "time": "updated",
+     "time_kind": "at",
+     "job": "macro-more-daily",
+     "grace_min": 600,
+     "fields": [
+      "updated",
+      "last",
+      "n",
+      "data.*.spx.a200",
+      "data.*.spx.a50",
+      "data.*.spx.n"
+     ],
+     "count": {
+      "path": "data",
+      "min": 998,
+      "max": 3000,
+      "drop_pct": 0
+     },
+     "ranges": [
+      {
+       "path": "data.*.spx.a200",
+       "min": 0,
+       "max": 100
+      },
+      {
+       "path": "data.*.spx.a50",
+       "min": 0,
+       "max": 100
+      }
+     ],
+     "evidence": [
+      "core/data/macro_more.py:85-94 put_series가 updated·n·last를 씀",
+      "core/data/macro_more.py:187-192 시장 폭"
+     ],
+     "note": "macro-more-daily의 대표 산출물. 07:50 칸이 13:27~16:40에 돌아 여유 10시간"
+    },
+    {
+     "repo": "hub",
+     "path": "core/series/tga_daily.json",
+     "how": "json",
+     "time": "made",
+     "time_kind": "at",
+     "job": "macro-tga-daily",
+     "grace_min": 600,
+     "fields": [
+      "made",
+      "first",
+      "last",
+      "n",
+      "unit",
+      "rows"
+     ],
+     "count": {
+      "path": "rows",
+      "min": 3000,
+      "max": 6000,
+      "drop_pct": 0
+     },
+     "evidence": [
+      "core/data/macro_free.py:158-161 made·last·n과 rows",
+      "core/runner/jobs.json macro-tga-daily: 06:40·19:40"
+     ],
+     "note": "재무부 현금(10억 달러). 원천이 이틀쯤 늦게 나와 last는 오늘보다 앞이 정상. 06:40 칸이 14:55에 돈 적이 있어 여유 10시간"
+    }
+   ],
+   "unknown": [
+    "AAII와 ICI 직접 받기는 HTTP 403으로 막혀 있음(core/data/macro_more/status.json의 aaii.blocked·ici.blocked). AAII 값은 구글 시트로만 들어옴",
+    "FRED 원값은 비공개 장부 쪽에 쌓여 한 파일로 확인하지 못함"
+   ]
+  },
+  {
+   "id": "s_big",
+   "name": "큰손의 매매",
+   "files": [
+    {
+     "repo": "hub",
+     "path": "core/etf/board.json",
+     "how": "json",
+     "time": "updated",
+     "time_kind": "at",
+     "job": "etf-board",
+     "grace_min": 150,
+     "fields": [
+      "updated",
+      "asof",
+      "n_etfs",
+      "n_ok",
+      "price_asof",
+      "common",
+      "flow[].t",
+      "flow[].buy",
+      "flow[].sell",
+      "etfs[].code",
+      "etfs[].name",
+      "etfs[].house",
+      "etfs[].asof",
+      "etfs[].cmp",
+      "etfs[].n",
+      "etfs[].top",
+      "etfs[].chg",
+      "etfs[].ret",
+      "etfs[].late"
+     ],
+     "count": {
+      "path": "etfs",
+      "min": 50,
+      "max": 80,
+      "drop_pct": 5
+     },
+     "ranges": [
+      {
+       "path": "etfs[].n",
+       "min": 5,
+       "max": 400
+      },
+      {
+       "path": "n_ok",
+       "min": 50,
+       "max": 80
+      },
+      {
+       "path": "n_late",
+       "min": 0,
+       "max": 6
+      }
+     ],
+     "evidence": [
+      "core/etf/board.py:343-350 updated를 회차마다 찍고 씀",
+      "core/runner/jobs.json etf-board: 18:50·20:45·03:50·08:00"
+     ],
+     "note": "국내 액티브 ETF 56개. 18:50 칸이 20:35에 돈 적이 있어 여유 150분"
+    },
+    {
+     "repo": "hub",
+     "path": "core/data/fv_insider.json",
+     "how": "json",
+     "time": "at",
+     "time_kind": "at",
+     "job": "fv-insider",
+     "grace_min": 240,
+     "fields": [
+      "at",
+      "got",
+      "warn",
+      "keep_days",
+      "sell_min_usd",
+      "cols",
+      "rows"
+     ],
+     "count": {
+      "path": "rows",
+      "min": 1500,
+      "max": 8000,
+      "drop_pct": 15
+     },
+     "evidence": [
+      "core/data/finviz_insider.py:318-323 받은 것이 있을 때만 at과 rows를 씀",
+      "core/runner/jobs.json fv-insider: 09:10(화~토)·21:10(월~금), late_ok_min 240"
+     ],
+     "note": "시각이 '2026-12-25 07:28 KST' 꼴이라 ISO가 아님. 검사기가 이 꼴도 읽어야 함. 지금 실제로 늦음: 12/24 21:10 칸이 돌지 않아 12/23 21:26에 멈춰 있음. rows는 60일이 지나면 지워져 조금씩 줄 수 있음"
+    },
+    {
+     "repo": "guru13f",
+     "path": "data/stats.json",
+     "how": "json",
+     "fresh": "none",
+     "fields": [
+      "[].sec"
+     ],
+     "count": {
+      "path": "",
+      "min": 20,
+      "max": 40
+     },
+     "evidence": [
+      "guru13f/CLAUDE.md:10 분기 갱신은 2·5·8·11월 18일 예약",
+      "guru13f/pipeline/run_update.sh compute.py가 통계를 새로 만듦"
+     ],
+     "note": "맨 바깥이 목록이라 시각은 첫 칸(sec=info)의 built에 있음(2026-12-08 12:06 UTC, 기준 분기 2026-09-30, 구루 30곳). 분기마다만 바뀜. count의 path 빈 글자는 바깥 목록 자체를 뜻함. 다음 갱신은 2027-02-18"
+    }
+   ],
+   "unknown": [
+    "guru13f 깃 이력은 접근 권한이 없어 확인하지 못함",
+    "구루별 파일(data/firms, 30개)은 이름에 날짜가 없고 바깥이 목록이라 기준에서 뺌"
+   ]
+  },
+  {
+   "id": "brief",
+   "name": "석스 브리프",
+   "files": [
+    {
+     "repo": "hub",
+     "path": "core/brief/editions/2*.json",
+     "how": "json",
+     "time": "published_at",
+     "time_kind": "at",
+     "job": "brief-release",
+     "grace_min": 30,
+     "fields": [
+      "v",
+      "edition",
+      "no",
+      "asof",
+      "state",
+      "published_at",
+      "late",
+      "nums",
+      "checks",
+      "front.summary",
+      "front.meaning",
+      "front.hot",
+      "brief.regime.name",
+      "brief.regime.why",
+      "brief.signals",
+      "brief.ifthen",
+      "brief.by",
+      "locked_at",
+      "snap",
+      "nums.*.v",
+      "nums.*.unit",
+      "nums.*.asof",
+      "nums.*.src",
+      "nums.*.label",
+      "nums.*.d",
+      "front.hot[].title",
+      "front.hot[].fact",
+      "front.hot[].rank",
+      "front.hot[].src"
+     ],
+     "count": {
+      "path": "front.hot",
+      "min": 7,
+      "max": 12
+     },
+     "ranges": [
+      {
+       "path": "no",
+       "min": 14,
+       "max": 100000
+      }
+     ],
+     "evidence": [
+      "core/brief/tools/release.py:247 published_at = 정시면 08:30, 늦으면 실제 시각",
+      "core/brief/tools/release.py:233-238 front.summary·meaning·hot·brief.regime이 비면 공개하지 않음(마감 잠금은 예외)",
+      "core/brief/tools/today.py:13 화~토이고 전날이 미국 거래일일 때만 발행"
+     ],
+     "note": "index.json이 이름순 끝이라 2*.json으로 봄. 미국 휴장 다음 날(12/26 토, 1/2 토 등)은 쉬므로 작업 시각만 보면 거짓 늦음이 남. 핫이슈는 지금까지 7~10건",
+     "after_us": true
+    },
+    {
+     "repo": "hub",
+     "path": "core/brief/editions/2*.json",
+     "how": "json",
+     "time": "asof",
+     "time_kind": "asof_us",
+     "late_days": 1,
+     "fields": [
+      "edition",
+      "asof"
+     ],
+     "count": {
+      "path": "nums",
+      "min": 40,
+      "max": 250
+     },
+     "evidence": [
+      "core/brief/tools/today.py:140 asof = 판 날짜 앞의 마지막 미국 거래일"
+     ],
+     "note": "같은 판의 종가 날짜. 마감 뒤 08:30 공개 전까지 하루 뒤지는 것은 정상. 숫자 칸은 지금까지 51~117개"
+    },
+    {
+     "repo": "hub",
+     "path": "core/brief/editions/index.json",
+     "how": "json",
+     "time": "updated",
+     "time_kind": "at",
+     "job": "brief-release",
+     "grace_min": 30,
+     "fields": [
+      "updated",
+      "editions[].edition",
+      "editions[].no",
+      "editions[].asof",
+      "editions[].title",
+      "editions[].summary",
+      "editions[].published_at",
+      "editions[].late",
+      "editions[].revised"
+     ],
+     "count": {
+      "path": "editions",
+      "min": 14,
+      "drop_pct": 0
+     },
+     "evidence": [
+      "core/brief/tools/release.py:67-69 판마다 한 줄, updated는 공개·수정·내리기 때 찍음"
+     ],
+     "note": "한 판을 내리면 한 줄 줄어듦(release.py:109). 쉬는 날은 위와 같음",
+     "after_us": true
+    },
+    {
+     "repo": "hub",
+     "path": "core/brief/hub.json",
+     "how": "json",
+     "time": "publishedAt",
+     "time_kind": "at",
+     "job": "brief-release",
+     "grace_min": 30,
+     "fields": [
+      "key",
+      "date",
+      "label",
+      "title",
+      "summary",
+      "link",
+      "publishedAt"
+     ],
+     "evidence": [
+      "core/brief/tools/release.py:75 publishedAt은 UTC로 적음(+00:00)"
+     ],
+     "note": "가판대 카드. 시간대를 풀어 비교할 것",
+     "after_us": true
+    }
+   ],
+   "unknown": [
+    "브리프가 쉬는 날(미국 휴장 다음 날)을 job 규칙만으로는 가를 수 없음. 검사기가 core/calendar.json us.closed로 걸러야 함"
+   ]
+  },
+  {
+   "id": "seoko",
+   "name": "석코노미",
+   "files": [
+    {
+     "repo": "hub",
+     "path": "core/seokonomy/issues/index.json",
+     "how": "json",
+     "time": "updated",
+     "time_kind": "at",
+     "job": "seokonomy-release",
+     "grace_min": 90,
+     "fields": [
+      "updated",
+      "issues[].issue",
+      "issues[].date",
+      "issues[].headline",
+      "issues[].summary",
+      "issues[].reading",
+      "issues[].range",
+      "issues[].pub",
+      "issues[].v"
+     ],
+     "count": {
+      "path": "issues",
+      "min": 2,
+      "drop_pct": 0
+     },
+     "evidence": [
+      "core/brief/tools/weekly.py:269-272 put_index가 공개 때 한 줄 넣고 updated를 찍음"
+     ],
+     "note": "일 06:57 공개. 지난 두 호는 07:09와 07:50"
+    },
+    {
+     "repo": "hub",
+     "path": "core/seokonomy/issues/2*.json",
+     "how": "json",
+     "time": "published_at",
+     "time_kind": "at",
+     "job": "seokonomy-release",
+     "grace_min": 90,
+     "fields": [
+      "v",
+      "issue",
+      "date",
+      "asof",
+      "range",
+      "state",
+      "title",
+      "summary",
+      "tabs",
+      "nums",
+      "published_at",
+      "locked_at",
+      "tabs[].id",
+      "tabs[].name",
+      "tabs[].title",
+      "tabs[].blocks",
+      "nums.*.v",
+      "nums.*.asof",
+      "nums.*.src",
+      "nums.*.label",
+      "nums.*.d"
+     ],
+     "count": {
+      "path": "tabs",
+      "min": 5,
+      "max": 9
+     },
+     "evidence": [
+      "core/brief/tools/weekly.py:337 state·published_at을 찍고 issues/<토>.json으로 저장"
+     ],
+     "note": "12/27 호부터 새 화면 글은 issues/n3/에 따로 나감. 이 파일은 그대로 씀"
+    },
+    {
+     "repo": "hub",
+     "path": "core/seokonomy/next/2*.json",
+     "how": "json",
+     "time": "ed",
+     "time_kind": "date",
+     "max_h": 200,
+     "fields": [
+      "v",
+      "ed",
+      "asof",
+      "rules",
+      "inputs",
+      "missing_inputs",
+      "counts",
+      "cards",
+      "states",
+      "table",
+      "track",
+      "table[].sub",
+      "table[].sub_ko",
+      "table[].n_all",
+      "cards[].card",
+      "cards[].sub",
+      "cards[].sub_ko",
+      "cards[].state",
+      "cards[].rank",
+      "cards[].rule"
+     ],
+     "count": {
+      "path": "table",
+      "min": 115,
+      "max": 140,
+      "drop_pct": 10
+     },
+     "ranges": [
+      {
+       "path": "cards[].rank",
+       "min": 1,
+       "max": 140
+      }
+     ],
+     "evidence": [
+      "core/seokonomy/tools/next_scan.py:765 out을 <ed>.json으로 저장",
+      "core/seokonomy/tools/next_scan.py:755 카드는 많아야 3장",
+      "core/runner/jobs.json seokonomy-pool 0 7 * * 6"
+     ],
+     "note": "ed는 토요일 날짜뿐이라 다음 토 07:00까지 175시간, 밀림을 더해 200시간. 업종 126개"
+    },
+    {
+     "repo": "hub",
+     "path": "core/seokonomy/week/2*-pool.json",
+     "how": "json",
+     "time": "made",
+     "time_kind": "at",
+     "job": "seokonomy-pool",
+     "grace_min": 180,
+     "fields": [
+      "sat",
+      "made",
+      "missing",
+      "calls_tone",
+      "lens_week",
+      "lead_vs_est",
+      "etf_week",
+      "surprise_week",
+      "index_events",
+      "depth_topics"
+     ],
+     "evidence": [
+      "core/seokonomy/tools/week_pool.py:414 made를 회차마다 찍음",
+      "core/seokonomy/tools/week_pool.py:439 <토>-pool.json"
+     ],
+     "note": "missing은 못 읽은 재료 이름 목록이라 비어야 좋음. 12/19 판은 넷이 빠져 있음(장부 없이 돌림)"
+    }
+   ],
+   "unknown": [
+    "core/seokonomy/issues/n3/<토>.json(새 화면): 첫 파일이 12/27에 생겨 확인 못 함",
+    "week-pool의 missing이 몇 개까지 정상인지: 한 회차뿐이고 그 회차에 넷이 빠져 기준을 정하지 못함"
+   ]
+  },
+  {
+   "id": "research",
+   "name": "글로벌 리서치",
+   "files": [
+    {
+     "repo": "ledger",
+     "path": "research/www/sheets/20*.html",
+     "how": "glob",
+     "time": "@name",
+     "time_kind": "date",
+     "max_h": 33,
+     "fields": [],
+     "evidence": [
+      "research/README.md:18 매일 05:47 예약이 한 장을 만듦",
+      "깃 이력: 12/18~12/25 날마다 05:51~06:08에 올라옴"
+     ],
+     "note": "하루 한 장. 주말에도 나옴. 이름 날짜 0시부터 다음 장이 나오는 아침까지 30시간에 여유 3시간"
+    },
+    {
+     "repo": "hub",
+     "path": "core/research/hub.json",
+     "how": "json",
+     "time": "date",
+     "time_kind": "date",
+     "max_h": 36,
+     "fields": [
+      "key",
+      "date",
+      "label",
+      "title",
+      "summary",
+      "count"
+     ],
+     "ranges": [
+      {
+       "path": "count",
+       "min": 14,
+       "max": 5000
+      }
+     ],
+     "evidence": [
+      "core/research/hub_feed.py:32-52 목록의 가장 새 날짜를 옮기고, 같으면 다시 쓰지 않음"
+     ],
+     "note": "가판대 새 장 신호. 새 장이 나온 날만 바뀜. 06:10·08:50·11:20에 봄. count는 쌓인 장 수(숫자)"
+    }
+   ],
+   "unknown": [
+    "목록 파일(research/www/sheets/index.json)은 맨 바깥이 목록이라 뺌. 지금 14장, 칸은 d·t·k로 모두 있음",
+    "research.seoks.app에 실제로 놓인 사본(/srv/seoks/www/research)은 서버에만 있어 확인하지 못함"
+   ]
+  },
+  {
+   "id": "future",
+   "name": "이미 와 있는 미래",
+   "files": [
+    {
+     "repo": "hub",
+     "path": "core/future/map.json",
+     "how": "json",
+     "fresh": "none",
+     "fields": [
+      "schema",
+      "locked",
+      "review",
+      "judge",
+      "pieces[].id",
+      "pieces[].name",
+      "pieces[].kind",
+      "pieces[].of",
+      "pieces[].now",
+      "pieces[].verdict",
+      "pieces[].p20",
+      "pieces[].by",
+      "pieces[].check",
+      "pieces[].wrong",
+      "pieces[].keys"
+     ],
+     "count": {
+      "path": "pieces",
+      "min": 18,
+      "max": 18,
+      "drop_pct": 0
+     },
+     "ranges": [
+      {
+       "path": "pieces[].now",
+       "min": 0,
+       "max": 100
+      },
+      {
+       "path": "pieces[].prev",
+       "min": 0,
+       "max": 100
+      },
+      {
+       "path": "pieces[].p20",
+       "min": 0,
+       "max": 100
+      }
+     ],
+     "evidence": [
+      "core/future/trace_future.py:43 pieces()가 이 파일의 pieces를 읽음",
+      "core/future/trace_future.py:147 week()가 id·name·kind·of·now·verdict·check·wrong 칸을 그대로 꺼냄(없으면 멈춤)"
+     ],
+     "note": "12/23에 잠근 지도. 고칠 때만 바뀌므로 늦음을 재지 않음. 변화 18개. prev는 비어 있는 것이 있음"
+    },
+    {
+     "repo": "ledger",
+     "path": "future/traces.jsonl",
+     "how": "jsonl",
+     "time": "added",
+     "time_kind": "date",
+     "max_h": 120,
+     "fields": [
+      "key",
+      "day",
+      "root",
+      "src",
+      "text",
+      "nums",
+      "added",
+      "piece"
+     ],
+     "count": {
+      "path": "@lines",
+      "min": 107,
+      "drop_pct": 0
+     },
+     "evidence": [
+      "core/future/trace_future.py:127 traces.append — added는 모은 날, 같은 (key, piece)는 다시 안 씀",
+      "core/runner/jobs.json future-trace 5 20 * * *"
+     ],
+     "note": "매일 20:05에 돌지만 새 흔적이 있을 때만 덧붙임. 글 묶음이 없는 일·월을 지나 화요일 저녁까지 92시간이라 쉬는 날 하루를 더해 120시간. nums는 빈 목록일 수 있음"
+    },
+    {
+     "repo": "ledger",
+     "path": "future/found.jsonl",
+     "how": "jsonl",
+     "time": "added",
+     "time_kind": "date",
+     "fresh": "none",
+     "fields": [
+      "key",
+      "day",
+      "root",
+      "src",
+      "text",
+      "nums",
+      "added",
+      "share"
+     ],
+     "count": {
+      "path": "@lines",
+      "min": 2,
+      "drop_pct": 0
+     },
+     "evidence": [
+      "core/future/trace_future.py:131 found.append — 변화 18개에 안 걸리고 침투율 2~20%가 적힌 카드만",
+      "core/future/trace_future.py:27 LOW, HIGH = 2, 20"
+     ],
+     "note": "드물게만 생김(이틀에 2줄). 새 줄이 없어도 고장이 아니라 늦음을 재지 않음"
+    }
+   ],
+   "unknown": [
+    "장부 future/week/<토요일>.json: 첫 정리가 12/26 21:10이라 아직 파일이 없음. 생긴 뒤 made(at)·pieces 18개·작업 future-week로 넣을 것"
+   ]
+  },
+  {
+   "id": "radar",
+   "name": "실적 레이더",
+   "files": [
+    {
+     "repo": "hub",
+     "path": "radar/latest.json",
+     "how": "json",
+     "time": "built",
+     "time_kind": "at",
+     "job": "radar-rebuild",
+     "grace_min": 180,
+     "fields": [
+      "built",
+      "days",
+      "n",
+      "items[].t",
+      "items[].ko",
+      "items[].call_date",
+      "items[].fq",
+      "items[].verdict.line",
+      "items[].numbers",
+      "items[].reaction",
+      "items[].guide",
+      "items[].url"
+     ],
+     "count": {
+      "path": "items",
+      "min": 125,
+      "max": 170,
+      "drop_pct": 3
+     },
+     "ranges": [
+      {
+       "path": "items[].numbers.gm",
+       "min": -50,
+       "max": 100
+      },
+      {
+       "path": "items[].numbers.op_margin",
+       "min": -100,
+       "max": 100
+      },
+      {
+       "path": "items[].numbers.revenue",
+       "min": 0,
+       "max": 1000000
+      },
+      {
+       "path": "items[].numbers.rev_yoy",
+       "min": -100,
+       "max": 1000
+      }
+     ],
+     "evidence": [
+      "core/radar/rebuild.py:201 최근 400일 묶음을 회차마다 씀",
+      "core/radar/events.py:154 built를 회차마다 새로 찍음",
+      "core/radar/rebuild.py:159 회사가 3곳 넘게 줄거나 카드가 빠지면 올리지 않음"
+     ],
+     "note": "다른 앱이 읽는 회사별 최근 콜. 새 판이 나빠 멈추면 built가 그대로라 늦음으로 잡힌다. numbers 안의 칸은 회사마다 없을 수 있어 칸 검사에서 뺌"
+    },
+    {
+     "repo": "hub",
+     "path": "radar/handoff.json",
+     "how": "json",
+     "time": "built",
+     "time_kind": "at",
+     "job": "radar-rebuild",
+     "grace_min": 180,
+     "fields": [
+      "built",
+      "days",
+      "n",
+      "items",
+      "items[].t",
+      "items[].call_date",
+      "items[].verdict.line",
+      "items[].numbers"
+     ],
+     "count": {
+      "path": "items",
+      "min": 1,
+      "max": 150
+     },
+     "ranges": [
+      {
+       "path": "items[].numbers.gm",
+       "min": -50,
+       "max": 100
+      }
+     ],
+     "evidence": [
+      "core/radar/rebuild.py:199 handoff를 회차마다 씀",
+      "core/radar/events.py:118 최근 30일 콜만"
+     ],
+     "note": "최근 30일만 담아 실적 철이 아니면 크게 준다(지금 14곳). 줄어든 비율로 이상을 보지 않는다"
+    },
+    {
+     "repo": "hub",
+     "path": "radar/coverage.json",
+     "how": "json",
+     "time": "at",
+     "time_kind": "at",
+     "job": "radar-rebuild",
+     "grace_min": 180,
+     "fields": [
+      "at",
+      "companies",
+      "diffs",
+      "sanity",
+      "known",
+      "counts.filled",
+      "counts.missing",
+      "counts.diff",
+      "counts.checked"
+     ],
+     "count": {
+      "path": "companies",
+      "min": 125,
+      "max": 170,
+      "drop_pct": 5
+     },
+     "ranges": [
+      {
+       "path": "counts.missing",
+       "min": 0,
+       "max": 60
+      },
+      {
+       "path": "counts.diff",
+       "min": 0,
+       "max": 10
+      },
+      {
+       "path": "counts.sanity",
+       "min": 0,
+       "max": 15
+      }
+     ],
+     "evidence": [
+      "core/radar/coverage.py:205 at을 회차마다 찍음"
+     ],
+     "note": "기본 지표 빈칸·두 출처 차이 점검표. 범위 상한은 코드 기준이 아니라 지금 값(20·1·2)에 여유를 둔 것"
+    },
+    {
+     "repo": "ledger",
+     "path": "radar/v2/radar.public.json",
+     "how": "json",
+     "time": "built_at",
+     "time_kind": "at",
+     "job": "radar-rebuild",
+     "grace_min": 180,
+     "fields": [
+      "asof",
+      "built_at",
+      "market",
+      "counts",
+      "coverage",
+      "companies",
+      "companies.*.status"
+     ],
+     "count": {
+      "path": "companies",
+      "min": 130,
+      "max": 175,
+      "drop_pct": 3
+     },
+     "ranges": [],
+     "evidence": [
+      "core/radar/v2_build.py:886 built_at을 찍음",
+      "core/radar/rebuild.py:141-142 공개 전에 장부 radar/v2에 씀"
+     ],
+     "note": "이것은 새것인데 radar/latest.json이 옛것이면 지키기 단계에서 멈춘 것"
+    }
+   ],
+   "unknown": [
+    "radar/latest.json의 chain·node(4곳)·rank(41곳)·made_at(1곳) 빈 값이 정상인지 회사별로 확인하지 않음",
+    "items[].next_date는 136곳 가운데 131곳, tenq는 135곳이 빈 값. next_date는 core/radar/v2_build.py:794-798이 일정표와 TOP100 실적일을 보고 지난 날짜면 비우는데, 어느 쪽이 비었는지까지는 확인하지 못해 기준에서 뺌"
+   ]
+  },
+  {
+   "id": "fund",
+   "name": "펀더멘털 저울",
+   "files": [
+    {
+     "repo": "hub",
+     "path": "fund/index.json",
+     "how": "json",
+     "time": "built",
+     "time_kind": "at",
+     "job": "fund-daily",
+     "grace_min": 180,
+     "fields": [
+      "built",
+      "price_d",
+      "P",
+      "BUY",
+      "AVOID",
+      "RF",
+      "model",
+      "rules",
+      "score",
+      "of",
+      "sets.asof",
+      "sets.sp500",
+      "evo",
+      "rec",
+      "tk",
+      "fresh",
+      "rows[].t",
+      "rows[].n",
+      "rows[].st"
+     ],
+     "count": {
+      "path": "rows",
+      "min": 480,
+      "max": 560,
+      "drop_pct": 3
+     },
+     "ranges": [
+      {
+       "path": "of",
+       "min": 330,
+       "max": 520
+      },
+      {
+       "path": "BUY",
+       "min": 0.09,
+       "max": 0.09
+      },
+      {
+       "path": "AVOID",
+       "min": 0.065,
+       "max": 0.065
+      },
+      {
+       "path": "rows[].er",
+       "min": -0.5,
+       "max": 0.5
+      },
+      {
+       "path": "rows[].sb",
+       "min": 0,
+       "max": 100
+      },
+      {
+       "path": "rows[].ss",
+       "min": 0,
+       "max": 100
+      },
+      {
+       "path": "rows[].price",
+       "min": 0,
+       "max": 20000
+      },
+      {
+       "path": "rows[].pp",
+       "min": 0,
+       "max": 1
+      }
+     ],
+     "evidence": [
+      "fund/engine/build.py:77 built를 회차마다 찍음",
+      "fund/engine/build.py:34 어닝콜 카드가 없으면 멈춤",
+      "fund/engine/build.py:47 판정 칸은 st가 unsupported가 아닐 때만"
+     ],
+     "note": "er·price·sb는 판정 못 한 회사에 없어 범위만 본다. of는 답이 나온 회사 수(지금 356)"
+    },
+    {
+     "repo": "hub",
+     "path": "fund/index.json",
+     "how": "json",
+     "time": "price_d",
+     "time_kind": "asof_us",
+     "late_days": 1,
+     "fields": [
+      "price_d",
+      "sets.asof"
+     ],
+     "count": {
+      "path": "sets.sp500",
+      "min": 495,
+      "max": 510,
+      "drop_pct": 2
+     },
+     "ranges": [],
+     "evidence": [
+      "fund/engine/build.py:77 price_d는 회사별 시세 날짜 중 가장 늦은 날"
+     ],
+     "note": "가장 늦은 날이라 일부 회사의 시세가 묵어도 드러나지 않는다. 마감(05:00·06:00 KST)부터 아침 작업까지는 하루 앞 값이 정상이라 1거래일 허용"
+    },
+    {
+     "repo": "hub",
+     "path": "fund/list.json",
+     "how": "json",
+     "time": "computed_at",
+     "time_kind": "at",
+     "job": "fund-daily",
+     "grace_min": 180,
+     "fields": [
+      "schema",
+      "engine_version",
+      "score_version",
+      "computed_at",
+      "data_as_of",
+      "valid_until",
+      "proof.passed",
+      "rows[].ticker",
+      "rows[].name",
+      "rows[].status"
+     ],
+     "count": {
+      "path": "rows",
+      "min": 480,
+      "max": 560,
+      "drop_pct": 3
+     },
+     "ranges": [
+      {
+       "path": "rows[].scores.buy.value",
+       "min": 0,
+       "max": 100
+      },
+      {
+       "path": "rows[].scores.sell.value",
+       "min": 0,
+       "max": 100
+      },
+      {
+       "path": "rows[].price",
+       "min": 0,
+       "max": 20000
+      }
+     ],
+     "evidence": [
+      "fund/engine/build.py:72 list.json",
+      "fund/engine/score.py:114 칸 구성"
+     ],
+     "note": "다른 앱이 읽는 순위표. index.json과 같은 회차에 만든다. 답이 없는 회사는 reason만 있다"
+    },
+    {
+     "repo": "hub",
+     "path": "fund/track.json",
+     "how": "json",
+     "time": "at",
+     "time_kind": "date",
+     "max_h": 60,
+     "fields": [
+      "start",
+      "line_start",
+      "at",
+      "days",
+      "first"
+     ],
+     "count": {
+      "path": "days",
+      "min": 2,
+      "max": 5000,
+      "drop_pct": 0
+     },
+     "ranges": [],
+     "evidence": [
+      "fund/engine/build.py:75 성적 계산이 실패해도 화면은 만듦",
+      "fund/engine/track.py:174 track.json"
+     ],
+     "note": "날짜만 있는 칸이라 작업표 대신 60시간. 날마다 17:50에 돈다. 성적 계산만 실패하면 이 파일만 묵는다"
+    }
+   ],
+   "unknown": []
+  },
+  {
+   "id": "ta",
+   "name": "타점",
+   "files": [
+    {
+     "repo": "hub",
+     "path": "ta/data/index.json",
+     "how": "json",
+     "time": "made",
+     "time_kind": "at",
+     "job": "ta-build",
+     "grace_min": 180,
+     "fields": [
+      "version",
+      "score_version",
+      "asof",
+      "made",
+      "members.ndx100",
+      "members.sp500",
+      "members.top50",
+      "stats",
+      "proof",
+      "risk",
+      "cols",
+      "market.on",
+      "market.close",
+      "market.sma200",
+      "rows",
+      "failed"
+     ],
+     "count": {
+      "path": "rows",
+      "min": 540,
+      "max": 620,
+      "drop_pct": 3
+     },
+     "ranges": [
+      {
+       "path": "market.close",
+       "min": 1000,
+       "max": 30000
+      },
+      {
+       "path": "market.sma200",
+       "min": 1000,
+       "max": 30000
+      }
+     ],
+     "evidence": [
+      "ta/engine.py:376 made를 회차마다 찍고 asof는 종목 기준일 중 가장 늦은 날",
+      "ta/engine.py:355 만든 종목이 하나도 없을 때만 멈춤"
+     ],
+     "note": "rows는 이름 없는 배열이고 순서는 cols에 있다. 일부 종목만 실패해도 그대로 쓰므로 건수로 봐야 한다"
+    },
+    {
+     "repo": "hub",
+     "path": "ta/data/index.json",
+     "how": "json",
+     "time": "asof",
+     "time_kind": "asof_us",
+     "late_days": 1,
+     "fields": [
+      "asof",
+      "market.date",
+      "cols"
+     ],
+     "count": {
+      "path": "failed",
+      "min": 0,
+      "max": 25
+     },
+     "ranges": [],
+     "evidence": [
+      "ta/engine.py:357 asof",
+      "ta/engine.py:182 1년치 일봉이 없으면 failed"
+     ],
+     "note": "같은 파일의 자료 날짜 검사. 마감(05:00·06:00 KST)부터 아침 작업까지는 하루 앞 값이 정상이라 1거래일 허용. failed는 지금 11곳(갓 상장·상장 폐지·단기 채권 ETF)"
+    },
+    {
+     "repo": "hub",
+     "path": "ta/data/live.json",
+     "how": "json",
+     "time": "asof",
+     "time_kind": "asof_us",
+     "late_days": 1,
+     "fields": [
+      "schema",
+      "asof",
+      "next",
+      "col",
+      "ta",
+      "table",
+      "market",
+      "q"
+     ],
+     "count": {
+      "path": "q",
+      "min": 500,
+      "max": 620,
+      "drop_pct": 5
+     },
+     "ranges": [],
+     "evidence": [
+      "ta/intraday.py:74 index.json의 asof를 그대로 씀",
+      "ta/intraday.py:67 기준일이 다르거나 253일이 안 되는 종목은 뺌",
+      "ta/engine.py:378-381 장중 재료가 실패해도 작업은 성공으로 끝남"
+     ],
+     "note": "index.json보다 asof가 앞서 있으면 장중 재료만 실패한 것. 마감(05:00·06:00 KST)부터 아침 작업까지는 하루 앞 값이 정상이라 1거래일 허용"
+    }
+   ],
+   "unknown": [
+    "ta-build는 12월 22일부터 돌아 미국 휴장 다음 날에도 made가 새로 찍히는지 실제 기록으로 확인하지 못함(작업표에 건너뛰기 조건은 없음)"
+   ]
+  },
+  {
+   "id": "chart",
+   "name": "차트 시그널",
+   "files": [
+    {
+     "repo": "hub",
+     "path": "chart/data/index.json",
+     "how": "json",
+     "time": "asof",
+     "time_kind": "asof_us",
+     "late_days": 1,
+     "fields": [
+      "asof",
+      "market.state",
+      "market.asof",
+      "model",
+      "list[].t",
+      "list[].n",
+      "list[].v",
+      "list[].pr",
+      "list[].pct",
+      "list[].d",
+      "list[].src"
+     ],
+     "count": {
+      "path": "list",
+      "min": 540,
+      "max": 620,
+      "drop_pct": 3
+     },
+     "ranges": [
+      {
+       "path": "list[].pct",
+       "min": 0,
+       "max": 100
+      },
+      {
+       "path": "list[].d",
+       "min": 1,
+       "max": 10
+      },
+      {
+       "path": "list[].pr",
+       "min": 0,
+       "max": 20000
+      },
+      {
+       "path": "list[].rs",
+       "min": 0,
+       "max": 100
+      },
+      {
+       "path": "list[].h52",
+       "min": -100,
+       "max": 0
+      }
+     ],
+     "evidence": [
+      "chart/tools/engine.py:462 기준일이 마지막 미국 거래일과 다르면 쓰지 않고 멈춤",
+      "chart/tools/engine.py:665 asof",
+      "chart/tools/engine.py:28 평일 3일 넘게 늦은 종목은 dropped_stale로 뺌"
+     ],
+     "note": "마감(05:00·06:00 KST)부터 아침 작업까지는 하루 앞 값이 정상이라 1거래일 허용. 만든 시각 칸이 없다"
+    },
+    {
+     "repo": "hub",
+     "path": "chart/data/top10.json",
+     "how": "json",
+     "time": "asof",
+     "time_kind": "asof_us",
+     "late_days": 1,
+     "fields": [
+      "asof",
+      "made",
+      "market.state",
+      "rule",
+      "counts.base",
+      "pool",
+      "picks_close",
+      "hist"
+     ],
+     "count": {
+      "path": "pool",
+      "min": 0,
+      "max": 60
+     },
+     "ranges": [
+      {
+       "path": "counts.base",
+       "min": 450,
+       "max": 620
+      },
+      {
+       "path": "pool[].pct",
+       "min": 0,
+       "max": 100
+      },
+      {
+       "path": "pool[].dec",
+       "min": 1,
+       "max": 10
+      },
+      {
+       "path": "pool[].rsi",
+       "min": 0,
+       "max": 100
+      }
+     ],
+     "evidence": [
+      "chart/tools/top10.py:94 asof는 index.json과 같고 made를 찍음",
+      "chart/tools/engine.py:675 index 다음에 만듦"
+     ],
+     "note": "made는 07:45 예비 회차가 건너뛰면(skip_if chart-asof) 새로 찍히지 않아 작업표로 늦음을 셀 수 없다. index.json과 asof가 같아야 정상. 조건에 맞는 종목이 없으면 후보가 0일 수 있다"
+    },
+    {
+     "repo": "hub",
+     "path": "chart/data/intraday.json",
+     "how": "json",
+     "time": "at",
+     "time_kind": "at",
+     "max_h": 120,
+     "fields": [
+      "at",
+      "asof",
+      "close_asof",
+      "session",
+      "market.state",
+      "changed",
+      "list[].t",
+      "list[].v",
+      "list[].pr",
+      "list[].pct",
+      "list[].d"
+     ],
+     "count": {
+      "path": "list",
+      "min": 540,
+      "max": 620,
+      "drop_pct": 3
+     },
+     "ranges": [
+      {
+       "path": "session",
+       "min": 0.05,
+       "max": 1
+      },
+      {
+       "path": "list[].pct",
+       "min": 0,
+       "max": 100
+      },
+      {
+       "path": "list[].d",
+       "min": 1,
+       "max": 10
+      }
+     ],
+     "evidence": [
+      "chart/tools/intraday.py:37 장이 닫혀 있으면 안 씀",
+      "chart/tools/intraday.py:65-66 오늘 봉이 80% 아래면 안 씀",
+      "chart/tools/intraday.py:81 at"
+     ],
+     "note": "장중에만 씀. 금요일 휴장과 주말이 이어지면 나흘쯤 비므로 120시간"
+    },
+    {
+     "repo": "hub",
+     "path": "chart/data/live.json",
+     "how": "json",
+     "time": "at",
+     "time_kind": "at",
+     "max_h": 120,
+     "fields": [
+      "at",
+      "note",
+      "q",
+      "q.SPY",
+      "q.AAPL"
+     ],
+     "count": {
+      "path": "q",
+      "min": 100,
+      "max": 170,
+      "drop_pct": 15
+     },
+     "ranges": [],
+     "evidence": [
+      "chart/tools/live.py:43-44 값이 모두 같으면 쓰지 않음",
+      "chart/tools/live.py:45 at"
+     ],
+     "note": "장중 30분마다. 값은 [가격, 등락률, 시각, 거래량] 목록이라 칸 이름이 없다. 휴장+주말을 넣어 120시간"
+    }
+   ],
+   "unknown": [
+    "chart-weekly 산출물은 보지 않음",
+    "매도 비율(지금 566곳 가운데 385곳)은 정상 범위를 정한 코드가 없어 기준을 두지 않음"
+   ]
+  },
+  {
+   "id": "top100",
+   "name": "기업 TOP100",
+   "files": [
+    {
+     "repo": "top100",
+     "path": "data/top100.json",
+     "how": "json",
+     "time": "snap",
+     "time_kind": "asof_us",
+     "late_days": 1,
+     "fields": [
+      "snap",
+      "fund",
+      "px_by",
+      "rows[].t",
+      "rows[].n",
+      "rows[].px",
+      "rows[].mc",
+      "rows[].rank",
+      "rows[].r1d",
+      "rows[].sec",
+      "rows[].earn"
+     ],
+     "count": {
+      "path": "rows",
+      "min": 90,
+      "max": 100,
+      "drop_pct": 6
+     },
+     "ranges": [
+      {
+       "path": "rows[].rank",
+       "min": 1,
+       "max": 100
+      },
+      {
+       "path": "rows[].mc",
+       "min": 50000,
+       "max": 10000000
+      },
+      {
+       "path": "rows[].h52",
+       "min": -100,
+       "max": 0
+      },
+      {
+       "path": "rows[].gm",
+       "min": -50,
+       "max": 100
+      },
+      {
+       "path": "rows[].rec",
+       "min": 1,
+       "max": 5
+      },
+      {
+       "path": "rows[].r1d",
+       "min": -60,
+       "max": 100
+      }
+     ],
+     "evidence": [
+      "scripts/refresh_px.py:186 snap은 마지막 미국 거래일",
+      "scripts/refresh_px.py:179 못 고친 종목이 많으면 쓰지 않음",
+      "scripts/rerank.py:86 같은 회사 두 주식은 한 줄이라 100줄보다 적을 수 있음"
+     ],
+     "note": "지금 98줄이 정상. px는 BRK-A 때문에 88만 달러까지 있어 범위를 두지 않음. 새로 든 회사는 일부 칸이 빈다. 마감(05:00·06:00 KST)부터 아침 작업까지는 하루 앞 값이 정상이라 1거래일 허용"
+    },
+    {
+     "repo": "top100",
+     "path": "data/top100.json",
+     "how": "json",
+     "time": "fund",
+     "time_kind": "asof_us",
+     "late_days": 2,
+     "fields": [
+      "fund"
+     ],
+     "count": {
+      "path": "rows",
+      "min": 90,
+      "max": 100
+     },
+     "ranges": [],
+     "evidence": [
+      "scripts/refresh_fund.py:397 fund는 Finviz 스냅샷 날짜",
+      "scripts/refresh_px.py:186 시세 작업은 fund를 그대로 둠"
+     ],
+     "note": "시세(snap)와 실적 칸(fund)은 다른 작업이 고친다. 스냅샷을 하루 못 받는 날까지 2거래일 허용"
+    },
+    {
+     "repo": "top100",
+     "path": "data/fund_auto.json",
+     "how": "json",
+     "time": "at",
+     "time_kind": "at",
+     "job": "top100-fund",
+     "grace_min": 150,
+     "fields": [
+      "at",
+      "by",
+      "fund",
+      "changed_cells",
+      "src",
+      "check",
+      "pool_asof"
+     ],
+     "count": {
+      "path": "src",
+      "min": 90,
+      "max": 100,
+      "drop_pct": 6
+     },
+     "ranges": [
+      {
+       "path": "changed_cells",
+       "min": 0,
+       "max": 10000
+      }
+     ],
+     "evidence": [
+      "scripts/refresh_fund.py:262 side의 at을 회차마다 찍음",
+      "scripts/refresh_fund.py:405 저장"
+     ],
+     "note": "실적 칸이 최신이어도 공동 풀만 다시 읽어 at을 새로 찍는다"
+    },
+    {
+     "repo": "top100",
+     "path": "data/rank_week.json",
+     "how": "json",
+     "time": "date",
+     "time_kind": "date",
+     "max_h": 216,
+     "fields": [
+      "date",
+      "basis",
+      "in",
+      "out",
+      "moved",
+      "top"
+     ],
+     "count": {
+      "path": "top",
+      "min": 90,
+      "max": 100,
+      "drop_pct": 6
+     },
+     "ranges": [
+      {
+       "path": "moved",
+       "min": 0,
+       "max": 100
+      }
+     ],
+     "evidence": [
+      "scripts/rerank.py:116 date는 순위를 매긴 날"
+     ],
+     "note": "토 09:20 작업이라 한 주(168시간)에 이틀을 더함. 작업표의 after=freeze 때문에 평일에도 돌아(지금 값은 12월 24일 목요일) cron으로 늦음을 세지 않음"
+    }
+   ],
+   "unknown": [
+    "top100 저장소는 gh 조회가 막혀 갱신 이력을 보지 못함",
+    "회사별 보고서 data/<티커>.json은 사람 손이 가는 글이라 날짜 기준을 두지 않음",
+    "data 갈래(meta.json·일봉·장중 시세)는 이 사본에 없어 보지 못함"
+   ]
+  },
+  {
+   "id": "etf",
+   "name": "액티브 ETF",
+   "files": [
+    {
+     "repo": "hub",
+     "path": "core/etf/board.json",
+     "how": "json",
+     "time": "updated",
+     "time_kind": "at",
+     "job": "etf-board",
+     "grace_min": 150,
+     "fields": [
+      "updated",
+      "asof",
+      "n_etfs",
+      "n_houses",
+      "n_ok",
+      "price_asof",
+      "fund_asof",
+      "bench.spx.ret",
+      "bench.ndx.ret",
+      "common",
+      "houses[].house",
+      "houses[].etfs",
+      "flow[].t",
+      "etfs[].code",
+      "etfs[].name",
+      "etfs[].asof",
+      "etfs[].cmp",
+      "etfs[].n",
+      "etfs[].top",
+      "etfs[].chg",
+      "etfs[].ret",
+      "etfs[].late"
+     ],
+     "count": {
+      "path": "etfs",
+      "min": 50,
+      "max": 90,
+      "drop_pct": 5
+     },
+     "ranges": [
+      {
+       "path": "n_late",
+       "min": 0,
+       "max": 10
+      },
+      {
+       "path": "n_nocmp",
+       "min": 0,
+       "max": 10
+      },
+      {
+       "path": "n_ok",
+       "min": 45,
+       "max": 90
+      },
+      {
+       "path": "etfs[].n",
+       "min": 1,
+       "max": 600
+      }
+     ],
+     "evidence": [
+      "core/etf/board.py:343 updated를 회차마다 찍음",
+      "core/etf/board.py:244 수량 변화가 QTY_EPS를 넘을 때만 buy·sell"
+     ],
+     "note": "n_late·n_nocmp 상한은 코드가 아니라 지금 값(0)에 여유를 둔 것. 새로 상장한 ETF는 비교할 앞날이 없어 nocmp가 정상"
+    },
+    {
+     "repo": "hub",
+     "path": "core/etf/board.json",
+     "how": "json",
+     "time": "asof",
+     "time_kind": "asof_kr",
+     "late_days": 1,
+     "fields": [
+      "asof",
+      "asof_range",
+      "price_asof"
+     ],
+     "count": {
+      "path": "houses",
+      "min": 10,
+      "max": 25,
+      "drop_pct": 10
+     },
+     "ranges": [],
+     "evidence": [
+      "core/etf/board.py:328 top_d는 ETF별 보유일 중 가장 늦은 날"
+     ],
+     "note": "운용사가 저녁에 공개하므로 1거래일 허용. 가장 늦은 날이라 일부 ETF가 묵은 것은 n_late로 본다"
+    },
+    {
+     "repo": "hub",
+     "path": "core/etf/nav.json",
+     "how": "json",
+     "time": "asof",
+     "time_kind": "asof_kr",
+     "late_days": 1,
+     "fields": [
+      "asof",
+      "made",
+      "n_ok",
+      "n_fail",
+      "calls",
+      "etfs.*.d",
+      "etfs.*.close",
+      "etfs.*.nav",
+      "etfs.*.disp"
+     ],
+     "count": {
+      "path": "etfs",
+      "min": 50,
+      "max": 90,
+      "drop_pct": 5
+     },
+     "ranges": [
+      {
+       "path": "n_fail",
+       "min": 0,
+       "max": 5
+      },
+      {
+       "path": "etfs.*.disp",
+       "min": -10,
+       "max": 10
+      },
+      {
+       "path": "etfs.*.close",
+       "min": 1000,
+       "max": 1000000
+      },
+      {
+       "path": "etfs.*.nav",
+       "min": 1000,
+       "max": 1000000
+      }
+     ],
+     "evidence": [
+      "core/etf/kiwoom_nav.py:100 asof와 made"
+     ],
+     "note": "16:25에 만들고 18:05는 그날 것이 있으면 건너뜀. disp 범위는 지금 값(-0.9~2.55)에 여유를 둔 것"
+    },
+    {
+     "repo": "ledger",
+     "path": "snap/etf/board_hist/*.json",
+     "how": "glob",
+     "time": "@name",
+     "time_kind": "asof_kr",
+     "late_days": 1,
+     "fields": [
+      "*.date",
+      "*.h"
+     ],
+     "count": {
+      "path": "",
+      "min": 50,
+      "max": 90,
+      "drop_pct": 5
+     },
+     "ranges": [],
+     "evidence": [
+      "core/etf/board.py:358 보유일 이름으로 스냅숏 저장"
+     ],
+     "note": "판의 비교 바탕. 맨 위가 ETF 코드 사전이라 count의 path를 빈 문자열(파일 전체)로 적음"
+    }
+   ],
+   "unknown": [
+    "한국 장이 쉬고 미국 장만 연 날 운용사가 적는 보유일은 확인하지 못함"
+   ]
+  },
+  {
+   "id": "guru",
+   "name": "구루들의 생각",
+   "files": [
+    {
+     "repo": "guru13f",
+     "path": "data/stats.json",
+     "how": "json",
+     "time": "[0].price_asof",
+     "time_kind": "date",
+     "max_h": 2400,
+     "fields": [
+      "[].sec",
+      "[0].periods",
+      "[0].latest",
+      "[0].built",
+      "[0].firms[].id",
+      "[0].firms[].rank",
+      "[0].summary"
+     ],
+     "count": {
+      "path": "",
+      "min": 20,
+      "max": 30,
+      "drop_pct": 10
+     },
+     "ranges": [
+      {
+       "path": "[0].gurus_n",
+       "min": 30,
+       "max": 30
+      },
+      {
+       "path": "[0].firms[].rank",
+       "min": 1,
+       "max": 30
+      }
+     ],
+     "evidence": [
+      "pipeline/compute.py:631 built·price_asof·latest",
+      "pipeline/moves.py:117 sec=moves 줄을 덧붙임"
+     ],
+     "note": "분기마다(2·5·8·11월 18일). 가장 긴 간격 92일에 8일을 더해 2400시간. 맨 위가 목록이라 [0]=첫 줄(sec=info), path 빈 문자열=파일 전체. built는 \"2026-12-08 12:06 UTC\" 꼴이라 ISO로 읽히지 않아 price_asof를 씀"
+    },
+    {
+     "repo": "guru13f",
+     "path": "data/stocks.json",
+     "how": "json",
+     "fresh": "none",
+     "fields": [
+      "[].k",
+      "[].n",
+      "[].s",
+      "[].px",
+      "[].h",
+      "[].a"
+     ],
+     "count": {
+      "path": "",
+      "min": 1500,
+      "max": 2300,
+      "drop_pct": 20
+     },
+     "ranges": [],
+     "evidence": [
+      "pipeline/compute.py:894 stocks.json"
+     ],
+     "note": "분기 갱신 때만 바뀜. 시각 칸이 없어 신선도는 stats.json으로 본다"
+    },
+    {
+     "repo": "guru13f",
+     "path": "data/company.json",
+     "how": "json",
+     "fresh": "none",
+     "fields": [
+      "[].k",
+      "[].name"
+     ],
+     "count": {
+      "path": "",
+      "min": 1200,
+      "max": 2000,
+      "drop_pct": 20
+     },
+     "ranges": [],
+     "evidence": [
+      "pipeline/map_prices.py:323 company.json"
+     ],
+     "note": "분기 갱신 때만 바뀜"
+    }
+   ],
+   "unknown": [
+    "guru13f 저장소는 gh 조회가 막혀 갱신 이력을 보지 못함",
+    "13F 분기 예약은 작업표(jobs.json)에 없어 작업 이름으로 늦음을 셀 수 없음",
+    "data/firms/*.json 30개는 이름순 마지막 하나만 보게 되어 기준에서 뺌"
+   ]
+  },
+  {
+   "id": "regime",
+   "name": "시장국면",
+   "files": [
+    {
+     "repo": "hub",
+     "path": "regime/verdict.json",
+     "how": "json",
+     "time": "made",
+     "time_kind": "at",
+     "job": "regime-daily",
+     "grace_min": 120,
+     "fields": [
+      "app",
+      "version",
+      "made",
+      "asof",
+      "verdict",
+      "label",
+      "since",
+      "usable",
+      "confidence",
+      "prob.low_breaks_first",
+      "one_liner",
+      "stale",
+      "stance.entry",
+      "stance.holder",
+      "price.close",
+      "price.peak",
+      "price.ma200",
+      "alarms",
+      "n_alarm",
+      "flips",
+      "what_if",
+      "chart",
+      "scores",
+      "rivals",
+      "edge",
+      "alarms[].id",
+      "alarms[].name",
+      "alarms[].on",
+      "alarms[].value",
+      "alarms[].line",
+      "alarms[].asof",
+      "alarms[].danger",
+      "scores[].id",
+      "scores[].label",
+      "scores[].score"
+     ],
+     "count": {
+      "path": "alarms",
+      "min": 4,
+      "max": 4,
+      "drop_pct": 0
+     },
+     "ranges": [
+      {
+       "path": "n_alarm",
+       "min": 0,
+       "max": 4
+      },
+      {
+       "path": "prob.low_breaks_first",
+       "min": 0,
+       "max": 1
+      },
+      {
+       "path": "scores[].score",
+       "min": 0,
+       "max": 100
+      },
+      {
+       "path": "alarms[].danger",
+       "min": 0,
+       "max": 100
+      }
+     ],
+     "evidence": [
+      "core/regime/engine.py:365 made를 회차마다 찍음",
+      "core/regime/engine.py:577-579 자료를 못 읽으면 파일을 안 쓰고 앞 판정을 남김 — made가 멈추면 이 경우"
+     ],
+     "note": "rivals·edge가 null이면 곁들임 계산이 틀어진 것. 상승 국면에서는 prob.low_breaks_first가 비어도 정상",
+     "values": [
+      {
+       "path": "usable",
+       "in": [
+        true
+       ],
+       "why": "국면 판정이 쓸 수 없는 상태로 적힘"
+      }
+     ]
+    },
+    {
+     "repo": "hub",
+     "path": "regime/verdict.json",
+     "how": "json",
+     "time": "asof",
+     "time_kind": "asof_us",
+     "late_days": 0,
+     "fields": [
+      "usable",
+      "stale"
+     ],
+     "count": {
+      "path": "chart",
+      "min": 520,
+      "max": 520,
+      "drop_pct": 0
+     },
+     "ranges": [
+      {
+       "path": "price.close",
+       "min": 1000,
+       "max": 20000
+      }
+     ],
+     "evidence": [
+      "core/regime/engine.py:29 DAYS = 520",
+      "core/regime/engine.py:31 MAX_AGE — 종가가 달력으로 5일을 넘으면 usable이 false",
+      "core/regime/engine.py:364 stale = 못 쓰는 재료 이름"
+     ],
+     "note": "마감 뒤 첫 회차(06:44) 전까지는 하루 뒤져도 정상. stale은 빈 목록이어야 좋음"
+    },
+    {
+     "repo": "hub",
+     "path": "regime/arena.json",
+     "how": "json",
+     "time": "made",
+     "time_kind": "at",
+     "job": "regime-arena",
+     "grace_min": 1440,
+     "fields": [
+      "born",
+      "made",
+      "by",
+      "need",
+      "done",
+      "live",
+      "seen",
+      "missing",
+      "rows",
+      "rows[].id",
+      "rows[].name",
+      "rows[].how",
+      "rows[].exam"
+     ],
+     "count": {
+      "path": "rows",
+      "min": 11,
+      "max": 11,
+      "drop_pct": 0
+     },
+     "ranges": [
+      {
+       "path": "seen",
+       "min": 15,
+       "max": 26
+      }
+     ],
+     "evidence": [
+      "core/regime/arena.py:163-165 나라 15곳을 못 읽으면 앞 결과를 그대로 둠",
+      "core/runner/jobs.json regime-arena 35 10 * * 6, late_ok_min 1440"
+     ],
+     "note": "made는 시간대 없는 KST(YYYY-MM-DD HH:MM). 서버 첫 회차는 12/26"
+    },
+    {
+     "repo": "hub",
+     "path": "regime/history.json",
+     "how": "json",
+     "fresh": "none",
+     "fields": [
+      "first",
+      "last",
+      "rallies",
+      "top",
+      "table",
+      "score",
+      "calib",
+      "compare",
+      "storm",
+      "sim",
+      "weekly"
+     ],
+     "count": {
+      "path": "weekly",
+      "min": 3019,
+      "drop_pct": 0
+     },
+     "evidence": [
+      "core/regime/validate.py:5 손으로 돌려 만드는 과거 성적표(예약 작업 없음)"
+     ],
+     "note": "다시 채점할 때만 바뀜. 지금 끝은 12/21"
+    }
+   ],
+   "unknown": []
+  },
+  {
+   "id": "stance",
+   "name": "대세 협의체",
+   "files": [
+    {
+     "repo": "hub",
+     "path": "core/stance/current.json",
+     "how": "json",
+     "time": "at",
+     "time_kind": "at",
+     "max_h": 200,
+     "fields": [
+      "day",
+      "at",
+      "by",
+      "phase",
+      "direction",
+      "conf",
+      "changed",
+      "why.fund",
+      "why.senti",
+      "why.macro",
+      "why.all",
+      "valid_until",
+      "invalid_if",
+      "confirm_if",
+      "seats.gpt",
+      "seats.gemini",
+      "seats.muse",
+      "next",
+      "invalid_if[].what",
+      "invalid_if[].op",
+      "invalid_if[].value",
+      "invalid_if[].text"
+     ],
+     "count": {
+      "path": "invalid_if",
+      "min": 2,
+      "max": 4
+     },
+     "ranges": [
+      {
+       "path": "conf",
+       "min": 0,
+       "max": 100
+      }
+     ],
+     "evidence": [
+      "core/stance/stance.py:1089-1109 bad_fields: phase·direction·conf 0~100·valid_until·invalid_if 2~4개",
+      "core/stance/stance.py:1044 꼭 앉을 자리가 빠지면 잠정이라 이 파일은 그대로 둠"
+     ],
+     "note": "토요일 정기가 일주일에 한 번이고 잠정이면 하루 이틀 더 가므로 200시간. valid_until이 오늘보다 앞이면 지난 결론(지금 12/26까지)"
+    },
+    {
+     "repo": "hub",
+     "path": "core/stance/open/2*.json",
+     "how": "json",
+     "time": "checked_at",
+     "time_kind": "at",
+     "max_h": 200,
+     "fields": [
+      "day",
+      "checked_at",
+      "moves",
+      "why",
+      "earn_big",
+      "radar_wait",
+      "inv_hit",
+      "mode",
+      "decide_at"
+     ],
+     "evidence": [
+      "core/stance/stance.py:421-491 check()가 열 때만 rec를 씀(안 열면 파일 없음)"
+     ],
+     "note": "적어도 토요일마다 한 번. 손으로 미리 연 날(12/27)이 이름순 끝이라 그 앞 회의(12/26 토)가 가려질 수 있음"
+    },
+    {
+     "repo": "hub",
+     "path": "core/stance/dossier/2*.json",
+     "how": "json",
+     "time": "made_at",
+     "time_kind": "at",
+     "max_h": 200,
+     "fields": [
+      "day",
+      "made_at",
+      "why_open",
+      "mode",
+      "moves",
+      "prev_stance",
+      "펀더.reported",
+      "센티.asof",
+      "센티.fg",
+      "센티.vix",
+      "매크로.미 10년물.v",
+      "매크로.하이일드 스프레드.v",
+      "시장 내부.asof",
+      "시장 내부.섹터",
+      "우리 해석.브리프",
+      "우리 해석.석코노미"
+     ],
+     "count": {
+      "path": "시장 내부.섹터",
+      "min": 12,
+      "max": 12,
+      "drop_pct": 0
+     },
+     "ranges": [
+      {
+       "path": "센티.fg",
+       "min": 0,
+       "max": 100
+      },
+      {
+       "path": "센티.vix",
+       "min": 5,
+       "max": 100
+      }
+     ],
+     "evidence": [
+      "core/stance/stance.py:796-826 dossier(): 한 칸이 죽으면 '없음(오류 이름)' 글자가 들어감"
+     ],
+     "note": "칸이 '없음…' 글자면 그 재료를 못 읽은 것. 12/25에 넣은 증시 풍향계·글과 리포트 칸은 고친 뒤 첫 회차가 없어 아직 기준에 안 넣음"
+    }
+   ],
+   "unknown": [
+    "12/25에 더한 우리 해석.증시 풍향계·다음 대장 업종 후보·글과 리포트 칸: 지금 파일(12/25 08:19)은 고치기 전 것이라 확인 못 함",
+    "장부 wealth/stance/<날짜>/words.json: 같은 까닭으로 아직 파일이 없음"
+   ]
+  },
+  {
+   "id": "criteria",
+   "name": "판단 기준(포트 v2)",
+   "files": [
+    {
+     "repo": "hub",
+     "path": "core/criteria/state.json",
+     "how": "json",
+     "time": "asof",
+     "time_kind": "asof_us",
+     "late_days": 0,
+     "fields": [
+      "v",
+      "criteria",
+      "asof",
+      "체결일",
+      "결측",
+      "안전층",
+      "국면",
+      "mood",
+      "주문",
+      "sig",
+      "made",
+      "v2.asof",
+      "v2.점검일",
+      "v2.축.SMH.단계",
+      "v2.축.QQQ.단계",
+      "v2.회전",
+      "v2.순위표",
+      "v2.국면",
+      "v2.확인.통과",
+      "v2.확인.막음",
+      "v2.모델 몫.규칙",
+      "v2.틀릴 조건",
+      "기준 판",
+      "보낸 점검일"
+     ],
+     "count": {
+      "path": "v2.축",
+      "min": 2,
+      "max": 2,
+      "drop_pct": 0
+     },
+     "ranges": [
+      {
+       "path": "v2.모델 몫.규칙.*",
+       "min": 0,
+       "max": 1
+      },
+      {
+       "path": "v2.축.*.몫 규칙",
+       "min": 0,
+       "max": 1
+      },
+      {
+       "path": "v2.국면.SPY 252일 고점 대비 %",
+       "min": -100,
+       "max": 0
+      }
+     ],
+     "evidence": [
+      "core/criteria/engine/judge.py:1086-1090 same_day: 같은 날 같은 판이면 파일을 건드리지 않음 — made는 회차마다 안 바뀜",
+      "core/criteria/engine/judge.py:1044-1049 막히면 '확인 중' 칸을 넣고 주문을 비움",
+      "core/criteria/engine/port_v2.py:580-585 축·회전·모델 몫"
+     ],
+     "note": "실제로는 08:00~08:45에 올라오므로 그 전까지 하루 뒤져도 정상. '확인 중' 칸이 있거나 v2.확인.통과가 false이거나 결측이 비어 있지 않으면 이상. 12/31 종가 점검부터 v2.1로 바뀜",
+     "values": [
+      {
+       "path": "v2.확인.통과",
+       "in": [
+        true
+       ],
+       "why": "판단 기준이 제 자료 확인을 통과하지 못함"
+      }
+     ]
+    },
+    {
+     "repo": "hub",
+     "path": "core/criteria/current.json",
+     "how": "json",
+     "fresh": "none",
+     "fields": [
+      "version",
+      "status",
+      "made",
+      "asof",
+      "portfolio_v2",
+      "objective",
+      "layers",
+      "detectors",
+      "tripwires"
+     ],
+     "count": {
+      "path": "detectors",
+      "min": 9,
+      "max": 9,
+      "drop_pct": 0
+     },
+     "evidence": [
+      "core/criteria/engine/judge.py:32 CUR — 판정 코드가 읽는 규칙판",
+      "core/criteria/engine/judge.py:1056-1058 portfolio_v2가 없으면 판정을 막음(early_hold)"
+     ],
+     "note": "규칙판이라 석스님 결정 때만 바뀜"
+    }
+   ],
+   "unknown": [
+    "v2.회전 자리 수: v2.1(12/31 점검부터)에서 빈자리를 어떻게 적는지 실제 파일로 볼 수 없어 개수를 재지 않음",
+    "체결 여부는 파일로 알 수 없음"
+   ]
+  },
+  {
+   "id": "wind",
+   "name": "증시 풍향계",
+   "files": [
+    {
+     "repo": "seoks",
+     "path": "data/wind.json",
+     "how": "json",
+     "time": "end",
+     "time_kind": "asof_us",
+     "late_days": 0,
+     "fields": [
+      "formula",
+      "weights.sent",
+      "weights.liq",
+      "zones",
+      "start",
+      "end",
+      "dates",
+      "w",
+      "sent",
+      "liq",
+      "pct3y",
+      "liq_ext",
+      "stats.spx",
+      "stats.ndx",
+      "lead",
+      "track",
+      "quad"
+     ],
+     "count": {
+      "path": "dates",
+      "min": 999,
+      "drop_pct": 0
+     },
+     "ranges": [
+      {
+       "path": "w[]",
+       "min": 0,
+       "max": 100
+      },
+      {
+       "path": "sent[]",
+       "min": 0,
+       "max": 100
+      },
+      {
+       "path": "liq[]",
+       "min": 0,
+       "max": 100
+      },
+      {
+       "path": "pct3y[]",
+       "min": 0,
+       "max": 100
+      }
+     ],
+     "evidence": [
+      "scripts/wind.py:84 end = series.json 마지막 날짜",
+      "scripts/weights.py:98-108 풍향계 점수는 0~100으로 자름",
+      "core/runner/jobs.json keys-work-auto 5,20,35,50 6 * * 2-6"
+     ],
+     "note": "만든 시각 칸이 없어 거래일로만 봄. 06:05 회차 전까지는 하루 뒤져도 정상. 앞쪽 날짜의 w는 비어 있음(2023-09-21부터)"
+    },
+    {
+     "repo": "seoks",
+     "path": "data/latest.json",
+     "how": "json",
+     "time": "date",
+     "time_kind": "asof_us",
+     "late_days": 0,
+     "fields": [
+      "date",
+      "generated",
+      "boards",
+      "asof.us10y",
+      "asof.hy",
+      "asof.fg",
+      "asof.pc",
+      "asof.aaii",
+      "asof.margin",
+      "asof.nl",
+      "asof.nfci",
+      "asof.vixts"
+     ],
+     "count": {
+      "path": "boards",
+      "min": 29,
+      "drop_pct": 0
+     },
+     "evidence": [
+      "scripts/collect.py:822-824 date·boards·asof·generated를 씀"
+     ],
+     "note": "generated는 '2026-12-25 08:55 KST' 꼴이라 ISO로 안 읽힘. asof는 지표마다 발표 주기가 달라 한 줄로 늦음을 재지 않음"
+    },
+    {
+     "repo": "seoks",
+     "path": "data/comments/2*.json",
+     "how": "json",
+     "time": "date",
+     "time_kind": "asof_us",
+     "late_days": 1,
+     "fields": [
+      "date",
+      "author",
+      "summary",
+      "oneliner",
+      "market",
+      "tc",
+      "lq",
+      "wind"
+     ],
+     "evidence": [
+      "scripts/check_comments.py:221 data/comments/<날짜>.json"
+     ],
+     "note": "클로드가 쓰는 해설. 숫자판보다 늦게 쓰므로 하루까지 봐줌"
+    }
+   ],
+   "unknown": [
+    "seoks 저장소는 이 세션에서 깃허브 기록을 볼 권한이 없어 실제로 올라간 시각은 확인 못 함"
+   ]
+  },
+  {
+   "id": "pb",
+   "name": "석스 콜",
+   "files": [
+    {
+     "repo": "hub",
+     "path": "pb/board.json",
+     "how": "json",
+     "time": "made",
+     "time_kind": "at",
+     "job": "pb-board",
+     "grace_min": 210,
+     "count": {
+      "path": "rows",
+      "min": 300,
+      "max": 503,
+      "drop_pct": 10
+     },
+     "ranges": [
+      {
+       "path": "rows[].buy.v",
+       "min": 0,
+       "max": 100
+      },
+      {
+       "path": "rows[].sell.v",
+       "min": 0,
+       "max": 100
+      },
+      {
+       "path": "rows[].px",
+       "min": 0.01,
+       "max": 100000
+      },
+      {
+       "path": "season.stress",
+       "min": 0,
+       "max": 1
+      },
+      {
+       "path": "weights.f",
+       "min": 0,
+       "max": 1
+      },
+      {
+       "path": "weights.n",
+       "min": 0,
+       "max": 1
+      },
+      {
+       "path": "weights.t",
+       "min": 0,
+       "max": 1
+      },
+      {
+       "path": "weights.m",
+       "min": 0,
+       "max": 1
+      },
+      {
+       "path": "universe.n",
+       "min": 495,
+       "max": 510
+      }
+     ],
+     "fields": [
+      "schema",
+      "made",
+      "asof",
+      "policy",
+      "gene",
+      "season.stress",
+      "weights.f",
+      "weights.t",
+      "weights.m",
+      "macro.entry",
+      "macro.holder",
+      "universe.n",
+      "sets.top200",
+      "rows[].t",
+      "rows[].px",
+      "rows[].f",
+      "rows[].c",
+      "rows[].buy.a",
+      "rows[].buy.v",
+      "rows[].buy.rank",
+      "rows[].buy.line",
+      "rows[].sell.a",
+      "rows[].sell.v",
+      "later[].t",
+      "later[].later"
+     ],
+     "evidence": [
+      "core/pb/board.py:220 made를 만들 때마다 찍음, asof는 S&P 500 마지막 거래일(season.date)",
+      "core/pb/board.py:205 점수를 매긴 회사가 least(80)보다 적으면 앞 파일을 둠",
+      "core/pb/board.py:211 공개 펀더멘털 답과 3% 넘게 다르면 앞 파일을 둠",
+      "core/runner/jobs.json pb-board 화~토 09:25·매일 18:40, late_ok_min 180"
+     ],
+     "note": "자료가 모자라면 앞 파일을 그대로 두고 실패로 끝나므로 made가 멈추는 것이 고장 신호. 여유 210분 = 늦게 시작해도 되는 180분 + 실행 30분. 지금 351곳(미룸 149곳)이라 아래쪽 300은 현재 값에서 잡은 값(코드의 바닥은 80)"
+    },
+    {
+     "repo": "hub",
+     "path": "pb/extra.json",
+     "how": "json",
+     "time": "asof",
+     "time_kind": "asof_us",
+     "late_days": 1,
+     "count": {
+      "path": "rows",
+      "min": 270,
+      "max": 503,
+      "drop_pct": 10
+     },
+     "ranges": [
+      {
+       "path": "rows.*.er",
+       "min": -1,
+       "max": 1
+      }
+     ],
+     "fields": [
+      "schema",
+      "asof",
+      "market.entry",
+      "market.holder",
+      "market.price.close",
+      "rec",
+      "rows.*.gd",
+      "rows.*.up",
+      "rows.*.fe",
+      "rows.*.fh",
+      "rows.*.at",
+      "rows.*.er",
+      "rows.*.tx"
+     ],
+     "evidence": [
+      "core/pb/extra.py:56 점수판 회사의 90%보다 적으면 앞 파일을 둠",
+      "core/pb/extra.py:58 만든 시각 칸이 없고 asof는 점수판의 asof를 그대로 씀"
+     ],
+     "note": "만든 시각이 없어 거래일로만 봄. 실패해도 작업은 성공으로 끝나므로(cmd의 || echo) asof가 board.json의 asof보다 뒤처지면 이상"
+    },
+    {
+     "repo": "hub",
+     "path": "pb/future.json",
+     "how": "json",
+     "time": "asof",
+     "time_kind": "asof_us",
+     "late_days": 1,
+     "count": {
+      "path": "rows",
+      "min": 5,
+      "max": 503,
+      "drop_pct": 40
+     },
+     "ranges": [
+      {
+       "path": "rows[].er",
+       "min": -1,
+       "max": 1
+      },
+      {
+       "path": "rows[].er10",
+       "min": -1,
+       "max": 1
+      },
+      {
+       "path": "rows[].er20",
+       "min": -1,
+       "max": 1
+      },
+      {
+       "path": "rows[].limit",
+       "min": 0,
+       "max": 1
+      }
+     ],
+     "fields": [
+      "schema",
+      "asof",
+      "bad10",
+      "bad20",
+      "rows[].t",
+      "rows[].kind",
+      "rows[].entry",
+      "rows[].er",
+      "rows[].er10",
+      "rows[].er20",
+      "rows[].limit"
+     ],
+     "evidence": [
+      "core/pb/future.py:141 5곳 미만이면 앞 파일을 둠",
+      "core/pb/future.py:143 asof는 점수판의 asof",
+      "core/pb/future.py:139 공개 화면과 숫자가 3% 넘게 다르면 앞 파일을 둠"
+     ],
+     "note": "가격이 맞는 회사 수라 시장에 따라 오르내림. 실패해도 작업은 성공으로 끝나므로 asof로 봄"
+    }
+   ],
+   "unknown": [
+    "pb/live.json(장중 재료)은 다른 작업 pb-live의 것이라 이번에 기준을 적지 않음"
+   ]
+  },
+  {
+   "id": "ports",
+   "name": "추천 포트 넷",
+   "files": [
+    {
+     "repo": "hub",
+     "path": "core/wealth/ports/daily.json",
+     "how": "json",
+     "time": "sess",
+     "time_kind": "asof_us",
+     "late_days": 1,
+     "count": {
+      "path": "ports",
+      "min": 4,
+      "max": 4,
+      "drop_pct": 0
+     },
+     "fields": [
+      "sess",
+      "at",
+      "by",
+      "seats.gpt",
+      "last_change",
+      "stance.direction",
+      "stance.expired",
+      "ports[].port",
+      "ports[].stance",
+      "ports[].why",
+      "ports[].watch",
+      "next[].sess",
+      "next[].due"
+     ],
+     "evidence": [
+      "core/wealth/ports_daily.py:342 sess는 다시 본 미국 거래일, at은 판단 시각",
+      "core/wealth/ports_daily.py:359 그 거래일을 이미 봤으면 다시 쓰지 않음",
+      "core/wealth/ports_daily.py:334 포트 넷을 정한 순서로 실음"
+     ],
+     "note": "회차마다 찍지 않고 거래일마다 한 번만 쓰므로 거래일로 봄. 마감은 다음 날 08:30(next[].due)이라 하루 늦음은 정상. 12/25에 처음 나온 파일"
+    },
+    {
+     "repo": "hub",
+     "path": "core/wealth/ports/track.json",
+     "how": "json",
+     "time": "made",
+     "time_kind": "at",
+     "job": "wealth-ports-track",
+     "grace_min": 240,
+     "count": {
+      "path": "ports",
+      "min": 4,
+      "max": 4,
+      "drop_pct": 0
+     },
+     "ranges": [
+      {
+       "path": "ports.*.m.mdd",
+       "min": -100,
+       "max": 0
+      },
+      {
+       "path": "ports.*.m.dd",
+       "min": -100,
+       "max": 0
+      },
+      {
+       "path": "ports.*.m.cum",
+       "min": -100,
+       "max": 1000
+      }
+     ],
+     "fields": [
+      "made",
+      "start",
+      "asof",
+      "ports.*.series",
+      "ports.*.changes",
+      "ports.*.m.days",
+      "ports.*.m.cum",
+      "ports.*.m.mdd",
+      "bench.QQQ.series",
+      "bench.SPY.series"
+     ],
+     "evidence": [
+      "core/wealth/ports_track.py:245 made를 돌 때마다 찍고 asof는 SPY 시세의 마지막 날",
+      "core/runner/jobs.json wealth-ports-track 화~토 08:05·토 12:05, late_ok_min 600"
+     ],
+     "note": "노선도 jobs에는 없는 작업(wealth-ports-track)이 만듦. ports_daily도 같은 코드를 --dry로 돌려 이 파일을 함께 씀. 실제 기록은 08:08~09:43에 끝나 여유 240분"
+    },
+    {
+     "repo": "hub",
+     "path": "core/wealth/ports/picks.json",
+     "how": "json",
+     "time": "made",
+     "time_kind": "at",
+     "job": "wealth-ports-track",
+     "grace_min": 240,
+     "count": {
+      "path": "j.picks",
+      "min": 4,
+      "max": 4,
+      "drop_pct": 0
+     },
+     "ranges": [
+      {
+       "path": "j.picks[].holdings[].weight",
+       "min": 0,
+       "max": 100
+      }
+     ],
+     "fields": [
+      "made",
+      "from",
+      "j.at",
+      "j.picks[].direction",
+      "j.picks[].holdings[].ticker",
+      "j.picks[].holdings[].weight",
+      "j.picks[].evidence",
+      "j.model_ports[].direction",
+      "etf_look.made"
+     ],
+     "evidence": [
+      "core/wealth/ports_track.py:578 made를 돌 때마다 찍고 from은 장부의 마지막 판단 파일",
+      "core/wealth/ports_track.py:620 track.json을 쓴 바로 뒤에 씀"
+     ],
+     "note": "track.json과 같은 실행이 쓰는 공개 명세"
+    },
+    {
+     "repo": "hub",
+     "path": "core/wealth/ports/council.json",
+     "how": "json",
+     "time": "made",
+     "time_kind": "at",
+     "max_h": 204,
+     "count": {
+      "path": "weeks",
+      "min": 1,
+      "max": 26,
+      "drop_pct": 0
+     },
+     "fields": [
+      "made",
+      "weeks[].week",
+      "weeks[].at",
+      "weeks[].by",
+      "weeks[].line",
+      "weeks[].why"
+     ],
+     "evidence": [
+      "core/wealth/ports_council.py:1046 결정을 공개할 때만 made를 찍음",
+      "core/wealth/ports_council.py:1044 지난 26주만 남김",
+      "core/wealth/ports_council.py:1043 같은 주는 새 결정으로 바꿈"
+     ],
+     "note": "토요일 11:00 마감 뒤 결정이 나와야 갱신(앞 회차는 일요일 14:29). 한 주 168시간에 늦은 결정 하루 반을 더해 204시간"
+    }
+   ],
+   "unknown": [
+    "장부 wealth/ports/council/<주>/ask.json·decision.json: W52는 12/19에 미리 만든 ask.json이 들어 있어 폴더만 보고는 이번 주에 물었는지 알 수 없음. 12/26 07:20 회차가 새 번호로 다시 묻는지는 그날 확인",
+    "장부 wealth/ports/est_snap.json: 갱신 시각 칸이 없고 종목 이름이 곧 칸 이름이라 기준에서 뺌"
+   ]
+  },
+  {
+   "id": "alert",
+   "name": "매수·매도 알림",
+   "files": [
+    {
+     "repo": "ledger",
+     "path": "wealth/triggers.json",
+     "how": "json",
+     "time": "watched",
+     "time_kind": "at",
+     "max_h": 17,
+     "count": {
+      "path": "triggers",
+      "min": 50,
+      "max": 500,
+      "drop_pct": 10
+     },
+     "fields": [
+      "v",
+      "watched",
+      "triggers[].id",
+      "triggers[].target",
+      "triggers[].side",
+      "triggers[].cond",
+      "triggers[].state",
+      "triggers[].until"
+     ],
+     "evidence": [
+      "core/wealth/trigger_watch.py:1364 장부를 쓸 때 watched를 찍음",
+      "core/wealth/trigger_watch.py:333 바뀐 것이 없으면 15분에 한 번만 씀",
+      "core/wealth/trigger_watch.py:925 목록이 비면 아무것도 하지 않고 끝나 watched도 멈춤",
+      "core/runner/jobs.json wealth-trigger-watch 장중 1분마다, 장외 08:10·18:10"
+     ],
+     "note": "새 시세가 없으면 건너뛰므로(skip_if) 작업표로 늦음을 셀 수 없음. 가장 긴 빈틈은 18:10에서 다음 날 08:10까지 14시간이라 17시간. 장중 멈춤은 이 기준으로 늦게 잡힘(장중에는 보통 15~20분마다 바뀜)"
+    },
+    {
+     "repo": "ledger",
+     "path": "wealth/alerts.jsonl",
+     "how": "jsonl",
+     "time": "at",
+     "time_kind": "at",
+     "fresh": "none",
+     "count": {
+      "path": "@lines",
+      "min": 150,
+      "max": 100000,
+      "drop_pct": 0
+     },
+     "fields": [
+      "id",
+      "kind",
+      "level",
+      "title",
+      "push",
+      "url",
+      "at"
+     ],
+     "evidence": [
+      "core/wealth/trigger_watch.py:23 발동하면 여기에 한 줄을 덧붙임(다른 작업도 함께 씀)"
+     ],
+     "note": "알릴 일이 있을 때만 늘어나므로 신선도는 보지 않음. 줄 수가 줄면 이상"
+    },
+    {
+     "repo": "hub",
+     "path": "core/wealth/alert_gate.json",
+     "how": "json",
+     "time": "at",
+     "time_kind": "at",
+     "fresh": "none",
+     "fields": [
+      "open",
+      "council",
+      "why",
+      "at"
+     ],
+     "evidence": [
+      "core/wealth/trigger_watch.py:932 이 파일이 닫혀 있으면 매매 글이 나가지 않음"
+     ],
+     "note": "사람과 협의체가 여닫을 때만 바뀜. open이 false면 매매 알림이 모두 멈춘 상태"
+    },
+    {
+     "repo": "ledger",
+     "path": "wealth/live_syms.json",
+     "how": "json",
+     "time": "made",
+     "time_kind": "at",
+     "fresh": "none",
+     "count": {
+      "path": "syms",
+      "min": 20,
+      "max": 200,
+      "drop_pct": 30
+     },
+     "fields": [
+      "made",
+      "syms"
+     ],
+     "evidence": [
+      "core/wealth/trigger_watch.py:862 종목 목록이 바뀔 때만 씀"
+     ],
+     "note": "장중 시세를 받을 종목 목록. 바뀔 때만 써서 신선도는 보지 않음"
+    }
+   ],
+   "unknown": [
+    "서버의 state/wealth/trigger_seen.json(at: 마지막으로 실제 돈 시각)은 깃에 없어 값을 확인하지 못함. 장중 멈춤을 가장 빨리 알 수 있는 파일",
+    "텔레그램이 실제로 나갔는지는 서버 기록에만 있음"
+   ]
+  },
+  {
+   "id": "score",
+   "name": "날마다 채점",
+   "files": [
+    {
+     "repo": "hub",
+     "path": "core/evo/status.json",
+     "how": "json",
+     "time": "made",
+     "time_kind": "at",
+     "job": "evo-daily",
+     "grace_min": 270,
+     "count": {
+      "path": "apps",
+      "min": 10,
+      "max": 30,
+      "drop_pct": 0
+     },
+     "ranges": [
+      {
+       "path": "apps.*.priced",
+       "min": 0.5,
+       "max": 1
+      },
+      {
+       "path": "apps.*.memory",
+       "min": 0,
+       "max": 1
+      },
+      {
+       "path": "apps.*.alive",
+       "min": 1,
+       "max": 200
+      },
+      {
+       "path": "apps.*.logged",
+       "min": 1,
+       "max": 10000
+      }
+     ],
+     "fields": [
+      "rules",
+      "made",
+      "apps.*.name",
+      "apps.*.today",
+      "apps.*.asof",
+      "apps.*.logged",
+      "apps.*.graded",
+      "apps.*.alive",
+      "apps.*.priced",
+      "apps.*.rows",
+      "others.pb.logged",
+      "others.regime.alive",
+      "others.fund.alive",
+      "others.ta.found"
+     ],
+     "evidence": [
+      "core/evo/arena.py:508 made를 돌 때마다 찍음. 실패한 앱이 있어도 나머지를 쓴 뒤 실패로 끝남",
+      "core/evo/arena.py:380 고를 것이 모자라면 기록하지 않고 까닭만 today에 적음",
+      "core/runner/jobs.json evo-daily 화~토 10:00·매일 19:10, late_ok_min 240"
+     ],
+     "note": "today가 읽기 실패, 멈춤, 재료 없음, 재료가 늦음, 고를 것이 N개뿐으로 시작하면 그 앱은 그날 기록이 없음(적음, 이미 적음이 정상). 여유 270분 = 240분 + 실행 30분",
+     "values": [
+      {
+       "path": "apps.*.today",
+       "not_start": [
+        "읽기 실패",
+        "멈춤",
+        "재료 없음",
+        "재료가 늦음",
+        "고를 것이"
+       ],
+       "state": "늦음",
+       "why": "오늘 채점 기록을 적지 못한 앱이 있음"
+      }
+     ]
+    },
+    {
+     "repo": "ledger",
+     "path": "wealth/evo/status.json",
+     "how": "json",
+     "time": "made",
+     "time_kind": "at",
+     "job": "evo-wealth",
+     "grace_min": 270,
+     "count": {
+      "path": "apps",
+      "min": 1,
+      "max": 5,
+      "drop_pct": 0
+     },
+     "ranges": [
+      {
+       "path": "apps.*.priced",
+       "min": 0.5,
+       "max": 1
+      }
+     ],
+     "fields": [
+      "rules",
+      "made",
+      "apps.wealth.today",
+      "apps.wealth.asof",
+      "apps.wealth.logged",
+      "apps.wealth.alive"
+     ],
+     "evidence": [
+      "core/evo/arena.py:489 --only-private일 때 비공개 장부에 씀",
+      "core/runner/jobs.json evo-wealth 매일 19:20, late_ok_min 240"
+     ],
+     "note": "노선도 jobs에는 없는 작업(evo-wealth)이 만듦"
+    },
+    {
+     "repo": "hub",
+     "path": "pb/evo.json",
+     "how": "json",
+     "time": "asof",
+     "time_kind": "asof_us",
+     "late_days": 1,
+     "count": {
+      "path": "rows",
+      "min": 10,
+      "max": 60,
+      "drop_pct": 30
+     },
+     "fields": [
+      "schema",
+      "asof",
+      "champion",
+      "since",
+      "logged",
+      "graded",
+      "lost",
+      "rows[].id",
+      "rows[].top",
+      "rows[].days"
+     ],
+     "evidence": [
+      "core/pb/evo/arena.py:202 asof는 기록의 마지막 거래일",
+      "core/runner/jobs.json pb-board가 board.py 다음에 돌림"
+     ],
+     "note": "석스 콜의 비중 후보 채점. 실패해도 작업은 성공으로 끝나므로 asof로 봄"
+    },
+    {
+     "repo": "hub",
+     "path": "core/evo/log/stance/2*.jsonl",
+     "how": "jsonl",
+     "time": "asof",
+     "time_kind": "asof_us",
+     "late_days": 1,
+     "count": {
+      "path": "@lines",
+      "min": 1,
+      "max": 31,
+      "drop_pct": 0
+     },
+     "fields": [
+      "v",
+      "asof",
+      "made",
+      "rows"
+     ],
+     "evidence": [
+      "core/evo/arena.py:389 달마다 한 파일에 덧붙임",
+      "core/evo/arena.py:381 새 거래일일 때만 적음"
+     ],
+     "note": "거래일마다 한 줄. 달이 바뀌면 새 파일이 되어 줄 수가 1부터 다시 시작(그때 줄 수가 준 것은 정상)"
+    }
+   ],
+   "unknown": [
+    "apps.*.today의 글자 값은 이 틀로 걸 수 없음. 검사기가 따로 읽어야 함"
+   ]
+  },
+  {
+   "id": "evo",
+   "name": "자연선택",
+   "files": [
+    {
+     "repo": "hub",
+     "path": "core/evo/find/state.json",
+     "how": "json",
+     "time": "at",
+     "time_kind": "at",
+     "max_h": 192,
+     "count": {
+      "path": "bad",
+      "min": 0,
+      "max": 0,
+      "drop_pct": 100
+     },
+     "fields": [
+      "since",
+      "since_month",
+      "weeks.*.who",
+      "months",
+      "at",
+      "bad"
+     ],
+     "evidence": [
+      "core/evo/find/find.py:323 할 일을 하나 마칠 때와 끝날 때 at을 찍음",
+      "core/evo/find/find.py:382 코드도 여드레 넘게 조용하면 밀린 것으로 봄",
+      "core/evo/find/find.py:407 할 일이 없으면 회차를 건너뜀"
+     ],
+     "note": "할 일이 없으면 돌지 않아 작업표로 셀 수 없음. 코드가 스스로 쓰는 여드레(192시간)를 그대로 씀. bad는 마지막 회차의 실패 목록이라 0건이 정상"
+    },
+    {
+     "repo": "hub",
+     "path": "core/evo/find/book.json",
+     "how": "json",
+     "fresh": "none",
+     "count": {
+      "path": "cands",
+      "min": 48,
+      "max": 5000,
+      "drop_pct": 0
+     },
+     "fields": [
+      "cands.*.id",
+      "cands.*.name",
+      "cands.*.expr",
+      "cands.*.by",
+      "cands.*.week",
+      "cands.*.track",
+      "takes[].who",
+      "takes[].at",
+      "files"
+     ],
+     "evidence": [
+      "core/evo/find/find.py:324 후보를 받거나 시험할 때마다 전체를 다시 씀"
+     ],
+     "note": "후보 장부. 떨어진 후보도 남으므로 줄면 이상. 시각 칸이 없어 신선도는 state.json으로 봄"
+    },
+    {
+     "repo": "hub",
+     "path": "core/evo/genes.json",
+     "how": "json",
+     "fresh": "none",
+     "count": {
+      "path": "apps",
+      "min": 10,
+      "max": 30,
+      "drop_pct": 0
+     },
+     "ranges": [
+      {
+       "path": "apps.*.generation",
+       "min": 1,
+       "max": 1000
+      }
+     ],
+     "fields": [
+      "rules",
+      "apps.*.app",
+      "apps.*.generation",
+      "apps.*.genes",
+      "apps.*.dead"
+     ],
+     "evidence": [
+      "core/evo/arena.py:443 앱마다 채점할 때 다시 씀(시각 칸 없음)"
+     ],
+     "note": "앱마다 겨루는 방법의 목록. 신선도는 core/evo/status.json으로 봄"
+    }
+   ],
+   "unknown": [
+    "core/evo/change의 바꿈 제안은 아직 한 건뿐이라 정상 건수를 정하지 못함",
+    "토 12:10의 물음과 일 14:10의 섞기가 정한 시각에 돈 기록이 아직 없음(첫 주 12/19는 12/23에 손으로 몰아서 돌림)"
+   ]
+  },
+  {
+   "id": "mem",
+   "name": "장기기억",
+   "files": [
+    {
+     "repo": "hub",
+     "path": "core/thesis/memory/long.json",
+     "how": "json",
+     "time": "updated",
+     "time_kind": "at",
+     "job": "memory-replay",
+     "grace_min": 150,
+     "count": {
+      "path": "lines",
+      "min": 14,
+      "max": 500,
+      "drop_pct": 10
+     },
+     "ranges": [
+      {
+       "path": "lines.*.s",
+       "min": 0,
+       "max": 100
+      }
+     ],
+     "fields": [
+      "updated",
+      "lines.*.s",
+      "lines.*.since",
+      "lines.*.origin",
+      "lines.*.decayed"
+     ],
+     "evidence": [
+      "core/thesis/memory.py:373 저장할 때마다 KST로 찍음(YYYY-MM-DD HH:MM, 시간대 표시 없음)",
+      "core/thesis/memory.py:1870 밤 재생의 첫 일이 init_long이라 회차마다 저장",
+      "core/runner/jobs.json memory-replay 매일 23:30, late_ok_min 120"
+     ],
+     "note": "여유 150분 = 120분 + 실행 30분. 12/21 밤부터는 자정을 넘겨 00:31~00:54에 돎. updated는 첫 단계에서도 찍히므로 끝까지 돌았는지는 scorecard.json으로 봄"
+    },
+    {
+     "repo": "hub",
+     "path": "core/thesis/memory/scorecard.json",
+     "how": "json",
+     "time": "asof",
+     "time_kind": "date",
+     "max_h": 52,
+     "ranges": [
+      {
+       "path": "saw_rate",
+       "min": 0,
+       "max": 1
+      },
+      {
+       "path": "saw_rate_lines_only",
+       "min": 0,
+       "max": 1
+      },
+      {
+       "path": "wrong_forget_rate",
+       "min": 0,
+       "max": 1
+      }
+     ],
+     "fields": [
+      "asof",
+      "since",
+      "big_moves",
+      "saw_rate",
+      "saw_rate_lines_only",
+      "missed",
+      "decision.slow_decay",
+      "decision.off_candidate",
+      "by_kind"
+     ],
+     "evidence": [
+      "core/thesis/memory.py:1690 밤 재생의 마지막 단계에서 씀",
+      "core/thesis/memory.py:1684 asof는 돈 날짜(KST)"
+     ],
+     "note": "날짜만 있어 max_h로 봄. 23:30에 돌면 그날, 자정을 넘기면 다음 날 날짜가 찍힘. 다음 회차까지 최대 47.5시간에 늦음 150분과 여유를 더해 52시간"
+    },
+    {
+     "repo": "hub",
+     "path": "core/thesis/memory/short.jsonl",
+     "how": "jsonl",
+     "fresh": "none",
+     "count": {
+      "path": "@lines",
+      "min": 1,
+      "max": 30,
+      "drop_pct": 60
+     },
+     "ranges": [
+      {
+       "path": "s",
+       "min": 0.2,
+       "max": 100
+      }
+     ],
+     "fields": [
+      "key",
+      "a",
+      "b",
+      "s",
+      "born",
+      "last",
+      "hits"
+     ],
+     "evidence": [
+      "core/thesis/memory.py:62 흔적은 30개까지",
+      "core/thesis/memory.py:63 강도가 0.2 아래면 보관함으로 옮김"
+     ],
+     "note": "날마다 다시 쓰지만 줄마다 회차 시각이 없어 신선도는 long.json으로 봄. 잊으면 줄어드는 것이 정상이라 크게 줄 때만 이상"
+    },
+    {
+     "repo": "hub",
+     "path": "core/thesis/memory/status_hist.jsonl",
+     "how": "jsonl",
+     "time": "day",
+     "time_kind": "date",
+     "max_h": 52,
+     "count": {
+      "path": "@lines",
+      "min": 13,
+      "max": 100000,
+      "drop_pct": 0
+     },
+     "fields": [
+      "day",
+      "ind"
+     ],
+     "evidence": [
+      "core/thesis/memory.py:1535 같은 날짜면 덧붙이지 않음",
+      "core/thesis/memory.py:1539 하루 한 줄 덧붙임"
+     ],
+     "note": "논리 카드 지표 상태의 하루 한 줄. 12/13과 12/20 날짜가 비어 있음"
+    }
+   ],
+   "unknown": [
+    "신용 스프레드 급등과 자금시장 경색 두 감시가 12/9부터 자료 없음인 까닭: 계열 원자료가 서버에만 있어 확인하지 못함",
+    "archive.jsonl(보관함)은 아직 파일이 없음. 잊은 것이 없어서인지는 확인하지 못함"
+   ]
+  }
+ ]
+}

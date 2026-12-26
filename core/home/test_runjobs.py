@@ -32,7 +32,7 @@ def main():
     sh('git', 'init', '-q', '--bare', '-b', 'main', origin)
     sh('git', '-C', origin, 'config', 'uploadpack.allowFilter', 'true')
     for d in ('core/tools', 'core/home'):
-        shutil.copytree(os.path.join(HUB, d), os.path.join(seed, d), ignore=shutil.ignore_patterns('__pycache__', 'probe_out', 'run'))
+        shutil.copytree(os.path.join(HUB, d), os.path.join(seed, d), ignore=shutil.ignore_patterns('__pycache__', 'probe_out', 'run', 'alive', 'plan.json'))
     for d in ('core/claims', 'core/runner', 'data', 'core/home/run'):
         os.makedirs(os.path.join(seed, d), exist_ok=True)
         open(os.path.join(seed, d, '.keep'), 'w').close()
@@ -75,25 +75,30 @@ def main():
         h = os.path.join(hq, 'hub')
         sh('git', 'fetch', '-q', '--depth', '50', 'origin', 'main', cwd=h)
         sh('git', 'reset', '-q', '--hard', 'origin/main', cwd=h)
-        o = sh(sys.executable, '-c', "import sys; sys.path.insert(0,'core/home'); import runjobs; st={}; runjobs.start({}, st, 'home-test'); print(st['runner'])", cwd=h)
+        o = sh(sys.executable, '-c', "import sys; sys.path.insert(0,'core/home'); import runjobs; st={}; runjobs.start({'devices': {'home-test': {'rank': 1}}, 'runner_slots': 1}, st, 'home-test'); print(st['runner'])", cwd=h)
         for _ in range(100):
-            if not os.path.exists(os.path.join(hq, 'runner', 'active.json')):
+            ad = os.path.join(hq, 'runner', 'active')
+            if not (os.path.isdir(ad) and os.listdir(ad)):
                 break
             time.sleep(0.2)
         return o
     show = lambda p: subprocess.run(['git', '--git-dir', origin, 'show', 'main:' + p], capture_output=True, text=True).stdout
     names = lambda: sh('git', '--git-dir', origin, 'ls-tree', '-r', '--name-only', 'main').splitlines()
+    # 12/25부터 넘김 표시·선점·끝 표시는 main이 아니라 기계 갈래 home-run에
+    hrnames = lambda: subprocess.run(['git', '--git-dir', origin, 'ls-tree', '-r', '--name-only', 'home-run'], capture_output=True, text=True).stdout.splitlines()
+    hrshow = lambda p: subprocess.run(['git', '--git-dir', origin, 'show', 'home-run:' + p], capture_output=True, text=True).stdout
 
     t = time.time()
     tick()
-    run = [x for x in names() if x.startswith('core/home/run/') and x.endswith('.json')]
+    run = [x for x in hrnames() if x.startswith('core/home/run/') and x.endswith('.json')]
+    ok(not [x for x in names() if x.startswith('core/home/run/') and x.endswith('.json')], 'main에는 표시를 안 올림')
     ok(len(run) == 4 and time.time() - t < 30 and all('home_run' in S()[n] for n in ('good', 'bad', 'nokey', 'skip')), '창 안: 표시 넷 올리고 바로 다음으로(기다리며 자리를 안 쥠)')
     out = [home() for _ in range(4)]
-    ok(sum('새로 잡음' in o for o in out) == 3 and any('skip-secret nokey: NEED_ME' in o for o in out), '키 없는 작업은 안 잡음: ' + ' / '.join(out))
+    ok(sum('새로 잡음' in o for o in out) == 3 and any('nokey: 이 PC에 없는 비밀값 NEED_ME' in o for o in out), '키 없는 작업은 안 잡음: ' + ' / '.join(out))
     ok(show('data/good.txt') == 'homek1', '집에서 돌고 커밋 — env에 적힌 키만')
-    mk = lambda n: json.loads(show(next(x for x in run if f'/{n}-' in x)))
+    mk = lambda n: json.loads(hrshow(next(x for x in run if f'/{n}-' in x)))
     ok(mk('good')['where'] == 'home-test' and mk('good')['pushed'] and mk('skip')['status'] == 'skip' and not show('data/skip.txt'), '표시에 done·where, skip_if도 지킴')
-    ok('끝 코드 3' in mk('bad')['home_failed'] and not [x for x in names() if x.startswith('core/claims/runner')], '실패는 home_failed, 선점은 지움')
+    ok('끝 코드 3' in mk('bad')['home_failed'] and not [x for x in hrnames() if x.startswith('core/claims/runner')], '실패는 home_failed, 선점은 지움')
     tick(60)
     ok(S()['good']['last_status'] == 'ok' and S()['good']['last_pushed'] == mk('good')['done'], '집 결과를 서버 기록으로')
     ok(os.path.exists(os.path.join(T, 'after')), '뒤잇기(after:changed)도 이어짐')
@@ -107,14 +112,14 @@ def main():
     # 창 밖이면 묻지 않고 바로
     cfg['on_hours'] = {'weekday': [], 'weekend': []}
     json.dump(cfg, open(os.path.join(root, 'hub', 'core/home/config.json'), 'w'))
-    R.A.no_pull, n0 = True, len([x for x in names() if 'home/run' in x])
+    R.A.no_pull, n0 = True, len([x for x in hrnames() if 'home/run' in x])
     st = json.load(open(stp))
     for n in ('good', 'bad', 'nokey', 'skip'):
         st['jobs'][n] = {'last_slot': '2026-01-01', 'init': '2026-01-01'}
     R.jdump(st, stp)
     R.A.now = (now + dt.timedelta(seconds=300)).isoformat()
     R.tick('all')
-    ok(len([x for x in names() if 'home/run' in x]) == n0 and 'home_run' not in S()['good'] and show('data/good.txt') == 'server', '창 밖이면 서버가 바로')
+    ok(len([x for x in hrnames() if 'home/run' in x]) == n0 and 'home_run' not in S()['good'] and show('data/good.txt') == 'server', '창 밖이면 서버가 바로')
     shutil.rmtree(T, ignore_errors=True)
     print('통과', N)
 

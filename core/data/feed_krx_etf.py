@@ -335,10 +335,16 @@ def daily(a):
     except (OSError, ValueError):
         pass
 
+    try:   # 12/25 장기기억 고리 L-kr-4 — 테마별 5일 순유입 순위. 지난 1년은 회차마다 2분씩 거꾸로 채움(막혀도 본 수집은 그대로)
+        import etf_flow_rank
+        rank = etf_flow_rank.update({k: list(t.values()) for k, t in days} | {d.isoformat(): rows}, etf_flow_rank.api_fetch(), sec=120)
+    except Exception as e:  # noqa: BLE001
+        rank = {'err': f'{type(e).__name__}: {e}'[:120]}
+
     fields = sorted({k for r in rows for k in r})
     st = {'at': now.isoformat(timespec='minutes'), 'ok': True, 'basDt': d.isoformat(), 'n': len(rows), 'op': api.op,
           'calls': CALLS['n'], 'fetched_days': got, 'server_files': len(files), 'missing_fields': [WANT[k] for k in WANT if k not in fields],
-          'flows_etfs': len(flows), 'nav_check': nav_check, 'traffic_limit': TRAFFIC,
+          'flows_etfs': len(flows), 'flow_rank': rank, 'nav_check': nav_check, 'traffic_limit': TRAFFIC,
           'about': '서버 /srv/seoks/data/krx_etf/<기준일>.json(90일, 보관 core/data/archive.py) — 여기는 개수·기준일만. 규칙 core/data/PRICES.md 9절'}
     json.dump(st, open(st_p, 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
     feed.report('etf-krx-daily', True, basDt=d.isoformat(), n=len(rows), calls=CALLS['n'], fetched_days=len(got),

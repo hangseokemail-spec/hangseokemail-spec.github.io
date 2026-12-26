@@ -1,0 +1,212 @@
+{
+ "ok": true,
+ "fails": [],
+ "warns": [
+  {
+   "rule": "③숫자",
+   "where": "nums",
+   "why": "손 숫자(tok 없음) 192/192칸: nx_n1, nx_n10, nx_n100, nx_n101, nx_n102, nx_n104, nx_n105, nx_n106 — 풀·카드 토큰으로, 없으면 먼저 공동 풀에 (경고 — token_rule.json strict_from부터 실패)"
+  },
+  {
+   "rule": "⑤분량",
+   "where": "week.칼럼",
+   "why": "2,720자 — 800~2,200자"
+  },
+  {
+   "rule": "⑤분량",
+   "where": "week.달라진 것",
+   "why": "553자 — 420~480자"
+  }
+ ],
+ "notes": [
+  {
+   "rule": "①구조",
+   "where": "tabs.study",
+   "why": "공부 탭 없음 — 목요일 초고가 없으면 쉰다(SPEC 3-7)"
+  },
+  {
+   "rule": "②문장",
+   "where": "next.blocks[4].text[0]",
+   "why": "주의 → 내부 등급 말로 쓴 것이면 풀어 쓴다(일반 낱말이면 그대로)"
+  },
+  {
+   "rule": "③숫자",
+   "where": "{{wk_n20}} tabs[0].lead",
+   "why": "numlink 경고 ② 수준/변화: 수준 값(60%)이 '올랐다/내렸다' 바로 앞 — 변화 값이 맞는지"
+  },
+  {
+   "rule": "③숫자",
+   "where": "{{wk_n10}} tabs[0].blocks[1].text[0]",
+   "why": "numlink 경고 ② 수준/변화: 수준 값(1.8%)이 '올랐다/내렸다' 바로 앞 — 변화 값이 맞는지"
+  },
+  {
+   "rule": "③숫자",
+   "where": "{{wk_n11}} tabs[0].blocks[1].text[0]",
+   "why": "numlink 경고 ② 수준/변화: 수준 값(1.3%)이 '올랐다/내렸다' 바로 앞 — 변화 값이 맞는지"
+  },
+  {
+   "rule": "③숫자",
+   "where": "{{wk_n12}} tabs[0].blocks[1].text[0]",
+   "why": "numlink 경고 ② 수준/변화: 수준 값(4.4%)이 '올랐다/내렸다' 바로 앞 — 변화 값이 맞는지"
+  },
+  {
+   "rule": "③숫자",
+   "where": "{{wk_n20}} tabs[0].blocks[4].text",
+   "why": "numlink 경고 ② 수준/변화: 수준 값(60%)이 '올랐다/내렸다' 바로 앞 — 변화 값이 맞는지"
+  },
+  {
+   "rule": "③숫자",
+   "where": "{{wk_n32}} tabs[0].blocks[6].text",
+   "why": "numlink 경고 ② 수준/변화: 수준 값(20%대 초반)이 '올랐다/내렸다' 바로 앞 — 변화 값이 맞는지"
+  },
+  {
+   "rule": "③숫자",
+   "where": "{{wk_n48}} tabs[0].blocks[6].text",
+   "why": "numlink 경고 ② 수준/변화: 수준 값(23~28%)이 '올랐다/내렸다' 바로 앞 — 변화 값이 맞는지"
+  },
+  {
+   "rule": "③숫자",
+   "where": "{{wk_n37}} tabs[0].blocks[11].text",
+   "why": "numlink 경고 ② 수준/변화: 수준 값(10%)이 '올랐다/내렸다' 바로 앞 — 변화 값이 맞는지"
+  },
+  {
+   "rule": "③숫자",
+   "where": "{{wk_n47}} tabs[0].blocks[11].text",
+   "why": "numlink 경고 ② 수준/변화: 수준 값(16%)이 '올랐다/내렸다' 바로 앞 — 변화 값이 맞는지"
+  },
+  {
+   "rule": "③숫자",
+   "where": "{{nx_n36}} tabs[1].lead",
+   "why": "numlink 경고 ② 수준/변화: 수준 값(4.4%)이 '올랐다/내렸다' 바로 앞 — 변화 값이 맞는지"
+  },
+  {
+   "rule": "③숫자",
+   "where": "{{nx_n32}} tabs[1].blocks[1].note",
+   "why": "numlink 경고 ② 수준/변화: 수준 값(3.6%)이 '올랐다/내렸다' 바로 앞 — 변화 값이 맞는지"
+  },
+  {
+   "rule": "③숫자",
+   "where": "{{nx_n34}} tabs[1].blocks[2].text",
+   "why": "numlink 경고 ② 수준/변화: 수준 값(1.8%)이 '올랐다/내렸다' 바로 앞 — 변화 값이 맞는지"
+  },
+  {
+   "rule": "③숫자",
+   "where": "{{nx_n36}} tabs[1].blocks[2].text",
+   "why": "numlink 경고 ② 수준/변화: 수준 값(4.4%)이 '올랐다/내렸다' 바로 앞 — 변화 값이 맞는지"
+  },
+  {
+   "rule": "③숫자",
+   "where": "{{nx_n157}} tabs[1].blocks[4].text[0]",
+   "why": "numlink 경고 ② 수준/변화: 수준 값(13%)이 '올랐다/내렸다' 바로 앞 — 변화 값이 맞는지"
+  },
+  {
+   "rule": "③숫자",
+   "where": "{{nx_n59}} tabs[1].blocks[9].text[1]",
+   "why": "numlink 경고 ④ 기간: 문장 구간 ['W1'] ↔ 값 구간 ['M1']"
+  },
+  {
+   "rule": "③숫자",
+   "where": "{{nx_n144}} tabs[1].blocks[28].note",
+   "why": "numlink 경고 ② 수준/변화: 수준 값(5.3%)이 '올랐다/내렸다' 바로 앞 — 변화 값이 맞는지"
+  },
+  {
+   "rule": "③숫자",
+   "where": "{{nx_n144}} tabs[1].blocks[29].text",
+   "why": "numlink 경고 ② 수준/변화: 수준 값(5.3%)이 '올랐다/내렸다' 바로 앞 — 변화 값이 맞는지"
+  }
+ ],
+ "stats": {
+  "mode": "thin",
+  "style": {
+   "ban": 0,
+   "suggest": 1
+  },
+  "numbers": {
+   "places": 205,
+   "keys": 192,
+   "nums": 192,
+   "undefined": 0,
+   "numlink_fail": 0,
+   "numlink_warn": 17,
+   "hand": 192,
+   "tok_err": 0
+  },
+  "keep": {
+   "checks": 3,
+   "new": 7
+  },
+  "length": {
+   "week": {
+    "p": 2548,
+    "est": 172,
+    "reader": 4397,
+    "est_share": 0.06,
+    "p_share": 0.58,
+    "est_n": 1,
+    "column": 2720,
+    "changed": 553,
+    "box": 328
+   },
+   "next": {
+    "p": 3576,
+    "est": 486,
+    "reader": 8371,
+    "est_share": 0.12,
+    "p_share": 0.43,
+    "est_n": 2
+   }
+  },
+  "time": {
+   "range": "2026-12-20~2026-12-26",
+   "this_week_sentences": 4
+  },
+  "cross_tab": {
+   "shared_keys": 0
+  },
+  "overlap": {
+   "editions": [
+    "2026-12-22",
+    "2026-12-23",
+    "2026-12-24",
+    "2026-12-25"
+   ],
+   "tabs": {
+    "week": {
+     "sent": 98,
+     "overlap": 0,
+     "rate": 0.0,
+     "pair_sent": 15,
+     "pair_in_brief": 3,
+     "pair_rate": 0.2,
+     "fresh_pairs": 12,
+     "new_num_sent": 14
+    },
+    "next": {
+     "sent": 151,
+     "overlap": 0,
+     "rate": 0.0,
+     "pair_sent": 7,
+     "pair_in_brief": 0,
+     "pair_rate": 0.0,
+     "fresh_pairs": 7,
+     "new_num_sent": 11
+    }
+   }
+  },
+  "by_rule": {
+   "③숫자": {
+    "fail": 0,
+    "warn": 1
+   },
+   "⑤분량": {
+    "fail": 0,
+    "warn": 2
+   }
+  }
+ },
+ "sat": "2026-12-26",
+ "v": 3,
+ "issue": 3,
+ "gate": "gate_v3",
+ "src": "core/seokonomy/hold/2026-12-26/seokonomy.json"
+}

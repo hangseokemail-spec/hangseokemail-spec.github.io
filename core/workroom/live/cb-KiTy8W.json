@@ -1,0 +1,11 @@
+{
+ "state": "rest",
+ "at": "2026-12-25T08:55:25+09:00",
+ "ttl_h": 0.5,
+ "task": "끝냄 — 아침 ETF 자료 56개 모두 채워짐, 메모리 숫자도 최신",
+ "kind": "rest",
+ "who": "cb",
+ "sid": "KiTy8W",
+ "step": "done",
+ "project": "B 실행기"
+}

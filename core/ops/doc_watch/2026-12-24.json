@@ -1,0 +1,278 @@
+{
+ "date": "2026-12-24",
+ "made_at": "2026-12-24T22:31+09:00",
+ "docs": [
+  "CLAUDE.md",
+  "core/ui/README.md",
+  "core/ui/gate/README.md",
+  "core/storage/README.md",
+  "core/skills/seoks-aws-server/SKILL.md",
+  "fund/README.md",
+  "core/skills/seoks-storage/SKILL.md",
+  "core/b/CHANNEL.md",
+  "core/kids/README.md",
+  "core/skills/seoks-hq-contact/SKILL.md",
+  "core/NOW.md",
+  "core/evo/README.md",
+  "core/evo/find/README.md",
+  "core/regime/evo/README.md",
+  "ta/README.md",
+  "core/skills/seoks-cli-agents/SKILL.md",
+  "core/skills/seoks-design/SKILL.md",
+  "tools/GUIDE.md",
+  "core/design/study/README.md",
+  "core/game/README.md",
+  "core/council/2026-12-24-port-v2-stock100/README.md",
+  "core/game/research/README.md",
+  "core/design/study/timeless/README.md",
+  "core/agents/COMPUTE_NOTICE.md",
+  "README.md",
+  "core/share/README.md",
+  "core/brief/RUN-judge.md",
+  "core/brief/RUN-weekly.md",
+  "core/brief/RUN-front.md",
+  "core/skills/seoks-hub-register/SKILL.md",
+  "tools/old/gapandae-20261224/README.md",
+  "chart/CLAUDE.md",
+  "ai-guide/README.md",
+  "core/b/README.md",
+  "core/b/skills/seoks-handover/SKILL.md",
+  "core/runner/mailbox/README.md",
+  "core/skills/seoks-app-upload/SKILL.md",
+  "core/runner/README.md",
+  "core/agents/AGENTS.md",
+  "core/agents/GEMINI.md",
+  "core/design/study/teams/R/kit/README.md",
+  "core/notify/README.md",
+  "core/ops/ask/README.md"
+ ],
+ "missing_paths": [
+  {
+   "file": "core/ui/gate/README.md",
+   "path": "core/ui/gate/OFF"
+  },
+  {
+   "file": "core/storage/README.md",
+   "path": "core/storage/hub_archive.jsonl"
+  },
+  {
+   "file": "core/skills/seoks-aws-server/SKILL.md",
+   "path": "tools/aws-update.sh"
+  },
+  {
+   "file": "fund/README.md",
+   "path": "stock/data/fund/US_BASIS.json"
+  },
+  {
+   "file": "core/b/CHANNEL.md",
+   "path": "core/b/LIMIT.json"
+  },
+  {
+   "file": "core/evo/README.md",
+   "path": "wealth/evo/"
+  },
+  {
+   "file": "core/evo/README.md",
+   "path": "wealth/evo/change/"
+  },
+  {
+   "file": "core/evo/find/README.md",
+   "path": "wealth/evo"
+  },
+  {
+   "file": "tools/GUIDE.md",
+   "path": "wealth/db"
+  },
+  {
+   "file": "core/game/README.md",
+   "path": "core/signal/a-takeover/inbox/20261223-1010"
+  },
+  {
+   "file": "core/brief/RUN-judge.md",
+   "path": "core/share/answers/"
+  },
+  {
+   "file": "core/brief/RUN-judge.md",
+   "path": "core/share/seen/told/"
+  },
+  {
+   "file": "core/brief/RUN-weekly.md",
+   "path": "core/brief/rehearsal/ON"
+  },
+  {
+   "file": "core/brief/RUN-weekly.md",
+   "path": "core/share/answers/"
+  },
+  {
+   "file": "core/brief/RUN-weekly.md",
+   "path": "core/share/seen/told/"
+  },
+  {
+   "file": "chart/CLAUDE.md",
+   "path": "tools/aggregate.py"
+  },
+  {
+   "file": "chart/CLAUDE.md",
+   "path": "tools/api_commit.py"
+  },
+  {
+   "file": "chart/CLAUDE.md",
+   "path": "tools/claude_api.py"
+  },
+  {
+   "file": "chart/CLAUDE.md",
+   "path": "tools/engine.py"
+  },
+  {
+   "file": "chart/CLAUDE.md",
+   "path": "tools/fab.py"
+  },
+  {
+   "file": "chart/CLAUDE.md",
+   "path": "tools/features.py"
+  },
+  {
+   "file": "chart/CLAUDE.md",
+   "path": "tools/grade.py"
+  },
+  {
+   "file": "chart/CLAUDE.md",
+   "path": "tools/intraday.py"
+  },
+  {
+   "file": "chart/CLAUDE.md",
+   "path": "tools/live_loop.py"
+  },
+  {
+   "file": "chart/CLAUDE.md",
+   "path": "tools/minervini.py"
+  },
+  {
+   "file": "chart/CLAUDE.md",
+   "path": "tools/model.py"
+  },
+  {
+   "file": "chart/CLAUDE.md",
+   "path": "tools/retrain_sepa.py"
+  },
+  {
+   "file": "chart/CLAUDE.md",
+   "path": "tools/sayo.py"
+  },
+  {
+   "file": "chart/CLAUDE.md",
+   "path": "tools/sayo_api.py"
+  },
+  {
+   "file": "chart/CLAUDE.md",
+   "path": "tools/sepa_test.py"
+  },
+  {
+   "file": "chart/CLAUDE.md",
+   "path": "tools/top10.py"
+  },
+  {
+   "file": "chart/CLAUDE.md",
+   "path": "tools/top10_hist.py"
+  },
+  {
+   "file": "chart/CLAUDE.md",
+   "path": "tools/toss_check.py"
+  },
+  {
+   "file": "chart/CLAUDE.md",
+   "path": "tools/turn_stats.py"
+  },
+  {
+   "file": "chart/CLAUDE.md",
+   "path": "tools/universe.py"
+  },
+  {
+   "file": "chart/CLAUDE.md",
+   "path": "tools/us_session.py"
+  },
+  {
+   "file": "chart/CLAUDE.md",
+   "path": "tools/watch_auto.py"
+  },
+  {
+   "file": "chart/CLAUDE.md",
+   "path": "tools/weekly_api.py"
+  },
+  {
+   "file": "chart/CLAUDE.md",
+   "path": "tools/xref.py"
+  },
+  {
+   "file": "chart/CLAUDE.md",
+   "path": "tools/xsig_gate.py"
+  }
+ ],
+ "untested": [
+  "core/tools/deploy_cf.py",
+  "core/ui/gate/tell.py",
+  "chart/tools/model.py",
+  "chart/tools/monthly.py",
+  "core/runner/disk.py",
+  "core/tools/cycle_check.py"
+ ],
+ "partial": false,
+ "conflicts": [
+  {
+   "file": "core/b/CHANNEL.md",
+   "rule": "12월에는 `실행: API` 일감이 아니면 B가 60분 넘게 잡지 않아도 API 실행기가 이어받지 않는다",
+   "clash": "같은 파일 'API 실행기 = B의 대타' 항목의 '② 올라온 지 60분 넘게 B가 안 잡음'이면 이어받는다는 문구",
+   "fix": "'API 실행기 = B의 대타' 항목 앞에 '12/31까지는 「12월은 B가 먼저」 규칙을 우선한다'를 넣는다"
+  },
+  {
+   "file": "CLAUDE.md",
+   "rule": "AI끼리만 보는 편지 본문·일감·하위 에이전트 지시는 언어와 형식이 자유다",
+   "clash": "tools/GUIDE.md의 '한국어로만 쓴다 — … 커밋 메시지, 하위 에이전트 지시까지'",
+   "fix": "tools/GUIDE.md의 해당 줄을 지우고 'CLAUDE.md의 언어 규칙을 따른다'로 바꾼다"
+  },
+  {
+   "file": "CLAUDE.md",
+   "rule": "화면을 고치면 내보내기 전에 `node core/ui/gate/gate.js <앱>`을 통과시킨다",
+   "clash": "core/ui/gate/README.md의 '앱 이름은 pb ta fund regime brief와 시안 call'",
+   "fix": "CLAUDE.md에 대상이 pb·ta·fund·regime·brief와 시안(call)이라고 적고, 다른 앱의 점검 방법을 정해 덧붙인다"
+  }
+ ],
+ "tidy": [
+  {
+   "file": "tools/GUIDE.md",
+   "what": "새 첫 화면에서 없앤 갈래 단추, 옛 탭 배치, 카드 설명이 11/28·12/22 상자에 길게 남아 있다",
+   "fix": "지금도 쓰는 `shelf`·전용 주소 규칙만 남기고 나머지 옛 기록은 지운다(깃 기록으로 확인할 수 있다)"
+  },
+  {
+   "file": "tools/GUIDE.md",
+   "what": "앱 표에 kkook을 새로 올렸지만 '가판대 단추를 넣지 않는 곳' 게임 목록에는 없다",
+   "fix": "kkook에 단추를 넣지 않는지 확인한 뒤 해당하면 목록에 더한다"
+  },
+  {
+   "file": "CLAUDE.md",
+   "what": "게임 목록에 새로 등록한 '꼬옥! 이불공방'이 이름으로 적혀 있지 않다",
+   "fix": "게임 행의 괄호 안에 '꼬옥! 이불공방 `kkook/`'을 더한다"
+  },
+  {
+   "file": "tools/GUIDE.md",
+   "what": "새 앱 등록 2번 단계에 이제 그리지 않아도 되는 옛 표지 설명이 긴 괄호로 남아 있다",
+   "fix": "'(옛 방식 기록: …)' 괄호를 지우고 `tile` 칸 안내만 남긴다"
+  }
+ ],
+ "tests": [
+  {
+   "file": "core/tools/deploy_cf.py",
+   "test_file": "core/tools/test_deploy_cf.py",
+   "draft": "import os, sys, tempfile\nsys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))\nimport deploy_cf\nwith tempfile.TemporaryDirectory() as d:\n    src, dst = os.path.join(d, 'src'), os.path.join(d, 'dst')\n    os.mkdir(src)\n    with open(os.path.join(src, 'index.html'), 'w') as f:\n        f.write('ok')\n    deploy_cf.copy_tree(src, dst)\n    with open(os.path.join(dst, 'index.html')) as f:\n        assert f.read() == 'ok'\nprint('OK')\n"
+  },
+  {
+   "file": "core/runner/disk.py",
+   "test_file": "core/runner/test_disk.py",
+   "draft": "import os, sys, tempfile\nsys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))\nimport disk\nwith tempfile.TemporaryDirectory() as d:\n    p = os.path.join(d, 'a.txt')\n    with open(p, 'w') as f:\n        f.write('x')\n    t = 2000000000\n    os.utime(p, (t, t))\n    assert abs(disk.newest_mtime(d) - t) < 1\nprint('OK')\n"
+  }
+ ],
+ "cost": {
+  "calls": 1,
+  "usd": 0.1611
+ }
+}

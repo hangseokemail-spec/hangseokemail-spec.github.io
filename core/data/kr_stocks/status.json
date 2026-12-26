@@ -1,15 +1,15 @@
 {
- "made": "2026-12-24T04:16+09:00",
+ "made": "2026-12-26T13:13+09:00",
  "mode": "fill",
  "ok": true,
  "list": "오늘 이미 받음",
  "calls": 0,
  "token": {},
- "minutes": 2.1,
+ "minutes": 4.2,
  "universe": {
   "live": 2775,
   "ready": 2775,
-  "delisted": 4,
+  "delisted": 5,
   "common": 2664,
   "pref": 111
  },
@@ -28,11 +28,11 @@
  "rows_per_page": null,
  "shadow": {
   "today": {
-   "day": "2026-12-24",
-   "n": 837,
-   "match": 459,
-   "rate": 0.5484,
-   "diff_n": 378,
+   "day": "2026-12-26",
+   "n": 840,
+   "match": 461,
+   "rate": 0.5488,
+   "diff_n": 379,
    "top": [
     {
      "k": "052690",
@@ -106,8 +106,8 @@
     }
    ]
   },
-  "days": 21,
-  "rate_7d": 0.5744,
+  "days": 23,
+  "rate_7d": 0.5688,
   "tol_pct": 0.5,
   "mode": "shadow(일치율 부족)"
  },

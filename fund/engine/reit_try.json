@@ -1,0 +1,1999 @@
+{
+ "_": "시험 중인 계산이다. 화면이나 다른 앱이 읽지 않는다. 식은 reit_rule.md, 성적은 reit_back.json",
+ "asof": "2026-12-24",
+ "rule": {
+  "gT": 0.025,
+  "w": 0.3,
+  "gLo": -0.05,
+  "gHi": 0.1,
+  "pay": 0.8,
+  "payY": 7,
+  "spread": 0.012,
+  "refiY": 7,
+  "band": 0.02,
+  "rate": 0.01,
+  "gate": 0.05,
+  "merge": 1.25,
+  "stale": 200,
+  "cfo": 1.15,
+  "buy": 0.09,
+  "avoid": 0.065
+ },
+ "t": {
+  "AMT": {
+   "kind": "통신탑",
+   "check": {
+    "ours": [
+     9.929,
+     11.426
+    ],
+    "pub": [
+     8.876,
+     11.179
+    ],
+    "gap": [
+     0.1187,
+     0.0221
+    ],
+    "ok": false
+   },
+   "er": null,
+   "lo": null,
+   "hi": null,
+   "why": "계산한 주당 FFO가 회사가 발표한 값과 2025년 11.9% 다릅니다",
+   "ref": {
+    "px": 204.29,
+    "px_d": "2026-12-24",
+    "end": "2026-09-30",
+    "ffo": 11.7051,
+    "ffo_total": 5464800000,
+    "sh": 466872375,
+    "dps": 7.07,
+    "g": {
+     "years": 5,
+     "per": 0.017,
+     "total": 0.0243,
+     "dilute": -0.0073,
+     "use": 0.0226
+    },
+    "debt": 37578700000,
+    "nd_ebitda": 4.7901,
+    "i0": 0.0378,
+    "i1": 0.0623,
+    "raw": {
+     "ni": 3313500000,
+     "disc": 0,
+     "da": 2067900000,
+     "imp": 100700000,
+     "gain": 17300000,
+     "ctrl": null,
+     "cfo": 5707700000,
+     "int": 1412300000
+    },
+    "blank": [],
+    "filed": "2026-10-27",
+    "used": {
+     "AssetImpairmentCharges": "2026-02-24",
+     "CashAndCashEquivalentsAtCarryingValue": "2026-10-27",
+     "DepreciationAmortizationAndAccretionNet": "2026-10-27",
+     "DepreciationAndAmortization": "2022-10-27",
+     "GainLossOnSaleOfOtherAssets": "2026-02-24",
+     "ImpairmentOfLongLivedAssetsHeldForUse": "2026-02-24",
+     "IncomeLossFromDiscontinuedOperationsNetOfTax": "2026-02-24",
+     "IncomeTaxExpenseBenefit": "2026-10-27",
+     "InterestExpense": "2023-02-23",
+     "InterestExpenseNonoperating": "2026-10-27",
+     "LongTermDebtAndCapitalLeaseObligationsIncludingCurrentMaturities": "2026-10-27",
+     "NetCashProvidedByUsedInOperatingActivities": "2026-10-27",
+     "NetIncomeLossAvailableToCommonStockholdersBasic": "2026-10-27",
+     "ProfitLoss": "2026-10-27",
+     "WeightedAverageNumberOfDilutedSharesOutstanding": "2026-10-27"
+    },
+    "affo": 11.3084,
+    "keep": {
+     "musd": 185.2,
+     "acc": "0001053507-26-000032",
+     "note": "회사가 발표한 2025년 유지 투자"
+    }
+   }
+  },
+  "BXP": {
+   "kind": "건물 임대",
+   "check": {
+    "ours": [
+     6.911,
+     5.795
+    ],
+    "pub": [
+     6.85,
+     7.1
+    ],
+    "gap": [
+     0.0089,
+     -0.1837
+    ],
+    "ok": false
+   },
+   "er": null,
+   "lo": null,
+   "hi": null,
+   "why": "계산한 주당 FFO가 회사가 발표한 값과 2024년 18.4% 다릅니다",
+   "ref": {
+    "px": 63.85,
+    "px_d": "2026-12-24",
+    "end": "2026-09-30",
+    "ffo": 8.1911,
+    "ffo_total": 1306282000,
+    "sh": 159475597,
+    "dps": 2.8,
+    "g": {
+     "years": 5,
+     "per": 0.0477,
+     "total": 0.052,
+     "dilute": -0.0043,
+     "use": 0.0318
+    },
+    "debt": 14812957000,
+    "nd_ebitda": 6.3946,
+    "i0": 0.0423,
+    "i1": 0.0623,
+    "raw": {
+     "ni": 532956000,
+     "disc": null,
+     "da": 925638000,
+     "imp": 34938000,
+     "gain": 187250000,
+     "ctrl": null,
+     "cfo": 1345144000,
+     "int": 627257000
+    },
+    "blank": [
+     "중단 사업 손익"
+    ],
+    "filed": "2026-11-06",
+    "used": {
+     "CashAndCashEquivalentsAtCarryingValue": "2026-11-06",
+     "CommercialPaper": "2026-11-06",
+     "DepreciationDepletionAndAmortization": "2026-11-06",
+     "GainLossOnDispositionOfAssets": "2026-11-06",
+     "ImpairmentOfRealEstate": "2026-11-06",
+     "InterestExpense": "2026-11-06",
+     "LineOfCredit": "2026-11-06",
+     "NetCashProvidedByUsedInOperatingActivities": "2026-11-06",
+     "NetIncomeLossAvailableToCommonStockholdersBasic": "2026-11-06",
+     "ProfitLoss": "2026-11-06",
+     "SecuredDebt": "2026-11-06",
+     "SeniorNotes": "2026-11-06",
+     "WeightedAverageNumberOfDilutedSharesOutstanding": "2026-11-06"
+    }
+   }
+  },
+  "CCI": {
+   "kind": "통신탑",
+   "check": {
+    "ours": [
+     4.128,
+     4.399
+    ],
+    "pub": [
+     4.04,
+     4.28
+    ],
+    "gap": [
+     0.0218,
+     0.0277
+    ],
+    "ok": true
+   },
+   "er": 0.0523,
+   "lo": 0.0451,
+   "hi": 0.0599,
+   "px": 91.89,
+   "px_d": "2026-12-24",
+   "end": "2026-09-30",
+   "ffo": 4.1011,
+   "ffo_total": 1783000000,
+   "sh": 434764384,
+   "dps": 4.252,
+   "part": {
+    "div": 0.0463,
+    "grow": 0.0123,
+    "int": -0.0062
+   },
+   "g": {
+    "years": 5,
+    "per": -0.1001,
+    "total": -0.0998,
+    "dilute": -0.0003,
+    "use": 0.0025
+   },
+   "debt": 17904000000,
+   "nd_ebitda": 6.6483,
+   "i0": 0.0412,
+   "i1": 0.0623,
+   "raw": {
+    "ni": 822000000,
+    "disc": -258000000,
+    "da": 693000000,
+    "imp": 10000000,
+    "gain": null,
+    "ctrl": null,
+    "cfo": 1966000000,
+    "int": 873000000
+   },
+   "blank": [
+    "부동산 매각 이익"
+   ],
+   "filed": "2026-11-04",
+   "used": {
+    "AssetImpairmentCharges": "2026-11-04",
+    "CashAndCashEquivalentsAtCarryingValue": "2026-11-04",
+    "DebtAndCapitalLeaseObligations": "2026-11-04",
+    "DebtInstrumentCarryingAmount": "2026-11-04",
+    "DepreciationAmortizationAndAccretionNet": "2026-11-04",
+    "IncomeLossFromContinuingOperations": "2026-11-04",
+    "IncomeLossFromDiscontinuedOperationsNetOfTax": "2023-02-24",
+    "IncomeLossFromDiscontinuedOperationsNetOfTaxAttributableToReportingEntity": "2026-11-04",
+    "IncomeTaxExpenseBenefit": "2026-11-04",
+    "InterestExpenseDebt": "2026-11-04",
+    "NetCashProvidedByUsedInOperatingActivities": "2026-11-04",
+    "NetIncomeLoss": "2026-11-04",
+    "NetIncomeLossAvailableToCommonStockholdersBasic": "2025-03-14",
+    "ProfitLoss": "2026-11-04",
+    "WeightedAverageNumberOfDilutedSharesOutstanding": "2026-11-04"
+   },
+   "affo": 4.0252,
+   "keep": {
+    "musd": 33,
+    "acc": "0001051470-26-000008",
+    "note": "회사가 발표한 2025년 유지 투자"
+   }
+  },
+  "CPT": {
+   "kind": "건물 임대",
+   "check": {
+    "ours": [
+     6.886,
+     6.838
+    ],
+    "pub": [
+     6.77,
+     6.7
+    ],
+    "gap": [
+     0.0171,
+     0.0206
+    ],
+    "ok": true
+   },
+   "er": 0.0702,
+   "lo": 0.0612,
+   "hi": 0.0796,
+   "px": 101.76,
+   "px_d": "2026-12-24",
+   "end": "2026-09-30",
+   "ffo": 6.2733,
+   "ffo_total": 662156000,
+   "sh": 105551545,
+   "dps": 4.24,
+   "part": {
+    "div": 0.0417,
+    "grow": 0.0362,
+    "int": -0.0077
+   },
+   "g": {
+    "years": 5,
+    "per": 0.0414,
+    "total": 0.0511,
+    "dilute": -0.0097,
+    "use": 0.0299
+   },
+   "debt": 4828300000,
+   "nd_ebitda": 5.5817,
+   "i0": 0.0336,
+   "i1": 0.0623,
+   "raw": {
+    "ni": 1115059000,
+    "disc": null,
+    "da": 617357000,
+    "imp": 99320000,
+    "gain": 1169580000,
+    "ctrl": null,
+    "cfo": 712828000,
+    "int": 153894000
+   },
+   "blank": [
+    "중단 사업 손익"
+   ],
+   "filed": "2026-11-06",
+   "used": {
+    "AssetImpairmentCharges": "2026-11-06",
+    "CashAndCashEquivalentsAtCarryingValue": "2026-11-06",
+    "CommercialPaper": "2026-11-06",
+    "DepreciationDepletionAndAmortization": "2026-11-06",
+    "GainLossOnDispositionOfAssets": "2026-11-06",
+    "GainLossOnDispositionOfAssets1": "2026-02-12",
+    "ImpairmentOfRealEstate": "2026-02-12",
+    "IncomeLossFromContinuingOperations": "2026-11-06",
+    "IncomeTaxExpenseBenefit": "2026-02-12",
+    "InterestExpense": "2026-11-06",
+    "LongTermDebt": "2026-11-06",
+    "NetCashProvidedByUsedInOperatingActivities": "2026-11-06",
+    "NetIncomeLossAvailableToCommonStockholdersBasic": "2026-11-06",
+    "NotesPayable": "2026-11-06",
+    "ProfitLoss": "2026-11-06",
+    "SecuredDebt": "2026-11-06",
+    "UnsecuredDebt": "2026-11-06",
+    "WeightedAverageNumberOfDilutedSharesOutstanding": "2026-11-06",
+    "co:GainOnAcquisitionOfUnconsolidatedJointVentureInterests": "2025-02-20"
+   },
+   "affo": 5.2484,
+   "keep": {
+    "musd": 108.174,
+    "acc": "0001628280-26-007697",
+    "note": "회사가 발표한 2025년 유지 투자"
+   }
+  },
+  "DLR": {
+   "kind": "데이터센터",
+   "check": {
+    "ours": [
+     6.456,
+     5.818
+    ],
+    "pub": [
+     6.96,
+     6.14
+    ],
+    "gap": [
+     -0.0724,
+     -0.0524
+    ],
+    "ok": false
+   },
+   "er": null,
+   "lo": null,
+   "hi": null,
+   "why": "계산한 주당 FFO가 회사가 발표한 값과 2025년 7.2%, 2024년 5.2% 다릅니다",
+   "ref": {
+    "px": 174.65,
+    "px_d": "2026-12-24",
+    "end": "2026-09-30",
+    "ffo": 8.1451,
+    "ffo_total": 2943849000,
+    "sh": 361426395,
+    "dps": 4.88,
+    "g": {
+     "years": 5,
+     "per": 0.05,
+     "total": 0.1034,
+     "dilute": -0.0533,
+     "use": 0.0325
+    },
+    "debt": 19494615000,
+    "nd_ebitda": 5.3882,
+    "i0": 0.0233,
+    "i1": 0.0623,
+    "raw": {
+     "ni": 885832000,
+     "disc": null,
+     "da": 2039546000,
+     "imp": 78600000,
+     "gain": 60129000,
+     "ctrl": null,
+     "cfo": 2696439000,
+     "int": 440116000
+    },
+    "blank": [
+     "중단 사업 손익"
+    ],
+    "filed": "2026-10-30",
+    "used": {
+     "AssetImpairmentCharges": "2025-10-31",
+     "CashAndCashEquivalentsAtCarryingValue": "2026-10-30",
+     "DepreciationAndAmortization": "2026-10-30",
+     "GainLossOnSaleOfPropertyPlantEquipment": "2026-10-30",
+     "ImpairmentOfRealEstate": "2026-02-13",
+     "IncomeTaxExpenseBenefit": "2026-10-30",
+     "InterestExpense": "2026-10-30",
+     "LineOfCredit": "2026-10-30",
+     "NetCashProvidedByUsedInOperatingActivities": "2026-10-30",
+     "NetIncomeLossAvailableToCommonStockholdersBasic": "2026-10-30",
+     "ProfitLoss": "2026-10-30",
+     "SecuredDebt": "2026-10-30",
+     "SeniorNotes": "2026-10-30",
+     "UnsecuredDebt": "2026-10-30",
+     "WeightedAverageNumberOfDilutedSharesOutstanding": "2026-10-30"
+    },
+    "affo": 7.1935,
+    "keep": {
+     "musd": 343.925,
+     "acc": "0001104659-26-015365",
+     "note": "회사가 발표한 2025년 유지 투자"
+    }
+   }
+  },
+  "DOC": {
+   "kind": "건물 임대",
+   "check": {
+    "ours": [
+     1.524,
+     1.577
+    ],
+    "pub": [
+     1.81,
+     1.61
+    ],
+    "gap": [
+     -0.158,
+     -0.0206
+    ],
+    "ok": false
+   },
+   "er": null,
+   "lo": null,
+   "hi": null,
+   "why": "계산한 주당 FFO가 회사가 발표한 값과 2025년 15.8% 다릅니다",
+   "ref": {
+    "px": 20.99,
+    "px_d": "2026-12-24",
+    "end": "2026-09-30",
+    "ffo": 1.8201,
+    "ffo_total": 1260639000,
+    "sh": 692616800,
+    "dps": 1.224,
+    "g": {
+     "years": 5,
+     "per": 0.1308,
+     "total": 0.189,
+     "dilute": -0.0581,
+     "use": 0.0475
+    },
+    "debt": 9493342000,
+    "nd_ebitda": 5.4248,
+    "i0": 0.0367,
+    "i1": 0.0623,
+    "raw": {
+     "ni": 377118000,
+     "disc": null,
+     "da": 1134133000,
+     "imp": -4740000,
+     "gain": 117009000,
+     "ctrl": 138343000,
+     "cfo": 1270524000,
+     "int": 344109000
+    },
+    "blank": [
+     "중단 사업 손익"
+    ],
+    "filed": "2026-11-03",
+    "used": {
+     "AssetImpairmentCharges": "2026-11-03",
+     "CashAndCashEquivalentsAtCarryingValue": "2026-11-03",
+     "DebtInstrumentCarryingAmount": "2026-11-03",
+     "DepreciationAndAmortization": "2026-11-03",
+     "GainsLossesOnSalesOfInvestmentRealEstate": "2026-11-03",
+     "IncomeLossFromContinuingOperations": "2026-11-03",
+     "IncomeLossFromDiscontinuedOperationsNetOfTax": "2025-02-04",
+     "IncomeTaxExpenseBenefit": "2026-11-03",
+     "InterestExpense": "2026-11-03",
+     "LongTermDebt": "2026-11-03",
+     "NetCashProvidedByUsedInOperatingActivities": "2026-11-03",
+     "NetIncomeLossAvailableToCommonStockholdersBasic": "2026-11-03",
+     "ProfitLoss": "2026-11-03",
+     "SecuredDebt": "2026-11-03",
+     "UnsecuredDebt": "2026-11-03",
+     "WeightedAverageNumberOfDilutedSharesOutstanding": "2026-11-03",
+     "co:GainLossFromChangeOfControl": "2026-11-03"
+    },
+    "affo": 1.6267,
+    "keep": {
+     "musd": 133.951,
+     "acc": "0001628280-26-005044",
+     "note": "회사가 발표한 2025년 유지 투자"
+    }
+   }
+  },
+  "EQIX": {
+   "kind": "데이터센터",
+   "check": {
+    "ours": [
+     35.496,
+     31.734
+    ],
+    "pub": [
+     27.19,
+     21.51
+    ],
+    "gap": [
+     0.3055,
+     0.4753
+    ],
+    "ok": false
+   },
+   "er": null,
+   "lo": null,
+   "hi": null,
+   "why": "계산한 주당 FFO가 회사가 발표한 값과 2025년 30.5%, 2024년 47.5% 다릅니다",
+   "ref": {
+    "px": 1073,
+    "px_d": "2026-12-24",
+    "end": "2026-09-30",
+    "ffo": 39.6356,
+    "ffo_total": 3919000000,
+    "sh": 98875658,
+    "dps": 20.64,
+    "g": {
+     "years": 5,
+     "per": 0.1203,
+     "total": 0.1413,
+     "dilute": -0.021,
+     "use": 0.0475
+    },
+    "debt": 22839000000,
+    "nd_ebitda": 4.3402,
+    "i0": 0.0301,
+    "i1": 0.0623,
+    "raw": {
+     "ni": 1648000000,
+     "disc": null,
+     "da": 2200000000,
+     "imp": 88000000,
+     "gain": 17000000,
+     "ctrl": null,
+     "cfo": 4171000000,
+     "int": 604000000
+    },
+    "blank": [
+     "중단 사업 손익"
+    ],
+    "filed": "2026-10-28",
+    "used": {
+     "AssetImpairmentCharges": "2026-10-28",
+     "CashAndCashEquivalentsAtCarryingValue": "2026-10-28",
+     "DepreciationAmortizationAndAccretionNet": "2026-10-28",
+     "DepreciationDepletionAndAmortization": "2025-10-29",
+     "GainLossOnDispositionOfAssets1": "2026-10-28",
+     "IncomeTaxExpenseBenefit": "2026-10-28",
+     "InterestExpense": "2023-02-17",
+     "InterestExpenseNonoperating": "2026-10-28",
+     "LongTermDebt": "2026-10-28",
+     "NetCashProvidedByUsedInOperatingActivities": "2026-10-28",
+     "NetIncomeLoss": "2026-02-11",
+     "NetIncomeLossAvailableToCommonStockholdersBasic": "2026-10-28",
+     "ProfitLoss": "2026-10-28",
+     "WeightedAverageNumberOfDilutedSharesOutstanding": "2026-10-28"
+    },
+    "affo": 36.7633,
+    "keep": {
+     "musd": 284,
+     "acc": "0001101239-26-000032",
+     "note": "회사가 발표한 2025년 유지 투자"
+    }
+   }
+  },
+  "ESS": {
+   "kind": "건물 임대",
+   "check": {
+    "ours": [
+     15.096,
+     14.562
+    ],
+    "pub": [
+     15.98,
+     15.99
+    ],
+    "gap": [
+     -0.0553,
+     -0.0893
+    ],
+    "ok": false
+   },
+   "er": null,
+   "lo": null,
+   "hi": null,
+   "why": "계산한 주당 FFO가 회사가 발표한 값과 2025년 5.5%, 2024년 8.9% 다릅니다",
+   "ref": {
+    "px": 282.1,
+    "px_d": "2026-12-24",
+    "end": "2026-09-30",
+    "ffo": 14.7435,
+    "ffo_total": 949014000,
+    "sh": 64368183,
+    "dps": 10.34,
+    "g": {
+     "years": 5,
+     "per": 0.1132,
+     "total": 0.1106,
+     "dilute": 0.0026,
+     "use": 0.0475
+    },
+    "debt": 6638758000,
+    "nd_ebitda": 5.3247,
+    "i0": 0.0402,
+    "i1": 0.0623,
+    "raw": {
+     "ni": 347290000,
+     "disc": null,
+     "da": 614785000,
+     "imp": 10709000,
+     "gain": 8781000,
+     "ctrl": 14989000,
+     "cfo": 1108807000,
+     "int": 262905000
+    },
+    "blank": [
+     "중단 사업 손익"
+    ],
+    "filed": "2026-10-28",
+    "used": {
+     "AssetImpairmentCharges": "2026-02-20",
+     "CashAndCashEquivalentsAtCarryingValue": "2026-10-28",
+     "DepreciationAndAmortization": "2026-10-28",
+     "EquityMethodInvestmentRealizedGainLossOnDisposal": "2026-10-28",
+     "GainLossOnSaleOfProperties": "2023-02-23",
+     "GainsLossesOnSalesOfInvestmentRealEstate": "2026-10-28",
+     "ImpairmentOfRealEstate": "2026-10-28",
+     "IncomeLossFromContinuingOperations": "2022-02-25",
+     "InterestExpense": "2023-02-23",
+     "InterestExpenseNonoperating": "2026-10-28",
+     "LongTermDebt": "2026-10-28",
+     "NetCashProvidedByUsedInOperatingActivities": "2026-10-28",
+     "NetIncomeLossAvailableToCommonStockholdersBasic": "2026-10-28",
+     "ProfitLoss": "2026-10-28",
+     "SecuredDebt": "2026-10-28",
+     "UnsecuredDebt": "2026-10-28",
+     "WeightedAverageNumberOfDilutedSharesOutstanding": "2026-10-28",
+     "co:GainOnRemeasurementOfCoInvestment": "2026-10-28"
+    }
+   }
+  },
+  "EXR": {
+   "kind": "건물 임대",
+   "check": {
+    "ours": [
+     8.325,
+     7.892
+    ],
+    "pub": [
+     7.9,
+     7.568
+    ],
+    "gap": [
+     0.0539,
+     0.0429
+    ],
+    "ok": false
+   },
+   "er": null,
+   "lo": null,
+   "hi": null,
+   "why": "계산한 주당 FFO가 회사가 발표한 값과 2025년 5.4% 다릅니다",
+   "ref": {
+    "px": 159.13,
+    "px_d": "2026-12-24",
+    "end": "2026-09-30",
+    "ffo": 8.2128,
+    "ffo_total": 1790796000,
+    "sh": 218048848,
+    "dps": 6.48,
+    "g": {
+     "years": 4,
+     "per": 0.028,
+     "total": 0.1457,
+     "dilute": -0.1178,
+     "use": 0.0259
+    },
+    "debt": 12335742000,
+    "nd_ebitda": 4.9573,
+    "i0": 0.0479,
+    "i1": 0.0623,
+    "raw": {
+     "ni": 1037804000,
+     "disc": null,
+     "da": 741092000,
+     "imp": null,
+     "gain": -11900000,
+     "ctrl": null,
+     "cfo": 1911190000,
+     "int": 579762000
+    },
+    "blank": [
+     "손상차손",
+     "중단 사업 손익"
+    ],
+    "filed": "2026-10-30",
+    "used": {
+     "CashAndCashEquivalentsAtCarryingValue": "2026-10-30",
+     "DepreciationDepletionAndAmortization": "2026-10-30",
+     "GainsLossesOnSalesOfInvestmentRealEstate": "2025-02-28",
+     "IncomeTaxExpenseBenefit": "2026-10-30",
+     "InterestExpense": "2024-02-29",
+     "InterestExpenseDebt": "2023-02-28",
+     "InterestPaidNet": "2026-10-30",
+     "LineOfCredit": "2026-10-30",
+     "NetCashProvidedByUsedInOperatingActivities": "2026-10-30",
+     "NetIncomeLossAvailableToCommonStockholdersBasic": "2026-10-30",
+     "ProfitLoss": "2026-10-30",
+     "SeniorNotes": "2026-10-30",
+     "UnsecuredDebt": "2026-10-30",
+     "WeightedAverageNumberOfDilutedSharesOutstanding": "2026-10-30",
+     "co:GainsLossesOnRealEstateTransactionsAndEarnOutFromPriorAcquisitionAndSaleOfOtherAssets": "2026-10-30",
+     "co:GainsLossesOnRealEstateTransactionsNetOfImpairmentOfRealEstate": "2026-02-20"
+    }
+   }
+  },
+  "HST": {
+   "kind": "건물 임대",
+   "check": {
+    "ours": [
+     2.053,
+     2.072
+    ],
+    "pub": [
+     2.03,
+     1.97
+    ],
+    "gap": [
+     0.0113,
+     0.052
+    ],
+    "ok": false
+   },
+   "er": null,
+   "lo": null,
+   "hi": null,
+   "why": "계산한 주당 FFO가 회사가 발표한 값과 2024년 5.2% 다릅니다",
+   "ref": {
+    "px": 23.99,
+    "px_d": "2026-12-24",
+    "end": "2026-09-30",
+    "ffo": 2.2909,
+    "ffo_total": 1579000000,
+    "sh": 689256164,
+    "dps": 1.0,
+    "g": {
+     "years": 4,
+     "per": 0.0692,
+     "total": 0.0589,
+     "dilute": 0.0103,
+     "use": 0.0383
+    },
+    "debt": 5084000000,
+    "nd_ebitda": 1.9127,
+    "i0": 0.0464,
+    "i1": 0.0623,
+    "raw": {
+     "ni": 936000000,
+     "disc": null,
+     "da": 778000000,
+     "imp": 8000000,
+     "gain": 143000000,
+     "ctrl": null,
+     "cfo": 1733000000,
+     "int": 236000000
+    },
+    "blank": [
+     "중단 사업 손익"
+    ],
+    "filed": "2026-11-06",
+    "used": {
+     "CashAndCashEquivalentsAtCarryingValue": "2026-11-06",
+     "DebtAndCapitalLeaseObligations": "2026-11-06",
+     "DepreciationAndAmortization": "2026-11-06",
+     "GainLossOnDispositionOfAssets1": "2026-02-25",
+     "ImpairmentOfRealEstate": "2026-02-25",
+     "IncomeTaxExpenseBenefit": "2026-11-06",
+     "InterestExpense": "2024-02-28",
+     "InterestExpenseNonoperating": "2026-11-06",
+     "LineOfCredit": "2026-11-06",
+     "NetCashProvidedByUsedInOperatingActivities": "2026-11-06",
+     "NetIncomeLoss": "2026-11-06",
+     "ProfitLoss": "2026-11-06",
+     "SecuredDebt": "2026-11-06",
+     "SeniorNotes": "2026-11-06",
+     "WeightedAverageNumberOfDilutedSharesOutstanding": "2026-11-06"
+    }
+   }
+  },
+  "INVH": {
+   "kind": "건물 임대",
+   "check": {
+    "ours": [
+     1.821,
+     1.505
+    ],
+    "pub": [
+     1.8,
+     1.5
+    ],
+    "gap": [
+     0.0114,
+     0.0033
+    ],
+    "ok": true
+   },
+   "er": 0.0715,
+   "lo": 0.0623,
+   "hi": 0.0809,
+   "px": 28.29,
+   "px_d": "2026-12-24",
+   "end": "2026-09-30",
+   "ffo": 1.7423,
+   "ffo_total": 1045566000,
+   "sh": 600101996,
+   "dps": 0.9,
+   "part": {
+    "div": 0.0318,
+    "grow": 0.0452,
+    "int": -0.0056
+   },
+   "g": {
+    "years": 5,
+    "per": 0.0479,
+    "total": 0.0585,
+    "dilute": -0.0106,
+    "use": 0.0319
+   },
+   "debt": 8810167000,
+   "nd_ebitda": 6.1377,
+   "i0": 0.0435,
+   "i1": 0.0623,
+   "raw": {
+    "ni": 680091000,
+    "disc": null,
+    "da": 773067000,
+    "imp": 2449000,
+    "gain": 410041000,
+    "ctrl": null,
+    "cfo": 1189226000,
+    "int": 372223000
+   },
+   "blank": [
+    "중단 사업 손익"
+   ],
+   "filed": "2026-10-29",
+   "used": {
+    "AssetImpairmentCharges": "2022-10-27",
+    "CashAndCashEquivalentsAtCarryingValue": "2026-10-29",
+    "DebtInstrumentCarryingAmount": "2026-10-29",
+    "Depreciation": "2026-10-29",
+    "GainLossOnSaleOfProperties": "2026-10-29",
+    "ImpairmentOfRealEstate": "2026-10-29",
+    "IncomeTaxExpenseBenefit": "2023-02-22",
+    "InterestExpense": "2023-02-22",
+    "InterestExpenseOperating": "2026-10-29",
+    "LineOfCredit": "2026-10-29",
+    "LongTermDebt": "2026-10-29",
+    "NetCashProvidedByUsedInOperatingActivities": "2026-10-29",
+    "NetIncomeLossAvailableToCommonStockholdersBasic": "2026-10-29",
+    "ProfitLoss": "2026-10-29",
+    "SecuredDebt": "2026-10-29",
+    "SeniorNotes": "2026-10-29",
+    "UnsecuredDebt": "2026-10-29",
+    "WeightedAverageNumberOfDilutedSharesOutstanding": "2026-10-29"
+   },
+   "affo": 1.4532,
+   "keep": {
+    "musd": 173.472,
+    "acc": "0001687229-26-000016",
+    "note": "회사가 발표한 2025년 유지 투자"
+   }
+  },
+  "IRM": {
+   "kind": "문서 보관",
+   "check": {
+    "ours": [
+     4.008,
+     3.67
+    ],
+    "pub": [
+     1.962,
+     1.929
+    ],
+    "gap": [
+     1.0428,
+     0.9027
+    ],
+    "ok": false
+   },
+   "er": null,
+   "lo": null,
+   "hi": null,
+   "why": "계산한 주당 FFO가 회사가 발표한 값과 2025년 104.3%, 2024년 90.3% 다릅니다",
+   "ref": {
+    "px": 115.56,
+    "px_d": "2026-12-24",
+    "end": "2026-09-30",
+    "ffo": 5.4171,
+    "ffo_total": 1621100000,
+    "sh": 299254992,
+    "dps": 3.585,
+    "g": {
+     "years": 5,
+     "per": 0.1201,
+     "total": 0.1269,
+     "dilute": -0.0068,
+     "use": 0.0475
+    },
+    "debt": 18096426000,
+    "nd_ebitda": 6.8011,
+    "i0": 0.0514,
+    "i1": 0.0623,
+    "raw": {
+     "ni": 458505000,
+     "disc": null,
+     "da": 1118542000,
+     "imp": null,
+     "gain": -44053000,
+     "ctrl": null,
+     "cfo": 1703632000,
+     "int": 883582000
+    },
+    "blank": [
+     "손상차손",
+     "중단 사업 손익"
+    ],
+    "filed": "2026-11-05",
+    "used": {
+     "AssetImpairmentCharges": "2023-02-23",
+     "CashCashEquivalentsRestrictedCashAndRestrictedCashEquivalents": "2026-11-05",
+     "DebtInstrumentCarryingAmount": "2026-11-05",
+     "DepreciationDepletionAndAmortization": "2026-11-05",
+     "EquityMethodInvestmentRealizedGainLossOnDisposal": "2023-02-23",
+     "GainLossOnSaleOfPropertyPlantEquipment": "2022-02-24",
+     "GainLossOnSalesOfAssetsAndAssetImpairmentCharges": "2026-11-05",
+     "IncomeLossFromDiscontinuedOperationsNetOfTax": "2022-02-24",
+     "IncomeTaxExpenseBenefit": "2026-11-05",
+     "InterestExpenseNonoperating": "2026-11-05",
+     "InterestPaidNet": "2023-02-23",
+     "LongTermDebt": "2026-11-05",
+     "NetCashProvidedByUsedInOperatingActivities": "2026-11-05",
+     "NetIncomeLossAvailableToCommonStockholdersBasic": "2026-11-05",
+     "ProfitLoss": "2026-11-05",
+     "WeightedAverageNumberOfDilutedSharesOutstanding": "2026-11-05"
+    }
+   }
+  },
+  "KIM": {
+   "kind": "건물 임대",
+   "check": {
+    "ours": [
+     1.671,
+     1.462
+    ],
+    "pub": [
+     1.76,
+     1.65
+    ],
+    "gap": [
+     -0.0506,
+     -0.114
+    ],
+    "ok": false
+   },
+   "er": null,
+   "lo": null,
+   "hi": null,
+   "why": "계산한 주당 FFO가 회사가 발표한 값과 2025년 5.1%, 2024년 11.4% 다릅니다",
+   "ref": {
+    "px": 25.04,
+    "px_d": "2026-12-24",
+    "end": "2026-09-30",
+    "ffo": 1.8182,
+    "ffo_total": 1224655000,
+    "sh": 673567263,
+    "dps": 1.08,
+    "g": {
+     "years": 5,
+     "per": -0.079,
+     "total": -0.0075,
+     "dilute": -0.0715,
+     "use": 0.0025
+    },
+    "debt": 8043092000,
+    "nd_ebitda": 4.6835,
+    "i0": 0.0429,
+    "i1": 0.0623,
+    "raw": {
+     "ni": 719212000,
+     "disc": null,
+     "da": 615495000,
+     "imp": 15548000,
+     "gain": 125600000,
+     "ctrl": null,
+     "cfo": 1236210000,
+     "int": 339105000
+    },
+    "blank": [
+     "중단 사업 손익"
+    ],
+    "filed": "2026-10-29",
+    "used": {
+     "AssetImpairmentCharges": "2026-10-29",
+     "CashAndCashEquivalentsAtCarryingValue": "2026-10-29",
+     "DepreciationDepletionAndAmortization": "2026-10-29",
+     "IncomeTaxExpenseBenefit": "2026-10-29",
+     "InterestExpense": "2026-10-29",
+     "NetCashProvidedByUsedInOperatingActivities": "2026-10-29",
+     "NetIncomeLossAvailableToCommonStockholdersBasic": "2026-10-29",
+     "NotesPayable": "2026-10-29",
+     "ProfitLoss": "2026-10-29",
+     "SecuredDebt": "2026-10-29",
+     "WeightedAverageNumberOfDilutedSharesOutstanding": "2026-10-29",
+     "co:GainOnSaleTransferOfOperatingProperties": "2026-10-29"
+    }
+   }
+  },
+  "MAA": {
+   "kind": "건물 임대",
+   "check": {
+    "ours": [
+     8.486,
+     8.94
+    ],
+    "pub": [
+     8.32,
+     8.77
+    ],
+    "gap": [
+     0.0199,
+     0.0194
+    ],
+    "ok": true
+   },
+   "er": 0.0772,
+   "lo": 0.0679,
+   "hi": 0.0868,
+   "px": 123.54,
+   "px_d": "2026-12-24",
+   "end": "2026-09-30",
+   "ffo": 8.4118,
+   "ffo_total": 979922000,
+   "sh": 116493219,
+   "dps": 6.12,
+   "part": {
+    "div": 0.0495,
+    "grow": 0.0336,
+    "int": -0.006
+   },
+   "g": {
+    "years": 5,
+    "per": 0.0328,
+    "total": 0.0358,
+    "dilute": -0.0031,
+    "use": 0.0273
+   },
+   "debt": 5839258000,
+   "nd_ebitda": 4.8194,
+   "i0": 0.0377,
+   "i1": 0.0623,
+   "raw": {
+    "ni": 383990000,
+    "disc": null,
+    "da": 651575000,
+    "imp": null,
+    "gain": 55643000,
+    "ctrl": 0,
+    "cfo": 1001307000,
+    "int": 207874000
+   },
+   "blank": [
+    "손상차손",
+    "중단 사업 손익"
+   ],
+   "filed": "2026-10-29",
+   "used": {
+    "CashAndCashEquivalentsAtCarryingValue": "2026-10-29",
+    "DepreciationDepletionAndAmortization": "2026-10-29",
+    "GainLossOnSaleOfPropertyPlantEquipment": "2026-10-29",
+    "IncomeTaxExpenseBenefit": "2026-10-29",
+    "InterestExpense": "2026-10-29",
+    "NetCashProvidedByUsedInOperatingActivities": "2026-10-29",
+    "NetIncomeLossAvailableToCommonStockholdersBasic": "2026-10-29",
+    "NotesPayable": "2026-10-29",
+    "ProfitLoss": "2026-10-29",
+    "SecuredDebt": "2026-10-29",
+    "UnsecuredDebt": "2026-10-29",
+    "WeightedAverageNumberOfDilutedSharesOutstanding": "2026-10-29",
+    "co:GainOnConsolidationOfThirdPartyDevelopment": "2026-02-06"
+   },
+   "affo": 7.2498,
+   "keep": {
+    "musd": 135.375,
+    "acc": "0001193125-26-037610",
+    "note": "회사가 발표한 2025년 유지 투자"
+   }
+  },
+  "O": {
+   "kind": "건물 임대",
+   "check": {
+    "ours": [
+     4.268,
+     4.112
+    ],
+    "pub": [
+     4.25,
+     4.01
+    ],
+    "gap": [
+     0.0042,
+     0.0255
+    ],
+    "ok": true
+   },
+   "er": 0.0836,
+   "lo": 0.0728,
+   "hi": 0.0947,
+   "px": 59.93,
+   "px_d": "2026-12-24",
+   "end": "2026-09-30",
+   "ffo": 4.3591,
+   "ffo_total": 4070760000,
+   "sh": 933847600,
+   "dps": 3.254,
+   "part": {
+    "div": 0.0543,
+    "grow": 0.0357,
+    "int": -0.0064
+   },
+   "g": {
+    "years": 5,
+    "per": 0.0562,
+    "total": 0.2747,
+    "dilute": -0.2185,
+    "use": 0.0344
+   },
+   "debt": 30760948000,
+   "nd_ebitda": 5.5629,
+   "i0": 0.0425,
+   "i1": 0.0623,
+   "raw": {
+    "ni": 1355748000,
+    "disc": null,
+    "da": 2557942000,
+    "imp": 412267000,
+    "gain": 255197000,
+    "ctrl": null,
+    "cfo": 4148994000,
+    "int": 1225786000
+   },
+   "blank": [
+    "중단 사업 손익"
+   ],
+   "filed": "2026-11-03",
+   "used": {
+    "CashAndCashEquivalentsAtCarryingValue": "2026-11-03",
+    "CommercialPaper": "2026-11-03",
+    "DepreciationDepletionAndAmortization": "2026-11-03",
+    "GainLossOnSaleOfProperties": "2026-11-03",
+    "ImpairmentOfRealEstate": "2026-11-03",
+    "IncomeTaxExpenseBenefit": "2026-11-03",
+    "InterestExpense": "2024-11-05",
+    "InterestExpenseOperating": "2026-11-03",
+    "LoansPayable": "2026-11-03",
+    "NetCashProvidedByUsedInOperatingActivities": "2026-11-03",
+    "NetIncomeLoss": "2023-02-22",
+    "NetIncomeLossAvailableToCommonStockholdersBasic": "2026-11-03",
+    "NotesPayable": "2026-11-03",
+    "ProfitLoss": "2026-11-03",
+    "SecuredDebt": "2026-11-03",
+    "WeightedAverageNumberOfDilutedSharesOutstanding": "2026-11-03"
+   },
+   "affo": 4.3486,
+   "keep": {
+    "musd": 9.816,
+    "acc": "0000726728-26-000011",
+    "note": "회사가 발표한 2025년 유지 투자"
+   }
+  },
+  "PLD": {
+   "kind": "건물 임대",
+   "check": {
+    "ours": [
+     5.5,
+     5.665
+    ],
+    "pub": [
+     5.936,
+     6.077
+    ],
+    "gap": [
+     -0.0735,
+     -0.0678
+    ],
+    "ok": false
+   },
+   "er": null,
+   "lo": null,
+   "hi": null,
+   "why": "계산한 주당 FFO가 회사가 발표한 값과 2025년 7.3%, 2024년 6.8% 다릅니다",
+   "ref": {
+    "px": 133.04,
+    "px_d": "2026-12-24",
+    "end": "2026-09-30",
+    "ffo": 6.3746,
+    "ffo_total": 6125678000,
+    "sh": 960950005,
+    "dps": 4.28,
+    "g": {
+     "years": 5,
+     "per": 0.0803,
+     "total": 0.1308,
+     "dilute": -0.0505,
+     "use": 0.0416
+    },
+    "debt": 37350491000,
+    "nd_ebitda": 4.4878,
+    "i0": 0.0294,
+    "i1": 0.0623,
+    "raw": {
+     "ni": 4255281000,
+     "disc": null,
+     "da": 2800074000,
+     "imp": null,
+     "gain": 929677000,
+     "ctrl": null,
+     "cfo": 5551145000,
+     "int": 1078005000
+    },
+    "blank": [
+     "손상차손",
+     "중단 사업 손익"
+    ],
+    "filed": "2026-10-28",
+    "used": {
+     "CashAndCashEquivalentsAtCarryingValue": "2026-10-28",
+     "DebtInstrumentCarryingAmount": "2026-10-28",
+     "DepreciationAndAmortization": "2026-10-28",
+     "IncomeTaxExpenseBenefit": "2026-10-28",
+     "InterestExpense": "2026-02-13",
+     "InterestExpenseNonoperating": "2026-10-28",
+     "LongTermDebt": "2026-10-28",
+     "NetCashProvidedByUsedInOperatingActivities": "2026-10-28",
+     "NetIncomeLossAvailableToCommonStockholdersBasic": "2026-10-28",
+     "ProfitLoss": "2026-10-28",
+     "WeightedAverageNumberOfDilutedSharesOutstanding": "2026-10-28",
+     "co:GainsOnOtherDispositionsOfInvestmentsInRealEstateNet": "2026-10-28"
+    }
+   }
+  },
+  "PSA": {
+   "kind": "건물 임대",
+   "check": {
+    "ours": [
+     15.581,
+     17.047
+    ],
+    "pub": [
+     15.81,
+     17.19
+    ],
+    "gap": [
+     -0.0145,
+     -0.0083
+    ],
+    "ok": true
+   },
+   "er": 0.0669,
+   "lo": 0.0603,
+   "hi": 0.074,
+   "px": 327.18,
+   "px_d": "2026-12-24",
+   "end": "2026-09-30",
+   "ffo": 16.5613,
+   "ffo_total": 2955799000,
+   "sh": 178476685,
+   "dps": 12.0,
+   "part": {
+    "div": 0.0367,
+    "grow": 0.0341,
+    "int": -0.0038
+   },
+   "g": {
+    "years": 5,
+    "per": 0.0666,
+    "total": 0.0705,
+    "dilute": -0.0039,
+    "use": 0.0375
+   },
+   "debt": 12094254000,
+   "nd_ebitda": 3.2927,
+   "i0": 0.0314,
+   "i1": 0.0623,
+   "raw": {
+    "ni": 1696306000,
+    "disc": null,
+    "da": 1286639000,
+    "imp": 192000,
+    "gain": 27758000,
+    "ctrl": null,
+    "cfo": 3005678000,
+    "int": 348518000
+   },
+   "blank": [
+    "중단 사업 손익"
+   ],
+   "filed": "2026-10-26",
+   "used": {
+    "CashAndCashEquivalentsAtCarryingValue": "2026-10-26",
+    "CommercialPaper": "2026-10-26",
+    "DebtInstrumentCarryingAmount": "2026-10-26",
+    "DepreciationDepletionAndAmortization": "2026-10-26",
+    "EquityMethodInvestmentRealizedGainLossOnDisposal": "2025-02-24",
+    "GainsLossesOnSalesOfInvestmentRealEstate": "2026-10-26",
+    "ImpairmentOfRealEstate": "2026-10-26",
+    "IncomeTaxExpenseBenefit": "2026-10-26",
+    "InterestExpense": "2026-10-26",
+    "LongTermDebt": "2026-10-26",
+    "NetCashProvidedByUsedInOperatingActivities": "2026-10-26",
+    "NetIncomeLossAvailableToCommonStockholdersBasic": "2026-10-26",
+    "ProfitLoss": "2026-10-26",
+    "WeightedAverageNumberOfDilutedSharesOutstanding": "2026-10-26"
+   },
+   "affo": 15.3372,
+   "keep": {
+    "musd": 218.464,
+    "acc": "0001628280-26-007696",
+    "note": "회사가 발표한 2025년 유지 투자"
+   }
+  },
+  "SBAC": {
+   "kind": "통신탑",
+   "check": {
+    "ours": [
+     2.866,
+     3.206
+    ],
+    "pub": [
+     4.96,
+     2.42
+    ],
+    "gap": [
+     -0.4222,
+     0.3246
+    ],
+    "ok": false
+   },
+   "er": null,
+   "lo": null,
+   "hi": null,
+   "why": "계산한 주당 FFO가 회사가 발표한 값과 2025년 42.2%, 2024년 32.5% 다릅니다",
+   "ref": {
+    "px": 192.57,
+    "px_d": "2026-12-24",
+    "end": "2026-09-30",
+    "ffo": 11.459,
+    "ffo_total": 1216679000,
+    "sh": 106176726,
+    "dps": 5.0,
+    "g": {
+     "years": 5,
+     "per": 0.044,
+     "total": 0.0308,
+     "dilute": 0.0131,
+     "use": 0.0307
+    },
+    "debt": 12895941000,
+    "nd_ebitda": 6.7004,
+    "i0": 0.0371,
+    "i1": 0.0623,
+    "raw": {
+     "ni": 985206000,
+     "disc": null,
+     "da": 327509000,
+     "imp": 146948000,
+     "gain": 242984000,
+     "ctrl": null,
+     "cfo": 1298132000,
+     "int": 475532000
+    },
+    "blank": [
+     "중단 사업 손익"
+    ],
+    "filed": "2026-11-05",
+    "used": {
+     "CashAndCashEquivalentsAtCarryingValue": "2026-11-05",
+     "DepreciationAmortizationAndAccretionNet": "2026-11-05",
+     "GainLossOnDispositionOfAssets1": "2026-11-05",
+     "ImpairmentOfLongLivedAssetsHeldForUse": "2026-02-27",
+     "IncomeTaxExpenseBenefit": "2026-11-05",
+     "InterestPaidNet": "2026-11-05",
+     "LongTermDebt": "2026-11-05",
+     "NetCashProvidedByUsedInOperatingActivities": "2026-11-05",
+     "NetIncomeLoss": "2026-11-05",
+     "ProfitLoss": "2026-11-05",
+     "WeightedAverageNumberOfDilutedSharesOutstanding": "2026-11-05",
+     "co:AssetImpairmentAndDecommissionCosts": "2026-11-05"
+    },
+    "affo": 10.9112,
+    "keep": {
+     "musd": 58.167,
+     "acc": "0001193125-26-076767",
+     "note": "회사가 발표한 2025년 유지 투자"
+    }
+   }
+  },
+  "SPG": {
+   "kind": "건물 임대",
+   "check": {
+    "ours": [
+     9.692,
+     11.373
+    ],
+    "pub": [
+     12.34,
+     12.99
+    ],
+    "gap": [
+     -0.2146,
+     -0.1245
+    ],
+    "ok": false
+   },
+   "er": null,
+   "lo": null,
+   "hi": null,
+   "why": "계산한 주당 FFO가 회사가 발표한 값과 2025년 21.5%, 2024년 12.4% 다릅니다",
+   "ref": {
+    "px": 223.62,
+    "px_d": "2026-12-24",
+    "end": "2026-09-30",
+    "ffo": 10.495,
+    "ffo_total": 3407193000,
+    "sh": 324649035,
+    "dps": 9.0,
+    "g": {
+     "years": 5,
+     "per": 0.0007,
+     "total": 0.0002,
+     "dilute": 0.0005,
+     "use": 0.0177
+    },
+    "debt": 28423903000,
+    "nd_ebitda": 5.2733,
+    "i0": 0.0412,
+    "i1": 0.0623,
+    "raw": {
+     "ni": 4509937000,
+     "disc": null,
+     "da": 1850216000,
+     "imp": null,
+     "gain": 2952960000,
+     "ctrl": null,
+     "cfo": 4304359000,
+     "int": 1116743000
+    },
+    "blank": [
+     "손상차손",
+     "중단 사업 손익"
+    ],
+    "filed": "2026-11-06",
+    "used": {
+     "CashAndCashEquivalentsAtCarryingValue": "2026-11-06",
+     "DepreciationAndAmortization": "2026-11-06",
+     "IncomeTaxExpenseBenefit": "2026-02-25",
+     "InterestExpense": "2026-11-06",
+     "LongTermDebt": "2026-11-06",
+     "NetCashProvidedByUsedInOperatingActivities": "2026-11-06",
+     "NetIncomeLossAvailableToCommonStockholdersBasic": "2026-11-06",
+     "ProfitLoss": "2026-11-06",
+     "WeightedAverageNumberOfDilutedSharesOutstanding": "2026-11-06",
+     "co:AcquisitionOfControllingInterestSaleOrDisposalOfOrRecoveryOnAssetsAndInterestsInUnconsolidatedEntitiesGainOrLossAndImpairmentNet": "2026-11-06"
+    }
+   }
+  },
+  "UDR": {
+   "kind": "건물 임대",
+   "check": {
+    "ours": [
+     2.447,
+     2.312
+    ],
+    "pub": [
+     2.43,
+     2.29
+    ],
+    "gap": [
+     0.0069,
+     0.0098
+    ],
+    "ok": true
+   },
+   "er": 0.0699,
+   "lo": 0.061,
+   "hi": 0.0791,
+   "px": 38.71,
+   "px_d": "2026-12-24",
+   "end": "2026-09-30",
+   "ffo": 2.3691,
+   "ffo_total": 776086000,
+   "sh": 327585559,
+   "dps": 1.305,
+   "part": {
+    "div": 0.0337,
+    "grow": 0.0437,
+    "int": -0.0076
+   },
+   "g": {
+    "years": 5,
+    "per": 0.0523,
+    "total": 0.073,
+    "dilute": -0.0207,
+    "use": 0.0332
+   },
+   "debt": 5769061000,
+   "nd_ebitda": 5.6288,
+   "i0": 0.0335,
+   "i1": 0.0623,
+   "raw": {
+    "ni": 692981000,
+    "disc": null,
+    "da": 661283000,
+    "imp": null,
+    "gain": 578178000,
+    "ctrl": null,
+    "cfo": 854082000,
+    "int": 194483000
+   },
+   "blank": [
+    "손상차손",
+    "중단 사업 손익"
+   ],
+   "filed": "2026-11-03",
+   "used": {
+    "CashAndCashEquivalentsAtCarryingValue": "2026-11-03",
+    "DebtInstrumentCarryingAmount": "2026-11-03",
+    "DepreciationDepletionAndAmortization": "2026-11-03",
+    "GainsLossesOnSalesOfInvestmentRealEstate": "2026-11-03",
+    "IncomeTaxExpenseBenefit": "2026-11-03",
+    "InterestExpense": "2023-02-13",
+    "InterestExpenseNonoperating": "2026-11-03",
+    "LongTermDebt": "2026-11-03",
+    "NetCashProvidedByUsedInOperatingActivities": "2026-11-03",
+    "NetIncomeLossAvailableToCommonStockholdersBasic": "2026-11-03",
+    "ProfitLoss": "2026-11-03",
+    "SecuredDebt": "2026-11-03",
+    "UnsecuredDebt": "2026-11-03",
+    "WeightedAverageNumberOfDilutedSharesOutstanding": "2026-11-03"
+   },
+   "affo": 2.0219,
+   "keep": {
+    "musd": 113.756,
+    "acc": "0000074208-26-000009",
+    "note": "회사가 발표한 2025년 유지 투자"
+   }
+  },
+  "VICI": {
+   "kind": "카지노",
+   "check": {
+    "ours": [
+     2.615,
+     2.561
+    ],
+    "pub": [
+     2.61,
+     2.56
+    ],
+    "gap": [
+     0.002,
+     0.0003
+    ],
+    "ok": true
+   },
+   "er": 0.0992,
+   "lo": 0.0862,
+   "hi": 0.1126,
+   "px": 24.09,
+   "px_d": "2026-12-24",
+   "end": "2026-09-30",
+   "ffo": 2.172,
+   "ffo_total": 2350016000,
+   "sh": 1081955869,
+   "dps": 1.82,
+   "part": {
+    "div": 0.0756,
+    "grow": 0.0288,
+    "int": -0.0052
+   },
+   "g": {
+    "years": 5,
+    "per": 0.0327,
+    "total": 0.1809,
+    "dilute": -0.1482,
+    "use": 0.0273
+   },
+   "debt": 17217832000,
+   "nd_ebitda": 5.2433,
+   "i0": 0.0492,
+   "i1": 0.0623,
+   "raw": {
+    "ni": 2346212000,
+    "disc": null,
+    "da": 3804000,
+    "imp": null,
+    "gain": null,
+    "ctrl": null,
+    "cfo": 2707193000,
+    "int": 844505000
+   },
+   "blank": [
+    "부동산 매각 이익",
+    "손상차손",
+    "중단 사업 손익"
+   ],
+   "filed": "2026-10-28",
+   "used": {
+    "CashAndCashEquivalentsAtCarryingValue": "2026-10-28",
+    "DebtInstrumentCarryingAmount": "2026-10-28",
+    "Depreciation": "2026-10-28",
+    "ImpairmentOfRealEstate": "2021-02-18",
+    "IncomeTaxExpenseBenefit": "2026-10-28",
+    "InterestExpense": "2023-02-23",
+    "InterestExpenseNonoperating": "2026-10-28",
+    "LongTermDebt": "2026-10-28",
+    "NetCashProvidedByUsedInOperatingActivities": "2026-10-28",
+    "NetIncomeLoss": "2026-02-25",
+    "NetIncomeLossAvailableToCommonStockholdersBasic": "2026-10-28",
+    "ProfitLoss": "2026-10-28",
+    "WeightedAverageNumberOfDilutedSharesOutstanding": "2026-10-28"
+   },
+   "affo": 2.1709,
+   "keep": {
+    "musd": 1.238,
+    "acc": "0001705696-26-000034",
+    "note": "회사가 발표한 2025년 유지 투자"
+   }
+  },
+  "VTR": {
+   "kind": "건물 임대",
+   "check": {
+    "ours": [
+     3.441,
+     2.987
+    ],
+    "pub": [
+     3.5,
+     3.135
+    ],
+    "gap": [
+     -0.0168,
+     -0.0471
+    ],
+    "ok": true
+   },
+   "er": 0.0563,
+   "lo": 0.0507,
+   "hi": 0.0623,
+   "px": 93.13,
+   "px_d": "2026-12-24",
+   "end": "2026-09-30",
+   "ffo": 3.6923,
+   "ffo_total": 1831631000,
+   "sh": 496068764,
+   "dps": 2.04,
+   "part": {
+    "div": 0.0219,
+    "grow": 0.0364,
+    "int": -0.002
+   },
+   "g": {
+    "years": 5,
+    "per": 0.0373,
+    "total": 0.0942,
+    "dilute": -0.0569,
+    "use": 0.0287
+   },
+   "debt": 12511800000,
+   "nd_ebitda": 5.1053,
+   "i0": 0.0502,
+   "i1": 0.0623,
+   "raw": {
+    "ni": 262064000,
+    "disc": null,
+    "da": 1588915000,
+    "imp": null,
+    "gain": 19348000,
+    "ctrl": 0,
+    "cfo": 1912422000,
+    "int": 632032000
+   },
+   "blank": [
+    "손상차손",
+    "중단 사업 손익"
+   ],
+   "filed": "2026-10-28",
+   "used": {
+    "CashAndCashEquivalentsAtCarryingValue": "2026-10-28",
+    "CommercialPaper": "2026-10-28",
+    "DebtInstrumentCarryingAmount": "2026-10-28",
+    "DebtLongtermAndShorttermCombinedAmount": "2026-10-28",
+    "DepreciationAndAmortization": "2026-10-28",
+    "EquityMethodInvestmentRealizedGainLossOnDisposal": "2025-02-13",
+    "GainLossOnDispositionOfAssets1": "2022-11-04",
+    "ImpairmentOfRealEstate": "2022-11-04",
+    "IncomeLossFromContinuingOperations": "2023-02-10",
+    "IncomeLossFromDiscontinuedOperationsNetOfTax": "2021-02-23",
+    "IncomeTaxExpenseBenefit": "2026-10-28",
+    "InterestExpense": "2026-10-28",
+    "NetCashProvidedByUsedInOperatingActivities": "2026-10-28",
+    "NetIncomeLossAvailableToCommonStockholdersBasic": "2026-10-28",
+    "ProfitLoss": "2026-10-28",
+    "WeightedAverageNumberOfDilutedSharesOutstanding": "2026-10-28",
+    "co:GainLossFromRealEstateOperationsForeclosure": "2026-02-06",
+    "co:GainLossOnDispositionOfRealEstate": "2026-10-28"
+   }
+  },
+  "WELL": {
+   "kind": "건물 임대",
+   "check": {
+    "ours": [
+     2.493,
+     3.655
+    ],
+    "pub": [
+     2.68,
+     3.82
+    ],
+    "gap": [
+     -0.0698,
+     -0.0432
+    ],
+    "ok": false
+   },
+   "er": null,
+   "lo": null,
+   "hi": null,
+   "why": "계산한 주당 FFO가 회사가 발표한 값과 2025년 7.0% 다릅니다",
+   "ref": {
+    "px": 266.81,
+    "px_d": "2026-12-24",
+    "end": "2026-09-30",
+    "ffo": 3.3139,
+    "ffo_total": 2426125000,
+    "sh": 732114622,
+    "dps": 3.18,
+    "g": {
+     "years": 5,
+     "per": 0.0518,
+     "total": 0.1744,
+     "dilute": -0.1226,
+     "use": 0.033
+    },
+    "debt": 18313223000,
+    "nd_ebitda": 4.9652,
+    "i0": 0.0435,
+    "i1": 0.0623,
+    "raw": {
+     "ni": 1666702000,
+     "disc": null,
+     "da": 2661453000,
+     "imp": 109976000,
+     "gain": 2012006000,
+     "ctrl": null,
+     "cfo": 3331017000,
+     "int": 771068000
+    },
+    "blank": [
+     "중단 사업 손익"
+    ],
+    "filed": "2026-10-27",
+    "used": {
+     "AssetImpairmentCharges": "2026-10-27",
+     "CashAndCashEquivalentsAtCarryingValue": "2026-10-27",
+     "DebtInstrumentCarryingAmount": "2026-10-27",
+     "DepreciationAndAmortization": "2026-02-12",
+     "DepreciationDepletionAndAmortization": "2026-10-27",
+     "GainLossOnSaleOfProperties": "2023-02-21",
+     "IncomeTaxExpenseBenefit": "2026-10-27",
+     "InterestExpenseBorrowings": "2026-10-27",
+     "InterestExpenseDebt": "2024-10-29",
+     "LineOfCredit": "2026-10-27",
+     "LongTermDebt": "2026-10-27",
+     "NetCashProvidedByUsedInOperatingActivities": "2026-10-27",
+     "NetIncomeLossAvailableToCommonStockholdersBasic": "2026-10-27",
+     "ProfitLoss": "2026-10-27",
+     "SecuredDebt": "2025-10-28",
+     "SeniorNotes": "2026-10-27",
+     "UnsecuredDebt": "2026-10-27",
+     "WeightedAverageNumberOfDilutedSharesOutstanding": "2026-10-27",
+     "co:GainLossOnDispositionOfRealEstateAndAssetAcquisitionsNet": "2026-10-27"
+    }
+   }
+  },
+  "WY": {
+   "kind": "목재",
+   "check": {
+    "ok": false
+   },
+   "er": null,
+   "lo": null,
+   "hi": null,
+   "why": "회사가 FFO를 발표하지 않아 비교할 수 없습니다",
+   "ref": {
+    "no": "빚이나 이자 비용이 비었습니다",
+    "ffo": 0.83
+   }
+  },
+  "FRT": {
+   "kind": "건물 임대",
+   "check": {
+    "ours": [
+     7.27,
+     6.89
+    ],
+    "pub": [
+     7.22,
+     6.77
+    ],
+    "gap": [
+     0.007,
+     0.0177
+    ],
+    "ok": true
+   },
+   "er": 0.0825,
+   "lo": 0.0734,
+   "hi": 0.092,
+   "px": 110.4,
+   "px_d": "2026-12-24",
+   "end": "2026-09-30",
+   "ffo": 7.475,
+   "ffo_total": 651345000,
+   "sh": 87136047,
+   "dps": 4.55,
+   "part": {
+    "div": 0.0412,
+    "grow": 0.0439,
+    "int": -0.0026
+   },
+   "g": {
+    "years": 5,
+    "per": 0.0682,
+    "total": 0.0952,
+    "dilute": -0.0269,
+    "use": 0.038
+   },
+   "debt": 3886463000,
+   "nd_ebitda": 4.3527,
+   "i0": 0.051,
+   "i1": 0.0623,
+   "raw": {
+    "ni": 432682000,
+    "disc": null,
+    "da": 397478000,
+    "imp": 7425000,
+    "gain": 186240000,
+    "ctrl": null,
+    "cfo": 651869000,
+    "int": 197786000
+   },
+   "blank": [
+    "중단 사업 손익"
+   ],
+   "filed": "2026-10-30",
+   "used": {
+    "AssetImpairmentCharges": "2026-02-12",
+    "CashAndCashEquivalentsAtCarryingValue": "2026-10-30",
+    "DepreciationAndAmortization": "2026-10-30",
+    "GainLossOnSaleOfProperties": "2022-02-10",
+    "InterestExpense": "2026-10-30",
+    "NetCashProvidedByUsedInOperatingActivities": "2026-10-30",
+    "NetIncomeLossAvailableToCommonStockholdersBasic": "2026-10-30",
+    "NotesPayable": "2026-10-30",
+    "ProfitLoss": "2026-10-30",
+    "SecuredDebt": "2026-10-30",
+    "UnsecuredDebt": "2026-10-30",
+    "WeightedAverageNumberOfDilutedSharesOutstanding": "2026-10-30",
+    "co:GainOnSaleOfRealEstate": "2026-10-30"
+   }
+  },
+  "REG": {
+   "kind": "건물 임대",
+   "check": {
+    "ours": [
+     null,
+     null
+    ],
+    "pub": [
+     4.64,
+     4.3
+    ],
+    "gap": [
+     null,
+     null
+    ],
+    "ok": false
+   },
+   "er": null,
+   "lo": null,
+   "hi": null,
+   "why": "주당 FFO를 만들 자료가 비어 발표한 값과 비교할 수 없습니다",
+   "ref": {
+    "no": "순이익이나 감가상각, 주식 수 가운데 빈 것이 있습니다"
+   }
+  },
+  "VMRK": {
+   "kind": "건물 임대",
+   "check": {
+    "ours": [
+     3.849,
+     3.681
+    ],
+    "pub": [
+     3.94,
+     3.76
+    ],
+    "gap": [
+     -0.0231,
+     -0.0211
+    ],
+    "ok": true
+   },
+   "er": null,
+   "lo": null,
+   "hi": null,
+   "why": "최근 분기 주식 수가 1년 전보다 47% 많습니다. 늘기 전 실적이 최근 네 분기에 섞여 주당 FFO와 빚이 맞지 않습니다",
+   "ref": {
+    "px": 68.72,
+    "px_d": "2026-12-24",
+    "end": "2026-09-30",
+    "ffo": 2.5415,
+    "ffo_total": 1104532000,
+    "sh": 434595723,
+    "dps": 2.802,
+    "g": {
+     "years": 5,
+     "per": -0.0232,
+     "total": -0.0003,
+     "dilute": -0.0229,
+     "use": 0.0105
+    },
+    "debt": 20062700000,
+    "nd_ebitda": 13.5235,
+    "i0": 0.0239,
+    "i1": 0.0623,
+    "raw": {
+     "ni": -21955000,
+     "disc": null,
+     "da": 1694467000,
+     "imp": 6135000,
+     "gain": 574115000,
+     "ctrl": null,
+     "cfo": 1419963000,
+     "int": 347878000
+    },
+    "blank": [
+     "중단 사업 손익"
+    ],
+    "filed": "2026-11-09",
+    "used": {
+     "CashAndCashEquivalentsAtCarryingValue": "2026-11-09",
+     "CommercialPaper": "2026-11-09",
+     "DebtInstrumentCarryingAmount": "2026-11-09",
+     "Depreciation": "2026-11-09",
+     "GainLossOnSaleOfProperties": "2026-11-09",
+     "GainsLossesOnSalesOfInvestmentRealEstate": "2026-02-13",
+     "ImpairmentOfRealEstate": "2026-11-09",
+     "IncomeTaxExpenseBenefit": "2026-11-09",
+     "InterestExpense": "2026-11-09",
+     "InterestExpenseDebt": "2026-02-13",
+     "LongTermDebt": "2026-11-09",
+     "NetCashProvidedByUsedInOperatingActivities": "2026-11-09",
+     "NetIncomeLossAvailableToCommonStockholdersBasic": "2026-11-09",
+     "NotesPayable": "2026-11-09",
+     "ProfitLoss": "2026-11-09",
+     "SecuredDebt": "2026-11-09",
+     "UnsecuredDebt": "2026-11-09",
+     "WeightedAverageNumberOfDilutedSharesOutstanding": "2026-11-09"
+    },
+    "affo": 2.0955,
+    "keep": {
+     "musd": 193.831,
+     "acc": "0001193125-26-039455",
+     "note": "회사가 발표한 2025년 유지 투자"
+    }
+   }
+  }
+ }
+}

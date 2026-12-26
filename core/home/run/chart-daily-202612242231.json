@@ -1,0 +1,9 @@
+{
+ "job": "chart-daily",
+ "why": "watch",
+ "slot": "",
+ "changed": [
+  "hangseokemail-spec.github.io@main:chart/tools/**,chart/data/model/**"
+ ],
+ "at": "2026-12-24T22:31:52+09:00"
+}

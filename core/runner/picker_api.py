@@ -31,6 +31,7 @@ HTTP
 키·이유 원문은 로그에 쓰지 않는다(이유는 요청 파일에만 — 서버 안, 커밋 안 함).
 """
 import argparse, datetime as dt, hmac, json, os, re, secrets as _sec, subprocess, sys, threading, time, urllib.request
+from concurrent.futures import ThreadPoolExecutor
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import urlparse, parse_qs
 from zoneinfo import ZoneInfo
@@ -214,14 +215,18 @@ class Quotes:
                 if f and f[1] > v[2]: return t - a > (self.TTL_TOSS if self.day(x, f[1]) == self.day(x, v[2]) else 60)
                 return t - a > (self.TTL if t - v[2] < 1800 else 60)      # 장이 닫힌 종목은 1분에 한 번이면 충분
             need = [x for x in tickers if old(x)]
-        for i in range(0, len(need), 20):
+        def pull(part):
             try:
-                got = self._spark(need[i:i + 20])
+                got = self._spark(part)
             except Exception as e:
                 sys.stderr.write('%s quote 실패 %s\n' % (iso(), str(e)[:80])); got = {}
                 if getattr(e, 'code', 0) == 429: self.hold = t + 60
             with self.lock:
                 for k, v in got.items(): self.c[k] = (t, v)
+        parts = [need[i:i + 20] for i in range(0, len(need), 20)]
+        if len(parts) > 1:                                                        # 종목이 많은 화면도 한 번 받는 시간에(12/25 — 묶음을 차례로 받아 종목 수만큼 늦었음). 부르는 수는 그대로
+            with ThreadPoolExecutor(3) as ex: list(ex.map(pull, parts))
+        elif parts: pull(parts[0])
         with self.lock:
             if len(self.c) > 3000: self.c = {k: v for k, v in self.c.items() if t - v[0] < 3600}
             return {x: self.merge(x, self.c[x][1], T[x], self.c[x][0]) for x in tickers if x in self.c}

@@ -615,7 +615,7 @@ def build_mirror(L):
             'changes': list(reversed(_jsonl(os.path.join(db, 'changes.jsonl'), tail=60))),
             'judgments': _judgments(L), 'alerts': list(reversed(_jsonl(os.path.join(L, 'wealth', 'alerts.jsonl'), tail=30))),
             'scoreboard': _scoreboard(L), 'triggers': _triggers(L), 'acks': _acks(L), 'qa': _qa(L),
-            'actions': list(reversed(_jsonl(os.path.join(L, 'wealth', 'actions.jsonl'), tail=50))), 'perf': _perf(L), 'cal': _load(os.path.join(L, 'wealth', 'cal.json')), 'etf_look': _etf_look(L), 'ma_levels': _ma_levels(L), 'screen': _screen(L), 'port_split': _port_split(),
+            'actions': list(reversed(_jsonl(os.path.join(L, 'wealth', 'actions.jsonl'), tail=50))), 'perf': _perf(L), 'cal': _load(os.path.join(L, 'wealth', 'cal.json')), 'etf_look': _etf_look(L), 'ma_levels': _ma_levels(L), 'screen': _screen(L), 'look': _look(L), 'port_split': _port_split(),
             'answers': _jsonl(os.path.join(L, 'wealth', 'acct', 'answers.jsonl'), tail=60), 'fills': _fills(_jsonl(os.path.join(L, 'wealth', 'acct', 'fills.jsonl'), tail=300)), 'synced_at': stamp()}
 
 
@@ -632,6 +632,13 @@ def _port_split():
     j = _load(os.path.join(HUB, 'core', 'wealth', 'ports', 'council.json'))
     s = j.get('split') if isinstance(j, dict) else None
     return s if isinstance(s, list) else []
+
+
+def _look(L):
+    """첫 화면 다섯의 글(장부 wealth/acct/look.json — 고민해 볼 것·종목마다 생각해 볼 점·좋은 점과 위험·목표의 가정). 모양이 틀리면 싣지 않는다."""
+    s = _load(os.path.join(L, 'wealth', 'acct', 'look.json'))
+    ok = isinstance(s, dict) and isinstance(s.get('at'), str) and isinstance(s.get('acc'), dict) and isinstance(s.get('goals'), dict)
+    return s if ok else None
 
 
 def _screen(L):

@@ -1,17 +1,17 @@
 {
  "about": "글로벌 리서치 폴더 훑기 숫자판(core/reports/global_in.py summary) — 편수·티커별 편수만. 제목·원문은 비공개 원장 reports/global",
- "updated": "2026-12-23T20:53+09:00",
- "total": 255,
+ "updated": "2026-12-25T19:57+09:00",
+ "total": 265,
  "kind": {
-  "macro": 211,
-  "other": 26,
-  "note": 18
+  "macro": 218,
+  "other": 28,
+  "note": 19
  },
  "moved": 0,
- "pending_move": 255,
+ "pending_move": 265,
  "brokers": {
-  "스티펠": 170,
-  "국태해통증권": 35,
+  "스티펠": 178,
+  "국태해통증권": 37,
   "피델리티": 11,
   "JP모간": 9,
   "스테이트 스트리트": 5,
@@ -36,13 +36,13 @@
   "LOW": 1
  },
  "last_run": {
-  "at": "2026-12-23T20:52+09:00",
-  "listed": 110,
-  "new": 12,
+  "at": "2026-12-25T19:35+09:00",
+  "listed": 0,
+  "new": 0,
   "kind": {
-   "macro": 10,
+   "macro": 0,
    "note": 0,
-   "other": 2
+   "other": 0
   },
   "moved": 0,
   "retry_moved": 0,
@@ -51,9 +51,9 @@
   "move_fail": 0,
   "fail": 0,
   "left": 0,
-  "sec": 81,
+  "sec": null,
   "move_err": null,
-  "err": null
+  "err": "error"
  },
  "letter_sent": "core/signal/hq/inbox/20261212-2113-b-결과-글로벌리서치-첫회차.md"
 }

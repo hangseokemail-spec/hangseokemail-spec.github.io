@@ -1,0 +1,193 @@
+{
+ "date": "2026-12-24",
+ "made": "2026-12-25 06:05",
+ "by": "why_targets.py",
+ "board": "/home/claude/seoks/data/board/2026-12-24.json",
+ "items": [
+  {
+   "t": "GNRC",
+   "chg": 6.41,
+   "why_for": [
+    "S&P500 강세 상위"
+   ],
+   "name": "Generac Holdings Inc"
+  },
+  {
+   "t": "TPR",
+   "chg": 5.79,
+   "why_for": [
+    "S&P500 강세 상위"
+   ],
+   "name": "Tapestry Inc"
+  },
+  {
+   "t": "LVS",
+   "chg": 3.98,
+   "why_for": [
+    "S&P500 강세 상위"
+   ],
+   "name": "Las Vegas Sands Corp"
+  },
+  {
+   "t": "TER",
+   "chg": -2.67,
+   "why_for": [
+    "S&P500 약세 상위"
+   ],
+   "name": "Teradyne Inc"
+  },
+  {
+   "t": "CIEN",
+   "chg": -2.56,
+   "why_for": [
+    "S&P500 약세 상위"
+   ],
+   "name": "CIENA Corp"
+  },
+  {
+   "t": "MRVL",
+   "chg": -2.41,
+   "why_for": [
+    "S&P500 약세 상위"
+   ],
+   "name": "Marvell Technology Inc"
+  },
+  {
+   "t": "MA",
+   "chg": 1.8,
+   "why_for": [
+    "52주 신고가"
+   ]
+  },
+  {
+   "t": "TRGP",
+   "chg": 1.72,
+   "why_for": [
+    "52주 신고가"
+   ]
+  },
+  {
+   "t": "CSCO",
+   "chg": 1.63,
+   "why_for": [
+    "52주 신고가"
+   ]
+  },
+  {
+   "t": "AMT",
+   "chg": 1.55,
+   "why_for": [
+    "52주 신고가"
+   ]
+  },
+  {
+   "t": "WELL",
+   "chg": 1.52,
+   "why_for": [
+    "52주 신고가"
+   ]
+  },
+  {
+   "t": "V",
+   "chg": 1.51,
+   "why_for": [
+    "52주 신고가"
+   ]
+  },
+  {
+   "t": "TKO",
+   "chg": 1.42,
+   "why_for": [
+    "52주 신고가"
+   ]
+  },
+  {
+   "t": "FTNT",
+   "chg": 1.37,
+   "why_for": [
+    "52주 신고가"
+   ]
+  },
+  {
+   "t": "TMO",
+   "chg": 1.18,
+   "why_for": [
+    "52주 신고가"
+   ]
+  },
+  {
+   "t": "ANET",
+   "chg": 1.17,
+   "why_for": [
+    "52주 신고가"
+   ]
+  },
+  {
+   "t": "DIS",
+   "chg": 0.99,
+   "why_for": [
+    "52주 신고가"
+   ]
+  },
+  {
+   "t": "PANW",
+   "chg": 0.88,
+   "why_for": [
+    "52주 신고가"
+   ]
+  },
+  {
+   "t": "LYV",
+   "chg": 0.82,
+   "why_for": [
+    "52주 신고가"
+   ]
+  }
+ ],
+ "sectors": [
+  {
+   "s": "XLC",
+   "chg": 1.21,
+   "chg_1m": 13.37,
+   "why_for": [
+    "1일 상위",
+    "1개월 상위"
+   ]
+  },
+  {
+   "s": "XLRE",
+   "chg": 1.19,
+   "chg_1m": 4.95,
+   "why_for": [
+    "1일 상위"
+   ]
+  },
+  {
+   "s": "XLY",
+   "chg": 0.52,
+   "chg_1m": 1.33,
+   "why_for": [
+    "1일 하위"
+   ]
+  },
+  {
+   "s": "XLK",
+   "chg": 0.45,
+   "chg_1m": 6.83,
+   "why_for": [
+    "1일 하위"
+   ]
+  },
+  {
+   "s": "XLP",
+   "chg": 0.72,
+   "chg_1m": -2.15,
+   "why_for": [
+    "1개월 하위"
+   ]
+  }
+ ],
+ "note": [
+  "신저가 목록 없음 — 현황판 nl_list 없음(O-seoks-신저가목록 전)·공동 시세 풀 없는 곳"
+ ]
+}

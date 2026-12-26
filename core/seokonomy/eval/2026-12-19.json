@@ -139,5 +139,5 @@
  "gate_warns_sample": [
   "③숫자 nums: 손 숫자(tok 없음) 270/270칸: dp_n1, dp_n10, dp_n11, dp_n12, dp_n13, dp_n14, dp_n15, dp_n16 — 풀·카드 토큰으로, 없으면 먼저 공동 풀에 (경고 — token_rule.json strict_from부터 실패)"
  ],
- "measured_at": "2026-12-20T10:01"
+ "measured_at": "2026-12-26T11:11"
 }

@@ -1,0 +1,29 @@
+{
+ "date": "2026-12-24",
+ "made": "2026-12-25 06:09",
+ "by": "seoks",
+ "items": [
+  {
+   "t": "GNRC",
+   "chg": 6.41,
+   "why": "미 에너지부가 내놓은 해외산 전력망 장비 거래 규칙안이 걱정보다 약하다는 파이퍼샌들러 평가가 나오면서 올랐다. 규칙안은 특정 장비를 금지하지 않고 이미 설치된 장비도 떼어내지 않는다.",
+   "src": [
+    "Yahoo Finance|https://finance.yahoo.com/energy/articles/piper-sandler-calls-grid-rule-172640942.html"
+   ],
+   "kind": "정책",
+   "sure": "확인"
+  },
+  {
+   "t": "MRVL",
+   "chg": -2.41,
+   "why": "트럼프 대통령이 12/24 NBC 인터뷰에서 첨단 칩의 대중 수출통제 강화 법안에 서명하겠다고 말하면서 반도체주가 함께 밀렸다. 중국은 대응 조치를 예고했다.",
+   "src": [
+    "NBC News|https://www.aol.com/articles/trump-sign-sweeping-export-controls-173830000.html",
+    "Investing.com|https://ca.investing.com/news/stock-market-news/sp-500-chip-stocks-slip-as-trump-says-he-will-sign-chip-export-bill-5029128"
+   ],
+   "kind": "정책",
+   "sure": "확인"
+  }
+ ],
+ "note": "섹터는 브리프 Chart 탭 몫"
+}

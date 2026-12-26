@@ -158,6 +158,35 @@ class T(unittest.TestCase):
         _, n, _ = A.score(d, px, G, d[300]); _, late, _ = A.score(d, px, G, '2999-01-01')
         self.assertGreater(n, 3); self.assertEqual(late, 0)      # 태어나기 전 날짜는 채점하지 않는다
 
+    def test_edge(self):
+        import json, os, tempfile
+        d = tempfile.mkdtemp(); os.makedirs(f'{d}/core/stance/log')
+        put = lambda day, **k: json.dump(k, open(f'{d}/core/stance/log/{day}.json', 'w'))
+        out = dict(asof='2026-12-24', verdict='hold', stance=dict(entry='wait'), alternatives=[dict(id='hold', entry='wait'), dict(id='up', entry='buy')])
+        self.assertEqual(E.edge(out, d), dict(on=True, other=['up'], council=None))
+        put('2026-12-10', regime_edge=dict(pick='up'))                       # 오래된 회의
+        put('2026-12-20', regime_edge=dict(pick='deadcat'))                  # 지금 갈리는 답이 아님
+        put('2026-12-25', regime_edge=dict(pick='up'))                       # 자료 날짜 뒤의 회의
+        self.assertIsNone(E.edge(out, d)['council'])
+        put('2026-12-19', regime_edge=dict(pick='up', conf=60, why='x'), provisional=True)
+        self.assertEqual(E.edge(out, d)['council'], dict(day='2026-12-19', pick='up', label='추세 상승', conf=60, why='x', provisional=True))
+        self.assertFalse(E.edge({**out, 'alternatives': out['alternatives'][:1]}, d)['on'])
+        px = [100 * 1.0004 ** i for i in range(700)]                         # 답을 정하는 규칙은 그대로다
+        r = E.build(days(len(px)), px, {}, now=dt.datetime(2026, 12, 22, 7, tzinfo=E.KST))
+        self.assertTrue(all(a['entry'] == E.stance(a['id'], r['n_alarm'])[0] for a in r['alternatives']))
+
+    def test_drops(self):
+        px = [100 * 1.0004 ** i for i in range(700)]
+        top = px[-1]; px += [top * (1 - .0118 * i) for i in range(1, 11)] + [top * .882 * (1 + .008 * i) for i in range(1, 9)]      # 11.8% 빠졌다가 되오름
+        r = E.build(days(len(px)), px, {}, now=dt.datetime.fromisoformat(days(len(px))[-1] + 'T20:00:00+09:00'))
+        d = r['drops']; self.assertEqual([x['pct'] for x in d['rows']], [10, 12, 15])
+        self.assertEqual(d['rows'][0]['id'], r['pending'] or r['verdict']); self.assertIn(r['verdict'], ('hold', 'bottom', 'deadcat'))
+        self.assertEqual({x['id'] for x in d['rows'][1:]} & {'hold', 'bottom', 'deadcat', 'down'}, set())     # 12%와 15%로는 하락한 적이 없다
+        self.assertTrue(d['split'])
+        px = [100 * 1.0004 ** i for i in range(700)]
+        d = E.build(days(len(px)), px, {}, now=dt.datetime.fromisoformat(days(len(px))[-1] + 'T20:00:00+09:00'))['drops']
+        self.assertEqual((d['split'], d['split_entry'], {x['id'] for x in d['rows']}), (False, False, {'up'}))
+
 
 if __name__ == '__main__':
     unittest.main()

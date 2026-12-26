@@ -1,0 +1,15 @@
+{
+ "job": "chart-daily",
+ "why": "watch",
+ "slot": "",
+ "changed": [
+  "hangseokemail-spec.github.io@main:chart/tools/**,chart/data/model/**"
+ ],
+ "at": "2026-12-24T22:53:31+09:00",
+ "done": "2026-12-24T22:56:37+09:00",
+ "status": "ok",
+ "pushed": true,
+ "where": "home-desktop-knu9eat",
+ "start": "2026-12-24T22:54:33+09:00",
+ "sec": 124
+}

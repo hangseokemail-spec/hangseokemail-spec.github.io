@@ -1,0 +1,23 @@
+{
+ "about": "글로벌 리포트의 근거 숫자 가운데 시장 국면이 세는 통계 목록. 리포트를 고르는 쪽(core/reports/claims.py)이 이 id로 이름표를 단다. 값과 앞 발표, 공개된 때는 리포트가 아니라 공동 지표 장부(core/data/ledger.py)의 공식 값으로 확인하고, 방향도 그 둘을 비교해 정한다. up 1은 오르면 주식에 유리, -1은 불리. how: level은 값 그대로, diff는 앞 달보다 늘어난 양, yoy는 1년 전보다 몇 % 늘었나. lag는 기준일부터 발표까지 길어야 며칠인지(장부에 늦게 실린 옛 통계의 수명이 늘어나지 않게). 시험(REPORTS.md)이 끝날 때까지 고치거나 더하지 않는다.",
+ "count": {
+  "fred:DRTSCILM": {"name": "대기업 대출 기준을 조인 은행 비율", "topic": "신용", "family": "sloos", "up": -1, "how": "level", "every": "quarter", "lag": 45},
+  "fred:DRBLACBS": {"name": "기업 대출 연체율", "topic": "신용", "family": "business_delinquency", "up": -1, "how": "level", "every": "quarter", "lag": 150},
+  "fred:BUSLOANS": {"name": "은행의 기업 대출", "topic": "신용", "family": "bank_loans", "up": 1, "how": "yoy", "every": "month", "lag": 50},
+  "fred:CPIAUCSL": {"name": "소비자물가", "topic": "금리·물가", "family": "cpi", "up": -1, "how": "yoy", "every": "month", "lag": 50},
+  "fred:CPILFESL": {"name": "근원 소비자물가", "topic": "금리·물가", "family": "cpi", "up": -1, "how": "yoy", "every": "month", "lag": 50},
+  "fred:PCEPILFE": {"name": "근원 개인소비지출 물가", "topic": "금리·물가", "family": "pce", "up": -1, "how": "yoy", "every": "month", "lag": 65},
+  "fred:UNRATE": {"name": "실업률", "topic": "고용·소비", "family": "unemployment", "up": -1, "how": "level", "every": "month", "lag": 45},
+  "fred:PAYEMS": {"name": "비농업 고용 증가", "topic": "고용·소비", "family": "payrolls", "up": 1, "how": "diff", "every": "month", "lag": 45},
+  "fred:JTSJOL": {"name": "구인 건수", "topic": "고용·소비", "family": "openings", "up": 1, "how": "level", "every": "month", "lag": 75},
+  "fred:RSAFS": {"name": "소매판매", "topic": "고용·소비", "family": "retail_sales", "up": 1, "how": "yoy", "every": "month", "lag": 50},
+  "fred:DRCCLACBS": {"name": "신용카드 연체율", "topic": "고용·소비", "family": "card_delinquency", "up": -1, "how": "level", "every": "quarter", "lag": 150},
+  "fred:GACDFSA066MSFRBPHI": {"name": "필라델피아 제조업 지수", "topic": "고용·소비", "family": "philly", "up": 1, "how": "level", "every": "month", "lag": 25},
+  "fred:CP": {"name": "미국 기업 세후 이익", "topic": "기업 이익", "family": "corporate_profits", "up": 1, "how": "yoy", "every": "quarter", "lag": 185}
+ },
+ "skip": {
+  "already": "국면 판정, 점수, 경고가 이미 보는 숫자와 그 변형: S&P 500 가격과 이동평균과 변동성(VIX 포함), 회사채와 국채의 차이(HYG, IEF, 회사채 스프레드, 금융여건지수), 10년과 3개월(2년) 금리차, 신규 실업수당 청구",
+  "unclear": "오르는 것이 유리한지 불리한지 하나로 정할 수 없는 것: 국채 금리, 기준금리, 환율, 유가, 투자심리와 자금 흐름, 주가수익비율, 목표 지수",
+  "no_source": "공식 값을 코드로 받을 길이 아직 없는 것: S&P 500 이익 전망과 증가율, ISM 지수, 회사채 부도율. 길이 생기면 다음 시험의 목록에 넣는다"
+ }
+}

@@ -9,6 +9,7 @@
   GET /radar/qa/tr?call=<id>&n=<번호>   → (잠금) '번역 보기' 한국어 번역 {turns:[{loc,ko}]} — 서버 키 금고 길, qa_cache/<id>/<n>.tr.json에 저장
   GET /radar/call/full?call=<id>     → (잠금) 어닝콜 전문 {turns:[{i,sec:'prepared'|'qa',qn?,speaker,role,loc,en,ko?,part,cont?,closing?}], parts, tr_cached:[k…]} — 12/15 전문 팝업
   GET /radar/call/tr?call=<id>&part=<k> → (잠금) 전문 k번째 조각(약 6,000자) 한국어 {part, turns:[{i,ko}]} — qa_cache/<id>/full.<k>.tr.json에 저장
+  GET /radar/dangol → (잠금) 단골집 서가 자료 · POST /radar/dangol/sync {endpoint, token} → (잠금) 시트 연결 정보 맡기기(12/25)
   GET /radar/qa/health                                         → {ok, today, used, cap}
   GET /radar/prepared?call=<id>   → 준비 발언 주제별 요지(미리 만든 곳만) · GET /radar/me → {unlocked}
   POST /radar/login {"pw": …}     → 맞으면 서명 쿠키 1년(Path=/api — 12/9부터, HttpOnly·Secure) — 기기마다 기억
@@ -736,6 +737,13 @@ class Gate:
         self.lock = threading.Lock()
 
     def check_pw(self, pw):
+        """넣은 그대로, 아니면 앞뒤 빈칸을 떼고 전각 글자를 바꿔 한 번 더(12/24 — 아이패드 입력에서 빈칸이 붙는 일)."""
+        import unicodedata
+        pw = pw if isinstance(pw, str) else ''
+        clean = unicodedata.normalize('NFKC', pw).strip()
+        return self._check(pw) or (bool(clean) and clean != pw and self._check(clean))
+
+    def _check(self, pw):
         # 12/10 석스님 비밀번호 바꿈 — 비공개 장부 radar/gate.json(소금+PBKDF2 해시, 평문 없음)이 있으면 그것, 없으면 옛 해시.
         # 서버 radar-sync가 장부 → 자료 폴더(<ledger>)로 복사. 매번 읽으니 파일만 바뀌면 다시 켤 필요 없음.
         g = None
@@ -915,9 +923,43 @@ def ref_key(state, new=None):
         return None
 
 
+class Dangol:
+    """단골집 서가(12/25 석스님 "로그인해야 열리게"). 자료는 비공개 장부 docs/dangol/에만 있고, 서버 작업 dangol-put이 <자료>/dangol/에 놓는다.
+    sync(시트 연결 정보)는 로그인한 기기가 한 번 풀어 맡기면 <state>/dangol_sync.json(0600)에 두고 로그인한 기기에만 돌려준다. 값은 찍지 않음."""
+    EP_RE = re.compile(r'https://script\.google\.com/macros/s/[A-Za-z0-9_-]{20,200}/exec')
+
+    def __init__(self, data, state):
+        self.dir, self.p = os.path.join(data, 'dangol'), os.path.join(state, 'dangol_sync.json')
+
+    def _read(self, p):
+        try:
+            with open(p, encoding='utf-8') as f:
+                t = f.read()
+            return t if isinstance(json.loads(t), dict) else None
+        except (OSError, ValueError):
+            return None
+
+    def get(self):
+        shelf = self._read(os.path.join(self.dir, 'shelf.json'))
+        if shelf is None:
+            return None
+        return '{"ok":true,"shelf":%s,"vault":%s,"sync":%s}' % (shelf, self._read(os.path.join(self.dir, 'vault.json')) or 'null', self._read(self.p) or 'null')
+
+    def put_sync(self, d):
+        ep, tok = (d.get('endpoint'), d.get('token')) if isinstance(d, dict) else (None, None)
+        if not (isinstance(ep, str) and self.EP_RE.fullmatch(ep) and isinstance(tok, str) and re.fullmatch(r'[A-Za-z0-9_-]{16,128}', tok)):
+            return False
+        fd = os.open(self.p + '.new', os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600)
+        with os.fdopen(fd, 'w', encoding='utf-8') as f:
+            json.dump({'endpoint': ep, 'token': tok}, f)
+        os.replace(self.p + '.new', self.p)
+        return True
+
+
 def serve(store, port, allow_origin, gate=None, vault=None):
     vault = vault or Vault(store.state)
     open_meter = OpenMeter(store.state)
+    dangol = Dangol(store.L, store.state)
     asker = None
     if ASK is not None and BOOK is not None:
         def ask_key():   # 서버 금고 키 먼저, 없으면 설정 금고(석스님이 넣은 키) — 값은 어디에도 찍지 않음
@@ -1282,6 +1324,14 @@ def serve(store, port, allow_origin, gate=None, vault=None):
                     k = None
                 ok = bool(k) and ref_key(store.state, k)
                 return self._send(200 if ok else 400, {'ok': bool(ok)})
+            if u.path.rstrip('/').endswith('/radar/dangol/sync'):
+                if gate is None or not self._authed():
+                    return self._send(401, {'ok': False, 'error': '이 기기는 아직 잠금이 안 풀렸어요'})
+                try:
+                    ok = dangol.put_sync(json.loads(self.rfile.read(min(int(self.headers.get('Content-Length') or 0), 1000)).decode('utf-8')))
+                except (ValueError, OSError):
+                    ok = False
+                return self._send(200 if ok else 400, {'ok': ok})
             if gate is not None and u.path.rstrip('/').endswith('/radar/passwd'):
                 return self._passwd_post()
             if gate is None or not u.path.rstrip('/').endswith('/radar/login'):
@@ -1315,7 +1365,7 @@ def serve(store, port, allow_origin, gate=None, vault=None):
             if '/workroom/' in path + '/':
                 return self._workroom(path, 'GET')
             if path.endswith('/radar/qa/health') or path.endswith('/radar/health'):
-                return self._send(200, {'ok': True, 'today': f'{now():%Y-%m-%d}', 'used': store.used(), 'cap': store.cap, 'model': model_name(), 'passwd': 2, 'link': bool(gate and gate.has_setup()),   # passwd: 비밀번호 창 길이 켜진 판인지 밖에서 알게
+                return self._send(200, {'ok': True, 'today': f'{now():%Y-%m-%d}', 'used': store.used(), 'cap': store.cap, 'model': model_name(), 'passwd': 2, 'link': bool(gate and gate.has_setup()), 'dangol': dangol.get() is not None,   # passwd: 비밀번호 창 길이 켜진 판인지 밖에서 알게
                                         'keys': [n for n, _ in server_keys()]})   # 이름(A·B)만 — 예비 키를 못 읽는 설치를 밖에서 알게(12/23)
             if path.endswith('/radar/me'):
                 # 12/8까지 받은 쿠키는 Path=/api/radar — 여기 오면 같은 값을 /api 전체로 다시 심어 /api/wealth에도 닿게(새 토큰 아님)
@@ -1326,6 +1376,27 @@ def serve(store, port, allow_origin, gate=None, vault=None):
                     return self._send(401, {'ok': False, 'error': '이 기기는 아직 잠금이 안 풀렸어요'})
                 k = ref_key(store.state)
                 return self._send(200 if k else 404, {'ok': True, 'k': k} if k else {'ok': False, 'error': '원문 열쇠가 아직 없음'})
+            if path.endswith('/radar/map'):   # 금융 앱 노선도(/map/). 자료는 서버 작업 finance-map이 놓는다(core/map/build.py --copy)
+                if gate is None or not self._authed():
+                    return self._send(401, {'ok': False, 'error': '이 기기는 아직 잠금이 안 풀렸어요'})
+                try:
+                    with open(os.path.join(store.L, 'finance-map', 'out.json'), encoding='utf-8') as f:
+                        out = json.load(f)
+                except (OSError, ValueError):
+                    return self._send(503, {'ok': False, 'error': '노선도 자료가 아직 없음'})
+                try:   # 고장 감시 상태. 없으면 화면이 '받지 못함'으로 보인다
+                    with open(os.path.join(store.L, 'finance-map', 'health.json'), encoding='utf-8') as f:
+                        health = json.load(f)
+                except (OSError, ValueError):
+                    health = None
+                if 'only=health' in (u.query or ''):   # 열어 둔 화면이 1분마다 부른다
+                    return self._send(200, {'ok': True, 'built': out.get('built'), 'health': health})
+                return self._send(200, {'ok': True, 'map': out, 'health': health})
+            if path.endswith('/radar/dangol'):
+                if gate is None or not self._authed():
+                    return self._send(401, {'ok': False, 'error': '이 기기는 아직 잠금이 안 풀렸어요'})
+                out = dangol.get()
+                return self._raw(200, out, 'application/json; charset=utf-8') if out else self._send(503, {'ok': False, 'error': '서가 자료가 아직 없음'})
             if path.endswith('/radar/opt'):
                 if gate is None or not self._authed():
                     return self._send(401, {'ok': False, 'error': '이 기기는 아직 잠금이 안 풀렸어요 — 비밀번호를 먼저'})

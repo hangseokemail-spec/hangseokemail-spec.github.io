@@ -1,0 +1,22 @@
+{
+ "id": "20261224-2235-chart-engine-same",
+ "name": "chart-engine-same",
+ "by": "금융 차트 계산 스레드",
+ "where": "home-desktop-knu9eat",
+ "start": "2026-12-24T22:29:43+09:00",
+ "ok": true,
+ "code": 0,
+ "sec": 827,
+ "tail": [
+  " }",
+  "}",
+  "견준 파일 6627 · 다른 값 0 · 마지막 봉 2026-12-23"
+ ],
+ "paths": [
+  "chart/db/engine_same.json"
+ ],
+ "files": [
+  "chart\\db\\engine_same.json"
+ ],
+ "end": "2026-12-24T22:43:29+09:00"
+}

@@ -116,6 +116,26 @@ def numkey(s):
     return re.sub(r'[^0-9.]', '', str(s or '')).strip('.')
 
 
+def seal(card):
+    """검사한 내용의 지문. 검사 뒤에 숫자나 주장이 바뀌면 달라진다"""
+    import hashlib
+    keep = {k: card.get(k) for k in ('thesis', 'why_now', 'flow', 'chain', 'us_take', 'assumptions', 'nums', 'calls', 'vs_consensus', 'counter', 'risks', 'tickers', 'deep')}
+    return hashlib.sha256(json.dumps(keep, ensure_ascii=False, sort_keys=True).encode()).hexdigest()[:16]
+
+
+SEAL_FROM = '2026-12-25T13:00'                       # 이 앞에 검사한 카드에는 지문이 없다
+
+
+def sealed(card):
+    """원문 대조를 지난 뒤 바뀌지 않은 카드인가"""
+    ck = card.get('check') if isinstance(card.get('check'), dict) else {}
+    if ck.get('ok') is not True:
+        return False
+    if 'seal' not in ck:
+        return '' < str(ck.get('imported') or card.get('made_at') or '') < SEAL_FROM
+    return ck['seal'] == seal(card)
+
+
 def verify(card, txt):
     """숫자마다 원문에 같은 숫자가 있는지(쉼표·공백 무시). 없으면 뺀다 — 근거 없는 숫자가 논리 장부로 들어가지 않게."""
     flat = re.sub(r'[,\s]', '', txt)
@@ -134,6 +154,7 @@ def verify(card, txt):
     for c in (card.get('calls') or []) + (card.get('flow') or []):
         c['nums'] = [x for x in c.get('nums') or [] if x in ids]
     card['check'] = {'nums_ok': len(keep), 'nums_dropped': drop, 'ok': len(keep) >= 3 and bool(card.get('thesis'))}
+    card['check']['seal'] = seal(card)
     return card
 
 
@@ -562,13 +583,15 @@ def cmd_import(a):
     man_p = os.path.join(a.ledger, 'reports', 'cards', 'backlog.json')
     man = jload(man_p, {'items': []})
     by = {x['id']: x for x in man['items']}
+    deep = jload(os.path.join(a.ledger, 'reports', 'deep', 'queue.json'), {}).get('items', {})   # 12/24 계정 B 깊이 읽기(deep.py) — 원문은 비교·채점에 쓰려고 deep.py가 따로 지움
     n = 0
     for p in sorted(glob.glob(os.path.join(a.ledger, 'reports', 'cards', '20*', '*.json'))):
         c = jload(p, None)
-        if not isinstance(c, dict) or (c.get('check') or {}).get('imported'):
+        ck = (c.get('check') or {}) if isinstance(c, dict) else {}
+        if not isinstance(c, dict) or ck.get('imported') and ('seal' not in ck or ck['seal'] == seal(c)):   # 검사 뒤 고친 카드는 다시 본다
             continue
         cid = c.get('id') or os.path.basename(p)[:-5]
-        it = by.get(cid)
+        it = by.get(cid) or ({**deep[cid], 'src': f'reports/deep/src/{cid}.txt.gz'} if cid in deep else None)
         src = os.path.join(a.ledger, it['src']) if it else None
         if src and os.path.exists(src):
             txt = gzip.open(src, 'rt', encoding='utf-8').read()
@@ -579,7 +602,8 @@ def cmd_import(a):
             c.setdefault('reader', 'claude-b')
             c.setdefault('made_at', NOW.isoformat(timespec='minutes'))
             if c['check']['ok']:
-                os.remove(src)
+                if cid in by:
+                    os.remove(src)
                 it['status'] = '카드'
             else:
                 it['status'] = '다시(숫자 부족)'
@@ -601,7 +625,7 @@ def cmd_backlog_gemini(a):
     man_p = os.path.join(a.ledger, 'reports', 'cards', 'backlog.json')
     man = jload(man_p, {'items': []})
     stale = (NOW - dt.timedelta(hours=36)).isoformat(timespec='minutes')
-    todo = [x for x in man['items'] if x['status'] in ('대기', '다시(숫자 부족)') and (x.get('who') == 'gemini' or str(man.get('exported_at', '')) < stale)
+    todo = [x for x in man['items'] if x['status'] in ('대기', '다시(숫자 부족)') and (x.get('who') == 'gemini' or str(x.get('handoff') or man.get('exported_at', '')) < (stale[:10] if x.get('handoff') else stale))
             and not os.path.exists(card_path(a.ledger, x['id']))][:a.max]
     n = 0
     for it in todo:

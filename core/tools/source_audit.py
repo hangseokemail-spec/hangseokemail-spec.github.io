@@ -21,7 +21,7 @@ OUT = os.path.join(ROOT, 'core', 'data', 'audit')
 KST = dt.timezone(dt.timedelta(hours=9))
 
 # 파일마다 허용 지연(일). 'last'가 월(YYYY-MM) 자료면 달 단위로 본다.
-SERIES_LAG = {'us_cot.json': 10, 'tga_daily.json': 5, 'us_short.json': 20,
+SERIES_LAG = {'us_cot.json': 10, 'tga_daily.json': 5, 'us_short.json': 20, 'us_eia.json': 13,
               'ecos_current_account.json': 70, 'ecos_exports.json': 45, 'ecos_m2.json': 75}
 UPDATED_MAX_D = 3      # 파일을 마지막으로 쓴 때(updated·at)가 이보다 오래면 '수집 멈춤 의심'
 UPDATED_MAX_BY = {'us_margin.json': 8}   # 주 1회(금 10:10) 모으는 것 — 12/16 점검: 5일 전이 정상이라 오탐
@@ -62,10 +62,10 @@ def check_series(today):
         if not isinstance(d, dict):
             out.append({'src': f'series:{name}', 'kind': '읽기 실패', 'why': 'JSON을 못 읽음'})
             continue
-        up = pdate(d.get('updated') or d.get('at'))
+        up = pdate(d.get('updated') or d.get('at') or d.get('made'))   # 12/25: made만 쓰는 파일(EIA·TGA·사건 확률)은 검사에서 통째로 빠져 있었다
         if up and (today - up).days > UPDATED_MAX_BY.get(name, UPDATED_MAX_D):
             out.append({'src': f'series:{name}', 'kind': '수집 멈춤 의심', 'why': f'마지막 수집 {up} ({(today - up).days}일 전)'})
-        lasts = d.get('last')
+        lasts = d.get('last') or d.get('last_week')
         items = lasts.items() if isinstance(lasts, dict) else [('', lasts)] if lasts else []
         for k, v in items:
             ld = pdate(v)

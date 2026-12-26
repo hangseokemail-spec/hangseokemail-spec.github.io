@@ -1,0 +1,13 @@
+{
+ "job": "top100-fund",
+ "why": "after",
+ "slot": "",
+ "changed": [
+  "top100-px"
+ ],
+ "at": "2026-12-25T11:37:40+09:00",
+ "home_failed": "CalledProcessError: ",
+ "where": "home-desktop-knu9eat",
+ "start": "2026-12-25T11:38:38+09:00",
+ "sec": 5
+}

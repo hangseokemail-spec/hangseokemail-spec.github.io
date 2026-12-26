@@ -38,6 +38,8 @@ def field(txt, name):
 def from_a(name, txt):
     """계정 A(전략실·A 프로젝트·클로드 A)가 보낸 일감인가."""
     who = re.split(r'·\s*받는 곳', field(txt, '보낸 곳'))[0].strip()
+    if field(txt, '바로 B').startswith('예'):   # 12/25 10:50 석스님 "무거운 작업들 다 b로 넘겨.. 병렬로 동시에 빠르게" — B 즉시 회차가 한 장씩 바로 잡게(a-takeover는 몰아서 처리)
+        return False
     if re.search(r'^\s*[-*]\s*\**실행\**\s*:\s*API', txt, re.M):   # 서버 API 실행기는 core/b/inbox만 본다 — 옮기면 아무도 못 찾는다(12/22)
         return False
     if not who or AUTO.search(name) or '서버' in who or re.match(r'(b\b|b-|B |계정 B|a-takeover)', who):
@@ -150,6 +152,16 @@ def net(t=None):
     """서버 안전망(작업 a-late, 15분마다·토큰 0): 새로 늦은 일감이 있으면 목록 한 장을 core/b/inbox에 써서 B 실행기를 깨운다.
     같은 일감은 24시간에 한 번만 올리고, 하루 4장까지."""
     t = t or now()
+    sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'runner'))
+    try:
+        import a_handoff
+        hold = a_handoff.b_hold(HUB, t)
+    except Exception as e:  # noqa: BLE001 — 판단이 깨져도 안전망은 그대로 돈다
+        hold = None
+        print('안전망: 쉼 창 판단 오류', e.__class__.__name__)
+    if hold:
+        print('안전망: 계정 B 쉼 창이라 끝날 때까지 쓰지 않음')
+        return 0
     seen, today = set(), 0
     for p in glob.glob(os.path.join(HUB, SRC, '*-a-takeover-안전망.md')) + glob.glob(os.path.join(HUB, SRC, 'done', '*-a-takeover-안전망.md')):
         s = stamp(os.path.basename(p))
@@ -178,6 +190,7 @@ def selftest():
     T = [from_a('x.md', f'# 제목\n- 보낸 곳: {w}\n') for w in ('hq(전략실)', '계정 A 「석스 금융 앱 순환 관리실」 · 받는 곳: b', '클로드 A(작업실 스레드)', 'ai-link(계정 A 프로젝트 「AI 연결·보고 관리실」)',
                                                                        '프로젝트 「아이들의 성장 앨범」(계정 A)', '**hq(듀엣 A 「일-이어받기」)**')]
     T += [not from_a('x.md', f'- 보낸 곳: {w}\n') for w in ('hq(서버 코드)', '서버 wealth-judge-req(자동)', 'b(해석실 — x)', 'b(B 실행기 — 전략실 인계)', 'b-duet(계정 B 듀엣)', 'a-takeover(계정 B 「계정 A 업무 이어받기」)', '')]
+    T += [not from_a('x.md', '- 보낸 곳: 계정 A 「금융」\n- 바로 B: 예(석스님 12/25)\n'), from_a('x.md', '- 보낸 곳: 계정 A 「금융」\n- 바로 B: 아니오\n')]
     T += [not from_a('20261221-0540-A한도-brief.md', '- 보낸 곳: hq\n'), from_a('20261220-0946-A한도-대행-시작.md', '- 보낸 곳: hq\n'), not from_a('a-wealth-질문-1.md', '- 보낸 곳: hq\n')]
     HUB = tempfile.mkdtemp()
     for d in (SRC, 'core/claims'):

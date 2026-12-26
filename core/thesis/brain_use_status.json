@@ -1,0 +1,77 @@
+{
+ "date": "2026-12-26",
+ "at": "2026-12-26T10:56+09:00",
+ "pubs": {
+  "brief": {
+   "read": false,
+   "used": 0,
+   "imp": null,
+   "episodes": false,
+   "liq": false,
+   "predict": false,
+   "missing": [
+    "episodes",
+    "liq",
+    "predict",
+    "imp(순서)"
+   ]
+  },
+  "research": {
+   "read": true,
+   "used": 0,
+   "missing": []
+  },
+  "seokonomy": {
+   "read": true,
+   "used": 0,
+   "missing": []
+  }
+ },
+ "blind": [],
+ "history": [
+  {
+   "date": "2026-12-24",
+   "missing": {
+    "research": [
+     "read"
+    ]
+   }
+  },
+  {
+   "date": "2026-12-25",
+   "missing": {}
+  },
+  {
+   "date": "2026-12-26",
+   "missing": {
+    "brief": [
+     "episodes",
+     "liq",
+     "predict",
+     "imp(순서)"
+    ]
+   }
+  }
+ ],
+ "told": [
+  {
+   "date": "2026-12-24",
+   "missing": {
+    "research": [
+     "read"
+    ]
+   }
+  },
+  {
+   "date": "2026-12-26",
+   "missing": {
+    "brief": [
+     "episodes",
+     "liq",
+     "predict",
+     "imp(순서)"
+    ]
+   }
+  }
+ ]
+}

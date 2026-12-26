@@ -210,6 +210,8 @@
 }
 @media (max-width:1099px){#v-port .po-hrow{flex-wrap:wrap}#v-port .po-hrow .po-new{height:auto;line-height:1.45;padding:9px 14px;white-space:normal}.po-bars li{min-height:26px}}
 /* 변경 기록 창 */
+#v-port .po-atb{all:unset;cursor:pointer;color:var(--keel);font-weight:700;white-space:nowrap;padding:8px 0}#v-port .po-atb:focus-visible{outline:2px solid var(--keel)}#v-port .po-atb .po-late{color:#ffdf9a}.po-late{color:#7a5606}
+.po-tdy{display:inline-block;padding:3px 10px;border-radius:12px;font-size:13.5px;font-weight:700;line-height:1.35;white-space:nowrap;background:#eef2f3;color:var(--ink)}.po-tdy.g{background:#e0f0ed;color:#16514c}.po-tdy.y{background:#fdf0cf;color:#6b4e08}.po-tdy.r{background:#fbe0db;color:#8f2a17}.po-am h4{display:flex;flex-wrap:wrap;gap:4px 10px;align-items:center}.po-am{column-gap:16px}.po-st{margin:0 0 14px;font-size:15px;line-height:1.65}
 .po-day{display:grid;grid-template-columns:64px minmax(0,1fr);gap:16px;padding:14px 0;border-top:1px solid var(--hair)}.po-day h3{margin:0;font-size:20px;font-weight:820}.po-lg1+.po-lg1{margin-top:14px;padding-top:14px;border-top:1px solid var(--hair)}.po-lg1 h4{margin:0 0 6px;font-size:16.5px;font-weight:750}.po-lg1 p{font-size:15px;line-height:1.65;margin:6px 0 0}.po-lg1 summary{cursor:pointer;min-height:44px;line-height:44px;font-size:15px;font-weight:700}
 .po-mv{list-style:none;margin:0;padding:0}.po-mv li{display:grid;grid-template-columns:62px minmax(0,1fr) 132px 60px;gap:14px;align-items:center;min-height:36px;margin:0;border-top:1px solid var(--hair);font-size:15.5px}.po-mv .g{display:grid;gap:3px}.po-mv .g i{display:block;height:9px;border-radius:2px;background:#c9d3d8}.po-mv .g .b{background:var(--ink)}.po-mv em{font-style:normal;color:var(--mute);font-size:14px}.po-mv .d{text-align:right;font-weight:750}
 .po-st{list-style:none;margin:0;padding:0}.po-st li{display:grid;grid-template-columns:76px minmax(0,1fr);gap:10px;font-size:15px;line-height:1.55;padding:5px 0;margin:0;border-top:1px solid var(--hair)}
@@ -224,7 +226,7 @@
 #v-desk .dk-lead .l1t{margin:2px 0;font-size:14px;line-height:1.5}
 /* ---------- 창을 닫는 단추를 한 모양으로(뮤즈 지적 7) ---------- */
 #bf-chart .x,.dk-pop .x,.w1-x,.po-x{min-height:44px;padding:0 20px;border:0;border-radius:22px;background:var(--ink);color:#fff;font-weight:700;font-size:15px;line-height:44px;flex:none}
-#bf-chart .x{right:14px;top:12px}
+#bf-chart .x{right:14px;top:12px}#bf-chart .bx{max-height:100%;box-sizing:border-box;overflow-y:auto;overscroll-behavior:contain}
 .dk-pop .bx>.x+*{padding-right:96px}#bf-chart .bx{padding-top:16px}#bf-chart .bx>.x+*{min-height:44px;display:flex;flex-wrap:wrap;align-items:center;column-gap:8px;margin-top:0;padding-right:92px}
 /* 낱말 풀이 단추로 줄이 시작하면 글자 맞춤이 넣은 줄바꿈이 단추 안에 들어가 빈 줄이 생기던 것 — 줄은 저절로 바뀐다 */
 .term>br.tf-br:first-child{display:none}
@@ -259,3 +261,5 @@
 @media (min-width:1100px){.ae-t2:not(.all)>section>ul{flex:1 1 0;min-height:0;display:grid;grid-auto-rows:minmax(0,1fr)}.ae-t2:not(.all)>section>ul .ae-row2{height:100%}.ae-t2:not(.all)>section{padding-bottom:8px!important}.ae-t2 .r .nt-n{flex:1 1 auto;display:grid;grid-auto-rows:minmax(0,1fr)}.ae-t2 .r .nt-n li{height:auto}}
 @media (min-width:761px) and (max-width:1099px){.ae-t2:not(.all)>section>ul{flex:1 1 auto;display:grid;grid-auto-rows:minmax(70px,1fr)}.ae-t2:not(.all)>section>ul .ae-row2{height:100%}}
 .ae-row2 em:not(.on){padding-left:0;padding-right:0}
+
+.w1-nhl b.num,.w1-nhl b.num *{white-space:nowrap}

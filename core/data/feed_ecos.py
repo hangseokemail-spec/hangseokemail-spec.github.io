@@ -115,6 +115,10 @@ def main():
             fails += 1
             status['series'][sid] = {'ok': False, 'why': scrub(e)}
             continue
+        if not rows:   # 12/25: 0건이면 지난 파일을 빈 줄과 새 시각으로 덮지 않음
+            fails += 1
+            status['series'][sid] = {'ok': False, 'why': '0건 — 지난 파일 그대로'}
+            continue
         path = os.path.join(a.out, f'ecos_{sid}.json')
         doc = {'id': f'ecos:{sid}', 'name': name, 'src': 'ecos', 'stat': stat, 'item': item, 'cycle': cyc, 'unit': unit,
                'updated': status['at'], 'rows': [[fmt_time(t, cyc), v] for t, v in rows]}
@@ -129,6 +133,10 @@ def main():
         status['key100'] = {'ok': False, 'why': f"{(j['RESULT'] or {}).get('CODE')} {scrub((j['RESULT'] or {}).get('MESSAGE'))}"}
     else:
         rows = (j.get('KeyStatisticList') or {}).get('row') or []
+    if 'RESULT' not in j and not rows:
+        fails += 1
+        status['key100'] = {'ok': False, 'why': '0건 — 지난 파일 그대로'}
+    elif 'RESULT' not in j:
         key100 = {'about': '한국은행 100대 통계지표 최신 값(ECOS KeyStatisticList) — 하루 한 장, 그림자', 'at': status['at'],
                   'rows': [[r.get('CLASS_NAME'), r.get('KEYSTAT_NAME'), r.get('DATA_VALUE'), r.get('CYCLE'), r.get('UNIT_NAME')]
                            for r in rows]}

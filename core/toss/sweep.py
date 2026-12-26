@@ -11,7 +11,7 @@ stream.py 데몬 안의 스레드 하나로 돈다(서비스를 새로 설치하
   토스는 쉬는 간격을 늘려 가며 계속 두드리고, 돌아오면 바로 토스로 간다. 미국은 야후가 예비(picker_api).
 - 호출 한도(초당 15회)는 다른 수집기와 함께 쓰므로 초당 4회를 넘기지 않고, 429면 쉬었다 간다.
 """
-import datetime as dt, http.client, json, os, ssl, threading, time, urllib.parse
+import datetime as dt, http.client, json, os, ssl, threading, time, urllib.parse, urllib.request
 from zoneinfo import ZoneInfo
 
 KST, NY = ZoneInfo('Asia/Seoul'), ZoneInfo('America/New_York')
@@ -94,6 +94,57 @@ def kis_rows(rows, back, now):
         if s and p > 0 and v > 0:
             out[s] = [p, int(now)]
     return out
+
+
+class Lag(threading.Thread):
+    """화면이 받는 값이 몇 초 전 체결인지 장중 5분마다 스스로 잰다(live/lag.jsonl, 최근 200줄).
+    서버 실행기 줄이 밀려도 빠지지 않게 데몬 안에서 잰다(12/25 미국 장 재기가 줄에서 밀려 빠짐). 큰 종목만 묻는다."""
+    BIG = {'us': ['NVDA', 'AAPL', 'MSFT', 'AMZN', 'TSLA', 'SPY', 'QQQ', 'BRK-B', 'LLY', 'KO'],
+           'kr': ['005930.KS', '000660.KS', '069500.KS', '005380.KS', '035420.KS']}
+    EVERY, KEEP = 300, 200
+
+    def __init__(self, hub, live_dir):
+        super().__init__(daemon=True, name='lag')
+        self.hub, self.out = hub, os.path.join(live_dir, 'lag.jsonl')
+
+    @staticmethod
+    def ask(syms):
+        with urllib.request.urlopen('http://127.0.0.1:8795/quote?t=' + ','.join(syms), timeout=10) as r:
+            return json.load(r)['q']
+
+    def once(self, mk):
+        """첫 답(아무도 안 보다 연 때)과 10초 뒤 답(보고 있을 때)의 가운데·가장 늦은 초."""
+        row = {'at': dt.datetime.now(KST).isoformat(timespec='seconds'), 'mk': mk}
+        for k in ('first', 'watching'):
+            if k == 'watching':
+                time.sleep(10)
+            q = self.ask(self.BIG[mk])
+            a = sorted(round(time.time() - v[2], 1) for v in q.values() if v and v[2])
+            row[k] = {'n': len(a), 'mid': a[len(a) // 2], 'max': a[-1]} if a else {'n': 0}
+        return row
+
+    def run(self):
+        while True:
+            try:
+                now, cal = time.time(), jload(os.path.join(self.hub, 'core', 'calendar.json'), {})
+                for mk in ('us', 'kr'):
+                    ses = session(cal, mk, now)
+                    if ses and ses[0] + 120 <= now <= ses[1] - 30:
+                        try:
+                            row = self.once(mk)
+                        except Exception as e:  # noqa
+                            row = {'at': dt.datetime.now(KST).isoformat(timespec='seconds'), 'mk': mk, 'err': f'{type(e).__name__} {e}'[:120]}
+                        try:
+                            with open(self.out, encoding='utf-8') as f:
+                                old = f.read().splitlines()[1 - self.KEEP:]
+                        except OSError:
+                            old = []
+                        with open(self.out + '.tmp', 'w', encoding='utf-8') as f:
+                            f.write('\n'.join(old + [json.dumps(row, ensure_ascii=False)]) + '\n')
+                        os.replace(self.out + '.tmp', self.out)
+            except Exception:  # noqa — 재기가 안 돼도 시세는 그대로
+                pass
+            time.sleep(self.EVERY)
 
 
 class Limited(Exception):

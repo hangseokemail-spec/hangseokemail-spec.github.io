@@ -1,6 +1,6 @@
 /* 추세의 자리. 판정과 글은 engine.py(stage.py)가 정하고, 여기서는 그리기만 한다. */
-const makeTrend = ({$, usd, sgn, day, esc, pages, line, by, ACT, row, tint, frame, pager, grid}) => {
-  const won = t => /\.K[SQ]$/.test(t), wide = () => matchMedia('(min-width:1000px)').matches;
+const makeTrend = ({$, usd, sgn, day, esc, pages, line, by, ACT, row, tint, dots100, frame, pager, grid}) => {
+  const won = t => /\.K[SQ]$/.test(t), wide = () => matchMedia('(min-width:1000px),(min-width:700px) and (min-height:900px)').matches;
   /* 추세의 여섯 자리: 오르고, 쉬고, 끝나는 길 위의 점. 아래에 그 자리에서 가진 사람(처음 둘은 없는 사람)이 할 일 */
   const STEP = [['seed', '오르기 전', 'HOLD', 'slow', 8.33, 78], ['turn', '막 오르기 시작', 'BUY', 'go', 25, 56], ['load', '계속 오르는 중', 'HOLD', 'slow', 41.67, 24], ['trim', '고점에서 내려옴', '위험 시작', 'some', 58.33, 24], ['hold', '내려와 쉬는 중', 'HOLD', 'slow', 75, 44], ['end', '추세 끝남', '위험', 'stop', 91.67, 84]];
   const TONE = Object.fromEntries(STEP.map(x => [x[0], x[3]])), NAME = Object.fromEntries(STEP);
@@ -10,15 +10,20 @@ const makeTrend = ({$, usd, sgn, day, esc, pages, line, by, ACT, row, tint, fram
   const life = g => g.stage === 'end' ? `파는 가격 아래로 내려온 지 ${g.days}거래일째입니다.` : g.stage === 'seed' ? '파는 가격은 회복했지만 네 조건을 아직 다 채우지 못했습니다.' : `${g.more ? '추세가 ' + g.days + '거래일 넘게' : day(g.since) + '에 시작해 ' + g.days + '거래일째'} 이어지고 있습니다. 그동안 ${sgn(g.gain * 100)} 움직였습니다.`;
   const PART = x => x === 1 ? '전부' : x === .5 ? '절반' : '3분의 2';
   const card = (h, big, body, note) => `<section class="tc"><h3>${h}</h3><p class="tb">${big}</p>${body}<p class="sub">${note}</p></section>`;
-  const odds = g => { const p = Math.round(g.p * 100); return g.p == null ? '' : card('다시 오를까, 끝날까', `100번 중 ${p}번<small>다시 올랐음</small>`, `<div class="split" role="img" aria-label="100번 중 ${p}번은 새 고점, ${100 - p}번은 파는 가격에 먼저 닿음"><u class="rise" style="width:${p}%"></u><u class="fall" style="width:${100 - p}%"></u></div><p class="ends"><span>전 고점을 먼저 넘음 ${p}번</span><span>파는 가격에 먼저 도달 ${100 - p}번</span></p>`, `과거에 시장이 지금처럼 ${g.market.on ? '상승' : '하락'} 추세이던 때의 조정만 집계했습니다.`) };
-  const path = g => g.gain == null || g.p != null ? '' : card('이 추세의 지금까지 흐름', `${sgn(g.gain * 100)}<small>${g.more ? g.days + '거래일이 넘음' : g.days + '거래일째'}</small>`, '', g.more ? '저장된 차트보다 앞서 시작한 추세입니다.' : `${day(g.since)}에 시작했습니다.`);
-  const size = g => { const full = Math.min(8, .5 * (1 + g.room) / g.room), x = g.share[1]; return !g.room || g.stage === 'seed' || g.stage === 'end' ? '' : card('지금 산다면 얼마나', x ? `계좌의 ${(full * x).toFixed(1)}%` : '지금은 사지 않음', `<div class="fillbar" role="img" aria-label="계획한 금액 가운데 ${Math.round(x * 100)}%"><u style="width:${x * 100}%"></u></div><p class="ends"><span>오늘 ${x ? PART(x) : '없음'}</span><span>다 사면 계좌의 ${full.toFixed(1)}%</span></p>`, full === 8 ? '한 종목은 계좌의 8%까지만 삽니다.' : '파는 가격에서 팔 때 계좌의 0.5%를 잃는 규모입니다.') };
-  const mini = (g, S) => { const k = g.market; if (!S) return market(k); const c = S.c.slice(-130), flip = k.flip / k.close * c[c.length - 1], lo = Math.min(flip, ...c), hi = Math.max(flip, ...c), X = i => (i / (c.length - 1) * 252).toFixed(1), Y = v => (6 + (hi - v) / (hi - lo) * 58).toFixed(1), far = Math.abs((k.flip / k.close - 1) * 100).toFixed(1);
-    return card('지금 시장, S&amp;P 500', `<i class="dot ${k.on ? 'rise' : 'fall'}"></i>${k.on ? '상승' : '하락'} 추세<small>${k.days}거래일째</small>`, `<svg class="mini" viewBox="0 0 260 70" role="img" aria-label="S&amp;P 500 여섯 달과 추세가 바뀌는 값"><path d="M0 ${Y(flip)}H260" class="l ${k.on ? 'fall' : 'rise'}"/><path class="p" d="M${c.map((v, i) => X(i) + ' ' + Y(v)).join('L')}"/><circle cx="252" cy="${Y(c[c.length - 1])}" r="5" class="e ${k.on ? 'rise' : 'fall'}"/></svg>`, k.on ? `${far}% 내려 마감하면 하락 추세로 보고 절반으로 줄입니다.` : `${far}% 올라 마감하면 상승 추세로 봅니다. 그때까지는 절반만 삽니다.`) };
-  const need = (g, C) => g.stage !== 'end' && g.stage !== 'seed' ? '' : card('추세가 시작되는 조건', `${C.filter(x => x[0]).length}<small>개 충족, 모두 ${C.length}개</small>`, `<ul class="four">${C.map(([ok, a]) => `<li class="${ok ? 'go' : 'none'}"><i></i>${a}</li>`).join('')}</ul>`, g.stage === 'end' ? `파는 가격 아래로 내려온 지 ${g.days}거래일째입니다.` : '네 조건을 모두 채우면 "BUY"로 바뀌고 추세가 시작됩니다.');
-  const cards = (g, S, C) => need(g, C) + (odds(g) || path(g)) + size(g) + mini(g, S);
-  const list = (o, wide, S, C) => { const g = o.detail.trend, a = `${curve(g.stage)}<p class="tsay">${esc(life(g))}</p>`, b = cards(g, S, C);
-    return wide ? [['추세', `${a}<div class="tc3">${b}</div>`]] : [['추세', a], ['확률과 비중', `<div class="tcs">${b}</div>`]] };
+  const odds = g => { const p = Math.round(g.p * 100); return g.p == null ? '' : card('다시 오를까, 끝날까', `100번 중 ${p}번<small>다시 올랐음</small>`, `${dots100(g.p, 'rise two2c', wide() ? 10 : 20, 0, `100번 중 ${p}번은 새 고점, ${100 - p}번은 파는 가격에 먼저 닿음`)}<p class="ends"><span>전 고점을 먼저 넘음 ${p}번</span><span>파는 가격에 먼저 도달 ${100 - p}번</span></p>`, `과거에 시장이 지금처럼 ${g.market.on ? '상승' : '하락'} 추세이던 때의 조정만 집계했습니다.`) };
+  /* 종가 선 하나와 점선 하나. 점선이 무엇인지는 아래 글에 적는다(선 위에 글을 얹지 않는다) */
+  const plot = (c, at, on, say) => { const cut = at * c[c.length - 1], lo = Math.min(cut, ...c), hi = Math.max(cut, ...c), Y = v => (6 + (hi - v) / (hi - lo || 1) * 88).toFixed(1), X = i => (i / (c.length - 1) * 98).toFixed(2);
+    return `<div class="mn" role="img" aria-label="${say}"><svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path d="M0 ${Y(cut)}H100" class="l ${on ? 'fall' : 'rise'}"/><path class="p" d="M${c.map((v, i) => X(i) + ' ' + Y(v)).join('L')}"/></svg><i class="${on ? 'rise' : 'fall'}" style="top:${Y(c[c.length - 1])}%"></i></div>` };
+  const own = (g, o) => { const n = o.detail.numbers, c = o.chart?.c; if (g.stage !== 'end' && g.stage !== 'seed' || !c?.length) return ''; const d = (n.close / n.sell - 1) * 100;
+    return card('주가와 파는 가격', `${sgn(d)}<small>파는 가격보다</small>`, plot(c.slice(-130), n.sell / n.close, d >= 0, '여섯 달 주가와 파는 가격'), `여섯 달 주가입니다. 점선은 오늘의 파는 가격 ${usd(n.sell, o.subject.ticker)}입니다.`) };
+  const path = (g, o) => g.gain == null || g.p != null ? '' : card('이 추세의 지금까지 흐름', `${sgn(g.gain * 100)}<small>${g.more ? g.days + '거래일이 넘음' : g.days + '거래일째'}</small>`, o.chart?.c?.length ? plot(o.chart.c.slice(-Math.max(g.days + 1, 20)), o.detail.numbers.sell / o.detail.numbers.close, true, '추세가 시작된 뒤의 주가와 파는 가격') : '', `${g.more ? '저장된 차트보다 앞서 시작한 추세입니다.' : `${day(g.since)}에 시작했습니다.`} 점선은 오늘의 파는 가격 ${usd(o.detail.numbers.sell, o.subject.ticker)}입니다.`);
+  const size = g => { const full = Math.min(8, .5 * (1 + g.room) / g.room), x = g.share[1]; return !g.room || g.stage === 'seed' || g.stage === 'end' ? '' : card('지금 산다면 얼마나', x ? `계좌의 ${(full * x).toFixed(1)}%` : '지금은 사지 않음', `${dots100(full * x / 100, 'k2', wide() ? 10 : 20, Math.round(full), `계좌의 ${(full * x).toFixed(1)}%`)}<p class="ends"><span>오늘 ${x ? PART(x) : '없음'}</span><span>다 사면 계좌의 ${full.toFixed(1)}%</span></p>`, `점 하나가 계좌의 1%입니다. ${full === 8 ? '한 종목은 계좌의 8%까지만 삽니다.' : '파는 가격에서 팔 때 계좌의 0.5%를 잃는 규모입니다.'}`) };
+  const mini = (g, S) => { const k = g.market; if (!S) return market(k); const far = Math.abs((k.flip / k.close - 1) * 100).toFixed(1);
+    return card('지금 시장, S&amp;P 500', `<i class="dot ${k.on ? 'rise' : 'fall'}"></i>${k.on ? '상승' : '하락'} 추세<small>${k.days}거래일째</small>`, plot(S.c.slice(-130), k.flip / k.close, k.on, 'S&amp;P 500 여섯 달과 추세가 바뀌는 값'), k.on ? `${far}% 내려 마감하면 하락 추세로 보고 절반으로 줄입니다.` : `${far}% 올라 마감하면 상승 추세로 봅니다. 그때까지는 절반만 삽니다.`) };
+  const need = (g, C) => g.stage !== 'end' && g.stage !== 'seed' ? '' : card('추세가 시작되는 조건', `${C.filter(x => x[0]).length}<small>개 충족, 모두 ${C.length}개</small>`, `<ul class="four">${C.map(([ok, a, v]) => `<li class="${ok ? 'go' : 'none'}"><i></i><span>${a}</span><em>${v}</em></li>`).join('')}</ul>`, g.stage === 'end' ? `파는 가격 아래로 내려온 지 ${g.days}거래일째입니다.` : '네 조건을 모두 채우면 "BUY"로 바뀌고 추세가 시작됩니다.');
+  const cards = (g, S, C, o) => need(g, C) + own(g, o) + (odds(g) || path(g, o)) + size(g) + mini(g, S);
+  const list = (o, wide, S, C) => { const g = o.detail.trend, a = `${curve(g.stage)}<p class="tsay">${esc(life(g))}</p>`, b = cards(g, S, C, o);
+    return [['추세', `${a}<div class="${wide ? 'tc3' : 'tcs'}">${b}</div>`]] };
   /* 첫 화면: 막 시작한 추세와 곧 바뀔 종목 */
   const fresh = z => +( z.state === 'buy' && (z.stage === 'turn' || (z.stage === 'load' && z.back)));
   const WHAT = {seed: '파는 가격은 회복했지만 매수 조건을 아직 다 채우지 못했습니다. 사는 가격에 가까운 순서입니다.', turn: '추세가 시작된 지 20일이 안 됐습니다. 추세 점수(100점 만점)순입니다.', load: '보유 중이면 그대로 유지합니다. 추세 점수가 높은 순서입니다.', trim: '이익이면 일부만 팔아 위험을 줄입니다. 추세는 유지되고 있어 신규 매수는 가능합니다.', hold: '내려와 쉬지만 추세는 유지되고 있습니다. 갖고 있으면 팔지 않습니다.', end: '파는 가격 아래입니다. 갖고 있으면 모두 팔고, 없으면 사지 않습니다.'};
@@ -55,19 +60,22 @@ const makeTrend = ({$, usd, sgn, day, esc, pages, line, by, ACT, row, tint, fram
 const trendProof = (R, {sgn, frame}, wide) => {
   if (!R) return [];
   const p0 = v => Math.round(Math.abs(v) * 100) + '%', T = R.team, less = x => (Math.abs(x.cagr[1] - x.cagr[0]) * 100).toFixed(1), far = v => (Math.abs(v[0]) * 100).toFixed(1);
-  const row = (ok, a, b) => `<li class="${ok}"><i>${{go: '✓', slow: '△', stop: '✕'}[ok]}</i><b>${a}</b><span>${b}</span></li>`;
+  const row = (ok, a, b, f) => `<li class="${ok}"><i>${{go: '✓', slow: '△', stop: '✕'}[ok]}</i><b>${a}</b><span>${b}</span><div class="fg">${f}</div></li>`;
+  /* 규칙마다 숫자 그림 하나 */
+  const pair = (d, l) => [['그대로', d[0], 'k0'], [l, d[1], 'k2']].map(([n, v, c]) => `<p class="${c}"><span>${n}</span><q><s></s><u style="width:${Math.abs(v) / .6 * 100}%"></u></q><em>${p0(v)}</em></p>`).join(''), seg = (k, n, l, w = '곳') => `<p><span>${l}</span><q class="sg">${Array.from({length: n}, (_, i) => `<s class="${i < k ? 'y' : ''}"></s>`).join('')}</q><em>${n}${w} 중 ${k}${w}</em></p>`;
+  const span = (v, l) => { const X = x => 50 + x / .07 * 50; return `<p><span>${l}</span><q class="iv2"><s></s><u style="left:${X(v[1])}%;width:${X(v[2]) - X(v[1])}%"></u><b style="left:50%"></b><i style="left:${X(v[0])}%"></i></q><em>${sgn(v[0] * 100)}p</em></p>` };
   const list = `<ul class="vd vd2">${[
-    ['go', '시장이 하락 추세면 절반으로 줄이기', `최대 하락 폭이 ${p0(R.switch.dd[0])}에서 ${p0(R.switch.dd[1])}로 줄었습니다. 대신 연 수익률은 ${less(R.switch)}%&NoBreak;포인트 낮아졌습니다.`],
-    ['go', '조정이 시작되면 3분의 1 팔기', `최대 하락 폭이 ${p0(R.trim.dd[0])}에서 ${p0(R.trim.dd[1])}로 줄었습니다. 대신 연 수익률은 ${less(R.trim)}%&NoBreak;포인트 낮아졌습니다.`],
-    ['go', '200일선 아래 3%까지 버티기', `50일선에서 파는 것보다 8개 시장 중 ${R.line.wins}곳에서 더 벌었습니다.`],
-    ['go', '조정이 새 고점으로 끝날 확률', '화면에 적힌 확률은 실제 비율과 대체로 5%&NoBreak;포인트 안에서 맞았습니다.'],
-    ['slow', '매수 투표에서 뽑힌 종목', `비슷하게 움직이는 다른 종목보다 매년 ${far(T.all)}%&NoBreak;포인트 더 벌었습니다. 최근 5년은 ${far(T.last5)}%&NoBreak;포인트로, 우연일 수 있습니다.`],
-    ['stop', '매수 방법 하나로만 고른 종목', '다른 종목보다 더 번다고 볼 근거가 없었습니다.'],
-    ['stop', '변곡점을 남보다 먼저 알기', `가장 빠른 신호도 바닥에서 ${Math.round(R.early.late)}거래일 뒤에 나왔습니다. 그때는 이미 상승 폭의 ${p0(R.early.gone)}가 지나간 뒤였습니다.`]].map(x => row(...x)).join('')}</ul>`;
+    ['go', '시장이 하락 추세면 절반으로 줄이기', `최대 하락 폭이 ${p0(R.switch.dd[0])}에서 ${p0(R.switch.dd[1])}로 줄었습니다. 대신 연 수익률은 ${less(R.switch)}%&NoBreak;포인트 낮아졌습니다.`, pair(R.switch.dd, '절반으로')],
+    ['go', '조정이 시작되면 3분의 1 팔기', `최대 하락 폭이 ${p0(R.trim.dd[0])}에서 ${p0(R.trim.dd[1])}로 줄었습니다. 대신 연 수익률은 ${less(R.trim)}%&NoBreak;포인트 낮아졌습니다.`, pair(R.trim.dd, '3분의 1 팔기')],
+    ['go', '200일선 아래 3%까지 버티기', `50일선에서 파는 것보다 8개 시장 중 ${R.line.wins}곳에서 더 벌었습니다.`, seg(R.line.wins, 8, '더 번 시장')],
+    ['go', '조정이 새 고점으로 끝날 확률', '화면에 적힌 확률은 실제 비율과 대체로 5%&NoBreak;포인트 안에서 맞았습니다.', seg(R.table.within, R.table.cells, '맞은 구간', '칸')],
+    ['slow', '매수 투표에서 뽑힌 종목', `비슷하게 움직이는 다른 종목보다 매년 ${far(T.all)}%&NoBreak;포인트 더 벌었습니다. 최근 5년은 ${far(T.last5)}%&NoBreak;포인트로, 우연일 수 있습니다.`, span(T.all, '전체 기간') + span(T.last5, '최근 5년')],
+    ['stop', '매수 방법 하나로만 고른 종목', '다른 종목보다 더 번다고 볼 근거가 없었습니다. 띠가 가운데 선에 걸치면 우연일 수 있습니다.', span(R.one.all, '전체 기간') + span(R.one.last5, '최근 5년')],
+    ['stop', '변곡점을 남보다 먼저 알기', `가장 빠른 신호도 바닥에서 ${Math.round(R.early.late)}거래일 뒤에 나왔습니다. 그때는 이미 상승 폭의 ${p0(R.early.gone)}가 지나간 뒤였습니다.`, `<p class="k1"><span>이미 오른 몫</span><q><s></s><u style="width:${R.early.gone * 100}%"></u></q><em>${p0(R.early.gone)}</em></p>`]].map(x => row(...x)).join('')}</ul>`;
   const N = {JP: '일본', HK: '홍콩', TW: '대만', IN: '인도', UK: '영국', EU: '유럽', AU: '호주', CA: '캐나다'}, bars = (w, h) => { const mx = Math.max(...Object.values(R.markets).flatMap(x => Object.values(x[w]).map(v => v[0]))), u = (v, c, l) => `<u class="${c}" style="width:${Math.max(0, v / mx * 100)}%" title="${l}"></u><em>${sgn(v * 100)}</em>`;
     return `<div><h2>${h}</h2><ul class="tri">${Object.entries(R.markets).map(([k, x]) => `<li><b>${N[k]}</b><div>${u(x[w].team[0], 'a', '매수 투표')}${u(x[w].any[0], 'b', '아무 종목')}${u(x[w].index[0], 'c', '지수')}</div></li>`).join('')}</ul></div>` };
   const lg = `<p class="lg"><span><i class="a"></i>매수 투표에서 뽑힌 종목</span><span><i class="b"></i>같은 날 아무 종목</span><span><i class="c"></i>지수</span></p>`, note = `<p class="sub gap">연간 수익률입니다. 사라진 회사가 빠져 있어 종목 수익률이 지수보다 높게 나옵니다. 지수 말고 '아무 종목'과 비교하세요.</p>`;
   const h1 = '<h2>추세 규칙을 따르면 얻는 것과 잃는 것</h2>', strip = s => s.replace(/<\/?p[^>]*>/g, '');
-  return wide ? [['추세 규칙', frame('추세 규칙을 따르면 얻는 것과 잃는 것', '과거 기록으로 시험한 결과입니다. ✓는 도움이 됐고, △는 우연일 수 있고, ✕는 근거가 없었습니다.', '', list)], ['매수 투표', frame('매수 투표에서 뽑힌 종목의 연간 수익률', strip(note).replace('연간 수익률입니다. ', ''), lg, bars('all', '전체 기간') + bars('last5', '최근 5년'), 'c2')]]
+  return wide ? [['추세 규칙', frame('추세 규칙을 따르면 얻는 것과 잃는 것', '과거 기록으로 시험한 결과입니다.', `<p class="lg">${[['✓ 도움이 됨', 'go'], ['△ 우연일 수 있음', 'slow'], ['✕ 근거 없음', 'stop']].map(([l, k]) => `<span>${l} <b>${list.split(`<li class="${k}">`).length - 1}</b></span>`).join('')}</p>`, list)], ['매수 투표', frame('매수 투표에서 뽑힌 종목의 연간 수익률', strip(note).replace('연간 수익률입니다. ', ''), lg, bars('all', '전체 기간') + bars('last5', '최근 5년'), 'c2')]]
     : [['추세 규칙', h1 + list], ['매수 투표', lg + bars('all', '전체 기간')], ['최근 5년', lg + bars('last5', '최근 5년')]];
 };

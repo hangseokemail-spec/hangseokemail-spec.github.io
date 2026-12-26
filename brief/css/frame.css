@@ -45,3 +45,7 @@
 }
 @media (max-width:1099px){#v-chart .cp-chart{height:620px;flex:none}.cp-fold summary span{display:none}}
 @media (min-width:1100px) and (max-height:960px){#v-chart:has(.cp-fold[open]) .ch-band{display:none}}
+/* Chart 탭: 안내 두 줄을 찾기 칸 옆에 놓고 아래 띠를 줄여 차트를 길게(12/25 석스님) */
+.ch-say{min-width:0;flex:1 1 0}.ch-say p{margin:0}#v-chart .ch-say .ch-mean{font-size:13px;line-height:1.4}
+@media (min-width:1100px){#v-chart .ch-bar{height:auto;min-height:44px;margin:6px 0 6px!important}#v-chart .ch-say .ch-date{line-height:1.4}#v-chart .ch-band{margin-top:6px}#v-chart .ch-band .ch-mv{height:122px}#v-chart .ch-ins li{padding:1px 0}#v-chart .ch-band h2.sec{margin:5px 0 2px}#v-chart .cp{padding-top:7px}}
+@media (max-width:760px){.ch-say{flex:1 1 100%}}
