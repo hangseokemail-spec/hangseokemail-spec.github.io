@@ -1,0 +1,7 @@
+{
+ "job": "regime-daily",
+ "why": "cron",
+ "slot": "18:25",
+ "changed": [],
+ "at": "2026-12-26T18:25:12+09:00"
+}
