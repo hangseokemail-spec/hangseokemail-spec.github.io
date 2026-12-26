@@ -1,0 +1,1745 @@
+{
+ "id": "20261226-2055-gpt-석코노미-숫자연결표",
+ "to": "gpt",
+ "title": "석코노미 12/26 호 숫자 192칸 연결표",
+ "model": "codex:gpt-6.3-astra",
+ "route": null,
+ "note": null,
+ "started": "2026-12-26T20:49:58+09:00",
+ "finished": "2026-12-26T20:53:39+09:00",
+ "where": "home-desktop-knu9eat",
+ "grounding": null,
+ "queries": null,
+ "result": {
+  "rows": [
+   {
+    "k": "nx_n1",
+    "fn": "ret(SMH,2026-12-21,2026-12-22)",
+    "fn2": null,
+    "abs": true,
+    "dig": 1,
+    "show": "#%",
+    "why": null
+   },
+   {
+    "k": "nx_n2",
+    "fn": null,
+    "fn2": null,
+    "abs": false,
+    "dig": 0,
+    "show": "배럴당 #~##달러나 그보다 높은 값",
+    "why": "WTI 가격 전망을 발표한 기관과 원자료가 명시되지 않았다."
+   },
+   {
+    "k": "nx_n3",
+    "fn": null,
+    "fn2": null,
+    "abs": false,
+    "dig": 0,
+    "show": "#%",
+    "why": "잉여현금 수익률 전망을 발표한 기관과 산출 기준이 명시되지 않았다."
+   },
+   {
+    "k": "nx_n4",
+    "fn": null,
+    "fn2": null,
+    "abs": false,
+    "dig": 0,
+    "show": "#주",
+    "why": "하드디스크 납품 기간을 발표한 회사나 조사 기관이 명시되지 않았다."
+   },
+   {
+    "k": "nx_n5",
+    "fn": "est_prev(SMCI,30d)",
+    "fn2": null,
+    "abs": false,
+    "dig": 1,
+    "show": "+#%",
+    "why": null
+   },
+   {
+    "k": "nx_n6",
+    "fn": "down(탐사·생산)",
+    "fn2": "size(탐사·생산)",
+    "abs": false,
+    "dig": 0,
+    "show": "##곳 중 #곳",
+    "why": null
+   },
+   {
+    "k": "nx_n7",
+    "fn": "scored()",
+    "fn2": null,
+    "abs": false,
+    "dig": 0,
+    "show": "#곳",
+    "why": null
+   },
+   {
+    "k": "nx_n8",
+    "fn": "scan_prev(주택 건설,ex4_med)",
+    "fn2": null,
+    "abs": false,
+    "dig": 1,
+    "show": "#%p",
+    "why": null
+   },
+   {
+    "k": "nx_n9",
+    "fn": "est(MRNA,30d)",
+    "fn2": null,
+    "abs": false,
+    "dig": 1,
+    "show": "적자 #% 축소",
+    "why": null
+   },
+   {
+    "k": "nx_n10",
+    "fn": "scan(통신장비,ex4_med)",
+    "fn2": null,
+    "abs": false,
+    "dig": 1,
+    "show": "+#%p",
+    "why": null
+   },
+   {
+    "k": "nx_n11",
+    "fn": "scan(컴퓨터·저장장치,ex4_med)",
+    "fn2": null,
+    "abs": false,
+    "dig": 1,
+    "show": "+#%p",
+    "why": null
+   },
+   {
+    "k": "nx_n12",
+    "fn": "scan(바이오,ex4_med)",
+    "fn2": null,
+    "abs": false,
+    "dig": 1,
+    "show": "#%p",
+    "why": null
+   },
+   {
+    "k": "nx_n13",
+    "fn": "scan(통신장비,ex4_wo_top)",
+    "fn2": null,
+    "abs": false,
+    "dig": 1,
+    "show": "+#%p",
+    "why": null
+   },
+   {
+    "k": "nx_n14",
+    "fn": "scan(컴퓨터·저장장치,ex4_wo_top)",
+    "fn2": null,
+    "abs": false,
+    "dig": 1,
+    "show": "+#%p",
+    "why": null
+   },
+   {
+    "k": "nx_n15",
+    "fn": "scan(바이오,ex4_wo_top)",
+    "fn2": null,
+    "abs": false,
+    "dig": 1,
+    "show": "#%p",
+    "why": null
+   },
+   {
+    "k": "nx_n16",
+    "fn": "med_rel(통신장비,2026-12-18,2026-12-24)",
+    "fn2": null,
+    "abs": false,
+    "dig": 1,
+    "show": "#%p",
+    "why": null
+   },
+   {
+    "k": "nx_n17",
+    "fn": "med_rel(컴퓨터·저장장치,2026-12-18,2026-12-24)",
+    "fn2": null,
+    "abs": false,
+    "dig": 1,
+    "show": "+#%p",
+    "why": null
+   },
+   {
+    "k": "nx_n18",
+    "fn": "med_rel(바이오,2026-12-18,2026-12-24)",
+    "fn2": null,
+    "abs": false,
+    "dig": 1,
+    "show": "+#%p",
+    "why": null
+   },
+   {
+    "k": "nx_n19",
+    "fn": "beat(통신장비,2026-12-18,2026-12-24)",
+    "fn2": "size(통신장비)",
+    "abs": false,
+    "dig": 0,
+    "show": "##곳 중 #곳",
+    "why": null
+   },
+   {
+    "k": "nx_n20",
+    "fn": "beat(컴퓨터·저장장치,2026-12-18,2026-12-24)",
+    "fn2": "size(컴퓨터·저장장치)",
+    "abs": false,
+    "dig": 0,
+    "show": "##곳 중 #곳",
+    "why": null
+   },
+   {
+    "k": "nx_n21",
+    "fn": "beat(바이오,2026-12-18,2026-12-24)",
+    "fn2": "size(바이오)",
+    "abs": false,
+    "dig": 0,
+    "show": "##곳 중 #곳",
+    "why": null
+   },
+   {
+    "k": "nx_n22",
+    "fn": "med_est(통신장비)",
+    "fn2": null,
+    "abs": false,
+    "dig": 1,
+    "show": "+#%",
+    "why": null
+   },
+   {
+    "k": "nx_n23",
+    "fn": "med_est(컴퓨터·저장장치)",
+    "fn2": null,
+    "abs": false,
+    "dig": 1,
+    "show": "+#%",
+    "why": null
+   },
+   {
+    "k": "nx_n24",
+    "fn": "med_est(바이오)",
+    "fn2": null,
+    "abs": false,
+    "dig": 1,
+    "show": "+#%",
+    "why": null
+   },
+   {
+    "k": "nx_n25",
+    "fn": "up1(통신장비)",
+    "fn2": "size(통신장비)",
+    "abs": false,
+    "dig": 0,
+    "show": "##곳 중 #곳",
+    "why": null
+   },
+   {
+    "k": "nx_n26",
+    "fn": "up1(컴퓨터·저장장치)",
+    "fn2": "size(컴퓨터·저장장치)",
+    "abs": false,
+    "dig": 0,
+    "show": "##곳 중 #곳",
+    "why": null
+   },
+   {
+    "k": "nx_n27",
+    "fn": "up1(바이오)",
+    "fn2": "size(바이오)",
+    "abs": false,
+    "dig": 0,
+    "show": "##곳 중 #곳",
+    "why": null
+   },
+   {
+    "k": "nx_n28",
+    "fn": "scan(통신장비,smh_corr)",
+    "fn2": null,
+    "abs": false,
+    "dig": 2,
+    "show": "#",
+    "why": null
+   },
+   {
+    "k": "nx_n29",
+    "fn": "scan(컴퓨터·저장장치,smh_corr)",
+    "fn2": null,
+    "abs": false,
+    "dig": 2,
+    "show": "#",
+    "why": null
+   },
+   {
+    "k": "nx_n30",
+    "fn": "scan(바이오,smh_corr)",
+    "fn2": null,
+    "abs": false,
+    "dig": 2,
+    "show": "#",
+    "why": null
+   },
+   {
+    "k": "nx_n32",
+    "fn": "ret(SPY,2026-11-25,2026-12-24)",
+    "fn2": null,
+    "abs": false,
+    "dig": 1,
+    "show": "#%",
+    "why": null
+   },
+   {
+    "k": "nx_n34",
+    "fn": "ret(SPY,2026-12-18,2026-12-24)",
+    "fn2": null,
+    "abs": false,
+    "dig": 1,
+    "show": "#%",
+    "why": null
+   },
+   {
+    "k": "nx_n36",
+    "fn": "ret(SMH,2026-12-18,2026-12-24)",
+    "fn2": null,
+    "abs": true,
+    "dig": 1,
+    "show": "#%",
+    "why": null
+   },
+   {
+    "k": "nx_n38",
+    "fn": "rel(CSCO,2026-11-25,2026-12-24)",
+    "fn2": null,
+    "abs": false,
+    "dig": 1,
+    "show": "#%p",
+    "why": null
+   },
+   {
+    "k": "nx_n39",
+    "fn": "est(CSCO,30d)",
+    "fn2": null,
+    "abs": false,
+    "dig": 1,
+    "show": "+#%",
+    "why": null
+   },
+   {
+    "k": "nx_n40",
+    "fn": "est(CSCO,30d)",
+    "fn2": null,
+    "abs": false,
+    "dig": 1,
+    "show": "#%",
+    "why": null
+   },
+   {
+    "k": "nx_n42",
+    "fn": "rel(FFIV,2026-11-25,2026-12-24)",
+    "fn2": null,
+    "abs": false,
+    "dig": 1,
+    "show": "#%p",
+    "why": null
+   },
+   {
+    "k": "nx_n43",
+    "fn": "est(FFIV,30d)",
+    "fn2": null,
+    "abs": false,
+    "dig": 1,
+    "show": "#%",
+    "why": null
+   },
+   {
+    "k": "nx_n44",
+    "fn": "est(FFIV,30d)",
+    "fn2": null,
+    "abs": true,
+    "dig": 1,
+    "show": "#%",
+    "why": null
+   },
+   {
+    "k": "nx_n45",
+    "fn": "med_rel(통신장비,2026-12-18,2026-12-24)",
+    "fn2": null,
+    "abs": true,
+    "dig": 1,
+    "show": "#%p",
+    "why": null
+   },
+   {
+    "k": "nx_n46",
+    "fn": "rel(ANET,2026-12-18,2026-12-24)",
+    "fn2": null,
+    "abs": false,
+    "dig": 1,
+    "show": "+#%p",
+    "why": null
+   },
+   {
+    "k": "nx_n47",
+    "fn": "est(ANET,30d)",
+    "fn2": null,
+    "abs": false,
+    "dig": 1,
+    "show": "+#%",
+    "why": null
+   },
+   {
+    "k": "nx_n48",
+    "fn": "rel(MSI,2026-12-18,2026-12-24)",
+    "fn2": null,
+    "abs": false,
+    "dig": 1,
+    "show": "+#%p",
+    "why": null
+   },
+   {
+    "k": "nx_n49",
+    "fn": "est(MSI,30d)",
+    "fn2": null,
+    "abs": false,
+    "dig": 1,
+    "show": "#%",
+    "why": null
+   },
+   {
+    "k": "nx_n50",
+    "fn": "rel(CSCO,2026-12-18,2026-12-24)",
+    "fn2": null,
+    "abs": false,
+    "dig": 1,
+    "show": "#%p",
+    "why": null
+   },
+   {
+    "k": "nx_n51",
+    "fn": "rel(FFIV,2026-12-18,2026-12-24)",
+    "fn2": null,
+    "abs": false,
+    "dig": 1,
+    "show": "#%p",
+    "why": null
+   },
+   {
+    "k": "nx_n52",
+    "fn": "rel(LITE,2026-12-18,2026-12-24)",
+    "fn2": null,
+    "abs": false,
+    "dig": 1,
+    "show": "#%p",
+    "why": null
+   },
+   {
+    "k": "nx_n53",
+    "fn": "est(LITE,30d)",
+    "fn2": null,
+    "abs": false,
+    "dig": 1,
+    "show": "+#%",
+    "why": null
+   },
+   {
+    "k": "nx_n54",
+    "fn": "rel(CIEN,2026-12-18,2026-12-24)",
+    "fn2": null,
+    "abs": false,
+    "dig": 1,
+    "show": "#%p",
+    "why": null
+   },
+   {
+    "k": "nx_n55",
+    "fn": "est(CIEN,30d)",
+    "fn2": null,
+    "abs": false,
+    "dig": 1,
+    "show": "+#%",
+    "why": null
+   },
+   {
+    "k": "nx_n56",
+    "fn": "ret(LITE,2026-12-11,2026-12-18)",
+    "fn2": null,
+    "abs": false,
+    "dig": 1,
+    "show": "+#%",
+    "why": null
+   },
+   {
+    "k": "nx_n57",
+    "fn": "ret(CIEN,2026-12-11,2026-12-18)",
+    "fn2": null,
+    "abs": false,
+    "dig": 1,
+    "show": "+#%",
+    "why": null
+   },
+   {
+    "k": "nx_n58",
+    "fn": "rel(ANET,2026-12-18,2026-12-24)",
+    "fn2": null,
+    "abs": false,
+    "dig": 1,
+    "show": "#%p",
+    "why": null
+   },
+   {
+    "k": "nx_n59",
+    "fn": "est(SMCI,30d)",
+    "fn2": null,
+    "abs": false,
+    "dig": 1,
+    "show": "+#%",
+    "why": null
+   },
+   {
+    "k": "nx_n60",
+    "fn": "est(SMCI,60d)",
+    "fn2": null,
+    "abs": false,
+    "dig": 1,
+    "show": "+#%",
+    "why": null
+   },
+   {
+    "k": "nx_n61",
+    "fn": "rel(SMCI,2026-12-18,2026-12-24)",
+    "fn2": null,
+    "abs": false,
+    "dig": 1,
+    "show": "+#%p",
+    "why": null
+   },
+   {
+    "k": "nx_n62",
+    "fn": "rel(HPE,2026-12-18,2026-12-24)",
+    "fn2": null,
+    "abs": false,
+    "dig": 1,
+    "show": "+#%p",
+    "why": null
+   },
+   {
+    "k": "nx_n63",
+    "fn": "est(HPE,30d)",
+    "fn2": null,
+    "abs": false,
+    "dig": 1,
+    "show": "+#%",
+    "why": null
+   },
+   {
+    "k": "nx_n64",
+    "fn": "rel(P,2026-12-18,2026-12-24)",
+    "fn2": null,
+    "abs": false,
+    "dig": 1,
+    "show": "+#%p",
+    "why": null
+   },
+   {
+    "k": "nx_n65",
+    "fn": "est(P,30d)",
+    "fn2": null,
+    "abs": false,
+    "dig": 1,
+    "show": "+#%",
+    "why": null
+   },
+   {
+    "k": "nx_n66",
+    "fn": "rel(DELL,2026-12-18,2026-12-24)",
+    "fn2": null,
+    "abs": false,
+    "dig": 1,
+    "show": "+#%p",
+    "why": null
+   },
+   {
+    "k": "nx_n67",
+    "fn": "est(DELL,30d)",
+    "fn2": null,
+    "abs": false,
+    "dig": 1,
+    "show": "+#%",
+    "why": null
+   },
+   {
+    "k": "nx_n68",
+    "fn": "rel(NTAP,2026-12-18,2026-12-24)",
+    "fn2": null,
+    "abs": false,
+    "dig": 1,
+    "show": "+#%p",
+    "why": null
+   },
+   {
+    "k": "nx_n69",
+    "fn": "est(NTAP,30d)",
+    "fn2": null,
+    "abs": false,
+    "dig": 1,
+    "show": "+#%",
+    "why": null
+   },
+   {
+    "k": "nx_n70",
+    "fn": "rel(HPQ,2026-12-18,2026-12-24)",
+    "fn2": null,
+    "abs": false,
+    "dig": 1,
+    "show": "+#%p",
+    "why": null
+   },
+   {
+    "k": "nx_n71",
+    "fn": "est(HPQ,30d)",
+    "fn2": null,
+    "abs": false,
+    "dig": 1,
+    "show": "+#%",
+    "why": null
+   },
+   {
+    "k": "nx_n72",
+    "fn": "rel(WDC,2026-12-18,2026-12-24)",
+    "fn2": null,
+    "abs": false,
+    "dig": 1,
+    "show": "#%p",
+    "why": null
+   },
+   {
+    "k": "nx_n73",
+    "fn": "est(WDC,30d)",
+    "fn2": null,
+    "abs": false,
+    "dig": 1,
+    "show": "#%",
+    "why": null
+   },
+   {
+    "k": "nx_n74",
+    "fn": "rel(STX,2026-12-18,2026-12-24)",
+    "fn2": null,
+    "abs": false,
+    "dig": 1,
+    "show": "#%p",
+    "why": null
+   },
+   {
+    "k": "nx_n75",
+    "fn": "est(STX,30d)",
+    "fn2": null,
+    "abs": false,
+    "dig": 1,
+    "show": "#%",
+    "why": null
+   },
+   {
+    "k": "nx_n76",
+    "fn": "rel(SNDK,2026-12-18,2026-12-24)",
+    "fn2": null,
+    "abs": false,
+    "dig": 1,
+    "show": "#%p",
+    "why": null
+   },
+   {
+    "k": "nx_n77",
+    "fn": "est(SNDK,30d)",
+    "fn2": null,
+    "abs": false,
+    "dig": 1,
+    "show": "#%",
+    "why": null
+   },
+   {
+    "k": "nx_n78",
+    "fn": "beat(바이오,2026-12-11,2026-12-24)",
+    "fn2": "size(바이오)",
+    "abs": false,
+    "dig": 0,
+    "show": "##곳 중 #곳",
+    "why": null
+   },
+   {
+    "k": "nx_n79",
+    "fn": "rel(AMGN,2026-11-25,2026-12-24)",
+    "fn2": null,
+    "abs": false,
+    "dig": 1,
+    "show": "#%p",
+    "why": null
+   },
+   {
+    "k": "nx_n80",
+    "fn": "rev_up(AMGN)",
+    "fn2": "rev_down(AMGN)",
+    "abs": false,
+    "dig": 0,
+    "show": "# / ##",
+    "why": null
+   },
+   {
+    "k": "nx_n81",
+    "fn": "est(AMGN,30d)",
+    "fn2": null,
+    "abs": false,
+    "dig": 1,
+    "show": "+#%",
+    "why": null
+   },
+   {
+    "k": "nx_n82",
+    "fn": "rel(ABBV,2026-11-25,2026-12-24)",
+    "fn2": null,
+    "abs": false,
+    "dig": 1,
+    "show": "#%p",
+    "why": null
+   },
+   {
+    "k": "nx_n83",
+    "fn": "rev_up(ABBV)",
+    "fn2": "rev_down(ABBV)",
+    "abs": false,
+    "dig": 0,
+    "show": "# / ##",
+    "why": null
+   },
+   {
+    "k": "nx_n84",
+    "fn": "est(ABBV,30d)",
+    "fn2": null,
+    "abs": false,
+    "dig": 1,
+    "show": "+#%",
+    "why": null
+   },
+   {
+    "k": "nx_n85",
+    "fn": "rel(GILD,2026-11-25,2026-12-24)",
+    "fn2": null,
+    "abs": false,
+    "dig": 1,
+    "show": "#%p",
+    "why": null
+   },
+   {
+    "k": "nx_n86",
+    "fn": "rev_up(GILD)",
+    "fn2": "rev_down(GILD)",
+    "abs": false,
+    "dig": 0,
+    "show": "# / ##",
+    "why": null
+   },
+   {
+    "k": "nx_n87",
+    "fn": "est(GILD,30d)",
+    "fn2": null,
+    "abs": false,
+    "dig": 1,
+    "show": "#%",
+    "why": null
+   },
+   {
+    "k": "nx_n88",
+    "fn": "rel(REGN,2026-11-25,2026-12-24)",
+    "fn2": null,
+    "abs": false,
+    "dig": 1,
+    "show": "+#%p",
+    "why": null
+   },
+   {
+    "k": "nx_n89",
+    "fn": "rev_up(REGN)",
+    "fn2": "rev_down(REGN)",
+    "abs": false,
+    "dig": 0,
+    "show": "# / ##",
+    "why": null
+   },
+   {
+    "k": "nx_n90",
+    "fn": "est(REGN,30d)",
+    "fn2": null,
+    "abs": false,
+    "dig": 1,
+    "show": "+#%",
+    "why": null
+   },
+   {
+    "k": "nx_n91",
+    "fn": "rel(BIIB,2026-11-25,2026-12-24)",
+    "fn2": null,
+    "abs": false,
+    "dig": 1,
+    "show": "+#%p",
+    "why": null
+   },
+   {
+    "k": "nx_n92",
+    "fn": "rev_up(BIIB)",
+    "fn2": "rev_down(BIIB)",
+    "abs": false,
+    "dig": 0,
+    "show": "# / ##",
+    "why": null
+   },
+   {
+    "k": "nx_n93",
+    "fn": "est(BIIB,30d)",
+    "fn2": null,
+    "abs": false,
+    "dig": 1,
+    "show": "+#%",
+    "why": null
+   },
+   {
+    "k": "nx_n94",
+    "fn": "rel(MRNA,2026-11-25,2026-12-24)",
+    "fn2": null,
+    "abs": false,
+    "dig": 1,
+    "show": "+#%p",
+    "why": null
+   },
+   {
+    "k": "nx_n95",
+    "fn": "rev_up(MRNA)",
+    "fn2": "rev_down(MRNA)",
+    "abs": false,
+    "dig": 0,
+    "show": "# / ##",
+    "why": null
+   },
+   {
+    "k": "nx_n96",
+    "fn": "rel(VRTX,2026-11-25,2026-12-24)",
+    "fn2": null,
+    "abs": false,
+    "dig": 1,
+    "show": "#%p",
+    "why": null
+   },
+   {
+    "k": "nx_n97",
+    "fn": "rev_up(VRTX)",
+    "fn2": "rev_down(VRTX)",
+    "abs": false,
+    "dig": 0,
+    "show": "# / ##",
+    "why": null
+   },
+   {
+    "k": "nx_n98",
+    "fn": "est(VRTX,30d)",
+    "fn2": null,
+    "abs": false,
+    "dig": 1,
+    "show": "#%",
+    "why": null
+   },
+   {
+    "k": "nx_n99",
+    "fn": "rel(INCY,2026-11-25,2026-12-24)",
+    "fn2": null,
+    "abs": false,
+    "dig": 1,
+    "show": "#%p",
+    "why": null
+   },
+   {
+    "k": "nx_n100",
+    "fn": "rev_up(INCY)",
+    "fn2": "rev_down(INCY)",
+    "abs": false,
+    "dig": 0,
+    "show": "# / ##",
+    "why": null
+   },
+   {
+    "k": "nx_n101",
+    "fn": "est(INCY,30d)",
+    "fn2": null,
+    "abs": false,
+    "dig": 1,
+    "show": "#%",
+    "why": null
+   },
+   {
+    "k": "nx_n102",
+    "fn": "est(GILD,30d)",
+    "fn2": null,
+    "abs": true,
+    "dig": 1,
+    "show": "#%",
+    "why": null
+   },
+   {
+    "k": "nx_n104",
+    "fn": "est(REGN,60d)",
+    "fn2": null,
+    "abs": false,
+    "dig": 1,
+    "show": "#%",
+    "why": null
+   },
+   {
+    "k": "nx_n105",
+    "fn": "est(REGN,30d)",
+    "fn2": null,
+    "abs": false,
+    "dig": 1,
+    "show": "#%",
+    "why": null
+   },
+   {
+    "k": "nx_n106",
+    "fn": "est(INCY,30d)",
+    "fn2": null,
+    "abs": true,
+    "dig": 1,
+    "show": "#%",
+    "why": null
+   },
+   {
+    "k": "nx_n107",
+    "fn": "est(CVX,7d)",
+    "fn2": null,
+    "abs": false,
+    "dig": 1,
+    "show": "#%",
+    "why": null
+   },
+   {
+    "k": "nx_n108",
+    "fn": "est(XOM,7d)",
+    "fn2": null,
+    "abs": false,
+    "dig": 1,
+    "show": "#%",
+    "why": null
+   },
+   {
+    "k": "nx_n109",
+    "fn": "est(SHEL,7d)",
+    "fn2": null,
+    "abs": false,
+    "dig": 1,
+    "show": "#%",
+    "why": null
+   },
+   {
+    "k": "nx_n110",
+    "fn": "est(TTE,7d)",
+    "fn2": null,
+    "abs": false,
+    "dig": 1,
+    "show": "+#%",
+    "why": null
+   },
+   {
+    "k": "nx_n111",
+    "fn": "est(XOM,30d)",
+    "fn2": null,
+    "abs": false,
+    "dig": 1,
+    "show": "#%",
+    "why": null
+   },
+   {
+    "k": "nx_n112",
+    "fn": "est(CVX,30d)",
+    "fn2": null,
+    "abs": false,
+    "dig": 1,
+    "show": "#%",
+    "why": null
+   },
+   {
+    "k": "nx_n114",
+    "fn": "med_rel(가스 저장·운송,2026-12-11,2026-12-24)",
+    "fn2": null,
+    "abs": false,
+    "dig": 1,
+    "show": "#%p",
+    "why": null
+   },
+   {
+    "k": "nx_n115",
+    "fn": "est(WMB,30d)",
+    "fn2": null,
+    "abs": false,
+    "dig": 1,
+    "show": "#%",
+    "why": null
+   },
+   {
+    "k": "nx_n116",
+    "fn": "est(KMI,30d)",
+    "fn2": null,
+    "abs": false,
+    "dig": 1,
+    "show": "#%",
+    "why": null
+   },
+   {
+    "k": "nx_n117",
+    "fn": "est(OKE,30d)",
+    "fn2": null,
+    "abs": false,
+    "dig": 1,
+    "show": "#%",
+    "why": null
+   },
+   {
+    "k": "nx_n118",
+    "fn": "est(TRGP,30d)",
+    "fn2": null,
+    "abs": false,
+    "dig": 1,
+    "show": "#%",
+    "why": null
+   },
+   {
+    "k": "nx_n119",
+    "fn": "scan(건강보험,ex4_med)",
+    "fn2": null,
+    "abs": false,
+    "dig": 1,
+    "show": "#%p",
+    "why": null
+   },
+   {
+    "k": "nx_n120",
+    "fn": "est(HUM,30d)",
+    "fn2": null,
+    "abs": false,
+    "dig": 1,
+    "show": "+#%",
+    "why": null
+   },
+   {
+    "k": "nx_n121",
+    "fn": "est(ELV,30d)",
+    "fn2": null,
+    "abs": false,
+    "dig": 1,
+    "show": "+#%",
+    "why": null
+   },
+   {
+    "k": "nx_n122",
+    "fn": "est(UNH,30d)",
+    "fn2": null,
+    "abs": false,
+    "dig": 1,
+    "show": "+#%",
+    "why": null
+   },
+   {
+    "k": "nx_n123",
+    "fn": "est(CNC,30d)",
+    "fn2": null,
+    "abs": false,
+    "dig": 1,
+    "show": "+#%",
+    "why": null
+   },
+   {
+    "k": "nx_n124",
+    "fn": "scan(통신탑 리츠,ex4_med)",
+    "fn2": null,
+    "abs": false,
+    "dig": 1,
+    "show": "+#%p",
+    "why": null
+   },
+   {
+    "k": "nx_n125",
+    "fn": "est(CCI,30d)",
+    "fn2": null,
+    "abs": false,
+    "dig": 1,
+    "show": "+#%",
+    "why": null
+   },
+   {
+    "k": "nx_n126",
+    "fn": "est(AMT,30d)",
+    "fn2": null,
+    "abs": false,
+    "dig": 1,
+    "show": "#%",
+    "why": null
+   },
+   {
+    "k": "nx_n127",
+    "fn": "scan(전자 제조 서비스,ex4_med)",
+    "fn2": null,
+    "abs": false,
+    "dig": 1,
+    "show": "+#%p",
+    "why": null
+   },
+   {
+    "k": "nx_n128",
+    "fn": "rel(FLEX,2026-12-18,2026-12-24)",
+    "fn2": null,
+    "abs": false,
+    "dig": 1,
+    "show": "#%p",
+    "why": null
+   },
+   {
+    "k": "nx_n129",
+    "fn": "rel(JBL,2026-12-18,2026-12-24)",
+    "fn2": null,
+    "abs": false,
+    "dig": 1,
+    "show": "#%p",
+    "why": null
+   },
+   {
+    "k": "nx_n130",
+    "fn": "scan(주택 건설,ex4_med)",
+    "fn2": null,
+    "abs": false,
+    "dig": 1,
+    "show": "#%p",
+    "why": null
+   },
+   {
+    "k": "nx_n133",
+    "fn": "med_rel(컴퓨터·저장장치,2026-12-11,2026-12-24)",
+    "fn2": null,
+    "abs": false,
+    "dig": 1,
+    "show": "+#%p",
+    "why": null
+   },
+   {
+    "k": "nx_n134",
+    "fn": "med_rel(컴퓨터·저장장치,2026-12-11,2026-12-24)",
+    "fn2": null,
+    "abs": false,
+    "dig": 1,
+    "show": "#%p",
+    "why": null
+   },
+   {
+    "k": "nx_n135",
+    "fn": "med_rel(통신장비,2026-12-11,2026-12-24)",
+    "fn2": null,
+    "abs": false,
+    "dig": 1,
+    "show": "+#%p",
+    "why": null
+   },
+   {
+    "k": "nx_n136",
+    "fn": "med_rel(통신장비,2026-12-11,2026-12-24)",
+    "fn2": null,
+    "abs": false,
+    "dig": 1,
+    "show": "#%p",
+    "why": null
+   },
+   {
+    "k": "nx_n137",
+    "fn": "beat(컴퓨터·저장장치,2026-12-11,2026-12-24)",
+    "fn2": "size(컴퓨터·저장장치)",
+    "abs": false,
+    "dig": 0,
+    "show": "##곳 중 #곳",
+    "why": null
+   },
+   {
+    "k": "nx_n138",
+    "fn": "beat(통신장비,2026-12-11,2026-12-24)",
+    "fn2": "size(통신장비)",
+    "abs": false,
+    "dig": 0,
+    "show": "##곳 중 #곳",
+    "why": null
+   },
+   {
+    "k": "nx_n139",
+    "fn": "med_rel(종합 석유·가스,2026-12-11,2026-12-24)",
+    "fn2": null,
+    "abs": false,
+    "dig": 1,
+    "show": "#%p",
+    "why": null
+   },
+   {
+    "k": "nx_n140",
+    "fn": "beat(종합 석유·가스,2026-12-11,2026-12-24)",
+    "fn2": "size(종합 석유·가스)",
+    "abs": false,
+    "dig": 0,
+    "show": "##곳 중 #곳",
+    "why": null
+   },
+   {
+    "k": "nx_n141",
+    "fn": "med_rel(투자은행·증권,2026-12-11,2026-12-24)",
+    "fn2": null,
+    "abs": false,
+    "dig": 1,
+    "show": "#%p",
+    "why": null
+   },
+   {
+    "k": "nx_n142",
+    "fn": "beat(투자은행·증권,2026-12-11,2026-12-24)",
+    "fn2": "size(투자은행·증권)",
+    "abs": false,
+    "dig": 0,
+    "show": "##곳 중 #곳",
+    "why": null
+   },
+   {
+    "k": "nx_n144",
+    "fn": "ret(SPY,2026-12-11,2026-12-24)",
+    "fn2": null,
+    "abs": false,
+    "dig": 1,
+    "show": "#%",
+    "why": null
+   },
+   {
+    "k": "nx_n145",
+    "fn": "est(GS,30d)",
+    "fn2": null,
+    "abs": false,
+    "dig": 1,
+    "show": "#%",
+    "why": null
+   },
+   {
+    "k": "nx_n146",
+    "fn": "est(MS,30d)",
+    "fn2": null,
+    "abs": false,
+    "dig": 1,
+    "show": "#%",
+    "why": null
+   },
+   {
+    "k": "nx_n147",
+    "fn": "est(SCHW,30d)",
+    "fn2": null,
+    "abs": false,
+    "dig": 1,
+    "show": "#%",
+    "why": null
+   },
+   {
+    "k": "nx_n150",
+    "fn": "est(SBAC,30d)",
+    "fn2": null,
+    "abs": false,
+    "dig": 1,
+    "show": "#%",
+    "why": null
+   },
+   {
+    "k": "nx_n151",
+    "fn": "fact(LEN.fy25q4.home_sales_gross_margin_pct)",
+    "fn2": null,
+    "abs": false,
+    "dig": 1,
+    "show": "#%",
+    "why": null
+   },
+   {
+    "k": "nx_n152",
+    "fn": "fact(LEN.fy26q4.home_sales_gross_margin_pct)",
+    "fn2": null,
+    "abs": false,
+    "dig": 1,
+    "show": "#%",
+    "why": null
+   },
+   {
+    "k": "nx_n153",
+    "fn": "fact(LEN.fy26q4.new_orders_yoy_pct)",
+    "fn2": null,
+    "abs": true,
+    "dig": 0,
+    "show": "#%",
+    "why": null
+   },
+   {
+    "k": "nx_n156",
+    "fn": "ret(CSCO,2026-11-25,2026-12-11)",
+    "fn2": null,
+    "abs": false,
+    "dig": 0,
+    "show": "#%",
+    "why": null
+   },
+   {
+    "k": "nx_n157",
+    "fn": "ret(CSCO,2026-12-11,2026-12-24)",
+    "fn2": null,
+    "abs": false,
+    "dig": 0,
+    "show": "#%",
+    "why": null
+   },
+   {
+    "k": "nx_n154",
+    "fn": "rel(SONY,2026-12-18,2026-12-24)",
+    "fn2": null,
+    "abs": false,
+    "dig": 1,
+    "show": "+#%p",
+    "why": null
+   },
+   {
+    "k": "nx_n155",
+    "fn": "est(SONY,30d)",
+    "fn2": null,
+    "abs": false,
+    "dig": 1,
+    "show": "+#%",
+    "why": null
+   },
+   {
+    "k": "wk_n1",
+    "fn": "fact(FRED.us_high_yield_oas.20261217)",
+    "fn2": null,
+    "abs": false,
+    "dig": 2,
+    "show": "#%p",
+    "why": null
+   },
+   {
+    "k": "wk_n2",
+    "fn": "fact(FRED.us_high_yield_oas.20261223)",
+    "fn2": null,
+    "abs": false,
+    "dig": 2,
+    "show": "#%p",
+    "why": null
+   },
+   {
+    "k": "wk_n3",
+    "fn": "fact(PIMCO.20261223.hyperscaler_ig_nonfinancial_spread_pp)",
+    "fn2": null,
+    "abs": false,
+    "dig": 1,
+    "show": "#%p",
+    "why": null
+   },
+   {
+    "k": "wk_n4",
+    "fn": "fact(RateFutures.20261224.jan2027_hike_25bp_probability_pct)",
+    "fn2": null,
+    "abs": false,
+    "dig": 0,
+    "show": "#%",
+    "why": null
+   },
+   {
+    "k": "wk_n5b",
+    "fn": "fact(FED.20261209.target_rate_lower_pct)",
+    "fn2": "fact(FED.20261209.target_rate_upper_pct)",
+    "abs": false,
+    "dig": 2,
+    "show": "#~##%",
+    "why": null
+   },
+   {
+    "k": "wk_n6",
+    "fn": null,
+    "fn2": null,
+    "abs": false,
+    "dig": 0,
+    "show": "#%",
+    "why": "세 회사의 하락률이 모두 넘는 기준으로 제시한 수치다. 허용된 사칙연산만으로 이 기준을 정할 수 없다."
+   },
+   {
+    "k": "wk_n7",
+    "fn": "fact(AtlantaFed.20261222.gdpnow_2026q4_annualized_pct)",
+    "fn2": null,
+    "abs": false,
+    "dig": 2,
+    "show": "#%",
+    "why": null
+   },
+   {
+    "k": "wk_n8",
+    "fn": "fact(AtlantaFed.20261223.gdpnow_2026q4_annualized_pct)",
+    "fn2": null,
+    "abs": false,
+    "dig": 2,
+    "show": "#%",
+    "why": null
+   },
+   {
+    "k": "wk_n10",
+    "fn": "calc(ret(^GSPC,2026-12-18,2026-12-24))",
+    "fn2": null,
+    "abs": false,
+    "dig": 1,
+    "show": "#%",
+    "why": null
+   },
+   {
+    "k": "wk_n11",
+    "fn": "calc(ret(RSP,2026-12-18,2026-12-24))",
+    "fn2": null,
+    "abs": false,
+    "dig": 1,
+    "show": "#%",
+    "why": null
+   },
+   {
+    "k": "wk_n12",
+    "fn": "calc(0-ret(^SOX,2026-12-18,2026-12-24))",
+    "fn2": null,
+    "abs": false,
+    "dig": 1,
+    "show": "#%",
+    "why": null
+   },
+   {
+    "k": "wk_n13",
+    "fn": "fact(TheStreet.20261224.sp500_weekly_advancers)",
+    "fn2": null,
+    "abs": false,
+    "dig": 0,
+    "show": "#개",
+    "why": null
+   },
+   {
+    "k": "wk_n14",
+    "fn": "fact(TheStreet.20261224.sp500_weekly_decliners)",
+    "fn2": null,
+    "abs": false,
+    "dig": 0,
+    "show": "#개",
+    "why": null
+   },
+   {
+    "k": "wk_n15",
+    "fn": "fact(Yahoo.TNX.20261218.close_pct)",
+    "fn2": null,
+    "abs": false,
+    "dig": 2,
+    "show": "#%",
+    "why": null
+   },
+   {
+    "k": "wk_n16",
+    "fn": "fact(Yahoo.TNX.20261224.close_pct)",
+    "fn2": null,
+    "abs": false,
+    "dig": 2,
+    "show": "#%",
+    "why": null
+   },
+   {
+    "k": "wk_n20",
+    "fn": "fact(CitadelSecurities.20261217.spend_weighted_token_price_rise_pct)",
+    "fn2": null,
+    "abs": false,
+    "dig": 0,
+    "show": "#%",
+    "why": null
+   },
+   {
+    "k": "wk_n21",
+    "fn": "fact(CitadelSecurities.20261217.model_mix_contribution_pct)",
+    "fn2": null,
+    "abs": false,
+    "dig": 0,
+    "show": "#%",
+    "why": null
+   },
+   {
+    "k": "wk_n22",
+    "fn": "fact(CitadelSecurities.20261217.under_1usd_usage_before_pct)",
+    "fn2": null,
+    "abs": false,
+    "dig": 0,
+    "show": "#%",
+    "why": null
+   },
+   {
+    "k": "wk_n23",
+    "fn": "fact(CitadelSecurities.20261217.under_1usd_usage_after_pct)",
+    "fn2": null,
+    "abs": false,
+    "dig": 0,
+    "show": "#%",
+    "why": null
+   },
+   {
+    "k": "wk_n24",
+    "fn": "fact(CitadelSecurities.20261217.usd3_to_6_usage_before_pct)",
+    "fn2": null,
+    "abs": false,
+    "dig": 0,
+    "show": "#%",
+    "why": null
+   },
+   {
+    "k": "wk_n25",
+    "fn": "fact(CitadelSecurities.20261217.usd3_to_6_usage_after_pct)",
+    "fn2": null,
+    "abs": false,
+    "dig": 0,
+    "show": "#%",
+    "why": null
+   },
+   {
+    "k": "wk_n26",
+    "fn": null,
+    "fn2": null,
+    "abs": false,
+    "dig": 0,
+    "show": "#억 ##만 달러",
+    "why": "원자료는 백만 달러 단위의 매출 증가액이다. 억 단위와 만 단위로 나눠 표시하려면 정수부와 나머지를 구하는 함수가 필요하다."
+   },
+   {
+    "k": "wk_n27",
+    "fn": "fact(Stifel.DG.202611.high_income_sales_growth_share_pct)",
+    "fn2": null,
+    "abs": false,
+    "dig": 0,
+    "show": "#%",
+    "why": null
+   },
+   {
+    "k": "wk_n28",
+    "fn": "fact(Stifel.DG.202611.high_income_sales_share_pct)",
+    "fn2": null,
+    "abs": false,
+    "dig": 0,
+    "show": "#%",
+    "why": null
+   },
+   {
+    "k": "wk_n29",
+    "fn": "calc((100-fact(Stifel.DG.202611.high_income_sales_growth_share_pct))*((fact(Numerator.DG.202611.spending_growth_13w_low_pct)+fact(Numerator.DG.202611.spending_growth_13w_high_pct))/2)/((100-fact(Stifel.DG.202611.high_income_sales_share_pct))+(fact(Stifel.DG.202611.high_income_sales_growth_share_pct)-fact(Stifel.DG.202611.high_income_sales_share_pct))*(fact(Numerator.DG.202611.spending_growth_13w_low_pct)+fact(Numerator.DG.202611.spending_growth_13w_high_pct))/200))",
+    "fn2": null,
+    "abs": false,
+    "dig": 0,
+    "show": "#%대",
+    "why": null
+   },
+   {
+    "k": "wk_n30",
+    "fn": "fact(Stifel.20261213.nicotine_pouch_cans_qtd_yoy_pct)",
+    "fn2": null,
+    "abs": false,
+    "dig": 1,
+    "show": "#%",
+    "why": null
+   },
+   {
+    "k": "wk_n31",
+    "fn": "fact(Stifel.20261213.nicotine_pouch_units_qtd_yoy_pct)",
+    "fn2": null,
+    "abs": false,
+    "dig": 1,
+    "show": "#%",
+    "why": null
+   },
+   {
+    "k": "wk_n32",
+    "fn": "fact(MU.fy27q1.nand_asp_qoq_low_twenty_base_pct)",
+    "fn2": null,
+    "abs": false,
+    "dig": 0,
+    "show": "#%대 초반",
+    "why": null
+   },
+   {
+    "k": "wk_n33",
+    "fn": "fact(MU.fy27q1.dc_ssd_rev_qoq_pct)",
+    "fn2": null,
+    "abs": false,
+    "dig": 0,
+    "show": "#%",
+    "why": null
+   },
+   {
+    "k": "wk_n35",
+    "fn": "calc(fact(IndependentEval.20261221.peer_cost_per_task_usd)/fact(IndependentEval.20261221.gemini_helium_cost_per_task_usd))",
+    "fn2": "calc(fact(IndependentEval.20261221.gemini_helium_cost_per_task_usd)/fact(IndependentEval.20261221.gemini_helium_cost_per_task_usd))",
+    "abs": false,
+    "dig": 0,
+    "show": "#분의 ##",
+    "why": null
+   },
+   {
+    "k": "wk_n36",
+    "fn": "calc(fact(CitadelSecurities.20261217.spend_weighted_token_price_rise_pct)*(100-fact(CitadelSecurities.20261217.model_mix_contribution_pct))/100)",
+    "fn2": null,
+    "abs": false,
+    "dig": 0,
+    "show": "#%p",
+    "why": null
+   },
+   {
+    "k": "wk_n37",
+    "fn": "fact(MU.fy27q1.dram_asp_qoq_pct)",
+    "fn2": null,
+    "abs": false,
+    "dig": 0,
+    "show": "#%",
+    "why": null
+   },
+   {
+    "k": "wk_n40",
+    "fn": "fact(TheStreet.20261224.sp500_over_300_advancers_streak_days)",
+    "fn2": null,
+    "abs": false,
+    "dig": 0,
+    "show": "#거래일",
+    "why": null
+   },
+   {
+    "k": "wk_n41",
+    "fn": "fact(Numerator.DG.202611.spending_growth_13w_low_pct)",
+    "fn2": "fact(Numerator.DG.202611.spending_growth_13w_high_pct)",
+    "abs": false,
+    "dig": 0,
+    "show": "#~##%",
+    "why": null
+   },
+   {
+    "k": "wk_n44",
+    "fn": "fact(GoogleCloud.20261218.gemini_helium_input_usd_per_million_tokens)",
+    "fn2": null,
+    "abs": false,
+    "dig": 2,
+    "show": "#달러",
+    "why": null
+   },
+   {
+    "k": "wk_n45",
+    "fn": "fact(GoogleCloud.20261218.gemini_helium_output_usd_per_million_tokens)",
+    "fn2": null,
+    "abs": false,
+    "dig": 2,
+    "show": "#달러",
+    "why": null
+   },
+   {
+    "k": "wk_n46",
+    "fn": "calc((fact(TrendForce.nand_128gb_mlc.202609.usd)+fact(TrendForce.nand_128gb_mlc.202610.usd)+fact(TrendForce.nand_128gb_mlc.202611.usd))/3)",
+    "fn2": null,
+    "abs": false,
+    "dig": 1,
+    "show": "#달러",
+    "why": null
+   },
+   {
+    "k": "wk_n47",
+    "fn": "calc(((fact(TrendForce.pc_ddr4_8gb.202609.usd)+fact(TrendForce.pc_ddr4_8gb.202610.usd)+fact(TrendForce.pc_ddr4_8gb.202611.usd))/(fact(TrendForce.pc_ddr4_8gb.202606.usd)+fact(TrendForce.pc_ddr4_8gb.202607.usd)+fact(TrendForce.pc_ddr4_8gb.202608.usd))-1)*100)",
+    "fn2": null,
+    "abs": false,
+    "dig": 0,
+    "show": "#%",
+    "why": null
+   },
+   {
+    "k": "wk_n48",
+    "fn": "fact(TrendForce.20260930.enterprise_ssd_2026q4_qoq_low_pct)",
+    "fn2": "fact(TrendForce.20260930.enterprise_ssd_2026q4_qoq_high_pct)",
+    "abs": false,
+    "dig": 0,
+    "show": "#~##%",
+    "why": null
+   },
+   {
+    "k": "wk_n49",
+    "fn": "fact(MU.fy27q1.nand_rev)",
+    "fn2": null,
+    "abs": false,
+    "dig": 0,
+    "show": "#억 달러",
+    "why": null
+   },
+   {
+    "k": "wk_n50",
+    "fn": "fact(MU.fy27q1.dc_ssd_rev)",
+    "fn2": null,
+    "abs": false,
+    "dig": 0,
+    "show": "#억 달러",
+    "why": null
+   },
+   {
+    "k": "wk_n51",
+    "fn": "calc(fact(MU.fy27q1.nand_rev)/(1+fact(MU.fy27q1.nand_rev_qoq_pct)/100)-fact(MU.fy27q1.dc_ssd_rev)/(1+fact(MU.fy27q1.dc_ssd_rev_qoq_pct)/100))",
+    "fn2": null,
+    "abs": false,
+    "dig": 0,
+    "show": "#억 달러",
+    "why": null
+   },
+   {
+    "k": "wk_n52",
+    "fn": "calc(fact(MU.fy27q1.nand_rev)-fact(MU.fy27q1.dc_ssd_rev))",
+    "fn2": null,
+    "abs": false,
+    "dig": 0,
+    "show": "#억 달러",
+    "why": null
+   },
+   {
+    "k": "wk_n53",
+    "fn": "fact(TrendForce.nand_128gb_mlc.202610.usd)",
+    "fn2": null,
+    "abs": false,
+    "dig": 1,
+    "show": "#달러",
+    "why": null
+   },
+   {
+    "k": "wk_n54",
+    "fn": "fact(TrendForce.nand_128gb_mlc.202611.usd)",
+    "fn2": null,
+    "abs": false,
+    "dig": 1,
+    "show": "#달러",
+    "why": null
+   },
+   {
+    "k": "wk_n55",
+    "fn": "calc(fact(CitadelSecurities.20261217.usd3_to_6_usage_after_pct)-fact(CitadelSecurities.20261217.usd3_to_6_usage_before_pct))",
+    "fn2": null,
+    "abs": false,
+    "dig": 0,
+    "show": "#%p",
+    "why": null
+   },
+   {
+    "k": "wk_n56",
+    "fn": "calc(fact(CitadelSecurities.20261217.under_1usd_usage_before_pct)-fact(CitadelSecurities.20261217.under_1usd_usage_after_pct))",
+    "fn2": null,
+    "abs": false,
+    "dig": 0,
+    "show": "#%p",
+    "why": null
+   }
+  ]
+ }
+}
