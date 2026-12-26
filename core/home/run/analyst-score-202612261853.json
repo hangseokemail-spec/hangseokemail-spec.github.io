@@ -1,0 +1,7 @@
+{
+ "job": "analyst-score",
+ "why": "cron",
+ "slot": "18:50",
+ "changed": [],
+ "at": "2026-12-26T18:53:56+09:00"
+}
