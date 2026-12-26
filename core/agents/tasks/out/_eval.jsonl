@@ -851,3 +851,4 @@
 {"at": "2026-12-26T13:23:53+09:00", "id": "fusion-1226-neon", "who": "gemini", "route": "cli", "model": "agy:gemini-4-neon-high", "sec": 355, "tokens": 170734, "kind": null, "title": "일요일 융합 브리핑 사실 재료", "where": "home-desktop-knu9eat"}
 {"at": "2026-12-26T13:30:35+09:00", "id": "20261226-gpt-풍향계-주간점검", "who": "gpt", "route": null, "model": "codex:gpt-6.3-astra", "sec": 26, "tokens": null, "kind": null, "title": "풍향계 주간 가중치 점검 두 번째 의견", "where": "home-desktop-knu9eat"}
 {"at": "2026-12-26T13:31:43+09:00", "id": "20261226-1335-gpt-편지함고침-가", "who": "gpt", "route": null, "model": "codex:gpt-6.3-astra", "sec": 98, "tokens": null, "kind": null, "title": "금융 편지함 고침 검토 가(소식·조건·대세)", "where": "home-desktop-knu9eat"}
+{"at": "2026-12-26T13:34:30+09:00", "id": "20261226-gem-자료창구-칸5", "who": "gemini", "route": "cli", "model": "agy:gemini-4-neon-high", "sec": 256, "tokens": 69421, "kind": null, "title": "자료 창구 점검: 창고에 있는데 밖에서 가져온 숫자", "where": "home-desktop-knu9eat"}
