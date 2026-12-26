@@ -1,0 +1,115 @@
+{
+ "v": 1,
+ "sat": "2026-12-26",
+ "made": "2026-12-26T13:38+09:00",
+ "note": "지면에 안 나감 — 뇌 로직 동결(12/15~1/15) 동안 그림자. 글 칸(eye·rule_cands.text·threads.react)은 B 1차가 채움",
+ "threads": [
+  {
+   "title": "빅테크 AI 설비투자",
+   "id": "ai-capex",
+   "status": "hot",
+   "path": [
+    "2026-12-22",
+    "2026-12-25"
+   ],
+   "n7": 56,
+   "n7_prev": 52,
+   "react": []
+  },
+  {
+   "title": "섹터 순환",
+   "id": "sector-rotation",
+   "status": "hot",
+   "path": [
+    "2026-12-22",
+    "2026-12-25"
+   ],
+   "n7": 53,
+   "n7_prev": 38,
+   "react": []
+  },
+  {
+   "title": "AI 수익화",
+   "id": "ai-monetization",
+   "status": "hot",
+   "path": [
+    "2026-12-22",
+    "2026-12-25"
+   ],
+   "n7": 51,
+   "n7_prev": 39,
+   "react": []
+  },
+  {
+   "title": "금리·유동성",
+   "id": "rates-liquidity",
+   "status": "hot",
+   "path": [
+    "2026-12-22",
+    "2026-12-25"
+   ],
+   "n7": 50,
+   "n7_prev": 69,
+   "react": []
+  },
+  {
+   "title": "칩 수출 통제·대중 정책",
+   "id": "export-control",
+   "status": "hot",
+   "path": [
+    "2026-12-22",
+    "2026-12-25"
+   ],
+   "n7": 41,
+   "n7_prev": 28,
+   "react": []
+  },
+  {
+   "title": "메모리 사이클",
+   "id": "memory-cycle",
+   "status": "hot",
+   "path": [
+    "2026-12-22",
+    "2026-12-25"
+   ],
+   "n7": 38,
+   "n7_prev": 49,
+   "react": []
+  },
+  {
+   "title": "전력·데이터센터 인프라",
+   "id": "power-grid",
+   "status": "hot",
+   "path": [
+    "2026-12-22",
+    "2026-12-25"
+   ],
+   "n7": 21,
+   "n7_prev": 9,
+   "react": []
+  },
+  {
+   "title": "보안 플랫폼 통합",
+   "id": "security-platform",
+   "status": "hot",
+   "path": [
+    "2026-12-22",
+    "2026-12-25"
+   ],
+   "n7": 21,
+   "n7_prev": 24,
+   "react": []
+  }
+ ],
+ "eye": {
+  "right": [],
+  "wrong": [],
+  "why": null
+ },
+ "rule_cands": [],
+ "shadow": {
+  "applied": false,
+  "top10_diff": 10,
+  "moved_in": 10
+ }
+}
