@@ -10,6 +10,7 @@
   checks.py fresh-changed              신선도 상태가 그대로면 status.json·punctuality.jsonl을 되돌림
   checks.py fresh-retry                신선도가 다시 돌리라는 워크플로를 서버 작업으로 줄 세움
   checks.py stance-missed              대세 협의체가 '열 조건인데 안 열림'(또는 풀 대기)이면 0 — 08:20 뒤 화~토(stance.py watch --dry, 12/18 시각고침)
+  checks.py us-no-new-close [파일 칸]  아침 정시 칸인데 어젯밤 미국장이 쉬었으면(주말·휴일) 0 — 새 종가가 없는 계산을 건너뜀. 파일의 만든 시각(칸)이 마지막 종가 뒤가 아니면 1(돌림)
   checks.py us-closed                  지금 미국 정규장(개장 5분 전 ~ 마감 20분 뒤) 밖이면 0 — 장중 한 번씩 작업(1GB 때 정함, 2GB 모드도 그대로)의 건너뛰기
 """
 import datetime as dt, json, os, subprocess, sys
@@ -198,6 +199,41 @@ def us_closed():
     return 0
 
 
+def us_no_new_close(path=None, field=None):
+    """12/26 듀엣 A: 휴장 다음 날 fund-daily·fund-extra·yf-est가 새 종가 없이 큰 자리를 59분 씀. 정오 전 정시 칸에만(저녁 칸·깨움은 그대로 돎).
+    파일을 주면 그 만든 시각이 마지막 거래일 종가 뒤(다음 날 06:20 KST)일 때만 건너뜀 — 앞 회차가 실패했으면 휴장날이라도 돈다."""
+    slot = os.environ.get('RUNNER_SLOT', '')
+    if not slot or slot >= '12:00':
+        return 1
+    closed = (j(os.path.join(HUB, 'core', 'calendar.json'), {}) or {}).get('us', {}).get('closed')
+    if not closed:
+        print('휴장일 표를 못 읽음 — 돌림')
+        return 1
+    kst = ZoneInfo('Asia/Seoul')
+    now = dt.datetime.fromisoformat(os.environ['FAKE_NOW']) if os.environ.get('FAKE_NOW') else dt.datetime.now(kst)
+    now = now.astimezone(kst)
+    d = now.date() - dt.timedelta(days=1)
+    is_open = lambda x: x.weekday() < 5 and x.isoformat() not in closed
+    if is_open(d):
+        return 1
+    last = d
+    while not is_open(last):
+        last -= dt.timedelta(days=1)
+    if path:
+        need = dt.datetime.combine(last + dt.timedelta(days=1), dt.time(6, 20), kst)
+        try:
+            made = dt.datetime.fromisoformat(str(j(path, {})[field]).replace(' KST', '+09:00').strip())
+            made = made if made.tzinfo else made.replace(tzinfo=kst)
+        except (KeyError, TypeError, ValueError):
+            print(f'{path} 만든 시각을 못 읽음 — 돌림')
+            return 1
+        if made < need:
+            print(f'{path} {made:%m-%d %H:%M} — {last} 종가 전 판이라 돌림')
+            return 1
+    print(f'{d} 미국 휴장 — {last} 종가 판 그대로')
+    return 0
+
+
 def flow_sync_skip():
     """seoks-flow-sync(O-hq-Flow신선도): 화~토 04:20~08:45 KST(아침 풍향계·브리프 창)엔 건너뜀(0). 그 밖엔 1(돌림)."""
     now = dt.datetime.now(ZoneInfo('Asia/Seoul'))
@@ -226,6 +262,8 @@ def main():
         return f[a[0]]()
     if a[0] == 'chart-api-gate':
         return chart_api_gate(a[1])
+    if a[0] == 'us-no-new-close':
+        return us_no_new_close(*a[1:3])
     if a[0] == 'only-made':
         return only_made(a[1:])
     print('모르는 판정:', a[0])

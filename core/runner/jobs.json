@@ -802,13 +802,14 @@
       "chart/tools/weekly.py",
       "chart/tools/weekly_api.py",
       "chart/tools/xsig_gate.py",
-      "chart/tools/xsig_track.py"
+      "chart/tools/xsig_track.py",
+      "chart/tools/sectors.py"
      ],
-     "exclude_why": "12/24 차트 계산 멈춤 스레드: engine·fetch·top10_hist·sayo가 import하지 않는 백테스트·도구 파일만 올라와도 전 종목을 다시 셈하던 것"
+     "exclude_why": "12/24 차트 계산 멈춤 스레드: engine·fetch·top10_hist·sayo가 import하지 않는 백테스트·도구 파일만 올라와도 전 종목을 다시 셈하던 것 · 12/26 듀엣 A: sectors.py만 바뀐 푸시는 chart-sectors가 바로 다시 셈하므로 뺌(10:13 푸시로 전 종목을 22분 다시 셈함)"
     }
    ],
    "watch_after_ok": "21:00",
-   "watch_after_why": "12/22 신호 수신기: 그날 이미 성공했으면 코드 푸시로는 낮에 다시 돌지 않고 밤에만(12/22 10:16~10:57 다시 돌아 큰 자리를 쥐고 다른 작업 50분 밀림)",
+   "watch_after_why": "12/22 신호 수신기: 그날 이미 성공했으면 코드 푸시로는 낮에 다시 돌지 않고 밤에만(12/22 10:16~10:57 다시 돌아 큰 자리를 쥐고 다른 작업 50분 밀림) · 12/26: 정시 칸이 있는 날은 마지막 성공이 36시간 안이면 아직 오늘 성공이 없어도 밤으로(정시 칸이 그날 자료를 맡음)",
    "priority": 9,
    "skip_if": "python3 \"$RUNNER_HUB/core/runner/checks.py\" chart-asof",
    "author": [
@@ -1773,7 +1774,8 @@
    "checkouts": [
     {
      "repo": "seoks-ledger",
-     "link": "{tmp}/ledger"
+     "link": "{tmp}/ledger",
+     "own": "long"
     }
    ],
    "checkouts_why": "12/25: 펀더멘털 계산이 비공개 장부의 어닝콜 카드(회사 전망)를 읽음. 집 PC에는 장부 길이 없어 같은 종가에도 세 회사(ABT·AVGO·STX)의 답이 공개 펀더멘털과 달랐음",
@@ -1814,7 +1816,8 @@
    "home_why": "12/24 21:58 석스님 \"컴 켜 있을때는 무거운 작업 컴에서 돌려\": 집 PC 먼저(100초 안에 안 잡으면 서버). 23:27 resource 모듈 실패는 engines.py에서 고침",
    "min_gap_min": 45,
    "gap_why": "12/24 금융 신선도: 하루 17번(뒤따름·줄세움마다 10분씩, CPU 4,900초로 서버 1위) → 마지막 시작 45분 안의 뒤따름·줄세움은 묶어서 한 번(정시 칸은 그대로)",
-   "home_first": true
+   "home_first": true,
+   "ledger_own_why": "12/26 듀엣 A: 큰 자리의 긴 작업이 장부 기본 사본(seoks-ledger@main) 잠금을 쥔 동안 장부를 쓰는 작은 작업(한 주 표·소화 카드·ETF 판·주간 안건 등)이 자리가 비어도 못 돎(12:16부터 한 시간 넘게) → 장부는 따로 사본 long(긴 작업끼리 함께 씀)"
   },
   {
    "name": "app-fresh",
@@ -1977,11 +1980,13 @@
    "checkouts": [
     {
      "repo": "seoks-ledger",
-     "link": "{tmp}/ld"
+     "link": "{tmp}/ld",
+     "own": "evo"
     },
     {
      "repo": "news-data",
-     "link": "{tmp}/nd"
+     "link": "{tmp}/nd",
+     "own": "evo"
     }
    ],
    "env": [
@@ -2033,7 +2038,8 @@
     "skip": "과거 시험 — 굳은 지난 시세만 봄"
    },
    "own_clone": "evo",
-   "own_clone_why": "12/23 금융 신선도: 한도 75분 작업이 허브 기본 사본 잠금을 쥐어 12:55~ 허브를 쓰는 다른 작업(log-tail·runner-log 등)이 모두 멈춤(장부 쪽 서버 커밋 13:24는 있음 — 서버는 살아 있음). 따로 한 벌로"
+   "own_clone_why": "12/23 금융 신선도: 한도 75분 작업이 허브 기본 사본 잠금을 쥐어 12:55~ 허브를 쓰는 다른 작업(log-tail·runner-log 등)이 모두 멈춤(장부 쪽 서버 커밋 13:24는 있음 — 서버는 살아 있음). 따로 한 벌로",
+   "ledger_own_why": "12/26 듀엣 A: 큰 자리의 긴 작업이 장부 기본 사본(seoks-ledger@main) 잠금을 쥔 동안 장부를 쓰는 작은 작업(한 주 표·소화 카드·ETF 판·주간 안건 등)이 자리가 비어도 못 돎(12:16부터 한 시간 넘게) → 장부는 따로 사본 evo. 뉴스 자료도 같은 까닭(한도 75분)"
   },
   {
    "name": "stock-fund",
@@ -5021,7 +5027,12 @@
    },
    "note": "12/25 12:31, 15:15: fund-daily 한 작업에서 공시를 받고 계산까지 하다 시간을 넘기면 받은 공시도 버려졌음(두 번). 받기를 떼어 먼저 올리고, 계산(fund-daily 09:05, 17:50)은 올라온 자료로 함. 같은 사본(fund)을 써서 겹치지 않음",
    "starve_min": 60,
-   "own_clone": "fund"
+   "own_clone": "fund",
+   "skip_if": "python3 \"$RUNNER_HUB/core/runner/checks.py\" us-no-new-close",
+   "skip_on": [
+    "cron"
+   ],
+   "skip_why": "12/26 듀엣 A: 미국 휴장 다음 날 아침 칸은 새 종가가 없어 건너뜀(토 12/26에 세 작업이 큰 자리 59분). 깨움·저녁 칸은 그대로 돎"
   },
   {
    "lane": "signal",
@@ -5044,7 +5055,8 @@
    "checkouts": [
     {
      "repo": "seoks-ledger",
-     "link": "{tmp}/ledger"
+     "link": "{tmp}/ledger",
+     "own": "long"
     }
    ],
    "checkouts_why": "12/25: 어닝콜 카드(회사 전망)가 비공개 장부에 있음. 집 PC에는 장부 길이 없어 카드 없이 계산할 뻔함. 장부가 없으면 fund/engine/build.py가 멈춤",
@@ -5071,7 +5083,13 @@
    "starve_why": "12/23 금융 신선도: 08:35 브리프 창이 풀린 뒤에도 정시 칸(우선 1)이라 잦은 감시·줄세움·밀린 작은 작업(우선 0)에 계속 져서 09:20까지 시작 못 함 — 묵은 종가를 푸는 작업이라 돌 차례가 오면 맨 앞(starve -1)",
    "priority": 9,
    "priority_why": "12/23 금융 신선도: 굶은 작업(starve)끼리는 우선으로 겨룸 — 레이더 다시 만들기·share-board(6)보다 먼저",
-   "own_clone": "fund"
+   "own_clone": "fund",
+   "skip_if": "python3 \"$RUNNER_HUB/core/runner/checks.py\" us-no-new-close fund/index.json built",
+   "skip_on": [
+    "cron"
+   ],
+   "skip_why": "12/26 듀엣 A: 미국 휴장 다음 날 아침 칸은 새 종가가 없어 건너뜀(토 12/26에 세 작업이 큰 자리 59분). 깨움·저녁 칸은 그대로 돎",
+   "ledger_own_why": "12/26 듀엣 A: 큰 자리의 긴 작업이 장부 기본 사본(seoks-ledger@main) 잠금을 쥔 동안 장부를 쓰는 작은 작업(한 주 표·소화 카드·ETF 판·주간 안건 등)이 자리가 비어도 못 돎(12:16부터 한 시간 넘게) → 장부는 따로 사본 long(긴 작업끼리 함께 씀)"
   },
   {
    "lane": "signal",
@@ -6974,7 +6992,9 @@
    "timeout_min": 55,
    "note": "O-stock-국내개별주(12/3 선생님 05:23 \"백테스트에 한국 개별주식도 넣을 수 있으면 넣자\"): 키움 ka10099 전 종목 목록(하루 한 번) + 채운 종목마다 ka10081 최신 한 쪽(오늘 봉은 시간외 20:00 뒤라 20:20) — 지난 수정주가가 바뀌면(분할·증자) 다음 채우기 회차가 처음부터. 남은 시간은 처음 채우기. 가격은 허브 stock-kr 갈래(늘 커밋 하나, kr_stocks.py가 직접 강제 올림) → 배포가 seoks.app/stock/data/kr/, 목록·요약은 허브 main. core/data/PRICES.md 11절",
    "mem_mb_was": 60,
-   "seat_why": "12/24 21:11~21:48 서버 멈춤: 작은 자리(100MB 아래)에서 10분 넘게 도는 작업이 큰 자리의 무거운 작업(chart-daily)과 겹쳐 두 자리를 모두 쥐어 나머지 작업이 35분 섬 → 큰 자리 전용으로(작은 자리는 몇 분짜리 감시·자료 작업 몫)"
+   "seat_why": "12/24 21:11~21:48 서버 멈춤: 작은 자리(100MB 아래)에서 10분 넘게 도는 작업이 큰 자리의 무거운 작업(chart-daily)과 겹쳐 두 자리를 모두 쥐어 나머지 작업이 35분 섬 → 큰 자리 전용으로(작은 자리는 몇 분짜리 감시·자료 작업 몫)",
+   "own_clone": "late",
+   "own_clone_why": "12/26 듀엣 A: 날마다 20:20에 45분 동안 허브 기본 사본 잠금을 쥐어 허브를 쓰는 작은 작업이 모두 멈추던 것 → 따로 사본 late"
   },
   {
    "repo": "hangseokemail-spec.github.io",
@@ -9241,7 +9261,9 @@
     "35 18 * * 5",
     "50 20 * * 4"
    ],
-   "late_ok_min": 240, "starve_min": 60, "starve_why": "12/26 듀엣 A: 토 08:32 칸이 넉 시간 넘게 자리를 못 잡아 한 주 탭 표(week/<토>-tables.json)가 비었음 → 밀리면 맨 앞에서 한 번",
+   "late_ok_min": 240,
+   "starve_min": 60,
+   "starve_why": "12/26 듀엣 A: 토 08:32 칸이 넉 시간 넘게 자리를 못 잡아 한 주 탭 표(week/<토>-tables.json)가 비었음 → 밀리면 맨 앞에서 한 번",
    "checkouts": [
     {
      "repo": "seoks-ledger",
@@ -9343,7 +9365,8 @@
    "cron": [
     "50 6 * * 0"
    ],
-   "late_ok_min": 110, "late_why_1226": "12/26 듀엣 A(석스님 12/26 석코노미 공개 지키기): 줍는 창이 30분뿐이라 토요일처럼 큰 자리가 한 시간 넘게 차면 그 주 공개가 기록 없이 사라짐 → 아침 순서(05:55~08:45)가 끝날 때까지 줍고 다시 해 봄. 깨우기 core/runner/kick/seokonomy-lock.txt",
+   "late_ok_min": 110,
+   "late_why_1226": "12/26 듀엣 A(석스님 12/26 석코노미 공개 지키기): 줍는 창이 30분뿐이라 토요일처럼 큰 자리가 한 시간 넘게 차면 그 주 공개가 기록 없이 사라짐 → 아침 순서(05:55~08:45)가 끝날 때까지 줍고 다시 해 봄. 깨우기 core/runner/kick/seokonomy-lock.txt",
    "checkouts": [
     {
      "repo": "seoks-ledger",
@@ -11222,7 +11245,8 @@
    "checkouts": [
     {
      "repo": "seoks-ledger",
-     "link": "{tmp}/ledger"
+     "link": "{tmp}/ledger",
+     "own": "long"
     },
     {
      "repo": "top100",
@@ -11303,7 +11327,8 @@
    "timeout_min_before": 10,
    "min_gap_min": 30,
    "timeout_why2": "12/24 금융 신선도: 서버 CPU steal(12/23부터 걸린 시간이 CPU의 3~4배) 때문에 22:59 회차가 10분 한도에 끊김(CPU 149초) → 20분 · 뒤따름 하루 18번 → 30분 간격으로 묶음",
-   "home_why": "12/25 집 먼저 해 봤다가 되돌림 — crosscheck.py가 서버 지표 풀(대만 월매출·관세청)을 읽는데 집 PC에는 풀이 없어 공개 요약으로 줄어듦. 풀을 집에 옮기기 전에는 서버"
+   "home_why": "12/25 집 먼저 해 봤다가 되돌림 — crosscheck.py가 서버 지표 풀(대만 월매출·관세청)을 읽는데 집 PC에는 풀이 없어 공개 요약으로 줄어듦. 풀을 집에 옮기기 전에는 서버",
+   "ledger_own_why": "12/26 듀엣 A: 큰 자리의 긴 작업이 장부 기본 사본(seoks-ledger@main) 잠금을 쥔 동안 장부를 쓰는 작은 작업(한 주 표·소화 카드·ETF 판·주간 안건 등)이 자리가 비어도 못 돎(12:16부터 한 시간 넘게) → 장부는 따로 사본 long(긴 작업끼리 함께 씀)"
   },
   {
    "name": "radar-flow-check",
@@ -12968,7 +12993,12 @@
    "settle": {
     "skip": "장중·발표형·파생 — 굳는 시각 점검 밖(core/data/SETTLE.md 2절)"
    },
-   "own_clone": "yf"
+   "own_clone": "yf",
+   "skip_if": "python3 \"$RUNNER_HUB/core/runner/checks.py\" us-no-new-close core/data/yf_est.json at",
+   "skip_on": [
+    "cron"
+   ],
+   "skip_why": "12/26 듀엣 A: 미국 휴장 다음 날 아침 칸은 새 종가가 없어 건너뜀(토 12/26에 세 작업이 큰 자리 59분). 깨움·저녁 칸은 그대로 돎"
   },
   {
    "name": "yf-est-sp500",
@@ -18828,7 +18858,19 @@
    "frac": 0.5,
    "min_min": 10,
    "max_min": 240,
-   "about": "12/20 a-takeover 금융 연계 점검: 정시 칸이 late_ok_min의 절반(10~240분) 넘게 밀리면 감시·줄세움과 같은 차례(0, 그다음 priority)(runner.py cron_aged) — 12/17~19 2일 37곳 놓침(cron은 감시·뒤잇기 뒤라 자리가 늘 차면 칸이 사라짐). 끄려면 off: true"
+   "about": "12/20 a-takeover 금융 연계 점검: 정시 칸이 late_ok_min의 절반(10~240분) 넘게 밀리면 감시·줄세움과 같은 차례(0, 그다음 priority)(runner.py cron_aged) — 12/17~19 2일 37곳 놓침(cron은 감시·뒤잇기 뒤라 자리가 늘 차면 칸이 사라짐). 끄려면 off: true",
+   "front_min": 90,
+   "front_yield": [
+    "fresh-gate-brief",
+    "brief-precheck",
+    "brief-lock",
+    "brief-switch",
+    "brief-release",
+    "seokonomy-refs",
+    "seokonomy-lock",
+    "seokonomy-release"
+   ],
+   "front_about": "12/26 듀엣 A(토 09:28~13:10 스무 개가 넉 시간 밀림): front_min분 넘게 자리를 못 잡은 작업(정시·감시·뒤잇기·깨움 모두, 정시는 줍는 창의 8할이 더 짧으면 그때)을 앞줄로. 자리마다 앞줄 하나, 보통 차례 하나를 번갈아 내보냄. 아침 순서가 먼저이고 front_yield 작업은 앞줄 차례에도 앞. 끄려면 front_min을 뺌(runner.py cand_key)"
   }
  }
 }
