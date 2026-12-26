@@ -1,0 +1,10 @@
+{
+ "id": "20261227-gpt-건설지출-값",
+ "to": "gpt",
+ "model": "gpt-6.3-astra",
+ "title": "데이터센터 건설 지출과 전력 건설 지출 첫 발표치 모으기",
+ "rules": "work",
+ "want": "json",
+ "timeout_min": 30,
+ "prompt": "너는 거시 통계 자료를 모으는 사람이다. 웹에서 원자료를 찾아 숫자를 그대로 옮긴다. 추정, 계산, 반올림을 하지 않는다. 못 찾은 칸은 null로 두고 이유를 적는다. 답은 한국어, JSON 하나로만 한다.\n\n1. 미국 Census 건설 지출(C30)의 민간 데이터센터(Private, Data center) 계절조정 연율, 단위 백만 달러. 2023-01부터 가장 최근 달까지 달마다. 지금까지 고쳐진 최신 판. 원천은 census.gov/construction/c30 의 데이터센터 항목 파일(privsatime 등)이다.\n2. 미국 전체 전력 건설 지출(TLPWRCONS, Total Construction Spending: Power, 계절조정 연율, 백만 달러)의 달별 '처음 발표치'와 처음 발표일. 2024-06부터 가장 최근 달까지. 원천은 ALFRED(alfred.stlouisfed.org)나 Census의 그달 보도자료(release 파일)다. 최신 판이 아니라 그달 보도자료에 처음 나온 값이어야 한다.\n\nJSON 모양: {\"dc\": {\"src\": \"주소\", \"asof\": \"판 날짜\", \"v\": {\"2023-01\": 숫자}}, \"pwr_first\": {\"src\": [\"주소\"], \"v\": {\"2024-06\": {\"value\": 숫자, \"released\": \"YYYY-MM-DD\"}}}, \"missing\": [\"까닭\"]}"
+}
