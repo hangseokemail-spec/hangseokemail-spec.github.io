@@ -1,9 +1,9 @@
 {
  "sat": "2026-12-26",
- "at": "2026-12-26T20:33:29+09:00",
- "text_sha": "5f7a65a7d0aec9e07107aafb4df9411f10181bac2da7c272898c9e487dc0d6e4",
- "textfit": 1,
- "old": 1,
+ "at": "2026-12-26T20:41:27+09:00",
+ "text_sha": "9dc6c25fa9348f5915156928665997391741f735549e7ca3988a3db50cc63b4c",
+ "textfit": 0,
+ "old": 0,
  "new": 0,
  "n3": "새 화면 공개 · core/seokonomy/issues/n3/2026-12-26.json · 깊이 있음",
  "seen": [
@@ -24,10 +24,9 @@
  ],
  "lines_old": [
   "## 세로 /seokonomy/: 여러 줄 상자 19 · 들쭉 0",
-  "## 가로 /seokonomy/: 여러 줄 상자 12 · 들쭉 1",
-  "    1상자   1줄 최대   5px justify  맞춤=True | div.v3-side > ul.v3-list > li | 트럼프 대통령은 칩 수출통제법에 서명하겠다고 밝혔다11. 기한은 1월 1",
+  "## 가로 /seokonomy/: 여러 줄 상자 12 · 들쭉 0",
   "## 폰 /seokonomy/: 여러 줄 상자 35 · 들쭉 0",
-  "합계 들쭉 1상자 — 고칠 것",
+  "합계 들쭉 0상자 — 통과",
   "글꼴 세로: Pretendard 실제",
   "글꼴 가로: Pretendard 실제",
   "글꼴 폰: Pretendard 실제"
