@@ -1,57 +1,21 @@
 {
- "at": "2026-12-26T14:45+09:00",
+ "at": "2026-12-26T14:52+09:00",
  "state": "고장",
  "warn_min": 30,
  "alarm_min": 45,
- "waiting": 9,
+ "waiting": 4,
  "late": [
   {
    "job": "peer-model-watch",
    "why": "cron",
    "since": "2026-12-26T09:27+09:00",
-   "min": 318
-  },
-  {
-   "job": "ui-probe-market",
-   "why": "cron",
-   "since": "2026-12-26T09:28+09:00",
-   "min": 316
+   "min": 325
   },
   {
    "job": "kr-stocks-daily",
    "why": "queue",
    "since": "2026-12-26T10:28+09:00",
-   "min": 256
-  },
-  {
-   "job": "radar-code-cards",
-   "why": "cron",
-   "since": "2026-12-26T13:36+09:00",
-   "min": 68
-  },
-  {
-   "job": "etf-us-changes",
-   "why": "after",
-   "since": "2026-12-26T14:03+09:00",
-   "min": 41
-  },
-  {
-   "job": "agent-tasks",
-   "why": "watch",
-   "since": "2026-12-26T14:11+09:00",
-   "min": 33
-  },
-  {
-   "job": "wealth-council-gemini",
-   "why": "cron",
-   "since": "2026-12-26T14:14+09:00",
-   "min": 31
-  },
-  {
-   "job": "criteria-shadow",
-   "why": "after",
-   "since": "2026-12-26T14:14+09:00",
-   "min": 31
+   "min": 264
   }
  ],
  "letter_at": "2026-12-26T14:02+09:00"
