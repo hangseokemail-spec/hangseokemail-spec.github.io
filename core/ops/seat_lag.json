@@ -1,5 +1,5 @@
 {
- "at": "2026-12-26T14:19+09:00",
+ "at": "2026-12-26T14:20+09:00",
  "state": "고장",
  "warn_min": 30,
  "alarm_min": 45,
@@ -9,31 +9,31 @@
    "job": "peer-model-watch",
    "why": "cron",
    "since": "2026-12-26T09:27+09:00",
-   "min": 292
+   "min": 293
   },
   {
    "job": "wealth-ports-weekly",
    "why": "cron",
    "since": "2026-12-26T09:29+09:00",
-   "min": 290
+   "min": 291
   },
   {
    "job": "drive-inbox",
    "why": "cron",
    "since": "2026-12-26T09:29+09:00",
-   "min": 290
+   "min": 291
   },
   {
    "job": "ui-probe-market",
    "why": "cron",
    "since": "2026-12-26T09:28+09:00",
-   "min": 290
+   "min": 291
   },
   {
    "job": "wealth-co-need",
    "why": "watch",
    "since": "2026-12-26T10:17+09:00",
-   "min": 242
+   "min": 243
   },
   {
    "job": "kr-stocks-daily",
@@ -42,16 +42,16 @@
    "min": 231
   },
   {
-   "job": "radar-numbers",
-   "why": "cron",
-   "since": "2026-12-26T12:10+09:00",
-   "min": 128
-  },
-  {
    "job": "report-lens",
    "why": "after",
    "since": "2026-12-26T12:26+09:00",
    "min": 113
+  },
+  {
+   "job": "pb-evo",
+   "why": "after",
+   "since": "2026-12-26T13:36+09:00",
+   "min": 43
   },
   {
    "job": "radar-code-cards",
@@ -60,16 +60,10 @@
    "min": 43
   },
   {
-   "job": "pb-evo",
-   "why": "after",
-   "since": "2026-12-26T13:36+09:00",
-   "min": 42
-  },
-  {
    "job": "digest-sync",
    "why": "watch",
    "since": "2026-12-26T13:40+09:00",
-   "min": 39
+   "min": 40
   }
  ],
  "letter_at": "2026-12-26T14:02+09:00"
