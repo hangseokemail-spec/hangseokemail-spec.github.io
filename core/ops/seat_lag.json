@@ -1,15 +1,15 @@
 {
- "at": "2026-12-26T22:16+09:00",
+ "at": "2026-12-26T22:21+09:00",
  "state": "고장",
  "warn_min": 30,
  "alarm_min": 45,
- "waiting": 2,
+ "waiting": 3,
  "late": [
   {
    "job": "future-week",
    "why": "cron",
    "since": "2026-12-26T21:12+09:00",
-   "min": 64
+   "min": 68
   }
  ],
  "letter_at": "2026-12-26T21:25+09:00"
