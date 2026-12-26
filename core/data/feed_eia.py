@@ -19,8 +19,10 @@ vs5(%)와 그 13주 변화(%p). 일별 판에서 쓸 때는 `avail`(기준 주 �
 """
 import argparse
 import datetime as dt
+import html
 import json
 import os
+import re
 import sys
 import time
 import urllib.error
@@ -147,9 +149,57 @@ def fetch(key, sid, route, old):
     raise RuntimeError(' / '.join(errs) or '0건')
 
 
+def join_public(got, old, name):
+    """키 없는 원천에서 받은 값(got)을 지난 값(old)에 덧붙임 — 겹치는 최근 네 주가 1% 안에서 같을 때만, 새 주만."""
+    if not got:
+        raise RuntimeError(f'{name} 0건')
+    if old and max(got) < max(old):
+        raise RuntimeError(f'{name} 최근 주 {max(got)}가 가진 값({max(old)})보다 옛날')
+    if old:  # 같은 주 값이 EIA 값과 1% 넘게 다르면 다른 계열·단위로 보고 쓰지 않음
+        same = [k for k in sorted(got) if k in old][-4:]
+        if not same or any(abs(got[k] - old[k]) > 0.01 * max(abs(old[k]), 1) for k in same):
+            raise RuntimeError(f'{name} 값이 EIA 지난 값과 안 맞음(' + ', '.join(same) + ')')
+    merged = dict(old)
+    merged.update({k: v for k, v in got.items() if k not in old or k > max(old)})
+    return sorted((p, v) for p, v in merged.items() if p >= START)
+
+
+MON = {m: i + 1 for i, m in enumerate('Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec'.split())}
+
+
+def parse_leaf(page):
+    """EIA 시계열 화면(LeafHandler) 표 → {주: 값}. 줄마다 'YYYY-Mon' 칸 뒤에 (MM/DD, 값)이 다섯 쌍까지."""
+    got, year, day = {}, None, None
+    for cell in re.findall(r'<td[^>]*>(.*?)(?=</?t[dr]\b)', page, re.S | re.I):
+        s = html.unescape(re.sub(r'<[^>]+>', '', cell)).replace('\xa0', ' ').strip()
+        m = re.fullmatch(r'(\d{4})-([A-Z][a-z]{2})', s)
+        if m:
+            year, day = int(m.group(1)), None
+            continue
+        m = re.fullmatch(r'(\d{2})/(\d{2})', s)
+        if m and year:
+            day = f'{year}-{m.group(1)}-{m.group(2)}'
+            continue
+        if day:
+            v = fnum(s.replace(',', ''))
+            if v is not None:
+                got[day] = v
+            day = None
+    return got
+
+
+def leaf_rows(sid, old):
+    """12/26 — EIA 공개 시계열 화면(키 없음). 같은 id·주·단위에 2003년 앞까지 다 있다. api.eia.gov가 막힌 자리의 첫 예비."""
+    url = f'https://www.eia.gov/dnav/pet/hist/LeafHandler.ashx?f=W&n=PET&s={sid}'
+    req = urllib.request.Request(url, headers={'User-Agent': 'Mozilla/5.0 (compatible; seoks feed_eia/1)'})
+    CALLS['leaf'] = CALLS.get('leaf', 0) + 1
+    with urllib.request.urlopen(req, timeout=25) as r:
+        page = r.read().decode('utf-8', 'replace')
+    return join_public({k: v for k, v in parse_leaf(page).items() if k >= START}, old, 'EIA 화면')
+
+
 def fred_rows(sid, old):
-    """EIA 길이 막힐 때(12/24 서버 IP에 Akamai 403 'Access Denied') 두 번째 원천: FRED가 같은 EIA 주간 계열을 같은 id·같은
-    주(금요일)·같은 단위로 올린다. 키 없이 fredgraph.csv, 최근 2년만 받아 지난 값에 덧붙임(빈칸만 채우고 옛 값은 그대로)."""
+    """그다음 예비: FRED가 같은 EIA 주간 계열을 같은 id·같은 주(금요일)·같은 단위로 올린다. 키 없이 fredgraph.csv, 최근 2년만."""
     since = (now_kst().date() - dt.timedelta(days=730)).isoformat()
     url = f'https://fred.stlouisfed.org/graph/fredgraph.csv?id={sid}&cosd={since}'
     req = urllib.request.Request(url, headers={'User-Agent': 'seoks-macro/1.0'})  # FRED는 Accept 머리말·Mozilla UA를 막음(macro_us.py 12/3)
@@ -161,17 +211,7 @@ def fred_rows(sid, old):
         p, _, v = ln.partition(',')
         if len(p) == 10 and fnum(v) is not None:
             got[p] = fnum(v)
-    if not got:
-        raise RuntimeError('FRED 0건')
-    if old and max(got) < max(old):
-        raise RuntimeError(f'FRED 최근 주 {max(got)}가 가진 값({max(old)})보다 옛날')
-    if old:  # 같은 주 값이 EIA 값과 1% 넘게 다르면 다른 계열·단위로 보고 쓰지 않음
-        same = [k for k in got if k in old][-4:]
-        if not same or any(abs(got[k] - old[k]) > 0.01 * max(abs(old[k]), 1) for k in same):
-            raise RuntimeError('FRED 값이 EIA 지난 값과 안 맞음(' + ', '.join(same) + ')')
-    merged = dict(old)
-    merged.update({k: v for k, v in got.items() if k not in old or k > max(old)})
-    return sorted((p, v) for p, v in merged.items() if p >= START)
+    return join_public(got, old, 'FRED')
 
 
 def build(rows):
@@ -228,49 +268,63 @@ def main():
         'id': 'eia:wpsr', 'src': 'U.S. Energy Information Administration — Weekly Petroleum Status Report (API v2)',
         'release': '미 동부 수요일 10:30(휴일 주는 하루 밀림) → 서버 목 06:05 KST(예비 금 06:05)',
     })
-    if not name:
-        status['fail']['key'] = '서버 비밀값에 EIA_API_KEY·EIA_KEY 없음'
-    else:
-        key = os.environ[name].strip()
+    if not name:   # 12/26: 키가 없는 자리(집 PC·Actions)에서는 공개 화면으로만
+        status['no_key'] = '비밀값에 EIA_API_KEY·EIA_KEY 없음 — 공개 화면으로만'
+    key = os.environ[name].strip() if name else None
+    if key:
         SECRET.append(key)
-        series = dict(res.get('series') or {})
-        for sid, nm, unit, route in SERIES:
-            if time.time() > DEADLINE[0]:
-                status['fail'][sid] = '시간 한도 — 다음 회차'
-                continue
-            try:
-                old = {r[0]: r[1] for r in ((series.get(sid) or {}).get('rows') or [])}
+    api_down = None if key else '키 없음'
+    series = dict(res.get('series') or {})
+    for sid, nm, unit, route in SERIES:
+        if time.time() > DEADLINE[0]:
+            status['fail'][sid] = '시간 한도 — 다음 회차'
+            continue
+        try:
+            old = {r[0]: r[1] for r in ((series.get(sid) or {}).get('rows') or [])}
+            errs, rows, partial = [], None, False
+            if api_down:
+                errs.append('EIA ' + api_down)
+            else:
                 try:
                     rows, partial = fetch(key, sid, route, old)
                 except Exception as e:
-                    if not old:
-                        raise
-                    try:   # 12/25: 403뿐 아니라 404·503 등 어떤 EIA 오류든 FRED를 한 번 더 본다
-                        rows, partial = fred_rows(sid, old), False  # 지난 값이 있어야 5년 평균이 이어짐
-                    except Exception as f:
-                        raise RuntimeError('EIA ' + scrub(e)[:80] + ' · FRED ' + scrub(f)[:80])
-                    status.setdefault('fred', {})[sid] = 'EIA ' + scrub(e)[:60] + ' → FRED로 받음'
-                if partial:
-                    status.setdefault('partial', []).append(sid)
-                r5 = build(rows)
-                last = r5[-1]
-                series[sid] = {'name': nm, 'unit': unit, 'first': r5[0][0], 'last_week': last[0], 'n': len(r5),
-                               'last': {'week': last[0], 'value': last[1], 'avg5': last[2], 'vs5_pct': last[3], 'wow': last[4]},
-                               'rows': r5}
-                status['ok'].append(sid)
-            except Exception as e:
-                status['fail'][sid] = scrub(e)
-            time.sleep(0.6)
-        res['series'] = series
-        if 'WCESTUS1' in series:
-            res['m17'] = m17(series['WCESTUS1']['rows'])
-            res['last_week'] = series['WCESTUS1']['last_week']
-        if status['ok']:   # 하나도 못 받았으면 만든 시각을 새로 찍지 않는다(12/25 — 시각만 보는 감시가 11번 실패를 놓침)
-            res['made'] = t
-        res['tried'] = t
+                    errs.append('EIA ' + scrub(e)[:80])
+                    if 'HTTP 403' in str(e):   # 이 자리의 IP가 막힘 — 남은 계열은 API를 다시 부르지 않음
+                        api_down = 'HTTP 403(앞 계열에서 막힘)'
+            for label, fn in (('leaf', leaf_rows), ('fred', fred_rows)):
+                if rows is not None:
+                    break
+                if not old:   # 지난 값과 견줄 수 없으면 공개 화면 값은 쓰지 않음
+                    raise RuntimeError(' · '.join(errs) + ' · 견줄 지난 값 없음')
+                try:
+                    rows = fn(sid, old)
+                    status.setdefault(label, {})[sid] = errs[0][:60] + ' → ' + {'leaf': 'EIA 공개 화면', 'fred': 'FRED'}[label] + '으로 받음'
+                except Exception as f:
+                    errs.append(label + ' ' + (scrub(f) or type(f).__name__)[:80])
+            if rows is None:
+                raise RuntimeError(' · '.join(errs))
+            if partial:
+                status.setdefault('partial', []).append(sid)
+            r5 = build(rows)
+            last = r5[-1]
+            series[sid] = {'name': nm, 'unit': unit, 'first': r5[0][0], 'last_week': last[0], 'n': len(r5),
+                           'last': {'week': last[0], 'value': last[1], 'avg5': last[2], 'vs5_pct': last[3], 'wow': last[4]},
+                           'rows': r5}
+            status['ok'].append(sid)
+        except Exception as e:
+            status['fail'][sid] = scrub(e)
+        time.sleep(0.6)
+    res['series'] = series
+    if 'WCESTUS1' in series:
+        res['m17'] = m17(series['WCESTUS1']['rows'])
+        res['last_week'] = series['WCESTUS1']['last_week']
+    if status['ok']:   # 하나도 못 받았으면 만든 시각을 새로 찍지 않는다(12/25 — 시각만 보는 감시가 11번 실패를 놓침)
+        res['made'] = t
+    res['tried'] = t
     status['calls'] = CALLS['eia']
-    if CALLS.get('fred'):
-        status['calls_fred'] = CALLS['fred']
+    for k in ('leaf', 'fred'):
+        if CALLS.get(k):
+            status['calls_' + k] = CALLS[k]
     res['status'] = status
     os.makedirs(os.path.dirname(path), exist_ok=True)
     tmp = path + '.tmp'
@@ -278,7 +332,7 @@ def main():
         json.dump(res, f, ensure_ascii=False, separators=(',', ':'))
         f.write('\n')
     os.replace(tmp, path)
-    print(f"EIA: 성공 {len(status['ok'])}/{len(SERIES)} · 실패 {list(status['fail'])} · 호출 {CALLS['eia']} · 최근 주 {res.get('last_week')}")
+    print(f"EIA: 성공 {len(status['ok'])}/{len(SERIES)} · 실패 {json.dumps(status['fail'], ensure_ascii=False)[:300]} · 호출 {CALLS['eia']} · 최근 주 {res.get('last_week')}")
     w = (res.get('series') or {}).get('WCESTUS1', {}).get('last')
     if w:
         print(f"  원유 상업 재고 {w['week']}: 5년 평균 대비 {w['vs5_pct']}% · 전주 {w['wow']}")
