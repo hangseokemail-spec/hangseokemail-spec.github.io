@@ -1,12 +1,7 @@
 {
  "about": "신호줄 감시(서버 signal-watch) 편지 상태 — core/signal/README.md",
- "updated": "2026-12-26T15:34:09+09:00",
+ "updated": "2026-12-26T15:36:48+09:00",
  "letters": {
-  "core/signal/design/inbox/20261225-2020-a-takeover-구구탑-3D-1층-고친-둘.md": {
-   "app": "design",
-   "status": "no-route",
-   "at": "2026-12-25T20:26:46+09:00"
-  },
   "core/signal/finance/inbox/20261225-2023-노선도-점검-빠짐.md": {
    "app": "finance",
    "status": "no-route",
@@ -512,6 +507,13 @@
    "app": "b",
    "status": "deferred",
    "at": "2026-12-26T15:34:09+09:00",
+   "not_before": "2026-12-28T20:00:00+09:00",
+   "note": "계정 B 쉼 창"
+  },
+  "core/b/inbox/20261226-1535-대세-반영-2026-12-24.md": {
+   "app": "b",
+   "status": "deferred",
+   "at": "2026-12-26T15:36:48+09:00",
    "not_before": "2026-12-28T20:00:00+09:00",
    "note": "계정 B 쉼 창"
   }
