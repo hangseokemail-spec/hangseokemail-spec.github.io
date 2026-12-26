@@ -861,3 +861,4 @@
 {"at": "2026-12-27T06:11:57+09:00", "id": "20261227-0605-gpt-결-새글", "who": "gpt", "route": null, "model": "codex:gpt-6.3-astra", "sec": 297, "tokens": null, "kind": null, "title": "결 3.16 새 글(오늘의 부적, 2027 습관, 모임 기운)"}
 {"at": "2026-12-27T07:08:58+09:00", "id": "grok-x-20261227-gpt", "who": "gpt", "route": null, "model": "codex:gpt-6.1-sol", "sec": 85, "tokens": null, "kind": "research", "title": "밤사이 X 업계 반응 20261227(그록X 대신)"}
 {"at": "2026-12-27T07:18:04+09:00", "id": "20261227-gpt-건설지출-값", "who": "gpt", "route": null, "model": "codex:gpt-6.3-astra", "sec": 209, "tokens": null, "kind": null, "title": "데이터센터 건설 지출과 전력 건설 지출 첫 발표치 모으기", "where": "home-desktop-knu9eat"}
+{"at": "2026-12-27T07:16:26+09:00", "id": "20261227-gpt-실행기-앞줄-재검토", "who": "gpt", "route": null, "model": "codex:gpt-6.3-astra", "sec": 104, "tokens": null, "kind": null, "title": "실행기 앞줄 고친 판 재검토", "where": "home-desktop-knu9eat"}
