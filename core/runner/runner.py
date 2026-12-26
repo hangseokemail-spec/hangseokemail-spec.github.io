@@ -2070,6 +2070,10 @@ def home_blocked(js, now):
         return False
     if p.get('back_why') == 'home_failed':   # 이유가 없는 옛 표시는 안 잡은 것으로 보고 다시 묻는다(실패하면 이번엔 이유가 적힘)
         return True
+    # 12/26 듀엣 A: 켜졌다는 기록(alive)이 있는 PC가 하나도 없으면 다시 묻지 않는다 — home_first 작업(macro-eia·tg-getfeed·pb-live 등)이 꺼진 PC에
+    # 30분마다 되물으며 took_back이 새로 적혀 took_back_starve_min(120분)에 닿지 못하던 것(macro-eia 12/25 21:07~12/26 03:12 열두 번)
+    if not home_alive(now):
+        return True
     m = took_back_min(js, now)
     # 이미 굶은 차례(되찾은 지 took_back_starve_min 넘음)면 다시 집에 넘기지 않고 서버가 맨 앞에서 돈다(다시 묻다 안 잡으면 기다림이 처음부터 다시 셈)
     return m is None or m < SERVER.get('home_retry_min', 30) or m > SERVER.get('took_back_starve_min', 120)
