@@ -67,4 +67,19 @@ rc, r, _ = run({}, leaf_fail=('WPULEUS3',))
 assert rc == 1 and 'WPULEUS3' in r['status']['fail'] and r['series']['WPULEUS3']['last_week'] == '2026-12-11', r['status']
 rc, r, _ = run({}, leaf_fail=[s[0] for s in E.SERIES])
 assert rc == 1 and r['made'] == src['made'] and not r['status']['ok']
+E.leaf_rows = E.fred_rows = None
+with tempfile.TemporaryDirectory() as d:   # --add: 맞는 값은 붙이고, 지난 주가 다르면 막음
+    os.makedirs(os.path.join(d, 'core', 'series')); p = os.path.join(d, 'core', 'series', 'us_eia.json')
+    json.dump(src, open(p, 'w', encoding='utf-8'), ensure_ascii=False)
+    rows = {k: {'2026-12-11': v, '2026-12-18': v} for k, v in vals.items()}
+    rows['WGTSTUS1']['2026-12-11'] *= 2
+    f = os.path.join(d, 'a.json'); json.dump({'by': 't', 'rows': rows}, open(f, 'w'))
+    sys.argv = ['x', '--hub', d, '--add', f]
+    with contextlib.redirect_stdout(io.StringIO()):
+        try:
+            E.main()
+        except SystemExit as e:
+            assert e.code == 1
+    r = json.load(open(p, encoding='utf-8'))
+    assert r['last_week'] == '2026-12-18' and list(r['status']['fail']) == ['WGTSTUS1'], r['status']
 print('feed_eia 시험 통과')

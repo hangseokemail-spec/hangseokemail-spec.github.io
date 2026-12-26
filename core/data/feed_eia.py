@@ -6,6 +6,7 @@
 발표가 하루 밀린 주를 줍기). 발표: 미 동부 수요일 10:30(겨울 = 목 00:30 KST, 여름 = 수 23:30 KST).
 
   python3 core/data/feed_eia.py --hub .        # 6계열 전부(2003~) 다시 받아 덮어씀 — 요청 6번 안팎
+  python3 core/data/feed_eia.py --hub . --add 값.json   # 모든 자리가 막힌 주: 공개 화면에서 읽은 값을 넣음(지난 네 주 대조)
 
 계열(EIA 옛 series id = PET.<id>.W):
   WCESTUS1 원유 상업 재고(SPR 제외) · WCSSTUS1 전략비축유 · WGTSTUS1 휘발유 재고 · WDISTUS1 정제유 재고 (천 배럴)
@@ -191,7 +192,7 @@ def parse_leaf(page):
 def leaf_rows(sid, old):
     """12/26 — EIA 공개 시계열 화면(키 없음). 같은 id·주·단위에 2003년 앞까지 다 있다. api.eia.gov가 막힌 자리의 첫 예비."""
     url = f'https://www.eia.gov/dnav/pet/hist/LeafHandler.ashx?f=W&n=PET&s={sid}'
-    req = urllib.request.Request(url, headers={'User-Agent': 'Mozilla/5.0 (compatible; seoks feed_eia/1)'})
+    req = urllib.request.Request(url, headers={'User-Agent': 'seoks feed_eia/1'})
     CALLS['leaf'] = CALLS.get('leaf', 0) + 1
     with urllib.request.urlopen(req, timeout=25) as r:
         page = r.read().decode('utf-8', 'replace')
@@ -251,6 +252,7 @@ def m17(rows5):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('--hub', default='.')
+    ap.add_argument('--add', help='사람·세션이 EIA 공개 화면에서 읽은 주간 값 {"by","read_at","rows":{id:{주:값}}} — 지난 네 주가 맞을 때만 새 주를 붙임')
     a = ap.parse_args()
     path = os.path.join(a.hub, 'core', 'series', 'us_eia.json')
     try:
@@ -274,6 +276,9 @@ def main():
     if key:
         SECRET.append(key)
     api_down = None if key else '키 없음'
+    add = json.load(open(a.add, encoding='utf-8')) if a.add else None   # 12/26: 서버·Actions IP가 EIA에서 모두 403일 때 화면에서 읽어 넣는 길
+    if add:
+        status['by_hand'] = {'by': add.get('by'), 'read_at': add.get('read_at'), 'src': 'https://www.eia.gov/dnav/pet/hist/LeafHandler.ashx?f=W&n=PET&s=<id>'}
     series = dict(res.get('series') or {})
     for sid, nm, unit, route in SERIES:
         if time.time() > DEADLINE[0]:
@@ -282,7 +287,11 @@ def main():
         try:
             old = {r[0]: r[1] for r in ((series.get(sid) or {}).get('rows') or [])}
             errs, rows, partial = [], None, False
-            if api_down:
+            if add:
+                if not old:
+                    raise RuntimeError('견줄 지난 값 없음')
+                rows = join_public({k: float(v) for k, v in (add['rows'].get(sid) or {}).items()}, old, '읽어 넣은 값')
+            elif api_down:
                 errs.append('EIA ' + api_down)
             else:
                 try:
