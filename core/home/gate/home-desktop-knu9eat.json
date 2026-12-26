@@ -1,7 +1,7 @@
 {
- "at": "2026-12-25T16:34:53+09:00",
- "run": "62f9b945-1798184093",
- "sha": "62f9b945dc4d",
+ "at": "2026-12-27T07:13:55+09:00",
+ "run": "9a34b0c9-1798323235",
+ "sha": "9a34b0c935e7",
  "by": "home-desktop-knu9eat",
  "lane": "fast",
  "lane_apps": [
@@ -12,6 +12,7 @@
   "map"
  ],
  "apps": [
+  "pb",
   "map"
  ],
  "done": [
@@ -23,14 +24,11 @@
    0
   ]
  },
- "claimed": true,
- "ok": true,
- "end": true,
- "sec": 22,
  "lines": [
-  "16:34 CPU 43.1% · 남은 메모리 16.0GB · 그래픽 0% · 그 밖 17% · chrome 2% · git 1% · python 0%",
-  "map webkit: 끝 코드 0 · 11초",
-  "map chromium: 끝 코드 0 · 11초",
-  "map 적음: map 통과\nmap 새 판을 통과한 판으로 삼음"
+  "07:14 CPU 98.8% · 남은 메모리 14.1GB · 그래픽 0% · 그 밖 39% · webkit 30% · claude 7% · git 7% · playwright 2%",
+  "map chromium: 끝 코드 0 · 17초",
+  "map webkit: 끝 코드 0 · 17초",
+  "07:17 CPU 100.0% · 남은 메모리 12.9GB · 그래픽 0% · chrome 432% · 그 밖 20% · claude 4% · webkit 3% · node 2%",
+  "map 적음: map 통과"
  ]
 }
