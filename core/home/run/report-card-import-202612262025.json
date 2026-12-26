@@ -1,0 +1,7 @@
+{
+ "job": "report-card-import",
+ "why": "cron",
+ "slot": "20:25",
+ "changed": [],
+ "at": "2026-12-26T20:25:19+09:00"
+}
