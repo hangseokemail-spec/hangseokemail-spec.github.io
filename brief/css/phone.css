@@ -15,7 +15,7 @@
   .nf-cal h2 small{display:block;margin:4px 0 0}
   .nf-ov .l h2{font-size:21px;line-height:1.42}
   .nf-ov .fr-body{--fs:17px}.nf-ov .fr-body .lede{line-height:1.76}   /* 12/27: 한 줄에 두 글자쯤 더 들어가 줄마다 벌어짐이 준다 */
-  .nf-ev button{padding-inline:10px}.nf-ev .a{gap:3px;flex-wrap:wrap}.nf-ev i{width:22px;height:22px}.nf-ev b{font-size:18px;margin-left:1px}.nf-ev em,.nf-ev u{font-size:13px}
+  .nf-ev button{padding-inline:10px}.nf-ev .a{gap:3px;flex-wrap:wrap}.nf-ev i{width:22px;height:22px}.nf-ev b{font-size:18px;margin-left:1px}.nf-ev em,.nf-ev u{font-size:13px}.nf-ev li:last-child:nth-child(odd) u{margin-left:8px}
 
   /* 핫이슈 목록: 제목이 온 폭을 쓰고 숫자는 그 아래 한 줄로 */
   .hn-l button:not(.con){grid-template-columns:24px minmax(0,1fr);row-gap:2px;padding:10px 10px}
