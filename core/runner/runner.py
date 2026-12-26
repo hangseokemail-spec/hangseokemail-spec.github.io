@@ -1190,9 +1190,13 @@ def pinned_ok(job, now):
 def keep_since(new, old):
     """기다리는 동안 새 변화가 와서 pending을 새로 쓸 때 처음 기다리기 시작한 때를 물려받는다(12/26: at이 매번 지금으로 바뀌어 자주 바뀌는 작업이 밀린 줄도 모름).
     밤으로 미뤄 둔 것(night)은 기다린 것이 아니라 물려받지 않는다."""
-    t = (old or {}).get('since') or (old or {}).get('at')
-    if t and not old.get('night'):
-        new['since'] = t
+    old = old or {}
+    if old.get('night'):
+        return
+    now = now_kst()
+    ts = [x for x in (old.get('since') or old.get('at'), old.get('not_before')) if minutes_since(x, now) is not None]
+    if ts:   # 일부러 미뤄 둔 시간(메모리 재시도·막는 시간)은 기다린 것이 아니므로 둘 가운데 늦은 때
+        new['since'] = min(ts, key=lambda x: minutes_since(x, now))
 
 
 def due(lane, job, js, heads, now, since=None):
@@ -1220,6 +1224,9 @@ def due(lane, job, js, heads, now, since=None):
             js['pending'].update({k: old[k] for k in ('home_tried', 'took_back', 'back_why') if k in old})
         keep_since(js['pending'], old)
         night = watch_night(job, js, now)
+        left = minutes_since(old.get('not_before'), now) if old.get('night') else None
+        if not night and left is not None and left < 0:   # 이미 밤으로 미뤄 둔 감시는 새 푸시가 와도 그 시각까지 기다린다
+            night = dt.datetime.fromisoformat(old['not_before'])
         if night:
             js['pending'].update(not_before=night.isoformat(), night=True)
             if old and not old.get('night') and old.get('why') != 'watch':   # 기다리던 정시·뒤잇기 몫을 밤으로 끌고 가지 않는다(그 회차가 새 코드로 돌면 밤 몫은 rec_finish가 버리고, '이미 됨'이면 되살림)
@@ -1502,7 +1509,7 @@ def run_job(lane, job, why, slot, changed, no_push=False, push_branch=None):
     ctx = {'name': name, 'kst_date': t0.strftime('%Y-%m-%d'), 'kst_hm': t0.strftime('%H:%M'),
            'utc': dt.datetime.now(dt.timezone.utc).strftime('%Y-%m-%dT%H:%MZ'),
            'utc_date': dt.datetime.now(dt.timezone.utc).strftime('%Y-%m-%d'),
-           'slot': slot.strftime('%H:%M') if slot else '', 'branch': job.get('branch', 'main'), 'out': {}}
+           'slot': slot.strftime('%H:%M') if slot else '', 'slot_date': slot.astimezone(KST).strftime('%Y-%m-%d') if slot else '', 'branch': job.get('branch', 'main'), 'out': {}}
     sec = secrets()
     env_names = list(job.get('env', [])) + list(job.get('env_opt', []))
     missing = [n for n in job.get('env', []) if not has_secret(n, sec) and not (n in job.get('env_map', {}) and job['env_map'][n] in sec)]
@@ -1518,7 +1525,7 @@ def run_job(lane, job, why, slot, changed, no_push=False, push_branch=None):
         if job.get('skip_if_pre') and job.get('skip_if') and why in job.get('skip_on', SKIP_ON_DEFAULT):
             env0 = {'PATH': ':'.join([root('venv', 'bin'), root('node', 'bin'), '/usr/local/bin', '/usr/bin', '/bin']),
                     'HOME': root('home'), 'LANG': 'C.UTF-8', 'LC_ALL': 'C.UTF-8', 'TZ': 'UTC', 'PYTHONUNBUFFERED': '1',
-                    'RUNNER_HUB': root('hub'), 'RUNNER_ROOT': root(), 'RUNNER_WHY': why, 'RUNNER_SLOT': ctx['slot'],
+                    'RUNNER_HUB': root('hub'), 'RUNNER_ROOT': root(), 'RUNNER_WHY': why, 'RUNNER_SLOT': ctx['slot'], 'RUNNER_SLOT_DATE': ctx.get('slot_date', ''),
                     'RUNNER_LANE': lane, 'RUNNER_JOB': name, 'GIT_TERMINAL_PROMPT': '0'}
             env0.update({k: str(v) for k, v in job.get('vars', {}).items()})
             rc_p = skip_check(job, root('hub') if os.path.isdir(root('hub')) else root(), env0, logf)
@@ -1555,7 +1562,7 @@ def run_job(lane, job, why, slot, changed, no_push=False, push_branch=None):
                 'GITHUB_EVENT_NAME': {'cron': 'schedule', 'watch': 'push'}.get(why, 'workflow_dispatch'),
                 'RUNNER_HUB': root('hub'), 'RUNNER_ROOT': root(), 'RUNNER_TMP': tmp, 'RUNNER_CACHE': root('cache'),
                 'TMPDIR': tmp,  # O-hq-서버공간(12/3): 작업의 tempfile도 작업 임시 폴더에 — 끝나면 아래 finally가 지움(/tmp 38GB 재발 막기)
-                'RUNNER_WHY': why, 'RUNNER_SLOT': ctx['slot'], 'RUNNER_DOW': str(t0.isoweekday()),
+                'RUNNER_WHY': why, 'RUNNER_SLOT': ctx['slot'], 'RUNNER_SLOT_DATE': ctx.get('slot_date', ''), 'RUNNER_DOW': str(t0.isoweekday()),
                 'RUNNER_CHANGED': ' '.join(changed), 'RUNNER_LANE': lane, 'RUNNER_JOB': name,
                 'GIT_TERMINAL_PROMPT': '0',
             }
@@ -1751,6 +1758,14 @@ def wr_beat(name, phase, t0, t1=None, note=None, model=None):
         pass
 
 
+def night_back(js, why, status):
+    """밤으로 미룬 코드 감시: 새 코드로 돌아 끝났으면 버리고, 아니면 되살린다. 재시도가 잡혀 있으면 지우지 않고 그 회차가 끝날 때 다시 본다."""
+    if status == 'ok' or why == 'watch':
+        js.pop('night_watch', None)
+    elif js.get('night_watch') and not js.get('pending'):
+        js['pending'] = js.pop('night_watch')
+
+
 def rec_start(st, job, slot):
     """시작 표시(부르는 쪽이 상태 잠금 안에서 부르고 상태를 쓴다)."""
     name = job['name']
@@ -1831,10 +1846,8 @@ def rec_finish(lane, job, why, slot, changed, res, t0):
                 js['pending']['slot'] = slot.isoformat()
             rec['retry_at'] = nb.isoformat(timespec='minutes')
             rec['deferred'] = True   # watchdog이 hq에 한 줄(실패로 세지 않아 알림이 없던 것)
-        nw = js.pop('night_watch', None)
-        if nw and why != 'watch' and res['status'] != 'ok' and not js.get('pending'):
-            js['pending'] = nw
         gave_up = retry_plan(job, js, res, why, slot, changed, t1, rec)  # 재시도 장치(O-hq-군살빼기 ④)
+        night_back(js, why, res['status'])
         if not (res['status'] == 'skip' and job.get('log_skip') is False):  # 자주 도는 감시(신호줄)는 '건너뜀'을 기록에 안 남김
             write_log(rec)
         try:
@@ -1989,7 +2002,7 @@ def home_ask(name, stamp, r):
     """깨우기 표시 core/home/run/<작업>-<시각>.json 을 허브에 푸시(작업 폴더·저장소 잠금을 안 씀)."""
     sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(HERE)), 'core', 'home'))
     import tasks as HT
-    body = {'job': name, 'why': r[0], 'slot': r[1].strftime('%H:%M') if r[1] else '', 'changed': r[2], 'at': now_kst().isoformat(timespec='seconds')}
+    body = {'job': name, 'why': r[0], 'slot': r[1].strftime('%H:%M') if r[1] else '', 'slot_date': r[1].astimezone(KST).strftime('%Y-%m-%d') if r[1] else '', 'changed': r[2], 'at': now_kst().isoformat(timespec='seconds')}
     # 12/25 main이 아니라 기계 갈래 home-run에(넘김 표시·선점·끝 표시 커밋 셋이 main을 붐비게 해 서버 커밋이 밀리던 것)
     return HT.push_files({f'core/home/run/{name}-{stamp}.json': json.dumps(body, ensure_ascii=False, indent=1).encode()}, f'집 PC 먼저: {name} {stamp}(서버)',
                          url=repo_url(HUB_REPO), repo=root('repos', 'home-push.git'), tries=3, branch=HT.HR)
@@ -2052,9 +2065,7 @@ def home_check(job, js, now):
         js['last_ok'], js['last_ok_date'], js['last_ok_why'], js['fail_streak'] = mk['done'], hr['asked'][:10], hr['why'], 0
         if mk.get('pushed'):
             js['last_pushed'] = mk['done']
-        nw = js.pop('night_watch', None)
-        if nw and hr['why'] != 'watch' and mk.get('status', 'ok') != 'ok' and not js.get('pending'):
-            js['pending'] = nw   # 밤으로 미룬 코드 감시 — rec_finish와 같게
+        night_back(js, hr['why'], mk.get('status', 'ok'))   # 밤으로 미룬 코드 감시 — rec_finish와 같게
         write_log({'job': name, 'lane': lane_of(job), 'why': hr['why'], 'slot': (hr.get('slot') or '')[11:16] or None, 'start': mk.get('start', hr['asked']), 'end': mk['done'],
                    'sec': mk.get('sec'), 'status': mk.get('status', 'ok'), 'pushed': bool(mk.get('pushed')), 'seat': mk.get('where', 'home')})
         return 'done'
@@ -2171,16 +2182,18 @@ def waited(job, js, r, now):
     깨움은 줄 세움 파일 시각, 감시·뒤잇기·미룬 칸은 pending의 since(없으면 at), 정시는 칸 시각. 일부러 미룬 시간(not_before)·최소 간격·이미 시작한 뒤는 빼고 잰다."""
     p, ts = js.get('pending') or {}, []
     if r[0] == 'queue':
+        p = {}   # 깨움은 따로 미뤄 둔 몫의 시각을 물려받지 않는다
         try:
             ts.append(dt.datetime.fromtimestamp(os.path.getmtime(root('state', 'queue', job['name'])), KST))
         except OSError:
             pass
-    floors = [js.get('last_start')]
+    asked = p.get('home_tried') and p.get('since')
+    floors = [] if asked else [js.get('last_start')]   # 집 PC에 물어본 것은 시작이 아니다(물을 때마다 last_start가 지금이 되어 기다린 시간이 줄던 것)
     if p and not (p.get('night') and r[0] == 'cron'):
         ts.append(p.get('since') or p.get('at'))
         floors.append(p.get('not_before'))
         gap = pending_gap(job, p)
-        if gap and js.get('last_start'):
+        if gap and not asked and js.get('last_start'):
             m = minutes_since(js['last_start'], now)
             if m is not None:
                 floors.append(now - dt.timedelta(minutes=m - gap))
@@ -2195,17 +2208,28 @@ def waited(job, js, r, now):
 
 def first_missed(job, js, slot, now):
     """자주 도는 정시 작업은 칸이 계속 새것으로 바뀌어 기다린 시간이 늘 짧아 보인다 — 마지막으로 맡은 칸·끝난 때 뒤의 첫 칸(여섯 시간까지 되짚음)."""
+    if slot.tzinfo is None:
+        slot = slot.replace(tzinfo=KST)
     fm = front_min(job)
     ms = [m for m in (minutes_since(js.get('last_end') or js.get('init'), now), minutes_since(js.get('last_slot'), now)) if m is not None]
     if not fm or not ms or min(ms) < fm or minutes_since(slot, now) >= fm:
         return slot
     cs = [cron_parse(e) for e in (job.get('cron') or [])]
     t = now.replace(second=0, microsecond=0) - dt.timedelta(minutes=int(min(min(ms), 360)) - 1)
+    try:
+        window = dt.timedelta(minutes=max(60.0, float(job.get('late_ok_min', 90))))   # 한 시간 안에 되풀이되는 칸은 이어진 기다림으로 본다
+    except (TypeError, ValueError):
+        window = dt.timedelta(minutes=90)
+    first = prev = None
     while t < slot:
         if any(cron_match(c, t) for c in cs):
-            return t
+            if prev is None or (not job.get('daily') and t - prev > window):   # 앞 칸이 줍는 창을 넘겨 사라졌으면 그 사이는 기다린 것이 아니다
+                first = t
+            prev = t
         t += dt.timedelta(minutes=1)
-    return slot
+    if prev is None or (not job.get('daily') and slot - prev > window):
+        return slot
+    return first
 
 
 def front_min(job):
@@ -2242,7 +2266,7 @@ def cand_key(job, js, r, now, light, turn):
     브리프·석코노미 발행 작업(front_yield)은 앞줄 차례에도 그 앞(-3). 큰 자리는 큰 자리에서만 돌 수 있는 작업을 먼저(가벼운 것은 작은 자리 둘이 있음)."""
     mr = morning_rank(now, job['name'])
     slot = r[1].isoformat() if r[1] else ''
-    if turn:
+    if turn and front_min(job) is not None:
         if job['name'] in ((SERVER.get('cron_age_boost') or {}).get('front_yield') or []):
             return (mr, -3, -(job.get('priority') or 0), slot, job['name'])
         try:
@@ -2430,6 +2454,8 @@ def _tick(lane, guard):
                                           'since': (now - dt.timedelta(minutes=w)).isoformat(timespec='seconds')}
                         js['last_start'] = now.isoformat()
                         op = js.pop('pending', None) or {}
+                        if op.get('home_tried') and op.get('since'):   # 다시 물어도 처음 기다린 때는 그대로
+                            js['home_run']['since'] = op['since']
                         if op.get('night'):
                             js['night_watch'] = op   # rec_start와 같게 — 집에서 '이미 됨'이면 home_check가 되살림
                         if r[1]:
@@ -2457,7 +2483,7 @@ def _tick(lane, guard):
                         why, slot, changed = c[5]
                         t0 = rec_start(sts[ln], jobs[name], slot)
                         pick = (ln, jobs[name], why, slot, changed, lk, t0)
-                        sched.setdefault('front_last', {})[lane if light else 'big'] = c[1] == -2
+                        sched.setdefault('front_last', {})[lane if light else 'big'] = c[1] in (-3, -2)
                         if light and not second and not is_light(jobs[name]):   # 상태 잠금 안에서 적어야 큰 자리가 틈 없이 본다
                             jdump({'job': name, 'at': t0.isoformat()}, root('state', 'light_pass.json'))
                         break

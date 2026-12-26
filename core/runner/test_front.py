@@ -59,7 +59,7 @@ am = NOW.replace(hour=6, minute=30)
 ck('아침 순서가 앞', R.cand_key(J('prices-daily'), {}, ('cron', am, []), am, False, True) < R.cand_key(J('x'), {'pending': {'why': 'watch', 'at': ago(900)}}, W, am, False, True))
 ck('잘못된 칸도 끊지 않음', R.cand_key(J('a', late_ok_min='x', priority=None), {}, CR(500), NOW, False, True)[1], -2)
 R.SERVER['cron_age_boost'].pop('front_min')
-ck('front_min이 없으면 예전대로', order(cs)[1:3], ['st', 'hi'])
+ck('front_min이 없으면 예전대로', order(cs)[:2], ['st', 'hi'])
 R.SERVER['cron_age_boost']['front_min'] = 90
 
 
@@ -128,4 +128,28 @@ ck('앞 회차가 실패했으면 돎', skip('2026-12-26T11:10+09:00', at='2026-
 ck('시각을 못 읽으면 돎', skip('2026-12-26T11:10+09:00', at='?'), False)
 json.dump({}, open(os.path.join(hub, 'core', 'calendar.json'), 'w'))
 ck('휴장일 표가 없으면 돎', skip('2026-12-26T11:10+09:00'), False)
+# 12/27 아스트라 검토 일곱 가지
+ck('시간대 없는 칸', R.waited(every, {'last_end': ago(133), 'last_slot': ago(140)}, ('cron', NOW.replace(tzinfo=None), []), NOW), 130.0)
+two = J('t', cron=['0 7,12 * * *'], late_ok_min=30)
+ck('사라진 칸은 안 셈', R.waited(two, {'last_end': ago(360)}, ('cron', NOW.replace(hour=12, minute=0), []), NOW), 30.0)
+ck('집에 물어본 것은 시작이 아님', R.waited(J('a'), {'last_start': ago(5), 'pending': {'why': 'watch', 'at': ago(0), 'since': ago(150), 'home_tried': True}}, W, NOW), 150.0)
+os.utime(q, (NOW.timestamp() - 1800,) * 2)
+ck('깨움은 밤 예약과 따로', round(R.waited(J('k'), {'pending': {'why': 'watch', 'night': True, 'at': ago(300), 'not_before': (NOW + dt.timedelta(hours=8)).isoformat()}}, ('queue', None, []), NOW)), 30)
+b = {}; R.keep_since(b, {'at': ago(500), 'not_before': ago(5)}); ck('미룬 시간은 안 물려받음', b['since'], ago(5))
+R.SERVER['cron_age_boost']['off'] = True
+ck('앞줄을 끄면 발행도 보통 차례', R.cand_key(pub, {}, CR(4), NOW, False, True)[1] >= -1)
+R.SERVER['cron_age_boost'].pop('off')
+nb = NOW.replace(hour=21, minute=0)
+js = {'last_ok': ago(60 * 60), 'last_ok_date': '2026-12-24', 'pending': {'why': 'watch', 'changed': [], 'at': ago(100), 'night': True, 'not_before': nb.isoformat()}}
+R.due('main', cd, js, {}, NOW)
+ck('밤 예약은 새 푸시에도 그대로', (js['pending'].get('night'), js['pending'].get('not_before')), (True, nb.isoformat()))
+nw = {'why': 'watch', 'night': True}
+js = {'night_watch': dict(nw), 'pending': {'why': 'cron', 'retry': 'oom'}}; R.night_back(js, 'cron', 'fail'); ck('재시도 중에는 밤 감시를 지키고', js.get('night_watch'), nw)
+js.pop('pending'); R.night_back(js, 'cron', 'skip'); ck('그 회차가 이미 됨이면 되살림', js.get('pending'), nw)
+js = {'night_watch': dict(nw)}; R.night_back(js, 'cron', 'ok'); ck('성공하면 버림', js, {})
+os.environ['RUNNER_SLOT_DATE'] = '2026-12-25'
+json.dump({'us': {'closed': {'2026-12-25': 'x'}}}, open(os.path.join(hub, 'core', 'calendar.json'), 'w'))
+ck('자정을 넘겨 주운 25일 칸은 돎', skip('2026-12-26T01:10+09:00'), False)
+os.environ['RUNNER_SLOT_DATE'] = ''
+ck('시간대 없는 시각은 한국 시각', skip('2026-12-26T11:10'))
 print(f'앞줄 시험 통과 {n}')

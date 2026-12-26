@@ -211,8 +211,12 @@ def us_no_new_close(path=None, field=None):
         return 1
     kst = ZoneInfo('Asia/Seoul')
     now = dt.datetime.fromisoformat(os.environ['FAKE_NOW']) if os.environ.get('FAKE_NOW') else dt.datetime.now(kst)
-    now = now.astimezone(kst)
-    d = now.date() - dt.timedelta(days=1)
+    now = now.astimezone(kst) if now.tzinfo else now.replace(tzinfo=kst)
+    try:   # 자정을 넘겨 주운 칸은 돌린 날이 아니라 그 칸의 날로 본다
+        day = dt.date.fromisoformat(os.environ['RUNNER_SLOT_DATE'])
+    except (KeyError, ValueError):
+        day = now.date()
+    d = day - dt.timedelta(days=1)
     is_open = lambda x: x.weekday() < 5 and x.isoformat() not in closed
     if is_open(d):
         return 1
