@@ -2,24 +2,23 @@
  "ok": true,
  "errors": [],
  "warns": [
-  "v3 ③숫자 nums — 손 숫자(tok 없음) 192/192칸: nx_n1, nx_n10, nx_n100, nx_n101, nx_n102, nx_n104, nx_n105, nx_n106 — 풀·카드 토큰으로, 없으면 먼저 공동 풀에 (경고 — token_rule.json strict_from부터 실패)",
-  "v3 ⑤분량 week.칼럼 — 2,720자 — 800~2,200자",
+  "v3 ⑤분량 week.칼럼 — 2,711자 — 800~2,200자",
   "v3 ⑤분량 week.달라진 것 — 553자 — 420~480자"
  ],
  "gate_v3": {
   "fails": 0,
-  "warns": 3
+  "warns": 2
  },
  "stats": {
   "mode": "thin",
   "numbers": {
-   "places": 205,
-   "keys": 192,
-   "nums": 192,
+   "places": 226,
+   "keys": 210,
+   "nums": 210,
    "undefined": 0,
    "numlink_fail": 0,
-   "numlink_warn": 17,
-   "hand": 192,
+   "numlink_warn": 5,
+   "hand": 0,
    "tok_err": 0
   },
   "keep": {
@@ -32,7 +31,7 @@
   ]
  },
  "src": "core/seokonomy/hold/2026-12-26/seokonomy.json",
- "at": "2026-12-26T20:35+09:00",
+ "at": "2026-12-26T20:56+09:00",
  "date": "2026-12-26",
  "mode": "pre",
  "rehearsal": false
