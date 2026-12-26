@@ -1,99 +1,75 @@
 {
- "at": "2026-12-26T14:02+09:00",
+ "at": "2026-12-26T14:06+09:00",
  "state": "고장",
  "warn_min": 30,
  "alarm_min": 45,
- "waiting": 31,
+ "waiting": 26,
  "late": [
   {
    "job": "agy-usage",
    "why": "cron",
    "since": "2026-12-26T09:19+09:00",
-   "min": 283
+   "min": 286
   },
   {
    "job": "peer-model-watch",
    "why": "cron",
    "since": "2026-12-26T09:27+09:00",
-   "min": 275
-  },
-  {
-   "job": "ui-probe-market",
-   "why": "cron",
-   "since": "2026-12-26T09:28+09:00",
-   "min": 274
-  },
-  {
-   "job": "etf-us-changes",
-   "why": "cron",
-   "since": "2026-12-26T09:28+09:00",
-   "min": 274
+   "min": 279
   },
   {
    "job": "wealth-ports-weekly",
    "why": "cron",
    "since": "2026-12-26T09:29+09:00",
-   "min": 273
+   "min": 277
   },
   {
    "job": "drive-inbox",
    "why": "cron",
    "since": "2026-12-26T09:29+09:00",
-   "min": 273
+   "min": 277
+  },
+  {
+   "job": "ui-probe-market",
+   "why": "cron",
+   "since": "2026-12-26T09:28+09:00",
+   "min": 277
   },
   {
    "job": "etf-board",
    "why": "watch",
    "since": "2026-12-26T10:10+09:00",
-   "min": 232
+   "min": 235
   },
   {
    "job": "wealth-co-need",
    "why": "watch",
    "since": "2026-12-26T10:17+09:00",
-   "min": 225
-  },
-  {
-   "job": "agent-tasks",
-   "why": "watch",
-   "since": "2026-12-26T10:28+09:00",
-   "min": 214
+   "min": 228
   },
   {
    "job": "kr-stocks-daily",
    "why": "queue",
    "since": "2026-12-26T10:28+09:00",
-   "min": 214
+   "min": 217
   },
   {
    "job": "radar-numbers",
    "why": "cron",
    "since": "2026-12-26T12:10+09:00",
-   "min": 111
-  },
-  {
-   "job": "etf-gem-fill",
-   "why": "watch",
-   "since": "2026-12-26T12:23+09:00",
-   "min": 99
+   "min": 115
   },
   {
    "job": "report-lens",
    "why": "after",
    "since": "2026-12-26T12:26+09:00",
-   "min": 96
+   "min": 99
   },
   {
    "job": "silicon-index",
    "why": "cron",
    "since": "2026-12-26T12:33+09:00",
-   "min": 88
-  },
-  {
-   "job": "rise-relay",
-   "why": "cron",
-   "since": "2026-12-26T13:06+09:00",
-   "min": 56
+   "min": 92
   }
  ],
  "letter_at": "2026-12-26T14:02+09:00"
