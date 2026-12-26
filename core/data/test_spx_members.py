@@ -23,7 +23,7 @@ import json  # noqa: E402
 import tempfile  # noqa: E402
 with tempfile.TemporaryDirectory() as d:
     os.makedirs(f'{d}/core/data')
-    put = lambda v: json.dump({'sp500': v}, open(f'{d}/core/data/index_members.json', 'w'))
+    put = lambda v: json.dump({'sp500': v, 'sp500_asof': '2026-12-25'}, open(f'{d}/core/data/index_members.json', 'w'))
     assert M._universe_spx(d) == [], '명단 파일이 없으면 빈 목록'
     put([f'T{i}' for i in range(502)] + ['BRK.B'])
     assert len(M._universe_spx(d)) == 503 and 'BRK-B' in M._universe_spx(d)
