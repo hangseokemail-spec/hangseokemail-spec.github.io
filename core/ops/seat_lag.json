@@ -1,16 +1,46 @@
 {
- "at": "2026-12-26T09:49+09:00",
- "state": "늦음",
+ "at": "2026-12-26T09:58+09:00",
+ "state": "고장",
  "warn_min": 30,
  "alarm_min": 45,
- "waiting": 60,
+ "waiting": 58,
  "late": [
   {
-   "job": "tg-getfeed",
+   "job": "agy-usage",
    "why": "cron",
    "since": "2026-12-26T09:19+09:00",
-   "min": 30
+   "min": 38
+  },
+  {
+   "job": "top100-rank",
+   "why": "cron",
+   "since": "2026-12-26T09:21+09:00",
+   "min": 36
+  },
+  {
+   "job": "report-univ",
+   "why": "cron",
+   "since": "2026-12-26T09:21+09:00",
+   "min": 36
+  },
+  {
+   "job": "peer-model-watch",
+   "why": "cron",
+   "since": "2026-12-26T09:27+09:00",
+   "min": 31
+  },
+  {
+   "job": "chart-watch-auto",
+   "why": "watch",
+   "since": "2026-12-26T09:27+09:00",
+   "min": 31
+  },
+  {
+   "job": "macro-more-short",
+   "why": "cron",
+   "since": "2026-12-26T09:27+09:00",
+   "min": 31
   }
  ],
- "letter_at": "2026-12-26T07:11+09:00"
+ "letter_at": "2026-12-26T09:58+09:00"
 }
