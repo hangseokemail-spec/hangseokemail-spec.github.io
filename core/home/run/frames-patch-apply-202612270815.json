@@ -1,0 +1,7 @@
+{
+ "job": "frames-patch-apply",
+ "why": "cron",
+ "slot": "07:10",
+ "changed": [],
+ "at": "2026-12-27T08:16:01+09:00"
+}
