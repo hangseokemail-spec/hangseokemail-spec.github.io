@@ -1,22 +1,7 @@
 {
  "about": "신호줄 감시(서버 signal-watch) 편지 상태 — core/signal/README.md",
- "updated": "2026-12-26T13:34:30+09:00",
+ "updated": "2026-12-26T13:52:58+09:00",
  "letters": {
-  "core/signal/a-takeover/inbox/20261225-2016-design-구구탑-3D-로그인-서버와-첫-화면-묶음.md": {
-   "app": "a-takeover",
-   "status": "no-route",
-   "at": "2026-12-25T20:18:12+09:00"
-  },
-  "core/signal/finance/inbox/20261225-2014-노선도-점검-빠짐.md": {
-   "app": "finance",
-   "status": "no-route",
-   "at": "2026-12-25T20:18:12+09:00"
-  },
-  "core/signal/finance/inbox/20261225-2016-노선도-점검-빠짐.md": {
-   "app": "finance",
-   "status": "no-route",
-   "at": "2026-12-25T20:18:12+09:00"
-  },
   "core/signal/hq/inbox/20261225-2014-노선도-점검-빠짐.md": {
    "app": "hq",
    "status": "deferred",
@@ -504,6 +489,27 @@
    "app": "b",
    "status": "deferred",
    "at": "2026-12-26T13:34:30+09:00",
+   "not_before": "2026-12-28T20:00:00+09:00",
+   "note": "계정 B 쉼 창"
+  },
+  "core/signal/hq/inbox/20261226-1334-받는길없음.md": {
+   "app": "hq",
+   "status": "deferred",
+   "at": "2026-12-26T13:52:58+09:00",
+   "not_before": "2026-12-28T20:00:00+09:00",
+   "note": "계정 B 쉼 창"
+  },
+  "core/signal/hq/inbox/20261226-1334-지휘우편함-깨우기실패.md": {
+   "app": "hq",
+   "status": "deferred",
+   "at": "2026-12-26T13:52:58+09:00",
+   "not_before": "2026-12-28T20:00:00+09:00",
+   "note": "계정 B 쉼 창"
+  },
+  "core/b/inbox/20261226-1334-b듀엣편지-대신줍기.md": {
+   "app": "b",
+   "status": "deferred",
+   "at": "2026-12-26T13:52:58+09:00",
    "not_before": "2026-12-28T20:00:00+09:00",
    "note": "계정 B 쉼 창"
   }
