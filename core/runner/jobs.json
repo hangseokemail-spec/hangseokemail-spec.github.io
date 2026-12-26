@@ -3640,7 +3640,7 @@
     "45 7 * * 2-6"
    ],
    "cmd": [
-    "H=$(TZ=Asia/Seoul date +%H); D=$(TZ=Asia/Seoul date +%Y%m%d); [ \"$H\" -lt 16 ] && D=$(TZ=Asia/Seoul date -d yesterday +%Y%m%d); if ls snap/etf/home/HANARO-$D.json >/dev/null 2>&1; then export SITE_LATE_OK=NONE; echo \"HANARO 그날 집 파일 있음 — 홈페이지 전날 표 대신 집 파일\"; fi; case \"$RUNNER_SLOT\" in 03:*|07:*|21:*) M=--if-late ;; *) M= ;; esac; python3 et/pipeline/us_changes.py --ledger . --calendar \"$RUNNER_HUB/core/calendar.json\" $M"
+    "H=$(TZ=Asia/Seoul date +%H); D=$(TZ=Asia/Seoul date +%Y%m%d); [ \"$H\" -lt 16 ] && D=$(TZ=Asia/Seoul date -d yesterday +%Y%m%d); if ! python3 \"$RUNNER_HUB/core/etf/krday.py\" \"$D\"; then exit 0; fi; if ls snap/etf/home/HANARO-$D.json >/dev/null 2>&1; then export SITE_LATE_OK=NONE; echo \"HANARO 그날 집 파일 있음 — 홈페이지 전날 표 대신 집 파일\"; fi; case \"$RUNNER_SLOT\" in 03:*|07:*|21:*) M=--if-late ;; *) M= ;; esac; python3 et/pipeline/us_changes.py --ledger . --calendar \"$RUNNER_HUB/core/calendar.json\" $M"
    ],
    "timeout_min": 40,
    "nice": 10,
@@ -3657,6 +3657,7 @@
    "where_why": "서버(서울)라 모든 운용사 홈페이지(TIME·ACE·KODEX·KoAct·TIGER·RISE·KIWOOM)에 닿음 · 네이버·WiseReport·한투 공개 종목 마스터 — 비밀값 없음",
    "mem_mb": 120,
    "mem_src": "추정(표준 라이브러리, 종목 마스터 3개)",
+   "krday_why": "12/26 듀엣 A: 12/25 한국 휴장일 표(TIGER·HANARO 9개)를 그날로 받아 56/56이 9/56이 됨 → 휴장일(core/calendar.json kr.closed)과 그 뒤 주말에는 받지 않고 앞 보유를 둠",
    "note": "12/2 선생님: 18:30에 먼저 받고 20:10에 늦게 올린 운용사까지 다시 받음(같은 날 파일을 덮어씀), 화면 etf-board 18:50·20:45. O-etf-2(11/29 선생님): 폐간한 트래커 화면 대신 일간지 총평용 미국 주식 보유 변화만. 평일 20:10 = 다음 아침 발행일 파일, 03:30은 저녁 판이 없을 때만. 결과는 비공개 원장 snap/etf/us_changes·us_hold(얼리기 keep으로 보존) · 12/2 O-etf-3: 모든 집 그날 PDF(대응표 밖 TIGER·KIWOOM·KoAct는 이름으로), 바로 앞 한국 거래일과만 비교(빠지면 nocmp), 21:40·03:30은 늦은 ETF가 있을 때만(--if-late). 결과 머리 headline·counts·site_probe",
    "tested": "11/29 클라우드에서 수집 두 번(11/26·11/27)으로 비교 시험",
    "est_min": 40,
