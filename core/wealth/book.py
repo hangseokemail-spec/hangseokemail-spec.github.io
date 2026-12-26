@@ -23,7 +23,10 @@
 """
 import argparse
 import datetime as dt
-import fcntl
+try:
+    import fcntl
+except ImportError:   # 윈도우 PC(집 컴퓨터)에는 fcntl이 없다. 읽기 점검만 도는 자리라 잠금 없이 읽는다(12/26 순환 점검 '포트 지문 못 봄')
+    fcntl = None
 import glob
 import hashlib
 import json
@@ -115,6 +118,8 @@ def _append(p, obj, mode=0o660):
     new = not os.path.exists(p)
     while True:
         with open(p, 'a', encoding='utf-8') as f:
+            if fcntl is None:
+                raise RuntimeError('이 컴퓨터는 파일 잠금이 없어 포트 원본에 적지 않음')
             fcntl.flock(f, fcntl.LOCK_EX)
             try:   # 여는 사이 다른 회차가 이 파일을 옮겨 갔으면 새 파일에 다시 — 옮겨진 파일에 적으면 사라짐
                 if os.stat(p).st_ino != os.fstat(f.fileno()).st_ino:
@@ -808,7 +813,8 @@ def _read_ops(P, p):
     if not os.path.exists(p):
         return []
     with open(p, 'rb') as f:
-        fcntl.flock(f, fcntl.LOCK_SH)   # 쓰는 중이면 끝날 때까지
+        if fcntl:
+            fcntl.flock(f, fcntl.LOCK_SH)   # 쓰는 중이면 끝날 때까지
         raw = f.read()
     out = []
     for ln in raw.split(b'\n'):
@@ -833,7 +839,8 @@ def pending_accounts(L, data):
             if not os.path.exists(p):
                 continue
             with open(p, encoding='utf-8') as f:
-                fcntl.flock(f, fcntl.LOCK_SH)
+                if fcntl:
+                    fcntl.flock(f, fcntl.LOCK_SH)
                 rows = [json.loads(z) for z in f if z.strip()]
             for o in rows:
                 if o.get('op') in ('apply', 'import') and not (o.get('oid') and isinstance(ids, list) and o['oid'] in ids):
