@@ -7098,7 +7098,8 @@
    "cmd": [
     "python3 core/data/shadow.py --hub ."
    ],
-   "timeout_min": 10,
+   "timeout_min": 20,
+   "timeout_why": "12/26 듀엣 A: 12/22에 조정가 대조를 붙인 뒤 1분에서 10분으로 늘어 한도에 끊김. 같은 파일을 두 번 읽던 것을 고치고(셈 2.7배 빠름) 여유를 둠",
    "commit": {
     "paths": [
      "core/data/shadow"
