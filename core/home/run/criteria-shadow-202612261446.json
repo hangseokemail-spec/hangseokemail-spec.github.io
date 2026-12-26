@@ -1,0 +1,9 @@
+{
+ "job": "criteria-shadow",
+ "why": "after",
+ "slot": "",
+ "changed": [
+  "criteria-judge"
+ ],
+ "at": "2026-12-26T14:47:03+09:00"
+}
