@@ -3,5 +3,9 @@
  "why": "cron",
  "slot": "12:40",
  "changed": [],
- "at": "2026-12-26T12:40:12+09:00"
+ "at": "2026-12-26T12:40:12+09:00",
+ "home_failed": "RuntimeError: 끝 코드 1 |   File \"C:\\Users\\user\\AppData\\Local\\Programs\\Python\\Python313\\Lib\\urllib\\request.py\", line 613, in http_error_default\n    raise HTTPError(req.full_url, code, msg, hdrs, fp)\nurllib.error.HTTPError: HTTP Error 403: Forbidden",
+ "where": "home-desktop-knu9eat",
+ "start": "2026-12-26T12:40:53+09:00",
+ "sec": 6
 }
