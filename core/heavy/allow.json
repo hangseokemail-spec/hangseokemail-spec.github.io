@@ -237,6 +237,14 @@
    ],
    "timeout_min": 5,
    "note": "2026-12-26 macro-eia: 서버 IP에서 EIA 403·FRED 404 — 집 PC·Actions에서 FRED 주간 원유 계열이 받히는지(키 없음, 값 없이 코드·날짜만)"
+  },
+  "spx-breadth-cmp": {
+   "cmd": "python3 core/data/spx_breadth_cmp.py",
+   "paths": [
+    "core/data/audit/spx_breadth_cmp.json"
+   ],
+   "timeout_min": 20,
+   "note": "2026-12-26 시장 폭의 S&P 500 명단을 실제 명단으로 바꾸기 전에 지난 값과 문턱을 넘는 날이 얼마나 달라지는지 셈(편지 20261225-1140). 앱이 읽는 파일은 바꾸지 않는다"
   }
  }
 }
