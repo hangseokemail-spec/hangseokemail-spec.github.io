@@ -1,15 +1,15 @@
 {
- "at": "2026-12-26T15:15+09:00",
+ "at": "2026-12-26T15:20+09:00",
  "state": "고장",
  "warn_min": 30,
  "alarm_min": 45,
- "waiting": 3,
+ "waiting": 2,
  "late": [
   {
    "job": "peer-model-watch",
    "why": "cron",
    "since": "2026-12-26T09:27+09:00",
-   "min": 348
+   "min": 353
   }
  ],
  "letter_at": "2026-12-26T14:02+09:00"
