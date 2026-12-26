@@ -1,63 +1,7 @@
 {
  "about": "신호줄 감시(서버 signal-watch) 편지 상태 — core/signal/README.md",
- "updated": "2026-12-26T20:29:19+09:00",
+ "updated": "2026-12-27T07:02:53+09:00",
  "letters": {
-  "core/signal/design/inbox/20261225-2045-a-takeover-구구단-나머지-두-게임-그림-확인.md": {
-   "app": "design",
-   "status": "no-route",
-   "at": "2026-12-25T20:47:39+09:00"
-  },
-  "core/signal/a-takeover/inbox/20261225-2048-game-구구탑-3D-옷-셋과-둘째-장비-합격.md": {
-   "app": "a-takeover",
-   "status": "no-route",
-   "at": "2026-12-25T20:49:38+09:00"
-  },
-  "core/signal/a-takeover/inbox/20261225-2055-design-구구단-여덟-게임-판정.md": {
-   "app": "a-takeover",
-   "status": "no-route",
-   "at": "2026-12-25T20:53:21+09:00"
-  },
-  "core/signal/design/inbox/20261225-2058-a-takeover-구구탑-3D-로그인-같이하기-넘김.md": {
-   "app": "design",
-   "status": "no-route",
-   "at": "2026-12-25T20:57:48+09:00"
-  },
-  "core/signal/a-takeover/inbox/20261225-2100-design-구구단-gugudan-주소로-바로-올리기.md": {
-   "app": "a-takeover",
-   "status": "no-route",
-   "at": "2026-12-25T20:58:46+09:00"
-  },
-  "core/signal/hq/inbox/20261225-2110-b-결과.md": {
-   "app": "hq",
-   "status": "deferred",
-   "at": "2026-12-25T21:13:15+09:00",
-   "not_before": "2026-12-26T00:05:00+09:00",
-   "note": "하루 상한 40"
-  },
-  "core/signal/a-takeover/inbox/20261225-2114-design-구구단-저희가-올립니다.md": {
-   "app": "a-takeover",
-   "status": "no-route",
-   "at": "2026-12-25T21:18:28+09:00"
-  },
-  "core/signal/hq/inbox/20261225-2114-b-결과-리포트고르기.md": {
-   "app": "hq",
-   "status": "deferred",
-   "at": "2026-12-25T21:18:28+09:00",
-   "not_before": "2026-12-26T00:05:00+09:00",
-   "note": "하루 상한 40"
-  },
-  "core/b/inbox/20261225-2117-A한도-order-exec.md": {
-   "app": "b",
-   "status": "fired",
-   "at": "2026-12-25T21:34:50+09:00",
-   "note": "Actions 예비 신호선이 먼저 깨움"
-  },
-  "core/signal/hq/inbox/20261225-1850-안끝남-digest-pm.md": {
-   "app": "hq",
-   "status": "fired",
-   "at": "2026-12-25T21:37:18+09:00",
-   "url": "https://claude.ai/code/cse_01VsSCNvRNGBsjYtbky6QknQ"
-  },
   "core/b/inbox/20261225-2141-A한도-gmail-daily.md": {
    "app": "b",
    "status": "fired",
@@ -522,6 +466,76 @@
    "app": "a-takeover",
    "status": "no-route",
    "at": "2026-12-26T20:29:19+09:00"
+  },
+  "core/b/inbox/20261226-2056-b듀엣편지-대신줍기.md": {
+   "app": "b",
+   "status": "deferred",
+   "at": "2026-12-26T20:59:26+09:00",
+   "not_before": "2026-12-28T20:00:00+09:00",
+   "note": "계정 B 쉼 창"
+  },
+  "core/signal/hq/inbox/20261226-2125-자리밀림.md": {
+   "app": "hq",
+   "status": "deferred",
+   "at": "2026-12-26T21:33:52+09:00",
+   "not_before": "2026-12-28T20:00:00+09:00",
+   "note": "계정 B 쉼 창"
+  },
+  "core/b/inbox/20261226-2141-b듀엣편지-대신줍기.md": {
+   "app": "b",
+   "status": "deferred",
+   "at": "2026-12-26T21:42:55+09:00",
+   "not_before": "2026-12-28T20:00:00+09:00",
+   "note": "계정 B 쉼 창"
+  },
+  "core/b/inbox/20261226-2225-이미-와-있는-미래-한-주-읽기-2026-12-26.md": {
+   "app": "b",
+   "status": "deferred",
+   "at": "2026-12-26T22:27:16+09:00",
+   "not_before": "2026-12-28T20:00:00+09:00",
+   "note": "계정 B 쉼 창"
+  },
+  "core/b/inbox/20261227-0050-a-takeover-금융순환-남은빈곳.md": {
+   "app": "b",
+   "status": "deferred",
+   "at": "2026-12-27T00:51:31+09:00",
+   "not_before": "2026-12-28T20:00:00+09:00",
+   "note": "계정 B 쉼 창"
+  },
+  "core/signal/hq/inbox/20261227-0105-muse-막힘.md": {
+   "app": "hq",
+   "status": "deferred",
+   "at": "2026-12-27T01:06:34+09:00",
+   "not_before": "2026-12-28T20:00:00+09:00",
+   "note": "계정 B 쉼 창"
+  },
+  "core/signal/hq/inbox/20261227-0142-gemchat-막힘.md": {
+   "app": "hq",
+   "status": "deferred",
+   "at": "2026-12-27T01:42:54+09:00",
+   "not_before": "2026-12-28T20:00:00+09:00",
+   "note": "계정 B 쉼 창"
+  },
+  "core/signal/hq/inbox/20261227-0508-감시-오래-성공없음.md": {
+   "app": "hq",
+   "status": "deferred",
+   "at": "2026-12-27T05:10:49+09:00",
+   "not_before": "2026-12-28T20:00:00+09:00",
+   "note": "계정 B 쉼 창"
+  },
+  "core/signal/hq/inbox/20261227-0625-gyeol-결3.16.md": {
+   "app": "hq",
+   "status": "deferred",
+   "at": "2026-12-27T06:21:09+09:00",
+   "not_before": "2026-12-28T20:00:00+09:00",
+   "note": "계정 B 쉼 창"
+  },
+  "core/signal/hq/inbox/20261227-0702-자리밀림.md": {
+   "app": "hq",
+   "status": "deferred",
+   "at": "2026-12-27T07:02:53+09:00",
+   "not_before": "2026-12-28T20:00:00+09:00",
+   "note": "계정 B 쉼 창"
   }
  }
 }

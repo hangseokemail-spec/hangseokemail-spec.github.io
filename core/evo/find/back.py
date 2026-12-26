@@ -225,9 +225,20 @@ def logit(A, y, w, ridge=20.0, turns=25):
     return b
 
 
+def regime_arena(hub):
+    """시장 국면의 겨루기 판(core/regime/arena.py). core/evo에도 같은 이름의 파일이 있어 자리로 부른다"""
+    if 'regime_arena' not in sys.modules:
+        import importlib.util
+        d = os.path.join(hub, 'core', 'regime')
+        sys.path.insert(0, d)
+        m = importlib.util.spec_from_file_location('regime_arena', os.path.join(d, 'arena.py'))
+        sys.modules['regime_arena'] = importlib.util.module_from_spec(m)
+        m.loader.exec_module(sys.modules['regime_arena'])
+    return sys.modules['regime_arena']
+
+
 def rebounds(D, cands):
-    sys.path.insert(0, os.path.join(D.hub, 'core', 'regime'))
-    import arena as G
+    G = regime_arena(D.hub)
     F, R = [X.compile_(c['expr'], 'regime') for c in cands], []
     for t in G.WORLD:
         b = D.bars(t)
@@ -237,7 +248,7 @@ def rebounds(D, cands):
         if t == '^BVSP':
             k = next(i for i, x in enumerate(d) if x >= '1995')
             d, px = d[k:], px[k:]
-        ma = G.E.sma(px, 200)
+        ma, S = G.E.sma(px, 200), {'c': px}                                     # 줄 묶음은 나라마다 하나. 날마다 새로 만들면 rank(셈, n)이 적어 둔 값을 못 써 하루에 수백 번씩 다시 셈한다(12/26 75분 초과)
         st, n, key = G.E.machine(px, ma), 0, None
         y = G.ends(st)
         for i in range(260, len(px)):
@@ -247,14 +258,14 @@ def rebounds(D, cands):
             if y[i] is None or n > 60 or st[i][4] == i:                         # 무게가 1/n이라 예순 번째 날부터는 거의 안 쓰인다
                 continue
             _, P, T, Pi, Ti, _ = st[i]
-            day = X.Day({'c': px}, i, scalar={'depth': 1 - T / P, 'days_lo': i - Ti, 'days_hi': i - Pi, 'pos': (px[i] - T) / (P - T)}, today=d[i])
+            day = X.Day(S, i, scalar={'depth': 1 - T / P, 'days_lo': i - Ti, 'days_hi': i - Pi, 'pos': (px[i] - T) / (P - T)}, today=d[i])
             R.append((d[i], d[Pi][:4], y[i], 1 / n, G.features(px, ma, st, i, G.failures(st, i)), [(lambda x: np.nan if x is None else x)(f(day)) for f in F]))
     return R
 
 
 def G22(B):
     """'지표 22개 고루' 규칙이 내는 로짓"""
-    import arena as A
+    A = regime_arena(DATA.HUB)
     G = A.rules()
     r = next(r for r in G['rules'] if r['id'] == 'all22')
     z = r['k'] * B[:, -1] + r['c']
@@ -328,8 +339,8 @@ def luck(t, tries):
     return None if t is None else round(1 - (1 - .5 * math.erfc(t / math.sqrt(2))) ** max(tries, 1), 3)
 
 
-def exam(D, book, stage, only=None, names=None):
-    """차례가 된 후보들을 시험하고 장부에 적는다 → 시험한 것"""
+def exam(D, book, stage, only=None, names=None, keep=None):
+    """차례가 된 후보들을 시험하고 장부에 적는다 → 시험한 것. 갈래 하나가 끝날 때마다 keep()으로 저장해, 도중에 끊겨도 끝난 갈래는 남는다"""
     done, C = [], book['cands']
     for track in ('stock', 'move', 'market', 'regime'):
         todo = [c for c in C.values() if c['track'] == track and stage not in c and (stage == 'first' or (c.get('first') or {}).get('ok')) and (not only or c['id'] in only)]
@@ -348,6 +359,8 @@ def exam(D, book, stage, only=None, names=None):
             c['say'] = ('1차 시험 ' if stage == 'first' else '마지막 시험 ') + ('넘음' if r[c['id']]['ok'] else '떨어짐: ' + r[c['id']]['why'])
             done.append(c)
             print(track, c['id'], c['name'], c['say'], r[c['id']].get('add'), r[c['id']].get('t', r[c['id']].get('ci')))
+        if keep:
+            keep()
     return done
 
 
@@ -367,8 +380,7 @@ def save(book, path=BOOK):
 
 def fetch(D, tracks):
     """시험에 쓸 긴 줄을 미리 받아 둔다"""
-    sys.path.insert(0, os.path.join(D.hub, 'core', 'regime'))
-    import arena as G
+    G = regime_arena(D.hub)
     want = {DATA.YAHOO.get(s, s.upper()) for s in X.MARKET} | (set(DATA.members(D.hub)) if {'stock', 'move'} & tracks else set())
     miss = D.warm(sorted(want), '1993-01-01') + (D.warm(list(G.WORLD), '1927-01-01') if 'regime' in tracks else [])
     print('받지 못한 것', len(miss), miss[:12])

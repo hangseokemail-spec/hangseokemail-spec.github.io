@@ -29,7 +29,7 @@ RANK = {'정상': 0, '모름': 1, '늦음': 2, '고장': 3}
 # 자리 id → 검사들. f=파일(h 허브·l 장부), k=날짜 칸(점으로), want: us(직전 미국 거래일, due 시각 전엔 그 전날 몫)·age_h·until(오늘 이후여야)
 # j=작업(실행기 상태의 last_ok 나이·잇단 실패), pool=서버 지표 풀 계열의 마지막 날 나이(일), stop=그 칸이 true면 고장
 SPEC = {
-    'brief':    [dict(n='석스 브리프 최신 판', glob='h:core/brief/editions/2026-*.json', want='brief')],
+    'brief':    [dict(n='석스 브리프 최신 판', glob='h:core/brief/editions/20??-*.json', want='brief')],
     'seoko':    [dict(n='석스코노미 최신 호', f='h:core/seokonomy/issues/index.json', k='updated', age_h=8 * 24)],
     'research': [dict(n='글로벌 리서치 모으기', j='research-hub', age_h=30)],
     'future':   [dict(n='이미 와 있는 미래 지도', f='h:core/future/map.json', k='locked', age_h=9 * 24),
@@ -223,10 +223,20 @@ def us_lag(hub, got, exp):
         return sum(1 for i in range((exp - got).days) if (got + dt.timedelta(days=i + 1)).weekday() < 5)
 
 
+def brief_day(d):
+    """그날 브리프가 나오는가. 화~토이고 전날 미국장이 열린 날(발행 달력과 같은 셈, core/brief/tools/today.py)."""
+    try:
+        sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), 'brief', 'tools'))
+        import today as T  # noqa
+        return T.is_publish(d)
+    except Exception:  # noqa: BLE001 — 달력을 못 읽으면 요일만
+        return d.weekday() in (1, 2, 3, 4, 5)
+
+
 def brief_expected(now):
-    """브리프는 화~토 08:30 발행. 그 시각 전이면 앞 발행일."""
+    """브리프는 화~토 08:30 발행(미국장이 쉰 다음 날은 없음). 그 시각 전이면 앞 발행일."""
     d = now.date() if now.time() >= dt.time(8, 45) else now.date() - dt.timedelta(days=1)
-    while d.weekday() not in (1, 2, 3, 4, 5):
+    while not brief_day(d):
         d -= dt.timedelta(days=1)
     return d
 
@@ -343,7 +353,7 @@ def check_one(c, hub, ledger, root, now):
         r.update(got=got.date().isoformat() if got else None, want=exp.isoformat())
         if not got:
             return dict(r, state='고장', why=f"{c['n']}: 판이 하나도 없음")
-        lag = sum(1 for i in range((exp - got.date()).days) if (got.date() + dt.timedelta(days=i + 1)).weekday() in (1, 2, 3, 4, 5))
+        lag = sum(1 for i in range((exp - got.date()).days) if brief_day(got.date() + dt.timedelta(days=i + 1)))
         st = '정상' if lag <= 0 else ('늦음' if lag == 1 else '고장')
         return dict(r, state=st, why=f"{c['n']}: {r['got']}(있어야 할 판 {r['want']})", since=f"{r['want']}T08:30+09:00",
                     plain=f"{c['n']}{josa(c['n'], '이', '가')} {r['got'][5:].replace('-', '/')} 판에 멈춰 있습니다.")

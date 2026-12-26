@@ -63,7 +63,10 @@
   "m-ta-design-20261223",
   "m-20261224-gem-polish-front",
   "m-20261224-gem-polish-judge",
-  "m-20261224-가판대-탭-다듬기"
+  "m-20261224-가판대-탭-다듬기",
+  "m-20261225-gem-polish-front",
+  "m-20261225-gem-polish-judge",
+  "m-20261227-stance-muse"
  ],
  "wake_pending": [
   "20261212-muse-polish-weekly",
@@ -99,7 +102,7 @@
   "m-20261227-stance-muse",
   "m-grok-x-20261226"
  ],
- "checked": "2026-12-26T15:58:59+09:00",
+ "checked": "2026-12-27T02:29:39+09:00",
  "seen": {
   "20261212-muse-polish-weekly": "2026-12-19T15:49:40+09:00",
   "m-20261212-gem-polish-judge": "2026-12-19T15:49:40+09:00",
@@ -329,6 +332,27 @@
    "done": true,
    "by": "gemini",
    "got": "2026-12-26T15:59:02+09:00"
+  },
+  "m-20261225-gem-polish-front": {
+   "path": "private",
+   "to": "dot",
+   "at": "2026-12-27T01:59:04+09:00",
+   "done": true,
+   "why": "비공개 사슬(pickle→dot) 끝 — 답 없음"
+  },
+  "m-20261225-gem-polish-judge": {
+   "path": "private",
+   "to": "dot",
+   "at": "2026-12-27T01:59:04+09:00",
+   "done": true,
+   "why": "비공개 사슬(pickle→dot) 끝 — 답 없음"
+  },
+  "m-20261227-stance-muse": {
+   "path": "private",
+   "to": "dot",
+   "at": "2026-12-27T01:59:04+09:00",
+   "done": true,
+   "why": "비공개 사슬(pickle→dot) 끝 — 답 없음"
   }
  },
  "cmd_wake": [
@@ -487,6 +511,42 @@
    "id": "m-20261224-gem-polish-judge",
    "subject": "[지휘:dot] m-20261224-gem-polish-judge",
    "file": "command/dot/substitute/m-20261224-gem-polish-judge.json"
+  },
+  {
+   "to": "pickle",
+   "id": "m-20261225-gem-polish-front",
+   "subject": "[지휘:pickle] m-20261225-gem-polish-front",
+   "file": "command/pickle/substitute/m-20261225-gem-polish-front.json"
+  },
+  {
+   "to": "pickle",
+   "id": "m-20261225-gem-polish-judge",
+   "subject": "[지휘:pickle] m-20261225-gem-polish-judge",
+   "file": "command/pickle/substitute/m-20261225-gem-polish-judge.json"
+  },
+  {
+   "to": "pickle",
+   "id": "m-20261227-stance-muse",
+   "subject": "[지휘:pickle] m-20261227-stance-muse",
+   "file": "command/pickle/substitute/m-20261227-stance-muse.json"
+  },
+  {
+   "to": "dot",
+   "id": "m-20261225-gem-polish-front",
+   "subject": "[지휘:dot] m-20261225-gem-polish-front",
+   "file": "command/dot/substitute/m-20261225-gem-polish-front.json"
+  },
+  {
+   "to": "dot",
+   "id": "m-20261225-gem-polish-judge",
+   "subject": "[지휘:dot] m-20261225-gem-polish-judge",
+   "file": "command/dot/substitute/m-20261225-gem-polish-judge.json"
+  },
+  {
+   "to": "dot",
+   "id": "m-20261227-stance-muse",
+   "subject": "[지휘:dot] m-20261227-stance-muse",
+   "file": "command/dot/substitute/m-20261227-stance-muse.json"
   }
  ],
  "post_head": "0d2b1a90969e1b19be524ab025614a810b0523cb"

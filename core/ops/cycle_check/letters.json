@@ -1,37 +1,14 @@
 {
  "keys": {
-  "2026-12-26": [
-   "slot:alpaca-live",
-   "slot:chart-intraday",
-   "slot:earnings-collect",
-   "slot:etf-board",
-   "slot:etf-funetf-rise",
-   "slot:etf-us-changes",
-   "slot:feed-blogs",
-   "slot:fv-insider",
-   "slot:kr-stocks-daily",
-   "slot:kr-stocks-fill",
-   "slot:macro-more-short",
-   "slot:report-card",
-   "slot:role-trial",
-   "slot:seoks-fg",
-   "slot:top100-earn-watch"
+  "2026-12-27": [
+   "slot:doc-watch"
   ]
  },
  "n": {
-  "2026-12-26": 1
+  "2026-12-27": 1
  },
  "last": {
-  "slot:brain-pack-research": "2026-12-24T07:52+09:00",
-  "slot:fresh-ready": "2026-12-24T10:52+09:00",
   "slot:radar-watch": "2026-12-25T14:36+09:00",
-  "slot:core-fresh": "2026-12-24T10:52+09:00",
-  "slot:criteria-judge": "2026-12-24T10:52+09:00",
-  "slot:fresh-propagate": "2026-12-24T13:10+09:00",
-  "slot:research-hub": "2026-12-24T13:10+09:00",
-  "slot:top100-px": "2026-12-24T13:10+09:00",
-  "slot:ui-probe-brief": "2026-12-24T13:10+09:00",
-  "slot:wealth-ports-watch": "2026-12-24T13:10+09:00",
   "slot:agy-usage": "2026-12-25T14:36+09:00",
   "slot:freeze": "2026-12-25T14:36+09:00",
   "slot:index-watch": "2026-12-25T14:36+09:00",
@@ -60,6 +37,7 @@
   "slot:top100-earn-watch": "2026-12-26T01:55+09:00",
   "slot:earnings-collect": "2026-12-26T01:55+09:00",
   "slot:report-card": "2026-12-26T01:55+09:00",
-  "slot:role-trial": "2026-12-26T01:55+09:00"
+  "slot:role-trial": "2026-12-26T01:55+09:00",
+  "slot:doc-watch": "2026-12-27T00:50+09:00"
  }
 }

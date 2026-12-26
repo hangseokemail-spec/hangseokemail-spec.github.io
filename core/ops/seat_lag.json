@@ -1,9 +1,22 @@
 {
- "at": "2026-12-26T20:45+09:00",
- "state": "정상",
+ "at": "2026-12-27T07:02+09:00",
+ "state": "고장",
  "warn_min": 30,
  "alarm_min": 45,
- "waiting": 1,
- "late": [],
- "letter_at": "2026-12-26T14:02+09:00"
+ "waiting": 17,
+ "late": [
+  {
+   "job": "api-exec",
+   "why": "cron",
+   "since": "2026-12-27T05:50+09:00",
+   "min": 71
+  },
+  {
+   "job": "hq-letter-api",
+   "why": "cron",
+   "since": "2026-12-27T06:15+09:00",
+   "min": 46
+  }
+ ],
+ "letter_at": "2026-12-27T07:02+09:00"
 }
