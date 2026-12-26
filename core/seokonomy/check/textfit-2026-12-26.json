@@ -1,7 +1,7 @@
 {
  "sat": "2026-12-26",
- "at": "2026-12-26T20:16:52+09:00",
- "text_sha": "49ee452aab1d140f77c834ed2a1ea076cb32a3a6010c059c8edd52d26f7a36a1",
+ "at": "2026-12-26T20:33:29+09:00",
+ "text_sha": "5f7a65a7d0aec9e07107aafb4df9411f10181bac2da7c272898c9e487dc0d6e4",
  "textfit": 1,
  "old": 1,
  "new": 0,
@@ -25,7 +25,7 @@
  "lines_old": [
   "## 세로 /seokonomy/: 여러 줄 상자 19 · 들쭉 0",
   "## 가로 /seokonomy/: 여러 줄 상자 12 · 들쭉 1",
-  "    1상자   1줄 최대   6px justify  맞춤=True | div.v3-side > ul.v3-list > li | 칩 수출통제법은 트럼프 대통령이 서명하겠다고 밝혔다11. 서명 기한은 1",
+  "    1상자   1줄 최대   5px justify  맞춤=True | div.v3-side > ul.v3-list > li | 트럼프 대통령은 칩 수출통제법에 서명하겠다고 밝혔다11. 기한은 1월 1",
   "## 폰 /seokonomy/: 여러 줄 상자 35 · 들쭉 0",
   "합계 들쭉 1상자 — 고칠 것",
   "글꼴 세로: Pretendard 실제",
