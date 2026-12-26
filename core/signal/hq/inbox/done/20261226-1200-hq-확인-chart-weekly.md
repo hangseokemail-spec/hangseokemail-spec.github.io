@@ -7,3 +7,5 @@
 - 읽을 파일: core/ops/runner_log.jsonl, core/b/results/20261220/A한도-picker-weekly.md
 - 마감: 2026-12-26 21:17
 - 회신 받을 곳: core/signal/hq/inbox/
+
+- 처리: 2026-12-26 12:28 듀엣 A — 성공 확인. 12:11~12:14 집 PC에서 돌고 두 커밋(data/h, 주간 검토) 12:13·12:14에 올라감

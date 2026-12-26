@@ -6532,6 +6532,8 @@
   },
   {
    "name": "etf-board",
+   "starve_min": 200,
+   "starve_why": "12/26 듀엣 A: 깨움이 두 시간 넘게 자리를 못 잡음. 하루 네 번, 1분짜리라 세 시간 넘게 못 돌면 맨 앞",
    "lane": "signal",
    "after": [
     "etf-us-changes-kick:changed",
@@ -7585,6 +7587,8 @@
   },
   {
    "name": "digest-sync",
+   "starve_min": 200,
+   "starve_why": "12/26 듀엣 A: 서버에서만 돌게 바꾼 뒤 카드 11장이 두 시간 넘게 자리를 못 잡음. 브리프 재료라 세 시간 넘게 못 돌면 맨 앞(몇십 초짜리)",
    "lane": "main",
    "repo": "seoks-ledger",
    "where": "server",
