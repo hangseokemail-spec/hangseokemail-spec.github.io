@@ -48,7 +48,7 @@ h1{font:900 50px/1.1 Paperlogy;letter-spacing:-.02em;word-break:keep-all}
 .fly{position:absolute;z-index:6;font:900 60px/1 Paperlogy;-webkit-text-stroke:8px var(--ink);paint-order:stroke fill;pointer-events:none}
 #hint{position:absolute;z-index:6;right:32px;bottom:452px;background:#fff;border:3px solid var(--ink);border-radius:18px;padding:12px 18px;font:800 19px/1.2 Paperlogy;box-shadow:4px 4px 0 var(--ink)}
 #hint::after{content:'';position:absolute;left:34px;bottom:-14px;width:20px;height:20px;background:#fff;border:solid var(--ink);border-width:0 3px 3px 0;transform:rotate(45deg) skew(12deg,12deg)}
-#ver{position:absolute;right:14px;bottom:8px;font-size:13px;color:#fff;opacity:.85;z-index:5}
+#ver{position:absolute;right:14px;bottom:8px;font-size:13px;font-weight:700;color:#fff;-webkit-text-stroke:4px var(--ink);paint-order:stroke fill;z-index:5}
 .row{display:none}
 @media (max-width:999px){
  header{left:16px;right:16px;top:12px}.logo{font-size:27px;-webkit-text-stroke-width:7px}.chips{gap:6px}.chip{font-size:14px;height:44px;padding:0 11px}.wide{display:none}
@@ -86,7 +86,7 @@ function draw(){const n=SONGS.length,s=SONGS[cur],p=SONGS[(cur+n-1)%n],x=SONGS[(
  $('#cover').style.backgroundImage=`url(${s.cover})`;$('h1').textContent=s.title;$('#kind').textContent=s.kind+', '+({느긋:'느긋한 빠르기',신나:'신나는 빠르기',빨라:'아주 빨라요'}[s.speed]);
  $('.bdg').style.display=s.id=='alice'?'':'none';
  $('#pv i').style.backgroundImage=`url(${p.cover})`;$('#pv span').textContent=p.title;$('#nx i').style.backgroundImage=`url(${x.cover})`;$('#nx span').textContent=x.title;
- const st=['night','santa','snow'].includes(s.stage)?'night':'city';$('#bg').style.backgroundImage=`url(img/${wide()?'wide':'stage'}_${st}.jpg)`;
+ const st=s.stage;$('#bg').style.backgroundImage=`url(img/${wide()?'wide':'stage'}_${st}.jpg)`;
  $('#lv').innerHTML=[['쉬움','kid'],['보통','easy'],['어려움','normal'],['지옥','hard']].map(([k,i])=>`<button class="${k==lv?'on':''}" data-l="${k}">${k}<b>${s.levels[i]}</b></button>`).join('')}
 function tone(f,t=0){ac=ac||new (window.AudioContext||webkitAudioContext)();ac.resume();const o=ac.createOscillator(),g=ac.createGain(),n=ac.currentTime+t;o.type='triangle';o.frequency.value=f;g.gain.setValueAtTime(.28,n);g.gain.exponentialRampToValueAtTime(.001,n+.45);o.connect(g).connect(ac.destination);o.start(n);o.stop(n+.5)}
 $('#band').innerHTML=PALS.map(([k,n,c])=>`<button class="pal b" data-k="${k}" style="--c:${c}" aria-label="${n}, 톡 치면 소리가 나요"><span class="pad"></span><img src="img/${k}_idle.webp" alt=""><span class="name">${n}</span></button>`).join('');
