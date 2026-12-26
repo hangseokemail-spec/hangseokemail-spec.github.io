@@ -3,5 +3,9 @@
  "why": "cron",
  "slot": "18:25",
  "changed": [],
- "at": "2026-12-26T18:25:21+09:00"
+ "at": "2026-12-26T18:25:21+09:00",
+ "home_failed": "RuntimeError: git fetch: error: fetching ref refs/remotes/origin/main failed: incorrect old value provided",
+ "where": "home-desktop-knu9eat",
+ "start": "2026-12-26T18:25:51+09:00",
+ "sec": 5
 }
