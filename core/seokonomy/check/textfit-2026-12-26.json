@@ -1,9 +1,9 @@
 {
  "sat": "2026-12-26",
- "at": "2026-12-26T21:02:45+09:00",
+ "at": "2026-12-27T07:08:44+09:00",
  "text_sha": "12920c5aa55389e41f25b95bcf36c52b19ede5cbeb6961506b765c81a84f883a",
- "textfit": 0,
- "old": 0,
+ "textfit": null,
+ "old": null,
  "new": 0,
  "n3": "새 화면 공개 · core/seokonomy/issues/n3/2026-12-26.json · 깊이 있음",
  "seen": [
@@ -23,9 +23,9 @@
   }
  ],
  "lines_old": [
-  "## 세로 /seokonomy/: 여러 줄 상자 19 · 들쭉 0",
-  "## 가로 /seokonomy/: 여러 줄 상자 12 · 들쭉 0",
-  "## 폰 /seokonomy/: 여러 줄 상자 35 · 들쭉 0",
+  "## 세로 /seokonomy/: 여러 줄 상자 0 · 들쭉 0",
+  "## 가로 /seokonomy/: 여러 줄 상자 0 · 들쭉 0",
+  "## 폰 /seokonomy/: 여러 줄 상자 0 · 들쭉 0",
   "합계 들쭉 0상자 — 통과",
   "글꼴 세로: Pretendard 실제",
   "글꼴 가로: Pretendard 실제",
