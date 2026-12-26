@@ -1,6 +1,6 @@
 {
  "rules": "evo/3",
- "made": "2026-12-26T11:47:00+09:00",
+ "made": "2026-12-26T19:10:42+09:00",
  "apps": {
   "brief": {
    "name": "석스 브리프",
@@ -380,7 +380,7 @@
   "seokonomy": {
    "name": "석코노미",
    "what": "다음 대장 업종",
-   "today": "적음",
+   "today": "이미 적음",
    "asof": "2026-12-24",
    "logged": 2,
    "graded": 0,
@@ -582,7 +582,7 @@
   "radar": {
    "name": "실적 레이더",
    "what": "발표한 회사의 판정",
-   "today": "적음",
+   "today": "이미 적음",
    "asof": "2026-12-26",
    "logged": 5,
    "graded": 0,
@@ -806,7 +806,7 @@
   "etf": {
    "name": "액티브 ETF",
    "what": "여러 운용사가 함께 든 회사의 순서",
-   "today": "적음",
+   "today": "이미 적음",
    "asof": "2026-12-25",
    "logged": 4,
    "graded": 0,
@@ -964,7 +964,7 @@
   "ports": {
    "name": "추천 포트",
    "what": "담은 회사의 비중",
-   "today": "적음",
+   "today": "이미 적음",
    "asof": "2026-12-26",
    "logged": 5,
    "graded": 0,
@@ -2287,9 +2287,9 @@
   "top100": {
    "name": "기업 TOP100",
    "what": "증권가 의견을 보는 법",
-   "today": "이미 적음",
-   "asof": "2026-12-24",
-   "logged": 1,
+   "today": "적음",
+   "asof": "2026-12-26",
+   "logged": 2,
    "graded": 0,
    "generation": 1,
    "alive": 8,
@@ -2316,7 +2316,7 @@
       "mem": 0.3
      },
      "gen": 1,
-     "same": 0.31,
+     "same": 0.38,
      "days": 0,
      "score": null,
      "versus": {
@@ -2358,7 +2358,7 @@
       "skill": 1.0
      },
      "gen": 1,
-     "same": 0.2,
+     "same": 0.23,
      "days": 0,
      "score": null,
      "versus": {
@@ -2447,7 +2447,7 @@
       "inside": 1.0
      },
      "gen": 1,
-     "same": 0.23,
+     "same": 0.19,
      "days": 0,
      "score": null,
      "versus": {
