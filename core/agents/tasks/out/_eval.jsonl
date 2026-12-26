@@ -859,3 +859,4 @@
 {"at": "2026-12-26T20:53:39+09:00", "id": "20261226-2055-gpt-석코노미-숫자연결표", "who": "gpt", "route": null, "model": "codex:gpt-6.3-astra", "sec": 221, "tokens": null, "kind": null, "title": "석코노미 12/26 호 숫자 192칸 연결표", "where": "home-desktop-knu9eat"}
 {"at": "2026-12-26T21:08:01+09:00", "id": "20261226-gpt-새지표-과거값", "who": "gpt", "route": null, "model": "codex:gpt-6.3-astra", "sec": 820, "tokens": null, "kind": null, "title": "새 지표 여섯 개의 과거 값 모으기", "where": "home-desktop-knu9eat"}
 {"at": "2026-12-27T06:11:57+09:00", "id": "20261227-0605-gpt-결-새글", "who": "gpt", "route": null, "model": "codex:gpt-6.3-astra", "sec": 297, "tokens": null, "kind": null, "title": "결 3.16 새 글(오늘의 부적, 2027 습관, 모임 기운)"}
+{"at": "2026-12-27T07:08:58+09:00", "id": "grok-x-20261227-gpt", "who": "gpt", "route": null, "model": "codex:gpt-6.1-sol", "sec": 85, "tokens": null, "kind": "research", "title": "밤사이 X 업계 반응 20261227(그록X 대신)"}
