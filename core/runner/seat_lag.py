@@ -65,9 +65,9 @@ def scan(state, t, hub=None):
             nb = when(pd.get('not_before'))
             if not at or (nb and nb > t):
                 continue
-            # 기다리는 동안 한 번이라도 시작했으면 그 뒤부터 잰다
-            ls = when(js.get('last_start'))
-            since = max(at, ls) if ls and ls > at else at
+            # 처음 기다리기 시작한 때(since, 12/26 실행기 keep_since)부터. 기다리는 동안 한 번이라도 시작했거나 일부러 미뤘으면 그 뒤부터 잰다
+            at = when(pd.get('since')) or at
+            since = max([at] + [x for x in (when(js.get('last_start')), nb) if x])
             out[name] = {'job': name, 'why': pd.get('why') or 'pending', 'since': since.isoformat(timespec='minutes'),
                          'min': int((t - since).total_seconds() // 60)}
     qd = os.path.join(state, 'queue')
