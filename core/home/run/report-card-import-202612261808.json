@@ -1,0 +1,9 @@
+{
+ "job": "report-card-import",
+ "why": "watch",
+ "slot": "",
+ "changed": [
+  "seoks-ledger@main:reports/cards/20*"
+ ],
+ "at": "2026-12-26T18:08:26+09:00"
+}
