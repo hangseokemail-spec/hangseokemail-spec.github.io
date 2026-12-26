@@ -1,0 +1,9 @@
+{
+ "job": "indicator-scout-collect",
+ "why": "after",
+ "slot": "",
+ "changed": [
+  "agent-tasks"
+ ],
+ "at": "2026-12-26T16:58:50+09:00"
+}
