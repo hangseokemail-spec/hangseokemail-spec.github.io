@@ -1,8 +1,40 @@
 {
  "v": 1,
- "made": "2026-12-26T05:27+09:00",
+ "made": "2026-12-26T11:37+09:00",
  "_설명": "지수 편입·편출·정기 변경 발표(최근 4일) — core/data/index_watch.py(서버 index-watch). 브리프는 그 판 기준 36시간 안 발표를 핫이슈에 반드시 싣는다(RUN-front 맨 위 상자·checks.py index_check). tickers는 (Nasdaq: X)·(NYSE: X) 꼴만.",
  "items": [
+  {
+   "id": "ix:19c2a49bb6f2",
+   "index": "Nasdaq-100",
+   "indexes": [
+    "Nasdaq-100"
+   ],
+   "tier": "major",
+   "kind": "정기 변경",
+   "title": "Anthropic joins Nasdaq-100 in annual reshuffle that drops CoreWeave",
+   "link": "https://news.google.com/rss/articles/CBMifEFVX3lxTFBEZ1JGMi1PNGxNVjFqVFktQlFadDVJcFE5S2NRb2dOcVVVZGtwRC1CSnp0bWlxbkhiTzh5UDNkU2Nwd0xHWlhQb1NaTmI1YzFDdWhVWnNybGMtNDgzWDJIajJSSERCYkdNdGhETkJvTFlfSkRUdWRCb1lWV1A?oc=5",
+   "src": "Crypto Briefing",
+   "pub": "2026-12-16T21:46+09:00",
+   "tickers": [],
+   "rerun_of": "ix:4235cda01f10",
+   "pub_seen": "2026-12-26T06:04+09:00"
+  },
+  {
+   "id": "ix:f99b750df550",
+   "index": "Nasdaq-100",
+   "indexes": [
+    "Nasdaq-100"
+   ],
+   "tier": "major",
+   "kind": "편입",
+   "title": "Anthropic Tops $2 Trillion as Nasdaq-100 Inclusion Turns Passive Funds Into AI Shareholders",
+   "link": "https://news.google.com/rss/articles/CBMidkFVX3lxTE84Q0llYXNEelhvaEZCNkREZGhRbWljTWVXVzRHdkNJV1FGTGdRdmVESDg3QzFqNGdfUFFwUGZZcEVmckpGU1lyeW1JZUFRamJpd0Zhd01VWnpicnpVSUpaa2ZsT0F5RWlEWEdNS1ZlQVc5NnBEY2c?oc=5",
+   "src": "BigGo Finance",
+   "pub": "2026-12-17T00:02+09:00",
+   "tickers": [],
+   "rerun_of": "ix:bd940cb3824a",
+   "pub_seen": "2026-12-25T10:25+09:00"
+  },
   {
    "id": "ix:bf03d6fe3ea1",
    "index": "S&P 500",
@@ -147,20 +179,6 @@
    "tickers": []
   },
   {
-   "id": "ix:962aae713db5",
-   "index": "S&P MidCap 400",
-   "indexes": [
-    "S&P MidCap 400"
-   ],
-   "tier": "minor",
-   "kind": "편입",
-   "title": "SS&C Technologies Joins the S&P MidCap 400 Index",
-   "link": "https://news.google.com/rss/articles/CBMif0FVX3lxTE84QmFIY3NjYndtTlZacEpVSll2a3lrdXNET0Q3azhSS015eDFSM3FUcHA0S3pZbFh2YXQ0SVhYZUxpaEJGa1JhZ2ZhLUtDNkFHNmpLSWRPTThZRDF4QkhBNmJ0RTdoSHBCWENZU05xckw3bjRoZnU1OU1MSWhLVUk?oc=5",
-   "src": "Yahoo Finance Australia",
-   "pub": "2026-12-22T23:00+09:00",
-   "tickers": []
-  },
-  {
    "id": "ix:d54cbe985a43",
    "index": "Nasdaq-100",
    "indexes": [
@@ -170,6 +188,20 @@
    "kind": "편입",
    "title": "A Carmaker, a Hotel Group and a Household Brands Giant Join the Nasdaq-100",
    "link": "https://news.google.com/rss/articles/CBMipAFBVV95cUxORWNBR0gyRms1TlVINXpqOHU1eTM1WnFrbF9TVzhWaUFKTUlKSllLbXlxQU1OUXdlZHJyaXJvLWVMSEQxYnB3QUs3ZjM4eXE1X01MNVh1Zk92N0gtWmxaemNsNUJpdDFMNTJXTi1qTkhiTW5GNHgxVWZkNWlMU2lKdi1SeWc0cC1uR0pGZDhWOXQ3MDdjWXlnZDdOcXdrc29OeFFnRw?oc=5",
+   "src": "Yahoo Finance",
+   "pub": "2026-12-22T23:00+09:00",
+   "tickers": []
+  },
+  {
+   "id": "ix:962aae713db5",
+   "index": "S&P MidCap 400",
+   "indexes": [
+    "S&P MidCap 400"
+   ],
+   "tier": "minor",
+   "kind": "편입",
+   "title": "SS&C Technologies Joins the S&P MidCap 400 Index",
+   "link": "https://news.google.com/rss/articles/CBMilAFBVV95cUxOV2RzNlRhNFBicnJZWkoxenVsSlNYb19PYnl0Y0xJakVldXE2ZlNHV1YwZ0xkakl3ZjB5dUtySHZaYVlOeWpCYWlqRTQ1SDRnN3UzRVR4UURUV0VUQXgwMU15b05FS2hfREd1ZVdnZUVZUTZkbXNXc3htSFFZVHg1VkY2VTRGSzNkbUR6cTY0c183MEkx?oc=5",
    "src": "Yahoo Finance",
    "pub": "2026-12-22T23:00+09:00",
    "tickers": []
@@ -223,20 +255,6 @@
    "pub_seen": "2026-12-22T20:26+09:00"
   },
   {
-   "id": "ix:dd1127c53796",
-   "index": "Russell",
-   "indexes": [
-    "Russell"
-   ],
-   "tier": "minor",
-   "kind": "편입",
-   "title": "HIVE Digital Technologies Ltd. (HIVE) Joins Russell 2000 and Russell 3000",
-   "link": "https://news.google.com/rss/articles/CBMizAFBVV95cUxNdk8zRXJuSWhFdGJkYjhtVU5sNk80d2NaaGpZdnI4T1Q1Y3FoMHR0WjJaTWpSc3lsLUtEZC16cF9USXVmLVYzdDJiZF93SG5tOXgwSVpHcWVTSElhWjdMMm9SLW01X29kcG9ram91UDRKOU5ES2hSSmpreV9GQXVMYm5QOXUwN0dVWmpmS0FCYjNQbTRVanhSSzY5VEpaeE5qT3M2SlJyOVR0TkI1TmNyWFJNRTVXQ0xkM0JPdC1FTktIX1FmOUZBUHZFX28?oc=5",
-   "src": "TradingView",
-   "pub": "2026-12-22T20:00+09:00",
-   "tickers": []
-  },
-  {
    "id": "ix:3054b91ff5eb",
    "index": "Russell",
    "indexes": [
@@ -263,50 +281,6 @@
    "src": "TradingView",
    "pub": "2026-12-22T15:00+09:00",
    "tickers": []
-  },
-  {
-   "id": "ix:a2c72f75bf24",
-   "index": "Russell",
-   "indexes": [
-    "Russell"
-   ],
-   "tier": "minor",
-   "kind": "편입",
-   "title": "HIVE Digital Technologies Ltd. (HIVE) Joins Russell 2000 and Russell 3000 Indexes",
-   "link": "https://news.google.com/rss/articles/CBMi1wFBVV95cUxNcDl4bmE4Ui1OSkFCVFVxSGd5WU1ZazlrWkRjaWpZc0piR3p6R0FjbHd3SFNjcS1LT0F0Z2RSZkM4SFdraE9IVW9KTUtzMzdrVXMzbUZucDZ1WS13YTlWR0dMYjlUdmVtUnh6NnFzOUdTNTlIbFFQVnVadThNYi1qNC0teEJobl85a2hpVklWOXVGLWtUcE92OTZYWHNQWFU4YWg0eWJWdEtMbktwUXlOaDM0SmtTVmlLT3VFSGM3X0JfWEdyb1g2TjBfSzRBeUJwcHF0c1BYOA?oc=5",
-   "src": "TradingView",
-   "pub": "2026-12-22T15:00+09:00",
-   "tickers": []
-  },
-  {
-   "id": "ix:403bb0e09c9e",
-   "index": "S&P 500",
-   "indexes": [
-    "S&P 500"
-   ],
-   "tier": "major",
-   "kind": "편입",
-   "title": "Cheniere Becomes First LNG-Focused Company to Join S&P 500",
-   "link": "https://news.google.com/rss/articles/CBMiiwFBVV95cUxPQUJ0TGV5T0p2d1Bxelp2bktyS3ZYWXpncndOdmpoUl9JbWRMUmNIT1dMbm44am00MXRZZVI1bzNnSElnajFNa0l2M0l6MV9kcmlMM2RhSlBkc2FySk1vaVFNMzJYQmg2NXRuczNNQ29xNjZGQTNjeHJydjJSU2l1aGQ2ZXIxV1dwMmNJ?oc=5",
-   "src": "Hart Energy",
-   "pub": "2026-12-22T09:02+09:00",
-   "tickers": []
-  },
-  {
-   "id": "ix:4601699908d0",
-   "index": "Nasdaq-100",
-   "indexes": [
-    "Nasdaq-100"
-   ],
-   "tier": "major",
-   "kind": "편입",
-   "title": "GM Stock Surges, Anthropic Falls After Nasdaq-100 Inclusion",
-   "link": "https://news.google.com/rss/articles/CBMie0FVX3lxTE50ZUNnU1gyRTgtZGstVjRSRnhJUlBlLUNWZGhOSWVoNlNwdlUtbkx2blI4OXowbFo0VXpKNzlqNmxVakZZMFViSVZRdXNNUHBFV0ZtUkhBelA4YzcyenhHVkU3S2ZrT0tONkUydXBiRUI0Mk9rZnNaTkJnMA?oc=5",
-   "src": "Barron's",
-   "pub": "2026-12-16T21:46+09:00",
-   "tickers": [],
-   "rerun_of": "ix:4235cda01f10",
-   "pub_seen": "2026-12-22T06:45+09:00"
   }
  ],
  "seen": [
@@ -1391,24 +1365,24 @@
   }
  ],
  "status": {
-  "at": "2026-12-26T05:27+09:00",
+  "at": "2026-12-26T11:37+09:00",
   "ok": true,
-  "raw": 257,
+  "raw": 241,
   "calls": {
    "google": 11,
    "PR Newswire": 1,
    "GlobeNewswire": 1
   },
   "src": {
-   "gn:\"set to join S&P 500\"": 9,
-   "gn:\"S&P 500\" index changes": 35,
-   "gn:\"join the S&P 500\"": 7,
-   "gn:\"Nasdaq-100\" annual reconstitution": 10,
-   "gn:\"added to the Nasdaq-100\"": 29,
-   "gn:\"join the Nasdaq-100\"": 12,
+   "gn:\"set to join S&P 500\"": 10,
+   "gn:\"S&P 500\" index changes": 30,
+   "gn:\"join the S&P 500\"": 6,
+   "gn:\"Nasdaq-100\" annual reconstitution": 8,
+   "gn:\"added to the Nasdaq-100\"": 23,
+   "gn:\"join the Nasdaq-100\"": 8,
    "gn:\"Dow Jones Industrial Average\" change join replace": 1,
-   "gn:Russell reconstitution": 7,
-   "gn:\"S&P MidCap 400\" \"S&P SmallCap 600\" join": 7,
+   "gn:Russell reconstitution": 6,
+   "gn:\"S&P MidCap 400\" \"S&P SmallCap 600\" join": 9,
    "gn:\"S&P Dow Jones Indices\" site:prnewswire.com": 0,
    "gn:Nasdaq-100 site:globenewswire.com": 100,
    "PR Newswire": 20,
