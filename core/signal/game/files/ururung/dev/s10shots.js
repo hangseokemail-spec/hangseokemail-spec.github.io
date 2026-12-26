@@ -1,0 +1,7 @@
+// 10번 전용 사진: 막과 싸움터를 골라 한 장으로. node dev/s10shots.js 영웅 out.jpg 항목,…
+// z<싸움터>:<무리>:<초> 싸움터 무리 / a<막>:<공격>:<초> 보스 막의 공격 / win:<초> 이긴 뒤
+const run=require('./play'),[,,k,out,list]=process.argv,{execSync}=require('child_process');run({width:440,height:956},async({p,snap})=>{await p.click(`[data-k=${k}]`);await p.click('#go');let i=0;const fs=[];for(const it of list.split(',')){const[a,b,c]=it.split(':');console.log(it,await p.evaluate(([k,a,b,c])=>{const g=__g,{G,X,ST}=g,run=(s,f)=>{for(let i=0;i<s*60;i++){g.me.hurtT=1;f?.();g.step(1/60)}};g.begin(k);
+ if(a[0]=='z'){const n=+a[1],z=ST.zones[n];G.zone=n-1;const u=z.a+3.5;g.me.pos.set(g.cx(-u),0,-u);run(.5);for(let w=0;w<+b;w++){for(let t=0;t<14&&!X.foes.length;t++)run(.3);for(const f of[...X.foes])if(f.on&&f.take){f.hp=1;f.st='rest';f.take(999,0,1,9)}run(1.6)}run(+c)}
+ else{g.me.pos.z=-(ST.door+4);g.bossIn();run(2.9);const B=X.boss,A=a=='win'?3:+a[1];for(let n=1;n<A||(a=='win'&&n<=3);n++){if(n==3&&a=='win'){B.finish();run(1.2)}else{const c=B.pick();B.st='act';c.hp=1;B.hit(9999,g.me.pos,true);run(3.4)}}
+  if(a=='win'){run(+b)}else{B.t=9;B.st='act';g.me.pos.set(.6,0,B.pos.z+(A==2?1.5:5));if(b!='x')B.attack(b,6,g.dir(B.pos,g.me.pos));run(+c)}}
+ const q=X.r?.info?.render||g.info?.();return[G.mode,X.boss?.act_,X.foes.length].join()},[k,a,b,c]));const f='/tmp/s10_'+i+++'.jpg';await snap(f);fs.push(f)}execSync(`montage ${fs.join(' ')} -tile ${Math.min(6,fs.length)}x -geometry 330x717+3+3 ${out}`)});

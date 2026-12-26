@@ -1,0 +1,7 @@
+[Unit]
+Description=우르릉 기록을 드라이브 시트로
+After=network-online.target
+[Service]
+Type=oneshot
+ExecStart=/usr/local/sbin/ururung-drive
+TimeoutStartSec=300
