@@ -15,7 +15,7 @@
   {
    "rule": "⑤분량",
    "where": "week.달라진 것",
-   "why": "550자 — 420~480자"
+   "why": "553자 — 420~480자"
   }
  ],
  "notes": [
@@ -139,12 +139,12 @@
    "week": {
     "p": 2548,
     "est": 172,
-    "reader": 4394,
+    "reader": 4397,
     "est_share": 0.06,
     "p_share": 0.58,
     "est_n": 1,
     "column": 2720,
-    "changed": 550,
+    "changed": 553,
     "box": 328
    },
    "next": {
