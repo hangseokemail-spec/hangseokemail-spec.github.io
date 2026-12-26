@@ -1,0 +1,7 @@
+{
+ "job": "seokonomy-judge",
+ "why": "cron",
+ "slot": "15:30",
+ "changed": [],
+ "at": "2026-12-26T15:30:33+09:00"
+}
