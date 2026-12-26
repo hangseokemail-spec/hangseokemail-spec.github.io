@@ -1,0 +1,37 @@
+/* 자산관리사 4차에 덧붙이는 값(12월 25일 디자인팀). app.css 맨 뒤에 불러 쓴다 */
+/* 1 탭 끝: 계좌 줄도 다른 탭의 마지막 줄과 같은 자리에서 끝낸다 */
+@media(min-width:1100px){
+ #pb .wr{padding-bottom:18px}#pb .wr .acc{padding-bottom:0}
+}
+/* 2 오늘 아홉 줄: 가운데 빈 곳을 소식 칸에 준다 */
+@media(min-width:1100px) and (max-width:2199px){#pb .ho>*{grid-template-columns:minmax(0,1.15fr) minmax(0,2.4fr) minmax(0,2.1fr)}}
+/* 3 오늘, 폭 1900~2199: 아이패드와 같은 짜임으로(지금은 아래로 311px 넘친다) */
+@media(min-width:1900px) and (max-width:2199px){#pb .td{grid-template-columns:minmax(0,.335fr) minmax(0,1fr);gap:0 34px}#pb .tl{display:flex;padding-right:34px}#pb .tl .rt0{margin-top:9px;padding-top:7px;border-top:1px solid var(--hair)}#pb .fam p{font-size:calc(var(--t5)*var(--z))}.ho .xs{display:inline}.ho .xl{display:none}}
+/* 4 넓은 창 오늘: 원형을 키워 위아래 빈 곳을 채운다 */
+@media(min-width:2200px){#pb .td{grid-template-columns:minmax(0,.47fr) minmax(0,1fr)}#pb .tl{grid-template-columns:minmax(0,1.5fr) minmax(0,1fr)}}
+/* 5 추천 표: 원형 위아래에 남던 높이를 표의 줄에 나눈다 */
+@media(min-width:1100px){#pb .rec .rl0:not(.one){grid-template-rows:minmax(200px,calc(300px*var(--z))) minmax(0,1fr) auto auto}}
+/* 6 목표: 필요한 돈이 모이는 때는 길이가 아니라 시점이다. 막대 대신 점 둘 */
+#pb .dif .gb2:last-child .tr2{background:linear-gradient(#d9d6d1,#d9d6d1) center/100% 2px no-repeat}
+#pb .dif .gb2:last-child .tr2 .m{display:none}
+#pb .dif .gb2:last-child .tr2 i{top:50%;bottom:auto;height:4px;margin-top:-2px}
+#pb .dif .gb2:last-child .tr2 .r{background:#c0261c}
+#pb .dif .gb2:last-child .tr2 i::before,#pb .dif .gb2:last-child .tr2 i::after{content:"";position:absolute;top:50%;width:14px;height:14px;border-radius:50%;transform:translate(-50%,-50%);box-sizing:border-box}
+#pb .dif .gb2:last-child .tr2 .g::after{left:100%;background:#fff;border:3px solid #8d8a86}
+#pb .dif .gb2:last-child .tr2 .g::before{left:0;background:#43408a;z-index:1}
+#pb .dif .gb2:last-child .tr2 .r::before{left:0;background:#fff;border:3px solid #8d8a86}
+#pb .dif .gb2:last-child .tr2 .r::after{left:100%;background:#43408a}
+/* 7 휴대폰 목표 제목: 값이 바뀌어도 한 줄이라 단추가 밀리지 않는다 */
+@media(max-width:640px){#pb .gp h1{font-size:24px;white-space:nowrap}}
+/* 8 낮은 창 머리줄 */
+@media(max-height:760px) and (min-width:1100px){#pb .tabs button,#pb .top b{font-size:15px!important}#pb .top .cmp,#pb .top em{font-size:14px!important}}
+/* 9 담은 것 목록: 앱이 글자를 키워도 비중의 %가 다음 줄로 떨어지지 않게 */
+#pb .fam p{grid-template-columns:12px 1fr auto max-content}#pb .fam em{white-space:nowrap;min-width:3.3em}
+/* 10 폭 1900~2199의 글자는 아이패드 단을 쓴다 */
+@media(min-width:1900px) and (max-width:2199px){:root{--t1:36px;--t2:24px;--t3:20px;--t4:16px;--t5:14px}}
+/* 11 낮은 창에서 목표 탭이 3~20px 넘치는 것 */
+@media(max-height:760px) and (min-width:1100px){#pb .wr{padding-bottom:10px}#pb .ef{min-height:20px}#pb .slw{padding:0 0 2px!important}#pb .sl input{height:16px}#pb .gg{gap:6px 32px}#pb .gk h2,#pb .gm h2{line-height:1.25}}
+/* 12 '1%p 올리면' 단추: 보이는 높이는 그대로, 누르는 높이만 26px에서 33~38px으로 */
+.ef::after{content:"";position:absolute;inset:-2px 0 -12px}
+/* 13 세로 아이패드 계좌: 왼쪽 단 아래가 비지 않게 원형을 키운다 */
+@media(min-width:821px) and (max-width:1099px){#pb .an .lf{grid-template-rows:auto minmax(340px,1fr) auto auto;align-content:stretch}}
