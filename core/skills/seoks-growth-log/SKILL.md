@@ -5,7 +5,7 @@ description: "선생님과 한 작업(금융·앱·게임·유틸·학교 일 �
 
 # 성장 일지 — 기록하고, 쌓고, 먼저 제안한다
 
-> 판 2026-12-22 · 원본: 허브 `core/skills/seoks-growth-log/SKILL.md`. 계정에 저장된 사본을 읽고 있다면, 열 수 있을 때 원본(허브 또는 https://seoks.app/core/skills/seoks-growth-log/SKILL.md)의 판 날짜를 보고 더 새것이면 그 글을 따른다. 못 열면 이 글대로 한다.
+> 판 2026-12-22 · 원본: 허브 `core/skills/seoks-growth-log/SKILL.md`. 계정에 저장된 사본을 읽고 있다면, 열 수 있을 때 원본(허브 또는 https://raw.githubusercontent.com/hangseokemail-spec/hangseokemail-spec.github.io/main/core/skills/seoks-growth-log/SKILL.md)의 판 날짜를 보고 더 새것이면 그 글을 따른다. 못 열면 이 글대로 한다.
 
 선생님 뜻(2026-11-30): 모든 작업의 과정과 수정 요청을 기록해 두고, 많이 하는 분야는 스스로 지식을 쌓아서 "이런 기능이 있으면 좋겠다"를 먼저 제안하거나 처음부터 넣는다. 오류를 지적받기보다 새 기능이 더해지는 쪽으로 계속 나아진다. 한국어로, 선생님이라고 부른다.
 

@@ -5,7 +5,7 @@ description: "석스님의 어느 계정·프로젝트·예약에서든 GPT(아�
 
 # GPT·제미나이는 무조건 CLI로 — 막히면 다음 AI로
 
-> 판 2026-12-24 · 원본: 허브 `core/skills/seoks-cli-agents/SKILL.md`. 계정에 저장된 사본을 읽고 있다면, 열 수 있을 때 원본(허브 또는 https://seoks.app/core/skills/seoks-cli-agents/SKILL.md)의 판 날짜를 보고 더 새것이면 그 글을 따른다. 못 열면 이 글대로 한다.
+> 판 2026-12-24 · 원본: 허브 `core/skills/seoks-cli-agents/SKILL.md`. 계정에 저장된 사본을 읽고 있다면, 열 수 있을 때 원본(허브 또는 https://raw.githubusercontent.com/hangseokemail-spec/hangseokemail-spec.github.io/main/core/skills/seoks-cli-agents/SKILL.md)의 판 날짜를 보고 더 새것이면 그 글을 따른다. 못 열면 이 글대로 한다.
 
 두 말씀을 합친 규칙이다. 어느 계정·어느 프로젝트든 같다.
 - 12/20 06:34 석스님: "gpt, gemini와 연결할 때 cli로 하라고 전체 스킬로 안내.. 그거 1순위 안되면 다른 연락선 활용.. 매번 말하게 하지 말고"

@@ -5,7 +5,7 @@ description: "미국 시장의 꼭지·바닥·변곡점을 분산일, 팔로스
 
 # 시장 꼭지·바닥 점검
 
-> 판 2026-12-22 · 원본: 허브 `core/skills/market-turning-points/SKILL.md`. 계정에 저장된 사본을 읽고 있다면, 열 수 있을 때 원본(허브 또는 https://seoks.app/core/skills/market-turning-points/SKILL.md)의 판 날짜를 보고 더 새것이면 그 글을 따른다. 못 열면 이 글대로 한다.
+> 판 2026-12-22 · 원본: 허브 `core/skills/market-turning-points/SKILL.md`. 계정에 저장된 사본을 읽고 있다면, 열 수 있을 때 원본(허브 또는 https://raw.githubusercontent.com/hangseokemail-spec/hangseokemail-spec.github.io/main/core/skills/market-turning-points/SKILL.md)의 판 날짜를 보고 더 새것이면 그 글을 따른다. 못 열면 이 글대로 한다.
 
 미국 시장이 꼭지를 만드는 중인지, 바닥을 확인했는지를 규칙에 따라 점수로 판단하고, 주식 노출 비중을 숫자로 제안한다. 답은 한국어로 한다.
 
