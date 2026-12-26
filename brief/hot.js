@@ -106,7 +106,8 @@
       ${(h.src || []).length ? `<p class="src" data-textfit="off"><b>출처</b> ${h.src.filter(Boolean).map(linkOf).join(' ')}</p>` : ''}</article>`;
   }
   // 겹창 글자 크기: 겹창이 화면을 넘지 않는 가장 큰 크기
-  const fitPanel = P => { if (!P || !wide() || !P.querySelector('.ar')) return; for (let f = 18; f >= 14; f -= .5) { P.style.setProperty('--fs', f + 'px'); if (P.scrollHeight <= P.clientHeight + 1) return; } };
+  const fitPanel = P => { if (!P || !wide() || !P.querySelector('.ar')) return; const TF = window.TextFit, L = TF && TF.reset ? [...P.querySelectorAll('[data-ef]')] : []; L.forEach(TF ? TF.reset : () => 0);   // 줄이 굳은 채로 글자 크기를 바꾸면 줄이 옆 단까지 넘친다. 풀고 재고 다시 맞춘다
+    for (let f = 18; f >= 14; f -= .5) { P.style.setProperty('--fs', f + 'px'); if (P.scrollHeight <= P.clientHeight + 1) break; } if (L.length) TF.run(P); };
 
   /* ---------- 그리기 ---------- */
   let ST = null;   // 지금 화면 상태 {el, e, cells, N, cur, mode}
