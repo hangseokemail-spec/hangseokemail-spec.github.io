@@ -7,6 +7,7 @@
  "글자끼리 겹침|div.dk1-r.folded>button.fold-b|span>tf-n",
  "글자끼리 겹침|p.w1-warn.dk-flw>span|div.dk1-r.folded>button.fold-b",
  "글자끼리 겹침|text.gz-lab>textpath|text.gz-lab>textpath",
+ "글자끼리 겹침|text>textpath|text>textpath",
  "단추나 칸이 글자를 덮음|b.num>tf-n|div.dk1-r.folded>button.fold-b",
  "단추나 칸이 글자를 덮음|i>span|div.dk1-r.folded>button.fold-b",
  "단추나 칸이 글자를 덮음|li>b.num|div.dk1-r.folded>button.fold-b",
