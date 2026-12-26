@@ -147,9 +147,10 @@ def _cash(t, R, asof=None):
 def _impair(t, R, asof=None):
     """공시로 확인한 영업권과 무형자산의 손상차손(impair.json). 어림(_oneoff)으로 평소 이익률을 짐작하지 않고 그 금액만 되돌린다.
     세 해 동안 매출의 1%가 넘는 손상이 여섯 분기 이상 되풀이된 회사(화이자)는 평소의 비용으로 보고 되돌리지 않는다. 작은 손상 하나로 셈이 뒤집히지 않게 금액도 함께 본다. 인수한 연구개발비도 되돌리지 않으며, 그것이 섞인 분기는 어림에 맡긴다."""
-    X = {q: x for q, x in IMPAIR.get(t, {}).items() if any(x.get(k) for k in ('gw', 'ia', 'oi')) and not x.get('rd') and (asof is None or asof >= x['filed'])}
+    X = {q: x for q, x in IMPAIR.get(t, {}).items() if any(x.get(k) for k in ('gw', 'ia', 'oi')) and (asof is None or asof >= x['filed'])}
     big = [r for r in R[-12:] if r['rev'] and (x := X.get(r['end'])) and x.get('gw', 0) + x.get('ia', 0) > .01 * r['rev']]
-    if len(big) >= 6: return
+    if len(big) >= 6: return   # 되풀이를 셀 때는 인수한 연구개발비가 섞인 분기도 센다(먼저 빼면 화이자가 한 분기만 남아 이 규칙에 걸리지 않는다)
+    X = {q: x for q, x in X.items() if not x.get('rd')}
     for r in R:
         x = X.get(r['end'])
         if x: r['imp'] = dict(oi=x['oi'], ni=x['ni']) if 'oi' in x else dict(oi=x.get('gw', 0) + x.get('ia', 0), ni=x.get('gw', 0) + .79 * x.get('ia', 0))   # 영업권은 세금을 줄여 주지 않고, 무형자산은 세율 21%로 본다

@@ -5,7 +5,7 @@
   python3 app.py list                                                     모든 회사를 살 점수 순서로(미리 만든 list.json)
   python3 app.py build --out 폴더 [--public]                              화면이 읽을 자료 만들기
 자료 위치는 환경변수 HUB(허브 저장소), LEDGER(원장 저장소)로 바꿀 수 있다."""
-import argparse, json, os, re, subprocess, sys
+import argparse, json, os, re, subprocess, sys, time
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), 'engine'))
 
 def renew(here):
@@ -22,12 +22,18 @@ def renew(here):
         return C
     except Exception as e: print('새 규칙 확인 실패:', repr(e)[:120]); return []
 
+SPARE = 20 * 60   # 첫 바퀴가 이보다 짧게 끝났을 때만 새 규칙으로 한 번 더 만든다. 작업 제한이 60분이라 길면 시작할 때의 규칙으로 끝낸다(2026-12-25 15:15 회차가 60분을 넘겨 끊겼다)
+
+def once_more(n, spent, changed): return bool(changed) and n < 1 and spent < SPARE
+
 def main():
     p = argparse.ArgumentParser(); p.add_argument('cmd', choices=['signal', 'text', 'build', 'list']); p.add_argument('--ticker'); p.add_argument('--asof'); p.add_argument('--price', type=float); p.add_argument('--out', default='out'); p.add_argument('--public', action='store_true', help='어닝콜 원문 인용을 뺀 공개용'); a = p.parse_args()
     if a.cmd == 'build':
-        import build; r = build.main(a.out, a.public)
+        import build; t0 = time.monotonic(); r = build.main(a.out, a.public)
         n = int(os.environ.get('FUND_AGAIN', 0))
-        if os.environ.get('RUNNER_TMP') and n < 3 and (C := renew(os.path.dirname(os.path.abspath(__file__)))):
+        C = renew(os.path.dirname(os.path.abspath(__file__))) if os.environ.get('RUNNER_TMP') else []      # 새 파일은 늘 받아 둔다. 안 받으면 끝날 때 옛 파일이 새것을 덮는다
+        if C and not once_more(n, time.monotonic() - t0, C): print('만드는 동안 규칙이 바뀜. 이번 결과는 시작할 때의 규칙이고 다음 회차부터 새 규칙을 씀:', ' '.join(C[:6]))
+        if once_more(n, time.monotonic() - t0, C):
             print('만드는 동안 규칙이 바뀌어 다시 만듦:', ' '.join(C[:6])); sys.exit(subprocess.run([sys.executable, os.path.abspath(__file__), *sys.argv[1:]], env=dict(os.environ, FUND_AGAIN=str(n + 1))).returncode)
         return r
     here = os.path.dirname(os.path.abspath(__file__))
