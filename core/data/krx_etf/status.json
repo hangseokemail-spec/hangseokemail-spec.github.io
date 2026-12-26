@@ -1,5 +1,5 @@
 {
- "at": "2026-12-25T14:53+09:00",
+ "at": "2026-12-26T14:26+09:00",
  "ok": true,
  "basDt": "2026-12-23",
  "n": 1206,
@@ -12,11 +12,11 @@
  "missing_fields": [],
  "flows_etfs": 56,
  "flow_rank": {
-  "days": 282,
-  "from": "2025-10-31",
+  "days": 281,
+  "from": "2025-11-03",
   "filled": 0,
-  "rank_days": 277,
-  "rank_from": "2025-11-07",
+  "rank_days": 276,
+  "rank_from": "2025-11-10",
   "rank_to": "2026-12-23",
   "rows_added": 0,
   "no_theme": []
