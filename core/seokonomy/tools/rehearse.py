@@ -5,7 +5,7 @@
   python3 core/seokonomy/tools/rehearse.py <토>        예: 2026-12-26
 
 일요일 아침에 서버가 하는 일을 임시 사본에서 그대로 해 본다: 잠금 → 승인기의 코드 관문(숫자 대조·글자 맞춤) → 공개 → 새 화면 파일.
-허브 파일은 바꾸지 않는다. 허락 표시도 사본 안에만 만들고 사본은 지운다. 승인기의 AI 판정만은 연습하지 않는다(돈이 들고 한 판에 한 번뿐).
+허브 파일은 바꾸지 않고 사본은 지운다. 허락 파일은 만들지 않고, 받았다고 치고 넘어간다. 승인기의 AI 판정만은 연습하지 않는다(돈이 들고 한 판에 한 번뿐).
 글자 맞춤은 미리 잰 값(core/seokonomy/check/textfit-<토>.json)을 쓴다. 글을 고치면 다시 재야 통과한다.
 """
 import json
@@ -33,7 +33,9 @@ bad, info, _ = A.gates({'app': 'seokonomy', 'key': k, 'sha': G.sha_of('.', 'seok
 for x in info: print('알림:', x)
 if bad:
     print('막힘(승인 관문):', ' / '.join(bad)); sys.exit(1)
-json.dump({'ok': True, 'by': '연습 사본', 'sha': G.sha_of('.', 'seokonomy', k)}, open(f'core/publish/ok/seokonomy-{k}.json', 'w'))
+if (lk.get('checks') or {}).get('hold_sha') != G.sha_of('.', 'seokonomy', k):
+    print('막힘(지문): 잠근 뒤 대기판이 바뀜'); sys.exit(1)
+G.allowed = lambda *a, **b: (True, '연습: 허락을 받았다고 치고 공개까지 해 봄(허락 파일은 만들지 않음)')
 sun = (dt.date.fromisoformat(k) + dt.timedelta(days=1)).isoformat()
 rc = W.cmd_release(['--date', k, '--now', f'{sun}T06:58'])
 out = [f'core/seokonomy/issues/{k}.json', f'core/seokonomy/issues/n3/{k}.json']
@@ -58,7 +60,6 @@ def main(a):
         for p in (f'core/seokonomy/locked/{k}.json', f'core/seokonomy/issues/{k}.json', f'core/seokonomy/issues/n3/{k}.json', f'core/publish/ok/seokonomy-{k}.json'):
             if os.path.exists(os.path.join(tmp, p)):
                 os.remove(os.path.join(tmp, p))
-        os.makedirs(os.path.join(tmp, 'core', 'publish', 'ok'), exist_ok=True)
         r = subprocess.run([sys.executable, 'core/brief/tools/lock.py', '--lock', '--weekly', '--date', k], cwd=tmp)
         if r.returncode or not os.path.exists(os.path.join(tmp, 'core', 'seokonomy', 'locked', f'{k}.json')):
             print(f'연습 막힘 {k}: 잠금')
