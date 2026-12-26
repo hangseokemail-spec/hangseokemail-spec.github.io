@@ -1,12 +1,12 @@
 {
  "device": "home-desktop-knu9eat",
- "at": "2026-12-26T17:31:29+09:00",
+ "at": "2026-12-26T17:37:30+09:00",
  "kind": "집 PC",
  "rank": 1,
  "public_only": false,
  "slots": 8,
  "busy": [
-  "album-ps-1220"
+  "report-gpt-fetch"
  ],
  "paused": false,
  "secrets": [
