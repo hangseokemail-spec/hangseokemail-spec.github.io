@@ -1,0 +1,9 @@
+{
+ "job": "radar-flow-check",
+ "why": "after",
+ "slot": "",
+ "changed": [
+  "radar-rebuild"
+ ],
+ "at": "2026-12-26T12:59:19+09:00"
+}
