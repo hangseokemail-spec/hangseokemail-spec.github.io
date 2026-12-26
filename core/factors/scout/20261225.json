@@ -143,7 +143,7 @@
    "confidence": 88,
    "by": "gem",
    "seen": false,
-   "status": "새로"
+   "status": "시험 전(공개일 채운 뒤 등록) 2026-12-26"
   },
   {
    "name": "EIA 미국 발전 부문 천연가스 월간 소비량",
@@ -163,7 +163,7 @@
    "confidence": 84,
    "by": "gem",
    "seen": false,
-   "status": "새로"
+   "status": "표시 전용 2026-12-26"
   },
   {
    "name": "미국 전력·특수 변압기 생산자물가지수 (PCU335311335311)",
@@ -183,7 +183,7 @@
    "confidence": 92,
    "by": "gem",
    "seen": false,
-   "status": "새로"
+   "status": "표시 전용 2026-12-26"
   },
   {
    "name": "미국 전력 인프라 월간 건설 지출 (TLPWRCONS)",
@@ -203,7 +203,7 @@
    "confidence": 86,
    "by": "gem",
    "seen": false,
-   "status": "새로"
+   "status": "빠른 편입 2026-12-26(그림자만, 아직 켜지 않음)"
   },
   {
    "name": "OpenRouter 일간·주간 AI API 토큰 사용량",
@@ -223,7 +223,7 @@
    "confidence": 90,
    "by": "gem",
    "seen": false,
-   "status": "새로"
+   "status": "시험 전(공개일 모름) 2026-12-26"
   },
   {
    "name": "Cloudflare Radar AI 봇·크롤러 트래픽 및 생성형 AI 인기도",
@@ -243,7 +243,7 @@
    "confidence": 85,
    "by": "gem",
    "seen": false,
-   "status": "새로"
+   "status": "못 받음 2026-12-26"
   }
  ]
 }
