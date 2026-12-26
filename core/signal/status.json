@@ -1,12 +1,7 @@
 {
  "about": "신호줄 감시(서버 signal-watch) 편지 상태 — core/signal/README.md",
- "updated": "2026-12-26T15:36:48+09:00",
+ "updated": "2026-12-26T16:30:40+09:00",
  "letters": {
-  "core/signal/finance/inbox/20261225-2023-노선도-점검-빠짐.md": {
-   "app": "finance",
-   "status": "no-route",
-   "at": "2026-12-25T20:26:46+09:00"
-  },
   "core/signal/hq/inbox/20261225-2023-노선도-점검-빠짐.md": {
    "app": "hq",
    "status": "deferred",
@@ -514,6 +509,13 @@
    "app": "b",
    "status": "deferred",
    "at": "2026-12-26T15:36:48+09:00",
+   "not_before": "2026-12-28T20:00:00+09:00",
+   "note": "계정 B 쉼 창"
+  },
+  "core/signal/hq/inbox/20261226-1632-gpt-vsc7-plan.md": {
+   "app": "hq",
+   "status": "deferred",
+   "at": "2026-12-26T16:30:40+09:00",
    "not_before": "2026-12-28T20:00:00+09:00",
    "note": "계정 B 쉼 창"
   }
