@@ -3,7 +3,7 @@
  "us_date": "2026-12-24",
  "us_close_kst": "03:00",
  "edition": false,
- "made": "2026-12-26 06:52 KST",
+ "made": "2026-12-26 11:35 KST",
  "items": [
   {
    "id": "paper",
@@ -44,9 +44,9 @@
    "id": "picker",
    "app": "Picker TOP10 종가 판정",
    "need_by": "06:45",
-   "status": "ok",
+   "status": "late",
    "detail": "asof 2026-12-24",
-   "at": "21:35",
+   "at": "10:48",
    "retry": "chart-daily",
    "sev": "high",
    "used_by": "bridge"
@@ -55,9 +55,9 @@
    "id": "picker_all",
    "app": "Picker 전 종목 기술적 분석(S&P 500 + 상위 100)",
    "need_by": "06:45",
-   "status": "ok",
+   "status": "late",
    "detail": "종목 566개 기준일 2026-12-24 · 장중 판 566개(2026-12-24)",
-   "at": "21:35",
+   "at": "10:48",
    "retry": "chart-daily",
    "sev": "mid",
    "used_by": "picker 화면"
@@ -68,7 +68,7 @@
    "need_by": "06:30",
    "status": "late",
    "detail": "asof 2026-12-24 · 묵음 3 · 실패 0 · 장중 마지막 12-25 03:01",
-   "at": "06:33",
+   "at": "07:43",
    "retry": "prices-daily",
    "sev": "mid",
    "used_by": "picker·stock·top100·bridge·paper·wind(전환 뒤)",
@@ -116,8 +116,7 @@
    "at": null,
    "retry": "grok-x-pull",
    "sev": "low",
-   "used_by": "brief",
-   "retried": "06:52"
+   "used_by": "brief"
   },
   {
    "id": "research",
@@ -135,7 +134,7 @@
    "app": "실적 레이더 어닝콜 묶음(브리프 earn 재료)",
    "need_by": "07:00",
    "status": "ok",
-   "detail": "0시간 전 · 13곳",
+   "detail": "1시간 전 · 13곳",
    "at": null,
    "retry": "radar-rebuild",
    "sev": "low",
@@ -167,8 +166,8 @@
    "id": "seokonomy_pack",
    "app": "석코노미 재료 묶음(pack)",
    "need_by": "08:30",
-   "status": "wait",
-   "detail": "만든 때 12-25 20:42 · 빠진 재료 1칸",
+   "status": "bad",
+   "detail": "만든 때 12-25 20:42 · 빠진 재료 1칸 · pool(토 07:00) 앞 묶음",
    "at": null,
    "retry": "seokonomy-pack",
    "sev": "mid",
@@ -230,6 +229,39 @@
    "used_by": "wind",
    "no_rev": true,
    "table_only": true
+  },
+  {
+   "id": "brief_lens",
+   "app": "석스 브리프 Lens",
+   "need_by": "07:15",
+   "status": "ok",
+   "detail": "lens/latest.json 2026-12-26",
+   "at": null,
+   "retry": null,
+   "sev": "low",
+   "used_by": "brief"
+  },
+  {
+   "id": "report_card",
+   "app": "리포트 카드(어제 고른 것)",
+   "need_by": "07:15",
+   "status": "ok",
+   "detail": "2026-12-25 고름 0편 · 카드 안 된 것 0편",
+   "at": null,
+   "retry": null,
+   "sev": "low",
+   "used_by": "brief"
+  },
+  {
+   "id": "brief_pub",
+   "app": "석스 브리프 발행",
+   "need_by": "08:30",
+   "status": "missing",
+   "detail": "hub.json 2026-12-25 제14호",
+   "at": null,
+   "retry": null,
+   "sev": "high",
+   "used_by": ""
   }
  ],
  "runs": [
@@ -252,10 +284,16 @@
    "at": "06:52",
    "mode": "retry",
    "summary": "bad 1 · late 1 · ok 16 · skip 1 · wait 1"
+  },
+  {
+   "at": "11:35",
+   "mode": "audit",
+   "summary": "bad 2 · late 3 · missing 1 · ok 16 · skip 1"
   }
  ],
  "retried": [
   "grok-x-pull"
  ],
- "summary": "bad 1 · late 1 · ok 16 · skip 1 · wait 1"
+ "summary": "bad 2 · late 3 · missing 1 · ok 16 · skip 1",
+ "letter": "core/signal/hq/inbox/20261226-1135-아침점검.md"
 }
