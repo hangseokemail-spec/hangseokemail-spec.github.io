@@ -1,0 +1,9 @@
+{
+ "job": "fresh-propagate",
+ "why": "after",
+ "slot": "",
+ "changed": [
+  "feed-macro"
+ ],
+ "at": "2026-12-26T18:17:20+09:00"
+}
