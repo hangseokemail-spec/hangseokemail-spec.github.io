@@ -1,0 +1,7 @@
+{
+ "job": "chart-weekly",
+ "why": "cron",
+ "slot": "10:43",
+ "changed": [],
+ "at": "2026-12-26T12:11:01+09:00"
+}
