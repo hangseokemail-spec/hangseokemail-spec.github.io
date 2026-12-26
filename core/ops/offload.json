@@ -5,7 +5,7 @@
  "goal_pct": 50,
  "cache_keep_mb": 300,
  "mirror_hourly": ["hangseokemail-spec.github.io", "seoks-ledger", "news-data"],
- "rest": {"evo": 3, "fund": 3, "rep": 3, "gem": 3, "pb": 3, "yf": 3},
+ "rest": {"evo": 3, "fund": 3, "rep": 3, "gem": 3, "pb": 3, "yf": 3, "duel": 3, "mapd": 3, "long": 3},
  "dest": "seoks-drive:AI/Seoks App/서버 보관",
  "caches": [
   {"path": "home/.npm/_cacache", "why": "npm 내려받기 캐시 — 다시 받으면 됨"},
