@@ -1,0 +1,9 @@
+{
+ "job": "peer-ideas-collect",
+ "why": "after",
+ "slot": "",
+ "changed": [
+  "agent-tasks"
+ ],
+ "at": "2026-12-26T14:47:47+09:00"
+}
