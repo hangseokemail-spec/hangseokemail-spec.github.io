@@ -1,8 +1,22 @@
 {
  "v": 1,
- "made": "2026-12-26T12:54+09:00",
+ "made": "2026-12-26T22:10+09:00",
  "_설명": "지수 편입·편출·정기 변경 발표(최근 4일) — core/data/index_watch.py(서버 index-watch). 브리프는 그 판 기준 36시간 안 발표를 핫이슈에 반드시 싣는다(RUN-front 맨 위 상자·checks.py index_check). tickers는 (Nasdaq: X)·(NYSE: X) 꼴만.",
  "items": [
+  {
+   "id": "ix:454e3091415b",
+   "index": "Nasdaq-100",
+   "indexes": [
+    "Nasdaq-100"
+   ],
+   "tier": "major",
+   "kind": "정기 변경",
+   "title": "Nasdaq stock: Nasdaq-100 reshuffle takes effect on December 21",
+   "link": "https://news.google.com/rss/articles/CBMiwgFBVV95cUxQaEdoODh4b0oxZ3dmQ1RRczVjMXk0WFotT3ppZi02OVFjWjRud3VvUUtuVDg5ekplbG1FM3kxaWN4SEJPVzB1VlNxQlYxQ3Rac292Zl9iM3c1ZUM2WlRKMmRfMERadkhkXzM0ZXNZN21jcGxTQ2YteW9ZVU1JZXFlUVh1UWl1cWFxYmQweTdNaHJEakwzQWZfUFQ1WElJcGNBYUk5X1NUMm42VmpSdThSdXNyUWg5TTR5V0NwU2lMcDh3UQ?oc=5",
+   "src": "AD HOC NEWS",
+   "pub": "2026-12-26T19:13+09:00",
+   "tickers": []
+  },
   {
    "id": "ix:19c2a49bb6f2",
    "index": "Nasdaq-100",
@@ -20,22 +34,6 @@
    "pub_seen": "2026-12-26T06:04+09:00"
   },
   {
-   "id": "ix:f99b750df550",
-   "index": "Nasdaq-100",
-   "indexes": [
-    "Nasdaq-100"
-   ],
-   "tier": "major",
-   "kind": "편입",
-   "title": "Anthropic Tops $2 Trillion as Nasdaq-100 Inclusion Turns Passive Funds Into AI Shareholders",
-   "link": "https://news.google.com/rss/articles/CBMidkFVX3lxTE84Q0llYXNEelhvaEZCNkREZGhRbWljTWVXVzRHdkNJV1FGTGdRdmVESDg3QzFqNGdfUFFwUGZZcEVmckpGU1lyeW1JZUFRamJpd0Zhd01VWnpicnpVSUpaa2ZsT0F5RWlEWEdNS1ZlQVc5NnBEY2c?oc=5",
-   "src": "BigGo Finance",
-   "pub": "2026-12-17T00:02+09:00",
-   "tickers": [],
-   "rerun_of": "ix:bd940cb3824a",
-   "pub_seen": "2026-12-25T10:25+09:00"
-  },
-  {
    "id": "ix:bf03d6fe3ea1",
    "index": "S&P 500",
    "indexes": [
@@ -46,7 +44,7 @@
    "title": "RKT Stock Eyes Third Straight Week Of Gains On Upcoming S&P 500 Inclusion",
    "link": "https://news.google.com/rss/articles/CBMi2AFBVV95cUxPWlNFYUd5cWxuSk1GVk5hWnJLendzZFhfWWlGTENNRHptQUlfUEpQMXAwMkppQmdOUjlxa2xtQ3JaN2NINWw1TnJ6ei1YYWpfNnJkcU0zcElCMU1SVjBnTTlnSXc3X2IwenJ5Z1FxZmpIWnNFVTdIYlRtaWNtc2tDallORVNOWVlCUkxXdkdGaDd0NGhVeVgzT2dRYWVSeUlBZm9oWlpodjkyd2NDM0NSaFlULVpGTUptNWljV0daNVRPN3lJTGVTSzJ5NTROaGJTUnBiRFp3MVI?oc=5",
    "src": "Stocktwits",
-   "pub": "2026-12-25T08:58+09:00",
+   "pub": "2026-12-26T01:40+09:00",
    "tickers": []
   },
   {
@@ -78,6 +76,20 @@
    "tickers": []
   },
   {
+   "id": "ix:3ca46e2eb083",
+   "index": "Russell",
+   "indexes": [
+    "Russell"
+   ],
+   "tier": "minor",
+   "kind": "편입",
+   "title": "HIVE Digital Technologies Added to Russell 2000 and 3000 Indexes",
+   "link": "https://news.google.com/rss/articles/CBMikgFBVV95cUxOODZac3NVQW5Obm1kYTlBQ1YyaWh2TEloOEZvbHBnUXJVbzN4bTBoQUJlRk9mX2dqM0ZuMWE2T2lMdmlKcHFsd2J5eEI5RXBLRUNRNUxwTE9QbHRCRkp1MlotOTF5Z0lPZHYxNU5URVlibGFCNEowdDJiUTVJNlNsV1g2c3IyZzVENXhOODRnNXRCdw?oc=5",
+   "src": "Briefs Finance",
+   "pub": "2026-12-23T13:30+09:00",
+   "tickers": []
+  },
+  {
    "id": "ix:5e345f8dd43e",
    "index": "Nasdaq-100",
    "indexes": [
@@ -89,6 +101,20 @@
    "link": "https://news.google.com/rss/articles/CBMiYkFVX3lxTE04VVlOUkQ3YnFXNkpSUEhGUTBleW1iTlpSUmtpN0JyQnJsaENMR1Rmb0hzcGhiWGZJZVhEbVVWb1lXYkJRSzBwNkJGdjlobzB3WE95c2RHR3ROeWhidHBxUV9B?oc=5",
    "src": "재경일보",
    "pub": "2026-12-23T10:10+09:00",
+   "tickers": []
+  },
+  {
+   "id": "ix:3054b91ff5eb",
+   "index": "Russell",
+   "indexes": [
+    "Russell"
+   ],
+   "tier": "minor",
+   "kind": "편입",
+   "title": "HIVE Digital Technologies Joins Russell 2000 and Russell 3000 Indexes",
+   "link": "https://news.google.com/rss/articles/CBMiywFBVV95cUxQeG84c0dFU1Ixb1JpZm53TDMzUXBXWlRxYlk2c1ViX3dBNHBDSFAyT25FUHoxcWFQbEZjRzgzWHVMbF9MTnZnVzRvdzNLWW14Yk5PbmR1WjFQaW9ualZVUFJrX09OZFNXUGlkR2drcS1sWUlwY0dSQXVNS3lmS1JyemE5endzdkFncVpkbS1IR3pMOF9QRWNYSG1HeFpiTXZoOF90TnJReTJ5WjhrNlhQVF80VDhRMFktN0tGMkJ4aXRScFdPR3dVcjFlRQ?oc=5",
+   "src": "TradingView",
+   "pub": "2026-12-23T07:08+09:00",
    "tickers": []
   },
   {
@@ -151,6 +177,20 @@
    "tickers": []
   },
   {
+   "id": "ix:9bdb3acc8503",
+   "index": "Russell",
+   "indexes": [
+    "Russell"
+   ],
+   "tier": "minor",
+   "kind": "편입",
+   "title": "River City Bank (RCBC) Loan Portfolio Surpasses $5B; Added to Russell 2000",
+   "link": "https://news.google.com/rss/articles/CBMizAFBVV95cUxNY0c4d0M2bFh0ZDJaTjJid05nWTh1NW1rQkpxS2JpdldEQlllVUh4UmNmRXFoR1BnOEdVUWF3bWJRd04tVUR1dHB1cDZZcGxxQm9UMmNhYW5VemlJa1RXbS1GS0djdFJPOWtYY3dWWWNoZkI4YkQtMHNUQmN1LWtUaURjSWE2TXZWc0pYMnY5bjJlTVZPNVBFaHJra2FsSWlXSnR2YlNCeFhTeThnTVQwN2doa01IRGdSVzFGTGtJU043T291aXdpTUU5TTI?oc=5",
+   "src": "TradingView",
+   "pub": "2026-12-23T05:12+09:00",
+   "tickers": []
+  },
+  {
    "id": "ix:efca37935681",
    "index": "Nasdaq-100",
    "indexes": [
@@ -201,85 +241,9 @@
    "tier": "minor",
    "kind": "편입",
    "title": "SS&C Technologies Joins the S&P MidCap 400 Index",
-   "link": "https://news.google.com/rss/articles/CBMinwFBVV95cUxNd29oOGNaampuWERna0haTEdKYUhiUy1xdjFJdUlSdjJMaEZpXzRyNTJXdkh0N1dMUUg1VDlwVFA0eFZnN3ltUWYzQm9sbHpwazlEbE9IMDNRbVpZa3BCZ2FXZTNjWFhhRFk1eWtoVFdWbllheldnX0J5LUdtTndWWVlTenFlRlFxSkdyMjRQUk4yN21XazJnU0xfVGVfVG8?oc=5",
-   "src": "StockTitan",
+   "link": "https://news.google.com/rss/articles/CBMilAFBVV95cUxOV2RzNlRhNFBicnJZWkoxenVsSlNYb19PYnl0Y0xJakVldXE2ZlNHV1YwZ0xkakl3ZjB5dUtySHZaYVlOeWpCYWlqRTQ1SDRnN3UzRVR4UURUV0VUQXgwMU15b05FS2hfREd1ZVdnZUVZUTZkbXNXc3htSFFZVHg1VkY2VTRGSzNkbUR6cTY0c183MEkx?oc=5",
+   "src": "Yahoo Finance",
    "pub": "2026-12-22T23:00+09:00",
-   "tickers": []
-  },
-  {
-   "id": "ix:508d5569adbc",
-   "index": "Nasdaq-100",
-   "indexes": [
-    "Nasdaq-100"
-   ],
-   "tier": "major",
-   "kind": "편입",
-   "title": "Why Did Hilton, Kimberly-Clark and Medline Join the Nasdaq-100 Alongside Anthropic and General Motors?",
-   "link": "https://news.google.com/rss/articles/CBMizwFBVV95cUxOZ1lZdVRMMER4SUpJOXJFa1gyRjQtUnVYT3M4WEV3TkhHaEhER3k5WXVENVlnVmVjcWUxYUNqX19CUmZ0d1VoVFRHMVlvOG5BWUpjNkpsZWE3Z3U1QW5tMU5MaHgtVW9ycU94U1RlQlQ1LVJYWVZHM083Q3gtbFBxTTA4OFlrbzY3dTNTOVdQY19tY0lpRDZYV2VNM2dsU1MySDluMDA0Vy1aUUs2SE9RYWI2Zlh3d2dZZGhSakFXdDc4U28zR3A3N0N5SGNUOFk?oc=5",
-   "src": "kalkine.ca",
-   "pub": "2026-12-19T00:15+09:00",
-   "tickers": [],
-   "rerun_of": "ix:b7a50542c41d",
-   "pub_seen": "2026-12-22T21:29+09:00"
-  },
-  {
-   "id": "ix:13366edcc21c",
-   "index": "Nasdaq-100",
-   "indexes": [
-    "Nasdaq-100"
-   ],
-   "tier": "major",
-   "kind": "정기 변경",
-   "title": "General Motors stock enters Nasdaq-100 after Monday reconstitution",
-   "link": "https://news.google.com/rss/articles/CBMiyAFBVV95cUxOY1haNlhsak1xUUU2WHo1YzZuMWhDVkE4UXJLT3ZpcV9nSmFnanl6SlVBLUZiczlxMzJVQ2k2cGpZR1lmQTItMHZZbnZCMkhvNFVFVXlyQkp3RHJpaVdHdUVOTW1FbDRZR1EteWNxZlh2aldUc1FfZlJ0eTBaWkswaWc0N3d2UFEzaHZhUVhHMDMxWnFmN3VMa3dsc2l5SndmNkNpeC1JZG1KNmdvWGtjZ2JORHlSWTUtTXZ1dzhEZGNoRWFsNEppSw?oc=5",
-   "src": "AD HOC NEWS",
-   "pub": "2026-12-19T00:15+09:00",
-   "tickers": [],
-   "rerun_of": "ix:b7a50542c41d",
-   "pub_seen": "2026-12-22T21:28+09:00"
-  },
-  {
-   "id": "ix:bdfa03dc621b",
-   "index": "Nasdaq-100",
-   "indexes": [
-    "Nasdaq-100"
-   ],
-   "tier": "major",
-   "kind": "정기 변경",
-   "title": "Nasdaq-100 Reshuffle Takes Effect: Five In, Five Out Before Monday's Open",
-   "link": "https://news.google.com/rss/articles/CBMirAFBVV95cUxQQVBScm5hMDNaVm1jVkdKV043cGxoSlUwamlYUzhSYWQ5a21BaXZrSFhZRzNLdVpocmVWY1YyYWhYZFcwQWdiVy1KQmo4N3I3UVIxazBacDd6aTBJYmh6LUZPNkFOT2hzZ3dlNzdTNXZ2Uzk5elp5N0ZYeHhYclFFNkw3dDZ1Mk53YWpPWUNwUnFaMTJpZk9UUmdndEVZLVIyUXIxdUczR0MwdDZW?oc=5",
-   "src": "kalkine.com",
-   "pub": "2026-12-20T05:03+09:00",
-   "tickers": [],
-   "rerun_of": "ix:255498ff40c4",
-   "pub_seen": "2026-12-22T20:26+09:00"
-  },
-  {
-   "id": "ix:3054b91ff5eb",
-   "index": "Russell",
-   "indexes": [
-    "Russell"
-   ],
-   "tier": "minor",
-   "kind": "편입",
-   "title": "HIVE Digital Technologies joins Russell 2000 and Russell 3000 indexes",
-   "link": "https://news.google.com/rss/articles/CBMizAFBVV95cUxPMXhGc1pfamVJQThSZUEwUkRUYng3ZTlVOUpPWUpDSFNZVW8tcTNOUC10bnp3MFJZcHkwQUZuXzREaFhUVFhVZU93U0ZYSi15eFozb1BEdDNsM2JjWmdrUUdPRFVaUEhicTlva01QUlZpeHRLa1pwN0lqREZvdHFRdnZTVmw1aXNZU1ZYQUtrYUdnaUhjQzRfX21xbjdJLWpQb2JsbTNkaHFrY211WkphVkUyejNqbkJhOVZfNzJBZE5TOE5lUk1ORDRUdFI?oc=5",
-   "src": "TradingView",
-   "pub": "2026-12-22T17:39+09:00",
-   "tickers": []
-  },
-  {
-   "id": "ix:d63d57ddd99f",
-   "index": "Russell",
-   "indexes": [
-    "Russell"
-   ],
-   "tier": "minor",
-   "kind": "편입",
-   "title": "HIVE Digital Technologies Joins the Russell 2000(R) and Russell 3000(R) Indexes, Benchmarks for the World's Largest Equity Market",
-   "link": "https://news.google.com/rss/articles/CBMimAJBVV95cUxOOXdlRVlNS2VONWdwd1FXdUpVX25BRkZySE0tVmt4eTNqT1M4ejFlbmVwVDJPbm84VXVEWEVhbDJPNmZBNDF1QjNVRnhKRkdIY3JYeVhHZUpzdEhneG4wRzVRb09QQlhIZ1JWb1VRWlBTZmwtaWxSaVR1UGh4d0pTVG5sRnVfcFVSS0huZ1dZNDcwekJxV0lyY1Awdi1Sc2RkRldQbFA2NG5DOVRURS1ZZ1ctS0Z2VHVsd2hROENING9ZcjBlT2tsZTVHN0RIb0R5WkdBbUFPX0pGbVdQTlpOM3BNNDdTblI0azZ3WUgtTTdLWEpKRFVPaHY2b2FTcXpKN2g2NDNtR1h1NnFGbnIwOUFuaVpCOC1S?oc=5",
-   "src": "TradingView",
-   "pub": "2026-12-22T15:00+09:00",
    "tickers": []
   }
  ],
@@ -1362,27 +1326,44 @@
     "week"
    ],
    "pub": "2026-12-25T08:58+09:00"
+  },
+  {
+   "id": "ix:3ca46e2eb083",
+   "index": "Russell",
+   "sig": [
+    "digital",
+    "hive"
+   ],
+   "pub": "2026-12-23T13:30+09:00"
+  },
+  {
+   "id": "ix:454e3091415b",
+   "index": "Nasdaq-100",
+   "sig": [
+    "december"
+   ],
+   "pub": "2026-12-26T19:13+09:00"
   }
  ],
  "status": {
-  "at": "2026-12-26T12:54+09:00",
+  "at": "2026-12-26T22:10+09:00",
   "ok": true,
-  "raw": 242,
+  "raw": 240,
   "calls": {
    "google": 11,
    "PR Newswire": 1,
    "GlobeNewswire": 1
   },
   "src": {
-   "gn:\"set to join S&P 500\"": 10,
-   "gn:\"S&P 500\" index changes": 29,
-   "gn:\"join the S&P 500\"": 6,
+   "gn:\"set to join S&P 500\"": 9,
+   "gn:\"S&P 500\" index changes": 31,
+   "gn:\"join the S&P 500\"": 7,
    "gn:\"Nasdaq-100\" annual reconstitution": 8,
-   "gn:\"added to the Nasdaq-100\"": 23,
-   "gn:\"join the Nasdaq-100\"": 9,
+   "gn:\"added to the Nasdaq-100\"": 21,
+   "gn:\"join the Nasdaq-100\"": 8,
    "gn:\"Dow Jones Industrial Average\" change join replace": 1,
    "gn:Russell reconstitution": 6,
-   "gn:\"S&P MidCap 400\" \"S&P SmallCap 600\" join": 10,
+   "gn:\"S&P MidCap 400\" \"S&P SmallCap 600\" join": 9,
    "gn:\"S&P Dow Jones Indices\" site:prnewswire.com": 0,
    "gn:Nasdaq-100 site:globenewswire.com": 100,
    "PR Newswire": 20,
