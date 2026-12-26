@@ -15423,6 +15423,8 @@
   },
   {
    "name": "workroom-assign",
+   "starve_min": 60,
+   "starve_why": "12/26 듀엣 A: 매분 칸(late_ok_min 3)이 자리 다툼에 늘 져 12/24 17:49 뒤 한 번도 안 돎 → 한 시간 넘게 못 돌면 맨 앞(할 일 없으면 1초)",
    "lane": "quick",
    "priority": 4,
    "repo": "seoks-ledger",
@@ -15997,6 +15999,8 @@
   },
   {
    "name": "hk-pickle-pull",
+   "starve_min": 45,
+   "starve_why": "12/26 듀엣 A: 12/25 저녁 칸이 모두 밀려 사라짐(마지막 12/24 19:52) → 받는 시간대에 45분 넘게 못 돌면 맨 앞",
    "lane": "signal",
    "repo": "hangseokemail-spec.github.io",
    "cron": [

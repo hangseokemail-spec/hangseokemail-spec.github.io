@@ -89,6 +89,17 @@ def pick(hub, a, day):
     return norm(v)
 
 
+def brief_rest(hub, day):
+    """그날 브리프 발행이 없나(미국 휴장 다음 날) — core/brief/tools/today.py 판정 그대로. 못 불러오면 False(전처럼 봄)."""
+    try:
+        import sys
+        sys.path.insert(0, os.path.join(hub, 'core', 'brief', 'tools'))
+        import today
+        return not today.is_publish(day)
+    except Exception:  # noqa: BLE001
+        return False
+
+
 def job_state(root, job):
     """(돌고 있음, 줄 서 있음, 오늘 줄 세운 횟수는 따로) — 실행기 상태 파일에서 읽기만."""
     running = False
@@ -120,8 +131,12 @@ def main():
     if now.isoweekday() not in (2, 3, 4, 5, 6) or not exp:
         rows = []
     else:
+        rest = brief_rest(A.hub, now.date())
         for a in APPS:
             got = pick(A.hub, a, day)
+            if rest and a['job'] == 'brief-lock':   # 12/26 08:28: 휴장 다음 날이라 브리프가 없는데 '아직 없음' 경보를 보냄
+                rows.append(dict(app=a['app'], job=a['job'], got=got, ok=True, why='브리프 없는 날(미국 휴장 다음 날)'))
+                continue
             if got and got >= exp:
                 rows.append(dict(app=a['app'], job=a['job'], got=got, ok=True))
                 continue
