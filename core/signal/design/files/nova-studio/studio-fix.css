@@ -1,0 +1,30 @@
+/* 디자인팀 본보기(2026-12-24): .wt-* 규칙 맨 뒤에 붙임. 구조와 자바스크립트는 그대로 */
+/* 1. 질문 줄: 떠 있는 마이크 단추의 .ask 규칙(position:fixed)을 물려받지 않게 이름을 바꿈. studioHtml의 class="ask"도 wt-q로 */
+.wt-hd .wt-q{display:block;margin-top:8px;font:800 19px/1.4 'Noto Sans KR';color:var(--navy);word-break:keep-all}
+/* 2. 폰: 내 칸을 탭 줄 아래에 붙여 두고 도구만 움직임 */
+.wt-strip{display:contents}
+.wt-body{gap:12px}
+.wt-stage{position:sticky;top:calc(var(--tabsH,44px) + 6px);z-index:20;box-shadow:0 6px 0 var(--paper)}
+.wt-tray{max-height:none}
+/* 도구 이름은 그림 밖 아래 줄에 */
+.wt-tray .ti:not(.bbk){aspect-ratio:auto;grid-template-rows:56px auto;gap:3px;padding:6px 4px 5px}
+.wt-tray .ti img,.wt-tray .ti svg{max-height:56px}
+.wt-tray .ti small{position:static;font-size:12px;color:#4A453C;line-height:1.2}
+.wt-tray:has(.bbk){grid-template-columns:repeat(3,minmax(0,1fr))}
+.wt-tray .ti.bbk{grid-column:auto}
+.wt-tray .ti.bbk .wt-bb{border-width:2px}
+.wt-pens .pc{width:44px;height:44px;box-sizing:border-box}.wt-pens .pz,.wt-txt .seg button{min-height:44px;box-sizing:border-box}
+.wt-txt .chips button{min-height:44px;box-sizing:border-box;font-size:14px;display:grid;place-items:center;padding:0 12px}
+/* 3. 넓은 화면: 1·2칸은 위에 나란히, 내 칸과 도구는 아래에 나란히 */
+@media (min-width:980px){
+ .wt-hd{padding:12px 18px;margin:2px 0 12px;display:grid;grid-template-columns:auto 1fr;column-gap:18px;align-items:baseline}
+ .wt-hd .k,.wt-hd p{grid-column:1/-1}
+ .wt-hd h3{grid-area:2/1}
+ .wt-hd .wt-q{grid-area:2/2;margin:0}
+ .wt-hd p{grid-row:3}
+ .wt-hd p{line-height:1.5;font-size:15px}
+ .wt-body{grid-template-columns:repeat(20,minmax(0,1fr))}
+ .wt-pn:not(.wt-stage){grid-column:span 10}
+ .wt-stage{grid-column:span 12;position:relative;top:auto;z-index:auto;box-shadow:none}
+ .wt-tools{grid-column:span 8;position:static}
+}
