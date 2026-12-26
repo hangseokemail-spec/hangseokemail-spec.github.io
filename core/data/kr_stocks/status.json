@@ -1,15 +1,11 @@
 {
- "made": "2026-12-26T14:58+09:00",
- "mode": "daily",
+ "made": "2026-12-26T16:16+09:00",
+ "mode": "fill",
  "ok": true,
  "list": "오늘 이미 받음",
- "calls": 2897,
- "token": {
-  "ok": true,
-  "cached": true,
-  "exp": "2026-12-26T17:31:01+09:00"
- },
- "minutes": 16.0,
+ "calls": 0,
+ "token": {},
+ "minutes": 3.3,
  "universe": {
   "live": 2775,
   "ready": 2775,
@@ -18,12 +14,12 @@
   "pref": 111
  },
  "stats": {
-  "daily": 2775,
-  "daily_new": 2774,
+  "daily": 0,
+  "daily_new": 0,
   "adjusted": 0,
   "filled": 0,
   "fill_rows": 0,
-  "pages": 2775,
+  "pages": 0,
   "fails": 0,
   "skipped_time": 0
  },
@@ -115,5 +111,5 @@
   "tol_pct": 0.5,
   "mode": "shadow(일치율 부족)"
  },
- "publish": "올림 029ce312"
+ "publish": "바뀐 것 없음"
 }
