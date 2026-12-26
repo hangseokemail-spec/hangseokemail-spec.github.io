@@ -1,21 +1,15 @@
 {
- "at": "2026-12-26T21:45+09:00",
- "state": "고장",
+ "at": "2026-12-26T21:50+09:00",
+ "state": "늦음",
  "warn_min": 30,
  "alarm_min": 45,
- "waiting": 5,
+ "waiting": 2,
  "late": [
-  {
-   "job": "report-global",
-   "why": "cron",
-   "since": "2026-12-26T20:53+09:00",
-   "min": 51
-  },
   {
    "job": "future-week",
    "why": "cron",
    "since": "2026-12-26T21:12+09:00",
-   "min": 33
+   "min": 37
   }
  ],
  "letter_at": "2026-12-26T21:25+09:00"
