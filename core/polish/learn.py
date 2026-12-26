@@ -249,7 +249,7 @@ def cmd_book():
         ok = [r for r in hit if not rx.search(r['after']) and 18 < len(r['before']) < (220 if h['id'] == 'H09' else 110) and len(r['after']) > 12 and not any(x['lv'] == '막음' for x, _, _ in plain.scan_text(r['after']))
               and not re.search(r'[⟦{]', r['before'] + r['after']) and .45 < difflib.SequenceMatcher(None, r['before'], r['after']).ratio() < .93]
         ok.sort(key=lambda r: (r['at'], -abs(60 - len(r['before']))), reverse=True)
-        ex = ok[:4]
+        ex = (ok or hit)[:4]
         out.append({'id': h['id'], 'name': h['name'], 'n': len(hit), 'recent': sum(r['at'] >= since for r in hit), 'cap': h.get('cap'), 'tip': h['tip'],
                     'ex': [ex[0]['before'], ex[0]['after']] if ex else ['', ''], 'more': [[r['before'], r['after'], r['src']] for r in ex[1:]]})
     out.sort(key=lambda r: -(r['n'] + 2 * r['recent']))

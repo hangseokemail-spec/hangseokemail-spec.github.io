@@ -47,7 +47,7 @@ def check(items):
         if h.get('cap') is None or h['id'] == 'H01':      # H01은 위에서 문장마다 막는다
             continue
         hit = [(p, s) for p, t in items if isinstance(t, str) for s in split(t) for _ in rx.findall(s)]
-        top = max(3, h['cap'] * ko / 10000)
+        top = max(3, h['cap'] * ko / 10000) if h['cap'] else 0     # cap 0은 한 번도 안 된다
         if len(hit) > top:
             for p, s in hit:
                 out.append({'path': p, 'why': f"되풀이된 실수 {h['name']} — 이 글에 {len(hit)}번({top:.0f}번까지). {h['tip']}", 's': s})

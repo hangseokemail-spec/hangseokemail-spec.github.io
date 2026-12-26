@@ -122,7 +122,8 @@ def habits():
 def repeated(most=6):
     """되풀이된 실수와 고친 예 — learn.py book이 고친 기록에서 세어 book.json에 적은 것. 12/27 석스님 "윤문 보고 수정한 기록 다 모아 남겨놓고 같은 실수 하지 않게 글 쓸때 그거 보게해"."""
     try:
-        rows = json.load(open(os.path.join(HERE, 'book.json'), encoding='utf-8'))['rows'][:most]
+        rows = json.load(open(os.path.join(HERE, 'book.json'), encoding='utf-8'))['rows']
+        rows = rows[:most] + [r for r in rows[most:] if r.get('cap') == 0]     # 한 번도 안 되는 것은 늘 보인다
     except (OSError, ValueError, KeyError):
         return ''
     return ('[되풀이된 실수] 지금까지 윤문이 가장 많이 고친 것이다. 쓰면서 피하고, 다 쓴 뒤 하나씩 찾아 고친다. 정해진 횟수를 넘으면 내보내지 못한다.\n'
