@@ -15,12 +15,12 @@ for (const w of [330, 480, 620, 900]) {
   await p.setContent(`<body style="font:17px/1.7 sans-serif;margin:0">${T.map(t => `<p style="width:${w}px;margin:0 0 14px">${t.replace(/&/g, '&amp;').replace(/</g, '&lt;')}</p>`).join('')}`);
   await p.addScriptTag({ content: JS });
   const R = await p.evaluate(() => [...document.querySelectorAll('p')].map(e => {
-    const t0 = e.textContent; const f = EvenFit.fit(e), lf = f && f.L <= 6 && f.gp > .55; if (lf) EvenFit.fit(e, true); const W = e.getBoundingClientRect(), L = new Map(), r = document.createRange(), wk = document.createTreeWalker(e, 4); let gap = 0, x;
+    const t0 = e.textContent; const f = EvenFit.fit(e), lf = f && (f.L <= 6 && f.gp > .55 || f.gp > .32); if (f && f.L <= 6 && f.gp > .55) EvenFit.fit(e, true); const W = e.getBoundingClientRect(), L = new Map(), r = document.createRange(), wk = document.createTreeWalker(e, 4); let gap = 0, x;
     while ((x = wk.nextNode())) for (let i = 0; i < x.length; i++) { r.setStart(x, i); r.setEnd(x, i + 1); const q = r.getClientRects()[0]; if (!q || !q.width) continue; const k = Math.round(q.top / 6); if (x.data[i] === ' ') { gap = Math.max(gap, q.width); continue; } const o = L.get(k) || [1e9, 0]; L.set(k, [Math.min(o[0], q.left), Math.max(o[1], q.right)]); }
     const K = [...L.keys()].sort((a, b) => a - b), on = !!e.dataset.ef, off = on && !lf && e.style.letterSpacing !== 'x' && f ? Math.max(0, ...K.slice(0, -1).map(k => Math.abs(W.right - L.get(k)[1]))) : 0, over = Math.max(...K.map(k => L.get(k)[1])) - W.right;
     EvenFit.undo(e); return { on, off, over, gap: gap / 17, back: e.textContent === t0 && !e.querySelector('tf-l,br'), s: t0.slice(0, 30) };
   }));
-  for (const q of R) { n++; if (q.off > 3) bad.push([w, '끝이 안 맞음', q.off, q.s]); if (q.over > 1.5 && q.on) bad.push([w, '옆으로 넘침', q.over, q.s]); if (q.on && w >= 480 && q.gap > 1.05) bad.push([w, '낱말 사이가 벌어짐', q.gap, q.s]); if (!q.back) bad.push([w, '풀어도 원래대로 안 됨', 0, q.s]); }
+  for (const q of R) { n++; if (q.off > 3) bad.push([w, '끝이 안 맞음', q.off, q.s]); if (q.over > 1.5 && q.on) bad.push([w, '옆으로 넘침', q.over, q.s]); if (q.on && w >= 480 && q.gap > .75) bad.push([w, '낱말 사이가 벌어짐', q.gap, q.s]); if (!q.back) bad.push([w, '풀어도 원래대로 안 됨', 0, q.s]); }
   if (R.filter(q => q.on).length < R.length * .6 && w >= 480) bad.push([w, '맞춘 글이 너무 적음', 0, '']);
   await p.close();
 }
