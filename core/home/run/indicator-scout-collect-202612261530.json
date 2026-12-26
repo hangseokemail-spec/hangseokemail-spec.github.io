@@ -1,0 +1,7 @@
+{
+ "job": "indicator-scout-collect",
+ "why": "cron",
+ "slot": "15:30",
+ "changed": [],
+ "at": "2026-12-26T15:30:27+09:00"
+}
