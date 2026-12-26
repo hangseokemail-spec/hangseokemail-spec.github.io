@@ -1,7 +1,7 @@
 # 주문서 실행기와 우편함 (12/26 21:17 몫을 13:20에 당겨서 함, 듀엣 A)
 
 - 새 주문: 없음(`core/orders/index.json` pending 0).
-- 닫은 편지 64장: hq 10, duet 27, a-takeover 10, game 9, kids 7, nova 1. 까닭은 편지마다 끝줄에 적음.
+- 닫은 편지 64장: hq 10, duet 27, a-takeover 10, game 9, kids 7, nova 1. 이유는 편지마다 끝줄에 적음.
 - 비공개 우편함: 두 장 처리(단골집 옛 주소, 지휘 결과 줍기).
 - 고친 문서: `core/game/README.md` 명부에 구구단 미니게임 주소, 장부 `docs/dangol/HANDOVER.md`의 새 추천 줄.
 - 21:17 뒤에 온 편지는 12/27 회차가 본다.
