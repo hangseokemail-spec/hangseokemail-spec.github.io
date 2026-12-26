@@ -1,0 +1,9 @@
+{
+ "job": "report-gpt-fetch",
+ "why": "watch",
+ "slot": "",
+ "changed": [
+  "hangseokemail-spec.github.io@main:core/agents/tasks/out"
+ ],
+ "at": "2026-12-26T16:26:54+09:00"
+}
