@@ -107,6 +107,46 @@ def test_noise():
     assert n <= 4
 
 
+def test_exam_keeps_each_track():
+    """갈래 하나가 끝날 때마다 저장한다. 다음 갈래에서 끊겨도 끝난 갈래의 결과는 남는다(12/26 75분 초과로 모두 사라졌던 일)"""
+    book = {'cands': {k: {'id': k, 'track': t, 'name': k, 'expr': '-ret(spy,5)'} for k, t in (('a', 'market'), ('b', 'regime'))}}
+    seen, m, g = [], back.market, back.regime
+
+    def cut(*_):
+        raise KeyboardInterrupt
+    back.market, back.regime = lambda D, c, s: {x['id']: {'ok': True, 'why': '보탬이 됨', 'add': 1} for x in c}, cut
+    try:
+        back.exam(None, book, 'first', keep=lambda: seen.append(sorted(k for k, c in book['cands'].items() if 'first' in c)))
+    except KeyboardInterrupt:
+        pass
+    finally:
+        back.market, back.regime = m, g
+    assert seen == [['a']], seen
+
+
+def test_regime_reuses_what_it_counted():
+    """rank(셈, n)은 날마다 처음부터 다시 셈하지 않는다. 한 나라의 줄 묶음(S)을 날마다 새로 만들면 250배 느려진다"""
+    G = back.regime_arena(data.HUB)
+    r, d, x, days, c = random.Random(3), dt.date(2005, 1, 3), 100.0, [], array('d')
+    while len(days) < 2600:
+        if d.weekday() < 5:
+            x *= 1 + r.gauss(.0002, .02)
+            days.append(d.isoformat())
+            c.append(x)
+        d += dt.timedelta(days=1)
+
+    class D:
+        hub = data.HUB
+        bars = staticmethod(lambda t: (days, c, None) if t == next(iter(G.WORLD)) else None)
+    n, sd = [0], X.FN['sd']
+    X.FN['sd'] = (sd[0], sd[1], lambda *a: (n.__setitem__(0, n[0] + 1), sd[2](*a))[1])
+    try:
+        R = back.rebounds(D, [{'expr': 'rank(sd(c,60),250)'}])
+    finally:
+        X.FN['sd'] = sd
+    assert len(R) > 50 and n[0] <= len(days), (len(R), n[0])
+
+
 def test_cli():
     """답은 일감 통로 결과의 result 칸에 있고, 쓸 후보가 없으면 받은 것으로 치지 않는다"""
     import types

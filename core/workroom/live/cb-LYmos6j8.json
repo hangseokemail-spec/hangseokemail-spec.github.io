@@ -1,0 +1,13 @@
+{
+ "state": "rest",
+ "at": "2026-12-27T06:20:12+09:00",
+ "ttl_h": 0.5,
+ "task": "끝냄 — 결 3.16 올림: 오늘의 부적, 서로 채워 주는 기운, 습관 셋",
+ "kind": "code",
+ "who": "cb",
+ "sid": "LYmos6j8",
+ "step": "done",
+ "project": "결",
+ "result": "PR 12",
+ "model": "claude-opus-5-6"
+}
