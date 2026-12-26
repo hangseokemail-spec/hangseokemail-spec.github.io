@@ -6,5 +6,11 @@
   "hangseokemail-spec.github.io@main:core/wealth/ports/**,chart/tools/watch_auto.py",
   "seoks-ledger@main:wealth/db/holdings.json,wealth/judgments/**,wealth/etf_look.json"
  ],
- "at": "2026-12-26T12:00:01+09:00"
+ "at": "2026-12-26T12:00:01+09:00",
+ "done": "2026-12-26T12:00:49+09:00",
+ "status": "ok",
+ "pushed": false,
+ "where": "home-desktop-knu9eat",
+ "start": "2026-12-26T12:00:32+09:00",
+ "sec": 17
 }
