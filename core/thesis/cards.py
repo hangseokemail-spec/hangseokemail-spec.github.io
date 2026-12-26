@@ -45,6 +45,18 @@ def yoy(m, d):
     return (m[d] / m[prev] - 1) * 100 if prev and m[prev] else None
 
 
+def yoys(m, n):
+    """마지막 n번의 전년비(오래된 것부터). 하나라도 못 구하면 빈 목록 — 모르는 것을 이어진 것으로 치지 않는다."""
+    ks = sorted(m)[-n:]
+    gs = [yoy(m, k) for k in ks]
+    return gs if len(gs) == n and None not in gs else []
+
+
+def run_below(xs, n, line=0):
+    """마지막 n번이 모두 line 아래인가"""
+    return len(xs) >= n and all(x is not None and x < line for x in xs[-n:])
+
+
 def last_n(m, n):
     return sorted(m)[-n:]
 
@@ -101,8 +113,9 @@ def card_ai():
                     'status': st, 'note': '100% 초과만이면 근처(경계) — Brief가 매일 경계로 짚는다'})
     g = {s: yoy(m, max(m)) for s, m in rev.items() if m}
     vals = [v for v in g.values() if v is not None]
+    fell = [s for s, m in rev.items() if (z := yoys(m, 3)) and z[1] < z[0] - 5 and z[2] < z[1] - 5]      # 분기마다 5%p 넘게 둔화가 두 번 이어진 회사
     ind.append({'id': 'cloud_rev', 'name': '클라우드 3사 매출 성장률(회사 전체 매출 — 클라우드 부문은 실적 한 줄에서)', 'value': {s: round(v, 1) for s, v in g.items() if v is not None},
-                'unit': '% 전년비', 'break': '3사 중 2사가 2분기 연속 5%p 넘게 둔화', 'status': '자료 없음' if not vals else '멀음',
+                'unit': '% 전년비', 'break': '3사 중 2사가 2분기 연속 5%p 넘게 둔화', 'status': '자료 없음' if not vals else '닿음' if len(fell) >= 2 else '멀음', 'fell_2q': fell,
                 'note': '부문(Azure·Google Cloud·AWS) 성장률은 SEC 숫자에 없어 실적 직후 \'논리 변화 한 줄\'이 채운다 — 그 전까지 회사 전체 매출로 대신'})
     ind.append({'id': 'guide', 'name': '다음 해 설비투자 가이던스 방향', 'value': None, 'break': '4사 중 2사 이상 하향', 'status': '자료 없음',
                 'note': '실적 직후 논리 변화 한 줄(Alpha Vantage 녹취 시험 뒤)이 채운다'})
@@ -156,7 +169,7 @@ def card_semi():
             byrole[role] = round((cur / ly - 1) * 100, 1)
     ind.append({'id': 'tw_rev', 'name': '대만 AI 서버 부품·공정 대표 19사 월매출 합 전년비', 'value': v, 'unit': '%', 'asof': tw[-1]['date'] if tw else None,
                 'breadth': f'{up}/{tot}사 증가' if tot else None, 'by_role': byrole,
-                'break': '3개월 연속 감소(전년비 음수)', 'status': status(v, lambda x: False, lambda x: x < 0),
+                'break': '3개월 연속 감소(전년비 음수)', 'status': status(v, lambda x: run_below([r['value'] for r in tw], 3), lambda x: x < 0),
                 'note': '합계는 TSMC·폭스콘·Quanta가 끈다 — 늘어난 회사 수·역할별을 함께 본다(12/2). 연속 개월 수는 12/2부터 셈'})
     try:  # 12/9 B 일감 공공데이터 8개: 관세청 10일 잠정치 — kr_exp 첫 줄(그림자, 깨짐 셈 밖). 계산값은 feed_datagokr_more.py customs10
         c10 = (json.load(open(os.path.join(HERE, '..', 'data', 'datagokr_more', 'customs10.json'), encoding='utf-8')).get('semi') or {})
@@ -169,9 +182,10 @@ def card_semi():
                 'break': '(그림자) 볼 것: 1~10일→1~20일→월 전년비가 차례로 꺾이는지(가속도)',
                 'note': '관세청 수출 주요품목별 10일 단위 잠정치 — 매월 11·21·다음 달 1일, 월 확정치(kr_exp)보다 2~5주 빠름'})
     ex = S('customs:exp_hs8542')
-    ev = yoy({r['date']: r['value'] for r in ex}, ex[-1]['date']) if len(ex) >= 13 else None
+    em = {r['date']: r['value'] for r in ex}
+    ev = yoy(em, ex[-1]['date']) if len(ex) >= 13 else None
     ind.append({'id': 'kr_exp', 'name': '한국 반도체 수출 전년비(월)', 'value': round(ev, 1) if ev is not None else None, 'unit': '%',
-                'break': '2개월 연속 감소', 'status': status(ev, lambda x: False, lambda x: x < 0), 'note': '관세청 품목별 수출입실적(월, 24개월 받음) — 발표는 다음 달 중순'})
+                'break': '2개월 연속 감소', 'status': status(ev, lambda x: run_below(yoys(em, 2), 2), lambda x: x < 0), 'note': '관세청 품목별 수출입실적(월, 24개월 받음) — 발표는 다음 달 중순'})
     try:  # 12/9 일감 관세청-국가별: 반도체 수출 나라별 비중 그림자 줄(nitemtrade) — 깨짐·근처 셈 밖
         tot = {r['date']: r['value'] for r in S('customs:8542:ALL') if isinstance(r.get('value'), (int, float)) and r['value']}
         share, prev, asof = {}, {}, (max(tot) if tot else None)
@@ -251,7 +265,7 @@ def card_semi():
 
 # ── cyber ──
 def card_cyber():
-    growth, gap = {}, {}
+    growth, gap, before = {}, {}, {}
     for s in AXES['cyber']['watch']:
         rev, rpo = qmap(s, 'revenue'), qmap(s, 'rpo')
         if rev:
@@ -262,13 +276,16 @@ def card_cyber():
                 rg = yoy(rpo, max(rpo))
                 if rg is not None and g is not None:
                     gap[s] = rg - g
+                if (a := yoys(rev, 2)) and (b := yoys(rpo, 2)):
+                    before[s] = b[0] - a[0]                      # 앞 분기의 차이
     med = statistics.median(growth.values()) if growth else None
     mg = statistics.median(gap.values()) if gap else None
+    mb = statistics.median(before.values()) if before else None
     ind = [{'id': 'rev_growth', 'name': '축 기업 매출 성장률 중앙값', 'value': round(med, 1) if med else None, 'unit': '% 전년비',
             'detail': {s: round(v, 1) for s, v in growth.items()}, 'break': '2분기 연속 15% 아래',
             'status': status(med, lambda v: v < 15, lambda v: v < 18)},
            {'id': 'rpo_gap', 'name': 'RPO(남은 계약) 성장 − 매출 성장(중앙값)', 'value': round(mg, 1) if mg is not None else None, 'unit': '%p',
-            'detail': {s: round(v, 1) for s, v in gap.items()}, 'break': '2분기 연속 음수', 'status': status(mg, lambda v: False, lambda v: v < 0)},
+            'detail': {s: round(v, 1) for s, v in gap.items()}, 'break': '2분기 연속 음수', 'prev': round(mb, 1) if mb is not None else None, 'status': status(mg, lambda v: run_below([mb, v], 2), lambda v: v < 0)},
            {'id': 'guide', 'name': '가이던스 방향', 'value': None, 'break': '축 기업 절반 이상 하향', 'status': '자료 없음', 'note': '실적 직후 논리 변화 한 줄'}]
     for w, nm in (('sec105', 'SEC 8-K 1.05 사이버 사고 공시'), ('epss', 'EPSS 고위험 CVE 수')):   # 12/11 빠른 트랙 편입(서버 회차) 그림자 줄
         try:
