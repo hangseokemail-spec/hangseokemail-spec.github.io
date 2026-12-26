@@ -17,7 +17,7 @@
 /* 위 띠: 지금 국면 */
 .w1-reg{display:grid;grid-template-columns:auto 1fr;gap:4px 16px;align-items:start;background:var(--ink);color:#f3f6f7;border-radius:12px;padding:8px 20px 9px}
 .w1-reg .w1-k{margin:5px 0 0;font-size:12.5px;font-weight:800;letter-spacing:.08em;color:var(--brass2);white-space:nowrap}
-.w1-reg h1{margin:0;font-family:var(--serif);font-weight:900;font-size:23px;line-height:1.3;letter-spacing:-.02em;color:#fff}
+.w1-reg h1{margin:0;text-wrap:balance;word-break:keep-all;font-family:var(--serif);font-weight:900;font-size:23px;line-height:1.3;letter-spacing:-.02em;color:#fff}
 .w1-reg p{margin:2px 0 0;font-size:14.5px;line-height:1.55;color:#dfe6ea}
 
 /* 15:59 석스님: 위 줄 = 증시 풍향계 | 심리·유동성 사분면 | 맥박 세 카드, 그 아래 산업 풍향계 넓게(몰린 곳 | 빠진 곳) */
