@@ -1,21 +1,15 @@
 {
- "at": "2026-12-26T14:55+09:00",
+ "at": "2026-12-26T15:00+09:00",
  "state": "고장",
  "warn_min": 30,
  "alarm_min": 45,
- "waiting": 5,
+ "waiting": 3,
  "late": [
   {
    "job": "peer-model-watch",
    "why": "cron",
    "since": "2026-12-26T09:27+09:00",
-   "min": 328
-  },
-  {
-   "job": "kr-stocks-daily",
-   "why": "queue",
-   "since": "2026-12-26T10:28+09:00",
-   "min": 267
+   "min": 333
   }
  ],
  "letter_at": "2026-12-26T14:02+09:00"
