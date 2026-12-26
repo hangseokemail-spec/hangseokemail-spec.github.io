@@ -1,0 +1,7 @@
+{
+ "job": "chart-kiwoom-xcheck",
+ "why": "cron",
+ "slot": "08:55",
+ "changed": [],
+ "at": "2026-12-26T12:00:14+09:00"
+}
