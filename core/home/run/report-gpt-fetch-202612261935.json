@@ -1,0 +1,7 @@
+{
+ "job": "report-gpt-fetch",
+ "why": "cron",
+ "slot": "19:35",
+ "changed": [],
+ "at": "2026-12-26T19:35:27+09:00"
+}
