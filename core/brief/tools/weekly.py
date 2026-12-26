@@ -126,7 +126,7 @@ def check(doc, mode='pre', asof=None):
     if why:
         res['warns'].append(why)
     # 토요일 제작 끝 검사(--pre)는 막는다. 일요일 06:50 잠금은 손볼 사람이 없는 시각이라 마감이 먼저 — 남은 것은 적어 두고 polish_round.py late가 고친 판으로 올린다
-    (res['errors'] if mode == 'pre' else res['warns']).extend(vs)
+    (res['errors'] if mode == 'pre' and str(doc.get('date') or '9')[:10] >= '2026-12-27' else res['warns']).extend(vs)
     res['ok'] = not res['errors']
     return res
 

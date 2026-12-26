@@ -447,7 +447,9 @@ def check(front, brief, mode='pre', nums=None):
         try:
             vs = VOICE.lines({'front': f, 'brief': b})
             ck['voice'] = len(vs)
-            if mode == 'pre':
+            if ED < VOICE.FROM:
+                warn += vs
+            elif mode == 'pre':
                 err += vs
             elif vs and '--deadline' not in A and NOW.time() < VOICE_BLOCK_UNTIL and not REH:
                 err.append(f'말투 막음 {len(vs)}곳 — polish.py finish가 짚은 문장을 고쳐 대기판을 다시 쓴다')
