@@ -51,3 +51,13 @@ def main():
 
 
 if __name__ == '__main__': main()
+
+# 손상이 여섯 분기 이상 되풀이된 회사는 되돌리지 않는다. 인수한 연구개발비(rd)가 섞인 분기도 셀 때는 넣는다(화이자, 2026-12-26)
+import pool as _P
+_R = [dict(end=q, rev=1.5e10) for q in sorted(_P.IMPAIR['PFE'])]
+_P._impair('PFE', _R)
+assert not any('imp' in r for r in _R)
+_K = [dict(end=q, rev=3e8) for q in sorted(_P.IMPAIR['KR'])]
+_P._impair('KR', _K)
+assert any('imp' in r for r in _K)
+print('되풀이 손상 시험 통과')
