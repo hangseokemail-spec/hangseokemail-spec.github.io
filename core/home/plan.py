@@ -59,6 +59,8 @@ POOL_LIBS = {'core/data/ledger.py', 'core/data/prices.py', 'core/data/numfill.py
 LEDGER_PAT = re.compile(r'seoks-ledger|\bLEDGER(?:_DIR)?\b|SEOKS_LEDGER|repos/all/')
 STATE_PAT = re.compile(r'RUNNER_ROOT|SEOKS_DATA_DIR|/srv/')
 WRITE_PAT = re.compile(r'\b(?:put_series|put_events|put_calendar|write_bars)\(')
+LEDGER_WRITE = re.compile(r'\b(?:put_series|put_events|put_calendar|put_cards)\(')   # 서버 장부에 씀(소화 카드 포함)
+HUB_PY = re.compile(r'(?:RUNNER_HUB|/hub)[}"]*/(core/[\w./-]+\.py)')
 
 
 SUB_STATE = re.compile(r"""['"/](state|repos|radar-data|share|cache|tmp)['"/]""")
@@ -84,6 +86,15 @@ def reads_root(job):
         if st or not re.search(r'(RUNNER_ROOT|/srv/seoks)/data\b', txt):
             return True, '명령' + (f': {st}' if st else ''), 'state'
     if job.get('repo', 'hangseokemail-spec.github.io') != 'hangseokemail-spec.github.io':
+        # 12/26: 다른 저장소가 기본인 작업도 허브 코드를 부름($RUNNER_HUB/…·$RUNNER_TMP/hub/…). 그 파일이 서버 장부·풀에 쓰면 서버 한 곳
+        # (12/25 19:16 digest-sync가 집 PC에서 돌아 소화 카드 11장이 서버 카드 장부에 안 들어감)
+        for p in HUB_PY.findall(txt):
+            try:
+                src = open(os.path.join(HUB, p), encoding='utf-8', errors='replace').read()
+            except OSError:
+                continue
+            if LEDGER_WRITE.search(src):
+                return True, p, 'write'
         return (True, 'cmd', 'pool') if ROOT_PAT.search(txt) else (False, '', '')
     seen = set()
     for p in CMD_PY.findall(txt):
