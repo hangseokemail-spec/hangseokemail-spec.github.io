@@ -1,0 +1,7 @@
+{
+ "job": "fresh-propagate-wind",
+ "why": "cron",
+ "slot": "12:30",
+ "changed": [],
+ "at": "2026-12-26T12:32:25+09:00"
+}
