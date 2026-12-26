@@ -1,0 +1,7 @@
+{
+ "job": "macro-tga-daily",
+ "why": "cron",
+ "slot": "19:40",
+ "changed": [],
+ "at": "2026-12-26T19:40:15+09:00"
+}
