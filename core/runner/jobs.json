@@ -9241,7 +9241,7 @@
     "35 18 * * 5",
     "50 20 * * 4"
    ],
-   "late_ok_min": 20,
+   "late_ok_min": 240, "starve_min": 60, "starve_why": "12/26 듀엣 A: 토 08:32 칸이 넉 시간 넘게 자리를 못 잡아 한 주 탭 표(week/<토>-tables.json)가 비었음 → 밀리면 맨 앞에서 한 번",
    "checkouts": [
     {
      "repo": "seoks-ledger",
@@ -9343,7 +9343,7 @@
    "cron": [
     "50 6 * * 0"
    ],
-   "late_ok_min": 30,
+   "late_ok_min": 110, "late_why_1226": "12/26 듀엣 A(석스님 12/26 석코노미 공개 지키기): 줍는 창이 30분뿐이라 토요일처럼 큰 자리가 한 시간 넘게 차면 그 주 공개가 기록 없이 사라짐 → 아침 순서(05:55~08:45)가 끝날 때까지 줍고 다시 해 봄. 깨우기 core/runner/kick/seokonomy-lock.txt",
    "checkouts": [
     {
      "repo": "seoks-ledger",
@@ -9358,7 +9358,7 @@
    "retry": {
     "times": 10,
     "every_min": 3,
-    "until": "07:25"
+    "until": "08:35"
    },
    "timeout_min": 5,
    "commit": {
@@ -9386,7 +9386,7 @@
    "cron": [
     "57 6 * * 0"
    ],
-   "late_ok_min": 40,
+   "late_ok_min": 105,
    "after": [
     "seokonomy-lock"
    ],
