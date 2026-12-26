@@ -1,0 +1,9 @@
+{
+ "job": "radar-consensus",
+ "why": "after",
+ "slot": "",
+ "changed": [
+  "yf-est"
+ ],
+ "at": "2026-12-26T12:07:53+09:00"
+}
