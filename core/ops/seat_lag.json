@@ -1,129 +1,129 @@
 {
- "at": "2026-12-26T13:31+09:00",
+ "at": "2026-12-26T13:36+09:00",
  "state": "고장",
  "warn_min": 30,
  "alarm_min": 45,
- "waiting": 30,
+ "waiting": 29,
  "late": [
   {
    "job": "agy-usage",
    "why": "cron",
    "since": "2026-12-26T09:19+09:00",
-   "min": 251
+   "min": 256
   },
   {
    "job": "peer-model-watch",
    "why": "cron",
    "since": "2026-12-26T09:27+09:00",
-   "min": 244
+   "min": 249
   },
   {
    "job": "prices-shadow",
    "why": "cron",
    "since": "2026-12-26T09:29+09:00",
-   "min": 242
-  },
-  {
-   "job": "chart-sig",
-   "why": "after",
-   "since": "2026-12-26T09:28+09:00",
-   "min": 242
+   "min": 247
   },
   {
    "job": "seokonomy-week",
    "why": "cron",
    "since": "2026-12-26T09:29+09:00",
-   "min": 242
+   "min": 247
   },
   {
    "job": "wealth-ports-weekly",
    "why": "cron",
    "since": "2026-12-26T09:29+09:00",
-   "min": 242
+   "min": 247
   },
   {
    "job": "drive-inbox",
    "why": "cron",
    "since": "2026-12-26T09:29+09:00",
-   "min": 242
+   "min": 247
   },
   {
    "job": "ui-probe-market",
    "why": "cron",
    "since": "2026-12-26T09:28+09:00",
-   "min": 242
+   "min": 247
   },
   {
    "job": "etf-us-changes",
    "why": "cron",
    "since": "2026-12-26T09:28+09:00",
-   "min": 242
+   "min": 247
   },
   {
    "job": "etf-board",
    "why": "watch",
    "since": "2026-12-26T10:10+09:00",
-   "min": 200
+   "min": 206
   },
   {
    "job": "digest-sync",
    "why": "watch",
    "since": "2026-12-26T10:17+09:00",
-   "min": 193
+   "min": 199
   },
   {
    "job": "wealth-co-need",
    "why": "watch",
    "since": "2026-12-26T10:17+09:00",
-   "min": 193
+   "min": 199
   },
   {
    "job": "agent-tasks",
    "why": "watch",
    "since": "2026-12-26T10:28+09:00",
-   "min": 182
-  },
-  {
-   "job": "hq-letter-api",
-   "why": "watch",
-   "since": "2026-12-26T10:28+09:00",
-   "min": 182
+   "min": 188
   },
   {
    "job": "kr-stocks-daily",
    "why": "queue",
    "since": "2026-12-26T10:28+09:00",
-   "min": 182
-  },
-  {
-   "job": "pb-board",
-   "why": "after",
-   "since": "2026-12-26T11:44+09:00",
-   "min": 106
-  },
-  {
-   "job": "radar-api-card",
-   "why": "after",
-   "since": "2026-12-26T11:54+09:00",
-   "min": 96
-  },
-  {
-   "job": "criteria-shadow",
-   "why": "after",
-   "since": "2026-12-26T12:10+09:00",
-   "min": 80
+   "min": 188
   },
   {
    "job": "radar-numbers",
    "why": "cron",
    "since": "2026-12-26T12:10+09:00",
-   "min": 80
+   "min": 85
   },
   {
-   "job": "wealth-council-gemini",
+   "job": "etf-gem-fill",
+   "why": "watch",
+   "since": "2026-12-26T12:23+09:00",
+   "min": 73
+  },
+  {
+   "job": "report-lens",
+   "why": "after",
+   "since": "2026-12-26T12:26+09:00",
+   "min": 70
+  },
+  {
+   "job": "silicon-index",
    "why": "cron",
-   "since": "2026-12-26T12:15+09:00",
-   "min": 75
+   "since": "2026-12-26T12:33+09:00",
+   "min": 62
+  },
+  {
+   "job": "filings-pull",
+   "why": "cron",
+   "since": "2026-12-26T12:41+09:00",
+   "min": 55
+  },
+  {
+   "job": "share-facts",
+   "why": "after",
+   "since": "2026-12-26T12:58+09:00",
+   "min": 37
+  },
+  {
+   "job": "rise-relay",
+   "why": "cron",
+   "since": "2026-12-26T13:06+09:00",
+   "min": 30
   }
  ],
  "letter_at": "2026-12-26T11:59+09:00"
