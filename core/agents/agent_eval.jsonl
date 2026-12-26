@@ -125,3 +125,4 @@
 {"at": "2026-12-26T15:59+09:00", "id": "m-20261224-gem-polish-front", "who": "dot", "minutes": null, "verdict": "안 옴", "note": "30분 안 답 없음 — 사슬 끝"}
 {"at": "2026-12-26T15:59+09:00", "id": "m-20261224-gem-polish-judge", "who": "dot", "minutes": null, "verdict": "안 옴", "note": "30분 안 답 없음 — 사슬 끝"}
 {"at": "2026-12-26T18:26+09:00", "id": "hk-hk_20261226_1744", "who": "pickle", "minutes": null, "verdict": "채택", "note": "한경 수집 검사 통과 — 새로 17건, 그날 17건"}
+{"at": "2026-12-26T23:02+09:00", "id": "hk-hk_20261226_2222", "who": "pickle", "minutes": null, "verdict": "채택", "note": "한경 수집 검사 통과 — 새로 2건, 그날 19건"}
