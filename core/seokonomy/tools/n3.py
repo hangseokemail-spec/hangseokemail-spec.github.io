@@ -5,7 +5,7 @@
 
 - 대기: core/seokonomy/hold/<토>/n3.json (화면 자료 한 장. 새 글 네 탭 + 전망 + 바로 앞 호)
 - 공개: core/seokonomy/issues/n3/<토>.json. weekly.py release가 v3 호를 공개할 때 put()을 부른다.
-- 깊이는 잠근 v3 원고의 깊이 탭을 그대로 옮긴다. 숫자 열쇠는 바로 앞 호의 열쇠와 겹치지 않게 머리에 cur_를 붙인다.
+- 깊이는 잠근 v3 원고의 깊이 탭을 그대로 옮긴다. 깊이가 없는 얇은 호는 한 주 칼럼과 길목을 한 탭으로 이어 싣는다. 숫자 열쇠는 바로 앞 호의 열쇠와 겹치지 않게 머리에 cur_를 붙인다.
 - 새 글이 없거나 꼴이 틀리면 놓지 않는다. 그러면 화면은 옛 화면으로 나간다. 되돌리는 법도 같다(공개된 n3 파일을 지움).
 """
 import json, os, re, sys
@@ -36,9 +36,31 @@ def bad(d, no, sat):
     return out
 
 
+def thin(lk):
+    """깊이가 없는 얇은 호: 한 주 칼럼 뒤에 길목을 이은 탭 하나. 둘 다 없으면 None.
+    길목의 출처 번호는 한 주의 번호 뒤로 민다. 길목 절에는 of(글 제목)를 달아 화면이 어느 글인지 보인다."""
+    a, b = (next((t for t in lk.get('tabs') or [] if t.get('id') == k), None) for k in ('week', 'next'))
+    if not a or not b:
+        return a or b
+    top = max([r['n'] for r in a.get('refs') or []] or [0])
+
+    def go(x):
+        if isinstance(x, str):
+            return re.sub(r'\[(\d+(?:,\s*\d+)*)\]', lambda m: '[' + ', '.join(str(int(n) + top) for n in m[1].split(',')) + ']', x)
+        return [go(v) for v in x] if isinstance(x, list) else {k: go(v) for k, v in x.items()} if isinstance(x, dict) else x
+    bl = go(b['blocks'])
+    for x in bl:
+        if x['t'] == 'h':
+            x['of'] = b['title']
+    refs = [*(a.get('refs') or []), *({**r, 'n': r['n'] + top} for r in b.get('refs') or [])]
+    # 새 화면에는 두 칸 비교(pair)가 없어 왼쪽의 '지난주와 달라진 것'만 글 상자로 옮긴다. 오른쪽 성적표는 전망 탭이 맡는다
+    al = [{'t': 'box', 'h': x['left']['h'], 'text': x['left']['items']} if x['t'] == 'pair' else x for x in a['blocks']]
+    return {**a, 'blocks': [*al, {'t': 'h', 'text': b['title'], 'short': go(b['lead']), 'of': b['title']}, *bl], 'refs': refs}
+
+
 def with_depth(d, lk):
-    """잠근 v3의 깊이 탭을 새 글에 붙인다. 깊이가 없으면 그대로."""
-    t = next((t for t in lk.get('tabs') or [] if t.get('id') == 'depth'), None)
+    """잠근 v3의 깊이 탭을 새 글에 붙인다. 깊이가 없으면 한 주와 길목을 잇는다. 그것도 없으면 그대로."""
+    t = next((t for t in lk.get('tabs') or [] if t.get('id') == 'depth'), None) or thin(lk)
     if not t:
         return d
     raw, nums = json.dumps(t, ensure_ascii=False), lk.get('nums') or {}
