@@ -48,14 +48,15 @@
     // 한 줄의 셈: 남는 폭 s를 글자 사이(tr)와 낱말 사이(gp)로
     const lay = (a, b) => { if (left) return {nat: pw[b] - pw[a] + (b - a - 1) * sp, tr: 0, gp: 0, g: b - a - 1}; const g = b - a - 1, nat = pw[b] - pw[a] + g * sp, s = W - nat, ch = Math.max(1, pc[b] - pc[a] + g - 1); let tr = Math.max(SHR, Math.min(TR, s / (ch + g * 5) / fs)); if (!g) tr = s / ch / fs; else if (s - tr * fs * ch > g * fs * .4) tr = Math.min(.09, Math.max(tr, (s - g * fs * .4) / ch / fs));   // 긴 낱말 앞에서 짧게 끝난 줄: 낱말 사이가 0.4글자를 넘게 벌어질 몫은 글자 사이로 더(core/WRITING.md 상한 0.12보다 좁게)
       const gp = g ? (s - tr * fs * ch) / g : 0; return {nat, tr, gp: gp / fs, g}; };
-    const cost = (a, b) => { const q = lay(a, b); if (left) { const s = (W - q.nat) / fs; return s < 0 ? Infinity : b === N ? (q.nat < W * .2 ? 4 : 0) : s * s; } if (q.nat + SHR * fs * (pc[b] - pc[a]) > W) return Infinity; if (b === N) return q.nat < W * .12 && N > 6 ? 1.2 : q.nat > W ? Infinity : 0; if (q.gp < -.06) return Infinity; const u = Math.abs(q.tr) / .03, v = Math.max(0, q.gp) / .16; return u * u * .5 + v * v + (q.gp > .45 ? (q.gp - .45) * 40 : 0) + (q.g ? 0 : 30); };
+    const cost = (a, b) => { const q = lay(a, b); if (left) { const s = (W - q.nat) / fs; return s < 0 ? Infinity : b === N ? (q.nat < W * .2 ? 4 : 0) : s * s; } if (q.nat + SHR * fs * (pc[b] - pc[a]) > W) return Infinity; if (b === N) return q.nat < W * .12 && N > 6 ? 1.2 : q.nat > W ? Infinity : 0; if (q.gp < -.06 || sp / fs + Math.min(0, q.tr) + Math.min(0, q.gp) < .2) return Infinity; const u = Math.abs(q.tr) / .03, v = Math.max(0, q.gp) / .16; return u * u * .5 + v * v + (q.gp > .45 ? (q.gp - .45) * 40 : 0) + (q.g ? 0 : 30); };
     const LM = L0 + (W < fs * 24 && L0 > 5 ? 1 : 0), best = Array.from({length: LM + 1}, () => new Float64Array(N + 1).fill(Infinity)), from = best.map(() => new Int32Array(N + 1)); best[0][0] = 0;
     for (let k = 1; k <= LM; k++) for (let b = k; b <= N; b++) for (let a = b - 1; a >= k - 1; a--) { const z = cost(a, b); if (z === Infinity && pw[b] - pw[a] > W * 1.1) break; const v = best[k - 1][a] + z; if (v < best[k][b]) { best[k][b] = v; from[k][b] = a; } }
-    let L = 0; for (let k = 1; k <= LM; k++) if (best[k][N] < Infinity && (!L || best[k][N] < best[L][N] * (k > L0 ? .8 : 1))) L = k;   // 좁은 칸의 긴 글은 눈에 띄게 고르게 될 때만 한 줄 더 if (!L) { undo(el); return; }
+    let L = 0; for (let k = 1; k <= LM; k++) if (best[k][N] < Infinity && (!L || best[k][N] < best[L][N] * (k > L0 ? .8 : 1))) L = k;   // 좁은 칸의 긴 글은 눈에 띄게 고르게 될 때만 한 줄 더
+    if (!L) { undo(el); return; }   // 맞는 줄바꿈이 없으면 원래대로(안 풀면 한 줄로 펴진 채 옆이 잘린다)
     const cut = []; for (let k = L, b = N; k > 0; k--) { const a = from[k][b]; cut.unshift([a, b]); b = a; }
     // 뒤에서부터 넣는다(앞 글자 자리가 흔들리지 않게)
     const LS = new Map(), ln = [], at0 = [];   // at0: 줄 안의 단추와 그림
-     rec.gp = 0; for (let k = cut.length - 1; k >= 0; k--) { const [a, b] = cut[k], q = b === N ? {tr: 0, gp: 0} : lay(a, b); rec.gp = Math.max(rec.gp, q.gp); if (b === N) { const m = cut.length > 1 ? lay(...cut[k - 1]) : null, me = lay(a, b); if (me.nat > W) q.tr = Math.min(0, me.tr); }
+     rec.gp = 0; for (let k = cut.length - 1; k >= 0; k--) { const [a, b] = cut[k], q = b === N ? {tr: 0, gp: 0} : lay(a, b); rec.gp = Math.max(rec.gp, q.gp); if (b === N) { const m = cut.length > 1 ? lay(...cut[k - 1]) : null, me = lay(a, b); if (me.nat > W) q.tr = Math.max(Math.min(0, me.tr), Math.min(0, .2 - sp / fs)); }
       const i0 = C[a].a; let first = null;
       if (q.tr || q.gp) for (let i = C[b - 1].b; i > i0;) { const [nd, at] = S[i - 1]; let j = i - 1; while (j > i0 && S[j - 1][0] === nd) j--; i = j; if (at < 0) { (at0[k] = at0[k] || []).push(nd); continue; }
         const s = S[j][1]; if (at + 1 < nd.length) nd.splitText(at + 1); const mid = s > 0 ? nd.splitText(s) : nd, bx = document.createElement('tf-l'), P = mid.parentNode; if (!LS.has(P)) LS.set(P, n(getComputedStyle(P).letterSpacing));
@@ -64,8 +65,8 @@
     // 셈과 실제의 차이(브라우저의 반올림, 꾸밈 경계)를 재서 낱말 사이로 마저 맞춘다
     for (let pass = 0; pass < 2; pass++) { const fix = [];
       for (let k = 0; k < cut.length - 1; k++) { const g = cut[k][1] - cut[k][0] - 1; if (!ln[k] || !g) continue; let l = 1e9, r = -1e9; for (const x of [...ln[k], ...(at0[k] || [])]) for (const z of x.getClientRects()) if (z.width) { l = Math.min(l, z.left); r = Math.max(r, z.right); }
-        const d = W - (r - l) + Math.max(0, lay(...cut[k]).tr * fs); if (Math.abs(d) > .4 && Math.abs(d) < fs * 2) fix.push([ln[k], d / g]); }   // 끝 글자 뒤에 붙는 자간은 줄 밖으로 친다
-      for (const [B, d] of fix) for (const bx of B) css(bx, 'word-spacing', (n(bx.style.wordSpacing) + d).toFixed(3) + 'px'); if (!fix.length) break; }
+        const d = W - (r - l) + Math.max(0, lay(...cut[k]).tr * fs); if (Math.abs(d) > .4 && Math.abs(d) < fs * 2) fix.push([ln[k], d / g, lay(...cut[k]).tr]); }   // 끝 글자 뒤에 붙는 자간은 줄 밖으로 친다
+      for (const [B, d, tr] of fix) for (const bx of B) css(bx, 'word-spacing', Math.max(n(bx.style.wordSpacing) + d, Math.min(0, .2 * fs - sp - tr * fs)).toFixed(3) + 'px'); if (!fix.length) break; }
     rec.w = Math.round(el.clientWidth); rec.fs = fs; el.dataset.ef = L + '/' + L0 + (left ? 'L' : ''); return {L, gp: rec.gp, em: W / fs};
   }
   window.EvenFit = {fit(el, left) { try { return fit(el, left); } catch (e) { undo(el); console.warn('고른 줄 맞춤', e); } }, undo};

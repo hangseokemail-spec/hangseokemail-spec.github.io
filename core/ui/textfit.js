@@ -8,7 +8,7 @@
      data-phone="left"       폭 760px까지는 줄을 벌리지 않고 왼쪽 정렬, 낱말에서 줄바꿈(12/24 석스님 아이폰 "글자 깨지는데" — 좁은 칸은 한 줄에 낱말이 서넛이라 양쪽 정렬이 구멍을 만든다)
      data-words              아주 좁은 칸에서도 글자가 아니라 낱말에서 줄을 바꾸고, 그러느라 한 줄이 크게 벌어질 문단은 왼쪽 정렬로 둔다
      한 자리만 빼려면 그 요소에 data-textfit="off", 전후를 견주려면 주소 끝에 ?textfit=0
-     data-engine="even"      줄 맞춤을 evenfit.js에 맡긴다(12/27 석스님 "글자정렬 완전 구린대"). 태그 앞에 evenfit.js를 건다. 고르기와 다시 하는 때는 이 파일 그대로
+     data-engine="even"      줄 맞춤을 evenfit.js에 맡긴다(12/27 석스님 "글자정렬 완전 구린대"). 태그 앞에 evenfit.js를 건다. data-even-skip="선택자"는 그 안의 글만 옛 길로(폭이 나중에 줄어드는 칸) 고르기와 다시 하는 때는 이 파일 그대로
      data-all                '모든 글' 모드(12/12 석스님 "브리프 모든 부분 자간 조정, 양쪽 정렬.. 10번도 더 얘기한 거 같아") — 제목·표 칸·요약 줄·
                              글을 직접 가진 div까지 두 줄 넘는 글은 모두 양쪽 정렬 + 자간 맞춤. 짧은 글(50자 안)·왼쪽 정렬 좁은 칸·영어 글도 예외 없이,
                              줄마다 자간 상한 0.12em(기본 0.06em). 가운데·오른쪽 정렬과 한 줄짜리는 그대로.
@@ -302,7 +302,7 @@
     for (const p of P) for (const [k, a] of p.st.kids) if (!k.style.textAlign) k.style.textAlign = a;   // 안쪽 덩이는 저마다 하던 정렬 그대로
     if (EVEN()) {   // 문단마다 줄바꿈과 벌어짐을 셈으로 고르게(evenfit.js). 안에 다른 덩이가 든 글과 옆에 뜬 상자가 있는 글만 아래의 옛 길로
       const G = new Map();   // 같은 목록·같은 칸의 짧은 글은 정렬을 함께 정한다(하나만 왼쪽이면 들쭉날쭉해 보인다)
-      for (let i = P.length - 1; i >= 0; i--) { const p = P[i]; if (p.kids || floated(p)) continue; const q = EvenFit.fit(p.el); P.splice(i, 1);
+      for (let i = P.length - 1; i >= 0; i--) { const p = P[i]; if (p.kids || floated(p) || D.evenSkip && p.el.closest(D.evenSkip)) continue; const q = EvenFit.fit(p.el); P.splice(i, 1);
         if (q && q.L <= 6 && q.em < 26) { const g = p.el.closest('ol,ul,dl,.nf-side,[data-ef-group]') || p.el.parentElement; if (!G.has(g)) G.set(g, []); G.get(g).push([p, q.gp]); } else p.st.sig = sigOf(p.el); }
       for (const L of G.values()) { if (L.some(x => x[1] > (x[0].W < x[0].fs * 22 ? .22 : .32))) for (const [p] of L) EvenFit.fit(p.el, true); for (const [p] of L) p.st.sig = sigOf(p.el); }
     }
