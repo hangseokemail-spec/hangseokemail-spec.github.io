@@ -1,11 +1,13 @@
 {
  "device": "home-desktop-knu9eat",
- "at": "2026-12-26T15:45:20+09:00",
+ "at": "2026-12-26T15:51:26+09:00",
  "kind": "집 PC",
  "rank": 1,
  "public_only": false,
  "slots": 8,
- "busy": [],
+ "busy": [
+  "wealth-council-gemini"
+ ],
  "paused": false,
  "secrets": [
   "CLOUDFLARE_ACCOUNT_ID",
@@ -15,6 +17,6 @@
  "ram_gb": 31.6,
  "runner": true,
  "pool_ok": true,
- "pool_at": "2026-12-26T15:34:57+09:00",
+ "pool_at": "2026-12-26T15:42:48+09:00",
  "pool_why": ""
 }
