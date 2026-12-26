@@ -1,0 +1,21 @@
+[Unit]
+Description=꼬옥! 이불공방 (아이디, 기록, 순위)
+After=network.target
+[Service]
+User=kkook
+Group=kkook
+WorkingDirectory=/opt/game/kkook/server
+Environment=PORT=18400 DATA_DIR=/opt/game/kkook/data
+ExecStart=/usr/bin/node --no-warnings server.js
+Restart=always
+RestartSec=3
+UMask=0077
+MemoryMax=160M
+NoNewPrivileges=true
+PrivateTmp=true
+PrivateDevices=true
+ProtectHome=true
+ProtectSystem=strict
+ReadWritePaths=/opt/game/kkook/data
+[Install]
+WantedBy=multi-user.target
