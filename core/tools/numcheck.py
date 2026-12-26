@@ -138,11 +138,20 @@ def texts(doc):
     return out
 
 
+def hand_ok(doc, app):
+    """석스님이 '이번 호만' 허락한 석코노미 판인가 — token_rule.json hand_ok {"<판>": {"by", "at", "why"}}. 토큰 규칙은 그대로고 적힌 판에만 듣는다."""
+    if app != 'seokonomy':
+        return False
+    r = (jload(os.path.join(HUB, 'core', 'seokonomy', 'token_rule.json'), {}) or {}).get('hand_ok') or {}
+    return bool(isinstance(r.get(str(doc.get('date') or '')), dict) and r[doc['date']].get('by') == '석스님')
+
+
 def check_doc(doc, app='brief', asof=None, cards=None):
     """→ 결과 dict. rows: 칸마다 {k, tok, label, shown, pool, asof_shown, asof_pool, verdict(맞음·어긋남·출처 없음·풀에 없음·카드 확인 못 함)}"""
     asof = asof or doc.get('asof') or now().date().isoformat()
     idx = numfill.card_index(cards if cards is not None else doc.get('cards'))
     rows, nums = [], doc.get('nums') or {}
+    hand = hand_ok(doc, app)
     for k in sorted(nums, key=lambda x: int(x[1:]) if re.fullmatch(r'n\d+', x) else 10 ** 6):
         n = nums[k]
         if not isinstance(n, dict):
@@ -151,6 +160,8 @@ def check_doc(doc, app='brief', asof=None, cards=None):
         r = {'k': k, 'tok': n.get('tok'), 'label': n.get('label'), 'shown': n.get('v'), 'asof_shown': n.get('asof'), 'src': n.get('src')}
         if n.get('hold'):
             r.update(verdict='확인 중', why=n.get('why'))
+        elif hand and n.get('src') and n.get('asof') and not n.get('tok'):
+            r.update(verdict='손 숫자', why='토큰 없음, 원고에 출처와 기준일 있음 — 석스님이 이 판만 허락(token_rule.json hand_ok)')
         elif not n.get('src') or not n.get('tok'):
             r.update(verdict='출처 없음', why='src·tok 꼬리표 없음 — 코드가 풀에서 꽂지 않은 숫자')
         elif n['tok'].startswith('card:') and not idx:
