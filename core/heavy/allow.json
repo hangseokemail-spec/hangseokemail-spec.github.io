@@ -222,6 +222,14 @@
    "timeout_min": 20,
    "note": "2026-12-25 석코노미 대기판 화면 검사 — 크로미움이 없는 자리에서 보냄. req에 home_failed를 넣어 깃허브에서만 돌린다"
   },
+  "macro-eia-pub": {
+   "cmd": "python3 core/data/feed_eia.py --hub .",
+   "paths": [
+    "core/series/us_eia.json"
+   ],
+   "timeout_min": 6,
+   "note": "2026-12-26 macro-eia: 서버 IP가 EIA에서 막힐 때 집 PC·Actions에서 키 없이 EIA 공개 화면(LeafHandler)으로 받음"
+  },
   "fred-probe": {
    "cmd": "python3 core/data/fred_probe.py",
    "paths": [
