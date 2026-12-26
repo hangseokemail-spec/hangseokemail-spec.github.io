@@ -132,3 +132,6 @@
 {"at": "2026-12-27T01:59+09:00", "id": "m-20261225-gem-polish-front", "who": "pickle", "minutes": null, "verdict": "안 옴", "note": "30분 안 답 없음 — 넘김: pickle→dot"}
 {"at": "2026-12-27T01:59+09:00", "id": "m-20261225-gem-polish-judge", "who": "pickle", "minutes": null, "verdict": "안 옴", "note": "30분 안 답 없음 — 넘김: pickle→dot"}
 {"at": "2026-12-27T01:59+09:00", "id": "m-20261227-stance-muse", "who": "pickle", "minutes": null, "verdict": "안 옴", "note": "30분 안 답 없음 — 넘김: pickle→dot"}
+{"at": "2026-12-27T02:29+09:00", "id": "m-20261225-gem-polish-front", "who": "dot", "minutes": null, "verdict": "안 옴", "note": "30분 안 답 없음 — 사슬 끝"}
+{"at": "2026-12-27T02:29+09:00", "id": "m-20261225-gem-polish-judge", "who": "dot", "minutes": null, "verdict": "안 옴", "note": "30분 안 답 없음 — 사슬 끝"}
+{"at": "2026-12-27T02:29+09:00", "id": "m-20261227-stance-muse", "who": "dot", "minutes": null, "verdict": "안 옴", "note": "30분 안 답 없음 — 사슬 끝"}

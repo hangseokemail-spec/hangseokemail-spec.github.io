@@ -102,7 +102,7 @@
   "m-20261227-stance-muse",
   "m-grok-x-20261226"
  ],
- "checked": "2026-12-27T01:59:01+09:00",
+ "checked": "2026-12-27T02:29:39+09:00",
  "seen": {
   "20261212-muse-polish-weekly": "2026-12-19T15:49:40+09:00",
   "m-20261212-gem-polish-judge": "2026-12-19T15:49:40+09:00",
@@ -336,17 +336,23 @@
   "m-20261225-gem-polish-front": {
    "path": "private",
    "to": "dot",
-   "at": "2026-12-27T01:59:04+09:00"
+   "at": "2026-12-27T01:59:04+09:00",
+   "done": true,
+   "why": "비공개 사슬(pickle→dot) 끝 — 답 없음"
   },
   "m-20261225-gem-polish-judge": {
    "path": "private",
    "to": "dot",
-   "at": "2026-12-27T01:59:04+09:00"
+   "at": "2026-12-27T01:59:04+09:00",
+   "done": true,
+   "why": "비공개 사슬(pickle→dot) 끝 — 답 없음"
   },
   "m-20261227-stance-muse": {
    "path": "private",
    "to": "dot",
-   "at": "2026-12-27T01:59:04+09:00"
+   "at": "2026-12-27T01:59:04+09:00",
+   "done": true,
+   "why": "비공개 사슬(pickle→dot) 끝 — 답 없음"
   }
  },
  "cmd_wake": [
