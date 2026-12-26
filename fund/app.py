@@ -13,14 +13,17 @@ def renew(here):
     서버 작업은 끝날 때 fund를 통째로 덮어, 옛 규칙으로 만든 결과가 방금 올린 것을 지운 적이 있다(2026-12-24 18:41)."""
     git = lambda *a: subprocess.run(['git', *a], cwd=here, capture_output=True, text=True, timeout=300)
     try:
-        if git('fetch', '-q', 'origin', 'main').returncode: return []
+        for i in range(3):
+            if not git('fetch', '-q', 'origin', 'main').returncode: break
+            time.sleep(10 * (i + 1))
+        else: raise OSError('최신 규칙을 세 번 받지 못했습니다')
         new = git('rev-parse', 'FETCH_HEAD').stdout.strip(); F = [x for x in git('ls-tree', '-r', '--name-only', '--full-tree', new, 'fund/engine', 'fund/web').stdout.split('\n') if x.endswith(('.py', 'moat.json', '.js', '.html'))]; top = os.path.dirname(here); C = []
         for x in F:
             b = subprocess.run(['git', 'show', f'{new}:{x}'], cwd=here, capture_output=True, timeout=60); p = os.path.join(top, x)
             if b.returncode or (os.path.exists(p) and open(p, 'rb').read() == b.stdout): continue
             os.makedirs(os.path.dirname(p), exist_ok=True); open(p, 'wb').write(b.stdout); C.append(x)
         return C
-    except Exception as e: print('새 규칙 확인 실패:', repr(e)[:120]); return []
+    except Exception as e: raise SystemExit('새 규칙을 확인하지 못해 멈춥니다. 확인 없이 올리면 옛 파일이 새것을 덮습니다: ' + repr(e)[:120])
 
 SPARE = 20 * 60   # 첫 바퀴가 이보다 짧게 끝났을 때만 새 규칙으로 한 번 더 만든다. 작업 제한이 60분이라 길면 시작할 때의 규칙으로 끝낸다(2026-12-25 15:15 회차가 60분을 넘겨 끊겼다)
 

@@ -61,3 +61,10 @@ _K = [dict(end=q, rev=3e8) for q in sorted(_P.IMPAIR['KR'])]
 _P._impair('KR', _K)
 assert any('imp' in r for r in _K)
 print('되풀이 손상 시험 통과')
+
+# 새 규칙을 받지 못하면 조용히 넘어가지 않고 멈춘다(2026-12-27)
+import importlib.util as _u, subprocess as _s, types as _t
+_a = _u.module_from_spec(_x := _u.spec_from_file_location('fund_app', os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), 'app.py'))); _x.loader.exec_module(_a)
+_a.subprocess = _t.SimpleNamespace(run=lambda *a, **k: _t.SimpleNamespace(returncode=1, stdout='')); _a.time = _t.SimpleNamespace(sleep=lambda n: None)
+try: _a.renew('/tmp'); raise AssertionError('받지 못했는데 넘어감')
+except SystemExit: print('새 규칙 확인 실패 시험 통과')

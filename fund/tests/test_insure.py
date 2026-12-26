@@ -93,7 +93,7 @@ class Real(unittest.TestCase):
 
 class Untouched(unittest.TestCase):
     def test_erie_restores_engine(self):
-        k = engine.shares, engine.shares_now; a = I.erie('2026-12-25'); self.assertEqual(k, (engine.shares, engine.shares_now)); self.assertIsNone(engine.analyze('ERIE').get('er'))
+        k = engine.shares, engine.shares_now; e = engine.analyze('ERIE').get('er'); I.erie('2026-12-25'); self.assertEqual(k, (engine.shares, engine.shares_now)); self.assertEqual(e, engine.analyze('ERIE').get('er'))   # 이리 인뎀니티는 12/25부터 저울이 답을 낸다. 시험 계산 앞뒤로 그 답이 같아야 한다
     def test_engine_still_holds_insurers(self):
         for t in ('PGR', 'MET'): self.assertIsNone(engine.analyze(t).get('er'))
 
