@@ -857,3 +857,4 @@
 {"at": "2026-12-26T16:25:12+09:00", "id": "20261226-vsc7-neon", "who": "gemini", "route": "cli", "model": "agy:gemini-4-hydrogen-high", "sec": 40, "tokens": 21995, "kind": "code", "title": "공동 개발 작업 경로 검토", "where": "home-desktop-knu9eat"}
 {"at": "2026-12-26T16:27:56+09:00", "id": "20261226-vsc7-neon2", "who": "gemini", "route": "cli", "model": "agy:gemini-4-neon-high", "sec": 39, "tokens": 19883, "kind": "council", "title": "공동 작업 설계 반론", "where": "home-desktop-knu9eat"}
 {"at": "2026-12-26T20:53:39+09:00", "id": "20261226-2055-gpt-석코노미-숫자연결표", "who": "gpt", "route": null, "model": "codex:gpt-6.3-astra", "sec": 221, "tokens": null, "kind": null, "title": "석코노미 12/26 호 숫자 192칸 연결표", "where": "home-desktop-knu9eat"}
+{"at": "2026-12-26T21:08:01+09:00", "id": "20261226-gpt-새지표-과거값", "who": "gpt", "route": null, "model": "codex:gpt-6.3-astra", "sec": 820, "tokens": null, "kind": null, "title": "새 지표 여섯 개의 과거 값 모으기", "where": "home-desktop-knu9eat"}
