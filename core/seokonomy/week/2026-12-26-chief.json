@@ -104,7 +104,7 @@
   "judge_v3 지시문이 표 note와 gloss를 싣지 않아 채점이 있는 설명을 없다고 봄"
  ],
  "pass2": {
-  "made": "2026-12-26T13:25+09:00",
+  "made": "2026-12-26T12:35+09:00",
   "judge": {
    "fable": [
     72,
@@ -152,7 +152,7 @@
    "textfit": 0
   },
   "lock_pre": "통과",
-  "earn_drift": "ok · 0곳(12/26 13시에 미리 돌림)",
+  "earn_drift": "ok · 0곳(12/26 12시에 미리 돌림)",
   "special": "특집 없음",
   "council": "협의체 결정 파일 없음",
   "applied": true

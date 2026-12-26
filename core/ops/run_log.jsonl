@@ -621,3 +621,4 @@
 {"kind": "agent", "date": "2026-12-26", "at": "12:35:58", "app": "seokonomy", "task": "주간-2차", "role": "채점 페이블", "model": "fable", "tokens": 195041, "tools": 3, "ms": 196330, "service": "claude_sub"}
 {"kind": "agent", "date": "2026-12-26", "at": "12:35:58", "app": "seokonomy", "task": "주간-2차", "role": "채점 페이블", "model": "fable", "tokens": 193664, "tools": 3, "ms": 225915, "service": "claude_sub"}
 {"kind": "run", "date": "2026-12-26", "at": "12:35:58", "app": "seokonomy", "task": "주간-2차", "start": "12:06", "end": "13:25", "edition": null, "late_min": null, "missing": 0, "note": "석스님 12/26 12:05 말씀으로 하루 앞당김"}
+{"kind": "run", "date": "2026-12-26", "at": "12:36:47", "app": "seokonomy", "task": "주간-2차", "start": "12:06", "end": "12:35", "edition": null, "late_min": null, "missing": 0, "note": "정정: 앞 줄의 끝 시각 13:25는 잘못 적음"}
