@@ -1,0 +1,9 @@
+{
+ "job": "chart-watch-auto",
+ "why": "watch",
+ "slot": "",
+ "changed": [
+  "hangseokemail-spec.github.io@main:core/wealth/ports/**,chart/tools/watch_auto.py"
+ ],
+ "at": "2026-12-26T13:30:48+09:00"
+}
