@@ -8031,8 +8031,10 @@
    "need_1201": "아니오",
    "nice": 15,
    "name": "regime-arena",
+   "priority": 6,
+   "starve_min": 9000,
    "where_why": "키 없음·표준 라이브러리 · 공동 시세 함수로 26개 나라 지수를 읽음",
-   "mem_mb": 120,
+   "mem_mb": 80,
    "mem_src": "12/22 한 나라씩 읽고 종가만 남김. 클라우드에서 잰 최고 38MB",
    "timeout_min": 5,
    "cron": [
