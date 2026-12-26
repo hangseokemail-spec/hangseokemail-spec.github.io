@@ -1,0 +1,40 @@
+// 서버 시험: node test.js (빈 임시 폴더로 돌고 스스로 지운다)
+const { spawn, execFileSync } = require('child_process'), fs = require('fs'), os = require('os'), path = require('path');
+const D = fs.mkdtempSync(path.join(os.tmpdir(), 'pl-')), P = 18497; let sv, bad = 0, n = 0; const ok = (c, m) => { n++; if (!c) bad++; console.log(c ? '  맞음' : '  틀림', m); };
+const up = async () => { sv = spawn('node', ['--no-warnings', path.join(__dirname, 'server.js')], { env: { ...process.env, PORT: P, DATA_DIR: D }, stdio: 'inherit' }); for (let i = 0; i < 50; i++) { try { if ((await fetch(`http://127.0.0.1:${P}/health`)).ok) return; } catch (e) {} await new Promise(r => setTimeout(r, 100)); } throw 1; };
+const down = () => new Promise(r => { sv.once('exit', r); sv.kill('SIGTERM'); });
+class Dev { constructor(ip) { this.ip = ip; this.c = ''; } async go(m, a, b, h = {}) { const q = m === 'GET' && b ? '?' + new URLSearchParams(b) : '', r = await fetch(`http://127.0.0.1:${P}/api/${a}${q}`, { method: m, headers: { 'x-forwarded-for': this.ip, cookie: this.c, ...(m === 'POST' ? { 'content-type': 'application/json' } : {}), ...h }, body: m === 'POST' ? JSON.stringify(b || {}) : undefined }); const s = r.headers.get('set-cookie'); if (s) { this.sc = s; this.c = s.split(';')[0]; } return { code: r.status, ...(await r.json()) }; } }
+const K = require('./score.js'), run = (i, lv, o = {}) => ({ k: 'play' + String(i).padStart(8, '0'), lv, d: 1, win: 1, kp: 6000, kills: 200, hurts: 0, time: 70, sc: 50, pct: 85, boss: 0, dist: 0, ts: Date.now(), ...o }), pts = (lv, o) => K.clean(run(1, lv, o)).score;
+(async () => {
+  await up(); const a = new Dev('1.1.1.1'), b = new Dev('2.2.2.2'), x = new Dev('3.3.3.3'); let r;
+  r = await a.go('GET', 'me'); ok(r.plane === 1 && !r.users.length, '처음 온 기기에는 아무도 없음');
+  r = await a.go('POST', 'join', { id: '새벽별', pw: '1234' }); ok(r.ok && r.cur && r.users[0].name === '새벽별', '아이디 만들기'); const A = r.cur;
+  ok(/^plane_s=/.test(a.sc) && /HttpOnly/.test(a.sc) && /Secure/.test(a.sc) && /SameSite=Lax/.test(a.sc) && /Max-Age=34560000/.test(a.sc), '기억하는 쿠키 400일, 안전 표시');
+  ok((await b.go('POST', 'join', { id: '새벽 별', pw: '9999' })).code === 409, '같은 아이디는 막음(띄어쓰기 달라도)');
+  for (const [id, pw, m] of [['가', '1234', '한 글자'], ['<b>x', '1234', '기호'], ['=합계', '1234', '표 수식'], ['01012345678', '1234', '전화번호'], ['달토끼', '12', '짧은 비밀번호']]) ok((await b.go('POST', 'join', { id, pw })).code === 400, '아이디 규칙: ' + m);
+  ok((await b.go('POST', 'login', { id: '새벽별', pw: '0000' })).code === 403, '틀린 비밀번호'); r = await b.go('POST', 'login', { id: '없는아이', pw: '0000' }); ok(r.code === 403 && r.msg === '아이디나 비밀번호가 달라요', '없는 아이디도 같은 말');
+  r = await b.go('POST', 'join', { id: 'Moon', pw: 'abcd' }); const B = r.cur; ok(r.users.length === 1, '다른 기기에는 다른 아이만');
+  ok((await b.go('POST', 'save', { uid: A })).code === 401 && (await b.go('POST', 'switch', { uid: A })).code === 401, '들어오지 않은 아이디의 기록은 못 건드림');
+  ok(fs.existsSync(path.join(__dirname, '../score.js')) ? fs.readFileSync(path.join(__dirname, '../score.js'), 'utf8') === fs.readFileSync(path.join(__dirname, 'score.js'), 'utf8') : true, '화면과 서버의 점수 규칙이 같음');
+  ok(K.foe(3, 0) === 40 && K.foe(3, 1) === 60 && K.foe(3, 2) === 80, '적 점수가 난이도마다 다름'); ok(pts(0, { hurts: 1 }) < pts(0) && pts(0, { time: 90 }) < pts(0) && pts(0, { d: 2 }) > pts(0) && pts(0, { win: 0 }) < pts(0), '덜 찢어질수록, 빨리 깰수록, 어려울수록 높음');
+  r = await a.go('POST', 'save', { uid: A, plays: [run(1, 0, { score: 99999999, stars: 9 }), run(2, 0, { time: 60, hurts: 2, kp: 2000 }), run(3, 1)] }); ok(r.took.length === 3, '기록 저장'); r = await a.go('POST', 'save', { uid: A, plays: [run(1, 0, { kp: 9000 })] }); r = await a.go('GET', 'rank', { lv: 0 }); ok(r.list.length === 1 && r.list[0].score === pts(0), '점수는 서버가 다시 셈하고, 같은 판을 다시 보내도 처음 것만');
+  r = await a.go('GET', 'me'); ok(r.best.length === 2 && r.best[0].stars === 3 && r.best[0].score === pts(0), '다른 기기에서 되살릴 별과 점수');
+  const bads = [{ k: 'x' }, null, run(4, 9), run(5, 0, { d: 3 }), run(6, 0, { time: 5 }), run(7, 0, { kills: 5000 }), run(8, 0, { kp: 9e5 }), run(9, 0, { hurts: 3 }), run(10, 0, { time: 'NaN' }), run(11, -1, { dist: 9e6 }), run(12, -1, { boss: 99 }), run(13, 0, { sc: 9000 })]; r = await b.go('POST', 'save', { uid: B, plays: bads }); ok(r.ok && !r.took.length, `이상한 기록 ${bads.length}개는 걸러짐`);
+  ok(!(await b.go('GET', 'rank', { lv: 0 })).me, '아직 안 논 사람은 순위에 없음');
+  await b.go('POST', 'save', { uid: B, plays: [run(20, 0, { d: 2 }), run(21, -1, { win: 0, dist: 8000, boss: 1, ts: Date.now() - 9 * 864e5 })] });
+  r = await a.go('GET', 'rank', { lv: 0 }); ok(r.list.map(x => x.name).join() === 'Moon,새벽별' && r.me.no === 2 && r.list[1].mine === 1 && !r.list[0].mine, '점수 높은 차례, 내 순위'); ok(!JSON.stringify(r).match(/pw|salt|tok|uid/), '순위에 비밀 자료 없음');
+  r = await a.go('GET', 'rank', { lv: 'sum' }); ok(r.me.score === pts(0) + pts(1) && r.me.no === 1, '모두 더하기는 판마다 최고 점수를 더함');
+  ok(!(await a.go('GET', 'rank', { lv: -1 })).list.length && (await a.go('GET', 'rank', { lv: -1, w: 'all' })).list[0].dist === 8000, '지난주 판은 이번 주 순위에 없고 지금까지에는 있음');
+  ok((await x.go('GET', 'rank', { lv: 0 })).code === 401, '들어오지 않으면 순위도 못 봄');
+  r = await b.go('POST', 'login', { id: '새벽별', pw: '1234' }); ok(r.users.length === 2 && r.cur === A, '한 기기에 둘'); r = await b.go('POST', 'switch', { uid: B }); ok(r.cur === B, '누르기만 하면 바뀜'); r = await b.go('POST', 'out', { uid: A }); ok(r.users.length === 1 && r.cur === B, '이 기기에서 내보내기');
+  ok((await b.go('POST', 'save', { uid: B }, { origin: 'https://evil.example' })).code === 403 && (await b.go('POST', 'save', {}, { 'content-type': 'text/plain' })).code === 415, '다른 사이트에서 보낸 요청 막음');
+  let c = 0; for (let i = 0; i < 17; i++) c = (await x.go('POST', 'login', { id: 'Moon', pw: 'no' + i })).code; ok(c === 429, '비밀번호를 자꾸 틀리면 쉼'); ok((await b.go('GET', 'me')).cur === B, '그동안 들어와 있던 기기는 그대로');
+  ok((await b.go('POST', 'name', { uid: B, id: '새 벽별' })).code === 409 && (await b.go('POST', 'name', { uid: A, id: '몰래' })).code === 401, '남의 아이디로는 못 바꾸고, 남의 것도 못 바꿈'); r = await b.go('POST', 'name', { uid: B, id: '달토끼' }); ok((await a.go('GET', 'rank', { lv: 0 })).list[0].name === '달토끼', '아이디를 바꿔도 기록이 남음');
+  ok((await b.go('POST', 'pw', { uid: A, pw: 'zzzz' })).code === 401 && (await b.go('POST', 'pw', { uid: B, pw: 'newpw' })).ok, '비밀번호는 들어와 있는 기기에서만 바꿈');
+  const adm = (...z) => execFileSync('node', ['--no-warnings', path.join(__dirname, 'admin.js'), D, ...z]).toString(), np = /비밀번호 (\d{6})/.exec(adm('reset', '달토끼'))[1]; ok(!(await b.go('GET', 'me')).users.length && (await b.go('POST', 'login', { id: '달토끼', pw: np })).ok, '어른이 새 비밀번호를 내줌');
+  await down(); await up(); r = await a.go('GET', 'me'); ok(r.cur === A, '서버를 껐다 켜도 로그인이 남음');
+  const O = path.join(D, 'out'), ex = () => execFileSync('node', ['--no-warnings', path.join(__dirname, 'export.js'), D, O]).toString().trim(); ok(ex() === '바뀐 표 3개' && ex() === '바뀐 것 없음', '표 세 개, 안 바뀌면 그대로');
+  const t = fs.readdirSync(O).map(f => fs.readFileSync(path.join(O, f), 'utf8')).join('\n'); ok(t.includes('새벽별') && t.includes(String(pts(0))) && t.includes('1:10.0') && !/[0-9a-f]{32}/.test(t), '표에 기록은 있고 비밀번호는 없음');
+  const all = fs.readFileSync(path.join(D, 'plane.db')).toString('latin1'); ok(!all.includes(a.c.split('=')[1]) && fs.readdirSync(D + '/backup').length === 1, '기기 열쇠는 해시로만, 사본 있음');
+  await down(); fs.rmSync(D, { recursive: true }); console.log(`${n}개 가운데 ${n - bad}개 맞음`); process.exit(bad ? 1 : 0);
+})().catch(e => { console.error(e); sv && sv.kill(); process.exit(1); });
