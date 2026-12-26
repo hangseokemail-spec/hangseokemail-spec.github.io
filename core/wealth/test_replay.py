@@ -880,6 +880,12 @@ def third_review():
     gap['t'] = at('2026-12-23T15:00')
     watch(w, gap)
     ok(any('트리거자료빔' in p for _, _, fs in os.walk(w[2]) for p in fs), '중간 날이 빠져도 경보')
+    # C3 마지막 종가 뒤에 새로 건 트리거 — 첫 종가를 기다리는 것은 자료 빔이 아님
+    w = world([{**HALF, 'made': gap['t'].isoformat(timespec='minutes')}], f)
+    now3 = copy.deepcopy(f); now3['t'] = gap['t']
+    s = CC.verify({**HALF, 'made': gap['t'].isoformat(timespec='minutes')}, now3)
+    watch(w, now3)
+    ok(any(CC.FIRST_WAIT in str(r['now']) for r in s['rows']) and not any('트리거자료빔' in p for _, _, fs in os.walk(w[2]) for p in fs), f'첫 종가를 기다리는 중에는 자료 빔이라 하지 않음 {[(r["text"], r["now"]) for r in s["rows"]]}')
 
 
 def main():

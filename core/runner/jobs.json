@@ -17957,7 +17957,8 @@
      "checkout": "{tmp}/ledger",
      "paths": [
       "share/news.json",
-      "share/news_state.json"
+      "share/news_state.json",
+      "share/news_wait.json"
      ],
      "message": "회사별 큰 소식 {kst_date} {kst_hm}(서버 share-news)"
     },

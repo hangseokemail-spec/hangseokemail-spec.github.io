@@ -638,7 +638,7 @@ def one(v, x, F, floor=None):
     def wait(text, c):   # 셀 종가가 아직 없음. 기한 뒤 종가만 남았으면 기다려도 안 옴(미국·한국이 섞인 조건)
         if c[-1][0] > _until(x):
             return out(text, False, '기한 안에 못 맞춤', c[-1][0])
-        return out(text, None, '판단 뒤 첫 종가를 기다림', c[-1][0])
+        return out(text, None, FIRST_WAIT, c[-1][0])
     try:
         if ty in ('any', 'all'):
             if ty == 'all':   # 이 갈래 안에 발표 조건이 있으면 그 발표 뒤 종가만
@@ -1202,6 +1202,15 @@ def always(x, F, trs, stale_acc):
                 rows.append({'text': f"대세 무효선 안 닿음 — {r['text']}", 'ok': True if r['ok'] is False else None,
                              'now': r['now'] + ('' if r['ok'] is not True else ' — 닿음, 대세부터 다시'), 'asof': r['asof']})
     return rows
+
+
+FIRST_WAIT = '판단 뒤 첫 종가를 기다림'
+
+
+def only_first_wait(rows):
+    """모르는 까닭이 판단 뒤 첫 종가가 아직 없는 것뿐인가. 연휴에 새로 건 트리거가 자료 빔으로 알려지던 것(12/26 00:13, 2개)"""
+    left = [z for r in rows if r['ok'] is None for z in _unk(r) if not _free(z)]
+    return bool(left) and all(z['now'] == FIRST_WAIT for z in left)
 
 
 def _unk(r):
