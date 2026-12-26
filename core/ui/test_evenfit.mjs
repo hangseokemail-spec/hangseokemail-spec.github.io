@@ -1,11 +1,12 @@
 /* 고른 줄 맞춤 시험(evenfit.js) — node core/ui/test_evenfit.mjs. playwright가 있어야 한다.
    2026-12-27 석스님 "글자정렬 완전 구린대.. 이러면 보기가 싫어". 보는 것: 끝이 맞나, 낱말 사이가 벌어지지 않았나, 옆으로 넘치지 않나, 풀면 원래 글로 돌아오나. */
 import { createRequire } from 'module';
-import { readFileSync } from 'fs';
+import { readFileSync, readdirSync } from 'fs';
 const require = createRequire(import.meta.url);
 const { chromium } = require('playwright');
 const JS = readFileSync(new URL('./evenfit.js', import.meta.url), 'utf8');
-const ED = JSON.parse(readFileSync(new URL('../brief/editions/2026-12-25.json', import.meta.url), 'utf8'));
+const DIR = new URL('../brief/editions/', import.meta.url), LAST = readdirSync(DIR).filter(f => /^\d{4}-\d\d-\d\d\.json$/.test(f)).sort().pop();   // 가장 새 판의 글로 잰다
+const ED = JSON.parse(readFileSync(new URL(LAST, DIR), 'utf8'));
 const num = t => t.replace(/\{\{(n\d+)\}\}/g, (_, k) => ED.nums[k]?.d ?? '1.2%');
 const T = [ED.front.summary, ED.front.meaning.why, ...ED.front.hot.slice(0, 4).flatMap(h => [].concat(h.meaning, h.fact))].flat().filter(x => typeof x === 'string').flatMap(x => num(x).split('\n\n'));
 T.push('가격이올랐다가내려간매우긴낱말하나가칸보다길면한줄로펴진채잘리지않아야한다 그렇다 정말로 그렇다.');

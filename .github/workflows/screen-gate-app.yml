@@ -38,6 +38,9 @@ jobs:
           echo "NODE_PATH=$RUNNER_TEMP/pw/node_modules" >> "$GITHUB_ENV"
       - name: 검사기 스스로 시험(짚으신 네 화면은 걸리고 멀쩡한 화면은 안 걸리는지)
         run: node core/ui/gate/selftest.js --engine ${{ matrix.engine }}
+      - name: 글자 정렬 시험(끝이 맞나, 낱말 사이가 벌어지지 않았나)
+        if: matrix.engine == 'chromium' && inputs.app == 'brief' && matrix.part == 1
+        run: node core/ui/test_evenfit.mjs
       - name: 지금 나가 있는 화면 받기(전부터 있던 곳과 견주기)
         run: |
           git clone -q --depth 1 -b screen-gate "https://github.com/$GITHUB_REPOSITORY.git" "$RUNNER_TEMP/led" || true
