@@ -1,6 +1,6 @@
 {
  "about": "글로벌 리서치 폴더 훑기 숫자판(core/reports/global_in.py summary) — 편수·티커별 편수만. 제목·원문은 비공개 원장 reports/global",
- "updated": "2026-12-25T19:57+09:00",
+ "updated": "2026-12-26T14:20+09:00",
  "total": 265,
  "kind": {
   "macro": 218,
@@ -36,7 +36,7 @@
   "LOW": 1
  },
  "last_run": {
-  "at": "2026-12-25T19:35+09:00",
+  "at": "2026-12-26T14:13+09:00",
   "listed": 0,
   "new": 0,
   "kind": {
