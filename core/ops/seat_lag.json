@@ -1,129 +1,129 @@
 {
- "at": "2026-12-26T11:12+09:00",
+ "at": "2026-12-26T11:19+09:00",
  "state": "고장",
  "warn_min": 30,
  "alarm_min": 45,
- "waiting": 58,
+ "waiting": 55,
  "late": [
   {
    "job": "agy-usage",
    "why": "cron",
    "since": "2026-12-26T09:19+09:00",
-   "min": 113
+   "min": 119
   },
   {
    "job": "peer-model-watch",
    "why": "cron",
    "since": "2026-12-26T09:27+09:00",
-   "min": 105
+   "min": 112
   },
   {
    "job": "macro-more-short",
    "why": "cron",
    "since": "2026-12-26T09:27+09:00",
-   "min": 105
-  },
-  {
-   "job": "api-exec",
-   "why": "cron",
-   "since": "2026-12-26T09:28+09:00",
-   "min": 104
-  },
-  {
-   "job": "wealth-council-gemini",
-   "why": "cron",
-   "since": "2026-12-26T09:28+09:00",
-   "min": 104
-  },
-  {
-   "job": "top100-earn-watch",
-   "why": "cron",
-   "since": "2026-12-26T09:28+09:00",
-   "min": 104
-  },
-  {
-   "job": "chart-sig",
-   "why": "after",
-   "since": "2026-12-26T09:28+09:00",
-   "min": 104
-  },
-  {
-   "job": "criteria-shadow",
-   "why": "after",
-   "since": "2026-12-26T09:28+09:00",
-   "min": 104
-  },
-  {
-   "job": "top100-daily-late",
-   "why": "cron",
-   "since": "2026-12-26T09:28+09:00",
-   "min": 104
-  },
-  {
-   "job": "yf-est",
-   "why": "cron",
-   "since": "2026-12-26T09:28+09:00",
-   "min": 104
+   "min": 112
   },
   {
    "job": "chart-kiwoom-xcheck",
    "why": "cron",
    "since": "2026-12-26T09:28+09:00",
-   "min": 104
+   "min": 111
   },
   {
-   "job": "report-gpt-fetch",
-   "why": "watch",
-   "since": "2026-12-26T09:28+09:00",
-   "min": 104
-  },
-  {
-   "job": "ui-probe-market",
+   "job": "api-exec",
    "why": "cron",
    "since": "2026-12-26T09:28+09:00",
-   "min": 104
+   "min": 110
   },
   {
-   "job": "etf-us-changes",
+   "job": "wealth-council-gemini",
    "why": "cron",
    "since": "2026-12-26T09:28+09:00",
-   "min": 104
-  },
-  {
-   "job": "radar-ko",
-   "why": "cron",
-   "since": "2026-12-26T09:28+09:00",
-   "min": 104
+   "min": 110
   },
   {
    "job": "prices-shadow",
    "why": "cron",
    "since": "2026-12-26T09:29+09:00",
-   "min": 103
+   "min": 110
+  },
+  {
+   "job": "top100-earn-watch",
+   "why": "cron",
+   "since": "2026-12-26T09:28+09:00",
+   "min": 110
   },
   {
    "job": "feed-reports",
    "why": "cron",
    "since": "2026-12-26T09:29+09:00",
-   "min": 103
+   "min": 110
+  },
+  {
+   "job": "chart-sig",
+   "why": "after",
+   "since": "2026-12-26T09:28+09:00",
+   "min": 110
+  },
+  {
+   "job": "criteria-shadow",
+   "why": "after",
+   "since": "2026-12-26T09:28+09:00",
+   "min": 110
+  },
+  {
+   "job": "top100-daily-late",
+   "why": "cron",
+   "since": "2026-12-26T09:28+09:00",
+   "min": 110
   },
   {
    "job": "seokonomy-week",
    "why": "cron",
    "since": "2026-12-26T09:29+09:00",
-   "min": 103
+   "min": 110
   },
   {
    "job": "wealth-ports-weekly",
    "why": "cron",
    "since": "2026-12-26T09:29+09:00",
-   "min": 103
+   "min": 110
   },
   {
    "job": "wealth-ports-daily",
    "why": "cron",
    "since": "2026-12-26T09:29+09:00",
-   "min": 103
+   "min": 110
+  },
+  {
+   "job": "pool-pack",
+   "why": "cron",
+   "since": "2026-12-26T09:29+09:00",
+   "min": 110
+  },
+  {
+   "job": "morning-audit",
+   "why": "cron",
+   "since": "2026-12-26T09:29+09:00",
+   "min": 110
+  },
+  {
+   "job": "drive-inbox",
+   "why": "cron",
+   "since": "2026-12-26T09:29+09:00",
+   "min": 110
+  },
+  {
+   "job": "macro-event-odds",
+   "why": "cron",
+   "since": "2026-12-26T09:29+09:00",
+   "min": 110
+  },
+  {
+   "job": "gemchat-push",
+   "why": "cron",
+   "since": "2026-12-26T09:29+09:00",
+   "min": 110
   }
  ],
  "letter_at": "2026-12-26T09:58+09:00"
