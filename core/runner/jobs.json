@@ -7211,7 +7211,7 @@
    "mem_mb": 30,
    "mem_src": "journalctl 끝 몇백 줄",
    "cmd": [
-    "mkdir -p core/ops && { TZ=Asia/Seoul date '+# %F %T KST'; for u in seoks-runner@all seoks-runner@light; do echo \"## $u\"; journalctl -u \"$u\" --since '-25 min' --no-pager -o cat 2>&1 | grep -v '^$' | tail -120; done; } | python3 -c \"import re,sys; [sys.stdout.write(re.sub(r'(?i)(key|token|secret|pass|auth)[^\\s]*[=:]\\s*\\S+', r'\\1=‹가림›', re.sub(r'[A-Za-z0-9_\\-]{32,}', '‹가림›', l))) for l in sys.stdin]\" > core/ops/runner_journal.txt"
+    "mkdir -p core/ops && { TZ=Asia/Seoul date '+# %F %T KST'; for u in seoks-runner@all seoks-runner@light; do echo \"## $u\"; journalctl -u \"$u\" --since '-25 min' --no-pager -o cat 2>&1 | grep -v '^$' | tail -120 || echo '(기록 없음 — 권한이 없거나 이 이름의 자리가 없음)'; done; } | python3 -c \"import re,sys; [sys.stdout.write(re.sub(r'(?i)(key|token|secret|pass|auth)[^\\s]*[=:]\\s*\\S+', r'\\1=‹가림›', re.sub(r'[A-Za-z0-9_\\-]{32,}', '‹가림›', l))) for l in sys.stdin]\" > core/ops/runner_journal.txt"
    ],
    "commit": {
     "paths": [

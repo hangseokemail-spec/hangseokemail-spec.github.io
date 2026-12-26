@@ -25,6 +25,7 @@ SERIES_LAG = {'us_cot.json': 10, 'tga_daily.json': 5, 'us_short.json': 20, 'us_e
               'ecos_current_account.json': 70, 'ecos_exports.json': 45, 'ecos_m2.json': 75}
 UPDATED_MAX_D = 3      # 파일을 마지막으로 쓴 때(updated·at)가 이보다 오래면 '수집 멈춤 의심'
 UPDATED_MAX_BY = {'us_margin.json': 8}   # 주 1회(금 10:10) 모으는 것 — 12/16 점검: 5일 전이 정상이라 오탐
+STATIC = ('sent_mix.json',)   # 과거 재생으로 한 번 만든 기준값(12/20 심리 섞기 시험) — 모으는 작업이 없어 '수집 멈춤'이 아님(12/26 점검)
 ESCALATE_ISSUES = 6    # 한 회차 문제 수가 이 이상이거나
 ESCALATE_REPEAT = 2    # 같은 원천이 연속 이 회차 이상 걸리면 → 주 2회로
 RELAX_CLEAN = 2        # 문제 2건 이하인 회차가 연속 이만큼이면 주 1회로 되돌림
@@ -56,7 +57,7 @@ def check_series(today):
     out = []
     for p in sorted(glob.glob(os.path.join(ROOT, 'core', 'series', '*.json'))):
         name = os.path.basename(p)
-        if name in ('registry.json', 'late_fill_targets.json', 'source_urls.json'):
+        if name in ('registry.json', 'late_fill_targets.json', 'source_urls.json') or name in STATIC:
             continue
         d = jl(p)
         if not isinstance(d, dict):
@@ -212,6 +213,7 @@ def selftest():
         ROOT = tmp
         try:
             put('core/series/us_margin.json', {'updated': '2026-12-18', 'last': '2026-09-01'})
+            put('core/series/sent_mix.json', {'updated': '2026-12-01'})
             put('core/runner/jobs.json', {'jobs': [{'name': 'a'}, {'name': 'b', 'enabled': False}]})
             put('core/ops/runner_status.json', {'checked_at': '2026-12-23', 'jobs': {'a': {'fail_streak': 3}, 'b': {'fail_streak': 19}}})
             put('core/fresh/status.json', {'items': [{'id': 'x', 'state': 'skip'}, {'id': 'y', 'state': 'warn'}]})
