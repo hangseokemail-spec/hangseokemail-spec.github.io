@@ -1,8 +1,362 @@
 {
- "date": "2026-12-25",
- "at": "2026-12-25T23:40+09:00",
- "count": 0,
- "top10": [],
- "top10_company": [],
- "all": []
+ "date": "2026-12-28",
+ "at": "2026-12-28T08:53+09:00",
+ "count": 20,
+ "top10": [
+  {
+   "cat": "투자전략",
+   "nid": "41246",
+   "title": "Weekly Guide Book(2026/12/24); 긴축 경계와 통상 안도의 교차",
+   "broker": "신한투자증권",
+   "item": "",
+   "views": 147,
+   "url": "https://stock.naver.com/research/invest/41246"
+  },
+  {
+   "cat": "투자전략",
+   "nid": "41247",
+   "title": "Equity Strategy - 2027년, 다시 기본으로 돌아가자",
+   "broker": "유진투자증권",
+   "item": "",
+   "views": 98,
+   "url": "https://stock.naver.com/research/invest/41247"
+  },
+  {
+   "cat": "채권분석",
+   "nid": "11736",
+   "title": "12/28 Kiwoom Fixed Income Weekly Review",
+   "broker": "키움증권",
+   "item": "",
+   "views": 90,
+   "url": "https://stock.naver.com/research/debenture/11736"
+  },
+  {
+   "cat": "채권분석",
+   "nid": "11737",
+   "title": "Eugenes FICC Update",
+   "broker": "유진투자증권",
+   "item": "",
+   "views": 73,
+   "url": "https://stock.naver.com/research/debenture/11737"
+  },
+  {
+   "cat": "투자전략",
+   "nid": "41248",
+   "title": "12/28, Kiwoom Weekly_연말까지 펼쳐지는 공방전",
+   "broker": "키움증권",
+   "item": "",
+   "views": 72,
+   "url": "https://stock.naver.com/research/invest/41248"
+  },
+  {
+   "cat": "채권분석",
+   "nid": "11738",
+   "title": "[FI Weekly] 보험사와 초장기채 시장",
+   "broker": "한화투자증권",
+   "item": "",
+   "views": 62,
+   "url": "https://stock.naver.com/research/debenture/11738"
+  },
+  {
+   "cat": "투자전략",
+   "nid": "41249",
+   "title": "12/28 달러, 위험 선호에 약세",
+   "broker": "키움증권",
+   "item": "",
+   "views": 61,
+   "url": "https://stock.naver.com/research/invest/41249"
+  },
+  {
+   "cat": "투자전략",
+   "nid": "41250",
+   "title": "[Hana China Weekly] 화웨이와 CXMT 공급 확대가 더 시급해진 상황",
+   "broker": "하나증권",
+   "item": "",
+   "views": 22,
+   "url": "https://stock.naver.com/research/invest/41250"
+  },
+  {
+   "cat": "투자전략",
+   "nid": "41251",
+   "title": "화수분전략",
+   "broker": "하나증권",
+   "item": "",
+   "views": 10,
+   "url": "https://stock.naver.com/research/invest/41251"
+  }
+ ],
+ "top10_company": [
+  {
+   "cat": "국내종목",
+   "nid": "98925",
+   "title": "타이밍보다는 밸류에이션으로 접근",
+   "broker": "iM증권",
+   "item": "삼성전자",
+   "views": 802,
+   "url": "https://stock.naver.com/research/company/98925"
+  },
+  {
+   "cat": "국내종목",
+   "nid": "98920",
+   "title": "개선되는 OPM과 본격화되는 리투오 증설",
+   "broker": "한국IR협의회",
+   "item": "엘앤씨바이오",
+   "views": 533,
+   "url": "https://stock.naver.com/research/company/98920"
+  },
+  {
+   "cat": "국내종목",
+   "nid": "98927",
+   "title": "무난한 실적. 미중 갈등 예의주시 필요",
+   "broker": "하나증권",
+   "item": "SK하이닉스",
+   "views": 510,
+   "url": "https://stock.naver.com/research/company/98927"
+  },
+  {
+   "cat": "국내종목",
+   "nid": "98919",
+   "title": "발전 부문 성장 본격화",
+   "broker": "IBK투자증권",
+   "item": "삼미금속",
+   "views": 500,
+   "url": "https://stock.naver.com/research/company/98919"
+  },
+  {
+   "cat": "국내종목",
+   "nid": "98921",
+   "title": "신제품 출시에 따른 업그레이드 수요 기대",
+   "broker": "IBK투자증권",
+   "item": "파라택시스이더리움",
+   "views": 461,
+   "url": "https://stock.naver.com/research/company/98921"
+  },
+  {
+   "cat": "국내종목",
+   "nid": "98923",
+   "title": "세 자릿수 이익 체력",
+   "broker": "신한투자증권",
+   "item": "LIG아큐버",
+   "views": 459,
+   "url": "https://stock.naver.com/research/company/98923"
+  },
+  {
+   "cat": "국내종목",
+   "nid": "98922",
+   "title": "AI 시험부정방지가 가세하는 2027년",
+   "broker": "신한투자증권",
+   "item": "지슨",
+   "views": 456,
+   "url": "https://stock.naver.com/research/company/98922"
+  },
+  {
+   "cat": "국내종목",
+   "nid": "98924",
+   "title": "높아지는 이익, 낮아지는 눈높이",
+   "broker": "유진투자증권",
+   "item": "티씨케이",
+   "views": 414,
+   "url": "https://stock.naver.com/research/company/98924"
+  },
+  {
+   "cat": "국내종목",
+   "nid": "98929",
+   "title": "실적보단 밸류에이션 매력도 부각이 중요할 27년",
+   "broker": "한화투자증권",
+   "item": "현대차",
+   "views": 364,
+   "url": "https://stock.naver.com/research/company/98929"
+  },
+  {
+   "cat": "국내종목",
+   "nid": "98926",
+   "title": "4Q26 Pre: 호실적 예상, 주가는 낙폭 과대",
+   "broker": "하나증권",
+   "item": "농심",
+   "views": 279,
+   "url": "https://stock.naver.com/research/company/98926"
+  }
+ ],
+ "all": [
+  {
+   "cat": "국내종목",
+   "nid": "98925",
+   "title": "타이밍보다는 밸류에이션으로 접근",
+   "broker": "iM증권",
+   "item": "삼성전자",
+   "views": 802,
+   "url": "https://stock.naver.com/research/company/98925"
+  },
+  {
+   "cat": "국내종목",
+   "nid": "98920",
+   "title": "개선되는 OPM과 본격화되는 리투오 증설",
+   "broker": "한국IR협의회",
+   "item": "엘앤씨바이오",
+   "views": 533,
+   "url": "https://stock.naver.com/research/company/98920"
+  },
+  {
+   "cat": "국내종목",
+   "nid": "98927",
+   "title": "무난한 실적. 미중 갈등 예의주시 필요",
+   "broker": "하나증권",
+   "item": "SK하이닉스",
+   "views": 510,
+   "url": "https://stock.naver.com/research/company/98927"
+  },
+  {
+   "cat": "국내종목",
+   "nid": "98919",
+   "title": "발전 부문 성장 본격화",
+   "broker": "IBK투자증권",
+   "item": "삼미금속",
+   "views": 500,
+   "url": "https://stock.naver.com/research/company/98919"
+  },
+  {
+   "cat": "국내종목",
+   "nid": "98921",
+   "title": "신제품 출시에 따른 업그레이드 수요 기대",
+   "broker": "IBK투자증권",
+   "item": "파라택시스이더리움",
+   "views": 461,
+   "url": "https://stock.naver.com/research/company/98921"
+  },
+  {
+   "cat": "국내종목",
+   "nid": "98923",
+   "title": "세 자릿수 이익 체력",
+   "broker": "신한투자증권",
+   "item": "LIG아큐버",
+   "views": 459,
+   "url": "https://stock.naver.com/research/company/98923"
+  },
+  {
+   "cat": "국내종목",
+   "nid": "98922",
+   "title": "AI 시험부정방지가 가세하는 2027년",
+   "broker": "신한투자증권",
+   "item": "지슨",
+   "views": 456,
+   "url": "https://stock.naver.com/research/company/98922"
+  },
+  {
+   "cat": "국내종목",
+   "nid": "98924",
+   "title": "높아지는 이익, 낮아지는 눈높이",
+   "broker": "유진투자증권",
+   "item": "티씨케이",
+   "views": 414,
+   "url": "https://stock.naver.com/research/company/98924"
+  },
+  {
+   "cat": "국내종목",
+   "nid": "98929",
+   "title": "실적보단 밸류에이션 매력도 부각이 중요할 27년",
+   "broker": "한화투자증권",
+   "item": "현대차",
+   "views": 364,
+   "url": "https://stock.naver.com/research/company/98929"
+  },
+  {
+   "cat": "국내종목",
+   "nid": "98926",
+   "title": "4Q26 Pre: 호실적 예상, 주가는 낙폭 과대",
+   "broker": "하나증권",
+   "item": "농심",
+   "views": 279,
+   "url": "https://stock.naver.com/research/company/98926"
+  },
+  {
+   "cat": "국내종목",
+   "nid": "98928",
+   "title": "멀티플 반전 요소를 기다리는 27년",
+   "broker": "한화투자증권",
+   "item": "기아",
+   "views": 267,
+   "url": "https://stock.naver.com/research/company/98928"
+  },
+  {
+   "cat": "투자전략",
+   "nid": "41246",
+   "title": "Weekly Guide Book(2026/12/24); 긴축 경계와 통상 안도의 교차",
+   "broker": "신한투자증권",
+   "item": "",
+   "views": 147,
+   "url": "https://stock.naver.com/research/invest/41246"
+  },
+  {
+   "cat": "투자전략",
+   "nid": "41247",
+   "title": "Equity Strategy - 2027년, 다시 기본으로 돌아가자",
+   "broker": "유진투자증권",
+   "item": "",
+   "views": 98,
+   "url": "https://stock.naver.com/research/invest/41247"
+  },
+  {
+   "cat": "채권분석",
+   "nid": "11736",
+   "title": "12/28 Kiwoom Fixed Income Weekly Review",
+   "broker": "키움증권",
+   "item": "",
+   "views": 90,
+   "url": "https://stock.naver.com/research/debenture/11736"
+  },
+  {
+   "cat": "채권분석",
+   "nid": "11737",
+   "title": "Eugenes FICC Update",
+   "broker": "유진투자증권",
+   "item": "",
+   "views": 73,
+   "url": "https://stock.naver.com/research/debenture/11737"
+  },
+  {
+   "cat": "투자전략",
+   "nid": "41248",
+   "title": "12/28, Kiwoom Weekly_연말까지 펼쳐지는 공방전",
+   "broker": "키움증권",
+   "item": "",
+   "views": 72,
+   "url": "https://stock.naver.com/research/invest/41248"
+  },
+  {
+   "cat": "채권분석",
+   "nid": "11738",
+   "title": "[FI Weekly] 보험사와 초장기채 시장",
+   "broker": "한화투자증권",
+   "item": "",
+   "views": 62,
+   "url": "https://stock.naver.com/research/debenture/11738"
+  },
+  {
+   "cat": "투자전략",
+   "nid": "41249",
+   "title": "12/28 달러, 위험 선호에 약세",
+   "broker": "키움증권",
+   "item": "",
+   "views": 61,
+   "url": "https://stock.naver.com/research/invest/41249"
+  },
+  {
+   "cat": "투자전략",
+   "nid": "41250",
+   "title": "[Hana China Weekly] 화웨이와 CXMT 공급 확대가 더 시급해진 상황",
+   "broker": "하나증권",
+   "item": "",
+   "views": 22,
+   "url": "https://stock.naver.com/research/invest/41250"
+  },
+  {
+   "cat": "투자전략",
+   "nid": "41251",
+   "title": "화수분전략",
+   "broker": "하나증권",
+   "item": "",
+   "views": 10,
+   "url": "https://stock.naver.com/research/invest/41251"
+  }
+ ]
 }
