@@ -49,7 +49,7 @@ main:has(.nf.one):has(#v-front.on){padding-bottom:0}
 /* 빈 데 없이(12/27 석스님 "비어보이는 공간 없게"): front.js grow()가 글자와 줄 간격을 키운 뒤에도 남는 높이는 안쪽 상자, 막대, 항목 사이가 나눠 갖는다 */
 .nf.one .nf-side.full{justify-content:space-between}
 .nf.one .nf-side.full .br{flex:1 0 auto;align-content:stretch}.nf.one .nf-side.full .br>div{display:flex;flex-direction:column;justify-content:center}
-.nf.one .nf-side.full .od{flex:1 0 auto;grid-auto-rows:minmax(0,1fr)}.nf.one .nf-side.full .od div{font-size:max(15px,calc(var(--fs) - 1px));grid-template-columns:5em minmax(0,1fr) 4.4em}.nf.one .nf-side.full .od i{height:min(100%,46px)}
+.nf.one .nf-side.full .od{flex:1 0 auto;grid-auto-rows:minmax(0,1fr)}.nf.one .nf-side.full .od div{font-size:max(15px,calc(var(--fs) - 1px));grid-template-columns:5em minmax(0,1fr) 4.4em}.nf.one .nf-side.full .od i{height:min(100%,92px)}
 .nf.one .nf-side.full .od+.ft{margin-top:0}
 .nf.one .nf-key.full ol{flex:1 0 auto;grid-auto-rows:auto;align-content:space-between}.nf.one .nf-key.full li+li{border-top:1px solid var(--hair);padding-top:7px}
 .nf.one .nf-con.full{justify-content:space-between}
