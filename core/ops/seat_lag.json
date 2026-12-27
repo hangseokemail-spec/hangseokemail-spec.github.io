@@ -1,6 +1,6 @@
 {
- "at": "2026-12-27T10:56+09:00",
- "state": "늦음",
+ "at": "2026-12-27T11:00+09:00",
+ "state": "고장",
  "warn_min": 30,
  "alarm_min": 45,
  "waiting": 10,
@@ -9,13 +9,19 @@
    "job": "agents-sync",
    "why": "watch",
    "since": "2026-12-27T10:20+09:00",
-   "min": 35
+   "min": 39
   },
   {
    "job": "gemchat-push",
    "why": "watch",
    "since": "2026-12-27T10:20+09:00",
-   "min": 35
+   "min": 39
+  },
+  {
+   "job": "report-lens",
+   "why": "after",
+   "since": "2026-12-27T10:27+09:00",
+   "min": 32
   }
  ],
  "letter_at": "2026-12-27T09:05+09:00"
