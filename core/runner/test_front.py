@@ -152,4 +152,14 @@ json.dump({'us': {'closed': {'2026-12-25': 'x'}}}, open(os.path.join(hub, 'core'
 ck('자정을 넘겨 주운 25일 칸은 돎', skip('2026-12-26T01:10+09:00'), False)
 os.environ['RUNNER_SLOT_DATE'] = ''
 ck('시간대 없는 시각은 한국 시각', skip('2026-12-26T11:10'))
+# 12/27 두 번째 검토
+ck('집에서 되찾은 깨움', R.waited(J('nofile'), {'last_start': ago(5), 'pending': {'why': 'queue', 'home_tried': True, 'since': ago(60), 'at': ago(50)}}, ('queue', None, []), NOW), 60.0)
+ck('발행 다음은 오래 밀린 작업', order(cs, turn='aged')[0], 'older')
+two40 = J('t4', cron=['0,40 * * * *'], late_ok_min=90)
+R.SERVER['cron_age_boost']['front_min'] = 30
+a, b = (R.waited(two40, {'last_end': '2026-12-26T09:30:00+09:00', 'last_slot': '2026-12-26T09:00:00+09:00'}, ('cron', NOW.replace(hour=10, minute=0), []), NOW.replace(hour=10, minute=m)) for m in (29, 30))
+ck('기다린 시간이 줄지 않음', (a, b), (49.0, 50.0))
+R.SERVER['cron_age_boost']['front_min'] = 90
+ck('밤 예약이 있어도 정시는 창의 8할', R.front_due(J('a', late_ok_min=60), {'pending': {'why': 'watch', 'night': True}}, CR(48), NOW), 48.0)
+ck('시간대 없는 성공 기록', R.slot_day_ok(cd, {'last_ok': '2026-12-25T08:00:00'}, NOW))
 print(f'앞줄 시험 통과 {n}')

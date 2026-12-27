@@ -1123,10 +1123,8 @@ def light_wants(job):
 def slot_day_ok(job, js, now):
     """오늘 정시 칸이 있고 마지막 성공이 36시간 안이면 참 — 그날 자료는 정시 칸(skip_if가 '이미 됨'을 봄)이 맡으니 코드 푸시는 밤으로.
     12/26 토(미국 휴장 다음 날): 밀린 정시 칸이 '오늘 성공'을 못 남긴 채 10:13 코드 푸시가 와서 chart-daily가 새 종가 없이 22분을 다시 돎."""
-    try:
-        if (now - dt.datetime.fromisoformat(js['last_ok'])).total_seconds() > 36 * 3600:
-            return False
-    except (KeyError, TypeError, ValueError):
+    m = minutes_since(js.get('last_ok'), now)
+    if m is None or m > 36 * 60:
         return False
     d0 = now.replace(hour=0, minute=0, second=0, microsecond=0)
     return last_slot(job, d0, d0 + dt.timedelta(hours=23, minutes=59)) is not None
@@ -2182,7 +2180,8 @@ def waited(job, js, r, now):
     깨움은 줄 세움 파일 시각, 감시·뒤잇기·미룬 칸은 pending의 since(없으면 at), 정시는 칸 시각. 일부러 미룬 시간(not_before)·최소 간격·이미 시작한 뒤는 빼고 잰다."""
     p, ts = js.get('pending') or {}, []
     if r[0] == 'queue':
-        p = {}   # 깨움은 따로 미뤄 둔 몫의 시각을 물려받지 않는다
+        if not (p.get('home_tried') and p.get('why') == 'queue'):   # 집 PC에서 되찾은 깨움은 파일이 이미 지워져 pending이 처음 기다린 때를 갖고 있다
+            p = {}   # 깨움은 따로 미뤄 둔 몫의 시각을 물려받지 않는다
         try:
             ts.append(dt.datetime.fromtimestamp(os.path.getmtime(root('state', 'queue', job['name'])), KST))
         except OSError:
@@ -2212,7 +2211,7 @@ def first_missed(job, js, slot, now):
         slot = slot.replace(tzinfo=KST)
     fm = front_min(job)
     ms = [m for m in (minutes_since(js.get('last_end') or js.get('init'), now), minutes_since(js.get('last_slot'), now)) if m is not None]
-    if not fm or not ms or min(ms) < fm or minutes_since(slot, now) >= fm:
+    if not fm or not ms or min(ms) < fm:
         return slot
     cs = [cron_parse(e) for e in (job.get('cron') or [])]
     t = now.replace(second=0, microsecond=0) - dt.timedelta(minutes=int(min(min(ms), 360)) - 1)
@@ -2248,7 +2247,7 @@ def front_due(job, js, r, now):
     if lim is None:
         return None
     w = waited(job, js, r, now)
-    if r[0] == 'cron' and r[1] and not js.get('pending'):
+    if r[0] == 'cron' and r[1] and (not js.get('pending') or js['pending'].get('night')):   # 밤으로 미룬 코드 감시는 정시 칸과 다른 몫
         try:
             v = job.get('late_ok_min')
             v = 90.0 if v is None else float(v)
@@ -2267,7 +2266,7 @@ def cand_key(job, js, r, now, light, turn):
     mr = morning_rank(now, job['name'])
     slot = r[1].isoformat() if r[1] else ''
     if turn and front_min(job) is not None:
-        if job['name'] in ((SERVER.get('cron_age_boost') or {}).get('front_yield') or []):
+        if turn != 'aged' and job['name'] in ((SERVER.get('cron_age_boost') or {}).get('front_yield') or []):
             return (mr, -3, -(job.get('priority') or 0), slot, job['name'])
         try:
             w = front_due(job, js, r, now)
@@ -2384,7 +2383,7 @@ def _tick(lane, guard):
                             kicks[n] = h
                     sched['kicks_ready'] = True
                 cands, asks = [], []
-                front_turn = (sched.get('front_last') or {}).get(lane if light else 'big') is not True   # 앞줄에서 하나 내보냈으면 다음 하나는 보통 차례
+                front_turn = {True: False, 'pub': 'aged'}.get((sched.get('front_last') or {}).get(lane if light else 'big'), True)   # 발행 작업이 앞을 썼으면 다음은 오래 밀린 작업 차례. 앞줄에서 하나 내보냈으면 다음 하나는 보통 차례
                 since = dt.datetime.fromisoformat(sched[ev_key]) if sched.get(ev_key) else None
                 t_soft, names, full = time.time() + EVAL_SOFT, eval_order(jobs, sched.get(nx_key)), True
                 cut_at = None
@@ -2483,7 +2482,7 @@ def _tick(lane, guard):
                         why, slot, changed = c[5]
                         t0 = rec_start(sts[ln], jobs[name], slot)
                         pick = (ln, jobs[name], why, slot, changed, lk, t0)
-                        sched.setdefault('front_last', {})[lane if light else 'big'] = c[1] in (-3, -2)
+                        sched.setdefault('front_last', {})[lane if light else 'big'] = {-3: 'pub', -2: True}.get(c[1], False)
                         if light and not second and not is_light(jobs[name]):   # 상태 잠금 안에서 적어야 큰 자리가 틈 없이 본다
                             jdump({'job': name, 'at': t0.isoformat()}, root('state', 'light_pass.json'))
                         break
