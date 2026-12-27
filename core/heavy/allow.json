@@ -222,6 +222,14 @@
    "timeout_min": 20,
    "note": "2026-12-25 석코노미 대기판 화면 검사 — 크로미움이 없는 자리에서 보냄. req에 home_failed를 넣어 깃허브에서만 돌린다"
   },
+  "seokonomy_textfit": {
+   "cmd": "pip install -q playwright && python3 -m playwright install --with-deps chromium && python3 core/seokonomy/tools/textfit_hold.py",
+   "paths": [
+    "core/seokonomy/check"
+   ],
+   "timeout_min": 25,
+   "note": "2026-12-26 석코노미 대기판 글자 맞춤 — 승인기가 보는 값인데 서버와 크로미움 없는 자리는 못 잼. req에 home_failed를 넣어 깃허브에서만 돌린다"
+  },
   "macro-eia-pub": {
    "cmd": "python3 core/data/feed_eia.py --hub .",
    "paths": [

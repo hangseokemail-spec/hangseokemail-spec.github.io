@@ -3,6 +3,7 @@
 
   news.py run --ledger L               새로 들어온 글만 읽어 가린다(서버 share-news)
   news.py run --ledger L --now T --out D --answers A    지난 날을 되돌려 본다. AI를 부르지 않고 물을 글을 A에 남긴다(답을 넣고 다시 돌리면 이어진다, 끝 코드 3)
+  news.py run --ledger L --now T --answers A --handed   서버 키가 막힌 동안 세션이 대신 읽는다. 서버가 장부 share/news_wait.json에 남긴 뉴스와 공시까지 함께 묻는다(쓰는 법 README)
   news.py show --ledger L
 
 나눠 맡는 일
@@ -552,6 +553,8 @@ def renew(d, s, now):
 CORR = re.compile(r'정정|바로잡|correct(?:ion|ed|s)?\b', re.I)
 FIXED = re.compile(r'정정|수정|변경|상향|하향|낮[추췄]|높[이였]|올[리렸]|내[리렸]|늘[리렸]|줄[이였]|에서\s*[\d$]')
 
+STEP = re.compile(r'(확정|체결|서명|승인|허가|거절|기각|취소|부인|철회|연기|미뤄|미룬|발효|완료|마무리|중단|재개|조건)(?:[을를]|[할될]|하기로)?\s*(예정|추진|신청|검토|대기|방침|계획)?')      # 일이 새 단계로 넘어갔다는 말. '체결 예정'과 '체결'은 다른 단계다
+
 
 def marked(it):
     """본문 지문으로 고쳐짐을 보는 글: 카드와 통신사 기사(E:, 공시 빼고 — 같은 번호로 본문만 정정될 수 있다)"""
@@ -564,14 +567,15 @@ def weigh(s, v):
     a, b = nums(s['line']), nums(v['line'])
     fixed = not v['raw'] and bool(b - a) and (not a or bool(a - b) or bool(FIXED.search(v['line'])))      # 숫자가 정정됐거나 처음 나왔을 때. 표현만 달라진 것은 새 신호가 아니다
     fixed = fixed or (not v['raw'] and v['line'] != s['line'] and bool(CORR.search(v['line'])))      # 숫자는 같아도 제품·지역·상대방을 바로잡은 정정(12/25 아스트라 4 — '중국향'→'일본향')
+    fixed = fixed or (not v['raw'] and bool(set(STEP.findall(v['line'])) - set(STEP.findall(s['line']))))      # 숫자는 같아도 합의가 확정되거나 승인이 거절됐을 때
     moved = bool(v['fact_day'] and s['fact_day'] and v['fact_day'] != s['fact_day'])
     change = against or fixed or moved or RANK[v['big']] < RANK[s['big']] or RANK[v['sure']] < RANK[s['sure']] or bool(set(v['on']) - set(s['on']))
     return RANK[v['sure']] > RANK[s['sure']], against, change
 
 
-def put(s, v, e, against):
-    """새 내용으로 고친다"""
-    big = v['big'] if against and not v['cancel'] else min(s['big'], v['big'], key=RANK.get)
+def put(s, v, e, against, sure=False):
+    """새 내용으로 고친다. sure는 두 번째 확인을 거친 내용. 그때는 확인한 정도를 그대로 쓴다"""
+    big = v['big'] if (against or sure) and not v['cancel'] else min(s['big'], v['big'], key=RANK.get)
     s.update({'line': v['line'], 'raw': v['raw'], 'copied': v['copied'], 'why': v['why'], 'big': big, 'sure': v['sure'], 'dir': v['dir'] if v['dir'] != '모름' else s['dir'], 'on': s['on'] + [t for t in v['on'] if t not in s['on']], 'fact_day': v['fact_day'] or s['fact_day'], 'cancel': v['cancel'], 'proof': v['proof'], 'pub': bool(s.get('pub') and e['pub'])})      # 앞 문장까지 담아 고쳐 쓰므로 둘 다 공개 자료일 때만 공개다
     for k in ('out', 'dup'):
         s.pop(k, None)
@@ -583,9 +587,10 @@ def doubt(d, s, v, now):
         renew(d, s, now)
 
 
-def take(d, s, v, e, now):
-    """새 내용과 근거를 이야기에 반영한다"""
+def take(d, s, v, e, now, sure=False):
+    """새 내용과 근거를 이야기에 반영한다. 두 번째 확인을 거쳤으면(sure) 숫자가 같아도 문장이 달라진 것은 새 내용이다"""
     weak, against, change = weigh(s, v)
+    change = change or sure and (v['line'] != s['line'] and not v['raw'] or not v['cancel'] and v['big'] != s['big'])
     strong = RANK[v['sure']] < RANK[s['sure']]
     merge(s, e, weak, strong)
     if strong:
@@ -593,7 +598,7 @@ def take(d, s, v, e, now):
     if weak and against:
         doubt(d, s, v, now)
     elif change and not weak:
-        put(s, v, e, against)
+        put(s, v, e, against, sure)
         renew(d, s, now)
 
 
@@ -633,6 +638,11 @@ def claim(s):
     return x['v'], x['e']['texts'], x['e']['src']
 
 
+def blocked(e):
+    """서버 키가 막혀 묻지도 못했는가. 다시 물어도 같으므로 그 회차는 멈추고, 묻는 횟수로 세지 않는다"""
+    return type(e).__name__ == 'BudgetStop'
+
+
 def waits(s):
     return not s['checked'] or bool(s.get('next'))
 
@@ -650,7 +660,8 @@ def second(x, s, find, names):
     if not on or not line or x.get('big') not in BIG or x.get('sure') not in SURE or ((v['cancel'] or s.get('cancel')) and type(x.get('cancel')) is not bool):
         return None
     ok = [p for p in v['proof'] if set(p['on']) & set(on)]
-    sure = max(x['sure'], v['sure'], key=SURE.index)
+    held = bool(ok) if x['sure'] == '확인' else bool(v['origins']) if x['sure'] == '보도' else True      # 근거가 받쳐 줄 때만 앞 값보다 확실하다고 올린다
+    sure = x['sure'] if held else max(x['sure'], v['sure'], key=SURE.index)
     sure = '보도' if sure == '확인' and not ok else sure            # 회사를 바로잡았으면 앞 회사의 발표는 근거가 아니다
     good = fits(line, blob, v['fact_day'])
     return {**{k: v[k] for k in ('kind', 'fact_day', 'origins', 'rooms')}, 'on': on, 'proof': ok, 'line': line if good else v['line'], 'raw': False if good else v['raw'], 'copied': copied(line, texts or []) if good else v['copied'], 'big': x['big'], 'sure': sure, 'dir': pick(x.get('dir'), DIR, v['dir']), 'cancel': bool(v['cancel'] or s.get('cancel')) and x['cancel'], 'why': ' '.join(str(x.get('why') or v['why']).split())[:240]}
@@ -688,7 +699,7 @@ def settle(d, s, x, v, now):
         s.update({k: v[k] for k in ('on', 'line', 'raw', 'copied', 'big', 'sure', 'dir', 'cancel', 'why', 'proof')})
         renew(d, s, now)                                          # 확인 전 번호를 이미 읽어 간 쪽이 확인된 것을 놓치지 않게
     elif v:
-        take(d, s, v, e, now)
+        take(d, s, v, e, now, True)
         s['next'] = [c for c in s['next'] if c.get('k', '') > turn or c['v']['cancel']]      # 더 늦은 정정이 반영됐으면 그보다 먼저 온 숫자로 되돌아가지 않는다. 취소는 남겨 확인한다
     for o in (s, twin or s):
         if not o.get('next'):
@@ -696,7 +707,7 @@ def settle(d, s, x, v, now):
     return True
 
 
-def run(L, now, out=None, ask=claude, replay=False, events=None, names=None, finder=None, same=None, ua=None, get=filing):
+def run(L, now, out=None, ask=claude, replay=False, events=None, names=None, finder=None, same=None, ua=None, get=filing, handed=None):
     now = clock(now).astimezone(KST).isoformat(timespec='seconds')
     if names is None:
         import words as W
@@ -713,29 +724,38 @@ def run(L, now, out=None, ask=claude, replay=False, events=None, names=None, fin
         seen.update({i: today for i in x['items'] if i not in seen and i not in tries and i not in (st.get('unread') or [])})
     back = days(st['full'], now) + 1 if st.get('full') else LOOK     # 모든 원천을 다 읽은 마지막 날부터. AI나 원천이 며칠 멈췄어도 그사이 글을 빠뜨리지 않는다
     items, feeds = gather(L, names, find, now, events, min(max(back, LOOK), 10))
+    saved = handed if handed is not None else load(out, 'news_wait.json') or {}      # 키가 막힌 동안 모아 둔 뉴스와 공시. 원천이 잠깐 끊겨 다시 받지 못해도 잃지 않게 서버도 읽는다
+    have = {it['i'] for it in items}
+    items += [dict(it) for it in saved.get('items') or [] if it['i'] not in have and it['i'] not in seen]
+    if handed is not None:                                       # 원천의 상태는 서버가 본 것을 그대로 쓴다
+        feeds.update({k: dict(f) for k, f in (handed.get('feeds') or {}).items()})
     mark = {it['i']: hashlib.sha256(it['text'].encode()).hexdigest()[:8] for it in items}
     new = [it for it in items if it['i'] not in seen or (marked(it) and marks.setdefault(it['i'], mark[it['i']]) != mark[it['i']])]      # 같은 이름의 카드나 같은 번호의 통신사 기사라도 글이 고쳐졌으면 다시 읽는다(12/25 아스트라 16)
     for it in new:
         seen.pop(it['i'], None)
-        if it.get('sec'):
+        if it.get('sec') and 'filed' not in it and not (handed is not None and it.get('wait')):      # 원문을 기다리는 공시는 서버가 다시 받는다
+            it.pop('wait', None)
             body = get(it['sec'], ua, it.get('codes') or ()) if ua else ''
             it['filed'] = bool(body)                               # 원문을 받지 못한 공시로는 '확인'이 되지 않는다
             if not body and not replay:                                        # 공시 원문을 못 받았으면 다음 회차에 다시 받는다. 끝내 못 받으면 제목만으로 묻고 그 사실을 적는다
                 fetch[it['i']] = fetch.get(it['i'], 0) + 1
-                it['wait'] = fetch[it['i']] < TRIES
-                if not it['wait']:
-                    lost[it['i']] = today
+                if fetch[it['i']] < TRIES:
+                    it['wait'] = True
+                    it.pop('filed')
+                    continue
+                lost[it['i']] = today
             it['text'] += '\n' + (body or '(공시 원문을 받지 못함)')
     if not ua and not replay and feeds.get('sec'):
         feeds['sec'].update({'ok': False, 'bad': '공시를 받을 이름(SEC_UA)이 없음'})
     unread = {it['i'] for it in new}
-    new = [it for it in new if not it.get('wait')]
-    used = (st.get('calls') or {}).get(today, 0)
+    pending, new = list(new), [it for it in new if not it.get('wait')]
+    used = 0 if handed is not None else (st.get('calls') or {}).get(today, 0)
+    top = CALLS if handed is None else 10 ** 6                   # 하루 횟수는 서버 키를 아끼려는 것이다. 세션이 대신 읽을 때는 세지 않는다
     err, dropped = None, 0
     wire = [it for it in new if it['i'].startswith('E:') and not it.get('sec')]
     for i in range(0, len(wire), 150):                           # 통신사 제목은 하루 백 건이 넘고 대부분 시세 이야기라 값싼 급이 제목만 먼저 훑는다
         part = wire[i:i + 150]
-        if used >= CALLS:                                            # 훑기도 하루 묻는 횟수에 든다(12/25 아스트라 반론 6). 못 훑은 것은 읽지 않은 채 다음 회차로
+        if used >= top or err:                                            # 훑기도 하루 묻는 횟수에 든다(12/25 아스트라 반론 6). 못 훑은 것은 읽지 않은 채 다음 회차로
             break
         try:
             used += 1
@@ -743,7 +763,9 @@ def run(L, now, out=None, ask=claude, replay=False, events=None, names=None, fin
             pick_ = {j for j in a['read'] if type(j) is int}
         except Wait:
             raise
-        except Exception:  # noqa: BLE001 — 훑지 못했으면 모두 읽는다
+        except Exception as e:  # noqa: BLE001 — 훑지 못했으면 모두 읽는다. 키가 막혔으면 멈춘다
+            if blocked(e):
+                used, err = used - 1, f'AI 처리 실패({type(e).__name__})'
             continue
         for j, it in enumerate(part, 1):
             if j not in pick_:
@@ -762,6 +784,8 @@ def run(L, now, out=None, ask=claude, replay=False, events=None, names=None, fin
         stuck = sum(s.get('asked', 0) >= TRIES for s in live)
         gone = sum(v == today for v in lost.values())
         feeds['judge'] = {'name': 'AI 판단', 'ok': not err and not unread and not live and not gone, 'asof': now, 'at': now, 'n': used, 'bad': err or (f'아직 읽지 못한 글 {len(unread)}건, 확인을 기다리는 이야기 {len(live)}건(세 번 넘게 미뤄진 것 {stuck}건), 끝내 읽지 못한 글 {gone}건' if unread or live or gone else None)}
+        if handed is not None:
+            feeds['judge']['by'] = '세션'                          # 서버 키가 막혀 세션이 대신 읽었다
         for k, f in feeds.items():                              # stop은 새 소식을 못 보고 있다는 뜻. 판단을 미룬 이야기나 끝내 못 읽은 글 한두 건은 bad에만 적는다
             f['stop'] = bool(err or unread) if k == 'judge' else not f['ok']
         count = {}
@@ -771,12 +795,15 @@ def run(L, now, out=None, ask=claude, replay=False, events=None, names=None, fin
         head = {'rules': 'news/1', 'about': '글에서 나온 회사 소식. 회의를 여는 신호로만 쓰고 어느 앱의 답도 바꾸지 않는다. checked가 false인 바로는 아직 확인 전이고, next는 이 이야기를 고치려는 내용인데 확인이 끝나지 않은 것이다', 'made': now, 'seq': d['seq'], 'feeds': feeds, 'count': dict(sorted(count.items())[-KEEP:])}
         body = [{**s, 'open': public(s), 'roots': len(s['origins']), 'rooms_n': len(s['rooms'])} for s in d['stories']]
         write(os.path.join(out, 'news.json'), {**head, 'stories': body})        # 이야기부터 적는다. 여기서 멈추면 다음 회차가 이야기의 items로 읽은 글을 되찾는다
-        full = today if all(f['ok'] for f in feeds.values()) else st.get('full') or (dt.date.fromisoformat(today) - dt.timedelta(days=LOOK)).isoformat()
-        write(os.path.join(out, 'news_state.json'), {'full': full, 'calls': {today: used}, 'dropped': dropped, 'seen': {k: v for k, v in seen.items() if days(v, now) <= 14}, 'marks': {k: v for k, v in marks.items() if k in seen or k in unread}, 'unread': sorted(unread),
+        left = [it for it in pending if it['i'] in unread and it['i'].startswith('E:')]      # 뉴스와 공시의 글은 서버에만 있다. 키가 막히면 세션이 대신 읽을 수 있게 비공개 장부에 남긴다
+        write(os.path.join(out, 'news_wait.json'), {'made': now, 'why': err, 'items': left, 'feeds': {k: feeds[k] for k in ('wire', 'sec') if k in feeds}})
+        read_to = today if handed is None else min(today, str(handed.get('made') or today)[:10])      # 서버가 원천을 마지막으로 본 날까지만 읽은 것으로 친다
+        full = max(read_to, st.get('full') or '') if all(f['ok'] for f in feeds.values()) else st.get('full') or (dt.date.fromisoformat(today) - dt.timedelta(days=LOOK)).isoformat()
+        write(os.path.join(out, 'news_state.json'), {'full': full, 'calls': {today: used} if handed is None else st.get('calls') or {}, 'dropped': dropped, 'seen': {k: v for k, v in seen.items() if days(v, now) <= 14}, 'marks': {k: v for k, v in marks.items() if k in seen or k in unread}, 'unread': sorted(unread),
                                                      'tries': {k: v for k, v in tries.items() if k in unread}, 'fetch': {k: v for k, v in fetch.items() if k in unread}, 'lost': {k: v for k, v in lost.items() if days(v, now) <= 14}})
 
     began = time.monotonic()
-    while todo and used < CALLS and time.monotonic() - began < SPAN:
+    while todo and not err and used < top and time.monotonic() - began < SPAN:
         b = todo[0]
         try:
             used += 1
@@ -790,6 +817,7 @@ def run(L, now, out=None, ask=claude, replay=False, events=None, names=None, fin
             err = f'AI 처리 실패({type(e).__name__})'
             break
         except Exception as e:  # noqa: BLE001 — 키·한도·연결·답 모양. 이 묶음은 본 것으로 치지 않고 다음 회차에 다시 묻는다
+            used -= blocked(e)
             err = f'AI 처리 실패({type(e).__name__})'      # 예외 글에 원문이 섞일 수 있어 종류만 적는다(실행 기록은 공개)
             break
         todo.pop(0)
@@ -827,7 +855,7 @@ def run(L, now, out=None, ask=claude, replay=False, events=None, names=None, fin
         if not replay:                                          # 되돌려 볼 때는 답이 다 모인 뒤에만 적어야 물음이 그대로 되풀이된다
             keep()
     asked = set()
-    while not err and used < CALLS + 10 and time.monotonic() - began < SPAN + 240:                         # 확인 전이던 이야기가 끝나면 그 이야기를 고치려던 내용을 이어서 확인한다
+    while not err and used < top + 10 and time.monotonic() - began < SPAN + 240:                         # 확인 전이던 이야기가 끝나면 그 이야기를 고치려던 내용을 이어서 확인한다
         part = [s for s in d['stories'] if waits(s) and (s['id'], s['checked'], len(s.get('next') or [])) not in asked][:6]
         if not part:
             break
@@ -839,6 +867,7 @@ def run(L, now, out=None, ask=claude, replay=False, events=None, names=None, fin
         except Wait:
             raise
         except Exception as e:  # noqa: BLE001
+            used -= blocked(e)
             err = f'AI 처리 실패({type(e).__name__})'      # 예외 글에 원문이 섞일 수 있어 종류만 적는다(실행 기록은 공개)
             break
         res = {s['id']: safe(second, got.get(s['id']), s, find, names) for s in part}
@@ -864,6 +893,7 @@ def main():
     a.add_argument('do', choices=['run', 'show'])
     for k in ('ledger', 'now', 'out', 'answers'):
         a.add_argument(f'--{k}')
+    a.add_argument('--handed', action='store_true')
     x = a.parse_args()
     L, out = x.ledger, x.out or place(x.ledger)
     for p in (out, x.answers):                                   # 물음 파일에도 비공개 글이 그대로 들어간다
@@ -871,8 +901,11 @@ def main():
             raise SystemExit('공개 저장소에는 쓰지 않습니다')
     if x.do == 'run':
         now = x.now or dt.datetime.now(KST).isoformat(timespec='seconds')
+        handed = load(out, 'news_wait.json') if x.handed else None
+        if x.handed and not (x.answers and handed):
+            raise SystemExit('--handed는 --answers와 함께, 장부에 share/news_wait.json이 있을 때만 씁니다')
         try:
-            d, new, dropped = run(L, now, out, paper(x.answers) if x.answers else claude, bool(x.answers), ua=os.environ.get('SEC_UA') if not x.answers else None)
+            d, new, dropped = run(L, now, out, paper(x.answers) if x.answers else claude, bool(x.answers), handed=handed, events=(lambda kind, since: []) if x.handed else None, ua=os.environ.get('SEC_UA') if not x.answers else None)
         except Wait as e:
             print(f'물음을 남겼습니다. 답을 이 파일에 넣고 같은 명령을 다시 돌리세요: {e}')
             raise SystemExit(3)

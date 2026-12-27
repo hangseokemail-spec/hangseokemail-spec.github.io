@@ -548,6 +548,70 @@ def test_glance_limit(L):
     assert not hasattr(ai, 'g') and not ai.q
 
 
+def test_handed(L):
+    """서버 키가 막히면 횟수로 세지 않고 뉴스를 장부에 남긴다. 세션이 그것까지 읽으면 판단이 풀린다"""
+    class BudgetStop(RuntimeError):
+        pass
+
+    def dead(*a):
+        raise BudgetStop('막힘')
+    raw(L, '2026-12-24', ('방1', '로이터: 에이전자 소식', ''))
+    ev = {'alpaca_news': [{'id': 'w1', 'known_at': '2026-12-23T22:00:00Z', 'syms': ['BBB'], 'title': 'Bbb Pharma wins FDA approval', 'summary': 'FDA cleared it', 'metrics': {}}],
+          '8k': [{'id': 'k1', 'known_at': '2026-12-23T22:00:00Z', 'syms': ['CCC'], 'title': '씨씨은행', 'url': 'https://www.sec.gov/a.htm', 'metrics': {'items': '5.02'}}]}
+    d, *_ = go(L, dead, events=lambda k, s: ev.get(k, []))
+    w = N.load(L, 'share/news_wait.json')
+    assert d['feeds']['judge']['stop'] and 'BudgetStop' in d['feeds']['judge']['bad'] and N.load(L, 'share/news_state.json')['calls'] == {'2026-12-24': 0}
+    assert {x['i'] for x in w['items']} == {'E:w1', 'E:k1'} and 'Item 본문' in next(x for x in w['items'] if x['i'] == 'E:k1')['text']
+    ai = AI([first()], [ok('s1')])
+    d, *_ = N.run(L, NOW, out=f'{L}/share', ask=ai, replay=True, events=lambda k, s: [], names=NAMES, finder=finder, same=same, handed=w)
+    assert 'FDA cleared it' in ai.q[0][1] and 'Item 본문' in ai.q[0][1] and '로이터' in ai.q[0][1]
+    j = d['feeds']['judge']
+    assert j['ok'] and not j['stop'] and j['by'] == '세션' and d['feeds']['wire']['ok'] and not N.load(L, 'share/news_wait.json')['items']
+    assert not N.load(L, 'share/news_state.json')['unread'] and N.load(L, 'share/news_state.json')['calls'] == {'2026-12-24': 0}
+
+
+def test_second_word(L):
+    """두 번째 확인을 거친 내용은 숫자가 같아도 반영하고, 정도를 내리면 내린 대로 따른다. 근거가 있으면 확실한 정도도 올린다"""
+    raw(L, '2026-12-23', ('방1', '로이터: 에이전자 10억 달러어치 납품', ''))
+    d, *_ = go(L, AI([first(line='에이전자가 10억 달러어치를 납품한다', kind='계약')], [ok('s1', line='에이전자가 10억 달러어치를 납품한다')]), '2026-12-23T09:00:00+09:00')
+    raw(L, '2026-12-24', ('방2', '로이터: 에이전자 10억 달러어치 납품 확정, 물량은 내년부터', ''))
+    new = '에이전자가 10억 달러어치 납품을 확정했고 물량은 내년부터 나간다'
+    d, *_ = go(L, AI([first(same_as='s1', line=new, kind='계약')], [ok('s1', line=new, big='토요일')]))
+    s, = d['stories']
+    assert (s['line'], s['big'], s['rev'], s['n']) == (new, '토요일', 3, 3), s
+    v = {'sure': '소문', 'origins': ['로이터'], 'on': ['AAA'], 'proof': [], 'fact_day': None, 'kind': '계약', 'rooms': [], 'line': 'x', 'raw': False, 'copied': False, 'cancel': False, 'dir': '좋음', 'why': ''}
+    up = lambda **k: N.second(ok('s1', line='에이전자 납품', **k), {**v, 'checked': False, 'texts': ['에이전자 납품'], 'src': [], **o}, finder(NAMES), NAMES)['sure']  # noqa: E731
+    s1 = {'line': '10억 달러 계약 체결 예정', 'cancel': False, 'dir': '좋음', 'fact_day': None, 'big': '바로', 'sure': '보도', 'on': ['AAA']}
+    assert N.weigh(s1, {**s1, 'line': '10억 달러 계약 체결', 'raw': False})[2] and not N.weigh(s1, {**s1, 'line': '10억 달러 계약 체결할 예정', 'raw': False})[2]
+    o = {}
+    assert up() == '보도' and up(sure='확인') == '소문', '발표 자료가 없으면 확인으로 올리지 않는다'
+    o = {'origins': []}
+    assert up() == '소문'
+
+
+def test_handed_wait(L):
+    """공시 원문을 못 받아 기다리는 글은 세션이 읽지 않고 남겨 두고 서버가 다시 받는다. 원천이 끊겨도 모아 둔 글을 잃지 않고, 서버가 원천을 본 날보다 뒤를 읽은 것으로 치지 않는다"""
+    class BudgetStop(RuntimeError):
+        pass
+
+    def dead(*a):
+        raise BudgetStop('막힘')
+    k = {'id': 'k1', 'known_at': '2026-12-23T22:00:00Z', 'syms': ['CCC'], 'title': '씨씨은행', 'url': 'https://www.sec.gov/a.htm', 'metrics': {'items': '5.02'}}
+    w1 = {'id': 'w1', 'known_at': '2026-12-23T22:00:00Z', 'syms': ['BBB'], 'title': 'Bbb Pharma wins FDA approval', 'summary': 'FDA cleared it', 'metrics': {}}
+    ev = {'alpaca_news': [w1], '8k': [k]}
+    go(L, dead, events=lambda x, s: ev.get(x, []), get=lambda *a: '')
+    w = N.load(L, 'share/news_wait.json')
+    assert {x['i']: x.get('wait') for x in w['items']} == {'E:w1': None, 'E:k1': True} and '받지 못함' not in str(w['items'])
+    ai = AI([])
+    d, *_ = N.run(L, '2026-12-26T09:00:00+09:00', out=f'{L}/share', ask=ai, replay=True, events=lambda x, s: [], names=NAMES, finder=finder, same=same, handed=w)
+    assert 'FDA cleared it' in ai.q[0][1] and '씨씨은행' not in ai.q[0][1] and d['feeds']['judge']['stop']
+    st = N.load(L, 'share/news_state.json')
+    assert st['unread'] == ['E:k1'] and st['fetch'] == {'E:k1': 1} and st['full'] <= '2026-12-24' and [x['i'] for x in N.load(L, 'share/news_wait.json')['items']] == ['E:k1']
+    ai = AI([])
+    go(L, ai, now='2026-12-26T10:00:00+09:00', events=lambda x, s: [])      # 원천이 비어도 남겨 둔 공시를 다시 받아 읽는다
+    assert 'Item 본문' in ai.q[0][1] and not N.load(L, 'share/news_wait.json')['items'] and not N.load(L, 'share/news_state.json')['unread']
+
+
 if __name__ == '__main__':
     for name, t in list(globals().items()):
         if name.startswith('test_'):

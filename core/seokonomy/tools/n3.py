@@ -13,6 +13,7 @@ import json, os, re, sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.abspath(os.path.join(HERE, '..', '..', '..'))
 TOK = re.compile(r'\{\{(\w+)\}\}')
+WHOLE = re.compile(r'\{\{\w+\}\}곳 중 \{\{\w+\}\}곳|\{\{\w+\}\} / \{\{\w+\}\}|\+?\{\{\w+\}\}(?:%p|%|곳|주|거래일|억 달러|달러)?')
 
 
 def paths(root, sat):
@@ -67,10 +68,22 @@ def with_depth(d, lk):
     miss = sorted({k for k in TOK.findall(raw) if k not in nums})
     if miss:
         raise ValueError(f'깊이의 숫자 열쇠가 원고에 없음 {miss[:5]}')
-    for k in set(TOK.findall(raw)):
+    seen = {}
+
+    def show(k):
         v = nums[k]['d']
-        d['nums']['cur_' + k] = v.replace('-', '−') if re.match(r'^-\d', v) else v
-    d['n3']['deep'] = json.loads(TOK.sub(r'{{cur_\1}}', raw))
+        return v.replace('-', '−') if re.match(r'^-\d', v) else v
+
+    def one(m):
+        # 원고는 부호와 단위를 토큰 밖에 적는다(+{{k}}%p). 화면은 토큰 안만 굵게 하고 + − 로 색을 정하니, 붙은 부호와 단위까지 한 덩이로 만든다
+        ks, text = TOK.findall(m[0]), TOK.sub(lambda x: show(x[1]), m[0])
+        base, n = 'cur_' + ks[-1], 2
+        key = base
+        while seen.get(key, text) != text:     # 같은 숫자를 다른 꼴로 쓴 자리는 열쇠를 따로
+            key, n = f'{base}_{n}', n + 1
+        seen[key] = d['nums'][key] = text
+        return '{{' + key + '}}'
+    d['n3']['deep'] = json.loads(WHOLE.sub(one, raw))
     d['gloss'] = {**(lk.get('gloss') or {}), **(d.get('gloss') or {})}
     return d
 

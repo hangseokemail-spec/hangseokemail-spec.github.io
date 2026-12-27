@@ -1,0 +1,15 @@
+{
+ "app": "seokonomy",
+ "key": "2026-12-26",
+ "sha": "506b5218e2bd8189722798cdd853e69253e6f68b002c7e3633eb120f683fd0bf",
+ "path": "core/seokonomy/locked/2026-12-26.json",
+ "title": "AI·메모리 평균값이 오르면 손님이 바뀌었는지부터 본다",
+ "opens": "2026-12-27 06:57",
+ "at": "2026-12-27T04:54:07+09:00",
+ "checks": {
+  "lock": true,
+  "warns": 2,
+  "nums": 210
+ },
+ "textfit": 0
+}

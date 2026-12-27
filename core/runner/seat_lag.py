@@ -44,10 +44,13 @@ def lanes(hub):
 
 def scan(state, t, hub=None):
     """기다리는 작업 목록 [{job, why, since, min}].
-    12/25 큰 자리 진단: 줄을 옮긴 작업의 옛 상태 파일 칸(radar-ko의 state-codex 12/12 등)이 유령으로 세지던 것 — 작업표의 줄(또는 main, 타이머 없는 줄을 main이 맡음) 파일만 본다."""
+    12/25 큰 자리 진단: 줄을 옮긴 작업의 옛 상태 파일 칸(radar-ko의 state-codex 12/12 등)이 유령으로 세지던 것 — 작업표의 줄 파일만 본다.
+    12/26: main에서 다른 줄로 옮긴 작업(gh-secret-put·signal-watch 7,000분대)도 main의 옛 칸이 세지던 것 — runner.job_states와 같은 규칙으로, 제 줄의 상태 파일이 있으면 그것만 보고 없을 때(타이머 없는 줄)만 main을 본다."""
     out = {}
     ln = lanes(hub) if hub else {}
-    for p in sorted(glob.glob(os.path.join(state, 'state-*.json'))):
+    files = sorted(glob.glob(os.path.join(state, 'state-*.json')))
+    have = {os.path.basename(p)[6:-5] for p in files}
+    for p in files:
         try:
             with open(p, encoding='utf-8') as f:
                 st = json.load(f)
@@ -55,7 +58,7 @@ def scan(state, t, hub=None):
             continue
         fl = os.path.basename(p)[6:-5]
         for name, js in (st.get('jobs') or {}).items():
-            if ln and (name not in ln or fl not in (ln[name], 'main')):
+            if ln and (name not in ln or fl != (ln[name] if ln[name] in have else 'main')):
                 continue
             pd = js.get('pending') or {}
             at = when(pd.get('at'))

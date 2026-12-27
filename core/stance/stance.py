@@ -68,6 +68,7 @@ REF_MAX = 30000      # 그 가운데 실적 참고(radar/latest.json)가 쓸 수
 REQUIRED = ('gpt', 'gemini')   # 프로젝트 지침: Fable(최종 판단)·아스트라·네온이 반드시 앉음 — 평소 회차는 하나라도 빠지면 '잠정'(판단은 내되 확정·반영만 미룸).
 #   12/24 13:42 석스님(급한 날 카드 답): "일단 남은 위원끼리 확정하고.. 향후 다른 ai의 의견을 받아서 전체 의견이 달라진다면 나한테 바로 알리고 수정한거 올리면 됨"
 #   → 급한 날(±2.5%·무효 조건)은 남은 위원끼리 확정 + recheck(빠진 위원), 돌아온 회차에서 국면·방향이 달라지면 '[대세 고침]' 카드(텔레그램), 같으면 카드 없음
+FABLE_FROM = '2026-12-24'   # 'Fable이 아니면 잠정' 규칙은 생긴 날(12/24) 기록부터. 그 앞 12/17·12/18(opus×2)은 확정된 그대로 둠(편지 20261225-1255 4번)
 PENDING_DAYS = 14    # 다 못 본 결론(잠정·recheck)을 찾아 거슬러 보는 날 수 — 확정될 때까지 다음 회차가 다시 엶
 STALE_H = 72         # 처음 잠정 뒤 이 시간이 지나거나 잠정이 2번 이어지면 전략실에 경보(시간만으로 확정하지는 않음)
 SECTORS = ('XLK', 'SMH', 'XLC', 'XLY', 'XLF', 'XLI', 'XLE', 'XLV', 'XLP', 'XLU', 'XLB', 'XLRE')
@@ -1336,8 +1337,8 @@ def apply(hub, L, day, t=None, dry=False):
     dec = load(sdir(hub, 'log', f'{day}.json'))
     if not dec:
         return None
-    if not dec.get('provisional') and dec.get('by') not in (None, 'fable'):   # Fable도 꼭 앉는 자리 — Opus 둘이 대신 정한 것은 잠정
-        op = dict(op, provisional=['Fable'])
+    if not dec.get('provisional') and dec.get('by') not in (None, 'fable') and day >= FABLE_FROM:   # Fable도 꼭 앉는 자리 — Opus 둘이 대신 정한 것은 잠정
+        op = dict(op, provisional=list(dict.fromkeys([*(op.get('provisional') or []), 'Fable'])))
     if dec.get('provisional') or op.get('provisional'):   # 잠정 — 앱 비중·매수·매도 답·카드에 반영하지 않음(다음 회차가 확정)
         # 서버가 직접 지킴(12/24 아스트라): 기록(open)이 잠정인데 log에 표시가 빠졌거나, current.json까지 바뀌었으면 되돌리고 경보
         before = op.get('cur_before')
@@ -1346,7 +1347,7 @@ def apply(hub, L, day, t=None, dry=False):
             write(sdir(hub, 'current.json'), before)
             _alarm(hub, '대세-잠정인데-current-바뀜', f'{day} 잠정 회차에서 current.json이 바뀌어 서버가 되돌림', 'log만 쓰게 한 결정 일감을 다시 보고, 되돌린 current가 맞는지 확인', t)
         if not dry and not dec.get('provisional'):
-            _alarm(hub, '대세-잠정표시-빠짐', f'{day} 네온이 빠진 잠정 회차인데 log에 provisional이 없음 — 반영을 멈춤', f'core/stance/log/{day}.json에 "provisional": true와 missing을 넣음(판단은 바꾸지 않음)', t)
+            _alarm(hub, '대세-잠정표시-빠짐', f"{day} {'·'.join(op.get('provisional') or [])} 자리가 빠진 잠정 회차인데 log에 provisional이 없음 — 반영을 멈춤", f'core/stance/log/{day}.json에 "provisional": true와 missing을 넣음(판단은 바꾸지 않음)', t)
         print(f"{day}: 잠정 결론(빠진 자리 {', '.join(dec.get('missing') or op.get('provisional') or [])}) — 반영·카드 안 함")
         return None
     if {'phase', 'direction'} & set(bad_fields(dec)):   # 국면·방향이 틀이 아니면 행동 요령·카드로 넘기지 않음

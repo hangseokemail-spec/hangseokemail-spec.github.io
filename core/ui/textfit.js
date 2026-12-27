@@ -8,6 +8,7 @@
      data-phone="left"       폭 760px까지는 줄을 벌리지 않고 왼쪽 정렬, 낱말에서 줄바꿈(12/24 석스님 아이폰 "글자 깨지는데" — 좁은 칸은 한 줄에 낱말이 서넛이라 양쪽 정렬이 구멍을 만든다)
      data-words              아주 좁은 칸에서도 글자가 아니라 낱말에서 줄을 바꾸고, 그러느라 한 줄이 크게 벌어질 문단은 왼쪽 정렬로 둔다
      한 자리만 빼려면 그 요소에 data-textfit="off", 전후를 견주려면 주소 끝에 ?textfit=0
+     data-engine="even"      줄 맞춤을 evenfit.js에 맡긴다(12/27 석스님 "글자정렬 완전 구린대"). 태그 앞에 evenfit.js를 건다. data-even-skip="선택자"는 그 안의 글만 옛 길로(폭이 나중에 줄어드는 칸) 고르기와 다시 하는 때는 이 파일 그대로
      data-all                '모든 글' 모드(12/12 석스님 "브리프 모든 부분 자간 조정, 양쪽 정렬.. 10번도 더 얘기한 거 같아") — 제목·표 칸·요약 줄·
                              글을 직접 가진 div까지 두 줄 넘는 글은 모두 양쪽 정렬 + 자간 맞춤. 짧은 글(50자 안)·왼쪽 정렬 좁은 칸·영어 글도 예외 없이,
                              줄마다 자간 상한 0.12em(기본 0.06em). 가운데·오른쪽 정렬과 한 줄짜리는 그대로.
@@ -278,7 +279,9 @@
   }
   const PROPS = ['text-align', 'text-align-last', 'text-wrap', 'word-break', 'letter-spacing', 'overflow-wrap'];
   const keep = el => PROPS.map(k => [k, el.style.getPropertyValue(k), el.style.getPropertyPriority(k)]);   // 앱이 요소에 직접 적어 둔 꾸밈
+  const EVEN = () => D.engine === 'even' && window.EvenFit;
   function reset(el) {
+    if (EVEN()) EvenFit.undo(el);
     const st = done.get(el); if (!st) return; undo(el, st); for (const [k] of st.kids || []) if (!done.has(k)) k.style.textAlign = '';
     for (const [k, v, i] of st.own || []) { el.style.removeProperty(k); if (v) el.style.setProperty(k, v, i); } done.delete(el);
   }
@@ -297,6 +300,12 @@
     for (const p of P) if (!p.chars) josa(p.el, p.W < p.fs * 24 ? 9 : 18);
     for (const p of P) { p.st = {sig: '', wraps: [], own: keep(p.el), kids: []}; if (p.kids && !p.was) for (const k of p.el.children) if (blockish(k) && !k.style.textAlign) p.st.kids.push([k, getComputedStyle(k).textAlign]); done.set(p.el, p.st); set(p.el, 'text-align', 'left'); set(p.el, 'text-wrap', 'wrap'); if (!p.chars) set(p.el, 'word-break', 'keep-all'); else if (p.auto) set(p.el, 'word-break', 'normal'); if (p.ow) p.el.style.overflowWrap = 'break-word'; }
     for (const p of P) for (const [k, a] of p.st.kids) if (!k.style.textAlign) k.style.textAlign = a;   // 안쪽 덩이는 저마다 하던 정렬 그대로
+    if (EVEN()) {   // 문단마다 줄바꿈과 벌어짐을 셈으로 고르게(evenfit.js). 안에 다른 덩이가 든 글과 옆에 뜬 상자가 있는 글만 아래의 옛 길로
+      const G = new Map();   // 같은 목록·같은 칸의 짧은 글은 정렬을 함께 정한다(하나만 왼쪽이면 들쭉날쭉해 보인다)
+      for (let i = P.length - 1; i >= 0; i--) { const p = P[i]; if (p.kids || floated(p) || D.evenSkip && p.el.closest(D.evenSkip)) continue; const q = EvenFit.fit(p.el); P.splice(i, 1);
+        if (q && q.L > 6 && q.gp > .18) EvenFit.fit(p.el, 'tight'); if (q && q.L <= 6) { const g = p.el.closest('ol,ul,dl,.nf-side,[data-ef-group]') || p.el.parentElement; if (!G.has(g)) G.set(g, []); G.get(g).push([p, q.gp]); } else p.st.sig = sigOf(p.el); }
+      for (const L of G.values()) { if (L.some(x => x[1] > (x[0].W < x[0].fs * 26 ? .16 : .18))) for (const [p] of L) EvenFit.fit(p.el, 'tight'); for (const [p] of L) p.st.sig = sigOf(p.el); }
+    }
     if (D.phone === 'left' && innerWidth <= 760) {   // 휴대폰: 자간과 낱말 사이는 그대로 두고 마지막 줄에 한 낱말만 남지 않게만 한다
       for (const p of P) { set(p.el, 'word-break', 'keep-all'); set(p.el, 'text-wrap', 'pretty'); if (!p.kids) p.el.style.overflowWrap = 'break-word'; p.st.sig = sigOf(p.el); }
       return;
@@ -336,7 +345,7 @@
     }
     let back = 0;
     for (const p of P) if (p.st.wraps.length && (Math.abs(p.el.getBoundingClientRect().height - p.h) > 1 || p.st.wraps.some(b => b.getClientRects().length > 1))) p.bad = 1;
-    for (const p of P) { if (p.bad) { undo(p.el, p.st); back++; p.el.setAttribute('data-tf-back', '1'); } else p.el.removeAttribute('data-tf-back'); if (p.loose) { undo(p.el, p.st); set(p.el, 'text-align', 'left'); set(p.el, 'text-wrap', 'pretty'); if (p.d) set(p.el, 'letter-spacing', p.ls0.toFixed(4) + 'em'); continue; } if (p.plain) { const o = p.st.own[0]; p.el.style.removeProperty('text-align'); if (o[1]) p.el.style.setProperty(...o); continue; } set(p.el, 'text-align', 'justify'); set(p.el, 'text-align-last', 'left'); }
+    for (const p of P) { if (p.bad) { undo(p.el, p.st); back++; p.el.setAttribute('data-tf-back', '1'); } else p.el.removeAttribute('data-tf-back'); if (p.loose && EVEN() && !p.kids && !floated(p) && innerWidth > 760) { undo(p.el, p.st); if (EvenFit.fit(p.el, 'tight')) continue; } if (p.loose) { undo(p.el, p.st); set(p.el, 'text-align', 'left'); set(p.el, 'text-wrap', 'pretty'); if (p.d) set(p.el, 'letter-spacing', p.ls0.toFixed(4) + 'em'); continue; } if (p.plain) { const o = p.st.own[0]; p.el.style.removeProperty('text-align'); if (o[1]) p.el.style.setProperty(...o); continue; } set(p.el, 'text-align', 'justify'); set(p.el, 'text-align-last', 'left'); }
     for (const p of P) p.st.sig = sigOf(p.el);
     const s = TextFit.stats; s.paras += P.length; s.lines += lines; s.back += back; s.ms += performance.now() - t0; s.runs++; s.lastMs = performance.now() - t0; s.lastN = P.length;
   }

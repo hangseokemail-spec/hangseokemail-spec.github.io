@@ -167,6 +167,12 @@ class Pool:
         self.hub, self.sat = hub, sat
         self.w0, self.w1 = us_window(sat)
         self.Y, self.yat = BR._yf(hub)
+        try:   # 후보는 시총 150위 안에서 고르는데 앞 명부에는 89곳뿐 — S&P 500 나머지 추정을 뒤에 깐다(12/26)
+            sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), 'data'))
+            import yf_est
+            self.Y = {**yf_est.load_all(hub), **self.Y}
+        except Exception as e:  # noqa: BLE001 — 뒤에 까는 자료가 없어도 회의는 연다
+            print(f'S&P 500 나머지 추정을 못 읽음({type(e).__name__}) — 앞 명부만 씀', file=sys.stderr)
         self.C = BR.Ctx(hub)
         self._px = {}
         es = B.load(os.path.join(hub, 'core', 'data', 'earnings_season.json'), {}) or {}
@@ -214,6 +220,12 @@ class Pool:
             return round((float(cur) / float(old) - 1) * 100, 1) if cur is not None and old is not None and float(old) > 0 else None   # 추정이 0이 된 것(−100%)은 결측이 아님
         except (TypeError, ValueError):
             return None
+
+    def val(self, t):
+        """(선행 PER, 내년 주당순이익 증가율 %) — 둘 다 yf_est의 내년(+1y) 추정에서. 회사 표(us_profile)의 eps는 회계 기준,
+        내년 추정은 조정 기준이라 섞으면 증가율이 부풀려짐(12/26). 자료가 없으면 None."""
+        d = (self.Y.get(t) or {}).get('derived') or {}
+        return d.get('fpe'), d.get('egt')
 
     def earn_line(self, t):
         e = self.earn.get(t)
@@ -412,8 +424,8 @@ def cands_of(P, port, top=5):
         if e30 is None:
             miss.append('추정')
         parts['est'] = round(max(0.0, min(1.0, ((e30 or 0) + 5) / 15)) * 30, 1) if e30 is not None else 0
-        g = r.get('eps_next_y')
-        peg = (r['fpe'] / g) if (r.get('fpe') or 0) > 0 and g and g > 0 else None   # 12/20 점검 2차: 선행 PER 음수(앞으로 적자)가 PEG 만점(25)을 받던 것 막음
+        fpe, g = P.val(t)   # 12/26: 성장률 자리에 내년 주당순이익(달러) 칸 eps_next_y를 넣던 것 고침
+        peg = (fpe / g) if (fpe or 0) > 0 and (g or 0) > 0 else None   # 12/20 점검 2차: 선행 PER 음수(앞으로 적자)가 PEG 만점(25)을 받던 것 막음
         parts['peg'] = round(max(0.0, min(1.0, (3 - peg) / 2)) * 25, 1) if peg is not None else 0
         if peg is None:
             miss.append('PEG')

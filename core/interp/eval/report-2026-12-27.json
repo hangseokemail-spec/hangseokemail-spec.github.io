@@ -1,0 +1,165 @@
+{
+ "at": "2026-12-27 13:44",
+ "end": "2026-12-27",
+ "problems": [],
+ "base": {
+  "editions": 10,
+  "grade": {
+   "n": 32,
+   "graded": 19,
+   "hit_n": 19,
+   "brier_n": 19,
+   "ungraded": 13,
+   "hit": 0.526,
+   "brier": 0.2385,
+   "brier_clim": 0.2661,
+   "skill": 0.103
+  },
+  "misses": {
+   "days": 10,
+   "rows": 12,
+   "uncovered": 5,
+   "uncovered_per_day": 0.5,
+   "note": "놓침 점검이 세지면 발견량 자체가 늘 수 있음(참고)"
+  },
+  "style": {
+   "n": 10,
+   "median": {
+    "chars": 2357,
+    "cause": 1.87,
+    "counter": 0.83
+   },
+   "rows": [
+    {
+     "date": "2026-12-08",
+     "chars": 1067,
+     "cause": 1.87,
+     "counter": 0.0
+    },
+    {
+     "date": "2026-12-09",
+     "chars": 1095,
+     "cause": 2.74,
+     "counter": 0.0
+    },
+    {
+     "date": "2026-12-10",
+     "chars": 1560,
+     "cause": 1.28,
+     "counter": 0.64
+    },
+    {
+     "date": "2026-12-11",
+     "chars": 1709,
+     "cause": 1.17,
+     "counter": 0.0
+    },
+    {
+     "date": "2026-12-12",
+     "chars": 2302,
+     "cause": 2.61,
+     "counter": 1.3
+    },
+    {
+     "date": "2026-12-15",
+     "chars": 2514,
+     "cause": 1.19,
+     "counter": 2.39
+    },
+    {
+     "date": "2026-12-16",
+     "chars": 3094,
+     "cause": 0.97,
+     "counter": 2.91
+    },
+    {
+     "date": "2026-12-17",
+     "chars": 2357,
+     "cause": 1.7,
+     "counter": 2.12
+    },
+    {
+     "date": "2026-12-18",
+     "chars": 2478,
+     "cause": 4.04,
+     "counter": 0.81
+    },
+    {
+     "date": "2026-12-19",
+     "chars": 2402,
+     "cause": 2.5,
+     "counter": 0.83
+    }
+   ]
+  }
+ },
+ "trial": {
+  "editions": 4,
+  "hold_editions": [
+   "2026-12-22"
+  ],
+  "grade": {
+   "n": 8,
+   "graded": 0,
+   "hit_n": 0,
+   "brier_n": 0,
+   "ungraded": 8
+  },
+  "misses": {
+   "days": 4,
+   "rows": 1,
+   "uncovered": 0,
+   "uncovered_per_day": 0.0,
+   "note": "놓침 점검이 세지면 발견량 자체가 늘 수 있음(참고)"
+  },
+  "style": {
+   "n": 4,
+   "median": {
+    "chars": 2898,
+    "cause": 0.69,
+    "counter": 2.22
+   },
+   "rows": [
+    {
+     "date": "2026-12-22",
+     "chars": 2909,
+     "cause": 0.69,
+     "counter": 1.03
+    },
+    {
+     "date": "2026-12-23",
+     "chars": 2795,
+     "cause": 0.36,
+     "counter": 0.72
+    },
+    {
+     "date": "2026-12-24",
+     "chars": 2699,
+     "cause": 0.37,
+     "counter": 2.22
+    },
+    {
+     "date": "2026-12-25",
+     "chars": 2898,
+     "cause": 1.04,
+     "counter": 3.8
+    }
+   ]
+  },
+  "cost": {
+   "runs": 9,
+   "tool_calls": 135,
+   "web": 7,
+   "no_cost_line": 5
+  },
+  "funnel": {
+   "written": 42,
+   "offered": 35,
+   "read": 20,
+   "took": 8,
+   "read_rate": 0.571,
+   "take_rate": 0.4,
+   "check_due": 0
+  }
+ }
+}

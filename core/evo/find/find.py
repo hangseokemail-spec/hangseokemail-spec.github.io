@@ -348,7 +348,7 @@ def tick(cache, ledger, now, fetch=True):
         n = {c['track'] for c in book['cands'].values() if stage not in c and (stage == 'first' or (c.get('first') or {}).get('ok'))}
         if n and fetch:
             back.fetch(D, n)
-        r = back.exam(D, book, stage, only)
+        r = back.exam(D, book, stage, only, keep=keep)
         left = [c['id'] for c in book['cands'].values() if stage not in c and (stage == 'first' or (c.get('first') or {}).get('ok'))]
         if left:
             raise RuntimeError(f'시험하지 못한 후보 {len(left)}개')
@@ -364,6 +364,7 @@ def tick(cache, ledger, now, fetch=True):
                 if job == 'first' and not S['weeks'].get(week, {}).get('bred'):
                     exam('first')                             # 새로 온 것부터 시험하고, 넘은 것을 섞는다
                     S['weeks'].setdefault(week, {})['bred'] = breed(book, week)
+                    keep()                                    # 섞은 것과 섞었다는 표시를 함께 남긴다. 끊겨도 두 번 섞지 않는다
                 exam('first')
                 if job == 'first':
                     C = [c for c in book['cands'].values() if c.get('week') == week]

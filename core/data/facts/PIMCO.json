@@ -1,0 +1,21 @@
+{
+ "key": "PIMCO",
+ "name": "핌코",
+ "items": [
+  {
+   "id": "PIMCO.hyperscaler_premium",
+   "v": 70,
+   "unit": "bp",
+   "asof": "2026-12-11",
+   "pub": "2026-12-23",
+   "label": "대형 클라우드가 다른 투자등급 비금융 회사보다 더 내는 금리",
+   "kind": "research",
+   "src": {
+    "name": "핌코",
+    "doc": "크레딧 시장: 차트 11개"
+   },
+   "quote_sha": "cafecf26f59a8e05",
+   "at": "2026-12-26T20:54+09:00"
+  }
+ ]
+}

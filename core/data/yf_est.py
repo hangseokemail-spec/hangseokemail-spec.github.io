@@ -320,8 +320,12 @@ def write_sp500(hub, data, fail, syms, asof):
     return 0
 
 
-def fresh_rows(data, ref, days=CARRY_DAYS):
-    """S&P 500 묶음 행 중 got이 기준일 ref(YYYY-MM-DD)에서 0~days일 안인 것만 → (행, 버린 수). 수집이 오래 멈춰도 낡은 값이 판정에 안 들어가게."""
+AHEAD = 3   # 지금 만드는 판에서 기준일(미국 마지막 거래일)보다 뒤에 받은 값을 받아들이는 날수. 금요일 종가 판을 토요일에 만들면 하루 뒤다
+
+
+def fresh_rows(data, ref, days=CARRY_DAYS, ahead=0):
+    """S&P 500 묶음 행 중 got이 기준일 ref(YYYY-MM-DD)에서 0~days일 안인 것만 → (행, 버린 수). 수집이 오래 멈춰도 낡은 값이 판정에 안 들어가게.
+    ahead: 기준일보다 며칠 뒤에 받은 것까지 쓰는가. 지난 날로 되돌려 보는 시험은 0(그날 없던 값이 섞이지 않게). 12/26 석코노미 판은 기준일 12/24, 받은 날 12/25라 399곳을 모두 버렸다."""
     try:
         r0 = dt.date.fromisoformat(str(ref)[:10])
     except ValueError:
@@ -331,8 +335,8 @@ def fresh_rows(data, ref, days=CARRY_DAYS):
         try:
             age = (r0 - dt.date.fromisoformat(str(r.get('got'))[:10])).days
         except (ValueError, AttributeError):
-            age = -1
-        if 0 <= age <= days:
+            age = None
+        if age is not None and -ahead <= age <= days:
             out[t] = r
         else:
             bad += 1
@@ -419,6 +423,8 @@ def selftest():
     assert list(k) == ['A'] and k['A']['carried'], k
     fr, nb = fresh_rows({'A': {'got': '2026-12-10'}, 'B': {'got': '2026-12-01'}, 'C': {}, 'D': {'got': '2026-12-20'}}, '2026-12-13')
     assert list(fr) == ['A'] and nb == 3, (fr, nb)
+    q = {'A': {'got': '2026-12-25'}, 'B': {'got': '2026-12-28'}, 'C': {}, 'D': {'got': '2026-12-19'}, 'E': {'got': '2026-12-18'}}
+    assert sorted(fresh_rows(q, '2026-12-24', ahead=AHEAD)[0]) == ['A', 'D'] and sorted(fresh_rows(q, '2026-12-24')[0]) == ['D']
     assert safe_fail(Exception('HTTP Error 429: https://x?crumb=abc')) == 'Exception 429'
     print('yf_est selftest 통과')
     return 0

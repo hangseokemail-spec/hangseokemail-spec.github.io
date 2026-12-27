@@ -155,6 +155,21 @@ def born_at(hub, name):
     return _BORN[hub].get(name)
 
 
+def due(jobs, name, day=None):
+    j = next((x for x in jobs if x.get('name') == name), None)
+    if not j or j.get('enabled') is False:
+        print(f'{name}: 켜진 작업이 없음'); return 1
+    d0 = dt.datetime.combine(dt.date.fromisoformat(day) if day else dt.datetime.now(KST).date(), dt.time(), KST)
+    got = slots(j, d0, d0 + dt.timedelta(hours=23, minutes=59))
+    k = '월화수목금토일'[d0.weekday()]
+    if got:
+        print(f'{name} {d0:%m/%d}({k}): 정시 칸 ' + ', '.join(f'{x:%H:%M}' for x in got[:12]) + (f' 외 {len(got) - 12}개' if len(got) > 12 else ''))
+        return 0
+    nxt = slots(j, d0, d0 + dt.timedelta(days=8))
+    print(f'{name} {d0:%m/%d}({k}): 정시 칸 없음, 안 도는 것이 정상' + (f'. 다음 칸 {nxt[0]:%m/%d %H:%M}' if nxt else ''))
+    return 0
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('--days', type=int, default=7)
@@ -162,10 +177,14 @@ def main():
     ap.add_argument('--md')
     ap.add_argument('--max-per-day', type=float, default=8, help='하루 칸이 이보다 많은 작업(분 단위 감시)은 묶어 도는 게 정상이라 뺌')
     ap.add_argument('--hub', default=HUB)
+    ap.add_argument('--due', help='작업 이름 — 그날(--date, 기본 오늘) 정시 칸이 있는지만 말한다. 칸이 없으면 안 돈 것이 정상이다')
+    ap.add_argument('--date')
     ap.add_argument('--once-letter', action='store_true', help='새로 놓친 한 번 작업(once)이 있으면 hq 편지 한 장')
     A = ap.parse_args()
     J = json.load(open(os.path.join(A.hub, 'core/runner/jobs.json')))
     jobs = J['jobs'] if isinstance(J, dict) else J
+    if A.due:
+        return due(jobs, A.due, A.date)
     st = json.load(open(os.path.join(A.hub, 'core/ops/runner_status.json')))
     _STATUS.update(st)
     upto = dt.datetime.fromisoformat(st['checked_at'])
