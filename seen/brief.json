@@ -1,5 +1,6 @@
 [
  "글이 제 칸 밖으로 나감|b.num>tf-n|div.w1-tcr>div.w1-tc.w1-ck",
+ "글이 제 칸 밖으로 나감|p.core>tf-l|div.hx-panel.wide>div.hn-d",
  "글자끼리 겹침|div.dk1-r.folded>button.fold-b|i>span",
  "글자끼리 겹침|div.dk1-r.folded>button.fold-b|li>span.w1-pill",
  "글자끼리 겹침|div.dk1-r.folded>button.fold-b|p.w1-warn.dk-flw>span",
