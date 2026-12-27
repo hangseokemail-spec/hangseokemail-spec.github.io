@@ -1,0 +1,9 @@
+{
+ "job": "radar-rebuild",
+ "why": "after",
+ "slot": "",
+ "changed": [
+  "kr-fin"
+ ],
+ "at": "2026-12-27T19:52:44+09:00"
+}
