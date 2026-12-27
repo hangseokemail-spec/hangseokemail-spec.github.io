@@ -1,6 +1,6 @@
 {
  "rules": "evo/3",
- "made": "2026-12-26T19:10:42+09:00",
+ "made": "2026-12-27T19:10:29+09:00",
  "apps": {
   "brief": {
    "name": "석스 브리프",
@@ -582,9 +582,9 @@
   "radar": {
    "name": "실적 레이더",
    "what": "발표한 회사의 판정",
-   "today": "이미 적음",
-   "asof": "2026-12-26",
-   "logged": 5,
+   "today": "적음",
+   "asof": "2026-12-27",
+   "logged": 6,
    "graded": 0,
    "generation": 1,
    "alive": 10,
@@ -611,7 +611,7 @@
       "mem": 0.3
      },
      "gen": 1,
-     "same": 0.87,
+     "same": 0.85,
      "days": 0,
      "score": null,
      "versus": {
@@ -653,7 +653,7 @@
       "promise": 1.0
      },
      "gen": 1,
-     "same": 0.46,
+     "same": 0.47,
      "days": 0,
      "score": null,
      "versus": {
@@ -716,7 +716,7 @@
       "speed": 1.0
      },
      "gen": 1,
-     "same": 0.6,
+     "same": 0.59,
      "days": 0,
      "score": null,
      "versus": {
@@ -737,7 +737,7 @@
       "clean": 1.0
      },
      "gen": 1,
-     "same": 0.45,
+     "same": 0.48,
      "days": 0,
      "score": null,
      "versus": {
@@ -758,7 +758,7 @@
       "react": 1.0
      },
      "gen": 1,
-     "same": 0.32,
+     "same": 0.34,
      "days": 0,
      "score": null,
      "versus": {
@@ -2288,8 +2288,8 @@
    "name": "기업 TOP100",
    "what": "증권가 의견을 보는 법",
    "today": "적음",
-   "asof": "2026-12-26",
-   "logged": 2,
+   "asof": "2026-12-27",
+   "logged": 3,
    "graded": 0,
    "generation": 1,
    "alive": 8,
@@ -2316,7 +2316,7 @@
       "mem": 0.3
      },
      "gen": 1,
-     "same": 0.38,
+     "same": 0.41,
      "days": 0,
      "score": null,
      "versus": {
@@ -2358,7 +2358,7 @@
       "skill": 1.0
      },
      "gen": 1,
-     "same": 0.23,
+     "same": 0.24,
      "days": 0,
      "score": null,
      "versus": {
@@ -2447,7 +2447,7 @@
       "inside": 1.0
      },
      "gen": 1,
-     "same": 0.19,
+     "same": 0.18,
      "days": 0,
      "score": null,
      "versus": {
