@@ -1,15 +1,15 @@
 {
- "at": "2026-12-27T19:20+09:00",
+ "at": "2026-12-27T19:27+09:00",
  "state": "늦음",
  "warn_min": 30,
  "alarm_min": 45,
- "waiting": 6,
+ "waiting": 2,
  "late": [
   {
    "job": "macro-event-odds",
    "why": "cron",
    "since": "2026-12-27T18:47+09:00",
-   "min": 32
+   "min": 39
   }
  ],
  "letter_at": "2026-12-27T19:10+09:00"
