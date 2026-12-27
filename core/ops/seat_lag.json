@@ -1,28 +1,9 @@
 {
- "at": "2026-12-27T10:06+09:00",
- "state": "고장",
+ "at": "2026-12-27T10:11+09:00",
+ "state": "정상",
  "warn_min": 30,
  "alarm_min": 45,
- "waiting": 10,
- "late": [
-  {
-   "job": "gem-model-trial",
-   "why": "cron",
-   "since": "2026-12-27T06:40+09:00",
-   "min": 206
-  },
-  {
-   "job": "gemchat-pull",
-   "why": "cron",
-   "since": "2026-12-27T06:42+09:00",
-   "min": 203
-  },
-  {
-   "job": "index-watch",
-   "why": "cron",
-   "since": "2026-12-27T06:45+09:00",
-   "min": 201
-  }
- ],
+ "waiting": 4,
+ "late": [],
  "letter_at": "2026-12-27T09:05+09:00"
 }
