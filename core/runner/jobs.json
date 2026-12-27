@@ -7617,6 +7617,7 @@
    "commit": {
     "paths": [
      "core/ops/doc_watch",
+     "core/agents/tasks/req",
      "core/ops/ask/ledger"
     ],
     "message": "지침·공지 점검 {kst_date}(서버 Claude API work) — O-hq-외부연산총동원 10번",
