@@ -877,3 +877,4 @@
 {"at": "2026-12-27T15:34:32+09:00", "id": "20261227-astra-night-check", "who": "gpt", "route": null, "model": "codex:gpt-6.3-astra", "sec": 395, "tokens": null, "kind": null, "title": "밤 해석판 기계 검사 도구 만들기", "where": "home-desktop-knu9eat"}
 {"at": "2026-12-27T16:07:07+09:00", "id": "m-grok-x-20261226-sub", "who": "gemini", "route": "cli", "model": "agy", "sec": 679, "tokens": 232506, "kind": null, "title": "밤사이 X 업계 반응 20261226 — 뮤즈 m-grok-x-20261226 (뮤즈 대신)", "where": "home-desktop-knu9eat"}
 {"at": "2026-12-27T16:37:22+09:00", "id": "20261227-seokonomy-reader-deep", "who": "gpt", "route": null, "model": "codex:gpt-6.3-astra", "sec": 143, "tokens": null, "kind": null, "title": "석코노미 제3호 처음 읽는 눈 reader-deep"}
+{"at": "2026-12-27T16:39:28+09:00", "id": "20261227-seokonomy-reader-nvda", "who": "gpt", "route": null, "model": "codex:gpt-6.3-astra", "sec": 92, "tokens": null, "kind": null, "title": "석코노미 제3호 처음 읽는 눈 reader-nvda"}
