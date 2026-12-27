@@ -887,3 +887,4 @@
 {"at": "2026-12-27T16:53:45+09:00", "id": "20261227-astra-석코노미-내용", "who": "gpt", "route": null, "model": "codex:gpt-6.3-astra", "sec": 250, "tokens": null, "kind": null, "title": "석코노미 제3호 내용 점검", "where": "home-desktop-knu9eat"}
 {"at": "2026-12-27T16:54:35+09:00", "id": "20261227-seokonomy-reader-mustpower", "who": "gemini", "route": "cli", "model": "agy:gemini-4-neon-high", "sec": 322, "tokens": 65231, "kind": null, "title": "석코노미 제3호 처음 읽는 눈 reader-mustpower"}
 {"at": "2026-12-27T17:03:52+09:00", "id": "20261227-astra-석코노미-로직", "who": "gpt", "route": null, "model": "codex:gpt-6.3-astra", "sec": 260, "tokens": null, "kind": null, "title": "석코노미 제3호 로직 점검", "where": "home-desktop-knu9eat"}
+{"at": "2026-12-27T17:03:58+09:00", "id": "20261227-neon-석코노미-내용", "who": "gemini", "route": "cli", "model": "agy:gemini-4-neon-high", "sec": 272, "tokens": 73603, "kind": null, "title": "석코노미 제3호 내용 점검", "where": "home-desktop-knu9eat"}
