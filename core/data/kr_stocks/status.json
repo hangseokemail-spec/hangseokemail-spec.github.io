@@ -1,15 +1,11 @@
 {
- "made": "2026-12-28T01:34+09:00",
+ "made": "2026-12-28T03:27+09:00",
  "mode": "fill",
  "ok": true,
- "list": "코스피 934 · 코스닥 1841",
+ "list": "오늘 이미 받음",
  "calls": 0,
- "token": {
-  "ok": true,
-  "cached": true,
-  "exp": "2026-12-28T20:14:29+09:00"
- },
- "minutes": 4.1,
+ "token": {},
+ "minutes": 3.2,
  "universe": {
   "live": 2775,
   "ready": 2775,
