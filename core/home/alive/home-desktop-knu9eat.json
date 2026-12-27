@@ -1,11 +1,14 @@
 {
  "device": "home-desktop-knu9eat",
- "at": "2026-12-27T16:04:41+09:00",
+ "at": "2026-12-27T16:10:47+09:00",
  "kind": "집 PC",
  "rank": 1,
  "public_only": false,
  "slots": 8,
- "busy": [],
+ "busy": [
+  "now",
+  "wealth-council-gemini"
+ ],
  "paused": false,
  "secrets": [
   "CLOUDFLARE_ACCOUNT_ID",
