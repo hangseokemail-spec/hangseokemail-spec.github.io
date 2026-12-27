@@ -879,3 +879,4 @@
 {"at": "2026-12-27T16:37:22+09:00", "id": "20261227-seokonomy-reader-deep", "who": "gpt", "route": null, "model": "codex:gpt-6.3-astra", "sec": 143, "tokens": null, "kind": null, "title": "석코노미 제3호 처음 읽는 눈 reader-deep"}
 {"at": "2026-12-27T16:39:28+09:00", "id": "20261227-seokonomy-reader-nvda", "who": "gpt", "route": null, "model": "codex:gpt-6.3-astra", "sec": 92, "tokens": null, "kind": null, "title": "석코노미 제3호 처음 읽는 눈 reader-nvda"}
 {"at": "2026-12-27T16:40:22+09:00", "id": "20261227-seokonomy-reader-case", "who": "gemini", "route": "cli", "model": "agy:gemini-4-neon-high", "sec": 323, "tokens": 71704, "kind": null, "title": "석코노미 제3호 처음 읽는 눈 reader-case"}
+{"at": "2026-12-27T16:41:02+09:00", "id": "20261227-seokonomy-reader-reports", "who": "gpt", "route": null, "model": "codex:gpt-6.3-astra", "sec": 80, "tokens": null, "kind": null, "title": "석코노미 제3호 처음 읽는 눈 reader-reports"}
