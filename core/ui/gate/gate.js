@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 /* 화면 문: 글자가 겹치거나 잘리거나 갈라진 화면을 내보내기 전에 막는 공용 검사.
    node core/ui/gate/gate.js <앱,…|all> [--quick] [--engine chromium|webkit] [--size 이름,…] [--page 글자] [--dir 폴더] [--out 폴더] [--good 나가 있는 화면 폴더] [--live] [--jobs 4] [--only tabs]
+   바뀐 탭부터(12/27 석스님): --diff는 나가 있는 화면(--good)과 그림을 견주어 바뀐 탭을 <out>/diff.json에 적는다. --tabs front,desk는 그 탭만, --rest front,desk는 나머지만 본다
    목록에 없는 화면: gate.js any --url /wealth/ --only tabs, 비공개 시안은 --dir <폴더>를 더한다
    끝 코드 0 통과, 1 막음, 2 검사를 못 함(글꼴이나 자료를 못 받음). 쓰는 법은 README.md */
 const fs = require('fs'), path = require('path'), os = require('os');
@@ -11,7 +12,8 @@ const DIR = opt('dir') ? path.resolve(opt('dir')) : null, ROOT = DIR || HUB, ENG
 const ONE = opt('page'), QUICK = opt('quick'), SCAN = fs.readFileSync(path.join(__dirname, 'scan.js'), 'utf8'), HOST = 'https://seoks.app';
 const TY = { html: 'text/html; charset=utf-8', js: 'text/javascript; charset=utf-8', mjs: 'text/javascript', css: 'text/css; charset=utf-8', json: 'application/json', svg: 'image/svg+xml', png: 'image/png', jpg: 'image/jpeg', webp: 'image/webp', woff2: 'font/woff2', webmanifest: 'application/json' };
 const FC = path.join(os.tmpdir(), 'screen-gate-fonts'); fs.mkdirSync(FC, { recursive: true });
-const GOOD = opt('good') ? path.resolve(opt('good')) : null; // 지금 나가 있는 화면 코드. 같은 자료로 견주어 전부터 있던 것은 막지 않는다
+const GOOD0 = opt('good') ? path.resolve(opt('good')) : null, PREV = GOOD0 && path.join(GOOD0, '../../prev', path.basename(GOOD0)); // 바뀐 탭만 통과해 먼저 나간 판이 있으면 그 앞의 다 통과한 판과 견준다(저와 견주면 무엇이든 '전부터 있던 것'이 된다)
+const GOOD = PREV && fs.existsSync(PREV + '.json') ? PREV : GOOD0; // 지금 나가 있는 화면 코드. 같은 자료로 견주어 전부터 있던 것은 막지 않는다
 const J = p => JSON.parse(fs.readFileSync(path.join(ROOT, p), 'utf8'));
 /* GATE_LIVE=1: GATE_SITES에 없는 다른 저장소 자료는 누구나 보는 실제 주소에서 한 번 받아 쓴다. 비공개 저장소의 열쇠가 필요 없고, 이미 공개된 것만 그림에 남는다 */
 const LIVE = new Map(), live = p => { if (!LIVE.has(p)) LIVE.set(p, (async () => { for (let i = 0; i < 4; i++) { try { const r = await fetch(HOST + encodeURI(p), { headers: { 'user-agent': 'Mozilla/5.0 (seoks screen-gate)' }, signal: AbortSignal.timeout(20000) }); if (r.ok) return Buffer.from(await r.arrayBuffer()); if (r.status === 404) return null; } catch { } await sleep(800 * 2 ** i); } throw Object.assign(new Error('실제 주소의 자료를 못 받음 ' + p), { infra: 1 }); })()); return LIVE.get(p); };
@@ -116,16 +118,30 @@ async function visit(br, app, url, sn, live, old, re) { // old: 지금 나가 �
   await cx.close().catch(() => { });
 }
 
+/* 바뀐 탭 가리기: 같은 자료, 같은 시각으로 나가 있는 화면과 새 화면을 그려 그림이 한 점이라도 다르면 바뀐 탭이다. 다르게 나오면 한 번 더 그려 본다.
+   파일 이름으로 가리지 않는 까닭은 함께 쓰는 css나 부품이 어느 탭을 바꿨는지 이름만으로는 알 수 없어서다. 누른 뒤에만 보이는 창이 바뀐 것은 여기서 안 잡히고 나머지를 잴 때 잡힌다 */
+const tabOf = u => (u.split('#')[1] || '').split('/')[0];
+async function diff(br, app) {
+  if (!GOOD) throw new Error('--good이 없음'); const at = new Date(), L = [], C = new Set(), pages = ALL[app].pages(J).filter(u => !ONE || u.includes(ONE)); for (const u of pages) for (const s of Object.keys(SZ).filter(k => SZ[k].quick)) L.push([u, s]);
+  const draw = async (u, sn, old) => { const z = SZ[sn], st = { miss, font: new Set(), old }, cx = await br.newContext({ viewport: { width: z.w, height: z.h }, isMobile: !!z.phone, hasTouch: !!(z.phone || z.touch), deviceScaleFactor: 1, locale: 'ko-KR', timezoneId: 'Asia/Seoul', serviceWorkers: 'block', ignoreHTTPSErrors: true });
+    try { await cx.addInitScript(INIT); await cx.route('**/*', rt => serve(rt, st)); const pg = await cx.newPage(); await pg.clock.setFixedTime(at); for (let i = 0; i < 3; i++) { st.font.clear(); await pg.goto(HOST + u, { waitUntil: 'load', timeout: 45000 }); await sleep(300); await calm(pg, 6000); await sleep(400); await calm(pg, 2000); if (!st.font.size) break; } if (st.font.size) throw new Error('글꼴을 못 받음 ' + [...st.font][0]); return require('crypto').createHash('sha1').update(await pg.screenshot({ fullPage: true })).digest('hex'); } finally { await cx.close().catch(() => { }); } };
+  await Promise.all(Array.from({ length: JOBS }, async () => { let j; while (j = L.shift()) { const [u, s] = j, t = tabOf(u); if (C.has(t)) continue; const a = [await draw(u, s, true)], b = [await draw(u, s, false)]; if (a[0] !== b[0]) { a.push(await draw(u, s, true)); b.push(await draw(u, s, false)); } if (!a.some(x => b.includes(x))) C.add(t); } }));
+  const tabs = [...new Set(pages.map(tabOf))]; return { changed: tabs.filter(t => C.has(t)), all: tabs, share: pages.filter(u => C.has(tabOf(u))).length / pages.length };
+}
+
 (async () => {
   fs.mkdirSync(OUT, { recursive: true }); for (const f of fs.readdirSync(OUT)) if (/\.(jpg|json|md|html)$/.test(f)) fs.unlinkSync(path.join(OUT, f));
   const names = !A[0] || A[0] === 'all' ? Object.keys(ALL).filter(k => !ALL[k].private) : A[0].split(','), sizes = opt('size') ? opt('size').split(',') : Object.keys(SZ).filter(k => !SZ[k].tabs && (!QUICK || SZ[k].quick)), t0 = Date.now(), jobs = [];
   for (const a of names) { if (!ALL[a]) { console.error('모르는 앱', a); process.exit(2); } for (const u of ALL[a].pages(J)) { if (ONE && !u.includes(ONE)) continue; for (const s of sizes) { jobs.push([a, u, s, !!opt('live')]); if (!QUICK && !opt('live') && !DIR && SZ[s].live) jobs.push([a, u, s, true]); } } }
     if (!opt('live') && (!ONE || opt('only') === 'tabs')) for (const a of names) for (const s of opt('size') ? sizes : [...sizes, ...(QUICK ? [] : Object.keys(SZ).filter(k => SZ[k].tabs))]) jobs.push([a, '탭 ' + (ONE || ALL[a].pages(J)[0]), s, false]);
   if (opt('only') === 'tabs') jobs.splice(0, jobs.length, ...jobs.filter(j => j[1].startsWith('탭 ')));
+  if (opt('tabs')) { const T = new Set(opt('tabs').split(',')); jobs.splice(0, jobs.length, ...jobs.filter(j => !j[1].startsWith('탭 ') && T.has(tabOf(j[1])))); }
+  if (opt('rest')) { const T = new Set(opt('rest').split(',')); jobs.splice(0, jobs.length, ...jobs.filter(j => j[1].startsWith('탭 ') || !T.has(tabOf(j[1])))); }
   if (opt('part')) { const [i, m] = opt('part').split('/').map(Number); jobs.splice(0, jobs.length, ...jobs.filter((_, k) => k % m === i - 1)); }
   if (!jobs.length) { console.error('볼 화면이 없다'); process.exit(2); } const total = jobs.length, jobs0 = [...jobs];
   // 12/25 GATE_CHANNEL=chrome: 집 PC에 깔린 크롬으로(테스트용 크롬 받기가 막힐 때)
   const br = await (ENG === 'webkit' ? webkit : chromium).launch(ENG === 'webkit' ? {} : { ...(process.env.GATE_CHANNEL ? { channel: process.env.GATE_CHANNEL } : {}), args: process.platform === 'win32' ? ['--disable-gpu'] : [] }); // 집 PC에서 다른 일(3D 그리기)과 그래픽 카드를 다투지 않게
+  if (opt('diff')) { const r = await diff(br, names[0]).catch(e => ({ error: e.message })); fs.writeFileSync(path.join(OUT, 'diff.json'), JSON.stringify(r)); console.log(r.error ? '바뀐 탭을 못 가림: ' + r.error : `바뀐 탭 ${r.changed.join(', ') || '없음'} / 모두 ${r.all.length} · ${Math.round((Date.now() - t0) / 1000)}초`); await br.close(); process.exit(r.error || now.infra ? 2 : 0); }
   const all = () => Promise.all(Array.from({ length: JOBS }, async () => { let j; while (j = jobs.shift()) await visit(br, ...j); })); await all();
   if (GOOD) { const k = new Set(now.filter(r => r.out.some(o => o.lv === '막음')).map(r => JSON.stringify([r.app, (r.tab ? '탭 ' : '') + r.url, r.size, r.live, true]))); jobs.push(...[...k].map(x => JSON.parse(x))); await all(); }
   // 새로 걸린 것은 그 화면을 한 번 더 연다. 다시 열어 안 나오면 그리는 중에 잡힌 것이라 막지 않고 알림으로 남긴다
