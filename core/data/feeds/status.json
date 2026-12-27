@@ -3450,7 +3450,7 @@
   "vast_rows_added": 7
  },
  "feed-macro": {
-  "at": "2026-12-26T18:16:37+09:00",
+  "at": "2026-12-27T18:16:17+09:00",
   "earnings_dates": 0,
   "eps_snapshots": 0,
   "error_sample": [
@@ -3459,8 +3459,8 @@
   "errors": 1,
   "fail_streak": 0,
   "fred_rows_added": 0,
-  "last_ok": "2026-12-26T18:16:37+09:00",
-  "macro_dates": 7,
+  "last_ok": "2026-12-27T18:16:17+09:00",
+  "macro_dates": 6,
   "nasdaq_failed_days": 10,
   "ok": true
  },
