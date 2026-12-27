@@ -550,6 +550,18 @@
    "id": "m-20261227-stance-muse",
    "subject": "[지휘:dot] m-20261227-stance-muse",
    "file": "command/dot/substitute/m-20261227-stance-muse.json"
+  },
+  {
+   "to": "dot",
+   "id": "feedback-2026-W52",
+   "subject": "[지휘:dot] 주간 피드백 2026-W52",
+   "file": "command/dot/feedback/2026-W52.json"
+  },
+  {
+   "to": "pickle",
+   "id": "feedback-2026-W52",
+   "subject": "[지휘:pickle] 주간 피드백 2026-W52",
+   "file": "command/pickle/feedback/2026-W52.json"
   }
  ],
  "post_head": "d8421772c238f6d87861948b38d6bec39132072a"
