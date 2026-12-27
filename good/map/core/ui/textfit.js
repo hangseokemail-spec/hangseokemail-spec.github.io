@@ -304,7 +304,7 @@
       const G = new Map();   // 같은 목록·같은 칸의 짧은 글은 정렬을 함께 정한다(하나만 왼쪽이면 들쭉날쭉해 보인다)
       for (let i = P.length - 1; i >= 0; i--) { const p = P[i]; if (p.kids || floated(p) || D.evenSkip && p.el.closest(D.evenSkip)) continue; const q = EvenFit.fit(p.el); P.splice(i, 1);
         if (q && q.L <= 6) { const g = p.el.closest('ol,ul,dl,.nf-side,[data-ef-group]') || p.el.parentElement; if (!G.has(g)) G.set(g, []); G.get(g).push([p, q.gp]); } else p.st.sig = sigOf(p.el); }
-      for (const L of G.values()) { if (L.some(x => x[1] > (x[0].W < x[0].fs * 22 ? .22 : x[0].W < x[0].fs * 26 ? .32 : .55))) for (const [p] of L) EvenFit.fit(p.el, true); for (const [p] of L) p.st.sig = sigOf(p.el); }
+      for (const L of G.values()) { if (L.some(x => x[1] > (x[0].W < x[0].fs * 26 ? .22 : .26))) for (const [p] of L) EvenFit.fit(p.el, true); for (const [p] of L) p.st.sig = sigOf(p.el); }
     }
     if (D.phone === 'left' && innerWidth <= 760) {   // 휴대폰: 자간과 낱말 사이는 그대로 두고 마지막 줄에 한 낱말만 남지 않게만 한다
       for (const p of P) { set(p.el, 'word-break', 'keep-all'); set(p.el, 'text-wrap', 'pretty'); if (!p.kids) p.el.style.overflowWrap = 'break-word'; p.st.sig = sigOf(p.el); }

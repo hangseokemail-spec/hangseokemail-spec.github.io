@@ -34,7 +34,7 @@
 /* 석스 콜 — 사세요와 파세요, 티커 단추만(12/27 석스님) */
 .nf-buy .hd{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:-3px 0 2px}.nf-buy .hd h2{margin:0;white-space:nowrap}.nf-buy .hd>a{display:inline-flex;align-items:center;min-height:44px;margin:-6px 0;font-size:14.5px;font-weight:700;color:var(--ink2);white-space:nowrap}
 .nf-buy .cg{padding:6px 0 8px;border-top:1px solid var(--hair)}.nf-buy .cg h3{margin:0 0 5px;font-size:16px;font-weight:800;line-height:1.35;white-space:nowrap;text-align:left!important}.nf-buy .cg small{font-size:14px;font-weight:600;color:var(--mute);margin-left:4px}
-.nf-buy .cg>div{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}.nf-buy .cg a{display:flex;align-items:center;justify-content:center;min-height:44px;box-sizing:border-box;padding:0 2px;border-radius:12px;font-size:15px;font-weight:800;text-decoration:none;white-space:nowrap;border:1.5px solid var(--ink)}
+.nf-buy .cg>div{display:grid;grid-template-columns:repeat(var(--c,5),minmax(0,1fr));gap:6px}.nf-buy .cg a{display:flex;align-items:center;justify-content:center;min-height:44px;box-sizing:border-box;padding:0 2px;border-radius:12px;font-size:15px;font-weight:800;text-decoration:none;white-space:nowrap;border:1.5px solid var(--ink)}
 .nf-buy .buy a{background:var(--ink);color:#fff}.nf-buy .sell a{background:#fff;color:var(--ink);border-color:var(--rule)}.nf-buy .cg a:active{transform:scale(.97)}.nf-buy .cg a:focus-visible,.nf-buy .hd>a:focus-visible{outline:3px solid var(--brass2);outline-offset:2px}.nf-buy .cg>p{margin:0;font-size:15px}
 @media (hover:hover){.nf-buy .sell a:hover{border-color:var(--ink)}.nf-buy .buy a:hover{opacity:.88}}
 .nf-buy>p{margin:0;font-size:15px}.nf-buy>.ft{margin:auto 0 0;padding-top:5px;font-size:14px;line-height:1.45;color:var(--mute);text-align:left!important}
@@ -119,7 +119,7 @@
 @media (min-width:1100px) and (max-width:1280px){.nf-ev em{display:none}}
 
 /* ---------- 넘치는 칸은 큰 창으로(fold.js) ---------- */
-.fold-b{display:none}
+.fold-b{display:none}.folded .und{visibility:hidden}
 #v-desk .dk-fll{grid-template-columns:minmax(0,1.12fr) minmax(0,1fr);column-gap:8px}#v-desk .dk-fll li{column-gap:3px}#v-desk .dk-fll .n{overflow:visible;text-overflow:clip;letter-spacing:-.07em}#v-desk .dk-fll b{letter-spacing:-.03em}   /* 이름을 말줄임표로 자르지 않는다('신용 스프레드') */
 @media (min-width:1100px){
   #v-desk .dk1-l .dk-reads,#v-desk .dk1-r{overflow:hidden;position:relative}
