@@ -446,7 +446,7 @@
   }
   function art(p, w, h, top = 0, st = '') { // top은 이름이 놓이는 높이
     const T = tileOf(p), it = itemOf(p);
-    if (T.paper && h - top > 170 && it.title) { const f = Math.min(Math.max(w * 0.105, 15), 34); return `<div class="sk pp" style="top:${px(top + 4)};font-size:${px(w * 0.118)}"><span>SEOKONOMY</span><strong style="font-size:${px(f)};-webkit-line-clamp:${Math.max(2, Math.floor((h - top - w * 0.25) / (f * 1.32)))}">${esc(it.title)}</strong></div>`; }
+    if (T.paper && h - top > 170 && it.title) { const long = Math.max(...it.title.split(/\s+/).map((v) => v.length)), f = Math.min(Math.max(w * 0.105, Math.min(15, Math.max(11.5, (w * 0.88 - 8) / (long * 0.92)))), 34); return `<div class="sk pp" style="top:${px(top + 4)};${w < 130 ? 'padding-inline:4px;' : ''}font-size:${px(w * 0.118)}"><span>SEOKONOMY</span><strong style="font-size:${px(f)};-webkit-line-clamp:${Math.max(2, Math.floor((h - top - w * 0.25) / (f * 1.32)))}">${esc(it.title)}</strong></div>`; }
     if (T.paper) return `<div class="sk" style="font-size:${px(Math.min(w / 8.8, h / 2.2))}">SEOKONOMY</div>`;
     if (DRAW[T.draw]) return drawn(p, w, h, top);
     const spine = w / h < 0.76 && T.spine, src = spine || (T.wide && w / (h - top) > 1.3 ? T.wide : it.tileImg || T.img);
