@@ -1,12 +1,11 @@
 {
  "device": "home-desktop-knu9eat",
- "at": "2026-12-27T16:10:47+09:00",
+ "at": "2026-12-27T16:16:49+09:00",
  "kind": "집 PC",
  "rank": 1,
  "public_only": false,
  "slots": 8,
  "busy": [
-  "now",
   "wealth-council-gemini"
  ],
  "paused": false,
