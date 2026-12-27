@@ -7,7 +7,7 @@ description: "석스님 AWS 서버(Lightsail 이름 Ubuntu-2gb, 옛 gugutop-aws,
 
 # 석스 AWS 서버 올리기·운영 지침
 
-> 판 2026-12-24 · 원본: 허브 `core/skills/seoks-aws-server/SKILL.md`. 계정에 저장된 사본을 읽고 있다면, 열 수 있을 때 원본(허브 또는 https://seoks.app/core/skills/seoks-aws-server/SKILL.md)의 판 날짜를 보고 더 새것이면 그 글을 따른다. 못 열면 이 글대로 한다.
+> 판 2026-12-24 · 원본: 허브 `core/skills/seoks-aws-server/SKILL.md`. 계정에 저장된 사본을 읽고 있다면, 열 수 있을 때 원본(허브 또는 https://raw.githubusercontent.com/hangseokemail-spec/hangseokemail-spec.github.io/main/core/skills/seoks-aws-server/SKILL.md)의 판 날짜를 보고 더 새것이면 그 글을 따른다. 못 열면 이 글대로 한다.
 
 이 계정의 어느 채팅방이든 이 지침만 보고 바로 서버 작업을 할 수 있게 정리한 문서예요. 답과 보고는 한글로, 석스님께는 "선생님"이라고 불러요.
 

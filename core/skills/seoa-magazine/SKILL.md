@@ -5,7 +5,7 @@ description: 서아잡지(Nova) 제작 스킬. 초등학교 4학년 서아가 �
 
 # 서아잡지(Nova) 제작
 
-> 판 2026-12-22 · 원본: 허브 `core/skills/seoa-magazine/SKILL.md`. 계정에 저장된 사본을 읽고 있다면, 열 수 있을 때 원본(허브 또는 https://seoks.app/core/skills/seoa-magazine/SKILL.md)의 판 날짜를 보고 더 새것이면 그 글을 따른다. 못 열면 이 글대로 한다.
+> 판 2026-12-22 · 원본: 허브 `core/skills/seoa-magazine/SKILL.md`. 계정에 저장된 사본을 읽고 있다면, 열 수 있을 때 원본(허브 또는 https://raw.githubusercontent.com/hangseokemail-spec/hangseokemail-spec.github.io/main/core/skills/seoa-magazine/SKILL.md)의 판 날짜를 보고 더 새것이면 그 글을 따른다. 못 열면 이 글대로 한다.
 
 모든 대화, 진행 설명, 작업 목록, 하위 에이전트 지시, 커밋 메시지, 보고는 한국어로만 써요.
 

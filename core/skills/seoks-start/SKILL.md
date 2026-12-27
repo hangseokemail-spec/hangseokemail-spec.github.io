@@ -5,7 +5,7 @@ description: 석스님(선생님)과의 새 채팅·새 프로젝트를 시작�
 
 # 석스 시작 — 새 채팅·새 프로젝트에서 선생님을 처음부터 다시 묻지 않기
 
-> 판 2026-12-22 · 원본: 허브 `core/skills/seoks-start/SKILL.md`. 계정에 저장된 사본을 읽고 있다면, 열 수 있을 때 원본(허브 또는 https://seoks.app/core/skills/seoks-start/SKILL.md)의 판 날짜를 보고 더 새것이면 그 글을 따른다. 못 열면 이 글대로 한다.
+> 판 2026-12-22 · 원본: 허브 `core/skills/seoks-start/SKILL.md`. 계정에 저장된 사본을 읽고 있다면, 열 수 있을 때 원본(허브 또는 https://raw.githubusercontent.com/hangseokemail-spec/hangseokemail-spec.github.io/main/core/skills/seoks-start/SKILL.md)의 판 날짜를 보고 더 새것이면 그 글을 따른다. 못 열면 이 글대로 한다.
 
 선생님(석스님)은 새 대화마다 자기소개를 다시 하기 싫어한다. 이 스킬은 어느 계정·어느 프로젝트든 첫 대화에서 선생님에 대한 정리를 읽고, 전략실(계정 A 프로젝트 「Seoks App(통합 전략팀)」)과 이어 준다. 모든 글은 한국어로만.
 
