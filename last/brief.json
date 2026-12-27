@@ -1,9 +1,9 @@
 {
- "at": "2026-12-27T08:21:32+09:00",
+ "at": "2026-12-27T09:35:57+09:00",
  "main": true,
- "commit": "cfe6cb46c470",
- "hash": "b28fffb84adc5684",
- "ok": true,
+ "commit": "cde9619bf980",
+ "hash": "d72248ee7e24c598",
+ "ok": false,
  "parts": 12,
  "ended": true,
  "where": "home",
@@ -33,7 +33,7 @@
      "px": 8.1,
      "box": [
       178,
-      493,
+      469,
       0,
       15
      ],
@@ -71,7 +71,7 @@
      "px": 4.6,
      "box": [
       178,
-      773,
+      749,
       0,
       6
      ],
@@ -93,30 +93,30 @@
    "n": 25,
    "known": true,
    "sizes": {
-    "아이패드-홈화면앱": 8,
     "아이폰-390-높음": 9,
+    "아이패드-홈화면앱": 8,
     "윈도우-2560": 8
    },
    "ex": [
     {
-     "size": "아이패드-홈화면앱",
+     "size": "아이폰-390-높음",
      "url": "/brief/#brief",
      "trail": "자세히 ›",
      "live": false,
      "t": "천천히 사",
      "t2": "천천히 사",
-     "px": 12.2,
+     "px": 8.6,
      "box": [
-      404,
-      487,
-      5,
-      12
+      222,
+      682,
+      3,
+      9
      ],
      "off": [
       0,
       0
      ],
-     "shot": "brief-chromium-아이패드-홈화면앱-0254.jpg",
+     "shot": "brief-chromium-아이폰-390-높음-0255.jpg",
      "frame": ""
     }
    ]
@@ -130,30 +130,30 @@
    "n": 25,
    "known": true,
    "sizes": {
-    "아이패드-홈화면앱": 8,
     "아이폰-390-높음": 9,
+    "아이패드-홈화면앱": 8,
     "윈도우-2560": 8
    },
    "ex": [
     {
-     "size": "아이패드-홈화면앱",
+     "size": "아이폰-390-높음",
      "url": "/brief/#brief",
      "trail": "자세히 ›",
      "live": false,
      "t": "기다려",
      "t2": "",
-     "px": 5.7,
+     "px": 3.9,
      "box": [
-      359,
-      487,
-      12,
+      191,
+      682,
+      9,
       2
      ],
      "off": [
       0,
       0
      ],
-     "shot": "brief-chromium-아이패드-홈화면앱-0254.jpg",
+     "shot": "brief-chromium-아이폰-390-높음-0255.jpg",
      "frame": ""
     }
    ]
@@ -189,7 +189,7 @@
       0,
       0
      ],
-     "shot": "brief-chromium-아이패드-사파리-0159.jpg",
+     "shot": "brief-chromium-아이패드-사파리-0167.jpg",
      "frame": ""
     }
    ]
@@ -225,7 +225,7 @@
       0,
       0
      ],
-     "shot": "brief-chromium-아이패드-사파리-0159.jpg",
+     "shot": "brief-chromium-아이패드-사파리-0167.jpg",
      "frame": ""
     }
    ]
@@ -261,7 +261,7 @@
       0,
       0
      ],
-     "shot": "brief-chromium-아이패드-사파리-0159.jpg",
+     "shot": "brief-chromium-아이패드-사파리-0167.jpg",
      "frame": ""
     }
    ]
@@ -297,7 +297,7 @@
       0,
       0
      ],
-     "shot": "brief-chromium-아이패드-사파리-0159.jpg",
+     "shot": "brief-chromium-아이패드-사파리-0167.jpg",
      "frame": ""
     }
    ]
@@ -333,7 +333,7 @@
       0,
       0
      ],
-     "shot": "brief-chromium-아이패드-사파리-0159.jpg",
+     "shot": "brief-chromium-아이패드-사파리-0167.jpg",
      "frame": ""
     }
    ]
@@ -369,7 +369,7 @@
       0,
       0
      ],
-     "shot": "brief-chromium-아이패드-사파리-0159.jpg",
+     "shot": "brief-chromium-아이패드-사파리-0167.jpg",
      "frame": ""
     }
    ]
@@ -405,7 +405,7 @@
       0,
       0
      ],
-     "shot": "brief-chromium-아이패드-사파리-0159.jpg",
+     "shot": "brief-chromium-아이패드-사파리-0167.jpg",
      "frame": ""
     }
    ]
@@ -441,7 +441,7 @@
       0,
       0
      ],
-     "shot": "brief-chromium-아이패드-사파리-0159.jpg",
+     "shot": "brief-chromium-아이패드-사파리-0167.jpg",
      "frame": ""
     }
    ]
@@ -477,7 +477,7 @@
       0,
       0
      ],
-     "shot": "brief-chromium-아이패드-사파리-0159.jpg",
+     "shot": "brief-chromium-아이패드-사파리-0167.jpg",
      "frame": ""
     }
    ]
@@ -513,7 +513,7 @@
       0,
       0
      ],
-     "shot": "brief-chromium-아이패드-사파리-0159.jpg",
+     "shot": "brief-chromium-아이패드-사파리-0167.jpg",
      "frame": ""
     }
    ]
@@ -549,7 +549,7 @@
       0,
       0
      ],
-     "shot": "brief-chromium-아이패드-사파리-0159.jpg",
+     "shot": "brief-chromium-아이패드-사파리-0167.jpg",
      "frame": ""
     }
    ]
@@ -586,7 +586,7 @@
       0,
       0
      ],
-     "shot": "brief-chromium-아이패드-홈화면앱-0104.jpg",
+     "shot": "brief-chromium-아이패드-홈화면앱-0106.jpg",
      "frame": ""
     }
    ]
@@ -623,7 +623,42 @@
       0,
       0
      ],
-     "shot": "brief-chromium-아이패드-홈화면앱-0104.jpg",
+     "shot": "brief-chromium-아이패드-홈화면앱-0106.jpg",
+     "frame": ""
+    }
+   ]
+  },
+  {
+   "engine": "chromium",
+   "lv": "알림",
+   "k": "짧은 글이 두 줄이 됨",
+   "a": "button>span.w",
+   "b": "",
+   "n": 8,
+   "known": false,
+   "sizes": {
+    "윈도우-작음": 8
+   },
+   "ex": [
+    {
+     "size": "윈도우-작음",
+     "url": "/brief/#front",
+     "trail": "",
+     "live": false,
+     "t": "12월 / 소비자물가",
+     "t2": "",
+     "px": 0,
+     "box": [
+      451,
+      509,
+      34,
+      45
+     ],
+     "off": [
+      0,
+      0
+     ],
+     "shot": "brief-chromium-윈도우-작음-0007.jpg",
      "frame": ""
     }
    ]
@@ -658,7 +693,7 @@
       0,
       0
      ],
-     "shot": "brief-chromium-아이패드-사파리-0159.jpg",
+     "shot": "brief-chromium-아이패드-사파리-0167.jpg",
      "frame": ""
     }
    ]
@@ -693,7 +728,7 @@
       0,
       0
      ],
-     "shot": "brief-chromium-아이패드-사파리-0159.jpg",
+     "shot": "brief-chromium-아이패드-사파리-0167.jpg",
      "frame": ""
     }
    ]
@@ -728,7 +763,7 @@
       0,
       0
      ],
-     "shot": "brief-chromium-아이패드-사파리-0159.jpg",
+     "shot": "brief-chromium-아이패드-사파리-0167.jpg",
      "frame": ""
     }
    ]
@@ -763,7 +798,7 @@
       0,
       0
      ],
-     "shot": "brief-chromium-아이패드-사파리-0159.jpg",
+     "shot": "brief-chromium-아이패드-사파리-0167.jpg",
      "frame": ""
     }
    ]
@@ -798,7 +833,7 @@
       0,
       0
      ],
-     "shot": "brief-chromium-아이패드-사파리-0159.jpg",
+     "shot": "brief-chromium-아이패드-사파리-0167.jpg",
      "frame": ""
     }
    ]
@@ -833,7 +868,7 @@
       0,
       0
      ],
-     "shot": "brief-chromium-아이패드-사파리-0159.jpg",
+     "shot": "brief-chromium-아이패드-사파리-0167.jpg",
      "frame": ""
     }
    ]
@@ -868,7 +903,7 @@
       0,
       0
      ],
-     "shot": "brief-chromium-윈도우-1920-0328.jpg",
+     "shot": "brief-chromium-윈도우-1920-0325.jpg",
      "frame": ""
     }
    ]
@@ -903,7 +938,7 @@
       0,
       0
      ],
-     "shot": "brief-chromium-윈도우-1920-0328.jpg",
+     "shot": "brief-chromium-윈도우-1920-0325.jpg",
      "frame": ""
     }
    ]
@@ -938,7 +973,7 @@
       0,
       0
      ],
-     "shot": "brief-chromium-윈도우-1920-0328.jpg",
+     "shot": "brief-chromium-윈도우-1920-0325.jpg",
      "frame": ""
     }
    ]
@@ -973,7 +1008,7 @@
       0,
       0
      ],
-     "shot": "brief-chromium-윈도우-1920-0328.jpg",
+     "shot": "brief-chromium-윈도우-1920-0325.jpg",
      "frame": ""
     }
    ]
@@ -1008,7 +1043,7 @@
       0,
       0
      ],
-     "shot": "brief-chromium-아이폰-클로드앱-0613.jpg",
+     "shot": "brief-chromium-아이폰-클로드앱-0599.jpg",
      "frame": ""
     }
    ]
@@ -1045,7 +1080,7 @@
       0,
       0
      ],
-     "shot": "brief-chromium-아이패드-사파리-0167.jpg",
+     "shot": "brief-chromium-아이패드-사파리-0174.jpg",
      "frame": ""
     }
    ]
@@ -1072,7 +1107,7 @@
      "px": 0,
      "box": [
       28,
-      1832,
+      1834,
       323,
       49
      ],
@@ -1080,7 +1115,7 @@
       0,
       0
      ],
-     "shot": "brief-chromium-아이폰-클로드앱-0710.jpg",
+     "shot": "brief-chromium-아이폰-클로드앱-0696.jpg",
      "frame": ""
     }
    ]
@@ -1115,7 +1150,7 @@
       0,
       0
      ],
-     "shot": "brief-chromium-아이패드-클로드앱-0568.jpg",
+     "shot": "brief-chromium-아이패드-클로드앱-0563.jpg",
      "frame": ""
     }
    ]
@@ -1139,7 +1174,7 @@
      "trail": "Desk",
      "live": false,
      "t": "두 회사 중국 공장의 장비 반입 허가가 끝난다.",
-     "t2": "21줄",
+     "t2": "23줄",
      "px": 73,
      "box": null,
      "shot": "brief-chromium-윈도우-1920-탭3.jpg",
@@ -1177,7 +1212,7 @@
       0,
       0
      ],
-     "shot": "brief-chromium-아이폰-320-0002.jpg",
+     "shot": "brief-chromium-아이폰-320-0001.jpg",
      "frame": ""
     }
    ]
@@ -1212,7 +1247,7 @@
       0,
       0
      ],
-     "shot": "brief-chromium-아이폰-390-높음-0255.jpg",
+     "shot": "brief-chromium-아이폰-390-높음-0246.jpg",
      "frame": ""
     }
    ]
@@ -1247,38 +1282,7 @@
       0,
       0
      ],
-     "shot": "brief-chromium-아이폰-클로드앱-0638.jpg",
-     "frame": ""
-    }
-   ]
-  },
-  {
-   "engine": "chromium",
-   "lv": "알림",
-   "k": "큰 빈칸",
-   "a": "탭 Front",
-   "b": "",
-   "n": 1,
-   "known": false,
-   "sizes": {
-    "아이패드-클로드앱-낮음": 1
-   },
-   "ex": [
-    {
-     "size": "아이패드-클로드앱-낮음",
-     "url": "/brief/#front",
-     "trail": "Front",
-     "live": false,
-     "t": "화면 한 장의 12%, 528×248px",
-     "t2": "",
-     "px": 12,
-     "box": [
-      830,
-      618,
-      528,
-      248
-     ],
-     "shot": "brief-chromium-아이패드-클로드앱-낮음-탭0.jpg",
+     "shot": "brief-chromium-아이폰-클로드앱-0625.jpg",
      "frame": ""
     }
    ]
@@ -1351,7 +1355,7 @@
       0,
       0
      ],
-     "shot": "brief-chromium-아이패드-홈화면앱-0161.jpg",
+     "shot": "brief-chromium-아이패드-홈화면앱-0165.jpg",
      "frame": ""
     }
    ]
@@ -1387,7 +1391,7 @@
       0,
       0
      ],
-     "shot": "brief-chromium-아이패드-홈화면앱-0161.jpg",
+     "shot": "brief-chromium-아이패드-홈화면앱-0165.jpg",
      "frame": ""
     }
    ]
@@ -1423,7 +1427,7 @@
       0,
       0
      ],
-     "shot": "brief-chromium-아이패드11-0252.jpg",
+     "shot": "brief-chromium-아이패드11-0256.jpg",
      "frame": ""
     }
    ]
@@ -1459,7 +1463,7 @@
       0,
       0
      ],
-     "shot": "brief-chromium-아이패드11-0252.jpg",
+     "shot": "brief-chromium-아이패드11-0256.jpg",
      "frame": ""
     }
    ]
@@ -1495,7 +1499,7 @@
       0,
       0
      ],
-     "shot": "brief-chromium-아이패드11-0252.jpg",
+     "shot": "brief-chromium-아이패드11-0256.jpg",
      "frame": ""
     }
    ]
@@ -1532,7 +1536,7 @@
       0,
       0
      ],
-     "shot": "brief-chromium-아이패드11-0100.jpg",
+     "shot": "brief-chromium-아이패드11-0105.jpg",
      "frame": ""
     }
    ]
@@ -1569,7 +1573,7 @@
       0,
       0
      ],
-     "shot": "brief-chromium-아이패드11-0100.jpg",
+     "shot": "brief-chromium-아이패드11-0105.jpg",
      "frame": ""
     }
    ]
@@ -1605,7 +1609,7 @@
       0,
       0
      ],
-     "shot": "brief-chromium-아이폰-320-0623.jpg",
+     "shot": "brief-chromium-아이폰-320-0616.jpg",
      "frame": ""
     }
    ]
@@ -1640,7 +1644,7 @@
       0,
       0
      ],
-     "shot": "brief-chromium-아이패드-홈화면앱-0161.jpg",
+     "shot": "brief-chromium-아이패드-홈화면앱-0165.jpg",
      "frame": ""
     }
    ]
@@ -1676,7 +1680,7 @@
       0,
       0
      ],
-     "shot": "brief-chromium-아이폰-320-0635.jpg",
+     "shot": "brief-chromium-아이폰-320-0625.jpg",
      "frame": ""
     }
    ]
@@ -1713,7 +1717,7 @@
       0,
       0
      ],
-     "shot": "brief-chromium-아이패드-홈화면앱-0167.jpg",
+     "shot": "brief-chromium-아이패드-홈화면앱-0171.jpg",
      "frame": ""
     }
    ]
@@ -1748,7 +1752,7 @@
       0,
       0
      ],
-     "shot": "brief-chromium-아이폰-클로드앱-0247.jpg",
+     "shot": "brief-chromium-아이폰-클로드앱-0245.jpg",
      "frame": ""
     }
    ]
@@ -1784,7 +1788,7 @@
       0,
       0
      ],
-     "shot": "brief-chromium-아이폰-375-낮음-0590.jpg",
+     "shot": "brief-chromium-아이폰-375-낮음-0579.jpg",
      "frame": ""
     }
    ]
@@ -1811,7 +1815,7 @@
      "px": 0,
      "box": [
       28,
-      2727,
+      2702,
       205,
       43
      ],
@@ -1819,7 +1823,7 @@
       0,
       0
      ],
-     "shot": "brief-chromium-아이폰-320-0724.jpg",
+     "shot": "brief-chromium-아이폰-320-0719.jpg",
      "frame": ""
     }
    ]
@@ -1854,7 +1858,7 @@
       0,
       0
      ],
-     "shot": "brief-chromium-아이폰-클로드앱-0251.jpg",
+     "shot": "brief-chromium-아이폰-클로드앱-0248.jpg",
      "frame": ""
     }
    ]
@@ -1889,7 +1893,7 @@
       0,
       0
      ],
-     "shot": "brief-chromium-아이폰-클로드앱-0255.jpg",
+     "shot": "brief-chromium-아이폰-클로드앱-0252.jpg",
      "frame": ""
     }
    ]
@@ -1924,38 +1928,7 @@
       0,
       0
      ],
-     "shot": "brief-chromium-아이폰-클로드앱-0148.jpg",
-     "frame": ""
-    }
-   ]
-  },
-  {
-   "engine": "chromium",
-   "lv": "알림",
-   "k": "큰 빈칸",
-   "a": "탭 Front",
-   "b": "",
-   "n": 1,
-   "known": false,
-   "sizes": {
-    "아이패드-사파리": 1
-   },
-   "ex": [
-    {
-     "size": "아이패드-사파리",
-     "url": "/brief/#front",
-     "trail": "Front",
-     "live": false,
-     "t": "화면 한 장의 14%, 520×288px",
-     "t2": "",
-     "px": 14,
-     "box": [
-      830,
-      602,
-      520,
-      288
-     ],
-     "shot": "brief-chromium-아이패드-사파리-탭0.jpg",
+     "shot": "brief-chromium-아이폰-클로드앱-0147.jpg",
      "frame": ""
     }
    ]
@@ -2080,7 +2053,7 @@
       0,
       0
      ],
-     "shot": "brief-chromium-아이패드-클로드앱-0259.jpg",
+     "shot": "brief-chromium-아이패드-클로드앱-0254.jpg",
      "frame": ""
     }
    ]
@@ -2117,7 +2090,7 @@
       0,
       0
      ],
-     "shot": "brief-chromium-아이패드-클로드앱-0259.jpg",
+     "shot": "brief-chromium-아이패드-클로드앱-0254.jpg",
      "frame": ""
     }
    ]
@@ -2132,8 +2105,8 @@
    "known": false,
    "sizes": {
     "아이폰-390": 5,
-    "아이패드-사파리": 8,
-    "윈도우-1690": 6
+    "윈도우-1690": 6,
+    "아이패드-사파리": 8
    },
    "ex": [
     {
@@ -2154,7 +2127,7 @@
       0,
       0
      ],
-     "shot": "brief-chromium-아이폰-390-0000.jpg",
+     "shot": "brief-chromium-아이폰-390-0001.jpg",
      "frame": ""
     }
    ]
@@ -2165,11 +2138,11 @@
    "k": "띄어쓰기가 붙어 보임",
    "a": "li>span.n",
    "b": "",
-   "n": 18,
+   "n": 19,
    "known": true,
    "sizes": {
     "아이패드11": 9,
-    "윈도우-낮음": 9
+    "윈도우-낮음": 10
    },
    "ex": [
     {
@@ -2190,7 +2163,7 @@
       0,
       0
      ],
-     "shot": "brief-chromium-아이패드11-0321.jpg",
+     "shot": "brief-chromium-아이패드11-0320.jpg",
      "frame": ""
     }
    ]
@@ -2201,34 +2174,34 @@
    "k": "글자끼리 겹침",
    "a": "text>textpath",
    "b": "text>textpath",
-   "n": 17,
+   "n": 16,
    "known": true,
    "sizes": {
-    "아이폰-320": 4,
     "아이패드-클로드앱": 4,
-    "아이폰-430": 5,
+    "아이폰-320": 4,
+    "아이폰-430": 4,
     "윈도우-작음": 4
    },
    "ex": [
     {
-     "size": "아이폰-320",
+     "size": "아이패드-클로드앱",
      "url": "/brief/#brief",
      "trail": "",
      "live": false,
-     "t": "천천히 사",
-     "t2": "천천히 사",
-     "px": 11.3,
+     "t": "조심해",
+     "t2": "조심해",
+     "px": 5.4,
      "box": [
-      189,
-      509,
-      4,
-      11
+      183,
+      261,
+      3,
+      5
      ],
      "off": [
       0,
       0
      ],
-     "shot": "brief-chromium-아이폰-320-0094.jpg",
+     "shot": "brief-chromium-아이패드-클로드앱-0096.jpg",
      "frame": ""
     }
    ]
@@ -2239,34 +2212,34 @@
    "k": "그림 속 선과 겹침",
    "a": "text>textpath",
    "b": "svg.w1-gsvg>path",
-   "n": 17,
+   "n": 16,
    "known": true,
    "sizes": {
-    "아이폰-320": 4,
     "아이패드-클로드앱": 4,
-    "아이폰-430": 5,
+    "아이폰-320": 4,
+    "아이폰-430": 4,
     "윈도우-작음": 4
    },
    "ex": [
     {
-     "size": "아이폰-320",
+     "size": "아이패드-클로드앱",
      "url": "/brief/#brief",
      "trail": "",
      "live": false,
      "t": "기다려",
      "t2": "",
-     "px": 5,
+     "px": 2.3,
      "box": [
-      155,
-      509,
-      9,
+      204,
+      258,
+      4,
       2
      ],
      "off": [
       0,
       0
      ],
-     "shot": "brief-chromium-아이폰-320-0094.jpg",
+     "shot": "brief-chromium-아이패드-클로드앱-0096.jpg",
      "frame": ""
     }
    ]
@@ -2302,7 +2275,7 @@
       0,
       0
      ],
-     "shot": "brief-chromium-아이패드-클로드앱-0259.jpg",
+     "shot": "brief-chromium-아이패드-클로드앱-0254.jpg",
      "frame": ""
     }
    ]
@@ -2337,7 +2310,7 @@
       0,
       0
      ],
-     "shot": "brief-chromium-아이폰-320-0269.jpg",
+     "shot": "brief-chromium-아이폰-320-0268.jpg",
      "frame": ""
     }
    ]
@@ -2372,7 +2345,7 @@
       0,
       0
      ],
-     "shot": "brief-chromium-아이폰-320-0269.jpg",
+     "shot": "brief-chromium-아이폰-320-0268.jpg",
      "frame": ""
     }
    ]
@@ -2407,7 +2380,7 @@
       0,
       0
      ],
-     "shot": "brief-chromium-아이폰-320-0269.jpg",
+     "shot": "brief-chromium-아이폰-320-0268.jpg",
      "frame": ""
     }
    ]
@@ -2442,7 +2415,7 @@
       0,
       0
      ],
-     "shot": "brief-chromium-아이패드11-0321.jpg",
+     "shot": "brief-chromium-아이패드11-0320.jpg",
      "frame": ""
     }
    ]
@@ -2477,7 +2450,7 @@
       0,
       0
      ],
-     "shot": "brief-chromium-아이폰-320-0269.jpg",
+     "shot": "brief-chromium-아이폰-320-0268.jpg",
      "frame": ""
     }
    ]
@@ -2512,7 +2485,7 @@
       0,
       0
      ],
-     "shot": "brief-chromium-아이폰-320-0269.jpg",
+     "shot": "brief-chromium-아이폰-320-0268.jpg",
      "frame": ""
     }
    ]
@@ -2547,7 +2520,7 @@
       0,
       0
      ],
-     "shot": "brief-chromium-아이폰-375-낮음-0644.jpg",
+     "shot": "brief-chromium-아이폰-375-낮음-0645.jpg",
      "frame": ""
     }
    ]
@@ -2582,7 +2555,7 @@
       0,
       0
      ],
-     "shot": "brief-chromium-아이폰-320-0101.jpg",
+     "shot": "brief-chromium-아이폰-320-0104.jpg",
      "frame": ""
     }
    ]
@@ -2617,7 +2590,7 @@
       0,
       0
      ],
-     "shot": "brief-chromium-아이폰-320-0269.jpg",
+     "shot": "brief-chromium-아이폰-320-0268.jpg",
      "frame": ""
     }
    ]
@@ -2654,7 +2627,7 @@
       0,
       0
      ],
-     "shot": "brief-chromium-아이패드11-0325.jpg",
+     "shot": "brief-chromium-아이패드11-0324.jpg",
      "frame": ""
     }
    ]
@@ -2690,7 +2663,7 @@
       0,
       0
      ],
-     "shot": "brief-chromium-아이폰-320-0213.jpg",
+     "shot": "brief-chromium-아이폰-320-0215.jpg",
      "frame": ""
     }
    ]
@@ -2725,7 +2698,7 @@
       0,
       0
      ],
-     "shot": "brief-chromium-아이폰-320-0269.jpg",
+     "shot": "brief-chromium-아이폰-320-0268.jpg",
      "frame": ""
     }
    ]
@@ -2760,7 +2733,7 @@
       0,
       0
      ],
-     "shot": "brief-chromium-아이폰-320-0269.jpg",
+     "shot": "brief-chromium-아이폰-320-0268.jpg",
      "frame": ""
     }
    ]
@@ -2795,7 +2768,7 @@
       0,
       0
      ],
-     "shot": "brief-chromium-아이폰-375-낮음-0671.jpg",
+     "shot": "brief-chromium-아이폰-375-낮음-0675.jpg",
      "frame": ""
     }
    ]
@@ -2822,7 +2795,7 @@
      "px": 0,
      "box": [
       28,
-      1244,
+      1246,
       307,
       44
      ],
@@ -2830,7 +2803,7 @@
       0,
       0
      ],
-     "shot": "brief-chromium-아이폰-375-낮음-0740.jpg",
+     "shot": "brief-chromium-아이폰-375-낮음-0745.jpg",
      "frame": ""
     }
    ]
@@ -2865,7 +2838,7 @@
       0,
       0
      ],
-     "shot": "brief-chromium-아이폰-320-0101.jpg",
+     "shot": "brief-chromium-아이폰-320-0104.jpg",
      "frame": ""
     }
    ]
@@ -2900,7 +2873,7 @@
       0,
       0
      ],
-     "shot": "brief-chromium-아이폰-320-0221.jpg",
+     "shot": "brief-chromium-아이폰-320-0224.jpg",
      "frame": ""
     }
    ]
@@ -2935,7 +2908,7 @@
       0,
       0
      ],
-     "shot": "brief-chromium-아이폰-390-0629.jpg",
+     "shot": "brief-chromium-아이폰-390-0632.jpg",
      "frame": ""
     }
    ]
@@ -2970,7 +2943,7 @@
       0,
       0
      ],
-     "shot": "brief-chromium-아이폰-320-0140.jpg",
+     "shot": "brief-chromium-아이폰-320-0145.jpg",
      "frame": ""
     }
    ]
@@ -3034,52 +3007,15 @@
   },
   {
    "engine": "chromium",
-   "lv": "알림",
-   "k": "그림 속 선과 겹침",
-   "a": "svg>text",
-   "b": "svg>line",
-   "n": 21,
-   "known": true,
-   "sizes": {
-    "윈도우-1920": 5,
-    "아이패드-클로드앱-낮음": 8,
-    "윈도우-1555": 8
-   },
-   "ex": [
-    {
-     "size": "윈도우-1920",
-     "url": "/brief/#front",
-     "trail": "",
-     "live": false,
-     "t": "12월 15일 6,893",
-     "t2": "",
-     "px": 5.4,
-     "box": [
-      608,
-      459,
-      104,
-      1
-     ],
-     "off": [
-      0,
-      0
-     ],
-     "shot": "brief-chromium-윈도우-1920-0001.jpg",
-     "frame": ""
-    }
-   ]
-  },
-  {
-   "engine": "chromium",
    "lv": "막음",
    "k": "띄어쓰기가 붙어 보임",
    "a": "li>span.n",
    "b": "",
-   "n": 19,
+   "n": 20,
    "known": true,
    "sizes": {
     "아이패드-클로드앱": 10,
-    "윈도우-작음": 9
+    "윈도우-작음": 10
    },
    "ex": [
     {
@@ -3100,7 +3036,7 @@
       0,
       0
      ],
-     "shot": "brief-chromium-아이패드-클로드앱-0150.jpg",
+     "shot": "brief-chromium-아이패드-클로드앱-0149.jpg",
      "frame": ""
     }
    ]
@@ -3114,22 +3050,22 @@
    "n": 18,
    "known": false,
    "sizes": {
-    "윈도우-1920": 5,
     "아이폰-390": 5,
+    "윈도우-1920": 5,
     "아이패드-사파리": 8
    },
    "ex": [
     {
-     "size": "윈도우-1920",
+     "size": "아이폰-390",
      "url": "/brief/#front",
      "trail": "",
-     "live": false,
+     "live": true,
      "t": "1",
      "t2": "",
      "px": 4.6,
      "box": [
-      871,
-      466,
+      218,
+      749,
       0,
       6
      ],
@@ -3137,7 +3073,7 @@
       0,
       0
      ],
-     "shot": "brief-chromium-윈도우-1920-0001.jpg",
+     "shot": "brief-chromium-아이폰-390-0001.jpg",
      "frame": ""
     }
    ]
@@ -3173,7 +3109,7 @@
       0,
       0
      ],
-     "shot": "brief-chromium-아이패드-클로드앱-낮음-0247.jpg",
+     "shot": "brief-chromium-아이패드-클로드앱-낮음-0248.jpg",
      "frame": ""
     }
    ]
@@ -3209,7 +3145,43 @@
       0,
       0
      ],
-     "shot": "brief-chromium-아이패드-클로드앱-낮음-0247.jpg",
+     "shot": "brief-chromium-아이패드-클로드앱-낮음-0248.jpg",
+     "frame": ""
+    }
+   ]
+  },
+  {
+   "engine": "chromium",
+   "lv": "알림",
+   "k": "그림 속 선과 겹침",
+   "a": "svg>text",
+   "b": "svg>line",
+   "n": 16,
+   "known": true,
+   "sizes": {
+    "아이패드-클로드앱-낮음": 8,
+    "윈도우-1555": 8
+   },
+   "ex": [
+    {
+     "size": "아이패드-클로드앱-낮음",
+     "url": "/brief/#brief",
+     "trail": "자세히 ›",
+     "live": false,
+     "t": "8주 전",
+     "t2": "",
+     "px": 16.4,
+     "box": [
+      1085,
+      610,
+      0,
+      11
+     ],
+     "off": [
+      0,
+      0
+     ],
+     "shot": "brief-chromium-아이패드-클로드앱-낮음-0248.jpg",
      "frame": ""
     }
    ]
@@ -3220,12 +3192,12 @@
    "k": "글자끼리 겹침",
    "a": "text>textpath",
    "b": "text>textpath",
-   "n": 12,
+   "n": 13,
    "known": true,
    "sizes": {
     "아이패드-클로드앱-낮음": 4,
     "아이폰-375-낮음": 4,
-    "윈도우-1555": 4
+    "윈도우-1555": 5
    },
    "ex": [
     {
@@ -3246,7 +3218,7 @@
       0,
       0
      ],
-     "shot": "brief-chromium-아이패드-클로드앱-낮음-0090.jpg",
+     "shot": "brief-chromium-아이패드-클로드앱-낮음-0093.jpg",
      "frame": ""
     }
    ]
@@ -3257,12 +3229,12 @@
    "k": "그림 속 선과 겹침",
    "a": "text>textpath",
    "b": "svg.w1-gsvg>path",
-   "n": 12,
+   "n": 13,
    "known": true,
    "sizes": {
     "아이패드-클로드앱-낮음": 4,
     "아이폰-375-낮음": 4,
-    "윈도우-1555": 4
+    "윈도우-1555": 5
    },
    "ex": [
     {
@@ -3283,7 +3255,7 @@
       0,
       0
      ],
-     "shot": "brief-chromium-아이패드-클로드앱-낮음-0090.jpg",
+     "shot": "brief-chromium-아이패드-클로드앱-낮음-0093.jpg",
      "frame": ""
     }
    ]
@@ -3318,7 +3290,7 @@
       0,
       0
      ],
-     "shot": "brief-chromium-아이패드-클로드앱-0150.jpg",
+     "shot": "brief-chromium-아이패드-클로드앱-0149.jpg",
      "frame": ""
     }
    ]
@@ -3353,7 +3325,7 @@
       0,
       0
      ],
-     "shot": "brief-chromium-아이패드-클로드앱-0150.jpg",
+     "shot": "brief-chromium-아이패드-클로드앱-0149.jpg",
      "frame": ""
     }
    ]
@@ -3388,7 +3360,7 @@
       0,
       0
      ],
-     "shot": "brief-chromium-아이패드-클로드앱-0150.jpg",
+     "shot": "brief-chromium-아이패드-클로드앱-0149.jpg",
      "frame": ""
     }
    ]
@@ -3423,7 +3395,7 @@
       0,
       0
      ],
-     "shot": "brief-chromium-아이패드-클로드앱-0150.jpg",
+     "shot": "brief-chromium-아이패드-클로드앱-0149.jpg",
      "frame": ""
     }
    ]
@@ -3458,7 +3430,7 @@
       0,
       0
      ],
-     "shot": "brief-chromium-아이패드-클로드앱-0150.jpg",
+     "shot": "brief-chromium-아이패드-클로드앱-0149.jpg",
      "frame": ""
     }
    ]
@@ -3493,7 +3465,7 @@
       0,
       0
      ],
-     "shot": "brief-chromium-아이패드-클로드앱-0150.jpg",
+     "shot": "brief-chromium-아이패드-클로드앱-0149.jpg",
      "frame": ""
     }
    ]
@@ -3528,7 +3500,7 @@
       0,
       0
      ],
-     "shot": "brief-chromium-아이패드-클로드앱-0150.jpg",
+     "shot": "brief-chromium-아이패드-클로드앱-0149.jpg",
      "frame": ""
     }
    ]
@@ -3563,7 +3535,7 @@
       0,
       0
      ],
-     "shot": "brief-chromium-아이패드-클로드앱-0150.jpg",
+     "shot": "brief-chromium-아이패드-클로드앱-0149.jpg",
      "frame": ""
     }
    ]
@@ -3598,7 +3570,7 @@
       0,
       0
      ],
-     "shot": "brief-chromium-아이패드-클로드앱-0150.jpg",
+     "shot": "brief-chromium-아이패드-클로드앱-0149.jpg",
      "frame": ""
     }
    ]
@@ -3633,7 +3605,7 @@
       0,
       0
      ],
-     "shot": "brief-chromium-아이패드-클로드앱-0150.jpg",
+     "shot": "brief-chromium-아이패드-클로드앱-0149.jpg",
      "frame": ""
     }
    ]
@@ -3668,7 +3640,7 @@
       0,
       0
      ],
-     "shot": "brief-chromium-아이패드-클로드앱-0150.jpg",
+     "shot": "brief-chromium-아이패드-클로드앱-0149.jpg",
      "frame": ""
     }
    ]
@@ -3703,7 +3675,7 @@
       0,
       0
      ],
-     "shot": "brief-chromium-아이패드-클로드앱-0150.jpg",
+     "shot": "brief-chromium-아이패드-클로드앱-0149.jpg",
      "frame": ""
     }
    ]
@@ -3738,7 +3710,7 @@
       0,
       0
      ],
-     "shot": "brief-chromium-아이패드-클로드앱-0150.jpg",
+     "shot": "brief-chromium-아이패드-클로드앱-0149.jpg",
      "frame": ""
     }
    ]
@@ -3773,7 +3745,7 @@
       0,
       0
      ],
-     "shot": "brief-chromium-아이패드-클로드앱-0150.jpg",
+     "shot": "brief-chromium-아이패드-클로드앱-0149.jpg",
      "frame": ""
     }
    ]
@@ -3808,7 +3780,7 @@
       0,
       0
      ],
-     "shot": "brief-chromium-아이패드-클로드앱-0150.jpg",
+     "shot": "brief-chromium-아이패드-클로드앱-0149.jpg",
      "frame": ""
     }
    ]
@@ -3843,7 +3815,7 @@
       0,
       0
      ],
-     "shot": "brief-chromium-아이패드-클로드앱-0150.jpg",
+     "shot": "brief-chromium-아이패드-클로드앱-0149.jpg",
      "frame": ""
     }
    ]
@@ -3878,7 +3850,7 @@
       0,
       0
      ],
-     "shot": "brief-chromium-아이패드-클로드앱-0150.jpg",
+     "shot": "brief-chromium-아이패드-클로드앱-0149.jpg",
      "frame": ""
     }
    ]
@@ -3913,7 +3885,7 @@
       0,
       0
      ],
-     "shot": "brief-chromium-아이패드-클로드앱-0150.jpg",
+     "shot": "brief-chromium-아이패드-클로드앱-0149.jpg",
      "frame": ""
     }
    ]
@@ -3948,7 +3920,7 @@
       0,
       0
      ],
-     "shot": "brief-chromium-아이패드-클로드앱-0150.jpg",
+     "shot": "brief-chromium-아이패드-클로드앱-0149.jpg",
      "frame": ""
     }
    ]
@@ -3983,7 +3955,7 @@
       0,
       0
      ],
-     "shot": "brief-chromium-아이패드-클로드앱-0150.jpg",
+     "shot": "brief-chromium-아이패드-클로드앱-0149.jpg",
      "frame": ""
     }
    ]
@@ -4021,7 +3993,7 @@
       0,
       0
      ],
-     "shot": "brief-chromium-아이패드-클로드앱-0159.jpg",
+     "shot": "brief-chromium-아이패드-클로드앱-0155.jpg",
      "frame": ""
     }
    ]
@@ -4056,7 +4028,7 @@
       0,
       0
      ],
-     "shot": "brief-chromium-아이폰-390-0633.jpg",
+     "shot": "brief-chromium-아이폰-390-0627.jpg",
      "frame": ""
     }
    ]
@@ -4091,7 +4063,7 @@
       0,
       0
      ],
-     "shot": "brief-chromium-아이폰-390-0643.jpg",
+     "shot": "brief-chromium-아이폰-390-0639.jpg",
      "frame": ""
     }
    ]
@@ -4126,7 +4098,42 @@
       0,
       0
      ],
-     "shot": "brief-chromium-아이폰-375-낮음-0214.jpg",
+     "shot": "brief-chromium-아이폰-375-낮음-0219.jpg",
+     "frame": ""
+    }
+   ]
+  },
+  {
+   "engine": "chromium",
+   "lv": "알림",
+   "k": "문단 속 낱말이 줄에서 갈라짐",
+   "a": "div.bx>p.nt",
+   "b": "",
+   "n": 2,
+   "known": false,
+   "sizes": {
+    "아이폰-320": 2
+   },
+   "ex": [
+    {
+     "size": "아이폰-320",
+     "url": "/brief/#desk",
+     "trail": "전체",
+     "live": false,
+     "t": "기준일 2026- / 12-24",
+     "t2": "",
+     "px": 0,
+     "box": [
+      28,
+      625,
+      253,
+      36
+     ],
+     "off": [
+      0,
+      0
+     ],
+     "shot": "brief-chromium-아이폰-320-0394.jpg",
      "frame": ""
     }
    ]
@@ -4161,7 +4168,7 @@
       0,
       0
      ],
-     "shot": "brief-chromium-아이폰-390-0612.jpg",
+     "shot": "brief-chromium-아이폰-390-0606.jpg",
      "frame": ""
     }
    ]
@@ -4175,57 +4182,25 @@
    "n": 2,
    "known": false,
    "sizes": {
-    "아이패드11": 1,
-    "윈도우-작음": 1
+    "윈도우-작음": 1,
+    "아이패드11": 1
    },
    "ex": [
     {
-     "size": "아이패드11",
+     "size": "윈도우-작음",
      "url": "/brief/#front",
      "trail": "Front",
      "live": false,
-     "t": "730px, 다른 탭은 808px",
+     "t": "604px, 다른 탭은 808px",
      "t2": "",
-     "px": 78,
+     "px": 204,
      "box": [
       0,
-      730,
-      1180,
-      78
+      604,
+      1366,
+      204
      ],
-     "shot": "brief-chromium-아이패드11-탭0.jpg",
-     "frame": ""
-    }
-   ]
-  },
-  {
-   "engine": "chromium",
-   "lv": "알림",
-   "k": "큰 빈칸",
-   "a": "탭 Front",
-   "b": "",
-   "n": 2,
-   "known": false,
-   "sizes": {
-    "아이패드11": 1,
-    "윈도우-작음": 1
-   },
-   "ex": [
-    {
-     "size": "아이패드11",
-     "url": "/brief/#front",
-     "trail": "Front",
-     "live": false,
-     "t": "화면 한 장의 15%, 536×216px",
-     "t2": "",
-     "px": 15,
-     "box": [
-      622,
-      514,
-      536,
-      216
-     ],
-     "shot": "brief-chromium-아이패드11-탭0.jpg",
+     "shot": "brief-chromium-윈도우-작음-탭0.jpg",
      "frame": ""
     }
    ]
@@ -4260,7 +4235,7 @@
       0,
       0
      ],
-     "shot": "brief-chromium-아이폰-375-낮음-0100.jpg",
+     "shot": "brief-chromium-아이폰-375-낮음-0108.jpg",
      "frame": ""
     }
    ]
@@ -4327,7 +4302,7 @@
       0,
       0
      ],
-     "shot": "brief-chromium-아이패드-클로드앱-낮음-0150.jpg",
+     "shot": "brief-chromium-아이패드-클로드앱-낮음-0147.jpg",
      "frame": ""
     }
    ]
@@ -4341,13 +4316,13 @@
    "n": 16,
    "known": false,
    "sizes": {
-    "윈도우-2560": 5,
     "아이폰-390-높음": 5,
+    "윈도우-2560": 5,
     "아이패드-홈화면앱": 6
    },
    "ex": [
     {
-     "size": "윈도우-2560",
+     "size": "아이폰-390-높음",
      "url": "/brief/#front",
      "trail": "",
      "live": false,
@@ -4355,8 +4330,8 @@
      "t2": "",
      "px": 4.6,
      "box": [
-      1242,
-      811,
+      218,
+      749,
       0,
       6
      ],
@@ -4364,7 +4339,7 @@
       0,
       0
      ],
-     "shot": "brief-chromium-윈도우-2560-0001.jpg",
+     "shot": "brief-chromium-아이폰-390-높음-0000.jpg",
      "frame": ""
     }
    ]
@@ -4400,7 +4375,7 @@
       0,
       0
      ],
-     "shot": "brief-chromium-아이패드-사파리-0247.jpg",
+     "shot": "brief-chromium-아이패드-사파리-0253.jpg",
      "frame": ""
     }
    ]
@@ -4436,7 +4411,7 @@
       0,
       0
      ],
-     "shot": "brief-chromium-아이패드-사파리-0247.jpg",
+     "shot": "brief-chromium-아이패드-사파리-0253.jpg",
      "frame": ""
     }
    ]
@@ -4472,7 +4447,7 @@
       0,
       0
      ],
-     "shot": "brief-chromium-아이패드-사파리-0247.jpg",
+     "shot": "brief-chromium-아이패드-사파리-0253.jpg",
      "frame": ""
     }
    ]
@@ -4483,12 +4458,12 @@
    "k": "글자끼리 겹침",
    "a": "text>textpath",
    "b": "text>textpath",
-   "n": 12,
+   "n": 13,
    "known": true,
    "sizes": {
     "아이패드-사파리": 4,
     "아이폰-390": 4,
-    "윈도우-1690": 4
+    "윈도우-1690": 5
    },
    "ex": [
     {
@@ -4509,7 +4484,7 @@
       0,
       0
      ],
-     "shot": "brief-chromium-아이패드-사파리-0088.jpg",
+     "shot": "brief-chromium-아이패드-사파리-0090.jpg",
      "frame": ""
     }
    ]
@@ -4520,12 +4495,12 @@
    "k": "그림 속 선과 겹침",
    "a": "text>textpath",
    "b": "svg.w1-gsvg>path",
-   "n": 12,
+   "n": 13,
    "known": true,
    "sizes": {
     "아이패드-사파리": 4,
     "아이폰-390": 4,
-    "윈도우-1690": 4
+    "윈도우-1690": 5
    },
    "ex": [
     {
@@ -4546,7 +4521,7 @@
       0,
       0
      ],
-     "shot": "brief-chromium-아이패드-사파리-0088.jpg",
+     "shot": "brief-chromium-아이패드-사파리-0090.jpg",
      "frame": ""
     }
    ]
@@ -4581,7 +4556,7 @@
       0,
       0
      ],
-     "shot": "brief-chromium-아이폰-390-0586.jpg",
+     "shot": "brief-chromium-아이폰-390-0591.jpg",
      "frame": ""
     }
    ]
@@ -4616,7 +4591,7 @@
       0,
       0
      ],
-     "shot": "brief-chromium-아이폰-390-0595.jpg",
+     "shot": "brief-chromium-아이폰-390-0603.jpg",
      "frame": ""
     }
    ]
@@ -4653,7 +4628,7 @@
       0,
       0
      ],
-     "shot": "brief-chromium-아이패드-클로드앱-낮음-0157.jpg",
+     "shot": "brief-chromium-아이패드-클로드앱-낮음-0152.jpg",
      "frame": ""
     }
    ]
@@ -4688,7 +4663,7 @@
       0,
       0
      ],
-     "shot": "brief-chromium-아이폰-390-높음-0557.jpg",
+     "shot": "brief-chromium-아이폰-390-높음-0560.jpg",
      "frame": ""
     }
    ]
@@ -4723,38 +4698,7 @@
       0,
       0
      ],
-     "shot": "brief-chromium-아이폰-390-0213.jpg",
-     "frame": ""
-    }
-   ]
-  },
-  {
-   "engine": "chromium",
-   "lv": "알림",
-   "k": "큰 빈칸",
-   "a": "탭 Front",
-   "b": "",
-   "n": 1,
-   "known": false,
-   "sizes": {
-    "세로-아이패드13": 1
-   },
-   "ex": [
-    {
-     "size": "세로-아이패드13",
-     "url": "/brief/#front",
-     "trail": "Front",
-     "live": false,
-     "t": "화면 한 장의 10%, 976×120px",
-     "t2": "",
-     "px": 10,
-     "box": [
-      28,
-      1178,
-      976,
-      120
-     ],
-     "shot": "brief-chromium-세로-아이패드13-탭0.jpg",
+     "shot": "brief-chromium-아이폰-390-0215.jpg",
      "frame": ""
     }
    ]
@@ -4822,7 +4766,7 @@
       0,
       0
      ],
-     "shot": "brief-chromium-아이폰-클로드앱-0001.jpg",
+     "shot": "brief-chromium-아이폰-클로드앱-0000.jpg",
      "frame": ""
     }
    ]
@@ -4833,11 +4777,11 @@
    "k": "띄어쓰기가 붙어 보임",
    "a": "li>span.n",
    "b": "",
-   "n": 19,
+   "n": 20,
    "known": true,
    "sizes": {
     "아이패드-사파리": 10,
-    "윈도우-1690": 9
+    "윈도우-1690": 10
    },
    "ex": [
     {
@@ -4858,7 +4802,7 @@
       0,
       0
      ],
-     "shot": "brief-chromium-아이패드-사파리-0152.jpg",
+     "shot": "brief-chromium-아이패드-사파리-0147.jpg",
      "frame": ""
     }
    ]
@@ -4894,7 +4838,7 @@
       0,
       0
      ],
-     "shot": "brief-chromium-아이패드-사파리-0237.jpg",
+     "shot": "brief-chromium-아이패드-사파리-0250.jpg",
      "frame": ""
     }
    ]
@@ -4930,7 +4874,7 @@
       0,
       0
      ],
-     "shot": "brief-chromium-아이패드-사파리-0237.jpg",
+     "shot": "brief-chromium-아이패드-사파리-0250.jpg",
      "frame": ""
     }
    ]
@@ -4966,7 +4910,7 @@
       0,
       0
      ],
-     "shot": "brief-chromium-아이패드-사파리-0237.jpg",
+     "shot": "brief-chromium-아이패드-사파리-0250.jpg",
      "frame": ""
     }
    ]
@@ -5003,7 +4947,7 @@
       0,
       0
      ],
-     "shot": "brief-chromium-아이패드-사파리-0092.jpg",
+     "shot": "brief-chromium-아이패드-사파리-0097.jpg",
      "frame": ""
     }
    ]
@@ -5040,7 +4984,7 @@
       0,
       0
      ],
-     "shot": "brief-chromium-아이패드-사파리-0092.jpg",
+     "shot": "brief-chromium-아이패드-사파리-0097.jpg",
      "frame": ""
     }
    ]
@@ -5067,7 +5011,7 @@
      "px": 0,
      "box": [
       391,
-      635,
+      632,
       27,
       36
      ],
@@ -5075,7 +5019,7 @@
       0,
       0
      ],
-     "shot": "brief-chromium-아이패드11-0004.jpg",
+     "shot": "brief-chromium-아이패드11-0007.jpg",
      "frame": ""
     }
    ]
@@ -5110,7 +5054,7 @@
       0,
       0
      ],
-     "shot": "brief-chromium-아이패드-사파리-0152.jpg",
+     "shot": "brief-chromium-아이패드-사파리-0147.jpg",
      "frame": ""
     }
    ]
@@ -5145,7 +5089,7 @@
       0,
       0
      ],
-     "shot": "brief-chromium-아이패드-사파리-0152.jpg",
+     "shot": "brief-chromium-아이패드-사파리-0147.jpg",
      "frame": ""
     }
    ]
@@ -5180,7 +5124,7 @@
       0,
       0
      ],
-     "shot": "brief-chromium-아이패드-사파리-0152.jpg",
+     "shot": "brief-chromium-아이패드-사파리-0147.jpg",
      "frame": ""
     }
    ]
@@ -5215,7 +5159,7 @@
       0,
       0
      ],
-     "shot": "brief-chromium-아이패드-사파리-0152.jpg",
+     "shot": "brief-chromium-아이패드-사파리-0147.jpg",
      "frame": ""
     }
    ]
@@ -5250,7 +5194,7 @@
       0,
       0
      ],
-     "shot": "brief-chromium-아이패드-사파리-0152.jpg",
+     "shot": "brief-chromium-아이패드-사파리-0147.jpg",
      "frame": ""
     }
    ]
@@ -5285,7 +5229,7 @@
       0,
       0
      ],
-     "shot": "brief-chromium-아이패드-사파리-0152.jpg",
+     "shot": "brief-chromium-아이패드-사파리-0147.jpg",
      "frame": ""
     }
    ]
@@ -5320,7 +5264,7 @@
       0,
       0
      ],
-     "shot": "brief-chromium-아이패드-사파리-0152.jpg",
+     "shot": "brief-chromium-아이패드-사파리-0147.jpg",
      "frame": ""
     }
    ]
@@ -5355,7 +5299,7 @@
       0,
       0
      ],
-     "shot": "brief-chromium-아이패드-사파리-0152.jpg",
+     "shot": "brief-chromium-아이패드-사파리-0147.jpg",
      "frame": ""
     }
    ]
@@ -5390,7 +5334,7 @@
       0,
       0
      ],
-     "shot": "brief-chromium-아이패드-사파리-0152.jpg",
+     "shot": "brief-chromium-아이패드-사파리-0147.jpg",
      "frame": ""
     }
    ]
@@ -5425,7 +5369,7 @@
       0,
       0
      ],
-     "shot": "brief-chromium-아이패드-사파리-0152.jpg",
+     "shot": "brief-chromium-아이패드-사파리-0147.jpg",
      "frame": ""
     }
    ]
@@ -5460,7 +5404,7 @@
       0,
       0
      ],
-     "shot": "brief-chromium-아이패드-사파리-0152.jpg",
+     "shot": "brief-chromium-아이패드-사파리-0147.jpg",
      "frame": ""
     }
    ]
@@ -5495,7 +5439,7 @@
       0,
       0
      ],
-     "shot": "brief-chromium-아이패드-사파리-0152.jpg",
+     "shot": "brief-chromium-아이패드-사파리-0147.jpg",
      "frame": ""
     }
    ]
@@ -5530,7 +5474,7 @@
       0,
       0
      ],
-     "shot": "brief-chromium-아이패드-사파리-0152.jpg",
+     "shot": "brief-chromium-아이패드-사파리-0147.jpg",
      "frame": ""
     }
    ]
@@ -5565,7 +5509,7 @@
       0,
       0
      ],
-     "shot": "brief-chromium-아이패드-사파리-0152.jpg",
+     "shot": "brief-chromium-아이패드-사파리-0147.jpg",
      "frame": ""
     }
    ]
@@ -5600,7 +5544,7 @@
       0,
       0
      ],
-     "shot": "brief-chromium-아이패드-사파리-0152.jpg",
+     "shot": "brief-chromium-아이패드-사파리-0147.jpg",
      "frame": ""
     }
    ]
@@ -5635,7 +5579,7 @@
       0,
       0
      ],
-     "shot": "brief-chromium-아이패드-사파리-0152.jpg",
+     "shot": "brief-chromium-아이패드-사파리-0147.jpg",
      "frame": ""
     }
    ]
@@ -5670,7 +5614,7 @@
       0,
       0
      ],
-     "shot": "brief-chromium-아이폰-390-높음-0610.jpg",
+     "shot": "brief-chromium-아이폰-390-높음-0613.jpg",
      "frame": ""
     }
    ]
@@ -5705,7 +5649,7 @@
       0,
       0
      ],
-     "shot": "brief-chromium-아이폰-390-높음-0616.jpg",
+     "shot": "brief-chromium-아이폰-390-높음-0619.jpg",
      "frame": ""
     }
    ]
@@ -5742,7 +5686,7 @@
       0,
       0
      ],
-     "shot": "brief-chromium-아이패드-사파리-0161.jpg",
+     "shot": "brief-chromium-아이패드-사파리-0156.jpg",
      "frame": ""
     }
    ]
@@ -5777,7 +5721,7 @@
       0,
       0
      ],
-     "shot": "brief-chromium-아이폰-클로드앱-0543.jpg",
+     "shot": "brief-chromium-아이폰-클로드앱-0539.jpg",
      "frame": ""
     }
    ]
@@ -5804,7 +5748,7 @@
      "px": 0,
      "box": [
       68,
-      11537,
+      11563,
       284,
       43
      ],
@@ -5812,7 +5756,7 @@
       0,
       0
      ],
-     "shot": "brief-chromium-아이폰-클로드앱-0608.jpg",
+     "shot": "brief-chromium-아이폰-클로드앱-0607.jpg",
      "frame": ""
     }
    ]
@@ -5847,7 +5791,7 @@
       0,
       0
      ],
-     "shot": "brief-chromium-아이폰-390-0216.jpg",
+     "shot": "brief-chromium-아이폰-390-0217.jpg",
      "frame": ""
     }
    ]
@@ -5855,30 +5799,34 @@
   {
    "engine": "chromium",
    "lv": "알림",
-   "k": "큰 빈칸",
-   "a": "탭 Front",
+   "k": "문단 속 낱말이 줄에서 갈라짐",
+   "a": "li>p",
    "b": "",
    "n": 1,
    "known": false,
    "sizes": {
-    "아이패드-클로드앱": 1
+    "아이폰-클로드앱": 1
    },
    "ex": [
     {
-     "size": "아이패드-클로드앱",
-     "url": "/brief/#front",
-     "trail": "Front",
+     "size": "아이폰-클로드앱",
+     "url": "/brief/#chart",
+     "trail": "i검증 현황",
      "live": false,
-     "t": "화면 한 장의 14%, 528×304px",
+     "t": "에요). 2026- / 12-14 이후 새",
      "t2": "",
-     "px": 14,
+     "px": 0,
      "box": [
-      830,
-      634,
-      528,
-      304
+      16,
+      3446,
+      347,
+      41
      ],
-     "shot": "brief-chromium-아이패드-클로드앱-탭0.jpg",
+     "off": [
+      0,
+      0
+     ],
+     "shot": "brief-chromium-아이폰-클로드앱-0587.jpg",
      "frame": ""
     }
    ]
@@ -5915,12 +5863,12 @@
    "k": "그림 속 선과 겹침",
    "a": "svg>text",
    "b": "svg>line",
-   "n": 29,
+   "n": 31,
    "known": false,
    "sizes": {
-    "아이폰-320": 5,
+    "아이폰-320": 6,
     "윈도우-작음": 8,
-    "아이패드-홈화면앱": 8,
+    "아이패드-홈화면앱": 9,
     "윈도우-2560": 8
    },
    "ex": [
@@ -5934,7 +5882,7 @@
      "px": 8.3,
      "box": [
       178,
-      493,
+      469,
       0,
       15
      ],
@@ -5942,7 +5890,7 @@
       0,
       0
      ],
-     "shot": "brief-webkit-아이폰-320-0001.jpg",
+     "shot": "brief-webkit-아이폰-320-0000.jpg",
      "frame": ""
     }
    ]
@@ -5953,17 +5901,17 @@
    "k": "그림 속 선과 겹침",
    "a": "g>text",
    "b": "svg>line",
-   "n": 26,
+   "n": 27,
    "known": false,
    "sizes": {
+    "아이폰-320": 6,
     "아이폰-430": 5,
-    "아이폰-320": 5,
     "아이패드-클로드앱": 8,
     "윈도우-작음": 8
    },
    "ex": [
     {
-     "size": "아이폰-430",
+     "size": "아이폰-320",
      "url": "/brief/#front",
      "trail": "",
      "live": false,
@@ -5971,8 +5919,8 @@
      "t2": "",
      "px": 3.4,
      "box": [
-      240,
-      694,
+      178,
+      749,
       0,
       6
      ],
@@ -5980,7 +5928,7 @@
       0,
       0
      ],
-     "shot": "brief-webkit-아이폰-430-0000.jpg",
+     "shot": "brief-webkit-아이폰-320-0000.jpg",
      "frame": ""
     }
    ]
@@ -5991,33 +5939,33 @@
    "k": "그림 속 선과 겹침",
    "a": "text.gz-lab>textpath",
    "b": "svg.gauge>path",
-   "n": 25,
+   "n": 26,
    "known": false,
    "sizes": {
+    "아이패드-홈화면앱": 9,
     "아이폰-390-높음": 9,
-    "아이패드-홈화면앱": 8,
     "윈도우-2560": 8
    },
    "ex": [
     {
-     "size": "아이폰-390-높음",
+     "size": "아이패드-홈화면앱",
      "url": "/brief/#brief",
      "trail": "자세히 ›",
      "live": false,
-     "t": "기다려",
+     "t": "무풍",
      "t2": "",
-     "px": 4.6,
+     "px": 6.1,
      "box": [
-      181,
-      682,
-      27,
+      352,
+      432,
+      25,
       2
      ],
      "off": [
       0,
       0
      ],
-     "shot": "brief-webkit-아이폰-390-높음-0259.jpg",
+     "shot": "brief-webkit-아이패드-홈화면앱-0216.jpg",
      "frame": ""
     }
    ]
@@ -6053,7 +6001,7 @@
       0,
       0
      ],
-     "shot": "brief-webkit-아이패드-사파리-0168.jpg",
+     "shot": "brief-webkit-아이패드-사파리-0171.jpg",
      "frame": ""
     }
    ]
@@ -6089,7 +6037,7 @@
       0,
       0
      ],
-     "shot": "brief-webkit-아이패드-사파리-0168.jpg",
+     "shot": "brief-webkit-아이패드-사파리-0171.jpg",
      "frame": ""
     }
    ]
@@ -6126,7 +6074,42 @@
       0,
       0
      ],
-     "shot": "brief-webkit-아이패드-홈화면앱-0111.jpg",
+     "shot": "brief-webkit-아이패드-홈화면앱-0118.jpg",
+     "frame": ""
+    }
+   ]
+  },
+  {
+   "engine": "webkit",
+   "lv": "알림",
+   "k": "짧은 글이 두 줄이 됨",
+   "a": "button>span.w",
+   "b": "",
+   "n": 8,
+   "known": false,
+   "sizes": {
+    "윈도우-작음": 8
+   },
+   "ex": [
+    {
+     "size": "윈도우-작음",
+     "url": "/brief/#front",
+     "trail": "",
+     "live": false,
+     "t": "12월 / 소비자물가",
+     "t2": "",
+     "px": 0,
+     "box": [
+      451,
+      509,
+      34,
+      45
+     ],
+     "off": [
+      0,
+      0
+     ],
+     "shot": "brief-webkit-윈도우-작음-0014.jpg",
      "frame": ""
     }
    ]
@@ -6161,7 +6144,7 @@
       0,
       0
      ],
-     "shot": "brief-webkit-아이패드-사파리-0168.jpg",
+     "shot": "brief-webkit-아이패드-사파리-0171.jpg",
      "frame": ""
     }
    ]
@@ -6196,7 +6179,7 @@
       0,
       0
      ],
-     "shot": "brief-webkit-아이패드-사파리-0168.jpg",
+     "shot": "brief-webkit-아이패드-사파리-0171.jpg",
      "frame": ""
     }
    ]
@@ -6231,7 +6214,7 @@
       0,
       0
      ],
-     "shot": "brief-webkit-아이패드-사파리-0168.jpg",
+     "shot": "brief-webkit-아이패드-사파리-0171.jpg",
      "frame": ""
     }
    ]
@@ -6266,7 +6249,7 @@
       0,
       0
      ],
-     "shot": "brief-webkit-아이패드-사파리-0168.jpg",
+     "shot": "brief-webkit-아이패드-사파리-0171.jpg",
      "frame": ""
     }
    ]
@@ -6301,7 +6284,7 @@
       0,
       0
      ],
-     "shot": "brief-webkit-아이패드-사파리-0168.jpg",
+     "shot": "brief-webkit-아이패드-사파리-0171.jpg",
      "frame": ""
     }
    ]
@@ -6336,7 +6319,7 @@
       0,
       0
      ],
-     "shot": "brief-webkit-아이패드-사파리-0168.jpg",
+     "shot": "brief-webkit-아이패드-사파리-0171.jpg",
      "frame": ""
     }
    ]
@@ -6371,7 +6354,7 @@
       0,
       0
      ],
-     "shot": "brief-webkit-아이패드-사파리-0168.jpg",
+     "shot": "brief-webkit-아이패드-사파리-0171.jpg",
      "frame": ""
     }
    ]
@@ -6406,7 +6389,7 @@
       0,
       0
      ],
-     "shot": "brief-webkit-아이패드-사파리-0168.jpg",
+     "shot": "brief-webkit-아이패드-사파리-0171.jpg",
      "frame": ""
     }
    ]
@@ -6441,7 +6424,7 @@
       0,
       0
      ],
-     "shot": "brief-webkit-아이패드-사파리-0168.jpg",
+     "shot": "brief-webkit-아이패드-사파리-0171.jpg",
      "frame": ""
     }
    ]
@@ -6476,7 +6459,42 @@
       0,
       0
      ],
-     "shot": "brief-webkit-아이패드-사파리-0168.jpg",
+     "shot": "brief-webkit-아이패드-사파리-0171.jpg",
+     "frame": ""
+    }
+   ]
+  },
+  {
+   "engine": "webkit",
+   "lv": "막음",
+   "k": "단추나 칸이 글자를 덮음",
+   "a": "li>span.w1-pill.nd",
+   "b": "div.dk1-r.folded>button.fold-b",
+   "n": 8,
+   "known": true,
+   "sizes": {
+    "아이패드-사파리": 8
+   },
+   "ex": [
+    {
+     "size": "아이패드-사파리",
+     "url": "/brief/#desk",
+     "trail": "",
+     "live": true,
+     "t": "중립",
+     "t2": "모두 보기",
+     "px": 11,
+     "box": [
+      1260,
+      829,
+      23,
+      11
+     ],
+     "off": [
+      0,
+      0
+     ],
+     "shot": "brief-webkit-아이패드-사파리-0171.jpg",
      "frame": ""
     }
    ]
@@ -6511,7 +6529,7 @@
       0,
       0
      ],
-     "shot": "brief-webkit-아이패드-사파리-0168.jpg",
+     "shot": "brief-webkit-아이패드-사파리-0171.jpg",
      "frame": ""
     }
    ]
@@ -6546,7 +6564,7 @@
       0,
       0
      ],
-     "shot": "brief-webkit-아이패드-사파리-0168.jpg",
+     "shot": "brief-webkit-아이패드-사파리-0171.jpg",
      "frame": ""
     }
    ]
@@ -6581,7 +6599,7 @@
       0,
       0
      ],
-     "shot": "brief-webkit-아이패드-사파리-0168.jpg",
+     "shot": "brief-webkit-아이패드-사파리-0171.jpg",
      "frame": ""
     }
    ]
@@ -6616,7 +6634,42 @@
       0,
       0
      ],
-     "shot": "brief-webkit-아이패드-사파리-0168.jpg",
+     "shot": "brief-webkit-아이패드-사파리-0171.jpg",
+     "frame": ""
+    }
+   ]
+  },
+  {
+   "engine": "webkit",
+   "lv": "막음",
+   "k": "단추나 칸이 글자를 덮음",
+   "a": "span.w1-pill.nd>tf-n",
+   "b": "div.dk1-r.folded>button.fold-b",
+   "n": 8,
+   "known": true,
+   "sizes": {
+    "아이패드-사파리": 8
+   },
+   "ex": [
+    {
+     "size": "아이패드-사파리",
+     "url": "/brief/#desk",
+     "trail": "",
+     "live": true,
+     "t": "3.3",
+     "t2": "모두 보기",
+     "px": 9,
+     "box": [
+      1242,
+      830,
+      18,
+      9
+     ],
+     "off": [
+      0,
+      0
+     ],
+     "shot": "brief-webkit-아이패드-사파리-0171.jpg",
      "frame": ""
     }
    ]
@@ -6651,7 +6704,7 @@
       0,
       0
      ],
-     "shot": "brief-webkit-윈도우-1920-0332.jpg",
+     "shot": "brief-webkit-윈도우-1920-0333.jpg",
      "frame": ""
     }
    ]
@@ -6686,7 +6739,7 @@
       0,
       0
      ],
-     "shot": "brief-webkit-윈도우-1920-0332.jpg",
+     "shot": "brief-webkit-윈도우-1920-0333.jpg",
      "frame": ""
     }
    ]
@@ -6721,7 +6774,7 @@
       0,
       0
      ],
-     "shot": "brief-webkit-윈도우-1920-0332.jpg",
+     "shot": "brief-webkit-윈도우-1920-0333.jpg",
      "frame": ""
     }
    ]
@@ -6756,7 +6809,7 @@
       0,
       0
      ],
-     "shot": "brief-webkit-윈도우-1920-0332.jpg",
+     "shot": "brief-webkit-윈도우-1920-0333.jpg",
      "frame": ""
     }
    ]
@@ -6791,7 +6844,7 @@
       0,
       0
      ],
-     "shot": "brief-webkit-윈도우-1920-0332.jpg",
+     "shot": "brief-webkit-윈도우-1920-0333.jpg",
      "frame": ""
     }
    ]
@@ -6826,7 +6879,7 @@
       0,
       0
      ],
-     "shot": "brief-webkit-윈도우-1920-0332.jpg",
+     "shot": "brief-webkit-윈도우-1920-0333.jpg",
      "frame": ""
     }
    ]
@@ -6861,7 +6914,7 @@
       0,
       0
      ],
-     "shot": "brief-webkit-윈도우-1920-0332.jpg",
+     "shot": "brief-webkit-윈도우-1920-0333.jpg",
      "frame": ""
     }
    ]
@@ -6896,7 +6949,7 @@
       0,
       0
      ],
-     "shot": "brief-webkit-아이폰-클로드앱-0612.jpg",
+     "shot": "brief-webkit-아이폰-클로드앱-0615.jpg",
      "frame": ""
     }
    ]
@@ -6933,7 +6986,7 @@
       0,
       0
      ],
-     "shot": "brief-webkit-아이패드-사파리-0177.jpg",
+     "shot": "brief-webkit-아이패드-사파리-0180.jpg",
      "frame": ""
     }
    ]
@@ -7004,77 +7057,7 @@
       0,
       0
      ],
-     "shot": "brief-webkit-아이폰-320-0585.jpg",
-     "frame": ""
-    }
-   ]
-  },
-  {
-   "engine": "webkit",
-   "lv": "막음",
-   "k": "단추나 칸이 글자를 덮음",
-   "a": "li>span.w1-pill.nd",
-   "b": "div.dk1-r.folded>button.fold-b",
-   "n": 2,
-   "known": true,
-   "sizes": {
-    "아이패드-사파리": 2
-   },
-   "ex": [
-    {
-     "size": "아이패드-사파리",
-     "url": "/brief/#desk",
-     "trail": "",
-     "live": true,
-     "t": "중립",
-     "t2": "모두 보기",
-     "px": 11,
-     "box": [
-      1260,
-      829,
-      23,
-      11
-     ],
-     "off": [
-      0,
-      0
-     ],
-     "shot": "brief-webkit-아이패드-사파리-0168.jpg",
-     "frame": ""
-    }
-   ]
-  },
-  {
-   "engine": "webkit",
-   "lv": "막음",
-   "k": "단추나 칸이 글자를 덮음",
-   "a": "span.w1-pill.nd>tf-n",
-   "b": "div.dk1-r.folded>button.fold-b",
-   "n": 2,
-   "known": true,
-   "sizes": {
-    "아이패드-사파리": 2
-   },
-   "ex": [
-    {
-     "size": "아이패드-사파리",
-     "url": "/brief/#desk",
-     "trail": "",
-     "live": true,
-     "t": "3.3",
-     "t2": "모두 보기",
-     "px": 9,
-     "box": [
-      1242,
-      830,
-      18,
-      9
-     ],
-     "off": [
-      0,
-      0
-     ],
-     "shot": "brief-webkit-아이패드-사파리-0168.jpg",
+     "shot": "brief-webkit-아이폰-320-0580.jpg",
      "frame": ""
     }
    ]
@@ -7109,7 +7092,7 @@
       0,
       0
      ],
-     "shot": "brief-webkit-아이폰-390-높음-0238.jpg",
+     "shot": "brief-webkit-아이폰-390-높음-0239.jpg",
      "frame": ""
     }
    ]
@@ -7132,11 +7115,46 @@
      "url": "/brief/#front",
      "trail": "Desk",
      "live": false,
-     "t": "두 회사 중국 공장의 장비 반입 허가가 끝난다.",
-     "t2": "11줄",
+     "t": "처음 반영된다.",
+     "t2": "14줄",
      "px": 73,
      "box": null,
      "shot": "brief-webkit-윈도우-1920-탭3.jpg",
+     "frame": ""
+    }
+   ]
+  },
+  {
+   "engine": "webkit",
+   "lv": "알림",
+   "k": "문단 속 낱말이 줄에서 갈라짐",
+   "a": "div.fk>p",
+   "b": "",
+   "n": 1,
+   "known": false,
+   "sizes": {
+    "아이폰-430": 1
+   },
+   "ex": [
+    {
+     "size": "아이폰-430",
+     "url": "/brief/#front",
+     "trail": "총평 전문 읽기",
+     "live": false,
+     "t": "ETF(SOXX) / 의 수익률이 S&P",
+     "t2": "",
+     "px": 0,
+     "box": [
+      18,
+      3218,
+      359,
+      51
+     ],
+     "off": [
+      0,
+      0
+     ],
+     "shot": "brief-webkit-아이폰-430-0003.jpg",
      "frame": ""
     }
    ]
@@ -7180,6 +7198,41 @@
    "engine": "webkit",
    "lv": "알림",
    "k": "문단 속 낱말이 줄에서 갈라짐",
+   "a": "aside.nf-side.full>p.ld",
+   "b": "",
+   "n": 1,
+   "known": false,
+   "sizes": {
+    "윈도우-작음": 1
+   },
+   "ex": [
+    {
+     "size": "윈도우-작음",
+     "url": "/brief/#front",
+     "trail": "51/28목32일 뒤연준 금리 결정올림 확률 90%",
+     "live": false,
+     "t": "2/21에는 86% / 였다.",
+     "t2": "",
+     "px": 0,
+     "box": [
+      754,
+      349,
+      572,
+      62
+     ],
+     "off": [
+      0,
+      0
+     ],
+     "shot": "brief-webkit-윈도우-작음-0041.jpg",
+     "frame": ""
+    }
+   ]
+  },
+  {
+   "engine": "webkit",
+   "lv": "알림",
+   "k": "문단 속 낱말이 줄에서 갈라짐",
    "a": "div.hx-orig>p",
    "b": "",
    "n": 1,
@@ -7206,7 +7259,7 @@
       0,
       0
      ],
-     "shot": "brief-webkit-윈도우-낮음-0105.jpg",
+     "shot": "brief-webkit-윈도우-낮음-0111.jpg",
      "frame": ""
     }
    ]
@@ -7241,7 +7294,7 @@
       0,
       0
      ],
-     "shot": "brief-webkit-아이폰-390-높음-0155.jpg",
+     "shot": "brief-webkit-아이폰-390-높음-0151.jpg",
      "frame": ""
     }
    ]
@@ -7276,7 +7329,7 @@
       0,
       0
      ],
-     "shot": "brief-webkit-아이폰-390-높음-0247.jpg",
+     "shot": "brief-webkit-아이폰-390-높음-0250.jpg",
      "frame": ""
     }
    ]
@@ -7311,7 +7364,7 @@
       0,
       0
      ],
-     "shot": "brief-webkit-아이폰-390-0395.jpg",
+     "shot": "brief-webkit-아이폰-390-0392.jpg",
      "frame": ""
     }
    ]
@@ -7338,7 +7391,7 @@
      "px": 0,
      "box": [
       16,
-      1733,
+      1792,
       281,
       39
      ],
@@ -7346,7 +7399,7 @@
       0,
       0
      ],
-     "shot": "brief-webkit-아이폰-320-0568.jpg",
+     "shot": "brief-webkit-아이폰-320-0562.jpg",
      "frame": ""
     }
    ]
@@ -7381,38 +7434,7 @@
       0,
       0
      ],
-     "shot": "brief-webkit-아이폰-클로드앱-0648.jpg",
-     "frame": ""
-    }
-   ]
-  },
-  {
-   "engine": "webkit",
-   "lv": "알림",
-   "k": "큰 빈칸",
-   "a": "탭 Front",
-   "b": "",
-   "n": 1,
-   "known": false,
-   "sizes": {
-    "아이패드-클로드앱-낮음": 1
-   },
-   "ex": [
-    {
-     "size": "아이패드-클로드앱-낮음",
-     "url": "/brief/#front",
-     "trail": "Front",
-     "live": false,
-     "t": "화면 한 장의 13%, 528×264px",
-     "t2": "",
-     "px": 13,
-     "box": [
-      830,
-      602,
-      528,
-      264
-     ],
-     "shot": "brief-webkit-아이패드-클로드앱-낮음-탭0.jpg",
+     "shot": "brief-webkit-아이폰-클로드앱-0651.jpg",
      "frame": ""
     }
    ]
@@ -7426,30 +7448,30 @@
    "n": 25,
    "known": false,
    "sizes": {
-    "아이패드11": 8,
     "아이폰-클로드앱": 9,
+    "아이패드11": 8,
     "윈도우-낮음": 8
    },
    "ex": [
     {
-     "size": "아이패드11",
+     "size": "아이폰-클로드앱",
      "url": "/brief/#brief",
      "trail": "자세히 ›",
      "live": false,
      "t": "기다려",
      "t2": "",
-     "px": 6.7,
+     "px": 4.6,
      "box": [
-      261,
-      487,
-      38,
+      181,
+      682,
+      27,
       2
      ],
      "off": [
       0,
       0
      ],
-     "shot": "brief-webkit-아이패드11-0257.jpg",
+     "shot": "brief-webkit-아이폰-클로드앱-0257.jpg",
      "frame": ""
     }
    ]
@@ -7460,12 +7482,12 @@
    "k": "그림 속 선과 겹침",
    "a": "g>text",
    "b": "svg>line",
-   "n": 20,
+   "n": 19,
    "known": false,
    "sizes": {
     "아이폰-375-낮음": 5,
-    "아이패드-클로드앱-낮음": 9,
-    "윈도우-1555": 6
+    "윈도우-1555": 6,
+    "아이패드-클로드앱-낮음": 8
    },
    "ex": [
     {
@@ -7522,7 +7544,7 @@
       0,
       0
      ],
-     "shot": "brief-webkit-아이패드-홈화면앱-0175.jpg",
+     "shot": "brief-webkit-아이패드-홈화면앱-0174.jpg",
      "frame": ""
     }
    ]
@@ -7533,33 +7555,32 @@
    "k": "그림 속 선과 겹침",
    "a": "svg>text",
    "b": "svg>line",
-   "n": 17,
+   "n": 16,
    "known": false,
    "sizes": {
-    "아이패드-클로드앱-낮음": 1,
     "아이패드11": 8,
     "윈도우-낮음": 8
    },
    "ex": [
     {
-     "size": "아이패드-클로드앱-낮음",
-     "url": "/brief/#front",
-     "trail": "",
+     "size": "아이패드11",
+     "url": "/brief/#brief",
+     "trail": "자세히 ›",
      "live": false,
-     "t": "12월 15일 6,893",
+     "t": "8주 전",
      "t2": "",
-     "px": 5.5,
+     "px": 16,
      "box": [
-      368,
-      457,
-      104,
-      1
+      975,
+      568,
+      0,
+      12
      ],
      "off": [
       0,
       0
      ],
-     "shot": "brief-webkit-아이패드-클로드앱-낮음-0003.jpg",
+     "shot": "brief-webkit-아이패드11-0262.jpg",
      "frame": ""
     }
    ]
@@ -7596,7 +7617,7 @@
       0,
       0
      ],
-     "shot": "brief-webkit-아이패드11-0113.jpg",
+     "shot": "brief-webkit-아이패드11-0117.jpg",
      "frame": ""
     }
    ]
@@ -7632,7 +7653,7 @@
       0,
       0
      ],
-     "shot": "brief-webkit-아이폰-320-0623.jpg",
+     "shot": "brief-webkit-아이폰-320-0624.jpg",
      "frame": ""
     }
    ]
@@ -7667,7 +7688,7 @@
       0,
       0
      ],
-     "shot": "brief-webkit-아이패드-홈화면앱-0175.jpg",
+     "shot": "brief-webkit-아이패드-홈화면앱-0174.jpg",
      "frame": ""
     }
    ]
@@ -7741,7 +7762,7 @@
       0,
       0
      ],
-     "shot": "brief-webkit-아이패드-홈화면앱-0180.jpg",
+     "shot": "brief-webkit-아이패드-홈화면앱-0182.jpg",
      "frame": ""
     }
    ]
@@ -7776,7 +7797,7 @@
       0,
       0
      ],
-     "shot": "brief-webkit-아이폰-클로드앱-0238.jpg",
+     "shot": "brief-webkit-아이폰-클로드앱-0227.jpg",
      "frame": ""
     }
    ]
@@ -7803,7 +7824,7 @@
      "px": 0,
      "box": [
       14,
-      2543,
+      2524,
       315,
       39
      ],
@@ -7811,7 +7832,7 @@
       0,
       0
      ],
-     "shot": "brief-webkit-아이폰-375-낮음-0515.jpg",
+     "shot": "brief-webkit-아이폰-375-낮음-0513.jpg",
      "frame": ""
     }
    ]
@@ -7846,7 +7867,7 @@
       0,
       0
      ],
-     "shot": "brief-webkit-아이폰-클로드앱-0243.jpg",
+     "shot": "brief-webkit-아이폰-클로드앱-0234.jpg",
      "frame": ""
     }
    ]
@@ -7881,42 +7902,7 @@
       0,
       0
      ],
-     "shot": "brief-webkit-아이폰-375-낮음-0596.jpg",
-     "frame": ""
-    }
-   ]
-  },
-  {
-   "engine": "webkit",
-   "lv": "알림",
-   "k": "칸에 다 못 담음",
-   "a": "div>a",
-   "b": "div.nf-low>section.nf-c.nf-buy",
-   "n": 1,
-   "known": false,
-   "sizes": {
-    "아이패드-클로드앱-낮음": 1
-   },
-   "ex": [
-    {
-     "size": "아이패드-클로드앱-낮음",
-     "url": "/brief/#front",
-     "trail": "",
-     "live": false,
-     "t": "DASH",
-     "t2": "",
-     "px": 80,
-     "box": [
-      1020,
-      872,
-      41,
-      12
-     ],
-     "off": [
-      0,
-      0
-     ],
-     "shot": "brief-webkit-아이패드-클로드앱-낮음-0003.jpg",
+     "shot": "brief-webkit-아이폰-375-낮음-0593.jpg",
      "frame": ""
     }
    ]
@@ -7951,7 +7937,7 @@
       0,
       0
      ],
-     "shot": "brief-webkit-아이폰-클로드앱-0156.jpg",
+     "shot": "brief-webkit-아이폰-클로드앱-0146.jpg",
      "frame": ""
     }
    ]
@@ -7986,7 +7972,7 @@
       0,
       0
      ],
-     "shot": "brief-webkit-아이폰-클로드앱-0252.jpg",
+     "shot": "brief-webkit-아이폰-클로드앱-0243.jpg",
      "frame": ""
     }
    ]
@@ -8021,7 +8007,7 @@
       0,
       0
      ],
-     "shot": "brief-webkit-윈도우-1920-0379.jpg",
+     "shot": "brief-webkit-윈도우-1920-0384.jpg",
      "frame": ""
     }
    ]
@@ -8056,7 +8042,42 @@
       0,
       0
      ],
-     "shot": "brief-webkit-아이폰-390-0389.jpg",
+     "shot": "brief-webkit-아이폰-390-0394.jpg",
+     "frame": ""
+    }
+   ]
+  },
+  {
+   "engine": "webkit",
+   "lv": "알림",
+   "k": "문단 속 낱말이 줄에서 갈라짐",
+   "a": "section#xsig-tsv_bull.xsig-one>p.xsig-plain",
+   "b": "",
+   "n": 1,
+   "known": false,
+   "sizes": {
+    "아이폰-375-낮음": 1
+   },
+   "ex": [
+    {
+     "size": "아이폰-375-낮음",
+     "url": "/brief/#chart",
+     "trail": "i검증 현황",
+     "live": false,
+     "t": "매매 흐름(TSV) / 은 직전 20일보다",
+     "t2": "",
+     "px": 0,
+     "box": [
+      16,
+      570,
+      307,
+      39
+     ],
+     "off": [
+      0,
+      0
+     ],
+     "shot": "brief-webkit-아이폰-375-낮음-0575.jpg",
      "frame": ""
     }
    ]
@@ -8091,73 +8112,7 @@
       0,
       0
      ],
-     "shot": "brief-webkit-아이폰-375-낮음-0576.jpg",
-     "frame": ""
-    }
-   ]
-  },
-  {
-   "engine": "webkit",
-   "lv": "알림",
-   "k": "문단 속 낱말이 줄에서 갈라짐",
-   "a": "details.po-hev>p",
-   "b": "",
-   "n": 1,
-   "known": false,
-   "sizes": {
-    "아이폰-320": 1
-   },
-   "ex": [
-    {
-     "size": "아이폰-320",
-     "url": "/brief/#port",
-     "trail": "교체 규칙",
-     "live": false,
-     "t": "목표 비중에서 5% / p 넘게 벗어난 종",
-     "t2": "",
-     "px": 0,
-     "box": [
-      28,
-      3127,
-      223,
-      45
-     ],
-     "off": [
-      0,
-      0
-     ],
-     "shot": "brief-webkit-아이폰-320-0627.jpg",
-     "frame": ""
-    }
-   ]
-  },
-  {
-   "engine": "webkit",
-   "lv": "알림",
-   "k": "큰 빈칸",
-   "a": "탭 Front",
-   "b": "",
-   "n": 1,
-   "known": false,
-   "sizes": {
-    "아이패드-사파리": 1
-   },
-   "ex": [
-    {
-     "size": "아이패드-사파리",
-     "url": "/brief/#front",
-     "trail": "Front",
-     "live": false,
-     "t": "화면 한 장의 14%, 520×288px",
-     "t2": "",
-     "px": 14,
-     "box": [
-      830,
-      602,
-      520,
-      288
-     ],
-     "shot": "brief-webkit-아이패드-사파리-탭0.jpg",
+     "shot": "brief-webkit-아이폰-375-낮음-0575.jpg",
      "frame": ""
     }
    ]
@@ -8256,33 +8211,33 @@
    "k": "그림 속 선과 겹침",
    "a": "text.gz-lab>textpath",
    "b": "svg.gauge>path",
-   "n": 26,
+   "n": 25,
    "known": false,
    "sizes": {
-    "윈도우-작음": 9,
+    "아이패드-클로드앱": 8,
     "아이폰-430": 9,
-    "아이패드-클로드앱": 8
+    "윈도우-작음": 8
    },
    "ex": [
     {
-     "size": "윈도우-작음",
+     "size": "아이패드-클로드앱",
      "url": "/brief/#brief",
      "trail": "자세히 ›",
      "live": false,
-     "t": "무풍",
+     "t": "기다려",
      "t2": "",
-     "px": 6.1,
+     "px": 6.7,
      "box": [
-      352,
-      432,
-      25,
+      351,
+      487,
+      38,
       2
      ],
      "off": [
       0,
       0
      ],
-     "shot": "brief-webkit-윈도우-작음-0229.jpg",
+     "shot": "brief-webkit-아이패드-클로드앱-0252.jpg",
      "frame": ""
     }
    ]
@@ -8293,12 +8248,12 @@
    "k": "그림 속 선과 겹침",
    "a": "g>text",
    "b": "svg>line",
-   "n": 20,
+   "n": 19,
    "known": false,
    "sizes": {
     "아이폰-390": 5,
-    "아이패드-사파리": 9,
-    "윈도우-1690": 6
+    "윈도우-1690": 6,
+    "아이패드-사파리": 8
    },
    "ex": [
     {
@@ -8319,7 +8274,7 @@
       0,
       0
      ],
-     "shot": "brief-webkit-아이폰-390-0001.jpg",
+     "shot": "brief-webkit-아이폰-390-0000.jpg",
      "frame": ""
     }
    ]
@@ -8364,42 +8319,6 @@
    "engine": "webkit",
    "lv": "알림",
    "k": "그림 속 선과 겹침",
-   "a": "svg>text",
-   "b": "svg>line",
-   "n": 17,
-   "known": false,
-   "sizes": {
-    "윈도우-작음": 9,
-    "아이패드-클로드앱": 8
-   },
-   "ex": [
-    {
-     "size": "윈도우-작음",
-     "url": "/brief/#brief",
-     "trail": "자세히 ›",
-     "live": false,
-     "t": "8주 전",
-     "t2": "",
-     "px": 16.5,
-     "box": [
-      1080,
-      510,
-      0,
-      12
-     ],
-     "off": [
-      0,
-      0
-     ],
-     "shot": "brief-webkit-윈도우-작음-0229.jpg",
-     "frame": ""
-    }
-   ]
-  },
-  {
-   "engine": "webkit",
-   "lv": "알림",
-   "k": "그림 속 선과 겹침",
    "a": "text>textpath",
    "b": "svg.w1-gsvg>path",
    "n": 16,
@@ -8429,7 +8348,43 @@
       0,
       0
      ],
-     "shot": "brief-webkit-아이패드-클로드앱-0107.jpg",
+     "shot": "brief-webkit-아이패드-클로드앱-0108.jpg",
+     "frame": ""
+    }
+   ]
+  },
+  {
+   "engine": "webkit",
+   "lv": "알림",
+   "k": "그림 속 선과 겹침",
+   "a": "svg>text",
+   "b": "svg>line",
+   "n": 16,
+   "known": false,
+   "sizes": {
+    "아이패드-클로드앱": 8,
+    "윈도우-작음": 8
+   },
+   "ex": [
+    {
+     "size": "아이패드-클로드앱",
+     "url": "/brief/#brief",
+     "trail": "자세히 ›",
+     "live": false,
+     "t": "8주 전",
+     "t2": "",
+     "px": 16.5,
+     "box": [
+      1085,
+      565,
+      0,
+      12
+     ],
+     "off": [
+      0,
+      0
+     ],
+     "shot": "brief-webkit-아이패드-클로드앱-0252.jpg",
      "frame": ""
     }
    ]
@@ -8464,7 +8419,7 @@
       0,
       0
      ],
-     "shot": "brief-webkit-아이폰-320-0250.jpg",
+     "shot": "brief-webkit-아이폰-320-0256.jpg",
      "frame": ""
     }
    ]
@@ -8499,7 +8454,7 @@
       0,
       0
      ],
-     "shot": "brief-webkit-아이폰-320-0286.jpg",
+     "shot": "brief-webkit-아이폰-320-0293.jpg",
      "frame": ""
     }
    ]
@@ -8534,7 +8489,7 @@
       0,
       0
      ],
-     "shot": "brief-webkit-아이폰-320-0286.jpg",
+     "shot": "brief-webkit-아이폰-320-0293.jpg",
      "frame": ""
     }
    ]
@@ -8569,7 +8524,7 @@
       0,
       0
      ],
-     "shot": "brief-webkit-아이폰-320-0286.jpg",
+     "shot": "brief-webkit-아이폰-320-0293.jpg",
      "frame": ""
     }
    ]
@@ -8605,7 +8560,7 @@
       0,
       0
      ],
-     "shot": "brief-webkit-아이폰-320-0214.jpg",
+     "shot": "brief-webkit-아이폰-320-0220.jpg",
      "frame": ""
     }
    ]
@@ -8640,7 +8595,7 @@
       0,
       0
      ],
-     "shot": "brief-webkit-아이폰-320-0286.jpg",
+     "shot": "brief-webkit-아이폰-320-0293.jpg",
      "frame": ""
     }
    ]
@@ -8675,7 +8630,7 @@
       0,
       0
      ],
-     "shot": "brief-webkit-아이폰-320-0286.jpg",
+     "shot": "brief-webkit-아이폰-320-0293.jpg",
      "frame": ""
     }
    ]
@@ -8710,7 +8665,7 @@
       0,
       0
      ],
-     "shot": "brief-webkit-아이폰-375-낮음-0659.jpg",
+     "shot": "brief-webkit-아이폰-375-낮음-0653.jpg",
      "frame": ""
     }
    ]
@@ -8745,7 +8700,7 @@
       0,
       0
      ],
-     "shot": "brief-webkit-아이폰-320-0116.jpg",
+     "shot": "brief-webkit-아이폰-320-0122.jpg",
      "frame": ""
     }
    ]
@@ -8781,7 +8736,7 @@
       0,
       0
      ],
-     "shot": "brief-webkit-아이폰-320-0220.jpg",
+     "shot": "brief-webkit-아이폰-320-0225.jpg",
      "frame": ""
     }
    ]
@@ -8816,7 +8771,7 @@
       0,
       0
      ],
-     "shot": "brief-webkit-아이폰-320-0286.jpg",
+     "shot": "brief-webkit-아이폰-320-0293.jpg",
      "frame": ""
     }
    ]
@@ -8853,7 +8808,7 @@
       0,
       0
      ],
-     "shot": "brief-webkit-아이폰-클로드앱-0334.jpg",
+     "shot": "brief-webkit-아이폰-클로드앱-0338.jpg",
      "frame": ""
     }
    ]
@@ -8888,7 +8843,7 @@
       0,
       0
      ],
-     "shot": "brief-webkit-아이폰-390-0553.jpg",
+     "shot": "brief-webkit-아이폰-390-0548.jpg",
      "frame": ""
     }
    ]
@@ -8924,7 +8879,7 @@
       0,
       0
      ],
-     "shot": "brief-webkit-아이폰-320-0226.jpg",
+     "shot": "brief-webkit-아이폰-320-0230.jpg",
      "frame": ""
     }
    ]
@@ -8959,7 +8914,7 @@
       0,
       0
      ],
-     "shot": "brief-webkit-아이폰-320-0286.jpg",
+     "shot": "brief-webkit-아이폰-320-0293.jpg",
      "frame": ""
     }
    ]
@@ -8994,7 +8949,7 @@
       0,
       0
      ],
-     "shot": "brief-webkit-아이폰-320-0286.jpg",
+     "shot": "brief-webkit-아이폰-320-0293.jpg",
      "frame": ""
     }
    ]
@@ -9065,7 +9020,7 @@
       0,
       0
      ],
-     "shot": "brief-webkit-아이폰-320-0116.jpg",
+     "shot": "brief-webkit-아이폰-320-0122.jpg",
      "frame": ""
     }
    ]
@@ -9100,7 +9055,7 @@
       0,
       0
      ],
-     "shot": "brief-webkit-아이폰-320-0232.jpg",
+     "shot": "brief-webkit-아이폰-320-0237.jpg",
      "frame": ""
     }
    ]
@@ -9136,7 +9091,42 @@
       0,
       0
      ],
-     "shot": "brief-webkit-아이패드-홈화면앱-0358.jpg",
+     "shot": "brief-webkit-아이패드-홈화면앱-0356.jpg",
+     "frame": ""
+    }
+   ]
+  },
+  {
+   "engine": "webkit",
+   "lv": "알림",
+   "k": "문단 속 낱말이 줄에서 갈라짐",
+   "a": "aside.nf-side.full>p.ld",
+   "b": "",
+   "n": 1,
+   "known": false,
+   "sizes": {
+    "윈도우-1690": 1
+   },
+   "ex": [
+    {
+     "size": "윈도우-1690",
+     "url": "/brief/#front",
+     "trail": "51/28목32일 뒤연준 금리 결정올림 확률 90%",
+     "live": false,
+     "t": "2/21에는 86% / 였다.",
+     "t2": "",
+     "px": 0,
+     "box": [
+      1050,
+      349,
+      557,
+      62
+     ],
+     "off": [
+      0,
+      0
+     ],
+     "shot": "brief-webkit-윈도우-1690-0028.jpg",
      "frame": ""
     }
    ]
@@ -9171,42 +9161,7 @@
       0,
       0
      ],
-     "shot": "brief-webkit-아이폰-320-0112.jpg",
-     "frame": ""
-    }
-   ]
-  },
-  {
-   "engine": "webkit",
-   "lv": "알림",
-   "k": "문단 속 낱말이 줄에서 갈라짐",
-   "a": "div.row.clk>p.if",
-   "b": "",
-   "n": 1,
-   "known": false,
-   "sizes": {
-    "아이폰-430": 1
-   },
-   "ex": [
-    {
-     "size": "아이폰-430",
-     "url": "/brief/#brief",
-     "trail": "조건판 · 6줄 ›",
-     "live": false,
-     "t": "이어지면서 WTI / 가 이 값 위에서",
-     "t2": "",
-     "px": 0,
-     "box": [
-      56,
-      1465,
-      253,
-      45
-     ],
-     "off": [
-      0,
-      0
-     ],
-     "shot": "brief-webkit-아이폰-430-0132.jpg",
+     "shot": "brief-webkit-아이폰-320-0120.jpg",
      "frame": ""
     }
    ]
@@ -9241,7 +9196,7 @@
       0,
       0
      ],
-     "shot": "brief-webkit-아이폰-320-0152.jpg",
+     "shot": "brief-webkit-아이폰-320-0157.jpg",
      "frame": ""
     }
    ]
@@ -9276,7 +9231,7 @@
       0,
       0
      ],
-     "shot": "brief-webkit-아이폰-320-0268.jpg",
+     "shot": "brief-webkit-아이폰-320-0274.jpg",
      "frame": ""
     }
    ]
@@ -9311,7 +9266,42 @@
       0,
       0
      ],
-     "shot": "brief-webkit-아이폰-390-높음-0403.jpg",
+     "shot": "brief-webkit-아이폰-390-높음-0400.jpg",
+     "frame": ""
+    }
+   ]
+  },
+  {
+   "engine": "webkit",
+   "lv": "알림",
+   "k": "문단 속 낱말이 줄에서 갈라짐",
+   "a": "section#xsig-tsv_bull.xsig-one>p.xsig-plain",
+   "b": "",
+   "n": 1,
+   "known": false,
+   "sizes": {
+    "아이폰-390": 1
+   },
+   "ex": [
+    {
+     "size": "아이폰-390",
+     "url": "/brief/#chart",
+     "trail": "i검증 현황",
+     "live": false,
+     "t": "매매 흐름(TSV) / 은 직전 20일보다",
+     "t2": "",
+     "px": 0,
+     "box": [
+      16,
+      577,
+      307,
+      39
+     ],
+     "off": [
+      0,
+      0
+     ],
+     "shot": "brief-webkit-아이폰-390-0605.jpg",
      "frame": ""
     }
    ]
@@ -9346,7 +9336,7 @@
       0,
       0
      ],
-     "shot": "brief-webkit-아이폰-390-0610.jpg",
+     "shot": "brief-webkit-아이폰-390-0605.jpg",
      "frame": ""
     }
    ]
@@ -9410,43 +9400,6 @@
   },
   {
    "engine": "webkit",
-   "lv": "알림",
-   "k": "그림 속 선과 겹침",
-   "a": "svg>text",
-   "b": "svg>line",
-   "n": 22,
-   "known": false,
-   "sizes": {
-    "윈도우-1920": 5,
-    "윈도우-1555": 9,
-    "아이패드-클로드앱-낮음": 8
-   },
-   "ex": [
-    {
-     "size": "윈도우-1920",
-     "url": "/brief/#front",
-     "trail": "",
-     "live": false,
-     "t": "12월 15일 6,893",
-     "t2": "",
-     "px": 5.4,
-     "box": [
-      607,
-      459,
-      104,
-      1
-     ],
-     "off": [
-      0,
-      0
-     ],
-     "shot": "brief-webkit-윈도우-1920-0004.jpg",
-     "frame": ""
-    }
-   ]
-  },
-  {
-   "engine": "webkit",
    "lv": "막음",
    "k": "띄어쓰기가 붙어 보임",
    "a": "li>span.n",
@@ -9476,7 +9429,7 @@
       0,
       0
      ],
-     "shot": "brief-webkit-아이패드-클로드앱-0143.jpg",
+     "shot": "brief-webkit-아이패드-클로드앱-0135.jpg",
      "frame": ""
     }
    ]
@@ -9513,7 +9466,7 @@
       0,
       0
      ],
-     "shot": "brief-webkit-아이폰-390-0001.jpg",
+     "shot": "brief-webkit-아이폰-390-0000.jpg",
      "frame": ""
     }
    ]
@@ -9524,32 +9477,68 @@
    "k": "그림 속 선과 겹침",
    "a": "text.gz-lab>textpath",
    "b": "svg.gauge>path",
-   "n": 17,
+   "n": 16,
    "known": false,
    "sizes": {
-    "윈도우-1555": 9,
-    "아이패드-클로드앱-낮음": 8
+    "아이패드-클로드앱-낮음": 8,
+    "윈도우-1555": 8
    },
    "ex": [
     {
-     "size": "윈도우-1555",
+     "size": "아이패드-클로드앱-낮음",
      "url": "/brief/#brief",
      "trail": "자세히 ›",
      "live": false,
-     "t": "무풍",
+     "t": "기다려",
      "t2": "",
-     "px": 6.1,
+     "px": 6.7,
      "box": [
-      447,
-      432,
-      25,
+      351,
+      487,
+      38,
       2
      ],
      "off": [
       0,
       0
      ],
-     "shot": "brief-webkit-윈도우-1555-0231.jpg",
+     "shot": "brief-webkit-아이패드-클로드앱-낮음-0249.jpg",
+     "frame": ""
+    }
+   ]
+  },
+  {
+   "engine": "webkit",
+   "lv": "알림",
+   "k": "그림 속 선과 겹침",
+   "a": "svg>text",
+   "b": "svg>line",
+   "n": 16,
+   "known": false,
+   "sizes": {
+    "아이패드-클로드앱-낮음": 8,
+    "윈도우-1555": 8
+   },
+   "ex": [
+    {
+     "size": "아이패드-클로드앱-낮음",
+     "url": "/brief/#brief",
+     "trail": "자세히 ›",
+     "live": false,
+     "t": "8주 전",
+     "t2": "",
+     "px": 16.5,
+     "box": [
+      1085,
+      565,
+      0,
+      12
+     ],
+     "off": [
+      0,
+      0
+     ],
+     "shot": "brief-webkit-아이패드-클로드앱-낮음-0249.jpg",
      "frame": ""
     }
    ]
@@ -9586,7 +9575,7 @@
       0,
       0
      ],
-     "shot": "brief-webkit-아이패드-클로드앱-낮음-0096.jpg",
+     "shot": "brief-webkit-아이패드-클로드앱-낮음-0099.jpg",
      "frame": ""
     }
    ]
@@ -9621,7 +9610,7 @@
       0,
       0
      ],
-     "shot": "brief-webkit-아이패드-클로드앱-0143.jpg",
+     "shot": "brief-webkit-아이패드-클로드앱-0135.jpg",
      "frame": ""
     }
    ]
@@ -9656,7 +9645,7 @@
       0,
       0
      ],
-     "shot": "brief-webkit-아이패드-클로드앱-0143.jpg",
+     "shot": "brief-webkit-아이패드-클로드앱-0135.jpg",
      "frame": ""
     }
    ]
@@ -9691,7 +9680,7 @@
       0,
       0
      ],
-     "shot": "brief-webkit-아이패드-클로드앱-0143.jpg",
+     "shot": "brief-webkit-아이패드-클로드앱-0135.jpg",
      "frame": ""
     }
    ]
@@ -9726,7 +9715,7 @@
       0,
       0
      ],
-     "shot": "brief-webkit-아이패드-클로드앱-0143.jpg",
+     "shot": "brief-webkit-아이패드-클로드앱-0135.jpg",
      "frame": ""
     }
    ]
@@ -9761,7 +9750,7 @@
       0,
       0
      ],
-     "shot": "brief-webkit-아이패드-클로드앱-0143.jpg",
+     "shot": "brief-webkit-아이패드-클로드앱-0135.jpg",
      "frame": ""
     }
    ]
@@ -9796,7 +9785,7 @@
       0,
       0
      ],
-     "shot": "brief-webkit-아이패드-클로드앱-0143.jpg",
+     "shot": "brief-webkit-아이패드-클로드앱-0135.jpg",
      "frame": ""
     }
    ]
@@ -9831,7 +9820,7 @@
       0,
       0
      ],
-     "shot": "brief-webkit-아이패드-클로드앱-0143.jpg",
+     "shot": "brief-webkit-아이패드-클로드앱-0135.jpg",
      "frame": ""
     }
    ]
@@ -9869,7 +9858,7 @@
       0,
       0
      ],
-     "shot": "brief-webkit-아이패드-클로드앱-0149.jpg",
+     "shot": "brief-webkit-아이패드-클로드앱-0144.jpg",
      "frame": ""
     }
    ]
@@ -9904,7 +9893,7 @@
       0,
       0
      ],
-     "shot": "brief-webkit-아이폰-390-0650.jpg",
+     "shot": "brief-webkit-아이폰-390-0643.jpg",
      "frame": ""
     }
    ]
@@ -9939,7 +9928,7 @@
       0,
       0
      ],
-     "shot": "brief-webkit-아이폰-375-낮음-0210.jpg",
+     "shot": "brief-webkit-아이폰-375-낮음-0217.jpg",
      "frame": ""
     }
    ]
@@ -9974,7 +9963,7 @@
       0,
       0
      ],
-     "shot": "brief-webkit-아이폰-390-0537.jpg",
+     "shot": "brief-webkit-아이폰-390-0532.jpg",
      "frame": ""
     }
    ]
@@ -10045,7 +10034,7 @@
       0,
       0
      ],
-     "shot": "brief-webkit-아이폰-375-낮음-0217.jpg",
+     "shot": "brief-webkit-아이폰-375-낮음-0222.jpg",
      "frame": ""
     }
    ]
@@ -10080,7 +10069,7 @@
       0,
       0
      ],
-     "shot": "brief-webkit-아이폰-375-낮음-0222.jpg",
+     "shot": "brief-webkit-아이폰-375-낮음-0227.jpg",
      "frame": ""
     }
    ]
@@ -10120,66 +10109,34 @@
   {
    "engine": "webkit",
    "lv": "알림",
-   "k": "큰 빈칸",
-   "a": "탭 Front",
-   "b": "",
-   "n": 2,
-   "known": false,
-   "sizes": {
-    "아이패드11": 1,
-    "윈도우-작음": 1
-   },
-   "ex": [
-    {
-     "size": "아이패드11",
-     "url": "/brief/#front",
-     "trail": "Front",
-     "live": false,
-     "t": "화면 한 장의 15%, 536×216px",
-     "t2": "",
-     "px": 15,
-     "box": [
-      622,
-      514,
-      536,
-      216
-     ],
-     "shot": "brief-webkit-아이패드11-탭0.jpg",
-     "frame": ""
-    }
-   ]
-  },
-  {
-   "engine": "webkit",
-   "lv": "알림",
    "k": "문단 속 낱말이 줄에서 갈라짐",
-   "a": "ol>li.opt",
+   "a": "aside.nf-side.full>p.ld",
    "b": "",
    "n": 1,
    "known": false,
    "sizes": {
-    "윈도우-낮음": 1
+    "윈도우-1920": 1
    },
    "ex": [
     {
-     "size": "윈도우-낮음",
-     "url": "/brief/#earn",
-     "trail": "마벨 MRVL",
+     "size": "윈도우-1920",
+     "url": "/brief/#front",
+     "trail": "51/28목32일 뒤연준 금리 결정올림 확률 90%",
      "live": false,
-     "t": "%에서 59~60% / 로 올랐지만, 이번",
+     "t": "2/21에는 86% / 였다.",
      "t2": "",
      "px": 0,
      "box": [
-      997,
-      577,
-      393,
-      48
+      1168,
+      305,
+      554,
+      62
      ],
      "off": [
       0,
       0
      ],
-     "shot": "brief-webkit-윈도우-낮음-0412.jpg",
+     "shot": "brief-webkit-윈도우-1920-0021.jpg",
      "frame": ""
     }
    ]
@@ -10214,7 +10171,7 @@
       0,
       0
      ],
-     "shot": "brief-webkit-아이폰-클로드앱-0419.jpg",
+     "shot": "brief-webkit-아이폰-클로드앱-0412.jpg",
      "frame": ""
     }
    ]
@@ -10249,7 +10206,7 @@
       0,
       0
      ],
-     "shot": "brief-webkit-아이폰-390-0600.jpg",
+     "shot": "brief-webkit-아이폰-390-0595.jpg",
      "frame": ""
     }
    ]
@@ -10284,7 +10241,7 @@
       0,
       0
      ],
-     "shot": "brief-webkit-아이폰-390-0600.jpg",
+     "shot": "brief-webkit-아이폰-390-0595.jpg",
      "frame": ""
     }
    ]
@@ -10319,7 +10276,7 @@
       0,
       0
      ],
-     "shot": "brief-webkit-아이폰-390-0688.jpg",
+     "shot": "brief-webkit-아이폰-390-0682.jpg",
      "frame": ""
     }
    ]
@@ -10386,7 +10343,7 @@
       0,
       0
      ],
-     "shot": "brief-webkit-아이패드-클로드앱-낮음-0141.jpg",
+     "shot": "brief-webkit-아이패드-클로드앱-낮음-0131.jpg",
      "frame": ""
     }
    ]
@@ -10397,11 +10354,11 @@
    "k": "그림 속 선과 겹침",
    "a": "g>text",
    "b": "svg>line",
-   "n": 17,
+   "n": 16,
    "known": false,
    "sizes": {
     "아이폰-390-높음": 5,
-    "윈도우-2560": 6,
+    "윈도우-2560": 5,
     "아이패드-홈화면앱": 6
    },
    "ex": [
@@ -10459,7 +10416,7 @@
       0,
       0
      ],
-     "shot": "brief-webkit-아이패드-사파리-0248.jpg",
+     "shot": "brief-webkit-아이패드-사파리-0256.jpg",
      "frame": ""
     }
    ]
@@ -10495,7 +10452,7 @@
       0,
       0
      ],
-     "shot": "brief-webkit-아이패드-사파리-0248.jpg",
+     "shot": "brief-webkit-아이패드-사파리-0256.jpg",
      "frame": ""
     }
    ]
@@ -10509,30 +10466,30 @@
    "n": 12,
    "known": false,
    "sizes": {
-    "아이폰-390": 4,
     "아이패드-사파리": 4,
+    "아이폰-390": 4,
     "윈도우-1690": 4
    },
    "ex": [
     {
-     "size": "아이폰-390",
+     "size": "아이패드-사파리",
      "url": "/brief/#brief",
      "trail": "",
      "live": false,
      "t": "기다려",
      "t2": "",
-     "px": 4.7,
+     "px": 2.2,
      "box": [
-      180,
-      487,
-      31,
+      194,
+      246,
+      14,
       2
      ],
      "off": [
       0,
       0
      ],
-     "shot": "brief-webkit-아이폰-390-0099.jpg",
+     "shot": "brief-webkit-아이패드-사파리-0104.jpg",
      "frame": ""
     }
    ]
@@ -10567,7 +10524,7 @@
       0,
       0
      ],
-     "shot": "brief-webkit-아이폰-390-0605.jpg",
+     "shot": "brief-webkit-아이폰-390-0610.jpg",
      "frame": ""
     }
    ]
@@ -10604,7 +10561,7 @@
       0,
       0
      ],
-     "shot": "brief-webkit-아이패드-클로드앱-낮음-0146.jpg",
+     "shot": "brief-webkit-아이패드-클로드앱-낮음-0138.jpg",
      "frame": ""
     }
    ]
@@ -10639,7 +10596,7 @@
       0,
       0
      ],
-     "shot": "brief-webkit-아이폰-390-0206.jpg",
+     "shot": "brief-webkit-아이폰-390-0210.jpg",
      "frame": ""
     }
    ]
@@ -10674,7 +10631,7 @@
       0,
       0
      ],
-     "shot": "brief-webkit-아이폰-390-높음-0502.jpg",
+     "shot": "brief-webkit-아이폰-390-높음-0506.jpg",
      "frame": ""
     }
    ]
@@ -10689,8 +10646,8 @@
    "known": false,
    "sizes": {
     "아이패드-클로드앱": 1,
-    "아이폰-430": 1,
-    "아이폰-320": 1
+    "아이폰-320": 1,
+    "아이폰-430": 1
    },
    "ex": [
     {
@@ -10711,7 +10668,7 @@
       0,
       0
      ],
-     "shot": "brief-webkit-아이패드-클로드앱-0338.jpg",
+     "shot": "brief-webkit-아이패드-클로드앱-0348.jpg",
      "frame": ""
     }
    ]
@@ -10782,7 +10739,7 @@
       0,
       0
      ],
-     "shot": "brief-webkit-아이폰-390-0213.jpg",
+     "shot": "brief-webkit-아이폰-390-0215.jpg",
      "frame": ""
     }
    ]
@@ -10817,7 +10774,7 @@
       0,
       0
      ],
-     "shot": "brief-webkit-윈도우-2560-0009.jpg",
+     "shot": "brief-webkit-윈도우-2560-0012.jpg",
      "frame": ""
     }
    ]
@@ -10852,7 +10809,7 @@
       0,
       0
      ],
-     "shot": "brief-webkit-아이폰-390-0125.jpg",
+     "shot": "brief-webkit-아이폰-390-0127.jpg",
      "frame": ""
     }
    ]
@@ -10887,7 +10844,7 @@
       0,
       0
      ],
-     "shot": "brief-webkit-아이폰-390-0224.jpg",
+     "shot": "brief-webkit-아이폰-390-0225.jpg",
      "frame": ""
     }
    ]
@@ -10914,7 +10871,7 @@
      "px": 0,
      "box": [
       34,
-      2663,
+      2609,
       281,
       49
      ],
@@ -10922,7 +10879,7 @@
       0,
       0
      ],
-     "shot": "brief-webkit-아이폰-430-0370.jpg",
+     "shot": "brief-webkit-아이폰-430-0377.jpg",
      "frame": ""
     }
    ]
@@ -10957,7 +10914,7 @@
       0,
       0
      ],
-     "shot": "brief-webkit-아이폰-390-높음-0561.jpg",
+     "shot": "brief-webkit-아이폰-390-높음-0562.jpg",
      "frame": ""
     }
    ]
@@ -10992,7 +10949,7 @@
       0,
       0
      ],
-     "shot": "brief-webkit-아이폰-390-높음-0561.jpg",
+     "shot": "brief-webkit-아이폰-390-높음-0562.jpg",
      "frame": ""
     }
    ]
@@ -11027,7 +10984,7 @@
       0,
       0
      ],
-     "shot": "brief-webkit-아이폰-390-0643.jpg",
+     "shot": "brief-webkit-아이폰-390-0644.jpg",
      "frame": ""
     }
    ]
@@ -11126,7 +11083,7 @@
       0,
       0
      ],
-     "shot": "brief-webkit-아이폰-클로드앱-0001.jpg",
+     "shot": "brief-webkit-아이폰-클로드앱-0000.jpg",
      "frame": ""
     }
    ]
@@ -11162,7 +11119,7 @@
       0,
       0
      ],
-     "shot": "brief-webkit-아이패드-사파리-0142.jpg",
+     "shot": "brief-webkit-아이패드-사파리-0133.jpg",
      "frame": ""
     }
    ]
@@ -11198,7 +11155,7 @@
       0,
       0
      ],
-     "shot": "brief-webkit-아이패드-사파리-0241.jpg",
+     "shot": "brief-webkit-아이패드-사파리-0255.jpg",
      "frame": ""
     }
    ]
@@ -11234,7 +11191,7 @@
       0,
       0
      ],
-     "shot": "brief-webkit-아이패드-사파리-0241.jpg",
+     "shot": "brief-webkit-아이패드-사파리-0255.jpg",
      "frame": ""
     }
    ]
@@ -11271,7 +11228,7 @@
       0,
       0
      ],
-     "shot": "brief-webkit-아이패드-사파리-0097.jpg",
+     "shot": "brief-webkit-아이패드-사파리-0107.jpg",
      "frame": ""
     }
    ]
@@ -11298,7 +11255,7 @@
      "px": 0,
      "box": [
       391,
-      635,
+      632,
       27,
       36
      ],
@@ -11306,7 +11263,7 @@
       0,
       0
      ],
-     "shot": "brief-webkit-아이패드11-0005.jpg",
+     "shot": "brief-webkit-아이패드11-0010.jpg",
      "frame": ""
     }
    ]
@@ -11341,7 +11298,7 @@
       0,
       0
      ],
-     "shot": "brief-webkit-아이패드-사파리-0142.jpg",
+     "shot": "brief-webkit-아이패드-사파리-0133.jpg",
      "frame": ""
     }
    ]
@@ -11376,7 +11333,7 @@
       0,
       0
      ],
-     "shot": "brief-webkit-아이패드-사파리-0142.jpg",
+     "shot": "brief-webkit-아이패드-사파리-0133.jpg",
      "frame": ""
     }
    ]
@@ -11411,7 +11368,7 @@
       0,
       0
      ],
-     "shot": "brief-webkit-아이패드-사파리-0142.jpg",
+     "shot": "brief-webkit-아이패드-사파리-0133.jpg",
      "frame": ""
     }
    ]
@@ -11446,7 +11403,7 @@
       0,
       0
      ],
-     "shot": "brief-webkit-아이패드-사파리-0142.jpg",
+     "shot": "brief-webkit-아이패드-사파리-0133.jpg",
      "frame": ""
     }
    ]
@@ -11481,7 +11438,7 @@
       0,
       0
      ],
-     "shot": "brief-webkit-아이패드-사파리-0142.jpg",
+     "shot": "brief-webkit-아이패드-사파리-0133.jpg",
      "frame": ""
     }
    ]
@@ -11516,7 +11473,7 @@
       0,
       0
      ],
-     "shot": "brief-webkit-아이패드-사파리-0142.jpg",
+     "shot": "brief-webkit-아이패드-사파리-0133.jpg",
      "frame": ""
     }
    ]
@@ -11551,7 +11508,7 @@
       0,
       0
      ],
-     "shot": "brief-webkit-아이패드-사파리-0142.jpg",
+     "shot": "brief-webkit-아이패드-사파리-0133.jpg",
      "frame": ""
     }
    ]
@@ -11586,7 +11543,7 @@
       0,
       0
      ],
-     "shot": "brief-webkit-아이패드-사파리-0142.jpg",
+     "shot": "brief-webkit-아이패드-사파리-0133.jpg",
      "frame": ""
     }
    ]
@@ -11621,7 +11578,7 @@
       0,
       0
      ],
-     "shot": "brief-webkit-아이패드-사파리-0142.jpg",
+     "shot": "brief-webkit-아이패드-사파리-0133.jpg",
      "frame": ""
     }
    ]
@@ -11656,7 +11613,42 @@
       0,
       0
      ],
-     "shot": "brief-webkit-아이패드-사파리-0142.jpg",
+     "shot": "brief-webkit-아이패드-사파리-0133.jpg",
+     "frame": ""
+    }
+   ]
+  },
+  {
+   "engine": "webkit",
+   "lv": "막음",
+   "k": "단추나 칸이 글자를 덮음",
+   "a": "li>span.w1-pill.nd",
+   "b": "div.dk1-r.folded>button.fold-b",
+   "n": 8,
+   "known": false,
+   "sizes": {
+    "아이패드-사파리": 8
+   },
+   "ex": [
+    {
+     "size": "아이패드-사파리",
+     "url": "/brief/#desk",
+     "trail": "",
+     "live": false,
+     "t": "중립",
+     "t2": "모두 보기",
+     "px": 11,
+     "box": [
+      1260,
+      829,
+      23,
+      11
+     ],
+     "off": [
+      0,
+      0
+     ],
+     "shot": "brief-webkit-아이패드-사파리-0133.jpg",
      "frame": ""
     }
    ]
@@ -11691,7 +11683,7 @@
       0,
       0
      ],
-     "shot": "brief-webkit-아이패드-사파리-0142.jpg",
+     "shot": "brief-webkit-아이패드-사파리-0133.jpg",
      "frame": ""
     }
    ]
@@ -11726,7 +11718,7 @@
       0,
       0
      ],
-     "shot": "brief-webkit-아이패드-사파리-0142.jpg",
+     "shot": "brief-webkit-아이패드-사파리-0133.jpg",
      "frame": ""
     }
    ]
@@ -11761,7 +11753,7 @@
       0,
       0
      ],
-     "shot": "brief-webkit-아이패드-사파리-0142.jpg",
+     "shot": "brief-webkit-아이패드-사파리-0133.jpg",
      "frame": ""
     }
    ]
@@ -11796,7 +11788,42 @@
       0,
       0
      ],
-     "shot": "brief-webkit-아이패드-사파리-0142.jpg",
+     "shot": "brief-webkit-아이패드-사파리-0133.jpg",
+     "frame": ""
+    }
+   ]
+  },
+  {
+   "engine": "webkit",
+   "lv": "막음",
+   "k": "단추나 칸이 글자를 덮음",
+   "a": "span.w1-pill.nd>tf-n",
+   "b": "div.dk1-r.folded>button.fold-b",
+   "n": 8,
+   "known": false,
+   "sizes": {
+    "아이패드-사파리": 8
+   },
+   "ex": [
+    {
+     "size": "아이패드-사파리",
+     "url": "/brief/#desk",
+     "trail": "",
+     "live": false,
+     "t": "3.3",
+     "t2": "모두 보기",
+     "px": 9,
+     "box": [
+      1242,
+      830,
+      18,
+      9
+     ],
+     "off": [
+      0,
+      0
+     ],
+     "shot": "brief-webkit-아이패드-사파리-0133.jpg",
      "frame": ""
     }
    ]
@@ -11831,7 +11858,7 @@
       0,
       0
      ],
-     "shot": "brief-webkit-아이패드-사파리-0142.jpg",
+     "shot": "brief-webkit-아이패드-사파리-0133.jpg",
      "frame": ""
     }
    ]
@@ -11866,7 +11893,7 @@
       0,
       0
      ],
-     "shot": "brief-webkit-아이폰-390-높음-0621.jpg",
+     "shot": "brief-webkit-아이폰-390-높음-0632.jpg",
      "frame": ""
     }
    ]
@@ -11903,7 +11930,7 @@
       0,
       0
      ],
-     "shot": "brief-webkit-아이패드-사파리-0150.jpg",
+     "shot": "brief-webkit-아이패드-사파리-0142.jpg",
      "frame": ""
     }
    ]
@@ -11973,77 +12000,7 @@
       0,
       0
      ],
-     "shot": "brief-webkit-아이폰-클로드앱-0531.jpg",
-     "frame": ""
-    }
-   ]
-  },
-  {
-   "engine": "webkit",
-   "lv": "막음",
-   "k": "단추나 칸이 글자를 덮음",
-   "a": "li>span.w1-pill.nd",
-   "b": "div.dk1-r.folded>button.fold-b",
-   "n": 3,
-   "known": true,
-   "sizes": {
-    "아이패드-사파리": 3
-   },
-   "ex": [
-    {
-     "size": "아이패드-사파리",
-     "url": "/brief/#desk",
-     "trail": "",
-     "live": false,
-     "t": "중립",
-     "t2": "모두 보기",
-     "px": 11,
-     "box": [
-      1260,
-      829,
-      23,
-      11
-     ],
-     "off": [
-      0,
-      0
-     ],
-     "shot": "brief-webkit-아이패드-사파리-0142.jpg",
-     "frame": ""
-    }
-   ]
-  },
-  {
-   "engine": "webkit",
-   "lv": "막음",
-   "k": "단추나 칸이 글자를 덮음",
-   "a": "span.w1-pill.nd>tf-n",
-   "b": "div.dk1-r.folded>button.fold-b",
-   "n": 3,
-   "known": true,
-   "sizes": {
-    "아이패드-사파리": 3
-   },
-   "ex": [
-    {
-     "size": "아이패드-사파리",
-     "url": "/brief/#desk",
-     "trail": "",
-     "live": false,
-     "t": "3.3",
-     "t2": "모두 보기",
-     "px": 9,
-     "box": [
-      1242,
-      830,
-      18,
-      9
-     ],
-     "off": [
-      0,
-      0
-     ],
-     "shot": "brief-webkit-아이패드-사파리-0142.jpg",
+     "shot": "brief-webkit-아이폰-클로드앱-0526.jpg",
      "frame": ""
     }
    ]
@@ -12123,33 +12080,33 @@
    "engine": "webkit",
    "lv": "알림",
    "k": "문단 속 낱말이 줄에서 갈라짐",
-   "a": "aside.nf-side>p.ld",
+   "a": "div.fr-body>p.lede",
    "b": "",
    "n": 1,
    "known": false,
    "sizes": {
-    "윈도우-낮음": 1
+    "아이패드11": 1
    },
    "ex": [
     {
-     "size": "윈도우-낮음",
+     "size": "아이패드11",
      "url": "/brief/#front",
-     "trail": "51/28목32일 뒤연준 금리 결정",
+     "trail": "총평 전문 읽기",
      "live": false,
-     "t": "2/21에는 86% / 였습니다.",
+     "t": "와 12/23 종가 / 를 모두 웃돌았다.",
      "t2": "",
      "px": 0,
      "box": [
-      965,
-      338,
-      531,
-      46
+      54,
+      580,
+      514,
+      54
      ],
      "off": [
       0,
       0
      ],
-     "shot": "brief-webkit-윈도우-낮음-0036.jpg",
+     "shot": "brief-webkit-아이패드11-0016.jpg",
      "frame": ""
     }
    ]
@@ -12219,7 +12176,7 @@
       0,
       0
      ],
-     "shot": "brief-webkit-아이폰-390-0228.jpg",
+     "shot": "brief-webkit-아이폰-390-0226.jpg",
      "frame": ""
     }
    ]
@@ -12254,7 +12211,7 @@
       0,
       0
      ],
-     "shot": "brief-webkit-아이폰-375-낮음-0374.jpg",
+     "shot": "brief-webkit-아이폰-375-낮음-0387.jpg",
      "frame": ""
     }
    ]
@@ -12289,7 +12246,7 @@
       0,
       0
      ],
-     "shot": "brief-webkit-아이폰-클로드앱-0591.jpg",
+     "shot": "brief-webkit-아이폰-클로드앱-0586.jpg",
      "frame": ""
     }
    ]
@@ -12324,7 +12281,7 @@
       0,
       0
      ],
-     "shot": "brief-webkit-아이폰-클로드앱-0591.jpg",
+     "shot": "brief-webkit-아이폰-클로드앱-0586.jpg",
      "frame": ""
     }
    ]
@@ -12359,38 +12316,7 @@
       0,
       0
      ],
-     "shot": "brief-webkit-아이폰-390-높음-0656.jpg",
-     "frame": ""
-    }
-   ]
-  },
-  {
-   "engine": "webkit",
-   "lv": "알림",
-   "k": "큰 빈칸",
-   "a": "탭 Front",
-   "b": "",
-   "n": 1,
-   "known": false,
-   "sizes": {
-    "아이패드-클로드앱": 1
-   },
-   "ex": [
-    {
-     "size": "아이패드-클로드앱",
-     "url": "/brief/#front",
-     "trail": "Front",
-     "live": false,
-     "t": "화면 한 장의 15%, 528×336px",
-     "t2": "",
-     "px": 15,
-     "box": [
-      830,
-      602,
-      528,
-      336
-     ],
-     "shot": "brief-webkit-아이패드-클로드앱-탭0.jpg",
+     "shot": "brief-webkit-아이폰-390-높음-0669.jpg",
      "frame": ""
     }
    ]
@@ -12413,7 +12339,7 @@
      "trail": "Desk",
      "live": false,
      "t": "두 회사 중국 공장의 장비 반입 허가가 끝난다.",
-     "t2": "11줄",
+     "t2": "13줄",
      "px": 75,
      "box": null,
      "shot": "brief-webkit-아이패드-클로드앱-탭3.jpg",
