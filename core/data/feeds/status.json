@@ -3466,14 +3466,14 @@
   "ok": true
  },
  "feed-reports": {
-  "at": "2026-12-28T03:05:06+09:00",
+  "at": "2026-12-28T03:57:50+09:00",
   "events_added": 0,
   "fail_streak": 0,
-  "files": 376,
-  "grade_a": 92,
-  "last_ok": "2026-12-28T03:05:06+09:00",
+  "files": 354,
+  "grade_a": 89,
+  "last_ok": "2026-12-28T03:57:50+09:00",
   "ok": true,
-  "with_symbols": 7
+  "with_symbols": 4
  },
  "feed-sec": {
   "at": "2026-12-26T09:47:21+09:00",
