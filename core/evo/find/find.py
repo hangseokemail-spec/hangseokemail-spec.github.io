@@ -330,7 +330,7 @@ def ask_all(S, book, week, now):
     return bool(ok)
 
 
-def tick(cache, ledger, now, fetch=True):
+def tick(cache, ledger, now, fetch=True, minutes=None):
     """밀린 일을 차례로. 하나가 막혀도 다음으로 가고, 막힌 것은 끝에서 실패로 알린다(다음 날 다시 한다)"""
     S = load(STATE, {'since': '20261219', 'since_month': '202612', 'weeks': {}, 'months': {}})
     book, bad = load(BOOK, {'cands': {}}), []
@@ -348,11 +348,13 @@ def tick(cache, ledger, now, fetch=True):
         n = {c['track'] for c in book['cands'].values() if stage not in c and (stage == 'first' or (c.get('first') or {}).get('ok'))}
         if n and fetch:
             back.fetch(D, n)
+        back.UNTIL[0] = until
         r = back.exam(D, book, stage, only, keep=keep)
         left = [c['id'] for c in book['cands'].values() if stage not in c and (stage == 'first' or (c.get('first') or {}).get('ok'))]
         if left:
             raise RuntimeError(f'시험하지 못한 후보 {len(left)}개')
         return r
+    until, more = time.monotonic() + minutes * 60 if minutes else None, ''
     for job in todo:
         t0 = time.time()
         try:
@@ -378,9 +380,17 @@ def tick(cache, ledger, now, fetch=True):
                 S['months'].setdefault(month, {}).update(done=now.isoformat(timespec='minutes'), tested=len(r), passed=sum(c['final']['ok'] for c in r), asked=change.propose(HUB, ledger, month, now))
                 tell.trial(HUB, now.isoformat(), 'final', S['months'][month])
         except Exception as e:
-            bad.append(f'{job}: {type(e).__name__} {str(e)[:160]}')
+            if type(e).__name__ == 'Later':
+                more = str(e)
+            else:
+                bad.append(f'{job}: {type(e).__name__} {str(e)[:160]}')
         keep()
         print(f'{job} {(time.time() - t0) / 60:.1f}분', flush=True)
+        if more:                                              # 자리를 비켜 준다. 남은 것은 다음 회차가 이어서 한다
+            print('시간이 되어 여기까지:', more)
+            S['bad'] = bad
+            keep()
+            return bad
     try:
         import change
         bad += change.verify(HUB, ledger, now, cli)
@@ -434,6 +444,7 @@ def main():
     ap.add_argument('--cache')
     ap.add_argument('--ledger')
     ap.add_argument('--no-fetch', action='store_true')
+    ap.add_argument('--minutes', type=float, help='시험에 쓸 시간. 다 되면 적어 두고 물러나 다음 회차가 이어서 한다')
     o = ap.parse_args()
     now = dt.datetime.now(KST)
     if o.cmd == 'take':
@@ -481,7 +492,7 @@ def main():
         print(' · '.join(bad) or '밀린 회차 없음')
         sys.exit(1 if bad else 0)
     elif o.cmd == 'tick':
-        bad = tick(o.cache, o.ledger, now, not o.no_fetch)
+        bad = tick(o.cache, o.ledger, now, not o.no_fetch, o.minutes)
         if bad:
             sys.exit('다음 회차에 다시 할 것: ' + ' · '.join(bad))
     else:
