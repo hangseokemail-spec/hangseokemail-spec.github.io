@@ -1,9 +1,22 @@
 {
- "at": "2026-12-27T14:55+09:00",
- "state": "정상",
+ "at": "2026-12-27T15:00+09:00",
+ "state": "늦음",
  "warn_min": 30,
  "alarm_min": 45,
  "waiting": 6,
- "late": [],
+ "late": [
+  {
+   "job": "agents-sync",
+   "why": "watch",
+   "since": "2026-12-27T14:27+09:00",
+   "min": 33
+  },
+  {
+   "job": "report-lens",
+   "why": "after",
+   "since": "2026-12-27T14:26+09:00",
+   "min": 33
+  }
+ ],
  "letter_at": "2026-12-27T11:05+09:00"
 }
