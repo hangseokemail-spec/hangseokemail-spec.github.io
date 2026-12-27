@@ -1,6 +1,6 @@
 {
-"asof": "2026-12-26",
-"built_at": "2026-12-26T14:47+09:00",
+"asof": "2026-12-27",
+"built_at": "2026-12-27T12:54+09:00",
 "note": "SEC companyfacts·submissions 공개 숫자만(AI 0) — core/radar/code_cards.py",
 "by": {
 "ABT": {
@@ -241,7 +241,7 @@
 "gross_margin_qoq_bp": -90
 }
 ],
-"fetched_at": "2026-12-21T04:16:54+00:00"
+"fetched_at": "2026-12-27T03:54:40+00:00"
 },
 "ADBE": {
 "cik": 796343,
@@ -2584,7 +2584,7 @@
 "inventory_yoy_pct": 38.6
 }
 ],
-"fetched_at": "2026-12-26T05:47:14+00:00"
+"fetched_at": "2026-12-27T03:54:32+00:00"
 },
 "BSX": {
 "cik": 885725,
@@ -9697,7 +9697,7 @@
 "receivables_yoy_pct": 31.0
 }
 ],
-"fetched_at": "2026-12-21T04:17:08+00:00"
+"fetched_at": "2026-12-27T03:54:45+00:00"
 },
 "NFLX": {
 "cik": 1065280,
@@ -11653,7 +11653,7 @@
 "gross_margin_qoq_bp": -240
 }
 ],
-"fetched_at": "2026-12-21T04:17:02+00:00"
+"fetched_at": "2026-12-27T03:54:43+00:00"
 },
 "SAN": {
 "cik": 891478,
@@ -13848,7 +13848,7 @@
 "receivables_yoy_pct": 11.4
 }
 ],
-"fetched_at": "2026-12-21T04:17:13+00:00"
+"fetched_at": "2026-12-27T03:54:46+00:00"
 },
 "VRT": {
 "cik": 1674101,
