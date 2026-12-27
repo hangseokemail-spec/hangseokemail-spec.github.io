@@ -870,3 +870,4 @@
 {"at": "2026-12-27T09:00:01+09:00", "id": "20261227-astra-munche1225-3", "who": "gpt", "route": null, "model": "codex:gpt-6.3-astra", "sec": 575, "tokens": null, "kind": null, "title": "브리프 12/25 판 구어체를 문어체로 3/4", "where": "home-desktop-knu9eat"}
 {"at": "2026-12-27T09:17:12+09:00", "id": "20261227-astra-munche1225-1", "who": "gpt", "route": null, "model": "codex:gpt-6.3-astra", "sec": 298, "tokens": null, "kind": null, "title": "브리프 12/25 판 구어체를 문어체로 1/4"}
 {"at": "2026-12-27T09:35:20+09:00", "id": "20261227-astra-munche1225-2", "who": "gpt", "route": null, "model": "codex:gpt-6.3-astra", "sec": 327, "tokens": null, "kind": null, "title": "브리프 12/25 판 구어체를 문어체로 2/4"}
+{"at": "2026-12-27T09:37:40+09:00", "id": "20261227-astra-munche1225-b1", "who": "gpt", "route": null, "model": "codex:gpt-6.3-astra", "sec": 108, "tokens": null, "kind": null, "title": "브리프 12/25 판 구어체를 문어체로 b1/6"}
