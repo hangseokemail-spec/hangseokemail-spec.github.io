@@ -1,0 +1,13 @@
+{
+ "key": "gate-home-home-desktop-knu9eat-brief",
+ "by": "home-desktop-knu9eat",
+ "at": "2026-12-27T16:47:43+09:00",
+ "until": "2026-12-27T17:37:43+09:00",
+ "lane": "brief",
+ "run": "8fb29e10-1798357656",
+ "sha": "8fb29e10dcf6",
+ "ct": 1798357651,
+ "apps": {
+  "brief": "9dfa7289ddc99441"
+ }
+}
