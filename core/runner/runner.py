@@ -1974,13 +1974,47 @@ def home_alive(now):
 
 
 _PLAN = {'t': 0, 'p': {}}
+_QUIET = {'at': None, 'on': False}
+
+
+def home_note(d):
+    """넘김 기록 한 줄 — 어느 작업을 집이 안 잡아 서버가 이어받았나(노선도 devices·하루 집계가 읽음)"""
+    try:
+        with open(root('state', 'log', 'home-takeback.jsonl'), 'a', encoding='utf-8') as f:
+            f.write(json.dumps(d, ensure_ascii=False) + '\n')
+    except OSError:
+        pass
+
+
+def home_quiet(now):
+    """켜졌다는 기록은 있는데 잡지 않는 때(12/27: 07~09시에 86번 묻고 되찾느라 아침 작업이 세 시간 밀림).
+    최근 60분 안에 잇달아 세 번 안 잡았으면, 마지막으로 되찾은 때부터 home_quiet_min(기본 30)분은 묻지 않고 서버가 바로 돈다."""
+    if _QUIET['at'] and abs((now - _QUIET['at']).total_seconds()) < 20:
+        return _QUIET['on']
+    rows = []
+    try:
+        with open(root('state', 'log', 'home-takeback.jsonl'), 'rb') as f:
+            f.seek(0, 2)
+            f.seek(max(0, f.tell() - 4096))
+            for x in f.read().decode('utf-8', 'ignore').splitlines()[-4:]:
+                try:
+                    d = json.loads(x)
+                    rows.append((d['why'], (now - dt.datetime.fromisoformat(d['took_back'])).total_seconds() / 60))
+                except (ValueError, KeyError, TypeError):
+                    pass
+    except OSError:
+        pass
+    last = rows[-3:]
+    on = len(last) == 3 and all(w == 'no_claim' and 0 <= m <= 60 for w, m in last) and last[-1][1] < SERVER.get('home_quiet_min', 30)
+    _QUIET.update(at=now, on=on)
+    return on
 
 
 def home_wanted(job, now):
     """이 작업을 켜진 PC에 먼저 물을까(12/25 석스님 11:07 "켜져 있을때는 그걸 최대한 먼저 활용해").
     PC가 켜졌다는 기록(alive)이 하나라도 있으면 core/home/plan.json 판정 + 그 PC가 잡을 수 있는지(공개 전용·비밀값)로,
     아직 아무 PC도 alive를 안 올렸으면 예전처럼 home_first 작업만 시간 창(on_hours)으로."""
-    if not home_window(now):
+    if not home_window(now) or home_quiet(now):
         return False
     alive = home_alive(now)
     if not alive:
@@ -2066,6 +2100,7 @@ def home_check(job, js, now):
         night_back(js, hr['why'], mk.get('status', 'ok'))   # 밤으로 미룬 코드 감시 — rec_finish와 같게
         write_log({'job': name, 'lane': lane_of(job), 'why': hr['why'], 'slot': (hr.get('slot') or '')[11:16] or None, 'start': mk.get('start', hr['asked']), 'end': mk['done'],
                    'sec': mk.get('sec'), 'status': mk.get('status', 'ok'), 'pushed': bool(mk.get('pushed')), 'seat': mk.get('where', 'home')})
+        home_note({'job': name, 'asked': hr['asked'], 'took_back': now.isoformat(timespec='seconds'), 'why': 'home_done'})   # 잡아서 끝냈다. 잇달아 안 잡은 셈을 끊는다
         return 'done'
     c = hr_json(f"core/claims/{home_key(name, hr['stamp'])}.json") or {}
     try:
@@ -2078,11 +2113,7 @@ def home_check(job, js, now):
     # 두 컴퓨터 잠금은 PC 쪽이 맡음: runjobs는 HOME_TAKE_S 안의 표시만 잡는다(서버 이어받기보다 먼저 끝남).
     js.pop('home_run')
     say(f'집 PC가 {HOME_ASK_S}초 안에 안 잡음 — 서버가 이어받음: {name}')
-    try:   # 넘김 기록 — 어느 작업을 집이 안 잡아 서버가 이어받았나(노선도 devices·하루 집계가 읽음)
-        with open(root('state', 'log', 'home-takeback.jsonl'), 'a', encoding='utf-8') as f:
-            f.write(json.dumps({'job': name, 'asked': hr['asked'], 'took_back': now.isoformat(timespec='seconds'), 'why': 'home_failed' if mk.get('home_failed') else 'no_claim'}, ensure_ascii=False) + '\n')
-    except OSError:
-        pass
+    home_note({'job': name, 'asked': hr['asked'], 'took_back': now.isoformat(timespec='seconds'), 'why': 'home_failed' if mk.get('home_failed') else 'no_claim'})
     js['pending'] = {'why': hr['why'], 'changed': hr.get('changed', []), 'at': now.isoformat(), 'home_tried': True, 'took_back': now.isoformat(timespec='seconds'),
                      'back_why': 'home_failed' if mk.get('home_failed') else 'no_claim', **({'slot': hr['slot']} if hr.get('slot') else {}), **({'since': hr['since']} if hr.get('since') else {})}
     return 'back'
