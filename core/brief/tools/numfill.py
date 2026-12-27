@@ -645,6 +645,17 @@ def lint_token(body):
     return None if ok else f'풀에 없음({how}) {spec["series"]}'
 
 
+def voice_lines(doc):
+    """말투 막음(core/polish/voice.py) — 긴 문장·'바로잡는다'류·되풀이된 실수. 못 읽으면 빈 목록."""
+    try:
+        sys.path.insert(0, os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', 'polish')))
+        import voice
+        return voice.lines(doc)
+    except Exception as e:  # noqa: BLE001
+        print(f'말투 검사 못 돎: {type(e).__name__}', file=sys.stderr)
+        return []
+
+
 def lint(doc):
     """→ [(path, tok, 오류)] — 풀이 있으면 실제로 풀어 보고, 없으면 모양·계열만."""
     out = []
@@ -1058,6 +1069,9 @@ def main():
                 fact = bool(re.search(r'(hot\[\d+\]\.)?(fact|numrow)', p_)) and 'label' not in p_
                 print(f'{pth} {p_}: 손 숫자 {h_}' + (' — 사실 칸이라 잠금 실패' if fact else ' — 경고'))
                 bad += fact
+            for ln in voice_lines(doc):   # 12/27 석스님 "매번 똑같게 하지 말고" — 쓴 기자가 넘기기 전에 스스로 고친다
+                print(f'{pth} {ln}')
+                bad += 1
         print(f'토큰 검사 {"(풀 있음 — 실제 값)" if pool_here() else "(풀 없음 — 모양·계열만)"} · 문제 {bad}', file=sys.stderr)
         sys.exit(1 if bad else 0)
     elif a.cmd == 'fixture':

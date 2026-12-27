@@ -1,5 +1,11 @@
 # RUN-front — 예약 ② 「석스 브리프 의미 쓰기」 절차 (원본, 2026-12-07 B 공정)
 
+> ## ★ 맨 먼저: 읽히는 글인가 (석스님 2026-12-27, 12/29 판부터, 이 상자가 아래 모든 줄보다 우선)
+> "문단 정렬 제대로..아래쪽 도형과 문단 가로폭을 맞춰야지", "글만 보면 이해가 되야지 뭘 풀어서 얘기해", "제발 스킬 등록하고 글 쓸 때 그 스킬 써서 다시는 동일한 지적 안받게 해".
+> 1. **글을 쓰기 전에** 스킬 `seoks-reading-page`(`core/skills/seoks-reading-page/SKILL.md`)를 읽고 그대로 쓴다. 파일이 아직 없으면 `core/polish/BOOK.md` 맨 앞 확인표와 `core/polish/STYLE.md` 2-2(한 번 읽고 결론을 안다)·5-3(문단의 양끝)을 읽는다. 글을 맡기는 하위 자리(기자, 윤문 기자)의 지시문에도 이 줄을 넣는다.
+> 2. **내보내기 전에** 제목, 총평, 핫이슈 결론을 앞뒤 글 없이 한 번만 읽는다. 누가 무엇을 하고, 그래서 좋은지 나쁜지, 무엇을 볼지가 바로 떠오르지 않으면 풀이를 덧붙이지 말고 그 문장을 다시 쓴다.
+> 3. **통과해야 나간다.** 스킬의 검사와 필수 확인표(M01~M15)에 빈 줄이 있으면 `lock.py --pre`가 막고, 문단 너비가 상자와 다르면 화면 검사가 막는다.
+
 > **기본 모토(12/23 석스님)**: 판단하거나 고르거나 의견을 쓰기 전에 `core/future/MOTTO.md`를 읽는다. 오늘 뉴스가 이미 시작된 변화의 흔적인지, 하루짜리 소식인지 가린다. 고른 꼭지의 카드에 침투율 2~20%나 사람들의 행동이 처음 바뀐 숫자가 있으면 뒤 단락에 묻지 말고 첫 근거로 쓴다(없으면 쓰지 않는다). 고르는 규칙과 칸은 이 파일을 따른다.
 
 > ## ★ 판 날짜별 유효 규칙은 한 곳 — `core/brief/rules_by_date.json` (12/13 GPT 검토 반영 결정 6번, 12/15 판부터)
@@ -96,6 +102,7 @@ python3 core/brief/tools/brief_select.py check  D/slate.json                    
 - **축-semi 메모리 알림(12/9 O-hq-서버디램선행)**: 코드(`core/thesis/memory_srv.py`, feed-industry 18:25)가 서버 DDR5 RDIMM 현물의 문턱 넘음(4주 부호 바뀜·±10%·현물이 계약 아래로/다시 위로·전고점 −20% 첫 돌파)에 소화 카드(`thr: memory-cycle`, 등급 A, `by: code:memory_srv`) 한 장을 만든다 — desk는 이 카드를 반도체 핫이슈 후보로 받고, 기자는 '뷰 다시 보기' 신호로만 쓴다(단독 매매 신호·꺾임 단정 금지, 값은 방향만). 12/23까지는 그림자라 카드가 오지 않는다.
 
 **기자 규칙(지시문에 그대로)**
+0. **쓰기 전에 받은 자료의 `_writing`을 읽는다**(slate.json에 저절로 붙는다. 지금까지 윤문이 가장 많이 고친 실수와 고친 예다. 없으면 `python3 core/polish/plain.py --guide`). 편집 진행은 기자 지시문 맨 끝에 `_writing` 전체를 그대로 붙인다. 다 쓴 뒤 5번 자기 점검이 같은 실수, 100자 넘는 문장, 자기 글을 고친다는 말을 찾으면 끝 코드 1이다. 고치고 넘긴다.
 1. 카드에 있는 사실은 다시 찾지 않는다. **확신(conf) 80 미만만** 원문·웹을 **항목당 3회**까지 다시 본다. 자리마다 몫이 있다: 축 12줄, 창문 12줄, 반론 5줄. 같은 자리에 기자가 둘 이상이면 편집 진행이 지시문에 기자마다의 몫을 나눠 적는다(축 셋이면 4줄씩). 기자는 제 줄만 세고 몫이 차면 멈춘다(함께 도는 기자의 줄 수는 볼 수 없어 12/25에 77줄이 됐다). 볼 때마다 `D/research.jsonl`에 한 줄 `{"hot":N,"q":"…","url":"…","seat":"…","at":"HH:MM"}`. 핫이슈 칸 `research`에 그 항목 횟수.
 2. 사실 칸(`fact` 3~4줄 배열, `numrow` 2~4칸)의 숫자는 **모두 토큰** `⟦series|measure|fmt⟧`(예 `⟦px:^SOX|d1|pct1⟧`·`⟦us10y|d1|bp⟧`·`⟦card:<event_id>#1⟧`). 직접 친 숫자(%·$·bp·억·조·배·쉼표 숫자·소수)는 잠금 실패. 날짜·호수·만기(10년물)·제품 이름(H100)은 괜찮다.
 3. `meaning`(이면의 의미)은 사실보다 길게, 세 축·실과 잇는 `link`, `wrong_if`(이 해석이 틀리려면), `src[{name,url,grade}]`, `conf`, `by`(자리), 근거 `cards`.
@@ -136,19 +143,21 @@ python3 core/brief/tools/numfill.py lint H
 ## 5-1. 윤문 — 윤문 기자 한 명이 판 전체를 다시 읽는다 (07:40~07:56, 12/23 판부터 · 석스님 12/22 20:55)
 석스님 12/22: "브리프의 말투가 너무 구린데.. 이거 윤문 한명 붙어서 다시봐". 그때까지는 제미나이가 칸마다 단어만 고치고, 글 전체의 말투를 보는 사람이 없었다. (12/8 "내용은 클로드가 쓰지만 윤문.. 즉 표현은 제미나이가 한번 검토하게 하고"는 그대로 — 제미나이 제안은 윤문 기자의 재료다.)
 > **12/24 판부터 (석스님 12/23 05:46 "첨부터 이렇게 안쓰면 되는데" · 06:13 "비즈니스 경제지들이 사용하는 말투와 표현을 하면 좋겠어")**
-> - 글을 쓰는 모든 기자는 **쓰기 전에** `core/polish/STYLE.md` 1·2절(기사체)과 `python3 core/polish/plain.py --guide`를 읽는다. 윤문이 고쳐 줄 것을 믿고 쓰지 않는다.
+> - 글을 쓰는 모든 기자는 **쓰기 전에** `core/polish/STYLE.md` 1·2절(기사체)과 2-1절(문어체)과 `python3 core/polish/plain.py --guide`를 읽는다. 윤문이 고쳐 줄 것을 믿고 쓰지 않는다.
 > - **되풀이된 실수(12/24 판)**: 매도가 번진다 → 매도세가 번진다 · 이익 전망이 깎인다 → 하향 조정된다 · 이름표의 '몫'·'(약)'·'(이상)' → '비중'·'(근사치)'·'(최소)' · 투자자들은 ~않았다고 추정된다 → ~않은 것으로 추정된다 · 급등한 데(⟦…⟧) 이어 → 급등(⟦…⟧)에 이어.
-> - 한 건을 다 쓰면 **쓴 기자가 스스로** 처음부터 다시 읽고 `python3 core/polish/plain.py --warn-only D/hot-<n>.json`(증권가는 `D/street.json`)에 걸린 문장을 고친 뒤 넘긴다. '막음'은 모두 고치고 '표시'는 문맥을 보고 정한다. 07:40까지 못 고친 것은 그대로 넘긴다.
-> - 아래 윤문 기자는 12/29 판까지 오퍼스(judge 등급) 한 자리가 맡는다. 12/30 판부터 1/5 판까지는 소넷(work 등급)이 새로 쓰지 않고 걸린 곳만 표시하고, 고치는 것은 쓴 기자가 한다. 그 뒤에는 쓴 기자의 점검만 남긴다(`core/polish/DAILY.md`).
-> - 도구가 고장 나거나 시간이 모자라면 원고 그대로 낸다. 말투 때문에 08:20 잠금을 늦추지 않는다.
+> - 한 건을 다 쓰면 **쓴 기자가 스스로** 처음부터 다시 읽고 `python3 core/polish/plain.py --warn-only D/hot-<n>.json`(증권가는 `D/street.json`)에 걸린 문장을 고친 뒤 넘긴다. '막음'은 모두 고치고 '표시'는 문맥을 보고 정한다.
+> - **아래 윤문 기자는 석스님이 "이제 됐다"고 하실 때까지 오퍼스(judge 등급) 한 자리가 맡는다**(12/27. 12/30부터 소넷으로 바꾸려던 계획은 미룸).
+> - **말투는 이제 막는다**(12/27 석스님 "글에서 말투의 어색함이 너무 많아서 못 읽겠어 … 매번 똑같게 하지 말고.."). `core/polish/voice.py`가 ① 100자 넘는 문장 ② "이 판단은 바로잡는다", "이 지면은", "어제 2위 기사의 설명을 거둔다"처럼 자기 글을 말하는 문장 ③ plain.json '막음' ④ 정해진 횟수를 넘은 되풀이 실수를 찾으면 `numfill.py lint`, `polish.py finish`, `lock.py --pre`가 모두 끝 코드 1이다. 경고로 보고 넘기지 않는다. 08:20·08:23 잠금도 막힌다. 08:26부터는 마감이 먼저라 나가고, 남은 문장은 나간 판을 고쳐 올린다.
+> - **윤문은 넷이 본다**: 윤문 기자(오퍼스)와 제미나이·뮤즈·피클. 셋에게는 서버(`polish-open`)가 06:45 핫이슈, 07:20 총평 원고를 `core/polish/read/`에 열어 준다. 답은 `polish_round.py show --stage front --date <date>`(07:35 뒤), `--stage judge`(07:55 뒤)로 본다. 그때까지 온 것만 고른다. 안 온 것은 기다리지 않는다. 고른 것은 `{path: 고친 글}`로 적어 `polish_round.py put --stage … --date <date> --pick <파일> --into D/*.json H/front.json H/brief.json`으로 넣는다.
 
-**판이 먼저다**: 07:56이 되면 그때까지 된 것만 넣고 넘어간다. 윤문 기자가 늦거나 실패하면 제미나이 제안만, 그것도 없으면 원래 원고 그대로 낸다. 윤문 때문에 08:20 잠금을 늦추지 않는다.
+**판이 먼저다**: 07:56이 되면 그때까지 된 것만 넣고 넘어간다. 윤문 기자가 늦거나 실패하면 편집 진행이 `voice.py`가 짚은 문장만이라도 직접 고친다. 바깥 셋의 답을 기다리느라 늦추지 않는다.
 1. 07:40 assemble·check가 통과하면 둘을 **동시에** 시작한다.
-   - 제미나이: `python3 core/brief/tools/polish.py req --id <YYYYMMDD>-gem-polish-front --src D/hot-*.json D/street.json`(기한은 빼면 07:56, 시험 모드는 id 끝 `-rehearsal`) → 커밋·푸시. 서버 agent-tasks가 1~2분 안에 돌린다.
+   - 제미나이: 서버 `polish-open`이 06:45에 이미 맡겼으면(`core/brief/polish/round/<YYYYMMDD>-front.json`이 있으면) 건너뛴다. 없을 때만 `python3 core/brief/tools/polish.py req --id <YYYYMMDD>-gem-polish-front --src D/hot-*.json D/street.json`(기한은 빼면 07:56, 시험 모드는 id 끝 `-rehearsal`) → 커밋·푸시. 서버 agent-tasks가 1~2분 안에 돌린다.
    - **윤문 기자**(judge 등급 새 자리 하나, 오늘 글을 쓰지 않은 사람): 읽을 것은 `D/hot-*.json`·`D/street.json`의 글, `core/polish/STYLE.md`, polish.py `GUIDE`, `polish.py tone --src D/hot-*.json D/street.json` 결과뿐. 카드·원글은 주지 않는다. 먼저 판 전체를 한 번 읽고, 어색한 칸은 칸 전체를 다시 쓴다.
+   - **필수 확인표**(12/27 석스님 "윤문팀은 필수적으로 확인하게 하고", 12/29 판부터): 시작 전에 `core/polish/BOOK.md` 맨 앞 표를 읽고, 끝나면 `python3 core/polish/must.py blank > D/must-front.json`에 줄마다 "없음" 또는 "고침: 무엇을"을 적어 `python3 core/polish/must.py sign --app brief --stage front --date <date> --who "윤문 기자" --file D/must-front.json`으로 남기고 `core/polish/signed/`를 함께 커밋한다. **없거나 빈 줄이 있으면 `lock.py --pre`가 막는다.**
 2. 윤문 기자는 화면에 보이는 순서로 쓴다: ① 모든 건의 `title`·`grid`·`short` → ② 1~3위 `meaning`·`fact`·`link`·`wrong_if` → ③ `contra` → ④ 나머지. 한 건이 끝날 때마다 `D/polish-front-decisions.json`([{path, verdict, final, note}])에 덧붙여, 중간에 끊겨도 앞쪽은 살린다. path는 `polish.py items --src …`가 보여 주는 그대로. "자료는 12/21까지다" 같은 묵은 날짜 안내를 지운 칸에는 `"drop_date": true`를 붙인다(붙이지 않으면 막힌다).
    - 제미나이 결과가 07:50 전에 오면(`polish.py wait --id … --until 07:50` → `show`) 아직 안 쓴 칸에 참고한다. `accept` 제안 그대로 · `adapt` 고쳐 받음 · `reject` 버림 · `self` 윤문 기자가 직접.
-   - 사실·숫자·날짜·출처·조건·판단의 방향과 세기는 바꾸지 않는다. 지난 판의 정정·철회는 빼지 않는다. `short`는 `ref`가 가리키는 문단과 어긋나지 않게.
+   - 사실·숫자·날짜·출처·조건·판단의 방향과 세기는 바꾸지 않는다. 지난 판과 달라진 사실은 빼지 않되 '바로잡는다'고 말하지 않고 바뀐 내용만 쓴다. `short`는 `ref`가 가리키는 문단과 어긋나지 않게.
 3. 07:54 편집 진행이 판정 파일에서 뜻이 달라진 칸이 없는지 훑고(있으면 그 줄을 `reject`) `polish.py apply --id … --decisions D/polish-front-decisions.json` → **반드시 끝 순서 한 번**: `python3 core/brief/tools/polish.py finish --draft D --out H --date <date>`(시험 모드 `--rehearsal`) = 재조립 → `select check` → `numfill lint` → `checks.py layout2 H --ed` → `lock.py --pre`, 끝에 **검사본 지문**(fp). 07:45 뒤 어떤 고침이든 마지막은 `finish`(결정 7번). apply는 자리표(⟦⟧)·숫자·문단 수가 달라지거나 글자 상한을 넘은 칸을 막고 원문을 둔다.
    - 08:20 잠금은 잠금 대상 지문과 마지막 `lock --pre` 지문을 대조해 `core/brief/check/<date>.json`의 `fp_match`에 남긴다(다르면 경고 — 윤문·수정 뒤 `finish`를 안 돌린 것).
    - `finish`가 윤문 때문에 실패하면 그 칸만 원문으로 되돌리고 다시 한 번. 그래도 안 되면 윤문 전 원고로 낸다(apply 전에 `cp -r D D.before-polish`).

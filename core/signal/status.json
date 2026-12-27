@@ -1,131 +1,7 @@
 {
  "about": "신호줄 감시(서버 signal-watch) 편지 상태 — core/signal/README.md",
- "updated": "2026-12-27T07:02:53+09:00",
+ "updated": "2026-12-27T19:43:32+09:00",
  "letters": {
-  "core/b/inbox/20261225-2141-A한도-gmail-daily.md": {
-   "app": "b",
-   "status": "fired",
-   "at": "2026-12-25T21:57:11+09:00",
-   "note": "Actions 예비 신호선이 먼저 깨움"
-  },
-  "core/signal/a-takeover/inbox/20261225-2212-금융-침투율-목록-이어서.md": {
-   "app": "a-takeover",
-   "status": "no-route",
-   "at": "2026-12-25T22:18:14+09:00"
-  },
-  "core/signal/a-takeover/inbox/20261225-2215-finance-글소식-밀린글-확인.md": {
-   "app": "a-takeover",
-   "status": "no-route",
-   "at": "2026-12-25T22:18:14+09:00"
-  },
-  "core/signal/b/inbox/20261225-2230-hq-공지-아스트라에-맡기기.md": {
-   "app": "b",
-   "status": "deferred",
-   "at": "2026-12-25T22:18:14+09:00",
-   "not_before": "2026-12-28T20:00:00+09:00",
-   "note": "계정 B 쉼 창"
-  },
-  "core/signal/hq/inbox/20261225-2301-자리밀림.md": {
-   "app": "hq",
-   "status": "deferred",
-   "at": "2026-12-25T23:06:35+09:00",
-   "not_before": "2026-12-28T20:00:00+09:00",
-   "note": "계정 B 쉼 창"
-  },
-  "core/signal/hq/inbox/20261225-1135-b-결과.md": {
-   "app": "hq",
-   "status": "fired",
-   "at": "2026-12-26T00:05:38+09:00",
-   "note": "Actions 예비 신호선이 먼저 깨움"
-  },
-  "core/signal/hq/inbox/20261225-1206-b-결과.md": {
-   "app": "hq",
-   "status": "fired",
-   "at": "2026-12-26T00:05:38+09:00",
-   "note": "Actions 예비 신호선이 먼저 깨움"
-  },
-  "core/signal/hq/inbox/20261225-1219-b-결과.md": {
-   "app": "hq",
-   "status": "fired",
-   "at": "2026-12-26T00:05:38+09:00",
-   "note": "Actions 예비 신호선이 먼저 깨움"
-  },
-  "core/signal/hq/inbox/20261225-1240-b-결과.md": {
-   "app": "hq",
-   "status": "fired",
-   "at": "2026-12-26T00:05:38+09:00",
-   "note": "Actions 예비 신호선이 먼저 깨움"
-  },
-  "core/signal/hq/inbox/20261225-1306-b-결과.md": {
-   "app": "hq",
-   "status": "fired",
-   "at": "2026-12-26T00:05:38+09:00",
-   "note": "Actions 예비 신호선이 먼저 깨움"
-  },
-  "core/signal/hq/inbox/20261225-1409-b-결과.md": {
-   "app": "hq",
-   "status": "fired",
-   "at": "2026-12-26T00:05:38+09:00",
-   "note": "Actions 예비 신호선이 먼저 깨움"
-  },
-  "core/signal/hq/inbox/20261225-1505-b-결과.md": {
-   "app": "hq",
-   "status": "fired",
-   "at": "2026-12-26T00:05:38+09:00",
-   "note": "Actions 예비 신호선이 먼저 깨움"
-  },
-  "core/signal/hq/inbox/20261225-1726-b-결과.md": {
-   "app": "hq",
-   "status": "fired",
-   "at": "2026-12-26T00:05:38+09:00",
-   "note": "Actions 예비 신호선이 먼저 깨움"
-  },
-  "core/signal/hq/inbox/20261225-1744-b-결과.md": {
-   "app": "hq",
-   "status": "fired",
-   "at": "2026-12-26T00:05:38+09:00",
-   "note": "Actions 예비 신호선이 먼저 깨움"
-  },
-  "core/b/inbox/20261225-1925-finance-노선도-저울-바뀐점-확인하고-적기.md": {
-   "app": "b",
-   "status": "deferred",
-   "at": "2026-12-26T00:05:38+09:00",
-   "not_before": "2026-12-28T20:00:00+09:00",
-   "note": "계정 B 쉼 창"
-  },
-  "core/b/inbox/20261225-1937-A한도-command-pickup.md": {
-   "app": "b",
-   "status": "fired",
-   "at": "2026-12-26T00:05:38+09:00",
-   "note": "Actions 예비 신호선이 먼저 깨움"
-  },
-  "core/b/inbox/20261225-2043-A한도-vooy-take.md": {
-   "app": "b",
-   "status": "fired",
-   "at": "2026-12-26T00:05:38+09:00",
-   "note": "Actions 예비 신호선이 먼저 깨움"
-  },
-  "core/signal/hq/inbox/20261225-2115-b-결과.md": {
-   "app": "hq",
-   "status": "deferred",
-   "at": "2026-12-26T00:05:38+09:00",
-   "not_before": "2026-12-28T20:00:00+09:00",
-   "note": "계정 B 쉼 창"
-  },
-  "core/signal/hq/inbox/20261225-2115-b-석코노미.md": {
-   "app": "hq",
-   "status": "deferred",
-   "at": "2026-12-26T00:05:38+09:00",
-   "not_before": "2026-12-28T20:00:00+09:00",
-   "note": "계정 B 쉼 창"
-  },
-  "core/signal/hq/inbox/20261225-2122-b-결과.md": {
-   "app": "hq",
-   "status": "deferred",
-   "at": "2026-12-26T00:05:38+09:00",
-   "not_before": "2026-12-28T20:00:00+09:00",
-   "note": "계정 B 쉼 창"
-  },
   "core/b/inbox/20261225-2157-A한도-command-pickup.md": {
    "app": "b",
    "status": "fired",
@@ -534,6 +410,143 @@
    "app": "hq",
    "status": "deferred",
    "at": "2026-12-27T07:02:53+09:00",
+   "not_before": "2026-12-28T20:00:00+09:00",
+   "note": "계정 B 쉼 창"
+  },
+  "core/signal/hq/inbox/20261227-0725-duet-연산부족하면-다른AI로-끝까지.md": {
+   "app": "hq",
+   "status": "deferred",
+   "at": "2026-12-27T07:16:24+09:00",
+   "not_before": "2026-12-28T20:00:00+09:00",
+   "note": "계정 B 쉼 창"
+  },
+  "core/signal/hq/inbox/20261227-0730-duet-브리프·석코노미-말투막음과-윤문셋.md": {
+   "app": "hq",
+   "status": "deferred",
+   "at": "2026-12-27T07:26:01+09:00",
+   "not_before": "2026-12-28T20:00:00+09:00",
+   "note": "계정 B 쉼 창"
+  },
+  "core/b/inbox/20261227-0811-wealth-협의체확인-2026-12-27-5496d2.md": {
+   "app": "b",
+   "status": "deferred",
+   "at": "2026-12-27T08:13:49+09:00",
+   "not_before": "2026-12-28T20:00:00+09:00",
+   "note": "계정 B 쉼 창"
+  },
+  "core/signal/hq/inbox/20261227-0905-자리밀림.md": {
+   "app": "hq",
+   "status": "deferred",
+   "at": "2026-12-27T09:09:17+09:00",
+   "not_before": "2026-12-28T20:00:00+09:00",
+   "note": "계정 B 쉼 창"
+  },
+  "core/signal/hq/inbox/20261227-0915-duet-문어체-빈공간-필수확인표.md": {
+   "app": "hq",
+   "status": "deferred",
+   "at": "2026-12-27T09:10:36+09:00",
+   "not_before": "2026-12-28T20:00:00+09:00",
+   "note": "계정 B 쉼 창"
+  },
+  "core/b/inbox/20261227-0910-A한도-fin-cards.md": {
+   "app": "b",
+   "status": "fired",
+   "at": "2026-12-27T09:58:32+09:00",
+   "url": "https://claude.ai/code/cse_01AmPJk99652eFuXJvsDMSSn"
+  },
+  "core/b/inbox/20261227-1000-해석실-eval-20261227.md": {
+   "app": "b",
+   "status": "deferred",
+   "at": "2026-12-27T10:02:45+09:00",
+   "not_before": "2026-12-28T20:00:00+09:00",
+   "note": "계정 B 쉼 창"
+  },
+  "core/signal/hq/inbox/20261227-1011-gemchat-결과.md": {
+   "app": "hq",
+   "status": "deferred",
+   "at": "2026-12-27T10:13:29+09:00",
+   "not_before": "2026-12-28T20:00:00+09:00",
+   "note": "계정 B 쉼 창"
+  },
+  "core/b/inbox/20261227-1012-깊이읽기-되짚기-2026-W52.md": {
+   "app": "b",
+   "status": "deferred",
+   "at": "2026-12-27T10:13:29+09:00",
+   "not_before": "2026-12-28T20:00:00+09:00",
+   "note": "계정 B 쉼 창"
+  },
+  "core/signal/finance/inbox/20261227-1032-gpt-bb-risk-review.md": {
+   "app": "finance",
+   "status": "no-route",
+   "at": "2026-12-27T10:34:39+09:00"
+  },
+  "core/signal/hq/inbox/20261227-1034-받는길없음.md": {
+   "app": "hq",
+   "status": "deferred",
+   "at": "2026-12-27T10:36:42+09:00",
+   "not_before": "2026-12-28T20:00:00+09:00",
+   "note": "계정 B 쉼 창"
+  },
+  "core/signal/hq/inbox/20261227-1105-자리밀림.md": {
+   "app": "hq",
+   "status": "deferred",
+   "at": "2026-12-27T11:08:42+09:00",
+   "not_before": "2026-12-28T20:00:00+09:00",
+   "note": "계정 B 쉼 창"
+  },
+  "core/signal/hq/inbox/20261227-1110-flow-데이터흐름-끊김.md": {
+   "app": "hq",
+   "status": "deferred",
+   "at": "2026-12-27T11:11:19+09:00",
+   "not_before": "2026-12-28T20:00:00+09:00",
+   "note": "계정 B 쉼 창"
+  },
+  "core/signal/hq/inbox/20261227-1340-대세-결정-기록-빠짐-2026-12-27.md": {
+   "app": "hq",
+   "status": "deferred",
+   "at": "2026-12-27T13:42:27+09:00",
+   "not_before": "2026-12-28T20:00:00+09:00",
+   "note": "계정 B 쉼 창"
+  },
+  "core/signal/hq/inbox/20261227-1425-gemchat-결과.md": {
+   "app": "hq",
+   "status": "deferred",
+   "at": "2026-12-27T15:31:17+09:00",
+   "not_before": "2026-12-28T20:00:00+09:00",
+   "note": "계정 B 쉼 창"
+  },
+  "core/signal/hq/inbox/20261227-1515-자리밀림.md": {
+   "app": "hq",
+   "status": "deferred",
+   "at": "2026-12-27T15:31:17+09:00",
+   "not_before": "2026-12-28T20:00:00+09:00",
+   "note": "계정 B 쉼 창"
+  },
+  "core/signal/hq/inbox/20261227-1555-muse-막힘.md": {
+   "app": "hq",
+   "status": "deferred",
+   "at": "2026-12-27T15:56:52+09:00",
+   "not_before": "2026-12-28T20:00:00+09:00",
+   "note": "계정 B 쉼 창"
+  },
+  "core/b/inbox/20261227-1709-글로벌리포트-깊이읽기.md": {
+   "app": "b",
+   "status": "deferred",
+   "at": "2026-12-27T17:11:36+09:00",
+   "not_before": "2026-12-28T20:00:00+09:00",
+   "note": "계정 B 쉼 창"
+  },
+  "core/signal/hq/inbox/20261227-1910-자리밀림.md": {
+   "app": "hq",
+   "status": "deferred",
+   "at": "2026-12-27T19:11:49+09:00",
+   "not_before": "2026-12-28T20:00:00+09:00",
+   "note": "계정 B 쉼 창"
+  },
+  "core/signal/hq/inbox/20261227-1940-노선도-점검-설명밀림.md": {
+   "app": "hq",
+   "status": "deferred",
+   "at": "2026-12-27T19:43:32+09:00",
    "not_before": "2026-12-28T20:00:00+09:00",
    "note": "계정 B 쉼 창"
   }

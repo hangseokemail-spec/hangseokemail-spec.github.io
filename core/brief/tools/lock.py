@@ -128,6 +128,9 @@ SRC_SAMPLE = False
 NUMFILL = mod('core/brief/numfill.py', 'core/brief/tools/numfill.py')
 PREDICT = mod('core/brief/predict.py', 'core/brief/tools/predict.py')
 PRED_CAP = 5  # 하루 예측 상한(O-hq-점선면 6)
+VOICE = mod('core/polish/voice.py')  # 말투 막음(12/27 석스님 "매번 똑같게 하지 말고") — --pre는 끝 코드 1, 잠금은 VOICE_BLOCK_UNTIL 전까지 막음
+MUST = mod('core/polish/must.py')  # 윤문팀 필수 확인표
+VOICE_BLOCK_UNTIL = dt.time(8, 25)  # 08:20·08:23 시도는 막고 08:26부터는 마감이 먼저 — 남은 것은 checks.voice에 적고 polish_round.py late가 고친 판으로 올린다
 WLINT = mod('core/tools/write_lint.py')  # 글 기준 금지어(core/WRITING.md 1-1·2절 — 12/9 제미나이 검토 5②)
 
 
@@ -222,7 +225,7 @@ META_KEYS = re.compile(r'(^|\.)(by|seat|seats|pid|id|ed|no|link|url|src|cards|ca
 
 # ───────────── 검사 (계약 3·4·6·7·9절) ─────────────
 MISSING = '[숫자 빠짐]'
-HARD = ('front 대기판 없음', '손 숫자', '숫자 빠짐(사실 칸)', 'front.summary', 'front.meaning.line', '옛 시세')  # 잠금을 막는 것('옛 시세'는 px_gate.py)
+HARD = ('front 대기판 없음', '손 숫자', '숫자 빠짐(사실 칸)', 'front.summary', 'front.meaning.line', '옛 시세', '말투 막음')  # 잠금을 막는 것('옛 시세'는 px_gate.py)
 
 
 def tlen(t):
@@ -440,6 +443,33 @@ def check(front, brief, mode='pre', nums=None):
             ck['write_lint'] = len(wr['fix'])
         except Exception as e:  # noqa: BLE001
             warn.append(f'write_lint 실패(건너뜀): {type(e).__name__}: {e}'[:200])
+    # 윤문팀 필수 확인표(core/polish/must.py) — 12/27 석스님 "윤문팀은 필수적으로 확인하게 하고". 마감(VOICE_BLOCK_UNTIL)이 지나면 판이 먼저 나가고 경고로 남는다
+    if MUST and (f or b):
+        try:
+            ms = MUST.errors('brief', ED)
+            ck['must'] = len(ms)
+            if ms and not REH and (mode == 'pre' or ('--deadline' not in A and NOW.time() < VOICE_BLOCK_UNTIL)):
+                err += ms
+            else:
+                warn += ms
+        except Exception as e:  # noqa: BLE001
+            warn.append(f'윤문 확인표 검사 실패(건너뜀): {type(e).__name__}: {e}'[:200])
+    # 말투: 긴 문장·'바로잡는다'류·되풀이된 실수. 전에는 경고라 12/25 판이 81문장 걸린 채 나갔다 → 이제 막는다
+    if VOICE and (f or b):
+        try:
+            vs = VOICE.lines({'front': f, 'brief': b})
+            ck['voice'] = len(vs)
+            if ED < VOICE.FROM:
+                warn += vs
+            elif mode == 'pre':
+                err += vs
+            elif vs and '--deadline' not in A and NOW.time() < VOICE_BLOCK_UNTIL and not REH:
+                err.append(f'말투 막음 {len(vs)}곳 — polish.py finish가 짚은 문장을 고쳐 대기판을 다시 쓴다')
+                warn += vs
+            else:
+                warn += vs
+        except Exception as e:  # noqa: BLE001
+            warn.append(f'말투 검사 실패(건너뜀): {type(e).__name__}: {e}'[:200])
     fr = (b.get('seats') or []) if b else []
     ck['fringe'] = 5 if any(isinstance(x, dict) and x.get('seat') == 'C' for x in fr) else ck['fringe']
     stats = {'hot': len(f.get('hot') or []), 'off_axis': ck['off_axis'], 'street': len(f.get('street') or []), 'preds': len(preds),
@@ -930,7 +960,7 @@ def cmd_lock():
         if all(e.startswith('옛 시세') for e in hard):
             print(f'막음({len(hard)}): 옛 시세로는 잠그지 않는다 — 시세가 들어오면 다음 시도에 잠금')
         else:
-            print(f'막음({len(hard)}): 손 숫자·사실 칸 숫자 빠짐·틀 빠짐은 잠그지 않는다 — 편집 진행이 고쳐 대기판을 다시 쓰면 다음 시도에 잠금')
+            print(f'막음({len(hard)}): 손 숫자·사실 칸 숫자 빠짐·틀 빠짐·말투(08:25 전)는 잠그지 않는다 — 편집 진행이 고쳐 대기판을 다시 쓰면 다음 시도에 잠금')
         return 1
     doc['locked_at'] = NOW.isoformat(timespec='minutes')
     doc['snap'] = snap_now(doc.get('asof'))

@@ -7,11 +7,12 @@
 장부는 허브의 screen-gate 갈래에 있다(main의 바쁜 푸시와 섞이지 않게 따로 둠).
   pass/<앱>-<해시>.json   이 화면 코드는 통과했다는 표. PR에서 통과해도 적히므로 병합하면 기다림 없이 나간다
   good/<앱>/…            마지막으로 통과한 화면 코드의 사본
-  good.json              {앱: {hash, at, commit, by}}
+  good.json              {앱: {hash, at, commit, by}}. by가 '먼저'이면 바뀐 탭만 통과해 먼저 나간 판(나머지 탭을 재는 중)
+  prev/<앱>/…            먼저 내보내기 앞의 판. 나머지 탭에서 막히면 이 판으로 되돌리고, 다 통과하면 지운다. prev/<앱>.json은 그 기록
   last/<앱>.json         main의 마지막 검사 결과(걸린 곳 목록). PR의 것은 last-pr/
   seen/<앱>.json · news.json   하루 두 번 살필 때 지금까지 본 곳과, 이번에 처음 본 곳
 
-쓰는 법: hold.py hash | need [--ledger 폴더] | record <결과 폴더> --ledger 폴더 [--main] | allow <앱> --why "까닭" --ledger 폴더 | apply <묶음 폴더> [--ledger 폴더]
+쓰는 법: hold.py hash | need [--ledger 폴더] | record <결과 폴더> --ledger 폴더 [--main] | early <앱> --ledger 폴더 | allow <앱> --why "까닭" --ledger 폴더 | apply <묶음 폴더> [--ledger 폴더]
 """
 import datetime as dt, glob, hashlib, json, os, shutil, subprocess, sys, tempfile
 
@@ -79,7 +80,8 @@ def keep_good(led, root, app, by, commit):
 def held(led, root):
     """붙잡을 앱. 붙잡힌 앱이 되돌릴 공용 파일을 함께 쓰는 앱도 같이 붙잡는다(새 화면과 옛 부품이 섞이지 않게)."""
     good = load(os.path.join(led, 'good.json'), {})
-    H = {a for a in UNITS if a in good and not passed(led, root, a)}
+    # 먼저 나간 판은 good의 해시와 같다. 아직 통과 표가 없어도 붙잡을 것이 없다
+    H = {a for a in UNITS if a in good and not passed(led, root, a) and good[a].get('hash') != code_hash(root, a)}
     grew = True
     while grew:
         grew = False
@@ -92,6 +94,38 @@ def held(led, root):
                     H.add(b)
                     grew = True
     return H, good
+
+
+def early(led, app, commit):
+    """바뀐 탭을 모든 크기와 두 엔진에서 통과한 새 화면을 먼저 내보낸다(12/27 석스님). 나머지 탭은 이어서 잰다. 통과 표(pass/)는 아직 주지 않으므로 끝까지 재는 일은 그대로 남는다."""
+    if app not in load(os.path.join(led, 'good.json'), {}):
+        return False
+    d, old = os.path.join(led, 'prev', app), os.path.join(led, 'good', app)
+    if not os.path.isfile(d + '.json'):      # 먼저 나간 판이 이미 있으면 그 앞의 다 통과한 판을 그대로 둔다
+        shutil.rmtree(d, ignore_errors=True)
+        shutil.copytree(old, d)
+        save(d + '.json', load(os.path.join(led, 'good.json'), {})[app])
+    keep_good(led, HUB, app, '먼저', commit)
+    return True
+
+
+def close_early(led, app, ok):
+    """나머지 탭까지 다 쟀다. 통과면 앞의 판을 버리고, 막혔으면 앞의 판으로 되돌린다. 먼저 나간 판이 지금 잰 판이 아니면 건드리지 않는다."""
+    d, p = os.path.join(led, 'prev', app), os.path.join(led, 'good.json')
+    good = load(p, {})
+    if not os.path.isfile(d + '.json') or good.get(app, {}).get('hash') != code_hash(HUB, app):
+        return
+    if ok:
+        good[app]['by'] = '검사'
+    else:
+        g = os.path.join(led, 'good', app)
+        shutil.rmtree(g, ignore_errors=True)
+        shutil.copytree(d, g)
+        good[app] = load(d + '.json', {})
+        print(app, '나머지 탭에서 막혀 앞 화면으로 되돌림')
+    save(p, good)
+    shutil.rmtree(d, ignore_errors=True)
+    os.remove(d + '.json')
 
 
 def fetch(dst):
@@ -151,6 +185,8 @@ def record(results, led, main):
         if ok:
             save(os.path.join(led, 'pass', f'{a}-{code_hash(HUB, a)}.json'), dict(at=now(), by='검사', commit=commit))
         print(a, '통과' if ok else f'통과 못 함(조각 {len(R[a])}/{want})')
+        if main and (ok or len(R[a]) >= want and all(E.get(a, []))):   # 끝까지 못 잰 것은 막힌 것이 아니다. 다시 잴 때까지 그대로 둔다
+            close_early(led, a, ok)
     if main and os.environ.get('WATCH') == 'true':
         save(os.path.join(led, 'news.json'), news(led, R))
     if main:
@@ -200,6 +236,8 @@ def main():
         print(json.dumps([a for a in UNITS if not passed(led, HUB, a)]))
     elif A[0] == 'record':
         record(A[1], led, '--main' in A)
+    elif A[0] == 'early':
+        print(A[1], '바뀐 탭 통과, 먼저 내보냄' if early(led, A[1], os.environ.get('GITHUB_SHA', '')[:12]) else '견줄 앞 판이 없음')
     elif A[0] == 'settle':
         settle(led, os.environ.get('GITHUB_SHA', '')[:12])
     elif A[0] == 'allow':   # 급한 고침: 검사 없이 이 화면 코드를 내보낸다. 까닭이 장부에 남는다

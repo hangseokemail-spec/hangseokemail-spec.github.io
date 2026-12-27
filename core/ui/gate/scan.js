@@ -58,7 +58,7 @@ window.__scan = function (opt) {
     const B = svg ? p : blk(p); if (!svg && !up) { if (!blocks.has(B)) blocks.set(B, []); blocks.get(B).push(n); }
     for (const q of L) {
       const k = M && M.A + M.D > 0 ? q.height / (M.A + M.D) : 0, base = q.top + (k ? M.A * k : 0), r = k ? { l: q.left, t: base - M.a * k, r: q.right, b: base + M.d * k } : { l: q.left, t: q.top + q.height * .15, r: q.right, b: q.bottom - q.height * .15 };
-      T.push({ n, p, B, s, r, fs, c, svg, seen: cut(r, c.box), inn: c.in ? cut(r, c.in) : null, base });
+      T.push({ n, p, B, s, r, fs, c, svg, glyph: svg && p.localName === 'textPath' ? L.indexOf(q) : -1, parts: L.length, seen: cut(r, c.box), inn: c.in ? cut(r, c.in) : null, base });
     }
   }
 
@@ -105,6 +105,20 @@ window.__scan = function (opt) {
   const U = T.filter(x => !(x.gone && !x.c.sc)).sort((a, b) => a.r.t - b.r.t), dup = new Set();
   for (let i = 0; i < U.length; i++) for (let j = i + 1; j < U.length && U[j].r.t < U[i].r.b + 1; j++) {
     const A = U[i], B = U[j]; if (A.n === B.n && Math.abs(A.base - B.base) < 2) continue;
+    // 곡선 위 한 낱말은 Chromium이 글자별로 기울어진 경계 상자를 돌려준다.
+    // 같은 textPath의 인접 글자만 진행 방향의 실제 간격으로 확인한다. 다른 라벨·줄은 그대로 검사한다.
+    if (A.n === B.n && A.svg && A.p.localName === 'textPath' && A.glyph !== B.glyph) {
+      const p = A.p, i0 = Math.min(A.glyph, B.glyph), i1 = Math.max(A.glyph, B.glyph);
+      if (p.childNodes.length === 1 && p.getNumberOfChars() === A.parts && A.n.length === A.parts) {
+        const chars = A.n.data;
+        if (/\s/.test(chars[i0]) || /\s/.test(chars[i1])) continue; // 공백에는 잉크가 없다.
+        if (!chars.slice(i0 + 1, i1).trim()) {
+          const a = p.getStartPositionOfChar(i0), b = p.getStartPositionOfChar(i1);
+          const advance = p.getSubStringLength(i0, i1 - i0), em = parseFloat(cs(p).fontSize);
+          if (advance > 0 && Math.hypot(b.x - a.x, b.y - a.y) >= Math.max(.8 * advance, .55 * em)) continue;
+        }
+      }
+    }
     const [ra, rb] = pair(A, B), ox = X(ra, rb), o = Y(ra, rb); if (ox < 2.5 || o < Math.max(1.5, Math.min(A.fs, B.fs) * .1)) continue;
     if (layer(A.p) !== layer(B.p) || A.s === B.s && Math.abs(A.r.l - B.r.l) < 2 && Math.abs(A.r.t - B.r.t) < 2) continue; // 그림자용으로 겹쳐 쓴 같은 글
     const key = at(A.p) + '|' + at(B.p); if (dup.has(key)) continue;

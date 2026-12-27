@@ -1,10 +1,10 @@
 {
- "made": "2026-12-27T00:09:24+09:00",
+ "made": "2026-12-27T20:47:06+09:00",
  "seq": 572,
  "apps": {
   "fund": {
    "asof": "2026-12-24",
-   "code": "a4d46510c163",
+   "code": "5f69c11882bf",
    "ver": "fund-1.1/v1.3|fs-1",
    "pend": true,
    "usual": [
@@ -7789,11 +7789,12 @@
    }
   },
   "radar": {
-   "asof": "2026-12-26",
+   "asof": "2026-12-27",
    "code": null,
    "ver": null,
    "pend": false,
    "usual": [
+    0,
     0,
     0,
     0,
@@ -8483,11 +8484,12 @@
    }
   },
   "stance": {
-   "asof": "2026-12-24",
+   "asof": "2026-12-27",
    "code": null,
    "ver": null,
    "pend": false,
    "usual": [
+    0,
     0,
     0
    ],
