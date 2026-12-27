@@ -1,13 +1,7 @@
 {
  "job": "wealth-council-gemini",
  "why": "cron",
- "slot": "11:35",
+ "slot": "12:08",
  "changed": [],
- "at": "2026-12-27T12:08:12+09:00",
- "done": "2026-12-27T12:08:34+09:00",
- "status": "skip",
- "pushed": false,
- "where": "home-desktop-knu9eat",
- "start": "2026-12-27T12:08:29+09:00",
- "sec": 6
+ "at": "2026-12-27T12:08:56+09:00"
 }
