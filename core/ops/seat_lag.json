@@ -1,45 +1,45 @@
 {
- "at": "2026-12-27T09:12+09:00",
+ "at": "2026-12-27T09:16+09:00",
  "state": "고장",
  "warn_min": 30,
  "alarm_min": 45,
- "waiting": 15,
+ "waiting": 13,
  "late": [
   {
    "job": "gem-model-trial",
    "why": "cron",
    "since": "2026-12-27T06:40+09:00",
-   "min": 152
+   "min": 156
   },
   {
    "job": "gemchat-pull",
    "why": "cron",
    "since": "2026-12-27T06:42+09:00",
-   "min": 150
+   "min": 153
   },
   {
    "job": "index-watch",
    "why": "cron",
    "since": "2026-12-27T06:45+09:00",
-   "min": 147
+   "min": 151
   },
   {
    "job": "macro-event-odds",
    "why": "cron",
    "since": "2026-12-27T07:59+09:00",
-   "min": 73
+   "min": 76
   },
   {
    "job": "numcheck-daily",
    "why": "cron",
    "since": "2026-12-27T08:01+09:00",
-   "min": 71
+   "min": 74
   },
   {
    "job": "wealth-council-gemini",
    "why": "cron",
    "since": "2026-12-27T08:37+09:00",
-   "min": 35
+   "min": 39
   }
  ],
  "letter_at": "2026-12-27T09:05+09:00"
