@@ -1,21 +1,21 @@
 {
- "at": "2026-12-27T15:20+09:00",
+ "at": "2026-12-27T15:25+09:00",
  "state": "고장",
  "warn_min": 30,
  "alarm_min": 45,
  "waiting": 4,
  "late": [
   {
-   "job": "agents-sync",
-   "why": "watch",
-   "since": "2026-12-27T14:27+09:00",
-   "min": 53
-  },
-  {
    "job": "report-lens",
    "why": "after",
    "since": "2026-12-27T14:26+09:00",
-   "min": 53
+   "min": 59
+  },
+  {
+   "job": "agents-sync",
+   "why": "watch",
+   "since": "2026-12-27T14:27+09:00",
+   "min": 58
   }
  ],
  "letter_at": "2026-12-27T15:15+09:00"
