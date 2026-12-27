@@ -1,14 +1,7 @@
 {
  "about": "신호줄 감시(서버 signal-watch) 편지 상태 — core/signal/README.md",
- "updated": "2026-12-28T00:30:49+09:00",
+ "updated": "2026-12-28T01:22:21+09:00",
  "letters": {
-  "core/signal/hq/inbox/20261226-0024-서버-쌓이는-원인.md": {
-   "app": "hq",
-   "status": "deferred",
-   "at": "2026-12-26T00:57:54+09:00",
-   "not_before": "2026-12-28T20:00:00+09:00",
-   "note": "계정 B 쉼 창"
-  },
   "core/signal/hq/inbox/20261226-0103-자리밀림.md": {
    "app": "hq",
    "status": "deferred",
@@ -550,6 +543,13 @@
    "app": "hq",
    "status": "deferred",
    "at": "2026-12-28T00:30:49+09:00",
+   "not_before": "2026-12-28T20:00:00+09:00",
+   "note": "계정 B 쉼 창"
+  },
+  "core/b/inbox/20261228-0120-a-takeover-금융순환-남은빈곳.md": {
+   "app": "b",
+   "status": "deferred",
+   "at": "2026-12-28T01:22:21+09:00",
    "not_before": "2026-12-28T20:00:00+09:00",
    "note": "계정 B 쉼 창"
   }
