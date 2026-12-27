@@ -1,6 +1,6 @@
 {
- "at": "2026-12-28T01:00+09:00",
- "state": "늦음",
+ "at": "2026-12-28T01:01+09:00",
+ "state": "고장",
  "warn_min": 30,
  "alarm_min": 45,
  "waiting": 8,
@@ -9,13 +9,13 @@
    "job": "chart-watch-auto",
    "why": "watch",
    "since": "2026-12-28T00:15+09:00",
-   "min": 44
+   "min": 45
   },
   {
    "job": "tg-getfeed",
    "why": "cron",
    "since": "2026-12-28T00:17+09:00",
-   "min": 43
+   "min": 44
   }
  ],
  "letter_at": "2026-12-27T23:31+09:00"
