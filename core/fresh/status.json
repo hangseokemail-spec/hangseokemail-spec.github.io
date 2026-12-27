@@ -1,5 +1,5 @@
 {
- "checked_at": "2026-12-26 07:41 KST",
+ "checked_at": "2026-12-27 08:40 KST",
  "ok": true,
  "items": [
   {
@@ -19,8 +19,8 @@
    "retry": null,
    "expected": "지표별 허용 지연 안",
    "actual": "14개 지표",
-   "state": "ok",
-   "msg": ""
+   "state": "warn",
+   "msg": "bank 2026-12-09(17일)"
   },
   {
    "id": "picker",
@@ -31,7 +31,7 @@
    "actual": "2026-12-24",
    "state": "ok",
    "msg": "",
-   "made": "12-25 21:35"
+   "made": "12-26 12:12"
   },
   {
    "id": "picker_live",
@@ -304,5 +304,5 @@
  ],
  "retry": [],
  "content_warn": [],
- "summary": "모두 최신"
+ "summary": "늦음 0 · 주의 1"
 }

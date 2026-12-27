@@ -8,6 +8,8 @@
   python3 core/polish/learn.py harvest [--hours 26] [--ledger 폴더]
         지난 하루 허브에서 글을 고친 커밋(말투·윤문·표현·문구·쉬운 말)과 API가 스스로 고친 문장(core/ops/ask/ledger/plain/)을 더하고 build까지 한다.
   python3 core/polish/learn.py build      목록에서 세 번 넘게 바뀐 표현을 자동 규칙(plain_auto.json, 모두 '표시')으로 만든다
+  python3 core/polish/learn.py book       고친 기록에서 되풀이된 실수를 세어 book.json(글 쓰는 지시문에 저절로 붙음)과 BOOK.md(사람이 읽는 기록장)를 다시 쓴다
+  python3 core/polish/learn.py log <polish_pub 기록.json> --app brief --src "12/25 판"   칸째 다시 쓴 글을 문장 짝으로 나눠 까닭(버릇 이름)과 함께 더한다
   python3 core/polish/learn.py test       규칙마다 몇 문장을 잡고, 고친 뒤 글을 잘못 잡는 비율이 얼마인지
   python3 core/polish/learn.py stats      앱별·유형별 몇 문장
   python3 core/polish/learn.py status     화면 글과 최근 브리프에 어색한 표현이 얼마나 있는지 재어 status.json에 적는다(서버 polish-daily, 매일 21:50)
@@ -28,6 +30,7 @@ from collections import Counter, defaultdict
 HERE = os.path.dirname(os.path.abspath(__file__))
 HUB = os.path.normpath(os.path.join(HERE, '..', '..'))
 sys.path.insert(0, HERE)
+import must  # noqa: E402
 import plain  # noqa: E402
 
 CORPUS = os.path.join(HERE, 'corpus')
@@ -162,6 +165,7 @@ def cmd_harvest():
         new += [json.loads(ln) for ln in open(p, encoding='utf-8') if ln.strip()]
     print('더한 문장 %d · 비공개 %d' % save(new, arg('--ledger')))
     cmd_build()
+    cmd_book()
 
 
 def quoted(raw, ext):
@@ -199,6 +203,90 @@ def cmd_build():
     json.dump({'about': 'learn.py build가 다시 쓰는 파일 — 손으로 고치지 않는다. 세 문장 넘게 같은 말을 고쳤으면 들어온다(모두 표시).', 'rows': out},
               open(AUTO, 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
     print(f'자동 규칙 {len(out)}개')
+
+
+def kind_of(b, a):
+    """왜 고쳤나 — 고치기 전에는 있고 고친 뒤에는 준 버릇 이름"""
+    for rx, h in plain.habits():
+        if len(rx.findall(b)) > len(rx.findall(a)):
+            return h['name']
+    return ''
+
+
+def cmd_log():
+    d = json.load(open(A[1], encoding='utf-8'))
+    app, src, at = arg('--app', 'brief'), arg('--src', ''), dt.datetime.now(KST).strftime('%Y-%m-%d')
+    new = []
+    for x in d.get('done') or d.get('decisions') or []:
+        b0, a0 = x.get('before'), x.get('after') or x.get('final')
+        if not isinstance(b0, str) or not isinstance(a0, str):
+            continue
+        B, C = plain.sentences(b0), plain.sentences(a0)
+        have = set(C)
+        for i, b in enumerate(B):
+            if b in have or len(b) > 400:
+                continue
+            best = (0, '')
+            for j in range(max(0, i - 3), min(len(C), i + 6)):       # 자리가 비슷한 문장 하나, 또는 나뉜 두 문장
+                for t in (C[j], ' '.join(C[j:j + 2])):
+                    r = difflib.SequenceMatcher(None, b, t).ratio()
+                    if r > best[0]:
+                        best = (r, t)
+            if best[0] > .42 and best[1] != b:
+                new.append({'app': app, 'before': b, 'after': best[1], 'kind': kind_of(b, best[1]), 'src': src, 'at': at})
+    print('더한 문장 %d · 비공개 %d' % save(new, arg('--ledger')))
+    cmd_book()
+
+
+def cmd_book():
+    """버릇마다 몇 번 고쳤나 → book.json, BOOK.md. 최근 14일 것을 세 번 친다(요즘 되풀이되는 실수가 위로)."""
+    since = (dt.datetime.now(KST) - dt.timedelta(days=14)).strftime('%Y-%m-%d')
+    rs = [r for r in rows() if 'before' in r]
+    out = []
+    for rx, h in plain.habits():
+        hit = [r for r in rs if len(rx.findall(r['before'])) > len(rx.findall(r['after']))]
+        if not hit:
+            continue
+        ok = [r for r in hit if not rx.search(r['after']) and 18 < len(r['before']) < (220 if h['id'] == 'H09' else 110) and len(r['after']) > 12 and not any(x['lv'] == '막음' for x, _, _ in plain.scan_text(r['after']))
+              and not re.search(r'[⟦{]', r['before'] + r['after']) and .45 < difflib.SequenceMatcher(None, r['before'], r['after']).ratio() < .93]
+        ok.sort(key=lambda r: (r['at'], -abs(60 - len(r['before']))), reverse=True)
+        ex = (ok or hit)[:4]
+        out.append({'id': h['id'], 'name': h['name'], 'n': len(hit), 'recent': sum(r['at'] >= since for r in hit), 'cap': h.get('cap'), 'tip': h['tip'],
+                    'ex': [ex[0]['before'], ex[0]['after']] if ex else ['', ''], 'more': [[r['before'], r['after'], r['src']] for r in ex[1:]]})
+    out.sort(key=lambda r: -(r['n'] + 2 * r['recent']))
+    rowsx = [r for r in out if r['ex'][0]]
+    json.dump({'about': 'learn.py book이 다시 쓰는 파일 — 손으로 고치지 않는다. plain.py --guide가 위에서부터 여섯을 글 쓰는 지시문에 붙인다.', 'at': dt.datetime.now(KST).isoformat(timespec='minutes'), 'corpus': len(rs), 'rows': rowsx},
+              open(os.path.join(HERE, 'book.json'), 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
+    lay = []
+    p = os.path.join(HERE, 'layout.jsonl')
+    if os.path.exists(p):
+        for ln in open(p, encoding='utf-8'):
+            try:
+                lay.append(json.loads(ln))
+            except ValueError:
+                pass
+    lay = [x for x in lay if x.get('after')][-12:][::-1]
+    md = ['# 윤문 기록장 — 되풀이된 실수와 고친 예', '',
+          '석스님 2026-12-27 "윤문 보고 수정한 기록 다 모아 남겨놓고 같은 실수 하지 않게 글 쓸때 그거 보게해..같은 실수 반복하지 않게.."', '',
+          f'고친 문장 {len(rs):,}개(`corpus/`)에서 `learn.py book`이 저절로 다시 쓴다(매일 21:50, 판을 고칠 때마다). 손으로 고치지 않는다. 버릇을 더하려면 `plain.json`의 `habits`에 넣는다.', '',
+          '글 쓰는 지시문에는 위에서부터 여섯이 저절로 붙고(`plain.py --guide`), 한글 1만 자에 정해진 횟수를 넘으면 내보내기 전에 막힌다(`voice.py`).', '',
+          '## 맨 먼저: 윤문팀 필수 확인표', '', '석스님 2026-12-27 "이것들 고친거 다 모아놓고.. 다음에 같은 실수 하지 않게 단단히 조치해.. 윤문팀은 필수적으로 확인하게 하고".',
+          f"목록은 `must.json`, 답은 `must.py sign`으로 남긴다. 글 줄({sum(r['kind'] == '글' for r in must.rows())}개)이 하나라도 비면 {must.load()['from']} 판부터 내보내기 전 검사가 막는다.", '',
+          '| 번호 | 무엇 | 볼 것 | 전 → 후 | 석스님 말씀 | 자동으로 막는 곳 |', '|---|---|---|---|---|---|']
+    for r in must.rows():
+        md.append(f"| {r['id']} {r['kind']} | {r['name']} | {r['look']} | {(r['before'] + ' → ' if r['before'] else '') + r['after'] or '-'} | {r['said'] and chr(34) + r['said'] + chr(34) or '윤문 규칙'} | {r['guard']} |")
+    md.append('')
+    for i, r in enumerate(rowsx, 1):
+        md += [f"## {i}. {r['name']} — {r['n']}번 고침(최근 두 주 {r['recent']}번)", '', f"{r['tip']}." + (f" 1만 자에 {r['cap']:g}번까지." if r.get('cap') is not None else ''), '', f"- 전: {r['ex'][0]}", f"- 후: {r['ex'][1]}"]
+        for b, a, _ in r['more']:
+            md += [f'- 전: {b}', f'- 후: {a}']
+        md.append('')
+    if lay:
+        md += ['## 글자 정렬에서 고친 것', '']
+        for x in lay:
+            md += [f"- {x['at']} {x['app']} {x['where']}: {x.get('what', '')}", f"  - 전: {x.get('before', '')}", f"  - 후: {x['after']}", f"  - 이유: {x.get('why', '')}"]
+    open(os.path.join(HERE, 'BOOK.md'), 'w', encoding='utf-8').write('\n'.join(md).rstrip() + '\n')
+    print('되풀이된 실수', [(r['name'], r['n']) for r in rowsx])
 
 
 def cmd_test():

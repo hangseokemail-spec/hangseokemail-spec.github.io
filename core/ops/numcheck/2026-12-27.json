@@ -1,0 +1,360 @@
+{
+ "_설명": "core/tools/numcheck.py — 발행 전·뒤 화면 숫자 ↔ 공동 풀 대조. rows는 어긋남·출처 없음·풀에 없음·확인 중만.",
+ "date": "2026-12-27",
+ "runs": {
+  "seokonomy:2026-12-26.json": {
+   "app": "seokonomy",
+   "asof": "2026-12-24",
+   "at": "2026-12-27T10:02+09:00",
+   "total": 210,
+   "count": {
+    "맞음": 210
+   },
+   "bad": 0,
+   "bare": 43,
+   "bare_hard": 0,
+   "ok": true,
+   "rows": [],
+   "bare_rows": [
+    {
+     "path": "tabs[0].blocks[0].left.items[1]",
+     "nums": [
+      "17"
+     ],
+     "hard": false
+    },
+    {
+     "path": "tabs[0].blocks[0].left.items[2]",
+     "nums": [
+      "11"
+     ],
+     "hard": false
+    },
+    {
+     "path": "tabs[0].blocks[0].left.items[3]",
+     "nums": [
+      "18"
+     ],
+     "hard": false
+    },
+    {
+     "path": "tabs[0].blocks[1].text[0]",
+     "nums": [
+      "12"
+     ],
+     "hard": false
+    },
+    {
+     "path": "tabs[0].blocks[4].text",
+     "nums": [
+      "100만",
+      "1달러",
+      "6달러"
+     ],
+     "hard": false
+    },
+    {
+     "path": "tabs[0].blocks[5].text",
+     "nums": [
+      "12만",
+      "5,000달러",
+      "12만",
+      "5,000달러"
+     ],
+     "hard": false
+    },
+    {
+     "path": "tabs[0].blocks[6].text",
+     "nums": [
+      "10",
+      "19"
+     ],
+     "hard": false
+    },
+    {
+     "path": "tabs[0].blocks[9].text",
+     "nums": [
+      "100만",
+      "10",
+      "16"
+     ],
+     "hard": false
+    },
+    {
+     "path": "tabs[0].blocks[12].text",
+     "nums": [
+      "6달러",
+      "1달러"
+     ],
+     "hard": false
+    },
+    {
+     "path": "tabs[0].blocks[14].rows[0].when",
+     "nums": [
+      "27"
+     ],
+     "hard": false
+    },
+    {
+     "path": "tabs[0].blocks[14].rows[2].if",
+     "nums": [
+      "6달러"
+     ],
+     "hard": false
+    },
+    {
+     "path": "tabs[0].blocks[14].rows[2].else",
+     "nums": [
+      "10%"
+     ],
+     "hard": false
+    },
+    {
+     "path": "tabs[0].blocks[14].rows[4].else",
+     "nums": [
+      "1%p"
+     ],
+     "hard": false
+    },
+    {
+     "path": "tabs[1].blocks[1].rows[5][0]",
+     "nums": [
+      "1%"
+     ],
+     "hard": false
+    },
+    {
+     "path": "tabs[1].blocks[3].short",
+     "nums": [
+      "10%p",
+      "1%"
+     ],
+     "hard": false
+    },
+    {
+     "path": "tabs[1].blocks[14].short",
+     "nums": [
+      "3%p",
+      "0.5%"
+     ],
+     "hard": false
+    },
+    {
+     "path": "tabs[1].blocks[20].text",
+     "nums": [
+      "1%"
+     ],
+     "hard": false
+    },
+    {
+     "path": "tabs[1].blocks[23].text",
+     "nums": [
+      "81달러"
+     ],
+     "hard": false
+    },
+    {
+     "path": "tabs[1].blocks[31].rows[0].when",
+     "nums": [
+      "02",
+      "10"
+     ],
+     "hard": false
+    },
+    {
+     "path": "tabs[1].blocks[31].rows[0].if",
+     "nums": [
+      "3%"
+     ],
+     "hard": false
+    },
+    {
+     "path": "tabs[1].blocks[31].rows[2].what",
+     "nums": [
+      "3%"
+     ],
+     "hard": false
+    },
+    {
+     "path": "tabs[1].blocks[31].rows[3].when",
+     "nums": [
+      "02",
+      "08"
+     ],
+     "hard": false
+    },
+    {
+     "path": "tabs[1].blocks[31].rows[3].if",
+     "nums": [
+      "1%"
+     ],
+     "hard": false
+    },
+    {
+     "path": "tabs[1].blocks[31].rows[4].when",
+     "nums": [
+      "01",
+      "26"
+     ],
+     "hard": false
+    },
+    {
+     "path": "gloss.토큰",
+     "nums": [
+      "100만"
+     ],
+     "hard": false
+    },
+    {
+     "path": "keep.new[0]",
+     "nums": [
+      "20%",
+      "29.8달러",
+      "10"
+     ],
+     "hard": false
+    },
+    {
+     "path": "keep.new[1]",
+     "nums": [
+      "60%",
+      "25%",
+      "2.6%"
+     ],
+     "hard": false
+    },
+    {
+     "path": "keep.new[2]",
+     "nums": [
+      "7.3%",
+      "14.8%"
+     ],
+     "hard": false
+    },
+    {
+     "path": "keep.new[3]",
+     "nums": [
+      "4.4%"
+     ],
+     "hard": false
+    },
+    {
+     "path": "keep.pick.frame",
+     "nums": [
+      "100"
+     ],
+     "hard": false
+    },
+    {
+     "path": "keep.pick.why",
+     "nums": [
+      "16",
+      "19",
+      "15",
+      "12",
+      "12",
+      "75"
+     ],
+     "hard": false
+    },
+    {
+     "path": "keep.ledger[0].when",
+     "nums": [
+      "27"
+     ],
+     "hard": false
+    },
+    {
+     "path": "keep.ledger[2].if",
+     "nums": [
+      "6달러"
+     ],
+     "hard": false
+    },
+    {
+     "path": "keep.ledger[2].else",
+     "nums": [
+      "10%"
+     ],
+     "hard": false
+    },
+    {
+     "path": "keep.ledger[4].if",
+     "nums": [
+      "0.7%p"
+     ],
+     "hard": false
+    },
+    {
+     "path": "keep.ledger[4].else",
+     "nums": [
+      "1%p"
+     ],
+     "hard": false
+    },
+    {
+     "path": "keep.ledger[5].when",
+     "nums": [
+      "02",
+      "10"
+     ],
+     "hard": false
+    },
+    {
+     "path": "keep.ledger[5].if",
+     "nums": [
+      "3%"
+     ],
+     "hard": false
+    },
+    {
+     "path": "keep.ledger[7].what",
+     "nums": [
+      "3%"
+     ],
+     "hard": false
+    },
+    {
+     "path": "keep.ledger[8].when",
+     "nums": [
+      "02",
+      "08"
+     ],
+     "hard": false
+    },
+    {
+     "path": "keep.ledger[8].if",
+     "nums": [
+      "1%"
+     ],
+     "hard": false
+    },
+    {
+     "path": "keep.ledger[9].when",
+     "nums": [
+      "01",
+      "26"
+     ],
+     "hard": false
+    },
+    {
+     "path": "refs_enc.kdf",
+     "nums": [
+      "200000"
+     ],
+     "hard": false
+    }
+   ],
+   "file": "core/seokonomy/issues/2026-12-26.json"
+  }
+ },
+ "summary": {
+  "seokonomy:2026-12-26.json": {
+   "total": 210,
+   "bad": 0,
+   "bare_hard": 0,
+   "ok": true,
+   "at": "2026-12-27T10:02+09:00"
+  }
+ }
+}

@@ -80,13 +80,13 @@
   "rows_added": 3864
  },
  "etf-krx-daily": {
-  "at": "2026-12-25T14:54:05+09:00",
+  "at": "2026-12-27T14:17:12+09:00",
   "basDt": "2026-12-23",
   "calls": 4,
   "fail_streak": 0,
   "fetched_days": 1,
   "flows_etfs": 56,
-  "last_ok": "2026-12-25T14:54:05+09:00",
+  "last_ok": "2026-12-27T14:17:12+09:00",
   "n": 1206,
   "nav_check": {
    "date": "2026-12-24",
@@ -99,14 +99,14 @@
   "ok": true
  },
  "feed-alpaca-news": {
-  "at": "2026-12-26T09:10:29+09:00",
+  "at": "2026-12-26T20:49:59+09:00",
   "calls": 1,
   "error_sample": [],
   "errors": 0,
-  "events_added": 25,
+  "events_added": 7,
   "fail_streak": 0,
-  "got": 26,
-  "last_ok": "2026-12-26T09:10:29+09:00",
+  "got": 8,
+  "last_ok": "2026-12-26T20:49:59+09:00",
   "note": "알파카 뉴스 그림자(O-hq-알파카) — 사건 장부 kind alpaca_news(비공개), 지금 앱·화면에 안 씀",
   "ok": true,
   "sources": [
@@ -114,14 +114,14 @@
   ]
  },
  "feed-blogs": {
-  "at": "2026-12-26T12:43:05+09:00",
+  "at": "2026-12-27T18:29:06+09:00",
   "blogs": {
    "doctordk": {
     "bodies": 0,
     "channel": "군포금융치료센터",
     "fail": 0,
     "items": 50,
-    "last_post": "2026-12-25T10:42:10+09:00",
+    "last_post": "2026-12-27T10:50:54+09:00",
     "new": 0,
     "nick": "의교창(추정)",
     "stale": false
@@ -147,22 +147,22 @@
     "stale": false
    },
    "ranto28": {
-    "bodies": 1,
+    "bodies": 0,
     "channel": "메르의 블로그",
     "fail": 0,
     "items": 50,
-    "last_post": "2026-12-26T09:16:56+09:00",
-    "new": 1,
+    "last_post": "2026-12-27T09:04:56+09:00",
+    "new": 0,
     "nick": "메르",
     "stale": false
    },
    "ssh_fedinsight": {
-    "bodies": 0,
+    "bodies": 1,
     "channel": "매크로 비욘드(성상현)",
     "fail": 0,
     "items": 50,
-    "last_post": "2026-12-25T22:52:24+09:00",
-    "new": 0,
+    "last_post": "2026-12-27T18:19:44+09:00",
+    "new": 1,
     "nick": "매크로 비욘드(레오성)",
     "stale": false
    },
@@ -171,7 +171,7 @@
     "channel": "이것 또한 지나가리라",
     "fail": 0,
     "items": 50,
-    "last_post": "2026-12-24T23:43:01+09:00",
+    "last_post": "2026-12-27T10:00:00+09:00",
     "new": 0,
     "nick": "농구천재",
     "stale": false
@@ -180,14 +180,14 @@
   "blogs_ok": 6,
   "events_added": 1,
   "fail_streak": 0,
-  "last_ok": "2026-12-26T12:43:05+09:00",
+  "last_ok": "2026-12-27T18:29:06+09:00",
   "ok": true,
   "tier": "neighbor_blog",
   "total": 6,
   "weight": 1.2
  },
  "feed-industry": {
-  "at": "2026-12-26T02:02:15+09:00",
+  "at": "2026-12-27T20:20:09+09:00",
   "customs": "ok",
   "customs_nation": "주말 건너뜀",
   "customs_nation_rows_added": 0,
@@ -196,11 +196,12 @@
   "error_sample": [
    "scout domn: HTTP Error 403: Forbidden",
    "scout erco: HTTPError 403",
+   "scout2 twoeo: HTTPError HTTP Error 403: Forbidden",
    "scout2 ergis: HTTPError HTTP Error 403: Forbidden"
   ],
-  "errors": 3,
+  "errors": 4,
   "fail_streak": 0,
-  "last_ok": "2026-12-26T02:02:15+09:00",
+  "last_ok": "2026-12-27T20:20:09+09:00",
   "mem_cn": {
    "cfm_date": "2026-12-22",
    "cxmt": [
@@ -217,11 +218,11 @@
      8.98
     ]
    ],
-   "date": "2026-12-25",
-   "ddr5_16g_7d": 3.32,
+   "date": "2026-12-27",
+   "ddr5_16g_7d": 2.78,
    "filled": 0,
-   "items": 270,
-   "rows_added": 0
+   "items": 272,
+   "rows_added": 47
   },
   "mem_lead_points": 424,
   "mem_public_points": 800,
@@ -3450,27 +3451,27 @@
   "vast_rows_added": 8
  },
  "feed-macro": {
-  "at": "2026-12-25T19:46:07+09:00",
+  "at": "2026-12-27T18:16:17+09:00",
   "earnings_dates": 0,
   "eps_snapshots": 0,
   "error_sample": [
-   "nasdaq 2026-12-25: TimeoutError · https://api.nasdaq.com/api/calendar/earnings"
+   "nasdaq 2026-12-28: TimeoutError · https://api.nasdaq.com/api/calendar/earnings"
   ],
   "errors": 1,
   "fail_streak": 0,
   "fred_rows_added": 0,
-  "last_ok": "2026-12-25T19:46:07+09:00",
-  "macro_dates": 8,
-  "nasdaq_failed_days": 11,
+  "last_ok": "2026-12-27T18:16:17+09:00",
+  "macro_dates": 6,
+  "nasdaq_failed_days": 10,
   "ok": true
  },
  "feed-reports": {
-  "at": "2026-12-26T12:53:04+09:00",
-  "events_added": 0,
+  "at": "2026-12-27T20:29:15+09:00",
+  "events_added": 1,
   "fail_streak": 0,
-  "files": 375,
-  "grade_a": 90,
-  "last_ok": "2026-12-26T12:53:04+09:00",
+  "files": 376,
+  "grade_a": 92,
+  "last_ok": "2026-12-27T20:29:15+09:00",
   "ok": true,
   "with_symbols": 7
  },

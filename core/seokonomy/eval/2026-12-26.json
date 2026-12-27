@@ -1,0 +1,84 @@
+{
+ "date": "2026-12-26",
+ "issue": 3,
+ "title": "AI·메모리 평균값이 오르면 손님이 바뀌었는지부터 본다",
+ "gate": {
+  "ok": true,
+  "fails": 0,
+  "warns": 2,
+  "warn_rules": {
+   "⑤분량": 2
+  }
+ },
+ "tabs": {
+  "week": {
+   "name": "한 주",
+   "p": 2539,
+   "est_share": 0.06,
+   "refs": 19,
+   "cite_share": 0.54,
+   "top_src": "트렌드포스",
+   "top_src_share": 0.21,
+   "fresh_share": 0.78,
+   "watch_rows": 5,
+   "daily_overlap": 0.0
+  },
+  "next": {
+   "name": "길목",
+   "p": 3576,
+   "est_share": 0.12,
+   "refs": 7,
+   "cite_share": 0.13,
+   "top_src": "스티펠",
+   "top_src_share": 0.43,
+   "fresh_share": 0.71,
+   "watch_rows": 6,
+   "daily_overlap": 0.0
+  }
+ },
+ "flags": [
+  "next: 원문 번호 달린 문단 13% — 근거가 얇다"
+ ],
+ "numbers": {
+  "places": 226,
+  "keys_used": 210,
+  "no_src": 0
+ },
+ "sources": {
+  "refs": 26,
+  "distinct": 14,
+  "top": [
+   [
+    "스티펠",
+    6
+   ],
+   [
+    "트렌드포스",
+    6
+   ],
+   [
+    "석스 브리프",
+    3
+   ]
+  ]
+ },
+ "judges": {
+  "judge-2026-12-26.json": {
+   "verdict": "thin"
+  },
+  "judge-agy-2026-12-26.json": {
+   "score": 68,
+   "verdict": "revise"
+  },
+  "judge-fable-2026-12-26.json": {
+   "score": 75,
+   "verdict": "thin"
+  }
+ },
+ "reactions": {},
+ "gate_warns_sample": [
+  "⑤분량 week.칼럼: 2,711자 — 800~2,200자",
+  "⑤분량 week.달라진 것: 553자 — 420~480자"
+ ],
+ "measured_at": "2026-12-27T08:39"
+}

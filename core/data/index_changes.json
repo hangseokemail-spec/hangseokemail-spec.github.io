@@ -1,8 +1,100 @@
 {
  "v": 1,
- "made": "2026-12-26T12:54+09:00",
+ "made": "2026-12-27T13:10+09:00",
  "_설명": "지수 편입·편출·정기 변경 발표(최근 4일) — core/data/index_watch.py(서버 index-watch). 브리프는 그 판 기준 36시간 안 발표를 핫이슈에 반드시 싣는다(RUN-front 맨 위 상자·checks.py index_check). tickers는 (Nasdaq: X)·(NYSE: X) 꼴만.",
  "items": [
+  {
+   "id": "ix:aca23acad27c",
+   "index": "S&P 500",
+   "indexes": [
+    "S&P 500"
+   ],
+   "tier": "major",
+   "kind": "편입",
+   "title": "SpaceX, worth about $2 trillion, cannot join the S&P 500 before June 12, 2027",
+   "link": "https://news.google.com/rss/articles/CBMioAFBVV95cUxOSUVnSWpTWGhHMGJDLXpENU5KSjdIX3BBeWQ2VUFCMUZLODV4R2JzNzZXOE52aGpVbGk5VnI5RVU2M0lVSDVLMXV4SDN2aDZXRU9zVE1nVnZwemFfdDQ5bmhEVUJubUVUeEY2dHJfUms5M1NnTXpmWVBpdG1obF94STgxRlpudTNycjVyVlk2ZWNhN1pZeVhodWliUDQ1Q3B4?oc=5",
+   "src": "PrimeXBT",
+   "pub": "2026-12-19T05:08+09:00",
+   "tickers": [],
+   "rerun_of": "ix:3e9c132e4743",
+   "pub_seen": "2026-12-27T05:02+09:00"
+  },
+  {
+   "id": "ix:df72805e9b51",
+   "index": "Nasdaq-100",
+   "indexes": [
+    "Nasdaq-100"
+   ],
+   "tier": "major",
+   "kind": "편입·편출",
+   "title": "Anthropic Joins Nasdaq 100 as CoreWeave Exits Index",
+   "link": "https://news.google.com/rss/articles/CBMickFVX3lxTE1mdEFVNktNRGwtX1Fod09KYk02UlA5SVBfVlBqeXNkeW93aW1tMF9weG1Wa0NwWmhPcWstRVFXdjFNLTZsZDl3bkJoM2liSUpyeFRFSUg4M3F2Z0Rkd3RZZV80MFZCLVRPU0hRUXZ2Y093dw?oc=5",
+   "src": "BeritaJejaring.co.id",
+   "pub": "2026-12-16T21:46+09:00",
+   "tickers": [],
+   "rerun_of": "ix:4235cda01f10",
+   "pub_seen": "2026-12-26T23:54+09:00"
+  },
+  {
+   "id": "ix:9160fa4ba93e",
+   "index": "Nasdaq-100",
+   "indexes": [
+    "Nasdaq-100"
+   ],
+   "tier": "major",
+   "kind": "편입·편출",
+   "title": "Anthropic Enters Nasdaq-100 as CoreWeave Exits",
+   "link": "https://news.google.com/rss/articles/CBMiZ0FVX3lxTFBWTndEcm8zSkpSWUVFY3l0bHNzZXlWckhpbVhnbzhoMXA1dmFWcTVqWUc0Rnh2YW0xUTFsZkRHX0UyOFNPVDN2RXFrZXFDeVFVbkE4bEszSGtzU1o5TDZJSm1GaDMzSTQ?oc=5",
+   "src": "Peradaban.id",
+   "pub": "2026-12-16T21:46+09:00",
+   "tickers": [],
+   "rerun_of": "ix:4235cda01f10",
+   "pub_seen": "2026-12-26T23:47+09:00"
+  },
+  {
+   "id": "ix:454e3091415b",
+   "index": "Nasdaq-100",
+   "indexes": [
+    "Nasdaq-100"
+   ],
+   "tier": "major",
+   "kind": "정기 변경",
+   "title": "Nasdaq stock: Nasdaq-100 reshuffle takes effect on December 21",
+   "link": "https://news.google.com/rss/articles/CBMiwgFBVV95cUxQaEdoODh4b0oxZ3dmQ1RRczVjMXk0WFotT3ppZi02OVFjWjRud3VvUUtuVDg5ekplbG1FM3kxaWN4SEJPVzB1VlNxQlYxQ3Rac292Zl9iM3c1ZUM2WlRKMmRfMERadkhkXzM0ZXNZN21jcGxTQ2YteW9ZVU1JZXFlUVh1UWl1cWFxYmQweTdNaHJEakwzQWZfUFQ1WElJcGNBYUk5X1NUMm42VmpSdThSdXNyUWg5TTR5V0NwU2lMcDh3UQ?oc=5",
+   "src": "AD HOC NEWS",
+   "pub": "2026-12-26T19:13+09:00",
+   "tickers": []
+  },
+  {
+   "id": "ix:1fe37da00074",
+   "index": "S&P 500",
+   "indexes": [
+    "S&P 500"
+   ],
+   "tier": "major",
+   "kind": "정기 변경",
+   "title": "Cheniere Energy stock joins S&P 500 in Monday rebalance",
+   "link": "https://news.google.com/rss/articles/CBMivwFBVV95cUxQUGNScmI1N0lfMFBhX1RhdlpXWExlMUdweHhxaURxcm1LLTkwaDVJUkx5eGhxWDV2NFZUTThpdTEwS21ERTE3eUg0SXRqRHBya2xhMWZYVmsweHhUc1drZ0FCelJpVnNiUzY4RXNWbjZBTGN0eVpua0hhNDN4WkktdXZ2R0JhaHZCcFhmMGxqanhja3JHc0drcDlhTnhGQjBVSndRdGlTZ3RRbGRnblZid1hKM3pJckpjaW1sMzNTcw?oc=5",
+   "src": "AD HOC NEWS",
+   "pub": "2026-12-18T13:51+09:00",
+   "tickers": [],
+   "rerun_of": "ix:702fbc5e94e0",
+   "pub_seen": "2026-12-26T18:57+09:00"
+  },
+  {
+   "id": "ix:017a2f901ed8",
+   "index": "Nasdaq-100",
+   "indexes": [
+    "Nasdaq-100"
+   ],
+   "tier": "major",
+   "kind": "편입",
+   "title": "Anthropic stock enters Nasdaq-100 as Opus 5.6 launches",
+   "link": "https://news.google.com/rss/articles/CBMiuAFBVV95cUxQLUxiX1lBVlV5eV9tT1EtLUlPeVhILTA3M0JFb245N2w3N2pEaWVYUDZTVzlKZV9nQk9nTEQ1ZmRGQXBTNDVxbXBkVEZ1TUk3czV4STFIRmFwdm13RTYyaGhYUGFoUzZ1NkhZRFdTYVBhcVVwSEF4T2lFN0JDVXh2aFpsdThLVERjNXJ0VllGWW1MbGg4TEdMMlpQTzY5OXBHVW53RDB3eUxDVmU2ZVdnMXRPOGJsa2FH?oc=5",
+   "src": "AD HOC NEWS",
+   "pub": "2026-12-26T18:49+09:00",
+   "tickers": []
+  },
   {
    "id": "ix:19c2a49bb6f2",
    "index": "Nasdaq-100",
@@ -20,33 +112,33 @@
    "pub_seen": "2026-12-26T06:04+09:00"
   },
   {
-   "id": "ix:f99b750df550",
+   "id": "ix:5f055492b56b",
    "index": "Nasdaq-100",
    "indexes": [
     "Nasdaq-100"
    ],
    "tier": "major",
    "kind": "편입",
-   "title": "Anthropic Tops $2 Trillion as Nasdaq-100 Inclusion Turns Passive Funds Into AI Shareholders",
-   "link": "https://news.google.com/rss/articles/CBMidkFVX3lxTE84Q0llYXNEelhvaEZCNkREZGhRbWljTWVXVzRHdkNJV1FGTGdRdmVESDg3QzFqNGdfUFFwUGZZcEVmckpGU1lyeW1JZUFRamJpd0Zhd01VWnpicnpVSUpaa2ZsT0F5RWlEWEdNS1ZlQVc5NnBEY2c?oc=5",
-   "src": "BigGo Finance",
+   "title": "Anthropic’s Nasdaq-100 Inclusion Meets Reality: Passive Inflows, Lock-Up Risks, and a $900.9B Compute Bet",
+   "link": "https://news.google.com/rss/articles/CBMimwFBVV95cUxQcnAya014LVMzSWJiREg3eVFVTVh3amZqRDBQRnUxQ0EtSXFsNGkyMEpqWTJxY21XLXVHSGExcVJmeTBtaTBhNDN0YzIydHhuT3k4YXdPNDdSWmdNRG0zeFdlNHdLamNEYXJLZl9uaVVWNmlub09SMVlGSHR6YXdtVWE3WHlYcVdvRjNJQ3hGNS1sMVgzdXB2SGwwNA?oc=5",
+   "src": "MEXC",
    "pub": "2026-12-17T00:02+09:00",
    "tickers": [],
    "rerun_of": "ix:bd940cb3824a",
-   "pub_seen": "2026-12-25T10:25+09:00"
+   "pub_seen": "2026-12-25T00:29+09:00"
   },
   {
-   "id": "ix:bf03d6fe3ea1",
-   "index": "S&P 500",
+   "id": "ix:782f28155086",
+   "index": "Russell",
    "indexes": [
-    "S&P 500"
+    "Russell"
    ],
-   "tier": "major",
+   "tier": "minor",
    "kind": "편입",
-   "title": "RKT Stock Eyes Third Straight Week Of Gains On Upcoming S&P 500 Inclusion",
-   "link": "https://news.google.com/rss/articles/CBMi2AFBVV95cUxPWlNFYUd5cWxuSk1GVk5hWnJLendzZFhfWWlGTENNRHptQUlfUEpQMXAwMkppQmdOUjlxa2xtQ3JaN2NINWw1TnJ6ei1YYWpfNnJkcU0zcElCMU1SVjBnTTlnSXc3X2IwenJ5Z1FxZmpIWnNFVTdIYlRtaWNtc2tDallORVNOWVlCUkxXdkdGaDd0NGhVeVgzT2dRYWVSeUlBZm9oWlpodjkyd2NDM0NSaFlULVpGTUptNWljV0daNVRPN3lJTGVTSzJ5NTROaGJTUnBiRFp3MVI?oc=5",
-   "src": "Stocktwits",
-   "pub": "2026-12-25T08:58+09:00",
+   "title": "WHY Does HIVE Digital's Russell 2000 Inclusion Matter for Investors in TSX:HIVE?",
+   "link": "https://news.google.com/rss/articles/CBMisgFBVV95cUxQam41OU5DZ05WTWllRGdmd0pHVDloZWdPTXBFMFBUdkVwUzJVY3p0XzJuSTNXZ0t5d3Fkb2JIUFhhSkNMVGRGN2plT2V3aGl1THA4MG13SXdBXzNEVlE3dU0ySVBYTzdNbkU0VlJJSzJQVlI2N05uRl9PSGpLaU81MGNKRFJNTGtlWW5BVWtTaFlfckc3NnRvZ3JaczVRVG5KRnVLeHotemo2SFd6blJHTFl3?oc=5",
+   "src": "kalkine.ca",
+   "pub": "2026-12-24T17:09+09:00",
    "tickers": []
   },
   {
@@ -72,215 +164,26 @@
    "tier": "major",
    "kind": "정기 변경",
    "title": "How Nasdaq-100 Rebalancing Impacts New and Old Stocks",
-   "link": "https://news.google.com/rss/articles/CBMitwFBVV95cUxOMHRUaF9DVU5EblVjd0NyYXEyaGh4eGpuUUVtZDYzX3lscHpFRktLQ1dhXzlnQUJJTnpia2pReFEycUNpUEFPUEZHT2FMQnlMX2NfRlBfZkUyczBKVmlzejl2OFcwRlZabE00N0xBdjJkRFhLSVFUTWk1NUgxR09pMkhtTTNBZ1lfdzdxVnQ3akFGY0ZHc0o2YnpnZF9qVFYzYTBXUXBtemhSdllqVEtUTTdtbTBuR2s?oc=5",
-   "src": "Schaeffer's Investment Research",
+   "link": "https://news.google.com/rss/articles/CBMioAFBVV95cUxNdWVVT0JQbEFZb01JN0dXenUwQTAzSVc4bHg0MjhfMXBIMnd6Y3EyY1FoV1dDWWJwc2JPS0lzdnlqTXZiSk5jZVljay1hZHJDdjBnVFRPVzByOVpDQkhqTTkydVRhQXhrUXMyallLQVNneTVXNjduX2JhQUg2ODFzajhqczN1R2sxakJpRkwxdmd5akZXVUhjOHRHaFBfZ3Jj?oc=5",
+   "src": "Yahoo Finance",
    "pub": "2026-12-23T22:00+09:00",
    "tickers": []
   },
   {
-   "id": "ix:5e345f8dd43e",
-   "index": "Nasdaq-100",
-   "indexes": [
-    "Nasdaq-100"
-   ],
-   "tier": "major",
-   "kind": "편입",
-   "title": "Anthropic shares fall 8.47% on first day of Nasdaq 100 inclusion",
-   "link": "https://news.google.com/rss/articles/CBMiYkFVX3lxTE04VVlOUkQ3YnFXNkpSUEhGUTBleW1iTlpSUmtpN0JyQnJsaENMR1Rmb0hzcGhiWGZJZVhEbVVWb1lXYkJRSzBwNkJGdjlobzB3WE95c2RHR3ROeWhidHBxUV9B?oc=5",
-   "src": "재경일보",
-   "pub": "2026-12-23T10:10+09:00",
-   "tickers": []
-  },
-  {
-   "id": "ix:0bdec5dab156",
-   "index": "S&P 500",
-   "indexes": [
-    "S&P 500",
-    "S&P SmallCap 600"
-   ],
-   "tier": "major",
-   "kind": "편출",
-   "title": "Mosaic Company stock moves to S&P SmallCap 600 after S&P 500 exit",
-   "link": "https://news.google.com/rss/articles/CBMi0gFBVV95cUxOZ09ub0p3OFRfNThmYkEyUHR2OVFIZkl6MTBWV0JuZGxraUlXRWRKTnQwb3YwSk1LX0x4MzRQY1BmX3l6WEphNHI2cEFOOWtQdC1GN3ljREMwU1dzNjFCeXVneGJrRzVhX25ZYkl5aFdHXzNBZ091eUY0TncxRkptR2gyd0xHNG0tbWQ0M0NYbW9fcEVNY1htSU1uZjhwbUtHOTJGdEo0VVRyZmk0M0p6dTU3VUxlcHRTa2ZERU1pdHc3M2R0ZVptZlNSWHZSajdINFE?oc=5",
-   "src": "AD HOC NEWS",
-   "pub": "2026-12-23T06:10+09:00",
-   "tickers": []
-  },
-  {
-   "id": "ix:636fde5aef39",
-   "index": "Nasdaq-100",
-   "indexes": [
-    "Nasdaq-100"
-   ],
-   "tier": "major",
-   "kind": "정기 변경",
-   "title": "Who’s In And Who’s Out In Nasdaq-100 Reconstitution",
-   "link": "https://news.google.com/rss/articles/CBMilAFBVV95cUxPMklyWjh6ZjNSYXNMdURlUzIzYk9JMXlzYUFDLUVEOFRNS0hqaFdPVXZ4YzZKYWNNYjUzcUpnV1pTZlZLRU1CM1ZHVkh3TURBUS1NMEFYdldCbXUzUm1zUUZmVDhYVVRlSnpKRGdPQTVSYWlvOElUcV9la0RMYUxEOFI3TTB4MkZnVWFpRHhXak02QlVC?oc=5",
-   "src": "Seeking Alpha",
-   "pub": "2026-12-23T05:30+09:00",
-   "tickers": []
-  },
-  {
-   "id": "ix:f8d3ac982e3b",
-   "index": "Nasdaq-100",
-   "indexes": [
-    "Nasdaq-100"
-   ],
-   "tier": "major",
-   "kind": "편입",
-   "title": "Anthropic to Join Nasdaq-100 on Monday",
-   "link": "https://news.google.com/rss/articles/CBMie0FVX3lxTFBLZ295N291T1BaM1hkWEFVSzVMX0xaendWRnZBLVNwbFA3ZWhIRjFFWEEzbUV1T2tMQnlhUzdmOUxqaHFZSG9Qazh5UWdVZHBfdWFFM0tpeVRwaG5tVmRMb1ctNWFPazl5cHJOWUM0c1djTDR3ZDNMWW9YQQ?oc=5",
-   "src": "Brief IA",
-   "pub": "2026-12-19T11:54+09:00",
-   "tickers": [],
-   "rerun_of": "ix:12ae7b39cb3e",
-   "pub_seen": "2026-12-23T05:13+09:00"
-  },
-  {
-   "id": "ix:a5cff0b4cb79",
+   "id": "ix:c3c3e906fc7c",
    "index": "Russell",
    "indexes": [
     "Russell"
    ],
    "tier": "minor",
    "kind": "편입",
-   "title": "River City Bank Celebrates Two Significant Milestones: Surpassing $5 Billion in Total Loans and Inclusion in the Russell 2000 Index",
-   "link": "https://news.google.com/rss/articles/CBMimwFBVV95cUxQRFVqTmVlVWxSRW9UdFNOaWJ4QjhIQWxDU2xLcXhrcjRITjEzcXIwV1YwRlVvNEZvR29RR1duM0R1MGdYREZLWVFxOGg3QkJsN0YxWFl0OGR0eTU1YXoyb3RRQWc3M3pXT1hJR3JjZVhhRG9MOWdMS1I2MVZLMTh5cktkZ0tEeDhZZTZXazlvRTNWY1VEMDB0VHVBUQ?oc=5",
-   "src": "Yahoo Finance",
-   "pub": "2026-12-23T05:12+09:00",
-   "tickers": []
-  },
-  {
-   "id": "ix:efca37935681",
-   "index": "Nasdaq-100",
-   "indexes": [
-    "Nasdaq-100"
-   ],
-   "tier": "major",
-   "kind": "편입",
-   "title": "Kimberly Clark (KMB) Joins The NASDAQ 100 And Draws Fresh Fund Attention",
-   "link": "https://news.google.com/rss/articles/CBMinAFBVV95cUxPSHlzNEhoSWVfVmNSR3BVNmt6N1BZUHRnUW1NRGt6OVJwNHB3cDV5VXhmOVc3bEFlNGVkdHFnZ3BEcGswYUkyay02LXFtXy1XVXJNaDV2QjM3T25YdHNQZ0NkaE93WmZoaURMZ0w4T2N3aU9feC1MNElRYmFSX2RjUXRMM21jZzdMTUdBUGoyTnYxVGp5ZG9DTlBsU00?oc=5",
-   "src": "Yahoo Finance",
-   "pub": "2026-12-23T05:08+09:00",
-   "tickers": []
-  },
-  {
-   "id": "ix:d7bdd682b67d",
-   "index": "Nasdaq-100",
-   "indexes": [
-    "Nasdaq-100"
-   ],
-   "tier": "major",
-   "kind": "편입",
-   "title": "Anthropic joins the Nasdaq-100, so index funds now own it",
-   "link": "https://news.google.com/rss/articles/CBMiiwFBVV95cUxOT3RKd1BSY0pESm94U3ZFbVpSakktdFJXQkI0WHlaSHBQczJmbzZ3MjJrVDBHZlg1S044eXJTbkk5cHR5RVJjY1FzenJxbUxpZjc0TnU1M2lWYVlZSXR2VG00ay13blI1dkZqSHdiWV9pVHh2WVktZzNxRHRlV3BsbGlwZVBtdENOV08w?oc=5",
-   "src": "qz.com",
-   "pub": "2026-12-22T23:57+09:00",
-   "tickers": []
-  },
-  {
-   "id": "ix:d54cbe985a43",
-   "index": "Nasdaq-100",
-   "indexes": [
-    "Nasdaq-100"
-   ],
-   "tier": "major",
-   "kind": "편입",
-   "title": "A Carmaker, a Hotel Group and a Household Brands Giant Join the Nasdaq-100",
-   "link": "https://news.google.com/rss/articles/CBMipAFBVV95cUxORWNBR0gyRms1TlVINXpqOHU1eTM1WnFrbF9TVzhWaUFKTUlKSllLbXlxQU1OUXdlZHJyaXJvLWVMSEQxYnB3QUs3ZjM4eXE1X01MNVh1Zk92N0gtWmxaemNsNUJpdDFMNTJXTi1qTkhiTW5GNHgxVWZkNWlMU2lKdi1SeWc0cC1uR0pGZDhWOXQ3MDdjWXlnZDdOcXdrc29OeFFnRw?oc=5",
-   "src": "Yahoo Finance",
-   "pub": "2026-12-22T23:00+09:00",
-   "tickers": []
-  },
-  {
-   "id": "ix:962aae713db5",
-   "index": "S&P MidCap 400",
-   "indexes": [
-    "S&P MidCap 400"
-   ],
-   "tier": "minor",
-   "kind": "편입",
-   "title": "SS&C Technologies Joins the S&P MidCap 400 Index",
-   "link": "https://news.google.com/rss/articles/CBMinwFBVV95cUxNd29oOGNaampuWERna0haTEdKYUhiUy1xdjFJdUlSdjJMaEZpXzRyNTJXdkh0N1dMUUg1VDlwVFA0eFZnN3ltUWYzQm9sbHpwazlEbE9IMDNRbVpZa3BCZ2FXZTNjWFhhRFk1eWtoVFdWbllheldnX0J5LUdtTndWWVlTenFlRlFxSkdyMjRQUk4yN21XazJnU0xfVGVfVG8?oc=5",
-   "src": "StockTitan",
-   "pub": "2026-12-22T23:00+09:00",
-   "tickers": []
-  },
-  {
-   "id": "ix:508d5569adbc",
-   "index": "Nasdaq-100",
-   "indexes": [
-    "Nasdaq-100"
-   ],
-   "tier": "major",
-   "kind": "편입",
-   "title": "Why Did Hilton, Kimberly-Clark and Medline Join the Nasdaq-100 Alongside Anthropic and General Motors?",
-   "link": "https://news.google.com/rss/articles/CBMizwFBVV95cUxOZ1lZdVRMMER4SUpJOXJFa1gyRjQtUnVYT3M4WEV3TkhHaEhER3k5WXVENVlnVmVjcWUxYUNqX19CUmZ0d1VoVFRHMVlvOG5BWUpjNkpsZWE3Z3U1QW5tMU5MaHgtVW9ycU94U1RlQlQ1LVJYWVZHM083Q3gtbFBxTTA4OFlrbzY3dTNTOVdQY19tY0lpRDZYV2VNM2dsU1MySDluMDA0Vy1aUUs2SE9RYWI2Zlh3d2dZZGhSakFXdDc4U28zR3A3N0N5SGNUOFk?oc=5",
-   "src": "kalkine.ca",
-   "pub": "2026-12-19T00:15+09:00",
-   "tickers": [],
-   "rerun_of": "ix:b7a50542c41d",
-   "pub_seen": "2026-12-22T21:29+09:00"
-  },
-  {
-   "id": "ix:13366edcc21c",
-   "index": "Nasdaq-100",
-   "indexes": [
-    "Nasdaq-100"
-   ],
-   "tier": "major",
-   "kind": "정기 변경",
-   "title": "General Motors stock enters Nasdaq-100 after Monday reconstitution",
-   "link": "https://news.google.com/rss/articles/CBMiyAFBVV95cUxOY1haNlhsak1xUUU2WHo1YzZuMWhDVkE4UXJLT3ZpcV9nSmFnanl6SlVBLUZiczlxMzJVQ2k2cGpZR1lmQTItMHZZbnZCMkhvNFVFVXlyQkp3RHJpaVdHdUVOTW1FbDRZR1EteWNxZlh2aldUc1FfZlJ0eTBaWkswaWc0N3d2UFEzaHZhUVhHMDMxWnFmN3VMa3dsc2l5SndmNkNpeC1JZG1KNmdvWGtjZ2JORHlSWTUtTXZ1dzhEZGNoRWFsNEppSw?oc=5",
-   "src": "AD HOC NEWS",
-   "pub": "2026-12-19T00:15+09:00",
-   "tickers": [],
-   "rerun_of": "ix:b7a50542c41d",
-   "pub_seen": "2026-12-22T21:28+09:00"
-  },
-  {
-   "id": "ix:bdfa03dc621b",
-   "index": "Nasdaq-100",
-   "indexes": [
-    "Nasdaq-100"
-   ],
-   "tier": "major",
-   "kind": "정기 변경",
-   "title": "Nasdaq-100 Reshuffle Takes Effect: Five In, Five Out Before Monday's Open",
-   "link": "https://news.google.com/rss/articles/CBMirAFBVV95cUxQQVBScm5hMDNaVm1jVkdKV043cGxoSlUwamlYUzhSYWQ5a21BaXZrSFhZRzNLdVpocmVWY1YyYWhYZFcwQWdiVy1KQmo4N3I3UVIxazBacDd6aTBJYmh6LUZPNkFOT2hzZ3dlNzdTNXZ2Uzk5elp5N0ZYeHhYclFFNkw3dDZ1Mk53YWpPWUNwUnFaMTJpZk9UUmdndEVZLVIyUXIxdUczR0MwdDZW?oc=5",
-   "src": "kalkine.com",
-   "pub": "2026-12-20T05:03+09:00",
-   "tickers": [],
-   "rerun_of": "ix:255498ff40c4",
-   "pub_seen": "2026-12-22T20:26+09:00"
-  },
-  {
-   "id": "ix:3054b91ff5eb",
-   "index": "Russell",
-   "indexes": [
-    "Russell"
-   ],
-   "tier": "minor",
-   "kind": "편입",
-   "title": "HIVE Digital Technologies joins Russell 2000 and Russell 3000 indexes",
-   "link": "https://news.google.com/rss/articles/CBMizAFBVV95cUxPMXhGc1pfamVJQThSZUEwUkRUYng3ZTlVOUpPWUpDSFNZVW8tcTNOUC10bnp3MFJZcHkwQUZuXzREaFhUVFhVZU93U0ZYSi15eFozb1BEdDNsM2JjWmdrUUdPRFVaUEhicTlva01QUlZpeHRLa1pwN0lqREZvdHFRdnZTVmw1aXNZU1ZYQUtrYUdnaUhjQzRfX21xbjdJLWpQb2JsbTNkaHFrY211WkphVkUyejNqbkJhOVZfNzJBZE5TOE5lUk1ORDRUdFI?oc=5",
-   "src": "TradingView",
-   "pub": "2026-12-22T17:39+09:00",
-   "tickers": []
-  },
-  {
-   "id": "ix:d63d57ddd99f",
-   "index": "Russell",
-   "indexes": [
-    "Russell"
-   ],
-   "tier": "minor",
-   "kind": "편입",
-   "title": "HIVE Digital Technologies Joins the Russell 2000(R) and Russell 3000(R) Indexes, Benchmarks for the World's Largest Equity Market",
-   "link": "https://news.google.com/rss/articles/CBMimAJBVV95cUxOOXdlRVlNS2VONWdwd1FXdUpVX25BRkZySE0tVmt4eTNqT1M4ejFlbmVwVDJPbm84VXVEWEVhbDJPNmZBNDF1QjNVRnhKRkdIY3JYeVhHZUpzdEhneG4wRzVRb09QQlhIZ1JWb1VRWlBTZmwtaWxSaVR1UGh4d0pTVG5sRnVfcFVSS0huZ1dZNDcwekJxV0lyY1Awdi1Sc2RkRldQbFA2NG5DOVRURS1ZZ1ctS0Z2VHVsd2hROENING9ZcjBlT2tsZTVHN0RIb0R5WkdBbUFPX0pGbVdQTlpOM3BNNDdTblI0azZ3WUgtTTdLWEpKRFVPaHY2b2FTcXpKN2g2NDNtR1h1NnFGbnIwOUFuaVpCOC1S?oc=5",
-   "src": "TradingView",
-   "pub": "2026-12-22T15:00+09:00",
-   "tickers": []
+   "title": "When Did River City Bank (NASDAQ:RCBC) Cross $5 Billion in Loans and Enter the Russell 2000?",
+   "link": "https://news.google.com/rss/articles/CBMiwwFBVV95cUxOQXg1S1ZSTk1aRDRkRTNtbnBrMjhPb2x2X1JkQ2hURVZINGQyeEFjRDJuUHRtNDBWUGw3MHNSWWd0Zm12dndENEMzNG1DcFBFWjJTZ2ZSLVd3YklRc3h3bXJaTWRVUlRHdEFrMjJRSGNaOE4wSTduY0lubkJES0dkR0FFaWQ0UndYZEVqRWdGUlhOallnTnpIbUFLMGxQb3hlRVFBQkR1ZF9hYkJiYjRWNWx6UFBmYXg2b25UempqZE1pam8?oc=5",
+   "src": "Kalkine",
+   "pub": "2026-12-23T19:48+09:00",
+   "tickers": [
+    "RCBC"
+   ]
   }
  ],
  "seen": [
@@ -1362,26 +1265,98 @@
     "week"
    ],
    "pub": "2026-12-25T08:58+09:00"
+  },
+  {
+   "id": "ix:3ca46e2eb083",
+   "index": "Russell",
+   "sig": [
+    "digital",
+    "hive"
+   ],
+   "pub": "2026-12-23T13:30+09:00"
+  },
+  {
+   "id": "ix:454e3091415b",
+   "index": "Nasdaq-100",
+   "sig": [
+    "december"
+   ],
+   "pub": "2026-12-26T19:13+09:00"
+  },
+  {
+   "id": "ix:d5265a4fcd4d",
+   "index": "Russell",
+   "sig": [
+    "benchmarks",
+    "digital",
+    "equity",
+    "hive",
+    "largest",
+    "market",
+    "world's"
+   ],
+   "pub": "2026-12-23T10:48+09:00"
+  },
+  {
+   "id": "ix:782f28155086",
+   "index": "Russell",
+   "sig": [
+    "digital's",
+    "does",
+    "hive",
+    "inclusion",
+    "investors",
+    "matter",
+    "tsx",
+    "why"
+   ],
+   "pub": "2026-12-24T17:09+09:00"
+  },
+  {
+   "id": "ix:017a2f901ed8",
+   "index": "Nasdaq-100",
+   "sig": [
+    "anthropic",
+    "opus"
+   ],
+   "pub": "2026-12-26T18:49+09:00"
+  },
+  {
+   "id": "ix:c3c3e906fc7c",
+   "index": "Russell",
+   "sig": [
+    "$RCBC",
+    "bank",
+    "billion",
+    "city",
+    "cross",
+    "did",
+    "loans",
+    "rcbc",
+    "river",
+    "when"
+   ],
+   "pub": "2026-12-23T19:48+09:00"
   }
  ],
  "status": {
-  "at": "2026-12-26T12:54+09:00",
+  "at": "2026-12-27T13:10+09:00",
   "ok": true,
-  "raw": 242,
+  "raw": 239,
   "calls": {
    "google": 11,
    "PR Newswire": 1,
    "GlobeNewswire": 1
   },
   "src": {
-   "gn:\"set to join S&P 500\"": 10,
-   "gn:\"S&P 500\" index changes": 29,
-   "gn:\"join the S&P 500\"": 6,
+   "gn:\"set to join S&P 500\"": 3,
+   "gn:\"S&P 500\" index changes": 30,
+   "gn:\"join the S&P 500\"": 10,
    "gn:\"Nasdaq-100\" annual reconstitution": 8,
-   "gn:\"added to the Nasdaq-100\"": 23,
-   "gn:\"join the Nasdaq-100\"": 9,
+   "gn:\"added to the Nasdaq-100\"": 18,
+   "gn:\"join the Nasdaq-100\"": 10,
    "gn:\"Dow Jones Industrial Average\" change join replace": 1,
-   "gn:Russell reconstitution": 6,
+   "gn:Russell reconstitution": 9,
    "gn:\"S&P MidCap 400\" \"S&P SmallCap 600\" join": 10,
    "gn:\"S&P Dow Jones Indices\" site:prnewswire.com": 0,
    "gn:Nasdaq-100 site:globenewswire.com": 100,

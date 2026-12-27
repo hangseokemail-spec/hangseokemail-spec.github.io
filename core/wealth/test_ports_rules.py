@@ -177,6 +177,7 @@ def t_council():
     hub, L = make(bad_eps=True, bad_trend=True)
     PW.run(L, hub, dry=False)
     t = B.now()
+    t -= dt.timedelta(days=max(0, t.weekday() - 4))   # 주말에 돌리면 여드레 뒤 tick이 같은 주를 새로 열어 결정 일감이 비켜 감 — 금요일로 맞춤
     key = PC.week_key(PC.saturday_for(t))
     r = PC.dossier(L, hub, key, t)
     ok(r and r[0]['ports'][0]['p9_count'] == 1 and any(c['code'] == 'P9' for c in r[0]['ports'][0]['triggers']), '안건 ⑤에 P9')
@@ -298,10 +299,13 @@ def t_nav_start():
        and PW.start_of('2026-12-19T19:40+09:00', days) == '2026-12-21', '체결일 = 판단 뒤 첫 미국 종가(전 12/15·12/18)')
     import types
     import ports_council as PC
-    P = types.SimpleNamespace(prof={'X1': {'t': 'X1', 'income': 5, 'country': 'USA', 'mcap': 10, 'fpe': -20, 'eps_next_y': 10, 'sales_yoy': 10}},
-                              px=lambda t: {'d': 1}, est=lambda t, w: 0.0, ma_pos=lambda t: (False, False), beta=lambda t: 1.0)
+    P = types.SimpleNamespace(prof={'X1': {'t': 'X1', 'income': 5, 'country': 'USA', 'mcap': 10, 'eps_next_y': 16.56, 'sales_yoy': 10}},
+                              val=lambda t: (-20, 10), px=lambda t: {'d': 1}, est=lambda t, w: 0.0, ma_pos=lambda t: (False, False), beta=lambda t: 1.0)
     keep_sp, PC.sp500_now = PC.sp500_now, lambda: {'X1'}
     c = PC.cands_of(P, {'port': '올라운드', 'holdings': []})
+    P.val = lambda t: (17.6, 16.0)
+    c2 = PC.cands_of(P, {'port': '올라운드', 'holdings': []})
+    ok(c2 and c2[0]['peg'] == 1.1, 'PEG = 선행 PER ÷ 내년 이익 증가율(%), 달러 칸(16.56)을 쓰지 않음')
     PC.sp500_now = lambda: {'X2'}
     ok(PC.cands_of(P, {'port': '올라운드', 'holdings': []}) == [], 'S&P 500 밖의 회사는 대체 후보에 없음')
     PC.sp500_now = keep_sp

@@ -35,6 +35,7 @@ GATE_JOBS, GATE_PROCS = 4, 3
 GATE_MAX_S = {'fast': 900, 'brief': 1200, 'pr': 1200}     # 조각 하나 상한 — 넘으면 끊고 한 번 더
 RUN_MAX_MIN = 120            # 한 바퀴 상한 — 넘으면 죽은 것으로 보고 끊음
 CLAIM_MIN, RENEW_S = 50, 360
+FIRST_MAX = .6               # 바뀐 탭의 화면이 이보다 많으면 나누지 않고 한 번에 잰다
 BACK_MIN = (2, 5, 15, 30)    # 같은 판을 끝까지 못 쟀을 때 다시 재기까지. 새 판이 오면 기다리지 않는다
 
 def sh(a, cwd=HUB, timeout=600, env=None):
@@ -273,12 +274,56 @@ def sites(log):
 SITES_JSON = '{}'
 
 
+def baseline(led, lane, apps):
+    """견줄 앞 화면을 장부 밖에 따로 떠 둔다. 바뀐 탭을 먼저 내보내면 장부의 good이 새 판으로 바뀌는데, 나머지 탭은 앞 판과 견줘야 한다."""
+    base = os.path.join(WORK, f'base-{lane}')
+    shutil.rmtree(base, ignore_errors=True)
+    for a in apps:
+        g = next((g for g in (os.path.join(led, d, a) for d in ('prev', 'good')) if os.path.isdir(g)), None)
+        if g:
+            shutil.copytree(g, os.path.join(base, 'good', a))
+    return base
+
+
+def first_tabs(app, base, out, src, lines):
+    """바뀐 탭 가려내기(gate.js --diff). (바뀐 탭, 화면의 몫) 또는 None. 못 가리거나 바뀐 탭이 너무 많으면 예전처럼 한 번에 잰다."""
+    good, od, t0 = os.path.join(base, 'good', app), os.path.join(out, 'diff'), time.time()
+    if not os.path.isdir(good):
+        return None
+    os.makedirs(od, exist_ok=True)
+    env = dict(os.environ, PYTHONUTF8='1', NODE_PATH=os.path.join(PW, 'node_modules'), GATE_SITES=SITES_JSON, **({'GATE_CHANNEL': CHANNEL} if CHANNEL else {}))
+    with open(od + '.log', 'wb') as lf:
+        p = subprocess.Popen(['node', 'core/ui/gate/gate.js', app, '--diff', '--jobs', str(GATE_JOBS * 2), '--good', good, '--out', od], cwd=src, stdin=subprocess.DEVNULL, stdout=lf, stderr=subprocess.STDOUT, env=env,
+                             **({'creationflags': NOWIN | 0x4000} if os.name == 'nt' else {'start_new_session': True}))
+        try:
+            rc = p.wait(timeout=240)
+        except subprocess.TimeoutExpired:
+            kill_tree(p.pid)
+            p.wait()
+            rc = 9
+    d = T.jload(os.path.join(od, 'diff.json'), {}) if rc == 0 else {}
+    ch, share = d.get('changed'), d.get('share', 1)
+    lines.append(f"{app} 바뀐 탭: " + (f"못 가림({rc})" if ch is None else ', '.join(ch) or '없음') + f' · {time.time() - t0:.0f}초')
+    return (ch, share) if ch and share <= FIRST_MAX else None
+
+
+def split_jobs(app, tabs, share):
+    """바뀐 탭 조각을 앞에, 나머지 탭 조각을 뒤에. [(앱, 엔진, 조각)], 앞 조각 수."""
+    n = PARTS.get(app, 1)
+    k = max(1, round(n * share))
+    t = ','.join(tabs)
+    a = [(app, e, (i, k, '--tabs', t)) for e in ENGINES for i in range(1, k + 1)]
+    m = max(1, n - k)
+    return a + [(app, e, (i, m, '--rest', t)) for e in ENGINES for i in range(1, m + 1)], len(a)
+
+
 def one(app, eng, led, out, log_lines, src, lane, part=None):
     """gate.js 한 조각. 0 통과 · 1 막음 · 2 검사를 못 함 · 9 두 번 다 시간 넘김."""
     good = os.path.join(led, 'good', app)
     good = good if os.path.isdir(good) else src
-    od = os.path.join(out, f'{app}-{eng}' + (f'-{part[0]}' if part else ''))
-    name, cap = f'{app} {eng}' + (f' {part[0]}/{part[1]}' if part else ''), GATE_MAX_S[lane]
+    pick = part[2:] if part else ()          # ('--tabs', 'front') 바뀐 탭만, ('--rest', 'front') 나머지만
+    od = os.path.join(out, f'{app}-{eng}' + (f'-{part[0]}' if part else '') + (f'-{pick[0][2:]}' if pick else ''))
+    name, cap = f'{app} {eng}' + (f' {part[0]}/{part[1]}' if part else '') + (f" {'바뀐 탭' if pick[0] == '--tabs' else '나머지'}" if pick else ''), GATE_MAX_S[lane]
     env = dict(os.environ, PYTHONUTF8='1', NODE_PATH=os.path.join(PW, 'node_modules'), GATE_SITES=SITES_JSON, **({'GATE_CHANNEL': CHANNEL} if CHANNEL and eng == 'chromium' else {}))
     rc = 9
     if lane != 'fast':      # 짧은 줄이 도는 동안은 새 조각을 시작하지 않는다(12/25 14:41 14초 걸리던 노선도가 브리프와 겹쳐 7분 걸림)
@@ -290,7 +335,7 @@ def one(app, eng, led, out, log_lines, src, lane, part=None):
         os.makedirs(od, exist_ok=True)
         t0 = time.time()
         with open(od + '.log', 'wb') as lf:     # 파이프로 받으면 남은 브라우저가 쥐고 있어 끊은 뒤에도 기다리게 된다
-            p = subprocess.Popen(['node', 'core/ui/gate/gate.js', app, '--engine', eng, '--jobs', str(GATE_JOBS), *(['--part', f'{part[0]}/{part[1]}'] if part else []), '--good', good, '--out', od],
+            p = subprocess.Popen(['node', 'core/ui/gate/gate.js', app, '--engine', eng, '--jobs', str(GATE_JOBS), *(['--part', f'{part[0]}/{part[1]}'] if part else []), *pick, '--good', good, '--out', od],
                                  cwd=src, stdin=subprocess.DEVNULL, stdout=lf, stderr=subprocess.STDOUT, env=env,
                                  **({'creationflags': NOWIN | (0x20 if lane == 'fast' else 0x4000)} if os.name == 'nt' else {'start_new_session': True}))
             try:
@@ -335,19 +380,19 @@ def part_jobs(apps):
     return [(a, e, (i, PARTS[a]) if PARTS.get(a, 1) > 1 else None) for a in sorted(apps, key=lambda a: PARTS.get(a, 1)) for e in ENGINES for i in range(1, PARTS.get(a, 1) + 1)]
 
 
-def record(led, src, out, app, sha, lines, log):
-    """한 앱의 결과를 장부에 적고 올린다. 밀리면 새 장부를 받아 처음부터 다시 적는다(note.sh와 같게 — 남이 먼저 적은 통과 표를 지우지 않게)."""
+def record(led, src, out, app, sha, lines, log, want=None, early=False):
+    """한 앱의 결과를 장부에 적고 올린다(early: 바뀐 탭만 통과한 판을 먼저 내보낼 판으로). 밀리면 새 장부를 받아 처음부터 다시 적는다(note.sh와 같게 — 남이 먼저 적은 통과 표를 지우지 않게)."""
     for i in range(10):
         sh(['git', 'fetch', '-q', '--depth', '1', 'origin', 'screen-gate'], cwd=led)
         sh(['git', 'reset', '-q', '--hard', 'FETCH_HEAD'], cwd=led)
         sh(['git', 'clean', '-qfd'], cwd=led)
-        rc, o = sh([PY, 'core/ui/gate/hold.py', 'record', os.path.join(out, app), '--ledger', led, '--main'], cwd=src,
-                   env={'GATE_PARTS': str(len(ENGINES) * PARTS.get(app, 1)), 'GITHUB_SHA': sha, 'GATE_APP': app})
+        rc, o = sh([PY, 'core/ui/gate/hold.py', *(['early', app] if early else ['record', os.path.join(out, app), '--main']), '--ledger', led], cwd=src,
+                   env={'GATE_PARTS': str(want or len(ENGINES) * PARTS.get(app, 1)), 'GITHUB_SHA': sha, 'GATE_APP': app})
         if rc:
             lines.append(f'{app} 못 적음: ' + T.tail(o, 3))
             return False
         sh(['git', 'add', '-A'], cwd=led)
-        sh(['git', '-c', 'user.name=hangseokemail-spec', '-c', 'user.email=hangseokemail-spec@users.noreply.github.com', 'commit', '-qm', f'화면 문 집 PC {app} {sha[:8]}'], cwd=led)
+        sh(['git', '-c', 'user.name=hangseokemail-spec', '-c', 'user.email=hangseokemail-spec@users.noreply.github.com', 'commit', '-qm', f"화면 문 집 PC {app} {'바뀐 탭 먼저 ' if early else ''}{sha[:8]}"], cwd=led)
         rc, p = sh(['git', 'push', '-q', 'origin', 'HEAD:screen-gate'], cwd=led)
         if rc == 0:
             lines.append(f'{app} 적음: ' + T.tail(o, 3))
@@ -505,19 +550,33 @@ def run(me, lane, sha):
             SITES_JSON = sites(log)
             out = os.path.join(WORK, f'out-{lane}')
             shutil.rmtree(out, ignore_errors=True)
+            base = baseline(led, lane, apps)
+            two = first_tabs(SLOW, base, out, src, lines) if SLOW in apps else None      # 오래 걸리는 앱만 바뀐 탭부터(12/27 석스님 "바꾸기")
+            jobs, k = split_jobs(SLOW, *two) if two else ([], 0)
+            jobs = part_jobs([a for a in apps if not (two and a == SLOW)]) + jobs
             with cf.ThreadPoolExecutor(max_workers=GATE_PROCS) as ex:
                 left = {}
-                for a, e, part in part_jobs(apps):
-                    left.setdefault(a, []).append(ex.submit(one, a, e, led, os.path.join(out, a), lines, src, lane, part))
-                bad = []
+                for a, e, part in jobs:
+                    left.setdefault(a, []).append(ex.submit(one, a, e, base, os.path.join(out, a), lines, src, lane, part))
+                bad, count = [], {a: len(fs) for a, fs in left.items()}
+                first, out_early = left[SLOW][:k] if two else [], False
                 while left:
+                    if first and all(f.done() for f in first):
+                        if not any(f.result() for f in first):
+                            out_early = record(led, src, out, SLOW, sha, lines, log, early=True)
+                            want = want or out_early
+                        else:
+                            lines.append('바뀐 탭에서 막혀 먼저 내보내지 않음')
+                        res['first'], first = {'tabs': two[0], 'out': out_early}, []
+                        push_status(me, lane, res, lines)
                     for a in [a for a, fs in left.items() if all(f.done() for f in fs)]:   # 앱 하나가 끝나면 다른 앱을 기다리지 않고 적고 내보낸다
                         res['rcs'][a] = [f.result() for f in left.pop(a)]
-                        if not record(led, src, out, a, sha, lines, log) or any(r not in (0, 1) for r in res['rcs'][a]):
+                        if not record(led, src, out, a, sha, lines, log, want=count[a]) or any(r not in (0, 1) for r in res['rcs'][a]):
                             bad.append(a)
                             continue
                         res['done'].append(a)
-                        want = want or not any(res['rcs'][a])
+                        blocked = any(res['rcs'][a])
+                        want = want or (blocked if a == SLOW and out_early else not blocked)      # 먼저 나간 판이 다 통과하면 다시 내보낼 것이 없고, 막혔으면 앞 화면으로 되돌린다
                         if left:
                             push_status(me, lane, res, lines)
                     if want and (dep is None or dep.done()):

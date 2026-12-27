@@ -146,11 +146,14 @@
   },
   "x_collect": {
    "what": "밤사이 X 업계 반응 수집([그록X] 05:20)",
-   "primary": "grok",
-   "alt": "gpt:gpt-6.3-astra",
+   "primary": "gpt:gpt-6.3-astra",
+   "alt": "grok",
    "added": "2026-12-19 15:30 전략실",
    "note": "그록 12/13~12/19 6회 안 옴 — 06:40까지 없으면 order 순서(아스트라 → Neon → dot → 뮤즈 → 피클)로 넘김",
-   "note2": "12/19 석스님 \"x에 있는 정보는 그록봇한테 시키면 되\""
+   "note2": "12/19 석스님 \"x에 있는 정보는 그록봇한테 시키면 되\"",
+   "history_auto": [
+    "2026-W52 자동: grok 두 주 연속 안 옴 → primary gpt:gpt-6.3-astra"
+   ]
   },
   "code_write": {
    "what": "코드 짜기(큰 묶음·설계 포함)",
@@ -173,15 +176,21 @@
   },
   "sns_research": {
    "what": "인스타·SNS 조사, 그 쪽 시각화·문장 구성",
-   "primary": "muse",
-   "alt": "grok",
-   "added": "2026-12-19 15:55 전략실(석스님 15:50 주특기)"
+   "primary": "gpt:gpt-6.3-astra",
+   "alt": "muse",
+   "added": "2026-12-19 15:55 전략실(석스님 15:50 주특기)",
+   "history_auto": [
+    "2026-W52 자동: muse 두 주 연속 안 옴 → primary gpt:gpt-6.3-astra"
+   ]
   },
   "login_fetch": {
    "what": "로그인 걸린 곳·정기 내려받기·기억했다 가져오기(+요약)",
-   "primary": "pickle",
-   "alt": "vooy",
-   "added": "2026-12-19 15:55 전략실(석스님 15:50 주특기)"
+   "primary": "gpt:gpt-6.3-astra",
+   "alt": "pickle",
+   "added": "2026-12-19 15:55 전략실(석스님 15:50 주특기)",
+   "history_auto": [
+    "2026-W52 자동: pickle 두 주 연속 안 옴 → primary gpt:gpt-6.3-astra"
+   ]
   },
   "errand": {
    "what": "단순 심부름(찾기·비교·예약)",
@@ -361,6 +370,38 @@
    "muse",
    "pickle"
   ],
-  "order_note": "12/19 15:34 석스님 \"아스트라 6.3->제미나이 네온->dot->뮤즈->피클 순\""
+  "order_note": "12/19 15:34 석스님 \"아스트라 6.3->제미나이 네온->dot->뮤즈->피클 순\"",
+  "demoted": {
+   "dot": {
+    "week": "2026-W52",
+    "why": "두 주 연속 안 옴",
+    "next": "gpt:gpt-6.3-astra",
+    "jobs": []
+   },
+   "grok": {
+    "week": "2026-W52",
+    "why": "두 주 연속 안 옴",
+    "next": "gpt:gpt-6.3-astra",
+    "jobs": [
+     "x_collect"
+    ]
+   },
+   "muse": {
+    "week": "2026-W52",
+    "why": "두 주 연속 안 옴",
+    "next": "gpt:gpt-6.3-astra",
+    "jobs": [
+     "sns_research"
+    ]
+   },
+   "pickle": {
+    "week": "2026-W52",
+    "why": "두 주 연속 안 옴",
+    "next": "gpt:gpt-6.3-astra",
+    "jobs": [
+     "login_fetch"
+    ]
+   }
+  }
  }
 }

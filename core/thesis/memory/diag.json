@@ -1,6 +1,6 @@
 {
  "asof": "2026-12-26",
- "at": "2026-12-26 00:37",
+ "at": "2026-12-26 23:31",
  "light": true,
  "ledger_root": "/srv/seoks/data",
  "universe": {
@@ -15,6 +15,7 @@
    "dram": 24,
    "eia930": 2,
    "epss": 2,
+   "ercot": 1,
    "etfflow": 14,
    "fred": 34,
    "hood": 1,
@@ -26,7 +27,7 @@
    "nasdaq": 9,
    "px": 509,
    "seaj": 1,
-   "sec": 291
+   "sec": 290
   },
   "daily120": 0,
   "daily_sample": []
@@ -85,7 +86,7 @@
   "px:TSM": 2.37
  },
  "cards": {
-  "n7d": 332,
+  "n7d": 343,
   "with_lead": 7,
   "hits_from_to": 0,
   "scan_cards": 0
@@ -197,5 +198,5 @@
    "ready": false
   }
  ],
- "done": "00:37:53"
+ "done": "23:32:01"
 }

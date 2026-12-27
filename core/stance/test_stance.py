@@ -291,6 +291,13 @@ with tempfile.TemporaryDirectory() as h:
     put(h, 'core/stance/open/2026-12-26.json', {**op, 'provisional': [], 'cur_before': good})
     put(h, 'core/stance/log/2026-12-26.json', {**good, 'day': '2026-12-26', 'by': 'opus×2'})
     assert S.apply(h, h, '2026-12-26', t, dry=True) is None             # Fable 대신 Opus 둘이 정한 것도 잠정
+    import contextlib, io
+    out = io.StringIO()                                                  # 규칙이 생긴 12/24 앞 기록은 잠정으로 치지 않는다(편지 20261225-1255 4번)
+    put(h, 'core/stance/open/2026-12-17.json', {**op, 'day': '2026-12-17', 'provisional': [], 'cur_before': None, 'apply_task': '있음', 'no_card': '지난 판'})
+    put(h, 'core/stance/log/2026-12-17.json', {**good, 'day': '2026-12-17', 'by': 'opus×2'})
+    with contextlib.redirect_stdout(out):
+        S.apply(h, h, '2026-12-17', t, dry=True)
+    assert '잠정' not in out.getvalue(), out.getvalue()
 print('test_stance ok(잠정 결론)')
 
 # ── 시장국면이 기준에 따라 갈리는 날(12/25)

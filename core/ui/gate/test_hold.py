@@ -43,4 +43,9 @@ base(); f = os.path.join(led, 'last', 'pb.json'); h.save(f, dict(list=[g('a')]))
 h.save(f, dict(list=[g('a'), g('b'), dict(g('c'), k='숫자 가운데서 줄이 갈라짐')])); assert [x['a'] for x in h.news(led, ['pb'])['pb']] == ['b'] and h.news(led, ['pb']) == {}, '새로 겹친 곳만 한 번 알린다'
 base(); put('home.js', 'h2'); [ok(a) for a in h.UNITS]; hub, h.HUB = h.HUB, site; h.settle(led, 'y'); h.HUB = hub; put('brief/app.js', '새 판')
 assert h.apply(site, led) == {'brief'} and get('home.js') == 'h2', '통과한 판을 제때 적으면 한 앱의 새 코드가 다른 앱을 옛 화면으로 끌고 가지 않는다'
-shutil.rmtree(T); print('자물쇠 시험 10가지 통과')
+base(); hub, h.HUB = h.HUB, site; put('brief/app.js', '먼저'); assert h.early(led, 'brief', 'z') and h.apply(site, led) == set() and get('brief/app.js') == '먼저' and not h.passed(led, site, 'brief'), '바뀐 탭만 통과한 판은 통과 표 없이 먼저 나간다'
+h.settle(led, 'z'); assert h.load(os.path.join(led, 'good.json'), {})['brief']['by'] == '먼저', '다른 앱을 적을 때 먼저 나간 판을 다 통과한 판으로 바꾸지 않는다'
+put('brief/app.js', '더 새 판'); h.early(led, 'brief', 'z'); assert open(os.path.join(led, 'prev/brief/brief/app.js')).read() == 'brief1', '먼저 나간 판이 이어져도 앞의 다 통과한 판을 지킨다'
+h.close_early(led, 'brief', False); assert h.apply(site, led) == {'brief'} and get('brief/app.js') == 'brief1' and not os.path.exists(os.path.join(led, 'prev/brief.json')), '나머지에서 막히면 앞 화면으로 되돌린다'
+h.HUB = hub
+shutil.rmtree(T); print('자물쇠 시험 14가지 통과')

@@ -196,6 +196,7 @@ function fillNums(s, nums) {
     const tip = [n.asof || n.date ? `기준 ${sdate(n.asof || n.date)}` : '', n.src ? `출처 ${n.src}` : ''].filter(Boolean).join(' · ');
     return `<b class="n num ${t.c}${n.stale ? ' stale' : ''}" title="${esc(tip + (n.stale ? ' · 지난 값' : ''))}" tabindex="0">${esc(t.t)}</b>${String(t.t).endsWith(unit) ? '' : unit}`;   // 값에 이미 붙은 단위를 글이 또 적은 것('161.78엔엔')은 하나만
   }).replace(/(확인 중<\/b>)(로|를|가|는|와)(?![가-힣])/g, (m, b, j) => b + {로: '으로', 를: '을', 가: '이', 는: '은', 와: '과'}[j])   // 숫자에 맞춰 쓴 조사를 '확인 중'에 맞춤
+    .replace(/(\(?)(<b class="n [^>]*>[^<]{1,14}<\/b>)([)\]}'’”%.,!?:;…][)\]}'’”.,!?:;…가-힣]{0,5})/g, '<span class="nb" style="white-space:nowrap">$1$2$3</span>')   // 숫자 뒤의 괄호와 마침표를 한 덩이로. 사파리가 '(+172.0%) / .'처럼 부호로 줄을 시작하던 것(12/27 화면 검사)
     .replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>');
 }
 // 숫자 하나 꺼내기(노출 칸처럼 계산에 쓸 때): 숫자 그대로 · '{{nN}}' → nums.nN.v · 못 읽으면 null

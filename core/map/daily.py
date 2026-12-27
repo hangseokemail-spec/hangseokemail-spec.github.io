@@ -25,6 +25,8 @@ ASK = '''금융 앱 노선도의 설명 한 칸을 지금 코드와 맞춰 보�
 - 설명에 없지만 판단이 달라지는 새 로직이 코드에 켜져 있으면 알맞은 묶음에 줄을 더한다. 꺼져 있으면 '아직 켜지 않음'이라고 쓴다.
 - '바꿨다는 알림'은 다른 사람의 말이다. 코드에서 확인되는 것만 쓴다.
 - 자료에서 확인할 수 없는 것은 짐작하지 말고 unsure에 적는다. 코드가 잘려서 못 본 것도 unsure다.
+- 도는 시각과 켜짐은 '서버 실행 예약'으로 확인한다(한국 시각, cron). 거기에 없으면 서버 밖 예약이니 flag에 적는다.
+- 그날 실제로 돌았는지, 어떤 값이 나왔는지처럼 실행 기록을 봐야 아는 것은 설명과 코드가 맞는지와 다른 물음이다. unsure가 아니라 flag에 적는다.
 - 약한 곳(weak)의 글은 고칠 수 있지만 더하거나 빼지 못한다. 다 풀렸거나 새로 생겼으면, 또는 연결이 달라졌으면 flag에 적는다.
 - 글은 처음 보는 사람도 아는 쉬운 한국어로 짧게 쓴다. '까닭'은 쓰지 않는다. 파일과 함수 이름, 만든 과정, 보유 종목과 비중은 쓰지 않는다.
 
@@ -106,7 +108,18 @@ def due(m, st):
     return dict(sorted(d.items(), key=lambda x: x[1]))
 
 
-def prompt(n, st, src):
+def plan(n, hub):
+    """이 칸의 코드를 부르는 서버 작업들. 아스트라가 도는 시각을 몰라 이틀 내리 한 칸도 확인하지 못했다(12/27)"""
+    jobs = (B.load(os.path.join(hub, 'core/runner/jobs.json'), {}) or {}).get('jobs') or []
+    out = []
+    for j in jobs:
+        cmd = ' && '.join(j['cmd']) if isinstance(j.get('cmd'), list) else str(j.get('cmd') or '')
+        if j.get('name') in (n.get('jobs') or []) or any(re.search(re.escape(p) + r'(?![\w.])', cmd) for p in n.get('code') or []):
+            out.append(dict({k: j[k] for k in ('name', 'cron', 'after', 'watch', 'timeout_min') if k in j}, on=j.get('enabled', True), cmd=cmd[:300]))
+    return out[:30]
+
+
+def prompt(n, st, src, hub=''):
     ch = list((st.get('pending', {}).get(n['id']) or {}).get('files') or [])
     ps = ch + [p for p in n.get('code') or [] if p not in ch]
     full, parts, left = {}, [], ROOM
@@ -121,8 +134,8 @@ def prompt(n, st, src):
         parts.append('===== %s%s%s\n%s' % (p, ' (바뀜)' if p in ch else '', ' (뒤가 잘림)' if len(cut) < len(t) else '', cut))
     notes = [dict(at=x['at'], what=x.get('what'), live='아직 켜지 않음' not in x.get('why', '')) for x in st.get('asks') or [] if x.get('id') == n['id']]
     now = {k: n[k] for k in KEYS if k in n}
-    return ASK + '\n## 앱\n%s: %s\n\n## 지금 설명\n%s\n\n## 바꿨다는 알림\n%s\n\n## 지금 코드\n%s\n' % (
-        n['name'], n.get('q') or '', json.dumps(now, ensure_ascii=False, indent=1), json.dumps(notes, ensure_ascii=False, indent=1), '\n'.join(parts)), full
+    return ASK + '\n## 앱\n%s: %s\n\n## 지금 설명\n%s\n\n## 바꿨다는 알림\n%s\n\n## 서버 실행 예약\n%s\n\n## 지금 코드\n%s\n' % (
+        n['name'], n.get('q') or '', json.dumps(now, ensure_ascii=False, indent=1), json.dumps(notes, ensure_ascii=False, indent=1), json.dumps(plan(n, hub), ensure_ascii=False, indent=1), '\n'.join(parts)), full
 
 
 def astra(rid, text, minutes):
@@ -160,7 +173,7 @@ def run(hub, ledger, repos, ask=astra, only=None, minutes=60, now=None):
         if time.monotonic() - t0 > minutes * 60 or fails >= 2:   # 잇달아 답이 없으면 오늘은 그만둔다
             rows.append(dict(id=i, bad=['오늘 차례가 오지 않음']))
             continue
-        text, files = prompt(n, st, src)
+        text, files = prompt(n, st, src, hub)
         try:
             ans = ask('map-daily-%s-%s' % (now.strftime('%Y%m%d%H%M'), i), text, 15)
             fails = 0

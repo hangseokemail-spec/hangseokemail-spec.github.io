@@ -8,6 +8,8 @@ HUB = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))
 N, ME = 0, 'home-test'
 GATE = '''const fs=require('fs'),path=require('path'),A=process.argv.slice(2),o=k=>{const i=A.indexOf('--'+k);return i<0?null:A[i+1]};
 const app=A[0],T=process.env.TEST_CTL,ctl=JSON.parse(fs.readFileSync(T,'utf8'))[app]||{};
+if(A.includes('--diff')){fs.mkdirSync(o('out'),{recursive:true});if(ctl.diff)fs.writeFileSync(path.join(o('out'),'diff.json'),JSON.stringify(ctl.diff));process.exit(ctl.diff?0:2)}
+if(o('tabs')&&ctl.tabs)Object.assign(ctl,ctl.tabs);if(o('rest')&&ctl.rest)Object.assign(ctl,ctl.rest);
 fs.appendFileSync(T+'.log',app+' '+o('engine')+' '+(o('part')||'1/1')+' '+fs.readFileSync(app+'/index.html','utf8').trim()+'\\n');
 setTimeout(()=>{const rc=ctl.rc||0;fs.mkdirSync(o('out'),{recursive:true});
 fs.writeFileSync(path.join(o('out'),'result.json'),JSON.stringify({engine:o('engine'),infra:rc==2,broken:0,apps:{[app]:{screens:3,block:rc==1?1:0}},list:[]}));process.exit(rc)},(ctl.s||0)*1000);'''
@@ -168,6 +170,39 @@ def main():
     how()
     put('brief/index.html', '7'); push('고친 판'); cycle(); rest()
     ok(passed('brief'), '새 판이 오면 쉬는 시간을 기다리지 않는다')
+
+    # ⑦ 바뀐 탭부터(12/27 석스님): 바뀐 탭이 통과하면 먼저 나가고, 나머지에서 막히면 앞 화면으로 되돌린다
+    good = lambda: show('good.json', 'screen-gate')['brief']
+    code = lambda: json.loads(G.sh([G.PY, 'core/ui/gate/hold.py', 'hash'])[1])['brief']
+    body = lambda: git(org, 'show', 'screen-gate:good/brief/brief/index.html')
+    has_prev = lambda: 'prev' in git(org, 'ls-tree', '--name-only', 'screen-gate').split()
+    sent = []
+    how(brief=dict(diff=dict(changed=['front'], all=['front', 'hot'], share=.1), rest=dict(s=5)))
+    put('brief/index.html', '8'); push('바뀐 탭 하나'); n = len(log()); cycle()
+    t = time.time()
+    while good()['hash'] != code() and time.time() - t < 40:
+        time.sleep(.2)
+    ok(good()['by'] == '먼저' and body() == '8' and has_prev() and not passed('brief') and os.path.exists(os.path.join(G.WORK, 'active-brief.json')), '바뀐 탭이 통과하면 나머지를 재는 동안 먼저 나간다')
+    rest()
+    ok(passed('brief') and good()['by'] == '검사' and not has_prev(), '나머지까지 통과하면 통과 표를 받고 앞 판을 버린다')
+    ok(len(log()) - n == 12, '나누어 재도 조각 수는 그대로다')
+    last = good()['hash']
+    how(brief=dict(diff=dict(changed=['front'], all=['front', 'hot'], share=.1), rest=dict(s=3, rc=1)))
+    put('brief/index.html', '9'); push('나머지가 깨진 판'); cycle()
+    t = time.time()
+    while good()['hash'] != code() and time.time() - t < 40:
+        time.sleep(.2)
+    ok(good()['by'] == '먼저' and body() == '9', '나머지가 깨진 줄은 아직 모른다')
+    rest()
+    ok(good()['hash'] == last and body() == '8' and not has_prev() and not passed('brief') and show('last/brief.json', 'screen-gate')['ended'], '나머지 탭에서 막히면 앞 화면으로 되돌린다')
+    ok('deploy' in W('result-brief.json') and W('result-brief.json')['deploy'], '되돌린 화면을 바로 내보낸다')
+    how(brief=dict(diff=dict(changed=['front'], all=['front', 'hot'], share=.1), tabs=dict(rc=1)))
+    put('brief/index.html', '10'); push('바뀐 탭이 깨진 판'); cycle(); rest()
+    r = show(f'core/home/gate/{ME}-brief.json')
+    ok(good()['hash'] == last and not has_prev() and r['first'] == {'tabs': ['front'], 'out': False}, '바뀐 탭에서 막히면 먼저 내보내지 않는다')
+    how(brief=dict(diff=dict(changed=['front', 'hot'], all=['front', 'hot'], share=.9)))
+    put('brief/index.html', '11'); push('거의 다 바뀐 판'); cycle(); rest()
+    ok(passed('brief') and 'first' not in show(f'core/home/gate/{ME}-brief.json'), '거의 다 바뀌었으면 나누지 않는다')
 
     # ⑥ 시간을 넘긴 조각은 끊는다
     lines, old = [], dict(G.GATE_MAX_S)

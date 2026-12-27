@@ -107,7 +107,17 @@ def spec_of(name):
         if rest.endswith(('.KS', '.KQ')):
             d['unit'], d['kr'] = '원', True
         return d
-    return {'series': name, 'label': rest, 'unit': '', 'chg': 'diff', 'freq': 'd', 'src': {'fred': 'FRED', 'ecos': '한국은행', 'json': '허브 자료'}[src]}
+    return {'series': name, 'label': rest, 'unit': json_unit(rest) if src == 'json' else '', 'chg': 'diff', 'freq': 'd', 'src': {'fred': 'FRED', 'ecos': '한국은행', 'json': '허브 자료'}[src]}
+
+
+def json_unit(rest):
+    """허브 자료의 계기판 줄에 적힌 단위가 %면 '%', 아니면 ''. 12/25 판에서 실질금리가 '2.86로'로 나갔다."""
+    f, _, key = rest.partition('#')
+    try:
+        d = json.load(open(os.path.join(HUB, 'core', 'series', f'{f}.json'), encoding='utf-8'))
+        return '%' if (((d.get('board') or {}).get(key) or {}).get('unit')) == '%' else ''
+    except (OSError, ValueError, AttributeError):
+        return ''
 
 
 _REG = None
@@ -296,7 +306,7 @@ def fmt_value(v, d, measure, fmt, spec):
         return f'{sign}{neg}${body}', x, '$'
     if fmt == 'krw':
         return f'{sign}{neg}{body}원', x, '원'
-    unit = '%' if (chg and not diff) else ('' if spec.get('unit') in ('pt', '$') else spec.get('unit') or '')
+    unit = '%' if (chg and not diff) else '%p' if diff and spec.get('unit') == '%' else ('' if spec.get('unit') in ('pt', '$') else spec.get('unit') or '')
     return f'{sign}{neg}{body}{_glue(unit)}', x, unit or spec.get('unit') or ''
 
 
@@ -635,6 +645,17 @@ def lint_token(body):
     return None if ok else f'풀에 없음({how}) {spec["series"]}'
 
 
+def voice_lines(doc):
+    """말투 막음(core/polish/voice.py) — 긴 문장·'바로잡는다'류·되풀이된 실수. 못 읽으면 빈 목록."""
+    try:
+        sys.path.insert(0, os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', 'polish')))
+        import voice
+        return voice.lines(doc)
+    except Exception as e:  # noqa: BLE001
+        print(f'말투 검사 못 돎: {type(e).__name__}', file=sys.stderr)
+        return []
+
+
 def lint(doc):
     """→ [(path, tok, 오류)] — 풀이 있으면 실제로 풀어 보고, 없으면 모양·계열만."""
     out = []
@@ -648,6 +669,29 @@ def lint(doc):
         if err:
             out.append((path, t, err))
     return out
+
+
+# ── 숫자 뒤 조사 ──
+JOSA_RE = re.compile(r'\{\{(n\d+)\}\}(이|가|은|는|을|를|과|와|으로|로)(?![가-힣A-Za-z0-9])')
+JOSA = {'이': ('이', '가'), '가': ('이', '가'), '은': ('은', '는'), '는': ('은', '는'), '을': ('을', '를'), '를': ('을', '를'), '과': ('과', '와'), '와': ('과', '와'), '으로': ('으로', '로'), '로': ('으로', '로')}
+
+
+def josa(d, j):
+    """화면에 찍힐 값 d 뒤에 맞는 조사. 끝소리를 모르면(영어 단위, 괄호) 쓴 그대로. 12/25 판의 '1,050억달러이'."""
+    d = d.strip()
+    if not d:
+        return j
+    c = d[-1]
+    if d.lstrip('+-−').startswith('$') or c == '%' or d.endswith(('%p', 'bp')):   # 달러·퍼센트·퍼센트포인트·비피
+        end = 0
+    elif c.isdigit():
+        end = {'0': 21, '1': 8, '3': 16, '6': 1, '7': 8, '8': 8}.get(c, 0)
+    elif '가' <= c <= '힣':
+        end = (ord(c) - 0xAC00) % 28
+    else:
+        return j
+    a, b = JOSA[j]
+    return b if not end or (end == 8 and a == '으로') else a
 
 
 # ── 문서 전체 ──
@@ -755,8 +799,9 @@ def fill(doc, asof_us, cards=None, inline=INLINE):
 
         def dedup(m):  # 기자가 토큰 뒤에 단위를 또 쓴 경우(⟦us10y|last|num2⟧% → 5.02%%) 겹친 단위를 뺀다 — 12/7 시험판
             d = str((nums.get(m.group(1)) or {}).get('d') or '')
-            return '{{' + m.group(1) + '}}' if d.endswith(m.group(2)) else m.group(0)
-        return re.sub(r'\{\{(n\d+)\}\}(%p|%|bp|원|달러)', dedup, r)
+            return '{{' + m.group(1) + '}}' if d.endswith(m.group(2)) or (d.endswith('%p') and m.group(2) == '%') else m.group(0)
+        r = re.sub(r'\{\{(n\d+)\}\}(%p|%|bp|원|달러)', dedup, r)
+        return JOSA_RE.sub(lambda m: '{{' + m.group(1) + '}}' + josa(str((nums.get(m.group(1)) or {}).get('d') or ''), m.group(2)), r)
 
     out = {}
     for k, v in doc.items():
@@ -963,6 +1008,9 @@ def selftest():
         assert 'facts에 없음' in lint_token('fact:ORCL.none|num0') and 'pct' in lint_token('fact:ORCL.fy27q2.prepaid|pct1') and lint_token('fact:ORCL.fy27q2.prepaid') is None
     finally:
         facts.DIR = fdir
+    assert [josa(d, j) for d, j in (('1,050억달러', '이'), ('2.86%', '으로'), ('2.86', '로'), ('14.8', '로'), ('$12.3', '은'), ('83.3조원', '를'), ('8GW', '로'), ('20', '가'))] == ['가', '로', '으로', '로', '는', '을', '로', '이']
+    assert not JOSA_RE.search('{{n1}}이다') and JOSA_RE.search('{{n1}}이, ')
+    assert spec_of('json:us_infl#dfii10')['unit'] == '%' and fmt_value(0.07, '2026-12-24', 'd5', 'num2', spec_of('json:us_infl#dfii10'))[0] == '+0.07%p'
     print('numfill selftest 통과 —', tmp)
 
 
@@ -1021,6 +1069,9 @@ def main():
                 fact = bool(re.search(r'(hot\[\d+\]\.)?(fact|numrow)', p_)) and 'label' not in p_
                 print(f'{pth} {p_}: 손 숫자 {h_}' + (' — 사실 칸이라 잠금 실패' if fact else ' — 경고'))
                 bad += fact
+            for ln in voice_lines(doc):   # 12/27 석스님 "매번 똑같게 하지 말고" — 쓴 기자가 넘기기 전에 스스로 고친다
+                print(f'{pth} {ln}')
+                bad += 1
         print(f'토큰 검사 {"(풀 있음 — 실제 값)" if pool_here() else "(풀 없음 — 모양·계열만)"} · 문제 {bad}', file=sys.stderr)
         sys.exit(1 if bad else 0)
     elif a.cmd == 'fixture':
