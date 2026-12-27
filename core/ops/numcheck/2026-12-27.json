@@ -5,7 +5,7 @@
   "seokonomy:2026-12-26.json": {
    "app": "seokonomy",
    "asof": "2026-12-24",
-   "at": "2026-12-27T06:57+09:00",
+   "at": "2026-12-27T10:02+09:00",
    "total": 210,
    "count": {
     "맞음": 210
@@ -345,7 +345,7 @@
      "hard": false
     }
    ],
-   "file": "core/seokonomy/locked/2026-12-26.json"
+   "file": "core/seokonomy/issues/2026-12-26.json"
   }
  },
  "summary": {
@@ -354,7 +354,7 @@
    "bad": 0,
    "bare_hard": 0,
    "ok": true,
-   "at": "2026-12-27T06:57+09:00"
+   "at": "2026-12-27T10:02+09:00"
   }
  }
 }
