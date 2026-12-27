@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-27T14:25:02Z",
+ "updated": "2026-12-27T16:23:12Z",
  "fetched": 1648,
  "incremental": 1647,
  "full": 1,
@@ -23,7 +23,7 @@
  "us_stale_fund": [],
  "fund": {
   "KR_STOCK": {
-   "updated": "2026-12-27T14:24:46Z",
+   "updated": "2026-12-27T16:23:05Z",
    "tickers": 173,
    "nodata": 4
   }
