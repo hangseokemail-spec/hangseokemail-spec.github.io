@@ -62,6 +62,10 @@ const BTN = nope => {
   return { list: o, pop: !!pops.length || root !== document };
 };
 
+/* 칸 안 빈 공간(석스님 2026-12-27 "비어보이는 공간 없게 잘 재치해"): 앱이 fill에 적은 칸마다 마지막 내용(글, 그림, 안쪽 상자)과 칸 바닥 사이가 48px과 칸 높이의 12%를 모두 넘으면 막는다 */
+const FILL = sel => { const o = []; for (const e of document.querySelectorAll(sel)) { if (!e.checkVisibility({ visibilityProperty: true, opacityProperty: true })) continue; const R = e.getBoundingClientRect(); if (R.height < 160 || R.width < 200) continue; let m = R.top; const w = document.createTreeWalker(e, NodeFilter.SHOW_TEXT), g = document.createRange();
+  while (w.nextNode()) if (w.currentNode.data.trim()) { g.selectNodeContents(w.currentNode); m = Math.max(m, g.getBoundingClientRect().bottom); } for (const x of e.querySelectorAll('*')) { const c = getComputedStyle(x); if (/^(svg|img|canvas)$/i.test(x.tagName) || !/^(rgba\(0, 0, 0, 0\)|transparent)$/.test(c.backgroundColor)) m = Math.max(m, x.getBoundingClientRect().bottom); }
+  const gap = R.bottom - parseFloat(getComputedStyle(e).paddingBottom) - m; if (gap > 48 && gap > R.height * .12) o.push({ lv: '막음', k: '칸 아래가 비어 있음', a: '.' + String(e.className).split(' ').filter(x => x !== 'full').join('.'), b: '', t: (e.querySelector('h2') || e).textContent.trim().slice(0, 30), t2: '', px: Math.round(gap), box: [R.left, m, R.width, gap].map(Math.round) }); } return o; };
 const TAB = require('./tabs.js'), tabs = [];
 const { report, key: gkey, fresh } = require('./report.js'), now = [], was = [], again = [], met = new Set(), miss = new Set(), errs = [], shots = [];
 async function visit(br, app, url, sn, live, old, re) { // old: 지금 나가 있는 화면, re: 새로 걸린 화면을 한 번 더
@@ -73,7 +77,7 @@ async function visit(br, app, url, sn, live, old, re) { // old: 지금 나가 �
   const look = async trail => {
     let pop = false;
     for (const f of await frames(pg)) {
-      let r = null; try { if (!await f.evaluate(() => !!window.__scan)) await f.evaluate(SCAN); const go = () => f.evaluate(o => window.__scan(o), { skip: cfg.skip }); r = await go(); if (r.out.some(o => o.lv === '막음' && !met.has(gkey(app, o)))) { await sleep(500); await calm(pg); r = await go(); for (const o of r.out) met.add(gkey(app, o)); } } catch (e) { if (!/Target|detached|navigat|destroyed/i.test(e.message)) errs.push(`검사 오류 ${app} ${url} ${sn}: ${e.message.slice(0, 300)}`); continue; }
+      let r = null; try { if (!await f.evaluate(() => !!window.__scan)) await f.evaluate(SCAN); const go = async () => { const q = await f.evaluate(o => window.__scan(o), { skip: cfg.skip }); if (cfg.fill && z.w >= 760) q.out.push(...await f.evaluate(FILL, cfg.fill)); return q; }; r = await go(); if (r.out.some(o => o.lv === '막음' && !met.has(gkey(app, o)))) { await sleep(500); await calm(pg); r = await go(); for (const o of r.out) met.add(gkey(app, o)); } } catch (e) { if (!/Target|detached|navigat|destroyed/i.test(e.message)) errs.push(`검사 오류 ${app} ${url} ${sn}: ${e.message.slice(0, 300)}`); continue; }
       pop = pop || r.pop; const key = r.sig + r.pop; if (sigs.has(key)) continue; sigs.add(key); n++;
       const id = `${app}-${ENG}-${sn}-${String(res.length).padStart(4, '0')}`, rec = { app, url, size: sn, live: !!live, trail: trail.join(' › '), frame: f === pg.mainFrame() ? '' : new URL(f.url()).pathname, out: r.out, id, texts: r.n }; res.push(rec);
       const bad = r.out.some(o => o.lv === '막음'); if (old || re) continue; if (bad || trail.length <= 1 && !opt('noshot')) { rec.shot = id + '.jpg'; let off = [0, 0]; if (rec.frame) { const b = await (await f.frameElement()).boundingBox().catch(() => null); if (b) off = [b.x, b.y]; } rec.off = off; const low = r.out.some(o => o.lv === '막음' && o.box && o.box[1] + o.box[3] + off[1] > z.h); await pg.screenshot({ path: path.join(OUT, rec.shot), type: 'jpeg', quality: 72, fullPage: low }).catch(() => { }); }

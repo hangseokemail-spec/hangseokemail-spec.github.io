@@ -162,7 +162,7 @@
     if (H0.length > MAXN) console.warn(`[핫이슈] ${H0.length}건 — 최대 ${MAXN}건만 보임`);
     const cells = cellsOf(H0.slice(0, MAXN)), ct = C ? (typeof C === 'string' ? C : C.text || '') : '', cw = C && typeof C === 'object' ? C.would_show || '' : '';
     ST = {el, e, cells, N, cur: 0, ct, cw, mode: ''}; document.documentElement.classList.remove('hx-lock');
-    el.innerHTML = `${headHtml || ''}${cells.length ? `<div class="hn"><nav class="hn-l" aria-label="핫이슈 ${cells.length}">${cells.map(c => rowHtml(c, N)).join('')}${ct || cw ? '<button type="button" class="con" data-i="con" aria-pressed="false"><span>반대로 보면</span><span>›</span></button>' : ''}</nav><article class="hn-d" aria-live="polite"></article></div>` : '<div class="empty">오늘 판에는 핫이슈가 없습니다.</div>'}`;
+    el.innerHTML = `${headHtml || ''}${cells.length ? `<div class="hn"><nav class="hn-l" aria-label="핫이슈 ${cells.length}">${cells.map(c => rowHtml(c, N)).join('')}${ct || cw ? '<button type="button" class="con" data-i="con" aria-pressed="false"><span>반대로 보면</span><span>›</span></button>' : ''}</nav><article class="hn-d" aria-live="polite"></article></div>` : '<div class="empty">오늘 판에는 핫이슈가 없다.</div>'}`;
     el.querySelectorAll('.hn-l button').forEach(b => { b.onclick = () => { if (b.dataset.i !== String(ST.cur)) window.__bfReturn = null; open(b.dataset.i === 'con' ? 'con' : +b.dataset.i); }; });
     if (cells.length) open(0, true);
     if (document.fonts && document.fonts.ready) document.fonts.ready.then(refit);

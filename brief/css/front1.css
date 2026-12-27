@@ -19,9 +19,9 @@ main:has(.nf.one):has(#v-front.on){padding-bottom:0}
 @container (min-width:540px){.nf.one .nf-side .br{grid-template-columns:repeat(auto-fit,minmax(240px,1fr))}}
 .nf.one .nf-main{padding:12px 14px;gap:12px;overflow:hidden}.nf.one .nf-ch{min-height:0;flex:1 1 0}.nf.one .nf-ev{flex:none}
 .nf.one .nf-ev button{min-height:72px;gap:4px;padding:8px 10px}.nf.one .nf-ev b{font-size:18px}.nf.one .nf-ev .w{font-size:14.5px;line-height:1.32}
-.nf.one .nf-side{--fs:inherit;font-size:var(--fs);padding:13px 18px;gap:8px;line-height:1.55;overflow:hidden}.nf.one .nf-side h2{margin-top:-5px;text-wrap:balance}.nf.one .nf-side .br{gap:8px}.nf.one .nf-side .br>div{padding:8px 13px}
-.nf.one .nf-c{padding:12px 16px 11px;overflow:hidden}.nf.one .nf-key ol{--fs:inherit;font-size:var(--fs);line-height:1.5;gap:7px;flex:none;overflow:visible}.nf.one .nf-key li>i{font-size:21px}.nf.one .nf-key .hd{margin:-3px 0 7px}
-.nf.one .nf-con p{font-size:var(--fs)}.nf.one .nf-bar{min-height:0;flex:1 1 0}.nf.one .nf-mv .sb{margin:0 0 4px}
+.nf.one .nf-side{--fs:inherit;font-size:var(--fs);padding:13px 18px;gap:8px;line-height:var(--lh,1.55);overflow:hidden}.nf.one .nf-side h2{margin-top:-5px;text-wrap:balance}.nf.one .nf-side .br{gap:8px}.nf.one .nf-side .br>div{padding:8px 13px}
+.nf.one .nf-c{padding:12px 16px 11px;overflow:hidden}.nf.one .nf-key ol{--fs:inherit;font-size:var(--fs);line-height:var(--lh,1.5);gap:7px;flex:none;overflow:visible}.nf.one .nf-key li>i{font-size:21px}.nf.one .nf-key .hd{margin:-3px 0 7px}
+.nf.one .nf-con p{font-size:var(--fs);line-height:var(--lh,1.62)}.nf.one .nf-bar{min-height:0;flex:1 1 0}.nf.one .nf-mv .sb{margin:0 0 4px}
 
 /* 이름과 설명이 한 줄에 안 들면 설명을 통째로 아랫줄에 내려, 가격 칸이 밖으로 밀리지 않게 한다 */
 
@@ -46,3 +46,12 @@ main:has(.nf.one):has(#v-front.on){padding-bottom:0}
 .nf-tb button{all:unset;box-sizing:border-box;cursor:pointer;position:relative;flex:1 1 auto;text-align:center;height:34px;line-height:34px;padding:0 10px;border-radius:17px;background:#e0e7ea;font-size:15px;font-weight:700;color:var(--ink2);white-space:nowrap}
 .nf-tb button::after{content:'';position:absolute;inset:-5px 0}.nf-tb [aria-pressed=true]{background:var(--ink);color:#fff}.nf-tb button:focus-visible{outline:3px solid var(--brass2);outline-offset:1px}
 .nf.one.spill :is(.nf-side,.nf-key,.nf-con){overflow-y:auto}
+/* 빈 데 없이(12/27 석스님 "비어보이는 공간 없게"): front.js grow()가 글자와 줄 간격을 키운 뒤에도 남는 높이는 안쪽 상자, 막대, 항목 사이가 나눠 갖는다 */
+.nf.one .nf-side.full{justify-content:space-between}
+.nf.one .nf-side.full .br{flex:1 0 auto;align-content:stretch}.nf.one .nf-side.full .br>div{display:flex;flex-direction:column;justify-content:center}
+.nf.one .nf-side.full .od{flex:1 0 auto;grid-auto-rows:minmax(0,1fr)}.nf.one .nf-side.full .od div{font-size:max(15px,calc(var(--fs) - 1px));grid-template-columns:5em minmax(0,1fr) 4.4em}.nf.one .nf-side.full .od i{height:min(100%,46px)}
+.nf.one .nf-side.full .od+.ft{margin-top:0}
+.nf.one .nf-key.full ol{flex:1 0 auto;grid-auto-rows:auto;align-content:space-between}.nf.one .nf-key.full li+li{border-top:1px solid var(--hair);padding-top:7px}
+.nf.one .nf-con.full{justify-content:space-between}
+.nf.one .nf-buy .cg{display:flex;flex-direction:column;flex:1 1 auto}.nf.one .nf-buy .cg.sell{flex-grow:2}.nf.one .nf-buy .cg>div{flex:1 1 auto;grid-auto-rows:minmax(44px,1fr)}.nf.one .nf-buy .cg a{max-height:68px;font-size:16px}
+.nf-ev .o{display:none}.nf.one .nf-ev .o{display:block;margin-top:auto;font-size:14px;font-weight:700;color:var(--mute);line-height:1.3}.nf.one .nf-ev [aria-pressed=true] .o{color:inherit;opacity:.82}
