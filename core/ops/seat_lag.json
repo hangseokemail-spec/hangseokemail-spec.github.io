@@ -1,33 +1,51 @@
 {
- "at": "2026-12-27T21:26+09:00",
+ "at": "2026-12-27T21:33+09:00",
  "state": "고장",
  "warn_min": 30,
  "alarm_min": 45,
- "waiting": 13,
+ "waiting": 12,
  "late": [
   {
    "job": "wealth-council-gemini",
    "why": "cron",
    "since": "2026-12-27T20:20+09:00",
-   "min": 66
+   "min": 73
   },
   {
    "job": "pb-future-log",
    "why": "cron",
    "since": "2026-12-27T20:22+09:00",
-   "min": 64
+   "min": 71
   },
   {
    "job": "radar-ko",
    "why": "cron",
    "since": "2026-12-27T20:22+09:00",
-   "min": 64
+   "min": 71
   },
   {
    "job": "fund-heard",
    "why": "after",
    "since": "2026-12-27T20:54+09:00",
-   "min": 32
+   "min": 39
+  },
+  {
+   "job": "agent-tasks",
+   "why": "watch",
+   "since": "2026-12-27T20:58+09:00",
+   "min": 34
+  },
+  {
+   "job": "wealth-push",
+   "why": "after",
+   "since": "2026-12-27T20:58+09:00",
+   "min": 34
+  },
+  {
+   "job": "report-card-import",
+   "why": "watch",
+   "since": "2026-12-27T20:58+09:00",
+   "min": 34
   }
  ],
  "letter_at": "2026-12-27T21:18+09:00"
