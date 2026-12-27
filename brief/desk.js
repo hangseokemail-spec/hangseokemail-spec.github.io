@@ -658,7 +658,7 @@ B.earnPage = async (el, e, active = () => true) => {
   const [, , , , , ah, im, spx, tix] = X, FR = window.BRIEF_FRONT, SPS = sp500At(im, spx, ref);
   const inS = t => !!SPS && SPS.has(t), TAN = Object.fromEntries(((tix || {}).rows || []).map(r => [r[0], r[1]])), SH = {BLK: '블랙록', C: '씨티그룹', JPM: 'JP모건', MS: '모건스탠리', BAC: '뱅크오브아메리카', GIS: '제너럴 밀스', NTAP: '넷앱', FDS: '팩트셋', CTAS: '신타스', NDSN: '노드슨', DRI: '다든 레스토랑', CPRT: '코파트', CIEN: '시에나', HRL: '호멜'};
   // 12/22 석스님: 한국말 기업명 옆에 티커 — 이름이 티커와 같으면(모르는 회사) 붙이지 않는다
-  const nm = t => SH[t] || NAME[t] || TAN[t] || KO[t] || t, tk = (t, n = nm(t)) => n && n !== t ? ` <small class="tk">${esc(t)}</small>` : '', nmT = t => nm(t) !== t ? `${nm(t)} ${t}` : t;
+  const nm = t => SH[t] || NAME[t] || TAN[t] || KO[t] || t, tk = (t, n = nm(t)) => n && n !== t ? ` <small class="tk">${esc(t)}</small>` : '';
   const lk = t => `<a href="${K.r(t) || '/radar/v3/#f1'}">${esc(nm(t))}${tk(t)}</a>`;
   const ax = ah ? Object.fromEntries(ah.cols.map((c, i) => [c, i])) : {}, up2 = {}, put = (us, h, t, rv) => { const day = arriveKR(us, h); if (day < ref || !inS(t)) return; const g = up2[day] = up2[day] || []; if (!g.some(x => x[0] === t)) g.push([t, rv || 0, h]); };
   (ec ? ec.rows : []).forEach(r => put(r[ix.date], r[ix.hour], r[ix.symbol], r[ix.revenueEstimate])); if (ref >= today) ((ah || {}).rows || []).forEach(r => put(r[ax.date], r[ax.hour], r[ax.symbol], r[ax.revenueEstimate]));
@@ -681,7 +681,7 @@ B.earnPage = async (el, e, active = () => true) => {
     <section aria-label="예상과 얼마나 달랐나"><h2 data-textfit="off">${many ? `${mth} 낸 ${many}곳 가운데 ${good}곳이 예상을 넘었다` : '예상과 얼마나 달랐나'}</h2><p class="sb">주당순이익과 예상치의 차이. ${many > show.length ? `매출이 큰 ${show.length}곳, ` : ''}30%를 넘는 막대는 빗금으로 줄여 그렸다.</p>${show.length ? FR.ch('ne-b', '주당순이익과 예상치의 차이') : '<p class="note">이 기간에 나온 실적이 없다.</p>'}</section>
     <section aria-label="어닝콜 핵심 요약"><h2 data-textfit="off">어닝콜 핵심 요약</h2><p class="sb">S&amp;P 500 회사의 최근 설명회 ${cs.length}건. 녹취록을 요약해 정리한 글이다.</p>${cs.length ? `<div class="ne-p" role="group">${cs.map((o, i) => `<button type="button" data-c="${i}" aria-pressed="${!i}">${esc(o.ko || nm(o.t))}${tk(o.t, o.ko || nm(o.t))}</button>`).join('')}</div><div class="ne-c" aria-live="polite"></div>` : '<p class="note">정리된 어닝콜이 아직 없다.</p>'}</section></div>`;
   if (show.length) el.querySelector('.ne-b').style.setProperty('--n', show.length);
-  if (show.length) FR.plot(el.querySelector('.ne-b'), FR.bars(show.map(o => [innerWidth < 360 ? nm(o.t) : nmT(o.t), o.x, 0, o.t]), {cap: 30, name: 172}));
+  if (show.length) FR.plot(el.querySelector('.ne-b'), FR.bars(show.map(o => [o.t, o.x, 0, o.t, nm(o.t)]), {cap: 30, name: 74}));
   const box = el.querySelector('.ne-c'), pickC = i => { box.innerHTML = callHtml(cs[i]); FR.glue(box); el.querySelectorAll('[data-c]').forEach((b, k) => b.setAttribute('aria-pressed', k === i)); if (typeof gloss === 'function') gloss(box); refit(); };
   // 날짜 줄이 칸을 넘치면 가장 높은 줄부터 회사 이름을 하나씩 덜어 '외 N곳'으로 넘긴다
   const ul = el.querySelector('.ne-d'), fitD = FR.ask(() => { if (!ul || !ul.isConnected) return; const S = [...ul.querySelectorAll('li>span')], K = dys.map(([, a]) => Math.min(3, a.length)); S.forEach((x, i) => x.innerHTML = names(dys[i][1], K[i])); if (innerWidth < 1100) return;
