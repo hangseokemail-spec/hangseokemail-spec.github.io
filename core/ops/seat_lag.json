@@ -1,21 +1,21 @@
 {
- "at": "2026-12-27T10:54+09:00",
+ "at": "2026-12-27T10:56+09:00",
  "state": "늦음",
  "warn_min": 30,
  "alarm_min": 45,
- "waiting": 7,
+ "waiting": 10,
  "late": [
   {
    "job": "agents-sync",
    "why": "watch",
    "since": "2026-12-27T10:20+09:00",
-   "min": 33
+   "min": 35
   },
   {
    "job": "gemchat-push",
    "why": "watch",
    "since": "2026-12-27T10:20+09:00",
-   "min": 33
+   "min": 35
   }
  ],
  "letter_at": "2026-12-27T09:05+09:00"
