@@ -1,15 +1,15 @@
 {
- "at": "2026-12-27T23:16+09:00",
+ "at": "2026-12-27T23:21+09:00",
  "state": "늦음",
  "warn_min": 30,
  "alarm_min": 45,
- "waiting": 5,
+ "waiting": 10,
  "late": [
   {
    "job": "radar-briefs",
    "why": "watch",
    "since": "2026-12-27T22:44+09:00",
-   "min": 31
+   "min": 37
   }
  ],
  "letter_at": "2026-12-27T21:18+09:00"
