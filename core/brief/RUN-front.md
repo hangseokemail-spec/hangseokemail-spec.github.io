@@ -137,7 +137,7 @@ python3 core/brief/tools/numfill.py lint H
 ## 5-1. 윤문 — 윤문 기자 한 명이 판 전체를 다시 읽는다 (07:40~07:56, 12/23 판부터 · 석스님 12/22 20:55)
 석스님 12/22: "브리프의 말투가 너무 구린데.. 이거 윤문 한명 붙어서 다시봐". 그때까지는 제미나이가 칸마다 단어만 고치고, 글 전체의 말투를 보는 사람이 없었다. (12/8 "내용은 클로드가 쓰지만 윤문.. 즉 표현은 제미나이가 한번 검토하게 하고"는 그대로 — 제미나이 제안은 윤문 기자의 재료다.)
 > **12/24 판부터 (석스님 12/23 05:46 "첨부터 이렇게 안쓰면 되는데" · 06:13 "비즈니스 경제지들이 사용하는 말투와 표현을 하면 좋겠어")**
-> - 글을 쓰는 모든 기자는 **쓰기 전에** `core/polish/STYLE.md` 1·2절(기사체)과 `python3 core/polish/plain.py --guide`를 읽는다. 윤문이 고쳐 줄 것을 믿고 쓰지 않는다.
+> - 글을 쓰는 모든 기자는 **쓰기 전에** `core/polish/STYLE.md` 1·2절(기사체)과 2-1절(문어체)과 `python3 core/polish/plain.py --guide`를 읽는다. 윤문이 고쳐 줄 것을 믿고 쓰지 않는다.
 > - **되풀이된 실수(12/24 판)**: 매도가 번진다 → 매도세가 번진다 · 이익 전망이 깎인다 → 하향 조정된다 · 이름표의 '몫'·'(약)'·'(이상)' → '비중'·'(근사치)'·'(최소)' · 투자자들은 ~않았다고 추정된다 → ~않은 것으로 추정된다 · 급등한 데(⟦…⟧) 이어 → 급등(⟦…⟧)에 이어.
 > - 한 건을 다 쓰면 **쓴 기자가 스스로** 처음부터 다시 읽고 `python3 core/polish/plain.py --warn-only D/hot-<n>.json`(증권가는 `D/street.json`)에 걸린 문장을 고친 뒤 넘긴다. '막음'은 모두 고치고 '표시'는 문맥을 보고 정한다.
 > - **아래 윤문 기자는 석스님이 "이제 됐다"고 하실 때까지 오퍼스(judge 등급) 한 자리가 맡는다**(12/27. 12/30부터 소넷으로 바꾸려던 계획은 미룸).
@@ -148,6 +148,7 @@ python3 core/brief/tools/numfill.py lint H
 1. 07:40 assemble·check가 통과하면 둘을 **동시에** 시작한다.
    - 제미나이: 서버 `polish-open`이 06:45에 이미 맡겼으면(`core/brief/polish/round/<YYYYMMDD>-front.json`이 있으면) 건너뛴다. 없을 때만 `python3 core/brief/tools/polish.py req --id <YYYYMMDD>-gem-polish-front --src D/hot-*.json D/street.json`(기한은 빼면 07:56, 시험 모드는 id 끝 `-rehearsal`) → 커밋·푸시. 서버 agent-tasks가 1~2분 안에 돌린다.
    - **윤문 기자**(judge 등급 새 자리 하나, 오늘 글을 쓰지 않은 사람): 읽을 것은 `D/hot-*.json`·`D/street.json`의 글, `core/polish/STYLE.md`, polish.py `GUIDE`, `polish.py tone --src D/hot-*.json D/street.json` 결과뿐. 카드·원글은 주지 않는다. 먼저 판 전체를 한 번 읽고, 어색한 칸은 칸 전체를 다시 쓴다.
+   - **필수 확인표**(12/27 석스님 "윤문팀은 필수적으로 확인하게 하고", 12/29 판부터): 시작 전에 `core/polish/BOOK.md` 맨 앞 표를 읽고, 끝나면 `python3 core/polish/must.py blank > D/must-front.json`에 줄마다 "없음" 또는 "고침: 무엇을"을 적어 `python3 core/polish/must.py sign --app brief --stage front --date <date> --who "윤문 기자" --file D/must-front.json`으로 남기고 `core/polish/signed/`를 함께 커밋한다. **없거나 빈 줄이 있으면 `lock.py --pre`가 막는다.**
 2. 윤문 기자는 화면에 보이는 순서로 쓴다: ① 모든 건의 `title`·`grid`·`short` → ② 1~3위 `meaning`·`fact`·`link`·`wrong_if` → ③ `contra` → ④ 나머지. 한 건이 끝날 때마다 `D/polish-front-decisions.json`([{path, verdict, final, note}])에 덧붙여, 중간에 끊겨도 앞쪽은 살린다. path는 `polish.py items --src …`가 보여 주는 그대로. "자료는 12/21까지다" 같은 묵은 날짜 안내를 지운 칸에는 `"drop_date": true`를 붙인다(붙이지 않으면 막힌다).
    - 제미나이 결과가 07:50 전에 오면(`polish.py wait --id … --until 07:50` → `show`) 아직 안 쓴 칸에 참고한다. `accept` 제안 그대로 · `adapt` 고쳐 받음 · `reject` 버림 · `self` 윤문 기자가 직접.
    - 사실·숫자·날짜·출처·조건·판단의 방향과 세기는 바꾸지 않는다. 지난 판과 달라진 사실은 빼지 않되 '바로잡는다'고 말하지 않고 바뀐 내용만 쓴다. `short`는 `ref`가 가리키는 문단과 어긋나지 않게.

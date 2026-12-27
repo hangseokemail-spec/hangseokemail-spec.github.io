@@ -30,6 +30,7 @@ from collections import Counter, defaultdict
 HERE = os.path.dirname(os.path.abspath(__file__))
 HUB = os.path.normpath(os.path.join(HERE, '..', '..'))
 sys.path.insert(0, HERE)
+import must  # noqa: E402
 import plain  # noqa: E402
 
 CORPUS = os.path.join(HERE, 'corpus')
@@ -268,7 +269,13 @@ def cmd_book():
     md = ['# 윤문 기록장 — 되풀이된 실수와 고친 예', '',
           '석스님 2026-12-27 "윤문 보고 수정한 기록 다 모아 남겨놓고 같은 실수 하지 않게 글 쓸때 그거 보게해..같은 실수 반복하지 않게.."', '',
           f'고친 문장 {len(rs):,}개(`corpus/`)에서 `learn.py book`이 저절로 다시 쓴다(매일 21:50, 판을 고칠 때마다). 손으로 고치지 않는다. 버릇을 더하려면 `plain.json`의 `habits`에 넣는다.', '',
-          '글 쓰는 지시문에는 위에서부터 여섯이 저절로 붙고(`plain.py --guide`), 한글 1만 자에 정해진 횟수를 넘으면 내보내기 전에 막힌다(`voice.py`).', '']
+          '글 쓰는 지시문에는 위에서부터 여섯이 저절로 붙고(`plain.py --guide`), 한글 1만 자에 정해진 횟수를 넘으면 내보내기 전에 막힌다(`voice.py`).', '',
+          '## 맨 먼저: 윤문팀 필수 확인표', '', '석스님 2026-12-27 "이것들 고친거 다 모아놓고.. 다음에 같은 실수 하지 않게 단단히 조치해.. 윤문팀은 필수적으로 확인하게 하고".',
+          f"목록은 `must.json`, 답은 `must.py sign`으로 남긴다. 글 줄({sum(r['kind'] == '글' for r in must.rows())}개)이 하나라도 비면 {must.load()['from']} 판부터 내보내기 전 검사가 막는다.", '',
+          '| 번호 | 무엇 | 볼 것 | 전 → 후 | 석스님 말씀 | 자동으로 막는 곳 |', '|---|---|---|---|---|---|']
+    for r in must.rows():
+        md.append(f"| {r['id']} {r['kind']} | {r['name']} | {r['look']} | {(r['before'] + ' → ' if r['before'] else '') + r['after'] or '-'} | {r['said'] and chr(34) + r['said'] + chr(34) or '윤문 규칙'} | {r['guard']} |")
+    md.append('')
     for i, r in enumerate(rowsx, 1):
         md += [f"## {i}. {r['name']} — {r['n']}번 고침(최근 두 주 {r['recent']}번)", '', f"{r['tip']}." + (f" 1만 자에 {r['cap']:g}번까지." if r.get('cap') is not None else ''), '', f"- 전: {r['ex'][0]}", f"- 후: {r['ex'][1]}"]
         for b, a, _ in r['more']:

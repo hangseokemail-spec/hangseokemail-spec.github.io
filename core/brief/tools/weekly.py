@@ -127,6 +127,13 @@ def check(doc, mode='pre', asof=None):
         res['warns'].append(why)
     # 토요일 제작 끝 검사(--pre)는 막는다. 일요일 06:50 잠금은 손볼 사람이 없는 시각이라 마감이 먼저 — 남은 것은 적어 두고 polish_round.py late가 고친 판으로 올린다
     (res['errors'] if mode == 'pre' and str(doc.get('date') or '9')[:10] >= '2026-12-27' else res['warns']).extend(vs)
+    try:   # 윤문팀 필수 확인표(12/27 석스님 "윤문팀은 필수적으로 확인하게 하고")
+        import must
+        ms = must.errors('week', str(doc.get('date') or '')[:10] or '0')
+        res['stats']['must'] = len(ms)
+        (res['errors'] if mode == 'pre' else res['warns']).extend(ms)
+    except Exception as e:  # noqa: BLE001
+        res['warns'].append(f'윤문 확인표 검사 못 돎 {type(e).__name__}: {e}'[:200])
     res['ok'] = not res['errors']
     return res
 

@@ -26,6 +26,8 @@ import sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import polish as P      # noqa: E402
 import polish_pub as Q  # noqa: E402
+sys.path.insert(0, os.path.join(P.ROOT, 'core', 'polish'))
+import must  # noqa: E402
 
 ROOT = P.ROOT
 A = P.A      # polish.arg()와 같은 목록 — auto·fetch가 여기에 날짜를 더한다
@@ -42,20 +44,23 @@ RULE = """# {title} 윤문 원고 · {date} 판
 - 번호: 윤문-{day}-{stage}
 - 기한: {due}(늦어도 보내 주세요. 나간 뒤에 고쳐 넣습니다)
 - 답: 구글 드라이브 `AI/Seoks App/윤문 답` 폴더에 문서 하나. 제목 `[윤문답] muse 윤문-{day}-{stage}` 또는 `[윤문답] pickle 윤문-{day}-{stage}`. 드라이브가 안 되면 hangseokemail@gmail.com 으로 메일(제목 `[결과:muse] 윤문-{day}-{stage}`)
-- 본문: JSON 하나. {{"items": [{{"path": "아래 자리 그대로", "after": "고친 칸 전체", "why": "까닭 한 줄"}}], "layout": [{{"where": "화면 자리", "problem": "무엇이 어긋나 보이나"}}]}}
+- 본문: JSON 하나. {{"items": [{{"path": "아래 자리 그대로", "after": "고친 칸 전체", "why": "까닭 한 줄"}}], "layout": [{{"where": "화면 자리", "problem": "무엇이 어긋나 보이나"}}], "check": {{"M01": "없음" 또는 "고침: 무엇을", …}}}}. **check는 꼭 채운다**
 
 ## 할 일
 1. 소리 내어 읽었을 때 걸리는 문장만 고친다. 잘 읽히는 칸은 넣지 않는다.
 2. 숫자, 날짜, `⟦…⟧`·`{{{{n1}}}}` 같은 자리표, 회사 이름, 조건, 판단의 방향과 세기는 그대로 둔다. 새 사실을 더하지 않는다.
 3. 100자가 넘는 문장은 나눈다. "바로잡는다", "이 판단은", "어제 우리는"처럼 글쓴이가 자기 글을 말하는 문장은 바뀐 사실만 남긴다.
-4. {look}
+4. 신문에 실리는 문어체로 쓴다. 말하듯 쓴 곳을 찾아 고친다("법이 될 가능성" → "법률로 확정될 가능성", "허가가 끝난다" → "허가가 만료된다", "적다는 게" → "적다는 점이", "좀 더" → "조금 더"). 문장 끝은 "~다". "하향 조정", "~로 인해" 같은 보고서 말로 바꾸지는 않는다.
+5. {look}
+
+{must}
 
 {habits}
 
 ## 원고
 """
-LOOK = {'page': '화면을 볼 수 있으면 {url} 을 휴대폰 폭(390)과 넓은 화면(1194)에서 열어 글자 정렬을 본다: 낱말 사이가 벌어진 줄, 한 글자만 떨어진 줄, 들쭉날쭉한 오른쪽 끝, 잘린 글자. 못 보면 "layout"은 비운다.',
-        'week': '일요일 07:00 뒤에는 {url} 화면의 글자 정렬도 본다: 벌어진 낱말 사이, 한 글자만 떨어진 줄, 잘린 글자.',
+LOOK = {'page': '화면을 볼 수 있으면 {url} 을 휴대폰 폭(390)과 넓은 화면(1194)에서 열어 글자 정렬을 본다: 낱말 사이가 벌어진 줄, 한 글자만 떨어진 줄, 들쭉날쭉한 오른쪽 끝, 잘린 글자. 넓은 화면은 1376×1032에서도 열어 일정 단추를 하나씩 눌러 보고, 칸 아래나 줄 오른쪽이 비어 보이는 곳, 기업 이름을 눌렀을 때 TOP100의 다른 기업이 열리는 곳도 적는다. 못 보면 "layout"은 비운다.',
+        'week': '일요일 07:00 뒤에는 {url} 화면의 글자 정렬도 본다: 벌어진 낱말 사이, 한 글자만 떨어진 줄, 잘린 글자, 비어 보이는 칸.',
         '': '글자 정렬은 나간 뒤 원고 「나간 화면」(core/polish/read/page.md)에서 본다. 여기서는 "layout"을 비운다.'}
 
 
@@ -111,7 +116,7 @@ def cmd_open():
     look = LOOK.get(stage, LOOK['']).format(url=PAGES.get(stage, ''))
     os.makedirs(READ, exist_ok=True)
     out = os.path.join(READ, f'{name}.md')
-    head = RULE.format(title=title, date=P.arg('--date'), day=day(), stage=stage, due=due, look=look, habits=plain.repeated(6))
+    head = RULE.format(title=title, date=P.arg('--date'), day=day(), stage=stage, due=due, look=look, habits=plain.repeated(6), must=must.text('화면' if stage == 'page' else '글'))
     open(out, 'w', encoding='utf-8').write(head + '\n'.join(json.dumps({'path': p, 'text': t}, ensure_ascii=False) for p, t in its) + '\n')
     old = P.jload(log_path(stage)) or {}
     P.jsave(log_path(stage), {'stage': stage, 'date': P.arg('--date'), 'opened': P.now().isoformat(timespec='minutes'), 'due': due, 'src': [os.path.relpath(os.path.abspath(s), ROOT) for s in srcs],
@@ -161,9 +166,11 @@ def cmd_take():
 
 def put_answer(stage, who, log, r):
     log['got'][who] = {'at': P.arg('--at') or P.now().isoformat(timespec='minutes'), 'items': [x for x in r.get('items') or [] if isinstance(x, dict) and x.get('path') and isinstance(x.get('after'), str)],
-                       'layout': r.get('layout') or []}
+                       'layout': r.get('layout') or [], 'check': r.get('check') or {}}
+    kind = '화면' if stage == 'page' else '글'
+    log['got'][who]['check_missing'] = must.missing(log['got'][who]['check'], kind)
     P.jsave(log_path(stage), log)
-    print(f"{who} 답 {len(log['got'][who]['items'])}칸 · 정렬 {len(log['got'][who]['layout'])}곳")
+    print(f"{who} 답 {len(log['got'][who]['items'])}칸 · 정렬 {len(log['got'][who]['layout'])}곳" + (f" · 확인표 빈 줄 {', '.join(log['got'][who]['check_missing'])} → 그 줄만 다시 부탁한다" if log['got'][who]['check_missing'] else ' · 확인표 다 채움'))
 
 
 def pull_gemini(stage, log):
@@ -181,7 +188,8 @@ def pull_gemini(stage, log):
                     r = None
             if r:
                 at = (P.jload(p) or {}).get('at') if ext == 'json' else None
-                log['got']['gemini'] = {'at': at or P.now().isoformat(timespec='minutes'), 'items': [x for x in r.get('items') or [] if isinstance(x, dict) and x.get('path') and isinstance(x.get('after'), str)], 'layout': r.get('layout') or []}
+                log['got']['gemini'] = {'at': at or P.now().isoformat(timespec='minutes'), 'items': [x for x in r.get('items') or [] if isinstance(x, dict) and x.get('path') and isinstance(x.get('after'), str)], 'layout': r.get('layout') or [], 'check': r.get('check') or {},
+                                        'check_missing': must.missing(r.get('check'), '화면' if stage == 'page' else '글')}
                 P.jsave(log_path(stage), log)
                 return
 
@@ -342,7 +350,7 @@ def cmd_status():
         if not log:
             continue
         pull_gemini(stage, log)
-        got = [f"{w} {log['got'][w]['at'][11:16]} {len(log['got'][w]['items'])}칸" if w in log['got'] else f'{w} 안 옴' for w in WHO]
+        got = [f"{w} {log['got'][w]['at'][11:16]} {len(log['got'][w]['items'])}칸" + (' (확인표 빈 줄 ' + ', '.join(log['got'][w]['check_missing']) + ')' if log['got'][w].get('check_missing') else '') if w in log['got'] else f'{w} 안 옴' for w in WHO]
         miss += sum(w not in log['got'] for w in WHO)
         print(f"{STAGE[stage][2]}(기한 {log['due']}): " + ' · '.join(got))
     return 1 if miss else 0

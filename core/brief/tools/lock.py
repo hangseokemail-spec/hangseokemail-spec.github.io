@@ -129,6 +129,7 @@ NUMFILL = mod('core/brief/numfill.py', 'core/brief/tools/numfill.py')
 PREDICT = mod('core/brief/predict.py', 'core/brief/tools/predict.py')
 PRED_CAP = 5  # 하루 예측 상한(O-hq-점선면 6)
 VOICE = mod('core/polish/voice.py')  # 말투 막음(12/27 석스님 "매번 똑같게 하지 말고") — --pre는 끝 코드 1, 잠금은 VOICE_BLOCK_UNTIL 전까지 막음
+MUST = mod('core/polish/must.py')  # 윤문팀 필수 확인표
 VOICE_BLOCK_UNTIL = dt.time(8, 25)  # 08:20·08:23 시도는 막고 08:26부터는 마감이 먼저 — 남은 것은 checks.voice에 적고 polish_round.py late가 고친 판으로 올린다
 WLINT = mod('core/tools/write_lint.py')  # 글 기준 금지어(core/WRITING.md 1-1·2절 — 12/9 제미나이 검토 5②)
 
@@ -442,6 +443,17 @@ def check(front, brief, mode='pre', nums=None):
             ck['write_lint'] = len(wr['fix'])
         except Exception as e:  # noqa: BLE001
             warn.append(f'write_lint 실패(건너뜀): {type(e).__name__}: {e}'[:200])
+    # 윤문팀 필수 확인표(core/polish/must.py) — 12/27 석스님 "윤문팀은 필수적으로 확인하게 하고". 마감(VOICE_BLOCK_UNTIL)이 지나면 판이 먼저 나가고 경고로 남는다
+    if MUST and (f or b):
+        try:
+            ms = MUST.errors('brief', ED)
+            ck['must'] = len(ms)
+            if ms and not REH and (mode == 'pre' or ('--deadline' not in A and NOW.time() < VOICE_BLOCK_UNTIL)):
+                err += ms
+            else:
+                warn += ms
+        except Exception as e:  # noqa: BLE001
+            warn.append(f'윤문 확인표 검사 실패(건너뜀): {type(e).__name__}: {e}'[:200])
     # 말투: 긴 문장·'바로잡는다'류·되풀이된 실수. 전에는 경고라 12/25 판이 81문장 걸린 채 나갔다 → 이제 막는다
     if VOICE and (f or b):
         try:
