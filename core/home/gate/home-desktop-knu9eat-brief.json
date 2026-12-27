@@ -10,8 +10,25 @@
  "apps": [
   "brief"
  ],
- "done": [],
- "rcs": {},
+ "done": [
+  "brief"
+ ],
+ "rcs": {
+  "brief": [
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0
+  ]
+ },
  "claimed": true,
  "first": {
   "tabs": [
@@ -21,6 +38,9 @@
   ],
   "out": true
  },
+ "ok": true,
+ "end": true,
+ "sec": 1035,
  "lines": [
   "10:24 CPU 43.8% · 남은 메모리 22.8GB · 그래픽 0% · 그 밖 46% · python 1%",
   "brief 바뀐 탭: front, earn, chart · 33초",
@@ -32,6 +52,19 @@
   "brief webkit 2/3 바뀐 탭: 끝 코드 0 · 160초",
   "brief webkit 1/3 바뀐 탭: 끝 코드 0 · 168초",
   "brief webkit 3/3 바뀐 탭: 끝 코드 0 · 163초",
-  "brief 적음: brief 바뀐 탭 통과, 먼저 내보냄"
+  "brief 적음: brief 바뀐 탭 통과, 먼저 내보냄",
+  "10:30 CPU 75.8% · 남은 메모리 15.1GB · 그래픽 0% · chrome 60% · 그 밖 27% · node 2% · git 0%",
+  "10:32 CPU 98.2% · 남은 메모리 12.6GB · 그래픽 0% · chrome 50% · 그 밖 40% · python 4% · git 1% · claude 0%",
+  "10:34 CPU 92.4% · 남은 메모리 12.8GB · 그래픽 0% · chrome 57% · 그 밖 19% · git 6% · node 3% · claude 1%",
+  "brief chromium 1/3 나머지: 끝 코드 0 · 314초",
+  "brief chromium 3/3 나머지: 끝 코드 0 · 328초",
+  "brief chromium 2/3 나머지: 끝 코드 0 · 362초",
+  "10:36 CPU 96.9% · 남은 메모리 12.2GB · 그래픽 9% · webkit 38% · 그 밖 18% · playwright 2% · git 1% · node 0%",
+  "10:38 CPU 97.7% · 남은 메모리 11.8GB · 그래픽 0% · webkit 52% · 그 밖 24% · playwright 3% · node 1%",
+  "brief webkit 1/3 나머지: 끝 코드 0 · 332초",
+  "10:40 CPU 40.9% · 남은 메모리 13.6GB · 그래픽 0% · webkit 25% · playwright 3% · 그 밖 2% · node 0% · claude 0%",
+  "brief webkit 3/3 나머지: 끝 코드 0 · 317초",
+  "brief webkit 2/3 나머지: 끝 코드 0 · 353초",
+  "brief 적음: brief 통과"
  ]
 }
