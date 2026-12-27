@@ -1,6 +1,6 @@
 /* 석스 공용 기업 연결 — 글에 기업 이름이나 티커가 나오면 TOP100의 그 기업 화면(/top100/#co-<티커>)으로 잇는다.
    석스님 2026-12-27 "기본적으로 기업티커가 나오면 top100이랑 링크 연결..없으면 어쩔 수 없지만 있으면 연결.."
-   대상: TOP100 분석(reports.json)과 101~150위 확장 목록(ext150.json)에 있는 기업만. 목록에 없으면 그대로 둔다(빈 화면으로 보내지 않는다).
+   대상: TOP100 앱 안에 분석이 있는 기업(reports.json)만. 석스님 2026-12-27 10:05 "그냥 보여주되..top100앱 안에 분석이 되어있다면 링크를 달아주라는 거였어". 기본 정보만 있는 101~150위(ext150.json)와 목록에 없는 기업은 링크 없이 그대로 보인다.
    빼는 곳: 이미 링크나 단추인 글(석스 콜 단추 포함), 누르면 다른 일이 일어나는 카드, 큰 제목(h1), 입력 칸, data-noco를 붙인 곳. 한 문단에서 같은 기업은 처음 한 번만.
    한국어 이름과 줄여 부르는 이름은 티커로 맞춘다(ALIAS). 영어 낱말이나 약어와 헷갈리는 티커(AMB)는 칸 전체가 티커일 때만 잇는다.
    쓰기: <script src="/core/ui/colink.js" data-root="main"></script> 한 줄(textfit.js보다 앞). 새로 그려지는 글도 스스로 찾는다. 그림(svg) 안의 이름은 CoLink.of(이름)로 티커를 받아 그리는 쪽이 잇는다.
@@ -13,9 +13,9 @@
   let MAP = null, RE = null, BASE = '/top100/#co-';
   const norm = t => { const k = String(t || '').trim().toUpperCase().replace('.', '-'); return k === 'GOOG' ? 'GOOGL' : k === 'BRK-B' ? 'BRK-A' : k; };
   const esc = s => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-  function build(rep, ext) {   // 티커 목록과 이름표 → 찾는 식
+  function build(rep) {   // 티커 목록과 이름표 → 찾는 식
     const T = new Set(), N = {}; const put = (ko, t) => { const n = String(ko || '').replace(/\s*\([^)]*\)/g, '').trim(); if (n.length > 1 && !NOKO.has(n) && (/[가-힣]/.test(n) || n.toUpperCase() !== norm(t))) N[n] = t; };
-    Object.entries(rep || {}).forEach(([t, v]) => { T.add(t); put(v && v.ko, t); }); ((ext && ext.rows) || []).forEach(r => { if (r.t) { T.add(r.t); if (/[가-힣]/.test(r.ko || '')) put(r.ko, r.t); } });
+    Object.entries(rep || {}).forEach(([t, v]) => { T.add(t); put(v && v.ko, t); });
     if (!T.size) return; Object.entries(ALIAS).forEach(([n, t]) => { if (T.has(t)) N[n] = t; });
     MAP = {T, N}; const K = Object.keys(N).sort((a, b) => b.length - a.length), tk = [...T].filter(t => t.length > 1 && !AMB.has(t)).sort((a, b) => b.length - a.length);
     RE = new RegExp(`(?<![A-Za-z0-9가-힣&])(?:(${K.map(esc).join('|')})(?=$|[^A-Za-z0-9가-힣]|(?:${JOSA})(?![가-힣])|(?:${JOSA})(?=[가-힣]?[\\s.,)]))|(${tk.map(esc).join('|')})(?![A-Za-z0-9&]|-[A-Za-z0-9]))`, 'g');
@@ -43,11 +43,11 @@
   document.addEventListener('click', e => { if (e.target.closest && e.target.closest('a.co-l,a.co-s')) e.stopPropagation(); }, true);   // 카드 안의 기업 이름을 눌러도 카드가 열리지 않게
   // 새로 그려진 글: 줄을 맞추기(textfit) 전에 먼저 잇는다. 줄맞춤이 나눈 조각(tf-l)은 이미 본 글이라 다시 보지 않는다
   const start = () => { const box = document.querySelector(sel); if (!box) return; run(box); new MutationObserver(M => { for (const m of M) for (const x of m.addedNodes) if (x.isConnected && !(x.nodeType === 1 && /^(TF-L|BR)$/.test(x.tagName)) && !(x.parentElement && x.parentElement.closest('tf-l,a.co-l'))) run(x); }).observe(box, {childList: true, subtree: true}); };
-  const KEY = 'seoks-colink-v1', put = d => { build(d.rep, d.ext); };
+  const KEY = 'seoks-colink-v2', put = d => { build(d.rep); };
   try { const d = JSON.parse(localStorage.getItem(KEY) || 'null'); if (d) put(d); } catch (e) { /* 저장된 목록이 없으면 받아서 */ }
   const had = !!RE, go = f => document.readyState === 'loading' ? document.addEventListener('DOMContentLoaded', f, {once: true}) : f(); if (had) go(start);
   const get = u => fetch(u, {cache: 'no-cache'}).then(r => r.ok ? r.json() : null).catch(() => null);
-  API.ready = Promise.all([get('/top100/data/reports.json'), get('/top100/data/ext150.json')]).then(([r, x]) => { if (!r && !x) return false;
-    const rep = {}; Object.entries(r || {}).forEach(([t, v]) => rep[t] = {ko: v && v.ko}); const d = {rep, ext: {rows: ((x && x.rows) || []).map(q => ({t: q.t, ko: q.ko}))}}; put(d); try { localStorage.setItem(KEY, JSON.stringify(d)); } catch (e) { /* 저장 못 해도 그대로 */ }
+  API.ready = get('/top100/data/reports.json').then(r => { if (!r) return false;
+    const rep = {}; Object.entries(r || {}).forEach(([t, v]) => rep[t] = {ko: v && v.ko}); const d = {rep}; put(d); try { localStorage.setItem(KEY, JSON.stringify(d)); } catch (e) { /* 저장 못 해도 그대로 */ }
     if (!had) go(start); return true; });
 })();

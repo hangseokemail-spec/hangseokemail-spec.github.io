@@ -63,7 +63,7 @@
   .ne-p small.tk{font-size:12px}
 
   /* 글자를 키워 보는 휴대폰: 칸 너비를 글자 크기(em)에 맞춰 글자가 커지면 칸도 함께 넓어지게 */
-  .nf-ev{font-size:16px;grid-template-columns:repeat(auto-fit,minmax(min(100%,8.9em),1fr))!important}
+  .nf-ev{font-size:16px;grid-template-columns:repeat(auto-fit,minmax(min(100%,max(8.9em,34%)),1fr))!important}   /* 두 칸까지만: 세 칸이면 일정 다섯 개의 넷째 옆이 빈다 */
   .po-cards,.po-card,.po-card .po-g{min-width:0}#v-port .po-cards,#v-port .po-card .po-g{grid-template-columns:minmax(0,1fr)}
   .po-card .po-th{overflow-wrap:anywhere}
   .po-bars li{grid-template-columns:5.4em minmax(0,1fr) 2.9em}.po-bv{white-space:nowrap}

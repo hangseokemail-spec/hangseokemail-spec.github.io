@@ -24,8 +24,8 @@
   let T100P = null;
   function loadT100() {
     if (T100) return Promise.resolve(T100);
-    return T100P = T100P || Promise.all([get('/top100/data/top100.json').catch(() => null), get('/top100/data/ext150.json').catch(() => null)]).then(([a, b]) => {
-      const set = new Set(); [a, b].forEach(d => ((d && d.rows) || []).forEach(r => r.t && set.add(String(r.t).toUpperCase())));
+    return T100P = T100P || get('/top100/data/reports.json').catch(() => null).then(d => {
+      const set = new Set(Object.keys(d || {}).map(t => t.toUpperCase()));
       if (set.size) T100 = set; T100P = null; return T100;   // 실패하면 다음에 다시
     });
   }
