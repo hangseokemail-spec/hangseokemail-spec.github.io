@@ -1,16 +1,9 @@
 {
- "at": "2026-12-28T00:12+09:00",
- "state": "늦음",
+ "at": "2026-12-28T00:22+09:00",
+ "state": "정상",
  "warn_min": 30,
  "alarm_min": 45,
- "waiting": 4,
- "late": [
-  {
-   "job": "deploy-kick",
-   "why": "watch",
-   "since": "2026-12-27T23:38+09:00",
-   "min": 33
-  }
- ],
+ "waiting": 6,
+ "late": [],
  "letter_at": "2026-12-27T23:31+09:00"
 }
