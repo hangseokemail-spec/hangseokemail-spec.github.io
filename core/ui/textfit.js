@@ -303,8 +303,8 @@
     if (EVEN()) {   // 문단마다 줄바꿈과 벌어짐을 셈으로 고르게(evenfit.js). 안에 다른 덩이가 든 글과 옆에 뜬 상자가 있는 글만 아래의 옛 길로
       const G = new Map();   // 같은 목록·같은 칸의 짧은 글은 정렬을 함께 정한다(하나만 왼쪽이면 들쭉날쭉해 보인다)
       for (let i = P.length - 1; i >= 0; i--) { const p = P[i]; if (p.kids || floated(p) || D.evenSkip && p.el.closest(D.evenSkip)) continue; const q = EvenFit.fit(p.el); P.splice(i, 1);
-        if (q && q.L <= 6) { const g = p.el.closest('ol,ul,dl,.nf-side,[data-ef-group]') || p.el.parentElement; if (!G.has(g)) G.set(g, []); G.get(g).push([p, q.gp]); } else p.st.sig = sigOf(p.el); }
-      for (const L of G.values()) { if (L.some(x => x[1] > (x[0].W < x[0].fs * 26 ? .22 : .26))) for (const [p] of L) EvenFit.fit(p.el, true); for (const [p] of L) p.st.sig = sigOf(p.el); }
+        if (q && q.L > 6 && q.gp > .18) EvenFit.fit(p.el, 'tight'); if (q && q.L <= 6) { const g = p.el.closest('ol,ul,dl,.nf-side,[data-ef-group]') || p.el.parentElement; if (!G.has(g)) G.set(g, []); G.get(g).push([p, q.gp]); } else p.st.sig = sigOf(p.el); }
+      for (const L of G.values()) { if (L.some(x => x[1] > (x[0].W < x[0].fs * 26 ? .16 : .18))) for (const [p] of L) EvenFit.fit(p.el, 'tight'); for (const [p] of L) p.st.sig = sigOf(p.el); }
     }
     if (D.phone === 'left' && innerWidth <= 760) {   // 휴대폰: 자간과 낱말 사이는 그대로 두고 마지막 줄에 한 낱말만 남지 않게만 한다
       for (const p of P) { set(p.el, 'word-break', 'keep-all'); set(p.el, 'text-wrap', 'pretty'); if (!p.kids) p.el.style.overflowWrap = 'break-word'; p.st.sig = sigOf(p.el); }
@@ -345,7 +345,7 @@
     }
     let back = 0;
     for (const p of P) if (p.st.wraps.length && (Math.abs(p.el.getBoundingClientRect().height - p.h) > 1 || p.st.wraps.some(b => b.getClientRects().length > 1))) p.bad = 1;
-    for (const p of P) { if (p.bad) { undo(p.el, p.st); back++; p.el.setAttribute('data-tf-back', '1'); } else p.el.removeAttribute('data-tf-back'); if (p.loose) { undo(p.el, p.st); set(p.el, 'text-align', 'left'); set(p.el, 'text-wrap', 'pretty'); if (p.d) set(p.el, 'letter-spacing', p.ls0.toFixed(4) + 'em'); continue; } if (p.plain) { const o = p.st.own[0]; p.el.style.removeProperty('text-align'); if (o[1]) p.el.style.setProperty(...o); continue; } set(p.el, 'text-align', 'justify'); set(p.el, 'text-align-last', 'left'); }
+    for (const p of P) { if (p.bad) { undo(p.el, p.st); back++; p.el.setAttribute('data-tf-back', '1'); } else p.el.removeAttribute('data-tf-back'); if (p.loose && EVEN() && !p.kids && !floated(p) && innerWidth > 760) { undo(p.el, p.st); if (EvenFit.fit(p.el, 'tight')) continue; } if (p.loose) { undo(p.el, p.st); set(p.el, 'text-align', 'left'); set(p.el, 'text-wrap', 'pretty'); if (p.d) set(p.el, 'letter-spacing', p.ls0.toFixed(4) + 'em'); continue; } if (p.plain) { const o = p.st.own[0]; p.el.style.removeProperty('text-align'); if (o[1]) p.el.style.setProperty(...o); continue; } set(p.el, 'text-align', 'justify'); set(p.el, 'text-align-last', 'left'); }
     for (const p of P) p.st.sig = sigOf(p.el);
     const s = TextFit.stats; s.paras += P.length; s.lines += lines; s.back += back; s.ms += performance.now() - t0; s.runs++; s.lastMs = performance.now() - t0; s.lastN = P.length;
   }
