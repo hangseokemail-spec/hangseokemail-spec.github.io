@@ -1,7 +1,7 @@
 {
- "at": "2026-12-27T07:13:55+09:00",
- "run": "9a34b0c9-1798323235",
- "sha": "9a34b0c935e7",
+ "at": "2026-12-27T09:05:31+09:00",
+ "run": "cde9619b-1798329931",
+ "sha": "cde9619bf980",
  "by": "home-desktop-knu9eat",
  "lane": "fast",
  "lane_apps": [
@@ -16,48 +16,19 @@
   "map"
  ],
  "done": [
-  "map",
-  "pb"
+  "map"
  ],
  "rcs": {
   "map": [
    0,
    0
-  ],
-  "pb": [
-   0,
-   0,
-   0,
-   0,
-   0,
-   0,
-   0,
-   0
   ]
  },
  "claimed": true,
- "ok": true,
- "end": true,
- "sec": 747,
  "lines": [
-  "07:14 CPU 98.8% · 남은 메모리 14.1GB · 그래픽 0% · 그 밖 39% · webkit 30% · claude 7% · git 7% · playwright 2%",
-  "map chromium: 끝 코드 0 · 17초",
-  "map webkit: 끝 코드 0 · 17초",
-  "07:17 CPU 100.0% · 남은 메모리 12.9GB · 그래픽 0% · chrome 432% · 그 밖 20% · claude 4% · webkit 3% · node 2%",
-  "map 적음: map 통과",
-  "pb chromium 1/4: 끝 코드 0 · 202초",
-  "pb chromium 2/4: 끝 코드 0 · 200초",
-  "선점 못 올림 — 검사는 그대로 하고 1분 뒤 다시",
-  "pb chromium 3/4: 끝 코드 0 · 235초",
-  "07:19 CPU 100.0% · 남은 메모리 12.7GB · 그래픽 0% · webkit 38% · 그 밖 23% · chrome 22% · playwright 3% · node 3%",
-  "pb chromium 4/4: 끝 코드 0 · 200초",
-  "07:21 CPU 100.0% · 남은 메모리 13.2GB · 그래픽 0% · webkit 72% · 그 밖 13% · playwright 5% · node 4% · claude 2%",
-  "pb webkit 1/4: 끝 코드 0 · 258초",
-  "pb webkit 2/4: 끝 코드 0 · 259초",
-  "07:23 CPU 99.9% · 남은 메모리 13.9GB · 그래픽 0% · webkit 73% · 그 밖 17% · playwright 4% · node 3% · git 2%",
-  "pb webkit 3/4: 끝 코드 0 · 245초",
-  "07:25 CPU 100.0% · 남은 메모리 14.2GB · 그래픽 0% · webkit 60% · 그 밖 17% · playwright 6% · node 4% · git 4%",
-  "pb webkit 4/4: 끝 코드 0 · 220초",
-  "pb 적음: pb 통과"
+  "09:05 CPU 46.9% · 남은 메모리 15.9GB · 그래픽 0% · 그 밖 18% · python 5% · git 3% · chrome 0%",
+  "map webkit: 끝 코드 0 · 15초",
+  "map chromium: 끝 코드 0 · 15초",
+  "map 적음: map 통과"
  ]
 }
