@@ -599,6 +599,10 @@ def build(t, R, led, chains, web, K, XALL=None, EST=None):
             pq = ago(lq)
             kp.append({'id': key, 'name': nm, 'en': en, 'v': f"{fm(ser[-1][1])}", 'u': U, 'ser': ser[-6:],
                        'sub': f"{ser[-1][0]} 기준" + (f" · 1년 전 {fm(pq[key])}" if pq and pq.get(key) is not None else ''), 'src': 'SEC XBRL' + (' · 빈 분기는 Yahoo 재무' if (key == 'capex' and any(q.get('yfc') for q in Q)) or any(q.get('yfq') for q in Q) else '')})
+    dup = [k for k in kp if k['name'] == '수주 잔고']                # 회사가 말한 전체 잔고와 공시의 남은 계약은 다른 숫자다
+    for k in dup:
+        if len(dup) > 1 and k['id'] == 'rpo':
+            k['name'] = '남은 계약(공시 기준)'
     for k_ in late:
         if len(kp) < 4:
             kp.append(k_)
@@ -649,7 +653,7 @@ def build(t, R, led, chains, web, K, XALL=None, EST=None):
         ry = (lq or {}).get('yoy') if lq else cur.get('yoy')
         if gv is not None and ry is not None:
             d = ((100 + gv) / (100 + ry) - 1) * 100 if ry > -100 else gv - ry     # 늘어난 뒤 크기로 견줌
-            S(f'{nm.split("(")[0]}{josa(nm.split("(")[0], "이", "가")} 매출보다 20% 넘게 더 늘면(1년 전 대비)', f"{nm.split('(')[0]} {gv:+.0f}% · 매출 {ry:+.0f}%" + (f" ({lq['lab']})" if lq and lq['fq'] != C['fq'] else ''), d >= 20, d >= 10)
+            S(f'{nm}{josa(nm, "을", "를")} 매출로 나눈 값이 1년 전보다 20% 넘게 커지면', f"{d:+.1f}%" + (f" ({lq['lab']})" if lq and lq['fq'] != C['fq'] else ''), d >= 20, d >= 10)
     if n.get('guide_dir'):
         S('회사가 다음 분기 전망을 낮추면', {'raise': '올림', 'cut': '내림', 'keep': '유지'}.get(n['guide_dir'], n['guide_dir']), n['guide_dir'] == 'cut', n['guide_dir'] == 'keep')
     if kdef.get('signals') and kdef.get('fq', C['fq']) == C['fq']:
@@ -1159,6 +1163,52 @@ def fix_split_eps(Q):
 NUMU = re.compile(r'([+−-]?)((?:\d[\d,.]*\s?억\s)?\d[\d,.]*(?:\s?[~∼]\s?\d[\d,.]*)?)\s?(억 달러|만 달러|억|만 건|만|건|달러|%(?!대)|GW|배)(?! 넘음)')
 
 
+PHASE = {'초반': (0, 3), '초중반': (0, 6), '중반': (4, 6), '중후반': (4, 9), '후반': (7, 9), 'low': (0, 3), 'mid': (4, 6), 'high': (7, 9)}
+
+
+def said_range(ko, en=''):
+    """말로만 준 범위를 숫자로 옮긴다. '30%대 초반' → (30, 33), '한 자릿수 후반' → (7, 9), 'down mid-single digits' → (-6, -4).
+    우리말 줄을 먼저 읽고, 없으면 영어 원문. 줄었다는 말이면 음수. 못 읽으면 None(그림을 그리지 않는다)."""
+    out = [(int(t or 0) + a, int(t or 0) + b) for t, w in re.findall(r'(?:(\d0)%대|한 자릿수) (초중반|중후반|초반|중반|후반)', ko or '') for a, b in [PHASE[w]]]
+    minus = re.search(r'감소|하락|줄', ko or '')
+    if not out:
+        e = (en or '').lower()
+        ten = {'single': 0, 'double': 10, 'teens': 10}
+        out = [(ten.get(k, 0) + PHASE[w][0], ten.get(k, 0) + PHASE[w][1]) if k in ten else (int(k[:2]) + PHASE[w][0], int(k[:2]) + PHASE[w][1])
+               for w, k in re.findall(r'\b(low|mid|high)(?=[- ](?:to[- ](?:low|mid|high)[- ])?(single|double|teens|\d0))', e)]
+        minus = minus or re.search(r'\bdown|declin|decreas', e)
+    if not out:
+        return None
+    lo, hi = max(1, min(a for a, _ in out)), max(b for _, b in out)
+    return (-hi, -lo) if minus else (lo, hi)
+
+
+def promise_marks(p):
+    """약속 한 줄의 그림: 처음 말한 범위(was), 지금 범위(now), 실제(at). 숫자가 없으면 None."""
+    if p.get('unit') in (None, ''):
+        return None
+    pick = lambda x, ko, en: ((x['lo'], x['hi'], 0) if x.get('lo') is not None or x.get('hi') is not None else
+                              (*r, 1) if p['unit'] == '%' and (r := said_range(ko, en)) else None)
+    first = pick(p, p.get('what'), p.get('quote'))
+    if not first:
+        return None
+    now, on, end = first, None, None
+    for x in p.get('later') or []:
+        if x.get('actual') is not None:
+            continue
+        y = pick(x, '', x.get('quote'))
+        if y and p.get('what') and y[2] and first[1] is not None and first[1] < 0 < y[0]:
+            y = (-y[1], -y[0], 1)                          # 줄어드는 폭을 말할 때 부호를 뺀 것
+        if x.get('change') in ('올림', '내림') and not y:
+            return None                                    # 바꿨다는데 얼마인지 모르면 옛 범위를 지금 것처럼 그리지 않는다
+        if y and y[:2] != now[:2]:
+            now, on = y, x
+        m = re.search(r'\b(low|lower|high|higher|top|upper) end\b', (x.get('quote') or '').lower())
+        end = (x['on'], '낮은 끝' if m[1].startswith('low') else '높은 끝') if m else None
+    at = next((x['actual'] for x in reversed(p.get('later') or []) if isinstance(x.get('actual'), (int, float))), None)
+    return {'was': first[:2], 'now': now[:2], 'say': now[2], 'moved': [on['on'], on['change']] if on else None, 'end': end, 'at': at}
+
+
 def gauge(now, line):
     """판단을 바꿀 조건을 눈금 하나에 놓을 숫자. '122GW'와 '130GW에 못 미침' → {now:122, line:130, unit:'GW'}.
     회사 전망의 범위는 lo, hi. 선에 숫자가 없거나 단위가 다르면 None(글로만 적는다)."""
@@ -1170,6 +1220,9 @@ def gauge(now, line):
             m = {'억 달러': (1e4, '만 달러'), '억': (1e4, '만 달러')}.get(u, (1, u))
             out.append(([(-1 if g in '−-' and g else 1) * y * m[0] for y in v], m[1]))
         return out
+    pair = re.match(r'(\S+) ([\d.]+)배, (\S+) ([\d.]+)배', now or '')
+    if pair and pair[1] in (line or '') and pair[3] in line:       # '주문이 방문보다 더디게 늘어남'은 막대 둘의 길이로
+        return {'pair': [[pair[1], float(pair[2])], [pair[3], float(pair[4])]], 'unit': '배'}
     ln = read(line or '')
     if not ln or len(ln[0][0]) != 1:
         return None
@@ -1215,7 +1268,7 @@ def load_firm(led, t, draft=False):
                         for k in ('revenue', 'op_income', 'cfo', 'contract_liab_cf', 'sbc', 'revenue_growth', 'revenue_growth_ex_acquired', 'op_margin', 'incremental_op_margin',
                                   'incremental_op_margin_ex_known_one_off', 'contract_liab_share_of_cfo', 'sbc_share')}}
     if 'pr' in out:
-        out['pr'] = [{k: p.get(k) for k in ('id', 'said_on', 'who', 'what', 'metric', 'lo', 'hi', 'unit', 'due', 'status', 'quote', 'later', 'key', 'better')}
+        out['pr'] = [{k: p.get(k) for k in ('id', 'said_on', 'who', 'what', 'metric', 'lo', 'hi', 'unit', 'due', 'status', 'quote', 'later', 'key', 'better')} | {'g': promise_marks(p)}
                      for p in out['pr'].get('promises') or []]
     return out or None
 

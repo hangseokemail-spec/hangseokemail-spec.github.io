@@ -22,3 +22,20 @@ assert gauge('122GW', '2026년 말 130GW에 못 미침') == {'line': 130, 'unit'
 assert gauge('3억 1,300만 달러, 4분기 회사 전망 2억 7,000만~2억 9,000만 달러', '2억 7,000만 달러에 못 미침') == {'line': 27000, 'unit': '만 달러', 'now': 31300, 'lo': 27000, 'hi': 29000}
 assert gauge('780억 달러', '두 분기 이어 줄어듦') is None and gauge('30% 넘음', '30% 아래') is None and 'lo' not in gauge('+28%, 4분기 회사 전망 20%대 후반', '25% 아래')
 print('눈금과 주당순이익 통과')
+
+from gen import said_range, promise_marks, load_firm
+import json, tempfile
+assert [said_range(x) for x in ('30%대 초반 늘 것', '10%대 후반 감소', '한 자릿수 후반 성장', '10%대 후반~20%대 초반', '늘 것')] == [(30, 33), (-19, -17), (7, 9), (17, 23), None]
+assert said_range('', 'mid to high teens growth') == (14, 19)
+P = lambda **k: {'unit': '%', 'lo': 5, 'hi': 7, 'what': '', 'quote': '', 'later': [], **k}
+assert promise_marks(P(later=[{'on': '2026-04-01', 'change': '올림', 'lo': 8, 'hi': 9, 'quote': ''}]))['now'] == (8, 9)
+assert promise_marks(P(later=[{'on': '2026-04-01', 'change': '올림', 'lo': None, 'hi': None, 'quote': 'better'}])) is None   # 얼마로 바꿨는지 모르면 그리지 않는다
+assert promise_marks(P(later=[{'on': '2026-04-01', 'change': '결과', 'lo': None, 'hi': None, 'actual': 4, 'quote': ''}]))['at'] == 4
+with tempfile.TemporaryDirectory() as d:                          # 서명이 비면 화면에 싣지 않는다
+    for k in ('record', 'promises', 'strength'):
+        os.makedirs(os.path.join(d, 'future/firm', k))
+        json.dump({'checked_by': None, 'promises': [], 'ttm': {}}, open(os.path.join(d, 'future/firm', k, 'X.json'), 'w'))
+    assert load_firm(d, 'X') is None
+    json.dump({'checked_by': 'codex', 'promises': []}, open(os.path.join(d, 'future/firm/promises/X.json'), 'w'))
+    assert list(load_firm(d, 'X')) == ['pr']
+print('약속 그림과 서명 문 통과')
