@@ -346,6 +346,15 @@ def letter(hub, now, r, dry=False):
     return p
 
 
+def stopped_jobs(hub):
+    """금융 멈춤 표시(fin_stop, core/tools/fin_stop.py)가 붙은 작업 이름."""
+    try:
+        with open(os.path.join(hub, 'core', 'runner', 'jobs.json'), encoding='utf-8') as f:
+            return {j['name'] for j in json.load(f)['jobs'] if j.get('fin_stop')}
+    except (OSError, ValueError, KeyError):
+        return set()
+
+
 def run(hub=HUB0, state=None, now=None, dry=False, cards_fn=None, ledger=None):
     now = now or dt.datetime.now(KST)
     sp = os.path.join(state, 'watchdog.json') if state else None
@@ -356,8 +365,10 @@ def run(hub=HUB0, state=None, now=None, dry=False, cards_fn=None, ledger=None):
         except ValueError:
             st = {}
     today = now.date().isoformat()
-    res = [check_cards(hub, now), check_digest(now, cards_fn), check_score(hub, now),
-           check_agent_tasks(hub, now), check_council(ledger, now)]
+    off = stopped_jobs(hub)   # 12/28 금융 멈춤 — 일부러 끈 작업의 결과가 없다고 전략실을 부르지 않는다
+    res = [f() for job, f in (('thesis-cards', lambda: check_cards(hub, now)), ('digest-build', lambda: check_digest(now, cards_fn)),
+                              ('fusion-score', lambda: check_score(hub, now)), ('', lambda: check_agent_tasks(hub, now)),
+                              ('wealth-council-gemini', lambda: check_council(ledger, now))) if job not in off]
     try:
         res += check_slots(hub, state, now, dry)
     except Exception as e:  # noqa: BLE001 — 칸 점검이 깨져도 앞 감시 편지는 나가게
