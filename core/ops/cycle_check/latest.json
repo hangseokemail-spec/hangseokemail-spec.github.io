@@ -1,69 +1,69 @@
 {
- "at": "2026-12-28T15:49+09:00",
+ "at": "2026-12-28T18:49+09:00",
  "ports_slot": "12-26 08:05",
- "runner_log_upto": "12-28 15:37",
+ "runner_log_upto": "12-28 17:46",
  "council_week": "2026-W52",
  "n": 10,
  "gaps": [
   {
    "key": "slot:report-claims",
-   "what": "report-claims 놓침 0·실패 7 (마지막 12-28 09:10 · 마지막 회차 fail)",
+   "what": "report-claims 놓침 0·실패 8 (마지막 12-28 13:10 · 마지막 회차 fail)",
    "fix": "실행기 state·jobs.json 칸 확인, 끈 것이면 off와 까닭",
-   "runs": 15
+   "runs": 16
   },
   {
    "key": "slot:evo-find",
    "what": "evo-find 놓침 0·실패 1 (마지막 12-27 13:10) · 지난 칸(그 뒤 새 놓침 없음 — 창에서 빠질 때까지 남음)",
    "fix": "지난 칸이면 할 일 없음",
-   "runs": 6
+   "runs": 7
   },
   {
    "key": "slot:alpaca-news",
    "what": "alpaca-news 놓침 1·실패 0 (마지막 12-27 08:10) · 지난 칸(그 뒤 새 놓침 없음 — 창에서 빠질 때까지 남음)",
    "fix": "지난 칸이면 할 일 없음",
-   "runs": 14
+   "runs": 15
   },
   {
    "key": "slot:index-watch",
    "what": "index-watch 놓침 1·실패 0 (마지막 12-27 06:20) · 지난 칸(그 뒤 새 놓침 없음 — 창에서 빠질 때까지 남음)",
    "fix": "지난 칸이면 할 일 없음",
-   "runs": 28
+   "runs": 29
   },
   {
    "key": "slot:doc-watch",
    "what": "doc-watch 놓침 0·실패 1 (마지막 12-26 21:30) · 지난 칸(그 뒤 새 놓침 없음 — 창에서 빠질 때까지 남음)",
    "fix": "지난 칸이면 할 일 없음",
-   "runs": 23
+   "runs": 24
   },
   {
    "key": "slot:agy-usage",
    "what": "agy-usage 놓침 1·실패 0 (마지막 12-27 21:17) · 지난 칸(그 뒤 새 놓침 없음 — 창에서 빠질 때까지 남음)",
    "fix": "지난 칸이면 할 일 없음",
-   "runs": 28
+   "runs": 29
   },
   {
    "key": "slot:gemini-sheet-sync",
    "what": "gemini-sheet-sync 놓침 1·실패 0 (마지막 12-27 10:20) · 지난 칸(그 뒤 새 놓침 없음 — 창에서 빠질 때까지 남음)",
    "fix": "지난 칸이면 할 일 없음",
-   "runs": 24
+   "runs": 25
   },
   {
    "key": "slot:album-ps-1223",
    "what": "album-ps-1223 놓침 1·실패 0 (마지막 12-28 14:46)",
    "fix": "실행기 state·jobs.json 칸 확인, 끈 것이면 off와 까닭",
-   "runs": 1
+   "runs": 2
   },
   {
    "key": "slot:stance-recheck-1227-verify",
    "what": "stance-recheck-1227-verify 놓침 0·실패 1 (마지막 12-27 14:55 · 마지막 회차 fail)",
    "fix": "실행기 state·jobs.json 칸 확인, 끈 것이면 off와 까닭",
-   "runs": 8
+   "runs": 9
   },
   {
    "key": "radar:lens",
    "what": "core/brief/lens/latest.json date 2026-12-26",
    "fix": "report-lens(00:10) 다시 돌림",
-   "runs": 5
+   "runs": 6
   }
  ]
 }
