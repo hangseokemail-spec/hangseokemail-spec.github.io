@@ -108,6 +108,8 @@ const pop = $('#pop');
 document.addEventListener('click', ev => {
   const t = ev.target.closest('.term');
   if (!t) { if (!ev.target.closest('#pop')) { pop.classList.remove('on', 'mv'); popSeq++; } return; }
+  if (pop.classList.contains('on') && pop.term === t) { ev.preventDefault(); pop.classList.remove('on', 'mv'); popSeq++; return; }   // 같은 낱말을 다시 누르면 닫힌다
+  pop.term = t;
   ev.preventDefault(); pop.classList.remove('mv'); popSeq++;
   pop.innerHTML = `<b>${esc(t.dataset.k)}</b>${esc(GLOSS[t.dataset.k] || INFO[t.dataset.k] || '')}`;
   pop.classList.add('on');
