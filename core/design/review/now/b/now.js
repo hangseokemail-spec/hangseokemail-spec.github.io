@@ -47,7 +47,7 @@
   }
 
   function needRow(n) {
-    const r = el('div', 'row', el('p', '', el('b', '', n.title)), n.why && el('p', '', n.why), el('div', 'from', meta(n.kind === 'ask' ? '' : '직접 하실 일, 마치면 채팅에 알려 주세요', n.who, n.project, ago(n.since)), n.link && Object.assign(el('a', 'open', '물은 곳 열기'), { href: n.link })));
+    const r = el('div', 'row', el('p', '', el('b', '', n.title)), n.why && el('p', '', n.why), el('div', 'from', meta(n.kind === 'ask' ? '' : '마치면 채팅에 알려 주세요', n.who, n.project, ago(n.since)), n.link && Object.assign(el('a', 'open', '물은 곳 열기'), { href: n.link })));
     if (n.kind !== 'ask') return r;
     /* 보기는 고른 뒤에도 제자리에 두고, 보내기 단추는 처음부터 아래 한자리에 둔다. 두 번 눌러 그대로 보내지는 일을 막으려고 고른 뒤 0.6초는 잠근다 */
     const mine = asking && asking.id === n.id ? asking : null, o = el('div', 'opts');
@@ -98,7 +98,7 @@ pick.busy = false; pick.again = true; note = { id: n.id, t: !(e instanceof TypeE
     list('stuck', D.stuck, 4, s => el('div', 'row', el('p', '', el('b', '', s.title)), meta('', s.why, s.who && `알린 쪽 ${s.who}`, s.project, s.since && ago(s.since))), '막혔다고 알린 일이 없습니다.');
     document.querySelector('main').classList.toggle('calm', !q);   // 고를 것이 없으면 위 세 칸을 나란히 줄이고 아래 목록을 늘린다
     list('next', B ? next.slice(0, 1) : next, 3, n => el('div', 'row', B ? el('p', 'date', due(n), /^\d/.test(due(n)) ? null : el('span', 'day', md(n.at))) : null, el('p', '', !B && el('span', 'when', due(n) + ' '), n.title),
-      n.of ? meta('', n.off ? 'AI가 맡은 일, 그날 자동 작업을 켬' : 'AI가 맡은 일, 자동 작업은 이미 켬') : null), '정해 둔 일정이 없습니다.');
+      n.of ? meta('', n.off ? '그날 자동 작업을 켬' : '자동 작업은 이미 켜 둠') : null), '정해 둔 일정이 없습니다.');
     const work = [...D.doing, ...D.given.map(g => ({ ...g, given: 1 }))];
     const lost = work.filter(d => d.given || doState(d)[0] === 'unknown').length;
     $('h-need').textContent = q && self ? '석스님이 하실 일' : self ? '직접 하실 일' : '석스님 답';

@@ -66,9 +66,9 @@ p.meta span+span::before{content:"·";position:absolute;left:-9px}
 .calm .doing,.calm .done{grid-column:span 6}
 .calm .need,.calm .stuck,.calm .next{grid-column:span 4;grid-row:auto}
 .track{grid-column:1/-1}
-.line{list-style:none;padding:0;display:grid;grid-template-columns:repeat(var(--n,3),1fr);margin-top:4px}
-.line li{position:relative;padding:24px 16px 0 0}
-.line li::before{content:"";position:absolute;left:0;right:0;top:8px;height:4px;background:var(--green)}
+.line{list-style:none;padding:0;display:grid;grid-template-columns:repeat(var(--n,3),1fr);column-gap:16px;margin-top:4px}
+.line li{position:relative;padding:24px 0 0}
+.line li::before{content:"";position:absolute;left:0;right:-16px;top:8px;height:4px;background:var(--green)}
 /* 선은 마지막 역에서 끝난다 */
 .line li:last-child::before{right:auto;width:12px}
 .line li::after{content:"";position:absolute;left:0;top:0;width:20px;height:20px;border-radius:50%;background:var(--bg);border:4px solid var(--green)}
@@ -76,8 +76,7 @@ p.meta span+span::before{content:"·";position:absolute;left:-9px}
 .day{font-size:22px;margin-left:12px;color:var(--mute)}
 .line .date{font-size:22px}
 .line .names{color:var(--mute)}
-.undated{display:grid;grid-template-columns:repeat(var(--n,3),1fr);gap:8px 0;font-size:14px;line-height:1.45;color:var(--mute)}
-.undated>span{padding-right:16px}
+.undated{display:grid;grid-template-columns:repeat(var(--n,3),1fr);gap:8px 16px;font-size:14px;line-height:1.45;color:var(--mute)}
 h3{font-size:16px;font-weight:700;margin:0}
 .st{display:flex;flex-wrap:wrap;align-items:baseline;gap:0 12px;margin-top:16px;font-size:14px;color:var(--mute)}.st h3{color:var(--ink)}
 .undated b{display:block;color:var(--ink)}
