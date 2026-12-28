@@ -20,7 +20,7 @@ known_at = 받은 시각, 같은 날 다시 받아 값이 같으면 건너뜀·�
 
 원칙(core/data/README.md): 서버가 한 번만 받아 풀에 넣고 앱은 이 파일만 읽는다. 그림자로 시작(mode: shadow).
 야후는 비공식 길이라(약관·429 위험, 제미나이 조사) 종목당 gap초 쉬고, 429·막힘이 3번 이어지면 그날은 멈추고 받은 것만 쓴다.
-야후에서 못 받은 종목은 Alpha Vantage, Finviz 차례로 채우고(est_backup.py, 행의 src), 그래도 없으면 닷새 안의 지난 값을 got 날짜 그대로 이어 둔다(carried).
+야후에서 못 받은 종목은 Alpha Vantage, Finviz 차례로 받아 서버의 비공개 자리에 두고(est_backup.py, 행의 src), 이 공개 파일에는 닷새 안의 지난 값을 got 날짜 그대로 이어 둔다(carried).
 yfinance가 없으면 파일을 건드리지 않고 정상 종료. 키 없음. 보유·비중과 무관.
 """
 import argparse
@@ -227,9 +227,8 @@ def hist_vals(r):
     tr = (r.get('eps_trend') or {}).get('+1y') or {}
     se = (r.get('revenue_estimate') or {}).get('+1y') or {}
     d = r.get('derived') or {}
-    # 다음 길의 목표가는 모으는 회사가 달라 같은 줄에 이으면 '바뀐 날'로 잘못 보인다
     v = {'eps1y': ee.get('avg') if ee.get('avg') is not None else tr.get('current'),
-         'rev30': d.get('rev30'), 'sales1y': se.get('avg'), 'tgt': None if r.get('src') else d.get('tgt'), 'base1y': ee.get('yearAgoEps')}
+         'rev30': d.get('rev30'), 'sales1y': se.get('avg'), 'tgt': d.get('tgt'), 'base1y': ee.get('yearAgoEps')}
     return {k: x for k, x in v.items() if x is not None}
 
 
@@ -325,11 +324,11 @@ def run(hub, mx=140, gap=3.0, tickers=None, which='main', max_sec=None):
         except Exception as e:  # noqa: BLE001 — 다음 길이 고장 나도 야후에서 받은 것은 쓴다
             how = {'err': type(e).__name__}
         print(f'야후에 없던 {len(gone)}종목 → 다음 길 {how}')
-    # Finviz는 파생 칸뿐이라, 닷새 안의 온전한 지난 값이 있으면 그쪽을 이어 둔다
+    # 다음 길의 숫자는 개인 이용 조건이라 공개 파일이 아니라 서버의 비공개 자리에 둔다. 공개 파일에는 닷새 안의 지난 값을 이어 둔다
+    if more:
+        import est_backup as B
+        how['kept'] = B.keep(more, today)
     keep = carry(old, set(data), today)
-    more = {t: r for t, r in more.items() if r['src'] != 'finviz' or t not in keep}
-    data.update(more)
-    fail = [x for x in fail if x[0] not in more]
     if not data:
         print(f'받은 것 없음({len(fail)} 실패) — 파일 그대로')
         return 1 if which == 'sp500' else 0   # 보조 묶음은 실행기가 실패로 알아채게(이어 둔 값은 읽는 쪽이 5일로 거름)
@@ -407,6 +406,16 @@ def load_all(hub='.', ref=None):
             return {}
     m, _ = fresh_rows(rd('yf_est_sp500.json').get('data'), ref or now_kst().strftime('%Y-%m-%d'))
     m.update(rd('yf_est.json').get('data') or {})
+    return with_private(m, ref)
+
+
+def with_private(m, ref=None):
+    """오늘 야후에서 못 받아 없거나 이어 둔(carried) 행만 서버의 예비 값으로 바꾼다. 추정 추세가 없는 Finviz 행은 아예 없던 종목에만. 결과를 공개 파일에 쓰지 않는다."""
+    sys.path.insert(0, HERE)
+    import est_backup as B
+    for t, r in B.private(ref or now_kst().strftime('%Y-%m-%d'), CARRY_DAYS).items():
+        if t not in m or m[t].get('carried') and r.get('src') == 'av' and str(r['got']) > str(m[t].get('got')):
+            m[t] = r
     return m
 
 

@@ -37,13 +37,17 @@ class T(unittest.TestCase):
                 Y.run(hub, gap=0, tickers=syms, which=which)
             return json.load(open(p))
 
-    def test_blank_goes_to_next(self):
+    def test_blank_goes_to_private(self):
         av = {'B': json.loads(json.dumps(dict(FULL, price_targets={}, src='av')))}
-        d = self.go(lambda yf, t: json.loads(json.dumps(FULL if t == 'A' else NONE)), ['A', 'B', 'C'], (av, None), ({'B': {'tgt': 120.0}, 'C': {'fpe': 9.0, 'tgt': 50.0}}, None))
-        self.assertEqual((d['count'], d['fail'], d['data']['B']['src'], d['data']['C']['src']), (3, [], 'av', 'finviz'))
-        self.assertEqual((d['data']['B']['derived']['fpe'], d['data']['B']['derived']['tgt']), (20.0, 120.0))
-        self.assertNotIn('tgt', self.logged['B'])      # 다른 회사가 모은 목표가는 이력에 잇지 않는다
-        self.assertEqual(self.logged['C'], {})
+        with tempfile.TemporaryDirectory() as srv, mock.patch.dict(os.environ, {'SEOKS_DATA_DIR': srv}):
+            d = self.go(lambda yf, t: json.loads(json.dumps(FULL if t == 'A' else NONE)), ['A', 'B', 'C'], (av, None), ({'B': {'tgt': 120.0}, 'C': {'fpe': 9.0, 'tgt': 50.0}}, None))
+            self.assertEqual((list(d['data']), len(d['fail']), d['next']), (['A'], 2, {'av': [1, None], 'finviz': [2, None], 'kept': 2}))      # 공개 파일에는 건수만
+            self.assertEqual(sorted(self.logged), ['A'])
+            m = Y.with_private({'A': {'got': day(0)}})
+            self.assertEqual((m['A'], m['B']['src'], m['B']['derived']['fpe'], m['B']['derived']['tgt'], m['C']['src']), ({'got': day(0)}, 'av', 20.0, 120.0, 'finviz'))
+            self.assertEqual(Y.with_private({'C': {'got': day(2), 'carried': True}, 'B': {'got': day(2), 'carried': True}})['B']['src'], 'av')
+            self.assertTrue(Y.with_private({'C': {'got': day(2), 'carried': True}})['C']['carried'])      # 온전한 지난 값이 파생 칸뿐인 새 값보다 낫다
+            self.assertEqual(B.private((dt.date.today() + dt.timedelta(days=9)).isoformat()), {})      # 닷새가 지나면 쓰지 않는다
 
     def test_yahoo_blocked_keeps_last(self):
         def one(yf, t):
@@ -51,11 +55,12 @@ class T(unittest.TestCase):
                 return json.loads(json.dumps(FULL))
             raise RuntimeError('429 Too Many')
         old = {'B': dict(FULL, got=day(2)), 'C': dict(FULL, got=day(9)), 'D': dict(FULL, got=day(1))}
-        d = self.go(one, ['A', 'B', 'C', 'D', 'E'], ({}, '하루 한도'), ({'B': {'fpe': 1.0}, 'C': {'fpe': 2.0}}, None), old)
-        self.assertEqual(sorted(d['data']), ['A', 'B', 'C', 'D'])
-        self.assertTrue(d['data']['B']['carried'] and d['data']['B']['got'] == day(2))      # 닷새 안의 온전한 값이 앞선다
-        self.assertEqual((d['data']['C']['src'], d['count'], d['carried'], d['next']['av']), ('finviz', 2, 2, [0, '하루 한도']))
-        self.assertEqual(sorted(self.logged), ['A', 'C'])      # 이어 둔 값은 장부에 다시 쓰지 않는다
+        with mock.patch.object(B, 'store', lambda: None):
+            d = self.go(one, ['A', 'B', 'C', 'D', 'E'], ({}, '하루 한도'), ({}, None), old)
+        self.assertEqual(sorted(d['data']), ['A', 'B', 'D'])
+        self.assertTrue(d['data']['B']['carried'] and d['data']['B']['got'] == day(2))
+        self.assertEqual((d['count'], d['carried'], d['next']['av']), (1, 2, [0, '하루 한도']))
+        self.assertEqual(list(self.logged), ['A'])      # 이어 둔 값은 장부에 다시 쓰지 않는다
 
     def test_next_broken(self):
         with mock.patch.object(Y, 'fill', side_effect=KeyError('x')):

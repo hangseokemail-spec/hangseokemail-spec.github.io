@@ -10,9 +10,11 @@
    추정 추세·수정 건수는 없으므로 비워 둔다(지어내지 않음).
 
 행마다 src('av'·'finviz')를 적는다. 키 값은 어디에도 적지 않는다.
+두 곳 모두 개인 이용 조건이라, 받은 숫자는 공개 파일에 넣지 않고 서버 data/est_backup.json에만 둔다. 읽기는 private()(yf_est.load_all과 자산 쪽 규칙이 씀).
 """
 import argparse
 import csv
+import datetime as dt
 import io
 import json
 import os
@@ -37,6 +39,36 @@ def f(v):
         return round(float(str(v).replace('%', '').replace(',', '')), 4)
     except (TypeError, ValueError):
         return None
+
+
+def store():
+    """서버의 비공개 자리. 서버가 아니면 None(허브 폴더에 떨어뜨리지 않는다)"""
+    d = os.environ.get('SEOKS_DATA_DIR') or (os.environ.get('RUNNER_ROOT') and os.path.join(os.environ['RUNNER_ROOT'], 'data')) or '/srv/seoks/data'
+    return os.path.join(d, 'est_backup.json') if os.path.isdir(d) else None
+
+
+def private(today, days=5):
+    """→ {티커: 행} 받은 지 days일 안의 것만. 없거나 못 읽으면 {}"""
+    p = store()
+    try:
+        with open(p, encoding='utf-8') as fp:
+            d = json.load(fp).get('data') or {}
+        lim = (dt.date.fromisoformat(today) - dt.timedelta(days=days)).isoformat()
+        return {t: r for t, r in d.items() if lim <= str(r.get('got') or '') <= today}
+    except (OSError, ValueError, TypeError, AttributeError):
+        return {}
+
+
+def keep(rows, today):
+    """새로 받은 행을 덧붙여 둔다 → 둔 수"""
+    p = store()
+    if not p or not rows:
+        return 0
+    d = {**private(today), **rows}
+    with open(p + '.tmp', 'w', encoding='utf-8') as fp:
+        json.dump({'about': '야후가 빈 날의 예비 추정치(core/data/est_backup.py). 공개 금지', 'data': d}, fp, ensure_ascii=False)
+    os.replace(p + '.tmp', p)
+    return len(rows)
 
 
 def us(t):
