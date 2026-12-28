@@ -11896,6 +11896,70 @@
    "off_why": "장부 PR 158과 허브 PR 631이 합쳐지고 서버에서 한 번 시험한 뒤 켬"
   },
   {
+   "name": "firm-replay",
+   "why": "새 콜 하나가 들어온 뒤 첫 화면까지 걸리는 시간을 한 번 잰다. 사본에서만 돌고 기록과 화면은 건드리지 않는다. 재고 나면 끈다",
+   "lane": "codex",
+   "priority": 8,
+   "nice": 15,
+   "repo": "seoks-ledger",
+   "own_clone": "firm",
+   "where": "server",
+   "where_why": "Codex와 agy 로그인이 서버에 있음(finance-map-daily, evo-find와 같음). PC가 꺼져 있어도 이어짐",
+   "mem_mb": 350,
+   "mem_src": "Codex CLI 300MB(finance-map-daily와 같음)",
+   "timeout_min": 170,
+   "not_during": [
+    [
+     "04:20",
+     "08:45"
+    ]
+   ],
+   "checkouts": [
+    {
+     "repo": "news-data",
+     "link": "{tmp}/nd"
+    }
+   ],
+   "env": [
+    "TG_API_ID",
+    "TG_API_HASH"
+   ],
+   "cmd": [
+    "mkdir -p ~/.codex && printf 'cli_auth_credentials_store = \"file\"\\n' > ~/.codex/config.toml",
+    "python3 \"$RUNNER_TMP/nd/tools/codex_auth.py\" load || echo \"Codex 인증 못 불러옴, 다음 회차에\"",
+    "python3 future/firm/replay.py HTFL --hub \"$RUNNER_HUB\""
+   ],
+   "finally": [
+    "python3 \"$RUNNER_TMP/nd/tools/codex_auth.py\" save"
+   ],
+   "commit": [
+    {
+     "paths": [
+      "future/firm/replay"
+     ],
+     "message": "새 콜이 첫 화면까지 가는 시간 {kst_date} {kst_hm}(서버 firm-replay)",
+     "always": true
+    },
+    {
+     "checkout": "{tmp}/nd",
+     "paths": [
+      "config/codex_auth.enc"
+     ],
+     "message": "Codex 인증 갱신(회사의 생각) {kst_date}"
+    }
+   ],
+   "enabled": false,
+   "off_why": "공개 차례 6번에서 한 번 켜서 재고 끈다",
+   "watch": [
+    {
+     "repo": "hangseokemail-spec.github.io",
+     "paths": [
+      "core/runner/kick/firm-replay.txt"
+     ]
+    }
+   ]
+  },
+  {
    "name": "firm-front",
    "why": "12/29 06:45 석스님: 계속 도는 것. 판단을 바꿀 조건을 새 숫자로 재고, 확인된 생각만 기업 TOP100 첫 화면 자료로 옮긴다(AI 안 씀)",
    "lane": "quick",
