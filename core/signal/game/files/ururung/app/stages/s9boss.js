@@ -37,7 +37,7 @@ export class Boss extends Guard{
  toss(m){if(!this.gape||m.tos||this.st=='tame'||m.pos.distanceTo(this.pos)>9)return;m.tos=1;const a=m.pos.clone();a.y=m.y+.6;let t=0;m.dz=1;m.unwarn();S.whoosh();lateRun(9,dt=>{t+=dt;if(!m.on||!this.gape){m.tos=0;return true}const k=Math.min(1,t/.36),q=this.mouth();m.pos.set(a.x+(q.x-a.x)*k,0,a.z+(q.z-a.z)*k);m.y=a.y+(q.y-a.y)*k+Math.sin(k*Math.PI)*1.6;m.vy=0;m.dz=.3;X.fx.p(m.pos.x,m.y,m.pos.z,0,0,0,.3,.5,'#fff2b0');if(k<1)return false;const kind=m.kind;m.on=false;m.remove();this.eat(kind,true);return true},()=>{m.tos=0})}
  eat(k,mine){this.shut();const p=this.mouth();snd.gulp();this.play('gulp',GULP);X.fx.burst(p,24,[{fmush:'#ff7a2a',imush:'#9fe6ff',bmush:'#ff9bc0'}[k],'#fff'],{sp:9});this.punch(6);
   if(k=='bmush'){this.fed='';this.calmDown();snd.boing(6);this.stun('둥실둥실!',lv(3.6,3.2,3));this.floaty=1;this.rise=1.5;return}
-  this.fed=k;num(V(this.pos.x,5,this.pos.z),k=='fmush'?'불버섯 꿀꺽!':'얼음버섯 꿀꺽!',k=='fmush'?'#ffb04a':'#9fe6ff',1.6);this.t=9;this.fn=null;late(.55,()=>this.attack(k=='fmush'?'fire':'roll'))}
+  this.fed=k;num(V(this.pos.x,.3,this.pos.z+6),k=='fmush'?'불버섯 꿀꺽!':'얼음버섯 꿀꺽!',k=='fmush'?'#ffb04a':'#9fe6ff',1.6);this.t=9;this.fn=null;late(.55,()=>this.attack(k=='fmush'?'fire':'roll'))}
  attack(k,d,a){const me=X.me,fx=X.fx,p=this.pos;a??=dirTo(p,me.pos);this.tyaw=a;
   // 앞발로 진흙을 내려친다: 둘레와 앞쪽 둘
   if(k=='wave'){this.t=2.5;this.play('slam',POUND);const c=p.clone().add(fwd(a,1.4));blastSoon(c,3.3,1.25,{k:.8});for(const s of[-.55,.55]){const q=p.clone().add(fwd(a+s,5.6));if(off(q)<BR-1)late(.35,()=>blastSoon(q,1.7,1.25,{k:.4,on:()=>fx.rocks(q,8,'#6a5038',6,.24)}))}}
