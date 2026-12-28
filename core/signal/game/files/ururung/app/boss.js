@@ -1,6 +1,6 @@
 // 보스의 바탕. 스테이지의 보스는 Guard 를 이어받아 공격과 움직임만 더한다(쓰는 법 STAGES.md)
 import * as THREE from 'three';
-import {G,X,DIFF,V,rnd,clamp,dirTo,fwd,angd,later,cutHaz} from './state.js';import {S} from './sound.js';import {Actor} from './actor.js';import {BC,BR,ST} from './level.js';
+import {G,X,DIFF,V,rnd,clamp,dirTo,fwd,angd,later,cutHaz} from './state.js';import {S} from './sound.js';import {Actor} from './actor.js';import {behindHero} from './fx.js';import {BC,BR,ST} from './level.js';
 import {num,stop,shake,flash,boom,hurt,say,slowmo} from './combat.js';import {crystal,Mob} from './mobs.js';import {ui} from './ui.js';
 export const HP=980;
 // 상대가 낸 예약. 상대만 느려지는 기술을 함께 받고, 수정이 깨지면 함께 거둔다
@@ -12,7 +12,7 @@ export function keep(p,m){const d=off(p);if(d>BR-m){p.x=BC.x+(p.x-BC.x)/d*(BR-m)
 export function saved(t){num(V(X.me.pos.x,2.6,X.me.pos.z),t,'#ffe36b',1.35);S.perfect();X.fx.ring(X.me.pos,2.6,'#ffe36b',.35);G.answers++}
 export class Guard extends Actor{
  // {model 3D, clips 동작들, h 키, r 몸 반지름, turn 도는 빠르기, parts 수정 [{n 이름, ang 몸 앞에서 몇 라디안 쪽, at [옆,위,앞] 자리}], hp, size 수정 크기}
- constructor({model,clips=[],h=5.4,r=1.75,turn=2.8,parts=[],hp=HP,size=1.05,pats=[],hard,easy}){hp*=DIFF[G.df].hp*(ST.bal?.boss||1);super(model,Object.fromEntries(clips.map(c=>[c.name,c])),h);this.turn=turn;this.v=V();this.on=true;this.r=r;this.y=0;this.pos.set(BC.x,0,BC.z-3.2);this.pat=pats.slice();this.i=0;this.hardK=G.df==2&&hard;this.easyK=G.df==0&&easy;this.nn=0;this.t=2.3;this.st='intro';this.fresh=null;X.scene.add(this.g);
+ constructor({model,clips=[],h=5.4,r=1.75,turn=2.8,parts=[],hp=HP,size=1.05,pats=[],hard,easy}){hp*=DIFF[G.df].hp*(ST.bal?.boss||1);super(model,Object.fromEntries(clips.map(c=>[c.name,c])),h);for(const m of this.mats)Object.assign(m,behindHero);this.turn=turn;this.v=V();this.on=true;this.r=r;this.y=0;this.pos.set(BC.x,0,BC.z-3.2);this.pat=pats.slice();this.i=0;this.hardK=G.df==2&&hard;this.easyK=G.df==0&&easy;this.nn=0;this.t=2.3;this.st='intro';this.fresh=null;X.scene.add(this.g);
   this.cr=parts.map(c=>{const m=crystal(size),q=new THREE.Group();q.add(m);X.scene.add(q);return{ang:0,...c,m:q,hp,max:hp,on:true}})}
  // 수정을 몸의 제자리에 붙인다. 뼈를 따라가게 하려면 다시 쓴다
  pts(){const f=fwd(this.yaw),s=V(f.z,0,-f.x);for(const c of this.cr)if(c.on){c.m.position.copy(this.pos).addScaledVector(s,c.at[0]).addScaledVector(f,c.at[2]);c.m.position.y=this.y+c.at[1];this.gem(c)}}
@@ -23,7 +23,7 @@ export class Guard extends Actor{
  calmDown(){cutHaz();for(const e of this.w||[])e.kill=1;this.w=null}
  pick(from){const a=angd(dirTo(this.pos,from),this.yaw);let b=null,d=9;for(const c of this.cr){if(!c.on)continue;const q=Math.abs(angd(a,c.ang));if(q<d){d=q;b=c}}return b}
  hit(dmg,from,big){const c=this.pick(from);if(!c||this.st=='tame')return;c.hp-=dmg*(this.st=='down'?1.4:1);X.fx.burst(c.m.position,big?10:2,'#b48cff',{sp:7,size:.35});ui();if(c.hp<=0)this.brk(c)}
- brk(c){const fx=X.fx;c.on=false;X.scene.remove(c.m);S.crack();S.roar();stop(190);const left=this.cr.filter(q=>q.on).length;slowmo(.35,.6);shake(.9);flash('#d9b8ff');G.ult=Math.min(1,G.ult+.25);fx.ball(c.m.position,3.2,'#b48cff',.5);fx.star(c.m.position,5.5,'#fff',.22);fx.rocks(c.m.position,26,'#8a4dff',9,.2);fx.burst(c.m.position,50,['#b48cff','#fff','#7a35ff'],{sp:14,size:.5,life:.9});fx.ring(this.pos,9,'#b48cff',.6);
+ brk(c){const fx=X.fx;c.on=false;X.scene.remove(c.m);S.crack();S.roar();stop(190);const left=this.cr.filter(q=>q.on).length;slowmo(.35,.6);shake(.9);flash('#d9b8ff');G.ult=Math.min(1,G.ult+.25);fx.ball(c.m.position,3.2,'#b48cff',.5);fx.star(c.m.position,5.5,'#fff',.22);fx.rocks(c.m.position,26,'#8a4dff',9,.2);fx.burst(c.m.position,50,['#b48cff','#fff','#7a35ff'],{sp:14,size:.5,life:.9});fx.ring(this.pos,9,'#bfeaff',.6);
   this.calmDown();G.order.push(c.n);this.fn=null;this.st='down';this.t=2.6;this.faint();if(!left){this.last?.();this.tame();return}this.broken?.(c,left);ui()}
  // 놀란 졸개들이 영웅 둘레로 뛰어든다. list 는 [[누구, 몇, 크기]]
  call(list,wait=1.2){later(wait,()=>{if(G.mode!='fight')return;const L=list.flatMap(([k,n,sz])=>Array(n).fill([k,sz]));L.forEach(([k,sz],i)=>{const a=i/L.length*6.283+.4,p=V(X.me.pos.x+Math.sin(a)*4,0,X.me.pos.z+Math.cos(a)*4);keep(p,1.5);const m=new Mob(p.x,p.z,k,sz,7+i);X.foes.push(m);m.far=1.5})})}

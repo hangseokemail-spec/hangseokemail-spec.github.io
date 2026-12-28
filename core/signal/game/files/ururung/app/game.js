@@ -2,10 +2,10 @@
 import * as THREE from 'three';
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';import {MeshoptDecoder} from 'three/addons/libs/meshopt_decoder.module.js';
 import {$,V,dirTo as gdir,rnd,clamp,calm,fresh,G,X,DIFF,ENV,inp,later,runLater,clearLater,runHaz,cutHaz,fit} from './state.js';
-import {FX,Trail} from './fx.js';import {S} from './sound.js';import {Actor,skin} from './actor.js';import {World,ST,useStage,cx,lim} from './level.js';
+import {FX,Trail,heroMask,heroFront} from './fx.js';import {S} from './sound.js';import {Actor,skin} from './actor.js';import {World,ST,useStage,cx,lim} from './level.js';
 import {HERO,WEAPON} from './moves.js';import {ATK,ballsUpd,initSkills,skill,skillUpd,slotsUpd,dodge,endLan} from './heroes.js';import {shotsUpd,Mob} from './mobs.js';import {heal,say,dropCombo,resetCombat,arrangeText} from './combat.js';
 import {ui,uiTick,buildHud,heroHud} from './ui.js';import {stageUpd,resetStage,pick,bossIn} from './stage.js';import {showEnd,showTitle,initMenu} from './menu.js';import {view} from './view.js';import './paths.js';import './skills2.js';import {ic} from './moves.js';import {growTick} from './grow.js';import {palsClear,palsUpd,palIn,yard} from './pals.js';import {cleared} from './grow.js';import {hazWarm} from './hazards.js';
-const rn=new THREE.WebGLRenderer({canvas:$('#c'),antialias:true,powerPreference:'high-performance'});let PR=Math.min(devicePixelRatio||1,2);rn.setPixelRatio(PR);rn.shadowMap.enabled=true;rn.shadowMap.type=THREE.PCFShadowMap;rn.toneMapping=THREE.NoToneMapping;
+const rn=new THREE.WebGLRenderer({canvas:$('#c'),antialias:true,stencil:true,powerPreference:'high-performance'});let PR=Math.min(devicePixelRatio||1,2);rn.setPixelRatio(PR);rn.shadowMap.enabled=true;rn.shadowMap.type=THREE.PCFShadowMap;rn.toneMapping=THREE.NoToneMapping;
 const scene=X.scene=new THREE.Scene(),cam=X.cam=new THREE.PerspectiveCamera(46,1,.1,140),fx=X.fx=new FX(scene);
 const size=()=>{rn.setSize(X.W,X.H,false);cam.aspect=X.W/X.H;cam.updateProjectionMatrix();fx.pm.uniforms.h.value=X.H*PR*1.15};view(size);
 // ---------- 자료 받기 ----------
@@ -21,7 +21,7 @@ export async function setStage(no){if(ST?.no===no)return;$('#load').hidden=false
   X.echo=X.echoL=null;useStage(s);world=X.world=new World(scene);world.dress();buildHud();S.song(s.bgm);import(`./assets/${s.bgm||'bgm'}.js`).catch(()=>{});$('#stn').textContent=`${s.no}번 스테이지 ${s.name}`;await warm(s)}
  finally{G.mode=mode;$('#load').hidden=true}}
 const heroes={},trails=X.trails={};X.palIn=palIn;let sel='gaon';
-function mkHero(k){const g=X.M[k],h=HERO[k],m=g.scene;fit(m,h.h);const a=new Actor(m,Object.fromEntries(g.animations.map(c=>[c.name,c])),h.h);a.k=k;a.H=h;a.v=V();a.st='idle';a.inv=a.hurtT=a.dcd=0;a.y=0;WEAPON[k](a,skin);scene.add(a.g);trails[k]=new Trail(scene,h.c);return heroes[k]=a}
+function mkHero(k){const g=X.M[k],h=HERO[k],m=g.scene;fit(m,h.h);const a=new Actor(m,Object.fromEntries(g.animations.map(c=>[c.name,c])),h.h);a.k=k;a.H=h;a.v=V();a.st='idle';a.inv=a.hurtT=a.dcd=0;a.y=0;a.mask=heroMask(a.g);WEAPON[k](a,skin);scene.add(a.g);trails[k]=new Trail(scene,h.c);return heroes[k]=a}
 // ---------- 한 판의 처음과 끝 ----------
 // 화면에 떠 있던 숫자와 기술 이름을 거둔다
 const noText=()=>{resetCombat();for(const q of['#cut','#praise'])$(q).classList.remove('fly')};
@@ -33,7 +33,7 @@ let dmo=null;export function demo(k,id){clearAll();fx.wipe();Object.assign(G,fre
 function dmSet(){const m=X.me;for(const f of X.foes)scene.remove(f.g);X.foes=[];m.pos.set(0,0,.6);m.yaw=m.tyaw=Math.PI;m.cycle('idle',1,.1);const kd=X.M.mob?'mob':ST.kinds[0];for(const[x,z]of[[-1.3,-2.4],[1.2,-2.7],[-.2,-3.7],[1.9,-4.6]]){const f=new Mob(x,z,kd,1);f.hp=f.max=1e6;f.K={...f.K,think(){}};X.foes.push(f)}}
 function demoUpd(dt){const m=X.me,d=dmo;if(m.grd&&m.st=='skill'&&m.sk.t>.22&&!m.sk.dm){m.sk.dm=1;X.onGuard?.(X.foes[0].pos)}if(m.st!='idle'||(d.w-=dt)>0)return;if(d.n<3){m.sl[0].cd=0;skill(0);d.n++;d.w=d.n<3?.1:1.7}else{d.n=0;d.w=.5;m.sl[0].i=m.sl[0].win=0;dmSet()}}
 const SLOT={gaon:['woong','cho'],woong:['gaon','cho'],cho:['woong','gaon']};
-export function choose(k,now){sel=k;const[a,b]=SLOT[k];for(const[q,x,z]of[[k,0,0],[a,-1.05,-2.2],[b,1.05,-2.2]]){const h=heroes[q];h.g.visible=true;h.to=V(x,0,z);if(now)h.pos.copy(h.to);h.tyaw=q==k?.2:x<0?.35:q=='cho'?.32:-.2;if(q!=k)h.cycle('idle',1)}const h=heroes[k];h.play(h.H.mv.show.c,h.H.mv.show.s,{fade:.08});h.showing=1;document.body.style.setProperty('--me',h.H.c);if(!now){fx.ring(V(),2.6,h.H.g||h.H.c,.5);fx.burst(V(0,.9,0),16,[h.H.c,'#fff'],{sp:5})}}
+export function choose(k,now){sel=k;const[a,b]=SLOT[k];for(const[q,x,z]of[[k,0,0],[a,-1.05,-2.2],[b,1.05,-2.2]]){const h=heroes[q];h.g.visible=true;h.to=V(x,0,z);if(now)h.pos.copy(h.to);h.tyaw=q==k?.2:x<0?.35:-.2;if(q!=k)h.cycle('idle',1)}const h=heroes[k];h.play(h.H.mv.show.c,h.H.mv.show.s,{fade:.08});h.showing=1;document.body.style.setProperty('--me',h.H.c);if(!now){fx.ring(V(),2.6,h.H.g||h.H.c,.5);fx.burst(V(0,.9,0),16,[h.H.c,'#fff'],{sp:5})}}
 // 결과 카메라가 현재 위치에서 보스 앞 20m까지 물러나는 동안의 시야.
 // W.put은 같은 소품을 묶어 그리므로 가리는 한 개의 행렬만 보관한다.
 const hiddenView=[];
@@ -90,12 +90,19 @@ export function step(rdt){if(G.pause)return;if(G.mode=='charm'){camera(rdt);retu
   else m.v.multiplyScalar(.9);
   m.pos.addScaledVector(m.v,dt);lim(m.pos,.45);if(m.hurtT>.05)m.flash=Math.max(m.flash,.25+.25*Math.sin(G.t*22));
   if(X.boss?.floor)X.boss.floor(dt);else if(m.st!='skill'&&m.st!='ult')m.y*=Math.exp(-14*dt)}
- for(const k in heroes){const h=heroes[k];if(!h.g.visible&&h!==m)continue;if(!m&&h.to)h.pos.lerp(h.to,1-Math.exp(-9*rdt));if(!m&&h.showing&&h.done){h.showing=0;h.cycle('idle',1,.2)}h.update(dt,rdt);if(h===m&&h.tipA){h.tipA.getWorldPosition(ta);h.tipB.getWorldPosition(tb);X.trail.push(ta,tb,['atk','slam','skill'].includes(h.st),rdt)}else trails[k].clear()}
+ for(const k in heroes){const h=heroes[k];if(!h.g.visible&&h!==m)continue;if(!m&&h.to)h.pos.lerp(h.to,1-Math.exp(-9*rdt));if(!m&&h.showing&&h.done){h.showing=0;h.cycle('idle',1,.2)}
+  // 초롱은 대기 동작 중 등을 돌린다. 첫 화면에서만 정면을 보는 구간을 오간다.
+  if(!m&&G.mode=='title'&&k=='cho'){
+   const idle=h.cur=='idle';
+   if(idle)h.act.idle.time=3.62+.34*Math.sin(G.t*1.9);
+   h.tyaw=Math.atan2(cam.position.x-h.pos.x,cam.position.z-h.pos.z)+(idle?-.1:.2)
+  }
+  h.mask(h===m&&(G.mode=='fight'||G.mode=='demo'));h.update(dt,rdt);if(h===m&&h.tipA){h.tipA.getWorldPosition(ta);h.tipB.getWorldPosition(tb);X.trail.push(ta,tb,['atk','slam','skill'].includes(h.st),rdt)}else trails[k].clear()}
  for(const f of[...X.foes])f===X.boss?f.upd(G.mode=='tame'||G.mode=='end'?dt:fdt,rdt):f.upd(f.on?f.dz>0||f.st=='go'&&f.y>(f.fly||0)+.05?ft:fdt:dt,rdt);X.foes=X.foes.filter(f=>!f.dead);
  G.dk+=((G.dark||(m?.st=='skill'?.3:0))-G.dk)*Math.min(1,rdt*13);ballsUpd(dt);palsUpd(dt);growTick(dt);if(m){shotsUpd(fdt);dropsUpd(dt)}fx.update(G.stop>0?rdt*.35:rdt,dt,fdt);
  if(G.mode=='fight')stageUpd(dt);world.update(rdt,G.t);if(m&&foot.visible)foot.position.set(m.pos.x,.055,m.pos.z);camera(rdt);if(m&&!$('#ui').hidden)uiTick()}
 let coin=0;function dropsUpd(dt){const p=X.me.pos;for(let i=X.drops.length-1;i>=0;i--){const d=X.drops[i];d.t+=dt;d.vy-=16*dt;d.y=Math.max(.7,d.y+d.vy*dt);const q=d.m.position,l=Math.hypot(q.x-p.x,q.z-p.z);if(d.t>.45&&l<4){const k=Math.min(1,dt*(6+d.t*4));q.x+=(p.x-q.x)*k;q.z+=(p.z-q.z)*k}q.y=d.y+Math.sin(d.t*4)*.08;d.m.rotation.y+=dt*4;if(d.t>.45&&l<.8){scene.remove(d.m);X.drops.splice(i,1);if(d.k=='heart')heal(1);else{S.coin(coin++);G.stars=(G.stars||0)+1;G.ult=Math.min(1,G.ult+.04);fx.star(q.clone(),1.8,'#ffd84d',.16)}}else if(d.t>14){scene.remove(d.m);X.drops.splice(i,1)}}}
-const foot=new THREE.Mesh(new THREE.RingGeometry(.56,.72,40).rotateX(-Math.PI/2),new THREE.MeshBasicMaterial({transparent:true,opacity:.95,depthWrite:false}));foot.renderOrder=8;foot.visible=false;scene.add(foot);const rim=new THREE.Mesh(new THREE.RingGeometry(.52,.76,40).rotateX(-Math.PI/2),new THREE.MeshBasicMaterial({color:0x2a2230,transparent:true,opacity:.7,depthWrite:false}));rim.position.y=-.004;rim.renderOrder=7;foot.add(rim);
+const foot=new THREE.Mesh(new THREE.RingGeometry(.56,.72,40).rotateX(-Math.PI/2),new THREE.MeshBasicMaterial(heroFront));foot.renderOrder=-1;foot.visible=false;scene.add(foot);const rim=new THREE.Mesh(new THREE.RingGeometry(.52,.76,40).rotateX(-Math.PI/2),new THREE.MeshBasicMaterial({color:0x2a2230,...heroFront}));rim.position.y=-.004;rim.renderOrder=-1;foot.add(rim);
 let orb=0;function camera(dt){G.shake=Math.max(0,G.shake-dt*2.6);G.zoom=Math.max(0,G.zoom-dt*2);const b=X.boss,m=X.me;let kp=7,kl=9;
  if(!m){orb+=dt*.12;const a=.12+Math.sin(orb)*.16;want.set(Math.sin(a)*6.4,1.5,Math.cos(a)*6.4);wl.set(0,.12,-.4);kp=6}
  else if(G.mode=='demo'){const p=m.pos,q=X.H<720?2:0;want.set(p.x*.6,8.6+q*.6,p.z*.7+8.4+q*.6);wl.set(p.x*.6,-2.6-q*1.45,p.z*.7-.4+q*.5)}

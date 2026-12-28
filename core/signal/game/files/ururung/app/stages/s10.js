@@ -150,7 +150,7 @@ export default{no:10,name:'그믐달 마루',bgm:'bgm10',heapGap:[68,80],files:[
  kinds:['star','mjar','primrose','haetae','o_mob','o_rabbit','o_ember','o_crab','o_gob','o_cat','o_sheep'],
  boss:()=>new Boss,bossName:['달을 지키는 흰 여우','그믐'],wonSay:'그믐이 친구가 됐어요',bossSay:'그믐이 달려들 때 받아쳐요',
  reset(){this.home();this.bk=this.ls=null;SH.reset();SH.hook();pf=0;mv=0;boul=[];bT=0;for(const q of this.pd){q.up=0;q.y=-7;q.g.visible=false;q.on=q.gift=0}for(const m of this.bl)m.visible=false;for(const m of this.fr){m.position.copy(m.userData.home);m.userData.go=0}},
- enter(i){for(const b of boul)this.end(b);if(i==0)say('내가 친 곳을 달그림자가 또 쳐요! 적을 그곳으로 데려와요',3.8);if(i==1)say('주황색 땅에 단물이 솟아요. 초록 웅덩이를 피해요',3);if(i==2)say('해태가 불을 다 뿜으면 해태를 쳐요',2.8);if(i==3)say('홀린 친구들이 모두 다시 나왔어요!',2.8)},
+ enter(i){for(const b of boul)this.end(b);if(i==0)say('내가 친 곳을 달그림자가 또 쳐요! 적을 그곳으로 데려와요',3.8);if(i==1)say('주황색 땅을 피해요! 단물이 솟아요',3);if(i==2)say('해태가 불을 다 뿜으면 해태를 쳐요',2.8);if(i==3)say('홀린 친구들이 모두 다시 나왔어요!',2.8)},
  upd(dt){SH.upd(dt)},
  bossOn(){SH.drop()},
  warm(){SH.sh.on=true;SH.hook();SH.upd(.016);ooze(V(0,0,-4),{T:.05,life:.4});for(const q of this.pd)q.g.visible=true;for(const m of this.bl)m.visible=true},

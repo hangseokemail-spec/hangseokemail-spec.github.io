@@ -97,7 +97,7 @@ export default zoned({no:6,name:'먹빛 서고',bgm:'bgm6',files:['cat','crane',
   for(const l of this.lp){const f=1+Math.sin(t*13+l.p.x)*.08;l.f.scale.setScalar((l.on>0?1.7:.75)*f);l.h.scale.setScalar((l.on>0?7:2.4)*f);l.h.material.opacity=l.on>0?.75:.4}},
  kinds:['cat','crane','worm','brush','inkcat','cfan'],
  boss:()=>new Boss,bossName:['책장 사이를 다니는 먹물 구렁이','먹실'],wonSay:'먹실이가 친구가 됐어요',bossSay:'검은 줄 셋 중 하나를 쳐서 돌려보내요',
- reset(){lines.length=0;lampT=0;cd=0;lampSay=0;for(const l of this.lp){l.on=0;X.props.push({p:l.p,r:.6,strike(){if(l.on>0)return;l.on=lampT=9;S.fire(0);S.ready();X.fx.ball(V(l.p.x,1.8,l.p.z),3.4,'#ffd98a',.45);X.fx.ring(l.p,6,'#ffd98a',.6);if(X.foes.some(f=>f.kind=='cat'&&f.on))num(V(l.p.x,2.8,l.p.z),'고양이가 보여요!','#ffe9b8',1.3)}})}for(const b of this.bk){b.st=0;b.t=0;b.g.rotation.z=0;b.g.position.y=0}},
+ reset(){lines.length=0;lampT=0;cd=0;lampSay=0;for(const l of this.lp){l.on=0;X.props.push({p:l.p,r:.6,strike(){if(l.on>0)return;l.on=lampT=9;S.fire(0);S.ready();X.fx.ball(V(l.p.x,1.8,l.p.z),3.4,'#ffd98a',.45);X.fx.ring(l.p,6,'#fff1ab',.6);if(X.foes.some(f=>f.kind=='cat'&&f.on))num(V(l.p.x,2.8,l.p.z),'고양이가 보여요!','#ffe9b8',1.3)}})}for(const b of this.bk){b.st=0;b.t=0;b.g.rotation.z=0;b.g.position.y=0}},
  enter(i){if(i==0)say('바닥에 검은 줄이 보이면 쳐요! 적에게 돌아가요',3.6);},
  upd(dt){lampT-=dt;for(const l of this.lp)if(l.on>0)l.on-=dt;const me=X.me;
   if(!lampSay&&G.zone==1&&G.phase=='fight'&&lampT<=0&&X.foes.filter(f=>f.kind=='cat'&&f.on&&f.y<=.1).length>2){lampSay=1;say('등불을 치면 숨은 고양이가 보여요',2.8)}

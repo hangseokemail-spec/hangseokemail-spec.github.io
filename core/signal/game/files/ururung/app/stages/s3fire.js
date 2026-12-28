@@ -1,10 +1,10 @@
 // 3번 스테이지의 불: 불똥이는 맞는 순간 폭탄이 되어 날아가 터진다. 터진 불에 다른 불똥이가 맞으면 잇따라 터진다
 import * as THREE from 'three';
 import {G,X,V,rnd,dirTo,fwd,angd} from '../state.js';import {S} from '../sound.js';import {ST,lim} from '../level.js';import {num,hurt,boom} from '../combat.js';import {aiming} from '../mobs.js';import {blast} from '../brains.js';
-export const flame=(c,w=1)=>{X.fx.pillar(c,.55*w,3.2,'#ff7a2a',.42);X.fx.ring(c,1.5*w,'#ffd07a',.28);for(let i=0;i<5;i++)X.fx.p(c.x+rnd(-.6,.6)*w,.2,c.z+rnd(-.6,.6)*w,rnd(-1,1),rnd(3,7),rnd(-1,1),.5,.5,i%2?'#ffd84d':'#ff6a2a',-2)};
+export const flame=(c,w=1)=>{X.fx.pillar(c,.55*w,3.2,'#ff7a2a',.42);X.fx.ring(c,1.5*w,'#fff1ab',.28);for(let i=0;i<5;i++)X.fx.p(c.x+rnd(-.6,.6)*w,.2,c.z+rnd(-.6,.6)*w,rnd(-1,1),rnd(3,7),rnd(-1,1),.5,.5,i%2?'#ffd84d':'#ff6a2a',-2)};
 let chain=0,chT=-9;export const fireReset=()=>{chain=0;chT=-9};
 const near=(m,a)=>{let b=null,s=9;for(const f of X.foes)if(f.on&&f!==m&&!f.bomb){const d=f.pos.distanceTo(m.pos),q=Math.abs(angd(dirTo(m.pos,f.pos),a));if(d<8.5&&d>1&&q<1&&d*.16+q<s){s=d*.16+q;b=f}}return b};
-function pow(m){const c=m.pos.clone();m.bomb=0;m.gone_=1;chain=G.t-chT<.9?chain+1:1;chT=G.t;m.free();X.fx.ball(V(c.x,.8,c.z),2.7,'#ffb04a',.3);X.fx.star(V(c.x,1,c.z),4.4,'#fff1c0',.2);X.fx.burst(V(c.x,.8,c.z),22,['#ffd84d','#ff6a2a','#fff'],{sp:12,size:.45});X.fx.crack(c,2.4,'#ff8a3a',1);
+function pow(m){const c=m.pos.clone();m.bomb=0;m.gone_=1;chain=G.t-chT<.9?chain+1:1;chT=G.t;m.free();X.fx.ball(V(c.x,.8,c.z),2.7,'#ffb04a',.3);X.fx.star(V(c.x,1,c.z),4.4,'#fff1c0',.2);X.fx.burst(V(c.x,.8,c.z),22,['#ffd84d','#ff6a2a','#fff'],{sp:12,size:.45});X.fx.crack(c,2.4,'#fff56b',1);
  const b=X.boss;blast(c,3,28,{color:'#ffd84d',up:7,kb:4.5});if(chain>=2)num(V(c.x,2.6,c.z),chain>=5?'와장창 펑펑!':chain>=3?'펑! 펑! 펑!':'펑! 펑!','#ffd84d',1.25+Math.min(.6,chain*.1));if(b?.on&&b.gulp&&b.pos.distanceTo(c)<b.r+3.2)b.eat()}
 export const kick=(m,yaw)=>{if(m.bomb||m.gone_)return;m.unwarn();const b=X.boss,f=b?.on&&b.gulp?b:near(m,yaw),a=f?dirTo(m.pos,f.pos):yaw,d=f?Math.max(1.5,m.pos.distanceTo(f.pos)-f.r*.6):5;m.bomb=Math.min(.75,Math.max(.22,Math.min(d,f===b&&b?12:7)/15));m.bdir=a;m.st='bomb';m.vy=4;m.y=Math.max(m.y,.1);m.sqv+=9;G.reflect++;S.whoosh();S.jar();X.fx.star(V(m.pos.x,.8,m.pos.z),2.2,'#ffd84d',.16)};
 const hopTo=(m,a,d)=>{const q=Math.min(5.4,d*2);m.vy=5;m.v.set(Math.sin(a)*q,0,Math.cos(a)*q);m.sqv+=4;m.t=rnd(.35,.8)};

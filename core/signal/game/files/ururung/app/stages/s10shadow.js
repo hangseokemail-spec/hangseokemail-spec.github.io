@@ -1,7 +1,7 @@
 // 10번의 규칙 「내 그림자」: 내가 친 자리에서 1초 뒤 달그림자가 같은 공격을 한 번 더 한다(피해 4할)
 // heroes.js 의 area 와 strip 이 X.echo, X.echoL 을 부른다. 보스가 그림자를 빼앗으면(foe) 그 공격이 나에게 온다
 import * as THREE from 'three';
-import {G,X,V,S16,rnd} from '../state.js';import {S} from '../sound.js';import {near,along,hit,num,hurt,boom} from '../combat.js';import {ST} from '../level.js';import {lateRun} from '../boss.js';
+import {G,X,V,S16,rnd} from '../state.js';import {S} from '../sound.js';import {near,along,hit,num,hurt,boom} from '../combat.js';import {ST} from '../level.js';import {lateRun} from '../boss.js';import {behindHero} from '../fx.js';
 export const DLY=S16*10,K=.4;const SV='#dfe8ff';
 export const sh={on:false,foe:false,n:0};
 let q=[],rec=[],rt=0,busy=0,gh={},cd=0,fc=0;
@@ -11,7 +11,7 @@ const N=12;let rg;
 const rings=()=>{if(!rg){const g=new THREE.RingGeometry(.88,1,40).rotateX(-Math.PI/2),m=new THREE.MeshBasicMaterial({color:0xe6edff,transparent:true,opacity:.34,depthWrite:false});rg=new THREE.InstancedMesh(g,m,N);rg.frustumCulled=false;rg.renderOrder=2}return rg};
 const O=new THREE.Object3D();
 // ---------- 은빛 몸: 영웅의 뼈를 그대로 베낀 반투명한 몸 ----------
-function body(me){let b=gh[me.k];if(b)return b;const mt=new THREE.ShaderMaterial({transparent:true,depthWrite:false,uniforms:{c:{value:new THREE.Color(0xdfe8ff)},o:{value:0}},vertexShader:'#include <common>\n#include <skinning_pars_vertex>\nvarying vec3 n_,v_;void main(){\n#include <beginnormal_vertex>\n#include <skinbase_vertex>\n#include <skinnormal_vertex>\n#include <begin_vertex>\n#include <skinning_vertex>\nvec4 m=modelViewMatrix*vec4(transformed,1.);v_=-m.xyz;n_=normalize(normalMatrix*objectNormal);gl_Position=projectionMatrix*m;}',fragmentShader:'uniform vec3 c;uniform float o;varying vec3 n_,v_;void main(){float r=1.-abs(dot(normalize(n_),normalize(v_)));gl_FragColor=vec4(c,o*(.16+.84*pow(r,1.5)));\n#include <colorspace_fragment>\n}'});
+function body(me){let b=gh[me.k];if(b)return b;const mt=new THREE.ShaderMaterial({...behindHero,transparent:true,depthWrite:false,uniforms:{c:{value:new THREE.Color(0xdfe8ff)},o:{value:0}},vertexShader:'#include <common>\n#include <skinning_pars_vertex>\nvarying vec3 n_,v_;void main(){\n#include <beginnormal_vertex>\n#include <skinbase_vertex>\n#include <skinnormal_vertex>\n#include <begin_vertex>\n#include <skinning_vertex>\nvec4 m=modelViewMatrix*vec4(transformed,1.);v_=-m.xyz;n_=normalize(normalMatrix*objectNormal);gl_Position=projectionMatrix*m;}',fragmentShader:'uniform vec3 c;uniform float o;varying vec3 n_,v_;void main(){float r=1.-abs(dot(normalize(n_),normalize(v_)));gl_FragColor=vec4(c,o*(.16+.84*pow(r,1.5)));\n#include <colorspace_fragment>\n}'});
  const g=new THREE.Group(),src=me.body,cp=src.clone(true),A=[],B=[];src.traverse(o=>A.push(o));cp.traverse(o=>B.push(o));
  const map=new Map(A.map((o,i)=>[o,B[i]]));B.forEach((o,i)=>{if(!o.isMesh)return;if(o.isSprite){o.visible=false;return}o.material=mt;o.castShadow=false;o.frustumCulled=false;o.renderOrder=4;if(o.isSkinnedMesh)o.bind(new THREE.Skeleton(A[i].skeleton.bones.map(x=>map.get(x)),A[i].skeleton.boneInverses),A[i].bindMatrix)});
  g.add(cp);g.visible=false;return gh[me.k]={g,A,B,mt,src}}

@@ -1,14 +1,14 @@
 // 보스 여덟발이: 몸은 뒤쪽 물에 잠겨 있고 다리로 싸운다. 바닥에 박힌 다리 둘을 잇따라 치면 엉켜서 넘어진다
 import * as THREE from 'three';
 import {G,X,V,rnd,clamp,dirTo,fwd,angd,fit,later} from '../state.js';import {S} from '../sound.js';import {BC,BR} from '../level.js';import {shake,boom,hurt,say,num,hit} from '../combat.js';
-import {Guard,late,lateRun,keep,off} from '../boss.js';import {skin} from '../actor.js';import {blastSoon,lineSoon} from '../brains.js';import {spit} from './s4.js';import {ooze,safe} from '../hazards.js';
+import {Guard,late,lateRun,keep,off} from '../boss.js';import {skin} from '../actor.js';import {behindHero} from '../fx.js';import {blastSoon,lineSoon} from '../brains.js';import {spit} from './s4.js';import {ooze,safe} from '../hazards.js';
 const PARTS=[{n:'왼쪽 이마',ang:.8,at:[1.02,2.8,1],add:'star'},{n:'오른쪽 이마',ang:-.8,at:[-1.02,2.8,1],add:'wave'},{n:'맨 위',ang:0,at:[0,4.05,-.05],add:'gush'}];
 const LEN=8.2;let tentG,tentMap,tentOf;
 // 다리 3D를 길이 1, 바닥 0으로 구워 둔다
 function bake(){const src=X.M.tent;if(tentOf===src)return;tentOf=src;src.scene.updateMatrixWorld(true);src.scene.traverse(o=>{if(!o.isMesh)return;const a=o.geometry.attributes.position,n=o.geometry.attributes.normal,p=new Float32Array(a.count*3),q=new Float32Array(a.count*3),v=V(),nm=new THREE.Matrix3().getNormalMatrix(o.matrixWorld);for(let i=0;i<a.count;i++){v.fromBufferAttribute(a,i).applyMatrix4(o.matrixWorld).toArray(p,i*3);v.fromBufferAttribute(n,i).applyMatrix3(nm).normalize().toArray(q,i*3)}
   const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(p,3));g.setAttribute('normal',new THREE.BufferAttribute(q,3));g.setAttribute('uv',o.geometry.attributes.uv);g.setIndex(o.geometry.index);g.computeBoundingBox();const b=g.boundingBox,h=b.max.y-b.min.y;g.translate(0,-b.min.y,0);g.scale(1/h,1/h,1/h);tentG=g;tentMap=o.material})}
 // 휘는 다리 하나. th 전체가 앞으로 눕는 각, cu 끝이 말리는 정도, wv 흔들림
-class Leg{constructor(i){this.i=i;this.u={th:{value:.1},cu:{value:.4},wv:{value:.2},tm:{value:i*1.7}};const m=skin(tentMap),f=m.onBeforeCompile;m.onBeforeCompile=s=>{f(s);for(const k in this.u)s.uniforms['l_'+k]=this.u[k];
+class Leg{constructor(i){this.i=i;this.u={th:{value:.1},cu:{value:.4},wv:{value:.2},tm:{value:i*1.7}};const m=Object.assign(skin(tentMap),behindHero),f=m.onBeforeCompile;m.onBeforeCompile=s=>{f(s);for(const k in this.u)s.uniforms['l_'+k]=this.u[k];
    s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\nuniform float l_th,l_cu,l_wv,l_tm;vec4 bend(vec3 p){float n=max(0.,p.y)/12.,y=0.,z=0.,x=0.,a=0.;for(int i=0;i<12;i++){float s=(float(i)+.5)/12.*max(0.,p.y);a=l_th*smoothstep(0.,.2,s)+l_cu*s*s+l_wv*s*sin(s*5.-l_tm*2.6);y+=cos(a)*n;z+=sin(a)*n;x+=sin(s*4.-l_tm*1.9)*l_wv*.5*n*s*2.;}return vec4(x,y+min(0.,p.y),z,a);}')
     .replace('#include <beginnormal_vertex>','vec3 objectNormal=normal;vec4 bq=bend(position);objectNormal=vec3(normal.x,normal.y*cos(bq.w)-normal.z*sin(bq.w),normal.z*cos(bq.w)+normal.y*sin(bq.w));')
     .replace('#include <begin_vertex>','vec3 transformed=vec3(position.x+bq.x,bq.y-position.z*sin(bq.w),bq.z+position.z*cos(bq.w));');s.fragmentShader=s.fragmentShader.replace('#include <opaque_fragment>','#include <opaque_fragment>\nif(vViewPosition.z<9.5&&mod(floor(gl_FragCoord.x)+floor(gl_FragCoord.y),2.)<smoothstep(9.5,8.,vViewPosition.z)*2.-.5)discard;') // 카메라 바로 앞의 다리는 비쳐 보이게

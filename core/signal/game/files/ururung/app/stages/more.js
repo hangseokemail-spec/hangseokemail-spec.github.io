@@ -54,7 +54,7 @@ const SET={
   tick(m){if(m.on){if(m.st=='aim'&&(m.y>1.15||m.dz>.15)){m.unwarn();m.st='go';m.t=1}if(m.st!='aim')m.ln=m.mate=null;m.b.rotation.x*=.4;m.b.position.y+=Math.sin(G.t*2.2+m.ph)*.12}}})},
 5(){ // 항아리도깨비: 머리에 인 항아리를 던지고, 다시 이고 온다
  reg('gobjar',{m:'gob',hp:42,tint:'#ffffff',cr:[.24,-.2,.5,-.2],init(m){const j=model('jar',.62)();j.position.y=1.24;m.b.add(j);m.jar=j;m.jt=0},think(m,dt,d,a){turn(m,a,7,dt);if(m.st=='go'){m.v.lerp(fwd(d<4?a+Math.PI:a,d<4||d>7?2.8:0),Math.min(1,dt*4));if(m.t<=0&&m.jar.visible)if(d<9&&free()){m.st='aim';m.t=.6}else m.t=.3}
-  else{m.sqv-=dt*10;m.v.set(0,0,0);if(m.t<=0){rest(m,2.4);m.sqv+=9;m.open=.8;m.jar.visible=false;m.jt=1.8;S.whoosh();lob(V(m.pos.x,1.7,m.pos.z),X.me.pos.clone().addScaledVector(X.me.v,.3),{mk:model('jar',.85),T:1.15,r:1.5,on(c){S.jar();X.fx.rocks(c,12,'#8a4a34',6,.22);X.fx.ring(c,2,'#ffd08a',.3)}})}}},
+  else{m.sqv-=dt*10;m.v.set(0,0,0);if(m.t<=0){rest(m,2.4);m.sqv+=9;m.open=.8;m.jar.visible=false;m.jt=1.8;S.whoosh();lob(V(m.pos.x,1.7,m.pos.z),X.me.pos.clone().addScaledVector(X.me.v,.3),{mk:model('jar',.85),T:1.15,r:1.5,on(c){S.jar();X.fx.rocks(c,12,'#8a4a34',6,.22);X.fx.ring(c,2,'#fff1ab',.3)}})}}},
   tick(m,dt){halt(m);if(!m.jar.visible&&m.on&&(m.jt-=dt)<=0){m.jar.visible=true;m.sqv+=5}}});
  // 재주 외발이: 쉬지 않고 세 번 이어 뛴다. 뛸 자리를 하나씩 먼저 보인다
  // 상모: 머리 위에서 긴 띠가 돈다
