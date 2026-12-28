@@ -62,8 +62,8 @@
     const cut = h => { let best = [Infinity]; for (let p = 1; p < n - 1; p++) { const l = size(h, 0, p); if (l >= best[0]) break; for (let q = p + 1; q < n; q++) { const m = Math.max(l, size(h, p, q), size(h, q, n)); if (m < best[0]) best = [m, p, q]; } } return best; };
     const h = [...full]; let c = n > 2 ? cut(h) : [0, 1, 2], k = 0;
     for (; k < n && c[0] > room; k++) { h[less[k]] = low[less[k]]; c = cut(h); }
-    // 덜 중요한 것 가운데 자리가 남는 것은 다시 편다
-    for (let j = k - 1; j >= 0; j--) { const i = less[j], was = h[i]; h[i] = full[i]; const t = cut(h); if (t[0] > room) h[i] = was; else c = t; }
+    // 자리가 남으면 갈래마다 위에서부터 다시 편다(아래 것만 펴져 들쭉날쭉해 보이지 않게)
+    for (let j = k - 1; j >= 0; j--) { const i = less[j], was = h[i]; if (i && li[i - 1].dataset.t === li[i].dataset.t && h[i - 1] !== full[i - 1]) continue; h[i] = full[i]; const t = cut(h); if (t[0] > room) h[i] = was; else c = t; }
     // 모두 접고도 넘칠 때만 뒤의 소식을 뺀다
     for (let j = 0; j < n && c[0] > room; j++) { h[less[j]] = 0; c = cut(h); }
     li.forEach((x, i) => { x.hidden = !h[i]; fold(x, h[i] !== full[i]); const s = i < c[1] ? 0 : i < c[2] ? 1 : 2; x.classList.toggle('top', i === 0 || i === c[1] || i === c[2] || li[i - 1].dataset.t !== x.dataset.t); x.classList.toggle('xcont', i > 0 && li[i - 1].dataset.t === x.dataset.t); ol[s].append(x); });
