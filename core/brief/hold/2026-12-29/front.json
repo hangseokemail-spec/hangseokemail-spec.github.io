@@ -8,6 +8,21 @@
    "text": "S&P500은 1/29에 12/28보다 높게 마감할 것으로 보지만 확신은 평소보다 낮다. 반도체가 지수보다 더 크게 오르면 전망을 높인다.",
    "date": "1/29",
    "pid": "P-brief-2026-12-29-1"
+  },
+  "chart": {
+   "cap": "200일선 근처의 S&P500이 한 달 뒤 오른 비율",
+   "unit": "%",
+   "rows": [
+    {
+     "label": "반도체가 크게 낮을 때",
+     "tok": "⟦card:cl:2026-12-29:lead#1⟧",
+     "on": 1
+    },
+    {
+     "label": "반도체도 200일선 위",
+     "tok": "⟦card:cl:2026-12-29:lead#2⟧"
+    }
+   ]
   }
  },
  "contra": {
@@ -71,7 +86,7 @@
       "금지 기준",
       "⟦card:cl:2026-12-29:chips#1⟧",
       "⟦card:cl:2026-12-29:chips#5⟧",
-      "금지"
+      "**금지**"
      ],
      [
       "엔비디아 H200 SXM",
@@ -89,7 +104,7 @@
       "AMD MI350X",
       "⟦card:cl:2026-12-29:chips#10⟧",
       "⟦card:cl:2026-12-29:chips#11⟧",
-      "금지"
+      "**금지**"
      ]
     ],
     "note": "둘 중 하나만 기준에 이르러도 금지된다. 칩의 총연산성능은 제조사 사양으로 계산한 추정치다."
@@ -144,7 +159,11 @@
      "url": "https://www.edaily.co.kr/News/Read?mediaCodeNo=257&newsId=04273846645683112",
      "at": "12/28 19:03"
     }
-   ]
+   ],
+   "key": {
+    "tok": "12/31",
+    "label": "중국 공장 장비 허가 만료"
+   }
   },
   {
    "title": "양도세 매물에 칩 통제까지 겹친 코스피, 연초 반등은 확실하지 않다",
@@ -230,7 +249,15 @@
      "url": "https://finance.yahoo.com/quote/%5EKS11/history/",
      "at": "12/28 종가"
     }
-   ]
+   ],
+   "key": {
+    "tok": "⟦card:cl:2026-12-29:kospi#25⟧",
+    "label": "최근 10년 중 코스피 상승",
+    "dots": [
+     8,
+     10
+    ]
+   }
   },
   {
    "title": "유조선이 또 공격받았지만 국제유가는 크게 오르지 않았다",
@@ -306,7 +333,18 @@
      "url": "https://www.arabnews.com/middle-east/iran-says-no-talks-with-us-unless-sanctions-lifted-naval-blockade-ended-3017976",
      "at": "12/28"
     }
-   ]
+   ],
+   "key": {
+    "tok": "⟦brent|last|num2⟧달러",
+    "label": "브렌트유(올해 최고 ⟦card:cl:2026-12-29:oil#5⟧)",
+    "bars": [
+     "⟦card:cl:2026-12-29:oil#4⟧",
+     "⟦card:cl:2026-12-29:oil#5⟧",
+     "⟦card:cl:2026-12-29:oil#6⟧",
+     "⟦card:cl:2026-12-29:oil#7⟧",
+     "⟦brent|last|num2⟧"
+    ]
+   }
   },
   {
    "title": "31일 새벽 연준 의사록 공개, 내년 금리를 더 올릴지 단서가 나온다",
@@ -376,7 +414,15 @@
      "url": "https://www.bls.gov/news.release/archives/empsit_12042026.htm",
      "at": "12/4 22:30"
     }
-   ]
+   ],
+   "key": {
+    "tok": "⟦card:cl:2026-12-29:fed#4⟧",
+    "label": "내년 말 금리 전망(9월 ⟦card:cl:2026-12-29:fed#3⟧)",
+    "bars": [
+     "⟦card:cl:2026-12-29:fed#3⟧",
+     "⟦card:cl:2026-12-29:fed#4⟧"
+    ]
+   }
   }
  ],
  "preds": [
