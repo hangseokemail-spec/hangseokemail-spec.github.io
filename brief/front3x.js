@@ -31,7 +31,7 @@
   function page(e, d, test) {
     const X = e.x, L = X.lead, S = X.signals || [], n = (X.read || {}).posts || 0, a = (X.read || {}).accounts || 0;
     const top = `<p class="s3-back"><a href="#front/${d}">‹ 첫 장</a><span>${test}X에서 먼저 보인 것</span></p>`;
-    const read = `X 글 ${n}개, 계정 ${a}개를 읽고 ${L ? `${S.length + 1}개를 골랐다` : '고르지 않았다'}`;
+    const read = `X 글 ${n}개, 계정 ${a}개를 ${L ? `읽고 ${S.length + 1}개를 골랐다` : '읽었지만 실을 것이 없었다'}`;
     if (!L) return `<article class="s3 s3-art s3-x">${top}<header class="ah"><h2>${read}</h2><h1 data-textfit="off">오늘은 X에서 새로 보인 변화가 없다</h1><p>누구나 검색해 볼 수 있는 이야기와 근거를 찾지 못한 글은 싣지 않는다.</p></header><div class="xb${X.split || waiting(X.record) ? '' : ' one'}">${X.split ? split(X.split) : ''}${record(X.record, !X.split)}${X.split ? '' : waiting(X.record)}</div></article>`;
     return `<article class="s3 s3-art s3-x">${top}
       <header class="ah"><h2>${read}</h2><h1 data-textfit="off">${esc(L.title)}</h1></header>
