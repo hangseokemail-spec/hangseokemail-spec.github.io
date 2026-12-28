@@ -6,9 +6,6 @@
  "state": "pending",
  "why": "",
  "lines": [
-  "01:54 CPU 98.5% · 남은 메모리 11.4GB · 그래픽 0% · chrome 121% · 그 밖 30% · node 2%",
-  "pb chromium 1/4: 끝 코드 0 · 288초",
-  "pb chromium 2/4: 끝 코드 0 · 271초",
   "pb chromium 3/4: 끝 코드 0 · 281초",
   "01:56 CPU 98.4% · 남은 메모리 11.2GB · 그래픽 0% · webkit 44% · chrome 39% · 그 밖 21% · node 4% · playwright 3%",
   "pb chromium 4/4: 끝 코드 0 · 185초",
@@ -65,6 +62,9 @@
   "brief webkit 3/6: 끝 코드 0 · 416초",
   "03:14 CPU 100.0% · 남은 메모리 8.3GB · 그래픽 3% · chrome 3225% · webkit 63% · 그 밖 16% · playwright 2% · git 2%",
   "03:16 CPU 100.0% · 남은 메모리 10.4GB · 그래픽 0% · chrome 606% · webkit 56% · 그 밖 17% · python 8% · playwright 3%",
-  "03:18 CPU 100.0% · 남은 메모리 7.1GB · 그래픽 9% · chrome 63% · 그 밖 35% · node 1% · claude 0% · webkit 0%"
+  "03:18 CPU 100.0% · 남은 메모리 7.1GB · 그래픽 9% · chrome 63% · 그 밖 35% · node 1% · claude 0% · webkit 0%",
+  "03:21 CPU 64.1% · 남은 메모리 8.8GB · 그래픽 4% · chrome 32% · 그 밖 13% · webkit 3% · node 0% · git 0%",
+  "03:23 CPU 74.5% · 남은 메모리 9.4GB · 그래픽 4% · chrome 32% · 그 밖 23% · webkit 0% · playwright 0% · git 0%",
+  "03:25 CPU 37.5% · 남은 메모리 10.2GB · 그래픽 7% · chrome 2881% · 그 밖 14% · node 2% · webkit 0%"
  ]
 }
