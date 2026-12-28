@@ -1,6 +1,6 @@
 {
  "device": "home-desktop-knu9eat",
- "at": "2026-12-29T07:17:36+09:00",
+ "at": "2026-12-29T07:24:27+09:00",
  "kind": "집 PC",
  "rank": 1,
  "public_only": false,
@@ -14,9 +14,9 @@
  "cpu": 12,
  "ram_gb": 31.6,
  "runner": true,
- "hub": "b4ff46d40",
- "hub_at": "2026-12-29T07:16:16+09:00",
- "pool_ok": false,
- "pool_at": "2026-12-29T06:50:37+09:00",
- "pool_why": "HTTPError: HTTP Error 401: Unauthorized"
+ "hub": "d15f976d6",
+ "hub_at": "2026-12-29T07:21:18+09:00",
+ "pool_ok": true,
+ "pool_at": "2026-12-29T07:10:24+09:00",
+ "pool_why": ""
 }
