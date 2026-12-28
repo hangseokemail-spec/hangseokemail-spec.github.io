@@ -186,6 +186,9 @@ def gemini(run, req, timeout):
     exe = cli.agy_exe()
     if not exe:
         return {'error': 'agy.exe 없음'}
+    no = cli.neon_blocked(cli.neon_windows())
+    if no:      # 한도가 바닥이면 기다리지 않고 바로 다음 길로
+        return {'error': no}
     prompt, want, model = run.full_prompt(req), req.get('want', 'json'), run.gemini_model(req)
     end, first = time.time() + timeout, ''
     work = tempfile.mkdtemp(prefix='seoks-agy-')
@@ -212,6 +215,9 @@ def gemini(run, req, timeout):
                     return dict(base, text=txt.strip())
                 d = run.jfrom(txt)
                 return dict(base, data=d) if d is not None else {'error': 'agy: JSON 없음'}
+            quota = cli.why(o[-4000:] + e)
+            if quota:
+                return {'error': quota}
             err = f'agy rc={rc}: ' + (tail(str(j.get('error') or '')) or tail(e) or '빈 답').replace('\n', ' ')
             if first or not any(w in (o + e) for w in run.DENIED):
                 return {'error': (first + ' / ' if first else '') + err}

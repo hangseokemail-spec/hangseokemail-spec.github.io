@@ -25,6 +25,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 HUB = os.path.abspath(os.path.join(HERE, '..', '..'))
 SEAT = {'오퍼스': 'ca', '클로드': 'ca', '아스트라': 'astra', '네온': 'gem', '뮤즈': 'muse', '피클': 'pickle', '그록': 'grok'}
 USAGE = {'claude-a': 'ca', 'claude-b': 'cb', 'astra': 'astra', 'neon': 'gem', 'grok': 'grok', 'muse': 'muse', 'pickle': 'pickle', 'api': 'api'}
+NAMES = {'ca': '클로드 A가', 'astra': '아스트라가', 'gem': '네온이', 'grok': '그록이', 'muse': '뮤즈가', 'pickle': '피클이'}
 OLD_MIN = 210     # 서버가 3시간마다 잰다. 그보다 오래된 값은 '마지막 값'
 RELAY_H = 12      # 이만큼 소식 없는 흐름은 '지금 하는 일'로 보이지 않는다
 SEAT_MIN = 60     # 검수 자리의 시한은 20~40분(core/design/desk/README.md)
@@ -72,7 +73,7 @@ def usage(files, now):
             end = ts(w.get('reset'))
             if end and end <= now:
                 continue   # 이미 다시 찼을 한도의 옛 값은 틀린 값이다
-            k = {'5시간': 'h5', '주간': 'wk', '이달 예산': 'mo', '이달 한도': 'mo'}.get(w['name'])
+            k = {'5시간': 'h5', '하루': 'day', '주간': 'wk', '이달 예산': 'mo', '이달 한도': 'mo'}.get(w['name'])
             if k:
                 o[k] = {'left': w['left_pct'], 'reset': w.get('reset')}
         if i == 'api':
@@ -80,7 +81,7 @@ def usage(files, now):
             if r.get('usable') is False and 'mo' in o:
                 o['usable'] = False   # 예산이 남은 것과 쓸 수 있는 키가 있는 것은 다른 사실이라 따로 싣는다
                 o['note'] = '남은 것은 우리가 정한 이달 예산입니다. 지금 쓸 수 있는 키는 없습니다'
-        if any(k in o for k in ('h5', 'wk', 'mo')):
+        if any(k in o for k in ('h5', 'day', 'wk', 'mo')):
             out.append(o)
     return out
 
@@ -171,6 +172,18 @@ def take(i, title, since, look):
                       '이미 보냈거나 올렸는지 알 수 없으면 다시 보내지 말고 석스님께 여쭙기'])
 
 
+def dry(us, now):
+    """한도가 바닥나 지금 답하지 못하는 AI. 쉬기로 정한 클로드 B와 서버 API는 뺀다."""
+    out = []
+    for u in us:
+        k = next((k for k in ('h5', 'day', 'wk') if k in u and u[k]['left'] < 1), None)
+        if k and u['who'] not in ('cb', 'api') and not u.get('old'):
+            end = ts(u[k].get('reset'))
+            out.append({'kind': 'limit', 'title': f"{NAMES.get(u['who'], u['who'])} 한도를 다 써서 {f'{end:%m/%d %H:%M}까지 ' if end else ''}답하지 못함", 'since': u['at'],
+                        'who': '', 'project': '한도', 'why': '급한 물음은 그 AI의 채팅창에 직접 쓰거나 다른 AI에게. 네온은 python3 core/agents/cli_now.py left'})
+    return out
+
+
 def alarm(b, asks, jl, rs, now):
     """먼저 볼 것: 석스님 답을 기다리는 것(ask, wait) → 답이 전달되지 않은 것(undelivered) → 정기 업무 누락(miss) → 막힌 것(stuck).
     서버 기록이 90분 넘게 오래되면 jobs_ok가 false. 그때 누락이 비어 있어도 '없음'이 아니라 '모름'이다."""
@@ -217,7 +230,7 @@ def get(L, api):
                  ('map', lambda: mod('map_state').build(load(core('ops', 'fresh_map.json')), running(os.path.join(L, 'workroom', 'now'), now), now)),
                  ('relay', lambda: relay([d for d in (load(p) for p in glob.glob(core('design', 'desk', 'box', '*.json'))) if isinstance(d, dict)], now)),
                  ('next', lambda: upcoming(b, now)),
-                 ('alarm', lambda: alarm(b, api.asks_list(L), (load(core('runner', 'jobs.json')) or {}).get('jobs') or [], load(core('ops', 'runner_status.json')) or {}, now))):
+                 ('alarm', lambda: alarm({**b, 'stuck': dry(out.get('usage') or [], now) + (b.get('stuck') or [])}, api.asks_list(L), (load(core('runner', 'jobs.json')) or {}).get('jobs') or [], load(core('ops', 'runner_status.json')) or {}, now))):
         try:
             out[k] = f()
         except Exception as e:  # noqa: BLE001
@@ -239,6 +252,10 @@ def selftest():
     assert u[0]['wk']['left'] == 68.9 and 'h5' not in u[0] and 'old' not in u[0], u   # 새 값, 이미 풀린 5시간 0%는 뺌
     assert u[1]['mo']['left'] == 41.2 and u[1]['usable'] is False and u[1]['note'], u
     assert usage(U[:1], now + dt.timedelta(hours=3))[0]['old']
+
+    zero = [{'who': 'gem', 'at': 'x', 'h5': {'left': 0.0, 'reset': '2026-12-29T03:00:00+09:00'}, 'wk': {'left': 69, 'reset': None}}, {'who': 'astra', 'at': 'x', 'wk': {'left': 93, 'reset': None}},
+            {'who': 'cb', 'at': 'x', 'wk': {'left': 0, 'reset': None}}, {'who': 'muse', 'at': 'x', 'old': True, 'wk': {'left': 0, 'reset': None}}]
+    assert [x['title'] for x in dry(zero, now)] == ['네온이 한도를 다 써서 12/29 03:00까지 답하지 못함'], dry(zero, now)
 
     d = {'id': 'a', 'app': '새 신문', 'maker': '오퍼스', 'opened': '2026-12-29T00:00:00+09:00', 'round': 1, 'seats': []}
     assert relay_one(d) is None                                              # 아직 아무에게도 안 맡김
