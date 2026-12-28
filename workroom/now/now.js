@@ -24,12 +24,12 @@
   const meta = (s, ...rest) => { const p = el('p', 'meta'); [s && el('span', 's', s), ...rest.map(t => t && el('span', '', t))].filter(Boolean).forEach((x, i) => p.append(i ? ' · ' : '', x)); return p; };
 
   /* 목록 하나: 처음엔 n줄, 나머지는 눌러서 */
-  function list(id, rows, n, make, empty, foot) {
+  function list(id, rows, n, make, empty, foot, hid) {
     const box = $(id), all = open.has(id), few = rows.length <= n + 1, out = (all || few ? rows : rows.slice(0, n)).map(make);
     if (!rows.length) out.push(el('p', 'none', empty));
     if (!few) {   // 하나만 숨기느라 단추를 두지는 않는다
 
-      const b = el('button', 'more', all ? '접기 ▴' : `${rows.length - n}개 더 보기 ▾`);
+      const b = el('button', 'more', all ? '접기 ▴' : `${rows.length - n}개 더 보기${hid ? hid(rows.slice(n)) : ''} ▾`);
       b.type = 'button'; b.dataset.f = 'more'; b.setAttribute('aria-expanded', all);
       b.onclick = () => { all ? open.delete(id) : open.add(id); draw(); };
       out.push(b);
@@ -45,7 +45,7 @@
   }
 
   function needRow(n) {
-    const r = el('div', 'row', el('p', '', el('b', '', n.title)), n.why && el('p', '', n.why), el('div', 'from', meta(n.kind === 'ask' ? '' : '직접 하실 일', n.who, n.project, ago(n.since)), n.link && Object.assign(el('a', 'open', '물은 곳 열기'), { href: n.link })));
+    const r = el('div', 'row', el('p', '', el('b', '', n.title)), n.why && el('p', '', n.why), el('div', 'from', meta(n.kind === 'ask' ? '' : '직접 하실 일, 마치면 채팅에 알려 주세요', n.who, n.project, ago(n.since)), n.link && Object.assign(el('a', 'open', '물은 곳 열기'), { href: n.link })));
     if (n.kind !== 'ask') return r;
     /* 보기는 고른 뒤에도 제자리에 두고, 보내기 단추는 처음부터 아래 한자리에 둔다. 두 번 눌러 그대로 보내지는 일을 막으려고 고른 뒤 0.6초는 잠근다 */
     const mine = asking && asking.id === n.id ? asking : null, o = el('div', 'opts');
@@ -74,7 +74,7 @@
       setTimeout(() => { sent = ''; draw(); }, 8000);
       await pull();
     } catch (e) {
-      asking = null; note = { id: n.id, t: e.message || '답을 보내지 못했습니다. 다시 골라 주세요.' }; draw();
+      asking = null; note = { id: n.id, t: !(e instanceof TypeError) && e.message || '답을 보내지 못했습니다. 다시 골라 주세요.' }; draw();
     }
   }
 
@@ -89,17 +89,19 @@
     const q = D.need.filter(n => n.kind === 'ask').length, self = D.need.length - q, next = D.next.filter(n => Date.parse(n.at) > now()), B = !!$('line');
     const say = [q && `답하실 질문 ${q}건`, self && `직접 하실 일 ${self}건`, D.stuck.length && `막힌 일 ${D.stuck.length}건`].filter(Boolean).join(', ') || '지금 하실 일도 막힌 일도 없습니다';
     const tail = next.length ? `다음 마감은 ${due(next[0])}입니다.` : '';
-    const line = `${say}. ${tail}`;
+    const line = `${say}. ${tail}`.replace(/ (?=일 |일은|\d+건|하실|질문|마감은|내일입)/g, '\u00a0');   // 뜻 한 덩이가 두 줄로 갈라지지 않게
     if (line !== last) $('say').textContent = last = line;
     list('need', D.need, 3, needRow, '작업실로 온 질문이 없습니다.');
     $('sent').textContent = sent;
     list('stuck', D.stuck, 4, s => el('div', 'row', el('p', '', el('b', '', s.title)), meta('', s.why, s.who, s.project, s.since && ago(s.since))), '막혔다고 알린 일이 없습니다.');
+    if (B) document.querySelector('.grid').classList.toggle('calm', !q);   // 고를 것이 없으면 위 세 칸을 나란히 줄이고 아래 목록을 늘린다
     list('next', B ? next.slice(0, 1) : next, 3, n => el('div', 'row', B ? el('p', 'date', due(n)) : null, el('p', '', !B && el('span', 'when', due(n) + ' '), n.title),
-      n.of ? meta('', n.off ? '자동 작업은 그때 켤 예정' : '자동 작업은 이미 켜 둠') : null), '정해 둔 마감이 없습니다.');
+      n.of ? meta('', n.off ? 'AI가 맡은 일, 자동 작업은 그때 켤 예정' : 'AI가 맡은 일, 자동 작업은 이미 켜 둠') : null), '정해 둔 마감이 없습니다.');
     const work = [...D.doing, ...D.given.map(g => ({ ...g, given: 1 }))];
-    list('doing', work, B ? 3 : 4, d => { const [c, t] = d.given ? ['unknown', '맡김, 시작은 확인 안 됨'] : doState(d);
-      return el('div', 'row ' + c, el('p', '', d.task), meta(t, d.who, d.project, `${d.proof} ${ago(d.seen)}`)); }, '최근 두 시간 안에 보고나 커밋을 남긴 일이 없습니다.', D.lost && `두 시간 넘게 소식이 없어 뺀 일 ${D.lost}건`);
-    list('done', D.done, B ? 3 : 4, d => el('div', 'row', el('p', '', d.task), meta('', d.result, d.who, d.project, ago(d.seen))), '최근 여섯 시간 안에 끝났다고 알린 일이 없습니다.');
+    list('doing', work, B && q ? 3 : 5, d => { const [c, t] = d.given ? ['unknown', '맡김, 시작은 확인 안 됨'] : doState(d);
+      return el('div', 'row ' + c, el('p', '', d.task), meta(t, d.who, d.project, `${d.proof} ${ago(d.seen)}`)); }, '최근 두 시간 안에 보고나 커밋을 남긴 일이 없습니다.', D.lost && `두 시간 넘게 소식이 없어 뺀 일 ${D.lost}건`,
+      rest => { const u = rest.filter(d => d.given || doState(d)[0] === 'unknown').length; return u ? ` (확인 안 된 일 ${u}건)` : ''; });
+    list('done', D.done, B && q ? 3 : 5, d => el('div', 'row', el('p', '', d.task), meta('', d.result, d.who, d.project, ago(d.seen))), '최근 여섯 시간 안에 끝났다고 알린 일이 없습니다.');
     /* 앱은 상태와 켤 때가 같은 것끼리 한 줄로. 켜진 것이 먼저, 그다음 켤 날 차례 */
     const G = new Map(), nm = as => as.map(a => a.name).join(', ');
     for (const a of D.apps) { const k = a.state === 'on' ? APP.on : dot(APP[a.state], back(a)); G.has(k) ? G.get(k).push(a) : G.set(k, [a]); }
@@ -111,12 +113,12 @@
       for (const n of next.slice(1)) { const d = kst(n.at).day; if (!stops.has(d)) stops.set(d, []); stops.get(d).push(n); }
       for (const ns of stops.values()) {
         const li = el('li', '', el('p', 'date', due({ ...ns[0], day: true })));
-        for (const n of ns) { const [head, names] = n.title.split(/:\s(.+)/); li.append(el('p', '', !n.day && el('b', '', kst(n.at).hm + ' '), head)); if (names) li.append(el('p', 'names', names)); }
+        for (const n of ns) { const [head, names] = n.title.split(/:\s(.+)/); li.append(el('p', '', !n.day && el('b', '', kst(n.at).hm + ' '), head)); if (names || n.of) li.append(el('p', 'names', names || `자동 작업은 ${n.off ? '그때 켤 예정' : '이미 켜 둠'}`)); }
         st.push(li);
       }
       const k = st.map(x => x.outerHTML).join('');
       if (shown.line !== k) { shown.line = k; $('line').replaceChildren(...st); }
-      $('undated').replaceChildren(...sets.filter(([, as]) => as[0].state === 'on' || !as[0].back).map(([, as]) => el('span', '', el('b', '', as[0].state === 'on' ? '켜 둔 금융 앱' : back(as[0])), ' ' + nm(as))));
+      $('undated').replaceChildren(...sets.filter(([, as]) => as[0].state === 'on' || !as[0].back).map(([, as]) => el('span', '', el('b', '', as[0].state === 'on' ? dot('켜 둔 금융 앱', as[0].ran && `마지막 실행 ${clock(as[0].ran)}`) : `멈춤, ${back(as[0])}`), el('span', '', nm(as)))));
     }
     const w = D.watch.map(x => { const m = x.at ? age(x.at) : 0, late = x.state !== 'off' && x.at && m > x.limit;
       return el('span', late ? 'late' : '', `${x.name} ${x.state === 'off' ? '꺼 둠' : x.at ? clock(x.at) : '모름'}${late ? ' 늦음' : ''}`); });
