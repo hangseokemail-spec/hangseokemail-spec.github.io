@@ -6,5 +6,11 @@
  "changed": [
   "radar-rebuild"
  ],
- "at": "2026-12-28T19:59:54+09:00"
+ "at": "2026-12-28T19:59:54+09:00",
+ "done": "2026-12-28T20:00:51+09:00",
+ "status": "ok",
+ "pushed": true,
+ "where": "home-desktop-knu9eat",
+ "start": "2026-12-28T20:00:39+09:00",
+ "sec": 12
 }
