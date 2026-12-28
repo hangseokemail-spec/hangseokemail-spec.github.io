@@ -37,6 +37,6 @@
       <div class="xb${X.split ? '' : ' one'}">${X.split ? split(X.split) : ''}${record(X.record)}</div></article>`;
   }
   // 첫 장 맨 아래에서 이 지면으로 가는 한 줄
-  const door = (e, d) => !e.x ? '' : `<a class="xd" data-textfit="off" href="#front/${d}/x"><b>X에서 먼저 보인 것</b><span>${esc(e.x.lead ? e.x.lead.title : '오늘은 새로 보인 변화가 없다')}</span>${e.x.lead ? `<i>${esc(e.x.lead.level)}</i>` : ''}<u>›</u></a>`;
+  const door = (e, d) => !e.x ? '' : `<nav class="xd" data-textfit="off" aria-label="X에서 먼저 보인 것"><a href="#front/${d}/x"><b>X에서 먼저 보인 것</b><span>${esc(e.x.lead ? e.x.lead.title : '오늘은 새로 보인 변화가 없다')}</span>${e.x.lead ? `<i>${esc(e.x.lead.level)}</i>` : ''}<u>›</u></a></nav>`;
   window.BRIEF_SHEET3X = {page, door};
 })();
