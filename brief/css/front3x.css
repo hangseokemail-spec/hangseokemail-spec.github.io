@@ -1,31 +1,21 @@
-/* 「X에서 먼저 보인 것」 지면(front3x.js). 크기와 색은 front3.css의 값만 쓴다 */
-.s3-x .ah{padding-bottom:12px}.s3-x .ah h1{margin-bottom:0}
-.s3-x a{text-decoration:underline;text-underline-offset:4px;text-decoration-color:var(--sand)}.s3-x .s3-back a{text-decoration:none}
+/* 「소식 정리」 지면(front3x.js). 크기와 색은 front3.css의 값만 쓴다 */
+.s3-x .ah{padding-bottom:10px}.s3-x .ah h1{margin-bottom:0;font-size:36px}
+.s3-x :is(.xt,.xg) a{text-decoration:underline;text-underline-offset:4px;text-decoration-color:var(--sand)}
+.s3-x :is(ol,dl){list-style:none;margin:0;padding:0}.s3-x dd{margin:0}
+.s3-x h3{font:900 18px/1.4 var(--serif);letter-spacing:-.02em;text-wrap:balance}.s3-x p.sum{font-size:14px;line-height:1.55;margin-top:2px}
 /* 얼마나 확인됐나: 사실은 초록, 주장은 모래색, 소문은 점선 */
-.s3-x .xl{font-size:14px;line-height:26px;font-weight:700;padding:0 12px;text-align:center;background:var(--sand);color:var(--ink)}
+.s3-x .xl{display:inline-block;font-size:12px;line-height:20px;font-weight:700;padding:0 8px;background:var(--sand);color:var(--ink)}
 .s3-x .xl[data-level=사실]{background:var(--green);color:#fff}.s3-x .xl[data-level=소문]{background:none;outline:2px dashed var(--sand);outline-offset:-2px}
-.s3-x .nb,.s3-x :is(.xw,.xc) a{white-space:nowrap}.s3-x .whole .t{background:var(--track)}
-.s3-x :is(.xw,.xc){font-size:14px;line-height:1.5;color:var(--mute);text-align:left!important}.s3-x .xw b{color:var(--ink)}.s3-x .xw>span:not(:empty)::after{content:","}
-.s3-x .xt{display:grid;grid-template-columns:1fr 1fr;gap:14px 48px;padding:10px 0;border-bottom:3px solid var(--green)}.s3-x .xt>div{display:flex;flex-direction:column;gap:12px}.s3-x .big{font-size:18px;line-height:1.62}
-.s3-x .xp{display:flex;flex-wrap:wrap;gap:4px 14px;align-items:center}.s3-x .xh{display:flex;flex-wrap:wrap;gap:0 12px;align-items:baseline}.s3-x .xz{margin-top:auto;display:grid;gap:3px;padding-top:2px}
-.s3-x .xg{list-style:none;display:grid;grid-template-columns:repeat(3,1fr)}.s3-x .xg.n4{grid-template-columns:repeat(4,1fr)}.s3-x .xg.n2{grid-template-columns:1fr 1fr}.s3-x .xg.n1{grid-template-columns:1fr}
-.s3-x .xg li{display:flex;flex-direction:column;align-items:flex-start;gap:5px;padding:8px 20px;border-left:1px solid var(--rule)}.s3-x .xg li:first-child{border-left:0;padding-left:0}.s3-x .xg li:last-child{padding-right:0}
-.s3-x .xg h3{font:900 22px/1.36 var(--serif);letter-spacing:-.02em;text-wrap:balance}.s3-x .xg li>p:not(.xw,.xc,.xl,.xo){font-size:16px;line-height:1.5}.s3-x .xt .xp{margin-top:auto}
-.s3-x .xj{border-top:2px solid var(--ink);padding-top:10px;display:grid;gap:8px}.s3-x .xj h2,.s3-x .xo b{font-size:14px;color:var(--green);font-weight:700}
-.s3-x .xj ol{list-style:none;display:grid;gap:8px;font-size:16px;line-height:1.5}.s3-x .xj li{position:relative;padding-left:24px}.s3-x .xj li::before{content:"";position:absolute;left:2px;top:7px;width:10px;height:10px;border-radius:50%;background:var(--sand)}.s3-x .xj li::after{content:"";position:absolute;left:6px;top:19px;bottom:-14px;width:2px;background:var(--sand)}
-.s3-x .xj li a{font-size:14px;color:var(--mute)}.s3-x .xj .so{position:relative;padding-left:24px;font-size:18px;font-weight:700;line-height:1.5}.s3-x .xj ol+.so::before{content:"";position:absolute;left:0;top:7px;width:14px;height:14px;border-radius:50%;background:var(--green)}.s3-x .xj .so:first-of-type:not(ol+.so){padding-left:0}
-.s3-x .xo{font-size:14px;line-height:1.5}.s3-x .xg .so{font-size:16px;line-height:1.5;font-weight:700}
-.s3-x .xb{display:grid;grid-template-columns:1fr 1fr;border-top:1px solid var(--rule)}.s3-x .xb.one{grid-template-columns:1fr}.s3-x .xb>section{padding:8px 24px 0 0;display:flex;flex-direction:column;gap:8px}.s3-x .xb>section+section{border-left:1px solid var(--rule);padding:10px 0 0 24px}
-.s3-x .xb .q{font-size:18px}.s3-x .vs{display:grid;grid-template-columns:1fr 1fr;gap:0 24px}.s3-x .vs>div{border-top:3px solid var(--sand);padding-top:6px}.s3-x .vs h3{font-size:16px}.s3-x .vs p:not(.xw){font-size:16px;line-height:1.55}
-.s3-x .see{font-size:14px;line-height:1.5;color:var(--mute);margin-top:auto}.s3-x .see b{color:var(--green)}
-.s3-x .xr ol{list-style:none;display:grid;gap:6px}.s3-x .xr li{display:grid;grid-template-columns:48px 1fr;gap:10px;font-size:14px;line-height:1.5}.s3-x .xr li b{align-self:start;text-align:center;line-height:24px;background:var(--green);color:#fff}.s3-x .xr li .no{background:none;color:var(--ink);box-shadow:inset 0 0 0 2px var(--sand)}.s3-x .xr li span{color:var(--mute)}
+.s3-x .xw{display:flex;flex-wrap:wrap;gap:2px 10px;align-items:center;font-size:14px;line-height:1.5;color:var(--mute);margin-top:4px}.s3-x .xw>*{white-space:nowrap}.s3-x .xw>b:not(.xl){color:var(--ink)}
+.s3-x .xt{padding:10px 0 12px;border-bottom:3px solid var(--green)}.s3-x .xt>ol{display:grid;grid-template-columns:1fr 1fr;margin-top:4px}.s3-x .xt>.n1{grid-template-columns:1fr}
+.s3-x .xt li{display:flex;flex-direction:column;gap:6px}.s3-x .xt li+li{border-left:1px solid var(--rule);padding-left:24px}.s3-x .xt .n2 li:first-child{padding-right:24px}
+.s3-x .xt h3{font-size:22px;line-height:1.36}.s3-x .xt li>p:not(.xw){font-size:16px;line-height:1.55}.s3-x .xt .xw{margin-top:auto}
+.s3-x dl{display:grid;grid-template-columns:1fr 1fr;gap:0 20px}.s3-x dl>div{border-top:3px solid var(--sand);padding-top:5px}.s3-x dl>div:first-child{border-color:var(--green)}.s3-x dt{font-size:14px;font-weight:700;line-height:1.45}.s3-x dd{font-size:14px;line-height:1.55}
+.s3-x .xg{display:grid;grid-template-columns:repeat(3,1fr)}.s3-x .xg>div{padding:10px 24px 0;border-left:1px solid var(--rule);display:flex;flex-direction:column;gap:12px}.s3-x .xg>div:first-child{border-left:0;padding-left:0}.s3-x .xg>div:last-child{padding-right:0}
+.s3-x .xg ol{display:grid;gap:9px;margin-top:4px}.s3-x .xg section+section{border-top:1px solid var(--rule);padding-top:10px}.s3-x .min .sum{display:none}
 /* 첫 장에서 가는 줄 */
 .s3 .xd{border-top:1px solid var(--rule)}.s3 .xd a{display:flex;gap:14px;align-items:center;min-height:44px;font-size:16px}.s3 .xd b{color:var(--green);font-size:14px}.s3 .xd span{font-weight:700;text-align:left}.s3 .xd i{font-size:14px;color:var(--mute)}.s3 .xd u{margin-left:auto;font-size:22px;line-height:1;color:var(--green);text-decoration:none}
-@media (min-width:900px){.s3-x>.ah+.xb .xr :is(li,p){font-size:16px}.s3-x>.ah+.xb .xr ol{gap:14px}
-  /* 쉬는 날: 기다리는 말 열넷을 두 단으로 지면 끝까지 */
-  .s3-x>.ah+.xb.one .xr{padding-right:0}.s3-x>.ah+.xb.one .xr ol{flex:1;grid-auto-flow:column;grid-template:repeat(7,1fr)/1fr 1fr;gap:0 48px}.s3-x>.ah+.xb.one .xr li{font-size:18px;line-height:1.55;align-content:start;border-bottom:1px solid var(--rule);padding:20px 0 8px;grid-template-columns:56px 1fr;gap:14px}.s3-x>.ah+.xb.one .xr li b{font-size:16px;margin-top:2px}}
-@media (min-width:1280px){.s3-x .xb{flex:1}.s3 .arts:has(~.xd) .pic{height:60px;margin-top:2px}.s3 .arts:has(~.xd) a{gap:6px}.s3 .xd a{min-height:38px}}
-@media (min-width:900px) and (max-width:1279px){.s3-x .xo{text-align:left!important}.s3-x .big{font-size:16px}.s3-x .xt{column-gap:32px}.s3-x .xg.n4{grid-template-columns:1fr 1fr}.s3-x .xg.n4 li:nth-child(3){border-left:0;padding-left:0}.s3-x .xg.n4 li:nth-child(n+3){border-top:1px solid var(--rule)}.s3-x .xg.n4 li:nth-child(2){padding-right:0}}
-@media (max-width:899px){.s3-x>.ah+.xb.one .xr li{border-bottom:1px solid var(--rule);padding-bottom:8px}.s3-x :is(.xt,.xg,.xg.n2,.xg.n4,.xb){grid-template-columns:1fr}.s3-x .big{font-size:16px}
-  .s3-x .xg li,.s3-x .xg li:first-child,.s3-x .xb>section,.s3-x .xb>section+section{border-left:0;border-top:1px solid var(--rule);padding:14px 0}.s3-x .xg li:first-child,.s3-x .xb>section:first-child{border-top:0}
+@media (min-width:1280px){.s3-x .xg{flex:1}.s3-x .xg>div{justify-content:space-between}.s3 .arts:has(~.xd) .pic{height:60px;margin-top:2px}.s3 .arts:has(~.xd) a{gap:6px}.s3 .xd a{min-height:38px}}
+@media (max-width:899px){.s3-x .ah h1{font-size:24px}.s3-x :is(.xt>ol,.xg){grid-template-columns:1fr}.s3-x .xt li,.s3-x .xt li+li,.s3-x .xt .n2 li:first-child{padding:12px 0;border-left:0}.s3-x .xt li+li{border-top:1px solid var(--rule)}
+  .s3-x .xg>div,.s3-x .xg>div:first-child,.s3-x .xg>div:last-child{border-left:0;padding:12px 0}.s3-x .xg>div+div{border-top:1px solid var(--rule)}.s3-x .xg ol{gap:16px}.s3-x p.sum{font-size:16px}
   .s3 .xd a{flex-wrap:wrap;gap:0 10px;padding:8px 0}.s3 .xd span{flex:1 1 100%;order:3}}

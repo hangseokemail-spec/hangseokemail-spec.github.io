@@ -9,7 +9,7 @@ B 일감 20261214-1245 금융고리 2차(석스님 12/14 09:40 "그록 … 모�
   python3 core/grok/pull_main.py test
 
 - 원천: 허브 core/grok/inbox/<날짜>.json(그록이 04:30까지 커밋 — README 12/12 20:00 줄). -close.json(마감판)은 건드리지 않는다.
-- 12/25부터 합치기는 이 작업의 몫이다(04:33부터). 다음 지시는 12/29부터 grok-page(core/grok/xpage)가 쓴다. 이미 옮겼으면(inbox/done에 있음) 아무것도 안 한다 — 두 번 합치지 않음.
+- 12/25부터 합치기는 이 작업의 몫이다(04:33부터). 다음 지시는 12/29부터 newsum(core/newsum)가 쓴다. 이미 옮겼으면(inbox/done에 있음) 아무것도 안 한다 — 두 번 합치지 않음.
 - 합치기(README 3번과 같은 규칙): news-data data/raw/<전날>/x_evening.json에 같은 주소는 하나(이미 있으면 lanes에 'grok'·grok 칸만 더함),
   없으면 새로 만듦. 원본은 x_grok.json runs에 primary로. 처리한 파일은 inbox/done/으로.
 - 수치(score.jsonl 한 줄): 글 수·주소 꼴 비율·view 2↑ 비율·영어 비율·갈래 수·partial. 'by': 'server grok-main-pull'. 평가는 쓰지 않음(evaluated: false).

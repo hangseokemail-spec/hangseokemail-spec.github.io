@@ -80,6 +80,7 @@
     el.querySelectorAll('.s3 p b.n').forEach(b => { const w = b.textContent.trim().split(/ +/); if (w.length > 1 && !b.children.length) b.replaceWith(...w.flatMap((t, k) => { const c = b.cloneNode(false); c.textContent = t; return k ? ['\u00a0', c] : [c]; })); });
     el.dataset.s3 = open ? 'art' : 'front';
     gloss(el);
+    if (X) X.fit(el);
     if (open) scrollTo(0, 0); else if (was === 'art') scrollTo(0, keepY);   // 닫으면 읽던 자리로
   }
   window.BRIEF_SHEET3 = {show};

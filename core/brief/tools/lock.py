@@ -645,13 +645,13 @@ def envelope(front, brief, state, src_doc=None):
 
 
 def x_page():
-    """그록봇이 모은 글로 만든 한 지면(core/grok/xpage/xpage.py). 쓰지 않은 AI의 확인(verified)이 있을 때만 싣는다. 없어도 신문은 나간다."""
+    """피클과 그록봇이 가져온 소식을 정리한 한 지면(core/newsum/newsum.py). 쓰지 않은 AI의 확인(verified)이 있을 때만 싣는다. 없어도 신문은 나간다."""
     if layout_of(ED) != 3 or arg('--src'):
         return {}
     x = jload(os.path.join(BRIEF, 'hold', ED, 'x.json')) or {}
     if x.get('ed') != ED or not (x.get('verified') or {}).get('by'):
         return {}
-    return {'x': {k: v for k, v in x.items() if k in ('quiet', 'line', 'lead', 'signals', 'split', 'record', 'read', 'verified')}}
+    return {'x': {k: v for k, v in x.items() if k in ('line', 'items', 'read', 'verified')}}
 
 
 def fp_of(front, brief):
