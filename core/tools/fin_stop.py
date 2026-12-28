@@ -6,6 +6,7 @@
 
   python3 core/tools/fin_stop.py status                     # 지금 멈춘 것
   python3 core/tools/fin_stop.py off                        # KEEP에 없는 서버 작업·금융 넘김 몫·B 금융 일감을 멈춤
+                                                            # (on --names로 되살린 것은 그대로 둠. off --all이면 그것까지)
   python3 core/tools/fin_stop.py on --names radar-sync,…    # 그 서버 작업·넘김 몫만 되살림(--all이면 전부)
 B 일감은 core/b/inbox/hold/에서 core/b/inbox/로 옮기면 다시 돈다(목록 b_inbox). 날짜가 지난 것은 옮기지 않는다.
 """
@@ -37,7 +38,7 @@ workroom-order workroom-ask-in workroom-assign workroom-stall workroom-state
 album-ps-1220 album-ops-diag album-ps-1223
 '''.split())
 # 넘김표에서 남기는 몫(금융 밖, 또는 여러 일을 함께 하는 것)
-KEEP_HAND = {'order-exec', 'command-pickup', 'sunday-growth', 'gmail-daily', 'token-usage', 'nova-plan', 'nova-make', 'nova-finish',
+KEEP_HAND = {'order-exec', 'command-pickup', 'sunday-growth', 'gmail-daily', 'token-usage', 'newmodel', 'nova-plan', 'nova-make', 'nova-finish',
              'duet-share'}
 KEEP_BOX = ('gmail-daily', 'order-exec', 'command-pickup', 'sunday-growth', 'token-usage', 'nova-')
 
@@ -56,19 +57,22 @@ def dump(p, d):
         f.write('\n')
 
 
-def off():
+def off(everything=False):
     now = dt.datetime.now(dt.timezone(dt.timedelta(hours=9))).isoformat(timespec='minutes')
     log = load(LOG) or {'about': '금융 일 멈춤 기록. 되살리기 core/tools/fin_stop.py on', 'why': WHY, 'at': now, 'server': [], 'handoff': [], 'b_inbox': []}
+    reopened = set() if everything else set(log.get('reopened', []))   # 이름을 대고 되살린 것은 다시 끄지 않는다
+    if everything:
+        log.pop('reopened', None)
     d = load(JOBS)
     for j in d['jobs']:
-        if j['name'] in KEEP or not j.get('enabled', True):
+        if j['name'] in KEEP or j['name'] in reopened or not j.get('enabled', True):
             continue
         log['server'].append({'name': j['name'], 'at': now, 'was': {k: j[k] for k in ('enabled', 'cron', 'after') if k in j}})
         j['enabled'], j['fin_stop'] = False, now
     dump(JOBS, d)
     h = load(HAND)
-    stop = [x for x in h['jobs'] if x['id'] not in KEEP_HAND]
-    h['jobs'] = [x for x in h['jobs'] if x['id'] in KEEP_HAND]
+    stop = [x for x in h['jobs'] if x['id'] not in KEEP_HAND | reopened]
+    h['jobs'] = [x for x in h['jobs'] if x['id'] in KEEP_HAND | reopened]
     h.setdefault('fin_stopped', []).extend(stop)
     log['handoff'] += [{'id': x['id'], 'name': x['name'], 'at': now, 'was': {k: x.get(k) for k in ('at', 'days', 'share_from')}} for x in stop]
     dump(HAND, h)
@@ -100,6 +104,9 @@ def on(names):
     h['fin_stopped'] = [x for x in h.get('fin_stopped', []) if x not in back]
     dump(JOBS, d)
     dump(HAND, h)
+    if names is not None:
+        log['reopened'] = sorted(set(log.get('reopened', [])) | set(hit) | {x['id'] for x in back})
+        dump(LOG, log)
     print('되살림:', ', '.join(hit + [x['id'] for x in back]) or '없음')
 
 
@@ -115,7 +122,7 @@ if __name__ == '__main__':
     ap.add_argument('--all', action='store_true')
     a = ap.parse_args()
     if a.cmd == 'off':
-        off()
+        off(a.all)
     elif a.cmd == 'on':
         if not a.all and not a.names:
             ap.error('--names 또는 --all')
