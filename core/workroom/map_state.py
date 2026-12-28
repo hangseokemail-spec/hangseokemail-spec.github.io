@@ -11,7 +11,18 @@ import argparse, datetime as D, glob, json, os, re
 KST = D.timezone(D.timedelta(hours=9))
 STATE = {'정상': 'rest', '늦음': 'late', '고장': 'bad', '쉼': 'off', '모름': 'late'}
 # 정거장: (이름표, 화면 이름, 그림, [(앱 이름, fresh_map의 id, 도는 중을 알아볼 작업 이름)])
+# 12/29: 새 틀의 네 앱과 그 재료만 둔다. 자리 이름표(data, view, news, acct)는 화면이 쓰는 것이라 그대로다
 STOPS = [
+    ('data', '자료 창고', 'archive', [
+        ('글', 's_text', 'nd-|share-news'), ('리포트', 's_rep', 'report-|digest-'), ('실적', 's_earn', 'fh-earnings|yf-est|earnings-'), ('시세', 's_px', 'prices-|toss-|kis-'),
+        ('금리와 물가', 's_mac', 'macro-|feed-macro'), ('공시', 's_big', 'feed-sec')]),
+    ('news', '신문사', 'write', [('신문', 'brief', 'brief-|fresh-gate-brief')]),
+    ('view', '기업 분석실', 'desk', [('실적 레이더', 'radar', 'radar-'), ('TOP100', 'top100', 'top100-')]),
+    ('acct', '자산관리', 'broadcast', [('자산관리', None, None)]),   # 아직 만들지 않은 앱은 번호가 없다
+]
+LINKS = [('data', 'news'), ('data', 'view'), ('news', 'view'), ('view', 'acct')]
+# 옛 앱까지 보이던 것. 되돌리려면 이 둘을 STOPS와 LINKS로 쓴다
+OLD_STOPS = [
     ('data', '자료 창고', 'archive', [
         ('시세', 's_px', 'prices-|toss-|kis-'), ('금리와 물가', 's_mac', 'macro-|feed-macro'), ('공시와 뉴스', 's_big', 'feed-sec|alpaca-news'),
         ('실적', 's_earn', 'fh-earnings|yf-est|earnings-'), ('리포트', 's_rep', 'report-sync|digest-'), ('리서치', 'research', 'research-hub'), ('ETF', 'etf', 'etf-')]),
@@ -21,7 +32,7 @@ STOPS = [
     ('news', '신문사', 'write', [('새 브리프', 'brief', 'brief-|fresh-gate-brief'), ('석코노미', 'seoko', 'seokonomy-')]),
     ('acct', '알림과 계좌', 'broadcast', [('석스 콜', 'pb', 'pb-'), ('추천 포트', 'ports', 'wealth-ports'), ('계좌별 추천', 'acct', 'wealth-acct'), ('매매 알림', 'alert', 'wealth-trigger')]),
 ]
-LINKS = [('data', 'news'), ('data', 'view'), ('view', 'news'), ('view', 'acct')]
+OLD_LINKS = [('data', 'news'), ('data', 'view'), ('view', 'news'), ('view', 'acct')]
 
 
 def running(folder):
@@ -41,6 +52,9 @@ def build(fresh, run, now):
     for sid, name, pic, apps in STOPS:
         A = []
         for an, fid, pat in apps:
+            if fid is None:
+                A.append({'name': an, 's': 'off', 'last': None, 'next': None, 'say': '아직 만들지 않음'})
+                continue
             f = F.get(fid)
             if not f:
                 continue

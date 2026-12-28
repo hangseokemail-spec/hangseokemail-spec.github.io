@@ -277,6 +277,25 @@ def lastruns(V, ledger, now):
     return dict(runs=runs, end=e and {k: e.get(k) for k in ('day', 'at', 'by')})
 
 
+def framed(m):
+    """새 틀(원본 map.json의 frame)이 켜져 있으면 첫 화면이 그릴 앱과 재료, 둘을 잇는 길. 나머지 칸은 지우지 않고 fold로 접는다.
+    끄려면 원본의 frame.on을 false로 바꾼다. 모양이 틀리면 옛 화면 그대로 두고 이유를 돌려준다"""
+    f, ids = m.get('frame') or {}, {n['id']: n for n in m['nodes']}
+    for n in m['nodes']:
+        n.pop('fold', None)
+    if not f.get('on'):
+        return None, None
+    apps, mats = f.get('apps') or [], f.get('mats') or []
+    bad = [a.get('id') for a in apps if not a.get('name') or not a.get('step') or a.get('id') not in ids and not a.get('new')] + [x for x in mats if (ids.get(x) or {}).get('kind') != 'mat']
+    if not apps or not mats or bad:
+        return None, '새 틀의 칸이 틀림: %s' % ', '.join(map(str, bad or ['비어 있음']))
+    on = {a['id'] for a in apps} | set(mats)
+    for n in m['nodes']:
+        if n['id'] not in on:
+            n['fold'] = True
+    return dict(f, ways=[dict(f=e['f'], t=e['t'], r=e['r'], st=e['st'], w=e.get('w')) for e in m['edges'] if e['f'] in mats and e['t'] in on and e['r'] != '끊김'], fold=[n['id'] for n in m['nodes'] if n.get('fold')]), None
+
+
 BEAT = 15   # 바뀐 것이 없어도 이만큼(분) 지나면 만든 때를 새로 적는다
 FLOOR = 'F-ai-capex'   # 뷰의 바닥(칩, 메모리, 데이터센터)을 날마다 재는 판
 
@@ -457,12 +476,14 @@ def build(hub, ledger, repos, now=None):
         for y in x if isinstance(x, list) else [x]:
             i = alias.get(y.get('app'), y.get('app'))
             hist.append(dict(at=at, kind='알림', id=i, what=y.get('what'), why=y.get('why'), file=y.get('file'), by=y.get('by'), live=y.get('live'), sort=y.get('kind'), res=y.get('res'), when=y['at'] if re.match(r'\d{4}-\d\d-\d\dT\d\d:\d\d\+09:00$', str(y.get('at'))) and y['at'] <= at else None))
+            if i is None or i in (m.get('outside') or []):   # 노선도 자신, 화면 검사, 서버처럼 금융 앱이 아닌 것. 맞출 설명이 없다
+                continue
             if y.get('kind') in ('점검', '고장', '감시', '추천', '결정', '뷰'):   # 기록만 하면 되는 일. 원본을 고칠 것이 없다
                 continue
             notes.append(dict(id=i, at=at, why=('바꿨다는 알림' if i in names else '노선도에 없는 앱') + ('' if y.get('live') else '. 아직 켜지 않음'), what=y.get('what'), files=[b]))
     # 원본의 그 칸에 새 checked가 찍히면 반영한 것으로 본다
     done = {n['id']: str(n.get('checked') or '') for n in m['nodes']}
-    st['asks'] = notes = [x for x in notes if done.get(x['id'], '') < x['at']]
+    st['asks'] = notes = [x for x in notes if x['id'] and x['id'] not in (m.get('outside') or []) and done.get(x['id'], '') < x['at']]
     todo += notes
 
     # 가판대 금융 탭에 새로 생긴 앱
@@ -505,8 +526,14 @@ def build(hub, ledger, repos, now=None):
         for e in m['live']['evo']:   # 첫날은 계획표가 휴장일까지 넣고 센 값으로
             e['first'] = (m['plan']['apps'].get(e['id']) or {}).get('first') or e['first']
     m['feed'] = feed(hub, ledger, repos, st, hist, now)
+    m['frame'], bad = framed(m)
+    if bad:
+        todo.append(dict(id='map', why=bad, files=['finance-map/map.json']))
+    fold = set((m['frame'] or {}).get('fold') or [])   # 접어 둔 칸의 설명은 그 앱을 다시 켤 때 맞춘다. 버리지 않고 later에 남긴다
+    later = [t for t in todo if t.get('id') in fold]
+    todo = [t for t in todo if t.get('id') not in fold]
     st['history'] = hist[-400:]
-    m.update(built=at, history=hist[-60:][::-1], todo=todo,
+    m.update(built=at, history=hist[-60:][::-1], todo=todo, later=later,
              sum=dict(nodes=len(m['nodes']), edges=len(E), ok=sum(e['st'] == 'ok' and e['r'] != '끊김' for e in E), cut=sum(e['r'] == '끊김' for e in E), off=sum(e['st'] == 'off' for e in E), unseen=sum(e['st'] == 'none' for e in E), pending=sum(bool(n['pending']) for n in m['nodes'])))
     return m, st, todo
 
@@ -519,7 +546,7 @@ def sheet(m, n):
     row = lambda e, k: '- %s (%s) %s' % (name[e[k]], e['r'], e.get('w') or '')   # noqa: E731
     L = ['# %s' % name[i], '', n.get('q') or '', '', '계좌 추천에 %s. 멈추면 함께 흔들리는 앱: %s' % ('닿음' if w['goal'] else '닿지 않음', ', '.join(name[x] for x in w['all']) or '없음'), '',
          '## 내 앱에 걸린 바뀐 것'] + (['- %s %s: %s%s' % (hm(h['at']), who(h), h.get('what'), '' if h.get('live', True) else ' (아직 켜지 않음)') for h in n['news']] or ['- 없음'])
-    L += ['', '## 고칠 것'] + (['- %s: %s' % (t['why'], ', '.join(t.get('files') or t.get('at') or [])) for t in m['todo'] if i in (t.get('id'), t.get('to'))]
+    L += ['', '## 고칠 것'] + (['- %s: %s' % (t['why'], ', '.join(t.get('files') or t.get('at') or [])) for t in m['todo'] + m['later'] if i in (t.get('id'), t.get('to'))]
                             + ['- 끊%s %s. %s' % (h['no'], h['t'], h['fix']) for h in m.get('holes') or [] if i in (h.get('to'), h.get('f'))]
                             + ['- 약%s %s. %s' % (x[2], x[0], x[1]) for x in n.get('weak') or [] if len(x) > 2] or ['- 없음'])
     L += ['', '## 받는 것'] + [row(e, 'f') for e in E if e['t'] == i] + ['', '## 넘기는 곳'] + [row(e, 't') for e in E if e['f'] == i]
@@ -545,7 +572,7 @@ def main():
         save(os.path.join(a.copy, 'finance-map', 'out.json'), m)
     late = str(old.get('built') or '') < (dt.datetime.fromisoformat(m['built']) - dt.timedelta(minutes=BEAT)).isoformat(timespec='minutes')
     if same(old) != same(m) or late:   # 바뀐 것이 있거나 앞서 쓴 지 오래됐을 때. 만든 때가 멈추면 작업이 멈춘 것이다(watch.py)
-        save(os.path.join(b, 'out.json'), m); save(os.path.join(b, 'state.json'), st); save(os.path.join(b, 'todo.json'), dict(at=m['built'], todo=todo))
+        save(os.path.join(b, 'out.json'), m); save(os.path.join(b, 'state.json'), st); save(os.path.join(b, 'todo.json'), dict(at=m['built'], todo=todo, later=m['later']))
     os.makedirs(os.path.join(b, 'apps'), exist_ok=True)
     for n in m['nodes']:
         f, t = os.path.join(b, 'apps', n['id'] + '.md'), sheet(m, n)

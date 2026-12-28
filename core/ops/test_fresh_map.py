@@ -74,4 +74,10 @@ assert [d['key'] for d in look(hub(STOPPED), {'issues': [dict(key='fresh-s_mac-0
 J = F.jobs_of(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))))
 miss = [(i, c['n'], F.maker(i, c)) for i, cs in F.SPEC.items() for c in cs if F.maker(i, c) not in J]
 assert not miss, miss
+# 9. 하이일드 가산금리는 미국 거래일로 센다. 성탄절과 주말은 늦음이 아니고, 정말 멈추면 잡는다
+ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+F.pool_last = lambda n: '2026-12-24'
+SP = {'s_mac': [c for c in F.SPEC['s_mac'] if 'lag' in c]}
+got = [F.sweep(ROOT, None, '', dt.datetime(2026, 12, d, 6, 38, tzinfo=F.KST), SP)[0]['state'] if d < 32 else F.sweep(ROOT, None, '', dt.datetime(2027, 1, d - 31, 12, 0, tzinfo=F.KST), SP)[0]['state'] for d in (29, 30, 31, 33, 43)]
+assert got == ['정상', '정상', '정상', '늦음', '고장'], got
 print('통과')

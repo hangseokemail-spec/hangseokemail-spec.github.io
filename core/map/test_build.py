@@ -25,6 +25,21 @@ def test_how_bad():
     assert b.howto(dict(how='글'))[0] == [] and b.howto(dict(how='글'))[1]
 
 
+def test_framed():
+    N = lambda i, k: dict(id=i, kind=k)   # noqa: E731
+    m = dict(nodes=[N('px', 'mat'), N('old', 'mat'), N('news', 'app'), N('etf', 'app')],
+             edges=[dict(f='px', t='news', r='답', st='ok', w='종가'), dict(f='px', t='etf', r='답', st='ok'), dict(f='old', t='news', r='답', st='ok')])
+    assert b.framed(m) == (None, None)   # 새 틀이 없으면 옛 화면 그대로
+    m['frame'] = dict(on=True, apps=[dict(id='news', name='신문', step=1), dict(id='acct2', name='자산관리', step=4, new=True)], mats=['px'])
+    f, bad = b.framed(m)
+    assert bad is None and [(w['f'], w['t']) for w in f['ways']] == [('px', 'news')] and f['fold'] == ['old', 'etf']
+    assert len(m['nodes']) == 4   # 접을 뿐 지우지 않는다
+    for k, v in (('mats', ['news']), ('mats', []), ('apps', [dict(id='없음', name='이름', step=1)])):
+        got, bad = b.framed(dict(m, frame=dict(m['frame'], **{k: v}))); assert got is None and bad
+    m['frame']['on'] = False
+    assert b.framed(m) == (None, None) and not any('fold' in n for n in m['nodes'])   # 끄면 접힘도 풀린다
+
+
 def test_lastruns():
     with tempfile.TemporaryDirectory() as L:
         os.makedirs(os.path.join(V.base(L), 'look'))

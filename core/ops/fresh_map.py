@@ -62,7 +62,7 @@ SPEC = {
     's_mac':    [dict(n='매크로판', jb='macro-us', f='h:core/series/us_macro_board.json', k='updated', age_h=30),
                  dict(n='시장 폭', jb='macro-more-daily', f='h:core/series/us_breadth.json', k='data.@max', want='us', due='08:00'),
                  dict(n='원유 재고', jb='macro-eia', f='h:core/series/us_eia.json', k='last_week', age_h=13 * 24),
-                 dict(n='하이일드 가산금리', jb='feed-macro', pool='fred:BAMLH0A0HYM2', age_h=5 * 24),
+                 dict(n='하이일드 가산금리', jb='feed-macro', pool='fred:BAMLH0A0HYM2', lag=3),
                  dict(n='연결 고리 판정', jb='lines-daily', f='h:core/thesis/lines_status.json', k='updated', age_h=4 * 24)],
     's_big':    [dict(n='SEC 공시 받기', j='feed-sec', age_h=30)],
     'score':    [dict(n='날마다 채점', f='h:core/evo/status.json', k='made', age_h=26)],
@@ -233,7 +233,7 @@ def us_lag(hub, got, exp):
         sys.path.insert(0, os.path.join(hub, 'core', 'data'))
         import prices as P  # noqa
         while d > got and n < 30:
-            d = P.last_us_session(dt.datetime.combine(d, dt.time(5, 0), KST))  # 그 날 새벽 = 전 거래일
+            d = P.last_us_session(dt.datetime.combine(d, dt.time(12, 0), KST))  # 그날 낮 = 전 거래일. 새벽 5시는 겨울에 미국장이 아직 열려 있어 하루를 건너뛰었다(12/29)
             n += 1
         return n
     except Exception:  # noqa: BLE001
@@ -358,6 +358,11 @@ def check_one(c, hub, ledger, root, now):
             return dict(r, state='모름', why=f"{c['n']}: 지표 풀이 없는 자리(서버에서만 봄)")
         if not last:
             return dict(r, state='고장', why=f"{c['n']}: 풀에 값이 없음")
+        if 'lag' in c:   # 미국 휴장일과 주말은 빼고 거래일로 센다. 12/29: 성탄절과 주말이 낀 나흘을 늦었다고 하던 것
+            exp = us_expected(hub, now, '07:00')
+            n = us_lag(hub, dt.date.fromisoformat(last[:10]), exp)
+            return dict(r, got=last, want=f"{c['lag']}거래일 안", state=age_state(n, c['lag']), why=f"{c['n']}: 마지막 값 {last}, {n}거래일 전" if n else f"{c['n']}: 마지막 값 {last}",
+                        since=(ts(last) + dt.timedelta(days=c['lag'])).isoformat(timespec='minutes'), plain=f"{c['n']}{josa(c['n'], '이', '가')} {last[5:].replace('-', '/')} 값에 멈춰 있습니다.")
         a = (now - ts(last)).total_seconds() / 3600
         return dict(r, got=last, want=f"{c['age_h'] // 24}일 안", state=age_state(a, c['age_h']), why=f"{c['n']}: 마지막 값 {last}",
                     since=(ts(last) + dt.timedelta(hours=c['age_h'])).isoformat(timespec='minutes'), plain=f"{c['n']}{josa(c['n'], '이', '가')} {last[5:].replace('-', '/')} 값에 멈춰 있습니다.")
