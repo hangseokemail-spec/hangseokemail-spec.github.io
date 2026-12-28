@@ -1,11 +1,11 @@
 // 보스 우르소리: 보랏빛 수정 셋을 아무 차례로나 깬다. 먼저 깬 수정이 바닥에 남기는 흔적이 다음 공격의 답이 된다
-import * as THREE from 'three';
+import * as THREE from 'three';import {coverHero} from '../fx.js';
 import {G,X,V,rnd,clamp,dirTo,fwd,angd,fit,later} from '../state.js';import {S} from '../sound.js';import {MOVES} from '../moves.js';import {BC,BR} from '../level.js';
 import {shake,boom,hurt,say} from '../combat.js';import {Guard,late,lateRun,keep,off,saved,rockFall} from '../boss.js';import {roll} from '../hazards.js';import {merge} from './s2ice.js';
 export const RULE={'charge>ring':'우르소리가 남긴 검은 줄에 서면 땅울림을 피해요','charge>sweep':'우르소리가 남긴 검은 줄에 서면 휘두르는 팔을 피해요','ring>charge':'돌기둥 뒤에 서요. 우르소리가 기둥에 부딪혀 어지러워해요','ring>sweep':'돌기둥 뒤에 숨으면 팔을 휘둘러도 안 맞아요','sweep>ring':'바람이 부는 곳에 서면 붕 떠서 땅울림을 넘어요','sweep>charge':'우르소리가 바람 쪽으로 달려오게 해요. 미끄러져요'};
 const SPOT={furrow:()=>{const m=new THREE.Mesh(new THREE.PlaneGeometry(2.3,1).rotateX(-Math.PI/2),new THREE.MeshBasicMaterial({color:0x2a2036,transparent:true,opacity:.75,depthWrite:false}));m.renderOrder=1;return m},
  pillar:()=>{const m=new THREE.Mesh(new THREE.CylinderGeometry(.55,.85,2.6,6),new THREE.MeshLambertMaterial({color:0xb9b0a4,flatShading:true}));m.castShadow=true;return m},
- gust:()=>new THREE.Mesh(new THREE.TorusGeometry(1.35,.07,6,40).rotateX(Math.PI/2),new THREE.MeshBasicMaterial({color:0xe9fff8,transparent:true,opacity:.9}))};
+ gust:()=>new THREE.Mesh(new THREE.TorusGeometry(1.35,.07,6,40).rotateX(Math.PI/2),new THREE.MeshBasicMaterial({color:0xe9fff8,transparent:true,opacity:.9,...coverHero}))};
 export function leave(k,p,yaw=0,len=1){const o={k,p:p.clone(),yaw,len,r:k=='pillar'?.85:1.5,m:SPOT[k](),t:0};if(k!='furrow')keep(o.p,1.5);X.scene.add(o.m);X.land.push(o);while(X.land.length>4)drop(X.land[0]);if(k=='pillar'){X.fx.rocks(o.p,8,'#a59b90',5,.2);X.fx.dust(o.p,10,.8)}return o}
 export function drop(o){X.scene.remove(o.m);const i=X.land.indexOf(o);if(i>=0)X.land.splice(i,1)}
 const inLand=(k,p)=>X.land.find(o=>{if(o.k!=k)return false;if(k!='furrow')return Math.hypot(o.p.x-p.x,o.p.z-p.z)<o.r;const dx=p.x-o.p.x,dz=p.z-o.p.z,al=dx*Math.sin(o.yaw)+dz*Math.cos(o.yaw),ac=dx*Math.cos(o.yaw)-dz*Math.sin(o.yaw);return al>-.4&&al<o.len+.4&&Math.abs(ac)<1.25});

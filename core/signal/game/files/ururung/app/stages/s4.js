@@ -1,6 +1,6 @@
 // 4번 스테이지 「달빛 갯벌」: 달이 뜬 모래톱 → 갯바위 굴 → 여덟발이의 물웅덩이. 6초마다 드는 밀물에 맞춰 높이 띄운다
 import * as THREE from 'three';
-import {G,X,V,rnd,clamp,dirTo,fwd,angd,smooth} from '../state.js';import {S} from '../sound.js';import {ST,cx,hw,lim,BC} from '../level.js';import {say,shout,num,boom,hurt,shake} from '../combat.js';import {Mob,reg,aiming,shoot} from '../mobs.js';import {swipe} from '../brains.js';import {lateRun} from '../boss.js';import {T} from '../fx.js';
+import {G,X,V,rnd,clamp,dirTo,fwd,angd,smooth} from '../state.js';import {S} from '../sound.js';import {ST,cx,hw,lim,BC} from '../level.js';import {say,shout,num,boom,hurt,shake} from '../combat.js';import {Mob,reg,aiming,shoot} from '../mobs.js';import {swipe} from '../brains.js';import {lateRun} from '../boss.js';import {T,coverHero} from '../fx.js';
 import {zoned,breath,geyser} from './zones.js';import {more} from './more.js';import * as P from './props.js';import {Boss} from './s4boss.js';
 const WC=new THREE.Color; // 싸움터마다 다른 물빛
 // ---------- 밀물 ----------
@@ -45,7 +45,7 @@ reg('clam',{m:'clam',hp:88,tint:'#ffffff',heavy:1,cr:[.24,.3,.8,-.1],init(m){m.g
 // 파도를 타고 미끄러져 오는 집게게. 길에서만 나온다
 reg('surf',{m:'crab',hp:9,tint:'#ffffff',cr:0,think(m,dt,d){m.yaw=0;m.v.set((cx(m.pos.z+1)+m.lane-m.pos.x)*3,0,m.spd);if(Math.random()<.5)X.fx.p(m.pos.x+rnd(-.5,.5),.1,m.pos.z-.4,rnd(-1,1),rnd(1,3),-1,.4,.4,'#eafcff',6);if(d<.95)hurt(m.pos);if(m.pos.z>X.me.pos.z+8){m.on=false;m.remove()}},tick(m){if(m.on&&m.y<.1){m.b.position.y+=.34;m.b.rotation.z+=Math.sin(G.t*9+m.ph)*.22}}});
 // ---------- 파도 등 ----------
-let crestG;const crestM=new THREE.MeshLambertMaterial({vertexColors:true,emissive:0x1f6a90,emissiveIntensity:.5,transparent:true,opacity:.9});
+let crestG;const crestM=new THREE.MeshLambertMaterial({vertexColors:true,emissive:0x1f6a90,emissiveIntensity:.5,transparent:true,opacity:.9,...coverHero});
 const crest=()=>{if(!crestG){const P=[[-2.1,.0,'#1d6fa0'],[-1.3,.16,'#2a8fb8'],[-.6,.4,'#3fb4cc'],[-.1,.6,'#8fe4ea'],[.2,.62,'#ffffff'],[.42,.46,'#ffffff'],[.4,.2,'#58c4d8'],[.75,.05,'#e4fbff'],[1.05,.0,'#ffffff']],N=40,p=[],c=[],ix=[],k=new THREE.Color;for(let i=0;i<=N;i++){const e=Math.min(1,Math.min(i,N-i)/3),w=.84+.16*Math.sin(i*.9)+.08*Math.sin(i*2.3);P.forEach(([a,b,q],j)=>{p.push(a+Math.sin(i*.45)*.2+(j>6?Math.sin(i*.8)*.14:0),Math.max(.02,b*w*e),(i/N-.5));k.set(q);c.push(k.r,k.g,k.b,Math.min(1,Math.min(i,N-i)/7));if(i<N&&j<P.length-1){const o=i*P.length+j;ix.push(o,o+P.length,o+1,o+1,o+P.length,o+P.length+1)}})}
  crestG=new THREE.BufferGeometry();crestG.setAttribute('position',new THREE.Float32BufferAttribute(p,3));crestG.setAttribute('color',new THREE.Float32BufferAttribute(c,4));crestG.setIndex(ix);crestG.computeVertexNormals();crestM.side=2}return new THREE.Mesh(crestG,crestM)};
 // 밀려오는 파도 한 줄. yaw 쪽으로 가며 닿은 영웅과 졸개를 함께 민다. 다치지는 않는다

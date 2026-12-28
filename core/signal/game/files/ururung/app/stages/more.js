@@ -1,5 +1,5 @@
 // 1~7번에 더한 졸개들. 앞서 있던 졸개와 움직임도 공격도 다르다. 스테이지마다 제 것만 regs(번호) 로 올린다
-import * as THREE from 'three';
+import * as THREE from 'three';import {coverHero} from '../fx.js';
 import {G,X,V,rnd,clamp,dirTo,fwd,angd,fit} from '../state.js';import {S} from '../sound.js';import {lim,ST,cx,hw} from '../level.js';import {hurt,boom,num,shake} from '../combat.js';import {reg,aiming,shoot,Mob} from '../mobs.js';import {lateRun} from '../boss.js';import {ooze,roll} from '../hazards.js';
 import {paint,halt,model} from './zones.js';
 const free=()=>aiming()<(ST.cap||3),turn=(m,a,k,dt)=>{m.yaw+=angd(a,m.yaw)*Math.min(1,dt*k)},rest=(m,t)=>{m.w=m.w0=null;m.st='go';m.t=t*rnd(.85,1.15)};
@@ -42,7 +42,7 @@ const SET={
  const helm=()=>paint([[new THREE.SphereGeometry(.3,12,6,0,6.283,0,1.5).translate(0,.78,.02),'#8a93a8'],[new THREE.TorusGeometry(.3,.045,6,16).rotateX(Math.PI/2).translate(0,.79,.02),'#ffb84a'],[cyl(.08,.08,.1,0,.96,.27,8),'#ffe9a0']]);
  reg('bomber',{m:'mole',hp:48,tint:'#ffffff',cr:[.24,.26,.6,-.18],init(m){m.b.add(helm())},think(m,dt,d,a){turn(m,a,8,dt);if(m.st=='go'&&m.t<=0){if(d<9&&d>2.4&&free()){m.st='aim';m.t=.55}else{m.vy=5;m.v.copy(fwd(d<3.5?a+Math.PI+rnd(-.5,.5):a+rnd(-.8,.8),4.4));m.t=rnd(.5,.9)}}else if(m.st=='aim'){m.sqv-=dt*12;if(m.t<=0){rest(m,2);m.sqv+=10;S.shoot();const p=X.me.pos.clone().addScaledVector(X.me.v,.35);lob(V(m.pos.x,1.4,m.pos.z),p,{mk:coal,T:1.1,r:1.55,on(c){S.fire(0);boom(c,1.4,.2);X.fx.burst(V(c.x,.4,c.z),14,['#ffd84d','#ff6a2a'],{sp:8})}})}}}})},
 4(){ // 거품게: 느리게 떠오는 거품을 흩뿌린다. 거품은 쳐서 돌려보낸다
- const bG=new THREE.SphereGeometry(.42,14,10),bM=new THREE.MeshLambertMaterial({color:0xbff4ff,emissive:0x4fb8d8,emissiveIntensity:.5,transparent:true,opacity:.62}),bS=new THREE.MeshBasicMaterial({color:0xffffff}),sG=new THREE.SphereGeometry(.09,6,5).translate(-.17,.2,.24);
+ const bG=new THREE.SphereGeometry(.42,14,10),bM=new THREE.MeshLambertMaterial({color:0xbff4ff,emissive:0x4fb8d8,emissiveIntensity:.5,transparent:true,opacity:.62,...coverHero}),bS=new THREE.MeshBasicMaterial({color:0xffffff}),sG=new THREE.SphereGeometry(.09,6,5).translate(-.17,.2,.24);
  const bub=()=>{const g=new THREE.Group();g.add(new THREE.Mesh(bG,bM),new THREE.Mesh(sG,bS));return g};
  const foam=()=>{const g=paint([[-.2,.86,.05,.17],[.05,.95,-.02,.2],[.24,.84,.04,.14],[.02,.86,.18,.13]].map(([x,y,z,r])=>[new THREE.SphereGeometry(r,10,7).translate(x,y,z),'#e8fcff']),{emissive:0x5fb8d0,emissiveIntensity:.35});return g};
  reg('bub',{m:'crab',hp:44,tint:'#a8dcff',cr:[.24,-.1,.98,-.24],init(m){m.b.add(foam());m.sd=Math.random()<.5?-1:1},think(m,dt,d,a){turn(m,a,7,dt);if(m.st=='go'){m.v.lerp(fwd(a+Math.PI/2*m.sd+(d<4?.9*m.sd:d>6?-.8*m.sd:0),3),Math.min(1,dt*4));if(Math.random()<dt*.4)m.sd*=-1;if(m.t<=0)if(d<8.5&&free()){m.st='aim';m.t=.85;m.v.set(0,0,0)}else m.t=.3}

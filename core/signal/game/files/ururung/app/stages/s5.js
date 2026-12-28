@@ -1,5 +1,5 @@
 // 5번 스테이지 「도깨비 장터」: 도깨비불 고갯길 → 등불 장터 → 뚝딱이의 씨름판. 떨어진 방망이를 주워 "뚝딱!" 한 방으로 모아 터뜨린다
-import * as THREE from 'three';
+import * as THREE from 'three';import {coverHero} from '../fx.js';
 import {G,X,V,rnd,clamp,dirTo,fwd,angd} from '../state.js';import {S} from '../sound.js';import {ST,cx,hw,lim} from '../level.js';import {say,shout,num,boom,hurt,shake,flash,target,crowd} from '../combat.js';import {Mob,reg,aiming,shoot,parry,mkDrop} from '../mobs.js';import {hop,dash,leap,blast} from '../brains.js';
 import {zoned,breath,geyser} from './zones.js';import {more} from './more.js';import * as P from './props.js';import {Boss} from './s5boss.js';
 // ---------- 빛깔을 입힌 덩어리 ----------
@@ -31,9 +31,9 @@ function clubs(dt){const me=X.me;cool-=dt;for(let i=lie.length-1;i>=0;i--){const
 const drop0=m=>{if(m.w)m.w0=m.w;if(m.on&&m.st!='go'&&m.st!='rest'&&(m.y>.05||m.t<-.1||m.dz>.15&&m.st!='aim')){for(const e of m.w0||[])e.kill=1;m.w=m.w0=null;m.st='go';m.t=rnd(.6,1);m.dive=1}};
 const gobHop=hop({reach:2.4,r:1.6,T:.82,rest:1.15,jump:5.4,sp:5.4});
 reg('gob',{m:'gob',hp:36,tint:'#ffffff',cr:[.24,-.2,.6,-.16],free:drop1,think(m,dt,d,a){if(m.st=='go'&&m.t<=0&&d>3.2&&Math.random()<.35){m.yaw=a;m.vy=8.6;m.v.copy(fwd(a+rnd(-.4,.4),Math.min(5.4,d*1.1)));m.sqv+=7;m.t=rnd(.9,1.3);return}gobHop(m,dt,d,a)}});
-const show=(m,o)=>{for(const q of m.mts){q.transparent=o<.98;q.opacity=o;q.depthWrite=o>.5}};
+const show=(m,o)=>{for(const q of m.mts){q.transparent=o<.98;q.opacity=o;q.depthWrite=o>.5;q.stencilWrite=q.transparent&&q.depthWrite}};
 const hatDash=dash({reach:5.4,len:5,w:1.6,T:1,sp:15,rest:1.5,open:.8});
-reg('hat',{m:'hat',hp:32,tint:'#ffffff',cr:[.24,.16,.5,-.12],free:drop1,init(m){m.op=1},think(m,dt,d,a){hatDash(m,dt,d,a);if(m.st=='go'&&d>2)m.v.lerp(fwd(a+Math.sin(G.t*.8+m.ph)*1.5,2.6),Math.min(1,dt*3))},
+reg('hat',{m:'hat',hp:32,tint:'#ffffff',cr:[.24,.16,.5,-.12],free:drop1,init(m){m.op=1;for(const q of m.mts)Object.assign(q,coverHero)},think(m,dt,d,a){hatDash(m,dt,d,a);if(m.st=='go'&&d>2)m.v.lerp(fwd(a+Math.sin(G.t*.8+m.ph)*1.5,2.6),Math.min(1,dt*3))},
  tick(m,dt){drop0(m);const o=!m.on||m.st!='go'||m.open>0||m.flash>.1?1:.24;m.op+=(o-m.op)*Math.min(1,dt*(o==1?14:3));show(m,m.op);if(o<1&&Math.random()<.05)X.fx.p(m.pos.x+rnd(-.4,.4),rnd(.2,1),m.pos.z+rnd(-.4,.4),0,.8,0,.5,.3,'#9affb8')}});
 // 외발도깨비: 뛰는 높이는 그림에만 준다(몸의 높이를 올리면 바탕이 공중으로 보고 움직임을 멈춘다).
 const drumLeap=leap({far:6,T:.95,air:.5,h:0,r:2.5,rest:1.4});

@@ -1,7 +1,7 @@
 // 길과 방의 모양, 빛, 길가 소품. 스테이지마다 다른 것은 모두 stages/sN.js 의 자료(ST)에서 읽는다
 // 길은 -z 쪽으로 뻗는다. u=-z 는 들머리에서 얼마나 걸어왔는지(미터)
 import {BAL} from './balance.js';import * as THREE from 'three';
-import {V,smooth,clamp,rnd,X,G} from './state.js';import {T} from './fx.js';import {S} from './sound.js';import {fit} from './state.js';
+import {V,smooth,clamp,rnd,X,G} from './state.js';import {T,coverHero} from './fx.js';import {S} from './sound.js';import {fit} from './state.js';
 export const BR=12;                                    // 보스방 반지름
 export let ST=null,ZONES=[],DOOR=0,BU=0,END=0,SPRING=0,MID=999; // 보스방 문, 방 가운데, 끝, 약수터, 풍경이 바뀌는 곳
 // 난이도는 판마다 바뀌므로 판을 새로 시작할 때마다 다시 부른다
@@ -53,7 +53,7 @@ export class World{
   for(const c of this.chunks){if(c.u+6>b||c.u+6<a)continue;const N=46,m=new THREE.InstancedMesh(tuft,tm,N);for(let i=0;i<N;i++){const u=c.u+h1(i,c.u)*12,sd=i%2?1:-1;o.position.set(cx(-u)+sd*(hw(-u)+.1+h1(i,c.u+3)*2.4),h1(i,c.u+3)*.3,-u);o.rotation.set(0,i,0);o.scale.setScalar(.8+h1(i)*.7);o.updateMatrix();m.setMatrixAt(i,o.matrix)}m.computeBoundingSphere();c.g.add(m)}}
  dress(){const mat=k=>this.mesh(k);ST.dress(this);
   // 돌문 둘: 굴 입구와 보스방
-  this.gates=(MID<900&&ST.midGate!==false?[MID-1,DOOR]:[DOOR]).map((u,i)=>{const g=new THREE.Group(),m=mat(ST.gate||'gate').clone();m.geometry=mat(ST.gate||'gate').geometry;m.material=new THREE.MeshLambertMaterial({map:mat(ST.gate||'gate').material.map,transparent:true});const src=mat(ST.gate||'gate');src.updateWorldMatrix(true,false);const b=new THREE.Box3().setFromObject(src),k=9.4/(b.max.x-b.min.x);src.matrixWorld.decompose(m.position,m.quaternion,m.scale);const h=new THREE.Group();h.add(m);h.scale.setScalar(k);h.position.y=-b.min.y*k-.1;g.add(h);g.position.set(cx(-u),0,-u);this.s.add(g);return{g,m,u}});
+  this.gates=(MID<900&&ST.midGate!==false?[MID-1,DOOR]:[DOOR]).map((u,i)=>{const g=new THREE.Group(),m=mat(ST.gate||'gate').clone();m.geometry=mat(ST.gate||'gate').geometry;m.material=new THREE.MeshLambertMaterial({map:mat(ST.gate||'gate').material.map,transparent:true,...coverHero});const src=mat(ST.gate||'gate');src.updateWorldMatrix(true,false);const b=new THREE.Box3().setFromObject(src),k=9.4/(b.max.x-b.min.x);src.matrixWorld.decompose(m.position,m.quaternion,m.scale);const h=new THREE.Group();h.add(m);h.scale.setScalar(k);h.position.y=-b.min.y*k-.1;g.add(h);g.position.set(cx(-u),0,-u);this.s.add(g);return{g,m,u}});
   // 약수터
   const sp=new THREE.Mesh(new THREE.CircleGeometry(1.5,32).rotateX(-Math.PI/2),new THREE.MeshBasicMaterial({color:ST.springColor??0x6dfbe6,transparent:true,opacity:.75,fog:false,blending:THREE.AdditiveBlending,depthWrite:false}));sp.position.set(cx(-SPRING),.05,-SPRING);this.spring=this.add(SPRING,sp);
   // 보스방 바닥 무늬
@@ -70,7 +70,7 @@ export class World{
   const b=S.beat(),pu=Math.exp(-b.f*3.2);this.pulse=pu;if(this.gl){this.gl.material.opacity=.3+.4*pu;this.gl.material.size=2.2+.7*pu;this.gl.visible=MID>900||k>.02}
   if(this.rings)for(const r of this.rings)r.material.opacity=.25+.5*pu;
   for(let i=this.fences.length-1;i>=0;i--){const q=this.fences[i];q.o+=((q.on?1:0)-q.o)*Math.min(1,dt*(q.on?6:9));const n=q.m.material.uniforms;n.t.value=t;n.b.value=pu;n.o.value=q.o;if(!q.on&&q.o<.02){this.s.remove(q.m);this.fences.splice(i,1)}}
-  if(this.gates)for(const q of this.gates){const a=u>q.u-.6?0:u>q.u-5?.45:1;q.m.material.opacity+=(a-q.m.material.opacity)*Math.min(1,dt*7);q.m.visible=q.m.material.opacity>.03&&Math.abs(u-q.u)<44;q.m.material.depthWrite=q.m.material.opacity>.9}
+  if(this.gates)for(const q of this.gates){const a=u>q.u-.6?0:u>q.u-5?.45:1;q.m.material.opacity+=(a-q.m.material.opacity)*Math.min(1,dt*7);q.m.visible=q.m.material.opacity>.03&&Math.abs(u-q.u)<44;q.m.material.stencilWrite=q.m.material.depthWrite=q.m.material.opacity>.9}
   if(this.spring)this.spring.material.opacity=this.spring.used?.15:.5+.3*pu;
   // 떠다니는 것: leaf 낙엽, spark 빛가루, snow 눈, ember 불티, fire 반딧불, foam 물방울
   const P=this.mo.geometry.attributes.position,Q=this.mo.geometry.attributes.color,kd=MIST[(k<.5?ST.look.a:ST.look.b||ST.look.a).mist||'leaf'];this.mp.forEach((m,i)=>{m.y+=m.v*dt*kd.y;m.x+=Math.sin(t*kd.w+m.s)*dt*kd.x;if(m.y<0||m.y>7){m.y=kd.y<0?7:.2;m.x=rnd(-7,7);m.z=rnd(-14,8)}const wz=((m.z-p.z)%22+22)%22;P.setXYZ(i,p.x+m.x,m.y,p.z+8-wz);const tw=kd.tw?.6+.4*Math.sin(t*3+m.s):1,c=kd.c[i%kd.c.length];Q.setXYZ(i,c[0]*tw,c[1]*tw,c[2]*tw)});P.needsUpdate=Q.needsUpdate=true;ST.tick?.(this,dt,t,pu)}

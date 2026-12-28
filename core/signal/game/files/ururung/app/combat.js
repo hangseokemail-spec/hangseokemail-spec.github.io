@@ -7,23 +7,23 @@ export function target(max=8){let b=null,d=max;for(const f of X.foes){if(!f.on)c
 // 가장 많이 모인 곳
 export function crowd(max=9,r=2.6){let b=null,n=0;for(const f of X.foes){if(!f.on||f.pos.distanceTo(X.me.pos)-f.r>max)continue;const k=near(f.pos,r).length+(f===X.boss?5:0)-f.pos.distanceTo(X.me.pos)*.05;if(k>n){n=k;b=f}}return b}
 let numI=0;const nums=[...Array(22)].map(()=>{const d=document.createElement('b');d.className='num';$('#nums').append(d);return d}),pv=V();
-// 같은 말이 한꺼번에 여럿 뜨면 하나만 띄운다(숫자는 모두 띄운다)
+// 같은 말이 한꺼번에 여럿 뜨면 하나만 띄운다.
 let said={},hardT=-9;
 const RING=[[0,54],[0,-54],[-54,0],[54,0],[-38,38],[38,38],[-38,-38],[38,-38]];
 const spots=[],TRY=[];for(let b=-1;b<6;b++)for(let a=-2;a<3;a++)TRY.push([a,b]);TRY.sort((p,q)=>Math.hypot(p[0]*1.6,p[1])-Math.hypot(q[0]*1.6,q[1]));
 // 안내와 연속 수, 외침은 내용이나 화면이 바뀔 때와 0.15초마다 한 번만 잰다
 const msg=$('#say'),combo=$('#combo'),link=$('#link');
 let layoutDirty=true,hudT=-9,hudL=[],hudW,hudH,shoutAnim,fwdAnim,comboAnim;
-function hud(showLink=playing(shoutAnim)){
+function hud(){
  if(G.t>=hudT&&G.t-hudT<=.15&&hudW===X.W&&hudH===X.H)return hudL;
  hudT=G.t;hudW=X.W;hudH=X.H;hudL=[];
- const add=(e,dy=0,pad=3)=>{const w=e.offsetWidth,h=e.offsetHeight;
+ const add=(e,dy=0,pad=3,dx=0)=>{const w=e.offsetWidth,h=e.offsetHeight;
   const tw=e.tagName=='B'?Math.min(w,[...e.textContent].length*parseFloat(getComputedStyle(e).fontSize)*.95):w;
-  hudL.push({x:e.offsetLeft+w/2,y:dy+e.offsetTop+h/2,w:tw/2+3,h:h/2+pad+(dy?tw*.036:0)})};
+  hudL.push({x:dx+e.offsetLeft+w/2,y:dy+e.offsetTop+h/2,w:tw/2+3,h:h/2+pad+(dy?tw*.036:0)})};
  if(msg.classList.contains('on'))add(msg);
  if(combo.classList.contains('on'))add(combo);
  if(praise.classList.contains('fly'))add(praise);
- if(showLink){const top=link.offsetTop;for(const e of link.children)add(e,top,9)}
+ if(playing(shoutAnim)){const top=link.offsetTop,left=link.offsetLeft;for(const e of link.children)add(e,top,9,left)}
  return hudL
 }
 // 눈과 입을 감싼 상자의 중심(위, 앞)과 반폭·반높이·반깊이. Head/head 뼈 기준,
@@ -56,6 +56,50 @@ export function bossFace(){
  if(r<0||l>X.W||u<0||t>X.H)return null;
  return faceBox={x:(l+r)/2,y:(t+u)/2,w:(r-l)/2,h:(u-t)/2}
 }
+// 각 보스의 pts()가 붙인 수정 모형에서 기울기와 줄어든 크기까지 읽는다.
+// 외침이 떠 있을 때만 공용 지오메트리의 모서리 여덟 개를 투영한다.
+function crystalBoxes(b){
+ const boxes=[],cam=X.cam;
+ for(const c of b.cr){
+  if(!c.on||!c.m.visible)continue;
+  const group=c.m.children[0],mesh=group?.children[0];
+  if(!group?.visible||!mesh?.visible||!mesh.material.visible||!mesh.layers.test(cam.layers))continue;
+  const g=mesh.geometry;if(!g.boundingBox)g.computeBoundingBox();
+  const {min,max}=g.boundingBox;
+  mesh.updateWorldMatrix(true,false);
+  let l=Infinity,r=-Infinity,t=Infinity,u=-Infinity;
+  for(let i=0;i<8;i++){
+   fp.set(i&1?max.x:min.x,i&2?max.y:min.y,i&4?max.z:min.z).applyMatrix4(mesh.matrixWorld).project(cam);
+   if(fp.z< -1||fp.z>1)continue;
+   const x=(1+fp.x)*X.W/2,y=(1-fp.y)*X.H/2;
+   l=Math.min(l,x);r=Math.max(r,x);t=Math.min(t,y);u=Math.max(u,y)
+  }
+  if(r>0&&l<X.W&&u>0&&t<X.H)boxes.push({l,r,t,b:u})
+ }
+ return boxes
+}
+// 무기 대신 움직이는 몸의 뼈와 바닥 고리의 바깥 테두리만 감싼다.
+function heroBox(m){
+ if(!m?.g.visible)return null;
+ const cam=X.cam,scale=X.H*.5*cam.projectionMatrix.elements[5];
+ let l=Infinity,r=-Infinity,t=Infinity,b=-Infinity;
+ function include(radius){
+  fp.applyMatrix4(cam.matrixWorldInverse);
+  if(fp.z>=-cam.near)return;
+  const pad=radius*scale/-fp.z;
+  fp.applyMatrix4(cam.projectionMatrix);
+  const x=(1+fp.x)*X.W/2,y=(1-fp.y)*X.H/2;
+  l=Math.min(l,x-pad);r=Math.max(r,x+pad);t=Math.min(t,y-pad);b=Math.max(b,y+pad)
+ }
+ for(const name of ['Head','Hips','LeftHand','RightHand','LeftFoot','RightFoot']){
+  m.bone(name,fp);
+  include(m.h*(name==='Head'?.38:name==='Hips'?.24:.12))
+ }
+ for(let i=0;i<4;i++){
+  fp.set(m.pos.x+(i&1?.76:-.76),.051,m.pos.z+(i&2?.76:-.76));include(0)
+ }
+ return r>0&&l<X.W&&b>0&&t<X.H?{l,r,t,b}:null
+}
 // 크기와 이동 곡선은 그대로 두고 숫자만 끝 16%에서 흐려지게 한다.
 const pop=(large,say)=>[
  {opacity:1,transform:large?'translate(-50%,-50%) scale(2.3)':'translate(-50%,-50%) scale(1.7)'},
@@ -81,7 +125,15 @@ export function num(p,t,c,s=1){
  const say=isNaN(t);
  pv.copy(p).project(X.cam);if(pv.z>1||pv.z< -1||Math.abs(pv.x)>1.05||pv.y>.86||pv.y<-1)return;
  if(say){const q=said[t];if(q&&G.t>=q[0]&&G.t-q[0]<.45&&Math.hypot(p.x-q[1],p.z-q[2])<4)return;said[t]=[G.t,p.x,p.z]}
- const d=nums[numI=(numI+1)%nums.length],large=s>1.3,ms=large?850:560;
+ // 합쳐서 빈 칸이 있으면 아직 보이는 숫자를 덮어쓰지 않는다.
+ let d;
+ for(let i=0;i<nums.length;i++){
+  numI=(numI+1)%nums.length;
+  if(!playing(nums[numI].anim)){d=nums[numI];break}
+ }
+ // 한꺼번에 22칸이 차도 방금 만든 수를 첫 화면 전에 덮어쓰지 않는다.
+ d??=(spots.find(q=>q.seen)||spots[0]).el;
+ const large=s>1.3,ms=large?850:560;
  const limit=X.W/2-6,half=say?wordWidth(t,s)/2:String(t).length*6*s;
  // 긴 말도 첫 박자에 최소 15%는 튀게 한다. 한 줄이 넘치면 가운데에 고정한다.
  if(say&&half+5>limit/1.15)s*=Math.max(1,limit/1.15-5)/half;
@@ -147,7 +199,9 @@ export function num(p,t,c,s=1){
   const q=spots[i];if(Math.abs(q.x-x0)>stepX*3||Math.abs(q.y-y0)>h*10)continue;
   tryAt(q.x-q.w-w-1,q.y);tryAt(q.x+q.w+w+1,q.y);tryAt(q.x,q.y+q.h+h+1)
  }
- spots.push({x,y,w,h,say,nearby,px,py,fade:ms*(say?(large?.7:.65):.84),el:d});
+ spots.push({x,y,w,h,say,nearby,px,py,fade:ms*(say?(large?.7:.65):.84),el:d,
+  born:G.t,value:+t,color:c,scale:s,large,seen:false});
+ d.merged=0;
  d.classList.toggle('word',say);
  d.textContent=t;d.style.cssText=`left:${x}px;top:${y}px;color:${c};font-size:${18*s}px`;d.anim?.cancel();
  // 확대할 때만 중심을 화면 안으로 당긴다. 줄어드는 동안 원래 자리로 돌아온다.
@@ -172,6 +226,91 @@ function union(a,b){
  a.l=Math.min(a.l,b.l);a.r=Math.max(a.r,b.r);a.t=Math.min(a.t,b.t);a.b=Math.max(a.b,b.b);return a
 }
 const collide=(a,b,x=0,y=0)=>a.l+x<b.r+4&&a.r+x>b.l-4&&a.t+y<b.b+4&&a.b+y>b.t-4;
+// 길에서 한 번도 못 보여 준 숫자만, 이번 화면에 자리를 잡은 같은 종류의 숫자와 합친다.
+// 가까운 동시 타격부터 보고, 0.1초가 지나도록 자리가 없으면 70px 안의 가까운 수까지 본다.
+function mergeDigit(q,used){
+ const late=q.el.anim.currentTime>=100;
+ let target,score=Infinity;
+ for(const a of used){
+  const p=a.digit;
+  if(!p||p.color!==q.color||p.large!==q.large||p.el.anim.currentTime>=p.fade)continue;
+  const age=Math.abs(q.born-p.born),dist=(p.px-q.px)**2+(p.py-q.py)**2;
+  if(age>.3||dist>70**2)continue;
+  const close=age<=.101&&dist<=36**2;
+  if(!close&&!late)continue;
+  const cx=(a.l+a.r)/2,cy=(a.t+a.b)/2;
+  const cost=close?dist:70**2+(cx-q.px)**2+(cy-q.py)**2;
+  if(cost>=score)continue;
+  const sum=p.value+q.value,s=Math.max(p.scale,q.scale)*1.12;
+  const w=wordWidth(String(sum),s)/2+3,h=13*s+2;
+  // 자릿수가 늘어날 때 기존 네모의 한쪽 끝을 맞춰 보는 여유도 둔다.
+  const places=[[cx,cy],[a.l+w,cy],[a.r-w,cy],[cx,a.t+h],[cx,a.b-h]];
+  const box={l:cx-w,r:cx+w,t:cy-h,b:cy+h};
+  for(const b of used)if(b!==a&&collide(box,b)){
+   places.push([cx,b.b+h+5],[cx,b.t-h-5],[b.l-w-5,cy],[b.r+w+5,cy])
+  }
+  for(const [u,v] of places){
+   if((u-cx)**2+(v-cy)**2>30**2)continue;
+   const x=clamp(u,w+6,X.W-w-6),y=clamp(v,h+6,X.H-h-6);
+   const anchor=(x-p.px)**2+(y-p.py)**2<=70**2?p:q;
+   if((x-anchor.px)**2+(y-anchor.py)**2>70**2)continue;
+   const r={l:x-w,r:x+w,t:y-h,b:y+h};
+   if(used.some(b=>b!==a&&collide(r,b)))continue;
+   target={a,p,sum,s,w,h,x,y,r,anchor};score=cost;break
+  }
+ }
+ if(!target)return false;
+ const {a,p,sum,s,w,h,x,y,r,anchor}=target;
+ const old=spots.indexOf(p)<spots.indexOf(q)?p:q,next=old===p?q:p,d=next.el;
+ // 전체 합은 새 요소에 남긴다. 연달아 합쳐도 글자 크기는 한 번만 키운다.
+ Object.assign(next,{x,y,w,h,px:anchor.px,py:anchor.py,value:sum,scale:Math.max(p.scale,q.scale),seen:true});
+ Object.assign(a,r,{digit:next});
+ d.textContent=sum;d.style.fontSize=18*s+'px';d.style.left=x+'px';d.style.top=y+'px';
+ d.style.visibility='';
+ // 좁은 자리에서 두 번째로 크게 튀면 다시 겹치므로 합은 커진 본래 크기에서 시작한다.
+ const frames=digitPop[+q.large].slice();
+ frames[0]={opacity:1,transform:'translate(-50%,-50%) scale(1)'};
+ d.anim.effect.setKeyframes(frames);d.anim.currentTime=0;
+ old.el.merged=1;old.el.anim.cancel();
+ return true
+}
+// 큰 외침 두 줄만 함께 옮긴다. 연속 수 왼쪽, 고리 아래 등 가로와 세로의 틈을 함께 본다.
+const linkButtons=['#snd3','#ult','#s2','#s1','#atk'].map(id=>$(id));
+let linkSide=0;
+function placeLink(r,lines,used,buttons,head,hero,gems){
+ const fixed=used.concat(buttons);if(head)fixed.push(head);
+ const top=buttons.length?buttons[0].t+7:5,bottom=buttons.length?buttons.at(-1).t-6:X.H-5;
+ const minX=Math.ceil(5-r.l),maxX=Math.floor(X.W-5-r.r);
+ const minY=Math.ceil(top-r.t),maxY=Math.floor(bottom-r.b);
+ let best=Infinity,rank=Infinity,move;
+ function test(x,y){
+  if(x<minX||x>maxX||y<minY||y>maxY)return;
+  const hits=a=>collide(lines[0],a,x,y)||lines.length>1&&collide(lines[1],a,x,y);
+  if(fixed.some(hits))return;
+  // 글과 얼굴은 항상 비우고, 주인공을 가리기 전에 수정 자리를 먼저 양보한다.
+  const level=hero&&hits(hero)?2:gems.some(hits)?1:0;
+  const side=hero?Math.sign(r.t+r.b+2*y-hero.t-hero.b):0;
+  const cross=linkSide&&side!==linkSide;
+  const cost=x*x+y*y+(cross?(X.H*.4)**2:0);
+  if(level<rank||level===rank&&cost<best){rank=level;best=cost;move={x,y,side}}
+ }
+ test(0,0);
+ if(rank!==0){
+  const xs=new Set([0,minX,maxX,-parseFloat(link.style.left||0)]);
+  const ys=new Set([0,minY,maxY,-parseFloat(link.style.marginTop||0)]);
+  for(const a of [...fixed,hero,...gems])if(a)for(const line of lines){
+   const left=Math.floor(a.l-line.r-7),right=Math.ceil(a.r-line.l+7);
+   const up=Math.floor(a.t-line.b-7),down=Math.ceil(a.b-line.t+7);
+   if(left>=minX&&left<=maxX)xs.add(left);if(right>=minX&&right<=maxX)xs.add(right);
+   if(up>=minY&&up<=maxY)ys.add(up);if(down>=minY&&down<=maxY)ys.add(down)
+  }
+  for(const y of ys)for(const x of xs)test(x,y)
+ }
+ // 첫 확대가 줄기도 전에 가려진 쪽에 잠깐 나타났다가 반대편으로 뛰는 것을 막는다.
+ if(rank>0&&!linkSide&&shoutAnim.currentTime<80)return;
+ if(move)linkSide=move.side;
+ return move
+}
 export function arrangeText(){
  const flying=playing(shoutAnim),pr=praise.classList.contains('fly')&&praise.getAnimations()[0];
  const banner=cut.classList.contains('fly')&&cut.getAnimations().length;
@@ -180,7 +319,7 @@ export function arrangeText(){
  layoutDirty=false;
  if(!combo.classList.contains('on')&&combo.style.visibility&&!combo.getAnimations().length)unshiftText(combo);
  if(!msg.classList.contains('on')&&msg.style.visibility&&!msg.getAnimations().length)unshiftText(msg);
- const items=[],used=[];let extra=0;
+ const items=[],used=[],blocked=[];let extra=0,lines,buttons;
  // 같은 외침의 두 줄, 연속 수와 단위는 각각 함께 움직인다.
  if(banner)used.push(bounds(cut));
  if(msg.classList.contains('on')||msg.getAnimations().length){
@@ -188,6 +327,7 @@ export function arrangeText(){
  }
  if(combo.classList.contains('on')||combo.getAnimations().length)items.push([combo,union(bounds(combo),bounds(combo.firstElementChild,true))]);
  if(flying){
+  buttons=$('#ui').hidden?[]:linkButtons.map(e=>bounds(e));
   const r=bounds(link.firstElementChild,true);
   if(link.children.length>1){
    const sub=link.lastElementChild,line=bounds(sub);
@@ -198,8 +338,8 @@ export function arrangeText(){
     extra=Math.ceil((r.b+4-line.t)/m.d);
     line.t+=extra*m.d;line.b+=extra*m.d;line.l+=extra*m.c;line.r+=extra*m.c
    }
-   union(r,line)
-  }
+   lines=[{...r},line];union(r,line)
+  }else lines=[r]
   items.push([link,r])
  }
  if(pr)items.push([praise,bounds(praise)]);
@@ -209,45 +349,88 @@ export function arrangeText(){
   const sub=link.lastElementChild;sub.lift=(sub.lift||0)+extra;
   sub.style.translate='0 '+sub.lift+'px'
  }
- let face;
+ const boss=X.boss?.on&&X.boss;
+ if(flying){X.cam.updateMatrixWorld();faceT=-9}
+ const hero=flying&&heroBox(X.me),gems=flying&&boss?crystalBoxes(boss):[];
+ const face=boss&&(flying||spots.length||pr)&&bossFace();
+ const head=face&&{l:face.x-face.w,r:face.x+face.w,t:face.y-face.h,b:face.y+face.h};
  for(const [e,r,q] of items){
   if(r.r<=r.l){e.style.visibility='';continue}
   let dx=0,dy=0;
-  if(used.some(a=>collide(r,a))){
+  const avoid=(q||e===praise)&&head;
+  if(e===link){
+   const move=placeLink(r,lines,used,buttons,head,hero,gems);
+   if(!move){e.style.visibility='hidden';continue}
+   dx=move.x;dy=move.y;
+   if(dx){
+    const left=(parseFloat(e.style.left)||0)+dx;
+    e.style.left=left+'px';e.style.right=-left+'px'
+   }
+   if(dy)e.style.marginTop=((parseFloat(e.style.marginTop)||0)+dy)+'px';
+   if(dx||dy)hudT=-9;
+   for(const line of lines){
+    line.l+=dx;line.r+=dx;line.t+=dy;line.b+=dy;used.push(line)
+   }
+   e.style.visibility='';continue
+  }
+  if(used.some(a=>collide(r,a))||avoid&&collide(r,avoid)){
    // 이미 사라지는 중인 글은 새 자리로 튀지 않게 바로 거둔다.
    if(q&&e.anim.currentTime>=q.fade){e.anim.cancel();continue}
    if(e===praise&&pr.currentTime>=pr.effect.getTiming().duration*.75){e.classList.remove('fly');continue}
-   if(face===undefined)face=bossFace();
    let best=Infinity;
    function test(x,y){
-    const cost=x*x+y*y;if(cost>=best||r.l+x<0||r.r+x>X.W||r.t+y<0||r.b+y>X.H)return;
+    let cost=x*x+y*y;if(cost>=best||r.l+x<0||r.r+x>X.W||r.t+y<0||r.b+y>X.H)return;
     if(q&&(q.x+x<q.w+6||q.x+x>X.W-q.w-6||q.y+y<130||q.y+y>X.H-q.h-6))return;
     if(q?.nearby&&((q.x+x-q.px)**2+(q.y+y-q.py)**2>4900))return;
-    if(face&&(q||e===link||e===praise)&&r.l+x<face.x+face.w&&r.r+x>face.x-face.w&&r.t+y<face.y+face.h&&r.b+y>face.y-face.h)return;
+    if(avoid&&collide(r,avoid,x,y))return;
     if(used.some(a=>collide(r,a,x,y)))return;
     best=cost;dx=x;dy=y
    }
-   for(const a of used){
+   function edges(a){
     test(0,Math.ceil(a.b-r.t+5));
+    if(q&&a.t-(r.b-r.t)>135)test(0,Math.floor(a.t-r.b-5));
     if(q){
-     if(a.t-(r.b-r.t)>130)test(0,Math.floor(a.t-r.b-5));
      test(Math.floor(a.l-r.r-5),0);test(Math.ceil(a.r-r.l+5),0)
     }
+   }
+   for(const a of used)edges(a);
+   if(avoid)edges(avoid);
+   if(best===Infinity&&q?.nearby){
+    // 가로·세로만 움직여 못 찾은 대각선 빈자리까지 확인한 뒤에만 합친다.
+    for(const [x,y] of RING)test(Math.round(q.px-q.x+x),Math.round(q.py-q.y+y));
+    if(best===Infinity){
+     // 다른 글 바로 위·아래에서 타점 반경 70px 안에 들어오는 가로 구간을 본다.
+     const cx=q.px-q.x,cy=q.py-q.y;
+     function row(y){
+      const d=70**2-(y-cy)**2;if(d<=0)return;
+      const span=Math.sqrt(d);
+      test(Math.round(cx),y);test(Math.ceil(cx-span),y);test(Math.floor(cx+span),y)
+     }
+     row(Math.round(cy));
+     for(const a of used){row(Math.floor(a.t-r.b-5));row(Math.ceil(a.b-r.t+5))}
+    }
+    if(best===Infinity&&!q.seen)blocked.push(q)
    }
    // 필살기 띠가 지나가거나 첫 확대가 줄면 원래 애니메이션에서 다시 빈자리를 찾는다.
    if(best===Infinity||banner&&(e===msg||e===combo)&&collide(r,used[0])){e.style.visibility='hidden';continue}
    if(q){
     q.x+=dx;q.y+=dy;e.style.left=q.x+'px';e.style.top=q.y+'px'
-   }else{
+   }else if(dy){
     e.style.marginTop=((parseFloat(e.style.marginTop)||0)+dy)+'px';hudT=-9
    }
    r.l+=dx;r.r+=dx;r.t+=dy;r.b+=dy
   }
   if(e.style.visibility)e.style.visibility='';
+  if(q?.nearby){q.seen=true;r.digit=q}
   used.push(r)
  }
+ // 뒤에 생긴 숫자가 먼저 자리를 잡을 수도 있으므로 배치를 마친 뒤 합친다.
+ if(!boss)for(const q of blocked)mergeDigit(q,used)
 }
-function unshiftText(e){e.style.marginTop='';e.style.visibility=''}
+function unshiftText(e){
+ e.style.marginTop='';e.style.visibility='';
+ if(e===link){e.style.left=e.style.right='';linkSide=0}
+}
 let bigT=-9,bigN=0,lastStop=-9,lastMs=0;
 // 짧은 멈춤: 0.1초 안에는 가장 센 것 하나만
 export function stop(ms){if(G.t-lastStop<.1&&ms<=lastMs)return;lastStop=G.t;lastMs=ms;G.stop=Math.max(G.stop,ms/1000)}
@@ -286,24 +469,12 @@ export function resetCombat(){
  clearTimeout(sayT);msg.classList.remove('on');shoutAnim?.cancel();fwdAnim?.cancel();
  clearTimeout(pfT);document.body.classList.remove('pf');
  for(const e of [combo.firstElementChild,$('#flash')])for(const a of e.getAnimations())a.cancel();
- for(const d of nums)d.anim?.cancel()
+ for(const d of nums){d.anim?.cancel();d.merged=0}
 }
 export function dropCombo(){G.combo=0;combo.classList.remove('on');hudT=-9}
 export function shout(t,c='#ffd84d',sub=''){
  unshiftText(link);const e=link,fs=Math.min(1,7/[...t].length);e.innerHTML=`<b>${t}</b>${sub?`<span>${sub}</span>`:''}`;e.style.setProperty('--k',c);e.style.setProperty('--fs',fs);hudT=-9;
  fwdAnim?.cancel();fwdAnim=$('#fwd').animate([{opacity:0},{opacity:0}],{duration:1000});
- // 기울어진 제목과 작은 글을 한 덩어리로 옮기고, 숫자도 옮긴 자리를 피한다.
- const face=bossFace();
- if(face){
-  const boxes=hud(true),lines=boxes.slice(-e.children.length);
-  if(lines.some(q=>Math.abs(q.x-face.x)<q.w+face.w&&Math.abs(q.y-face.y)<q.h+face.h)){
-   const top=lines[0].y-lines[0].h,end=lines.at(-1).y+lines.at(-1).h;
-   const up=Math.floor(face.y-face.h-end-3),down=Math.ceil(face.y+face.h-top+3);
-   const clear=top+up>=130&&boxes.slice(0,-lines.length).every(q=>top+up>q.y+q.h);
-   const dy=clear&&(end+down>X.H||-up<down)?up:Math.min(down,X.H-end);
-   e.style.marginTop=dy+'px';for(const q of lines)q.y+=dy
-  }
- }
  // 첫 장면의 기울기(7도)와 테두리를 포함해 긴 외침도 화면 안에서 커진다.
  const font=(X.W>=700?92:X.W*.1)*fs;
  const width=Math.max(wordWidth(t,font/18)+8,sub?[...sub].length*15+28:0);

@@ -1,5 +1,5 @@
 // 10번 스테이지 「그믐달 마루」: 억새 산길 → 별바다 위 달빛 발판 → 달 제단. 내가 친 자리를 달그림자가 한 번 더 친다
-import * as THREE from 'three';
+import * as THREE from 'three';import {coverHero} from '../fx.js';
 import {G,X,V,rnd,clamp,smooth,dirTo,fwd,angd,calm} from '../state.js';import {S} from '../sound.js';import {cx,hw,lim,BC,BR} from '../level.js';import {say,shout,num,boom,hurt,shake,hit} from '../combat.js';import {reg,aiming,mkDrop} from '../mobs.js';import {hop,dash,gun,leap,swipe} from '../brains.js';import {lateRun} from '../boss.js';import {ooze,danger} from '../hazards.js';
 import * as SH from './s10shadow.js';import {Boss} from './s10boss.js';
 // ---------- 도우미 ----------
@@ -141,16 +141,16 @@ export default{no:10,name:'그믐달 마루',bgm:'bgm10',heapGap:[68,80],files:[
   // 달 바위
   this.bl=[0,1,2].map(()=>{const m=moonRock();m.castShadow=true;m.visible=false;W.s.add(m);return m});
   // 응원하는 친구들: 앞 스테이지의 보스 일곱
-  const tx=new THREE.TextureLoader().load('assets/cheer.webp');W.s.addEventListener('removed',()=>{SH.reset(false);tx.dispose();this.sea=this.pd=this.bl=this.fr=this.bk=this.ls=null});tx.colorSpace=THREE.SRGBColorSpace;const cm=new THREE.MeshBasicMaterial({map:tx,transparent:true,alphaTest:.35,color:0xe4e8ff,side:THREE.DoubleSide});
+  const tx=new THREE.TextureLoader().load('assets/cheer.webp');W.s.addEventListener('removed',()=>{SH.reset(false);tx.dispose();this.sea=this.pd=this.bl=this.fr=this.bk=this.ls=null});tx.colorSpace=THREE.SRGBColorSpace;const cm=new THREE.MeshBasicMaterial({map:tx,transparent:true,...coverHero,alphaTest:.35,color:0xe4e8ff,side:THREE.DoubleSide});
   this.fr=FR.map(([n,h],i)=>{const g=new THREE.PlaneGeometry(1,1).translate(0,.5,0),v=g.attributes.uv,cxx=i%4,cy=i<4?1:0;for(let k=0;k<4;k++)v.setXY(k,(cxx+v.getX(k)*.99+.005)/4,(cy+v.getY(k)*.99+.005)/2);const m=new THREE.Mesh(g,cm),sd=i%2?1:-1,u=[143.4,144.6,146.6,147.8,150,151.2,153.2][i];m.position.set(cx(-u)+sd*(hw(-u)+1.25+(i%3)*.3),-.05,-u);m.scale.setScalar(h);m.rotation.x=-.34;m.userData={h,home:m.position.clone(),i};W.s.add(m);return m});
   const fl=[];for(const m of this.fr)fl.push({u:-m.userData.home.z,x:m.userData.home.x,y:-.42,s:1,r:m.userData.i});W.put(P('pad'),.64,fl)},
- tick(W,dt,t){if(!W.mg){W.mg=1;const o=part('moonset','moongate');for(const q of W.gates){const m=new THREE.Mesh(o.geometry,new THREE.MeshLambertMaterial({map:o.material.map,transparent:true})),b=new THREE.Box3().setFromObject(o),k=9.6/(b.max.x-b.min.x),h=new THREE.Group();o.matrixWorld.decompose(m.position,m.quaternion,m.scale);h.add(m);h.scale.setScalar(k);h.position.y=-b.min.y*k-2.7;q.g.clear();q.g.add(h);q.m=m}}
+ tick(W,dt,t){if(!W.mg){W.mg=1;const o=part('moonset','moongate');for(const q of W.gates){const m=new THREE.Mesh(o.geometry,new THREE.MeshLambertMaterial({map:o.material.map,transparent:true,...coverHero})),b=new THREE.Box3().setFromObject(o),k=9.6/(b.max.x-b.min.x),h=new THREE.Group();o.matrixWorld.decompose(m.position,m.quaternion,m.scale);h.add(m);h.scale.setScalar(k);h.position.y=-b.min.y*k-2.7;q.g.clear();q.g.add(h);q.m=m}}
   wind.value=t;if(SH.sh.on&&(!X.me||G.mode=='demo'||G.mode=='tame'||G.mode=='end'))SH.reset(false);if(!X.me){for(const q of this.pd)q.g.visible=false;for(const m of this.bl)m.visible=false}const p=W.sky.position,u=this.sea.material.uniforms;this.sea.position.set(p.x,-9,p.z-26);this.sea.visible=-p.z>38;u.t.value=t;u.f.value.copy(W.top.fog.color);u.m.value.set(p.x-9.5,p.z-(X.boss?21:15));
   const far=-p.z<128;for(const m of this.fr){const d=m.userData;m.visible=!far||G.mode=='end';if(!m.visible)continue;const k=Math.abs(Math.sin(t*3.85+d.i*.9)),j=calm.on?0:k*.34;m.position.y=d.home.y+j;const q=1+(k-.5)*.07;m.scale.set(d.h/q,d.h*q,1)}},
  kinds:['star','mjar','primrose','haetae','o_mob','o_rabbit','o_ember','o_crab','o_gob','o_cat','o_sheep'],
  boss:()=>new Boss,bossName:['달을 지키는 흰 여우','그믐'],wonSay:'그믐이 친구가 됐어요',bossSay:'그믐이 달려들 때 받아쳐요',
  reset(){this.home();this.bk=this.ls=null;SH.reset();SH.hook();pf=0;mv=0;boul=[];bT=0;for(const q of this.pd){q.up=0;q.y=-7;q.g.visible=false;q.on=q.gift=0}for(const m of this.bl)m.visible=false;for(const m of this.fr){m.position.copy(m.userData.home);m.userData.go=0}},
- enter(i){for(const b of boul)this.end(b);if(i==0)say('내가 친 곳을 달그림자가 또 쳐요! 적을 그곳으로 데려와요',3.8);if(i==1)say('주황색 땅을 피해요! 단물이 솟아요',3);if(i==2)say('해태가 불을 다 뿜으면 해태를 쳐요',2.8);if(i==3)say('홀린 친구들이 모두 다시 나왔어요!',2.8)},
+ enter(i){for(const b of boul)this.end(b);if(i==0)say('내가 친 곳을 달그림자가 또 쳐요! 적을 그곳으로 데려와요',3.8);if(i==1)say('주황색 땅을 피해요! 끈적한 물이 솟아요',3);if(i==2)say('해태가 불을 다 뿜으면 해태를 쳐요',2.8);if(i==3)say('홀린 친구들이 모두 다시 나왔어요!',2.8)},
  upd(dt){SH.upd(dt)},
  bossOn(){SH.drop()},
  warm(){SH.sh.on=true;SH.hook();SH.upd(.016);ooze(V(0,0,-4),{T:.05,life:.4});for(const q of this.pd)q.g.visible=true;for(const m of this.bl)m.visible=true},

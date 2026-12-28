@@ -1,5 +1,5 @@
 // 6번 스테이지 「먹빛 서고」: 책장 사이 한지 길 → 등잔 켜진 깊은 서고 → 먹실의 방. 바닥에 그어진 먹선을 쳐서 적 쪽으로 뒤집는다
-import * as THREE from 'three';
+import * as THREE from 'three';import {coverHero} from '../fx.js';
 import {G,X,DIFF,V,rnd,clamp,dirTo,fwd,angd,smooth} from '../state.js';import {S} from '../sound.js';import {ST,cx,hw,lim} from '../level.js';import {say,shout,num,boom,hurt,shake,hit,near} from '../combat.js';import {reg,aiming} from '../mobs.js';import {dash,leap} from '../brains.js';
 import {zoned,breath,geyser} from './zones.js';import {more} from './more.js';import * as P from './props.js';import {Boss} from './s6boss.js';
 // ---------- 도우미 ----------
@@ -31,7 +31,7 @@ export function inkLine(p,yaw,len,w,T,{onFlip,aim}={}){const m=new THREE.Mesh(st
 // 까만 털만 옅어지고 눈과 꼬리와 종이 목걸이는 늘 보인다. 등잔이 켜지면 테두리가 크림색으로 드러난다
 let lampT=0;const CREAM=new THREE.Color(0xffe9b8).multiplyScalar(3.4),COOL=new THREE.Color(0xbfe6ff);
 const pounce=dash({reach:6,len:6,w:1.6,T:.8,sp:16,rest:1.25,open:.7});
-reg('cat',{m:'cat',hp:38,tint:'#ffffff',cr:[.22,0,.6,-.3],init(m){m.hd=1;for(const q of m.mts){const f=q.onBeforeCompile;q.transparent=true;q.userData.hd={value:1};q.onBeforeCompile=s=>{f(s);s.uniforms.hd=q.userData.hd;s.fragmentShader=s.fragmentShader.replace('#include <common>','#include <common>\nuniform float hd;').replace('#include <map_fragment>','#include <map_fragment>\ndiffuseColor.a=mix(hd,1.,smoothstep(.16,.4,max(diffuseColor.r,diffuseColor.g)));')};q.customProgramCacheKey=()=>'inkcat'}},
+reg('cat',{m:'cat',hp:38,tint:'#ffffff',cr:[.22,0,.6,-.3],init(m){m.hd=1;for(const q of m.mts){const f=q.onBeforeCompile;q.transparent=true;Object.assign(q,coverHero);q.userData.hd={value:1};q.onBeforeCompile=s=>{f(s);s.uniforms.hd=q.userData.hd;s.fragmentShader=s.fragmentShader.replace('#include <common>','#include <common>\nuniform float hd;').replace('#include <map_fragment>','#include <map_fragment>\ndiffuseColor.a=mix(hd,1.,smoothstep(.16,.4,max(diffuseColor.r,diffuseColor.g)));')};q.customProgramCacheKey=()=>'inkcat'}},
  think(m,dt,d,a){pounce(m,dt,d,a);if(m.st=='go'&&d>2.2)m.v.lerp(fwd(a+Math.sin(G.t*1.1+m.ph)*1.5,3.4),Math.min(1,dt*4))},
  tick(m,dt){const lit=lampT>0,h=!m.on||lit||m.st!='go'||m.open>0||m.flash>.1?1:.16;m.hd+=(h-m.hd)*Math.min(1,dt*(h==1?16:3));for(const q of m.mts){q.userData.hd.value=m.hd;q.userData.u.rim.value.copy(lit?CREAM:COOL)}if(m.hd<.5&&Math.random()<.08)X.fx.p(m.pos.x+rnd(-.4,.4),rnd(.1,.7),m.pos.z+rnd(-.4,.4),0,.6,0,.6,.45,'#2a2f52',0)}});
 // 종이학: 내리꽂다가 한 번 꺾는다. 꺾을 자리와 길도 함께 보인다
