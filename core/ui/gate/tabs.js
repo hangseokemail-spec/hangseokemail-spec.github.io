@@ -113,7 +113,7 @@ const inner = async (pg, sel, calm, shot, L, hashes = [], max = 8) => {
   const step = async s => {
     if (s.hash) await pg.evaluate(h => { if (location.hash === h) dispatchEvent(new HashChangeEvent('hashchange')); else location.hash = h; }, s.hash);
     else if (s.main != null) { await pg.goto(root, { waitUntil: 'load' }); await calm(pg); await pg.evaluate(fsrc); await pg.evaluate(i => window.__tab[i]?.click(), s.main); }
-    else { await look(); await pg.evaluate(s => (s.pick ? window.__picks[s.pick] : window.__rows[s.k]?.[s.i])?.click(), s); }
+    else { await look(); await pg.evaluate(s => { const e = s.pick ? window.__picks[s.pick] : window.__rows[s.k]?.[s.i]; if (e) e.click ? e.click() : e.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true })); }, s); }
     await calm(pg);
   };
   const home = new URL(root), go = async S => { for (const s of S) await step(s); return new URL(pg.url()).pathname === home.pathname; };

@@ -1171,7 +1171,7 @@ def said_parts(ko, en=''):
     한 문장에 서로 다른 전망이 둘이면 어느 쪽인지 모르므로 읽지 않는다. '~에서'와 'from' 뒤의 앞선 값은 뺀다."""
     if re.search(r'(대|릿수) [초중후]+반', ko or ''):
         got = []
-        for c in re.split(r'[,.;]|(?<=고) |(?<=며) |지만', re.sub(r'(?:\d+%대|한 자릿수) [초중후]+반에서', '', ko)):
+        for c in re.split(r'[,.;]|(?<=고) |(?<=며) |지만', re.sub(r'(?:\d+%대|한 자릿수) [초중후]+반(?: (?:역성장|성장|증가|감소|하락|상승))?에서', '', ko)):
             if a := [(int(t or 0), w) for t, w in re.findall(r'(?:(?<!\d)(\d{1,2}0)%대|한 자릿수) (초중반|중후반|초반|중반|후반)', c)]:
                 level = re.search(r'반(?:으)?로 (?:하락|감소|낮|줄|떨어|내려)', c) and not re.search(r'감소[폭율]|하락[폭률]', c)
                 got.append((a, not level and bool(re.search(r'감소|하락|역성장|줄', c))))
@@ -1474,9 +1474,10 @@ def main():
                 json.dump(D, open(os.path.join(a.json, f'{t}.json'), 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
             late = max([d for p in (D.get('firm') or {}).get('pr') or [] for d in [p['said_on']] + [x['on'] for x in p.get('later') or []]], default='')
             pf = a.pool and D.get('fq') and os.path.join(a.pool, t, f"{D['fq']}.json")
-            if pf and not (os.path.exists(pf) and late > (D.get('call_date') or late)):   # 지난 분기 보관본에 그 뒤 콜의 말을 섞지 않는다
+            past = late > (D.get('call_date') or late)   # 지난 분기 보관본에 그 뒤 콜의 말을 섞지 않는다(처음 보관하면 회사 기록을 비운다)
+            if pf and not (past and os.path.exists(pf)):
                 os.makedirs(os.path.join(a.pool, t), exist_ok=True)
-                json.dump(D, open(os.path.join(a.pool, t, f"{D['fq']}.json"), 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
+                json.dump({**D, 'firm': None} if past else D, open(pf, 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
             js = json.dumps(D, ensure_ascii=False, separators=(',', ':')).replace('</', '<\\/')
             open(os.path.join(a.out, 'c', f'{t}.html'), 'w', encoding='utf-8').write(
                 tpl.replace('/*__D__*/{}', js).replace('__TITLE__', f"{D['ko']} {D['period'] or ''} — 실적 레이더"))
