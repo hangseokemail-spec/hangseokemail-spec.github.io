@@ -136,6 +136,8 @@ h1,h2,h3,.btn{font-family:"Jua",system-ui,sans-serif;font-weight:400}
 #game,#game *{touch-action:none;-webkit-user-select:none;user-select:none}
 #cam{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 #world{position:absolute;inset:0;overflow:hidden}
+/* 하늘 비행의 몬스터는 z-index가 커서 단추와 안내를 덮는다. 몬스터끼리의 앞뒤만 정하게 가둔다 */
+#game:has(#sky3d[style*="block"]) #world{isolation:isolate}
 #game.dead #cam,#game.dead #world{filter:grayscale(1) brightness(.5);transition:filter 1.2s}
 .box{position:absolute;border:2px dashed rgba(200,241,105,.6);border-radius:12px;pointer-events:none}
 .box span{position:absolute;left:-2px;top:-22px;background:rgba(200,241,105,.9);color:#14121f;font-size:13px;padding:0 8px;border-radius:8px;white-space:nowrap}
@@ -416,6 +418,7 @@ body:has(#pause[style*="flex"]) #toast{visibility:hidden}
 @media(max-width:400px) and (orientation:portrait){#slots .w{width:70px;height:70px}}
 /* 가로 결과 창: 제목, 별, 점수를 한 줄에, 물음과 이름 칸을 한 줄에 */
 .mon.lowtag .nm,.mon.lowtag .hp{visibility:hidden}
+.mon .nm,.mon .hp{translate:0 var(--tg,0px)}
 @media(max-height:500px) and (orientation:landscape){#game #clear .card{padding:8px 18px 0}#game #clear h2,#game #clear .st,#game #clear #clSc{display:inline-block;vertical-align:middle;line-height:1.25}#game #clear h2{font-size:22px}#game #clear .st{font-size:22px;margin:0 8px;letter-spacing:2px}#game #clear #clSc{font-size:24px!important}#game #clP{margin:0!important;font-size:14px}#game #clM{gap:4px;margin:4px 0}#game #clM span{font-size:13px;padding:2px 8px}#game #clear .nextG{margin:2px 0;font-size:14px}#game .nmAsk{padding:6px 12px;margin:4px 0 2px}#game .nmAsk b{font-size:16px;white-space:nowrap}#game .nmAsk small{margin-top:2px}#game .nmAsk .r{margin-top:4px}#game #nmA.on,#game #nmB.on{display:grid;grid-template-columns:max-content minmax(0,1fr);align-items:center;gap:2px 10px}#game #nmA .r,#game #nmB .r{margin-top:0}#game #nmA small,#game #nmB small{grid-column:1/3}#game #over .card{padding:8px 18px 0}#game #ovH,#game #ovSc{display:inline-block;vertical-align:middle;line-height:1.25;margin:0}#game #ovH{font-size:22px;margin-right:10px}#game #ovSc{font-size:26px}#game #over .did{margin:2px 0;font-size:14px}#game #ovDid{gap:4px;margin:2px 0}#game #ovDid span{font-size:13px;padding:2px 8px}#game #over .nextG{margin:2px 0;font-size:14px}}
 @media(max-height:500px) and (orientation:landscape){#game #hz{top:calc(96px + env(safe-area-inset-top));left:206px;right:12px;max-width:440px;flex-flow:row wrap;justify-content:center;gap:4px 10px}#game #hz .prac{margin:0 30%}#game #hzIc{height:54px;zoom:.8}#game #hz b{font-size:18px;padding:3px 12px}#game #hzB{font-size:20px;padding:8px 18px}#game #hzBar{order:9;width:100%;max-width:320px}}
 /* 피할 때는 빨간 표적과 화살표가 먼저: 칭찬·알림은 감췄다가 나중에, 콤보 그림과 글자는 흐리게 */
@@ -671,6 +674,7 @@ body{word-break:keep-all;overflow-wrap:anywhere}
 @media(max-height:500px) and (orientation:landscape){#game:has(#banner[style*="block"]) #hint{visibility:hidden}}
 @media(max-width:620px) and (max-height:500px) and (orientation:landscape){body #toast{left:334px}}
 @media(max-width:620px) and (max-height:500px) and (orientation:landscape){#game #hint{max-width:268px;font-size:14px}#game:has(#hz[style*="flex"]) #combo{visibility:hidden}#game #praise{left:200px;right:78px}#game #praise small{white-space:normal}}
+@media(max-width:620px) and (max-height:500px) and (orientation:landscape){body:has(#toast[style*="block"]) #goal{visibility:hidden}}
 @media(max-width:620px) and (max-height:500px) and (orientation:landscape){#game #hz{gap:4px 6px}#game #hzB{font-size:18px;padding:8px 10px}}
 </style>
 <section id="armS" class="screen page"><header><h2>무기고</h2><button class="btn ghost sm" data-back>닫기</button></header>
@@ -1879,8 +1883,9 @@ function frame(){const raw=performance.now(),gap=raw-rawLast;rawLast=raw;if(gap>
    if(e.stagger)bossStagger(e,now);
    const q=place(e);e.sx=q.x;e.sy=q.y;e.size=q.size;e.el.style.width=e.el.style.height=q.size+'px';e.el.style.transform=`translate3d(${q.x-q.size/2}px,${q.y-q.size/2}px,0)`;
    // 이름표가 단추 뒤로 들어가거나 화면 끝에 걸리면 반만 보이지 않게 숨긴다
-   if(!(G.tagT>now)){G.tagT=now+500;G.tagB=[...document.querySelectorAll('#arms .w,#skills .sk,#hint:not(:empty),#radar,#waveC,#meBox,#bossBar,#hz')].map(b=>b.getBoundingClientRect())}
-   {const x=Math.max(48,q.size*.32),y=q.y-q.size/2;e.el.classList.toggle('lowtag',q.x<20||q.x>innerWidth-20||G.tagB.some(b=>b.width&&q.x+x>b.left&&q.x-x<b.right&&y-34<b.bottom&&y>b.top))}
+   if(!(G.tagT>now)){G.tagT=now+500;const R=s=>[...document.querySelectorAll(s)].map(b=>b.getBoundingClientRect()).filter(b=>b.width);G.tagB=R('#arms .w,#skills .sk,#hint:not(:empty),#radar,#hz');G.tagH=R('#meBox,#waveC,#bossBar,#goal,#combo:not(:empty)')}
+   // 위쪽 막대에 걸리는 이름표는 숨기지 않고 막대 아래로 내려 단다
+   {const x=Math.max(48,q.size*.32),y=q.y-q.size/2,f=Math.max(0,...G.tagH.filter(b=>q.x+x>b.left&&q.x-x<b.right).map(b=>b.bottom)),d=Math.max(0,f+38-y),z=y+d;e.el.style.setProperty('--tg',d+'px');e.el.classList.toggle('lowtag',q.x<20||q.x>innerWidth-20||d>q.size*.7||G.tagB.some(b=>q.x+x>b.left&&q.x-x<b.right&&z-34<b.bottom&&z>b.top))}
    e.el.style.zIndex=e.anc.kind==='f3d'?Math.round(400-e.anc.z):'';
    if(e.ghost&&Math.hypot(W/2-q.x,H/2-q.y)<q.size*.42)aim=true}
   $('cross').classList.toggle('on',aim);G.aim=aim;if(now>(G.hkT||0)){G.hkT=now+90;hintKeys(now)}if(!Fd.flight)drawInd();moveShots(now);if(G.hz)hzTick(now,dt);if(G.pat&&now>G.pat.until)patEnd();$('slowFx').style.display=now<G.slowAll?'block':'none';$('mirrorFx').style.display=now<G.mirror?'block':'none';
