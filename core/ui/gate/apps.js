@@ -31,7 +31,12 @@ const APPS = {
   brief: {
     menu: '.top .tab', edge: '.nf-side p,.nf-key p,.nf-con p,.hn-d p,.hn-d li,.po-th,.ne-c li,.nf-ov p',
     fill: '.nf-side,.nf-key,.nf-buy,.nf-mv,.nf-con',
-    pages: J => ['front', 'hot', 'brief', 'desk', 'earn', 'etf', 'chart', 'port', 'chart/NVDA', ...pick(J('pb/board.json').rows, r => r.buy.a, 'n', 'px').slice(0, 2).map(t => 'chart/' + t)].map(h => '/brief/#' + h),
+    // 새 첫 장(layout 3, 12/29 호부터)은 탭이 없다: 첫 장, 기사마다 한 화면, 지난 호 두 화면을 본다
+    pages: J => {
+      const d = J('core/brief/editions/index.json').editions[0].edition, e = J(`core/brief/editions/${d}.json`);
+      const h = e.layout === 3 ? ['front', ...e.front.hot.map((_, i) => `front/${d}/${i + 1}`), 'front/2026-12-25', 'hot/2026-12-25'] : ['front', 'hot', 'brief', 'desk', 'earn', 'etf', 'chart', 'port', 'chart/NVDA', ...pick(J('pb/board.json').rows, r => r.buy.a, 'n', 'px').slice(0, 2).map(t => 'chart/' + t)];
+      return h.map(x => '/brief/#' + x);
+    },
   },
   // 잠긴 앱: 문에서는 비밀번호 화면만 본다. 내용은 out.json을 넣은 폴더로 따로 본다: gate.js mapfull --dir <폴더>
   map: {
