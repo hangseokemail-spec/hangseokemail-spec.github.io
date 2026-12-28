@@ -10,18 +10,19 @@ import argparse, datetime as D, glob, json, os, re
 
 KST = D.timezone(D.timedelta(hours=9))
 STATE = {'정상': 'rest', '늦음': 'late', '고장': 'bad', '쉼': 'off', '모름': 'late'}
-# 정거장: (이름표, 화면 이름, 그림, [(앱 이름, fresh_map의 id, 도는 중을 알아볼 작업 이름)])
+# 정거장: (이름표, 화면 이름, 그림, 도는 중에 보일 말, [(앱 이름, fresh_map의 id, 도는 중을 알아볼 작업 이름)])
+# 다섯이면 첫째가 가운데, 나머지는 왼쪽 위, 오른쪽 위, 왼쪽 아래, 오른쪽 아래 차례로 놓인다.
 STOPS = [
-    ('data', '자료 창고', 'archive', [
+    ('data', '재료', 'archive', '받는 중', [
         ('시세', 's_px', 'prices-|toss-|kis-'), ('금리와 물가', 's_mac', 'macro-|feed-macro'), ('공시와 뉴스', 's_big', 'feed-sec|alpaca-news'),
-        ('실적', 's_earn', 'fh-earnings|yf-est|earnings-'), ('리포트', 's_rep', 'report-sync|digest-'), ('리서치', 'research', 'research-hub'), ('ETF', 'etf', 'etf-')]),
-    ('view', '분석실', 'desk', [
-        ('시장국면', 'regime', 'regime-'), ('실적 레이더', 'radar', 'radar-'), ('TOP100', 'top100', 'top100-'), ('저울', 'fund', 'fund-daily'), ('타점', 'ta', 'ta-build'),
-        ('차트', 'chart', 'chart-'), ('대세', 'stance', 'stance-watch'), ('판단 기준', 'criteria', 'criteria-judge')]),
-    ('news', '신문사', 'write', [('새 브리프', 'brief', 'brief-|fresh-gate-brief'), ('석코노미', 'seoko', 'seokonomy-')]),
-    ('acct', '알림과 계좌', 'broadcast', [('석스 콜', 'pb', 'pb-'), ('추천 포트', 'ports', 'wealth-ports'), ('계좌별 추천', 'acct', 'wealth-acct'), ('매매 알림', 'alert', 'wealth-trigger')]),
+        ('실적', 's_earn', 'fh-earnings|yf-est|earnings-'), ('리포트', 's_rep', 'report-sync|digest-')]),
+    ('brief', '브리프', 'write', '쓰는 중', [('브리프', 'brief', 'brief-|fresh-gate-brief')]),
+    ('radar', '실적 레이더', 'research', '계산 중', [('실적 레이더', 'radar', 'radar-')]),
+    ('top100', '기업 TOP100', 'desk', '계산 중', [('기업 TOP100', 'top100', 'top100-')]),
+    ('wealth', '자산관리', 'broadcast', '계산 중', [('추천 포트', 'ports', 'wealth-ports'), ('계좌별 추천', 'acct', 'wealth-acct')]),
 ]
-LINKS = [('data', 'news'), ('data', 'view'), ('view', 'news'), ('view', 'acct')]
+# 앱에서 앱으로 가는 길은 실제로 자료를 넘길 때만 더한다(예: ('radar', 'brief')). 모서리끼리는 위, 아래, 양옆만 잇는다. 대각선은 가운데 재료와 겹친다.
+LINKS = [('data', 'brief'), ('data', 'radar'), ('data', 'top100'), ('data', 'wealth')]
 
 
 def running(folder):
@@ -38,7 +39,7 @@ def running(folder):
 
 def build(fresh, run, now):
     F, stops = {x['id']: x for x in fresh['items']}, []
-    for sid, name, pic, apps in STOPS:
+    for sid, name, pic, ing, apps in STOPS:
         A = []
         for an, fid, pat in apps:
             f = F.get(fid)
@@ -46,7 +47,7 @@ def build(fresh, run, now):
                 continue
             st = 'run' if any(re.match(f'(?:{pat})', j) for j in run) else STATE.get(f['state'], 'late')
             A.append({'name': an, 's': st, 'last': f.get('ran'), 'next': f.get('next')})
-        stops.append({'id': sid, 'name': name, 'pic': pic, 'apps': A})
+        stops.append({'id': sid, 'name': name, 'pic': pic, 'ing': ing, 'apps': A})
     return {'built': now.isoformat(timespec='minutes'), 'live': now - D.datetime.fromisoformat(fresh['at']) < D.timedelta(minutes=90), 'map_last': fresh['at'], 'stops': stops, 'links': LINKS}
 
 

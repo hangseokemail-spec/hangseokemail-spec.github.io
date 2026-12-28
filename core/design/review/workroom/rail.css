@@ -40,3 +40,7 @@ body.rail .mapbox #rail .stn{height:37%;width:auto}
 /* 낮은 창: 산과 울타리를 남기고 방을 그 바로 아래부터 */
 @media (max-height:860px) and (min-width:901px){#rail .fen{display:block}body.rail .mapbox #rail .stn{height:36%}#stale{left:235px;top:15px}}
 @media (max-width:640px){.stn .ln u{display:none}.stn .ln{font-size:12px;padding:4px 7px;letter-spacing:-.02em}.stn .ap{flex-wrap:nowrap;gap:3px;padding:0 4px}.stn .ap i{width:10px;height:10px;border-width:2px}#rail .way{scale:.75}}
+/* 정거장 다섯: 가운데 재료, 네 모서리에 네 앱 */
+body.rail .mapbox #rail.five .stn{height:27%}#rail.five .stn .ap{bottom:22px}
+@media (max-width:640px){body.rail .mapbox:has(#rail.five){aspect-ratio:1/1.55!important}body.rail .mapbox #rail.five .stn{height:22.5%}#rail.five .stn .ap{bottom:18px}#rail.five .stn .nm{font-size:13px}#rail.five .way{scale:.66}}
+@media (max-height:860px) and (min-width:901px){body.rail .mapbox #rail.five .stn{height:25%}#rail.five .way{scale:.78}}

@@ -1,7 +1,8 @@
 /* 작업실 지도의 둘째 장, 금융 노선도. 자료는 state.map(없으면 map.json). 하늘과 산과 들은 작업실 것을 그대로 쓴다. */
 window.WRRail = (() => {
   const $ = s => document.querySelector(s), esc = t => String(t ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
-  const AT = { data: [25, 22], view: [75, 22], news: [25, 76], acct: [75, 76] };
+  const AT4 = { data: [25, 22], view: [75, 22], news: [25, 76], acct: [75, 76] }, FIVE = [[50, 48], [20, 16], [80, 16], [20, 80], [80, 80]];
+  let AT = AT4;   // 정거장이 다섯이면 첫째(재료)가 가운데, 나머지 네 앱이 네 모서리(왼쪽 위, 오른쪽 위, 왼쪽 아래, 오른쪽 아래)
   const W = { run: '도는 중', rest: '대기', late: '늦음', bad: '고장', off: '쉼' };
   let M = null, on = false, sig = '';
   const kst = o => iso => new Intl.DateTimeFormat('ko-KR', { timeZone: 'Asia/Seoul', ...o }).format(new Date(iso));
@@ -11,15 +12,19 @@ window.WRRail = (() => {
   const stateOf = s => { const A = s.apps.map(a => a.s), live = A.filter(x => x !== 'off'); return A.includes('bad') ? 'bad' : A.includes('late') ? 'late' : A.includes('run') ? 'run' : live.length ? 'rest' : 'off'; };
   const soon = s => s.apps.filter(a => a.next).sort((a, b) => Date.parse(a.next) - Date.parse(b.next))[0];
   function line(s) {
-    const st = stateOf(s), L = s.apps.filter(a => a.s === st).map(a => a.name), n = soon(s);
+    const st = stateOf(s), one = s.apps.length === 1, L = s.apps.filter(a => a.s === st).map(a => a.name), n = soon(s), ing = s.ing || { data: '받는 중', view: '계산 중', news: '쓰는 중' }[s.id] || '도는 중';
+    if (one && st === 'off') return '쉼';
+    if (one && st === 'run') return ing;
+    if (one && (st === 'bad' || st === 'late')) return s.apps[0].last ? `마지막 ${when(s.apps[0].last).replace(/^오늘 /, '')}` : W[st];
     if (st === 'off') return '모두 쉼';
     if (st === 'bad' || st === 'late') return `${L.join(', ')} ${W[st]}`;
-    if (st === 'run') return `${L.join(', ')} ${{ data: '받는 중', view: '계산 중', news: '쓰는 중' }[s.id] || '도는 중'}`;
-    return n ? `${when(n.next)}\u0001 시작` : '대기';
+    if (st === 'run') return `${L.join(', ')} ${ing}`;
+    return n ? `${one ? when(n.next).replace(/^오늘 /, '') : when(n.next)}\u0001 시작` : '대기';
   }
   function draw() {
     const box = $('#rail'); if (!box || !M) return;
     const bw = box.clientWidth, bh = box.clientHeight, k = JSON.stringify(M) + bw + ',' + bh + day(Date.now()) + Math.floor(Date.now() / 6e5) + (document.querySelector('#map')?.dataset.season || ''); if (k === sig) return;
+    const five = M.stops.length === 5; AT = five ? Object.fromEntries(M.stops.map((s, i) => [s.id, FIVE[i]])) : AT4; box.classList.toggle('five', five);
     const by = Object.fromEntries(M.stops.map(s => [s.id, s])), flow = (a, b) => by[a].apps.some(x => x.s === 'run') && stateOf(by[b]) !== 'off';   // 앞 방이 돌고 있을 때만 길이 흐른다
     const G = $('#ground'); sig = G ? k : '';
     if (G && innerWidth > 640) { const m = $('#mapbox').getBoundingClientRect(), y = G.getBoundingClientRect().top - m.top; if (y > 0 && y < m.height * .5) box.style.top = y + 'px'; }   // 작업실과 같은 지평선에서 들이 시작한다
