@@ -36,7 +36,7 @@ body.l3 .bar{padding-bottom:8px}body.l3 main{max-width:1604px;padding:0 24px 24p
 .s3-src{border-top:1px solid var(--rule);padding-top:12px}.s3-src ul{list-style:none;display:flex;flex-wrap:wrap;column-gap:24px}.s3-src li{font-size:14px;line-height:20px;text-align:left}.s3-src a{display:inline-block;padding:12px 0;font-weight:600}.s3-src span{color:var(--mute);margin-left:6px;white-space:nowrap}
 .s3-nav{display:grid;grid-template-columns:1fr 1fr;gap:24px;border-top:1px solid var(--rule);margin-top:20px;padding-top:4px}.s3-nav a{display:grid;padding:8px 0;font-size:16px;font-weight:700;line-height:1.45;text-decoration:none}.s3-nav a+a,.s3-nav span+a{text-align:right}.s3-nav small{font-size:14px;color:var(--mute);font-weight:500}
 .s3 td.up{color:var(--up)}.s3 td.down{color:var(--down)}.s3 td.up .n,.s3 td.down .n{color:inherit}
-.s3 :is(b.n,td).up:not(.up .up)::before{content:"▲";font-size:.72em;margin-right:.15em;vertical-align:.08em}.s3 :is(b.n,td).down:not(.down .down)::before{content:"▼";font-size:.72em;margin-right:.15em;vertical-align:.08em}
+.s3 :is(dd b.n,td).up:not(.up .up)::before{content:"▲";font-size:.72em;margin-right:.15em;vertical-align:.08em}.s3 :is(dd b.n,td).down:not(.down .down)::before{content:"▼";font-size:.72em;margin-right:.15em;vertical-align:.08em}
 body.l3 .bf-mast i{color:#7d5c18}body.l3 .arch select{min-height:44px;font-size:14px;max-width:none}
 .s3 .term{position:relative}.s3 .term::after{content:"";position:absolute;inset:-7px -4px}
 .s3-key [aria-hidden]{display:flex;gap:4px;justify-self:start;margin-top:6px}.s3-key small .n{font-size:inherit;font-weight:600}.s3-days i{font-style:normal;font-size:12px;line-height:24px;width:40px;text-align:center;border-bottom:3px solid var(--rule);color:var(--mute)}.s3-days .on{border-color:var(--green);color:var(--ink);font-weight:700}.s3-dots i{width:12px;height:12px;border-radius:50%;border:1.5px solid var(--green)}.s3-dots .on{background:var(--green)}
@@ -68,7 +68,14 @@ body.l3 .bf-mast i{color:#7d5c18}body.l3 .arch select{min-height:44px;font-size:
 @media (min-width:900px){
   .s3-b{grid-template-rows:auto auto auto minmax(0,1fr)}.s3-b .s3-lead,.s3-b .s3-list{grid-column:1/-1}
   .s3-b .s3-lead{display:grid;grid-template-columns:minmax(0,6fr) minmax(0,7fr);grid-template-rows:auto auto 1fr auto;gap:8px 48px;padding:16px 0;border-bottom:3px solid var(--green)}.s3-b .s3-lead::after{display:none}
-  .s3-b .s3-k{grid-column:1}.s3-b h1{grid-column:1;font-size:clamp(34px,2.93vw,40px);line-height:1.28}.s3-b .s3-lead .s3-bars{gap:10px;padding-top:12px}.s3-b .s3-lead .s3-bars .b{height:22px}.s3-b .s3-why{grid-column:2;grid-row:1/span 3}.s3-b .s3-lead>.s3-fig{grid-column:1;align-self:end}.s3-b .s3-two{grid-column:1/-1;margin-top:4px;padding-top:12px;grid-template-columns:minmax(0,6fr) minmax(0,7fr);gap:48px}
+  .s3-b .s3-k{grid-column:1}.s3-b h1{grid-column:1;font-size:clamp(34px,2.93vw,40px);line-height:1.28}.s3-b .s3-why p{line-height:1.64}.s3-b .s3-lead .s3-bars{gap:12px;padding-top:12px}.s3-b .s3-lead .s3-bars .b{height:26px}.s3-b .s3-why{grid-column:2;grid-row:1/span 3}.s3-b .s3-lead>.s3-fig{grid-column:1;align-self:end}.s3-b .s3-two{grid-column:1/-1;margin-top:4px;padding-top:12px;grid-template-columns:minmax(0,6fr) minmax(0,7fr);gap:48px}
   .s3-b .s3-list{grid-template-columns:repeat(4,minmax(0,1fr));gap:0;padding-top:0}.s3-b .s3-list li{border-top:0;border-left:1px solid var(--rule);padding:0 20px}.s3-b .s3-list li:first-child{border-left:0;padding-left:0}.s3-b .s3-list li:last-child{padding-right:0}
-  .s3-b .s3-list a{grid-template-columns:minmax(0,1fr);align-content:start;gap:8px;padding:16px 0}.s3-b .s3-key{order:-1;width:auto;text-align:left;min-height:124px;align-content:start}.s3-b .s3-key>b{font-size:40px}.s3-b .s3-mini{height:44px}.s3-b .s3-mini i{width:32px}.s3-b .s3-dots i{width:16px;height:16px}
+  .s3-b .s3-list a{grid-template-columns:minmax(0,1fr);align-content:start;gap:8px;padding:12px 0}.s3-b .s3-key{order:-1;width:auto;text-align:left;min-height:124px;align-content:start}.s3-b .s3-key>b{font-size:40px}.s3-b .s3-mini{height:44px}.s3-b .s3-mini i{width:32px}.s3-b .s3-dots i{width:16px;height:16px}
+  .s3-b .s3-key [aria-hidden]{height:44px;align-items:flex-end}.s3-b .s3-days i{font-size:14px;line-height:36px;width:52px}
+}
+/* 좁은 가로(아이패드 11 등)에서는 기사 넷을 두 줄로, 숫자는 글 오른쪽에 */
+@media (min-width:900px) and (max-width:1279px){
+  .s3-b .s3-lead,.s3-b .s3-two{grid-template-columns:minmax(0,5fr) minmax(0,8fr)}.s3-b h1{font-size:36px}
+  .s3-b .s3-list{grid-template-columns:1fr 1fr}.s3-b .s3-list li:nth-child(odd){border-left:0;padding-left:0}.s3-b .s3-list li:nth-child(even){padding-right:0}.s3-b .s3-list li:nth-child(n+3){border-top:1px solid var(--rule)}
+  .s3-b .s3-list a{grid-template-columns:minmax(0,1fr) 176px;gap:20px;align-content:center}.s3-b .s3-key{order:0;min-height:0}.s3-b .s3-key>b{font-size:30px}.s3-b .s3-days i{width:40px;font-size:12px}.s3-b .s3-mini i{width:24px}.s3-b .s3-dots i{width:12px;height:12px}
 }

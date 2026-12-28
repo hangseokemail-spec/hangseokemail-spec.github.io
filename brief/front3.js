@@ -49,7 +49,7 @@
     </div>`;
   }
   function article(e, i) {
-    const N = e.nums || {}, H = (e.front || {}).hot || [], h = H[i], d = dayOf(edDate(e)), nav = (k, t) => H[k] ? `<a href="#front/${d}/${k + 1}"><small>${t}</small>${ttl(H[k].title, N)}</a>` : '<span></span>';
+    const N = e.nums || {}, H = (e.front || {}).hot || [], h = H[i], d = dayOf(edDate(e)), nav = (k, t) => H[k] ? `<a href="#front/${d}/${k + 1}"><small>${t}</small>${ttl(H[k].title, N)}</a>` : `<a href="#front/${d}"><small>${t}</small>첫 장으로</a>`;
     return `<article class="s3 s3-art">
       <p class="s3-back"><a href="#front/${d}">‹ 첫 장</a><span>${e.sample ? "시험 판 · " : ""}${day(d)} · 기사 ${i + 1}/${H.length}</span></p>
       <header><p class="s3-by">${by(h)}</p><h1>${ttl(h.title, N)}</h1><p class="s3-c">${fillNums(h.concl, N)}</p></header>
@@ -58,7 +58,7 @@
         <dl class="s3-chk"><dt>다음 확인 ${esc((h.next || {}).date || '')}</dt><dd>${fillNums((h.next || {}).what, N)}</dd><dt>해석을 바꿀 조건</dt><dd>${fillNums(h.wrong_if, N)}</dd></dl>
       </aside>
       <div class="s3-src"><h2>출처</h2><ul>${(h.src || []).map(s => `<li><a href="${esc(s.url)}" target="_blank" rel="noopener">${esc(s.name)}</a> <span>${esc(s.at)}</span></li>`).join('')}</ul></div>
-      <nav class="s3-nav" aria-label="다른 기사">${nav(i - 1, '‹ 앞 기사')}${nav(i + 1, '다음 기사 ›')}</nav>
+      <nav class="s3-nav" aria-label="다른 기사">${nav(i - 1, H[i - 1] ? '‹ 앞 기사' : '‹ 처음')}${nav(i + 1, H[i + 1] ? '다음 기사 ›' : '모두 읽음')}</nav>
     </article>`;
   }
   function show(el, e, {art, head}) {
