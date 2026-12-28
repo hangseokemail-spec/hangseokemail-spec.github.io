@@ -111,6 +111,8 @@ def b_hold(hub, now=None):
 def hold_letter(hub, now, rel, text='', urgent=''):
     """B 쉼 창 안에서 B를 깨우지 않고 미룰 편지면 창 끝 시각, 아니면 None. 마감 있는 몫(hold: run)과 '보류 중에도: 예' 일감은 그대로 깨운다."""
     h = b_hold(hub, now)
+    if rel.replace(os.sep, '/').startswith('core/signal/hq/') and not letters_until(hub, now):   # 본부 편지를 A가 받는 때(12/28)는 B가 쉬어도 미루지 않는다
+        return None
     if not h or '-안끝남-' in rel or re.search('고장|장애', os.path.basename(rel)) or '선생님' in urgent or re.search(r'^- 보류 중에도: 예', text, re.M):
         return None
     m = re.match(r'\d{8}-\d{4}-A한도-(.+)\.md$', os.path.basename(rel))
