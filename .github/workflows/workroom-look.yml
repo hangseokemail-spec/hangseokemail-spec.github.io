@@ -1,0 +1,36 @@
+name: 상황실 노선도 띄워 보기(크롬과 사파리)
+# 화면 문(screen-gate)은 상황실의 비밀번호 앞 화면만 본다. 노선도에 자료를 넣어 다섯 크기, 여섯 상태로 띄우고 방을 눌러 본다. 배포는 막지 않는다
+on:
+  pull_request:
+    paths: &p ["workroom/*.js", "workroom/*.css", "workroom/*.html", "core/workroom/map_state.py", "core/workroom/look.js", "core/workroom/test_map_state.py", "map/map.js", ".github/workflows/workroom-look.yml"]
+  push:
+    branches: [main]
+    paths: *p
+permissions:
+  contents: read
+jobs:
+  look:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        engine: [chromium, webkit]
+    steps:
+      - uses: actions/checkout@v4
+      - name: 두 지도의 길이 같은지
+        run: python3 core/workroom/test_map_state.py
+      - name: 브라우저
+        run: |
+          npm i --prefix "$RUNNER_TEMP/pw" -s playwright@1.63.0
+          npx --prefix "$RUNNER_TEMP/pw" playwright install --with-deps ${{ matrix.engine }} > /dev/null
+          sudo apt-get install -y -q fonts-noto-cjk > /dev/null
+          echo "NODE_PATH=$RUNNER_TEMP/pw/node_modules" >> "$GITHUB_ENV"
+      - name: 띄워 보기
+        run: node core/workroom/look.js --engine ${{ matrix.engine }} --out "$RUNNER_TEMP/look"
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: look-${{ matrix.engine }}
+          path: ${{ runner.temp }}/look/*.png
+          retention-days: 3
