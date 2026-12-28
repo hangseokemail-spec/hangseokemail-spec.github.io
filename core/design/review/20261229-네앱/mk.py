@@ -1,84 +1,107 @@
-#!/usr/bin/env python3
-"""기업 TOP100 첫 화면 둘째 시안: 그 회사를 보는 생각이 왜 달라졌나. python3 mk.py <top100 저장소> 를 돌리면 after.html이 나온다. 자료는 공개 저장소의 값 그대로."""
-import json, sys, html
+"""기업 TOP100 첫 화면 셋째 시안. python3 mk.py <top100 저장소> → after.html
+기록 수와 다음 실적 날짜는 저장소에서 읽고, 다섯 줄의 글과 숫자는 두 때의 앱 글에서 옮겼다."""
+import json, subprocess, sys
 from collections import defaultdict
-S = sys.argv[1]
-HOT = ['ORCL', 'RY', 'AVGO', 'COST', 'MU']  # 11/24 뒤 실적을 보고 한 줄 판단이 달라진 곳. top100 저장소 기록에서 찾음
-FROM = '2026-11-24'
-rows = json.load(open(f'{S}/data/top100.json'))['rows']
-SEC = {'Technology': '기술', 'Communication Services': '커뮤니케이션', 'Consumer Cyclical': '경기소비재', 'Healthcare': '헬스케어', 'Financial': '금융', 'Industrials': '산업재', 'Consumer Defensive': '필수소비재'}
-SHORT = {'RY': 'RBC', 'BRK-A': '버크셔', 'JPM': 'JP모건', 'LLY': '일라이 릴리', 'GS': '골드만삭스', 'DELL': '델', 'JNJ': 'J&J', 'ADI': 'ADI', 'APH': '암페놀', 'MS': '모건스탠리', 'BAC': 'BofA', 'SCHW': '슈왑'}
-L = json.load(open(f'{S}/data/radar_link.json'))['companies']
-C = []
-for r in rows:
-    try: d = json.load(open(f"{S}/data/{r['t']}.json"))
-    except OSError: d = {}
-    ln = L.get(r['t']) or {}; k = 'on' if r['t'] in HOT else 'gr' if (ln.get('call') or '') > FROM else 'lo'
-    C.append(dict(t=r['t'], n=SHORT.get(r['t'], d.get('ko') or r['n']), v=r['mc'], g=None, k=k, s=SEC.get(r['sec'], '에너지·소재 등')))
-N = {k: sum(c['k'] == k for c in C) for k in ('on', 'gr', 'lo')}
-print(len(C), N, [c['t'] for c in C if c['k'] == 'on'])
+from concurrent.futures import ThreadPoolExecutor
+from datetime import date
+from pathlib import Path
 
-def sq(items, x, y, w, h):
-    items = sorted(items, key=lambda i: -i['v']); tot = sum(i['v'] for i in items); k = w * h / tot; out = []
-    while items:
-        L = min(w, h); row = []; best = 1e9
-        for i in items:
-            a = [j['v'] * k for j in row + [i]]; s = sum(a); m = max(max(L * L * q / s / s, s * s / L / L / q) for q in a)
-            if m > best: break
-            best = m; row.append(i)
-        s = sum(i['v'] for i in row) * k; th = s / L; p = 0
-        for i in row:
-            q = i['v'] * k / th
-            out.append((i, x, y + p, th, q) if w >= h else (i, x + p, y, q, th)); p += q
-        if w >= h: x += th; w -= th
-        else: y += th; h -= th
-        items = items[len(row):]
-    return out
-W, H = 1324, 262
-G = defaultdict(list)
-for c in C: G[c['s']].append(c)
-m = ''
-for g, x, y, w, h in sq([dict(s=s, v=sum(c['v'] for c in l), l=l) for s, l in G.items()], 0, 0, W, H):
-    on = sum(c['k'] == 'on' for c in g['l'])
-    m += f'<p class="g" style="left:{x:.1f}px;top:{y:.1f}px;width:{w-6:.1f}px">{g["s"]}{f" <b>{on}곳</b>" if on else ""}</p>'
-    for c, a, b, e, f in sq(g['l'], x, y + 21, w - 6, h - 25):
-        L = lambda s, z: sum(z if ord(q) > 255 else z * .6 for q in s)
-        n = c['n'] if L(c['n'], 14) < e - 14 else c['t']
-        t = ''
-        if f > 20 and L(n, 12) < e - 8:
-            z = 18 if e > 120 and f > 60 and L(n, 18) < e - 12 else 14 if L(n, 15) < e - 12 else 12
-            t = f'<b style="font-size:{z}px">{html.escape(n)}</b>'
-            if c['g'] is not None and f > z * 1.4 + 22 and c['k'] == 'on' and e > (54 if c["g"] >= 100 else 46): t += f'<span>+{c["g"]:.0f}%</span>'
-        m += f'<i class="{c["k"]}" title="{c["t"]}" style="left:{a:.1f}px;top:{b:.1f}px;width:{max(e-2,1):.1f}px;height:{max(f-2,1):.1f}px">{t}</i>'
+REPO = Path(sys.argv[1])
+FIVE = {'ORCL': '오라클', 'RY': '캐나다 왕립은행', 'AVGO': '브로드컴', 'COST': '코스트코', 'MU': '마이크론'}
+START, LAST = date(2027, 1, 9), date(2027, 3, 27)
 
-# 그때와 지금의 한 줄은 앱에 실린 제목 그대로. 숫자는 앱과 실적 레이더. 조건은 앱의 '앞으로 확인할 것'을 줄인 잠정 문장
+
+def git(*a):
+    return subprocess.run(['git', '-C', str(REPO), *a], capture_output=True, text=True).stdout
+
+
+def first_and_last(t):
+    """한 줄 판단이 처음 적힌 날과 그때의 분기, 지금 분기, 다음 실적 날짜"""
+    recs = []
+    for line in git('log', '--reverse', '--format=%h %cs', '--', f'data/{t}.json').splitlines():
+        c, day = line.split()
+        d = json.loads(git('show', f'{c}:data/{t}.json'))
+        if (d.get('verdict') or {}).get('title'):
+            recs.append((day, d['meta'].get('fq'), d['meta'].get('next_earn')))
+    return t, recs
+
+
+top = json.loads((REPO / 'data/top100.json').read_text())
+rows = next(v for v in top.values() if isinstance(v, list) and len(v) > 50)
+with ThreadPoolExecutor(4) as pool:
+    REC = dict(pool.map(first_and_last, [r['t'] for r in rows]))
+new_q = {t for t, r in REC.items() if r and r[0][1] != r[-1][1]}
+assert new_q == set(FIVE), new_q
+none = sum(not r for r in REC.values())
+dec = sum(bool(r) and r[0][0] >= '2026-12-01' for r in REC.values())
+wait = len(REC) - none - dec - len(FIVE)
+
+# 회사, 티커, 그때 날짜와 생각, 숫자 이름, 그때 값, 지금 값, 달라진 폭, 풀이, 발표일과 지금 생각, 다음 날짜와 볼 것
 ROWS = [
- ('더 조심', '오라클 <i>ORCL</i>', '12/14 실적', '11/25', 'AI 계약은 쌓였고, 돈이 시험대다', '석 달 동안 모자란 현금', 54, 244, '54억 달러', '244억 달러', '매출은 앞당겼고, 현금 적자는 더 깊어졌다', '3월 실적', '하반기 적자가 50억 달러 안팎으로 줄면 걱정을 던다.'),
- ('더 조심', '캐나다 왕립은행 <i>RY</i>', '12/3 실적', '11/26', '이익은 최고, 비싼 몸값이 시험대', '분기 자기자본이익률', 17.9, 16.9, '17.9%', '16.9%', '연간 최대 이익, 4분기는 자본시장이 발목', '2월 말 실적', '자본시장 이익이 돌아와 17%를 되찾으면 되돌린다.'),
- ('더 좋게', '브로드컴 <i>AVGO</i>', '12/9 실적', '11/24', 'AI 칩 매출은 세 배, 고객 의존은 더 깊어졌다', '회사가 본 내년 AI 매출', 1150, 1250, '1,150억 달러', '1,250억 달러', 'AI 칩 매출은 3.5배, 다음 분기 전망도 시장 예상을 넘었다', '3월 초 실적', '1분기 영업이익률이 66%에 못 미치면 되돌린다.'),
- ('더 좋게', '코스트코 <i>COST</i>', '12/10 실적', '11/24', '흔들림 없는 사업, 값은 이미 비싸다', '문 연 지 1년 넘은 매장의 매출 증가', 6.7, 7.7, '6.7%', '7.7%', '회원은 다시 늘었지만, 값은 여전히 비싸다', '1월 초 매출', '사재기가 끝나고 12월 매출이 꺾이면 되돌린다.'),
- ('엇갈림', '마이크론 <i>MU</i>', '12/17 실적', '11/24', '사상 최대 실적, 주가는 정점을 걱정', '올해 물량 가운데 미리 팔린 몫', 75, 80, '75% 넘게', '80%', '또 사상 최대, 수요 경고에 주가는 주춤', '1월 1일 가격', '고성능 메모리 값이 오르지 않으면 정점으로 본다.'),
+    ('오라클', 'ORCL', '11/25', 'AI 계약은 쌓였고, 돈이 시험대다',
+     '투자하고 모자란 현금, 석 달', '54억', '244억 달러', '적자 4.5배', '데이터센터를 짓는 데 돈이 먼저 나갔다.',
+     '12/14 실적', '매출은 앞당겼고, 현금 적자는 더 깊어졌다', '3/11쯤 실적', '하반기 적자가 회사 말대로 50억 달러쯤으로 줄어드는지'),
+    ('캐나다 왕립은행', 'RY', '11/26', '이익은 최고, 비싼 몸값이 시험대',
+     '자본시장 순이익, 1년 전보다', '+16%', '−2%', '늘다가 줄었다', '주식과 채권 발행이 줄었다.',
+     '12/3 실적', '연간 최대 이익, 4분기는 자본시장이 발목', '2/25쯤 실적', '줄어든 자본시장 순이익이 돌아오는지'),
+    ('브로드컴', 'AVGO', '11/24', 'AI 칩 매출은 세 배, 고객 의존은 더 깊어졌다',
+     'AI 칩 매출, 석 달', '167억', '223억 달러', '1년 전의 3.5배', '회사가 내다본 217억 달러도 넘었다.',
+     '12/9 실적', 'AI 칩 매출은 3.5배, 다음 분기 전망도 시장 예상을 넘었다', '3/4쯤 실적', '영업이익률이 회사 전망인 66%를 지키는지'),
+    ('코스트코', 'COST', '11/24', '흔들림 없는 사업, 값은 이미 비싸다',
+     '유료 회원 증가율, 1년 전보다', '3.8%', '4.0%', '다시 올랐다', '주가는 한 해 이익의 49배쯤이다.',
+     '12/10 실적', '회원은 다시 늘었지만, 값은 여전히 비싸다', '1월 초 매출', '사재기로 당겨 쓴 수요가 12월 매출을 깎았는지'),
+    ('마이크론', 'MU', '11/24', '사상 최대 실적, 주가는 정점을 걱정',
+     '다음 분기 매출 전망이 시장 예상을 넘은 폭', '8%', '0.5%', '크게 줄었다', '매출은 636억 달러로 또 최대였다.',
+     '12/17 실적', '또 사상 최대, 수요 경고에 주가는 주춤', '1/1 새 가격', '고성능 메모리 값이 회사 말대로 크게 오르는지'),
 ]
-rr = ''
-for tag, n, ev, d0, a, lab, x, y, xs, ys, b, w, cond in ROWS:
-    q = max(x, y)
-    rr += f'''<li><div><em>{tag}</em><h4>{n}</h4></div><div class="then"><small>{d0}</small><p>{a}</p></div><div class="num"><small>{lab}</small><p><s><u style="width:{x/q*100:.1f}%"></u></s>{xs}</p><p class="n"><s><u style="width:{y/q*100:.1f}%"></u></s>{ys}</p></div><div class="now"><small>{ev}</small><p>{b}</p></div><div class="if"><small>{w}</small><p>{cond}</p></div></li>'''
-page = f'''<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><title>기업 TOP100 첫 화면 시안</title><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@900&display=swap"><style>
-/* 색, 글자, 선은 새 브리프의 고정값(PR 593 base.css)과 같다 */
-:root{{--bg:#f7f3ea;--ink:#14232e;--mute:#5f5a4f;--rule:#d8cfbd;--green:#1f5c4a;--sand:#b9ae97;--track:#ebe3d2;--serif:"Noto Serif KR",serif}}
-*{{box-sizing:border-box;margin:0;padding:0;min-width:0}}body{{background:var(--bg);color:var(--ink);font:16px/1.55 "Pretendard Variable",Pretendard,sans-serif;word-break:keep-all;font-variant-numeric:tabular-nums}}
-.top{{height:60px;border-bottom:3px solid var(--green);display:flex;align-items:center;gap:20px;padding:0 24px;font-size:14px;font-weight:700}}.top em{{font:900 22px var(--serif)}}.top .s{{margin-left:auto;border:1px solid var(--rule);background:#fff;border-radius:8px;padding:0 14px;line-height:42px;width:250px;color:var(--mute);font-weight:400}}.top .a{{line-height:44px;color:var(--green)}}
-main{{width:1366px;padding:14px 24px 0}}h1{{font:900 40px/1.26 var(--serif);letter-spacing:-.03em}}.hd p{{font-size:18px;line-height:1.55;margin:2px 0 12px}}
-ol{{list-style:none;border-top:3px solid var(--green)}}li{{display:grid;grid-template-columns:132px 230px 336px 290px 1fr;gap:0 26px;border-bottom:1px solid var(--rule);height:96px;align-items:center}}li.h{{height:30px;font-size:14px;font-weight:700;color:var(--green)}}li em{{font-style:normal;font-size:14px;font-weight:700}}h4 i{{font:500 14px/1 "Pretendard Variable";color:var(--mute)}}h4{{font-size:18px;line-height:1.35}}small{{font-size:14px;line-height:1.45;color:var(--mute);display:block}}li p{{font-size:16px;line-height:1.45}}.then p{{color:var(--mute)}}.now p,.then p{{text-wrap:balance}}.now p{{font:900 18px/1.4 var(--serif);letter-spacing:-.02em}}
-.num p{{display:grid;grid-template-columns:1fr 92px;gap:10px;align-items:center;font-size:14px;line-height:22px;color:var(--mute)}}.num s{{display:block;text-decoration:none}}.num u{{display:block;height:16px;background:var(--sand)}}.num .n{{color:var(--green);font-weight:800}}.num .n u{{background:var(--green)}}
-.bar{{display:flex;align-items:center;gap:22px;height:42px;font-size:14px;color:var(--mute)}}.bar a{{line-height:44px}}.bar a.x{{color:var(--ink);font-weight:700;box-shadow:inset 0 -3px var(--green)}}.lg{{margin-left:auto;display:flex;gap:16px}}.lg span::before{{content:"";display:inline-block;width:12px;height:12px;margin-right:6px;vertical-align:-1px;background:var(--c)}}.lg .h::before{{background:repeating-linear-gradient(135deg,#d8cfbd 0 2px,#f7f3ea 2px 5px)}}
-.map{{position:relative;margin-top:6px;height:{H}px;width:{W}px}}.map i{{position:absolute;display:flex;flex-direction:column;align-items:center;justify-content:center;font-style:normal;overflow:hidden;line-height:1.3;white-space:nowrap}}.map i b{{font-weight:600}}.on{{background:var(--ink);color:#fff}}.on span{{font-size:14px}}.map .on b{{font-weight:800}}.gr{{background:var(--sand)}}.lo{{background:var(--track);color:var(--mute)}}.na{{background:repeating-linear-gradient(135deg,#e4dccb 0 2px,#f7f3ea 2px 6px);color:var(--mute)}}.g{{position:absolute;font-size:14px;line-height:20px;white-space:nowrap;color:var(--mute)}}.g b{{color:var(--ink)}}
-.src{{font-size:12px;line-height:1.5;color:var(--mute);border-top:1px solid var(--rule);margin-top:6px;padding-top:4px}}
-</style></head><body><header class="top"><span>가판대</span><em>기업 TOP100</em><span class="s">기업 이름이나 티커</span><span class="a">98곳 표로 보기</span></header><main>
-<div class="hd"><h1>한 달 새 다섯 회사를 보는 생각이 달라졌다</h1><p>실적을 보고 오라클과 캐나다 왕립은행은 더 조심스럽게, 브로드컴과 코스트코는 더 좋게 보게 됐다. 마이크론은 엇갈린다. 사거나 팔라는 뜻은 아니다.</p></div>
-<ol><li class="h"><span>회사</span><span>그때 생각</span><span>생각을 바꾼 숫자</span><span>지금 생각</span><span>다시 바꿀 조건 (잠정)</span></li>{rr}</ol>
-<div class="bar"><a class="x">달라진 생각</a><a>오늘 주가</a><a>올해 주가</a><a>매출 성장</a><a>회사 전망</a><span class="lg"><span style="--c:var(--ink)">생각이 달라짐 {N['on']}곳</span><span style="--c:var(--sand)">실적이 나왔지만 그대로 {N['gr']}곳</span><span style="--c:var(--track)">새 실적 없음 {N['lo']}곳</span></span></div>
-<div class="map">{m}</div>
-<p class="src">11월 24일부터 12월 23일까지의 기록. 칸 넓이는 시가총액이고, 칸을 누르면 그 회사를 보는 생각의 기록이 열린다. 미국 증시에 상장된 큰 회사 98곳이고 외국 회사도 들어 있다.</p>
+table = ''.join(f'''<li><div><h4>{n}</h4><small>{t}</small></div><div class="then"><small>{d0}</small><p>{a}</p></div>
+<div class="num"><small>{lab}</small><p><span>{x}</span><i>→</i><b>{y}</b><em>{diff}</em></p><small class="k">{why}</small></div>
+<div class="now"><small>{ev}</small><p>{b}</p></div><div><small>{w}</small><p>{chk}</p></div></li>''' for n, t, d0, a, lab, x, y, diff, why, ev, b, w, chk in ROWS)
+
+# 다음 실적 달력: 하루에 한 칸씩, 회사마다 네모 하나
+W, H, S = 1010, 232, 12
+days = defaultdict(list)
+for t, r in REC.items():
+    if r and r[-1][2]:
+        days[date.fromisoformat(r[-1][2])].append(t)
+X = lambda d: (d - START).days / (LAST - START).days * (W - S)
+cal = ''
+for d, ts in sorted(days.items()):
+    ts.sort(key=lambda t: t not in FIVE)
+    for i, t in enumerate(ts):
+        cal += f'<u class="{"on" if t in FIVE else ""}" style="left:{X(d):.1f}px;bottom:{30 + i * 16}px"></u>'
+    own = [FIVE[t] for t in ts if t in FIVE]
+    if own:
+        cal += f'<b style="left:{X(d) + S / 2:.1f}px;bottom:{34 + len(ts) * 16}px">{"<br>".join(own)}</b>'
+for d, s in ((date(2027, 1, 14), 'TSMC 등 6곳'), (date(2027, 1, 27), '마이크로소프트, 메타,<br>테슬라 등 11곳'), (date(2027, 2, 3), '알파벳 등 8곳'), (date(2027, 2, 10), '코카콜라 등 8곳')):
+    n = len(days[d])
+    if d == date(2027, 1, 27):  # 가장 높은 기둥은 왼쪽에 적는다
+        cal += f'<b class="left" style="right:{W - X(d) + 8:.1f}px;bottom:{30 + (n - 2) * 16 - 6}px">{s}</b>'
+    else:
+        cal += f'<b class="mid" style="left:{X(d) + S / 2:.1f}px;bottom:{34 + n * 16}px">{s}</b>'
+for d, s in ((date(2027, 1, 14), '1월 14일'), (date(2027, 1, 27), '27일'), (date(2027, 2, 3), '2월 3일'), (date(2027, 2, 10), '10일'), (date(2027, 2, 25), '25일'), (date(2027, 3, 11), '3월 11일'), (date(2027, 3, 24), '24일')):
+    cal += f'<small style="left:{X(d) + S / 2:.1f}px">{s}</small>'
+peak = len(days[date(2027, 1, 27)]) + len(days[date(2027, 1, 28)])
+
+page = f'''<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><title>기업 TOP100</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@900&display=swap"><style>
+:root{{--ink:#14232e;--mute:#5f5a4f;--rule:#d8cfbd;--green:#1f5c4a;--sand:#b9ae97;--serif:"Noto Serif KR",serif}}
+*{{box-sizing:border-box;margin:0;padding:0}}body{{background:#f7f3ea;color:var(--ink);font:16px/1.45 "Pretendard Variable";word-break:keep-all;font-variant-numeric:tabular-nums}}
+.top{{display:flex;align-items:center;gap:20px;height:60px;padding:0 24px;border-bottom:3px solid var(--green);font-size:14px;font-weight:600}}.top em{{font:900 22px/1 var(--serif)}}.top .s{{margin-left:auto;width:250px;height:44px;line-height:42px;padding:0 14px;border:1px solid var(--rule);border-radius:8px;background:#fff;font-weight:400;color:var(--mute)}}.top .a{{color:var(--green)}}
+main{{width:1366px;padding:12px 24px 0}}h1{{font:900 40px/1.26 var(--serif);letter-spacing:-.03em}}.lede{{font-size:18px;line-height:1.55;margin:2px 0 10px}}
+small{{font-size:14px;line-height:1.45;color:var(--mute);display:block}}
+ol{{list-style:none;border-top:3px solid var(--green)}}li{{display:grid;grid-template-columns:128px 216px 366px 288px 1fr;gap:0 24px;border-bottom:1px solid var(--rule);height:102px;align-items:center}}li.h{{height:30px;font-size:14px;font-weight:700;color:var(--green)}}
+h4{{font-size:18px;line-height:1.35}}.then p{{color:var(--mute);text-wrap:balance}}.now p{{font:900 18px/1.4 var(--serif);letter-spacing:-.02em;text-wrap:balance}}
+.num p{{display:flex;align-items:baseline;gap:9px;line-height:36px;white-space:nowrap}}.num span{{font-size:22px;color:var(--mute)}}.num i{{font-style:normal;color:var(--mute)}}.num b{{font-size:30px;font-weight:800;letter-spacing:-.02em}}.num em{{font-style:normal;font-weight:700;margin-left:auto}}.num .k{{color:var(--ink)}}
+.low{{display:grid;grid-template-columns:264px {W}px;gap:44px;margin-top:14px}}h2{{font:900 22px/1.35 var(--serif);letter-spacing:-.02em}}
+dl{{margin-top:8px;border-bottom:1px solid var(--rule)}}.src{{margin-top:10px;border-top:1px solid var(--rule);padding-top:6px}}dl div{{display:flex;justify-content:space-between;align-items:center;border-top:1px solid var(--rule);height:50px}}dd{{font-size:22px;font-weight:800}}
+.cal{{position:relative;height:{H}px;width:{W}px;margin-top:2px}}.cal::after{{content:"";position:absolute;left:0;right:0;bottom:26px;border-top:1px solid var(--ink)}}.cal u{{position:absolute;width:{S}px;height:15px;background:var(--sand)}}.cal u.on{{background:var(--ink)}}.cal b{{position:absolute;transform:translateX(-50%);font-size:14px;line-height:1.3;white-space:nowrap;text-align:center}}.cal b.left{{transform:none;text-align:right}}.cal b.mid,.cal b.left{{font-weight:500}}.cal small{{position:absolute;bottom:0;transform:translateX(-50%);white-space:nowrap}}
+</style></head><body><header class="top"><span>가판대</span><em>기업 TOP100</em><span class="s">기업 이름이나 티커</span><span class="a">98곳 지도와 표</span></header><main>
+<h1>한 달 새 다섯 회사를 보는 생각이 달라졌다</h1><p class="lede">새 실적이 나올 때마다 이 앱에 적어 둔 생각을 고친다. 그때와 지금 사이에 달라진 숫자를 나란히 놓았다. 사거나 팔라는 뜻은 아니다.</p>
+<ol><li class="h"><span>회사</span><span>그때 생각</span><span>생각을 바꾼 숫자</span><span>지금 생각</span><span>다음에 확인할 것</span></li>{table}</ol>
+<section class="low"><div><h2>98곳의 기록</h2><dl><div><dt>새 실적을 보고 생각을 고침</dt><dd>{len(FIVE)}</dd></div><div><dt>다음 실적을 기다림</dt><dd>{wait}</dd></div><div><dt>12월에 처음 적음</dt><dd>{dec}</dd></div><div><dt>아직 적지 않음</dt><dd>{none}</dd></div></dl></div>
+<div><h2>1월 27일과 28일에 {peak}곳의 실적이 몰린다</h2><div class="cal">{cal}</div></div></section>
+<small class="src">네모 하나가 한 회사의 다음 실적이고, 검은 네모는 위의 다섯 곳이다. 날짜는 대부분 예상이다. 디어와 TD은행은 실적이 나온 뒤에 처음 적어 견줄 앞 기록이 없다. 기록은 11월 24일부터.</small>
 </main></body></html>'''
-open('after.html', 'w').write(page)
+Path(__file__).with_name('after.html').write_text(page)
+print(len(REC), dict(five=len(FIVE), wait=wait, dec=dec, none=none), 'peak', peak, 'days', sum(map(len, days.values())))
