@@ -103,7 +103,7 @@ def due(day):
 
 # ── 물음 ──
 def _brief(x):
-    keep = {k: x.get(k) for k in ('url', 'author', 'posted', 'text', 'ko', 'who', 'kind', 'src', 'first', 'views', 'likes')}
+    keep = {k: x.get(k) for k in ('url', 'author', 'posted', 'text', 'ko', 'who', 'kind', 'src', 'piece', 'first', 'views', 'likes')}
     keep.update({k: 1 for k in ('rumor', 'contrarian', 'cut') if x.get(k)})
     return {k: v for k, v in keep.items() if v not in (None, '', [])}
 
@@ -251,6 +251,7 @@ def to_grok(ed, pg, ps):
     mid = '\n'.join([line, *(f'{i + 1}. {x}' for i, x in enumerate(say))])
     new = re.sub(r'(<!-- NEXT -->\n).*?(\n<!-- /NEXT -->)', lambda m: m.group(1) + mid + m.group(2), t, flags=re.S)
     new = re.sub(r'(?m)^판: \*\*.*?\*\*', f'판: **{now():%Y-%m-%d %H:%M}**', new, count=1)
+    new = re.sub(r'(<!-- PIECES -->\n).*?(<!-- /PIECES -->)', lambda m: m.group(1) + '   ' + ' · '.join(x['name'] for x in ours()) + '\n' + m.group(2), new, flags=re.S)
     with open(ORDERS, 'w', encoding='utf-8') as f:
         f.write(new)
 
