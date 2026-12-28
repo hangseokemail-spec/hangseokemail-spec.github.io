@@ -36,7 +36,7 @@
   function best(el) {
     undo(el); const f0 = n(getComputedStyle(el).fontSize), h0 = el.offsetHeight, K = [1, .985, .97, 1.015]; let top = null, last = 0;
     const go = k => { undo(el); if (k !== 1) { css(el, 'font-size', (f0 * k).toFixed(2) + 'px'); const z = n(getComputedStyle(el).fontSize) / (f0 * k); if (Math.abs(z - 1) > .01) css(el, 'font-size', (f0 * k / z).toFixed(2) + 'px'); }   /* 앱이 글자를 키워 보여 주면(클로드 앱 1.12배) 적은 크기가 한 번 더 커지므로 되나눈다 */ const q = fit(el, 'tight'), s = st.get(el); if (k !== 1) { if (s) s.fz = 1; else el.style.removeProperty('font-size'); } last = k; return q; };
-    for (const k of K) { const q = go(k), s = st.get(el); if (!q || !s) continue; const v = (s.loose || 0) + Math.abs(1 - k) * .35 + (el.offsetHeight > h0 + 1 ? 9 : 0); if (!top || v < top[1]) top = [k, v]; if (k === 1 && v < .05) break; }
+    for (const k of K) { if (k < 1 && f0 >= 14 && f0 * k < 14) continue;   /* 문장은 14px 아래로 줄이지 않는다(12/29: 사파리 핫이슈 본문이 14에서 13.58로 작아졌다) */ const q = go(k), s = st.get(el); if (!q || !s) continue; const v = (s.loose || 0) + Math.abs(1 - k) * .35 + (el.offsetHeight > h0 + 1 ? 9 : 0); if (!top || v < top[1]) top = [k, v]; if (k === 1 && v < .05) break; }
     if (!top) { undo(el); return; } return last === top[0] ? {L: 0, gp: 0, ...(st.get(el).out || {})} : go(top[0]);
   }
   function fit(el, how) {

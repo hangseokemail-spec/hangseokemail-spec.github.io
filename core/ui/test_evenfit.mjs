@@ -25,6 +25,9 @@ for (const [w, ls] of [[330, 0], [480, 0], [620, 0], [900, 0], [620, -.1], [900,
   if (R.filter(q => q.on).length < R.length * .6 && w >= 480) bad.push([w, '맞춘 글이 너무 적음', 0, '']);
   await p.close();
 }
+// 14px 문장은 그보다 작아지지 않는다(12/29: 사파리 핫이슈 본문이 13.58px로 줄었다)
+{ const p = await b.newPage(); await p.setContent(`<body style="font:14px/1.7 sans-serif;margin:0">${T.map((t, i) => `<p style="width:${400 + i % 9 * 60}px">${t.replace(/&/g, '&amp;').replace(/</g, '&lt;')}</p>`).join('')}`); await p.addScriptTag({ content: JS });
+  const low = await p.evaluate(() => [...document.querySelectorAll('p')].filter(e => { EvenFit.fit(e, 'tight'); return parseFloat(getComputedStyle(e).fontSize) < 13.99; }).length); n += T.length; if (low) bad.push([14, '14px보다 작아진 글', low, '']); await p.close(); }
 await b.close();
 for (const x of bad) console.log('✗', ...x);
 console.log(bad.length ? `막음 ${bad.length}` : `통과 · 글 ${n}`); process.exit(bad.length ? 1 : 0);
