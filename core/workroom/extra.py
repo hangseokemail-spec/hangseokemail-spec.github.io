@@ -227,7 +227,7 @@ def get(L, api):
     core = lambda *p: os.path.join(HUB, 'core', *p)  # noqa: E731
     b = mod('board').collect(L, api, now)
     for k, f in (('usage', lambda: usage([load(p) for p in glob.glob(core('ops', 'ai_usage*.json'))], now)),
-                 ('map', lambda: mod('map_state').build(load(core('ops', 'fresh_map.json')), running(os.path.join(L, 'workroom', 'now'), now), now)),
+                 ('map', lambda: mod('map_state').build(load(core('ops', 'fresh_map.json')), running(os.path.join(L, 'workroom', 'now'), now), now, (load(os.path.join(L, 'finance-map', 'out.json')) or {}).get('frame'))),
                  ('relay', lambda: relay([d for d in (load(p) for p in glob.glob(core('design', 'desk', 'box', '*.json'))) if isinstance(d, dict)], now)),
                  ('next', lambda: upcoming(b, now)),
                  ('alarm', lambda: alarm({**b, 'stuck': dry(out.get('usage') or [], now) + (b.get('stuck') or [])}, api.asks_list(L), (load(core('runner', 'jobs.json')) or {}).get('jobs') or [], load(core('ops', 'runner_status.json')) or {}, now))):

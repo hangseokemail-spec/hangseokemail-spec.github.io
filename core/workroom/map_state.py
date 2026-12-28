@@ -4,7 +4,7 @@
 python3 map_state.py fresh_map.json [now 폴더] [--at 기준시각] > map.json
 상태: run 도는 중, rest 켜져 있고 다음 시각을 기다림, late 늦음, bad 고장, off 일부러 쉼
 늦음과 고장은 여기서 따로 계산하지 않고 fresh_map의 판정을 그대로 쓴다. 종목, 비중, 금액은 읽지도 쓰지도 않는다.
-정거장 이름과 묶음을 바꿀 때는 STOPS, USES, NEXT만 고친다.
+정거장 이름과 묶음을 바꿀 때는 STOPS만 고친다. 길은 장부 finance-map/map.json에서 고친다.
 """
 import argparse, datetime as D, glob, json, os, re
 
@@ -21,20 +21,28 @@ STOPS = [
     ('top100', '기업 TOP100', 'desk', '계산 중', [('기업 TOP100', 'top100', 'top100-')]),
     ('wealth', '자산관리', 'broadcast', '계산 중', [('자산관리', None, None)]),   # 아직 만들지 않은 앱은 번호가 없다. 만들면 fresh_map의 id를 적는다
 ]
-# 앱마다 받는 재료. 노선도 앱(/map/)의 길과 같아야 하고, 어긋나면 core/map/build.py가 고칠 일로 남긴다
+# 길 목록의 원본은 장부 finance-map/map.json 하나다. 노선도 앱(/map/)이 읽는 out.json의 frame을 여기서도 그대로 읽는다.
+# 아래 둘은 out.json을 못 읽을 때만 쓰는 대비이고, 원본과 어긋나면 core/map/build.py가 고칠 일로 남긴다
 USES = {'brief': ('s_text', 's_rep', 's_px', 's_mac'), 'radar': ('s_earn',), 'top100': ('s_rep', 's_earn', 's_px')}
-# 정했지만 아직 코드로 잇지 않은 앱 사이의 길. 늘 끊긴 길로 보낸다. 자산관리는 재료를 바로 받지 않고 기업의 기록과 판단을 거친다
-NEXT = [('brief', 'radar'), ('brief', 'top100'), ('radar', 'wealth'), ('top100', 'wealth')]
+NEXT = [('brief', 'radar'), ('brief', 'top100'), ('radar', 'wealth'), ('top100', 'wealth')]   # 정했지만 아직 코드로 잇지 않은 길
 
 
-def links(state):
-    """길마다의 상태 [보내는 곳, 받는 곳, on|late|bad|no]. 재료는 그 앱이 실제로 받는 것만 본다. 상관없는 재료의 고장은 그 앱의 길을 물들이지 않는다"""
-    out = []
-    for app, uses in USES.items():
-        v = [state.get(i, 'late') for i in uses]
-        v = [x for x in v if x != 'off']   # 쉬는 재료는 막힌 것이 아니다
-        out.append(['data', app, 'no' if not v or state.get(app, 'off') == 'off' else 'bad' if 'bad' in v else 'late' if 'late' in v else 'on'])
-    return out + [[a, b, 'no'] for a, b in NEXT]
+def links(state, frame=None):
+    """길마다의 상태 [보내는 곳, 받는 곳, on|late|bad|no]. state는 fresh_map의 판정(정상, 늦음, 고장, 쉼, 모름) 그대로.
+    길 하나의 셈은 노선도 앱 map.js의 ways4와 같다(test_map_state.py가 견준다). 한 앱이 재료를 여럿 받으면 가장 나쁜 것을 보인다"""
+    ids = [s[0] for s in STOPS]
+    if frame and frame.get('on') and frame.get('ways'):
+        uses, nxt = {}, [tuple(x) for x in frame.get('next') or []]
+        for w in frame['ways']:
+            uses.setdefault(w['t'], []).append(w['f'])
+        uses = {a: uses[a] for a in ids if a in uses}
+    else:
+        uses, nxt = USES, NEXT
+    dead, out = lambda i: state.get(i, '모름') in ('쉼', '모름'), []
+    for app, mats in uses.items():
+        v = ['no' if dead(i) or dead(app) else {'고장': 'bad', '늦음': 'late'}.get(state[i], 'on') for i in mats]
+        out.append(['data', app, next(c for c in ('bad', 'late', 'on', 'no') if c in v)])
+    return out + [[a, b, 'no'] for a, b in nxt if a in ids and b in ids]
 
 
 def running(folder):
@@ -49,8 +57,8 @@ def running(folder):
     return out
 
 
-def build(fresh, run, now):
-    F, stops, by = {x['id']: x for x in fresh['items']}, [], {}
+def build(fresh, run, now, frame=None):
+    F, stops = {x['id']: x for x in fresh['items']}, []
     for sid, name, pic, ing, apps in STOPS:
         A = []
         for an, fid, pat in apps:
@@ -61,15 +69,14 @@ def build(fresh, run, now):
             if not f:
                 continue
             st = 'run' if any(re.match(f'(?:{pat})', j) for j in run) else STATE.get(f['state'], 'late')
-            by[fid] = st
             A.append({'name': an, 's': st, 'last': f.get('ran'), 'next': f.get('next') if f.get('next') and D.datetime.fromisoformat(f['next']) > now else None})
         stops.append({'id': sid, 'name': name, 'pic': pic, 'ing': ing, 'apps': A})
-    return {'built': now.isoformat(timespec='minutes'), 'live': now - D.datetime.fromisoformat(fresh['at']) < D.timedelta(minutes=90), 'map_last': fresh['at'], 'stops': stops, 'links': links(by)}
+    return {'built': now.isoformat(timespec='minutes'), 'live': now - D.datetime.fromisoformat(fresh['at']) < D.timedelta(minutes=90), 'map_last': fresh['at'], 'stops': stops, 'links': links({i: x['state'] for i, x in F.items()}, frame)}
 
 
 if __name__ == '__main__':
     a = argparse.ArgumentParser()
-    a.add_argument('fresh'), a.add_argument('now', nargs='?'), a.add_argument('--at')
+    a.add_argument('fresh'), a.add_argument('now', nargs='?'), a.add_argument('--at'), a.add_argument('--out', help='노선도 out.json')
     a = a.parse_args()
     now = D.datetime.fromisoformat(a.at) if a.at else D.datetime.now(KST)
-    print(json.dumps(build(json.load(open(a.fresh, encoding='utf-8')), running(a.now), now), ensure_ascii=False, indent=1))
+    print(json.dumps(build(json.load(open(a.fresh, encoding='utf-8')), running(a.now), now, json.load(open(a.out, encoding='utf-8')).get('frame') if a.out else None), ensure_ascii=False, indent=1))
