@@ -1201,7 +1201,7 @@ def _relay_answer(L, f, r):
     _save(f, r)
 
 
-_BOARD = {'mt': 0, 'm': None}
+_BOARD = {}
 
 
 class _Self:
@@ -1214,20 +1214,21 @@ class _Self:
             raise AttributeError(k) from None
 
 
-def _board():
-    """board.py를 고치면 서버를 다시 켜지 않고도 새것을 쓴다. 새것이 깨졌으면 앞의 것을 그대로 쓴다."""
-    f = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'board.py')
+def _board(name='board'):
+    """board.py와 extra.py를 고치면 서버를 다시 켜지 않고도 새것을 쓴다. 새것이 깨졌으면 앞의 것을 그대로 쓴다."""
+    f = os.path.join(os.path.dirname(os.path.abspath(__file__)), name + '.py')
+    c = _BOARD.setdefault(name, {'mt': 0, 'm': None})
     try:
         mt = os.path.getmtime(f)
-        if mt != _BOARD['mt']:
-            _BOARD['mt'] = mt
-            sp = _ilu.spec_from_file_location('workroom_board', f)
+        if mt != c['mt']:
+            c['mt'] = mt
+            sp = _ilu.spec_from_file_location('workroom_' + name, f)
             m = _ilu.module_from_spec(sp)
             sp.loader.exec_module(m)
-            _BOARD['m'] = m
+            c['m'] = m
     except Exception as e:  # noqa: BLE001
-        print('현황판 읽기 실패', type(e).__name__, e, flush=True)
-    return _BOARD['m']
+        print('작업실 자료 읽기 실패', name, type(e).__name__, e, flush=True)
+    return c['m']
 
 
 def handle(L, method, path, raw):
@@ -1241,6 +1242,9 @@ def handle(L, method, path, raw):
             st['asks'] = asks_list(L)   # 승인실 서류(질문 글은 잠금 뒤에서만)
         except Exception:  # noqa: BLE001
             st['asks'] = []
+        x = _board('extra')   # 남은 사용량, 노선도, 넘기는 흐름, 다음 일정(12/28, extra.py)
+        if x:
+            st.update(x.get(L, _Self()))
         return 200, st
     if method == 'GET' and p.endswith('/workroom/board'):   # 첫 화면 '지금'(12/28, board.py). 이 파일은 저장하면 1분 안에 새로 읽힌다
         b = _board()
