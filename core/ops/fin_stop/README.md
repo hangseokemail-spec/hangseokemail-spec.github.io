@@ -60,3 +60,7 @@
 그록 X 수집은 석스님 말씀(12/28 20:17)으로 계속한다. 글은 `core/grok/inbox/`에 쌓이기만 하고, 평가와 다른 앱으로 넘기는 일은 멈춰 있다.
 
 게임, 아이 앱, 독서기록장, 학교, Nova, 단골집, 앨범, 가판대 배포, 서버 백업과 디스크 점검, 텔레그램과 장애 알림. 여러 일을 함께 맡는 편지 전달, 주문서 실행기, 지휘 결과 줍기, 일요일 성장 정리, AI 일감 통로도 남겼다. 이 통로에 금융 일감이 새로 들어오면 맨 위 규칙(CLAUDE.md)에 따라 하지 않는다.
+
+## 노선도 감시만 먼저 켬(12/28 23:15)
+석스님이 12/28 23:10 디자인팀 채팅에서 "노선도 자동 갱신도 오늘 만들어서 내일 어침에 바로 보여줘"라고 하셔서(전략팀이 전함) 12/29 낮에 켤 고장 감시 가운데 노선도 몫을 당겼다. 켠 것: 서버 작업 finance-map, finance-map-put, fresh-map, 깃허브 작업 map-watch.yml. AI를 부르지 않고 옛 앱의 작업을 깨우지 않는다. finance-map-daily는 AI를 부르므로 그대로 쉰다.
+되돌리기: 세 이름을 jobs.json에서 enabled false로, `gh api -X PUT repos/hangseokemail-spec/hangseokemail-spec.github.io/actions/workflows/map-watch.yml/disable`.
