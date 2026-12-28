@@ -1,0 +1,27 @@
+{
+ "about": "금융 앱을 다시 켜는 순서를 화면(seoks.app/workroom/now/)이 읽는 모양으로 적은 것. 근거는 README.md '순서대로 다시 켜기'와 대협의회 결정안(12/28 20:31 석스님 승인). 켜짐과 멈춤은 여기 적지 않는다. 화면이 core/runner/jobs.json에서 직접 센다. 날짜가 바뀌면 stages의 at만 고친다. 공개 파일이라 보유 종목과 계좌는 적지 않는다.",
+ "updated": "2026-12-28T21:10+09:00",
+ "stages": [
+  {"id": "data1", "at": "2026-12-28T20:34+09:00", "label": "지나면 다시 못 받는 자료 받기", "jobs": ["etf-us-changes", "etf-us-changes-kick", "rise-relay", "etf-funetf-rise", "yf-est", "yf-est-sp500", "radar-consensus", "kis-us-close", "macro-event-odds"]},
+  {"id": "data2", "at": "2026-12-29", "label": "나머지 자료 받기, 채점, 고장 감시", "jobs": ["fresh-map", "evo-daily", "feed-reports", "macro-more-daily"]},
+  {"id": "brief", "at": "2026-12-30T08:30+09:00", "label": "새 신문 첫 호(되면 12/29에 먼저)", "jobs": ["brief-release"], "fixed": true},
+  {"id": "s1231", "at": "2026-12-31", "label": "실적 레이더, 기업 TOP100, 시장국면, 펀더멘털 저울, 타점"},
+  {"id": "s0104", "at": "2027-01-04", "label": "대세 협의체, 판단 기준, 석스 콜, 추천 포트를 '검증 전'으로"}
+ ],
+ "apps": [
+  {"id": "brief", "name": "새 신문(브리프와 석코노미)", "jobs": ["brief-release", "brief-lock", "brief-precheck"], "stage": "brief", "url": "/brief/"},
+  {"id": "radar", "name": "실적 레이더", "jobs": ["radar-rebuild", "radar-sync"], "stage": "s1231", "url": "/radar/v3/"},
+  {"id": "top100", "name": "기업 TOP100", "jobs": ["top100-daily"], "stage": "s1231"},
+  {"id": "regime", "name": "시장국면", "jobs": ["regime-daily"], "stage": "s1231", "url": "/regime/"},
+  {"id": "fund", "name": "펀더멘털 저울", "jobs": ["fund-daily"], "stage": "s1231", "url": "/fund/"},
+  {"id": "ta", "name": "타점(급락 위험만)", "jobs": ["ta-build"], "stage": "s1231", "url": "/ta/"},
+  {"id": "stance", "name": "대세 협의체", "jobs": ["stance-check", "stance-decide"], "stage": "s0104"},
+  {"id": "criteria", "name": "판단 기준", "jobs": ["criteria-judge"], "stage": "s0104"},
+  {"id": "pb", "name": "석스 콜", "jobs": ["pb-board"], "stage": "s0104", "url": "/pb/"},
+  {"id": "ports", "name": "추천 포트", "jobs": ["wealth-ports-daily"], "stage": "s0104"},
+  {"id": "etf", "name": "액티브 ETF, 구루", "jobs": ["etf-board", "gaps-fill-13f"], "later": "2월 18일 뒤 다시 봄"},
+  {"id": "chart", "name": "차트 시그널", "jobs": ["chart-daily"], "later": "날짜 안 정함", "url": "/chart/"},
+  {"id": "acct", "name": "계좌별 추천, 매매 알림", "jobs": ["wealth-acct", "wealth-trigger-watch"], "later": "검증과 석스님 승인 뒤에 켬"},
+  {"id": "map", "name": "금융 앱 노선도", "jobs": ["finance-map"], "later": "날짜 안 정함", "url": "/map/"}
+ ]
+}

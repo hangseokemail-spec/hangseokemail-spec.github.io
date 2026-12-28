@@ -24,3 +24,10 @@
 ## 승인실·창작실 (12/21)
 - 옛 그림방 자리 = **승인실**: 세션이 `POST /api/workroom/ask`(잠금 없음, IP당 한 시간 60번)로 질문·보기를 올리면 `L/workroom-asks/<id>.json`에 쌓이고, 잠금 뒤 `/api/workroom/state`의 `asks`로 화면에 나감. 화면은 열린 질문마다 서류판 든 분신(kind ask)을 승인실 선 자리(art3~6)에 세움. 누르면 질문·보기(추천 표시) → `POST /api/workroom/answer`(잠금 뒤, 화면의 유일한 쓰기) → 물은 쪽은 `GET /api/workroom/ask?id=`로 받고, 명령 길(orders/in → 지시서)로도 감. 쓰는 법은 스킬 seoks-workroom-beat '승인실'.
 - 옛 음악·영상실 = **창작실**(음악·영상·미술): 그림 일(kind art)도 여기 이젤(media6). 그림은 whole.webp·season/*.webp 두 방 자리만 바꿈(원본 조각 core/b/results/20261221/workroom-ask/).
+
+## 첫 화면 '지금'(12/28 20:49 석스님 "실시간으로 알 수 있는 모니터링 도구")
+- 주소 `/workroom/now/`(같은 비밀번호). 석스님 답, 막힌 것, 다음 마감이 먼저 보이고 아래에 하는 중, 방금 끝난 일, 금융 앱이 온다. 작업실과 노선도는 그대로 두고 이 화면이 두 곳으로 이어 준다.
+- 자료는 `GET /api/workroom/board` 하나. `core/workroom/board.py`가 이미 있는 기록만 합치고 모델은 부르지 않는다. 고치면 `python3 core/workroom/board.py selftest`. 저장하면 서버를 다시 켜지 않아도 새것이 읽힌다.
+- '하는 중'은 시작했다는 말이 아니라 마지막 증거(보고 줄, 커밋)의 나이로 정한다. 10분 안 확인됨, 30분 안 조금 전, 2시간 안 모름, 그 뒤에는 뺀다. 그래서 긴 일은 20분에 한 번쯤 `doing` 한 줄을 남겨야 확인됨으로 보인다.
+- 금융 앱을 다시 켜는 날은 `core/ops/fin_stop/plan.json`에서 고친다. 켜짐과 멈춤은 `core/runner/jobs.json`에서 저절로 센다.
+- 석스님 손이 필요하면 `ask`(보기 있는 질문)로 묻거나 `wait` 글에 '석스님'을 넣어야 맨 앞 칸에 뜬다. 클로드 채팅의 질문 카드는 서버가 읽을 길이 없어 여기에 안 보인다.

@@ -1201,6 +1201,35 @@ def _relay_answer(L, f, r):
     _save(f, r)
 
 
+_BOARD = {'mt': 0, 'm': None}
+
+
+class _Self:
+    """board.py에 이 파일의 함수들을 넘기는 손잡이. qa_api가 이 파일을 sys.modules에 올리지 않고 읽어서 이름으로 찾을 수 없다."""
+
+    def __getattr__(self, k):
+        try:
+            return globals()[k]
+        except KeyError:
+            raise AttributeError(k) from None
+
+
+def _board():
+    """board.py를 고치면 서버를 다시 켜지 않고도 새것을 쓴다. 새것이 깨졌으면 앞의 것을 그대로 쓴다."""
+    f = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'board.py')
+    try:
+        mt = os.path.getmtime(f)
+        if mt != _BOARD['mt']:
+            _BOARD['mt'] = mt
+            sp = _ilu.spec_from_file_location('workroom_board', f)
+            m = _ilu.module_from_spec(sp)
+            sp.loader.exec_module(m)
+            _BOARD['m'] = m
+    except Exception as e:  # noqa: BLE001
+        print('현황판 읽기 실패', type(e).__name__, e, flush=True)
+    return _BOARD['m']
+
+
 def handle(L, method, path, raw):
     """qa_api에서 부르는 한 길. (code, obj)"""
     p = path.rstrip('/')
@@ -1213,6 +1242,9 @@ def handle(L, method, path, raw):
         except Exception:  # noqa: BLE001
             st['asks'] = []
         return 200, st
+    if method == 'GET' and p.endswith('/workroom/board'):   # 첫 화면 '지금'(12/28, board.py). 이 파일은 저장하면 1분 안에 새로 읽힌다
+        b = _board()
+        return (200, b.get(L, _Self())) if b else (503, {'ok': False, 'error': '현황판을 읽지 못했습니다'})
     if method == 'GET' and p.endswith('/workroom/push/key'):
         k = _wpush().public_key(L)
         return (200, {'ok': True, 'key': k}) if k else (503, {'ok': False, 'error': '알림 키가 아직 없음'})
