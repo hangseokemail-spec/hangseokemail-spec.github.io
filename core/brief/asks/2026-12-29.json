@@ -11,7 +11,7 @@
      "grade": "A"
     },
     {
-     "name": "미국 하원 법안 원문",
+     "name": "미국 상원 법안 원문",
      "url": "https://docs.house.gov/billsthisweek/20261221/ROS26J83.pdf",
      "grade": "A"
     },
@@ -303,7 +303,7 @@
      "grade": "A"
     },
     {
-     "name": "합동해사정보센터 일일 보고",
+     "name": "합동해사정보센터 권고 126호",
      "url": "https://www.ukmto.org/-/media/ukmto/products/jmic_advisory_update_126_27-dec.pdf?rev=5306461a53e047c4ab6ec97d4acd34ef",
      "grade": "A"
     },
@@ -360,6 +360,12 @@
      "v": "100",
      "u": "달러",
      "what": "틀렸다고 볼 유가",
+     "date": "2026-12-28"
+    },
+    {
+     "v": "138",
+     "u": "척",
+     "what": "호르무즈 하루 평균 통항 2025년 기준(합동해사정보센터 권고 126호)",
      "date": "2026-12-28"
     }
    ]
