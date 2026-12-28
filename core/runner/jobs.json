@@ -19310,6 +19310,64 @@
     "always": true
    },
    "note": "시합(core/contest/README.md). 12/25 finance-apps 편지로 줄만 넣고 꺼 둠: 켜기와 돈은 전략실이 정하고, 12월은 키 B가 상한 188달러 가운데 187.6달러를 써서 물을 돈이 없음. 켤 때는 enabled 줄을 지운다"
+  },
+  {
+   "name": "asset-shelf",
+   "lane": "signal",
+   "priority": 9,
+   "nice": 19,
+   "repo": "hangseokemail-spec.github.io",
+   "where": "server",
+   "where_why": "드라이브 연결(rclone seoks-drive:)이 서버에만",
+   "mem_mb": 120,
+   "mem_src": "추정(표준 라이브러리 + rclone 한 파일씩)",
+   "cron": [
+    "41 10-23,0-3 * * *"
+   ],
+   "late_ok_min": 50,
+   "timeout_min": 20,
+   "watch": [
+    {
+     "repo": "hangseokemail-spec.github.io",
+     "paths": [
+      "core/runner/kick/asset-shelf.txt"
+     ]
+    }
+   ],
+   "skip_if": "python3 core/assets/shelf.py idle --ledger \"$RUNNER_TMP/ledger\"",
+   "skip_on": [
+    "cron"
+   ],
+   "checkouts": [
+    {
+     "repo": "seoks-ledger",
+     "link": "{tmp}/ledger",
+     "own": "evo"
+    }
+   ],
+   "cmd": [
+    "python3 core/assets/shelf.py run --ledger \"$RUNNER_TMP/ledger\" --hub . --minutes 8"
+   ],
+   "commit": [
+    {
+     "paths": [
+      "core/signal/hq/inbox"
+     ],
+     "message": "자료실 줍기 멈춤 알림 {kst_date} {kst_hm}(서버)",
+     "always": true
+    },
+    {
+     "checkout": "{tmp}/ledger",
+     "paths": [
+      "assets/state.json"
+     ],
+     "message": "공용 자료실 채우기 {kst_date} {kst_hm}(서버)",
+     "always": true
+    }
+   ],
+   "own_clone": "evo",
+   "own_clone_why": "한 번에 8분쯤 도는 작업이라 허브와 장부의 기본 사본을 붙들지 않게. evo-find 등이 쓰는 사본을 같이 씀(디스크가 더 들지 않음)",
+   "note": "12/25 석스님 \"만드는 모든 아이템, 음악, 이런것들 다 모아놓고 있지?\" · 12/12에 멈춘 「자료실 정리」를 대신함. 비공개 장부 assets/in의 새 줄을 시트 「공용 자료실 목록」에 적고 힉스필드 원본을 드라이브 AI/공용 자료실로. 디스크 68%나 드라이브 여유 20GB 미만이면 쉼. 줍기가 36시간 없으면 hq에 급한 편지. 지우지 않음. 규칙 core/assets/README.md 2절. 손 실행 core/runner/kick/asset-shelf.txt"
   }
  ],
  "server": {
