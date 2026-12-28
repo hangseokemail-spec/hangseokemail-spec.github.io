@@ -37,6 +37,11 @@ const F = JSON.parse(fs.readFileSync(path.join(__dirname, 'fixed.json'), 'utf8')
         if (!V.length && !e.matches('.ten,.dots,.day')) out.push(`막대에 값(data-v)이 없음: ${e.className}`);
       }
       for (const e of $('.u,.d')) if (!/^[▲▼+−-]/.test(t(e))) out.push(`빨강과 파랑은 오르고 내린 값에만: ${t(e)}`);
+      // 열 번 가운데 몇 번: 비율과 센 횟수를 함께 적는다
+      for (const e of $('.ten')) {
+        for (const s of e.querySelectorAll('small')) if (!/\d+%.*\d+회/.test(t(s))) out.push(`비율과 센 횟수가 없음: ${t(s)}`);
+      }
+      for (const e of $('.src span')) if (!/\d/.test(t(e.querySelector('small') || e))) out.push(`출처에 날짜가 없음: ${t(e)}`);
       // 한 화면
       if (document.documentElement.scrollWidth > w) out.push('가로로 넘침');
       if (w === 1366) { const y = main.getBoundingClientRect().bottom; if (y > h + 1) out.push(`한 화면을 ${Math.round(y - h)}px 넘음`); if (y < h - 32) out.push(`아래가 ${Math.round(h - y)}px 빔`); }
