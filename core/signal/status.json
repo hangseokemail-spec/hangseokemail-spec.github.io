@@ -1,12 +1,7 @@
 {
  "about": "신호줄 감시(서버 signal-watch) 편지 상태 — core/signal/README.md",
- "updated": "2026-12-28T22:10:16+09:00",
+ "updated": "2026-12-28T22:48:13+09:00",
  "letters": {
-  "core/signal/duet/inbox/20261226-0025-b-duet-도움-그록평가-석코노미2차.md": {
-   "app": "duet",
-   "status": "no-route",
-   "at": "2026-12-26T00:23:44+09:00"
-  },
   "core/signal/hq/inbox/20261226-0023-받는길없음.md": {
    "app": "hq",
    "status": "deferred",
@@ -540,6 +535,12 @@
    "at": "2026-12-28T22:10:16+09:00",
    "not_before": "2026-12-31T07:00:00+09:00",
    "note": "계정 B 쉼 창"
+  },
+  "core/signal/design/inbox/20261228-2247-game-게임-여덟-올리기-전-화면-검수.md": {
+   "app": "design",
+   "status": "fired",
+   "at": "2026-12-28T22:48:13+09:00",
+   "url": "https://claude.ai/code/cse_01VsSCNu83vqRSJRdbTFJPKz"
   }
  }
 }

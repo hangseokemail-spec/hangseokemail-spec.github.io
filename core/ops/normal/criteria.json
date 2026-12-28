@@ -1002,13 +1002,39 @@
      ],
      "count": {
       "path": "tabs",
-      "min": 5,
+      "min": 2,
       "max": 9
      },
      "evidence": [
       "core/brief/tools/weekly.py:337 state·published_at을 찍고 issues/<토>.json으로 저장"
      ],
-     "note": "12/27 호부터 새 화면 글은 issues/n3/에 따로 나감. 이 파일은 그대로 씀"
+     "note": "12/27에 나온 3호부터 본문은 issues/n3/에 있고 이 파일에는 한 주·길목 두 갈래만 남음"
+    },
+    {
+     "repo": "hub",
+     "path": "core/seokonomy/issues/n3/2*.json",
+     "how": "json",
+     "time": "@name",
+     "time_kind": "date",
+     "job": "seokonomy-release",
+     "grace_min": 90,
+     "fields": [
+      "n3",
+      "n3.no",
+      "n3.asof",
+      "tabs",
+      "nums",
+      "title"
+     ],
+     "count": {
+      "path": "tabs",
+      "min": 5,
+      "max": 9
+     },
+     "evidence": [
+      "core/seokonomy/tools/n3.py:106 공개할 때 issues/n3/<토>.json으로 저장"
+     ],
+     "note": "새 화면이 읽는 본문. 12/28에 3호를 열어 봄(갈래 7, 숫자 464). 맨 바깥 no·date는 앞 호 것이 남아 있어 날짜는 파일 이름으로 봄"
     },
     {
      "repo": "hub",
@@ -1087,7 +1113,6 @@
     }
    ],
    "unknown": [
-    "core/seokonomy/issues/n3/<토>.json(새 화면): 첫 파일이 12/27에 생겨 확인 못 함",
     "week-pool의 missing이 몇 개까지 정상인지: 한 회차뿐이고 그 회차에 넷이 빠져 기준을 정하지 못함"
    ]
   },
@@ -1107,7 +1132,8 @@
       "research/README.md:18 매일 05:47 예약이 한 장을 만듦",
       "깃 이력: 12/18~12/25 날마다 05:51~06:08에 올라옴"
      ],
-     "note": "하루 한 장. 주말에도 나옴. 이름 날짜 0시부터 다음 장이 나오는 아침까지 30시간에 여유 3시간"
+     "note": "하루 한 장. 주말에도 나옴. 이름 날짜 0시부터 다음 장이 나오는 아침까지 30시간에 여유 3시간. 다음 날 장을 전날 저녁에 만들어 둘 수 있어 하루 앞 날짜까지 정상",
+     "ahead_h": 24
     },
     {
      "repo": "hub",

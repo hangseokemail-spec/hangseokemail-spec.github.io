@@ -526,7 +526,7 @@ LOG = []   # 열리고 풀린 문제 — health.json 옆 health_log.jsonl에 한
 
 WATCHERS = {'cycle-watch': '금융 순환 점검', 'app-fresh': '앱 마감 지킴이', 'seat-lag': '자리 밀림 감시', 'fin-watch': '금융 아침 확인 마감',
             'key-health': '키 상태', 'a-copy-check': 'B 넘김 지시문 대조', 'wealth-triggers': '산 이유 약정 감시', 'share-drill': '게시판 고장 연습',
-            'deploy-watch': '배포 감시', 'log-tail': '서버 로그 올리기'}
+            'deploy-watch': '배포 감시', 'log-tail': '서버 로그 올리기', 'data-normal': '금융 자료 정상 검사'}
 
 
 def watcher_issues(hub, root, now):
