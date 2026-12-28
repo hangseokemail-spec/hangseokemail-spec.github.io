@@ -459,7 +459,7 @@ def tg_probe(a, st):
         h = hashlib.sha256(tok.encode('utf-8')).hexdigest()[:12]
         hc = home_chat(a, st)
         if st.get('tg_shape_told') != h and hc:
-            r = relay().send(hc, f'석스님, 서버에 넣으신 창구 열쇠가 {shape}이에요. 예약 화면에서 토큰을 다시 만들고, '
+            r = relay().send(hc, f'석스님, 서버에 넣으신 창구 열쇠에 문제가 있어요({shape}). 예약 화면에서 토큰을 다시 만들고, '
                                             '옆의 복사 단추로 긴 전체 값을 복사해 넣는 창에 다시 붙여 주세요.')
             if r.get('ok'):
                 st['tg_shape_told'] = h

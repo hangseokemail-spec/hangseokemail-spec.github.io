@@ -359,6 +359,7 @@ def resolve_card(body, idx):
             return None, f'카드 숫자 {sel} 없음'
         x = nums[i] if isinstance(nums[i], dict) else {'v': nums[i]}
         v, u, d, what = x.get('v', x.get('value')), x.get('u', x.get('unit')) or '', x.get('date', x.get('asof')), x.get('what', x.get('label'))
+        src = x.get('src') or src   # 숫자마다 제 출처(12/29 카드의 첫 출처가 모든 숫자에 붙던 것)
     else:
         rep = c.get('report') or {}
         v = rep.get(sel, c.get(sel))
