@@ -582,7 +582,8 @@ def judged(c):
     return sc.get('by') == 'dry' or (sc.get('by') in ('astra', 'opus') and 'trace' in sc)
 
 
-def choose(cands, n, recent=None):
+def choose(cands, n, recent=None, had=0):
+    """had: 오늘 앞 회차가 이미 고른 편수. 하루의 상한과 여섯째 문턱은 회차가 아니라 하루로 센다."""
     cands = sorted(cands, key=lambda c: rank(c, recent), reverse=True)
     picks, by_b, by_a, seen = [], {}, {}, set()
 
@@ -590,9 +591,9 @@ def choose(cands, n, recent=None):
         sc = c.get('screen') or {}
         if not sc.get('ok') or (sc.get('depth') or 0) < DEPTH_MIN:   # 4판: 1차 선별을 통과한 것만
             return False
-        if sc.get('by') == 'code' and len(picks) >= CODE_ONLY_MAX:
+        if sc.get('by') == 'code' and had + len(picks) >= CODE_ONLY_MAX:
             return False
-        if len(picks) >= 5 and (sc.get('trace') or 0) + (sc.get('gap') or 0) < GOAL_MIN_LATE:   # 10판: 여섯째부터는 더 뚜렷한 것만
+        if had + len(picks) >= 5 and (sc.get('trace') or 0) + (sc.get('gap') or 0) < GOAL_MIN_LATE:   # 10판: 여섯째부터는 더 뚜렷한 것만
             return False
         b = broker_stem(c.get('broker'))[:2]
         if c['same'] in seen or by_b.get(b, 0) >= BROKER_CAP:
@@ -749,7 +750,7 @@ def main():
     for c in cands.values():
         c.pop('_head', None)
     print(f"1차 선별: 판정 {n_scr}편 · 통과 {n_pass}편")
-    chosen = choose(list(cands.values()), need, recent)
+    chosen = choose(list(cands.values()), need, recent, had=len(done_today))
     print(f"후보(조건 넘음) {len(cands)} · 새로 받은 원문 {len(fresh)} · 고름 {len(chosen)}/{need}")
     for c in chosen:
         print(f"  [{c['axis']}] {c.get('date')} {c.get('broker')} {str(c.get('title'))[:46]} ({c['pages']}쪽, 미국 {c['us']}, {c.get('src')})")

@@ -1,5 +1,7 @@
 # AI 작업실 (core/workroom)
 
+**「상황실」과 「작업실」은 같은 앱이다**(seoks.app/workroom, 12/29 석스님 "내가 작업실이든 상황실이든 보내라고 하면 그쪽으로 보내라고"). 새 이름이 상황실이고 주소는 그대로다. 이름이 비슷한 프로젝트 「작업실」, 「석스 금융 알고리즘 작업실」을 가리키는 말이 아니다.
+
 화면 seoks.app/workroom/ · 상태는 서버 `workroom-state`가 `build_state.py`로 2분마다, 잠금 뒤 `GET /api/workroom/state`는 `order_api.py overlay`가 그 위에 바로 보낸 한 줄을 얹는다.
 
 ## 한 줄 남기기

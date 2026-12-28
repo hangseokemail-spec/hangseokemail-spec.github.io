@@ -102,14 +102,14 @@
   "ok": true
  },
  "feed-alpaca-news": {
-  "at": "2026-12-29T06:25:50+09:00",
-  "calls": 1,
+  "at": "2026-12-29T08:27:36+09:00",
+  "calls": 2,
   "error_sample": [],
   "errors": 0,
-  "events_added": 9,
+  "events_added": 86,
   "fail_streak": 0,
-  "got": 10,
-  "last_ok": "2026-12-29T06:25:50+09:00",
+  "got": 88,
+  "last_ok": "2026-12-29T08:27:36+09:00",
   "note": "알파카 뉴스 그림자(O-hq-알파카) — 사건 장부 kind alpaca_news(비공개), 지금 앱·화면에 안 씀",
   "ok": true,
   "sources": [
@@ -3454,7 +3454,7 @@
   "vast_rows_added": 6
  },
  "feed-macro": {
-  "at": "2026-12-29T07:35:53+09:00",
+  "at": "2026-12-29T08:26:44+09:00",
   "earnings_dates": 0,
   "eps_snapshots": 0,
   "error_sample": [
@@ -3462,8 +3462,8 @@
   ],
   "errors": 1,
   "fail_streak": 0,
-  "fred_rows_added": 22,
-  "last_ok": "2026-12-29T07:35:53+09:00",
+  "fred_rows_added": 0,
+  "last_ok": "2026-12-29T08:26:44+09:00",
   "macro_dates": 4,
   "nasdaq_failed_days": 11,
   "ok": true
