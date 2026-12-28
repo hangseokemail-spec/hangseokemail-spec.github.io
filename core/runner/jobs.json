@@ -8611,6 +8611,24 @@
    "note": "O-hq-자료지도(12/3 선생님 05:46): consumers.json·series/registry.json·runner/jobs.json·LEDGER.md·catalog_extra.json·각 status.json에서 자료 지도 core/data/CATALOG.md(사람용)·catalog.json(코드용)을 다시 만든다 — 하루 두 번은 신선도(마지막 갱신·⚠)만 새로. 원천을 더하는 주문은 마지막 단계로 직접 돌린다(core/data/README.md 체크리스트 ④)"
   },
   {
+   "name": "dup-check",
+   "lane": "signal",
+   "repo": "hangseokemail-spec.github.io",
+   "where": "server",
+   "where_why": "허브 파일만 읽는 작은 일(표준 라이브러리)",
+   "mem_mb": 40,
+   "mem_src": "추정(표준 라이브러리)",
+   "nice": 15,
+   "timeout_min": 3,
+   "cron": [
+    "55 9 * * *"
+   ],
+   "cmd": [
+    "python3 core/tools/dup_check.py"
+   ],
+   "note": "12/29 석스님 \"같은걸 다른 곳에서 2번 모으게 하지마\": 켜진 작업이 같은 자료를 두 곳에서 받으면 실패로 떠서 드러난다. 이유는 core/data/owners.json에 적는다. 바깥에서 받는 것 없음"
+  },
+  {
    "name": "macro-us",
    "once": "2026-12-03T06:30",
    "once_until": "2026-12-03T12:00",

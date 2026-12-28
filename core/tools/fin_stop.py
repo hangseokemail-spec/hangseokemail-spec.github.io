@@ -16,6 +16,8 @@ import glob
 import json
 import os
 
+import dup_check
+
 HUB = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..'))
 JOBS = os.path.join(HUB, 'core', 'runner', 'jobs.json')
 HAND = os.path.join(HUB, 'core', 'a', 'HANDOFF.json')
@@ -32,7 +34,7 @@ agent-tasks gemchat-push gemchat-pull gemchat-debug gem-model-trial gemini-repor
 model-watch peer-model-watch ask-usage agy-install agy-usage agy-models agy-webperm grok-install grok-login probe-gemini-cli
 codex-pick-test codex-update-63 codex-login-b nd-codex-test nd-codex-login peer-ideas peer-ideas-collect
 backup-repos backup-drive hub-archive results-media disk-survey-1203 server-tidy-1223 disk-watch
-key-health gh-secret-put notify-relay runner-log log-tail runner-journal watchdog seat-lag doc-watch catalog polish-daily
+key-health gh-secret-put notify-relay runner-log log-tail runner-journal watchdog seat-lag doc-watch catalog dup-check polish-daily
 union-relay union-plain-try union-room-out union-listen
 workroom-order workroom-ask-in workroom-assign workroom-stall workroom-state
 album-ps-1220 album-ops-diag album-ps-1223
@@ -108,6 +110,8 @@ def on(names):
         log['reopened'] = sorted(set(log.get('reopened', [])) | set(hit) | {x['id'] for x in back})
         dump(LOG, log)
     print('되살림:', ', '.join(hit + [x['id'] for x in back]) or '없음')
+    if dup_check.main([]):
+        print('위 자료는 두 번 받게 된다. main에 올리기 전에 하나만 켜거나 이유를 core/data/owners.json에 적는다.')
 
 
 def status():
