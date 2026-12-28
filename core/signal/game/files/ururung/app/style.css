@@ -92,3 +92,4 @@ canvas{left:0;top:0;width:100%!important;height:100%!important}.h{font-family:'B
 #dt{color:#fff;font-size:14px;text-align:center;text-shadow:0 0 3px var(--ink),0 0 5px var(--ink),0 0 2px var(--ink);margin:-2px 0}#dt b{color:#ffd84d}.low #skp p{font-size:13px}.low #sks small{display:none}.low #dt{font-size:13px}.big #dt,.big #skp p,.big #sks small{font-size:19px}
 
 .low #dt::before{content:attr(data-h) '  ';font-weight:900}.low #skt b{font-size:12.5px;white-space:nowrap}
+.low #sks em{white-space:nowrap;padding:3px 7px}.low #nxt{white-space:normal;overflow:visible;line-height:1.2;text-wrap:balance}
