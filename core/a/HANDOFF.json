@@ -168,7 +168,7 @@
  "fin_stopped": [
   {
    "id": "grok",
-   "name": "그록 평가·다음 지시",
+   "name": "그록 평가·다음 지시", "retired": "12/29부터 서버 grok-page(core/grok/xpage)가 저절로 쓴다. 되살리지 않는다",
    "at": "09:20",
    "model": "judge",
    "result": "core/grok/ORDERS.md·score.jsonl + 요약 core/b/results/<날짜>/A한도-grok.md",
