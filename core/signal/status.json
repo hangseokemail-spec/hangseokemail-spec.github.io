@@ -1,14 +1,7 @@
 {
  "about": "신호줄 감시(서버 signal-watch) 편지 상태 — core/signal/README.md",
- "updated": "2026-12-28T21:20:23+09:00",
+ "updated": "2026-12-28T22:10:16+09:00",
  "letters": {
-  "core/signal/hq/inbox/20261226-0013-wealth-트리거자료빔-1226.md": {
-   "app": "hq",
-   "status": "deferred",
-   "at": "2026-12-26T00:17:09+09:00",
-   "not_before": "2026-12-28T20:00:00+09:00",
-   "note": "계정 B 쉼 창"
-  },
   "core/signal/duet/inbox/20261226-0025-b-duet-도움-그록평가-석코노미2차.md": {
    "app": "duet",
    "status": "no-route",
@@ -538,6 +531,13 @@
    "app": "b",
    "status": "deferred",
    "at": "2026-12-28T21:20:23+09:00",
+   "not_before": "2026-12-31T07:00:00+09:00",
+   "note": "계정 B 쉼 창"
+  },
+  "core/signal/b/inbox/20261228-2215-hq-공지-디자인팀을-거친-뒤에만-보고.md": {
+   "app": "b",
+   "status": "deferred",
+   "at": "2026-12-28T22:10:16+09:00",
    "not_before": "2026-12-31T07:00:00+09:00",
    "note": "계정 B 쉼 창"
   }
