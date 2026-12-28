@@ -807,6 +807,9 @@ def build(t, R, led, chains, web, K, XALL=None, EST=None):
         vd['line'] = re.sub(r'매출 [+\-−]?\d+(?:\.\d+)?%', f"매출 {cur['yoy']:+.0f}%", vd['line'])
     if not vd.get('label'):
         vd.pop('label', None)
+    for k_ in kp:   # 회사가 어닝콜에서 말한 영업이익률이 공시와 다르면 어느 기준인지 적는다
+        if k_['name'] == '영업이익률' and '어닝콜' in (k_.get('src') or '') and cur.get('om') is not None and abs(float(k_['v']) - cur['om']) > .06:
+            k_['name'] = '영업이익률(회사 기준)'
     D = {'t': t, 'ko': C.get('ko'), 'en': C.get('en'), 'fq': C['fq'], 'period': C.get('period'), 'call_date': C.get('call_date'), 'U': U,
          'sector': C.get('sector_ko'), 'node': C.get('node'), 'reaction': C.get('reaction'), 'verdict': vd, 'g_est': g_est, 'nfq': fq_lab(nfq),
          'eps': {'gaap': eps_g, 'adj': eps_a, 'ccy': eps_u}, 'cur_fq': cur.get('fq'),
@@ -1160,23 +1163,29 @@ def fix_split_eps(Q):
         q['eps'] = round(q['ni'] / (sum(near) / len(near)), 2) if near and max(near) <= min(near) * 1.1 else None
 
 
-NUMU = re.compile(r'([+−-]?)((?:\d[\d,.]*\s?억\s)?\d[\d,.]*(?:\s?[~∼]\s?\d[\d,.]*)?)\s?(억 달러|만 달러|억|만 건|만|건|달러|%(?!대)|GW|배)(?! 넘음)')
-
-
 PHASE = {'초반': (0, 3), '초중반': (0, 6), '중반': (4, 6), '중후반': (4, 9), '후반': (7, 9), 'low': (0, 3), 'mid': (4, 6), 'high': (7, 9)}
 
 
 def said_parts(ko, en=''):
-    """말로만 준 범위를 [(십의 자리, 초반·중반·후반)]과 줄어드는지로 읽는다. 우리말 줄을 먼저 읽고, 없으면 영어 원문."""
-    out = [(int(t or 0), w) for t, w in re.findall(r'(?:(\d0)%대|한 자릿수) (초중반|중후반|초반|중반|후반)', ko or '')]
-    minus = re.search(r'감소|하락|줄', ko or '')
-    if not out:
-        e, kw = (en or '').lower(), {'low': '초반', 'mid': '중반', 'high': '후반'}
-        ten = {'single': 0, 'double': 10, 'teens': 10}
-        out = [(ten[k] if k in ten else int(k[:2]), kw[w])
-               for w, k in re.findall(r'\b(low|mid|high)(?=[- ](?:to[- ](?:low|mid|high)[- ])?(single|double|teens|\d0))', e)]
-        minus = minus or re.search(r'\bdown|declin|decreas', e)
-    return out, bool(minus)
+    """말로만 준 범위를 [(십의 자리, 초반·중반·후반)]과 줄어드는지로 읽는다. 우리말 줄을 먼저 읽고, 없으면 영어 원문.
+    한 문장에 서로 다른 전망이 둘이면 어느 쪽인지 모르므로 읽지 않는다. '~에서'와 'from' 뒤의 앞선 값은 뺀다."""
+    if re.search(r'(대|릿수) [초중후]+반', ko or ''):
+        got = []
+        for c in re.split(r'[,.;]|(?<=고) |(?<=며) |지만', re.sub(r'(?:\d+%대|한 자릿수) [초중후]+반에서', '', ko)):
+            if a := [(int(t or 0), w) for t, w in re.findall(r'(?:(?<!\d)(\d{1,2}0)%대|한 자릿수) (초중반|중후반|초반|중반|후반)', c)]:
+                level = re.search(r'반(?:으)?로 (?:하락|감소|낮|줄|떨어|내려)', c) and not re.search(r'감소[폭율]|하락[폭률]', c)
+                got.append((a, not level and bool(re.search(r'감소|하락|역성장|줄', c))))
+    else:
+        e, kw = re.sub(r'\b(low|mid|high)-?\s*to[- ](?=low|mid|high)', r'\1 to ', (en or '').lower()), {'low': '초반', 'mid': '중반', 'high': '후반'}
+        e = re.sub(r',?\s*\b(?:down |up )?from [^.;,]*', '', re.sub(r'\b(single|double)-digit', r'\1 digit', e))
+        ten, got = {'single': 0, 'double': 10, 'teens': 10}, []
+        for c in re.split(r'[.;,]| and | but | while | despite | versus | compared ', e):
+            a = [(ten[k] if k in ten else int(k), kw[w]) for w, k in
+                 re.findall(r'\b(low|mid|high)(?=[- ](?:to[- ](?:low|mid|high)[- ])?(single|double|teens|[1-9]\d?0(?=s\b|%| percent)))', c)]
+            if a:
+                level = re.search(r'\b(?:down|declin\w*|decreas\w*|fall\w*) to (?:the )?(?:low|mid|high)', c)
+                got.append((a, not level and bool(re.search(r'\bdown\b|declin|decreas|contraction|\breduction|\bfalling\b|\b(?:to|will|could|may) (?:fall|contract)\b', c))))
+    return got[0] if len(got) == 1 or got and all(g == got[0] for g in got) else ([], False)
 
 
 def said_range(ko, en=''):
@@ -1203,56 +1212,93 @@ def said_words(ko, en=''):
 
 
 def promise_marks(p):
-    """약속 한 줄의 그림: 처음 말한 범위(was), 지금 범위(now), 실제(at). 숫자가 없으면 None."""
+    """약속 한 줄의 그림: 처음 말한 범위(was), 지금 범위(now), 실제(at). 숫자가 없으면 None. 처음에는 방향만 말하고 뒤에 숫자를 밝혔으면 was가 None."""
     if p.get('unit') in (None, ''):
         return None
-    pick = lambda x, ko, en: ((x['lo'], x['hi'], 0) if x.get('lo') is not None or x.get('hi') is not None else
+    pick = lambda x, ko, en: ((x.get('lo'), x.get('hi'), 0) if x.get('lo') is not None or x.get('hi') is not None else
                               (*r, said_words(ko, en)) if p['unit'] == '%' and (r := said_range(ko, en)) else None)
     first = pick(p, p.get('what'), p.get('quote'))
-    if not first:
-        return None
-    now, on, end = first, None, None
+    now, on, end, lost = first, None, None, False
     for x in p.get('later') or []:
-        if x.get('actual') is not None:
+        if x.get('actual') is not None or x.get('change') in ('결과', '언급 없음'):
             continue
-        y = pick(x, '', x.get('quote'))
-        if y and p.get('what') and y[2] and first[1] is not None and first[1] < 0 < y[0]:
+        q = (x.get('quote') or '').lower()
+        y = pick(x, '', q)
+        if y and y[2] and first and first[1] is not None and first[1] < 0 < y[0] and not re.search(r'\bgrow|\bup\b|increas|positive', q):
             y = (-y[1], -y[0], y[2] + ' 감소')                # 줄어드는 폭을 말할 때 부호를 뺀 것
-        if x.get('change') in ('올림', '내림') and not y:
-            return None                                    # 바꿨다는데 얼마인지 모르면 옛 범위를 지금 것처럼 그리지 않는다
-        if y and y[:2] != now[:2]:
-            now, on = y, x
-        m = re.search(r'\b(low|lower|high|higher|top|upper) end\b', (x.get('quote') or '').lower())
+        m = re.search(r'\b(low|lower|high|higher|top|upper) end\b', q)
+        if x.get('change') in ('올림', '내림') and not y and not m:
+            lost = True                                    # 바꿨다는데 얼마인지 모르면 옛 범위를 지금 것처럼 그리지 않는다
+        if y:
+            lost = False
+            if not now or y[:2] != now[:2]:
+                now, on = y, x
         end = (x['on'], '낮은 끝' if m[1].startswith('low') else '높은 끝') if m else None
+    if not now or lost:
+        return None
     at = next((x['actual'] for x in reversed(p.get('later') or []) if isinstance(x.get('actual'), (int, float))), None)
-    return {'was': first[:2], 'now': now[:2], 'say': [first[2] or None, now[2] or None], 'moved': [on['on'], on['change']] if on else None, 'end': end, 'at': at}
+    return {'was': first and first[:2], 'now': now[:2], 'say': [first and first[2] or None, now[2] or None], 'moved': [on['on'], on['change']] if on else None, 'end': end, 'at': at}
+
+
+N_ = r'\d[\d,]*(?:\.\d+)?'
+QTY = re.compile(rf'((?<!\d)[+−-])?(?:({N_})\s?조(?!(?!달러|건)[가-힣])\s?)?(?:({N_})\s?억(?!(?!달러|건)[가-힣])\s?)?(?:({N_})\s?만(?!(?!달러|건)[가-힣])\s?)?({N_})?\s?(달러|건|%p|%(?!대)|GW|배)?')
+
+
+def amounts(t):
+    """글에서 단위가 붙은 숫자를 차례로 [([값] 또는 [낮은 끝, 높은 끝], 단위)]로. 돈은 만 달러로 맞춘다. '2억 7,000~9,000만 달러'처럼 한쪽에만 쓴 단위는 나눠 갖는다."""
+    t, f, L, i = re.sub(r'(?<=[조억만]) ?(?=달러|건)', '', t or ''), lambda x: float(x.replace(',', '')), [], 0
+    while i < len(t):
+        m = QTY.match(t, i)
+        if not (m and any(m[k] for k in (2, 3, 4, 5))) or i and re.match(r'[\d.,]', t[i - 1]) and t[i].isdigit():
+            i += 1
+            continue
+        L.append((m.start(), m.end() - (len(m[0]) - len(m[0].rstrip())), m))
+        i = L[-1][1]
+    size = lambda m, plus=0: sum(f(m[k]) * w for k, w in ((2, 1e8), (3, 1e4), (4, 1)) if m[k]) + (f(m[5]) * plus if m[5] else 0)
+    out, skip = [], False
+    for k, (a, b, m) in enumerate(L):
+        if skip:
+            skip = False
+            continue
+        n = L[k + 1] if k + 1 < len(L) and re.fullmatch(r'\s?[~∼]\s?', t[b:L[k + 1][0]]) else None
+        e, last = (n[2], n[1]) if n else (m, b)
+        unit = e[6] or m[6]
+        big = [any(x[j] for j in (2, 3, 4)) for x in (m, e)]
+        if re.match(r'\s?넘음', t[last:]) or not (unit or any(big)):
+            skip = bool(n)
+            continue
+        sg = [-1 if x[1] and x[1] in '−-' else 1 for x in (m, e)]
+        if any(big):                                       # 억, 만이 붙은 수. 숫자만 남은 쪽은 다른 쪽의 단위를 따른다
+            low = next((w for j, w in ((4, 1), (3, 1e4), (2, 1e8)) if e[j]), 1)
+            v = [size(m, low if n and not m[4] else 1e-4), size(e, 1e-4)]
+            if n and m[3] and not e[3] and not e[2] and v[1] < v[0]:
+                v[1] += f(m[3]) * 1e4                       # '2억 7,000~9,000만'
+            if unit == '건':
+                v, u = [x * 1e4 for x in v], '건'
+            else:
+                u = '만 달러' if unit == '달러' or any(x[j] for x in (m, e) for j in (2, 3)) else unit or '만'
+        else:
+            v, u = [f(m[5]), f(e[5])], unit
+        v = [round(x * z, 6) for x, z in zip(v, sg)]
+        out.append((v if n else v[:1], u))
+        skip = bool(n)
+    return out
 
 
 def gauge(now, line):
     """판단을 바꿀 조건을 눈금 하나에 놓을 숫자. '122GW'와 '130GW에 못 미침' → {now:122, line:130, unit:'GW'}.
     회사 전망의 범위는 lo, hi. 선에 숫자가 없거나 단위가 다르면 None(글로만 적는다)."""
-    def read(t):
-        out = []
-        for g, x, u in NUMU.findall(t):
-            big = re.match(r'(\d[\d,.]*)\s?억\s(\d[\d,.]*)$', x)
-            v = [float(big[1].replace(',', '')) * 1e4 + float(big[2].replace(',', ''))] if big and u.startswith('만') else [float(y.replace(',', '').rstrip('.')) for y in re.split(r'\s?[~∼]\s?', x)]
-            m = {'억 달러': (1e4, '만 달러'), '억': (1e4, '만 달러')}.get(u, (1, u))
-            out.append(([(-1 if g in '−-' and g else 1) * y * m[0] for y in v], m[1]))
-        return out
     pair = re.match(r'(\S+) ([\d.]+)배, (\S+) ([\d.]+)배', now or '')
     if pair and pair[1] in (line or '') and pair[3] in line:       # '주문이 방문보다 더디게 늘어남'은 막대 둘의 길이로
         return {'pair': [[pair[1], float(pair[2])], [pair[3], float(pair[4])]], 'unit': '배'}
-    ln = read(line or '')
+    ln, now = amounts(line), now or ''
     if not ln or len(ln[0][0]) != 1:
         return None
     unit, g = ln[0][1], {'line': ln[0][0][0], 'unit': ln[0][1]}
-    # '3억 1,300만 달러, 4분기 회사 전망 2억 7,000만~2억 9,000만 달러'처럼 양쪽에 억이 붙은 범위
-    now = re.sub(r'(\d+)억 ([\d,]+)만~(\d+)억 ([\d,]+)만 달러', lambda m: f"{int(m[1]) * 10000 + int(m[2].replace(',', ''))}~{int(m[3]) * 10000 + int(m[4].replace(',', ''))}만 달러", now or '')
-    now = re.sub(r'(\d[\d,.]*)(억|만)~(\d[\d,.]*)\2', r'\1~\3\2', now)
-    at = 0 if '어림' in now else min([i for i in (now.find('전망'), now.find('목표')) if i >= 0], default=-1)
+    at = min([i for i in (now.find('전망'), now.find('목표')) if i >= 0], default=0 if '어림' in now else -1)
     a, b = (now, '') if at < 0 else (now[:at], now[at:])
-    x = next((v for v, u in read(a) if u == unit and len(v) == 1), None)
-    y = next((v for v, u in read(b) if u == unit), None)
+    x = next((v for v, u in amounts(a) if u == unit and len(v) == 1), None)
+    y = next((v for v, u in amounts(b) if u == unit), None)
     if x:
         g['now'] = x[0]
     if y:
@@ -1260,16 +1306,22 @@ def gauge(now, line):
     return g if x or y else None
 
 
-def load_firm(led, t, draft=False):
+def load_firm(led, t, draft=False, old=None):
     """회사 기록(장부 future/firm) — 이어진 변화, 무너질 조건, 약속과 결과, 이익의 튼튼함.
-    만들지 않은 쪽이 확인한 것(checked_by)만 싣는다. draft는 허브 밖 시안에만."""
-    out = {}
+    만들지 않은 쪽이 확인한 것(checked_by)만 싣는다. draft는 허브 밖 시안에만.
+    새로 적은 것이 아직 확인 전이면 지금 공개된 쪽(old)의 확인된 것을 그대로 둔다."""
+    out, keep = {}, {}
     for k, d in (('rec', 'record'), ('pr', 'promises'), ('st', 'strength')):
         p = os.path.join(led, 'future', 'firm', d, f'{t}.json')
         if not os.path.exists(p):
             continue
         x = json.load(open(p, encoding='utf-8'))
-        if not (x.get('checked_by') or draft):
+        seen = x.get('checked_by')
+        if k == 'pr' and seen:                             # 약속표의 확인은 콜마다 받는다
+            seen = max(c.get('call') or '' for c in seen) >= max(x.get('calls') or [''])
+        if not (seen or draft):
+            if (old or {}).get(k):
+                keep[k] = old[k]
             continue
         out[k] = x
     if 'rec' in out:   # 공개 화면에는 장부 안의 자리 이름을 싣지 않는다
@@ -1289,7 +1341,7 @@ def load_firm(led, t, draft=False):
     if 'pr' in out:
         out['pr'] = [{k: p.get(k) for k in ('id', 'said_on', 'who', 'what', 'metric', 'lo', 'hi', 'unit', 'due', 'status', 'quote', 'later', 'key', 'better')} | {'g': promise_marks(p)}
                      for p in out['pr'].get('promises') or []]
-    return out or None
+    return {**out, **keep} or None
 
 
 def inside(path, root):
@@ -1309,7 +1361,7 @@ def main():
     ap.add_argument('--private', help='비공개 자료 폴더(답 요지·번역) — 허브 밖 --out에만 쓴다')
     ap.add_argument('--firm-draft', action='store_true', help='확인 전 회사 기록도 싣는다(시안) — 허브 밖 --out에만')
     a = ap.parse_args()
-    if a.firm_draft and inside(a.out, HUB):
+    if a.firm_draft and any(o and inside(o, HUB) for o in (a.out, a.json, a.pool)):
         sys.exit('확인 전 회사 기록은 허브 안에 쓰지 않는다')
     if a.private:   # 비공개판은 어떤 출력도 허브 안에 쓰지 않는다(심볼릭 링크까지 실제 경로로)
         for o in (a.out, a.json, a.pool):
@@ -1375,7 +1427,8 @@ def main():
                     D['next_date'] = D['next']['date']
             if t in NO_CALL:
                 D['no_call'] = NO_CALL[t]
-            fm_ = load_firm(a.ledger, t, a.firm_draft)
+            was_ = os.path.join(a.out, 'c', f'{t}.html')
+            fm_ = load_firm(a.ledger, t, a.firm_draft, page_data(was_).get('firm') if os.path.exists(was_) and not a.firm_draft else None)
             if fm_:
                 D['firm'] = fm_
             D['k8'] = K8.get(t.replace('.', '-')) or []
@@ -1416,7 +1469,9 @@ def main():
             if a.json:
                 os.makedirs(a.json, exist_ok=True)
                 json.dump(D, open(os.path.join(a.json, f'{t}.json'), 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
-            if a.pool and D.get('fq'):
+            late = max([d for p in (D.get('firm') or {}).get('pr') or [] for d in [p['said_on']] + [x['on'] for x in p.get('later') or []]], default='')
+            pf = a.pool and D.get('fq') and os.path.join(a.pool, t, f"{D['fq']}.json")
+            if pf and not (os.path.exists(pf) and late > (D.get('call_date') or late)):   # 지난 분기 보관본에 그 뒤 콜의 말을 섞지 않는다
                 os.makedirs(os.path.join(a.pool, t), exist_ok=True)
                 json.dump(D, open(os.path.join(a.pool, t, f"{D['fq']}.json"), 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
             js = json.dumps(D, ensure_ascii=False, separators=(',', ':')).replace('</', '<\\/')
