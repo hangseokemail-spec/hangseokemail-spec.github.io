@@ -14,6 +14,64 @@
  ],
  "jobs": [
   {
+   "name": "bank-refresh",
+   "why": "12/29 07:07 석스님 \"이런 자료들 모으는거 다양한 ai들에게 시키고 그걸 데이터 뱅크에 모으고\". 새 연구를 한 주에 한 번 스스로 들여와 과목마다 두 편까지 더함. 쓰는 법은 비공개 장부 newsroom/bank/README.md",
+   "lane": "codex",
+   "priority": 4,
+   "nice": 15,
+   "repo": "seoks-ledger",
+   "own_clone": "bank",
+   "own_clone_why": "읽기가 한 시간 넘게 걸려 장부 기본 사본의 잠금을 쥐지 않게",
+   "where": "server",
+   "where_why": "Codex와 agy 로그인이 서버에만(집 컴퓨터가 꺼져도 돌게)",
+   "mem_mb": 350,
+   "mem_src": "추정(Codex CLI 300MB, evo-find와 같음)",
+   "timeout_min": 100,
+   "cron": [
+    "10 4 * * 0"
+   ],
+   "late_ok_min": 1200,
+   "late_why": "마지막으로 본 날부터 이어 보므로 늦어도 같음",
+   "checkouts": [
+    {
+     "repo": "news-data",
+     "link": "{tmp}/nd",
+     "own": "bank"
+    }
+   ],
+   "env": [
+    "TG_API_ID",
+    "TG_API_HASH"
+   ],
+   "cmd": [
+    "mkdir -p ~/.codex && printf 'cli_auth_credentials_store = \"file\"\\n' > ~/.codex/config.toml",
+    "python3 \"$RUNNER_TMP/nd/tools/codex_auth.py\" load || echo \"Codex 인증 못 불러옴. 새 연구는 다음 회차에\"",
+    "command -v pdftotext >/dev/null || python3 -c 'import pypdf' || python3 -m pip install --user --break-system-packages -q pypdf",
+    "PATH=\"$HOME/.local/bin:$PATH\" python3 newsroom/bank/refresh.py"
+   ],
+   "finally": [
+    "python3 \"$RUNNER_TMP/nd/tools/codex_auth.py\" save"
+   ],
+   "commit": [
+    {
+     "paths": [
+      "newsroom/bank"
+     ],
+     "message": "데이터 뱅크: 새 연구 더함 {kst_date}(서버 bank-refresh)",
+     "always": true
+    },
+    {
+     "checkout": "{tmp}/nd",
+     "paths": [
+      "config/codex_auth.enc"
+     ],
+     "message": "Codex 인증 갱신(데이터 뱅크) {kst_date}"
+    }
+   ],
+   "enabled": false,
+   "note": "새 브리프 공개가 확인되고 장부 newsroom/bank가 main에 들어간 뒤 켠다"
+  },
+  {
    "name": "share-board",
    "lane": "quick",
    "priority": 6,
