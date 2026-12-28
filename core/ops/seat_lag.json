@@ -1,22 +1,9 @@
 {
- "at": "2026-12-28T08:55+09:00",
- "state": "늦음",
+ "at": "2026-12-28T09:00+09:00",
+ "state": "정상",
  "warn_min": 30,
  "alarm_min": 45,
- "waiting": 6,
- "late": [
-  {
-   "job": "tg-getfeed",
-   "why": "cron",
-   "since": "2026-12-28T08:17+09:00",
-   "min": 38
-  },
-  {
-   "job": "top100-fund",
-   "why": "watch",
-   "since": "2026-12-28T08:23+09:00",
-   "min": 31
-  }
- ],
+ "waiting": 1,
+ "late": [],
  "letter_at": "2026-12-28T08:31+09:00"
 }
