@@ -1,5 +1,5 @@
 {
- "checked_at": "2026-12-28T07:50:48+09:00",
+ "checked_at": "2026-12-28T19:34:10+09:00",
  "about": "core/runner/keyhealth.py — 키 이름·상태·만료일만(값 없음)",
  "keys": {
   "ALPHAVANTAGE_KEY": {
@@ -11,7 +11,8 @@
    "until": "2027-01-01T00:00+09:00"
   },
   "ANTHROPIC_API_KEY_B": {
-   "status": "ok"
+   "status": "bad",
+   "why": "키 무효·폐기(401) authentication_error"
   },
   "CLOUDFLARE_API_TOKEN": {
    "status": "ok"
@@ -54,8 +55,7 @@
    "status": "ok"
   },
   "NAVER": {
-   "status": "skip",
-   "why": "하루 1번(저녁 회차)만 확인"
+   "status": "ok"
   },
   "ONESIGNAL_KEY": {
    "status": "skip",
