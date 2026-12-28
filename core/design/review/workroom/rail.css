@@ -32,3 +32,5 @@ body.rail .mapbox #rail .stn{height:37%;width:auto}
 .stopc details{border-top:1px solid var(--line);padding:4px}.stopc summary{min-height:44px;display:flex;align-items:center;font-size:15px;font-weight:700;cursor:pointer}.stopc details p{font-size:15px;line-height:1.6;color:#75685d;word-break:keep-all;padding-bottom:8px}
 @media (max-height:860px) and (min-width:901px){#rail .fen{display:none}}
 @media (max-width:640px){#rail .fen{top:19%}}
+.stn .ap i{flex:none}.stn .ap{flex-wrap:wrap;padding:0 6px;gap:5px}
+@media (max-height:700px) and (min-width:901px){.stn .ap i{width:9px;height:9px;border-width:1.5px}.stn .ap{gap:3px;bottom:20px}}

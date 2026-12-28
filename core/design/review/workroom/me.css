@@ -114,3 +114,18 @@
 @media (max-height:860px) and (min-width:901px){.mr:not(.end) li+li{padding-left:19px!important}.mr:not(.end) li+li::before{width:13px!important;left:1px!important}.mr:not(.end) li+li::after{display:block!important;right:auto!important;left:12px!important;top:8.5px!important}}
 .tight .mr:not(.end) li+li{padding-left:19px}.tight .mr:not(.end) li+li::before{width:13px;left:1px}.tight .mr:not(.end) li+li::after{display:block;right:auto;left:12px;top:9.5px}
 .ml small{word-break:keep-all}
+/* 여럿이 한 팀으로 맡은 자리: 작은 얼굴 셋을 겹쳐 놓는다 */
+.mteam{position:relative;display:block;width:43px;height:43px;margin-bottom:2px;flex:none}.mr .mteam .mav.mav{position:absolute;width:23px;height:23px;background-size:276px 23px;background-position:-138px 0;border:0;margin:0;background-color:transparent}
+.mr .mteam .mav:nth-child(1){left:10px;top:0}.mr .mteam .mav:nth-child(2){left:0;top:19px}.mr .mteam .mav:nth-child(3){left:20px;top:19px}
+.mr .now .mteam{border-radius:50%;box-shadow:0 0 0 2.5px var(--work);background:#fff1d8}
+.tight .mr:not(.end) .mteam{zoom:.68;margin:0}@media (max-height:860px) and (min-width:901px){.mr .mteam{zoom:.68;margin:0}}
+/* 일 이름이 길어 자리가 모자라면 오른쪽 글을 아랫줄로 */
+.tight .mr.mr:not(.end){display:flex;flex-flow:row wrap;gap:1px 8px}.tight .mr:not(.end) .mt{flex:1 0 100%}.tight .mr:not(.end) .mw{white-space:normal;word-break:keep-all;margin-left:auto}
+@media (max-height:860px) and (min-width:901px){.mgoing .mr.mr:not(.end){display:flex;flex-flow:row wrap;gap:1px 8px}.mr:not(.end) .mt{flex:1 0 100%}.mr:not(.end) .mw{white-space:normal;word-break:keep-all;margin-left:auto}}
+/* 아주 낮은 창은 왼쪽만 밀어 본다 */
+@media (max-height:660px) and (min-width:901px){.col{overflow-y:auto;scrollbar-width:thin}.mgoing{flex:none}}
+.mnext.short .mn:nth-of-type(n+3){display:none}.mnext.short .n2{display:inline}
+.tight .mr:not(.end) .mav{width:24px;height:24px;background-size:288px 24px;background-position:-144px 0}.tight .mr:not(.end) li+li{padding-left:17px}.tight .mr:not(.end) li+li::before{width:11px}.tight .mr:not(.end) li+li::after{left:10px;top:8.5px}
+@media (max-height:860px) and (min-width:901px){.mr:not(.end) li+li{padding-left:17px!important}.mr:not(.end) li+li::before{width:11px!important}.mr:not(.end) li+li::after{left:10px!important}}
+.mr.mr:not(.end) .mw{letter-spacing:-.02em;font-size:13px}.tight .mr.mr:not(.end),.mgoing .mr.mr:not(.end){column-gap:3px}
+.snug .mls{gap:11px}.snug.mc{gap:7px;padding-bottom:8px}.snug .mr{gap:3px}.snug .mr li{gap:0}.snug .mr .mteam,.snug .mr .mav{margin-bottom:0}

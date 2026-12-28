@@ -11,9 +11,10 @@ window.WRMe = (() => {
     const R = (data?.relay || []).filter(x => x.steps?.length > 1), open = R.filter(x => x.steps.some(s => !s.to)), fin = R.filter(x => x.steps.every(s => s.to)).slice(0, 3);
     const inR = new Set(open.flatMap(x => x.steps.filter(s => s.from && !s.to).map(s => s.who))), solo = go.filter(c => !inR.has(c.m.id));
     const face = (id, k = '') => { const c = all.find(c => c.m.id === id); return c ? av(c.m, 'mav ' + k) : ''; };
+    const nm = s => s.as || NM(s.who), who = s => s.team?.length ? `<span class="mteam">${s.team.slice(0, 3).map(id => face(id)).join('')}</span>` : face(s.who);   // as: '디자인팀'처럼 보일 이름, team: 함께 맡은 얼굴들
     const mk = x => { const s = x.steps.find(s => s.from && !s.to), g = s && goalOf(s.who); return g ? `<i class="gm" style="color:${esc(g.color)}">${esc(g.mark)}</i>` : ''; };
     const relay = (x, end) => { const at = x.steps.findIndex(s => s.from && !s.to), w = x.steps[at];
-      return `<div class="mr${end ? ' end' : ''}" ${end ? '' : ` data-relay="${esc(x.id)}" role="button" tabindex="0" aria-pressed="${x.id === cur(data)}"`}><p class="mt">${mk(x)}${esc(x.title)}</p><ol>${x.steps.map((s, i) => `<li class="${s.to ? 'ok' : i === at ? 'now' : 'yet'}">${face(s.who)}<b>${esc(NM(s.who))}</b><i>${esc(s.do)}${i === at ? ' ' + esc(dur(s.from).replace('째', '')) : ''}</i></li>`).join('')}</ol>${w ? `<small class="mw"><b>${esc(NM(w.who))}</b> ${esc(w.do)} ${esc(dur(w.from).replace('째', ''))}</small>` : ''}</div>`; };
+      return `<div class="mr${end ? ' end' : ''}" ${end ? '' : ` data-relay="${esc(x.id)}" role="button" tabindex="0" aria-pressed="${x.id === cur(data)}"`}><p class="mt">${mk(x)}${esc(x.title)}</p><ol>${x.steps.map((s, i) => `<li class="${s.to ? 'ok' : i === at ? 'now' : 'yet'}">${who(s)}<b>${esc(nm(s))}</b><i>${esc(s.do)}${i === at ? ' ' + esc(dur(s.from).replace('째', '')) : ''}</i></li>`).join('')}</ol>${w ? `<small class="mw"><b>${esc(nm(w))}</b> ${esc(w.do)} ${esc(dur(w.from).replace('째', ''))}</small>` : ''}</div>`; };
     const q = A.map((a, i) => i ? `<button type="button" class="mq2" data-ask="${esc(a.id)}">${face(a.who, 's')}<b>${esc(a.q)}</b></button>`
       : `<div class="mq"><p>${esc(a.q)}</p>${face(a.who, 'l')}</div><button type="button" class="mgo" data-ask="${esc(a.id)}">고르기</button>`).slice(0, 3).join('')
       + hand.slice(0, 2).map(r => `<div class="mq2">${face(r.who, 's')}<b>${esc(r.note || r.task)}</b></div>`).join('');
@@ -24,7 +25,9 @@ window.WRMe = (() => {
   }
   function fit() { const L = document.querySelector('.mls'); if (!L) return; let n = 0, m; const s = L.closest('.mc'), D = s.querySelector('.mfin'), Z = s.querySelector('.mrest');
     if (Z && s.scrollHeight > s.clientHeight + 1) Z.remove();
-    if (s.scrollHeight > s.clientHeight + 1) s.classList.add('tight');   // 한 줄씩으로 줄이고, 그래도 넘칠 때만 덜어 낸다
+    if (s.scrollHeight > s.clientHeight + 1) s.classList.add('snug');   // 조금 넘치면 사이부터 좁힌다
+    if (s.scrollHeight > s.clientHeight + 1) { s.classList.remove('snug'); s.classList.add('tight'); };   // 한 줄씩으로 줄이고, 그래도 넘칠 때만 덜어 낸다
+    if (s.scrollHeight > s.clientHeight + 1) document.querySelector('.mnext')?.classList.add('short');   // 하는 일을 덜어 내기 전에 셋째 일정부터 접는다
     while (D && s.scrollHeight > s.clientHeight + 1 && D.querySelector('.ml,.mr')) { [...D.querySelectorAll('.ml,.mr')].pop().remove(); if (!D.querySelector('.ml,.mr')) D.remove(); }
    
     while (s.scrollHeight > s.clientHeight + 1 && L.querySelectorAll('.ml,.mr').length > 1) { [...L.querySelectorAll('.ml,.mr')].pop().remove(); n++; if (!m) { m = document.createElement('small'); m.className = 'mmore'; L.append(m); } m.textContent = `그 밖에 ${n}가지`; } }
