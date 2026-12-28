@@ -20,10 +20,12 @@ function enter(i){const z=ZONES[i];G.zone=i;G.phase='fight';G.left=0;q=((G.df==2
 function next(z){if(G.mode!='fight'||!q.length)return;spawn(q.shift(),z);G.wave++}
 function clear(){const z=ZONES[G.zone];G.phase='walk';G.lo=-999;hazClear();for(const f of fz)X.world.openFence(f);S.heat(1);later(.75,()=>{if(G.mode!='fight')return;S.open();X.palIn?.(G.zone);if(G.charms.has('cake'))heal(1);if(z.gift)X.onCharm();else $('#fwd').classList.add('on')})}
 export function pick(){const k=X.me.k,l=CH.filter(c=>!G.charms.has(c.k)&&(c.lv||0)<=(G.lv||1)&&(c.sk==null||(G.eq||[0,1]).includes(c.sk))),own=l.filter(c=>c.h==k).sort(()=>Math.random()-.5),com=l.filter(c=>!c.h).sort(()=>Math.random()-.5),r=[own[0],...com];return r.filter(Boolean).slice(0,G.nCh||3)}
+let fwU=0,fwT=0;
 export function stageUpd(dt){const me=X.me,u=-me.pos.z;S.cave(ST.look.b?.form=='wall'?X.world.k:ST.look.a.form=='wall'?1:0);ST.upd?.(dt,u,once);heapsTick();
  if(G.phase=='fight'){if(G.left>0&&G.wave>0)hazTick(dt);if(q.length&&G.left<=2&&G.wave>0&&!G.nx){G.nx=1;later(.35,()=>{G.nx=0;next(ZONES[G.zone])})}else if(!q.length&&G.left<=0&&!G.nx&&G.wave>0){G.wave=0;clear()}return}
  if(G.phase!='walk')return;
  const z=ZONES[G.zone+1];if(z&&u>z.a+1.6)return enter(G.zone+1);if(z&&u>z.a-6)$('#fwd').classList.remove('on');
+ {const f=$('#fwd');if(Math.abs(u-fwU)>1.5){fwU=u;fwT=0}else if((fwT+=dt)>4&&f.classList.contains('on')){fwT=0;f.classList.remove('on');void f.offsetWidth;f.classList.add('on')}}
  ST.walk?.(u,dt,once);
  if(!X.world.spring.used&&Math.hypot(u-SPRING,me.pos.x-cx(-SPRING))<1.7){X.world.spring.used=true;me.hp=4;heal(1);G.ult=Math.min(1,G.ult+.35);say('약수를 마셨어요. 하트가 가득 찼어요',2.4);X.fx.ring(me.pos,4,'#7ff5ea',.6)}
  if(u>DOOR+2.6)bossIn()}

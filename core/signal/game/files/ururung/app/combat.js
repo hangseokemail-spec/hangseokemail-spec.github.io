@@ -37,7 +37,7 @@ let cT=0;function comboUi(){const c=$('#combo'),b=c.firstElementChild,n=G.combo;
 // 새 판의 시계는 0부터라 앞 판의 멈춤, 번쩍임 때를 지운다
 export function resetCombat(){lastStop=lastFlash=bigT=-9;lastMs=0;cT=-9}
 export function dropCombo(){G.combo=0;$('#combo').classList.remove('on')}
-export function shout(t,c='#ffd84d',sub=''){const e=$('#link');e.innerHTML=`<b>${t}</b>${sub?`<span>${sub}</span>`:''}`;e.style.setProperty('--k',c);e.style.setProperty('--fs',Math.min(1,8/[...t].length));$('#fwd').animate([{opacity:0},{opacity:0}],{duration:1000});e.classList.remove('fly');void e.offsetWidth;e.classList.add('fly')}
+export function shout(t,c='#ffd84d',sub=''){const e=$('#link');e.innerHTML=`<b>${t}</b>${sub?`<span>${sub}</span>`:''}`;e.style.setProperty('--k',c);e.style.setProperty('--fs',Math.min(1,7/[...t].length));$('#fwd').animate([{opacity:0},{opacity:0}],{duration:1000});e.classList.remove('fly');void e.offsetWidth;e.classList.add('fly')}
 function thunder(){const l=X.foes.filter(f=>f.on&&f.pos.distanceTo(X.me.pos)<10).sort(()=>Math.random()-.5).slice(0,4);l.forEach((f,i)=>later(i*.1,()=>{if(!f.on)return;X.fx.bolt(f.pos,9,'#ffe36b');hit(f,9,{stopMs:30,up:6,color:'#ffe36b',size:2,from:f.pos})}))}
 export function boom(p,r,k){const fx=X.fx;S.heavy(.55+.4*k);shake(.3+.3*k);fx.ring(p,r*1.5,'#ffd08a',.45);fx.ring(p,r,'#fff',.25);fx.crack(p,r*1.1,'#ffb45a',1.3);fx.rocks(p,8+k*12,ST?.rock||'#9a8f86',5+k*4,.24);fx.dust(p,14,r*.6)}
 export function hurt(from,o={}){const me=X.me;if(G.mode!='fight'||me.hurtT>0||me.st=='ult')return;if(me.st=='dodge'&&me.inv>0){perfect();return}if(me.grd&&X.onGuard?.(from))return;if(me.inv>0){perfect();return}
