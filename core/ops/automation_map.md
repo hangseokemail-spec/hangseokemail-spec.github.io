@@ -41,7 +41,7 @@
 | 선생님 결정 되돌림(12/2 Active ETF n/N) | 사람이 발견 | `decision_guard.py` + `pins.jsonl` | ✅ 12/3 |
 | 주문 색인·done_hash | 서버 `core-orders` + 실행기 손 | 그대로(서버) | ✅ |
 | kick 파일 건드리기(RISE 뒤 etf-us-changes·board) | 클로드 예약이 직접 | 서버 `after` 사슬로(우편함 열기 → us-changes → board) | ⬜ |
-| 자료실 정리 | 새것 찾기만 Claude(「자료실 줍기」) | 시트 쓰기와 내려받기는 서버 `asset-shelf`(2026-12-28) | ✅ |
+| 자료실 정리 | 새것 찾기만 Claude(「자료실 줍기」) | 내려받기와 줄 만들기는 서버 `asset-shelf`(2026-12-28) | ✅ |
 
 ## 3. 끄기 목록 (채팅 몫 — 지휘 본부 채팅이 한 번에)
 1. `trig_01VkDz37Ykx7S6m2WbpghGwf` 공공데이터 키 다시 확인(오늘 18:45 한 번) — 서버 `dg-key-retry`가 대신(끝까지 안 되면 hq 편지).

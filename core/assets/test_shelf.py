@@ -13,19 +13,21 @@ import shelf as S  # noqa: E402
 A, B, C, X = ('%s-1111-4111-8111-111111111111' % (c * 8) for c in 'abcd')
 URL = 'https://%s/user_x/hf_20261224_010203_%s.png'
 HEAD = ['번호'] + [''] * 15
-tabs = {'목록': [list(HEAD), ['hf:' + C, '그림', '힉스필드', '', '', '오목', '', '', URL % (S.HOST, C), '미리보기 그림/x.jpg', '오목', '', '', '', '', '']], '정리 기록': []}
-drive, sick = {}, set()
+main = [list(HEAD), ['hf:' + C, '그림', '힉스필드', '', '', '오목', '', '', URL % (S.HOST, C), '미리보기 그림/x.jpg', '오목', '', '', '', '', '']]
+drive, sick, sheet = {}, set(), []
 
 
-def api(method, path, body=None):
-    if method == 'GET':
-        return {'values': [r[:] for r in tabs['목록']]}
-    if 'batchUpdate' in path:
-        for d in body['data']:
-            tabs['목록'][int(d['range'].split('J')[1]) - 1][9] = d['values'][0][0]
-    else:
-        tab = '정리 기록' if '%EC%A0%95' in path else '목록'
-        tabs[tab] += [r[:] for r in body['values']]
+def publish(st, rows):
+    st['sheet'] = 'x'
+    sheet[:] = [r[:] for r in rows]
+
+
+def merge():
+    """줍기가 하는 일: 서버 시트의 줄을 목록에 더하고 드라이브 위치를 적는다."""
+    main.extend(r[:16] for r in sheet if r[0])
+    where = {r[17]: r[18] for r in sheet if len(r) > 17 and r[17]}
+    for r in main:
+        r[9] = where.get(r[0], r[9])
 
 
 def fetch(url, path):
@@ -35,7 +37,7 @@ def fetch(url, path):
     return 10
 
 
-S.D.sheets_api, S.fetch, S.drive_free_gb, S.disk_pct = api, fetch, lambda: 100, lambda: 10
+S.read_list, S.publish, S.fetch, S.drive_free_gb, S.disk_pct = lambda: [r[:] for r in main], publish, fetch, lambda: 100, lambda: 10
 S.put = lambda path, dest: drive.__setitem__(dest, open(path).read())
 
 
@@ -63,15 +65,18 @@ with tempfile.TemporaryDirectory() as t:
     run = argparse.Namespace(ledger=led, hub=hub, minutes=1)
     S.TRIAL = 1
     S.cmd_run(run)
-    assert len(tabs['목록']) == 3 and len(drive) == 1                                  # 맨 처음은 몇 개만
+    assert list(drive)[0].startswith('그림/힉스필드/오목/') and len(drive) == 1           # 맨 처음은 하나만, 앱이 쓰는 것 먼저
+    assert [r[0] for r in sheet] == ['hf:' + A, 'hf:' + B, 'suno:' + A]
+    merge()
     sick.add(B)
     S.cmd_run(run)
+    merge()
     S.cmd_run(run)
-    names = [r[0] for r in tabs['목록']]
-    assert len(names) == len(set(names)) == 5 and len(tabs['정리 기록']) == 2, names
-    by = {r[0]: r for r in tabs['목록']}
+    names = [r[0] for r in main]
+    assert len(names) == len(set(names)) == 5 and sheet == [['']], (names, sheet)       # 옮긴 뒤에는 더할 것이 없음
+    by = {r[0]: r for r in main}
     assert by['hf:' + A][9] == '그림/힉스필드/구구탑/20261224_구구탑_aaaaaaaa.png', by['hf:' + A]
-    assert by['hf:' + C][9].endswith(' · 미리보기 그림/x.jpg') and list(drive)[0].startswith('그림/힉스필드/오목/')  # 앱이 쓰는 것 먼저
+    assert by['hf:' + C][9].endswith(' · 미리보기 그림/x.jpg')
     assert by['hf:' + B][9] == '' and by['suno:' + A][9] == ''
     S.cmd_run(run)
     st = json.load(open(led + '/assets/state.json'))
@@ -92,4 +97,7 @@ with tempfile.TemporaryDirectory() as t:
     S.cmd_run(run)
     assert len(glob.glob(hub + '/core/signal/hq/inbox/*자료실-줍기-멈춤.md')) == 1     # 멈춤 편지는 하루 한 장
     assert not S.wants_file(['hf:x'] + [''] * 7 + ['https://evil.example/a.png'] + [''] * 7)
+import zipfile, io, xml.dom.minidom as M  # noqa: E401,E402
+z = zipfile.ZipFile(io.BytesIO(S.xlsx([['=1+1', '', '3:4', '<a&b>']])))
+assert all(M.parseString(z.read(n)) for n in z.namelist()) and b'>=1+1<' in z.read('xl/worksheets/sheet1.xml')
 print('shelf 시험 통과')
