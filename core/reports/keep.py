@@ -138,6 +138,7 @@ async def scan(page_cat, api, since, scrolls):
 
 
 async def pdf_urls(rows):
+    import naver_pdf
     from playwright.async_api import async_playwright
     out = {}
     async with async_playwright() as p:
@@ -151,7 +152,7 @@ async def pdf_urls(rows):
                 await pg.wait_for_timeout(1500)
             except Exception:
                 pass
-            out[r['nid']] = next((u for u in urls if u.split('?')[0].endswith('.pdf')), None)
+            out[r['nid']] = await naver_pdf.pdf_of(pg, urls)
             await pg.close()
         await b.close()
     return out
