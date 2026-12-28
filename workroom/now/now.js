@@ -102,10 +102,10 @@ pick.busy = false; pick.again = true; note = { id: n.id, t: !(e instanceof TypeE
     const work = [...D.doing, ...D.given.map(g => ({ ...g, given: 1 }))];
     const lost = work.filter(d => d.given || doState(d)[0] === 'unknown').length;
     $('h-need').textContent = self && !q ? '직접 하실 일' : '석스님이 하실 일';
-    $('unsure').textContent = lost ? `전체 ${work.length}건 중 ${lost}건은 확인 안 됨` : '';
+    $('unsure').textContent = lost ? `전체 ${work.length}건 중 ${lost}건은 상태 확인 안 됨` : '';
     list('doing', work, B && q ? 3 : 7, d => { const [c, t] = d.given ? ['unknown', '맡김, 시작은 확인 안 됨'] : doState(d);
       return el('div', 'row ' + c, el('p', '', d.task), meta(t, d.who, d.project, d.given ? `${ago(d.seen)} 맡김` : `${d.proof} ${ago(d.seen)}`)); }, '최근 두 시간 안에 보고나 커밋을 남긴 일이 없습니다.', D.lost && `두 시간 넘게 소식이 없어 뺀 일 ${D.lost}건`,
-      rest => { const u = rest.filter(d => d.given || doState(d)[0] === 'unknown').length; return u ? ` (확인 안 된 일 ${u}건)` : ''; });
+      rest => { const u = rest.filter(d => d.given || doState(d)[0] === 'unknown').length; return u ? ` (상태 확인 안 된 일 ${u}건)` : ''; });
     const idle = B && !q && !work.length;   // 하는 일이 없으면 그 칸을 한 줄로 줄이고 끝난 일을 넓게 편다
     document.querySelector('main').classList.toggle('idle', idle);
     list('done', D.done, B && q ? 3 : idle ? 9 : 7, d => el('div', 'row', el('p', '', d.task), meta('', d.result, d.who, d.project, ago(d.seen))), '최근 사흘 안에 끝났다고 알린 일이 없습니다.');
