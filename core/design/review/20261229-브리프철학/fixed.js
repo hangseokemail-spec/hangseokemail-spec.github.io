@@ -34,7 +34,7 @@ async function pair(front, article) {
       for (const s of S.one) for (const e of $(s)) if ((t(e).match(/[.?!](\s|$)/g) || []).length !== 1) out.push(`한 문장이 아님: ${t(e).slice(0, 30)}`);
       for (const x of F.hard) if (all.some(e => [...e.childNodes].some(n => n.nodeType === 3 && n.data.includes(x)))) out.push(`풀어 써야 할 말: ${x}`);
       // 글자 크기. 가장 큰 글자는 제목 하나
-      const say = all.filter(e => [...e.childNodes].some(n => n.nodeType === 3 && n.data.trim())), odd = [...new Set(say.map(px))].filter(n => !F.sizes.includes(n));
+      const say = all.filter(e => [...e.childNodes].some(n => n.nodeType === 3 && n.data.trim())), odd = [...new Set(say.map(px))].filter(n => !F.sizes.some(s => Math.abs(n / s - 1) < .031));   // 문단 끝을 고르게 맞추는 evenfit.js가 글자를 3%까지 줄이거나 키운다
       if (odd.length) out.push(`정하지 않은 글자 크기: ${odd.join(', ')}`);
       const h1 = main.querySelector('h1'); if (w > 899 && say.some(e => e !== h1 && !h1.contains(e) && px(e) >= px(h1))) out.push('제목보다 큰 글자가 있음');
       // 그림의 종류, 색의 뜻, 크기의 정직함
@@ -52,6 +52,8 @@ async function pair(front, article) {
       for (const e of $('.ten')) {
         for (const s of e.querySelectorAll('small')) if (!/\d+%.*\d+회/.test(t(s))) out.push(`비율과 센 횟수가 없음: ${t(s)}`);
       }
+      // 시장 전망의 과거 비율은 몇 번 가운데 몇 번인지 적는다
+      const past = $('.market p')[0]; if (past && /(올랐|내렸)다/.test(t(past)) && !/\d+번 (중|가운데)/.test(t(past))) out.push(`과거 비율에 센 횟수가 없음: ${t(past).slice(0, 40)}`);
       // 어디까지 왔나에는 지금 몇 %인지 적고, 켜진 칸과 맞아야 한다
       for (const e of $('.stage p')) { const now = e.querySelector('[data-now]'), v = now ? parseFloat(t(now)) : NaN, said = t(e.querySelector('strong')); if (!now || !/\d/.test(t(now))) out.push('어디까지 왔나에 지금 값이 없음'); else if (/%/.test(t(now)) && said !== (v < 2 ? '막 시작' : v <= 20 ? '퍼지는 중' : '자리 잡음')) out.push(`지금 값 ${v}%와 단계 이름이 다름: ${said}`); }
       for (const e of $('.src span')) if (!/\d/.test(t(e.querySelector('small') || e))) out.push(`출처에 날짜가 없음: ${t(e)}`);
