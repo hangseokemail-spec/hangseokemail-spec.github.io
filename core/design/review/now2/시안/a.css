@@ -89,3 +89,11 @@ h2{font-size:22px;font-weight:800;color:var(--ink);border-bottom:3px solid var(-
 @media (max-width:600px){.right{padding:22px 20px 0;gap:22px}.days{padding:0!important}.low{padding:0!important}.day{display:grid!important;padding:10px 0!important}.day .num{font-size:44px!important;margin:0!important;grid-row:1}.day .w{grid-row:2}.right .stuck{display:block}.right .stuck ul{margin-top:6px}}
 .opts em{background:var(--ink);color:#fff;padding:2px 8px}.opts [aria-pressed=true] em{background:#fff;color:var(--ink)}
 @media (orientation:portrait) and (min-width:900px){.right{gap:18px}.opts.pics{--pic:124px}.low li{padding:7px 0!important}.day b{font-size:16px}}
+/* 일곱째 판에 받은 지적 */
+.day .meta{color:#1c3550}.low .doing li{flex-direction:row!important;justify-content:space-between!important;align-items:center;gap:12px}.low .doing li,.low .doing ul{display:flex}.low .doing .meta{flex:none;margin:0}.low .doing .sub{font-weight:500;color:#1c3550}
+@media (min-width:900px) and (orientation:landscape),(orientation:portrait) and (min-width:601px){.opts.pics button{align-items:center}.opts.pics em{position:static;margin:0}.opts.pics button{gap:8px}}
+@media (min-width:1251px) and (min-height:761px){.opts.pics{--pic:184px}}
+@media (max-width:1250px) and (min-width:900px) and (orientation:landscape){.opts.pics{--pic:124px}.send{min-height:46px}}
+@media (min-width:900px) and (orientation:landscape),(orientation:portrait) and (min-width:601px){.opts.pics button{justify-content:flex-start}}
+@media (min-width:1251px) and (max-height:760px){.opts.pics button{justify-content:flex-start}}
+@media (min-width:1251px) and (min-height:761px){.low .doing li{font-size:25px;letter-spacing:-.035em}.low .doing .meta{font-size:18px}.low .doing .sub{font-size:20px}.low .lamp .o{row-gap:30px}}
