@@ -87,6 +87,7 @@ h1,h2,h3,.btn{font-family:"Jua",system-ui,sans-serif;font-weight:400}
 /* 가로로 든 폰 */
 @media(max-width:999px) and (min-aspect-ratio:1/1){#hmBg{background-size:cover;background-position:30% 40%}#hmR{left:auto;transform:none;right:12px;top:12px;bottom:24px;width:54%;grid-template-rows:1fr 1fr 58px;grid-auto-rows:auto}#hmGo{height:58px;margin:0}#hmSt{left:0;transform:none;width:44%;top:64px;bottom:84px}#hmHp{display:none}
  #hmB{--w:min(calc(100vh - 150px),38vw);top:0}#home .aim{top:calc(min(100vh - 150px,38vw)*.5 - 39px)}#home .s1,#home .s2,#home .s3,#home .s4{width:22vh}#home h1{font-size:36px;top:14px}#hmSnd{right:calc(54% + 24px);top:10px}#hmMore{left:182px;right:auto;width:auto;padding:0 12px;max-width:calc(46% - 200px);min-width:150px}}
+@media(max-width:780px) and (max-height:500px) and (min-aspect-ratio:1/1){#hmMore{min-width:0;max-width:none;width:calc(46% - 206px);padding:0;font-size:13px}}
 </style>
 <section id="home" class="screen"><div id="hmBg"></div><div id="hmSt"></div><h1>헌터 필드</h1><button id="hmSnd"></button><div id="hmR"></div><button id="hmMore">무기·도감·랭킹</button></section>
 
@@ -273,6 +274,7 @@ h1,h2,h3,.btn{font-family:"Jua",system-ui,sans-serif;font-weight:400}
 #dark{position:absolute;inset:0;pointer-events:none;z-index:7;display:none;background:radial-gradient(circle at 50% 50%,rgba(0,0,0,0) 0,rgba(0,0,0,0) 110px,rgba(0,0,10,.93) 190px)}
 .bubble{position:absolute;border-radius:50%;z-index:6;pointer-events:none;background:radial-gradient(circle at 35% 30%,rgba(255,255,255,.9),rgba(200,235,255,.25) 40%,rgba(150,200,255,.15) 70%,rgba(255,255,255,.5) 72%,rgba(255,255,255,0) 74%)}
 #radar{position:absolute;right:10px;top:calc(100px + env(safe-area-inset-top));width:84px;height:84px;border-radius:50%;background:radial-gradient(circle,rgba(30,60,40,.75),rgba(10,30,20,.85));border:2px solid rgba(200,241,105,.7);z-index:9;display:none;overflow:hidden}
+@media(max-height:500px) and (orientation:landscape){#radar{right:auto;left:calc(12px + env(safe-area-inset-left));top:calc(66px + env(safe-area-inset-top))}#combo{left:calc(108px + env(safe-area-inset-left));top:calc(70px + env(safe-area-inset-top))}#bossBar{left:110px;right:110px}#game{--ab:calc(24px + env(safe-area-inset-bottom))}#game #arms{left:170px;right:12px}#game #skills{flex-direction:row;right:calc(12px + env(safe-area-inset-right));bottom:calc(var(--ab) + 92px)}#game #hint{left:120px;right:230px;bottom:calc(var(--ab) + 104px)}}@media(min-width:780px) and (max-height:500px) and (orientation:landscape){#game #arms{right:230px}#game #skills{bottom:calc(var(--ab) + 8px)}} /* 휴대폰 가로: 레이더는 왼쪽 위, 기술 단추 셋은 오른쪽 아래에 한 줄 */
 #radar::before{content:"";position:absolute;left:50%;top:6px;bottom:50%;width:2px;background:rgba(200,241,105,.6);transform:translateX(-50%)}
 #radar i{position:absolute;width:8px;height:8px;border-radius:50%;background:#ff5a4a;transform:translate(-50%,-50%);box-shadow:0 0 6px #ff5a4a}
 #radar i.near{width:11px;height:11px;background:#ff2020;animation:pop .2s infinite alternate}
@@ -541,7 +543,7 @@ body:has(#tut.on) #praise{visibility:hidden}body:has(#tut.on) #toast{top:44%} /*
 #labOut .new{font:20px Jua;color:#ff3d7f;animation:pop .5s}
 .cc.hid .rcp i.q{background:#e7e2f3;color:#9a93ad;font:16px Jua;font-style:normal}
 #cbCount{font:15px Jua;color:#c2410c;margin-left:6px}
-#armS #labClose{position:fixed;right:14px;bottom:calc(16px + env(safe-area-inset-bottom));z-index:21;box-shadow:0 4px 12px rgba(0,0,0,.25)}
+#armS #labClose{display:block;margin:18px auto 0}
 #labOut .steps{display:flex;align-items:stretch;justify-content:center;gap:6px;flex-wrap:wrap;margin:8px 0}
 #labOut .steps>div{background:#f6f3ff;border-radius:14px;padding:8px 8px 6px;min-width:84px;display:flex;flex-direction:column;align-items:center}
 #labOut .steps>div i{width:40px;height:40px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-style:normal;font-size:22px}#labOut .steps>div i svg{width:22px;height:22px}
