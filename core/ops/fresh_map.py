@@ -13,6 +13,7 @@
 
 판정: 기준일이 한 거래일 늦으면 늦음, 두 거래일 넘게면 고장 · 나이 한도를 넘으면 늦음, 두 배면 고장 · 파일·칸이 없거나 깨지면 고장 ·
 작업이 3번 잇달아 실패하면 고장 · 볼 것이 하나도 없으면 모름. 자리 상태는 그 자리 검사 가운데 가장 나쁜 것.
+쉼: 만드는 작업이 석스님 말씀으로 멈춰 있으면(작업표의 fin_stop, 12/28) 낡아도 고장이 아니라 쉼이고 문제 목록에 넣지 않는다. 다시 켜면 저절로 원래 판정으로 돌아온다.
 표준 라이브러리만, 토큰 0, 늘 끝 코드 0(감시는 멈추지 않는다).
 """
 import datetime as dt
@@ -24,17 +25,18 @@ import sys
 
 KST = dt.timezone(dt.timedelta(hours=9))
 EVERY_MIN = 5
-RANK = {'정상': 0, '모름': 1, '늦음': 2, '고장': 3}
+RANK = {'쉼': -1, '정상': 0, '모름': 1, '늦음': 2, '고장': 3}
 
 # 자리 id → 검사들. f=파일(h 허브·l 장부), k=날짜 칸(점으로), want: us(직전 미국 거래일, due 시각 전엔 그 전날 몫)·age_h·until(오늘 이후여야)
 # j=작업(실행기 상태의 last_ok 나이·잇단 실패), pool=서버 지표 풀 계열의 마지막 날 나이(일), stop=그 칸이 true면 고장
+# 쉼을 가릴 때 보는 만드는 작업: mk → j → jb → RAN 차례(maker)
 SPEC = {
     'brief':    [dict(n='석스 브리프 최신 판', glob='h:core/brief/editions/20??-*.json', want='brief')],
     'seoko':    [dict(n='석스코노미 최신 호', f='h:core/seokonomy/issues/index.json', k='updated', age_h=8 * 24)],
     'research': [dict(n='글로벌 리서치 모으기', j='research-hub', age_h=30)],
     'future':   [dict(n='이미 와 있는 미래 지도', f='h:core/future/map.json', k='locked', age_h=9 * 24),
                  dict(n='먼저 본 변화 일감', j='future-first', age_h=30),          # 12/25 매크로 뷰 스레드
-                 dict(n='먼저 본 변화 답', kind='first'), dict(n='매크로 뷰 점검', kind='view_health')],
+                 dict(n='먼저 본 변화 답', mk='future-first', kind='first'), dict(n='매크로 뷰 점검', mk='future-look', kind='view_health')],
     'radar':    [dict(n='실적 레이더 화면', f='h:radar/latest.json', k='built', age_h=26), dict(n='레이더 다시 만들기', j='radar-rebuild', age_h=26)],
     'fund':     [dict(n='펀더멘털 저울 가격 기준일', f='h:fund/index.json', k='price_d', want='us', due='09:30')],
     'ta':       [dict(n='타점 기준일', f='h:ta/data/index.json', k='asof', want='us', due='08:15')],
@@ -51,8 +53,8 @@ SPEC = {
                  dict(n='석스 콜 더 보기 기준일', f='h:pb/extra.json', k='asof', want='us', due='09:55'),
                  dict(n='석스 콜 미래 그림 기준일', f='h:pb/future.json', k='asof', want='us', due='09:55')],
     'ports':    [dict(n='추천 포트 매일 판단', j='wealth-ports-daily', age_h=30), dict(n='추천 포트 지켜보기', j='wealth-ports-watch', age_h=30)],
-    'acct':     [dict(n='계좌별 추천 화면 자료', f='l:wealth/acct/view.json', k='made', age_h=5), dict(n='계좌별 추천 계산', j='wealth-acct', age_h=3)],
-    'alert':    [dict(n='매수·매도 알림 감시', j='wealth-trigger-watch', age_h=2), dict(n='산 이유 약정 상태', f='l:wealth/turn/pledge_state.json', k='at', age_h=3)],
+    'acct':     [dict(n='계좌별 추천 화면 자료', mk='wealth-acct', f='l:wealth/acct/view.json', k='made', age_h=5), dict(n='계좌별 추천 계산', j='wealth-acct', age_h=3)],
+    'alert':    [dict(n='매수·매도 알림 감시', j='wealth-trigger-watch', age_h=2), dict(n='산 이유 약정 상태', mk='wealth-triggers', f='l:wealth/turn/pledge_state.json', k='at', age_h=3)],
     's_text':   [dict(n='회사별 큰 소식', f='l:share/news.json', k='made', age_h=26), dict(n='소식 AI 판단', jb='share-news', f='l:share/news.json', stop='feeds.judge.stop')],
     's_rep':    [dict(n='리포트 소화 묶음', j='digest-build', age_h=30), dict(n='리포트 받아 오기', j='report-sync', age_h=30)],
     's_earn':   [dict(n='실적 녹취 모으기', j='earnings-collect', age_h=30), dict(n='실적 일정·숫자(핀허브)', j='fh-earnings', age_h=30)],
@@ -148,6 +150,21 @@ def jobs_of(hub):
     if hub not in _JOBS:
         _JOBS[hub] = {j['name']: j for j in (jload(os.path.join(hub, 'core', 'runner', 'jobs.json'), {}) or {}).get('jobs') or []}
     return _JOBS[hub]
+
+
+def rest_since(hub, name):
+    """일부러 멈춘 작업이면 멈춘 시각(글자), 아니면 None. fin_stop 없이 꺼진 작업은 멈춤으로 보지 않는다(실수로 꺼진 것일 수 있음)."""
+    j = jobs_of(hub).get(name) or {}
+    return str(j['fin_stop']) if j.get('fin_stop') and not j.get('enabled', True) else None
+
+
+def maker(nid, c):
+    return c.get('mk') or c.get('j') or c.get('jb') or RAN.get(nid)
+
+
+def md(v):
+    t = ts(v)
+    return f'{t.month}/{t.day}' if t else ''
 
 
 FIN = re.compile(r'^(wealth|prices|macro|feed-|fund|ta-|chart|pb|regime|stance|criteria|radar|earnings|report|digest|brief|etf|top100|share|evo|memory|alpaca|kiwoom|kr-|fh-|sec|stock|seokonomy|lines|thesis|future|research|grok|toss|kis|cycle|app-fresh|fresh)')
@@ -404,16 +421,23 @@ def sweep(hub, ledger, root, now, spec=SPEC):
         rs = []
         for c in cs:
             try:
-                rs.append(check_one(c, hub, ledger, root, now))
+                x = check_one(c, hub, ledger, root, now)
+                off = rest_since(hub, maker(nid, c))
+                if off:
+                    x = dict({k: v for k, v in x.items() if k != 'plain'}, state='쉼', since=off, why=f"{c['n']}: {md(off)}부터 쉬는 중")
+                rs.append(x)
             except Exception as e:  # noqa: BLE001 — 검사 코드가 틀려도 다른 자리는 계속
                 rs.append(dict(n=c['n'], state='모름', why=f"{c['n']}: 검사 오류 {type(e).__name__}"))
         worst = max(rs, key=lambda x: RANK[x['state']]) if rs else dict(state='모름', why='볼 것이 없음')
         bad = [x['why'] for x in rs if x['state'] in ('고장', '늦음')]
-        days = [x['got'][:10] for x in rs if x.get('got') and re.match(r'\d{4}-\d\d-\d\d', str(x['got'])) and 'want' in x and '시간 안 성공' not in str(x['want']) and not x.get('until')]
         jn = RAN.get(nid) or next((c['j'] for c in cs if 'j' in c), None)
+        off = rest_since(hub, jn)
+        if off and not bad:    # 앱을 만드는 작업이 멈췄으면 곁의 재료가 멀쩡해도 앱은 쉼. 도는 재료의 고장은 그대로 드러낸다
+            worst = next((x for x in rs if x['state'] == '쉼'), dict(state='쉼', want=None, why=f'{md(off)}부터 쉬는 중'))
+        days = [x['got'][:10] for x in rs if x.get('got') and re.match(r'\d{4}-\d\d-\d\d', str(x['got'])) and 'want' in x and '시간 안 성공' not in str(x['want']) and not x.get('until')]
         ran = job_state(root, hub, jn)[0] if jn else None
         out.append(dict(id=nid, state=worst['state'], day=min(days) if days else None, want=worst.get('want'), ran=ran.isoformat(timespec='minutes') if ran else None,
-                        next=(lambda t: t.isoformat(timespec='minutes') if t else None)(next_run(jobs_of(hub).get(jn), now)) if jn else None, what=' · '.join(bad) if bad else worst['why'], checks=rs))
+                        next=(lambda t: t.isoformat(timespec='minutes') if t else None)(next_run(jobs_of(hub).get(jn), now)) if jn and not off else None, what=' · '.join(bad) if bad else worst['why'], checks=rs))
     return out
 
 
@@ -477,7 +501,7 @@ def other_watchers(hub, now):
             '펀더멘털 저울': 'fund', '석스 콜': 'pb', '석스 콜 더 보기': 'pb', '석스 콜 미래 그림': 'pb'}
     if af.get('day') == now.date().isoformat():
         for r in af.get('apps') or []:
-            if not r.get('ok') and r.get('late'):
+            if not r.get('ok') and r.get('late') and not rest_since(hub, r.get('job')):
                 out.append(dict(key=f"app-fresh-{r.get('job')}", id=amap.get(r.get('app'), 'server'), lv='급함',
                                 what=f"{r.get('app')}{josa(r.get('app'), '이', '가')} 마감 {r.get('due')}을 넘겼습니다.",
                                 why=f"받은 날 {r.get('got')}, 있어야 할 날 {af.get('expected')}." + (f" {r['why']}" if r.get('why') else ''),
@@ -504,7 +528,10 @@ def merge_issues(items, extra, prev, now, hub='.'):
                               since=c.get('since'), held=None, by=by_of(hub, job, c['state'], now), you=None)
     for e in extra:
         cur[e['key']] = dict(held=None, you=None, **e)
-    old = {i['key']: i for i in prev.get('issues') or []}
+    # 멈춰서 빠진 문제는 풀린 것이 아니다. '오늘 풀린 문제'와 풀림 기록에 넣지 않는다
+    rest = {f"fresh-{x['id']}-{i}" for x in items for i, c in enumerate(x.get('checks') or []) if c['state'] == '쉼'}
+    rest |= {f'{h}-{n}' for n in jobs_of(hub) if rest_since(hub, n) for h in ('app-fresh', 'watch')}
+    old = {i['key']: i for i in prev.get('issues') or [] if i['key'] not in rest}
     issues = []
     for k, v in cur.items():
         v.setdefault('why', v['what'])
@@ -534,7 +561,7 @@ def watcher_issues(hub, root, now):
     out = []
     for j, nm in WATCHERS.items():
         last, streak = job_state(root, hub, j)
-        if streak >= 2:
+        if streak >= 2 and not rest_since(hub, j):
             out.append(dict(key=f'watch-{j}', id='server', lv='오늘', by='신선도 스레드',
                             since=last.isoformat(timespec='minutes') if last else None,
                             what=f"감시 '{nm}'{josa(nm, '이', '가')} {streak}번 잇달아 실패해 그 감시가 보던 것은 지금 알 수 없습니다.",
