@@ -8,6 +8,7 @@
 | 서버 작업(집 PC가 대신 돌리는 것 포함) | `core/runner/jobs.json`에 `enabled: false`와 `fin_stop` 시각. 시각표와 나머지 설정은 그대로 | `python3 core/tools/fin_stop.py on --names 이름1,이름2` 뒤 올리기. 5분 안에 서버가 읽음 |
 | 계정 B 정기 몫 | `core/a/HANDOFF.json`의 `fin_stopped`로 옮김 | 위 명령에 몫의 id를 함께 적음 |
 | 계정 B 일감 | `core/b/inbox/hold/`로 옮김 | 아직 쓸모 있는 것만 `core/b/inbox/`로 되돌림 |
+| 계정 B 편지함의 금융 편지 16장 | `core/ops/fin_stop/a-takeover/`로 옮김 | 아직 쓸모 있는 것만 `core/signal/a-takeover/inbox/`로 되돌림 |
 | 계정 A 예약 | 예약을 끔. 이름과 시각은 아래 표 | 예약 화면에서 켜기, 또는 Claude에게 이름을 말하기 |
 | 옛 브리프·석코노미 글쓰기 | `core/brief/WRITER.json`이 있으면 정해진 스레드만 씀. `core/brief/RUN-*.md` 맨 위 상자도 같은 뜻 | 그 파일과 상자를 지움 |
 | 깃허브 작업 | 워크플로를 끔(아래 표) | `gh api -X PUT repos/<저장소>/actions/workflows/<파일>/enable` |
