@@ -88,6 +88,7 @@ K_ADD = re.compile(r'\bset to join\b|\bto join\b|\bjoins?\b|\bjoining\b|\bwill j
 K_DEL = re.compile(r'\bremoved?\b|\bto leave\b|\bleaves?\b|\bremoves\b|\bdropped\b|\bdrops? (?:out|from|off)\b|\bto drop\b|\bexits?\b|\bdeleted?\b|\bdeletion\b|\bto be replaced\b|\bkicked\b|\bgets the boot\b|\bout of\b', re.I)
 # 시황·차트·선물 기사 — 지수 이름이 있어도 버림
 NOISE = re.compile(r'charts?, data and news|stock market today|futures overview|\bfutures\b|closing bell|options\b|'
+                   r'weekly recap|week in review|'   # 지난 한 주 정리는 새 발표가 아니다(12/29: 12/11에 발표돼 세 판이 다룬 킴벌리클라크 편입이 다시 잡힘)
                    r'real returns|price vs\.|in focus|heading into|mixed at close|interactive stock chart|\bETF\b.*\bflows?\b|'
                    r'\bwhale\b|unrealized|\bshort\b|'
                    # 12/19 O-hq-편지묶음-1219 ②(편지 20261217-0815): 'Dow Jones: Nvidia Leads 786-Point Drop …' 같은 시황 기사를 편출로 잡던 것
@@ -517,6 +518,7 @@ def selftest():
         assert classify({'title': t, 'src': 'CNBC'})['kind'] != '전망', t
     assert not is_forecast(nk, 'PR Newswire')
     rn = 'S&P 500 Value index adds free cash flow and forward earnings to its criteria'
+    assert classify({'title': 'Weekly Recap: Kimberly-Clark joins Nasdaq-100 and completes Kenvue transaction', 'src': 'TradingView'}) is None
     assert classify({'title': rn, 'src': 'PrimeXBT'}) is None and classify({'title': 'Acme added to S&P 500 after meeting index criteria', 'src': 'CNBC'})['kind'] == '편입'
     fx = {'id': 'ix:n', 'index': 'Dow Jones Industrial Average', 'tier': 'major', 'kind': '전망', 'title': nk, 'src': 'Nasdaq', 'pub': '2026-12-21T22:35+09:00', 'tickers': []}
     assert for_edition('2026-12-22', doc={'items': [fx, dict(fx, id='ix:o', kind='편입·편출')]}) == []

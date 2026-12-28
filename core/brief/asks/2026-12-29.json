@@ -2,6 +2,155 @@
  "ed": "2026-12-29",
  "cards": [
   {
+   "event_id": "cl:2026-12-29:cn",
+   "type": "news",
+   "src": [
+    {
+     "name": "로이터(WHTC)",
+     "url": "https://whtc.com/2026/12/18/exclusive-huawei-targets-over-2-million-ai-chips-in-2027-but-memory-shortage-threatens-goal-sources-say/",
+     "grade": "A"
+    },
+    {
+     "name": "로이터(야후)",
+     "url": "https://finance.yahoo.com/sectors/technology/articles/chinese-chipmakers-claim-nearly-half-091441757.html",
+     "grade": "A"
+    },
+    {
+     "name": "로이터(마켓스크리너)",
+     "url": "https://www.marketscreener.com/news/nvidia-s-china-ai-chip-share-falls-as-huawei-closes-gap-report-finds-ce785dddda8bf220",
+     "grade": "A"
+    },
+    {
+     "name": "차이신 글로벌",
+     "url": "https://www.caixinglobal.com/2026-12-23/in-depth-chinas-ai-chip-push-faces-a-looming-memory-bottleneck-102518394.html",
+     "grade": "A"
+    },
+    {
+     "name": "더넥스트웹",
+     "url": "https://thenextweb.com/news/cxmt-hbm3e-ai-memory-low-yields-reuters",
+     "grade": "A"
+    },
+    {
+     "name": "아주프레스",
+     "url": "https://ajupress.com/view/20261227095623258",
+     "grade": "A"
+    },
+    {
+     "name": "카운터포인트리서치",
+     "url": "https://counterpointresearch.com/en/insights/global-hbm-market-share-q2-2026",
+     "grade": "A"
+    },
+    {
+     "name": "세미애널리시스",
+     "url": "https://newsletter.semianalysis.com/p/chinas-cxmt-is-set-to-challenge-dram",
+     "grade": "A"
+    },
+    {
+     "name": "엔비디아 분기 보고서",
+     "url": "https://www.sec.gov/Archives/edgar/data/1045810/000104581026000101/nvda-20261025.htm",
+     "grade": "A"
+    }
+   ],
+   "nums": [
+    {
+     "v": "47",
+     "u": "%",
+     "what": "올해 상반기 중국 AI 칩 출하 중 중국 업체 다섯 곳의 비중(28+7+5+4+3)",
+     "date": "2026-12-28"
+    },
+    {
+     "v": "34",
+     "u": "%",
+     "what": "같은 집계의 엔비디아 비중",
+     "date": "2026-12-28"
+    },
+    {
+     "v": "55",
+     "u": "%",
+     "what": "2025년 엔비디아 비중",
+     "date": "2026-12-28"
+    },
+    {
+     "v": "41",
+     "u": "%",
+     "what": "2025년 중국 업체 비중",
+     "date": "2026-12-28"
+    },
+    {
+     "v": "4",
+     "u": "%",
+     "what": "2025년 AMD 비중",
+     "date": "2026-12-28"
+    },
+    {
+     "v": "19",
+     "u": "%",
+     "what": "올해 상반기 그 밖의 비중(100-47-34)",
+     "date": "2026-12-28"
+    },
+    {
+     "v": "28",
+     "u": "%",
+     "what": "올해 상반기 화웨이 비중",
+     "date": "2026-12-28"
+    },
+    {
+     "v": "19",
+     "u": "%",
+     "what": "올해 상반기 T-헤드·캄브리콘·쿤룬신·하이곤 비중 합",
+     "date": "2026-12-28"
+    },
+    {
+     "v": "201",
+     "u": "만 개",
+     "what": "올해 상반기 중국 AI 칩 출하",
+     "date": "2026-12-28"
+    },
+    {
+     "v": "200",
+     "u": "만 개",
+     "what": "화웨이 2027년 출하 목표(넘게)",
+     "date": "2026-12-28"
+    },
+    {
+     "v": "80",
+     "u": "만 개",
+     "what": "중국산 HBM3E로 만들 수 있는 2027년 AI 칩, 모건스탠리 추정",
+     "date": "2026-12-28"
+    },
+    {
+     "v": "4",
+     "u": "개쯤",
+     "what": "CXMT HBM3E 열 개 중 쓸 수 있는 것, 모건스탠리 40% 추정",
+     "date": "2026-12-28"
+    },
+    {
+     "v": "7",
+     "u": "개쯤",
+     "what": "SK하이닉스 HBM3E 열 개 중 쓸 수 있는 것, 로이터 10/28 약 70%",
+     "date": "2026-12-28"
+    },
+    {
+     "v": "2027",
+     "u": "년",
+     "what": "중국 업체 여럿이 재고로 출하할 수 있다고 말한 때까지, 차이신",
+     "date": "2026-12-28"
+    },
+    {
+     "v": "83",
+     "u": "%",
+     "what": "2분기 세계 HBM 매출 중 SK하이닉스와 삼성전자",
+     "date": "2026-12-28"
+    },
+    {
+     "v": "1",
+     "u": "%",
+     "what": "2025년 세계 HBM 웨이퍼 공급 중 CXMT, 세미애널리시스",
+     "date": "2026-12-28"
+    }
+   ]
+  },
+  {
    "event_id": "cl:2026-12-29:chips",
    "type": "news",
    "src": [
@@ -291,6 +440,36 @@
      "u": "번",
      "what": "최근 10년 중 10거래일 뒤 오른 해",
      "date": "2026-12-28"
+    },
+    {
+     "v": "21,605",
+     "u": "억원",
+     "what": "개인 순매도(막대)",
+     "date": "2026-12-28"
+    },
+    {
+     "v": "17,012",
+     "u": "억원",
+     "what": "기관 순매수(막대)",
+     "date": "2026-12-28"
+    },
+    {
+     "v": "5,256",
+     "u": "억원",
+     "what": "외국인 순매수(막대)",
+     "date": "2026-12-28"
+    },
+    {
+     "v": "80",
+     "u": "%",
+     "what": "최근 10년 상승 비율(10번 중 8번)",
+     "date": "2026-12-28"
+    },
+    {
+     "v": "10번 중 8",
+     "u": "번",
+     "what": "최근 10년 중 오른 해",
+     "date": "2026-12-28"
     }
    ]
   },
@@ -573,6 +752,18 @@
      "u": "번",
      "what": "겹치지 않게 센 횟수(SOXX도 200일선 위)",
      "date": "2026-12-24"
+    },
+    {
+     "v": "10",
+     "u": "%",
+     "what": "반도체(SOXX)가 200일 평균보다 낮은 폭의 기준",
+     "date": "2026-12-28"
+    },
+    {
+     "v": "57",
+     "u": "%",
+     "what": "S&P500이 200일선 ±3% 안이고 SOXX가 10% 넘게 낮았던 159일 중 22거래일 뒤 오른 비율(겹치지 않게 세면 20번 중 10번)",
+     "date": "2026-12-28"
     }
    ]
   }
