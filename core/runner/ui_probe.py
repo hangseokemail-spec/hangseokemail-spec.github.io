@@ -6,7 +6,7 @@
   python3 core/runner/ui_probe.py market [--date YYYY-MM-DD] [--no-letter]
   python3 core/runner/ui_probe.py selftest
 
-brief  : 1366×1024(기준 화면)로 탭마다 — 가로 넘침, 칸 안 넘침·칸 밖으로 나온 글, 빈 탭·'준비 중'·'불러오기 실패'·NaN·안 채운 토큰,
+brief  : 1366×1024(기준 화면)로 탭마다(12/29 판부터 새 첫 장은 첫 장과 기사 쪽마다) — 가로 넘침, 칸 안 넘침·칸 밖으로 나온 글, 빈 탭·'준비 중'·'불러오기 실패'·NaN·안 채운 토큰,
          콘솔 오류, 화면의 판 날짜 = core/brief/hub.json = 오늘. 판이 없는 날(일·월·미국 휴장 다음 날)은 건너뜀.
 market : 금융 탭 카드 수(projects.json과 같은가)와 카드 상태 글 ↔ 일정·hub.json으로 계산한 기대.
 결과   : core/ops/ui_probe/<날짜>-<brief|market>.json {ok, hard[], soft[], tabs} + 첫 화면·문제 탭 jpg(14일 뒤 지움).
@@ -176,6 +176,14 @@ def judge_tab(name, m, errs, holes):
     return hard, soft
 
 
+def brief_views(l3, names, arts, day):
+    """점검할 화면 (이름, 주소 뒤 #, 잴 칸). 새 첫 장(layout 3, 12/29 판부터)은 탭이 없어 첫 장과 기사 쪽만 본다 —
+    감춘 옛 탭 칸은 '불러오는 중'인 채로 남으므로 재지 않는다."""
+    if l3:
+        return [('front', 'front', '#v-front')] + [(f'art{i}', f'front/{day}/{i}', '#v-front') for i in range(1, arts + 1)]
+    return [(n, n, '#v-' + n) for n in names]
+
+
 def run_brief(pw, day, out):
     hard, soft, tabs, shots = [], [], {}, []
     b = browser(pw)
@@ -188,29 +196,39 @@ def run_brief(pw, day, out):
         pg.wait_for_timeout(5000)
         settle(pg, '#v-front', 40000)
         head = pg.evaluate("() => document.body.innerText.slice(0, 600)")
-        names = pg.evaluate("() => [...document.querySelectorAll('[role=tab][data-v]')].map(e => e.dataset.v)")
-        names = list(dict.fromkeys(names))
-        if len(names) < 5:
-            hard.append(f'탭 줄을 못 읽음({len(names)}개)')
-            names = names or ['front']
+        l3 = pg.evaluate("() => document.body.classList.contains('l3')")
+        names, arts = [], 0
+        if l3:
+            arts = pg.evaluate("() => document.querySelectorAll('#v-front .arts > li').length")
+            if not arts:
+                hard.append('첫 장에 기사가 없음')
+        else:
+            names = pg.evaluate("() => [...document.querySelectorAll('[role=tab][data-v]')].map(e => e.dataset.v)")
+            names = list(dict.fromkeys(names))
+            if len(names) < 5:
+                hard.append(f'탭 줄을 못 읽음({len(names)}개)')
+                names = names or ['front']
         hub = load(os.path.join(HUB, 'core', 'brief', 'hub.json'), {})
         d = dt.date.fromisoformat(day)
         if f'{d.month}월 {d.day}일' not in re.sub(r'\s+', ' ', head):
             hard.append(f'첫 화면의 판 날짜가 오늘({d.month}월 {d.day}일)이 아님')
         if hub.get('date') != day:
             hard.append(f'허브 hub.json 판 날짜 {hub.get("date")} ≠ 오늘 {day}')
-        for n in names:
-            pg.evaluate('t => { location.hash = t; }', n)
+        views = brief_views(l3, names, arts, hub.get('date') or day)
+        for n, frag, root in views:
+            pg.evaluate('t => { location.hash = t; }', frag)
             pg.wait_for_timeout(3500)
-            settle(pg, '#v-' + n, 20000)
-            m = pg.evaluate(MEASURE, '#v-' + n)
-            holes = [w for t, s, w in HOLES if t in ('*', n) and pg.evaluate('([r, s]) => !!(document.querySelector(r) || document).querySelector(s)', ['#v-' + n, s])]
+            settle(pg, root, 20000)
+            m = pg.evaluate(MEASURE, root)
+            holes = [w for t, s, w in HOLES if t in ('*', n) and pg.evaluate('([r, s]) => !!(document.querySelector(r) || document).querySelector(s)', [root, s])]
+            if l3 and n != 'front' and not pg.evaluate("() => document.querySelector('#v-front').dataset.s3 === 'art'"):
+                holes.append('기사 쪽이 안 열림')
             h, s = judge_tab(n, m, errs, holes)
             errs.clear()
             hard += h
             soft += s
             tabs[n] = {'len': m['len'], 'scroll': m['scroll'], 'spill': len(m['spill']), 'clip': len(m['clip'])}
-            if h or s or n == names[0]:
+            if h or s or n == views[0][0]:
                 shots.append(shot(pg, out, day, f'brief-{n}'))
     finally:
         b.close()
@@ -314,6 +332,8 @@ def selftest():
     ok = dict(m, text='가' * 100, len=100, spill=[['b', 3, '+17.4%']])
     T.append(judge_tab('desk', ok, ['404 https://seoks.app/x'], []) == ([], ['desk: 요청 실패 404 https://seoks.app/x', 'desk: 칸 밖으로 나온 글 "+17.4%" 3px(b)']))
     T.append(fresh_soft(['desk: 칸 밖으로 나온 글 "+18.1%" 5px(b)', 'x: 새것'], {'soft': ['desk: 칸 밖으로 나온 글 "+17.4%" 3px(b)']}) == ['x: 새것'])
+    T.append(brief_views(True, [], 2, '2026-12-29') == [('front', 'front', '#v-front'), ('art1', 'front/2026-12-29/1', '#v-front'), ('art2', 'front/2026-12-29/2', '#v-front')])
+    T.append(brief_views(False, ['front', 'hot'], 0, '2026-12-29')[1] == ('hot', 'hot', '#v-hot'))
     print(f'화면 점검 시험 {sum(T)}/{len(T)}', '' if all(T) else [i for i, x in enumerate(T) if not x])
     return 0 if all(T) else 1
 
