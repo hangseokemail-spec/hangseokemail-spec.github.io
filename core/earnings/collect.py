@@ -25,6 +25,8 @@
 import argparse, datetime as dt, glob, json, os, re, shutil, subprocess, sys, tempfile, time, urllib.parse, urllib.request
 
 HUB = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+sys.path.insert(0, os.path.join(HUB, 'core', 'data'))
+import once  # noqa: E402
 DRIVE_BASE = 'AI/경제 리포트함/어닝콜'
 WORK = os.environ.get('EARN_WORK', '/srv/seoks/data/earnings')  # GPT·제미나이가 넣는 inbox/, 빈 칸 목록 _missing.json
 AV_CAP = 23
@@ -48,6 +50,19 @@ def http_json(url, headers=None, tries=3):
             err = f"{type(e).__name__} {getattr(e, 'code', '') or ''}".strip()
             time.sleep(1.5 + i * 2)
     return None, err
+
+
+def sec_json(url, max_age):
+    """max_age초 안에 feed-sec·filings-pull이 받은 같은 목록이 있으면 그것을 쓴다. http_json처럼 (값, 오류)."""
+    def direct():
+        d, err = http_json(url, {'User-Agent': SEC_UA})
+        if err:
+            raise RuntimeError(err)
+        return json.dumps(d).encode()
+    try:
+        return json.loads(once.fetch(url, direct, max_age)), None
+    except RuntimeError as e:
+        return None, str(e)
 
 
 def jload(p, default):
@@ -140,7 +155,7 @@ def cik_of(sym):
     except Exception:
         pass
     if 'tick' not in _TOP:
-        _TOP['tick'], _ = http_json('https://www.sec.gov/files/company_tickers.json', {'User-Agent': SEC_UA})
+        _TOP['tick'], _ = sec_json('https://www.sec.gov/files/company_tickers.json', 86400)
     for v in (_TOP['tick'] or {}).values():
         if v.get('ticker', '').upper() in (sym.upper(), sym.replace('-', '.').upper(), sym.replace('-', '').upper()):
             return str(v['cik_str']).zfill(10)
@@ -170,7 +185,7 @@ def sec_calls(sym, back, cache_dir):
     cp = os.path.join(cache_dir, f'sec_{cik}_{TODAY.isoformat()}.json') if cache_dir else None
     d = jload(cp, None) if cp and os.path.exists(cp) else None
     if d is None:
-        d, err = http_json(f'https://data.sec.gov/submissions/CIK{cik}.json', {'User-Agent': SEC_UA})
+        d, err = sec_json(f'https://data.sec.gov/submissions/CIK{cik}.json', 3600)
         if not d:
             return None, f'SEC submissions {err}'
         if cp:

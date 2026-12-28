@@ -414,7 +414,11 @@ def build(hub, ledger, repos, now=None):
 
     # 2 근거 코드 지문 — 원본에 checked가 새로 찍히면 확인한 것으로 봄
     seen = st.setdefault('checked', {})
-    cron = {x['name']: x.get('cron') or [] for x in (load(os.path.join(hub, 'core/runner/jobs.json'), {}) or {}).get('jobs') or []}
+    jobs = (load(os.path.join(hub, 'core/runner/jobs.json'), {}) or {}).get('jobs') or []
+    cron = {x['name']: x.get('cron') or [] for x in jobs}
+    sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+    import proof as P
+    proof = load(os.path.join(base, 'proof.json'), {}) or {}
     for n in m['nodes']:
         cur = {p: src.print(p) for p in n.get('code') or []}
         k = 'n:' + n['id']
@@ -446,7 +450,14 @@ def build(hub, ledger, repos, now=None):
                     pr[key] = 1
                     hist.append(dict(at=at, kind='연결', id=o['id'], to=n['id'], what='%s의 결과를 %s의 코드가 읽음. 노선도에 없던 연결' % (names[o['id']], names[n['id']])))
                 todo.append(dict(id=o['id'], to=n['id'], why='노선도에 없는 연결로 보임', files=[o['out']]))
+        n['runs'] = P.runs(n, jobs)   # 켜짐과 쉼은 글로 적지 않고 작업표에서 읽는다
+        lost = P.gone(n, proof, src)   # 설명이 기대던 코드 글이 사라진 줄. 지문 목록에 없는 파일이어도 잡힌다
         ch = [p for p, h in cur.items() if h and ok.get(p) != h]
+        for x in lost:
+            if x['p'] not in cur:
+                cur[x['p']] = src.print(x['p']) or 'none'
+            if x['p'] not in ch:
+                ch.append(x['p'])
         pend = st.setdefault('pending', {})
         if ch:
             q = pend.setdefault(n['id'], dict(at=at, files={}))
@@ -455,7 +466,7 @@ def build(hub, ledger, repos, now=None):
                     q['files'][p] = cur[p]
                     c = src.last(p, keep) or {}
                     hist.append(dict(at=at, kind='코드', id=n['id'], what=c.get('what') or '근거 코드가 바뀜', file=p, commit=c.get('at')))
-            todo.append(dict(id=n['id'], why='근거 코드가 바뀜', files=ch))
+            todo.append(dict(id=n['id'], why='근거 코드가 바뀜' + (', 근거가 사라진 줄 %d개' % len(lost) if lost else ''), files=ch))
         else:
             pend.pop(n['id'], None)
         n['pending'] = pend.get(n['id'], {}).get('at')

@@ -145,6 +145,12 @@ def cards(ledger, t):
         facts = []
         for x in d.get('facts') or []:
             x = dict(x); x['metric'] = norm_metric(x.get('metric')); facts.append(x)
+        gl = {g.get('fact'): g for g in d.get('guide') or []}
+        for x in facts:   # 범위 전망은 카드가 따로 적어 둔 lo, hi의 가운데 값을 쓴다(한국어 문장을 다시 읽다 틀리지 않게, 12/29)
+            g = gl.get(x.get('id')) or {}
+            if (x.get('kind') == 'guide' and x.get('value') is None and None not in (g.get('lo'), g.get('hi'))
+                    and norm_metric(g.get('metric')) == x['metric'] and g.get('period') == x.get('period')):
+                x['value'], x['unit'] = round((g['lo'] + g['hi']) / 2, 6), g.get('unit') or x.get('unit')
         out.append({'call_date': d.get('call_date'), 'fq': d.get('fiscal_q'), 'facts': facts, 'changed': d.get('changed') or [], 'guide': d.get('guide') or []})
     return out
 
