@@ -424,7 +424,8 @@
      "paths": [
       "config/codex_auth.enc"
      ],
-     "message": "Codex 인증 갱신(약속과 결과) {kst_date}", "always": true
+     "message": "Codex 인증 갱신(약속과 결과) {kst_date}",
+     "always": true
     }
    ],
    "enabled": false,
@@ -19827,9 +19828,10 @@
     },
     {
      "paths": [
-      "core/ops/ask/ledger"
+      "core/ops/ask/ledger",
+      "core/heavy/req"
      ],
-     "message": "이익의 튼튼함 API 장부 {kst_date} {kst_hm}(서버)",
+     "message": "이익의 튼튼함 API 장부와 확인 일감 {kst_date} {kst_hm}(서버)",
      "always": true
     }
    ],
@@ -19837,7 +19839,7 @@
    "where_why": "비공개 장부의 공시 원문과 API 키가 서버에 있음",
    "mem_mb": 120,
    "mem_src": "추정(회사 하나씩 companyfacts 최대 6MB)",
-   "note": "12/29 석스님 06:45 '지속적인 퍼포먼스를 원하는거지 1회용이 아니야'. 새 분기 보고서가 filings/에 들어온 회사만 SEC 표를 한 번 받아 이익의 튼튼함을 다시 셈함(없으면 SEC를 부르지 않음). 값이 이상하면 앞 기록을 두고 끝 코드 1로 알림. 켜는 순서: filings-pull을 먼저 켜고, 장부 main에 future/firm이 합쳐진 뒤 python3 core/tools/fin_stop.py on --names filings-pull,firm-strength",
+   "note": "12/29 석스님 06:45 '지속적인 퍼포먼스를 원하는거지 1회용이 아니야'. 새 분기 보고서가 filings/에 들어온 회사만 SEC 표를 한 번 받아 이익의 튼튼함을 다시 셈함(없으면 SEC를 부르지 않음). 값이 이상하면 앞 기록을 두고 끝 코드 1로 알림. 켜는 순서: filings-pull을 먼저 켜고, 장부 main에 future/firm이 합쳐진 뒤 python3 core/tools/fin_stop.py on --names filings-pull,firm-strength. 값이 바뀐 회사가 있으면 core/heavy/req에 firm-verify 한 장을 두고, 집 컴퓨터가 켜지면 아스트라가 바뀐 값만 원문으로 확인해 서명함",
    "enabled": false,
    "fin_stop": "2026-12-28T20:07+09:00"
   }

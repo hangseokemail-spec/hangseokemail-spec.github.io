@@ -94,6 +94,9 @@ def main(fetch=True):
             json.dump({'id': rid, 'ok': False, 'why': f'req 못 읽음 {type(e).__name__}'}, open(op, 'w', encoding='utf-8'), ensure_ascii=False)
             continue
         it = allow.get(req.get('name', ''))
+        if it and it.get('home_only') and os.environ.get('GITHUB_ACTIONS') == 'true':
+            print(rid, '건너뜀 — 집 PC에서만 도는 일')   # 로그인이 필요한 일은 집 PC가 켜질 때까지 남겨 둔다
+            continue
         res = {'id': rid, 'name': req.get('name'), 'by': req.get('by'), 'where': os.environ.get('HEAVY_WHERE', 'actions'), 'start': dt.datetime.now(KST).isoformat(timespec='seconds')}
         if not it:
             res.update(ok=False, why='allow.json에 없는 이름 — 돌리지 않음')
