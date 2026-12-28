@@ -145,3 +145,4 @@
 {"at": "2026-12-28T07:15+09:00", "id": "grok-x-20261228", "who": "gpt", "minutes": 22, "verdict": "버림", "note": "그록X 대신(넘김 grok→gpt) · 게시물 주소 0개 · 무작위 2개 확인 0/2 · 게시물 주소 0개(2개 미만)"}
 {"at": "2026-12-28T16:56+09:00", "id": "m-20261227-stance-muse-12270941", "who": "muse", "minutes": null, "verdict": "안 옴", "note": "넘김: muse→pickle(비공개 장부 길)"}
 {"at": "2026-12-28T18:37+09:00", "id": "m-20261227-stance-muse-12270941", "who": "pickle", "minutes": null, "verdict": "안 옴", "note": "30분 안 답 없음 — 넘김: pickle→dot"}
+{"at": "2026-12-28T18:43+09:00", "id": "hk-hk_20261228_1742", "who": "pickle", "minutes": null, "verdict": "채택", "note": "한경 수집 검사 통과 — 새로 61건, 그날 61건"}
