@@ -272,9 +272,9 @@ def alive(cfg, st):
 
 
 def usage(cfg, st):
-    """AI마다 남은 사용량 — 30분마다 뒤에서(core/runner/ai_usage.py home). 모델을 부르지 않는다. 로그인이 있는 1순위 PC만."""
+    """AI마다 남은 사용량 — 30분마다 뒤에서(core/runner/ai_usage.py home). 모델을 부르지 않는다. 로그인이 있는 1순위 PC만. 윈도우 시험이 끝나면 기본을 켬으로 바꾼다."""
     t = now()
-    if not cfg.get('usage', True) or st.get('rank') != 1 or 620 <= t.hour * 100 + t.minute < 810:   # 아침 발행 확인 시간에는 codex를 건드리지 않음
+    if not cfg.get('usage', False) or st.get('rank') != 1 or 620 <= t.hour * 100 + t.minute < 810:   # 아침 발행 확인 시간에는 codex를 건드리지 않음
         return
     p = os.path.join(BASE, 'usage.stamp')
     if os.path.exists(p) and time.time() - os.path.getmtime(p) < 1800:
