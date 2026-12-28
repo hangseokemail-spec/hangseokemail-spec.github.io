@@ -15,6 +15,7 @@ day=$((now - 86400)) week=$((now - 7 * 86400))
 since=$day
 [ "$last" -gt 0 ] && [ "$last" -lt "$day" ] && since=$last
 [ "$since" -lt "$week" ] && since=$week
+since=${SEOKS_REVIEW_SINCE:-$since}   # 시험할 때만: 언제부터 볼지(초)
 ok=0
 # 사람이 읽을 것만: 글, 화면, 코드. 자동으로 쌓이는 자료와 AI끼리의 편지는 뺀다
 PICK=('*.md' '*.html' '*.js' '*.css' '*.py' ':!core/signal' ':!core/workroom/live' ':!core/claims' ':!core/agents/tasks' ':!core/b/inbox' ':!radar/v3/c' ':!core/agents/gemchat' ':!core/ops/fin_stop' ':!core/orders' ':!core/b/results' ':!*.min.js' ':!**/vendor/**')
@@ -61,5 +62,5 @@ swap old; r add -A 2>/dev/null; r commit -q --allow-empty -m "바뀌기 전"
 swap new; r add -A -N 2>/dev/null
 cat "$TMP/top.md" "$TMP/list.md" > "$OUT/바뀐 것 보기.md"
 echo "$now" > "$BASE/last-open"; echo "$since" > "$BASE/since"
-bash "$HERE/shots.sh" "$BASE" list
+bash "$HERE/node.sh" "$HERE/shots.js" "$BASE" list
 rm -rf "$TMP"

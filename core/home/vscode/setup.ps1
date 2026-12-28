@@ -1,12 +1,13 @@
 ﻿# 바탕화면에 'AI 작업 검토'를 만든다. 평소 쓰는 VS Code의 설정과 확장은 건드리지 않고, 자리는 모두 %USERPROFILE%\seoks-review 아래다.
 #   powershell -ExecutionPolicy Bypass -File setup.ps1
 # 없애려면 바탕화면 아이콘과 %USERPROFILE%\seoks-review 폴더를 지우면 된다.
+param([switch]$NoIcon)   # 바탕화면 아이콘 없이 깔기만(디자인팀 검수 전 확인용)
 $ErrorActionPreference = 'Stop'
 $base = Join-Path $env:USERPROFILE 'seoks-review'
 $bin = Join-Path $base 'bin'
 $user = Join-Path $base 'app\User'
 New-Item -ItemType Directory -Force $bin, $user, (Join-Path $base 'ext') | Out-Null
-foreach ($f in 'open.sh', 'update.sh', 'shots.sh', 'repos.tsv', 'apps.tsv') {
+foreach ($f in 'open.sh', 'update.sh', 'node.sh', 'shots.js', 'repos.tsv', 'apps.tsv', 'notes.tsv') {
   $t = [IO.File]::ReadAllText((Join-Path $PSScriptRoot $f)) -replace "`r`n", "`n"
   [IO.File]::WriteAllText((Join-Path $bin $f), $t, (New-Object Text.UTF8Encoding $false))
 }
@@ -25,6 +26,7 @@ if (Test-Path $vsix) { Remove-Item $vsix }
 [IO.Compression.ZipFile]::CreateFromDirectory((Join-Path $PSScriptRoot 'start'), $vsix)
 & "$code\bin\code.cmd" --user-data-dir (Join-Path $base 'app') --extensions-dir (Join-Path $base 'ext') --install-extension $vsix --force
 
+if ($NoIcon) { Write-Output '아이콘 없이 깔았습니다.'; exit }
 $lnk = (New-Object -ComObject WScript.Shell).CreateShortcut((Join-Path ([Environment]::GetFolderPath('Desktop')) 'AI 작업 검토.lnk'))
 $lnk.TargetPath = $bash
 $lnk.Arguments = '"' + (Join-Path $bin 'open.sh') + '"'
