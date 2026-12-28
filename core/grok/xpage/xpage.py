@@ -392,7 +392,7 @@ def put_verify(ed, ans, by=''):
     pg['cut'] = cut
     pg['verified'] = {'by': by, 'at': now().isoformat(timespec='minutes')}
     book(ed, pg)
-    pg['record'] = record(ed)
+    pg['record'] = record(ed, 14 if pg.get('quiet') else 3, 14 if pg.get('quiet') else 0)
     t = trust()
     for x in used(pg):
         s = t.get(str(x.get('who')).lower())
@@ -411,14 +411,17 @@ def book(ed, pg):
     calls_save(rows)
 
 
-def record(ed, n=3):
-    """지면 아래 '먼저 나온 말, 그 뒤': 최근에 가려진 말. 맞은 것만 고르지 않도록 틀린 것이 있으면 하나는 꼭 넣는다."""
+def record(ed, n=3, wait=0):
+    """지면 아래 '먼저 나온 말, 그 뒤': 최근에 가려진 말. 맞은 것만 고르지 않도록 틀린 것이 있으면 하나는 꼭 넣는다.
+    쉬는 날은 자리가 비므로 더 많이 싣고, 답을 기다리는 말도 확인할 날이 가까운 차례로 보인다."""
     done = sorted((r for r in calls() if r.get('result') in ('맞음', '틀림') and str(r.get('judged_on') or '') <= ed), key=lambda r: (r.get('judged_on') or '', r['posted']), reverse=True)
     top = done[:n]
     if top and all(r['result'] == '맞음' for r in top):
         wrong = next((r for r in done if r['result'] == '틀림'), None)
         top = top[:n - 1] + [wrong] if wrong else top
-    return {'right': sum(r['result'] == '맞음' for r in done), 'n': len(done), 'open': sum(not r.get('result') for r in calls()),
+    late = sorted((r for r in calls() if not r.get('result')), key=lambda r: str(r.get('check_on') or '9'))[:wait]
+    return {**({'wait': [{k: r.get(k) for k in ('who', 'posted', 'text', 'url', 'check_on')} for r in late]} if late else {}),
+            'right': sum(r['result'] == '맞음' for r in done), 'n': len(done), 'open': sum(not r.get('result') for r in calls()),
             'rows': [{k: r.get(k) for k in ('who', 'posted', 'text', 'url', 'result', 'why', 'src')} for r in top]}
 
 
@@ -479,6 +482,21 @@ def neon(prompt, minutes=15):
         return js(out)
 
 
+def opus(prompt):
+    sys.path.insert(0, os.path.join(HUB, 'core', 'tools'))
+    import claude_api as CA
+    return js(CA.ask('brief', 'grok-page', 'judge', '너는 신문의 확인 담당이다. JSON 하나로만 답한다.', prompt, max_tokens=8000, timeout=600))
+
+
+def second(prompt):
+    """쓰지 않은 AI의 확인. 네온이 막히면 기다리지 않고 오퍼스가 본다. 둘 다 안 되면 그날은 싣지 않는다."""
+    try:
+        return neon(prompt), '네온'
+    except Exception as e:  # noqa: BLE001
+        print('네온 막힘, 오퍼스가 봄:', str(e)[:200])
+        return opus(prompt), '오퍼스'
+
+
 def run(ed, since=None):
     if (jload(os.path.join(HOLD, ed, 'x.json')) or {}).get('verified'):
         print('이미 확인까지 끝남')
@@ -507,14 +525,14 @@ def run(ed, since=None):
         if bad:
             print('초안이 검사를 못 넘음:', *bad, sep='\n  ')
             return 1
-    bad = put_verify(ed, neon(ask(ed, 'verify', since)), '네온')
+    bad = put_verify(ed, *second(ask(ed, 'verify', since)))
     print('\n'.join(bad) or f'대기판에 넣음: core/brief/hold/{ed}/x.json')
     return 1 if bad else 0
 
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument('cmd', choices=('run', 'ask', 'put', 'check', 'trust'))
+    ap.add_argument('cmd', choices=('run', 'done', 'ask', 'put', 'check', 'trust'))
     ap.add_argument('path', nargs='?')
     ap.add_argument('--ed', default=now().date().isoformat())
     ap.add_argument('--since')
@@ -524,6 +542,8 @@ def main():
     a = ap.parse_args()
     if a.cmd == 'run':
         return run(a.ed, a.since)
+    if a.cmd == 'done':       # 서버 skip_if: 오늘 몫이 확인까지 끝났으면 0
+        return 0 if (jload(os.path.join(HOLD, a.ed, 'x.json')) or {}).get('verified') else 1
     if a.cmd == 'ask':
         print(ask(a.ed, a.step, a.since))
     elif a.cmd == 'trust':

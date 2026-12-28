@@ -23,11 +23,13 @@
     const rows = (r.rows || []).map(x => `<li><b data-textfit="off" class="${x.result === '맞음' ? 'ok' : 'no'}">${x.result}</b><p>${link(x.url, `${esc(x.who)} ${kst(x.posted).split(' ')[0]}`)} ${esc(x.text)} <span>${esc(x.why || '')}</span></p></li>`).join('');
     return `<section class="xr" aria-label="먼저 나온 말, 그 뒤"><h2>먼저 나온 말, 그 뒤</h2><h3 class="q">${r.n ? `지금까지 가려진 ${r.n}개 중 ${r.right}개가 맞았다` : '아직 답이 나온 말이 없다'}</h3>${rows ? `<ol>${rows}</ol>` : ''}<p class="see"><b>기다리는 말 ${r.open || 0}개</b> 날짜가 되면 맞았는지 가려 여기에 싣는다.</p></section>`;
   }
+  const md = s => String(s || '').slice(5).split('-').map(Number).join('/');
+  const waiting = r => !r || !(r.wait || []).length ? '' : `<section class="xr" aria-label="답을 기다리는 말"><h2>답을 기다리는 말</h2><h3 class="q">확인할 날이 가까운 차례</h3><ol>${r.wait.map(x => `<li><b data-textfit="off" class="no">${md(x.check_on)}</b><p>${link(x.url, esc(x.who))} ${esc(x.text)}</p></li>`).join('')}</ol></section>`;
   function page(e, d, test) {
     const X = e.x, L = X.lead, S = X.signals || [], n = (X.read || {}).posts || 0, a = (X.read || {}).accounts || 0;
     const top = `<p class="s3-back"><a href="#front/${d}">‹ 첫 장</a><span>${test}X에서 먼저 보인 것</span></p>`;
     const read = `X 글 ${n}개, 계정 ${a}개를 읽고 ${L ? `${S.length + 1}개를 골랐다` : '고르지 않았다'}`;
-    if (!L) return `<article class="s3 s3-art s3-x">${top}<header class="ah"><h2>${read}</h2><h1 data-textfit="off">오늘은 X에서 새로 보인 변화가 없다</h1><p>뉴스와 겹치거나 근거를 확인하지 못한 글은 싣지 않았다.</p></header><div class="xb">${X.split ? split(X.split) : ''}${record(X.record)}</div></article>`;
+    if (!L) return `<article class="s3 s3-art s3-x">${top}<header class="ah"><h2>${read}</h2><h1 data-textfit="off">오늘은 X에서 새로 보인 변화가 없다</h1><p>누구나 검색해 볼 수 있는 이야기와 근거를 찾지 못한 글은 싣지 않는다.</p></header><div class="xb${X.split || (X.record || {}).wait ? '' : ' one'}">${X.split ? split(X.split) : ''}${record(X.record)}${X.split ? '' : waiting(X.record)}</div></article>`;
     return `<article class="s3 s3-art s3-x">${top}
       <header class="ah"><h2>${read}</h2><h1 data-textfit="off">${esc(L.title)}</h1></header>
       <section class="xt" aria-label="가장 먼저 볼 것"><div><p class="big">${esc(L.say)}</p>${fig(L.nums)}${who(L, 1)}</div><div>${chain(L)}<div class="xp">${track(L.level)}${proof(L)}</div></div></section>

@@ -4861,6 +4861,58 @@
    "fin_stop": "2026-12-28T20:07+09:00"
   },
   {
+   "name": "grok-page",
+   "lane": "codex",
+   "repo": "hangseokemail-spec.github.io",
+   "cron": [
+    "10 5 * * 2-6",
+    "50 5 * * 2-6",
+    "35 6 * * 2-6",
+    "20 7 * * 2-6"
+   ],
+   "late_ok_min": 40,
+   "skip_if": "python3 core/grok/xpage/xpage.py done",
+   "checkouts": [
+    {
+     "repo": "news-data",
+     "link": "{tmp}/nd"
+    }
+   ],
+   "cmd": [
+    "mkdir -p ~/.codex && printf 'cli_auth_credentials_store = \"file\"\\n' > ~/.codex/config.toml",
+    "python3 \"$RUNNER_TMP/nd/tools/codex_auth.py\" load",
+    "python3 core/grok/xpage/xpage.py run"
+   ],
+   "finally": [
+    "python3 \"$RUNNER_TMP/nd/tools/codex_auth.py\" save"
+   ],
+   "timeout_min": 55,
+   "nice": 10,
+   "commit": [
+    {
+     "paths": [
+      "core/brief/hold/*/x.json",
+      "core/grok/xpage",
+      "core/grok/ORDERS.md",
+      "core/ops/ask/ledger"
+     ],
+     "message": "그록봇 지면과 그록에게 남기는 글 {kst_date} {kst_hm}(서버 grok-page)"
+    },
+    {
+     "checkout": "{tmp}/nd",
+     "paths": [
+      "config/codex_auth.enc"
+     ],
+     "message": "Codex 인증 갱신(grok-page) {kst_date}"
+    }
+   ],
+   "where": "server",
+   "where_why": "codex와 agy, 대기판",
+   "mem_mb": 250,
+   "mem_src": "추정(codex 한 번에 하나)",
+   "note": "12/29 석스님 07:13 \"브리프에 그록봇이 주는 정보를 가지고 아예 한페이지를 만들자.\" X를 새로 부르지 않고 core/grok/inbox의 글만 읽는다. 보통 AI의 답을 먼저 받고, 아스트라가 쓰고, 네온(막히면 오퍼스)이 확인해 core/brief/hold/<판>/x.json에 둔다. lock.py가 08:20에 싣고, 없으면 신문은 이 지면 없이 나간다. 쓰는 법 core/grok/xpage/xpage.py 머리글"
+  },
+  {
    "name": "grok-close-digest",
    "lane": "signal",
    "repo": "hangseokemail-spec.github.io",
