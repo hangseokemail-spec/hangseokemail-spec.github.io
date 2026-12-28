@@ -66,6 +66,8 @@
     const open = Number.isInteger(i) && H[i];
     if (open && was === 'front') keepY = scrollY;
     el.innerHTML = open ? article(e, i) : front(e, head);
+    // '1,300억 달러'의 빈칸은 굵은 글씨 밖에 둔다. 줄 끝을 맞출 때 굵은 글씨 안의 빈칸만 더 좁아져 붙어 보였다
+    el.querySelectorAll('.s3 p b.n').forEach(b => { const w = b.textContent.trim().split(/ +/); if (w.length > 1 && !b.children.length) b.replaceWith(...w.flatMap((t, k) => { const c = b.cloneNode(false); c.textContent = t; return k ? [' ', c] : [c]; })); });
     el.dataset.s3 = open ? 'art' : 'front';
     gloss(el);
     if (open) scrollTo(0, 0); else if (was === 'art') scrollTo(0, keepY);   // 닫으면 읽던 자리로
