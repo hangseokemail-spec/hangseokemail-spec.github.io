@@ -1,24 +1,9 @@
 {
- "at": "2026-12-29T01:13:55+09:00",
+ "at": "2026-12-29T04:31:30+09:00",
  "by": "home-desktop-knu9eat",
  "pr": 620,
- "sha": "21f379d9678a",
- "state": "pending",
- "why": "",
- "lines": [
-  "01:14 CPU 12.9% · 남은 메모리 12.7GB · 그래픽 7% · 그 밖 9% · python 7% · chrome 2%",
-  "01:16 CPU 22.4% · 남은 메모리 10.2GB · 그래픽 7% · 그 밖 10% · chrome 9% · git 0%",
-  "01:18 CPU 45.8% · 남은 메모리 9.2GB · 그래픽 1% · chrome 19% · 그 밖 18% · git 1% · claude 0% · codex 0%",
-  "01:20 CPU 32.0% · 남은 메모리 9.9GB · 그래픽 6% · chrome 23% · 그 밖 9% · claude 1% · node 0%",
-  "brief chromium 1/6: 끝 코드 0 · 430초",
-  "brief chromium 2/6: 끝 코드 0 · 437초",
-  "brief chromium 3/6: 끝 코드 0 · 444초",
-  "01:22 CPU 99.5% · 남은 메모리 9.5GB · 그래픽 0% · chrome 42% · 그 밖 39% · codex 5% · claude 1% · node 1%",
-  "01:24 CPU 95.3% · 남은 메모리 8.9GB · 그래픽 0% · chrome 58% · 그 밖 11% · git 7% · codex 4%",
-  "brief chromium 6/6: 끝 코드 0 · 239초",
-  "brief chromium 5/6: 끝 코드 0 · 260초",
-  "brief chromium 4/6: 끝 코드 0 · 287초",
-  "01:26 CPU 100.0% · 남은 메모리 9.8GB · 그래픽 0% · webkit 49% · 그 밖 19% · playwright 4% · git 4% · node 2%",
-  "01:29 CPU 99.7% · 남은 메모리 6.6GB · 그래픽 15% · chrome 1770% · 그 밖 32% · webkit 29% · playwright 2% · claude 1%"
- ]
+ "sha": "de29c3781788",
+ "state": "success",
+ "why": "바뀐 화면 없음(모두 통과한 판)",
+ "lines": []
 }
