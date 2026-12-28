@@ -1,12 +1,13 @@
 {
  "device": "home-desktop-knu9eat",
- "at": "2026-12-28T18:40:50+09:00",
+ "at": "2026-12-28T18:46:51+09:00",
  "kind": "집 PC",
  "rank": 1,
  "public_only": false,
  "slots": 8,
  "busy": [
-  "future-first"
+  "macro-event-odds",
+  "top100-fund"
  ],
  "paused": false,
  "secrets": [
