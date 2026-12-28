@@ -129,7 +129,7 @@ class Book:
         d = seen_at.astimezone(KST).date().isoformat()
         for tk, per in self.by.items():
             x = data.get(tk)
-            if not x:
+            if not x or x.get('carried'):      # 이어 둔 지난 값에 오늘 날짜를 적지 않는다
                 continue
             ee, re_ = x.get('earnings_estimate') or {}, x.get('revenue_estimate') or {}
             ahead = sorted(us for us, e in per.items() if not e.get('frozen') and seen_at < cut_of(us, e.get('hour')))
