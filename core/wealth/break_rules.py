@@ -64,7 +64,13 @@ def default_rule(ticker, kind='', why=''):
 
 def _yf(hub):
     y = B.load(os.path.join(hub, 'core', 'data', 'yf_est.json'), {}) or {}
-    return over_now(hub, y.get('data') or {}, str(y.get('at') or '')[:10])
+    sys.path.insert(0, os.path.join(hub, 'core', 'data'))
+    try:      # 야후가 빈 종목은 서버의 예비 추정치로(12/28)
+        import yf_est
+        rows = yf_est.with_private(dict(y.get('data') or {}))
+    except ImportError:
+        rows = y.get('data') or {}
+    return over_now(hub, rows, str(y.get('at') or '')[:10])
 
 
 def over_now(hub, Y, at):
