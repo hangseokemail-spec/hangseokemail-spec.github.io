@@ -51,3 +51,11 @@ jobs:
           [ -f "$RUNNER_TEMP/out/report.md" ] && head -c 60000 "$RUNNER_TEMP/out/report.md" >> "$GITHUB_STEP_SUMMARY"
           [ "$rc" = 1 ] && echo "::warning::브리프에서 막히는 곳이 있음. 합치기 전에 목록을 읽을 것"
           [ "$rc" -le 1 ]
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: 검사기시험-${{ matrix.engine }}-${{ matrix.part }}
+          path: ${{ runner.temp }}/out
+          retention-days: 5
+          compression-level: 1
+          if-no-files-found: ignore
