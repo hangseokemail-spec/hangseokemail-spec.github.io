@@ -126,6 +126,36 @@ def dur_value(facts, tags, end, prev_end):
     return None, None, None, None
 
 
+SHARES = {'diluted': ['WeightedAverageNumberOfDilutedSharesOutstanding', 'WeightedAverageNumberOfShareOutstandingBasicAndDiluted'],
+          'basic': ['WeightedAverageNumberOfSharesOutstandingBasic', 'WeightedAverageNumberOfShareOutstandingBasicAndDiluted']}
+
+
+def q4_shares(facts, tags, end, prev_end):
+    """연간과 앞 세 분기의 가중평균 주식 수로 마지막 분기 주식 수를 되짚음(날수로 가중)."""
+    for tag in tags:
+        xs = sorted((x for x in units(facts, tag) if 'start' in x and x['end'] == end), key=lambda x: x.get('filed', ''), reverse=True)
+        for x in xs:
+            for y in units(facts, tag):
+                if y.get('start') == x['start'] and y['end'] == prev_end:
+                    a, b = (d(end) - d(x['start'])).days + 1, (d(prev_end) - d(x['start'])).days + 1
+                    if a > b:
+                        return (x['val'] * a - y['val'] * b) / (a - b)
+    return None
+
+
+# 회사 보도자료에 적힌 마지막 분기 희석 EPS(되짚은 값보다 앞섬). 분기 말 → 값
+EPS_PRESS = {'LITE': {'2026-06-27': -84.65}}   # 2026-11-02 8-K 별첨 99.1 "GAAP net loss of $7.2 billion, or $84.65 per diluted share"
+
+
+def q4_eps(facts, net, end, prev_end):
+    """마지막 분기 EPS = 그 분기 순이익 ÷ 그 분기 주식 수. 연간 EPS에서 앞 세 분기 EPS를 빼면 주식 수가 달라 틀린다
+    (루멘텀 FY26 4분기: 뺀 값 -95.55, 회사 보도자료 -84.65). 손실 분기는 희석 주식을 더하지 않으므로 기본 주식 수를 쓴다."""
+    if net is None or not prev_end:
+        return None
+    n = q4_shares(facts, SHARES['basic' if net < 0 else 'diluted'], end, prev_end)
+    return round(net / n, 2) if n and n > 0 else None
+
+
 def inst_value(facts, tags, end):
     for tag in tags:
         xs = [x for x in units(facts, tag) if 'start' not in x and x['end'] == end]
@@ -163,6 +193,12 @@ def build(tk, cik, nq=9, pool=True):
             row[k] = v
             if tag:
                 meta[k] = {'tag': tag, 'accn': accn, 'how': how}
+        if 'ytd-diff' in str((meta.get('eps_diluted') or {}).get('how') or ''):
+            v = (EPS_PRESS.get(tk) or {}).get(e)
+            how = 'press' if v is not None else 'net/shares'
+            v = v if v is not None else q4_eps(facts, row.get('net_income'), e, prev)
+            meta['eps_diluted']['how'] = how if v is not None else 'none'
+            row['eps_diluted'] = v   # 구할 수 없으면 비워 두고 보도자료·Yahoo 회차가 채움
         capex_add = {}
         if (meta.get('capex') or {}).get('tag') == 'PaymentsToAcquirePropertyPlantAndEquipment':
             for grp in CAPEX_ADD:

@@ -100,8 +100,12 @@ def radar(hub):
     return [x['ticker'] for x in u.get('entries') or [] if isinstance(x, dict) and isinstance(x.get('ticker'), str)]
 
 
+RENAMED = {'PSTG': 'P'}   # 우리 명부는 옛 티커, 야후는 새 티커(퓨어스토리지 → Everpure). core/radar/y1.py와 같음
+
+
 def ysym(t):
-    return t.replace('.', '-') if not t.endswith(('.KS', '.KQ', '.T', '.HK')) else t
+    t = RENAMED.get(t, t)
+    return t.replace('.', '-') if not t.endswith(('.KS', '.KQ', '.T', '.HK', '.TW')) else t
 
 
 def clean(v):

@@ -148,3 +148,4 @@
 {"at": "2026-12-28T18:43+09:00", "id": "hk-hk_20261228_1742", "who": "pickle", "minutes": null, "verdict": "채택", "note": "한경 수집 검사 통과 — 새로 61건, 그날 61건"}
 {"at": "2026-12-28T20:10+09:00", "id": "m-20261227-stance-muse-12270941", "who": "dot", "minutes": null, "verdict": "안 옴", "note": "30분 안 답 없음 — 사슬 끝"}
 {"at": "2026-12-28T21:56+09:00", "id": "m-feedback-2026-W52", "who": "muse", "minutes": null, "verdict": "안 옴", "note": "넘김: muse→pickle(비공개 장부 길)"}
+{"at": "2026-12-28T22:26+09:00", "id": "m-feedback-2026-W52", "who": "pickle", "minutes": null, "verdict": "안 옴", "note": "30분 안 답 없음 — 넘김: pickle→dot"}
