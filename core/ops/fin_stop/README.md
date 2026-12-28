@@ -9,7 +9,7 @@
 | 계정 B 정기 몫 | `core/a/HANDOFF.json`의 `fin_stopped`로 옮김 | 위 명령에 몫의 id를 함께 적음 |
 | 계정 B 일감 | `core/b/inbox/hold/`로 옮김 | 아직 쓸모 있는 것만 `core/b/inbox/`로 되돌림 |
 | 계정 A 예약 | 예약을 끔. 이름과 시각은 아래 표 | 예약 화면에서 켜기, 또는 Claude에게 이름을 말하기 |
-| 그록 X 수집 | `core/grok/ORDERS.md` 맨 위 '쉼' 칸 | 그 칸을 지움 |
+| 옛 브리프·석코노미 글쓰기 | `core/brief/WRITER.json`이 있으면 정해진 스레드만 씀. `core/brief/RUN-*.md` 맨 위 상자도 같은 뜻 | 그 파일과 상자를 지움 |
 | 깃허브 작업 | 워크플로를 끔(아래 표) | `gh api -X PUT repos/<저장소>/actions/workflows/<파일>/enable` |
 
 원래 상태와 멈춘 시각은 `20261228.json`에 한 줄씩 있다. 전부 한 번에 켜려면 `on --all`인데, 재검토 전에는 쓰지 않는다. 이미 꺼져 있던 작업(표시 없음)은 `on`으로도 켜지지 않는다.
@@ -43,4 +43,6 @@
 | 허브 | bridge-model, chart-api, chart-daily, chart-live, core-fresh, stock-add-ticker, stock-data, stock-fund | 손으로 부를 때만 |
 
 ## 일부러 남긴 것
+그록 X 수집은 석스님 말씀(12/28 20:17)으로 계속한다. 글은 `core/grok/inbox/`에 쌓이기만 하고, 평가와 다른 앱으로 넘기는 일은 멈춰 있다.
+
 게임, 아이 앱, 독서기록장, 학교, Nova, 단골집, 앨범, 가판대 배포, 서버 백업과 디스크 점검, 텔레그램과 장애 알림. 여러 일을 함께 맡는 편지 전달, 주문서 실행기, 지휘 결과 줍기, 일요일 성장 정리, AI 일감 통로도 남겼다. 이 통로에 금융 일감이 새로 들어오면 맨 위 규칙(CLAUDE.md)에 따라 하지 않는다.
