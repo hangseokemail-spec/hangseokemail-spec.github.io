@@ -1,0 +1,8 @@
+{
+ "job": "notify-relay",
+ "why": "cron",
+ "slot": "05:40",
+ "slot_date": "2026-12-29",
+ "changed": [],
+ "at": "2026-12-29T05:40:06+09:00"
+}
