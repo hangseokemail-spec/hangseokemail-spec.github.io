@@ -41,10 +41,10 @@ body.rail .mapbox #rail .stn{height:37%;width:auto}
 @media (max-height:860px) and (min-width:901px){#rail .fen{display:block}body.rail .mapbox #rail .stn{height:36%}#stale{left:235px;top:15px}}
 @media (max-width:640px){.stn .ln u{display:none}.stn .ln{font-size:12px;padding:4px 7px;letter-spacing:-.02em}.stn .ap{flex-wrap:nowrap;gap:3px;padding:0 4px}.stn .ap i{width:10px;height:10px;border-width:2px}#rail .way{scale:.75}}
 /* 정거장 다섯: 가운데 재료, 네 모서리에 네 앱 */
-body.rail .mapbox #rail.five .stn{height:27%}#rail.five .stn .ap{bottom:22px}
+body.rail .mapbox #rail.five .stn{height:26%}#rail.five .stn .ap{bottom:22px}
 /* 휴대폰: 지평선을 올려 다섯 방이 모두 잔디 위에 선다 */
-@media (max-width:640px){body.rail .mapbox:has(#rail.five){aspect-ratio:1/1.65!important}body.rail .mapbox:has(#rail.five) .scene{--hz:128px!important}#rail.five{top:124px}#rail.five .fen{top:0}body.rail .mapbox #rail.five .stn{height:21.5%}#rail.five .stn .nm{font-size:13px}#rail.five .way{scale:.66}}
-@media (max-height:860px) and (min-width:901px){body.rail .mapbox #rail.five .stn{height:25%}#rail.five .way{scale:.78}}
+@media (max-width:640px){body.rail .mapbox:has(#rail.five){aspect-ratio:1/1.72!important}body.rail .mapbox:has(#rail.five) .scene{--hz:128px!important}#rail.five{top:124px}#rail.five .fen{top:0}body.rail .mapbox #rail.five .stn{height:20.5%}#rail.five .stn .nm{font-size:13px}#rail.five .way{scale:.6}}
+@media (max-height:860px) and (min-width:901px){body.rail .mapbox #rail.five .stn{height:24.5%}#rail.five .way{scale:.78}}
 .stn .nm:not(:has(em)){padding-right:12px}.stopc li span{white-space:nowrap}
 #rail .fen{isolation:isolate}#rail .fen::after{content:"";position:absolute;inset:0;background:var(--landC,transparent);opacity:var(--landA,0);mix-blend-mode:multiply}
 /* 길: 실선 이어짐, 초록 실선 지금 흐름, 점선 쉼이나 아직 없음, 굵은 빨강 고장 */
@@ -52,3 +52,8 @@ body.rail .mapbox #rail.five .stn{height:27%}#rail.five .stn .ap{bottom:22px}
 #rail .way.on::after{background:#8f7a50}#rail .way.go::after{background:#2a9a62}#rail .way.no::after{background:#c2ad85}#rail .way.bad::after{background:#c92f2f}
 #rail .way.late::after{background:#17181c}#rail .way.no::after{background:#a39f98}
 @media (max-width:640px){#rail path.on.go{stroke:#12935a;stroke-width:9}#rail .way.go::after{background:#0f8350}}
+/* 길의 뜻 한 줄: 지금 그려진 길만 */
+.wkey{position:absolute;left:50%;bottom:9px;transform:translateX(-50%);display:flex;gap:16px;margin:0;padding:5px 14px;border-radius:99px;background:#fffdf9ee;font-size:13px;font-weight:700;white-space:nowrap;color:var(--ink)}
+.wkey span{display:flex;align-items:center;gap:6px}.wkey i{width:26px;height:9px;border-radius:2px;background:#cdbb98 linear-gradient(#8f7f66,#8f7f66) 0 50%/100% 3px no-repeat}.wkey i.go{background:#2fae70}.wkey i.late{background:#ffc800;border:solid #17181c;border-width:2px 0}.wkey i.bad{background:#d23c3c}.wkey i.no{background:repeating-linear-gradient(90deg,#a8a49d 0 6px,#0000 6px 10px)}
+.stn .ln b{color:#b3201f;font-weight:800}.stn.hit .pic{border-color:#d23c3c}
+@media (max-width:640px){.wkey{gap:10px;padding:5px 11px;font-size:12px}.wkey span{gap:4px}.wkey i{width:18px}}
