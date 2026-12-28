@@ -399,13 +399,22 @@ h1,h2,h3,.btn{font-family:"Jua",system-ui,sans-serif;font-weight:400}
 body:has(#praise.on) #toast{top:38%}
 #banner{top:max(34%,calc(304px + env(safe-area-inset-top)))}body:has(#bossBar[style*="block"]) #lastH{top:auto;bottom:calc(var(--ab) + 100px);left:calc(50% - 50px)} /* 큰 글자는 칭찬 아래, 보스전의 마지막 경고는 안내 글 자리에 */
 @media(max-height:500px) and (orientation:landscape){#game #banner{top:max(40%,calc(150px + env(safe-area-inset-top)));font-size:34px}#game .txt{font-size:20px;-webkit-text-stroke-width:3px}#game .txt.big{font-size:24px}#game .cfx .tag{font-size:18px;-webkit-text-stroke-width:3px}#game .cfx.just .tag{font-size:20px}body #game #lastH#lastH{left:calc(108px + env(safe-area-inset-left));top:calc(194px + env(safe-area-inset-top));bottom:auto;transform:none;font-size:16px}}#game:has(#lastH[style*="block"]) #hint,#game.dg #banner,#game:has(#tut.on) #banner{visibility:hidden}
-@media(max-height:720px) and (orientation:portrait){#praise{top:calc(227px + env(safe-area-inset-top))}#banner{top:calc(256px + env(safe-area-inset-top));font-size:26px;padding:0 74px 0 8px}}
+@media(max-height:720px) and (orientation:portrait){#praise{top:calc(227px + env(safe-area-inset-top))}#banner{top:calc(256px + env(safe-area-inset-top));font-size:26px;padding:0 88px 0 22px}}
 @media(max-width:620px) and (max-height:500px) and (orientation:landscape){#game #banner{right:206px;padding:0 0 0 8px;font-size:24px}#game #tut{top:calc(96px + env(safe-area-inset-top))}body #game #lastH#lastH{top:calc(184px + env(safe-area-inset-top))}body #toast{left:224px;max-width:236px;padding:7px 12px;font-size:15px}#game:has(#banner[style*="block"]) #hint,body:has(#toast[style*="block"]) #hint{visibility:hidden}}
 body:has(#tut.on) #praise{visibility:hidden}body:has(#tut.on) #toast{top:44%} /* 처음 배우는 안내와 겹치지 않게 */
 #praise b{display:block;font:40px/1.1 Jua;color:#ffe14d;-webkit-text-stroke:5px #6a2b00;text-shadow:0 0 24px #ff9a00,0 4px 0 #6a2b00;white-space:nowrap}
 #praise small{display:block;white-space:nowrap;font:18px Jua;color:#fff;-webkit-text-stroke:3px #14121f;margin-top:4px}
 #praise .ic{display:flex;gap:6px;justify-content:center;margin-bottom:6px}#praise .ic i{width:46px;height:46px;border-radius:50%;border:3px solid #fff;display:flex;align-items:center;justify-content:center}#praise .ic i svg{width:26px;height:26px}#praise .ic em{font:30px Jua;color:#fff;font-style:normal;align-self:center}
 @keyframes przL{0%{transform:scale(.4)}15%{transform:scale(1.1)}25%{transform:scale(1)}80%{opacity:1}100%{transform:none;opacity:0}}
+/* 함정(점프, 숙이기, 꼼짝 마, 거미줄)이 올 때: 안내와 단추가 먼저. 가로에서는 보스 막대 아래에 한 줄로 놓아 단추가 늘 보이게 */
+#game:has(#hz[style*="flex"]) #banner,#game:has(#hz[style*="flex"]) #praise,#game:has(#hz[style*="flex"]) #hint,#game:has(#hz[style*="flex"]) #tut,#game:has(#hz[style*="flex"]) #lastH,body:has(#hz[style*="flex"]) #toast{visibility:hidden}@media(orientation:portrait) and (max-width:600px){#hzBar{width:190px}}
+/* 멈춤 창은 알림이 덮지 않게, 가로 이름 정하기는 밀지 않고 「입장」까지 */
+body:has(#pause[style*="flex"]) #toast{visibility:hidden}
+@media(max-height:500px) and (orientation:landscape){#login{padding-top:calc(8px + env(safe-area-inset-top))}#login #parade{zoom:.5}#login .logo{font-size:34px;margin-top:4px}#login .sub{font-size:13px;margin:2px 0 4px}#login p{margin:4px 0}#login input{padding:8px 16px;margin:4px 0}body:has(#login.on) .ver,body:has(#login.on) #ver{left:auto;right:10px;transform:none}}
+@media(max-width:620px) and (max-height:500px) and (orientation:landscape){#hmR .f div{font-size:13px;letter-spacing:-.5px}}
+@media(max-width:440px) and (min-height:721px) and (orientation:portrait){#banner{padding:0 30px}}
+@media(max-width:400px) and (orientation:portrait){#slots .w{width:70px;height:70px}}
+@media(max-height:500px) and (orientation:landscape){#game #hz{top:calc(96px + env(safe-area-inset-top));left:206px;right:12px;max-width:440px;flex-flow:row wrap;justify-content:center;gap:4px 10px}#game #hz .prac{margin:0 30%}#game #hzIc{height:54px;zoom:.8}#game #hz b{font-size:18px;padding:3px 12px}#game #hzB{font-size:20px;padding:8px 18px}#game #hzBar{order:9;width:100%;max-width:320px}}
 /* 피할 때는 빨간 표적과 화살표가 먼저: 칭찬·알림은 감췄다가 나중에, 콤보 그림과 글자는 흐리게 */
 #game.dg #praise,body:has(#game.dg) #toast{visibility:hidden}#game.dg .cfx,#game.dg .txt{opacity:.18!important}#game.dg .mk{z-index:11}#game.dg #hint{visibility:hidden}
 @media(max-height:720px) and (orientation:portrait){#tut{gap:6px}#tut .phone{width:34px;height:58px;border-width:4px}#tut b{font-size:21px;padding:4px 12px}#praise.on{display:grid;grid-template-columns:auto auto;justify-content:center;align-items:center;column-gap:8px}#praise .ic{grid-row:1;margin:0;gap:3px}#praise .ic i{width:32px;height:32px}#praise .ic i svg{width:18px;height:18px}#praise .ic em{font-size:20px}#praise b{grid-column:2;font-size:28px;-webkit-text-stroke-width:4px;paint-order:stroke fill}#praise small{grid-column:1/3;font-size:16px;paint-order:stroke fill}}
@@ -751,7 +760,7 @@ function iceBreak(e,lv){SFX.crack(lv);if(CALM||!e.el.animate)return;const n=lv?1
  c.animate([{transform:'none',opacity:1},{transform:`translate(${x*.75}px,${y-26}px) rotate(${w*.6}deg)`,opacity:1,offset:.45,easing:'ease-in'},{transform:`translate(${x}px,${y+130}px) rotate(${w}deg)`,opacity:0}],{duration:lv?740:540,easing:'ease-out',fill:'forwards'})}}
 function put(cls,x,y,html,life=900,vars){const e=document.createElement('div');e.className=cls;e.style.left=x+'px';e.style.top=y+'px';if(html)e.innerHTML=html;if(vars)for(const k in vars)e.style.setProperty(k,vars[k]);$('world').appendChild(e);setTimeout(()=>e.remove(),life);return e}
 // 글자 자리: 새 글자는 떠 있는 글자·보스 막대·단추를 피해 가장 가까운 빈자리에 뜬다. 자리가 없으면 먼저 뜬 피해 숫자를 거둔다
-const TXT_HUD=['bossBar','combo','praise','tut','hz','banner','toast','lastH','radar','meBox','waveC','pauseB','skills','arms','hint','found'];
+const TXT_HUD=['bossBar','combo','praise','tut','hz','banner','toast','lastH','radar','meBox','waveC','pauseB','skills','arms','hint','found','goal'];
 const hitB=(a,b)=>a.l<b.r&&b.l<a.r&&a.t<b.b&&b.t<a.b,bx=(l,t,w,h)=>({l,t,r:l+w,b:t+h});
 function txtRect(e){if(e.id==='combo'){const q=e.getBoundingClientRect();return bx(q.left-3,q.top-2,150,28)} // 연속 수 자리는 늘 비워 둔다
  if(e.id==='praise'&&e._box)return e._box;const g=document.createRange();g.selectNodeContents(e);const q=(['toast','lastH','radar'].includes(e.id)?e:g).getBoundingClientRect();const m=e.id==='banner'?16:3;return bx(q.left-m,q.top-m*.7,q.width+m*2,q.height+m*1.4)}
@@ -1511,10 +1520,10 @@ let medals={};
 function hzStart(k,e){const D=HZ[k],pr=!!prof&&!ld('hf-tut-hz-'+k+'-'+prof,0),m=(pr?1.6:1)*G.D.hz;G.hz={k,e,age:0,T:D.T*m,pre:(D.pre||0)*m,pr,ok:0,btn:0,taps:0,moved:0,chk:0};e.hzBusy=D.T*m;
  $('hzPh').className='phone '+(k==='web'&&!sensorOK?'swipe':D.ic);$('hzA').textContent=D.ar;$('hzP').style.display=pr?'block':'none';
  setFace(e,k==='jump'?'sk1':k==='web'?'atk':k==='still'?'sk1':'sk2',D.T);
- $('hzT').textContent=D.txt;$('hz').style.display='flex';$('hzB').style.display=D.btn&&!sensorOK?'block':'none';$('hzB').textContent=D.btn||'';
+ $('hzT').textContent=D.txt;$('hz').style.display='flex';$('hzB').style.display=D.btn&&!sensorOK?'block':'none';$('hzB').textContent=D.btn||'';txtClear($('hz')); // 먼저 떠 있던 글자는 함정 안내에 자리를 내준다
  if(k==='web'){$('webFx').classList.add('on');beep(300,.4,'sawtooth',.05,-200)}else{SFX.warn();setTimeout(SFX.warn,150)}
  if(k==='still')$('gazeFx').classList.add('on');if(k==='duck')$('bladeFx').style.display='block'}
-function hzNext(z){const e=z.e;if(G.hzQ.length){const k=G.hzQ.shift();later(()=>{if(G&&!e.dying&&!G.dead&&!G.hz){say(innerWidth/2,innerHeight*.4,'한 번 더!','big');hzStart(k,e)}},900)}else if(G.hzAfter){const k=G.hzAfter;G.hzAfter=null;later(()=>{if(G&&!e.dying&&!G.dead)bossSkill(e,k,gnow())},700)}}
+function hzNext(z){const e=z.e;if(G.hzQ.length){const k=G.hzQ.shift();later(()=>{if(G&&!e.dying&&!G.dead&&!G.hz){hzStart(k,e);say(innerWidth/2,innerHeight*.4,'한 번 더!','big')}},900)}else if(G.hzAfter){const k=G.hzAfter;G.hzAfter=null;later(()=>{if(G&&!e.dying&&!G.dead)bossSkill(e,k,gnow())},700)}}
 function hzMove(){if(G&&G.hz&&G.hz.k==='still'&&G.hz.chk)G.hz.moved=1}
 function hzTick(now,dt){const z=G.hz;if(!z)return;const D=HZ[z.k];z.age+=dt*1000*tsc(now);const q=Math.min(1,z.age/z.T);$('hzI').style.width=q*100+'%';
  if(z.e.dying){hzClear();return}
