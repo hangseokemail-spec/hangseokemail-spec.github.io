@@ -14,11 +14,12 @@ window.WRRail = (() => {
   const stateOf = s => { const A = s.apps.map(a => a.s), live = A.filter(x => x !== 'off'); return A.includes('bad') ? 'bad' : A.includes('late') ? 'late' : A.includes('run') ? 'run' : live.length ? 'rest' : 'off'; };
   const soon = s => s.apps.filter(a => Date.parse(a.next) > Date.now()).sort((a, b) => Date.parse(a.next) - Date.parse(b.next))[0];
   const say = s => s.apps.length && s.apps.every(a => a.s === 'off') && s.apps.find(a => a.say)?.say || '';   // 쉼 대신 할 말(예: 아직 만들지 않음)
+  const part = s => ['bad', 'late'].includes(stateOf(s)) && s.apps.some(a => a.s !== 'off' && a.s !== stateOf(s));   // 여러 재료 가운데 몇만 고장이거나 늦음
   function line(s, short) {
     const st = stateOf(s), one = s.apps.length === 1, L = s.apps.filter(a => a.s === st).map(a => a.name), n = soon(s), ing = s.ing || (s.id === 'data' ? '받는 중' : '도는 중'), at = x => when(x, short).replace(/^오늘 /, '');
     if (st === 'off') return say(s);   // 쉼은 이름 옆 표시 하나로 충분하다
     if (st === 'run') return one ? ing : `${L.join(', ')} ${ing}`;
-    if (st === 'bad' || st === 'late') return !one ? `${L.join(', ')} ${W[st]}` : s.apps[0].last ? `마지막 ${at(s.apps[0].last)}` : '';
+    if (st === 'bad' || st === 'late') return !one ? [st, st === 'bad' ? 'late' : ''].map(k => [k, s.apps.filter(a => a.s === k).map(a => a.name)]).filter(x => x[1].length).map(([k, v]) => `${v[0]}${v.length > 1 ? ` 외 ${v.length - 1}곳` : ''} ${W[k]}`).join(', ') : s.apps[0].last ? `마지막 ${at(s.apps[0].last)}` : '';
     return n ? `${at(n.next)} 시작` : '';
   }
   function draw() {
@@ -26,14 +27,14 @@ window.WRRail = (() => {
     const bw = box.clientWidth, bh = box.clientHeight, k = JSON.stringify(M) + bw + ',' + bh + day(Date.now()) + Math.floor(Date.now() / 6e4) + (document.querySelector('#map')?.dataset.season || '') + Math.round(($('#ground')?.getBoundingClientRect().top || 0) - $('#mapbox').getBoundingClientRect().top); if (k === sig) return;
     const five = M.stops.length === 5; AT = five ? Object.fromEntries(M.stops.map((s, i) => [s.id, FIVE[i]])) : AT4; box.classList.toggle('five', five);
     const by = Object.fromEntries(M.stops.map(s => [s.id, s])), way = (a, b) => { const A = stateOf(by[a]), B = stateOf(by[b]), sent = M.links.find(l => l[0] === a && l[1] === b)?.[2], c = A === 'off' || B === 'off' ? 'no' : sent || (A === 'bad' || A === 'late' ? A : 'on'); return c === 'on' && by[a].apps.some(x => x.s === 'run') && B === 'run' ? 'on go' : c; }, flow = (a, b) => way(a, b) === 'on go';   // 노선도 앱(/map/)과 같은 뜻: 실선은 이어진 길, 점선은 쉬거나 아직 없는 길, 굵은 빨간 줄은 고장으로 막힌 길, 검은 테두리의 노란 줄은 늦은 길. links의 셋째 값(on, late, bad, no)이 있으면 그것을 따른다. 초록은 양쪽이 모두 도는 중이라 지금 흐르는 길
-    const KEY = { go: '흐르는 중', on: '이어짐', late: '늦음', bad: '고장', no: '쉼' }, has = M.links.map(([a, b]) => way(a, b).split(' ').pop());
+    const KEY = { go: '흐르는 중', on: '이어짐', late: '늦음', bad: '고장', no: innerWidth <= 640 ? '아직 안 씀' : '쉬거나 만들기 전' }, has = M.links.map(([a, b]) => way(a, b).split(' ').pop());
     const hit = id => stateOf(by[id]) !== 'off' && M.links.some(([a, b]) => b === id && way(a, b) === 'bad');   // 고장 난 길이 닿는 앱
     const G = $('#ground'); sig = G ? k : '';
     if (G && innerWidth > 640) { const m = $('#mapbox').getBoundingClientRect(), y = G.getBoundingClientRect().top - m.top; if (y > 0 && y < m.height * .5) box.style.top = y + 'px'; }   // 작업실과 같은 지평선에서 들이 시작한다
     box.innerHTML = `<span class="fen" style="background-image:${G ? getComputedStyle(G).backgroundImage.replace(/"/g, "'") : 'none'}"></span><svg viewBox="0 0 100 100" preserveAspectRatio="none">${M.links.map(([a, b]) => { const [x, y] = AT[a], [X, Y] = AT[b]; return `<path class="bed${way(a, b) === 'no' ? ' cut' : ''}" d="M${x} ${y}L${X} ${Y}"/>${way(a, b) === 'late' ? `<path class="edge" d="M${x} ${y}L${X} ${Y}"/>` : ''}<path class="${way(a, b)}" d="M${x} ${y}L${X} ${Y}"/>`; }).join('')}</svg>`
       + M.links.map(([a, b]) => { const [x, y] = AT[a], [X, Y] = AT[b]; return `<i class="way ${way(a, b)}" style="left:${(x + X) / 2}%;top:${(y + Y) / 2}%;rotate:${Math.round(Math.atan2((Y - y) * bh, (X - x) * bw) * 180 / Math.PI)}deg"></i>`; }).join('')
       + M.links.filter(([a, b]) => flow(a, b)).map(([a, b]) => `<span class="rw" style="--x:${AT[a][0]}%;--y:${AT[a][1]}%;--X:${AT[b][0]}%;--Y:${AT[b][1]}%"></span>`).join('')
-      + M.stops.map(s => { const st = stateOf(s), [x, y] = AT[s.id], ln = line(s, innerWidth <= 640), h = hit(s.id); return `<button type="button" class="stn s-${st}${h ? ' hit' : ''}" data-stop="${esc(s.id)}" style="left:${x}%;top:${y}%"><span class="pic" style="background-image:url(img/top/${esc(s.pic)}.webp?v=3)"></span><span class="nm">${esc(s.name)}${say(s) ? '' : `<em>${W[st]}</em>`}</span>${ln || h ? `<span class="ln">${h ? `<b>영향 받음</b>${ln ? ', ' : ''}` : ''}${esc(ln)}</span>` : ''}</button>`; }).join('')
+      + M.stops.map(s => { const st = stateOf(s), [x, y] = AT[s.id], ln = line(s, innerWidth <= 640), h = hit(s.id); return `<button type="button" class="stn s-${st}${h ? ' hit' : ''}" data-stop="${esc(s.id)}" style="left:${x}%;top:${y}%"><span class="pic" style="background-image:url(img/top/${esc(s.pic)}.webp?v=3)"></span><span class="nm">${esc(s.name)}${say(s) ? '' : `<em>${part(s) ? '일부 ' : ''}${W[st]}</em>`}</span>${ln || h ? `<span class="ln">${h ? `<b>영향 받음</b>${ln ? ', ' : ''}` : ''}${esc(ln)}</span>` : ''}</button>`; }).join('')
       + `<p class="wkey" data-textfit="off" aria-label="길의 뜻">${Object.keys(KEY).filter(k => has.includes(k)).map(k => `<span><i class="${k}"></i>${KEY[k]}</span>`).join('')}</p>`;
     const dead = !M.live || (!window.WR_FIXED && Date.now() - Date.parse(M.built) > 90 * 6e4);   // 자료가 한 시간 반 넘게 안 오면 브라우저가 스스로 멈춤을 알린다
     $('#stale').className = dead ? 'dead' : ''; $('#stale').innerHTML = `${dead ? '<b>노선도 갱신이 멈췄습니다</b>' : ''}${M.map_last ? (dead ? `아래는 ${when(M.map_last)} 상태입니다` : `${when(M.map_last)} 갱신`) : ''}`;
