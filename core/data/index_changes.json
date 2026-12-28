@@ -1,8 +1,22 @@
 {
  "v": 1,
- "made": "2026-12-28T13:24+09:00",
+ "made": "2026-12-28T21:40+09:00",
  "_설명": "지수 편입·편출·정기 변경 발표(최근 4일) — core/data/index_watch.py(서버 index-watch). 브리프는 그 판 기준 36시간 안 발표를 핫이슈에 반드시 싣는다(RUN-front 맨 위 상자·checks.py index_check). tickers는 (Nasdaq: X)·(NYSE: X) 꼴만.",
  "items": [
+  {
+   "id": "ix:da10a29cc908",
+   "index": "S&P 500",
+   "indexes": [
+    "S&P 500"
+   ],
+   "tier": "major",
+   "kind": "편입",
+   "title": "S&P 500 Value index adds free cash flow and forward earnings to its criteria",
+   "link": "https://news.google.com/rss/articles/CBMipAFBVV95cUxPUkk1aTZyTjh2VE0tQmMyUjlERC1QV2RsbGRFdENKQlJvaTBzbjVxUUdYd2F0MUpJZGhaY293SDR2TjY4aEF3bmZQZWd0UUxtN3FQcFBCd1JPTlMtX194ZENyNnhBckxiU2dkdV9lb3ZsVXItNE5ObGU1dDRkRE5od253WXdoSTdJeVZQUXd2Rk0xQ281VDNKaHJWbVBveWx1WGN4Tw?oc=5",
+   "src": "PrimeXBT",
+   "pub": "2026-12-28T19:02+09:00",
+   "tickers": []
+  },
   {
    "id": "ix:aca23acad27c",
    "index": "S&P 500",
@@ -96,6 +110,22 @@
    "pub_seen": "2026-12-26T06:04+09:00"
   },
   {
+   "id": "ix:f99b750df550",
+   "index": "Nasdaq-100",
+   "indexes": [
+    "Nasdaq-100"
+   ],
+   "tier": "major",
+   "kind": "편입",
+   "title": "Anthropic Tops $2 Trillion as Nasdaq-100 Inclusion Turns Passive Funds Into AI Shareholders",
+   "link": "https://news.google.com/rss/articles/CBMidkFVX3lxTE84Q0llYXNEelhvaEZCNkREZGhRbWljTWVXVzRHdkNJV1FGTGdRdmVESDg3QzFqNGdfUFFwUGZZcEVmckpGU1lyeW1JZUFRamJpd0Zhd01VWnpicnpVSUpaa2ZsT0F5RWlEWEdNS1ZlQVc5NnBEY2c?oc=5",
+   "src": "BigGo Finance",
+   "pub": "2026-12-17T00:02+09:00",
+   "tickers": [],
+   "rerun_of": "ix:bd940cb3824a",
+   "pub_seen": "2026-12-25T10:25+09:00"
+  },
+  {
    "id": "ix:5f055492b56b",
    "index": "Nasdaq-100",
    "indexes": [
@@ -110,20 +140,6 @@
    "tickers": [],
    "rerun_of": "ix:bd940cb3824a",
    "pub_seen": "2026-12-25T00:29+09:00"
-  },
-  {
-   "id": "ix:782f28155086",
-   "index": "Russell",
-   "indexes": [
-    "Russell"
-   ],
-   "tier": "minor",
-   "kind": "편입",
-   "title": "WHY Does HIVE Digital's Russell 2000 Inclusion Matter for Investors in TSX:HIVE?",
-   "link": "https://news.google.com/rss/articles/CBMisgFBVV95cUxQam41OU5DZ05WTWllRGdmd0pHVDloZWdPTXBFMFBUdkVwUzJVY3p0XzJuSTNXZ0t5d3Fkb2JIUFhhSkNMVGRGN2plT2V3aGl1THA4MG13SXdBXzNEVlE3dU0ySVBYTzdNbkU0VlJJSzJQVlI2N05uRl9PSGpLaU81MGNKRFJNTGtlWW5BVWtTaFlfckc3NnRvZ3JaczVRVG5KRnVLeHotemo2SFd6blJHTFl3?oc=5",
-   "src": "kalkine.ca",
-   "pub": "2026-12-24T17:09+09:00",
-   "tickers": []
   }
  ],
  "seen": [
@@ -1277,12 +1293,20 @@
     "when"
    ],
    "pub": "2026-12-23T19:48+09:00"
+  },
+  {
+   "id": "ix:da10a29cc908",
+   "index": "S&P 500",
+   "sig": [
+    "value"
+   ],
+   "pub": "2026-12-28T19:02+09:00"
   }
  ],
  "status": {
-  "at": "2026-12-28T13:24+09:00",
+  "at": "2026-12-28T21:40+09:00",
   "ok": true,
-  "raw": 215,
+  "raw": 207,
   "calls": {
    "google": 11,
    "PR Newswire": 1,
@@ -1290,16 +1314,16 @@
   },
   "src": {
    "gn:\"set to join S&P 500\"": 3,
-   "gn:\"S&P 500\" index changes": 31,
-   "gn:\"join the S&P 500\"": 9,
-   "gn:\"Nasdaq-100\" annual reconstitution": 8,
-   "gn:\"added to the Nasdaq-100\"": 14,
-   "gn:\"join the Nasdaq-100\"": 9,
+   "gn:\"S&P 500\" index changes": 32,
+   "gn:\"join the S&P 500\"": 7,
+   "gn:\"Nasdaq-100\" annual reconstitution": 7,
+   "gn:\"added to the Nasdaq-100\"": 12,
+   "gn:\"join the Nasdaq-100\"": 10,
    "gn:\"Dow Jones Industrial Average\" change join replace": 0,
    "gn:Russell reconstitution": 10,
-   "gn:\"S&P MidCap 400\" \"S&P SmallCap 600\" join": 7,
+   "gn:\"S&P MidCap 400\" \"S&P SmallCap 600\" join": 8,
    "gn:\"S&P Dow Jones Indices\" site:prnewswire.com": 0,
-   "gn:Nasdaq-100 site:globenewswire.com": 84,
+   "gn:Nasdaq-100 site:globenewswire.com": 78,
    "PR Newswire": 20,
    "GlobeNewswire": 20
   }
