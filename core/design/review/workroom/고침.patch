@@ -1,0 +1,89 @@
+--- a/workroom/wr.js
++++ b/workroom/wr.js
+@@ -897,8 +897,8 @@
+   }
+ }
+ function renderCards() {
+-  $('#colL').innerHTML = ORDER_L.map(card).join('');
+-  fitCards();
++  { const all = REAL(), P = (data?.projects || []).flatMap(p => p.steps.map(x => ({ ...x, pj: p.name })));
++    $('#colL').innerHTML = WRMe.html({ data, all, stuck: blockRows(all, P), av, NM, nmOf, esc, dur, answered: ANSWERED }); WRMe.fit(); }
+   // 12/19 석스님 20:47 "방에 들어가면 방 불이 켜지고.. 거실엔 은은한 조명.. 밤에만.. 낮에는 빛이 들어오니까" — 전등은 lampTick이 실제 선 자리로(일몰~일출, 빈 방 0·재실 55%, 거실 18%·45%)
+   for (const r of ROOMS) { const n = inRoom(r.id).length; r.tl.querySelector('em').textContent = n ? n + '명' : ''; r.el.classList.toggle('hot', tab !== 'all' && inRoom(r.id).some(c => !dimmed(c))); r.el.classList.toggle('dimr', tab !== 'all' && !r.el.classList.contains('hot')); r.el.classList.toggle('alarm', inRoom(r.id).some(c => waitLv(c.st) === 3)); }
+   renderSide();
+@@ -923,7 +923,7 @@
+     const hid = bandHidden(), show = rows.filter(r => !hid[bandKey(r)]);
+     el.classList.toggle('ok', !show.length);
+     el.innerHTML = !show.length ? (rows.length || hid.ok ? '' : '<span class="bdot"></span><b>막힌 것 없음</b>') : show.slice(0, 3).map(r => `<div class="brow${r.me ? ' me' : ''}" data-k="${esc(bandKey(r))}" title="누르면 닫힘"><span class="bdot"></span><b>${esc(r.name)}</b><em>${esc(r.why)}</em><span class="btask">${esc(r.task)}${r.note ? ' · ' + esc(r.note) : ''}</span><time>${esc(ago(r.t))}</time><span class="bx" aria-hidden="true">✕</span></div>`).join('') + (show.length > 3 ? `<div class="bmore" data-k="*">외 ${show.length - 3}건 · 모두 닫기</div>` : '');
+-    el.hidden = !el.innerHTML;
++    el.hidden = true;   // 막힌 것은 왼쪽 석스님 자리에 한 번만
+     el.dataset.keys = show.map(bandKey).join('\n');
+   }
+   return rows;
+@@ -973,11 +973,11 @@
+   const meBox = `<div class="kme${ME.length ? ' on' : ''}"><h4>${ME.length ? `석스님 손 필요 <span>${ME.length}</span>` : '석스님 손 필요한 일 없음'}</h4>${ME.slice(0, 3).map(c => `<p>${av(c.m)}<b>${esc(nmOf(c))}</b> ${esc(c.st.waiting_on || c.st.task || '')}<s>${dur(c.st.since || c.st.last)}</s></p>`).join('')}</div>`;
+   const slim = !K[0].length && !K[1].length;   // GPT: 접수·배정이 0이면 접어서 자리를 비움
+   $('#kan').className = 'kan' + (slim ? ' slim' : '');
+-  $('#kan').innerHTML = meBox + (slim ? '<div class="kslim">접수 0 · 배정 0 — 새로 들어온 일 없음</div>' : kc(0) + kc(1)) + kc(2) + kc(3);
++  $('#kan').innerHTML = (slim ? '<div class="kslim">접수 0 · 배정 0 — 새로 들어온 일 없음</div>' : kc(0) + kc(1)) + kc(2) + kc(3);
+   const mbx = $('#mbox'); if (mbx) { mbx.hidden = !ME.length; mbx.querySelector('b').textContent = ME.length || ''; }
+   // 12/20 지시 흐름(flow.js) — 자료가 있으면 '진행·끝' 두 칸 자리를 지시 → 실행 → 결과 판으로
+   const fw = window.WRFlow && !demo ? WRFlow.side({ data, av, NM, esc, chars }) : '';
+-  if (fw) { $('#kan').className = 'kan hasflow' + (slim ? ' slim' : ''); $('#kan').innerHTML = meBox + (slim ? '' : kc(0) + kc(1)) + fw; }
++  if (fw) { $('#kan').className = 'kan hasflow' + (slim ? ' slim' : ''); $('#kan').innerHTML = (slim ? '' : kc(0) + kc(1)) + fw; }
+   fitKan(); if (fw) WRFlow.fit();
+   const ev = mergedEvents().slice(0, 30), off = all.filter(c => (c.st.state || 'off') === 'off');
+   $('#tcnt').innerHTML = `${ev.length}줄${off.length ? ` · <a href="#" id="offl">연결 전 ${off.length}명</a>` : ''}`;
+@@ -997,9 +997,10 @@
+ for (const col of ['#colL']) {
+   const e = $(col);
+   e.addEventListener('click', ev => {
+-    const rc = ev.target.closest('.rc'); if (rc && rc.dataset.room) openMon(rc.dataset.room);
++    const k = ev.target.closest('[data-ask]'); if (k) { const a = (data?.asks || []).find(x => x.id === k.dataset.ask); if (a) openAsk(a); return; }
++    const rc = ev.target.closest('[data-who]'), c = rc && chars[rc.dataset.who]; if (c && c.room) openMon(c.room, c.m.id);
+   });
+-  e.addEventListener('mouseover', ev => { const rc = ev.target.closest('.rc'); ROOMS.forEach(r => r.el.classList.toggle('hov', rc?.dataset.room === r.id)); });
++  e.addEventListener('mouseover', ev => { const rc = ev.target.closest('[data-who]'), rm = rc && chars[rc.dataset.who]?.room; ROOMS.forEach(r => r.el.classList.toggle('hov', rm === r.id)); });
+   e.addEventListener('mouseleave', () => ROOMS.forEach(r => r.el.classList.remove('hov')));
+ }
+ 
+@@ -1517,7 +1518,7 @@
+   for (const id in chars) { const c = chars[id]; if (c.path.length) mv = true; try { tickChar(c, dt); } catch (e) { wrErr(e, id); } if (c.dying && c.el.hidden) { doorClear(c); c.el.remove(); delete chars[id]; } }
+   paperTick(dt);   // 12/20: 사람이 움직인 다음에 종이를 옮김 — 뛰는 친구 손에서 종이가 한 박자 뒤처지던 것
+   cardT += dt; tagT += dt;
+-  if (tagT > .3) { tagT = 0; untangleTags(); }
++  if (tagT > .3) { tagT = 0; untangleTags(); WRMe.lines(map, chars, data); }
+   if ((moving && !mv) || cardT > 20) { cardT = 0; renderCards(); if (monRoom) renderMon(); }
+   moving = mv;
+   requestAnimationFrame(loop);
+--- a/workroom/index.html
++++ b/workroom/index.html
+@@ -14,6 +14,7 @@
+ <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+ <link rel="stylesheet" href="wr.css?v=75">
+ <link rel="stylesheet" href="flow.css?v=5">
++<link rel="stylesheet" href="me.css?v=1">
+ </head>
+ <body>
+ <!-- 잠금: 실적 레이더·자산관리사와 같은 비밀번호, 기기마다 1년 기억(서버 쿠키 Path=/api) -->
+@@ -42,7 +43,7 @@
+   </header>
+ 
+   <main class="main">
+-    <section id="colL" class="col" aria-label="방별 현재 상황"></section>
++    <section id="colL" class="col" aria-label="석스님 자리"></section>
+     <section id="mapbox" class="mapbox" aria-label="작업실 전체 지도">
+       <div id="map" class="map"></div>
+       <div id="blockband" class="blockband ok" role="status" aria-live="polite"></div>
+@@ -124,9 +125,10 @@
+ <script src="house1/light.js?v=1" defer></script>
+ <script src="house1/house.js?v=6" defer></script>
+ <script src="goals.js?v=4" defer></script>
++<script src="me.js?v=1" defer></script>
+ <script src="flow.js?v=6" defer></script>
+ <script src="wr.js?v=107" defer></script>
+ <!-- 글자 맞춤(양쪽 정렬 + 줄마다 글자 사이 고르게) — 공용 core/ui/textfit.js, 지우지 마세요 -->
+-<script src="/core/ui/textfit.js?v=4" data-all data-skip=".map,.orbit,.scene,.blockband,.tabs,.top,.rc,.cmd,.mcard label,.toast,.mhead,.mstage,.mrow,.mlog,.side" defer></script>
++<script src="/core/ui/textfit.js?v=4" data-all data-skip=".mc,.map,.orbit,.scene,.blockband,.tabs,.top,.rc,.cmd,.mcard label,.toast,.mhead,.mstage,.mrow,.mlog,.side" defer></script>
+ </body>
+ </html>

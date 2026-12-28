@@ -1,0 +1,39 @@
+/* 왼쪽 「석스님 자리」: 빈 방 목록 대신 하실 일, 막힌 것, 하는 중, 다음 일정. wr.js renderCards가 부른다. 방은 지도에서 누른다. */
+window.WRMe = (() => {
+  const when = iso => { const d = new Date(iso), f = o => new Intl.DateTimeFormat('ko-KR', { timeZone: 'Asia/Seoul', ...o }).format(d), k = x => new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Seoul' }).format(x);
+    const n = Math.round((Date.parse(k(d)) - Date.parse(k(Date.now()))) / 864e5), h = +new Intl.DateTimeFormat('en-GB', { timeZone: 'Asia/Seoul', hour: '2-digit', hour12: false }).format(d), m = f({ minute: 'numeric' }).replace(/\D/g, '');
+    return [n === 0 ? '오늘' : n === -1 ? '어제' : n === 1 ? '내일' : n === 2 ? '모레' : f({ month: 'numeric', day: 'numeric' }), `${h < 12 ? '오전' : '오후'} ${h % 12 || 12}시${+m ? ` ${+m}분` : ''}`]; };
+  function html({ data, all, stuck, av, NM, nmOf, esc, dur, answered }) {
+    const A = (data?.asks || []).filter(a => a.state === 'open' && !answered.has(a.id));
+    const hand = stuck.filter(r => r.me && !A.some(a => String(r.task).includes(a.q))), bad = stuck.filter(r => !r.me);
+    const go = all.filter(c => c.st.state === 'work' || c.st.state === 'meet'), idle = all.filter(c => ['rest', 'sleep'].includes(c.st.state)), n = A.length + hand.length;
+    const nx = (data?.next || []).filter(x => Date.parse(x.at) > Date.now()).slice(0, 3);
+    const R = (data?.relay || []).filter(x => x.steps?.length > 1), open = R.filter(x => x.steps.some(s => !s.to)), fin = R.filter(x => x.steps.every(s => s.to)).slice(0, 3);
+    const inR = new Set(open.flatMap(x => x.steps.filter(s => s.from && !s.to).map(s => s.who))), solo = go.filter(c => !inR.has(c.m.id));
+    const face = (id, k = '') => { const c = all.find(c => c.m.id === id); return c ? av(c.m, 'mav ' + k) : ''; };
+    const relay = (x, end) => { const at = x.steps.findIndex(s => s.from && !s.to), w = x.steps[at];
+      return `<div class="mr${end ? ' end' : ''}" data-who="${esc(end ? '' : w?.who || '')}" role="button" tabindex="0"><p class="mt">${esc(x.title)}</p><ol>${x.steps.map((s, i) => `<li class="${s.to ? 'ok' : i === at ? 'now' : 'yet'}">${face(s.who)}<b>${esc(NM(s.who))}</b><i>${esc(s.do)}${i === at ? ' ' + esc(dur(s.from).replace('째', '')) : ''}</i></li>`).join('')}</ol></div>`; };
+    const q = A.map((a, i) => i ? `<button type="button" class="mq2" data-ask="${esc(a.id)}">${face(a.who, 's')}<b>${esc(a.q)}</b></button>`
+      : `<div class="mq"><p>${esc(a.q)}</p>${face(a.who, 'l')}</div><button type="button" class="mgo" data-ask="${esc(a.id)}">고르기</button>`).slice(0, 3).join('')
+      + hand.slice(0, 2).map(r => `<div class="mq2">${face(r.who, 's')}<b>${esc(r.note || r.task)}</b></div>`).join('');
+    return `<section class="mc mdo${n ? ' on' : ''}"><h3>석스님이 하실 일${n ? `<em>${n}</em>` : ''}</h3>${n ? q : `<div class="mq"><p>지금은 없습니다</p>${face((idle[0] || go[0])?.m.id, 'l hi')}</div>`}</section>`
+      + (bad.length ? `<section class="mc mbad"><h3>막힌 것<em>${bad.length}</em></h3>${bad.slice(0, 2).map(r => `<div class="ml" data-who="${esc(r.who || '')}">${face(r.who)}<p><b>${esc(r.task)}</b><small>${esc([r.note || r.why, r.t ? dur(r.t) : ''].filter(Boolean).join(', '))}</small></p></div>`).join('')}</section>` : '')
+      + `<section class="mc mgoing"><h3>함께 하는 일<em>${open.length}</em></h3><div class="mls">${open.map(x => relay(x)).join('')}${solo.map(c => `<div class="ml" data-who="${esc(c.m.id)}" role="button" tabindex="0">${av(c.m, 'mav')}<p><b>${esc(c.st.task)}</b><small>${esc(nmOf(c))} 혼자, ${esc(dur(c.st.since))}</small></p></div>`).join('')}${open.length + solo.length ? '' : '<p class="mno">지금 도는 일이 없습니다</p>'}</div>${fin.length && open.length < 3 ? `<div class="mfin"><h3>함께 끝낸 일</h3>${fin.map(x => relay(x, 1)).join('')}</div>` : ''}${idle.length ? `<div class="mrest"><span>${idle.slice(0, 6).map(c => av(c.m, 'mav')).join('')}</span><small>쉬는 동료 ${idle.length}명</small></div>` : ''}</section>`
+      + (nx.length ? `<section class="mc mnext"><h3>다음 일정</h3>${nx.map(x => { const [d, h] = when(x.at); return `<div class="mn"><time><b>${d}</b>${h}</time><p>${esc(x.t)}</p></div>`; }).join('')}</section>` : '');
+  }
+  function fit() { const L = document.querySelector('.mls'); if (!L) return; let n = 0, m; const s = L.closest('.mc'), D = s.querySelector('.mfin'), Z = s.querySelector('.mrest');
+    if (Z && s.scrollHeight > s.clientHeight + 1) Z.remove();
+    while (D && s.scrollHeight > s.clientHeight + 1 && D.querySelector('.ml,.mr')) { [...D.querySelectorAll('.ml,.mr')].pop().remove(); if (!D.querySelector('.ml,.mr')) D.remove(); }
+   
+    while (s.scrollHeight > s.clientHeight + 1 && L.querySelectorAll('.ml,.mr').length > 1) { [...L.querySelectorAll('.ml,.mr')].pop().remove(); n++; if (!m) { m = document.createElement('small'); m.className = 'mmore'; L.append(m); } m.textContent = `그 밖에 ${n}가지`; } }
+  /* 지도: 일을 넘긴 동료에게서 받은 동료에게로 점선을 잇고 종이 한 장이 그 길을 간다 */
+  let svg, key = '';
+  function lines(map, chars, data) {
+    const L = (data?.relay || []).map(x => { const i = x.steps.findIndex(s => s.from && !s.to); return i > 0 ? [x.steps[i - 1].who, x.steps[i].who] : 0; }).filter(Boolean).slice(0, 3);
+    if (!svg) { svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg'); svg.setAttribute('class', 'mpass'); map.append(svg); }
+    const D = L.map(([a, b]) => { const A = chars[a], B = chars[b]; if (!A || !B || A.el.hidden || B.el.hidden) return ''; const x = A.x, y = A.y - 40, X = B.x, Y = B.y - 62, h = Math.min(120, 30 + Math.hypot(X - x, Y - y) * .22); return Math.hypot(X - x, Y - y) < 40 ? '' : `M${x | 0} ${y | 0}Q${(x + X) / 2 | 0} ${Math.min(y, Y) - h | 0} ${X | 0} ${Y | 0}`; }).filter(Boolean);
+    if (D.join() === key) return; key = D.join();
+    svg.innerHTML = D.map((d, i) => `<path class="u" d="${d}"/><path class="d" d="${d}"/><g><rect x="-10" y="-13" width="20" height="26" rx="3"/><path d="M-5-6H5M-5 0H5M-5 6H1"/><animateMotion begin="${i * -1.6}s" dur="3.6s" repeatCount="indefinite" path="${d}" calcMode="spline" keyTimes="0;.8;1" keyPoints="0;1;1" keySplines=".4 0 .3 1;0 0 1 1"/></g>`).join('');
+  }
+  return { html, fit, lines };
+})();
