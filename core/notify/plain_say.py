@@ -264,7 +264,7 @@ def fallback(it):
 
 
 APPS = {'brief': '석스 브리프', 'digest': '석스 브리프', 'chart': '차트', 'stock': '전략 실험실·노후 설계', 'radar': '실적 레이더', 'regime': '시장 국면', 'ta': '타점', 'fund': '펀더멘털 저울',
-        'pb': '석스 콜', 'seokonomy': '석코노미', 'guru13f': '구루들의 생각', 'wealth': '자산관리사', 'workroom': '상황실', 'dangol': '단골집', 'etf': '액티브 ETF',
+        'pb': '석스 콜', 'seokonomy': '석코노미', 'guru13f': '구루들의 생각', 'wealth': '자산관리사', 'workroom': 'AI 작업실', 'dangol': '단골집', 'etf': '액티브 ETF',
         'ai-guide': 'AI 안내', 'news': '석스 브리프', 'top100': '기업 TOP100', 'nova': 'Nova', 'bioinfo-manual': '바이오인포 매뉴얼', 'ai-manual': 'AI 사용설명서', 'gyeol': '결',
         'omok': '오목', 'stock-kr': '국내 주식 자료', 'index.html': '홈페이지 첫 화면', 'home.js': '홈페이지 첫 화면', 'projects.json': '홈페이지 첫 화면'}
 
