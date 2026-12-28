@@ -359,7 +359,7 @@
       "id": "map",
       "name": "금융 앱 노선도",
       "kind": "비공개 · 전체 구조",
-      "desc": "자료가 어느 앱을 거쳐 추천에 닿는지, 어디서 끊기는지",
+      "desc": "금융 앱이 어떤 자료를 주고받는지, 어디서 끊기는지",
       "group": "always",
       "tab": "market",
       "shelf": "tool",
@@ -384,7 +384,7 @@
         "lock": true,
         "find": "구조도 연결 로직",
         "face": "black",
-        "about": "자료에서 추천까지\n이어진 길"
+        "about": "금융 앱끼리\n주고받는 자료"
       }
     },
     {
@@ -638,6 +638,7 @@
         "line": "주간 과학 잡지",
         "img": "/icons/tile/nova.webp",
         "liveImg": "/nova/assets/img/{d.cover.img}.jpg",
+        "side": true,
         "bg": "#14253d",
         "tone": "light",
         "pos": "50% 82%",
@@ -856,6 +857,7 @@
       "tile": {
         "line": "사진과 기록",
         "img": "/icons/tile/album.webp",
+        "top": "50% 64%",
         "bg": "#ecd0ae",
         "tone": "dark",
         "lock": true,
@@ -892,6 +894,7 @@
       "tile": {
         "line": "코스 짜기",
         "img": "/icons/tile/travel.webp",
+        "top": "50% 30%",
         "bg": "#1d3529",
         "tone": "light",
         "find": "지도 숙소",

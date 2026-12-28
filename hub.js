@@ -304,9 +304,9 @@
       return s + (tight ? flag(mi, true) + flag(ma, false) : tag(mi, true) + tag(ma, false));
     },
     map(w, h, t) { // 여러 갈래가 한 길로 모인다. 한 갈래는 끊겨 있다
-      const H = h - t, n = 6, th = Math.max(3, Math.min(11, H / 26)), R = Math.max(5, Math.min(15, H / 15)), gap = (H - R * 2.6) / (n - 1), xj = w * 0.7, bw = Math.min(H * 0.5, w * 0.24), ym = t + H / 2; let s = '';
+      const H = h - t, n = 6, th = Math.max(3, Math.min(11, H / 26)), R = Math.max(4, Math.min(15, H / 16)), pad = R * 1.9, gap = (H - pad * 2) / (n - 1), xj = w * 0.7, bw = Math.min(H * 0.5, w * 0.24), ym = t + H / 2; let s = '';
       for (let i = 0; i < n; i++) {
-        const y = t + R * 1.3 + gap * i, ye = ym + (i - (n - 1) / 2) * bw / n, cut = i === n - 1;
+        const y = t + pad + gap * i, ye = ym + (i - (n - 1) / 2) * bw / n, cut = i === n - 1;
         s += cut ? `<path d="M0 ${R1(y)}H${R1(w * 0.36)}" stroke="#17181c" stroke-width="${R1(th)}"/><rect class="pop" style="--i:10" x="${R1(w * 0.36)}" y="${R1(y - R)}" width="${R1(R)}" height="${R1(R * 2)}" fill="#ffc800" stroke="#17181c" stroke-width="2"/>`
           : `<path d="M0 ${R1(y)}H${R1(w * 0.42)}C${R1(w * 0.58)} ${R1(y)} ${R1(w * 0.54)} ${R1(ye)} ${R1(xj)} ${R1(ye)}" fill="none" stroke="#17181c" stroke-width="${R1(th)}"/>`;
         [0.13, 0.27, 0.4].forEach((k, q) => { if ((i + q) % 2 || (cut && q === 2)) return; s += `<circle class="pop" style="--i:${i + q * 3}" cx="${R1(w * k)}" cy="${R1(y)}" r="${R1(R)}" fill="${(i + q) % 4 ? '#fff' : '#17181c'}" stroke="${(i + q) % 4 ? '#17181c' : '#fff'}" stroke-width="${R1(Math.max(2, R * 0.28))}"/>`; });
@@ -498,6 +498,7 @@
     if (tileOf(p).draw || tileOf(p).paper) { const top = small ? 0 : fs * 1.9, left = small ? (tileOf(p).paper ? w * 0.4 : 0) : 26; return `<div class="ar" style="top:${px(top)};left:${px(left)};right:14%">${art(p, w * 0.86 - (small ? left : 26), h - top)}</div>${nameTag(p)}`; }
     const it = itemOf(p), say = tileOf(p).lock || !p.schedule ? aboutOf(p).replace(/\n/g, ' ') : it.summary || it.title || lineOfApp(p);
     if (tileOf(p).hush) return `<div class="ar">${art(p, w, h)}</div>${nameTag(p)}${aboutTag(p)}`; // 위가 빈 그림은 가리지 않고 이름 아래에 설명만
+    if (small && tileOf(p).side && w / h > 1.5) return `<div class="ar" style="left:50%">${art(p, w * 0.5, h)}</div>${nameTag(p)}<p class="say" style="font-size:15px;right:53%;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden">${esc(it.title || lineOfApp(p))}</p>`; // 세로로 긴 표지는 낮은 칸에서 오른쪽 절반에 두어 얼굴이 잘리지 않게
     return `<div class="ar full">${art(p, w, h, fs * 1.4)}</div>${nameTag(p)}<p class="say" style="font-size:${px(small ? 15 : Math.min(25, w * 0.066))}">${esc(sentences(say, 1))}</p>`;
   }
   // 도구: 책장 칸마다 제 그래프를 켜 둔다
