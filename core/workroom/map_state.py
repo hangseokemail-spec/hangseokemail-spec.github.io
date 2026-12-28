@@ -4,7 +4,7 @@
 python3 map_state.py fresh_map.json [now 폴더] [--at 기준시각] > map.json
 상태: run 도는 중, rest 켜져 있고 다음 시각을 기다림, late 늦음, bad 고장, off 일부러 쉼
 늦음과 고장은 여기서 따로 계산하지 않고 fresh_map의 판정을 그대로 쓴다. 종목, 비중, 금액은 읽지도 쓰지도 않는다.
-정거장 이름과 묶음을 바꿀 때는 STOPS와 LINKS만 고친다.
+정거장 이름과 묶음을 바꿀 때는 STOPS, USES, NEXT만 고친다.
 """
 import argparse, datetime as D, glob, json, os, re
 
@@ -21,9 +21,20 @@ STOPS = [
     ('top100', '기업 TOP100', 'desk', '계산 중', [('기업 TOP100', 'top100', 'top100-')]),
     ('wealth', '자산관리', 'broadcast', '계산 중', [('자산관리', None, None)]),   # 아직 만들지 않은 앱은 번호가 없다. 만들면 fresh_map의 id를 적는다
 ]
-# 앱끼리 잇는 길은 실제로 자료를 넘길 때만 더한다(예: ('radar', 'brief')). 대각선 모서리끼리는 가운데와 겹치니 잇지 않는다
-# 자산관리는 재료를 바로 받지 않고 기업의 기록과 판단을 거친다(목표 한 장의 네 단계). 이름은 /map/의 칸과 같게 쓴다
-LINKS = [('data', 'brief'), ('data', 'radar'), ('data', 'top100'), ('radar', 'wealth'), ('top100', 'wealth')]
+# 앱마다 받는 재료. 노선도 앱(/map/)의 길과 같아야 하고, 어긋나면 core/map/build.py가 고칠 일로 남긴다
+USES = {'brief': ('s_text', 's_rep', 's_px', 's_mac'), 'radar': ('s_earn',), 'top100': ('s_rep', 's_earn', 's_px')}
+# 정했지만 아직 코드로 잇지 않은 앱 사이의 길. 늘 끊긴 길로 보낸다. 자산관리는 재료를 바로 받지 않고 기업의 기록과 판단을 거친다
+NEXT = [('brief', 'radar'), ('brief', 'top100'), ('radar', 'wealth'), ('top100', 'wealth')]
+
+
+def links(state):
+    """길마다의 상태 [보내는 곳, 받는 곳, on|late|bad|no]. 재료는 그 앱이 실제로 받는 것만 본다. 상관없는 재료의 고장은 그 앱의 길을 물들이지 않는다"""
+    out = []
+    for app, uses in USES.items():
+        v = [state.get(i, 'late') for i in uses]
+        v = [x for x in v if x != 'off']   # 쉬는 재료는 막힌 것이 아니다
+        out.append(['data', app, 'no' if not v or state.get(app, 'off') == 'off' else 'bad' if 'bad' in v else 'late' if 'late' in v else 'on'])
+    return out + [[a, b, 'no'] for a, b in NEXT]
 
 
 def running(folder):
@@ -39,7 +50,7 @@ def running(folder):
 
 
 def build(fresh, run, now):
-    F, stops = {x['id']: x for x in fresh['items']}, []
+    F, stops, by = {x['id']: x for x in fresh['items']}, [], {}
     for sid, name, pic, ing, apps in STOPS:
         A = []
         for an, fid, pat in apps:
@@ -50,9 +61,10 @@ def build(fresh, run, now):
             if not f:
                 continue
             st = 'run' if any(re.match(f'(?:{pat})', j) for j in run) else STATE.get(f['state'], 'late')
+            by[fid] = st
             A.append({'name': an, 's': st, 'last': f.get('ran'), 'next': f.get('next') if f.get('next') and D.datetime.fromisoformat(f['next']) > now else None})
         stops.append({'id': sid, 'name': name, 'pic': pic, 'ing': ing, 'apps': A})
-    return {'built': now.isoformat(timespec='minutes'), 'live': now - D.datetime.fromisoformat(fresh['at']) < D.timedelta(minutes=90), 'map_last': fresh['at'], 'stops': stops, 'links': LINKS}
+    return {'built': now.isoformat(timespec='minutes'), 'live': now - D.datetime.fromisoformat(fresh['at']) < D.timedelta(minutes=90), 'map_last': fresh['at'], 'stops': stops, 'links': links(by)}
 
 
 if __name__ == '__main__':

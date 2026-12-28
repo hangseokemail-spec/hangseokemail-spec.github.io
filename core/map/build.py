@@ -530,6 +530,17 @@ def build(hub, ledger, repos, now=None):
     for t in F9.toolong(os.path.join(hub, 'core/map/inbox'), os.path.join(base, 'inbox')):
         todo.append(dict(id='map', why='첫 화면에 나올 한 줄이 없거나 깁니다', files=[t]))
     m['frame'], bad = framed(m)
+    if m['frame']:   # 상황실의 노선도도 같은 길을 그려야 한다
+        try:
+            sys.path.insert(0, os.path.join(hub, 'core/workroom'))
+            import map_state as W
+            apps = [x['id'] for x in m['frame']['apps']]
+            a = {(w['f'], w['t']) for w in m['frame']['ways'] if w['t'] in apps} | {tuple(x) for x in m['frame'].get('next') or []}
+            b = {(i, t) for t, v in W.USES.items() for i in v} | set(W.NEXT)
+            if a != b:
+                todo.append(dict(id='map', why='상황실 노선도의 길이 노선도 앱과 다름', files=['core/workroom/map_state.py: ' + ', '.join('%s-%s' % x for x in sorted(a ^ b))]))
+        except Exception as e:   # noqa: BLE001 — 견주지 못해도 노선도는 나간다
+            print('상황실 길을 견주지 못함: %s %s' % (type(e).__name__, e), file=sys.stderr)
     if bad:
         todo.append(dict(id='map', why=bad, files=['finance-map/map.json']))
     fold = set((m['frame'] or {}).get('fold') or [])   # 접어 둔 칸의 설명은 그 앱을 다시 켤 때 맞춘다. 버리지 않고 later에 남긴다
