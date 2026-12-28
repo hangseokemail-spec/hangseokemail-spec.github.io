@@ -37,7 +37,18 @@ function bars(rows, o = {}) {
   };
 }
 // 글이 넘치면 글자를 한 단씩 줄이고(lo까지), 그래도 넘치면 덜 급한 것(.opt)을 뒤에서부터 숨기고, 끝으로 14px까지 줄인다 — 칸 안 스크롤을 만들지 않는다
+// 줄 맞춤(evenfit)이 줄을 굳혀 둔 채 글자 크기를 바꾸면 옆이 잘린다: 풀고 → 크기를 정하고 → 다시 맞춘다.
+// 칸 전체의 글자 크기를 조금씩(2px 안) 바꿔 보고, 넘치지 않으면서 낱말 사이가 가장 덜 벌어지는 크기를 쓴다(문단마다 크기가 달라지지 않게)
 function fit(box, hi = 17, lo = 14) {
+  if (!box || !box.clientHeight) return; const TF = window.TextFit && TextFit.on && TextFit.run ? TextFit : null; if (!TF) return fit0(box, hi, lo);
+  const loosen = () => box.querySelectorAll('[data-ef]').forEach(TF.reset), over = () => box.scrollHeight > box.clientHeight + 1, worst = () => window.EvenFit && EvenFit.loose ? Math.max(0, ...[...box.querySelectorAll('p,li')].map(EvenFit.loose)) : 0;
+  loosen(); fit0(box, hi, lo); if (box.classList.contains('spill') || box.classList.contains('tight')) return TF.run(box);
+  const f0 = parseFloat(box.style.getPropertyValue('--fs')) || hi; let top = null, f = f0;
+  const go = x => { loosen(); f = x; box.style.setProperty('--fs', x + 'px'); TF.run(box); };
+  for (let x = f0; x >= Math.max(lo, f0 - 2); x -= .25) { go(x); if (over()) continue; const v = worst() * 100 + (f0 - x) * 1.2; if (!top || v < top[0]) top = [v, x]; if (v < 3) break; }
+  if (!top) { loosen(); fit0(box, Math.max(lo, f0 - 1), lo); TF.run(box); } else if (top[1] !== f) go(top[1]);
+}
+function fit0(box, hi, lo) {
   if (!box || !box.clientHeight) return; const over = () => box.scrollHeight > box.clientHeight + 1;
   box.classList.remove('spill', 'tight'); box.querySelectorAll('.opt').forEach(x => x.hidden = false);
   const size = f => box.style.setProperty('--fs', f + 'px');
@@ -266,7 +277,7 @@ async function show(el, e, o) { // o = {date, active, head, ev, ift, fby, earnN,
     return `<p class="wh">${esc(w)}${q.gone ? ', 지난 일정' : ''}</p><h2 data-textfit="off">${esc(q.what.replace(/^미국\s*/, ''))}</h2>${q.lead ? `<p class="ld${q.br.length ? ' opt' : ''}">${fillNums(q.lead, N)}</p>` : ''}
       ${q.ex ? `<dl class="ex" data-textfit="off">${q.ex.map(([a, b]) => `<div><dt>${a}</dt><dd>${fillNums(b, N)}</dd></div>`).join('')}</dl>` : ''}
       ${od ? `<div class="od" data-textfit="off">${od.rows.map(([n, p]) => `<div${p === Math.max(...od.rows.map(x => x[1])) ? ' class="t"' : ''}><span>${esc(n)}</span><i><b style="width:${(p * 100).toFixed(0)}%"></b></i><em class="num">${p > 0 && p < .01 ? '1% 미만' : Math.round(p * 100) + '%'}</em></div>`).join('')}</div><p class="ft">예측 시장(칼시, 폴리마켓)의 값${od.rows.length > 3 ? '' : ' 평균'}</p>` : ''}
-      ${q.br.length ? `<div class="br">${q.br.map(b => `<div><b>${fillNums(b.if, N)}</b><p>${fillNums(b.then, N)}</p></div>`).join('')}</div>` : ''}`; };
+      ${q.br.length ? `<div class="br">${q.br.map(b => `<div><b data-textfit="off">${fillNums(b.if, N)}</b><p>${fillNums(b.then, N)}</p></div>`).join('')}</div>` : ''}`; };
   const fill = i => { side.innerHTML = sideHtml(EV[i]); glue(side); if (typeof mvBind === 'function') mvBind(side, N, e.asof); };
   /* 한 쪽에 맞추기(12/25 석스님 "스크롤 내리지 않게 … 한페이지로 딱"): 창 크기에서 칸 높이를 먼저 정하고 글을 그 안에 앉힌다.
      글을 자르거나 숨기지 않는다. 15px보다 작아져야 들어가는 창이면 아래 셋과 일정 풀이를 한 칸에 모으고 단추로 고르게 한다(tabs).
