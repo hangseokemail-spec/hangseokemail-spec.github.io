@@ -22,7 +22,7 @@
 /* 첫 장에서 가는 줄 */
 .s3 .xd{display:flex;gap:14px;align-items:center;min-height:44px;border-top:1px solid var(--rule);font-size:16px}.s3 .xd b{color:var(--green);font-size:14px}.s3 .xd span{font-weight:700;text-align:left}.s3 .xd i{font-size:14px;color:var(--mute)}.s3 .xd u{margin-left:auto}
 @media (min-width:900px){.s3-x>.ah+.xb .xr :is(li,p){font-size:16px}.s3-x>.ah+.xb .xr ol{gap:14px}}
-@media (min-width:1280px){.s3-x .xb{flex:1}.s3 .arts:has(~.xd) .pic{height:52px;margin-top:4px}.s3 .arts:has(~.xd) a{gap:7px}.s3 .xd{min-height:38px}}
+@media (min-width:1280px){.s3-x .xb{flex:1}.s3 .arts:has(~.xd) .pic{height:60px;margin-top:2px}.s3 .arts:has(~.xd) a{gap:6px}.s3 .xd{min-height:38px}}
 @media (min-width:900px) and (max-width:1279px){.s3-x .big{font-size:16px}.s3-x .xt{column-gap:32px}.s3-x .xg.n4{grid-template-columns:1fr 1fr}.s3-x .xg.n4 li:nth-child(3){border-left:0;padding-left:0}.s3-x .xg.n4 li:nth-child(n+3){border-top:1px solid var(--rule)}.s3-x .xg.n4 li:nth-child(2){padding-right:0}}
 @media (max-width:899px){.s3-x :is(.xt,.xg,.xg.n2,.xg.n4,.xb){grid-template-columns:1fr}.s3-x .big{font-size:16px}
   .s3-x .xg li,.s3-x .xg li:first-child,.s3-x .xb>section,.s3-x .xb>section+section{border-left:0;border-top:1px solid var(--rule);padding:14px 0}.s3-x .xg li:first-child,.s3-x .xb>section:first-child{border-top:0}
