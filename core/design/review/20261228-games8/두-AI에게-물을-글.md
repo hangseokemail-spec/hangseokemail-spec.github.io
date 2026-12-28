@@ -1,8 +1,10 @@
-# 아스트라와 네온에게 물을 글, 8차 준비
+# 아스트라와 네온에게 물을 글, 8차 (그대로 붙여 한 번에 묻기)
 
-- **아직 묻지 않는다.** 헌터 필드, 명화 탐정, 비트 팡팡, 팔도유람의 고친 판과 새 그림이 온 뒤에 묻는다. 아래 표의 그림은 7차 것이라 바꿔야 한다.
-- 그때 아스트라에게는 헌터 필드를, 네온에게는 네 게임과 몽글시티를 묻는다. 오목, 칠교, 블록팡은 두 AI가 모두 통과시켰다.
-- 몽글시티의 그림은 `mongle-8.jpg`로 이미 바꾸었다. 처음 연 광장은 새로 가입해 찍었고, 들판은 네 번째 할 일에서 광장 끝의 출구를 걸어 건너온 직후에 찍었다. 네온이 통과시킬 때까지 디자인팀 확인 전으로 둔다.
+- **08:30 뒤에 묻는다. 헌터 필드의 그림 `hunter-8.jpg`는 이름표를 고친 판이 온 뒤에 넣는다.** 나머지 넷은 그림이 다 있다.
+- 본 판: 명화 탐정 a4644b51f3, 비트 팡팡 5339e5366a, 팔도유람 4f64cab205, 몽글시티 acd66fb. 헌터 필드는 새 커밋을 적는다.
+- 아스트라에게는 헌터 필드 한 줄만, 네온에게는 표의 다섯 게임을 묻는다. 오목, 칠교, 블록팡은 끝났다.
+- 고친 화면만 보인다. 앞에서 본 다른 화면은 바뀌지 않았다.
+- 몽글시티는 네온이 통과시킬 때까지 디자인팀 확인 전으로 둔다.
 - 오퍼스 의견은 답을 받을 때까지 보여 주지 않는다.
 
 ---
@@ -15,11 +17,8 @@
 
 | 게임 | 그림 |
 |---|---|
-| 헌터 필드 | https://raw.githubusercontent.com/hangseokemail-spec/hangseokemail-spec.github.io/claude/project-thread-kstf9n/core/design/review/20261228-games8/hunter-7.jpg |
-| 명화 탐정 | https://raw.githubusercontent.com/hangseokemail-spec/hangseokemail-spec.github.io/claude/project-thread-kstf9n/core/design/review/20261228-games8/art-7.jpg |
-| 오목 | https://raw.githubusercontent.com/hangseokemail-spec/hangseokemail-spec.github.io/claude/project-thread-kstf9n/core/design/review/20261228-games8/omok-4.jpg |
+| 헌터 필드 | https://raw.githubusercontent.com/hangseokemail-spec/hangseokemail-spec.github.io/claude/project-thread-kstf9n/core/design/review/20261228-games8/hunter-8.jpg |
+| 명화 탐정 | https://raw.githubusercontent.com/hangseokemail-spec/hangseokemail-spec.github.io/claude/project-thread-kstf9n/core/design/review/20261228-games8/art-8.jpg |
+| 비트 팡팡 | https://raw.githubusercontent.com/hangseokemail-spec/hangseokemail-spec.github.io/claude/project-thread-kstf9n/core/design/review/20261228-games8/beat-8.jpg |
+| 팔도유람 | https://raw.githubusercontent.com/hangseokemail-spec/hangseokemail-spec.github.io/claude/project-thread-kstf9n/core/design/review/20261228-games8/paldo-8.jpg |
 | 몽글시티 | https://raw.githubusercontent.com/hangseokemail-spec/hangseokemail-spec.github.io/claude/project-thread-kstf9n/core/design/review/20261228-games8/mongle-8.jpg |
-| 비트 팡팡 | https://raw.githubusercontent.com/hangseokemail-spec/hangseokemail-spec.github.io/claude/project-thread-kstf9n/core/design/review/20261228-games8/beat-3.jpg |
-| 칠교 | https://raw.githubusercontent.com/hangseokemail-spec/hangseokemail-spec.github.io/claude/project-thread-6nn1bd/core/signal/game/files/upgrade-1228/chilgyo.jpg , https://raw.githubusercontent.com/hangseokemail-spec/hangseokemail-spec.github.io/claude/project-thread-kstf9n/core/design/review/20261228-games8/chilgyo-more.jpg |
-| 팔도유람 | https://raw.githubusercontent.com/hangseokemail-spec/hangseokemail-spec.github.io/claude/project-thread-6nn1bd/core/signal/game/files/upgrade-1228/paldo.jpg |
-| 블록팡 | https://raw.githubusercontent.com/hangseokemail-spec/hangseokemail-spec.github.io/claude/project-thread-6nn1bd/core/signal/game/files/upgrade-1228/blockpang.jpg |
