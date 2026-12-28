@@ -32,9 +32,11 @@ window.WRMe = (() => {
       + (nx.length ? `<section class="mc mnext"><h3>다음 일정${nx.length > 2 ? `<span class="n2">그 밖에 ${nx.length - 2}건</span>` : ''}${nx.length > 1 ? `<span class="n1">그 밖에 ${nx.length - 1}건</span>` : ''}</h3>${nx.map(x => { const [d, h] = when(x.at); return `<div class="mn"><time><b>${d}</b>${h}</time><p>${esc(x.t)}</p></div>`; }).join('')}</section>` : '');
   }
   function fit() { const L = document.querySelector('.mls'); if (!L) return; let n = 0, m; const s = L.closest('.mc'), D = s.querySelector('.mfin'), Z = s.querySelector('.mrest');
+    const names = () => L.querySelectorAll('.mr:not(.end)').forEach(r => { const o = r.querySelector('ol'); r.classList.remove('nonext'); if (getComputedStyle(o).display === 'flex' && o.scrollWidth > o.clientWidth + 1) r.classList.add('nonext'); });   // 한 줄로 줄었을 때 자리가 모자란 줄만 다음 차례의 이름을 뺀다
+    names();
     if (Z && s.scrollHeight > s.clientHeight + 1) Z.remove();
     if (s.scrollHeight > s.clientHeight + 1) s.classList.add('snug');   // 조금 넘치면 사이부터 좁힌다
-    if (s.scrollHeight > s.clientHeight + 1) { s.classList.remove('snug'); s.classList.add('tight'); };   // 한 줄씩으로 줄이고, 그래도 넘칠 때만 덜어 낸다
+    if (s.scrollHeight > s.clientHeight + 1) { s.classList.remove('snug'); s.classList.add('tight'); names(); };   // 한 줄씩으로 줄이고, 그래도 넘칠 때만 덜어 낸다
     if (s.scrollHeight > s.clientHeight + 1) document.querySelector('.mnext')?.classList.add('short');   // 하는 일을 덜어 내기 전에 셋째 일정부터 접는다
     while (D && s.scrollHeight > s.clientHeight + 1 && D.querySelector('.ml,.mr')) { [...D.querySelectorAll('.ml,.mr')].pop().remove(); if (!D.querySelector('.ml,.mr')) D.remove(); }
    
