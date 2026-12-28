@@ -406,7 +406,7 @@
    "cmd": [
     "mkdir -p ~/.codex && printf 'cli_auth_credentials_store = \"file\"\\n' > ~/.codex/config.toml",
     "python3 \"$RUNNER_TMP/nd/tools/codex_auth.py\" load || echo \"Codex 인증 못 불러옴, 다음 회차에\"",
-    "python3 future/firm/promises.py run --hub \"$RUNNER_HUB\" --minutes 50 --max 3"
+    "K=\"$RUNNER_HUB/core/runner/kick/firm-promises.txt\"; T=future/firm/promises/_test; if [ -f \"$K\" ] && ! cmp -s \"$K\" $T/kick.txt; then rm -rf $T; mkdir -p $T; cp \"$K\" $T/kick.txt; python3 future/firm/promises.py next HTFL --hub \"$RUNNER_HUB\" --out $T; else python3 future/firm/promises.py run --hub \"$RUNNER_HUB\" --minutes 50 --max 3; fi"
    ],
    "finally": [
     "python3 \"$RUNNER_TMP/nd/tools/codex_auth.py\" save"
@@ -427,8 +427,8 @@
      "message": "Codex 인증 갱신(약속과 결과) {kst_date}", "always": true
     }
    ],
-   "enabled": false,
-   "off_why": "장부 PR 159가 합쳐지고 서버에서 한 번 시험한 뒤 켬"
+   "enabled": true,
+   "note": "깨우기 파일(core/runner/kick/firm-promises.txt) 내용이 바뀌면 한 번 시험한다: HTFL의 첫 콜을 처음부터 읽어 promises/_test/에만 남기고, 화면이 읽는 표는 건드리지 않는다"
   },
   {
    "name": "finance-map-put",
