@@ -52,6 +52,11 @@
   "02:55 CPU 43.2% · 남은 메모리 11.0GB · 그래픽 0% · chrome 10401% · 그 밖 2% · git 0% · claude 0%",
   "02:57 CPU 21.7% · 남은 메모리 12.3GB · 그래픽 1% · 그 밖 19% · chrome 11% · git 7%",
   "brief chromium 2/6: 1200초 넘어 끊음 — 한 번 더",
-  "02:59 CPU 99.5% · 남은 메모리 11.3GB · 그래픽 0% · chrome 55% · 그 밖 32% · node 2% · claude 0%"
+  "02:59 CPU 99.5% · 남은 메모리 11.3GB · 그래픽 0% · chrome 55% · 그 밖 32% · node 2% · claude 0%",
+  "brief chromium 3/6: 끝 코드 0 · 1136초",
+  "03:01 CPU 99.5% · 남은 메모리 10.3GB · 그래픽 3% · chrome 54% · 그 밖 33% · node 1%",
+  "brief chromium 2/6: 끝 코드 0 · 252초",
+  "brief chromium 4/6: 끝 코드 0 · 980초",
+  "03:03 CPU 99.5% · 남은 메모리 9.9GB · 그래픽 16% · chrome 48% · 그 밖 22% · webkit 10% · node 1% · git 1%"
  ]
 }
