@@ -35,7 +35,8 @@ const pop = () => {   // 방을 눌러 연 창
   });
   await new Promise(k => s.listen(0, '127.0.0.1', k)); const b = await PW[ENG].launch(), url = `http://127.0.0.1:${s.address().port}/workroom/?rail`;
   for (const [n, w, h] of SIZES) {
-    const cx = await b.newContext({ viewport: { width: w, height: h }, deviceScaleFactor: 1, hasTouch: true, isMobile: w < 640, locale: 'ko-KR', timezoneId: 'Asia/Seoul', serviceWorkers: 'block' }), p = await cx.newPage(), er = []; p.on('pageerror', e => er.push('오류 ' + e.message));
+    const cx = await b.newContext({ viewport: { width: w, height: h }, deviceScaleFactor: 1, hasTouch: true, isMobile: w < 640, locale: 'ko-KR', timezoneId: 'Asia/Seoul', serviceWorkers: 'block' }), p = await cx.newPage(), er = []; await cx.route(/api\.met\.no/, r => r.fulfill({ status: 503, headers: { 'access-control-allow-origin': '*' }, body: '{}' }));   // 날씨는 바깥 주소라 화면을 옮길 때 끊기면 사파리가 오류로 적는다
+    p.on('pageerror', e => er.push('오류 ' + e.message));
     for (const [i, [k, m]] of maps.entries()) {
       map = m; er.length = 0; await p.goto(url); await p.waitForSelector('.stn', { timeout: 30000 }); await p.evaluate(() => document.fonts.ready); await p.waitForTimeout(800);
       const r = await p.evaluate(labels), bad = [...r.bad], want = m.links.map(l => l[2]).join(' '); if (r.way !== want) bad.push(`길이 자료와 다름 ${r.way} | ${want}`); seen++; hits += r.hit;
