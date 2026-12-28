@@ -19492,6 +19492,66 @@
    "note": "12/28 22:22 석스님 \"너가 할 수 있는 모든 걸 해..다만 지속 가능한 방식으로\": 자료가 비거나 늦으면 만드는 작업을 하루 두 번까지 스스로 깨우고, 하루 넘게 낫지 않으면 전략실 편지. AI 0. 꺼 둔 작업, 발행 작업, AI 작업은 깨우지 않음(core/ops/normal/heal.py). 12/29 09:15 금융 다시 켜기 2단계(고장 알림)에서 켤 것",
    "enabled": false,
    "fin_stop": "2026-12-28T22:45+09:00"
+  },
+  {
+   "name": "firm-strength",
+   "lane": "signal",
+   "priority": 6,
+   "repo": "hangseokemail-spec.github.io",
+   "checkouts": [
+    {
+     "repo": "seoks-ledger",
+     "link": "{tmp}/ledger"
+    }
+   ],
+   "after": [
+    "filings-pull:changed"
+   ],
+   "cron": [
+    "50 12 * * *"
+   ],
+   "watch": [
+    {
+     "repo": "hangseokemail-spec.github.io",
+     "paths": [
+      "core/runner/kick/firm-strength.txt"
+     ]
+    }
+   ],
+   "env_opt": [
+    "SEC_UA",
+    "ANTHROPIC_API_KEY",
+    "ANTHROPIC_API_KEY_B"
+   ],
+   "cmd": [
+    "python3 \"$RUNNER_TMP/ledger/future/firm/quality_watch.py\" --hub . --ai"
+   ],
+   "timeout_min": 15,
+   "nice": 15,
+   "commit": [
+    {
+     "checkout": "{tmp}/ledger",
+     "paths": [
+      "future/firm/strength"
+     ],
+     "message": "이익의 튼튼함 {kst_date} {kst_hm}(서버 firm-strength)",
+     "always": true
+    },
+    {
+     "paths": [
+      "core/ops/ask/ledger"
+     ],
+     "message": "이익의 튼튼함 API 장부 {kst_date} {kst_hm}(서버)",
+     "always": true
+    }
+   ],
+   "where": "server",
+   "where_why": "비공개 장부의 공시 원문과 API 키가 서버에 있음",
+   "mem_mb": 120,
+   "mem_src": "추정(회사 하나씩 companyfacts 최대 6MB)",
+   "note": "12/29 석스님 06:45 '지속적인 퍼포먼스를 원하는거지 1회용이 아니야'. 새 분기 보고서가 filings/에 들어온 회사만 SEC 표를 한 번 받아 이익의 튼튼함을 다시 셈함(없으면 SEC를 부르지 않음). 값이 이상하면 앞 기록을 두고 끝 코드 1로 알림. 켜는 순서: filings-pull을 먼저 켜고, 장부 main에 future/firm이 합쳐진 뒤 python3 core/tools/fin_stop.py on --names filings-pull,firm-strength",
+   "enabled": false,
+   "fin_stop": "2026-12-28T20:07+09:00"
   }
  ],
  "server": {
