@@ -1214,7 +1214,7 @@ class _Self:
             raise AttributeError(k) from None
 
 
-def _board(name='board'):
+def _board(name):
     """board.py와 extra.py를 고치면 서버를 다시 켜지 않고도 새것을 쓴다. 새것이 깨졌으면 앞의 것을 그대로 쓴다."""
     f = os.path.join(os.path.dirname(os.path.abspath(__file__)), name + '.py')
     c = _BOARD.setdefault(name, {'mt': 0, 'm': None})
@@ -1246,9 +1246,6 @@ def handle(L, method, path, raw):
         if x:
             st.update(x.get(L, _Self()))
         return 200, st
-    if method == 'GET' and p.endswith('/workroom/board'):   # 첫 화면 '지금'(12/28, board.py). 이 파일은 저장하면 1분 안에 새로 읽힌다
-        b = _board()
-        return (200, b.get(L, _Self())) if b else (503, {'ok': False, 'error': '현황판을 읽지 못했습니다'})
     if method == 'GET' and p.endswith('/workroom/push/key'):
         k = _wpush().public_key(L)
         return (200, {'ok': True, 'key': k}) if k else (503, {'ok': False, 'error': '알림 키가 아직 없음'})

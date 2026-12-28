@@ -70,7 +70,7 @@ def usage(files, now):
             end = ts(w.get('reset'))
             if end and end <= now:
                 continue   # 이미 다시 찼을 한도의 옛 값은 틀린 값이다
-            k = {'5시간': 'h5', '주간': 'wk', '이달 예산': 'mo'}.get(w['name'])
+            k = {'5시간': 'h5', '주간': 'wk', '이달 예산': 'mo', '이달 한도': 'mo'}.get(w['name'])
             if k:
                 o[k] = {'left': w['left_pct'], 'reset': w.get('reset')}
         if i == 'api':

@@ -23,6 +23,14 @@ AGY = {'command': {'data': {'groups': [{'name': 'Gemini Models', 'limits': [
 w = U.agy_rows(AGY)['windows']
 assert [(x['name'], x['left_pct'], x['reset']) for x in w] == [('주간', 68.9, '2027-01-03T08:29:11+09:00'), ('5시간', 0.0, '2026-12-29T01:09:25+09:00')], w
 
+P = {'start': '2026-12-25T00:00:00Z', 'end': '2027-01-01T00:00:00Z'}
+assert U.grok_rows({'config': {'creditUsagePercent': 42.5, 'currentPeriod': P}}) == {'windows': [{'name': '주간', 'left_pct': 57.5, 'reset': '2027-01-01T09:00:00+09:00'}]}
+try:
+    U.grok_rows({'config': {'currentPeriod': P}})
+    assert 0, '빠진 값을 0으로 읽음'
+except U.Miss:
+    pass
+
 # 못 재면 앞의 값과 그 시각을 두고 까닭만 더함, 처음부터 못 재면 값 칸이 없음
 def fail():
     raise U.Miss('까닭')

@@ -9,7 +9,7 @@
 값은 각 도구가 스스로 내보내는 것만 읽는다. 로그인 파일·토큰·쿠키는 열지 않고, 이메일과 요금제 이름도 적지 않는다.
   아스트라  codex app-server 의 account/rateLimits/read (openai/codex 의 app-server-protocol)
   네온      agy usage --json (석스님 컴퓨터), 서버는 core/ops/agy_usage.json
-  그록      grok usage --json
+  그록      grok agent stdio 의 _x.ai/billing (xai-org/grok-build)
   클로드    claude -p "/usage" (토큰 0), 5시간 칸은 상태줄 입력의 rate_limits (code.claude.com/docs/en/statusline)
   클로드 B  다른 계정이라 장부(core/agents/usage_log.jsonl)에 적힌 마지막 값. B 세션은 `compute.py read B <쓴 %> --by "claude /usage"`
   서버 API  키 검사(core/ops/keyhealth.json)와 비용 장부(core/tools/claude_api.py)
@@ -75,14 +75,10 @@ def codex_exe():
 
 
 # ── 아스트라 ──────────────────────────────────────────────
-def codex(home=None, wait=25):
-    env = dict(os.environ)
-    if home:
-        env['CODEX_HOME'] = os.path.expanduser(home)
-        if not os.path.isdir(env['CODEX_HOME']):
-            raise Miss('이 컴퓨터에 두 번째 계정이 없음')
-    p = subprocess.Popen([codex_exe(), 'app-server'], stdin=subprocess.PIPE,
-                         stdout=subprocess.PIPE, stderr=subprocess.DEVNULL, text=True, encoding='utf-8', env=env, cwd=tempfile.gettempdir(), creationflags=NOWIN)
+def rpc(name, cmd, first, then, env=None, wait=25):
+    """표준 입출력으로 한 줄씩 묻는 도구에 첫인사를 하고 하나를 묻는다. 사이에 끼는 알림은 넘기고, 띄운 것은 끝낸다."""
+    p = subprocess.Popen(cmd, stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.DEVNULL, text=True, encoding='utf-8', env=env,
+                         cwd=tempfile.gettempdir(), creationflags=NOWIN)
     q = queue.Queue()
 
     def pump():
@@ -91,42 +87,49 @@ def codex(home=None, wait=25):
         q.put(None)
     threading.Thread(target=pump, daemon=True).start()
 
-    def send(m):
-        p.stdin.write(json.dumps(m) + '\n')
+    def ask(m, end):
+        p.stdin.write(json.dumps({'jsonrpc': '2.0', **m}) + '\n')
         p.stdin.flush()
-
-    def answer(i, end):
-        while True:
+        while 'id' in m:
             try:
                 line = q.get(timeout=max(0.1, end - time.time()))
             except queue.Empty:
-                raise Miss('codex가 시간 안에 답하지 않음')
+                raise Miss(f'{name}이 시간 안에 답하지 않음')
             if line is None:
-                raise Miss('codex가 답 없이 끝남')
+                raise Miss(f'{name}이 답 없이 끝남')
             try:
-                m = json.loads(line)
+                r = json.loads(line)
             except ValueError:
                 continue
-            if m.get('id') == i and ('result' in m or 'error' in m):
-                if 'error' in m:
-                    raise Miss('codex가 한도를 주지 않음(로그인 확인)')
-                return m['result']
+            if isinstance(r, dict) and r.get('id') == m['id'] and ('result' in r or 'error' in r):
+                if 'error' in r:
+                    raise Miss(f'{name}이 한도를 주지 않음(로그인 확인)')
+                return r['result']
     try:
         end = time.time() + wait
-        send({'id': 1, 'method': 'initialize', 'params': {'clientInfo': {'name': 'seoks-usage', 'title': 'seoks-usage', 'version': '1'}}})
-        answer(1, end)
-        send({'method': 'initialized'})
-        send({'id': 2, 'method': 'account/rateLimits/read'})
-        return codex_rows(answer(2, end))
+        ask({'id': 1, 'method': 'initialize', 'params': first}, end)
+        for m in then:
+            got = ask(m, end)
+        return got
     except OSError:
-        raise Miss('codex가 답 없이 끝남')
+        raise Miss(f'{name}이 답 없이 끝남')
     finally:
         try:
-            p.stdin.close()   # 입력이 닫히면 app-server는 스스로 끝난다
+            p.stdin.close()   # 입력이 닫히면 스스로 끝난다
             p.wait(5)
         except (OSError, subprocess.TimeoutExpired):
             p.kill()
             p.wait()
+
+
+def codex(home=None):
+    env = dict(os.environ)
+    if home:
+        env['CODEX_HOME'] = os.path.expanduser(home)
+        if not os.path.isdir(env['CODEX_HOME']):
+            raise Miss('이 컴퓨터에 두 번째 계정이 없음')
+    return codex_rows(rpc('codex', [codex_exe(), 'app-server'], {'clientInfo': {'name': 'seoks-usage', 'title': 'seoks-usage', 'version': '1'}},
+                          [{'method': 'initialized'}, {'id': 2, 'method': 'account/rateLimits/read'}], env))
 
 
 def codex_rows(r):
@@ -189,18 +192,20 @@ def agy_file():
 
 # ── 그록 ─────────────────────────────────────────────────
 def grok():
-    try:
-        r = subprocess.run([exe('grok', '~/.grok/bin/grok', '~/.local/bin/grok'), 'usage', '--json'], stdin=subprocess.DEVNULL,
-                           capture_output=True, text=True, encoding='utf-8', timeout=20, cwd=tempfile.gettempdir(), creationflags=NOWIN)
-        d = json.loads(r.stdout)
-    except subprocess.TimeoutExpired:
-        raise Miss('grok이 시간 안에 답하지 않음')
-    except ValueError:
-        raise Miss('grok이 한도를 주지 않음(로그인 확인)')
-    if d.get('status') != 'ok' or d.get('partialFailure'):
-        raise Miss('grok이 한도를 주지 않음(로그인 확인)')
-    return {'windows': [{'name': '주간' if d.get('period') == 'weekly' else '한도', 'left_pct': round(100 - pct(d.get('usedPercent')), 1),
-                         'reset': when(d.get('resetsAt'))}]}
+    """그록 CLI의 공개 코드(xai-org/grok-build extensions/billing.rs)가 화면에 쓰는 통로. `grok usage <대화>`는 쓴 토큰이라 남은 한도가 아니다."""
+    return grok_rows(rpc('grok', [exe('grok', '~/.grok/bin/grok', '~/.local/bin/grok'), 'agent', 'stdio'],
+                         {'protocolVersion': 1, 'clientCapabilities': {}}, [{'id': 2, 'method': '_x.ai/billing'}]))
+
+
+def grok_rows(r):
+    c = (r or {}).get('config') or {}
+    if c.get('creditUsagePercent') is None:
+        raise Miss('grok 답에 쓴 비율이 없음')   # 칸이 빠진 것을 0으로 읽지 않는다
+    t = c.get('currentPeriod') or {}
+    a, b = t.get('start') or c.get('billingPeriodStart'), t.get('end') or c.get('billingPeriodEnd')
+    day = (dt.datetime.fromisoformat(when(b)) - dt.datetime.fromisoformat(when(a))).total_seconds() / 86400 if a and b else 0
+    return {'windows': [{'name': '주간' if 6.5 < day < 7.5 else '이달 한도' if 27 < day < 32 else '한도',
+                         'left_pct': round(100 - pct(c['creditUsagePercent']), 1), 'reset': when(b)}]}
 
 
 # ── 클로드 ───────────────────────────────────────────────
