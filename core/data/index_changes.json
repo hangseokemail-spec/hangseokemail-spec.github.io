@@ -1,6 +1,6 @@
 {
  "v": 1,
- "made": "2026-12-29T05:20+09:00",
+ "made": "2026-12-29T06:26+09:00",
  "_설명": "지수 편입·편출·정기 변경 발표(최근 4일) — core/data/index_watch.py(서버 index-watch). 브리프는 그 판 기준 36시간 안 발표를 핫이슈에 반드시 싣는다(RUN-front 맨 위 상자·checks.py index_check). tickers는 (Nasdaq: X)·(NYSE: X) 꼴만.",
  "items": [
   {
@@ -1309,9 +1309,9 @@
   }
  ],
  "status": {
-  "at": "2026-12-29T05:20+09:00",
+  "at": "2026-12-29T06:26+09:00",
   "ok": true,
-  "raw": 206,
+  "raw": 209,
   "calls": {
    "google": 11,
    "PR Newswire": 1,
@@ -1319,7 +1319,7 @@
   },
   "src": {
    "gn:\"set to join S&P 500\"": 2,
-   "gn:\"S&P 500\" index changes": 28,
+   "gn:\"S&P 500\" index changes": 29,
    "gn:\"join the S&P 500\"": 6,
    "gn:\"Nasdaq-100\" annual reconstitution": 6,
    "gn:\"added to the Nasdaq-100\"": 11,
@@ -1328,7 +1328,7 @@
    "gn:Russell reconstitution": 9,
    "gn:\"S&P MidCap 400\" \"S&P SmallCap 600\" join": 6,
    "gn:\"S&P Dow Jones Indices\" site:prnewswire.com": 0,
-   "gn:Nasdaq-100 site:globenewswire.com": 89,
+   "gn:Nasdaq-100 site:globenewswire.com": 91,
    "PR Newswire": 20,
    "GlobeNewswire": 20
   }
