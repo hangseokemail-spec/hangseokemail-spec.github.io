@@ -123,6 +123,17 @@
    if ((moving && !mv) || cardT > 20) { cardT = 0; renderCards(); if (monRoom) renderMon(); }
    moving = mv;
    requestAnimationFrame(loop);
+@@ -1554,8 +1566,8 @@
+ }
+ async function bellOn() {
+   if (LOCAL || demo) return toast('시연 화면에서는 알림을 켜지 않아요');
+-  if (!STANDALONE() && /iPad|iPhone|Macintosh/.test(navigator.userAgent) && 'ontouchend' in document) return toast('아이패드는 사파리 공유 단추 → ‘홈 화면에 추가’로 연 작업실에서 켜 주세요');
+-  if (!('serviceWorker' in navigator) || !('PushManager' in window)) return toast('이 브라우저는 웹 알림을 못 받아요 — 홈 화면에 추가한 작업실에서 켜 주세요');
++  if (!STANDALONE() && /iPad|iPhone|Macintosh/.test(navigator.userAgent) && 'ontouchend' in document) return toast('아이패드는 사파리 공유 단추 → ‘홈 화면에 추가’로 연 상황실에서 켜 주세요');
++  if (!('serviceWorker' in navigator) || !('PushManager' in window)) return toast('이 브라우저는 웹 알림을 못 받아요 — 홈 화면에 추가한 상황실에서 켜 주세요');
+   try {
+     const reg = await navigator.serviceWorker.register('/workroom/sw.js', { scope: '/workroom/' });
+     const old = await reg.pushManager.getSubscription();
 @@ -1627,16 +1639,18 @@
  /* ---------- 아래 상태 줄: 지금 대장 · 계정별 일 · 원주 날씨와 빛 ---------- */
  function renderBar() {
@@ -146,7 +157,18 @@
  // 원주(37.34, 127.92) 날씨·해 뜨고 지는 시각 → 지도 빛(밤엔 일하는 방만 불이 켜짐), 비·눈 내림
 --- a/workroom/index.html
 +++ b/workroom/index.html
-@@ -14,6 +14,9 @@
+@@ -5,22 +5,25 @@
+ <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+ <meta name="robots" content="noindex,nofollow">
+ <meta name="apple-mobile-web-app-capable" content="yes">
+-<meta name="apple-mobile-web-app-title" content="작업실">
++<meta name="apple-mobile-web-app-title" content="상황실">
+ <link rel="manifest" href="/workroom/manifest.webmanifest">
+ <link rel="apple-touch-icon" href="/workroom/img/app-180.png">
+ <meta name="theme-color" content="#f4ece0">
+-<title>AI 연합 작업실</title>
++<title>상황실</title>
+ <link rel="preconnect" href="https://cdn.jsdelivr.net">
  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
  <link rel="stylesheet" href="wr.css?v=75">
  <link rel="stylesheet" href="flow.css?v=5">
@@ -156,15 +178,43 @@
  </head>
  <body>
  <!-- 잠금: 실적 레이더·자산관리사와 같은 비밀번호, 기기마다 1년 기억(서버 쿠키 Path=/api) -->
-@@ -42,7 +45,7 @@
+ <div id="lock" hidden>
+   <form id="lockf" class="lockcard" autocomplete="off">
+     <div class="lockpic" aria-hidden="true"></div>
+-    <h1>AI 연합 작업실</h1>
++    <h1>상황실</h1>
+     <p class="lockp">석스님만 들어오는 방입니다. 실적 레이더·자산관리사와 같은 비밀번호를 넣으면 이 기기를 1년 동안 기억합니다.</p>
+     <input id="pw" type="password" inputmode="text" placeholder="비밀번호" autocomplete="current-password" aria-label="비밀번호">
+     <button type="submit">들어가기</button>
+@@ -31,7 +34,7 @@
+ <div id="app" hidden>
+   <header class="top">
+     <a class="back" href="/" aria-label="가판대로">‹ 가판대</a>
+-    <div class="ttl"><b>AI 연합 작업실</b></div>
++    <div class="ttl"><b>상황실</b></div>
+     <nav id="tabs" class="tabs" aria-label="프로젝트"></nav>
+     <div class="topr">
+       <span id="src" class="src"></span>
+@@ -42,8 +45,8 @@
    </header>
  
    <main class="main">
 -    <section id="colL" class="col" aria-label="방별 현재 상황"></section>
+-    <section id="mapbox" class="mapbox" aria-label="작업실 전체 지도">
 +    <section id="colL" class="col" aria-label="석스님 자리"></section>
-     <section id="mapbox" class="mapbox" aria-label="작업실 전체 지도">
++    <section id="mapbox" class="mapbox" aria-label="상황실 전체 지도">
        <div id="map" class="map"></div>
        <div id="blockband" class="blockband ok" role="status" aria-live="polite"></div>
+     </section>
+@@ -51,7 +54,7 @@
+       <div id="nums" class="nums"></div>
+       <div id="idle" class="idle" hidden aria-label="쉬는 동료에게 맡길 만한 일"></div>
+       <div id="kan" class="kan"></div>
+-      <div class="talk"><div class="th"><b>작업실 대화</b><span id="tcnt"></span></div><div id="talk" class="tlist"></div></div>
++      <div class="talk"><div class="th"><b>상황실 대화</b><span id="tcnt"></span></div><div id="talk" class="tlist"></div></div>
+     </section>
+   </main>
+ 
 @@ -124,9 +127,12 @@
  <script src="house1/light.js?v=1" defer></script>
  <script src="house1/house.js?v=6" defer></script>
@@ -180,3 +230,33 @@
 +<script src="/core/ui/textfit.js?v=4" data-all data-skip=".mc,.map,.orbit,.scene,.blockband,.tabs,.top,.rc,.cmd,.mcard label,.toast,.mhead,.mstage,.mrow,.mlog,.side" defer></script>
  </body>
  </html>
+--- a/workroom/manifest.webmanifest
++++ b/workroom/manifest.webmanifest
+@@ -1,7 +1,7 @@
+ {
+- "name": "AI 연합 작업실",
+- "short_name": "작업실",
+- "description": "석스님과 AI 동료들의 대화·일을 보는 작업실",
++ "name": "상황실",
++ "short_name": "상황실",
++ "description": "석스님과 AI 동료들의 대화·일을 보는 상황실",
+  "start_url": "/workroom/",
+  "scope": "/workroom/",
+  "display": "standalone",
+--- a/workroom/sw.js
++++ b/workroom/sw.js
+@@ -1,11 +1,11 @@
+-/* AI 연합 작업실 알림 전용 서비스 워커(2026-12-21 승인실) — 범위 /workroom/ 한정, push·notificationclick만, 캐시 안 함.
++/* 상황실 알림 전용 서비스 워커(2026-12-21 승인실) — 범위 /workroom/ 한정, push·notificationclick만, 캐시 안 함.
+    자산관리사 /wealth/sw.js와 같은 예외(허브 CLAUDE.md 4절 — 범위 한정 push 전용). */
+ self.addEventListener('install', () => self.skipWaiting());
+ self.addEventListener('activate', (e) => e.waitUntil(self.clients.claim()));
+ self.addEventListener('push', (e) => {
+   let d = {};
+-  try { d = e.data ? e.data.json() : {}; } catch { d = { title: 'AI 연합 작업실', body: e.data ? e.data.text() : '' }; }
+-  e.waitUntil(self.registration.showNotification(d.title || 'AI 연합 작업실', { body: d.body || '승인실에 새 질문 — 앱에서 보세요', tag: d.tag || 'workroom', renotify: true, data: { url: d.url || '/workroom/' }, icon: '/workroom/img/app-180.png', badge: '/workroom/img/app-180.png' }));
++  try { d = e.data ? e.data.json() : {}; } catch { d = { title: '상황실', body: e.data ? e.data.text() : '' }; }
++  e.waitUntil(self.registration.showNotification(d.title || '상황실', { body: d.body || '승인실에 새 질문 — 앱에서 보세요', tag: d.tag || 'workroom', renotify: true, data: { url: d.url || '/workroom/' }, icon: '/workroom/img/app-180.png', badge: '/workroom/img/app-180.png' }));
+ });
+ self.addEventListener('notificationclick', (e) => {
+   e.notification.close();
