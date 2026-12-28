@@ -431,6 +431,36 @@ def fire_tg(a, st, pend, D, t):
     return None
 
 
+TG_PROBE_H = 6
+
+
+def tg_probe(a, st):
+    """(12/29) 창구 열쇠가 거절(401 등)된 채로 남아 있으면, 석스님이 새로 넣었는지 알 수 있게 6시간마다 한 번 빈 깨우기로 시험.
+    성공하면(빈 창구 스레드 하나가 열리고 할 일 없이 끝남) 그 뒤로는 시험하지 않는다."""
+    if a.dry or st.get('tg') in (None, 200, 201, 'no-route'):
+        return
+    t = now()
+    try:
+        if st.get('tg_probe_at') and (t - dt.datetime.fromisoformat(st['tg_probe_at'])).total_seconds() < TG_PROBE_H * 3600:
+            return
+    except ValueError:
+        pass
+    st['tg_probe_at'] = t.isoformat(timespec='seconds')
+    sys.path.insert(0, os.path.join(a.hub, 'core', 'dispatch'))
+    import dispatch as D
+    rid, tname = tg_route(a.hub)
+    tok = D.token(tname)
+    if not tok:
+        st['tg'] = 'no-token'
+        return
+    code, d = fire_bare(D, rid, tok)
+    st['tg'] = code
+    if 200 <= code < 300:
+        st.pop('tg_err', None)
+    else:
+        st['tg_err'] = relay().mask(json.dumps(d, ensure_ascii=False))[:200]
+
+
 RECHECK_MIN = 20     # 깨운 뒤 이만큼 지나도 지시서가 dispatch/hq/에 그대로면(처리 안 됨) 다시 깨움
 RECHECK_MAX = 2
 
@@ -475,6 +505,7 @@ def try_fire(a, st, new_rels, metas):
             pend.append(r)
     st.setdefault('metas', {}).update(metas)
     if not pend:
+        tg_probe(a, st)
         return 'none'
     sys.path.insert(0, os.path.join(a.hub, 'core', 'dispatch'))
     import dispatch as D
@@ -650,6 +681,8 @@ def cmd_run(a):
         status['dropped'] = st['dropped'][-5:]
     if st.get('tg') is not None:
         status['tg'] = st['tg']
+        if st.get('tg_probe_at'):
+            status['tg_checked'] = st['tg_probe_at'][:16]
         if st.get('tg_err') and st['tg'] not in (200, 201, 'no-token', 'no-route'):
             status['tg_err'] = st['tg_err']   # 창구 길: no-token(서버 SIG_TOKEN_tg 없음)·no-route·HTTP 코드
     if groups and not a.dry:
