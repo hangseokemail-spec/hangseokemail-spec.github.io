@@ -31,6 +31,17 @@ def folder_rooms(filters):
     return out
 
 
+def shape(ms):
+    """글의 생김새만 센다(본문은 남기지 않음): 글 수, 글자 수, 링크만 있는 글, 그림과 파일."""
+    t = [(m.message or '').strip() for m in ms]
+    n = sorted(len(x) for x in t if x)
+    only = [x for x in t if re.fullmatch(r'https?://\S+', x)]
+    return {'posts': len(ms), 'text': len(n), 'chars_mid': n[len(n) // 2] if n else 0, 'chars_max': n[-1] if n else 0, 'over_500': sum(k > 500 for k in n),
+            'link_only': len(only), 'naver_only': sum('naver.me' in x or 'naver.com' in x for x in only),
+            'photo': sum(bool(getattr(m, 'photo', None)) for m in ms),
+            'file': sum(bool(getattr(m, 'file', None) and m.file.name) for m in ms), 'from': kst(ms[-1].date) if ms else None}
+
+
 def kst(d):
     return d.astimezone(KST).strftime('%Y-%m-%d %H:%M') if d else None
 
@@ -45,7 +56,9 @@ async def rooms(client, filters, look, is_user):
         row = {'title': d.name, 'last': kst(d.date), 'joined': kst(getattr(d.entity, 'date', None)),
                'folders': sorted(t for t, ids in fold.items() if d.entity.id in ids), 'archived': d.folder_id == 1}
         if found:
-            row['recent'] = [{'time': kst(m.date), 'text': (m.message or '')[:600]} async for m in client.iter_messages(d.entity, limit=6)]
+            ms = [m async for m in client.iter_messages(d.entity, limit=300)]
+            row['recent'] = [{'time': kst(m.date), 'text': (m.message or '')[:600]} for m in ms[:6]]
+            row['shape'] = shape(ms)
         rows.append(row)
     return {'folders': {t: len(ids) for t, ids in fold.items()}, 'rooms': rows}
 
