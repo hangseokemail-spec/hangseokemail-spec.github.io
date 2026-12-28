@@ -3,7 +3,7 @@
 석스님 12/29 07:13 "브리프에 그록봇이 주는 정보를 가지고 아예 한페이지를 만들자."
 
   xpage.py run    --ed 2026-12-30 [--by codex]     # 고르기 → 다른 AI의 확인 → 검사 → 대기판. 서버 작업 grok-page가 부른다
-  xpage.py ask    --ed … --step plain|write|verify|judge   # AI에게 줄 물음을 표준 출력으로(손으로 돌릴 때)
+  xpage.py ask    --ed … --step plain|write|fix|verify|judge   # AI에게 줄 물음을 표준 출력으로(손으로 돌릴 때)
   xpage.py put    --ed … --step plain|write|verify|judge --file 답.json     # 받은 답을 검사해 넣는다
   xpage.py check  <x.json>
   xpage.py trust                                   # 계정 성적표
@@ -180,6 +180,14 @@ JSON 하나로만 답한다: {"rows":[{"at":"lead|signals.0|split.a …","ok":tr
 {plain}
 """
 
+FIX = """
+
+## 확인 담당의 지적
+네가 쓴 지면을 다른 AI가 원문과 대조했다. 막힌 글(block)은 지적한 대로 고치고, 고칠 수 없으면 뺀다. same인 글은 보통 AI의 답과 다를 것이 없다는 뜻이다. 다른 사실과 이어 새 뜻이 나오지 않으면 빼고, 재료에서 더 나은 글로 바꾼다. note는 옳으면 받아들인다. 지적이 없는 글은 그대로 둔다. 전체 JSON을 다시 낸다.
+지적: {rows}
+앞의 지면: {page}
+"""
+
 JUDGE = """X에서 나온 말이 맞았는지 가린다. 웹 검색으로 원문(공시, 통계, 회사 발표, 직접 취재한 보도, 시세)을 찾아 확인한다. 오늘은 {day}다.
 - 맞음, 틀림은 근거를 찾았을 때만. 아직 알 수 없으면 '아직', 끝내 가릴 수 없는 말이면 '못 가림'.
 - 조건이 붙은 말은 조건까지 맞아야 맞음이다. 방향만 맞고 숫자가 크게 다르면 틀림이다.
@@ -220,6 +228,10 @@ def plain_file(ed):
     return os.path.join(HERE, 'draft', f'{ed}-plain.json')
 
 
+def verify_file(ed):
+    return os.path.join(HERE, 'draft', f'{ed}-verify.json')
+
+
 def ask(ed, step, since=None):
     ps, _ = posts(ed, since)
     if step == 'plain':
@@ -228,6 +240,9 @@ def ask(ed, step, since=None):
         good = {k: v for k, v in trust().items() if v['n'] >= MIN_N}
         past = [{'on': r['ed'], 'who': r['who'], 'text': r['text']} for r in calls()[-40:] if r.get('shown')]
         return fill(WRITE, trust=good or '아직 없음', past=past or '없음', ours=ours(), papers=papers(ed), n=str(len(ps)), posts='\n'.join(json.dumps(_brief(x), ensure_ascii=False) for x in ps))
+    if step == 'fix':
+        pg, v = jload(draft(ed)) or {}, jload(verify_file(ed)) or {}
+        return ask(ed, 'write', since) + fill(FIX, rows=[x for x in v.get('rows') or [] if x.get('block') or x.get('same') or x.get('note') or x.get('level')], page={k: x for k, x in pg.items() if k in ('quiet', 'line', 'lead', 'signals', 'split', 'to_grok')})
     if step == 'verify':
         pg = jload(draft(ed)) or {}
         us = {x.get('url') for x in used(pg)}
@@ -519,25 +534,44 @@ def run(ed, since=None):
             jsave(plain_file(ed), codex(ask(ed, 'plain'), 10, 'medium'))
         except Exception as e:  # noqa: BLE001
             print('보통 AI의 답을 못 받음:', str(e)[:200])
-    if not jload(draft(ed)):
-        q, bad = ask(ed, 'write', since), ['?']
-        for _ in range(3):
-            pg = codex(q)
-            bad = put_write(ed, pg, since, '아스트라')
-            if not bad:
-                break
-            q = ask(ed, 'write', since) + '\n\n앞서 낸 답이 검사에 걸렸다. 걸린 곳만 고쳐 전체를 다시 낸다.\n' + '\n'.join(bad) + '\n앞의 답:\n' + json.dumps(pg, ensure_ascii=False)
-        if bad:
-            print('초안이 검사를 못 넘음:', *bad, sep='\n  ')
-            return 1
-    bad = put_verify(ed, *second(ask(ed, 'verify', since)))
+    if not jload(draft(ed)) and write(ed, since):
+        return 1
+    ans = jload(verify_file(ed))
+    if not ans:
+        ans, by = second(ask(ed, 'verify', since))
+        jsave(verify_file(ed), {**ans, 'by': by})
+        ans = jload(verify_file(ed))
+    # 막혔거나 흔한 글이 있으면 쓴 AI가 한 번 고치고, 고친 지면을 처음부터 다시 확인한다
+    if not (jload(draft(ed)) or {}).get('fixed') and any(x.get('block') or x.get('same') for x in ans.get('rows') or []):
+        if write(ed, since, 'fix'):
+            print('고치지 못해 막힌 글만 뺌')
+        else:
+            ans, by = second(ask(ed, 'verify', since))
+            jsave(verify_file(ed), {**ans, 'by': by})
+            ans = jload(verify_file(ed))
+    bad = put_verify(ed, ans, ans.get('by') or '')
     print('\n'.join(bad) or f'대기판에 넣음: core/brief/hold/{ed}/x.json')
     return 1 if bad else 0
 
 
+def write(ed, since=None, step='write'):
+    """초안 쓰기(write)와 고치기(fix). 검사에 걸리면 두 번까지 다시 쓴다."""
+    first = q = ask(ed, step, since)
+    for _ in range(3):
+        pg = codex(q)
+        if step == 'fix':
+            pg['fixed'] = 1
+        bad = put_write(ed, pg, since, '아스트라')
+        if not bad:
+            return 0
+        q = first + '\n\n방금 낸 답이 검사에 걸렸다. 걸린 곳만 고쳐 전체를 다시 낸다.\n' + '\n'.join(bad) + '\n방금 낸 답:\n' + json.dumps(pg, ensure_ascii=False)
+    print('초안이 검사를 못 넘음:', *bad, sep='\n  ')
+    return 1
+
+
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument('cmd', choices=('run', 'done', 'ask', 'put', 'check', 'trust'))
+    ap.add_argument('cmd', choices=('run', 'done', 'fix', 'ask', 'put', 'check', 'trust'))
     ap.add_argument('path', nargs='?')
     ap.add_argument('--ed', default=now().date().isoformat())
     ap.add_argument('--since')
@@ -547,6 +581,8 @@ def main():
     a = ap.parse_args()
     if a.cmd == 'run':
         return run(a.ed, a.since)
+    if a.cmd == 'fix':
+        return write(a.ed, a.since, 'fix')
     if a.cmd == 'done':       # 서버 skip_if: 오늘 몫이 확인까지 끝났으면 0
         return 0 if (jload(os.path.join(HOLD, a.ed, 'x.json')) or {}).get('verified') else 1
     if a.cmd == 'ask':

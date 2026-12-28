@@ -52,4 +52,15 @@ assert X.trust()['@bb'] == {'맞음': 0, '틀림': 1, 'n': 1} and X.record('2027
 X.put_write(ED, copy.deepcopy(pg), by='아스트라')
 X.put_verify(ED, {'rows': [{'at': 'lead', 'block': '틀림'}, {'at': 'signals.0', 'same': True, 'note': '흔한 요약'}, {'at': 'signals.1'}]}, '네온')
 assert '보통 AI' in X.jload(T + f'/hold/{ED}/x.json')['cut'][1]['why'] and X.jload(T + f'/hold/{ED}/x.json')['quiet']                                          # 하나만 남으면 쉬는 날 화면
+E2 = '2026-12-31'
+X.jsave(T + f'/in/{E2}.json', {'items': [P(i, w) for i, w in ((11, 'aa'), (12, 'bb'), (13, 'cc'), (14, 'dd'))]})
+q2 = [P(11, 'aa'), P(12, 'bb'), P(13, 'cc'), P(14, 'dd')]
+good = {'lead': I(q2[0], join=[{'fact': '병원 전화의 12.5%를 기계가 받는다', 'url': q2[0]['url']}, J[1]]), 'signals': [I(q2[1]), I(q2[2])]}
+asked = []
+X.codex = lambda q, *a: (asked.append(q), {'rows': []} if '열 개를 골라' in q else copy.deepcopy(good))[1]
+X.second = lambda q: ({'rows': [{'at': a, 'block': '과장' if a == 'lead' and len(asked) < 3 else ''} for a in ('lead', 'signals.0', 'signals.1')]}, '네온')
+assert X.run(E2, ED) == 0
+assert len(asked) == 3 and '과장' in asked[2]                                                 # 보통 AI, 쓰기, 막힌 곳 고치기
+h = X.jload(T + f'/hold/{E2}/x.json')
+assert not h['quiet'] and h['lead']['who'] == '@aa' and not h['cut'] and h['verified']['by'] == '네온'
 print('통과')
