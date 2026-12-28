@@ -1,0 +1,10 @@
+@font-face{font-family:Pretendard;src:url(f/PretendardVariable.woff2) format("woff2");font-weight:45 920;font-display:block}
+@font-face{font-family:Han;src:url(f/BlackHan.woff2) format("woff2");font-display:block}
+*{box-sizing:border-box;margin:0;padding:0}html{-webkit-text-size-adjust:100%}
+body{font-family:Pretendard,"Apple SD Gothic Neo",sans-serif;word-break:keep-all;overflow-wrap:anywhere;line-height:1.45;letter-spacing:-.01em;font-variant-numeric:tabular-nums}
+button{font:inherit;color:inherit;letter-spacing:inherit;cursor:pointer;background:none;border:0;text-align:left}ul{list-style:none}
+button:focus-visible{outline:3px solid #111;outline-offset:3px}button:disabled{cursor:default}
+.ch{display:block;flex:none;width:var(--c,120px);height:var(--c,120px);background-size:100% 100%;background-repeat:no-repeat}
+.cut{position:fixed;z-index:9;top:0;left:0;right:0;background:#c8201a;color:#fff;font-weight:700;text-align:center;padding:10px 16px}
+.ch.none:before{content:'';position:absolute}.ch.none{background:radial-gradient(circle at 50% 62%,#8d99a3 24%,transparent 24.8%)}
+html:has(.cut) body{padding-top:42px}html:has(.cut) #app{min-height:calc(100dvh - 42px)}
