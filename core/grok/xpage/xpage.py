@@ -132,7 +132,7 @@ WRITE = """너는 한국 신문 「석스 브리프」의 X 담당 기자다. �
 쓰는 법
 - 한국어 경제지 기사체. 처음 보는 사람도 알아듣게 쉬운 말로, 한 문장은 짧게. 원문을 길게 옮기지 않는다. 매수나 매도를 권하지 않는다.
 - 줄표(—), 말줄임표, 가운데점 나열을 쓰지 않는다. bp는 0.01%포인트로 바꿔 %포인트로 쓴다.
-- call은 나중에 맞고 틀림을 가릴 수 있는 한 문장이다. check_on은 그 답을 확인할 수 있는 날짜(YYYY-MM-DD, 길어도 석 달 안), wrong_if는 틀렸다고 볼 조건. 가릴 수 없는 말이면 call을 null로 둔다.
+- call은 나중에 맞고 틀림을 가릴 수 있는 한 문장이다. check_on은 그 답을 확인할 수 있는 날짜(YYYY-MM-DD, 길어도 석 달 안), wrong_if는 틀렸다고 볼 조건. 그 사람이 스스로 판단한 말만 적는다. 정해진 일정, 휴장, 예상치 옮기기처럼 틀려도 신용이 깎이지 않을 말, 가릴 수 없는 말이면 call을 null로 둔다.
 
 우리가 쫓아 온 변화(now는 of 가운데 몇 %, wrong은 틀렸다고 볼 조건): {ours}
 최근 우리 신문의 큰 글: {papers}
@@ -150,7 +150,7 @@ ITEM = {"title":"변화를 말하는 제목(14~32자)","say":"누가 무엇을 �
  "ours":{"id":"쫓아 온 변화의 id 또는 빈 글","say":"우리가 전에 적은 것에 무엇을 더하거나 뒤집나(20~60자)"} (이어지는 것이 없으면 null),
  "join":[{"fact":"이어 읽은 사실 하나(12~40자)","url":"그 사실이 적힌 곳(X 원글이나 원문)","on":"M/D"}] (lead에만. 둘이나 셋. 첫째는 이 글이 말한 것, 나머지는 다른 글이나 원문. 셋을 읽으면 so가 저절로 나와야 한다),
  "who":"@계정","role":"누구인지(4~20자)","kind":"","url":"원글 주소","posted":"원글 시각 그대로","level":"","check":"확인한 것과 못 한 것(25~80자)","src":[{"name":"","url":"","at":"M/D"}],
- "nums":[{"label":"무엇","v":숫자,"show":"읽을 값","on":true}] (lead에만. 서로 견줄 값 둘에서 넷, 단위가 같고 원문이나 확인한 출처에 있는 것만. 없으면 빈 목록),
+ "num_title":"숫자가 무엇을 견준 것인지(8~26자, nums가 있을 때)","nums":[{"label":"막대 이름(2~12자)","v":숫자,"show":"읽을 값","on":true}] (lead에만. 서로 견줄 값 둘에서 넷, 단위가 같고 원문이나 확인한 출처에 있는 것만. 없으면 빈 목록),
  "call":{"text":"","check_on":"","wrong_if":""}}
 
 재료 {n}개:
@@ -298,7 +298,7 @@ def errors(pg, ps):
         if p:
             x['posted'] = p['posted']
             have = {n.replace(',', '') for n in NUM.findall(' '.join(str(p.get(k) or '') for k in ('text', 'ko', 'posted')) + ' ' + str(x.get('check') or ''))}
-            miss = [n for n in NUM.findall(str(x.get('title')) + ' ' + str(x.get('say'))) if n.replace(',', '') not in have and len(n) > 1]
+            miss = [n for n in NUM.findall(str(x.get('title')) + ' ' + str(x.get('say'))) if n.replace(',', '') not in have and len(n) > 1 and not re.search(re.escape(n) + r'\s*[조억만]', f'{x.get("title")} {x.get("say")}')]
             if miss:
                 x['num_miss'] = miss       # 단위를 바꾼 값일 수 있어 막지 않고 확인하는 AI에게 넘긴다
         if at == 'lead':
@@ -317,6 +317,10 @@ def errors(pg, ps):
         for r in x.get('nums') or []:
             if not isinstance(r.get('v'), (int, float)) or r['v'] < 0 or not r.get('label') or not r.get('show'):
                 bad.append(f'{at}.nums: 값이 비었음')
+            elif len(str(r['label'])) > 14:
+                bad.append(f'{at}.nums: 막대 이름이 14자를 넘음 {r["label"]}')
+        if x.get('nums') and not 6 <= len(str(x.get('num_title') or '')) <= 28:
+            bad.append(f'{at}.num_title: 숫자가 무엇인지 6~28자로 적어야 함')
     s = pg.get('split')
     if s:
         for k in 'ab':

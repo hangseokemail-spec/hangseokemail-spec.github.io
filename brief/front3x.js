@@ -9,7 +9,7 @@
   const score = s => s ? `<span>지난 말 ${s.n}개 중 ${s.right}개 맞음</span>` : '';
   const who = (x, full) => `<p class="xw" data-textfit="off"><b>${esc(x.who)}</b> <span>${esc(x.role || '')}</span>${full ? ` <span>${esc(x.kind)}</span>` : ''} ${score(x.score)} ${link(x.url, `${kst(x.posted)} 원글`)}</p>`;
   const proof = x => `<p class="xc" data-textfit="off">${esc(x.check)}${(x.src || []).map(s => ` ${link(s.url, `${esc(s.name)}${s.at ? ` ${esc(s.at)}` : ''}`)}`).join('')}</p>`;
-  const fig = r => { if (!r || r.length < 2) return ''; const top = Math.max(...r.map(x => x.v), 1e-9); return `<div class="fig" role="group" data-textfit="off"><h3>숫자로 보면</h3><div class="gap">${r.map(x => `<span>${esc(x.label)}</span><span class="t"><i data-v="${x.v}"${x.on ? ' class="on"' : ''} style="width:${(x.v / top * 100).toFixed(2)}%"></i></span><b>${esc(x.show)}</b>`).join('')}</div></div>`; };
+  const fig = (r, t) => { if (!r || r.length < 2) return ''; const top = Math.max(...r.map(x => x.v), 1e-9); return `<div class="fig" role="group" data-textfit="off"><h3>${esc(t || '숫자로 보면')}</h3><div class="gap">${r.map(x => `<span>${esc(x.label)}</span><span class="t"><i data-v="${x.v}"${x.on ? ' class="on"' : ''} style="width:${(x.v / top * 100).toFixed(2)}%"></i></span><b>${esc(x.show)}</b>`).join('')}</div></div>`; };
   // 따로 보면 작은 사실을 이어 얻은 뜻. 글 하나를 옮긴 지면이 되지 않게 하는 자리(석스님 12/29 07:22)
   const chain = x => `<div class="xj"><h2>이어 읽으면</h2>${(x.join || []).length ? `<ol>${x.join.map(j => `<li>${esc(j.fact)} ${link(j.url, esc(j.on || '원문'))}</li>`).join('')}</ol>` : ''}<p class="so" data-textfit="off">${esc(x.so)}</p>${ours(x)}</div>`;
   const ours = x => x.ours && x.ours.say ? `<p class="xo"><b>우리가 적어 온 것</b> ${esc(x.ours.say)}</p>` : '';
@@ -32,7 +32,7 @@
     if (!L) return `<article class="s3 s3-art s3-x">${top}<header class="ah"><h2>${read}</h2><h1 data-textfit="off">오늘은 X에서 새로 보인 변화가 없다</h1><p>누구나 검색해 볼 수 있는 이야기와 근거를 찾지 못한 글은 싣지 않는다.</p></header><div class="xb${X.split || (X.record || {}).wait ? '' : ' one'}">${X.split ? split(X.split) : ''}${record(X.record)}${X.split ? '' : waiting(X.record)}</div></article>`;
     return `<article class="s3 s3-art s3-x">${top}
       <header class="ah"><h2>${read}</h2><h1 data-textfit="off">${esc(L.title)}</h1></header>
-      <section class="xt" aria-label="가장 먼저 볼 것"><div><p class="big">${esc(L.say)}</p>${fig(L.nums)}${who(L, 1)}</div><div>${chain(L)}<div class="xp">${track(L.level)}${proof(L)}</div></div></section>
+      <section class="xt" aria-label="가장 먼저 볼 것"><div><p class="big">${esc(L.say)}</p>${fig(L.nums, L.num_title)}${who(L, 1)}</div><div>${chain(L)}<div class="xp">${track(L.level)}${proof(L)}</div></div></section>
       <ol class="xg n${S.length}" aria-label="함께 보인 것">${S.map(signal).join('')}</ol>
       <div class="xb${X.split ? '' : ' one'}">${X.split ? split(X.split) : ''}${record(X.record)}</div></article>`;
   }
