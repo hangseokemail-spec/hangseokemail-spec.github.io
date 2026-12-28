@@ -40,7 +40,7 @@
   function article(e, i) {
     const N = e.nums || {}, H = (e.front || {}).hot || [], h = H[i], d = dayOf(edDate(e)), nav = (k, t) => H[k] ? `<a href="#front/${d}/${k + 1}"><small>${t}</small>${fillNums(H[k].title, N)}</a>` : '<span></span>';
     return `<article class="s3 s3-art">
-      <p class="s3-back"><a href="#front/${d}">‹ 첫 장</a><span>${day(d)} · 기사 ${i + 1}/${H.length}</span></p>
+      <p class="s3-back"><a href="#front/${d}">‹ 첫 장</a><span>${e.sample ? "시험 판 · " : ""}${day(d)} · 기사 ${i + 1}/${H.length}</span></p>
       <header><p class="s3-by">${by(h)}</p><h1>${fillNums(h.title, N)}</h1><p class="s3-c">${fillNums(h.concl, N)}</p></header>
       <div class="s3-body">${lines(h.body).map(p => `<p data-g>${fillNums(p, N)}</p>`).join('')}</div>
       <aside>${h.table ? tableHtml(h.table, N) : ''}${h.chart ? chartHtml(h.chart, N) : ''}
