@@ -23,10 +23,11 @@ assert gauge('3억 1,300만 달러, 4분기 회사 전망 2억 7,000만~2억 9,0
 assert gauge('780억 달러', '두 분기 이어 줄어듦') is None and gauge('30% 넘음', '30% 아래') is None and 'lo' not in gauge('+28%, 4분기 회사 전망 20%대 후반', '25% 아래')
 print('눈금과 주당순이익 통과')
 
-from gen import said_range, promise_marks, load_firm
+from gen import said_range, said_words, promise_marks, load_firm
 import json, tempfile
 assert [said_range(x) for x in ('30%대 초반 늘 것', '10%대 후반 감소', '한 자릿수 후반 성장', '10%대 후반~20%대 초반', '늘 것')] == [(30, 33), (-19, -17), (7, 9), (17, 23), None]
 assert said_range('', 'mid to high teens growth') == (14, 19)
+assert [said_words(*x) for x in (('30%대 초반 늘 것',), ('', 'grow in the low 30s'), ('', 'mid to high teens growth'), ('', 'high teens to low 20s'), ('', 'down mid-single digits'), ('', 'better'))] == ['30%대 초반', '30%대 초반', '10%대 중후반', '10%대 후반~20%대 초반', '한 자릿수 중반 감소', None]   # 회사가 말로만 준 전망은 숫자로 바꿔 적지 않는다
 P = lambda **k: {'unit': '%', 'lo': 5, 'hi': 7, 'what': '', 'quote': '', 'later': [], **k}
 assert promise_marks(P(later=[{'on': '2026-04-01', 'change': '올림', 'lo': 8, 'hi': 9, 'quote': ''}]))['now'] == (8, 9)
 assert promise_marks(P(later=[{'on': '2026-04-01', 'change': '올림', 'lo': None, 'hi': None, 'quote': 'better'}])) is None   # 얼마로 바꿨는지 모르면 그리지 않는다

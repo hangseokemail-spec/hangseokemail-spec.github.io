@@ -1166,21 +1166,40 @@ NUMU = re.compile(r'([+−-]?)((?:\d[\d,.]*\s?억\s)?\d[\d,.]*(?:\s?[~∼]\s?\d[
 PHASE = {'초반': (0, 3), '초중반': (0, 6), '중반': (4, 6), '중후반': (4, 9), '후반': (7, 9), 'low': (0, 3), 'mid': (4, 6), 'high': (7, 9)}
 
 
-def said_range(ko, en=''):
-    """말로만 준 범위를 숫자로 옮긴다. '30%대 초반' → (30, 33), '한 자릿수 후반' → (7, 9), 'down mid-single digits' → (-6, -4).
-    우리말 줄을 먼저 읽고, 없으면 영어 원문. 줄었다는 말이면 음수. 못 읽으면 None(그림을 그리지 않는다)."""
-    out = [(int(t or 0) + a, int(t or 0) + b) for t, w in re.findall(r'(?:(\d0)%대|한 자릿수) (초중반|중후반|초반|중반|후반)', ko or '') for a, b in [PHASE[w]]]
+def said_parts(ko, en=''):
+    """말로만 준 범위를 [(십의 자리, 초반·중반·후반)]과 줄어드는지로 읽는다. 우리말 줄을 먼저 읽고, 없으면 영어 원문."""
+    out = [(int(t or 0), w) for t, w in re.findall(r'(?:(\d0)%대|한 자릿수) (초중반|중후반|초반|중반|후반)', ko or '')]
     minus = re.search(r'감소|하락|줄', ko or '')
     if not out:
-        e = (en or '').lower()
+        e, kw = (en or '').lower(), {'low': '초반', 'mid': '중반', 'high': '후반'}
         ten = {'single': 0, 'double': 10, 'teens': 10}
-        out = [(ten.get(k, 0) + PHASE[w][0], ten.get(k, 0) + PHASE[w][1]) if k in ten else (int(k[:2]) + PHASE[w][0], int(k[:2]) + PHASE[w][1])
+        out = [(ten[k] if k in ten else int(k[:2]), kw[w])
                for w, k in re.findall(r'\b(low|mid|high)(?=[- ](?:to[- ](?:low|mid|high)[- ])?(single|double|teens|\d0))', e)]
         minus = minus or re.search(r'\bdown|declin|decreas', e)
+    return out, bool(minus)
+
+
+def said_range(ko, en=''):
+    """말로만 준 범위를 띠의 자리로 옮긴다. '30%대 초반' → (30, 33), '한 자릿수 후반' → (7, 9), 'down mid-single digits' → (-6, -4).
+    줄었다는 말이면 음수. 못 읽으면 None(그림을 그리지 않는다). 이 숫자는 그림에만 쓰고 글로는 적지 않는다(said_words)."""
+    out, minus = said_parts(ko, en)
     if not out:
         return None
-    lo, hi = max(1, min(a for a, _ in out)), max(b for _, b in out)
+    lo, hi = max(1, min(t + PHASE[w][0] for t, w in out)), max(t + PHASE[w][1] for t, w in out)
     return (-hi, -lo) if minus else (lo, hi)
+
+
+def said_words(ko, en=''):
+    """말로만 준 전망을 회사가 한 말 그대로 적는다. 'low 30s' → '30%대 초반', 'mid to high teens' → '10%대 중후반'."""
+    out, minus = said_parts(ko, en)
+    out = sorted(set(out), key=lambda x: (x[0], PHASE[x[1]]))
+    if not out:
+        return None
+    name = lambda t: f'{t}%대' if t else '한 자릿수'
+    (t, w), (t2, w2) = out[0], out[-1]
+    both = {('초반', '중반'): '초중반', ('중반', '후반'): '중후반'}.get((w, w2)) if t == t2 else None
+    said = f'{name(t)} {both or w}' if both or (t, w) == (t2, w2) else f'{name(t)} {w}~{name(t2)} {w2}' if t != t2 else f'{name(t)} {w}~{w2}'
+    return said + (' 감소' if minus else '')
 
 
 def promise_marks(p):
@@ -1188,7 +1207,7 @@ def promise_marks(p):
     if p.get('unit') in (None, ''):
         return None
     pick = lambda x, ko, en: ((x['lo'], x['hi'], 0) if x.get('lo') is not None or x.get('hi') is not None else
-                              (*r, 1) if p['unit'] == '%' and (r := said_range(ko, en)) else None)
+                              (*r, said_words(ko, en)) if p['unit'] == '%' and (r := said_range(ko, en)) else None)
     first = pick(p, p.get('what'), p.get('quote'))
     if not first:
         return None
@@ -1198,7 +1217,7 @@ def promise_marks(p):
             continue
         y = pick(x, '', x.get('quote'))
         if y and p.get('what') and y[2] and first[1] is not None and first[1] < 0 < y[0]:
-            y = (-y[1], -y[0], 1)                          # 줄어드는 폭을 말할 때 부호를 뺀 것
+            y = (-y[1], -y[0], y[2] + ' 감소')                # 줄어드는 폭을 말할 때 부호를 뺀 것
         if x.get('change') in ('올림', '내림') and not y:
             return None                                    # 바꿨다는데 얼마인지 모르면 옛 범위를 지금 것처럼 그리지 않는다
         if y and y[:2] != now[:2]:
@@ -1206,7 +1225,7 @@ def promise_marks(p):
         m = re.search(r'\b(low|lower|high|higher|top|upper) end\b', (x.get('quote') or '').lower())
         end = (x['on'], '낮은 끝' if m[1].startswith('low') else '높은 끝') if m else None
     at = next((x['actual'] for x in reversed(p.get('later') or []) if isinstance(x.get('actual'), (int, float))), None)
-    return {'was': first[:2], 'now': now[:2], 'say': now[2], 'moved': [on['on'], on['change']] if on else None, 'end': end, 'at': at}
+    return {'was': first[:2], 'now': now[:2], 'say': [first[2] or None, now[2] or None], 'moved': [on['on'], on['change']] if on else None, 'end': end, 'at': at}
 
 
 def gauge(now, line):
