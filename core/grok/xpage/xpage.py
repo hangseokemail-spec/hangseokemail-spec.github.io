@@ -98,7 +98,7 @@ def trust():
 
 
 def due(day):
-    return [r for r in calls() if not r.get('result') and str(r.get('check_on') or '9') <= day]
+    return [r for r in calls() if not r.get('result') and str(r.get('check_on') or '9') < day]   # 미국 날짜의 일은 한국의 다음 날 새벽에야 끝난다
 
 
 # ── 물음 ──
@@ -439,6 +439,7 @@ def record(ed, n=3, wait=0):
     if top and all(r['result'] == '맞음' for r in top):
         wrong = next((r for r in done if r['result'] == '틀림'), None)
         top = top[:n - 1] + [wrong] if wrong else top
+    wait = max(wait, 3 - len(top))
     late = sorted((r for r in calls() if not r.get('result')), key=lambda r: str(r.get('check_on') or '9'))[:wait]
     return {**({'wait': [{k: r.get(k) for k in ('who', 'posted', 'text', 'url', 'check_on')} for r in late]} if late else {}),
             'right': sum(r['result'] == '맞음' for r in done), 'n': len(done), 'open': sum(not r.get('result') for r in calls()),
