@@ -8,6 +8,9 @@
  "lines": [
   "08:11 CPU 91.7% · 남은 메모리 9.2GB · 그래픽 26% · 그 밖 23% · codex 20% · chrome 20% · node 11% · python 1%",
   "08:13 CPU 100.0% · 남은 메모리 7.7GB · 그래픽 14% · chrome 57% · 그 밖 52% · codex 8% · node 6% · python 0%",
-  "08:15 CPU 94.5% · 남은 메모리 7.9GB · 그래픽 23% · 그 밖 36% · chrome 22% · codex 11% · node 6% · python 6%"
+  "08:15 CPU 94.5% · 남은 메모리 7.9GB · 그래픽 23% · 그 밖 36% · chrome 22% · codex 11% · node 6% · python 6%",
+  "08:17 CPU 100.0% · 남은 메모리 7.2GB · 그래픽 22% · chrome 818% · 그 밖 23% · node 3% · codex 2% · claude 1%",
+  "08:19 CPU 100.0% · 남은 메모리 7.3GB · 그래픽 4% · chrome 40% · 그 밖 38% · node 4% · git 0%",
+  "08:22 CPU 100.0% · 남은 메모리 5.9GB · 그래픽 9% · chrome 1078% · 그 밖 23% · node 4% · claude 3% · git 2%"
  ]
 }
