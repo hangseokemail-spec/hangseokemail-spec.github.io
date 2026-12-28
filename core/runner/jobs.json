@@ -361,6 +361,75 @@
    "fin_stop": "2026-12-28T20:07+09:00"
   },
   {
+   "name": "firm-promises",
+   "why": "12/29 06:39, 06:45 석스님: 1회용이 아니라 계속 도는 것. 새 어닝콜이 장부에 들어오면 약속을 뽑고, 앞 약속의 결과를 채우고, 다른 AI가 원문과 대조한다",
+   "lane": "codex",
+   "priority": 5,
+   "nice": 15,
+   "repo": "seoks-ledger",
+   "own_clone": "firm",
+   "where": "server",
+   "where_why": "Codex와 agy 로그인이 서버에 있음(finance-map-daily, evo-find와 같음). PC가 꺼져 있어도 이어짐",
+   "mem_mb": 350,
+   "mem_src": "Codex CLI 300MB(finance-map-daily와 같음)",
+   "timeout_min": 80,
+   "cron": [
+    "40 10,15,21 * * *"
+   ],
+   "after": [
+    "radar-call-chase:changed"
+   ],
+   "late_ok_min": 600,
+   "late_why": "안 읽은 콜만 하므로 늦어도 같음",
+   "not_during": [
+    [
+     "04:20",
+     "08:45"
+    ]
+   ],
+   "skip_if": "python3 future/firm/promises.py todo --hub \"$RUNNER_HUB\"",
+   "skip_on": [
+    "cron",
+    "after"
+   ],
+   "checkouts": [
+    {
+     "repo": "news-data",
+     "link": "{tmp}/nd"
+    }
+   ],
+   "env": [
+    "TG_API_ID",
+    "TG_API_HASH"
+   ],
+   "cmd": [
+    "mkdir -p ~/.codex && printf 'cli_auth_credentials_store = \"file\"\\n' > ~/.codex/config.toml",
+    "python3 \"$RUNNER_TMP/nd/tools/codex_auth.py\" load || echo \"Codex 인증 못 불러옴, 다음 회차에\"",
+    "python3 future/firm/promises.py run --hub \"$RUNNER_HUB\" --minutes 50 --max 3"
+   ],
+   "finally": [
+    "python3 \"$RUNNER_TMP/nd/tools/codex_auth.py\" save"
+   ],
+   "commit": [
+    {
+     "paths": [
+      "future/firm/promises"
+     ],
+     "message": "회사의 약속과 결과 {kst_date} {kst_hm}(서버 firm-promises)",
+     "always": true
+    },
+    {
+     "checkout": "{tmp}/nd",
+     "paths": [
+      "config/codex_auth.enc"
+     ],
+     "message": "Codex 인증 갱신(약속과 결과) {kst_date}", "always": true
+    }
+   ],
+   "enabled": false,
+   "off_why": "장부 PR 159가 합쳐지고 서버에서 한 번 시험한 뒤 켬"
+  },
+  {
    "name": "finance-map-put",
    "lane": "quick",
    "priority": 8,
@@ -11688,7 +11757,10 @@
     "radar-consensus:changed",
     "radar-yf:changed",
     "kr-fin:changed",
-    "radar-links:changed"
+    "radar-links:changed",
+    "firm-promises:changed",
+    "firm-strength:changed",
+    "firm-think:changed"
    ],
    "once": "2026-12-11T21:25",
    "once_until": "2026-12-11T23:59",
@@ -11751,6 +11823,137 @@
    "ledger_own_why": "12/26 듀엣 A: 큰 자리의 긴 작업이 장부 기본 사본(seoks-ledger@main) 잠금을 쥔 동안 장부를 쓰는 작은 작업(한 주 표·소화 카드·ETF 판·주간 안건 등)이 자리가 비어도 못 돎(12:16부터 한 시간 넘게) → 장부는 따로 사본 long(긴 작업끼리 함께 씀)",
    "enabled": false,
    "fin_stop": "2026-12-28T20:07+09:00"
+  },
+  {
+   "name": "firm-think",
+   "why": "12/29 06:45 석스님: 1회용이 아니라 계속 도는 것. 새 실적이 나온 회사의 생각과 기록을 아스트라가 다시 쓰고, 코드가 원문 글귀를 맞추고, 네온이 확인한 것만 남긴다",
+   "lane": "codex",
+   "priority": 6,
+   "nice": 15,
+   "repo": "seoks-ledger",
+   "own_clone": "firm",
+   "where": "server",
+   "where_why": "Codex와 agy 로그인이 서버에 있음(finance-map-daily, evo-find와 같음). PC가 꺼져 있어도 이어짐",
+   "mem_mb": 350,
+   "mem_src": "Codex CLI 300MB(finance-map-daily와 같음)",
+   "timeout_min": 80,
+   "cron": [
+    "20 12,17,22 * * *"
+   ],
+   "after": [
+    "firm-promises:changed",
+    "firm-strength:changed"
+   ],
+   "late_ok_min": 600,
+   "late_why": "새 콜과 분기 숫자가 다 들어온 회사만 하므로 늦어도 같음",
+   "not_during": [
+    [
+     "04:20",
+     "08:45"
+    ]
+   ],
+   "skip_if": "python3 future/firm/think.py todo",
+   "skip_on": [
+    "cron",
+    "after"
+   ],
+   "checkouts": [
+    {
+     "repo": "news-data",
+     "link": "{tmp}/nd"
+    }
+   ],
+   "env": [
+    "TG_API_ID",
+    "TG_API_HASH"
+   ],
+   "cmd": [
+    "mkdir -p ~/.codex && printf 'cli_auth_credentials_store = \"file\"\\n' > ~/.codex/config.toml",
+    "python3 \"$RUNNER_TMP/nd/tools/codex_auth.py\" load || echo \"Codex 인증 못 불러옴, 다음 회차에\"",
+    "python3 future/firm/think.py run --hub \"$RUNNER_HUB\" --max 4"
+   ],
+   "finally": [
+    "python3 \"$RUNNER_TMP/nd/tools/codex_auth.py\" save"
+   ],
+   "commit": [
+    {
+     "paths": [
+      "future/firm/views",
+      "future/firm/record"
+     ],
+     "message": "회사의 생각과 기록 {kst_date} {kst_hm}(서버 firm-think)",
+     "always": true
+    },
+    {
+     "checkout": "{tmp}/nd",
+     "paths": [
+      "config/codex_auth.enc"
+     ],
+     "message": "Codex 인증 갱신(회사의 생각) {kst_date}"
+    }
+   ],
+   "enabled": false,
+   "off_why": "장부 PR 158과 허브 PR 631이 합쳐지고 서버에서 한 번 시험한 뒤 켬"
+  },
+  {
+   "name": "firm-front",
+   "why": "12/29 06:45 석스님: 계속 도는 것. 판단을 바꿀 조건을 새 숫자로 재고, 확인된 생각만 기업 TOP100 첫 화면 자료로 옮긴다(AI 안 씀)",
+   "lane": "quick",
+   "priority": 7,
+   "nice": 10,
+   "repo": "seoks-ledger",
+   "own_clone": "watch",
+   "where": "server",
+   "where_why": "비공개 장부의 공시 원문과 맞춰 봄",
+   "mem_mb": 90,
+   "mem_src": "클라우드 세션에서 10곳 추정",
+   "timeout_min": 8,
+   "cron": [
+    "30 10 * * *"
+   ],
+   "after": [
+    "firm-think:changed",
+    "firm-promises:changed",
+    "firm-strength:changed"
+   ],
+   "late_ok_min": 600,
+   "not_during": [
+    [
+     "04:20",
+     "08:45"
+    ]
+   ],
+   "checkouts": [
+    {
+     "repo": "top100",
+     "link": "{tmp}/t100"
+    }
+   ],
+   "cmd": [
+    "python3 future/firm/due.py",
+    "python3 future/firm/front.py --hub \"$RUNNER_HUB\" --to \"$RUNNER_TMP/t100/data/first.json\""
+   ],
+   "commit": [
+    {
+     "paths": [
+      "future/firm/due.json",
+      "future/firm/breaks.jsonl",
+      "future/firm/front"
+     ],
+     "message": "판단을 바꿀 조건과 첫 화면 자료 {kst_date} {kst_hm}(서버 firm-front)",
+     "always": true
+    },
+    {
+     "checkout": "{tmp}/t100",
+     "paths": [
+      "data/first.json"
+     ],
+     "message": "첫 화면 자료 {kst_date} {kst_hm}(서버 firm-front)",
+     "always": true
+    }
+   ],
+   "enabled": false,
+   "off_why": "top100 PR 12가 합쳐진 뒤 켬"
   },
   {
    "name": "radar-flow-check",
@@ -19523,6 +19726,66 @@
    "where": "server",
    "where_why": "공동 시세 풀이 서버에 있음",
    "note": "12/29 06:45 석스님 \"내가 하는 말은 언제나 지속적인 퍼포먼스를 원하는거지 1회용이 아니야\". 주가, 분기 보고서(filings-pull), 분기 숫자(radar-numbers)가 바뀌면 회사마다 다시 셈하고 지난 요구를 실제와 견줌. 새로 받는 자료 없음, AI 0. 쓰는 법 장부 future/firm/expect/README.md. 장부 가지가 main에 합쳐진 뒤에 켤 것. 셈하지 못한 회사가 있으면 실패로 끝나 알림이 가고, 나머지 회사는 그대로 올라감(이유는 status.json)",
+   "enabled": false,
+   "fin_stop": "2026-12-28T20:07+09:00"
+  },
+  {
+   "name": "firm-strength",
+   "lane": "signal",
+   "priority": 6,
+   "repo": "hangseokemail-spec.github.io",
+   "checkouts": [
+    {
+     "repo": "seoks-ledger",
+     "link": "{tmp}/ledger"
+    }
+   ],
+   "after": [
+    "filings-pull:changed"
+   ],
+   "cron": [
+    "50 12 * * *"
+   ],
+   "watch": [
+    {
+     "repo": "hangseokemail-spec.github.io",
+     "paths": [
+      "core/runner/kick/firm-strength.txt"
+     ]
+    }
+   ],
+   "env_opt": [
+    "SEC_UA",
+    "ANTHROPIC_API_KEY",
+    "ANTHROPIC_API_KEY_B"
+   ],
+   "cmd": [
+    "python3 \"$RUNNER_TMP/ledger/future/firm/quality_watch.py\" --hub . --ai"
+   ],
+   "timeout_min": 15,
+   "nice": 15,
+   "commit": [
+    {
+     "checkout": "{tmp}/ledger",
+     "paths": [
+      "future/firm/strength"
+     ],
+     "message": "이익의 튼튼함 {kst_date} {kst_hm}(서버 firm-strength)",
+     "always": true
+    },
+    {
+     "paths": [
+      "core/ops/ask/ledger"
+     ],
+     "message": "이익의 튼튼함 API 장부 {kst_date} {kst_hm}(서버)",
+     "always": true
+    }
+   ],
+   "where": "server",
+   "where_why": "비공개 장부의 공시 원문과 API 키가 서버에 있음",
+   "mem_mb": 120,
+   "mem_src": "추정(회사 하나씩 companyfacts 최대 6MB)",
+   "note": "12/29 석스님 06:45 '지속적인 퍼포먼스를 원하는거지 1회용이 아니야'. 새 분기 보고서가 filings/에 들어온 회사만 SEC 표를 한 번 받아 이익의 튼튼함을 다시 셈함(없으면 SEC를 부르지 않음). 값이 이상하면 앞 기록을 두고 끝 코드 1로 알림. 켜는 순서: filings-pull을 먼저 켜고, 장부 main에 future/firm이 합쳐진 뒤 python3 core/tools/fin_stop.py on --names filings-pull,firm-strength",
    "enabled": false,
    "fin_stop": "2026-12-28T20:07+09:00"
   }

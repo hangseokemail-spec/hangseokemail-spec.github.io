@@ -89,6 +89,8 @@ def fm(v):
     """화면 스크립트 f0와 같은 규칙: 100 아래 소수가 있으면 한 자리, 아니면 .5 올림 정수(쉼표). 전엔 83.0·1,056(짝수 맞춤)으로 화면과 달랐다."""
     if v is None:
         return ''
+    if 0 < abs(v) < 1:   # 1억이 안 되는 금액은 두 자리(0.73억 달러)
+        return f'{v:.2f}'
     i = math.floor(v)
     n = i + 1 if v - i >= 0.5 else i   # Math.round(floor(v+0.5)는 0.49999999999999994에서 1)
     if abs(v) < 100 and n != v:
@@ -100,15 +102,20 @@ def r1(v):
     return None if v is None else round(v, 1)
 
 
+def rk(v):
+    """셈에 쓸 금액. 작은 회사는 한 자리에서 자르면 증가율과 전망 대비가 틀어진다(하트플로 0.729억이 0.7억이 됐음, 12/29)."""
+    return None if v is None else round(v, 3 if abs(v) < 10 else 2 if abs(v) < 100 else 1)
+
+
 def amt_eok(v, unit):
     """콜 카드 값 → 억(같은 통화)."""
     if v is None:
         return None
     u = (unit or '').upper()
     if u.endswith('_B'):
-        return round(v * 10, 1)
+        return rk(v * 10)
     if u.endswith('_M'):
-        return round(v / 100, 1)
+        return rk(v / 100)
     return None
 
 
@@ -123,15 +130,19 @@ def parse_eok(text):
         return None
     s = str(text).replace(',', '')
     s = re.sub(r'±\s*[\d.]+\s*%', '', s)
+    # '25억 5000만'은 25.5억, '2조 5000억'은 25000억으로 먼저 합친다(12/29 — 만 단위를 버려 코히런트 전망 26.5억이 25억으로 나왔음)
+    s = re.sub(r'(\d+)\s*억\s*(\d+(?:\.\d+)?)\s*만', lambda m: f'{int(m[1]) + float(m[2]) / 10000:g}억', s)
+    s = re.sub(r'(\d+)\s*조\s*(\d+(?:\.\d+)?)\s*억', lambda m: f'{int(m[1]) * 10000 + float(m[2]):g}억', s)
+    s = re.sub(r'(?<![\d.억])(\d+(?:\.\d+)?)\s*만\s*(?=달러|유로|원|엔|위안)', lambda m: f'{float(m[1]) / 10000:g}억 ', s)
     num = r'(\d+(?:\.\d+)?)'
     unit = r'(조|억|billion|bn|million|mn|B\b|M\b)'
-    m = re.search(num + r'\s*' + unit + r'?\s*(?:[~∼–]|-(?=\s*\d)|에서|to)\s*' + num + r'\s*' + unit, s, re.I)
+    m = re.search(num + r'\s*' + unit + r'?\s*(?:달러|유로|원|엔|위안)?\s*(?:[~∼–]|-(?=\s*\d)|에서|to)\s*' + num + r'\s*' + unit, s, re.I)
     if m:
         u2 = m.group(4)
         u1 = m.group(2) or u2
         a, b = _conv(float(m.group(1)), u1), _conv(float(m.group(3)), u2)
         if a and b and 0.5 < a / b < 2:
-            return round((a + b) / 2, 1)
+            return rk((a + b) / 2)
     m = re.search(num + r'\s*조(?:\s*' + num + r'\s*억)?', s)
     if m:
         return float(m.group(1)) * 10000 + (float(m.group(2)) if m.group(2) else 0)
@@ -385,7 +396,7 @@ def build(t, R, led, chains, web, K, XALL=None, EST=None):
                      'eps': n.get('eps_gaap') if n.get('eps_gaap') is not None else n.get('eps'), 'cur': True})
     hist = hist[-9:]
     fqs = fq_by_end(hist, C['fq']) if hist else []
-    nn = lambda v, k=1e8: None if v is None else r1(v / k)
+    nn = lambda v, k=1e8: None if v is None else rk(v / k)
     Q = []
     for h, fq in zip(hist, fqs):
         x = xmap.get(h['end'], {})
@@ -399,6 +410,7 @@ def build(t, R, led, chains, web, K, XALL=None, EST=None):
              'rpo': nn(x.get('rpo')) if x.get('rpo') else None, 'ni': nn(x.get('net_income')), 'rnd': nn(x.get('rnd')), 'yfc': bool(x.get('_yf')),
              'yfq': bool(h.get('yf'))}
         Q.append(q)
+    fix_split_eps(Q)
     byfq = {q['fq']: q for q in Q}
     for q in Q:   # 1년 전 성장률이 비면 같은 분기 1년 전(이름으로 찾음)에서
         pq = byfq.get(fq_shift(q['fq'], -4))
@@ -411,7 +423,7 @@ def build(t, R, led, chains, web, K, XALL=None, EST=None):
             Q[-1]['rpo'] = r1(n['rpo'] / 100)
     for q in Q:   # 파생값은 보충이 다 끝난 뒤에
         if q['ocf'] is not None and q['capex'] is not None:
-            q['fcf'] = r1(q['ocf'] - q['capex'])
+            q['fcf'] = round(q['ocf'] - q['capex'], 2) if abs(q['ocf']) < 10 else r1(q['ocf'] - q['capex'])   # 작은 회사는 한 자리로 자르면 영업현금보다 커 보인다
     cur = Q[-1] if Q else {}
     if cur and cur['fq'] != C['fq']:
         cur = {}
@@ -464,7 +476,7 @@ def build(t, R, led, chains, web, K, XALL=None, EST=None):
                 if g_next:
                     break
     if g_next is None and n.get('guide_next_vs_actual') is not None and cur.get('rev'):
-        g_next, g_est = sane(r1(cur['rev'] * (1 + n['guide_next_vs_actual'] / 100))), True
+        g_next, g_est = sane(rk(cur['rev'] * (1 + n['guide_next_vs_actual'] / 100))), True
     g_this = sane(guide_eok('revenue', C['fq'], before=C.get('call_date')))
     est = (EST or {}).get(t)
     gm_next = guide_pct('gross_margin', nfq)
@@ -562,6 +574,12 @@ def build(t, R, led, chains, web, K, XALL=None, EST=None):
         if money and len({u.upper().rsplit('_', 1)[0] for u in units}) > 1:
             continue   # 통화가 섞임
         ser = [[fq_lab(p_), amt_eok(per[p_][1], per[p_][2]) if money else per[p_][1]] for p_ in sorted(per)]
+        # 콜에서 말한 어림값(1,970)이 공시의 같은 값(1,967)이면 공시 값과 긴 흐름을 쓴다 — 한 회사가 화면마다 다른 숫자를 내지 않게
+        x_ = {'수주 잔고': 'rpo', '잉여현금흐름': 'fcf'}.get(nm) if money and ccy == 'USD' else None
+        sec = [[q['lab'], q[x_]] for q in Q if q.get(x_) is not None] if x_ else []
+        if len(sec) >= 3 and all(abs(dict(sec).get(l_, 1e9) - v_) <= max(abs(v_) * .015, .6) for l_, v_ in ser):
+            kp.append({'id': 'm' + str(len(kp) + len(late)), 'name': nm, 'en': en, 'v': fm(sec[-1][1]), 'u': U, 'ser': sec[-6:], 'sub': f"{sec[-1][0]} 값 · SEC 공시", 'src': 'SEC 공시', 'stale': False})
+            continue
         if all(not v_ for _, v_ in ser):
             continue
         u0 = next(iter(units))
@@ -569,7 +587,7 @@ def build(t, R, led, chains, web, K, XALL=None, EST=None):
         last = ser[-1][1]
         lastp = sorted(per)[-1]
         (kp if lastp == C['fq'] else late).append({'id': 'm' + str(len(kp) + len(late)), 'name': nm, 'en': en, 'v': f"{fm(last)}" if money else f"{last:g}", 'u': uu, 'ser': ser,
-                   'sub': f"{fq_lab(lastp)} 값 · 어닝콜 {len(ser)}분기" + ('' if lastp == C['fq'] else ' · 이번 분기 수치는 콜에서 언급되지 않음'), 'src': '어닝콜(회사 발표 숫자)', 'stale': lastp != C['fq']})
+                   'sub': f"{fq_lab(lastp)} 값 · 어닝콜 {len(ser)}번에서 모음" + ('' if lastp == C['fq'] else ' · 이번 분기 수치는 콜에서 언급되지 않음'), 'src': '어닝콜(회사 발표 숫자)', 'stale': lastp != C['fq']})
     for key, nm, en in (('rpo', '수주 잔고', 'RPO'), ('capex', '설비투자', 'CapEx'), ('inv', '재고', 'Inventory'), ('ocf', '영업현금흐름', 'OCF')):
         if len(kp) >= 4:
             break
@@ -647,7 +665,7 @@ def build(t, R, led, chains, web, K, XALL=None, EST=None):
             g = guide_eok(m, p)
             a_ = q.get('rev') if q else None
             if g and a_:
-                kept.append({'item': '매출', 'fq': p, 'guide': r1(g), 'actual': r1(a_), 'diff': round((a_ / g - 1) * 100, 2), 'unit': '%', 'ok': a_ >= g * 0.995})
+                kept.append({'item': '매출', 'fq': p, 'guide': rk(g), 'actual': rk(a_), 'diff': round((a_ / g - 1) * 100, 2), 'unit': '%', 'ok': a_ >= g * 0.995})
         else:
             g = guide_pct(m, p)
             a_ = (num.get((m, p)) or [[None, None]])[-1][1]
@@ -1127,6 +1145,81 @@ def yf_ref(y):
     return out[-6:]
 
 
+def fix_split_eps(Q):
+    """4분기 EPS는 연간에서 아홉 달을 뺀 값이라, 그사이 주식을 쪼개면 흑자인데 마이너스가 된다(서비스나우 25.4Q −4.76).
+    순이익과 부호가 다르고 앞뒤 분기의 주식 수가 서로 맞으면 순이익을 그 주식 수로 나눈 값으로 바꾼다. 맞지 않으면 비운다."""
+    sh = lambda q: q['ni'] / q['eps'] if q.get('ni') and q.get('eps') and q['ni'] * q['eps'] > 0 and abs(q['eps']) >= .1 else None
+    for i, q in enumerate(Q):
+        if not (q.get('ni') and q.get('eps') and q['ni'] * q['eps'] < 0 and str(q['fq']).endswith('Q4')):
+            continue
+        near = [x for x in map(sh, Q[max(0, i - 1):i] + Q[i + 1:i + 2]) if x]
+        q['eps'] = round(q['ni'] / (sum(near) / len(near)), 2) if near and max(near) <= min(near) * 1.1 else None
+
+
+NUMU = re.compile(r'([+−-]?)((?:\d[\d,.]*\s?억\s)?\d[\d,.]*(?:\s?[~∼]\s?\d[\d,.]*)?)\s?(억 달러|만 달러|억|만 건|만|건|달러|%(?!대)|GW|배)(?! 넘음)')
+
+
+def gauge(now, line):
+    """판단을 바꿀 조건을 눈금 하나에 놓을 숫자. '122GW'와 '130GW에 못 미침' → {now:122, line:130, unit:'GW'}.
+    회사 전망의 범위는 lo, hi. 선에 숫자가 없거나 단위가 다르면 None(글로만 적는다)."""
+    def read(t):
+        out = []
+        for g, x, u in NUMU.findall(t):
+            big = re.match(r'(\d[\d,.]*)\s?억\s(\d[\d,.]*)$', x)
+            v = [float(big[1].replace(',', '')) * 1e4 + float(big[2].replace(',', ''))] if big and u.startswith('만') else [float(y.replace(',', '').rstrip('.')) for y in re.split(r'\s?[~∼]\s?', x)]
+            m = {'억 달러': (1e4, '만 달러'), '억': (1e4, '만 달러')}.get(u, (1, u))
+            out.append(([(-1 if g in '−-' and g else 1) * y * m[0] for y in v], m[1]))
+        return out
+    ln = read(line or '')
+    if not ln or len(ln[0][0]) != 1:
+        return None
+    unit, g = ln[0][1], {'line': ln[0][0][0], 'unit': ln[0][1]}
+    # '3억 1,300만 달러, 4분기 회사 전망 2억 7,000만~2억 9,000만 달러'처럼 양쪽에 억이 붙은 범위
+    now = re.sub(r'(\d+)억 ([\d,]+)만~(\d+)억 ([\d,]+)만 달러', lambda m: f"{int(m[1]) * 10000 + int(m[2].replace(',', ''))}~{int(m[3]) * 10000 + int(m[4].replace(',', ''))}만 달러", now or '')
+    now = re.sub(r'(\d[\d,.]*)(억|만)~(\d[\d,.]*)\2', r'\1~\3\2', now)
+    at = 0 if '어림' in now else min([i for i in (now.find('전망'), now.find('목표')) if i >= 0], default=-1)
+    a, b = (now, '') if at < 0 else (now[:at], now[at:])
+    x = next((v for v, u in read(a) if u == unit and len(v) == 1), None)
+    y = next((v for v, u in read(b) if u == unit), None)
+    if x:
+        g['now'] = x[0]
+    if y:
+        g['lo'], g['hi'] = y[0], y[-1]
+    return g if x or y else None
+
+
+def load_firm(led, t, draft=False):
+    """회사 기록(장부 future/firm) — 이어진 변화, 무너질 조건, 약속과 결과, 이익의 튼튼함.
+    만들지 않은 쪽이 확인한 것(checked_by)만 싣는다. draft는 허브 밖 시안에만."""
+    out = {}
+    for k, d in (('rec', 'record'), ('pr', 'promises'), ('st', 'strength')):
+        p = os.path.join(led, 'future', 'firm', d, f'{t}.json')
+        if not os.path.exists(p):
+            continue
+        x = json.load(open(p, encoding='utf-8'))
+        if not (x.get('checked_by') or draft):
+            continue
+        out[k] = x
+    if 'rec' in out:   # 공개 화면에는 장부 안의 자리 이름을 싣지 않는다
+        r = out['rec']
+        out['rec'] = {'change': {k: r['change'].get(k) for k in ('name', 'fact', 'tie', 'tie_why')},
+                      'keep': r['why_money_stays']['keep'], 'against': r['against'],
+                      'breaks': [{k: b.get(k) for k in ('metric', 'now', 'line', 'when', 'why')} | {'g': gauge(b['now'], b['line'])} for b in r['breaks_if']]}
+    if 'st' in out:   # 화면이 쓰는 비율만. 모름은 까닭과 함께 넘긴다
+        m = out['st']['ttm']
+        ob = max((m.get('one_off_below') or {}, m.get('one_off_tax') or {}), key=lambda x: abs(x.get('value') or 0))   # 세전 손익과 세금은 더하지 않고 큰 쪽 하나만
+        big = max(ob.get('parts') or [], key=lambda x: abs(x['value']), default=None)
+        out['st'] = {'below': {'v': ob['value'], 'name': big['name']} if big and ob.get('value') else None,
+                     'end': m['end'], 'note': (out['st'].get('notes') or [None])[0],
+                     **{k: {'v': None if (m.get(k) or {}).get('doubt') else (m.get(k) or {}).get('value'), 'p': (m.get(k) or {}).get('prior'), 'why': (m.get(k) or {}).get('why')}
+                        for k in ('revenue', 'op_income', 'cfo', 'contract_liab_cf', 'sbc', 'revenue_growth', 'revenue_growth_ex_acquired', 'op_margin', 'incremental_op_margin',
+                                  'incremental_op_margin_ex_known_one_off', 'contract_liab_share_of_cfo', 'sbc_share')}}
+    if 'pr' in out:
+        out['pr'] = [{k: p.get(k) for k in ('id', 'said_on', 'who', 'what', 'metric', 'lo', 'hi', 'unit', 'due', 'status', 'quote', 'later', 'key', 'better')}
+                     for p in out['pr'].get('promises') or []]
+    return out or None
+
+
 def inside(path, root):
     a, b = os.path.realpath(path), os.path.realpath(root)
     return os.path.commonpath([a, b]) == b
@@ -1142,7 +1235,10 @@ def main():
     ap.add_argument('--json', help='회사 자료 json을 이 폴더에(점검용)')
     ap.add_argument('--pool', help='데이터풀: 회사·분기마다 자료 json을 <pool>/<T>/<fq>.json에 쌓는다(같은 분기는 새것으로)')
     ap.add_argument('--private', help='비공개 자료 폴더(답 요지·번역) — 허브 밖 --out에만 쓴다')
+    ap.add_argument('--firm-draft', action='store_true', help='확인 전 회사 기록도 싣는다(시안) — 허브 밖 --out에만')
     a = ap.parse_args()
+    if a.firm_draft and inside(a.out, HUB):
+        sys.exit('확인 전 회사 기록은 허브 안에 쓰지 않는다')
     if a.private:   # 비공개판은 어떤 출력도 허브 안에 쓰지 않는다(심볼릭 링크까지 실제 경로로)
         for o in (a.out, a.json, a.pool):
             if o and inside(o, HUB):
@@ -1207,6 +1303,9 @@ def main():
                     D['next_date'] = D['next']['date']
             if t in NO_CALL:
                 D['no_call'] = NO_CALL[t]
+            fm_ = load_firm(a.ledger, t, a.firm_draft)
+            if fm_:
+                D['firm'] = fm_
             D['k8'] = K8.get(t.replace('.', '-')) or []
             if a.private:
                 add_private(D, a.ledger, a.private)
