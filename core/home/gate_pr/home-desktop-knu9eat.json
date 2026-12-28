@@ -3,8 +3,8 @@
  "by": "home-desktop-knu9eat",
  "pr": 565,
  "sha": "baba84c6b9a5",
- "state": "pending",
- "why": "",
+ "state": "failure",
+ "why": "막힘: brief",
  "lines": [
   "22:01 CPU 6.1% · 남은 메모리 15.8GB · 그래픽 0% · 그 밖 7% · git 0%",
   "22:03 CPU 19.0% · 남은 메모리 12.2GB · 그래픽 0% · 그 밖 14% · chrome 7% · git 0%",
@@ -22,6 +22,10 @@
   "brief webkit 1/6: 끝 코드 1 · 237초",
   "brief webkit 2/6: 끝 코드 1 · 246초",
   "brief webkit 3/6: 끝 코드 1 · 252초",
-  "22:16 CPU 92.7% · 남은 메모리 12.7GB · 그래픽 0% · webkit 49% · 그 밖 23% · claude 7% · node 2% · playwright 1%"
+  "22:16 CPU 92.7% · 남은 메모리 12.7GB · 그래픽 0% · webkit 49% · 그 밖 23% · claude 7% · node 2% · playwright 1%",
+  "22:18 CPU 89.3% · 남은 메모리 12.8GB · 그래픽 0% · webkit 64% · 그 밖 22% · playwright 2% · node 1%",
+  "brief webkit 4/6: 끝 코드 1 · 275초",
+  "brief webkit 5/6: 끝 코드 0 · 263초",
+  "brief webkit 6/6: 끝 코드 0 · 257초"
  ]
 }
