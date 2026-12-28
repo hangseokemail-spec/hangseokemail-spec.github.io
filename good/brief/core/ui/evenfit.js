@@ -36,11 +36,11 @@
   function best(el) {
     undo(el); const f0 = n(getComputedStyle(el).fontSize), h0 = el.offsetHeight, K = [1, .985, .97, 1.015]; let top = null, last = 0;
     const go = k => { undo(el); if (k !== 1) { css(el, 'font-size', (f0 * k).toFixed(2) + 'px'); const z = n(getComputedStyle(el).fontSize) / (f0 * k); if (Math.abs(z - 1) > .01) css(el, 'font-size', (f0 * k / z).toFixed(2) + 'px'); }   /* 앱이 글자를 키워 보여 주면(클로드 앱 1.12배) 적은 크기가 한 번 더 커지므로 되나눈다 */ const q = fit(el, 'tight'), s = st.get(el); if (k !== 1) { if (s) s.fz = 1; else el.style.removeProperty('font-size'); } last = k; return q; };
-    for (const k of K) { const q = go(k), s = st.get(el); if (!q || !s) continue; const v = (s.loose || 0) + Math.abs(1 - k) * .35 + (el.offsetHeight > h0 + 1 ? 9 : 0); if (!top || v < top[1]) top = [k, v]; if (k === 1 && v < .05) break; }
+    for (const k of K) { if (k < 1 && f0 >= 14 && f0 * k < 14) continue;   /* 문장은 14px 아래로 줄이지 않는다(12/29: 사파리 핫이슈 본문이 14에서 13.58로 작아졌다) */ const q = go(k), s = st.get(el); if (!q || !s) continue; const v = (s.loose || 0) + Math.abs(1 - k) * .35 + (el.offsetHeight > h0 + 1 ? 9 : 0); if (!top || v < top[1]) top = [k, v]; if (k === 1 && v < .05) break; }
     if (!top) { undo(el); return; } return last === top[0] ? {L: 0, gp: 0, ...(st.get(el).out || {})} : go(top[0]);
   }
   function fit(el, how) {
-    const left = how === true, tight = how === 'tight', TOP = tight ? .13 : .11, GM = tight ? .24 : .4, SHR = tight ? -.03 : -.022, FL = .2;   // tight: 남는 폭을 낱말 사이보다 글자 사이에 더 나눠 끝을 맞춘다(12/27 석스님 "문단 정렬 제대로..아래쪽 도형과 문단 가로폭을 맞춰야지")
+    const left = how === true, tight = how === 'tight', TOP = tight ? .13 : .11, GM = tight ? .24 : .4, SHR = tight ? -.03 : -.022;   // tight: 남는 폭을 낱말 사이보다 글자 사이에 더 나눠 끝을 맞춘다(12/27 석스님 "문단 정렬 제대로..아래쪽 도형과 문단 가로폭을 맞춰야지")
     undo(el); if (!el.isConnected || !el.offsetWidth) return; const c = getComputedStyle(el), fs = n(c.fontSize), f = el.getClientRects(), own = c.columnCount !== 'auto' && +c.columnCount > 1 ? +c.columnCount : 1;
     let W = (f.length > 1 ? f[0].width : el.getBoundingClientRect().width) - n(c.paddingLeft) - n(c.paddingRight) - n(c.borderLeftWidth) - n(c.borderRightWidth); if (own > 1) W = (W - (own - 1) * (c.columnGap === 'normal' ? fs : n(c.columnGap))) / own;
     W = Math.floor(W * 4) / 4 - .5; const TR = tight ? .105 : W < fs * 24 ? .08 : .06;   // 글자 사이를 벌리는 상한: 좁은 칸은 8%
@@ -49,7 +49,7 @@
     const set = (k, v) => el.style.setProperty(k, v, 'important'), rec = {box: [], br: [], w: 0}; st.set(el, rec);
     set('white-space', 'nowrap'); set('text-align', 'left');   // 한 줄로 펴서 잰다
     for (const q of C) { const [l, r] = rectOf(S, q.a, q.b); q.l = l; q.w = r - l; } const gap = []; for (let i = 1; i < N; i++) gap.push(C[i].l - C[i - 1].l - C[i - 1].w); const good = gap.filter(g => g > 0).sort((a, b) => a - b), sp = good[good.length >> 1] || fs * .28,
-      lo = Math.min(0, ...[...el.querySelectorAll('*')].map(k => n(getComputedStyle(k).letterSpacing) - n(c.letterSpacing))), flr = sp + lo;   /* flr: 자간을 더 좁힌 굵은 글씨 안의 빈칸 폭 */
+      lo = Math.min(0, ...[...el.querySelectorAll('*')].map(k => n(getComputedStyle(k).letterSpacing) - n(c.letterSpacing))), flr = sp + lo, FL = Math.min(.2, flr / fs - 1e-6);   /* flr: 자간을 더 좁힌 굵은 글씨 안의 빈칸 폭. FL: 빈칸을 글자의 0.2배보다 좁히지 않는다. 사파리의 명조처럼 처음부터 그보다 좁은 글은 제 폭 아래로만 안 좁힌다(12/29: 0.2로 못 박아 두니 맞는 줄바꿈이 하나도 없다고 보고 문단을 통째로 포기했다) */
     if (C.some(q => q.w > W)) { undo(el); return; }
     // 앞에서부터 채울 때의 줄 수 = 늘리지 않을 상한
     let L0 = 1, x = 0; for (const q of C) { if (x && x + sp + q.w > W) { L0++; x = q.w; } else x += (x ? sp : 0) + q.w; }
@@ -65,7 +65,7 @@
     const cut = []; for (let k = L, b = N; k > 0; k--) { const a = from[k][b]; cut.unshift([a, b]); b = a; }
     // 뒤에서부터 넣는다(앞 글자 자리가 흔들리지 않게)
     const short = new Set(), LS = new Map(), ln = [], at0 = [];   // at0: 줄 안의 단추와 그림
-     rec.gp = 0; for (let k = cut.length - 1; k >= 0; k--) { const [a, b] = cut[k], q = b === N ? {tr: 0, gp: 0} : lay(a, b); rec.gp = Math.max(rec.gp, q.gp); if (q.gp > GP) { q.tr = Math.max(q.tr, Math.min(TOP, (W - q.nat - GP * fs * q.g) / Math.max(1, pc[b] - pc[a] + q.g - 1) / fs)); q.gp = GP; short.add(k); } if (b === N) { const m = cut.length > 1 ? lay(...cut[k - 1]) : null, me = lay(a, b); if (me.nat > W) q.tr = Math.max(Math.min(0, me.tr), Math.min(0, .2 - flr / fs)); }
+     rec.gp = 0; for (let k = cut.length - 1; k >= 0; k--) { const [a, b] = cut[k], q = b === N ? {tr: 0, gp: 0} : lay(a, b); rec.gp = Math.max(rec.gp, q.gp); if (q.gp > GP) { q.tr = Math.max(q.tr, Math.min(TOP, (W - q.nat - GP * fs * q.g) / Math.max(1, pc[b] - pc[a] + q.g - 1) / fs)); q.gp = GP; short.add(k); } if (b === N) { const m = cut.length > 1 ? lay(...cut[k - 1]) : null, me = lay(a, b); if (me.nat > W) q.tr = Math.max(Math.min(0, me.tr), Math.min(0, FL - flr / fs)); }
       const i0 = C[a].a; let first = null;
       if (q.tr || q.gp) for (let i = C[b - 1].b; i > i0;) { const [nd, at] = S[i - 1]; let j = i - 1; while (j > i0 && S[j - 1][0] === nd) j--; i = j; if (at < 0) { (at0[k] = at0[k] || []).push(nd); continue; }
         const s = S[j][1]; if (at + 1 < nd.length) nd.splitText(at + 1); const mid = s > 0 ? nd.splitText(s) : nd, bx = document.createElement('tf-l'), P = mid.parentNode; if (!LS.has(P)) LS.set(P, n(getComputedStyle(P).letterSpacing));
@@ -75,7 +75,7 @@
     for (let pass = 0; pass < 3; pass++) { const fix = [];
       for (let k = 0; k < cut.length - 1; k++) { if (!ln[k]) continue; const g = (ln[k].map(x => x.textContent).join('').match(/[ \t\n]/g) || []).length;   /* '7월 10일'처럼 떼지 않는 빈칸까지 센다. 안 세면 두 배로 벌어지거나 덜 찬다 */  let l = 1e9, r = -1e9; for (const x of [...ln[k], ...(at0[k] || [])]) for (const z of x.getClientRects()) if (z.width) { l = Math.min(l, z.left); r = Math.max(r, z.right); }
         const d = W - (r - l) + Math.max(0, lay(...cut[k]).tr * fs); if (Math.abs(d) > .4 && Math.abs(d) < fs * 2 && !(d > 0 && short.has(k))) fix.push([ln[k], g ? d / g : d, lay(...cut[k]).tr, g, pc[cut[k][1]] - pc[cut[k][0]] + g]); }   // 끝 글자 뒤에 붙는 자간은 줄 밖으로 친다
-      for (const [B, d, tr, g, ch] of fix) for (const bx of B) { if (!g) { css(bx, 'letter-spacing', Math.min(.1 * fs, n(bx.style.letterSpacing) + d / Math.max(1, ch - 1)).toFixed(3) + 'px'); continue; } const w = n(bx.style.wordSpacing) + d, lo = Math.min(0, .2 * fs - flr - tr * fs); css(bx, 'word-spacing', Math.max(w, lo).toFixed(3) + 'px'); if (w < lo) css(bx, 'letter-spacing', (n(bx.style.letterSpacing) - (lo - w) * g / ch).toFixed(3) + 'px'); } /* 빈칸이 글자의 0.2배보다 좁아질 몫은 글자 사이로 */ if (!fix.length) break; }
+      for (const [B, d, tr, g, ch] of fix) for (const bx of B) { if (!g) { css(bx, 'letter-spacing', Math.min(.1 * fs, n(bx.style.letterSpacing) + d / Math.max(1, ch - 1)).toFixed(3) + 'px'); continue; } const w = n(bx.style.wordSpacing) + d, lo = Math.min(0, FL * fs - flr - tr * fs); css(bx, 'word-spacing', Math.max(w, lo).toFixed(3) + 'px'); if (w < lo) css(bx, 'letter-spacing', (n(bx.style.letterSpacing) - (lo - w) * g / ch).toFixed(3) + 'px'); } /* 빈칸이 FL보다 좁아질 몫은 글자 사이로 */ if (!fix.length) break; }
     rec.loose = left ? .075 : Math.max(0, ...cut.slice(0, -1).map(([a, b]) => (W - lay(a, b).nat) / W)); rec.w = Math.round(el.clientWidth); rec.fs = fs; el.dataset.ef = L + '/' + L0 + (left ? 'L' : ''); return rec.out = {L, gp: rec.gp, em: W / fs};
   }
   window.EvenFit = {fit(el, how) { try { return how === 'tight' ? best(el) : fit(el, how); } catch (e) { undo(el); console.warn('고른 줄 맞춤', e); } }, undo, loose: el => (st.get(el) || {}).loose || 0};

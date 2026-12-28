@@ -153,10 +153,11 @@ async function showFront(date, active, art) {
   const el = $('#v-front');
   let e; try { e = await loadEd(date); } catch (err) { if (active()) el.innerHTML = readFail(date); return; }
   if (e.layout === 3) {   // 12/29 판부터 새 첫 장: 총평과 기사만(front3.js)
-    await need('front3.js?v=2');
+    await need('front3.js?v=3');
     if (!active()) return;
     D.cur = dayOf(edDate(e)); archFill(D.cur);
-    window.BRIEF_SHEET3.show(el, e, {art, head: head(e)});
+    head(e);   // 신문 이름 옆 호수
+    window.BRIEF_SHEET3.show(el, e, {art});
     mvBind(el, e.nums || {}, e.asof);
     return;
   }
