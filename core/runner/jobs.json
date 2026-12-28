@@ -9312,6 +9312,8 @@
    "name": "brief-lock",
    "lane": "signal",
    "repo": "hangseokemail-spec.github.io",
+   "own_clone": "watch",
+   "own_clone_why": "12/29: feed-macro가 허브 기본 사본을 20분 쥐어 첫 호 잠금이 08:20에 시작하지 못함. brief-precheck·brief-release와 같은 짧은 작업용 사본으로",
    "priority": 9,
    "cron": [
     "20 8 * * 2-6",

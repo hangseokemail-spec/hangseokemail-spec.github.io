@@ -278,7 +278,8 @@
     if (st.wraps.length) el.normalize(); st.wraps = [];
   }
   const PROPS = ['text-align', 'text-align-last', 'text-wrap', 'word-break', 'letter-spacing', 'overflow-wrap'];
-  const keep = el => PROPS.map(k => [k, el.style.getPropertyValue(k), el.style.getPropertyPriority(k)]);   // 앱이 요소에 직접 적어 둔 꾸밈
+  // 앱이 요소에 직접 적어 둔 꾸밈. white-space는 우리가 고치지 않지만 맨 뒤에 함께 적어 둔다: text-wrap을 지우면 브라우저가 white-space:nowrap까지 지워서, 다시 맞출 때 표의 날짜가 두 줄로 꺾였다(12/29)
+  const keep = el => { const a = PROPS.map(k => [k, el.style.getPropertyValue(k), el.style.getPropertyPriority(k)]), w = el.style.getPropertyValue('white-space'); if (w) a.push(['white-space', w, el.style.getPropertyPriority('white-space')]); return a; };
   const EVEN = () => D.engine === 'even' && window.EvenFit;
   function reset(el) {
     if (EVEN()) EvenFit.undo(el);
@@ -395,7 +396,9 @@
     addEventListener('hashchange', () => setTimeout(() => { document.querySelectorAll(SEL).forEach(el => { if (el.offsetWidth && own(el) && !el.closest(SKIP)) { watch(el, true); q.add(el); } }); soon(); }, 400));
     document.addEventListener('toggle', e => { const d = e.target; if (!d.open || !d.querySelectorAll) return; d.querySelectorAll(SEL).forEach(el => { if (own(el) && !el.closest(SKIP)) { watch(el, true); q.add(el); } }); soon(); }, true);
     const F = document.fonts, again = () => { clearTimeout(ft); ft = setTimeout(() => { gen++; document.querySelectorAll(SEL).forEach(el => { if (el.offsetWidth && own(el)) q.add(el); }); soon(); }, 200); };
-    if (F && F.addEventListener) F.addEventListener('loadingdone', again); else if (F && F.ready) F.ready.then(again);
+    // 사파리는 글꼴을 다 받아도 loadingdone을 보내지 않을 때가 있다(12/29 확인). 그러면 먼저 뜬 글꼴로 잰 폭이 그대로 남아 줄 끝이 모자란다. 그래서 받기 시작하면 다 받을 때까지 상태를 직접 본다
+    let fw = 0; const wait = (n = 0) => { clearTimeout(fw); fw = setTimeout(() => { if (F.status === 'loaded') again(); else if (n < 200) wait(n + 1); }, 150); };
+    if (F && F.addEventListener) { F.addEventListener('loadingdone', again); F.addEventListener('loading', () => wait()); if (F.status !== 'loaded') wait(); } else if (F && F.ready) F.ready.then(again);
   }
   const TextFit = window.TextFit = {v: 4, on: !OFF, stats: {paras: 0, lines: 0, back: 0, ms: 0, runs: 0, lastMs: 0, lastN: 0}, nowrap,
     run(root = document.body) { if (OFF) return; const a = [...root.querySelectorAll(SEL)].filter(own); if (root.matches(SEL) && own(root)) a.unshift(root); mine(() => tune(a)); }, reset, all: ALL};
