@@ -48,5 +48,7 @@ body.rail .mapbox #rail.five .stn{height:27%}#rail.five .stn .ap{bottom:22px}
 .stn .nm:not(:has(em)){padding-right:12px}.stopc li span{white-space:nowrap}
 #rail .fen{isolation:isolate}#rail .fen::after{content:"";position:absolute;inset:0;background:var(--landC,transparent);opacity:var(--landA,0);mix-blend-mode:multiply}
 /* 길: 실선 이어짐, 초록 실선 지금 흐름, 점선 쉼이나 아직 없음, 굵은 빨강 고장 */
-#rail path.on{stroke:#8f7f66;stroke-width:4;stroke-dasharray:none;animation:none}#rail path.on.go{stroke:#2fae70;stroke-width:8}#rail path.no{stroke:none}#rail .bed.cut{stroke-dasharray:9 8;stroke-width:20}#rail path.bad{stroke:#d23c3c;stroke-width:13}
+#rail path.on{stroke:#8f7f66;stroke-width:4;stroke-dasharray:none;animation:none}#rail path.on.go{stroke:#2fae70;stroke-width:8}#rail path.no{stroke:none}#rail .bed.cut{stroke:#cfccc6;stroke-dasharray:9 6;stroke-width:20}#rail path.edge{stroke:#17181c;stroke-width:17}#rail path.late{stroke:#ffc800;stroke-width:12}#rail path.bad{stroke:#d23c3c;stroke-width:13}
 #rail .way.on::after{background:#8f7a50}#rail .way.go::after{background:#2a9a62}#rail .way.no::after{background:#c2ad85}#rail .way.bad::after{background:#c92f2f}
+#rail .way.late::after{background:#17181c}#rail .way.no::after{background:#a39f98}
+@media (max-width:640px){#rail path.on.go{stroke:#12935a;stroke-width:9}#rail .way.go::after{background:#0f8350}}
