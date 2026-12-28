@@ -47,6 +47,7 @@
     ".lead .fig:nth-of-type(3)",
     ".lead .fig:nth-of-type(4)",
     ".verdict",
+    ".market",
     ".arts"
    ],
    "labels": {
@@ -62,9 +63,11 @@
     ],
     ".verdict h2": [
      "가장 강한 반대 근거",
-     "생각을 바꿀 조건",
-     "지난 호의 확인",
-     "시장 전망"
+     "생각을 바꿀 조건"
+    ],
+    ".market h2": [
+     "시장 전망",
+     "지난 호의 확인"
     ]
    },
    "len": {
@@ -87,11 +90,16 @@
     ".arts p:not(.nx)": [
      14,
      40
+    ],
+    ".market p": [
+     20,
+     75
     ]
    },
    "one": [
     ".verdict p",
-    ".arts p:not(.nx)"
+    ".arts p:not(.nx)",
+    ".market p"
    ],
    "count": {
     ".arts li": [
@@ -104,7 +112,7 @@
     ],
     ".scale .on": [
      1,
-     1
+     2
     ]
    }
   },
