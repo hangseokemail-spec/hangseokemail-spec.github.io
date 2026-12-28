@@ -1,0 +1,173 @@
+{
+ "about": "금융 앱을 다시 켜는 순서를 작업실 화면(core/workroom/extra.py의 next 칸)이 읽는 모양으로 적은 것. 근거는 README.md '순서대로 다시 켜기'와 대협의회 결정안(12/28 20:31 석스님 승인). 켜짐과 멈춤은 여기 적지 않는다. 화면이 core/runner/jobs.json에서 직접 센다. 날짜가 바뀌면 stages의 at만 고친다. 공개 파일이라 보유 종목과 계좌는 적지 않는다. 12/28 22:50 석스님 말씀으로 12/31과 1/4 단계는 뺐다(틀이 선 뒤 하나씩).",
+ "updated": "2026-12-28T23:45+09:00",
+ "stages": [
+  {
+   "id": "bench",
+   "at": "2026-12-29T06:10+09:00",
+   "label": "공동 폴더 만들기",
+   "jobs": []
+  },
+  {
+   "id": "brief",
+   "at": "2026-12-29T08:30+09:00",
+   "label": "새 신문 첫 호 공개 예정",
+   "jobs": [
+    "brief-release"
+   ],
+   "fixed": true
+  },
+  {
+   "id": "data2",
+   "at": "2026-12-29T09:15+09:00",
+   "label": "나머지 자료 받기와 채점 켜기",
+   "jobs": [
+    "evo-daily",
+    "feed-reports",
+    "macro-more-daily"
+   ]
+  }
+ ],
+ "apps": [
+  {
+   "id": "brief",
+   "name": "새 신문(브리프와 석코노미)",
+   "jobs": [
+    "brief-release",
+    "brief-lock",
+    "brief-precheck"
+   ],
+   "stage": "brief",
+   "url": "/brief/"
+  },
+  {
+   "id": "radar",
+   "name": "실적 레이더",
+   "jobs": [
+    "radar-rebuild",
+    "radar-sync"
+   ],
+   "stage": "s1231",
+   "url": "/radar/v3/"
+  },
+  {
+   "id": "top100",
+   "name": "기업 TOP100",
+   "jobs": [
+    "top100-daily"
+   ],
+   "stage": "s1231"
+  },
+  {
+   "id": "regime",
+   "name": "시장국면",
+   "jobs": [
+    "regime-daily"
+   ],
+   "stage": "s1231",
+   "url": "/regime/"
+  },
+  {
+   "id": "fund",
+   "name": "펀더멘털 저울",
+   "jobs": [
+    "fund-daily"
+   ],
+   "stage": "s1231",
+   "url": "/fund/"
+  },
+  {
+   "id": "ta",
+   "name": "타점(급락 위험만)",
+   "jobs": [
+    "ta-build"
+   ],
+   "stage": "s1231",
+   "url": "/ta/"
+  },
+  {
+   "id": "stance",
+   "name": "대세 협의체",
+   "jobs": [
+    "stance-check",
+    "stance-decide"
+   ],
+   "stage": "s0104"
+  },
+  {
+   "id": "criteria",
+   "name": "판단 기준",
+   "jobs": [
+    "criteria-judge"
+   ],
+   "stage": "s0104"
+  },
+  {
+   "id": "pb",
+   "name": "석스 콜",
+   "jobs": [
+    "pb-board"
+   ],
+   "stage": "s0104",
+   "url": "/pb/"
+  },
+  {
+   "id": "ports",
+   "name": "추천 포트",
+   "jobs": [
+    "wealth-ports-daily"
+   ],
+   "stage": "s0104"
+  },
+  {
+   "id": "etf",
+   "name": "액티브 ETF",
+   "jobs": [
+    "etf-board"
+   ],
+   "later": "2월 18일 뒤 다시 봄"
+  },
+  {
+   "id": "guru",
+   "name": "구루",
+   "jobs": [
+    "gaps-fill-13f"
+   ],
+   "later": "2월 18일 뒤 다시 봄"
+  },
+  {
+   "id": "chart",
+   "name": "차트 시그널",
+   "jobs": [
+    "chart-daily"
+   ],
+   "later": "날짜 안 정함",
+   "url": "/chart/"
+  },
+  {
+   "id": "acct",
+   "name": "계좌별 추천",
+   "jobs": [
+    "wealth-acct"
+   ],
+   "later": "검증과 석스님 승인 뒤에 켬"
+  },
+  {
+   "id": "alert",
+   "name": "매매 알림",
+   "jobs": [
+    "wealth-trigger-watch"
+   ],
+   "later": "검증과 석스님 승인 뒤에 켬"
+  },
+  {
+   "id": "map",
+   "name": "노선도 자동 점검",
+   "jobs": [
+    "finance-map"
+   ],
+   "later": "날짜 안 정함",
+   "url": "/map/"
+  }
+ ]
+}

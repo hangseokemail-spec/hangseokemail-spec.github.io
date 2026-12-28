@@ -23,14 +23,16 @@
 - 검사와 발행: brief-precheck, brief-lock, brief-release, brief-late-audit, ui-probe-brief
 
 ## 순서대로 다시 켜기 (12/28 20:31 석스님 승인)
+> **12/28 22:50 석스님 "모든 금융앱은 없다고 생각하면되.. 지금 이게 틀을 잡고 나면 그때 자산관리앱도 있는거야", 22:51 "하나씩 완성해 나가면 됨".** 이 말씀이 아래 표보다 새것이다. 12/31과 1/4에 옛 앱을 켜는 일정은 멈춘다. 석스님의 새 말씀 없이는 켜지 않는다. 새 신문과 12/29 낮의 자료 받기, 채점, 고장 알림은 틀의 바탕이라 그대로 한다. 옛 앱의 화면만 새로 고치는 작업(etf-board 등)은 켜지 않는다. 옛 코드와 자료는 지우지 않는다.
+
 대협의회(SC27-1228) 결론을 석스님이 결정 카드에서 고르셨다. 켜는 일은 대협의회 스레드가 맡고, 시험을 통과한 앱만 켠다.
 
 | 때 | 켜는 것 | 상태 |
 |---|---|---|
-| 12/28 밤 | 지나면 다시 못 받는 자료: etf-us-changes, etf-us-changes-kick, rise-relay, etf-funetf-rise, yf-est, yf-est-sp500, radar-consensus, kis-us-close, macro-event-odds | 켬 |
+| 12/28 밤 | 지나면 다시 못 받는 자료: etf-us-changes, etf-us-changes-kick, rise-relay, yf-est, yf-est-sp500, radar-consensus, kis-us-close, macro-event-odds (etf-funetf-rise는 23:32에 다시 끔. FunETF가 자동 접근을 막음) | 켬 |
 | 12/29 낮 | 나머지 자료 받기, 채점, 고장 알림 | 대기 |
-| 12/31 | 실적 레이더, TOP100, 시장국면, 저울, 타점(급락 위험만) | 대기 |
-| 1/4 | 대세, 판단 기준, 석스 콜, 추천 포트를 '검증 전' 표시로 석스님만 보게 | 대기 |
+| 12/31 | 실적 레이더, TOP100, 시장국면, 저울, 타점(급락 위험만) | 멈춤(틀이 선 뒤 다시 정함) |
+| 1/4 | 대세, 판단 기준, 석스 콜, 추천 포트를 '검증 전' 표시로 석스님만 보게 | 멈춤(틀이 선 뒤 다시 정함) |
 | 계속 끔 | 계좌별 추천과 매매 알림(석스님 말씀이 있어야 켬) | 끔 |
 
 ## 계정 A 예약 (이번에 끔)
@@ -58,3 +60,7 @@
 그록 X 수집은 석스님 말씀(12/28 20:17)으로 계속한다. 글은 `core/grok/inbox/`에 쌓이기만 하고, 평가와 다른 앱으로 넘기는 일은 멈춰 있다.
 
 게임, 아이 앱, 독서기록장, 학교, Nova, 단골집, 앨범, 가판대 배포, 서버 백업과 디스크 점검, 텔레그램과 장애 알림. 여러 일을 함께 맡는 편지 전달, 주문서 실행기, 지휘 결과 줍기, 일요일 성장 정리, AI 일감 통로도 남겼다. 이 통로에 금융 일감이 새로 들어오면 맨 위 규칙(CLAUDE.md)에 따라 하지 않는다.
+
+## 노선도 감시만 먼저 켬(12/28 23:15)
+석스님이 12/28 23:10 디자인팀 채팅에서 "노선도 자동 갱신도 오늘 만들어서 내일 어침에 바로 보여줘"라고 하셔서(전략팀이 전함) 12/29 낮에 켤 고장 감시 가운데 노선도 몫을 당겼다. 켠 것: 서버 작업 finance-map, finance-map-put, fresh-map, 깃허브 작업 map-watch.yml. AI를 부르지 않고 옛 앱의 작업을 깨우지 않는다. finance-map-daily는 AI를 부르므로 그대로 쉰다.
+되돌리기: 세 이름을 jobs.json에서 enabled false로, `gh api -X PUT repos/hangseokemail-spec/hangseokemail-spec.github.io/actions/workflows/map-watch.yml/disable`.

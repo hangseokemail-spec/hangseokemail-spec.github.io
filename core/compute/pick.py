@@ -104,11 +104,17 @@ def meters(t=None):
         for aid, lane in (('ca', 'A'), ('cb', 'B')):
             used, why, _, _ = compute.gauge(lane, cfg, rows, t)
             M[aid] = (round(used, 1), why)
+        g = compute.tool_read(t, 'GPT')
+        if g:
+            M['astra'] = (g['used'], f"실측({g['at'][5:16]}, {g['by']})")
         api = cfg['lanes'].get('API') or {}
-        try:
-            d = json.load(open(os.path.join(HUB, f'core/ops/ask/{t:%Y-%m}.json'), encoding='utf-8'))
-            usd = sum(v.get('usd', 0) for v in d.get('month', {}).values() if isinstance(v, dict))
-            M['api'] = (round(usd / float(api.get('month_usd') or 400) * 100, 1), f'이달 ${usd:.0f} / ${api.get("month_usd", 400)}(달 기준)')
+        try:   # 실제로 쓴 돈은 claude_api 장부 하나에서만 센다. 월별 요약 파일은 일부 앱만 담아 35달러처럼 적게 나왔다(12/28)
+            usd, lim = compute.api_spent(t), float(api.get('month_usd') or 400)
+            why = f'이달 ${usd:.0f} / 우리 예산 ${lim:.0f}'
+            if compute.api_blocked(cfg, t):
+                M['api'] = (100.0, why + ', 지금 쓸 수 있는 키 없음')
+            else:
+                M['api'] = (round(usd / lim * 100, 1), why)
         except Exception:
             M['api'] = (None, '장부 못 읽음')
     except Exception as e:
