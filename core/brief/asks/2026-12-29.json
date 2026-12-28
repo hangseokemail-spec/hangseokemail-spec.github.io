@@ -453,6 +453,53 @@
      "date": "2026-12-28"
     }
    ]
+  },
+  {
+   "event_id": "cl:2026-12-29:hbm",
+   "type": "news",
+   "src": [
+    {
+     "name": "SK하이닉스 보도자료",
+     "url": "https://news.skhynix.co.kr/mass-production-hbm4e/",
+     "grade": "A"
+    },
+    {
+     "name": "지디넷코리아",
+     "url": "https://zdnet.co.kr/view/?no=20261227085913",
+     "grade": "A"
+    },
+    {
+     "name": "FAM타임스 회사별 비교",
+     "url": "https://www.famtimes.co.kr/news/articleView.html?idxno=707721",
+     "grade": "A"
+    }
+   ],
+   "nums": [
+    {
+     "v": "32",
+     "u": "GB",
+     "what": "HBM4E 8단 용량",
+     "date": "2026-12-28"
+    },
+    {
+     "v": "20",
+     "u": "%",
+     "what": "HBM4 대비 전력 효율 개선 폭",
+     "date": "2026-12-28"
+    },
+    {
+     "v": "3.74",
+     "u": "%",
+     "what": "SK하이닉스 12/28 하락률",
+     "date": "2026-12-28"
+    },
+    {
+     "v": "48",
+     "u": "GB",
+     "what": "삼성전자 HBM4E 12단 용량",
+     "date": "2026-12-28"
+    }
+   ]
   }
  ]
 }
