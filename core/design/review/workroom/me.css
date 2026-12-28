@@ -129,3 +129,4 @@
 @media (max-height:860px) and (min-width:901px){.mr:not(.end) li+li{padding-left:17px!important}.mr:not(.end) li+li::before{width:11px!important}.mr:not(.end) li+li::after{left:10px!important}}
 .mr.mr:not(.end) .mw{letter-spacing:-.02em;font-size:13px}.tight .mr.mr:not(.end),.mgoing .mr.mr:not(.end){column-gap:3px}
 .snug .mls{gap:11px}.snug.mc{gap:7px;padding-bottom:8px}.snug .mr{gap:3px}.snug .mr li{gap:0}.snug .mr .mteam,.snug .mr .mav{margin-bottom:0}
+.nums .num:last-child b{font-size:17px;letter-spacing:-.04em}

@@ -3,12 +3,20 @@ window.WRMe = (() => {
   const when = iso => { const d = new Date(iso), f = o => new Intl.DateTimeFormat('ko-KR', { timeZone: 'Asia/Seoul', ...o }).format(d), k = x => new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Seoul' }).format(x);
     const n = Math.round((Date.parse(k(d)) - Date.parse(k(Date.now()))) / 864e5), h = +new Intl.DateTimeFormat('en-GB', { timeZone: 'Asia/Seoul', hour: '2-digit', hour12: false }).format(d), m = f({ minute: 'numeric' }).replace(/\D/g, '');
     return [n === 0 ? '오늘' : n === -1 ? '어제' : n === 1 ? '내일' : n === 2 ? '모레' : f({ month: 'numeric', day: 'numeric' }), `${h < 12 ? '오전' : '오후'} ${h % 12 || 12}시${+m ? ` ${+m}분` : ''}`]; };
+  /* 여럿이 나란히 살핀 자리는 한 자리로 묶는다: 만든 이, 함께 본 이들, 확인. 그래도 셋이 넘으면 지금 자리 둘레의 셋만 */
+  function fold(x) {
+    const G = []; for (const s of x.steps || []) { const g = G[G.length - 1]; if (g && g[0].do === s.do) g.push(s); else G.push([s]); }
+    let S = G.map(g => { if (g.length < 2) return g[0]; const live = g.filter(s => s.from && !s.to), ids = [...new Set(g.map(s => s.who))]; const { to, ...o } = live[0] || g[g.length - 1];
+      return { ...o, ...(live.length || g.some(s => !s.to) ? {} : { to: g.map(s => s.to).sort().pop() }), ...(ids.length > 1 ? { team: ids, as: `${ids.length}명 함께` } : {}) }; });
+    if (S.length > 3) { const i = S.findIndex(s => s.from && !s.to), e = i < 0 ? S.length : Math.min(S.length, Math.max(3, i + 2)); S = S.slice(e - 3, e); }
+    return { ...x, steps: S };
+  }
   function html({ data, all, stuck, av, NM, nmOf, esc, dur, answered, goalOf }) {
     const A = (data?.asks || []).filter(a => a.state === 'open' && !answered.has(a.id));
     const hand = stuck.filter(r => r.me && !A.some(a => String(r.task).includes(a.q))), bad = stuck.filter(r => !r.me);
     const go = all.filter(c => c.st.state === 'work' || c.st.state === 'meet'), idle = all.filter(c => ['rest', 'sleep'].includes(c.st.state)), n = A.length + hand.length;
     const nx = (data?.next || []).filter(x => Date.parse(x.at) > Date.now()).slice(0, 3);
-    const R = (data?.relay || []).filter(x => x.steps?.length > 1), open = R.filter(x => x.steps.some(s => !s.to)), fin = R.filter(x => x.steps.every(s => s.to)).slice(0, 3);
+    const R = (data?.relay || []).map(fold).filter(x => x.steps?.length > 1), open = R.filter(x => x.steps.some(s => !s.to)), fin = R.filter(x => x.steps.every(s => s.to)).slice(0, 3);
     const inR = new Set(open.flatMap(x => x.steps.filter(s => s.from && !s.to).map(s => s.who))), solo = go.filter(c => !inR.has(c.m.id));
     const face = (id, k = '') => { const c = all.find(c => c.m.id === id); return c ? av(c.m, 'mav ' + k) : ''; };
     const nm = s => s.as || NM(s.who), who = s => s.team?.length ? `<span class="mteam">${s.team.slice(0, 3).map(id => face(id)).join('')}</span>` : face(s.who);   // as: '디자인팀'처럼 보일 이름, team: 함께 맡은 얼굴들
