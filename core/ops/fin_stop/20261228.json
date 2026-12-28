@@ -4087,5 +4087,24 @@
    "name": "20270122-0930-금융로직-갈아끼우기.md",
    "at": "2026-12-28T20:07+09:00"
   }
+ ],
+ "reopened": [
+  "alpaca-news",
+  "brief-late-audit",
+  "brief-lock",
+  "brief-precheck",
+  "brief-release",
+  "feed-macro",
+  "feed-sec",
+  "fh-earnings",
+  "fresh-gate-brief",
+  "index-watch",
+  "late-fill-fresh",
+  "macro-cmdty",
+  "macro-us",
+  "pool-pack",
+  "prices-daily",
+  "toss-us-close",
+  "ui-probe-brief"
  ]
 }
