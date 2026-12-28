@@ -664,7 +664,7 @@
       if (!n) h = `<p class="done">새 호를 다 읽으셨어요</p>` + bays(dock, 0, 56, W, H - 56, ph || tall ? 2 : 4, {});
       else if (ph) { const top = Math.min(156, H * 0.25), bh = Math.min(H * 0.56, top + (n - 1) * (54 + g)); h = books(iss, W, bh, { lie: 1, lead: n > 1 ? top : 0, most: top }) + bays(dock, 0, bh + g, W, H - bh - g, 2, { small: 1 }); }
       else if (n < 3 && !tall) { const bw = Math.min(n > 1 ? W * PHI : W * 0.5, H * 0.8 * n); h = books(iss, bw, H, { fronts: 1 }) + bays(dock, bw + g * 1.5, 0, W - bw - g * 1.5, H, 2, { small: 1 }); }
-      else { const bh = tall ? H * PHI : Math.max(H * PHI, Math.min(H * 0.7, H - g * 1.4 - ((W + g) / 8 - g) / PAGE - 32)); h = books(iss, W, bh, { lead: 1 - PHI }) + bays(dock, 0, bh + g * 1.4, W, H - bh - g * 1.4, tall ? 4 : 8, { small: 1 }); }
+      else { const bh = tall ? H * PHI : Math.max(H * PHI, Math.min(H * 0.7, H - g * 1.4 - ((W + g) / 8 - g) / PAGE - 32)); h = books(iss, W, bh, n === 1 ? { lie: 1, lead: bh, most: bh, big: 1 } : n < 3 ? { fronts: 1 } : { lead: 1 - PHI }) + bays(dock, 0, bh + g * 1.4, W, H - bh - g * 1.4, tall ? 4 : 8, { small: 1 }); }
     }
 else if (t.id === 'play') h = comic(t, t.ps, W, H, ph);
     else if (t.id === 'people') h = desk(t, t.ps, W, H, ph, ph || tall);
