@@ -80,21 +80,24 @@
   "rows_added": 3864
  },
  "etf-krx-daily": {
-  "at": "2026-12-27T14:17:12+09:00",
-  "basDt": "2026-12-23",
+  "at": "2026-12-28T14:18:49+09:00",
+  "basDt": "2026-12-24",
   "calls": 4,
   "fail_streak": 0,
   "fetched_days": 1,
   "flows_etfs": 56,
-  "last_ok": "2026-12-27T14:17:12+09:00",
+  "last_ok": "2026-12-28T14:18:49+09:00",
   "n": 1206,
   "nav_check": {
    "date": "2026-12-24",
    "exact": 0,
-   "match_0.1pct": 0,
-   "n": 0,
-   "rate": null,
-   "worst": null
+   "match_0.1pct": 49,
+   "n": 56,
+   "rate": 87.5,
+   "worst": [
+    "0271B0",
+    0.807
+   ]
   },
   "ok": true
  },
