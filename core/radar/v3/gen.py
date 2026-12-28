@@ -602,7 +602,7 @@ def build(t, R, led, chains, web, K, XALL=None, EST=None):
     dup = [k for k in kp if k['name'] == '수주 잔고']                # 회사가 말한 전체 잔고와 공시의 남은 계약은 다른 숫자다
     for k in dup:
         if len(dup) > 1 and k['id'] == 'rpo':
-            k['name'] = '남은 계약(공시 기준)'
+            k['name'] = '남은 계약(1년 넘는 것만)'   # 공시는 처음 계약 기간이 1년을 넘는 것만 센다(CAT 10-Q)
     for k_ in late:
         if len(kp) < 4:
             kp.append(k_)
