@@ -26,7 +26,7 @@ STUCK_PAT = re.compile(r'로그인|login|auth|401|403|permission|권한|rclone|q
 ME_PAT = re.compile(r'로그인|login|not authenticated|401|비밀번호|승인', re.I)   # 그중 석스님 손이 필요한 것만(나머지는 서버가 다시 시도)
 READY_WHO = {'grok_': 'grok', 'x_hk': 'grok'}   # 아침 준비 점검 칸 → 구성원
 PROJ = [  # 제목·id 낱말 → 프로젝트(탭) 이름. 위에서부터 먼저 맞는 것
-    (r'작업실|workroom', 'AI 작업실'), (r'레이더|radar|어닝|earn', '실적 레이더'), (r'석코노미|seokonomy|잡지검토', '석코노미'),
+    (r'작업실|상황실|workroom', 'AI 작업실'), (r'레이더|radar|어닝|earn', '실적 레이더'), (r'석코노미|seokonomy|잡지검토', '석코노미'),
     (r'브리프|brief|풍향|wind|turnpts', '석스 브리프'), (r'nova|노바', 'Nova'), (r'점선면', '점선면 개편'),
     (r'13f|guru|구루', '구루들의 생각'), (r'wealth|자산|포트|port', '자산관리사'), (r'rival|council|협의체|brain', '협의체'),
 ]
