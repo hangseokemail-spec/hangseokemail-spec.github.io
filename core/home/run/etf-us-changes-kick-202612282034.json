@@ -1,0 +1,10 @@
+{
+ "job": "etf-us-changes-kick",
+ "why": "watch",
+ "slot": "",
+ "slot_date": "",
+ "changed": [
+  "hangseokemail-spec.github.io@main:core/kick/etf-us-changes.txt"
+ ],
+ "at": "2026-12-28T20:34:09+09:00"
+}
