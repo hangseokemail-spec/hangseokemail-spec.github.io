@@ -37,17 +37,20 @@
   "front": {
    "order": [
     ".tape",
-    ".lead h1",
+    ".hd h1",
+    ".hd .judge",
     ".lead .txt",
-    ".lead .fig:nth-of-type(2)",
     ".lead .fig:nth-of-type(3)",
+    ".lead .fig:nth-of-type(4)",
     ".verdict",
     ".arts"
    ],
    "labels": {
+    ".judge h2": [
+     "우리 판단"
+    ],
     ".verdict h2": [
      "지난 호의 확인",
-     "우리 판단",
      "가장 강한 반대 근거",
      "다음 확인"
     ]
@@ -62,8 +65,8 @@
      240
     ],
     ".verdict p": [
-     14,
-     42
+     20,
+     60
     ],
     ".arts strong": [
      20,
