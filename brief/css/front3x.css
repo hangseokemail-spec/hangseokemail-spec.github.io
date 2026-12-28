@@ -1,11 +1,11 @@
 /* 「X에서 먼저 보인 것」 지면(front3x.js). 크기와 색은 front3.css의 값만 쓴다 */
 .s3-x .ah{padding-bottom:12px}.s3-x .ah h1{margin-bottom:0}
 .s3-x a{text-decoration:underline;text-underline-offset:4px;text-decoration-color:var(--sand)}.s3-x .s3-back a{text-decoration:none}
-/* 얼마나 확인됐나: 세 칸 가운데 지금 자리만 진하게 */
-.s3-x .xl{display:inline-grid;grid-template-columns:repeat(3,56px);gap:3px;font-size:14px;line-height:26px;font-weight:700;text-align:center}
-.s3-x .xl i{text-align:center;background:none;color:var(--mute);font-weight:500;box-shadow:inset 0 0 0 1px var(--rule)}.s3-x .xl .by{background:var(--track)}.s3-x .xl .on{background:var(--sand);color:var(--ink);font-weight:700;box-shadow:none}
-.s3-x .xl[data-level=사실] .on{background:var(--green);color:#fff}.s3-x .xl[data-level=소문] .on{background:none;outline:2px dashed var(--sand);outline-offset:-2px;box-shadow:none}
-.s3-x :is(.xw,.xc){font-size:14px;line-height:1.5;color:var(--mute);text-align:left}.s3-x .xw b{color:var(--ink)}.s3-x .xw>span:not(:empty)::after{content:","}
+/* 얼마나 확인됐나: 사실은 초록, 주장은 모래색, 소문은 점선 */
+.s3-x .xl{font-size:14px;line-height:26px;font-weight:700;padding:0 12px;text-align:center;background:var(--sand);color:var(--ink)}
+.s3-x .xl[data-level=사실]{background:var(--green);color:#fff}.s3-x .xl[data-level=소문]{background:none;outline:2px dashed var(--sand);outline-offset:-2px}
+.s3-x .nb,.s3-x :is(.xw,.xc) a{white-space:nowrap}.s3-x .whole .t{background:var(--track)}
+.s3-x :is(.xw,.xc){font-size:14px;line-height:1.5;color:var(--mute);text-align:left!important}.s3-x .xw b{color:var(--ink)}.s3-x .xw>span:not(:empty)::after{content:","}
 .s3-x .xt{display:grid;grid-template-columns:1fr 1fr;gap:14px 48px;padding:10px 0;border-bottom:3px solid var(--green)}.s3-x .xt>div{display:flex;flex-direction:column;gap:12px}.s3-x .big{font-size:18px;line-height:1.62}
 .s3-x .xp{display:flex;flex-wrap:wrap;gap:4px 14px;align-items:center}.s3-x .xh{display:flex;flex-wrap:wrap;gap:0 12px;align-items:baseline}.s3-x .xz{margin-top:auto;display:grid;gap:3px;padding-top:2px}
 .s3-x .xg{list-style:none;display:grid;grid-template-columns:repeat(3,1fr)}.s3-x .xg.n4{grid-template-columns:repeat(4,1fr)}.s3-x .xg.n2{grid-template-columns:1fr 1fr}.s3-x .xg.n1{grid-template-columns:1fr}
@@ -23,9 +23,9 @@
 .s3 .xd{border-top:1px solid var(--rule)}.s3 .xd a{display:flex;gap:14px;align-items:center;min-height:44px;font-size:16px}.s3 .xd b{color:var(--green);font-size:14px}.s3 .xd span{font-weight:700;text-align:left}.s3 .xd i{font-size:14px;color:var(--mute)}.s3 .xd u{margin-left:auto}
 @media (min-width:900px){.s3-x>.ah+.xb .xr :is(li,p){font-size:16px}.s3-x>.ah+.xb .xr ol{gap:14px}
   /* 쉬는 날: 기다리는 말 열넷을 두 단으로 지면 끝까지 */
-  .s3-x>.ah+.xb.one .xr{padding-right:0}.s3-x>.ah+.xb.one .xr ol{flex:1;grid-auto-flow:column;grid-template:repeat(7,1fr)/1fr 1fr;gap:0 48px}.s3-x>.ah+.xb.one .xr li{font-size:18px;line-height:1.55;align-content:center;border-bottom:1px solid var(--rule);padding:8px 0;grid-template-columns:56px 1fr;gap:14px}.s3-x>.ah+.xb.one .xr li b{font-size:16px;margin-top:2px}}
+  .s3-x>.ah+.xb.one .xr{padding-right:0}.s3-x>.ah+.xb.one .xr ol{flex:1;grid-auto-flow:column;grid-template:repeat(7,1fr)/1fr 1fr;gap:0 48px}.s3-x>.ah+.xb.one .xr li{font-size:18px;line-height:1.55;align-content:start;border-bottom:1px solid var(--rule);padding:20px 0 8px;grid-template-columns:56px 1fr;gap:14px}.s3-x>.ah+.xb.one .xr li b{font-size:16px;margin-top:2px}}
 @media (min-width:1280px){.s3-x .xb{flex:1}.s3 .arts:has(~.xd) .pic{height:60px;margin-top:2px}.s3 .arts:has(~.xd) a{gap:6px}.s3 .xd a{min-height:38px}}
-@media (min-width:900px) and (max-width:1279px){.s3-x .big{font-size:16px}.s3-x .xt{column-gap:32px}.s3-x .xg.n4{grid-template-columns:1fr 1fr}.s3-x .xg.n4 li:nth-child(3){border-left:0;padding-left:0}.s3-x .xg.n4 li:nth-child(n+3){border-top:1px solid var(--rule)}.s3-x .xg.n4 li:nth-child(2){padding-right:0}}
+@media (min-width:900px) and (max-width:1279px){.s3-x .xg .xo{text-align:left}.s3-x .big{font-size:16px}.s3-x .xt{column-gap:32px}.s3-x .xg.n4{grid-template-columns:1fr 1fr}.s3-x .xg.n4 li:nth-child(3){border-left:0;padding-left:0}.s3-x .xg.n4 li:nth-child(n+3){border-top:1px solid var(--rule)}.s3-x .xg.n4 li:nth-child(2){padding-right:0}}
 @media (max-width:899px){.s3-x :is(.xt,.xg,.xg.n2,.xg.n4,.xb){grid-template-columns:1fr}.s3-x .big{font-size:16px}
   .s3-x .xg li,.s3-x .xg li:first-child,.s3-x .xb>section,.s3-x .xb>section+section{border-left:0;border-top:1px solid var(--rule);padding:14px 0}.s3-x .xg li:first-child,.s3-x .xb>section:first-child{border-top:0}
   .s3 .xd a{flex-wrap:wrap;gap:0 10px;padding:8px 0}.s3 .xd span{flex:1 1 100%;order:3}}

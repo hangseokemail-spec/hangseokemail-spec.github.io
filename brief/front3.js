@@ -75,7 +75,7 @@
     const H = (e.front || {}).hot || [], i = Number(art) - 1, was = el.dataset.s3;
     const X = art === 'x' && e.x && window.BRIEF_SHEET3X, open = X || Number.isInteger(i) && H[i], test = e.sample || e.rehearsal ? '시험 판, ' : '';
     if (open && was === 'front') keepY = scrollY;
-    el.innerHTML = X ? X.page(e, dayOf(edDate(e)), test) : open ? article(e, i, test) : front(e, test);
+    el.innerHTML = X ? X.page(e, dayOf(edDate(e)), test, day(edDate(e))) : open ? article(e, i, test) : front(e, test);
     // '1,300억 달러'의 빈칸은 굵은 글씨 밖에 둔다. 줄 끝을 맞출 때 굵은 글씨 안의 빈칸만 더 좁아져 붙어 보였다
     el.querySelectorAll('.s3 p b.n').forEach(b => { const w = b.textContent.trim().split(/ +/); if (w.length > 1 && !b.children.length) b.replaceWith(...w.flatMap((t, k) => { const c = b.cloneNode(false); c.textContent = t; return k ? ['\u00a0', c] : [c]; })); });
     el.dataset.s3 = open ? 'art' : 'front';
