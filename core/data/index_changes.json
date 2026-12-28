@@ -1,34 +1,51 @@
 {
  "v": 1,
- "made": "2026-12-29T06:26+09:00",
+ "made": "2026-12-29T07:41+09:00",
  "_설명": "지수 편입·편출·정기 변경 발표(최근 4일) — core/data/index_watch.py(서버 index-watch). 브리프는 그 판 기준 36시간 안 발표를 핫이슈에 반드시 싣는다(RUN-front 맨 위 상자·checks.py index_check). tickers는 (Nasdaq: X)·(NYSE: X) 꼴만.",
  "items": [
   {
-   "id": "ix:e72fd25493f5",
-   "index": "Nasdaq-100",
+   "id": "ix:01ee9363d1cd",
+   "index": "S&P 500",
    "indexes": [
-    "Nasdaq-100"
+    "S&P 500"
    ],
    "tier": "major",
-   "kind": "편입",
-   "title": "Weekly Recap: Kimberly-Clark joins Nasdaq-100 and completes Kenvue transaction",
-   "link": "https://news.google.com/rss/articles/CBMi1gFBVV95cUxQTmJNYW1DUmF3OFYzT2xNbEUzeENycUVNcHRJeVdtTWRuU3U1SkcyQXl4ZkEtd1YtSVlFRFhkcHVlRm8xQVdkSzJhVmhSNkc1Nmh3eGRXUzZRZ05TMWhqQU5waWpXNWJ6T3NyQXNrY2NJaUtyMTh2UEdrRzlRSXdtNWM0VkZURVQyZS1iSjRveWZocm9rNUdJZFdIZmlraDJUeUhodEVyZ3RmOW4tanBzR1ZBYml1Rmx3VF9yODQwdlhiUEt2bFhPSEJiVlluNDJISnB2eGR3?oc=5",
-   "src": "TradingView",
-   "pub": "2026-12-28T20:00+09:00",
+   "kind": "정기 변경",
+   "title": "Axiom Solutions to join S&P 500 as IonQ enters MidCap 400 in index reshuffle",
+   "link": "https://news.google.com/rss/articles/CBMizAFBVV95cUxQMmxTY3lKa09aaXZlenpieDNwSW1YRDJ1WkNCbTBzRUZIamhIZmpaMGNpd1djTlBGSU5iUkNRV0x0bEE0WDJZZ2NYQVJLYkxFWUFYbFVTVDRIU0I0dzEzcjZtZHBBVHZGRDhPR3ZRTm51MTFPem1mOXFKcDI4SWwzSHAyTVJDM183eXRZUkZ6N015c3hKUGY1THY2a2NRME9rV29NLXB0bmtQakZCa2ZzRzBRcGhLcnVyTWdRT0psWTFnYlBMZWdGck0tcXM?oc=5",
+   "src": "Investing.com",
+   "pub": "2026-12-29T07:35+09:00",
    "tickers": []
   },
   {
-   "id": "ix:cb6151633094",
-   "index": "Nasdaq-100",
+   "id": "ix:8c5a783cb046",
+   "index": "S&P 500",
    "indexes": [
-    "Nasdaq-100"
+    "S&P 500",
+    "S&P MidCap 400",
+    "S&P SmallCap 600"
    ],
    "tier": "major",
    "kind": "편입",
-   "title": "Weekly Recap: Medline reports 10.4% sales growth and joins Nasdaq-100",
-   "link": "https://news.google.com/rss/articles/CBMiyAFBVV95cUxPTzBlNVVoZ2VNX0dtRHg5NUtIWXpmcjBBMmUzWkxLYk8xdjdNNkFyVEVub01ZN3RyN1BmRFVHaW9LaEhQbHNPaGZ4eUlRRDBhMUFSV2UyX0gwaFdmdmF5ajRoWTRSdjhIUnBVS2hLeEQ2QnhmMlBpeTJkemRyb0lyOUo1VUxnT3pJU00wU05VVnRudGJWTnJPR1pzazBkbTh1Z0llbmRaeExlcndqZTFEaDdLR3FELVdmbFJ0X3BGSXZacXFkb3ZVQg?oc=5",
-   "src": "TradingView",
-   "pub": "2026-12-28T20:00+09:00",
+   "title": "S&P 500 to add Axiom Solutions; IonQ to join S&P MidCap 400; others added to S&P SmallCap 600",
+   "link": "https://news.google.com/rss/articles/CBMi8wFBVV95cUxQcVd0TlA3T0xfTElCaV9ZUkZZMG9MSTNjRnd3bUFqWHNmZllQcW9mcllBZHUxbnptdUh3N0NRNkV4VGg5bFB3dDhBdTZwb3FrMll1RlFaQkJHZE1KLU5NeWZSOTM0Z1ViMDFCYmpBYkc2VC1WSUNTT2pmclRHWXh6NGltRGxwV285MUdtb2FBaV9jbkkyVHVVRHhmck14MkViRGhTcjhidENScHFUUkJGaG5XeXZXdU1WaGFkNGx3THRuRlM5RVNpNWlmRWRtV2NRV0d2NE1nbWFKWmlaWG1kUjYtNFB2dl9rZ3daV1Vjbkwyc28?oc=5",
+   "src": "StreetInsider",
+   "pub": "2026-12-29T07:33+09:00",
+   "tickers": []
+  },
+  {
+   "id": "ix:eecf5d4e9617",
+   "index": "S&P 500",
+   "indexes": [
+    "S&P 500",
+    "S&P MidCap 400"
+   ],
+   "tier": "major",
+   "kind": "편입",
+   "title": "Flex will join the S&P 500 and IonQ will join the S&P MidCap 400, according to S&P Dow Jones Indices",
+   "link": "https://news.google.com/rss/articles/CBMi5wFBVV95cUxQeFBxMjF0YVdxaFFJM2VFZWIzOTIxQmlHU3JzZ1AzRkVvNUg0ZWQzNE1Femw0UWFjWXJKblFjX2FGLWk5S0VYaThmUm9wWU9MU0p1a05iS2szNUFveWU4eU1WTFJrMjdzVk9fVC1NTl80ZDdmcEs1ZDBvQXNGZEpYSkVzMkhsWkhOVHVYeWlzY2p4cTlpZHl0UjNUcWZUaU1HYTBPMVpLUUx5aGx3Q0QtYmpmUVJGXzRUUE5TWm9sNGhlaXJSa1ZhOU1BZTZ5TDVUMkMzNFZoQ0pVNFktTmhtOEZKTjQ5YTg?oc=5",
+   "src": "www.marketscreener.com",
+   "pub": "2026-12-29T07:31+09:00",
    "tickers": []
   },
   {
@@ -1306,12 +1323,42 @@
     "weekly"
    ],
    "pub": "2026-12-28T20:00+09:00"
+  },
+  {
+   "id": "ix:eecf5d4e9617",
+   "index": "S&P 500",
+   "sig": [
+    "flex",
+    "ionq",
+    "s&p"
+   ],
+   "pub": "2026-12-29T07:31+09:00"
+  },
+  {
+   "id": "ix:8c5a783cb046",
+   "index": "S&P 500",
+   "sig": [
+    "axiom",
+    "ionq",
+    "solutions"
+   ],
+   "pub": "2026-12-29T07:33+09:00"
+  },
+  {
+   "id": "ix:01ee9363d1cd",
+   "index": "S&P 500",
+   "sig": [
+    "axiom",
+    "ionq",
+    "solutions"
+   ],
+   "pub": "2026-12-29T07:35+09:00"
   }
  ],
  "status": {
-  "at": "2026-12-29T06:26+09:00",
+  "at": "2026-12-29T07:41+09:00",
   "ok": true,
-  "raw": 209,
+  "raw": 206,
   "calls": {
    "google": 11,
    "PR Newswire": 1,
@@ -1320,15 +1367,15 @@
   "src": {
    "gn:\"set to join S&P 500\"": 2,
    "gn:\"S&P 500\" index changes": 29,
-   "gn:\"join the S&P 500\"": 6,
+   "gn:\"join the S&P 500\"": 7,
    "gn:\"Nasdaq-100\" annual reconstitution": 6,
    "gn:\"added to the Nasdaq-100\"": 11,
    "gn:\"join the Nasdaq-100\"": 9,
    "gn:\"Dow Jones Industrial Average\" change join replace": 0,
-   "gn:Russell reconstitution": 9,
-   "gn:\"S&P MidCap 400\" \"S&P SmallCap 600\" join": 6,
+   "gn:Russell reconstitution": 8,
+   "gn:\"S&P MidCap 400\" \"S&P SmallCap 600\" join": 5,
    "gn:\"S&P Dow Jones Indices\" site:prnewswire.com": 0,
-   "gn:Nasdaq-100 site:globenewswire.com": 91,
+   "gn:Nasdaq-100 site:globenewswire.com": 89,
    "PR Newswire": 20,
    "GlobeNewswire": 20
   }
