@@ -1,10 +1,21 @@
 #!/usr/bin/env node
 /* 브리프가 바뀌지 않을 것을 지켰는지 잰다. 값은 fixed.json.
-   node fixed.js front <주소나 파일> · node fixed.js article <주소나 파일>   어긋난 곳이 있으면 1로 끝난다 */
+   node fixed.js front <주소나 파일> · node fixed.js article <주소나 파일> · node fixed.js pair <첫 장> <기사>   어긋난 곳이 있으면 1로 끝난다 */
 const fs = require('fs'), path = require('path'), {chromium} = require('playwright');
 const F = JSON.parse(fs.readFileSync(path.join(__dirname, 'fixed.json'), 'utf8'));
+// 첫 장과 그 주제를 다룬 기사는 같은 조건으로 판단을 거둔다
+async function pair(front, article) {
+  const b = await chromium.launch(), said = [];
+  for (const [u, box] of [[front, '.verdict>div'], [article, '.chk>div']]) {
+    const p = await b.newPage(); await p.goto(/^https?:/.test(u) ? u : 'file://' + path.resolve(u));
+    said.push(await p.evaluate(box => { const e = [...document.querySelectorAll(box)].find(e => e.querySelector('h2').textContent.includes('생각을 바꿀 조건')); return e ? e.querySelector('p').textContent.trim() : ''; }, box));
+  }
+  await b.close(); const ok = said[0] && said[0] === said[1];
+  console.log(ok ? '첫 장과 기사의 판단 조건이 같음' : `판단 조건이 다름: ${said.join(' / ')}`); process.exit(ok ? 0 : 1);
+}
 (async () => {
-  const [kind, where] = process.argv.slice(2), S = F.sheets[kind];
+  const [kind, where, second] = process.argv.slice(2), S = F.sheets[kind];
+  if (kind === 'pair' && second) return pair(where, second);
   if (!S || !where) { console.error('쓰는 법: node fixed.js front|article <주소나 파일>'); process.exit(2); }
   const url = /^https?:/.test(where) ? where : 'file://' + path.resolve(where), b = await chromium.launch(), bad = [];
   for (const [w, h] of [[1366, 1024], [390, 844]]) {
@@ -41,6 +52,9 @@ const F = JSON.parse(fs.readFileSync(path.join(__dirname, 'fixed.json'), 'utf8')
       for (const e of $('.ten')) {
         for (const s of e.querySelectorAll('small')) if (!/\d+%.*\d+회/.test(t(s))) out.push(`비율과 센 횟수가 없음: ${t(s)}`);
       }
+      // 어디까지 왔나에는 지금 몇 %인지 적고, 켜진 칸과 맞아야 한다
+      const now = $('[data-now]')[0], on = $('.scale .on')[0];
+      if (on) { const v = now ? parseFloat(t(now)) : NaN, at = [...on.parentElement.children].indexOf(on); if (isNaN(v)) { if (!/\d/.test(now ? t(now) : '')) out.push('어디까지 왔나에 지금 값이 없음'); } else if (at !== (v < 2 ? 0 : v <= 20 ? 1 : 2)) out.push(`지금 값 ${v}%와 켜진 칸이 다름`); }
       for (const e of $('.src span')) if (!/\d/.test(t(e.querySelector('small') || e))) out.push(`출처에 날짜가 없음: ${t(e)}`);
       // 한 화면
       if (document.documentElement.scrollWidth > w) out.push('가로로 넘침');

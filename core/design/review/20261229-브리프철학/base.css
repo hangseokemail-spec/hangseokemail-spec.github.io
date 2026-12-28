@@ -52,3 +52,8 @@ main{max-width:1604px;margin:auto;padding:0 24px 20px}h1{font:900 46px/1.24 var(
 @media(max-width:899px){.judge .scale small{display:block}}
 @media(min-width:1280px){.lead{padding-top:18px;row-gap:20px}.share i{line-height:40px}.gap .t{height:40px}.share,.gap{margin-top:12px;row-gap:10px}.verdict{margin-top:16px}}
 @media(min-width:1280px) and (max-height:900px){.lead{padding-top:12px;row-gap:12px}.share i{line-height:32px}.gap .t{height:32px}}
+
+.judge b{color:var(--ink);font-size:16px}.scale{column-gap:4px}
+@media(max-width:899px){.judge>div:first-child{display:flex;gap:12px;align-items:baseline}}
+@media(min-width:1280px){.art .side{gap:20px}.day.big i{min-height:80px}.art .gap .t{height:32px}.art .share i{line-height:36px}}
+@media(min-width:1280px){.art .side{gap:18px}}
