@@ -34,6 +34,11 @@
   "02:26 CPU 41.4% · 남은 메모리 9.4GB · 그래픽 0% · 그 밖 17% · chrome 17% · webkit 1% · claude 0%",
   "pb webkit 4/4: 1200초 넘어 끊음 — 한 번 더",
   "02:28 CPU 68.5% · 남은 메모리 10.1GB · 그래픽 11% · chrome 2646% · 그 밖 19% · webkit 5% · git 4% · playwright 0%",
-  "02:30 CPU 46.1% · 남은 메모리 10.1GB · 그래픽 8% · chrome 31% · 그 밖 30% · webkit 1% · playwright 0%"
+  "02:30 CPU 46.1% · 남은 메모리 10.1GB · 그래픽 8% · chrome 31% · 그 밖 30% · webkit 1% · playwright 0%",
+  "02:33 CPU 33.9% · 남은 메모리 9.8GB · 그래픽 0% · chrome 16% · 그 밖 7% · webkit 1% · git 1% · codex 0%",
+  "02:35 CPU 100.0% · 남은 메모리 10.0GB · 그래픽 16% · webkit 42% · 그 밖 23% · chrome 15% · node 3% · playwright 3%",
+  "pb webkit 2/4: 1200초 넘어 끊음",
+  "02:37 CPU 99.7% · 남은 메모리 10.1GB · 그래픽 8% · webkit 34% · 그 밖 26% · chrome 26% · node 3% · playwright 2%",
+  "pb webkit 3/4: 1200초 넘어 끊음"
  ]
 }
