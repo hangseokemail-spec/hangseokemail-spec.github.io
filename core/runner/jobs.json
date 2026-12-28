@@ -428,7 +428,8 @@
      "always": true
     }
    ],
-   "enabled": true,
+   "enabled": false,
+   "off_why": "12/29 08:53 석스님 \"금융과 관련된 모든 것은 현시간부로 스톱\"",
    "note": "깨우기 파일(core/runner/kick/firm-promises.txt) 내용이 바뀌면 한 번 시험한다: HTFL의 첫 콜을 처음부터 읽어 promises/_test/에만 남기고, 화면이 읽는 표는 건드리지 않는다"
   },
   {
