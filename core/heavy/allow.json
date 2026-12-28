@@ -1,6 +1,13 @@
 {
  "about": "깃허브 Actions에서 돌려도 되는 무거운 계산 목록(core/heavy/README.md). 이름 → cmd(저장소 맨 위에서), paths(결과로 올릴 곳), timeout_min, private(선택).",
  "items": {
+  "sunday-talk": {
+   "cmd": "python3 core/heavy/sunday_talk.py",
+   "paths": [],
+   "timeout_min": 100,
+   "home_only": true,
+   "note": "2026-12-29 석스님 일요일 기자 모임 준비. 집 컴퓨터에서만 돌고 비공개 장부에 올린다. args는 ready|learn 과 날짜"
+  },
   "selftest": {
    "cmd": "python3 -c \"import os,platform;m=os.sysconf('SC_PAGE_SIZE')*os.sysconf('SC_PHYS_PAGES')/2**30;print('러너', platform.machine(), os.cpu_count(), 'CPU', round(m,1), 'GB')\"",
    "paths": [],
