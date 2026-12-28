@@ -361,6 +361,75 @@
    "fin_stop": "2026-12-28T20:07+09:00"
   },
   {
+   "name": "firm-promises",
+   "why": "12/29 06:39, 06:45 석스님: 1회용이 아니라 계속 도는 것. 새 어닝콜이 장부에 들어오면 약속을 뽑고, 앞 약속의 결과를 채우고, 다른 AI가 원문과 대조한다",
+   "lane": "codex",
+   "priority": 5,
+   "nice": 15,
+   "repo": "seoks-ledger",
+   "own_clone": "firm",
+   "where": "server",
+   "where_why": "Codex와 agy 로그인이 서버에 있음(finance-map-daily, evo-find와 같음). PC가 꺼져 있어도 이어짐",
+   "mem_mb": 350,
+   "mem_src": "Codex CLI 300MB(finance-map-daily와 같음)",
+   "timeout_min": 80,
+   "cron": [
+    "40 10,15,21 * * *"
+   ],
+   "after": [
+    "radar-call-chase:changed"
+   ],
+   "late_ok_min": 600,
+   "late_why": "안 읽은 콜만 하므로 늦어도 같음",
+   "not_during": [
+    [
+     "04:20",
+     "08:45"
+    ]
+   ],
+   "skip_if": "python3 future/firm/promises.py todo --hub \"$RUNNER_HUB\"",
+   "skip_on": [
+    "cron",
+    "after"
+   ],
+   "checkouts": [
+    {
+     "repo": "news-data",
+     "link": "{tmp}/nd"
+    }
+   ],
+   "env": [
+    "TG_API_ID",
+    "TG_API_HASH"
+   ],
+   "cmd": [
+    "mkdir -p ~/.codex && printf 'cli_auth_credentials_store = \"file\"\\n' > ~/.codex/config.toml",
+    "python3 \"$RUNNER_TMP/nd/tools/codex_auth.py\" load || echo \"Codex 인증 못 불러옴, 다음 회차에\"",
+    "python3 future/firm/promises.py run --hub \"$RUNNER_HUB\" --minutes 50 --max 3"
+   ],
+   "finally": [
+    "python3 \"$RUNNER_TMP/nd/tools/codex_auth.py\" save"
+   ],
+   "commit": [
+    {
+     "paths": [
+      "future/firm/promises"
+     ],
+     "message": "회사의 약속과 결과 {kst_date} {kst_hm}(서버 firm-promises)",
+     "always": true
+    },
+    {
+     "checkout": "{tmp}/nd",
+     "paths": [
+      "config/codex_auth.enc"
+     ],
+     "message": "Codex 인증 갱신(약속과 결과) {kst_date}", "always": true
+    }
+   ],
+   "enabled": false,
+   "off_why": "장부 PR 159가 합쳐지고 서버에서 한 번 시험한 뒤 켬"
+  },
+  {
    "name": "finance-map-put",
    "lane": "quick",
    "priority": 8,
