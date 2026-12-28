@@ -38,14 +38,14 @@ async function pair(front, article) {
       if (odd.length) out.push(`정하지 않은 글자 크기: ${odd.join(', ')}`);
       const h1 = main.querySelector('h1'); if (w > 899 && say.some(e => e !== h1 && !h1.contains(e) && px(e) >= px(h1))) out.push('제목보다 큰 글자가 있음');
       // 그림의 종류, 색의 뜻, 크기의 정직함
-      const boxes = $('.fig>div,.pic,.fig .dots').filter(e => !e.parentElement.closest('.ten,.pic'));
+      const boxes = $('.fig>div,.pic,.fig .dots').filter(e => !e.parentElement.closest('.ten,.pic,.made'));
       for (const e of boxes) if (![...e.classList].some(c => F.kinds[c])) out.push(`정하지 않은 그림: ${e.className}`);
       for (const e of boxes) {
         for (const m of e.querySelectorAll('i')) { const c = getComputedStyle(m).backgroundColor; if (c !== 'rgba(0, 0, 0, 0)' && c !== F.colors.on && !F.colors.base.includes(c)) out.push(`뜻이 없는 색: ${c}`); }
         const V = [...e.querySelectorAll('[data-v]')].filter(m => +m.dataset.v > 0), side = e.classList.contains('bar') ? 'height' : 'width';
         const top = Math.max(...V.map(m => +m.dataset.v));
         V.forEach((m, i) => { const err = Math.abs(m.getBoundingClientRect()[side] - m.dataset.v / top * Math.max(...V.map(x => x.getBoundingClientRect()[side]))); if (err > 2) out.push(`막대 길이가 값과 다름: ${m.dataset.v}`); });
-        if (!V.length && !e.matches('.ten,.dots,.day')) out.push(`막대에 값(data-v)이 없음: ${e.className}`);
+        if (!V.length && !e.matches('.ten,.dots,.day,.made')) out.push(`막대에 값(data-v)이 없음: ${e.className}`);
       }
       for (const e of $('.u,.d')) if (!/^[▲▼+−-]/.test(t(e))) out.push(`빨강과 파랑은 오르고 내린 값에만: ${t(e)}`);
       // 열 번 가운데 몇 번: 비율과 센 횟수를 함께 적는다

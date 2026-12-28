@@ -57,3 +57,7 @@ main{max-width:1604px;margin:auto;padding:0 24px 20px}h1{font:900 46px/1.24 var(
 @media(max-width:899px){.judge>div:first-child{display:flex;gap:12px;align-items:baseline}}
 @media(min-width:1280px){.art .side{gap:20px}.day.big i{min-height:80px}.art .gap .t{height:32px}.art .share i{line-height:36px}}
 @media(min-width:1280px){.art .side{gap:18px}}
+
+.made{display:grid;grid-template-columns:auto 1fr auto;gap:10px 18px;align-items:center;margin-top:12px}.made .dots i{width:22px;height:22px}
+@media(max-width:899px){.art{display:flex;flex-direction:column;gap:22px}.body,.side{display:contents}.body section:nth-child(1){order:1}.side .fig:nth-child(1){order:2}.body section:nth-child(2){order:3}.side .fig:nth-child(2){order:4}.body section:nth-child(3){order:5}.side .fig:nth-child(3){order:6}.side .chk{order:7}.made{gap:10px 8px}.made .dots{gap:4px}.made .dots i{width:17px;height:17px}}
+@media(min-width:1280px){.article .day.big i,.art .day.big i{min-height:66px}.art .side{gap:14px}.made{margin-top:8px;row-gap:7px}.made .dots i{width:20px;height:20px}.art .day.big{margin-top:8px}.body{justify-content:space-between}}
