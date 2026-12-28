@@ -103,7 +103,7 @@ function buildMap() {
   buildDoors();
   // 12/19 석스님 "오늘 끝·입구 창구는 뺌" — 입구·창구 띠와 '오늘 끝' 진열장은 만들지 않음(점검 ② ⑤)
   const mb = el('div', 'mbox', null, '<span>📮</span><b></b>'); mb.id = 'mbox'; mb.hidden = true; mb.dataset.textfit = 'off'; map.append(mb);
-  mb.addEventListener('click', e => { e.stopPropagation(); const L = REAL().filter(needsMe); toast(L.length ? '석스님 손 필요: ' + L.map(c => `${nmOf(c)} — ${c.st.waiting_on || c.st.task}`).join(' · ') : '석스님 손이 필요한 일은 없습니다'); });
+  mb.addEventListener('click', e => { e.stopPropagation(); const L = myTurn(); toast(L.length ? '석스님 손 필요: ' + L.map(c => `${nmOf(c)} — ${c.st.waiting_on || c.st.task}`).join(' · ') : '석스님 손이 필요한 일은 없습니다'); });
 }
 // 방을 누르면 그 방 문을 열고 들여다보듯 가까이(다시 누르면 그 방 자세히), 빈 곳·✕는 전체로
 let zoomed = null;
@@ -771,6 +771,8 @@ function apply(id, st, instant) {
   go(c, d);
 }
 const REAL = () => Object.values(chars).filter(c => !c.m.clone);
+// 12/28: 승인실 질문과 동시에 하는 일은 분신에만 실리는데 본체만 세어, 질문이 기다려도 '손 필요한 일 없음'으로 나왔다. 합치러 돌아가는 분신은 뺀다
+const myTurn = () => Object.values(chars).filter(c => !c.dying && needsMe(c));
 /* 분신 — 한 계정이 동시에 하는 다른 일마다 그 방에 같은 캐릭터를 하나 더 세운다(12/18 석스님 "그림방에 사람 없는데?").
    일 하나 = 캐릭터 하나 = 카드 한 줄이라 지도와 카드가 늘 같다. 끝난 분신은 입구로 나가 사라진다. */
 /* 12/19 석스님 "오퍼스 A, 페이블 B … 동시에 여럿이면 오퍼스 A1, A2" — 계정 A·B 클로드는 모델+계정(+번호)으로 부름 */
@@ -969,7 +971,7 @@ function renderSide() {
   K[3].reverse();
   const kt = x => `<div class="kt${x.s === 'stuck' ? ' stuck' : ''}"><p>${esc(x.t)}</p><small>${esc(x.pj)}</small>${x.who && chars[x.who] ? `<i style="background:${mcol(x.who)}">${esc(NM(x.who))}</i>` : ''}</div>`;
   const kc = i => `<div class="kc"><h4>${['접수 일감', '배정 일감', '진행 일감', '끝난 일감'][i]}<span>${K[i].length}</span></h4>${K[i].slice(0, 6).map(kt).join('')}</div>`;
-  const ME = all.filter(needsMe).sort((a, b) => waitMin(b.st) - waitMin(a.st));
+  const ME = myTurn().sort((a, b) => waitMin(b.st) - waitMin(a.st));
   const meBox = `<div class="kme${ME.length ? ' on' : ''}"><h4>${ME.length ? `석스님 손 필요 <span>${ME.length}</span>` : '석스님 손 필요한 일 없음'}</h4>${ME.slice(0, 3).map(c => `<p>${av(c.m)}<b>${esc(nmOf(c))}</b> ${esc(c.st.waiting_on || c.st.task || '')}<s>${dur(c.st.since || c.st.last)}</s></p>`).join('')}</div>`;
   const slim = !K[0].length && !K[1].length;   // GPT: 접수·배정이 0이면 접어서 자리를 비움
   $('#kan').className = 'kan' + (slim ? ' slim' : '');
