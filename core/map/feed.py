@@ -40,7 +40,7 @@ def line(x, own=None):
     for t in (own, str(x.get('what') or '').strip() if x.get('kind') == '뷰' else re.split(r'(?<=다\.)\s', str(x.get('what') or '').strip())[0]):   # 뷰는 첫 문장만 떼면 바뀐 숫자가 빠진다
         if t and len(t) <= LINE:
             return t
-    return PLAIN.get(x.get('kind'), '바뀐 것이 있습니다.')
+    return '도는 시각을 바꿨습니다.' if str(x.get('what')).startswith('도는 시각:') else PLAIN.get(x.get('kind'), '바뀐 것이 있습니다.')
 
 
 def inbox(*dirs):

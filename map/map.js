@@ -456,7 +456,7 @@ function axisSheet(id) {
 }
 /* 바뀐 것과 점검 기록 */
 const LOGF = [['모두'], ['보고', '보고'], ['추천과 뷰', '추천', '결정', '뷰'], ['로직과 자료', '로직', '자료', '감시'], ['화면', '화면'], ['고장과 고침', '고장', '고침'], ['점검', '점검']];
-const nmx = id => ({ map: '노선도', server: '서버와 컴퓨터' })[id] || nm(id);
+const nmx = id => ({ map: '노선도', '금융 앱 노선도': '노선도', server: '서버와 컴퓨터' })[id] || nm(id);
 function trouble() { // 고장 감시가 찾은 것과 풀린 것도 같은 줄에 놓는다
   const now = fresh ? IS.filter(x => x.lv !== '지켜봄' && x.since).map(x => ({ at: kst(x.since).slice(0, 16) + '+09:00', kind: '고장', id: x.id, what: x.what, why: '아직 풀리지 않았습니다.', big: true })) : [];
   return now.concat((hp?.recent || hp?.done || []).filter(x => x.until).map(x => ({ at: kst(x.until).slice(0, 16) + '+09:00', kind: '고침', id: x.id, what: `${x.what} → 풀림`, big: true })));
@@ -487,10 +487,10 @@ function moreView(box) {
 }
 /* 앱 하나의 자세한 로직 */
 function sheet(a) {
-  const dl = $('#sheet'), n9 = nn[a.id], ed = X.edges, io = (f, k) => ed.filter(e => e[f] === a.id).map(e => `<li><em class="${{ '끊김': 'weak', '화면': '', '참고': '' }[e.r] ?? 'ok'}">${{ '답': '판단에 씀', '문': '막는 데 씀', '회의': '회의 자료', '화면': '화면에만', '참고': '참고만', '끊김': '끊김' }[e.r]}</em>${tagApp(e[k])}<span>${esc(e.w)}</span></li>`).join('') || '<li>없음</li>';
+  const dl = $('#sheet'), n9 = nn[a.id], ed = X.edges, io = (f, k) => ed.filter(e => e[f] === a.id && !e.aside).map(e => `<li><em class="${{ '끊김': 'weak', '화면': '', '참고': '' }[e.r] ?? 'ok'}">${{ '답': '판단에 씀', '문': '막는 데 씀', '회의': '회의 자료', '화면': '화면에만', '참고': '참고만', '끊김': '끊김' }[e.r]}</em>${tagApp(e[k])}<span>${esc(e.w)}</span></li>`).join('') || '<li>없음</li>', old = (f, k) => { const v = ed.filter(e => e[f] === a.id && e.aside).map(e => nm(e[k])); return v.length ? `<p>지금은 쓰지 않는 연결: ${v.join(', ')}</p>` : ''; };
   dl.innerHTML = `<div class="sh"><header><h2>${X.frame?.apps.some(f => f.id === a.id) ? nm(a.id) : no(a.no) + esc(a.full)}</h2><button data-close aria-label="닫기">닫기</button></header><p class="one">${esc(a.one)}</p>${a.pending ? `<p class="find">${md(a.pending)}에 코드가 바뀌어 이 설명을 다시 확인하고 있습니다.</p>` : ''}
   <div class="shg"><div>${(a.calc || []).map(c => `<h3>${esc(c[0])}</h3><ul>${c[1].map(t => `<li>${esc(t)}</li>`).join('')}</ul>`).join('')}${(a.weak || []).length ? `<h3>약한 곳과 보강</h3><ul>${a.weak.map(w => `<li><b>${esc(w[0])}</b><br>${esc(w[1])}</li>`).join('')}</ul>` : ''}</div>
-  <div class="io"><h3>받는 것</h3><ul>${io('t', 'f')}</ul><h3>넘기는 곳</h3><ul>${io('f', 't')}</ul>${n9.cron?.length ? `<h3>코드에서 읽은 도는 시각</h3><p>${[...new Set(n9.cron.map(c => c.t))].map(esc).join('<br>')}</p>` : ''}${n9.vals?.length ? `<h3>코드에서 읽은 기준</h3><ul>${n9.vals.map(v => `<li>${esc(v.n)} <b>${esc(v.v ?? '읽지 못함')}${esc(v.v ? v.u : '')}</b></li>`).join('')}</ul>` : ''}${a.changed ? `<h3>마지막으로 바뀐 코드</h3><p>${md(a.changed.at)} ${a.changed.at.slice(11, 16)}<br>${esc(a.changed.what)}</p>` : ''}${a.url ? `<p><a href="${esc(a.url)}">앱 열기</a></p>` : ''}</div></div></div>`;
+  <div class="io"><h3>받는 것</h3><ul>${io('t', 'f')}</ul>${old('t', 'f')}<h3>넘기는 곳</h3><ul>${io('f', 't')}</ul>${old('f', 't')}${n9.cron?.length ? `<h3>코드에서 읽은 도는 시각</h3><p>${[...new Set(n9.cron.map(c => c.t))].map(esc).join('<br>')}</p>` : ''}${n9.vals?.length ? `<h3>코드에서 읽은 기준</h3><ul>${n9.vals.map(v => `<li>${esc(v.n)} <b>${esc(v.v ?? '읽지 못함')}${esc(v.v ? v.u : '')}</b></li>`).join('')}</ul>` : ''}${a.changed ? `<h3>마지막으로 바뀐 코드</h3><p>${md(a.changed.at)} ${a.changed.at.slice(11, 16)}<br>${esc(a.changed.what)}</p>` : ''}${a.url ? `<p><a href="${esc(a.url)}">앱 열기</a></p>` : ''}</div></div></div>`;
   dl.showModal();
 }
 

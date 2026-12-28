@@ -278,7 +278,7 @@ def lastruns(V, ledger, now):
 
 
 def framed(m):
-    """새 틀(원본 map.json의 frame)이 켜져 있으면 첫 화면이 그릴 앱과 재료, 둘을 잇는 길. 나머지 칸은 지우지 않고 fold로 접는다.
+    """새 틀(원본 map.json의 frame)이 켜져 있으면 첫 화면이 그릴 앱과 재료, 둘을 잇는 길. 지난 호에만 남았거나 숨긴 연결(aside)은 길로 그리지 않는다. 나머지 칸은 지우지 않고 fold로 접는다.
     끄려면 원본의 frame.on을 false로 바꾼다. 모양이 틀리면 옛 화면 그대로 두고 이유를 돌려준다"""
     f, ids = m.get('frame') or {}, {n['id']: n for n in m['nodes']}
     for n in m['nodes']:
@@ -293,7 +293,7 @@ def framed(m):
     for n in m['nodes']:
         if n['id'] not in on:
             n['fold'] = True
-    return dict(f, ways=[dict(f=e['f'], t=e['t'], r=e['r'], st=e['st'], w=e.get('w')) for e in m['edges'] if e['f'] in mats and e['t'] in on and e['r'] != '끊김'], fold=[n['id'] for n in m['nodes'] if n.get('fold')]), None
+    return dict(f, ways=[dict(f=e['f'], t=e['t'], r=e['r'], st=e['st'], w=e.get('w')) for e in m['edges'] if e['f'] in mats and e['t'] in on and e['r'] != '끊김' and not e.get('aside')], fold=[n['id'] for n in m['nodes'] if n.get('fold')]), None
 
 
 BEAT = 15   # 바뀐 것이 없어도 이만큼(분) 지나면 만든 때를 새로 적는다

@@ -33,6 +33,7 @@ def test_framed():
     m['frame'] = dict(on=True, apps=[dict(id='news', name='신문', step=1), dict(id='acct2', name='자산관리', step=4, new=True)], mats=['px'])
     f, bad = b.framed(m)
     assert bad is None and [(w['f'], w['t']) for w in f['ways']] == [('px', 'news')] and f['fold'] == ['old', 'etf']
+    m['edges'][0]['aside'] = 1; assert b.framed(m)[0]['ways'] == []; del m['edges'][0]['aside']   # 지난 호에만 남은 연결은 길로 그리지 않는다
     assert len(m['nodes']) == 4   # 접을 뿐 지우지 않는다
     for k, v in (('mats', ['news']), ('mats', []), ('apps', [dict(id='없음', name='이름', step=1)])):
         got, bad = b.framed(dict(m, frame=dict(m['frame'], **{k: v}))); assert got is None and bad
