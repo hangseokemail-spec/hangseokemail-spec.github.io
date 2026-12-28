@@ -141,6 +141,8 @@ def texts(doc):
 def check_doc(doc, app='brief', asof=None, cards=None):
     """→ 결과 dict. rows: 칸마다 {k, tok, label, shown, pool, asof_shown, asof_pool, verdict(맞음·어긋남·출처 없음·풀에 없음·카드 확인 못 함)}"""
     asof = asof or doc.get('asof') or now().date().isoformat()
+    if cards is None and not doc.get('cards') and app == 'brief':   # 12/29 잠근 판에는 카드가 없어 카드 숫자를 늘 넘겼다. 원고 옆의 숫자 카드와 견준다
+        cards = (jload(os.path.join(HUB, 'core', 'brief', 'asks', f"{doc.get('edition') or ''}.json"), {}) or {}).get('cards')
     idx = numfill.card_index(cards if cards is not None else doc.get('cards'))
     rows, nums = [], doc.get('nums') or {}
     for k in sorted(nums, key=lambda x: int(x[1:]) if re.fullmatch(r'n\d+', x) else 10 ** 6):
