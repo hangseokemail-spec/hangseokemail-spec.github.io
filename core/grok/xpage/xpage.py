@@ -3,10 +3,13 @@
 석스님 12/29 07:13 "브리프에 그록봇이 주는 정보를 가지고 아예 한페이지를 만들자."
 
   xpage.py run    --ed 2026-12-30 [--by codex]     # 고르기 → 다른 AI의 확인 → 검사 → 대기판. 서버 작업 grok-page가 부른다
-  xpage.py ask    --ed … --step write|verify|judge|orders   # AI에게 줄 물음을 표준 출력으로(손으로 돌릴 때)
-  xpage.py put    --ed … --step write|verify|judge --file 답.json     # 받은 답을 검사해 넣는다
+  xpage.py ask    --ed … --step plain|write|verify|judge   # AI에게 줄 물음을 표준 출력으로(손으로 돌릴 때)
+  xpage.py put    --ed … --step plain|write|verify|judge --file 답.json     # 받은 답을 검사해 넣는다
   xpage.py check  <x.json>
   xpage.py trust                                   # 계정 성적표
+
+맨 위 기준(석스님 12/29 07:22): "우리 기자들이 쓴 글을 사람들이 돈을 주고 볼까? 다들 각자의 ai를 다 가지고 있는데".
+그래서 보통 AI에게 같은 것을 먼저 물어(plain) 받은 답에 이미 있는 내용뿐인 글은 확인할 때 뺀다.
 
 글은 core/grok/inbox(와 done)에서 바로 읽는다. X를 다시 부르지 않는다. 결과 core/brief/hold/<판>/x.json(화면 brief/front3x.js).
 말의 장부는 calls.jsonl 한 곳: 지면에 실은 말마다 확인할 날과 틀렸다고 볼 조건을 적고, 날이 되면 judge가 가린다.
@@ -107,6 +110,11 @@ def _brief(x):
 
 WRITE = """너는 한국 신문 「석스 브리프」의 X 담당 기자다. 아래 글만 재료로 한 지면 「X에서 먼저 보인 것」을 만든다. 웹 검색으로 사실을 확인한다.
 
+맨 위 기준: 읽는 사람도 저마다 AI가 있다. 그 AI에게 "오늘 X에서 뭐가 화제야?"라고 물어 나오는 요약이면 싣지 않는다. 우리 글이어야 하는 까닭은 셋이다.
+1) 흩어진 사실을 이어 새 뜻을 얻는다. 글 하나를 옮기지 말고 다른 글, 원문, 우리가 쫓아 온 변화와 이어 읽는다. 사실마다 따로는 작아 보여도 이으면 보이는 것을 쓴다. 이음에 빈 고리가 있으면 so에서 "맞다면"처럼 조건을 밝힌다. 억지로 잇지 않는다.
+2) 우리가 전에 적은 말과 견준다. 맞아 가는지, 틀려 가는지 말한다.
+3) 믿을 만한 계정을 가려 온 기록으로 무게를 단다.
+
 목표: 이미 시작됐지만 아직 덜 알려진 변화를 X에서 먼저 찾는다. 사람들의 행동이나 돈 쓰는 곳이 바뀐 흔적이 가장 좋다.
 
 고르는 법
@@ -126,6 +134,8 @@ WRITE = """너는 한국 신문 「석스 브리프」의 X 담당 기자다. �
 - 줄표(—), 말줄임표, 가운데점 나열을 쓰지 않는다. bp는 0.01%포인트로 바꿔 %포인트로 쓴다.
 - call은 나중에 맞고 틀림을 가릴 수 있는 한 문장이다. check_on은 그 답을 확인할 수 있는 날짜(YYYY-MM-DD, 길어도 석 달 안), wrong_if는 틀렸다고 볼 조건. 가릴 수 없는 말이면 call을 null로 둔다.
 
+우리가 쫓아 온 변화(now는 of 가운데 몇 %, wrong은 틀렸다고 볼 조건): {ours}
+최근 우리 신문의 큰 글: {papers}
 지난 성적(가려진 말이 3개를 넘은 계정): {trust}
 이미 실은 말: {past}
 
@@ -136,7 +146,9 @@ JSON 하나로만 답한다.
  "split":{"q":"갈리는 물음(12~32자)","a":{"stand":"한쪽 답(4~12자)","say":"이유 한 문장(25~70자)","who":"@계정","url":""},"b":{같은 틀},"see":"무엇이 나오면 답이 가려지나(20~60자)","on":"M/D 또는 빈 글"},
  "dropped":[{"url":"","why":"읽고 뺀 이유 한 줄"} 열 개까지],
  "to_grok":["다음 회차에 그록이 고칠 것 네 줄까지. 오늘 재료에서 실제로 모자랐거나 틀린 것만, 계정이나 검색어를 넣어 구체적으로(40~140자). 잘된 것이 있으면 첫 줄에 한 문장"]}
-ITEM = {"title":"변화를 말하는 제목(14~32자)","say":"누가 무엇을 봤나(lead는 70~150자, signals는 40~90자)","so":"왜 먼저 볼 만한가(lead는 40~100자, signals는 25~60자)",
+ITEM = {"title":"변화를 말하는 제목(14~32자)","say":"누가 무엇을 봤나(lead는 70~150자, signals는 40~90자)","so":"다른 사실과 이어 읽어 얻은 뜻(lead는 40~100자, signals는 25~60자). 중요하다, 주목된다 같은 말로 때우지 않는다",
+ "ours":{"id":"쫓아 온 변화의 id 또는 빈 글","say":"우리가 전에 적은 것에 무엇을 더하거나 뒤집나(20~60자)"} (이어지는 것이 없으면 null),
+ "join":[{"fact":"이어 읽은 사실 하나(12~40자)","url":"그 사실이 적힌 곳(X 원글이나 원문)","on":"M/D"}] (lead에만. 둘이나 셋. 첫째는 이 글이 말한 것, 나머지는 다른 글이나 원문. 셋을 읽으면 so가 저절로 나와야 한다),
  "who":"@계정","role":"누구인지(4~20자)","kind":"","url":"원글 주소","posted":"원글 시각 그대로","level":"","check":"확인한 것과 못 한 것(25~80자)","src":[{"name":"","url":"","at":"M/D"}],
  "nums":[{"label":"무엇","v":숫자,"show":"읽을 값","on":true}] (lead에만. 서로 견줄 값 둘에서 넷, 단위가 같고 원문이나 확인한 출처에 있는 것만. 없으면 빈 목록),
  "call":{"text":"","check_on":"","wrong_if":""}}
@@ -145,19 +157,27 @@ ITEM = {"title":"변화를 말하는 제목(14~32자)","say":"누가 무엇을 �
 {posts}
 """
 
+PLAIN = """오늘은 {day}다. 지난 이틀 동안 X(트위터)에서 화제가 된 경제, 기술, 산업, 생활 변화 이야기를 알려 줘. 웹 검색을 해서 중요한 것 열 개를 골라 하나에 두세 문장으로 설명하고, 왜 중요한지도 적어 줘.
+JSON 하나로만 답해 줘: {"rows":[{"what":"","why":""}]}"""
+
 VERIFY = """너는 이 글을 쓰지 않은 확인 담당이다. 아래 지면을 원글과 하나씩 대조한다. 고쳐 쓰지 말고 틀린 곳만 찾는다. 웹 검색을 할 수 있으면 src의 주소를 열어 숫자와 날짜가 있는지 본다.
 
 막을 것(block): 원글에 없는 말, 주어나 조건이나 숫자가 바뀜, 확인하지 못한 것을 사실이라고 함, 주장이나 소문을 단정함, split의 두 사람이 사실은 반대가 아님, 한쪽에 유리하게 씀, 다시 돌아다니는 옛글을 새 소식처럼 씀, 사람의 신원을 지어냄.
+이음도 본다: join의 사실이 저마다 맞는지, 그 사실들에서 so가 정말 나오는지, 다른 풀이가 더 그럴듯하지 않은지. 비약이면 막는다.
+보통 AI의 답도 아래에 붙였다. 같은 이야기와 같은 뜻이 거기 이미 있거나, 글 하나를 줄여 옮긴 것뿐이라 읽는 사람이 자기 AI에게 물어도 얻을 내용이면 same을 true로 하고 까닭을 note에 적는다. 후하게 봐주지 않는다.
 적기만 할 것(note): 뜻이 흐린 문장, 어려운 말.
 level을 낮춰야 하면 level에 새 값을 적는다. 올리지는 않는다.
 
-JSON 하나로만 답한다: {"rows":[{"at":"lead|signals.0|split.a …","ok":true,"block":"","note":"","level":""}],"all":"통과|막음"}
+JSON 하나로만 답한다: {"rows":[{"at":"lead|signals.0|split.a …","ok":true,"block":"","same":false,"note":"","level":""}],"all":"통과|막음"}
 
 지면:
 {page}
 
 원글:
 {posts}
+
+보통 AI의 답:
+{plain}
 """
 
 JUDGE = """X에서 나온 말이 맞았는지 가린다. 웹 검색으로 원문(공시, 통계, 회사 발표, 직접 취재한 보도, 시세)을 찾아 확인한다. 오늘은 {day}다.
@@ -182,16 +202,36 @@ def used(page):
     return [x for x in out + [s.get('a'), s.get('b')] if x]
 
 
+def ours():
+    """쫓아 온 변화. 공개 지도(core/future/map.json)만 쓴다. 비공개 장부의 값은 넣지 않는다."""
+    return [{k: x.get(k) for k in ('id', 'name', 'of', 'now', 'wrong')} for x in (jload(os.path.join(HUB, 'core', 'future', 'map.json')) or {}).get('pieces') or []]
+
+
+def papers(ed, n=4):
+    """최근 우리 신문의 큰 글과 기사 제목. 숫자 자리표는 뺀다."""
+    out, clean = [], lambda t: re.sub(r'⟦[^⟧]*⟧', '□', str(t or ''))
+    for p in [p for p in sorted(glob.glob(os.path.join(HUB, 'core', 'brief', 'locked', '20*.json'))) if os.path.basename(p)[:10] < ed][-n:]:
+        f = (jload(p) or {}).get('front') or {}
+        out.append({'ed': os.path.basename(p)[:10], 'summary': clean(f.get('summary')), 'titles': [clean(h.get('title')) for h in f.get('hot') or []]})
+    return out
+
+
+def plain_file(ed):
+    return os.path.join(HERE, 'draft', f'{ed}-plain.json')
+
+
 def ask(ed, step, since=None):
     ps, _ = posts(ed, since)
+    if step == 'plain':
+        return fill(PLAIN, day=ed)
     if step == 'write':
         good = {k: v for k, v in trust().items() if v['n'] >= MIN_N}
         past = [{'on': r['ed'], 'who': r['who'], 'text': r['text']} for r in calls()[-40:] if r.get('shown')]
-        return fill(WRITE, trust=good or '아직 없음', past=past or '없음', n=str(len(ps)), posts='\n'.join(json.dumps(_brief(x), ensure_ascii=False) for x in ps))
+        return fill(WRITE, trust=good or '아직 없음', past=past or '없음', ours=ours(), papers=papers(ed), n=str(len(ps)), posts='\n'.join(json.dumps(_brief(x), ensure_ascii=False) for x in ps))
     if step == 'verify':
         pg = jload(draft(ed)) or {}
         us = {x.get('url') for x in used(pg)}
-        return fill(VERIFY, page=pg, posts='\n'.join(json.dumps(_brief(x), ensure_ascii=False) for x in ps if x['url'] in us))
+        return fill(VERIFY, plain=jload(plain_file(ed)) or '받지 못함. same은 글 하나를 옮긴 것뿐인지만 보고 정한다.', page=pg, posts='\n'.join(json.dumps(_brief(x), ensure_ascii=False) for x in ps if x['url'] in us))
     if step == 'judge':
         rows = due(ed)
         return fill(JUDGE, day=ed, calls='\n'.join(json.dumps({k: r.get(k) for k in ('id', 'who', 'posted', 'text', 'check_on', 'wrong_if', 'url')}, ensure_ascii=False) for r in rows)) if rows else ''
@@ -260,6 +300,16 @@ def errors(pg, ps):
             miss = [n for n in NUM.findall(str(x.get('title')) + ' ' + str(x.get('say'))) if n.replace(',', '') not in have and len(n) > 1]
             if miss:
                 x['num_miss'] = miss       # 단위를 바꾼 값일 수 있어 막지 않고 확인하는 AI에게 넘긴다
+        if at == 'lead':
+            j = x.get('join') or []
+            if not 2 <= len(j) <= 3 or any(not 8 <= len(str(z.get('fact') or '')) <= 48 or not str(z.get('url') or '').startswith('https://') for z in j) or len({z.get('url') for z in j}) < 2:
+                bad.append('lead.join: 서로 다른 곳에서 온 사실 둘이나 셋(12~40자, 주소)이 있어야 함')
+            for z in j:
+                if XURL.match(str(z.get('url'))) and z['url'] not in by:
+                    bad.append(f'lead.join: 재료에 없는 글 {z["url"]}')
+        o = x.get('ours')
+        if o and (not 12 <= len(str(o.get('say') or '')) <= 70 or o.get('id') and o['id'] not in {z['id'] for z in ours()}):
+            bad.append(f'{at}.ours: 글이 12~70자를 벗어났거나 없는 변화')
         c = x.get('call')
         if c and (not re.fullmatch(r'20\d\d-\d\d-\d\d', str(c.get('check_on') or '')) or not c.get('text') or not c.get('wrong_if')):
             bad.append(f'{at}.call: 확인할 날이나 조건이 빠짐')
@@ -327,8 +377,8 @@ def put_verify(ed, ans, by=''):
             low = r.get('level')
             if low in LEVELS and LEVELS.index(low) > LEVELS.index(x['level']):
                 x['level'] = low
-            if r.get('block') or alive(x['url']) is False:
-                cut.append({'url': x['url'], 'why': r.get('block') or '원글이 지워짐'})
+            if r.get('block') or r.get('same') is True or alive(x['url']) is False:
+                cut.append({'url': x['url'], 'why': r.get('block') or (f'보통 AI의 답과 같음: {r.get("note") or ""}' if r.get('same') is True else '원글이 지워짐')})
             else:
                 ok.append(x)
         if pg.get('split') and any((rows.get(k) or {}).get('block') for k in ('split', 'split.a', 'split.b', 'split.q')):
@@ -337,6 +387,7 @@ def put_verify(ed, ans, by=''):
         if len(ok) < 2:
             pg.update(quiet=True, lead=None, signals=[])
         else:
+            # 맨 앞 글은 이어 읽은 사실(join)이 있어야 한다. 맨 앞이 빠지면 둘째 글이 join 없이 올라온다(화면은 숫자 막대나 글로 채움)
             pg.update(lead=ok[0], signals=ok[1:])
     pg['cut'] = cut
     pg['verified'] = {'by': by, 'at': now().isoformat(timespec='minutes')}
@@ -433,6 +484,11 @@ def run(ed, since=None):
             put_judge(ed, codex(ask(ed, 'judge')), '아스트라')
         except Exception as e:  # noqa: BLE001 — 채점이 안 돼도 지면은 낸다. 다음 회차에 다시 한다
             print('채점 못 함:', str(e)[:200])
+    if not jload(plain_file(ed)):
+        try:
+            jsave(plain_file(ed), codex(ask(ed, 'plain'), 10))
+        except Exception as e:  # noqa: BLE001
+            print('보통 AI의 답을 못 받음:', str(e)[:200])
     if not jload(draft(ed)):
         q, bad = ask(ed, 'write', since), ['?']
         for _ in range(3):
@@ -469,6 +525,9 @@ def main():
     else:
         if a.cmd == 'put':
             ans = js(open(a.file, encoding='utf-8').read())
+            if a.step == 'plain':
+                jsave(plain_file(a.ed), ans)
+                return 0
             bad = put_write(a.ed, ans, a.since, a.by) if a.step == 'write' else {'verify': put_verify, 'judge': put_judge}[a.step](a.ed, ans, a.by)
         else:
             pg = jload(a.path) or {}

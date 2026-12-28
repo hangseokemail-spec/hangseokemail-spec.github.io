@@ -24,7 +24,8 @@ X.jsave(T + '/in/2026-12-30-rocketesla.json', {'items': [P(9, 'zz')]})
 open(X.ORDERS, 'w').write('판: **옛날**\n<!-- NEXT -->\n- 옛 글\n<!-- /NEXT -->\n끝')
 got, _ = X.posts(ED)
 assert [x['url'][-1] for x in got] == list('1234'), got
-pg = {'lead': I(ps[0]), 'signals': [I(ps[1]), I(ps[2])], 'split': {'q': '계속 늘까', 'a': {'stand': '는다', 'say': '이유', 'who': '@aa', 'url': ps[0]['url']}, 'b': {'stand': '준다', 'say': '이유', 'who': '@dd', 'url': ps[3]['url']}}, 'to_grok': ['현장 글을 더']}
+J = [{'fact': '병원 전화의 12.5%를 기계가 받는다', 'url': ps[0]['url'], 'on': '12/29'}, {'fact': '예약 담당 구인 글이 줄었다', 'url': 'https://a.b/c', 'on': '12/20'}]
+pg = {'lead': I(ps[0], join=J), 'signals': [I(ps[1]), I(ps[2])], 'split': {'q': '계속 늘까', 'a': {'stand': '는다', 'say': '이유', 'who': '@aa', 'url': ps[0]['url']}, 'b': {'stand': '준다', 'say': '이유', 'who': '@dd', 'url': ps[3]['url']}}, 'to_grok': ['현장 글을 더']}
 bad = lambda f: (lambda q: (f(q), X.errors(q, got))[1])(copy.deepcopy(pg))
 assert not X.errors(copy.deepcopy(pg), got)
 assert bad(lambda q: q['lead'].update(url='https://x.com/no/status/7'))                     # 지어낸 주소
@@ -32,6 +33,8 @@ assert bad(lambda q: q['lead'].update(who='@bb'))                               
 assert bad(lambda q: q['lead'].update(level='사실'))                                         # 출처 없는 사실
 assert bad(lambda q: q['lead'].update(level='사실', src=[{'name': 'X', 'url': ps[1]['url']}]))  # X를 출처로 댐
 assert bad(lambda q: q['split']['b'].update(who='@aa', url=ps[0]['url']))                   # 한 사람이 양쪽
+assert bad(lambda q: q['lead'].update(join=J[:1]))                                          # 글 하나만 옮김
+assert bad(lambda q: q['lead'].update(join=[J[0], J[0]]))
 assert bad(lambda q: q.update(signals=[]))
 assert bad(lambda q: q.update(quiet=True))
 assert X.put_write(ED, copy.deepcopy(pg), by='아스트라') == []
@@ -47,6 +50,6 @@ r = {x['id'][-1]: x for x in X.calls()}
 assert not r['1'].get('result') and r['1']['check_on'] == '2027-01-27' and r['2']['result'] == '틀림'   # 근거 없는 맞음은 인정하지 않음
 assert X.trust()['@bb'] == {'맞음': 0, '틀림': 1, 'n': 1} and X.record('2027-01-20')['n'] == 1
 X.put_write(ED, copy.deepcopy(pg), by='아스트라')
-X.put_verify(ED, {'rows': [{'at': 'lead', 'block': '틀림'}, {'at': 'signals.0', 'block': '틀림'}, {'at': 'signals.1'}]}, '네온')
-assert X.jload(T + f'/hold/{ED}/x.json')['quiet']                                          # 하나만 남으면 쉬는 날 화면
+X.put_verify(ED, {'rows': [{'at': 'lead', 'block': '틀림'}, {'at': 'signals.0', 'same': True, 'note': '흔한 요약'}, {'at': 'signals.1'}]}, '네온')
+assert '보통 AI' in X.jload(T + f'/hold/{ED}/x.json')['cut'][1]['why'] and X.jload(T + f'/hold/{ED}/x.json')['quiet']                                          # 하나만 남으면 쉬는 날 화면
 print('통과')
