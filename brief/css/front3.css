@@ -53,3 +53,4 @@ body.l3 .bar{padding-bottom:8px}body.l3 main{max-width:1604px;padding:0 24px 24p
 }
 @media (max-width:599px){.s3 h1{font-size:22px}.s3-list strong{font-size:18px}.s3-why p,.s3-body p{font-size:16px}.s3-list a{grid-template-columns:minmax(0,1fr);gap:10px}.s3-key{width:auto;text-align:left;display:flex;align-items:baseline;gap:10px}.s3-key b{font-size:22px}.s3-hd .dateline{white-space:normal}.s3-bars div{grid-template-columns:84px minmax(0,1fr) 76px;gap:8px}.s3-art header .s3-c{font-size:16px}.s3-tape dd{font-size:16px}
   .s3-tape{grid-template-columns:1fr 1fr}.s3-tape div{border-left:1px solid var(--rule)!important;padding-left:12px!important}.s3-tape div:nth-child(2n+1){border-left:0!important;padding-left:0!important}.s3-tape div:nth-child(3){border-top:1px solid var(--rule)}}
+@media (max-width:360px){.s3-fig table{font-size:14px}.s3-fig :is(th,td){padding:9px 4px}.s3-fig thead th{font-size:12px}}
