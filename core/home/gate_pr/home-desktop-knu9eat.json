@@ -38,6 +38,9 @@
   "brief webkit 5/6: 1200초 넘어 끊음 — 한 번 더",
   "brief webkit 6/6: 1200초 넘어 끊음 — 한 번 더",
   "07:16 CPU 100.0% · 남은 메모리 14.2GB · 그래픽 2% · 그 밖 61% · chrome 17% · codex 6% · claude 6% · node 6%",
-  "07:18 CPU 100.0% · 남은 메모리 11.9GB · 그래픽 0% · chrome 88% · 그 밖 26% · webkit 16% · node 11% · playwright 1%"
+  "07:18 CPU 100.0% · 남은 메모리 11.9GB · 그래픽 0% · chrome 88% · 그 밖 26% · webkit 16% · node 11% · playwright 1%",
+  "07:20 CPU 100.0% · 남은 메모리 10.6GB · 그래픽 0% · chrome 147% · 그 밖 44% · python 11% · claude 8% · node 7%",
+  "07:22 CPU 100.0% · 남은 메모리 9.5GB · 그래픽 0% · chrome 1013% · 그 밖 26% · codex 15% · node 9% · webkit 5%",
+  "07:25 CPU 100.0% · 남은 메모리 8.9GB · 그래픽 0% · 그 밖 41% · chrome 32% · webkit 11% · node 1% · claude 1%"
  ]
 }
