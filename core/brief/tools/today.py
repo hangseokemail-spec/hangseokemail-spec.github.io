@@ -28,6 +28,8 @@ KST = dt.timezone(dt.timedelta(hours=9))
 HERE = os.path.dirname(os.path.abspath(__file__))
 HUB = os.path.abspath(os.path.join(HERE, '..', '..', '..'))
 REHEARSAL_ON = os.path.join(HUB, 'core', 'brief', 'rehearsal', 'ON')
+WRITER = os.path.join(HUB, 'core', 'brief', 'WRITER.json')   # 글쓰는 자리를 하나로 묶는 표(12/28 금융 멈춤)
+WRITE_SLOTS = ('digest', 'front', 'judge', 'weekly')
 HARD_STOP = dt.time(3, 45)
 
 
@@ -208,12 +210,30 @@ def digest_due_between(lo, hi):
     return got
 
 
+def writer_block(slot):
+    """WRITER.json이 있으면 글 쓰는 칸은 그 자리(환경 변수 SEOKS_BRIEF_WRITER)만 연다. 막히면 까닭, 아니면 None."""
+    if slot not in WRITE_SLOTS or not os.path.exists(WRITER):
+        return None
+    try:
+        with open(WRITER, encoding='utf-8') as f:
+            only = json.load(f)['only']
+    except (OSError, ValueError, KeyError, TypeError):
+        only = None   # 표가 깨졌으면 아무도 덮어쓰지 못하게 막는다
+    if only and os.environ.get('SEOKS_BRIEF_WRITER') == only:
+        return None
+    return '금융 멈춤(12/28 석스님) — 새 브리프 스레드만 씀. 아무것도 쓰지 말고 끝낸다(core/brief/WRITER.json)'
+
+
 def main():
     ap = argparse.ArgumentParser(description='석스 브리프 발행일 판정')
     ap.add_argument('--date', help='KST 날짜 YYYY-MM-DD(시험 모드 무시)')
     ap.add_argument('--now', help='KST 시각 YYYY-MM-DDTHH:MM(시험용)')
     ap.add_argument('--slot', choices=['brief', 'digest', 'front', 'judge', 'lock', 'release', 'weekly'])
     a = ap.parse_args()
+    why = writer_block(a.slot)
+    if why:
+        print(json.dumps({'publish': False, 'slot': a.slot, 'why': why}, ensure_ascii=False))
+        return 3
     try:
         now = parse_dt(a.now) if a.now else dt.datetime.now(KST)
         d = dt.date.fromisoformat(a.date) if a.date else None

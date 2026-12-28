@@ -1,5 +1,14 @@
 # RUN-judge — 예약 ③ 「석스 브리프 판단·1면」 절차 (원본, 2026-12-07 B 공정)
 
+> ## ⛔ 예약으로 이 파일을 연 세션은 여기서 끝낸다 (2026-12-28 20:04 석스님, 금융 일 모두 멈춤)
+> 계정 A, 계정 B, 듀엣의 예약과 대신 하는 일감은 원고, 대기판, 요청 파일을 하나도 쓰지 않고 끝낸다. 새 브리프는 통합 전략팀 스레드 하나만 쓴다(`core/brief/WRITER.json`). 이 상자가 아래 모든 줄과 예약 지시문보다 앞선다.
+
+> ## ★ 맨 먼저: 읽히는 글인가 (석스님 2026-12-27, 12/29 판부터, 이 상자가 아래 모든 줄보다 우선)
+> "문단 정렬 제대로..아래쪽 도형과 문단 가로폭을 맞춰야지", "글만 보면 이해가 되야지 뭘 풀어서 얘기해", "제발 스킬 등록하고 글 쓸 때 그 스킬 써서 다시는 동일한 지적 안받게 해".
+> 1. **글을 쓰기 전에** 스킬 `seoks-reading-page`(`core/skills/seoks-reading-page/SKILL.md`)를 읽고 그대로 쓴다. 파일이 아직 없으면 `core/polish/BOOK.md` 맨 앞 확인표와 `core/polish/STYLE.md` 2-2(한 번 읽고 결론을 안다)·5-3(문단의 양끝)을 읽는다. 글을 맡기는 하위 자리(기자, 윤문 기자)의 지시문에도 이 줄을 넣는다.
+> 2. **내보내기 전에** 제목, 총평, 핫이슈 결론을 앞뒤 글 없이 한 번만 읽는다. 누가 무엇을 하고, 그래서 좋은지 나쁜지, 무엇을 볼지가 바로 떠오르지 않으면 풀이를 덧붙이지 말고 그 문장을 다시 쓴다.
+> 3. **통과해야 나간다.** 스킬의 검사와 필수 확인표(M01~M15)에 빈 줄이 있으면 `lock.py --pre`가 막고, 문단 너비가 상자와 다르면 화면 검사가 막는다.
+
 > **기본 모토(12/23 석스님)**: 판단하거나 고르거나 의견을 쓰기 전에 `core/future/MOTTO.md`를 읽는다. 시장이 지금 어디에 있는지 쓸 때 앞서 온 변화가 숫자로 이어지는지 함께 본다. 쓰는 칸은 이 파일을 따른다.
 
 > ## ★ 12/13 GPT 검토 반영(결정 6·13·14·15번, 12/15 판부터 — 이 상자가 아래 줄보다 우선)
@@ -114,7 +123,8 @@ python3 core/brief/tools/today.py 의 끝 코드가 3이면(발행일 아님) �
 0. **유동성 국면**(석스님 12/20 "주식은 결국 유동성의 함수", LIQUIDITY.md): `python3 core/thesis/liquidity.py today --date <판 날짜> --log brief:<판 날짜>` → L·국면·성분 6·코드 기준선 줄(장부에 자동). `turned: true`(국면 전환)면 출력의 `recall_hint`로 아래 1을 한 번 더 돌려 닮은 과거 국면을 본다. 기전이 보이는 날만 판단 줄 `liquidity.py add --ed <판> --p <0.05~0.95> --why "…" --by 편집장 --model <id>`(하루 1줄). 총평에 쓸 때는 '바탕 온도' 한 문장 이하, 매매 권유 금지.
 1. 그날 가장 큰 변화(1면 주제) 한 줄로 `python3 core/thesis/episodes.py recall --text "<주제 한 줄>" --tags <낱말,…> --asof <판 날짜> --log brief:<판 날짜>` (12/20 석스님 결정: 화요일 판부터 편집장이 읽음 — 아스트라 안. 대조일 밤도 똑같이 읽으므로 1/17 '대조일 vs 보통날' 비교는 해석실만의 차이로 남는다) → 2023년 뒤 닮은 과거 사건 최대 3 + 같은 분야 거짓 경보 1(그날까지 결과가 확정된 것만). 읽을 것: 그때 무슨 일·기전·**그 뒤(사건 ETF 기준, SPY 대비 %p)·사건 전 20일 이미 움직인 정도**·교훈. `prepared`(먼저 대비한 기업)는 사후 기록이라 근거로 쓰지 않는다. 총평에 쓸 때는 1문장 이하("2025년 1월 딥시크 충격 때도 …"처럼 날짜와 무슨 일만, 숫자·개념어 없이), 오늘과 다른 점이 더 크면 쓰지 않는다. 닮은 것이 없으면 건너뜀.
 2. 오늘 변화에 **그날까지 공개된 행동으로 먼저 대비하고 있는 기업**(증설·수주잔고·계약·가이던스·재고 정리 — 카드·레이더·공시 근거)이 2곳 이상 보이면 하루 1줄 이하로 장부에: `python3 core/thesis/predict.py add --ed <판> --cond "<무엇이 관측됐나>" --target <가장 가까운 업종 ETF> --dir +|- --hz 20 --p <0.5~0.95> --why "<기전 한 줄>" --prep "<티커>:<행동·날짜>" --prep … --sense <실물|기업|사람|가격> … --ep <1에서 꺼낸 사건 id> [--link P-brief-<판>-1] --by 편집장 --model <모델 id>`. 이미 많이 오른 회사(사건 전 20일 SPY 대비 크게 앞선 곳)는 '대비'가 아니라 '이미 알려짐'이다. 억지로 만들지 않는다(없으면 0줄) — **0줄인 날은 꼭** `python3 core/thesis/predict.py skip --ed <판> --why "<왜 없었나 한 줄>"`(12/22 첫 판에 0줄이 '안 봄'인지 '없음'인지 구별 안 돼서 더함). 장부만 — 지면·화면에 싣지 않고, 보유 여부는 보지도 쓰지도 않는다.
-3. 시간: 1·2 합쳐 5분 안. 07:40까지 못 하면 건너뛴다(판이 먼저). 장부·기록 파일(`core/thesis/predict/`·`core/thesis/episodes/recall_log.jsonl`·`core/thesis/liquidity/`)은 판과 같이 커밋한다.
+2-1. **틀 풀이 줄(12/26 판부터 — 석스님 12/25 "장기기억으로 바꾸는 이유는 세상을 보는 프레임을 갖는거고 그 프레임을 통해 즉시즉시 지금 일어난 사실을 해석하고 미래를 예측")**: `python3 core/thesis/brain_read.py pack --pub brief --ed <판> --text "<1면 주제 한 줄>" --private --ledger <장부> --md`로 살아 있는 틀(갈래 확률·지금 자료가 가리키는 쪽·확인일·눈 먼 고리)을 본다. 오늘 소식이 어느 틀의 어느 갈래를 민다고 판단되면 하루 3줄 이하 `python3 core/thesis/brain_read.py interpret --pub brief --ed <판> --frame <F-…> --toward <갈래> --fact "<소식 한 줄>" --src <카드 id> --by 편집장 --ledger <장부>` — 그 틀의 확인일에 코드가 '민 갈래가 맞았나'로 채점한다. 맞는 틀이 없으면 0줄(억지 금지). `regime.frame`에 그 틀 id. 선정·순서·점수는 그대로. 눈 먼 고리가 있는 틀로는 단정하지 않는다.
+3. 시간: 1·2·2-1 합쳐 7분 안. 07:40까지 못 하면 건너뛴다(판이 먼저). 장부·기록 파일(`core/thesis/predict/`·`core/thesis/episodes/recall_log.jsonl`·`core/thesis/liquidity/`·`core/thesis/brain_use.jsonl`)은 판과 같이 커밋하고, 틀 풀이 줄 비공개 장부 `frames/reads.jsonl`은 seoks-ledger에 커밋·푸시한다(안 올리면 채점할 풀이가 없음).
 
 ### 분석가 3(judge) — Brief 재료, 07:50까지 `D/r1-<자리>.md`
 | 자리 | 보는 것 |
@@ -136,6 +146,7 @@ python3 core/brief/tools/today.py 의 끝 코드가 3이면(발행일 아님) �
   - `ifthen[4~6]` = `{kind,series,op,value,by,if,then}` — 반증 줄 2개 이상, `value`만 숫자(손 숫자 허용 칸), `then`은 '본다·점검한다·해석을 고친다'까지.
   - `preds`(의장·분석가 2건 이하) · `by:"의장"`.
 - **공시 메모(12/9 레이더 주목숫자)**: 의장·편집장만 seoks-ledger `radar/memo/_front/<오늘 KST>.json`(보유·관심 종목 8-K·10-Q에서 코드가 고른 '눈에 띈 것' 1~3줄, 없으면 건너뜀)을 읽어 Front 재료로 쓴다 — 숫자는 그 줄 그대로, 분석가·기자 지시문엔 이 경로를 주지 않는다(보유가 새지 않게).
+- **실적 참고(공개, 사실만)**: 30일보다 앞서 발표한 회사까지 보려면 `python3 core/share/radar_ref.py --day <오늘>`을 읽는다. 참고일 뿐 국면이나 신호를 이것만으로 바꾸지 않고, 옮겨 쓸 때는 발표일을 붙이며 '지난 분기'로 찍힌 것은 그대로 지난 분기라고 적는다.
 - 분석가가 갈리면 의장이 판정하고 `regime.why`에 이유 한 구절. 판단을 고를 수 없으면 국면 이름과 조건판만 쓰고 신호·소음은 비운다 — 코드가 대신 문장을 쓰지 않는다.
 - 점검(08:05 전):
 ```
@@ -147,20 +158,22 @@ python3 core/brief/tools/checks.py H/front.json H/brief.json --mode pre --ed <da
 
 ## 2-1. 윤문 — 윤문 기자가 첫 장 글을 다시 읽는다 (08:00~08:14, 12/23 판부터 · 석스님 12/22 20:55 "윤문 한명 붙어서 다시봐")
 > **12/24 판부터 — 총평은 사설이다 (석스님 12/23 06:13 "총평 같은건 사설의 느낌이 나게.. 사설 말투와 표현을 따라해" · 06:14 "총평은 한 사람의 의견인거지..")**
-> - `summary`·`meaning.line`·`meaning.why`·`regime.why`는 **편집장 한 사람이** 쓴다. 쓰기 전에 `core/polish/STYLE.md` 3절(사설체)을 읽고, 오늘 할 말 하나(논지)를 한 문장으로 먼저 정한다. 모든 문단은 그 논지를 받친다.
+> - `summary`·`meaning.line`·`meaning.why`·`regime.why`는 **편집장 한 사람이** 쓴다. 쓰기 전에 `core/polish/STYLE.md` 2-1절(문어체)과 3절(사설체)을 읽고, 오늘 할 말 하나(논지)를 한 문장으로 먼저 정한다. 모든 문단은 그 논지를 받친다.
 > - 기자·의장·바깥 AI의 의견을 '한쪽에서는, 다른 쪽에서는' 하고 늘어놓지 않는다. 반대 근거는 인정하고 답한다. 짜임은 현상 → 원인 → 평가 → 반대 근거와 답 → 내일 볼 것.
 > - 말투 때문에 근거에 없는 단정이나 새 판단을 넣지 않는다. 확신의 세기는 판단 칸(stance·확률)과 같게 둔다. 사고팔라는 말은 넣지 않는다.
 > - `cal_look`·`desk_reads`·`signals`처럼 사실을 전하는 칸은 기사체(2절)다.
-> - **되풀이된 실수(12/24 판)**: 주식 쪽 조건은 맞았고 금리 쪽은 어긋났다 → 주식 조건은 충족됐지만 금리 조건은 충족되지 않았다 · 어제 꼽은 시한은 바로잡는다 → 시한을 꼽았던 어제 설명은 바로잡는다 · ~ 여부가 고비다 → 관건이다 · 분명한 것은 ~라는 사실이다 → 하려는 말을 바로 쓴다 · (조건판) ~라는 해석을 고친다 → 판단을 바꾼다.
+> - **되풀이된 실수(12/24 판)**: 주식 쪽 조건은 맞았고 금리 쪽은 어긋났다 → 주식 조건은 충족됐지만 금리 조건은 충족되지 않았다 · 결정 기한도 어제 쓴 1/3이 아니라 1/1로 바로잡는다 → 결정 기한은 당초 알려진 1/3이 아니라 1/1이다 · ~ 여부가 고비다 → 관건이다 · 분명한 것은 ~라는 사실이다 → 하려는 말을 바로 쓴다 · (조건판) ~라는 해석을 고친다 → 판단을 바꾼다.
+> - **"이 판단은 바로잡는다"를 쓰지 않는다**(12/27 석스님 "이 판단은 바로 잡는다..이런 표현 너무 거슬리고"). '바로잡는다', '이 지면은', '어제 ○위 기사에서는 ~라고 봤는데 거둔다' 모두 막힌다(`core/polish/voice.py` — `finish`와 `lock.py --pre` 끝 코드 1). 판단이 바뀌었으면 바뀐 판단과 까닭만 기사 문장으로 쓴다. 쓰기 전에 `python3 core/polish/plain.py --guide`의 [되풀이된 실수]를 읽는다.
 > - 다 쓰면 편집장이 스스로 소리 내어 읽듯 한 번 다시 읽고 `python3 core/polish/plain.py --warn-only H/front.json H/brief.json`에 걸린 문장을 고친 뒤 윤문으로 넘긴다. 윤문 기자의 자리와 기간은 RUN-front 5-1절과 같다.
 
-**판이 먼저다**: 08:12가 되면 된 것만 넣고, 하나도 안 됐으면 원래 원고 그대로 낸다. 08:18 마지막 푸시와 08:20 잠금은 늦추지 않는다.
+**판이 먼저다**: 08:12가 되면 된 것만 넣고, 하나도 안 됐으면 편집장이 `voice.py`가 짚은 문장만 직접 고쳐 낸다. 08:18 마지막 푸시와 08:20 잠금은 늦추지 않는다. 말투 검사에 걸려 08:20 잠금이 막히면 짚은 문장만 고쳐 다시 푸시한다. 08:23에 한 번 더 잠그고, 08:26부터는 마감이 먼저다.
 1. 편집장 칸(`summary`·`meaning.*`·`cal_look`·`desk_reads`)과 의장 칸(`regime`·`signals`·`noise`·`ifthen`의 if/then)이 다 쓰이면(늦어도 08:00) 둘을 **동시에** 시작한다.
-   - 제미나이: `python3 core/brief/tools/polish.py req --id <YYYYMMDD>-gem-polish-judge --src H/front.json H/brief.json --only summary,meaning,cal_look,desk_reads,regime,signals,noise,ifthen` → 커밋·푸시(시험 모드는 id 끝 `-rehearsal`). 핫이슈·반론은 RUN-front 5-1절에서 끝났으니 넣지 않는다.
-   - **윤문 기자**(judge 등급 새 자리 하나, 총평을 쓰지 않은 사람): 위 칸의 글, `core/polish/STYLE.md`, polish.py `GUIDE`만 읽고 다시 쓴다. 총평은 논지와 글쓴이의 목소리가 하나로 이어지는지를 먼저 본다. 순서는 `meaning.line`(첫 장 큰 제목)·`summary` → `meaning.keys` → `meaning.why` → `cal_look`·`fork`·`lead` → `regime`·`signals`·`ifthen` → `desk_reads`. 칸마다 바로 `D/polish-judge-decisions.json`에 덧붙인다. "자료는 12/21까지다" 같은 묵은 날짜 안내를 지운 칸에는 `"drop_date": true`를 붙인다(붙이지 않으면 막힌다).
+   - 제미나이·뮤즈·피클: 서버가 07:20에 원고를 열었으면 `polish_round.py show --stage judge --date <date>`로 07:55까지 온 답을 본다(RUN-front 5-1절). 원고가 안 열렸을 때만 `python3 core/brief/tools/polish.py req --id <YYYYMMDD>-gem-polish-judge --src H/front.json H/brief.json --only summary,meaning,cal_look,desk_reads,regime,signals,noise,ifthen` → 커밋·푸시(시험 모드는 id 끝 `-rehearsal`). 핫이슈·반론은 RUN-front 5-1절에서 끝났으니 넣지 않는다.
+   - **윤문 기자**(judge 등급 새 자리 하나, 총평을 쓰지 않은 사람): 위 칸의 글, `core/polish/STYLE.md`, `core/polish/BOOK.md` 맨 앞 필수 확인표, polish.py `GUIDE`만 읽고 다시 쓴다. 총평은 논지와 글쓴이의 목소리가 하나로 이어지는지를 먼저 본다. 순서는 `meaning.line`(첫 장 큰 제목)·`summary` → `meaning.keys` → `meaning.why` → `cal_look`·`fork`·`lead` → `regime`·`signals`·`ifthen` → `desk_reads`. 칸마다 바로 `D/polish-judge-decisions.json`에 덧붙인다. "자료는 12/21까지다" 같은 묵은 날짜 안내를 지운 칸에는 `"drop_date": true`를 붙인다(붙이지 않으면 막힌다).
+   - **필수 확인표**(12/27 석스님 "윤문팀은 필수적으로 확인하게 하고", 12/29 판부터): 시작 전에 `core/polish/BOOK.md` 맨 앞 표를 읽고, 끝나면 `python3 core/polish/must.py blank > D/must-judge.json`에 줄마다 "없음" 또는 "고침: 무엇을"을 적어 `python3 core/polish/must.py sign --app brief --stage judge --date <date> --who "윤문 기자" --file D/must-judge.json`으로 남기고 `core/polish/signed/`를 함께 커밋한다. **없거나 빈 줄이 있으면 `lock.py --pre`가 막는다.**
 2. 제미나이 결과가 08:08 전에 오면(`polish.py wait --id … --until 08:08` → `show`) 아직 안 쓴 칸에 참고한다. 판정 기준은 RUN-front 5-1절 2와 같다.
-3. 08:10 의장이 뜻이 달라진 칸이 없는지, 지난 판의 정정·철회가 첫 화면(제목 또는 `meaning.keys`)에 남아 있는지 훑고(총평은 원문 길이의 90% 아래로 줄면 `reject` — 석스님 12/12 총평 길이 유지) `polish.py apply` → `predict.py check`·`numfill.py lint`·`checks.py --mode pre`를 다시 돌려 fail 0을 확인하고 08:18 전 푸시. 실패하면 그 칸만 원문으로.
-4. 윤문 기자가 실패하면 제미나이 제안을 판정해 넣고, 둘 다 없으면 `meaning.line`·`summary`만 GUIDE 기준으로 직접 다듬어 `self`로 기록한다.
+3. 08:10 의장이 뜻이 달라진 칸이 없는지, 지난 판과 달라진 판단이 첫 화면(제목 또는 `meaning.keys`)에 바뀐 내용으로 들어 있는지 훑고(총평은 원문 길이의 90% 아래로 줄면 `reject` — 석스님 12/12 총평 길이 유지) `polish.py apply` → `predict.py check`·`numfill.py lint`·`checks.py --mode pre`를 다시 돌려 fail 0을 확인하고 08:18 전 푸시. 실패하면 그 칸만 원문으로.
+4. 윤문 기자가 실패하면 제미나이 제안을 판정해 넣고, 둘 다 없으면 `meaning.line`·`summary`를 GUIDE 기준으로 직접 다듬고, 나머지 칸에서도 `voice.py`가 짚은 문장은 모두 고쳐 `self`로 기록한다.
 5. 기록 `core/brief/polish/<id>.json` 커밋. 석코노미(토)도 같은 길을 쓴다(id `<날짜>-gem-polish-weekly`).
 
 ## 3. 고치기 (08:05 → 08:18)
@@ -201,7 +214,7 @@ python3 core/tools/runlog.py run brief 판단 --start HH:MM --end HH:MM [--editi
 - 행동 조언(사라·팔라·비중)은 어디에도 쓰지 않는다. Front는 판단·해석까지, Brief 조건판 `then`은 '본다·점검한다·해석을 고친다'까지.
 - 안내 문구('준비 중'·'곧 공개'·'업데이트 예정') 금지 — 못 쓴 칸은 비우고 lock이 '빠짐'으로.
 - 코드는 판단 문장을 쓰지 않는다 — 판단이 끝내 없으면 빈 국면 칸(`by:"코드판"`) + '판단 빠짐'(화면).
-- 원문 문장 통째 금지, 리포트는 증권사·제목·우리 말 한 줄만. 목표가 숫자는 공개 판에 싣지 않는다.
+- 원문 문장 통째 금지, 리포트는 증권사·제목·우리 말 한 줄만. 목표가 숫자는 공개 판에 싣지 않는다. 이것은 브리프의 규칙이고, 모든 앱에 맞는 리포트 공개 규칙은 `core/reports/DEEP.md` 5절에 있다.
 
 ## 12/8 제1호 한정 — 계정 B 독립 검수 반영 (전략실 12/7 21:10, 석스님 "계정 b도 충분히 이용해")
 - 08:05에 허브 `core/b/results/20261208/review.json`이 있으면 읽고, severity 높음·중간은 반영(사실 오류는 원문 확인 뒤 고침, 의미 비약은 문장을 줄이거나 근거를 붙임). 반영 못 한 것은 이유를 runlog에. 없으면 그냥 간다(기다리지 않음).

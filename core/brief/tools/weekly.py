@@ -87,6 +87,16 @@ def is_v3(doc):
         return False
 
 
+def voice_lines(doc):
+    """말투 막음(core/polish/voice.py) — 12/27 석스님 "글에서 말투의 어색함이 너무 많아서 못 읽겠어 … 매번 똑같게 하지 말고"."""
+    try:
+        sys.path.insert(0, os.path.normpath(os.path.join(HERE, '..', '..', 'polish')))
+        import voice
+        return voice.lines(doc), None
+    except Exception as e:  # noqa: BLE001
+        return [], f'말투 검사 못 돎 {type(e).__name__}: {e}'[:200]
+
+
 def check_v3(doc):
     """v3 원고 → check()와 같은 모양 {'ok','errors','warns','stats'}. 실패는 HARD 머리말 '잠금 기준'을 달아 잠금을 막는다."""
     try:
@@ -110,7 +120,22 @@ def check(doc, mode='pre', asof=None):
     if not is_v3(doc):
         return {'ok': False, 'errors': [f"잠금 기준: v3 원고가 아님(v={doc.get('v')!r}) — 석코노미는 v3 원고만 잠근다(core/seokonomy/SPEC.md 2절)"],
                 'warns': [], 'stats': {}}
-    return check_v3(doc)
+    res = check_v3(doc)
+    vs, why = voice_lines(doc)
+    res['stats']['voice'] = len(vs)
+    if why:
+        res['warns'].append(why)
+    # 토요일 제작 끝 검사(--pre)는 막는다. 일요일 06:50 잠금은 손볼 사람이 없는 시각이라 마감이 먼저 — 남은 것은 적어 두고 polish_round.py late가 고친 판으로 올린다
+    (res['errors'] if mode == 'pre' and str(doc.get('date') or '9')[:10] >= '2026-12-27' else res['warns']).extend(vs)
+    try:   # 윤문팀 필수 확인표(12/27 석스님 "윤문팀은 필수적으로 확인하게 하고")
+        import must
+        ms = must.errors('week', str(doc.get('date') or '')[:10] or '0')
+        res['stats']['must'] = len(ms)
+        (res['errors'] if mode == 'pre' else res['warns']).extend(ms)
+    except Exception as e:  # noqa: BLE001
+        res['warns'].append(f'윤문 확인표 검사 못 돎 {type(e).__name__}: {e}'[:200])
+    res['ok'] = not res['errors']
+    return res
 
 
 def save_check(res, sat, reh, wr, now, tag):

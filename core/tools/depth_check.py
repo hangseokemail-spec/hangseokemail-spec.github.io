@@ -253,10 +253,12 @@ def ack_why(a, now):
 def stack(H, L, now, out, prev):
     today = now.date()
     days = [today - dt.timedelta(days=i) for i in range(1, WIN + 1)]
-    # 브리프 판(화~토, KST) — 08:40 지난 오늘도
-    eds = sorted(os.path.basename(p)[:10] for p in glob.glob(os.path.join(H, 'core/brief/editions/2026-*.json')))
-    chk = [d for d in days if d.weekday() in (1, 2, 3, 4, 5)]
-    if today.weekday() in (1, 2, 3, 4, 5) and now.time() >= dt.time(8, 40):
+    # 브리프 판(화~토, 미국장이 쉰 다음 날은 없음, KST) — 08:40 지난 오늘도
+    sys.path.insert(0, os.path.join(H, 'core', 'brief', 'tools'))
+    import today as cal
+    eds = sorted(os.path.basename(p)[:10] for p in glob.glob(os.path.join(H, 'core/brief/editions/20??-*.json')))
+    chk = [d for d in days if cal.is_publish(d)]
+    if cal.is_publish(today) and now.time() >= dt.time(8, 40):
         chk.append(today)
     first = eds[0] if eds else str(today)
     miss = [str(d) for d in chk if str(d) >= first and str(d) not in eds]
@@ -301,7 +303,7 @@ def stack(H, L, now, out, prev):
                 f'포트 협의체 {d.get("week")} 안건이 {made:%m-%d %H:%M}에 만들어졌는데 볼 주가 {w[0]}~{w[1]}(아직 안 온 주) — 늦게 돈 회차가 다음 주로 밀려 그 주 실적·주가가 비었음',
                 'ports_council.saturday_for: 토 11:00 뒤 회차는 다음 주가 아니라 그 주(지난 월~금)로 묶고 마감만 미루게')
     # 석코노미 일요일 공개
-    iss = {os.path.basename(p)[:10] for p in glob.glob(os.path.join(H, 'core/seokonomy/issues/2026-*.json'))}
+    iss = {os.path.basename(p)[:10] for p in glob.glob(os.path.join(H, 'core/seokonomy/issues/20??-*.json'))}
     for i in range(0, WIN + 7):
         sun = today - dt.timedelta(days=i)
         if sun.weekday() != 6 or sun < dt.date(2026, 12, 13):

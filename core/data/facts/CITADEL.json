@@ -1,0 +1,96 @@
+{
+ "key": "CITADEL",
+ "name": "시타델 시큐리티즈",
+ "items": [
+  {
+   "id": "CITADEL.token_price_rebound",
+   "v": 60,
+   "unit": "%",
+   "asof": "2026-12-17",
+   "pub": "2026-12-17",
+   "label": "지출 비중으로 따진 토큰 평균 가격, 11월 저점보다 오른 폭",
+   "kind": "research",
+   "src": {
+    "name": "시타델 시큐리티즈",
+    "doc": "AI 테마 시황"
+   },
+   "quote_sha": "df116f4b3cee4fd7",
+   "at": "2026-12-26T20:54+09:00"
+  },
+  {
+   "id": "CITADEL.mix_share",
+   "v": 75,
+   "unit": "%",
+   "asof": "2026-12-17",
+   "pub": "2026-12-17",
+   "label": "토큰 평균값 상승분 가운데 비싼 모델로 옮겨 간 비중",
+   "kind": "research",
+   "src": {
+    "name": "시타델 시큐리티즈",
+    "doc": "AI 테마 시황"
+   },
+   "quote_sha": "a09fc99dab61345b",
+   "at": "2026-12-26T20:54+09:00"
+  },
+  {
+   "id": "CITADEL.tier1_before",
+   "v": 44,
+   "unit": "%",
+   "asof": "2026-12-17",
+   "pub": "2026-12-17",
+   "label": "100만 토큰에 1달러가 안 되는 모델의 사용 비중, 전",
+   "kind": "research",
+   "src": {
+    "name": "시타델 시큐리티즈",
+    "doc": "AI 테마 시황"
+   },
+   "quote_sha": "83ac1240f08ce3d6",
+   "at": "2026-12-26T20:54+09:00"
+  },
+  {
+   "id": "CITADEL.tier1_after",
+   "v": 33,
+   "unit": "%",
+   "asof": "2026-12-17",
+   "pub": "2026-12-17",
+   "label": "100만 토큰에 1달러가 안 되는 모델의 사용 비중, 뒤",
+   "kind": "research",
+   "src": {
+    "name": "시타델 시큐리티즈",
+    "doc": "AI 테마 시황"
+   },
+   "quote_sha": "83ac1240f08ce3d6",
+   "at": "2026-12-26T20:54+09:00"
+  },
+  {
+   "id": "CITADEL.tier3_6_before",
+   "v": 26,
+   "unit": "%",
+   "asof": "2026-12-17",
+   "pub": "2026-12-17",
+   "label": "3~6달러 모델의 사용 비중, 전",
+   "kind": "research",
+   "src": {
+    "name": "시타델 시큐리티즈",
+    "doc": "AI 테마 시황"
+   },
+   "quote_sha": "1ee58a364bd4b200",
+   "at": "2026-12-26T20:54+09:00"
+  },
+  {
+   "id": "CITADEL.tier3_6_after",
+   "v": 42,
+   "unit": "%",
+   "asof": "2026-12-17",
+   "pub": "2026-12-17",
+   "label": "3~6달러 모델의 사용 비중, 뒤",
+   "kind": "research",
+   "src": {
+    "name": "시타델 시큐리티즈",
+    "doc": "AI 테마 시황"
+   },
+   "quote_sha": "1ee58a364bd4b200",
+   "at": "2026-12-26T20:54+09:00"
+  }
+ ]
+}

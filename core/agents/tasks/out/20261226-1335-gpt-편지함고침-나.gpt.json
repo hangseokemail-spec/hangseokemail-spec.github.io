@@ -1,0 +1,62 @@
+{
+ "id": "20261226-1335-gpt-편지함고침-나",
+ "to": "gpt",
+ "title": "금융 편지함 고침 검토 나(브리프·자료·실행기·저울)",
+ "model": "codex:gpt-6.3-astra",
+ "route": null,
+ "note": null,
+ "started": "2026-12-26T13:33:39+09:00",
+ "finished": "2026-12-26T13:36:02+09:00",
+ "where": "home-desktop-knu9eat",
+ "grounding": null,
+ "queries": null,
+ "result": {
+  "ok": false,
+  "must_fix": [
+   {
+    "file": "core/brief/tools/numfill.py",
+    "where": "fill()의 dedup()",
+    "problem": "⟦json:us_infl#dfii10|d5|num2⟧%처럼 기자가 %를 붙이면 새로 계산한 단위가 %p여서 중복 제거에 실패한다. 결과는 +0.07%p%로 찍힌다.",
+    "fix": "dedup()의 반환 조건을 `if d.endswith(m.group(2)) or (d.endswith('%p') and m.group(2) == '%')`로 넓힌다."
+   },
+   {
+    "file": "core/data/pool.py",
+    "where": "live()의 if syms and not got",
+    "problem": "장중 조회 대상이 빈 목록이고 받은 시세도 없으면 보호 조건을 건너뛴다. 이전 시세를 그대로 두면서 quote.json의 at만 새 시각으로 바꾼다.",
+    "fix": "`got = P.yahoo_spark(syms) if syms else {}`로 바꾸고 보호 조건은 `if not got:`으로 바꾼다."
+   },
+   {
+    "file": "core/seokonomy/tools/next_scan.py",
+    "where": "Inputs의 live 판정",
+    "problem": "SPY 마지막 날짜가 '2026-12-24T16:00:00'이거나 잘못된 문자열이면 새로 추가한 date.fromisoformat(ref)에서 ValueError가 발생한다. 기존 fresh_rows()는 앞 10자만 읽고 잘못된 날짜도 처리했다.",
+    "fix": "`try:\\n    ref_date = dt.date.fromisoformat(ref[:10]) if ref else None\\nexcept ValueError:\\n    ref_date = None`으로 처리하고, 기준일을 확인하지 못하면 해당 추정치 판정을 보류한다."
+   },
+   {
+    "file": "core/seokonomy/tools/next_scan.py",
+    "where": "Inputs의 fresh_rows() 호출",
+    "problem": "오늘이 12월 26일이고 기준일이 12월 24일이면 아직 오지 않은 12월 27일을 수집일로 기록한 행까지 통과한다. 기준일 이후 사흘만 검사하고 실제 실행일은 검사하지 않는다.",
+    "fix": "유효한 기준일에 대해 `gap = (dt.date.today() - ref_date).days`를 구하고 `ahead=min(_yf.AHEAD, gap) if live else 0`을 넘긴다."
+   },
+   {
+    "file": "core/ops/fresh_map.py",
+    "where": "cron_sets(), resting()",
+    "problem": "작업표에 정상인 cron 한 줄과 해석할 수 없는 한 줄이 섞이면 후자를 조용히 버린다. 남은 일정에 주말 실행이 없으면 읽지 못한 일정이 있는데도 정상으로 바뀐다.",
+    "fix": "resting()에서 `if not cs or len(cs) != len((job or {}).get('cron') or []) or now - last > dt.timedelta(days=8): return False`로 검사한다."
+   },
+   {
+    "file": "fund/app.py",
+    "where": "renew() 예외 처리와 main()의 build 분기",
+    "problem": "새 엔진 파일을 받다가 예외가 발생하면 renew()가 빈 목록을 반환한다. 빌드가 성공했다면 전체 작업도 성공으로 끝나므로 이전 파일이 새 파일을 덮는 위험이 남는다. 일부 파일만 갱신된 경우도 마찬가지다.",
+    "fix": "renew()의 `except Exception`에서 오류를 출력한 뒤 `return []` 대신 `raise`로 실패를 전달한다. 갱신 실패 시 엔진과 웹 파일이 커밋되지 않도록 한다."
+   }
+  ],
+  "maybe": [
+   "RUN-front.md는 검토 요청을 07:57에 보내지만 jobs.json 설명상 07:55 이후에는 agent-tasks를 새로 시작할 수 없다. 실행 중인 작업이 없는 날의 검토 누락과 07:50 대체 검토의 중복 여부를 시험해야 한다.",
+   "seat_lag.py는 상태 파일을 읽기 전에 have에 넣는다. 새 실행 줄의 상태 파일이 깨졌을 때 대기 작업이 모두 사라지는지 확인해야 한다.",
+   "초안 macro_more.py는 save_members() 이후에 명단을 검증한다. 잘못된 명단이 들어왔을 때 기존 index_members.json도 보존되는지 시험해야 한다.",
+   "초안 macro_more.py의 have는 일봉이 있는 종목 수다. 과거 일봉은 충분하지만 최신 거래일 시세만 대거 빠진 경우에도 시장 폭이 갱신되는지 확인해야 한다.",
+   "yf_est.py는 기준일 이후 정확히 사흘인 경우와 --lag 실행 시 동일한 행을 제외하는 경우를 함께 시험하는 것이 좋다."
+  ],
+  "why": "제공된 diff에서 단위 중복, 시세 시각 오기입, 날짜 처리 오류, 잘못된 정상 판정과 파일 갱신 실패 누락을 확인했다. 재빌드를 한 번으로 제한하는 조건과 rd가 섞인 분기를 손상 횟수에 포함하는 순서는 수정 목적에 맞는다. 공개 저장소의 main에 접근하지 못해 주변 코드가 필요한 항목은 별도로 구분했으며 파일은 수정하지 않았다."
+ }
+}

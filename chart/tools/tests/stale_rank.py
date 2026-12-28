@@ -17,6 +17,7 @@ out = E.merge_index([{"t": t} for t in ("AAPL", "AES", "TECH", "LATE", "NOFILE")
 assert out == [{"t": "AAPL", "v": "매수"}, {"t": "LATE", "old": "2026-12-22"}, {"t": "NEW"}], out
 assert [x["t"] for x in drop] == ["TECH", "AES", "NOFILE"]
 assert E.merge_index(out, [{"t": "LATE", "v": "매도"}], [], day, lambda t: str(day))[1] == {"t": "LATE", "v": "매도"}   # 시세가 들어오면 표시가 사라짐
+assert [x["t"] for x in E.merge_index([{"t": "AAPL"}, {"t": "E"}], [], [], day, lambda t: str(day), keep={"AAPL"})] == ["AAPL"]   # 명단에서 뺀 종목은 목록에서도 바로 빠짐
 assert not E.too_old(dt.date(2026, 12, 18), day) and E.too_old(dt.date(2026, 12, 17), day)
 
 # TOP10: 매수 후보 하나의 기준일만 하루 늦추면 후보에서 빠진다

@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
-"""제미나이 구독(Antigravity) 남은 양 읽기 — `agy usage`를 키링 세션 안에서 돌려 core/ops/agy_usage.json에. 토큰 0, 키·토큰 안 적음.
+"""서버에서만 쓴다. 석스님 컴퓨터에서는 `agy usage --json`을 바로 친다.
+제미나이 구독(Antigravity) 남은 양 읽기 — `agy usage`를 키링 세션 안에서 돌려 core/ops/agy_usage.json에. 토큰 0, 키·토큰 안 적음.
 compute.py가 C 줄 실측으로 읽는다(스킬 seoks-compute)."""
 import json, os, shutil, subprocess, tempfile, datetime as dt
 exe = shutil.which('agy') or os.path.expanduser('~/.local/bin/agy')
@@ -14,6 +15,6 @@ try:
             res['rows'].append({'group': p[0], 'window': p[1], 'left_pct': float(p[2].rstrip('%')), 'reset_utc': p[3]})
     res['ok'] = bool(res['rows'])
 except Exception as e:
-    res['ok'], res['why'] = False, type(e).__name__
+    res['ok'], res['why'] = False, f'{type(e).__name__}: {os.path.basename(str(getattr(e, "filename", "") or ""))}'.rstrip(': ')
 json.dump(res, open('core/ops/agy_usage.json', 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
 print(json.dumps(res, ensure_ascii=False))

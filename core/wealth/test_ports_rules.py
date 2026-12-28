@@ -177,19 +177,44 @@ def t_council():
     hub, L = make(bad_eps=True, bad_trend=True)
     PW.run(L, hub, dry=False)
     t = B.now()
+    t -= dt.timedelta(days=max(0, t.weekday() - 4))   # 주말에 돌리면 여드레 뒤 tick이 같은 주를 새로 열어 결정 일감이 비켜 감 — 금요일로 맞춤
     key = PC.week_key(PC.saturday_for(t))
     r = PC.dossier(L, hub, key, t)
     ok(r and r[0]['ports'][0]['p9_count'] == 1 and any(c['code'] == 'P9' for c in r[0]['ports'][0]['triggers']), '안건 ⑤에 P9')
     ok(PC.agenda(r[0])[0]['head'] == '교체 검토', 'P9 둘 이상 → 안건 맨 앞 교체 검토')
     PC.ask(L, hub, key, t)
     ok(os.path.exists(os.path.join(L, 'wealth', 'council-req', f"ports-{key.replace('-', '').lower()}-gem.json")), '제미나이 자리 요청(장부)')
-    mreq = glob.glob(os.path.join(hub, 'core', 'agents', 'tasks', 'req', '*-muse.json'))
-    ok(mreq and '"w"' not in open(mreq[0]).read(), '뮤즈 요청엔 비중 없음')
+    mreq = open(os.path.join(PC.cdir(L, key), 'ask_muse.txt')).read()
+    ok('AAA' in mreq and '%)' not in mreq, '뮤즈에게 보낼 글엔 종목만, 비중 없음')
+    asked = {os.path.basename(f) for f in glob.glob(os.path.join(hub, 'core', 'b', 'inbox', '*.md'))}
+    ok(len(asked) == 2 and not any('AAA' in open(os.path.join(hub, 'core', 'b', 'inbox', f)).read() for f in asked), '페이블 의견·다른 AI 의견 일감(티커 없음)')
+    # 다시 묻기 — 같은 날 같은 안건은 그대로, 안건이 바뀌면 새 번호·새 일감이고 앞 회차 파일은 비켜 둔다
+    d, box = PC.cdir(L, key), os.path.join(hub, 'core', 'b', 'inbox')
+    first = json.load(open(os.path.join(d, 'ask.json')))
+    ok(PC.ask(L, hub, key, t) is None and json.load(open(os.path.join(d, 'ask.json'))) == first, '같은 날 같은 안건은 다시 묻지 않음')
+    ok(all('claim.py take' in open(os.path.join(box, f)).read() and 'sent_' in open(os.path.join(box, f)).read() for f in asked if '다른-AI' in f), '메일은 차례를 잡은 실행기만 보냄')
+    for f in ('agenda.json', 'decision.json', 'plan.json', 'applied.json', 'seat_gpt.json'):
+        B.write(os.path.join(d, f), {'old': 1}, mode=0o644)
+    PC.queue(L, [{'port': r[0]['ports'][0]['port'], 'trig': [{'code': 'X1', 'why': '새 사고'}]}], t, key)
+    PC.dossier(L, hub, key, t)
+    PC.ask(L, hub, key, t)
+    again = json.load(open(os.path.join(d, 'ask.json')))
+    ok(again['round'] == 2 and not set(again['ids'].values()) & set(first['ids'].values()), '안건이 바뀌면 새 번호')
+    ok(not any(os.path.exists(os.path.join(d, f)) for f in ('agenda.json', 'decision.json', 'plan.json', 'applied.json', 'seat_gpt.json'))
+       and glob.glob(os.path.join(d, 'before-*', 'decision.json')) and glob.glob(os.path.join(d, 'before-*', 'ask.json')), '앞 회차 파일은 옆 폴더로')
+    ok(len(glob.glob(os.path.join(box, '*2회차*'))) == 2, '새 회차 일감 두 장')
+    ad = PC.ask(L, hub, t=t + dt.timedelta(days=5), adhoc='시험', week=key)[0]
+    ok(ad['week'].startswith(key + '-adhoc-') and json.load(open(os.path.join(L, 'wealth/ports/council', ad['week'], 'dossier.json')))['us_window'] == r[0]['us_window'], '다시 여는 회의는 원래 주의 자료 창')
+    shutil.rmtree(PC.cdir(L, ad['week']))
     PC.tick(L, hub, t=t + dt.timedelta(days=8))
-    inbox = glob.glob(os.path.join(hub, 'core', 'b', 'inbox', '*.md'))
+    inbox = [f for f in glob.glob(os.path.join(hub, 'core', 'b', 'inbox', '*.md')) if '협의체-결정' in f]
     ok(len(inbox) == 1 and '모델: top' in open(inbox[0]).read() and 'AAA' not in open(inbox[0]).read(), '마감 뒤 결정 일감(top, 티커 없음)')
     seats = [json.load(open(f))['state'] for f in glob.glob(os.path.join(PC.cdir(L, key), 'seat_*.json'))]
-    ok(seats.count('불참') == 3, '안 온 자리는 불참')
+    ok(seats.count('불참') == 6, '안 온 자리는 불참')
+    sat = dt.datetime(2027, 1, 9, 9, 15, tzinfo=B.KST)
+    B.write(os.path.join(L, 'wealth/ports/council', PC.week_key(sat.date()), 'ask.json'), ['x'], mode=0o644)
+    PC.tick(L, hub, t=sat)
+    ok(True, '깨진 ask.json이 있어도 차례가 끝까지 돎')
     shutil.rmtree(hub); shutil.rmtree(L)
 
 
@@ -274,10 +299,13 @@ def t_nav_start():
        and PW.start_of('2026-12-19T19:40+09:00', days) == '2026-12-21', '체결일 = 판단 뒤 첫 미국 종가(전 12/15·12/18)')
     import types
     import ports_council as PC
-    P = types.SimpleNamespace(prof={'X1': {'t': 'X1', 'income': 5, 'country': 'USA', 'mcap': 10, 'fpe': -20, 'eps_next_y': 10, 'sales_yoy': 10}},
-                              px=lambda t: {'d': 1}, est=lambda t, w: 0.0, ma_pos=lambda t: (False, False), beta=lambda t: 1.0)
+    P = types.SimpleNamespace(prof={'X1': {'t': 'X1', 'income': 5, 'country': 'USA', 'mcap': 10, 'eps_next_y': 16.56, 'sales_yoy': 10}},
+                              val=lambda t: (-20, 10), px=lambda t: {'d': 1}, est=lambda t, w: 0.0, ma_pos=lambda t: (False, False), beta=lambda t: 1.0)
     keep_sp, PC.sp500_now = PC.sp500_now, lambda: {'X1'}
     c = PC.cands_of(P, {'port': '올라운드', 'holdings': []})
+    P.val = lambda t: (17.6, 16.0)
+    c2 = PC.cands_of(P, {'port': '올라운드', 'holdings': []})
+    ok(c2 and c2[0]['peg'] == 1.1, 'PEG = 선행 PER ÷ 내년 이익 증가율(%), 달러 칸(16.56)을 쓰지 않음')
     PC.sp500_now = lambda: {'X2'}
     ok(PC.cands_of(P, {'port': '올라운드', 'holdings': []}) == [], 'S&P 500 밖의 회사는 대체 후보에 없음')
     PC.sp500_now = keep_sp

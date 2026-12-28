@@ -1,0 +1,342 @@
+{
+ "id": "20261226-gem-sk-miss",
+ "to": "gpt",
+ "title": "석코노미 2026-12-26 — 놓친 것 대조(세계 주요지 머리기사 vs 우리 실)",
+ "model": "codex:gpt-6.1-sol",
+ "route": null,
+ "note": null,
+ "started": "2026-12-26T08:47:19+09:00",
+ "finished": "2026-12-26T08:49:47+09:00",
+ "where": "home-desktop-knu9eat",
+ "grounding": null,
+ "queries": null,
+ "result": {
+  "headlines": [
+   {
+    "date": "2026-12-21",
+    "outlet": "Bloomberg",
+    "title": "AI 해킹 도구 확산에 각국 경고…보안업체 대응 부담 커져",
+    "url": "https://www.bloomberg.com/news/articles/2026-12-21/ai-tools-like-artex-spur-global-warnings-and-tax-cyber-firms"
+   },
+   {
+    "date": "2026-12-21",
+    "outlet": "Bloomberg",
+    "title": "AI가 사이버 범죄의 공격 자동화 촉진",
+    "url": "https://www.bloomberg.com/news/videos/2026-12-21/ai-is-supercharging-criminal-cyber-attacks-video"
+   },
+   {
+    "date": "2026-12-21",
+    "outlet": "Bloomberg",
+    "title": "미 반도체주 약세에 아시아 기술주 부담",
+    "url": "https://www.bloomberg.com/news/articles/2026-12-21/tock-market-today-dow-s-p-live-updates"
+   },
+   {
+    "date": "2026-12-21",
+    "outlet": "Bloomberg",
+    "title": "AI 투자용 차입 급증이 금리에 미칠 영향",
+    "url": "https://www.bloomberg.com/news/articles/2026-12-21/ai-s-1-trillion-debt-binge-will-force-rates-to-rise-ever-higher"
+   },
+   {
+    "date": "2026-12-21",
+    "outlet": "Bloomberg",
+    "title": "러시아 원유 생산 감소…정유시설 공격 여파",
+    "url": "https://www.bloomberg.com/news/articles/2026-12-21/refinery-attacks-force-russia-to-cut-oil-output-to-23-year-low"
+   },
+   {
+    "date": "2026-12-22",
+    "outlet": "Bloomberg",
+    "title": "KB홈, 높은 주택담보대출 금리에 내년 초 실적 부진 예상",
+    "url": "https://www.bloomberg.com/news/articles/2026-12-22/kb-home-sees-rocky-start-to-2027-as-borrowing-costs-stay-high"
+   },
+   {
+    "date": "2026-12-22",
+    "outlet": "CNBC",
+    "title": "트럼프, 대중 AI 칩 수출통제 법안 서명 여부 유보",
+    "url": "https://www.cnbc.com/2026/12/22/trump-ai-chip-export-controls-bill-china-nvidia.html"
+   },
+   {
+    "date": "2026-12-22",
+    "outlet": "Bloomberg",
+    "title": "팔란티어, NATO의 AI 표적 선정 사업에서 경쟁과 불신 직면",
+    "url": "https://www.bloomberg.com/news/videos/2026-12-22/inside-nato-palantir-faces-rivals-and-mistrust-over-ai-assisted-targeting"
+   },
+   {
+    "date": "2026-12-22",
+    "outlet": "Bloomberg",
+    "title": "미국 칩 수출규제 우려에 아시아 증시 하락 압력",
+    "url": "https://www.bloomberg.com/news/articles/2026-12-22/stock-market-today-dow-s-p-live-updates"
+   },
+   {
+    "date": "2026-12-22",
+    "outlet": "Bloomberg",
+    "title": "로이즈메탈스, 파푸아뉴기니 대형 구리광산 개발 파트너로 선정",
+    "url": "https://www.bloomberg.com/news/articles/2026-12-22/lloyds-named-irrevocable-partner-for-giant-png-copper-mine"
+   },
+   {
+    "date": "2026-12-22",
+    "outlet": "Bloomberg",
+    "title": "ADNOC, 호르무즈 운항용 중고 LNG선 매입 추진",
+    "url": "https://www.bloomberg.com/news/articles/2026-12-22/adnoc-seeks-to-purchase-two-older-lng-ships-for-hormuz-runs"
+   },
+   {
+    "date": "2026-12-22",
+    "outlet": "Bloomberg",
+    "title": "미 소비자신뢰 하락…중간선거 이후 개선분 반납",
+    "url": "https://www.bloomberg.com/news/articles/2026-12-22/us-consumer-confidence-drops-reversing-post-election-gains"
+   },
+   {
+    "date": "2026-12-22",
+    "outlet": "Bloomberg",
+    "title": "영국 전력망 운영사, 비용 증가에 자금 부족 경고",
+    "url": "https://www.bloomberg.com/news/articles/2026-12-22/uk-grid-operator-faces-500-million-funding-gap-as-costs-soar"
+   },
+   {
+    "date": "2026-12-22",
+    "outlet": "Bloomberg",
+    "title": "알루미늄 수급 압박 장기화에 LME 대응 요구 확대",
+    "url": "https://www.bloomberg.com/news/newsletters/2026-12-22/aluminum-s-50-day-squeeze-puts-lme-under-growing-pressure"
+   },
+   {
+    "date": "2026-12-22",
+    "outlet": "Bloomberg",
+    "title": "AI 비용 상승에 연산자원 탈취 시장 확대",
+    "url": "https://www.bloomberg.com/news/articles/2026-12-22/soaring-ai-costs-fuel-a-new-market-for-stolen-computing-power"
+   },
+   {
+    "date": "2026-12-23",
+    "outlet": "FT",
+    "title": "미·중, 무역휴전 연장 합의",
+    "url": "https://www.ft.com/content/07d20f82-4e8e-45da-98a8-cd3a722f23c5"
+   },
+   {
+    "date": "2026-12-23",
+    "outlet": "FT",
+    "title": "UAE 왕실 지원 투자자들, 트럼프 가상자산 기업에서 철수",
+    "url": "https://www.ft.com/content/8d630fc6-82a7-46a0-a423-4555eec0fc28"
+   },
+   {
+    "date": "2026-12-23",
+    "outlet": "FT",
+    "title": "미 신규주택 판매 감소…고금리 부담 지속",
+    "url": "https://www.ft.com/content/7524803d-93dc-415a-bceb-fb212f647abd"
+   },
+   {
+    "date": "2026-12-23",
+    "outlet": "FT",
+    "title": "알트리아·재팬토바코, 임피리얼브랜즈 최종 인수안 제시",
+    "url": "https://www.ft.com/content/a025b30b-49d4-401d-928b-99ee12a9ea49"
+   },
+   {
+    "date": "2026-12-23",
+    "outlet": "FT",
+    "title": "월가 은행들, 중동 수출 회복에 내년 유가 하락 전망",
+    "url": "https://www.ft.com/content/a7d09468-8f83-47f5-993c-4f0d947a2294"
+   },
+   {
+    "date": "2026-12-23",
+    "outlet": "FT",
+    "title": "올해 증시 승자와 패자…메모리·미 정유주 강세",
+    "url": "https://www.ft.com/content/9c5caedc-cac6-44b8-bd66-176f82ecbafd"
+   },
+   {
+    "date": "2026-12-23",
+    "outlet": "FT",
+    "title": "패트리엇 요격미사일 생산이 오래 걸리는 이유",
+    "url": "https://www.ft.com/content/eb962b8c-4aff-4a61-b6ba-38376061ff4d"
+   },
+   {
+    "date": "2026-12-23",
+    "outlet": "FT",
+    "title": "맥킨지, 비용 급증에 컨설턴트 AI 지출 제한",
+    "url": "https://www.ft.com/content/0698c2d4-97f8-4730-b086-435755c6535b"
+   },
+   {
+    "date": "2026-12-23",
+    "outlet": "FT",
+    "title": "중국 투자자들, 미국 주식 매수 확대",
+    "url": "https://www.ft.com/content/dfa70a36-81a8-4cef-8e94-4e3626e817fb"
+   },
+   {
+    "date": "2026-12-24",
+    "outlet": "CNBC",
+    "title": "UAE 왕실 인사, 트럼프 일가 가상자산 은행 지분 포기",
+    "url": "https://www.cnbc.com/2026/12/24/uae-spy-sheikh-trump-world-liberty-crypto-bank.html"
+   },
+   {
+    "date": "2026-12-24",
+    "outlet": "CNBC",
+    "title": "헤이츠먼, AI 공격 확산에 사이버보안 투자 확대 방침",
+    "url": "https://www.cnbc.com/2026/12/24/ai-thats-weaponized-makes-cybersecurity-2027s-top-play-heitzmann-.html"
+   },
+   {
+    "date": "2026-12-24",
+    "outlet": "FT",
+    "title": "자산운용사 인수합병 확대…수익성 압박에 사업 다각화",
+    "url": "https://www.ft.com/content/d4ebd31b-71fc-40e4-ad87-a67610f14a85"
+   },
+   {
+    "date": "2026-12-24",
+    "outlet": "FT",
+    "title": "임피리얼브랜즈 이사회, 인수 제안 수용 검토",
+    "url": "https://www.ft.com/content/a7a10082-3669-4037-9181-2cedf0919c1b"
+   },
+   {
+    "date": "2026-12-24",
+    "outlet": "FT",
+    "title": "미국, EU의 러시아산 LNG 금지에 수출 확대 기대",
+    "url": "https://www.ft.com/content/dc06fb37-a001-4710-bc43-ad726bc495ae"
+   },
+   {
+    "date": "2026-12-24",
+    "outlet": "FT",
+    "title": "월가 자사주 매입 확대…AI 투자 증가 속 반도체·하드웨어가 뒷받침",
+    "url": "https://www.ft.com/content/3a95a04c-bdda-468f-ac54-5a979b1890d5"
+   }
+  ],
+  "miss": [
+   {
+    "topic": "중동 전쟁·제재에 따른 원유·LNG 공급 재편",
+    "why_big": "[추정] Bloomberg는 러시아 원유 생산과 호르무즈 LNG 운송을, FT는 내년 유가와 미국 LNG 수출을 각각 다뤘다. 공급 차질부터 수출국 재편까지 보도가 이어져 누락 후보로 선정했다. 머리기사 배치와 전체 기사 수는 확인하지 못했다.",
+    "link_to_us": "[추정] 원유·가스 가격 변화는 미국 기업의 비용과 물가 전망에 영향을 준다. LNG 공급 재편은 데이터센터 전력의 연료비와도 연결된다. 기존 전력·데이터센터 인프라 주제와 접점은 있으나, 전쟁·제재에 따른 연료 공급 재편은 별도 검토할 만하다.",
+    "sources": [
+     {
+      "name": "Bloomberg",
+      "date": "2026-12-21",
+      "title": "러시아 원유 생산 감소…정유시설 공격 여파",
+      "url": "https://www.bloomberg.com/news/articles/2026-12-21/refinery-attacks-force-russia-to-cut-oil-output-to-23-year-low"
+     },
+     {
+      "name": "Bloomberg",
+      "date": "2026-12-22",
+      "title": "ADNOC, 호르무즈 운항용 중고 LNG선 매입 추진",
+      "url": "https://www.bloomberg.com/news/articles/2026-12-22/adnoc-seeks-to-purchase-two-older-lng-ships-for-hormuz-runs"
+     },
+     {
+      "name": "FT",
+      "date": "2026-12-23",
+      "title": "월가 은행들, 중동 수출 회복에 내년 유가 하락 전망",
+      "url": "https://www.ft.com/content/a7d09468-8f83-47f5-993c-4f0d947a2294"
+     },
+     {
+      "name": "FT",
+      "date": "2026-12-24",
+      "title": "미국, EU의 러시아산 LNG 금지에 수출 확대 기대",
+      "url": "https://www.ft.com/content/dc06fb37-a001-4710-bc43-ad726bc495ae"
+     }
+    ]
+   },
+   {
+    "topic": "가상자산 사업과 미국 정치권의 이해충돌",
+    "why_big": "[추정] FT와 CNBC가 UAE 투자자의 트럼프 관련 가상자산 사업 철수를 연이어 다뤘다. 투자 관계와 의회 조사 가능성이 함께 부각된 사안이다. 동일 사건의 후속 보도이며, 독립적인 사건이 반복됐다는 뜻은 아니다. 지면 비중은 확인하지 못했다.",
+    "link_to_us": "[추정] 미국 가상자산 사업의 규제·정치 위험을 점검하는 주제다. 미국 시장과 연결되며, 제공된 목록과 일별 총평에는 직접 대응하는 항목이 없다.",
+    "sources": [
+     {
+      "name": "FT",
+      "date": "2026-12-23",
+      "title": "UAE 왕실 지원 투자자들, 트럼프 가상자산 기업에서 철수",
+      "url": "https://www.ft.com/content/8d630fc6-82a7-46a0-a423-4555eec0fc28"
+     },
+     {
+      "name": "CNBC",
+      "date": "2026-12-24",
+      "title": "UAE 왕실 인사, 트럼프 일가 가상자산 은행 지분 포기",
+      "url": "https://www.cnbc.com/2026/12/24/uae-spy-sheikh-trump-world-liberty-crypto-bank.html"
+     }
+    ]
+   },
+   {
+    "topic": "방산 생산능력과 군사용 AI 도입",
+    "why_big": "[추정] FT는 패트리엇 생산의 제약을, Bloomberg는 NATO의 AI 표적 선정 사업을 별도 보도로 다뤘다. 무기 공급 확대와 AI 도입의 실행 문제가 함께 드러난다는 점에서 후보로 선정했다. 세계 언론의 집중 보도 수준이나 머리기사 배치는 확인하지 못했다.",
+    "link_to_us": "[추정] 미국 방산업체의 생산능력과 AI 기업의 국방 수요를 연결해 살필 수 있다. 기존 AI 수익화와 일부 겹치지만, 국방 조달·검증·생산 제약을 중심으로 범위를 구분할 수 있다.",
+    "sources": [
+     {
+      "name": "FT",
+      "date": "2026-12-23",
+      "title": "패트리엇 요격미사일 생산이 오래 걸리는 이유",
+      "url": "https://www.ft.com/content/eb962b8c-4aff-4a61-b6ba-38376061ff4d"
+     },
+     {
+      "name": "Bloomberg",
+      "date": "2026-12-22",
+      "title": "팔란티어, NATO의 AI 표적 선정 사업에서 경쟁과 불신 직면",
+      "url": "https://www.bloomberg.com/news/videos/2026-12-22/inside-nato-palantir-faces-rivals-and-mistrust-over-ai-assisted-targeting"
+     }
+    ]
+   },
+   {
+    "topic": "산업금속 공급과 거래소의 시장 관리",
+    "why_big": "[추정] Bloomberg는 알루미늄 수급 압박을 뉴스레터에서, 구리광산 재개발을 별도 기사에서 다뤘다. 거래 비용과 신규 공급을 함께 점검할 주제로 선정했다. 단일 매체에서 확인한 보도이므로 세계 언론 전반의 주요 의제였다고 단정하기 어렵다.",
+    "link_to_us": "[추정] 산업금속 조달 여건은 미국 제조업과 AI 설비투자 비용을 점검하는 경로다. 다만 확인한 기사만으로 반도체나 데이터센터의 직접 피해를 판단할 수는 없다.",
+    "sources": [
+     {
+      "name": "Bloomberg",
+      "date": "2026-12-22",
+      "title": "알루미늄 수급 압박 장기화에 LME 대응 요구 확대",
+      "url": "https://www.bloomberg.com/news/newsletters/2026-12-22/aluminum-s-50-day-squeeze-puts-lme-under-growing-pressure"
+     },
+     {
+      "name": "Bloomberg",
+      "date": "2026-12-22",
+      "title": "로이즈메탈스, 파푸아뉴기니 대형 구리광산 개발 파트너로 선정",
+      "url": "https://www.bloomberg.com/news/articles/2026-12-22/lloyds-named-irrevocable-partner-for-giant-png-copper-mine"
+     }
+    ]
+   },
+   {
+    "topic": "기업 인수합병과 산업 재편",
+    "why_big": "[추정] FT는 자산운용업계 인수합병을 종합 기사로 다루고, 임피리얼브랜즈 인수 협상을 후속 보도했다. 업계 재편과 개별 대형 거래가 함께 다뤄져 후보로 선정했다. 확인 범위가 FT에 치우쳐 있으며, 지면 비중은 확인하지 못했다.",
+    "link_to_us": "[추정] 미국 기업 알트리아가 참여한 거래와 자산운용업계 재편을 통해 미국 기업의 자본 배분을 살필 수 있다. 기존 섹터 순환과는 구분되는 기업 지배구조·인수합병 주제다.",
+    "sources": [
+     {
+      "name": "FT",
+      "date": "2026-12-24",
+      "title": "자산운용사 인수합병 확대…수익성 압박에 사업 다각화",
+      "url": "https://www.ft.com/content/d4ebd31b-71fc-40e4-ad87-a67610f14a85"
+     },
+     {
+      "name": "FT",
+      "date": "2026-12-23",
+      "title": "알트리아·재팬토바코, 임피리얼브랜즈 최종 인수안 제시",
+      "url": "https://www.ft.com/content/a025b30b-49d4-401d-928b-99ee12a9ea49"
+     },
+     {
+      "name": "FT",
+      "date": "2026-12-24",
+      "title": "임피리얼브랜즈 이사회, 인수 제안 수용 검토",
+      "url": "https://www.ft.com/content/a7a10082-3669-4037-9181-2cedf0919c1b"
+     }
+    ]
+   }
+  ],
+  "verification": {
+   "status": "부분 확인",
+   "scope": "요청 기간에 포함되는 경제·시장 기사와 영상·뉴스레터의 제목·원문 주소를 수집했다. 모든 항목이 실제 머리기사였다는 점은 확인하지 못했다. 따라서 머리기사 수집과 세계 언론의 집중 보도 여부 검증을 완수한 결과는 아니다.",
+   "titles": "제목은 확인된 원제의 한국어 요약이다.",
+   "dates": "날짜는 검색에 노출된 기사 목록의 표기를 따랐다. 원문 게시 시각과 시간대는 확인하지 못해 미국 동부 시각·KST로 환산하지 않았다.",
+   "access": "FT는 원문 주소와 구독 안내 화면의 제목을 확인했다. Bloomberg·CNBC는 원문 접근이 제한돼 아래 기사 목록의 제목·날짜·연결 주소를 근거로 수록했다. 원문 전체를 검증한 자료로 사용해서는 안 된다.",
+   "comparison": "누락 여부는 제공된 주제 목록과 일별 총평에 한정한 판단이다. 실제 카드 전체를 조회하지 않았다. 후보의 중요도와 미국 시장 연결 경로는 [추정]으로 표시했다.",
+   "sources": [
+    {
+     "name": "Timef 기사 목록 — Bloomberg·CNBC 등 연결 주소 확인",
+     "date": "2026-12-21",
+     "url": "https://www.timef.com/business/2026/12-21.html"
+    },
+    {
+     "name": "Timef 기사 목록 — Bloomberg·CNBC 등 연결 주소 확인",
+     "date": "2026-12-22",
+     "url": "https://www.timef.com/business/2026/12-22.html"
+    },
+    {
+     "name": "Timef 기사 목록 — FT 등 연결 주소 확인",
+     "date": "2026-12-23",
+     "url": "https://www.timef.com/business/2026/12-23.html"
+    },
+    {
+     "name": "Timef 기사 목록 — FT·CNBC 등 연결 주소 확인",
+     "date": "2026-12-24",
+     "url": "https://www.timef.com/business/2026/12-24.html"
+    }
+   ]
+  }
+ }
+}

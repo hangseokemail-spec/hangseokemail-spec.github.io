@@ -64,7 +64,22 @@ def default_rule(ticker, kind='', why=''):
 
 def _yf(hub):
     y = B.load(os.path.join(hub, 'core', 'data', 'yf_est.json'), {}) or {}
-    return y.get('data') or {}, str(y.get('at') or '')[:10]
+    sys.path.insert(0, os.path.join(hub, 'core', 'data'))
+    try:      # 야후가 빈 종목은 서버의 예비 추정치로(12/28)
+        import yf_est
+        rows = yf_est.with_private(dict(y.get('data') or {}))
+    except ImportError:
+        rows = y.get('data') or {}
+    return over_now(hub, rows, str(y.get('at') or '')[:10])
+
+
+def over_now(hub, Y, at):
+    """추천 포트에 담은 종목은 아침 판단 직전에 받은 추정(ports/est_now.json)이 더 새것이면 그것으로 — 전 종목 수집은 11시쯤이라 아침에는 하루 묵음(12/25)."""
+    n = B.load(os.path.join(hub, 'core', 'wealth', 'ports', 'est_now.json'), {}) or {}
+    new = str(n.get('at') or '')[:10]
+    if not n.get('data') or new <= at:
+        return Y, at
+    return {**Y, **n['data']}, at if n.get('fail') else new
 
 
 def eps_rev_pct(Y, t, win=60):

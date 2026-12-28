@@ -7,7 +7,10 @@
 점수의 뜻은 어느 갈래나 같다: 이미 쓰는 재료들을 다 본 뒤에도 이 후보가 더해 주는 것(add). 0보다 크면 보탬이 된다."""
 import argparse
 import datetime as dt
+import hashlib
 import json
+import zipfile
+import time
 import math
 import os
 import sys
@@ -65,6 +68,51 @@ def brief(v):
     return {'n': len(v), 'add': round(float(v.mean()), 5), 'half': [round(float(v[:h].mean()), 5), round(float(v[h:].mean()), 5)], 't': round(float(v.mean() / (v.std(ddof=1) / math.sqrt(len(v)) + 1e-12)), 2)}
 
 
+class Later(Exception):
+    """한 번에 쓸 시간이 다 됨. 여기까지 적어 두었으니 다음 회차가 이어서 한다"""
+
+
+UNTIL = [None]          # 이 시각(time.monotonic)이 지나면 적어 두고 물러난다. 서버의 큰 자리는 하나라 오래 쥐면 다른 작업이 모두 기다린다
+
+
+def late():
+    return UNTIL[0] is not None and time.monotonic() > UNTIL[0]
+
+
+class Mark:
+    """값을 채우다 끊겨도 이어서 한다(12/27: 하루짜리 갈래가 75분을 두 번 넘겨 처음부터 되풀이됨). 식 하나가 파일 하나, 회사 스물다섯마다 적는다.
+    회사 명단이나 날들이 달라지면 이름이 달라져 새로 셈한다"""
+    def __init__(self, cache, track, days, names, tags):
+        self.dir = os.path.join(cache, 'mark') if cache else None
+        if self.dir:
+            os.makedirs(self.dir, exist_ok=True)
+            for x in os.listdir(self.dir):                    # 스무 날 지난 것은 치운다
+                if time.time() - os.path.getmtime(os.path.join(self.dir, x)) > 20 * 86400:
+                    os.remove(os.path.join(self.dir, x))
+            h = lambda s: hashlib.sha1(s.encode()).hexdigest()  # noqa: E731
+            with open(X.__file__, encoding='utf-8') as f:
+                head = h(track + '|'.join(days) + '#' + '|'.join(names) + h(f.read()))
+            self.p = [os.path.join(self.dir, h(head + g)[:20] + '.npz') for g in tags]
+
+    def load(self, rows):
+        """→ 식마다 이미 끝난 회사 수"""
+        n = [0] * len(rows)
+        for j in range(len(rows) if self.dir else 0):
+            try:
+                with np.load(self.p[j]) as z:
+                    rows[j][:], n[j] = z['v'], int(z['n'])
+            except (OSError, ValueError, KeyError, EOFError, zipfile.BadZipFile):
+                rows[j][:], n[j] = np.nan, 0
+        return n
+
+    def save(self, rows, n, was):
+        for j in range(len(rows) if self.dir else 0):
+            if n > was[j]:
+                with open(self.p[j] + '.tmp', 'wb') as f:
+                    np.savez(f, v=rows[j], n=n)
+                os.replace(self.p[j] + '.tmp', self.p[j])
+
+
 def panel(D, track, cands, names):
     """회사를 하나씩만 읽어 값을 채운다(메모리). → 날들, 값[후보+재료][날][회사], 결과{며칠: [날][회사]}"""
     spy = D.bars('spy')
@@ -75,7 +123,19 @@ def panel(D, track, cands, names):
     f = [X.compile_(c['expr'], track) for c in cands] + [X.compile_(e, track) for e in BASE[track]]
     used, spans = sorted({u for g in f for u in g.used}), (5,) if track == 'move' else (20, 60)
     V, Y = np.full((len(f), len(days), len(names)), np.nan, 'f4'), {s: np.full((len(days), len(names)), np.nan, 'f4') for s in spans}
+    rows = list(V) + [Y[s] for s in spans]
+    mark = Mark(getattr(D, 'cache', None), track, days, names, [c['expr'] for c in cands] + BASE[track] + [f'#{s}' for s in spans])
+    was = mark.load(rows)
+    if any(was):
+        print(track, f'이어서 셈함: 식 {sum(x > 0 for x in was)}개, 회사 {min(was)}~{max(was)}곳까지 되어 있음', flush=True)
     for n, t in enumerate(names):
+        if n and n % 25 == 0:
+            mark.save(rows, n, was)
+            if late() and n > min(was):                       # 한 걸음은 나아간 뒤에만 물러난다
+                raise Later(f'{track} 회사 {n}/{len(names)}')
+        if n < min(was):
+            continue
+        todo = [(j, g) for j, g in enumerate(f) if n >= was[j]]
         b = D.bars(t)
         if not b or len(b[0]) < 300:
             continue
@@ -85,7 +145,7 @@ def panel(D, track, cands, names):
             if i is None or i < 252 or i + 1 >= len(c):
                 continue
             day = make(d)
-            for j, g in enumerate(f):
+            for j, g in todo:
                 x = g(day)
                 if x is not None:
                     V[j, k, n] = x
@@ -97,6 +157,7 @@ def panel(D, track, cands, names):
                         r, m = min(6, abs(r - m) / (u * math.sqrt(s) + 1e-9)), 0
                     Y[s][k, n] = r - m
         D.got.pop(t, None)
+    mark.save(rows, len(names), was)
     return days, V, Y
 
 
@@ -225,9 +286,20 @@ def logit(A, y, w, ridge=20.0, turns=25):
     return b
 
 
+def regime_arena(hub):
+    """시장 국면의 겨루기 판(core/regime/arena.py). core/evo에도 같은 이름의 파일이 있어 자리로 부른다"""
+    if 'regime_arena' not in sys.modules:
+        import importlib.util
+        d = os.path.join(hub, 'core', 'regime')
+        sys.path.insert(0, d)
+        m = importlib.util.spec_from_file_location('regime_arena', os.path.join(d, 'arena.py'))
+        sys.modules['regime_arena'] = importlib.util.module_from_spec(m)
+        m.loader.exec_module(sys.modules['regime_arena'])
+    return sys.modules['regime_arena']
+
+
 def rebounds(D, cands):
-    sys.path.insert(0, os.path.join(D.hub, 'core', 'regime'))
-    import arena as G
+    G = regime_arena(D.hub)
     F, R = [X.compile_(c['expr'], 'regime') for c in cands], []
     for t in G.WORLD:
         b = D.bars(t)
@@ -237,7 +309,7 @@ def rebounds(D, cands):
         if t == '^BVSP':
             k = next(i for i, x in enumerate(d) if x >= '1995')
             d, px = d[k:], px[k:]
-        ma = G.E.sma(px, 200)
+        ma, S = G.E.sma(px, 200), {'c': px}                                     # 줄 묶음은 나라마다 하나. 날마다 새로 만들면 rank(셈, n)이 적어 둔 값을 못 써 하루에 수백 번씩 다시 셈한다(12/26 75분 초과)
         st, n, key = G.E.machine(px, ma), 0, None
         y = G.ends(st)
         for i in range(260, len(px)):
@@ -247,14 +319,14 @@ def rebounds(D, cands):
             if y[i] is None or n > 60 or st[i][4] == i:                         # 무게가 1/n이라 예순 번째 날부터는 거의 안 쓰인다
                 continue
             _, P, T, Pi, Ti, _ = st[i]
-            day = X.Day({'c': px}, i, scalar={'depth': 1 - T / P, 'days_lo': i - Ti, 'days_hi': i - Pi, 'pos': (px[i] - T) / (P - T)}, today=d[i])
+            day = X.Day(S, i, scalar={'depth': 1 - T / P, 'days_lo': i - Ti, 'days_hi': i - Pi, 'pos': (px[i] - T) / (P - T)}, today=d[i])
             R.append((d[i], d[Pi][:4], y[i], 1 / n, G.features(px, ma, st, i, G.failures(st, i)), [(lambda x: np.nan if x is None else x)(f(day)) for f in F]))
     return R
 
 
 def G22(B):
     """'지표 22개 고루' 규칙이 내는 로짓"""
-    import arena as A
+    A = regime_arena(DATA.HUB)
     G = A.rules()
     r = next(r for r in G['rules'] if r['id'] == 'all22')
     z = r['k'] * B[:, -1] + r['c']
@@ -328,13 +400,15 @@ def luck(t, tries):
     return None if t is None else round(1 - (1 - .5 * math.erfc(t / math.sqrt(2))) ** max(tries, 1), 3)
 
 
-def exam(D, book, stage, only=None, names=None):
-    """차례가 된 후보들을 시험하고 장부에 적는다 → 시험한 것"""
+def exam(D, book, stage, only=None, names=None, keep=None):
+    """차례가 된 후보들을 시험하고 장부에 적는다 → 시험한 것. 갈래 하나가 끝날 때마다 keep()으로 저장해, 도중에 끊겨도 끝난 갈래는 남는다"""
     done, C = [], book['cands']
-    for track in ('stock', 'move', 'market', 'regime'):
+    for track in ('market', 'regime', 'stock', 'move'):          # 금방 끝나는 갈래부터
         todo = [c for c in C.values() if c['track'] == track and stage not in c and (stage == 'first' or (c.get('first') or {}).get('ok')) and (not only or c['id'] in only)]
         if not todo:
             continue
+        if late() and done:
+            raise Later(f'{track} 갈래는 다음 회차에')
         # 앞서 통과한 것과 닮았는지 보려고 함께 셈한다. 결과를 다시 적지는 않는다
         old = [c for c in C.values() if c['track'] == track and (c.get('final') or {}).get('ok')]
         try:
@@ -348,6 +422,8 @@ def exam(D, book, stage, only=None, names=None):
             c['say'] = ('1차 시험 ' if stage == 'first' else '마지막 시험 ') + ('넘음' if r[c['id']]['ok'] else '떨어짐: ' + r[c['id']]['why'])
             done.append(c)
             print(track, c['id'], c['name'], c['say'], r[c['id']].get('add'), r[c['id']].get('t', r[c['id']].get('ci')))
+        if keep:
+            keep()
     return done
 
 
@@ -367,8 +443,7 @@ def save(book, path=BOOK):
 
 def fetch(D, tracks):
     """시험에 쓸 긴 줄을 미리 받아 둔다"""
-    sys.path.insert(0, os.path.join(D.hub, 'core', 'regime'))
-    import arena as G
+    G = regime_arena(D.hub)
     want = {DATA.YAHOO.get(s, s.upper()) for s in X.MARKET} | (set(DATA.members(D.hub)) if {'stock', 'move'} & tracks else set())
     miss = D.warm(sorted(want), '1993-01-01') + (D.warm(list(G.WORLD), '1927-01-01') if 'regime' in tracks else [])
     print('받지 못한 것', len(miss), miss[:12])

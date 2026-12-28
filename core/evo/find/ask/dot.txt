@@ -1,0 +1,99 @@
+일감 번호: 20261226-새기준찾기
+
+할 일: 투자 앱들이 쓸 새 판단 기준 후보를 찾거나 만들어서 식으로 적어 주세요. 갈래마다 1개에서 2개, 모두 4개에서 8개예요.
+
+쓰는 곳: 개인 투자자 한 사람이 쓰는 분석 도구예요. 보내 주신 식은 컴퓨터가 과거 자료로 똑같이 시험하고, 나은 것만 지금 기준과 나란히 실제 기록으로 겨룹니다. 여러 AI가 따로 내고 서로의 답은 보지 않아요. 남과 다른 생각일수록 값집니다.
+
+찾아볼 곳: 트레이딩뷰, 깃허브, 퀀트 블로그에 공개된 지표와 전략의 정의. 여기를 먼저 보고, 금융 논문, 깃허브, X와 스레드, 웹 검색도 함께 써 주세요.
+
+만드는 법 (반은 찾은 것, 반은 스스로 만든 것이면 좋겠어요)
+- 쪼개기: 이미 쓰는 기준이나 찾은 기준을 부품으로 나눠, 정말 일하는 부품만 남겨 보세요.
+- 섞기: 다른 갈래의 부품을 가져와 붙여 보세요. 예를 들어 종목 기준에 시장이 출렁이는 정도를 조건으로 거는 것.
+- 새로 짜기: 이 지표와 저 수치를 이렇게 합치면 되겠다 싶은 것을 직접 떠올려 보세요.
+
+[갈래]
+stock  = 앞으로 한두 달(20~60거래일) 다른 회사보다 더 오를 회사를 고르는 기준. 미국 큰 회사들에 쓴다.
+move   = 앞으로 닷새 동안 평소보다 크게 움직일 회사를 고르는 기준(방향은 안 본다). 소식 고르기에 쓴다.
+market = 앞으로 열흘 미국 시장을 더 들고 있을지 덜 들고 있을지 정하는 기준.
+regime = 지수가 10% 넘게 빠진 뒤 저점에서 5% 올랐을 때, 진짜 바닥인지 잠깐 오른 것인지 가르는 기준. 여러 나라 지수에 똑같이 쓴다.
+
+[식을 적는 말]
+  줄(series)   종목: c(그 회사 종가) v(거래량) 그리고 ETF · 국면: c(그 나라 지수)만
+               시장: ETF 와 vix irx(석 달 금리) usdkrw sox(반도체 지수) ndx ks11(코스피)
+               ETF: spy qqq iwm rsp dia xlk xlf xle xlv xly xlp xli xlu xlb smh soxx igv ita gld slv uso dbc tlt ief shy lqd hyg tip vnq eem efa
+               rel(a,b) = a÷b 로 만든 줄 · dv = c×v · 줄 이름만 적으면 오늘 값
+  셈           last(s,k) 며칠 전 값 · ret(s,n) n일 수익 · ma(s,n) 평균 · hi(s,n) lo(s,n) 최고·최저 · sd(s,n) 하루 수익의 표준편차
+               skew(s,n) 치우침 · up(s,n) 오른 날 비율 · best(s,n) worst(s,n) 가장 큰 하루 상승·하락 · corr(a,b,n) beta(a,b,n)
+               rank(s,n) 지난 n일 안에서 지금 값의 자리(0~1) · since_hi(s,n) since_lo(s,n) 최고·최저가 며칠 전인가 · path(s,n) 곧게 갔나(0~1)
+               rank 안에는 시세로 셈한 값도 넣을 수 있다: rank(sd(c,20),120)
+  실적(종목)   q(항목,k) k분기 전 분기 값 · ttm(항목,k) 그때까지 네 분기 합 · yoy(항목,k) 한 해 전 같은 분기와의 성장률
+               항목: 'rev' 'oi' 'ni' 'gp' 'cfo' 'capex' 'ta' 'eq' 'bb' 'div' (공시된 날 뒤에만 보인다)
+  국면         depth 고점에서 저점까지 하락 폭 · days_lo 저점 뒤 며칠 · days_hi 고점 뒤 며칠 · pos 저점과 회복선 사이 자리(0~1)
+  그 밖        + - * / ** · min max abs log sqrt sign · 비교(참 1, 거짓 0) · and or · a if 조건 else b
+
+[보기] (이미 있는 것이라 내지 말아 주세요)
+stock  ret(c,250)-ret(c,20)            지난 한 달을 뺀 1년 오름세
+stock  last(c,0)/hi(c,252)             52주 최고가에 가까운가
+stock  -sd(c,60)                       덜 출렁이는 회사
+stock  last(c,0)/ma(c,200)-1           200일 평균보다 얼마나 위인가
+stock  -ret(c,20)                      지난 한 달 많이 빠진 회사
+market last(spy,0)/ma(spy,200)-1       시장이 200일 평균 위인가
+regime 저점 뒤 날 수, 하락 깊이, 5·10·20일 기울기, 50·100·200일 평균과의 거리, 출렁임 비율, 오른 날 비율, RSI14
+[이미 시험한 것]
+- stock: ttm('cfo', 0) / q('ta', 0) - ttm('cfo', 4) / q('ta', 4) (1차 시험 못 넘음, 값을 낼 수 있는 날이나 회사가 모자람)
+- stock: (ret(c, 60) - beta(c, spy, 60) * ret(spy, 60)) * path(rel(c, spy), 60) (1차 시험 못 넘음, 보태는 것이 없음: 60일 뒤(크게 오른 회사 빼고))
+- move: (1 - rank(sd(c, 20), 120)) * rank(dv, 60) (1차 시험 넘음)
+- move: rank(sd(c, 5), 120) * rank(abs(ret(c, 1)), 120) (1차 시험 넘음)
+- market: min(ret(rel(hyg, lqd), 20), ret(rel(rsp, spy), 20)) (1차 시험 못 넘음, 보태는 것이 없음: 열흘 뒤, 혼자서도, 앞 시기, 뒤 시기)
+- market: min(ret(rel(xli, xlu), 10), ret(rel(xly, xlp), 10)) (1차 시험 못 넘음, 보태는 것이 없음: 열흘 뒤, 혼자서도, 앞 시기, 뒤 시기)
+- regime: last(c, 0) / hi(c, 60) - 1 (1차 시험 넘음)
+- regime: worst(c, 10) - worst(c, 60) (1차 시험 넘음)
+- stock: (ttm('bb', 0) + ttm('div', 0) - ttm('capex', 0)) / q('ta', 0) (1차 시험 못 넘음, 값을 낼 수 있는 날이나 회사가 모자람)
+- stock: (ttm('cfo', 0) - ttm('ni', 0)) / q('ta', 0) (1차 시험 넘음)
+- move: ma(v, 5) / ma(v, 60) * (sd(c, 60) / sd(c, 20)) (1차 시험 못 넘음, 보태는 것이 없음: 5일 뒤, 5일 뒤(크게 오른 회사 빼고), 앞뒤 시기 모두)
+- move: (best(c, 60) - worst(c, 60)) / sd(c, 60) (1차 시험 못 넘음, 보태는 것이 없음: 5일 뒤, 5일 뒤(크게 오른 회사 빼고), 앞뒤 시기 모두)
+- market: ret(rel(hyg, lqd), 20) (1차 시험 못 넘음, 보태는 것이 없음: 열흘 뒤, 혼자서도, 앞 시기)
+- market: ret(rel(rsp, spy), 20) (1차 시험 못 넘음, 보태는 것이 없음: 열흘 뒤, 혼자서도, 앞 시기)
+- regime: ret(c, 10) / depth (1차 시험 못 넘음, 이미 있는 것과 거의 같음(이미 쓰는 재료))
+- regime: path(c, 10) (1차 시험 못 넘음, 보태는 것이 없음: 맞힌 정도, 미리 정한 방향)
+- stock: ttm('gp', 0) / q('ta', 0) (1차 시험 못 넘음, 값을 낼 수 있는 날이나 회사가 모자람)
+- stock: ret(c, 120) * path(c, 120) (1차 시험 못 넘음, 이미 있는 것과 거의 같음(이미 쓰는 재료))
+- move: sd(c, 20) / sd(c, 120) (1차 시험 넘음)
+- move: dv / ma(dv, 60) (1차 시험 넘음)
+- market: rank(vix, 250) (1차 시험 못 넘음, 보태는 것이 없음: 앞 시기)
+- market: ret(rel(hyg, tlt), 20) (1차 시험 못 넘음, 보태는 것이 없음: 열흘 뒤, 혼자서도, 앞 시기)
+- regime: depth / days_hi (1차 시험 넘음)
+- regime: best(c, 10) (1차 시험 못 넘음, 보태는 것이 없음: 맞힌 정도, 미리 정한 방향)
+- stock: (last(c, 0) - ttm('ni', 0)) / q('ta', 0) (1차 시험 못 넘음, 보태는 것이 없음: 60일 뒤, 앞뒤 시기 모두)
+- stock: (sd(c, 60) - ttm('ni', 0)) / q('ta', 0) (1차 시험 못 넘음, 이미 있는 것과 거의 같음(현금이익 우위 × 이미 쓰는 재료))
+- stock: (ttm('cfo', 0) - ttm('ni', 0)) / ret(c, 20) (1차 시험 못 넘음, 보태는 것이 없음: 60일 뒤, 60일 뒤(크게 오른 회사 빼고), 앞뒤 시기 모두)
+- move: dv / ma(dv, 60) if sd(c, 60) > 0 else 0 (1차 시험 넘음)
+- move: sd(c, 20) / sd(c, 250) (1차 시험 못 넘음, 이미 있는 것과 거의 같음(이미 쓰는 재료))
+- move: sd(c, 250) / sd(c, 120) (1차 시험 넘음)
+- regime: depth / days_hi if pos > 0 else 0 (1차 시험 넘음)
+- regime: worst(c, 120) - worst(c, 60) (1차 시험 못 넘음, 보태는 것이 없음: 맞힌 정도, 미리 정한 방향)
+- regime: last(c, 0) / worst(c, 60) - 1 (1차 시험 못 넘음, 보태는 것이 없음: 맞힌 정도)
+- stock: corr(rel(c, spy), rel(xlk, spy), 120) * ret(rel(xlk, spy), 120) + corr(rel(c, spy), rel(xlf, spy), 120) * ret(rel(xlf, spy), 120) + corr(rel(c, spy), rel(xle, spy), 120) * ret(rel(xle, spy), 120) + corr(rel(c, spy), rel(xlv, spy), 120) * ret(rel(xlv, spy), 120) + corr(rel(c, spy), rel(xlp, spy), 120) * ret(rel(xlp, spy), 120) (시험 전)
+- stock: last(c, 231) / last(c, 251) + last(c, 483) / last(c, 503) + last(c, 735) / last(c, 755) (시험 전)
+- move: max(max(max(last(v, 58), last(v, 59)), max(last(v, 60), last(v, 61))), last(v, 62)) / ma(v, 120) (시험 전)
+- move: corr(c, spy, 60) * (sd(spy, 5) / sd(spy, 60) - 1) (시험 전)
+- market: last(vix, 0) / (100 * sqrt(252) * sd(spy, 20)) (시험 전)
+- market: (corr(xlk, xlp, 60) + corr(xlf, xlv, 60) + corr(xle, xly, 60)) / 3 (시험 전)
+- regime: -(hi(c, 250) / lo(c, 750) - 1) (시험 전)
+- regime: lo(c, 5) / lo(c, 20) - 1 (시험 전)
+- stock: rank(v, 60) (시험 전)
+- stock: max(0, ret(rel(c, spy), 60)) * max(0, -ret(spy, 5)) * (1 - rank(ma(v, 5), 60)) if ret(rel(c, spy), 5) > 0 else 0 (시험 전)
+- move: (rank(sd(c, 5), 120) + rank(sd(c, 20), 120)) / 2 (시험 전)
+- move: rank(max(0, -ret(rel(c, spy), 5)), 120) * rank(ma(dv, 5), 120) (시험 전)
+- market: -sd(spy, 20) (시험 전)
+- market: min(ret(efa, 10), ret(eem, 10)) - max(0, ret(rel(tlt, shy), 10)) (시험 전)
+- regime: (ma(c, 5) - lo(c, 5)) / (hi(c, 5) - lo(c, 5)) if days_lo >= 4 and hi(c, 5) > lo(c, 5) else 0.5 (시험 전)
+지켜 주실 것
+1. 왜 돈이 되는지 이유가 있는 것만. 과거에 맞춰 보고 고른 숫자는 적지 말고, 날 수는 흔히 쓰는 값(5, 10, 20, 60, 120, 250)을 써 주세요.
+2. 부호는 미리 정해 주세요. 값이 클수록 좋다는 뜻이 되게 적고, 결과를 보고 뒤집지 않아요.
+3. 근거가 된 글의 이름과 주소를 적어 주세요. 스스로 만든 것이면 '직접 만듦'이라고 적고, 어떤 부품을 섞었는지 parts에 적어 주세요.
+4. SNS나 블로그의 수익률 주장은 근거로 쓰지 말고 생각만 가져와 주세요. 시험은 우리 자료로 해요.
+5. 깃허브 코드는 읽기만 하고 실행하지 마세요. 코드를 베끼지 말고 셈하는 법만 식으로 옮기고, 라이선스를 source에 함께 적어 주세요.
+
+답 모양: 아래 JSON 하나만 적어 주세요.
+{"cands": [{"track": "stock", "name": "열 글자 안팎의 우리말 이름", "expr": "식", "parts": "섞은 부품이나 가져온 기준", "why": "왜 맞을 것 같은지 한 문장", "source": "글 이름과 주소 또는 직접 만듦"}]}

@@ -107,9 +107,9 @@
     // 21번: 심리·유동성 지표 카드에 기준일자를 늘 — 원본은 그날과 다를 때만 붙였다
     js = js.replace('const ob = obsFor(kind, m.key, i), obTxt = ob && ob !== D()[i] ?', 'const ob = obsFor(kind, m.key, i) || D()[i], obTxt = ob ?');
     // 12/10 석스님 5번: 매크로 보조판 — 제목은 이름만, '읽는 중' 빼고, '3년 중 87%' 대신 뜻(최근 3년 위쪽 끝 근처)으로. 작은 선의 3년 최고·최저 가로선은 auxSpark
-    js = js.split('<h3 class="lqh">매크로 보조판 — 점수에는 안 들어갑니다</h3>').join('<h3 class="lqh">매크로 보조판</h3>');
+    js = js.split('<h3 class="lqh">매크로 보조판 — 점수에는 안 들어간다</h3>').join('<h3 class="lqh">매크로 보조판</h3>');
     js = js.split('<div class="cap">매크로 보조판 읽는 중…</div>').join('');
-    js = js.split('값 · 1주 변화 · 최근 3년 중 위치(100에 가까울수록 3년 중 높은 쪽).').join('값 · 1주 변화 · 최근 3년 중 어디쯤인가(작은 그래프의 연한 가로선 두 줄이 최근 3년 최고·최저). 점수에는 안 들어갑니다.');
+    js = js.split('값 · 1주 변화 · 최근 3년 중 위치(100에 가까울수록 3년 중 높은 쪽).').join('값 · 1주 변화 · 최근 3년 중 어디쯤인가(작은 그래프의 연한 가로선 두 줄이 최근 3년 최고·최저). 점수에는 안 들어간다.');
     js = js.split('` <span class="w">3년 중 ${Math.round(p)}%</span>`').join('` <span class="w">${window.POS3Y ? window.POS3Y(p) : "3년 중 " + Math.round(p) + "%"}</span>`');
     js = js.split('` <span class="w">3년 중 ${Math.round(x.pos_3y)}%</span>`').join('` <span class="w">${window.POS3Y ? window.POS3Y(x.pos_3y) : "3년 중 " + Math.round(x.pos_3y) + "%"}</span>`');
     js = js.split('return `${full ? "최근 3년" : `기록 시작(${S.wind.start.slice(2, 7).replace("-", ".")}) 이후`} 중 ${p}백분위`;').join('return window.POS3Y ? window.POS3Y(p, full ? "" : `기록 시작(${S.wind.start.slice(2, 7).replace("-", ".")}) 이후`) : `${full ? "최근 3년" : "기록 시작 이후"} 중 ${p}백분위`;');

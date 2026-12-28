@@ -1,0 +1,68 @@
+{
+ "at": "2026-12-27T16:47:36+09:00",
+ "run": "8fb29e10-1798357656",
+ "sha": "8fb29e10dcf6",
+ "by": "home-desktop-knu9eat",
+ "lane": "brief",
+ "lane_apps": [
+  "brief"
+ ],
+ "apps": [
+  "brief"
+ ],
+ "done": [
+  "brief"
+ ],
+ "rcs": {
+  "brief": [
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   1,
+   0,
+   0,
+   0,
+   0
+  ]
+ },
+ "claimed": true,
+ "ok": true,
+ "end": true,
+ "sec": 1919,
+ "lines": [
+  "16:47 CPU 38.2% · 남은 메모리 17.2GB · 그래픽 2% · 그 밖 22% · node 0%",
+  "16:49 CPU 14.3% · 남은 메모리 17.3GB · 그래픽 2% · 그 밖 36% · chrome 20% · node 3% · git 1% · python 1%",
+  "brief 바뀐 탭: front, hot, brief, desk, earn, chart, port · 148초",
+  "16:52 CPU 100.0% · 남은 메모리 13.3GB · 그래픽 2% · chrome 46% · 그 밖 33% · node 3%",
+  "16:54 CPU 100.0% · 남은 메모리 14.6GB · 그래픽 0% · webkit 36% · 그 밖 21% · chrome 14% · node 4% · python 3%",
+  "16:56 CPU 98.7% · 남은 메모리 15.0GB · 그래픽 0% · webkit 69% · 그 밖 31% · playwright 3% · node 3% · python 2%",
+  "16:58 CPU 93.5% · 남은 메모리 16.0GB · 그래픽 0% · webkit 44% · 그 밖 13% · playwright 2% · node 2%",
+  "17:00 CPU 35.7% · 남은 메모리 16.5GB · 그래픽 0% · 그 밖 26% · webkit 15% · python 8% · node 1% · playwright 0%",
+  "17:02 CPU 82.0% · 남은 메모리 14.6GB · 그래픽 0% · chrome 54% · 그 밖 15% · python 5% · node 2% · claude 0%",
+  "17:05 CPU 44.8% · 남은 메모리 14.6GB · 그래픽 0% · 그 밖 19% · chrome 14% · git 2%",
+  "17:07 CPU 100.0% · 남은 메모리 15.0GB · 그래픽 1% · chrome 20% · 그 밖 17% · git 0% · node 0% · python 0%",
+  "brief chromium 2/6: 끝 코드 0 · 365초",
+  "brief chromium 3/6: 끝 코드 0 · 374초",
+  "brief chromium 1/6: 끝 코드 0 · 388초",
+  "17:09 CPU 99.0% · 남은 메모리 15.0GB · 그래픽 0% · chrome 66% · 그 밖 22% · node 2%",
+  "brief chromium 4/6: 끝 코드 0 · 177초",
+  "17:11 CPU 62.8% · 남은 메모리 15.1GB · 그래픽 0% · webkit 29% · chrome 20% · 그 밖 9% · playwright 2% · node 1%",
+  "brief chromium 6/6: 끝 코드 0 · 216초",
+  "brief chromium 5/6: 끝 코드 0 · 247초",
+  "17:13 CPU 99.2% · 남은 메모리 15.0GB · 그래픽 0% · webkit 74% · 그 밖 9% · git 6% · node 2% · playwright 1%",
+  "brief webkit 1/6: 끝 코드 0 · 246초",
+  "brief webkit 2/6: 끝 코드 1 · 228초",
+  "17:15 CPU 80.7% · 남은 메모리 15.3GB · 그래픽 0% · webkit 58% · 그 밖 12% · git 5% · node 2% · playwright 1%",
+  "brief webkit 3/6: 끝 코드 0 · 230초",
+  "17:17 CPU 85.2% · 남은 메모리 15.0GB · 그래픽 0% · webkit 59% · 그 밖 10% · node 2% · playwright 1% · claude 0%",
+  "brief webkit 4/6: 끝 코드 0 · 214초",
+  "brief webkit 5/6: 끝 코드 0 · 242초",
+  "brief webkit 6/6: 끝 코드 0 · 237초",
+  "17:19 CPU 3.9% · 남은 메모리 18.0GB · 그래픽 0% · 그 밖 4%",
+  "brief 적음: brief 통과 못 함(조각 12/12)"
+ ]
+}

@@ -1,0 +1,106 @@
+{
+ "id": "20261226-gpt-실행기-오래밀림-검토",
+ "to": "gpt",
+ "title": "실행기 앞줄(오래 밀린 작업) 코드 검토",
+ "model": "codex:gpt-6.3-astra",
+ "route": null,
+ "note": null,
+ "started": "2026-12-26T13:40:11+09:00",
+ "finished": "2026-12-26T13:42:59+09:00",
+ "where": "home-desktop-knu9eat",
+ "grounding": null,
+ "queries": null,
+ "result": {
+  "verdict": "고친 뒤",
+  "bugs": [
+   {
+    "sev": "고침",
+    "where": "runner.py · first_missed()의 while t < slot 및 _tick()의 w = waited(j, js, r, now)",
+    "why": "시간대가 없는 정시 시각을 받으면 minutes_since()는 한국 시각으로 처리하지만, first_missed()는 원래 시각을 그대로 비교한다. 이때 TypeError가 난다. 서버 후보는 cand_key()가 예외를 잡지만 집 PC에 넘기는 경로에는 같은 보호 장치가 없다. 정시 시각을 만드는 함수가 항상 시간대를 붙이는지는 제공된 자료로 확인할 수 없다.",
+    "fix": "if slot.tzinfo is None:\n    slot = slot.replace(tzinfo=KST)\n# first_missed() 첫머리에 추가"
+   },
+   {
+    "sev": "막음",
+    "where": "runner.py · _tick()의 home_run['since'] 계산과 js['last_start'] = now.isoformat(), waited()의 floors = [js.get('last_start')]",
+    "why": "집 PC에 다시 물을 때마다 직전 요청 시각이 대기 시간에 반영된다. PC가 계속 켜져 있지만 작업을 잡지 않으면 120분을 넘겨도 서버가 맡지 못할 수 있다. 재현 상태는 now='2026-12-26T11:10:00+09:00', js={'last_start':'2026-12-26T10:35:00+09:00','pending':{'why':'watch','at':'2026-12-26T10:40:00+09:00','since':'2026-12-26T10:00:00+09:00','home_tried':true,'took_back':'2026-12-26T10:40:00+09:00','back_why':'no_claim'}}이다. 최소 실행 간격이 없으면 11시10분에 다시 요청하면서 since가 10시35분으로 밀린다. 5분 뒤 회수하고 30분 뒤 다시 요청하면 같은 일이 반복된다.",
+    "fix": "op = js.get('pending') or {}\nw = waited(j, js, r, now)\nfirst = op.get('since') if op.get('home_tried') else None\njs['home_run']['since'] = first or (now - dt.timedelta(minutes=w)).isoformat(timespec='seconds')\n# home_run을 만든 직후, pending을 지우기 전에 적용"
+   },
+   {
+    "sev": "고침",
+    "where": "runner.py · cand_key()의 if turn 아래 front_yield 처리와 _tick()의 c[1] == -2",
+    "why": "발행 작업은 실제 앞줄 후보가 없어도 -3을 받는다. 이 작업을 실행하면 front_last가 False로 남아 다음에도 발행 작업이 먼저다. 같은 morning_rank에서 발행 후보가 계속 들어오면 깨움과 굶은 작업에 보통 차례가 돌아오지 않는다. cron_age_boost.off가 켜져 있어도 -3은 적용된다.",
+    "fix": "cb = SERVER.get('cron_age_boost') or {}\nif turn and front_min(job) is not None:\n    if job['name'] in (cb.get('front_yield') or []):\n        return (mr, -3, -(job.get('priority') or 0), slot, job['name'])\n# _tick()에서 발행 우선 차례도 사용한 것으로 기록\nsched.setdefault('front_last', {})[lane if light else 'big'] = c[1] in (-3, -2)"
+   },
+   {
+    "sev": "고침",
+    "where": "runner.py · waited()의 if p and not (p.get('night') and r[0] == 'cron')",
+    "why": "깨움 파일과 밤으로 미룬 감시가 함께 있으면 감시의 not_before가 깨움에도 적용된다. 오전 9시에 들어온 깨움이 정오까지 밀려도 pending에 오후 9시 예약이 있으면 대기 시간이 0분으로 잡힌다. 반대로 오래된 pending이 있으면 방금 들어온 깨움에 과거 대기 시간이 붙는다.",
+    "fix": "if r[0] == 'queue':\n    p = {}\n# 깨움 파일 시각을 읽은 뒤 pending 관련 계산에서 제외"
+   },
+   {
+    "sev": "고침",
+    "where": "runner.py · keep_since()의 new['since'] = t",
+    "why": "밤 감시만 제외하고 OOM 재시도와 실행 연기의 not_before는 반영하지 않는다. 오전 9시에 오후 9시까지 미룬 작업에 오후 9시1분 새 변화가 들어오면, 새 pending은 오전 9시를 물려받는다. 실제로 1분 기다린 작업이 12시간 넘게 기다린 것으로 잡혀 앞줄에 선다.",
+    "fix": "def keep_since(new, old):\n    old = old or {}\n    if old.get('night'):\n        return\n    times = [old.get('since') or old.get('at'), old.get('not_before')]\n    valid = [t for t in times if minutes_since(t, now_kst()) is not None]\n    if valid:\n        now = now_kst()\n        new['since'] = min(valid, key=lambda t: minutes_since(t, now))"
+   },
+   {
+    "sev": "고침",
+    "where": "runner.py · first_missed()의 if any(cron_match(c, t) for c in cs): return t",
+    "why": "이미 실행 기한이 끝난 정시 칸까지 새 칸의 대기 시간에 합산한다. 예를 들어 오전 7시와 11시에 돌고 late_ok_min이 30분인 작업이 있다. 마지막 종료가 오전 6시30분이면 오전 11시 정각에 새로 생긴 칸도 240분을 기다린 것으로 잡힌다. 오전 7시30분 이후에는 실행 후보에서 빠졌던 시간까지 포함한 영향이다.",
+    "fix": "first = prev = None\nwindow = dt.timedelta(minutes=job.get('late_ok_min', 90))\nwhile t <= slot:\n    if any(cron_match(c, t) for c in cs):\n        if prev is None or (not job.get('daily') and t - prev > window):\n            first = t\n        prev = t\n    t += dt.timedelta(minutes=1)\nreturn first or slot"
+   },
+   {
+    "sev": "고침",
+    "where": "runner.py · slot_day_ok()의 36 * 3600 검사와 due()의 if night 안에 있는 pending 복원",
+    "why": "마지막 성공에서 36시간이 지나면 같은 날에도 감시 처리 방식이 바뀐다. 전날 오전 6시35분에 성공했다면 이날 오후 6시36분부터 새 코드 푸시가 기존 정시 pending을 덮을 수 있다. 이미 집 PC에 맡겼다가 회수한 칸은 last_slot까지 기록돼 있어 cron_due()가 다시 찾지 못한다. 오후 9시까지 미뤄 둔 감시도 새 푸시가 오면 예약이 풀릴 수 있다.",
+    "fix": "if old.get('night') and minutes_since(old.get('not_before'), now) is not None and minutes_since(old['not_before'], now) < 0:\n    night = dt.datetime.fromisoformat(old['not_before'])\nif night:\n    js['pending'].update(not_before=night.isoformat(), night=True)\nif old and not old.get('night') and old.get('why') != 'watch':\n    js['night_watch'], js['pending'] = js['pending'], old"
+   },
+   {
+    "sev": "막음",
+    "where": "runner.py · rec_finish()와 home_check()의 nw = js.pop('night_watch', None) 및 not js.get('pending')",
+    "why": "정시 작업이 메모리 부족으로 재시도를 예약하면 밤 감시를 먼저 지운 뒤 복원하지 않는다. 재시도가 '이미 됨'으로 끝나도 코드 변경을 다시 처리할 기록이 없다. 재현 상태는 now='2026-12-26T11:00:00+09:00', js={'last_start':'2026-12-26T10:50:00+09:00','night_watch':{'why':'watch','changed':['code'],'at':'2026-12-26T10:13:00+09:00','night':true,'not_before':'2026-12-26T21:00:00+09:00'}}이다. why='cron', res={'status':'fail','ok':false,'oom':true}로 끝나면 재시도 pending만 남는다. home_check()도 다른 pending이 있는 상태에서 건너뛰면 같은 문제가 생긴다.",
+    "fix": "nw = js.get('night_watch')\nif nw and res['status'] == 'ok':\n    js.pop('night_watch', None)\nelif nw and why != 'watch' and not js.get('pending'):\n    js['pending'] = js.pop('night_watch')\n# 재시도 예약을 모두 마친 뒤 처리한다. home_check()도 mk와 hr의 결과로 같은 순서를 적용한다."
+   },
+   {
+    "sev": "고침",
+    "where": "checks.py · us_no_new_close()의 d = now.date() - dt.timedelta(days=1)",
+    "why": "휴장 여부를 예약일이 아닌 실행일 기준으로 판정한다. 12월25일 아침 칸을 26일 새벽에 회수하면 24일 미국장 대신 25일 휴장 여부를 본다. 파일 인수가 없으면 새 종가가 생긴 회차까지 건너뛸 수 있다. cron_due()는 자정을 넘긴 칸과 최대 48시간 전 칸도 찾는다.",
+    "fix": "# 실행기에서 정시 칸의 한국 날짜도 전달\nenv['RUNNER_SLOT_DATE'] = slot.astimezone(KST).date().isoformat()\n# checks.py에서 예약일을 사용\ntry:\n    d = dt.date.fromisoformat(os.environ['RUNNER_SLOT_DATE']) - dt.timedelta(days=1)\nexcept (KeyError, ValueError):\n    return 1"
+   },
+   {
+    "sev": "고침",
+    "where": "checks.py · us_no_new_close()의 FAKE_NOW 파싱 뒤 now.astimezone(kst)",
+    "why": "FAKE_NOW에 시간대가 없으면 실행 환경의 현지 시각으로 해석한다. UTC 서버에서 '2026-12-25T18:00:00'을 넣으면 한국 시각은 26일 오전 3시가 된다. 같은 입력으로도 서버와 한국 시각을 쓰는 PC의 휴장 판정이 달라질 수 있다.",
+    "fix": "now = now.astimezone(kst) if now.tzinfo else now.replace(tzinfo=kst)"
+   },
+   {
+    "sev": "고침",
+    "where": "jobs.json · own='evo', own='long', own_clone='late' 분리와 결과 커밋 뒤 fetch·rebase·push 절차",
+    "why": "사본을 분리하면 한 작업이 계산하는 동안 다른 작업이 같은 저장소의 입력 자료를 갱신할 수 있다. 입력 파일과 결과 파일이 다르면 rebase가 충돌 없이 끝나도 이전 자료로 계산한 결과가 최신 자료와 함께 올라간다. 실제로 입력이 겹치는 작업 조합은 제공된 작업표 설명만으로 확정할 수 없다.",
+    "fix": "# 계산 시작 때 기준 커밋을 보관\nbase=$(git rev-parse HEAD)\n# 결과를 올리기 전 매번 원격 입력 파일의 변경 여부를 검사\ngit fetch origin || exit 1\ngit diff --quiet \"$base\" origin/main -- \"${inputs[@]}\" || exit 1\n# 입력이 바뀌면 결과를 올리지 않고 새 자료로 다시 계산"
+   },
+   {
+    "sev": "참고",
+    "where": "jobs.json · own='long' 공유와 매회 git fetch + reset --hard 절차",
+    "why": "결과를 커밋한 뒤 push 재시도가 모두 실패하면 다음 작업의 초기화 과정에서 미전송 커밋이 작업 브랜치에서 사라질 수 있다. 특히 long은 기존 세 작업과 새로 옮긴 세 작업이 함께 쓴다. 별도 보관 절차가 있는지는 제공된 자료로 확인할 수 없다.",
+    "fix": "git fetch origin || exit 1\nif ! git merge-base --is-ancestor HEAD origin/main; then\n    git branch \"unsent-$(git rev-parse HEAD)\" HEAD || exit 1\n    exit 1\nfi\ngit reset --hard origin/main"
+   }
+  ],
+  "missing_tests": [
+   "시간대가 없는 정시 칸을 서버 후보와 집 PC 요청 경로에 각각 넣고 다음 작업까지 평가하는지 확인한다.",
+   "집 PC가 계속 켜져 있지만 요청을 잡지 않는 상태를 4시간 재현한다. 첫 since가 유지되고 서버가 작업을 맡는지 확인한다.",
+   "세 자리에서 발행·앞줄·깨움 후보를 계속 공급한다. 잠금 실패가 섞여도 자리별로 보통 차례가 돌아오는지 확인한다.",
+   "cron_age_boost.off 상태와 앞줄 후보가 없는 상태에서 기존 정렬 순서가 유지되는지 확인한다.",
+   "front_yield의 brief-*가 실제 문자열인지 개별 작업명의 요약인지 확인한다. 문자열이라면 현재 in 비교가 개별 발행 작업을 찾지 못한다.",
+   "밤 감시와 깨움이 동시에 있을 때 깨움 파일의 대기 시간만 반영되는지 확인한다.",
+   "OOM 재시도와 실행 연기 직후 감시·뒤잇기 변화가 들어오면 not_before 이전 시간이 제외되는지 확인한다.",
+   "정시 칸이 연속으로 바뀌는 작업과 실행 기한이 끊기는 작업을 나눠 first_missed()를 검증한다.",
+   "chart-daily의 마지막 성공이 36시간을 넘기는 시점에 새 푸시를 넣고 정시 몫과 기존 오후 9시 예약이 유지되는지 확인한다.",
+   "정시 대기 중 코드 푸시가 두 차례 들어온 뒤 성공·건너뜀·OOM·실행 연기·집 PC 회수를 각각 거친다. 변경 목록이 사라지거나 두 번 실행되지 않는지 확인한다.",
+   "미국 휴장 전후의 아침 칸을 자정 넘어 실행한다. 파일 인수 유무와 한국·UTC 환경을 나눠 예약일 기준으로 판정하는지 확인한다.",
+   "휴장일 표 누락, 만든 시각 누락, 마지막 거래일 다음 날 오전 6시19분과 6시20분을 각각 검증한다.",
+   "evo·long·late와 기본 사본을 동시에 실행한다. 계산 중 입력 변경, 같은 결과 파일 수정, push 재시도 소진 후 다음 작업의 초기화를 검증한다.",
+   "long을 공유하는 여섯 작업의 잠금 범위를 확인한다. 긴 작업이 실행되는 동안 fund-heard·share-check·wealth-scout가 새로 밀리는지 측정한다."
+  ]
+ }
+}

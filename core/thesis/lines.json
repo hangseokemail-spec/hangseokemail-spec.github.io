@@ -46,10 +46,10 @@
    "why": "AI 투자 자금이 빚으로 넘어가는 지점에서 신용 비용이 먼저 오른다(12/4 오라클 CDS 385bp)",
    "trigger": "chg4w(fred:BAMLH0A0HYM2) > 0.5", "test": {"transform": ["4주 변화"], "lags": ["2주", "4주", "8주"], "target": "SMH÷SPY 상대수익"},
    "rival": "신용 확대가 AI 아닌 업종 때문일 수 있다(업종별로 나눠 봄)", "need": ["오라클 CDS 계열(없으면 하이일드만)"]},
-  {"id": "L-ai-4", "frame": "F-ai-capex", "from": "대만 전자·IT 수출 수주 전년 대비(탐사 후보)", "to": "twse:TSMC 월매출", "sign": "+", "lag": "1~3개월",
+  {"id": "L-ai-4", "frame": "F-ai-capex", "from": "대만 전자·IT 수출 수주 전년 대비(moea:eo_ict_elec)", "to": "twse:TSMC 월매출", "sign": "+", "lag": "1~3개월",
    "why": "수주는 출하보다 먼저 잡힌다",
    "trigger": "chg3m(tw_export_orders_yoy) < -5", "test": {"transform": ["3개월 변화"], "lags": ["1개월", "2개월", "3개월"], "target": "TSMC 월매출 전년 대비"},
-   "rival": "수주는 대만 밖 생산분이 섞여 대만 업체 매출과 어긋날 수 있다", "need": ["탐사 후보 시험(20261209-지표탐사-시험)"]},
+   "rival": "수주는 대만 밖 생산분이 섞여 대만 업체 매출과 어긋날 수 있다"},
   {"id": "L-kr-1", "frame": "F-kr-flow", "from": "krx_idx:VKOSPI(파생지수)", "to": "코스피 1~4주 수익", "sign": "+", "lag": "1~4주",
    "why": "겁이 극단이면 팔 사람이 이미 팔았다 — 역발상 반등",
    "trigger": "pctl252(VKOSPI) > 90", "test": {"transform": ["252일 백분위"], "lags": ["1주", "2주", "4주"], "target": "코스피 수익"},
@@ -57,14 +57,14 @@
   {"id": "L-kr-2", "frame": "F-kr-flow", "from": "kis:신용융자÷예탁금 + krx_deriv 콜÷풋", "to": "코스피 1~4주 수익", "sign": "-", "lag": "1~4주",
    "why": "빚과 콜옵션이 한쪽으로 쏠리면 작은 충격에도 반대매매·청산이 몰린다",
    "trigger": "pctl252(credit_deposit) > 90 & pctl252(call_put) > 80", "test": {"transform": ["백분위"], "lags": ["1주", "2주", "4주"], "target": "코스피 수익"},
-   "rival": "강세장 초입엔 쏠림이 오래 간다", "need": ["krx_deriv 옵션(응답 지연 확인)"]},
+   "rival": "강세장 초입엔 쏠림이 오래 간다"},
   {"id": "L-kr-3", "frame": "F-kr-flow", "from": "krx_deriv:코스피200 선물 베이시스·미결제약정", "to": "코스피 1~2주 수익", "sign": "+", "lag": "1~2주",
    "why": "선물이 현물보다 싸고 미결제가 늘면 하락 쪽 베팅이 쌓인다",
    "trigger": "basis < 0 & chg5d(open_interest) > 5", "test": {"transform": ["베이시스 수준", "미결제 5일 변화"], "lags": ["1주", "2주"], "target": "코스피 수익"},
    "rival": "배당·만기 효과로 베이시스가 일시적으로 음수가 될 수 있다(만기 주는 뺌)"},
-  {"id": "L-kr-4", "frame": "F-kr-flow", "from": "krx_etf:액티브 ETF 5일 자금 유입 상위 테마", "to": "그 테마 지수 2~8주 수익", "sign": "+", "lag": "2~8주",
-   "why": "운용사가 돈을 받아 사는 테마는 매수가 며칠에 걸쳐 이어진다",
+  {"id": "L-kr-4", "frame": "F-kr-flow", "from": "krx_etf:액티브 ETF 5일 자금 유입 순위(일곱 테마 가운데 AI·반도체 묶음)", "to": "AI·반도체 테마 지수 2~8주 수익", "sign": "+", "lag": "2~8주",
+   "why": "운용사가 돈을 받아 사는 테마는 매수가 며칠에 걸쳐 이어진다. 국내 액티브 ETF 자금이 AI·반도체 묶음에 상위 세 테마 안으로 들어오면 그 매수가 이어지는 때로 본다",
    "trigger": "flow5d_rank <= 3", "test": {"transform": ["유입 순위"], "lags": ["2주", "4주", "8주"], "target": "테마 지수 상대수익"},
-   "rival": "유입이 꼭지 신호일 수도 있다(이미 많이 오른 테마)"}
+   "rival": "유입이 꼭지 신호일 수도 있다(이미 많이 오른 테마). AI·반도체 묶음은 ETF 수가 많아 평소에도 순위가 높을 수 있다"}
  ]
 }

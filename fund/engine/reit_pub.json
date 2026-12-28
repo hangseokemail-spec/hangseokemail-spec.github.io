@@ -1,0 +1,290 @@
+{
+ "_": "회사가 발표한 2025년과 2024년의 희석 주당 FFO와 유지 투자(백만 달러). SEC에 낸 연차보고서와 실적 발표문 원문에서 옮겼다. 주당 값이 없는 AMT, IRM, PLD, VTR, EXR 2024년은 발표한 총액을 희석 주식 수로 나눴다. SBAC는 한 해 값이 없어 4분기 값(q4). WY는 FFO를 발표하지 않는다.",
+ "t": {
+  "AMT": {
+   "ffo25": 8.876,
+   "ffo24": 11.179,
+   "acc": "0001053507-26-000032",
+   "form": "8-K 실적 발표문",
+   "quote": [
+    "common stockholders $ 1,318.1 $ 1,681.6 $ 4,160.9 $ 5,233.2",
+    "468,429 468,418 468,757 468,120"
+   ],
+   "keep": 185.2,
+   "keep_acc": "0001053507-26-000032",
+   "keep_quote": "Capital improvement capital expenditures (62.7) (69.4) (185.2)"
+  },
+  "BXP": {
+   "ffo25": 6.85,
+   "ffo24": 7.1,
+   "acc": "0001037540-26-000003",
+   "form": "8-K 실적 발표문",
+   "quote": [
+    "FFO per share diluted $ 1.76 $ 1.79 $ 6.85 $ 7.10"
+   ]
+  },
+  "CCI": {
+   "ffo25": 4.04,
+   "ffo24": 4.28,
+   "acc": "0001051470-26-000008",
+   "form": "8-K 실적 발표문",
+   "quote": [
+    "FFO (from above) $ 1.01 $ 1.11 $ 4.04 $ 4.28"
+   ],
+   "keep": 33,
+   "keep_acc": "0001051470-26-000008",
+   "keep_quote": "Sustaining capital expenditures (14) (12) (33)"
+  },
+  "CPT": {
+   "ffo25": 6.77,
+   "ffo24": 6.7,
+   "acc": "0001628280-26-005842",
+   "form": "8-K 실적 발표문",
+   "quote": [
+    "Funds from operations - diluted $1.73 $1.68 $6.77 $6.70"
+   ],
+   "keep": 108.174,
+   "keep_acc": "0001628280-26-007697",
+   "keep_quote": "(108,174) (106,403) Core adjusted funds from operations"
+  },
+  "DLR": {
+   "ffo25": 6.96,
+   "ffo24": 6.14,
+   "acc": "0001104659-26-015365",
+   "form": "10-K",
+   "quote": [
+    "Diluted FFO per share and unit (2)(3) $ 6.96 $ 6.14"
+   ],
+   "keep": 343.925,
+   "keep_acc": "0001104659-26-015365",
+   "keep_quote": "Recurring capital expenditures 343,925"
+  },
+  "DOC": {
+   "ffo25": 1.81,
+   "ffo24": 1.61,
+   "acc": "0001628280-26-004623",
+   "form": "8-K 실적 발표문",
+   "quote": [
+    "FFO per common share $ 0.47 $ 0.44 $ 1.81 $ 1.61"
+   ],
+   "keep": 133.951,
+   "keep_acc": "0001628280-26-005044",
+   "keep_quote": "AFFO capital expenditures (133,951)"
+  },
+  "EQIX": {
+   "ffo25": 27.19,
+   "ffo24": 21.51,
+   "acc": "0001101239-26-000030",
+   "form": "8-K 실적 발표문",
+   "quote": [
+    "Diluted FFO per share $ 6.35 $ 7.20 $ 3.11 $ 27.19 $ 21.51"
+   ],
+   "keep": 284,
+   "keep_acc": "0001101239-26-000032",
+   "keep_quote": "Recurring capital expenditures (284)"
+  },
+  "ESS": {
+   "ffo25": 15.98,
+   "ffo24": 15.99,
+   "acc": "0000920522-26-000003",
+   "form": "10-K",
+   "quote": [
+    "FFO per share-diluted $ 15.98 $ 15.99"
+   ]
+  },
+  "EXR": {
+   "ffo25": 7.9,
+   "ffo24": 7.568,
+   "acc": "0001289490-26-000007",
+   "form": "8-K 실적 발표문",
+   "quote": [
+    "FFO of $7.90 per diluted share",
+    "221,891,065 221,623,954"
+   ]
+  },
+  "HST": {
+   "ffo25": 2.03,
+   "ffo24": 1.97,
+   "acc": "0001070750-26-000054",
+   "form": "10-K",
+   "quote": [
+    "NAREIT FFO per diluted share $ 2.03 $ 1.97"
+   ]
+  },
+  "INVH": {
+   "ffo25": 1.8,
+   "ffo24": 1.5,
+   "acc": "0001687229-26-000016",
+   "form": "10-K",
+   "quote": [
+    "FFO per common share — diluted (5)(6) $ 1.80 $ 1.50"
+   ],
+   "keep": 173.472,
+   "keep_acc": "0001687229-26-000016",
+   "keep_quote": "Recurring capital expenditures (1) (173,472)"
+  },
+  "IRM": {
+   "ffo25": 1.962,
+   "ffo24": 1.929,
+   "acc": "0001020569-26-000013",
+   "form": "10-K",
+   "quote": [
+    "FFO (Nareit) 584,175 571,464",
+    "Diluted 297,816 296,234"
+   ]
+  },
+  "KIM": {
+   "ffo25": 1.76,
+   "ffo24": 1.65,
+   "acc": "0001193125-26-060760",
+   "form": "10-K",
+   "quote": [
+    "$ 0.44 $ 0.42 $ 1.76 $ 1.65"
+   ]
+  },
+  "MAA": {
+   "ffo25": 8.32,
+   "ffo24": 8.77,
+   "acc": "0001193125-26-037610",
+   "form": "8-K 실적 발표문",
+   "quote": [
+    "FFO per Share - diluted $ 1.79 $ 2.21 $ 8.32 $ 8.77"
+   ],
+   "keep": 135.375,
+   "keep_acc": "0001193125-26-037610",
+   "keep_quote": "Recurring capital expenditures (38,260 ) (23,418 ) (135,375 )"
+  },
+  "O": {
+   "ffo25": 4.25,
+   "ffo24": 4.01,
+   "acc": "0000726728-26-000011",
+   "form": "10-K",
+   "quote": [
+    "FFO per common share (1) $ 4.25 $ 4.01"
+   ],
+   "keep": 9.816,
+   "keep_acc": "0000726728-26-000011",
+   "keep_quote": "Leasing costs and commissions (9,481) (8,558) Recurring capital expenditures (335)"
+  },
+  "PLD": {
+   "ffo25": 5.936,
+   "ffo24": 6.077,
+   "acc": "0001193125-26-051453",
+   "form": "10-K",
+   "quote": [
+    "common stockholders/unitholders $ 5,680 $ 5,795",
+    "956,832 953,590"
+   ]
+  },
+  "PSA": {
+   "ffo25": 15.81,
+   "ffo24": 17.19,
+   "acc": "0001628280-26-007696",
+   "form": "10-K",
+   "quote": [
+    "FFO per share $ 15.81 $ 17.19"
+   ],
+   "keep": 218.464,
+   "keep_acc": "0001628280-26-007696",
+   "keep_quote": "Capital expenditures to maintain real estate facilities ( 218,464 )"
+  },
+  "SPG": {
+   "ffo25": 12.34,
+   "ffo24": 12.99,
+   "acc": "0001104659-26-019419",
+   "form": "10-K",
+   "quote": [
+    "Diluted FFO per share $ 12.34 $ 12.99"
+   ]
+  },
+  "UDR": {
+   "ffo25": 2.43,
+   "ffo24": 2.29,
+   "acc": "0000074208-26-000009",
+   "form": "8-K 실적 발표문",
+   "quote": [
+    "$ 2.43 $ 2.29"
+   ],
+   "keep": 113.756,
+   "keep_acc": "0000074208-26-000009",
+   "keep_quote": "(33,912) (31,620) (113,756)"
+  },
+  "VICI": {
+   "ffo25": 2.61,
+   "ffo24": 2.56,
+   "acc": "0001705696-26-000034",
+   "form": "10-K",
+   "quote": [
+    "FFO per common share Basic $ 2.61 $ 2.56 Diluted $ 2.61 $ 2.56"
+   ],
+   "keep": 1.238,
+   "keep_acc": "0001705696-26-000034",
+   "keep_quote": "Capital expenditures (1,238)"
+  },
+  "VTR": {
+   "ffo25": 3.5,
+   "ffo24": 3.135,
+   "acc": "0000740260-26-000006",
+   "form": "10-K",
+   "quote": [
+    "Nareit FFO attributable to common stockholders 1,618,946 1,305,447",
+    "462,615 416,366"
+   ]
+  },
+  "WELL": {
+   "ffo25": 2.68,
+   "ffo24": 3.82,
+   "acc": "0000766704-26-000010",
+   "form": "10-K",
+   "quote": [
+    "Funds from operations attributable to common stockholders $ 2.68 $ 3.82"
+   ]
+  },
+  "FRT": {
+   "ffo25": 7.22,
+   "ffo24": 6.77,
+   "acc": "0000034903-26-000017",
+   "form": "10-K",
+   "quote": [
+    "per diluted share $ 7.22 $ 6.77"
+   ]
+  },
+  "REG": {
+   "ffo25": 4.64,
+   "ffo24": 4.3,
+   "acc": "0001193125-26-039477",
+   "form": "8-K 실적 발표문",
+   "quote": [
+    "Nareit FFO per share (diluted) $ 1.17 1.09 $ 4.64 4.30"
+   ],
+   "keep": 137.335,
+   "keep_acc": "0001193125-26-051668",
+   "keep_quote": "Operating capital expenditures (137,335 )"
+  },
+  "VMRK": {
+   "ffo25": 3.94,
+   "ffo24": 3.76,
+   "acc": "0001193125-26-039455",
+   "form": "8-K 실적 발표문",
+   "quote": [
+    "FFO per share and Unit – diluted $ 3.94 $ 3.76"
+   ],
+   "keep": 193.831,
+   "keep_acc": "0001193125-26-039455",
+   "keep_quote": "Recurring Capital Expenditures $ 168,828 $ 25,003 $ 193,831"
+  },
+  "SBAC": {
+   "ffo25": 4.96,
+   "ffo24": 2.42,
+   "acc": "0001193125-26-076767",
+   "form": "8-K 실적 발표문",
+   "quote": [
+    "FFO $ 530,180 $ 4.96 $ 262,376 $ 2.42"
+   ],
+   "q4": 1,
+   "keep": 58.167,
+   "keep_acc": "0001193125-26-076767",
+   "keep_quote": "non-discretionary capital expenditures 15,671 58,167"
+  }
+ }
+}

@@ -1,0 +1,8 @@
+{
+ "at": "2026-12-25T14:27:13+09:00",
+ "by": "a-takeover 「석스 금융 앱 정보 연계 점검」",
+ "kind": "고침",
+ "what": "core/share/lane.py: 석코노미·이미 와 있는 미래 표시를 '글 원문과 리포트 카드'로, 항목에 read{id,sha,at,by,ok}·nums[].loc 칸(at·by만 바뀌면 판 그대로, 리포트에 sha 없으면 받는 쪽에 pre), open --near(원문 앞뒤 400자, AI 없음), recheck(주 열 건 코드 재대조, --apply 때만 거둠)",
+ "why": "일감 1405 나눠 쓰는 설계 3~5절(「금융 앱 두 번 읽기 줄이기」 부탁)",
+ "tests": "core/share 6묶음·regime·reports·fund 모두 통과"
+}

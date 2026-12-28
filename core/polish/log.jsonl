@@ -3,3 +3,7 @@
 {"at": "2026-12-24T13:00+09:00", "app": "home", "cells": 91, "chars": 7617, "edits": 1, "asked": 0, "kept": 1, "reverted": 0, "by_code": 0, "by_reader": 0, "returns": 0, "tok_sonnet": 0, "tok_opus": 0}
 {"at": "2026-12-24T13:00+09:00", "app": "radar", "cells": 357, "chars": 7120, "edits": 3, "asked": 0, "kept": 3, "reverted": 0, "by_code": 0, "by_reader": 0, "returns": 0, "tok_sonnet": 0, "tok_opus": 0}
 {"at": "2026-12-24T13:00+09:00", "app": "radar", "cells": 12, "chars": 264, "edits": 12, "asked": 7, "kept": 12, "reverted": 0, "by_code": 0, "by_reader": 0, "returns": 0, "tok_sonnet": 0, "tok_opus": 0}
+{"at": "2026-12-25T13:10+09:00", "app": "bioinfo", "cells": 0, "chars": 74105, "edits": 78, "asked": 0, "kept": 78, "reverted": 0, "by_code": 0, "by_reader": 0, "returns": 0, "tok_sonnet": 0, "tok_opus": 0}
+{"at": "2026-12-25T13:10+09:00", "app": "ai-manual", "cells": 0, "chars": 425200, "edits": 272, "asked": 0, "kept": 268, "reverted": 4, "by_code": 0, "by_reader": 4, "returns": 0, "tok_sonnet": 0, "tok_opus": 0}
+{"at": "2026-12-25T13:10+09:00", "app": "workroom", "cells": 0, "chars": 22658, "edits": 42, "asked": 0, "kept": 42, "reverted": 0, "by_code": 0, "by_reader": 0, "returns": 0, "tok_sonnet": 0, "tok_opus": 0}
+{"at": "2026-12-25T13:10+09:00", "app": "travel", "cells": 0, "chars": 11992, "edits": 32, "asked": 0, "kept": 31, "reverted": 1, "by_code": 0, "by_reader": 1, "returns": 0, "tok_sonnet": 0, "tok_opus": 0}

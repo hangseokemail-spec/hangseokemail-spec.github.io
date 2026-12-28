@@ -1,16 +1,18 @@
 {
- "checked_at": "2026-12-24T19:55:27+09:00",
+ "checked_at": "2026-12-28T19:34:10+09:00",
  "about": "core/runner/keyhealth.py — 키 이름·상태·만료일만(값 없음)",
  "keys": {
   "ALPHAVANTAGE_KEY": {
    "status": "ok"
   },
   "ANTHROPIC_API_KEY": {
-   "status": "ok",
-   "why": "이번 달 사용 한도 도달 — B 키가 받음(다음 달 풀림)"
+   "status": "blocked",
+   "why": "이번 달 사용 한도 도달 — 다음 달 1일 풀림",
+   "until": "2027-01-01T00:00+09:00"
   },
   "ANTHROPIC_API_KEY_B": {
-   "status": "ok"
+   "status": "bad",
+   "why": "키 무효·폐기(401) authentication_error"
   },
   "CLOUDFLARE_API_TOKEN": {
    "status": "ok"
@@ -61,6 +63,13 @@
   },
   "SEC_UA": {
    "status": "ok"
+  },
+  "TELEGRAM_BOT_TOKEN": {
+   "status": "ok"
+  },
+  "TIPRANKS_API_KEY": {
+   "status": "skip",
+   "why": "공개된 확인 주소가 없어 값이 있는지만 봄 — TipRanks 자료가 비면 확인"
   },
   "TMDB_API_KEY": {
    "status": "ok"

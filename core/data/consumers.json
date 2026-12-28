@@ -378,8 +378,10 @@
       "name": "증시 풍향계",
       "jobs": ["keys-work-auto(macro_db.py)"],
       "universe": [
-        {"static": ["KRW=X", "CL=F", "GC=F", "BTC-USD", "^GSPC", "^IXIC", "^DJI", "^NDX", "^VIX", "DX-Y.NYB", "^KS11", "^VIX9D", "^VIX3M", "^VIX6M", "HYG", "IEF", "HG=F"]}
+        {"static": ["KRW=X", "CL=F", "GC=F", "BTC-USD", "^GSPC", "^IXIC", "^DJI", "^NDX", "^VIX", "DX-Y.NYB", "^KS11", "^VIX9D", "^VIX3M", "^VIX6M", "HYG", "IEF", "HG=F"]},
+        {"repo": "hangseokemail-spec/hangseokemail-spec.github.io", "path": "core/data/index_members.json", "pick": "sp500[]"}
       ],
+      "sp500_why": "12/26(편지 20261225-1140): 시장 폭(macro_more.py breadth)이 쓸 S&P 500 실제 명단. 503개 가운데 LNG·RKT·ROIV·SN 넷이 풀에 없었음",
       "credit_px": "O-hq-핵심매크로-보탬(12/3): HYG·IEF·HG=F 더함(야후, 풀) — macro_more.py ratios가 HYG÷IEF·구리÷금(GC=F) → core/series/us_ratios.json(후보 M11·M12)",
       "vix_term": "O-hq-무료원천3(12/3): ^VIX9D·^VIX3M·^VIX6M 더함(야후, 풀) — 풍향계가 풀에서 VIX/VIX3M 비율(1 넘으면 단기 공포가 장기보다 큼)을 그림자로 기록(O-seoks-무료원천그림자, 점수엔 안 씀)",
       "daily_from": "2010-01-01",

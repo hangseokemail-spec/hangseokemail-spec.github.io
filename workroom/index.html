@@ -36,13 +36,13 @@
     <div class="topr">
       <span id="src" class="src"></span>
       <span id="clock" class="clock"></span>
-      <button id="bell" class="tgl" type="button" role="switch" aria-checked="false" data-textfit="off" title="누르면 승인실 질문을 이 기기로 알림"><span class="tl">알림</span><span class="trk"><i></i></span><span class="ts">꺼짐</span></button>
+      <button id="bell" class="tgl" type="button" role="switch" aria-checked="false" data-textfit="off" title="누르면 승인실 질문을 이 기기로 알려 드립니다"><span class="tl">알림</span><span class="trk"><i></i></span><span class="ts">꺼짐</span></button>
       <button id="demo" class="pill" type="button" aria-pressed="false">시연</button>
     </div>
   </header>
 
   <main class="main">
-    <section id="colL" class="col" aria-label="방마다 지금"></section>
+    <section id="colL" class="col" aria-label="방별 현재 상황"></section>
     <section id="mapbox" class="mapbox" aria-label="작업실 전체 지도">
       <div id="map" class="map"></div>
       <div id="blockband" class="blockband ok" role="status" aria-live="polite"></div>
@@ -99,7 +99,7 @@
         <option value="Claude">클로드 구독</option><option value="Grok">그록 구독</option><option value="기타">그 밖의 AI</option>
       </select></label>
       <label>부를 이름<input id="jname" maxlength="10" placeholder="예: 민트" required></label>
-      <label>깨우는 길<select id="jwake">
+      <label>깨우는 방법<select id="jwake">
         <option value="텔레그램 방 이름표">텔레그램 「연합 작전 중계」 방 이름표</option>
         <option value="일감 통로 tasks/req">일감 통로(허브 tasks/req)</option>
         <option value="채팅 통로">채팅 통로(브라우저 구독 창)</option>
@@ -123,9 +123,9 @@
 <script src="house1/sky.js?v=1" defer></script>
 <script src="house1/light.js?v=1" defer></script>
 <script src="house1/house.js?v=6" defer></script>
-<script src="goals.js?v=3" defer></script>
-<script src="flow.js?v=5" defer></script>
-<script src="wr.js?v=106" defer></script>
+<script src="goals.js?v=4" defer></script>
+<script src="flow.js?v=6" defer></script>
+<script src="wr.js?v=107" defer></script>
 <!-- 글자 맞춤(양쪽 정렬 + 줄마다 글자 사이 고르게) — 공용 core/ui/textfit.js, 지우지 마세요 -->
 <script src="/core/ui/textfit.js?v=4" data-all data-skip=".map,.orbit,.scene,.blockband,.tabs,.top,.rc,.cmd,.mcard label,.toast,.mhead,.mstage,.mrow,.mlog,.side" defer></script>
 </body>

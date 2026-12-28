@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""그록 본판 받기 예비 — 서버 작업 grok-main-pull(매일 04:45·05:15·05:40, 할 일 없으면 skip_if로 조용히).
+"""그록 본판 받기 예비 — 서버 작업 grok-main-pull(매일 04:33·04:45·05:15·05:40, 할 일 없으면 skip_if로 조용히).
 B 일감 20261214-1245 금융고리 2차(석스님 12/14 09:40 "그록 … 모두 다 연동되게"): 12/14 계정 A 받기 예약(04:35)이 사용량 한도로
 실패해 본판이 inbox에 4시간 남았고(B 실행기가 08:45에 대행), 그 사이 아침 소화가 X 없이 돌 뻔했다. 합치기·옮기기·수치 기록은 규칙 일이라
 코드가 맡고, 평가 글(ORDERS.md '지난 회차 평가')만 A 예약 몫으로 남긴다.
@@ -9,7 +9,7 @@ B 일감 20261214-1245 금융고리 2차(석스님 12/14 09:40 "그록 … 모�
   python3 core/grok/pull_main.py test
 
 - 원천: 허브 core/grok/inbox/<날짜>.json(그록이 04:30까지 커밋 — README 12/12 20:00 줄). -close.json(마감판)은 건드리지 않는다.
-- A 예약(04:35)이 먼저 하도록 04:45부터 돈다. A 예약이 이미 옮겼으면(inbox/done에 있음) 아무것도 안 한다 — 두 번 합치지 않음.
+- 12/25부터 합치기는 이 작업의 몫이다(04:33부터). 평가와 다음 지시는 계정 B가 09:20에 쓴다. 이미 옮겼으면(inbox/done에 있음) 아무것도 안 한다 — 두 번 합치지 않음.
 - 합치기(README 3번과 같은 규칙): news-data data/raw/<전날>/x_evening.json에 같은 주소는 하나(이미 있으면 lanes에 'grok'·grok 칸만 더함),
   없으면 새로 만듦. 원본은 x_grok.json runs에 primary로. 처리한 파일은 inbox/done/으로.
 - 수치(score.jsonl 한 줄): 글 수·주소 꼴 비율·view 2↑ 비율·영어 비율·갈래 수·partial. 'by': 'server grok-main-pull'. 평가는 쓰지 않음(evaluated: false).
@@ -103,7 +103,7 @@ def merge(nd, d, g, at):
     cur.setdefault('following_new', 0)
     cur['watch'] = sum(1 for p in posts if (p.get('grok') or {}).get('watch'))
     cur['grok'] = {'merged_at': at, 'primary': f'github:core/grok/inbox/{d}.json', 'saved_via': 'github', 'added': added,
-                   'also_in_home': also, 'runs': [run] if run else [], 'by': 'server grok-main-pull(A 받기 예약 04:35이 안 옮긴 때만)'}
+                   'also_in_home': also, 'runs': [run] if run else [], 'by': 'server grok-main-pull'}
     save(xp, cur)
     gx = load(gp) if os.path.exists(gp) else {'note': '그록 X 수집 원본 — primary가 정본', 'runs': []}
     gx['merged_at'] = at
@@ -129,7 +129,7 @@ def score_row(d, g, added, also, at):
             'en_ratio_nonwatch': ratio(sum(1 for x in nonw if x.get('lang') == 'en'), len(nonw)), 'lanes': lanes,
             'orders_seen': g.get('orders_seen'), 'merged': {'added': added, 'also_in_home': also},
             'by': 'server grok-main-pull', 'evaluated': False, 'at': at,
-            'note': 'A 받기 예약(04:35)이 안 옮겨 서버가 합침·옮김·수치만 — ORDERS.md 평가는 A 예약 몫(다음 회차에 같이)'}
+            'note': '서버가 합침·옮김·수치만 — ORDERS.md 평가는 계정 B 09:20 회차 몫'}
 
 
 def run(nd, d=None, inbox=INBOX, score=SCORE):

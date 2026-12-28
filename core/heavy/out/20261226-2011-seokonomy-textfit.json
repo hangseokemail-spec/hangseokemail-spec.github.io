@@ -1,0 +1,24 @@
+{
+ "id": "20261226-2011-seokonomy-textfit",
+ "name": "seokonomy_textfit",
+ "by": "듀엣 B 석코노미 공개 지키기",
+ "where": "actions",
+ "start": "2026-12-26T20:13:23+09:00",
+ "ok": false,
+ "code": 1,
+ "sec": 209,
+ "tail": [
+  "|■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■| 100% of 131.6 MiB",
+  "Chrome Headless Shell 161.0.8219.4 (playwright chromium-headless-shell v1260) downloaded to /home/runner/.cache/ms-playwright/chromium_headless_shell-1260",
+  "글자 맞춤 2026-12-26 들쭉 1 (v3 1 · 새 화면 0)"
+ ],
+ "paths": [
+  "core/seokonomy/check"
+ ],
+ "files": [
+  "core/seokonomy/check/shot-2026-12-26-phone.jpg",
+  "core/seokonomy/check/shot-2026-12-26-wide.jpg",
+  "core/seokonomy/check/textfit-2026-12-26.json"
+ ],
+ "end": "2026-12-26T20:16:52+09:00"
+}

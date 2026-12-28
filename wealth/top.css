@@ -27,7 +27,7 @@ body.pbm{margin:0;height:100dvh;display:flex;flex-direction:column;background:#f
 body.pbm #top{flex:none}
 body.pbm #main{flex:1;min-height:0;display:flex;flex-direction:column;max-width:none;margin:0;padding:0}
 body.pbm #main>#pb{flex:1;min-height:0;height:auto}
-body.pbm #main>:not(#pb){margin:24px 28px;font:16px/1.6 "Pretendard Variable",Pretendard,-apple-system,sans-serif}
+body.pbm #main>:not(#pb):not(#look):not(#pbHost):not(.pbk){margin:24px 28px;font:16px/1.6 "Pretendard Variable",Pretendard,-apple-system,sans-serif}
 body.pbm #unlockF{flex:none;padding:18px 20px;border:1px solid #15171a;border-radius:10px}body.pbm #unlockF input{height:44px;padding:0 12px;border:1.5px solid #15171a;border-radius:8px;font:inherit}body.pbm #unlockF button{height:44px;padding:0 18px;border:0;border-radius:8px;background:#15171a;color:#fff;font:inherit;font-weight:700}
 body.pbm #toast{position:fixed;left:50%;bottom:calc(28px + env(safe-area-inset-bottom));z-index:60;transform:translateX(-50%);max-width:88vw;padding:13px 20px;border-radius:10px;background:#15171a;color:#fff;font:600 16px/1.45 "Pretendard Variable",Pretendard,-apple-system,sans-serif;opacity:0;pointer-events:none;transition:opacity .2s}
 body.pbm #toast.on{opacity:1}
@@ -46,3 +46,10 @@ body.pbm #toast{bottom:calc(76px + env(safe-area-inset-bottom))}
 }
 #top .fresh i{font-style:normal}
 @media print{#top{display:none!important}}
+
+/* 12/25 다섯 화면(그림자 뿌리 #look)과, 추천에서 들어가는 주문 순서·종목별 이유(#pbHost) */
+body.pbm #look{flex:1;min-height:0;display:block}
+body.pbm #pbHost{flex:1;min-height:0;display:flex;flex-direction:column}
+.pbk{flex:none;padding:0 28px;border-bottom:1px solid #dcdedc}.pbk button{min-height:44px;padding:0;border:0;background:none;font:600 15px/1.4 "Pretendard Variable",Pretendard,sans-serif;color:#15171a;cursor:pointer}
+@media(max-width:760px){body.pbm #look,body.pbm #pbHost{margin-bottom:calc(60px + env(safe-area-inset-bottom))}.pbk{padding:0 16px}}
+@media(max-width:640px){body.pbm #look{overflow:auto}}

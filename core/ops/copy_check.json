@@ -1,0 +1,121 @@
+{
+ "at": "2026-12-28T23:26+09:00",
+ "prints_at": "2026-12-28T20:36+09:00",
+ "prints_fresh": true,
+ "jobs": 10,
+ "bad": 0,
+ "warn": 1,
+ "items": [
+  {
+   "job": "order-exec",
+   "state": "정상",
+   "copies": [
+    "order-exec"
+   ],
+   "problems": [],
+   "warns": [],
+   "notes": [
+    "order-exec: 원본 지문 없음"
+   ]
+  },
+  {
+   "job": "command-pickup",
+   "state": "정상",
+   "copies": [
+    "command-pickup"
+   ],
+   "problems": [],
+   "warns": [],
+   "notes": []
+  },
+  {
+   "job": "token-usage",
+   "state": "정상",
+   "copies": [
+    "token-usage"
+   ],
+   "problems": [],
+   "warns": [],
+   "notes": [
+    "token-usage: 원본 지문 없음"
+   ]
+  },
+  {
+   "job": "sunday-growth",
+   "state": "정상",
+   "copies": [
+    "sunday-growth"
+   ],
+   "problems": [],
+   "warns": [],
+   "notes": [
+    "sunday-growth: 원본 지문 없음"
+   ]
+  },
+  {
+   "job": "gmail-daily",
+   "state": "정상",
+   "copies": [
+    "gmail-daily"
+   ],
+   "problems": [],
+   "warns": [],
+   "notes": []
+  },
+  {
+   "job": "nova-plan",
+   "state": "정상",
+   "copies": [
+    "nova-plan"
+   ],
+   "problems": [],
+   "warns": [],
+   "notes": []
+  },
+  {
+   "job": "nova-make",
+   "state": "정상",
+   "copies": [
+    "nova-make"
+   ],
+   "problems": [],
+   "warns": [],
+   "notes": []
+  },
+  {
+   "job": "nova-finish",
+   "state": "정상",
+   "copies": [
+    "nova-finish"
+   ],
+   "problems": [],
+   "warns": [],
+   "notes": [
+    "nova-finish: 원본 지문 없음"
+   ]
+  },
+  {
+   "job": "duet-share",
+   "state": "주의",
+   "copies": [
+    "DUET"
+   ],
+   "problems": [],
+   "warns": [
+    "허브 문서 없음: core/a/duet_pulse.json",
+    "허브 문서 없음: core/a/pulse.json"
+   ],
+   "notes": []
+  },
+  {
+   "job": "newmodel",
+   "state": "정상",
+   "copies": [
+    "newmodel"
+   ],
+   "problems": [],
+   "warns": [],
+   "notes": []
+  }
+ ]
+}

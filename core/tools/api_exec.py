@@ -182,6 +182,13 @@ def due(text):
 
 def why_take(name, text):
     """이어받을 까닭(문자열) 또는 None(B에게 맡김)."""
+    try:   # 서버 키가 모두 막힌 동안은 이어받지 않는다 — 호출해도 한도 오류뿐, B 즉시 회차가 잡는다(12/25 계정 A 편지 1925, core/agents/api_down.py)
+        sys.path.insert(0, os.path.join(HERE, '..', 'agents'))
+        import api_down
+        if api_down.live():
+            return None
+    except Exception:  # noqa: BLE001
+        pass
     rec = claim_rec('b-' + name)
     ln = lean()
     first = is_first(name, ln)

@@ -231,19 +231,19 @@ def t_triggers(tmp, hub):
         ok(sum('실적표결' in f for f in ib) == 1, 'D+1 미국 종가 뒤 → 표결 일감 한 번')
         G.run(L, hub, t=dt.datetime(2026, 12, 12, 7, 30, tzinfo=KST))
         ok(sum('실적표결' in f for f in os.listdir(os.path.join(hub, 'core/b/inbox'))) == 1, '30분 뒤 다시 돌아도 한 번만')
-        # 약정
+        # 약정 — 실제 장부와 같은 칸(state·breaks). 재는 규칙은 test_pledges.py
         os.makedirs(os.path.join(L, 'wealth/why'))
-        sent = '메모리 값이 두 달 연속 내리면 판다'
-        json.dump({'ticker': 'AAA', 'status': '확정', 'confirmed': '2026-12-10', 'sentence': sent,
-                   'conditions': [{'id': 'c1', 'kind': 'eps_cut', 'value': 5}]}, open(os.path.join(L, 'wealth/why/AAA.json'), 'w'))
-        json.dump({'ticker': 'CCC', 'status': '초안', 'sentence': '초안 문장', 'conditions': [{'id': 'c1', 'kind': 'eps_cut', 'value': 0}]},
-                  open(os.path.join(L, 'wealth/why/CCC.json'), 'w'))
-        G.run(L, hub, t=dt.datetime(2026, 12, 12, 8, 0, tzinfo=KST))
-        P = [a for a in B.read_jsonl(os.path.join(L, 'wealth/alerts.jsonl')) if a['kind'] == 'pledge']
-        ok(len(P) == 1 and f'“{sent}”' in P[0]['push'] and '12월 10일에 적으신 조건이 왔습니다' in P[0]['push'], '약정 조건 → 확정 문장 그대로 인용')
-        ok(any('약정표결' in f for f in os.listdir(os.path.join(hub, 'core/b/inbox'))), '약정 → 표결 일감')
-        G.run(L, hub, t=dt.datetime(2026, 12, 12, 8, 30, tzinfo=KST))
-        ok(len([a for a in B.read_jsonl(os.path.join(L, 'wealth/alerts.jsonl')) if a['kind'] == 'pledge']) == 1, '약정 알림은 조건마다 한 번, 초안은 안 울림')
+        json.dump({'ticker': 'AAA', 'state': '확정', 'review': '2026-12-11', 'breaks': [{'text': '올해 추정이 5% 넘게 내려감', 'verify': [[{'type': 'eps', 'ticker': 'AAA', 'period': '0y', 'days': 30, 'op': '<=', 'value': -5}]]}]},
+                  open(os.path.join(L, 'wealth/why/AAA.json'), 'w'))
+        est = B.load(os.path.join(hub, 'core/data/yf_est.json'))
+        json.dump({**est, 'at': '2026-12-12'}, open(os.path.join(hub, 'core/data/yf_est.json'), 'w'))
+        for m in (0, 30):
+            G.run(L, hub, t=dt.datetime(2026, 12, 12, 8, m, tzinfo=KST))
+        json.dump(est, open(os.path.join(hub, 'core/data/yf_est.json'), 'w'))
+        ok([r['ok'] for r in B.load(os.path.join(L, 'wealth/turn/pledge_state.json'))['rows']] == [True], '실제 모양의 약정을 읽어 닿음을 앎')
+        ok(sum('약정닿음' in f for f in os.listdir(os.path.join(hub, 'core/signal/hq/inbox'))) == 1, '약정 닿음 → 전략실 편지는 한 번')
+        ok(not any(a['kind'] == 'pledge' for a in B.read_jsonl(os.path.join(L, 'wealth/alerts.jsonl'))), '약정 닿음은 휴대폰으로 나가지 않음')
+        ok(sum('약정기한' in f for f in os.listdir(os.path.join(hub, 'core/b/inbox'))) == 1, '약정 재검토 기한(review 칸) → 판단 일감 한 번')
         # 표결 2표 → 즉시, 풀림 40%
         os.makedirs(os.path.join(L, 'wealth/votes'))
         vp = os.path.join(L, 'wealth/votes/AAA.json')

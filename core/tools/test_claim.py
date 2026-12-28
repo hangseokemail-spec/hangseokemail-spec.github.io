@@ -77,6 +77,15 @@ ok("멈추면 아무것도 바뀌지 않음", not on_main("검토-전") and git(
 ok("파일만 쓰는 선점은 갈래에서도 됨", claim(b, "take", "다섯", "--by", "나", "--no-git") == 0)
 git(b, "worktree", "add", "-q", "--detach", os.path.join(T, "c"), "origin/main")
 ok("깨끗한 사본에서는 됨", claim(os.path.join(T, "c"), "take", "넷", "--by", "나") == 0 and not on_main("검토-전"))
+import datetime as dt, json
+def minutes(key):
+    r = json.load(open(os.path.join(a, "core", "claims", key + ".json"), encoding="utf-8"))
+    return (dt.datetime.fromisoformat(r["until"]) - dt.datetime.fromisoformat(r["at"])).total_seconds() / 60
+claim(a, "take", "b-20261225-0435-A한도-grok", "--by", "가", "--ttl", "1380", "--no-git")
+claim(a, "take", "b-20261225-0435-디자인연구", "--by", "가", "--ttl", "1380", "--no-git")
+ok("매일 도는 A한도 몫의 선점은 90분을 넘지 않고, 다른 일은 그대로", minutes("b-20261225-0435-A한도-grok") == 90 and minutes("b-20261225-0435-디자인연구") == 1380)
+for k in ("b-20261225-0435-A한도-grok", "b-20261225-0435-디자인연구"):
+    os.remove(os.path.join(a, "core", "claims", k + ".json"))
 git(a, "checkout", "-q", "-b", "다른-이름", "--track", "origin/main")
 commit(a, "main을-따라가는-갈래")
 ok("origin/main을 따라가는 갈래는 예전처럼 됨", claim(a, "take", "여섯", "--by", "가") == 0 and on_main("main을-따라가는-갈래"))

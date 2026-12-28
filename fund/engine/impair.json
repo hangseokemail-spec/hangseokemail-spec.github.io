@@ -1,0 +1,238 @@
+{
+"_": "영업권과 무형자산의 손상차손(2026-12-25, 계정 B가 찾고 저울이 다듬음). {티커: {분기 끝: {gw 영업권, ia 무형자산(세금 전, 달러), filed 공시일, src}}}. 인수한 연구개발비(rd)는 신약을 사 오는 되풀이 비용이라 적어만 두고 이익에 되돌리지 않는다. 회사가 세전과 세후 금액을 따로 밝힌 일회성 비용은 oi와 ni에 그대로 적는다.",
+"_other": {
+"KR": {
+"2025-11-08": [
+2585000000,
+"2025-12-04",
+"온라인 배송 창고망을 줄이며 깎은 건물, 설비, 임차 자산과 해지 비용. 영업권이나 무형자산이 아님 | https://ir.kroger.com/news/news-details/2025/Kroger-Reports-Third-Quarter-2025-Results-and-Updates-Guidance-for-2025/default.aspx",
+true
+],
+"2026-01-31": [
+-88000000,
+"2026-03-05",
+"앞 분기 비용을 줄여 다시 셈한 것 | https://ir.kroger.com/news/news-details/2026/Kroger-Reports-Fourth-Quarter-and-Full-Year-2025-Results-andAnnounces-Guidance-for-2026/default.aspx",
+true
+]
+}
+},
+"SJM": {
+"2025-01-31": {
+"gw": 794300000,
+"ia": 208200000,
+"filed": "2025-02-27",
+"src": "https://data.sec.gov/api/xbrl/companyfacts/CIK0000091419.json , https://s203.q4cdn.com/703080298/files/doc_news/The-J-M--Smucker-Co--Announces-Fiscal-2026-Third-Quarter-Results-2026.pdf"
+},
+"2025-04-30": {
+"gw": 867300000,
+"ia": 112700000,
+"filed": "2025-06-18",
+"src": "https://data.sec.gov/api/xbrl/companyfacts/CIK0000091419.json"
+},
+"2026-01-31": {
+"gw": 507500000,
+"ia": 454200000,
+"filed": "2026-02-26",
+"src": "https://data.sec.gov/api/xbrl/companyfacts/CIK0000091419.json , https://s203.q4cdn.com/703080298/files/doc_news/The-J-M--Smucker-Co--Announces-Fiscal-2026-Third-Quarter-Results-2026.pdf"
+}
+},
+"CRL": {
+"2024-12-28": {
+"gw": 215000000,
+"filed": "2025-02-19",
+"src": "https://www.biospace.com/press-releases/charles-river-laboratories-announces-fourth-quarter-and-full-year-2024-results-and-provides-2025-guidance , https://data.sec.gov/api/xbrl/companyfacts/CIK0001100682.json"
+},
+"2025-12-27": {
+"gw": 165000000,
+"ia": 211000000,
+"filed": "2026-02-18",
+"src": "https://seekingalpha.com/pr/20403246 , https://data.sec.gov/api/xbrl/companyfacts/CIK0001100682.json"
+}
+},
+"FISV": {
+"2026-09-30": {
+"gw": 6452000000,
+"filed": "2026-11-03",
+"src": "https://data.sec.gov/api/xbrl/companyfacts/CIK0000798354.json , https://finviz.com/news/414057/fiserv-reports-third-quarter-2026-results , https://www.stocktitan.net/sec-filings/FISV/10-q-fiserv-inc-quarterly-earnings-report-dead2d539568.html"
+}
+},
+"KR": {
+"2025-02-01": {
+"ia": 30000000,
+"filed": "2025-03-06",
+"src": "https://fortune.com/company-assets/1529/quartr/annual-report-10-k-9c5af-2026-03-31-20-21-10.pdf , https://ir.kroger.com/news/news-details/2026/Kroger-Reports-Fourth-Quarter-and-Full-Year-2025-Results-andAnnounces-Guidance-for-2026/default.aspx"
+},
+"2026-01-31": {
+"ia": 50000000,
+"filed": "2026-03-05",
+"src": "https://ir.kroger.com/news/news-details/2026/Kroger-Reports-Fourth-Quarter-and-Full-Year-2025-Results-andAnnounces-Guidance-for-2026/default.aspx , https://fortune.com/company-assets/1529/quartr/annual-report-10-k-9c5af-2026-03-31-20-21-10.pdf"
+}
+},
+"GPN": {
+"2024-09-30": {
+"ia": 55800000,
+"filed": "2024-10-31",
+"src": "https://data.sec.gov/api/xbrl/companyfacts/CIK0001123360.json , https://investors.globalpayments.com/financial-information/all-sec-filings/content/0001123360-24-000036/0001123360-24-000036.pdf"
+},
+"2025-06-30": {
+"gw": 33200000,
+"filed": "2026-02-20",
+"src": "https://data.sec.gov/api/xbrl/companyfacts/CIK0001123360.json , https://investors.globalpayments.com/financial-information/all-sec-filings/content/0001123360-25-000040/0001123360-25-000040.pdf , https://investors.globalpayments.com/financial-information/all-sec-filings/content/0001123360-26-000008/0001123360-26-000008.pdf"
+}
+},
+"EW": {
+"2025-09-30": {
+"ia": 40000000,
+"filed": "2025-11-05",
+"src": "https://data.sec.gov/api/xbrl/companyfacts/CIK0001099800.json , https://s27.q4cdn.com/788244549/files/doc_financials/2025/ar/38094_010_Web_BMK1.pdf"
+},
+"2026-09-30": {
+"ia": 218400000,
+"filed": "2026-11-04",
+"src": "https://s27.q4cdn.com/788244549/files/doc_financials/2026/q3/317d4388-55f8-40c7-8d97-854e7dcf20b8.pdf , https://data.sec.gov/api/xbrl/companyfacts/CIK0001099800.json"
+},
+"2025-12-31": {
+"oi": 208600000,
+"ni": 263600000,
+"filed": "2026-02-10",
+"src": "특허 합의와 소송 비용 208.6백만(세후 187.1백만), 영업이익 아래의 투자 손상 76.5백만(세후) | https://www.businesswire.com/news/home/20260210513744/en/Edwards-Lifesciences-Reports-Fourth-Quarter-Results/"
+}
+},
+"MRK": {
+"2023-12-31": {
+"ia": 779000000,
+"rd": 5500000000,
+"filed": "2024-02-01",
+"src": "https://s21.q4cdn.com/488056881/files/doc_financials/2023/q4/Merck-News-Release-02-01-24-Merck-Announces-Fourth-Quarter-and-Full-Year-2023-Financial-Results.pdf , https://data.sec.gov/api/xbrl/companyfacts/CIK0000310158.json"
+},
+"2024-03-31": {
+"rd": 656000000,
+"filed": "2024-04-25",
+"src": "https://www.merck.com/news/merck-announces-first-quarter-2024-financial-results/ , https://data.sec.gov/api/xbrl/companyfacts/CIK0000310158.json"
+},
+"2024-09-30": {
+"rd": 2200000000,
+"filed": "2024-10-31",
+"src": "https://www.merck.com/news/merck-announces-third-quarter-2024-financial-results/"
+},
+"2024-12-31": {
+"rd": 700000000,
+"filed": "2025-02-25",
+"src": "https://www.merck.com/wp-content/uploads/sites/124/2026/02/MRK-12.31.2025-10K-FINAL.pdf"
+},
+"2025-03-31": {
+"rd": 100000000,
+"filed": "2025-04-24",
+"src": "https://www.merck.com/news/merck-announces-first-quarter-2025-financial-results/ , https://www.merck.com/wp-content/uploads/sites/124/2026/05/MRK-03.31.2026-10Q-FINAL.pdf"
+},
+"2025-06-30": {
+"ia": 55000000,
+"rd": 200000000,
+"filed": "2026-02-24",
+"src": "https://www.merck.com/news/merck-co-inc-rahway-n-j-usa-announces-second-quarter-2025-financial-results/ , https://www.merck.com/wp-content/uploads/sites/124/2025/07/2Q25-Form-10-Q-2025-08-05-16-15.pdf , https://data.sec.gov/api/xbrl/companyfacts/CIK0000310158.json"
+},
+"2025-09-30": {
+"rd": 300000000,
+"filed": "2025-10-30",
+"src": "https://www.merck.com/wp-content/uploads/sites/124/2025/10/Merck-News-Release-10-30-25-Merck-Co.-Inc.-Rahway-N.J.-USA-Announces-Third-Quarter-2025-Financial-Results.pdf , https://www.merck.com/wp-content/uploads/sites/124/2025/10/3Q25-Form-10-Q-2025-11-05.pdf"
+},
+"2025-12-31": {
+"rd": 150000000,
+"filed": "2026-02-24",
+"src": "https://www.merck.com/wp-content/uploads/sites/124/2026/02/MRK-12.31.2025-10K-FINAL.pdf"
+},
+"2026-03-31": {
+"rd": 9000000000,
+"filed": "2026-05-04",
+"src": "https://www.merck.com/wp-content/uploads/sites/124/2026/05/MRK-03.31.2026-10Q-FINAL.pdf"
+},
+"2026-06-30": {
+"rd": 5700000000,
+"filed": "2026-08-04",
+"src": "https://www.merck.com/wp-content/uploads/sites/124/2026/08/MRK-06.30.2026-10Q-FINAL.pdf , https://www.merck.com/news/merck-highlights-key-regulatory-and-clinical-milestones-across-broad-diverse-pipeline/"
+},
+"2026-09-30": {
+"rd": 430000000,
+"filed": "2026-11-04",
+"src": "https://www.merck.com/wp-content/uploads/sites/124/2026/10/3Q26-Merck-Earnings-Announcement.pdf , https://www.merck.com/wp-content/uploads/sites/124/2026/10/MRK-11.04.2026-10Q.pdf"
+}
+},
+"PFE": {
+"2023-12-31": {
+"ia": 2760000000,
+"rd": 72000000,
+"filed": "2024-02-22",
+"src": "https://data.sec.gov/api/xbrl/companyfacts/CIK0000078003.json , https://s206.q4cdn.com/795948973/files/doc_financials/2024/ar/10K_Final.pdf"
+},
+"2024-03-31": {
+"ia": 109000000,
+"filed": "2024-05-08",
+"src": "https://data.sec.gov/api/xbrl/companyfacts/CIK0000078003.json"
+},
+"2024-06-30": {
+"ia": 240000000,
+"rd": 6000000,
+"filed": "2024-08-05",
+"src": "https://data.sec.gov/api/xbrl/companyfacts/CIK0000078003.json , https://s206.q4cdn.com/795948973/files/doc_financials/2025/q2/Form-10-Q.pdf"
+},
+"2024-09-29": {
+"rd": 13000000,
+"filed": "2024-11-04",
+"src": "https://data.sec.gov/api/xbrl/companyfacts/CIK0000078003.json"
+},
+"2024-12-31": {
+"ia": 2946000000,
+"rd": 88000000,
+"filed": "2025-02-27",
+"src": "https://data.sec.gov/api/xbrl/companyfacts/CIK0000078003.json , https://s206.q4cdn.com/795948973/files/doc_financials/2024/ar/10K_Final.pdf"
+},
+"2025-03-30": {
+"ia": 224000000,
+"rd": 9000000,
+"filed": "2025-05-05",
+"src": "https://data.sec.gov/api/xbrl/companyfacts/CIK0000078003.json , https://d18rn0p25nwr6d.cloudfront.net/CIK-0000078003/5681c996-4c6d-476a-a13a-1c3ca94fec87.pdf"
+},
+"2025-06-29": {
+"ia": 93000000,
+"rd": 2000000,
+"filed": "2025-08-05",
+"src": "https://data.sec.gov/api/xbrl/companyfacts/CIK0000078003.json , https://s206.q4cdn.com/795948973/files/doc_financials/2025/q2/Form-10-Q.pdf"
+},
+"2025-09-28": {
+"ia": 260000000,
+"rd": 1390000000,
+"filed": "2025-11-04",
+"src": "https://data.sec.gov/api/xbrl/companyfacts/CIK0000078003.json , https://d18rn0p25nwr6d.cloudfront.net/CIK-0000078003/029df2a4-9496-4b4c-8b86-dbc5eff1479a.pdf , https://s206.q4cdn.com/795948973/files/content_files/Form-10-Q.pdf"
+},
+"2025-12-31": {
+"ia": 4363000000,
+"rd": 212000000,
+"filed": "2026-02-26",
+"src": "https://data.sec.gov/api/xbrl/companyfacts/CIK0000078003.json , https://s206.q4cdn.com/795948973/files/doc_financials/2025/q4/2025-Form-10-K.pdf"
+},
+"2026-03-29": {
+"rd": 137000000,
+"filed": "2026-05-05",
+"src": "https://data.sec.gov/api/xbrl/companyfacts/CIK0000078003.json , https://d18rn0p25nwr6d.cloudfront.net/CIK-0000078003/5681c996-4c6d-476a-a13a-1c3ca94fec87.pdf"
+},
+"2026-06-28": {
+"ia": 4325000000,
+"rd": 16000000,
+"filed": "2026-08-04",
+"src": "https://data.sec.gov/api/xbrl/companyfacts/CIK0000078003.json , https://s206.q4cdn.com/795948973/files/content_files/Form-10-Q.pdf"
+},
+"2026-09-27": {
+"rd": 669000000,
+"filed": "2026-11-03",
+"src": "https://data.sec.gov/api/xbrl/companyfacts/CIK0000078003.json , https://s206.q4cdn.com/795948973/files/content_files/Form-10-Q.pdf"
+}
+},
+"TPR": {
+"2025-06-28": {
+"oi": 854800000,
+"ni": 725100000,
+"filed": "2025-08-14",
+"src": "케이트 스페이드의 영업권과 상표 손상. 세후 금액은 회사 표 | https://www.sec.gov/Archives/edgar/data/1116132/000114036125031018/ef20053800_ex99-1.htm"
+}
+}
+}

@@ -1,0 +1,63 @@
+{
+ "date": "2026-12-26",
+ "at": "2026-12-26T13:28+09:00",
+ "flow_at": "2026-12-26T03:43+09:00",
+ "n": 9,
+ "issues": [
+  {
+   "src": "reports",
+   "kind": "수집멈춤",
+   "why": "최근 2일 모음 0 — 수집 작업(feed-reports 매시·tg-getfeed·core-reports·report-univ·report-feeds(feeds.json 고정 원천 — 연준·BIS·EIA·ECB·JP모건·뱅가드·SSGA·미래에셋 3칸·하나 3칸, 월 등급 feeds_grade.py)(서버 보관만 → report-pick이 국내·글로벌 판정 ",
+   "repeat": true
+  },
+  {
+   "src": "alpaca-news",
+   "kind": "수집멈춤",
+   "why": "최근 2일 모음 0 — 수집 작업(alpaca-news) 확인",
+   "repeat": false
+  },
+  {
+   "src": "numbers",
+   "kind": "미사용",
+   "why": "모으는데 지면에 안 쓰는 숫자 29개: ecos:m2, fred:BAMLC0A0CM, fred:CPIAUCSL, fred:DTWEXBGS, fred:GACDFSA066MSFRBPHI, fred:PCEPILFE, fred:RSAFS, fred:UNRATE, fred:VXVCLS, fred:ppi_semi",
+   "repeat": true
+  },
+  {
+   "src": "job:brain-gate-backtest-1225",
+   "kind": "연달아 실패",
+   "why": "2번 연속 · 마지막 성공 없음",
+   "repeat": false
+  },
+  {
+   "src": "job:runner-journal",
+   "kind": "연달아 실패",
+   "why": "4번 연속 · 마지막 성공 없음",
+   "repeat": false
+  },
+  {
+   "src": "inbox:20261226-1235-석코노미-2차.md",
+   "kind": "실패 편지 미처리",
+   "why": "# 석코노미 제3호 2차 결과 (12/26, 듀엣 A)",
+   "repeat": false
+  },
+  {
+   "src": "inbox:20261226-0857-muse-막힘.md",
+   "kind": "실패 편지 미처리",
+   "why": "보낸 곳: 서버(agent-post-sync)",
+   "repeat": false
+  },
+  {
+   "src": "inbox:2026-12-25-2348-서버-criteria-judge-재시도끝.m",
+   "kind": "실패 편지 미처리",
+   "why": "# 서버 작업 criteria-judge — 재시도 3번 뒤에도 실패",
+   "repeat": false
+  },
+  {
+   "src": "inbox:20261226-1056-brain-기억빠짐.md",
+   "kind": "실패 편지 미처리",
+   "why": "# 장기기억이 빠진 채 나간 판 — 2026-12-26",
+   "repeat": false
+  }
+ ],
+ "freq": "주 2회(토·수)"
+}

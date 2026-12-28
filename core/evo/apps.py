@@ -6,6 +6,7 @@
   시장 앱의 줄     {'id': 'market', 't': [티커], 재료...}   재료는 0(비움)~1(다 듦)
 'now'는 그 앱의 지금 답.
 'mem'은 뇌 기억: 고르는 앱은 뇌 로직이 매긴 선점 중요도 I(core/brief/tools/importance.py)를 회사별로 쌓은 것, 시장 앱은 켜진 장기 고리(core/thesis/lines.json)가 가리키는 쪽."""
+import bisect
 import csv
 import datetime as dt
 import glob
@@ -139,12 +140,57 @@ def chart(hub, ledger):
 
 
 def pb(hub, ledger):
-    """석스 콜·타점·펀더멘털 저울: 석스 콜이 '사세요'라고 한 회사 안에서 세 앱의 점수에 뇌 기억을 더해 본다."""
+    """석스 콜과 펀더멘털 저울: 석스 콜이 순위를 매기는 회사 안에서 점수에 뇌 기억을 더해 본다. '사세요'만 넣으면 살 때를 기다리는 날에는 비교할 회사가 없다.
+    타점은 매수 강도만 정하므로(12/25 석스님) 순서를 겨루는 재료에 넣지 않는다."""
     d = last_line(os.path.join(hub, 'core/pb/evo/log/*.jsonl'))
     if not d:
         return None
     at, mem = {c: i for i, c in enumerate(d['cols'])}, memory(hub, d['date'])
-    return d['date'], [{'id': r[0], 't': [r[0]], 'now': r[at['v']], 'fund': r[at['f']], 'ta': r[at['c']], 'mem': mem(r[0])} for r in d['rows'] if r[at['a']] == 'buy']
+    return d['date'], [{'id': r[0], 't': [r[0]], 'now': r[at['v']], 'fund': r[at['f']], 'mem': mem(r[0])} for r in d['rows'] if (r[at['ok']] if 'ok' in at else r[at['a']] == 'buy')]
+
+
+def top100(hub, ledger):
+    """순위는 시가총액이라 답이 아니다. 화면에 보여 주는 증권가 의견의 평균을 지금 답으로 삼아, 잘 맞힌 증권사만 보거나 최근 바뀐 쪽을 보는 것이 더 나은지 겨룬다.
+    그날 화면에 있던 100곳만 넣는다. 목표 주가까지 남은 폭은 공개 기록에 값 대신 그날의 순위(0~1)로 적는다(겨루기는 순위만 쓴다)."""
+    d, names = load(hub, 'core/data/analyst_view.json'), set((((load(hub, 'core/share/board.json') or {}).get('apps') or {}).get('top100') or {}).get('names') or [])
+    if not d or not d.get('data') or not names:
+        return None
+    fund = load(hub, 'fund/index.json') or {}
+    inside = load(hub, 'core/data/fh_insider.json') or {}
+    old, day = d['at'][:10], max(d['at'][:10], str(fund.get('price_d') or '')[:10], str(inside.get('at') or '')[:10])          # 의견, 주가, 내부자 거래 가운데 가장 나중 날짜로 적는다
+    if (dt.date.fromisoformat(day) - dt.date.fromisoformat(old)).days > 9:                   # 주가만 새것이고 의견이 묵었으면 적지 않는다
+        return None
+    px = {r['t']: r.get('price') for r in fund.get('rows') or []}
+    deal, mem, rows = inside.get('data') or {}, memory(hub, day), []
+    score = lambda v: (v['buy'] - v['sell']) / v['n']  # noqa: E731
+    for t, x in sorted(d['data'].items()):
+        a, top, i = x.get('all') or {}, x.get('top') or {}, deal.get(t) or {}
+        if t in names and a.get('n', 0) >= 3:                                                    # 의견이 셋도 안 되면 평균이라 할 수 없다
+            rows.append({'id': t, 't': [t], 'now': round(score(a), 3), 'mem': mem(t), 'skill': round(score(top), 3) if top.get('n') else None, 'turn': x.get('chg90'),
+                         'room': round(a['pt'] / px[t] - 1, 3) if a.get('pt') and px.get(t) else None, 'inside': i['buy_n'] - i['sell_n'] if None not in (i.get('buy_n'), i.get('sell_n')) else None})
+    v = sorted(r['room'] for r in rows if r['room'] is not None)
+    for r in rows:
+        if r['room'] is not None:
+            r['room'] = round((bisect.bisect_left(v, r['room']) + bisect.bisect_right(v, r['room']) - 1) / 2 / max(1, len(v) - 1), 3)
+    return day, rows
+
+
+def guru(hub, ledger):
+    """분기마다 한 번, 큰손들의 매매가 공시된 뒤. 화면이 앞세우는 '비중 변화의 합'이 지금 답이다. 큰손의 자료가 장부에만 있어 비공개 쪽에 적는다."""
+    at = os.path.join(ledger or '', 'snap/guru13f/data')
+    info = {x.get('sec'): x for x in load(at, 'stats.json') or []} if ledger else {}
+    if not info.get('brief') or not info.get('info'):
+        return None
+    best = {f['id'] for f in info['info']['firms'] if f['rank'] <= 10}
+    day, mem, rows = info['brief']['filed'], memory(hub, '9'), []             # 공시는 석 달 전 것이라도 적는 날의 기억으로 본다
+    for s in load(at, 'stocks.json') or []:
+        step = {f: h[-1] - h[-2] for f, h in s['h'].items() if len(h) > 1}
+        act = {f: a for f, a in s['a'].items() if a and a[-1] in 'NARS'}
+        if s.get('px') and len(act) >= 3:
+            buy = [f for f, a in act.items() if a[-1] in 'NA']
+            rows.append({'id': s['k'].replace('.', '-'), 't': [s['k'].replace('.', '-')], 'now': round(sum(step.values()), 3), 'mem': mem(s['k']), 'count': 2 * len(buy) - len(act),
+                         'fresh': sum(act[f][-1] == 'N' for f in buy), 'skill': round(sum(step[f] for f in act if f in best and f in step), 3), 'again': sum(len(act[f]) > 1 and act[f][-2] in 'NA' for f in buy)})
+    return day, rows
 
 
 def wealth(hub, ledger):
@@ -249,9 +295,11 @@ APPS = {
     'etf': dict(name='액티브 ETF', what='여러 운용사가 함께 든 회사의 순서', read=etf, how='rise', k=8, span=20, late=5),
     'ports': dict(name='추천 포트', what='담은 회사의 비중', read=ports, how='weight', k=4, span=40, late=12),
     'chart': dict(name='차트', what='매수·매도 판정', read=chart, how='rise', k=15, span=20, late=5),
-    'pb': dict(name='석스 콜·타점·펀더멘털 저울', what='뇌 기억을 더한 순서', read=pb, how='rise', k=10, span=60, late=5),
+    'pb': dict(name='석스 콜·펀더멘털 저울', what='뇌 기억을 더한 순서', read=pb, how='rise', k=10, span=60, late=5),
+    'top100': dict(name='기업 TOP100', what='증권가 의견을 보는 법', read=top100, how='rise', k=10, span=60, late=9),
     'stance': dict(name='대세 협의체', what='시장 방향', read=stance, how='time', k=1, span=10, late=5),
     'criteria': dict(name='판단 기준', what='안전층에서 나오고 들어가는 때', read=criteria, how='time', k=1, span=10, late=5, guard=True),
     'wind': dict(name='증시 풍향계', what='시장 점수', read=wind, how='time', k=1, span=10, late=5),
+    'guru': dict(name='구루들의 생각', what='큰손이 산 회사의 순서', read=guru, how='rise', k=10, span=60, late=140, private=True),
     'wealth': dict(name='자산관리사', what='회사별 판단', read=wealth, how='rise', k=4, span=40, late=9, guard=True, private=True),
 }

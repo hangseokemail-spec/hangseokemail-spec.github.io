@@ -1,27 +1,31 @@
 {
- "at": "2026-12-13T19:17:36+09:00",
+ "at": "2026-12-27T19:40:46+09:00",
  "source": "영화진흥위원회 KOBIS 오픈API",
  "key": "KOBIS_API_KEY",
  "private": "seoks-ledger snap/kobis/latest.json",
  "by": "core/data/feed_kobis.py(서버 media-kobis)",
  "ok": true,
- "done": "2026-12-13T19:18:25+09:00",
- "seconds": 49,
+ "done": "2026-12-27T19:42:24+09:00",
+ "seconds": 98,
  "counts": {
   "weeks": 4,
   "week_rows": 40,
-  "movies": 76,
-  "matched": 76,
-  "with_audiAcc": 67,
-  "failed": 0,
-  "archive_weeks": 1197,
-  "archive_new": 1,
+  "movies": 109,
+  "matched": 106,
+  "with_audiAcc": 86,
+  "failed": 3,
+  "archive_weeks": 1199,
+  "archive_new": 2,
   "archive_left": 0,
-  "films": 3853,
-  "calls": 85,
+  "films": 3856,
+  "calls": 121,
   "call_fail": 0
  },
  "titles_error": null,
  "week_errors": null,
- "failed_ids": []
+ "failed_ids": [
+  "OTT-워독",
+  "OTT-나의미친페미니스트여자친구",
+  "OTT-릴로스크래치"
+ ]
 }

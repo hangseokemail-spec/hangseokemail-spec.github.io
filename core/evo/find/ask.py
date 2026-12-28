@@ -27,13 +27,19 @@ def words():
     return '\n'.join(x for x in expr.__doc__.strip('\n').split('\n\n')[-1].split('\n') if not x.startswith('  기록'))
 
 
+def seen(x):
+    """1차 시험의 결과까지만. 마지막 시험의 결과를 알려 주면 아껴 둔 자료를 보고 고른 셈이 된다"""
+    f = x.get('first')
+    return '시험 전' if not f else '1차 시험 넘음' if f.get('ok') else f"1차 시험 못 넘음, {f.get('why') or ''}".rstrip(', ')
+
+
 def tried():
     try:
         with open(os.path.join(HERE, 'book.json'), encoding='utf-8') as f:
             c = json.load(f)['cands']
     except (OSError, ValueError):
         return ''
-    return '\n'.join(f"- {x['track']}: {x['expr']} ({x.get('say') or '시험 전'})" for x in list(c.values())[-60:])
+    return '\n'.join(f"- {x['track']}: {x['expr']} ({seen(x)})" for x in list(c.values())[-60:])
 
 
 def text(who):

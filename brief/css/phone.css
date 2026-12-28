@@ -14,8 +14,8 @@
   /* Front */
   .nf-cal h2 small{display:block;margin:4px 0 0}
   .nf-ov .l h2{font-size:21px;line-height:1.42}
-  .nf-ev button{padding-inline:10px}.nf-ev .a{gap:3px;flex-wrap:wrap}.nf-ev i{width:22px;height:22px}.nf-ev b{font-size:18px;margin-left:1px}.nf-ev em,.nf-ev u{font-size:13px}
-  .nf-buy{overflow-x:auto}
+  .nf-ov .fr-body{--fs:17px}.nf-ov .fr-body .lede{line-height:1.76}   /* 12/27: 한 줄에 두 글자쯤 더 들어가 줄마다 벌어짐이 준다 */
+  .nf-ev button{padding-inline:10px}.nf-ev .a{gap:3px;flex-wrap:wrap}.nf-ev i{width:22px;height:22px}.nf-ev b{font-size:18px;margin-left:1px}.nf-ev em,.nf-ev u{font-size:13px}.nf-ev li:last-child:nth-child(odd) u{margin-left:8px}
 
   /* 핫이슈 목록: 제목이 온 폭을 쓰고 숫자는 그 아래 한 줄로 */
   .hn-l button:not(.con){grid-template-columns:24px minmax(0,1fr);row-gap:2px;padding:10px 10px}
@@ -63,8 +63,7 @@
   .ne-p small.tk{font-size:12px}
 
   /* 글자를 키워 보는 휴대폰: 칸 너비를 글자 크기(em)에 맞춰 글자가 커지면 칸도 함께 넓어지게 */
-  .nf-ev{font-size:16px;grid-template-columns:repeat(auto-fit,minmax(min(100%,8.9em),1fr))!important}
-  .nf-buy td,.nf-buy th{white-space:normal;word-break:keep-all}.nf-buy td.num,.nf-buy .num{white-space:nowrap}
+  .nf-ev{font-size:16px;grid-template-columns:repeat(auto-fit,minmax(min(100%,max(8.9em,34%)),1fr))!important}   /* 두 칸까지만: 세 칸이면 일정 다섯 개의 넷째 옆이 빈다 */
   .po-cards,.po-card,.po-card .po-g{min-width:0}#v-port .po-cards,#v-port .po-card .po-g{grid-template-columns:minmax(0,1fr)}
   .po-card .po-th{overflow-wrap:anywhere}
   .po-bars li{grid-template-columns:5.4em minmax(0,1fr) 2.9em}.po-bv{white-space:nowrap}
@@ -86,7 +85,6 @@
 /* 컴퓨터 창이 낮으면 글자를 눌러 겹치게 하지 않고 지면 높이를 830px로 두어 아래로 넘겨 본다 */
 @media (min-width:1100px) and (max-height:829px){
   :root{--pageh:calc(830px - var(--hd));--body:702px}
-  .nf{grid-template-rows:44px minmax(0,1fr) 240px}
   #v-chart.on:has(.ch-main),#v-port.on{height:755px}
 }
 /* Model Port: 목적을 펴면 그동안 소개 글을 접어 막대가 눌리지 않게 */
@@ -104,11 +102,10 @@
   /* Front */
   .nf-r .nf-do{grid-auto-rows:auto;align-content:stretch}
   .tz .nf-mid{grid-template-columns:minmax(0,1fr) calc(351px*var(--tz))}.tz .nf-low{grid-template-columns:350px minmax(0,1fr) calc(351px*var(--tz))}
-  .nf{grid-template-rows:48px minmax(0,1fr) minmax(min-content,clamp(226px,31.2dvh,340px))}
   .tz .nf-ev em{display:none}.tz .nf-ev button{padding-inline:10px}
-  .tz .nf-buy{padding-inline:15px}.tz .nf-buy th,.tz .nf-buy td{padding-left:5px}.tz .nf-buy small{margin-left:1px}.tz .nf-buy .hd button{padding:0 10px}.nf-buy td.rk{white-space:normal;word-break:keep-all}
-  /* 핫이슈: 줄 높이는 글이 필요한 만큼, 남는 자리만 고르게. 모자라면 지면이 길어진다 */
-  .hn-l{grid-auto-rows:minmax(min-content,1fr)}#v-hot .hn{height:auto;min-height:max(560px,var(--body))}#v-hot .hn>.hn-d{height:0;min-height:100%;box-sizing:border-box}
+  .tz .nf-buy{padding-inline:15px}
+  /* 핫이슈: 줄 높이는 글이 필요한 만큼, 남는 자리만 고르게. 모자라면 목록 안에서 밀어 본다 */
+  .hn-l{grid-auto-rows:minmax(min-content,1fr)}#v-hot .hn{height:max(560px,var(--body));grid-template-rows:minmax(0,1fr)}#v-hot .hn-l{min-height:0;overflow-y:auto;overscroll-behavior:contain}#v-hot .hn>.hn-d{height:0;min-height:100%;box-sizing:border-box}
   .tz .hn{grid-template-columns:minmax(0,35.5%) minmax(0,1fr)}.tz .hn-l .t{font-size:15.5px;line-height:1.32}.tz .hn-l .v b{font-size:17.5px}.tz .hn-l .v small{font-size:13px;line-height:1.25}.tz .hn-l button{padding-block:3px;column-gap:9px}
   .hn-f div{min-width:min-content}.tz .hn-f div:first-child b{font-size:31px}.tz .hn-f{gap:10px 20px}
   /* 실적 */
@@ -131,8 +128,6 @@
 }
 @media (min-width:1100px) and (max-width:1300px){#v-port .po-n9 .po-c b{letter-spacing:-.03em;font-size:13.5px}#v-port .po-card .po-g{grid-template-columns:minmax(0,1fr) minmax(0,1.3fr)}
   .hn{grid-template-columns:minmax(0,35.5%) minmax(0,1fr)}.hn-l .t{font-size:15px;line-height:1.32}.hn-l .v b{font-size:17px}.hn-l .v small{font-size:13px}.hn-l button{padding-block:3px;column-gap:8px}.hn-f div:first-child b{font-size:29px}}
-@media (min-width:1100px) and (max-height:940px){.nf{grid-template-rows:44px minmax(0,1fr) minmax(min-content,clamp(214px,29dvh,272px))}}
-@media (min-width:1100px) and (max-height:829px){.nf{grid-template-rows:44px minmax(0,1fr) minmax(min-content,240px)}}
 /* 새 검사가 휴대폰과 낮은 창에서 찾은 곳(12/24 밤): 이름이 낱말 가운데서 갈라지거나 숫자가 칸 밖으로 나가지 않게 */
 @media (max-width:760px){
   .nt .ae1-ovb .ae-etf-b .ae-bar{height:auto;min-height:50px;grid-template-columns:1.7em 4em minmax(0,1fr) auto;grid-template-rows:auto 6px;gap:5px 8px;align-content:center}.nt .ae1-ovb .ae-etf-b .ae-bar .g{grid-column:1/-1;grid-row:2;height:6px}
@@ -153,11 +148,8 @@
 }
 /* 석스님 컴퓨터의 낮은 창과 작은 아이패드: 줄이 모자라면 누르지 않고 지면이 길어진다 */
 @media (min-width:1100px){
-  #v-front .nf{height:auto;min-height:var(--body)}.nf{grid-template-rows:48px minmax(400px,1fr) minmax(min-content,clamp(226px,31.2dvh,340px))}
   #v-port .po-card .po-g{grid-template-columns:minmax(0,1fr) minmax(0,1.2fr)}#v-port .po-n9 .po-c{padding-inline:6px}#v-port .po-n9 .po-c b{white-space:nowrap;letter-spacing:-.04em;font-size:13.5px}
 }
-@media (min-width:1100px) and (max-height:940px){.nf{grid-template-rows:44px minmax(380px,1fr) minmax(min-content,clamp(214px,29dvh,272px))}}
-@media (min-width:1100px) and (max-height:829px){.nf{grid-template-rows:44px minmax(380px,1fr) minmax(min-content,240px)}}
 @media (min-width:1100px) and (max-width:1300px){.ne-p button{font-size:12.5px;letter-spacing:-.05em}#v-port .po-gw .lab{gap:5px;font-size:12px}#v-port .po-gw .lab *{font-size:12px;letter-spacing:-.04em}#v-port .po-card .po-g{grid-template-columns:minmax(0,1.06fr) minmax(0,1.2fr);gap:12px}}
 @media (max-width:340px){.w1-snote th,.w1-snote td{font-size:11px;padding-inline:1px}.ae-row2 .e{font-size:12px;letter-spacing:-.03em!important}.nt .ae1-ovb .ae-bar .nm{font-size:12px;letter-spacing:-.03em!important}.nt .ae1-ovb .ae-cm .ae-bar,.nt .ae1-ovb .ae-etf-b .ae-bar{grid-template-columns:18px 48px minmax(0,1fr) auto;column-gap:4px}}
 .dk1-r.nof.folded #dk-flow{visibility:hidden}   /* 접힌 동안에는 '모두 보기' 단추 밑에 글을 두지 않는다 */

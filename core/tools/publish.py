@@ -146,7 +146,14 @@ def lock(app, k, do_push):
 
 
 def textfit(app, k):
-    """잠근 판을 임시 사본 화면에 넣고 core/ui/audit_textfit.py로 들쭉 상자를 센다. 못 재면 None(서버에서는 메모리 때문에 재지 않음)."""
+    """잠근 판을 임시 사본 화면에 넣고 core/ui/audit_textfit.py로 들쭉 상자를 센다. 못 재면 None(서버에서는 메모리 때문에 재지 않음).
+    먼저 같은 글을 미리 잰 값(core/seokonomy/check/textfit-<판>.json, 글 지문이 같을 때만)이 있으면 그 값을 쓴다."""
+    if app == 'seokonomy':
+        sys.path.insert(0, os.path.join(HUB, 'core', 'seokonomy', 'tools'))
+        import textfit_hold
+        n = textfit_hold.measured(HUB, k, load(f'core/seokonomy/locked/{k}.json'))
+        if n is not None:
+            return n
     if app != 'seokonomy' or os.environ.get('RUNNER_ROOT') or os.environ.get('RUNNER_TMP'):
         return None
     import re

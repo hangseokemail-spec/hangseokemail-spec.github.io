@@ -1,0 +1,22 @@
+{
+  "name": "헌터 필드",
+  "short_name": "헌터 필드",
+  "lang": "ko",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#16122b",
+  "theme_color": "#16122b",
+  "icons": [
+    {
+      "src": "assets/icon-192-1225.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "assets/icon-512-1225.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}

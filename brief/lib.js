@@ -27,7 +27,7 @@ const GLOSS = {
   '지정가': '"이 가격까지 내려오면 산다(올라오면 판다)"처럼 가격을 정해 두는 주문. 그 가격에 이르지 않으면 체결되지 않는다.',
   '시장가': '가격을 정하지 않고 지금 시장 가격에 바로 사고파는 주문. 모델에서는 다음 장이 열릴 때 가격(시가)으로 체결한다.',
   '시가': '그날 장이 처음 열릴 때의 가격.',
-  '종가': '그날 장이 닫힐 때의 가격. 손절과 신호는 종가로 판정한다.',
+  '종가': '그날 장이 닫힐 때의 가격.',
   '손절': '가격이 정해 둔 선 아래로 내려가면 더 큰 손실을 막으려고 파는 것.',
   '반일장': '미국 공휴일 앞뒤로 오후 1시에 일찍 닫는 날. 거래가 적어 가격이 왜곡되기 쉽다.',
   'FOMC': '미국 연준이 기준금리를 정하는 회의. 결과가 주식·채권 시장 전체에 큰 영향을 준다.',
@@ -95,7 +95,7 @@ function gloss(root) {
       out.forEach(x => { if (typeof x === 'string') frag.appendChild(document.createTextNode(x)); else { const b = document.createElement('button'); b.className = 'term'; b.type = 'button'; b.dataset.k = x.k; b.textContent = x.k;
         const t = frag.lastChild, m = t && t.nodeType === 3 && t.nodeValue.match(/[(\[‘“'"]$/);   // 여는 괄호와 단추는 한 줄에(단추 앞에서 줄이 갈라진다)
         if (m) { const w = document.createElement('span'); w.style.whiteSpace = 'nowrap'; t.nodeValue = t.nodeValue.slice(0, -1); w.append(m[0], b); frag.appendChild(w); } else frag.appendChild(b); } });
-      frag.querySelectorAll('.term').forEach(b => { const n = b.nextSibling, m = n && n.nodeType === 3 && n.nodeValue.match(/^[.,)\]’”'"]{1,2}/); if (!m) return; const w = document.createElement('span'); w.style.whiteSpace = 'nowrap'; b.replaceWith(w); w.append(b, m[0]); n.nodeValue = n.nodeValue.slice(m[0].length); });   // 단추 바로 뒤의 쉼표·마침표도 한 줄에
+      frag.querySelectorAll('.term').forEach(b => { const o = b.parentNode === frag ? null : b.parentNode, n = (o || b).nextSibling, m = n && n.nodeType === 3 && n.nodeValue.match(/^[.,)\]’”'"]{1,2}/); if (!m) return; if (o) { o.append(m[0]); n.nodeValue = n.nodeValue.slice(m[0].length); return; } const w = document.createElement('span'); w.style.whiteSpace = 'nowrap'; b.replaceWith(w); w.append(b, m[0]); n.nodeValue = n.nodeValue.slice(m[0].length); });   // 단추 바로 뒤의 쉼표·마침표도 한 줄에
       node.parentNode.replaceChild(frag, node);
     });
   });
@@ -108,6 +108,8 @@ const pop = $('#pop');
 document.addEventListener('click', ev => {
   const t = ev.target.closest('.term');
   if (!t) { if (!ev.target.closest('#pop')) { pop.classList.remove('on', 'mv'); popSeq++; } return; }
+  if (pop.classList.contains('on') && pop.term === t) { ev.preventDefault(); pop.classList.remove('on', 'mv'); popSeq++; return; }   // 같은 낱말을 다시 누르면 닫힌다
+  pop.term = t;
   ev.preventDefault(); pop.classList.remove('mv'); popSeq++;
   pop.innerHTML = `<b>${esc(t.dataset.k)}</b>${esc(GLOSS[t.dataset.k] || INFO[t.dataset.k] || '')}`;
   pop.classList.add('on');
@@ -196,6 +198,7 @@ function fillNums(s, nums) {
     const tip = [n.asof || n.date ? `기준 ${sdate(n.asof || n.date)}` : '', n.src ? `출처 ${n.src}` : ''].filter(Boolean).join(' · ');
     return `<b class="n num ${t.c}${n.stale ? ' stale' : ''}" title="${esc(tip + (n.stale ? ' · 지난 값' : ''))}" tabindex="0">${esc(t.t)}</b>${String(t.t).endsWith(unit) ? '' : unit}`;   // 값에 이미 붙은 단위를 글이 또 적은 것('161.78엔엔')은 하나만
   }).replace(/(확인 중<\/b>)(로|를|가|는|와)(?![가-힣])/g, (m, b, j) => b + {로: '으로', 를: '을', 가: '이', 는: '은', 와: '과'}[j])   // 숫자에 맞춰 쓴 조사를 '확인 중'에 맞춤
+    .replace(/(\(?)(<b class="n [^>]*>[^<]{1,14}<\/b>)([)\]}'’”%.,!?:;…][)\]}'’”.,!?:;…가-힣]{0,5})/g, '<span class="nb" style="white-space:nowrap">$1$2$3</span>')   // 숫자 뒤의 괄호와 마침표를 한 덩이로. 사파리가 '(+172.0%) / .'처럼 부호로 줄을 시작하던 것(12/27 화면 검사)
     .replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>');
 }
 // 숫자 하나 꺼내기(노출 칸처럼 계산에 쓸 때): 숫자 그대로 · '{{nN}}' → nums.nN.v · 못 읽으면 null

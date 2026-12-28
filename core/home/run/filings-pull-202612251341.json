@@ -1,0 +1,7 @@
+{
+ "job": "filings-pull",
+ "why": "cron",
+ "slot": "13:15",
+ "changed": [],
+ "at": "2026-12-25T13:43:00+09:00"
+}

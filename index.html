@@ -28,6 +28,8 @@ body{margin:0;font-family:"Pretendard Variable",Pretendard,-apple-system,"Apple 
 #stand *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}#stand a{text-decoration:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}#stand button{border:0;background:none;padding:0;color:inherit;font:inherit;letter-spacing:inherit;cursor:pointer}
 .n{display:inline-flex;align-items:center;font-family:var(--face,"Pretendard Variable",Pretendard,sans-serif);font-size:calc(var(--fs)*var(--fk,1));font-weight:var(--fw,800);line-height:1.1;letter-spacing:var(--ft,-.035em);white-space:pre}
 .n .lock{width:.5em;height:.5em;margin-left:.06em;flex:none;opacity:.7}
+/* 놀이 칸은 그림 위에 놓이니 자물쇠도 이름 글자처럼 흰색에 검은 테두리 */
+.nm2 .lock{width:.62em;height:.62em;margin-left:.16em;overflow:visible;opacity:1;filter:drop-shadow(.045em 0 #14161b) drop-shadow(-.045em 0 #14161b) drop-shadow(0 .045em #14161b) drop-shadow(0 -.045em #14161b)}
 .n[data-face=serif]{--face:"Noto Serif KR",serif;--fw:900;--ft:-.04em}.n[data-face=song]{--fk:1.04;--face:"Song Myung",serif;--fw:400;--ft:0}.n[data-face=batang]{--fk:1.04;--face:"Gowun Batang",serif;--fw:700;--ft:0}.n[data-face=black]{--face:"Black Han Sans",sans-serif;--fw:400;--ft:0}.n[data-face=jua]{--face:"Jua",sans-serif;--fw:400;--ft:0}.n[data-face=hyeon]{--face:"Do Hyeon",sans-serif;--fw:400;--ft:0}.n[data-face=bagel]{--fk:.96;--face:"Bagel Fat One",sans-serif;--fw:400;--ft:0}.n[data-face=pen]{--fk:1.36;--face:"Nanum Pen Script",cursive;--fw:400;--ft:0;line-height:.8}.n[data-face=gaegu]{--fk:1.2;--face:"Gaegu",cursive;--fw:700;--ft:0;line-height:.9}.n[data-face=play]{--face:"Playfair Display",Georgia,serif;--fw:900;--ft:0}
 .im{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:var(--pos)}.im.contain{object-fit:contain;object-position:50% 50%;padding:4px}.fg{position:absolute;left:4%;width:92%;object-fit:contain;object-position:50% 100%}
 #stand svg{display:block}.ar svg{position:absolute;inset:0;width:100%;height:100%}
@@ -107,13 +109,13 @@ body{margin:0;font-family:"Pretendard Variable",Pretendard,-apple-system,"Apple 
 .fd{width:36px;margin-left:2px;border:0;justify-content:center}.fd svg{left:9px}.fd input{opacity:0;padding:0}.fd:focus-within{position:absolute;z-index:9;left:0;right:0;width:auto;height:52px;margin:0;background:#fff}.fd:focus-within svg{left:14px}.fd:focus-within input{opacity:1;padding-left:44px}
 .slab em{left:12px;top:10px;font-size:15px}.bk.front .n{left:14px;top:10px}.say{left:14px;right:14px;bottom:12px}.done{font-size:20px}.bk.lie.new::after{height:21px;width:10px}.ink path{stroke-width:2.5}.map{border-width:6px}.board{border-width:7px}.s-all h2{font-size:15px;padding-bottom:4px}.bk.front.new::after{width:16px;height:34px}}
 @media (prefers-reduced-motion:reduce){#stand *{transition:none!important;animation:none!important}}
-.sk.pp{display:block;padding:4px 7% 0;overflow:hidden}.sk.pp span{display:block;text-align:center;border-bottom:2px solid #1b1712;font-size:inherit;line-height:1.35}.sk.pp strong{text-wrap:balance;display:-webkit-box;-webkit-box-orient:vertical;overflow:hidden;margin-top:8px;font-family:"Noto Serif KR",serif;font-weight:900;line-height:1.32;letter-spacing:-.05em;word-break:keep-all}
+.sk.pp{display:block;padding:4px 7% 0;overflow:hidden}.sk.pp span{display:block;text-align:center;border-bottom:2px solid #1b1712;font-size:inherit;line-height:1.35}.sk.pp strong{text-wrap:balance;display:-webkit-box;-webkit-box-orient:vertical;overflow:hidden;margin-top:8px;font-family:"Noto Serif KR",serif;font-weight:900;line-height:1.32;letter-spacing:-.05em;word-break:keep-all;overflow-wrap:anywhere}
 </style>
 </head>
 <body>
 <div id="stand"></div>
 <!-- 글자 맞춤(양쪽 정렬 + 줄마다 글자 사이 고르게): 공용 core/ui/textfit.js, 지우지 마세요. 가판대 판은 이름과 그림뿐이라 건너뛴다 -->
 <script src="/core/ui/textfit.js?v=4" data-all data-skip="#stand" defer></script>
-<script src="hub.js?v=bbe1105c" defer></script>
+<script src="hub.js?v=bc5c1208" defer></script>
 </body>
 </html>

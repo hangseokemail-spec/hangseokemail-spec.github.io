@@ -1,28 +1,14 @@
 {
- "date": "2026-12-24",
- "at": "2026-12-24T22:35+09:00",
+ "date": "2026-12-28",
+ "at": "2026-12-28T10:34+09:00",
  "pubs": {
-  "brief": {
+  "research": {
    "read": true,
    "used": 0,
-   "imp": {
-    "ok": true,
-    "measured": 65,
-    "why": null
-   },
-   "episodes": true,
-   "liq": true,
-   "predict": true,
    "missing": []
-  },
-  "research": {
-   "read": false,
-   "used": 0,
-   "missing": [
-    "read"
-   ]
   }
  },
+ "blind": [],
  "history": [
   {
    "date": "2026-12-24",
@@ -31,6 +17,29 @@
      "read"
     ]
    }
+  },
+  {
+   "date": "2026-12-25",
+   "missing": {}
+  },
+  {
+   "date": "2026-12-26",
+   "missing": {
+    "brief": [
+     "episodes",
+     "liq",
+     "predict",
+     "imp(순서)"
+    ]
+   }
+  },
+  {
+   "date": "2026-12-27",
+   "missing": {}
+  },
+  {
+   "date": "2026-12-28",
+   "missing": {}
   }
  ],
  "told": [
@@ -39,6 +48,17 @@
    "missing": {
     "research": [
      "read"
+    ]
+   }
+  },
+  {
+   "date": "2026-12-26",
+   "missing": {
+    "brief": [
+     "episodes",
+     "liq",
+     "predict",
+     "imp(순서)"
     ]
    }
   }

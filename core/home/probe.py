@@ -110,7 +110,22 @@ def t_yahoo():
                 (m.get('currentTradingPeriod') or {}).get('regular'))
 
 
-TESTS = {'cli': t_cli, 'env': t_env, 'yahoo': t_yahoo}
+def t_gate():
+    """화면 검사가 어디서 늦는지 — 브리프 한 화면을 크롬(그래픽 카드 쓰기·안 쓰기)과 webkit으로 열어 단계마다 잰다. 진행 중인 PR 검사 조각의 기록 끝도 본다."""
+    sys.path.insert(0, HERE)
+    import glob
+    import gate_home as G
+    hub = os.path.dirname(os.path.dirname(HERE))
+    os.environ.update(NODE_PATH=os.path.join(G.PW, 'node_modules'), GATE_SITES=json.dumps({pre: os.path.join(G.BASE, 'deploysrc', n) for pre, n in (('/seoks/', 'seoks'), ('/top100/', 'top100'), ('/top100/gh-data/', 'top100-data'))}))
+    if not os.path.exists(os.path.join(G.PW, f'ready-{G.PW_VER}')):
+        os.environ['GATE_CHANNEL'] = 'chrome'
+    for k, n in (('chrome', 1), ('chrome', 4), ('chrome-nogpu', 4), ('webkit', 4)):
+        run(f'{k} {n}', ['node', os.path.join(HERE, 'gate_probe.js'), hub, k, str(n)], timeout=110)
+    for f in sorted(glob.glob(os.path.join(G.WORK, 'out-*', '*', '*.log'))):
+        say(os.path.relpath(f, G.WORK), time.strftime('%H:%M:%S', time.localtime(os.path.getmtime(f))), open(f, encoding='utf-8', errors='replace').read()[-300:])
+
+
+TESTS = {'cli': t_cli, 'env': t_env, 'yahoo': t_yahoo, 'gate': t_gate}
 
 if __name__ == '__main__':
     rid = re.sub(r'[^\w.-]', '-', os.environ.get('HEAVY_ID') or 'local')

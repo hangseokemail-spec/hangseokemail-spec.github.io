@@ -31,22 +31,25 @@ def line(g):
 
 
 def blocked(led):
-    """{앱: (지금 화면 코드의 해시, 글)}"""
+    """{앱: (지금 화면 코드의 해시, 글)}와 붙잡힌 앱 모두. 앱마다 따로 적으므로 아직 재는 중인 앱은 막힌 것으로 알리지 않는다."""
     H, good = hold.held(led, hold.HUB)
     out = {}
+    wait = {a for a in H if not hold.passed(led, hold.HUB, a) and hold.load(os.path.join(led, 'last', f'{a}.json'), {}).get('hash') != hold.code_hash(hold.HUB, a)}
     for a in sorted(H):
+        if a in wait or wait and hold.passed(led, hold.HUB, a):
+            continue
         h, last = hold.code_hash(hold.HUB, a), hold.load(os.path.join(led, 'last', f'{a}.json'), {})
         L = [g for g in last.get('list', []) if g['lv'] == '막음' and not g['known']] if last.get('hash') == h else []
         why = '\n'.join(map(line, L[:12])) or ('- 함께 쓰는 부품이 다른 앱에서 막혀 같이 붙잡힘' if hold.passed(led, hold.HUB, a) else '- 검사가 끝까지 돌지 못함. 아래 실행 기록을 본다')
         out[a] = (h, f"새 화면이 검사를 통과하지 못해 {good[a]['at'][:16].replace('T', ' ')}에 통과한 앞 화면이 나가고 있다. 자료는 그대로 나간다.\n\n{why}")
-    return out
+    return out, H
 
 
 def main():
     led = sys.argv[sys.argv.index('--ledger') + 1]
     run = f"https://github.com/{REPO}/actions/runs/{os.environ.get('GITHUB_RUN_ID', '')}"
     how = f"\n\n걸린 자리 그림은 [실행 기록]({run})의 묶음에 있다. 고치는 법과 급할 때 내보내는 법: `core/ui/gate/README.md`"
-    B, sha = blocked(led), os.environ.get('GITHUB_SHA', '')
+    (B, H), sha = blocked(led), os.environ.get('GITHUB_SHA', '')
     I = {i['title']: i for i in gh('GET', f'repos/{REPO}/issues?state=open&per_page=100') if 'pull_request' not in i and i['title'].startswith('화면 문: ')}
     T = lambda a: f"화면 문: {hold.UNITS[a]['name']} 새 화면이 막힘"
     for a, (h, t) in B.items():
@@ -60,7 +63,7 @@ def main():
         for p in gh('GET', f'repos/{REPO}/commits/{sha}/pulls')[:1] if sha and '--watch' not in sys.argv else []:
             gh('POST', f"repos/{REPO}/issues/{p['number']}/comments", body=f"병합한 뒤 {hold.UNITS[a]['name']}의 새 화면이 막혔다. " + t + how + FOOT)
     for a in hold.UNITS:
-        if a not in B and T(a) in I:
+        if a not in H and T(a) in I:
             n = I[T(a)]['number']
             gh('POST', f'repos/{REPO}/issues/{n}/comments', body='새 화면이 통과해 나간다.' + FOOT)
             gh('PATCH', f'repos/{REPO}/issues/{n}', state='closed')

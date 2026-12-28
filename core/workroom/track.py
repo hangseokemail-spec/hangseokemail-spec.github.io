@@ -328,9 +328,60 @@ def b_result(hub, txt, stem, letters):
     return ''
 
 
+class _Done:
+    """'처리:' 줄 풀이 — group(1) 날짜 YYYY-MM-DD, (2) 시각 HH:MM, (3) 누가(앞 이름 포함), (4) 설명."""
+    def __init__(self, g):
+        self.g = g
+
+    def group(self, i):
+        return self.g[i]
+
+
+DONE_LINE = re.compile(r'^(?:-\s*)?\**처리:\**[ \t]*(.+)$', re.M)
+
+
+def parse_done(txt, stem):
+    """B 일감의 '처리:' 줄(12/28 매일 점검 — 여러 꼴을 다 읽음): '2026-12-28 20:36 B 실행기 — …', '듀엣 A 12-26 10:08 …',
+    '듀엣 B가 12/26 저녁에 …', '끝남 — 2026-12-27 16:02 듀엣 B …', '2026-12-25 해석실(B) …'. 줄 맨 앞의 처리만 센다 —
+    지시문 속 인용('… '처리: A가 이미 함'으로 닫는다')은 줄 가운데라 안 셈. 날짜가 없으면 처리로 안 봄."""
+    t0 = id_time(stem)
+    for m in DONE_LINE.finditer(txt[:20000]):
+        body = m.group(1).strip()
+        body = re.sub(r'^(끝남|끝냄|끝)\s*[—–-]\s*', '', body)
+        d = re.search(r'(?<![\w.])(?:(20\d\d)-)?(\d{1,2})[-/](\d{1,2})(?![\d.])(?:일)?(?:[ T]+(\d{1,2}):(\d\d))?', body)
+        if not d:
+            continue
+        y = int(d.group(1)) if d.group(1) else (t0.year if t0 else dt.datetime.now(KST).year)
+        mo, dd = int(d.group(2)), int(d.group(3))
+        if not d.group(1) and t0 and mo < t0.month:
+            y += 1
+        if not (1 <= mo <= 12 and 1 <= dd <= 31):
+            continue
+        hh, mi = (int(d.group(4)), int(d.group(5))) if d.group(4) else ((t0.hour, t0.minute) if t0 and (t0.month, t0.day) == (mo, dd) else (12, 0))
+        if hh > 23:
+            continue
+        pre, post = body[:d.start()].strip(' ,—-'), body[d.end():].strip()
+        post = re.sub(r'^(KST)?[ \t,]*', '', post)
+        who, _, desc = post.partition('—')
+        if not desc.strip():   # 줄표 없는 설명 — 누가(앞 이름)만 따로, 나머지는 설명
+            who, desc = pre, post
+        else:
+            who = (pre + ' ' + who).strip()
+        return _Done((None, f'{y:04d}-{mo:02d}-{dd:02d}', f'{hh:02d}:{mi:02d}', who.strip(), desc.strip()))
+    return None
+
+
+def b_hold(hub, now):
+    """계정 B 쉼 창(core/a/LIMIT.json b_hold) — 지금 안이면 끝 시각, 아니면 None."""
+    h = (load(os.path.join(hub, 'core', 'a', 'LIMIT.json'), {}) or {}).get('b_hold') or {}
+    a, u = ts(h.get('since')), ts(h.get('until'))
+    return u if a and u and a <= now < u else None
+
+
 def from_b(F, hub):
     """계정 B 일감함 — 올라옴 · 잡음(선점) · 처리 · 결과 편지."""
     B, add = os.path.join(hub, 'core', 'b', 'inbox'), git_added(hub)
+    hold = b_hold(hub, F.now)
     letters = None
     for p in glob.glob(os.path.join(B, '*.md')) + glob.glob(os.path.join(B, 'done', '*.md')):
         stem, fin = os.path.basename(p)[:-3], os.sep + 'done' + os.sep in p
@@ -345,7 +396,7 @@ def from_b(F, hub):
         title = (re.search(r'^#\s+(.+)$', txt, re.M) or [0, stem])[1].strip()
         by = re.sub(r'\s*\(.*', '', (re.search(r'보낸 곳:\s*([^\n·]+)', txt) or [0, ''])[1]).strip() or 'hq'
         api = bool(re.search(r'실행:\s*API', txt[:3000]))
-        dm = re.search(r'^(?:-\s*)?\**처리:\**\s*(20\d\d-\d\d-\d\d)[ T](\d\d:\d\d)(?:[ \t]*KST)?[ \t]*([^—\n]*)—?[ \t]*(.*)$', txt, re.M)
+        dm = parse_done(txt, stem)
         cl = load(os.path.join(hub, 'core', 'claims', 'b-' + stem + '.json'))
         if not fin and not dm and when and when > F.now + dt.timedelta(minutes=1) and not cl:
             continue   # 앞날 일감은 아직 지시가 아님(때가 되면 보임)
@@ -382,6 +433,9 @@ def from_b(F, hub):
             F.line(o, a, who, '잡음(선점)')
         elif api:
             o['note'] = '서버 API 실행기 차례'
+        elif hold and not fin:   # 12/28 매일 점검 — B가 쉬는 동안은 '실행 없음' 빨강 대신 쉼 표시
+            o['note'] = f'B 쉼, {hold:%m/%d %H:%M} 뒤'
+            o['b_hold'] = iso(hold)
 
 
 def from_chat(F, hub):
@@ -454,7 +508,8 @@ def judge(o, now):
             late.append((base + dt.timedelta(minutes=float(r.get('limit') or 120)), r))
             r['late'] = True
     if not R:
-        if mins(at) > NORUN_MIN:
+        bh = ts(o.get('b_hold'))
+        if mins(at) > NORUN_MIN and not (bh and now < bh):
             o['flag'] = {'k': 'norun', 'text': '실행 없음', 'since': iso(at)}
         o['state'] = 'wait'
     elif late:
@@ -577,11 +632,17 @@ def selftest():
     w(H, 'core/b/inbox/done/20261220-0700-라.md', '처리: 2026-12-20 08:10 B 실행기\n소모: 07:30~08:10\n\n# 라 일\n- 결과 둘 곳: core/b/results/라.md\n')
     w(H, 'core/b/inbox/done/20261220-0701-마.md', '처리: 2026-12-20 08:10 B 실행기 — 다 함\n\n# 마 일\n- 결과 둘 곳: core/b/results/마.md\n')
     w(H, 'core/b/results/마.md', 'ok')
+    w(H, 'core/b/inbox/done/20261220-0702-바.md', '처리: 듀엣 A 12-20 08:30 장부 두 곳 고치고 확인함\n\n# 바 일\n')
+    w(H, 'core/b/inbox/done/20261220-0703-사.md', '처리: 끝남 — 2026-12-20 08:20 듀엣 B — 결과 편지까지 보냄\n\n# 사 일\n')
+    w(H, 'core/b/inbox/done/20261220-0704-아.md', "# 아 일\n1. 이미 했으면 '처리: A가 이미 함'으로 닫는다\n")
+    w(H, 'core/b/inbox/done/20261220-0705-자.md', '처리: 듀엣 B가 12/20 아침에 뮤즈 답 셋을 장부로 옮김\n\n# 자 일\n')
+    w(H, 'core/b/inbox/done/20261220-0706-차.md', '처리: 듀엣 A v1.5 판으로 두 곳 고침\n\n# 차 일\n')
     r = build(H, L, [{'who': 'ca', 'step': 'start', 'task': '번호 없는 일', 'project': 'P', 'at': at(90)}], now)
     g = {o['id']: o for o in r['rows']}
     fl = lambda k: (g[k].get('flag') or {}).get('k')   # noqa: E731
     want = {'20261220-080000-aa': 'norun', '20261220-085000-bb': None, 'T1': None, 'T2': 'late', 'T3': 'nores', 'T4': None, '20261220-0700-gpt-a': 'late',
-            '20261220-0600-gpt-c': 'fail', '20261220-0800-가': 'norun', '20261220-0802-다': None, '20261220-0700-라': 'nores', '20261220-0701-마': None, 'x-ca|P|': None}
+            '20261220-0600-gpt-c': 'fail', '20261220-0800-가': 'norun', '20261220-0802-다': None, '20261220-0700-라': 'nores', '20261220-0701-마': None, 'x-ca|P|': None,
+            '20261220-0702-바': None, '20261220-0703-사': None, '20261220-0704-아': 'nores', '20261220-0705-자': None, '20261220-0706-차': 'nores'}
     bad = [(k, v, k in g and fl(k)) for k, v in want.items() if k not in g or fl(k) != v]
     if '20261220-0801-나' in g:
         bad.append('앞날 일감이 보임')
@@ -591,9 +652,13 @@ def selftest():
         bad.append('석스님 지시 빨강이 맨 앞이 아님')
     if any(o['title'] in ('표지 바꿔', '글자 크게') for o in build(H, None, (), now)['rows']):
         bad.append('자료 폴더 없이 명령 글이 보임')
+    w(H, 'core/a/LIMIT.json', {'b_hold': {'since': at(600), 'until': iso(now + dt.timedelta(days=1))}})
+    g2 = {o['id']: o for o in build(H, L, (), now)['rows']}
+    if (g2['20261220-0800-가'].get('flag') or {}).get('k') or 'B 쉼' not in str(g2['20261220-0800-가'].get('note')):
+        bad.append(('B 쉼 표시', g2['20261220-0800-가']))
     shutil.rmtree(H)
     shutil.rmtree(L)
-    print('통과 %d' % (len(want) + 4) if not bad else ('틀림', bad))
+    print('통과 %d' % (len(want) + 5) if not bad else ('틀림', bad))
     return 1 if bad else 0
 
 

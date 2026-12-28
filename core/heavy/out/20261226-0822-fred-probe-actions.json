@@ -1,0 +1,20 @@
+{
+ "id": "20261226-0822-fred-probe-actions",
+ "name": "fred-probe",
+ "by": "금융 신선도 스레드 12/26",
+ "where": "actions",
+ "start": "2026-12-26T08:20:27+09:00",
+ "ok": true,
+ "code": 0,
+ "sec": 151,
+ "tail": [
+  "WCESTUS1 None  · WCSSTUS1 None  · WGTSTUS1 None  · WDISTUS1 None  · WCRFPUS2 None  · WPULEUS3 None"
+ ],
+ "paths": [
+  "core/ops/fred_probe.json"
+ ],
+ "files": [
+  "core/ops/fred_probe.json"
+ ],
+ "end": "2026-12-26T08:22:57+09:00"
+}

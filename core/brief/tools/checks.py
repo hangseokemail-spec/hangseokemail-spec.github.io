@@ -36,6 +36,7 @@ import sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 import numfill  # noqa: E402
+import sheet3  # noqa: E402 — 새 첫 장(layout 3)
 import edrules  # noqa: E402 — 판 날짜별 유효 규칙 한 곳(core/brief/rules_by_date.json, 12/13 GPT 검토 6번)
 
 AXES = ('ai', 'semi', 'cyber')
@@ -91,7 +92,7 @@ def _walk(x, path, out):
 
 
 def is_fact_path(path):
-    return bool(re.search(r'hot\[\d+\]\.(fact|numrow)', path))
+    return bool(re.search(r'hot\[\d+\]\.(fact|numrow|concl|body|table|chart)', path))
 
 
 def nums_at_lock():
@@ -928,7 +929,7 @@ def index_check(front, ed, path=None):
     for h in (front or {}).get('hot') or []:
         if not isinstance(h, dict):
             continue
-        fact = h.get('fact')
+        fact = h.get('fact') or [h.get('concl')] + list(h.get('body') or [])
         parts = [h.get('title')] + (list(fact) if isinstance(fact, list) else [fact]) + [(h.get('grid') or {}).get('title') if isinstance(h.get('grid'), dict) else None]
         texts.append(' '.join(str(x) for x in parts if x))
     issues = []
@@ -1060,7 +1061,8 @@ def run(front, brief=None, mode='pre', gist=None, min_off=MIN_OFF, ed=None, asof
     ch['bare'] = sum(len(h) for _, h in hf + hw)
     ch['missing'] = sum(len(h) for _, h in lf + lw)
     if front is not None:
-        sf, sx = hot_shape(front)
+        new = sheet3.on(ed)   # 12/29 판부터 새 첫 장 — 옛 칸(fact·grid·lead 등) 검사 대신 sheet3.py(lock.py가 부름)
+        sf, sx = ([], []) if new else hot_shape(front)
         fail += sf
         fix += sx
         if ed:   # 판 날짜가 있으면 선정(brief_select.min_off)과 같은 값 — 판 날짜별 표(옛 판은 balance.json min_off가 먼저, 12/15부터 0)
@@ -1076,10 +1078,10 @@ def run(front, brief=None, mode='pre', gist=None, min_off=MIN_OFF, ed=None, asof
         fail += stf
         fix += stx
         ch['street_diff'] = nd
-        cc = contra_check(front)
+        cc = [] if new else contra_check(front)
         ch['contra'] = 'ok' if not cc else 'fail'
         fail += cc
-        mm = meaning_check(front)
+        mm = [] if new else meaning_check(front)
         (fail if locked else fix).extend(mm)
         bn = banned(front)
         ch['banned'] = len(bn)
@@ -1102,7 +1104,7 @@ def run(front, brief=None, mode='pre', gist=None, min_off=MIN_OFF, ed=None, asof
         rf, rw = review_check(brief)
         fix += rf
         warn += rw
-        if brief.get('by') == '의장':
+        if brief.get('by') == '의장' and not sheet3.on(ed):   # 새 첫 장에는 조건판이 없다
             itf, itb = ifthen_check(brief)
             fix += itf + itb
             ch['ifthen'] = 'ok' if not itf else 'fix'
@@ -1130,7 +1132,7 @@ def run(front, brief=None, mode='pre', gist=None, min_off=MIN_OFF, ed=None, asof
     warn += cr
     # 12/9 14:20 석스님 글 규칙(rules.py — ① 겹침 ② 축 밖 섹터 ③ 시기·2달 ⑤ 용어 ⑥ 확신). 실패는 pre에서 '고칠 것',
     # lock에서는 balance.json rules_at_lock이 'fail'(기본)이면 막고 'warn'이면 경고만(전략실이 08:30을 지킬 때 바꾸는 스위치).
-    if front is not None:
+    if front is not None and not sheet3.on(ed):
         try:
             import rules
             rr = rules.run(front, brief, ed, cards)
@@ -1144,7 +1146,7 @@ def run(front, brief=None, mode='pre', gist=None, min_off=MIN_OFF, ed=None, asof
             warn.append(_f('rules', f'글 규칙 검사 실패: {type(e).__name__}: {e}'[:200]))
     # 12/12 14:50 석스님 — 12/15 판부터 핫이슈 grid·short, 총평 길이 유지, 논쟁·사건 확률 풀이 안 씀(CONTRACT 3-1절).
     # grid·short 문제는 12/19까지 경고, 12/20 판부터 실패('고칠 것' — lock.py는 HARD가 아니라 08:30을 막지 않음). balance.json layout2_at로 바꿈.
-    if front is not None:
+    if front is not None and not sheet3.on(ed):
         try:
             li, ln, lc = layout2_check(front, ed, nums)
             (fail if lc['level'] == 'fail' else warn).extend(_f(w, t) for w, t in li)
@@ -1161,6 +1163,8 @@ def run(front, brief=None, mode='pre', gist=None, min_off=MIN_OFF, ed=None, asof
             ch['index_watch'] = xc
         except Exception as e:  # noqa: BLE001 — 새 검사가 깨져도 기존 검사는 돈다
             warn.append(_f('index_watch', f'지수 변경 검사 실패: {type(e).__name__}: {e}'[:200]))
+    if sheet3.on(ed):   # 새 첫 장에는 ETF·Lens·Chart 칸이 없다
+        return {'mode': mode, 'ok': not fail, 'fail': fail, 'warn': warn, 'fix': fix, 'checks': ch}
     try:
         ef = etf_check()
         (warn if locked else fix).extend(_f(w, t, 'desk') for w, t in ef)

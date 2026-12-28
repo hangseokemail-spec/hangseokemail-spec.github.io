@@ -1,0 +1,148 @@
+{
+ "date": "2026-12-27",
+ "made_at": "2026-12-27T23:19+09:00",
+ "by": "아스트라",
+ "docs": [
+  "core/brief/RUN-front.md",
+  "core/brief/RUN-judge.md",
+  "core/ui/gate/README.md",
+  "core/interp/README.md",
+  "core/brief/RUN-weekly.md",
+  "core/NOW.md",
+  "core/polish/README.md",
+  "core/ui/README.md",
+  "core/seokonomy/eval/README.md",
+  "core/ops/ask/README.md"
+ ],
+ "missing_paths": [
+  {
+   "file": "core/brief/RUN-front.md",
+   "path": "core/polish/signed/"
+  },
+  {
+   "file": "core/brief/RUN-front.md",
+   "path": "core/skills/seoks-reading-page/SKILL.md"
+  },
+  {
+   "file": "core/brief/RUN-judge.md",
+   "path": "core/polish/signed/"
+  },
+  {
+   "file": "core/brief/RUN-judge.md",
+   "path": "core/share/answers/"
+  },
+  {
+   "file": "core/brief/RUN-judge.md",
+   "path": "core/skills/seoks-reading-page/SKILL.md"
+  },
+  {
+   "file": "core/ui/gate/README.md",
+   "path": "core/ui/gate/OFF"
+  },
+  {
+   "file": "core/interp/README.md",
+   "path": "tools/interp.py"
+  },
+  {
+   "file": "core/interp/README.md",
+   "path": "tools/week_tasks.py"
+  },
+  {
+   "file": "core/brief/RUN-weekly.md",
+   "path": "core/brief/rehearsal/ON"
+  },
+  {
+   "file": "core/brief/RUN-weekly.md",
+   "path": "core/polish/read/seokonomy.md"
+  },
+  {
+   "file": "core/brief/RUN-weekly.md",
+   "path": "core/polish/signed/"
+  },
+  {
+   "file": "core/brief/RUN-weekly.md",
+   "path": "core/share/answers/"
+  }
+ ],
+ "untested": [
+  "core/ops/fresh_map.py",
+  "core/evo/find/back.py",
+  "core/tools/doc_watch.py",
+  "core/data/macro_more.py",
+  "core/thesis/cards.py",
+  "core/brief/tools/polish.py"
+ ],
+ "partial": false,
+ "conflicts": [
+  {
+   "file": "core/brief/RUN-judge.md",
+   "rule": "08:12까지 윤문 결과가 없으면 편집장이 voice.py가 지적한 문장을 직접 고친다.",
+   "clash": "core/brief/RUN-judge.md 4번은 윤문 기자와 제미나이의 결과가 모두 없으면 meaning.line과 summary만 고치도록 한다.",
+   "fix": "4번에 두 칸을 먼저 다듬고 나머지 칸에서도 voice.py가 지적한 문장을 모두 고친다고 명시한다."
+  },
+  {
+   "file": "core/brief/RUN-judge.md",
+   "rule": "08:18 마지막 푸시와 08:20 잠금을 늦추지 않는다.",
+   "clash": "core/brief/RUN-front.md 5-1절과 core/polish/README.md는 말투 검사에 걸리면 08:20과 08:23 잠금을 막는다.",
+   "fix": "08:20 잠금을 목표로 하되 말투 검사에 실패하면 08:23에 재검사하고 08:26부터 마감 예외를 적용한다고 명시한다."
+  },
+  {
+   "file": "core/brief/RUN-front.md",
+   "rule": "12/29 판부터 윤문 기자도 읽기 스킬과 BOOK.md의 필수 확인표를 읽는다.",
+   "clash": "core/brief/RUN-front.md 5-1절과 core/brief/RUN-judge.md의 윤문 기자 지시는 읽을 자료를 원고와 기존 윤문 자료로 한정한다.",
+   "fix": "두 문서의 윤문 기자 열람 목록에 읽기 스킬과 필수 확인표를 추가하고 스킬이 없을 때 읽을 절도 명시한다."
+  },
+  {
+   "file": "core/brief/RUN-weekly.md",
+   "rule": "1/2 제작분부터 뮤즈는 예약으로 원고를 읽고 토요일 21:30까지 윤문 결과를 낸다.",
+   "clash": "core/brief/RUN-weekly.md 7-0번은 뮤즈에게 드라이브로 윤문을 다시 요청하고 마감을 토요일 22:00으로 정한다.",
+   "fix": "1/2 제작분부터 뮤즈 윤문은 7번으로 통일하고 7-0번에는 Dot의 반론 요청과 마감만 남긴다."
+  },
+  {
+   "file": "core/interp/README.md",
+   "rule": "검사를 통과한 본문은 night_register.py로 한 번에 등록한다.",
+   "clash": "core/interp/README.md 바로 다음 줄은 항목마다 interp.py new를 실행해 등록하도록 한다.",
+   "fix": "일괄 등록을 기본 절차로 정하고 개별 등록은 일괄 등록에 실패한 미등록 항목에만 적용한다."
+  }
+ ],
+ "tidy": [
+  {
+   "file": "core/brief/RUN-weekly.md",
+   "what": "필수 확인표와 공개 연습에 모두 7-1번을 붙였고 7-0번이 7-1번 뒤에 나온다.",
+   "fix": "윤문, 필수 확인표, 반론 요청, 공개 연습 순으로 7번부터 7-3번까지 번호를 다시 매긴다."
+  },
+  {
+   "file": "core/brief/RUN-front.md",
+   "what": "RUN-front.md와 RUN-judge.md가 공통으로 지정한 core/skills/seoks-reading-page/SKILL.md가 없다. 두 문서에 대체 절차는 있다.",
+   "fix": "스킬 파일을 등록하기 전까지 두 문서에서 BOOK.md 확인표와 STYLE.md 2-2절·5-3절을 기본 읽기 자료로 표시한다."
+  },
+  {
+   "file": "core/brief/RUN-weekly.md",
+   "what": "브리프와 석코노미 지침 세 곳에서 서명 결과를 커밋하도록 한 core/polish/signed/ 경로가 없다.",
+   "fix": "must.py sign이 처음 실행될 때 저장 폴더를 만드는지 확인하고 세 문서에 최초 생성 시점과 서명 결과 확인 방법을 적는다."
+  },
+  {
+   "file": "core/NOW.md",
+   "what": "읽지 않은 회신이 24장이라는 문구 바로 아래에 대상이 불분명한 '없음'이 나온다.",
+   "fix": "core/tools/now.py에서 '없음' 앞에 해당 항목명을 표시하고 같은 항목에 건수가 있으면 '없음'을 출력하지 않는다."
+  },
+  {
+   "file": "core/brief/RUN-front.md",
+   "what": "기자 규칙 0번은 _writing이 없을 때만 plain.py --guide를 읽도록 안내하지만 뒤에서는 모든 기자에게 같은 명령을 다시 안내한다.",
+   "fix": "쓰기 전 안내를 기자 규칙 0번에 모으고 _writing으로 대신할 수 있는 범위를 명시한다."
+  }
+ ],
+ "tests": [
+  {
+   "file": "core/data/macro_more.py",
+   "test_file": "core/data/test_macro_more.py",
+   "draft": "from pathlib import Path\nfrom tempfile import TemporaryDirectory\nfrom macro_more import jload, jsave\n\ndef test_json():\n    with TemporaryDirectory() as tmp:\n        p = Path(tmp) / 'sample.json'\n        assert jload(p, default={}) == {}\n        obj = {'이름': '시험', '자료': [0, 1, None]}\n        jsave(p, obj)\n        assert jload(p) == obj\n\nif __name__ == '__main__':\n    test_json()\n"
+  },
+  {
+   "file": "core/brief/tools/polish.py",
+   "test_file": "core/brief/tools/test_polish.py",
+   "draft": "from polish import get_at, set_at\n\ndef test_nested_value():\n    doc = {'본문': {'제목': '수정 전', '설명': '유지'}}\n    parts = ('본문', '제목')\n    assert get_at(doc, parts) == '수정 전'\n    set_at(doc, parts, '수정 후')\n    assert get_at(doc, parts) == '수정 후'\n    assert doc['본문']['설명'] == '유지'\n\nif __name__ == '__main__':\n    test_nested_value()\n"
+  }
+ ],
+ "cost": {}
+}

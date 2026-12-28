@@ -394,7 +394,7 @@ WantedBy=timers.target
 EOF
 LANES=$(python3 -c "import json;print(' '.join(json.load(open('$R/jobs.json'))['lanes']))")
 echo "$LANES" > $ROOT/state/lanes.txt; chown seoks:seoks $ROOT/state/lanes.txt
-TIMERS="all light"   # 2GB 모드: 큰 자리(all)·작은 자리(light) — 둘 다 모든 줄을 본다(줄은 순서·상태 이름만)
+TIMERS="all light light2"   # 12/25 작은 자리 둘째(light2, 남은 메모리 450MB 넘을 때만 — jobs.json server.light_slots 1이면 쉼) · 2GB 모드: 큰 자리(all)·작은 자리(light) — 둘 다 모든 줄을 본다(줄은 순서·상태 이름만)
 systemctl daemon-reload
 systemctl enable --now -q seoks-memmode.timer
 /usr/local/sbin/seoks-memmode || true

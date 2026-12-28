@@ -1,8 +1,8 @@
 /* 자산관리사 첫 화면 넷 — 오늘 · 계좌 · 추천 · 성적(12/24 12:59 석스님 "올려 좋아").
    종목·비중·금액은 모두 비공개 장부(BOOK.data)와 app.js가 넘기는 ctx에서 읽는다. 여기에는 종목 이름이나 숫자를 적지 않는다(공개 저장소).
    사라는 안내를 낼지는 gateOf·recOf·orderOf 세 함수만 정한다. 그리는 함수는 이 답을 따르고 따로 판단하지 않는다. */
-import { BOOK, splitsOf } from './book.js?v=20261223q';
-import { accState, sayOfScreen } from './today.js?v=20261224r';
+import { BOOK, splitsOf } from './book.js?v=20261225b';
+import { accState, sayOfScreen } from './today.js?v=20261225c';
 
 const DAY = 864e5, HOUR = 36e5, CASH = '현금';
 const arr = (x) => (Array.isArray(x) ? x : x ? [x] : []);
@@ -124,13 +124,20 @@ function turn(a) {
   if (HARD.has(o.r.k)) return ['ai', '확인 중'];
   if (o.st.kind !== 'ok') return ['ai', o.st.tag];
   if (o.r.state === '다시 보는 중') return ['ai', '다시 보는 중'];
+  if (o.r.state === '잠정') return ['ai', '잠정 추천'];
   if (dayOf(o.r.rec) && kday(now) < dayOf(o.r.rec) && !a.holdings?.length) return ['', `${dd(dayOf(o.r.rec))} 매수 예정`];
   return [/확인|현금/.test(o.st.tag || '') ? 'ai' : '', o.st.tag || ''];
 }
 const RG = { 약함: 0, 보통: 1, 강함: 2 }, GK = ['변화', '해자', '실적', '주가'], GQ = ['세상이 바뀌고 있나', '이 회사가 가져가나', '실적으로 확인됐나', '지금 주가에 사도 되나'];
 const RT = (g) => (g ? `<em class="rt g${RG[g] ?? 1}n">${esc(g)}</em>` : '');
 const RD = (w) => (w?.grade ? `<span class="rd" aria-label="${GK.map((k) => `${k} ${w.grade[k] || ''}`).join(', ')}">${GK.map((k) => `<i class="d${RG[w.grade[k]] ?? 1}"></i>`).join('')}</span>` : '');
-const whyOf = (id, t) => AP(id)?.rec?.why?.tickers?.[t] || S0().why?.tickers?.[t] || null;
+/** 추천을 멈춘 계좌(rec.stop)에는 장부의 지난 판단에서 이유나 갈린 의견을 가져와 채우지 않는다.
+   다만 '잠정'은 정한 뒤 한 의견을 기다리는 것이라, 사라는 안내만 닫고 이번에 정한 이유와 반대 의견은 보인다. 이때도 지난 판단의 것은 섞지 않는다 */
+export const early = (rec) => rec?.state === '잠정';
+export const whyFrom = (rec, S, t) => (early(rec) ? rec.why?.tickers?.[t] || null : rec?.stop === true ? null : rec?.why?.tickers?.[t] || S?.why?.tickers?.[t] || null);
+export const splitsFrom = (rec, latest, S) => (early(rec) ? arr(rec.split) : rec?.stop === true ? [] : [...splitsOf(latest, S), ...arr(rec?.split)]);
+const AGAIN = '추천을 다시 보고 있습니다', stopped = (id) => AP(id)?.rec?.stop === true && !early(AP(id).rec);
+const whyOf = (id, t) => whyFrom(AP(id)?.rec, S0(), t);
 const recRows = (id) => arr(AP(id)?.rec?.rows).filter((r) => r.t !== CASH);
 /* '20%씩'으로 묶어 읽는 비중 문장 */
 function weightLine(rows) { const G = new Map(); for (const r of rows) G.set(n1(r.w), [...(G.get(n1(r.w)) || []), bare(r.name)]); return [...G].map(([w, L]) => `${L.join(', ')} ${w}%${L.length > 1 ? '씩' : ''}`).join(', '); }
@@ -173,7 +180,7 @@ export function sayToday(accounts, B = BOOK.data, now = Date.now(), O = (a) => o
 const newsOf = () => A().flatMap((a) => arr(AP(a.id)?.changes).map((c) => ({ ...c, a }))).sort((x, y) => (x.at < y.at ? 1 : -1));
 function band(say) {
   const l = leafNow(), c = newsOf().find((x) => arr(x.moves).length && x.kind !== '첫 추천'), k = S0().look, la = k && A().find((a) => { const w = String(k.a).replace(/ 계좌$/, ''); return nm(a).includes(w); });
-  return `<section class="band ${say.cls}"><div><h1>${esc(say.h)}</h1><p>${esc(say.p)}</p>${c ? `<button class="chgl" data-ra="${esc(c.a.id)}"><b>바뀐 추천</b><span>${esc(nm(c.a))} ${esc(c.moves.slice(0, 2).map((m) => `${bare(m.name)} ${n1(m.a)}% → ${n1(m.b)}%`).join(', '))}</span><i>›</i></button>` : ''}${la && !say.buy ? `<button class="plea" data-acc="${esc(la.id)}">${esc(k.a)} ${esc(String(k.h).replace(/\.$/, ''))} ›</button>` : ''}</div>
+  return `<section class="band ${say.cls}"><div><h1>${esc(say.h)}</h1><p>${esc(say.p)}</p>${c ? `<button class="chgl" data-ra="${esc(c.a.id)}"><b>${settled(c) ? '잠정안에서 달라진 것' : '바뀐 추천'}</b><span>${esc(nm(c.a))} ${esc(c.moves.slice(0, 2).map((m) => `${bare(m.name)} ${n1(m.a)}% → ${n1(m.b)}%`).join(', '))}</span><i>›</i></button>` : ''}${la && !say.buy ? `<button class="plea" data-acc="${esc(la.id)}">${esc(k.a)} ${esc(String(k.h).replace(/\.$/, ''))} ›</button>` : ''}</div>
   <div class="leaf"><b class="${/^\d{1,2}$/.test(l[0]) ? '' : 'sm'}">${l[0]}</b><p><small>${esc(l[1])}</small><span>${esc(l[2])}</span>${l[3] ? `<span>${esc(l[3])}</span>` : ''}<small>${esc(l[4])}</small></p></div></section>`;
 }
 const nameCell = (a, tag) => { const [c, t] = turn(a), v = tot(a.id); return `<button class="nm" data-acc="${esc(a.id)}"><span><b>${esc(nm(a))}</b>${tag && t ? `<small class="${c}">${esc(t)}</small>` : ''}</span><span class="amt">${wonOf(v.total)}${a.holdings?.length ? pc(v.dayPct == null ? null : v.dayPct * 100) : CASH}</span></button>`; };
@@ -194,6 +201,8 @@ function buyBlocks(L) {
 function famText(b) {
   const o = ord(b.L[0]), alt = arr(b.rec.alt).find((x) => x.state === '기다림' && arr(x.rows).length), sum = b.L.reduce((s, a) => s + tot(a.id).total, 0);
   const cash = b.L.every((a) => !a.holdings?.length);
+  /* 계좌 하나짜리 줄은 두 줄 높이라 문장을 다 적으면 위아래 줄을 덮는다. 비중과 이유는 눌러서 본다 */
+  if (b.L.length === 1) return `<span><b>${dd(dayOf(b.rec))} 매수 ${o.r.ok ? '예정' : '전'}, ${recRows(b.L[0].id).length}종목 ${esc(o.r.ok ? '추천' : o.r.state === '잠정' ? '잠정 추천' : o.r.state)}</b><small>눌러서 비중과 이유를 봅니다 ›</small></span>`;
   return `<span><b>${cash ? `${dd(dayOf(b.rec))}까지 현금 <span class="won">${esc(C.won(sum))}</span>` : `${md(dayOf(b.rec))} 매수 예정`}</b><small>${o.r.ok ? '' : `${esc(o.r.line)} `}비중은 ${esc(weightLine(recRows(b.L[0].id)))}${alt ? `입니다. 조건에 걸리면 ${Math.round((alt.k || 1) * 100)}%만 담습니다.` : '입니다.'}</small></span>`;
 }
 function board() {
@@ -207,7 +216,7 @@ function board() {
     const ev = days.map((d, i) => { const e = i && !(c === 'ai' && !mine && i <= to) ? evOf(a, d) : ''; return e ? `<div class="mk ev" style="grid-row:${y};grid-column:${i + 2}">${esc(e)}</div>` : ''; }).join('');
     return `<div class="rowbg" style="grid-row:${y}"></div><div class="c0" style="grid-row:${y}">${nameCell(a, false)}</div>${mark}${ev}${inB(a) ? '' : `<button class="near" data-acc="${esc(a.id)}" style="grid-row:${y}">${nearCell(a)}</button>`}`;
   }).join('');
-  const blk = B.map((b) => { const i = days.indexOf(dayOf(b.rec)), o = ord(b.L[0]), g = `grid-row:${b.i + 2}/${b.i + 2 + b.L.length}`, id = esc(b.L[0].id); return `${i < 0 ? '' : `<button class="mk ${o.r.ok ? 'plan' : 'ai pl0'}" data-ra="${id}" style="${g};grid-column:${i + 2}"><b>${dd(dayOf(b.rec))} 밤</b><span>${b.L.length > 1 ? `${b.L.length}개 계좌<br>` : ''}${recRows(b.L[0].id).length}종목<br>${o.r.ok ? '삽니다' : esc(o.r.state)}</span></button>`}<button class="near fam" data-ra="${id}" style="${g}">${famText(b)}</button>`; }).join('');
+  const blk = B.map((b) => { const i = days.indexOf(dayOf(b.rec)), o = ord(b.L[0]), g = `grid-row:${b.i + 2}/${b.i + 2 + b.L.length}`, id = esc(b.L[0].id); return `${i < 0 ? '' : `<button class="mk ${o.r.ok ? 'plan' : 'ai pl0'}" data-ra="${id}" style="${g};grid-column:${i + 2}"><b>${dd(dayOf(b.rec))} 밤</b><span>${b.L.length > 1 ? `${b.L.length}개 계좌<br>` : ''}${recRows(b.L[0].id).length}종목${b.L.length > 1 ? '<br>' : ' '}${o.r.ok ? '삽니다' : esc(o.r.state)}</span></button>`}<button class="near fam" data-ra="${id}" style="${g}">${famText(b)}</button>`; }).join('');
   return `<section class="board" style="--rows:${L.length}"><div class="hd c0"><span>${L.length}개 계좌 합계</span><span class="amt"><b class="won">${esc(C.won(t.total))}</b>${pc(t.dayPct == null ? null : t.dayPct * 100)}</span></div>${cols}<div class="hd near"><span>남은 조건과 다음에 볼 것</span></div>${row}${blk}</section>${mobile(L, B)}`;
 }
 function mobile(L, B) {
@@ -219,7 +228,7 @@ const dirOf = () => { const s = C.stance; return s ? { d: s.direction || '', ok:
 function foot() {
   const sp = splits(), a = sp.find((x) => /아스트라/.test(x.who)) || sp[0], c = newsOf()[0], n = arr(S0().not)[0], d = dirOf();
   const cell = (at, h, t) => `<button ${at}><small>${h}</small><b>${esc(t)}</b></button>`;
-  return `<section class="foot">${cell('data-sp="0"', `의견이 갈린 곳 ${sp.length}건`, a ? `${bare(a.on)}: ${a.ours}. ${a.who}의 의견은 ‘${a.say}’입니다` : '갈린 의견이 없습니다')}${cell(c ? `data-ra="${esc(c.a.id)}"` : 'data-sp="0"', '최근에 반영한 것', c ? c.cause?.line || c.why || '첫 추천을 정했습니다' : '아직 없습니다')}${cell('data-sp="0"', '하지 않을 일', n ? n[0] : '정한 것이 없습니다')}${cell('data-sp="0"', '시장 판단', d ? `${d.d}. ${d.ok ? `${md(d.u)}까지 봅니다` : '기한이 지나 새 판단을 기다립니다'}` : '시장 판단을 읽지 못했습니다')}</section>`;
+  return `<section class="foot">${cell('data-sp="0"', `의견이 갈린 곳 ${sp.length}건`, a ? `${bare(a.on)}: ${a.ours}. ${a.who}의 의견은 ‘${a.say}’입니다` : noSplit())}${cell(c ? `data-ra="${esc(c.a.id)}"` : 'data-sp="0"', '최근에 반영한 것', c ? c.cause?.line || c.why || '첫 추천을 정했습니다' : '아직 없습니다')}${cell('data-sp="0"', '하지 않을 일', n ? n[0] : '정한 것이 없습니다')}${cell('data-sp="0"', '시장 판단', d ? `${d.d}. ${d.ok ? `${md(d.u)}까지 봅니다` : '기한이 지나 새 판단을 기다립니다'}` : '시장 판단을 읽지 못했습니다')}</section>`;
 }
 function tickets() {
   const now = NOW(), T = A().filter((a) => buyingNow(ord(a), now)), R = A().filter((a) => !T.includes(a)), t = tot('all');
@@ -321,6 +330,7 @@ const pickOf = (id, L) => Math.min(L.length - 1, U.pk[id] ?? Math.max(0, L.findI
 /* 종목마다 할 일. 추천이 멈췄으면 사라는 말을 쓰지 않는다 */
 function doOf(o, r) {
   const rec = o.r.rec, now = NOW();
+  if (o.r.state === '잠정') return ['wt', '확정 전', r.rec ? '확정되면 이 자리에 사는 날이 나옵니다.' : '추천에는 담지 않은 종목입니다.'];
   if (!o.r.ok) return ['wt', '새로 사지 않음', o.r.line];
   if (r.now == null) return ['', '비중만 비교합니다', gapOf(U.ra).reason || ''];
   const d = r.now - r.rec; if (Math.abs(d) < 1) return ['', '그대로 둠', '지금 비중이 추천과 거의 같습니다.'];
@@ -328,8 +338,10 @@ function doOf(o, r) {
   if (d < 0) return ['go', o.show ? `${md(rec.order_day)} 밤에 사기` : '추천보다 적게 담음', o.show ? '주식 수와 지정가는 주문표에 있습니다.' : o.why || `추천까지 ${n1(-d)}%포인트 남았습니다.`];
   return r.rec === 0 ? ['no', '추천에 없는 종목', '추천에는 담지 않은 종목입니다.'] : ['', '추천보다 많이 담음', `추천보다 ${n1(d)}%포인트 많습니다.`];
 }
+/* 잠정안을 확정한 줄의 moves는 잠정안과 견준 값이라, 가진 것을 파는 말로 읽히지 않게 이름을 붙인다 */
+export const settled = (c) => c?.status === '잠정안을 확정함';
 const chg1 = (c, hl) => { const m = arr(c.moves).filter((x) => Math.abs((x.a || 0) - (x.b || 0)) >= 0.05), k = 96 / Math.max(1, ...m.flatMap((x) => [x.a || 0, x.b || 0])), s = arr(c.split)[0], h = c.kind === '첫 추천' ? '첫 추천을 정했습니다' : c.cause?.line || c.why;
-  return `<div class="cg"><p><b class="kd">${esc(c.kind)}</b><span>${md(kday(c.at))}</span><em>${esc(c.result === '바꿈' || c.status === '반영했고 그대로' ? c.result || c.status : c.status || c.result)}</em></p><h3>${esc(h)}</h3>${(c.kind === '첫 추천' ? [] : m.slice(0, 6)).map((x) => `<div class="mvr"><span>${esc(bare(x.name))}</span><i><u style="width:${(x.a || 0) * k}%"></u></i><b>${n1(x.a || 0)}% → ${n1(x.b || 0)}%</b><i class="af"><u style="width:${(x.b || 0) * k}%"></u></i></div>`).join('')}${c.kind === '첫 추천' && c.cause?.line ? `<p class="wy1">${esc(c.cause.line)}</p>` : ''}${c.means ? `<p class="wy1">${esc(c.means)}</p>` : ''}${c.why && c.why !== h && drop(c.why) !== drop(hl) ? `<p class="wy1">${esc(c.why)}</p>` : ''}${s ? `<p class="no1"><b>반대</b> ${esc(s.who)}: ${esc(bare(s.on))}, ${esc(s.say)}</p>` : ''}</div>`; };
+  return `<div class="cg"><p><b class="kd">${esc(c.kind)}</b><span>${md(kday(c.at))}</span><em>${esc(settled(c) || c.status === '확정 전' ? c.status : c.result === '바꿈' || c.status === '반영했고 그대로' ? c.result || c.status : c.status || c.result)}</em></p><h3>${esc(h)}</h3>${settled(c) && m.length ? '<p class="wy1"><b>잠정안에서 달라진 것</b></p>' : ''}${(c.kind === '첫 추천' ? [] : m.slice(0, 6)).map((x) => `<div class="mvr"><span>${esc(bare(x.name))}</span><i><u style="width:${(x.a || 0) * k}%"></u></i><b>${n1(x.a || 0)}% → ${n1(x.b || 0)}%</b><i class="af"><u style="width:${(x.b || 0) * k}%"></u></i></div>`).join('')}${c.kind === '첫 추천' && c.cause?.line ? `<p class="wy1">${esc(c.cause.line)}</p>` : ''}${c.means ? `<p class="wy1">${esc(c.means)}</p>` : ''}${c.why && c.why !== h && drop(c.why) !== drop(hl) ? `<p class="wy1">${esc(c.why)}</p>` : ''}${s ? `<p class="no1"><b>반대</b> ${esc(s.who)}: ${esc(bare(s.on))}, ${esc(s.say)}</p>` : ''}</div>`; };
 /* 같은 날 실적이 여럿이면 회사 이름만 이어 한 줄로 */
 const whatOf = (L) => { const E = L.filter((x) => x.kind === '실적'), nmE = (x) => String(x.what || '').replace(/ ?실적 발표.*$/, ''); return [E.length ? `${E.map((x) => (E.length > 1 ? bare(nmE(x)) : nmE(x))).join(', ')} 실적` : '', ...L.filter((x) => x.kind !== '실적').map((x) => x.what)].filter(Boolean).join(', '); };
 function watchRows(id) {
@@ -344,7 +356,7 @@ function recommend() {
   const k = pickOf(id, L), r = L[k], w = whyOf(id, r.t), row = arr(rec.rows).find((x) => x.t === r.t), [c, t, s] = doOf(o, r), G = gapOf(id), alt = arr(rec.alt).find((x) => arr(x.rows).length), sp = splits().findIndex((x) => x.id === id);
   return `${head}<div class="rc ${L.length > 7 ? 'wide' : ''}"><section class="cv"><div id="rcv"></div>
   <div class="wh1" id="pick"><div><h2>${esc(r.n)}</h2><small>추천 ${n1(r.rec)}%${r.now == null ? '' : `, 지금 ${n1(r.now)}%`}</small>${RD(w)}</div><p>${esc(row?.fit ? dot(row.fit) : w ? dot(firstLine(w.change)) : '')} ${esc(row?.hit ? dot(row.hit) : '')}</p><div><b class="${c}">${esc(t)}</b><small>${esc(s)}</small>${w ? `<button class="lk" data-rs="${esc(r.t)}">이유와 반대 의견 ›</button>` : ''}</div></div>
-  <div class="gapl ${o.r.ok ? '' : 'hot'}"><b>${o.r.ok ? '지금 계좌와 다른 이유' : rec.tentative ? '비중이 아직 확정되지 않았습니다' : '새로 사지 마세요'}</b><p>${rec.tentative && alt ? `위의 비중은 조건에 걸리지 않을 때입니다. 걸리면 ${esc(weightLine(alt.rows.map((x) => ({ ...x, name: tname(id, x.t) }))))}만 담습니다.` : esc(G.reason || o.r.line)}</p>${needCash(a) ? leftBox(a, '남은 현금') : ''}</div></section>
+  <div class="gapl ${o.r.ok ? '' : 'hot'}"><b>${o.r.ok ? '지금 계좌와 다른 이유' : rec.tentative ? '비중이 아직 확정되지 않았습니다' : o.r.state === '잠정' ? '잠정 추천입니다' : '새로 사지 마세요'}</b><p>${rec.tentative && alt ? `위의 비중은 조건에 걸리지 않을 때입니다. 걸리면 ${esc(weightLine(alt.rows.map((x) => ({ ...x, name: tname(id, x.t) }))))}만 담습니다.` : esc((o.r.state === '잠정' ? '' : G.reason) || o.r.line)}</p>${needCash(a) ? leftBox(a, '남은 현금') : ''}</div></section>
   <section class="side"><div class="chs"><h2>최근에 바뀐 것</h2>${arr(ap.changes).slice(0, 6).map((c) => chg1(c, rec.headline)).join('') || '<p class="sm">아직 바뀐 것이 없습니다.</p>'}</div><div class="nxs"><h2 class="nx2">다음에 바뀔 수 있는 때</h2>${watchRows(id)}<p class="lks"><button class="lk" data-rs="all">함께 보기</button><button class="lk" data-sp="${Math.max(0, sp)}">갈린 의견과 시장</button></p></div></section></div>`;
 }
 const field = (i) => { const u = UNIT[i.k], v = u ? (String(i.v || '').match(/\d+(?:\.\d+)?/) || [''])[0] : drop(i.v); return `<span class="gv">${u?.pre || ''}${u ? `<input data-an="${i.k}" data-was="${esc(v)}" inputmode="decimal" value="${esc(v)}" aria-label="${esc(i.label)}">${u.u}` : `<textarea class="lng" rows="2" data-an="${i.k}" data-was="${esc(v)}" aria-label="${esc(i.label)}">${esc(v)}</textarea>`}</span>`; };
@@ -396,6 +408,7 @@ const BIG = /(?:약 )?\d[\d,]*(?:\.\d+)?(?:~\d[\d,.]*)?\s?(?:%포인트|%|배|�
 const cell = (q, g, t, wide) => { const L = lines(t), b = (L[0] || '').match(BIG); return `<section class="${wide ? 'w2' : ''}"><h3>${q}${RT(g)}</h3>${b ? `<p class="fig">${esc(b[0])}</p>` : ''}<h2>${esc(drop(L[0]))}</h2><p>${esc(L.slice(1).join(' '))}</p></section>`; };
 function reason() {
   const id = U.ra, t = U.rs, rec = AP(id)?.rec, r = recRows(id).find((x) => x.t === t), w = whyOf(id, t), o = ord(aOf(id));
+  if (stopped(id)) return `<div class="ah rb0"><div><p>${esc(nmId(id))}</p><h1>${AGAIN}</h1></div></div><div class="fit"><p><b>지금 상태</b>${esc(o.r.line)}</p><p>이유와 반대 의견은 추천이 다시 정해지면 여기에 나옵니다.</p></div>`;
   if (t === 'all') return together(id, rec, o);
   if (!r || !w) return `<div class="ah rb0"><div><h1>이유를 불러오지 못했습니다</h1></div></div>`;
   const [e, p] = nowPair(w), g = w.grade || {}, n = GK.filter((k) => g[k] === '강함').length, W = arr(AP(id)?.watch).filter((x) => x.t === t && x.date);
@@ -411,16 +424,17 @@ function together(id, rec, o) {
   <div class="al5"><section><h3>추천 비중과 네 가지 이유의 세기</h3>${R.map((r) => { const w = whyOf(id, r.t); return `<button data-rs="${esc(r.t)}"><span><b>${esc(r.name)}</b><small>${esc(w ? firstLine(w.change) : '')}</small></span><span class="tk0"><i style="left:0;width:${r.w / M0 * 100}%"></i></span><em><strong>${n1(r.w)}%</strong></em>${RD(w)}</button>`; }).join('')}<p class="sm">네모 넷은 차례로 ${GK.join(', ')}입니다. 까만 네모가 강함, 반만 찬 것이 보통, 빈 것이 약함입니다.</p></section></div><div class="ag a1">${pairs(rec.why?.all)}</div>`;
 }
 /* ---- 갈린 의견과 시장 */
+const noSplit = () => (A().some((a) => stopped(a.id)) ? AGAIN : '갈린 의견이 없습니다');
 function splits() {
   if (M.splits) return M.splits; const seen = new Map();
-  for (const a of A()) for (const x of [...splitsOf(BOOK.data?.judgments?.[a.id]?.latest, S0()), ...arr(AP(a.id)?.rec?.split)]) { const k = [x.who, x.on, x.say, x.ours].join('|'), y = seen.get(k); if (y) { if (!y.names.includes(nm(a))) y.names.push(nm(a)); } else seen.set(k, { ...x, id: a.id, names: [nm(a)] }); }
+  for (const a of A()) for (const x of splitsFrom(AP(a.id)?.rec, BOOK.data?.judgments?.[a.id]?.latest, S0())) { const k = [x.who, x.on, x.say, x.ours].join('|'), y = seen.get(k); if (y) { if (!y.names.includes(nm(a))) y.names.push(nm(a)); } else seen.set(k, { ...x, id: a.id, names: [nm(a)] }); }
   return (M.splits = [...seen.values()]);
 }
 function splitView() {
   const L = splits(), x = L[Math.min(U.split, L.length - 1)], s = C.stance, d = dirOf(), T = ['수비', '중립', '공격'], w = s?.why || {}, cut = (t) => esc(lines(t)[0] || '');
   return `<section class="reg"><div><p>시장 판단${s?.day ? ` · ${md(s.day)} 종가까지` : ''}</p><h1>${d ? `${esc(d.d)}입니다. ${esc(s.phase || '')}` : '시장 판단을 읽지 못했습니다'}</h1></div>${d ? `<div class="scale"><div>${T.map((t) => `<span class="${d.d.includes(t) ? 'on' : ''}">${t}</span>`).join('')}</div><p>${d.ok ? `${md(d.u)}까지 봅니다` : '기한이 지나 새 판단을 기다립니다'}</p></div><ul>${[['기업 이익', w.fund], ['투자 심리', w.senti], ['금리와 경기', w.macro]].map(([k, t]) => (t ? `<li><b>${k}</b>${cut(t)}</li>` : '')).join('')}</ul>` : ''}</section>
-  <div class="two wy"><section class="sl"><h2>의견이 갈린 곳</h2>${L.map((y, i) => `<button data-split="${i}" aria-pressed="${y === x}"><span><b>${esc(y.on)}</b><small>${esc(y.names.join(', '))} · ${esc(y.who)}</small></span></button>`).join('') || '<p>갈린 의견이 없습니다.</p>'}<details class="mw nots"><summary>하지 않을 일 ${arr(S0().not).length}가지</summary>${nots()}</details></section>
-  <section class="sd">${x ? `<p>${esc(x.names.join(', '))} · ${esc(x.on)}</p><div class="sides"><div class="y"><small>이렇게 정했습니다</small><h2>${esc(x.ours)}</h2></div><div class="n"><small>${esc(x.who)}의 의견</small><h2>${esc(x.say)}</h2>${x.blind ? '<p>계좌를 모르고 종목만 본 의견입니다.</p>' : ''}</div></div><h3>반대한 근거</h3><p>${esc(x.why)}</p><h3>채택하지 않은 이유</h3><p>${esc(x.not_taken)}</p>${s?.why?.all ? `<details class="mw"><summary>시장을 이렇게 본 이유</summary><p>${esc(s.why.all)}</p></details>` : ''}${arr(s?.invalid_if).length ? `<details class="mw"><summary>시장 판단을 바꾸는 신호 ${arr(s.invalid_if).length}가지</summary>${arr(s.invalid_if).map((y) => `<p>${esc(y.text || y)}</p>`).join('')}</details>` : ''}` : ''}<div class="nots m"><h2 class="nn">하지 않을 일</h2>${nots()}</div><button class="lk" data-full="${esc(x?.id || 'all')}">판단 전문 보기 ›</button></section></div>`;
+  <div class="two wy"><section class="sl"><h2>의견이 갈린 곳</h2>${L.map((y, i) => `<button data-split="${i}" aria-pressed="${y === x}"><span><b>${esc(y.on)}</b><small>${esc(y.names.join(', '))} · ${esc(y.who)}</small></span></button>`).join('') || `<p>${noSplit()}.</p>`}<details class="mw nots"><summary>하지 않을 일 ${arr(S0().not).length}가지</summary>${nots()}</details></section>
+  <section class="sd">${x ? `<p>${esc(x.names.join(', '))} · ${esc(x.on)}</p><div class="sides"><div class="y"><small>이렇게 정했습니다</small><h2>${esc(x.ours)}</h2></div><div class="n"><small>${esc(x.who)}의 의견</small><h2>${esc(x.say)}</h2>${x.blind ? '<p>계좌를 모르고 종목만 본 의견입니다.</p>' : ''}</div></div><h3>반대한 근거</h3><p>${esc(x.why)}</p><h3>채택하지 않은 이유</h3><p>${esc(x.not_taken)}</p>${s?.why?.all ? `<details class="mw"><summary>시장을 이렇게 본 이유</summary><p>${esc(s.why.all)}</p></details>` : ''}${arr(s?.invalid_if).length ? `<details class="mw"><summary>시장 판단을 바꾸는 신호 ${arr(s.invalid_if).length}가지</summary>${arr(s.invalid_if).map((y) => `<p>${esc(y.text || y)}</p>`).join('')}</details>` : ''}` : ''}<div class="nots m"><h2 class="nn">하지 않을 일</h2>${nots()}</div>${x || !A().some((a) => stopped(a.id)) ? `<button class="lk" data-full="${esc(x?.id || 'all')}">판단 전문 보기 ›</button>` : ''}</section></div>`;
 }
 const nots = () => arr(S0().not).map(([a, b]) => `<p class="nt"><b>${esc(a)}</b><small>${esc(b || '')}</small></p>`).join('');
 const whyView = () => `<div class="ac">${U.rs ? rlist() : ralist()}<div class="body">${U.rs === 'split' ? splitView() : U.rs ? reason() : recommend()}</div></div>`;

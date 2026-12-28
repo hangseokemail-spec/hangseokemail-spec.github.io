@@ -96,7 +96,7 @@ python3 <앱의 진입 파일> signal --ticker NVDA --asof 2025-04-08   # 과거
  "rows": [{"ticker": "NVDA", "name": "엔비디아", "status": "ok", "entry": "buy", "holder": "hold", "label": "...", "line": "...", "price": 141.2, "scores": {...}},
           {"ticker": "OXY", "status": "error", "reason": "매출 자료를 고치는 중"}]}
 ```
-- `proof`: 점수가 높은 쪽이 규칙을 만들 때 쓰지 않은 자료에서 정말 나았는지. 아직 재지 않았으면 `passed: false`로 적는다. 통합 PB는 이 값에 따라 그 앱의 점수가 순서를 얼마나 바꿀지 정한다.
+- `proof`: 점수가 높은 쪽이 규칙을 만들 때 쓰지 않은 자료에서 정말 나았는지. 아직 재지 않았으면 `passed: false`로 적는다. 통합 PB는 이 값을 순위에 쓰지 않는다. 기술적 분석의 점수도 순위에 넣지 않는다(12/25).
 - 점수 만드는 법이 바뀌면 `score_version`을 올린다. 통합 쪽은 `value`와 `parts`만 읽으므로 고칠 것이 없다.
 
 ## 검사

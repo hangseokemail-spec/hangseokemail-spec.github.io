@@ -22,7 +22,7 @@
   "pickle": {"name": "피클", "where": "텔레그램 이름표 '피클'·지메일", "meter": "없음", "good": "로그인 걸린 곳 수집·계속 내려받기·요약"},
   "dot":    {"name": "Dot", "where": "텔레그램 이름표 'Dot'·지메일(본문에 할 일 전부)", "meter": "없음", "good": "GPT가 할 수 있는 일 전부·정해진 주기 확인·글 초안"},
   "vooy":   {"name": "Vooy", "where": "텔레그램 이름표 'Vooy'", "meter": "없음", "good": "단순 심부름·국내 앱 비교"},
-  "api":    {"name": "서버 Claude API", "where": "서버 api-exec·core/ops/ask 장부(Batches 우선)", "lane": "API", "meter": "core/ops/ask/<월>.json 달러 ÷ usage.json month_usd", "good": "정해진 틀 반복·긴 원문 뽑기·1차 카드"},
+  "api":    {"name": "서버 Claude API", "where": "서버 api-exec·core/ops/ask 장부(Batches 우선)", "lane": "API", "meter": "core/tools/claude_api.py spent() 달러 ÷ usage.json month_usd, 키가 다 막히면 못 씀", "good": "정해진 틀 반복·긴 원문 뽑기·1차 카드"},
   "code":   {"name": "서버 코드", "where": "core/runner/jobs.json", "meter": "토큰 0", "good": "다시 받기·변환·확인·옮기기"}
  },
  "kinds": {

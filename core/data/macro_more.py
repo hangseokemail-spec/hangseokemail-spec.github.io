@@ -96,9 +96,11 @@ def put_series(hub, name, meta, rows):
 
 
 # ───────────── 1. 시장 폭(풀 일봉) ─────────────
-def _universe_spx():
-    d = jload(os.path.join(HUB, 'chart', 'db', 'universe.json'), {}) or {}
-    return [x['t'].replace('.', '-') for x in d.get('list', []) if x.get('t') and not x.get('auto')]   # 자동 차트 종목(ETF 등)은 시장 폭 밖
+def _universe_spx(hub=HUB):
+    """S&P 500 실제 명단(index_members.json). 500개 안팎이 아니면 빈 목록. 12/26까지는 chart/db/universe.json이라 해외 상장 23개를 포함한 27개가 더 들고 4개가 빠졌다"""
+    v = [str(t).replace('.', '-') for t in (jload(os.path.join(hub, 'core', 'data', 'index_members.json'), {}) or {}).get('sp500') or []]
+    v = list(dict.fromkeys(v))
+    return v if 495 <= len(v) <= 510 else []
 
 
 def _universe_ndx():
@@ -170,22 +172,27 @@ def _breadth_of(bars):
 
 def breadth(hub):
     since = (dt.date.fromisoformat(KEEP_FROM) - dt.timedelta(days=420)).isoformat()
-    spx, ndx = _universe_spx(), _universe_ndx()
+    ndx = _universe_ndx()
     uni_d = jload(os.path.join(HUB, 'chart', 'db', 'universe.json'), {}) or {}
     spx_flag = [x['t'].replace('.', '-') for x in uni_d.get('list', []) if x.get('t') and x.get('sp500')]   # 파일에는 S&P 500 표시가 있는 것만
     spx_now, spx_asof = spx_today(hub, spx_flag, uni_d.get('asof'))
     save_members(hub, spx_now, ndx, spx_asof)
+    spx = _universe_spx(hub)
+    if not spx:                                                  # 명단이 이상하면 앞 값을 지키고 멈춘다
+        return {'ok': False, 'error': 'S&P 500 명단이 500개 안팎이 아님(index_members.json). 시장 폭은 앞 값 그대로'}
     bars, meta = _bars(list(dict.fromkeys(spx + ndx)), since)
     res = {}
     for name, uni in (('spx', spx), ('ndx', ndx)):
         b = {s: bars[s] for s in uni if s in bars}
         res[name] = {'uni': len(uni), 'have': len(b), 'rows': _breadth_of(b) if b else {}}
+    if res['spx']['have'] < 480:
+        return {'ok': False, 'error': f"시세가 있는 S&P 500 종목이 {res['spx']['have']}개뿐. 시장 폭은 앞 값 그대로"}
     rows = {}
     for name in res:
         for d, v in res[name]['rows'].items():
             rows.setdefault(d, {})[name] = v
     n = put_series(hub, 'us_breadth.json', {
-        'what': '미국 시장 폭 — 공동 시세 풀 일봉으로 직접 계산(S&P500 = chart/db/universe.json, 나스닥100 = nasdaq.com 목록 중 풀에 있는 종목)',
+        'what': '미국 시장 폭 — 공동 시세 풀 일봉으로 직접 계산(S&P500 = core/data/index_members.json, 나스닥100 = nasdaq.com 목록 중 풀에 있는 종목)',
         'cols': {'a200': '200일선 위 비율 %', 'a50': '50일선 위 비율 %', 'ad': '등락선(상승−하락 누적, 2023-01 시작)', 'nhnl': '52주 신고가−신저가 개수(종가 기준)',
                  'm10': '후보 M10 원값 — a200의 60거래일 변화 %p(부호 +, 시험 core/factors/macro_trial_2026-12-03_사전등록_보탬.md)', 'n': '계산에 든 종목 수'},
         'caveat': '지금 구성 종목으로 과거를 계산(생존 편향) — 최근 흐름 비교용',

@@ -1,0 +1,221 @@
+{
+ "id": "20261227-gpt-건설지출-값",
+ "to": "gpt",
+ "title": "데이터센터 건설 지출과 전력 건설 지출 첫 발표치 모으기",
+ "model": "codex:gpt-6.3-astra",
+ "route": null,
+ "note": null,
+ "started": "2026-12-27T07:14:35+09:00",
+ "finished": "2026-12-27T07:18:04+09:00",
+ "where": "home-desktop-knu9eat",
+ "grounding": null,
+ "queries": null,
+ "result": {
+  "dc": {
+   "src": "https://www.census.gov/construction/c30/xlsx/privsatime.xlsx",
+   "asof": "2026-12-01",
+   "v": {
+    "2023-01": 15589,
+    "2023-02": 17920,
+    "2023-03": 18015,
+    "2023-04": 17943,
+    "2023-05": 18232,
+    "2023-06": 18735,
+    "2023-07": 19641,
+    "2023-08": 20498,
+    "2023-09": 21285,
+    "2023-10": 23720,
+    "2023-11": 23864,
+    "2023-12": 24238,
+    "2024-01": 26412,
+    "2024-02": 28319,
+    "2024-03": 30172,
+    "2024-04": 28069,
+    "2024-05": 32271,
+    "2024-06": 35304,
+    "2024-07": 36124,
+    "2024-08": 36668,
+    "2024-09": 37576,
+    "2024-10": 40048,
+    "2024-11": 40951,
+    "2024-12": 44703,
+    "2025-01": 45341,
+    "2025-02": 46409,
+    "2025-03": 46593,
+    "2025-04": 52818,
+    "2025-05": 48210,
+    "2025-06": 46850,
+    "2025-07": 47810,
+    "2025-08": 49052,
+    "2025-09": 50700,
+    "2025-10": 54260,
+    "2025-11": 53043,
+    "2025-12": 55461,
+    "2026-01": 56211,
+    "2026-02": 57361,
+    "2026-03": 58121,
+    "2026-04": 61859,
+    "2026-05": 65688,
+    "2026-06": 72695,
+    "2026-07": 80718,
+    "2026-08": 89744,
+    "2026-09": 97392,
+    "2026-10": 105186
+   }
+  },
+  "pwr_first": {
+   "src": [
+    "https://www.census.gov/construction/c30/pdf/pr202406.pdf",
+    "https://www.census.gov/construction/c30/pdf/pr202407.pdf",
+    "https://www.census.gov/construction/c30/pdf/pr202408.pdf",
+    "https://www.census.gov/construction/c30/pdf/pr202409.pdf",
+    "https://www.census.gov/construction/c30/pdf/pr202410.pdf",
+    "https://www.census.gov/construction/c30/pdf/pr202411.pdf",
+    "https://www.census.gov/construction/c30/pdf/pr202412.pdf",
+    "https://www.census.gov/construction/c30/pdf/pr202501.pdf",
+    "https://www.census.gov/construction/c30/pdf/pr202502.pdf",
+    "https://www.census.gov/construction/c30/pdf/pr202503.pdf",
+    "https://www.census.gov/construction/c30/pdf/pr202504.pdf",
+    "https://www.census.gov/construction/c30/pdf/pr202505.pdf",
+    "https://www.census.gov/construction/c30/pdf/pr202506.pdf",
+    "https://www.census.gov/construction/c30/pdf/pr202507.pdf",
+    "https://www.census.gov/construction/c30/pdf/pr202508.pdf",
+    "https://www.census.gov/construction/c30/pdf/pr202510.pdf",
+    "https://www.census.gov/construction/c30/pdf/pr202512.pdf",
+    "https://www.census.gov/construction/c30/pdf/pr202601.pdf",
+    "https://www.census.gov/construction/c30/pdf/pr202603.pdf",
+    "https://www.census.gov/construction/c30/pdf/pr202604.pdf",
+    "https://www.census.gov/construction/c30/pdf/pr202605.pdf",
+    "https://www.census.gov/construction/c30/pdf/pr202606.pdf",
+    "https://www.census.gov/construction/c30/pdf/pr202607.pdf",
+    "https://www.census.gov/construction/c30/pdf/pr202608.pdf",
+    "https://www.census.gov/construction/c30/pdf/pr202609.pdf",
+    "https://www.census.gov/construction/c30/pdf/release.pdf"
+   ],
+   "v": {
+    "2024-06": {
+     "value": 143880,
+     "released": "2024-08-01"
+    },
+    "2024-07": {
+     "value": 143315,
+     "released": "2024-09-03"
+    },
+    "2024-08": {
+     "value": 145662,
+     "released": "2024-10-01"
+    },
+    "2024-09": {
+     "value": 146275,
+     "released": "2024-11-01"
+    },
+    "2024-10": {
+     "value": 147118,
+     "released": "2024-12-02"
+    },
+    "2024-11": {
+     "value": 148783,
+     "released": "2025-01-02"
+    },
+    "2024-12": {
+     "value": 149545,
+     "released": "2025-02-03"
+    },
+    "2025-01": {
+     "value": 151842,
+     "released": "2025-03-03"
+    },
+    "2025-02": {
+     "value": 152982,
+     "released": "2025-04-01"
+    },
+    "2025-03": {
+     "value": 152071,
+     "released": "2025-05-01"
+    },
+    "2025-04": {
+     "value": 152009,
+     "released": "2025-06-02"
+    },
+    "2025-05": {
+     "value": 155429,
+     "released": "2025-07-01"
+    },
+    "2025-06": {
+     "value": 156919,
+     "released": "2025-08-01"
+    },
+    "2025-07": {
+     "value": 156052,
+     "released": "2025-09-02"
+    },
+    "2025-08": {
+     "value": 155728,
+     "released": "2025-11-17"
+    },
+    "2025-09": {
+     "value": 157591,
+     "released": "2026-01-21"
+    },
+    "2025-10": {
+     "value": 157708,
+     "released": "2026-01-21"
+    },
+    "2025-11": {
+     "value": 161110,
+     "released": "2026-02-27"
+    },
+    "2025-12": {
+     "value": 162441,
+     "released": "2026-02-27"
+    },
+    "2026-01": {
+     "value": 162385,
+     "released": "2026-03-23"
+    },
+    "2026-02": {
+     "value": 164797,
+     "released": "2026-05-07"
+    },
+    "2026-03": {
+     "value": 165207,
+     "released": "2026-05-07"
+    },
+    "2026-04": {
+     "value": 168308,
+     "released": "2026-06-01"
+    },
+    "2026-05": {
+     "value": 174714,
+     "released": "2026-07-01"
+    },
+    "2026-06": {
+     "value": 177635,
+     "released": "2026-08-03"
+    },
+    "2026-07": {
+     "value": 181532,
+     "released": "2026-09-01"
+    },
+    "2026-08": {
+     "value": 185973,
+     "released": "2026-10-01"
+    },
+    "2026-09": {
+     "value": 191650,
+     "released": "2026-11-02"
+    },
+    "2026-10": {
+     "value": 194397,
+     "released": "2026-12-01"
+    }
+   }
+  },
+  "missing": [
+   "데이터센터 원본 엑셀 파일을 직접 열 수 없어 해당 파일을 출처로 명시한 Wattmap의 월별 표에서 수치를 그대로 옮겼다. https://wattmap.co/baseline/",
+   "데이터센터의 2025년 10월과 2026년 6~10월 수치는 미국 인구조사국의 최신 공식 PDF와 일치한다. 나머지 달은 원본과 직접 대조하지 못했다. https://www.census.gov/construction/c30/pdf/privsa.pdf",
+   "전력 건설 지출은 모든 달의 첫 발표치를 공식 보도자료에서 확인했다. 2025년 9월과 11월, 2026년 2월은 다음 달 통계와 함께 처음 발표돼 보도자료에 p+로 표시된 수치를 적용했다.",
+   "두 통계 모두 2026년 10월이 최신 발표분이다. 미국 인구조사국은 2026년 11월 통계를 2027년 1월 4일 발표할 예정이다."
+  ]
+ }
+}

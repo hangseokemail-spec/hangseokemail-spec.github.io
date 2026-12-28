@@ -80,7 +80,7 @@ def c_fresh(L, H, now, out):
 def c_slots(H, out):
     try:
         r = subprocess.run([sys.executable, os.path.join(H, 'core/tools/slot_audit.py'), '--days', '2', '--hub', H],
-                           capture_output=True, text=True, timeout=300)
+                           capture_output=True, text=True, timeout=180)   # 12/25: cycle_watch가 이 도구를 240초에 끊는다 — 그보다 짧아야 나머지 점검이라도 남음
         txt = r.stdout
     except Exception as e:
         gap(out, 'slots:error', f'slot_audit 실행 실패 {type(e).__name__}', 'slot_audit.py 고침')
@@ -145,6 +145,8 @@ def c_radar(H, now, out):
 
 def c_b(H, now, out):
     for p in sorted(glob.glob(os.path.join(H, 'core/b/inbox/*.md'))):
+        if os.path.exists(os.path.join(H, 'core/b/inbox/done', os.path.basename(p))):
+            continue   # 이미 끝난 일감(12/25 오늘탭조사: 11:05에 done으로 갔는데 빈 곳으로 네 번 남음 — 작업 사본에 옛 파일이 남아도 세지 않게)
         txt = open(p, encoding='utf-8').read(4000)
         m = re.search(r'마감[^0-9\n]*(\d{4})-(\d\d)-(\d\d)\s+(\d\d):(\d\d)', txt)
         r = re.search(r'결과 둘 곳[:：]\s*`?([^\s`(]+)', txt)

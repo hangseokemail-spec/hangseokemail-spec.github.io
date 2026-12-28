@@ -202,6 +202,13 @@ def do_week(R, friday, final=False):
         print(f'week {friday}: 이달 발표 없음 — 건너뜀')
         return
     prev = next((w for w in sorted(doc['weeks'], key=lambda w: w['to'], reverse=True) if w.get('month') == month and w['to'] < friday.isoformat()), None)
+    if prev and not new and len(allm) <= (prev.get('n_calls') or 0):   # 12/26: 새로 발표한 회사가 없는 주에는 모델을 부르지 않는다. 같은 카드로 같은 말을 다시 쓰게 될 뿐이다
+        doc['checked'] = {'to': friday.isoformat(), 'at': now().isoformat(timespec='seconds'), 'note': '새 발표 없음'}
+        if final and not prev.get('final'):
+            prev.update(final=True, label=prev['label'] + ' · 월 마감')
+        json.dump(doc, open(out_p, 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
+        print(f"week {friday}: 새로 발표한 회사 없음 — {prev['label']} 총평을 그대로 둠")
+        return
     allm.sort(key=lambda c: (c.get('chain') or '', c.get('node') or '', c.get('mcap_rank') or 999))
     user = json.dumps({'기준 달': month, '몇째 주': no, '이번 주': f'{start}~{friday}',
                        '이번 주 새 발표': [dict(card_digest(c, short=False), 마디=chain_of(c)) for c in new],

@@ -1,0 +1,38 @@
+{
+ "ok": true,
+ "errors": [],
+ "warns": [
+  "v3 ⑤분량 week.칼럼 — 2,711자 — 800~2,200자",
+  "v3 ⑤분량 week.달라진 것 — 553자 — 420~480자"
+ ],
+ "gate_v3": {
+  "fails": 0,
+  "warns": 2
+ },
+ "stats": {
+  "mode": "thin",
+  "numbers": {
+   "places": 226,
+   "keys": 210,
+   "nums": 210,
+   "undefined": 0,
+   "numlink_fail": 0,
+   "numlink_warn": 5,
+   "hand": 0,
+   "tok_err": 0
+  },
+  "keep": {
+   "checks": 3,
+   "new": 7
+  },
+  "parts": [
+   "week",
+   "next"
+  ]
+ },
+ "src": "core/seokonomy/hold/2026-12-26/seokonomy.json",
+ "at": "2026-12-26T20:56+09:00",
+ "date": "2026-12-26",
+ "mode": "pre",
+ "rehearsal": false
+}

@@ -1,0 +1,312 @@
+{
+ "id": "20261226-gem-sk-miss",
+ "to": "gemini",
+ "title": "석코노미 2026-12-26 — 놓친 것 대조(세계 주요지 머리기사 vs 우리 실)",
+ "model": "agy",
+ "route": "cli",
+ "note": null,
+ "started": "2026-12-26T08:47:15+09:00",
+ "finished": "2026-12-26T08:54:45+09:00",
+ "where": "home-desktop-knu9eat",
+ "grounding": null,
+ "queries": null,
+ "result": {
+  "headlines": [
+   {
+    "date": "2026-12-20",
+    "outlet": "The Economist",
+    "title": "이코노미스트, 2026년 최고 성과 경제 1위에 슬로베니아 선정…한국은 AI·메모리 호황에 2위",
+    "url": "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQFhSR5drbNkfeVwWwp_s_kZlS0fjpY3BIYeVeuQGKsljUhtMLCMrmxhNJQURuRTw6DZ9HrwG97a1x87txjunUi1_Cu-6opJZMkusH-oYS8W5ZohXjIFgfMqYwu2N7vWTs3Kh7s2rN5THMcxEv4laiVhZXvAqTc7liuBqlHHLQS-lKGDpLA5FInBpVbQCGif9G5xT07Y073Qwg=="
+   },
+   {
+    "date": "2026-12-21",
+    "outlet": "FT",
+    "title": "중동 유조선, 푸자이라 해역 공격 피하려 인도 서해안으로 환적 이동…운송 기간 8일에서 16일로 확대",
+    "url": "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQFDkVRTGsoBmG8f0pbraOVcf5rc-pA2dzIaGV2SPng3zLw96AkVMrv-Y_p7bwFNtLS5slYxiHOFm49mfGKntjwubz01wvvwrswy0syp_48bt0UanwhrfotQ8nh0IyF_Bek1dRDRBX8gETcT6DwCS1Qy5CdR"
+   },
+   {
+    "date": "2026-12-21",
+    "outlet": "FT",
+    "title": "글로벌 대주단, 오픈AI(OpenAI) 칩 담보 대출 만기 5년에서 3년으로 단축 요구…현금 소진 우려 반영",
+    "url": "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQHufjeUzK_4KhIHDZW4MOwCQbQdermh-MLV4Wbm3bU8oREiRy_Z-kelVH8F9oIR4xoYyzBD2vU6YsRQK9D4ncKFxsNjgWTbfxsGMtkfnAZHTRsiUgPTHxRL4py1nl9dF9tWDTbEBpdnFrJZI7xfGIk1cM-B3ceXWVAtcSjvbw2u6b8c"
+   },
+   {
+    "date": "2026-12-21",
+    "outlet": "Reuters",
+    "title": "중국 인민은행(PBOC), 1년·5년 만기 LPR 각각 3.00%·3.50%로 19개월 연속 동결",
+    "url": "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQEc4bTezBVWRdBB1k3uKVIs6AnTmzZVx00lXD3unSVljLmxEevlMIvhYg3GMAaH_2kV1JwCWDj4oQRFleUUzSttta5ous-3UDTl4KbK74pd9ZSWwuiT44KzAcW4rpgyIA=="
+   },
+   {
+    "date": "2026-12-21",
+    "outlet": "Reuters",
+    "title": "트럼프 행정부, 수입 무연탄에 무역확장법 232조 근거 100% 관세 부과…동맹국엔 10~15% 상한 적용",
+    "url": "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQHQAkM58c45RneQyokZULKNMdkIfyHbMDYjKgCQ-cGw6AmvfjU8O5Ewhv_ydS-C2F7TBg6gTRNpM9GasP1I_wm1VuK9AFAh-8IRYZjH694_SnpdWZzbnA2m_j9oJvem1d0M4bZH3huc4f5aEieLalFYmhbqpWoQn1EtA2IW2EaMpHHc81tPozvuasEVaz9CYycrMTNuK3IRJ_wlzvYMpuF45PsdpQ=="
+   },
+   {
+    "date": "2026-12-21",
+    "outlet": "Nikkei Asia",
+    "title": "일본 닛케이225, 방산·기술주 강세에 61,000선 돌파…일본은행(BOJ) 금리 1.5% 인상 소화",
+    "url": "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQFfZB5q-KH07uEsKmYBeIYfWQRMFltlufpKD7hrZ_66aho9iXf4niEE8q6nZ5tRWgZqN8Vh-tbHgvbcGgzvb1XB9ZFQiNWE5w8pRaOeQD9ys8ndYpmPTB4WxYnsCgRQ6cM="
+   },
+   {
+    "date": "2026-12-21",
+    "outlet": "CNBC",
+    "title": "뉴욕증시, 대형 기술주 강세에 4거래일 연속 상승…S&P500 0.63% 오르고 나스닥 25,000선 회복",
+    "url": "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQF0K_sJbHPrrsTbtsPJq2mzauepwiOPNJXnwHusgSdIEDG6WmRaSVDt67Btp_MBCCvp3pD6ZLEgJ8UJkF5se0nJM73_4InXeJfGEWo-7-AtSClj31BiHtJ-AKb2w6m5FbLhqs1PuvUiZ60cA0W7rD9-qT5JorpehVMtsZ9VpnV1dUngboF-pTKCKqci1BmczzTZGh8ljR3eNcJgHVBERDSRZZAYsVeJtSFgY_5jC0tf1HvzDnlwOr0azwRTxSRADWsruS4JPwd9cn7Q069DX1nkD07GrPboWQ04btkl5DdREVlZ0_s73J7DUXesnjL0Ei5YXFGWaQLSVpBwTcxeX3_jmmeDXln3L-fOhB5O1yIoy0QIN7p0Eg2yBtmMqZnmsLiVofnVhnKvDjvjFFv__HQbxrmqHQgngw=="
+   },
+   {
+    "date": "2026-12-22",
+    "outlet": "WSJ",
+    "title": "트럼프 대통령, 의회 대중 반도체 수출통제법안에 ‘반도체 시장 붕괴·대규모 무역전쟁 우려’ 경고",
+    "url": "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQGSGoOA8YerAc3R2rwexSH0bL4qdKVK8Dwtg6buVUD28qk2VUKy1JQVrNnZORFIWGwTIrrn3vFwszvJdHo9v7WUJphbFiv1r2bz-kTmFWU9eV6FNocuUFnVvet2OSFIzf3cx6czNxM1DixEKBO29fSP0UMuOigwGsq9y97Pfq41L_f1mCDOp6qYfVI6gq8NahQXc_WHNfXSYS49EMqVhQKtbOc0"
+   },
+   {
+    "date": "2026-12-22",
+    "outlet": "FT",
+    "title": "중국 국가발전개혁위원회(NDRC), 미국 수출통제 대응해 CXMT·YMTC 소집…DUV 장비 재고 점검",
+    "url": "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQE66bN-v-AYqZioH2S2x6pCHv6XeGZr34hVnGdWIFtfuHMxq8lvg0-mwXX3X71_vNYnesijQIPOn88c7ITYA407hin6NZrB8iq1cudefXbkNqNu8LLfZuCBb1zCdKebKBDkjzGdwxK_Fj24C-8mN1t3zVAMHnOLuFHiyebme7_BVdBkxg=="
+   },
+   {
+    "date": "2026-12-22",
+    "outlet": "FT",
+    "title": "앤트로픽(Anthropic), 내부 추정서 2027년 중반 AI 재귀적 자기개선(RSI) 도달 가능성 제시",
+    "url": "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQFVcGSHHEw-JXF3fqbWs0ZkLVqnOkL-sJgTyUU3G7JeAW7A5x-FQLXrCj_1x69iuFPbAuuOrzZTLWW99C9sW2TtY3jcqJ9N0t9_ulJhk_JDG5s5t6W062PzsqLqsbpPq2E2w07zaGxArbAYz-E2V25mKMAKBX1YFtNIPAhrkLq6aruUKyuZPis0i8XP04LtLq95YNfvHAu1z1qWpebFOzGIRGyP_cRKF0rRXq-Ad4sQXSI="
+   },
+   {
+    "date": "2026-12-22",
+    "outlet": "FT",
+    "title": "영국 11월 공공부문 순차입 87억 파운드로 예상 하회…국가부채는 3.1조 파운드(GDP 대비 95.8%) 유지",
+    "url": "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQEtooEu6d5pECWJS5CRHUTdmrWbEeEVzey-yoZzd3m3erS2NpvGcLEw7KqWxTPQzz24jrkYX9yMWYXaM6VfUWl5NiIeqp5aK6wGhLrvZIqbsCs80IYm3P6n92kOlx_4WPk6jDZmKdFqvXuaHU0-7IAv3FpzNtcXwOgxY3iYG7lzcikCEhUBVSVz7j_kYcq-KlL0bQJtJeH3ts7AXFXVnmClVDQNfn4onooWVnVLYNNvWrsVwg=="
+   },
+   {
+    "date": "2026-12-22",
+    "outlet": "Reuters",
+    "title": "S&P글로벌, 내부 통제·거버넌스 취약 지적하며 엔비디아(Nvidia) 신용등급 ‘AA’에서 ‘AA-’로 하향",
+    "url": "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQE7qqgYXAj91zfFl7fs4Dgpkwc3q05l6oqTm7RWda_zoFDoaCvHik-eMB5LCNzqTNRcTnC9lLhfmG-0rambhEF5NAp-diGs42mHFHPOJ_XDML6lD7ZpXQeGwk8u4yLYo0c2XMOY6hgdAxpmcb54_ucUxG0q2xo5xskfvvlgNBEarWGhw9dKw0QV"
+   },
+   {
+    "date": "2026-12-22",
+    "outlet": "Reuters",
+    "title": "미국 12월 소비자신뢰지수 92.2로 10.2포인트 급락…고물가·고금리·고용 불안 겹쳐",
+    "url": "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQHjCYWM9kQFqACCWFkGN84DDwQc3CbYB6UMcXDVBf7XrCIvwq1WPhmPyrDmIRGmiUh5tkcHgztQyiLmHLuo9_B6Eha2wLaK3TD7KDBgDKPvS7YZ4IeNFUi3G50on3bdPrgqje8Rdqul-QZ1UJmWmPeOoQ=="
+   },
+   {
+    "date": "2026-12-22",
+    "outlet": "CNBC",
+    "title": "뉴욕증시, 반도체 수출통제법 통과·엔비디아 강등에 하락…필라델피아 반도체지수 4.57% 급락",
+    "url": "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQHdcSOzbsdzaB0VBBswnJ30lOM59QCDLjACJeBaqIBk7K9K7ux2X6biGFzrW9QkCD-C2rRm0hAS8l2a24uyDaWmLbZXtaxclqsmc1bTI_xVhQn9QBMmHRGmhzdEp9p8ME4lIMy0aJ_NRxQC4QdgdaA="
+   },
+   {
+    "date": "2026-12-23",
+    "outlet": "Reuters",
+    "title": "일본 내각, 2027회계연도 초기 예산안 사상 최대 151.7조 엔(9,370억 달러) 승인…신규 국채 39.5조 엔 억제",
+    "url": "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQFbd_ZpsVQwyGKXt7M_geC-hNabgOaRmfJ_C3THHsCEVv1OETautx5ojal9ZkpfjObvVYCEmZC12pHTIqn7W7WvxPc40d22dPONUy9yAok7Y46mUKN7oq3A8XKcD_fzP1EuWCtfnjYQTW8M97EwAlEjHxsYvwm0-NOfGO-dawMcaA5IGjttdkNDi0Ory2RNzlDxgy8FfroMgHN1t25OIGBPjJOzLOsREYFKf8UNwDzJ6lVGm4M="
+   },
+   {
+    "date": "2026-12-23",
+    "outlet": "Bloomberg",
+    "title": "다카이치 일본 내각, 2027년 방위비 약 50% 늘린 13.4조 엔 편성…국채 이자 비용 34.67조 엔 급증",
+    "url": "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQHIgctoycFQ8qCvel7D_hn7DvCaeVhbpFYbOPp37WUaBzTGWVhbdkOTAIo9MzyOlnhcQ1jhZIW669WUDXfyr7oTIwqXvz3OQsa_tMW3V002piYLnqw5ylv1JhwIk85P_rp8s7kzsLLg3KHyeQqdTZE2cY1aRNB3ulWf82A="
+   },
+   {
+    "date": "2026-12-23",
+    "outlet": "CNBC",
+    "title": "미·중, 무역 휴전 2027년 7월 10일까지 6개월 연장 합의…중국 희토류 수출 통제 유예 유지",
+    "url": "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQGn8tDmUABmCqy1z4jnn05qAy6iNlPY4_p4tB1Y9u16PXFJ1DnFBQqMNN5YzYGe7cWKPF0slG7H5XTlD-jxZDbyqz9kwDYLEn5004xLcSZU1Cm0hbVtQQBMzSM9RAQ0K9SrmCgE3H5iEIhGPbNOn_WEFulsZWNCqy0VDfqEMqFl_X8iDbIq8r42oZD9CbY9caQ6k_JsFjsLXaYn4awn"
+   },
+   {
+    "date": "2026-12-23",
+    "outlet": "Reuters",
+    "title": "국제 유가, 트럼프의 이란 즉각 군사행동 배제 발언·미국 원유 재고 82만 8,000배럴 증가에 3% 넘게 급락",
+    "url": "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQEQPSgtPNAZZlztp_WyKJKJmNPSeoCrsOqgogvMynG22PNgDgfEWxu_Ok89DUfEK6vSSDrjM2Rn9NveeDmGViJvomooVZnM_dqENsbmeyfiUUI6TQ6ZmZj0FP-FSd7KTlgIz6RBi_ewGxCnI81FCp6fiQ0Xip9rs_m9"
+   },
+   {
+    "date": "2026-12-23",
+    "outlet": "Bloomberg",
+    "title": "미국 3분기 GDP 확정치 연율 4.3%로 3년 만에 최고…11월 근원 PCE 물가는 전년 대비 3.4% 상승",
+    "url": "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQG2-LIaljEmq8TtlQUs2M1MI047b_Cz_HfhzpOQds8E_kzFaklMI61gG0c4NwrKAUoqA-sukQHqjnOVfdfIqGUtLylYmgGiGeJXj1gOEA5clYLRnlB_NXhm2RkWmGhQzdPSoyeN4LgqS6gwCGtz-oWHAaTByLb9euoKk7ydbRcmxFZqrbHg4oVnHhwB8M5jLtUxBw=="
+   },
+   {
+    "date": "2026-12-23",
+    "outlet": "Bloomberg",
+    "title": "심쿠스 ECB 정책위원, 에너지 물가 압력 거론하며 금리 인상 종료설 일축…내년 3월 인상 확률 60% 반영",
+    "url": "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQGOB_EqBUlQDWwA1-7ZBK2R2yAwzxN99_AeqGzlkFMGp1Rar9gtITn425Mg8fn7XIC0u_KlhBDU3QV4f0pKHyAGhikca8fjBW6vtYjye49UgjANP_WWonJ-rZbTQqc="
+   },
+   {
+    "date": "2026-12-23",
+    "outlet": "Bloomberg",
+    "title": "유로존 국채 금리 격차 확대…독일 10년물 3.24% 상승 속 프랑스 10년물 4.65% 고공행진",
+    "url": "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQHEqOgdY0knbFXePr34gQO8v8xlSZrSm5c_fL2Syrxjnd2wS870jmehxmfqhPr5Or5OB1k9LxnXWuJ5aPJ57D4WrOZib9FCHPwaPJ0L9AS73RfANAyBmW040Ks9Twu2296dQvYRjG3qMm-28f4k2k4y34Nc2wjTg5UA08xQWyxLpqQLORvU7xh_OCBlSnvoFfqknRVpb0pS27BEKMaDCTV4QUxCrrAAtSb8-7V06Xa3lxNkVJPouj3p6pO7Ttu3IXj44468uw=="
+   },
+   {
+    "date": "2026-12-23",
+    "outlet": "Nikkei Asia",
+    "title": "도요타·닛산, 중국 전기차 공세 대응해 엔진·하이브리드 협력 및 자본 제휴 타진",
+    "url": "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQGxvXIm5JtcY-hdyDJ4PytSMvFp0UgOjoSjfp5ENDWPogQJCq6MqyZkdTDx46hnmg8Ht4ypjMVDpAuTacj7KLYlro-fN8ZaN1cfpzQrZ-qAKvEumfVQ7H9D-EE9764="
+   },
+   {
+    "date": "2026-12-23",
+    "outlet": "Bloomberg",
+    "title": "닛산, 혼다 통합 논의 재개·도요타 협력설에 주가 두 자릿수 급등…도요타는 자본 제휴 검토 부인",
+    "url": "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQEFV8iPMovxBumS34glIaGZGTpURinqidkECSeryExkksLpNSYY4SCB9HurOKFW13HKPPrUa6GHIscb6ApJQOLHV7PZ3SAiFFu139LQVG3_TCzv_OZX3ZVAJgY44REsWhpj6g3Crty1g7BZGfNbUEHWzj19oWkXHTDAtoQyyTDmT2936wSrjR6XXqa-8vHmH7-VxR-MlPYoOIv64Qw1mnMlLaNjqCyskEfxt6CMAzaN5SiR-cEwY9jFzA=="
+   },
+   {
+    "date": "2026-12-23",
+    "outlet": "WSJ",
+    "title": "UAE 왕실 투자사, 미국 의회 조사 앞두고 트럼프 가상자산 벤처 월드 리버티 파이낸셜 지분 49% 자선신탁 기부",
+    "url": "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQEQm4-zR9m3fGhZrqGuULc8JZT7wLiSTwKKBwY9ek98lhVk6T8EqSZ4u8jePIX293vZZFONzweb-QBHFKrZtqCnoNNsA0swE-A2lCWWqBCuqeepe6QIg1z5HsKq1QECNMFzKwpr_7t_H6HLSqX-NTqev54dmXF25USpxMzxtlRTZY64D1Rt7IEqiXdJ_MenIFkHfXj3Riiltci4BHU5zjg8CxUCK04VtWJqOizrRgixTuBurinlpRRygtOJZ-PwEfgzs_0lqZupqe0PGQ=="
+   },
+   {
+    "date": "2026-12-24",
+    "outlet": "WSJ",
+    "title": "뉴욕 맨해튼 웨스트빌리지 단독주택 1억 3,625만 달러에 매각…단독주택 최고가 기록 경신",
+    "url": "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQEeDzJvjczprn22O0xy04o7gMVMRH-M0_X9SsSBuO0wDXpWKox_FcvHwCOImle4LeUyGXN0eDQCdI7xCBR14aKzNnoWZTe9ExieAfJpyv9mOEkP5720tJHWMc26mGRdBOdY3D-j_I-2NJ3TkSqWLv87J9I="
+   },
+   {
+    "date": "2026-12-24",
+    "outlet": "Bloomberg",
+    "title": "외국인, 일본 현물주식 연간 순매수 8조 150억 엔으로 13년 만에 최대…재무성은 개인용 국채 확대 추진",
+    "url": "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQHXIa5RAcr0jSfLDqG6-8gaizyu50-Jo1fJlwbeGAxJIeomtdyw1Vb9OUH6M-6gquJzYuLS0Z_ps1wrIaeOO-IYVprYDjb6YFqPEFuco_DQByvWjRfjnaoDdmgspLa9gXxRCVEDBGBV05SjZrZlEpOoN5UCI3-RNs8CyitaPNpdB_6m9op9oKqPe5mXRZh5sf6eGVWvLhNNSbtWxEpxH8ROXpD0"
+   },
+   {
+    "date": "2026-12-24",
+    "outlet": "CNBC",
+    "title": "뉴욕증시, 미·중 무역 휴전 연장에 성탄 전야 강세 마감…S&P500 0.71%·다우 0.86% 상승",
+    "url": "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQGIXi9-MgNRtOEw8ry2AU16hB4jDwMpEs6FbS0gfYqKRfcvhYGhoel3RiULIASoC1lribK5jF4xACw6rCj4z_jtWriWEpHMmiy7nGMVAL00WaXoe577Pd5BjLBTve_ostOO4LcRktPQ3pkVP2vencNhyj6EVbJJ7yOq_pu8nMWio4rnHVwrFMuLZlu_Y9Gnp74nOX4M0BWX"
+   },
+   {
+    "date": "2026-12-25",
+    "outlet": "Reuters",
+    "title": "일본 도쿄 12월 근원 CPI 전년 대비 3.1% 상승…1년 6개월 만에 최고치로 BOJ 추가 인상 압박",
+    "url": "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQHg8L0HyK9QS0WXclJksAHh23hxVE2-JAZBvvf7nyMJwuk7WXkcDvYZXr3gqLz6nIfzaiQj1BESRH2CjAouRAbFx6DQ7zRI270eUHt6F9taOb5xTVAPN7cwoRzQTJw="
+   },
+   {
+    "date": "2026-12-25",
+    "outlet": "Bloomberg",
+    "title": "소프트뱅크, 차입 비용 상승과 자금 조달 부담에 AI 데이터센터 자회사 SB에너지 상장(IPO) 보류",
+    "url": "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQENbWZ88eaZCUGKsC4WnTl5IW3VPdK6QwGF2lu_sSHkiQUvO05sIgxy76wdIS5V67Z9LVpB5mwo7aEpTdHUU75esoS2ty3iTHxPkKNRKSy9-MQMzN7OoVvjfq4C-tzrkFTOsPBUkxz0FyFUdJL0ZpNTP5zoKy7-XxipjmT-Hvk3"
+   },
+   {
+    "date": "2026-12-25",
+    "outlet": "Bloomberg",
+    "title": "중국 재정부, 전국 재정공작회의서 2027년 재정 집행 가속화·적극적 재정정책 기조 확정",
+    "url": "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQFOPly0ovdz7XoIJBeE8_-U933llS7Z6ZfH9nZaRQn-EkjHSDqT9F7gLQ3zY4MxmlxSy3oLzY4iQSXAg_hfX-FzLmqHXvtkW93khXWjneDw3b788kwvQ-HAsBf8Mhc="
+   }
+  ],
+  "miss": [
+   {
+    "topic": "중동 유조선 피격 확산과 원유·해운 물류 우회",
+    "why_big": "FT와 Reuters, CNBC 등 주요 외신이 이번 주 내내 중동 해역 유조선 피격과 유가 급등락을 주요 지면에 실었다. FT는 12월 13~17일 최소 15척(16일 하루 7척)이 공격받아 UAE 푸자이라(Fujairah) 해역 환적이 위험해지면서 선박들이 인도 서해안(코치·문드라·칸들라)으로 우회했고, 사우디발 운송 기간이 8일에서 16일로 두 배 길어졌다고 보도했다(인도 코치항은 환적 수수료 80% 인하). Reuters는 트럼프 대통령의 이란 즉각 군사행동 배제 발언과 미국 원유 재고 82만 8,000배럴 증가로 12월 23일 브렌트유가 3% 넘게 급락해 배럴당 90.65달러(WTI 81.29달러)로 마감했으나, 호르무즈 해협·바스라 해역 피격이 이어져 전쟁보험료와 운임 부담이 크다고 전했다.",
+    "link_to_us": "브렌트유가 배럴당 90달러 선에 머물고 해상 운임과 보험료가 오르면 미국 물가(11월 근원 PCE 3.4%)와 연준 긴축 우려를 자극해 미국 국채 10년물 금리(5% 안팎) 부담을 키운다. [추정] 에너지 가격 강세와 해상 물류 지연은 AI 데이터센터 전력 조달 비용과 글로벌 반도체·장비 운송비 압박으로도 이어질 수 있다.",
+    "sources": [
+     {
+      "name": "FT",
+      "date": "2026-12-21",
+      "title": "중동 유조선, 푸자이라 해역 공격 피하려 인도 서해안으로 환적 이동…운송 기간 8일에서 16일로 확대",
+      "url": "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQFDkVRTGsoBmG8f0pbraOVcf5rc-pA2dzIaGV2SPng3zLw96AkVMrv-Y_p7bwFNtLS5slYxiHOFm49mfGKntjwubz01wvvwrswy0syp_48bt0UanwhrfotQ8nh0IyF_Bek1dRDRBX8gETcT6DwCS1Qy5CdR"
+     },
+     {
+      "name": "Reuters",
+      "date": "2026-12-23",
+      "title": "국제 유가, 트럼프의 이란 즉각 군사행동 배제 발언·미국 원유 재고 82만 8,000배럴 증가에 3% 넘게 급락",
+      "url": "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQEQPSgtPNAZZlztp_WyKJKJmNPSeoCrsOqgogvMynG22PNgDgfEWxu_Ok89DUfEK6vSSDrjM2Rn9NveeDmGViJvomooVZnM_dqENsbmeyfiUUI6TQ6ZmZj0FP-FSd7KTlgIz6RBi_ewGxCnI81FCp6fiQ0Xip9rs_m9"
+     },
+     {
+      "name": "Reuters",
+      "date": "2026-12-24",
+      "title": "호르무즈 해협·오만 해역 유조선 피격 지속에 브렌트유 배럴당 90.80달러 부근 마감",
+      "url": "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQGjx_a6k6PZKOlspWljZ0z2yPZMI2LTuVlpuXu2MSajvMTJNnKmCwCisOIiJUJt9OvMJ4owLhcrvhOX-68u4sXBgwQ2GOZ7a6sLFBDjK8oUeZ2JcDNxM8gS_H1r3OmcdafhGrUQC00hYUSmV7WDICVBB6UPeZd9SdL5-F4acLl1mKHHgV0KZVlvFltNyf81FesMQuOXx1_w-F0j"
+     }
+    ]
+   },
+   {
+    "topic": "일본 사상 최대 예산(151.7조 엔)과 통화 정상화·국채 부담",
+    "why_big": "Reuters, Bloomberg, Nikkei Asia가 이번 주 일본 경제·금융 기사를 6건 이상 주요 지면으로 배치했다. 다카이치 내각은 2027회계연도 초기 예산안을 사상 최대인 151.7조 엔(약 9,370억 달러)으로 승인했고, 방위비를 약 50% 늘린 13.4조 엔으로 편성하면서 국채 이자 비용이 34.67조 엔으로 불어났다(신규 국채 39.5조 엔, 세수 전망 99.8조 엔). 이어 재무성의 개인용 국채(JGB) 발행 확대 계획, 외국인 현물주식 연간 순매수 8조 150억 엔(13년 만에 최대), 도쿄 12월 근원 CPI 3.1% 상승(1년 6개월 만에 최고)이 잇따라 나오며 일본은행(BOJ·기준금리 1.5%)의 추가 인상 관측을 키웠다.",
+    "link_to_us": "일본 국채 금리 상승과 엔화 약세(달러당 161~162엔대)는 글로벌 채권 금리와 엔 캐리 트레이드 자금 흐름을 통해 미국 국채·증시 유동성에 영향을 준다. 또한 일본 예산안에 반도체·AI·경제안보 전략 투자 13조 엔 이상과 방산·드론·AI 군사 지출이 포함돼 미국·아시아 반도체와 방산 공급망에 직접 맞닿아 있다.",
+    "sources": [
+     {
+      "name": "Reuters",
+      "date": "2026-12-23",
+      "title": "일본 내각, 2027회계연도 초기 예산안 사상 최대 151.7조 엔(9,370억 달러) 승인…신규 국채 39.5조 엔 억제",
+      "url": "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQFbd_ZpsVQwyGKXt7M_geC-hNabgOaRmfJ_C3THHsCEVv1OETautx5ojal9ZkpfjObvVYCEmZC12pHTIqn7W7WvxPc40d22dPONUy9yAok7Y46mUKN7oq3A8XKcD_fzP1EuWCtfnjYQTW8M97EwAlEjHxsYvwm0-NOfGO-dawMcaA5IGjttdkNDi0Ory2RNzlDxgy8FfroMgHN1t25OIGBPjJOzLOsREYFKf8UNwDzJ6lVGm4M="
+     },
+     {
+      "name": "Bloomberg",
+      "date": "2026-12-23",
+      "title": "다카이치 일본 내각, 2027년 방위비 약 50% 늘린 13.4조 엔 편성…국채 이자 비용 34.67조 엔 급증",
+      "url": "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQHIgctoycFQ8qCvel7D_hn7DvCaeVhbpFYbOPp37WUaBzTGWVhbdkOTAIo9MzyOlnhcQ1jhZIW669WUDXfyr7oTIwqXvz3OQsa_tMW3V002piYLnqw5ylv1JhwIk85P_rp8s7kzsLLg3KHyeQqdTZE2cY1aRNB3ulWf82A="
+     },
+     {
+      "name": "Reuters",
+      "date": "2026-12-25",
+      "title": "일본 도쿄 12월 근원 CPI 전년 대비 3.1% 상승…1년 6개월 만에 최고치로 BOJ 추가 인상 압박",
+      "url": "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQHg8L0HyK9QS0WXclJksAHh23hxVE2-JAZBvvf7nyMJwuk7WXkcDvYZXr3gqLz6nIfzaiQj1BESRH2CjAouRAbFx6DQ7zRI270eUHt6F9taOb5xTVAPN7cwoRzQTJw="
+     }
+    ]
+   },
+   {
+    "topic": "중국 전기차 공세에 따른 일본 완성차 빅3 재편 논의",
+    "why_big": "Nikkei Asia, Bloomberg, Reuters, FT가 12월 23~24일 일본 자동차 업계의 합종연횡 가능성을 일제히 주요 기사로 다뤘다. 중국 전기차·하이브리드 업체의 유럽 점유율이 11월 기준 15%를 넘어서며 가격 공세가 거세지자, 현금흐름과 부채 상환 압박에 놓인 닛산이 도요타와 엔진·하이브리드 시스템 조달 및 자본 제휴를 타진하고 혼다와도 통합 논의를 재개했다는 보도가 나왔다. 이 소식에 도쿄 증시에서 닛산 주가가 두 자릿수 급등했으며, 도요타는 다양한 협력은 상시 논의하지만 자본 제휴는 검토하지 않는다고 밝혔다.",
+    "link_to_us": "[추정] 글로벌 완성차 업체들의 하이브리드·전동화 연합은 차량용 반도체·전력반도체와 자율주행 칩 발주 구조 재편으로 이어질 수 있다. 다만 미국 대형 AI·사이버보안·뉴욕증시 지수에 미치는 직접 영향은 제한적이다.",
+    "sources": [
+     {
+      "name": "Nikkei Asia",
+      "date": "2026-12-23",
+      "title": "도요타·닛산, 중국 전기차 공세 대응해 엔진·하이브리드 협력 및 자본 제휴 타진",
+      "url": "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQGxvXIm5JtcY-hdyDJ4PytSMvFp0UgOjoSjfp5ENDWPogQJCq6MqyZkdTDx46hnmg8Ht4ypjMVDpAuTacj7KLYlro-fN8ZaN1cfpzQrZ-qAKvEumfVQ7H9D-EE9764="
+     },
+     {
+      "name": "Bloomberg",
+      "date": "2026-12-23",
+      "title": "닛산, 혼다 통합 논의 재개·도요타 협력설에 주가 두 자릿수 급등…도요타는 자본 제휴 검토 부인",
+      "url": "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQEFV8iPMovxBumS34glIaGZGTpURinqidkECSeryExkksLpNSYY4SCB9HurOKFW13HKPPrUa6GHIscb6ApJQOLHV7PZ3SAiFFu139LQVG3_TCzv_OZX3ZVAJgY44REsWhpj6g3Crty1g7BZGfNbUEHWzj19oWkXHTDAtoQyyTDmT2936wSrjR6XXqa-8vHmH7-VxR-MlPYoOIv64Qw1mnMlLaNjqCyskEfxt6CMAzaN5SiR-cEwY9jFzA=="
+     }
+    ]
+   },
+   {
+    "topic": "유럽·영국 재정 부채 압박과 ECB 추가 긴축 경고",
+    "why_big": "FT와 Bloomberg, Reuters가 유럽 주요국의 재정 건전성과 유럽중앙은행(ECB)의 추가 인상 가능성을 잇달아 주요 면에 실었다. 12월 22일 영국 통계청(ONS) 발표에서 11월 공공부문 순차입은 87억 파운드로 시장 전망치(105억 파운드)를 밑돌았으나, 국가부채는 3.1조 파운드(GDP 대비 95.8%)에 달했고 11월 한 달 국채 이자만 81억 파운드를 기록했다. 12월 23일에는 게디미나스 심쿠스 ECB 정책위원이 중동발 에너지 물가 압력을 거론하며 금리 인상(예금금리 2.75%) 종료설을 일축했고, 시장에서는 내년 3월 0.25%포인트 추가 인상 확률을 약 60% 반영하며 독일 10년물(3.24%)과 프랑스 10년물(4.65%) 국채 금리 격차가 부각됐다.",
+    "link_to_us": "유럽과 영국의 국채 발행·이자 부담 확대와 ECB의 추가 긴축 가능성은 유로화 약세(유로당 1.068~1.070달러대)와 달러 강세(달러지수 106선)를 통해 미국 국채 장기 금리와 글로벌 위험자산 자금 배분에 영향을 준다. [추정] 유럽 금리와 재정 압박이 커지면 유럽 기업들의 IT·AI·클라우드 설비투자 여력이 위축될 수 있다.",
+    "sources": [
+     {
+      "name": "FT",
+      "date": "2026-12-22",
+      "title": "영국 11월 공공부문 순차입 87억 파운드로 예상 하회…국가부채는 3.1조 파운드(GDP 대비 95.8%) 유지",
+      "url": "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQEtooEu6d5pECWJS5CRHUTdmrWbEeEVzey-yoZzd3m3erS2NpvGcLEw7KqWxTPQzz24jrkYX9yMWYXaM6VfUWl5NiIeqp5aK6wGhLrvZIqbsCs80IYm3P6n92kOlx_4WPk6jDZmKdFqvXuaHU0-7IAv3FpzNtcXwOgxY3iYG7lzcikCEhUBVSVz7j_kYcq-KlL0bQJtJeH3ts7AXFXVnmClVDQNfn4onooWVnVLYNNvWrsVwg=="
+     },
+     {
+      "name": "Bloomberg",
+      "date": "2026-12-23",
+      "title": "심쿠스 ECB 정책위원, 에너지 물가 압력 거론하며 금리 인상 종료설 일축…내년 3월 인상 확률 60% 반영",
+      "url": "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQGOB_EqBUlQDWwA1-7ZBK2R2yAwzxN99_AeqGzlkFMGp1Rar9gtITn425Mg8fn7XIC0u_KlhBDU3QV4f0pKHyAGhikca8fjBW6vtYjye49UgjANP_WWonJ-rZbTQqc="
+     },
+     {
+      "name": "Bloomberg",
+      "date": "2026-12-23",
+      "title": "유로존 국채 금리 격차 확대…독일 10년물 3.24% 상승 속 프랑스 10년물 4.65% 고공행진",
+      "url": "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQHEqOgdY0knbFXePr34gQO8v8xlSZrSm5c_fL2Syrxjnd2wS870jmehxmfqhPr5Or5OB1k9LxnXWuJ5aPJ57D4WrOZib9FCHPwaPJ0L9AS73RfANAyBmW040Ks9Twu2296dQvYRjG3qMm-28f4k2k4y34Nc2wjTg5UA08xQWyxLpqQLORvU7xh_OCBlSnvoFfqknRVpb0pS27BEKMaDCTV4QUxCrrAAtSb8-7V06Xa3lxNkVJPouj3p6pO7Ttu3IXj44468uw=="
+     }
+    ]
+   },
+   {
+    "topic": "중국 통화 동결(19개월)과 2027년 재정 집행 가속화",
+    "why_big": "Reuters, Bloomberg, Nikkei Asia가 중국의 연말 통화·재정 정책 확정 소식을 주요 경제 뉴스로 연이어 보도했다. 12월 21일 중국 인민은행(PBOC)은 은행 순이자마진 압박과 환율 안정을 고려해 1년·5년 만기 대출우대금리(LPR)를 각각 3.00%와 3.50%로 19개월 연속 동결했다. 이어 12월 24~25일 열린 중국 재정부 전국 재정공작회의에서는 2026년 성장의 걸림돌이었던 재정 집행 지연을 해소하기 위해 2027년 ‘더 적극적이고 효과적인 재정정책’을 펴고, 인프라(‘6대 네트워크’)·설비 교체·소비재 보상판매(이구환신) 지원과 지방정부 숨은 부채 정리를 가속화하기로 확정했다.",
+    "link_to_us": "[추정] 중국의 2027년 설비 교체·인프라·소비재 지원 확대와 위안화 안정 기조는 글로벌 원자재·산업재 수요뿐 아니라 범용 반도체·하드웨어·미국 다국적 기업의 중국 매출 회복 여부에 영향을 미친다.",
+    "sources": [
+     {
+      "name": "Reuters",
+      "date": "2026-12-21",
+      "title": "중국 인민은행(PBOC), 1년·5년 만기 LPR 각각 3.00%·3.50%로 19개월 연속 동결",
+      "url": "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQEc4bTezBVWRdBB1k3uKVIs6AnTmzZVx00lXD3unSVljLmxEevlMIvhYg3GMAaH_2kV1JwCWDj4oQRFleUUzSttta5ous-3UDTl4KbK74pd9ZSWwuiT44KzAcW4rpgyIA=="
+     },
+     {
+      "name": "Bloomberg",
+      "date": "2026-12-25",
+      "title": "중국 재정부, 전국 재정공작회의서 2027년 재정 집행 가속화·적극적 재정정책 기조 확정",
+      "url": "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQFOPly0ovdz7XoIJBeE8_-U933llS7Z6ZfH9nZaRQn-EkjHSDqT9F7gLQ3zY4MxmlxSy3oLzY4iQSXAg_hfX-FzLmqHXvtkW93khXWjneDw3b788kwvQ-HAsBf8Mhc="
+     }
+    ]
+   }
+  ]
+ }
+}

@@ -1,0 +1,20 @@
+{
+ "id": "20261226-0818-fred-probe",
+ "name": "fred-probe",
+ "by": "금융 신선도 스레드 12/26",
+ "where": "home-desktop-knu9eat",
+ "start": "2026-12-26T08:15:15+09:00",
+ "ok": true,
+ "code": 0,
+ "sec": 151,
+ "tail": [
+  "WCESTUS1 None  · WCSSTUS1 None  · WGTSTUS1 None  · WDISTUS1 None  · WCRFPUS2 None  · WPULEUS3 None"
+ ],
+ "paths": [
+  "core/ops/fred_probe.json"
+ ],
+ "files": [
+  "core\\ops\\fred_probe.json"
+ ],
+ "end": "2026-12-26T08:17:46+09:00"
+}

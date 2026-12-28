@@ -1,0 +1,11 @@
+{
+ "job": "egzion-pickle",
+ "why": "cron",
+ "slot": "07:55",
+ "changed": [],
+ "at": "2026-12-25T11:33:57+09:00",
+ "home_failed": "CalledProcessError: ",
+ "where": "home-desktop-knu9eat",
+ "start": "2026-12-25T11:34:52+09:00",
+ "sec": 47
+}

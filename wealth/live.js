@@ -20,25 +20,25 @@ const ymd = (sec, tz) => {
   return `${o.year}-${o.month}-${o.day}`;
 };
 
-/* keys 받기 — info(k)는 Stock 시세 목록 항목(없으면 null). 서버가 안 되면 있던 값 그대로 */
+/* keys 받기 — info(k)는 Stock 시세 목록 항목(없으면 null). 서버가 안 되면 있던 값 그대로. 묶음은 나란히 받고, 8초 안에 답이 없으면 이번은 접는다(다음 차례를 막지 않게) */
 export async function pull(keys, info = () => null) {
   if (location.origin !== 'https://seoks.app') return 0;
-  const want = [...new Set(keys.filter(Boolean).map((k) => String(k).trim()).filter((k) => /^[A-Za-z0-9][A-Za-z0-9.\-^=]{0,14}$/.test(k) && !/^CASH/i.test(k)))];
-  const Y = new Map(want.map((k) => [k, ysym(k, info(k))]));
+  const want = [...new Set(keys.filter(Boolean).map((k) => String(k).trim()).filter((k) => /^[A-Za-z0-9][A-Za-z0-9._\-^=]{0,14}$/.test(k) && !/^CASH/i.test(k)))];
+  const Y = new Map(want.map((k) => [k, ysym(k, info(k))])), part = [];
+  for (let i = 0; i < want.length; i += 100) part.push(want.slice(i, i + 100));
   let n = 0;
-  for (let i = 0; i < want.length; i += 100) {
-    const part = want.slice(i, i + 100);
+  await Promise.all(part.map(async (L) => {
     try {
-      const q = (await (await fetch(`${QSRV}/quote?t=${encodeURIComponent([...new Set(part.map((k) => Y.get(k)))].join(','))}`, { cache: 'no-store' })).json()).q || {};
-      for (const k of part) {
-        const y = Y.get(k), v = q[y];
-        if (!v || !(v[0] > 0) || !v[2]) continue;
+      const q = (await (await fetch(`${QSRV}/quote?t=${encodeURIComponent([...new Set(L.map((k) => Y.get(k)))].join(','))}`, { cache: 'no-store', signal: AbortSignal.timeout(8000) })).json()).q || {};
+      for (const k of L) {
+        const y = Y.get(k), v = q[y], K = k.toUpperCase();
+        if (!v || !(v[0] > 0) || !v[2] || (LQ.get(K)?.at || 0) > v[2]) continue;
         const tz = /\.(KS|KQ)$/.test(y) ? 'Asia/Seoul' : 'America/New_York';
-        LQ.set(k.toUpperCase(), { p: +v[0], pc: v[3] > 0 ? +v[3] : null, at: +v[2], d: ymd(+v[2], tz), y });
+        LQ.set(K, { p: +v[0], pc: v[3] > 0 ? +v[3] : null, at: +v[2], d: ymd(+v[2], tz), y });
         n += 1;
       }
     } catch (e) { /* 서버가 안 되면 저장된 값 */ }
-  }
+  }));
   if (n) lastAt = Date.now();
   return n;
 }

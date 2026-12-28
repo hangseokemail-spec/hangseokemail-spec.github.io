@@ -213,6 +213,46 @@
    ],
    "timeout_min": 100,
    "note": "2026-12-24 금융 차트 계산 스레드 — 계산 속도 고침이 결과를 바꾸지 않았는지 실제 시세로 옛 코드와 새 코드를 끝까지 돌려 견줌"
+  },
+  "seokonomy_screen": {
+   "cmd": "pip install -q playwright && python3 -m playwright install --with-deps chromium && python3 core/seokonomy/tools/screen_hold.py",
+   "paths": [
+    "core/seokonomy/check"
+   ],
+   "timeout_min": 20,
+   "note": "2026-12-25 석코노미 대기판 화면 검사 — 크로미움이 없는 자리에서 보냄. req에 home_failed를 넣어 깃허브에서만 돌린다"
+  },
+  "seokonomy_textfit": {
+   "cmd": "pip install -q playwright && python3 -m playwright install --with-deps chromium && python3 core/seokonomy/tools/textfit_hold.py",
+   "paths": [
+    "core/seokonomy/check"
+   ],
+   "timeout_min": 25,
+   "note": "2026-12-26 석코노미 대기판 글자 맞춤 — 승인기가 보는 값인데 서버와 크로미움 없는 자리는 못 잼. req에 home_failed를 넣어 깃허브에서만 돌린다"
+  },
+  "macro-eia-pub": {
+   "cmd": "python3 core/data/feed_eia.py --hub .",
+   "paths": [
+    "core/series/us_eia.json"
+   ],
+   "timeout_min": 6,
+   "note": "2026-12-26 macro-eia: 서버 IP가 EIA에서 막힐 때 집 PC·Actions에서 키 없이 EIA 공개 화면(LeafHandler)으로 받음"
+  },
+  "fred-probe": {
+   "cmd": "python3 core/data/fred_probe.py",
+   "paths": [
+    "core/ops/fred_probe.json"
+   ],
+   "timeout_min": 5,
+   "note": "2026-12-26 macro-eia: 서버 IP에서 EIA 403·FRED 404 — 집 PC·Actions에서 FRED 주간 원유 계열이 받히는지(키 없음, 값 없이 코드·날짜만)"
+  },
+  "spx-breadth-cmp": {
+   "cmd": "python3 core/data/spx_breadth_cmp.py",
+   "paths": [
+    "core/data/audit/spx_breadth_cmp.json"
+   ],
+   "timeout_min": 20,
+   "note": "2026-12-26 시장 폭의 S&P 500 명단을 실제 명단으로 바꾸기 전에 지난 값과 문턱을 넘는 날이 얼마나 달라지는지 셈(편지 20261225-1140). 앱이 읽는 파일은 바꾸지 않는다"
   }
  }
 }

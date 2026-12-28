@@ -945,10 +945,10 @@ ${contextForClaude()||'(따로 없음)'}
 - 5개 코스는 서로 성격이 달라야 한다. 여행 목적에 맞는 장소를 중심에 두고, 아이 나이에 맞지 않는 곳(키·나이 제한, 오래 걷기)은 빼라.
 - 장소마다 위도·경도를 소수 4자리로 적어라.
 - 문장은 짧고 담백하게. 과장하지 마라.
-- 코스마다 숙소를 잡기 좋은 동네 한 곳과 그 까닭을 한 줄로 적어라(업체 이름은 쓰지 마라).
+- 코스마다 숙소를 잡기 좋은 동네 한 곳과 그 이유를 한 줄로 적어라(업체 이름은 쓰지 마라).
 
 JSON만 출력해라. 다른 글은 쓰지 마라. 형식:
-{"courses":[{"title":"코스 이름(15자 안)","area":"지역","why":"이 가족에게 맞는 이유 두 문장","days":[{"day":1,"stops":[{"name":"장소","lat":0,"lng":0,"note":"한 줄","drive_min":0}]}],"tip":"한 줄 팁","stay":"숙소 잡기 좋은 동네: 까닭 한 줄"}]}`;
+{"courses":[{"title":"코스 이름(15자 안)","area":"지역","why":"이 가족에게 맞는 이유 두 문장","days":[{"day":1,"stops":[{"name":"장소","lat":0,"lng":0,"note":"한 줄","drive_min":0}]}],"tip":"한 줄 팁","stay":"숙소 잡기 좋은 동네: 이유 한 줄"}]}`;
   if(!now){   /* 기본: 대기열 — 서버 기록 crq_ → 드라이브 → 1시간마다 도는 Claude 예약 작업(구독)이 짜서 드라이브에 결과 → 서버가 저장 코스로 */
     const q={id:Date.now().toString(36),at:Date.now(),status:'wait',region:C.region,nights:C.nights,purpose:C.purpose,angles:REC_ANGLES,cond:C,prompt:prompt+STAY_ASK(C)};
     S.courseReqs=[...(S.courseReqs||[]),q];put('crq_'+q.id,{json:JSON.stringify(q)});drawSaved();
@@ -982,11 +982,11 @@ JSON만 출력해라. 다른 글은 쓰지 마라. 형식:
       }
       if(got){got=trim(got);for(const d of got.days)for(const sp of d.stops||[])seen.push({n:nk(sp.name),lat:+sp.lat,lng:+sp.lng});
         lastCourses.push({...got,cond:C});st[k].st='ok';st[k].sub=got.title||'';drawCourses(lastCourses)}
-      else{st[k].st='bad';st[k].sub=stop==='rate_limited'?'사용량이 잠시 막힘':(stop==='ai_error'||stop==='no_key')?'서버 오류로 멈춤':'받지 못함'}
+      else{st[k].st='bad';st[k].sub=stop==='rate_limited'?'사용 한도로 잠시 막힘':(stop==='ai_error'||stop==='no_key')?'서버 오류로 멈춤':'받지 못함'}
       done++;if(!stop)$('#rst').textContent=`${done}/${REC_ANGLES.length}개 받음`;show();
     }));
   }finally{
-    $('#rst').textContent=(stop==='ai_error'||stop==='no_key')?`서버 추천이 멈췄습니다(${window.__recErr||'오류'}). 잠시 뒤 다시 눌러 주세요.`:stop==='not_granted'?'Claude 사용을 허락하지 않아 추천을 받을 수 없습니다.':stop==='rate_limited'?`${lastCourses.length}개를 받았고, 사용량이 잠시 막혔습니다. 조금 뒤 다시 눌러 주세요.`:lastCourses.length?`${lastCourses.length}개를 받았습니다.`+(lastCourses.length<REC_ANGLES.length?' 못 받은 코스는 다시 누르면 새로 짭니다.':''):'답을 읽지 못했습니다. 한 번 더 눌러 주세요.';
+    $('#rst').textContent=(stop==='ai_error'||stop==='no_key')?`서버 추천이 멈췄습니다(${window.__recErr||'오류'}). 잠시 뒤 다시 눌러 주세요.`:stop==='not_granted'?'Claude 사용을 허락하지 않아 추천을 받을 수 없습니다.':stop==='rate_limited'?`${lastCourses.length}개를 받았고, 사용 한도에 걸려 잠시 멈췄습니다. 조금 뒤 다시 눌러 주세요.`:lastCourses.length?`${lastCourses.length}개를 받았습니다.`+(lastCourses.length<REC_ANGLES.length?' 못 받은 코스는 다시 누르면 새로 짭니다.':''):'답을 읽지 못했습니다. 한 번 더 눌러 주세요.';
     $('#rgo').disabled=false;$('#rgo').textContent='코스 다섯 개 받아 보기';$('#rgo').onclick=()=>recommend(false);$('#rnow').disabled=false;
     if(lastCourses.length){S.curSet={id:Date.now().toString(36),at:Date.now(),region:C.region,nights:C.nights,purpose:C.purpose,courses:lastCourses};
       S.courseSets=[S.curSet,...(S.courseSets||[])];saveSet();drawSaved()}
@@ -1105,7 +1105,7 @@ function renderFlow(c,i){
     h+=`<div class="drow"><div class="dlab"><b>${dy.day}일차</b>${dy.title?`<span>${esc(dy.title)}</span>`:''}</div><div class="flow">`;
     ss.forEach((s,k)=>{if(s.kind==='stay'&&dy.day<=N&&stayFor(c,dy.day))return;
       if(k){const m=+s.leg_min||+s.drive_min||0,km=+s.leg_km||0;
-        h+=`<div class="road${m>120?' over':''}" style="--dl:${(n%5)*.45}s"><div class="lane"><i class="car">${CAR}</i></div><b>${m?minTxt(m):'이동'}</b><small>${km?km+'km':s.leg_min?'':'어림'}</small></div>`}
+        h+=`<div class="road${m>120?' over':''}" style="--dl:${(n%5)*.45}s"><div class="lane"><i class="car">${CAR}</i></div><b>${m?minTxt(m):'이동'}</b><small>${km?km+'km':s.leg_min?'':'추정'}</small></div>`}
       h+=`<div class="fc" style="--d:${n*.05}s" data-fly="${esc(s.name)}" data-ll="${+s.lat||''},${+s.lng||''}"><div class="ph" style="${bgOf(s.img,col)}"><b class="no">${s.kind==='home'?'집':SQ.get(s)||k+1}</b>${s.img?(s.imgFrom?`<i class="near">주변 사진</i>`:''):`<i class="ini">${esc(String(s.name||'').slice(0,1))}</i>${okPt(s)&&s.kind!=='home'?`<div class="sm" data-sm="${+s.lat},${+s.lng}"></div>`:''}`}</div><div class="fb"><h5>${esc(s.name||'')}</h5>${s.note?`<p>${esc(s.note)}</p>`:''}${S.curSet&&S.curSet.cand&&(s.alts||[]).length?`<button class="again2" data-salt="${dy.day}_${k}">다시 추천${s._ai?` ${s._ai+1}/${s.alts.length+1}`:''}</button>`:''}</div></div>`;n++});
     if(dy.day<=N){const st=stayFor(c,dy.day),sl=(c.stayLeg||{})[dy.day];
       h+=`<div class="road night" style="--dl:${(n%5)*.45}s"><div class="lane"><i class="car">${CAR}</i></div><b>${sl&&sl.min?minTxt(sl.min):'숙소로'}</b><small>${sl&&sl.km?sl.km+'km':''}</small></div>`;
@@ -1345,7 +1345,7 @@ async function findStays(c,stops,d,btn){
 
 [한국관광공사에 등록된 숙박 ${tour.length}곳 — 코스 가운데에서 가까운 순]
 ${tour.map(x=>`- ${x.name} | ${x.addr||''} | ${x.dist_m!=null?Math.round(x.dist_m/100)/10+'km':''} | id ${x.id}`).join('\n')}
-- 숙소는 이 목록에서만 골라라. 이름은 목록 그대로 쓰고 tour_id에 id를 적어라. 목록 밖의 업체는 넣지 마라.${web?' 웹 검색으로 지금 영업 중인지, 이 인원이 묵을 객실이 있는지 확인하라.':' 웹 검색을 쓸 수 없으니 영업·객실·값은 비우고 check에 \'예약 전에 확인\'이라고 적어라.'}`:'';
+- 숙소는 이 목록에서만 골라라. 이름은 목록 그대로 쓰고 tour_id에 id를 적어라. 목록 밖의 업체는 넣지 마라.${web?' 웹 검색으로 지금 영업 중인지, 이 인원이 묵을 객실이 있는지 확인하라.':' 웹 검색을 쓸 수 없으니 영업·객실·요금은 비우고 check에 \'예약 전에 확인\'이라고 적어라.'}`:'';
   const prompt=`한국 가족 여행의 숙소를 찾는다. 인원: ${C.who}. 목적: ${C.purpose}. 웹에서 검색해 지금 영업 중인 곳만 골라라.
 
 [코스] ${c.title||''} / 지역: ${c.area||''} / ${nights}박
@@ -1353,9 +1353,9 @@ ${tour.map(x=>`- ${x.name} | ${x.addr||''} | ${x.dist_m!=null?Math.round(x.dist_
 [묵기 좋은 동네] ${c.stay||'코스 가운데쯤'}
 
 [규칙]
-- 숙소는 최대 4곳. 지금 영업 중이라는 근거가 있고, 이 인원이 함께 묵을 객실이 있고, 들르는 곳까지 차로 40분 안인 곳만 넣어라. 이 셋을 다 갖춘 곳이 2곳뿐이면 2곳만 내고 note에 까닭을 적어라. 호텔·리조트·펜션·글램핑 같은 성격 고르기는 조건을 갖춘 곳끼리만.
+- 숙소는 최대 4곳. 지금 영업 중이라는 근거가 있고, 이 인원이 함께 묵을 객실이 있고, 들르는 곳까지 차로 40분 안인 곳만 넣어라. 이 셋을 다 갖춘 곳이 2곳뿐이면 2곳만 내고 note에 이유를 적어라. 호텔·리조트·펜션·글램핑 같은 숙소 종류는 조건을 갖춘 곳 안에서만 골라라.
 - 객실은 이름(room)과 기준·최대 인원을 적고, 아이 추가 요금·침구 수를 확인한 것만 적어라. 못 묵는 곳은 빼라.
-- 값은 이 가족 전체의 1박 총액 범위로. 2인 기준가·회원가·마감 특가는 가족 요금으로 쓰지 마라. 본 날짜를 알면 price 뒤에 괄호로 붙여라. 모두 추정이다.
+- 요금은 이 가족 전체의 1박 총액 범위로 적어라. 2인 기준가·회원가·마감 특가는 가족 요금으로 쓰지 마라. 본 날짜를 알면 price 뒤에 괄호로 붙여라. 모두 추정이다.
 - 아이에게 좋은 점(가족실·실내 물놀이·키즈 시설·조식·주차)은 여행 달에 실제 운영하는 것만. 겨울에 닫는 야외 수영장 같은 것은 넣지 마라. 키·나이 제한, 별도 요금, 계단처럼 미리 알 것은 check에 적어라. 확인 못 한 것은 지어내지 말고 비워라.
 - 업체 이름은 공식 이름 그대로, 도로명 주소(addr)를 함께. 검색으로 확인하지 못한 곳은 넣지 마라.
 - 위도·경도는 공식 페이지나 지도 페이지에서 본 값만 소수 4자리로. 못 봤으면 lat·lng를 null로 두어라. 지어내지 마라.
@@ -1363,7 +1363,7 @@ ${tour.map(x=>`- ${x.name} | ${x.addr||''} | ${x.dist_m!=null?Math.round(x.dist_
 - 문장은 짧고 담백하게.${tourBlock}
 
 JSON만 출력해라. 형식:
-{"stays":[{"name":"숙소 이름","tour_id":"관광공사 id 또는 null","kind":"호텔|리조트|펜션|글램핑|한옥|기타","area":"동네","addr":"도로명 주소","room":"추천 객실(기준 4·최대 6)","why":"아이와 묵기 좋은 점 한 문장","check":"예약 전에 확인할 것 한 문장","price":"가족 1박 약 15만~22만 원","lat":null,"lng":null,"url":"https://..."}],"note":"조건을 갖춘 곳이 적을 때만 까닭 한 문장"}`;
+{"stays":[{"name":"숙소 이름","tour_id":"관광공사 id 또는 null","kind":"호텔|리조트|펜션|글램핑|한옥|기타","area":"동네","addr":"도로명 주소","room":"추천 객실(기준 4·최대 6)","why":"아이와 묵기 좋은 점 한 문장","check":"예약 전에 확인할 것 한 문장","price":"가족 1박 약 15만~22만 원","lat":null,"lng":null,"url":"https://..."}],"note":"조건을 갖춘 곳이 적을 때만 이유 한 문장"}`;
   btn.disabled=true;const old=btn.textContent;btn.textContent='숙소 찾는 중';
   stp(2,tour.length?`관광공사 ${tour.length}곳 가운데에서`:'웹 검색으로');
   try{
@@ -1405,7 +1405,7 @@ function drawStays(c,d){
     if(st.official){const o=st.official,bits=[o.checkin&&'체크인 '+o.checkin,o.checkout&&'체크아웃 '+o.checkout,o.parking&&'주차 '+o.parking,o.cook&&'취사 '+o.cook].filter(Boolean);
       const of=document.createElement('p');of.className='of';of.textContent='관광공사 등록 정보: '+(bits.join(', ')||'기본 정보만 있음')+(o.rooms.length?' / 객실 '+o.rooms.join(', '):'');$('.ck',el).before(of)}
     if(st.license){const lc=document.createElement('p');lc.className='of';const pm=String(st.license.permit||'').replace(/^(\d{4})-?(\d{2})-?(\d{2}).*/,'$1.$2.$3');lc.textContent='행안부 숙박업 인허가: '+(st.license.status||'확인됨')+(pm?` (인허가 ${pm})`:'');$('.ck',el).before(lc)}
-    $('.ck',el).textContent=st.check?'미리 확인: '+st.check:'';$('.pr',el).textContent=st.price?`${st.price} (검색 값으로 어림한 추정, 빈방과 값은 예약 전에 확인)`:'';
+    $('.ck',el).textContent=st.check?'미리 확인: '+st.check:'';$('.pr',el).textContent=st.price?`${st.price} (검색한 가격으로 계산한 추정치, 빈방과 요금은 예약 전에 확인)`:'';
     const lk=$('.lk2',el);
     const u=safeUrl(st.url);if(u){const a=document.createElement('a');a.href=u;a.target='_blank';a.rel='noopener';a.textContent='확인한 곳';lk.appendChild(a)}
     const nv=document.createElement('a');nv.href='https://map.naver.com/p/search/'+encodeURIComponent(st.addr?st.name+' '+st.addr.split(' ').slice(0,3).join(' '):st.name);nv.target='_blank';nv.rel='noopener';nv.textContent='네이버 지도';lk.appendChild(nv);
@@ -1417,7 +1417,7 @@ function drawStays(c,d){
   if(c.stayNote){const m=document.createElement('p');m.className='note';m.textContent=c.stayNote;box.appendChild(m)}
   if(c.stayClosed){const m=document.createElement('p');m.className='note';m.textContent=`행안부 인허가에서 폐업·휴업으로 나온 ${c.stayClosed}곳은 뺐습니다.`;box.appendChild(m)}
   const n=document.createElement('p');n.className='note';
-  n.textContent=(c.stayTour?`한국관광공사에 등록된 숙박 ${c.stayTour}곳 가운데에서 골랐고`+(c.stayWeb?', 웹 검색으로 지금 영업하는지 확인했습니다.':', 웹 검색은 쓰지 못했습니다.'):'웹 검색으로 찾은 곳입니다.')+' 값과 빈방은 실시간이 아니어서 예약 전에 꼭 확인해 주세요.'+(c.stayTour?'':' 좌표를 확인하지 못한 곳은 핀 대신 네이버 지도로 보여 드립니다.');box.appendChild(n);
+  n.textContent=(c.stayTour?`한국관광공사에 등록된 숙박 ${c.stayTour}곳 가운데에서 골랐고`+(c.stayWeb?', 웹 검색으로 지금 영업하는지 확인했습니다.':', 웹 검색은 쓰지 못했습니다.'):'웹 검색으로 찾은 곳입니다.')+' 요금과 빈방은 실시간 정보가 아니니 예약 전에 꼭 확인해 주세요.'+(c.stayTour?'':' 좌표를 확인하지 못한 곳은 핀 대신 네이버 지도로 보여 드립니다.');box.appendChild(n);
   window.TextFit&&TextFit.run&&TextFit.run();
 }
 function pinStays(c,focus){
@@ -1451,14 +1451,14 @@ async function makePlan(c,stops,d,btn){
 [규칙]
 - 가족 원칙: 한 번 이동은 40분 안이 좋고, 체험·공연은 오픈 시간에 맞춰 간다. 아이가 지치지 않게 오후에 쉼 한 칸.
 - 운전은 한 번에 최대 2시간(석스님 원칙). 집에서 여행지까지 2시간이 넘으면 2시간 안쪽 지점에 놀거나 밥 먹을 곳을 한 곳 넣어 쉬었다 가게 하라(예: 4시간이면 2시간 가서 놀고 다시 2시간). 하루 운전 합계는 4시간을 절대 넘기지 마라 — 넘으면 장소를 빼거나 하루를 나눠라.
-- 첫날과 마지막 날은 집과 여행지 사이 먼 길을 먼저 셈하라. 도착이 늦거나 귀가가 길면 그날 들르는 곳을 줄이고 쉼을 넣어라.
+- 첫날과 마지막 날은 집과 여행지 사이 먼 길에 걸리는 시간을 먼저 계산하라. 도착이 늦거나 귀가가 길면 그날 들르는 곳을 줄이고 쉼을 넣어라.
 - 여행지 안에서 한 번 이동이 40분을 넘으면 중간에 들를 곳을 넣거나 그 장소를 빼라.
-- 장소마다 그 달의 운영 시간(겨울 단축·매표 마감)과 쉬는 요일을 검색으로 확인하고, 그 시간에 맞게 배치하라. 시기에 문을 닫는 곳은 빼고 다른 곳으로. 쉬는 요일이 있으면 note에 적어라.
+- 장소마다 그 달의 운영 시간(겨울 단축·매표 마감)과 쉬는 요일을 검색으로 확인하고, 그 시간에 맞게 배치하라. 그 시기에 문을 닫는 곳은 빼고 다른 곳으로 바꿔라. 쉬는 요일이 있으면 note에 적어라.
 - 날씨나 쉬는 날에 막힐 수 있는 야외·체험 장소에는 차로 20분 안의 실내 대안을 note에 한 곳 붙여라.
 - 아이 키·나이 제한이나 미리 예약이 필요한 체험은 note에 적어라. 확인 못 한 것은 지어내지 마라.
 - 여행 목적과 아이 나이에 맞게 장소와 머무는 시간을 정하라.
 - 점심·저녁 식당은 이 인원(아이 포함)이 가기 좋은 실제 식당만, 바로 앞 장소에서 가까운 곳으로. 검색으로 확인 못 한 식당은 넣지 마라.
-- 이동 칸에는 승용차 기준 어림 이동 분(drive_min)을 적어라. 실시간 교통이 아니므로 어림이다.
+- 이동 칸에는 승용차 기준 예상 이동 시간(drive_min, 분)을 적어라. 실시간 교통이 아니므로 추정치다.
 - 숙소 체크인(보통 15시 이후)·체크아웃 시간을 지켜라.
 - 위도·경도는 지도·공식 페이지에서 본 값만 소수 4자리로, 못 봤으면 null. 지어내지 마라. url은 운영 시간을 확인한 페이지(https), 없으면 빈 칸.
 - 문장은 짧고 담백하게.
@@ -1529,7 +1529,7 @@ function drawPlan(c,d){
     }
   });
   const sum=document.createElement('p');sum.className='note';
-  sum.textContent=`차로 움직이는 시간은 모두 약 ${Math.round(drive/6)/10}시간입니다. `+(c.plan.kk?`이동 ${c.plan.kk}구간은 카카오 길찾기로 잰 값이고(${c.plan.kkAt} 교통 기준, 여행 날 교통과 다를 수 있음), 나머지는 어림입니다.`:'이동 시간은 실시간 교통이 아닌 어림입니다.')+' 운영 시간은 검색한 날 기준입니다.';box.appendChild(sum);
+  sum.textContent=`차로 움직이는 시간은 모두 약 ${Math.round(drive/6)/10}시간입니다. `+(c.plan.kk?`이동 ${c.plan.kk}구간은 카카오 길찾기로 계산한 값이고(${c.plan.kkAt} 교통 기준, 여행 날 교통과 다를 수 있음), 나머지는 추정치입니다.`:'이동 시간은 실시간 교통을 반영하지 않은 추정치입니다.')+' 운영 시간은 검색한 날 기준입니다.';box.appendChild(sum);
   if(c.plan.warn.length){const w=document.createElement('p');w.className='note';w.textContent='가기 전에 확인: '+c.plan.warn.join(' / ');box.appendChild(w)}
   const acts=document.createElement('div');acts.className='acts';const b=document.createElement('button');b.className='btn ghost';b.textContent='시간표 동선 보기';b.onclick=()=>showPlan(c);acts.appendChild(b);box.appendChild(acts);
   window.TextFit&&TextFit.run&&TextFit.run();
@@ -1700,7 +1700,7 @@ function gLoad(){
   if(T.noGate)return gMode('set','처음 여는 날이에요. 이 앱을 열 때 쓸 비밀번호를 정해 주세요. 네 자리 이상이면 됩니다.');
   gMode('enter','비밀번호를 넣어 주세요. 한 번 열면 이 기기는 1년 동안 기억합니다.');
 }
-window.tvKey=()=>{$('#gate').classList.remove('off');gMode('enter','코스 받기·저장한 코스는 주인 열쇠로 엽니다. 둘러보기·가고 싶은 곳 꽂기는 열쇠 없이 이 기기에 남습니다.');$('#gchg').hidden=false};
+window.tvKey=()=>{$('#gate').classList.remove('off');gMode('enter','코스 받기와 저장한 코스는 주인 열쇠로 엽니다. 둘러보기와 가고 싶은 곳 꽂기는 열쇠 없이도 되고, 꽂은 곳은 이 기기에 남습니다.');$('#gchg').hidden=false};
 window.tvChangePw=()=>{$('#gate').classList.remove('off');gMode('change','지금 비밀번호와 새 비밀번호를 넣어 주세요.')};
 $('#gchg').addEventListener('click',()=>{const T=window.__TRAVEL__||{};if(T.authed||T.public)gOpen();else gLoad()});
 $('#gform').addEventListener('submit',async e=>{
@@ -1715,7 +1715,7 @@ $('#gform').addEventListener('submit',async e=>{
     const j=await r.json().catch(()=>({}));
     if(r.ok){if(m==='change'){toast('비밀번호를 바꿨습니다');return gOpen()}location.reload();return}
     gMode(m,j.message||'비밀번호가 맞지 않습니다.',true);
-  }catch{gMode(m,'서버에 닿지 못했습니다. 잠시 뒤 다시 해 주세요.',true)}
+  }catch{gMode(m,'서버에 연결하지 못했습니다. 잠시 뒤 다시 해 주세요.',true)}
   finally{$('#gbtn').disabled=GATE.mode==='wait'}
 });
 gLoad();
@@ -1729,7 +1729,7 @@ connect();
 async function openCand(){const m=location.hash.match(/^#cand=([A-Za-z0-9_\-]{1,60})$/);if(!m||!(window.__TRAVEL__||{}).authed)return;
   try{const r=await fetch('/api/cand/'+m[1],{credentials:'include'});if(!r.ok)throw new Error(r.status);const o=await r.json();
     openSheet('rec');const x={...o,id:m[1],cand:true,at:o.at||Date.now()};if($('#rr'))$('#rr').value=x.region||'';showSet(x);
-    const t=$('#rst');if(t)t.textContent=`코스 후보 미리보기(${x.region||''} ${x.nights||''}박 · ${(x.courses||[]).length}개) — 마음에 드는 코스는 '이 코스 앱에 넣기'를 누르세요.`}
+    const t=$('#rst');if(t)t.textContent=`코스 후보 미리보기(${x.region||''} ${x.nights||''}박 · ${(x.courses||[]).length}개) — 마음에 드는 코스가 있으면 '이 코스 앱에 넣기'를 누르세요.`}
   catch(e){console.warn('후보를 못 읽음',e);toast('코스 후보를 아직 못 받았어요. 1~2분 뒤 다시 열어 주세요.')}}
 setTimeout(openCand,600);addEventListener('hashchange',openCand);
 });

@@ -30,6 +30,14 @@ def load(p, default=None):
         return default
 
 
+def px_tail(t, last):
+    """stock/data/px가 아직 못 받은 새 종가를 공동 시세 풀 값으로 잇는 꼬리 {날짜: 마지막 종가 대비 배수}. 추천 포트 아침 판단(ports_daily.py)이
+    환경 변수 PX_TAIL에 파일을 줄 때만 쓴다 — Stock 종가 파일은 07:40쯤, 풀은 07:10쯤 차서 08:30 브리프에 맞추려면 풀을 먼저 읽어야 한다(12/25)."""
+    p = os.environ.get('PX_TAIL')
+    x = ((load(p, {}) if p else {}) or {}).get(t) or {}
+    return dict(sorted((d, float(m)) for d, m in (x.get('mult') or {}).items() if d > last)) if x.get('last') == last else {}
+
+
 def write(p, obj, mode=0o660):
     os.makedirs(os.path.dirname(p) or '.', exist_ok=True)
     tmp = p + '.tmp'

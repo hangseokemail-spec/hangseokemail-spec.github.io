@@ -16,6 +16,8 @@ scout_fast.py(12/9~12/15 회차)와 같은 틀 — 파일이 커져 회차를 �
         2년 시험: log(VIX1D÷VIX) 5일 평균이 높을수록(하루짜리 겁이 30일보다 클수록) 40영업일 뒤 SPY·QQQ·SMH 강세(ρ +0.23~+0.33) — 후보 가설(−)과 반대(역발상)
   hoodm Robinhood 신용잔액(Margin Book, 월) — 풀 hood:margin_book, ai 축 그림자 ai.hoodm
         2년 시험(월 15~16점): 1·3개월 변화가 클수록 1~3개월 뒤 ARKK·SMH·QQQ 약세(ρ −0.31~−0.44) — 후보 가설(+)과 반대(개인 레버리지 과열)
+  ergis ERCOT 가스발전 연결계약 체결 용량(GIS Report, 월) — 풀 ercot:gas_ia_mw, ai 축 그림자 ai.ergis (12/25 B 회차)
+        2년 시험(월 22~24점): 3개월 변화가 클수록 2~3개월 뒤 PWR·GEV·ETN 강세(ρ +0.38~+0.65) — 후보 가설(+)과 같음. 가족 p 0.086으로 문턱(0.09)에 가까움
 
 하는 일(코드만, 토큰 0 — feed-industry가 run()을 부름): 받기 → 풀(ledger.put_series, 같은 값은 건너뜀) → 알림 카드(소화 카드 풀, 등급 A, 같은 종류 14일에 한 번).
     python3 core/thesis/scout_fast2.py show | run | selftest
@@ -52,6 +54,11 @@ VIX1D_URL = 'https://cdn.cboe.com/api/global/us_indices/daily_prices/VIX1D_Histo
 TWREV = {'csun': ('2467', 'twse:rev_2467', 'C SUN'), 'chpt': ('6510', 'twse:rev_6510', 'CHPT')}
 HOODM = 'hood:margin_book'
 HOOD_PAGE = 'https://investors.robinhood.com/news-releases/news-release-details/robinhood-markets-inc-reports-{m}-{y}-operating-data'
+ERGIS = 'ercot:gas_ia_mw'
+ERCOT_LIST = 'https://www.ercot.com/misapp/servlets/IceDocListJsonWS?reportTypeId=15933'
+ERCOT_DOC = 'https://www.ercot.com/misdownload/servlets/mirDownload?doclookupId='
+ERGIS_SEED = os.path.join(HERE, '..', 'factors', 'scout', '20261225-ergis.json')   # 시험에 쓴 2023-06~2026-11. 서버가 막혀도 과거 값은 있다
+TEST7 = 'core/factors/scout/20261225-결과.md'
 MONTHS = ['january', 'february', 'march', 'april', 'may', 'june', 'july', 'august', 'september', 'october', 'november', 'december']
 
 
@@ -276,6 +283,63 @@ def _register_hood():
                     note='Robinhood 개인 신용잔액 — 빠른 편입 2026-12-18 그림자 ai.hoodm (' + TEST6 + ')')
 
 
+def ergis_docs(js):
+    """문서 목록 → {관측월: (공개일, 문서 번호)}. 정정판이 있어도 처음 공개된 판을 쓴다(사전등록 20261225)."""
+    out = {}
+    for x in json.loads(js)['ListDocsByRptTypeRes']['DocumentList']:
+        x = x['Document']
+        m = re.match(r'GIS_Report_([A-Za-z]{3})[a-z]*_?(\d{4})', x['FriendlyName'])
+        mo = next((i for i, n in enumerate(MONTHS, 1) if m and n.startswith(m.group(1).lower())), None)
+        if not mo:
+            continue
+        k, p = f'{m.group(2)}-{mo:02d}', x['PublishDate'][:10]
+        if k not in out or p < out[k][0]:
+            out[k] = (p, x['DocID'])
+    return out
+
+
+def ergis_sum(rows):
+    """'Project Details - Large Gen' 줄들 → IA Signed가 있는 가스발전 용량 합(MW). 표 모양이 바뀌면 오류."""
+    h, s, n = None, 0.0, 0
+    for r in rows:
+        r = [str(c or '').strip() for c in r]
+        if h is None:
+            if 'INR' in r and 'Fuel' in r:
+                h = [r.index(c) for c in ('INR', 'Fuel', 'Capacity (MW)', 'IA Signed')]
+            continue
+        inr, fuel, mw, ia = (r[i] if i < len(r) else '' for i in h)
+        if 'INR' in inr and fuel == 'GAS':
+            n += 1
+            s += float(mw) if ia else 0.0
+    if n < 10:
+        raise RuntimeError(f'ERCOT GIS 표에서 가스발전 {n}건뿐')
+    return round(s)
+
+
+def _large_gen(blob):
+    import zipfile
+    z = zipfile.ZipFile(io.BytesIO(blob))
+    names = re.findall(r'<sheet [^>]*?name="([^"]+)"', z.read('xl/workbook.xml').decode('utf-8'))
+    return sf.xlsx_rows(blob, names.index('Project Details - Large Gen'))
+
+
+def fetch_ergis():
+    have = {r['date'][:7] for r in sf.rows(ERGIS)}
+    row = lambda k, pub, v: {'date': k + '-01', 'value': v, 'known_at': f'{pub}T23:59:00+09:00'}  # noqa: E731
+    n = 0
+    if not have:
+        with open(ERGIS_SEED, encoding='utf-8') as f:
+            seed = json.load(f)['rows']
+        n += ledger.put_series(ERGIS, [row(k, v['pub'], v['ia']) for k, v in sorted(seed.items())])
+        have = set(seed)
+    ledger.register(ERGIS, src='ercot', unit='MW(연결계약 체결 가스발전)', freq='월', axis=['ai'], stage='관찰',
+                    history='2023-06~(ERCOT GIS Report 월별 첫 판)', note='ERCOT 가스 연결계약 — 빠른 편입 2026-12-25 그림자 ai.ergis (' + TEST7 + ')')
+    for k, (pub, i) in sorted(ergis_docs(_get(ERCOT_LIST)).items()):
+        if k > max(have):
+            n += ledger.put_series(ERGIS, [row(k, pub, ergis_sum(_large_gen(_get(ERCOT_DOC + i))))])
+    return n
+
+
 # ── 지표 계산 ──
 def _monthly(a, upto=None):
     return {r['date'][:7]: r['value'] for r in a if upto is None or sf._d(r['date']) <= upto}
@@ -362,6 +426,7 @@ SPEC = {   # which: (풀 id, 계산, 끊김 한도(일), 부호 키, 축, 실, �
     'chpt': (TWREV['chpt'][1], yoy3_metrics, 75, 'chg3_raw', 'semi', 'foundry-packaging', 'CHPT(6510) 테스트 인터페이스 월매출', ['SMH', 'TSM'], '-'),
     'vix1d': (VIX1D, None, 11, 'ratio5_raw', 'ai', 'rates-liquidity', 'VIX1D ÷ VIX', ['SPY', 'QQQ', 'SMH'], '+'),
     'hoodm': (HOODM, hood_metrics, 80, 'chg3_raw', 'ai', 'rates-liquidity', 'Robinhood 개인 신용잔액', ['ARKK', 'SMH', 'QQQ'], '-'),
+    'ergis': (ERGIS, hood_metrics, 75, 'chg3_raw', 'ai', 'ai-power', 'ERCOT 가스발전 연결계약 체결 용량', ['PWR', 'GEV', 'ETN'], '+'),
 }
 
 
@@ -392,6 +457,13 @@ def indicator(which):
                     dir=None if v is None else ('늘어남' if v > 0 else '줄어듦'),
                     **{'break': f'(그림자 — 깨짐 판정에 넣지 않음) 볼 것: 신용잔액이 빨리 늘수록 1~3개월 뒤 {tgs} 약세 경향(개인 레버리지 과열 — 후보 가설과 반대)',
                        'status': st, 'note': f'빠른 트랙 편입 2026-12-18(2년·월 15~16점 시험 — {TEST6}). 표본이 작고 분기말 달은 다음 달 보도에서 앎 — 3개월 실시간 그림자로 다시 봄'})
+    if which == 'ergis':
+        v = m.get('chg3')
+        st = '자료 없음(그림자)' if v is None else ('자료 끊김(그림자)' if sf._stale(m['asof'], lim) else '그림자')
+        return dict(base, name='텍사스 가스발전 연결계약 용량 3개월 변화 — 그림자', value=v, unit='%', level=m.get('level'), chg1=m.get('chg1'),
+                    dir=None if v is None else ('늘어남' if v > 0 else '줄어듦' if v < 0 else '그대로'),
+                    **{'break': f'(그림자 — 깨짐 판정에 넣지 않음) 볼 것: 계약 용량이 빨리 늘수록 2~3개월 뒤 {tgs} 강세 경향(후보 가설과 같음)',
+                       'status': st, 'note': f'빠른 트랙 편입 2026-12-25(2년·월 22~24점 시험 — {TEST7}). 2026년 1월 급증 한 번의 몫이 크고 문턱을 겨우 넘음 — 3개월 실시간 그림자로 다시 봄'})
     v = m.get('yoy') if which in ('seaj', 'csun') else m.get('chg3')
     st = '자료 없음(그림자)' if m.get('yoy') is None else ('자료 끊김(그림자)' if sf._stale(m['asof'], lim) else '그림자')
     what = {'twoeo': ('3개월 합 전년비 3개월 변화', '%p'), 'seaj': ('전년비', '%'), 'csun': ('3개월 합 전년비', '%'), 'chpt': ('3개월 합 전년비 3개월 변화', '%p')}[which]
@@ -420,6 +492,9 @@ def triggers(which, prev, cur):
     elif which == 'hoodm':
         line = (f'3개월 새 다시 늘기 시작했다 — 2년 시험에서 빨리 늘수록 1~3개월 뒤 {tg} 약세 쪽' if up
                 else f'3개월 새 줄기 시작했다 — 2년 시험에서 줄수록 1~3개월 뒤 {tg} 상대 강세 쪽')
+    elif which == 'ergis':
+        line = (f'3개월 새 다시 늘기 시작했다 — 2년 시험에서 빨리 늘수록 2~3개월 뒤 {tg} 강세 쪽' if up
+                else f'3개월 새 줄기 시작했다 — 2년 시험에서 줄수록 2~3개월 뒤 {tg} 상대 약세 쪽')
     else:
         side = '강세' if d == '+' else '약세'
         line = (f'전년비가 3개월 새 다시 빨라지기 시작했다 — 2년 시험에서 빨라질수록 1~3개월 뒤 {tg} {side} 쪽' if up
@@ -435,6 +510,9 @@ def make_card(which, day, kind, d, line, cur):
                 {'what': 'VIX1D', 'v': cur.get('vix1d'), 'u': '', 'date': cur.get('asof')}]
     elif which == 'hoodm':
         nums = [{'what': '신용잔액', 'v': cur.get('level'), 'u': '십억 달러', 'date': cur.get('asof')},
+                {'what': '3개월 변화', 'v': cur.get('chg3'), 'u': '%', 'date': cur.get('asof')}]
+    elif which == 'ergis':
+        nums = [{'what': '연결계약 체결 용량', 'v': cur.get('level'), 'u': 'MW', 'date': cur.get('asof')},
                 {'what': '3개월 변화', 'v': cur.get('chg3'), 'u': '%', 'date': cur.get('asof')}]
     else:
         nums = [{'what': '전년비', 'v': cur.get('yoy'), 'u': '%', 'date': cur.get('asof')},
@@ -491,7 +569,7 @@ def run():
     """feed-industry가 scout_fast.run() 다음에 부름. 실패해도 feed를 멈추지 않는다 — 오류 문장 목록만(키·주소 값은 안 남김)."""
     errs = []
     for nm, fn in (('twoeo', fetch_eo), ('seaj', fetch_seaj), ('vix1d', fetch_vix1d),
-                   ('csun', lambda: fetch_twrev('csun')), ('chpt', lambda: fetch_twrev('chpt')), ('hoodm', fetch_hoodm)):
+                   ('csun', lambda: fetch_twrev('csun')), ('chpt', lambda: fetch_twrev('chpt')), ('hoodm', fetch_hoodm), ('ergis', fetch_ergis)):
         try:
             fn()
         except Exception as e:  # noqa: BLE001
@@ -521,6 +599,11 @@ def selftest():
     assert t and t[0][1] == '-', t
     t = triggers('twoeo', {'sign': -1}, c)
     assert t and t[0][1] == '+', t
+    g = [['INR', 'Fuel', 'Capacity (MW)', 'IA Signed']] + [['25INR%04d' % i, 'GAS', '100', '45000' if i < 4 else None] for i in range(12)] + [['25INR0099', 'SOL', '500', '45000']]
+    assert ergis_sum(g) == 400
+    doc = lambda n, p, i: {'Document': {'FriendlyName': n, 'PublishDate': p, 'DocID': i}}  # noqa: E731
+    d = ergis_docs(json.dumps({'ListDocsByRptTypeRes': {'DocumentList': [doc('GIS_Report_June_2023_Corrected', '2023-07-07', '2'), doc('GIS_Report_June_2023', '2023-07-03', '1'), doc('GIS_Report_Jun2026', '2026-07-01', '3'), doc('Co-located_Battery_Identification_Report_June_2026', '2026-07-07', '4')]}}))
+    assert d == {'2023-06': ('2023-07-03', '1'), '2026-06': ('2026-07-01', '3')}, d
     print('selftest ok')
 
 

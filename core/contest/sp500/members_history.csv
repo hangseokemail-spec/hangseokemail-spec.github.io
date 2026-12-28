@@ -1,0 +1,1069 @@
+cik,ticker,name,start,end,how
+1090872.0,A,Agilent Technologies,2000-06-05,,지금
+4281.0,AA,Alcoa Inc.,1996-01-02,2016-11-01,이어짐
+6201.0,AAL,American Airlines Group,2015-03-23,2024-09-23,상장 이름
+1158449.0,AAP,Advance Auto Parts,2015-07-09,2023-08-25,상장 이름
+320193.0,AAPL,Apple Inc.,1996-01-02,,지금
+1551152.0,ABBV,AbbVie,2013-01-02,,지금
+1140859.0,ABC,AmerisourceBergen,2001-08-30,2023-08-30,이어짐
+77551.0,ABI,Applied Biosystems Group (Applera),2000-11-30,2008-11-24,사라진 이름
+,ABK,Ambac Financial Group,2000-12-11,2008-06-11,없음
+815094.0,ABMD,Abiomed,2018-05-31,2022-12-22,사라진 이름
+1559720.0,ABNB,Airbnb,2023-09-18,,지금
+,ABS,Albertsons,1996-01-02,2006-06-02,다른 회사
+1800.0,ABT,Abbott Laboratories,1996-01-02,,지금
+,ACAS,American Capital,2007-07-09,2009-03-04,없음
+1141391.0,ACE,ACE Limited,2002-01-30,2008-07-18,이어짐
+,ACE,ACE Limited,2010-07-15,2016-01-15,없음
+947484.0,ACGL,Arch Capital Group,2022-11-01,,지금
+1467373.0,ACN,Accenture,2011-07-06,,지금
+2135.0,ACS,Affiliated Computer Services,2004-04-02,2010-02-08,사라진 이름
+1578845.0,ACT,Actavis,2013-01-24,2015-06-15,이어짐
+3327.0,ACV,Alberto-Culver,1996-01-02,2006-11-17,사라진 이름
+796343.0,ADBE,Adobe Systems,1997-05-06,,지금
+,ADCT,ADC Telecommunications,1999-08-02,2007-07-02,다른 회사
+6281.0,ADI,Analog Devices,1999-10-12,,지금
+7084.0,ADM,Archer Daniels Midland,1996-01-02,,지금
+8670.0,ADP,Automatic Data Processing,1996-01-02,,지금
+1101215.0,ADS,Alliance Data Systems,2013-12-23,2020-06-22,손으로
+769397.0,ADSK,Autodesk,1996-01-02,,지금
+1546640.0,ADT,The ADT Corporation,2012-10-01,2016-05-03,사라진 이름
+1002910.0,AEE,Ameren,1998-01-02,,지금
+4904.0,AEP,American Electric Power,1996-01-02,,지금
+874761.0,AES,AES Corporation,1998-10-02,2026-12-02,사라진 이름
+1122304.0,AET,Aetna,1996-01-02,2018-12-03,사라진 이름
+4977.0,AFL,AFLAC,1999-05-28,,지금
+1004155.0,AGL,AGL Resources,2011-12-13,2011-12-16,손으로
+850693.0,AGN,Allergan Inc.,1996-01-02,2015-03-23,사라진 이름
+1578845.0,AGN,Allergan plc,2015-06-15,2020-05-12,사라진 이름
+4447.0,AHC,Amerada Hess,1996-01-02,2006-05-09,이어짐
+5272.0,AIG,American International Group,1996-01-02,,지금
+922864.0,AIV,Apartment Investment and Management,2003-03-14,2020-12-21,상장 이름
+1267238.0,AIZ,Assurant,2007-04-10,,지금
+354190.0,AJG,Arthur J. Gallagher & Co.,2016-05-31,,지금
+1086222.0,AKAM,Akamai Technologies,2007-07-12,,지금
+918160.0,AKS,AK Steel,2008-07-01,2011-12-19,"사라진 이름, 날짜 다름"
+915913.0,ALB,Albemarle,2016-07-01,,지금
+1097149.0,ALGN,Align Technology,2017-06-19,,지금
+766421.0,ALK,Alaska Air Group,2016-05-13,2023-12-18,상장 이름
+899051.0,ALL,Allstate,1996-01-02,,지금
+1579241.0,ALLE,Allegion,2013-12-02,,지금
+768251.0,ALTR,Altera,2000-04-18,2015-12-29,사라진 이름
+899866.0,ALXN,Alexion Pharmaceuticals,2012-05-25,2021-07-21,사라진 이름
+6951.0,AMAT,Applied Materials,1996-01-02,,지금
+711065.0,AMCC,Applied Micro Circuits,2001-01-02,2006-05-18,"사라진 이름, 날짜 다름"
+1748790.0,AMCR,Amcor,2019-06-11,,지금
+2488.0,AMD,Advanced Micro Devices,1996-01-02,2013-09-23,상장 이름
+2488.0,AMD,Advanced Micro Devices,2017-03-20,,지금
+1037868.0,AME,Ametek,2013-09-23,,지금
+1004434.0,AMG,Affiliated Managers Group,2014-07-01,2019-12-23,상장 이름
+318154.0,AMGN,Amgen,1996-01-02,,지금
+820027.0,AMP,Ameriprise Financial,2005-10-03,,지금
+1053507.0,AMT,American Tower,2007-11-19,,지금
+2011286.0,AMTM,Amentum,2024-09-30,2024-12-23,상장 이름
+1018724.0,AMZN,Amazon.com,2005-11-21,,지금
+350698.0,AN,AutoNation,2003-02-24,2017-08-08,상장 이름
+50104.0,ANDV,Andeavor,2017-08-01,2018-10-01,사라진 이름
+317093.0,ANDW,Andrew Corporation,1996-01-02,2006-10-02,"사라진 이름, 날짜 다름"
+1596532.0,ANET,Arista Networks,2018-08-28,,지금
+1018840.0,ANF,Abercrombie & Fitch,2007-03-29,2013-12-23,상장 이름
+1301063.0,ANR,Alpha Natural Resources,2011-06-02,2012-10-02,손으로
+1013462.0,ANSS,ANSYS,2017-06-19,2025-07-18,사라진 이름
+1156039.0,ANTM,Anthem,2014-12-03,2022-06-28,이어짐
+315293.0,AOC,Aon Corporation,1996-04-23,2009-12-01,이어짐
+315293.0,AON,Aon Corporation,2009-12-01,,지금
+91142.0,AOS,A. O. Smith,2017-07-26,,지금
+1841666.0,APA,Apache,1997-07-28,,지금
+773910.0,APC,Anadarko Petroleum,1997-07-28,2019-08-09,사라진 이름
+835910.0,APCC,American Power Conversion,2000-06-01,2007-02-15,사라진 이름
+2969.0,APD,Air Products,1996-01-02,,지금
+820313.0,APH,Amphenol,2008-09-30,,지금
+1858681.0,APO,Apollo Global Management,2024-12-23,,지금
+929887.0,APOL,Apollo Group,2002-05-15,2013-07-01,손으로
+1751008.0,APP,AppLovin,2025-09-22,,지금
+1521332.0,APTV,Aptiv,2017-12-05,,지금
+1035443.0,ARE,Alexandria Real Estate Equities,2017-03-20,2026-12-21,지금
+1176948.0,ARES,Ares Management,2025-12-11,,지금
+804212.0,ARG,Airgas,2009-09-09,2016-05-23,사라진 이름
+4281.0,ARNC,Arconic,2016-11-01,2020-04-01,이어짐
+836102.0,ASD,American Standard Companies,2002-05-13,2007-11-28,이어짐
+1674862.0,ASH,Ashland,1996-01-02,2008-11-14,상장 이름
+1156826.0,ASN,Archstone-Smith Trust,2004-12-20,2007-10-08,사라진 이름
+3133.0,ASO,AmSouth Bancorporation,1999-03-10,2006-11-06,사라진 이름
+65873.0,AT,Alltel,1996-01-02,2007-11-19,사라진 이름
+1018963.0,ATI,Allegheny Technologies,1999-11-29,2015-07-02,손으로
+731802.0,ATO,Atmos Energy,2019-02-15,,지금
+718877.0,ATVI,Activision Blizzard,2015-08-31,2023-10-18,사라진 이름
+1116521.0,AV,Avaya,2000-10-02,2007-10-26,손으로
+915912.0,AVB,AvalonBay Communities,2007-01-10,2026-08-18,사라진 이름
+1730168.0,AVGO,Avago Technologies,2014-05-08,,지금
+8868.0,AVP,Avon Products,1996-01-02,2015-03-23,"사라진 이름, 날짜 다름"
+8818.0,AVY,Avery Dennison,1996-01-02,,지금
+848865.0,AW,Allied Waste Industries,1999-08-02,2008-12-05,사라진 이름
+1410636.0,AWK,American Water Works,2016-03-04,,지금
+1069183.0,AXON,Axon Enterprise,2023-05-04,,지금
+4962.0,AXP,American Express,1996-01-02,,지금
+3673.0,AYE,Allegheny Energy,2000-12-11,2011-02-28,사라진 이름
+1144215.0,AYI,Acuity Brands,2016-05-03,2018-06-18,티커와 첫 낱말
+866787.0,AZO,AutoZone,1997-01-02,,지금
+12927.0,BA,Boeing,1996-01-02,,지금
+70858.0,BAC,Bank of America,1996-01-02,,지금
+9389.0,BALL,Ball Corporation,2022-05-10,,지금
+10456.0,BAX,Baxter International,1996-01-02,,지금
+886158.0,BBBY,Bed Bath & Beyond,1999-10-01,2017-07-26,"사라진 이름, 날짜 다름"
+92230.0,BBT,BB&T Corporation,1999-01-13,2019-12-09,이어짐
+701985.0,BBWI,Bath & Body Works,2021-08-03,2024-10-01,상장 이름
+764478.0,BBY,Best Buy,1999-06-30,,지금
+14930.0,BC,Brunswick Corporation,1996-01-02,2008-06-23,손으로
+9892.0,BCR,CR Bard,1996-01-02,2018-01-03,손으로
+12355.0,BDK,The Black & Decker Corporation,1996-01-02,2010-03-15,사라진 이름
+10795.0,BDX,Becton Dickinson,1996-01-02,,지금
+1664703.0,BE,Bloom Energy,2026-09-21,,지금
+789073.0,BEAM,Beam Inc.,2011-10-04,2014-05-01,사라진 이름
+38777.0,BEN,Franklin Resources,1998-04-29,,지금
+14693.0,BF.B,Brown–Forman,1996-01-02,,지금
+1996862.0,BG,Bunge Global,2023-03-15,,지금
+1685040.0,BHF,Brighthouse Financial,2017-08-07,2019-04-02,상장 이름
+1701605.0,BHGE,Baker Hughes a GE Company,2017-07-05,2019-10-18,이어짐
+1701605.0,BHI,Baker Hughes,1996-01-02,2017-07-05,이어짐
+768835.0,BIG,Big Lots,2006-08-18,2013-02-14,"사라진 이름, 날짜 다름"
+875045.0,BIIB,Biogen Idec,2003-11-13,,지금
+12208.0,BIO,Bio-Rad Laboratories,2020-06-22,2024-09-23,상장 이름
+864328.0,BJS,BJ Services,2002-05-15,2010-04-29,사라진 이름
+1390777.0,BK,BNY,1996-01-02,2026-05-21,이어짐
+1075531.0,BKNG,Booking Holdings,2018-02-27,,지금
+1701605.0,BKR,Baker Hughes,2019-10-18,,지금
+1316835.0,BLDR,Builders FirstSource,2023-12-18,2026-09-21,상장 이름
+768835.0,BLI,Big Lots,2001-05-16,2006-08-18,이어짐
+2012383.0,BLK,BlackRock,2011-04-04,,지금
+9389.0,BLL,Ball Corporation,1996-01-02,2022-05-10,이어짐
+732713.0,BLS,BellSouth,1996-01-02,2007-01-04,사라진 이름
+835729.0,BMC,BMC Software,2001-03-13,2013-09-11,사라진 이름
+351346.0,BMET,Biomet,1996-01-02,2007-07-12,"사라진 이름, 날짜 다름"
+11199.0,BMS,Bemis Company,1996-01-02,2014-12-05,"사라진 이름, 날짜 다름"
+1748790.0,BMS,Bemis,2019-06-07,2019-06-11,이어짐
+14272.0,BMY,Bristol Myers Squibb,1996-01-02,,지금
+934612.0,BNI,Burlington Northern Santa Fe,1996-01-02,2010-02-16,"사라진 이름, 날짜 다름"
+1390777.0,BNY,BNY,2026-05-21,,지금
+10427.0,BOL,Bausch & Lomb,1996-01-02,2007-10-29,사라진 이름
+833320.0,BR,Burlington Resources,1996-01-02,2006-04-03,사라진 이름
+1383312.0,BR,Broadridge Financial Solutions,2018-06-18,,지금
+1054374.0,BRCM,Broadcom,2000-07-03,2016-02-01,사라진 이름
+1067983.0,BRK.B,Berkshire Hathaway,2010-02-16,,지금
+10081.0,BRL,Barr Pharmaceuticals,2006-02-27,2008-12-23,사라진 이름
+79282.0,BRO,Brown & Brown,2021-09-20,,지금
+777001.0,BSC,Bear Stearns,1998-07-01,2008-06-02,"사라진 이름, 날짜 다름"
+885725.0,BSX,Boston Scientific,1996-01-02,,지금
+1064728.0,BTU,Peabody Energy,2006-11-20,2014-09-22,상장 이름
+,BUD,Anheuser-Busch,1996-01-02,2008-11-19,다른 회사
+908255.0,BWA,BorgWarner,2011-12-19,2025-03-24,상장 이름
+1393818.0,BX,Blackstone,2023-09-18,,지금
+1620546.0,BXLT,Baxalta,2015-07-01,2016-06-03,사라진 이름
+1037540.0,BXP,Boston Properties,2006-04-03,,지금
+831001.0,C,Citigroup,1998-12-04,,지금
+356028.0,CA,CA Technologies,1996-01-02,2018-11-06,손으로
+23217.0,CAG,Conagra Brands,1996-01-02,2026-06-30,상장 이름
+721371.0,CAH,Cardinal Health,1997-05-27,,지금
+941548.0,CAM,Cameron International,2008-01-29,2016-04-04,사라진 이름
+1783180.0,CARR,Carrier,2020-04-03,,지금
+726958.0,CASY,Casey's,2026-04-09,,지금
+18230.0,CAT,Caterpillar Inc.,1996-01-02,,지금
+896159.0,CB,Chubb Limited,1996-01-02,,지금
+804212.0,CBE,Cooper Industries,1996-01-02,2009-09-09,이어짐
+1141982.0,CBE,Cooper Industries,2011-11-23,2012-12-03,사라진 이름
+1138118.0,CBG,CB Richard Ellis Group,2006-11-10,2018-03-19,이어짐
+715096.0,CBH,Commerce Bancorp,2006-06-06,2008-03-31,사라진 이름
+1374310.0,CBOE,CBOE Holdings,2017-03-01,,지금
+1138118.0,CBRE,CBRE Group,2018-03-19,,지금
+2041610.0,CBS,CBS Corporation,2006-01-03,2019-12-05,이어짐
+18568.0,CBSS,Compass Bancshares,2004-12-20,2007-09-07,사라진 이름
+104599.0,CC,Circuit City,1996-01-02,2008-03-31,사라진 이름
+,CCE,Coca-Cola Enterprises,1998-10-08,2016-05-31,없음
+1051470.0,CCI,Crown Castle International,2012-03-14,,지금
+815097.0,CCL,Carnival,1998-12-22,,지금
+739708.0,CCU,Clear Channel Communications,1997-09-02,2008-07-31,손으로
+723612.0,CD,Cendant,1997-12-18,2006-08-01,손으로
+1725057.0,CDAY,Ceridian,2021-09-20,2024-02-01,이어짐
+813672.0,CDNS,Cadence Design Systems,2017-09-18,,지금
+1402057.0,CDW,CDW,2019-09-23,,지금
+1306830.0,CE,Celanese,2018-12-24,2025-03-24,상장 이름
+,CEG,Constellation Energy Group,1999-04-30,2012-03-14,다른 회사
+1868275.0,CEG,Constellation Energy,2022-02-02,,지금
+816284.0,CELG,Celgene,2006-11-06,2019-11-21,사라진 이름
+873364.0,CEPH,Cephalon,2008-11-17,2011-10-14,사라진 이름
+804753.0,CERN,Cerner,2010-04-30,2022-06-08,사라진 이름
+1324404.0,CF,CF Industries,2008-08-27,,지금
+25191.0,CFC,Countrywide Financial,2002-11-13,2008-07-01,사라진 이름
+759944.0,CFG,Citizens Financial Group,2016-02-01,,지금
+1457543.0,CFN,CareFusion,2009-09-01,2015-03-18,사라진 이름
+313927.0,CHD,Church & Dwight,2015-12-29,,지금
+,CHIR,Chiron,2000-11-24,2006-04-20,없음
+895126.0,CHK,Chesapeake Energy,2006-03-03,2018-03-19,손으로
+1043277.0,CHRW,C.H. Robinson Worldwide,2007-03-02,,지금
+1091667.0,CHTR,Charter Communications,2016-09-08,,지금
+1739940.0,CI,Cigna,1996-01-02,,지금
+936395.0,CIEN,Ciena,2001-08-30,2009-12-21,상장 이름
+936395.0,CIEN,Ciena,2026-02-09,,지금
+899652.0,CIN,Cinergy,1996-01-02,2006-04-03,사라진 이름
+20286.0,CINF,Cincinnati Financial,1997-12-18,,지금
+1171825.0,CIT,CIT Group,2004-10-27,2009-07-27,"사라진 이름, 날짜 다름"
+21665.0,CL,Colgate-Palmolive,1996-01-02,,지금
+764065.0,CLF,Cliffs Natural Resources,2009-12-21,2014-04-02,손으로
+21076.0,CLX,Clorox,1996-01-02,,지금
+28412.0,CMA,Comerica,1996-01-02,2024-06-24,"사라진 이름, 날짜 다름"
+1166691.0,CMCSA,Comcast,2002-11-19,,지금
+1166691.0,CMCSK,Comcast (Class A Special),2015-09-21,2015-12-14,상장 이름
+1156375.0,CME,Chicago Mercantile Exchange Holdings,2006-08-11,,지금
+1058090.0,CMG,Chipotle Mexican Grill,2011-04-28,,지금
+26172.0,CMI,Cummins,2003-12-11,,지금
+811156.0,CMS,CMS Energy,1999-05-03,,지금
+803014.0,CMVT,Comverse Technology,1999-10-27,2007-02-01,"사라진 이름, 날짜 다름"
+1000736.0,CMX,Caremark Rx,2004-03-25,2007-03-23,사라진 이름
+1071739.0,CNC,Centene,2016-03-30,,지금
+1130310.0,CNP,CenterPoint Energy,2002-10-01,,지금
+1070412.0,CNX,CONSOL Energy,2006-06-28,2016-03-04,손으로
+927628.0,COF,Capital One Financial,1998-07-01,,지금
+858470.0,COG,Cabot Oil & Gas,2008-06-23,2021-10-04,이어짐
+1116132.0,COH,Coach,2004-09-01,2017-10-31,이어짐
+820318.0,COHR,Coherent Corp.,2026-03-23,,지금
+1679788.0,COIN,Coinbase,2025-05-19,,지금
+1137411.0,COL,Rockwell Collins,2001-07-02,2018-12-03,사라진 이름
+711404.0,COO,The Cooper Companies,2016-09-23,,지금
+1163165.0,COP,ConocoPhillips,2002-09-03,,지금
+1140859.0,COR,Cencora,2023-08-30,,지금
+909832.0,COST,Costco Companies,1997-01-29,,지금
+1024305.0,COTY,Coty,2016-10-03,2020-09-21,상장 이름
+1135152.0,COV,Covidien,2007-07-02,2009-06-05,이어짐
+1385187.0,COV,Covidien,2011-03-01,2015-01-27,사라진 이름
+1175454.0,CPAY,Corpay,2024-03-25,,지금
+16732.0,CPB,Campbell's,1996-01-02,2026-06-22,상장 이름
+,CPGX,Columbia Pipeline Group,2015-07-02,2016-07-06,다른 회사
+916457.0,CPN,Calpine,2000-12-01,2005-12-02,"사라진 이름, 날짜 다름"
+1530721.0,CPRI,Capri Holdings,2019-01-02,2020-05-12,상장 이름
+900075.0,CPRT,Copart,2018-07-02,,지금
+906345.0,CPT,Camden Property Trust,2022-04-04,,지금
+859014.0,CPWR,Compuware,1999-01-04,2012-01-03,"사라진 이름, 날짜 다름"
+849395.0,CRH,CRH,2025-12-22,,지금
+1100682.0,CRL,Charles River Laboratories,2021-05-14,,지금
+1108524.0,CRM,Salesforce,2008-09-15,,지금
+1535527.0,CRWD,CrowdStrike,2024-06-24,,지금
+23082.0,CSC,Computer Sciences,1996-01-02,2015-12-01,"사라진 이름, 날짜 다름"
+858877.0,CSCO,Cisco,1996-01-02,,지금
+1057352.0,CSGP,CoStar Group,2022-09-19,,지금
+1646383.0,CSRA,CSRA,2015-11-30,2018-04-04,사라진 이름
+277948.0,CSX,CSX Corporation,1996-01-02,,지금
+723254.0,CTAS,Cintas,2001-03-01,,지금
+24491.0,CTB,Cooper Tire & Rubber,1996-01-02,2006-07-18,"사라진 이름, 날짜 다름"
+18926.0,CTL,CenturyTel,1999-03-25,2020-09-18,이어짐
+1596783.0,CTLT,Catalent,2020-09-21,2024-12-23,사라진 이름
+858470.0,CTRA,Coterra Energy,2021-10-04,2026-05-07,사라진 이름
+1058290.0,CTSH,Cognizant Technology Solutions,2006-11-17,,지금
+1755672.0,CTVA,Corteva,2019-06-03,2026-10-06,상장 이름
+18532.0,CTX,Centex,1996-01-02,2009-08-19,사라진 이름
+877890.0,CTXS,Citrix Systems,1999-12-01,2022-10-03,사라진 이름
+1053112.0,CVC,Cablevision Systems,2010-12-20,2016-06-24,사라진 이름
+1062047.0,CVG,Convergys,2000-06-13,2009-12-21,"사라진 이름, 날짜 다름"
+1054833.0,CVH,Coventry Health Care,2005-08-30,2013-05-09,사라진 이름
+1690820.0,CVNA,Carvana,2025-12-22,,지금
+64803.0,CVS,CVS Corporation,1996-10-16,,지금
+93410.0,CVX,ChevronTexaco,2001-10-10,,지금
+1358071.0,CXO,Concho Resources,2016-02-22,2021-01-21,사라진 이름
+20520.0,CZN,Citizens Communications,2001-02-27,2008-07-31,손으로
+1590895.0,CZR,Caesars Entertainment,2021-03-22,2025-09-22,상장 이름
+715957.0,D,Dominion Energy,1996-01-02,,지금
+27904.0,DAL,Delta Air Lines,2013-09-11,,지금
+1792789.0,DASH,DoorDash,2025-03-24,,지금
+1725057.0,DAY,Dayforce,2024-02-01,2026-02-09,사라진 이름
+26780.0,DCN,Dana Corporation,1996-01-02,2006-03-03,상장 이름
+1407739.0,DD,DuPont,1996-01-02,2017-09-01,사라진 이름
+1666700.0,DD,DuPont,2019-06-03,,지금
+1561550.0,DDOG,Datadog,2025-07-09,,지금
+894315.0,DDR,Developers Diversified Realty,2007-03-23,2009-03-30,손으로
+28917.0,DDS,Dillard's,1996-01-02,2008-10-22,상장 이름
+315189.0,DE,Deere & Company,1996-01-02,,지금
+910521.0,DECK,Deckers Brands,2024-03-18,,지금
+826083.0,DELL,Dell Computer,1996-09-06,2013-10-29,사라진 이름
+1571996.0,DELL,Dell Technologies,2024-09-23,,지금
+931336.0,DF,Dean Foods,2006-04-03,2013-05-24,"사라진 이름, 날짜 다름"
+1393612.0,DFS,Discover Financial Services,2007-07-02,2025-05-19,사라진 이름
+29534.0,DG,Dollar General,1998-07-16,2007-07-09,상장 이름
+29534.0,DG,Dollar General,2012-12-03,,지금
+1022079.0,DGX,Quest Diagnostics,2002-12-12,,지금
+882184.0,DHI,D.R. Horton,2005-07-05,,지금
+313616.0,DHR,Danaher,1998-11-18,,지금
+1744489.0,DIS,Walt Disney Company (The),1996-01-02,,지금
+1437107.0,DISCA,Discovery Communications,2010-03-01,2022-04-11,손으로
+1437107.0,DISCK,Discovery Communications (Class C),2014-08-07,2022-04-11,손으로
+1001082.0,DISH,DISH Network,2017-03-13,2023-06-20,"사라진 이름, 날짜 다름"
+29924.0,DJ,Dow Jones & Company,1996-01-02,2007-12-14,사라진 이름
+1521332.0,DLPH,Delphi Automotive,2012-12-24,2017-12-05,이어짐
+1297996.0,DLR,Digital Realty Trust,2016-05-18,,지금
+935703.0,DLTR,Dollar Tree,2011-12-19,,지금
+1115222.0,DNB,Dun & Bradstreet,2008-12-02,2017-04-05,손으로
+945764.0,DNR,Denbury Resources,2009-04-02,2015-03-23,손으로
+949039.0,DO,Diamond Offshore Drilling,2009-02-26,2016-10-03,"사라진 이름, 날짜 다름"
+765880.0,DOC,Healthpeak Properties,2024-03-04,,지금
+29905.0,DOV,Dover Corporation,1996-01-02,,지금
+1666700.0,DOW,The Dow Chemical Company,1996-01-02,2017-09-01,이어짐
+1751788.0,DOW,Dow,2019-04-02,,지금
+1418135.0,DPS,Dr Pepper Snapple Group,2008-10-07,2018-07-02,손으로
+1286681.0,DPZ,Domino's Pizza,2020-05-12,,지금
+783280.0,DRE,Duke Realty,2017-07-26,2022-10-03,사라진 이름
+940944.0,DRI,Darden Restaurants,1996-01-02,,지금
+936340.0,DTE,DTE Energy,1996-01-02,,지금
+1465112.0,DTV,The DIRECTV Group,2006-12-04,2015-07-29,손으로
+1326160.0,DUK,Duke Energy,1996-01-02,,지금
+730464.0,DV,DeVry,2009-06-09,2012-10-01,손으로
+927066.0,DVA,DaVita,2008-07-31,,지금
+1090012.0,DVN,Devon Energy,2000-08-30,,지금
+1666700.0,DWDP,DowDuPont,2017-09-01,2019-06-03,이어짐
+1688568.0,DXC,DXC Technology,2017-04-04,2023-10-03,상장 이름
+1093557.0,DXCM,Dexcom,2020-05-12,,지금
+1379895.0,DYN,Dynegy,2000-10-03,2009-12-21,"사라진 이름, 날짜 다름"
+712515.0,EA,Electronic Arts,2011-12-20,2026-08-05,사라진 이름
+1065088.0,EBAY,eBay,2002-07-22,,지금
+352947.0,EC,Engelhard,1996-01-02,2006-06-06,사라진 이름
+1415404.0,ECHO,EchoStar,2026-06-24,,지금
+31462.0,ECL,Ecolab,1996-01-02,,지금
+1047862.0,ED,Consolidated Edison,1996-01-02,,지금
+1007456.0,EDS,Electronic Data Systems,1998-08-11,2008-08-27,사라진 이름
+33185.0,EFX,Equifax,1997-06-19,,지금
+1095073.0,EG,Everest Group,2023-07-10,,지금
+827052.0,EIX,Edison International,1996-02-05,,지금
+31235.0,EK,Eastman Kodak,1996-01-02,2010-12-20,상장 이름
+1001250.0,EL,The Estee Lauder Companies,2006-01-05,,지금
+1156039.0,ELV,Elevance Health,2022-06-28,,지금
+790070.0,EMC,EMC Corporation,1996-03-28,2016-09-08,사라진 이름
+105634.0,EME,Emcor,2025-09-22,,지금
+915389.0,EMN,Eastman Chemical Co.,1996-01-02,2025-11-04,상장 이름
+32604.0,EMR,Emerson Electric,1996-01-02,,지금
+1593034.0,ENDP,Endo International,2015-01-27,2017-03-02,"사라진 이름, 날짜 다름"
+1463101.0,ENPH,Enphase Energy,2021-01-07,2025-09-22,상장 이름
+821189.0,EOG,EOG Resources,2000-11-02,,지금
+1038339.0,EOP,Equity Office Properties,2001-10-10,2007-02-12,사라진 이름
+1066107.0,EP,El Paso Corporation,2001-12-31,2012-05-25,사라진 이름
+1352010.0,EPAM,EPAM Systems,2021-12-14,2026-06-02,상장 이름
+1350031.0,EQ,Embarq,2006-05-18,2009-07-01,사라진 이름
+1101239.0,EQIX,Equinix,2015-03-23,,지금
+906107.0,EQR,Equity Residential,2001-12-03,2026-08-18,이어짐
+33213.0,EQT,EQT Corporation,2008-12-19,2018-11-13,상장 이름
+33213.0,EQT,EQT Corporation,2022-10-03,,지금
+922621.0,ERIE,Erie Indemnity,2024-09-23,,지금
+712515.0,ERTS,Electronic Arts,2002-07-22,2011-12-20,이어짐
+72741.0,ES,Eversource Energy,2015-02-19,,지금
+1532063.0,ESRX,Express Scripts,2003-09-26,2018-12-24,사라진 이름
+920522.0,ESS,Essex Property Trust,2014-04-02,,지금
+882835.0,ESV,ENSCO International,2007-01-04,2009-12-23,이어짐
+314808.0,ESV,Ensco,2012-07-31,2016-03-30,손으로
+1015780.0,ET,E*TRADE Financial,2004-04-01,2006-12-27,이어짐
+1015780.0,ETFC,E*TRADE Financial,2006-12-27,2020-10-07,사라진 이름
+1551182.0,ETN,Eaton Corporation,1996-01-02,,지금
+65984.0,ETR,Entergy,1996-01-02,,지금
+1370637.0,ETSY,Etsy,2020-09-21,2024-09-23,상장 이름
+1578318.0,EVHC,Envision Healthcare,2016-12-02,2018-10-11,사라진 이름
+1711269.0,EVRG,Evergy,2018-06-05,,지금
+1099800.0,EW,Edwards Lifesciences,2011-04-01,,지금
+1109357.0,EXC,Exelon,2000-10-23,,지금
+895126.0,EXE,Expand Energy,2025-03-24,,지금
+746515.0,EXPD,Expeditors International,2007-10-10,,지금
+1324424.0,EXPE,Expedia,2007-10-02,,지금
+1289490.0,EXR,Extra Space Storage,2016-01-19,,지금
+37996.0,F,Ford Motor Company,1996-01-02,,지금
+1539838.0,FANG,Diamondback Energy,2018-12-03,,지금
+815556.0,FAST,Fastenal,2008-09-15,,지금
+1326801.0,FB,Facebook,2013-12-23,2022-06-09,이어짐
+1519751.0,FBHS,Fortune Brands Home & Security,2016-06-24,2022-12-15,이어짐
+1519751.0,FBIN,Fortune Brands Innovations,2022-12-15,2022-12-19,상장 이름
+1650132.0,FCPT,Four Corners Property Trust,2015-11-10,2015-11-11,상장 이름
+831259.0,FCX,Freeport-McMoRan,1996-01-02,,지금
+794367.0,FD,Federated Department Stores,1996-01-02,2007-06-01,이어짐
+883980.0,FDC,First Data,1996-01-02,2007-09-25,"사라진 이름, 날짜 다름"
+34408.0,FDO,Family Dollar Stores,2001-08-06,2015-07-09,사라진 이름
+1013237.0,FDS,FactSet,2021-12-20,,지금
+1048911.0,FDX,FedEx,1996-01-02,,지금
+2082247.0,FDXF,FedEx Freight,2026-06-01,,지금
+1031296.0,FE,FirstEnergy,1997-11-10,,지금
+2011641.0,FERG,Ferguson Enterprises,2026-08-05,,지금
+1048695.0,FFIV,F5 Networks,2010-12-20,,지금
+36966.0,FHN,First Horizon National,2004-04-21,2013-06-24,티커와 첫 낱말
+798354.0,FI,Fiserv,2023-06-07,2025-11-11,이어짐
+814547.0,FICO,Fair Isaac,2023-03-20,,지금
+1056288.0,FII,Federated Investors,2003-04-16,2013-01-02,손으로
+1136893.0,FIS,Fidelity National Information Services,2006-11-10,,지금
+798354.0,FISV,Fiserv,2001-04-02,2023-06-07,이어짐
+798354.0,FISV,Fiserv,2025-11-11,,지금
+35527.0,FITB,Fifth Third Bancorp,1996-03-08,,지금
+1035983.0,FIX,Comfort Systems USA,2025-12-22,,지금
+850209.0,FL,Foot Locker,2016-04-04,2019-08-09,"사라진 이름, 날짜 다름"
+866374.0,FLEX,Flex Ltd.,2026-06-22,,지금
+354908.0,FLIR,FLIR Systems,2009-01-02,2021-05-14,손으로
+1124198.0,FLR,Fluor,2000-12-22,2019-06-03,상장 이름
+30625.0,FLS,Flowserve,2008-10-02,2021-03-22,상장 이름
+1175454.0,FLT,FleetCor Technologies,2018-06-20,2024-03-25,이어짐
+37785.0,FMC,FMC Corporation,2009-08-19,2025-03-24,상장 이름
+310522.0,FNM,Fannie Mae,1996-01-02,2008-09-11,손으로
+789073.0,FO,Fortune Brands,1997-06-02,2011-10-04,이어짐
+883569.0,FOSL,Fossil,2012-04-04,2016-01-05,상장 이름
+1754301.0,FOX,Twenty-First Century Fox (Class B),2015-09-21,,지금
+1754301.0,FOXA,Twenty-First Century Fox,2013-07-01,,지금
+753308.0,FPL,FPL Group,1996-01-02,2010-06-23,이어짐
+,FRC,First Republic Bank,2019-01-02,2023-05-04,없음
+,FRE,Freddie Mac,1996-01-02,2008-09-11,없음
+34903.0,FRT,Federal Realty Investment Trust,2016-02-01,,지금
+38074.0,FRX,Forest Laboratories,2000-11-22,2014-07-01,사라진 이름
+880430.0,FSH,Fisher Scientific International,2004-08-03,2006-11-10,사라진 이름
+1272547.0,FSL,Freescale Semiconductor,2004-12-03,2006-12-04,손으로
+1274494.0,FSLR,First Solar,2009-10-16,2017-03-20,상장 이름
+1274494.0,FSLR,First Solar,2022-12-19,,지금
+1681459.0,FTI,FMC Technologies,2009-06-05,2021-02-12,"사라진 이름, 날짜 다름"
+1262039.0,FTNT,Fortinet,2018-10-11,,지금
+20520.0,FTR,Frontier Communications,2008-07-31,2017-03-20,손으로
+1659166.0,FTV,Fortive,2016-07-05,,지금
+72020.0,GAS,Nicor,1996-01-02,2011-12-13,사라진 이름
+1004155.0,GAS,AGL Resources,2011-12-16,2016-07-01,손으로
+39899.0,GCI,Gannett,1996-01-02,2015-06-29,이어짐
+40533.0,GD,General Dynamics,1996-01-02,,지금
+1609711.0,GDDY,GoDaddy,2024-06-24,,지금
+929987.0,GDT,Guidant,1996-12-19,2006-04-24,사라진 이름
+42293.0,GDW,Golden West Financial,1996-01-02,2006-10-02,사라진 이름
+40545.0,GE,GE Aerospace,1996-01-02,,지금
+1932393.0,GEHC,GE HealthCare,2023-01-04,,지금
+849399.0,GEN,Gen Digital,2022-11-08,,지금
+732485.0,GENZ,Genzyme,2001-12-14,2011-04-04,사라진 이름
+1996810.0,GEV,GE Vernova,2024-04-02,,지금
+,GGP,General Growth Properties,2007-07-02,2008-11-13,없음
+1496048.0,GGP,General Growth Properties,2013-12-10,2018-08-28,손으로
+104889.0,GHC,Graham Holdings,2013-11-29,2014-09-22,티커와 첫 낱말
+882095.0,GILD,Gilead Sciences,2004-07-01,,지금
+40704.0,GIS,General Mills,1996-01-02,,지금
+320335.0,GL,Globe Life,2019-08-08,,지금
+24741.0,GLW,Corning Inc.,1996-01-02,,지금
+,GM,General Motors,1996-01-02,2009-06-03,다른 회사
+1467858.0,GM,General Motors,2013-06-07,,지금
+909954.0,GMCR,Keurig Green Mountain,2014-03-24,2016-03-07,사라진 이름
+1326380.0,GME,GameStop,2007-12-14,2016-04-25,상장 이름
+1474735.0,GNRC,Generac Holdings,2021-03-22,,지금
+1276520.0,GNW,Genworth Financial,2005-12-02,2015-11-18,상장 이름
+1652044.0,GOOG,Google,2006-04-03,,지금
+1652044.0,GOOGL,Google (Class A),2014-04-03,,지금
+41077.0,GP,Georgia-Pacific,1996-01-02,2005-12-20,사라진 이름
+40987.0,GPC,Genuine Parts Company,1996-01-02,,지금
+1123360.0,GPN,Global Payments,2016-04-25,,지금
+39911.0,GPS,Gap,1996-01-02,2022-02-03,상장 이름
+42542.0,GR,Goodrich,1996-01-02,2012-07-31,사라진 이름
+1121788.0,GRMN,Garmin,2012-12-12,,지금
+886982.0,GS,Goldman Sachs Group,2002-07-22,,지금
+42582.0,GT,The Goodyear Tire & Rubber Company,1996-01-02,2019-02-27,상장 이름
+895812.0,GTW,Gateway 2000,1998-04-27,2006-08-01,손으로
+277135.0,GWW,W. W. Grainger,1996-01-02,,지금
+1398987.0,H,Realogy,2006-08-01,2007-04-10,손으로
+45012.0,HAL,Halliburton,1996-01-02,,지금
+800459.0,HAR,Harman International Industries,2006-02-01,2017-03-16,사라진 이름
+46080.0,HAS,Hasbro,1996-01-02,,지금
+49196.0,HBAN,Huntington Bancshares,1997-08-06,,지금
+1359841.0,HBI,Hanesbrands,2015-03-23,2021-12-20,"사라진 이름, 날짜 다름"
+860730.0,HCA,HCA - The Healthcare Company,2000-05-30,2006-11-20,상장 이름
+860730.0,HCA,HCA Holdings,2015-01-27,,지금
+921847.0,HCBK,Hudson City Bancorp,2007-02-15,2015-11-03,사라진 이름
+766704.0,HCN,Health Care REIT,2009-01-30,2018-02-28,이어짐
+765880.0,HCP,HCP Inc.,2008-03-31,2019-11-05,이어짐
+878736.0,HCR,HCR Manor Care,1998-09-28,2007-11-09,손으로
+354950.0,HD,Home Depot (The),1996-01-02,,지금
+793952.0,HDI,Harley-Davidson,2000-01-31,2006-08-15,이어짐
+4447.0,HES,Hess Corporation,2006-05-09,2025-07-23,사라진 이름
+,HET,Harrah's Entertainment,1996-01-02,2008-01-29,없음
+48039.0,HFC,HollyFrontier,2018-06-18,2021-06-04,사라진 이름
+874766.0,HIG,Hartford (The),1996-01-02,,지금
+1501585.0,HII,Huntington Ingalls Industries,2018-01-03,,지금
+47580.0,HLT,Hilton Hotels,1996-01-02,2007-10-25,사라진 이름
+1585689.0,HLT,Hilton Worldwide Holdings,2017-06-19,,지금
+792985.0,HMA,Health Management Associates,2001-11-07,2007-03-02,"사라진 이름, 날짜 다름"
+46640.0,HNZ,H. J. Heinz,1996-01-02,2013-06-07,손으로
+793952.0,HOG,Harley-Davidson,2006-08-15,2020-06-22,상장 이름
+859737.0,HOLX,Hologic,2016-03-30,2026-04-09,사라진 이름
+773840.0,HON,Honeywell Technologies,1996-01-02,,지금
+2089271.0,HONA,Honeywell Aerospace,2026-06-29,,지금
+1783879.0,HOOD,Robinhood Markets,2025-09-22,,지금
+316206.0,HOT,Starwood Hotels & Resorts,2000-11-17,2016-09-23,사라진 이름
+46765.0,HP,Helmerich & Payne,2010-03-01,2020-05-22,상장 이름
+46989.0,HPC,Hercules,1996-01-02,2008-11-14,사라진 이름
+1645590.0,HPE,Hewlett Packard Enterprise,2015-11-02,,지금
+47217.0,HPQ,Hewlett-Packard,2002-05-06,,지금
+12659.0,HRB,H&R Block,1996-01-02,2020-09-21,상장 이름
+48465.0,HRL,Hormel Foods,2009-03-04,,지금
+202058.0,HRS,Harris Corporation,2008-09-22,2019-07-01,이어짐
+1000228.0,HSIC,Henry Schein,2015-03-18,,지금
+1274057.0,HSP,Hospira,2004-05-03,2015-09-03,사라진 이름
+1070750.0,HST,Host Hotels & Resorts,2007-03-20,,지금
+47111.0,HSY,Hershey Company (The),1996-01-02,,지금
+48898.0,HUBB,Hubbell,2023-10-18,,지금
+49071.0,HUM,Humana,1996-01-02,,지금
+4281.0,HWM,Howmet Aerospace,2020-04-01,,지금
+,IACI,IAC/InterActiveCorp,2006-12-01,2008-08-21,없음
+1381197.0,IBKR,Interactive Brokers,2025-08-28,,지금
+51143.0,IBM,IBM,1996-01-02,,지금
+1571949.0,ICE,IntercontinentalExchange,2007-09-26,,지금
+874716.0,IDXX,IDEXX Laboratories,2017-01-05,,지금
+832101.0,IEX,IDEX Corporation,2019-08-09,,지금
+51253.0,IFF,International Flavors & Fragrances,1996-01-02,,지금
+353944.0,IGT,International Game Technology,2001-09-04,2014-06-23,사라진 이름
+1110803.0,ILMN,Illumina,2015-11-19,2024-06-24,상장 이름
+1110803.0,ILMN,"Illumina, Inc.",2026-09-21,,지금
+879169.0,INCY,Incyte,2017-02-28,,지금
+1598014.0,INFO,IHS Markit,2017-06-02,2022-03-02,사라진 이름
+50863.0,INTC,Intel,1996-01-02,,지금
+896878.0,INTU,Intuit,2000-12-11,,지금
+1687229.0,INVH,Invitation Homes,2022-09-19,,지금
+51434.0,IP,International Paper,1996-01-02,,지금
+51644.0,IPG,Interpublic Group,1996-01-02,2025-11-28,사라진 이름
+1111928.0,IPGP,IPG Photonics,2018-03-07,2022-06-21,상장 이름
+1478242.0,IQV,IQVIA Holdings,2017-11-15,,지금
+1050915.0,IR,Ingersoll-Rand,1996-01-02,2009-07-01,이어짐
+1699150.0,IR,Ingersoll-Rand,2010-11-17,,지금
+1020569.0,IRM,Iron Mountain,2009-01-06,,지금
+1035267.0,ISRG,Intuitive Surgical,2008-06-02,,지금
+749251.0,IT,Gartner,2017-04-05,,지금
+216228.0,ITT,ITT Industries,2000-09-05,2011-11-01,티커와 첫 낱말
+49826.0,ITW,Illinois Tool Works,1996-01-02,,지금
+914208.0,IVZ,Invesco,2008-08-21,,지금
+52988.0,J,Jacobs Engineering Group,2019-12-10,,지금
+709519.0,JAVA,Sun Microsystems,2007-08-27,2010-01-29,사라진 이름
+728535.0,JBHT,J.B. Hunt Transport Services,2015-07-01,,지금
+898293.0,JBL,Jabil Circuit,2001-01-30,2014-11-05,티커와 첫 낱말
+898293.0,JBL,Jabil,2023-12-18,,지금
+833444.0,JCI,Johnson Controls,1996-01-02,,지금
+,JCP,J. C. Penney,1996-01-02,2013-12-02,없음
+912093.0,JDSU,JDS Uniphase,2000-07-27,2013-12-23,손으로
+52988.0,JEC,Jacobs Engineering Group,2007-10-26,2019-12-10,이어짐
+96223.0,JEF,Jefferies Financial Group,2018-05-24,2019-09-26,상장 이름
+779152.0,JKHY,Jack Henry & Associates,2018-11-13,,지금
+200406.0,JNJ,Johnson & Johnson,1996-01-02,,지금
+1043604.0,JNPR,Juniper Networks,2006-06-02,2025-07-09,사라진 이름
+1065865.0,JNS,Janus Capital Group,2003-01-02,2011-11-23,"사라진 이름, 날짜 다름"
+874016.0,JNY,Jones Apparel Group,2001-12-17,2009-03-04,손으로
+801898.0,JOY,Joy Global,2011-12-06,2015-10-08,"사라진 이름, 날짜 다름"
+801898.0,JOYG,Joy Global,2011-02-28,2011-12-06,이어짐
+53347.0,JP,Jefferson-Pilot,1996-01-02,2006-04-03,사라진 이름
+19617.0,JPM,JPMorgan Chase,1996-01-02,,지금
+72333.0,JWN,Nordstrom,1999-06-10,2020-06-22,"사라진 이름, 날짜 다름"
+55067.0,K,Kellanova,1996-01-02,2025-12-11,사라진 이름
+795266.0,KBH,KB Home,1996-01-02,2009-12-21,상장 이름
+1418135.0,KDP,Keurig Dr Pepper,2022-06-21,,지금
+91576.0,KEY,KeyCorp,1996-01-02,,지금
+1601046.0,KEYS,Keysight,2018-11-06,,지금
+1103982.0,KFT,Kraft Foods,2007-04-02,2012-10-02,이어짐
+1047699.0,KG,King Pharmaceuticals,2000-10-03,2010-12-20,사라진 이름
+1637459.0,KHC,Kraft Heinz,2015-07-06,,지금
+879101.0,KIM,Kimco Realty,2006-04-03,,지금
+1404912.0,KKR,KKR,2024-06-24,,지금
+319201.0,KLAC,KLA-Tencor,1997-09-15,,지금
+55785.0,KMB,Kimberly-Clark,1996-01-02,,지금
+1141185.0,KMG,Kerr-McGee,1996-01-02,2006-08-11,사라진 이름
+,KMI,Kinder Morgan,2000-12-12,2007-05-31,다른 회사
+1506307.0,KMI,Kinder Morgan,2012-05-25,,지금
+1170010.0,KMX,CarMax,2010-06-28,2025-10-31,상장 이름
+21344.0,KO,Coca-Cola Company (The),1996-01-02,,지금
+1530721.0,KORS,Michael Kors,2013-11-13,2019-01-02,이어짐
+56873.0,KR,Kroger,1996-01-02,,지금
+870517.0,KRB,MBNA,1996-01-02,2006-01-03,"사라진 이름, 날짜 다름"
+1545158.0,KRFT,Kraft Foods Group,2012-10-02,2015-07-06,사라진 이름
+205520.0,KRI,Knight Ridder,1996-01-02,2006-06-28,사라진 이름
+1062379.0,KSE,KeySpan,2000-08-21,2007-08-27,사라진 이름
+885639.0,KSS,Kohl's,1998-08-14,2020-09-21,상장 이름
+54480.0,KSU,Kansas City Southern,2013-05-24,2021-12-14,"사라진 이름, 날짜 다름"
+1944048.0,KVUE,Kenvue,2023-08-25,2026-11-04,사라진 이름
+60086.0,L,Loews Corporation,2008-06-23,,지금
+701985.0,LB,L Brands,2013-12-02,2021-08-03,이어짐
+1336920.0,LDOS,Leidos,2019-08-09,,지금
+58492.0,LEG,Leggett & Platt,1999-10-18,2021-12-20,"사라진 이름, 날짜 다름"
+806085.0,LEH,Lehman Brothers,1998-01-12,2008-09-17,사라진 이름
+920760.0,LEN,Lennar,2005-10-04,,지금
+920148.0,LH,Laboratory Corp. of America,2004-11-01,,지금
+202058.0,LHX,L3Harris Technologies,2019-07-01,,지금
+1073431.0,LIFE,Life Technologies,2008-11-24,2014-01-24,사라진 이름
+1069202.0,LII,Lennox International,2024-12-23,,지금
+1707925.0,LIN,Linde plc,2018-11-06,,지금
+1633978.0,LITE,Lumentum,2026-03-23,,지금
+352363.0,LIZ,Liz Claiborne,1996-01-02,2008-12-02,손으로
+1065696.0,LKQ,LKQ Corporation,2016-05-23,2025-12-22,상장 이름
+1056239.0,LLL,L-3 Communications,2004-12-01,2019-07-01,사라진 이름
+791907.0,LLTC,Linear Technology,2000-04-03,2017-03-13,사라진 이름
+59478.0,LLY,Lilly (Eli),1996-01-02,,지금
+704051.0,LM,Legg Mason,2006-04-24,2016-12-02,"사라진 이름, 날짜 다름"
+936468.0,LMT,Lockheed Martin,1996-01-02,,지금
+59558.0,LNC,Lincoln National Corporation,1996-01-02,2023-09-18,상장 이름
+352541.0,LNT,Alliant Energy,2016-07-01,,지금
+1424847.0,LO,Lorillard,2008-06-11,2015-06-12,사라진 이름
+60667.0,LOW,Lowe's,1996-01-02,,지금
+60519.0,LPX,Louisiana-Pacific,1996-01-02,2006-11-10,상장 이름
+707549.0,LRCX,Lam Research,2012-06-05,,지금
+703360.0,LSI,LSI Corporation,1996-01-02,2014-05-08,사라진 이름
+701985.0,LTD,L Brands,1996-01-02,2013-12-02,이어짐
+60086.0,LTR,Loews Corporation,1996-01-02,2008-06-23,이어짐
+1006240.0,LU,Lucent Technologies,1996-10-01,2006-12-01,사라진 이름
+96223.0,LUK,Leucadia National,2007-08-27,2018-05-24,이어짐
+1397187.0,LULU,Lululemon Athletica,2023-10-18,,지금
+18926.0,LUMN,Lumen Technologies,2020-09-18,2023-03-20,상장 이름
+92380.0,LUV,Southwest Airlines,1996-01-02,,지금
+794323.0,LVLT,Level 3 Communications,2014-11-05,2017-10-13,손으로
+1300514.0,LVS,Las Vegas Sands,2019-10-03,,지금
+1679273.0,LW,Lamb Weston,2018-12-03,2026-03-23,상장 이름
+1001288.0,LXK,Lexmark International,1999-08-13,2012-10-01,"사라진 이름, 날짜 다름"
+1489393.0,LYB,LyondellBasell Industries,2012-09-05,,지금
+1335258.0,LYV,Live Nation Entertainment,2019-12-23,,지금
+794367.0,M,Macy's,2007-06-01,2020-04-06,상장 이름
+1141391.0,MA,Mastercard,2008-07-18,,지금
+912595.0,MAA,Mid-America Apartment Communities,2016-12-02,,지금
+912242.0,MAC,Macerich,2013-05-09,2019-12-23,상장 이름
+1048286.0,MAR,Marriott International,1996-01-02,,지금
+62996.0,MAS,Masco,1996-01-02,,지금
+63276.0,MAT,Mattel,1996-01-02,2019-06-07,상장 이름
+1941365.0,MBC,MasterBrand,2022-12-15,2022-12-19,상장 이름
+814585.0,MBI,MBIA,1996-12-03,2009-12-21,상장 이름
+63908.0,MCD,McDonald's,1996-01-02,,지금
+827054.0,MCHP,Microchip Technology,2007-09-07,,지금
+927653.0,MCK,McKesson HBOC,1999-01-13,,지금
+1059556.0,MCO,Moody's,2000-10-03,,지금
+1103982.0,MDLZ,Mondelez International,2012-10-02,,지금
+65011.0,MDP,Meredith Corporation,1996-01-02,2011-01-04,"사라진 이름, 날짜 다름"
+1613103.0,MDT,Medtronic,1996-01-02,,지금
+873591.0,MEDI,MedImmune,2000-06-16,2007-06-01,사라진 이름
+37748.0,MEE,Massey Energy,2008-06-23,2011-06-02,사라진 이름
+64782.0,MEL,Mellon Financial,1996-01-02,2007-07-02,사라진 이름
+65100.0,MER,Merrill Lynch,1996-01-02,2009-01-02,"사라진 이름, 날짜 다름"
+,MERQ,Mercury Interactive,2000-06-29,2006-01-04,없음
+1099219.0,MET,MetLife,2000-12-11,,지금
+1326801.0,META,Meta Platforms,2022-06-09,,지금
+890801.0,MFE,McAfee,2008-12-23,2011-03-01,사라진 이름
+789570.0,MGM,MGM Resorts International,2017-07-26,,지금
+64040.0,MHFI,McGraw Hill Financial,2013-05-14,2016-04-28,이어짐
+851968.0,MHK,Mohawk Industries,2013-12-23,2025-12-22,상장 이름
+64040.0,MHP,McGraw-Hill,1996-01-02,2013-05-14,이어짐
+1170650.0,MHS,Medco Health Solutions,2003-08-20,2012-04-02,사라진 이름
+1399315.0,MI,Marshall & Ilsley,2002-02-11,2011-07-06,사라진 이름
+66479.0,MIL,Millipore,1996-01-02,2010-07-15,사라진 이름
+1452575.0,MJN,Mead Johnson Nutrition,2009-12-21,2017-06-19,사라진 이름
+63754.0,MKC,McCormick & Company,2003-03-21,,지금
+1278021.0,MKTX,MarketAxess,2019-07-01,2025-09-22,상장 이름
+916076.0,MLM,Martin Marietta Materials,2014-07-02,,지금
+62709.0,MMC,Marsh McLennan,1996-01-02,2026-01-14,이어짐
+1495569.0,MMI,Motorola Mobility,2011-01-04,2012-05-25,사라진 이름
+66740.0,MMM,3M,1996-01-02,,지금
+1567892.0,MNK,Mallinckrodt,2014-08-19,2017-07-26,손으로
+1020416.0,MNST,Monster Worldwide,2003-05-01,2008-11-10,이어짐
+865752.0,MNST,Monster Beverage,2012-06-29,,지금
+764180.0,MO,Altria,1996-01-02,,지금
+1179929.0,MOH,Molina Healthcare,2022-03-02,2026-03-23,상장 이름
+67472.0,MOLX,Molex,1999-12-01,2013-12-10,사라진 이름
+1110783.0,MON,Monsanto,2002-08-14,2018-06-07,사라진 이름
+1285785.0,MOS,The Mosaic Company,2011-09-26,2026-12-21,지금
+68505.0,MOT,Motorola,1996-01-02,2011-01-04,이어짐
+1510295.0,MPC,Marathon Petroleum,2011-07-01,,지금
+1280452.0,MPWR,Monolithic Power Systems,2021-02-12,,지금
+310158.0,MRK,Merck & Co.,1996-01-02,,지금
+1682852.0,MRNA,Moderna,2021-07-21,,지금
+101778.0,MRO,Marathon Oil,1996-01-02,2024-11-26,사라진 이름
+62709.0,MRSH,Marsh McLennan,2026-01-14,,지금
+1835632.0,MRVL,Marvell Technology,2026-06-22,,지금
+895421.0,MS,Morgan Stanley,2006-01-17,,지금
+1408198.0,MSCI,MSCI,2018-04-04,,지금
+789019.0,MSFT,Microsoft,1996-01-02,,지금
+68505.0,MSI,Motorola Solutions,2011-01-04,,지금
+36270.0,MTB,M&T Bank,2004-02-27,,지금
+891103.0,MTCH,Match Group,2021-09-20,2026-03-23,상장 이름
+1037646.0,MTD,Mettler-Toledo International,2016-09-06,,지금
+876437.0,MTG,MGIC Investment,1996-07-19,2008-10-31,상장 이름
+61986.0,MTW,The Manitowoc Company,2007-11-16,2009-09-01,상장 이름
+723125.0,MU,Micron Technology,1996-01-02,,지금
+717423.0,MUR,Murphy Oil,2005-08-15,2017-07-26,상장 이름
+895421.0,MWD,"Morgan Stanley, Dean Witter, Discover & Co.",1997-06-02,2006-01-17,이어짐
+2005951.0,MWV,MeadWestvaco,2002-01-30,2015-07-02,이어짐
+1020416.0,MWW,Monster Worldwide,2008-11-10,2011-12-19,"사라진 이름, 날짜 다름"
+743316.0,MXIM,Maxim Integrated Products,2000-05-10,2007-09-27,"사라진 이름, 날짜 다름"
+743316.0,MXIM,Maxim Integrated,2018-12-03,2021-08-30,사라진 이름
+63541.0,MYG,Maytag,1996-01-02,2006-04-03,사라진 이름
+1792044.0,MYL,Mylan Laboratories,2004-04-23,2020-11-17,이어짐
+808450.0,NAV,Navistar International,1996-01-02,2006-12-20,"사라진 이름, 날짜 다름"
+2152623.0,NAVI,Navient,2014-05-01,2018-06-05,상장 이름
+72207.0,NBL,Noble Energy,2007-10-08,2020-10-12,사라진 이름
+1163739.0,NBR,Nabors Industries,2000-10-18,2015-03-23,상장 이름
+69970.0,NCC,National City Corporation,1996-01-02,2009-01-02,"사라진 이름, 날짜 다름"
+1513761.0,NCLH,Norwegian Cruise Line Holdings,2017-10-13,,지금
+70866.0,NCR,NCR,2000-01-04,2007-10-01,손으로
+1120193.0,NDAQ,Nasdaq OMX Group,2008-10-22,,지금
+72331.0,NDSN,Nordson Corporation,2022-02-15,,지금
+898173.0,NE,Noble Drilling,2001-01-16,2009-03-27,이어짐
+1895262.0,NE,Noble Corporation,2011-01-18,2015-07-20,상장 이름
+753308.0,NEE,NextEra Energy,2010-06-23,,지금
+1164727.0,NEM,Newmont,1996-01-02,,지금
+352510.0,NFB,North Fork Bancorporation,2002-07-17,2006-12-01,사라진 이름
+1065280.0,NFLX,Netflix,2010-12-20,,지금
+912750.0,NFX,Newfield Exploration,2010-12-20,2019-02-15,사라진 이름
+1111711.0,NI,NiSource,2000-11-02,,지금
+320187.0,NKE,"Nike, Inc.",1996-01-02,,지금
+906709.0,NKTR,Nektar Therapeutics,2018-03-19,2019-10-03,상장 이름
+849399.0,NLOK,NortonLifeLock,2019-11-05,2022-11-08,이어짐
+1492633.0,NLSN,Nielsen Holdings,2013-07-09,2022-10-12,사라진 이름
+1133421.0,NOC,Northrop Grumman,1996-01-02,,지금
+1021860.0,NOV,National Oilwell Varco,2005-03-14,2021-09-20,손으로
+758004.0,NOVL,Novell,1996-01-02,2011-04-28,사라진 이름
+1373715.0,NOW,ServiceNow,2019-11-21,,지금
+1013871.0,NRG,NRG Energy,2010-01-29,,지금
+702165.0,NSC,Norfolk Southern,1996-01-02,,지금
+70530.0,NSM,National Semiconductor,1996-01-02,2011-09-26,사라진 이름
+1002047.0,NTAP,Network Appliance,1999-06-25,,지금
+73124.0,NTRS,Northern Trust,1998-01-30,,지금
+72741.0,NU,Northeast Utilities,2009-03-17,2015-02-19,이어짐
+73309.0,NUE,Nucor,1996-01-02,,지금
+1045810.0,NVDA,Nvidia,2001-11-30,,지금
+836106.0,NVLS,Novellus Systems,2000-06-19,2012-06-05,사라진 이름
+906163.0,NVR,NVR,2019-09-26,,지금
+814453.0,NWL,Newell Brands,1996-01-02,2023-09-18,상장 이름
+1564708.0,NWS,News Corp (Class B),2015-09-21,,지금
+1564708.0,NWS.A,News Corporation,2004-12-20,2008-12-29,이어짐
+1564708.0,NWSA,News Corporation,2008-12-29,,지금
+1413447.0,NXPI,NXP,2021-03-22,,지금
+71691.0,NYT,The New York Times Company,1996-01-02,2010-12-20,상장 이름
+1368007.0,NYX,NYSE Euronext,2007-10-25,2013-11-13,사라진 이름
+726728.0,O,Realty Income,2015-04-07,,지금
+878927.0,ODFL,Old Dominion Freight Line,2019-12-09,,지금
+800240.0,ODP,Office Depot,1999-06-24,2010-12-20,손으로
+1821825.0,OGN,Organon & Co.,2021-06-03,2023-10-18,상장 이름
+812074.0,OI,Owens-Illinois,2009-01-02,2016-12-02,손으로
+1039684.0,OKE,ONEOK,2010-03-15,,지금
+1660134.0,OKTA,"Okta, Inc.",2026-11-04,,지금
+29989.0,OMC,Omnicom Group,1997-12-24,,지금
+12978.0,OMX,OfficeMax,2004-11-01,2008-06-23,"사라진 이름, 날짜 다름"
+1097864.0,ON,ON Semiconductor,2022-06-21,,지금
+1341439.0,ORCL,Oracle Corporation,1996-01-02,,지금
+898173.0,ORLY,O'Reilly Automotive,2009-03-27,,지금
+1781335.0,OTIS,Otis Worldwide,2020-04-03,,지금
+797468.0,OXY,Occidental Petroleum,1996-01-02,,지금
+1474432.0,P,Everpure,2026-09-21,,지금
+1327567.0,PANW,Palo Alto Networks,2023-06-20,,지금
+2041610.0,PARA,Paramount Global,2022-02-17,2025-08-08,이어짐
+1590955.0,PAYC,Paycom,2020-01-28,2026-03-23,티커와 첫 낱말
+723531.0,PAYX,Paychex,1998-10-01,,지금
+1378946.0,PBCT,People's United Financial,2008-11-13,2022-04-04,사라진 이름
+1076405.0,PBG,Pepsi Bottling Group,2001-05-14,2010-03-01,사라진 이름
+78814.0,PBI,Pitney Bowes,1996-01-02,2017-03-01,상장 이름
+75362.0,PCAR,Paccar,1996-01-02,,지금
+75488.0,PCG,Pacific Gas & Electric Company,1996-01-02,2019-01-18,상장 이름
+1004980.0,PCG,PG&E,2022-10-03,,지금
+849213.0,PCL,Plum Creek Timber,2002-01-17,2016-02-22,사라진 이름
+1075531.0,PCLN,Priceline.com,2009-11-06,2018-02-27,이어짐
+79958.0,PCP,Precision Castparts,2007-06-01,2016-02-01,사라진 이름
+1283699.0,PCS,MetroPCS Communications,2009-06-30,2013-05-01,손으로
+78066.0,PD,Phelps Dodge,1996-01-02,2007-03-20,사라진 이름
+891024.0,PDCO,Patterson Companies,2005-10-11,2018-03-19,"사라진 이름, 날짜 다름"
+765880.0,PEAK,Healthpeak Properties,2019-11-05,2024-03-04,이어짐
+788784.0,PEG,Public Service Enterprise Group,1996-01-02,,지금
+921738.0,PENN,Penn National Gaming,2021-03-22,2022-09-19,티커와 첫 낱말
+77476.0,PEP,PepsiCo,1996-01-02,,지금
+863157.0,PETM,PetSmart,2012-10-05,2015-03-12,사라진 이름
+78003.0,PFE,Pfizer,1996-01-02,,지금
+1126328.0,PFG,Principal Financial Group,2002-07-22,,지금
+80424.0,PG,Procter & Gamble,1996-01-02,,지금
+77385.0,PGL,Peoples Energy,1996-01-02,2007-02-22,사라진 이름
+1094093.0,PGN,Progress Energy,2000-12-11,2012-07-02,"사라진 이름, 날짜 다름"
+80661.0,PGR,Progressive Corporation,1997-08-04,,지금
+76334.0,PH,Parker Hannifin,1996-01-02,,지금
+822416.0,PHM,PulteGroup,1996-01-02,,지금
+75677.0,PKG,Packaging Corporation of America,2017-07-26,,지금
+31791.0,PKI,PerkinElmer,1999-10-26,2023-05-16,이어짐
+1045609.0,PLD,ProLogis,2003-07-17,,지금
+75829.0,PLL,Pall Corporation,1996-01-02,2015-08-31,사라진 이름
+1321655.0,PLTR,Palantir Technologies,2024-09-23,,지금
+1413329.0,PM,Philip Morris International,2008-03-31,,지금
+767920.0,PMCS,PMC-Sierra,2001-08-03,2007-07-02,"사라진 이름, 날짜 다름"
+857005.0,PMTC,Parametric Technology,1997-04-03,2007-01-03,손으로
+713676.0,PNC,PNC Financial Services,1996-01-02,,지금
+77360.0,PNR,Pentair,2012-10-01,,지금
+764622.0,PNW,Pinnacle West Capital,1999-10-04,,지금
+1145197.0,PODD,Insulet,2023-03-15,,지금
+1135971.0,POM,Pepco Holdings,2007-11-09,2016-03-30,"사라진 이름, 날짜 다름"
+945841.0,POOL,Pool Corporation,2020-10-07,2026-06-22,상장 이름
+79879.0,PPG,PPG Industries,1996-01-02,,지금
+922224.0,PPL,PPL Corporation,1996-01-02,,지금
+1585364.0,PRGO,Perrigo,2011-12-19,2021-09-20,상장 이름
+1137774.0,PRU,Prudential Financial,2002-07-22,,지금
+1393311.0,PSA,Public Storage,2005-08-19,,지금
+2041610.0,PSKY,Paramount Skydance,2025-08-08,2026-10-06,이어짐
+1534701.0,PSX,Phillips 66,2012-05-01,,지금
+857005.0,PTC,PTC,2021-04-20,,지금
+1089976.0,PTV,Pactiv,1999-11-05,2010-11-17,사라진 이름
+78239.0,PVH,PVH,2013-02-14,2022-09-19,상장 이름
+1050915.0,PWR,Quanta Services,2009-07-01,,지금
+884905.0,PX,Praxair,1996-01-02,2018-10-31,사라진 이름
+1038357.0,PXD,Pioneer Natural Resources,2008-09-24,2024-05-08,사라진 이름
+1633917.0,PYPL,PayPal Holdings,2015-07-20,,지금
+1037949.0,Q,Qwest Communications,2000-07-06,2011-04-01,손으로
+1478242.0,Q,Quintiles IMS Holdings,2017-08-29,2017-11-15,이어짐
+2058873.0,Q,Qnity Electronics,2025-11-03,,지금
+804328.0,QCOM,Qualcomm,1999-07-22,,지금
+1108827.0,QEP,QEP Resources,2010-07-01,2015-07-01,"사라진 이름, 날짜 다름"
+918386.0,QLGC,QLogic,2000-12-12,2011-01-18,"사라진 이름, 날짜 다름"
+1604778.0,QRVO,Qorvo,2015-06-12,2024-12-23,"사라진 이름, 날짜 다름"
+85961.0,R,Ryder System,1996-01-02,2017-06-19,상장 이름
+1275283.0,RAI,Reynolds American,2004-08-02,2017-07-26,"사라진 이름, 날짜 다름"
+770949.0,RBK,Reebok International,1996-01-02,2006-02-01,사라진 이름
+884887.0,RCL,Royal Caribbean Cruises,2014-12-05,,지금
+85408.0,RDC,Rowan Companies,1996-01-02,2014-08-19,"사라진 이름, 날짜 다름"
+1713445.0,RDDT,Reddit,2026-08-18,,지금
+1095073.0,RE,Everest Re Group,2017-06-19,2023-07-10,이어짐
+910606.0,REG,Regency Centers,2017-03-02,,지금
+872589.0,REGN,Regeneron Pharmaceuticals,2013-05-01,,지금
+1281761.0,RF,Regions Financial,2002-05-03,,지금
+315213.0,RHI,Robert Half International,2000-12-05,2024-06-24,티커와 첫 낱말
+1087423.0,RHT,Red Hat,2009-07-27,2019-07-15,사라진 이름
+1451505.0,RIG,Transocean Sedco Forex,1999-12-31,2008-12-19,손으로
+1451505.0,RIG,Transocean,2013-10-29,2017-07-26,손으로
+720005.0,RJF,Raymond James Financial,2017-03-20,,지금
+1805284.0,RKT,Rocket Companies,2026-12-04,,지금
+1037038.0,RL,Polo Ralph Lauren,2007-02-02,,지금
+943819.0,RMD,ResMed,2017-07-26,,지금
+84792.0,ROH,Rohm and Haas,1996-01-02,2009-04-02,사라진 이름
+1024478.0,ROK,Rockwell Automation,1996-01-02,,지금
+84839.0,ROL,Rollins,2018-10-01,,지금
+882835.0,ROP,Roper Industries,2009-12-23,,지금
+745732.0,ROST,Ross Stores,2009-12-21,,지금
+315852.0,RRC,Range Resources,2007-12-21,2018-06-18,상장 이름
+29669.0,RRD,R. R. Donnelley,1996-01-02,2012-12-12,손으로
+1060391.0,RSG,Republic Services,2008-12-05,,지금
+,RSH,RadioShack,2000-05-31,2011-07-01,없음
+1047122.0,RTN,Raytheon Company,2001-05-15,2020-04-06,사라진 이름
+101829.0,RTX,Raytheon Technologies,2020-04-03,,지금
+31791.0,RVTY,Revvity,2023-05-16,,지금
+1058083.0,RX,IMS Health,1998-07-01,2010-03-01,사라진 이름
+101830.0,S,Sprint Nextel,2005-08-15,2013-07-09,손으로
+86104.0,SAF,Safeco,2006-11-30,2008-09-23,사라진 이름
+86104.0,SAFC,Safeco,1996-01-02,2006-11-30,이어짐
+1336920.0,SAI,SAIC,2009-12-21,2013-09-23,손으로
+897723.0,SANM,Sanmina,2000-06-21,2007-07-02,상장 이름
+1415404.0,SATS,EchoStar,2026-03-23,2026-06-24,이어짐
+1034054.0,SBAC,SBA Communications,2017-09-01,,지금
+278352.0,SBL,Symbol Technologies,2000-12-11,2007-01-10,사라진 이름
+,SBNY,Signature Bank,2021-12-20,2023-03-15,없음
+829224.0,SBUX,Starbucks,2000-06-08,,지금
+754737.0,SCG,SCANA,2009-01-02,2019-01-02,사라진 이름
+316709.0,SCH,Charles Schwab,1997-06-02,2005-12-20,이어짐
+316709.0,SCHW,The Charles Schwab Corporation,2005-12-20,,지금
+1373835.0,SE,Spectra Energy,2007-01-03,2017-02-28,사라진 이름
+,SEBL,Siebel Systems,2000-05-05,2006-02-01,없음
+1419612.0,SEDG,SolarEdge,2021-12-20,2023-12-18,티커와 첫 낱말
+1012100.0,SEE,Sealed Air,1998-04-01,2023-12-18,"사라진 이름, 날짜 다름"
+87777.0,SFA,Scientific-Atlanta,1996-01-02,2006-02-27,사라진 이름
+310158.0,SGP,Schering-Plough,1996-01-02,2009-11-04,손으로
+1310067.0,SHLD,Sears Holdings,2005-03-28,2012-09-05,"사라진 이름, 날짜 다름"
+89800.0,SHW,Sherwin-Williams,1996-01-02,,지금
+90185.0,SIAL,Sigma-Aldrich,1996-01-02,2015-11-19,사라진 이름
+832988.0,SIG,Signet Jewelers,2015-07-29,2018-03-19,상장 이름
+721083.0,SII,Smith International,2006-10-02,2010-08-27,사라진 이름
+719739.0,SIVB,SVB Financial Group,2018-03-19,2023-03-15,사라진 이름
+91419.0,SJM,The J.M. Smucker Company,2008-11-06,,지금
+2041610.0,SKYD,Skydance,2026-10-06,,지금
+87347.0,SLB,Schlumberger,1996-01-02,,지금
+23666.0,SLE,Sara Lee,1996-01-02,2012-06-29,손으로
+1040971.0,SLG,SL Green Realty,2015-03-23,2021-03-22,상장 이름
+1032033.0,SLM,SLM Holding,1998-07-01,2014-05-01,상장 이름
+835541.0,SLR,Solectron,1998-12-31,2007-10-02,사라진 이름
+1375365.0,SMCI,Supermicro,2024-03-18,,지금
+1957132.0,SN,SharkNinja,2026-12-02,,지금
+91440.0,SNA,Snap-on,1996-01-02,,지금
+1000180.0,SNDK,SanDisk,2006-04-20,2016-05-13,사라진 이름
+2023554.0,SNDK,Sandisk,2025-11-28,,지금
+1430602.0,SNI,Scripps Networks Interactive,2008-07-01,2018-03-07,"사라진 이름, 날짜 다름"
+883241.0,SNPS,Synopsys,2017-03-16,,지금
+18349.0,SNV,Synovus Financial,1997-12-01,2008-01-02,"사라진 이름, 날짜 다름"
+92122.0,SO,Southern Company,1996-01-02,,지금
+2064953.0,SOLS,Solstice Advanced Materials,2025-10-30,2025-12-22,상장 이름
+1964738.0,SOLV,Solventum,2024-04-01,,지금
+811830.0,SOV,Sovereign Bancorp,2004-07-01,2009-01-30,손으로
+1063761.0,SPG,Simon Property Group,2002-06-26,,지금
+64040.0,SPGI,S&P Global,2016-04-28,,지금
+791519.0,SPLS,Staples,1998-10-07,2017-09-18,사라진 이름
+861878.0,SRCL,Stericycle,2008-11-19,2018-12-03,"사라진 이름, 날짜 다름"
+1032208.0,SRE,Sempra Energy,1998-06-29,,지금
+832428.0,SSP,The E.W. Scripps Company,2005-12-20,2008-07-01,상장 이름
+86312.0,STA,The St. Paul Travelers Companies,2004-04-02,2007-02-27,이어짐
+1757898.0,STE,Steris,2019-12-23,,지금
+750556.0,STI,SunTrust Banks,1996-01-02,2019-12-09,사라진 이름
+203077.0,STJ,St. Jude Medical,1996-01-02,2017-01-05,사라진 이름
+1022671.0,STLD,Steel Dynamics,2022-12-22,,지금
+751652.0,STR,Questar,2006-12-01,2010-07-01,"사라진 이름, 날짜 다름"
+93751.0,STT,State Street,1997-08-18,,지금
+1137789.0,STX,Seagate Technology,2012-07-02,,지금
+16918.0,STZ,Constellation Brands,2005-07-05,,지금
+95304.0,SUN,Sunoco,1996-01-02,2012-10-05,사라진 이름
+709519.0,SUNW,Sun Microsystems,1996-01-02,2007-08-27,이어짐
+95521.0,SVU,Supervalu,1996-01-02,2012-05-01,"사라진 이름, 날짜 다름"
+2005951.0,SW,Smurfit Westrock,2024-07-08,,지금
+93556.0,SWK,Stanley Black & Decker,1996-01-02,,지금
+4127.0,SWKS,Skyworks Solutions,2015-03-12,,지금
+7332.0,SWN,Southwestern Energy,2008-06-06,2017-04-04,"사라진 이름, 날짜 다름"
+86144.0,SWY,Safeway,1998-11-13,2015-01-27,사라진 이름
+1601712.0,SYF,Synchrony Financial,2015-11-18,,지금
+310764.0,SYK,Stryker,2000-12-12,,지금
+849399.0,SYMC,Symantec,2003-03-31,2019-11-05,이어짐
+96021.0,SYY,Sysco,1996-01-02,,지금
+732717.0,T,AT&T Inc.,2005-12-01,,지금
+24545.0,TAP,Molson Coors Brewing Company,2005-02-09,2026-09-21,티커와 첫 낱말
+816761.0,TDC,Teradata,2007-10-01,2017-06-19,상장 이름
+1260221.0,TDG,TransDigm Group,2016-06-03,,지금
+1094285.0,TDY,Teledyne,2020-06-22,,지금
+350563.0,TE,TECO Energy,2001-10-10,2016-07-01,사라진 이름
+842023.0,TECH,Bio-Techne,2021-08-30,2026-12-04,사라진 이름
+916863.0,TEG,Integrys Energy Group,2007-02-22,2015-07-01,사라진 이름
+96879.0,TEK,Tektronix,1996-01-02,2007-11-16,사라진 이름
+1385157.0,TEL,Tyco Electronics,2007-07-02,2009-06-26,손으로
+1385157.0,TEL,TE Connectivity,2011-10-17,,지금
+97210.0,TER,Teradyne,1999-11-15,2013-12-23,상장 이름
+97210.0,TER,Teradyne,2020-09-21,,지금
+97216.0,TEX,Terex,2006-12-20,2008-11-06,상장 이름
+92230.0,TFC,Truist Financial,2019-12-09,,지금
+1308161.0,TFCF,Twenty-First Century Fox (Class B),2019-03-19,2019-03-20,사라진 이름
+1308161.0,TFCFA,Twenty-First Century Fox (Class A),2019-03-19,2019-03-20,사라진 이름
+96943.0,TFX,Teleflex,2019-01-18,2025-03-24,상장 이름
+39899.0,TGNA,TEGNA,2015-06-29,2017-06-02,"사라진 이름, 날짜 다름"
+27419.0,TGT,Target Corporation,2000-01-31,,지금
+70318.0,THC,Tenet Healthcare,1996-01-02,2016-04-18,상장 이름
+1011657.0,TIE,Titanium Metals,2007-10-29,2012-12-24,사라진 이름
+98246.0,TIF,Tiffany & Co.,2000-06-21,2021-01-07,사라진 이름
+731939.0,TIN,Temple-Inland,1996-01-02,2007-12-31,"사라진 이름, 날짜 다름"
+109198.0,TJX,TJX Companies,1996-01-02,,지금
+1973266.0,TKO,TKO Group Holdings,2025-03-24,,지금
+317771.0,TLAB,Tellabs,1996-01-02,2011-12-21,"사라진 이름, 날짜 다름"
+320335.0,TMK,Torchmark,1996-01-02,2019-08-08,이어짐
+97745.0,TMO,Thermo Electron,1997-01-02,,지금
+1283699.0,TMUS,T-Mobile US,2019-07-15,,지금
+1811074.0,TPL,Texas Pacific Land Corporation,2024-11-26,,지금
+1116132.0,TPR,Tapestry,2017-10-31,,지금
+726513.0,TRB,Tribune Company,1996-01-02,2007-12-21,손으로
+1389170.0,TRGP,Targa Resources,2022-10-12,,지금
+1526520.0,TRIP,TripAdvisor,2011-12-21,2019-12-23,상장 이름
+864749.0,TRMB,Trimble,2021-01-21,,지금
+1113169.0,TROW,T. Rowe Price Associates,1999-10-13,,지금
+86312.0,TRV,The Travelers Companies,2007-02-27,,지금
+916365.0,TSCO,Tractor Supply,2014-01-24,,지금
+1020265.0,TSG,Sabre Holdings,2000-03-16,2007-04-02,사라진 이름
+1318605.0,TSLA,Tesla,2020-12-21,,지금
+100493.0,TSN,Tyson Foods,2005-08-11,,지금
+50104.0,TSO,Tesoro,2007-09-27,2017-08-01,이어짐
+721683.0,TSS,Total System Services,2008-01-02,2019-09-23,사라진 이름
+836102.0,TT,Trane,2007-11-28,2008-06-06,사라진 이름
+1466258.0,TT,Trane Technologies,2020-03-03,,지금
+1671933.0,TTD,The Trade Desk,2025-07-18,2026-09-21,상장 이름
+946581.0,TTWO,Take-Two Interactive,2018-03-19,,지금
+,TWC,Time Warner Cable,2009-03-30,2016-05-18,없음
+1447669.0,TWLO,Twilio,2026-10-06,,지금
+1418091.0,TWTR,Twitter,2018-06-07,2022-11-01,사라진 이름
+1105705.0,TWX,Time Warner,2003-10-16,2018-06-20,손으로
+97476.0,TXN,Texas Instruments,1996-01-02,,지금
+217346.0,TXT,Textron,1996-01-02,,지금
+,TXU,TXU Corporation,1996-01-02,2007-10-10,없음
+72741.0,TYC,Tyco International,1996-01-02,2009-03-17,이어짐
+833444.0,TYC,Tyco International,2010-08-27,2016-09-06,손으로
+860731.0,TYL,Tyler Technologies,2020-06-22,,지금
+1336917.0,UA,Under Armour,2014-05-01,2022-06-21,상장 이름
+1336917.0,UA.C,Under Armour (Class C),2016-04-08,2016-12-07,상장 이름
+1336917.0,UAA,Under Armour (Class A),2016-12-07,2022-06-21,상장 이름
+100517.0,UAL,United Continental Holdings,2015-09-03,,지금
+1543151.0,UBER,Uber,2023-12-18,,지금
+74208.0,UDR,UDR,2016-03-07,,지금
+352915.0,UHS,Universal Health Services,2014-09-22,,지금
+746838.0,UIS,Unisys,1996-01-02,2008-11-11,상장 이름
+1403568.0,ULTA,Ulta Salon Cosmetics & Fragrance,2016-04-18,,지금
+731766.0,UNH,UnitedHealth Group,1996-01-02,,지금
+5513.0,UNM,Unum,1996-01-02,2021-09-20,상장 이름
+100885.0,UNP,Union Pacific Corporation,1996-01-02,,지금
+1090727.0,UPS,United Parcel Service,2002-07-22,,지금
+912615.0,URBN,Urban Outfitters,2010-02-08,2017-03-20,상장 이름
+1067701.0,URI,United Rentals,2014-09-22,,지금
+36104.0,USB,U.S. Bancorp,2001-02-27,,지금
+811669.0,UST,UST Inc.,1996-01-02,2009-01-06,사라진 이름
+101829.0,UTX,United Technologies,1996-01-02,2020-04-03,이어짐
+1017008.0,UVN,Univision Communications,2001-02-07,2007-03-29,"사라진 이름, 날짜 다름"
+1403161.0,V,Visa,2009-12-21,,지금
+203527.0,VAR,Varian Medical Systems,2007-02-12,2021-04-20,사라진 이름
+1111335.0,VC,Visteon,2000-06-29,2006-01-03,상장 이름
+1393052.0,VEEV,Veeva Systems,2026-05-07,,지금
+103379.0,VFC,VF Corporation,1996-01-02,2024-04-03,손으로
+1339947.0,VIA.B,Viacom,1996-01-02,2011-12-01,이어짐
+1339947.0,VIAB,Viacom,2011-12-01,2019-12-05,사라진 이름
+2041610.0,VIAC,ViacomCBS,2019-12-05,2022-02-17,이어짐
+1705696.0,VICI,Vici Properties,2022-06-08,,지금
+1035002.0,VLO,Valero Energy,2004-04-29,,지금
+1967680.0,VLTO,Veralto,2023-10-02,,지금
+1396009.0,VMC,Vulcan Materials,1999-07-01,,지금
+906107.0,VMRK,Vivmark Residential,2026-08-18,,지금
+899689.0,VNO,Vornado Realty Trust,2005-08-12,2023-01-05,상장 이름
+1786842.0,VNT,Vontier,2020-10-09,2021-03-22,상장 이름
+1442145.0,VRSK,Verisk Analytics,2015-10-08,,지금
+1014473.0,VRSN,VeriSign,2006-02-01,,지금
+1674101.0,VRT,Vertiv,2026-03-23,,지금
+875320.0,VRTX,Vertex Pharmaceuticals,2013-09-23,,지금
+1692819.0,VST,Vistra,2024-05-08,,지금
+740260.0,VTR,Ventas,2009-03-04,,지금
+1792044.0,VTRS,Viatris,2020-11-17,,지금
+2128626.0,VYLR,Vylor,2026-10-01,,지금
+732712.0,VZ,Verizon Communications,2000-07-03,,지금
+943452.0,WAB,Wabtec,2019-02-27,,지금
+1618921.0,WAG,Walgreen Co.,1996-01-02,2014-12-31,이어짐
+1000697.0,WAT,Waters Corporation,2002-01-02,,지금
+36995.0,WB,Wachovia,1996-01-02,2009-01-02,"사라진 이름, 날짜 다름"
+1618921.0,WBA,Walgreens Boots Alliance,2014-12-31,2025-08-28,사라진 이름
+1437107.0,WBD,Warner Bros. Discovery,2022-04-11,2026-10-06,사라진 이름
+1279363.0,WCG,WellCare,2018-09-17,2020-01-28,사라진 이름
+1327811.0,WDAY,"Workday, Inc.",2024-12-23,,지금
+106040.0,WDC,Western Digital,2009-07-01,,지금
+783325.0,WEC,Wisconsin Energy,2008-10-31,,지금
+766704.0,WELL,Welltower,2018-02-28,,지금
+105668.0,WEN,Wendy's International,1996-01-02,2008-09-30,사라진 이름
+72971.0,WFC,Wells Fargo,1996-01-02,,지금
+865436.0,WFM,Whole Foods Market,2011-05-06,2017-08-29,사라진 이름
+865436.0,WFMI,Whole Foods Market,2006-01-03,2011-05-06,이어짐
+945436.0,WFR,MEMC Electronic Materials,2007-05-31,2011-12-19,손으로
+949039.0,WFT,Weatherford International,2005-07-22,2009-02-26,이어짐
+106640.0,WHR,Whirlpool Corporation,1996-01-02,2024-03-18,상장 이름
+1282266.0,WIN,Windstream,2006-07-18,2015-04-07,"사라진 이름, 날짜 다름"
+1156039.0,WLP,WellPoint Health Networks,1999-06-09,2014-12-03,이어짐
+1140536.0,WLTW,Willis Towers Watson,2016-01-05,2022-01-10,상장 이름
+933136.0,WM,Washington Mutual,1998-12-09,2008-09-30,손으로
+823768.0,WM,Waste Management,2009-08-05,,지금
+107263.0,WMB,Williams Companies,1996-01-02,,지금
+823768.0,WMI,Waste Management,1998-07-17,2009-08-05,이어짐
+104169.0,WMT,Walmart,1996-01-02,,지금
+1578845.0,WPI,Watson Pharmaceuticals,1999-04-12,2013-01-24,이어짐
+104889.0,WPO,The Washington Post Company,2007-12-31,2013-11-29,이어짐
+1518832.0,WPX,WPX Energy,2012-01-03,2014-03-24,"사라진 이름, 날짜 다름"
+11544.0,WRB,W. R. Berkley Corporation,2019-12-05,,지금
+2005951.0,WRK,WestRock,2015-07-02,2024-07-08,이어짐
+719955.0,WSM,"Williams-Sonoma, Inc.",2025-03-24,,지금
+105770.0,WST,West Pharmaceutical Services,2020-05-22,,지금
+1140536.0,WTW,Willis Towers Watson,2022-01-10,,지금
+1365135.0,WU,Western Union,2006-10-02,2021-12-20,상장 이름
+108601.0,WWY,Wm. Wrigley Jr. Company,1996-01-02,2008-10-07,손으로
+106535.0,WY,Weyerhaeuser,1996-01-02,,지금
+5187.0,WYE,Wyeth,2002-03-11,2009-10-16,사라진 이름
+1361658.0,WYN,Wyndham Worldwide,2006-08-01,2018-05-31,손으로
+1174922.0,WYNN,Wynn Resorts,2008-11-14,,지금
+1163302.0,X,United States Steel,1996-01-02,2014-07-02,"사라진 이름, 날짜 다름"
+1168054.0,XEC,Cimarex Energy,2014-06-23,2020-03-03,"사라진 이름, 날짜 다름"
+72903.0,XEL,Xcel Energy,2000-08-21,,지금
+875159.0,XL,XL Capital,2001-09-04,2018-09-17,손으로
+743988.0,XLNX,Xilinx,1999-11-08,2022-02-15,사라진 이름
+2115436.0,XOM,Exxon Mobil,1999-12-01,,지금
+818479.0,XRAY,Dentsply International,2008-11-14,2024-04-03,티커와 첫 낱말
+1770450.0,XRX,Xerox,1996-01-02,2021-03-22,상장 이름
+868809.0,XTO,XTO Energy,2004-12-29,2010-06-28,사라진 이름
+1524472.0,XYL,Xylem,2011-11-01,,지금
+1512673.0,XYZ,"Block, Inc.",2025-07-23,,지금
+1011006.0,YHOO,Yahoo!,1999-12-08,2017-06-19,손으로
+1041061.0,YUM,Tricon Global Restaurants,1997-10-07,,지금
+1136869.0,ZBH,Zimmer Biomet Holdings,2015-06-29,,지금
+877212.0,ZBRA,Zebra Technologies,2019-12-23,,지금
+109380.0,ZION,Zions Bancorporation,2001-06-25,2024-03-18,티커와 첫 낱말
+1136869.0,ZMH,Zimmer Holdings,2001-08-07,2015-06-29,이어짐
+1555280.0,ZTS,Zoetis,2013-06-24,,지금
+3570.0,LNG,Cheniere Energy,2026-12-21,,발표
+1635088.0,ROIV,Roivant Sciences,2026-12-21,,발표

@@ -1656,6 +1656,12 @@ def main():
                 importance.save_json(os.path.join(root, 'digest', 'day', a.date, 'pm_blog_shadow.json'), {'ed': a.date, **pmb})
             except Exception as e:  # noqa: BLE001
                 print(f'저녁 블로그 비교 기록 못 씀: {type(e).__name__}', file=sys.stderr)
+        try:   # 기자가 받는 자료에 되풀이된 실수와 고친 예를 저절로 붙인다(12/27 석스님 "같은 실수 하지 않게 글 쓸때 그거 보게해")
+            sys.path.insert(0, os.path.join(HUB, 'core', 'polish'))
+            import plain
+            out['_writing'] = plain.guide()
+        except Exception as e:  # noqa: BLE001
+            print(f'글 기준 못 붙임: {type(e).__name__}', file=sys.stderr)
         print(f'핫이슈 {len(out["items"])} · 축 밖 {out["off_n"]}/{out["min_off"]} · 보정 {len(out["fixes"])}', file=sys.stderr)
         try:   # 결정 21번 — 후보 전부·입력 버전·산정 시각을 판마다 얼림(12/15 판부터, 재생 비교는 1/10 전까지)
             fz = freeze(a.date, cards, recent, out, root, rehearsal=_rh,

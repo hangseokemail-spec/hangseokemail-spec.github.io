@@ -8,6 +8,7 @@
 <title>단골집</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 64 64%27%3E%3Crect width=%2764%27 height=%2764%27 rx=%2714%27 fill=%27%231d1d1f%27/%3E%3Crect x=%2716%27 y=%2714%27 width=%2710%27 height=%2736%27 rx=%272%27 fill=%27%23f5f5f7%27/%3E%3Crect x=%2729%27 y=%2720%27 width=%279%27 height=%2730%27 rx=%272%27 fill=%27%23f5f5f7%27/%3E%3Crect x=%2741%27 y=%2716%27 width=%278%27 height=%2734%27 rx=%272%27 transform=%27rotate(8 45 33)%27 fill=%27%23f5f5f7%27/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+<link rel="preconnect" href="https://image.tmdb.org">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
 <style>
 :root{
@@ -267,6 +268,137 @@ dialog::backdrop{background:rgba(0,0,0,.36);backdrop-filter:blur(6px);-webkit-ba
 #toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,16px);opacity:0;pointer-events:none;background:rgba(29,29,31,.92);color:#fff;border-radius:14px;padding:12px 18px;font-size:14.5px;max-width:min(540px,calc(100% - 32px));transition:opacity .25s,transform .25s;z-index:50}
 #toast.show{opacity:1;transform:translate(-50%,0)}
 
+/* ── 영상 탭(12/25 석스님 "단골집 ott 추천 화면 별로인데.. 손봐"): 포스터가 주인공. 책 탭은 그대로 ── */
+.vmenu{display:none}
+html.video{--bg:#0f0f10;--card:#1b1b1d;--ink:#f4f3f0;--ink2:#a9a7a2;--ink3:#85837e;--line:#2b2b2e;--line2:#3d3d41;--link:#ffc53d;--new:#ffc53d;--lamp:#ffc53d;color-scheme:dark;background:var(--bg)}
+html.video .top{background:rgba(15,15,16,.86);border-bottom-color:transparent}
+html.video .mode{background:#29292c}
+html.video .mode button[aria-pressed="true"]{background:var(--ink);color:#0f0f10;box-shadow:none}
+html.video .top__nav button:hover{background:#29292c}
+html.video .top__nav .nav-ask,html.video .top__nav .nav-ask:hover,html.video .pill:not(.pill--ghost),html.video .msg--me{background:var(--ink);border-color:var(--ink);color:#0f0f10}
+html.video .pill--ghost{border-color:var(--line2);color:var(--ink)}
+html.video .sheet__close{background:#333337;color:var(--ink)}
+html.video .meter__bar{background:#333337}
+html.video .chips li.is-strong,html.video .seg button[aria-pressed="true"],html.video .chipset label:has(input:checked){color:#0f0f10}
+html.video .msg--note{background:none}
+html.video .msg--err{background:#3a2115;color:#ffc9a8}
+html.video .stars-input button{color:#4a4a4f}html.video .stars-input button.on{color:var(--lamp)}
+html.video .plist .stars{color:var(--lamp)}
+html.video .intro,html.video .roundnote{display:none}
+html.video .board{display:block;max-width:none;padding:0 0 36px}
+html.video footer{border-top:1px solid var(--line);padding-top:20px}
+html.video{--side:16px;--pw:clamp(124px,32.6vw,140px);--gap:10px}
+@media (min-width:700px){html.video{--side:28px;--pw:168px;--gap:14px}}
+@media (min-width:1200px){html.video{--side:max(32px,calc(50vw - 668px));--pw:196px;--gap:18px}}
+
+.vbar{display:flex;gap:7px;align-items:center;overflow-x:auto;scrollbar-width:none;padding:6px var(--side) 10px}
+.vbar::-webkit-scrollbar,.reel::-webkit-scrollbar{display:none}
+html.video .vfilter{max-width:none;margin:0;padding:0;display:block}
+.vbar button,.vbar select{flex:none;height:36px;border:0;border-radius:8px;background:#222225;color:var(--ink);font-size:14px;font-weight:500;padding:0 13px;cursor:pointer;white-space:nowrap}
+.vbar button[aria-pressed="true"],.vbar select.on{background:var(--ink);color:#0f0f10}
+.vbar select{appearance:none;-webkit-appearance:none;padding-right:30px;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6' fill='none' stroke='%23999' stroke-width='1.6'%3E%3Cpath d='M1 1l4 4 4-4'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 12px center}
+.vbar i{flex:none;width:1px;height:20px;background:var(--line2);margin:0 3px}
+
+/* 포스터 */
+.po{position:relative;display:block;aspect-ratio:2/3;overflow:hidden;border-radius:5px;background:#242427}
+.po img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.po__t{position:absolute;inset:0;display:flex;align-items:flex-end;padding:12px;font-size:19px;font-weight:700;line-height:1.22;letter-spacing:-.03em;color:var(--ink);text-align:left}
+
+/* 오늘의 한 편 */
+.hero{position:relative;overflow:hidden;padding:14px var(--side) 24px;text-align:center;isolation:isolate}
+.hero__bg{position:absolute;inset:-70px;z-index:-1;background-size:cover;background-position:50% 25%;filter:blur(44px) saturate(1.15);opacity:.5}
+.hero::before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(rgba(15,15,16,.25),rgba(15,15,16,.42) 55%,#0f0f10);z-index:0}
+.hero>*:not(.hero__bg){position:relative}
+.hero__po{border:0;background:none;padding:0;width:min(58vw,224px);margin:0 auto;display:block;cursor:pointer}
+.hero__po .po{box-shadow:0 18px 44px rgba(0,0,0,.55)}
+.hero__k{margin:16px 0 0;font-size:13.5px;font-weight:600;color:var(--lamp)}
+.hero h2{margin:3px 0 0;font-size:27px;font-weight:700;letter-spacing:-.035em;line-height:1.18;text-wrap:balance}
+.hero__m{margin:6px 0 0;font-size:14px;color:#cfcdc8}
+.hero__y{margin:10px auto 0;max-width:22em;font-size:15.5px;line-height:1.5;text-wrap:pretty;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden}
+.hero__a{display:flex;gap:8px;margin:16px auto 0;max-width:358px}
+.hero__s{margin:4px 0 -8px}
+.hero__n{display:none}
+.vgo,.vsub{flex:1;display:inline-flex;align-items:center;justify-content:center;min-height:46px;border:0;border-radius:8px;font-size:15.5px;font-weight:600;cursor:pointer;padding:0 14px;text-decoration:none!important;white-space:nowrap}
+.vgo{flex:1.5;background:var(--ink);color:#0f0f10}.vsub{background:rgba(255,255,255,.15);color:var(--ink)}
+.vtext{border:0;background:none;color:var(--ink2);font-size:14px;padding:10px 12px;cursor:pointer}
+@media (min-width:700px){
+  .hero{display:grid;grid-template-columns:auto minmax(0,1fr);column-gap:44px;align-items:center;text-align:left;padding:30px var(--side) 40px}
+  .hero__po{width:264px;margin:0}.hero__k{margin:0;font-size:15px}.hero h2{font-size:44px;margin-top:6px}.hero__m{font-size:16px;margin-top:10px}
+  .hero__y{font-size:19px;margin:18px 0 0;max-width:27em}.hero__a{margin:26px 0 0}.hero__s{margin:6px 0 0 -12px}
+}
+@media (min-width:1200px){.hero__po{width:300px}.hero h2{font-size:50px}
+  .hero{grid-template-columns:auto minmax(0,1fr) auto}
+  .hero__n{display:block}.hero__n p{margin:0 0 12px;font-size:15px;font-weight:600;color:#cfcdc8}
+  .hero__n>div{display:flex;gap:14px}.hero__n .film{width:138px}.hero__n .film .po::after{display:none}
+}
+
+/* 칸마다 한 줄 */
+.reelbox{margin:26px 0 0}
+.reelbox>header{display:flex;align-items:baseline;gap:10px;padding:0 var(--side) 11px}
+.reelbox h2{margin:0;font-size:20px;font-weight:700;letter-spacing:-.03em;flex:1;white-space:nowrap}
+.reelbox h2 small{font-size:13px;font-weight:500;color:var(--ink2);letter-spacing:-.01em;margin-left:7px}
+.reelbox>header button{border:0;background:none;color:var(--ink2);font-size:13.5px;padding:6px 0 6px 6px;cursor:pointer;white-space:nowrap}
+.reel{list-style:none;margin:0;display:flex;gap:var(--gap);overflow-x:auto;padding:0 var(--side) 4px;scroll-padding:0 var(--side);scroll-snap-type:x proximity;scrollbar-width:none;overscroll-behavior-x:contain}
+.reel>li{flex:none;width:var(--pw);scroll-snap-align:start}
+.film{display:block;width:100%;border:0;background:none;padding:0;text-align:left;cursor:pointer}
+.film .po::after{content:"";position:absolute;inset:0 0 auto;height:42%;background:linear-gradient(rgba(0,0,0,.62),transparent)}
+.film__n{position:absolute;left:9px;top:5px;z-index:1;font-size:33px;font-weight:800;line-height:1.1;letter-spacing:-.05em;color:#fff;font-variant-numeric:tabular-nums}
+.film__f{position:absolute;right:7px;top:8px;z-index:1;font-size:12px;font-weight:700;line-height:1;color:#0f0f10;background:var(--lamp);border-radius:4px;padding:4px 6px}
+.film__t{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;margin-top:9px;font-size:15px;font-weight:600;line-height:1.3;letter-spacing:-.025em}
+.film__m{display:block;margin-top:3px;font-size:13px;line-height:1.4;color:var(--ink2)}
+.film__m b{font-weight:600;color:var(--lamp);font-variant-numeric:tabular-nums}
+.film:active .po{opacity:.75}
+.reel__more{width:100%;aspect-ratio:2/3;border:1px solid var(--line2);border-radius:5px;background:none;color:var(--ink);font-size:15px;font-weight:600;line-height:1.4;cursor:pointer}
+@media (min-width:700px){.reelbox{margin-top:34px}.reelbox h2{font-size:24px}.reelbox h2 small{font-size:14.5px}.film__t{font-size:16.5px}.film__n{font-size:42px}}
+@media (hover:hover){.film:hover .film__t{text-decoration:underline;text-underline-offset:3px}.reel{scrollbar-width:thin;scrollbar-color:#444 transparent}}
+
+/* 지금 인기 · 이 서가는 */
+.chart{padding:0 var(--side);margin-top:38px}
+.chart h2{margin:0;font-size:20px;letter-spacing:-.03em}
+.chart>p{margin:3px 0 0;font-size:13px;color:var(--ink2)}
+.chart__g{display:grid;grid-template-columns:1fr 1fr;gap:0 20px;margin-top:14px}
+.chart h3{margin:0;font-size:15px;padding-bottom:8px;border-bottom:1px solid var(--line2)}
+.chart ol{list-style:none;margin:0;padding:0}
+.chart li{display:grid;grid-template-columns:27px minmax(0,1fr);align-items:baseline;font-size:14.5px;line-height:1.35;color:var(--ink2)}
+.chart li>i{font-style:normal;font-weight:700;color:var(--ink3);font-variant-numeric:tabular-nums}
+.chart li>span,.chart li>button{padding:9px 0;text-align:left}
+.chart li>button{border:0;background:none;color:var(--ink);font-weight:600;cursor:pointer}
+@media (min-width:1000px){.chart ol{columns:2;column-gap:24px}.chart li{break-inside:avoid}}
+.about{margin:38px var(--side) 0;padding:20px 0 0;border-top:1px solid var(--line);font-size:14.5px;color:var(--ink2);line-height:1.6}
+.about p{margin:0 0 8px}@media (min-width:700px){.about{display:flex;justify-content:space-between;gap:10px 40px;margin-top:26px;padding-top:16px;flex-wrap:wrap}.about p{margin:0}html.video .board{padding-bottom:18px}}.about strong{color:var(--ink);font-weight:600}
+
+/* 작품 화면 */
+html.video #sheet .sheet{padding-top:0;scrollbar-width:none}
+.vs__top{position:relative;margin:0 calc(-1*clamp(20px,4vw,44px));padding:26px clamp(20px,4vw,44px) 20px;display:grid;grid-template-columns:128px minmax(0,1fr);gap:18px;align-items:end;isolation:isolate;overflow:hidden}
+.vs__top .hero__bg{opacity:.5;z-index:-2}
+html.video .sheet:focus,html.video .sheet:focus-visible{outline:none}
+.vs__top::before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(transparent 30%,var(--card) 96%)}
+.vs__top .sheet__title{font-size:26px;line-height:1.18}
+.vs__p{margin:0 0 5px;font-size:14px;font-weight:600;color:var(--lamp)}
+.vs__m{margin:8px 0 0;font-size:14px;line-height:1.45;color:#cfcdc8}
+.vs__x{position:sticky;top:12px;z-index:3;height:0;display:flex;justify-content:flex-end}
+.vs__x .sheet__close{float:none;position:static;margin:0 -8px 0 0;flex:none}
+.vs__go{display:flex;flex-wrap:wrap;gap:8px}.vs__go .vgo{flex:1 0 100%}.vs__go .vsub{min-height:42px;font-size:14.5px;background:#2b2b2e}
+.vs__r{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:14px;padding:10px 0;border:solid var(--line);border-width:1px 0}
+.vs__r p{margin:0;font-size:14.5px;font-weight:600}.vs__r p small{display:block;font-weight:400;font-size:12.5px;color:var(--ink2)}
+.vs__r .qrate button{font-size:27px;width:35px;height:44px;padding:0;color:#4a4a4f}.vs__r .qrate button.on{color:var(--lamp)}
+html.video #sheet .sheet__hook{margin-top:22px;font-size:19px}
+html.video .why li::before{background:var(--lamp)}
+html.video .score3 div{background:#262629}
+.vs__w{margin-top:24px;border-top:1px solid var(--line)}
+.vs__w summary{padding:16px 0;font-weight:600;cursor:pointer}
+.vs__w .rate{margin:0;padding:0;border:0}
+@media (min-width:700px){.vs__top{grid-template-columns:184px minmax(0,1fr);gap:26px;padding-top:36px}.vs__top .sheet__title{font-size:36px}.vs__go .vgo{flex:1.4}}
+
+@media (max-width:760px){
+  html.video .top__in{padding:0 var(--side)}
+  .vmenu{display:none;border:0;background:none;padding:10px 0 10px 8px;font-size:14.5px;font-weight:600;cursor:pointer;color:var(--ink)}
+  html.video .vmenu{display:block}
+  html.video .top__nav{display:none;position:absolute;top:calc(var(--nav) - 4px);right:var(--side);width:216px;flex-direction:column;gap:0;background:#242427;border-radius:10px;padding:6px 0;box-shadow:0 14px 40px rgba(0,0,0,.6)}
+  html.video .top__nav.open{display:flex}
+  html.video .top__nav button{text-align:left;border-radius:0;padding:12px 18px;font-size:15.5px;background:none;color:var(--ink)}
+}
+
 @media (max-width:760px){
   .top__in{padding:0 14px;gap:8px}
   .top__nav button{padding:7px 9px;font-size:13.5px}
@@ -290,36 +422,28 @@ dialog::backdrop{background:rgba(0,0,0,.36);backdrop-filter:blur(6px);-webkit-ba
   <div class="lock__inner">
     <h1 class="lock__name" id="lock-title">단골집</h1>
     <p class="lock__sub" id="lockMsg">서가를 꺼내는 중이에요.</p>
+    <form id="lockForm" hidden>
+      <input type="text" name="username" autocomplete="username" value="seoks" hidden>
+      <div class="lock__field"><input id="pass" type="password" autocomplete="current-password" aria-label="비밀번호" placeholder="비밀번호" required><button class="lock__go" id="goBtn" type="submit">들어가기</button></div>
+      <p class="lock__error" id="lockError" role="alert"></p>
+    </form>
   </div>
 </main>
-<!-- 2026-12-03 v2.0 선생님 지시: 서가는 누구나 보고, 별점·감상평·안 볼래요만 열쇠(예전과 같은 열쇠)로 막는다 -->
-<dialog id="owner" aria-labelledby="ownerTitle">
-  <form class="sheet" id="ownerForm" autocomplete="on">
-    <button class="sheet__close" type="button" data-close aria-label="닫기">×</button>
-    <h2 class="sheet__title" id="ownerTitle">로그인</h2>
-    <p class="hint" id="ownerLead">로그인하면 처음 몇 가지 질문으로 취향을 잡고, 별점을 남길수록 내 서가로 바뀌어요.</p>
-    <label class="fld">아이디<input id="uid" autocomplete="username" autocapitalize="off" spellcheck="false" required></label>
-    <label class="fld">비번<input id="pass" type="password" autocomplete="current-password" required></label>
-    <label class="lock__remember"><input type="checkbox" id="remember" checked> 이 기기에서 기억하기</label>
-    <div class="rate__actions"><button class="pill" id="goBtn" type="submit">들어가기</button><button class="pill pill--ghost" type="button" id="signupBtn">처음이에요, 새로 만들기</button></div>
-    <p class="hint">비번은 다른 사이트에서 쓰는 것과 다르게 만들어 주세요. 비번은 이 기기에서 풀 수 없는 값으로 바꾼 뒤에만 보내고 저장해요.</p>
-    <p class="lock__error" id="lockError" role="alert"></p>
-  </form>
-</dialog>
+<!-- 12/25 석스님: 로그인해야 열린다. 서가 자료는 이 저장소에 없고, 서버가 로그인한 기기에만 준다(/api/radar/dangol) -->
 <dialog id="quiz" aria-labelledby="quizTitle"><form class="sheet" id="quizForm"></form></dialog>
 
 <div id="app" hidden>
   <header class="top"><div class="top__in">
     <span class="top__brand">단골집</span>
     <div class="mode" role="group" aria-label="책과 영상"><button type="button" data-mode="book" aria-pressed="true">책</button><button type="button" data-mode="video" aria-pressed="false">영상</button></div>
-    <nav class="top__nav" aria-label="메뉴">
+    <button type="button" class="vmenu" id="vmenu" aria-expanded="false" aria-controls="topnav">메뉴</button>
+    <nav class="top__nav" id="topnav" aria-label="메뉴">
       <button type="button" data-panel="taste">취향</button>
       <button type="button" data-panel="fresh" id="navFresh" hidden>새로 들어온 작품<b id="cntFresh"></b></button>
       <button type="button" data-history="all">지난 추천</button>
       <button type="button" data-panel="log"><span id="logName">읽은 책</span><b id="cntLog"></b></button>
       <button type="button" data-panel="archive">보관함<b id="cntArchive"></b></button>
       <button type="button" id="openAsk" class="nav-ask">물어보기</button>
-      <button type="button" id="whoBtn" class="who">로그인</button>
       <button type="button" id="openSettings">설정</button>
     </nav>
   </div></header>
@@ -339,7 +463,7 @@ dialog::backdrop{background:rgba(0,0,0,.36);backdrop-filter:blur(6px);-webkit-ba
 
   <main class="board" id="board" aria-label="칸별 추천"></main>
 
-  <footer><span>단골집. 책·웹툰·웹소설·영화·드라마를 골라 두는 맞춤 서가예요. 로그인하면 내 취향 서가로 바뀌어요. 칸마다 TOP 10을 고르고 5위까지 보여 드려요. 작품을 누르면 핵심 이유가 펼쳐져요.<br>영화·드라마 평점과 볼 곳은 <a href="https://www.themoviedb.org/" target="_blank" rel="noopener">TMDB</a>, 관객 수는 영화진흥위원회 KOBIS 자료를 써요. 이 앱은 TMDB API를 쓰지만 TMDB가 보증하거나 인증한 앱은 아니에요.</span><span id="footVer"></span></footer>
+  <footer><span>단골집. 책·웹툰·웹소설·영화·드라마를 골라 두는 맞춤 서가예요. 칸마다 TOP 10을 고르고 5위까지 보여 드려요. 작품을 누르면 핵심 이유가 펼쳐져요.<br>영화·드라마 평점과 볼 곳은 <a href="https://www.themoviedb.org/" target="_blank" rel="noopener">TMDB</a>, 관객 수는 영화진흥위원회 KOBIS 자료를 써요. 이 앱은 TMDB API를 쓰지만 TMDB가 보증하거나 인증한 앱은 아니에요.</span><span id="footVer"></span></footer>
 </div>
 
 <dialog id="sheet" aria-labelledby="sheetTitle"><div class="sheet" id="sheetBody"></div></dialog>
@@ -367,9 +491,7 @@ const clamp = (x,a,b) => Math.max(a, Math.min(b, x));
 /* ── 잠금 해제 ── */
 function b64(s){ const bin = atob(s); const u = new Uint8Array(bin.length); for (let i=0;i<bin.length;i++) u[i] = bin.charCodeAt(i); return u; }
 async function openVault(pass){
-  const res = await fetch("vault.json", {cache:"no-store"});
-  if (!res.ok) throw new Error("net");
-  const v = await res.json();
+  const v = VAULT; if (!v) throw new Error("net");
   const base = await crypto.subtle.importKey("raw", new TextEncoder().encode(pass.normalize("NFC")), "PBKDF2", false, ["deriveKey"]);
   const key = await crypto.subtle.deriveKey({name:"PBKDF2", salt:b64(v.salt), iterations:v.iter, hash:"SHA-256"}, base, {name:"AES-GCM", length:256}, false, ["decrypt"]);
   let pt;
@@ -378,9 +500,8 @@ async function openVault(pass){
   return JSON.parse(new TextDecoder().decode(pt));
 }
 
-let D = null, S = null, W = {}, PICK = {}, NOTE = {}, SEC = {}, PIN = new Set(), OWNER = false, MEMBER = false, ME = null, pendingOwner = null;
-/* ── 계정(2026-12-03 v2.1 선생님 지시): 로그인 없이 = 석스님 서가(별점으로 배운 취향까지), 아이디·비번 = 각자 서가.
-   주인(석스)은 예전 열쇠 그대로, 회원은 구글 시트(Apps Script)에 사람마다 기록을 둔다. 비번은 PBKDF2로 바꾼 값만 보낸다. ── */
+let VAULT = null, D = null, S = null, W = {}, PICK = {}, NOTE = {}, SEC = {}, PIN = new Set(), OWNER = false, MEMBER = false, ME = null;
+/* ── 계정(12/25): 석스님만 로그인해서 본다. 새 회원 만들기는 닫음(회원 0명). 아래 MEMBER 길은 허락한 사람을 받을 때 다시 쓴다. ── */
 const K2 = {member: "dangol.member", guest: "dangol.state.guest"};
 const stateKey = () => OWNER ? K.state : MEMBER ? "dangol.state.m." + ME.id : K2.guest;
 const memberEp = () => (D && D.endpoint) || "";
@@ -395,10 +516,6 @@ async function callMember(body, signal){
   const ep = memberEp(); if (!ep) throw new Error("noep");
   const r = await fetch(ep, {method: "POST", headers: {"Content-Type": "text/plain;charset=utf-8"}, body: JSON.stringify(body), signal});
   return r.json();
-}
-async function loadPublicTaste(){
-  const ep = memberEp(); if (!ep) return;
-  try { const j = await (await fetch(`${ep}?type=publicTaste`)).json(); if (j && j.ok && j.taste) D.publicTaste = j.taste; } catch (e) {}
 }
 function slimState(){
   return {ratings: S.ratings, restored: S.restored, shown: S.shown, bench: S.bench, filled: S.filled, history: S.history.slice(-12), quiz: S.quiz || null,
@@ -451,17 +568,18 @@ async function memberMerge(){
   if (n){ store.set(stateKey(), T); if (S){ setPrefs(); renderAll(); } }
   return n;
 }
-function setWho(){
-  const b = $("#whoBtn"); if (!b) return;
-  b.textContent = OWNER ? "석스님" : MEMBER ? `${ME.id}님` : "로그인";
+const SHELF_API = "/api/radar/dangol";
+async function loadShelf(){
+  const r = await fetch(SHELF_API, {cache: "no-store", credentials: "same-origin"});
+  if (r.status === 401) throw new Error("lock");
+  if (!r.ok) throw new Error("net");
+  const j = await r.json(); VAULT = j.vault || null; j.shelf.sync = j.sync || null; return j.shelf;
 }
-async function loadShelf(){ const r = await fetch("shelf.json", {cache:"no-store"}); if (!r.ok) throw new Error("net"); return r.json(); }
-/* 열쇠가 맞으면 vault.json(시트 연결 정보만 암호화)을 풀어 주인으로 연다 */
-async function unlockOwner(pass){ const v = await openVault(pass); D.sync = v.sync || null; OWNER = true; }
-function asOwner(fn){
-  if (canRate()) return fn();
-  pendingOwner = fn; $("#lockError").textContent = ""; $("#pass").value = "";
-  const d = $("#owner"); if (!d.open) d.showModal(); setTimeout(() => $("#pass").focus(), 60);
+/* 시트 연결 정보는 예전 단골집 비번으로 잠겨 있다. 한 기기에서 한 번 풀면 서버가 맡아 두고, 로그인한 다른 기기는 묻지 않고 받는다 */
+async function unlockSync(pass){
+  const v = await openVault(pass); if (!v.sync) throw new Error("key");
+  D.sync = v.sync;
+  fetch(SHELF_API + "/sync", {method: "POST", credentials: "same-origin", headers: {"content-type": "application/json"}, body: JSON.stringify(v.sync)}).catch(() => {});
 }
 const POS = ["재밌","재미있","최고","좋았","강추","인생작","몰입","감동","꿀잼","추천","빠져"];
 const NEG = ["재미없","노잼","지루","별로","고구마","답답","실망","하차","유치","늘어지","안 좋","안좋","아쉬"];
@@ -499,11 +617,10 @@ function basePref(tag){
 const DAY = 864e5, REST_DAYS = 28, SKIP_SIG = -0.25;
 /* 한 번 평가한 작품은 다시 추천하지 않는다(2026-12-03 선생님 "내가 한번 평가한게 다시 추천으로 올라오지 않게").
    별점·다 읽음·관심 없음을 남긴 작품과, 같은 작품의 다른 판(웹소설↔웹툰처럼 같은 원제목, 같은 책/영상 쪽)을 뺀다.
-   '안 볼래요'만 4주 쉬고 돌아온다. 로그인 안 한 화면은 석스님이 평가한 목록(publicTaste.seen)도 뺀다. 평가를 지우면 다시 후보. */
+   '안 볼래요'만 4주 쉬고 돌아온다. 평가를 지우면 다시 후보. */
 function ratedSet(){
   const set = new Set(), add = w => w && set.add((w.video ? "v|" : "b|") + w.ip);
   for (const id in S.ratings){ const r = S.ratings[id]; if (r && !r.deleted && r.status !== "skip") add(W[id]); }
-  if (!OWNER && !MEMBER && D.publicTaste) for (const id of D.publicTaste.seen || []) add(W[id]);
   return set;
 }
 const ratedOut = w => ratedSet().has((w.video ? "v|" : "b|") + w.ip);
@@ -519,14 +636,455 @@ function signal(r){
   s += Math.min(pos,2) * 0.25 - Math.min(neg,2) * 0.25;
   return clamp(s, -1, 1);
 }
+/* 작가 칸에는 사람만 있지 않다. 영상은 「TMDB 2026」, 「원제 …」, 방송사가 적힌 것이 많아 「감독」이 있을 때만 사람으로 본다.
+   사람이 아니면 빈 값이고, 빈 값끼리는 같은 작가로 치지 않는다(12/25) */
+const authorOf = w => { const a = String(w.author || "").trim(); return /^(원제|TMDB)/.test(a) || (isVideo(w) && !/감독/.test(a)) ? "" : a; };
+/* ---------- 공통 추천 계산 (engine.js) ----------
+   책탑과 단골집이 함께 쓴다. 화면, 주소, 열쇠, 누구의 취향 값도 들어 있지 않다. 말투도 모른다. 까닭은 「무엇이 점수를 올렸는지」만 돌려준다.
+   작품 = { id, key: 같은 작품의 다른 판을 묶는 이름, by: 지은이, m: [종류마다 0~1], o: [소재], f: [기분 번호], lv: 수준, len: 쪽수나 길이, named: 이름난 목록 0~1, seen: 보여 준 횟수, by본: 이 작가를 며칠 사이에 보여 준 횟수,
+            rev: 평점 0~1, pop: 인기 0~1, co: 함께 빌린 책 0~1, plus: 앱이 더하는 점 }  모르는 값은 비워 둔다
+   반응 = { w: 작품, k: 'read'|'like'|'want'|'no'|'fav'|'on'|'off', s: 별점 1~5, n: 읽은 횟수, liked: 좋아요, u: 때(ms) }
+   물음 = { m: [종류마다 -1~1], o: {소재: -1~1}, mood: 기분 번호, lv: [[수준, 권수], ...], 바닥: [[수준, 0~1], ...] } */
+var 엔진 = (function () {
+  /* 바꿀 만한 숫자는 모두 여기에 있다. 앱마다 다르게 쓰려면 고친 것만 넘긴다 */
+  var 값 = {
+    수준: 30, 종류: 25, 작가: 28, // 좋아한 작가는 종류보다 크게 본다(12/25 석스님). 쏠림은 아래 작가쉼과 앱의 두 권 한도로 막는다
+    작가뺌: 2,                // 싫어요를 이만큼 받은 작가는 아주 뺀다
+    작가쉼: -4,               // 며칠 사이에 이 작가 책을 보여 준 횟수마다(세 번까지) 뺀다
+    소재: 10, 길이: 8, 이름난: 7, 본횟수: -5, 기분: 10,
+    평점: 0, 인기: 0, 함께: 0, // 둘째 판 자리. 켤 때는 인기 5를 넘기지 않는다(인기는 상한에서 자른다)
+    인기상한: .9,
+    반: 182.5, 바닥: .1,      // 며칠마다 절반으로 옅어지나, 아무리 오래돼도 남는 몫
+    물음권: 4,                // 별점이 이만큼 쌓이면 첫 질문의 답과 반반
+    기분권: 6,                // 기록이 이만큼 쌓이면 기분 점수가 절반
+    평균바탕: 3.5, 평균무게: 5, 별폭: 1.5, 좋음최소: .2, 나쁨최대: -.2,
+    좋아요: .35, 다시: .2,    // 별점에 더하는 몫
+    반응: { like: .6, want: .3, no: -.5, fav: .9, on: .3, off: 0 },
+    수준폭: .55, 길이폭: .5, 닮음: 25,
+    나눔: 1,                  // 종류가 여럿인 작품을 어떻게 볼까. 1이면 평균, .5면 맞는 것이 많을수록 유리(태그가 많은 단골집)
+    막음: { a: 2, k: 2, o: 2, m: 3 }, 남길종류: 3
+  };
+  function 섞은값(v) { var o = {}; Object.keys(값).forEach(function (k) { o[k] = 값[k]; }); Object.keys(v || {}).forEach(function (k) { o[k] = v[k]; }); return o; }
+  function 자름(x, a, b) { return Math.max(a, Math.min(b, x)); }
+  function 주종류(w, min) { var m = w.m || [], b = -1, t = min === undefined ? .001 : min; m.forEach(function (n, i) { if (n >= t && (b < 0 || n > m[b])) b = i; }); return b; }
+  function 가운데(a) { a = a.filter(function (x) { return x > 0; }).sort(function (x, y) { return x - y; }); return a.length ? a[Math.floor((a.length - 1) / 2)] : 0; }
+  // 사람마다 후하고 짠 것이 다르다. 그 사람의 평균에서 얼마나 떨어졌는지로 읽는다
+  function 평균별(반응, V) { var s = V.평균바탕 * V.평균무게, n = V.평균무게; 반응.forEach(function (e) { if (e.k === 'read' && e.s) { s += e.s; n++; } }); return s / n; }
+  function 세기(e, 평균, V) {
+    if (e.k !== 'read') return V.반응[e.k] || 0;
+    var g = e.s ? 자름((e.s - 평균) / V.별폭, -1, 1) : 0;
+    if (e.s >= 4) g = Math.max(g, V.좋음최소); else if (e.s === 3) g = Math.min(g, 0); else if (e.s) g = Math.min(g, V.나쁨최대);
+    if (!e.s || e.s > 2) { if (e.liked) g = Math.max(g, 0) + V.좋아요; if (e.n > 1) g = Math.max(g, 0) + Math.min(e.n - 1, 2) * V.다시; } // 별이 낮으면 다른 반응이 있어도 좋아한 것으로 보지 않는다
+    return Math.min(1.3, g);
+  }
+  function 옅음(e, now, V) { return Math.max(V.바닥, Math.pow(.5, Math.max(0, now - (e.u || now)) / 864e5 / V.반)); }
+
+  // 반응과 물음에서 취향을 배운다
+  function 배움(반응, 물음, now, 바꿈) {
+    var V = 섞은값(바꿈), q = 물음 || {}, 평균 = 평균별(반응, V), n = 0, reads = 0, M = [], O = {}, A = {}, K = {};
+    var ev = 반응.map(function (e) { var d = 옅음(e, now, V), g = 세기(e, 평균, V); if (e.k === 'read') { n += d; reads++; } else if (e.k === 'like' || e.k === 'no') n += d * .5; return { e: e, w: e.w, g: g * d, d: d }; });
+    function 더하기(T, k, g, v) { var x = T[k] || (T[k] = { s: 0, a: 0, c: 0 }); x.s += g * v; x.a += Math.abs(g) * v; x.c++; }
+    ev.forEach(function (z) {
+      (z.w.m || []).forEach(function (v, i) { M[i] = M[i] || { s: 0, a: 0, c: 0 }; M[i].s += z.g * v; M[i].a += Math.abs(z.g) * v; if (z.e.k === 'read' && v >= .5) M[i].c++; });
+      (z.w.o || []).forEach(function (k) { 더하기(O, k, z.g, 1); }); if (z.w.by) 더하기(A, z.w.by, z.g, 1); if (z.w.key) 더하기(K, z.w.key, z.g, 1);
+    });
+    var r = n / (n + V.물음권), 하나 = function (x, 덜) { return x ? x.s / (덜 + x.a) : 0; }, m = [], o = {}, a = {}, qm = q.m || [], qo = q.o || {}, len = Math.max(M.length, qm.length);
+    for (var i = 0; i < len; i++) m[i] = 자름((qm.length ? (1 - r) * (qm[i] || 0) + Math.max(r, .5) * 하나(M[i], 1) : 하나(M[i], 1)), -1, 1);
+    Object.keys(O).concat(Object.keys(qo)).forEach(function (k) { o[k] = 자름((1 - r) * (qo[k] || 0) + (q.o ? Math.max(r, .5) : 1) * 하나(O[k], 1), -1, 1); });
+    Object.keys(A).forEach(function (k) { a[k] = 하나(A[k], .5); });
+    // 수준은 평균 하나가 아니라 어디를 얼마나 읽었는지의 분포다
+    var L = (q.lv || []).map(function (x) { return x.slice(); }); ev.forEach(function (z) { if ((z.e.k === 'read' || z.e.k === 'fav') && z.w.lv > 0) L.push([z.w.lv, z.d * (z.e.s && z.e.s < 3 ? .5 : 1)]); });
+    var 높이 = function (lv) { return L.reduce(function (s, x) { var t = (lv - x[0]) / V.수준폭; return s + x[1] * Math.exp(-t * t); }, 0); }, 꼭 = 0, 어디 = 0;
+    for (var l = 1; l <= 6.5; l += .1) { var h = 높이(l); if (h > 꼭) { 꼭 = h; 어디 = l; } }
+    var 최근 = ev.filter(function (z) { return z.e.k === 'read' && z.w.len; }).sort(function (x, y) { return (y.e.u || 0) - (x.e.u || 0); });
+    return { V: V, ev: ev, n: n, reads: reads, m: m, o: o, a: a, c: M.map(function (x) { return x.c; }), mood: q.mood === undefined ? -1 : q.mood, 물음m: qm, 분포: L, 꼭수준: 어디,
+      맞음: function (lv) { if (!(lv > 0) || !꼭) return .5; var f = 높이(lv) / 꼭; (q.바닥 || []).forEach(function (b) { if (Math.abs(lv - b[0]) <= .6) f = Math.max(f, b[1]); }); return Math.min(1, f); },
+      길이: 가운데(최근.filter(function (z) { return z.g > 0; }).slice(0, 12).map(function (z) { return z.w.len; })) || 가운데(최근.slice(0, 12).map(function (z) { return z.w.len; })), 최근길이: 가운데(최근.slice(0, 8).map(function (z) { return z.w.len; })) };
+  }
+
+  // 되풀이된 싫어요. 작가, 같은 작품, 소재는 두 번, 종류는 세 번이면 뺀다. 좋아요가 더 많거나 나중에 다시 좋아하면 빼지 않는다
+  function 표들(w, 종류수) { var o = [], i = 주종류(w, .5); if (w.by) o.push('a' + w.by); if (w.key) o.push('k' + w.key); (w.o || []).forEach(function (k) { o.push('o' + k); }); if (i >= 0) o.push('m' + i); return o; }
+  function 막힘(반응, 종류들, 바꿈) {
+    var V = 섞은값(바꿈), T = {}, 별 = 반응.filter(function (e) { return e.k === 'read' && e.s; }), 다낮음 = 별.length >= 5 && 별.every(function (e) { return e.s < 3; }); // 무엇이든 낮게 주는 사람의 별점으로는 종류를 막지 않는다
+    반응.map(function (e, i) { var y = e.k === 'no' || e.s && e.s < 3 ? -1 : e.k === 'like' || e.k === 'fav' || e.s > 3 || e.liked ? 1 : 0; return [e.u || 0, i, y, e]; }).filter(function (x) { return x[2]; }).sort(function (a, b) { return a[0] - b[0] || a[1] - b[1]; })
+      .forEach(function (x) { 표들(x[3].w).forEach(function (k) { if (다낮음 && k[0] === 'm' && x[3].k === 'read') return; var t = T[k] || (T[k] = { y: 0, n: 0, r: 0 }); if (x[2] > 0) { t.y++; t.r = 0; } else { t.n++; t.r++; } }); });
+    var 막 = {}; Object.keys(T).forEach(function (k) { var t = T[k]; if (t.r >= V.막음[k[0]] && t.n > t.y) 막[k] = t.n - t.y; });
+    // 고를 종류가 몇 가지는 남게, 싫다고 한 횟수가 적은 종류부터 다시 연다
+    if (종류들) { var 닫힘 = 종류들.filter(function (i) { return 막['m' + i]; }).sort(function (a, b) { return 막['m' + a] - 막['m' + b]; }); while (닫힘.length && 종류들.length - 닫힘.length < V.남길종류) delete 막['m' + 닫힘.shift()]; }
+    return { 표: 막, 작품: function (w, main) { return 표들(w).concat(main >= 0 ? ['m' + main] : []).some(function (k) { return 막[k]; }); }, 종류: function (i) { return !!막['m' + i]; } };
+  }
+
+  // 아주 빼기(12/25 석스님: 싫어요를 두 번 받은 작가는 절대 다시 올리지 않는다). 점수와 상관없고, 시간이 지나도, 나중에 좋아해도 풀리지 않는다. 싫어요를 거둘 때만 풀린다
+  // 싫은것 = [{ who: [지은이들], key: 같은 작품이면 같은 글자 }]. 돌려주는 함수는 { who, key }를 받아 빼야 하면 true
+  function 이름틀(s) {
+    s = String(s || '').replace(/\s*[(\[].*?[)\]]/g, '').replace(/\s+(글|그림|글\s*[·.]?\s*그림|지음|엮음|저|원작)$/, ''); var 한 = /[가-힣]/.test(s), k = 한 ? s.replace(/[^가-힣]/g, '') : s.replace(/[^\w\u00C0-\uFFFF]/g, '').toLowerCase();
+    return { k: k, 줄임: 한 && /[A-Za-z]/.test(s) }; // J. K. 롤링처럼 첫 글자만 적은 이름
+  }
+  function 같은이(a, b) { if (!a.k || !b.k) return false; if (a.k === b.k) return true; var 긴 = a.k.length > b.k.length ? a : b, 짧 = 긴 === a ? b : a; return (a.줄임 || b.줄임) && 짧.k.length > 1 && 긴.k.slice(-짧.k.length) === 짧.k; }
+  function 뺌(싫은것) {
+    var 사람 = [], 책 = {}; 싫은것.forEach(function (x) { var who = (x.who || []).map(이름틀).filter(function (n) { return n.k; }); if (x.key) (책[x.key] = 책[x.key] || []).push(who);
+      if (who.length <= 3) who.forEach(function (n) { var g = 사람.filter(function (y) { return 같은이(y.n, n); })[0]; if (g) g.c++; else 사람.push({ n: n, c: 1 }); }); }); // 넷 넘게 함께 쓴 책으로는 사람을 세지 않는다
+    사람 = 사람.filter(function (y) { return y.c >= 값.작가뺌; });
+    return function (w) { var who = (w.who || []).map(이름틀); if (who.some(function (n) { return 사람.some(function (y) { return 같은이(y.n, n); }); })) return true;
+      return !!(w.key && 책[w.key] && 책[w.key].some(function (a) { return !a.length || !who.length || a.some(function (n) { return who.some(function (m) { return 같은이(n, m); }); }); })); };
+  }
+
+  // 점수. by에는 무엇이 몇 점을 보탰는지 남는다
+  function 점수(w, T) {
+    var V = T.V, m = w.m || [], sum = m.reduce(function (a, n) { return a + n; }, 0), by = {}, os = (w.o || []).map(function (k) { return [T.o[k] || 0, k]; }).sort(function (a, b) { return b[0] - a[0]; });
+    by.수준 = V.수준 * T.맞음(w.lv);
+    by.종류 = V.종류 * (sum ? m.reduce(function (s, n, i) { return s + n * (T.m[i] || 0); }, 0) / Math.pow(Math.max(sum, .7), V.나눔) : 0);
+    by.작가 = V.작가 * (T.a[w.by] || 0);
+    by.소재 = V.소재 * (os.length ? os[0][0] + Math.min(0, os[os.length - 1][0]) : 0);
+    by.길이 = V.길이 * (w.len && T.길이 ? Math.exp(-Math.pow(Math.log(w.len / T.길이) / V.길이폭, 2)) : .5);
+    by.이름난 = V.이름난 * (w.named || 0);
+    by.기분 = T.mood >= 0 ? V.기분 * ((w.f || []).indexOf(T.mood) >= 0 ? 1 : (w.f2 || []).indexOf(T.mood) >= 0 ? .4 : 0) * V.기분권 / (V.기분권 + T.n) : 0;
+    by.작가쉼 = V.작가쉼 * Math.min(3, w.by본 || 0);
+    by.본횟수 = V.본횟수 * Math.min(4, w.seen || 0);
+    if (V.평점) by.평점 = V.평점 * (w.rev === undefined || w.rev === null ? .5 : w.rev);
+    if (V.인기) by.인기 = V.인기 * Math.min(V.인기상한, w.pop === undefined || w.pop === null ? .5 : w.pop);
+    if (V.함께) by.함께 = V.함께 * (w.co || 0);
+    by.덤 = w.plus || 0;
+    var sc = 0; Object.keys(by).forEach(function (k) { sc += by[k]; });
+    return { sc: sc, by: by, 소재: os.length ? os[0][1] : null };
+  }
+
+  // 두 작품이 얼마나 닮았나. 겹치는 특징 ÷ 두 작품의 특징
+  function 특징(w) { var o = []; (w.m || []).forEach(function (n, i) { if (n >= .5) o.push('m' + i); }); (w.o || []).forEach(function (k) { o.push('o' + k); }); if (w.by) o.push('a' + w.by); return o; }
+  function 닮음(a, b) { var x = 특징(a), y = 특징(b), c = x.filter(function (k) { return y.indexOf(k) >= 0; }).length; return x.length + y.length - c ? c / (x.length + y.length - c) : 0; }
+
+  /* 여섯 고르기. 자리마다 순서대로 채운다. list = [{w, sc, ...}], 자리 = [{이름, n, 맞나(b), 값(b), 느슨}]
+     한도(b, 고른것, 느슨)가 거짓이면 넣지 않는다. 이미 고른 것과 닮을수록 점수를 깎는다 */
+  function 고르기(list, 자리, 한도, 수, 바꿈) {
+    var V = 섞은값(바꿈), out = [];
+    자리.forEach(function (z) {
+      for (var i = 0; i < z.n && out.length < 수; i++) {
+        var best = null, top = -1e9;
+        list.forEach(function (b) {
+          if (out.some(function (o) { return o === b || o.w.id === b.w.id || o.w.key && o.w.key === b.w.key; }) || z.맞나 && !z.맞나(b) || !한도(b, out, z.느슨 || 0)) return;
+          var s = (z.값 ? z.값(b) : b.sc) - V.닮음 * out.reduce(function (m, o) { return Math.max(m, 닮음(o.w, b.w)); }, 0);
+          if (s > top) { top = s; best = b; }
+        });
+        if (!best) return; best.자리 = z.이름; out.push(best);
+      }
+    });
+    return out;
+  }
+  return { 값: 값, 배움: 배움, 막힘: 막힘, 뺌: 뺌, 점수: 점수, 고르기: 고르기, 닮음: 닮음, 주종류: 주종류, 세기: 세기, 평균별: 평균별 };
+})();
+/* ── 공통 추천 계산 붙이기(12/25 석스님 "독서기록장과 단골집 책 추천 시스템 로직은 같이 가자") ──
+   취향 점수의 태그와 작가 몫만 engine.js로 바꾼다. 60·30·10, 칸 규칙, 매주 월요일 교체, 손으로 고른 추천, 물어보기 취향은 앞의 것을 그대로 쓴다 */
+const 단골값 = {
+  수준: 0, 종류: 25, 작가: 28, 소재: 0, 길이: 0, 이름난: 0, 기분: 0, 작가쉼: 0, 본횟수: 0, // 작가쉼과 본횟수는 회차 벌점에서 따로 본다
+  닮음: 12, 나눔: .5,
+  물음권: 30,              // 석스님이 직접 답하신 취향이 자세해서, 별점 서른 개쯤 되어야 답과 별점이 반반이 된다
+  반응: { like: .6, want: .3, no: -.15, fav: .9, on: .3, off: 0 },
+  바탕: .586, 기울기: .0964       // 새 계산의 눈금을 예전 취향 점수에 맞춘다(견주기.js가 잰 값)
+};
+const 싫음 = r => !!r && !r.deleted && (r.status === "dismissed" || (r.stars > 0 && r.stars <= 2)); // 별 하나나 둘, 「관심 없음」. 「안 볼래요」는 4주 쉬는 것이라 싫어요로 세지 않는다
+/* 지은이 이름들. 영상은 감독, 연출, 극본만 사람으로 보고 배우와 방송사는 빼며, 책은 옮긴이와 감수를 뺀다 */
+const whoOf = w => {
+  const a = String(w.author || "");
+  if (isVideo(w)){
+    const out = [], d = a.match(/^(.+?)\s*감독/); if (d) out.push(...d[1].split("·"));
+    for (const m of a.matchAll(/(?:연출·극본|극본|연출)\s+([^·,]+)/g)) out.push(m[1]);
+    return [...new Set(out.map(x => x.trim()).filter(Boolean))];
+  }
+  if (/^(원제|TMDB)/.test(a)) return [];
+  return a.replace(/\([^)]*\)/g, "").split("·").map(x => x.replace(/ 외$/, "").trim()).filter(Boolean);
+};
+let 태그번 = null, 작품칸 = {};
+function 칸으로(w){
+  if (!태그번){ 태그번 = {}; [...new Set(D.works.flatMap(x => x.tags))].forEach((t, i) => 태그번[t] = i); }
+  if (작품칸[w.id]) return 작품칸[w.id];
+  const m = new Array(Object.keys(태그번).length).fill(0), 큰말 = Object.keys(태그번).filter(t => t.length > 1);
+  for (const t of w.tags){ m[태그번[t]] = GENERIC.some(g => t.includes(g)) ? .5 : 1; for (const k of 큰말) if (k !== t && t.includes(k)) m[태그번[k]] = Math.max(m[태그번[k]], .6); }
+  const who = whoOf(w); return (작품칸[w.id] = {id: w.id, key: (w.video ? "v|" : "b|") + w.ip, by: who[0] || "", who, m, o: []});
+}
+/* 별점에서 배운다. 예전 learn이 만든 L에 새 계산의 취향(T)과 아주 뺄 작가(ban)를 함께 담는다 */
+function 배우기(L){
+  칸으로(D.works[0]);
+  const ev = Object.entries(S.ratings).filter(([id, r]) => W[id] && r && !r.deleted && (r.stars || r.status !== "read")).map(([id, r]) => ({w: 칸으로(W[id]), k: r.stars ? "read" : "no", s: r.stars || undefined, u: r.at}));
+  const 말 = {}; for (const n of S.talk.notes){ if (n.off) continue; for (const t of n.more || []) 말[t] = (말[t] || 0) + .35; for (const t of n.less || []) 말[t] = (말[t] || 0) - .35; }
+  const m = Object.keys(태그번).map(t => clamp(basePref(t) + Object.keys(말).reduce((s, k) => s + (t === k || t.includes(k) ? 말[k] : 0), 0), -1, 1));
+  L.T = 엔진.배움(ev, {m}, Date.now(), 단골값);
+  L.ban = 엔진.뺌(Object.entries(S.ratings).filter(([id, r]) => W[id] && 싫음(r)).map(([id]) => ({who: 칸으로(W[id]).who})));
+  return L;
+}
+const 취향몫 = (w, L) => { const b = 엔진.점수(칸으로(w), L.T).by; return b.종류 + b.작가; };
+/* 칸마다 열 편. 규칙의 자리부터 채우되 닮은 작품은 뒤로 밀고, 다섯째 자리에 취향 밖 작품 한 편을 둔다 */
+function 새고르기(sec, good, all, pins, L, reference){
+  const rules = (D.rules || {})[sec] || [], G = new Set(good.map(c => c.id)), 맞 = (b, g) => matchRule(W[b.w.id], g.match);
+  const list = all.map(c => ({w: 칸으로(W[c.id]), sc: c.adj * 20, c})), 취 = Object.fromEntries(list.map(b => [b.w.id, 취향몫(W[b.w.id], L)]));
+  const 한도 = (b, out, 느슨) => !(b.w.by && out.filter(o => o.w.who.some(n => b.w.who.includes(n))).length >= 2) && (느슨 || rules.every(g => !맞(b, g) || out.filter(o => 맞(o, g)).length < g.max));
+  // 취향 밖: 취향 점수가 칸의 아래쪽 3분의 1이고, 싫어하시는 결은 없으며, 평점과 화제성이 높은 작품. 한글 제목만. 최근에 보여 드린 것은 뒤로
+  const 줄 = Object.values(취).sort((a, b) => a - b), 아래 = q => 줄[Math.floor((줄.length - 1) * q)], 싫은결 = w => w.tags.some(t => L.T.m[태그번[t]] < -.1);
+  const 밖 = (q, 알림) => b => 취[b.w.id] <= 아래(q) && /[가-힣]/.test(W[b.w.id].title) && (!알림 || (W[b.w.id].pop ?? 50) >= 50 && (W[b.w.id].rev ?? 60) >= 60) && !(q < 1 && 싫은결(W[b.w.id])) && !pins.includes(b.w.id), 밖값 = b => -.2 * pct(b.c.raw) + .3 * (W[b.w.id].rev ?? 60) + .1 * (W[b.w.id].pop ?? 50) + (b.c.adj - b.c.key) * 20;
+  const 자리 = [{이름: "고정", n: pins.length, 맞나: b => pins.includes(b.w.id), 느슨: 1}, ...[[1 / 3, 1], [1 / 2, 1], [1 / 2, 0], [1, 0]].map(([q, 알림]) => ({이름: "취향 밖", n: 1, 맞나: 밖(q, 알림), 값: 밖값, 하나: 1}))]; // 맞는 것이 없으면 조금씩 넓힌다
+  for (const g of rules) 자리.push({이름: g.name, n: g.min, 맞나: b => G.has(b.w.id) && 맞(b, g), 규칙: g});
+  const out = [];
+  for (const z of 자리){ // 규칙 자리는 이미 채운 만큼 덜 고른다
+    const have = z.하나 ? out.filter(o => o.자리 === z.이름).length : z.규칙 ? out.filter(o => 맞(o, z.규칙)).length : 0, 더 = Math.max(0, z.n - have);
+    if (더) 뽑기(out, list, z, 더, 한도);
+    if (z.규칙){ const 모자람 = z.n - out.filter(o => 맞(o, z.규칙)).length; if (모자람 > 0) 뽑기(out, list, {이름: z.이름, 맞나: b => 맞(b, z.규칙)}, 모자람, 한도); }
+  }
+  뽑기(out, list, {이름: "점수", 맞나: b => G.has(b.w.id)}, TOP_N, 한도); 뽑기(out, list, {이름: "점수", 맞나: b => G.has(b.w.id), 느슨: 1}, TOP_N, 한도); 뽑기(out, list, {이름: "점수", 느슨: 1}, TOP_N, 한도);
+  const 밖것 = out.find(o => o.자리 === "취향 밖"), 나머지 = out.filter(o => o !== 밖것).sort((a, b) => b.sc - a.sc).map(o => o.w.id);
+  if (밖것){ 나머지.splice(SHOW_N - 1, 0, 밖것.w.id); if (!reference) S.explore[sec] = 밖것.w.id; }
+  return 나머지;
+}
+function 뽑기(out, list, z, n, 한도){ // 이미 고른 것까지 견주어 engine.js로 하나씩 더한다
+  for (let i = 0; i < n && out.length < TOP_N; i++){
+    const 앞 = out.slice(), r = 엔진.고르기(list.filter(b => !앞.some(o => o.w.id === b.w.id || o.w.key === b.w.key)).map(b => ({...b, sc: (z.값 ? z.값(b) : b.sc) - 단골값.닮음 * 앞.reduce((m, o) => Math.max(m, 엔진.닮음(o.w, b.w)), 0), 원: b})), [{이름: z.이름, n: 1, 맞나: z.맞나, 느슨: z.느슨}], (b, _, l) => 한도(b, 앞, l), 1, 단골값)[0];
+    if (!r) return; r.원.자리 = z.이름; out.push(r.원);
+  }
+}
+const VIDEO_CREATOR_VETO = true;
+const videoSection = sec => SEC[sec]?.kind === "video";
+function videoBelongs(w, sec){
+  const o = w?.origin;
+  if (!w?.video || !videoSection(sec) || w.section !== sec || !o || o.hold || !o.original || !o.id ||
+      (w.tmdb && w.tmdb !== o.id) || !Array.isArray(o.countries) || !o.countries.length ||
+      !/^[a-z]{2,3}$/.test(o.lang) || ["xx","und","mul"].includes(o.lang)) return false;
+  if (!o.countries.every(c=>typeof c==="string" && /^[A-Z]{2}$/.test(c))) return false;
+  const kr = o.lang === "ko", movie = o.kind === "movie";
+  if (o.format && (["tvSpecial","tvEpisode","tvShort"].includes(o.format) ||
+      ["tvSeries","tvMiniSeries"].includes(o.format) === movie)) return false;
+  if (!movie && o.kind !== "tv" || w.medium !== (movie ? "영화" : "드라마") && w.medium !== "애니메이션") return false;
+  if (o.primary && (o.primary === "한국") !== kr) return false;
+  return o.countries.some(c => (c === "KR") === kr)
+    && sec === (kr ? "k" : "f") + (movie ? "movie" : "drama");
+}
+function videoCreators(w){
+  if (Array.isArray(w.creators)) return [...new Set(w.creators
+    .filter(p=>p?.id && (p.role==="director" || p.role==="writer")).map(p=>p.id))];
+  const text = (w.author || "").trim();
+  if (/^(원제|TMDB)/.test(text)) return [];
+  const names = new Set();
+  const add = s => s.split(/[·,\/]/).map(n => n.trim()).filter(Boolean).forEach(n => names.add(n));
+  // 앞쪽 공동 감독, '이름 연출·이름 극본', '방송사 · 배우 · 극본 이름'을 구별한다.
+  const directors = text.match(/^([^·,]+(?:[·,]\s*[^·,]+)*)\s+감독(?:\s|$)/);
+  if (directors && !/\s·\s/.test(directors[1])) add(directors[1]);
+  for (const part of text.replaceAll("연출·극본","극본").split(/\s*·\s*/)){
+    const m = part.match(/^(?:감독|연출|극본|각본|작가)\s+(.+)$/) || part.match(/^(.+?)\s+(?:감독|연출|극본|각본|작가)$/);
+    if (m) add(m[1]);
+  }
+  return [...names];
+}
+// 분류가 누락된 재빌드에서는 같은 기기에서 검증한 동일 판만 복구한다.
+// 식별용 포스터 경로와 작품 메타데이터만 보관한다. 별점·취향과 분리한다.
+const videoData=new WeakMap();
+function checkVideoData(){
+  if (videoData.has(D)) return videoData.get(D);
+  const key="dangol.video.origins.v1", saved=store.get(key)||{}, next={};
+  let missing=0,reused=0;
+  for (const w of D.works){
+    if (!w.video) continue;
+    const old=saved[w.id], edition=JSON.stringify([w.title,w.year,w.medium,w.tmdb||null,w.poster]);
+    if (!w.origin && w.poster && old?.edition===edition && old.origin && videoBelongs({...w,origin:old.origin},old.section)){
+      w.origin=old.origin; w.section=old.section; reused++;
+    }
+    if (videoBelongs(w,w.section)){
+      if (w.poster) next[w.id]={edition,origin:w.origin,section:w.section};
+    } else if (!w.origin?.hold) missing++;
+  }
+  if (Object.keys(next).length) store.set(key,next);
+  const state={missing,reused,empty:missing>0 && !D.works.some(w=>w.video && videoBelongs(w,w.section))};
+  videoData.set(D,state); return state;
+}
+function showVideoNotice(){
+  const {missing,reused}=checkVideoData();
+  const note=[missing ? "제작국·원어 확인이 필요한 "+missing+"편은 추천에서 뺐어요. 자료가 갱신되면 다시 열어 주세요." : "",
+    reused ? "이 기기에서 앞서 분류를 확인한 "+reused+"편을 불러왔어요." : ""].filter(Boolean);
+  if (note.length) $("#board").insertAdjacentHTML("afterbegin",'<p class="pnote" role="status" style="padding:14px var(--side) 0">'+note.join(" ")+'</p>');
+}
+
+// #520의 태그 벡터·별점·감쇠 계산을 영상 기록으로만 학습한다.
+// 여러 역할로 참여한 사람도 한 작품에서 한 번만 배우도록 인물 키를 분리한다.
+// 공통 엔진의 종류 계산과 같은 벡터에서 0인 성분만 생략한다.
+const videoVectors=new WeakMap();
+function videoVector(w){
+  if (videoVectors.has(w)) return videoVectors.get(w);
+  const box=칸으로(w), keys=[], weights=[];
+  box.m.forEach((weight,i)=>{if (weight){ keys.push(i); weights.push(weight); }});
+  const value={box:{...box,m:weights},keys};
+  videoVectors.set(w,value);return value;
+}
+function tagScore(w,t,m){
+  const {box,keys}=videoVector(w);
+  return 엔진.점수(box,{...t,m:keys.map(i=>m[i])}).by.종류;
+}
+function videoCenter(t){
+  // 태그 신호 중앙값을 바탕점에 맞춰 높은 별점이 몰려도 백분율이 포화되지 않게 한다.
+  const a=D.works.filter(w=>w.video && videoBelongs(w,w.section)).map(w=>tagScore(w,t,t.m)).sort((a,b)=>a-b);
+  if (!a.length) return 0;
+  return Math.max(0,(a[Math.floor((a.length-1)/2)]+a[Math.floor(a.length/2)])/2);
+}
+function videoLearn(){
+  checkVideoData();
+  const events=[], seen=new Set(), dislikes=new Map();
+  for (const [id,r] of Object.entries(S.ratings)){
+    const w=W[id];
+    if (!w?.video || !r || r.deleted) continue;
+    if (r.status==="skip"){ if (!activeRating(id)) continue; }
+    else seen.add(w.ip);
+    if (r.status!=="skip" && 싫음(r)) for (const key of videoCreators(w)){
+      if (!dislikes.has(key)) dislikes.set(key,new Set());
+      dislikes.get(key).add(w.ip||id);
+    }
+    if (r.status==="read" && !r.stars) continue;
+    const k=r.status==="dismissed" ? "no" : r.status==="skip" ? "skip" : "read";
+    events.push({w:칸으로(w),k,s:k==="read" && r.stars!==3 ? r.stars : undefined,u:r.at});
+  }
+  const opts={...단골값,반응:{...단골값.반응,no:-1,skip:SKIP_SIG}};
+  const tags=Object.keys(태그번), answers=tags.map(t=>clamp(basePref(t),-1,1));
+  const notes=tags.map(()=>0);
+  for (const n of S.talk.notes) if (!n.off) for (const [list,sign] of [[n.more,1],[n.less,-1]]){
+    for (const key of list||[]) tags.forEach((t,i)=>{ if (t.includes(key)) notes[i]+=sign*.35; });
+  }
+  const m=answers.map((x,i)=>clamp(x+notes[i],-1,1));
+  const trained=엔진.배움(events,{m},Date.now(),opts);
+  const people=new Map();
+  for (const {w,e,g} of trained.ev){
+    if (!g || e.k==="skip") continue;
+    for (const key of videoCreators(W[w.id])){
+      const p=people.get(key)||{sum:0,weight:0};
+      p.sum+=g;p.weight+=Math.abs(g);people.set(key,p);
+    }
+  }
+  const prior=opts.물음권/(opts.물음권+trained.n);
+  return {trained,center:videoCenter(trained),answers:answers.map(x=>x*prior),notes:m.map((x,i)=>(x-answers[i])*prior),
+    people,seen,bad:new Map([...dislikes].map(([k,v])=>[k,v.size])),cache:new Map(),lists:new Map()};
+}
+function videoScore(w,L){
+  const v=L.video;
+  if (v.cache.has(w.id)) return v.cache.get(w.id);
+  const people=videoCreators(w),by=people.map(k=>v.people.get(k)).filter(Boolean);
+  const person=by.reduce((s,p)=>s+p.sum/(.5+p.weight),0)/Math.max(1,by.length);
+  const tags=m=>tagScore(w,v.trained,m);
+  const answer=tags(v.answers),talk=tags(v.notes),total=tags(v.trained.m);
+  const extras=scoreExtras(w,0),s=단골값.기울기;
+  // 기여도는 #520의 pct 변환 전 취향 원점수다. 최종 %는 한 번만 변환한다.
+  const parts={기본:단골값.바탕,눈금:-s*v.center,답변:s*answer,평가:s*(total-answer-talk),창작자:s*단골값.작가*person,대화:s*talk,기타:extras};
+  const raw=Object.values(parts).reduce((a,b)=>a+b,0);
+  const avoid=videoVector(w).keys.some(i=>v.trained.m[i]<-.1);
+  const item={raw,parts,people,avoid};
+  v.cache.set(w.id,item);return item;
+}
+function videoAllowed(w,sec,L,filter=false){
+  if (!videoBelongs(w,sec) || !ageOK(w) || w.dated || w.read && !MEMBER ||
+      activeRating(w.id) || L.video.seen.has(w.ip)) return false;
+  if (filter && (GENRE_ONLY[S.vf.genre] && !GENRE_ONLY[S.vf.genre].includes(sec) || !vfMatch(w))) return false;
+  return !VIDEO_CREATOR_VETO || !videoScore(w,L).people.some(n => L.video.bad.get(n)>=2);
+}
+function videoPool(sec,L,filter=false){
+  return D.works.filter(w => videoAllowed(w,sec,L,filter)).map(w => {
+    const {raw,people,avoid} = videoScore(w,L);
+    return {id:w.id,raw,people,avoid,key:rankKey(w,raw)};
+  });
+}
+function videoQuota(){
+  const names = new Map(), ips = new Set();
+  return c => {
+    const ip = W[c.id].ip;
+    if (ips.has(ip) || c.people.some(n => names.get(n)>=2)) return false;
+    ips.add(ip); for (const n of c.people) names.set(n,(names.get(n)||0)+1);
+    return true;
+  };
+}
+// 공통 엔진의 중복·유사도 감점과 묶음 규칙을 유지한다. 배우는 한도에 포함하지 않는다.
+function videoTen(sec,L,filter=false,fresh=false){
+  const salt=S.videoRoll?.[sec];
+  const signature=JSON.stringify([sec,filter&&S.vf.genre,filter&&S.vf.ott,!!fresh,salt?.seed,salt?.week]);
+  const cache=L.video.lists;
+  if (cache.has(signature)) return cache.get(signature);
+  const pool=videoPool(sec,L,filter),past=S.history.filter(h=>h.id!==roundId());
+  const recent=fresh?[]:past.slice(-3),since=past.at(-1)?.ver || past.at(-1)?.id?.slice(1) || "";
+  const roll=salt?.week===roundId() && salt.genre===(filter?S.vf.genre:"") && salt.ott===(filter?S.vf.ott:"") ? salt : null;
+  let seed=roll?.seed||1;
+  const jitter=()=>((seed=(Math.imul(seed,1664525)+1013904223)>>>0)/4294967296)*.3;
+  const appeared=(h,id)=>h.sections[sec]?.some(x=>x.id===id);
+  const chosen=new Set(MEMBER?[]:D.chosen||[]);
+  for (const c of pool){
+    const hits=recent.filter(h=>appeared(h,c.id)).length;
+    const repeats=c.people.length ? recent.filter(h=>h.sections[sec]?.some(x=>
+      x.id!==c.id && W[x.id]?.video && videoCreators(W[x.id]).some(n=>c.people.includes(n)))).length : 0;
+    const rotation=fresh?0:-ROT_PEN*hits-.2*repeats-(recent.length&&appeared(recent.at(-1),c.id)?LAST_PEN:0)
+      +(!hits&&past.some(h=>appeared(h,c.id))?COMEBACK:0);
+    c.adj=c.key+rotation+(W[c.id].added>since?NEW_BONUS:0)+(chosen.has(W[c.id].title)?CHOSEN_BONUS:0)
+      +(roll?jitter()-(roll.prev.includes(c.id) ? .65 : 0):0);
+  }
+  pool.sort((a,b)=>a.raw-b.raw||b.adj-a.adj);
+  const size=pool.length<5?0:Math.max(1,Math.min(Math.ceil(pool.length/3),pool.length-9));
+  const pin=c=>!MEMBER && PIN.has(c.id);
+  const outside=new Set(pool.slice(0,size).filter(c=>!pin(c)));
+  const rules=filter?[]:D.rules?.[sec]||[], match=(b,g)=>matchRule(W[b.c.id],g.match);
+  const list=pool.map(c=>{
+    const box=칸으로(W[c.id]);
+    // 닮음의 이진 특징만 전달한다. 모든 후보 쌍의 긴 영벡터 순회를 피한다.
+    const o=videoVector(W[c.id]).keys;
+    return {c,w:{id:c.id,key:box.key,by:c.people[0],o},sc:c.adj*20};
+  }).sort((a,b)=>b.sc-a.sc);
+  const slots=[{이름:"고정",n:Math.min(9,list.filter(b=>pin(b.c)).length),맞나:b=>pin(b.c),느슨:1}];
+  const exploreValue=b=>{
+    const c=b.c,q=videoQuality(W[c.id]);
+    return .3*q.rev+.1*q.pop-.2*pct(c.raw)+20*(c.adj-c.key)
+      -(c.avoid?200:0)-(/[가-힣]/.test(W[c.id].title)?0:100);
+  };
+  slots.push({이름:"탐색",n:1,맞나:b=>outside.has(b.c),값:exploreValue,느슨:1});
+  const preferred=b=>chosen.has(W[b.c.id].title)||pct(b.c.raw)>=55;
+  const regular=b=>!outside.has(b.c);
+  const allowed=(b,out,loose)=>!b.c.people.some(n=>out.filter(x=>x.c.people.includes(n)).length>=2)
+    && (loose||rules.every(g=>!match(b,g)||out.filter(x=>match(x,g)).length<g.max));
+  for(const g of rules){
+    for(const good of [true,false]) slots.push({이름:g.name,n:g.min,맞나:b=>regular(b)&&match(b,g)&&(!good||preferred(b)),rule:g});
+  }
+  slots.push({이름:"선호",n:10,맞나:b=>regular(b)&&preferred(b)},
+    {이름:"점수",n:10,맞나:regular,느슨:1},{이름:"추가 탐색",n:1,맞나:b=>outside.has(b.c),느슨:1});
+  // 앞서 채운 묶음별 자리를 중복 집계하지 않는다.
+  const out=[];
+  for (const z of slots){
+    if (out.length>=TOP_N) break;
+    const n=z.rule ? z.n-out.filter(x=>match(x,z.rule)).length : z.n;
+    if (n>0) 뽑기(out,list,z,n,allowed);
+  }
+  const extra=out.find(b=>b.자리==="탐색");
+  const ids=out.filter(b=>b!==extra).sort((a,b)=>b.sc-a.sc).map(b=>b.c.id);
+  if (extra) ids.splice(SHOW_N-1,0,extra.c.id);
+  const result={ids,explore:extra?.c.id,pool};
+  cache.set(signature,result);return result;
+}
+function videoShelf(sec,L,fresh=false,save=true){
+  if (checkVideoData().empty) return [];
+  const {ids,explore} = videoTen(sec,L,false,fresh || S.history.some(h=>h.id===roundId() && h.fresh));
+  const top = ids.slice(0,SHOW_N), bench = ids.slice(SHOW_N);
+  if (S.shown[sec]?.join()!==top.join() || S.bench[sec]?.join()!==bench.join() || S.explore[sec]!==explore){
+    S.shown[sec]=top; S.bench[sec]=bench;
+    if (explore) S.explore[sec]=explore; else delete S.explore[sec];
+    if (save) saveState();
+  }
+  return ids;
+}
+function rerollVideo(sec,L){
+  if (checkVideoData().empty){ toast("영상 분류 자료가 갱신되면 다시 열어 주세요."); return; }
+  const {genre,ott}=S.vf, filter=!!(genre||ott);
+  const {ids}=videoTen(sec,L,filter);
+  S.videoRoll ||= {};
+  S.videoRoll[sec]={week:roundId(),genre,ott,prev:ids.slice(0,SHOW_N),
+    seed:Math.floor(Math.random()*4294967296)};
+  if (!filter) videoShelf(sec,L);
+  saveState(); renderAll();
+  const n=videoTen(sec,L,filter).ids.length;
+  toast(n<TOP_N ? `이 조건에 맞는 작품은 ${n}편이에요.` : `${SEC[sec].name} 칸을 다시 골랐어요.`);
+}
+
 function learn(){
   const L = {tag:{}, author:{}, ip:{}};
-  if (!OWNER && !MEMBER && D.publicTaste){ const T = D.publicTaste; Object.assign(L.tag, T.tag || {}); Object.assign(L.author, T.author || {}); Object.assign(L.ip, T.ip || {}); return L; }
   for (const id in S.ratings){
     const r = S.ratings[id], w = W[id]; if (!w || r.deleted) continue;
     const s = signal(r); if (!s) continue;
     for (const t of w.tags){ let f = s < 0 && basePref(t) >= 0.6 ? 0.5 : 1; if (GENERIC.some(g => t.includes(g))) f *= 0.4; L.tag[t] = (L.tag[t] || 0) + 0.45 * s * f; }
-    L.author[w.author] = (L.author[w.author] || 0) + 0.6 * s;
+    const by = authorOf(w); if (by) L.author[by] = (L.author[by] || 0) + 0.6 * s;
     L.ip[w.ip] = (L.ip[w.ip] || 0) + 0.8 * s;
   }
   // 물어보기 대화에서 알게 된 취향(선생님이 직접 말한 것만)
@@ -535,6 +1093,9 @@ function learn(){
     for (const t of n.more || []) L.tag[t] = (L.tag[t] || 0) + 0.35;
     for (const t of n.less || []) L.tag[t] = (L.tag[t] || 0) - 0.35;
   }
+  배우기(L);
+  let video;
+  Object.defineProperty(L,"video",{get(){return video ??= videoLearn();}});
   return L;
 }
 function learnedTag(tag, L){
@@ -542,11 +1103,12 @@ function learnedTag(tag, L){
   for (const k in L.tag){ if (k === tag || (k.length > 1 && tag.includes(k)) || (tag.length > 1 && k.includes(tag))) v += L.tag[k]; }
   return clamp(v, -1.2, 1.2);
 }
-function rawScore(w, L){
-  let sum = 0; const n = w.tags.length || 1;
-  for (const t of w.tags) sum += basePref(t) + learnedTag(t, L);
-  let raw = sum / Math.sqrt(n);
-  raw += (L.author[w.author] || 0) + (L.ip[w.ip] || 0) * 0.5;
+function rawScore(w, L, bookReference=false){
+  if (w.video && !bookReference) return videoScore(w,L).raw;
+  let raw = 단골값.바탕 + 단골값.기울기 * 취향몫(w, L) + (L.ip[w.ip] || 0) * 0.5;
+  return scoreExtras(w,raw);
+}
+function scoreExtras(w,raw){
   if (w.checked) raw += 0.05;
   const pk = !MEMBER && (PICK[w.id] || NOTE[w.id]);
   if (pk) raw += (pk.badge === "찰떡" || pk.badge === "강력 추천" ? 0.7 : pk.badge === "좋아하실 거예요" ? 0.4 : 0.1) * (PICK[w.id] ? 1 : 0.6);
@@ -554,7 +1116,7 @@ function rawScore(w, L){
   // 완결작 위주(2026-12-03 선생님 답: 완결된 것 위주, 길이 상관없음)
   if ((!MEMBER || (S.quiz && S.quiz.completed)) && /완결|단권|개정증보판/.test(w.status || "")) raw += 0.12;
   if (MEMBER && S.quiz && S.quiz.newBias){ const y = parseInt(w.year, 10) || 0; if (y) raw += (y >= 2024 ? 1 : -0.5) * S.quiz.newBias; }
-  // 영상: 좋아하신 작가·작품이 원작이면 더한다(로또 1등도 출근합니다 = 서인하, 재벌집 막내아들 = 산경 등)
+  // 영상: 좋아하신 작가·작품이 원작이면 더한다
   if (!MEMBER && w.video && w.adapt && likedOrig(w.adapt)) raw += 0.35;
   const tw = S.talk.works[w.id];
   if (tw && !tw.off) raw += tw.signal === "want" ? 0.5 : tw.signal === "skip" ? -0.9 : 0;
@@ -572,19 +1134,15 @@ function sharedTags(a, b){
   return specific(a).filter(t => specific(b).some(u => u === t || (u.length > 1 && t.includes(u)) || (t.length > 1 && u.includes(t))));
 }
 function computeArchive(){
-  const out = {};
+  const out = {}, ban = learn().ban;
   for (const id in S.ratings){
-    const r = S.ratings[id]; if (signal(r) > -0.4) continue;
+    const r = S.ratings[id]; if (!싫음(r)) continue;
     const src = W[id]; if (!src) continue;
     for (const w of D.works){
-      if (w.id === id || isVideo(w) !== isVideo(src) || w.read || PIN.has(w.id) || activeRating(w.id) || S.restored[w.id] || out[w.id]) continue;
+      if (w.id === id || (isVideo(w) !== isVideo(src) && !ban(칸으로(w))) || w.read || (PIN.has(w.id) && !ban(칸으로(w))) || activeRating(w.id) || (S.restored[w.id] && !ban(칸으로(w))) || out[w.id]) continue;
       let why = "";
       if (w.ip === src.ip) why = "같은 작품의 다른 판이에요";
-      else if (authorKey(w.author) === authorKey(src.author)) why = "같은 작가의 작품이에요";
-      else {
-        const sh = sharedTags(w.tags, src.tags);
-        if ((w.section === src.section && sh.length >= 2) || sh.length >= 3) why = `비슷한 결이에요 (${sh.slice(0,3).join(", ")})`;
-      }
+      else if (ban(칸으로(w))) why = "싫다고 두 번 하신 작가예요"; // 비슷한 결은 치우지 않고 점수만 낮춘다
       if (why) out[w.id] = {from:id, why};
     }
   }
@@ -601,7 +1159,37 @@ const isOut = (id, A) => !!A[id] || !!activeRating(id) || !!(W[id] && (W[id].dat
 const POOL_PCT = 62, TOP_N = 10, SHOW_N = 5;
 const TASTE_W = 0.6, REV_W = 0.3, POP_W = 0.1;  // 2026-12-03 선생님 답: 취향 60 · 평점 30 · 화제성 10
 const hasQ = w => w.rev != null || w.pop != null;
-function blend(w, raw){ return TASTE_W * pct(raw) + REV_W * (w.rev ?? 60) + POP_W * (w.pop ?? 50); }
+// 주간 수집이 빠진 빌드도 기한이 지난 값과 같이 처리한다.
+function weeklyQuality(w){
+  const {imdb,country,net}=w.weekly||{};
+  const current=date=>{
+    const elapsed=Date.now()-Date.parse(date+"T00:00:00+09:00");
+    return elapsed>=0 && elapsed<15*DAY;
+  };
+  const [day,r,n]=Array.isArray(imdb)?imdb:[];
+  const known=current(day) && Number.isFinite(r) && r>=1 && r<=10 && Number.isSafeInteger(n) && n>0;
+  const rev=known ? Math.round(70+(10*r-70)*n/(n+500)) : 70;
+  const valid=x=>x && current(x.week) && Number.isInteger(x.rank) && x.rank>=1 && x.rank<=10;
+  const kr=valid(country), world=valid(net);
+  // 차트 밖과 미수집은 중립. 같은 흥행을 한국과 세계에서 두 번 가산하지 않는다.
+  const pop=50+Math.max(kr?4*(11-country.rank):0,world?2*(11-net.rank):0);
+  return {rev,pop,known,kr:!!kr,world:!!world};
+}
+function weeklyDisplay(w){
+  const {rev,pop,known,kr,world}=weeklyQuality(w);
+  const {imdb,country,net}=w.weekly||{};
+  const lines=[known ? 'IMDb '+imdb[0]+' '+imdb[1]+'/10 ('+imdb[2].toLocaleString("ko-KR")+'표), 표본 보정 후 '+rev+'점' : '최근 평점 없음, 기준 70점'];
+  if (kr) lines.push('넷플릭스 한국 '+country.week+' '+country.rank+'위');
+  if (world) lines.push('넷플릭스 세계 '+net.category+' '+net.week+' '+net.rank+'위'+
+    (net.weekly_hours_viewed?' ('+net.weekly_hours_viewed.toLocaleString("ko-KR")+'시간)':''));
+  if (!kr&&!world) lines.push('확인된 주간 순위 없음, 기준 50점');
+  return {...w,rev,pop,scoreNote:lines.join(" · ")+" · Information courtesy of IMDb (https://www.imdb.com). Used with permission."};
+}
+const videoQuality = weeklyQuality;
+function blend(w, raw){
+  const q=w.video ? videoQuality(w) : w;
+  return TASTE_W * pct(raw) + REV_W * (q.rev ?? 60) + POP_W * (q.pop ?? 50);
+}
 function inPool(w, raw){ return (D.chosen || []).includes(w.title) || pct(raw) >= POOL_PCT; }
 function rankKey(w, raw){ return blend(w, raw) / 20; }
 /* ── 나이(2026-12-03 v2.2 선생님 지시): 첫 질문에서 초등·중고등·성인을 고르면 그 나이에 맞는 작품만 후보로 쓴다.
@@ -612,20 +1200,24 @@ const ageNum = w => w.age === "전체" ? 0 : parseInt(w.age, 10) || (w.video ? 1
 // 성인용 서가: 어린이 태그 작품은 후보로 쓰지 않는다
 const ageOK = w => !w.tags.includes("어린이");
 const ageLabel = w => w.age === "전체" ? "전체" : w.age ? `${w.age}세` : "";
-function candidates(sec, L, A, skip, filt){
+function candidates(sec, L, A, skip, filt, bookReference=false){
+  if (videoSection(sec) && !bookReference) return videoPool(sec,L).filter(c=>!skip.has(c.id)&&(!filt||filt(W[c.id]))).sort((a,b)=>b.key-a.key);
   const usedIp = new Set([...skip].map(id => W[id] && W[id].ip));
   return D.works
     .filter(w => w.section === sec && ageOK(w) && !ratedOut(w) && !(w.read && !MEMBER) && !w.dated && !activeRating(w.id) && !A[w.id] && !skip.has(w.id) && !usedIp.has(w.ip) && (!filt || filt(w)))
-    .map(w => { const raw = rawScore(w, L); return {id:w.id, raw, key: rankKey(w, raw)}; })
+    .map(w => { const raw = rawScore(w,L,bookReference);
+      const key=bookReference ? (TASTE_W*pct(raw)+REV_W*(w.rev??60)+POP_W*(w.pop??50))/20 : rankKey(w,raw);
+      return {id:w.id,raw,key}; })
     .sort((a,b) => b.key - a.key);
 }
 const pinsOf = (sec, A) => MEMBER ? [] : [...PIN].filter(id => W[id] && W[id].section === sec && !isOut(id, A));
-function otherShown(sec){
+function otherShown(sec,reference=S.bookLinks?.[S.history.at(-1)?.id]){
   const out = new Set();
-  for (const s of D.sections){ if (s.id !== sec) for (const id of (S.shown[s.id] || (D.picks[s.id] || []).map(p => p.id))) out.add(id); }
+  for (const s of D.sections){ if (s.id !== sec) for (const id of (reference?.[s.id] || S.shown[s.id] || (D.picks[s.id] || []).map(p => p.id))) out.add(id); }
   return out;
 }
 function shelfOf(sec, L, A){
+  if (videoSection(sec)) return videoShelf(sec,L).slice(0,SHOW_N);
   // 손으로 고른 추천이 바뀌면(다시 추천을 누르지 않은 칸만) 새 목록으로 맞추고, 새로 들어온 작품에 '새로' 표시
   const sig = (D.picks[sec] || []).map(p => p.id).join(",");
   S.picksSig = S.picksSig || {};
@@ -644,10 +1236,11 @@ function shelfOf(sec, L, A){
   const pins = pinsOf(sec, A);
   const pool = candidates(sec, L, A, new Set([...kept, ...others, ...pins]));
   const ips = new Set(kept.map(id => W[id].ip));
+  const 셋째 = (id, l) => 칸으로(W[id]).who.some(n => l.filter(x => W[x] && 칸으로(W[x]).who.includes(n)).length >= 2);
   const bench = (S.bench[sec] || []).filter(id => W[id] && !isOut(id, A) && !kept.includes(id) && !others.has(id));
   const next = () => {
-    while (bench.length){ const id = bench.shift(); if (!ips.has(W[id].ip)){ ips.add(W[id].ip); S.bench[sec] = (S.bench[sec] || []).filter(x => x !== id); return id; } }
-    while (pool.length){ const c = pool.shift(); if (!ips.has(W[c.id].ip)){ ips.add(W[c.id].ip); return c.id; } } return null; };
+    while (bench.length){ const id = bench.shift(); if (!ips.has(W[id].ip) && !셋째(id, [...new Set([...kept, ...out])])){ ips.add(W[id].ip); S.bench[sec] = (S.bench[sec] || []).filter(x => x !== id); return id; } }
+    while (pool.length){ const c = pool.shift(); if (!ips.has(W[c.id].ip) && !셋째(c.id, [...new Set([...kept, ...out])])){ ips.add(W[c.id].ip); return c.id; } } return null; };
   const base = (D.picks[sec] || []).map(p => p.id).filter(id => W[id] && !W[id].read && !prev.includes(id) && !others.has(id) && !isOut(id, A));
   const nextBase = () => { while (base.length){ const id = base.shift(); if (!ips.has(W[id].ip)){ ips.add(W[id].ip); return id; } } return null; };
   const out = [];
@@ -700,8 +1293,8 @@ function pickTen(sec, good, all, pins){
   const rules = (D.rules || {})[sec] || [];
   const pick = [], ips = new Set(), authors = {}, cnt = rules.map(() => 0);
   const groupsOf = id => rules.map((g, i) => matchRule(W[id], g.match) ? i : -1).filter(i => i >= 0);
-  const ok = (id, strict) => !pick.includes(id) && !ips.has(W[id].ip) && (authors[W[id].author] || 0) < 2 && (!strict || groupsOf(id).every(i => cnt[i] < rules[i].max));
-  const take = id => { pick.push(id); ips.add(W[id].ip); authors[W[id].author] = (authors[W[id].author] || 0) + 1; for (const i of groupsOf(id)) cnt[i]++; };
+  const ok = (id, strict) => !pick.includes(id) && !ips.has(W[id].ip) && (authors[authorOf(W[id])] || 0) < 2 && (!strict || groupsOf(id).every(i => cnt[i] < rules[i].max));
+  const take = id => { pick.push(id); ips.add(W[id].ip); const by = authorOf(W[id]); if (by) authors[by] = (authors[by] || 0) + 1; for (const i of groupsOf(id)) cnt[i]++; };
   for (const id of pins) if (pick.length < TOP_N && W[id] && ok(id, false)) take(id);
   rules.forEach((g, i) => { for (const src of [good, all]) for (const c of src){ if (cnt[i] >= g.min || pick.length >= TOP_N) break; if (matchRule(W[c.id], g.match) && ok(c.id, true)) take(c.id); } });
   for (const c of good){ if (pick.length >= TOP_N) break; if (ok(c.id, true)) take(c.id); }
@@ -710,22 +1303,51 @@ function pickTen(sec, good, all, pins){
   const adj = Object.fromEntries(all.map(c => [c.id, c.adj]));
   return pick.sort((a, b) => (adj[b] ?? -99) - (adj[a] ?? -99));
 }
-function weeklyShelf(sec, L, A, recent, sinceDate, fresh){
+function weeklyShelf(sec, L, A, recent, sinceDate, fresh, reference){
+  if (videoSection(sec) && !reference) return videoShelf(sec,L,fresh,false);
   const CH = new Set(MEMBER ? [] : D.chosen || []);
   const lr = recent[recent.length - 1], lastShelf = new Set(lr && lr.sections[sec] ? lr.sections[sec].map(x => x.id) : []);
   const seen = id => recent.reduce((k, r) => k + (r.sections[sec] && r.sections[sec].some(x => x.id === id) ? 1 : 0), 0);
   // 한 번 추천했다가 고르지 않은 작품도 버리지 않는다: 최근 3회차에 없었으면 조금 올려 다시 꽂는다(2026-12-03 선생님 지시)
-  const ever = new Set(S.history.flatMap(h => (h.sections[sec] || []).map(x => x.id)));
-  const all = candidates(sec, L, A, otherShown(sec))
+  // 며칠 사이 보여 드린 작가의 다른 작품은 회차마다 4점(0.2×20)씩 뒤로
+  const 작가본 = w => { const who = 칸으로(w).who; return who.length ? recent.reduce((k, r) => k + ((r.sections[sec] || []).some(x => x.id !== w.id && W[x.id] && 칸으로(W[x.id]).who.some(n => who.includes(n))) ? 1 : 0), 0) : 0; };
+  const ever = new Set(S.history.flatMap(h => reference && S.bookLinks?.[h.id]?.[sec] || (h.sections[sec] || []).map(x => x.id)));
+  const all = candidates(sec,L,A,otherShown(sec,reference),null,!!reference)
     .map(c => ({...c, adj: c.key + (CH.has(W[c.id].title) ? CHOSEN_BONUS : 0) + (W[c.id].added && W[c.id].added > sinceDate ? NEW_BONUS : 0)
-      + (fresh ? 0 : - ROT_PEN * seen(c.id) - (lastShelf.has(c.id) ? LAST_PEN : 0) + (ever.has(c.id) && !seen(c.id) ? COMEBACK : 0))}))
+      + (fresh ? 0 : - ROT_PEN * seen(c.id) - 0.2 * Math.min(3, 작가본(W[c.id])) - (lastShelf.has(c.id) ? LAST_PEN : 0) + (ever.has(c.id) && !seen(c.id) ? COMEBACK : 0))}))
     .sort((a, b) => b.adj - a.adj);
   const good = all.filter(c => CH.has(W[c.id].title) || pct(c.raw) >= 55);
-  return pickTen(sec, good, all, pinsOf(sec, A));
+  return 새고르기(sec, good, all, pinsOf(sec, A), L, reference);
 }
+// #520은 지난주 영상과 원작이 같은 책을 뺀다. 이 비교에만 #520의 노출 ID를
+// 유지한다. 실제 영상 서가, 지난 추천, 대화에는 이 값을 표시하지 않는다.
+function bookReferences(L,A,recent,since,fresh){
+  const prev=S.bookLinks?.[S.history.at(-1)?.id]||{};
+  const refs=Object.fromEntries(secsOf("video").map(({id})=>[id,prev[id]||S.shown[id]||[]]));
+  const weeks=recent.map(h=>{
+    const sections={...h.sections};
+    for (const [sec,ids] of Object.entries(S.bookLinks?.[h.id]||{})) sections[sec]=ids.map(id=>({id}));
+    return {...h,sections};
+  });
+  for (const {id:sec} of secsOf("video")){
+    const ids=(!fresh&&!S.history.length)
+      ? candidates(sec,L,A,otherShown(sec,refs),null,true).map(c=>c.id)
+      : weeklyShelf(sec,L,A,weeks,since,fresh,refs);
+    refs[sec]=ids.slice(0,SHOW_N);
+  }
+  return refs;
+}
+
 function runRound(fresh){
+  checkVideoData();
   const rid = roundId();
-  if (!fresh && S.history.some(h => h.id === rid)) return null;
+  if (!fresh && S.history.some(h => h.id === rid)){
+    const L=learn();
+    S.bookLinks ||= {};
+    S.bookLinks[rid] ??= Object.fromEntries(secsOf("video").map(({id})=>[id,[...(S.shown[id]||[])]]));
+    for (const {id} of secsOf("video")) videoShelf(id,L);
+    return null;
+  }
   if (fresh) S.history = S.history.filter(h => h.id !== rid);
   const L = learn(), A = computeArchive();
   const first = !S.history.length;
@@ -735,15 +1357,18 @@ function runRound(fresh){
   const rec = {id: rid, ver: (D.version || "").slice(0, 10), at: Date.now(), sections: {}, out: {}, bench: {}};
   let changed = 0;
   const score = id => pct(rawScore(W[id], L));
+  let refs;
   for (const s of D.sections){
     const sec = s.id;
-    const old = shelfOf(sec, L, A).slice();
+    if (videoSection(sec) && checkVideoData().empty){ rec.sections[sec]=[]; rec.bench[sec]=[]; rec.out[sec]=[]; continue; }
+    if (!refs && videoSection(sec)) refs=bookReferences(L,A,recent,sinceDate,fresh);
+    const old = videoSection(sec) ? (S.shown[sec]||[]).filter(id=>videoAllowed(W[id],sec,L)) : shelfOf(sec,L,A).slice();
     const before = new Set(last && last.sections[sec] ? last.sections[sec].map(x => x.id) : old);
     let cur = old;
     const outs = [];
-    if (fresh || !first || (last && !last.sections[sec])){
+    if (videoSection(sec) || fresh || !first || (last && !last.sections[sec])){
       const top = weeklyShelf(sec, L, A, recent, sinceDate, fresh);
-      if (top.length){ cur = top.slice(0, SHOW_N); S.bench[sec] = top.slice(SHOW_N); rec.bench[sec] = S.bench[sec].slice(); }
+      if (top.length || videoSection(sec)){ cur = top.slice(0, SHOW_N); S.bench[sec] = top.slice(SHOW_N); rec.bench[sec] = S.bench[sec].slice(); }
       for (const id of new Set([...before, ...old])){
         if (cur.includes(id) || !W[id]) continue;
         const r = S.ratings[id] && !S.ratings[id].deleted ? S.ratings[id] : null;
@@ -758,12 +1383,14 @@ function runRound(fresh){
     rec.out[sec] = outs;
   }
   rec.changed = changed; if (fresh) rec.fresh = D.reset || true;
+  if (refs){ S.bookLinks ||= {}; S.bookLinks[rid]=refs; }
   S.history.push(rec); S.history.sort((a, b) => a.at - b.at);
   saveState();
   return rec;
 }
 
 function reroll(sec){
+  if (videoSection(sec)) return rerollVideo(sec,learn());
   const L = learn(), A = computeArchive();
   const prev = new Set(S.shown[sec] || []);
   const all = candidates(sec, L, A, otherShown(sec));
@@ -771,8 +1398,8 @@ function reroll(sec){
   const good = all.filter(c => pct(c.raw) >= 60);
   const pool = good.map(c => ({...c, j: c.key + (prev.has(c.id) ? 0 : 0.2) + Math.random() * 0.3})).sort((a,b) => b.j - a.j);
   const pick = [], ips = new Set(), authors = {};
-  const ok = c => !pick.includes(c.id) && !ips.has(W[c.id].ip) && (authors[W[c.id].author] || 0) < 2;
-  const take = c => { pick.push(c.id); ips.add(W[c.id].ip); authors[W[c.id].author] = (authors[W[c.id].author] || 0) + 1; };
+  const ok = c => !pick.includes(c.id) && !ips.has(W[c.id].ip) && (authors[authorOf(W[c.id])] || 0) < 2;
+  const take = c => { pick.push(c.id); ips.add(W[c.id].ip); const by = authorOf(W[c.id]); if (by) authors[by] = (authors[by] || 0) + 1; };
   for (const id of pinsOf(sec, A)) take({id});
   for (const c of pool){ if (pick.length >= 4) break; if (ok(c)) take(c); }
   const tries = jit(all.filter(c => ok(c) && pct(c.raw) >= 50 && !prev.has(c.id))).slice(0, 6);
@@ -794,12 +1421,13 @@ function bestTraits(w, L){
     return {t, s};
   }).filter(x => x.s > 0).sort((a,b) => b.s - a.s).map(x => x.t);
 }
+const josa = (t, a, b) => { const c = String(t).replace(/[^가-힣]+$/, "").slice(-1).charCodeAt(0); return t + (c >= 0xac00 && (c - 0xac00) % 28 ? a : b); };
 const fromNames = t => t.from.slice(0, 2).join("·");
 function auto(w, L){
-  const tr = bestTraits(w, L);
+  const tr = bestTraits(w, w.video ? {tag:{}} : L);
   const hook = tr.length ? `좋아하신 ${fromNames(tr[0])}에서 보인 '${tr[0].name}' 결이 이 작품에도 있어요.` : (w.forWhom ? `${w.forWhom}에게 맞는 작품이에요.` : w.intro);
   const why = [w.intro];
-  for (const t of tr.slice(0, 2)) why.push(`${fromNames(t)}을(를) 좋아하신 취향 중 '${t.name}'과 닿아 있어요.`);
+  for (const t of tr.slice(0, 2)) why.push(`${josa(fromNames(t), "을", "를")} 좋아하신 취향 가운데 '${t.name}'에 닿아 있어요.`);
   if (w.forWhom) why.push(`이런 분께 맞아요. ${w.forWhom}.`);
   const caution = [w.mood >= 4 ? "분위기가 어두운 편이에요." : "", w.entry >= 3 ? "처음 몇 장은 진입 장벽이 있어요." : "", /연재 중|미완/.test(w.status) ? "아직 완결되지 않았어요." : ""].filter(Boolean).join(" ") || "손으로 쓴 추천이 아니라 취향 점수로 고른 작품이에요.";
   return {hook, why, moment:"", caution, proof:w.buzz || ""};
@@ -808,7 +1436,17 @@ function plainCopy(w){
   const caution = [w.mood >= 4 ? "분위기가 어두운 편이에요." : "", w.entry >= 3 ? "처음 몇 장은 진입 장벽이 있어요." : "", /연재 중|미완/.test(w.status) ? "아직 완결되지 않았어요." : ""].filter(Boolean).join(" ") || "첫 질문 답과 별점으로 고른 작품이에요.";
   return {hook: w.forWhom ? `${w.forWhom}에게 맞는 작품이에요.` : w.intro, why: [w.intro], moment: "", caution, proof: w.buzz || ""};
 }
-function copyFor(w, L){ return MEMBER ? plainCopy(w) : (PICK[w.id] || NOTE[w.id] || auto(w, L)); }
+function copyFor(w, L){
+  const c = MEMBER ? plainCopy(w) : (PICK[w.id] || NOTE[w.id] || auto(w, L));
+  if (!w.video) return c;
+  const parts=videoScore(w,L).parts;
+  const detail=Object.entries(parts).filter(([,n])=>Math.abs(n)>=.005)
+    .map(([k,n])=>k+" "+(n>0?"+":"")+n.toFixed(2)).join(" · ");
+  const reason="취향 "+pct(rawScore(w,L))+"점 (변환 전 "+rawScore(w,L).toFixed(2)+" · "+detail+"). 종합 "+blend(w,rawScore(w,L)).toFixed(1)+"점.";
+  const names=[...new Set((w.creators||[]).filter(p=>p.role==="director"||p.role==="writer").map(p=>p.name))];
+  const credit=names.length ? ["연출·극본 "+names.slice(0,5).join(", ")+(names.length>5?" 외":"")] : [];
+  return {...c,why:[reason,...credit,...(c.why||[])],proof:""};
+}
 function badgeFor(w, raw, sec){
   if (PIN.has(w.id) && !MEMBER) return "강력 추천";
   if (S.explore[sec] === w.id && !PICK[w.id]) return "새로운 도전";
@@ -856,7 +1494,7 @@ function renderHistory(){
       if (ra && rb) return ra.rank - rb.rank; if (ra) return -1; if (rb) return 1;
       return seen.get(a) - seen.get(b);
     });
-    for (const id of order) if (W[id]) rows.push({id, sec});
+    for (const id of order) if (W[id] && (!videoSection(sec) || videoBelongs(W[id],sec))) rows.push({id,sec});
   }
   const head = `<tr><th class="work" scope="col">작품</th>${histSec === "all" ? `<th scope="col">칸</th>` : ""}${H.map((h, i) => `<th scope="col">${i + 1}회<br>${md(h.id)}</th>`).join("")}<th scope="col">내 기록</th></tr>`;
   const body = rows.map(({id, sec}) => {
@@ -894,20 +1532,7 @@ function openSheet(id){
     ["미리 알아 둘 점", c.caution],
     ["작품 정보", [w.medium, w.sub && isVideo(w) ? w.sub : "", w.year && (isVideo(w) ? `${w.year}년` : `${w.year}년 시작`), w.status, isVideo(w) && w.adapt ? `원작 ${w.adapt}` : ""].filter(Boolean).join(", ")],
   ].filter(Boolean);
-  $("#sheetBody").innerHTML = `
-    <button class="sheet__close" type="button" data-close aria-label="닫기">×</button>
-    <p class="sheet__badge">${esc(badgeFor(w, raw, sec))}</p>
-    <h2 class="sheet__title" id="sheetTitle">${esc(cleanTitle(w.title))}</h2>
-    <p class="sheet__by">${esc(w.author)}. ${esc(SEC[sec].name)} 칸${isVideo(w) ? (w.ott && w.ott.length ? `, ${esc(w.ott.join("·"))}` : "") : w.platform ? `, ${esc(w.platform)} 연재` : ""}</p>
-    <div class="sheet__links">${links}</div>
-    <div class="meter"><div class="meter__row"><span>취향 일치도${inPool(w, raw) ? " · 선호 풀" : ""}</span><span>${pct(raw)}%</span></div><div class="meter__bar"><i style="width:${pct(raw)}%"></i></div></div>
-    <div class="score3"><div><span>취향 60%</span><b>${pct(raw)}</b></div><div><span>평점 30%</span><b>${w.rev != null ? w.rev : "–"}</b></div><div><span>화제성 10%</span><b>${w.pop != null ? w.pop : "–"}</b></div></div>
-    <p class="scorenote">${w.scoreNote ? esc(w.scoreNote) : "평점·화제성 자료는 2주마다 채워요."} 점수는 취향 60%, 평점 30%, 화제성 10%로 매겨요. 별점은 다음 달 알고리즘 점검 때 무게를 다시 정하는 데 써요.</p>
-    <p class="sheet__hook">${esc(c.hook)}</p>
-    <ul class="why">${c.why.map(x => `<li>${esc(x)}</li>`).join("")}</ul>
-    <dl class="facts">${facts.map(([k,v]) => `<div><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`).join("")}</dl>
-    ${c.proof ? `<p class="proof">인기 근거: ${esc(c.proof)}${w.source ? ` <a href="${esc(w.source)}" target="_blank" rel="noopener">출처</a>` : ""}</p>` : ""}
-    <div class="rate">
+  const rateForm = `<div class="rate">
       <h3>${r ? (r.status === "skip" ? "안 볼래요로 쉬는 작품" : r.status === "dismissed" ? "관심 없다고 하신 작품" : isVideo(w) ? "본 작품 기록" : "읽은 책 기록") : isVideo(w) ? "다 보셨나요?" : "다 읽으셨나요?"}</h3>
       <p class="hint">별점을 남기면 ${isVideo(w) ? "본 작품" : "읽은 책"}으로 옮기고 그 자리에 다음 작품을 꺼내 둬요. 별 셋은 '볼 만했지만 비슷한 건 안 찾음'으로 읽고, 별 두 개 이하면 비슷한 작품도 보관함으로 옮겨요. 안 볼래요는 별점 없이 4주 쉬었다가 다시 후보로 돌아와요.</p>
       ${canRate() ? "" : `<p class="hint">별점·감상평은 로그인하면 남길 수 있어요. 내 별점은 내 서가에만 쓰여요.</p>`}
@@ -921,7 +1546,23 @@ function openSheet(id){
         ${r ? `<button class="textlink" type="button" id="clearRate">기록 지우기</button>` : ""}
       </div>
     </div>`;
-  const dlg = $("#sheet"); if (!dlg.open) dlg.showModal();
+  if (S.filled[id]){ delete S.filled[id]; saveState(); }
+  if (isVideo(w)) $("#sheetBody").innerHTML = videoSheetHTML(weeklyDisplay(w), L, raw, c, r, facts, rateForm);
+  else $("#sheetBody").innerHTML = `
+    <button class="sheet__close" type="button" data-close aria-label="닫기">×</button>
+    <p class="sheet__badge">${esc(badgeFor(w, raw, sec))}</p>
+    <h2 class="sheet__title" id="sheetTitle">${esc(cleanTitle(w.title))}</h2>
+    <p class="sheet__by">${esc(w.author)}. ${esc(SEC[sec].name)} 칸${isVideo(w) ? (w.ott && w.ott.length ? `, ${esc(w.ott.join("·"))}` : "") : w.platform ? `, ${esc(w.platform)} 연재` : ""}</p>
+    <div class="sheet__links">${links}</div>
+    <div class="meter"><div class="meter__row"><span>취향 일치도${inPool(w, raw) ? " · 선호 풀" : ""}</span><span>${pct(raw)}%</span></div><div class="meter__bar"><i style="width:${pct(raw)}%"></i></div></div>
+    <div class="score3"><div><span>취향 60%</span><b>${pct(raw)}</b></div><div><span>평점 30%</span><b>${w.rev != null ? w.rev : "–"}</b></div><div><span>화제성 10%</span><b>${w.pop != null ? w.pop : "–"}</b></div></div>
+    <p class="scorenote">${w.scoreNote ? esc(w.scoreNote) : "평점·화제성 자료는 2주마다 채워요."} 점수는 취향 60%, 평점 30%, 화제성 10%로 매겨요. 별점은 다음 달 알고리즘 점검 때 무게를 다시 정하는 데 써요.</p>
+    <p class="sheet__hook">${esc(c.hook)}</p>
+    <ul class="why">${c.why.map(x => `<li>${esc(x)}</li>`).join("")}</ul>
+    <dl class="facts">${facts.map(([k,v]) => `<div><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`).join("")}</dl>
+    ${c.proof ? `<p class="proof">인기 근거: ${esc(c.proof)}${w.source ? ` <a href="${esc(w.source)}" target="_blank" rel="noopener">출처</a>` : ""}</p>` : ""}
+    ${rateForm}`;
+  const dlg = $("#sheet"); if (!dlg.open) dlg.showModal(); $("#sheetBody").scrollTop = 0;
 }
 function paintStars(){
   document.querySelectorAll("[data-star]").forEach(b => { const n = +b.dataset.star; b.classList.toggle("on", n <= draftStars); b.setAttribute("aria-checked", String(n === draftStars)); });
@@ -957,7 +1598,7 @@ function commit(rec){
 
 /* ── 구글 시트 동기화 ── */
 const endpoint = () => store.get(K.endpoint) || (D.sync && D.sync.endpoint) || (D && D.endpoint) || "";
-let syncNote = "";
+let syncNote = "", pulled = false;
 function setSync(t){ syncNote = t; const el = $("#syncState"); if (el) el.textContent = t; }
 function tables(){
   const day = t => { const d = new Date(t); return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")} ${String(d.getHours()).padStart(2,"0")}:${String(d.getMinutes()).padStart(2,"0")}`; };
@@ -975,19 +1616,13 @@ function tables(){
 async function pushState(){
   if (MEMBER) return memberPush();
   const ep = endpoint(); if (!ep || !OWNER || !D.sync) return;
+  if (!pulled && !(await pullState())) return;   // 새 기기의 빈 기록이 시트의 별점을 덮지 않게
   const t = tables();
   try {
-    const res = await fetch(ep, {method:"POST", headers:{"Content-Type":"text/plain;charset=utf-8"}, body: JSON.stringify({token:D.sync.token, type:"state", state:{ratings:S.ratings, restored:S.restored, history:S.history, talk:S.talk, at:S.at}, table:t.ratings, archive:t.archive, history:t.history, talk:t.talk, talkNotes:t.talkNotes, publicTaste: publicTaste()})});
+    const res = await fetch(ep, {method:"POST", headers:{"Content-Type":"text/plain;charset=utf-8"}, body: JSON.stringify({token:D.sync.token, type:"state", state:{ratings:S.ratings, restored:S.restored, history:S.history, talk:S.talk, at:S.at}, table:t.ratings, archive:t.archive, history:t.history, talk:t.talk, talkNotes:t.talkNotes})});
     const j = await res.json();
     setSync(j.ok ? `구글 시트에 저장했어요. ${new Date().toLocaleTimeString("ko-KR")}` : `시트에 저장하지 못했어요. ${j.error || ""}`);
   } catch(e){ setSync("시트에 연결하지 못했어요. 설정에서 주소를 확인해 주세요."); }
-}
-function publicTaste(){
-  // 로그인 없이 보는 사람에게 줄 석스님 취향 무게(개별 별점·감상평은 넣지 않는다)
-  const L = learn(), r = o => Object.fromEntries(Object.entries(o).filter(([, v]) => Math.abs(v) >= 0.05).map(([k, v]) => [k, Math.round(v * 100) / 100]));
-  // seen: 석스님이 평가한 작품 id(별점·감상평 없이 목록만) — 로그인 안 한 화면에서도 다시 추천하지 않게
-  const seen = Object.entries(S.ratings).filter(([id, x]) => W[id] && x && !x.deleted && x.status !== "skip").map(([id]) => id);
-  return {tag: r(L.tag), author: r(L.author), ip: r(L.ip), seen, at: Date.now()};
 }
 async function pullState(){
   const ep = endpoint(); if (!ep || !OWNER || !D.sync) return false;
@@ -995,6 +1630,7 @@ async function pullState(){
     const res = await fetch(`${ep}?token=${encodeURIComponent(D.sync.token)}`);
     const j = await res.json();
     if (!j.ok){ setSync(`시트에서 불러오지 못했어요. ${j.error || ""}`); return false; }
+    pulled = true;
     const changed = mergeState(S, j.state);
     if (changed){ saveState(); renderAll(); }
     setSync(`구글 시트와 맞췄어요. ${new Date().toLocaleTimeString("ko-KR")}`);
@@ -1010,6 +1646,8 @@ function openSettings(){
       <label class="sr" for="ep">웹 앱 주소</label>
       <input id="ep" type="url" inputmode="url" placeholder="https://script.google.com/macros/s/…/exec" value="${esc(endpoint())}">
       <div class="rate__actions"><button class="pill" type="button" id="saveEp">연결하기</button><button class="pill pill--ghost" type="button" id="syncNow">지금 맞추기</button></div>
+      ${D.sync ? "" : `<p>지금은 별점이 이 기기에만 남아요. 예전 단골집 비번을 한 번만 넣으면 시트의 별점과 이어지고, 다음부터는 어느 기기에서도 묻지 않아요.</p>
+      <label class="sr" for="oldPass">예전 단골집 비번</label><input id="oldPass" type="password" autocomplete="off" placeholder="예전 단골집 비번"><div class="rate__actions"><button class="pill" type="button" id="oldGo">별점 잇기</button></div>`}
       <p class="sync-state" id="syncState">${esc(syncNote || (endpoint() ? "연결돼 있어요." : "아직 연결하지 않았어요."))}</p>
     </section>
     <section><h3>Claude에게 물어보기</h3>
@@ -1020,7 +1658,7 @@ function openSettings(){
       <p class="sync-state" id="aiState">${aiKey() ? `예전에 넣어 둔 키(끝자리 ${esc(aiKey().slice(-4))})는 이제 쓰지 않아요. 지워도 돼요.` : ""}</p>
     </section>
     <section><h3>기록 내려받기</h3><p>별점, 감상평, 보관함 상태를 파일로 저장해 둘 수 있어요.</p><div class="rate__actions"><button class="pill pill--ghost" type="button" id="exportState">파일로 받기</button></div></section>
-    <section><h3>계정</h3><p>${OWNER ? "석스님으로 들어와 있어요. 별점은 석스님 서가와 로그인 없이 보는 사람의 서가에 쓰여요." : MEMBER ? `${esc(ME.id)}님으로 들어와 있어요. 별점과 첫 질문 답은 ${esc(ME.id)}님 서가에만 쓰여요.` : "로그인하면 처음 질문 몇 개로 내 취향 서가를 만들 수 있어요."}</p><div class="rate__actions">${canRate() ? `<button class="pill pill--ghost" type="button" id="lockNow">로그아웃</button>` : `<button class="pill" type="button" id="ownerIn">로그인</button>`}${MEMBER ? `<button class="pill pill--ghost" type="button" id="redoQuiz">첫 질문 다시 하기</button>` : ""}</div></section>`;
+    <section><h3>로그인</h3><p>AI 작업실과 같은 로그인으로 들어와 있어요. 이 기기는 1년 동안 다시 묻지 않아요.</p></section>`;
   $("#settings").showModal();
 }
 
@@ -1048,7 +1686,7 @@ async function viaServer(body){
 const aiModel = () => { const m = String(store.get(K.aiModel) || '').replace(/^claude-(opus|sonnet)-5-5$/, 'claude-$1-5-6'); return AI_MODELS.some(x => x.id === m) ? m : AI_MODELS[0].id; };
 const aiModelName = () => (AI_MODELS.find(x => x.id === aiModel()) || AI_MODELS[0]).name;
 let chat = store.get(K.aiChat) || [], asking = false;
-const ASK_HINTS = ["이번 주말에 볼 영화 하나만 골라 줘요", "지금 서가에서 뭐부터 읽을까요?", "무빙 같은 작품 더 있어요?", "이번 주말에 한 번에 끝낼 만한 작품은요?", "웹툰 칸 다섯 작품을 비교해 줘요", "최근 별점으로 보면 제 취향이 어떻게 바뀌었나요?"];
+const ASK_HINTS = ["이번 주말에 볼 영화 하나만 골라 줘요", "지금 서가에서 뭐부터 읽을까요?", "요즘 볼 만한 드라마 있어요?", "이번 주말에 한 번에 끝낼 만한 작품은요?", "웹툰 칸 다섯 작품을 비교해 줘요", "최근 별점으로 보면 제 취향이 어떻게 바뀌었나요?"];
 
 function aiContext(){
   const L = learn(), A = computeArchive(), secName = id => (D.sections.find(s => s.id === id) || {}).name || id;
@@ -1074,20 +1712,20 @@ function aiContext(){
   if (arch.length) lines.push(`보관함(낮은 평가와 결이 비슷해 뺀 작품): ${arch.map(id => cleanTitle(W[id].title)).join(", ")}`);
   lines.push("지금 서가(칸별 순위, 배지, 일치도, 핵심):");
   D.sections.forEach(s => {
-    const ids = (S.shown[s.id] || (D.picks[s.id] || []).map(p => p.id)).filter(id => W[id]);
+    const ids = videoSection(s.id)?shelfOf(s.id,L,A):(S.shown[s.id] || (D.picks[s.id] || []).map(p => p.id)).filter(id => W[id]);
     lines.push(`[${s.name}]`);
     ids.forEach((id, i) => { const w = W[id]; lines.push(`${i + 1}. 「${cleanTitle(w.title)}」 ${w.author}${w.platform ? " · " + w.platform : ""} · ${badgeFor(w, rawScore(w, L), s.id)} · ${pct(rawScore(w, L))}% · ${keysFor(w, L).join(" / ")}`); });
   });
   lines.push("단골 책방 DB의 다른 후보(칸, 제목, 작가, 연재처, 태그, 소개, 일치도):");
   D.works.forEach(w => {
-    if (w.dated) return;
+    if (w.dated || w.video && !videoAllowed(w,w.section,L)) return;
     const tag = w.read ? "이미 읽음" : (S.ratings[w.id] && !S.ratings[w.id].deleted) ? "기록 있음" : A[w.id] ? "보관함" : "";
     lines.push(`- ${secName(w.section)} | 「${cleanTitle(w.title)}」 | ${w.author}${w.platform ? " | " + w.platform : ""} | ${(w.tags || []).join(",")} | ${(w.intro || "").slice(0, 70)} | ${pct(rawScore(w, L))}%${w.rev != null ? " | 리뷰 " + w.rev : ""}${w.pop != null ? " | 인기 " + w.pop : ""}${tag ? " | " + tag : ""}`);
   });
   return lines.join("\n");
 }
 function aiSystem(){
-  return `너는 맞춤 서가 「단골집」의 주인이다. 지금 쓰는 사람은 ${MEMBER ? ME.id + "님(회원)" : "석스님(고등학교 생물 교사, 이 서가를 만든 분)"}이고 아래에서 '선생님'은 이 사람을 가리킨다. 선생님이 웹소설·웹툰·무협·판타지·만화·경제·심리·과학(생물 6 + AI·뇌 4) 책과 영상(국내·해외 영화, 국내·해외 드라마)에 대해 묻는 것에 답한다. 영상은 볼 수 있는 OTT가 자료에 있으면 함께 말한다.
+  return `너는 맞춤 서가 「단골집」의 주인이다. 지금 쓰는 사람은 ${MEMBER ? ME.id + "님(회원)" : "석스님(이 서가를 만든 분)"}이고 아래에서 '선생님'은 이 사람을 가리킨다. 선생님이 웹소설·웹툰·무협·판타지·만화·경제·심리·과학(생물 6 + AI·뇌 4) 책과 영상(국내·해외 영화, 국내·해외 드라마)에 대해 묻는 것에 답한다. 영상은 볼 수 있는 OTT가 자료에 있으면 함께 말한다.
 지킬 것:
 - 반드시 한국어로만 쓴다(영어 문장 금지, 원제가 꼭 필요할 때만 괄호로). 해요체, 짧고 따뜻하게. 보통 3~8문장, 목록은 다섯 줄 이내.
 - 작품 제목은 꼭 「」로 감싼다(예: 「화산귀환」). 앱이 이 표시로 작품 카드를 연결한다.
@@ -1259,13 +1897,6 @@ function newThisRound(id, sec){
 /* 2026-12-03 선생님 "넷플릭스 디즈니+ 순위 받아오면 됨": 키노라이츠 OTT 순위 10위 안이면 "넷플릭스 3위" 표시 */
 const otRankTag = w => { const e = Object.entries(w.otRank || {}).filter(([, n]) => n <= 10).sort((a, b) => a[1] - b[1])[0];
   return e ? `<span class="tag tag--rank" title="키노라이츠 ${esc(e[0])} 인기 순위(${esc(D.otAt || "")})">${esc(e[0])} ${e[1]}위</span>` : ""; };
-function otBox(){  /* 영상 탭 맨 위: 지금 OTT 인기 순위(키노라이츠, 주 1회) — 서가 추천과 따로 보여 준다 */
-  const T = D.otTop || {}; if (S.mode !== "video" || !Object.keys(T).length) return "";
-  const byT = {}; for (const w of Object.values(W)) if (isVideo(w)) byT[cleanTitle(w.title).replace(/\s+/g, "")] = w;
-  const row = (o, ts) => `<div class="ot__row"><b>${esc(o)}</b><ol>${ts.slice(0, 10).map((t, i) => { const w = byT[t.replace(/\s+/g, "")];
-    return `<li>${i + 1}. ${w ? `<button type="button" class="ot__go" data-otgo="${esc(w.id)}">${esc(t)}</button>` : esc(t)}</li>`; }).join("")}</ol></div>`;
-  return `<section class="ot" aria-label="지금 OTT 인기 순위"><h2>지금 OTT 인기 <small>키노라이츠 ${esc(D.otAt || "")} 기준 · 내 취향과 무관한 전체 인기</small></h2>${Object.entries(T).map(([o, ts]) => row(o, ts)).join("")}</section>`;
-}
 function bookRow(w, sec, rank, L, bench){
   const raw = rawScore(w, L), r = S.ratings[w.id], done = r && !r.deleted && (r.stars || r.status === "read");
   const badge = badgeFor(w, raw, sec), open = openId === w.id, go = goLink(w);
@@ -1307,35 +1938,100 @@ function renderFilter(){
   if (S.mode !== "video"){ el.hidden = true; return; }
   el.hidden = false;
   const G = D.genres || VF_DEF.genres, O = D.otts || VF_DEF.otts;
-  const btn = (k, v, name) => `<button type="button" data-vf="${k}" data-v="${esc(v)}" aria-pressed="${S.vf[k] === v}">${esc(name)}</button>`;
-  const on = S.vf.genre || S.vf.ott;
-  el.innerHTML = `<div class="row" role="group" aria-label="장르"><span>장르</span>${btn("genre", "", "전체")}${G.map(g => btn("genre", g, GENRE_ONLY[g] ? `${g}(영화)` : g)).join("")}</div>
-    <div class="row" role="group" aria-label="볼 곳"><span>볼 곳</span>${btn("ott", "", "전체")}${O.map(o => btn("ott", o, o)).join("")}</div>
-    ${on ? `<p class="note">고른 조건 안에서 칸마다 TOP 10을 다시 세워 5위까지 보여 드려요. 이번 주 서가는 그대로예요.</p>` : ""}`;
+  const x = el.querySelector(".vbar") ? el.querySelector(".vbar").scrollLeft : 0;
+  el.innerHTML = `<div class="vbar" role="group" aria-label="장르와 볼 곳"><select id="vgenre" class="${S.vf.genre ? "on" : ""}" aria-label="장르"><option value="">모든 장르</option>${G.map(g => `<option value="${esc(g)}"${S.vf.genre === g ? " selected" : ""}>${esc(GENRE_ONLY[g] ? `${g}(영화)` : g)}</option>`).join("")}</select><i></i>${["", ...O].map(o => `<button type="button" data-vf="ott" data-v="${esc(o)}" aria-pressed="${S.vf.ott === o}">${o ? esc(o) : "모든 곳"}</button>`).join("")}</div>`;
+  el.querySelector(".vbar").scrollLeft = x;
 }
 function benchOf(sec, L, A, shown){
+  if (videoSection(sec)) return videoShelf(sec,L).filter(id=>!shown.includes(id)).slice(0,TOP_N-shown.length);
   const out = [], need = TOP_N - shown.length, ips = new Set(shown.map(id => W[id] && W[id].ip));
   for (const id of (S.bench[sec] || [])){ if (out.length >= need) break; if (W[id] && !isOut(id, A) && !shown.includes(id) && !ips.has(W[id].ip)){ out.push(id); ips.add(W[id].ip); } }
   if (out.length < need) for (const c of candidates(sec, L, A, new Set([...shown, ...out]))){ if (out.length >= need) break; if (!ips.has(W[c.id].ip)){ out.push(c.id); ips.add(W[c.id].ip); } }
   return out;
 }
-function filteredTop(sec, L, A, n){
-  const want = TOP_N, top = candidates(sec, L, A, new Set(), vfMatch), pick = [], ips = new Set();
-  for (const c of top){ if (pick.length >= want) break; if (!ips.has(W[c.id].ip)){ ips.add(W[c.id].ip); pick.push(c.id); } }
-  if (pick.length < want){
-    // 조건에 딱 맞는 게 모자라면 가까운 결(같은 볼 곳 → 장르 태그가 겹치는 것 → 점수순)로 10개를 채우고 '비슷한 결'로 표시
-    const g = S.vf.genre, o = S.vf.ott;
-    const rest = candidates(sec, L, A, new Set(pick)).filter(c => !pick.includes(c.id))
-      .map(c => ({...c, near: (o && (W[c.id].ott || []).includes(o) ? 2 : 0) + (g ? genreNear(W[c.id], g) : 0)}))
-      .sort((a, b) => b.near - a.near || b.key - a.key);
-    for (const c of rest){ if (pick.length >= want) break; if (!ips.has(W[c.id].ip)){ ips.add(W[c.id].ip); pick.push(c.id); NEAR.add(c.id); } }
-  }
-  return pick.slice(0, n || SHOW_N);
+function filteredTop(sec,L,A,n){
+  return videoTen(sec,L,true).ids.slice(0,n || SHOW_N);
+}
+/* ── 영상 탭 화면(12/25): 포스터는 TMDB 원본 주소를 그대로 부른다(shelf.json poster, 장부 docs/dangol/tools/posters.py가 넣음).
+   고르는 셈은 책과 같은 함수(shelfOf·filteredTop·benchOf)를 쓰고, 여기서는 보여 주기만 한다. ── */
+const poUrl = (w, size) => /^\/[\w.-]+$/.test(w.poster || "") ? `https://image.tmdb.org/t/p/${size}${w.poster}` : "";
+function posterHTML(w, big, lazy){
+  const u = poUrl(w, big ? "w780" : "w342");
+  return `<span class="po__t" aria-hidden="true">${esc(cleanTitle(w.title))}</span>${u ? `<img src="${u}"${big ? "" : ` srcset="${u} 342w, ${poUrl(w, "w500")} 500w" sizes="(min-width:1200px) 196px, (min-width:700px) 168px, 130px"`} alt=""${lazy ? ` loading="lazy"` : ""} decoding="async" referrerpolicy="no-referrer">` : ""}`;
+}
+const blurBg = w => { const u = poUrl(w, "w154"); return u ? `<div class="hero__bg" style="background-image:url('${u}')"></div>` : ""; };
+document.addEventListener("error", e => { if (e.target.matches && e.target.matches(".po img")) e.target.remove(); }, true);   // 그림이 안 오면 제목이 보인다
+const topRank = w => Object.entries(w.otRank || {}).filter(([, n]) => n <= 10).sort((a, b) => a[1] - b[1])[0];
+const videoMeta = w => [w.year, (w.sub || "").split(",")[0], ageLabel(w)].filter(Boolean).join(" · ");
+function filmHTML(w, sec, rank, L, manyNew){
+  const r = S.ratings[w.id], done = r && !r.deleted && (r.stars || r.status === "read"), top = topRank(w);
+  const flag = done ? (r.stars ? "★" + r.stars : "봤어요") : top ? `${top[0]} ${top[1]}위` : badgeFor(w, rawScore(w, L), sec) === "강력 추천" ? "강력 추천" : !manyNew && (newThisRound(w.id, sec) || S.filled[w.id]) ? "새로" : "";
+  return `<li><button class="film" type="button" data-open="${w.id}">
+    <span class="po">${posterHTML(w, false, true)}<span class="film__n">${rank}</span>${flag ? `<span class="film__f">${esc(flag)}</span>` : ""}</span>
+    <span class="film__t">${esc(cleanTitle(w.title))}</span>
+    <span class="film__m"><b>취향 ${pct(rawScore(w, L))}%</b><br>${NEAR.has(w.id) ? "비슷한 결" : esc((w.ott || [])[0] || "볼 곳 찾기")}</span></button></li>`;
+}
+function heroHTML(w, L, next){
+  const go = goLink(w), filt = S.vf.genre || S.vf.ott;
+  return `<section class="hero" aria-labelledby="heroT">${blurBg(w)}
+    <button class="hero__po" type="button" data-open="${w.id}" aria-label="${esc(cleanTitle(w.title))} 자세히"><span class="po">${posterHTML(w, true)}</span></button>
+    <div><p class="hero__k">${filt ? `${esc([S.vf.genre, S.vf.ott].filter(Boolean).join(", "))}에서 한 편만 본다면` : "오늘 한 편만 본다면"}</p>
+    <h2 id="heroT">${esc(cleanTitle(w.title))}</h2>
+    <p class="hero__m">${esc(videoMeta(w))} · 취향 ${pct(rawScore(w, L))}%</p>
+    <p class="hero__y">${esc(w.intro)}</p>
+    <div class="hero__a"><a class="vgo" href="${esc(go.url)}" target="_blank" rel="noopener">${esc(go.label)}</a><button class="vsub" type="button" data-open="${w.id}">왜 골랐나</button></div>
+    <p class="hero__s" ><button class="vtext" type="button" data-skip="${w.id}">안 볼래요, 다른 작품으로</button></p></div>
+    ${next.length ? `<div class="hero__n"><p>그다음으로 볼 만한 작품</p><div>${next.map(x => `<button class="film" type="button" data-open="${x.id}"><span class="po">${posterHTML(x)}</span><span class="film__t">${esc(cleanTitle(x.title))}</span><span class="film__m"><b>취향 ${pct(rawScore(x, L))}%</b></span></button>`).join("")}</div></div>` : ""}</section>`;
+}
+function chartHTML(){  /* 지금 OTT 인기 순위(키노라이츠, 주 1회): 내 취향과 무관해 추천 아래에 둔다 */
+  const T = D.otTop || {}; if (!Object.keys(T).length) return "";
+  const byT = {}; for (const w of Object.values(W)) if (isVideo(w)) byT[cleanTitle(w.title).replace(/\s+/g, "")] = w;
+  const day = (D.otAt || "").split("-");
+  return `<section class="chart" aria-label="지금 OTT 인기 순위"><h2>지금 많이 보는 작품</h2><p>키노라이츠 ${day.length === 3 ? `${+day[1]}월 ${+day[2]}일` : ""} 순위. 취향과 상관없는 전체 인기예요.</p><div class="chart__g">${Object.entries(T).map(([o, ts]) => `<div><h3>${esc(o)}</h3><ol>${ts.slice(0, 10).map((t, i) => { const w = byT[t.replace(/\s+/g, "")];
+    return `<li><i>${i + 1}</i>${w ? `<button type="button" data-open="${esc(w.id)}">${esc(t)}</button>` : `<span>${esc(t)}</span>`}</li>`; }).join("")}</ol></div>`).join("")}</div></section>`;
+}
+function renderVideoBoard(L, A){
+  const filt = S.vf.genre || S.vf.ott; NEAR = new Set();
+  const only = filt && GENRE_ONLY[S.vf.genre], secs = secsOf("video").filter(s => !only || only.includes(s.id));
+  const board = $("#board"), left = {}; board.querySelectorAll(".reel").forEach(r => { left[r.dataset.sec] = r.scrollLeft; });
+  const rows = secs.map(s => {
+    const open = !!S.expand[s.id], ids = filt ? filteredTop(s.id, L, A, open ? TOP_N : SHOW_N) : shelfOf(s.id, L, A), top = ids.slice(0, SHOW_N);
+    return {s, open, top, more: open ? (filt ? ids.slice(SHOW_N) : benchOf(s.id, L, A, top)) : []};
+  });
+  const best = rows.flatMap(r => r.top).filter(id => !NEAR.has(id)).map(id => ({w: W[id], key: rankKey(W[id], rawScore(W[id], L))})).sort((a, b) => (b.w.poster ? 1 : 0) - (a.w.poster ? 1 : 0) || b.key - a.key).map(x => x.w);
+  const last = S.history[S.history.length - 1];
+  board.innerHTML = (best.length ? heroHTML(best[0], L, best.slice(1, 4)) : "") + rows.map(({s, open, top, more}) => {
+    const manyNew = top.filter(id => newThisRound(id, s.id) || S.filled[id]).length > 2;
+    return `<section class="reelbox" id="sec-${s.id}" aria-labelledby="h-${s.id}"><header><h2 id="h-${s.id}">${esc(s.name)}<small>${open ? "10위까지" : "5위까지"}</small></h2>
+      ${open ? `<button type="button" data-expand="${s.id}" aria-expanded="true">접기</button>` : ""}<button type="button" data-history="${s.id}">지난 추천</button><button type="button" data-reroll="${s.id}">다시 추천</button></header>
+      ${top.length ? `<ol class="reel" data-sec="${s.id}">${top.concat(more).map((id, i) => filmHTML(W[id], s.id, i + 1, L, manyNew)).join("")}${open ? "" : `<li><button class="reel__more" type="button" data-expand="${s.id}" aria-expanded="false">6~10위<br>펴기</button></li>`}</ol>` : `<p class="pnote" style="padding:0 var(--side)">이 조건에 맞는 작품이 아직 없어요.</p>`}</section>`;
+  }).join("") + (only ? `<p class="pnote" style="padding:14px var(--side) 0">${esc(S.vf.genre)}는 영화 칸에서만 골라요. 드라마는 장르를 바꿔서 보세요.</p>` : "") + chartHTML()
+    + `<section class="about">${canRate() ? `<p><strong>${esc(MEMBER ? (S.quiz ? S.quiz.summary : "") : D.headline)}</strong> <button class="linkbtn" type="button" data-panel="taste">취향 자세히</button></p>` : ""}
+      ${last ? `<p>${md(last.id)}에 골랐고, 다음에는 ${nextRound()}에 바꿔요.${last.changed ? ` 이번에 책과 영상에서 ${last.changed}개가 바뀌었어요.` : ""} <button class="linkbtn" type="button" data-history="all">지난 추천과 비교</button></p>` : ""}</section>`;
+  board.querySelectorAll(".reel").forEach(r => { if (left[r.dataset.sec]) r.scrollLeft = left[r.dataset.sec]; });
+}
+function videoSheetHTML(w, L, raw, c, r, facts, rateForm){
+  const main = goLink(w), mainUrl = main.url, mine = r ? r.stars || 0 : 0, badge = badgeFor(w, raw, w.section);
+  const rest = w.links.filter(l => l.url !== mainUrl), why = c.why.filter(x => x !== w.intro && x !== c.hook);
+  return `<div class="vs__x"><button class="sheet__close" type="button" data-close aria-label="닫기">×</button></div>
+    <div class="vs__top">${blurBg(w)}<span class="po">${posterHTML(w, true)}</span><div>
+      <p class="vs__p">취향 ${pct(raw)}% · ${esc(SHORT[badge] || badge)}</p>
+      <h2 class="sheet__title" id="sheetTitle">${esc(cleanTitle(w.title))}</h2>
+      <p class="vs__m">${esc(videoMeta(w))}<br>${esc(w.author)}</p></div></div>
+    <div class="vs__go"><a class="vgo" href="${esc(mainUrl)}" target="_blank" rel="noopener">${esc(main.label)}</a>${rest.map(l => `<a class="vsub" href="${esc(l.url)}" target="_blank" rel="noopener">${esc(l.name)}</a>`).join("")}<button class="vsub" type="button" data-skip="${w.id}">안 볼래요</button></div>
+    ${canRate() ? `<div class="vs__r"><p>${mine ? "내 별점" : "보셨나요?"}<small>별을 누르면 바로 남아요</small></p><span class="qrate" role="group" aria-label="별점 바로 남기기">${[1,2,3,4,5].map(n => `<button type="button" data-qstar="${n}" data-id="${w.id}" aria-label="별 ${n}개" aria-pressed="${n <= mine}" class="${n <= mine ? "on" : ""}">★</button>`).join("")}</span></div>` : ""}
+    <p class="sheet__hook">${esc(c.hook)}</p>
+    ${why.length ? `<ul class="why">${why.map(x => `<li>${esc(x)}</li>`).join("")}</ul>` : ""}
+    <dl class="facts">${facts.map(([k, v]) => `<div><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`).join("")}</dl>
+    <div class="score3"><div><span>취향 60%</span><b>${pct(raw)}</b></div><div><span>평점 30%</span><b>${w.rev != null ? w.rev : "아직"}</b></div><div><span>화제성 10%</span><b>${w.pop != null ? w.pop : "아직"}</b></div></div>
+    <p class="scorenote">${w.scoreNote ? esc(w.scoreNote) : "평점과 화제성 자료는 2주마다 채워요."}</p>
+    ${c.proof ? `<p class="proof">인기 근거: ${esc(c.proof)}${w.source ? ` <a href="${esc(w.source)}" target="_blank" rel="noopener">출처</a>` : ""}</p>` : ""}
+    <details class="vs__w"${r ? " open" : ""}><summary>감상평 남기기</summary>${rateForm}</details>`;
 }
 function renderBoard(L, A){
-  const filt = S.mode === "video" && (S.vf.genre || S.vf.ott); NEAR = new Set();
-  const only = filt && GENRE_ONLY[S.vf.genre], secs = secsOf(S.mode).filter(s => !only || only.includes(s.id));
-  $("#board").innerHTML = otBox() + secs.map(s => {
+  if (S.mode === "video"){ renderVideoBoard(L,A); showVideoNotice(); return; }
+  const filt = false, only = false, secs = secsOf(S.mode); NEAR = new Set();
+  $("#board").innerHTML = secs.map(s => {
     const open = !!S.expand[s.id];
     const ids = filt ? filteredTop(s.id, L, A, open ? TOP_N : SHOW_N) : shelfOf(s.id, L, A);
     const top = ids.slice(0, SHOW_N), more = open ? (filt ? ids.slice(SHOW_N) : benchOf(s.id, L, A, top)) : [];
@@ -1354,6 +2050,7 @@ function nextRound(){
 function renderIntro(){
   const n = secsOf(S.mode).reduce((k, s) => k + (S.shown[s.id] || []).length, 0);
   $("#introTitle").textContent = S.mode === "video" ? `오늘 골라 둔 ${n}편` : `오늘 꺼내 둔 ${n}권`;
+  document.documentElement.classList.toggle("video", S.mode === "video"); $('meta[name="theme-color"]').content = S.mode === "video" ? "#0f0f10" : "#f5f5f7";
   document.querySelectorAll("[data-mode]").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.mode === S.mode)));
   $("#logName").textContent = S.mode === "video" ? "본 작품" : "읽은 책";
   $("#introTaste").textContent = MEMBER ? (S.quiz ? `${ME.id}님 취향: ${S.quiz.summary}` : `${ME.id}님, 처음 질문에 답하면 서가가 내 취향으로 바뀌어요.`) : OWNER ? D.headline : "로그인하면 내 취향 서가로 바뀌어요.";
@@ -1361,7 +2058,7 @@ function renderIntro(){
   document.querySelectorAll('[data-panel="taste"]').forEach(b => { b.hidden = !OWNER && !MEMBER; });
   const H = S.history, last = H[H.length - 1];
   $("#introMeta").textContent = last ? `${H.length}회 정리 ${md(last.id)}. 다음 정리 ${nextRound()}.` : "";
-  $("#footVer").textContent = `${D.appVersion || "v2.1"} · 자료 ${D.version} · ${OWNER ? "석스님" : MEMBER ? ME.id + "님" : "로그인 안 함"}`; setWho();
+  $("#footVer").textContent = `${D.appVersion || "v2.1"} · 자료 ${D.version} · ${OWNER ? "석스님" : MEMBER ? ME.id + "님" : "로그인 안 함"}`;
 }
 function renderRoundNote(){
   const el = $("#roundNote"), last = S.history[S.history.length - 1];
@@ -1370,6 +2067,17 @@ function renderRoundNote(){
   el.innerHTML = `<div><span>${last.fresh ? `${D.appVersion || "v2.0"} 새 취향으로 칸마다 10개를 다시 골라 ${last.changed}개를 바꿨어요. 전에 추천했던 작품도 후보에 그대로 있어요.` : `${md(last.id)} 주 새 추천으로 ${last.changed}개를 바꿨어요.`} 바뀐 작품에는 '새로' 표시가 있어요.</span><button type="button" data-history="all">지난 추천과 비교</button></div>`;
 }
 function freshList(L, A){
+  if (S.mode==="video"){
+    const ver=Date.parse((D.version||"").slice(0,10)), quotas=new Map();
+    return D.works.filter(w=>videoAllowed(w,w.section,L,true) && w.added && w.added>(D.baseline||"")
+        && Date.parse(w.added)<=ver && ver-Date.parse(w.added)<=20*DAY)
+      .map(w=>({w,...videoScore(w,L)})).filter(c=>pct(c.raw)>=55).sort((a,b)=>b.raw-a.raw)
+      .filter(c=>{
+        const sec=c.w.section;
+        if (!quotas.has(sec)) quotas.set(sec,videoQuota());
+        return quotas.get(sec)({id:c.w.id,people:c.people});
+      }).slice(0,12);
+  }
   const base = D.baseline || "", ver = (D.version || "").slice(0, 10);
   const days = d => (Date.parse(ver) - Date.parse(d)) / 864e5;
   return D.works.filter(w => inMode(w.id) && ageOK(w) && !ratedOut(w) && w.added && w.added > base && days(w.added) <= 20 && !w.read && !w.dated && !activeRating(w.id) && !A[w.id])
@@ -1440,9 +2148,9 @@ function archiveHTML(A){
 }
 function logHTML(){
   const items = logItems();
-  if (!items.length) return `<p class="p-empty">아직 읽은 책이 없어요. 서가에서 작품을 누르고 별을 눌러 보세요. 별을 누르면 여기로 옮겨지고 서가에는 다른 작품이 들어와요.</p>`;
+  if (!items.length) return `<p class="p-empty">아직 ${S.mode === "video" ? "본 작품" : "읽은 책"}이 없어요. 서가에서 작품을 누르고 별을 눌러 보세요. 별을 누르면 여기로 옮겨지고 서가에는 다른 작품이 들어와요.</p>`;
   const avg = items.filter(([, r]) => r.stars).map(([, r]) => r.stars);
-  const head = `<p class="pnote">모두 ${items.length}권${avg.length ? `, 평균 별점 ${(avg.reduce((a, b) => a + b, 0) / avg.length).toFixed(1)}` : ""}. 작품을 열어 감상평을 고치거나 기록을 지울 수 있어요.</p>`;
+  const head = `<p class="pnote">모두 ${items.length}${S.mode === "video" ? "편" : "권"}${avg.length ? `, 평균 별점 ${(avg.reduce((a, b) => a + b, 0) / avg.length).toFixed(1)}` : ""}. 작품을 열어 감상평을 고치거나 기록을 지울 수 있어요.</p>`;
   return head + `<ul class="plist">${items.map(([id, r]) => {
     const w = W[id], d = new Date(r.at);
     const state = r.stars ? `<b class="stars">${starsText(r.stars)}</b>` : "별점 없이 다 읽음";
@@ -1490,15 +2198,17 @@ let toastTimer;
 function toast(t){ const el = $("#toast"); el.textContent = t; el.classList.add("show"); clearTimeout(toastTimer); toastTimer = setTimeout(() => el.classList.remove("show"), 4200); }
 
 /* ── 이벤트 ── */
+document.addEventListener("change", e => { if (e.target.id === "vgenre"){ S.vf.genre = e.target.value; saveState(); renderFilter(); renderBoard(learn(), computeArchive()); } });
 document.addEventListener("click", e => {
+  const nav = $("#topnav"), on = !!e.target.closest("#vmenu") && !nav.classList.contains("open");
+  nav.classList.toggle("open", on); $("#vmenu").setAttribute("aria-expanded", String(on));
   const t = e.target.closest("button, a"); if (!t) return;
   const d = t.dataset;
   if (d.toggle){ toggleBook(d.toggle); return; }
   if (d.mode){ S.mode = d.mode; openId = null; saveState(); renderAll(); window.scrollTo({top: 0}); return; }
-  if (d.otgo){ const el = document.querySelector(`[data-toggle="${CSS.escape(d.otgo)}"]`); if (el){ if (openId !== d.otgo) toggleBook(d.otgo); const n = document.querySelector(`[data-toggle="${CSS.escape(d.otgo)}"]`); if (n) n.scrollIntoView({block: "center"}); } else toast("이 작품은 지금 서가 10위 안에 없어요. 취향 점수로는 아래쪽이에요."); return; }
   if (d.vf){ S.vf[d.vf] = d.v; saveState(); renderFilter(); renderBoard(learn(), computeArchive()); return; }
-  if (d.qstar){ asOwner(() => quickRate(d.id, +d.qstar)); return; }
-  if (d.skip){ asOwner(() => { current = d.skip; commit({stars: 0, review: "", status: "skip"}); }); return; }
+  if (d.qstar){ quickRate(d.id, +d.qstar); return; }
+  if (d.skip){ current = d.skip; commit({stars: 0, review: "", status: "skip"}); return; }
   if (d.expand){ S.expand[d.expand] = !S.expand[d.expand]; saveState(); renderBoard(learn(), computeArchive()); return; }
   if (d.open){ ["panel", "history"].forEach(x => { if ($("#" + x).open) $("#" + x).close(); }); openSheet(d.open); return; }
   if (d.history){ const last = S.history[S.history.length - 1]; if (last){ S.noteSeen = last.id; saveState(); renderRoundNote(); } openHistory(d.history); return; }
@@ -1507,7 +2217,6 @@ document.addEventListener("click", e => {
   if (d.hint){ sendAsk(d.hint); return; }
   if (d.unnote){ const n = S.talk.notes.find(x => x.id === d.unnote); if (n) n.off = Date.now(); saveState(); renderAll(); pushState(); openPanel("taste"); toast("그 취향을 지웠어요. 추천에서도 빠져요."); return; }
   if (d.unwork){ const v = S.talk.works[d.unwork]; if (v) v.off = Date.now(); saveState(); renderAll(); pushState(); openPanel("taste"); toast("그 작품 이야기를 지웠어요."); return; }
-  if (d.talkact && !canRate()){ asOwner(() => toast("주인 확인됐어요. 단추를 한 번 더 눌러 주세요.")); return; }
   if (d.talkact){
     const id = d.id, st = +(d.stars || 0);
     S.ratings[id] = d.talkact === "dismiss" ? {stars: 0, review: "", status: "dismissed", at: Date.now()} : {stars: st, review: "", status: "read", at: Date.now()};
@@ -1518,8 +2227,7 @@ document.addEventListener("click", e => {
   if (d.undismiss){ S.ratings[d.undismiss] = {deleted: true, at: Date.now()}; saveState(); renderAll(); pushState(); toast(`'${cleanTitle(W[d.undismiss].title)}'을(를) 다시 추천 후보로 돌려놨어요.`); return; }
   if (d.restore){ S.restored[d.restore] = Date.now(); saveState(); renderAll(); pushState(); toast(`'${cleanTitle(W[d.restore].title)}'을(를) 다시 꺼냈어요.`); return; }
   if (t.hasAttribute("data-close")){ t.closest("dialog").close(); return; }
-  if (d.star){ asOwner(() => { draftStars = +d.star === draftStars ? 0 : +d.star; paintStars(); }); return; }
-  if (["saveRate", "readOnly", "dismiss", "skip", "clearRate"].includes(t.id) && !canRate()){ asOwner(() => t.click()); return; }
+  if (d.star){ draftStars = +d.star === draftStars ? 0 : +d.star; paintStars(); return; }
   switch (t.id){
     case "saveRate": {
       const review = $("#review").value.trim();
@@ -1560,14 +2268,12 @@ document.addEventListener("click", e => {
       const blob = new Blob([JSON.stringify({exported: new Date().toISOString(), ...S}, null, 1)], {type: "application/json"});
       const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = "단골책방-기록.json"; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1000); return;
     }
-    case "lockNow": store.del(K.pass); store.del(K2.member); seoksKeep().then(async k => { if (k) await Promise.all([k.del("dangol-owner"), k.del("dangol-member")]); location.reload(); }); return;
+    case "oldGo": { const el = $("#oldPass"); setSync("확인하는 중이에요.");
+      unlockSync(el.value).then(() => pullState()).then(ok => { if (ok) pushState(); $("#settings").close(); openSettings(); }).catch(e => setSync(e.message === "key" ? "비번이 맞지 않아요." : "연결하지 못했어요. 잠시 뒤 다시 해 주세요.")); return; }
     case "redoQuiz": $("#settings").close(); openQuiz(); return;
-    case "whoBtn": if (canRate()) openSettings(); else asOwner(() => {}); return;
-    case "signupBtn": signupMode = true; $("#ownerForm").requestSubmit(); return;
-    case "ownerIn": $("#settings").close(); asOwner(() => {}); return;
   }
 });
-["sheet", "panel", "history", "settings", "ask", "owner", "quiz"].forEach(id => {
+["sheet", "panel", "history", "settings", "ask", "quiz"].forEach(id => {
   const dl = document.getElementById(id);
   dl.addEventListener("click", e => { if (e.target === dl) dl.close(); });
 });
@@ -1699,58 +2405,31 @@ function start(){
   else if (rec && rec.changed) toast(`이번 주 새 추천으로 ${rec.changed}개를 바꿨어요.`);
   if (endpoint()) pullState().then(ok => { if (ok && rec) pushState(); });   // 못 받았으면 낡은 기록을 올리지 않는다
 }
-let signupMode = false;
-function switchAccount(){
-  S = loadState(); setPrefs();
-  if (MEMBER && !S.quiz){ S.reset = D.reset; renderAll(); openQuiz(); return; }
-  const rec = (D.reset && S.reset !== D.reset) ? (S.reset = D.reset, runRound(true)) : runRound();
-  saveState(); renderAll();
-  return rec;
-}
-$("#ownerForm").addEventListener("submit", async e => {
-  e.preventDefault();
-  const id = $("#uid").value.trim(), pass = $("#pass").value, btn = $("#goBtn"), signup = signupMode; signupMode = false;
-  if (!id || !pass){ $("#lockError").textContent = "아이디와 비번을 넣어 주세요."; return; }
-  btn.disabled = true; $("#lockError").textContent = "";
-  try {
-    if (id === (D.ownerId || "석스")){
-      await unlockOwner(pass);
-      if ($("#remember").checked){ store.set(K.pass, pass); seoksKeep().then(k => k && k.set("dangol-owner", JSON.stringify(pass))); }
-      MEMBER = false; ME = null;
-    } else {
-      if (!memberEp()){ $("#lockError").textContent = "회원 서가는 곧 열려요."; return; }
-      if (pass.length < 4){ $("#lockError").textContent = "비번은 4자 이상으로 해 주세요."; return; }
-      const key = await deriveKey(id, pass);
-      const j = await callMember({type: signup ? "signup" : "login", id, key});
-      if (!j.ok){ $("#lockError").textContent = j.error || "들어가지 못했어요."; return; }
-      OWNER = false; MEMBER = true; ME = {id, key};
-      if ($("#remember").checked){ store.set(K2.member, ME); seoksKeep().then(k => k && k.set("dangol-member", JSON.stringify(ME))); } else { store.del(K2.member); seoksKeep().then(k => k && k.del("dangol-member")); }
-      if (j.state){ const mine = normState(store.get(stateKey())); mergeMember(mine, j.state); store.set(stateKey(), mine); }
-    }
-    pendingOwner = null; $("#owner").close();
-    switchAccount();
-    if (OWNER && endpoint()) pullState();
-    toast(OWNER ? "석스님, 어서 오세요. 별점을 남길 수 있어요." : (S.quiz ? `${id}님 서가로 바꿨어요.` : `${id}님, 반가워요. 몇 가지만 여쭤볼게요.`));
-  } catch (err){
-    $("#lockError").textContent = err.message === "key" ? "아이디나 비번이 맞지 않아요." : "들어가지 못했어요. 인터넷 연결을 확인해 주세요.";
-    $("#pass").select();
-  } finally { btn.disabled = false; }
-});
-$("#owner").addEventListener("close", () => { pendingOwner = null; });
-(async () => {
-  try { D = await loadShelf(); }
-  catch (e){ $("#lockMsg").textContent = "책방 자료를 불러오지 못했어요. 인터넷 연결을 확인해 주세요."; return; }
-  // 12/19 사파리 7일 정리 막기 — localStorage가 비면 서버 HttpOnly 1년 쿠키(/api/keep, 서버 비밀로 잠근 암호문)에서 되살림
-  const kept = async (app, k) => { let v = store.get(k); if (v) return v; const kk = await seoksKeep(); const raw = kk && await kk.get(app); if (!raw) return null; try { v = JSON.parse(raw); } catch (e){ return null; } store.set(k, v); return v; };
-  const saved = await kept("dangol-owner", K.pass);
-  if (saved){ try { await unlockOwner(saved); } catch (e){ if (e.message === "key"){ store.del(K.pass); seoksKeep().then(k => k && k.del("dangol-owner")); } } }
-  if (!OWNER){ const m = await kept("dangol-member", K2.member); if (m && m.id && m.key){ ME = m; MEMBER = true; } }
-  if (!OWNER && !MEMBER) await loadPublicTaste();
-  // 12/22 회원은 서버 기록과 먼저 합친 뒤 연다 — 옛 순서(열기 → 견주기)는 낡은 기기가 새것으로 보여 서버 별점을 덮었다
-  if (MEMBER){ try { await memberMerge(); } catch (e){ if (e.say) toast(e.say); } }
+async function open_(typed){
+  D = await loadShelf(); OWNER = true;
+  if (!D.sync){
+    // 예전에 이 기기가 기억한 단골집 비번(저장소 또는 /api/keep), 없으면 방금 넣은 비번으로 시트 연결을 한 번 푼다
+    let old = store.get(K.pass);
+    if (!old){ const k = await seoksKeep(), raw = k && await k.get("dangol-owner"); try { old = raw ? JSON.parse(raw) : null; } catch (e){} }
+    for (const p of [old, typed]) if (p && !D.sync) await unlockSync(p).catch(() => {});
+  }
   start();
-  if (MEMBER && S.quiz) memberPush();
-})();
+  if (!D.sync) toast("별점을 이으려면 설정에서 예전 단골집 비번을 한 번만 넣어 주세요.");
+}
+function showLock(msg){ $("#lockMsg").textContent = "비밀번호를 넣으면 서가가 열려요."; $("#lockForm").hidden = false; $("#lockError").textContent = msg || ""; $("#pass").focus(); }
+const openFail = e => { if (e.message === "lock") return showLock(); $("#lockMsg").textContent = "책방 자료를 불러오지 못했어요. 잠시 뒤 다시 열어 주세요."; };
+$("#lockForm").addEventListener("submit", async e => {
+  e.preventDefault();
+  const pw = $("#pass").value, btn = $("#goBtn"); btn.disabled = true; $("#lockError").textContent = "";
+  try {
+    const r = await fetch("/api/radar/login", {method: "POST", credentials: "same-origin", headers: {"content-type": "application/json"}, body: JSON.stringify({pw})});
+    if (!r.ok){ const j = await r.json().catch(() => ({})); $("#lockError").textContent = j.error || "비밀번호가 달라요"; $("#pass").select(); return; }
+    $("#pass").value = ""; await open_(pw);
+  } catch (err){ $("#lockError").textContent = "들어가지 못했어요. 인터넷 연결을 확인해 주세요."; }
+  finally { btn.disabled = false; }
+});
+if (/github\.io$/.test(location.hostname)) location.replace("https://seoks.app/dangol/");
+else open_().catch(openFail);
 
 </script>
 <!-- 석스 가판대로 돌아가는 단추: 가판대 저장소의 home.js (지우지 마세요) -->

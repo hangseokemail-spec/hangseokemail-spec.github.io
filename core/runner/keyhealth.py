@@ -240,9 +240,10 @@ def c_anthropic(v):
     low = msg.lower()
     if c2 == 400 and ('credit balance' in low or 'billing' in low):
         return 'bad', '잔액 부족(400 credit)'
-    if c2 == 400 and 'usage limit' in low:
-        # 키는 살아 있고 콘솔 월 상한(석스님이 정한 값)만 찬 것 — 거부가 아님. 공용 통로가 B로 넘기고 다음 달 1일 풀림(12/22)
-        return 'ok', '이번 달 사용 한도 도달 — B 키가 받음(다음 달 풀림)'
+    if month_cap(c2, low):
+        # 키는 살아 있고 콘솔 월 상한(석스님이 정한 값)만 찬 것 — 다시 발급할 일은 아님. 그래도 이 키로는 호출이 안 되니 'blocked'(다음 달 1일까지)로 적는다.
+        # 12/22엔 'ok'로 적어서 12/25 A·B가 둘 다 막혔는데도 keyhealth.json이 둘 다 ok로 보였다(12/25 계정 A 편지 1925)
+        return 'blocked', '이번 달 사용 한도 도달 — 다음 달 1일 풀림'
     if c2 in (401, 403):
         return 'bad', f'보내기 거부({c2}) {typ}'.strip()
     return 'ok', None
@@ -386,6 +387,8 @@ def run_checks():
             out[name] = {'status': st, 'expires': None, 'why': exp}
         else:
             out[name] = {'status': st, 'expires': exp}
+        if st == 'blocked':
+            out[name]['until'] = next_month()
         seen_vals[v] = name
         time.sleep(0.3)
     if env.get('TOSS_CLIENT_ID') and env.get('TOSS_CLIENT_SECRET'):
@@ -435,6 +438,16 @@ def run_checks():
     if env.get('ONESIGNAL_KEY') and (used is None or 'ONESIGNAL_KEY' in used):
         out['ONESIGNAL_KEY'] = {'status': 'skip', 'expires': None, 'why': '앱 아이디 없이 확인 길 없음 — 풍향계 알림이 안 오면 확인'}
     return out
+
+
+def month_cap(code, low):
+    """콘솔 월 상한 오류인가. 공용 통로(core/tools/claude_api.py)가 키 소진으로 보는 것과 같은 문구"""
+    return (code == 400 and ('usage limit' in low or 'usage limits' in low)) or (code == 429 and 'spend' in low)
+
+
+def next_month(t=None):
+    t = t or now()
+    return dt.datetime(t.year + (t.month == 12), t.month % 12 + 1, 1, tzinfo=KST).isoformat(timespec='minutes')
 
 
 def apply_expiry(res):
@@ -495,7 +508,7 @@ def main():
             res[k]['status'] = 'suspect'
     stamp = now()
     pub = {'checked_at': stamp.isoformat(timespec='seconds'), 'about': 'core/runner/keyhealth.py — 키 이름·상태·만료일만(값 없음)',
-           'keys': {k: {x: r[x] for x in ('status', 'expires_kst', 'days_left', 'same_as', 'job_fail', 'why') if r.get(x) is not None}
+           'keys': {k: {x: r[x] for x in ('status', 'expires_kst', 'days_left', 'same_as', 'job_fail', 'why', 'until') if r.get(x) is not None}
                     for k, r in sorted(res.items())}}
     for k, r in sorted(res.items()):
         print(f"{k:22} {r['status']:7} {r.get('expires_kst') or ''} {r.get('days_left', '')} {'; '.join(r.get('job_fail') or [])}")

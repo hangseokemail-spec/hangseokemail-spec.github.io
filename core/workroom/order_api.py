@@ -622,7 +622,7 @@ def _commit_beats(nowt):
         t = datetime.fromtimestamp(int(f[0]), KST)
         mm = re.search(r'Co-Authored-By:\s*Claude\s+(\w+)\s+([\d.]+)', f[2])
         rows.append({'who': who, 'step': 'doing', 'state': 'work', 'task': subj[:80], 'project': proj, 'sid': sid, 'model': _model(' '.join(mm.groups())) if mm else '',
-                     'at': t.isoformat(timespec='seconds'), 'ttl_h': 25 / 60, 'auto': True, 'src': '커밋으로 본 일',
+                     'at': t.isoformat(timespec='seconds'), 'ttl_h': 25 / 60, 'auto': True, 'src': '커밋에서 확인한 일',
                      'kind': next((k for pat, k in BEAT_GUESS if re.search(pat, subj, re.I)), 'code')})
     # 12/19 석스님 "클로드 B 지금 열일하는데 왜 거실" — 계정 B 실행기는 Claude-Session 꼬리 없이 커밋한다.
     # '선점: b-<일감> (B 실행기…' = 그 일감을 잡음(90분 안, '선점 풀기'가 오면 끝), 'B 실행기: <일>' = 진행(25분). '회차: 잡을 일감 없음'은 쉼.
@@ -675,7 +675,7 @@ def _commit_beats(nowt):
         brow = {'task': txt[:80], 'project': txt.split('—')[0].strip()[:40] or 'B 실행기', 't': _BLAST['t'], 'ttl': 25}
     if brow and not any(r['who'] == 'cb' for r in rows):
         rows.append({'who': 'cb', 'step': 'doing', 'state': 'work', 'task': brow['task'], 'project': brow['project'], 'sid': 'brunner', 'model': '',
-                     'at': brow['t'].isoformat(timespec='seconds'), 'ttl_h': brow['ttl'] / 60, 'auto': True, 'src': '계정 B 실행기 커밋으로 본 일',
+                     'at': brow['t'].isoformat(timespec='seconds'), 'ttl_h': brow['ttl'] / 60, 'auto': True, 'src': '계정 B 실행기 커밋에서 확인한 일',
                      'kind': next((k for pat, k in BEAT_GUESS if re.search(pat, brow['task'], re.I)), 'code')})
     _cm_cache.update(t=time.time(), rows=rows)
     return rows
@@ -1012,7 +1012,7 @@ def ask(L, body, ip=''):
     k = (ip or '-', 'ask' + now.strftime('%Y%m%d%H'))
     _hits[k] = _hits.get(k, 0) + 1
     if _hits[k] > 60:
-        raise Reject('한 시간에 너무 많이 물음')
+        raise Reject('한 시간에 질문을 너무 많이 보냄')
     who = str(body.get('who') or '').strip().lower()
     who = {'lead': 'ca', 'a': 'ca', 'b': 'cb', 'claude': 'ca'}.get(who, who)
     if who not in BEAT_IDS:
@@ -1201,6 +1201,36 @@ def _relay_answer(L, f, r):
     _save(f, r)
 
 
+_BOARD = {}
+
+
+class _Self:
+    """board.py에 이 파일의 함수들을 넘기는 손잡이. qa_api가 이 파일을 sys.modules에 올리지 않고 읽어서 이름으로 찾을 수 없다."""
+
+    def __getattr__(self, k):
+        try:
+            return globals()[k]
+        except KeyError:
+            raise AttributeError(k) from None
+
+
+def _board(name):
+    """board.py와 extra.py를 고치면 서버를 다시 켜지 않고도 새것을 쓴다. 새것이 깨졌으면 앞의 것을 그대로 쓴다."""
+    f = os.path.join(os.path.dirname(os.path.abspath(__file__)), name + '.py')
+    c = _BOARD.setdefault(name, {'mt': 0, 'm': None})
+    try:
+        mt = os.path.getmtime(f)
+        if mt != c['mt']:
+            c['mt'] = mt
+            sp = _ilu.spec_from_file_location('workroom_' + name, f)
+            m = _ilu.module_from_spec(sp)
+            sp.loader.exec_module(m)
+            c['m'] = m
+    except Exception as e:  # noqa: BLE001
+        print('작업실 자료 읽기 실패', name, type(e).__name__, e, flush=True)
+    return c['m']
+
+
 def handle(L, method, path, raw):
     """qa_api에서 부르는 한 길. (code, obj)"""
     p = path.rstrip('/')
@@ -1212,6 +1242,9 @@ def handle(L, method, path, raw):
             st['asks'] = asks_list(L)   # 승인실 서류(질문 글은 잠금 뒤에서만)
         except Exception:  # noqa: BLE001
             st['asks'] = []
+        x = _board('extra')   # 남은 사용량, 노선도, 넘기는 흐름, 다음 일정(12/28, extra.py)
+        if x:
+            st.update(x.get(L, _Self()))
         return 200, st
     if method == 'GET' and p.endswith('/workroom/push/key'):
         k = _wpush().public_key(L)
@@ -1222,7 +1255,7 @@ def handle(L, method, path, raw):
         try:
             body = json.loads(raw or '{}') or {}
         except ValueError:
-            return 400, {'ok': False, 'error': '보낸 모양이 틀림'}
+            return 400, {'ok': False, 'error': '보낸 형식이 틀림'}
         try:
             if p.endswith('/workroom/order'):
                 return 200, post(L, body)

@@ -7,10 +7,12 @@
 서버 실행기 작업 research-hub가 허브 폴더에서 부른다:
   python3 core/research/hub_feed.py --index "$RUNNER_TMP/led/research/www/sheets/index.json" --out core/research/hub.json
 - 비공개 장부 sheets/index.json의 가장 새 날짜 → core/research/hub.json(가판대 hub 어댑터가 읽음).
+- 미리 만든 장(연휴 등, 날짜가 오늘(한국) 뒤)은 그날 0시부터 보이므로 세지 않는다(12/26 고침 — 12/25에 12/27·28 장을 미리 만들자 카드가 12/28로 떴음).
 - 날짜가 같으면 파일을 건드리지 않는다(빈 커밋 없음).
 표준 라이브러리만 쓴다.
 """
 import argparse
+import datetime as dt
 import json
 import os
 import re
@@ -29,7 +31,8 @@ def main():
     except Exception as e:
         print(f"목록을 못 읽음: {a.index} — {e!r}", file=sys.stderr)
         return 1
-    ds = sorted({str(r.get("d", "")) for r in rows if re.fullmatch(r"\d{8}", str(r.get("d", "")))}, reverse=True)
+    today = (dt.datetime.now(dt.timezone.utc) + dt.timedelta(hours=9)).strftime("%Y%m%d")  # 한국 날짜
+    ds = sorted({str(r.get("d", "")) for r in rows if re.fullmatch(r"\d{8}", str(r.get("d", ""))) and str(r.get("d")) <= today}, reverse=True)
     if not ds:
         print("쌓인 장 없음 — 그대로")
         return 0

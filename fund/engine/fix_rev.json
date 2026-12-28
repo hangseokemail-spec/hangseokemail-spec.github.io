@@ -1,0 +1,2606 @@
+{
+ "_": "총매출이 아닌 값이 든 분기를 손익계산서 총매출로 바로잡을 목록과 이리 인뎀니티의 주식 수(2026-12-25 API 실행기). 꼴은 fix.json과 같다: [값, 그 값을 알 수 있던 날, 항목 | 주소 | 셈, 고칠 때 표에 들어 있던 값]. pool.py가 fix.json과 함께 읽는다. 결과 글 core/b/results/20261225/금융-저울-총매출과-인수.md",
+ "AEP": {
+  "2024-03-31": {
+   "rev": [
+    5025700000,
+    "2024-04-30",
+    "손익계산서 총매출(Total revenues) Revenues | https://www.sec.gov/Archives/edgar/data/4904/000000490425000061/aep-20250331.htm | 석 달 값. 표에는 5,085백만이 들어 있었음",
+    [
+     5085000000
+    ]
+   ]
+  },
+  "2024-06-30": {
+   "rev": [
+    4579200000,
+    "2024-07-30",
+    "손익계산서 총매출(Total revenues) Revenues | https://www.sec.gov/Archives/edgar/data/4904/000000490425000141/aep-20250630.htm | 석 달 값. 표에는 4,658백만이 들어 있었음",
+    [
+     4657600000
+    ]
+   ]
+  },
+  "2024-09-30": {
+   "rev": [
+    5420100000,
+    "2024-11-06",
+    "손익계산서 총매출(Total revenues) Revenues | https://www.sec.gov/Archives/edgar/data/4904/000000490425000171/aep-20250930.htm | 석 달 값. 표에는 5,470백만이 들어 있었음",
+    [
+     5470100000
+    ]
+   ]
+  },
+  "2024-12-31": {
+   "rev": [
+    4696300000,
+    "2025-02-13",
+    "손익계산서 총매출(Total revenues) Revenues | https://www.sec.gov/Archives/edgar/data/4904/000000490425000027/aep-20241231.htm | 연간 19,721백만에서 앞 세 분기를 뺌. 표에는 4,757백만이 들어 있었음",
+    [
+     4757300000
+    ]
+   ]
+  },
+  "2025-03-31": {
+   "rev": [
+    5463000000,
+    "2025-05-06",
+    "손익계산서 총매출(Total revenues) Revenues | https://www.sec.gov/Archives/edgar/data/4904/000000490426000034/aep-20260331.htm | 석 달 값. 표에는 5,631백만이 들어 있었음",
+    [
+     5631000000
+    ]
+   ]
+  },
+  "2026-03-31": {
+   "rev": [
+    6020000000,
+    "2026-05-05",
+    "손익계산서 총매출(Total revenues) Revenues | https://www.sec.gov/Archives/edgar/data/4904/000000490426000034/aep-20260331.htm | 석 달 값. 표에는 5,921백만이 들어 있었음",
+    [
+     5921000000
+    ]
+   ]
+  },
+  "2026-06-30": {
+   "rev": [
+    5445000000,
+    "2026-07-30",
+    "손익계산서 총매출 | https://www.sec.gov/Archives/edgar/data/4904/000000490426000059/aep-20260630.htm | 석 달 값, 원문 표에서 읽음. 저울 표에 아직 이 분기가 없음"
+   ]
+  },
+  "2026-09-30": {
+   "rev": [
+    6832000000,
+    "2026-10-28",
+    "손익계산서 총매출 | https://www.sec.gov/Archives/edgar/data/4904/000000490426000072/aep-20260930.htm | 석 달 값, 원문 표에서 읽음. 저울 표에 아직 이 분기가 없음"
+   ]
+  }
+ },
+ "AWK": {
+  "2018-03-31": {
+   "rev": [
+    761000000,
+    "2018-05-02",
+    "손익계산서 총매출(Operating revenues) RegulatedAndUnregulatedOperatingRevenue | https://www.sec.gov/Archives/edgar/data/1410636/000141063618000111/a331201810-qdocument.htm | 석 달 값. 표에는 756백만이 들어 있었음",
+    [
+     756000000
+    ]
+   ]
+  },
+  "2018-06-30": {
+   "rev": [
+    853000000,
+    "2018-08-01",
+    "손익계산서 총매출(Operating revenues) RegulatedAndUnregulatedOperatingRevenue | https://www.sec.gov/Archives/edgar/data/1410636/000141063618000143/a630201810-qdocument.htm | 석 달 값. 표에는 840백만이 들어 있었음",
+    [
+     840000000
+    ]
+   ]
+  },
+  "2018-09-30": {
+   "rev": [
+    976000000,
+    "2018-10-31",
+    "손익계산서 총매출(Operating revenues) RegulatedAndUnregulatedOperatingRevenue | https://www.sec.gov/Archives/edgar/data/1410636/000141063618000169/a930201810-qdocument.htm | 석 달 값. 표에는 955백만이 들어 있었음",
+    [
+     955000000
+    ]
+   ]
+  },
+  "2018-12-30": {
+   "end": [
+    "2018-12-31",
+    "2019-02-19",
+    "분기가 실제로 끝난 날 | https://www.sec.gov/Archives/edgar/data/1410636/000141063619000041/a12312018-awkx10kdocument.htm | 표에는 앞 분기에 91일을 더한 날이 임시로 들어 있었음"
+   ],
+   "gap": [
+    false,
+    "2019-02-19",
+    "빈 분기를 공시로 채움 | https://www.sec.gov/Archives/edgar/data/1410636/000141063619000041/a12312018-awkx10kdocument.htm"
+   ],
+   "seen": [
+    true,
+    "2019-02-19",
+    "원문과 맞춰 봄 | https://www.sec.gov/Archives/edgar/data/1410636/000141063619000041/a12312018-awkx10kdocument.htm"
+   ],
+   "filed": [
+    "2019-02-19",
+    "2019-02-19",
+    "이 분기를 처음 낸 공시의 날짜 | https://www.sec.gov/Archives/edgar/data/1410636/000141063619000041/a12312018-awkx10kdocument.htm"
+   ],
+   "rev": [
+    850000000,
+    "2019-02-19",
+    "손익계산서 총매출(Operating revenues) RegulatedAndUnregulatedOperatingRevenue | https://www.sec.gov/Archives/edgar/data/1410636/000141063619000041/a12312018-awkx10kdocument.htm | 연간 3,440백만에서 9개월 누적 2,590백만을 뺌. 표에는 매출이 비어 있었음"
+   ],
+   "oi": [
+    248000000,
+    "2019-02-19",
+    "손익계산서 OperatingIncomeLoss | https://www.sec.gov/Archives/edgar/data/1410636/000141063619000041/a12312018-awkx10kdocument.htm | 연간 1,102백만에서 9개월 누적 854백만을 뺌"
+   ],
+   "ni": [
+    112000000,
+    "2019-02-19",
+    "손익계산서 NetIncomeLoss | https://www.sec.gov/Archives/edgar/data/1410636/000141063619000041/a12312018-awkx10kdocument.htm | 연간 567백만에서 9개월 누적 455백만을 뺌"
+   ]
+  },
+  "2019-03-31": {
+   "rev": [
+    813000000,
+    "2019-05-01",
+    "손익계산서 총매출(Operating revenues) RegulatedAndUnregulatedOperatingRevenue | https://www.sec.gov/Archives/edgar/data/1410636/000141063619000080/a331201910-qdocument.htm | 석 달 값. 표에는 804백만이 들어 있었음",
+    [
+     804000000
+    ]
+   ]
+  },
+  "2019-06-30": {
+   "rev": [
+    882000000,
+    "2019-07-31",
+    "손익계산서 총매출(Operating revenues) RegulatedAndUnregulatedOperatingRevenue | https://www.sec.gov/Archives/edgar/data/1410636/000141063619000147/a630201910-qdocument.htm | 석 달 값. 표에는 863백만이 들어 있었음",
+    [
+     863000000
+    ]
+   ]
+  },
+  "2019-12-30": {
+   "end": [
+    "2019-12-31",
+    "2020-02-18",
+    "분기가 실제로 끝난 날 | https://www.sec.gov/Archives/edgar/data/1410636/000141063620000040/a12312019-awkx10kdocum.htm | 표에는 앞 분기에 91일을 더한 날이 임시로 들어 있었음"
+   ],
+   "gap": [
+    false,
+    "2020-02-18",
+    "빈 분기를 공시로 채움 | https://www.sec.gov/Archives/edgar/data/1410636/000141063620000040/a12312019-awkx10kdocum.htm"
+   ],
+   "seen": [
+    true,
+    "2020-02-18",
+    "원문과 맞춰 봄 | https://www.sec.gov/Archives/edgar/data/1410636/000141063620000040/a12312019-awkx10kdocum.htm"
+   ],
+   "filed": [
+    "2020-02-18",
+    "2020-02-18",
+    "이 분기를 처음 낸 공시의 날짜 | https://www.sec.gov/Archives/edgar/data/1410636/000141063620000040/a12312019-awkx10kdocum.htm"
+   ],
+   "rev": [
+    902000000,
+    "2020-02-18",
+    "손익계산서 총매출(Operating revenues) RegulatedAndUnregulatedOperatingRevenue | https://www.sec.gov/Archives/edgar/data/1410636/000141063620000040/a12312019-awkx10kdocum.htm | 연간 3,610백만에서 9개월 누적 2,708백만을 뺌. 표에는 매출이 비어 있었음"
+   ],
+   "oi": [
+    224000000,
+    "2020-02-18",
+    "손익계산서 OperatingIncomeLoss | https://www.sec.gov/Archives/edgar/data/1410636/000141063620000040/a12312019-awkx10kdocum.htm | 연간 1,170백만에서 9개월 누적 946백만을 뺌"
+   ],
+   "ni": [
+    98000000,
+    "2020-02-18",
+    "손익계산서 NetIncomeLoss | https://www.sec.gov/Archives/edgar/data/1410636/000141063620000040/a12312019-awkx10kdocum.htm | 연간 621백만에서 9개월 누적 523백만을 뺌"
+   ]
+  },
+  "2020-03-31": {
+   "rev": [
+    844000000,
+    "2020-05-06",
+    "손익계산서 총매출(Operating revenues) RegulatedAndUnregulatedOperatingRevenue | https://www.sec.gov/Archives/edgar/data/1410636/000141063620000080/a331202010-qdocument.htm | 석 달 값. 표에는 834백만이 들어 있었음",
+    [
+     834000000
+    ]
+   ]
+  },
+  "2020-06-30": {
+   "rev": [
+    931000000,
+    "2020-08-05",
+    "손익계산서 총매출(Operating revenues) RegulatedAndUnregulatedOperatingRevenue | https://www.sec.gov/Archives/edgar/data/1410636/000141063620000119/awk-20200630.htm | 석 달 값. 표에는 908백만이 들어 있었음",
+    [
+     908000000
+    ]
+   ]
+  },
+  "2020-09-30": {
+   "rev": [
+    1079000000,
+    "2020-11-04",
+    "손익계산서 총매출(Operating revenues) RegulatedAndUnregulatedOperatingRevenue | https://www.sec.gov/Archives/edgar/data/1410636/000141063620000145/awk-20200930.htm | 석 달 값. 표에는 1,074백만이 들어 있었음",
+    [
+     1074000000
+    ]
+   ]
+  },
+  "2020-12-30": {
+   "end": [
+    "2020-12-31",
+    "2021-02-24",
+    "분기가 실제로 끝난 날 | https://www.sec.gov/Archives/edgar/data/1410636/000141063621000101/awk-20201231.htm | 표에는 앞 분기에 91일을 더한 날이 임시로 들어 있었음"
+   ],
+   "gap": [
+    false,
+    "2021-02-24",
+    "빈 분기를 공시로 채움 | https://www.sec.gov/Archives/edgar/data/1410636/000141063621000101/awk-20201231.htm"
+   ],
+   "seen": [
+    true,
+    "2021-02-24",
+    "원문과 맞춰 봄 | https://www.sec.gov/Archives/edgar/data/1410636/000141063621000101/awk-20201231.htm"
+   ],
+   "filed": [
+    "2021-02-24",
+    "2021-02-24",
+    "이 분기를 처음 낸 공시의 날짜 | https://www.sec.gov/Archives/edgar/data/1410636/000141063621000101/awk-20201231.htm"
+   ],
+   "rev": [
+    923000000,
+    "2021-02-24",
+    "손익계산서 총매출(Operating revenues) RegulatedAndUnregulatedOperatingRevenue | https://www.sec.gov/Archives/edgar/data/1410636/000141063621000101/awk-20201231.htm | 연간 3,777백만에서 9개월 누적 2,854백만을 뺌. 표에는 매출이 비어 있었음"
+   ],
+   "oi": [
+    263000000,
+    "2021-02-24",
+    "손익계산서 OperatingIncomeLoss | https://www.sec.gov/Archives/edgar/data/1410636/000141063621000101/awk-20201231.htm | 연간 1,248백만에서 9개월 누적 985백만을 뺌"
+   ],
+   "ni": [
+    145000000,
+    "2021-02-24",
+    "손익계산서 NetIncomeLoss | https://www.sec.gov/Archives/edgar/data/1410636/000141063621000101/awk-20201231.htm | 연간 709백만에서 9개월 누적 564백만을 뺌"
+   ]
+  },
+  "2021-03-31": {
+   "rev": [
+    888000000,
+    "2021-05-03",
+    "손익계산서 총매출(Operating revenues) RegulatedAndUnregulatedOperatingRevenue | https://www.sec.gov/Archives/edgar/data/1410636/000141063622000091/awk-20220331.htm | 석 달 값. 표에는 878백만이 들어 있었음",
+    [
+     878000000
+    ]
+   ]
+  },
+  "2021-06-30": {
+   "rev": [
+    999000000,
+    "2021-08-02",
+    "손익계산서 총매출(Operating revenues) RegulatedAndUnregulatedOperatingRevenue | https://www.sec.gov/Archives/edgar/data/1410636/000141063622000144/awk-20220630.htm | 석 달 값. 표에는 990백만이 들어 있었음",
+    [
+     990000000
+    ]
+   ]
+  },
+  "2021-09-30": {
+   "rev": [
+    1092000000,
+    "2021-11-02",
+    "손익계산서 총매출(Operating revenues) RegulatedAndUnregulatedOperatingRevenue | https://www.sec.gov/Archives/edgar/data/1410636/000141063622000155/awk-20220930.htm | 석 달 값. 표에는 1,094백만이 들어 있었음",
+    [
+     1094000000
+    ]
+   ]
+  },
+  "2021-12-30": {
+   "end": [
+    "2021-12-31",
+    "2022-02-16",
+    "분기가 실제로 끝난 날 | https://www.sec.gov/Archives/edgar/data/1410636/000141063622000048/awk-20211231.htm | 표에는 앞 분기에 91일을 더한 날이 임시로 들어 있었음"
+   ],
+   "gap": [
+    false,
+    "2022-02-16",
+    "빈 분기를 공시로 채움 | https://www.sec.gov/Archives/edgar/data/1410636/000141063622000048/awk-20211231.htm"
+   ],
+   "seen": [
+    true,
+    "2022-02-16",
+    "원문과 맞춰 봄 | https://www.sec.gov/Archives/edgar/data/1410636/000141063622000048/awk-20211231.htm"
+   ],
+   "filed": [
+    "2022-02-16",
+    "2022-02-16",
+    "이 분기를 처음 낸 공시의 날짜 | https://www.sec.gov/Archives/edgar/data/1410636/000141063622000048/awk-20211231.htm"
+   ],
+   "rev": [
+    951000000,
+    "2022-02-16",
+    "손익계산서 총매출(Operating revenues) RegulatedAndUnregulatedOperatingRevenue | https://www.sec.gov/Archives/edgar/data/1410636/000141063622000048/awk-20211231.htm | 연간 3,930백만에서 9개월 누적 2,979백만을 뺌. 표에는 매출이 비어 있었음"
+   ],
+   "oi": [
+    220000000,
+    "2022-02-16",
+    "손익계산서 OperatingIncomeLoss | https://www.sec.gov/Archives/edgar/data/1410636/000141063622000048/awk-20211231.htm | 연간 1,196백만에서 9개월 누적 976백만을 뺌"
+   ],
+   "ni": [
+    645000000,
+    "2022-02-16",
+    "손익계산서 NetIncomeLoss | https://www.sec.gov/Archives/edgar/data/1410636/000141063622000048/awk-20211231.htm | 연간 1,263백만에서 9개월 누적 618백만을 뺌"
+   ]
+  },
+  "2022-03-31": {
+   "rev": [
+    842000000,
+    "2022-04-27",
+    "손익계산서 총매출(Operating revenues) RegulatedAndUnregulatedOperatingRevenue | https://www.sec.gov/Archives/edgar/data/1410636/000141063623000064/awk-20230331.htm | 석 달 값. 표에는 838백만이 들어 있었음",
+    [
+     838000000
+    ]
+   ]
+  },
+  "2022-06-30": {
+   "rev": [
+    937000000,
+    "2022-07-27",
+    "손익계산서 총매출(Operating revenues) RegulatedAndUnregulatedOperatingRevenue | https://www.sec.gov/Archives/edgar/data/1410636/000141063623000116/awk-20230630.htm | 석 달 값. 표에는 930백만이 들어 있었음",
+    [
+     930000000
+    ]
+   ]
+  },
+  "2022-09-30": {
+   "rev": [
+    1082000000,
+    "2022-10-31",
+    "손익계산서 총매출(Operating revenues) RegulatedAndUnregulatedOperatingRevenue | https://www.sec.gov/Archives/edgar/data/1410636/000141063623000122/awk-20230930.htm | 석 달 값. 표에는 1,076백만이 들어 있었음",
+    [
+     1076000000
+    ]
+   ]
+  },
+  "2022-12-30": {
+   "end": [
+    "2022-12-31",
+    "2023-02-15",
+    "분기가 실제로 끝난 날 | https://www.sec.gov/Archives/edgar/data/1410636/000141063623000020/awk-20221231.htm | 표에는 앞 분기에 91일을 더한 날이 임시로 들어 있었음"
+   ],
+   "gap": [
+    false,
+    "2023-02-15",
+    "빈 분기를 공시로 채움 | https://www.sec.gov/Archives/edgar/data/1410636/000141063623000020/awk-20221231.htm"
+   ],
+   "seen": [
+    true,
+    "2023-02-15",
+    "원문과 맞춰 봄 | https://www.sec.gov/Archives/edgar/data/1410636/000141063623000020/awk-20221231.htm"
+   ],
+   "filed": [
+    "2023-02-15",
+    "2023-02-15",
+    "이 분기를 처음 낸 공시의 날짜 | https://www.sec.gov/Archives/edgar/data/1410636/000141063623000020/awk-20221231.htm"
+   ],
+   "rev": [
+    931000000,
+    "2023-02-15",
+    "손익계산서 총매출(Operating revenues) RegulatedAndUnregulatedOperatingRevenue | https://www.sec.gov/Archives/edgar/data/1410636/000141063623000020/awk-20221231.htm | 연간 3,792백만에서 9개월 누적 2,861백만을 뺌. 표에는 매출이 비어 있었음"
+   ],
+   "oi": [
+    261000000,
+    "2023-02-15",
+    "손익계산서 OperatingIncomeLoss | https://www.sec.gov/Archives/edgar/data/1410636/000141063623000020/awk-20221231.htm | 연간 1,273백만에서 9개월 누적 1,012백만을 뺌"
+   ],
+   "ni": [
+    147000000,
+    "2023-02-15",
+    "손익계산서 NetIncomeLoss | https://www.sec.gov/Archives/edgar/data/1410636/000141063623000020/awk-20221231.htm | 연간 820백만에서 9개월 누적 673백만을 뺌"
+   ]
+  },
+  "2023-03-31": {
+   "rev": [
+    938000000,
+    "2023-04-26",
+    "손익계산서 총매출(Operating revenues) RegulatedAndUnregulatedOperatingRevenue | https://www.sec.gov/Archives/edgar/data/1410636/000141063624000092/awk-20240331.htm | 석 달 값. 표에는 925백만이 들어 있었음",
+    [
+     925000000
+    ]
+   ]
+  },
+  "2023-06-30": {
+   "rev": [
+    1097000000,
+    "2023-07-26",
+    "손익계산서 총매출(Operating revenues) RegulatedAndUnregulatedOperatingRevenue | https://www.sec.gov/Archives/edgar/data/1410636/000141063624000134/awk-20240630.htm | 석 달 값. 표에는 1,088백만이 들어 있었음",
+    [
+     1088000000
+    ]
+   ]
+  },
+  "2023-09-30": {
+   "rev": [
+    1167000000,
+    "2023-11-01",
+    "손익계산서 총매출(Operating revenues) RegulatedAndUnregulatedOperatingRevenue | https://www.sec.gov/Archives/edgar/data/1410636/000141063624000187/awk-20240930.htm | 석 달 값. 표에는 1,170백만이 들어 있었음",
+    [
+     1170000000
+    ]
+   ]
+  },
+  "2023-12-30": {
+   "end": [
+    "2023-12-31",
+    "2024-02-14",
+    "분기가 실제로 끝난 날 | https://www.sec.gov/Archives/edgar/data/1410636/000141063624000050/awk-20231231.htm | 표에는 앞 분기에 91일을 더한 날이 임시로 들어 있었음"
+   ],
+   "gap": [
+    false,
+    "2024-02-14",
+    "빈 분기를 공시로 채움 | https://www.sec.gov/Archives/edgar/data/1410636/000141063624000050/awk-20231231.htm"
+   ],
+   "seen": [
+    true,
+    "2024-02-14",
+    "원문과 맞춰 봄 | https://www.sec.gov/Archives/edgar/data/1410636/000141063624000050/awk-20231231.htm"
+   ],
+   "filed": [
+    "2024-02-14",
+    "2024-02-14",
+    "이 분기를 처음 낸 공시의 날짜 | https://www.sec.gov/Archives/edgar/data/1410636/000141063624000050/awk-20231231.htm"
+   ],
+   "rev": [
+    1032000000,
+    "2024-02-14",
+    "손익계산서 총매출(Operating revenues) RegulatedAndUnregulatedOperatingRevenue | https://www.sec.gov/Archives/edgar/data/1410636/000141063624000050/awk-20231231.htm | 연간 4,234백만에서 9개월 누적 3,202백만을 뺌. 표에는 매출이 비어 있었음"
+   ],
+   "oi": [
+    299000000,
+    "2024-02-14",
+    "손익계산서 OperatingIncomeLoss | https://www.sec.gov/Archives/edgar/data/1410636/000141063624000050/awk-20231231.htm | 연간 1,504백만에서 9개월 누적 1,205백만을 뺌"
+   ],
+   "ni": [
+    171000000,
+    "2024-02-14",
+    "손익계산서 NetIncomeLoss | https://www.sec.gov/Archives/edgar/data/1410636/000141063624000050/awk-20231231.htm | 연간 944백만에서 9개월 누적 773백만을 뺌"
+   ]
+  },
+  "2024-03-31": {
+   "rev": [
+    1011000000,
+    "2024-05-01",
+    "손익계산서 총매출(Operating revenues) RegulatedAndUnregulatedOperatingRevenue | https://www.sec.gov/Archives/edgar/data/1410636/000141063625000083/awk-20250331.htm | 석 달 값. 표에는 1,003백만이 들어 있었음",
+    [
+     1003000000
+    ]
+   ]
+  },
+  "2024-06-30": {
+   "rev": [
+    1149000000,
+    "2024-07-31",
+    "손익계산서 총매출(Operating revenues) RegulatedAndUnregulatedOperatingRevenue | https://www.sec.gov/Archives/edgar/data/1410636/000141063625000150/awk-20250630.htm | 석 달 값. 표에는 1,140백만이 들어 있었음",
+    [
+     1140000000
+    ]
+   ]
+  },
+  "2024-09-30": {
+   "rev": [
+    1323000000,
+    "2024-10-30",
+    "손익계산서 총매출(Operating revenues) RegulatedAndUnregulatedOperatingRevenue | https://www.sec.gov/Archives/edgar/data/1410636/000141063625000173/awk-20250930.htm | 석 달 값. 표에는 1,328백만이 들어 있었음",
+    [
+     1328000000
+    ]
+   ]
+  },
+  "2024-12-31": {
+   "rev": [
+    1201000000,
+    "2025-02-19",
+    "손익계산서 총매출(Operating revenues) RegulatedAndUnregulatedOperatingRevenue | https://www.sec.gov/Archives/edgar/data/1410636/000141063625000022/awk-20241231.htm | 석 달 값. 표에는 1,178백만이 들어 있었음",
+    [
+     1178000000
+    ]
+   ]
+  },
+  "2025-03-31": {
+   "rev": [
+    1142000000,
+    "2025-04-30",
+    "손익계산서 총매출(Operating revenues) RegulatedAndUnregulatedOperatingRevenue | https://www.sec.gov/Archives/edgar/data/1410636/000141063626000063/awk-20260331.htm | 석 달 값. 표에는 1,134백만이 들어 있었음",
+    [
+     1134000000
+    ]
+   ]
+  },
+  "2025-06-30": {
+   "rev": [
+    1276000000,
+    "2025-07-30",
+    "손익계산서 총매출(Operating revenues) RegulatedAndUnregulatedOperatingRevenue | https://www.sec.gov/Archives/edgar/data/1410636/000141063626000120/awk-20260630.htm | 석 달 값. 표에는 1,272백만이 들어 있었음",
+    [
+     1272000000
+    ]
+   ]
+  },
+  "2025-09-30": {
+   "rev": [
+    1451000000,
+    "2025-10-29",
+    "손익계산서 총매출(Operating revenues) RegulatedAndUnregulatedOperatingRevenue | https://www.sec.gov/Archives/edgar/data/1410636/000141063626000149/awk-20260930.htm | 석 달 값. 표에는 1,454백만이 들어 있었음",
+    [
+     1454000000
+    ]
+   ]
+  },
+  "2025-12-31": {
+   "rev": [
+    1271000000,
+    "2026-02-18",
+    "손익계산서 총매출(Operating revenues) RegulatedAndUnregulatedOperatingRevenue | https://www.sec.gov/Archives/edgar/data/1410636/000141063626000034/awk-20251231.htm | 연간 5,140백만에서 앞 세 분기를 뺌. 표에는 1,266백만이 들어 있었음",
+    [
+     1266000000
+    ]
+   ]
+  },
+  "2026-03-31": {
+   "rev": [
+    1207000000,
+    "2026-04-29",
+    "손익계산서 총매출(Operating revenues) RegulatedAndUnregulatedOperatingRevenue | https://www.sec.gov/Archives/edgar/data/1410636/000141063626000063/awk-20260331.htm | 석 달 값. 표에는 1,203백만이 들어 있었음",
+    [
+     1203000000
+    ]
+   ]
+  },
+  "2026-06-30": {
+   "rev": [
+    1355000000,
+    "2026-07-29",
+    "손익계산서 총매출(Operating revenues) RegulatedAndUnregulatedOperatingRevenue | https://www.sec.gov/Archives/edgar/data/1410636/000141063626000120/awk-20260630.htm | 석 달 값. 표에는 1,350백만이 들어 있었음",
+    [
+     1350000000
+    ]
+   ]
+  },
+  "2026-09-30": {
+   "rev": [
+    1510000000,
+    "2026-10-28",
+    "손익계산서 총매출(Operating revenues) RegulatedAndUnregulatedOperatingRevenue | https://www.sec.gov/Archives/edgar/data/1410636/000141063626000149/awk-20260930.htm | 석 달 값. 표에는 1,502백만이 들어 있었음",
+    [
+     1502000000
+    ]
+   ]
+  }
+ },
+ "D": {
+  "2019-03-31": {
+   "rev": [
+    3281000000,
+    "2021-02-25",
+    "손익계산서 총매출(Operating revenue) Revenues | https://www.sec.gov/Archives/edgar/data/715957/000156459021008442/d-10k_20201231.htm | 사업을 판 뒤 다시 낸 석 달 값(네 분기 합 14,401백만이 연간과 같음). 표에는 3,631백만이 들어 있었음",
+    [
+     3631000000
+    ]
+   ]
+  },
+  "2019-06-30": {
+   "rev": [
+    3443000000,
+    "2021-02-25",
+    "손익계산서 총매출(Operating revenue) Revenues | https://www.sec.gov/Archives/edgar/data/715957/000156459021008442/d-10k_20201231.htm | 사업을 판 뒤 다시 낸 석 달 값(네 분기 합 14,401백만이 연간과 같음). 표에는 3,746백만이 들어 있었음",
+    [
+     3746000000
+    ]
+   ]
+  },
+  "2019-09-30": {
+   "rev": [
+    3782000000,
+    "2020-11-06",
+    "손익계산서 총매출(Operating revenue) Revenues | https://www.sec.gov/Archives/edgar/data/715957/000156459021008442/d-10k_20201231.htm | 사업을 판 뒤 다시 낸 석 달 값(네 분기 합 14,401백만이 연간과 같음). 표에는 4,081백만이 들어 있었음",
+    [
+     4081000000
+    ]
+   ]
+  },
+  "2019-12-31": {
+   "rev": [
+    3895000000,
+    "2021-02-25",
+    "손익계산서 총매출(Operating revenue) Revenues | https://www.sec.gov/Archives/edgar/data/715957/000156459021008442/d-10k_20201231.htm | 사업을 판 뒤 다시 낸 석 달 값(네 분기 합 14,401백만이 연간과 같음). 표에는 3,895백만이 들어 있었음",
+    [
+     3895000000
+    ]
+   ]
+  },
+  "2021-03-31": {
+   "rev": [
+    3870000000,
+    "2021-05-04",
+    "손익계산서 총매출(Operating revenue) RegulatedAndUnregulatedOperatingRevenue | https://www.sec.gov/Archives/edgar/data/715957/000156459022018135/d-10q_20220331.htm | 석 달 값. 표에는 3,840백만이 들어 있었음",
+    [
+     3840000000
+    ]
+   ]
+  },
+  "2021-06-30": {
+   "rev": [
+    3038000000,
+    "2021-08-06",
+    "손익계산서 총매출(Operating revenue) RegulatedAndUnregulatedOperatingRevenue | https://www.sec.gov/Archives/edgar/data/715957/000156459022028336/d-10q_20220630.htm | 석 달 값. 표에는 3,084백만이 들어 있었음",
+    [
+     3084000000
+    ]
+   ]
+  },
+  "2021-09-30": {
+   "rev": [
+    3176000000,
+    "2021-11-05",
+    "손익계산서 총매출(Operating revenue) RegulatedAndUnregulatedOperatingRevenue | https://www.sec.gov/Archives/edgar/data/715957/000156459022036712/d-10q_20220930.htm | 석 달 값. 표에는 3,434백만이 들어 있었음",
+    [
+     3434000000
+    ]
+   ]
+  },
+  "2021-12-31": {
+   "rev": [
+    3880000000,
+    "2022-02-24",
+    "손익계산서 총매출(Operating revenue) RegulatedAndUnregulatedOperatingRevenue | https://www.sec.gov/Archives/edgar/data/715957/000156459022006589/d-10k_20211231.htm | 연간 13,964백만에서 앞 세 분기를 뺌. 표에는 3,061백만이 들어 있었음",
+    [
+     3061000000
+    ]
+   ]
+  },
+  "2022-03-31": {
+   "rev": [
+    3112000000,
+    "2022-05-05",
+    "손익계산서 총매출(Operating revenue) Revenues | https://www.sec.gov/Archives/edgar/data/715957/000095017024019110/d-20231231.htm | 석 달 값. 표에는 3,428백만이 들어 있었음",
+    [
+     3428000000
+    ]
+   ]
+  },
+  "2022-06-30": {
+   "rev": [
+    3058000000,
+    "2022-08-08",
+    "손익계산서 총매출(Operating revenue) Revenues | https://www.sec.gov/Archives/edgar/data/715957/000095017024019110/d-20231231.htm | 석 달 값. 표에는 3,303백만이 들어 있었음",
+    [
+     3303000000
+    ]
+   ]
+  },
+  "2022-09-30": {
+   "rev": [
+    3963000000,
+    "2022-11-04",
+    "손익계산서 총매출(Operating revenue) RegulatedAndUnregulatedOperatingRevenue | https://www.sec.gov/Archives/edgar/data/715957/000095017023061178/d-20230930.htm | 석 달 값. 표에는 4,236백만이 들어 있었음",
+    [
+     4236000000
+    ]
+   ]
+  },
+  "2024-12-31": {
+   "rev": [
+    3400000000,
+    "2025-02-27",
+    "손익계산서 총매출(Operating revenue) Revenues | https://www.sec.gov/Archives/edgar/data/715957/000119312526063120/d-20251231.htm | 석 달 값. 표에는 3,418백만이 들어 있었음",
+    [
+     3418000000
+    ]
+   ]
+  },
+  "2025-03-31": {
+   "rev": [
+    4076000000,
+    "2025-05-01",
+    "손익계산서 총매출(Operating revenue) RegulatedAndUnregulatedOperatingRevenue | https://www.sec.gov/Archives/edgar/data/715957/000119312526200275/d-20260331.htm | 석 달 값. 표에는 4,085백만이 들어 있었음",
+    [
+     4085000000
+    ]
+   ]
+  },
+  "2026-06-30": {
+   "rev": [
+    4480000000,
+    "2026-07-31",
+    "손익계산서 총매출 | https://www.sec.gov/Archives/edgar/data/715957/000119312526327487/d-20260630.htm | 석 달 값, 원문 표에서 읽음. 저울 표에 아직 이 분기가 없음"
+   ]
+  },
+  "2026-09-30": {
+   "rev": [
+    5617000000,
+    "2026-10-30",
+    "손익계산서 총매출 | https://www.sec.gov/Archives/edgar/data/715957/000119312526440697/d-20260930.htm | 석 달 값, 원문 표에서 읽음. 저울 표에 아직 이 분기가 없음"
+   ]
+  }
+ },
+ "DVN": {
+  "2018-12-31": {
+   "rev": [
+    3530000000,
+    "2019-03-01",
+    "손익계산서 총매출(Total revenues) Revenues | https://www.sec.gov/Archives/edgar/data/1090012/000156459020005182/dvn-10k_20191231.htm | 석 달 값. 표에는 5,199백만이 들어 있었음",
+    [
+     5199000000
+    ]
+   ]
+  },
+  "2019-12-31": {
+   "rev": [
+    1589000000,
+    "2020-02-19",
+    "손익계산서 총매출(Total revenues) Revenues | https://www.sec.gov/Archives/edgar/data/1090012/000156459020005182/dvn-10k_20191231.htm | 석 달 값. 표에는 1,705백만이 들어 있었음",
+    [
+     1705000000
+    ]
+   ]
+  },
+  "2020-06-30": {
+   "rev": [
+    394000000,
+    "2020-08-05",
+    "손익계산서 총매출(Total revenues) Revenues | https://www.sec.gov/Archives/edgar/data/1090012/000156459021040600/dvn-10q_20210630.htm | 석 달 값. 표에는 755백만이 들어 있었음",
+    [
+     755000000
+    ]
+   ]
+  },
+  "2020-09-30": {
+   "rev": [
+    1067000000,
+    "2020-10-30",
+    "손익계산서 총매출(Total revenues) Revenues | https://www.sec.gov/Archives/edgar/data/1090012/000156459021053780/dvn-10q_20210930.htm | 석 달 값. 표에는 1,154백만이 들어 있었음",
+    [
+     1154000000
+    ]
+   ]
+  },
+  "2020-12-31": {
+   "rev": [
+    1280000000,
+    "2021-02-17",
+    "손익계산서 총매출(Total revenues) Revenues | https://www.sec.gov/Archives/edgar/data/1090012/000156459021006239/dvn-10k_20201231.htm | 연간 4,828백만에서 앞 세 분기를 뺌. 표에는 1,397백만이 들어 있었음",
+    [
+     1397000000
+    ]
+   ]
+  },
+  "2021-03-31": {
+   "rev": [
+    2050000000,
+    "2021-05-05",
+    "손익계산서 총매출(Total revenues) Revenues | https://www.sec.gov/Archives/edgar/data/1090012/000095017022007007/dvn-20220331.htm | 석 달 값. 표에는 2,578백만이 들어 있었음",
+    [
+     2578000000
+    ]
+   ]
+  },
+  "2021-06-30": {
+   "rev": [
+    2417000000,
+    "2021-08-04",
+    "손익계산서 총매출(Total revenues) Revenues | https://www.sec.gov/Archives/edgar/data/1090012/000095017022013790/dvn-20220630.htm | 석 달 값. 표에는 3,120백만이 들어 있었음",
+    [
+     3120000000
+    ]
+   ]
+  },
+  "2021-09-30": {
+   "rev": [
+    3466000000,
+    "2021-11-03",
+    "손익계산서 총매출(Total revenues) Revenues | https://www.sec.gov/Archives/edgar/data/1090012/000095017022021074/dvn-20220930.htm | 석 달 값. 표에는 3,801백만이 들어 있었음",
+    [
+     3801000000
+    ]
+   ]
+  },
+  "2022-03-31": {
+   "rev": [
+    3812000000,
+    "2022-05-03",
+    "손익계산서 총매출(Total revenues) Revenues | https://www.sec.gov/Archives/edgar/data/1090012/000095017023019312/dvn-20230331.htm | 석 달 값. 표에는 4,495백만이 들어 있었음",
+    [
+     4495000000
+    ]
+   ]
+  },
+  "2022-06-30": {
+   "rev": [
+    5626000000,
+    "2022-08-02",
+    "손익계산서 총매출(Total revenues) Revenues | https://www.sec.gov/Archives/edgar/data/1090012/000095017023036885/dvn-20230630.htm | 석 달 값. 표에는 5,796백만이 들어 있었음",
+    [
+     5796000000
+    ]
+   ]
+  },
+  "2022-12-31": {
+   "rev": [
+    4299000000,
+    "2023-02-15",
+    "손익계산서 총매출(Total revenues) Revenues | https://www.sec.gov/Archives/edgar/data/1090012/000095017023002852/dvn-20221231.htm | 연간 19,169백만에서 앞 세 분기를 뺌. 표에는 4,352백만이 들어 있었음",
+    [
+     4352000000
+    ]
+   ]
+  },
+  "2023-06-30": {
+   "rev": [
+    3454000000,
+    "2023-08-02",
+    "손익계산서 총매출(Total revenues) Revenues | https://www.sec.gov/Archives/edgar/data/1090012/000095017024092424/dvn-20240630.htm | 석 달 값. 표에는 3,530백만이 들어 있었음",
+    [
+     3530000000
+    ]
+   ]
+  },
+  "2023-09-30": {
+   "rev": [
+    3836000000,
+    "2023-11-08",
+    "손익계산서 총매출(Total revenues) Revenues | https://www.sec.gov/Archives/edgar/data/1090012/000095017024121981/dvn-20240930.htm | 석 달 값. 표에는 4,030백만이 들어 있었음",
+    [
+     4030000000
+    ]
+   ]
+  },
+  "2023-12-31": {
+   "rev": [
+    4145000000,
+    "2024-02-28",
+    "손익계산서 총매출(Total revenues) Revenues | https://www.sec.gov/Archives/edgar/data/1090012/000095017024021781/dvn-20231231.htm | 연간 15,258백만에서 앞 세 분기를 뺌. 표에는 3,821백만이 들어 있었음",
+    [
+     3821000000
+    ]
+   ]
+  },
+  "2024-03-31": {
+   "rev": [
+    3596000000,
+    "2024-05-02",
+    "손익계산서 총매출(Total revenues) Revenues | https://www.sec.gov/Archives/edgar/data/1090012/000095017025065278/dvn-20250331.htm | 석 달 값. 표에는 3,741백만이 들어 있었음",
+    [
+     3741000000
+    ]
+   ]
+  },
+  "2024-09-30": {
+   "rev": [
+    4024000000,
+    "2024-11-06",
+    "손익계산서 총매출(Total revenues) Revenues | https://www.sec.gov/Archives/edgar/data/1090012/000119312525268574/dvn-20250930.htm | 석 달 값. 표에는 3,797백만이 들어 있었음",
+    [
+     3797000000
+    ]
+   ]
+  },
+  "2024-12-31": {
+   "rev": [
+    4403000000,
+    "2025-02-19",
+    "손익계산서 총매출(Total revenues) Revenues | https://www.sec.gov/Archives/edgar/data/1090012/000095017025022844/dvn-20241231.htm | 연간 15,940백만에서 앞 세 분기를 뺌. 표에는 4,487백만이 들어 있었음",
+    [
+     4487000000
+    ]
+   ]
+  },
+  "2025-03-31": {
+   "rev": [
+    4452000000,
+    "2025-05-07",
+    "손익계산서 총매출(Total revenues) Revenues | https://www.sec.gov/Archives/edgar/data/1090012/000119312526208143/dvn-20260331.htm | 석 달 값. 표에는 4,550백만이 들어 있었음",
+    [
+     4550000000
+    ]
+   ]
+  },
+  "2025-06-30": {
+   "rev": [
+    4284000000,
+    "2025-08-06",
+    "손익계산서 총매출(Total revenues) Revenues | https://www.sec.gov/Archives/edgar/data/1090012/000119312526334340/dvn-20260630.htm | 석 달 값. 표에는 4,048백만이 들어 있었음",
+    [
+     4048000000
+    ]
+   ]
+  },
+  "2025-09-30": {
+   "rev": [
+    4331000000,
+    "2025-11-06",
+    "손익계산서 총매출(Total revenues) Revenues | https://www.sec.gov/Archives/edgar/data/1090012/000119312526451216/dvn-20260930.htm | 석 달 값. 표에는 4,251백만이 들어 있었음",
+    [
+     4251000000
+    ]
+   ]
+  },
+  "2025-12-31": {
+   "rev": [
+    4121000000,
+    "2026-02-18",
+    "손익계산서 총매출(Total revenues) Revenues | https://www.sec.gov/Archives/edgar/data/1090012/000119312526056485/dvn-20251231.htm | 연간 17,188백만에서 앞 세 분기를 뺌. 표에는 3,937백만이 들어 있었음",
+    [
+     3937000000
+    ]
+   ]
+  },
+  "2026-03-31": {
+   "rev": [
+    3807000000,
+    "2026-05-06",
+    "손익계산서 총매출(Total revenues) Revenues | https://www.sec.gov/Archives/edgar/data/1090012/000119312526208143/dvn-20260331.htm | 석 달 값. 표에는 4,508백만이 들어 있었음",
+    [
+     4508000000
+    ]
+   ]
+  },
+  "2026-06-30": {
+   "rev": [
+    7417000000,
+    "2026-08-05",
+    "손익계산서 총매출(Total revenues) Revenues | https://www.sec.gov/Archives/edgar/data/1090012/000119312526334340/dvn-20260630.htm | 석 달 값. 표에는 7,003백만이 들어 있었음",
+    [
+     7003000000
+    ]
+   ]
+  },
+  "2026-09-30": {
+   "rev": [
+    6860000000,
+    "2026-11-06",
+    "손익계산서 총매출(Total revenues) Revenues | https://www.sec.gov/Archives/edgar/data/1090012/000119312526451216/dvn-20260930.htm | 석 달 값. 표에는 7,774백만이 들어 있었음",
+    [
+     7774000000
+    ]
+   ]
+  }
+ },
+ "ERIE": {
+  "2021-03-31": {
+   "sh": [
+    52315958,
+    "2021-04-29",
+    "A주 희석 평균 주식 수(B주 전환 포함) WeightedAverageNumberOfDilutedSharesOutstanding | https://www.sec.gov/Archives/edgar/data/922621/000092262122000027/erie-20220331.htm | 석 달 평균. 표에는 값이 없었음"
+   ]
+  },
+  "2021-06-30": {
+   "sh": [
+    52302370,
+    "2021-07-29",
+    "A주 희석 평균 주식 수(B주 전환 포함) WeightedAverageNumberOfDilutedSharesOutstanding | https://www.sec.gov/Archives/edgar/data/922621/000092262122000032/erie-20220630.htm | 석 달 평균. 표에는 0.31백만 주가 들어 있었음",
+    [
+     310784.11405295314
+    ]
+   ]
+  },
+  "2021-09-30": {
+   "sh": [
+    52305245,
+    "2021-10-28",
+    "A주 희석 평균 주식 수(B주 전환 포함) WeightedAverageNumberOfDilutedSharesOutstanding | https://www.sec.gov/Archives/edgar/data/922621/000092262122000038/erie-20220930.htm | 석 달 평균. 표에는 0.31백만 주가 들어 있었음",
+    [
+     310784.11405295314
+    ]
+   ]
+  },
+  "2021-12-31": {
+   "sh": [
+    52307302,
+    "2022-02-24",
+    "A주 희석 평균 주식 수(B주 전환 포함) WeightedAverageNumberOfDilutedSharesOutstanding | https://www.sec.gov/Archives/edgar/data/922621/000092262123000007/erie-20221231.htm | 4분기만의 평균은 공시하지 않아 그해 연간 평균을 씀. 표에는 0.31백만 주가 들어 있었음",
+    [
+     310784.11405295314
+    ]
+   ]
+  },
+  "2022-03-31": {
+   "sh": [
+    52300501,
+    "2022-04-28",
+    "A주 희석 평균 주식 수(B주 전환 포함) WeightedAverageNumberOfDilutedSharesOutstanding | https://www.sec.gov/Archives/edgar/data/922621/000092262122000027/erie-20220331.htm | 석 달 평균. 표에는 0.31백만 주가 들어 있었음",
+    [
+     310784.11405295314
+    ]
+   ]
+  },
+  "2022-06-30": {
+   "sh": [
+    52296139,
+    "2022-07-28",
+    "A주 희석 평균 주식 수(B주 전환 포함) WeightedAverageNumberOfDilutedSharesOutstanding | https://www.sec.gov/Archives/edgar/data/922621/000092262122000032/erie-20220630.htm | 석 달 평균. 표에는 0.31백만 주가 들어 있었음",
+    [
+     310784.11405295314
+    ]
+   ]
+  },
+  "2022-09-30": {
+   "sh": [
+    52296411,
+    "2022-10-27",
+    "A주 희석 평균 주식 수(B주 전환 포함) WeightedAverageNumberOfDilutedSharesOutstanding | https://www.sec.gov/Archives/edgar/data/922621/000092262122000038/erie-20220930.htm | 석 달 평균. 표에는 0.31백만 주가 들어 있었음",
+    [
+     310784.11405295314
+    ]
+   ]
+  },
+  "2022-12-31": {
+   "sh": [
+    52297990,
+    "2023-03-01",
+    "A주 희석 평균 주식 수(B주 전환 포함) WeightedAverageNumberOfDilutedSharesOutstanding | https://www.sec.gov/Archives/edgar/data/922621/000092262123000007/erie-20221231.htm | 4분기만의 평균은 공시하지 않아 그해 연간 평균을 씀. 표에는 0.31백만 주가 들어 있었음",
+    [
+     310784.11405295314
+    ]
+   ]
+  },
+  "2023-03-31": {
+   "sh": [
+    52296621,
+    "2023-04-27",
+    "A주 희석 평균 주식 수(B주 전환 포함) WeightedAverageNumberOfDilutedSharesOutstanding | https://www.sec.gov/Archives/edgar/data/922621/000092262124000010/erie-20240331.htm | 석 달 평균. 표에는 0.31백만 주가 들어 있었음",
+    [
+     310784.11405295314
+    ]
+   ]
+  },
+  "2023-06-30": {
+   "sh": [
+    52299974,
+    "2023-07-27",
+    "A주 희석 평균 주식 수(B주 전환 포함) WeightedAverageNumberOfDilutedSharesOutstanding | https://www.sec.gov/Archives/edgar/data/922621/000092262124000019/erie-20240630.htm | 석 달 평균. 표에는 0.31백만 주가 들어 있었음",
+    [
+     310784.11405295314
+    ]
+   ]
+  },
+  "2023-09-30": {
+   "sh": [
+    52299369,
+    "2023-10-26",
+    "A주 희석 평균 주식 수(B주 전환 포함) WeightedAverageNumberOfDilutedSharesOutstanding | https://www.sec.gov/Archives/edgar/data/922621/000092262124000023/erie-20240930.htm | 석 달 평균. 표에는 0.31백만 주가 들어 있었음",
+    [
+     310784.11405295314
+    ]
+   ]
+  },
+  "2023-12-31": {
+   "sh": [
+    52299411,
+    "2024-02-26",
+    "A주 희석 평균 주식 수(B주 전환 포함) WeightedAverageNumberOfDilutedSharesOutstanding | https://www.sec.gov/Archives/edgar/data/922621/000162828026010666/erie-20251231.htm | 4분기만의 평균은 공시하지 않아 그해 연간 평균을 씀. 표에는 0.31백만 주가 들어 있었음",
+    [
+     310784.11405295314
+    ]
+   ]
+  },
+  "2024-03-31": {
+   "sh": [
+    52301803,
+    "2024-04-25",
+    "A주 희석 평균 주식 수(B주 전환 포함) WeightedAverageNumberOfDilutedSharesOutstanding | https://www.sec.gov/Archives/edgar/data/922621/000092262124000010/erie-20240331.htm | 석 달 평균. 표에는 0.31백만 주가 들어 있었음",
+    [
+     310784.11405295314
+    ]
+   ]
+  },
+  "2024-06-30": {
+   "sh": [
+    52305299,
+    "2024-07-25",
+    "A주 희석 평균 주식 수(B주 전환 포함) WeightedAverageNumberOfDilutedSharesOutstanding | https://www.sec.gov/Archives/edgar/data/922621/000092262124000019/erie-20240630.htm | 석 달 평균. 표에는 0.31백만 주가 들어 있었음",
+    [
+     310784.11405295314
+    ]
+   ]
+  },
+  "2024-09-30": {
+   "sh": [
+    52306514,
+    "2024-10-31",
+    "A주 희석 평균 주식 수(B주 전환 포함) WeightedAverageNumberOfDilutedSharesOutstanding | https://www.sec.gov/Archives/edgar/data/922621/000092262124000023/erie-20240930.htm | 석 달 평균. 표에는 0.31백만 주가 들어 있었음",
+    [
+     310784.11405295314
+    ]
+   ]
+  },
+  "2024-12-31": {
+   "sh": [
+    52306266,
+    "2025-02-27",
+    "A주 희석 평균 주식 수(B주 전환 포함) WeightedAverageNumberOfDilutedSharesOutstanding | https://www.sec.gov/Archives/edgar/data/922621/000162828026010666/erie-20251231.htm | 4분기만의 평균은 공시하지 않아 그해 연간 평균을 씀. 표에는 0.31백만 주가 들어 있었음",
+    [
+     310784.11405295314
+    ]
+   ]
+  },
+  "2025-03-31": {
+   "sh": [
+    52304384,
+    "2025-04-24",
+    "A주 희석 평균 주식 수(B주 전환 포함) WeightedAverageNumberOfDilutedSharesOutstanding | https://www.sec.gov/Archives/edgar/data/922621/000162828026026866/erie-20260331.htm | 석 달 평균. 표에는 0.31백만 주가 들어 있었음",
+    [
+     310784.11405295314
+    ]
+   ]
+  },
+  "2025-06-30": {
+   "sh": [
+    52304407,
+    "2025-08-07",
+    "A주 희석 평균 주식 수(B주 전환 포함) WeightedAverageNumberOfDilutedSharesOutstanding | https://www.sec.gov/Archives/edgar/data/922621/000162828026051079/erie-20260630.htm | 석 달 평균. 표에는 0.31백만 주가 들어 있었음",
+    [
+     310784.11405295314
+    ]
+   ]
+  },
+  "2025-09-30": {
+   "sh": [
+    52305599,
+    "2025-10-30",
+    "A주 희석 평균 주식 수(B주 전환 포함) WeightedAverageNumberOfDilutedSharesOutstanding | https://www.sec.gov/Archives/edgar/data/922621/000162828026068274/erie-20260930.htm | 석 달 평균. 표에는 0.31백만 주가 들어 있었음",
+    [
+     310784.11405295314
+    ]
+   ]
+  },
+  "2025-12-31": {
+   "sh": [
+    52305424,
+    "2026-02-23",
+    "A주 희석 평균 주식 수(B주 전환 포함) WeightedAverageNumberOfDilutedSharesOutstanding | https://www.sec.gov/Archives/edgar/data/922621/000162828026010666/erie-20251231.htm | 4분기만의 평균은 공시하지 않아 그해 연간 평균을 씀. 표에는 0.31백만 주가 들어 있었음",
+    [
+     310784.11405295314
+    ]
+   ]
+  },
+  "2026-03-31": {
+   "sh": [
+    52300180,
+    "2026-04-23",
+    "A주 희석 평균 주식 수(B주 전환 포함) WeightedAverageNumberOfDilutedSharesOutstanding | https://www.sec.gov/Archives/edgar/data/922621/000162828026026866/erie-20260331.htm | 석 달 평균. 표에는 0.31백만 주가 들어 있었음",
+    [
+     310784.11405295314
+    ]
+   ]
+  },
+  "2026-06-30": {
+   "sh": [
+    52298697,
+    "2026-07-30",
+    "A주 희석 평균 주식 수(B주 전환 포함) WeightedAverageNumberOfDilutedSharesOutstanding | https://www.sec.gov/Archives/edgar/data/922621/000162828026051079/erie-20260630.htm | 석 달 평균. 표에는 0.31백만 주가 들어 있었음",
+    [
+     310784.11405295314
+    ]
+   ]
+  },
+  "2026-09-30": {
+   "sh": [
+    52300931,
+    "2026-10-29",
+    "A주 희석 평균 주식 수(B주 전환 포함) WeightedAverageNumberOfDilutedSharesOutstanding | https://www.sec.gov/Archives/edgar/data/922621/000162828026068274/erie-20260930.htm | 석 달 평균. 표에는 0.31백만 주가 들어 있었음",
+    [
+     310784.11405295314
+    ]
+   ]
+  }
+ },
+ "ES": {
+  "2018-06-30": {
+   "rev": [
+    1853856000,
+    "2018-08-03",
+    "손익계산서 총매출(Operating revenues) Revenues | https://www.sec.gov/Archives/edgar/data/72741/000007274119000034/a2019q210-qxdocument.htm | 석 달 값. 표에는 1,861백만이 들어 있었음",
+    [
+     1860600000
+    ]
+   ]
+  },
+  "2018-09-30": {
+   "rev": [
+    2271425000,
+    "2018-11-06",
+    "손익계산서 총매출(Operating revenues) Revenues | https://www.sec.gov/Archives/edgar/data/72741/000007274119000042/a2019q310-qxdocument.htm | 석 달 값. 표에는 2,321백만이 들어 있었음",
+    [
+     2321100000
+    ]
+   ]
+  },
+  "2020-09-30": {
+   "rev": [
+    2343642000,
+    "2020-11-06",
+    "손익계산서 총매출(Operating revenues) Revenues | https://www.sec.gov/Archives/edgar/data/72741/000007274121000025/es-20210930.htm | 석 달 값. 표에는 2,352백만이 들어 있었음",
+    [
+     2352100000
+    ]
+   ]
+  },
+  "2021-06-30": {
+   "rev": [
+    2122538000,
+    "2021-08-06",
+    "손익계산서 총매출(Operating revenues) Revenues | https://www.sec.gov/Archives/edgar/data/72741/000007274122000026/es-20220630.htm | 석 달 값. 표에는 2,143백만이 들어 있었음",
+    [
+     2142900000
+    ]
+   ]
+  },
+  "2021-09-30": {
+   "rev": [
+    2432794000,
+    "2021-11-05",
+    "손익계산서 총매출(Operating revenues) Revenues | https://www.sec.gov/Archives/edgar/data/72741/000007274122000030/es-20220930.htm | 석 달 값. 표에는 2,445백만이 들어 있었음",
+    [
+     2444600000
+    ]
+   ]
+  },
+  "2022-09-30": {
+   "rev": [
+    3215645000,
+    "2022-11-04",
+    "손익계산서 총매출(Operating revenues) Revenues | https://www.sec.gov/Archives/edgar/data/72741/000007274123000020/es-20230930.htm | 석 달 값. 표에는 3,259백만이 들어 있었음",
+    [
+     3259400000
+    ]
+   ]
+  },
+  "2023-09-30": {
+   "rev": [
+    2791482000,
+    "2023-11-07",
+    "손익계산서 총매출(Operating revenues) Revenues | https://www.sec.gov/Archives/edgar/data/72741/000007274124000023/es-20240930.htm | 석 달 값. 표에는 2,834백만이 들어 있었음",
+    [
+     2833500000
+    ]
+   ]
+  },
+  "2024-03-31": {
+   "rev": [
+    3332575000,
+    "2024-05-03",
+    "손익계산서 총매출(Operating revenues) Revenues | https://www.sec.gov/Archives/edgar/data/72741/000007274125000011/es-20250331.htm | 석 달 값. 표에는 3,277백만이 들어 있었음",
+    [
+     3276800000
+    ]
+   ]
+  },
+  "2024-09-30": {
+   "rev": [
+    3063224000,
+    "2024-11-06",
+    "손익계산서 총매출(Operating revenues) Revenues | https://www.sec.gov/Archives/edgar/data/72741/000162828025050033/es-20250930.htm | 석 달 값. 표에는 3,067백만이 들어 있었음",
+    [
+     3067400000
+    ]
+   ]
+  },
+  "2025-09-30": {
+   "rev": [
+    3220625000,
+    "2025-11-06",
+    "손익계산서 총매출(Operating revenues) Revenues | https://www.sec.gov/Archives/edgar/data/72741/000162828025050033/es-20250930.htm | 석 달 값. 표에는 3,226백만이 들어 있었음",
+    [
+     3225500000
+    ]
+   ]
+  },
+  "2025-12-31": {
+   "rev": [
+    3370196000,
+    "2026-02-17",
+    "손익계산서 총매출(Operating revenues) Revenues | https://www.sec.gov/Archives/edgar/data/72741/000162828026008461/es-20251231.htm | 연간 13,547백만에서 앞 세 분기를 뺌. 표에는 3,333백만이 들어 있었음",
+    [
+     3333200000
+    ]
+   ]
+  },
+  "2026-03-31": {
+   "rev": [
+    4504363000,
+    "2026-05-07",
+    "손익계산서 총매출(Operating revenues) Revenues | https://www.sec.gov/Archives/edgar/data/72741/000162828026032278/es-20260331.htm | 석 달 값. 표에는 4,538백만이 들어 있었음",
+    [
+     4538000000
+    ]
+   ]
+  },
+  "2026-06-30": {
+   "rev": [
+    2903189000,
+    "2026-08-03",
+    "손익계산서 총매출(Operating revenues) Revenues | https://www.sec.gov/Archives/edgar/data/72741/000162828026051906/es-20260630.htm | 석 달 값. 표에는 2,981백만이 들어 있었음",
+    [
+     2981400000
+    ]
+   ]
+  },
+  "2026-09-30": {
+   "rev": [
+    2978890000,
+    "2026-11-06",
+    "손익계산서 총매출 | https://www.sec.gov/Archives/edgar/data/72741/000162828026071541/es-20260930.htm | 석 달 값, 원문 표에서 읽음. 저울 표에 아직 이 분기가 없음"
+   ]
+  }
+ },
+ "LNG": {
+  "2018-06-30": {
+   "rev": [
+    1543000000,
+    "2018-08-09",
+    "손익계산서 총매출(Total revenues) Revenues | https://www.sec.gov/Archives/edgar/data/3570/000000357018000125/cei2018form10q2ndqtr.htm | 석 달 값. 표에는 1,573백만이 들어 있었음",
+    [
+     1573000000
+    ]
+   ]
+  },
+  "2020-06-30": {
+   "rev": [
+    2402000000,
+    "2020-08-06",
+    "손익계산서 총매출(Total revenues) Revenues | https://www.sec.gov/Archives/edgar/data/3570/000000357021000094/lng-20210630.htm | 석 달 값. 표에는 2,424백만이 들어 있었음",
+    [
+     2424000000
+    ]
+   ]
+  },
+  "2020-12-31": {
+   "rev": [
+    2787000000,
+    "2021-02-24",
+    "손익계산서 총매출(Total revenues) Revenues | https://www.sec.gov/Archives/edgar/data/3570/000000357021000039/lng-20201231.htm | 석 달 값. 표에는 2,955백만이 들어 있었음",
+    [
+     2955000000
+    ]
+   ]
+  },
+  "2021-03-31": {
+   "rev": [
+    3090000000,
+    "2021-05-04",
+    "손익계산서 총매출(Total revenues) Revenues | https://www.sec.gov/Archives/edgar/data/3570/000000357022000046/lng-20220331.htm | 석 달 값. 표에는 3,126백만이 들어 있었음",
+    [
+     3126000000
+    ]
+   ]
+  },
+  "2021-06-30": {
+   "rev": [
+    3017000000,
+    "2021-08-05",
+    "손익계산서 총매출(Total revenues) Revenues | https://www.sec.gov/Archives/edgar/data/3570/000000357022000080/lng-20220630.htm | 석 달 값. 표에는 3,388백만이 들어 있었음",
+    [
+     3388000000
+    ]
+   ]
+  },
+  "2021-09-30": {
+   "rev": [
+    3200000000,
+    "2021-11-04",
+    "손익계산서 총매출(Total revenues) Revenues | https://www.sec.gov/Archives/edgar/data/3570/000000357022000106/lng-20220930.htm | 석 달 값. 표에는 4,259백만이 들어 있었음",
+    [
+     4259000000
+    ]
+   ]
+  },
+  "2021-12-31": {
+   "rev": [
+    6557000000,
+    "2022-02-24",
+    "손익계산서 총매출(Total revenues) Revenues | https://www.sec.gov/Archives/edgar/data/3570/000000357022000024/lng-20211231.htm | 연간 15,864백만에서 앞 세 분기를 뺌. 표에는 6,758백만이 들어 있었음",
+    [
+     6758000000
+    ]
+   ]
+  },
+  "2022-03-31": {
+   "rev": [
+    7484000000,
+    "2022-05-04",
+    "손익계산서 총매출(Total revenues) Revenues | https://www.sec.gov/Archives/edgar/data/3570/000000357023000050/lng-20230331.htm | 석 달 값. 표에는 7,657백만이 들어 있었음",
+    [
+     7657000000
+    ]
+   ]
+  },
+  "2022-09-30": {
+   "rev": [
+    8852000000,
+    "2022-11-03",
+    "손익계산서 총매출(Total revenues) Revenues | https://www.sec.gov/Archives/edgar/data/3570/000000357023000097/lng-20230930.htm | 석 달 값. 표에는 8,904백만이 들어 있었음",
+    [
+     8904000000
+    ]
+   ]
+  },
+  "2023-09-30": {
+   "rev": [
+    4159000000,
+    "2023-11-02",
+    "손익계산서 총매출(Total revenues) Revenues | https://www.sec.gov/Archives/edgar/data/3570/000000357024000120/lng-20240930.htm | 석 달 값. 표에는 4,038백만이 들어 있었음",
+    [
+     4038000000
+    ]
+   ]
+  },
+  "2023-12-31": {
+   "rev": [
+    4823000000,
+    "2024-02-22",
+    "손익계산서 총매출(Total revenues) Revenues | https://www.sec.gov/Archives/edgar/data/3570/000000357024000040/lng-20231231.htm | 연간 20,394백만에서 앞 세 분기를 뺌. 표에는 4,610백만이 들어 있었음",
+    [
+     4610000000
+    ]
+   ]
+  },
+  "2024-03-31": {
+   "rev": [
+    4253000000,
+    "2024-05-03",
+    "손익계산서 총매출(Total revenues) Revenues | https://www.sec.gov/Archives/edgar/data/3570/000000357025000049/lng-20250331.htm | 석 달 값. 표에는 4,115백만이 들어 있었음",
+    [
+     4115000000
+    ]
+   ]
+  },
+  "2024-06-30": {
+   "rev": [
+    3251000000,
+    "2024-08-08",
+    "손익계산서 총매출(Total revenues) Revenues | https://www.sec.gov/Archives/edgar/data/3570/000000357025000094/lng-20250630.htm | 석 달 값. 표에는 3,147백만이 들어 있었음",
+    [
+     3147000000
+    ]
+   ]
+  },
+  "2024-09-30": {
+   "rev": [
+    3763000000,
+    "2024-10-31",
+    "손익계산서 총매출(Total revenues) Revenues | https://www.sec.gov/Archives/edgar/data/3570/000000357025000107/lng-20250930.htm | 석 달 값. 표에는 3,683백만이 들어 있었음",
+    [
+     3683000000
+    ]
+   ]
+  },
+  "2024-12-31": {
+   "rev": [
+    4436000000,
+    "2025-02-20",
+    "손익계산서 총매출(Total revenues) Revenues | https://www.sec.gov/Archives/edgar/data/3570/000000357025000033/lng-20241231.htm | 연간 15,703백만에서 앞 세 분기를 뺌. 표에는 4,469백만이 들어 있었음",
+    [
+     4469000000
+    ]
+   ]
+  },
+  "2025-03-31": {
+   "rev": [
+    5444000000,
+    "2025-05-08",
+    "손익계산서 총매출(Total revenues) Revenues | https://www.sec.gov/Archives/edgar/data/3570/000000357026000014/lng-20260331.htm | 석 달 값. 표에는 5,289백만이 들어 있었음",
+    [
+     5289000000
+    ]
+   ]
+  },
+  "2025-06-30": {
+   "rev": [
+    4641000000,
+    "2025-08-07",
+    "손익계산서 총매출(Total revenues) Revenues | https://www.sec.gov/Archives/edgar/data/3570/000000357026000028/lng-20260630.htm | 석 달 값. 표에는 4,507백만이 들어 있었음",
+    [
+     4507000000
+    ]
+   ]
+  },
+  "2025-09-30": {
+   "rev": [
+    4441000000,
+    "2025-10-30",
+    "손익계산서 총매출(Total revenues) Revenues | https://www.sec.gov/Archives/edgar/data/3570/000000357026000038/lng-20260930.htm | 석 달 값. 표에는 4,293백만이 들어 있었음",
+    [
+     4293000000
+    ]
+   ]
+  },
+  "2025-12-31": {
+   "rev": [
+    5450000000,
+    "2026-02-26",
+    "손익계산서 총매출(Total revenues) Revenues | https://www.sec.gov/Archives/edgar/data/3570/000000357026000005/lng-20251231.htm | 연간 19,976백만에서 앞 세 분기를 뺌. 표에는 5,375백만이 들어 있었음",
+    [
+     5375000000
+    ]
+   ]
+  },
+  "2026-03-31": {
+   "rev": [
+    5868000000,
+    "2026-05-07",
+    "손익계산서 총매출(Total revenues) Revenues | https://www.sec.gov/Archives/edgar/data/3570/000000357026000014/lng-20260331.htm | 석 달 값. 표에는 6,587백만이 들어 있었음",
+    [
+     6587000000
+    ]
+   ]
+  },
+  "2026-09-30": {
+   "rev": [
+    6173000000,
+    "2026-10-29",
+    "손익계산서 총매출(Total revenues) Revenues | https://www.sec.gov/Archives/edgar/data/3570/000000357026000038/lng-20260930.htm | 석 달 값. 표에는 6,097백만이 들어 있었음",
+    [
+     6097000000
+    ]
+   ]
+  }
+ },
+ "NI": {
+  "2018-12-31": {
+   "rev": [
+    1461700000,
+    "2019-02-20",
+    "손익계산서 총매출(Total operating revenues) RegulatedOperatingRevenue | https://www.sec.gov/Archives/edgar/data/1111711/000111171119000008/ni-20181231x10k.htm | 연간 5,114백만에서 앞 세 분기를 뺌. 표에는 1,436백만이 들어 있었음",
+    [
+     1436000000
+    ]
+   ]
+  },
+  "2019-12-31": {
+   "rev": [
+    1397200000,
+    "2020-02-28",
+    "손익계산서 총매출(Total operating revenues) RegulatedOperatingRevenue | https://www.sec.gov/Archives/edgar/data/1111711/000111171120000013/ni-20191231x10k.htm | 연간 5,209백만에서 앞 세 분기를 뺌. 표에는 1,359백만이 들어 있었음",
+    [
+     1358700000
+    ]
+   ]
+  },
+  "2020-12-31": {
+   "rev": [
+    1211000000,
+    "2021-02-17",
+    "손익계산서 총매출(Total operating revenues) RegulatedOperatingRevenue | https://www.sec.gov/Archives/edgar/data/1111711/000111171121000010/nix-20201231.htm | 연간 4,682백만에서 앞 세 분기를 뺌. 표에는 1,153백만이 들어 있었음",
+    [
+     1153100000
+    ]
+   ]
+  },
+  "2021-12-31": {
+   "rev": [
+    1408600000,
+    "2022-02-23",
+    "손익계산서 총매출(Total operating revenues) RegulatedOperatingRevenue | https://www.sec.gov/Archives/edgar/data/1111711/000111171122000007/nix-20211231.htm | 연간 4,900백만에서 앞 세 분기를 뺌. 표에는 1,354백만이 들어 있었음",
+    [
+     1353600000
+    ]
+   ]
+  },
+  "2022-12-31": {
+   "rev": [
+    1704600000,
+    "2023-02-22",
+    "손익계산서 총매출(Total operating revenues) RegulatedOperatingRevenue | https://www.sec.gov/Archives/edgar/data/1111711/000111171123000006/nix-20221231.htm | 연간 5,851백만에서 앞 세 분기를 뺌. 표에는 1,684백만이 들어 있었음",
+    [
+     1683600000
+    ]
+   ]
+  },
+  "2023-09-30": {
+   "rev": [
+    1027400000,
+    "2023-11-01",
+    "손익계산서 총매출(Total operating revenues) RegulatedOperatingRevenue | https://www.sec.gov/Archives/edgar/data/1111711/000111171124000042/nix-20240930.htm | 석 달 값. 표에는 1,003백만이 들어 있었음",
+    [
+     1002600000
+    ]
+   ]
+  },
+  "2023-12-31": {
+   "rev": [
+    1422000000,
+    "2024-02-21",
+    "손익계산서 총매출(Total operating revenues) RegulatedOperatingRevenue | https://www.sec.gov/Archives/edgar/data/1111711/000111171124000011/nix-20231231.htm | 연간 5,505백만에서 앞 세 분기를 뺌. 표에는 1,382백만이 들어 있었음",
+    [
+     1381900000
+    ]
+   ]
+  },
+  "2024-03-31": {
+   "rev": [
+    1706300000,
+    "2024-05-08",
+    "손익계산서 총매출(Total operating revenues) RegulatedOperatingRevenue | https://www.sec.gov/Archives/edgar/data/1111711/000111171125000020/nix-20250331.htm | 석 달 값. 표에는 1,643백만이 들어 있었음",
+    [
+     1643000000
+    ]
+   ]
+  },
+  "2024-06-30": {
+   "rev": [
+    1084700000,
+    "2024-08-07",
+    "손익계산서 총매출(Total operating revenues) RegulatedOperatingRevenue | https://www.sec.gov/Archives/edgar/data/1111711/000111171125000036/nix-20250630.htm | 석 달 값. 표에는 1,054백만이 들어 있었음",
+    [
+     1054100000
+    ]
+   ]
+  },
+  "2024-09-30": {
+   "rev": [
+    1076300000,
+    "2024-10-30",
+    "손익계산서 총매출(Total operating revenues) RegulatedOperatingRevenue | https://www.sec.gov/Archives/edgar/data/1111711/000111171125000055/nix-20250930.htm | 석 달 값. 표에는 1,046백만이 들어 있었음",
+    [
+     1046100000
+    ]
+   ]
+  },
+  "2024-12-31": {
+   "rev": [
+    1587800000,
+    "2025-02-12",
+    "손익계산서 총매출(Total operating revenues) RegulatedOperatingRevenue | https://www.sec.gov/Archives/edgar/data/1111711/000111171125000008/nix-20241231.htm | 연간 5,455백만에서 앞 세 분기를 뺌. 표에는 1,540백만이 들어 있었음",
+    [
+     1539700000
+    ]
+   ]
+  },
+  "2025-03-31": {
+   "rev": [
+    2183200000,
+    "2025-05-07",
+    "손익계산서 총매출(Total operating revenues) RegulatedOperatingRevenue | https://www.sec.gov/Archives/edgar/data/1111711/000111171126000045/nix-20260331.htm | 석 달 값. 표에는 2,150백만이 들어 있었음",
+    [
+     2149500000
+    ]
+   ]
+  },
+  "2025-06-30": {
+   "rev": [
+    1283000000,
+    "2025-08-06",
+    "손익계산서 총매출(Total operating revenues) RegulatedOperatingRevenue | https://www.sec.gov/Archives/edgar/data/1111711/000111171126000088/nix-20260630.htm | 석 달 값. 표에는 1,246백만이 들어 있었음",
+    [
+     1246500000
+    ]
+   ]
+  },
+  "2025-09-30": {
+   "rev": [
+    1273100000,
+    "2025-10-29",
+    "손익계산서 총매출(Total operating revenues) RegulatedOperatingRevenue | https://www.sec.gov/Archives/edgar/data/1111711/000111171126000100/nix-20260930.htm | 석 달 값. 표에는 1,240백만이 들어 있었음",
+    [
+     1240200000
+    ]
+   ]
+  },
+  "2025-12-31": {
+   "rev": [
+    1902900000,
+    "2026-02-11",
+    "손익계산서 총매출(Total operating revenues) RegulatedOperatingRevenue | https://www.sec.gov/Archives/edgar/data/1111711/000111171126000027/nix-20251231.htm | 연간 6,642백만에서 앞 세 분기를 뺌. 표에는 1,887백만이 들어 있었음",
+    [
+     1886600000
+    ]
+   ]
+  },
+  "2026-03-31": {
+   "rev": [
+    2363100000,
+    "2026-05-06",
+    "손익계산서 총매출(Total operating revenues) RegulatedOperatingRevenue | https://www.sec.gov/Archives/edgar/data/1111711/000111171126000045/nix-20260331.htm | 석 달 값. 표에는 2,322백만이 들어 있었음",
+    [
+     2322300000
+    ]
+   ]
+  },
+  "2026-06-30": {
+   "rev": [
+    1342400000,
+    "2026-08-05",
+    "손익계산서 총매출(Total operating revenues) RegulatedOperatingRevenue | https://www.sec.gov/Archives/edgar/data/1111711/000111171126000088/nix-20260630.htm | 석 달 값. 표에는 1,290백만이 들어 있었음",
+    [
+     1289500000
+    ]
+   ]
+  },
+  "2026-09-30": {
+   "rev": [
+    1349400000,
+    "2026-10-28",
+    "손익계산서 총매출(Total operating revenues) RegulatedOperatingRevenue | https://www.sec.gov/Archives/edgar/data/1111711/000111171126000100/nix-20260930.htm | 석 달 값. 표에는 1,299백만이 들어 있었음",
+    [
+     1299100000
+    ]
+   ]
+  }
+ },
+ "PEG": {
+  "2019-09-30": {
+   "rev": [
+    2302000000,
+    "2019-10-31",
+    "손익계산서 총매출(Operating revenues) Revenues | https://www.sec.gov/Archives/edgar/data/788784/000078878420000033/pseg-20200930.htm | 석 달 값. 표에는 2,308백만이 들어 있었음",
+    [
+     2308000000
+    ]
+   ]
+  },
+  "2020-09-30": {
+   "rev": [
+    2370000000,
+    "2020-10-30",
+    "손익계산서 총매출(Operating revenues) Revenues | https://www.sec.gov/Archives/edgar/data/788784/000162828021021195/pseg-20210930.htm | 석 달 값. 표에는 2,415백만이 들어 있었음",
+    [
+     2415000000
+    ]
+   ]
+  },
+  "2021-06-30": {
+   "rev": [
+    1874000000,
+    "2021-08-09",
+    "손익계산서 총매출(Operating revenues) Revenues | https://www.sec.gov/Archives/edgar/data/788784/000162828022020260/pseg-20220630.htm | 석 달 값. 표에는 2,164백만이 들어 있었음",
+    [
+     2164000000
+    ]
+   ]
+  },
+  "2021-09-30": {
+   "rev": [
+    1903000000,
+    "2021-11-02",
+    "손익계산서 총매출(Operating revenues) Revenues | https://www.sec.gov/Archives/edgar/data/788784/000162828022027422/pseg-20220930.htm | 석 달 값. 표에는 2,759백만이 들어 있었음",
+    [
+     2759000000
+    ]
+   ]
+  },
+  "2022-03-31": {
+   "rev": [
+    2313000000,
+    "2022-05-03",
+    "손익계산서 총매출(Operating revenues) Revenues | https://www.sec.gov/Archives/edgar/data/788784/000078878423000002/pseg-20230331.htm | 석 달 값. 표에는 3,280백만이 들어 있었음",
+    [
+     3280000000
+    ]
+   ]
+  },
+  "2022-06-30": {
+   "rev": [
+    2076000000,
+    "2022-08-02",
+    "손익계산서 총매출(Operating revenues) Revenues | https://www.sec.gov/Archives/edgar/data/788784/000078878423000007/pseg-20230630.htm | 석 달 값. 표에는 2,348백만이 들어 있었음",
+    [
+     2348000000
+    ]
+   ]
+  },
+  "2022-09-30": {
+   "rev": [
+    2272000000,
+    "2022-10-31",
+    "손익계산서 총매출(Operating revenues) Revenues | https://www.sec.gov/Archives/edgar/data/788784/000078878423000008/pseg-20230930.htm | 석 달 값. 표에는 2,874백만이 들어 있었음",
+    [
+     2874000000
+    ]
+   ]
+  },
+  "2023-06-30": {
+   "rev": [
+    2421000000,
+    "2023-08-01",
+    "손익계산서 총매출(Operating revenues) Revenues | https://www.sec.gov/Archives/edgar/data/788784/000162828024033496/pseg-20240630.htm | 석 달 값. 표에는 1,991백만이 들어 있었음",
+    [
+     1991000000
+    ]
+   ]
+  },
+  "2023-09-30": {
+   "rev": [
+    2456000000,
+    "2023-10-31",
+    "손익계산서 총매출(Operating revenues) Revenues | https://www.sec.gov/Archives/edgar/data/788784/000095017024120749/peg-20240930.htm | 석 달 값. 표에는 2,364백만이 들어 있었음",
+    [
+     2364000000
+    ]
+   ]
+  },
+  "2023-12-31": {
+   "rev": [
+    2605000000,
+    "2024-02-26",
+    "손익계산서 총매출(Operating revenues) Revenues | https://www.sec.gov/Archives/edgar/data/788784/000162828024006885/pseg-20231231.htm | 연간 11,237백만에서 앞 세 분기를 뺌. 표에는 2,233백만이 들어 있었음",
+    [
+     2233000000
+    ]
+   ]
+  },
+  "2024-03-31": {
+   "rev": [
+    2760000000,
+    "2024-04-30",
+    "손익계산서 총매출(Operating revenues) Revenues | https://www.sec.gov/Archives/edgar/data/788784/000095017025061108/peg-20250331.htm | 석 달 값. 표에는 2,702백만이 들어 있었음",
+    [
+     2702000000
+    ]
+   ]
+  },
+  "2024-06-30": {
+   "rev": [
+    2423000000,
+    "2024-07-30",
+    "손익계산서 총매출(Operating revenues) Revenues | https://www.sec.gov/Archives/edgar/data/788784/000095017025103096/peg-20250630.htm | 석 달 값. 표에는 2,182백만이 들어 있었음",
+    [
+     2182000000
+    ]
+   ]
+  },
+  "2024-09-30": {
+   "rev": [
+    2642000000,
+    "2024-11-04",
+    "손익계산서 총매출(Operating revenues) Revenues | https://www.sec.gov/Archives/edgar/data/788784/000119312525262643/peg-20250930.htm | 석 달 값. 표에는 2,527백만이 들어 있었음",
+    [
+     2527000000
+    ]
+   ]
+  },
+  "2025-03-31": {
+   "rev": [
+    3222000000,
+    "2025-04-30",
+    "손익계산서 총매출(Operating revenues) Revenues | https://www.sec.gov/Archives/edgar/data/788784/000119312526206545/peg-20260331.htm | 석 달 값. 표에는 3,387백만이 들어 있었음",
+    [
+     3387000000
+    ]
+   ]
+  },
+  "2025-06-30": {
+   "rev": [
+    2805000000,
+    "2025-08-05",
+    "손익계산서 총매출(Operating revenues) Revenues | https://www.sec.gov/Archives/edgar/data/788784/000119312526332943/peg-20260630.htm | 석 달 값. 표에는 2,560백만이 들어 있었음",
+    [
+     2560000000
+    ]
+   ]
+  },
+  "2025-09-30": {
+   "rev": [
+    3226000000,
+    "2025-11-03",
+    "손익계산서 총매출(Operating revenues) Revenues | https://www.sec.gov/Archives/edgar/data/788784/000119312525262643/peg-20250930.htm | 석 달 값. 표에는 3,153백만이 들어 있었음",
+    [
+     3153000000
+    ]
+   ]
+  },
+  "2025-12-31": {
+   "rev": [
+    2915000000,
+    "2026-02-26",
+    "손익계산서 총매출(Operating revenues) Revenues | https://www.sec.gov/Archives/edgar/data/788784/000119312526077446/peg-20251231.htm | 연간 12,168백만에서 앞 세 분기를 뺌. 표에는 3,023백만이 들어 있었음",
+    [
+     3023000000
+    ]
+   ]
+  },
+  "2026-03-31": {
+   "rev": [
+    3848000000,
+    "2026-05-05",
+    "손익계산서 총매출(Operating revenues) Revenues | https://www.sec.gov/Archives/edgar/data/788784/000119312526206545/peg-20260331.htm | 석 달 값. 표에는 4,157백만이 들어 있었음",
+    [
+     4157000000
+    ]
+   ]
+  },
+  "2026-06-30": {
+   "rev": [
+    2554000000,
+    "2026-08-04",
+    "손익계산서 총매출(Operating revenues) Revenues | https://www.sec.gov/Archives/edgar/data/788784/000119312526332943/peg-20260630.htm | 석 달 값. 표에는 2,728백만이 들어 있었음",
+    [
+     2728000000
+    ]
+   ]
+  },
+  "2026-09-30": {
+   "rev": [
+    3020000000,
+    "2026-11-02",
+    "손익계산서 총매출 | https://www.sec.gov/Archives/edgar/data/788784/000119312526443789/peg-20260930.htm | 석 달 값, 원문 표에서 읽음. 저울 표에 아직 이 분기가 없음"
+   ]
+  }
+ },
+ "PPL": {
+  "2018-03-31": {
+   "rev": [
+    2126000000,
+    "2018-05-03",
+    "손익계산서 총매출(Operating revenues) Revenues | https://www.sec.gov/Archives/edgar/data/922224/000092222419000036/ppl-3312019x10q.htm | 석 달 값. 표에는 2,142백만이 들어 있었음",
+    [
+     2142000000
+    ]
+   ]
+  },
+  "2021-03-31": {
+   "rev": [
+    1498000000,
+    "2021-05-06",
+    "손익계산서 총매출(Operating revenues) Revenues | https://www.sec.gov/Archives/edgar/data/922224/000092222422000024/ppl-20220331.htm | 석 달 값. 표에는 1,516백만이 들어 있었음",
+    [
+     1516000000
+    ]
+   ]
+  },
+  "2021-06-30": {
+   "rev": [
+    1288000000,
+    "2021-08-05",
+    "손익계산서 총매출(Operating revenues) Revenues | https://www.sec.gov/Archives/edgar/data/922224/000092222422000042/ppl-20220630.htm | 석 달 값. 표에는 1,302백만이 들어 있었음",
+    [
+     1302000000
+    ]
+   ]
+  },
+  "2021-09-30": {
+   "rev": [
+    1512000000,
+    "2021-11-04",
+    "손익계산서 총매출(Operating revenues) Revenues | https://www.sec.gov/Archives/edgar/data/922224/000092222422000049/ppl-20220930.htm | 석 달 값. 표에는 1,527백만이 들어 있었음",
+    [
+     1527000000
+    ]
+   ]
+  },
+  "2021-12-31": {
+   "rev": [
+    1485000000,
+    "2022-02-18",
+    "손익계산서 총매출(Operating revenues) Revenues | https://www.sec.gov/Archives/edgar/data/922224/000092222422000005/ppl-20211231.htm | 연간 5,783백만에서 앞 세 분기를 뺌. 표에는 1,493백만이 들어 있었음",
+    [
+     1493000000
+    ]
+   ]
+  },
+  "2022-09-30": {
+   "rev": [
+    2134000000,
+    "2022-11-04",
+    "손익계산서 총매출(Operating revenues) Revenues | https://www.sec.gov/Archives/edgar/data/922224/000092222423000049/ppl-20230930.htm | 석 달 값. 표에는 2,177백만이 들어 있었음",
+    [
+     2177000000
+    ]
+   ]
+  },
+  "2023-03-31": {
+   "rev": [
+    2415000000,
+    "2023-05-04",
+    "손익계산서 총매출(Operating revenues) Revenues | https://www.sec.gov/Archives/edgar/data/922224/000092222424000014/ppl-20240331.htm | 석 달 값. 표에는 2,447백만이 들어 있었음",
+    [
+     2447000000
+    ]
+   ]
+  },
+  "2023-12-31": {
+   "rev": [
+    2031000000,
+    "2024-02-16",
+    "손익계산서 총매출(Operating revenues) Revenues | https://www.sec.gov/Archives/edgar/data/922224/000092222424000008/ppl-20231231.htm | 연간 8,312백만에서 앞 세 분기를 뺌. 표에는 1,984백만이 들어 있었음",
+    [
+     1984000000
+    ]
+   ]
+  },
+  "2024-09-30": {
+   "rev": [
+    2066000000,
+    "2024-11-01",
+    "손익계산서 총매출(Operating revenues) Revenues | https://www.sec.gov/Archives/edgar/data/922224/000092222425000051/ppl-20250930.htm | 석 달 값. 표에는 2,077백만이 들어 있었음",
+    [
+     2077000000
+    ]
+   ]
+  },
+  "2025-03-31": {
+   "rev": [
+    2504000000,
+    "2025-04-30",
+    "손익계산서 총매출(Operating revenues) Revenues | https://www.sec.gov/Archives/edgar/data/922224/000092222426000026/ppl-20260331.htm | 석 달 값. 표에는 2,545백만이 들어 있었음",
+    [
+     2545000000
+    ]
+   ]
+  },
+  "2025-06-30": {
+   "rev": [
+    2025000000,
+    "2025-07-31",
+    "손익계산서 총매출(Operating revenues) Revenues | https://www.sec.gov/Archives/edgar/data/922224/000092222425000034/ppl-20250630.htm | 석 달 값. 표에는 2,040백만이 들어 있었음",
+    [
+     2040000000
+    ]
+   ]
+  },
+  "2025-12-31": {
+   "rev": [
+    2274000000,
+    "2026-02-20",
+    "손익계산서 총매출(Operating revenues) Revenues | https://www.sec.gov/Archives/edgar/data/922224/000092222426000008/ppl-20251231.htm | 연간 9,042백만에서 앞 세 분기를 뺌. 표에는 2,347백만이 들어 있었음",
+    [
+     2347000000
+    ]
+   ]
+  },
+  "2026-03-31": {
+   "rev": [
+    2774000000,
+    "2026-05-08",
+    "손익계산서 총매출(Operating revenues) Revenues | https://www.sec.gov/Archives/edgar/data/922224/000092222426000026/ppl-20260331.htm | 석 달 값. 표에는 2,785백만이 들어 있었음",
+    [
+     2785000000
+    ]
+   ]
+  },
+  "2026-06-30": {
+   "rev": [
+    2111000000,
+    "2026-08-07",
+    "손익계산서 총매출 | https://www.sec.gov/Archives/edgar/data/922224/000092222426000044/ppl-20260630.htm | 석 달 값, 원문 표에서 읽음. 저울 표에 아직 이 분기가 없음"
+   ]
+  },
+  "2026-09-30": {
+   "rev": [
+    2497000000,
+    "2026-11-06",
+    "손익계산서 총매출 | https://www.sec.gov/Archives/edgar/data/922224/000092222426000052/ppl-20260930.htm | 석 달 값, 원문 표에서 읽음. 저울 표에 아직 이 분기가 없음"
+   ]
+  }
+ },
+ "RSG": {
+  "2018-03-31": {
+   "rev": [
+    2427500000,
+    "2018-05-03",
+    "손익계산서 총매출(Revenue) RevenueFromContractWithCustomerExcludingAssessedTax | https://www.sec.gov/Archives/edgar/data/1060391/000106039120000016/ | 석 달 값. 표에는 2,868백만이 들어 있었음",
+    [
+     2868000000
+    ]
+   ]
+  },
+  "2018-06-30": {
+   "rev": [
+    2517800000,
+    "2018-07-27",
+    "손익계산서 총매출(Revenue) RevenueFromContractWithCustomerExcludingAssessedTax | https://www.sec.gov/Archives/edgar/data/1060391/000106039120000016/ | 석 달 값. 표에는 2,999백만이 들어 있었음",
+    [
+     2998900000
+    ]
+   ]
+  },
+  "2018-09-30": {
+   "rev": [
+    2565700000,
+    "2018-10-26",
+    "손익계산서 총매출(Revenue) RevenueFromContractWithCustomerExcludingAssessedTax | https://www.sec.gov/Archives/edgar/data/1060391/000106039120000016/ | 석 달 값. 표에는 3,037백만이 들어 있었음",
+    [
+     3037300000
+    ]
+   ]
+  },
+  "2018-12-31": {
+   "rev": [
+    2530000000,
+    "2019-02-08",
+    "손익계산서 총매출(Revenue) RevenueFromContractWithCustomerExcludingAssessedTax | https://www.sec.gov/Archives/edgar/data/1060391/000106039120000016/ | 석 달 값. 표에는 2,993백만이 들어 있었음",
+    [
+     2992800000
+    ]
+   ]
+  },
+  "2019-03-31": {
+   "rev": [
+    2470600000,
+    "2019-04-26",
+    "손익계산서 총매출(Revenue) RevenueFromContractWithCustomerExcludingAssessedTax | https://www.sec.gov/Archives/edgar/data/1060391/000106039121000014/ | 석 달 값. 표에는 2,910백만이 들어 있었음",
+    [
+     2910300000
+    ]
+   ]
+  },
+  "2019-06-30": {
+   "rev": [
+    2605300000,
+    "2019-07-26",
+    "손익계산서 총매출(Revenue) RevenueFromContractWithCustomerExcludingAssessedTax | https://www.sec.gov/Archives/edgar/data/1060391/000106039121000014/ | 석 달 값. 표에는 3,101백만이 들어 있었음",
+    [
+     3100700000
+    ]
+   ]
+  },
+  "2019-09-30": {
+   "rev": [
+    2646900000,
+    "2019-10-31",
+    "손익계산서 총매출(Revenue) RevenueFromContractWithCustomerExcludingAssessedTax | https://www.sec.gov/Archives/edgar/data/1060391/000106039121000014/ | 석 달 값. 표에는 3,136백만이 들어 있었음",
+    [
+     3135700000
+    ]
+   ]
+  },
+  "2019-12-31": {
+   "rev": [
+    2576700000,
+    "2020-02-14",
+    "손익계산서 총매출(Revenue) RevenueFromContractWithCustomerExcludingAssessedTax | https://www.sec.gov/Archives/edgar/data/1060391/000106039121000014/ | 석 달 값. 표에는 3,046백만이 들어 있었음",
+    [
+     3046400000
+    ]
+   ]
+  },
+  "2020-03-31": {
+   "rev": [
+    2553900000,
+    "2020-05-06",
+    "손익계산서 총매출(Revenue) RevenueFromContractWithCustomerExcludingAssessedTax | https://www.sec.gov/Archives/edgar/data/1060391/000106039121000023/ | 석 달 값. 표에는 3,022백만이 들어 있었음",
+    [
+     3021500000
+    ]
+   ]
+  },
+  "2020-06-30": {
+   "rev": [
+    2454400000,
+    "2020-08-07",
+    "손익계산서 총매출(Revenue) RevenueFromContractWithCustomerExcludingAssessedTax | https://www.sec.gov/Archives/edgar/data/1060391/000106039121000037/rsg-20210630.htm | 석 달 값. 표에는 2,913백만이 들어 있었음",
+    [
+     2912600000
+    ]
+   ]
+  },
+  "2020-09-30": {
+   "rev": [
+    2572100000,
+    "2020-11-06",
+    "손익계산서 총매출(Revenue) RevenueFromContractWithCustomerExcludingAssessedTax | https://www.sec.gov/Archives/edgar/data/1060391/000106039121000044/rsg-20210930.htm | 석 달 값. 표에는 3,053백만이 들어 있었음",
+    [
+     3053300000
+    ]
+   ]
+  },
+  "2020-12-31": {
+   "rev": [
+    2573300000,
+    "2021-02-23",
+    "손익계산서 총매출(Revenue) RevenueFromContractWithCustomerExcludingAssessedTax | https://www.sec.gov/Archives/edgar/data/1060391/000106039121000014/ | 석 달 값. 표에는 3,044백만이 들어 있었음",
+    [
+     3044100000
+    ]
+   ]
+  },
+  "2021-03-31": {
+   "rev": [
+    2595900000,
+    "2021-05-06",
+    "손익계산서 총매출(Revenue) RevenueFromContractWithCustomerExcludingAssessedTax | https://www.sec.gov/Archives/edgar/data/1060391/000106039122000014/rsg-20220331.htm | 석 달 값. 표에는 3,057백만이 들어 있었음",
+    [
+     3057100000
+    ]
+   ]
+  },
+  "2021-06-30": {
+   "rev": [
+    2812300000,
+    "2021-07-30",
+    "손익계산서 총매출(Revenue) RevenueFromContractWithCustomerExcludingAssessedTax | https://www.sec.gov/Archives/edgar/data/1060391/000106039122000022/rsg-20220630.htm | 석 달 값. 표에는 3,334백만이 들어 있었음",
+    [
+     3333500000
+    ]
+   ]
+  },
+  "2021-09-30": {
+   "rev": [
+    2933900000,
+    "2021-10-29",
+    "손익계산서 총매출(Revenue) RevenueFromContractWithCustomerExcludingAssessedTax | https://www.sec.gov/Archives/edgar/data/1060391/000106039122000027/rsg-20220930.htm | 석 달 값. 표에는 3,461백만이 들어 있었음",
+    [
+     3461300000
+    ]
+   ]
+  },
+  "2021-12-31": {
+   "rev": [
+    2952900000,
+    "2022-02-11",
+    "손익계산서 총매출(Revenue) RevenueFromContractWithCustomerExcludingAssessedTax | https://www.sec.gov/Archives/edgar/data/1060391/000106039122000007/rsg-20211231.htm | 연간 11,295백만에서 앞 세 분기를 뺌. 표에는 3,469백만이 들어 있었음",
+    [
+     3469200000
+    ]
+   ]
+  },
+  "2022-03-31": {
+   "rev": [
+    2970100000,
+    "2022-05-06",
+    "손익계산서 총매출(Revenue) RevenueFromContractWithCustomerExcludingAssessedTax | https://www.sec.gov/Archives/edgar/data/1060391/000106039123000013/rsg-20230331.htm | 석 달 값. 표에는 3,466백만이 들어 있었음",
+    [
+     3466100000
+    ]
+   ]
+  },
+  "2022-06-30": {
+   "rev": [
+    3413600000,
+    "2022-08-05",
+    "손익계산서 총매출(Revenue) RevenueFromContractWithCustomerExcludingAssessedTax | https://www.sec.gov/Archives/edgar/data/1060391/000106039123000019/rsg-20230630.htm | 석 달 값. 표에는 3,955백만이 들어 있었음",
+    [
+     3955400000
+    ]
+   ]
+  },
+  "2022-09-30": {
+   "rev": [
+    3597800000,
+    "2022-10-28",
+    "손익계산서 총매출(Revenue) RevenueFromContractWithCustomerExcludingAssessedTax | https://www.sec.gov/Archives/edgar/data/1060391/000106039123000025/rsg-20230930.htm | 석 달 값. 표에는 4,153백만이 들어 있었음",
+    [
+     4153300000
+    ]
+   ]
+  },
+  "2022-12-31": {
+   "rev": [
+    3529800000,
+    "2023-02-23",
+    "손익계산서 총매출(Revenue) RevenueFromContractWithCustomerExcludingAssessedTax | https://www.sec.gov/Archives/edgar/data/1060391/000106039123000008/rsg-20221231.htm | 연간 13,511백만에서 앞 세 분기를 뺌. 표에는 4,068백만이 들어 있었음",
+    [
+     4068100000
+    ]
+   ]
+  },
+  "2023-03-31": {
+   "rev": [
+    3581100000,
+    "2023-04-28",
+    "손익계산서 총매출(Revenue) RevenueFromContractWithCustomerExcludingAssessedTax | https://www.sec.gov/Archives/edgar/data/1060391/000106039124000205/rsg-20240331.htm | 석 달 값. 표에는 4,147백만이 들어 있었음",
+    [
+     4147200000
+    ]
+   ]
+  },
+  "2023-06-30": {
+   "rev": [
+    3725900000,
+    "2023-08-01",
+    "손익계산서 총매출(Revenue) RevenueFromContractWithCustomerExcludingAssessedTax | https://www.sec.gov/Archives/edgar/data/1060391/000106039124000273/rsg-20240630.htm | 석 달 값. 표에는 4,321백만이 들어 있었음",
+    [
+     4321400000
+    ]
+   ]
+  },
+  "2023-09-30": {
+   "rev": [
+    3825900000,
+    "2023-10-27",
+    "손익계산서 총매출(Revenue) RevenueFromContractWithCustomerExcludingAssessedTax | https://www.sec.gov/Archives/edgar/data/1060391/000106039124000324/rsg-20240930.htm | 석 달 값. 표에는 4,414백만이 들어 있었음",
+    [
+     4414200000
+    ]
+   ]
+  },
+  "2023-12-31": {
+   "rev": [
+    3831600000,
+    "2024-02-29",
+    "손익계산서 총매출(Revenue) RevenueFromContractWithCustomerExcludingAssessedTax | https://www.sec.gov/Archives/edgar/data/1060391/000106039124000142/rsg-20231231.htm | 연간 14,964백만에서 앞 세 분기를 뺌. 표에는 4,396백만이 들어 있었음",
+    [
+     4396300000
+    ]
+   ]
+  },
+  "2024-03-31": {
+   "rev": [
+    3862000000,
+    "2024-05-01",
+    "손익계산서 총매출(Revenue) RevenueFromContractWithCustomerExcludingAssessedTax | https://www.sec.gov/Archives/edgar/data/1060391/000106039125000170/rsg-20250331.htm | 석 달 값. 표에는 4,439백만이 들어 있었음",
+    [
+     4439000000
+    ]
+   ]
+  },
+  "2024-06-30": {
+   "rev": [
+    4048000000,
+    "2024-07-25",
+    "손익계산서 총매출(Revenue) RevenueFromContractWithCustomerExcludingAssessedTax | https://www.sec.gov/Archives/edgar/data/1060391/000106039125000216/rsg-20250630.htm | 석 달 값. 표에는 4,663백만이 들어 있었음",
+    [
+     4663000000
+    ]
+   ]
+  },
+  "2024-09-30": {
+   "rev": [
+    4076000000,
+    "2024-10-30",
+    "손익계산서 총매출(Revenue) RevenueFromContractWithCustomerExcludingAssessedTax | https://www.sec.gov/Archives/edgar/data/1060391/000162828025047655/rsg-20250930.htm | 석 달 값. 표에는 4,680백만이 들어 있었음",
+    [
+     4680000000
+    ]
+   ]
+  },
+  "2024-12-31": {
+   "rev": [
+    4046000000,
+    "2025-02-14",
+    "손익계산서 총매출(Revenue) RevenueFromContractWithCustomerExcludingAssessedTax | https://www.sec.gov/Archives/edgar/data/1060391/000106039125000091/rsg-20241231.htm | 연간 16,032백만에서 앞 세 분기를 뺌. 표에는 4,634백만이 들어 있었음",
+    [
+     4634000000
+    ]
+   ]
+  },
+  "2025-03-31": {
+   "rev": [
+    4009000000,
+    "2025-04-25",
+    "손익계산서 총매출(Revenue) RevenueFromContractWithCustomerExcludingAssessedTax | https://www.sec.gov/Archives/edgar/data/1060391/000106039126000212/rsg-20260331.htm | 석 달 값. 표에는 4,593백만이 들어 있었음",
+    [
+     4593000000
+    ]
+   ]
+  },
+  "2025-06-30": {
+   "rev": [
+    4235000000,
+    "2025-07-30",
+    "손익계산서 총매출(Revenue) RevenueFromContractWithCustomerExcludingAssessedTax | https://www.sec.gov/Archives/edgar/data/1060391/000106039126000275/rsg-20260630.htm | 석 달 값. 표에는 4,882백만이 들어 있었음",
+    [
+     4882000000
+    ]
+   ]
+  },
+  "2025-09-30": {
+   "rev": [
+    4212000000,
+    "2025-10-31",
+    "손익계산서 총매출(Revenue) RevenueFromContractWithCustomerExcludingAssessedTax | https://www.sec.gov/Archives/edgar/data/1060391/000106039126000327/rsg-20260930.htm | 석 달 값. 표에는 4,827백만이 들어 있었음",
+    [
+     4827000000
+    ]
+   ]
+  },
+  "2025-12-31": {
+   "rev": [
+    4135000000,
+    "2026-02-18",
+    "손익계산서 총매출(Revenue) RevenueFromContractWithCustomerExcludingAssessedTax | https://www.sec.gov/Archives/edgar/data/1060391/000106039126000094/rsg-20251231.htm | 연간 16,591백만에서 앞 세 분기를 뺌. 표에는 4,727백만이 들어 있었음",
+    [
+     4727000000
+    ]
+   ]
+  },
+  "2026-03-31": {
+   "rev": [
+    4113000000,
+    "2026-05-08",
+    "손익계산서 총매출(Revenue) RevenueFromContractWithCustomerExcludingAssessedTax | https://www.sec.gov/Archives/edgar/data/1060391/000106039126000212/rsg-20260331.htm | 석 달 값. 표에는 4,699백만이 들어 있었음",
+    [
+     4699000000
+    ]
+   ]
+  },
+  "2026-06-30": {
+   "rev": [
+    4430000000,
+    "2026-08-07",
+    "손익계산서 총매출(Revenue) RevenueFromContractWithCustomerExcludingAssessedTax | https://www.sec.gov/Archives/edgar/data/1060391/000106039126000275/rsg-20260630.htm | 석 달 값. 표에는 5,076백만이 들어 있었음",
+    [
+     5076000000
+    ]
+   ]
+  },
+  "2026-09-30": {
+   "rev": [
+    4559000000,
+    "2026-10-30",
+    "손익계산서 총매출(Revenue) RevenueFromContractWithCustomerExcludingAssessedTax | https://www.sec.gov/Archives/edgar/data/1060391/000106039126000327/rsg-20260930.htm | 석 달 값. 표에는 5,205백만이 들어 있었음",
+    [
+     5205000000
+    ]
+   ]
+  }
+ },
+ "SRE": {
+  "2018-09-30": {
+   "rev": [
+    2565000000,
+    "2018-11-29",
+    "손익계산서 총매출(Total revenues) RegulatedAndUnregulatedOperatingRevenue | https://www.sec.gov/Archives/edgar/data/1032208/000103220819000035/sre20190930form10q.htm | 석 달 값. 표에는 2,618백만이 들어 있었음",
+    [
+     2618000000
+    ]
+   ]
+  },
+  "2019-03-31": {
+   "rev": [
+    2898000000,
+    "2019-05-07",
+    "손익계산서 총매출(Total revenues) RegulatedAndUnregulatedOperatingRevenue | https://www.sec.gov/Archives/edgar/data/1032208/000103220820000022/sre20200331form10q.htm | 석 달 값. 표에는 3,043백만이 들어 있었음",
+    [
+     3043000000
+    ]
+   ]
+  },
+  "2022-12-31": {
+   "rev": [
+    3455000000,
+    "2023-02-28",
+    "손익계산서 총매출(Total revenues) RegulatedAndUnregulatedOperatingRevenue | https://www.sec.gov/Archives/edgar/data/1032208/000103220823000008/sre-20221231.htm | 연간 14,439백만에서 앞 세 분기를 뺌. 표에는 3,894백만이 들어 있었음",
+    [
+     3894000000
+    ]
+   ]
+  },
+  "2023-03-31": {
+   "rev": [
+    6560000000,
+    "2023-05-04",
+    "손익계산서 총매출(Total revenues) RegulatedAndUnregulatedOperatingRevenue | https://www.sec.gov/Archives/edgar/data/1032208/000103220824000015/sre-20240331.htm | 석 달 값. 표에는 5,889백만이 들어 있었음",
+    [
+     5889000000
+    ]
+   ]
+  },
+  "2023-06-30": {
+   "rev": [
+    3335000000,
+    "2023-08-03",
+    "손익계산서 총매출(Total revenues) RegulatedAndUnregulatedOperatingRevenue | https://www.sec.gov/Archives/edgar/data/1032208/000103220824000026/sre-20240630.htm | 석 달 값. 표에는 2,892백만이 들어 있었음",
+    [
+     2892000000
+    ]
+   ]
+  },
+  "2023-09-30": {
+   "rev": [
+    3334000000,
+    "2023-11-03",
+    "손익계산서 총매출(Total revenues) RegulatedAndUnregulatedOperatingRevenue | https://www.sec.gov/Archives/edgar/data/1032208/000103220824000046/sre-20240930.htm | 석 달 값. 표에는 2,894백만이 들어 있었음",
+    [
+     2894000000
+    ]
+   ]
+  },
+  "2023-12-31": {
+   "rev": [
+    3491000000,
+    "2024-02-27",
+    "손익계산서 총매출(Total revenues) RegulatedAndUnregulatedOperatingRevenue | https://www.sec.gov/Archives/edgar/data/1032208/000103220824000007/sre-20231231.htm | 연간 16,720백만에서 앞 세 분기를 뺌. 표에는 3,173백만이 들어 있었음",
+    [
+     3173000000
+    ]
+   ]
+  },
+  "2024-03-31": {
+   "rev": [
+    3640000000,
+    "2024-05-07",
+    "손익계산서 총매출(Total revenues) RegulatedAndUnregulatedOperatingRevenue | https://www.sec.gov/Archives/edgar/data/1032208/000103220825000027/sre-20250331.htm | 석 달 값. 표에는 3,697백만이 들어 있었음",
+    [
+     3697000000
+    ]
+   ]
+  },
+  "2024-06-30": {
+   "rev": [
+    3011000000,
+    "2024-08-06",
+    "손익계산서 총매출(Total revenues) RegulatedAndUnregulatedOperatingRevenue | https://www.sec.gov/Archives/edgar/data/1032208/000103220825000048/sre-20250630.htm | 석 달 값. 표에는 2,484백만이 들어 있었음",
+    [
+     2484000000
+    ]
+   ]
+  },
+  "2024-09-30": {
+   "rev": [
+    2776000000,
+    "2024-11-06",
+    "손익계산서 총매출(Total revenues) RegulatedAndUnregulatedOperatingRevenue | https://www.sec.gov/Archives/edgar/data/1032208/000103220825000065/sre-20250930.htm | 석 달 값. 표에는 2,569백만이 들어 있었음",
+    [
+     2569000000
+    ]
+   ]
+  },
+  "2024-12-31": {
+   "rev": [
+    3758000000,
+    "2025-02-25",
+    "손익계산서 총매출(Total revenues) RegulatedAndUnregulatedOperatingRevenue | https://www.sec.gov/Archives/edgar/data/1032208/000103220825000012/sre-20241231.htm | 연간 13,185백만에서 앞 세 분기를 뺌. 표에는 3,068백만이 들어 있었음",
+    [
+     3068000000
+    ]
+   ]
+  },
+  "2025-03-31": {
+   "rev": [
+    3802000000,
+    "2025-05-08",
+    "손익계산서 총매출(Total revenues) RegulatedAndUnregulatedOperatingRevenue | https://www.sec.gov/Archives/edgar/data/1032208/000103220826000030/sre-20260331.htm | 석 달 값. 표에는 3,681백만이 들어 있었음",
+    [
+     3681000000
+    ]
+   ]
+  },
+  "2025-06-30": {
+   "rev": [
+    3000000000,
+    "2025-08-07",
+    "손익계산서 총매출(Total revenues) RegulatedAndUnregulatedOperatingRevenue | https://www.sec.gov/Archives/edgar/data/1032208/000103220825000048/sre-20250630.htm | 석 달 값. 표에는 2,700백만이 들어 있었음",
+    [
+     2700000000
+    ]
+   ]
+  },
+  "2025-09-30": {
+   "rev": [
+    3151000000,
+    "2025-11-05",
+    "손익계산서 총매출(Total revenues) RegulatedAndUnregulatedOperatingRevenue | https://www.sec.gov/Archives/edgar/data/1032208/000103220825000065/sre-20250930.htm | 석 달 값. 표에는 2,756백만이 들어 있었음",
+    [
+     2756000000
+    ]
+   ]
+  },
+  "2025-12-31": {
+   "rev": [
+    3749000000,
+    "2026-02-26",
+    "손익계산서 총매출(Total revenues) RegulatedAndUnregulatedOperatingRevenue | https://www.sec.gov/Archives/edgar/data/1032208/000103220826000010/sre-20251231.htm | 연간 13,702백만에서 앞 세 분기를 뺌. 표에는 3,281백만이 들어 있었음",
+    [
+     3281000000
+    ]
+   ]
+  },
+  "2026-03-31": {
+   "rev": [
+    3655000000,
+    "2026-05-07",
+    "손익계산서 총매출(Total revenues) RegulatedAndUnregulatedOperatingRevenue | https://www.sec.gov/Archives/edgar/data/1032208/000103220826000030/sre-20260331.htm | 석 달 값. 표에는 3,428백만이 들어 있었음",
+    [
+     3428000000
+    ]
+   ]
+  },
+  "2026-06-30": {
+   "rev": [
+    2997000000,
+    "2026-08-06",
+    "손익계산서 총매출 | https://www.sec.gov/Archives/edgar/data/1032208/000103220826000045/sre-20260630.htm | 석 달 값, 원문 표에서 읽음. 저울 표에 아직 이 분기가 없음"
+   ]
+  },
+  "2026-09-30": {
+   "rev": [
+    3191000000,
+    "2026-11-05",
+    "손익계산서 총매출 | https://www.sec.gov/Archives/edgar/data/1032208/000103220826000054/sre-20260930.htm | 석 달 값, 원문 표에서 읽음. 저울 표에 아직 이 분기가 없음"
+   ]
+  }
+ }
+}

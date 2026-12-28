@@ -208,7 +208,13 @@ class Inputs:
         import yf_est as _yf
         ref = self.spy['t'][-1] if isinstance(self.spy.get('t', [None])[-1], str) else None
         # 판 기준일(SPY 마지막 날)에서 5일 안에 받은 행만 — 수집이 오래 멈춰도 낡은 값이 판정에 안 들어가게(12/13 두 번째 시각)
-        fresh2, self.est2_stale = _yf.fresh_rows(e2.get('data', {}) or {}, ref or dt.date.today().isoformat())
+        # 지금 판이면 기준일 뒤 사흘 안에 받은 값도 쓴다. 지난 시점으로 되돌려 볼 때(--lag, 옛 일봉)는 쓰지 않는다
+        try:
+            gap = (dt.date.today() - dt.date.fromisoformat(ref[:10])).days if ref else 0
+        except ValueError:
+            gap = -1   # 기준일을 못 읽으면 뒤에 받은 값은 쓰지 않는다
+        live = getattr(a, 'lag', 0) == 0 and 0 <= gap <= 7
+        fresh2, self.est2_stale = _yf.fresh_rows(e2.get('data', {}) or {}, ref or dt.date.today().isoformat(), ahead=min(_yf.AHEAD, gap) if live else 0)
         self.est = dict(fresh2, **(e.get('data', {}) or {}))
         # 12/19 B 편지 3: yf_est.json 기준일이 판 기준일보다 사흘 넘게 묵으면 업종 점검을 멈춘다(낡은 추정으로 판정하지 않음)
         self.est_age = None

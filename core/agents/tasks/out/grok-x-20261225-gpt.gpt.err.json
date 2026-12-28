@@ -1,0 +1,11 @@
+{
+ "id": "grok-x-20261225-gpt",
+ "to": "gpt",
+ "title": "밤사이 X 업계 반응 20261225(그록X 대신)",
+ "job": null,
+ "kind": "research",
+ "error": "시한 넘김 — 받은 뒤 58분 동안 결과 없음(시한 30분+10분)",
+ "why": "timeout",
+ "tries": 2,
+ "finished": "2026-12-25T11:06:58+09:00"
+}

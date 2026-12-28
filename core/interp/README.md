@@ -26,6 +26,7 @@
   - **C. 논리 카드에 닿은 새 증거**: 바뀐 카드만, 지지·반대 한 줄씩.
   - **D. 편집장에게(400자 안)**: 내일 총평이 놓치기 쉬운 한 가지.
 - 확인용 웹 검색은 회차당 5회 안(확신 70 미만 고리만). 숫자는 카드·풀에 있는 것만, 카드 id를 붙인다.
+- **올리기 전 검사(12/27)**: `python3 core/interp/tools/night_check.py <본문> --cards <장부>/digest/day` — 카드 id·다섯 칸·확인일·숫자 근거를 본다. '막음'이 있으면 고친 뒤 등록한다. 등록은 `night_register.py <본문> --date <D> [--hold] --write`가 본문에서 읽어 한 번에 한다. 말투는 `core/polish/plain.py`.
 - 등록: 항목마다 `python3 core/interp/tools/interp.py new --kind night --date <D> --id N-<D8>-<번호> --title "<한 줄>" --check <확인일> --conf <N> [--from <앞선 id> --state <상태>] [--thread <실 id>] [--frame <면 id>]` → 허브 `core/interp/ledger.jsonl`. 실 id는 seoks-ledger `digest/threads/ledger.json`(없으면 허브 `core/data/threads.json`), 면 id는 면 장부 — 맞는 것이 없으면 비운다(새로 만들지 않음). 실·면은 `--from`이면 앞선 것을 물려받는다. 끊김은 `core/interp/cut.jsonl`.
 
 ## 3. 주장 검증대·놓침 점검·깊이판

@@ -1,0 +1,22 @@
+{
+ "id": "20261226-2001-seokonomy-textfit",
+ "name": "seokonomy_textfit",
+ "by": "듀엣 B 석코노미 공개 지키기",
+ "where": "actions",
+ "start": "2026-12-26T20:04:34+09:00",
+ "ok": false,
+ "code": 1,
+ "sec": 47,
+ "tail": [
+  "Solving dependencies...",
+  "0 upgraded, 0 newly installed, 0 to remove and 103 not upgraded.",
+  "글자 맞춤 2026-12-26 들쭉 None (v3 0 · 새 화면 None)"
+ ],
+ "paths": [
+  "core/seokonomy/check"
+ ],
+ "files": [
+  "core/seokonomy/check/textfit-2026-12-26.json"
+ ],
+ "end": "2026-12-26T20:05:21+09:00"
+}

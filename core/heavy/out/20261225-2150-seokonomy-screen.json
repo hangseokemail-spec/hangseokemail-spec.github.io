@@ -1,0 +1,22 @@
+{
+ "id": "20261225-2150-seokonomy-screen",
+ "name": "seokonomy_screen",
+ "by": "계정 B 듀엣 작업",
+ "where": "actions",
+ "start": "2026-12-25T21:31:04+09:00",
+ "ok": true,
+ "code": 0,
+ "sec": 43,
+ "tail": [
+  "|■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■| 100% of 131.6 MiB",
+  "Chrome Headless Shell 161.0.8219.4 (playwright chromium-headless-shell v1260) downloaded to /home/runner/.cache/ms-playwright/chromium_headless_shell-1260",
+  "화면 검사 2026-12-26 걸림 없음"
+ ],
+ "paths": [
+  "core/seokonomy/check"
+ ],
+ "files": [
+  "core/seokonomy/check/screen-2026-12-26.json"
+ ],
+ "end": "2026-12-25T21:31:48+09:00"
+}

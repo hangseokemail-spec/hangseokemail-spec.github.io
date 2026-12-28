@@ -589,7 +589,7 @@ B.deskAfter = (el, e) => {
     B.secSort = {k, d: S.k === k ? -S.d : -1}; const w = el.querySelector('.dk-secw'); if (!w) return; w.innerHTML = dkSec(!!B.cut, dkLead(e, (e && e.nums) || {})); B.bind(w); bindSort(); });
   bindSort();
   const slot = el.querySelector('#dk-flow'), cut = B.cut, miss = () => { slot.innerHTML = '<p class="note">심리·유동성 지표를 읽지 못했습니다.</p>'; slot.parentElement.classList.add('nof'); };   // 못 읽은 날은 섹터 강도 표가 끝선까지 내려온다
-  need('w1.js?v=21').then(() => window.BRIEF_W1 && window.BRIEF_W1.deskFlow ? window.BRIEF_W1.deskFlow(slot, cut) : false)
+  need('w1.js?v=24').then(() => window.BRIEF_W1 && window.BRIEF_W1.deskFlow ? window.BRIEF_W1.deskFlow(slot, cut) : false)
     .then(ok => { if (!ok && slot) miss(); else if (slot && typeof gloss === 'function') gloss(slot); })
     .catch(() => { if (slot) miss(); });
 };
@@ -658,7 +658,7 @@ B.earnPage = async (el, e, active = () => true) => {
   const [, , , , , ah, im, spx, tix] = X, FR = window.BRIEF_FRONT, SPS = sp500At(im, spx, ref);
   const inS = t => !!SPS && SPS.has(t), TAN = Object.fromEntries(((tix || {}).rows || []).map(r => [r[0], r[1]])), SH = {BLK: '블랙록', C: '씨티그룹', JPM: 'JP모건', MS: '모건스탠리', BAC: '뱅크오브아메리카', GIS: '제너럴 밀스', NTAP: '넷앱', FDS: '팩트셋', CTAS: '신타스', NDSN: '노드슨', DRI: '다든 레스토랑', CPRT: '코파트', CIEN: '시에나', HRL: '호멜'};
   // 12/22 석스님: 한국말 기업명 옆에 티커 — 이름이 티커와 같으면(모르는 회사) 붙이지 않는다
-  const nm = t => SH[t] || NAME[t] || TAN[t] || KO[t] || t, tk = (t, n = nm(t)) => n && n !== t ? ` <small class="tk">${esc(t)}</small>` : '', nmT = t => nm(t) !== t ? `${nm(t)} ${t}` : t;
+  const nm = t => SH[t] || NAME[t] || TAN[t] || KO[t] || t, tk = (t, n = nm(t)) => n && n !== t ? ` <small class="tk">${esc(t)}</small>` : '';
   const lk = t => `<a href="${K.r(t) || '/radar/v3/#f1'}">${esc(nm(t))}${tk(t)}</a>`;
   const ax = ah ? Object.fromEntries(ah.cols.map((c, i) => [c, i])) : {}, up2 = {}, put = (us, h, t, rv) => { const day = arriveKR(us, h); if (day < ref || !inS(t)) return; const g = up2[day] = up2[day] || []; if (!g.some(x => x[0] === t)) g.push([t, rv || 0, h]); };
   (ec ? ec.rows : []).forEach(r => put(r[ix.date], r[ix.hour], r[ix.symbol], r[ix.revenueEstimate])); if (ref >= today) ((ah || {}).rows || []).forEach(r => put(r[ax.date], r[ax.hour], r[ax.symbol], r[ax.revenueEstimate]));
@@ -673,15 +673,15 @@ B.earnPage = async (el, e, active = () => true) => {
   // 어닝콜: 레이더가 정리한 S&P 500 회사 것 가운데 가장 최근 10건(12/22 20:04 석스님 "최근 10개 정도면 충분할듯")
   const cs = earnCards(bf, ho, '2000-01-01', ref).filter(o => inS(o.t)); cs.length = Math.min(cs.length, 10);
   const callHtml = o => { const s0 = surpOf(o.t, o.cd), re = o.re && fin(o.re.d1) ? o.re.d1 : null; return `<p class="m">미국 ${esc(sdate(o.cd))} 설명회, ${esc(o.period || '')}</p><h3>${esc(o.ko || nm(o.t))}${tk(o.t, o.ko || nm(o.t))}${o.tag ? ', ' + esc(o.tag) : ''}</h3>${s0 ? `<p class="sp num">예상과 비교하면 주당순이익 ${s0.eps}, 매출 ${s0.rev}</p>` : ''}<ol>${(o.lines.length > 2 || !o.line ? o.lines : [o.line].concat(o.lines)).slice(0, 6).map((l, i) => `<li${i > 2 ? ' class="opt"' : ''}>${esc(l)}</li>`).join('')}</ol>${re == null ? '' : `<p class="re">발표 다음 날 주가 <span class="${cls(re)}">${pct(re, 1)}</span></p>`}<p class="ne-lk"><a href="${K.c(o.t)}">어닝콜 풀이</a>${K.t(o.t) ? `<a href="${K.t(o.t)}">기업 분석</a>` : ''}</p>`; };
-  const d1 = dys[0], ttl = d1 ? (d1[0] === ref ? `오늘은 ${FR.josa(nm(d1[1][0][0]), '이', '가')} 실적을 발표합니다` : `다음 발표는 ${+d1[0].slice(5, 7)}월 ${+d1[0].slice(8)}일 ${nm(d1[1][0][0])}입니다`) : '다가오는 발표';
+  const d1 = dys[0], ttl = d1 ? (d1[0] === ref ? `오늘은 ${FR.josa(nm(d1[1][0][0]), '이', '가')} 실적을 발표한다` : `다음 발표는 ${+d1[0].slice(5, 7)}월 ${+d1[0].slice(8)}일 ${FR.josa(nm(d1[1][0][0]), '이다', '다')}`) : '다가오는 발표';
   if (!SPS) { el.innerHTML = `${e && typeof head === 'function' ? head(e) : ''}<div class="empty">S&amp;P 500 명단을 읽지 못해 실적을 고를 수 없습니다. 잠시 뒤 다시 열어 주세요. <a href="/radar/">실적 레이더에서 보기</a></div>`; return; }
   const names = (a, k) => a.slice(0, k).map(x => lk(x[0])).join(', ') + (a.length > k ? ` <span class="m">외 ${a.length - k}곳</span>` : '');
   el.innerHTML = `${e && typeof head === 'function' ? head(e) : ''}<div class="ne">
-    <section aria-label="다가오는 발표"><h2 data-textfit="off">${esc(ttl)}</h2><p class="sb">S&amp;P 500 회사, 매출이 큰 순서. 날짜는 한국 기준이며 바뀔 수 있습니다.</p>${dys.length ? `<ul class="ne-d" data-textfit="off">${dys.map(([d0, a]) => `<li><b>${+d0.slice(5, 7)}/${+d0.slice(8)}<small>${wk(d0)}</small></b><span>${names(a, 3)}</span></li>`).join('')}</ul>` : '<p class="note">날짜가 잡힌 큰 발표가 없습니다.</p>'}<p class="ne-lk"><a href="/radar/v3/#f1">발표 일정 전체</a><a href="/radar/">실적 레이더</a></p></section>
-    <section aria-label="예상과 얼마나 달랐나"><h2 data-textfit="off">${many ? `${mth} 낸 ${many}곳 가운데 ${good}곳이 예상을 넘었습니다` : '예상과 얼마나 달랐나'}</h2><p class="sb">주당순이익과 예상치의 차이. ${many > show.length ? `매출이 큰 ${show.length}곳, ` : ''}30%를 넘는 막대는 빗금으로 줄여 그렸습니다.</p>${show.length ? FR.ch('ne-b', '주당순이익과 예상치의 차이') : '<p class="note">이 기간에 나온 실적이 없습니다.</p>'}</section>
-    <section aria-label="어닝콜 핵심 요약"><h2 data-textfit="off">어닝콜 핵심 요약</h2><p class="sb">S&amp;P 500 회사의 최근 설명회 ${cs.length}건. 녹취록을 요약해 정리한 글입니다.</p>${cs.length ? `<div class="ne-p" role="group">${cs.map((o, i) => `<button type="button" data-c="${i}" aria-pressed="${!i}">${esc(o.ko || nm(o.t))}${tk(o.t, o.ko || nm(o.t))}</button>`).join('')}</div><div class="ne-c" aria-live="polite"></div>` : '<p class="note">정리된 어닝콜이 아직 없습니다.</p>'}</section></div>`;
+    <section aria-label="다가오는 발표"><h2 data-textfit="off">${esc(ttl)}</h2><p class="sb">S&amp;P 500 회사, 매출이 큰 순서. 날짜는 한국 기준이며 바뀔 수 있다.</p>${dys.length ? `<ul class="ne-d" data-textfit="off">${dys.map(([d0, a]) => `<li><b>${+d0.slice(5, 7)}/${+d0.slice(8)}<small>${wk(d0)}</small></b><span>${names(a, 3)}</span></li>`).join('')}</ul>` : '<p class="note">날짜가 잡힌 큰 발표가 없다.</p>'}<p class="ne-lk"><a href="/radar/v3/#f1">발표 일정 전체</a><a href="/radar/">실적 레이더</a></p></section>
+    <section aria-label="예상과 얼마나 달랐나"><h2 data-textfit="off">${many ? `${mth} 낸 ${many}곳 가운데 ${good}곳이 예상을 넘었다` : '예상과 얼마나 달랐나'}</h2><p class="sb">주당순이익과 예상치의 차이. ${many > show.length ? `매출이 큰 ${show.length}곳, ` : ''}30%를 넘는 막대는 빗금으로 줄여 그렸다.</p>${show.length ? FR.ch('ne-b', '주당순이익과 예상치의 차이') : '<p class="note">이 기간에 나온 실적이 없다.</p>'}</section>
+    <section aria-label="어닝콜 핵심 요약"><h2 data-textfit="off">어닝콜 핵심 요약</h2><p class="sb">S&amp;P 500 회사의 최근 설명회 ${cs.length}건. 녹취록을 요약해 정리한 글이다.</p>${cs.length ? `<div class="ne-p" role="group">${cs.map((o, i) => `<button type="button" data-c="${i}" aria-pressed="${!i}">${esc(o.ko || nm(o.t))}${tk(o.t, o.ko || nm(o.t))}</button>`).join('')}</div><div class="ne-c" aria-live="polite"></div>` : '<p class="note">정리된 어닝콜이 아직 없다.</p>'}</section></div>`;
   if (show.length) el.querySelector('.ne-b').style.setProperty('--n', show.length);
-  if (show.length) FR.plot(el.querySelector('.ne-b'), FR.bars(show.map(o => [innerWidth < 360 ? nm(o.t) : nmT(o.t), o.x]), {cap: 30, name: 172}));
+  if (show.length) FR.plot(el.querySelector('.ne-b'), FR.bars(show.map(o => [o.t, o.x, 0, o.t, nm(o.t)]), {cap: 30, name: 74}));
   const box = el.querySelector('.ne-c'), pickC = i => { box.innerHTML = callHtml(cs[i]); FR.glue(box); el.querySelectorAll('[data-c]').forEach((b, k) => b.setAttribute('aria-pressed', k === i)); if (typeof gloss === 'function') gloss(box); refit(); };
   // 날짜 줄이 칸을 넘치면 가장 높은 줄부터 회사 이름을 하나씩 덜어 '외 N곳'으로 넘긴다
   const ul = el.querySelector('.ne-d'), fitD = FR.ask(() => { if (!ul || !ul.isConnected) return; const S = [...ul.querySelectorAll('li>span')], K = dys.map(([, a]) => Math.min(3, a.length)); S.forEach((x, i) => x.innerHTML = names(dys[i][1], K[i])); if (innerWidth < 1100) return;

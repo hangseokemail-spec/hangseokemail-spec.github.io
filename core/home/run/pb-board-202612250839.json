@@ -1,0 +1,15 @@
+{
+ "job": "pb-board",
+ "why": "after",
+ "slot": "",
+ "changed": [
+  "ta-build"
+ ],
+ "at": "2026-12-25T08:39:21+09:00",
+ "done": "2026-12-25T08:46:50+09:00",
+ "status": "ok",
+ "pushed": true,
+ "where": "home-desktop-knu9eat",
+ "start": "2026-12-25T08:46:04+09:00",
+ "sec": 46
+}

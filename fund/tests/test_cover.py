@@ -39,14 +39,20 @@ def main():
     z = cover.instance(doc([ctx('a', '2026-12-03'), ctx('b', '2026-11-30')], [(S, 'a', 671264970), ('us-gaap:CommonStockSharesOutstanding', 'b', 592000000), ('us-gaap:TreasuryStockCommonShares', 'b', 78500000)]), CIK); z = cover.pick(z)
     ok(z['tre'] == 78500000 and cover.mixed(z) and not cover.mixed(dict(z, bal=670e6)) and '들고 있는' in cover.choose('X', dict(z, basic=592e6, dil=601e6), [])[2], '첫 장에 자기 주식이 섞인 회사는 보류')
     ok(cover.pick({'shares': [(None, '2026-10-31', 162030348, 'x:A'), (None, '2026-10-31', 162030348, 'x:B')]})['out'] == 162030348, '한 종류를 두 이름으로 적은 값은 한 번만 센다')
+    blk = {'shares': [(None, '2026-10-31', 154423421, 'CommonStockMember'), (None, '2026-10-31', 7606927, 'SubsidiaryUnits'), (None, '2026-10-31', 162030348, 'Total')]}
+    ok('out' not in cover.pick(blk) and cover.FIX['BLK']['out'] == 154423421, '블랙록: 합계 줄이 섞이면 읽지 않고 사람이 적은 값을 쓴다'); ok(cover.pick({'shares': [(None, 'd', 3e6, 'A'), (None, 'd', 2e6, 'B'), (None, 'd', 5e6, 'C')]})['out'] == 10e6, '어림수 세 종류가 우연히 더해지는 것은 합계로 보지 않는다')
+    q = {cover.BAS[0]: [('2026-07-01', '2026-09-30', 90, '')], cover.BAS[2]: [('2026-07-01', '2026-09-30', 100, '')], cover.DIL[0]: [('2026-07-01', '2026-09-30', 91, '')]}; ok(cover.pick(q)['basic'] == 90, '표준 이름이 있으면 대신 쓰는 이름은 보지 않는다')
+    ok(cover.pick({cover.BAS[0]: [('2026-02-01', '2026-05-23', 90, '')], cover.DIL[0]: [('2026-02-01', '2026-05-23', 91, '')]})['dil'] == 91, '크로거의 16주 분기'); ok(cover.pick({'shares': [(None, 'd', 3, 'CommonClassAMember'), (None, 'd', 2, 'CommonClassBMember'), (None, 'd', 9, 'SeriesBPreferredStockMember')]})['out'] == 5, '우선주는 더하지 않는다')
+    ok(cover.pick({'shares': [(None, 'd', 3, 'CommonClassAMember'), (None, 'd', 2, 'CommonClassBMember')]})['out'] == 5, '종류가 둘이면 그대로 더한다')
+    x = cover.FIX['XOM']; ok(cover.mend({'XOM': dict(out=9, filed=x['filed'])})['XOM']['dil'] == x['dil'] and cover.mend({'XOM': dict(out=9, filed='2027-02-20')})['XOM'] == dict(out=9, filed='2027-02-20'), '바로잡은 값은 그 보고서에만')
     # 서버에서 도는 길: 새 보고서만 읽고, 못 받으면 옛 값을 지키며, 연간 보고서는 앞 분기의 희석 비율을 쓴다
-    saved = {}; cover.save = lambda T: saved.update(T); cover._M['t'] = {'HSY': dict(out=1, filed='2026-07-30', src='bulk', basic=100, dil=102), 'KO': dict(out=5, filed='2026-07-30', src='bulk')}
+    saved = {}; cover.save = lambda T: saved.update(T); cover._M['raw'] = {'HSY': dict(out=1, filed='2026-07-30', src='bulk', basic=100, dil=102), 'KO': dict(out=5, filed='2026-07-30', src='bulk')}
     cover.pool.sets = lambda: dict(sp500=['HSY', 'KO']); cover.pool.fund = lambda: dict(t={'HSY': 1, 'KO': 1}); cover.pool.extra = lambda: {}
     sub = lambda form: {'filings': {'recent': {'form': ['8-K', form], 'reportDate': ['', '2026-09-27'], 'filingDate': ['', '2026-10-29'], 'accessionNumber': ['', '0-1'], 'primaryDocument': ['', 'hsy.htm']}}}; form = ['10-Q']
     collect.get = lambda u, **k: {'0': dict(ticker='HSY', cik_str=CIK), '1': dict(ticker='KO', cik_str=21344)} if 'tickers' in u else sub(form[0])
     cover.update(fetch=lambda u: HSY if '/47111/' in u else None)
     ok(saved['HSY']['out'] == 200980389 and saved['HSY']['src'] == 'filing' and saved['HSY']['filed'] == '2026-10-29', '새 보고서를 읽음'); ok(saved['KO']['out'] == 5 and saved['KO']['src'] == 'bulk', '못 받으면 옛 값')
-    form[0] = '10-K'; cover._M['t'] = {'HSY': dict(out=1, filed='2026-07-30', src='bulk', basic=100, dil=102)}
+    form[0] = '10-K'; cover._M['raw'] = {'HSY': dict(out=1, filed='2026-07-30', src='bulk', basic=100, dil=102)}
     cover.update(fetch=lambda u: doc([ctx('a', '2027-02-01')], [(S, 'a', 777)]) if '/47111/' in u else None); ok(saved['HSY']['out'] == 777 and saved['HSY']['dil'] == 102, '연간 보고서')
     print(n, '가지 모두 맞음')
 

@@ -105,14 +105,14 @@
     return P.filter(z => { const q = liveQ(z.t); return okAt(z, q ? q[0] : z.close); }).slice(0, 10);
   }
   function buyRows() {
-    const L = buyList(); if (!L.length) return '<p class="empty">오늘의 매수 TOP10이 아직 없습니다.</p>';
+    const L = buyList(); if (!L.length) return '<p class="empty">오늘의 매수 TOP10이 아직 없다.</p>';
     return `<div class="cr-list">${L.map((z, i) => { const b = (z.buy || []).filter(v => v != null);
       return row(z.t, i, 'buy', `${z.n || z.t} · ${z.tier === 'cand' ? `후보(판정 ${z.v || '-'})` : `판정 ${z.v || '-'}`}${b.length ? ` · 매수 ${b.map(money).join('~')}` : ''}${z.stop != null ? ` · 손절 ${money(z.stop)}` : ''}`, d1Of(z.t), z.close, z.tier === 'cand' ? '후보' : '확신 높음'); }).join('')}</div>`;
   }
   const sellL = () => ((C.idx || {}).list || []).filter(x => !x.auto && !x.old && SELL.includes(x.v) && x.pr != null)   /* 자동 차트 종목(ETF 등, 12/11)과 시세가 하루라도 늦은 종목(old, 12/24)은 매도 목록 밖 */
     .sort((a, b) => (SELL.indexOf(a.v) - SELL.indexOf(b.v)) || ((a.pct ?? 50) - (b.pct ?? 50))).slice(0, 10);
   function sellRows() {
-    const L = sellL(); if (!L.length) return '<p class="empty">오늘 매도 판정 종목이 없습니다.</p>';
+    const L = sellL(); if (!L.length) return '<p class="empty">오늘 매도 판정 종목이 없다.</p>';
     return `<div class="cr-list">${L.map((x, i) => row(x.t, i, 'sell', `${x.n || x.t} · 판정 ${x.v}${x.r1 != null ? ` · 1달 ${pct(x.r1, 1)}` : ''}`, x.c, x.pr, x.v)).join('')}</div>`;
   }
   // 줄의 작은 6개월 선(예전 카드 그림 cardSvg 그대로 — checks.chart_check가 같은 식으로 확인)
@@ -277,12 +277,12 @@
      12/22 19:58 석스님 "왜 매수 후보인가 이거에 스크롤 없애줘. 한눈에 보이게": 이름과 내용 두 칸으로 줄여 접지 않고 다 보인다 */
   function pkWhy(d, kind, extra) {
     const v = d.view || {}, m = d.model || {}, t = d.trend || {}, S = d.sepa || {}, p = d.price, out = [];
-    if (m.dec_up != null) out.push(['판정', `<b>${esc(v.verdict || m.verdict || '')}</b>. 모델 점수 ${m.dec_up >= 6 ? `상위 ${11 - m.dec_up}0%` : `하위 ${m.dec_up}0%`}${m.hist && m.hist.hit != null ? `이고, 과거에 같은 점수였던 경우는 20거래일 뒤 ${fmt(m.hist.hit, 0)}%가 시장 수익률을 웃돌았습니다` : ''}`]);
+    if (m.dec_up != null) out.push(['판정', `<b>${esc(v.verdict || m.verdict || '')}</b>. 모델 점수 ${m.dec_up >= 6 ? `상위 ${11 - m.dec_up}0%` : `하위 ${m.dec_up}0%`}${m.hist && m.hist.hit != null ? `이고, 과거에 같은 점수였던 경우는 20거래일 뒤 ${fmt(m.hist.hit, 0)}%가 시장 수익률을 웃돌았다` : ''}`]);
     const rel = (x, nm) => x == null || !p ? null : `${nm} ${pct((p / x - 1) * 100, 1)}`;
     const mas = [rel(t.ma20, '20일선'), rel(t.ma50, '50일선'), rel(t.ma200, '200일선')].filter(Boolean);
     out.push(['추세', `<b>${esc(d.phase || '')}</b>${mas.length ? `. 가격은 ${mas.join(', ')}` : ''}`]);
     if (S.ok !== false && S.verdict) out.push(['SEPA', `<b>${esc(S.verdict)}</b>. ${S.stage != null ? `${S.stage}단계, ` : ''}추세 조건 8개 중 ${S.tt_pass ?? '–'}개${S.rs_rating != null ? `, 상대 강도 ${fmt(S.rs_rating, 0)}` : ''}`]);
-    if (t.rsi14 != null) out.push(['RSI', `<b>${fmt(t.rsi14, 0)}</b>. ${t.rsi14 >= 70 ? '과열 구간' : t.rsi14 <= 30 ? '과매도 구간' : t.rsi14 >= 55 ? '매수세가 조금 우세합니다' : t.rsi14 <= 45 ? '매도세가 조금 우세합니다' : '중립입니다'}`]);
+    if (t.rsi14 != null) out.push(['RSI', `<b>${fmt(t.rsi14, 0)}</b>. ${t.rsi14 >= 70 ? '과열 구간' : t.rsi14 <= 30 ? '과매도 구간' : t.rsi14 >= 55 ? '매수세가 조금 우세하다' : t.rsi14 <= 45 ? '매도세가 조금 우세하다' : '중립이다'}`]);
     (extra || []).forEach(x => out.push(x));
     return `<dl class="cp-why">${out.map(([a, b]) => `<div><dt>${a}</dt><dd>${b}</dd></div>`).join('')}</dl>`;
   }
@@ -306,7 +306,7 @@
     const v = d.view || {}, vc = VCLS[v.verdict] || '';
     const z = kind === 'buy' ? ((C.t10 || {}).pool || []).find(x => x.t === t) : null, x = kind === 'sell' ? ((C.idx || {}).list || []).find(y => y.t === t) : null;
     const extra = [];
-    if (z) extra.push(['가격', `<b>${z.tier === 'cand' ? '후보' : '확신 높음'}</b>. 1차 매수가에 가깝고 손절가보다 위입니다`]);
+    if (z) extra.push(['가격', `<b>${z.tier === 'cand' ? '후보' : '확신 높음'}</b>. 1차 매수가에 가깝고 손절가보다 위다`]);
     if (x && (x.sig || []).length) extra.push(['신호', `<b>${esc(x.sig.join(', '))}</b>${x.r1 != null ? `. 최근 한 달 ${pct(x.r1, 1)}` : ''}`]);
     box.innerHTML = `<header class="cp-h"><b class="cp-tk">${esc(t)}</b><span class="cp-n">${esc(d.name || '')}${d.sector ? ` · ${esc(d.sector)}` : ''}</span><span class="cp-v ${vc}">${esc(v.verdict || '')}</span>${window.XSIG ? XSIG.tags(d.xsig) + XSIG.refChip(d.ref, t) : ''}
         <span class="cp-px num">${money(d.price)} <small>${esc(sdate(d.asof))} 종가</small></span><a class="ch-open" href="#chart/${encodeURIComponent(t)}">종목 화면 ›</a></header>
@@ -345,7 +345,7 @@
   }
   /* 종목 화면: 석스님 2026-12-23 08:09 "수정한걸로"로 새로 짠 stock.js. 전에는 chart/view.html을 iframe으로 띄웠다(지금은 '지표 자세히'로 연다) */
   let SJ = null;
-  const stockJs = () => window.BRIEF_STOCK ? Promise.resolve() : SJ = SJ || new Promise((ok, no) => { const x = document.createElement('script'); x.src = '/brief/stock.js?v=13'; x.onload = ok; x.onerror = () => { SJ = null; no(new Error('stock.js')); }; document.head.append(x); });
+  const stockJs = () => window.BRIEF_STOCK ? Promise.resolve() : SJ = SJ || new Promise((ok, no) => { const x = document.createElement('script'); x.src = '/brief/stock.js?v=16'; x.onload = ok; x.onerror = () => { SJ = null; no(new Error('stock.js')); }; document.head.append(x); });
   async function stock(el, t) { await stockJs(); return window.BRIEF_STOCK.show(el, String(t).toUpperCase().replace(/[^A-Z0-9.\-^=]/g, '')); }
   async function show(el, t) {
     if (t) return stock(el, t);
@@ -355,7 +355,8 @@
     const asof = (C.t10 || {}).asof || (C.idx || {}).asof;
     const lv = C.live && C.live.at && Object.values(C.live.q || {}).some(q => q[2] && nyDay(q[2]) > asofD()) ? `, 장중 ${new Date(C.live.at).toLocaleTimeString('ko-KR', {hour: '2-digit', minute: '2-digit'})}` : '';
     const mv = moves(), ins = insList();
-    el.innerHTML = `<div class="ch-bar">${form()}<p class="ch-date">${esc(sdate(asof))} 종가 판정${esc(lv)}. 추세와 상대 강도로 낸 신호이며 투자 권유가 아닙니다.</p>${window.XSIG ? XSIG.link() : ''}</div>
+    el.innerHTML = `<div class="ch-bar">${form()}<div class="ch-say"><p class="ch-date">${esc(sdate(asof))} 종가 판정${esc(lv)}. 추세와 상대 강도로 낸 신호이며 투자 권유가 아니다.</p>
+      <p class="ch-mean">‘매도’는 주가 하락을 예측하는 신호가 아니다. 앞으로 20거래일 동안 S&amp;P 500보다 수익률이 낮을 것으로 모델이 판단했다는 뜻이다.</p></div>${window.XSIG ? XSIG.link() : ''}</div>
       <div class="ch-main">
         <section class="cr-side buy"><h2 class="sec">매수 TOP10</h2>${buyRows()}</section>
         <section class="cp" aria-live="polite"></section>
@@ -371,7 +372,7 @@
     drawRows(el);
     const keep = C.sel && el.querySelector(`.cr-row[data-h="${CSS.escape(C.sel.t)}"][data-kind="${C.sel.kind}"]`), first = keep || el.querySelector('.cr-row');
     if (first) pick(el, first.dataset.h, first.dataset.kind);
-    else el.querySelector('.cp').innerHTML = '<p class="empty">오늘 TOP10이 없습니다.</p>';
+    else el.querySelector('.cp').innerHTML = '<p class="empty">오늘 TOP10이 없다.</p>';
     if (!C.timer) C.timer = setInterval(async () => {  // 장중 15분 — Chart가 보이고 미국 장중일 때만
       if (document.hidden || !$('#v-chart').classList.contains('on') || location.hash.startsWith('#chart/') || !usOpen()) return;
       C.live = await get(DIR + 'live.json').catch(() => C.live);

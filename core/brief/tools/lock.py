@@ -38,6 +38,7 @@ ROOT = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), 
 KST = dt.timezone(dt.timedelta(hours=9))
 A = sys.argv[1:]
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import sheet3 as SHEET3  # noqa: E402 — 새 첫 장(layout 3) 원고 칸
 import edrules as EDR  # noqa: E402 — 판 날짜별 유효 규칙 한 곳(core/brief/rules_by_date.json, 12/13 GPT 검토 6번)
 
 
@@ -128,6 +129,9 @@ SRC_SAMPLE = False
 NUMFILL = mod('core/brief/numfill.py', 'core/brief/tools/numfill.py')
 PREDICT = mod('core/brief/predict.py', 'core/brief/tools/predict.py')
 PRED_CAP = 5  # 하루 예측 상한(O-hq-점선면 6)
+VOICE = mod('core/polish/voice.py')  # 말투 막음(12/27 석스님 "매번 똑같게 하지 말고") — --pre는 끝 코드 1, 잠금은 VOICE_BLOCK_UNTIL 전까지 막음
+MUST = mod('core/polish/must.py')  # 윤문팀 필수 확인표
+VOICE_BLOCK_UNTIL = dt.time(8, 25)  # 08:20·08:23 시도는 막고 08:26부터는 마감이 먼저 — 남은 것은 checks.voice에 적고 polish_round.py late가 고친 판으로 올린다
 WLINT = mod('core/tools/write_lint.py')  # 글 기준 금지어(core/WRITING.md 1-1·2절 — 12/9 제미나이 검토 5②)
 
 
@@ -216,18 +220,86 @@ def bare_numbers(t):
     return [m.group(0).strip() for m in BARE.finditer(t)]
 
 
-FACT_KEYS = re.compile(r'(^|\.)(fact|numrow)(\[|\.|$)')
+FACT_KEYS = re.compile(r'(^|\.)(fact|numrow|concl|body|table|chart)(\[|\.|$)')
 META_KEYS = re.compile(r'(^|\.)(by|seat|seats|pid|id|ed|no|link|url|src|cards|card|research|state|asof|edition|v|fallback|check|preds|thr|window|axis|axes|rank|conf|tok)(\[|\.|$)')
 
 
 # ───────────── 검사 (계약 3·4·6·7·9절) ─────────────
 MISSING = '[숫자 빠짐]'
-HARD = ('front 대기판 없음', '손 숫자', '숫자 빠짐(사실 칸)', 'front.summary', 'front.meaning.line', '옛 시세')  # 잠금을 막는 것('옛 시세'는 px_gate.py)
+HARD = ('출처 빠짐', 'front 대기판 없음', '손 숫자', '숫자 빠짐(사실 칸)', 'front.summary', 'front.meaning.line', '옛 시세', '말투 막음')  # 잠금을 막는 것('옛 시세'는 px_gate.py)
 
 
 def tlen(t):
     """의미·사실 글자 수 — 토큰은 6자로 셈(계약 3절)."""
     return len(FILLED.sub('x' * 6, TOK.sub('x' * 6, t or '')))
+
+
+def _old_sheet(f, m, err, warn, ck):
+    """12/28 판까지의 칸 검사(layout 1·2) — 지난 호를 고쳐 다시 잠글 때 쓴다."""
+    for k in ('why', 'fork', 'stance'):
+        if m.get(k) in (None, '', {}):
+            err.append(f'meaning.{k} 빈 칸')
+    # 12/12 석스님: 옆칸 AI·반도체·보안 세 칸 → '지금 시장을 이끄는 업종'(meaning.lead{text,talk}, 숫자는 lead_sector.py가 snap.lead에)
+    ld = m.get('lead')
+    if isinstance(ld, dict):
+        if not isinstance(ld.get('text'), str) or not ld['text'].strip():
+            err.append('meaning.lead.text(대장 업종 한 단락) 빈 칸')
+        if ld.get('talk') is not None and not isinstance(ld.get('talk'), str):
+            err.append('meaning.lead.talk는 글(빈 칸 허용)')
+    elif EDR.get('lead_box', str(ED), 'lead') == 'lead':
+        err.append('meaning.lead 빈 칸 — 12/15 판부터 대장 업종 칸(RUN-judge 1-1절)')
+    elif m.get('axes') in (None, '', {}):
+        err.append('meaning.lead 빈 칸 — 대장 업종 칸(RUN-judge 1절)')
+    elif isinstance(m.get('axes'), dict) and set(m['axes']) != {'ai', 'semi', 'cyber'}:
+        err.append('meaning.axes는 ai·semi·cyber 세 칸')
+    if m.get('stance') and m['stance'] not in ('bull', 'bear', 'neutral'):
+        err.append(f"meaning.stance {m['stance']} — bull·bear·neutral")
+    hot = f.get('hot') or []
+    if not 7 <= len(hot) <= 12:   # 12/8 12:25 석스님: 최소 7·최대 12
+        err.append(f'핫이슈 {len(hot)}건(7~12건)')
+    off = 0
+    for i, h in enumerate(hot):
+        if not isinstance(h, dict):
+            err.append(f'hot[{i}] 모양이 아님'); continue
+        for k in ('rank', 'title', 'fact', 'numrow', 'meaning', 'link', 'wrong_if', 'src'):
+            if h.get(k) in (None, '', []):
+                err.append(f'hot[{i}].{k} 빈 칸')
+        ax = h.get('axis')
+        if not isinstance(ax, list) or any(x not in ('ai', 'semi', 'cyber') for x in ax):
+            err.append(f'hot[{i}].axis는 [] 또는 ai·semi·cyber')
+        elif not ax:
+            off += 1
+            if not h.get('window'):
+                err.append(f'hot[{i}] 축 밖인데 window 없음')
+            if h.get('off_axis') is not True:
+                warn.append(f'hot[{i}].off_axis가 true가 아님(axis==[])')
+        fl = h.get('fact') if isinstance(h.get('fact'), list) else [h.get('fact') or '']
+        if isinstance(h.get('fact'), list) and not 3 <= len(fl) <= 4:
+            err.append(f'hot[{i}].fact {len(fl)}줄(3~4줄)')
+        nr = h.get('numrow') or []
+        if isinstance(nr, list) and nr and not 2 <= len(nr) <= 4:
+            warn.append(f'hot[{i}].numrow {len(nr)}칸(2~4)')
+        ft, mt = ' '.join(str(x) for x in fl), str(h.get('meaning') or '')
+        if ft and mt and tlen(mt) <= tlen(ft):
+            err.append(f'hot[{i}] 의미({tlen(mt)}자)가 사실({tlen(ft)}자)보다 길지 않음')
+    ck['off_axis'] = off
+    need_off = int(EDR.get('min_off', str(ED), 3) or 0)   # 판 날짜별(rules_by_date.json — 12/15 판부터 0, checks·rules·slate와 같은 값)
+    if hot and off < need_off:
+        err.append(f'축 밖 핫이슈 {off}건(최소 {need_off} — 편협 방지)')
+    st = f.get('street') or []
+    # 12/8 12:25 석스님: '증권가는 어떻게 보나'는 일간지에서 뺌 — 칸이 남아 있어도 화면은 그리지 않고 목표가 숫자만 막는다
+    ck['street_diff'] = sum(1 for x in st if isinstance(x, dict) and x.get('same_as_us') is False)
+    for i, x in enumerate(st):
+        if isinstance(x, dict):
+            for k in ('view', 'target_dir'):
+                if x.get(k) not in (None, 'up', 'keep', 'down', 'new', 'none'):
+                    err.append(f'street[{i}].{k} {x.get(k)} — up·keep·down·new·none')
+            for k in ('target', 'tp_from', 'tp_to', 'target_price'):
+                if x.get(k) not in (None, ''):
+                    err.append(f'street[{i}].{k} — 목표가 숫자는 공개 판에 싣지 않음(판정 9)'); ck['banned'] += 1
+    c = f.get('contra') if isinstance(f.get('contra'), dict) else {}
+    if not (c.get('text') or '').strip() or not (c.get('would_show') or '').strip():
+        err.append('반대로 보면(contra.text·would_show) 빈 칸'); ck['contra'] = 'miss'
 
 
 def check(front, brief, mode='pre', nums=None):
@@ -251,70 +323,10 @@ def check(front, brief, mode='pre', nums=None):
         m = f.get('meaning') if isinstance(f.get('meaning'), dict) else {}
         if not (m.get('line') or '').strip():
             err.append('front.meaning.line(오늘의 의미 한 줄) 빈 칸')
-        for k in ('why', 'fork', 'stance'):
-            if m.get(k) in (None, '', {}):
-                err.append(f'meaning.{k} 빈 칸')
-        # 12/12 석스님: 옆칸 AI·반도체·보안 세 칸 → '지금 시장을 이끄는 업종'(meaning.lead{text,talk}, 숫자는 lead_sector.py가 snap.lead에)
-        ld = m.get('lead')
-        if isinstance(ld, dict):
-            if not isinstance(ld.get('text'), str) or not ld['text'].strip():
-                err.append('meaning.lead.text(대장 업종 한 단락) 빈 칸')
-            if ld.get('talk') is not None and not isinstance(ld.get('talk'), str):
-                err.append('meaning.lead.talk는 글(빈 칸 허용)')
-        elif EDR.get('lead_box', str(ED), 'lead') == 'lead':
-            err.append('meaning.lead 빈 칸 — 12/15 판부터 대장 업종 칸(RUN-judge 1-1절)')
-        elif m.get('axes') in (None, '', {}):
-            err.append('meaning.lead 빈 칸 — 대장 업종 칸(RUN-judge 1절)')
-        elif isinstance(m.get('axes'), dict) and set(m['axes']) != {'ai', 'semi', 'cyber'}:
-            err.append('meaning.axes는 ai·semi·cyber 세 칸')
-        if m.get('stance') and m['stance'] not in ('bull', 'bear', 'neutral'):
-            err.append(f"meaning.stance {m['stance']} — bull·bear·neutral")
-        hot = f.get('hot') or []
-        if not 7 <= len(hot) <= 12:   # 12/8 12:25 석스님: 최소 7·최대 12
-            err.append(f'핫이슈 {len(hot)}건(7~12건)')
-        off = 0
-        for i, h in enumerate(hot):
-            if not isinstance(h, dict):
-                err.append(f'hot[{i}] 모양이 아님'); continue
-            for k in ('rank', 'title', 'fact', 'numrow', 'meaning', 'link', 'wrong_if', 'src'):
-                if h.get(k) in (None, '', []):
-                    err.append(f'hot[{i}].{k} 빈 칸')
-            ax = h.get('axis')
-            if not isinstance(ax, list) or any(x not in ('ai', 'semi', 'cyber') for x in ax):
-                err.append(f'hot[{i}].axis는 [] 또는 ai·semi·cyber')
-            elif not ax:
-                off += 1
-                if not h.get('window'):
-                    err.append(f'hot[{i}] 축 밖인데 window 없음')
-                if h.get('off_axis') is not True:
-                    warn.append(f'hot[{i}].off_axis가 true가 아님(axis==[])')
-            fl = h.get('fact') if isinstance(h.get('fact'), list) else [h.get('fact') or '']
-            if isinstance(h.get('fact'), list) and not 3 <= len(fl) <= 4:
-                err.append(f'hot[{i}].fact {len(fl)}줄(3~4줄)')
-            nr = h.get('numrow') or []
-            if isinstance(nr, list) and nr and not 2 <= len(nr) <= 4:
-                warn.append(f'hot[{i}].numrow {len(nr)}칸(2~4)')
-            ft, mt = ' '.join(str(x) for x in fl), str(h.get('meaning') or '')
-            if ft and mt and tlen(mt) <= tlen(ft):
-                err.append(f'hot[{i}] 의미({tlen(mt)}자)가 사실({tlen(ft)}자)보다 길지 않음')
-        ck['off_axis'] = off
-        need_off = int(EDR.get('min_off', str(ED), 3) or 0)   # 판 날짜별(rules_by_date.json — 12/15 판부터 0, checks·rules·slate와 같은 값)
-        if hot and off < need_off:
-            err.append(f'축 밖 핫이슈 {off}건(최소 {need_off} — 편협 방지)')
-        st = f.get('street') or []
-        # 12/8 12:25 석스님: '증권가는 어떻게 보나'는 일간지에서 뺌 — 칸이 남아 있어도 화면은 그리지 않고 목표가 숫자만 막는다
-        ck['street_diff'] = sum(1 for x in st if isinstance(x, dict) and x.get('same_as_us') is False)
-        for i, x in enumerate(st):
-            if isinstance(x, dict):
-                for k in ('view', 'target_dir'):
-                    if x.get(k) not in (None, 'up', 'keep', 'down', 'new', 'none'):
-                        err.append(f'street[{i}].{k} {x.get(k)} — up·keep·down·new·none')
-                for k in ('target', 'tp_from', 'tp_to', 'target_price'):
-                    if x.get(k) not in (None, ''):
-                        err.append(f'street[{i}].{k} — 목표가 숫자는 공개 판에 싣지 않음(판정 9)'); ck['banned'] += 1
-        c = f.get('contra') if isinstance(f.get('contra'), dict) else {}
-        if not (c.get('text') or '').strip() or not (c.get('would_show') or '').strip():
-            err.append('반대로 보면(contra.text·would_show) 빈 칸'); ck['contra'] = 'miss'
+        if layout_of(ED) == 3:
+            err += SHEET3.errors(f, ED)
+        else:
+            _old_sheet(f, m, err, warn, ck)
         if 'exposure' in json.dumps(f, ensure_ascii=False):
             err.append('Front에 exposure — 블라인드 위반'); ck['blind'] = False
     # 손 숫자·숫자 빠짐 — 사실 칸은 막고, 나머지는 경고
@@ -413,9 +425,9 @@ def check(front, brief, mode='pre', nums=None):
                 if not isinstance(x, dict):
                     return str(x)
                 w, t = x.get('where', ''), x.get('what', '')
-                if '손 숫자' in t and 'hot[' in w and ('.fact' in w or '.numrow' in w):
+                if '손 숫자' in t and 'hot[' in w and FACT_KEYS.search(w):
                     return f'손 숫자 {w}: {t} [B]'
-                if '못 채움' in t and 'hot[' in w and ('.fact' in w or '.numrow' in w):
+                if '못 채움' in t and 'hot[' in w and FACT_KEYS.search(w):
                     return f'숫자 빠짐(사실 칸) {w}: {t} [B]'
                 return f'[B] {w}: {t}'
             have = set(err)
@@ -440,6 +452,33 @@ def check(front, brief, mode='pre', nums=None):
             ck['write_lint'] = len(wr['fix'])
         except Exception as e:  # noqa: BLE001
             warn.append(f'write_lint 실패(건너뜀): {type(e).__name__}: {e}'[:200])
+    # 윤문팀 필수 확인표(core/polish/must.py) — 12/27 석스님 "윤문팀은 필수적으로 확인하게 하고". 마감(VOICE_BLOCK_UNTIL)이 지나면 판이 먼저 나가고 경고로 남는다
+    if MUST and (f or b):
+        try:
+            ms = MUST.errors('brief', ED)
+            ck['must'] = len(ms)
+            if ms and not REH and (mode == 'pre' or ('--deadline' not in A and NOW.time() < VOICE_BLOCK_UNTIL)):
+                err += ms
+            else:
+                warn += ms
+        except Exception as e:  # noqa: BLE001
+            warn.append(f'윤문 확인표 검사 실패(건너뜀): {type(e).__name__}: {e}'[:200])
+    # 말투: 긴 문장·'바로잡는다'류·되풀이된 실수. 전에는 경고라 12/25 판이 81문장 걸린 채 나갔다 → 이제 막는다
+    if VOICE and (f or b):
+        try:
+            vs = VOICE.lines({'front': f, 'brief': b})
+            ck['voice'] = len(vs)
+            if ED < VOICE.FROM:
+                warn += vs
+            elif mode == 'pre':
+                err += vs
+            elif vs and '--deadline' not in A and NOW.time() < VOICE_BLOCK_UNTIL and not REH:
+                err.append(f'말투 막음 {len(vs)}곳 — polish.py finish가 짚은 문장을 고쳐 대기판을 다시 쓴다')
+                warn += vs
+            else:
+                warn += vs
+        except Exception as e:  # noqa: BLE001
+            warn.append(f'말투 검사 실패(건너뜀): {type(e).__name__}: {e}'[:200])
     fr = (b.get('seats') or []) if b else []
     ck['fringe'] = 5 if any(isinstance(x, dict) and x.get('seat') == 'C' for x in fr) else ck['fringe']
     stats = {'hot': len(f.get('hot') or []), 'off_axis': ck['off_axis'], 'street': len(f.get('street') or []), 'preds': len(preds),
@@ -587,11 +626,11 @@ LAYOUT2_FROM = '2026-12-15'  # (참고 — 날짜 원본은 rules_by_date.json l
 
 
 def layout_of(ed):
-    """판 화면 배치 번호 — 12/15 판부터 2. 첫 판 날 배치가 안 풀리면 전략실이 core/brief/balance.json {"layout": 1}로 그날 옛 화면(계획서 11절)."""
+    """판 화면 배치 번호 — 12/15 판부터 2, 12/29 판부터 3(새 첫 장). 첫 판 날 배치가 안 풀리면 전략실이 core/brief/balance.json {"layout": 1}로 그날 옛 화면(계획서 11절)."""
     v = EDR.get('layout', str(ed))   # rules_by_date.json layout(balance.json layout이 먼저)
     if v in (None, '', 0):
         return None
-    return 1 if v in (1, '1') else 2
+    return int(v) if str(v) in ('1', '3') else 2
 
 
 def envelope(front, brief, state, src_doc=None):
@@ -734,6 +773,49 @@ def px_gate(nums, asof, res, doc=None):
         res['errors'].insert(0, f'{G.HARD}(종목) — 기준일 {asof}, {names} · {G.SINGLE_UNTIL}까지 기다림')
 
 
+def hot_len(front):
+    """핫이슈 총 글자 수와 앞 20판 중앙값 대비 차이 — 뇌 로직 지표 M9와 같은 자(brain_metrics.hot_chars·LEN_TOL). 잠근 뒤 자리표 길이로 맞춰 센다."""
+    sys.path.insert(0, os.path.join(ROOT, 'core', 'thesis'))
+    import brain_metrics as BM  # noqa: E402
+    import statistics
+    one = [BM.hot_chars({'front': {'hot': [json.loads(TOK.sub('{{n00}}', json.dumps(h, ensure_ascii=False)))]}}) for h in (front or {}).get('hot') or []]
+    pp = BM.Paths()
+    old = [BM.hot_chars(BM.edition(pp, d)) for d in BM.edition_dates(pp, ED) if d < ED][-20:]
+    old = [x for x in old if x]
+    med = statistics.median(old) if len(old) >= BM.LEN_BASE_N else None
+    dev = round(sum(one) / med - 1, 3) if one and med else None
+    top = sorted(range(len(one)), key=lambda i: -one[i])[:3]
+    return {'chars': sum(one), 'median': med, 'base_n': len(old), 'dev': dev, 'tol': BM.LEN_TOL, 'longest': [[i, one[i]] for i in top]}
+
+
+def hot_len_note(front, res):
+    """잠금 전 검사에 핫이슈 분량을 적고, 기준을 넘으면 경고만 한다(막지 않음, 12/25)."""
+    try:
+        n = hot_len(front)
+    except Exception as e:  # noqa: BLE001 — 재지 못해도 검사는 간다
+        res['warns'].insert(0, f'핫이슈 분량을 재지 못함: {type(e).__name__}')
+        return
+    res['stats']['hot_len'] = n
+    if n['dev'] is None or abs(n['dev']) <= n['tol']:
+        return
+    line = f"핫이슈 {n['chars']:,}자, 앞 {n['base_n']}판 중앙값보다 {n['dev']:+.1%}(기준 ±{n['tol']:.0%})"
+    if n['dev'] > 0:
+        line += ' · 가장 긴 꼭지 ' + ', '.join(f"hot[{i}] {c:,}자" for i, c in n['longest'])
+    res['warns'].insert(0, line)   # 화면에는 앞 20줄만 나와 맨 앞에 둔다
+
+
+def px_late_cells(front, brief, asof):
+    """판 기준일보다 늦은 시세를 쓰는 칸 — 12/25 07:45까지 ^SOX가 12/23 값이라 방향이 거꾸로 찍힐 뻔했다. → 한 줄 또는 None"""
+    if SRC_SAMPLE or not NUMFILL or not NUMFILL.pool_here():
+        return None
+    import px_gate as G  # noqa: E402 — 같은 폴더
+    cells = {f'{p}·{t}': {'tok': t} for p, t in NUMFILL.tokens({'front': front, 'brief': brief})}
+    single = G.check(cells, asof)[1]
+    if not single:
+        return None
+    return f'{G.HARD}를 쓰는 칸 {len(single)}개(기준일 {asof}) — ' + ', '.join(f'{k}({why})' for k, why in list(single.items())[:8]) + ' · 방향을 말하는 문장이면 값이 들어온 뒤 다시 볼 것'
+
+
 def cmd_pre():
     if skip_day():
         return 0
@@ -745,6 +827,10 @@ def cmd_pre():
     px = {'errors': [], 'warns': []}
     px_gate({}, SRC_ASOF or TD.get('asof'), px)
     res['warns'] += [f'{e} · 원고는 고칠 것 없음, 시세가 들어오면 잠금' for e in px['errors']]
+    late = px_late_cells(front, brief, SRC_ASOF or TD.get('asof'))
+    if late:
+        res['warns'].insert(0, late)
+    hot_len_note(front, res)
     save_check(res, 'pre')
     report(res, f"잠금 전 검사 {ED}{' (시험)' if REH else ''} ({where})")
     return 0 if res['ok'] else 1
@@ -883,7 +969,7 @@ def cmd_lock():
         if all(e.startswith('옛 시세') for e in hard):
             print(f'막음({len(hard)}): 옛 시세로는 잠그지 않는다 — 시세가 들어오면 다음 시도에 잠금')
         else:
-            print(f'막음({len(hard)}): 손 숫자·사실 칸 숫자 빠짐·틀 빠짐은 잠그지 않는다 — 편집 진행이 고쳐 대기판을 다시 쓰면 다음 시도에 잠금')
+            print(f'막음({len(hard)}): 손 숫자·사실 칸 숫자 빠짐·틀 빠짐·말투(08:25 전)는 잠그지 않는다 — 편집 진행이 고쳐 대기판을 다시 쓰면 다음 시도에 잠금')
         return 1
     doc['locked_at'] = NOW.isoformat(timespec='minutes')
     doc['snap'] = snap_now(doc.get('asof'))
@@ -969,6 +1055,8 @@ def cmd_revise():
             doc[k] = old[k]
     doc['revisions'] = list(old.get('revisions') or []) + [{'at': hm, 'what': arg('--why') or arg('--what') or '고침',
                                                           **({'kind': '개정판'} if midday else {})}]
+    if not REH:   # 고치기 전 판을 남긴다(12/28 대협의회) — editions/first/<판>-<몇 번째>.json
+        jsave(os.path.join(os.path.dirname(EDITION), 'first', f'{ED}-{len(old.get("revisions") or [])}.json'), old)
     jsave(EDITION, doc)
     if not REH:
         sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))

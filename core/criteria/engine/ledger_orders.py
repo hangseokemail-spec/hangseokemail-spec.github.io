@@ -238,7 +238,7 @@ def v2_table(st, hold, rule, path, hub, fp=None):
         tb.update({'평가액(달러)': round(float(tot), 2), '규칙 자금(규칙 밖 유지, 달러)': round(float(base), 2), 'rows': rows})
         tables.append(tb)
     if v.get('맞춤'):
-        mean = '이 점검일은 맞추는 주(권고 또는 v1→v2 전환) — 이 표대로 한 번에 맞춤(A안, 규칙 밖 종목은 석스님 판단)'
+        mean = '이 점검일은 맞추는 주(권고 또는 규칙 전환 — v1→v2, v2→v2.1) — 이 표대로 한 번에 맞춤(규칙 밖 종목은 석스님 판단)'
     else:
         mean = '권고 없는 주 — 참고만, 손대지 않음'
     if broken:   # 지문을 비워 판정 파일이 고쳐지면 같은 판이어도 다시 만든다

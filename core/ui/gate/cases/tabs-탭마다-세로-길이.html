@@ -1,0 +1,12 @@
+<!doctype html><html lang="ko"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>탭 높이 시험</title>
+<!-- 주소 끝의 이름에 따라 둘째 탭이 달라진다. good 맞는 화면, short 짧은 탭, pad 짧은 탭에 투명한 빈칸, card 빈 흰 칸으로 높이만 맞춤, cut 넘친 글을 숨겨 높이만 맞춤, move 탭 줄이 밀림, long 휴대폰에서 길이가 다른 탭 -->
+<style>*{box-sizing:border-box}html,body{margin:0;height:100%;font:16px/1.5 sans-serif;background:#f4f4f1}body{display:flex;flex-direction:column}nav{display:flex;gap:8px;padding:12px 24px}nav button{font:inherit;height:36px}
+main{flex:1;min-height:0;display:grid;grid-template-rows:minmax(0,1fr);padding:0 24px 24px}section{display:grid;grid-template-rows:auto minmax(0,1fr);gap:12px;min-height:0}section[hidden]{display:none}.c{background:#fff;padding:16px;min-height:0;overflow:auto}h2{margin:0}
+p{margin:0 0 12px;height:36px;overflow:visible}
+.short section+section{align-self:start}.short section+section .c,.pad section+section .c{height:200px;overflow:hidden auto}.cut section+section .c{overflow:hidden}.move.two nav{padding-top:40px}
+@media(max-width:699px){html,body{height:auto}main,section{grid-template-rows:auto}.c{overflow:visible}.short section+section .c,.pad section+section .c{height:auto}}</style>
+<nav role="tablist"><button role="tab">첫째</button><button role="tab">둘째</button></nav>
+<main><section><h2>첫째 탭의 결론 한 줄</h2><div class="c"></div></section><section hidden><h2>둘째 탭의 결론 한 줄</h2><div class="c"></div></section></main>
+<script>const k=(location.search||'?good').slice(1),C=document.querySelectorAll('.c'),S=document.querySelectorAll('section'),row=n=>Array.from({length:n},(_,i)=>`<p>${i+1}번째 줄입니다. 칸의 왼쪽 끝에서 오른쪽 끝까지 이어지는 보통 문장을 넣어 줄마다 폭을 채웁니다. 숫자와 까닭을 함께 적은 줄이라 화면이 넓어도 비어 보이지 않습니다. 이 줄은 시험에만 씁니다.</p>`).join('');
+document.body.className=k;const n=innerWidth<700?14:40;C[0].innerHTML=row(n);C[1].innerHTML=row({card:3,short:3,pad:3,long:22}[k]||n);
+document.querySelectorAll('[role=tab]').forEach((b,i)=>b.onclick=()=>{S.forEach((s,j)=>s.hidden=i!==j);document.body.classList.toggle('two',i===1)})</script></html>

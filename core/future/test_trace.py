@@ -66,6 +66,39 @@ class Trace(unittest.TestCase):
             self.assertTrue(p['of'] and p['wrong'] and p['keys'])
             self.assertEqual(p['kind'] == '조각', p['p20'] is not None)
 
+    def test_day_share(self):
+        r = lambda k, root, day='2026-12-20', nums=(): {'key': k, 'piece': 'mrd', 'day': day, 'root': root, 'nums': list(nums)}
+        rs = [r('a', '소식'), r('b', '소식'), r('c', '소식', nums=['9%']), r('d', '소식'), r('e', '어닝콜'), r('f', '소식', '2026-12-21')]
+        got, cut = T.share(rs)
+        self.assertEqual(([x['key'] for x in got], cut), (['a', 'c', 'e', 'f'], 2))     # 종류가 다른 e와 숫자가 적힌 c가 먼저, 다른 날은 따로
+        self.assertEqual(T.share(rs[::-1])[0], got)                                      # 적힌 차례가 바뀌어도 같다
+        self.assertEqual(T.share([]), ([], 0))
+
+    def test_week_stays(self):
+        # 하루 몫은 글의 날짜마다 한 번. 나중에 받은 글이 지난주 수를 바꾸지 않는다
+        L = self.ledger()
+        r = lambda i, day, added, piece='mrd': {'key': f'k{i}', 'piece': piece, 'day': day, 'root': '공개 원천', 'added': added, 'text': 'x', 'src': 's', 'nums': [], 'url': 'u'}
+        p = os.path.join(L, 'future/public.jsonl')
+        os.makedirs(os.path.dirname(p), exist_ok=True)
+        T.append(p, [r(i, '2026-12-19', '2026-12-19') for i in range(3)] + [r(i, '2026-12-19', '2026-12-20') for i in range(3, 6)])
+        at = lambda d: next((x['n'], x['cut']) for x in T.week(L, d)['pieces'] if x['id'] == 'mrd')
+        a = at(dt.date(2026, 12, 19)), at(dt.date(2026, 12, 26))
+        self.assertEqual(a, ((3, 0), (0, 3)))
+        T.append(p, [r(9, '2026-12-19', '2026-12-27')])
+        self.assertEqual((at(dt.date(2026, 12, 19)), at(dt.date(2026, 12, 26))), a)
+
+    def test_public_kept_apart(self):
+        L = self.ledger()
+        T.collect(L, '2026-12-20', D)
+        old = T.rows(os.path.join(L, 'future/traces.jsonl'))
+        one = {'key': 'pub:1', 'day': '2026-12-22', 'root': '공개 원천', 'src': '시험', 'text': 't', 'nums': [], 'piece': 'mrd'}
+        rd = lambda since: ([one], {'x': {'ok': True}, 'y': {'ok': False, 'why': '막힘'}})
+        self.assertEqual(len(T.public(L, '2026-12-20', D, rd)[0]), 1)
+        self.assertEqual(len(T.public(L, '2026-12-20', D, rd)[0]), 0)
+        self.assertEqual(T.rows(os.path.join(L, 'future/traces.jsonl')), old)     # 추천 쪽이 읽는 파일은 그대로
+        p = {x['id']: x for x in T.week(L, D)['pieces']}
+        self.assertEqual((p['mrd']['n'], p['mrd']['roots'], p['mrd']['cut']), (1, ['공개 원천'], 0))
+
     def test_task_once(self):
         hub = tempfile.mkdtemp()
         os.makedirs(os.path.join(hub, 'core'))

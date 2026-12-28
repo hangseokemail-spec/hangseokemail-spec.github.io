@@ -1,0 +1,66 @@
+# 금융 일 멈춤 (2026-12-28 20:04, 석스님)
+
+석스님 말씀: "모든 금융과 관련된 앱 다 멈춰. 다시 시작하는거야", "금융과 관련된 모든 일을 멈추고 전면 재검토해서 다시 가자". 화면, 자료, 기록, 코드는 그대로 두고 저절로 도는 것만 껐다.
+
+## 되살리는 법
+| 자리 | 멈춘 방식 | 되살리기 |
+|---|---|---|
+| 서버 작업(집 PC가 대신 돌리는 것 포함) | `core/runner/jobs.json`에 `enabled: false`와 `fin_stop` 시각. 시각표와 나머지 설정은 그대로 | `python3 core/tools/fin_stop.py on --names 이름1,이름2` 뒤 올리기. 5분 안에 서버가 읽음 |
+| 계정 B 정기 몫 | `core/a/HANDOFF.json`의 `fin_stopped`로 옮김 | 위 명령에 몫의 id를 함께 적음 |
+| 계정 B 일감 | `core/b/inbox/hold/`로 옮김 | 아직 쓸모 있는 것만 `core/b/inbox/`로 되돌림 |
+| 계정 B 편지함의 금융 편지 16장 | `core/ops/fin_stop/a-takeover/`로 옮김 | 아직 쓸모 있는 것만 `core/signal/a-takeover/inbox/`로 되돌림 |
+| 계정 A 예약 | 예약을 끔. 이름과 시각은 아래 표 | 예약 화면에서 켜기, 또는 Claude에게 이름을 말하기 |
+| 옛 브리프·석코노미 글쓰기 | `core/brief/WRITER.json`이 있으면 정해진 스레드만 씀. `core/brief/RUN-*.md` 맨 위 상자도 같은 뜻 | 그 파일과 상자를 지움 |
+| 깃허브 작업 | 워크플로를 끔(아래 표) | `gh api -X PUT repos/<저장소>/actions/workflows/<파일>/enable` |
+
+원래 상태와 멈춘 시각은 `20261228.json`에 한 줄씩 있다. 전부 한 번에 켜려면 `on --all`인데, 재검토 전에는 쓰지 않는다. 이미 꺼져 있던 작업(표시 없음)은 `on`으로도 켜지지 않는다.
+
+## 다시 켠 것 (12/29 새 브리프용, 12/28 20:15)
+석스님 12/28 20:07 말씀(브리프는 되면 29일, 늦어도 30일 아침)에 따라 「12월 30일 아침 새 브리프 내기」 스레드가 요청한 17개만 원래 시각으로 켰다.
+
+- 시세와 거시: prices-daily, toss-us-close, feed-macro, macro-us, macro-cmdty, late-fill-fresh, fresh-gate-brief, pool-pack
+- 소식 원문: index-watch, feed-sec, alpaca-news, fh-earnings
+- 검사와 발행: brief-precheck, brief-lock, brief-release, brief-late-audit, ui-probe-brief
+
+## 순서대로 다시 켜기 (12/28 20:31 석스님 승인)
+> **12/28 22:50 석스님 "모든 금융앱은 없다고 생각하면되.. 지금 이게 틀을 잡고 나면 그때 자산관리앱도 있는거야", 22:51 "하나씩 완성해 나가면 됨".** 이 말씀이 아래 표보다 새것이다. 12/31과 1/4에 옛 앱을 켜는 일정은 멈춘다. 석스님의 새 말씀 없이는 켜지 않는다. 새 신문과 12/29 낮의 자료 받기, 채점, 고장 알림은 틀의 바탕이라 그대로 한다. 옛 앱의 화면만 새로 고치는 작업(etf-board 등)은 켜지 않는다. 옛 코드와 자료는 지우지 않는다.
+
+대협의회(SC27-1228) 결론을 석스님이 결정 카드에서 고르셨다. 켜는 일은 대협의회 스레드가 맡고, 시험을 통과한 앱만 켠다.
+
+| 때 | 켜는 것 | 상태 |
+|---|---|---|
+| 12/28 밤 | 지나면 다시 못 받는 자료: etf-us-changes, etf-us-changes-kick, rise-relay, yf-est, yf-est-sp500, radar-consensus, kis-us-close, macro-event-odds (etf-funetf-rise는 23:32에 다시 끔. FunETF가 자동 접근을 막음) | 켬 |
+| 12/29 낮 | 나머지 자료 받기, 채점, 고장 알림 | 대기 |
+| 12/31 | 실적 레이더, TOP100, 시장국면, 저울, 타점(급락 위험만) | 멈춤(틀이 선 뒤 다시 정함) |
+| 1/4 | 대세, 판단 기준, 석스 콜, 추천 포트를 '검증 전' 표시로 석스님만 보게 | 멈춤(틀이 선 뒤 다시 정함) |
+| 계속 끔 | 계좌별 추천과 매매 알림(석스님 말씀이 있어야 켬) | 끔 |
+
+## 계정 A 예약 (이번에 끔)
+| 이름 | 원래 시각(KST) | 예약 id |
+|---|---|---|
+| 표지 그림실 | 매일 05:46, 20:46 | trig_01LxQFrgeDomq8bTfkxBvft4 |
+| 금융 기준 월간 평가팀 | 매달 1일 07:13 | trig_01Xc5ARuSorB7mDxC2QKjQhh |
+| 금융 기준 월간 대협의체 | 매달 3일 07:27 | trig_01JACVcqExUtuDYUY8HnxNTs |
+| Picker 월간 재조정 | 매달 4일 10:37 | trig_01MfyH4Z5yM1RnuEY9nUMArT |
+| 석코노미 ⑤ 일요 점검·잠금 | 일 06:31 | trig_01K2HjP8eEc9yDMUjQd8aazx |
+| 13F 구루 분기 갱신 | 2·5·8·11월 18일 10:23 | trig_014qJ6JTPQqwQWAXAqksq4By |
+| TipRanks 실적 점검 MU | 한 번, 2027-01-02 09:13 | trig_01Mnj9e5ifNeYdkMoRDt7QLi |
+| 추천 포트 한 달 점검 | 한 번, 2027-01-10 09:30 | trig_01Jpys2ncA8gX9wwJ8dsnBcM |
+| 빅테크 실적 점검 1차 | 한 번, 2027-01-29 07:20 | trig_01PE6fDHEhd8wEofvGpZPR2u |
+| 빅테크 실적 점검 2차 | 한 번, 2027-02-06 07:20 | trig_01AAW9kZkaURA8LjZfUs3orW |
+| 의회 AI 규제 방향 감시 | 한 번씩 이어 걸기, 다음 2027-01-10 19:47 | trig_011HSAZmuMyGtdGYp1ETkKWK |
+
+## 깃허브 작업 (이번에 끔)
+| 저장소 | 파일 | 원래 |
+|---|---|---|
+| 허브 | map-watch.yml | 15분마다 |
+| 허브 | bridge-model, chart-api, chart-daily, chart-live, core-fresh, stock-add-ticker, stock-data, stock-fund | 손으로 부를 때만 |
+
+## 일부러 남긴 것
+그록 X 수집은 석스님 말씀(12/28 20:17)으로 계속한다. 글은 `core/grok/inbox/`에 쌓이기만 하고, 평가와 다른 앱으로 넘기는 일은 멈춰 있다.
+
+게임, 아이 앱, 독서기록장, 학교, Nova, 단골집, 앨범, 가판대 배포, 서버 백업과 디스크 점검, 텔레그램과 장애 알림. 여러 일을 함께 맡는 편지 전달, 주문서 실행기, 지휘 결과 줍기, 일요일 성장 정리, AI 일감 통로도 남겼다. 이 통로에 금융 일감이 새로 들어오면 맨 위 규칙(CLAUDE.md)에 따라 하지 않는다.
+
+## 노선도 감시만 먼저 켬(12/28 23:15)
+석스님이 12/28 23:10 디자인팀 채팅에서 "노선도 자동 갱신도 오늘 만들어서 내일 어침에 바로 보여줘"라고 하셔서(전략팀이 전함) 12/29 낮에 켤 고장 감시 가운데 노선도 몫을 당겼다. 켠 것: 서버 작업 finance-map, finance-map-put, fresh-map, 깃허브 작업 map-watch.yml. AI를 부르지 않고 옛 앱의 작업을 깨우지 않는다. finance-map-daily는 AI를 부르므로 그대로 쉰다.
+되돌리기: 세 이름을 jobs.json에서 enabled false로, `gh api -X PUT repos/hangseokemail-spec/hangseokemail-spec.github.io/actions/workflows/map-watch.yml/disable`.
