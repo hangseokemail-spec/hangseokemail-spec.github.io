@@ -1,4 +1,5 @@
 name: 잠깐 진단(사파리 문단 끝)
+# 2차
 on:
   pull_request:
     paths: [".github/workflows/tmp-safari.yml"]
