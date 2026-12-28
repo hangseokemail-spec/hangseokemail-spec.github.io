@@ -118,7 +118,7 @@ pick.busy = false; pick.again = true; note = { id: n.id, t: !(e instanceof TypeE
       for (const n of next.slice(1)) { const d = kst(n.at).day; if (!stops.has(d)) stops.set(d, []); stops.get(d).push(n); }
       for (const ns of stops.values()) {
         const li = el('li', '', el('p', 'date', due({ ...ns[0], day: true })));
-        for (const n of ns) { const [head, names] = n.title.split(/:\s(.+)/); li.append(el('p', '', !n.day && el('b', '', kst(n.at).hm + ' '), head)); if (names || n.of) li.append(el('p', 'names', names ? tie(names) : `자동 작업은 ${n.off ? '그때 켤 예정' : '이미 켜 둠'}`)); }
+        for (const n of ns) { const [head, names] = n.title.split(/:\s(.+)/); li.append(el('p', '', !n.day && el('b', '', kst(n.at).hm + ' '), head)); if (names || n.of) li.append(el('p', 'names', names || `자동 작업은 ${n.off ? '그때 켤 예정' : '이미 켜 둠'}`)); }
         st.push(li);
       }
       const k = st.map(x => x.outerHTML).join('');
