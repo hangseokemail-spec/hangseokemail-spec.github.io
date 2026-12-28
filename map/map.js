@@ -571,11 +571,11 @@ function nowView(box) {
 }
 /* 새 틀의 첫 화면. 자료에서 네 앱으로 가는 길은 코드와 대조한 연결(FR.ways)만 그리고, 아직 잇지 않은 앱 사이의 길은 점선이다 */
 function board4() {
-  const COLS = [['신문', [FR.apps[0]]], ['기업', FR.apps.slice(1, -1)], ['자산관리', FR.apps.slice(-1)]], S = { '정상': 'ok', '늦음': 'late', '고장': 'bad' };
+  const COLS = [['변화', [FR.apps[0]]], ['기업', FR.apps.slice(1, -1)], ['자산', FR.apps.slice(-1)]], S = { '정상': 'ok', '늦음': 'late', '고장': 'bad' };
   const when = x => [x.day && `${mdS(x.day)} 자료`, x.ran && (today(x.ran) ? kst(x.ran).slice(11, 16) : mdS(kst(x.ran))) + ' 실행'].filter(Boolean).join(', ');
   const m9 = id => { const s = stOf(id); return `<button class="nt mt s-${S[s] || 'un'}" data-nt="${id}" data-mat="${id}"><b>${nm(id)}</b>${s === '정상' ? '' : `<strong>${s}</strong>`}${nn[id].rule1 ? `<u>${esc(nn[id].rule1)}</u>` : ''}<span>${when(hs9[id] || {}) || (s === '모름' ? '상태를 받지 못함' : '')}</span></button>`; };
   const a9 = a => { const s = a.new ? '쉼' : stOf(a.id), w = FR.ways.filter(x => x.t === a.id).map(x => nm(x.f)); return `<button class="nt ap s-${S[s] || 'un'}" data-nt="${a.id}" ${a.new ? 'disabled' : `data-sheet="${a.id}"`}><b>${esc(a.name)}</b><em>${esc(a.q)}</em>${s === '정상' ? '' : `<strong>${s === '쉼' ? esc(a.rest || s) : s}</strong>`}<span>${a.new ? '' : when(hs9[a.id] || {})}</span>${w.length ? `<small>받는 자료: ${w.join(', ')}</small>` : ''}</button>`; };
-  return `<div class="b4"><svg aria-hidden="true"></svg><section class="m4"><h3>자료</h3><div>${FR.mats.map(m9).join('')}</div></section>${COLS.map(([t, v]) => `<section><h3>${t}</h3><div>${v.map(a9).join('')}</div></section>`).join('')}</div>`;
+  return `<div class="b4"><svg aria-hidden="true"></svg><section class="m4"><h3>재료</h3><div>${FR.mats.map(m9).join('')}</div></section>${COLS.map(([t, v]) => `<section><h3>${t}</h3><div>${v.map(a9).join('')}</div></section>`).join('')}</div>`;
 }
 function lines4(box) {
   const b = box.querySelector('.b4'), g = b?.querySelector('svg'); if (!b || getComputedStyle(g).display === 'none') return;
