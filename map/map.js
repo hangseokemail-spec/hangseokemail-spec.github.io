@@ -570,18 +570,20 @@ function nowView(box) {
   lines4(box); spread(box);
 }
 /* 새 틀의 첫 화면. 자료에서 네 앱으로 가는 길은 코드와 대조한 연결(FR.ways)만 그리고, 아직 잇지 않은 앱 사이의 길은 점선이다 */
+const WAY = { on: '실선은 지금 자료가 가는 길', bad: '굵은 빨간 줄은 고장으로 막힌 길', no: '점선은 쉬거나 아직 시작하지 않은 길' };
+const ways4 = () => { const live = i => nn[i] && stOf(i) !== '쉼' && stOf(i) !== '모름'; return [...FR.ways.map(w => ({ ...w, c: !live(w.f) || !live(w.t) ? 'no' : stOf(w.f) === '고장' ? 'bad' : 'on' })), ...(FR.next || []).map(([f, t]) => ({ f, t, c: 'no' }))]; };   // 양쪽이 다 돌 때만 실선. 한쪽이라도 쉬거나 아직 없으면 점선
 function board4() {
   const COLS = [['변화', [FR.apps[0]]], ['기업', FR.apps.slice(1, -1)], ['자산', FR.apps.slice(-1)]], S = { '정상': 'ok', '늦음': 'late', '고장': 'bad' };
   const when = x => [x.day && `${mdS(x.day)} 자료`, x.ran && (today(x.ran) ? kst(x.ran).slice(11, 16) : mdS(kst(x.ran))) + ' 실행'].filter(Boolean).join(', ');
   const m9 = id => { const s = stOf(id); return `<button class="nt mt s-${S[s] || 'un'}" data-nt="${id}" data-mat="${id}"><b>${nm(id)}</b>${s === '정상' ? '' : `<strong>${s}</strong>`}${nn[id].rule1 ? `<u>${esc(nn[id].rule1)}</u>` : ''}<span>${when(hs9[id] || {}) || (s === '모름' ? '상태를 받지 못함' : '')}</span></button>`; };
-  const a9 = a => { const s = a.new ? '쉼' : stOf(a.id), w = FR.ways.filter(x => x.t === a.id).map(x => nm(x.f)); return `<button class="nt ap s-${S[s] || 'un'}" data-nt="${a.id}" ${a.new ? 'disabled' : `data-sheet="${a.id}"`}><b>${esc(a.name)}</b><em>${esc(a.q)}</em>${s === '정상' ? '' : `<strong>${s === '쉼' ? esc(a.rest || s) : s}</strong>`}<span>${a.new ? '' : when(hs9[a.id] || {})}</span>${w.length ? `<small>받는 자료: ${w.join(', ')}</small>` : ''}</button>`; };
-  return `<div class="b4"><svg aria-hidden="true"></svg><section class="m4"><h3>재료</h3><div>${FR.mats.map(m9).join('')}</div></section>${COLS.map(([t, v]) => `<section><h3>${t}</h3><div>${v.map(a9).join('')}</div></section>`).join('')}</div>`;
+  const a9 = a => { const s = a.new ? '쉼' : stOf(a.id), w = FR.ways.filter(x => x.t === a.id).map(x => x.f), off = s === '쉼' ? [] : w.filter(i => stOf(i) === '쉼'), got = w.filter(i => !off.includes(i)).map(nm); return `<button class="nt ap s-${S[s] || 'un'}" data-nt="${a.id}" ${a.new ? 'disabled' : `data-sheet="${a.id}"`}><b>${esc(a.name)}</b><em>${esc(a.q)}</em>${s === '정상' ? '' : `<strong>${s === '쉼' ? esc(a.rest || s) : s}</strong>`}<span>${a.new ? '' : when(hs9[a.id] || {})}</span>${w.length ? `<small>${s === '쉼' ? '받을' : '받는'} 자료: ${got.join(', ') || '없음'}${off.length ? `<br>쉬는 자료: ${off.map(nm).join(', ')}` : ''}</small>` : ''}</button>`; };
+  return `<div class="b4"><svg aria-hidden="true"></svg><section class="m4"><h3>재료</h3><div>${FR.mats.map(m9).join('')}</div></section>${COLS.map(([t, v]) => `<section><h3>${t}</h3><div>${v.map(a9).join('')}</div></section>`).join('')}<p class="wk">${Object.keys(WAY).filter(c => ways4().some(w => w.c === c)).map(c => `<span><svg viewBox="0 0 34 8" aria-hidden="true"><path class="${c}" d="M1 4H33"/></svg>${WAY[c]}</span>`).join('')}</p></div>`;
 }
 function lines4(box) {
   const b = box.querySelector('.b4'), g = b?.querySelector('svg'); if (!b || getComputedStyle(g).display === 'none') return;
-  const R = b.getBoundingClientRect(), at = id => { const r = b.querySelector(`[data-nt="${id}"]`).getBoundingClientRect(); return { l: r.left - R.left, r: r.right - R.left, t: r.top - R.top, h: r.height }; }, into = {}, W = [...FR.ways.map(w => ({ ...w, on: ['정상', '늦음'].includes(stOf(w.f)) })), ...(FR.next || []).map(([f, t]) => ({ f, t, plan: 1 }))];
+  const R = b.getBoundingClientRect(), at = id => { const r = b.querySelector(`[data-nt="${id}"]`).getBoundingClientRect(); return { l: r.left - R.left, r: r.right - R.left, t: r.top - R.top, h: r.height }; }, into = {}, W = ways4();
   W.forEach(w => (into[w.t] = into[w.t] || []).push(w));
-  g.innerHTML = Object.entries(into).flatMap(([t, v]) => { const y0 = at(t); return v.sort((a, c) => at(a.f).t - at(c.f).t).map((w, i) => { const p = at(w.f), x1 = p.r, y1 = p.t + p.h / 2, x2 = y0.l, y2 = y0.t + y0.h * (i + 1) / (v.length + 1), c = x2 - Math.min(110, (x2 - x1) / 2); return `<path class="${w.plan ? 'pl' : w.on ? 'on' : ''}" d="M${x1} ${y1}C${x1 + (x2 - x1) * .35} ${y1} ${c} ${y2} ${x2} ${y2}"/>`; }); }).join('');
+  g.innerHTML = Object.entries(into).flatMap(([t, v]) => { const y0 = at(t); return v.sort((a, c) => at(a.f).t - at(c.f).t).map((w, i) => { const p = at(w.f), x1 = p.r, y1 = p.t + p.h / 2, x2 = y0.l, y2 = y0.t + y0.h * (i + 1) / (v.length + 1), c = x2 - Math.min(110, (x2 - x1) / 2); return `<path class="${w.c}" d="M${x1} ${y1}C${x1 + (x2 - x1) * .35} ${y1} ${c} ${y2} ${x2} ${y2}"/>`; }); }).join('');
 }
 function matSheet(id) {
   const n = nn[id], dl = $('#sheet'), use = FR.ways.filter(w => w.f === id);
