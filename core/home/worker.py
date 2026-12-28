@@ -205,6 +205,25 @@ def heavy(cfg, st):
         return   # 한 바퀴에 한 건 — 다음 바퀴에 허브를 새로 받고 이어 감
 
 
+def unlock(st, lock=None, running=None):
+    """갑자기 꺼지면 남는 git 잠금 파일을 치운다. 12/28 21:01에 이것이 남아 세 시간 동안 새 코드와 일감을 못 받았는데 '켜짐'으로만 보였다.
+    5분 넘게 묵었고 도는 git이 하나도 없을 때만, 지우지 않고 seoks-hq로 옮긴다. 다음 바퀴에 launch.py가 최신으로 맞춘다."""
+    lock = lock or os.path.join(HUB, '.git', 'index.lock')
+    if not os.path.exists(lock) or time.time() - os.path.getmtime(lock) < 300:
+        return False
+    if running is None:
+        rc, out = sh(['tasklist', '/FI', 'IMAGENAME eq git.exe', '/NH'] if os.name == 'nt' else ['pgrep', '-x', 'git'], timeout=30)
+        running = 'git.exe' in out.lower() if os.name == 'nt' else rc == 0
+        if os.name == 'nt' and rc != 0:   # 확인하지 못했으면 건드리지 않는다
+            running = True
+    if running:
+        st['lock'] = '묵은 git 잠금 파일이 있으나 도는 git이 있어 기다림'
+        return False
+    os.replace(lock, os.path.join(BASE, f'index.lock.{now():%Y%m%d-%H%M%S}'))
+    st['lock'] = f'묵은 git 잠금 파일을 치움 {now():%m/%d %H:%M}'
+    return True
+
+
 def beat(st):
     """작업실 화면에 '집 PC 켜짐' — 5분에 한 번만, 실패해도 그만(서버는 이 값을 판단에 쓰지 않음)."""
     p = os.path.join(BASE, 'beat.stamp')
@@ -263,6 +282,9 @@ def alive(cfg, st):
                 'public_only': bool(dev.get('public_only')), 'slots': RJ.slots({**cfg, **dev}), 'busy': sorted({a.get('job', '') for a in run.values()}),
                 'paused': bool(dev.get('ac_only') and RJ.on_battery()), 'secrets': sorted(RJ.secret_names()),
                 'cpu': os.cpu_count(), 'ram_gb': (st.get('diag') or {}).get('ram_gb'), 'runner': bool(cfg.get('runner'))}
+        rc, head = git('log', '-1', '--format=%h %cI')   # 켜져 있어도 허브 사본이 멈춰 있으면 새 일을 못 받는다(작업실이 막힘으로 보임)
+        if rc == 0 and len(head.split()) == 2:
+            body['hub'], body['hub_at'] = head.split()
         ps = pool_state()
         body.update(pool_ok=bool(ps.get('ok')), pool_at=ps.get('index_at'), pool_why=ps.get('why', ''))
         import tasks
@@ -301,6 +323,10 @@ def main():
     for f in (sys.stdout, sys.stderr):     # 파이프 기본 인코딩(cp949)에 없는 글자에서 멈추지 않게
         if hasattr(f, 'reconfigure'):
             f.reconfigure(encoding='utf-8', errors='replace')
+    try:
+        unlock(st)
+    except Exception as e:  # noqa: BLE001
+        st['lock'] = f'{type(e).__name__}: {str(e)[:200]}'
     try:
         st['diag'] = diag()
         if cfg.get('tasks'):     # 2단계 — 뒤에서 돌리고 바로 돌아옴(무거운 계산보다 먼저)
