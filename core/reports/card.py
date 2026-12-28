@@ -67,7 +67,7 @@ SYS_CARD = """너는 증권사 리포트를 한 번 끝까지 읽고, 다른 사
  "vs_consensus": "시장 통념·컨센서스와 다른 점 한두 문장(없으면 '같음' + 이유)",
  "counter": "이 논리가 틀리려면 무엇이 보여야 하나 — 지표·문턱으로",
  "risks": ["리포트가 스스로 든 위험 2~4개"],
- "hints": [{"who":"회사(티커나 종목 번호)","change":"그 회사에서 이미 시작된 변화 한 문장","trace":"그것이 이미 일어났다는 근거(수주, 가동률, 가격, 채택 고객처럼 확인된 사실. 전망만 있으면 적지 않는다)","p":12,"nums":["n3"],"unseen":"시장이 덜 본 까닭. 리포트에 근거가 없으면 '모름'","wrong_if":"무엇이 보이면 틀린 것인가"}],   // 0~6개. 작은 회사, 납품 회사, 표 속에만 나오는 회사도 빠뜨리지 않는다. 억지로 채우지 않는다
+ "hints": [{"who":"회사(티커나 종목 번호)","change":"그 회사에서 이미 시작된 변화 한 문장","trace":"그것이 이미 일어났다는 근거(수주, 가동률, 가격, 채택 고객처럼 확인된 사실. 전망만 있으면 적지 않는다)","quote":"trace를 받치는 원문 한 토막 그대로(띄어쓰기까지, 80자 안. 코드가 원문에 있는지 대조해 없으면 그 힌트를 버린다)","p":12,"nums":["n3"],"unseen":"시장이 덜 본 까닭. 리포트에 근거가 없으면 '모름'","wrong_if":"무엇이 보이면 틀린 것인가"}],   // 0~6개. 작은 회사, 납품 회사, 표 속에만 나오는 회사도 빠뜨리지 않는다. 억지로 채우지 않는다
  "tickers": ["NVDA","MU"],                 // 미국 상장 티커 위주, 리포트가 직접 다룬 것만
  "sectors": ["반도체","전력"],
  "tags": ["AI 설비투자 지속성","메모리 가격 사이클"],   // 이 리포트가 답하는 '현상' 질문 2~4개 — 다른 리포트와 묶는 열쇠(일반적인 말로)
@@ -152,11 +152,15 @@ def verify(card, txt):
             drop.append(n.get('id'))
     card['nums'] = keep
     ids = {n.get('id') for n in keep}
+    bare = lambda t: re.sub(r'\[p ?\d+\]|\s', '', str(t or ''))      # PDF 글은 줄이 아무 데서나 끊긴다
+    body, hints = bare(txt), [h for h in card.get('hints') or [] if isinstance(h, dict)]
+    card['hints'] = [h for h in hints if len(bare(h.get('quote'))) >= 8 and bare(h.get('quote')) in body]
+    lost = len(hints) - len(card['hints'])
     for c in card.get('chain') or []:
         c['nums'] = [x for x in c.get('nums') or [] if x in ids]
     for c in (card.get('calls') or []) + (card.get('flow') or []) + (card.get('hints') or []):
         c['nums'] = [x for x in c.get('nums') or [] if x in ids]
-    card['check'] = {'nums_ok': len(keep), 'nums_dropped': drop, 'ok': len(keep) >= 3 and bool(card.get('thesis'))}
+    card['check'] = {'hints_dropped': lost, 'nums_ok': len(keep), 'nums_dropped': drop, 'ok': len(keep) >= 3 and bool(card.get('thesis'))}
     card['check']['seal'] = seal(card)
     return card
 

@@ -10,7 +10,7 @@ import card as C
 
 META = {'id': 'x1', 'broker': '가', 'title': '나', 'date': '2026-12-29', 'pages': 40}
 LONG = '전력 1,250 억달러 ' * 12000
-GOOD = {'thesis': '전력이 모자란다', 'nums': [{'id': 'n1', 'value': '1,250'}, {'id': 'n2', 'value': '999'}], 'hints': [{'who': 'AAA', 'nums': ['n1', 'n2']}]}
+GOOD = {'thesis': '전력이 모자란다', 'nums': [{'id': 'n1', 'value': '1,250'}, {'id': 'n2', 'value': '999'}], 'hints': [{'who': 'AAA', 'quote': '전력 1,250  억달러 전력', 'nums': ['n1', 'n2']}, {'who': 'BBB', 'quote': '원문에 없는 말을 지어냄'}, {'who': 'CCC'}]}
 
 
 class T(unittest.TestCase):
@@ -31,7 +31,9 @@ class T(unittest.TestCase):
         self.assertLess(len(p.encode()), 128 * 1024)      # 한 인자의 한도
         self.assertGreater(len(body), 100000)
         self.assertFalse(os.path.exists(f))
-        self.assertEqual(C.verify(c, LONG)['hints'][0]['nums'], ['n1'])      # 원문에 없는 숫자는 힌트에서도 빠진다
+        v = C.verify(c, LONG)
+        self.assertEqual(([h['who'] for h in v['hints']], v['check']['hints_dropped']), (['AAA'], 2))      # 인용이 원문에 없으면 버린다
+        self.assertEqual(v['hints'][0]['nums'], ['n1'])      # 원문에 없는 숫자는 힌트에서도 빠진다
 
     def test_next(self):
         for bad in ({'error': '한도'}, {'data': GOOD, 'model': 'codex'}, {'data': ['x'], 'model': 'codex:gpt-6.3-astra'}):
