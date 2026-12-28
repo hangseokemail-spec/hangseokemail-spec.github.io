@@ -1,5 +1,5 @@
 {
- "at": "2026-12-28T20:31+09:00",
+ "at": "2026-12-28T20:36+09:00",
  "items": {
   "trig_019wcgM5ADZbEonDDQ6uruvG": {
    "updated_at": "2026-12-24T04:50:29Z",
@@ -55,6 +55,11 @@
    "updated_at": "2026-12-28T11:30:06Z",
    "enabled": true,
    "cron": "CRON_TZ=Asia/Seoul 23 10 * * 1,4"
+  },
+  "trig_01AkR98HZjKHNBAFb11G7rmz": {
+   "updated_at": "2026-12-28T11:35:52Z",
+   "enabled": true,
+   "cron": "CRON_TZ=Asia/Seoul 37 7-23 * * *"
   }
  },
  "about": "계정 A 예약 원본의 고친 시각·켜짐·일정(지시문 글은 넣지 않음). copy_check.py stamp로 씀."

@@ -35,7 +35,8 @@
     "seoks-ledger(add_repo push)를 붙여 command/a-routines/command-pickup.md 의 지시문을 그대로 따른다(사본 머리 'B가 읽는 법'대로 — 작업실 who는 cb). 원본 A 예약은 B가 읽을 수 없으니 사본만 본다(12/25 대조에서 고침). `command/tools/pickup.py`로 지메일 [지휘:<이름>] 답을 outbox/로. 두 시간마다 한 번이라 그 사이 몫을 한꺼번에.",
     "지메일 연결이 없으면 '연결 없음'으로 닫는다. 내용은 허브로 옮기지 않는다."
    ],
-   "share_from": "2026-12-25T00:00+09:00"
+   "share_from": "2026-12-31T07:00+09:00",
+   "note": "12/28 20:36~12/31 07:00은 계정 B가 쉬어 A 예약 trig_01AkR98HZjKHNBAFb11G7rmz가 줍는다. 12/31 07:00부터 다시 B 몫. A 예약은 그 뒤 첫 회차가 줍지 않고 스스로 꺼진다(07:37 회차). 안 꺼졌으면 끈다."
   },
   {
    "id": "token-usage",
