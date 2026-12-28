@@ -1,0 +1,8 @@
+<!doctype html><meta charset="utf-8"><title>문단 끝</title>
+<!-- 석스님 2026-12-27 "문단 정렬 제대로..". ?bad는 줄마다 일찍 끊긴 문단, ?good은 양쪽이 고른 문단. 글은 지어낸 것 -->
+<style>body{margin:40px;font:16px/1.6 sans-serif}p{width:560px;margin:0}</style>
+<p id="t"></p>
+<script>
+const bad = location.search === '?bad', s = '수요가 늘어난 회사는 가격을 먼저 올렸고 그 뒤에 공장을 더 지었다. ';
+if (bad) t.innerHTML = [s, s.slice(0, 22), s, s.slice(0, 18), s].join('<br>'); else { t.style.textAlign = 'justify'; t.textContent = s.repeat(6); }
+</script>

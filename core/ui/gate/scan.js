@@ -44,6 +44,30 @@ window.__scan = function (opt) {
     CL.set(e, v); return v;
   };
 
+  /* 기울거나 돌린 글자: 화면이 돌려주는 네모는 기운 글자를 감싼 큰 칸이라 닿지 않은 글도 겹쳐 보인다(12/29 우르릉 사냥단 제목).
+     조상의 회전을 모두 곱해 글자와 함께 기운 네모의 네 귀를 만든다. 돌리지 않은 글과 3차원으로 눕힌 글은 null을 받아 전처럼 잰다 */
+  const TN = new Map(), turn = e => {
+    if (!e || e.nodeType !== 1) return new DOMMatrix(); if (TN.has(e)) return TN.get(e);
+    let m = turn(e.parentElement); const s = cs(e);
+    if (s.display !== 'inline' && s.display !== 'contents') {
+      const o = /^(?:z )?(-?[\d.]+)deg$/.exec(s.rotate || ''), z = (s.scale || 'none') === 'none' ? null : s.scale.split(' ').map(Number);
+      if (m && s.rotate && s.rotate !== 'none') m = o ? m.rotate(+o[1]) : null; if (m && z) m = m.scale(z[0], z[1] ?? z[0]); if (m && s.transform !== 'none') { const t = new DOMMatrix(s.transform); m = t.is2D ? m.multiply(t) : null; }
+    }
+    TN.set(e, m); return m;
+  };
+  const tilt = (p, q, s, str) => {
+    if (p.localName === 'textPath') return null; const o = p instanceof SVGElement && p.ownerSVGElement, m = o ? turn(o)?.multiply(p.getCTM() || new DOMMatrix()) : turn(p); if (!m || Math.abs(m.b) < .01 * Math.hypot(m.a, m.b) && Math.abs(m.c) < .01 * Math.hypot(m.c, m.d)) return null;
+    const f = ink(s, str), h = f.A + f.D, [a, b, c, d] = [m.a, m.b, m.c, m.d].map(Math.abs); if (!(h > 0)) return null;
+    const w = a >= b ? (q.width - c * h) / a : (q.height - d * h) / b; if (!(w > 0)) return null; // 네모의 너비에서 글자 높이가 차지한 몫을 빼면 글줄의 길이가 남는다
+    const x = (q.left + q.right) / 2, y = (q.top + q.bottom) / 2, at = (u, v) => [x + m.a * u + m.c * v, y + m.b * u + m.d * v], t = f.A - f.a - h / 2, e = f.A + f.d - h / 2;
+    return [at(-w / 2, t), at(w / 2, t), at(w / 2, e), at(-w / 2, e)];
+  };
+  const hull = q => ({ l: Math.min(...q.map(p => p[0])), t: Math.min(...q.map(p => p[1])), r: Math.max(...q.map(p => p[0])), b: Math.max(...q.map(p => p[1])) }), quad = r => [[r.l, r.t], [r.r, r.t], [r.r, r.b], [r.l, r.b]];
+  /* 기운 네모 둘이 가장 얕게 파고든 깊이. 어느 한 방향에서라도 떨어져 있으면 0보다 작다 */
+  const sink = (P, Q) => { let v = 1e6; for (const K of [P, Q]) for (let i = 0; i < 2; i++) { const x = K[i + 1][0] - K[i][0], y = K[i + 1][1] - K[i][1], n = Math.hypot(x, y) || 1, on = L => L.map(p => (p[0] * x + p[1] * y) / n), a = on(P), b = on(Q); v = Math.min(v, Math.min(Math.max(...a), Math.max(...b)) - Math.max(Math.min(...a), Math.min(...b))); } return v; };
+  /* 두 네모가 함께 덮은 자리의 가운데 */
+  const mid = (P, Q) => { const turnd = Math.sign((Q[1][0] - Q[0][0]) * (Q[2][1] - Q[1][1]) - (Q[1][1] - Q[0][1]) * (Q[2][0] - Q[1][0])) || 1; let L = P; for (let i = 0; i < 4 && L.length; i++) { const [a, b] = [Q[i], Q[(i + 1) % 4]], g = p => turnd * ((b[0] - a[0]) * (p[1] - a[1]) - (b[1] - a[1]) * (p[0] - a[0])), o = []; L.forEach((p, k) => { const q = L[(k + 1) % L.length], u = g(p), v = g(q); if (u >= 0) o.push(p); if (u * v < 0) o.push([p[0] + (q[0] - p[0]) * u / (u - v), p[1] + (q[1] - p[1]) * u / (u - v)]); }); L = o; } return L.length ? hull(L) : null; };
+
   const T = [], blocks = new Map(), NO = /^(SCRIPT|STYLE|NOSCRIPT|TEMPLATE|OPTION|TITLE|TEXTAREA)$/i, rg = document.createRange();
   const inl = e => /^(inline|contents|ruby)/.test(cs(e).display) && cs(e).display !== 'inline-block' && cs(e).display !== 'inline-flex' && cs(e).display !== 'inline-grid';
   const blk = e => { while (e.parentElement && inl(e) && !/absolute|fixed/.test(cs(e).position) && cs(e).float === 'none' && !/flex|grid/.test(cs(e.parentElement).display)) e = e.parentElement; return e; };
@@ -57,8 +81,8 @@ window.__scan = function (opt) {
     const up = /vertical/.test(st.writingMode), M = up || svg && p.closest('[transform*=rotate]') ? null : ink(st, s.trim());
     const B = svg ? p : blk(p); if (!svg && !up) { if (!blocks.has(B)) blocks.set(B, []); blocks.get(B).push(n); }
     for (const q of L) {
-      const k = M && M.A + M.D > 0 ? q.height / (M.A + M.D) : 0, base = q.top + (k ? M.A * k : 0), r = k ? { l: q.left, t: base - M.a * k, r: q.right, b: base + M.d * k } : { l: q.left, t: q.top + q.height * .15, r: q.right, b: q.bottom - q.height * .15 };
-      T.push({ n, p, B, s, r, fs, c, svg, glyph: svg && p.localName === 'textPath' ? L.indexOf(q) : -1, parts: L.length, seen: cut(r, c.box), inn: c.in ? cut(r, c.in) : null, base });
+      const k = M && M.A + M.D > 0 ? q.height / (M.A + M.D) : 0, base = q.top + (k ? M.A * k : 0), r = k ? { l: q.left, t: base - M.a * k, r: q.right, b: base + M.d * k } : { l: q.left, t: q.top + q.height * .15, r: q.right, b: q.bottom - q.height * .15 }, z = up ? null : tilt(p, q, st, s.trim()); if (z) Object.assign(r, hull(z));
+      T.push({ n, p, B, s, r, fs, c, svg, glyph: svg && p.localName === 'textPath' ? L.indexOf(q) : -1, parts: L.length, seen: cut(r, c.box), inn: c.in ? cut(r, c.in) : null, base, z });
     }
   }
 
@@ -119,10 +143,10 @@ window.__scan = function (opt) {
         }
       }
     }
-    const [ra, rb] = pair(A, B), ox = X(ra, rb), o = Y(ra, rb); if (ox < 2.5 || o < Math.max(1.5, Math.min(A.fs, B.fs) * .1)) continue;
+    const [ra, rb] = pair(A, B), ox = X(ra, rb), deep = A.z || B.z ? sink(A.z || quad(ra), B.z || quad(rb)) : null, o = deep ?? Y(ra, rb); if (ox < 2.5 || Y(ra, rb) < 1.5 || o < Math.max(1.5, Math.min(A.fs, B.fs) * .1)) continue;
     if (layer(A.p) !== layer(B.p) || A.s === B.s && Math.abs(A.r.l - B.r.l) < 2 && Math.abs(A.r.t - B.r.t) < 2) continue; // 그림자용으로 겹쳐 쓴 같은 글
     const key = at(A.p) + '|' + at(B.p); if (dup.has(key)) continue;
-    const m = { l: Math.max(ra.l, rb.l), t: Math.max(ra.t, rb.t), r: Math.min(ra.r, rb.r), b: Math.min(ra.b, rb.b) }, mx = (m.l + m.r) / 2, my = (m.t + m.b) / 2;
+    const m = { l: Math.max(ra.l, rb.l), t: Math.max(ra.t, rb.t), r: Math.min(ra.r, rb.r), b: Math.min(ra.b, rb.b) }; if (deep !== null) Object.assign(m, mid(A.z || quad(ra), B.z || quad(rb))); const mx = (m.l + m.r) / 2, my = (m.t + m.b) / 2;
     const hid = here(A.p, m, (dx, dy) => over(mx + dx, my + dy, A.p) || over(mx + dx, my + dy, B.p)); if (hid && layer(hid)) continue;
     dup.add(key); add(A.svg && B.svg && o < Math.min(A.fs, B.fs) * .3 ? '알림' : '막음', '글자끼리 겹침', A.p, A.s, o, m, B.p, B.s);
   }
