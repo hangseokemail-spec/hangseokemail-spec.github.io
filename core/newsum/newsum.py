@@ -106,7 +106,7 @@ class Box:
                     continue
                 seen.add(u)
                 t = dt.datetime.fromisoformat(x['posted'].replace('Z', '+00:00')).astimezone(KST)
-                out.append({'from': '그록봇', 'name': x['author'], 'time': f'{t:%Y-%m-%d %H:%M}', 'url': u, 'title': '', 'text': x.get('text') or '', 'ko': x.get('ko') or '',
+                out.append({'from': '그록봇', 'name': x['author'], 'time': f'{t:%Y-%m-%d %H:%M}', 'url': u, 'title': '', 'text': short(x.get('text') or x.get('ko') or ''),
                             **{k: x[k] for k in ('who', 'kind', 'src', 'rumor', 'contrarian', 'cut', 'tickers') if x.get(k)}})
         return [{'id': f'g{i + 1}', **r} for i, r in enumerate(out)]
 
@@ -128,7 +128,7 @@ level: 사실 = 이미 일어났거나 발표된 일이고, 공시나 발표나 
 쓰기
 - 한국어. 쉬운 말, 짧은 문장. 처음 나오는 회사나 용어는 두세 낱말로 푼다. title은 누가 무엇을 했는지 적는다. 전망이나 의견이면 누구의 말인지 sum에 밝힌다.
 - p의 글은 유료 기사에서 나왔다. 문장을 옮기지 말고 사실만 뽑아 새 문장으로 쓴다.
-- 숫자는 재료에 있는 그대로. 언제 일인지 헷갈릴 수 있으면 날짜를 적는다. g의 `ko`는 번역이라 틀릴 수 있으니 `text`를 따른다.
+- 숫자는 재료에 있는 그대로. 언제 일인지 헷갈릴 수 있으면 날짜를 적는다. g의 글은 원문이라 외국어가 많다. 끝에 '(뒤 줄임)'이 있으면 뒤가 더 있는 글이다.
 - 줄표(—), 말줄임표, 가운데점 나열을 쓰지 않는다. bp는 %포인트로 바꾼다.
 
 to_grok: 내일 그록봇이 고칠 것 네 줄까지. 오늘 g 재료에서 실제로 모자랐거나 틀린 것만 계정이나 검색어를 넣어 구체적으로(40~140자). p에 이미 있는 뉴스를 되풀이한 것이 많았으면 그것도 적는다. p의 내용은 옮기지 않는다.
@@ -160,6 +160,12 @@ def fill(t, **k):
     for a, b in k.items():
         t = t.replace('{' + a + '}', b if isinstance(b, str) else json.dumps(b, ensure_ascii=False))
     return t
+
+
+def short(t, n=1000):
+    """X 글에서 재료를 줄인다. 짧은 주소는 읽을 것이 없고, 긴 글은 앞쪽에 요지가 있다(2026-12-29 연산 아끼기)."""
+    t = re.sub(r'\s+', ' ', re.sub(r'https?://t\.co/\w+', '', str(t))).strip()
+    return t if len(t) <= n else t[:n].rsplit(' ', 1)[0] + ' (뒤 줄임)'
 
 
 def lines(rows):
@@ -318,6 +324,8 @@ def codex(prompt, minutes=25):
                            input=prompt.encode('utf-8'), capture_output=True, timeout=minutes * 60, cwd=d)
         if r.returncode or not os.path.exists(o):
             raise RuntimeError(f'codex {r.returncode}: {(r.stderr or r.stdout).decode("utf-8", "replace")[-200:]}')
+        used = re.findall(r'tokens used\D*([\d,]+)', (r.stderr + r.stdout).decode('utf-8', 'replace'))
+        print(f'아스트라가 쓴 토큰 {used[-1] if used else "모름"}, 물음 {len(prompt):,}자')
         return js(open(o, encoding='utf-8').read())
 
 
@@ -381,13 +389,16 @@ def run(b):
         return 1
     print('재료', {k: sum(r['from'] == k for r in b.rows) for k in ('피클', '그록봇')})
     if not jload(b.path('write')):
-        first = q = ask(b, 'write')
+        q = ask(b, 'write')
         for _ in range(3):
             pg = codex(q)
             bad = put_write(b, pg, '아스트라')
             if not bad:
                 break
-            q = first + '\n\n방금 낸 답이 검사에 걸렸다. 걸린 곳만 고쳐 전체를 다시 낸다.\n' + '\n'.join(bad) + '\n방금 낸 답:\n' + json.dumps(pg, ensure_ascii=False)
+            # 다시 물을 때는 그 답이 쓴 재료만 준다. 처음부터 모두 다시 읽히지 않는다
+            use = {r for x in pg.get('items') or [] for r in x.get('refs') or []}
+            q = (fill(WRITE, ed=b.ed, past='없음', n=str(len(use)), rows=lines([r for r in b.rows if r['id'] in use]))
+                 + '\n\n아래는 네가 낸 답인데 검사에 걸렸다. 걸린 곳만 고쳐 전체를 다시 낸다. 새 소식을 더하지 않는다.\n' + '\n'.join(bad) + '\n네가 낸 답:\n' + json.dumps(pg, ensure_ascii=False))
         else:
             print('초안이 검사를 못 넘음:', *bad, sep='\n  ')
             return 1
