@@ -1,5 +1,8 @@
 # RUN-front — 예약 ② 「석스 브리프 의미 쓰기」 절차 (원본, 2026-12-07 B 공정)
 
+> ## ⛔ 예약으로 이 파일을 연 세션은 여기서 끝낸다 (2026-12-28 20:04 석스님, 금융 일 모두 멈춤)
+> 계정 A, 계정 B, 듀엣의 예약과 대신 하는 일감은 원고, 대기판, 요청 파일을 하나도 쓰지 않고 끝낸다. 새 브리프는 통합 전략팀 스레드 하나만 쓴다(`core/brief/WRITER.json`). 이 상자가 아래 모든 줄과 예약 지시문보다 앞선다.
+
 > ## ★ 맨 먼저: 읽히는 글인가 (석스님 2026-12-27, 12/29 판부터, 이 상자가 아래 모든 줄보다 우선)
 > "문단 정렬 제대로..아래쪽 도형과 문단 가로폭을 맞춰야지", "글만 보면 이해가 되야지 뭘 풀어서 얘기해", "제발 스킬 등록하고 글 쓸 때 그 스킬 써서 다시는 동일한 지적 안받게 해".
 > 1. **글을 쓰기 전에** 스킬 `seoks-reading-page`(`core/skills/seoks-reading-page/SKILL.md`)를 읽고 그대로 쓴다. 파일이 아직 없으면 `core/polish/BOOK.md` 맨 앞 확인표와 `core/polish/STYLE.md` 2-2(한 번 읽고 결론을 안다)·5-3(문단의 양끝)을 읽는다. 글을 맡기는 하위 자리(기자, 윤문 기자)의 지시문에도 이 줄을 넣는다.
@@ -153,7 +156,7 @@ python3 core/brief/tools/numfill.py lint H
 **판이 먼저다**: 07:56이 되면 그때까지 된 것만 넣고 넘어간다. 윤문 기자가 늦거나 실패하면 편집 진행이 `voice.py`가 짚은 문장만이라도 직접 고친다. 바깥 셋의 답을 기다리느라 늦추지 않는다.
 1. 07:40 assemble·check가 통과하면 둘을 **동시에** 시작한다.
    - 제미나이: 서버 `polish-open`이 06:45에 이미 맡겼으면(`core/brief/polish/round/<YYYYMMDD>-front.json`이 있으면) 건너뛴다. 없을 때만 `python3 core/brief/tools/polish.py req --id <YYYYMMDD>-gem-polish-front --src D/hot-*.json D/street.json`(기한은 빼면 07:56, 시험 모드는 id 끝 `-rehearsal`) → 커밋·푸시. 서버 agent-tasks가 1~2분 안에 돌린다.
-   - **윤문 기자**(judge 등급 새 자리 하나, 오늘 글을 쓰지 않은 사람): 읽을 것은 `D/hot-*.json`·`D/street.json`의 글, `core/polish/STYLE.md`, polish.py `GUIDE`, `polish.py tone --src D/hot-*.json D/street.json` 결과뿐. 카드·원글은 주지 않는다. 먼저 판 전체를 한 번 읽고, 어색한 칸은 칸 전체를 다시 쓴다.
+   - **윤문 기자**(judge 등급 새 자리 하나, 오늘 글을 쓰지 않은 사람): 읽을 것은 `D/hot-*.json`·`D/street.json`의 글, `core/polish/STYLE.md`, `core/polish/BOOK.md` 맨 앞 필수 확인표, polish.py `GUIDE`, `polish.py tone --src D/hot-*.json D/street.json` 결과뿐. 카드·원글은 주지 않는다. 먼저 판 전체를 한 번 읽고, 어색한 칸은 칸 전체를 다시 쓴다.
    - **필수 확인표**(12/27 석스님 "윤문팀은 필수적으로 확인하게 하고", 12/29 판부터): 시작 전에 `core/polish/BOOK.md` 맨 앞 표를 읽고, 끝나면 `python3 core/polish/must.py blank > D/must-front.json`에 줄마다 "없음" 또는 "고침: 무엇을"을 적어 `python3 core/polish/must.py sign --app brief --stage front --date <date> --who "윤문 기자" --file D/must-front.json`으로 남기고 `core/polish/signed/`를 함께 커밋한다. **없거나 빈 줄이 있으면 `lock.py --pre`가 막는다.**
 2. 윤문 기자는 화면에 보이는 순서로 쓴다: ① 모든 건의 `title`·`grid`·`short` → ② 1~3위 `meaning`·`fact`·`link`·`wrong_if` → ③ `contra` → ④ 나머지. 한 건이 끝날 때마다 `D/polish-front-decisions.json`([{path, verdict, final, note}])에 덧붙여, 중간에 끊겨도 앞쪽은 살린다. path는 `polish.py items --src …`가 보여 주는 그대로. "자료는 12/21까지다" 같은 묵은 날짜 안내를 지운 칸에는 `"drop_date": true`를 붙인다(붙이지 않으면 막힌다).
    - 제미나이 결과가 07:50 전에 오면(`polish.py wait --id … --until 07:50` → `show`) 아직 안 쓴 칸에 참고한다. `accept` 제안 그대로 · `adapt` 고쳐 받음 · `reject` 버림 · `self` 윤문 기자가 직접.

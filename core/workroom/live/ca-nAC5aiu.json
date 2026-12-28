@@ -1,0 +1,12 @@
+{
+ "state": "work",
+ "at": "2026-12-28T20:52:44+09:00",
+ "ttl_h": 2,
+ "task": "작업실과 금융 노선도를 잇는 실시간 현황판 만들기, VS Code 쓸 자리 정하기",
+ "who": "ca",
+ "sid": "nAC5aiu",
+ "step": "start",
+ "project": "통합 전략팀",
+ "kind": "code",
+ "model": "claude-opus-5-6"
+}

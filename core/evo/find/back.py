@@ -68,6 +68,17 @@ def brief(v):
     return {'n': len(v), 'add': round(float(v.mean()), 5), 'half': [round(float(v[:h].mean()), 5), round(float(v[h:].mean()), 5)], 't': round(float(v.mean() / (v.std(ddof=1) / math.sqrt(len(v)) + 1e-12)), 2)}
 
 
+class Later(Exception):
+    """한 번에 쓸 시간이 다 됨. 여기까지 적어 두었으니 다음 회차가 이어서 한다"""
+
+
+UNTIL = [None]          # 이 시각(time.monotonic)이 지나면 적어 두고 물러난다. 서버의 큰 자리는 하나라 오래 쥐면 다른 작업이 모두 기다린다
+
+
+def late():
+    return UNTIL[0] is not None and time.monotonic() > UNTIL[0]
+
+
 class Mark:
     """값을 채우다 끊겨도 이어서 한다(12/27: 하루짜리 갈래가 75분을 두 번 넘겨 처음부터 되풀이됨). 식 하나가 파일 하나, 회사 스물다섯마다 적는다.
     회사 명단이나 날들이 달라지면 이름이 달라져 새로 셈한다"""
@@ -120,6 +131,8 @@ def panel(D, track, cands, names):
     for n, t in enumerate(names):
         if n and n % 25 == 0:
             mark.save(rows, n, was)
+            if late() and n > min(was):                       # 한 걸음은 나아간 뒤에만 물러난다
+                raise Later(f'{track} 회사 {n}/{len(names)}')
         if n < min(was):
             continue
         todo = [(j, g) for j, g in enumerate(f) if n >= was[j]]
@@ -394,6 +407,8 @@ def exam(D, book, stage, only=None, names=None, keep=None):
         todo = [c for c in C.values() if c['track'] == track and stage not in c and (stage == 'first' or (c.get('first') or {}).get('ok')) and (not only or c['id'] in only)]
         if not todo:
             continue
+        if late() and done:
+            raise Later(f'{track} 갈래는 다음 회차에')
         # 앞서 통과한 것과 닮았는지 보려고 함께 셈한다. 결과를 다시 적지는 않는다
         old = [c for c in C.values() if c['track'] == track and (c.get('final') or {}).get('ok')]
         try:

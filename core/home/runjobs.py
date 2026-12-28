@@ -399,7 +399,7 @@ def do(job, mk, log):
         keep = {k: v for k, v in worker.shim_env().items() if not re.search(r'KEY|TOKEN|SECRET|PASS|CRED', k, re.I)}
         hub = d if job.get('repo', HUB_REPO) == HUB_REPO else repo(HUB_REPO)
         env = dict(keep, **led, **secrets(job)[0], LANG='C.UTF-8', LC_ALL='C.UTF-8', TZ='UTC', CI='true', PYTHONUNBUFFERED='1', GIT_TERMINAL_PROMPT='0', RUNNER_HUB=fwd(hub),
-                   RUNNER_ROOT=fwd(os.path.join(WORK, 'root')), RUNNER_TMP=fwd(tmp), RUNNER_CACHE=fwd(os.path.join(BASE, 'cache')), RUNNER_WHY=mk.get('why', ''), RUNNER_SLOT=mk.get('slot', ''),
+                   RUNNER_ROOT=fwd(os.path.join(WORK, 'root')), RUNNER_TMP=fwd(tmp), RUNNER_CACHE=fwd(os.path.join(BASE, 'cache')), RUNNER_WHY=mk.get('why', ''), RUNNER_SLOT=mk.get('slot', ''), RUNNER_SLOT_DATE=mk.get('slot_date', ''),
                    RUNNER_DOW=str(t0.isoweekday()), RUNNER_CHANGED=' '.join(mk.get('changed') or []), RUNNER_LANE=job.get('lane', 'main'), RUNNER_JOB=job['name'], RUNNER_WHERE='home',
                    **{k: str(v) for k, v in (job.get('vars') or {}).items()})
         env.pop('TZ') if os.name == 'nt' else None      # 윈도우 파이썬은 TZ=UTC를 다르게 읽음 — 작업 코드는 모두 시간대를 적어 씀

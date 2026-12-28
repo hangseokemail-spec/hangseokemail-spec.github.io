@@ -107,7 +107,7 @@ def main():
     tick(130)
     ok(show('data/nokey.txt').strip() == 'x', '100초 지나면 서버가 그대로')
     log = [json.loads(l) for f in os.listdir(os.path.join(root, 'state', 'log')) for l in open(os.path.join(root, 'state', 'log', f))]
-    ok(any(r['job'] == 'good' and r['seat'] == 'home-test' for r in log), '실행 기록에 집 표시')
+    ok(any(r['job'] == 'good' and r.get('seat') == 'home-test' for r in log), '실행 기록에 집 표시')
 
     # 창 밖이면 묻지 않고 바로
     cfg['on_hours'] = {'weekday': [], 'weekend': []}

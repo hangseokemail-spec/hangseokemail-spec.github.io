@@ -45,4 +45,33 @@ old = {'pending': {'why': 'cron', 'home_tried': True, 'at': (NOW - dt.timedelta(
 ck('옛 기록은 at으로', R.home_blocked(old, NOW), False)
 R.home_alive = lambda now: []
 ck('옛 기록도 꺼진 PC에는 안 묻는다', R.home_blocked(old, NOW), True)
+
+# 12/27: 켜졌다는데 잇달아 안 잡는 PC에는 잠시 묻지 않는다
+import json, tempfile
+tmp = tempfile.mkdtemp()
+os.makedirs(os.path.join(tmp, 'state', 'log'))
+R.root = lambda *a: os.path.join(tmp, *a)
+
+
+def quiet(*rows):
+    with open(R.root('state', 'log', 'home-takeback.jsonl'), 'w', encoding='utf-8') as f:
+        for m, w in rows:
+            f.write(json.dumps({'job': 'x', 'took_back': (NOW - dt.timedelta(minutes=m)).isoformat(), 'why': w}) + '\n')
+    R._QUIET['at'] = None
+    return R.home_quiet(NOW)
+
+
+N3 = [(12, 'no_claim'), (9, 'no_claim'), (5, 'no_claim')]
+ck('기록이 없으면 묻는다', quiet(), False)
+ck('잇달아 세 번이면 쉰다', quiet(*N3), True)
+ck('두 번은 아직', quiet(*N3[1:]), False)
+ck('그 사이 잡아서 끝냈으면 묻는다', quiet(N3[0], N3[1], (7, 'home_done'), N3[2]), False)
+ck('집에서 실패한 것은 안 잡은 것이 아니다', quiet(N3[0], N3[1], (5, 'home_failed')), False)
+ck('마지막에서 30분이 지나면 다시 묻는다', quiet((40, 'no_claim'), (35, 'no_claim'), (31, 'no_claim')), False)
+ck('한 시간 넘게 벌어진 세 번은 세지 않는다', quiet((90, 'no_claim'), (9, 'no_claim'), (5, 'no_claim')), False)
+quiet(*N3)
+R.home_window, R.home_alive = (lambda now: True), (lambda now: [])
+ck('쉬는 동안은 home_first도 서버가 바로', R.home_wanted(JOB, NOW), False)
+quiet()
+ck('쉬지 않을 때는 전처럼 묻는다', R.home_wanted(JOB, NOW), True)
 print(f'home_blocked 시험 통과 {n}')

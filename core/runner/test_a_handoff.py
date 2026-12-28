@@ -14,6 +14,7 @@ def hub(until):
     os.makedirs(os.path.join(d, 'core', 'a'))
     os.makedirs(os.path.join(d, 'core', 'b', 'inbox', 'done'))
     real = json.load(open(REAL, encoding='utf-8'))
+    real['jobs'] += real.pop('fin_stopped', [])   # 금융 멈춤(core/tools/fin_stop.py) 중에도 장치는 전체 표로 시험
     for j in real['jobs']:   # 늘 B가 하는 몫은 12)에서 따로 본다
         j.pop('share_from', None)
     json.dump(real, open(os.path.join(d, 'core', 'a', 'HANDOFF.json'), 'w', encoding='utf-8'), ensure_ascii=False)
@@ -241,6 +242,10 @@ assert H.unfinished(d, t('2026-12-25T16:00')) == []; ok += 1
 d = hub('')
 hp = os.path.join(d, 'core', 'a', 'HANDOFF.json')
 h = json.load(open(REAL, encoding='utf-8'))
+h['jobs'] += h.pop('fin_stopped', [])      # 실제 넘김표가 바뀌어도(금융 멈춤·A 복귀) 시험은 12/25 모양으로
+for j in h['jobs']:
+    if j['id'] in ('newmodel', 'gmail-daily', 'command-pickup'):
+        j['share_from'] = '2026-12-25T11:40+09:00'
 json.dump(h, open(hp, 'w', encoding='utf-8'), ensure_ascii=False)
 json.dump({'b_hold': {'since': '2026-12-25T22:15+09:00', 'until': '2026-12-28T20:00+09:00'}}, open(os.path.join(d, 'core', 'a', 'LIMIT.json'), 'w'))
 names = lambda s: [n for n, _, _ in H.plan(d, t(s))]
@@ -248,7 +253,7 @@ assert not [n for n in names('2026-12-25T22:14') if '2253' in n] and names('2026
 assert [n for n in names('2026-12-27T19:00')] == ['20261227-0347-A한도-seokonomy-6.md'] and names('2026-12-28T19:59') == []; ok += 1
 up = names('2026-12-28T20:01')
 jobs = [n.split('-A한도-')[1] for n in up]
-assert len(jobs) == len(set(jobs)) and {'20261228-1850-A한도-digest-pm.md', '20261228-1937-A한도-command-pickup.md', '20261226-0737-A한도-crit-weekly-1.md', '20261227-1343-A한도-picker-weekly.md', '20261228-1113-A한도-newmodel.md'} <= set(up) and 'seokonomy-6.md' not in jobs; ok += 1
+assert len(jobs) == len(set(jobs)) and {'20261228-1850-A한도-digest-pm.md', '20261228-1937-A한도-command-pickup.md', '20261226-0737-A한도-crit-weekly-1.md', '20261227-1343-A한도-picker-weekly.md', '20261228-1023-A한도-newmodel.md'} <= set(up) and 'seokonomy-6.md' not in jobs; ok += 1
 assert '20261228-2141-A한도-gmail-daily.md' in names('2026-12-28T21:50') and names('2026-12-29T20:30') and not [n for n in names('2026-12-29T20:30') if n < '20261229']; ok += 1
 open(os.path.join(d, 'core', 'b', 'inbox', '20261225-2141-A한도-gmail-daily.md'), 'w').write('- 할 때: 바로\n')
 assert H.unfinished(d, t('2026-12-26T01:00')) == []; ok += 1
@@ -259,4 +264,8 @@ H.run(d, t('2026-12-28T20:01'), say=lambda *a: None)
 txt = open(os.path.join(d, 'core', 'b', 'inbox', '20261227-1343-A한도-picker-weekly.md'), encoding='utf-8').read()
 assert '- 할 때: 2026-12-28 20:01' in txt and H.unfinished(d, t('2026-12-28T20:20')) == []; ok += 1      # 막 쓴 밀린 몫을 늦었다고 알리지 않음
 assert '20261227-1343-A한도-picker-weekly.md' in [x[1] for x in H.unfinished(d, t('2026-12-28T22:40'))]; ok += 1
+lp = os.path.join(d, 'core', 'a', 'LIMIT.json')
+assert L('core/signal/hq/inbox/20261226-0900-가.md') is None and L('core/b/inbox/20261226-0900-가.md'); ok += 1      # letters_until이 없으면 hq 편지는 A로 바로
+x = json.load(open(lp)); x['letters_until'] = '2026-12-28T20:00+09:00'; json.dump(x, open(lp, 'w'))
+assert L('core/signal/hq/inbox/20261226-0900-가.md') == t('2026-12-28T20:00'); ok += 1
 print(f'a_handoff 시험 {ok}/{ok} 통과')

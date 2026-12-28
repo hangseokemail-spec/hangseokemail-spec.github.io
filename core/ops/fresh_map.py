@@ -40,12 +40,12 @@ SPEC = {
     'ta':       [dict(n='타점 기준일', f='h:ta/data/index.json', k='asof', want='us', due='08:15')],
     'chart':    [dict(n='차트 시그널 기준일', f='h:chart/data/top10.json', k='asof', want='us', due='08:00')],
     'top100':   [dict(n='기업 TOP100 매일 갱신', j='top100-daily', age_h=30)],
-    'etf':      [dict(n='액티브 ETF 판', f='h:core/etf/board.json', k='updated', age_h=30)],
+    'etf':      [dict(n='액티브 ETF 판', jb='etf-board', f='h:core/etf/board.json', k='updated', age_h=30)],
     'guru':     [dict(n='구루 13F 빈칸 채우기', j='gaps-fill-13f', age_h=8 * 24)],
     'regime':   [dict(n='시장국면 기준일', f='h:regime/verdict.json', k='asof', want='us', due='08:00')],
     'stance':   [dict(n='대세 판정 유효 기한', f='h:core/stance/current.json', k='valid_until', want='until')],
     'criteria': [dict(n='판단 기준 판정', f='h:core/criteria/current.json', k='made', age_h=8 * 24)],
-    'wind':     [dict(n='매크로판(풍향계 재료)', f='h:core/series/us_macro_board.json', k='updated', age_h=30),
+    'wind':     [dict(n='매크로판(풍향계 재료)', jb='macro-us', f='h:core/series/us_macro_board.json', k='updated', age_h=30),
                  dict(n='풍향계 전파', j='fresh-propagate-wind', age_h=30)],
     'pb':       [dict(n='석스 콜 기준일', f='h:pb/board.json', k='asof', want='us', due='09:55'),
                  dict(n='석스 콜 더 보기 기준일', f='h:pb/extra.json', k='asof', want='us', due='09:55'),
@@ -57,7 +57,7 @@ SPEC = {
     's_rep':    [dict(n='리포트 소화 묶음', j='digest-build', age_h=30), dict(n='리포트 받아 오기', j='report-sync', age_h=30)],
     's_earn':   [dict(n='실적 녹취 모으기', j='earnings-collect', age_h=30), dict(n='실적 일정·숫자(핀허브)', j='fh-earnings', age_h=30)],
     's_px':     [dict(n='시세 풀 미국 종가', f='h:core/data/prices/status.json', k='daily.us.asof', want='us', due='07:05')],
-    's_mac':    [dict(n='매크로판', f='h:core/series/us_macro_board.json', k='updated', age_h=30),
+    's_mac':    [dict(n='매크로판', jb='macro-us', f='h:core/series/us_macro_board.json', k='updated', age_h=30),
                  dict(n='시장 폭', jb='macro-more-daily', f='h:core/series/us_breadth.json', k='data.@max', want='us', due='08:00'),
                  dict(n='원유 재고', jb='macro-eia', f='h:core/series/us_eia.json', k='last_week', age_h=13 * 24),
                  dict(n='하이일드 가산금리', jb='feed-macro', pool='fred:BAMLH0A0HYM2', age_h=5 * 24),
@@ -392,6 +392,8 @@ def check_one(c, hub, ledger, root, now):
     r.update(got=t.isoformat(timespec='minutes'), want=f"{fmt_age(c['age_h'])} 안", since=(t + dt.timedelta(hours=c['age_h'])).isoformat(timespec='minutes'),
              plain=f"{c['n']}{josa(c['n'], '이', '가')} " + (f"{str(raw)[5:10].replace('-', '/')} 값에 멈춰 있습니다." if re.fullmatch(r'\d{4}-\d\d-\d\d', str(raw))
                                                        else f"{fmt_age(max(a, 0))} 동안 새로 되지 않았습니다."))
+    if a > c['age_h'] and c.get('jb') and resting(jobs_of(hub).get(c['jb']), t, now):   # 12/27: 주말에 돌 차례가 없는 판을 늦었다고 하던 것
+        return dict(r, state='정상', why=f"{c['n']}: {fmt_age(a)} 전, 그 뒤로 돌 차례가 없었음(작업표 요일)")
     return dict(r, state=age_state(a, c['age_h']), why=f"{c['n']}: {fmt_age(max(a, 0))} 전(한도 {fmt_age(c['age_h'])})")
 
 

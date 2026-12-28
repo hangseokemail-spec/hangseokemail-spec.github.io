@@ -1,11 +1,11 @@
 {
- "made": "2026-12-27T17:11+09:00",
+ "made": "2026-12-28T03:27+09:00",
  "mode": "fill",
  "ok": true,
  "list": "오늘 이미 받음",
  "calls": 0,
  "token": {},
- "minutes": 3.9,
+ "minutes": 3.2,
  "universe": {
   "live": 2775,
   "ready": 2775,
@@ -28,7 +28,7 @@
  "rows_per_page": null,
  "shadow": {
   "today": {
-   "day": "2026-12-27",
+   "day": "2026-12-28",
    "n": 834,
    "match": 534,
    "rate": 0.6403,
@@ -106,8 +106,8 @@
     }
    ]
   },
-  "days": 24,
-  "rate_7d": 0.5854,
+  "days": 25,
+  "rate_7d": 0.589,
   "tol_pct": 0.5,
   "mode": "shadow(일치율 부족)"
  },

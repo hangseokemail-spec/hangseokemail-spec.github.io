@@ -1,6 +1,6 @@
 {
- "asof": "2026-12-26",
- "at": "2026-12-26 23:31",
+ "asof": "2026-12-28",
+ "at": "2026-12-28 00:41",
  "light": true,
  "ledger_root": "/srv/seoks/data",
  "universe": {
@@ -66,13 +66,13 @@
   }
  },
  "scan_comove_by_day": {
+  "2026-12-28": {
+   "comove": 2
+  },
+  "2026-12-27": {
+   "comove": 2
+  },
   "2026-12-26": {
-   "comove": 2
-  },
-  "2026-12-25": {
-   "comove": 2
-  },
-  "2026-12-24": {
    "comove": 2
   }
  },
@@ -86,7 +86,7 @@
   "px:TSM": 2.37
  },
  "cards": {
-  "n7d": 343,
+  "n7d": 301,
   "with_lead": 7,
   "hits_from_to": 0,
   "scan_cards": 0
@@ -115,7 +115,7 @@
  "buffer_if_tested": [
   {
    "key": "px:MU~px:TSM",
-   "s": 2.1179,
+   "s": 1.4197,
    "need_s": 2.25,
    "days": 7,
    "need_days": 3,
@@ -127,7 +127,7 @@
   },
   {
    "key": "px:MU~px:NVDA",
-   "s": 3.7955,
+   "s": 2.5442,
    "need_s": 2.25,
    "days": 10,
    "need_days": 3,
@@ -139,7 +139,7 @@
   },
   {
    "key": "px:NVDA~px:TSM",
-   "s": 5.624,
+   "s": 3.7699,
    "need_s": 2.25,
    "days": 12,
    "need_days": 3,
@@ -151,7 +151,7 @@
   },
   {
    "key": "px:QQQ~px:TSM",
-   "s": 5.624,
+   "s": 3.7699,
    "need_s": 2.25,
    "days": 12,
    "need_days": 3,
@@ -163,7 +163,19 @@
   },
   {
    "key": "px:0067Y0.KS~px:0193W0.KS",
-   "s": 2.648,
+   "s": 3.171,
+   "need_s": 3.0,
+   "days": 4,
+   "need_days": 3,
+   "srcs": [
+    "explore"
+   ],
+   "need_src": 1,
+   "ready": false
+  },
+  {
+   "key": "px:0046A0.KS~px:0189B0.KS",
+   "s": 2.562,
    "need_s": 3.0,
    "days": 3,
    "need_days": 3,
@@ -174,8 +186,8 @@
    "ready": false
   },
   {
-   "key": "px:0046A0.KS~px:0189B0.KS",
-   "s": 1.905,
+   "key": "px:0048K0.KS~px:047050.KS",
+   "s": 1.82,
    "need_s": 3.0,
    "days": 2,
    "need_days": 3,
@@ -184,19 +196,7 @@
    ],
    "need_src": 1,
    "ready": false
-  },
-  {
-   "key": "px:0048K0.KS~px:047050.KS",
-   "s": 1.0,
-   "need_s": 3.0,
-   "days": 1,
-   "need_days": 3,
-   "srcs": [
-    "explore"
-   ],
-   "need_src": 1,
-   "ready": false
   }
  ],
- "done": "23:32:01"
+ "done": "00:41:38"
 }

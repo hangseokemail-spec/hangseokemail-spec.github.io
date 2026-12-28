@@ -1,375 +1,69 @@
 {
- "at": "2026-12-27T18:49+09:00",
+ "at": "2026-12-28T18:49+09:00",
  "ports_slot": "12-26 08:05",
- "runner_log_upto": "12-27 18:39",
+ "runner_log_upto": "12-28 17:46",
  "council_week": "2026-W52",
- "n": 61,
+ "n": 10,
  "gaps": [
   {
-   "key": "slot:alpaca-news",
-   "what": "alpaca-news 놓침 6·실패 0 (마지막 12-27 08:10)",
-   "fix": "실행기 state·jobs.json 칸 확인, 끈 것이면 off와 까닭",
-   "runs": 7
-  },
-  {
-   "key": "slot:polish-open",
-   "what": "polish-open 놓침 4·실패 0 (마지막 12-26 11:20 · 기록에 한 번도 없음) · 지난 칸(그 뒤 새 놓침 없음 — 창에서 빠질 때까지 남음)",
-   "fix": "지난 칸이면 할 일 없음",
-   "runs": 1
-  },
-  {
    "key": "slot:report-claims",
-   "what": "report-claims 놓침 0·실패 4 (마지막 12-27 13:10 · 마지막 회차 fail)",
-   "fix": "실행기 state·jobs.json 칸 확인, 끈 것이면 off와 까닭",
-   "runs": 8
-  },
-  {
-   "key": "slot:index-watch",
-   "what": "index-watch 놓침 3·실패 0 (마지막 12-27 06:20) · 지난 칸(그 뒤 새 놓침 없음 — 창에서 빠질 때까지 남음)",
-   "fix": "지난 칸이면 할 일 없음",
-   "runs": 21
-  },
-  {
-   "key": "slot:kr-stocks-fill",
-   "what": "kr-stocks-fill 놓침 3·실패 0 (마지막 12-26 10:10) · 지난 칸(그 뒤 새 놓침 없음 — 창에서 빠질 때까지 남음)",
-   "fix": "지난 칸이면 할 일 없음",
-   "runs": 21
-  },
-  {
-   "key": "slot:agy-usage",
-   "what": "agy-usage 놓침 3·실패 0 (마지막 12-26 09:17) · 지난 칸(그 뒤 새 놓침 없음 — 창에서 빠질 때까지 남음)",
-   "fix": "지난 칸이면 할 일 없음",
-   "runs": 21
-  },
-  {
-   "key": "slot:report-backlog-gemini",
-   "what": "report-backlog-gemini 놓침 3·실패 0 (마지막 12-26 11:40) · 지난 칸(그 뒤 새 놓침 없음 — 창에서 빠질 때까지 남음)",
-   "fix": "지난 칸이면 할 일 없음",
-   "runs": 21
-  },
-  {
-   "key": "slot:chart-intraday",
-   "what": "chart-intraday 놓침 2·실패 0 (마지막 12-26 02:47) · 지난 칸(그 뒤 새 놓침 없음 — 창에서 빠질 때까지 남음)",
-   "fix": "지난 칸이면 할 일 없음",
-   "runs": 21
-  },
-  {
-   "key": "slot:etf-us-changes",
-   "what": "etf-us-changes 놓침 2·실패 0 (마지막 12-26 07:00) · 지난 칸(그 뒤 새 놓침 없음 — 창에서 빠질 때까지 남음)",
-   "fix": "지난 칸이면 할 일 없음",
-   "runs": 21
-  },
-  {
-   "key": "slot:alpaca-live",
-   "what": "alpaca-live 놓침 2·실패 0 (마지막 12-26 02:35) · 지난 칸(그 뒤 새 놓침 없음 — 창에서 빠질 때까지 남음)",
-   "fix": "지난 칸이면 할 일 없음",
-   "runs": 21
-  },
-  {
-   "key": "slot:doc-watch",
-   "what": "doc-watch 놓침 1·실패 1 (마지막 12-26 21:30 · 마지막 회차 fail)",
+   "what": "report-claims 놓침 0·실패 8 (마지막 12-28 13:10 · 마지막 회차 fail)",
    "fix": "실행기 state·jobs.json 칸 확인, 끈 것이면 off와 까닭",
    "runs": 16
   },
   {
-   "key": "slot:catalog",
-   "what": "catalog 놓침 2·실패 0 (마지막 12-26 06:50) · 지난 칸(그 뒤 새 놓침 없음 — 창에서 빠질 때까지 남음)",
-   "fix": "지난 칸이면 할 일 없음",
-   "runs": 21
-  },
-  {
-   "key": "slot:gemini-sheet-sync",
-   "what": "gemini-sheet-sync 놓침 2·실패 0 (마지막 12-26 10:20) · 지난 칸(그 뒤 새 놓침 없음 — 창에서 빠질 때까지 남음)",
-   "fix": "지난 칸이면 할 일 없음",
-   "runs": 17
-  },
-  {
-   "key": "slot:late-fill-verify",
-   "what": "late-fill-verify 놓침 2·실패 0 (마지막 12-25 23:50) · 지난 칸(그 뒤 새 놓침 없음 — 창에서 빠질 때까지 남음)",
-   "fix": "지난 칸이면 할 일 없음",
-   "runs": 21
-  },
-  {
-   "key": "slot:egzion-pickle",
-   "what": "egzion-pickle 놓침 2·실패 0 (마지막 12-26 07:55) · 지난 칸(그 뒤 새 놓침 없음 — 창에서 빠질 때까지 남음)",
-   "fix": "지난 칸이면 할 일 없음",
-   "runs": 21
-  },
-  {
-   "key": "slot:etf-funetf-rise",
-   "what": "etf-funetf-rise 놓침 2·실패 0 (마지막 12-25 21:20) · 지난 칸(그 뒤 새 놓침 없음 — 창에서 빠질 때까지 남음)",
-   "fix": "지난 칸이면 할 일 없음",
-   "runs": 21
-  },
-  {
-   "key": "slot:share-private",
-   "what": "share-private 놓침 1·실패 0 (마지막 12-25 19:15) · 지난 칸(그 뒤 새 놓침 없음 — 창에서 빠질 때까지 남음)",
-   "fix": "지난 칸이면 할 일 없음",
-   "runs": 8
-  },
-  {
-   "key": "slot:feed-macro",
-   "what": "feed-macro 놓침 1·실패 0 (마지막 12-26 06:05) · 지난 칸(그 뒤 새 놓침 없음 — 창에서 빠질 때까지 남음)",
-   "fix": "지난 칸이면 할 일 없음",
-   "runs": 9
-  },
-  {
-   "key": "slot:feed-industry",
-   "what": "feed-industry 놓침 1·실패 0 (마지막 12-25 19:40) · 지난 칸(그 뒤 새 놓침 없음 — 창에서 빠질 때까지 남음)",
-   "fix": "지난 칸이면 할 일 없음",
-   "runs": 14
-  },
-  {
-   "key": "slot:feed-blogs",
-   "what": "feed-blogs 놓침 1·실패 0 (마지막 12-25 22:10) · 지난 칸(그 뒤 새 놓침 없음 — 창에서 빠질 때까지 남음)",
-   "fix": "지난 칸이면 할 일 없음",
-   "runs": 21
-  },
-  {
-   "key": "slot:morning-audit",
-   "what": "morning-audit 놓침 1·실패 0 (마지막 12-26 07:15) · 지난 칸(그 뒤 새 놓침 없음 — 창에서 빠질 때까지 남음)",
-   "fix": "지난 칸이면 할 일 없음",
-   "runs": 21
-  },
-  {
-   "key": "slot:pb-live",
-   "what": "pb-live 놓침 1·실패 0 (마지막 12-26 07:05) · 지난 칸(그 뒤 새 놓침 없음 — 창에서 빠질 때까지 남음)",
-   "fix": "지난 칸이면 할 일 없음",
-   "runs": 11
-  },
-  {
-   "key": "slot:pb-board",
-   "what": "pb-board 놓침 1·실패 0 (마지막 12-25 18:40) · 지난 칸(그 뒤 새 놓침 없음 — 창에서 빠질 때까지 남음)",
-   "fix": "지난 칸이면 할 일 없음",
-   "runs": 17
-  },
-  {
-   "key": "slot:evo-daily",
-   "what": "evo-daily 놓침 1·실패 0 (마지막 12-25 19:10) · 지난 칸(그 뒤 새 놓침 없음 — 창에서 빠질 때까지 남음)",
-   "fix": "지난 칸이면 할 일 없음",
-   "runs": 11
-  },
-  {
-   "key": "slot:evo-wealth",
-   "what": "evo-wealth 놓침 1·실패 0 (마지막 12-25 19:20) · 지난 칸(그 뒤 새 놓침 없음 — 창에서 빠질 때까지 남음)",
-   "fix": "지난 칸이면 할 일 없음",
-   "runs": 8
-  },
-  {
-   "key": "slot:flow-late",
-   "what": "flow-late 놓침 1·실패 0 (마지막 12-25 19:20) · 지난 칸(그 뒤 새 놓침 없음 — 창에서 빠질 때까지 남음)",
-   "fix": "지난 칸이면 할 일 없음",
-   "runs": 17
-  },
-  {
-   "key": "slot:freeze",
-   "what": "freeze 놓침 1·실패 0 (마지막 12-26 10:20) · 지난 칸(그 뒤 새 놓침 없음 — 창에서 빠질 때까지 남음)",
-   "fix": "지난 칸이면 할 일 없음",
-   "runs": 21
-  },
-  {
-   "key": "slot:ui-probe-brief",
-   "what": "ui-probe-brief 놓침 1·실패 0 (마지막 12-26 08:33) · 지난 칸(그 뒤 새 놓침 없음 — 창에서 빠질 때까지 남음)",
-   "fix": "지난 칸이면 할 일 없음",
-   "runs": 25
-  },
-  {
-   "key": "slot:card-check",
-   "what": "card-check 놓침 1·실패 0 (마지막 12-26 10:10) · 지난 칸(그 뒤 새 놓침 없음 — 창에서 빠질 때까지 남음)",
-   "fix": "지난 칸이면 할 일 없음",
-   "runs": 12
-  },
-  {
-   "key": "slot:grok-close-digest",
-   "what": "grok-close-digest 놓침 1·실패 0 (마지막 12-26 06:35) · 지난 칸(그 뒤 새 놓침 없음 — 창에서 빠질 때까지 남음)",
-   "fix": "지난 칸이면 할 일 없음",
-   "runs": 21
-  },
-  {
-   "key": "slot:fh-earnings",
-   "what": "fh-earnings 놓침 1·실패 0 (마지막 12-25 18:40) · 지난 칸(그 뒤 새 놓침 없음 — 창에서 빠질 때까지 남음)",
-   "fix": "지난 칸이면 할 일 없음",
-   "runs": 12
-  },
-  {
-   "key": "slot:macro-event-odds",
-   "what": "macro-event-odds 놓침 1·실패 0 (마지막 12-25 18:45) · 지난 칸(그 뒤 새 놓침 없음 — 창에서 빠질 때까지 남음)",
-   "fix": "지난 칸이면 할 일 없음",
-   "runs": 17
-  },
-  {
-   "key": "slot:kis-kr-funds",
-   "what": "kis-kr-funds 놓침 1·실패 0 (마지막 12-25 18:45 · 하루 한 번) · 지난 칸(그 뒤 새 놓침 없음 — 창에서 빠질 때까지 남음)",
-   "fix": "지난 칸이면 할 일 없음",
-   "runs": 5
-  },
-  {
-   "key": "slot:key-health",
-   "what": "key-health 놓침 1·실패 0 (마지막 12-25 19:05) · 지난 칸(그 뒤 새 놓침 없음 — 창에서 빠질 때까지 남음)",
-   "fix": "지난 칸이면 할 일 없음",
-   "runs": 17
-  },
-  {
-   "key": "slot:tg-getfeed-pdf",
-   "what": "tg-getfeed-pdf 놓침 0·실패 1 (마지막 12-25 22:37) · 지난 칸(그 뒤 새 놓침 없음 — 창에서 빠질 때까지 남음)",
-   "fix": "지난 칸이면 할 일 없음",
-   "runs": 21
-  },
-  {
-   "key": "slot:etf-board",
-   "what": "etf-board 놓침 1·실패 0 (마지막 12-25 18:50) · 지난 칸(그 뒤 새 놓침 없음 — 창에서 빠질 때까지 남음)",
-   "fix": "지난 칸이면 할 일 없음",
-   "runs": 21
-  },
-  {
-   "key": "slot:prices-shadow",
-   "what": "prices-shadow 놓침 0·실패 1 (마지막 12-26 08:50 · 마지막 회차 fail)",
-   "fix": "실행기 state·jobs.json 칸 확인, 끈 것이면 off와 까닭",
-   "runs": 20
-  },
-  {
-   "key": "slot:seoks-fg",
-   "what": "seoks-fg 놓침 1·실패 0 (마지막 12-25 21:15) · 지난 칸(그 뒤 새 놓침 없음 — 창에서 빠질 때까지 남음)",
-   "fix": "지난 칸이면 할 일 없음",
-   "runs": 21
-  },
-  {
-   "key": "slot:top100-earn-watch",
-   "what": "top100-earn-watch 놓침 1·실패 0 (마지막 12-26 07:50) · 지난 칸(그 뒤 새 놓침 없음 — 창에서 빠질 때까지 남음)",
-   "fix": "지난 칸이면 할 일 없음",
-   "runs": 12
-  },
-  {
-   "key": "slot:ask-usage",
-   "what": "ask-usage 놓침 1·실패 0 (마지막 12-25 23:50 · 하루 한 번) · 지난 칸(그 뒤 새 놓침 없음 — 창에서 빠질 때까지 남음)",
+   "key": "slot:evo-find",
+   "what": "evo-find 놓침 0·실패 1 (마지막 12-27 13:10) · 지난 칸(그 뒤 새 놓침 없음 — 창에서 빠질 때까지 남음)",
    "fix": "지난 칸이면 할 일 없음",
    "runs": 7
   },
   {
-   "key": "slot:digest-build",
-   "what": "digest-build 놓침 1·실패 0 (마지막 12-26 06:00) · 지난 칸(그 뒤 새 놓침 없음 — 창에서 빠질 때까지 남음)",
-   "fix": "지난 칸이면 할 일 없음",
-   "runs": 21
-  },
-  {
-   "key": "slot:macro-more-daily",
-   "what": "macro-more-daily 놓침 1·실패 0 (마지막 12-26 06:36) · 지난 칸(그 뒤 새 놓침 없음 — 창에서 빠질 때까지 남음)",
-   "fix": "지난 칸이면 할 일 없음",
-   "runs": 21
-  },
-  {
-   "key": "slot:macro-more-short",
-   "what": "macro-more-short 놓침 1·실패 0 (마지막 12-25 21:15) · 지난 칸(그 뒤 새 놓침 없음 — 창에서 빠질 때까지 남음)",
-   "fix": "지난 칸이면 할 일 없음",
-   "runs": 21
-  },
-  {
-   "key": "slot:earnings-collect",
-   "what": "earnings-collect 놓침 1·실패 0 (마지막 12-25 21:40) · 지난 칸(그 뒤 새 놓침 없음 — 창에서 빠질 때까지 남음)",
-   "fix": "지난 칸이면 할 일 없음",
-   "runs": 17
-  },
-  {
-   "key": "slot:radar-qa-deep",
-   "what": "radar-qa-deep 놓침 1·실패 0 (마지막 12-26 11:15) · 지난 칸(그 뒤 새 놓침 없음 — 창에서 빠질 때까지 남음)",
-   "fix": "지난 칸이면 할 일 없음",
-   "runs": 20
-  },
-  {
-   "key": "slot:radar-links",
-   "what": "radar-links 놓침 1·실패 0 (마지막 12-26 11:45) · 지난 칸(그 뒤 새 놓침 없음 — 창에서 빠질 때까지 남음)",
-   "fix": "지난 칸이면 할 일 없음",
-   "runs": 20
-  },
-  {
-   "key": "slot:earnings-collect-fund",
-   "what": "earnings-collect-fund 놓침 1·실패 0 (마지막 12-25 22:20) · 지난 칸(그 뒤 새 놓침 없음 — 창에서 빠질 때까지 남음)",
-   "fix": "지난 칸이면 할 일 없음",
-   "runs": 7
-  },
-  {
-   "key": "slot:radar-watch",
-   "what": "radar-watch 놓침 1·실패 0 (마지막 12-26 10:25) · 지난 칸(그 뒤 새 놓침 없음 — 창에서 빠질 때까지 남음)",
-   "fix": "지난 칸이면 할 일 없음",
-   "runs": 32
-  },
-  {
-   "key": "slot:report-card",
-   "what": "report-card 놓침 1·실패 0 (마지막 12-25 22:20) · 지난 칸(그 뒤 새 놓침 없음 — 창에서 빠질 때까지 남음)",
-   "fix": "지난 칸이면 할 일 없음",
-   "runs": 21
-  },
-  {
-   "key": "slot:report-lens",
-   "what": "report-lens 놓침 0·실패 1 (마지막 12-26 00:10) · 지난 칸(그 뒤 새 놓침 없음 — 창에서 빠질 때까지 남음)",
+   "key": "slot:alpaca-news",
+   "what": "alpaca-news 놓침 1·실패 0 (마지막 12-27 08:10) · 지난 칸(그 뒤 새 놓침 없음 — 창에서 빠질 때까지 남음)",
    "fix": "지난 칸이면 할 일 없음",
    "runs": 15
   },
   {
-   "key": "slot:fv-insider",
-   "what": "fv-insider 놓침 1·실패 0 (마지막 12-25 21:10) · 지난 칸(그 뒤 새 놓침 없음 — 창에서 빠질 때까지 남음)",
+   "key": "slot:index-watch",
+   "what": "index-watch 놓침 1·실패 0 (마지막 12-27 06:20) · 지난 칸(그 뒤 새 놓침 없음 — 창에서 빠질 때까지 남음)",
    "fix": "지난 칸이면 할 일 없음",
-   "runs": 21
+   "runs": 29
   },
   {
-   "key": "slot:yf-est-sp500",
-   "what": "yf-est-sp500 놓침 1·실패 0 (마지막 12-26 09:40) · 지난 칸(그 뒤 새 놓침 없음 — 창에서 빠질 때까지 남음)",
+   "key": "slot:doc-watch",
+   "what": "doc-watch 놓침 0·실패 1 (마지막 12-26 21:30) · 지난 칸(그 뒤 새 놓침 없음 — 창에서 빠질 때까지 남음)",
    "fix": "지난 칸이면 할 일 없음",
-   "runs": 11
+   "runs": 24
   },
   {
-   "key": "slot:late-fill-make",
-   "what": "late-fill-make 놓침 1·실패 0 (마지막 12-26 06:30 · 기록에 한 번도 없음) · 지난 칸(그 뒤 새 놓침 없음 — 창에서 빠질 때까지 남음)",
+   "key": "slot:agy-usage",
+   "what": "agy-usage 놓침 1·실패 0 (마지막 12-27 21:17) · 지난 칸(그 뒤 새 놓침 없음 — 창에서 빠질 때까지 남음)",
    "fix": "지난 칸이면 할 일 없음",
-   "runs": 21
+   "runs": 29
   },
   {
-   "key": "slot:analyst-score",
-   "what": "analyst-score 놓침 1·실패 0 (마지막 12-25 18:50) · 지난 칸(그 뒤 새 놓침 없음 — 창에서 빠질 때까지 남음)",
+   "key": "slot:gemini-sheet-sync",
+   "what": "gemini-sheet-sync 놓침 1·실패 0 (마지막 12-27 10:20) · 지난 칸(그 뒤 새 놓침 없음 — 창에서 빠질 때까지 남음)",
    "fix": "지난 칸이면 할 일 없음",
-   "runs": 8
+   "runs": 25
   },
   {
-   "key": "slot:radar-weekly",
-   "what": "radar-weekly 놓침 0·실패 1 (마지막 12-26 09:20 · 마지막 회차 fail)",
+   "key": "slot:album-ps-1223",
+   "what": "album-ps-1223 놓침 1·실패 0 (마지막 12-28 14:46)",
    "fix": "실행기 state·jobs.json 칸 확인, 끈 것이면 off와 까닭",
-   "runs": 9
-  },
-  {
-   "key": "slot:seokonomy-pack-sat",
-   "what": "seokonomy-pack-sat 놓침 1·실패 0 (마지막 12-26 07:50 · 기록에 한 번도 없음) · 지난 칸(그 뒤 새 놓침 없음 — 창에서 빠질 때까지 남음)",
-   "fix": "지난 칸이면 할 일 없음",
-   "runs": 13
-  },
-  {
-   "key": "slot:cycle-watch",
-   "what": "cycle-watch 놓침 1·실패 0 (마지막 12-25 18:48) · 지난 칸(그 뒤 새 놓침 없음 — 창에서 빠질 때까지 남음)",
-   "fix": "지난 칸이면 할 일 없음",
-   "runs": 21
+   "runs": 2
   },
   {
    "key": "slot:stance-recheck-1227-verify",
    "what": "stance-recheck-1227-verify 놓침 0·실패 1 (마지막 12-27 14:55 · 마지막 회차 fail)",
    "fix": "실행기 state·jobs.json 칸 확인, 끈 것이면 off와 까닭",
-   "runs": 1
-  },
-  {
-   "key": "slot:top100-daily-late",
-   "what": "top100-daily-late 놓침 1·실패 0 (마지막 12-26 08:25) · 지난 칸(그 뒤 새 놓침 없음 — 창에서 빠질 때까지 남음)",
-   "fix": "지난 칸이면 할 일 없음",
-   "runs": 13
-  },
-  {
-   "key": "slot:share-news",
-   "what": "share-news 놓침 1·실패 0 (마지막 12-26 06:35) · 지난 칸(그 뒤 새 놓침 없음 — 창에서 빠질 때까지 남음)",
-   "fix": "지난 칸이면 할 일 없음",
-   "runs": 7
+   "runs": 9
   },
   {
    "key": "radar:lens",
    "what": "core/brief/lens/latest.json date 2026-12-26",
    "fix": "report-lens(00:10) 다시 돌림",
-   "runs": 7
+   "runs": 6
   }
  ]
 }

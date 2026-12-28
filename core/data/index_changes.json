@@ -1,6 +1,6 @@
 {
  "v": 1,
- "made": "2026-12-27T13:10+09:00",
+ "made": "2026-12-28T13:24+09:00",
  "_설명": "지수 편입·편출·정기 변경 발표(최근 4일) — core/data/index_watch.py(서버 index-watch). 브리프는 그 판 기준 36시간 안 발표를 핫이슈에 반드시 싣는다(RUN-front 맨 위 상자·checks.py index_check). tickers는 (Nasdaq: X)·(NYSE: X) 꼴만.",
  "items": [
   {
@@ -66,22 +66,6 @@
    "tickers": []
   },
   {
-   "id": "ix:1fe37da00074",
-   "index": "S&P 500",
-   "indexes": [
-    "S&P 500"
-   ],
-   "tier": "major",
-   "kind": "정기 변경",
-   "title": "Cheniere Energy stock joins S&P 500 in Monday rebalance",
-   "link": "https://news.google.com/rss/articles/CBMivwFBVV95cUxQUGNScmI1N0lfMFBhX1RhdlpXWExlMUdweHhxaURxcm1LLTkwaDVJUkx5eGhxWDV2NFZUTThpdTEwS21ERTE3eUg0SXRqRHBya2xhMWZYVmsweHhUc1drZ0FCelJpVnNiUzY4RXNWbjZBTGN0eVpua0hhNDN4WkktdXZ2R0JhaHZCcFhmMGxqanhja3JHc0drcDlhTnhGQjBVSndRdGlTZ3RRbGRnblZid1hKM3pJckpjaW1sMzNTcw?oc=5",
-   "src": "AD HOC NEWS",
-   "pub": "2026-12-18T13:51+09:00",
-   "tickers": [],
-   "rerun_of": "ix:702fbc5e94e0",
-   "pub_seen": "2026-12-26T18:57+09:00"
-  },
-  {
    "id": "ix:017a2f901ed8",
    "index": "Nasdaq-100",
    "indexes": [
@@ -140,50 +124,6 @@
    "src": "kalkine.ca",
    "pub": "2026-12-24T17:09+09:00",
    "tickers": []
-  },
-  {
-   "id": "ix:6bad6d974c4d",
-   "index": "Nasdaq-100",
-   "indexes": [
-    "Nasdaq-100"
-   ],
-   "tier": "major",
-   "kind": "정기 변경",
-   "title": "Nasdaq Inc. stock: Nasdaq-100 reshuffle takes effect",
-   "link": "https://news.google.com/rss/articles/CBMiswFBVV95cUxNdndiXzVabzFmR3VUVmFMMFU2ZVBXRGJpSFdaWkFkVm1kQXJrVzNyZ1FvWjQxTnpsQndnLWUwZEt3Y1JnQWJpWE1CYkZrRGM0MHZ0eFo4eTdzSjdoeHZpYmtHaWVXNDk0aHZMTlZzcWYtQjdKc0FmUGRpQkVqc2pIZXFsNFppNk5jbEplemV3MTNOMTNkTklMYXk0OVhLVnRULTZPY3gtZm01TDFkQzJhb09RMA?oc=5",
-   "src": "AD HOC NEWS",
-   "pub": "2026-12-24T00:21+09:00",
-   "tickers": []
-  },
-  {
-   "id": "ix:6fb75ad717cf",
-   "index": "Nasdaq-100",
-   "indexes": [
-    "Nasdaq-100"
-   ],
-   "tier": "major",
-   "kind": "정기 변경",
-   "title": "How Nasdaq-100 Rebalancing Impacts New and Old Stocks",
-   "link": "https://news.google.com/rss/articles/CBMioAFBVV95cUxNdWVVT0JQbEFZb01JN0dXenUwQTAzSVc4bHg0MjhfMXBIMnd6Y3EyY1FoV1dDWWJwc2JPS0lzdnlqTXZiSk5jZVljay1hZHJDdjBnVFRPVzByOVpDQkhqTTkydVRhQXhrUXMyallLQVNneTVXNjduX2JhQUg2ODFzajhqczN1R2sxakJpRkwxdmd5akZXVUhjOHRHaFBfZ3Jj?oc=5",
-   "src": "Yahoo Finance",
-   "pub": "2026-12-23T22:00+09:00",
-   "tickers": []
-  },
-  {
-   "id": "ix:c3c3e906fc7c",
-   "index": "Russell",
-   "indexes": [
-    "Russell"
-   ],
-   "tier": "minor",
-   "kind": "편입",
-   "title": "When Did River City Bank (NASDAQ:RCBC) Cross $5 Billion in Loans and Enter the Russell 2000?",
-   "link": "https://news.google.com/rss/articles/CBMiwwFBVV95cUxOQXg1S1ZSTk1aRDRkRTNtbnBrMjhPb2x2X1JkQ2hURVZINGQyeEFjRDJuUHRtNDBWUGw3MHNSWWd0Zm12dndENEMzNG1DcFBFWjJTZ2ZSLVd3YklRc3h3bXJaTWRVUlRHdEFrMjJRSGNaOE4wSTduY0lubkJES0dkR0FFaWQ0UndYZEVqRWdGUlhOallnTnpIbUFLMGxQb3hlRVFBQkR1ZF9hYkJiYjRWNWx6UFBmYXg2b25UempqZE1pam8?oc=5",
-   "src": "Kalkine",
-   "pub": "2026-12-23T19:48+09:00",
-   "tickers": [
-    "RCBC"
-   ]
   }
  ],
  "seen": [
@@ -1340,9 +1280,9 @@
   }
  ],
  "status": {
-  "at": "2026-12-27T13:10+09:00",
+  "at": "2026-12-28T13:24+09:00",
   "ok": true,
-  "raw": 239,
+  "raw": 215,
   "calls": {
    "google": 11,
    "PR Newswire": 1,
@@ -1350,16 +1290,16 @@
   },
   "src": {
    "gn:\"set to join S&P 500\"": 3,
-   "gn:\"S&P 500\" index changes": 30,
-   "gn:\"join the S&P 500\"": 10,
+   "gn:\"S&P 500\" index changes": 31,
+   "gn:\"join the S&P 500\"": 9,
    "gn:\"Nasdaq-100\" annual reconstitution": 8,
-   "gn:\"added to the Nasdaq-100\"": 18,
-   "gn:\"join the Nasdaq-100\"": 10,
-   "gn:\"Dow Jones Industrial Average\" change join replace": 1,
-   "gn:Russell reconstitution": 9,
-   "gn:\"S&P MidCap 400\" \"S&P SmallCap 600\" join": 10,
+   "gn:\"added to the Nasdaq-100\"": 14,
+   "gn:\"join the Nasdaq-100\"": 9,
+   "gn:\"Dow Jones Industrial Average\" change join replace": 0,
+   "gn:Russell reconstitution": 10,
+   "gn:\"S&P MidCap 400\" \"S&P SmallCap 600\" join": 7,
    "gn:\"S&P Dow Jones Indices\" site:prnewswire.com": 0,
-   "gn:Nasdaq-100 site:globenewswire.com": 100,
+   "gn:Nasdaq-100 site:globenewswire.com": 84,
    "PR Newswire": 20,
    "GlobeNewswire": 20
   }

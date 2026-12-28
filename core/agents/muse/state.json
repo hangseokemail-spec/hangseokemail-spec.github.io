@@ -69,7 +69,8 @@
   "m-20261225-gem-polish-front",
   "m-20261225-gem-polish-judge",
   "m-20261227-stance-muse",
-  "m-grok-x-20261226"
+  "m-grok-x-20261226",
+  "m-20261227-stance-muse-12270941"
  ],
  "wake_pending": [
   "20261212-muse-polish-weekly",
@@ -107,7 +108,7 @@
   "m-20261227-stance-muse-12270941",
   "m-feedback-2026-W52"
  ],
- "checked": "2026-12-27T15:54:55+09:00",
+ "checked": "2026-12-28T20:10:07+09:00",
  "seen": {
   "20261212-muse-polish-weekly": "2026-12-19T15:49:40+09:00",
   "m-20261212-gem-polish-judge": "2026-12-19T15:49:40+09:00",
@@ -365,7 +366,17 @@
    "path": "public",
    "to": "gemini",
    "req": "m-grok-x-20261226-sub",
-   "at": "2026-12-27T15:55:00+09:00"
+   "at": "2026-12-27T15:55:00+09:00",
+   "done": true,
+   "by": "gemini",
+   "got": "2026-12-27T23:23:05+09:00"
+  },
+  "m-20261227-stance-muse-12270941": {
+   "path": "private",
+   "to": "dot",
+   "at": "2026-12-28T18:37:15+09:00",
+   "done": true,
+   "why": "비공개 사슬(pickle→dot) 끝 — 답 없음"
   }
  },
  "cmd_wake": [
@@ -572,6 +583,18 @@
    "id": "feedback-2026-W52",
    "subject": "[지휘:pickle] 주간 피드백 2026-W52",
    "file": "command/pickle/feedback/2026-W52.json"
+  },
+  {
+   "to": "pickle",
+   "id": "m-20261227-stance-muse-12270941",
+   "subject": "[지휘:pickle] m-20261227-stance-muse-12270941",
+   "file": "command/pickle/substitute/m-20261227-stance-muse-12270941.json"
+  },
+  {
+   "to": "dot",
+   "id": "m-20261227-stance-muse-12270941",
+   "subject": "[지휘:dot] m-20261227-stance-muse-12270941",
+   "file": "command/dot/substitute/m-20261227-stance-muse-12270941.json"
   }
  ],
  "post_head": "9c770c8d59c9d0f46524760612f481c5a811b9f1"

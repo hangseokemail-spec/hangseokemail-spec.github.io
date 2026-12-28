@@ -1,6 +1,6 @@
 {
  "_설명": "core/tools/gaps.py가 만든 빈 칸·낡은 칸 표(O-hq-빈칸채우기). 값·보유는 쓰지 않음. blocked는 원천이 없거나 키가 막힌 칸(손으로 덧붙임 — gaps.py가 지우지 않음).",
- "made_at": "2026-12-26T22:58+09:00",
+ "made_at": "2026-12-27T23:32+09:00",
  "root": "/srv/seoks",
  "summary": {
   "top100": {
@@ -89,9 +89,9 @@
    }
   },
   "brief": {
-   "낡음": 1,
+   "낡음": 3,
    "칸별": {
-    "open": 1
+    "open": 3
    }
   },
   "radar": {
@@ -3820,9 +3820,23 @@
   {
    "app": "brief",
    "file": "core/brief/series_map.json",
+   "field": "fedfunds",
+   "ticker": "fred:DFF",
+   "why": "낡음 — 마지막 2026-12-22(허용 4일)"
+  },
+  {
+   "app": "brief",
+   "file": "core/brief/series_map.json",
    "field": "kr_base",
    "ticker": "ecos:base_rate",
    "why": "낡음 — 마지막 2026-11-01(허용 45일)"
+  },
+  {
+   "app": "brief",
+   "file": "core/brief/series_map.json",
+   "field": "reserves",
+   "ticker": "json:us_liq#reserves",
+   "why": "낡음 — 마지막 2026-12-16(허용 10일)"
   },
   {
    "app": "radar",

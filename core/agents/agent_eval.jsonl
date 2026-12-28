@@ -139,3 +139,11 @@
 {"at": "2026-12-27T08:05+09:00", "id": "grok-x-20261227", "who": "gpt", "minutes": 73, "verdict": "버림", "note": "그록X 대신(넘김 grok→gpt) · 게시물 주소 0개 · 무작위 2개 확인 0/2 · 게시물 주소 0개(2개 미만)"}
 {"at": "2026-12-27T15:55+09:00", "id": "m-grok-x-20261226", "who": "muse", "minutes": null, "verdict": "안 옴", "note": "넘김: muse→gemini 까닭 30시간 답 없음"}
 {"at": "2026-12-27T18:26+09:00", "id": "hk-hk_20261227_1743", "who": "pickle", "minutes": null, "verdict": "채택", "note": "한경 수집 검사 통과 — 새로 37건, 그날 37건"}
+{"at": "2026-12-27T23:03+09:00", "id": "hk-hk_20261227_2222", "who": "pickle", "minutes": null, "verdict": "채택", "note": "한경 수집 검사 통과 — 새로 1건, 그날 38건"}
+{"at": "2026-12-27T23:23+09:00", "id": "m-grok-x-20261226", "who": "gemini", "minutes": 448, "verdict": null, "note": "뮤즈 보류 대신(공개 길) — 결과 core/agents/tasks/out/m-grok-x-20261226-sub.gemini.md"}
+{"at": "2026-12-28T06:52+09:00", "id": "grok-x-20261228", "who": "grok", "minutes": null, "verdict": "안 옴", "note": "[그록X] 20261228 없음 — 06:40까지 없음 · 넘김 grok→gpt(grok-x-20261228-gpt)"}
+{"at": "2026-12-28T07:15+09:00", "id": "grok-x-20261228", "who": "gpt", "minutes": 22, "verdict": "버림", "note": "그록X 대신(넘김 grok→gpt) · 게시물 주소 0개 · 무작위 2개 확인 0/2 · 게시물 주소 0개(2개 미만)"}
+{"at": "2026-12-28T16:56+09:00", "id": "m-20261227-stance-muse-12270941", "who": "muse", "minutes": null, "verdict": "안 옴", "note": "넘김: muse→pickle(비공개 장부 길)"}
+{"at": "2026-12-28T18:37+09:00", "id": "m-20261227-stance-muse-12270941", "who": "pickle", "minutes": null, "verdict": "안 옴", "note": "30분 안 답 없음 — 넘김: pickle→dot"}
+{"at": "2026-12-28T18:43+09:00", "id": "hk-hk_20261228_1742", "who": "pickle", "minutes": null, "verdict": "채택", "note": "한경 수집 검사 통과 — 새로 61건, 그날 61건"}
+{"at": "2026-12-28T20:10+09:00", "id": "m-20261227-stance-muse-12270941", "who": "dot", "minutes": null, "verdict": "안 옴", "note": "30분 안 답 없음 — 사슬 끝"}

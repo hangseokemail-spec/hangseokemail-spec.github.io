@@ -266,7 +266,7 @@ def write_bundle(ledger, hub, force=False):
     sig = hashlib.sha256((system + user).encode()).hexdigest()[:16]
     if hist.get('none') == sig and not force and os.environ.get('LENS_REASK') != '1':
         write_alt(ledger, hub, cards, hist, '같은 주제 2편 이상 묶음 없음(카드가 그대로라 다시 묻지 않음)'); return
-    raw = CA.call(m, 'Lens 묶음', C.tier(os.environ.get('LENS_TIER', 'top')), [system],
+    raw = CA.call(m, 'Lens 묶음', C.tier(os.environ.get('LENS_TIER', 'judge')), [system],
                   [user, '오늘 묶음 JSON 하나.'], max_tokens=24000, think_budget=8000)
     C.save_cost(m, 'lens-bundle-' + TODAY.replace('-', ''), time.time() - t0)
     try:
@@ -522,7 +522,7 @@ def main():
     blocks = [json.dumps(payload, ensure_ascii=False), '제미나이 의견(다른 시각):\n' + json.dumps(gem, ensure_ascii=False) if gem else '제미나이 의견: 없음(오늘은 혼자 판단)',
               '위 장부와 카드로 오늘 논리 장부 JSON 하나.']
     # 12/8 20:00 첫 실행: 답이 길이 한도에서 끊겨 JSON이 깨짐 → 한도를 넉넉히, 끊기면 한 번 '짧게'로 다시
-    model = C.tier(os.environ.get('LENS_TIER', 'top'))
+    model = C.tier(os.environ.get('LENS_TIER', 'judge'))
     res = None
     for k, (mx, extra) in enumerate(((32000, ''), (24000, '\n\n[다시] 앞 답이 길어 끊겼다. 논리 최대 6개·충돌 최대 3개·사슬 단계 최대 4개·싹 최대 5개로 줄여 JSON 하나만.'))):
         raw = CA.call(m, f'Lens 장부{" 다시" if k else ""}', model, [SYS_LENS + motto.guide('reports')], blocks[:-1] + [blocks[-1] + extra], max_tokens=mx, think_budget=6000)
