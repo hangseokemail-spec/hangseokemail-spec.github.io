@@ -387,7 +387,7 @@
      "08:45"
     ]
    ],
-   "skip_if": "python3 future/firm/promises.py todo",
+   "skip_if": "python3 future/firm/promises.py todo --hub \"$RUNNER_HUB\"",
    "skip_on": [
     "cron",
     "after"
@@ -423,7 +423,7 @@
      "paths": [
       "config/codex_auth.enc"
      ],
-     "message": "Codex 인증 갱신(약속과 결과) {kst_date}"
+     "message": "Codex 인증 갱신(약속과 결과) {kst_date}", "always": true
     }
    ],
    "enabled": false,
