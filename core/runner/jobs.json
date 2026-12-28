@@ -300,9 +300,7 @@
    "gap_why": "12/25 신선도 B: 감시 경로(jobs.json·core/map/inbox)가 자주 바뀌어 몰릴 때 1~3분마다 돌고 집 PC 넘김·갈래 커밋이 셋씩 생김 — 몰린 변화만 5분 안 한 번으로(처음 변화·정시 10분 칸은 그대로)",
    "home_why": "12/25 16:20 신선도 B: 노선도는 금융 앱 전체 감시 화면 — 집 PC가 바쁘면 넘김·되찾기(no_claim 3분)가 회차마다 되풀이돼 15:17 뒤 새 자료 없음. 서버 한 곳에서만",
    "own_clone": "map",
-   "own_why": "12/25 16:25 노선도 스레드 부탁(신선도 B가 넣음): 큰 자리 긴 작업(pb-board 등)이 seoks-ledger·seoks·top100·guru13f 공용 사본 잠금을 쥐면 노선도가 멈춤 — 제 사본으로",
-   "enabled": false,
-   "fin_stop": "2026-12-28T20:07+09:00"
+   "own_why": "12/25 16:25 노선도 스레드 부탁(신선도 B가 넣음): 큰 자리 긴 작업(pb-board 등)이 seoks-ledger·seoks·top100·guru13f 공용 사본 잠금을 쥐면 노선도가 멈춤 — 제 사본으로"
   },
   {
    "name": "finance-map-daily",
@@ -388,9 +386,7 @@
    "late_ok_min": 30,
    "note": "12/25 노선도 스레드: finance-map이 어디서 만들든(집 PC·서버·스레드) 장부 finance-map/out.json이 바뀌면 서버 자료 폴더에 놓기만",
    "own_clone": "map",
-   "own_why": "12/25 16:25 노선도 스레드 부탁(신선도 B가 넣음): 큰 자리 긴 작업(pb-board 등)이 seoks-ledger·seoks·top100·guru13f 공용 사본 잠금을 쥐면 노선도가 멈춤 — 제 사본으로",
-   "enabled": false,
-   "fin_stop": "2026-12-28T20:07+09:00"
+   "own_why": "12/25 16:25 노선도 스레드 부탁(신선도 B가 넣음): 큰 자리 긴 작업(pb-board 등)이 seoks-ledger·seoks·top100·guru13f 공용 사본 잠금을 쥐면 노선도가 멈춤 — 제 사본으로"
   },
   {
    "name": "dangol-put",
@@ -8467,7 +8463,8 @@
    "lane": "signal",
    "repo": "hangseokemail-spec.github.io",
    "env_opt": [
-    "EIA_KEY", "EIA_CONTACT"
+    "EIA_KEY",
+    "EIA_CONTACT"
    ],
    "cron": [
     "5 6 * * 4",
@@ -19007,9 +19004,7 @@
     ],
     "message": "자료 기준일 점검 {kst_hm}(서버 fresh-map)"
    },
-   "note": "12/25 석스님 \"데이터 신선도 생명이야\"·\"문제 생기는 부분을 금융앱 노선도에 실시간으로 표기하라고 해.. 나도 즉시즉시 보고 처리하게\": 노선도 28자리마다 화면 자료의 마지막 기준일·나이·작업 마지막 성공·멈춤 칸을 보고(core/ops/fresh_map.py) 다른 감시(seat-lag·app-fresh·copy-check) 문제와 함께 노선도 health.json(items·issues·done, 노선도 스레드와 맞춘 형식)에 5분마다 씀. 공개 core/ops/fresh_map.json은 바뀌었거나 3시간마다. 읽기만, 몇 초",
-   "enabled": false,
-   "fin_stop": "2026-12-28T20:07+09:00"
+   "note": "12/25 석스님 \"데이터 신선도 생명이야\"·\"문제 생기는 부분을 금융앱 노선도에 실시간으로 표기하라고 해.. 나도 즉시즉시 보고 처리하게\": 노선도 28자리마다 화면 자료의 마지막 기준일·나이·작업 마지막 성공·멈춤 칸을 보고(core/ops/fresh_map.py) 다른 감시(seat-lag·app-fresh·copy-check) 문제와 함께 노선도 health.json(items·issues·done, 노선도 스레드와 맞춘 형식)에 5분마다 씀. 공개 core/ops/fresh_map.json은 바뀌었거나 3시간마다. 읽기만, 몇 초"
   },
   {
    "name": "future-first",
