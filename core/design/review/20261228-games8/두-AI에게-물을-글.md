@@ -1,10 +1,10 @@
-# 아스트라와 네온에게 물을 글, 3차 (그대로 붙여 한 번에 묻기)
+# 아스트라와 네온에게 물을 글, 4차 (그대로 붙여 한 번에 묻기)
 
-- 아스트라에게는 앞의 네 게임(오목, 몽글시티, 비트 팡팡, 명화 탐정)만 묻는다. 칠교, 팔도유람, 블록팡은 12/28 23:12에 통과시켰다.
-- 네온에게는 일곱 게임을 모두 묻는다.
-- 헌터 필드는 오퍼스가 반려했으므로 고친 뒤에 따로 묻는다.
+- 아스트라에게는 **오목 하나만** 묻는다. 몽글시티, 비트 팡팡, 칠교, 팔도유람, 블록팡은 이미 통과시켰다. 표에서 나머지 줄을 지우고 보낸다.
+- 네온에게는 표의 여섯 게임을 모두 묻는다.
+- 헌터 필드와 명화 탐정은 오퍼스가 반려했으므로 뺐다. 고친 판이 통과하면 줄을 더한다.
 - 오퍼스 의견은 답을 받을 때까지 보여 주지 않는다.
-- 앞의 네 게임은 실제로 플레이하며 찍은 그림만 쓴다. 게임팀의 3차 그림에는 직접 띄운 장면이 섞여 있어 보내지 않는다.
+- 오목, 몽글시티, 비트 팡팡은 실제로 플레이하며 찍은 그림만 쓴다.
 
 ---
 
@@ -16,10 +16,9 @@
 
 | 게임 | 그림 |
 |---|---|
-| 오목 | https://raw.githubusercontent.com/hangseokemail-spec/hangseokemail-spec.github.io/claude/project-thread-kstf9n/core/design/review/20261228-games8/omok-3.jpg |
+| 오목 | https://raw.githubusercontent.com/hangseokemail-spec/hangseokemail-spec.github.io/claude/project-thread-kstf9n/core/design/review/20261228-games8/omok-4.jpg |
 | 몽글시티 | https://raw.githubusercontent.com/hangseokemail-spec/hangseokemail-spec.github.io/claude/project-thread-kstf9n/core/design/review/20261228-games8/mongle-3.jpg |
 | 비트 팡팡 | https://raw.githubusercontent.com/hangseokemail-spec/hangseokemail-spec.github.io/claude/project-thread-kstf9n/core/design/review/20261228-games8/beat-3.jpg |
-| 명화 탐정 | https://raw.githubusercontent.com/hangseokemail-spec/hangseokemail-spec.github.io/claude/project-thread-kstf9n/core/design/review/20261228-games8/art-3.jpg |
 | 칠교 | https://raw.githubusercontent.com/hangseokemail-spec/hangseokemail-spec.github.io/claude/project-thread-6nn1bd/core/signal/game/files/upgrade-1228/chilgyo.jpg , https://raw.githubusercontent.com/hangseokemail-spec/hangseokemail-spec.github.io/claude/project-thread-kstf9n/core/design/review/20261228-games8/chilgyo-more.jpg |
 | 팔도유람 | https://raw.githubusercontent.com/hangseokemail-spec/hangseokemail-spec.github.io/claude/project-thread-6nn1bd/core/signal/game/files/upgrade-1228/paldo.jpg |
 | 블록팡 | https://raw.githubusercontent.com/hangseokemail-spec/hangseokemail-spec.github.io/claude/project-thread-6nn1bd/core/signal/game/files/upgrade-1228/blockpang.jpg |
