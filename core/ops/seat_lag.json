@@ -1,15 +1,15 @@
 {
- "at": "2026-12-28T17:50+09:00",
+ "at": "2026-12-28T17:56+09:00",
  "state": "고장",
  "warn_min": 30,
  "alarm_min": 45,
- "waiting": 8,
+ "waiting": 7,
  "late": [
   {
    "job": "stock-data",
    "why": "cron",
    "since": "2026-12-28T16:50+09:00",
-   "min": 60
+   "min": 66
   }
  ],
  "letter_at": "2026-12-28T17:20+09:00"
