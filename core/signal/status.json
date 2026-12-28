@@ -1,26 +1,7 @@
 {
  "about": "신호줄 감시(서버 signal-watch) 편지 상태 — core/signal/README.md",
- "updated": "2026-12-28T20:03:43+09:00",
+ "updated": "2026-12-28T20:12:33+09:00",
  "letters": {
-  "core/b/inbox/20261225-1925-finance-노선도-저울-바뀐점-확인하고-적기.md": {
-   "app": "b",
-   "status": "deferred",
-   "at": "2026-12-26T00:05:38+09:00",
-   "not_before": "2026-12-28T20:00:00+09:00",
-   "note": "계정 B 쉼 창"
-  },
-  "core/b/inbox/20261225-1937-A한도-command-pickup.md": {
-   "app": "b",
-   "status": "fired",
-   "at": "2026-12-26T00:05:38+09:00",
-   "note": "Actions 예비 신호선이 먼저 깨움"
-  },
-  "core/b/inbox/20261225-2043-A한도-vooy-take.md": {
-   "app": "b",
-   "status": "fired",
-   "at": "2026-12-26T00:05:38+09:00",
-   "note": "Actions 예비 신호선이 먼저 깨움"
-  },
   "core/signal/hq/inbox/20261225-2115-b-결과.md": {
    "app": "hq",
    "status": "deferred",
@@ -540,10 +521,27 @@
   },
   "core/signal/hq/inbox/20261228-1849-감시-소화카드.md": {
    "app": "hq",
-   "status": "deferred",
-   "at": "2026-12-28T20:03:43+09:00",
-   "not_before": "2026-12-28T20:08:43+09:00",
-   "note": "5분 간격"
+   "status": "fired",
+   "at": "2026-12-28T20:12:33+09:00",
+   "note": "Actions 예비 신호선이 먼저 깨움"
+  },
+  "core/b/inbox/20261227-2141-A한도-gmail-daily.md": {
+   "app": "b",
+   "status": "fired",
+   "at": "2026-12-28T20:12:33+09:00",
+   "note": "Actions 예비 신호선이 먼저 깨움"
+  },
+  "core/b/inbox/20261228-1217-A한도-order-exec.md": {
+   "app": "b",
+   "status": "fired",
+   "at": "2026-12-28T20:12:33+09:00",
+   "note": "Actions 예비 신호선이 먼저 깨움"
+  },
+  "core/b/inbox/20261228-1937-A한도-command-pickup.md": {
+   "app": "b",
+   "status": "fired",
+   "at": "2026-12-28T20:12:33+09:00",
+   "note": "Actions 예비 신호선이 먼저 깨움"
   }
  }
 }
