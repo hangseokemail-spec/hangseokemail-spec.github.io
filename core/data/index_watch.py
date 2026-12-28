@@ -92,6 +92,8 @@ NOISE = re.compile(r'charts?, data and news|stock market today|futures overview|
                    r'\bwhale\b|unrealized|\bshort\b|'
                    # 12/19 O-hq-편지묶음-1219 ②(편지 20261217-0815): 'Dow Jones: Nvidia Leads 786-Point Drop …' 같은 시황 기사를 편출로 잡던 것
                    r'\b\d[\d,.]*[- ]points?\b|\bpoint (?:drop|gain|rally|loss)\b|\bweighs? on\b|\bsell-?off\b|\brall(?:y|ies)\b|\bslides?\b|\bslumps?\b|\btumbles?\b', re.I)
+# 산식·선정 기준을 바꾼 소식은 종목 편입이 아니다(12/28: 'S&P 500 Value index adds free cash flow … to its criteria'가 S&P 500 편입으로 잡혀 잠금을 막음)
+RULE_NEWS = re.compile(r'\bindex (?:adds?|drops?|removes?|changes?|revises?|updates?)\b[^:;]*\b(?:criteria|methodology)\b', re.I)
 TICK_RE = re.compile(r'\(\s*(?:NASDAQ|Nasdaq|NasdaqGS|NasdaqGM|NasdaqCM|Nasdaq\s?GS|Nasdaq\s?GM|Nasdaq\s?CM|NYSE|NYSE\s?American|NYSE\s?Arca|NYSEAmerican)'
                      r'\s*:\s*([A-Z][A-Z0-9]{0,5}(?:[.\-][A-Z])?)\s*\)')
 
@@ -234,7 +236,7 @@ def tickers_of(*texts):
 def classify(raw):
     """한 항목 → 받을 칸 dict 또는 None(지수 변경 아님)."""
     title = raw.get('title') or ''
-    if not title or NOISE.search(title):
+    if not title or NOISE.search(title) or RULE_NEWS.search(title):
         return None
     idx = indexes_of(title)
     kind = kind_of(title)
@@ -313,7 +315,7 @@ def for_edition(ed, path=None, doc=None, hours=WINDOW_H):
     lo = ref - dt.timedelta(hours=hours)
     groups = {}
     for x in doc.get('items') or []:
-        if x.get('kind') == '전망' or is_forecast(x.get('title'), x.get('src') or ''):   # 예측 글은 필수 자리를 만들지 않음(옛 파일의 항목도)
+        if x.get('kind') == '전망' or RULE_NEWS.search(x.get('title') or '') or is_forecast(x.get('title'), x.get('src') or ''):   # 예측 글은 필수 자리를 만들지 않음(옛 파일의 항목도)
             continue
         try:
             pub = dt.datetime.fromisoformat(x.get('pub'))
@@ -514,6 +516,8 @@ def selftest():
               'Anthropic will enter the Nasdaq 100 this Monday', 'Acme to replace Intel in the Dow effective May 4', 'Nasdaq-100 May reconstitution: Acme joins'):
         assert classify({'title': t, 'src': 'CNBC'})['kind'] != '전망', t
     assert not is_forecast(nk, 'PR Newswire')
+    rn = 'S&P 500 Value index adds free cash flow and forward earnings to its criteria'
+    assert classify({'title': rn, 'src': 'PrimeXBT'}) is None and classify({'title': 'Acme added to S&P 500 after meeting index criteria', 'src': 'CNBC'})['kind'] == '편입'
     fx = {'id': 'ix:n', 'index': 'Dow Jones Industrial Average', 'tier': 'major', 'kind': '전망', 'title': nk, 'src': 'Nasdaq', 'pub': '2026-12-21T22:35+09:00', 'tickers': []}
     assert for_edition('2026-12-22', doc={'items': [fx, dict(fx, id='ix:o', kind='편입·편출')]}) == []
     real = dict(fx, id='ix:r', kind='편출', title='Nike removed from the Dow, Prediction Markets', pub='2026-12-24T22:35+09:00')
