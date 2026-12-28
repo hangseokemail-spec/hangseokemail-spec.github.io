@@ -27,6 +27,10 @@ class T(unittest.TestCase):
         self.assertEqual(len(P.choose([cand(i, 3, 2) for i in range(12)], 7)), 7)       # 뚜렷하면 일곱 편
         self.assertEqual(len(P.choose([cand(0)], 7)), 1)                                # 모자라면 덜 고름
 
+    def test_day_total_across_runs(self):
+        self.assertEqual(len(P.choose([cand(i) for i in range(12)], 4, had=3)), 2)       # 앞 회차 3편 + 2편 = 다섯 편
+        self.assertEqual(len(P.choose([cand(i, None, None, by='code') for i in range(9)], 5, had=2)), P.CODE_ONLY_MAX - 2)
+
     def test_goal_beats_length(self):
         a, b = cand(1, 0, 2, pages=150, us=80), cand(2, 3, 3, pages=25, us=20)
         self.assertEqual(P.choose([a, b], 7)[0]['key'], b['key'])
