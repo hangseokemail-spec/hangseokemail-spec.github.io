@@ -1,8 +1,8 @@
 {
- "at": "2026-12-28T20:12+09:00",
- "prints_at": "2026-12-25T09:09+09:00",
+ "at": "2026-12-28T21:12+09:00",
+ "prints_at": "2026-12-28T20:36+09:00",
  "prints_fresh": true,
- "jobs": 11,
+ "jobs": 10,
  "bad": 0,
  "warn": 1,
  "items": [
@@ -26,9 +26,7 @@
    ],
    "problems": [],
    "warns": [],
-   "notes": [
-    "command-pickup: 원본 지문 없음"
-   ]
+   "notes": []
   },
   {
    "job": "token-usage",
@@ -62,9 +60,7 @@
    ],
    "problems": [],
    "warns": [],
-   "notes": [
-    "gmail-daily: 원본 지문 없음"
-   ]
+   "notes": []
   },
   {
    "job": "nova-plan",
@@ -74,9 +70,7 @@
    ],
    "problems": [],
    "warns": [],
-   "notes": [
-    "nova-plan: 원본 지문 없음"
-   ]
+   "notes": []
   },
   {
    "job": "nova-make",
@@ -86,9 +80,7 @@
    ],
    "problems": [],
    "warns": [],
-   "notes": [
-    "nova-make: 원본 지문 없음"
-   ]
+   "notes": []
   },
   {
    "job": "nova-finish",
@@ -116,17 +108,11 @@
    "notes": []
   },
   {
-   "job": "cover-studio",
+   "job": "newmodel",
    "state": "정상",
-   "copies": [],
-   "problems": [],
-   "warns": [],
-   "notes": []
-  },
-  {
-   "job": "cover-studio-am",
-   "state": "정상",
-   "copies": [],
+   "copies": [
+    "newmodel"
+   ],
    "problems": [],
    "warns": [],
    "notes": []
