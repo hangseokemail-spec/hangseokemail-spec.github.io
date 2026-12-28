@@ -410,6 +410,7 @@ def build(t, R, led, chains, web, K, XALL=None, EST=None):
              'rpo': nn(x.get('rpo')) if x.get('rpo') else None, 'ni': nn(x.get('net_income')), 'rnd': nn(x.get('rnd')), 'yfc': bool(x.get('_yf')),
              'yfq': bool(h.get('yf'))}
         Q.append(q)
+    fix_split_eps(Q)
     byfq = {q['fq']: q for q in Q}
     for q in Q:   # 1년 전 성장률이 비면 같은 분기 1년 전(이름으로 찾음)에서
         pq = byfq.get(fq_shift(q['fq'], -4))
@@ -573,6 +574,12 @@ def build(t, R, led, chains, web, K, XALL=None, EST=None):
         if money and len({u.upper().rsplit('_', 1)[0] for u in units}) > 1:
             continue   # 통화가 섞임
         ser = [[fq_lab(p_), amt_eok(per[p_][1], per[p_][2]) if money else per[p_][1]] for p_ in sorted(per)]
+        # 콜에서 말한 어림값(1,970)이 공시의 같은 값(1,967)이면 공시 값과 긴 흐름을 쓴다 — 한 회사가 화면마다 다른 숫자를 내지 않게
+        x_ = {'수주 잔고': 'rpo', '잉여현금흐름': 'fcf'}.get(nm) if money and ccy == 'USD' else None
+        sec = [[q['lab'], q[x_]] for q in Q if q.get(x_) is not None] if x_ else []
+        if len(sec) >= 3 and all(abs(dict(sec).get(l_, 1e9) - v_) <= max(abs(v_) * .015, .6) for l_, v_ in ser):
+            kp.append({'id': 'm' + str(len(kp) + len(late)), 'name': nm, 'en': en, 'v': fm(sec[-1][1]), 'u': U, 'ser': sec[-6:], 'sub': f"{sec[-1][0]} 값 · SEC 공시", 'src': 'SEC 공시', 'stale': False})
+            continue
         if all(not v_ for _, v_ in ser):
             continue
         u0 = next(iter(units))
@@ -580,7 +587,7 @@ def build(t, R, led, chains, web, K, XALL=None, EST=None):
         last = ser[-1][1]
         lastp = sorted(per)[-1]
         (kp if lastp == C['fq'] else late).append({'id': 'm' + str(len(kp) + len(late)), 'name': nm, 'en': en, 'v': f"{fm(last)}" if money else f"{last:g}", 'u': uu, 'ser': ser,
-                   'sub': f"{fq_lab(lastp)} 값 · 어닝콜 {len(ser)}분기" + ('' if lastp == C['fq'] else ' · 이번 분기 수치는 콜에서 언급되지 않음'), 'src': '어닝콜(회사 발표 숫자)', 'stale': lastp != C['fq']})
+                   'sub': f"{fq_lab(lastp)} 값 · 어닝콜 {len(ser)}번에서 모음" + ('' if lastp == C['fq'] else ' · 이번 분기 수치는 콜에서 언급되지 않음'), 'src': '어닝콜(회사 발표 숫자)', 'stale': lastp != C['fq']})
     for key, nm, en in (('rpo', '수주 잔고', 'RPO'), ('capex', '설비투자', 'CapEx'), ('inv', '재고', 'Inventory'), ('ocf', '영업현금흐름', 'OCF')):
         if len(kp) >= 4:
             break
@@ -1138,6 +1145,49 @@ def yf_ref(y):
     return out[-6:]
 
 
+def fix_split_eps(Q):
+    """4분기 EPS는 연간에서 아홉 달을 뺀 값이라, 그사이 주식을 쪼개면 흑자인데 마이너스가 된다(서비스나우 25.4Q −4.76).
+    순이익과 부호가 다르고 앞뒤 분기의 주식 수가 서로 맞으면 순이익을 그 주식 수로 나눈 값으로 바꾼다. 맞지 않으면 비운다."""
+    sh = lambda q: q['ni'] / q['eps'] if q.get('ni') and q.get('eps') and q['ni'] * q['eps'] > 0 and abs(q['eps']) >= .1 else None
+    for i, q in enumerate(Q):
+        if not (q.get('ni') and q.get('eps') and q['ni'] * q['eps'] < 0 and str(q['fq']).endswith('Q4')):
+            continue
+        near = [x for x in map(sh, Q[max(0, i - 1):i] + Q[i + 1:i + 2]) if x]
+        q['eps'] = round(q['ni'] / (sum(near) / len(near)), 2) if near and max(near) <= min(near) * 1.1 else None
+
+
+NUMU = re.compile(r'([+−-]?)((?:\d[\d,.]*\s?억\s)?\d[\d,.]*(?:\s?[~∼]\s?\d[\d,.]*)?)\s?(억 달러|만 달러|억|만 건|만|건|달러|%(?!대)|GW|배)(?! 넘음)')
+
+
+def gauge(now, line):
+    """판단을 바꿀 조건을 눈금 하나에 놓을 숫자. '122GW'와 '130GW에 못 미침' → {now:122, line:130, unit:'GW'}.
+    회사 전망의 범위는 lo, hi. 선에 숫자가 없거나 단위가 다르면 None(글로만 적는다)."""
+    def read(t):
+        out = []
+        for g, x, u in NUMU.findall(t):
+            big = re.match(r'(\d[\d,.]*)\s?억\s(\d[\d,.]*)$', x)
+            v = [float(big[1].replace(',', '')) * 1e4 + float(big[2].replace(',', ''))] if big and u.startswith('만') else [float(y.replace(',', '').rstrip('.')) for y in re.split(r'\s?[~∼]\s?', x)]
+            m = {'억 달러': (1e4, '만 달러'), '억': (1e4, '만 달러')}.get(u, (1, u))
+            out.append(([(-1 if g in '−-' and g else 1) * y * m[0] for y in v], m[1]))
+        return out
+    ln = read(line or '')
+    if not ln or len(ln[0][0]) != 1:
+        return None
+    unit, g = ln[0][1], {'line': ln[0][0][0], 'unit': ln[0][1]}
+    # '3억 1,300만 달러, 4분기 회사 전망 2억 7,000만~2억 9,000만 달러'처럼 양쪽에 억이 붙은 범위
+    now = re.sub(r'(\d+)억 ([\d,]+)만~(\d+)억 ([\d,]+)만 달러', lambda m: f"{int(m[1]) * 10000 + int(m[2].replace(',', ''))}~{int(m[3]) * 10000 + int(m[4].replace(',', ''))}만 달러", now or '')
+    now = re.sub(r'(\d[\d,.]*)(억|만)~(\d[\d,.]*)\2', r'\1~\3\2', now)
+    at = 0 if '어림' in now else min([i for i in (now.find('전망'), now.find('목표')) if i >= 0], default=-1)
+    a, b = (now, '') if at < 0 else (now[:at], now[at:])
+    x = next((v for v, u in read(a) if u == unit and len(v) == 1), None)
+    y = next((v for v, u in read(b) if u == unit), None)
+    if x:
+        g['now'] = x[0]
+    if y:
+        g['lo'], g['hi'] = y[0], y[-1]
+    return g if x or y else None
+
+
 def load_firm(led, t, draft=False):
     """회사 기록(장부 future/firm) — 이어진 변화, 무너질 조건, 약속과 결과, 이익의 튼튼함.
     만들지 않은 쪽이 확인한 것(checked_by)만 싣는다. draft는 허브 밖 시안에만."""
@@ -1154,12 +1204,15 @@ def load_firm(led, t, draft=False):
         r = out['rec']
         out['rec'] = {'change': {k: r['change'].get(k) for k in ('name', 'fact', 'tie', 'tie_why')},
                       'keep': r['why_money_stays']['keep'], 'against': r['against'],
-                      'breaks': [{k: b.get(k) for k in ('metric', 'now', 'line', 'when', 'why')} for b in r['breaks_if']]}
+                      'breaks': [{k: b.get(k) for k in ('metric', 'now', 'line', 'when', 'why')} | {'g': gauge(b['now'], b['line'])} for b in r['breaks_if']]}
     if 'st' in out:   # 화면이 쓰는 비율만. 모름은 까닭과 함께 넘긴다
         m = out['st']['ttm']
-        out['st'] = {'end': m['end'], 'note': (out['st'].get('notes') or [None])[0],
-                     **{k: {'v': (m.get(k) or {}).get('value'), 'p': (m.get(k) or {}).get('prior'), 'why': (m.get(k) or {}).get('why')}
-                        for k in ('revenue_growth', 'revenue_growth_ex_acquired', 'op_margin', 'incremental_op_margin',
+        ob = max((m.get('one_off_below') or {}, m.get('one_off_tax') or {}), key=lambda x: abs(x.get('value') or 0))   # 세전 손익과 세금은 더하지 않고 큰 쪽 하나만
+        big = max(ob.get('parts') or [], key=lambda x: abs(x['value']), default=None)
+        out['st'] = {'below': {'v': ob['value'], 'name': big['name']} if big and ob.get('value') else None,
+                     'end': m['end'], 'note': (out['st'].get('notes') or [None])[0],
+                     **{k: {'v': None if (m.get(k) or {}).get('doubt') else (m.get(k) or {}).get('value'), 'p': (m.get(k) or {}).get('prior'), 'why': (m.get(k) or {}).get('why')}
+                        for k in ('revenue', 'op_income', 'cfo', 'contract_liab_cf', 'sbc', 'revenue_growth', 'revenue_growth_ex_acquired', 'op_margin', 'incremental_op_margin',
                                   'incremental_op_margin_ex_known_one_off', 'contract_liab_share_of_cfo', 'sbc_share')}}
     if 'pr' in out:
         out['pr'] = [{k: p.get(k) for k in ('id', 'said_on', 'who', 'what', 'metric', 'lo', 'hi', 'unit', 'due', 'status', 'quote', 'later', 'key', 'better')}
