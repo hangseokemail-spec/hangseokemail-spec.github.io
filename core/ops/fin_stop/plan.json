@@ -19,9 +19,11 @@
   {"id": "criteria", "name": "판단 기준", "jobs": ["criteria-judge"], "stage": "s0104"},
   {"id": "pb", "name": "석스 콜", "jobs": ["pb-board"], "stage": "s0104", "url": "/pb/"},
   {"id": "ports", "name": "추천 포트", "jobs": ["wealth-ports-daily"], "stage": "s0104"},
-  {"id": "etf", "name": "액티브 ETF, 구루", "jobs": ["etf-board", "gaps-fill-13f"], "later": "2월 18일 뒤 다시 봄"},
+  {"id": "etf", "name": "액티브 ETF", "jobs": ["etf-board"], "later": "2월 18일 뒤 다시 봄"},
+  {"id": "guru", "name": "구루", "jobs": ["gaps-fill-13f"], "later": "2월 18일 뒤 다시 봄"},
   {"id": "chart", "name": "차트 시그널", "jobs": ["chart-daily"], "later": "날짜 안 정함", "url": "/chart/"},
-  {"id": "acct", "name": "계좌별 추천, 매매 알림", "jobs": ["wealth-acct", "wealth-trigger-watch"], "later": "검증과 석스님 승인 뒤에 켬"},
+  {"id": "acct", "name": "계좌별 추천", "jobs": ["wealth-acct"], "later": "검증과 석스님 승인 뒤에 켬"},
+  {"id": "alert", "name": "매매 알림", "jobs": ["wealth-trigger-watch"], "later": "검증과 석스님 승인 뒤에 켬"},
   {"id": "map", "name": "노선도 자동 점검", "jobs": ["finance-map"], "later": "날짜 안 정함", "url": "/map/"}
  ]
 }
