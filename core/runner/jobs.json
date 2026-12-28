@@ -352,6 +352,7 @@
     "paths": [
      "finance-map/map.json",
      "finance-map/daily.json",
+     "finance-map/proof.json",
      "finance-map/inbox"
     ],
     "message": "노선도 설명 하루 모아 고침 {kst_date} {kst_hm}(서버 finance-map-daily)",
