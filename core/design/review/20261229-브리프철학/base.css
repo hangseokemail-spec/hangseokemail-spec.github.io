@@ -65,6 +65,9 @@ main{max-width:1604px;margin:auto;padding:0 24px 20px}h1{font:900 46px/1.24 var(
 @media(max-width:899px){.judge{grid-template-columns:1fr}}
 @media(max-width:899px){.scale .on>b{font-size:14px}}
 @media(min-width:1280px){.hd{gap:8px}.lead{row-gap:16px;padding-top:14px}}
-.verdict,.market{grid-template-columns:1fr 1fr}.verdict{border-bottom-width:1px}.market{display:grid;gap:0 48px;padding:9px 0;border-bottom:3px solid var(--green)}.market p{font-size:14px;color:var(--mute);line-height:1.5}.market h2{color:var(--mute)}.day.big{grid-template-columns:repeat(3,1fr)}
+.verdict,.market{grid-template-columns:1fr 1fr}.verdict{border-bottom-width:3px}.market{display:grid;gap:0 48px;padding:9px 0;border-bottom:1px solid var(--rule)}.market p{font-size:14px;color:var(--mute);line-height:1.5}.market h2{color:var(--mute)}.day.big{grid-template-columns:repeat(3,1fr)}
 @media(max-width:899px){.verdict,.market{grid-template-columns:1fr}.market{gap:10px}.day.big{grid-template-columns:1fr}}
 @media(min-width:1280px){.share i{line-height:35px}.gap .t{height:35px}.verdict{margin-top:12px}.verdict>div{padding-block:9px 10px}.market{padding:7px 0 8px}.arts li{padding-top:10px}.art .side{gap:20px}.art .gap .t{height:34px}.made{margin-top:12px;row-gap:10px}.made .dots i{width:24px;height:24px}.src{gap:0 13px}}
+.stage{display:grid;grid-template-columns:1fr 1fr;gap:0 24px;border-top:1px solid var(--rule);padding-top:7px}.stage p{display:flex;gap:12px;align-items:center}.stage p>b{font-size:30px;font-weight:800;line-height:1.1;color:var(--green);letter-spacing:-.02em}.stage span{font-size:14px;color:var(--mute);line-height:1.4}.stage strong{display:block;color:var(--ink);font-size:16px}.judge{grid-template-columns:1fr;gap:4px}
+@media(max-width:899px){.stage{gap:0 12px}.stage p{display:block}}
+@media(min-width:900px){.judge{grid-template-columns:auto 1fr;gap:18px}.stage{border-top:0;padding:0 0 0 18px;border-left:1px solid var(--rule)}.stage p{gap:10px}.market{grid-template-columns:1.75fr 1fr}.stage strong{line-height:1.3}}

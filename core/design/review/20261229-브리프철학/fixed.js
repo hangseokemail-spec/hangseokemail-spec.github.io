@@ -53,7 +53,7 @@ async function pair(front, article) {
         for (const s of e.querySelectorAll('small')) if (!/\d+%.*\d+회/.test(t(s))) out.push(`비율과 센 횟수가 없음: ${t(s)}`);
       }
       // 어디까지 왔나에는 지금 몇 %인지 적고, 켜진 칸과 맞아야 한다
-      for (const on of $('.scale .on')) { const now = on.querySelector('[data-now]'), v = now ? parseFloat(t(now)) : NaN, at = [...on.parentElement.children].indexOf(on); if (isNaN(v)) { if (!now || !/\d/.test(t(now))) out.push('어디까지 왔나에 지금 값이 없음'); } else if (at !== (v < 2 ? 0 : v <= 20 ? 1 : 2)) out.push(`지금 값 ${v}%와 켜진 칸이 다름`); }
+      for (const e of $('.stage p')) { const now = e.querySelector('[data-now]'), v = now ? parseFloat(t(now)) : NaN, said = t(e.querySelector('strong')); if (!now || !/\d/.test(t(now))) out.push('어디까지 왔나에 지금 값이 없음'); else if (/%/.test(t(now)) && said !== (v < 2 ? '막 시작' : v <= 20 ? '퍼지는 중' : '자리 잡음')) out.push(`지금 값 ${v}%와 단계 이름이 다름: ${said}`); }
       for (const e of $('.src span')) if (!/\d/.test(t(e.querySelector('small') || e))) out.push(`출처에 날짜가 없음: ${t(e)}`);
       // 한 화면
       if (document.documentElement.scrollWidth > w) out.push('가로로 넘침');
