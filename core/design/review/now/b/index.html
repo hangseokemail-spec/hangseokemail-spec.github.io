@@ -29,17 +29,17 @@
   </header>
   <p id="stale" class="stale" role="alert" hidden></p>
   <main class="grid">
-    <section class="box need" aria-labelledby="h-need"><div class="ht"><h2 id="h-need">석스님 답</h2><span class="meta">여기서 바로 답하실 수 있습니다.</span></div><p id="sent" class="sent" role="status"></p><div id="need"></div></section>
+    <section class="box need" aria-labelledby="h-need"><div class="ht"><h2 id="h-need">석스님 답</h2><span class="meta hint">여기서 바로 답하실 수 있습니다.</span></div><p id="sent" class="sent" role="status"></p><div id="need"></div></section>
     <section class="box stuck" aria-labelledby="h-stuck"><div class="ht"><h2 id="h-stuck">막힌 것</h2><a class="open" href="/workroom/">작업실에서 보기</a></div><div id="stuck"></div></section>
     <section class="box next" aria-labelledby="h-next"><h2 id="h-next">다음 마감</h2><div id="next"></div></section>
-    <section class="track" aria-labelledby="h-line"><h2 id="h-line">그다음 일정</h2><ol id="line" class="line"></ol><p id="undated" class="undated"></p></section>
-    <section class="box doing" aria-labelledby="h-doing"><h2 id="h-doing">하는 중</h2><div id="doing"></div></section>
+    <section class="track" aria-labelledby="h-line"><h2 id="h-line">그다음 일정</h2><ol id="line" class="line"></ol><h3>금융 앱 상태</h3><p id="undated" class="undated"></p></section>
+    <section class="box doing" aria-labelledby="h-doing"><div class="ht"><h2 id="h-doing">하는 중</h2><span class="meta" id="unsure"></span></div><div id="doing"></div></section>
     <section class="box done" aria-labelledby="h-done"><h2 id="h-done">방금 끝난 일</h2><div id="done"></div></section>
   </main>
   <footer id="watch" class="watch"></footer>
 </div>
 <script src="now.js?v=1" defer></script>
 <!-- 글자 맞춤(양쪽 정렬 + 줄마다 글자 사이 고르게). 공용 core/ui/textfit.js, 지우지 마세요 -->
-<script src="/core/ui/textfit.js?v=4" data-all data-phone="left" data-words data-skip=".head,.watch,.meta,.links" defer></script>
+<script src="/core/ui/textfit.js?v=4" data-all data-phone="left" data-words data-skip=".head,.watch,.meta,.links,.line p:not(.names)" defer></script>
 </body>
 </html>

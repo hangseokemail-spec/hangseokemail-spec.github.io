@@ -23,6 +23,10 @@ button{font:inherit;color:inherit;cursor:pointer}
 .row b{font-weight:600}
 .meta{font-size:14px;color:var(--mute);margin-top:2px}
 .meta span{white-space:nowrap}
+/* 가운뎃점은 앞에 그리고, 줄 첫머리에 온 것은 칸 밖으로 나가 잘린다 */
+p.meta{display:flex;flex-wrap:wrap;column-gap:14px;overflow:hidden}
+p.meta span{position:relative}
+p.meta span+span::before{content:"·";position:absolute;left:-9px}
 .done .meta span{white-space:normal}
 .done .meta span:last-child{white-space:nowrap}
 .from{display:flex;justify-content:space-between;align-items:center;gap:12px;min-height:28px}
@@ -39,12 +43,15 @@ button{font:inherit;color:inherit;cursor:pointer}
 .opts button,.main,.quiet{min-height:44px;padding:8px 16px;border-radius:12px;border:1px solid var(--line);background:#fff;text-align:left;font-weight:600}
 .opts .rec{font-size:14px;color:#256848;background:#e6f2ea;border-radius:8px;padding:2px 8px;margin-left:8px}
 .opts .pick{border:2px solid var(--main);padding:7px 15px}
-.opts .main:disabled{background:#eee5da;border-color:#eee5da;color:var(--mute);cursor:default}
+.opts .main:disabled{background:none;border:1px dashed #cdbda8;font-weight:400;color:var(--mute);cursor:default}
 .open{font-size:14px;display:inline-flex;align-items:center;min-height:44px;color:var(--ink);font-weight:600;text-underline-offset:4px}
 .ht{display:flex;align-items:baseline;justify-content:space-between;gap:12px;flex-wrap:wrap}
 .ht .meta{margin:0}
 .ht .open{margin:-10px 0}
 .sent{color:var(--green);font-weight:600}
+.fail{color:var(--red);font-weight:700}
+.calm .hint{display:none}
+.sent:not(:empty)+div{border-top:1px solid var(--line);margin-top:8px}
 .sent:empty{display:none}
 .opts .main,.main{background:var(--main);border-color:var(--main);color:#fff;text-align:center}
 .quiet{text-align:center}

@@ -22,6 +22,6 @@
   {"id": "etf", "name": "액티브 ETF, 구루", "jobs": ["etf-board", "gaps-fill-13f"], "later": "2월 18일 뒤 다시 봄"},
   {"id": "chart", "name": "차트 시그널", "jobs": ["chart-daily"], "later": "날짜 안 정함", "url": "/chart/"},
   {"id": "acct", "name": "계좌별 추천, 매매 알림", "jobs": ["wealth-acct", "wealth-trigger-watch"], "later": "검증과 석스님 승인 뒤에 켬"},
-  {"id": "map", "name": "금융 앱 노선도", "jobs": ["finance-map"], "later": "날짜 안 정함", "url": "/map/"}
+  {"id": "map", "name": "노선도 자동 점검", "jobs": ["finance-map"], "later": "날짜 안 정함", "url": "/map/"}
  ]
 }

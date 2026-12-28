@@ -18,10 +18,12 @@
   const today = () => kst(new Date(now()).toISOString()).day;
   const clock = at => { const k = kst(at); return k.day === today() ? k.hm : `${k.md} ${k.hm}`; };
   const ago = at => { const m = Math.floor(age(at)); return m < 1 ? '방금' : m < 60 ? `${m}분 전` : m < 1440 ? `${Math.floor(m / 60)}시간 전` : `${Math.floor(m / 1440)}일 전`; };
+  const tie = t => t.split(', ').map(x => x.replace(/ /g, '\u00a0')).join(', ');   // 앱 이름 하나가 두 줄로 갈라지지 않게
+  const md = at => { const d = new Date(Date.parse(at) + 9 * 36e5); return `${d.getUTCMonth() + 1}/${d.getUTCDate()}`; };
   const due = n => { const k = kst(n.at), d = Math.round((Date.parse(k.day) - Date.parse(today())) / 86400e3);
     return (d === 0 ? '오늘' : d === 1 ? '내일' : k.md) + (n.day ? '' : ' ' + k.hm); };
   const dot = (...a) => a.filter(Boolean).join(' · ');
-  const meta = (s, ...rest) => { const p = el('p', 'meta'); [s && el('span', 's', s), ...rest.map(t => t && el('span', '', t))].filter(Boolean).forEach((x, i) => p.append(i ? ' · ' : '', x)); return p; };
+  const meta = (s, ...rest) => { const p = el('p', 'meta'); [s && el('span', 's', s), ...rest.map(t => t && el('span', '', t))].filter(Boolean).forEach((x, i) => p.append(i ? ' ' : '', x)); return p; };
 
   /* 목록 하나: 처음엔 n줄, 나머지는 눌러서 */
   function list(id, rows, n, make, empty, foot, hid) {
@@ -56,10 +58,10 @@
         const me = asking; setTimeout(() => { me.wait = false; draw(); }, 600); };
       o.append(b);
     }
-    const go = el('button', 'main', !mine ? '위에서 하나를 골라 주세요' : mine.busy ? '보내는 중' : '고른 답 보내기');
+    const go = el('button', 'main', !mine ? '위에서 하나를 골라 주세요' : mine.busy ? '보내는 중' : mine.again ? '다시 보내기' : '고른 답 보내기');
     go.type = 'button'; go.dataset.f = n.id + 'go'; go.disabled = !mine || mine.wait || mine.busy; go.onclick = () => send(n);
     o.append(go);
-    if (note && note.id === n.id) o.append(el('p', '', note.t));
+    if (note && note.id === n.id) o.append(el('p', 'fail', note.t));
     r.append(o);
     return r;
   }
@@ -74,7 +76,7 @@
       setTimeout(() => { sent = ''; draw(); }, 8000);
       await pull();
     } catch (e) {
-      asking = null; note = { id: n.id, t: !(e instanceof TypeError) && e.message || '답을 보내지 못했습니다. 다시 골라 주세요.' }; draw();
+pick.busy = false; pick.again = true; note = { id: n.id, t: !(e instanceof TypeError) && e.message || '답을 보내지 못했습니다. 다시 보내 주세요.' }; draw();   // 고른 답은 그대로 둔다. 연결 오류의 영어 문구는 띄우지 않는다
     }
   }
 
@@ -93,17 +95,20 @@
     if (line !== last) $('say').textContent = last = line;
     list('need', D.need, 3, needRow, '작업실로 온 질문이 없습니다.');
     $('sent').textContent = sent;
-    list('stuck', D.stuck, 4, s => el('div', 'row', el('p', '', el('b', '', s.title)), meta('', s.why, s.who, s.project, s.since && ago(s.since))), '막혔다고 알린 일이 없습니다.');
-    if (B) document.querySelector('.grid').classList.toggle('calm', !q);   // 고를 것이 없으면 위 세 칸을 나란히 줄이고 아래 목록을 늘린다
-    list('next', B ? next.slice(0, 1) : next, 3, n => el('div', 'row', B ? el('p', 'date', due(n)) : null, el('p', '', !B && el('span', 'when', due(n) + ' '), n.title),
+    list('stuck', D.stuck, 4, s => el('div', 'row', el('p', '', el('b', '', s.title)), meta('', s.why, s.who, s.project, s.since && ago(s.since))), '막혔다고 알린 일이 없습니다.', D.stuck.length && '석스님이 하실 일은 검은 테두리 칸에 모읍니다.');
+    document.querySelector('main').classList.toggle('calm', !q);   // 고를 것이 없으면 위 세 칸을 나란히 줄이고 아래 목록을 늘린다
+    list('next', B ? next.slice(0, 1) : next, 3, n => el('div', 'row', B ? el('p', 'date', due(n), /^\d/.test(due(n)) ? null : el('span', 'day', md(n.at))) : null, el('p', '', !B && el('span', 'when', due(n) + ' '), n.title),
       n.of ? meta('', n.off ? 'AI가 맡은 일, 자동 작업은 그때 켤 예정' : 'AI가 맡은 일, 자동 작업은 이미 켜 둠') : null), '정해 둔 마감이 없습니다.');
     const work = [...D.doing, ...D.given.map(g => ({ ...g, given: 1 }))];
-    list('doing', work, B && q ? 3 : 5, d => { const [c, t] = d.given ? ['unknown', '맡김, 시작은 확인 안 됨'] : doState(d);
+    const lost = work.filter(d => d.given || doState(d)[0] === 'unknown').length;
+    $('h-need').textContent = !q && self ? '직접 하실 일' : '석스님 답';
+    $('unsure').textContent = lost ? `이 가운데 ${lost}건은 지금 하는지 확인 안 됨` : '';
+    list('doing', work, B && q ? 3 : 7, d => { const [c, t] = d.given ? ['unknown', '맡김, 시작은 확인 안 됨'] : doState(d);
       return el('div', 'row ' + c, el('p', '', d.task), meta(t, d.who, d.project, `${d.proof} ${ago(d.seen)}`)); }, '최근 두 시간 안에 보고나 커밋을 남긴 일이 없습니다.', D.lost && `두 시간 넘게 소식이 없어 뺀 일 ${D.lost}건`,
       rest => { const u = rest.filter(d => d.given || doState(d)[0] === 'unknown').length; return u ? ` (확인 안 된 일 ${u}건)` : ''; });
-    list('done', D.done, B && q ? 3 : 5, d => el('div', 'row', el('p', '', d.task), meta('', d.result, d.who, d.project, ago(d.seen))), '최근 여섯 시간 안에 끝났다고 알린 일이 없습니다.');
+    list('done', D.done, B && q ? 3 : 7, d => el('div', 'row', el('p', '', d.task), meta('', d.result, d.who, d.project, ago(d.seen))), '최근 여섯 시간 안에 끝났다고 알린 일이 없습니다.');
     /* 앱은 상태와 켤 때가 같은 것끼리 한 줄로. 켜진 것이 먼저, 그다음 켤 날 차례 */
-    const G = new Map(), nm = as => as.map(a => a.name).join(', ');
+    const G = new Map(), nm = as => tie(as.map(a => a.name).join(', '));
     for (const a of D.apps) { const k = a.state === 'on' ? APP.on : dot(APP[a.state], back(a)); G.has(k) ? G.get(k).push(a) : G.set(k, [a]); }
     const sets = [...G].sort((x, y) => rank(x[1][0]) - rank(y[1][0]));
     if (!B) list('apps', sets, 6, ([k, as]) => el('div', 'row ' + as[0].state, meta(k, as[0].state === 'on' && as[0].ran && `마지막 실행 ${clock(as[0].ran)}`), el('p', '', nm(as))), '금융 앱 목록을 읽지 못했습니다.');
@@ -113,7 +118,7 @@
       for (const n of next.slice(1)) { const d = kst(n.at).day; if (!stops.has(d)) stops.set(d, []); stops.get(d).push(n); }
       for (const ns of stops.values()) {
         const li = el('li', '', el('p', 'date', due({ ...ns[0], day: true })));
-        for (const n of ns) { const [head, names] = n.title.split(/:\s(.+)/); li.append(el('p', '', !n.day && el('b', '', kst(n.at).hm + ' '), head)); if (names || n.of) li.append(el('p', 'names', names || `자동 작업은 ${n.off ? '그때 켤 예정' : '이미 켜 둠'}`)); }
+        for (const n of ns) { const [head, names] = n.title.split(/:\s(.+)/); li.append(el('p', '', !n.day && el('b', '', kst(n.at).hm + ' '), head)); if (names || n.of) li.append(el('p', 'names', names ? tie(names) : `자동 작업은 ${n.off ? '그때 켤 예정' : '이미 켜 둠'}`)); }
         st.push(li);
       }
       const k = st.map(x => x.outerHTML).join('');

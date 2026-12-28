@@ -97,7 +97,7 @@ h2{font-size:16px;font-weight:700;margin-bottom:8px}
 a{color:inherit}
 button{font:inherit;color:inherit;cursor:pointer}
 :focus-visible{outline:3px solid #e8a13a;outline-offset:2px}
-.app{max-width:1440px;margin:0 auto;padding:20px 24px;min-height:100dvh;display:flex;flex-direction:column;gap:16px}
+.app{max-width:1440px;margin:0 auto;padding:16px 24px;min-height:100dvh;display:flex;flex-direction:column;gap:16px}
 .head{display:flex;align-items:flex-start;justify-content:space-between;gap:24px}
 .links{display:flex;gap:8px;flex:none}
 .links a{border:1px solid #d8cbb8;display:flex;align-items:center;min-height:44px;padding:0 16px;border-radius:12px;background:var(--card);text-decoration:none;font-weight:600;font-size:14px;white-space:nowrap}
@@ -107,11 +107,15 @@ button{font:inherit;color:inherit;cursor:pointer}
 .need.has{box-shadow:inset 0 0 0 2px var(--main)}
 .stuck.has{box-shadow:inset 0 0 0 2px #dfa09a}
 .stuck.has h2{color:var(--red)}
-.row{padding:10px 0;border-top:1px solid var(--line)}
+.row{padding:8px 0;border-top:1px solid var(--line)}
 .row:first-child{border-top:0;padding-top:4px}
 .row b{font-weight:600}
 .meta{font-size:14px;color:var(--mute);margin-top:2px}
 .meta span{white-space:nowrap}
+/* 가운뎃점은 앞에 그리고, 줄 첫머리에 온 것은 칸 밖으로 나가 잘린다 */
+p.meta{display:flex;flex-wrap:wrap;column-gap:14px;overflow:hidden}
+p.meta span{position:relative}
+p.meta span+span::before{content:"·";position:absolute;left:-9px}
 .done .meta span{white-space:normal}
 .done .meta span:last-child{white-space:nowrap}
 .from{display:flex;justify-content:space-between;align-items:center;gap:12px;min-height:28px}
@@ -128,12 +132,15 @@ button{font:inherit;color:inherit;cursor:pointer}
 .opts button,.main,.quiet{min-height:44px;padding:8px 16px;border-radius:12px;border:1px solid var(--line);background:#fff;text-align:left;font-weight:600}
 .opts .rec{font-size:14px;color:#256848;background:#e6f2ea;border-radius:8px;padding:2px 8px;margin-left:8px}
 .opts .pick{border:2px solid var(--main);padding:7px 15px}
-.opts .main:disabled{background:#eee5da;border-color:#eee5da;color:var(--mute);cursor:default}
+.opts .main:disabled{background:none;border:1px dashed #cdbda8;font-weight:400;color:var(--mute);cursor:default}
 .open{font-size:14px;display:inline-flex;align-items:center;min-height:44px;color:var(--ink);font-weight:600;text-underline-offset:4px}
 .ht{display:flex;align-items:baseline;justify-content:space-between;gap:12px;flex-wrap:wrap}
 .ht .meta{margin:0}
 .ht .open{margin:-10px 0}
 .sent{color:var(--green);font-weight:600}
+.fail{color:var(--red);font-weight:700}
+.calm .hint{display:none}
+.sent:not(:empty)+div{border-top:1px solid var(--line);margin-top:8px}
 .sent:empty{display:none}
 .opts .main,.main{background:var(--main);border-color:var(--main);color:#fff;text-align:center}
 .quiet{text-align:center}
@@ -144,30 +151,33 @@ button{font:inherit;color:inherit;cursor:pointer}
 .lock input{min-height:48px;padding:0 16px;font:inherit;border:1px solid var(--line);border-radius:12px;background:#fff}
 .need{grid-column:span 7;grid-row:span 2}.stuck,.next{grid-column:span 5}.doing{grid-column:span 7}.done{grid-column:span 5}
 .need .opts{grid-template-columns:1fr 1fr}.need .opts>p,.need .opts .main{grid-column:1/-1}
-.grid{grid-template-rows:none;align-content:start}
+.grid{grid-template-rows:none;align-content:start;flex:none}
 .calm .need,.calm .stuck,.calm .next{grid-column:span 4;grid-row:auto}
-.track{grid-column:1/-1;padding:4px 0}
-.line{list-style:none;padding:0;display:grid;grid-auto-flow:column;grid-auto-columns:auto;margin-top:4px}
-.line li{position:relative;padding:28px 16px 0 0}
+.track{grid-column:1/-1}
+.line{list-style:none;padding:0;display:grid;grid-template-columns:repeat(4,1fr);margin-top:4px}
+.line li{position:relative;padding:24px 16px 0 0}
 .line li::before{content:"";position:absolute;left:0;right:0;top:8px;height:4px;background:var(--green)}
 /* 선은 마지막 역에서 끝난다 */
 .line li:last-child::before{right:auto;width:12px}
 .line li::after{content:"";position:absolute;left:0;top:0;width:20px;height:20px;border-radius:50%;background:var(--bg);border:4px solid var(--green)}
 .date{font-size:30px;font-weight:700;line-height:1.25}
+.day{font-size:22px;margin-left:12px;color:var(--mute)}
 .line .date{font-size:22px}
 .line .names{color:var(--mute)}
-.undated{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:8px 16px;margin-top:12px;font-size:14px;line-height:1.45;color:var(--mute)}
+.undated{display:grid;grid-template-columns:repeat(4,1fr);gap:8px 0;font-size:14px;line-height:1.45;color:var(--mute)}
+.undated>span{padding-right:16px}
+h3{font-size:16px;font-weight:700;margin:4px 0 0}
 .undated b{display:block;color:var(--ink)}
 @media (max-width:1000px){
   .box{grid-column:1/-1;grid-row:auto}.stuck,.next{grid-column:span 6}.calm .need{grid-column:1/-1}.calm .stuck,.calm .next{grid-column:span 6}
-  .line{grid-auto-flow:row}.line li{padding:0 0 20px 36px}
+  .undated{grid-template-columns:1fr 1fr}.line{grid-template-columns:1fr}.line li{padding:0 0 20px 36px}
   .line li::before{left:8px;right:auto;top:0;bottom:0;width:4px;height:auto}
   .line li:first-child::before{top:12px}.line li:last-child::before{bottom:auto;width:4px;height:12px}
   .line li::after{top:8px}
 }
 @media (max-width:640px){
   h1,.date{font-size:22px}  .app{padding:16px;gap:12px}.head{flex-direction:column;gap:12px}
-  .grid{display:flex;flex-direction:column;gap:12px}.box{padding:16px}.need .opts{grid-template-columns:1fr}
+  .grid{display:flex;flex-direction:column;gap:12px}.box{padding:16px}.need .opts,.undated{grid-template-columns:1fr}
 }
 </style>
 </head>
@@ -188,17 +198,17 @@ button{font:inherit;color:inherit;cursor:pointer}
   </header>
   <p id="stale" class="stale" role="alert" hidden></p>
   <main class="grid">
-    <section class="box need" aria-labelledby="h-need"><div class="ht"><h2 id="h-need">석스님 답</h2><span class="meta">여기서 바로 답하실 수 있습니다.</span></div><p id="sent" class="sent" role="status"></p><div id="need"></div></section>
+    <section class="box need" aria-labelledby="h-need"><div class="ht"><h2 id="h-need">석스님 답</h2><span class="meta hint">여기서 바로 답하실 수 있습니다.</span></div><p id="sent" class="sent" role="status"></p><div id="need"></div></section>
     <section class="box stuck" aria-labelledby="h-stuck"><div class="ht"><h2 id="h-stuck">막힌 것</h2><a class="open" href="/workroom/">작업실에서 보기</a></div><div id="stuck"></div></section>
     <section class="box next" aria-labelledby="h-next"><h2 id="h-next">다음 마감</h2><div id="next"></div></section>
-    <section class="track" aria-labelledby="h-line"><h2 id="h-line">그다음 일정</h2><ol id="line" class="line"></ol><p id="undated" class="undated"></p></section>
-    <section class="box doing" aria-labelledby="h-doing"><h2 id="h-doing">하는 중</h2><div id="doing"></div></section>
+    <section class="track" aria-labelledby="h-line"><h2 id="h-line">그다음 일정</h2><ol id="line" class="line"></ol><h3>금융 앱 상태</h3><p id="undated" class="undated"></p></section>
+    <section class="box doing" aria-labelledby="h-doing"><div class="ht"><h2 id="h-doing">하는 중</h2><span class="meta" id="unsure"></span></div><div id="doing"></div></section>
     <section class="box done" aria-labelledby="h-done"><h2 id="h-done">방금 끝난 일</h2><div id="done"></div></section>
   </main>
   <footer id="watch" class="watch"></footer>
 </div>
 <script>/* 검수용: 가짜 자료를 넣고, 시계를 12/28 21:30에 맞춘다. 실제 서버와 이어지지 않는다 */
-const B={"v": 1, "at": "2026-12-28T21:30:00+09:00", "need": [], "stuck": [], "next": [{"kind": "plan", "title": "나머지 자료 받기, 채점, 고장 감시", "at": "2026-12-29T23:59:59+09:00", "day": true, "off": 4, "of": 4}, {"kind": "plan", "title": "새 신문 첫 호(빠르면 12/29)", "at": "2026-12-30T08:30:00+09:00", "day": false, "off": 0, "of": 1}, {"kind": "plan", "title": "금융 앱 다시 켜기: 실적 레이더, 기업 TOP100, 시장국면, 펀더멘털 저울, 타점(급락 위험만)", "at": "2026-12-31T23:59:59+09:00", "day": true, "off": 6, "of": 6}, {"kind": "plan", "title": "금융 앱을 '검증 전' 표시로 켜기: 대세 협의체, 판단 기준, 석스 콜, 추천 포트", "at": "2027-01-04T23:59:59+09:00", "day": true, "off": 5, "of": 5}], "doing": [], "given": [], "done": [], "lost": 0, "running": 0, "apps": [{"id": "brief", "name": "새 신문(브리프와 석코노미)", "url": "/brief/", "state": "on", "on": 3, "of": 3, "ran": null, "day": null}, {"id": "radar", "name": "실적 레이더", "url": "/radar/v3/", "state": "off", "on": 0, "of": 2, "ran": null, "day": null, "back": "2026-12-31T23:59:59+09:00", "back_day": true}, {"id": "top100", "name": "기업 TOP100", "url": null, "state": "off", "on": 0, "of": 1, "ran": null, "day": null, "back": "2026-12-31T23:59:59+09:00", "back_day": true}, {"id": "regime", "name": "시장국면", "url": "/regime/", "state": "off", "on": 0, "of": 1, "ran": null, "day": null, "back": "2026-12-31T23:59:59+09:00", "back_day": true}, {"id": "fund", "name": "펀더멘털 저울", "url": "/fund/", "state": "off", "on": 0, "of": 1, "ran": null, "day": null, "back": "2026-12-31T23:59:59+09:00", "back_day": true}, {"id": "ta", "name": "타점(급락 위험만)", "url": "/ta/", "state": "off", "on": 0, "of": 1, "ran": null, "day": null, "back": "2026-12-31T23:59:59+09:00", "back_day": true}, {"id": "stance", "name": "대세 협의체", "url": null, "state": "off", "on": 0, "of": 2, "ran": null, "day": null, "back": "2027-01-04T23:59:59+09:00", "back_day": true}, {"id": "criteria", "name": "판단 기준", "url": null, "state": "off", "on": 0, "of": 1, "ran": null, "day": null, "back": "2027-01-04T23:59:59+09:00", "back_day": true}, {"id": "pb", "name": "석스 콜", "url": "/pb/", "state": "off", "on": 0, "of": 1, "ran": null, "day": null, "back": "2027-01-04T23:59:59+09:00", "back_day": true}, {"id": "ports", "name": "추천 포트", "url": null, "state": "off", "on": 0, "of": 1, "ran": null, "day": null, "back": "2027-01-04T23:59:59+09:00", "back_day": true}, {"id": "etf", "name": "액티브 ETF, 구루", "url": null, "state": "off", "on": 0, "of": 2, "ran": null, "day": null, "later": "2월 18일 뒤 다시 봄"}, {"id": "chart", "name": "차트 시그널", "url": "/chart/", "state": "off", "on": 0, "of": 1, "ran": null, "day": null, "later": "날짜 안 정함"}, {"id": "acct", "name": "계좌별 추천, 매매 알림", "url": null, "state": "off", "on": 0, "of": 2, "ran": null, "day": null, "later": "검증과 석스님 승인 뒤에 켬"}, {"id": "map", "name": "금융 앱 노선도", "url": "/map/", "state": "off", "on": 0, "of": 1, "ran": null, "day": null, "later": "날짜 안 정함"}], "apps_day_at": null, "watch": [{"name": "서버 작업 기록", "at": "2026-12-28T21:18:00+09:00", "state": "ok", "limit": 90}, {"name": "작업실 상태", "at": "2026-12-28T21:27:00+09:00", "state": "ok", "limit": 20}, {"name": "집 컴퓨터", "at": "2026-12-28T21:25:00+09:00", "state": "ok", "limit": 20}, {"name": "허브 사본", "at": "2026-12-28T21:29:00+09:00", "state": "ok", "limit": 20}, {"name": "금융 앱 자료 점검", "at": "2026-12-28T20:05:00+09:00", "state": "off", "limit": 1560}], "bad": []},T0=Date.now(),AT=Date.parse(B.at),_n=Date.now.bind(Date);Date.now=()=>AT+_n()-T0;
+const B={"v": 1, "at": "2026-12-28T21:30:00+09:00", "need": [], "stuck": [], "next": [{"kind": "plan", "title": "나머지 자료 받기, 채점, 고장 감시", "at": "2026-12-29T23:59:59+09:00", "day": true, "off": 4, "of": 4}, {"kind": "plan", "title": "새 신문 첫 호(빠르면 12/29)", "at": "2026-12-30T08:30:00+09:00", "day": false, "off": 0, "of": 1}, {"kind": "plan", "title": "금융 앱 다시 켜기: 실적 레이더, 기업 TOP100, 시장국면, 펀더멘털 저울, 타점(급락 위험만)", "at": "2026-12-31T23:59:59+09:00", "day": true, "off": 6, "of": 6}, {"kind": "plan", "title": "금융 앱을 '검증 전' 표시로 켜기: 대세 협의체, 판단 기준, 석스 콜, 추천 포트", "at": "2027-01-04T23:59:59+09:00", "day": true, "off": 5, "of": 5}], "doing": [], "given": [], "done": [], "lost": 0, "running": 0, "apps": [{"id": "brief", "name": "새 신문(브리프와 석코노미)", "url": "/brief/", "state": "on", "on": 3, "of": 3, "ran": null, "day": null}, {"id": "radar", "name": "실적 레이더", "url": "/radar/v3/", "state": "off", "on": 0, "of": 2, "ran": null, "day": null, "back": "2026-12-31T23:59:59+09:00", "back_day": true}, {"id": "top100", "name": "기업 TOP100", "url": null, "state": "off", "on": 0, "of": 1, "ran": null, "day": null, "back": "2026-12-31T23:59:59+09:00", "back_day": true}, {"id": "regime", "name": "시장국면", "url": "/regime/", "state": "off", "on": 0, "of": 1, "ran": null, "day": null, "back": "2026-12-31T23:59:59+09:00", "back_day": true}, {"id": "fund", "name": "펀더멘털 저울", "url": "/fund/", "state": "off", "on": 0, "of": 1, "ran": null, "day": null, "back": "2026-12-31T23:59:59+09:00", "back_day": true}, {"id": "ta", "name": "타점(급락 위험만)", "url": "/ta/", "state": "off", "on": 0, "of": 1, "ran": null, "day": null, "back": "2026-12-31T23:59:59+09:00", "back_day": true}, {"id": "stance", "name": "대세 협의체", "url": null, "state": "off", "on": 0, "of": 2, "ran": null, "day": null, "back": "2027-01-04T23:59:59+09:00", "back_day": true}, {"id": "criteria", "name": "판단 기준", "url": null, "state": "off", "on": 0, "of": 1, "ran": null, "day": null, "back": "2027-01-04T23:59:59+09:00", "back_day": true}, {"id": "pb", "name": "석스 콜", "url": "/pb/", "state": "off", "on": 0, "of": 1, "ran": null, "day": null, "back": "2027-01-04T23:59:59+09:00", "back_day": true}, {"id": "ports", "name": "추천 포트", "url": null, "state": "off", "on": 0, "of": 1, "ran": null, "day": null, "back": "2027-01-04T23:59:59+09:00", "back_day": true}, {"id": "etf", "name": "액티브 ETF, 구루", "url": null, "state": "off", "on": 0, "of": 2, "ran": null, "day": null, "later": "2월 18일 뒤 다시 봄"}, {"id": "chart", "name": "차트 시그널", "url": "/chart/", "state": "off", "on": 0, "of": 1, "ran": null, "day": null, "later": "날짜 안 정함"}, {"id": "acct", "name": "계좌별 추천, 매매 알림", "url": null, "state": "off", "on": 0, "of": 2, "ran": null, "day": null, "later": "검증과 석스님 승인 뒤에 켬"}, {"id": "map", "name": "노선도 자동 점검", "url": "/map/", "state": "off", "on": 0, "of": 1, "ran": null, "day": null, "later": "날짜 안 정함"}], "apps_day_at": null, "watch": [{"name": "서버 작업 기록", "at": "2026-12-28T21:18:00+09:00", "state": "ok", "limit": 90}, {"name": "작업실 상태", "at": "2026-12-28T21:27:00+09:00", "state": "ok", "limit": 20}, {"name": "집 컴퓨터", "at": "2026-12-28T21:25:00+09:00", "state": "ok", "limit": 20}, {"name": "허브 사본", "at": "2026-12-28T21:29:00+09:00", "state": "ok", "limit": 20}, {"name": "금융 앱 자료 점검", "at": "2026-12-28T20:05:00+09:00", "state": "off", "limit": 1560}], "bad": []},T0=Date.now(),AT=Date.parse(B.at),_n=Date.now.bind(Date);Date.now=()=>AT+_n()-T0;
 window.fetch=async(u,o)=>{if(String(u).includes('answer')){const id=JSON.parse(o.body).id;B.need=B.need.filter(n=>n.id!==id);return new Response('{"ok":true}')}return new Response(JSON.stringify({...B,at:new Date(Date.now()).toISOString()}))};</script><script>/* 지금 하는 일(2026-12-28 석스님 "하는 일을 실시간으로 알 수 있는 모니터링 도구"). 자료는 GET /api/workroom/board 한 곳(core/workroom/board.py).
    20초마다 새로 읽고, 나이는 화면이 매번 다시 센다. 연결이 끊기면 '확인됨'이 저절로 '모름'으로 바뀐다. 남이 쓴 글은 모두 textContent로만 넣는다. */
 (() => {
@@ -219,10 +229,12 @@ window.fetch=async(u,o)=>{if(String(u).includes('answer')){const id=JSON.parse(o
   const today = () => kst(new Date(now()).toISOString()).day;
   const clock = at => { const k = kst(at); return k.day === today() ? k.hm : `${k.md} ${k.hm}`; };
   const ago = at => { const m = Math.floor(age(at)); return m < 1 ? '방금' : m < 60 ? `${m}분 전` : m < 1440 ? `${Math.floor(m / 60)}시간 전` : `${Math.floor(m / 1440)}일 전`; };
+  const tie = t => t.split(', ').map(x => x.replace(/ /g, '\u00a0')).join(', ');   // 앱 이름 하나가 두 줄로 갈라지지 않게
+  const md = at => { const d = new Date(Date.parse(at) + 9 * 36e5); return `${d.getUTCMonth() + 1}/${d.getUTCDate()}`; };
   const due = n => { const k = kst(n.at), d = Math.round((Date.parse(k.day) - Date.parse(today())) / 86400e3);
     return (d === 0 ? '오늘' : d === 1 ? '내일' : k.md) + (n.day ? '' : ' ' + k.hm); };
   const dot = (...a) => a.filter(Boolean).join(' · ');
-  const meta = (s, ...rest) => { const p = el('p', 'meta'); [s && el('span', 's', s), ...rest.map(t => t && el('span', '', t))].filter(Boolean).forEach((x, i) => p.append(i ? ' · ' : '', x)); return p; };
+  const meta = (s, ...rest) => { const p = el('p', 'meta'); [s && el('span', 's', s), ...rest.map(t => t && el('span', '', t))].filter(Boolean).forEach((x, i) => p.append(i ? ' ' : '', x)); return p; };
 
   /* 목록 하나: 처음엔 n줄, 나머지는 눌러서 */
   function list(id, rows, n, make, empty, foot, hid) {
@@ -257,10 +269,10 @@ window.fetch=async(u,o)=>{if(String(u).includes('answer')){const id=JSON.parse(o
         const me = asking; setTimeout(() => { me.wait = false; draw(); }, 600); };
       o.append(b);
     }
-    const go = el('button', 'main', !mine ? '위에서 하나를 골라 주세요' : mine.busy ? '보내는 중' : '고른 답 보내기');
+    const go = el('button', 'main', !mine ? '위에서 하나를 골라 주세요' : mine.busy ? '보내는 중' : mine.again ? '다시 보내기' : '고른 답 보내기');
     go.type = 'button'; go.dataset.f = n.id + 'go'; go.disabled = !mine || mine.wait || mine.busy; go.onclick = () => send(n);
     o.append(go);
-    if (note && note.id === n.id) o.append(el('p', '', note.t));
+    if (note && note.id === n.id) o.append(el('p', 'fail', note.t));
     r.append(o);
     return r;
   }
@@ -275,7 +287,7 @@ window.fetch=async(u,o)=>{if(String(u).includes('answer')){const id=JSON.parse(o
       setTimeout(() => { sent = ''; draw(); }, 8000);
       await pull();
     } catch (e) {
-      asking = null; note = { id: n.id, t: !(e instanceof TypeError) && e.message || '답을 보내지 못했습니다. 다시 골라 주세요.' }; draw();
+pick.busy = false; pick.again = true; note = { id: n.id, t: !(e instanceof TypeError) && e.message || '답을 보내지 못했습니다. 다시 보내 주세요.' }; draw();   // 고른 답은 그대로 둔다. 연결 오류의 영어 문구는 띄우지 않는다
     }
   }
 
@@ -294,17 +306,20 @@ window.fetch=async(u,o)=>{if(String(u).includes('answer')){const id=JSON.parse(o
     if (line !== last) $('say').textContent = last = line;
     list('need', D.need, 3, needRow, '작업실로 온 질문이 없습니다.');
     $('sent').textContent = sent;
-    list('stuck', D.stuck, 4, s => el('div', 'row', el('p', '', el('b', '', s.title)), meta('', s.why, s.who, s.project, s.since && ago(s.since))), '막혔다고 알린 일이 없습니다.');
-    if (B) document.querySelector('.grid').classList.toggle('calm', !q);   // 고를 것이 없으면 위 세 칸을 나란히 줄이고 아래 목록을 늘린다
-    list('next', B ? next.slice(0, 1) : next, 3, n => el('div', 'row', B ? el('p', 'date', due(n)) : null, el('p', '', !B && el('span', 'when', due(n) + ' '), n.title),
+    list('stuck', D.stuck, 4, s => el('div', 'row', el('p', '', el('b', '', s.title)), meta('', s.why, s.who, s.project, s.since && ago(s.since))), '막혔다고 알린 일이 없습니다.', D.stuck.length && '석스님이 하실 일은 검은 테두리 칸에 모읍니다.');
+    document.querySelector('main').classList.toggle('calm', !q);   // 고를 것이 없으면 위 세 칸을 나란히 줄이고 아래 목록을 늘린다
+    list('next', B ? next.slice(0, 1) : next, 3, n => el('div', 'row', B ? el('p', 'date', due(n), /^\d/.test(due(n)) ? null : el('span', 'day', md(n.at))) : null, el('p', '', !B && el('span', 'when', due(n) + ' '), n.title),
       n.of ? meta('', n.off ? 'AI가 맡은 일, 자동 작업은 그때 켤 예정' : 'AI가 맡은 일, 자동 작업은 이미 켜 둠') : null), '정해 둔 마감이 없습니다.');
     const work = [...D.doing, ...D.given.map(g => ({ ...g, given: 1 }))];
-    list('doing', work, B && q ? 3 : 5, d => { const [c, t] = d.given ? ['unknown', '맡김, 시작은 확인 안 됨'] : doState(d);
+    const lost = work.filter(d => d.given || doState(d)[0] === 'unknown').length;
+    $('h-need').textContent = !q && self ? '직접 하실 일' : '석스님 답';
+    $('unsure').textContent = lost ? `이 가운데 ${lost}건은 지금 하는지 확인 안 됨` : '';
+    list('doing', work, B && q ? 3 : 7, d => { const [c, t] = d.given ? ['unknown', '맡김, 시작은 확인 안 됨'] : doState(d);
       return el('div', 'row ' + c, el('p', '', d.task), meta(t, d.who, d.project, `${d.proof} ${ago(d.seen)}`)); }, '최근 두 시간 안에 보고나 커밋을 남긴 일이 없습니다.', D.lost && `두 시간 넘게 소식이 없어 뺀 일 ${D.lost}건`,
       rest => { const u = rest.filter(d => d.given || doState(d)[0] === 'unknown').length; return u ? ` (확인 안 된 일 ${u}건)` : ''; });
-    list('done', D.done, B && q ? 3 : 5, d => el('div', 'row', el('p', '', d.task), meta('', d.result, d.who, d.project, ago(d.seen))), '최근 여섯 시간 안에 끝났다고 알린 일이 없습니다.');
+    list('done', D.done, B && q ? 3 : 7, d => el('div', 'row', el('p', '', d.task), meta('', d.result, d.who, d.project, ago(d.seen))), '최근 여섯 시간 안에 끝났다고 알린 일이 없습니다.');
     /* 앱은 상태와 켤 때가 같은 것끼리 한 줄로. 켜진 것이 먼저, 그다음 켤 날 차례 */
-    const G = new Map(), nm = as => as.map(a => a.name).join(', ');
+    const G = new Map(), nm = as => tie(as.map(a => a.name).join(', '));
     for (const a of D.apps) { const k = a.state === 'on' ? APP.on : dot(APP[a.state], back(a)); G.has(k) ? G.get(k).push(a) : G.set(k, [a]); }
     const sets = [...G].sort((x, y) => rank(x[1][0]) - rank(y[1][0]));
     if (!B) list('apps', sets, 6, ([k, as]) => el('div', 'row ' + as[0].state, meta(k, as[0].state === 'on' && as[0].ran && `마지막 실행 ${clock(as[0].ran)}`), el('p', '', nm(as))), '금융 앱 목록을 읽지 못했습니다.');
@@ -314,7 +329,7 @@ window.fetch=async(u,o)=>{if(String(u).includes('answer')){const id=JSON.parse(o
       for (const n of next.slice(1)) { const d = kst(n.at).day; if (!stops.has(d)) stops.set(d, []); stops.get(d).push(n); }
       for (const ns of stops.values()) {
         const li = el('li', '', el('p', 'date', due({ ...ns[0], day: true })));
-        for (const n of ns) { const [head, names] = n.title.split(/:\s(.+)/); li.append(el('p', '', !n.day && el('b', '', kst(n.at).hm + ' '), head)); if (names || n.of) li.append(el('p', 'names', names || `자동 작업은 ${n.off ? '그때 켤 예정' : '이미 켜 둠'}`)); }
+        for (const n of ns) { const [head, names] = n.title.split(/:\s(.+)/); li.append(el('p', '', !n.day && el('b', '', kst(n.at).hm + ' '), head)); if (names || n.of) li.append(el('p', 'names', names ? tie(names) : `자동 작업은 ${n.off ? '그때 켤 예정' : '이미 켜 둠'}`)); }
         st.push(li);
       }
       const k = st.map(x => x.outerHTML).join('');
@@ -361,7 +376,7 @@ window.fetch=async(u,o)=>{if(String(u).includes('answer')){const id=JSON.parse(o
 })();
 </script>
 <!-- 글자 맞춤(양쪽 정렬 + 줄마다 글자 사이 고르게). 공용 core/ui/textfit.js, 지우지 마세요 -->
-<script data-all data-phone="left" data-words data-skip=".head,.watch,.meta,.links,.line">/* 석스 공용 글자 맞춤 — 양쪽 정렬 + 줄마다 글자 사이 고르게 (2026-12-10 석스님 "양쪽 정렬에만 신경쓰면 안되고.. 글자간 간격을 어느정도 비슷하게 맞춰.. 앞으로 모든글 적용")
+<script data-all data-phone="left" data-words data-skip=".head,.watch,.meta,.links,.line p:not(.names)">/* 석스 공용 글자 맞춤 — 양쪽 정렬 + 줄마다 글자 사이 고르게 (2026-12-10 석스님 "양쪽 정렬에만 신경쓰면 안되고.. 글자간 간격을 어느정도 비슷하게 맞춰.. 앞으로 모든글 적용")
    규칙 core/WRITING.md 3절 '문단 짜임', 쓰는 법 core/ui/README.md.
 
    붙이기:  <script src="/core/ui/textfit.js?v=1" defer><\/script>      기본으로 p·li·dd·blockquote·.j·[data-textfit] 를 다듬는다.
