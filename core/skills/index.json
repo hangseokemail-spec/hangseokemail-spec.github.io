@@ -44,9 +44,9 @@
   {
    "name": "seoks-cli-agents",
    "src": "core/skills/seoks-cli-agents/SKILL.md",
-   "pan": "2026-12-28",
-   "sha": "30b1b0d6cc3c",
-   "bytes": 8210,
+   "pan": "2026-12-29",
+   "sha": "4ece03da5b7f",
+   "bytes": 3978,
    "accounts": "AB"
   },
   {
@@ -92,9 +92,9 @@
   {
    "name": "seoks-hq-contact",
    "src": "core/skills/seoks-hq-contact/SKILL.md",
-   "pan": "2026-12-24",
-   "sha": "8c91b349ac12",
-   "bytes": 8196,
+   "pan": "2026-12-29",
+   "sha": "a7daf110919e",
+   "bytes": 3761,
    "accounts": "AB"
   },
   {
@@ -117,8 +117,8 @@
    "name": "seoks-start",
    "src": "core/skills/seoks-start/SKILL.md",
    "pan": "2026-12-29",
-   "sha": "a9f8b420701d",
-   "bytes": 4345,
+   "sha": "d81cd77ed318",
+   "bytes": 4753,
    "accounts": "AB"
   },
   {
