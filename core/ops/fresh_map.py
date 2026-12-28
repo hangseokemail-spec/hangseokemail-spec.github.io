@@ -58,7 +58,7 @@ SPEC = {
     's_text':   [dict(n='회사별 큰 소식', f='l:share/news.json', k='made', age_h=26), dict(n='소식 AI 판단', jb='share-news', f='l:share/news.json', stop='feeds.judge.stop')],
     's_rep':    [dict(n='리포트 소화 묶음', j='digest-build', age_h=30), dict(n='리포트 받아 오기', j='report-sync', age_h=30)],
     's_earn':   [dict(n='실적 녹취 모으기', j='earnings-collect', age_h=30), dict(n='실적 일정·숫자(핀허브)', j='fh-earnings', age_h=30)],
-    's_px':     [dict(n='시세 풀 미국 종가', f='h:core/data/prices/status.json', k='daily.us.asof', want='us', due='07:05')],
+    's_px':     [dict(n='미국 종가', f='h:core/data/prices/status.json', k='daily.us.asof', want='us', due='07:05')],
     's_mac':    [dict(n='매크로판', jb='macro-us', f='h:core/series/us_macro_board.json', k='updated', age_h=30),
                  dict(n='시장 폭', jb='macro-more-daily', f='h:core/series/us_breadth.json', k='data.@max', want='us', due='08:00'),
                  dict(n='원유 재고', jb='macro-eia', f='h:core/series/us_eia.json', k='last_week', age_h=13 * 24),
@@ -401,7 +401,7 @@ def check_one(c, hub, ledger, root, now):
         exp = us_expected(hub, now, c.get('due'))
         lag = us_lag(hub, t.date(), exp)
         r.update(got=t.date().isoformat(), want=exp.isoformat(), since=f"{(t.date() + dt.timedelta(days=1)).isoformat()}T{c.get('due') or '10:00'}+09:00",
-                 plain=f"{c['n']}{josa(c['n'], '이', '가')} {t.date().isoformat()[5:].replace('-', '/')} 기준에 멈춰 있습니다.")
+                 plain=f"{c['n']}{josa(c['n'], '이', '가')} {t.date().isoformat()[5:].replace('-', '/')}에서 멈췄습니다. {lag}거래일 밀렸습니다.")
         return dict(r, state='정상' if lag == 0 else ('늦음' if lag == 1 else '고장'),
                     why=f"{c['n']}: {r['got']}" + (f"(있어야 할 날 {r['want']}, {lag}거래일 늦음)" if lag else ''))
     if w == 'until':

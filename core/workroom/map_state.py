@@ -14,15 +14,16 @@ STATE = {'정상': 'rest', '늦음': 'late', '고장': 'bad', '쉼': 'off', '모
 # 꼭 다섯. 첫째가 가운데, 나머지는 왼쪽 위, 오른쪽 위, 왼쪽 아래, 오른쪽 아래 차례로 놓인다(디자인팀 12/29)
 STOPS = [
     ('data', '재료', 'archive', '받는 중', [
-        ('글', 's_text', 'nd-|share-news'), ('리포트', 's_rep', 'report-|digest-'), ('실적', 's_earn', 'fh-earnings|yf-est|earnings-'), ('시세', 's_px', 'prices-|toss-|kis-'),
-        ('금리와 물가', 's_mac', 'macro-|feed-macro'), ('공시', 's_big', 'feed-sec')]),
+        ('글로 읽는 자료', 's_text', 'nd-|share-news'), ('리포트', 's_rep', 'report-|digest-'), ('실적과 어닝콜', 's_earn', 'fh-earnings|yf-est|earnings-'), ('주가', 's_px', 'prices-|toss-|kis-'),
+        ('금리와 심리', 's_mac', 'macro-|feed-macro'), ('큰손의 매매', 's_big', 'feed-sec')]),
     ('brief', '브리프', 'write', '쓰는 중', [('브리프', 'brief', 'brief-|fresh-gate-brief')]),
     ('radar', '실적 레이더', 'research', '계산 중', [('실적 레이더', 'radar', 'radar-')]),
     ('top100', '기업 TOP100', 'desk', '계산 중', [('기업 TOP100', 'top100', 'top100-')]),
     ('wealth', '자산관리', 'broadcast', '계산 중', [('자산관리', None, None)]),   # 아직 만들지 않은 앱은 번호가 없다. 만들면 fresh_map의 id를 적는다
 ]
 # 앱끼리 잇는 길은 실제로 자료를 넘길 때만 더한다(예: ('radar', 'brief')). 대각선 모서리끼리는 가운데와 겹치니 잇지 않는다
-LINKS = [('data', 'brief'), ('data', 'radar'), ('data', 'top100'), ('data', 'wealth')]
+# 자산관리는 재료를 바로 받지 않고 기업의 기록과 판단을 거친다(목표 한 장의 네 단계). 이름은 /map/의 칸과 같게 쓴다
+LINKS = [('data', 'brief'), ('data', 'radar'), ('data', 'top100'), ('radar', 'wealth'), ('top100', 'wealth')]
 
 
 def running(folder):
@@ -49,7 +50,7 @@ def build(fresh, run, now):
             if not f:
                 continue
             st = 'run' if any(re.match(f'(?:{pat})', j) for j in run) else STATE.get(f['state'], 'late')
-            A.append({'name': an, 's': st, 'last': f.get('ran'), 'next': f.get('next')})
+            A.append({'name': an, 's': st, 'last': f.get('ran'), 'next': f.get('next') if f.get('next') and D.datetime.fromisoformat(f['next']) > now else None})
         stops.append({'id': sid, 'name': name, 'pic': pic, 'ing': ing, 'apps': A})
     return {'built': now.isoformat(timespec='minutes'), 'live': now - D.datetime.fromisoformat(fresh['at']) < D.timedelta(minutes=90), 'map_last': fresh['at'], 'stops': stops, 'links': LINKS}
 
