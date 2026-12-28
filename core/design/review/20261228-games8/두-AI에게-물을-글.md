@@ -1,10 +1,9 @@
-# 아스트라와 네온에게 물을 글, 4차 (그대로 붙여 한 번에 묻기)
+# 아스트라와 네온에게 물을 글, 6차 (그대로 붙여 한 번에 묻기)
 
-- 아스트라에게 물을 것은 이제 없다. 오목은 12/29 03:06에 통과시켰고 나머지 다섯은 그 전에 통과시켰다.
-- 네온에게는 표의 여섯 게임을 모두 묻는다.
-- 헌터 필드와 명화 탐정은 5차 판도 오퍼스가 반려했으므로 뺐다. 고친 판이 통과하면 줄을 더한다.
+- 아스트라에게는 표의 헌터 필드와 명화 탐정 두 줄만 남기고 묻는다. 나머지 여섯은 이미 통과시켰다.
+- 네온에게는 표의 여덟 게임을 모두 묻는다.
 - 오퍼스 의견은 답을 받을 때까지 보여 주지 않는다.
-- 오목, 몽글시티, 비트 팡팡은 실제로 플레이하며 찍은 그림만 쓴다.
+- 헌터 필드, 명화 탐정, 오목, 몽글시티, 비트 팡팡은 실제로 플레이하며 찍은 그림만 쓴다.
 
 ---
 
@@ -16,6 +15,8 @@
 
 | 게임 | 그림 |
 |---|---|
+| 헌터 필드 | https://raw.githubusercontent.com/hangseokemail-spec/hangseokemail-spec.github.io/claude/project-thread-kstf9n/core/design/review/20261228-games8/hunter-6.jpg |
+| 명화 탐정 | https://raw.githubusercontent.com/hangseokemail-spec/hangseokemail-spec.github.io/claude/project-thread-kstf9n/core/design/review/20261228-games8/art-6.jpg |
 | 오목 | https://raw.githubusercontent.com/hangseokemail-spec/hangseokemail-spec.github.io/claude/project-thread-kstf9n/core/design/review/20261228-games8/omok-4.jpg |
 | 몽글시티 | https://raw.githubusercontent.com/hangseokemail-spec/hangseokemail-spec.github.io/claude/project-thread-kstf9n/core/design/review/20261228-games8/mongle-3.jpg |
 | 비트 팡팡 | https://raw.githubusercontent.com/hangseokemail-spec/hangseokemail-spec.github.io/claude/project-thread-kstf9n/core/design/review/20261228-games8/beat-3.jpg |
