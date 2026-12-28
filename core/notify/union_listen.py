@@ -27,7 +27,7 @@
     토큰이 없거나 부르기가 실패하면 예전처럼 수신기로.
   · 출력·기록에 토큰·세션 값은 쓰지 않는다. 석스님 말은 비공개 장부와 수신기에게만(공개 허브·커밋 메시지에는 안 씀).
 """
-import argparse, datetime as dt, json, os, re, subprocess, sys, time, urllib.parse, urllib.request
+import hashlib, argparse, datetime as dt, json, os, re, subprocess, sys, time, urllib.parse, urllib.request
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 KST = dt.timezone(dt.timedelta(hours=9))
@@ -431,6 +431,71 @@ def fire_tg(a, st, pend, D, t):
     return None
 
 
+TG_PROBE_MIN = 10   # 열쇠가 거절된 동안 10분마다 시험(401은 값싸고, 맞으면 한 번 열리고 멈춤)
+
+
+def tg_probe(a, st):
+    """(12/29) 창구 열쇠가 거절(401 등)된 채로 남아 있으면, 석스님이 새로 넣었는지 알 수 있게 10분마다 빈 깨우기로 시험.
+    성공하면(빈 창구 스레드 하나가 열리고 할 일 없이 끝남) 그 뒤로는 시험하지 않는다."""
+    if a.dry or st.get('tg') in (None, 200, 201, 'no-route'):
+        return
+    t = now()
+    try:
+        if st.get('tg_probe_at') and (t - dt.datetime.fromisoformat(st['tg_probe_at'])).total_seconds() < TG_PROBE_MIN * 60:
+            return
+    except ValueError:
+        pass
+    st['tg_probe_at'] = t.isoformat(timespec='seconds')
+    sys.path.insert(0, os.path.join(a.hub, 'core', 'dispatch'))
+    import dispatch as D
+    rid, tname = tg_route(a.hub)
+    tok = D.token(tname)
+    if not tok:
+        st['tg'] = 'no-token'
+        return
+    shape = tok_shape(tok)
+    if shape:   # 줄어든 표시('...')·너무 짧음·빈칸 — 시험할 것도 없이 다시 복사해야 함. 값마다 한 번만 방에 알림
+        st['tg'], st['tg_err'] = 'bad-shape', shape
+        h = hashlib.sha256(tok.encode('utf-8')).hexdigest()[:12]
+        hc = home_chat(a, st)
+        if st.get('tg_shape_told') != h and hc:
+            r = relay().send(hc, f'석스님, 서버에 넣으신 창구 열쇠가 {shape}이에요. 예약 화면에서 토큰을 다시 만들고, '
+                                            '옆의 복사 단추로 긴 전체 값을 복사해 넣는 창에 다시 붙여 주세요.')
+            if r.get('ok'):
+                st['tg_shape_told'] = h
+        return
+    code, d = fire_bare(D, rid, tok)
+    st['tg'] = code
+    if 200 <= code < 300:
+        st.pop('tg_err', None)
+        hc = home_chat(a, st)
+        if hc and not st.get('tg_ok_told'):
+            r = relay().send(hc, '창구 열쇠가 맞아요 — 이제 이 방 글은 받는 즉시 통합 전략팀 창구가 깨어나 답해요.')
+            if r.get('ok'):
+                st['tg_ok_told'] = t.isoformat(timespec='minutes')
+    else:
+        st['tg_err'] = relay().mask(json.dumps(d, ensure_ascii=False))[:200]
+        st.pop('tg_ok_told', None)
+
+
+def home_chat(a, st):
+    """석스님 알림을 보낼 방: 「석스 전략실」(12/22 "이방에서 그냥 얘기 주고 받지 뭐"), 없으면 연합 작전 중계 방."""
+    return ((st.get('rooms') or {}).get('hq') or {}).get('chat_id') or load(os.path.join(a.state, 'union_relay.json')).get('chat_id')
+
+
+def tok_shape(tok):
+    """값은 드러내지 않고 모양만: 문제가 없으면 ''."""
+    if '...' in tok or '…' in tok:
+        return "가운데가 '...'으로 줄어든 표시"
+    if tok != tok.strip() or any(c in tok for c in ' \t\r\n\'"'):
+        return '앞뒤나 가운데에 빈칸·따옴표가 붙은 값'
+    if not tok.startswith('sk-ant-'):
+        return "'sk-ant-'로 시작하지 않는 값"
+    if len(tok) < 80:
+        return f'너무 짧은 값({len(tok)}자)'
+    return ''
+
+
 RECHECK_MIN = 20     # 깨운 뒤 이만큼 지나도 지시서가 dispatch/hq/에 그대로면(처리 안 됨) 다시 깨움
 RECHECK_MAX = 2
 
@@ -453,6 +518,7 @@ def recheck(a, st):
                 wait.pop(rel, None)
                 st.setdefault('dropped', []).append(rel)
                 st['dropped'] = st['dropped'][-20:]
+                st.setdefault('stall_notes', []).append(rel)   # (12/29) 예비 길이 멈췄으면 방에 알림(cmd_run 끝에서 보냄)
                 continue
             w['n'], w['at'] = w.get('n', 0) + 1, t.isoformat(timespec='seconds')
             back.append(rel)
@@ -475,6 +541,7 @@ def try_fire(a, st, new_rels, metas):
             pend.append(r)
     st.setdefault('metas', {}).update(metas)
     if not pend:
+        tg_probe(a, st)
         return 'none'
     sys.path.insert(0, os.path.join(a.hub, 'core', 'dispatch'))
     import dispatch as D
@@ -535,6 +602,12 @@ def cmd_idle(a):
     st = load(os.path.join(a.state, 'union_listen.json'))
     if st.get('pending') and st.get('tries', 0) < MAX_FIRE_TRY:
         return 1
+    if st.get('tg') not in (None, 200, 201, 'no-route', 'no-token'):   # 열쇠 시험할 때가 됐으면 본 작업으로
+        try:
+            if not st.get('tg_probe_at') or (now() - dt.datetime.fromisoformat(st['tg_probe_at'])).total_seconds() >= TG_PROBE_MIN * 60:
+                return 1
+        except ValueError:
+            return 1
     for w in (st.get('await') or {}).values():   # 깨운 지시서가 20분 넘게 처리 안 됐는지 보러 본 작업으로
         try:
             if (now() - dt.datetime.fromisoformat(w['at'])).total_seconds() >= RECHECK_MIN * 60:
@@ -643,6 +716,10 @@ def cmd_run(a):
         if new_rels and not a.dry:
             push(a.ledger, ['dispatch/hq'], f'텔레그램 석스님 말 {len(new_rels)}건 {now():%Y-%m-%d %H:%M}(서버)')
     how = try_fire(a, st, new_rels, metas)
+    notes = st.pop('stall_notes', None)
+    if notes and home_chat(a, st) and not a.dry:
+        relay().send(home_chat(a, st), f'석스님, 텔레그램 글 {len(notes)}건이 두 번 넘겨도 처리되지 않았어요. 창구와 예비 수신기가 다 멈춘 것 같아요 — '
+                                    '통합 전략팀에 알려 주세요. (지시서는 장부 dispatch/hq/에 그대로 있어요)')
     status['fire'] = how
     if st.get('await'):
         status['await'] = len(st['await'])
@@ -650,6 +727,8 @@ def cmd_run(a):
         status['dropped'] = st['dropped'][-5:]
     if st.get('tg') is not None:
         status['tg'] = st['tg']
+        if st.get('tg_probe_at'):
+            status['tg_checked'] = st['tg_probe_at'][:16]
         if st.get('tg_err') and st['tg'] not in (200, 201, 'no-token', 'no-route'):
             status['tg_err'] = st['tg_err']   # 창구 길: no-token(서버 SIG_TOKEN_tg 없음)·no-route·HTTP 코드
     if groups and not a.dry:
