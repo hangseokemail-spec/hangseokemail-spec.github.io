@@ -16965,6 +16965,7 @@
   },
   {
    "name": "etf-funetf-rise",
+   "enabled": false,
    "lane": "signal",
    "priority": 6,
    "repo": "seoks-ledger",
@@ -16996,7 +16997,7 @@
    "where_why": "FunETF 공개 주소(api/public/product/view/etfpdf)는 서울 서버에서 닿음(12/23 src_probe) — 키 없음",
    "mem_mb": 20,
    "mem_src": "추정(표준 라이브러리)",
-   "note": "12/22 석스님 \"매일 애들한테 시켜서 채워..방법을 찾아\": 석스님 컴퓨터 RISE 파일이 없는 저녁의 대체 길. 컴퓨터 파일이 있으면 건드리지 않음, 전 거래일과 수량까지 같으면 안 씀. 19:25(20:10 수집 앞)·21:20(21:40 앞). 주소는 dot 12/23 찾음. HANARO는 FunETF 날짜가 하루 어긋나 제외."
+   "note": "12/22 석스님 \"매일 애들한테 시켜서 채워..방법을 찾아\": 석스님 컴퓨터 RISE 파일이 없는 저녁의 대체 길. 컴퓨터 파일이 있으면 건드리지 않음, 전 거래일과 수량까지 같으면 안 씀. 19:25(20:10 수집 앞)·21:20(21:40 앞). 주소는 dot 12/23 찾음. HANARO는 FunETF 날짜가 하루 어긋나 제외. 12/28 23:32 끔: FunETF가 자동 접근을 막는 곳이라 쓰지 않는다(etf-tracker CLAUDE.md 2절). RISE가 비면 etf-us-changes가 ETFro에서 받는다. 다시 켜지 않는다."
   },
   {
    "name": "etf-src-probe",
