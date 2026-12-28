@@ -187,6 +187,17 @@ def fails(jobs, status, now):
     return sorted(out, key=lambda o: o['since'] or '', reverse=True)
 
 
+def pc_rows(pcs, now):
+    """켜져 있는데 허브 사본이 멈춰 새 코드와 일감을 못 받는 컴퓨터. main에는 몇 분마다 커밋이 올라오므로 사본이 40분 넘게 묵으면 멈춘 것이다."""
+    out = []
+    for p in pcs:
+        at, hub = ts(p.get('at')), ts(p.get('hub_at'))
+        if at and hub and mins(now, at) <= 20 and mins(at, hub) > 40:
+            out.append({'kind': 'pc', 'title': f"{p.get('kind') or '컴퓨터'}가 켜져 있지만 {hub.astimezone(KST):%m/%d %H:%M} 뒤로 새 일감을 받지 못함", 'since': iso(hub), 'who': '',
+                        'project': '허브 사본 멈춤', 'why': f"{p.get('device') or ''}의 seoks-hq/log.txt와 status.json, 허브 사본의 .git/index.lock"})
+    return out
+
+
 DUE = re.compile(r'마감:\s*\**\s*(\d{4}-\d{2}-\d{2})[ T](\d{2}:\d{2})')
 
 
@@ -210,7 +221,7 @@ def watch_rows(seen, now):
     return out
 
 
-def build(now, beats=(), commits=(), asks=(), flow=None, plan=None, jobs=None, status=None, fresh=None, letters=(), seen=(), b_hold=None, running=0):
+def build(now, beats=(), commits=(), asks=(), flow=None, plan=None, jobs=None, status=None, fresh=None, letters=(), seen=(), b_hold=None, running=0, pcs=()):
     plan, jobs, status = plan or {}, jobs or {}, status or {}
     doing, given, need, stuck, done, lost = split(sessions(list(beats), list(commits)), now, b_hold)
     q = [{'kind': 'ask', 'id': a['id'], 'title': a.get('q') or '', 'why': a.get('why') or '', 'options': a.get('options') or [], 'since': a.get('at'),
@@ -224,7 +235,7 @@ def build(now, beats=(), commits=(), asks=(), flow=None, plan=None, jobs=None, s
     if b_hold:
         nxt.append({'kind': 'hold', 'title': '클로드 B가 쉬는 시간 끝', 'at': iso(b_hold), 'day': False})
     nxt = sorted(nxt + due_rows(letters, now), key=lambda o: o['at'])
-    stuck = late + stuck + fails(jobs, status, now)
+    stuck = late + pc_rows(pcs, now) + stuck + fails(jobs, status, now)
     return {'v': 1, 'at': iso(now), 'need': q + need, 'stuck': stuck, 'next': nxt, 'doing': doing, 'given': given, 'done': done[:12], 'lost': lost,
             'running': running, 'apps': app_rows(plan, jobs, status, fresh), 'apps_day_at': (fresh or {}).get('at'), 'watch': watch_rows(seen, now)}
 
@@ -292,7 +303,7 @@ def collect(L, api, now=None):
                 flow=tryit('지시 흐름', lambda: api.flows(L), {}),
                 plan=load(core('ops', 'fin_stop', 'plan.json'), {}), jobs=jobs, status=rs.get('jobs') or {}, fresh=fresh,
                 letters=tryit('편지함', letters, []), seen=seen,
-                b_hold=tryit('B 쉼', lambda: api.track.b_hold(HUB, now), None), running=tryit('도는 작업', running, 0))
+                b_hold=tryit('B 쉼', lambda: api.track.b_hold(HUB, now), None), running=tryit('도는 작업', running, 0), pcs=pcs)
     out['bad'] = bad
     return out
 
@@ -354,6 +365,7 @@ def selftest():
         ('앱 상태 넷', [a['state'] for a in o['apps']] == ['on', 'off', 'part', 'unknown']),
         ('멈춘 앱에만 다시 켤 날', 'back' not in o['apps'][0] and o['apps'][1]['back_day'] and o['apps'][2]['later'] == '나중'),
         ('기록이 늦으면 늦음, 없으면 모름, 껐으면 꺼 둠', [w['state'] for w in o['watch']] == ['ok', 'late', 'unknown', 'off']),
+        ('켜졌는데 사본이 멈춘 컴퓨터만 막힘으로', [len(pc_rows([{'at': ago(a), 'hub_at': h and ago(h)}], now)) for a, h in ((3, 170), (3, 10), (60, 300), (3, None))] == [1, 0, 0, 0]),
         ('빈 자료로도 안 죽음', build(now)['doing'] == []),
         ('증거 종류를 적음', bool(st)),
     ]
