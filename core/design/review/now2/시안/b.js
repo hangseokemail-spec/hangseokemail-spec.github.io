@@ -1,3 +1,4 @@
+B.art = 'duo';
 B.start(() => { document.documentElement.classList.toggle('rest', !B.D.need.length && !B.D.stuck.length); const { D, esc, ago, dot, spr } = B, n = D.need[B.cur], rest = D.need.map((x, i) => [x, i]).filter(([, i]) => i !== B.cur);
   const poses = { live: 'work', recent: 'work', unknown: 'stand', given: 'take' };
   /* 같은 AI의 일은 한 캐릭터 아래에 모은다. 한 일을 하나씩 세되 같은 얼굴이 되풀이되지 않게 */
@@ -7,7 +8,7 @@ B.start(() => { document.documentElement.classList.toggle('rest', !B.D.need.leng
   if (!crew.length) crew = group(D.done, () => '').slice(0, 5).map(g => one(g, 'joy', 'done', () => '끝남'));
   const over = crew.length - 7; crew = crew.slice(0, 7);
   const nx = B.next.slice(0, 4);
-  return `<section class="stage"><div class="in"><div>${B.sent()}${n ? `<h1 class="${B.size(n.title)}">${esc(n.title)}</h1><p class="why">${esc(n.why || '')} <span>${dot(n.who, n.project, ago(n.since), n.kind === 'ask' ? '' : '마치면 채팅에 알려 주세요')}</span></p>${B.ask(n)}` : `<h1>석스님이 하실 일은<br>지금 없습니다</h1><p class="why">${D.stuck.length ? '' : '막힌 일도 없습니다.'}</p>`}
+  return `<section class="stage"><div class="in"><div>${B.sent()}${n ? `<h1 class="${B.size(n.title)}">${esc(n.title)}</h1><p class="why">${esc(n.why || '')} <span>${dot(n.who, n.project, ago(n.since), n.kind === 'ask' ? '' : '마치면 채팅에 알려 주세요')}</span></p>${B.ask(n)}` : `<h1>석스님이 하실 일은 <br>지금 없습니다</h1><p class="why">${D.stuck.length ? '' : '막힌 일도 없습니다.'}</p>`}
     ${rest.length ? `<ul class="more">${rest.map(([x, i]) => `<li><button type="button" data-go="${i}"><b>${esc(x.title)}</b><span>${dot(x.who, x.project, ago(x.since))}</span></button></li>`).join('')}</ul>` : ''}</div></div></section>
   <ul class="crew" style="--n:${crew.length}">${crew.join('')}</ul>${over > 0 ? `<p class="over">이 밖에 ${over}곳의 소식이 더 있습니다.</p>` : ''}
   <section class="foot" style="--n:${nx.length}"><h2 class="lab">다음 <br>일정</h2>${nx.map(x => `<div><h2>${x.w}요일${x.day ? '' : ' ' + x.hm}</h2><p class="d">${x.m}/${x.d}</p><b>${esc(x.head)}</b>${x.list.length ? `<p>${esc(x.list.join(', '))}</p>` : `<p>${esc(x.auto)}</p>`}</div>`).join('')}

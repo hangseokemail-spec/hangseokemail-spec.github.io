@@ -51,3 +51,6 @@ h1{font-size:64px;line-height:1.22;letter-spacing:-.045em;font-weight:800;text-w
 @media (min-width:1251px) and (min-height:761px){.stage{padding:38px 56px 192px}.opts{margin-top:16px}.opts button{min-height:64px}.send{margin-top:4px}.more{margin-top:10px}.crew{margin-top:-164px}.foot{padding:14px 56px 20px}.rest .stage{padding:44px 56px 240px}}
 .foot{grid-template-columns:96px repeat(var(--n,4),minmax(0,1fr)) minmax(0,1.85fr)}@media (max-width:899px){.foot{grid-template-columns:1fr 1fr}}@media (max-width:600px){.foot{grid-template-columns:1fr}}@media (orientation:portrait) and (min-width:900px){.foot{grid-template-columns:repeat(4,minmax(0,1fr))}}
 @media (min-width:900px) and (max-height:830px){.foot{grid-template-columns:136px repeat(var(--n,4),minmax(0,1fr)) minmax(0,1.7fr)}}
+.crew .ch,.crew .unknown .ch,.crew .given .ch{filter:none;opacity:1}
+.foot b{letter-spacing:-.02em}@media (min-width:1251px) and (min-height:761px){.foot b{font-size:18px}.foot li,.foot p{font-size:16px;line-height:1.45}}
+.crew b,.crew p{overflow-wrap:anywhere}

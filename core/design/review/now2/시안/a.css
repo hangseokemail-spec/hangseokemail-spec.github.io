@@ -46,3 +46,11 @@ h2{font-size:22px;font-weight:800;color:var(--ink);border-bottom:3px solid var(-
 @media (orientation:portrait) and (min-width:601px){.today .num{font-size:min(20vw,205px)}.today h1{font-size:min(5.4vw,56px)}.today h1.m{font-size:min(4.8vw,48px)}.today h1.s{font-size:32px}.today .side,.rest .today .side{flex-direction:column}}
 @media (max-width:600px){.today .num{font-size:96px}.today h1{font-size:34px;margin-top:20px}.today h1.m{font-size:29px}.today h1.s{font-size:24px}.today .side{font-size:17px}.today .side b{font-size:24px}.opts button{min-height:60px}.rest .today .num{font-size:44vw}}
 .today h1{text-wrap:balance}@media (max-width:1250px) and (min-width:900px) and (orientation:landscape){.today h1{font-size:43px}}@media (orientation:portrait) and (min-width:900px){.day{padding:14px 14px 12px}}
+/* 넷째 판 */
+.rest .today{--ink:#12309b}.rest .today:before{background:radial-gradient(circle at 22% 50%,#bfe0f0 4px,transparent 4.6px),radial-gradient(circle at 78% 50%,#bfe0f0 4px,transparent 4.6px),var(--ink)}.rest .today .num{color:#a5d3ea}
+.stuck{background:#ffd3c4;transform:none;box-shadow:none}.stuck h2,.stuck h2 span{color:#9c1a12}.stuck li .meta{color:#5c2a20!important}
+.more b,.stuck b,.why{text-wrap:balance}.stuck li{text-wrap:pretty}
+@media (min-width:1251px) and (min-height:761px){.today .num{font-size:128px}.today .top{padding:18px 0 14px}.today .side{font-size:20px}.today .side b{font-size:28px}.today h1{font-size:66px;margin-top:34px}.today h1.m{font-size:54px}.today h1.s{font-size:42px}.opts{margin-top:28px}.opts button{min-height:128px;font-size:22px;padding:14px 18px}.opts.n3 button,.opts.n4 button{min-height:84px}.rest .today .num{font-size:min(29vw,392px)}.rest .today .side{font-size:34px}.rest .today .side b{font-size:52px}.rest .today h1{font-size:62px}}
+@media (max-width:1250px) and (min-width:900px) and (orientation:landscape){.today .num{font-size:92px}.today h1{font-size:50px}.opts button{min-height:92px}.opts.n3 button{min-height:60px}.rest .today .num{font-size:min(29vw,290px)}.rest .today h1{font-size:44px}}
+@media (min-width:1251px) and (min-height:761px){.today h1:not(.m,.s){font-size:61px}.opts button{font-size:20.5px;padding:14px 16px}}
+@media (orientation:portrait) and (min-width:900px){#app{gap:18px}}

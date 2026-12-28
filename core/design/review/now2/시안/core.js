@@ -5,12 +5,12 @@
   const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const K = at => new Date(Date.parse(at) + 324e5), W = '일월화수목금토';
   const age = at => (NOW - Date.parse(at)) / 6e4;
-  const ago = at => { if (!at) return ''; const m = Math.floor(age(at)); return m < 1 ? '방금' : m < 60 ? m + '분 전' : m < 1440 ? Math.floor(m / 60) + '시간 전' : Math.floor(m / 1440) + '일 전'; };
+  const ago = at => { if (!at) return ''; const m = Math.floor(age(at)); return m < 1 ? '방금' : m < 60 ? m + '분\u00a0전' : m < 1440 ? Math.floor(m / 60) + '시간\u00a0전' : Math.floor(m / 1440) + '일\u00a0전'; };
   const date = at => { const d = K(at); return { m: d.getUTCMonth() + 1, d: d.getUTCDate(), w: W[d.getUTCDay()], red: d.getUTCDay() === 0, hm: d.toISOString().slice(11, 16), key: d.toISOString().slice(0, 10) }; };
   const dot = (...a) => a.filter(Boolean).map(esc).join(' · ');
   const CH = { '클로드 A': 'claude_a', '클로드 B': 'claude_b', '듀엣 B': 'duet_b', '아스트라': 'astra', '네온': 'gemini', '뮤즈': 'muse', '피클': 'pickle', '그록': 'grok', '닷': 'dot', '부이': 'vooy', '버드': 'bird' };
   const spr = (who, act, cls = '') => { if (!CH[who]) return `<i class="ch none ${cls}"></i>`; const c = CH[who], [f, i] = { work: ['', 8], sleep: ['', 10], hand: ['', 11], stand: ['', 6], joy: ['-b', 8], fret: ['-b', 11], think: ['-b', 10], take: ['-c', 8] }[act];
-    return `<i class="ch ${cls}" role="img" aria-label="${esc(who || '알린 쪽 모름')}" style="background-image:url(img/${c}-${act}.webp)"></i>`; };
+    return `<i class="ch ${cls}" role="img" aria-label="${esc(who || '알린 쪽 모름')}" style="background-image:url(${B.art || 'img'}/${c}-${act}.webp)"></i>`; };
   const work = [...D.doing.map(d => ({ ...d, st: age(d.seen) <= 10 ? 'live' : age(d.seen) <= 30 ? 'recent' : 'unknown' })), ...D.given.map(d => ({ ...d, st: 'given' }))]
     .map(d => ({ ...d, say: { live: '하고 있음', recent: '최근 보고', unknown: '지금 하는지 모름', given: '맡김, 시작 확인 안 됨' }[d.st] }));
   const next = D.next.filter(n => Date.parse(n.at) > NOW).map(n => { const [head, rest] = n.title.split(/:\s*/); return { ...n, head, list: rest ? rest.split(/,\s*/) : [], ...date(n.at), auto: n.off ? '그날 자동 작업을 켤 예정' : n.of ? '자동 작업은 이미 켜 둠' : '' }; });
