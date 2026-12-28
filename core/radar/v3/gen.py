@@ -422,7 +422,7 @@ def build(t, R, led, chains, web, K, XALL=None, EST=None):
             Q[-1]['rpo'] = r1(n['rpo'] / 100)
     for q in Q:   # 파생값은 보충이 다 끝난 뒤에
         if q['ocf'] is not None and q['capex'] is not None:
-            q['fcf'] = r1(q['ocf'] - q['capex'])
+            q['fcf'] = round(q['ocf'] - q['capex'], 2) if abs(q['ocf']) < 10 else r1(q['ocf'] - q['capex'])   # 작은 회사는 한 자리로 자르면 영업현금보다 커 보인다
     cur = Q[-1] if Q else {}
     if cur and cur['fq'] != C['fq']:
         cur = {}
@@ -1155,8 +1155,14 @@ def load_firm(led, t, draft=False):
         out['rec'] = {'change': {k: r['change'].get(k) for k in ('name', 'fact', 'tie', 'tie_why')},
                       'keep': r['why_money_stays']['keep'], 'against': r['against'],
                       'breaks': [{k: b.get(k) for k in ('metric', 'now', 'line', 'when', 'why')} for b in r['breaks_if']]}
+    if 'st' in out:   # 화면이 쓰는 비율만. 모름은 까닭과 함께 넘긴다
+        m = out['st']['ttm']
+        out['st'] = {'end': m['end'], 'note': (out['st'].get('notes') or [None])[0],
+                     **{k: {'v': (m.get(k) or {}).get('value'), 'p': (m.get(k) or {}).get('prior'), 'why': (m.get(k) or {}).get('why')}
+                        for k in ('revenue_growth', 'revenue_growth_ex_acquired', 'op_margin', 'incremental_op_margin',
+                                  'incremental_op_margin_ex_known_one_off', 'contract_liab_share_of_cfo', 'sbc_share')}}
     if 'pr' in out:
-        out['pr'] = [{k: p.get(k) for k in ('id', 'said_on', 'who', 'what', 'metric', 'lo', 'hi', 'unit', 'due', 'status', 'quote', 'later')}
+        out['pr'] = [{k: p.get(k) for k in ('id', 'said_on', 'who', 'what', 'metric', 'lo', 'hi', 'unit', 'due', 'status', 'quote', 'later', 'key', 'better')}
                      for p in out['pr'].get('promises') or []]
     return out or None
 
