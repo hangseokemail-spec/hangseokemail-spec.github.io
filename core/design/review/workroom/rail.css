@@ -57,3 +57,5 @@ body.rail .mapbox #rail.five .stn{height:26%}#rail.five .stn .ap{bottom:22px}
 .wkey span{display:flex;align-items:center;gap:6px}.wkey i{width:26px;height:9px;border-radius:2px;background:#cdbb98 linear-gradient(#8f7f66,#8f7f66) 0 50%/100% 3px no-repeat}.wkey i.go{background:#2fae70}.wkey i.late{background:#ffc800;border:solid #17181c;border-width:2px 0}.wkey i.bad{background:#d23c3c}.wkey i.no{background:repeating-linear-gradient(90deg,#a8a49d 0 6px,#0000 6px 10px)}
 .stn .ln b{color:#b3201f;font-weight:800}.stn.hit .pic{border-color:#d23c3c}
 @media (max-width:640px){.wkey{gap:8px;padding:5px 10px;font-size:12px}.wkey span{gap:4px}.wkey i{width:14px}}
+
+@media (max-width:640px){.stopc li span+span{grid-column:2;text-align:left}.stopc li span:empty{display:none}.stopc .msub{word-break:keep-all}}
