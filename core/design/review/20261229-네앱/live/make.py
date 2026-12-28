@@ -41,7 +41,7 @@ items = [
          dict(proves='다음 분기 전망도 시장 예상을 넘었다', value='387억', words='다음 분기 전체 매출 전망. 시장 예상은 372억 달러', dir=None), '3/4쯤', '영업이익률이 회사 전망인 66%를 지키는지',),
     item('RY', '캐나다 왕립은행', '2026-11-26', '이익은 최고, 비싼 몸값이 시험대', '2026-12-03', '연간 최대 이익, 4분기는 자본시장이 발목',
          dict(kind='change', proves=['4분기는 자본시장이 발목'], says=['down'], caption='자본시장 순이익 증가율, 1년 전보다', names=['3분기', '4분기'], values=[16, -2], alt='자본시장 순이익 증가율이 16%에서 마이너스 2%로 바뀌었다'),
-         dict(proves='연간 최대 이익', value=f'{year[-1] * 10:.0f}억', words='한 해 순이익, 캐나다 달러. 최대', dir='up'), '2/25쯤', '자본시장 순이익이 돌아오는지',),
+         dict(proves='연간 최대 이익', value=f'{year[-1] * 10:.0f}억', unit='캐나다 달러', words='한 해 순이익. 최대', dir='up'), '2/25쯤', '자본시장 순이익이 돌아오는지',),
     item('COST', '코스트코', '2026-11-24', '흔들림 없는 사업, 값은 이미 비싸다', '2026-12-10', '회원은 다시 늘었지만, 값은 여전히 비싸다',
          dict(kind='peers', proves=['값은 여전히 비싸다'], caption='주가는 한 해 이익의 몇 배', unit='배', band=[46, 58], bandName='지난 3년 대부분 46~58배',
               rows=[dict(n='코스트코', v=49), dict(n='월마트', v=pe['WMT']), dict(n="BJ's", v=pe['BJ']), dict(n='타깃', v=pe['TGT'])], alt='코스트코 주가는 이익의 49배로 월마트와 비슷하고 다른 두 곳의 두 배가 넘는다'),
@@ -61,7 +61,7 @@ def mini(c):
     else:
         v = c['down'] if c['kind'] == 'updown' else c['values']
         at, cap = len(v) - 1, f"{' '.join(c['downName'])}, {c['caption']}" if c['kind'] == 'updown' else c['caption']
-    return dict(caption=cap, values=v, at=at, label=num(v[at], c.get('unit', '%')))
+    return dict(caption=cap, values=v, at=at, label=num(v[at], c.get('unit', '%')), names=c.get('names'))
 
 
 upcoming = [dict(t=x['t'], name=x['name'], when=x['next']['when'], what=x['next']['what'], now=x['now']['text'], mini=mini(x['chart']))
@@ -86,7 +86,7 @@ def fake(x, i, **k):
 drug = item('EX8', '예시 제약', '2026-11-24', '약은 하나, 답은 3상에 있다', '2026-12-15', '3상을 넘었고, 현금은 줄었다',
             dict(kind='stages', proves=['3상을 넘었고'], says=['up'], caption='가장 앞선 약이 어디까지 왔나', steps=['1상', '2상', '3상', '허가 신청', '허가'], **{'from': 1}, to=2,
                  nowName='3상 통과', nextWhen='27년 상반기', alt='가장 앞선 약이 2상에서 3상 통과로 올라갔다'),
-            dict(proves='현금은 줄었다', value='−2억', words='석 달 새 달라진 현금, 달러', dir='down'), '3월', '허가 신청을 예정대로 내는지')
+            dict(proves='현금은 줄었다', value='−2억', unit='달러', words='석 달 새 달라진 현금', dir='down'), '3월', '허가 신청을 예정대로 내는지')
 paper = dict(doc='수시 공시(8-K) 예시', id='접수번호 0000000000-26-000000', date='2026-12-15', url='https://www.sec.gov/')
 device = item('EX9', '예시 의료기기', '2026-11-26', '기계는 깔렸고, 쓰임이 시험대다', '2026-12-16', '시술은 늘었지만, 가격은 내렸다',
               dict(kind='columns', proves=['시술은 늘었지만'], says=['up'], caption='시술 건수, 석 달 합계', unit='만', yearAgo=True, values=[21, 24, 26, 31, 38, 47],

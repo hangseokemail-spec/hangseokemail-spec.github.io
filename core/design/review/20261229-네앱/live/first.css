@@ -37,9 +37,10 @@ ul,ol{list-style:none}
 .next a{grid-template-columns:120px 180px 1fr}.next strong{color:var(--green);font-weight:700}
 .next.only{margin-top:0}.next.only ol{border-top:3px solid var(--green);margin:0}
 .next.only a{grid-template-columns:150px 190px 1fr auto;min-height:max(72px,calc((100dvh - 192px)/var(--n)))}.next.only strong{font-size:30px;font-weight:800;letter-spacing:-.02em}.next.only b{font:900 22px/1.3 var(--serif)}.next.only span{font-size:18px}
-dialog{margin:auto;width:min(560px,calc(100vw - 32px));max-height:80dvh;overflow:auto;padding:16px 24px 24px;border:0;border-top:3px solid var(--green);background:var(--bg);color:var(--ink)}
+dialog{margin:auto;width:min(560px,calc(100vw - 32px));max-height:80dvh;overflow:auto;overscroll-behavior:contain;padding:0 24px 24px;border:0;border-top:3px solid var(--green);background:var(--bg);color:var(--ink)}
+.pic,.nm{display:block}.next.only .nm,.nm{display:flex;font-size:12px;line-height:18px;color:var(--mute)}.nm i{flex:1;text-align:center;font-style:normal}
 dialog::backdrop{background:rgba(20,35,46,.45)}
-dialog form{display:flex;justify-content:space-between;align-items:center}dialog button{min-width:44px;height:44px;border:0;background:none;font:600 16px "Pretendard Variable",sans-serif;color:var(--green);cursor:pointer}
+dialog form{position:sticky;top:0;padding:14px 0 6px;background:var(--bg);display:flex;justify-content:space-between;align-items:center}dialog button{min-width:44px;height:44px;border:0;background:none;font:600 16px "Pretendard Variable",sans-serif;color:var(--green);cursor:pointer}
 dialog i{font-style:normal;white-space:nowrap;display:inline-block;margin-right:8px}dialog li{padding:10px 0;border-top:1px solid var(--rule);display:grid;grid-template-columns:104px 1fr;gap:12px}dialog a{display:block;color:var(--green);font-weight:600;padding:4px 0;text-decoration:none}dialog u{text-underline-offset:3px}
 .rest h2{padding:10px 0 4px}
 .mini{display:grid;grid-template-columns:200px 200px 92px;gap:16px;align-items:center}.mini small{text-align:right;text-wrap:balance}.mini em{white-space:nowrap;font:800 22px/1 "Pretendard Variable",sans-serif;letter-spacing:-.02em}

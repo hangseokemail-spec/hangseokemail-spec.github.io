@@ -40,7 +40,7 @@ class T(unittest.TestCase):
         ]:
             self.assertTrue(broken(t, f), t)
         self.assertTrue(look({**X, 'chart': {**X['chart'], 'to': 1}}))
-        for gone in ('3상 통과', '27년 상반기', '−2억'):
+        for gone in ('3상 통과', '27년 상반기', '−2억 달러', '3월 확인'):
             self.assertTrue(look({**X, 'numbers': [n for n in X['numbers'] if n['value'] != gone]}), gone)
 
 

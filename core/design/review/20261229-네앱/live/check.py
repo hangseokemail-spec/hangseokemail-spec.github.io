@@ -24,7 +24,7 @@ def shown(it):
     """카드에 보이는 숫자와 뜻. 창에는 이 말 그대로 한 줄씩 있어야 한다. 큰 숫자, 새 분기부터"""
     c, st, out = it['chart'], it.get('stat'), []
     if st:
-        out.append((st['value'], st['words'].split('. ')[0] + (', 내림' if st.get('arrow') else '')))
+        out.append((st['value'] + (' ' + st['unit'] if st.get('unit') else ''), st['words'].split('. ')[0] + (', 내림' if st.get('arrow') else '')))
         out += [(x, st['words']) for x in NUM.findall(st['words'])]
     until = lambda m: f'{m[:4]}년 {int(m[5:])}월까지 석 달'
     name = c['caption'].split(',')[0]
@@ -47,7 +47,7 @@ def shown(it):
             out.append((c['nextWhen'], f"{c['steps'][c['to'] + 1]} 예정"))
     texts = [it['now']['text'], (it.get('before') or {}).get('text', ''), it['next']['what']]
     out += [(x, s) for s in texts for x in NUM.findall(s)]
-    return out + [(it['next']['when'], '다음에 확인할 때')]
+    return out + [(it['next']['when'] + ' 확인', it['next']['what'])]
 
 
 def going(a, b):

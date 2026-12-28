@@ -137,8 +137,8 @@
      "original": null
     },
     {
-     "value": "3/11쯤",
-     "what": "다음에 확인할 때",
+     "value": "3/11쯤 확인",
+     "what": "모자란 현금이 하반기에 50억 달러쯤으로 줄어드는지",
      "original": null
     }
    ]
@@ -249,8 +249,8 @@
      "original": null
     },
     {
-     "value": "3/4쯤",
-     "what": "다음에 확인할 때",
+     "value": "3/4쯤 확인",
+     "what": "영업이익률이 회사 전망인 66%를 지키는지",
      "original": null
     }
    ]
@@ -285,7 +285,8 @@
    "stat": {
     "proves": "연간 최대 이익",
     "value": "231억",
-    "words": "한 해 순이익, 캐나다 달러. 최대",
+    "unit": "캐나다 달러",
+    "words": "한 해 순이익. 최대",
     "dir": "up"
    },
    "next": {
@@ -294,8 +295,8 @@
    },
    "numbers": [
     {
-     "value": "231억",
-     "what": "한 해 순이익, 캐나다 달러",
+     "value": "231억 캐나다 달러",
+     "what": "한 해 순이익",
      "original": null
     },
     {
@@ -309,8 +310,8 @@
      "original": null
     },
     {
-     "value": "2/25쯤",
-     "what": "다음에 확인할 때",
+     "value": "2/25쯤 확인",
+     "what": "자본시장 순이익이 돌아오는지",
      "original": null
     }
    ]
@@ -402,8 +403,8 @@
      "original": null
     },
     {
-     "value": "1월 초",
-     "what": "다음에 확인할 때",
+     "value": "1월 초 확인",
+     "what": "미리 사 둔 탓에 12월 매출이 줄었는지",
      "original": null
     }
    ]
@@ -499,8 +500,8 @@
      "original": null
     },
     {
-     "value": "1/1",
-     "what": "다음에 확인할 때",
+     "value": "1/1 확인",
+     "what": "고성능 메모리 새 가격이 크게 오르는지",
      "original": null
     }
    ]
@@ -641,8 +642,8 @@
      "original": null
     },
     {
-     "value": "3/11쯤",
-     "what": "다음에 확인할 때",
+     "value": "3/11쯤 확인",
+     "what": "모자란 현금이 하반기에 50억 달러쯤으로 줄어드는지",
      "original": null
     }
    ]
@@ -680,7 +681,8 @@
    "stat": {
     "proves": "현금은 줄었다",
     "value": "−2억",
-    "words": "석 달 새 달라진 현금, 달러",
+    "unit": "달러",
+    "words": "석 달 새 달라진 현금",
     "dir": "down"
    },
    "next": {
@@ -689,8 +691,8 @@
    },
    "numbers": [
     {
-     "value": "−2억",
-     "what": "석 달 새 달라진 현금, 달러",
+     "value": "−2억 달러",
+     "what": "석 달 새 달라진 현금",
      "original": null
     },
     {
@@ -704,8 +706,8 @@
      "original": null
     },
     {
-     "value": "3월",
-     "what": "다음에 확인할 때",
+     "value": "3월 확인",
+     "what": "허가 신청을 예정대로 내는지",
      "original": null
     }
    ]
@@ -740,7 +742,8 @@
    "stat": {
     "proves": "연간 최대 이익",
     "value": "231억",
-    "words": "한 해 순이익, 캐나다 달러. 최대",
+    "unit": "캐나다 달러",
+    "words": "한 해 순이익. 최대",
     "dir": "up"
    },
    "next": {
@@ -749,8 +752,8 @@
    },
    "numbers": [
     {
-     "value": "231억",
-     "what": "한 해 순이익, 캐나다 달러",
+     "value": "231억 캐나다 달러",
+     "what": "한 해 순이익",
      "original": null
     },
     {
@@ -764,8 +767,8 @@
      "original": null
     },
     {
-     "value": "2/25쯤",
-     "what": "다음에 확인할 때",
+     "value": "2/25쯤 확인",
+     "what": "자본시장 순이익이 돌아오는지",
      "original": null
     }
    ]
@@ -857,8 +860,8 @@
      "original": null
     },
     {
-     "value": "1월 초",
-     "what": "다음에 확인할 때",
+     "value": "1월 초 확인",
+     "what": "미리 사 둔 탓에 12월 매출이 줄었는지",
      "original": null
     }
    ]
@@ -954,8 +957,8 @@
      "original": null
     },
     {
-     "value": "1/1",
-     "what": "다음에 확인할 때",
+     "value": "1/1 확인",
+     "what": "고성능 메모리 새 가격이 크게 오르는지",
      "original": null
     }
    ]
@@ -980,7 +983,8 @@
      636.1
     ],
     "at": 6,
-    "label": "636억"
+    "label": "636억",
+    "names": null
    }
   },
   {
@@ -998,7 +1002,8 @@
      15.32
     ],
     "at": 0,
-    "label": "49배"
+    "label": "49배",
+    "names": null
    }
   },
   {
@@ -1014,7 +1019,11 @@
      -2
     ],
     "at": 1,
-    "label": "−2%"
+    "label": "−2%",
+    "names": [
+     "3분기",
+     "4분기"
+    ]
    }
   },
   {
@@ -1035,7 +1044,8 @@
      223.0
     ],
     "at": 6,
-    "label": "223억"
+    "label": "223억",
+    "names": null
    }
   },
   {
@@ -1056,7 +1066,8 @@
      -244
     ],
     "at": 6,
-    "label": "−244억"
+    "label": "−244억",
+    "names": null
    }
   }
  ]

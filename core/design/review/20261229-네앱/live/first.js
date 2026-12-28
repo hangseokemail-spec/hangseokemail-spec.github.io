@@ -106,7 +106,7 @@ function card(it, cls, first) {
   const s = it.stat, was = it.before;
   return `<article class="${cls}" data-t="${esc(it.t)}"><header><h2>${esc(it.name)}</h2><small>${esc(it.t)}</small><button class="src" aria-label="${esc(it.name)} 숫자의 출처">출처</button></header>
 ${was ? `<p class="was"><b>${md(was.date)}</b><span>${esc(was.text)}</span></p>` : first ? '' : '<p class="was"><b>처음</b><span>앞서 적은 생각이 없다</span></p>'}<p class="now"><b>${md(it.now.date)}</b><span>${esc(it.now.text)}</span></p>
-<small class="cap">${esc(it.chart.caption)}</small><div class="ch"></div>${s ? `<p class="st"><strong class="${{ up: 'r', down: 'bl' }[s.dir] || ''}">${s.dir === 'down' && s.arrow ? '▼ ' : ''}${esc(s.value)}</strong><span>${esc(s.words)}</span></p>` : ''}
+<small class="cap">${esc(it.chart.caption)}</small><div class="ch"></div>${s ? `<p class="st"><strong class="${{ up: 'r', down: 'bl' }[s.dir] || ''}">${s.dir === 'down' && s.arrow ? '▼ ' : ''}${esc(s.value)}</strong><span>${s.unit ? esc(s.unit) + ', ' : ''}${esc(s.words)}</span></p>` : ''}
 <p class="nx"><b>${esc(it.next.when)} 확인</b><span>${esc(it.next.what)}</span></p></article>`;
 }
 
@@ -121,15 +121,15 @@ function classes(n) {                                                           
 function small(c) {
   if (c.kind === 'stages') return { caption: c.caption, steps: c.steps.length, at: c.to, label: c.nowName };
   const p = c.kind === 'peers', v = p ? c.rows.map(r => r.v) : c.kind === 'updown' ? c.down : c.values, at = p ? 0 : v.length - 1;
-  return { caption: p ? `${c.caption}. 맨 왼쪽이 ${c.rows[0].n}` : c.kind === 'updown' ? `${c.downName.join(' ')}, ${c.caption}` : c.caption, values: v, at, label: num(v[at], c.unit || '%') };
+  return { caption: p ? `${c.caption}. 맨 왼쪽이 ${c.rows[0].n}` : c.kind === 'updown' ? `${c.downName.join(' ')}, ${c.caption}` : c.caption, values: v, at, label: num(v[at], c.unit || '%'), names: c.kind === 'change' ? c.names : null };
 }
 
 function mini(m) {
   if (m.steps) return `<span class="mini"><small>${esc(m.caption)}</small><svg viewBox="0 0 200 56" width="200" height="56" role="img" aria-label="${esc(m.label)}">${Array.from({ length: m.steps }, (_, i) =>
     rect(i * 200 / m.steps + 1, 18, 200 / m.steps - 5, 20, i === m.at ? 'ink' : i < m.at ? 'old' : 'yet')).join('')}</svg><em>${esc(m.label)}</em></span>`;
-  const W = 200, H = 56, pos = Math.max(0, ...m.values), neg = Math.max(0, ...m.values.map(v => -v)), k = H / (pos + neg), y0 = pos * k, st = W / m.values.length;
-  return `<span class="mini"><small>${esc(m.caption)}</small><svg viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" role="img" aria-label="${esc(m.caption + ' ' + m.label)}">${m.values.map((v, i) =>
-    rect(i * st + st * .14, v > 0 ? y0 - v * k : y0, st * .72, Math.abs(v) * k, i === m.at ? 'ink' : 'old')).join('')}${axis(W, Math.min(y0, H - .5))}</svg><em>${esc(m.label)}</em></span>`;
+  const W = 200, H = m.names ? 38 : 56, pos = Math.max(0, ...m.values), neg = Math.max(0, ...m.values.map(v => -v)), k = H / (pos + neg), y0 = pos * k, st = W / m.values.length;
+  return `<span class="mini"><small>${esc(m.caption)}</small><span class="pic"><svg viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" role="img" aria-label="${esc(m.caption + ' ' + m.label)}">${m.values.map((v, i) =>
+    rect(i * st + st * .14, v > 0 ? y0 - v * k : y0, st * .72, Math.abs(v) * k, i === m.at ? 'ink' : 'old')).join('')}${axis(W, Math.min(y0, H - .5))}</svg>${m.names ? `<span class="nm">${m.names.map(n => `<i>${esc(n)}</i>`).join('')}</span>` : ''}</span><em>${esc(m.label)}</em></span>`;
 }
 
 const rows = (list, f) => list.map(i => `<li>${f(i)}</li>`).join('');
@@ -146,7 +146,7 @@ function render(data) {
   g.innerHTML = show.map((it, i) => card(it, cls[i], !moved)).join('');
   const r = document.querySelector('.rest'), nx = document.querySelector('.next');
   r.hidden = !rest.length;
-  r.innerHTML = `<li><h2>나머지 ${N[rest.length] || rest.length} 곳</h2></li>` + rows(rest, i => `<a href="#${esc(i.t)}"><b>${esc(i.name)}</b><span>${esc(i.now.text)}<small>${md(i.now.date)}${i.stat ? ', ' + esc(i.stat.words.split('. ')[0]) + ' ' + (i.stat.arrow ? '▼ ' : '') + esc(i.stat.value) : ''}</small></span>${mini(small(i.chart))}</a>`);
+  r.innerHTML = `<li><h2>나머지 ${N[rest.length] || rest.length} 곳</h2></li>` + rows(rest, i => `<a href="#${esc(i.t)}"><b>${esc(i.name)}</b><span>${esc(i.now.text)}<small>${md(i.now.date)}${i.stat ? ', ' + esc(i.stat.words.split('. ')[0]) + ' ' + (i.stat.arrow ? '▼ ' : '') + esc(i.stat.value) + (i.stat.unit ? ' ' + esc(i.stat.unit) : '') : ''}</small></span>${mini(small(i.chart))}</a>`);
   // 회사가 적은 날은 남는 자리에 다음에 볼 것을 둔다
   const soon = (data.upcoming || []).slice(0, !show.length ? 6 : show.length <= 3 ? 3 : 0);
   nx.hidden = !soon.length;
