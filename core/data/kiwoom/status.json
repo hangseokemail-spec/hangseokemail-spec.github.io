@@ -1,6 +1,6 @@
 {
  "_설명": "키움 REST 원천 요약(O-hq-키움풀). 원본은 서버 /srv/seoks/data/kiwoom/<날짜>/ 90일 — core/data/PRICES.md 8절. 모두 그림자(점수·화면에 안 씀)",
- "updated": "2026-12-28T17:28+09:00",
+ "updated": "2026-12-28T17:58+09:00",
  "parts": {
   "diag": {
    "made": "2026-12-03T05:29+09:00",
@@ -135,26 +135,26 @@
    "token_ok": true
   },
   "kr_shadow": {
-   "made": "2026-12-28T17:18+09:00",
+   "made": "2026-12-28T17:48+09:00",
    "asof": "2026-12-28",
    "ok": true,
    "summary": {
     "universe": 1370,
     "got": 1370,
     "compared": 1365,
-    "match": 1217,
-    "match_rate": 0.8916,
-    "adj_match_rate": 0.8916,
-    "diff_n": 148,
+    "match": 1219,
+    "match_rate": 0.893,
+    "adj_match_rate": 0.893,
+    "diff_n": 146,
     "no_pool_day": 5,
     "fail_n": 0,
     "prev_day_compared": 1367,
     "prev_day_match_rate": 0.9437,
-    "rate_14d": 0.9268,
+    "rate_14d": 0.9269,
     "days_14d": 9,
     "switch_candidate": false
    },
-   "calls": 1400,
+   "calls": 1393,
    "token_ok": true
   },
   "probe": {
