@@ -78,8 +78,8 @@ def usage(files, now):
         if i == 'api':
             o['name'] = r['name']
             if r.get('usable') is False and 'mo' in o:
-                o['mo']['left'] = 0   # 돈이 남아 보여도 쓸 수 있는 키가 없다
-                o['note'] = '쓸 수 있는 키가 없습니다'
+                o['usable'] = False   # 예산이 남은 것과 쓸 수 있는 키가 있는 것은 다른 사실이라 따로 싣는다
+                o['note'] = '남은 것은 우리가 정한 이달 예산입니다. 지금 쓸 수 있는 키는 없습니다'
         if any(k in o for k in ('h5', 'wk', 'mo')):
             out.append(o)
     return out
@@ -237,7 +237,7 @@ def selftest():
     u = usage(U, now)
     assert [x['who'] for x in u] == ['gem', 'api'], u                       # 잰 적 없는 그록은 지어내지 않음
     assert u[0]['wk']['left'] == 68.9 and 'h5' not in u[0] and 'old' not in u[0], u   # 새 값, 이미 풀린 5시간 0%는 뺌
-    assert u[1]['mo']['left'] == 0 and u[1]['note'], u
+    assert u[1]['mo']['left'] == 41.2 and u[1]['usable'] is False and u[1]['note'], u
     assert usage(U[:1], now + dt.timedelta(hours=3))[0]['old']
 
     d = {'id': 'a', 'app': '새 신문', 'maker': '오퍼스', 'opened': '2026-12-29T00:00:00+09:00', 'round': 1, 'seats': []}
