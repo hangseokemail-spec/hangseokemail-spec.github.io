@@ -26,6 +26,7 @@ python3 core/ops/normal/test_check.py
 | job, grace_min | jobs.json의 cron에서 마지막 예정 시각을 찾아, 여유를 넘겨도 그 뒤의 것이 아니면 늦음 |
 | after_us | 미국 장이 쉰 다음 날은 돌지 않는 작업(브리프) |
 | max_h, late_days, fresh | 시간으로 재는 기준, 봐주는 거래일 수, none이면 늦음을 재지 않음 |
+| ahead_h | 앞날로 적혀도 되는 시간(다음 날 호를 전날 만드는 자료) |
 | fields, count, ranges, values | 있어야 할 칸, 건수(drop_pct = 하루에 줄어도 되는 비율), 값의 범위, 정해진 말 |
 | evidence, note, unknown | 근거 코드 줄, 메모, 확인하지 못한 것(짐작으로 채우지 않음) |
 
