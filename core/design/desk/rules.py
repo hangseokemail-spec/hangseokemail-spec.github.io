@@ -14,6 +14,7 @@ import argparse, datetime as dt, json, os, sys
 FILE = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'rules.json')
 FIELDS = ['모두', '금융', '게임', '아이', '수업', '답변']      # 답변은 화면이 아니라 석스님께 드리는 글
 SIZES = ['작음', '보통', '큼']
+SEE = ['아이패드-클로드앱', '아이폰-390', '윈도우-1690']      # 기계로 재는 규칙이 적어도 봐야 하는 화면 크기(core/ui/gate/sizes.json의 이름)
 
 
 def load(file=FILE):
@@ -81,7 +82,7 @@ def main(argv=None):
         r = {'id': a.id, 'field': a.field, 'size': a.size, 'since': dt.date.today().isoformat(), 'said': [[a.at, a.said, a.where]],
              'why': a.why, 'rule': a.rule, 'how': '기계' if a.kinds else '물음', 'check': a.check, 'others': []}
         if a.kinds:
-            r.update(kinds=[k.strip() for k in a.kinds.split(',')], part=a.part)
+            r.update(kinds=[k.strip() for k in a.kinds.split(',')], part=a.part, sizes=r.get('sizes', SEE))
         d['rules'].append(r)
     elif not r:
         p.error('없는 규칙입니다: ' + a.id)
@@ -97,7 +98,7 @@ def main(argv=None):
         r['check'] = a.check
         r.pop('ask', None)      # 옛 확인법에서 나온 분야별 문장도 함께 버린다
         if a.kinds:
-            r.update(how='기계', kinds=[k.strip() for k in a.kinds.split(',')], part=a.part)
+            r.update(how='기계', kinds=[k.strip() for k in a.kinds.split(',')], part=a.part, sizes=r.get('sizes', SEE))
     save(d, a.file)
     print(f'{r["id"]}: 들은 말씀 {len(r["said"])}번, 규칙 뒤 다시 나옴 {back(r)}번')
     return 0

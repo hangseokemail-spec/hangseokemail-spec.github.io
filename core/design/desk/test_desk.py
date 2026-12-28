@@ -65,10 +65,12 @@ class Rules(Desk):
     """지적 장부. 진짜 rules.json으로 본다."""
     def gate(self, found, rid='빈칸', drop=0, **more):
         r = next(r for r in rules.load()['rules'] if r['id'] == rid)
-        f = os.path.join(self.t.name, 'result.txt')
+        out = tempfile.mkdtemp(dir=self.t.name)
+        for s in r['sizes'][drop:]:
+            open(os.path.join(out, f'fund-chromium-{s}-' + ('탭0.jpg' if r['part'] == 'tabs' else '0003.jpg')), 'w').close()
+        f = os.path.join(out, 'result.json')
         with open(f, 'w', encoding='utf-8') as h:
-            json.dump({'infra': False, 'broken': 0, 'screens': 9, 'list': found, 'apps': {'fund': {
-                'look': 5, 'tabs': 4, 'sizes': [f'{r["part"]} {s}' for s in r['sizes'][drop:]]}}, **more}, h)
+            json.dump({'infra': False, 'broken': 0, 'screens': 9, 'list': found, 'apps': {'fund': {}}, **more}, h)
         return f
 
     def start(self):
@@ -129,7 +131,7 @@ class Rules(Desk):
         for r in rules.load()['rules']:
             self.assertTrue(r['said'] and r['why'] and r['rule'] and r['check'], r['id'])
             self.assertIn(r['field'], rules.FIELDS)
-            self.assertEqual(r['how'] == '기계', bool(r.get('kinds')), r['id'])
+            self.assertEqual(r['how'] == '기계', bool(r.get('kinds') and r.get('sizes') and r.get('part')), r['id'])
 
 
 if __name__ == '__main__':

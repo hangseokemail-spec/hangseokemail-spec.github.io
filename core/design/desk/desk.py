@@ -11,7 +11,7 @@
   desk.py check <번호>                      0 = 올려도 됨, 1 = 아직
 비공개 화면은 --box <seoks-ledger>/mail/design/in 을 붙여 비공개 장부에 둔다.
 """
-import argparse, datetime as dt, glob, json, os, sys
+import argparse, datetime as dt, glob, json, os, re, sys, unicodedata
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import rules
@@ -79,10 +79,13 @@ def gate(rule, file, since):
         sys.exit('이번 바퀴를 열기 전에 잰 결과입니다. 고친 화면을 다시 잽니다')
     with open(file, encoding='utf-8') as f:
         g = json.load(f)
-    if g['infra'] or g['broken'] or not sum(a.get(rule['part'], 0) for a in g['apps'].values()):
-        sys.exit('이 결과로는 알 수 없습니다. ' + ('탭 높이를 잰 화면이 없습니다' if rule['part'] == 'tabs' else '검사가 끝나지 않았거나 연 화면이 없습니다'))
-    for app, v in g['apps'].items():
-        lack = [s for s in rule.get('sizes', []) if f'{rule["part"]} {s}' not in v['sizes']]
+    if g['infra'] or g['broken']:
+        sys.exit('검사가 끝까지 돌지 못한 결과입니다. 다시 잽니다')
+    # 어느 크기를 쟀는지는 같은 폴더에 남은 화면 그림의 이름으로 안다: <앱>-<엔진>-<크기>-탭0.jpg, <앱>-<엔진>-<크기>-0000.jpg
+    pics = os.listdir(os.path.dirname(os.path.abspath(file)))
+    for app in g['apps']:
+        seen = {m[1] for m in (re.match(re.escape(app) + r'-(?:chromium|webkit)-(.+)-' + (r'탭\d+' if rule['part'] == 'tabs' else r'\d+') + r'\.jpg$', unicodedata.normalize('NFC', f)) for f in pics) if m}
+        lack = [s for s in rule['sizes'] if s not in seen]
         if lack:
             sys.exit(f'{app}에서 재지 않은 크기: ' + ', '.join(lack))
     bad = [x for x in g['list'] if not x.get('once') and (x['k'] in rule['kinds'] or x['lv'] in rule['kinds'])]
