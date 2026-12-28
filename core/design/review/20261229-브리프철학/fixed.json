@@ -1,0 +1,15 @@
+{"설명":"석스 브리프에서 날마다 바뀌지 않는 것. 고칠 때는 석스님 승인과 날짜를 여기에 적는다. 선택자는 화면을 만드는 쪽 이름에 맞춰 바꿔도 되지만 값은 바꾸지 않는다",
+"approved":null,
+"kinds":{"dev":"기준과의 차이","ten":"열 번 가운데 몇 번","lim":"넘지 말아야 할 선과의 비교","bar":"때마다 달라진 크기","day":"정해진 날짜","dots":"열 번 가운데 몇 번"},
+"colors":{"on":"rgb(31, 92, 74)","base":["rgb(185, 174, 151)","rgb(235, 227, 210)"],"up":"rgb(200, 32, 47)","down":"rgb(31, 85, 196)"},
+"sizes":[12,13,14,16,18,22,24,25,30,32,36,40,46],
+"sheets":{
+"front":{"order":[".tape",".lead h1",".lead .txt",".lead .fig:nth-of-type(2)",".lead .fig:nth-of-type(3)",".verdict",".arts"],
+ "labels":{".verdict h2":["우리 판단","가장 강한 반대 근거","다음 확인"]},
+ "len":{".lead h1":[14,34],".lead .txt":[130,240],".verdict p":[14,42],".arts strong":[20,44],".arts p:not(.nx)":[14,40]},
+ "one":[".verdict p",".arts p:not(.nx)"],"count":{".arts li":[2,8],".lead .fig":[2,2]}},
+"article":{"order":[".ah h2",".ah h1",".ah p",".body",".side .fig",".chk",".src"],
+ "labels":{".body h3":["무엇이 달라졌나","생각을 바꿀 일인가","더 봐야 할 것"],".chk h2":["다음 확인","생각을 바꿀 조건"]},
+ "len":{".ah h1":[20,44],".ah p":[20,60],".body":[450,720],".chk p":[14,50]},
+ "one":[".ah p",".chk p"],"count":{".side .fig":[1,2]}}},
+"hard":["이동평균선","200일선","TPP","bp","대역폭","모멘텀","밸류에이션","컨센서스"]}
