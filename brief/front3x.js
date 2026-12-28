@@ -1,0 +1,37 @@
+/* 새 브리프의 한 지면 「X에서 먼저 보인 것」(2026-12-29 석스님 "그록봇이 주는 정보를 가지고 아예 한페이지를 만들자").
+   원고는 판의 x 칸(core/grok/xpage/xpage.py가 만들고 lock.py가 넣는다). 주소 #front/<판>/x. 글자 크기와 색은 front3.css의 것을 그대로 쓴다. */
+(() => {
+  const STEP = ['소문', '주장', '사실'], MEAN = {소문: '확인할 원문이 없음', 주장: '말한 사람의 계산이나 판단', 사실: '다른 출처에서 확인함'};
+  const kst = t => { const d = new Date(new Date(t).getTime() + 324e5); return `${d.getUTCMonth() + 1}/${d.getUTCDate()} ${String(d.getUTCHours()).padStart(2, '0')}:${String(d.getUTCMinutes()).padStart(2, '0')}`; };
+  const safe = u => /^https:\/\//.test(u || '') ? esc(u) : '#';
+  const link = (u, t) => `<a href="${safe(u)}" target="_blank" rel="noopener">${t}</a>`;
+  const track = l => `<p class="xl" data-level="${esc(l)}" title="${MEAN[l] || ''}">${STEP.map((s, i) => `<i class="${i < STEP.indexOf(l) ? 'by' : s === l ? 'on' : ''}">${s}</i>`).join('')}</p>`;
+  const score = s => s ? `<span>지난 말 ${s.n}개 중 ${s.right}개 맞음</span>` : '';
+  const who = (x, full) => `<p class="xw"><b>${esc(x.who)}</b> <span>${esc(x.role || '')}</span>${full ? ` <span>${esc(x.kind)}</span>` : ''} ${score(x.score)} ${link(x.url, `${kst(x.posted)} 원글`)}</p>`;
+  const proof = x => `<p class="xc">${esc(x.check)}${(x.src || []).map(s => ` ${link(s.url, `${esc(s.name)}${s.at ? ` ${esc(s.at)}` : ''}`)}`).join('')}</p>`;
+  const fig = r => { if (!r || r.length < 2) return ''; const top = Math.max(...r.map(x => x.v), 1e-9); return `<div class="fig" role="group" data-textfit="off"><h3>숫자로 보면</h3><div class="gap">${r.map(x => `<span>${esc(x.label)}</span><span class="t"><i data-v="${x.v}"${x.on ? ' class="on"' : ''} style="width:${(x.v / top * 100).toFixed(2)}%"></i></span><b>${esc(x.show)}</b>`).join('')}</div></div>`; };
+  const signal = x => `<li>${track(x.level)}<h3 data-textfit="off">${esc(x.title)}</h3><p>${esc(x.say)} ${esc(x.so)}</p>${proof(x)}${who(x)}</li>`;
+  function split(s) {
+    const side = x => `<div><h3>${esc(x.stand)}</h3><p>${esc(x.say)}</p><p class="xw"><b>${esc(x.who)}</b> ${score(x.score)} ${link(x.url, '원글')}</p></div>`;
+    return `<section class="xs" aria-label="의견이 갈리는 곳"><h2>의견이 갈리는 곳</h2><h3 class="q">${esc(s.q)}</h3><div class="vs">${side(s.a)}${side(s.b)}</div><p class="see"><b>가려질 때${s.on ? ` ${esc(s.on)}` : ''}</b> ${esc(s.see)}</p></section>`;
+  }
+  function record(r) {
+    if (!r) return '';
+    const rows = (r.rows || []).map(x => `<li><b class="${x.result === '맞음' ? 'ok' : 'no'}">${x.result}</b><p>${link(x.url, `${esc(x.who)} ${kst(x.posted).split(' ')[0]}`)} ${esc(x.text)} <span>${esc(x.why || '')}</span></p></li>`).join('');
+    return `<section class="xr" aria-label="먼저 나온 말, 그 뒤"><h2>먼저 나온 말, 그 뒤</h2><h3 class="q">${r.n ? `지금까지 가려진 ${r.n}개 중 ${r.right}개가 맞았다` : '아직 답이 나온 말이 없다'}</h3>${rows ? `<ol>${rows}</ol>` : ''}<p class="see"><b>기다리는 말 ${r.open || 0}개</b> 날짜가 되면 맞았는지 가려 여기에 싣는다.</p></section>`;
+  }
+  function page(e, d, test) {
+    const X = e.x, L = X.lead, S = X.signals || [], n = (X.read || {}).posts || 0, a = (X.read || {}).accounts || 0;
+    const top = `<p class="s3-back"><a href="#front/${d}">‹ 첫 장</a><span>${test}X에서 먼저 보인 것</span></p>`;
+    const read = `X 글 ${n}개, 계정 ${a}개를 읽고 ${L ? `${S.length + 1}개를 골랐다` : '고르지 않았다'}`;
+    if (!L) return `<article class="s3 s3-art s3-x">${top}<header class="ah"><h2>${read}</h2><h1 data-textfit="off">오늘은 X에서 새로 보인 변화가 없다</h1><p>뉴스와 겹치거나 근거를 확인하지 못한 글은 싣지 않았다.</p></header><div class="xb">${X.split ? split(X.split) : ''}${record(X.record)}</div></article>`;
+    return `<article class="s3 s3-art s3-x">${top}
+      <header class="ah"><h2>${read}</h2><h1 data-textfit="off">${esc(L.title)}</h1></header>
+      <section class="xt${(L.nums || []).length > 1 ? '' : ' one'}" aria-label="가장 먼저 볼 것"><div><p class="big">${esc(L.say)}</p><p class="big">${esc(L.so)}</p>${who(L, 1)}</div><div>${fig(L.nums)}<div class="xp">${track(L.level)}${proof(L)}</div></div></section>
+      <ol class="xg n${S.length}" aria-label="함께 보인 것">${S.map(signal).join('')}</ol>
+      <div class="xb${X.split ? '' : ' one'}">${X.split ? split(X.split) : ''}${record(X.record)}</div></article>`;
+  }
+  // 첫 장 맨 아래에서 이 지면으로 가는 한 줄
+  const door = (e, d) => !e.x ? '' : `<a class="xd" href="#front/${d}/x"><b>X에서 먼저 보인 것</b><span>${esc(e.x.lead ? e.x.lead.title : '오늘은 새로 보인 변화가 없다')}</span>${e.x.lead ? `<i>${esc(e.x.lead.level)}</i>` : ''}<u>›</u></a>`;
+  window.BRIEF_SHEET3X = {page, door};
+})();

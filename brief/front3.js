@@ -54,7 +54,7 @@
       </section>
       <section class="verdict" aria-label="반대 근거와 조건">${block('가장 강한 반대 근거', fillNums((F.contra || {}).text, N))}${block('생각을 바꿀 조건', fillNums(M.wrong_if, N))}</section>
       <section class="market" aria-label="시장 전망">${block(`시장 전망 ${STANCE_KO[M.stance] || ''}${M.versus ? `, ${esc(M.versus)}` : ''}`, fillNums((M.fork || {}).text, N))}${block(`지난 호의 확인 ${esc(L.date || '')}`, fillNums(L.text, N))}</section>
-      <ol class="arts" aria-label="기사">${H.map((h, i) => { const k = h.key || {}, x = h.next || {}; return `<li><a href="#front/${d}/${i + 1}"><div class="key" data-textfit="off"><h2>${esc((h.by || {}).desk || '')}</h2><div class="num">${say(k, N)}</div><small>${fillNums(k.label, N)}</small>${small(k.pic, N)}</div><strong data-textfit="off">${ttl(h.title, N)}</strong><p>${fillNums(h.line, N)}</p><p class="nx"><b>다음 확인 ${esc(x.date || '')}</b> ${fillNums(x.what, N)}</p></a></li>`; }).join('')}</ol>${F.short_note ? `<p class="s3-n">${fillNums(F.short_note, N)}</p>` : ''}
+      <ol class="arts" aria-label="기사">${H.map((h, i) => { const k = h.key || {}, x = h.next || {}; return `<li><a href="#front/${d}/${i + 1}"><div class="key" data-textfit="off"><h2>${esc((h.by || {}).desk || '')}</h2><div class="num">${say(k, N)}</div><small>${fillNums(k.label, N)}</small>${small(k.pic, N)}</div><strong data-textfit="off">${ttl(h.title, N)}</strong><p>${fillNums(h.line, N)}</p><p class="nx"><b>다음 확인 ${esc(x.date || '')}</b> ${fillNums(x.what, N)}</p></a></li>`; }).join('')}</ol>${F.short_note ? `<p class="s3-n">${fillNums(F.short_note, N)}</p>` : ''}${window.BRIEF_SHEET3X ? BRIEF_SHEET3X.door(e, d) : ''}
     </div>`;
   }
   function article(e, i, test) {
@@ -73,9 +73,9 @@
   }
   function show(el, e, {art}) {
     const H = (e.front || {}).hot || [], i = Number(art) - 1, was = el.dataset.s3;
-    const open = Number.isInteger(i) && H[i], test = e.sample || e.rehearsal ? '시험 판, ' : '';
+    const X = art === 'x' && e.x && window.BRIEF_SHEET3X, open = X || Number.isInteger(i) && H[i], test = e.sample || e.rehearsal ? '시험 판, ' : '';
     if (open && was === 'front') keepY = scrollY;
-    el.innerHTML = open ? article(e, i, test) : front(e, test);
+    el.innerHTML = X ? X.page(e, dayOf(edDate(e)), test) : open ? article(e, i, test) : front(e, test);
     // '1,300억 달러'의 빈칸은 굵은 글씨 밖에 둔다. 줄 끝을 맞출 때 굵은 글씨 안의 빈칸만 더 좁아져 붙어 보였다
     el.querySelectorAll('.s3 p b.n').forEach(b => { const w = b.textContent.trim().split(/ +/); if (w.length > 1 && !b.children.length) b.replaceWith(...w.flatMap((t, k) => { const c = b.cloneNode(false); c.textContent = t; return k ? ['\u00a0', c] : [c]; })); });
     el.dataset.s3 = open ? 'art' : 'front';

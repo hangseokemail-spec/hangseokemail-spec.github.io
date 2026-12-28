@@ -19,6 +19,7 @@ HUB = os.path.normpath(os.path.join(HERE, '..', '..', '..'))
 INBOX = os.path.join(HUB, 'core', 'grok', 'inbox')
 HOLD = os.path.join(HUB, 'core', 'brief', 'hold')
 CALLS = os.path.join(HERE, 'calls.jsonl')
+ORDERS = os.path.join(HUB, 'core', 'grok', 'ORDERS.md')
 KST = dt.timezone(dt.timedelta(hours=9))
 LEVELS = ('사실', '주장', '소문')      # 사실 = X 밖의 다른 출처에서 확인함. 주장 = 글쓴이의 계산이나 판단. 소문 = 아직 아무도 확인하지 못함
 KINDS = ('현장', '직접 계산', '공식', '전달')   # 말한 사람이 무엇을 근거로 말했나
@@ -133,7 +134,8 @@ JSON 하나로만 답한다.
  "lead":ITEM,
  "signals":[ITEM 둘에서 넷. lead와 다른 주제],
  "split":{"q":"갈리는 물음(12~32자)","a":{"stand":"한쪽 답(4~12자)","say":"이유 한 문장(25~70자)","who":"@계정","url":""},"b":{같은 틀},"see":"무엇이 나오면 답이 가려지나(20~60자)","on":"M/D 또는 빈 글"},
- "dropped":[{"url":"","why":"읽고 뺀 이유 한 줄"} 열 개까지]}
+ "dropped":[{"url":"","why":"읽고 뺀 이유 한 줄"} 열 개까지],
+ "to_grok":["다음 회차에 그록이 고칠 것 네 줄까지. 오늘 재료에서 실제로 모자랐거나 틀린 것만, 계정이나 검색어를 넣어 구체적으로(40~140자). 잘된 것이 있으면 첫 줄에 한 문장"]}
 ITEM = {"title":"변화를 말하는 제목(14~32자)","say":"누가 무엇을 봤나(lead는 70~150자, signals는 40~90자)","so":"왜 먼저 볼 만한가(lead는 40~100자, signals는 25~60자)",
  "who":"@계정","role":"누구인지(4~20자)","kind":"","url":"원글 주소","posted":"원글 시각 그대로","level":"","check":"확인한 것과 못 한 것(25~80자)","src":[{"name":"","url":"","at":"M/D"}],
  "nums":[{"label":"무엇","v":숫자,"show":"읽을 값","on":true}] (lead에만. 서로 견줄 값 둘에서 넷, 단위가 같고 원문이나 확인한 출처에 있는 것만. 없으면 빈 목록),
@@ -194,6 +196,23 @@ def ask(ed, step, since=None):
         rows = due(ed)
         return fill(JUDGE, day=ed, calls='\n'.join(json.dumps({k: r.get(k) for k in ('id', 'who', 'posted', 'text', 'check_on', 'wrong_if', 'url')}, ensure_ascii=False) for r in rows)) if rows else ''
     raise SystemExit(f'모르는 단계 {step}')
+
+
+def to_grok(ed, pg, ps):
+    """그록에게 남기는 글: 지시서의 「어제 지면을 만들고 나서」 칸을 새로 쓴다. 센 숫자는 코드가, 고칠 것은 지면을 쓴 AI가 적는다."""
+    try:
+        t = open(ORDERS, encoding='utf-8').read()
+    except OSError:
+        return
+    say = [re.sub(r'\s+', ' ', str(x)).replace('<', '').strip()[:200] for x in (pg.get('to_grok') or [])[:4] if str(x).strip()]
+    n = [x for x in ps if not x.get('watch')]
+    cnt = {k: sum(x.get('kind') == k for x in n) for k in KINDS}
+    line = f'- {ed} 호: 일반 글 {len(n)}개를 읽고 {len(used(pg))}개를 썼다. ' + ('현장 %d, 직접 계산 %d, 공식 %d, 전달 %d개.' % tuple(cnt[k] for k in KINDS) if any(cnt.values()) else '`kind`가 적힌 글이 없었다.')
+    mid = '\n'.join([line, *(f'{i + 1}. {x}' for i, x in enumerate(say))])
+    new = re.sub(r'(<!-- NEXT -->\n).*?(\n<!-- /NEXT -->)', lambda m: m.group(1) + mid + m.group(2), t, flags=re.S)
+    new = re.sub(r'(?m)^판: \*\*.*?\*\*', f'판: **{now():%Y-%m-%d %H:%M}**', new, count=1)
+    with open(ORDERS, 'w', encoding='utf-8') as f:
+        f.write(new)
 
 
 # ── 검사 ──
@@ -284,6 +303,7 @@ def put_write(ed, pg, since=None, by=''):
         return bad
     pg.update(v=1, ed=ed, runs=runs, read={'posts': len(ps), 'accounts': len({x['author'].lower() for x in ps})}, by=by, verified=None)
     jsave(draft(ed), pg)
+    to_grok(ed, pg, ps)
     return []
 
 
