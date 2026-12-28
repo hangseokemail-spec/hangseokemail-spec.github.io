@@ -42,6 +42,13 @@ class T(unittest.TestCase):
         self.assertTrue(P.verdict({**j, 'trace': 2}, {}, 'astra')['ok'])
         self.assertFalse(P.verdict({**j, 'trace': 3, 'kr_share': 70}, {}, 'astra')['ok'])
 
+    def test_real_answers(self):
+        """12/29 아스트라가 지난 한 주의 리포트 열 편에 준 답(초점, 한국 비중, 흔적, 새 시각) → 셋만 남는다."""
+        ans = [('kr', 60, 2, 2), ('global', 35, 0, 1), ('kr', 60, 3, 2), ('global', 20, 1, 2), ('kr', 100, 0, 0), ('kr', 95, 3, 3), ('kr', 90, 1, 2),
+               ('global', 10, 3, 2), ('global', 0, 2, 2), ('kr', 70, 1, 0)]
+        ok = [i for i, (f, k, t, g) in enumerate(ans) if P.verdict({'focus': f, 'us_share': 5, 'kr_share': k, 'trace': t, 'gap': g}, {}, 'astra')['ok']]
+        self.assertEqual(ok, [3, 7, 8])
+
     def test_batches_and_missing_answer(self):
         cs = [{'key': str(i), 'title': 't', 'global': True, '_head': 'x' * 4000} for i in range(10)]
         sizes = []

@@ -290,7 +290,8 @@ def verdict(j, c, by):
     """판정 답 하나 → screen 칸. 국내용이거나 목표에 안 맞으면 ok False."""
     def n(k, d=0):
         return int(d if j.get(k) in (None, '') else j[k])
-    world = j.get('focus') in ('us', 'global') and (c.get('global') or n('us_share') >= 50) and n('kr_share') < 40
+    # 미국 비중 50% 문턱은 뺐다: 12/29 시험에서 세계 산업을 다룬 셋(AI 투자 자금, CES, 고무 공급)이 모두 45% 아래였다
+    world = j.get('focus') in ('us', 'global') and n('kr_share') < 40
     goal = n('trace') + n('gap')
     why = str(j.get('why') or '')[:140]
     if world and goal < GOAL_MIN:
