@@ -1,52 +1,11 @@
 {
- "at": "2026-12-29T08:36:14+09:00",
+ "at": "2026-12-29T08:38:47+09:00",
  "main": false,
- "commit": "50f644ee7387",
- "hash": "3cbcc4c8637add63",
+ "commit": "8471daf3b8e0",
+ "hash": "5ffa47580265f46e",
  "ok": false,
- "parts": 1,
+ "parts": 0,
  "ended": false,
  "where": "actions",
- "list": [
-  {
-   "engine": "chromium",
-   "lv": "알림",
-   "k": "그림 속 선과 겹침",
-   "a": "g>text",
-   "b": "svg>line",
-   "n": 21,
-   "known": false,
-   "sizes": {
-    "아이패드-홈화면앱": 3,
-    "아이폰-375-낮음": 3,
-    "아이폰-390-높음": 3,
-    "아이패드-클로드앱-낮음": 6,
-    "윈도우-1555": 3,
-    "윈도우-2560": 3
-   },
-   "ex": [
-    {
-     "size": "아이패드-홈화면앱",
-     "url": "/brief/#front/2026-12-25",
-     "trail": "",
-     "live": false,
-     "t": "1",
-     "t2": "",
-     "px": 4.9,
-     "box": [
-      664,
-      582,
-      0,
-      7
-     ],
-     "off": [
-      0,
-      0
-     ],
-     "shot": "brief-chromium-아이패드-홈화면앱-0063.jpg",
-     "frame": ""
-    }
-   ]
-  }
- ]
+ "list": []
 }
