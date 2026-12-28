@@ -46,6 +46,13 @@ CALLS = {'eia': 0}
 SECRET = []
 
 
+def agent():
+    """EIA는 연락처를 밝히지 않은 자동 수집기를 막을 수 있다고 적어 두었다(privacy_security_policy, 12/28 확인).
+    연락처는 서버 비밀값 EIA_CONTACT에만 두고, 없으면 이름만 밝힌다. 이름을 꾸며 막힘을 피하지 않는다."""
+    c = (os.environ.get('EIA_CONTACT') or '').strip()
+    return 'seoks feed_eia/1' + (f' (contact: {c})' if c else '')
+
+
 def now_kst():
     return dt.datetime.now(KST)
 
@@ -73,7 +80,7 @@ def get(path, params, tries=2):
             raise RuntimeError((last or '') + ' · 시간 한도(4분 30초)')
         CALLS['eia'] += 1
         try:
-            req = urllib.request.Request(url, headers={'Accept': 'application/json', 'User-Agent': 'seoks feed_eia/1'})
+            req = urllib.request.Request(url, headers={'Accept': 'application/json', 'User-Agent': agent()})
             with urllib.request.urlopen(req, timeout=25) as r:
                 return json.loads(r.read().decode('utf-8'))
         except urllib.error.HTTPError as e:
@@ -192,7 +199,7 @@ def parse_leaf(page):
 def leaf_rows(sid, old):
     """12/26 — EIA 공개 시계열 화면(키 없음). 같은 id·주·단위에 2003년 앞까지 다 있다. api.eia.gov가 막힌 자리의 첫 예비."""
     url = f'https://www.eia.gov/dnav/pet/hist/LeafHandler.ashx?f=W&n=PET&s={sid}'
-    req = urllib.request.Request(url, headers={'User-Agent': 'seoks feed_eia/1'})
+    req = urllib.request.Request(url, headers={'User-Agent': agent()})
     CALLS['leaf'] = CALLS.get('leaf', 0) + 1
     with urllib.request.urlopen(req, timeout=25) as r:
         page = r.read().decode('utf-8', 'replace')
@@ -286,6 +293,8 @@ def main():
     key = os.environ[name].strip() if name else None
     if key:
         SECRET.append(key)
+    if (os.environ.get('EIA_CONTACT') or '').strip():
+        SECRET.append(os.environ['EIA_CONTACT'].strip())
     api_down = None if key else '키 없음'
     add = json.load(open(a.add, encoding='utf-8')) if a.add else None   # 12/26: 서버·Actions IP가 EIA에서 모두 403일 때 화면에서 읽어 넣는 길
     if add:

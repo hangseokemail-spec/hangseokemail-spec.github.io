@@ -299,15 +299,15 @@ def need(it, o, paths, where=''):
     return good
 
 
-def fresh(it, now, s, hours, what, dead=None):
-    """만든 시각이 hours시간 안인가. 앞날의 시각도 틀린 것으로 본다. dead시간을 넘기면 고장"""
+def fresh(it, now, s, hours, what, dead=None, ahead=0):
+    """만든 시각이 hours시간 안인가. 앞날의 시각도 틀린 것으로 본다. dead시간을 넘기면 고장. ahead는 미리 적어도 되는 시간(다음 날 호를 전날 만드는 자료)"""
     t = when(s)
     if t is None:
         it.bad(f'{what} 시각을 읽을 수 없음')
         return None
     it.stamp(t)
     old = (now - t).total_seconds() / 3600
-    if old < -0.25:
+    if old < -0.25 - ahead:
         it.bad(f'{what} 시각이 앞날로 적혀 있음')
     elif hours is not None and old > hours:
         it.add(BAD if dead and old > dead else LATE, f'{what} {old:.0f}시간 동안 새로 만들어지지 않음(기준 {hours:g}시간)')
@@ -853,7 +853,7 @@ def clock(c, it, f, s):
         return
     if kind == 'date' and hours is not None:
         hours += 24      # 날짜만 있으면 그날이 끝난 때부터 센다
-    fresh(it, c.now, s, hours, '자료가')
+    fresh(it, c.now, s, hours, '자료가', ahead=f.get('ahead_h') or 0)
 
 
 # ───────────── 한 회차 ─────────────
