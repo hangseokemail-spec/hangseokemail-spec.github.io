@@ -447,29 +447,36 @@ def js(t):
     return json.loads(t[i:j + 1])
 
 
-def codex(prompt, minutes=20):
+def _cli():
+    sys.path.insert(0, os.path.join(HUB, 'core', 'home'))
+    import cli
+    return cli
+
+
+def codex(prompt, minutes=25, effort='high'):
+    cli = _cli()
     with tempfile.TemporaryDirectory() as d:
         o = os.path.join(d, 'out.txt')
-        r = subprocess.run(['codex', 'exec', '--skip-git-repo-check', '-s', 'read-only', '-m', 'gpt-6.3-astra', '-c', 'model_reasoning_effort="high"', '-c', 'tools.web_search=true', '-o', o, '-'],
-                           input=prompt, text=True, capture_output=True, timeout=minutes * 60, cwd=d)
+        r = subprocess.run([cli.codex_exe() or 'codex', 'exec', *cli.CODEX_SAFE, '-m', 'gpt-6.3-astra', '-c', f'model_reasoning_effort="{effort}"', '-o', o, '-'],
+                           input=prompt.encode('utf-8'), capture_output=True, timeout=minutes * 60, cwd=d)
         if r.returncode or not os.path.exists(o):
-            raise RuntimeError(f'codex {r.returncode}: {(r.stderr or r.stdout)[-200:]}')
+            raise RuntimeError(f'codex {r.returncode}: {(r.stderr or r.stdout).decode("utf-8", "replace")[-200:]}')
         return js(open(o, encoding='utf-8').read())
 
 
 def neon(prompt, minutes=15):
-    sys.path.insert(0, os.path.join(HUB, 'core', 'home'))
-    import cli
+    cli = _cli()
     stop = cli.neon_blocked(cli.neon_windows())
     if stop:
         raise RuntimeError(stop)
     with tempfile.TemporaryDirectory() as d:
         with open(os.path.join(d, 'prompt.md'), 'w', encoding='utf-8') as f:
             f.write(prompt)
-        r = subprocess.run([cli.agy_exe() or 'agy', '--model', 'gemini-4-neon-high', '-p', cli.AGY_READ], text=True, capture_output=True, timeout=minutes * 60, cwd=d)
+        r = subprocess.run([cli.agy_exe() or 'agy', '--model', 'gemini-4-neon-high', '-p', cli.AGY_READ], capture_output=True, timeout=minutes * 60, cwd=d)
+        out, err = (x.decode('utf-8', 'replace') for x in (r.stdout, r.stderr))
         if r.returncode:
-            raise RuntimeError(cli.why(r.stderr + r.stdout) or f'agy {r.returncode}')
-        return js(r.stdout)
+            raise RuntimeError(cli.why(err + out) or f'agy {r.returncode}')
+        return js(out)
 
 
 def run(ed, since=None):
@@ -486,7 +493,7 @@ def run(ed, since=None):
             print('채점 못 함:', str(e)[:200])
     if not jload(plain_file(ed)):
         try:
-            jsave(plain_file(ed), codex(ask(ed, 'plain'), 10))
+            jsave(plain_file(ed), codex(ask(ed, 'plain'), 10, 'medium'))
         except Exception as e:  # noqa: BLE001
             print('보통 AI의 답을 못 받음:', str(e)[:200])
     if not jload(draft(ed)):
