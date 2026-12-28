@@ -96,8 +96,8 @@ def errors(front, ed):
         for k in ('title', 'concl', 'wrong_if'):
             if not _s(h, k):
                 out.append(f'hot[{i}].{k} 빈 칸')
-        if not _s(h, 'by', 'name') or not _s(h, 'by', 'desk'):
-            out.append(f'hot[{i}].by(필명과 분야) 빈 칸')
+        if not _s(h, 'by', 'desk'):   # 필명은 기자 명단이 시작되는 1/4부터. 그 전에는 분야만 적는다
+            out.append(f'hot[{i}].by(분야) 빈 칸')
         if not _s(h, 'next', 'date') or not _s(h, 'next', 'what'):
             out.append(f'hot[{i}].next(다음 확인 날짜와 내용) 빈 칸')
         body = h.get('body') if isinstance(h.get('body'), list) else []
