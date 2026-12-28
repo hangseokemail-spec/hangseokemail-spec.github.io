@@ -60,5 +60,6 @@ printf '바뀐 것 보기.md\n' > "$OUT/.git/info/exclude"
 swap old; r add -A 2>/dev/null; r commit -q --allow-empty -m "바뀌기 전"
 swap new; r add -A -N 2>/dev/null
 cat "$TMP/top.md" "$TMP/list.md" > "$OUT/바뀐 것 보기.md"
-echo "$now" > "$BASE/last-open"
+echo "$now" > "$BASE/last-open"; echo "$since" > "$BASE/since"
+bash "$HERE/shots.sh" "$BASE" list
 rm -rf "$TMP"

@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src {{csp}} data:; style-src 'unsafe-inline'; script-src 'nonce-{{nonce}}'">
+<title>AI 작업 검토</title>
+<style>
+/* 화면을 가운데에서 둘로 갈라 왼쪽은 바뀌기 전, 오른쪽은 지금. 두 그림이 그 선에서 맞닿는다 */
+:root{--old:#cfd5d8;--new:#0e5a4b;--ink:#15211e;--hi:#ffd54a}
+*{box-sizing:border-box;margin:0}
+html,body{height:100%;padding:0!important}
+body{font-family:Pretendard,"Malgun Gothic",sans-serif;color:var(--ink);background:linear-gradient(90deg,var(--old) 50%,var(--new) 50%);overflow:hidden;word-break:keep-all}
+#v{height:100vh;display:grid;grid-template-rows:auto minmax(0,1fr) auto;gap:20px;padding:28px 0 20px}
+.top{display:grid;grid-template-columns:1fr 1fr}
+.top>div{padding:0 40px}
+.l{text-align:right}.r{color:#fff}
+.k{font-size:18px;font-weight:600;opacity:.75}
+h1{font-size:40px;font-weight:800;line-height:1.2;margin-top:4px}
+.r h1{font-size:30px;line-height:1.35;text-wrap:balance}
+.pair{display:grid;grid-template-columns:1fr 1fr;min-height:0}
+figure{min-width:0;min-height:0;display:flex;justify-content:flex-end}
+figure+figure{justify-content:flex-start}
+figure img{display:block;max-width:calc(100% - 40px);max-height:100%;object-fit:contain;cursor:zoom-in}
+.no{align-self:center;padding:0 40px;font-size:22px;font-weight:600;line-height:1.5}
+figure+figure .no{color:#fff}
+figure .all{align-self:start;padding:24px 40px;list-style:none;color:#fff;font-size:22px;line-height:1.5}.all li{padding:14px 0;border-top:1px solid #ffffff55}
+.bar{display:grid;grid-template-columns:1fr 1fr;align-items:end}
+.more{padding:0 40px;color:#fff;font-size:18px;line-height:1.6;display:flex;gap:32px;align-items:end;justify-content:space-between}
+.more ul{padding:0;list-style:none}.more li{opacity:.85;display:-webkit-box;-webkit-line-clamp:1;-webkit-box-orient:vertical;overflow:hidden}
+.apps{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:8px;padding:0 40px}
+button{font:inherit;border:0;cursor:pointer;min-height:44px;border-radius:22px;padding:0 20px;font-size:18px;font-weight:600;color:var(--ink);background:#e9edee}
+button[aria-pressed=true]{background:var(--ink);color:#fff}
+.file{background:var(--hi);flex:none}
+button:focus-visible{outline:3px solid var(--hi);outline-offset:2px}
+#z{position:fixed;inset:0;background:#0b0f0e;display:none;place-items:center;cursor:zoom-out}#z.on{display:grid}#z img{max-width:100vw;max-height:100vh}
+</style>
+</head>
+<body>
+<main id="v"></main>
+<div id="z" role="dialog" aria-label="크게 보기"></div>
+<script id="d" type="application/json">{{data}}</script>
+<script nonce="{{nonce}}">
+(() => {
+  const vs = typeof acquireVsCodeApi === 'function' ? acquireVsCodeApi() : { postMessage() {}, getState() {}, setState() {} };
+  const D = JSON.parse(document.getElementById('d').textContent), v = document.getElementById('v'), z = document.getElementById('z');
+  const el = (t, c, ...k) => { const e = document.createElement(t); if (c) e.className = c; e.append(...k.filter(x => x != null)); return e; };
+  let i = Math.max(0, D.apps.findIndex(a => a.id === (vs.getState() || {}).id));
+  const zoom = src => { z.replaceChildren(Object.assign(el('img'), { src, alt: '' })); z.className = 'on'; };
+  z.onclick = () => { z.className = ''; };
+  const pic = (src, off, none) => el('figure', '', src ? Object.assign(el('img'), { src, alt: off ? '바뀌기 전 화면' : '지금 화면', onclick: () => zoom(src) }) : el('p', 'no', none));
+  function draw() {
+    const a = D.apps[i];
+    if (!a) { v.replaceChildren(el('div', 'top', el('div', 'l', el('p', 'k', D.since), el('h1', '', '바뀐 화면이')), el('div', 'r', el('p', 'k', '지금'), el('h1', '', '없습니다'))), el('div'), el('div', 'bar', el('div'), el('div', 'more', el('span'), file('바뀐 글과 코드 보기', '')))); return; }
+    vs.setState({ id: a.id });
+    const lock = '비밀번호가 있는 화면이라 그림을 찍지 않습니다.';
+    v.replaceChildren(
+      el('div', 'top', el('div', 'l', el('p', 'k', a.beforeAt ? `바뀌기 전, ${a.beforeAt}` : '바뀌기 전'), el('h1', '', a.name)), el('div', 'r', el('p', 'k', `지금, ${a.at}에 바뀜`), el('h1', '', a.say[0]))),
+      el('div', 'pair', pic(a.before, true, a.open ? '아직 찍어 둔 그림이 없습니다. 다음에 바뀔 때부터 여기에 남습니다.' : lock), a.open ? pic(a.after, false, '지금 화면을 찍고 있습니다.') : el('figure', '', el('ul', 'all', ...a.say.slice(1).map(t => el('li', '', t))))),
+      el('div', 'bar', el('div', 'apps', ...D.apps.map((x, n) => { const b = el('button', '', x.name); b.setAttribute('aria-pressed', n === i); b.onclick = () => { i = n; draw(); }; return b; })),
+        el('div', 'more', el('ul', '', ...(a.open ? a.say.slice(1, 4) : []).map(t => el('li', '', t))), file('바뀐 파일 보기', a.repo))));
+  }
+  function file(t, repo) { const b = el('button', 'file', t); b.onclick = () => vs.postMessage({ files: repo }); return b; }
+  addEventListener('keydown', e => { if (e.key === 'Escape') z.className = ''; const s = { ArrowLeft: -1, ArrowRight: 1 }[e.key]; if (s && D.apps[i + s]) { i += s; draw(); } });
+  draw();
+})();
+</script>
+</body>
+</html>

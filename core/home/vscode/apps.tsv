@@ -1,0 +1,18 @@
+# 번호	창에 보일 이름	repos.tsv의 이름	화면 코드가 있는 곳(빈칸으로 여럿)	실제 주소(비밀번호가 있으면 빼고 이유는 적지 않는다)
+home	가판대	홈과 금융 앱	index.html home.js hub.js	https://seoks.app/
+brief	석스 브리프	홈과 금융 앱	brief	https://seoks.app/brief/
+seokonomy	석코노미	홈과 금융 앱	seokonomy	https://seoks.app/seokonomy/
+radar	실적 레이더	홈과 금융 앱	radar	https://seoks.app/radar/v3/
+regime	시장 국면	홈과 금융 앱	regime	https://seoks.app/regime/
+fund	펀더멘털 저울	홈과 금융 앱	fund	https://seoks.app/fund/
+ta	타점	홈과 금융 앱	ta	https://seoks.app/ta/
+pb	석스 콜	홈과 금융 앱	pb	https://seoks.app/pb/
+wealth	자산관리사	홈과 금융 앱	wealth	
+map	금융 앱 노선도	홈과 금융 앱	map	
+workroom	AI 작업실	홈과 금융 앱	workroom	
+dangol	단골집	홈과 금융 앱	dangol	https://seoks.app/dangol/
+gugutop	구구탑	구구탑	.	https://gugutop.seoks.app/
+mongle	몽글시티	몽글시티	.	https://mongle.seoks.app/
+omok	오목 별빛 대모험	오목	.	https://seoks.app/omok/
+beat	비트 팡팡	비트 팡팡	.	https://beat.seoks.app/
+art	명화 탐정	명화 탐정	.	https://art.seoks.app/

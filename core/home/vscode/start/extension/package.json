@@ -1,7 +1,7 @@
 {
   "name": "review-start",
   "publisher": "seoks",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "displayName": "AI 작업 검토 첫 화면",
   "engines": {
     "vscode": "^1.90.0"

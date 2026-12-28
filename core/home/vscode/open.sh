@@ -10,4 +10,5 @@ unset ELECTRON_RUN_AS_NODE
 "$CODE" --locale ko --user-data-dir "$(cygpath -w "$BASE/app")" --extensions-dir "$(cygpath -w "$BASE/ext")" \
   "$(cygpath -w "$BASE/view")" >/dev/null 2>&1 &
 disown
+bash "$HERE/shots.sh" "$BASE" shoot   # 그림은 창이 열린 뒤에 찍고, 다 되면 창이 스스로 바꿔 보인다
 sleep 2

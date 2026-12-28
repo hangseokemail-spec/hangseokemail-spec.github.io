@@ -6,7 +6,7 @@ $base = Join-Path $env:USERPROFILE 'seoks-review'
 $bin = Join-Path $base 'bin'
 $user = Join-Path $base 'app\User'
 New-Item -ItemType Directory -Force $bin, $user, (Join-Path $base 'ext') | Out-Null
-foreach ($f in 'open.sh', 'update.sh', 'repos.tsv') {
+foreach ($f in 'open.sh', 'update.sh', 'shots.sh', 'repos.tsv', 'apps.tsv') {
   $t = [IO.File]::ReadAllText((Join-Path $PSScriptRoot $f)) -replace "`r`n", "`n"
   [IO.File]::WriteAllText((Join-Path $bin $f), $t, (New-Object Text.UTF8Encoding $false))
 }
