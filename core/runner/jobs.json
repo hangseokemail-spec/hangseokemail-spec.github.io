@@ -300,7 +300,9 @@
    "gap_why": "12/25 신선도 B: 감시 경로(jobs.json·core/map/inbox)가 자주 바뀌어 몰릴 때 1~3분마다 돌고 집 PC 넘김·갈래 커밋이 셋씩 생김 — 몰린 변화만 5분 안 한 번으로(처음 변화·정시 10분 칸은 그대로)",
    "home_why": "12/25 16:20 신선도 B: 노선도는 금융 앱 전체 감시 화면 — 집 PC가 바쁘면 넘김·되찾기(no_claim 3분)가 회차마다 되풀이돼 15:17 뒤 새 자료 없음. 서버 한 곳에서만",
    "own_clone": "map",
-   "own_why": "12/25 16:25 노선도 스레드 부탁(신선도 B가 넣음): 큰 자리 긴 작업(pb-board 등)이 seoks-ledger·seoks·top100·guru13f 공용 사본 잠금을 쥐면 노선도가 멈춤 — 제 사본으로"
+   "own_why": "12/25 16:25 노선도 스레드 부탁(신선도 B가 넣음): 큰 자리 긴 작업(pb-board 등)이 seoks-ledger·seoks·top100·guru13f 공용 사본 잠금을 쥐면 노선도가 멈춤 — 제 사본으로",
+   "enabled": false,
+   "fin_stop": "2026-12-29T08:57+09:00"
   },
   {
    "name": "finance-map-daily",
@@ -458,7 +460,9 @@
    "late_ok_min": 30,
    "note": "12/25 노선도 스레드: finance-map이 어디서 만들든(집 PC·서버·스레드) 장부 finance-map/out.json이 바뀌면 서버 자료 폴더에 놓기만",
    "own_clone": "map",
-   "own_why": "12/25 16:25 노선도 스레드 부탁(신선도 B가 넣음): 큰 자리 긴 작업(pb-board 등)이 seoks-ledger·seoks·top100·guru13f 공용 사본 잠금을 쥐면 노선도가 멈춤 — 제 사본으로"
+   "own_why": "12/25 16:25 노선도 스레드 부탁(신선도 B가 넣음): 큰 자리 긴 작업(pb-board 등)이 seoks-ledger·seoks·top100·guru13f 공용 사본 잠금을 쥐면 노선도가 멈춤 — 제 사본으로",
+   "enabled": false,
+   "fin_stop": "2026-12-29T08:57+09:00"
   },
   {
    "name": "dangol-put",
@@ -631,7 +635,9 @@
    "note": "새 판 3번(12/2): SEC 공시 → 사건(8-K 실적·10-Q·10-K·Form 4), 새 실적이 나온 회사만 companyfacts → 분기 지표(capex·매출·영업현금흐름·재고·RPO). 06:42 = 장 마감 뒤 실적, 22:30 = 미국 낮 공시 · commit always(12/9 1917 수신기 판정): 끝 상태가 0이 아니어도 status.json 실패 줄을 허브에 올려 fail_streak 감시가 보이게.",
    "cron_why": "12/25 게시판 스레드: 장중 공시도 — 02:30 한 번 더(40분 한도·180MB라 장중 한 번만)",
    "starve_min": 180,
-   "starve_why": "12/25 08시 칸이 2시간 넘게 밀림(정시 작업이 잦은 감시 작업에 차례를 빼앗김) — 오늘 판단·화면에 쓰이는 자료라 굶으면 맨 앞"
+   "starve_why": "12/25 08시 칸이 2시간 넘게 밀림(정시 작업이 잦은 감시 작업에 차례를 빼앗김) — 오늘 판단·화면에 쓰이는 자료라 굶으면 맨 앞",
+   "enabled": false,
+   "fin_stop": "2026-12-29T08:57+09:00"
   },
   {
    "name": "feed-macro",
@@ -674,7 +680,9 @@
    "settle": {
     "skip": "장중·발표형·파생 — 굳는 시각 점검 밖(core/data/SETTLE.md 2절)"
    },
-   "own_clone": "yf"
+   "own_clone": "yf",
+   "enabled": false,
+   "fin_stop": "2026-12-29T08:57+09:00"
   },
   {
    "name": "feed-industry",
@@ -720,7 +728,9 @@
     "always": true
    },
    "where": "server",
-   "note": "12/15 석스님 '매일 최신으로' — DRAMeXchange 현물표는 대만 18:10(한국 19:10)에 갱신돼 옛 18:25 회차는 늘 하루 전 값을 받음 → 19:40으로 옮기고 평일 23:10 한 번 더(빠진 날 메움). mem_spot.json은 deploy-site 한도 없는 감시에 넣어 바로 화면으로. 12/9 수신기 판정 4조: commit always — 끝 상태 1(대만 원천 실패 등)이어도 status.json(fail_streak·error_sample)을 올림(12/9 18:25 보고가 비던 까닭). 새 판 3번(12/2): 대만 월매출(TWSE·TPEx 대표 19사) + DRAMeXchange 현물가(평일) + 관세청 반도체 수출(HS 8542·854232) + Vast.ai GPU 임대 단가 하루 한 줄(12/9 판정 0920 X8, vast:dph_*) + 서버 RDIMM 계약가 월 1회 제미나이 일감(memory_srv.contract_req, 12/9 판정 0652)"
+   "note": "12/15 석스님 '매일 최신으로' — DRAMeXchange 현물표는 대만 18:10(한국 19:10)에 갱신돼 옛 18:25 회차는 늘 하루 전 값을 받음 → 19:40으로 옮기고 평일 23:10 한 번 더(빠진 날 메움). mem_spot.json은 deploy-site 한도 없는 감시에 넣어 바로 화면으로. 12/9 수신기 판정 4조: commit always — 끝 상태 1(대만 원천 실패 등)이어도 status.json(fail_streak·error_sample)을 올림(12/9 18:25 보고가 비던 까닭). 새 판 3번(12/2): 대만 월매출(TWSE·TPEx 대표 19사) + DRAMeXchange 현물가(평일) + 관세청 반도체 수출(HS 8542·854232) + Vast.ai GPU 임대 단가 하루 한 줄(12/9 판정 0920 X8, vast:dph_*) + 서버 RDIMM 계약가 월 1회 제미나이 일감(memory_srv.contract_req, 12/9 판정 0652)",
+   "enabled": false,
+   "fin_stop": "2026-12-29T08:57+09:00"
   },
   {
    "name": "feed-reports",
@@ -760,7 +770,9 @@
     "always": true
    },
    "where": "server",
-   "note": "새 판 3번(12/2): 드라이브 경제 리포트함(반영완료 포함) → 사건 장부(report, 비공개, 등급 A·B). 읽기만 함 · commit always(12/9 1917 수신기 판정): 끝 상태가 0이 아니어도 status.json 실패 줄을 허브에 올려 fail_streak 감시가 보이게."
+   "note": "새 판 3번(12/2): 드라이브 경제 리포트함(반영완료 포함) → 사건 장부(report, 비공개, 등급 A·B). 읽기만 함 · commit always(12/9 1917 수신기 판정): 끝 상태가 0이 아니어도 status.json 실패 줄을 허브에 올려 fail_streak 감시가 보이게.",
+   "enabled": false,
+   "fin_stop": "2026-12-29T08:57+09:00"
   },
   {
    "name": "feed-blogs",
@@ -796,7 +808,9 @@
    },
    "where": "server",
    "where_why": "공개 RSS rss.blog.naver.com — 로그인 없음, 가벼움",
-   "note": "O-hq-블로그RSS(12/2 선생님): 이웃 네이버 블로그 6곳 RSS → 사건 blog(비공개, 등급 C + tier neighbor_blog 가중 1.2 — 19:05 선생님 '중간 이상'). 블로그당 1회·실패 시 1번 더, 네이버 검색 API 안 씀, 12/9부터 새 글 본문 전체(비공개 장부 text)·이그전·농구천재는 글 속 링크 본문(links[]) — 소화가 feed_blogs.py pending으로 빠짐없이 카드(석스님 12/9 18:49·18:59) · commit always(12/9 1917 수신기 판정): 끝 상태가 0이 아니어도 status.json 실패 줄을 허브에 올려 fail_streak 감시가 보이게."
+   "note": "O-hq-블로그RSS(12/2 선생님): 이웃 네이버 블로그 6곳 RSS → 사건 blog(비공개, 등급 C + tier neighbor_blog 가중 1.2 — 19:05 선생님 '중간 이상'). 블로그당 1회·실패 시 1번 더, 네이버 검색 API 안 씀, 12/9부터 새 글 본문 전체(비공개 장부 text)·이그전·농구천재는 글 속 링크 본문(links[]) — 소화가 feed_blogs.py pending으로 빠짐없이 카드(석스님 12/9 18:49·18:59) · commit always(12/9 1917 수신기 판정): 끝 상태가 0이 아니어도 status.json 실패 줄을 허브에 올려 fail_streak 감시가 보이게.",
+   "enabled": false,
+   "fin_stop": "2026-12-29T08:57+09:00"
   },
   {
    "name": "flow-check",
@@ -2692,7 +2706,9 @@
    "mem_mb": 120,
    "mem_src": "추정(git + Finviz 5,576행)",
    "own_clone": "late",
-   "own_clone_why": "12/25 큰 자리 진단: 11:3x부터 10시간 공용 사본 잠금(허브·장부 main)을 작은 자리 작업이 늘 쥐어 차례가 와도 못 잡음 — 제 사본 late"
+   "own_clone_why": "12/25 큰 자리 진단: 11:3x부터 10시간 공용 사본 잠금(허브·장부 main)을 작은 자리 작업이 늘 쥐어 차례가 와도 못 잡음 — 제 사본 late",
+   "enabled": false,
+   "fin_stop": "2026-12-29T08:57+09:00"
   },
   {
    "name": "top100-daily",
@@ -3170,7 +3186,9 @@
    "mem_src": "추정(requests 여러 단계)",
    "settle": {
     "skip": "장중·발표형·파생 — 굳는 시각 점검 밖(core/data/SETTLE.md 2절)"
-   }
+   },
+   "enabled": false,
+   "fin_stop": "2026-12-29T08:57+09:00"
   },
   {
    "name": "nd-telegram",
@@ -3212,7 +3230,9 @@
    "where": "server",
    "where_why": "텔레그램 세션(TG 키로 잠금)",
    "mem_mb": 250,
-   "mem_src": "추정 120~250MB"
+   "mem_src": "추정 120~250MB",
+   "enabled": false,
+   "fin_stop": "2026-12-29T08:57+09:00"
   },
   {
    "name": "nd-telegram-rocket",
@@ -3246,7 +3266,9 @@
    "where": "server",
    "where_why": "텔레그램 세션(TG 키로 잠금)",
    "mem_mb": 250,
-   "mem_src": "nd-telegram과 같음"
+   "mem_src": "nd-telegram과 같음",
+   "enabled": false,
+   "fin_stop": "2026-12-29T08:57+09:00"
   },
   {
    "name": "nd-telegram-karis",
@@ -3950,7 +3972,9 @@
    "note": "12/2 선생님: 18:30에 먼저 받고 20:10에 늦게 올린 운용사까지 다시 받음(같은 날 파일을 덮어씀), 화면 etf-board 18:50·20:45. O-etf-2(11/29 선생님): 폐간한 트래커 화면 대신 일간지 총평용 미국 주식 보유 변화만. 평일 20:10 = 다음 아침 발행일 파일, 03:30은 저녁 판이 없을 때만. 결과는 비공개 원장 snap/etf/us_changes·us_hold(얼리기 keep으로 보존) · 12/2 O-etf-3: 모든 집 그날 PDF(대응표 밖 TIGER·KIWOOM·KoAct는 이름으로), 바로 앞 한국 거래일과만 비교(빠지면 nocmp), 21:40·03:30은 늦은 ETF가 있을 때만(--if-late). 결과 머리 headline·counts·site_probe",
    "tested": "11/29 클라우드에서 수집 두 번(11/26·11/27)으로 비교 시험",
    "est_min": 40,
-   "est_why": "12/22 A 신선도: 12/22 20:17~20:57 40분(시간 초과)·08:32~08:43 11분 — 07:45 칸이 길어지면 08:20 브리프 잠금 창을 덮음. 예상 시간을 제한 시간과 같게 둬 잠금 창 전에 끝날 수 없으면 시작하지 않게(runner.py _window_hold)"
+   "est_why": "12/22 A 신선도: 12/22 20:17~20:57 40분(시간 초과)·08:32~08:43 11분 — 07:45 칸이 길어지면 08:20 브리프 잠금 창을 덮음. 예상 시간을 제한 시간과 같게 둬 잠금 창 전에 끝날 수 없으면 시작하지 않게(runner.py _window_hold)",
+   "enabled": false,
+   "fin_stop": "2026-12-29T08:57+09:00"
   },
   {
    "name": "etf-us-changes-kick",
@@ -3994,7 +4018,8 @@
    "note": "O-etf-5(12/3): 손 실행용 — core/kick/etf-us-changes.txt 맨 아래 'args: <us_changes.py 인자>[ / <두 번째 실행 인자>]' 줄로 돈다(예 'args: --date 2026-12-02 --edition 2026-12-03 / --prev-date 2026-12-01 --edition 2026-12-03'). 인자는 영문·숫자·-./_ 만 남김. 끝나면 core/kick/etf-board.txt를 건드려 판을 다시 만든다 · 12/3 04:22 첫 실행은 --prev-date가 66개 전부를 다시 받다 60분 시간 초과(큰 자리를 붙잡아 Paper nd-collect가 04:50→05:25로 밀림) → us_changes 0bf209e로 고칠 ETF만 받게 고치고 시간 한도 8분(아침 창 04:20~08:45에 길게 돌지 않게)",
    "est_min": 20,
    "est_why": "12/22 A 신선도: 12/22 20:17~20:57 40분(시간 초과)·08:32~08:43 11분 — 07:45 칸이 길어지면 08:20 브리프 잠금 창을 덮음. 예상 시간을 제한 시간과 같게 둬 잠금 창 전에 끝날 수 없으면 시작하지 않게(runner.py _window_hold)",
-   "enabled": true
+   "enabled": false,
+   "fin_stop": "2026-12-29T08:57+09:00"
   },
   {
    "name": "deploy-site",
@@ -4470,7 +4495,9 @@
    "mem_src": "추정(크롬 한 창 — 첫 실행 뒤 mem_peak로 고침)",
    "need_1201": "아니오",
    "note": "12/22 금융 일감 20261221-2040: 1366×1024 탭 9개 넘침·빈 칸·'준비 중'·NaN·콘솔 오류·판 날짜 → core/ops/ui_probe/<날짜>-brief.json, 문제면 hq 편지 '금융-화면' 한 장. 공개(08:30) 뒤라 08:33·08:41. 실패(끝 코드 3)는 fin-watch가 B 일감으로 · 12/24 신선도: 낮에 잦은 감시 작업에 밀려 정시 칸이 연달아 사라짐(순환 점검 놓침) → starve_min 45",
-   "starve_min": 45
+   "starve_min": 45,
+   "enabled": false,
+   "fin_stop": "2026-12-29T08:57+09:00"
   },
   {
    "name": "ui-probe-market",
@@ -4952,7 +4979,9 @@
    "need_1201": "아니오",
    "where_why": "그록 본판 합침",
    "starve_min": 1200,
-   "starve_why": "12/23 서버점검(API 실행기): 12/21 뒤 04:45~05:40 칸이 밀려 사라짐 — 05:50 소화 앞에 한 번은"
+   "starve_why": "12/23 서버점검(API 실행기): 12/21 뒤 04:45~05:40 칸이 밀려 사라짐 — 05:50 소화 앞에 한 번은",
+   "enabled": false,
+   "fin_stop": "2026-12-29T08:57+09:00"
   },
   {
    "name": "grok-close-digest",
@@ -5147,7 +5176,9 @@
    "note": "O-hq-핀허브(12/3 선생님 05:18 \"finhub 오케이\"): Finnhub /calendar/earnings 7일 전~+14일(미국 동부 날짜, 12/8 — 지난 발표 실제치 포함, 화~토 07:45 회차 더함: 밤사이 발표 실제치를 아침 Front '실적·어닝콜'·Desk 실적 표에) 전부 → core/data/earnings_cal.json(TOP100 표시·이번 주 TOP100 목록). 일~금 18:40 KST(일요일 = 주 1회 새 주 일정). 그림자 — Bridge 판단·Paper·Wind 이번 주 일정 재료. 실패하면 파일 그대로 두고 그날 건너뜀 · 12/11 전략실: 같은 실행에서 2주 뒤~다음 달 말을 14일씩 나눠 받아 TOP100+레이더 명부만 core/data/earnings_cal_ahead.json(실적 레이더 첫 화면 '실적 발표 달력' 이번 달·다음 달 — 석스님 12/11 20:33 \"실적 발표 달력을 월별로 2달정도\"). 요청 3~5번 더(1.2초 간격) · 12/12 석스님 \"이번 분기 실적을 누적, 1달씩\" — 같은 실행이 core/data/earnings_season.json(실제치 넉 달 누적, 처음 한 번 14일씩 채움)도 씀 · 12/24 금융 신선도: 우선 없음·아침 순서 밖이라 07:45 칸이 12/23 15:52(487분 밀림), 12/24 11시까지 못 돎 → 우선 8·굶으면 120분에 앞으로·제 사본·아침 순서 stock-data 뒤",
    "priority": 8,
    "starve_min": 120,
-   "own_clone": "watch"
+   "own_clone": "watch",
+   "enabled": false,
+   "fin_stop": "2026-12-29T08:57+09:00"
   },
   {
    "repo": "hangseokemail-spec.github.io",
@@ -5221,7 +5252,9 @@
    },
    "starve_min": 120,
    "starve_why": "12/25 08시 칸이 2시간 넘게 밀림(정시 작업이 잦은 감시 작업에 차례를 빼앗김) — 오늘 판단·화면에 쓰이는 자료라 굶으면 맨 앞",
-   "own_clone": "yf"
+   "own_clone": "yf",
+   "enabled": false,
+   "fin_stop": "2026-12-29T08:57+09:00"
   },
   {
    "repo": "hangseokemail-spec.github.io",
@@ -5290,7 +5323,9 @@
    "settle": {
     "skip": "장중·발표형·파생 — 굳는 시각 점검 밖(core/data/SETTLE.md 2절)"
    },
-   "cron_why": "12/25 게시판 스레드: 미국 장중 소식이 아침까지 기다림 → 정규장(KST 23:30~06:00) 동안 매시 10분"
+   "cron_why": "12/25 게시판 스레드: 미국 장중 소식이 아침까지 기다림 → 정규장(KST 23:30~06:00) 동안 매시 10분",
+   "enabled": false,
+   "fin_stop": "2026-12-29T08:57+09:00"
   },
   {
    "name": "fund-extra",
@@ -5424,7 +5459,9 @@
     "skip": "장중·발표형·파생 — 굳는 시각 점검 밖(core/data/SETTLE.md 2절)"
    },
    "starve_min": 180,
-   "starve_why": "12/25 08시 칸이 2시간 넘게 밀림(정시 작업이 잦은 감시 작업에 차례를 빼앗김) — 오늘 판단·화면에 쓰이는 자료라 굶으면 맨 앞"
+   "starve_why": "12/25 08시 칸이 2시간 넘게 밀림(정시 작업이 잦은 감시 작업에 차례를 빼앗김) — 오늘 판단·화면에 쓰이는 자료라 굶으면 맨 앞",
+   "enabled": false,
+   "fin_stop": "2026-12-29T08:57+09:00"
   },
   {
    "lane": "signal",
@@ -5457,7 +5494,9 @@
    "note": "O-hq-무료원천3(12/3): Kalshi(trade-api/v2 공개 읽기)·Polymarket(gamma-api) 매크로 사건만 — 다음 FOMC 결정(KXFEDDECISION ↔ 'Fed Decision in <달>?'), 미국 경기침체(KXRECSSNBER ↔ 'US recession by end of <해>?'), CPI 전월비·전년비(KXCPI·KXCPIYOY ↔ '<달> Inflation US - Monthly/Annual'). 정치·선거·스포츠 안 받음. core/series/event_odds.json(사건·확률·120일 기록, 두 곳 10%p 넘게 다르면 flags) + 서버 /srv/seoks/data/macro/odds/ 90일. 회차당 약 11호출",
    "settle": {
     "skip": "장중·발표형·파생 — 굳는 시각 점검 밖(core/data/SETTLE.md 2절)"
-   }
+   },
+   "enabled": false,
+   "fin_stop": "2026-12-29T08:57+09:00"
   },
   {
    "lane": "signal",
@@ -5495,7 +5534,9 @@
    "note": "석스님 12/12 15:58 \"나스닥 편입 종목 발표 … 지수 변경 이런 건 무조건 실어 줘야 함\". S&P 500·Nasdaq-100·다우·S&P 400/600·러셀 편입·편출·정기 변경 발표(최근 4일, 제목 정규화로 중복 제거, 티커는 (Nasdaq: X)·(NYSE: X) 꼴만) → core/data/index_changes.json. 06:20은 브리프 판단 전, 07:40은 잠금(08:20) 전, 12:40·21:40은 미국 장 전후 발표(S&P DJI는 보통 미 동부 17:15 뒤 = 한국 07:15). 브리프 핫이슈 반드시 싣기(RUN-front 맨 위 상자·brief_select 지수 변경 자리·checks '지수 변경 빠짐'). 회차당 약 13호출 · 12/13 GPT 검토 결정 8번(B 실행기 ④, 전략실 위임): 줄 끝 index_diff.py watch — 06:20·07:40 회차만(RUNNER_SLOT), 오늘 판 draft/<판>/slate.json이 있을 때 index_ids와 차집합 → draft/<판>/index-diff-<HHMM>.json(07:40은 hold 대기판과 대조), 배정할 것이 있으면 hq 편지(급함 즉시). 끝 코드 2는 성공으로 봄. 토큰 0",
    "settle": {
     "skip": "장중·발표형·파생 — 굳는 시각 점검 밖(core/data/SETTLE.md 2절)"
-   }
+   },
+   "enabled": false,
+   "fin_stop": "2026-12-29T08:57+09:00"
   },
   {
    "name": "backup-repos",
@@ -5602,7 +5643,9 @@
    "need_1201": "있으면 좋음",
    "settle": {
     "skip": "장중·발표형·파생 — 굳는 시각 점검 밖(core/data/SETTLE.md 2절)"
-   }
+   },
+   "enabled": false,
+   "fin_stop": "2026-12-29T08:57+09:00"
   },
   {
    "lane": "signal",
@@ -5641,7 +5684,9 @@
     "reads": [
      "us_equity"
     ]
-   }
+   },
+   "enabled": false,
+   "fin_stop": "2026-12-29T08:57+09:00"
   },
   {
    "lane": "signal",
@@ -5815,7 +5860,9 @@
     "message": "토스 {kst_date} {kst_hm} KST — 못 받음 {out:failed|없음}"
    },
    "note": "O-hq-토스: 국내 마감 — 코스피·코스닥·국채 2~30년 지표·일봉, 국내 랭킹·섹터 랭킹(금요일 1주 포함), 환율. 국내 장 없는 날은 건너뜀",
-   "need_1201": "좋음"
+   "need_1201": "좋음",
+   "enabled": false,
+   "fin_stop": "2026-12-29T08:57+09:00"
   },
   {
    "lane": "signal",
@@ -5848,7 +5895,9 @@
    "need_1201": "좋음",
    "priority": 5,
    "starve_min": 100,
-   "starve_why": "12/22 금융 순환 남은 빈 곳(API 실행기): 정시 칸이 다른 작업에 밀려 late_ok_min이 지나 사라짐 — 20:40 덮어쓰기 칸이 우선 없음이라 사라짐"
+   "starve_why": "12/22 금융 순환 남은 빈 곳(API 실행기): 정시 칸이 다른 작업에 밀려 late_ok_min이 지나 사라짐 — 20:40 덮어쓰기 칸이 우선 없음이라 사라짐",
+   "enabled": false,
+   "fin_stop": "2026-12-29T08:57+09:00"
   },
   {
    "name": "core-reports",
@@ -5935,7 +5984,9 @@
     "reads": [
      "us_equity"
     ]
-   }
+   },
+   "enabled": false,
+   "fin_stop": "2026-12-29T08:57+09:00"
   },
   {
    "lane": "signal",
@@ -5968,7 +6019,9 @@
    "need_1201": "좋음",
    "settle": {
     "skip": "장중·발표형·파생 — 굳는 시각 점검 밖(core/data/SETTLE.md 2절)"
-   }
+   },
+   "enabled": false,
+   "fin_stop": "2026-12-29T08:57+09:00"
   },
   {
    "lane": "signal",
@@ -6002,7 +6055,9 @@
    "need_1201": "좋음",
    "settle": {
     "skip": "장중·발표형·파생 — 굳는 시각 점검 밖(core/data/SETTLE.md 2절)"
-   }
+   },
+   "enabled": false,
+   "fin_stop": "2026-12-29T08:57+09:00"
   },
   {
    "lane": "signal",
@@ -6068,7 +6123,9 @@
     "message": "한투 {kst_date} {kst_hm} KST — 못 받음 {out:failed|없음}"
    },
    "note": "O-hq-한투: 국내 HTS 조회 상위 20·국내 시황 제목 → kr_view",
-   "need_1201": "있으면 좋음"
+   "need_1201": "있으면 좋음",
+   "enabled": false,
+   "fin_stop": "2026-12-29T08:57+09:00"
   },
   {
    "name": "mp-probe",
@@ -6335,7 +6392,9 @@
     "theirs": true
    },
    "note": "O-hq-증권상품시세(12/3 선생님 05:04 \"공공데이터포털에서 증권상품시세정보 api 받았어\"): 금융위원회_증권상품시세정보(data.go.kr 15094806) 하루치 — 전체 ETF(약 1,000개)를 서버 /srv/seoks/data/krx_etf/<기준일>.json(90일, 보관 archive.py)에, 허브는 core/data/krx_etf/status.json(기준일·건수)·flows.json(액티브 ETF 최근 5일 설정·환매 어림 억원 → board.py가 board.json fund 칸)과 feeds/status.json 'etf-krx-daily'(키움 NAV 같은 날 대조 일치율). 자료는 기준일 다음 영업일 13시 뒤(T+1)라 평일 14:10 + 예비 17:10. 시험이 성공하면 바로 한 번(after). 규칙 core/data/PRICES.md 9절",
-   "need_1201": "아니오"
+   "need_1201": "아니오",
+   "enabled": false,
+   "fin_stop": "2026-12-29T08:57+09:00"
   },
   {
    "repo": "hangseokemail-spec.github.io",
@@ -6370,7 +6429,9 @@
     "message": "키움 원천: 국내 ETF 전체·수급 {kst_date} {kst_hm}(서버) — O-hq-키움풀",
     "theirs": true
    },
-   "note": "O-hq-키움풀(12/3 선생님 04:55 \"키움 api도 데이터 풀에 데이터 잘 넣어주고.. 활용 잘해봐\"): ka40004 국내 ETF 전체시세(NAV·추적오차·괴리 — 액티브 ETF 탭·Bridge 국내 ETF용) + ka10051 업종별 투자자 순매수·ka90009 외국인기관 매매상위(Paper·Bridge 한국 시장 한 줄용, 지금 화면에 안 씀). 서버 /srv/seoks/data/kiwoom/<날짜>/ 90일 + 허브 core/data/kiwoom 작은 요약. 조회 TR만(주문·계좌는 kiwoom.py가 막음). 실패는 건너뛰고 개수만 · 12/7 고침(C 서버): 12/3부터 '올리기 5번 실패(부딪힘)' — kr()가 core/series/kr_flow_daily.json에도 한 줄 쓰는데 커밋 경로에 없어 작업 폴더가 더러운 채 pull --rebase가 매번 거절됨. 커밋 경로에 더함(손 실행 core/runner/kick/kiwoom-kr.txt)"
+   "note": "O-hq-키움풀(12/3 선생님 04:55 \"키움 api도 데이터 풀에 데이터 잘 넣어주고.. 활용 잘해봐\"): ka40004 국내 ETF 전체시세(NAV·추적오차·괴리 — 액티브 ETF 탭·Bridge 국내 ETF용) + ka10051 업종별 투자자 순매수·ka90009 외국인기관 매매상위(Paper·Bridge 한국 시장 한 줄용, 지금 화면에 안 씀). 서버 /srv/seoks/data/kiwoom/<날짜>/ 90일 + 허브 core/data/kiwoom 작은 요약. 조회 TR만(주문·계좌는 kiwoom.py가 막음). 실패는 건너뛰고 개수만 · 12/7 고침(C 서버): 12/3부터 '올리기 5번 실패(부딪힘)' — kr()가 core/series/kr_flow_daily.json에도 한 줄 쓰는데 커밋 경로에 없어 작업 폴더가 더러운 채 pull --rebase가 매번 거절됨. 커밋 경로에 더함(손 실행 core/runner/kick/kiwoom-kr.txt)",
+   "enabled": false,
+   "fin_stop": "2026-12-29T08:57+09:00"
   },
   {
    "repo": "hangseokemail-spec.github.io",
@@ -6420,7 +6481,9 @@
     ]
    },
    "starve_min": 120,
-   "starve_why": "12/25 08시 칸이 2시간 넘게 밀림(정시 작업이 잦은 감시 작업에 차례를 빼앗김) — 오늘 판단·화면에 쓰이는 자료라 굶으면 맨 앞"
+   "starve_why": "12/25 08시 칸이 2시간 넘게 밀림(정시 작업이 잦은 감시 작업에 차례를 빼앗김) — 오늘 판단·화면에 쓰이는 자료라 굶으면 맨 앞",
+   "enabled": false,
+   "fin_stop": "2026-12-29T08:57+09:00"
   },
   {
    "repo": "hangseokemail-spec.github.io",
@@ -6815,7 +6878,9 @@
    "mem_mb": 80,
    "mem_src": "추정(urllib·pdfinfo, 파이썬 표준 라이브러리)",
    "note": "2026-12-08 석스님 \"snusmic·starskku·kuvic 이 3곳도 좋은 리포트들 나오는 곳이니 반영할것들 반영해주면 되\" — 성균관대 STAR 게시판·고려대 KUVIC 목록의 새 글 PDF를 리포트함에 YYYYMMDD_<학회>_<제목>.pdf로(drive.Box, 같은 md5 안 올림, 지우지 않음). 처음엔 90일 안 글만. 서울대 SMIC는 사이트가 자바스크립트 쿠키 확인(봇 차단)이라 코드로 읽지 않음(우회 안 함). 그 뒤 feed-reports가 사건으로, 소화 pm이 거르기(20쪽↑·미국 기준·시기)로 고름. 하루 두 번(09:20·17:20 — 소화 pm 18:50 앞). · 4판(12/9): 리포트함에 바로 올리지 않고 서버 share/reports/univ/에 받아 두기만 — report-pick이 같은 선별로 고름",
-   "tested": "12/8 작업공간: STAR 목록 10·KUVIC 6 파싱, PDF 받기(37쪽·31쪽)·이름 만들기 시험(드라이브 올리기는 서버에서 처음)"
+   "tested": "12/8 작업공간: STAR 목록 10·KUVIC 6 파싱, PDF 받기(37쪽·31쪽)·이름 만들기 시험(드라이브 올리기는 서버에서 처음)",
+   "enabled": false,
+   "fin_stop": "2026-12-29T08:57+09:00"
   },
   {
    "name": "report-feeds",
@@ -6852,7 +6917,9 @@
    "mem_mb": 80,
    "mem_src": "추정(urllib·pdfinfo, 파이썬 표준 라이브러리)",
    "note": "12/9 19:40 석스님 \"대안1,2 동시에 진행하자.. 어느정도 틀이 잡히면 거기서 지속적으로 얻으면 될것 같아. 지금처럼 뭐 할때마다 사방을 찾는게 아니라\" — core/reports/feeds.json(원천 틀) 한 곳만 돌아 새 원문을 서버 share/reports/feeds/에 받고 장부 reports/feeds/index.json·probe.json. 리포트함에는 안 올림 — report-pick(21:40)이 같은 선별로 고름. feeds.json을 고쳐 푸시하면 바로 다시 돎.",
-   "tested": "12/9 작업공간: 링크 찾기·날짜 읽기 시험(실제 받기는 서버에서 처음 — probe.json으로 확인)"
+   "tested": "12/9 작업공간: 링크 찾기·날짜 읽기 시험(실제 받기는 서버에서 처음 — probe.json으로 확인)",
+   "enabled": false,
+   "fin_stop": "2026-12-29T08:57+09:00"
   },
   {
    "name": "report-sync",
@@ -6878,7 +6945,9 @@
    "mem_mb": 60,
    "mem_src": "추정(rclone 목록·시트 csv, 파이썬 표준 라이브러리)",
    "note": "O-hq-리포트함일원화(12/1 선생님 \"거기에서 반영한 것들은 반영완료에 적용하면 될듯 해. 지우진 말고\"): 반영 기록 시트를 csv로 읽어 '반영한 앱'이 적혔거나 옮김 칸이 '드라이브 거절'인 줄의 파일을 리포트함 → 반영완료로 rclone moveto, 시트 옮김 칸에 '서버 옮김'(시트 쓰기가 안 되면 reports/drive/moved.jsonl에만). 서버가 올린 파일 중 시트에 없는 줄도 이때 적음(안 되면 장부 대기 → 앱·실행기가 drive.py sheet-pending으로 옮김). 지우기 명령은 쓰지 않음(copyto·moveto만). 보호 창 상관없음(발행 저장소 아님)",
-   "tested": "12/1 작업공간 가짜 rclone으로 옮기기·중복·시트 대기 시험 · 12/8 move_picks(브리프 선정 리포트로 — 장부 reports/drive/brief_pick.jsonl, 석스님 \"최종 선정된 리포트는 새 폴더로\") 가짜 rclone 시험"
+   "tested": "12/1 작업공간 가짜 rclone으로 옮기기·중복·시트 대기 시험 · 12/8 move_picks(브리프 선정 리포트로 — 장부 reports/drive/brief_pick.jsonl, 석스님 \"최종 선정된 리포트는 새 폴더로\") 가짜 rclone 시험",
+   "enabled": false,
+   "fin_stop": "2026-12-29T08:57+09:00"
   },
   {
    "name": "etf-board",
@@ -7237,7 +7306,9 @@
    },
    "est_min": 15,
    "fresh_if": "python3 -c \"import json,sys;sys.path.insert(0,'core/data');import prices as P;a=str((((json.load(open('core/data/prices/status.json')).get('daily') or {}).get('us') or {}).get('asof')) or '')[:10];e=P.last_us_session().isoformat();print('시세 풀 미국',a,'· 기대',e);sys.exit(0 if a>=e else 3)\"",
-   "fresh_why": "12/24 신선도: 풀이 성공으로 끝나도 미국 날짜가 직전 거래일이 아니면 옛 자료 → 30분 뒤 다시(3번), 그래도면 hq 편지. app-fresh 07:05 경보와 겹쳐도 됨"
+   "fresh_why": "12/24 신선도: 풀이 성공으로 끝나도 미국 날짜가 직전 거래일이 아니면 옛 자료 → 30분 뒤 다시(3번), 그래도면 hq 편지. app-fresh 07:05 경보와 겹쳐도 됨",
+   "enabled": false,
+   "fin_stop": "2026-12-29T08:57+09:00"
   },
   {
    "lane": "prices",
@@ -7278,7 +7349,9 @@
     "reads": [
      "kr"
     ]
-   }
+   },
+   "enabled": false,
+   "fin_stop": "2026-12-29T08:57+09:00"
   },
   {
    "repo": "hangseokemail-spec.github.io",
@@ -7543,7 +7616,9 @@
    "note": "O-hq-공동시세풀: 서버 풀 자리·파일 수·manifest·prices-* 작업 기록 끝을 core/data/prices/doctor.txt로(키 없음). core/kick/prices.txt를 한 줄 바꿔 푸시하면 곧바로, 아니면 매일 09:05",
    "settle": {
     "skip": "장중·발표형·파생 — 굳는 시각 점검 밖(core/data/SETTLE.md 2절)"
-   }
+   },
+   "enabled": false,
+   "fin_stop": "2026-12-29T08:57+09:00"
   },
   {
    "name": "log-tail",
@@ -7619,7 +7694,9 @@
    "where": "server",
    "where_why": "키 없음 — RSS",
    "mem_mb": 20,
-   "mem_src": "추정(표준 라이브러리만)"
+   "mem_src": "추정(표준 라이브러리만)",
+   "enabled": false,
+   "fin_stop": "2026-12-29T08:57+09:00"
   },
   {
    "name": "top100-earn-watch",
@@ -7772,7 +7849,9 @@
      "link": "{tmp}/ledger"
     }
    ],
-   "priority": 8
+   "priority": 8,
+   "enabled": false,
+   "fin_stop": "2026-12-29T08:57+09:00"
   },
   {
    "name": "agents-sync",
@@ -8111,7 +8190,9 @@
    "mem_mb": 30,
    "mem_src": "추정(표준 라이브러리, 요청 8번)",
    "need_1201": "아니오",
-   "note": "O-hq-키확인(12/3 선생님 05:16 한국은행 키): ECOS 7계열(기준금리·원/달러·국고채 3년/10년·수출·M2·경상수지) 일별 400일·월별 60개월 + 100대 통계 오늘 값 → core/series/ecos_<id>.json·ecos_key100.json·ecos_status.json. 그림자(화면·점수에 안 씀) — 쓰는 곳 consumers.json sources.ecos. 12/3 05:32 첫 실행 한 번(once), 그 뒤 평일 18:20"
+   "note": "O-hq-키확인(12/3 선생님 05:16 한국은행 키): ECOS 7계열(기준금리·원/달러·국고채 3년/10년·수출·M2·경상수지) 일별 400일·월별 60개월 + 100대 통계 오늘 값 → core/series/ecos_<id>.json·ecos_key100.json·ecos_status.json. 그림자(화면·점수에 안 씀) — 쓰는 곳 consumers.json sources.ecos. 12/3 05:32 첫 실행 한 번(once), 그 뒤 평일 18:20",
+   "enabled": false,
+   "fin_stop": "2026-12-29T08:57+09:00"
   },
   {
    "name": "media-tmdb",
@@ -8259,7 +8340,9 @@
      "futures",
      "us_equity"
     ]
-   }
+   },
+   "enabled": false,
+   "fin_stop": "2026-12-29T08:57+09:00"
   },
   {
    "lane": "signal",
@@ -8310,7 +8393,9 @@
    "priority_why": "12/25 B 실행기(실적 흐름 아침 확인, PR 346): prices-daily 뒤 바로 돌게 했어도(12/24 after) 우선순위가 없고 아침 순서 목록 밖이라 09:22까지 못 돎 — 목록의 macro-cmdty 뒤에 넣고 9",
    "starve_min": 120,
    "starve_why": "12/25 08시 칸이 2시간 넘게 밀림(정시 작업이 잦은 감시 작업에 차례를 빼앗김) — 오늘 판단·화면에 쓰이는 자료라 굶으면 맨 앞",
-   "own_clone": "yf"
+   "own_clone": "yf",
+   "enabled": false,
+   "fin_stop": "2026-12-29T08:57+09:00"
   },
   {
    "lane": "signal",
@@ -8476,7 +8561,9 @@
    "note": "O-hq-핵심매크로-보탬: FINRA Reg SHO 일별 CNMSshvol 파일(미 동부 18시쯤 올라옴 → 09:15 본판, 21:15 빠진 날 줍기) — 시장 전체 공매도 거래 비중·TOP100 종목(top100 data 갈래 meta.json). 최근 6거래일 중 빈 날만",
    "settle": {
     "skip": "장중·발표형·파생 — 굳는 시각 점검 밖(core/data/SETTLE.md 2절)"
-   }
+   },
+   "enabled": false,
+   "fin_stop": "2026-12-29T08:57+09:00"
   },
   {
    "lane": "signal",
@@ -8508,7 +8595,9 @@
     "theirs": true,
     "always": true
    },
-   "note": "O-hq-핵심매크로-보탬: FINRA 신용잔고 월간 엑셀(풍향계 손 입력 margin 자동화 — 손 입력은 대조용), AAII 주간 심리·ICI 주간 MMF(둘 다 봇 차단이 잦음 — 막히면 status.json에 '막힘'만, 손 입력 그대로). 금요일 10:10(AAII 목 공개·ICI 수/목 공개 뒤)"
+   "note": "O-hq-핵심매크로-보탬: FINRA 신용잔고 월간 엑셀(풍향계 손 입력 margin 자동화 — 손 입력은 대조용), AAII 주간 심리·ICI 주간 MMF(둘 다 봇 차단이 잦음 — 막히면 status.json에 '막힘'만, 손 입력 그대로). 금요일 10:10(AAII 목 공개·ICI 수/목 공개 뒤)",
+   "enabled": false,
+   "fin_stop": "2026-12-29T08:57+09:00"
   },
   {
    "name": "macro-eia",
@@ -8609,7 +8698,9 @@
    "cmd": [
     "python3 core/tools/dup_check.py"
    ],
-   "note": "12/29 석스님 \"같은걸 다른 곳에서 2번 모으게 하지마\": 켜진 작업이 같은 자료를 두 곳에서 받으면 실패로 떠서 드러난다. 이유는 core/data/owners.json에 적는다. 바깥에서 받는 것 없음"
+   "note": "12/29 석스님 \"같은걸 다른 곳에서 2번 모으게 하지마\": 켜진 작업이 같은 자료를 두 곳에서 받으면 실패로 떠서 드러난다. 이유는 core/data/owners.json에 적는다. 바깥에서 받는 것 없음",
+   "enabled": false,
+   "fin_stop": "2026-12-29T08:57+09:00"
   },
   {
    "name": "macro-us",
@@ -8654,7 +8745,9 @@
     "reads": [
      "vix"
     ]
-   }
+   },
+   "enabled": false,
+   "fin_stop": "2026-12-29T08:57+09:00"
   },
   {
    "name": "disk-survey-1203",
@@ -8880,7 +8973,9 @@
     "10 17 * * *",
     "40 21 * * *"
    ],
-   "late_ok_min": 180
+   "late_ok_min": 180,
+   "enabled": false,
+   "fin_stop": "2026-12-29T08:57+09:00"
   },
   {
    "name": "earnings-import-drive",
@@ -9036,7 +9131,9 @@
    "where": "server",
    "mem_mb": 40,
    "mem_src": "추정",
-   "note": "12/19 전략실 — earnings 편지 20261218-1817: 발표 당일·다음 날 녹취를 15분마다(09시부터 — 06~09시 ROIC·Equibles 계정 A 잠금 core/ops/quota.json 지킴). 받으면 radar-api-card가 after로 이어 카드 → radar-rebuild → 새 틀까지 손 없이."
+   "note": "12/19 전략실 — earnings 편지 20261218-1817: 발표 당일·다음 날 녹취를 15분마다(09시부터 — 06~09시 ROIC·Equibles 계정 A 잠금 core/ops/quota.json 지킴). 받으면 radar-api-card가 after로 이어 카드 → radar-rebuild → 새 틀까지 손 없이.",
+   "enabled": false,
+   "fin_stop": "2026-12-29T08:57+09:00"
   },
   {
    "name": "agent-tasks",
@@ -9369,7 +9466,9 @@
    "where_why": "가벼움(숫자판 한 장 읽기·쓰기)",
    "mem_mb": 30,
    "mem_src": "추정",
-   "note": "일감 20261212-2030 3-1(브리프 GPT안 past-gaps-2): 그날 풍향계 숫자판(seoks data/board/<미국 날짜>.json)의 신고가 업종·TOP40을 core/data/newhigh/<미국 날짜>.json으로 하루 한 장 → 브리프 지난 호(brief/w1.js)가 그날 숫자판이 없을 때 신고가 칩을 이걸로 그림. 09:17 = 발행 보호 창(04:20~08:45) 밖·숫자판(06시대) 뒤. 숫자판 날짜가 그 미국 날짜가 아니면 건너뜀(끝 코드 0). 공개 시장 자료만."
+   "note": "일감 20261212-2030 3-1(브리프 GPT안 past-gaps-2): 그날 풍향계 숫자판(seoks data/board/<미국 날짜>.json)의 신고가 업종·TOP40을 core/data/newhigh/<미국 날짜>.json으로 하루 한 장 → 브리프 지난 호(brief/w1.js)가 그날 숫자판이 없을 때 신고가 칩을 이걸로 그림. 09:17 = 발행 보호 창(04:20~08:45) 밖·숫자판(06시대) 뒤. 숫자판 날짜가 그 미국 날짜가 아니면 건너뜀(끝 코드 0). 공개 시장 자료만.",
+   "enabled": false,
+   "fin_stop": "2026-12-29T08:57+09:00"
   },
   {
    "name": "brief-lock",
@@ -9654,7 +9753,9 @@
    "where_why": "공개 판·지수 수집 파일만 읽음 — 코드만(토큰 0)",
    "mem_mb": 30,
    "mem_src": "추정(표준 라이브러리)",
-   "note": "12/13 GPT 검토 결정 15번 낮 개정판(B 실행기 ④, 전략실 위임): 08:40 index_diff.py late — 공개 판이 범위(36시간 ∪ 직전 잠금 이후 미처리, 위 끝 = 감사 시각)의 major 지수 발표를 다뤘나 → core/brief/check/<판>-late.json. 끝 코드 2(major 빠짐·오늘 개정판 0)면 hq 편지에 낮 개정판 한 번짜리 줄 초안(brief-revise-<MMDD>, lock.py --revise --midday, once_until 13:00)을 담음 — 전략실이 hold/<판>-rev를 고치고 줄을 넣음(새 정기 예약 없음). RUN-front 5-2절"
+   "note": "12/13 GPT 검토 결정 15번 낮 개정판(B 실행기 ④, 전략실 위임): 08:40 index_diff.py late — 공개 판이 범위(36시간 ∪ 직전 잠금 이후 미처리, 위 끝 = 감사 시각)의 major 지수 발표를 다뤘나 → core/brief/check/<판>-late.json. 끝 코드 2(major 빠짐·오늘 개정판 0)면 hq 편지에 낮 개정판 한 번짜리 줄 초안(brief-revise-<MMDD>, lock.py --revise --midday, once_until 13:00)을 담음 — 전략실이 hold/<판>-rev를 고치고 줄을 넣음(새 정기 예약 없음). RUN-front 5-2절",
+   "enabled": false,
+   "fin_stop": "2026-12-29T08:57+09:00"
   },
   {
    "name": "seokonomy-week",
@@ -11111,7 +11212,9 @@
    "nice": 10,
    "settle": {
     "skip": "장중·발표형·파생 — 굳는 시각 점검 밖(core/data/SETTLE.md 2절)"
-   }
+   },
+   "enabled": false,
+   "fin_stop": "2026-12-29T08:57+09:00"
   },
   {
    "name": "wealth-duel",
@@ -12827,7 +12930,9 @@
    "priority": 9,
    "settle": {
     "skip": "장중·발표형·파생 — 굳는 시각 점검 밖(core/data/SETTLE.md 2절)"
-   }
+   },
+   "enabled": false,
+   "fin_stop": "2026-12-29T08:57+09:00"
   },
   {
    "name": "seoks-fresh-merge",
@@ -12964,7 +13069,9 @@
    },
    "finally": [
     "python3 \"$RUNNER_TMP/nd/tools/codex_auth.py\" save"
-   ]
+   ],
+   "enabled": false,
+   "fin_stop": "2026-12-29T08:57+09:00"
   },
   {
    "name": "report-card",
@@ -13049,7 +13156,9 @@
    },
    "finally": [
     "python3 \"$RUNNER_TMP/nd/tools/codex_auth.py\" save"
-   ]
+   ],
+   "enabled": false,
+   "fin_stop": "2026-12-29T08:57+09:00"
   },
   {
    "name": "report-lens",
@@ -13323,7 +13432,9 @@
     "message": "Finviz 내부자 거래·매수 가중 신호 그림자 {kst_date} {kst_hm}(서버) — O-hq-내부자매수",
     "theirs": true
    },
-   "note": "O-hq-내부자매수(12/9 05:13 석스님 \"매도보다는 매수가 잘 맞는 거 같으니까 매수에 좀 더 가점 주고 적용할 수 있는 거 바로 진행하자\"): Finviz insidertrading 매수(tc=1)·매도(tc=2) 최신 목록을 60일 장부에 쌓고 종목별 30일 내부자 점수(매수 4배 가중·집단 매수 가점) 계산. 공개 목록은 한 번에 200건이라 하루 두 번(09:10·21:10 KST — 미국 장 끝난 뒤 공시·장중 공시) 받아 빠짐을 줄인다. 그림자 — 점수 반영은 core/factors/candidates.md I1 시험 뒤."
+   "note": "O-hq-내부자매수(12/9 05:13 석스님 \"매도보다는 매수가 잘 맞는 거 같으니까 매수에 좀 더 가점 주고 적용할 수 있는 거 바로 진행하자\"): Finviz insidertrading 매수(tc=1)·매도(tc=2) 최신 목록을 60일 장부에 쌓고 종목별 30일 내부자 점수(매수 4배 가중·집단 매수 가점) 계산. 공개 목록은 한 번에 200건이라 하루 두 번(09:10·21:10 KST — 미국 장 끝난 뒤 공시·장중 공시) 받아 빠짐을 줄인다. 그림자 — 점수 반영은 core/factors/candidates.md I1 시험 뒤.",
+   "enabled": false,
+   "fin_stop": "2026-12-29T08:57+09:00"
   },
   {
    "name": "sec-boards",
@@ -13354,7 +13465,9 @@
     "message": "SEC 사건 요약판(Form 4 30일·8-K 90일) {kst_date} {kst_hm}(서버 sec-boards)",
     "theirs": true
    },
-   "note": "12/19 전략실 인계 4(흐름표밖 form4·8k): 새로 모으지 않고 장부 사건 form4·8k + fv_insider를 공개 요약 둘로. insider_board.json → TOP100 내부자 칸(top100 refresh_fund f4)·자산관리사 판단 재료(score.py 보유만) / k8_board.json → 실적 레이더 3판 회사 화면 공시 사건 칸(v3/gen.py, radar-rebuild 11:05·23:55). 시험 python3 core/data/sec_boards.py --self-test"
+   "note": "12/19 전략실 인계 4(흐름표밖 form4·8k): 새로 모으지 않고 장부 사건 form4·8k + fv_insider를 공개 요약 둘로. insider_board.json → TOP100 내부자 칸(top100 refresh_fund f4)·자산관리사 판단 재료(score.py 보유만) / k8_board.json → 실적 레이더 3판 회사 화면 공시 사건 칸(v3/gen.py, radar-rebuild 11:05·23:55). 시험 python3 core/data/sec_boards.py --self-test",
+   "enabled": false,
+   "fin_stop": "2026-12-29T08:57+09:00"
   },
   {
    "name": "peer-ideas",
@@ -13749,7 +13862,9 @@
    "skip_on": [
     "cron"
    ],
-   "skip_why": "12/26 듀엣 A: 미국 휴장 다음 날 아침 칸은 새 종가가 없어 건너뜀(토 12/26에 세 작업이 큰 자리 59분). 깨움·저녁 칸은 그대로 돎"
+   "skip_why": "12/26 듀엣 A: 미국 휴장 다음 날 아침 칸은 새 종가가 없어 건너뜀(토 12/26에 세 작업이 큰 자리 59분). 깨움·저녁 칸은 그대로 돎",
+   "enabled": false,
+   "fin_stop": "2026-12-29T08:57+09:00"
   },
   {
    "name": "yf-est-sp500",
@@ -13784,7 +13899,9 @@
    "settle": {
     "skip": "장중·발표형·파생 — 굳는 시각 점검 밖(core/data/SETTLE.md 2절)"
    },
-   "own_clone": "yf"
+   "own_clone": "yf",
+   "enabled": false,
+   "fin_stop": "2026-12-29T08:57+09:00"
   },
   {
    "name": "radar-consensus",
@@ -13824,7 +13941,9 @@
    "where": "server",
    "where_why": "yf-est·fh-earnings가 서버에서 쓴 풀 파일 바로 뒤에 — 키 없음, AI 0",
    "need_1201": "아니오",
-   "note": "B 일감 20261212-1005 1번(감사 §5-6, 석스님 12/12 07:43 \"어닝콜이 매우 고급스러운 자료인데 … 10도 못 얻는 느낌\"): core/radar/consensus.py — yf_est_q0(45일만 보관)·yf_est(+1q·애널리스트 수)·Finnhub 일정에서 회사·분기마다 발표 직전 컨센서스를 core/radar/consensus.json에 고정(발표 시각 지나면 frozen). v2_build 성적표(co.beat)가 읽음. 가벼운 signal 줄, 하루 2번 + yf-est·fh-earnings 바뀌면 뒤따라"
+   "note": "B 일감 20261212-1005 1번(감사 §5-6, 석스님 12/12 07:43 \"어닝콜이 매우 고급스러운 자료인데 … 10도 못 얻는 느낌\"): core/radar/consensus.py — yf_est_q0(45일만 보관)·yf_est(+1q·애널리스트 수)·Finnhub 일정에서 회사·분기마다 발표 직전 컨센서스를 core/radar/consensus.json에 고정(발표 시각 지나면 frozen). v2_build 성적표(co.beat)가 읽음. 가벼운 signal 줄, 하루 2번 + yf-est·fh-earnings 바뀌면 뒤따라",
+   "enabled": false,
+   "fin_stop": "2026-12-29T08:57+09:00"
   },
   {
    "name": "radar-press",
@@ -13909,7 +14028,9 @@
    "need_1201": "아니오",
    "settle": {
     "skip": "장중·발표형·파생 — 굳는 시각 점검 밖(core/data/SETTLE.md 2절)"
-   }
+   },
+   "enabled": false,
+   "fin_stop": "2026-12-29T08:57+09:00"
   },
   {
    "lane": "signal",
@@ -14059,7 +14180,9 @@
    "note": "석스님 2026-12-09 \"가능한 모든 수치는 최신으로 항상 유지\": 재무부 공식 일별 수익률 CSV(10년물·2년물·3개월물 — 장 마감 뒤 KST 05:30~08:00 공개)와 FRED 공개 CSV(국채·EFFR(23시 무렵)·하이일드 OAS·10년−2년·10년−3개월, 최근 14일)를 2시간마다 + 아침 05:50·07:20·08:10에 받아 장부에 '올라오는 대로'(같으면 건너뜀, FRED가 다르면 rev+1로 FRED가 이김). feed-macro(06:05·18:05)만으로는 다음 회차까지 비던 값을 채움. 기록 파일은 바뀐 것이 있을 때만 씀(커밋 어지럽힘 없음). 토큰 0.",
    "settle": {
     "skip": "장중·발표형·파생 — 굳는 시각 점검 밖(core/data/SETTLE.md 2절)"
-   }
+   },
+   "enabled": false,
+   "fin_stop": "2026-12-29T08:57+09:00"
   },
   {
    "name": "watchdog",
@@ -14125,7 +14248,9 @@
    },
    "where_why": "공동 풀(시세·지표 장부)과 비공개 frames/를 읽음 — 코드만(토큰 0)",
    "note": "12/9 제미나이 기획 검토 4 채택: frames/<id>.json 시나리오마다 rule(코드가 판정할 식)을 다음 확인일이 지나면 채점 — 시나리오별 예·아니오 브라이어 + 참이 하나면 여러 갈래 브라이어, 빈틈·겹침·rule 빈칸은 사유. frames/scores.jsonl에 추가만. 숫자 요약은 23:40 fusion-score가 공개 scorecard.json frames 칸에(이름 없음). frames/ 없으면 할 일 없음. · 12/13 GPT 검토 결정 11·12(B): run이 먼저 면 파일의 새 rev를 frames/origins.jsonl에 보관(추가만 — 등록 검사 validate에 걸린 rev는 frame-invalid, rev 안 올리고 고친 것은 frame-mismatch)하고 채점은 보관본으로 원래 만기에. 같은 면·겹치는 기간은 최초 rev만 official.",
-   "roll_why": "12/25 석스님 \"장기기억 … 프레임을 갖고 그 틀로 즉시 해석하고 미래를 예측\": 12/19 첫 확인 뒤 6개 면 모두 새 예측 없음(석코노미 v3에서 수정안 길 끊김) → frame_score.py roll이 만기 지난 면을 rev+1(확인일 +14일)로 잇고 frames/F-*.json도 올림"
+   "roll_why": "12/25 석스님 \"장기기억 … 프레임을 갖고 그 틀로 즉시 해석하고 미래를 예측\": 12/19 첫 확인 뒤 6개 면 모두 새 예측 없음(석코노미 v3에서 수정안 길 끊김) → frame_score.py roll이 만기 지난 면을 rev+1(확인일 +14일)로 잇고 frames/F-*.json도 올림",
+   "enabled": false,
+   "fin_stop": "2026-12-29T08:57+09:00"
   },
   {
    "name": "frames-patch-apply",
@@ -14319,7 +14444,9 @@
    },
    "note": "core/data/FRESH.md '발행 전 수치 관문' — brief-lock(08:20) 앞 08:15. 계열마다 기대 관측일(오늘 전 마지막 미국 거래일)이 찼나 보고, 옛 값이면 둘째 원천을 바로 당김(지금은 재무부 일별 수익률). 한 줄 결과는 core/brief/check/<날짜>-fresh-gate.json(brief-precheck 결과 옆).",
    "own_clone": "watch",
-   "own_clone_why": "12/23 금융 신선도: 07:37~08:19 허브 저장소 잠금을 ta-build(10분 초과)·prices-daily(15분)·chart-daily(15분 초과)가 잇달아 쥐어 precheck 07:45·08:05·08:12 칸이 사라지고 fresh-gate 08:15 칸이 08:19에 돎. 따로 한 벌(watch, signal-watch·workroom-state와 같은 짧은 작업 몫)로 긴 허브 작업을 기다리지 않게. 올림은 theirs라 겹쳐도 안전."
+   "own_clone_why": "12/23 금융 신선도: 07:37~08:19 허브 저장소 잠금을 ta-build(10분 초과)·prices-daily(15분)·chart-daily(15분 초과)가 잇달아 쥐어 precheck 07:45·08:05·08:12 칸이 사라지고 fresh-gate 08:15 칸이 08:19에 돎. 따로 한 벌(watch, signal-watch·workroom-state와 같은 짧은 작업 몫)로 긴 허브 작업을 기다리지 않게. 올림은 theirs라 겹쳐도 안전.",
+   "enabled": false,
+   "fin_stop": "2026-12-29T08:57+09:00"
   },
   {
    "name": "seoks-shadow-free",
@@ -14532,7 +14659,9 @@
     "theirs": true,
     "always": true
    },
-   "note": "금융위 지수시세(코스피·코스닥·코스피200·KRX300·VKOSPI·채권 종합)·파생상품시세(코스피200 선물 베이시스·미결제·옵션 풋콜)·주식배당 → 장부 krx_idx:*·krx_deriv:*·krx_div:*. 첫 실행이 지수 3년·파생 20영업일·배당 5년을 채움. 허브엔 상태·백분위만(공공누리 4·2유형) · commit always(12/9 1917 수신기 판정): 끝 상태가 0이 아니어도 status.json 실패 줄을 허브에 올려 fail_streak 감시가 보이게."
+   "note": "금융위 지수시세(코스피·코스닥·코스피200·KRX300·VKOSPI·채권 종합)·파생상품시세(코스피200 선물 베이시스·미결제·옵션 풋콜)·주식배당 → 장부 krx_idx:*·krx_deriv:*·krx_div:*. 첫 실행이 지수 3년·파생 20영업일·배당 5년을 채움. 허브엔 상태·백분위만(공공누리 4·2유형) · commit always(12/9 1917 수신기 판정): 끝 상태가 0이 아니어도 status.json 실패 줄을 허브에 올려 fail_streak 감시가 보이게.",
+   "enabled": false,
+   "fin_stop": "2026-12-29T08:57+09:00"
   },
   {
    "repo": "hangseokemail-spec.github.io",
@@ -14567,7 +14696,9 @@
     "theirs": true,
     "always": true
    },
-   "note": "관세청 수출 주요품목별 10일 단위 잠정치(15157908) — 매월 11·21·다음 달 1일 발표, 그날 11:20·15:20과 다음 날 재확인. 첫 실행이 2016년부터 채움. 새 구간이면 반도체 알림 카드(thr memory-cycle → 브리프 핫이슈 후보), 논리 카드 semi kr_exp10 그림자 줄. 장부 customs10:<품목>:<10|20|M> · commit always(12/9 1917 수신기 판정): 끝 상태가 0이 아니어도 status.json 실패 줄을 허브에 올려 fail_streak 감시가 보이게."
+   "note": "관세청 수출 주요품목별 10일 단위 잠정치(15157908) — 매월 11·21·다음 달 1일 발표, 그날 11:20·15:20과 다음 날 재확인. 첫 실행이 2016년부터 채움. 새 구간이면 반도체 알림 카드(thr memory-cycle → 브리프 핫이슈 후보), 논리 카드 semi kr_exp10 그림자 줄. 장부 customs10:<품목>:<10|20|M> · commit always(12/9 1917 수신기 판정): 끝 상태가 0이 아니어도 status.json 실패 줄을 허브에 올려 fail_streak 감시가 보이게.",
+   "enabled": false,
+   "fin_stop": "2026-12-29T08:57+09:00"
   },
   {
    "name": "memory-replay",
@@ -15222,7 +15353,9 @@
    "where": "server",
    "where_why": "sec.gov는 서버에서만 열림(B·클라우드 세션은 막힘)",
    "mem_mb": 60,
-   "mem_src": "추정"
+   "mem_src": "추정",
+   "enabled": false,
+   "fin_stop": "2026-12-29T08:57+09:00"
   },
   {
    "name": "chart-sig",
@@ -15731,7 +15864,9 @@
    "settle": {
     "skip": "장중·발표형·파생 — 굳는 시각 점검 밖(core/data/SETTLE.md 2절)"
    },
-   "note": "O-hq-팁랭크스 대안(B 일감 20261212-0940, 석스님 12/12 09:33 팁랭크스 핵심 '적중률 높은 애널리스트가 뭐라 하나'를 우리 자료로): tr_assets.json 명부(약 174종목)의 야후 등급 변경 이력(yfinance upgrades_downgrades, 종목당 3초, 429 3번이면 그날 멈춤·캐시 $RUNNER_ROOT/data/analyst/events) → 상향·매수 개시/하향·매도 개시를 63거래일(6개월 126도) SPY 대비 초과수익으로 채점 → 증권사별 최근 3년 적중률·평균 부호 초과수익·건수(20 미만 표본 부족), 상위 = 둘 다 상위 30% → core/data/analyst_firms.json(점수표·팁랭크스 대조 tr_check) · core/data/analyst_view.json(종목마다 최근 90일 전체/상위 의견·평균 목표가·갈림·90일 변경 건수). 팁랭크스 호출 0. 18:50 KST(아침 발행 사슬 밖). 상수는 코드 맨 위 — 2027-01 고침. 첫 회차 12/12 10:40 once"
+   "note": "O-hq-팁랭크스 대안(B 일감 20261212-0940, 석스님 12/12 09:33 팁랭크스 핵심 '적중률 높은 애널리스트가 뭐라 하나'를 우리 자료로): tr_assets.json 명부(약 174종목)의 야후 등급 변경 이력(yfinance upgrades_downgrades, 종목당 3초, 429 3번이면 그날 멈춤·캐시 $RUNNER_ROOT/data/analyst/events) → 상향·매수 개시/하향·매도 개시를 63거래일(6개월 126도) SPY 대비 초과수익으로 채점 → 증권사별 최근 3년 적중률·평균 부호 초과수익·건수(20 미만 표본 부족), 상위 = 둘 다 상위 30% → core/data/analyst_firms.json(점수표·팁랭크스 대조 tr_check) · core/data/analyst_view.json(종목마다 최근 90일 전체/상위 의견·평균 목표가·갈림·90일 변경 건수). 팁랭크스 호출 0. 18:50 KST(아침 발행 사슬 밖). 상수는 코드 맨 위 — 2027-01 고침. 첫 회차 12/12 10:40 once",
+   "enabled": false,
+   "fin_stop": "2026-12-29T08:57+09:00"
   },
   {
    "lane": "signal",
@@ -15865,7 +16000,9 @@
    "tested": "12/12 B 실행기: 가짜 rclone(드라이브 폴더 흉내)로 받기·나누기·옮기기·리포트함 경로 틀림(옮기기 보류 → 다음 회차 다시 옮김)·깨진 PDF(세 번 다시 뒤 옮김)·같은 내용 사본(꼬리표 붙여 옮김)·날짜 틀린 이름·숫자판·첫 회차 편지 시험, selftest 통과. 두 번째 시각(GPT) 8건 중 8건 반영",
    "after": [
     "report-gpt-fetch:changed"
-   ]
+   ],
+   "enabled": false,
+   "fin_stop": "2026-12-29T08:57+09:00"
   },
   {
    "name": "report-global-sum",
@@ -17228,7 +17365,9 @@
    "where_why": "드라이브 연결(rclone seoks-drive:)이 서버에만",
    "mem_mb": 25,
    "mem_src": "추정",
-   "note": "12/19 전략실 — rise 편지 12/15·12/18 ×2(석스님 12/15 \"저장소 없어서 못했다는 말좀 안하면 안되\"): RISE 예약(석스님 컴퓨터)이 원장에 못 쓰면 드라이브 AI/원장 보관/ETF-RISE-중계/에 jsonl로 올림 → 이 작업이 원장 snap/etf/home/RISE-<날짜>.json으로. 예약이 08:10·19:10에 돌고 늦게 끝나는 날(12/18 11:58)도 있어 09:40·13:05·20:35(20:10 us_changes 뒤 한 번 더). 12/20 석스님 \"빠진 4개 채울 방법\" — 12/18 19:10 파일이 드라이브엔 19:11에 왔는데 중계가 다음 날 10:28이라 그날 판(49/53)에 못 들어감 → 평일 19:50 한 번 더(20:10 판 앞). 드라이브 파일은 지우지 않음."
+   "note": "12/19 전략실 — rise 편지 12/15·12/18 ×2(석스님 12/15 \"저장소 없어서 못했다는 말좀 안하면 안되\"): RISE 예약(석스님 컴퓨터)이 원장에 못 쓰면 드라이브 AI/원장 보관/ETF-RISE-중계/에 jsonl로 올림 → 이 작업이 원장 snap/etf/home/RISE-<날짜>.json으로. 예약이 08:10·19:10에 돌고 늦게 끝나는 날(12/18 11:58)도 있어 09:40·13:05·20:35(20:10 us_changes 뒤 한 번 더). 12/20 석스님 \"빠진 4개 채울 방법\" — 12/18 19:10 파일이 드라이브엔 19:11에 왔는데 중계가 다음 날 10:28이라 그날 판(49/53)에 못 들어감 → 평일 19:50 한 번 더(20:10 판 앞). 드라이브 파일은 지우지 않음.",
+   "enabled": false,
+   "fin_stop": "2026-12-29T08:57+09:00"
   },
   {
    "name": "etf-funetf-rise",
@@ -18059,7 +18198,9 @@
      ]
     }
    ],
-   "note": "12/25 노선도 스레드(PR 381): 하루 한 번 19:35(밤 future-trace 20:05와 겹치지 않게), 집 PC 먼저, AI·키 안 씀. future-trace에 붙이지 않음 — 원천이 다 막히면 실패로 끝나 collect까지 막지 않게. 감시: public_status.json at 하루 넘게 묵거나 sources ok false가 절반 넘으면 노선도 '와 있는 미래' 늦음"
+   "note": "12/25 노선도 스레드(PR 381): 하루 한 번 19:35(밤 future-trace 20:05와 겹치지 않게), 집 PC 먼저, AI·키 안 씀. future-trace에 붙이지 않음 — 원천이 다 막히면 실패로 끝나 collect까지 막지 않게. 감시: public_status.json at 하루 넘게 묵거나 sources ok false가 절반 넘으면 노선도 '와 있는 미래' 늦음",
+   "enabled": false,
+   "fin_stop": "2026-12-29T08:57+09:00"
   },
   {
    "name": "pool-pack-full",
@@ -18115,7 +18256,9 @@
    "where": "server",
    "heavy": false,
    "priority": 5,
-   "note": "자료 풀을 켜진 PC로(12/25 석스님 11:27 '각자 자체컴에서 처리'): core/home/pool_sync.py — 비공개 장부 릴리스 'pool' 첨부, 지문 sha256. PC는 worker가 10분마다 받음. 12/25 11:52 pool-probe로 서버 토큰 릴리스 권한 확인됨"
+   "note": "자료 풀을 켜진 PC로(12/25 석스님 11:27 '각자 자체컴에서 처리'): core/home/pool_sync.py — 비공개 장부 릴리스 'pool' 첨부, 지문 sha256. PC는 worker가 10분마다 받음. 12/25 11:52 pool-probe로 서버 토큰 릴리스 권한 확인됨",
+   "enabled": false,
+   "fin_stop": "2026-12-29T08:57+09:00"
   },
   {
    "name": "future-week",
@@ -19270,7 +19413,9 @@
     ],
     "message": "자료 기준일 점검 {kst_hm}(서버 fresh-map)"
    },
-   "note": "12/25 석스님 \"데이터 신선도 생명이야\"·\"문제 생기는 부분을 금융앱 노선도에 실시간으로 표기하라고 해.. 나도 즉시즉시 보고 처리하게\": 노선도 28자리마다 화면 자료의 마지막 기준일·나이·작업 마지막 성공·멈춤 칸을 보고(core/ops/fresh_map.py) 다른 감시(seat-lag·app-fresh·copy-check) 문제와 함께 노선도 health.json(items·issues·done, 노선도 스레드와 맞춘 형식)에 5분마다 씀. 공개 core/ops/fresh_map.json은 바뀌었거나 3시간마다. 읽기만, 몇 초"
+   "note": "12/25 석스님 \"데이터 신선도 생명이야\"·\"문제 생기는 부분을 금융앱 노선도에 실시간으로 표기하라고 해.. 나도 즉시즉시 보고 처리하게\": 노선도 28자리마다 화면 자료의 마지막 기준일·나이·작업 마지막 성공·멈춤 칸을 보고(core/ops/fresh_map.py) 다른 감시(seat-lag·app-fresh·copy-check) 문제와 함께 노선도 health.json(items·issues·done, 노선도 스레드와 맞춘 형식)에 5분마다 씀. 공개 core/ops/fresh_map.json은 바뀌었거나 3시간마다. 읽기만, 몇 초",
+   "enabled": false,
+   "fin_stop": "2026-12-29T08:57+09:00"
   },
   {
    "name": "future-first",
@@ -19659,7 +19804,9 @@
    },
    "where": "server",
    "where_why": "텔레그램 세션(TG 키로 잠금)",
-   "note": "12/29 05:40 석스님 \"로켓슬라 12월 있음\": 새 방이 목록에 잡히는지 확인. 글은 모으지 않고 방 이름과 폴더만 비공개 장부에. 12/29 05:54 한 번, 뒤로는 깨우기만(core/runner/kick/tg-rooms.txt)"
+   "note": "12/29 05:40 석스님 \"로켓슬라 12월 있음\": 새 방이 목록에 잡히는지 확인. 글은 모으지 않고 방 이름과 폴더만 비공개 장부에. 12/29 05:54 한 번, 뒤로는 깨우기만(core/runner/kick/tg-rooms.txt)",
+   "enabled": false,
+   "fin_stop": "2026-12-29T08:57+09:00"
   },
   {
    "name": "est-backup-probe",
@@ -19694,7 +19841,9 @@
    },
    "where": "server",
    "where_why": "키가 서버에만 있음",
-   "note": "12/28 22:22 석스님 \"금융쪽은 어떤것도 포기하지마.. 방법을 찾아\": 야후가 막히는 날 쓸 두 길(Alpha Vantage, Finviz)이 되는지 부를 때만 확인. 건수와 칸 이름만 남김"
+   "note": "12/28 22:22 석스님 \"금융쪽은 어떤것도 포기하지마.. 방법을 찾아\": 야후가 막히는 날 쓸 두 길(Alpha Vantage, Finviz)이 되는지 부를 때만 확인. 건수와 칸 이름만 남김",
+   "enabled": false,
+   "fin_stop": "2026-12-29T08:57+09:00"
   },
   {
    "name": "data-normal",
@@ -19752,7 +19901,9 @@
    },
    "where": "server",
    "where_why": "시세 창고와 견줄 숫자(state/data-normal)가 서버에 있음",
-   "note": "12/28 22:22 석스님 \"너가 할 수 있는 모든 걸 해..다만 지속 가능한 방식으로\": 자료가 비거나 늦으면 만드는 작업을 하루 두 번까지 스스로 깨우고, 하루 넘게 낫지 않으면 전략실 편지. AI 0. 꺼 둔 작업, 발행 작업, AI 작업은 깨우지 않음(core/ops/normal/heal.py). 12/29 09:15 금융 다시 켜기 2단계(고장 알림)에서 켤 것"
+   "note": "12/28 22:22 석스님 \"너가 할 수 있는 모든 걸 해..다만 지속 가능한 방식으로\": 자료가 비거나 늦으면 만드는 작업을 하루 두 번까지 스스로 깨우고, 하루 넘게 낫지 않으면 전략실 편지. AI 0. 꺼 둔 작업, 발행 작업, AI 작업은 깨우지 않음(core/ops/normal/heal.py). 12/29 09:15 금융 다시 켜기 2단계(고장 알림)에서 켤 것",
+   "enabled": false,
+   "fin_stop": "2026-12-29T08:57+09:00"
   },
   {
    "name": "firm-strength",
@@ -19811,7 +19962,9 @@
    "where_why": "비공개 장부의 공시 원문과 API 키가 서버에 있음",
    "mem_mb": 120,
    "mem_src": "추정(회사 하나씩 companyfacts 최대 6MB)",
-   "note": "12/29 석스님 06:45 '지속적인 퍼포먼스를 원하는거지 1회용이 아니야'. 새 분기 보고서가 filings/에 들어온 회사만 SEC 표를 한 번 받아 이익의 튼튼함을 다시 셈함(없으면 SEC를 부르지 않음). 값이 이상하면 앞 기록을 두고 끝 코드 1로 알림. 켜는 순서: filings-pull을 먼저 켜고, 장부 main에 future/firm이 합쳐진 뒤 python3 core/tools/fin_stop.py on --names filings-pull,firm-strength"
+   "note": "12/29 석스님 06:45 '지속적인 퍼포먼스를 원하는거지 1회용이 아니야'. 새 분기 보고서가 filings/에 들어온 회사만 SEC 표를 한 번 받아 이익의 튼튼함을 다시 셈함(없으면 SEC를 부르지 않음). 값이 이상하면 앞 기록을 두고 끝 코드 1로 알림. 켜는 순서: filings-pull을 먼저 켜고, 장부 main에 future/firm이 합쳐진 뒤 python3 core/tools/fin_stop.py on --names filings-pull,firm-strength",
+   "enabled": false,
+   "fin_stop": "2026-12-29T08:57+09:00"
   },
   {
    "name": "hint-day",
@@ -19871,7 +20024,9 @@
    ],
    "finally": [
     "python3 \"$RUNNER_TMP/nd/tools/codex_auth.py\" save"
-   ]
+   ],
+   "enabled": false,
+   "fin_stop": "2026-12-29T08:57+09:00"
   },
   {
    "name": "sec-small",
@@ -19901,7 +20056,9 @@
     ],
     "message": "작은 회사 공시 {kst_date} {kst_hm}(서버 sec-small)"
    },
-   "note": "12/29 석 달 크게 오른 30곳 가운데 28곳이 우리 자료에 없어서 만듦. 시가총액 1억~200억 달러 회사의 8-K와 6-K만, filings-pull이 받는 회사는 뺌. AI를 부르지 않음. 이유와 세어 본 표는 장부 future/hint/sec/README.md"
+   "note": "12/29 석 달 크게 오른 30곳 가운데 28곳이 우리 자료에 없어서 만듦. 시가총액 1억~200억 달러 회사의 8-K와 6-K만, filings-pull이 받는 회사는 뺌. AI를 부르지 않음. 이유와 세어 본 표는 장부 future/hint/sec/README.md",
+   "enabled": false,
+   "fin_stop": "2026-12-29T08:57+09:00"
   },
   {
    "name": "lead-day",
@@ -19934,7 +20091,9 @@
     "message": "앞선 날수 장부 {kst_date}(서버 lead-day)",
     "always": true
    },
-   "note": "금융 1단계(12/29 04:45 석스님 \"금융 확정안 대로 가고\"). 야후 예상은 yf-est(08:45)가 끝난 뒤에 받음. AI와 키를 쓰지 않음. 폭을 넘은 건은 경보일 뿐이고 근거는 사람이나 AI가 note로 적음. 쓰는 법 장부 future/lead/README.md"
+   "note": "금융 1단계(12/29 04:45 석스님 \"금융 확정안 대로 가고\"). 야후 예상은 yf-est(08:45)가 끝난 뒤에 받음. AI와 키를 쓰지 않음. 폭을 넘은 건은 경보일 뿐이고 근거는 사람이나 AI가 note로 적음. 쓰는 법 장부 future/lead/README.md",
+   "enabled": false,
+   "fin_stop": "2026-12-29T08:57+09:00"
   }
  ],
  "server": {
