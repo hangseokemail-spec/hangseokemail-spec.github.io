@@ -12,16 +12,19 @@ window.WRFuel = (() => {
   const name = u => u.name || C.NM(u.who);
   function strip(ctx) {
     C = ctx; const U = usable(ctx.usage); if (!U.length) return '';
+    const W = U.filter(u => num(min(u)) < LOW).sort((a, b) => num(min(a)) - num(min(b)))[0]; let k = document.querySelector('#lowp');   // 휴대폰과 세로: 아래 줄이 멀어 지도 오른쪽 위에도 가장 적게 남은 하나를 둔다
+    if (!k) { k = document.createElement('button'); k.type = 'button'; k.id = 'lowp'; document.querySelector('#mapbox')?.append(k); }
+    k.hidden = !W; k.textContent = W ? `${name(W)} ${num(min(W))}% 남음${ctx.example ? ' (예시)' : ''}` : '';
     return `<button type="button" id="fuel" aria-label="AI별 남은 사용량 자세히 보기"><b>남은 사용량</b>${ctx.example ? '<small>예시</small>' : ''}${[...U].sort((a, b) => (num(min(a)) ?? 101) - (num(min(b)) ?? 101)).map(u => { const m = min(u), v = num(m), low = v != null && v < LOW; return `<span class="fu${low ? ' low' : ''}" title="${esc(name(u))} ${v}% 남음">${face(u)}${low ? `<b>${esc(name(u))} ${v}%</b><em>${esc(at(m.reset))}에 다시 참</em>` : cell(v)}</span>`; }).join('')}</button>`;
   }
   const lowOf = id => { const u = (C?.usage || []).find(u => u.who === id), v = u && num(min(u)); return v != null && v < LOW ? v : null; };
   function open() {
     let d = document.querySelector('#fuelm'); if (!d) { d = document.createElement('div'); d.id = 'fuelm'; d.className = 'mon'; document.body.append(d); d.addEventListener('click', e => { if (e.target === d || e.target.closest('.mx')) d.hidden = true; }); addEventListener('keydown', e => { if (e.key === 'Escape') d.hidden = true; }); }
-    const row = (x, t) => { const v = num(x); return v == null ? '' : `<div class="fg"><span>${t}<b>${v}%</b></span><i class="${v < LOW ? 'low' : ''}"><u style="width:${v}%"></u></i>${x.reset ? `<small>${esc(at(x.reset))}에 다시 참</small>` : ''}</div>`; };
+    const row = (x, t) => { const v = num(x); return v == null ? '' : `<div class="fg"><span>${t}<b>${v}%</b></span><i class="${v < LOW ? 'low' : ''}"><u style="width:${v}%"></u></i>${x.reset ? `<small${v < LOW ? ' class="lo"' : ''}>${esc(at(x.reset))}에 다시 참</small>` : ''}</div>`; };
     const U = [...usable(C.usage)].sort((a, b) => num(min(a)) - num(min(b)));
     d.innerHTML = `<div class="mcard2 fuelc" role="dialog" aria-modal="true" aria-labelledby="fuelh"><div class="mhead"><div class="mht"><h2 id="fuelh">AI별 남은 사용량</h2><p class="msub">${C.example ? '모두 예시 숫자입니다. ' : ''}적게 남은 순서</p></div><button type="button" class="mx">닫기</button></div><ul>${U.map(u => `<li>${face(u)}<p><b>${esc(name(u))}</b><small>${esc(u.how || '')}${u.at ? `<br> ${esc(at(u.at))}${u.old ? ' 마지막 값' : ''}` : ''}</small></p>${row(u.h5, '5시간')}${row(u.wk, '이번 주')}</li>`).join('')}</ul></div>`;
     d.hidden = false; d.querySelector('.mx').focus();
   }
-  document.addEventListener('click', e => { if (e.target.closest('#fuel')) open(); });
+  document.addEventListener('click', e => { if (e.target.closest('#fuel,#lowp')) open(); });
   return { strip, lowOf };
 })();
