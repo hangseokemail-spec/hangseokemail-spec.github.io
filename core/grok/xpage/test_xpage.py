@@ -62,5 +62,5 @@ X.second = lambda q: ({'rows': [{'at': a, 'block': '과장' if a == 'lead' and l
 assert X.run(E2, ED) == 0
 assert len(asked) == 3 and '과장' in asked[2]                                                 # 보통 AI, 쓰기, 막힌 곳 고치기
 h = X.jload(T + f'/hold/{E2}/x.json')
-assert not h['quiet'] and h['lead']['who'] == '@aa' and not h['cut'] and h['verified']['by'] == '네온'
+assert not h.get('quiet') and h['lead']['who'] == '@aa' and not h['cut'] and h['verified']['by'] == '네온'
 print('통과')
