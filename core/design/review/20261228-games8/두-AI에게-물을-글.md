@@ -1,6 +1,6 @@
-# 아스트라와 네온에게 물을 글, 6차 (그대로 붙여 한 번에 묻기)
+# 아스트라와 네온에게 물을 글, 7차 (그대로 붙여 한 번에 묻기)
 
-- **아직 묻지 않는다.** 헌터 필드의 새 그림(7차)이 오면 표의 헌터 줄을 바꾼 뒤 묻는다.
+- 지금 물어도 된다. 본 판은 헌터 필드 796b787ac7, 명화 탐정 301b239이고 나머지는 앞과 같다.
 - 아스트라에게는 헌터 필드 한 줄만 묻는다. 나머지 일곱은 이미 통과시켰다.
 - 네온에게는 표의 여덟 게임을 모두 묻는다.
 - 오퍼스 의견은 답을 받을 때까지 보여 주지 않는다.
@@ -16,8 +16,8 @@
 
 | 게임 | 그림 |
 |---|---|
-| 헌터 필드 | https://raw.githubusercontent.com/hangseokemail-spec/hangseokemail-spec.github.io/claude/project-thread-kstf9n/core/design/review/20261228-games8/hunter-6.jpg |
-| 명화 탐정 | https://raw.githubusercontent.com/hangseokemail-spec/hangseokemail-spec.github.io/claude/project-thread-kstf9n/core/design/review/20261228-games8/art-6.jpg |
+| 헌터 필드 | https://raw.githubusercontent.com/hangseokemail-spec/hangseokemail-spec.github.io/claude/project-thread-kstf9n/core/design/review/20261228-games8/hunter-7.jpg |
+| 명화 탐정 | https://raw.githubusercontent.com/hangseokemail-spec/hangseokemail-spec.github.io/claude/project-thread-kstf9n/core/design/review/20261228-games8/art-7.jpg |
 | 오목 | https://raw.githubusercontent.com/hangseokemail-spec/hangseokemail-spec.github.io/claude/project-thread-kstf9n/core/design/review/20261228-games8/omok-4.jpg |
 | 몽글시티 | https://raw.githubusercontent.com/hangseokemail-spec/hangseokemail-spec.github.io/claude/project-thread-kstf9n/core/design/review/20261228-games8/mongle-3.jpg |
 | 비트 팡팡 | https://raw.githubusercontent.com/hangseokemail-spec/hangseokemail-spec.github.io/claude/project-thread-kstf9n/core/design/review/20261228-games8/beat-3.jpg |
