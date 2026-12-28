@@ -1,10 +1,10 @@
-"""기업 TOP100 첫 화면 여섯째 시안: 지금 생각의 앞뒤 마디를 그림 하나씩으로. python3 mk.py <top100 저장소> → after.html
+"""기업 TOP100 첫 화면 일곱째 시안: 회사마다 그림 하나와 큰 숫자 한 줄. python3 mk.py <top100 저장소> → after.html
 분기 값은 앱의 지금 자료에서 읽는다. 자료 표에 아직 없는 마지막 분기는 앱 글에 있는 값을 적고 아래에서 맞춰 본다."""
 import json, sys
 from pathlib import Path
 
 REPO = Path(sys.argv[1])
-WL, WS, HL, HS = 635, 414, 305, 272
+WL, WS, HL, HS = 635, 414, 305, 214
 
 
 def app(t):
@@ -55,113 +55,84 @@ def oracle():
         n = i == 7
         o += rect(x(i) - bw / 2, y0 - r * k, bw, r * k, 'up' if n else 'was') + rect(x(i) - bw / 2, y0 if f < 0 else y0 - 1, bw, max(abs(f) * k, 1), 'dn' if n else 'was2')
         o += txt(x(i), y0 - r * k - 7, eok(r), 'big u' if n else 'num')
-        o += txt(x(i), y0 + max(-f, 0) * k + (27 if n else 17), eok(f), 'big d' if n else 'num')
+        o += txt(x(i), y0 + max(-f, 0) * k + (27 if n else 17), ('+' if f > 0 else '') + eok(f), 'big d' if n else 'num')
+    o += txt(0, 24, '매출', 'side', 'start') + txt(0, y0 + 118, '투자하고 남은 현금', 'side', 'start')
     return svg(WL, HL, o + line(0, WL, y0) + months(E4, x, HL - 20))
 
 
-def broadcom():
-    """막대는 전체 매출, 그 안의 짙은 칸이 AI 칩. 마지막은 회사 전망과 시장 예상"""
-    d = app('AVGO')
-    q = d['quarters'][-6:]
-    rev = [a['rev'] for a in q] + [35.44]
-    ai = d['mix']['parts'][0]['chart']['series'][0]['values'][-6:] + [22.3]
-    b = d['results']['beat']
-    assert ai[-2] == 16.7 and b[-2][3] == 35.44 and b[-1][1:3] == [38.7, 37.2]
-    step, bw, y0 = WL / 8, 68, HL - 42
-    k = (y0 - 34) / 38.7
-    x = lambda i: i * step + step / 2 - 4
+def columns(vals, ms, w, h, y0, bw, note=None):
+    """새로 나온 마지막 값만 색을 쓰는 세로 막대. note는 (몇째, 막대 위에 덧붙일 말)"""
+    step, k = w / len(vals), (y0 - 32) / max(vals)
+    x = lambda i: i * step + step / 2
     o = ''
-    for i, (r, a) in enumerate(zip(rev, ai)):
-        n = i == 6
-        o += rect(x(i) - bw / 2, y0 - r * k, bw, (r - a) * k, 'lite') + rect(x(i) - bw / 2, y0 - a * k, bw, a * k, 'up' if n else 'was')
-        o += txt(x(i), y0 - a * k + 26 if n else y0 - a * k - 6 if i < 2 else y0 - a * k + 18, eok(a), 'in' if n else 'num')
-    # 지난해 같은 분기에서 이번 분기로 이어지는 선
-    ya, yb = y0 - ai[2] * k, y0 - ai[6] * k
-    o += f'<path class="link" d="M{x(2):.1f} {ya:.1f}V58H{x(6) - bw / 2 - 12:.1f}V{yb:.1f}H{x(6) - bw / 2 - 2:.1f}"/>' + txt(x(2) + 10, 48, '1년 새 AI 칩 매출 +245%', 'call', 'start')
-    g = x(7)
-    o += rect(g - bw / 2, y0 - 38.7 * k, bw, 38.7 * k, 'gh') + rect(g - bw / 2, y0 - 26 * k, bw, 26 * k, 'gh') + txt(g, y0 - 26 * k + 18, '260억', 'num')
-    o += line(g - bw / 2 - 8, g + bw / 2 + 8, y0 - 37.2 * k, 'mark')
-    o += txt(g + 40, y0 - 38.7 * k - 8, '회사 전망 387억', 'b', 'end') + txt(g, y0 - 37.2 * k + 19, '예상 372억', 'b tight')
-    ms = [(2025, 4), (2025, 7), (2025, 10), (2026, 1), (2026, 4), (2026, 7), (2026, 10)]
-    return svg(WL, HL, o + line(0, WL, y0) + months(ms, x, HL - 22) + txt(g, HL - 22, '다음 분기'))
+    for i, v in enumerate(vals):
+        n = i == len(vals) - 1
+        o += rect(x(i) - bw / 2, y0 - v * k, bw, v * k, 'up' if n else 'was') + txt(x(i), y0 - v * k - 8, eok(v), 'big u' if n else 'num')
+        if note and note[0] == i:
+            o += txt(x(i), y0 - v * k - 26, note[1])
+    return svg(w, h, o + line(0, w, y0) + months(ms, x, y0 + 20))
 
 
-def pair(a, b, ca, cb, c=''):
-    return f'<div class="pr {c}"><div><small>{ca}</small>{a}</div><div><small>{cb}</small>{b}</div></div>'
+def broadcom():
+    d = app('AVGO')
+    ai = d['mix']['parts'][0]['chart']['series'][0]['values'][-6:] + [22.3]
+    assert ai[-2] == 16.7 and d['results']['beat'][-1][1:3] == [38.7, 37.2]
+    h = HL - 38
+    return columns(ai, [(2025, 4), (2025, 7), (2025, 10), (2026, 1), (2026, 4), (2026, 7), (2026, 10)], WL, h, h - 42, 62, (2, '1년 전'))
 
 
-HP, WP = HS - 24, 194
+FLOOR = HS - 44  # 아래 세 칸이 함께 쓰는 바닥선
 
 
 def royal():
     q = {a['l']: a['ni'] for a in app('RY')['quarters']}
-    ys = (2024, 2025, 2026)
-    ni = [sum(q[f'{y} Q{i}'] for i in (1, 2, 3, 4)) for y in ys]
-    assert round(ni[-1], 1) == 23.1
-    y0, bw = HP - 24, 48
-    k = (y0 - 40) / ni[-1]
-    x = lambda i: 30 + i * 66
-    a = ''.join(rect(x(i) - bw / 2, y0 - v * k, bw, v * k, 'up' if i == 2 else 'was') + txt(x(i), y0 - v * k - 8, f'{v * 10:.0f}억', 'big u' if i == 2 else 'num') + txt(x(i), HP - 5, f'{y}', 'b' if i == 2 else '') for i, (y, v) in enumerate(zip(ys, ni)))
-    m0 = 172
-    b = rect(22, m0 - 16 * 7.6, 62, 16 * 7.6, 'was') + txt(53, m0 - 16 * 7.6 - 8, '+16%', 'mid') + rect(110, m0, 62, 2 * 7.6, 'dn') + txt(141, m0 + 2 * 7.6 + 30, '−2%', 'big d')
-    return pair(svg(WP, HP, a + line(0, WP, y0)), svg(WP, HP, b + line(0, WP, m0) + txt(53, HP - 5, '3분기') + txt(141, HP - 5, '4분기', 'b')), '한 해 순이익, 캐나다 달러', '자본시장 순이익, 1년 전보다')
+    year = [sum(q[f'{y} Q{i}'] for i in (1, 2, 3, 4)) for y in (2024, 2025, 2026)]
+    assert round(year[-1], 1) == 23.1 == round(max(year), 1)
+    k, bw, a, b = (FLOOR - 30) / 16, 120, 110, 300
+    o = rect(a - bw / 2, FLOOR - 16 * k, bw, 16 * k, 'was') + txt(a, FLOOR - 16 * k - 8, '+16%', 'mid') + txt(a, FLOOR + 20, '3분기')
+    o += rect(b - bw / 2, FLOOR, bw, 2 * k, 'dn') + txt(b, FLOOR + 2 * k + 21, '−2%', 'big d') + txt(b, FLOOR - 8, '4분기', 'b')
+    return svg(WS, HS, o + line(0, WS, FLOOR))
 
 
 def costco():
     d = app('COST')
-    assert '46~58배' in d['val']['lede'] and '약 49배' in d['val']['lede']
-    y0, k, bw = HP - 42, 32, 36
-    x = lambda i: 21 + i * 46
-    a = ''
-    for i, v in enumerate((5.2, None, None, 3.8, 4.0)):
-        if v is None:
-            continue
-        n = i == 4
-        a += rect(x(i) - bw / 2, y0 - v * k, bw, v * k, 'up' if n else 'was') + txt(x(i) + (4 if n else -2), y0 - v * k - 8, f'{v}%', 'big u' if n else 'mid')
-    a += txt((x(1) + x(2)) / 2, y0 - 26, '자료', '') + txt((x(1) + x(2)) / 2, y0 - 9, '없음', '')
-    a += line(0, 226, y0) + months([(2025, 11), (2026, 2), (2026, 5), (2026, 8), (2026, 11)], x, HP - 24)
+    assert '지난 3년 대부분 주가가 이익의 46~58배' in d['val']['lede'] and '약 49배' in d['val']['lede']
     pe = {p['t']: p['pe'] for p in d['peers']}
-    rows, b = [('코스트코', 49, 'ink'), ('월마트', pe['WMT'], 'was'), ("BJ's", pe['BJ'], 'was'), ('타깃', pe['TGT'], 'was')], ''
+    rows = [('코스트코', 49, 'ink'), ('월마트', pe['WMT'], 'was'), ("BJ's", pe['BJ'], 'was'), ('타깃', pe['TGT'], 'was')]
+    x0, k, bh, gap = 64, 5.1, 26, 42
+    o = ''
     for i, (n, v, c) in enumerate(rows):
-        y = 12 + i * 60
-        b += txt(0, y + 6, n, 'b' if i == 0 else '', 'start') + rect(0, y + 12, v * 2.1, 20, c) + txt(v * 2.1 + 6, y + 29, f'{v:.0f}배', 'big' if i == 0 else 'mid', 'start')
-    return pair(svg(226, HP, a), svg(162, HP, b), '유료 회원, 1년 전보다', '주가는 한 해 이익의 몇 배', 'co')
+        y = FLOOR - bh - (3 - i) * gap
+        if i == 0:
+            o += rect(x0 + 46 * k, y - 8, 12 * k, bh + 16, 'band') + txt(x0 + 58 * k, y - 15, '지난 3년 대부분 46~58배', '', 'end')
+        o += rect(x0, y, v * k, bh, c) + txt(0, y + 18, n, 'b' if i == 0 else '', 'start')
+        o += txt(x0 + (58 if i == 0 else v) * k + 6, y + 20, f'{v:.0f}배', 'big tight' if i == 0 else 'mid', 'start')
+    return svg(WS, HS, o)
 
 
 def micron():
-    d = app('MU')
-    b = d['results']['beat'][-6:]
-    assert b[-2] == ['FY27 Q1', 61.5, 62.16, 63.613] and b[-1][1] == 68.0
-    w, y0, bw = 268, HP - 42, 34
-    k = (y0 - 34) / 68
-    x = lambda i: 21 + i * 45
-    a = ''
-    for i, (_, f, c, r) in enumerate(b):
-        n = i == 4
-        if r:
-            a += rect(x(i) - bw / 2, y0 - r * k, bw, r * k, 'up' if n else 'was') + line(x(i) - bw / 2 - 4, x(i) + bw / 2 + 4, y0 - f * k, 'mark')
-            a += txt(x(i) - (10 if n else 0), y0 - max(r, f) * k - 8, eok(r), 'big u' if n else 'num')
-        else:
-            a += rect(x(i) - bw / 2, y0 - f * k, bw, f * k, 'gh') + txt(x(i) + 5, y0 - f * k - 8, eok(f), 'num')
-    a += line(0, w, y0) + months([(2025, 11), (2026, 2), (2026, 5), (2026, 9), (2026, 12)], x, HP - 24) + txt(x(5), HP - 24, '전망')
-    w2, m0 = 120, 118
-    c = rect(6, m0 - 7.2 * 9.5, 44, 7.2 * 9.5, 'up') + txt(28, m0 - 7.2 * 9.5 - 8, '+7%', 'mid u')
-    c += rect(68, m0, 44, 28.5, 'dn') + rect(68, m0 + 28.5, 44, 28.5, 'dn2') + txt(90, m0 + 57 + 20, '−3~6%', 'mid d')
-    c += line(0, w2, m0) + txt(28, HP - 24, '발표 전') + txt(90, HP - 24, '발표 뒤', 'b') + txt(28, HP - 7, '정규장', 'yr') + txt(90, HP - 7, '시간외', 'yr')
-    return f'<div class="pr mu"><div><small>매출과 <i></i>회사 전망, 달러</small>{svg(w, HP, a)}</div><div><small>12월 17일 주가</small>{svg(w2, HP, c)}</div></div>'
+    b = app('MU')['results']['beat']
+    v = [r[3] for r in b if r[3]]
+    assert b[-2] == ['FY27 Q1', 61.5, 62.16, 63.613] and len(v) == 7
+    return columns(v, [(2025, 5), (2025, 8), (2025, 11), (2026, 2), (2026, 5), (2026, 9), (2026, 12)], WS, HS, FLOOR, 42)
 
 
+def stat(n, words, c=''):
+    return f'<p class="st"><strong class="{c}">{n}</strong>{words}</p>'
+
+
+cap = lambda s: f'<small class="m">{s}</small>'
 ROWS = [
     ('오라클', 'ORCL', '11/25', 'AI 계약은 쌓였고, 돈이 시험대다', '12/14', '매출은 앞당겼고, 현금 적자는 더 깊어졌다',
-     '<small class="m">위는 매출, 아래는 투자하고 남은 현금. 석 달 합계, 달러</small>' + oracle(), '3/11쯤', '모자란 현금이 하반기에 50억 달러쯤으로 주는지'),
+     cap('석 달 합계, 달러') + oracle(), '3/11쯤', '모자란 현금이 하반기에 50억 달러쯤으로 주는지'),
     ('브로드컴', 'AVGO', '11/24', 'AI 칩 매출은 세 배, 고객 의존은 더 깊어졌다', '12/9', 'AI 칩 매출은 3.5배, 다음 분기 전망도 시장 예상을 넘었다',
-     '<small class="m">막대는 전체 매출, 짙은 칸은 AI 칩. 석 달 합계, 달러</small>' + broadcom(), '3/4쯤', '영업이익률이 회사 전망인 66%를 지키는지'),
+     cap('AI 칩 매출, 석 달 합계, 달러') + broadcom() + stat('387억', '다음 분기 전체 매출 전망. 시장 예상은 372억 달러'), '3/4쯤', '영업이익률이 회사 전망인 66%를 지키는지'),
     ('캐나다 왕립은행', 'RY', '11/26', '이익은 최고, 비싼 몸값이 시험대', '12/3', '연간 최대 이익, 4분기는 자본시장이 발목',
-     royal(), '2/25쯤', '자본시장 순이익이 돌아오는지'),
+     cap('자본시장 순이익 증가율, 1년 전보다') + royal() + stat('231억', '한 해 순이익, 캐나다 달러. 최대', 'r'), '2/25쯤', '자본시장 순이익이 돌아오는지'),
     ('코스트코', 'COST', '11/24', '흔들림 없는 사업, 값은 이미 비싸다', '12/10', '회원은 다시 늘었지만, 값은 여전히 비싸다',
-     costco(), '1월 초', '사재기가 12월 매출을 당겨 썼는지'),
+     cap('주가는 한 해 이익의 몇 배') + costco() + stat('4.0%', '유료 회원 증가율. 앞 분기는 3.8%', 'r'), '1월 초', '사재기가 12월 매출을 당겨 썼는지'),
     ('마이크론', 'MU', '11/24', '사상 최대 실적, 주가는 정점을 걱정', '12/17', '또 사상 최대, 수요 경고에 주가는 주춤',
-     micron(), '1/1', '고성능 메모리 새 가격이 크게 오르는지'),
+     cap('매출, 석 달 합계, 달러') + micron() + stat('3~6%', '발표 뒤 시간외 거래에서 내린 주가', 'bl'), '1/1', '고성능 메모리 새 가격이 크게 오르는지'),
 ]
 cards = ''.join(f"""<article class="{'l' if i < 2 else ''}"><header><h2>{n}</h2><small>{t}</small></header>
 <p class="was"><b>{d0}</b>{a}</p><p class="now"><b>{d1}</b><span>{b}</span></p>{g}<p class="nx"><b>{w} 확인</b>{chk}</p></article>""" for i, (n, t, d0, a, d1, b, g, w, chk) in enumerate(ROWS))
@@ -177,10 +148,10 @@ h2{{font:900 22px/1.3 var(--serif);letter-spacing:-.02em}}
 .g{{display:grid;grid-template-columns:repeat(6,1fr);column-gap:38px;border-top:3px solid var(--green)}}article{{grid-column:span 2;padding:10px 0 8px;border-bottom:1px solid var(--rule)}}article.l{{grid-column:span 3}}article header{{display:flex;align-items:baseline;gap:8px}}
   .r{{color:var(--up)}}.bl{{color:var(--dn)}}
 article p{{display:flex;gap:10px;line-height:1.45}}article p b{{flex:0 0 44px;font-weight:600;font-size:14px;line-height:23px;color:var(--mute)}}.now span{{font:900 18px/1.4 var(--serif);letter-spacing:-.02em}}.now b{{color:var(--ink)!important}}p.was{{color:var(--mute)}}
-.m{{margin-top:4px}}svg{{display:block;overflow:visible}}.pr{{display:grid;grid-template-columns:194px 194px;gap:26px;margin-top:4px}}.pr.co{{grid-template-columns:226px 162px}}.pr.mu{{grid-template-columns:268px 120px}}.pr i{{display:inline-block;width:18px;border-top:3px solid var(--ink);vertical-align:4px;margin-right:4px}}
+.m{{margin-top:4px}}svg{{display:block;overflow:visible}}.st{{align-items:baseline;gap:10px;height:36px;margin-top:2px}}.st strong{{font-size:30px;font-weight:800;line-height:36px;letter-spacing:-.02em}}
 .nx{{font-size:14px;margin-top:4px}}.nx b{{flex:none!important;line-height:20px!important;color:var(--green)!important}}
-.up{{fill:var(--up)}}.dn{{fill:var(--dn)}}.dn2{{fill:var(--dn);opacity:.35}}.ink{{fill:var(--ink)}}rect.was{{fill:var(--sand)}}.was2{{fill:#8f8673}}.lite{{fill:#e2d9c7}}.gh{{fill:none;stroke:var(--ink);stroke-width:1.5;stroke-dasharray:4 4}}.ax{{stroke:var(--ink);stroke-width:1}}.mark{{stroke:var(--ink);stroke-width:3}}.link{{fill:none;stroke:var(--up);stroke-width:2}}
-text{{font:400 14px "Pretendard Variable";fill:var(--mute)}}.b{{fill:var(--ink);font-weight:700}}.num{{font-weight:500;fill:var(--ink)}}.yr{{font-size:12px}}.mid{{font-size:16px;font-weight:700;fill:var(--ink)}}.big{{font-size:22px;font-weight:800;fill:var(--ink);letter-spacing:-.02em}}.in{{font-size:18px;font-weight:800;fill:#fff}}.call{{font-size:18px;font-weight:800;fill:var(--up)}}.tight{{letter-spacing:-.05em}}.u{{fill:var(--up)}}.d{{fill:var(--dn)}}
+.up{{fill:var(--up)}}.dn{{fill:var(--dn)}}.ink{{fill:var(--ink)}}rect.was{{fill:var(--sand)}}.was2{{fill:#8f8673}}.band{{fill:#e2d9c7;stroke:var(--ink);stroke-width:1;stroke-dasharray:3 3}}.side{{font-size:16px;font-weight:700;fill:var(--ink)}}.ax{{stroke:var(--ink);stroke-width:1}}
+text{{font:400 14px "Pretendard Variable";fill:var(--mute)}}.b{{fill:var(--ink);font-weight:700}}.num{{font-weight:500;fill:var(--ink)}}.yr{{font-size:12px}}.mid{{font-size:16px;font-weight:700;fill:var(--ink)}}.big{{font-size:22px;font-weight:800;fill:var(--ink);letter-spacing:-.02em}}.tight{{letter-spacing:-.05em}}.u{{fill:var(--up)}}.d{{fill:var(--dn)}}
 </style></head><body><header class="top"><span>가판대</span><em>기업 TOP100</em><span class="s">기업 이름이나 티커</span><span class="a">98곳 지도와 표</span></header><main>
 <h1>한 달 새 다섯 회사를 보는 생각이 달라졌다</h1><p class="lede">새로 나온 숫자가 오르면 <b class="r">빨강</b>, 내리면 <b class="bl">파랑</b>이다. 좋고 나쁨이나 사고팔라는 뜻은 아니다.</p>
 <section class="g">{cards}</section>
