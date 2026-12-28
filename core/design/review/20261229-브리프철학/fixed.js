@@ -27,7 +27,7 @@ async function pair(front, article) {
       // 칸의 차례
       let last = null;
       for (const s of S.order) { const e = $(s)[0]; if (!e) { out.push(`칸이 없음: ${s}`); continue; } if (last && !(last.compareDocumentPosition(e) & 4)) out.push(`차례가 바뀜: ${s}`); last = e; }
-      for (const [s, L] of Object.entries(S.labels)) { const g = $(s).map(t); if (g.length !== L.length || L.some((x, i) => !g[i].startsWith(x))) out.push(`칸 이름이 다름: ${g.join(', ')}`); }
+      for (const [s, L] of Object.entries(S.labels)) { const g = $(s).map(t); if (g.length !== L.length || L.some((x, i) => !x.split('|').some(y => g[i].startsWith(y)))) out.push(`칸 이름이 다름: ${g.join(', ')}`); }
       for (const [s, [a, z]] of Object.entries(S.count)) { const n = $(s).length; if (n < a || n > z) out.push(`개수 ${n}: ${s}은 ${a}~${z}`); }
       // 글의 길이
       for (const [s, [a, z]] of Object.entries(S.len)) for (const e of $(s)) { const n = t(e).length; if (n < a || n > z) out.push(`글 길이 ${n}자(${a}~${z}): ${t(e).slice(0, 24)}`); }
