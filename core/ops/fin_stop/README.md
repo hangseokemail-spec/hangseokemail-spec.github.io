@@ -14,6 +14,13 @@
 
 원래 상태와 멈춘 시각은 `20261228.json`에 한 줄씩 있다. 전부 한 번에 켜려면 `on --all`인데, 재검토 전에는 쓰지 않는다. 이미 꺼져 있던 작업(표시 없음)은 `on`으로도 켜지지 않는다.
 
+## 다시 켠 것 (12/29 새 브리프용, 12/28 20:15)
+석스님 12/28 20:07 말씀(브리프는 되면 29일, 늦어도 30일 아침)에 따라 「12월 30일 아침 새 브리프 내기」 스레드가 요청한 17개만 원래 시각으로 켰다.
+
+- 시세와 거시: prices-daily, toss-us-close, feed-macro, macro-us, macro-cmdty, late-fill-fresh, fresh-gate-brief, pool-pack
+- 소식 원문: index-watch, feed-sec, alpaca-news, fh-earnings
+- 검사와 발행: brief-precheck, brief-lock, brief-release, brief-late-audit, ui-probe-brief
+
 ## 계정 A 예약 (이번에 끔)
 | 이름 | 원래 시각(KST) | 예약 id |
 |---|---|---|
