@@ -80,6 +80,22 @@ def test_floormove():
         assert b.floormove(H, L)['move'] is None   # 지금 답과 어긋나는 기록은 싣지 않는다
 
 
+def test_line():
+    import feed as F
+    long = '아주 긴 글을 화면이 자르지 않게 쓰는 쪽에서 짧은 한 줄을 따로 적어야 합니다. 둘째 문장입니다.'
+    assert F.line(dict(kind='화면', what=long), '첫 화면을 바꿈') == '첫 화면을 바꿈'
+    assert F.line(dict(kind='화면', what=long)) == F.line(dict(kind='화면', what=long), '가' * 40) == F.PLAIN['화면']   # 자르지 않는다
+    assert F.line(dict(kind='고침', what='짧게 고쳤습니다. 둘째 문장입니다.')) == '짧게 고쳤습니다.'
+    assert all(len(t) <= F.LINE for t in F.PLAIN.values()) and set(F.KINDS) - set(F.PLAIN) == {'보고', '점검'}
+    with tempfile.TemporaryDirectory() as d:
+        put = lambda n, **k: json.dump(dict(k, what=long), open(os.path.join(d, n), 'w'))   # noqa: E731
+        put('20261228-0100-옛.json'); put('20270101-0100-좋음.json', short='짧은 한 줄'); put('20270101-0200-점검.json', kind='점검')
+        assert F.toolong(d) == []
+        put('20270101-0300-없음.json'); put('20270101-0400-김.json', short='가' * 37)
+        assert len(F.toolong(d)) == 2
+    assert F.toolong(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'inbox')) == []   # 지금 올라와 있는 알림
+
+
 if __name__ == '__main__':
     for k, f in list(globals().items()):
         if k.startswith('test_'):

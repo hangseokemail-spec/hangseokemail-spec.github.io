@@ -80,4 +80,12 @@ F.pool_last = lambda n: '2026-12-24'
 SP = {'s_mac': [c for c in F.SPEC['s_mac'] if 'lag' in c]}
 got = [F.sweep(ROOT, None, '', dt.datetime(2026, 12, d, 6, 38, tzinfo=F.KST), SP)[0]['state'] if d < 32 else F.sweep(ROOT, None, '', dt.datetime(2027, 1, d - 31, 12, 0, tzinfo=F.KST), SP)[0]['state'] for d in (29, 30, 31, 33, 43)]
 assert got == ['정상', '정상', '정상', '늦음', '고장'], got
+# 10. 두 작업에 기대는 칸이 고장이면 '마지막'은 실패한 작업의 마지막 성공이다. 곁의 다른 작업이 성공한 때가 아니다
+now10 = dt.datetime(2026, 12, 24, 12, 0, tzinfo=F.KST)
+keep = F.job_state, F.rest_since
+F.job_state = lambda root, hub, j: ((now10 - dt.timedelta(hours=40 if j == 'report-sync' else 2)), 0)
+F.rest_since = lambda hub, j: None
+r10 = F.sweep(ROOT, None, '', now10, {'s_rep': F.SPEC['s_rep']})[0]
+F.job_state, F.rest_since = keep
+assert r10['state'] in ('늦음', '고장') and r10['ran'] == (now10 - dt.timedelta(hours=40)).isoformat(timespec='minutes'), r10
 print('통과')

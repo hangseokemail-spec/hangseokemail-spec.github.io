@@ -553,7 +553,7 @@ function warn() {
 const COL = [['자료', n => n.kind === 'mat'], ['앱의 분석', n => n.kind === 'app' && n.stage === 0], ['시장 방향', n => n.stage === 1], ['고르기', n => n.stage === 2], ['계좌', n => n.stage === 3], ['채점과 기억', n => n.kind === 'sys']];
 function tile(n) {
   const s = stOf(n.id), x = hs9[n.id] || {}, c = D.holes.filter(h => h.to === n.id).length;
-  const sub = [x.day && `${mdS(x.day)} 자료`, x.ran && (today(x.ran) ? kst(x.ran).slice(11, 16) : mdS(kst(x.ran))) + (x.day ? '' : ' 실행')].filter(Boolean).join(' · ');
+  const sub = [x.day && `${mdS(x.day)} 자료`, x.ran && `마지막 ${today(x.ran) ? kst(x.ran).slice(11, 16) : mdS(kst(x.ran))}`].filter(Boolean).join(', ');
   return `<button class="nt s-${{ '정상': 'ok', '늦음': 'late', '고장': 'bad' }[s] || 'un'}" data-nt="${n.id}" data-go2="${goOf(n.id)}"><b>${nm(n.id)}</b>${s === '정상' ? '' : `<strong>${s}</strong>`}<span>${sub || (s === '모름' ? '상태를 받지 못함' : '')}</span>${c ? `<i title="끊긴 곳">끊긴 곳 ${c}</i>` : ''}</button>`;
 }
 const live = () => $('#nav') && ['now', 'old'].includes(state.view) && state.app == null;
@@ -595,8 +595,8 @@ function matSheet(id) {
   dl.showModal();
 }
 function brief9() { // 첫 화면에서 뷰와 방금 바뀐 것을 바로 본다
-  const M = X.macro, c = X.feed.filter(x => x.big && x.kind !== '점검' && !(FR && (x.kind === '보고' || fold.has(x.id) || /→.*다시 맞음$/.test(x.what)))).slice(0, FR && mode === 'h' ? 9 : 4), vw = vlog().find(r => Date.now() - new Date(r.at || r.day) < 3 * 864e5), vp = vw && vpart(vw.key).p;
-  return `${M?.line ? `<button class="vw" data-go2="macro"><b>매크로 뷰${vw ? `<em>${mdS(vw.day)} 바뀜</em>` : ''}</b><span>${esc(M.line)}</span>${vp ? `<span class="vc">${vmove(vw)} ${esc(vp.t)}</span>` : ''}</button>` : ''}${c.length ? `<div class="jc"><b>방금 바뀐 것</b><button data-go2="log">모두 보기</button><ul>${c.map(x => `<li><time>${hm(x.at)}</time><span>${String(x.what).startsWith(nn[x.id]?.name || nmx(x.id)) ? '' : `<b>${nmx(x.id)}</b> `}${esc(x.what)}</span></li>`).join('')}</ul></div>` : ''}`;
+  const M = X.macro, c = X.feed.filter(x => x.big && x.kind !== '점검' && !(FR && (x.kind === '보고' || fold.has(x.id) || /→.*(다시 맞음|코드에서 사라짐)$/.test(x.what)))).slice(0, FR && mode === 'h' ? 9 : 4), vw = vlog().find(r => Date.now() - new Date(r.at || r.day) < 3 * 864e5), vp = vw && vpart(vw.key).p;
+  return `${M?.line ? `<button class="vw" data-go2="macro"><b>매크로 뷰${vw ? `<em>${mdS(vw.day)} 바뀜</em>` : ''}</b><span>${esc(M.line)}</span>${vp ? `<span class="vc">${vmove(vw)} ${esc(vp.t)}</span>` : ''}</button>` : ''}${c.length ? `<div class="jc"><b>방금 바뀐 것</b><button data-go2="log">모두 보기</button><ul>${c.map(x => `<li><time>${hm(x.at)}</time><span>${String(x.line || x.what).startsWith(nn[x.id]?.name || nmx(x.id)) ? '' : `<b>${nmx(x.id)}</b> `}${esc(x.line || x.what)}</span></li>`).join('')}</ul></div>` : ''}`;
 }
 function spread(box) { // 문제가 난 곳의 자료를 곧바로 받아 쓰는 앱
   IS.filter(x => x.lv !== '지켜봄').forEach(x => X.edges.filter(e => e.f === x.id && ['답', '문', '회의'].includes(e.r) && !e.back).forEach(e => {

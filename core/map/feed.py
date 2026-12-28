@@ -30,6 +30,38 @@ APP = [('acct', '자산관리사|계좌|약정|노후'), ('ports', '추천 ?포�
 SORT = [('점검', '점검 (지적|결과|반영)|점검을 마침'), ('고장', '멈춤|멈췄|고장'), ('고침', '고침|고쳤|바로잡|않게|막음|되돌림'), ('화면', '화면|칸|탭|글씨|글꼴|표지|아이패드|휴대폰|제목'), ('감시', '감시|상태|집 PC|켜진 PC|실행기|사본'), ('자료', '자료|수집|원천|시세')]
 
 
+# 첫 화면 '방금 바뀐 것'의 한 줄. 화면이 글을 자르지 않으므로 쓰는 쪽이 짧게 쓴다
+LINE, LINE_FROM = 36, '20261229-0700'   # 글자 수, 이때부터의 알림은 반드시 지킨다
+PLAIN = {'화면': '화면을 고쳤습니다.', '고침': '잘못된 곳을 고쳤습니다.', '자료': '자료 받는 방식을 바꿨습니다.', '로직': '계산하는 방식을 바꿨습니다.', '감시': '고장을 살피는 방식을 바꿨습니다.', '고장': '멈춘 곳이 생겼습니다.', '뷰': '매크로 뷰를 바꿨습니다.', '추천': '추천을 새로 기록했습니다.', '결정': '새로 정한 것이 있습니다.'}
+
+
+def line(x, own=None):
+    """한 줄. 쓴 사람이 적은 short, 짧은 첫 문장, 갈래만 말하는 문장 차례. 말줄임표로 자르지 않는다"""
+    for t in (own, str(x.get('what') or '').strip() if x.get('kind') == '뷰' else re.split(r'(?<=다\.)\s', str(x.get('what') or '').strip())[0]):   # 뷰는 첫 문장만 떼면 바뀐 숫자가 빠진다
+        if t and len(t) <= LINE:
+            return t
+    return PLAIN.get(x.get('kind'), '바뀐 것이 있습니다.')
+
+
+def inbox(*dirs):
+    """알림 파일마다 (파일 이름, 알림들)"""
+    for d in dirs:
+        for n in sorted(os.listdir(d)) if os.path.isdir(d) else []:
+            if n.endswith('.json'):
+                try:
+                    with open(os.path.join(d, n), encoding='utf-8') as f:
+                        x = json.load(f)
+                except (OSError, ValueError):
+                    continue
+                yield n, [y for y in (x if isinstance(x, list) else [x]) if isinstance(y, dict)]
+
+
+def toolong(*dirs):
+    """한 줄이 없거나 긴 알림. 점검은 첫 화면에 나오지 않아 세지 않는다"""
+    return ['%s: %s' % (n, ('short가 %d자입니다. %d자까지 씁니다' % (len(y['short']), LINE)) if y.get('short') else 'short(한 줄, %d자까지)가 없습니다' % LINE)
+            for n, v in inbox(*dirs) if n >= LINE_FROM for y in v if y.get('kind') != '점검' and len(y.get('short') or y.get('what') or '') > LINE]
+
+
 def app_of(t):
     head = t.split(':', 1)[0]
     for s in (head, t):   # 쌍점 앞에 적힌 앱 이름이 먼저다
@@ -180,6 +212,7 @@ def collect(hub, ledger, repos, st, hist, now):
     st['passed'] = {k: v for k, v in off.items() if v[0] >= old}
     lo = (now - dt.timedelta(days=SHOW_DAYS)).isoformat()
     small, out, twin = 0, [], {}
+    own = {y.get('what'): y.get('short') for _, v in inbox(os.path.join(hub, 'core/map/inbox'), os.path.join(ledger, 'finance-map/inbox')) for y in v if y.get('short')}
     for x in feed[::-1]:
         if x['kind'] == '보고':   # 같은 날 같은 제목은 한 줄에 몇 건인지로
             y = twin.get((x['at'][:10], x['what']))
@@ -189,6 +222,8 @@ def collect(hub, ledger, repos, st, hist, now):
         small += not x.get('big')
         if x['at'] >= lo and (x.get('big') or small <= SMALL):   # 큰 변화는 이레치를 모두, 작은 고침은 최근 것만
             out.append({k: v for k, v in x.items() if k != 'k'})
+            if x.get('big') and x['kind'] not in ('보고', '점검'):
+                out[-1]['line'] = line(x, own.get(x['what']))
             if x['kind'] == '보고':
                 twin[x['at'][:10], x['what']] = out[-1]
     return out
@@ -215,3 +250,9 @@ def view_name(ledger, key):
         return '%s. %s' % (x['name'], q['claim']) if q else x['name']
     except (OSError, ValueError, LookupError, StopIteration, TypeError):
         return str(key)
+
+
+if __name__ == '__main__':   # 올리기 전 검사: python3 core/map/feed.py [장부 폴더]
+    bad = toolong(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'inbox'), *(os.path.join(p, 'finance-map/inbox') for p in sys.argv[1:]))
+    print('\n'.join(bad) or '알림의 한 줄이 모두 %d자 안입니다.' % LINE)
+    sys.exit(bool(bad))

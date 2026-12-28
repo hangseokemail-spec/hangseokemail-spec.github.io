@@ -526,6 +526,9 @@ def build(hub, ledger, repos, now=None):
         for e in m['live']['evo']:   # 첫날은 계획표가 휴장일까지 넣고 센 값으로
             e['first'] = (m['plan']['apps'].get(e['id']) or {}).get('first') or e['first']
     m['feed'] = feed(hub, ledger, repos, st, hist, now)
+    import feed as F9
+    for t in F9.toolong(os.path.join(hub, 'core/map/inbox'), os.path.join(base, 'inbox')):
+        todo.append(dict(id='map', why='첫 화면에 나올 한 줄이 없거나 깁니다', files=[t]))
     m['frame'], bad = framed(m)
     if bad:
         todo.append(dict(id='map', why=bad, files=['finance-map/map.json']))
