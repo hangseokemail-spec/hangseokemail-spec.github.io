@@ -300,9 +300,7 @@
    "gap_why": "12/25 신선도 B: 감시 경로(jobs.json·core/map/inbox)가 자주 바뀌어 몰릴 때 1~3분마다 돌고 집 PC 넘김·갈래 커밋이 셋씩 생김 — 몰린 변화만 5분 안 한 번으로(처음 변화·정시 10분 칸은 그대로)",
    "home_why": "12/25 16:20 신선도 B: 노선도는 금융 앱 전체 감시 화면 — 집 PC가 바쁘면 넘김·되찾기(no_claim 3분)가 회차마다 되풀이돼 15:17 뒤 새 자료 없음. 서버 한 곳에서만",
    "own_clone": "map",
-   "own_why": "12/25 16:25 노선도 스레드 부탁(신선도 B가 넣음): 큰 자리 긴 작업(pb-board 등)이 seoks-ledger·seoks·top100·guru13f 공용 사본 잠금을 쥐면 노선도가 멈춤 — 제 사본으로",
-   "enabled": false,
-   "fin_stop": "2026-12-28T20:07+09:00"
+   "own_why": "12/25 16:25 노선도 스레드 부탁(신선도 B가 넣음): 큰 자리 긴 작업(pb-board 등)이 seoks-ledger·seoks·top100·guru13f 공용 사본 잠금을 쥐면 노선도가 멈춤 — 제 사본으로"
   },
   {
    "name": "finance-map-daily",
@@ -388,9 +386,7 @@
    "late_ok_min": 30,
    "note": "12/25 노선도 스레드: finance-map이 어디서 만들든(집 PC·서버·스레드) 장부 finance-map/out.json이 바뀌면 서버 자료 폴더에 놓기만",
    "own_clone": "map",
-   "own_why": "12/25 16:25 노선도 스레드 부탁(신선도 B가 넣음): 큰 자리 긴 작업(pb-board 등)이 seoks-ledger·seoks·top100·guru13f 공용 사본 잠금을 쥐면 노선도가 멈춤 — 제 사본으로",
-   "enabled": false,
-   "fin_stop": "2026-12-28T20:07+09:00"
+   "own_why": "12/25 16:25 노선도 스레드 부탁(신선도 B가 넣음): 큰 자리 긴 작업(pb-board 등)이 seoks-ledger·seoks·top100·guru13f 공용 사본 잠금을 쥐면 노선도가 멈춤 — 제 사본으로"
   },
   {
    "name": "dangol-put",
@@ -8467,7 +8463,8 @@
    "lane": "signal",
    "repo": "hangseokemail-spec.github.io",
    "env_opt": [
-    "EIA_KEY"
+    "EIA_KEY",
+    "EIA_CONTACT"
    ],
    "cron": [
     "5 6 * * 4",
@@ -13428,6 +13425,10 @@
   },
   {
    "name": "yf-est",
+   "env_opt": [
+    "ALPHAVANTAGE_KEY",
+    "FINVIZ_AUTH"
+   ],
    "priority": 8,
    "lane": "signal",
    "repo": "hangseokemail-spec.github.io",
@@ -13465,6 +13466,10 @@
   },
   {
    "name": "yf-est-sp500",
+   "env_opt": [
+    "ALPHAVANTAGE_KEY",
+    "FINVIZ_AUTH"
+   ],
    "priority": 8,
    "lane": "signal",
    "repo": "hangseokemail-spec.github.io",
@@ -18999,9 +19004,7 @@
     ],
     "message": "자료 기준일 점검 {kst_hm}(서버 fresh-map)"
    },
-   "note": "12/25 석스님 \"데이터 신선도 생명이야\"·\"문제 생기는 부분을 금융앱 노선도에 실시간으로 표기하라고 해.. 나도 즉시즉시 보고 처리하게\": 노선도 28자리마다 화면 자료의 마지막 기준일·나이·작업 마지막 성공·멈춤 칸을 보고(core/ops/fresh_map.py) 다른 감시(seat-lag·app-fresh·copy-check) 문제와 함께 노선도 health.json(items·issues·done, 노선도 스레드와 맞춘 형식)에 5분마다 씀. 공개 core/ops/fresh_map.json은 바뀌었거나 3시간마다. 읽기만, 몇 초",
-   "enabled": false,
-   "fin_stop": "2026-12-28T20:07+09:00"
+   "note": "12/25 석스님 \"데이터 신선도 생명이야\"·\"문제 생기는 부분을 금융앱 노선도에 실시간으로 표기하라고 해.. 나도 즉시즉시 보고 처리하게\": 노선도 28자리마다 화면 자료의 마지막 기준일·나이·작업 마지막 성공·멈춤 칸을 보고(core/ops/fresh_map.py) 다른 감시(seat-lag·app-fresh·copy-check) 문제와 함께 노선도 health.json(items·issues·done, 노선도 스레드와 맞춘 형식)에 5분마다 씀. 공개 core/ops/fresh_map.json은 바뀌었거나 3시간마다. 읽기만, 몇 초"
   },
   {
    "name": "future-first",
@@ -19351,6 +19354,101 @@
    "own_clone": "evo",
    "own_clone_why": "한 번에 8분쯤 도는 작업이라 허브와 장부의 기본 사본을 붙들지 않게. evo-find 등이 쓰는 사본을 같이 씀(디스크가 더 들지 않음)",
    "note": "12/25 석스님 \"만드는 모든 아이템, 음악, 이런것들 다 모아놓고 있지?\" · 12/12에 멈춘 「자료실 정리」를 대신함. 비공개 장부 assets/in의 새 줄을 시트 「공용 자료실 목록」에 적고 힉스필드 원본을 드라이브 AI/공용 자료실로. 디스크 68%나 드라이브 여유 20GB 미만이면 쉼. 줍기가 36시간 없으면 hq에 급한 편지. 지우지 않음. 규칙 core/assets/README.md 2절. 손 실행 core/runner/kick/asset-shelf.txt"
+  },
+  {
+   "name": "est-backup-probe",
+   "label": "추정치 예비 출처 시험",
+   "lane": "signal",
+   "repo": "hangseokemail-spec.github.io",
+   "cron": null,
+   "watch": [
+    {
+     "repo": "hangseokemail-spec.github.io",
+     "paths": [
+      "core/runner/kick/est-backup-probe.txt"
+     ]
+    }
+   ],
+   "env_opt": [
+    "ALPHAVANTAGE_KEY",
+    "FINVIZ_AUTH"
+   ],
+   "cmd": [
+    "python3 core/data/est_backup.py probe --out core/ops/probe_est_backup.json"
+   ],
+   "timeout_min": 4,
+   "nice": 15,
+   "mem_mb": 40,
+   "mem_src": "추정(표준 라이브러리, 요청 2번)",
+   "commit": {
+    "paths": [
+     "core/ops/probe_est_backup.json"
+    ],
+    "message": "추정치 예비 출처 시험 {kst_hm}(서버 est-backup-probe)"
+   },
+   "where": "server",
+   "where_why": "키가 서버에만 있음",
+   "note": "12/28 22:22 석스님 \"금융쪽은 어떤것도 포기하지마.. 방법을 찾아\": 야후가 막히는 날 쓸 두 길(Alpha Vantage, Finviz)이 되는지 부를 때만 확인. 건수와 칸 이름만 남김"
+  },
+  {
+   "name": "data-normal",
+   "label": "금융 자료 정상 검사",
+   "lane": "signal",
+   "priority": 7,
+   "repo": "hangseokemail-spec.github.io",
+   "own_clone": "watch",
+   "cron": [
+    "40 10 * * *",
+    "20 16 * * *",
+    "10 22 * * *"
+   ],
+   "late_ok_min": 180,
+   "watch": [
+    {
+     "repo": "hangseokemail-spec.github.io",
+     "paths": [
+      "core/runner/kick/data-normal.txt"
+     ]
+    }
+   ],
+   "checkouts": [
+    {
+     "repo": "seoks-ledger",
+     "link": "{tmp}/ledger"
+    },
+    {
+     "repo": "top100",
+     "link": "{tmp}/top100"
+    },
+    {
+     "repo": "seoks",
+     "link": "{tmp}/seoks"
+    },
+    {
+     "repo": "guru13f",
+     "link": "{tmp}/guru13f"
+    }
+   ],
+   "cmd": [
+    "O=\"$RUNNER_ROOT/state/data-normal\"; mkdir -p \"$O\"; R=\"--hub . --ledger $RUNNER_TMP/ledger --out $O --repo top100=$RUNNER_TMP/top100 --repo seoks=$RUNNER_TMP/seoks --repo guru13f=$RUNNER_TMP/guru13f\"; python3 core/ops/normal/check.py run $R --no-detail && python3 core/ops/normal/heal.py $R"
+   ],
+   "timeout_min": 6,
+   "nice": 15,
+   "mem_mb": 80,
+   "mem_src": "추정(표준 라이브러리, 1~2초)",
+   "commit": {
+    "paths": [
+     "core/ops/normal_state.json",
+     "core/runner/kick",
+     "core/signal/hq/inbox"
+    ],
+    "message": "금융 자료 정상 검사 {kst_hm}(서버 data-normal)"
+   },
+   "where": "server",
+   "where_why": "시세 창고와 견줄 숫자(state/data-normal)가 서버에 있음",
+   "note": "12/28 22:22 석스님 \"너가 할 수 있는 모든 걸 해..다만 지속 가능한 방식으로\": 자료가 비거나 늦으면 만드는 작업을 하루 두 번까지 스스로 깨우고, 하루 넘게 낫지 않으면 전략실 편지. AI 0. 꺼 둔 작업, 발행 작업, AI 작업은 깨우지 않음(core/ops/normal/heal.py). 12/29 09:15 금융 다시 켜기 2단계(고장 알림)에서 켤 것",
+   "enabled": false,
+   "fin_stop": "2026-12-28T22:45+09:00"
   }
  ],
  "server": {

@@ -389,13 +389,21 @@ class Rest(unittest.TestCase):
             w.l[p] = 'null'
             self.assertEqual('고장', w.run()[f'acct.{k}']['state'], p)
 
+    def test_ahead(self):
+        """전날 만든 다음 날 장은 ahead_h 안이면 정상, 넘으면 고장"""
+        now = C.dt.datetime(2026, 12, 28, 22, 50, tzinfo=C.KST)
+        for day, h, ok in (('2026-12-29', 24, True), ('2026-12-29', 0, False), ('2026-12-30', 24, False)):
+            it = C.Item('x', '')
+            C.fresh(it, now, day, 57, '자료가', ahead=h)
+            self.assertEqual(it.row()['state'] == C.OK, ok, (day, h))
+
     def test_criteria(self):
         """진짜 criteria.json이 틀에 맞고 노선 27개가 다 있으며 근거 줄이 적혀 있다"""
         with open(os.path.join(C.HERE, 'criteria.json'), encoding='utf-8') as f:
             items = json.load(f)['items']
         ids = 's_text s_rep s_earn s_px s_mac s_big brief seoko research future radar fund ta chart top100 etf guru regime stance criteria wind pb ports alert score evo mem'.split()
         self.assertEqual(sorted(ids), sorted(i['id'] for i in items))
-        known = {'repo', 'path', 'how', 'time', 'time_kind', 'job', 'grace_min', 'max_h', 'late_days', 'after_us', 'fresh', 'fields', 'count', 'ranges', 'values', 'evidence', 'note'}
+        known = {'repo', 'path', 'how', 'time', 'time_kind', 'job', 'grace_min', 'max_h', 'ahead_h', 'late_days', 'after_us', 'fresh', 'fields', 'count', 'ranges', 'values', 'evidence', 'note'}
         for i in items:
             self.assertTrue(i['files'] or i['unknown'], i['id'])
             for x in i['files']:

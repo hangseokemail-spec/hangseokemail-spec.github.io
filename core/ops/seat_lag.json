@@ -1,9 +1,16 @@
 {
- "at": "2026-12-28T22:40+09:00",
- "state": "정상",
+ "at": "2026-12-28T23:10+09:00",
+ "state": "늦음",
  "warn_min": 30,
  "alarm_min": 45,
  "waiting": 1,
- "late": [],
+ "late": [
+  {
+   "job": "etf-us-changes-kick",
+   "why": "watch",
+   "since": "2026-12-28T22:34+09:00",
+   "min": 36
+  }
+ ],
  "letter_at": "2026-12-28T19:20+09:00"
 }
