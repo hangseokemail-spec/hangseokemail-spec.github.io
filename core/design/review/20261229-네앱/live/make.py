@@ -97,5 +97,11 @@ write('data.json', items)
 write('예시-0곳.json', [])
 write('예시-2곳.json', items[:2], upcoming[:3])
 write('예시-3곳-임상.json', [drug, device, items[2]], upcoming[:2], paper)
-write('예시-처음10곳.json', [fake(items[i % 5], i + 1, before=None) for i in range(10)])
+first = [fake(items[i % 5], i + 1, before=None) for i in range(10)]
+first[1]['chart'].update(values=[1190, 1287, 1353, 1502, 1633, 1763, 1967])                        # 지어낸 값. 네 자리 숫자와 붙은 숫자가 겹치지 않는지 본다
+first[4]['chart'].update(values=[143, 166, 176, 191, 174, 205, 207])
+first[5]['chart'].update(up=[15, 15, 16, 17, 18, 21, 24], down=[-0.2, -0.4, -0.6, -1.1, -3.8, -4.9, -8.7])
+first[0]['chart'], first[5]['chart'] = first[5]['chart'], first[0]['chart']
+first[6] = fake(drug, 7, before=None)
+write('예시-처음10곳.json', first)
 write('예시-8곳.json', items + [fake(items[2 + i], i + 1) for i in range(3)])

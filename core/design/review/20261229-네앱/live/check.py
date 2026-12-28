@@ -16,7 +16,7 @@ NUM = re.compile(r'[−+-]?\d[\d.,]*(?:~\d[\d.,]*)?(?:조|억|만|%|배|건|명)
 
 def num(v, u):                                                       # first.js의 num과 같은 모양
     a = abs(v)
-    s = f'{a:.1f}' if math.floor(a + .5) == 0 else f'{math.floor(a + .5):,}'
+    s = f'{a:.1f}' if a < 10 and a % 1 else f'{math.floor(a + .5):,}'
     return ('−' if v < 0 else '') + s + u
 
 

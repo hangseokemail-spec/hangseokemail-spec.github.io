@@ -6,7 +6,9 @@ const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;',
 const txt = (x, y, s, c = '', a = 'middle') => `<text x="${x.toFixed(1)}" y="${y.toFixed(1)}" text-anchor="${a}" class="${c}">${esc(s)}</text>`;
 const rect = (x, y, w, h, c) => `<rect class="${c}" x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${w.toFixed(1)}" height="${Math.max(h, 0).toFixed(1)}"/>`;
 const axis = (w, y) => `<line class="ax" x1="0" x2="${w}" y1="${y}" y2="${y}"/>`;
-const num = (v, u) => (v < 0 ? '−' : '') + (Math.round(Math.abs(v)) === 0 ? Math.abs(v).toFixed(1) : Math.round(Math.abs(v)).toLocaleString('ko')) + u;
+const num = (v, u) => { const a = Math.abs(v); return (v < 0 ? '−' : '') + (a < 10 && a % 1 ? a.toFixed(1) : Math.round(a).toLocaleString('ko')) + u; };   // 10보다 작으면 소수 한 자리
+const wide = (s, big) => [...s].reduce((n, c) => n + (c > '가' ? .92 : /[.,]/.test(c) ? .3 : .62), 0) * (big ? 22 : 14);                          // 글자가 차지할 너비
+const hit = (x1, s1, x2, s2) => Math.abs(x1 - x2) < (wide(s1, true) + wide(s2)) / 2 + 6;
 const last = (a, n) => a.slice(-n);
 const fit = (w, n) => Math.max(5, Math.min(n, Math.floor(w / 54)));           // 좁으면 최근 분기만. 1년 전 분기는 늘 남는다
 const edge = (x, half, w) => Math.min(Math.max(x, half), w - half);
@@ -25,13 +27,16 @@ function months(ms, x, y) {
 const DRAW = {
   // 갈수록 커지거나 줄어드는 한 가지 값
   columns(c, w, h, tone, floor) {
-    const n = fit(w, c.values.length), v = last(c.values, n), ms = last(c.months, n), y0 = floor, k = (y0 - 32) / Math.max(...v);
+    const n = fit(w, c.values.length), v = last(c.values, n), ms = last(c.months, n), y0 = floor;
     const step = w / n, bw = Math.min(step * .68, 90), x = i => i * step + step / 2;
+    const end = num(v[n - 1], c.unit), xe = edge(x(n - 1), wide(end, true) / 2 + 2, w), near = hit(xe, end, x(n - 2), num(v[n - 2], c.unit));
+    const k = (y0 - (near ? 50 : 32)) / Math.max(...v), up = y0 - v[n - 1] * k - 8;
+    const ye = near ? Math.min(up, y0 - v[n - 2] * k - 26) : up;                     // 앞 막대의 숫자와 닿으면 한 줄 위로
     let o = '';
     v.forEach((a, i) => {
       const L = i === n - 1;
       o += rect(x(i) - bw / 2, y0 - a * k, bw, a * k, L ? tone(a - v[i - 1])[0] : 'old');
-      o += L ? txt(edge(x(i), 32, w), y0 - a * k - 8, num(a, c.unit), 'big ' + tone(a - v[i - 1])[1]) : txt(x(i), y0 - a * k - 8, num(a, c.unit), 'num');
+      o += L ? txt(xe, ye, end, 'big ' + tone(a - v[i - 1])[1]) : txt(x(i), y0 - a * k - 8, num(a, c.unit), 'num');
       if (c.yearAgo && i === n - 5) o += txt(x(i), y0 - a * k - 26, '1년 전');
     });
     return o + axis(w, y0) + months(ms, x, y0 + 20);
@@ -39,15 +44,18 @@ const DRAW = {
   // 위와 아래가 서로 엇갈리는 두 값. 같은 단위, 같은 눈금. 이름은 막대 밖에 둔다(넓으면 왼쪽, 좁으면 위아래 빈 줄)
   updown(c, w, h, tone) {
     const g = w >= 480 ? 80 : 0, n = fit(w - g, c.up.length), u = last(c.up, n), d = last(c.down, n), ms = last(c.months, n);
-    const top = g ? 32 : 44, bot = h - 80, k = (bot - top) / (Math.max(...u) + Math.max(...d.map(v => -v))), y0 = top + Math.max(...u) * k;
+    const top = g ? 46 : 58, bot = h - 88, k = (bot - top) / (Math.max(...u) + Math.max(...d.map(v => -v))), y0 = top + Math.max(...u) * k;
     const step = (w - g) / n, bw = Math.min(step * .66, 90), x = i => g + i * step + step / 2, [a1, a2] = c.downName;
+    // 마지막 큰 숫자가 앞 막대의 숫자와 닿으면 한 줄 비켜 적는다
+    const place = (v, y, ye, dir) => { const s = num(v[n - 1], c.unit), xe = edge(x(n - 1), wide(s, true) / 2 + 2, w); return [xe, hit(xe, s, x(n - 2), num(v[n - 2], c.unit)) ? (dir < 0 ? Math.min(ye, y - 18) : Math.max(ye, y + 23)) : ye]; };
+    const pu = place(u, y0 - u[n - 2] * k - 7, y0 - u[n - 1] * k - 7, -1), pd = place(d, y0 - d[n - 2] * k + 17, y0 - d[n - 1] * k + 26, 1);
     let o = g ? txt(0, y0 - 10, c.upName, 'side', 'start') + txt(0, y0 + 22, a1, 'side', 'start') + txt(0, y0 + 42, a2, 'side', 'start')
       : txt(0, 16, c.upName, 'side', 'start') + txt(0, bot + 24, `${a1} ${a2}`, 'side', 'start');
     u.forEach((a, i) => {
       const L = i === n - 1, b = d[i], tu = tone(a - u[i - 1]), td = tone(b - d[i - 1]);
       o += rect(x(i) - bw / 2, y0 - a * k, bw, a * k, L ? tu[0] : 'old') + rect(x(i) - bw / 2, y0, bw, -b * k, L ? td[0] : 'old2');
-      o += txt(L ? edge(x(i), 32, w) : x(i), y0 - a * k - 7, num(a, c.unit), L ? 'big ' + tu[1] : 'num');
-      o += txt(L ? edge(x(i), 40, w) : x(i), y0 - b * k + (L ? 26 : 17), num(b, c.unit), L ? 'big ' + td[1] : 'num');
+      o += txt(L ? pu[0] : x(i), L ? pu[1] : y0 - a * k - 7, num(a, c.unit), L ? 'big ' + tu[1] : 'num');
+      o += txt(L ? pd[0] : x(i), L ? pd[1] : y0 - b * k + 17, num(b, c.unit), L ? 'big ' + td[1] : 'num');
     });
     return o + axis(w, y0) + months(ms, x, h - 22);
   },
@@ -94,10 +102,10 @@ const DRAW = {
 
 const md = s => { const [, m, d] = s.split('-'); return `${+m}/${+d}`; };
 
-function card(it, cls) {
+function card(it, cls, first) {
   const s = it.stat, was = it.before;
   return `<article class="${cls}" data-t="${esc(it.t)}"><header><h2>${esc(it.name)}</h2><small>${esc(it.t)}</small><button class="src" aria-label="${esc(it.name)} 숫자의 출처">출처</button></header>
-<p class="was">${was ? `<b>${md(was.date)}</b><span>${esc(was.text)}</span>` : '<b>처음</b><span>앞서 적은 생각이 없다</span>'}</p><p class="now"><b>${md(it.now.date)}</b><span>${esc(it.now.text)}</span></p>
+${was ? `<p class="was"><b>${md(was.date)}</b><span>${esc(was.text)}</span></p>` : first ? '' : '<p class="was"><b>처음</b><span>앞서 적은 생각이 없다</span></p>'}<p class="now"><b>${md(it.now.date)}</b><span>${esc(it.now.text)}</span></p>
 <small class="cap">${esc(it.chart.caption)}</small><div class="ch"></div>${s ? `<p class="st"><strong class="${{ up: 'r', down: 'bl' }[s.dir] || ''}">${s.dir === 'down' && s.arrow ? '▼ ' : ''}${esc(s.value)}</strong><span>${esc(s.words)}</span></p>` : ''}
 <p class="nx"><b>${esc(it.next.when)} 확인</b><span>${esc(it.next.what)}</span></p></article>`;
 }
@@ -110,7 +118,15 @@ function classes(n) {                                                           
 }
 
 // 달라진 회사가 없는 날 줄 끝에 놓는 작은 그림. 새 소식이 아니니 색을 쓰지 않는다
+function small(c) {
+  if (c.kind === 'stages') return { caption: c.caption, steps: c.steps.length, at: c.to, label: c.nowName };
+  const p = c.kind === 'peers', v = p ? c.rows.map(r => r.v) : c.kind === 'updown' ? c.down : c.values, at = p ? 0 : v.length - 1;
+  return { caption: p ? `${c.caption}. 맨 왼쪽이 ${c.rows[0].n}` : c.kind === 'updown' ? `${c.downName.join(' ')}, ${c.caption}` : c.caption, values: v, at, label: num(v[at], c.unit || '%') };
+}
+
 function mini(m) {
+  if (m.steps) return `<span class="mini"><small>${esc(m.caption)}</small><svg viewBox="0 0 200 56" width="200" height="56" role="img" aria-label="${esc(m.label)}">${Array.from({ length: m.steps }, (_, i) =>
+    rect(i * 200 / m.steps + 1, 18, 200 / m.steps - 5, 20, i === m.at ? 'ink' : i < m.at ? 'old' : 'yet')).join('')}</svg><em>${esc(m.label)}</em></span>`;
   const W = 200, H = 56, pos = Math.max(0, ...m.values), neg = Math.max(0, ...m.values.map(v => -v)), k = H / (pos + neg), y0 = pos * k, st = W / m.values.length;
   return `<span class="mini"><small>${esc(m.caption)}</small><svg viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" role="img" aria-label="${esc(m.caption + ' ' + m.label)}">${m.values.map((v, i) =>
     rect(i * st + st * .14, v > 0 ? y0 - v * k : y0, st * .72, Math.abs(v) * k, i === m.at ? 'ink' : 'old')).join('')}${axis(W, Math.min(y0, H - .5))}</svg><em>${esc(m.label)}</em></span>`;
@@ -127,10 +143,10 @@ function render(data) {
     : '다음에 생각이 달라질 수 있는 날을 가까운 차례로 적었다.';
   const cls = classes(show.length), g = document.querySelector('.g');
   g.hidden = !show.length;
-  g.innerHTML = show.map((it, i) => card(it, cls[i])).join('');
+  g.innerHTML = show.map((it, i) => card(it, cls[i], !moved)).join('');
   const r = document.querySelector('.rest'), nx = document.querySelector('.next');
   r.hidden = !rest.length;
-  r.innerHTML = `<li><h2>나머지 ${N[rest.length] || rest.length} 곳</h2></li>` + rows(rest, i => `<a href="#${esc(i.t)}"><b>${esc(i.name)}</b><span>${esc(i.now.text)}</span><small>${md(i.now.date)}</small></a>`);
+  r.innerHTML = `<li><h2>나머지 ${N[rest.length] || rest.length} 곳</h2></li>` + rows(rest, i => `<a href="#${esc(i.t)}"><b>${esc(i.name)}</b><span>${esc(i.now.text)}<small>${md(i.now.date)}${i.stat ? ', ' + esc(i.stat.words.split('. ')[0]) + ' ' + (i.stat.arrow ? '▼ ' : '') + esc(i.stat.value) : ''}</small></span>${mini(small(i.chart))}</a>`);
   // 회사가 적은 날은 남는 자리에 다음에 볼 것을 둔다
   const soon = (data.upcoming || []).slice(0, !show.length ? 6 : show.length <= 3 ? 3 : 0);
   nx.hidden = !soon.length;
