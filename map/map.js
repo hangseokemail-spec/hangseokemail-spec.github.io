@@ -553,14 +553,19 @@ function warn() {
 const COL = [['자료', n => n.kind === 'mat'], ['앱의 분석', n => n.kind === 'app' && n.stage === 0], ['시장 방향', n => n.stage === 1], ['고르기', n => n.stage === 2], ['계좌', n => n.stage === 3], ['채점과 기억', n => n.kind === 'sys']];
 function tile(n) {
   const s = stOf(n.id), x = hs9[n.id] || {}, c = D.holes.filter(h => h.to === n.id).length;
-  const sub = [x.day && `${mdS(x.day)} 자료`, x.ran && `마지막 ${today(x.ran) ? kst(x.ran).slice(11, 16) : mdS(kst(x.ran))}`].filter(Boolean).join(', ');
+  const sub = [x.day && `${mdS(x.day)} 자료`, x.ran && `마지막 성공 ${today(x.ran) ? kst(x.ran).slice(11, 16) : mdS(kst(x.ran))}`].filter(Boolean).join(', ');
   return `<button class="nt s-${{ '정상': 'ok', '늦음': 'late', '고장': 'bad' }[s] || 'un'}" data-nt="${n.id}" data-go2="${goOf(n.id)}"><b>${nm(n.id)}</b>${s === '정상' ? '' : `<strong>${s}</strong>`}<span>${sub || (s === '모름' ? '상태를 받지 못함' : '')}</span>${c ? `<i title="끊긴 곳">끊긴 곳 ${c}</i>` : ''}</button>`;
 }
 const live = () => $('#nav') && ['now', 'old'].includes(state.view) && state.app == null;
 /* 딱지는 급한 정도가 아니라 상태로 말한다. 문제가 된 그 검사의 판정을 먼저 본다 */
 const lvW = x => { if (x.lv === '지켜봄') return x.lv; const s = hs9[x.id]?.checks?.[+String(x.key || '').split('-').pop()]?.state; return ['고장', '늦음'].includes(s) ? s : x.id !== 'server' && ['고장', '늦음'].includes(stOf(x.id)) ? stOf(x.id) : x.lv === '급함' ? '고장' : '늦음'; };
+/* 고장이 번지는 범위. 글(영향)과 그림(칸의 테두리)이 이 하나를 함께 쓴다. 쉬는 앱은 지금 영향을 받지 않고, 다시 켤 때 확인할 곳이다 */
+const hit4 = id => { const v = FR.ways.filter(w => w.f === id && FR.apps.some(a => a.id === w.t)).map(w => w.t), off = v.filter(i => ['쉼', '모름'].includes(stOf(i))); return { on: v.filter(i => !off.includes(i)), off }; };
+const jong4 = t => { const c = t.trim().slice(-1), n = c.charCodeAt(0) - 44032; return n >= 0 && n < 11172 ? n % 28 > 0 : /[013678lmn]/i.test(c); };
+const list9 = v => v.map((t, i) => t + (i === v.length - 1 ? '' : i === v.length - 2 ? (jong4(t) ? '과 ' : '와 ') : ', ')).join('');
+const say4 = id => { const { on, off } = hit4(id), o = off.map(nm); return nn[id]?.kind !== 'mat' ? '' : !on.length && !off.length ? '없음. 아직 이 자료를 받는 앱이 없습니다.' : `${on.map(nm).join(', ') || '지금은 없음'}${o.length ? `. ${list9(o)}${jong4(o[o.length - 1]) ? '은' : '는'} 쉬는 중이라 다시 켤 때 확인` : ''}`; };
 function issue(x) {
-  const aff = x.id === 'server' ? ['서버에서 도는 모든 금융 앱'] : (FR ? FR.apps.filter(a => FR.ways.some(w => w.f === x.id && w.t === a.id)).map(a => a.id) : nn[x.id].weight?.all || []).map(nm), u = x.you;
+  const aff = x.id === 'server' ? ['서버에서 도는 모든 금융 앱'] : FR ? [say4(x.id)].filter(Boolean) : (nn[x.id].weight?.all || []).map(nm), u = x.you;
   return `<li class="is ${{ '고장': 'l1', '늦음': 'l2' }[lvW(x)] || 'l3'}" data-is="${x.id}"><p class="ih"><em>${lvW(x)}</em><button data-go2="${goOf(x.id)}">${nm(x.id)}</button>${x.since ? `<time>${ago(x.since)}</time>` : ''}</p><p class="iw">${esc(x.what)}</p>${x.why && x.why !== x.what ? `<p>${esc(x.why)}</p>` : ''}${x.since ? `<p><b>언제부터</b> ${hm(x.since)}</p>` : ''}${x.held ? `<p><b>멈춘 판단</b> ${esc(x.held)}</p>` : ''}${aff.length ? `<p><b>영향</b> ${aff.length > 6 ? aff.slice(0, 5).join(', ') + ` 외 ${aff.length - 5}곳` : aff.join(', ')}</p>` : ''}${u ? `<p class="you"><b>석스님이 하실 일</b> ${esc(u.do)}${/^https:\/\//.test(u.url || '') ? ` <a href="${esc(u.url)}">바로 가기</a>` : ''}</p>` : `<p><b>고치는 곳</b> ${esc(x.by || '담당을 정하는 중')}. 하실 일은 없습니다.</p>`}</li>`;
 }
 function nowView(box) {
@@ -570,24 +575,25 @@ function nowView(box) {
   box.innerHTML = `<div class="nowg">${FR && state.view === 'now' ? board4() : `<div class="bd">${COL.map(([t, f], i) => [t, n => f(n) && (!FR || fold.has(n.id)), i]).filter(([, f]) => Object.values(nn).some(f)).map(([t, f, i]) => `<section class="c${i}"><h3>${t}</h3><div>${Object.values(nn).filter(f).sort((a, b) => (a.no || 0) - (b.no || 0)).map(tile).join('')}</div></section>`).join('')}</div>`}
   <aside class="ipan">${main.length ? `<ul>${main.map(issue).join('')}</ul>` : `<p class="calm">${!fresh ? '문제가 있는지 지금은 알 수 없습니다.' : cnt('쉼') && runs() ? `${FR ? '켜진' : '도는'} ${runs()}곳에는 문제가 없습니다` : cnt('모름') ? '확인한 곳에서는 문제가 없습니다.' : WT?.missing || WT?.off ? '앱에는 문제가 없습니다.' : '지금 문제가 없습니다.'}</p>`}${fresh && hp.devices?.length ? `<div class="dv"><b>일하는 컴퓨터</b>${hp.devices.map(d => `<p class="${d.on ? 'on' : ''}"><i></i><b>${esc(d.name)}</b><span>${esc(!d.on ? '꺼짐' : (d.busy || []).slice(0, 2).join(', ') || d.note || '켜져 있고 쉬는 중')}</span></p>`).join('')}</div>` : ''}${brief9()}${fold9('low', '지켜보는 것', low, issue)}${fold9('done', '오늘 풀린 문제', done, dn)}</aside></div>`;
   lines4(box); spread(box);
-  if (FR && mode === 'h') { const p = box.querySelector('.ipan'), L = [...box.querySelectorAll('.jc li')]; while (L.length > 1 && p.scrollHeight > p.clientHeight + 1) L.pop().remove(); }   // 남는 자리만큼만 보이고, 잘린 줄을 남기지 않는다
+  if (FR && mode === 'h') { const p = box.querySelector('.ipan'), trim = () => { const L = [...box.querySelectorAll('.jc li')]; while (L.length && p.isConnected && p.scrollHeight > p.clientHeight + 1) L.pop().remove(); if (!L.length) box.querySelector(".jc")?.remove(); }; trim(); document.fonts?.ready.then(() => requestAnimationFrame(trim)); setTimeout(trim, 800); }   // 남는 자리만큼만 보이고, 잘린 줄을 남기지 않는다
 }
 /* 새 틀의 첫 화면. 자료에서 네 앱으로 가는 길은 코드와 대조한 연결(FR.ways)만 그리고, 아직 잇지 않은 앱 사이의 길은 점선이다 */
-const WAY = { on: '실선은 자료를 받는 길', bad: '굵은 빨간 줄은 고장으로 막힌 길', no: '점선은 쉬거나 아직 시작하지 않은 길' };
-const ways4 = () => { const live = i => nn[i] && stOf(i) !== '쉼' && stOf(i) !== '모름'; return [...FR.ways.filter(w => w.t === FR.apps[0].id).map(w => ({ ...w, c: !live(w.f) || !live(w.t) ? 'no' : stOf(w.f) === '고장' ? 'bad' : 'on' })), ...(FR.next || []).map(([f, t]) => ({ f, t, c: 'no' }))]; };   // 양쪽이 다 돌 때만 실선. 한쪽이라도 쉬거나 아직 없으면 점선. 재료에서 기업 앱으로 가는 길은 브리프 뒤를 지나 브리프가 보내는 것처럼 보여서 그리지 않고 칸 안에 글로 적는다
+const WAY = { on: '실선은 자료를 받는 길', bad: '굵은 빨간 줄은 고장으로 막힌 길', late: '노란 줄은 늦은 길', no: '점선은 쉬거나 아직 시작하지 않은 길' };
+const path4 = (c, d) => (c === 'late' ? `<path class="edge" d="${d}"/>` : '') + `<path class="${c}" d="${d}"/>`;   // 늦은 길은 검은 테두리를 두른 노란 줄
+const ways4 = () => { const live = i => nn[i] && stOf(i) !== '쉼' && stOf(i) !== '모름'; return [...FR.ways.filter(w => w.t === FR.apps[0].id).map(w => ({ ...w, c: !live(w.f) || !live(w.t) ? 'no' : stOf(w.f) === '고장' ? 'bad' : stOf(w.f) === '늦음' ? 'late' : 'on' })), ...(FR.next || []).map(([f, t]) => ({ f, t, c: 'no' }))]; };   // 양쪽이 다 돌 때만 실선. 한쪽이라도 쉬거나 아직 없으면 점선. 재료에서 기업 앱으로 가는 길은 브리프 뒤를 지나 브리프가 보내는 것처럼 보여서 그리지 않고 칸 안에 글로 적는다
 function board4() {
   const COLS = [['변화', [FR.apps[0]]], ['기업', FR.apps.slice(1, -1)], ['자산', FR.apps.slice(-1)]], S = { '정상': 'ok', '늦음': 'late', '고장': 'bad' };
   const at4 = d => (today(d) ? '' : mdS(kst(d)) + ' ') + kst(d).slice(11, 16), nx = x => x.next && new Date(x.next) > Date.now() ? `다음 ${at4(x.next)} 시작` : '';   // 지난 것은 마지막, 올 것은 시작. 이미 지나 버린 다음 시각은 적지 않는다
-  const when = (x, d = '자료') => [[x.day && `${mdS(x.day)} ${d}`, x.ran && `마지막 ${today(x.ran) ? kst(x.ran).slice(11, 16) : mdS(kst(x.ran))}`].filter(Boolean).join(', '), nx(x)].filter(Boolean).join('</span><span>');
-  const m9 = id => { const s = stOf(id); return `<button class="nt mt s-${S[s] || 'un'}" data-nt="${id}" data-mat="${id}"><b>${nm(id)}</b><strong>${s === '정상' ? '대기' : s}</strong>${nn[id].rule1 ? `<u>${esc(nn[id].rule1)}</u>` : ''}<span>${when(hs9[id] || {}) || (s === '모름' ? '상태를 받지 못함' : '')}</span></button>`; };
+  const when = (x, d = '자료') => ['고장', '늦음'].includes(x.state) && x.day && x.ran ? `${mdS(x.day)} ${d}에서 멈춤</span><span>작업은 ${today(x.ran) ? kst(x.ran).slice(11, 16) : mdS(kst(x.ran))} 성공` : [[x.day && `${mdS(x.day)} ${d}`, x.ran && `마지막 성공 ${today(x.ran) ? kst(x.ran).slice(11, 16) : mdS(kst(x.ran))}`].filter(Boolean).join('</span><span>'), nx(x)].filter(Boolean).join('</span><span>');
+  const m9 = id => { const s = stOf(id); return `<button class="nt mt s-${S[s] || 'un'}" data-nt="${id}" data-mat="${id}"><b>${nm(id)}</b><strong>${s === '정상' ? '대기' : s}</strong>${nn[id].rule1 ? `<u>${esc(nn[id].rule1)}</u>` : ''}${FR.ways.some(w => w.f === id && w.t === FR.apps[0].id) ? '' : `<u>${(v => v.length ? `${list9(v)}${jong4(v[v.length - 1]) ? '이' : '가'} 쓸 자료` : '아직 받는 앱 없음')(FR.ways.filter(w => w.f === id).map(w => nm(w.t)))}</u>`}<span>${when(hs9[id] || {}) || (s === '모름' ? '상태를 받지 못함' : '')}</span></button>`; };
   const a9 = a => { const s = a.new ? '쉼' : stOf(a.id), w = FR.ways.filter(x => x.t === a.id).map(x => x.f), off = s === '쉼' ? [] : w.filter(i => stOf(i) === '쉼'), got = w.filter(i => !off.includes(i)).map(nm); return `<button class="nt ap s-${S[s] || 'un'}" data-nt="${a.id}" ${a.new ? 'disabled' : `data-sheet="${a.id}"`}><b>${esc(a.name)}</b><em>${esc(a.q)}</em><strong>${s === '정상' ? '대기' : a.new ? '아직 만들지 않음' : s === '쉼' && a.rest ? `쉼, ${esc(a.rest)}` : s}</strong><span>${a.new ? '' : when(hs9[a.id] || {}, a === FR.apps[0] ? '호' : '자료')}</span>${w.length ? `<small>${s === '쉼' ? '받을' : '받는'} 자료: ${got.join(', ') || '없음'}${off.length ? `<br>쉬는 자료: ${off.map(nm).join(', ')}` : ''}</small>` : ''}</button>`; };
-  return `<div class="b4"><svg aria-hidden="true"></svg><section class="m4"><h3>재료</h3><div>${FR.mats.map(m9).join('')}</div></section>${COLS.map(([t, v]) => `<section><h3>${t}</h3><div>${v.map(a9).join('')}</div></section>`).join('')}<p class="wk">${Object.keys(WAY).filter(c => ways4().some(w => w.c === c)).map(c => `<span><svg viewBox="0 0 34 8" aria-hidden="true"><path class="${c}" d="M1 4H33"/></svg>${WAY[c]}</span>`).join('')}</p></div>`;
+  return `<div class="b4"><svg aria-hidden="true"></svg><section class="m4"><h3>재료</h3><div>${FR.mats.map(m9).join('')}</div></section>${COLS.map(([t, v]) => `<section><h3>${t}</h3><div>${v.map(a9).join('')}</div></section>`).join('')}<p class="wk">${Object.keys(WAY).filter(c => ways4().some(w => w.c === c)).map(c => `<span><svg viewBox="0 0 34 8" aria-hidden="true">${path4(c, 'M1 4H33')}</svg>${WAY[c]}</span>`).join('')}</p></div>`;
 }
 function lines4(box) {
   const b = box.querySelector('.b4'), g = b?.querySelector('svg'); if (!b || getComputedStyle(g).display === 'none') return;
   const R = b.getBoundingClientRect(), at = id => { const r = b.querySelector(`[data-nt="${id}"]`).getBoundingClientRect(); return { l: r.left - R.left, r: r.right - R.left, t: r.top - R.top, h: r.height }; }, into = {}, W = ways4();
   W.forEach(w => (into[w.t] = into[w.t] || []).push(w));
-  g.innerHTML = Object.entries(into).flatMap(([t, v]) => { const y0 = at(t); return v.sort((a, c) => at(a.f).t - at(c.f).t).map((w, i) => { const p = at(w.f), x1 = p.r, y1 = p.t + p.h / 2, x2 = y0.l, y2 = y0.t + y0.h * (i + 1) / (v.length + 1), c = x2 - Math.min(110, (x2 - x1) / 2); return `<path class="${w.c}" d="M${x1} ${y1}C${x1 + (x2 - x1) * .35} ${y1} ${c} ${y2} ${x2} ${y2}"/>`; }); }).join('');
+  g.innerHTML = Object.entries(into).flatMap(([t, v]) => { const y0 = at(t); return v.sort((a, c) => at(a.f).t - at(c.f).t).map((w, i) => { const p = at(w.f), x1 = p.r, y1 = p.t + p.h / 2, x2 = y0.l, y2 = y0.t + y0.h * (i + 1) / (v.length + 1), c = x2 - Math.min(110, (x2 - x1) / 2); return path4(w.c, `M${x1} ${y1}C${x1 + (x2 - x1) * .35} ${y1} ${c} ${y2} ${x2} ${y2}`); }); }).join('');
 }
 function matSheet(id) {
   const n = nn[id], dl = $('#sheet'), use = FR.ways.filter(w => w.f === id);
@@ -599,7 +605,7 @@ function brief9() { // 첫 화면에서 뷰와 방금 바뀐 것을 바로 본�
   return `${M?.line ? `<button class="vw" data-go2="macro"><b>매크로 뷰${vw ? `<em>${mdS(vw.day)} 바뀜</em>` : ''}</b><span>${esc(M.line)}</span>${vp ? `<span class="vc">${vmove(vw)} ${esc(vp.t)}</span>` : ''}</button>` : ''}${c.length ? `<div class="jc"><b>방금 바뀐 것</b><button data-go2="log">모두 보기</button><ul>${c.map(x => `<li><time>${hm(x.at)}</time><span>${String(x.line || x.what).startsWith(nn[x.id]?.name || nmx(x.id)) ? '' : `<b>${nmx(x.id)}</b> `}${esc(x.line || x.what)}</span></li>`).join('')}</ul></div>` : ''}`;
 }
 function spread(box) { // 문제가 난 곳의 자료를 곧바로 받아 쓰는 앱
-  IS.filter(x => x.lv !== '지켜봄').forEach(x => X.edges.filter(e => e.f === x.id && ['답', '문', '회의'].includes(e.r) && !e.back).forEach(e => {
+  IS.filter(x => x.lv !== '지켜봄').forEach(x => (FR && state.view === 'now' ? hit4(x.id).on.map(t => ({ t })) : X.edges.filter(e => e.f === x.id && ['답', '문', '회의'].includes(e.r) && !e.back)).forEach(e => {
     const b = box.querySelector(`[data-nt="${e.t}"]`); if (!b || b.matches('.s-bad,.s-late')) return;
     if (x.lv === '급함') { b.classList.remove('hit2'); b.classList.add('hit'); } else if (!b.matches('.hit')) b.classList.add('hit2'); const s9 = b.querySelector('strong'); if (!s9) b.insertAdjacentHTML('beforeend', '<strong>영향</strong>'); else if (s9.textContent === '대기') s9.textContent = '대기, 영향 받음';
   }));
