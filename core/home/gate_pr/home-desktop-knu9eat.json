@@ -6,11 +6,6 @@
  "state": "pending",
  "why": "",
  "lines": [
-  "pb chromium 3/4: 끝 코드 0 · 281초",
-  "01:56 CPU 98.4% · 남은 메모리 11.2GB · 그래픽 0% · webkit 44% · chrome 39% · 그 밖 21% · node 4% · playwright 3%",
-  "pb chromium 4/4: 끝 코드 0 · 185초",
-  "01:59 CPU 94.0% · 남은 메모리 11.7GB · 그래픽 0% · webkit 53% · 그 밖 27% · node 3% · playwright 3% · chrome 0%",
-  "02:01 CPU 49.7% · 남은 메모리 10.2GB · 그래픽 0% · chrome 40% · 그 밖 26% · webkit 1% · node 1% · playwright 0%",
   "02:03 CPU 40.4% · 남은 메모리 10.1GB · 그래픽 8% · chrome 27% · 그 밖 22% · webkit 0% · git 0% · node 0%",
   "02:05 CPU 37.0% · 남은 메모리 10.3GB · 그래픽 5% · chrome 3140% · 그 밖 22% · webkit 1% · claude 0% · node 0%",
   "pb webkit 1/4: 끝 코드 0 · 639초",
@@ -65,6 +60,11 @@
   "03:18 CPU 100.0% · 남은 메모리 7.1GB · 그래픽 9% · chrome 63% · 그 밖 35% · node 1% · claude 0% · webkit 0%",
   "03:21 CPU 64.1% · 남은 메모리 8.8GB · 그래픽 4% · chrome 32% · 그 밖 13% · webkit 3% · node 0% · git 0%",
   "03:23 CPU 74.5% · 남은 메모리 9.4GB · 그래픽 4% · chrome 32% · 그 밖 23% · webkit 0% · playwright 0% · git 0%",
-  "03:25 CPU 37.5% · 남은 메모리 10.2GB · 그래픽 7% · chrome 2881% · 그 밖 14% · node 2% · webkit 0%"
+  "03:25 CPU 37.5% · 남은 메모리 10.2GB · 그래픽 7% · chrome 2881% · 그 밖 14% · node 2% · webkit 0%",
+  "03:28 CPU 48.2% · 남은 메모리 10.4GB · 그래픽 4% · chrome 21% · 그 밖 15% · playwright 0% · git 0%",
+  "brief webkit 4/6: 1200초 넘어 끊음 — 한 번 더",
+  "03:30 CPU 44.6% · 남은 메모리 10.8GB · 그래픽 1% · chrome 63% · 그 밖 29% · node 1% · claude 0%",
+  "03:32 CPU 38.3% · 남은 메모리 10.3GB · 그래픽 5% · chrome 25% · 그 밖 12% · webkit 0% · codex 0% · git 0%",
+  "brief webkit 5/6: 1200초 넘어 끊음 — 한 번 더"
  ]
 }
