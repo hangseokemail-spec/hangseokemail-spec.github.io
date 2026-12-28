@@ -20,7 +20,7 @@
     const X = e.x, top = X.items.filter(x => x.rel).slice(0, 2), r = X.read || {}, g = [];
     X.items.forEach((x, i) => { if (top.includes(x)) return; let t = g.find(y => y.t === x.topic); if (!t) g.push(t = {t: x.topic, x: []}); t.x.push(news(x, i)); });
     return `<article class="s3 s3-art s3-x"><p class="s3-back"><a href="#front/${d}">‹ 첫 장</a><span>${test}${day}</span></p>
-      <header class="ah"><h1 data-textfit="off">소식 정리</h1><p data-textfit="off">기사와 리포트 ${r.피클 || 0}건, X 글 ${r.그록봇 || 0}개를 소식 ${X.items.length}개로 묶었다. 주장, 소문, 서로 다르게 전한 것에만 표시를 달았다. +를 누르면 요약이 펴진다.</p></header>
+      <header class="ah"><h1 data-textfit="off">소식 정리</h1><p data-textfit="off">기사와 리포트 ${r.피클 || 0}건, X 글 ${r.그록봇 || 0}개를 소식 ${X.items.length}개로 묶었다.<span class="hint"> +를 누르면 요약이 펴진다.</span></p></header>
       ${top.length ? `<section class="xt" aria-label="기사와 X가 함께 전한 소식"><h2>기사와 X가 함께 전한 소식</h2><ol class="n${top.length}">${top.map(pair).join('')}</ol></section>` : ''}
       <div class="xg"><ol>${g.map(t => t.x.join('')).join('')}</ol><ol></ol><ol></ol></div></article>`;
   }
@@ -73,6 +73,6 @@
   // 줄 맞춤(textfit)이 뒤늦게 줄 수를 바꾸면 한 번 더 맞춘다
   const ro = window.ResizeObserver && new ResizeObserver(([r]) => { const a = r.target; if (innerWidth >= 1280 && a.isConnected && a.offsetHeight > tall(a) + 1) requestAnimationFrame(() => fit(document)); });
   // 첫 장 맨 아래에서 이 지면으로 가는 한 줄
-  const door = (e, d) => !e.x ? '' : `<nav class="xd" data-textfit="off" aria-label="소식 정리"><a href="#front/${d}/x"><b>소식 정리</b><span>${esc(e.x.line)}</span><i>${e.x.items.length}개</i><u>›</u></a></nav>`;
+  const door = (e, d) => !e.x ? '' : `<nav class="xd" data-textfit="off" aria-label="소식 정리"><a href="#front/${d}/x"><b>소식 정리 ${e.x.items.length}개 <u>›</u></b><span>${esc(e.x.line)}</span></a></nav>`;
   window.BRIEF_SHEET3X = {page, door, fit};
 })();
