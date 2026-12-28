@@ -16,7 +16,7 @@
   front.hot[] {rank,title,line(첫 장 한 문장),concl(기사 한 문장),by{desk},body[세 문단],who(셋째 문단 이름),figs[그림],
                key{tok,label,pic},wrong_if,next{date,what,text},src[{name,url,at}]}
   그림 {kind,title,note,rows}         share rows[{label,parts[{label,tok,on,etc}]}] · gap·bar rows[{label,tok,show,on}]
-                                      made·ten rows[{label,n,show,on}] · day rows[{label,what,on,wait}]
+                                      made·ten rows[{label,n,of,show,on}] of는 전체 수(없으면 10) · day rows[{label,what,on,wait}]
 lock.py check와 checks.py run이 옛 칸 검사 대신 errors()를 부른다.
 
     python3 core/brief/tools/sheet3.py check core/brief/hold/2026-12-29/front.json
@@ -73,8 +73,8 @@ def _fig(f, title=True):
         return '몫 그림(share)의 칸마다 값(tok)이 있어야 함'
     if k in ('gap', 'bar') and any(not r.get('tok') for r in rows):
         return '막대마다 값(tok)이 있어야 함'
-    if k in ('made', 'ten') and any(not isinstance(r.get('n'), int) or not 0 <= r['n'] <= 10 or not r.get('show') for r in rows):
-        return '점 그림은 열 개 가운데 몇 개(n)와 글(show)이 있어야 함'
+    if k in ('made', 'ten') and any(not isinstance(r.get('n'), int) or r.get('of', 10) not in range(3, 21) or not 0 <= r['n'] <= r.get('of', 10) or not r.get('show') for r in rows):
+        return '점 그림은 전체(of, 3~20, 없으면 10) 가운데 몇 개(n)와 글(show)이 있어야 함'
     return None
 
 
@@ -146,8 +146,9 @@ def errors(front, ed):
         if h.get('who') not in WHO:
             out.append(f"hot[{i}].who는 {' 또는 '.join(WHO)}")
         figs = h.get('figs') if isinstance(h.get('figs'), list) else []
-        if not 1 <= len(figs) <= 3:
-            out.append(f'hot[{i}] 그림 {len(figs)}개(1~3개)')
+        few = 2 if str(ed)[:10] >= '2026-12-30' else 1   # 12/29 디자인팀: 그림이 하나뿐인 기사는 글만 남는다
+        if not few <= len(figs) <= 3:
+            out.append(f'hot[{i}] 그림 {len(figs)}개({few}~3개)')
         out += [f'hot[{i}].figs[{j}] {g}' for j, g in enumerate(map(_fig, figs)) if g]
         src = h.get('src') if isinstance(h.get('src'), list) else []
         if not src or any(not isinstance(s, dict) or not _s(s, 'name') or not _s(s, 'at') or not _s(s, 'url').startswith('https://') for s in src):
