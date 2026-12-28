@@ -7,7 +7,7 @@
 -  $('#colL').innerHTML = ORDER_L.map(card).join('');
 -  fitCards();
 +  { const all = REAL(), P = (data?.projects || []).flatMap(p => p.steps.map(x => ({ ...x, pj: p.name })));
-+    $('#colL').innerHTML = WRMe.html({ data, all, stuck: blockRows(all, P), av, NM, nmOf, esc, dur, answered: ANSWERED }); WRMe.fit(); }
++    $('#colL').innerHTML = WRMe.html({ data, all, stuck: blockRows(all, P), av, NM, nmOf, esc, dur, answered: ANSWERED, goalOf: id => BOARD.of[id] }); WRMe.fit(); }
    // 12/19 석스님 20:47 "방에 들어가면 방 불이 켜지고.. 거실엔 은은한 조명.. 밤에만.. 낮에는 빛이 들어오니까" — 전등은 lampTick이 실제 선 자리로(일몰~일출, 빈 방 0·재실 55%, 거실 18%·45%)
    for (const r of ROOMS) { const n = inRoom(r.id).length; r.tl.querySelector('em').textContent = n ? n + '명' : ''; r.el.classList.toggle('hot', tab !== 'all' && inRoom(r.id).some(c => !dimmed(c))); r.el.classList.toggle('dimr', tab !== 'all' && !r.el.classList.contains('hot')); r.el.classList.toggle('alarm', inRoom(r.id).some(c => waitLv(c.st) === 3)); }
    renderSide();
@@ -34,12 +34,13 @@
    fitKan(); if (fw) WRFlow.fit();
    const ev = mergedEvents().slice(0, 30), off = all.filter(c => (c.st.state || 'off') === 'off');
    $('#tcnt').innerHTML = `${ev.length}줄${off.length ? ` · <a href="#" id="offl">연결 전 ${off.length}명</a>` : ''}`;
-@@ -997,9 +997,10 @@
+@@ -997,9 +997,11 @@
  for (const col of ['#colL']) {
    const e = $(col);
    e.addEventListener('click', ev => {
 -    const rc = ev.target.closest('.rc'); if (rc && rc.dataset.room) openMon(rc.dataset.room);
 +    const k = ev.target.closest('[data-ask]'); if (k) { const a = (data?.asks || []).find(x => x.id === k.dataset.ask); if (a) openAsk(a); return; }
++    const re = ev.target.closest('[data-relay]'); if (re) { WRMe.pick(re.dataset.relay); renderCards(); return; }
 +    const rc = ev.target.closest('[data-who]'), c = rc && chars[rc.dataset.who]; if (c && c.room) openMon(c.room, c.m.id);
    });
 -  e.addEventListener('mouseover', ev => { const rc = ev.target.closest('.rc'); ROOMS.forEach(r => r.el.classList.toggle('hov', rc?.dataset.room === r.id)); });
@@ -47,26 +48,57 @@
    e.addEventListener('mouseleave', () => ROOMS.forEach(r => r.el.classList.remove('hov')));
  }
  
-@@ -1517,7 +1518,7 @@
+@@ -1297,9 +1299,11 @@
+   const S = {};
+   for (const id in chars) if (!chars[id].m.clone) S[id] = d.members?.[id] ? fresh(d.members[id]) : (chars[id].m.wake ? { state: 'rest', task: '대기 — 부르면 바로 옵니다', src: '깨우는 방법: ' + chars[id].m.wake } : { state: 'off' });
+   awayIdle(S);
++  for (const a of d.asks || []) if (a.state === 'open' && !ANSWERED.has(a.id) && S[a.who] && IDLE.includes(S[a.who].state)) S[a.who] = { ...S[a.who], state: 'off', away: true, asking: true };   // 쉬는 친구가 물으러 왔으면 몸은 승인실 하나만
+   for (const id in S) { try { apply(id, S[id], instant); } catch (e) { wrErr(e, id); } }   // 12/21 한 캐릭터 오류가 화면 전체를 멈추지 않게
+   try { syncClones(instant); } catch (e) { wrErr(e, '분신'); }
+   if (tab !== 'all' && !(d.projects || []).some(p => p.id === tab)) tab = 'all';
++  window.WRRail?.set(d.map);
+   renderTabs(); renderCards(); renderSrc(); fillTo(); renderBar(); if (monRoom) renderMon();
+ }
+ async function poll(first) {
+@@ -1517,7 +1521,7 @@
    for (const id in chars) { const c = chars[id]; if (c.path.length) mv = true; try { tickChar(c, dt); } catch (e) { wrErr(e, id); } if (c.dying && c.el.hidden) { doorClear(c); c.el.remove(); delete chars[id]; } }
    paperTick(dt);   // 12/20: 사람이 움직인 다음에 종이를 옮김 — 뛰는 친구 손에서 종이가 한 박자 뒤처지던 것
    cardT += dt; tagT += dt;
 -  if (tagT > .3) { tagT = 0; untangleTags(); }
-+  if (tagT > .3) { tagT = 0; untangleTags(); WRMe.lines(map, chars, data); }
++  if (tagT > .3) { tagT = 0; untangleTags(); WRMe.lines(map, chars, data, id => BOARD.of[id]); }
    if ((moving && !mv) || cardT > 20) { cardT = 0; renderCards(); if (monRoom) renderMon(); }
    moving = mv;
    requestAnimationFrame(loop);
+@@ -1627,7 +1631,7 @@
+ /* ---------- 아래 상태 줄: 지금 대장 · 계정별 일 · 원주 날씨와 빛 ---------- */
+ function renderBar() {
+   const all = REAL(), L = all.find(c => c.m.leader);
+-  $('#blead').innerHTML = L ? `${av(L.m)}<b>${esc(NM(L.m.id))}</b><i class="${COL[L.st.state || 'off']}">${SNAME[L.st.state || 'off']}</i>` : '정하지 않음';
++  $('#blead').innerHTML = L ? `${av(L.m)}<b>${esc(NM(L.m.id))}</b><i class="${L.st.asking ? 'c-wait' : COL[L.st.state || 'off']}">${L.st.asking ? '석스님 답 기다림' : SNAME[L.st.state || 'off']}</i>` : '정하지 않음';
+   const W = all.filter(c => c.st.state === 'work' && c.st.kind), F = W.filter(isFit);
+   const SP = all.filter(hasSpare);
+   $('#bfit').innerHTML = (W.length ? `<b>✦ 주특기 맞춤</b> ${F.length}/${W.length}` : '') + (SP.length ? `${W.length ? ' · ' : ''}<b class="sp">⚡ 여유 연산</b> ${SP.map(c => esc(nmOf(c))).join('·')}` : '');
+@@ -1636,7 +1640,7 @@
+   $('#bteams').innerHTML = T.map(([k, n]) => {
+     const g = all.filter(c => c.m.team === k); if (!g.length) return '';
+     const w = g.filter(c => ['work', 'meet', 'deliver'].includes(c.st.state)).length, x = g.filter(c => c.st.state === 'wait' && !pipeW(c.st)).length, pw = g.filter(c => pipeW(c.st)).length;
+-    return `<span class="bt"><b>${n}</b> ${g.map(c => `<span class="bdot ${COL[c.st.state || 'off']}" title="${esc(nmOf(c))} — ${SNAME[c.st.state || 'off']}"></span>`).join('')} 일 ${w}${x ? ` · 막힘 ${x}` : ''}${pw ? ` · 통로 대기 ${pw}` : ''}</span>`;
++    return `<span class="bt"><b>${n}</b> ${g.map(c => `<span class="bdot ${c.st.asking ? 'c-wait' : COL[c.st.state || 'off']}" title="${esc(nmOf(c))} — ${SNAME[c.st.state || 'off']}"></span>`).join('')} 일 ${w}${x ? ` · 막힘 ${x}` : ''}${pw ? ` · 통로 대기 ${pw}` : ''}</span>`;
+   }).join('');
+ }
+ // 원주(37.34, 127.92) 날씨·해 뜨고 지는 시각 → 지도 빛(밤엔 일하는 방만 불이 켜짐), 비·눈 내림
 --- a/workroom/index.html
 +++ b/workroom/index.html
-@@ -14,6 +14,7 @@
+@@ -14,6 +14,8 @@
  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
  <link rel="stylesheet" href="wr.css?v=75">
  <link rel="stylesheet" href="flow.css?v=5">
 +<link rel="stylesheet" href="me.css?v=1">
++<link rel="stylesheet" href="rail.css?v=1">
  </head>
  <body>
  <!-- 잠금: 실적 레이더·자산관리사와 같은 비밀번호, 기기마다 1년 기억(서버 쿠키 Path=/api) -->
-@@ -42,7 +43,7 @@
+@@ -42,7 +44,7 @@
    </header>
  
    <main class="main">
@@ -75,10 +107,11 @@
      <section id="mapbox" class="mapbox" aria-label="작업실 전체 지도">
        <div id="map" class="map"></div>
        <div id="blockband" class="blockband ok" role="status" aria-live="polite"></div>
-@@ -124,9 +125,10 @@
+@@ -124,9 +126,11 @@
  <script src="house1/light.js?v=1" defer></script>
  <script src="house1/house.js?v=6" defer></script>
  <script src="goals.js?v=4" defer></script>
++<script src="rail.js?v=1" defer></script>
 +<script src="me.js?v=1" defer></script>
  <script src="flow.js?v=6" defer></script>
  <script src="wr.js?v=107" defer></script>

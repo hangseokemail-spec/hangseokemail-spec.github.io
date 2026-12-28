@@ -1,0 +1,27 @@
+#seg{position:absolute;left:12px;top:12px;z-index:40;display:flex;gap:3px;padding:3px;border-radius:14px;background:#fffdf9e6;box-shadow:0 3px 10px #0003}
+#seg button{height:44px;padding:0 15px;border:0;border-radius:11px;background:none;color:#75685d;font:700 15px var(--F);cursor:pointer}#seg button[aria-pressed=true]{background:var(--ink);color:#fff}
+#rail{display:none;position:absolute;left:0;right:0;top:34%;bottom:0;z-index:20}
+body.rail .mapbox .map{visibility:hidden}body.rail .mapbox .map *{visibility:hidden!important}body.rail .mapbox #rail{display:block}
+#rail svg{position:absolute;inset:0;width:100%;height:100%}#rail path{fill:none;vector-effect:non-scaling-stroke}
+#rail .bed{stroke:#cdbb98;stroke-width:26}#rail .go{stroke:#fff6df;stroke-width:5;stroke-dasharray:2 15;stroke-linecap:round}#rail .no{stroke:#8f7f66;stroke-width:3;stroke-dasharray:9 12}
+.stn{position:absolute;width:35%;max-width:290px;aspect-ratio:1;transform:translate(-50%,-50%);padding:0;border:0;background:none;color:var(--ink);font:inherit;cursor:pointer}
+body.rail .mapbox #rail .stn{height:37%;width:auto}
+.stn .pic{position:absolute;inset:0;border-radius:18px;background-size:cover;border:5px solid #fffdf9;box-shadow:0 7px 0 #d3c3a5,0 14px 20px #3a2f2866}
+.stn .nm{position:absolute;left:50%;top:-15px;transform:translateX(-50%);display:flex;align-items:center;gap:7px;padding:4px 6px 4px 12px;border-radius:99px;background:#fffdf9;box-shadow:0 2px 7px #0004;font-size:16px;font-weight:800;white-space:nowrap}
+.stn em{font-style:normal;font-size:13px;font-weight:800;padding:2px 9px;border-radius:99px;background:#e4f3ea;color:#22694a}
+.s-run em{background:var(--ok);color:#fff}.s-off em{background:#e6e0d8;color:#5f554c}.s-late em{background:#ffe7b8;color:#7a4b00}.s-bad em{background:#c94747;color:#fff}
+.stn .ln{position:absolute;left:50%;bottom:-13px;transform:translateX(-50%);padding:5px 12px;border-radius:12px;background:#fffdf9;box-shadow:0 2px 7px #0004;font-size:14px;font-weight:600;white-space:nowrap}
+.stn .ap{position:absolute;left:0;right:0;bottom:28px;display:flex;justify-content:center;gap:7px}
+.stn .ap i,.stopc li>i{width:13px;height:13px;border-radius:50%;background:#58c98c;border:2.5px solid #fff;box-shadow:0 1px 4px #0006}
+.ap i.off,.stopc i.off{background:#8c857e!important}.ap i.late,.stopc i.late{background:#f2b13c!important}.ap i.bad,.stopc i.bad{background:#d84a4a!important}
+.s-off .pic{filter:grayscale(.85) brightness(.72)}
+.s-run .pic{box-shadow:0 7px 0 #d3c3a5,0 0 0 5px #58c98c,0 14px 26px #3a2f2866}
+.stn:focus-visible{outline:3px solid var(--acc);outline-offset:8px;border-radius:18px}
+#rail .rw{position:absolute;width:52px;height:52px;margin:-46px 0 0 -26px;background:url(img/ch/courier-w.webp) 0 0/auto 52px;animation:rwGo 14s linear infinite,rwStep .7s steps(4) infinite}
+@keyframes rwGo{from{left:var(--x);top:var(--y)}to{left:var(--X);top:var(--Y)}}
+@keyframes rwStep{to{background-position-x:-208px}}
+#stale{display:none;position:absolute;left:12px;top:74px;z-index:21;margin:0;max-width:calc(100% - 24px);padding:9px 15px;border-radius:14px;background:#fff3dc;color:var(--ink);box-shadow:0 3px 12px #0003;font-size:14px;line-height:1.4;word-break:keep-all}#stale b{display:block;font-size:16px}body.rail #stale:not(:empty){display:block}
+.stopc{width:min(560px,94vw);height:auto;max-height:88vh}.stopc ul{list-style:none;margin:0;padding:0;overflow:auto}
+.stopc li{display:grid;grid-template-columns:13px 1fr auto;gap:3px 12px;align-items:center;padding:12px 4px;border-top:1px solid var(--line);font-size:16px}.stopc li em{font-style:normal;font-size:14px;font-weight:700}.stopc li span{grid-column:2;font-size:14px;color:#75685d}.stopc li span+span{grid-column:3;text-align:right}.stopc li>i{box-shadow:none;border:0}
+@media (max-width:640px){#seg button{height:40px;padding:0 12px;font-size:14px}.stn .nm{font-size:13.5px;padding:3px 4px 3px 9px;gap:5px;top:-13px}.stn em{font-size:12px;padding:1px 7px}.stn .ln{font-size:12.5px;padding:4px 8px}.stn .ap{bottom:22px;gap:4px}.stn .ap i{width:11px;height:11px}.stn .pic{border-width:3px;border-radius:13px}#stale{top:66px;font-size:13px;padding:6px 12px}#stale b{font-size:14px}body.rail .mapbox{aspect-ratio:1/1.35!important}#rail{top:27%}}
+@media (prefers-reduced-motion:reduce){#rail .rw{animation:none;left:var(--x);top:calc((var(--y) + var(--Y))/2)}}

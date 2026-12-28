@@ -62,3 +62,35 @@
   .mfin{display:grid;grid-template-columns:repeat(3,1fr);gap:12px 20px}.mfin h3{grid-column:1/-1}
   .mdo:nth-last-child(3),.mgoing,.mnext{grid-column:1/-1}.mls{display:grid;grid-template-columns:repeat(3,1fr);gap:20px}.mnext{display:grid;grid-template-columns:repeat(3,1fr);gap:8px 20px}.mnext h3{grid-column:1/-1}
 }
+.mgo{background:#dc6343;font-size:19px}
+.mgoing h3 em{color:var(--ink)}
+.mr .gm,.mt .gm{font-size:14px;margin-right:6px}
+.mr .mw{display:none}.mrest u{align-self:center;text-decoration:none;font-size:14px;font-weight:700;margin-left:4px}
+.mnext h3 span{display:none;font-size:13px;font-weight:500;color:#75685d}
+.mpass g rect{stroke:none;filter:drop-shadow(0 2px 3px #0006)}.mpass text{font-size:14px;text-anchor:middle}.mpass .h{stroke:none}.mpass .ah{fill:#ffe9b0;stroke:#3a2f28;stroke-width:1}
+/* 모래시계가 이름표 글자를 덮지 않게 캐릭터 오른쪽으로 */
+.ch.w1:not(.me) .hand,.ch.w2:not(.me) .hand,.ch.w3:not(.me) .hand{left:112%;top:14px}
+@media (max-height:860px) and (min-width:901px){
+  .mnext .n2{display:inline}
+  .mgoing .mr:not(.end){display:grid;grid-template-columns:auto 1fr;gap:2px 8px;align-items:center}
+  .mr:not(.end) .mt{grid-column:1/-1}.mr:not(.end) ol{display:flex;gap:0}.mr:not(.end) li>b,.mr:not(.end) li>i{display:none}
+  .mr:not(.end) .mav{width:24px;height:24px;background-size:288px 24px;background-position:-144px 0;margin:0;border-width:2px}
+  .mr:not(.end) li+li{padding-left:12px}.mr:not(.end) li+li::before{left:0;right:auto;width:11px;top:13px}
+  .mr:not(.end) .mw{display:block;font-size:13.5px;white-space:nowrap}.mr .mw b{color:var(--ink)}
+}
+@media (max-height:760px) and (min-width:901px){.mnext .n2{display:none}.mnext .n1{display:inline}.mls{gap:5px}}
+.mr li+li::after{content:"";position:absolute;right:calc(50% + 23px);top:17px;border:5px solid transparent;border-left:7px solid #cdbfac;border-right:0}.mr li.ok+li::after{border-left-color:var(--ok)}
+.mr li+li::before{right:calc(50% + 29px)}
+.mr[aria-pressed]{margin:-7px -9px;padding:7px 9px;border-radius:12px}.mr[aria-pressed=true]{background:#fff3dc}
+/* 거실에서 쉬는 동료는 방 이름표의 '5명'으로 묶는다. 이름은 캐릭터를 누르면 나온다 */
+.ch.k-rest:not(.sel):not(:hover) .tag{display:none!important}
+@media (max-height:860px) and (min-width:901px){.mr:not(.end) li+li::after{display:none}.mr.end li+li::after{top:13px;right:calc(50% + 20px)}.mr[aria-pressed]{margin:-4px -7px;padding:4px 7px}}
+@media (max-width:900px),(max-aspect-ratio:1/1){
+  .main{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.col{display:contents}.mapbox,.side{grid-column:1/-1}.side{order:2}
+  .mdo.on{order:-2;grid-column:1/-1}.mdo.on{display:grid;grid-template-columns:1fr 150px;align-items:center;gap:4px 14px}.mdo.on h3{display:none}.mdo.on .mq{flex-direction:row-reverse}.mdo.on .mav.l{width:56px;height:56px;background-size:672px 56px;background-position:-336px 0;margin:-4px 0}
+  .mdo.on .mq p::before{content:"석스님이 하실 일";display:block;font-size:13px;letter-spacing:0;color:#b8482c}.mdo.on .mq2{grid-column:1/-1}
+  .mbad{align-self:start}
+  .goals{flex-wrap:wrap}.goals .goal{flex:none}.goals .goal b{overflow:visible}
+}
+@media (max-width:640px){.mc{grid-column:1/-1}.mdo.on{grid-template-columns:1fr}.clock{display:none}.src{flex:1}}
+@media (min-width:641px) and (max-width:900px),(min-width:641px) and (max-aspect-ratio:1/1){.mbad{grid-column:1/-1}.mbad .ml{min-height:36px}}
