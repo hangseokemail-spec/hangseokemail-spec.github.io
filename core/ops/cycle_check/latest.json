@@ -1,13 +1,13 @@
 {
- "at": "2026-12-28T09:55+09:00",
+ "at": "2026-12-28T13:08+09:00",
  "ports_slot": "12-26 08:05",
- "runner_log_upto": "12-28 09:37",
+ "runner_log_upto": "12-28 12:39",
  "council_week": "2026-W52",
- "n": 19,
+ "n": 10,
  "gaps": [
   {
-   "key": "slot:wealth-ports-daily",
-   "what": "wealth-ports-daily 놓침 8·실패 0 (마지막 12-26 10:50) · 지난 칸(그 뒤 새 놓침 없음 — 창에서 빠질 때까지 남음)",
+   "key": "slot:stance-apply",
+   "what": "stance-apply 놓침 9·실패 0 (마지막 12-26 14:00) · 지난 칸(그 뒤 새 놓침 없음 — 창에서 빠질 때까지 남음)",
    "fix": "지난 칸이면 할 일 없음",
    "runs": 1
   },
@@ -15,109 +15,55 @@
    "key": "slot:report-claims",
    "what": "report-claims 놓침 0·실패 6 (마지막 12-27 23:10 · 마지막 회차 fail)",
    "fix": "실행기 state·jobs.json 칸 확인, 끈 것이면 off와 까닭",
-   "runs": 13
-  },
-  {
-   "key": "slot:app-fresh",
-   "what": "app-fresh 놓침 4·실패 0 (마지막 12-26 11:00) · 지난 칸(그 뒤 새 놓침 없음 — 창에서 빠질 때까지 남음)",
-   "fix": "지난 칸이면 할 일 없음",
-   "runs": 1
+   "runs": 14
   },
   {
    "key": "slot:evo-find",
-   "what": "evo-find 놓침 0·실패 2 (마지막 12-27 13:10) · 지난 칸(그 뒤 새 놓침 없음 — 창에서 빠질 때까지 남음)",
+   "what": "evo-find 놓침 0·실패 1 (마지막 12-27 13:10) · 지난 칸(그 뒤 새 놓침 없음 — 창에서 빠질 때까지 남음)",
    "fix": "지난 칸이면 할 일 없음",
-   "runs": 4
-  },
-  {
-   "key": "slot:gemini-sheet-sync",
-   "what": "gemini-sheet-sync 놓침 2·실패 0 (마지막 12-27 10:20) · 지난 칸(그 뒤 새 놓침 없음 — 창에서 빠질 때까지 남음)",
-   "fix": "지난 칸이면 할 일 없음",
-   "runs": 22
-  },
-  {
-   "key": "slot:freeze",
-   "what": "freeze 놓침 1·실패 0 (마지막 12-26 10:20) · 지난 칸(그 뒤 새 놓침 없음 — 창에서 빠질 때까지 남음)",
-   "fix": "지난 칸이면 할 일 없음",
-   "runs": 26
-  },
-  {
-   "key": "slot:card-check",
-   "what": "card-check 놓침 1·실패 0 (마지막 12-26 10:10) · 지난 칸(그 뒤 새 놓침 없음 — 창에서 빠질 때까지 남음)",
-   "fix": "지난 칸이면 할 일 없음",
-   "runs": 17
+   "runs": 5
   },
   {
    "key": "slot:alpaca-news",
    "what": "alpaca-news 놓침 1·실패 0 (마지막 12-27 08:10) · 지난 칸(그 뒤 새 놓침 없음 — 창에서 빠질 때까지 남음)",
    "fix": "지난 칸이면 할 일 없음",
-   "runs": 12
+   "runs": 13
   },
   {
    "key": "slot:index-watch",
    "what": "index-watch 놓침 1·실패 0 (마지막 12-27 06:20) · 지난 칸(그 뒤 새 놓침 없음 — 창에서 빠질 때까지 남음)",
    "fix": "지난 칸이면 할 일 없음",
-   "runs": 26
-  },
-  {
-   "key": "slot:kr-stocks-fill",
-   "what": "kr-stocks-fill 놓침 1·실패 0 (마지막 12-26 10:10) · 지난 칸(그 뒤 새 놓침 없음 — 창에서 빠질 때까지 남음)",
-   "fix": "지난 칸이면 할 일 없음",
-   "runs": 26
+   "runs": 27
   },
   {
    "key": "slot:doc-watch",
    "what": "doc-watch 놓침 0·실패 1 (마지막 12-26 21:30) · 지난 칸(그 뒤 새 놓침 없음 — 창에서 빠질 때까지 남음)",
    "fix": "지난 칸이면 할 일 없음",
-   "runs": 21
-  },
-  {
-   "key": "slot:radar-qa-deep",
-   "what": "radar-qa-deep 놓침 1·실패 0 (마지막 12-26 11:15) · 지난 칸(그 뒤 새 놓침 없음 — 창에서 빠질 때까지 남음)",
-   "fix": "지난 칸이면 할 일 없음",
-   "runs": 25
-  },
-  {
-   "key": "slot:radar-links",
-   "what": "radar-links 놓침 1·실패 0 (마지막 12-26 11:45) · 지난 칸(그 뒤 새 놓침 없음 — 창에서 빠질 때까지 남음)",
-   "fix": "지난 칸이면 할 일 없음",
-   "runs": 25
-  },
-  {
-   "key": "slot:radar-watch",
-   "what": "radar-watch 놓침 1·실패 0 (마지막 12-26 10:25) · 지난 칸(그 뒤 새 놓침 없음 — 창에서 빠질 때까지 남음)",
-   "fix": "지난 칸이면 할 일 없음",
-   "runs": 37
+   "runs": 22
   },
   {
    "key": "slot:agy-usage",
    "what": "agy-usage 놓침 1·실패 0 (마지막 12-27 21:17) · 지난 칸(그 뒤 새 놓침 없음 — 창에서 빠질 때까지 남음)",
    "fix": "지난 칸이면 할 일 없음",
-   "runs": 26
+   "runs": 27
   },
   {
-   "key": "slot:report-backlog-gemini",
-   "what": "report-backlog-gemini 놓침 1·실패 0 (마지막 12-26 11:40) · 지난 칸(그 뒤 새 놓침 없음 — 창에서 빠질 때까지 남음)",
+   "key": "slot:gemini-sheet-sync",
+   "what": "gemini-sheet-sync 놓침 1·실패 0 (마지막 12-27 10:20) · 지난 칸(그 뒤 새 놓침 없음 — 창에서 빠질 때까지 남음)",
    "fix": "지난 칸이면 할 일 없음",
-   "runs": 26
-  },
-  {
-   "key": "slot:yf-est-sp500",
-   "what": "yf-est-sp500 놓침 1·실패 0 (마지막 12-26 09:40) · 지난 칸(그 뒤 새 놓침 없음 — 창에서 빠질 때까지 남음)",
-   "fix": "지난 칸이면 할 일 없음",
-   "runs": 16
+   "runs": 23
   },
   {
    "key": "slot:stance-recheck-1227-verify",
    "what": "stance-recheck-1227-verify 놓침 0·실패 1 (마지막 12-27 14:55 · 마지막 회차 fail)",
    "fix": "실행기 state·jobs.json 칸 확인, 끈 것이면 off와 까닭",
-   "runs": 6
+   "runs": 7
   },
   {
    "key": "radar:lens",
    "what": "core/brief/lens/latest.json date 2026-12-26",
    "fix": "report-lens(00:10) 다시 돌림",
-   "runs": 3
+   "runs": 4
   }
  ]
 }
