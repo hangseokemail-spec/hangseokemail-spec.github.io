@@ -431,6 +431,36 @@ def fire_tg(a, st, pend, D, t):
     return None
 
 
+TG_PROBE_MIN = 10   # 열쇠가 거절된 동안 10분마다 시험(401은 값싸고, 맞으면 한 번 열리고 멈춤)
+
+
+def tg_probe(a, st):
+    """(12/29) 창구 열쇠가 거절(401 등)된 채로 남아 있으면, 석스님이 새로 넣었는지 알 수 있게 10분마다 빈 깨우기로 시험.
+    성공하면(빈 창구 스레드 하나가 열리고 할 일 없이 끝남) 그 뒤로는 시험하지 않는다."""
+    if a.dry or st.get('tg') in (None, 200, 201, 'no-route'):
+        return
+    t = now()
+    try:
+        if st.get('tg_probe_at') and (t - dt.datetime.fromisoformat(st['tg_probe_at'])).total_seconds() < TG_PROBE_MIN * 60:
+            return
+    except ValueError:
+        pass
+    st['tg_probe_at'] = t.isoformat(timespec='seconds')
+    sys.path.insert(0, os.path.join(a.hub, 'core', 'dispatch'))
+    import dispatch as D
+    rid, tname = tg_route(a.hub)
+    tok = D.token(tname)
+    if not tok:
+        st['tg'] = 'no-token'
+        return
+    code, d = fire_bare(D, rid, tok)
+    st['tg'] = code
+    if 200 <= code < 300:
+        st.pop('tg_err', None)
+    else:
+        st['tg_err'] = relay().mask(json.dumps(d, ensure_ascii=False))[:200]
+
+
 RECHECK_MIN = 20     # 깨운 뒤 이만큼 지나도 지시서가 dispatch/hq/에 그대로면(처리 안 됨) 다시 깨움
 RECHECK_MAX = 2
 
@@ -475,6 +505,7 @@ def try_fire(a, st, new_rels, metas):
             pend.append(r)
     st.setdefault('metas', {}).update(metas)
     if not pend:
+        tg_probe(a, st)
         return 'none'
     sys.path.insert(0, os.path.join(a.hub, 'core', 'dispatch'))
     import dispatch as D
@@ -535,6 +566,12 @@ def cmd_idle(a):
     st = load(os.path.join(a.state, 'union_listen.json'))
     if st.get('pending') and st.get('tries', 0) < MAX_FIRE_TRY:
         return 1
+    if st.get('tg') not in (None, 200, 201, 'no-route', 'no-token'):   # 열쇠 시험할 때가 됐으면 본 작업으로
+        try:
+            if not st.get('tg_probe_at') or (now() - dt.datetime.fromisoformat(st['tg_probe_at'])).total_seconds() >= TG_PROBE_MIN * 60:
+                return 1
+        except ValueError:
+            return 1
     for w in (st.get('await') or {}).values():   # 깨운 지시서가 20분 넘게 처리 안 됐는지 보러 본 작업으로
         try:
             if (now() - dt.datetime.fromisoformat(w['at'])).total_seconds() >= RECHECK_MIN * 60:
@@ -650,6 +687,8 @@ def cmd_run(a):
         status['dropped'] = st['dropped'][-5:]
     if st.get('tg') is not None:
         status['tg'] = st['tg']
+        if st.get('tg_probe_at'):
+            status['tg_checked'] = st['tg_probe_at'][:16]
         if st.get('tg_err') and st['tg'] not in (200, 201, 'no-token', 'no-route'):
             status['tg_err'] = st['tg_err']   # 창구 길: no-token(서버 SIG_TOKEN_tg 없음)·no-route·HTTP 코드
     if groups and not a.dry:
