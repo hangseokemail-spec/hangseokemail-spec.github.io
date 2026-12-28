@@ -183,8 +183,8 @@ p.meta span+span::before{content:"·";position:absolute;left:-9px}
   <p id="stale" class="stale" role="alert" hidden></p>
   <main class="cols">
     <div class="col">
-    <section class="box need" aria-labelledby="h-need"><div class="ht"><h2 id="h-need">석스님 답</h2><span class="meta hint">질문은 여기서 답하세요.</span></div><p id="sent" class="sent" role="status"></p><div id="need"></div></section>
-    <section class="box done" aria-labelledby="h-done"><h2 id="h-done">방금 끝난 일</h2><div id="done"></div></section>
+    <section class="box need" aria-labelledby="h-need"><div class="ht"><h2 id="h-need">석스님이 하실 일</h2><span class="meta hint">질문은 여기서 답하세요.</span></div><p id="sent" class="sent" role="status"></p><div id="need"></div></section>
+    <section class="box done" aria-labelledby="h-done"><h2 id="h-done">최근 끝난 일</h2><div id="done"></div></section>
     </div>
     <div class="col">
     <section class="box stuck" aria-labelledby="h-stuck"><div class="ht"><h2 id="h-stuck">막힌 것</h2><a class="open" href="/workroom/">작업실에서 보기</a></div><div id="stuck"></div></section>
@@ -302,8 +302,8 @@ pick.busy = false; pick.again = true; note = { id: n.id, t: !(e instanceof TypeE
       n.of ? meta('', n.off ? '그날 자동 작업을 켬' : '자동 작업은 이미 켜 둠') : null), '정해 둔 일정이 없습니다.');
     const work = [...D.doing, ...D.given.map(g => ({ ...g, given: 1 }))];
     const lost = work.filter(d => d.given || doState(d)[0] === 'unknown').length;
-    $('h-need').textContent = q && self ? '석스님이 하실 일' : self ? '직접 하실 일' : '석스님 답';
-    $('unsure').textContent = lost ? `이 가운데 ${lost}건은 지금 하는지 확인 안 됨` : '';
+    $('h-need').textContent = self && !q ? '직접 하실 일' : '석스님이 하실 일';
+    $('unsure').textContent = lost ? `전체 ${work.length}건 중 ${lost}건은 확인 안 됨` : '';
     list('doing', work, B && q ? 3 : 7, d => { const [c, t] = d.given ? ['unknown', '맡김, 시작은 확인 안 됨'] : doState(d);
       return el('div', 'row ' + c, el('p', '', d.task), meta(t, d.who, d.project, d.given ? `${ago(d.seen)} 맡김` : `${d.proof} ${ago(d.seen)}`)); }, '최근 두 시간 안에 보고나 커밋을 남긴 일이 없습니다.', D.lost && `두 시간 넘게 소식이 없어 뺀 일 ${D.lost}건`,
       rest => { const u = rest.filter(d => d.given || doState(d)[0] === 'unknown').length; return u ? ` (확인 안 된 일 ${u}건)` : ''; });
@@ -326,7 +326,7 @@ pick.busy = false; pick.again = true; note = { id: n.id, t: !(e instanceof TypeE
       if (shown.line !== k) { shown.line = k; $('line').replaceChildren(...st); }
       const on = D.apps.filter(a => a.state === 'on'), rest = sets.filter(([, as]) => as[0].state !== 'on' && !as[0].back);
       $('on').textContent = on.length ? `켜 둔 것: ${nm(on)}${on[0].ran ? `, 마지막 실행 ${clock(on[0].ran)}` : ''}` : '켜 둔 것 없음';
-      $('undated').replaceChildren(...rest.map(([, as]) => el('span', '', el('b', '', `멈춤, ${back(as[0])}`), el('span', '', nm(as)))));
+      $('undated').replaceChildren(...rest.map(([k, as]) => el('span', '', el('b', '', k), el('span', '', nm(as)))));
       $('line').style.setProperty('--n', st.length || 1); $('undated').style.setProperty('--n', rest.length || 1);
     }
     const w = D.watch.map(x => { const m = x.at ? age(x.at) : 0, late = x.state !== 'off' && x.at && m > x.limit;
