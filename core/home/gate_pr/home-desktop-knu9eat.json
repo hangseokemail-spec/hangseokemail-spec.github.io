@@ -11,6 +11,11 @@
   "brief chromium 1/6: 끝 코드 0 · 204초",
   "brief chromium 2/6: 끝 코드 0 · 208초",
   "brief chromium 3/6: 끝 코드 0 · 217초",
-  "21:07 CPU 94.3% · 남은 메모리 14.4GB · 그래픽 0% · chrome 54% · 그 밖 8% · claude 0% · node 0%"
+  "21:07 CPU 94.3% · 남은 메모리 14.4GB · 그래픽 0% · chrome 54% · 그 밖 8% · claude 0% · node 0%",
+  "21:09 CPU 93.0% · 남은 메모리 13.6GB · 그래픽 0% · chrome 105% · 그 밖 20% · node 2% · claude 2% · codex 0%",
+  "brief chromium 6/6: 끝 코드 0 · 251초",
+  "brief chromium 5/6: 끝 코드 0 · 265초",
+  "brief chromium 4/6: 끝 코드 0 · 289초",
+  "21:11 CPU 95.8% · 남은 메모리 13.7GB · 그래픽 0% · webkit 57% · 그 밖 25% · playwright 3% · node 2%"
  ]
 }
