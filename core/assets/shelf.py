@@ -38,7 +38,8 @@ SHEET = '1ID8gp-UO8RkPzj2PT2TNksG3lPCBx4DLswQPFoY5sUk'
 ROOT_ID = '1f-FdVSNoL_HEDMih6ESdZNPUZ9dltk_y'          # 드라이브 AI/공용 자료실
 HOST = 'd8j0ntlcm91z4.cloudfront.net'                  # 힉스필드 원본 주소. 다른 주소는 받지 않는다
 COLS = ('no', 'kind', 'tool', 'model', 'date', 'app', 'title', 'prompt', 'url', 'place', 'used', 'public', 'memo', 'use', 'tags', 'spec')
-MAX_MB, DISK_MAX, DRIVE_MIN_GB, TRIES, LATE_H = 300, 70, 20, 3, 36
+MAX_MB, DISK_MAX, DRIVE_MIN_GB, TRIES, LATE_H = 300, 68, 20, 3, 36
+TRIAL = 5                                              # 맨 처음 회차는 몇 개만 하고 멈춘다. 다음 회차부터 나머지
 
 # 프롬프트 맨 앞에 [앱 이름]이 없을 때 짐작하는 낱말
 SAME = {'gugu81': '구구단 새 게임', '우르릉': '우르릉 사냥단', '칠교': 'chilgyo'}
@@ -273,6 +274,9 @@ def put(path, dest):
     r = D.rclone(['copyto', path, '@R:' + dest], timeout=600)     # rclone이 올린 뒤 해시를 맞춰 본다
     if r.returncode != 0:
         raise RuntimeError(D.err(r))
+    got = D.rclone(['size', '@R:' + dest, '--json'], timeout=120)  # 드라이브에 정말 있는지 다시 본 뒤에만 서버 것을 치운다
+    if got.returncode != 0 or json.loads(got.stdout or '{}').get('bytes') != os.path.getsize(path):
+        raise RuntimeError('드라이브에서 크기가 다름')
 
 
 def hours(at):
@@ -301,7 +305,7 @@ def cmd_idle(a):
     base = os.path.join(a.ledger, 'assets')
     cur, st = load(os.path.join(base, 'cursor.json'), {}), load(os.path.join(base, 'state.json'), {})
     new = {os.path.basename(p) for p in glob.glob(os.path.join(base, 'in', '*.json'))} - set(st.get('done', []))
-    busy = new or st.get('error') or (st.get('left') and not st.get('stop')) or hours(st.get('at')) > 12
+    busy = new or st.get('error') or not st.get('trial_at') or (st.get('left') and not st.get('stop')) or hours(st.get('at')) > 12
     late = hours(cur.get('seen_at')) > LATE_H and st.get('late_letter') != f'{now():%Y-%m-%d}'
     sys.exit(1 if busy or late else 0)
 
@@ -312,6 +316,7 @@ def cmd_run(a):
     st.setdefault('done', [])
     st.setdefault('fail', {})
     end = time.time() + a.minutes * 60
+    trial = not st.get('trial_at')
     late_letter(a.hub, cur, st)
     try:
         sh = Sheet()
@@ -322,14 +327,19 @@ def cmd_run(a):
             if name in st['done']:
                 continue
             new = [r for r in load(p, []) if r['no'] not in have]
+            if trial:
+                new = new[:TRIAL]
             for k in range(0, len(new), 200):
                 sh.append('목록', [[r.get(c, '') for c in COLS] for r in new[k:k + 200]])
             have |= {r['no'] for r in new}
             n = {t: sum(r['tool'] == t for r in new) for t in ('힉스필드', '수노')}
             sh.append('정리 기록', [[f'{now():%Y-%m-%d %H:%M}', str(cur.get('hf', '')), cur.get('suno', ''), '', str(n['힉스필드']), str(n['수노']), '0',
                                  '서버 asset-shelf']])
-            st['done'].append(name)
+            if not trial:
+                st['done'].append(name)
             save(os.path.join(base, 'state.json'), st)
+            if trial:
+                break
         todo = sorted((r for r in sh.read() if wants_file(r) and st['fail'].get(r[0], {}).get('n', 0) < TRIES), key=order)
         free, stop = drive_free_gb() if todo else None, ''
         if free is not None and free < DRIVE_MIN_GB:
@@ -337,7 +347,7 @@ def cmd_run(a):
         placed, ups, size = {}, set(), 0
         with tempfile.TemporaryDirectory() as tmp:
             for r in todo:
-                if stop or time.time() > end:
+                if stop or time.time() > end or (trial and len(ups) >= TRIAL):
                     break
                 if disk_pct() >= DISK_MAX:
                     stop = f'서버 디스크 {DISK_MAX}%'
@@ -360,6 +370,8 @@ def cmd_run(a):
                     placed = {}
             if placed:
                 sh.place(placed)
+        if trial and not st['fail'] and ups:
+            st['trial_at'] = now().isoformat(timespec='seconds')
         st.update(at=now().isoformat(timespec='seconds'), up=len(ups), mb=round(size / 1e6), left=sum(r[0] not in ups and st['fail'].get(r[0], {}).get('n', 0) < TRIES for r in todo), stop=stop, error='',
                   given_up=sum(f['n'] >= TRIES for f in st['fail'].values()), drive_free_gb=free and round(free))
     except Exception as e:

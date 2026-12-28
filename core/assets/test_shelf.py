@@ -60,12 +60,15 @@ with tempfile.TemporaryDirectory() as t:
     S.cmd_make(mk)
     assert len(glob.glob(led + '/assets/in/*.json')) == 1                             # 같은 것을 두 번 적지 않음
 
-    sick.add(B)
     run = argparse.Namespace(ledger=led, hub=hub, minutes=1)
+    S.TRIAL = 1
+    S.cmd_run(run)
+    assert len(tabs['목록']) == 3 and len(drive) == 1                                  # 맨 처음은 몇 개만
+    sick.add(B)
     S.cmd_run(run)
     S.cmd_run(run)
     names = [r[0] for r in tabs['목록']]
-    assert len(names) == len(set(names)) == 5 and len(tabs['정리 기록']) == 1, names
+    assert len(names) == len(set(names)) == 5 and len(tabs['정리 기록']) == 2, names
     by = {r[0]: r for r in tabs['목록']}
     assert by['hf:' + A][9] == '그림/힉스필드/구구탑/20261224_구구탑_aaaaaaaa.png', by['hf:' + A]
     assert by['hf:' + C][9].endswith(' · 미리보기 그림/x.jpg') and list(drive)[0].startswith('그림/힉스필드/오목/')  # 앱이 쓰는 것 먼저
