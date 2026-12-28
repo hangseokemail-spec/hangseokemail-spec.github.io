@@ -90,3 +90,5 @@ canvas{left:0;top:0;width:100%!important;height:100%!important}.h{font-family:'B
 .low #skg button{min-height:74px;font-size:13px}.low #skg .ic{width:40px;height:40px}.low #skg svg{top:15px}.low #skp>div{gap:7px;padding:8px}.low #skd{min-height:40px}.low #skd b{font-size:22px}.low #skt button{min-height:52px}.low #rl{height:150px}
 .big #skp>div{max-width:600px;gap:14px;padding:18px}.big #skd b{font-size:36px}.big #skd span{font-size:21px}.big #skg button{min-height:140px;font-size:19px}.big #skg .ic{width:86px;height:86px}.big #skg svg{top:38px;width:36px}.big #skg u{font-size:16px}.big #skt button{grid-template-columns:64px 1fr;min-height:84px;font-size:18px}.big #skt .ic{width:64px;height:64px}.big #skt b{font-size:22px}
 #dt{color:#fff;font-size:14px;text-align:center;text-shadow:0 0 3px var(--ink),0 0 5px var(--ink),0 0 2px var(--ink);margin:-2px 0}#dt b{color:#ffd84d}.low #skp p{font-size:13px}.low #sks small{display:none}.low #dt{font-size:13px}.big #dt,.big #skp p,.big #sks small{font-size:19px}
+
+.low #dt::before{content:attr(data-h) '  ';font-weight:900}.low #skt b{font-size:12.5px;white-space:nowrap}
