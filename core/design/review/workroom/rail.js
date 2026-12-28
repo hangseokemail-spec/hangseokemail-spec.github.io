@@ -7,39 +7,39 @@ window.WRRail = (() => {
   let M = null, on = false, sig = '';
   const kst = o => iso => new Intl.DateTimeFormat('ko-KR', { timeZone: 'Asia/Seoul', ...o }).format(new Date(iso));
   const day = x => new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Seoul' }).format(x);
-  function when(iso) { if (!iso) return ''; const d = new Date(iso), n = Math.round((Date.parse(day(d)) - Date.parse(day(Date.now()))) / 864e5), [h, m] = new Intl.DateTimeFormat('en-GB', { timeZone: 'Asia/Seoul', hour: '2-digit', minute: '2-digit', hour12: false }).format(d).split(':').map(Number);
-    return `${{ '-1': '어제', 0: '오늘', 1: '내일', 2: '모레' }[n] || kst({ month: 'long', day: 'numeric' })(iso)} ${h < 12 ? '오전' : '오후'} ${h % 12 || 12}시${m ? ` ${m}분` : ''}`; }
+  function when(iso, short) { if (!iso) return ''; const d = new Date(iso), n = Math.round((Date.parse(day(d)) - Date.parse(day(Date.now()))) / 864e5), [h, m] = new Intl.DateTimeFormat('en-GB', { timeZone: 'Asia/Seoul', hour: '2-digit', minute: '2-digit', hour12: false }).format(d).split(':').map(Number);
+    const dd = { '-1': '어제', 0: '오늘', 1: '내일', 2: '모레' }[n] || kst({ month: 'long', day: 'numeric' })(iso);
+    if (short) return `${n ? dd + ' ' : ''}${h}:${String(m).padStart(2, '0')}`;   // 휴대폰 이름표: 7:49, 내일 7:49
+    return `${dd} ${h < 12 ? '오전' : '오후'} ${h % 12 || 12}시${m ? ` ${m}분` : ''}`; }
   const stateOf = s => { const A = s.apps.map(a => a.s), live = A.filter(x => x !== 'off'); return A.includes('bad') ? 'bad' : A.includes('late') ? 'late' : A.includes('run') ? 'run' : live.length ? 'rest' : 'off'; };
   const soon = s => s.apps.filter(a => a.next).sort((a, b) => Date.parse(a.next) - Date.parse(b.next))[0];
-  function line(s) {
-    const st = stateOf(s), one = s.apps.length === 1, L = s.apps.filter(a => a.s === st).map(a => a.name), n = soon(s), ing = s.ing || { data: '받는 중', view: '계산 중', news: '쓰는 중' }[s.id] || '도는 중';
-    if (one && st === 'off') return '쉼';
-    if (one && st === 'run') return ing;
-    if (one && (st === 'bad' || st === 'late')) return s.apps[0].last ? `마지막 ${when(s.apps[0].last).replace(/^오늘 /, '')}` : W[st];
-    if (st === 'off') return '모두 쉼';
-    if (st === 'bad' || st === 'late') return `${L.join(', ')} ${W[st]}`;
-    if (st === 'run') return `${L.join(', ')} ${ing}`;
-    return n ? `${one ? when(n.next).replace(/^오늘 /, '') : when(n.next)}\u0001 시작` : '대기';
+  const say = s => s.apps.length && s.apps.every(a => a.s === 'off') && s.apps.find(a => a.say)?.say || '';   // 쉼 대신 할 말(예: 아직 만들지 않음)
+  function line(s, short) {
+    const st = stateOf(s), one = s.apps.length === 1, L = s.apps.filter(a => a.s === st).map(a => a.name), n = soon(s), ing = s.ing || (s.id === 'data' ? '받는 중' : '도는 중'), at = x => when(x, short).replace(/^오늘 /, '');
+    if (st === 'off') return say(s);   // 쉼은 이름 옆 표시 하나로 충분하다
+    if (st === 'run') return one ? ing : `${L.join(', ')} ${ing}`;
+    if (st === 'bad' || st === 'late') return !one ? `${L.join(', ')} ${W[st]}` : s.apps[0].last ? `마지막 ${at(s.apps[0].last)}` : '';
+    return n ? `${at(n.next)} 시작` : '';
   }
   function draw() {
     const box = $('#rail'); if (!box || !M) return;
-    const bw = box.clientWidth, bh = box.clientHeight, k = JSON.stringify(M) + bw + ',' + bh + day(Date.now()) + Math.floor(Date.now() / 6e5) + (document.querySelector('#map')?.dataset.season || ''); if (k === sig) return;
+    const bw = box.clientWidth, bh = box.clientHeight, k = JSON.stringify(M) + bw + ',' + bh + day(Date.now()) + Math.floor(Date.now() / 6e5) + (document.querySelector('#map')?.dataset.season || '') + Math.round(($('#ground')?.getBoundingClientRect().top || 0) - $('#mapbox').getBoundingClientRect().top); if (k === sig) return;
     const five = M.stops.length === 5; AT = five ? Object.fromEntries(M.stops.map((s, i) => [s.id, FIVE[i]])) : AT4; box.classList.toggle('five', five);
-    const by = Object.fromEntries(M.stops.map(s => [s.id, s])), flow = (a, b) => by[a].apps.some(x => x.s === 'run') && stateOf(by[b]) !== 'off';   // 앞 방이 돌고 있을 때만 길이 흐른다
+    const by = Object.fromEntries(M.stops.map(s => [s.id, s])), flow = (a, b) => stateOf(by[a]) !== 'off' && by[b].apps.some(x => x.s === 'run');   // 받는 앱이 지금 돌고 있을 때만 길이 흐른다
     const G = $('#ground'); sig = G ? k : '';
     if (G && innerWidth > 640) { const m = $('#mapbox').getBoundingClientRect(), y = G.getBoundingClientRect().top - m.top; if (y > 0 && y < m.height * .5) box.style.top = y + 'px'; }   // 작업실과 같은 지평선에서 들이 시작한다
     box.innerHTML = `<span class="fen" style="background-image:${G ? getComputedStyle(G).backgroundImage.replace(/"/g, "'") : 'none'}"></span><svg viewBox="0 0 100 100" preserveAspectRatio="none">${M.links.map(([a, b]) => { const [x, y] = AT[a], [X, Y] = AT[b]; return `<path class="bed" d="M${x} ${y}L${X} ${Y}"/><path class="${flow(a, b) ? 'go' : 'no'}" d="M${x} ${y}L${X} ${Y}"/>`; }).join('')}</svg>`
       + M.links.map(([a, b]) => { const [x, y] = AT[a], [X, Y] = AT[b]; return `<i class="way${flow(a, b) ? ' go' : ''}" style="left:${(x + X) / 2}%;top:${(y + Y) / 2}%;rotate:${Math.round(Math.atan2((Y - y) * bh, (X - x) * bw) * 180 / Math.PI)}deg"></i>`; }).join('')
       + M.links.filter(([a, b]) => flow(a, b)).map(([a, b]) => `<span class="rw" style="--x:${AT[a][0]}%;--y:${AT[a][1]}%;--X:${AT[b][0]}%;--Y:${AT[b][1]}%"></span>`).join('')
-      + M.stops.map(s => { const st = stateOf(s), [x, y] = AT[s.id]; return `<button type="button" class="stn s-${st}" data-stop="${esc(s.id)}" style="left:${x}%;top:${y}%"><span class="pic" style="background-image:url(img/top/${esc(s.pic)}.webp?v=3)"></span><span class="nm">${esc(s.name)}<em>${W[st]}</em></span><span class="ap">${s.apps.filter(a => a.s !== 'off').map(a => `<i class="${a.s}"></i>`).join('')}</span><span class="ln">${esc(line(s)).replace('\u0001 시작', '<u> 시작</u>')}</span></button>`; }).join('');
+      + M.stops.map(s => { const st = stateOf(s), [x, y] = AT[s.id], ln = line(s, innerWidth <= 640); return `<button type="button" class="stn s-${st}" data-stop="${esc(s.id)}" style="left:${x}%;top:${y}%"><span class="pic" style="background-image:url(img/top/${esc(s.pic)}.webp?v=3)"></span><span class="nm">${esc(s.name)}${say(s) ? '' : `<em>${W[st]}</em>`}</span>${ln ? `<span class="ln">${esc(ln)}</span>` : ''}</button>`; }).join('');
     const dead = !M.live || (!window.WR_FIXED && Date.now() - Date.parse(M.built) > 90 * 6e4);   // 자료가 한 시간 반 넘게 안 오면 브라우저가 스스로 멈춤을 알린다
     $('#stale').className = dead ? 'dead' : ''; $('#stale').innerHTML = `${dead ? '<b>노선도 갱신이 멈췄습니다</b>' : ''}${M.map_last ? (dead ? `아래는 ${when(M.map_last)} 상태입니다` : `${when(M.map_last)} 갱신`) : ''}`;
   }
   function open(id) {
-    const s = M.stops.find(x => x.id === id); if (!s) return; const act = s.apps.filter(a => a.s !== 'off'), off = s.apps.filter(a => a.s === 'off'), row = a => `<li class="${a.s}"><i class="${a.s}"></i><b>${esc(a.name)}</b><em>${{ rest: '자료 제때 옴', late: '자료 늦음' }[a.s] || W[a.s]}</em><span>${a.last ? `마지막 ${when(a.last)}` : '기록 없음'}</span><span>${a.next ? `다음 ${when(a.next)}` : a.s === 'off' ? '다시 켤 때까지 쉼' : ''}</span></li>`; let d = $('#stopm');
+    const s = M.stops.find(x => x.id === id); if (!s) return; const act = s.apps.filter(a => a.s !== 'off'), off = s.apps.filter(a => a.s === 'off'), row = a => `<li class="${a.s}"><i class="${a.s}"></i><b>${esc(a.name)}</b><em>${{ rest: '자료 제때 옴', late: '자료 늦음' }[a.s] || W[a.s]}</em><span>${a.last ? `마지막 ${when(a.last).replace(/^오늘 /, '')}` : '기록 없음'}</span><span>${a.next ? `다음 ${when(a.next).replace(/^오늘 /, '')}` : ''}</span></li>`; let d = $('#stopm');
     if (!d) { d = document.createElement('div'); d.id = 'stopm'; d.className = 'mon'; document.body.append(d); d.addEventListener('click', e => { if (e.target === d || e.target.closest('.mx')) d.hidden = true; }); addEventListener('keydown', e => { if (e.key === 'Escape') d.hidden = true; }); }
-    d.innerHTML = `<div class="mcard2 stopc" role="dialog" aria-modal="true" aria-labelledby="stoph"><div class="mhead"><div class="monpic" style="background-image:url(img/top/${esc(s.pic)}.webp?v=3)"></div><div class="mht"><h2 id="stoph">${esc(s.name)}</h2><p class="msub">${esc(line(s)).replace('\u0001', '')}</p></div><button type="button" class="mx">닫기</button></div>
-      ${act.length ? `<ul>${act.map(row).join('')}</ul>` : ''}${off.length ? `<details${act.length ? '' : ' open'}><summary>쉬는 앱 ${off.length}개</summary><p>${off.map(a => esc(a.name)).join(', ')}</p></details>` : ''}</div>`;
+    d.innerHTML = `<div class="mcard2 stopc" role="dialog" aria-modal="true" aria-labelledby="stoph"><div class="mhead"><div class="monpic" style="background-image:url(img/top/${esc(s.pic)}.webp?v=3)"></div><div class="mht"><h2 id="stoph">${esc(s.name)}</h2><p class="msub">${esc(line(s) || W[stateOf(s)])}</p></div><button type="button" class="mx">닫기</button></div>
+      ${act.length ? `<ul>${act.map(row).join('')}</ul>` : ''}${off.length && !say(s) ? `<details${act.length ? '' : ' open'}><summary>쉬는 앱 ${off.length}개</summary><p>${off.map(a => esc(a.name) + (a.say ? ` (${esc(a.say)})` : '')).join(', ')}</p></details>` : ''}</div>`;
     d.hidden = false; d.querySelector('.mx').focus();
   }
   function show(v) { on = v; document.body.classList.toggle('rail', v); document.querySelectorAll('#seg button').forEach(b => b.setAttribute('aria-pressed', (b.dataset.v === 'rail') === v)); if (v) draw(); }

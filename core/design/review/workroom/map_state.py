@@ -19,7 +19,7 @@ STOPS = [
     ('brief', '브리프', 'write', '쓰는 중', [('브리프', 'brief', 'brief-|fresh-gate-brief')]),
     ('radar', '실적 레이더', 'research', '계산 중', [('실적 레이더', 'radar', 'radar-')]),
     ('top100', '기업 TOP100', 'desk', '계산 중', [('기업 TOP100', 'top100', 'top100-')]),
-    ('wealth', '자산관리', 'broadcast', '계산 중', [('추천 포트', 'ports', 'wealth-ports'), ('계좌별 추천', 'acct', 'wealth-acct')]),
+    ('wealth', '자산관리', 'broadcast', '계산 중', [('추천 포트', 'ports', 'wealth-ports'), ('계좌별 추천', 'acct', 'wealth-acct')]),   # 아직 만들지 않았을 때는 앱 하나에 s='off', say='아직 만들지 않음'을 보낸다
 ]
 # 앱에서 앱으로 가는 길은 실제로 자료를 넘길 때만 더한다(예: ('radar', 'brief')). 모서리끼리는 위, 아래, 양옆만 잇는다. 대각선은 가운데 재료와 겹친다.
 LINKS = [('data', 'brief'), ('data', 'radar'), ('data', 'top100'), ('data', 'wealth')]
