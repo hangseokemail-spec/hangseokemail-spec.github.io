@@ -20,12 +20,12 @@
 .s3-x .see{font-size:14px;line-height:1.5;color:var(--mute);margin-top:auto}.s3-x .see b{color:var(--green)}
 .s3-x .xr ol{list-style:none;display:grid;gap:6px}.s3-x .xr li{display:grid;grid-template-columns:48px 1fr;gap:10px;font-size:14px;line-height:1.5}.s3-x .xr li b{align-self:start;text-align:center;line-height:24px;background:var(--green);color:#fff}.s3-x .xr li .no{background:none;color:var(--ink);box-shadow:inset 0 0 0 2px var(--sand)}.s3-x .xr li span{color:var(--mute)}
 /* 첫 장에서 가는 줄 */
-.s3 .xd{border-top:1px solid var(--rule)}.s3 .xd a{display:flex;gap:14px;align-items:center;min-height:44px;font-size:16px}.s3 .xd b{color:var(--green);font-size:14px}.s3 .xd span{font-weight:700;text-align:left}.s3 .xd i{font-size:14px;color:var(--mute)}.s3 .xd u{margin-left:auto}
+.s3 .xd{border-top:1px solid var(--rule)}.s3 .xd a{display:flex;gap:14px;align-items:center;min-height:44px;font-size:16px}.s3 .xd b{color:var(--green);font-size:14px}.s3 .xd span{font-weight:700;text-align:left}.s3 .xd i{font-size:14px;color:var(--mute)}.s3 .xd u{margin-left:auto;font-size:22px;line-height:1;color:var(--green);text-decoration:none}
 @media (min-width:900px){.s3-x>.ah+.xb .xr :is(li,p){font-size:16px}.s3-x>.ah+.xb .xr ol{gap:14px}
   /* 쉬는 날: 기다리는 말 열넷을 두 단으로 지면 끝까지 */
   .s3-x>.ah+.xb.one .xr{padding-right:0}.s3-x>.ah+.xb.one .xr ol{flex:1;grid-auto-flow:column;grid-template:repeat(7,1fr)/1fr 1fr;gap:0 48px}.s3-x>.ah+.xb.one .xr li{font-size:18px;line-height:1.55;align-content:start;border-bottom:1px solid var(--rule);padding:20px 0 8px;grid-template-columns:56px 1fr;gap:14px}.s3-x>.ah+.xb.one .xr li b{font-size:16px;margin-top:2px}}
 @media (min-width:1280px){.s3-x .xb{flex:1}.s3 .arts:has(~.xd) .pic{height:60px;margin-top:2px}.s3 .arts:has(~.xd) a{gap:6px}.s3 .xd a{min-height:38px}}
-@media (min-width:900px) and (max-width:1279px){.s3-x .xg .xo{text-align:left}.s3-x .big{font-size:16px}.s3-x .xt{column-gap:32px}.s3-x .xg.n4{grid-template-columns:1fr 1fr}.s3-x .xg.n4 li:nth-child(3){border-left:0;padding-left:0}.s3-x .xg.n4 li:nth-child(n+3){border-top:1px solid var(--rule)}.s3-x .xg.n4 li:nth-child(2){padding-right:0}}
-@media (max-width:899px){.s3-x :is(.xt,.xg,.xg.n2,.xg.n4,.xb){grid-template-columns:1fr}.s3-x .big{font-size:16px}
+@media (min-width:900px) and (max-width:1279px){.s3-x .xo{text-align:left!important}.s3-x .big{font-size:16px}.s3-x .xt{column-gap:32px}.s3-x .xg.n4{grid-template-columns:1fr 1fr}.s3-x .xg.n4 li:nth-child(3){border-left:0;padding-left:0}.s3-x .xg.n4 li:nth-child(n+3){border-top:1px solid var(--rule)}.s3-x .xg.n4 li:nth-child(2){padding-right:0}}
+@media (max-width:899px){.s3-x>.ah+.xb.one .xr li{border-bottom:1px solid var(--rule);padding-bottom:8px}.s3-x :is(.xt,.xg,.xg.n2,.xg.n4,.xb){grid-template-columns:1fr}.s3-x .big{font-size:16px}
   .s3-x .xg li,.s3-x .xg li:first-child,.s3-x .xb>section,.s3-x .xb>section+section{border-left:0;border-top:1px solid var(--rule);padding:14px 0}.s3-x .xg li:first-child,.s3-x .xb>section:first-child{border-top:0}
   .s3 .xd a{flex-wrap:wrap;gap:0 10px;padding:8px 0}.s3 .xd span{flex:1 1 100%;order:3}}
