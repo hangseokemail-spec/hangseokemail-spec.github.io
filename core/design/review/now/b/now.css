@@ -63,9 +63,10 @@ p.meta span+span::before{content:"·";position:absolute;left:-9px}
 .need{grid-column:span 7;grid-row:span 2}.stuck,.next{grid-column:span 5}.doing{grid-column:span 7}.done{grid-column:span 5}
 .need .opts{grid-template-columns:1fr 1fr}.need .opts>p,.need .opts .main{grid-column:1/-1}
 .grid{grid-template-rows:none;align-content:start;flex:none}
+.calm .doing,.calm .done{grid-column:span 6}
 .calm .need,.calm .stuck,.calm .next{grid-column:span 4;grid-row:auto}
 .track{grid-column:1/-1}
-.line{list-style:none;padding:0;display:grid;grid-template-columns:repeat(4,1fr);margin-top:4px}
+.line{list-style:none;padding:0;display:grid;grid-template-columns:repeat(var(--n,3),1fr);margin-top:4px}
 .line li{position:relative;padding:24px 16px 0 0}
 .line li::before{content:"";position:absolute;left:0;right:0;top:8px;height:4px;background:var(--green)}
 /* 선은 마지막 역에서 끝난다 */
@@ -75,12 +76,13 @@ p.meta span+span::before{content:"·";position:absolute;left:-9px}
 .day{font-size:22px;margin-left:12px;color:var(--mute)}
 .line .date{font-size:22px}
 .line .names{color:var(--mute)}
-.undated{display:grid;grid-template-columns:repeat(4,1fr);gap:8px 0;font-size:14px;line-height:1.45;color:var(--mute)}
+.undated{display:grid;grid-template-columns:repeat(var(--n,3),1fr);gap:8px 0;font-size:14px;line-height:1.45;color:var(--mute)}
 .undated>span{padding-right:16px}
-h3{font-size:16px;font-weight:700;margin:16px 0 0}
+h3{font-size:16px;font-weight:700;margin:0}
+.st{display:flex;flex-wrap:wrap;align-items:baseline;gap:0 12px;margin-top:16px;font-size:14px;color:var(--mute)}.st h3{color:var(--ink)}
 .undated b{display:block;color:var(--ink)}
 @media (max-width:1000px){
-  .box{grid-column:1/-1;grid-row:auto}.stuck,.next{grid-column:span 6}.calm .need{grid-column:1/-1}.calm .stuck,.calm .next{grid-column:span 6}
+  .box{grid-column:1/-1;grid-row:auto}.stuck,.next{grid-column:span 6}.calm .need,.calm .doing,.calm .done{grid-column:1/-1}.calm .stuck,.calm .next{grid-column:span 6}
   .undated{grid-template-columns:1fr 1fr}.line{grid-template-columns:1fr}.line li{padding:0 0 20px 36px}
   .line li::before{left:8px;right:auto;top:0;bottom:0;width:4px;height:auto}
   .line li:first-child::before{top:12px}.line li:last-child::before{bottom:auto;width:4px;height:12px}
