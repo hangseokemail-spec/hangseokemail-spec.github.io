@@ -34,13 +34,13 @@ body.l3 .bar{padding-bottom:8px}body.l3 main{max-width:1604px;padding:0 24px 24p
 .s3-n{font-size:14px;line-height:1.5;color:var(--mute);margin-top:8px!important}
 .s3-chk{border-top:3px solid var(--green);padding-top:12px!important}.s3-chk dd{font-size:16px;line-height:1.6}.s3-chk dd+dt{margin-top:12px}
 .s3-src{border-top:1px solid var(--rule);padding-top:12px}.s3-src ul{list-style:none;display:flex;flex-wrap:wrap;column-gap:24px}.s3-src li{font-size:14px;line-height:20px;text-align:left}.s3-src a{display:inline-block;padding:12px 0;font-weight:600}.s3-src span{color:var(--mute);margin-left:6px;white-space:nowrap}
-.s3-nav{display:grid;grid-template-columns:1fr 1fr;gap:24px;border-top:1px solid var(--rule);margin-top:20px;padding-top:4px}.s3-nav a{display:grid;padding:8px 0;font-size:16px;font-weight:700;line-height:1.45;text-decoration:none}.s3-nav a+a,.s3-nav span+a{text-align:right}.s3-nav small{font-size:14px;color:var(--mute);font-weight:500}
+.s3-nav{display:grid;grid-template-columns:1fr 1fr;gap:24px;border-top:1px solid var(--rule);margin-top:20px;padding-top:4px}.s3-nav a{display:grid;align-content:start;padding:8px 0;font-size:16px;font-weight:700;line-height:1.45;text-decoration:none}.s3-nav a+a,.s3-nav span+a{text-align:right}.s3-nav small{font-size:14px;color:var(--mute);font-weight:500}
 .s3 td.up{color:var(--up)}.s3 td.down{color:var(--down)}.s3 td.up .n,.s3 td.down .n{color:inherit}
 .s3 :is(dd b.n,td).up:not(.up .up)::before{content:"▲";font-size:.72em;margin-right:.15em;vertical-align:.08em}.s3 :is(dd b.n,td).down:not(.down .down)::before{content:"▼";font-size:.72em;margin-right:.15em;vertical-align:.08em}
 body.l3 .bf-mast i{color:#7d5c18}body.l3 .arch select{min-height:44px;font-size:14px;max-width:none}
 .s3 .term{position:relative}.s3 .term::after{content:"";position:absolute;inset:-7px -4px}
 .s3-key [aria-hidden]{display:flex;gap:4px;justify-self:start;margin-top:6px}.s3-key small .n{font-size:inherit;font-weight:600}.s3-days i{font-style:normal;font-size:12px;line-height:24px;width:40px;text-align:center;border-bottom:3px solid var(--rule);color:var(--mute)}.s3-days .on{border-color:var(--green);color:var(--ink);font-weight:700}.s3-dots i{width:12px;height:12px;border-radius:50%;border:1.5px solid var(--green)}.s3-dots .on{background:var(--green)}
-.s3-mini{height:36px;align-items:flex-end;border-bottom:1px solid var(--ink)}.s3-mini i{width:20px;background:#b9af99}.s3-mini .on{background:var(--green)}
+.s3-mini{height:36px;align-items:flex-end;border-bottom:1px solid var(--ink)}.s3-mini i{width:24px;background:#b9af99}.s3-mini:has(em){position:relative;margin-bottom:18px}.s3-mini em{position:absolute;top:100%;left:0;font-style:normal;font-size:12px;line-height:18px;color:var(--mute);white-space:nowrap}.s3-mini em+em{left:auto;right:0;color:var(--ink);font-weight:700}.s3-mini .on{background:var(--green)}
 @media (min-width:900px){
   .s3-front{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,3fr);grid-template-rows:auto auto minmax(0,1fr);column-gap:48px;min-height:calc(100dvh - var(--hd,64px) - 24px)}
   .s3-hd,.s3-tape{grid-column:1/-1}
@@ -61,21 +61,21 @@ body.l3 .bf-mast i{color:#7d5c18}body.l3 .arch select{min-height:44px;font-size:
   .s3-body{padding:20px 0 24px}.s3-tape{display:grid;grid-template-columns:repeat(3,1fr)}.s3-tape div{padding:8px 0 8px 12px}.s3-tape div:nth-child(n+4){border-top:1px solid var(--rule)}.s3-tape div:nth-child(3n+1){border-left:0;padding-left:0}
   .s3-src{margin-top:20px}
 }
-@media (max-width:599px){.s3 h1{font-size:22px}.s3-list strong{font-size:18px}.s3-why p,.s3-body p{font-size:16px}.s3-list a{grid-template-columns:minmax(0,1fr);gap:10px}.s3-key{width:auto;display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px}.s3-key [aria-hidden]{margin-top:0}.s3-key small{white-space:normal}.s3-mini{height:28px}.s3-mini i{width:10px}.s3-mini{gap:3px!important}.s3-days i{width:36px}.s3-key>b{font-size:22px}.s3-hd .dateline{white-space:normal}.s3-bars div{grid-template-columns:84px minmax(0,1fr) 76px;gap:8px}.s3-art header .s3-c{font-size:16px}.s3-tape dd{font-size:16px}
+@media (max-width:599px){.s3 h1{font-size:22px}.s3-list strong{font-size:18px}.s3-why p,.s3-body p{font-size:16px}.s3-list a{grid-template-columns:minmax(0,1fr);gap:10px}.s3-key{width:auto;display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px}.s3-key [aria-hidden]{margin-top:0}.s3-key small{white-space:normal}.s3-mini{height:28px}.s3-mini{width:86px}.s3-mini i{flex:1 1 0;width:auto}.s3-mini{gap:3px!important}.s3-days i{width:36px}.s3-key>b{font-size:22px}.s3-hd .dateline{white-space:normal}.s3-bars div{grid-template-columns:84px minmax(0,1fr) 76px;gap:8px}.s3-art header .s3-c{font-size:16px}.s3-tape dd{font-size:16px}
   .s3-tape{grid-template-columns:1fr 1fr}.s3-tape div{border-left:1px solid var(--rule)!important;padding-left:12px!important}.s3-tape div:nth-child(2n+1){border-left:0!important;padding-left:0!important}.s3-tape div:nth-child(3){border-top:1px solid var(--rule)}}
 @media (max-width:360px){.s3-fig table{font-size:14px}.s3-fig :is(th,td){padding:9px 4px}.s3-fig :is(th,td):last-child{white-space:normal}.s3-fig thead th{font-size:12px}}
 /* 나 안: 총평이 위 전체 폭, 기사 넷은 아래 네 칸 */
 @media (min-width:900px){
   .s3-b{grid-template-rows:auto auto auto minmax(0,1fr)}.s3-b .s3-lead,.s3-b .s3-list{grid-column:1/-1}
   .s3-b .s3-lead{display:grid;grid-template-columns:minmax(0,6fr) minmax(0,7fr);grid-template-rows:auto auto 1fr auto;gap:8px 48px;padding:16px 0;border-bottom:3px solid var(--green)}.s3-b .s3-lead::after{display:none}
-  .s3-b .s3-k{grid-column:1}.s3-b h1{grid-column:1;font-size:clamp(34px,2.93vw,40px);line-height:1.28}.s3-b .s3-why p{line-height:1.64}.s3-b .s3-lead .s3-bars{gap:12px;padding-top:12px}.s3-b .s3-lead .s3-bars .b{height:26px}.s3-b .s3-why{grid-column:2;grid-row:1/span 3}.s3-b .s3-lead>.s3-fig{grid-column:1;align-self:end}.s3-b .s3-two{grid-column:1/-1;margin-top:4px;padding-top:12px;grid-template-columns:minmax(0,6fr) minmax(0,7fr);gap:48px}
+  .s3-b .s3-k{grid-column:1}.s3-b h1{grid-column:1;font-size:clamp(34px,2.93vw,40px);line-height:1.28}.s3-b .s3-why p{line-height:1.64}.s3-b .s3-lead .s3-bars{gap:12px;padding-top:12px}.s3-b .s3-lead .s3-bars .b{height:36px}.s3-b .s3-why{grid-column:2;grid-row:1/span 3}.s3-b .s3-lead>.s3-fig{grid-column:1;align-self:end}.s3-b .s3-two{grid-column:1/-1;margin-top:4px;padding-top:12px;grid-template-columns:minmax(0,6fr) minmax(0,7fr);gap:48px}
   .s3-b .s3-list{grid-template-columns:repeat(4,minmax(0,1fr));gap:0;padding-top:0}.s3-b .s3-list li{border-top:0;border-left:1px solid var(--rule);padding:0 20px}.s3-b .s3-list li:first-child{border-left:0;padding-left:0}.s3-b .s3-list li:last-child{padding-right:0}
-  .s3-b .s3-list a{grid-template-columns:minmax(0,1fr);align-content:start;gap:8px;padding:12px 0}.s3-b .s3-key{order:-1;width:auto;text-align:left;min-height:124px;align-content:start}.s3-b .s3-key>b{font-size:40px}.s3-b .s3-mini{height:44px}.s3-b .s3-mini i{width:32px}.s3-b .s3-dots i{width:16px;height:16px}
-  .s3-b .s3-key [aria-hidden]{height:44px;align-items:flex-end}.s3-b .s3-days i{font-size:14px;line-height:36px;width:52px}
+  .s3-b .s3-list a{grid-template-columns:minmax(0,1fr);align-content:start;gap:8px;padding:12px 0}.s3-b .s3-key{order:-1;width:auto;text-align:left;min-height:124px;align-content:start}.s3-b .s3-key>b{font-size:40px}.s3-b .s3-mini i{width:32px}.s3-b .s3-dots i{width:16px;height:16px}
+  .s3-b .s3-key [aria-hidden]{height:50px;align-items:flex-end}.s3-b .s3-key .s3-mini{height:32px}.s3-b .s3-days i{font-size:14px;line-height:36px;width:52px}
 }
 /* 좁은 가로(아이패드 11 등)에서는 기사 넷을 두 줄로, 숫자는 글 오른쪽에 */
 @media (min-width:900px) and (max-width:1279px){
-  .s3-b .s3-lead,.s3-b .s3-two{grid-template-columns:minmax(0,5fr) minmax(0,8fr)}.s3-b h1{font-size:36px}
+  .s3-b .s3-lead,.s3-b .s3-two{grid-template-columns:minmax(0,5fr) minmax(0,8fr)}.s3-b h1{font-size:36px}.s3-b .s3-lead .s3-bars .b{height:26px}
   .s3-b .s3-list{grid-template-columns:1fr 1fr}.s3-b .s3-list li:nth-child(odd){border-left:0;padding-left:0}.s3-b .s3-list li:nth-child(even){padding-right:0}.s3-b .s3-list li:nth-child(n+3){border-top:1px solid var(--rule)}
   .s3-b .s3-list a{grid-template-columns:minmax(0,1fr) 184px;gap:12px;align-content:center}.s3-b .s3-key{order:0;min-height:0}.s3-b .s3-key small{letter-spacing:-.03em}.s3-b .s3-key>b{font-size:30px}.s3-b .s3-days i{width:40px;font-size:12px}.s3-b .s3-mini i{width:24px}.s3-b .s3-dots i{width:12px;height:12px}
 }

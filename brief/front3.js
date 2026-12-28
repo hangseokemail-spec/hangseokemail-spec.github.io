@@ -22,12 +22,12 @@
     return `<figure class="s3-fig"><figcaption>${fillNums(c.cap, N)} ${c.unit === '%' ? '' : `<small>단위 ${esc(c.unit)}</small>`}</figcaption>
       <div class="s3-bars${neg ? ' neg' : ''}">${R.map(r => `<div><span>${fillNums(r.label, N)}</span><span class="b">${bar(r)}</span><span class="num v">${fillNums(r.tok, N)}</span></div>`).join('')}</div>${c.note ? `<p class="s3-n">${fillNums(c.note, N)}</p>` : ''}</figure>`;
   }
-  // 기사 옆 큰 숫자. 작은 그림은 셋: days 날짜 칸(on이 그날), dots [오른 수, 전체], bars는 0에서 시작하는 막대이고 마지막이 지금 값
+  // 기사 옆 큰 숫자. 작은 그림은 셋: days 날짜 칸(on이 그날), dots [오른 수, 전체], bars는 0에서 시작하는 막대이고 마지막이 지금 값(at: 첫 막대와 마지막 막대의 날짜)
   function keyHtml(k, N) {
     if (!k) return '';
     const V = (k.bars || []).map(t => numOf(t, N)), top = Math.max(...V, 1e-9);
     const pic = k.days ? `<span class="s3-days">${k.days.map((d, i) => `<i${i === k.on ? ' class="on"' : ''}>${esc(d)}</i>`).join('')}</span>` : k.dots ? `<span class="s3-dots">${Array.from({length: k.dots[1]}, (_, i) => `<i${i < k.dots[0] ? ' class="on"' : ''}></i>`).join('')}</span>`
-      : V.length && V.every(v => v > 0) ? `<span class="s3-mini">${V.map((v, i) => `<i${i === V.length - 1 ? ' class="on"' : ''} style="height:${(v / top * 100).toFixed(1)}%"></i>`).join('')}</span>` : '';
+      : V.length && V.every(v => v > 0) ? `<span class="s3-mini">${V.map((v, i) => `<i${i === V.length - 1 ? ' class="on"' : ''} style="height:${(v / top * 100).toFixed(1)}%"></i>`).join('')}${(k.at || []).slice(0, 2).map(t => `<em>${esc(t)}</em>`).join('')}</span>` : '';
     return `<span class="s3-key"><b class="num">${fillNums(k.tok, N)}</b><small>${fillNums(k.label, N)}</small>${pic.replace('<span', '<span aria-hidden="true"')}</span>`;
   }
   const ttl = (t, N) => fillNums(String(t).replace(/·/g, '\u2060·\u2060'), N);   // '삼성·SK'가 가운뎃점에서 갈라지지 않게
