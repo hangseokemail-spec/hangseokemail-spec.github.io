@@ -33,9 +33,15 @@ class T(unittest.TestCase):
             ('COST', lambda i: i['next'].update(what='지금 매수할지')),                         # 투자 의견
             ('COST', lambda i: i['chart']['rows'].reverse()),
             ('ORCL', lambda i: i.update(numbers=[])),
+            ('MU', lambda i: i['numbers'].pop(0)),                                             # 큰 숫자의 출처가 없음
+            ('MU', lambda i: i['numbers'][0].update(value='3% 넘게')),                          # 창의 말이 카드와 다름
+            ('RY', lambda i: i['numbers'][0].update(what='_한 해 순이익')),                     # 밑줄 글자
+            ('ORCL', lambda i: i['chart']['down'].__setitem__(0, 0.7)),                        # 이름만 있고 막대가 없는 분기
         ]:
             self.assertTrue(broken(t, f), t)
         self.assertTrue(look({**X, 'chart': {**X['chart'], 'to': 1}}))
+        for gone in ('3상 통과', '27년 상반기', '−2억'):
+            self.assertTrue(look({**X, 'numbers': [n for n in X['numbers'] if n['value'] != gone]}), gone)
 
 
 X = json.loads((Path(__file__).parent / '예시-3곳-임상.json').read_text())['items'][0]

@@ -1,6 +1,7 @@
 """TOP100 첫 화면 자료 검사. python3 check.py data.json [--release]
 그림이 이야기와 어긋나거나 그림이 둘이 되는 것을 막는다. --release는 원문과 대조하지 않은 숫자가 있어도 막는다(앱에 넣기 전)."""
-import json, re, sys
+import json, math, re, sys
+from collections import Counter
 
 KINDS = {'columns': 1, 'updown': 2, 'change': 1, 'peers': 1, 'stages': 1}        # 그림 하나가 받칠 수 있는 마디 수
 TRADE = re.compile(r'매수|매도|사세요|파세요|담을|사야|팔아야|추천')
@@ -8,6 +9,45 @@ TRADE = re.compile(r'매수|매도|사세요|파세요|담을|사야|팔아야|�
 
 def clauses(s):
     return [c.strip() for c in s.split(',') if c.strip()]
+
+
+NUM = re.compile(r'[−+-]?\d[\d.,]*(?:~\d[\d.,]*)?(?:조|억|만|%|배|건|명)')
+
+
+def num(v, u):                                                       # first.js의 num과 같은 모양
+    a = abs(v)
+    s = f'{a:.1f}' if math.floor(a + .5) == 0 else f'{math.floor(a + .5):,}'
+    return ('−' if v < 0 else '') + s + u
+
+
+def shown(it):
+    """카드에 보이는 숫자와 뜻. 창에는 이 말 그대로 한 줄씩 있어야 한다. 큰 숫자, 새 분기부터"""
+    c, st, out = it['chart'], it.get('stat'), []
+    if st:
+        out.append((st['value'], st['words'].split('. ')[0] + (', 내림' if st.get('arrow') else '')))
+        out += [(x, st['words']) for x in NUM.findall(st['words'])]
+    until = lambda m: f'{m[:4]}년 {int(m[5:])}월까지 석 달'
+    name = c['caption'].split(',')[0]
+    if c['kind'] == 'columns':
+        out += [(num(v, c['unit']), f'{until(m)} {name}') for v, m in reversed(list(zip(c['values'], c['months'])))]
+    elif c['kind'] == 'updown':
+        for u, d, m in reversed(list(zip(c['up'], c['down'], c['months']))):
+            out += [(num(u, c['unit']), f"{until(m)} {c['upName']}"), (num(d, c['unit']), f"{until(m)} {' '.join(c['downName'])}")]
+    elif c['kind'] == 'change':
+        out += [(('+' if v > 0 else '−') + f'{abs(v)}%', f'{n} {name}') for v, n in reversed(list(zip(c['values'], c['names'])))]
+    elif c['kind'] == 'peers':
+        out += [(num(r['v'], c['unit']), f"{r['n']}, {c['caption']}") for r in c['rows']]
+        if c.get('band'):
+            out.append((f"{c['band'][0]}~{c['band'][1]}{c['unit']}", c['bandName']))
+    else:
+        out.append((c['nowName'], c['caption']))
+        if c['to'] < c['from']:
+            out.append((c.get('stopName') or '멈춤', c['steps'][c['from']]))
+        if c.get('nextWhen') and c['to'] + 1 < len(c['steps']):
+            out.append((c['nextWhen'], f"{c['steps'][c['to'] + 1]} 예정"))
+    texts = [it['now']['text'], (it.get('before') or {}).get('text', ''), it['next']['what']]
+    out += [(x, s) for s in texts for x in NUM.findall(s)]
+    return out + [(it['next']['when'], '다음에 확인할 때')]
 
 
 def going(a, b):
@@ -48,6 +88,8 @@ def look(it):
             bad.append('분기는 다섯 이상이고 달과 값의 수가 같아야 한다')
         if any(not 2 <= b - a <= 4 for a, b in zip(ms, ms[1:])):
             bad.append('빠진 분기가 있다')
+        if c['kind'] == 'updown' and max(rows[1]) >= 0:
+            bad.append('updown의 아래 값은 모두 0보다 작아야 한다. 남는 현금이 있는 분기가 끼면 그 뒤부터 그리거나 columns로')
         if min(rows[0]) < 0:
             bad.append('0보다 작은 값은 change나 updown의 아래쪽에')
         if c['months'][-1] > it['now']['date'][:7]:
@@ -67,8 +109,14 @@ def look(it):
         bad.append('그림을 말로 옮긴 글(alt)')
     if it.get('before') and it['before']['date'] >= it['now']['date']:
         bad.append('그때 생각이 지금 생각보다 앞이어야 한다')
-    if not it.get('numbers'):
-        bad.append('원문과 대조할 숫자 목록(numbers)')
+    if not bad:
+        need, have = Counter(v for v, _ in shown(it)), Counter(n['value'] for n in it.get('numbers') or [])
+        if need - have:
+            bad.append(f'카드에는 있고 출처 창에는 없다: {", ".join((need - have).elements())}')
+        if have - need:
+            bad.append(f'출처 창의 말이 카드와 다르다: {", ".join((have - need).elements())}')
+    if '_' in ''.join(f"{n['what']}{n['value']}{(n.get('original') or {}).get('doc', '')}{(n.get('original') or {}).get('id', '')}" for n in it.get('numbers') or []):
+        bad.append('출처 창에 밑줄 글자(_)')
     return bad
 
 
