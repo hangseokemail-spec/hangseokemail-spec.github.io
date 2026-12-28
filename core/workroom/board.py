@@ -27,6 +27,7 @@ KST = dt.timezone(dt.timedelta(hours=9))
 HUB = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..'))
 LIVE_MIN, RECENT_MIN, DROP_MIN = 10, 30, 120
 DONE_H, WAIT_H = 6, 24
+DONE_MIN, DONE_OLD_H = 10, 72   # 여섯 시간 안에 끝난 일이 열 건이 안 되면 사흘 전 것까지 열 건을 채운다. 조용한 날에도 무엇이 끝났는지 보이게
 FAIL_N = 3
 AFTER_DONE_MIN = 10   # 끝 줄 바로 뒤에 온 커밋은 그 일의 마무리로 본다
 WHO = {'ca': '클로드 A', 'lead': '클로드 A', 'cb': '클로드 B', 'bd': '듀엣 B', 'astra': '아스트라', 'gem': '네온', 'muse': '뮤즈',
@@ -110,7 +111,7 @@ def split(rows, now, hold):
         if hold and b.get('who') == 'cb' and b.get('project') == 'B 실행기' and step != 'wait':   # 쉬는 동안 옮겨진 일감은 B가 한 일이 아니다
             continue
         if step == 'done':
-            if age <= DONE_H * 60:
+            if age <= DONE_OLD_H * 60:
                 done.append(dict(o, result=re.sub(r'\s+', ' ', str(b.get('result') or ''))[:200]))
         elif step == 'wait':
             if age <= WAIT_H * 60:
@@ -124,6 +125,7 @@ def split(rows, now, hold):
             lost += 1
     for x in (doing, given, need, stuck, done):
         x.sort(key=lambda o: o['seen'], reverse=True)
+    done = done[:max(DONE_MIN, sum(mins(now, ts(o['seen'])) <= DONE_H * 60 for o in done))]
     return doing, given, need, stuck, done, lost
 
 
@@ -339,6 +341,7 @@ def selftest():
         ('5분 확인됨, 25분 조금 전, 60분 모름', {(5, 'live'), (25, 'recent'), (60, 'unknown')} <= set(seen)),
         ('200분은 빠지고 끊긴 줄로 셈', o['lost'] == 1 and all(m <= DROP_MIN for m, _ in seen)),
         ('끝난 일은 하는 중에 없음', len(o['done']) == 3 and (20, 'recent') not in seen),
+        ('조용한 날에는 사흘 안의 끝난 일로 열 건까지', [len(split(sessions([line(f'{i:08d}', 'done', m) for i in range(14)], []), now, None)[4]) for m in (60, 40 * 60, 80 * 60)] == [14, 10, 0]),
         ('끝 줄 바로 뒤 커밋은 마무리', (8, 'live') not in seen),
         ('끝 줄 한참 뒤 커밋은 새 일', (2, 'live') in seen),
         ('세션 꼬리 7자와 8자는 같은 세션', sum(1 for m, _ in seen if m == 4) == 1 and len(seen) == 6),

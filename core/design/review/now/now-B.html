@@ -129,7 +129,7 @@ p.meta span+span::before{content:"·";position:absolute;left:-9px}
 .none{color:var(--mute);padding-top:4px}
 .more{display:block;width:100%;min-height:44px;border:0;border-top:1px solid var(--line);background:none;font-size:14px;font-weight:600;text-align:left;padding:0;color:var(--mute)}
 .opts{display:grid;gap:8px;margin-top:8px}
-.opts button,.main,.quiet{min-height:44px;padding:8px 16px;border-radius:12px;border:1px solid var(--line);background:#fff;text-align:left;font-weight:600}
+.opts button,.main,.quiet{min-height:44px;padding:8px 16px;border-radius:12px;border:1px solid #bfae97;background:#fff;text-align:left;font-weight:600}
 .opts .rec{font-size:14px;color:#256848;background:#e6f2ea;border-radius:8px;padding:2px 8px;margin-left:8px}
 .opts .pick{border:2px solid var(--main);padding:7px 15px}
 .opts .main:disabled{background:none;border:1px dashed #cdbda8;font-weight:400;color:var(--mute);cursor:default}
@@ -167,8 +167,11 @@ p.meta span+span::before{content:"·";position:absolute;left:-9px}
 .line .names{color:var(--mute)}
 .undated{display:grid;grid-template-columns:repeat(var(--n,3),1fr);gap:8px 16px;font-size:14px;line-height:1.45;color:var(--mute)}
 h3{font-size:16px;font-weight:700;margin:0}
-.st{display:flex;flex-wrap:wrap;align-items:baseline;gap:0 12px;margin-top:10px;padding-top:8px;border-top:1px solid #dccfbd;font-size:14px;color:var(--mute)}.st h3{color:var(--ink)}
-.undated b{display:block;color:var(--ink)}
+.st{display:flex;flex-wrap:wrap;align-items:baseline;gap:0 12px;margin-top:8px;padding-top:8px;border-top:1px solid #dccfbd;font-size:14px;color:var(--mute)}.st h3{color:var(--ink)}
+.undated b{display:block;color:var(--ink)}.undated{margin-top:4px}
+#on{display:flex;flex-wrap:wrap;gap:0 12px}#on b{color:var(--ink)}#on b i{font-style:normal;color:var(--green)}
+.idle .doing,.idle .done{grid-column:1/-1}.idle .doing{display:flex;align-items:baseline;gap:20px}.idle .doing .none{padding:0}
+.idle #done{display:grid;grid-template-columns:1fr 1fr;column-gap:40px}.idle #done .row{padding:8px 0}.idle #done .row:nth-child(-n+2){border-top:0;padding-top:4px}.idle #done .meta{margin:0}
 @media (max-width:1000px){
   .box{grid-column:1/-1;grid-row:auto}.stuck,.next{grid-column:span 6}.calm .need,.calm .doing,.calm .done{grid-column:1/-1}.calm .stuck,.calm .next{grid-column:span 6}
   .line{grid-template-columns:1fr}.line li{padding:0 0 20px 36px}
@@ -177,6 +180,7 @@ h3{font-size:16px;font-weight:700;margin:0}
   .line li::after{top:8px}
 }
 @media (max-width:640px){
+  .idle #done{grid-template-columns:1fr}.idle #done .row:nth-child(2){border-top:1px solid var(--line);padding-top:8px}.idle .doing{flex-direction:column;gap:8px}
   h1,.date{font-size:22px}  .app{padding:16px;gap:12px}.head{flex-direction:column;gap:12px}
   .grid{display:flex;flex-direction:column;gap:12px}.box{padding:16px}.need .opts,.undated{grid-template-columns:1fr}
 }
@@ -310,7 +314,7 @@ pick.busy = false; pick.again = true; note = { id: n.id, t: !(e instanceof TypeE
     list('stuck', D.stuck, 4, s => el('div', 'row', el('p', '', el('b', '', s.title)), meta('', s.why, s.who && `알린 쪽 ${s.who}`, s.project, s.since && ago(s.since))), '막혔다고 알린 일이 없습니다.');
     document.querySelector('main').classList.toggle('calm', !q);   // 고를 것이 없으면 위 세 칸을 나란히 줄이고 아래 목록을 늘린다
     list('next', B ? next.slice(0, 1) : next, 3, n => el('div', 'row', B ? el('p', 'date', due(n), /^\d/.test(due(n)) ? null : el('span', 'day', md(n.at))) : null, el('p', '', !B && el('span', 'when', due(n) + ' '), n.title),
-      n.of ? meta('', n.off ? '그날 자동 작업을 켬' : '자동 작업은 이미 켜 둠') : null), '정해 둔 일정이 없습니다.');
+      n.of ? meta('', n.off ? '그날 자동 작업을 켤 예정' : '자동 작업은 이미 켜 둠') : null), '정해 둔 일정이 없습니다.');
     const work = [...D.doing, ...D.given.map(g => ({ ...g, given: 1 }))];
     const lost = work.filter(d => d.given || doState(d)[0] === 'unknown').length;
     $('h-need').textContent = self && !q ? '직접 하실 일' : '석스님이 하실 일';
@@ -318,7 +322,9 @@ pick.busy = false; pick.again = true; note = { id: n.id, t: !(e instanceof TypeE
     list('doing', work, B && q ? 3 : 7, d => { const [c, t] = d.given ? ['unknown', '맡김, 시작은 확인 안 됨'] : doState(d);
       return el('div', 'row ' + c, el('p', '', d.task), meta(t, d.who, d.project, d.given ? `${ago(d.seen)} 맡김` : `${d.proof} ${ago(d.seen)}`)); }, '최근 두 시간 안에 보고나 커밋을 남긴 일이 없습니다.', D.lost && `두 시간 넘게 소식이 없어 뺀 일 ${D.lost}건`,
       rest => { const u = rest.filter(d => d.given || doState(d)[0] === 'unknown').length; return u ? ` (확인 안 된 일 ${u}건)` : ''; });
-    list('done', D.done, B && q ? 3 : 7, d => el('div', 'row', el('p', '', d.task), meta('', d.result, d.who, d.project, ago(d.seen))), '최근 여섯 시간 안에 끝났다고 알린 일이 없습니다.');
+    const idle = B && !q && !work.length;   // 하는 일이 없으면 그 칸을 한 줄로 줄이고 끝난 일을 넓게 편다
+    document.querySelector('main').classList.toggle('idle', idle);
+    list('done', D.done, B && q ? 3 : idle ? 9 : 7, d => el('div', 'row', el('p', '', d.task), meta('', d.result, d.who, d.project, ago(d.seen))), '최근 사흘 안에 끝났다고 알린 일이 없습니다.');
     /* 앱은 상태와 켤 때가 같은 것끼리 한 줄로. 켜진 것이 먼저, 그다음 켤 날 차례 */
     const G = new Map(), nm = as => tie(as.map(a => a.name).join(', '));
     for (const a of D.apps) { const k = a.state === 'on' ? APP.on : dot(APP[a.state], back(a)); G.has(k) ? G.get(k).push(a) : G.set(k, [a]); }
@@ -335,8 +341,9 @@ pick.busy = false; pick.again = true; note = { id: n.id, t: !(e instanceof TypeE
       }
       const k = st.map(x => x.outerHTML).join('');
       if (shown.line !== k) { shown.line = k; $('line').replaceChildren(...st); }
-      const on = D.apps.filter(a => a.state === 'on'), rest = sets.filter(([, as]) => as[0].state !== 'on' && !as[0].back);
-      $('on').textContent = on.length ? `켜 둔 것: ${nm(on)}${on[0].ran ? `, 마지막 실행 ${clock(on[0].ran)}` : ''}` : '켜 둔 것 없음';
+      const on = D.apps.filter(a => a.state === 'on'), onDay = a => a.state === 'off' && a.back && Date.parse(a.back) > now(), later = D.apps.filter(onDay), rest = sets.filter(([, as]) => as[0].state !== 'on' && !onDay(as[0]));
+      const sum = ['on', 'part', 'off', 'unknown'].map(s => [s, D.apps.filter(a => a.state === s).length]).filter(x => x[1]).flatMap(([s, n], i) => [i ? ', ' : '', el(s === 'on' ? 'i' : 'span', '', `${APP[s]} ${n}`)]);
+      $('on').replaceChildren(el('b', '', ...sum), ...[on.length && `켜진 것은 ${nm(on)}${on[0].ran ? `, 마지막 실행 ${clock(on[0].ran)}` : ''}`, later.length && `멈춘 앱 ${later.length}개는 위 날짜에 켤 예정`].filter(Boolean).map(t => el('span', '', t)));
       $('undated').replaceChildren(...rest.map(([k, as]) => el('span', '', el('b', '', k), el('span', '', nm(as)))));
       $('line').style.setProperty('--n', st.length || 1); $('undated').style.setProperty('--n', rest.length || 1);
     }
