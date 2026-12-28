@@ -20,13 +20,13 @@
     const R = c.rows.map(r => ({...r, v: numOf(r.tok, N)})), top = c.unit === '%' && R.every(r => r.v >= 0 && r.v <= 100) ? 100 : Math.max(...R.map(r => Math.abs(r.v || 0)), 1e-9), neg = R.some(r => r.v < 0);
     const bar = r => { const w = Math.abs(r.v || 0) / top * (neg ? 50 : 100); return `<i class="${r.on ? 'on' : ''} ${c.updown ? cls(r.v) : ''}" style="left:${neg ? (r.v < 0 ? 50 - w : 50) : 0}%;width:${w}%"></i>`; };
     return `<figure class="s3-fig"><figcaption>${fillNums(c.cap, N)} ${c.unit === '%' ? '' : `<small>단위 ${esc(c.unit)}</small>`}</figcaption>
-      <div class="s3-bars${neg ? ' neg' : ''}">${R.map(r => `<div><span>${esc(r.label)}</span><span class="b">${bar(r)}</span><span class="num v">${fillNums(r.tok, N)}</span></div>`).join('')}</div>${c.note ? `<p class="s3-n">${fillNums(c.note, N)}</p>` : ''}</figure>`;
+      <div class="s3-bars${neg ? ' neg' : ''}">${R.map(r => `<div><span>${fillNums(r.label, N)}</span><span class="b">${bar(r)}</span><span class="num v">${fillNums(r.tok, N)}</span></div>`).join('')}</div>${c.note ? `<p class="s3-n">${fillNums(c.note, N)}</p>` : ''}</figure>`;
   }
-  // 기사 옆 큰 숫자. 작은 그림은 둘: dots [오른 수, 전체], bars는 0에서 시작하는 막대이고 마지막이 지금 값
+  // 기사 옆 큰 숫자. 작은 그림은 셋: days 날짜 칸(on이 그날), dots [오른 수, 전체], bars는 0에서 시작하는 막대이고 마지막이 지금 값
   function keyHtml(k, N) {
     if (!k) return '';
     const V = (k.bars || []).map(t => numOf(t, N)), top = Math.max(...V, 1e-9);
-    const pic = k.dots ? `<span class="s3-dots">${Array.from({length: k.dots[1]}, (_, i) => `<i${i < k.dots[0] ? ' class="on"' : ''}></i>`).join('')}</span>`
+    const pic = k.days ? `<span class="s3-days">${k.days.map((d, i) => `<i${i === k.on ? ' class="on"' : ''}>${esc(d)}</i>`).join('')}</span>` : k.dots ? `<span class="s3-dots">${Array.from({length: k.dots[1]}, (_, i) => `<i${i < k.dots[0] ? ' class="on"' : ''}></i>`).join('')}</span>`
       : V.length && V.every(v => v > 0) ? `<span class="s3-mini">${V.map((v, i) => `<i${i === V.length - 1 ? ' class="on"' : ''} style="height:${(v / top * 100).toFixed(1)}%"></i>`).join('')}</span>` : '';
     return `<span class="s3-key"><b class="num">${fillNums(k.tok, N)}</b><small>${fillNums(k.label, N)}</small>${pic.replace('<span', '<span aria-hidden="true"')}</span>`;
   }
@@ -45,7 +45,7 @@
         <div class="s3-two"><div><h2>가장 강한 반대 근거</h2><p>${fillNums((F.contra || {}).text, N)}</p></div>
         <div><h2>다음 확인 ${esc(K.date || '')}</h2><p>${fillNums(K.text, N)}</p></div></div>
       </section>
-      <ol class="s3-list" aria-label="기사">${H.map((h, i) => `<li><a href="#front/${d}/${i + 1}"><span class="s3-t"><span class="s3-by">${by(h)}</span><strong>${ttl(h.title, N)}</strong><span class="s3-c">${fillNums(h.concl, N)}</span></span>${keyHtml(h.key, N)}</a></li>`).join('')}${F.short_note ? `<li class="s3-n">${fillNums(F.short_note, N)}</li>` : ''}</ol>
+      <ol class="s3-list" aria-label="기사">${H.map((h, i) => `<li><a href="#front/${d}/${i + 1}"><span class="s3-t"><span class="s3-by">${by(h)}</span><strong data-textfit="off">${ttl(h.title, N)}</strong><span class="s3-c">${fillNums(h.concl, N)}</span></span>${keyHtml(h.key, N)}</a></li>`).join('')}${F.short_note ? `<li class="s3-n">${fillNums(F.short_note, N)}</li>` : ''}</ol>
     </div>`;
   }
   function article(e, i) {
