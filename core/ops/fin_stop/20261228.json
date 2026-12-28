@@ -4094,18 +4094,27 @@
   "brief-lock",
   "brief-precheck",
   "brief-release",
+  "etf-funetf-rise",
+  "etf-us-changes",
+  "etf-us-changes-kick",
   "feed-macro",
   "feed-sec",
   "fh-earnings",
   "fresh-gate-brief",
   "index-watch",
+  "kis-us-close",
   "late-fill-fresh",
   "macro-cmdty",
+  "macro-event-odds",
   "macro-us",
   "newmodel",
   "pool-pack",
   "prices-daily",
+  "radar-consensus",
+  "rise-relay",
   "toss-us-close",
-  "ui-probe-brief"
+  "ui-probe-brief",
+  "yf-est",
+  "yf-est-sp500"
  ]
 }
