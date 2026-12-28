@@ -738,8 +738,8 @@ const rnd=(a,b)=>a+Math.random()*(b-a),ang=(a,b)=>((a-b+540)%360)-180,clamp=(v,a
 function show(id){document.querySelectorAll('.screen').forEach(s=>s.classList.toggle('on',s.id===id))}
 // 전투 중 알림은 칭찬·안내·큰 글자가 떠 있으면 기다렸다가 그 뒤에 보인다(6초 안에). 떠 있는 피해 숫자는 비켜서 뜬다
 let toastQ=[];
-const fighting=()=>!!(G&&!G.dead&&$('game').classList.contains('on')),toastBusy=()=>$('game').classList.contains('dg')||['praise','tut','hz','banner'].some(i=>getComputedStyle($(i)).display!=='none');
-function toastNext(){if(!toastQ.length)return;if(toastBusy())return void setTimeout(toastNext,200);const q=toastQ.shift();if(q.g===G&&performance.now()<q.x)toast(q.t,q.ms);if(toastQ.length)setTimeout(toastNext,300)}
+const fighting=()=>!!(G&&!G.dead&&$('clear').style.display!=='flex'&&$('game').classList.contains('on')),toastBusy=()=>$('game').classList.contains('dg')||['praise','tut','hz','banner'].some(i=>getComputedStyle($(i)).display!=='none');
+function toastNext(){if(!toastQ.length)return;if(toastBusy())return void setTimeout(toastNext,200);const q=toastQ.shift();if(q.g===G&&fighting()&&performance.now()<q.x)toast(q.t,q.ms);if(toastQ.length)setTimeout(toastNext,300)}
 function toastLater(t,ms){toastQ=toastQ.filter(q=>q.t!==t).slice(-2);toastQ.push({t,ms,g:G,x:performance.now()+6000});if(toastQ.length===1)setTimeout(toastNext,200)}
 function toastOff(){const e=$('toast');if(e.style.display!=='block')return;e.style.display='none';clearTimeout(e._t);const left=e._end-performance.now();if(left>500)toastLater(e.textContent,Math.max(1200,left))}
 function toast(t,ms=1500){if(fighting()&&toastBusy())return toastLater(t,ms);const e=$('toast');e.textContent=t;e.style.top='';e.style.display='block';e._end=performance.now()+ms;clearTimeout(e._t);e._t=setTimeout(()=>e.style.display='none',ms);if(fighting()){for(const i of innerWidth>innerHeight?['bossBar','combo']:['bossBar','combo','radar']){const u=txtRect(e),q=$(i).getBoundingClientRect();if(q.height&&u.t<q.bottom+4&&u.b>q.top&&u.l<q.right&&u.r>q.left)e.style.top=q.bottom+8+(u.b-u.t)/2+'px'}txtClear(e)}}
@@ -1325,9 +1325,9 @@ function defeat(e){const m=e.m;if(e.shadow&&xrScene)xrScene.remove(e.shadow);if(
  setTimeout(()=>e.el.remove(),e.boss?1200:620);mons=mons.filter(x=>x!==e);SFX.win();if(!e.boss)G.hitStop=Math.max(G.hitStop||0,gnow()+110);
  const first=!dex[m.id],tierNew=!(dex[m.id]&&dex[m.id].t&&dex[m.id].t[G.diff]),pts=(e.shiny?3:1)*Math.round((e.boss?3000:RAR[m.rar].pt*(e.mini?.4:1)*(m.act==='thief'?2:1))*comboMul()+(first?300:0));
  G.score+=pts;G.kills++;if(G.kills===3&&/끌어서/.test($('hint').textContent))$('hint').textContent='';const d=dex[m.id]||{n:0,first:new Date().toLocaleDateString('ko-KR')};d.n++;d.t=d.t||{};d.t[G.diff]=(d.t[G.diff]||0)+1;if(e.shiny)d.sh=(d.sh||0)+1;dex[m.id]=d;sv('hf-dex-'+prof,dex);
- if(e.shiny)setTimeout(()=>praise('✨ 반짝이 잡았다!',`${m.name} — 도감에 반짝이 표시`),150);else if(tierNew&&!first&&G.diff!=='easy')toast(`${TIER[G.diff].i===3?'👑':'◆'} ${m.name} ${TIER[G.diff].n} 표식 획득!`,1600);
+ if(e.shiny)setTimeout(()=>praise('✨ 반짝이 잡았다!',`${m.name} — 도감에 반짝이 표시`),150);else if(tierNew&&!first&&G.diff!=='easy'){const t=`${TIER[G.diff].i===3?'👑':'◆'} ${m.name} ${TIER[G.diff].n} 표식 획득!`;if(e.boss)G.bossNew=t;else toast(t,1600)}
  setTimeout(achCheck,400);
- say(e.sx,e.sy-20,`+${pts}`,'big');if(first){G.newDex++;toast(`새 몬스터! ${m.name} 도감에 올렸어요${G.diff!=='easy'?' ('+TIER[G.diff].n+')':''}`,1800)}
+ say(e.sx,e.sy-20,`+${pts}`,'big');if(first){G.newDex++;if(e.boss)G.bossNew=`📖 ${m.name}, 도감에 올렸어요!`;else toast(`새 몬스터! ${m.name} 도감에 올렸어요${G.diff!=='easy'?' ('+TIER[G.diff].n+')':''}`,1800)}
  if(m.ground)G.moleCD=gnow()+(G.room==='door'?6000:15000);
  if(e.wave)checkWave();
  if(e.boss){G.hitStop=gnow()+400;if(e.cbT>gnow()-900){G.med.plan=1;G.score+=1000;setTimeout(()=>praise('계획대로!','콤보로 보스를 쓰러뜨렸어요 +1000'),250)}else setTimeout(()=>praise('보스 격파!',''),250);
@@ -1501,7 +1501,10 @@ function praiseWait(now,dg){const g=$('game'),p=$('praise');g.classList.toggle('
 function praise(t,sub,html=''){const p=$('praise');if(G&&!G.dead&&($('game').classList.contains('dg')||G.hz)){G.prW={a:[t,sub,html],t:gnow()+6000};return}p._a=[t,sub,html];p._s=performance.now();p.innerHTML=`${html}<b>${t}</b>${sub?`<small>${sub}</small>`:''}`;p.classList.remove('on');void p.offsetWidth;p.classList.add('on');p.style.animation='none';p._box=null;p._box=txtRect(p);p._box.t-=(p._box.b-p._box.t)*.3;p.style.animation='';toastOff();txtClear(p);clearTimeout(p._t);p._t=setTimeout(()=>p.classList.remove('on'),1650);
  const q=p.getBoundingClientRect(),qx=q.width?(q.left+q.right)/2:innerWidth/2,qy=q.height?(q.top+q.bottom)/2:innerHeight*.24;put('ring',qx,qy,'',700);for(let i=0;i<14;i++)put('spark',qx,qy,'',800,{'--dx':rnd(-180,180)+'px','--dy':rnd(-120,140)+'px'});
  [784,988,1175,1568].forEach((f,i)=>setTimeout(()=>beep(f,.13,'triangle',.055),i*85))}
-function drawMedals(){const m=G.med,L=[];if(m.plan)L.push(['gold','🎯 계획대로! 콤보로 보스 격파']);if(m.combo)L.push(['','🧪 콤보 '+m.combo+'번']);if(m.pattern)L.push(['','🧠 패턴 간파 '+m.pattern+'번']);if(m.dodge)L.push(['','💨 피하기 '+m.dodge+'번']);if(G.bestStreak>=5)L.push(['gold','⚡ 연속 피하기 '+G.bestStreak]);
+// 무기를 연달아 누르던 손가락이 결과 창 단추를 잘못 누르지 않게 0.8초 뒤부터 눌린다
+function tapHold(id){const c=$(id);c.style.pointerEvents='none';setTimeout(()=>c.style.pointerEvents='',800)}
+function drawMedals(){const m=G.med,L=[];if(G.bossNew)L.push(['gold',G.bossNew]); // 보스를 도감에 올린 소식은 알림 대신 여기에
+ if(m.plan)L.push(['gold','🎯 계획대로! 콤보로 보스 격파']);if(m.combo)L.push(['','🧪 콤보 '+m.combo+'번']);if(m.pattern)L.push(['','🧠 패턴 간파 '+m.pattern+'번']);if(m.dodge)L.push(['','💨 피하기 '+m.dodge+'번']);if(G.bestStreak>=5)L.push(['gold','⚡ 연속 피하기 '+G.bestStreak]);
  $('clM').innerHTML=L.map(([c,t])=>`<span class="${c}">${t}</span>`).join('')||'';
  for(const k in m)medals[k]=(medals[k]||0)+m[k];medals.bestStreak=Math.max(medals.bestStreak||0,G.bestStreak||0);if(G.hearts!=null&&!G.everHurt)medals.flawless=(medals.flawless||0)+1;sv('hf-medal-'+prof,medals);setTimeout(achCheck,600)}
 let medals={};
@@ -1890,7 +1893,7 @@ function showW(g){const j=g.wrank,t=j&&j.rank?`🌏 모두의 ${FIELDS[g.field].
 function mulLine(){return G.D.mult>1?`기본 ${G.raw.toLocaleString()}점 × <b>${G.D.name} ${G.D.mult}배</b>`:''}
 function die(quit){const g=G,bossP=G.boss?Math.ceil(G.boss.hp/G.boss.max*100):0;G.dead=true;bgmStop();clearShots();hzClear();if(!quit)G.hp=0;$('game').classList.toggle('quit',!!quit);if(!quit){$('game').classList.add('dead');SFX.hurt()}drawHUD();for(const e of mons)e.el.classList.remove('wind');addRank();
  setTimeout(()=>{if(G!==g)return;const r=ranks.filter(x=>x.field===G.field&&(x.diff||'easy')===G.diff),pos=r.findIndex(x=>x.score===G.score&&x.name===prof)+1;
-  $('ovSc').innerHTML=`${G.score.toLocaleString()}점 ${dpill(G.diff)}`;$('ovMul').innerHTML=mulLine();showW(G);$('ovP').textContent=`${stageName()} · ${G.kills}마리${G.newDex?` · 새 몬스터 ${G.newDex}`:''}${pos&&pos<=10?` · 이 폰 ${pos}위!`:''}`;$('ovH').textContent=quit?'여기까지!':'쓰러졌어요…';drawDid(bossP);askName('nmA');$('toast').style.display='none';$('over').style.display='flex'},quit?250:1400)}
+  $('ovSc').innerHTML=`${G.score.toLocaleString()}점 ${dpill(G.diff)}`;$('ovMul').innerHTML=mulLine();showW(G);$('ovP').textContent=`${stageName()} · ${G.kills}마리${G.newDex?` · 새 몬스터 ${G.newDex}`:''}${pos&&pos<=10?` · 이 폰 ${pos}위!`:''}`;$('ovH').textContent=quit?'여기까지!':'쓰러졌어요…';drawDid(bossP);askName('nmA');toastQ=[];$('toast').style.display='none';tapHold('over');$('over').style.display='flex'},quit?250:1400)}
 // 져도 해낸 것을 먼저 보여 준다
 function drawDid(bossP){const m=G.med,L=[];if(G.kills)L.push(['',`몬스터 ${G.kills}마리`]);if(G.newDex)L.push(['gold',`새 몬스터 ${G.newDex}`]);if(m.combo)L.push(['',`콤보 ${m.combo}번`]);if(m.dodge)L.push(['',`피하기 ${m.dodge}번`]);if(m.pattern)L.push(['',`패턴 간파 ${m.pattern}번`]);if(G.bestStreak>=3)L.push(['gold',`연속 피하기 ${G.bestStreak}`]);
  if(G.boss)L.push(['gold','보스까지 갔어요']);if(!L.length)L.push(['',`${stageName()}에 씩씩하게 뛰어들었어요`]);
@@ -1898,7 +1901,7 @@ function drawDid(bossP){const m=G.med,L=[];if(G.kills)L.push(['',`몬스터 ${G.
 function stageClear(){if(!G||G.dead||G.clr)return;G.clr=1;SFX.clear();const st=G.hearts!=null?(G.hearts>=G.maxH?3:G.hearts>=Math.ceil(G.maxH/2)?2:1):G.hp>70?3:G.hp>35?2:1,key=ckey(G.field,G.room,G.diff);clears[key]=Math.max(clears[key]||0,st);sv('hf-clear-'+prof,clears);
  G.score+=st*500;addRank(1);$('clMul').innerHTML=mulLine();$('clW').textContent='';showW(G);$('clSt').textContent='★'.repeat(st)+'☆'.repeat(3-st);$('clSc').innerHTML=`${G.score.toLocaleString()}점 ${dpill(G.diff)}`;drawMedals();$('clP').textContent=`${G.D.name} ${stageName()} · ${G.kills}마리 · ${G.hearts!=null?'하트 '+Math.max(0,G.hearts)+'개':'체력 '+Math.ceil(G.hp)} 남김`;
  const nx=nextStage();$('clNext').style.display=nx?'':'none';$('clNext').textContent=nx?`다음: ${nx[0]==='home'?'우리 집 '+ROOMS[nx[1]].name:FIELDS[nx[0]].name}`:'';const up=G.diff==='easy'?'mid':G.diff==='mid'?'hard':'',cs=up?clears[ckey(G.field,G.room,up)]:1;$('clUp').style.display=up&&!cs?'':'none';if(up)$('clUp').textContent=DIFF[up].name+' 도전';
- $('clN').textContent=st>=3?'':G.hearts!=null?`하트를 ${G.maxH}개 다 지키면 ★★★`:st===2?'체력을 70 넘게 남기면 ★★★':'체력을 35 넘게 남기면 ★★';askName('nmB');$('toast').style.display='none';$('clear').style.display='flex'}
+ $('clN').textContent=st>=3?'':G.hearts!=null?`하트를 ${G.maxH}개 다 지키면 ★★★`:st===2?'체력을 70 넘게 남기면 ★★★':'체력을 35 넘게 남기면 ★★';askName('nmB');toastQ=[];$('toast').style.display='none';$('praise').classList.remove('on');G.prW=null;tapHold('clear');$('clear').style.display='flex'}
 $('clUp').onclick=()=>{const f=G.field,r=G.room;diffSel[f]=G.diff==='easy'?'mid':'hard';sv('hf-diff-'+prof,diffSel);stopXR();play(f,r)};
 function nextStage(){if(G.field==='home'){const i=ROOM_ORDER.indexOf(G.room);return i<4?['home',ROOM_ORDER[i+1]]:['castle']}const i=ORDER.indexOf(G.field);return i<ORDER.length-1?[ORDER[i+1]]:null}
 $('clNext').onclick=()=>{const n=nextStage();stopXR();if(n)play(n[0],n[1])};
@@ -1998,7 +2001,8 @@ let achGot={},achQ=[];
 function achCheck(){if(!prof)return;const S=achStats();let any=0;for(const a of ACH){if(achGot[a.id])continue;const [c,g]=a.v(S);if(c>=g){achGot[a.id]=new Date().toLocaleDateString('ko-KR');achQ.push(a);any=1}}
  if(any){sv('hf-ach-'+prof,achGot);achShow()}}
 function achShow(){if(!achQ.length||achShow.busy)return;achShow.busy=1;const a=achQ.shift();
- if(G&&!G.dead)praise('🏆 업적 달성!',`${a.i} ${a.n}`);else toast(`🏆 업적 달성! ${a.i} ${a.n}`,2200);
+ const R=$('clear').style.display==='flex'?$('clM'):$('over').style.display==='flex'?$('ovDid'):0;if(G&&R){const c=document.createElement('span');c.className='gold';c.textContent=`🏆 ${a.n}`;R.append(c)} // 결과 창이 열려 있으면 그 안에 적는다
+ else if(G&&!G.dead)praise('🏆 업적 달성!',`${a.i} ${a.n}`);else toast(`🏆 업적 달성! ${a.i} ${a.n}`,2200);
  setTimeout(()=>{achShow.busy=0;achShow()},1900)}
 function drawAch(){const S=achStats(),n=ACH.filter(a=>achGot[a.id]).length;
  const legend=Object.keys(dex).map(Number).filter(i=>dex[i].t&&dex[i].t.hard).map(byId).filter(Boolean).sort((a,b)=>(b.boss?1:0)-(a.boss?1:0)).slice(0,12);
