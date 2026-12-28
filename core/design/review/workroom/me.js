@@ -24,6 +24,7 @@ window.WRMe = (() => {
   }
   function fit() { const L = document.querySelector('.mls'); if (!L) return; let n = 0, m; const s = L.closest('.mc'), D = s.querySelector('.mfin'), Z = s.querySelector('.mrest');
     if (Z && s.scrollHeight > s.clientHeight + 1) Z.remove();
+    if (s.scrollHeight > s.clientHeight + 1) s.classList.add('tight');   // 한 줄씩으로 줄이고, 그래도 넘칠 때만 덜어 낸다
     while (D && s.scrollHeight > s.clientHeight + 1 && D.querySelector('.ml,.mr')) { [...D.querySelectorAll('.ml,.mr')].pop().remove(); if (!D.querySelector('.ml,.mr')) D.remove(); }
    
     while (s.scrollHeight > s.clientHeight + 1 && L.querySelectorAll('.ml,.mr').length > 1) { [...L.querySelectorAll('.ml,.mr')].pop().remove(); n++; if (!m) { m = document.createElement('small'); m.className = 'mmore'; L.append(m); } m.textContent = `그 밖에 ${n}가지`; } }
@@ -32,6 +33,7 @@ window.WRMe = (() => {
   const cur = data => { const L = (data?.relay || []).filter(x => x.steps.some(s => s.from && !s.to)); if (L.some(x => x.id === picked)) return picked;
     const at = x => { const i = x.steps.findIndex(s => s.from && !s.to); return i > 0 ? Date.parse(x.steps[i].from) : 0; }; return L.filter(at).sort((a, b) => at(b) - at(a))[0]?.id; };
   const pick = id => { picked = id; };
+  const named = (data, id) => { const x = (data?.relay || []).find(x => x.id === cur(data)); if (!x) return false; const i = x.steps.findIndex(s => s.from && !s.to); return [x.steps[i - 1]?.who, x.steps[i]?.who].includes(id); };
   /* 지도: 일을 넘긴 동료에게서 받은 동료에게로 점선을 잇고 종이 한 장이 그 길을 간다 */
   let svg, key = '';
   function lines(map, chars, data, goalOf) {
@@ -43,5 +45,5 @@ window.WRMe = (() => {
     svg.innerHTML = '<defs><marker id="mpA" viewBox="0 0 12 12" refX="7" refY="6" markerWidth="17" markerHeight="17" markerUnits="userSpaceOnUse" orient="auto"><path d="M2 1.5 11 6 2 10.5Z" class="ah"/></marker></defs>'
       + D.map((d, i) => `<path class="u" d="${d}"/><path class="d" d="${d}"/><path class="h" d="${d}" marker-end="url(#mpA)"/><g><g transform="scale(${small ? 2 : 1})"><rect x="-10" y="-13" width="20" height="25" rx="4"/><text y="5" fill="${G[i]?.color || '#8a7c70'}">${G[i]?.mark || '●'}</text></g><animateMotion begin="${i * -1.6}s" dur="4s" repeatCount="indefinite" path="${d}" calcMode="spline" keyTimes="0;.85;1" keyPoints="0;.86;.86" keySplines=".4 0 .3 1;0 0 1 1"/></g>`).join('');
   }
-  return { html, fit, lines, pick };
+  return { html, fit, lines, pick, named };
 })();

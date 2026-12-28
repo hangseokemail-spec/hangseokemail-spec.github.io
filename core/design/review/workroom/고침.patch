@@ -48,6 +48,15 @@
    e.addEventListener('mouseleave', () => ROOMS.forEach(r => r.el.classList.remove('hov')));
  }
  
+@@ -1117,7 +1119,7 @@
+   if (demo) { e.className = 'src demo'; e.textContent = '시연 화면'; return; }
+   if (!data) { e.className = 'src'; e.textContent = srcErr ? srcErr + ' · 다시 읽는 중' : '상태 읽는 중'; return; }
+   if (srcErr) { e.className = 'src'; e.textContent = `${srcErr} · 마지막 상태 ${ago(data.updated)}`; return; }
+-  e.className = 'src real'; e.textContent = `${data.live ? '실시간' : '기록'} · ${ago(data.updated)} · 기록 연결 ${(data.connected || []).length}/${roster.length}`;
++  e.className = 'src real'; e.innerHTML = `${data.live ? '실시간' : '기록'} · ${esc(ago(data.updated))}<span class="cn"> · 기록 연결 ${(data.connected || []).length}/${roster.length}</span>`;
+ }
+ 
+ /* ---------- 명령 칸 — 프로젝트마다 대장(석스님 12/18 06:27) ---------- */
 @@ -1297,9 +1299,11 @@
    const S = {};
    for (const id in chars) if (!chars[id].m.clone) S[id] = d.members?.[id] ? fresh(d.members[id]) : (chars[id].m.wake ? { state: 'rest', task: '대기 — 부르면 바로 옵니다', src: '깨우는 방법: ' + chars[id].m.wake } : { state: 'off' });
@@ -60,7 +69,18 @@
    renderTabs(); renderCards(); renderSrc(); fillTo(); renderBar(); if (monRoom) renderMon();
  }
  async function poll(first) {
-@@ -1517,7 +1521,7 @@
+@@ -1484,7 +1488,10 @@
+   for (const c of Object.values(chars)) {
+     if (c.el.hidden) continue;
+     const t = c.el.querySelector('.tag');
++    { const lo = window.WRFuel?.lowOf(c.m.base || c.m.id); if (t && lo != null) t.dataset.low = lo + '%'; else if (t) delete t.dataset.low; }
++    c.el.classList.toggle('mini', (innerWidth < 641 || !WRMe.named(data, c.m.base || c.m.id)) && !c.st.asking && c.st.state !== 'wait' && !!BOARD.of[c.m.id] && (innerWidth < 901 || innerHeight > innerWidth || Object.values(chars).some(o => o !== c && !o.el.hidden && o.room === c.room && o.st.state === 'work')));
+     if (!t || !t.offsetWidth) continue;   // display:none(쉬는 중 이름표 숨김)은 빼고
++    if (c.el.classList.contains('mini') && !c.el.classList.contains('sel')) { t.style.setProperty('--ty', '0px'); t.style.setProperty('--tx', '0px'); t.dataset.tx = 0; continue; }   // 표식만 있는 이름표는 제 머리 위에 둔다
+     const r = t.getBoundingClientRect(), k = r.width / t.offsetWidth || 1, ty = parseFloat(t.style.getPropertyValue('--ty')) || 0, tx = parseFloat(t.dataset.tx) || 0, b = c.el.getBoundingClientRect();
+     const fx = r.left - tx * k + r.width / 2, fy = b.bottom - b.height * .12;   // 발 자리 → 지금 선 방
+     T.push({ t, k, x0: r.left - tx * k, x1: r.right - tx * k, y0: r.top - ty * k, y1: r.bottom - ty * k, room: R.find(q => fx > q.left && fx < q.right && fy > q.top && fy < q.bottom) });
+@@ -1517,7 +1524,7 @@
    for (const id in chars) { const c = chars[id]; if (c.path.length) mv = true; try { tickChar(c, dt); } catch (e) { wrErr(e, id); } if (c.dying && c.el.hidden) { doorClear(c); c.el.remove(); delete chars[id]; } }
    paperTick(dt);   // 12/20: 사람이 움직인 다음에 종이를 옮김 — 뛰는 친구 손에서 종이가 한 박자 뒤처지던 것
    cardT += dt; tagT += dt;
@@ -69,7 +89,7 @@
    if ((moving && !mv) || cardT > 20) { cardT = 0; renderCards(); if (monRoom) renderMon(); }
    moving = mv;
    requestAnimationFrame(loop);
-@@ -1627,7 +1631,7 @@
+@@ -1627,16 +1634,18 @@
  /* ---------- 아래 상태 줄: 지금 대장 · 계정별 일 · 원주 날씨와 빛 ---------- */
  function renderBar() {
    const all = REAL(), L = all.find(c => c.m.leader);
@@ -78,7 +98,10 @@
    const W = all.filter(c => c.st.state === 'work' && c.st.kind), F = W.filter(isFit);
    const SP = all.filter(hasSpare);
    $('#bfit').innerHTML = (W.length ? `<b>✦ 주특기 맞춤</b> ${F.length}/${W.length}` : '') + (SP.length ? `${W.length ? ' · ' : ''}<b class="sp">⚡ 여유 연산</b> ${SP.map(c => esc(nmOf(c))).join('·')}` : '');
-@@ -1636,7 +1640,7 @@
+   $('#bfit').title = W.length ? W.map(c => `${nmOf(c)}: ${KNAME[c.st.kind] || c.st.kind}${isFit(c) ? ' ✦' : ' (주특기 ' + (c.m.goodT || '모름') + ')'}`).join('\n') : '';
++  const fuel = window.WRFuel?.strip({ usage: data?.usage, example: data?.usage_example, all, av, NM });   // 남은 사용량이 오면 팀별 점 대신 계기판
++  if (fuel) { $('#bteams').innerHTML = fuel; return; }
+   const T = [['A', '계정 A'], ['B', '계정 B'], ['구독', '구독 AI'], ['바깥', '바깥 동료']];
    $('#bteams').innerHTML = T.map(([k, n]) => {
      const g = all.filter(c => c.m.team === k); if (!g.length) return '';
      const w = g.filter(c => ['work', 'meet', 'deliver'].includes(c.st.state)).length, x = g.filter(c => c.st.state === 'wait' && !pipeW(c.st)).length, pw = g.filter(c => pipeW(c.st)).length;
@@ -89,16 +112,17 @@
  // 원주(37.34, 127.92) 날씨·해 뜨고 지는 시각 → 지도 빛(밤엔 일하는 방만 불이 켜짐), 비·눈 내림
 --- a/workroom/index.html
 +++ b/workroom/index.html
-@@ -14,6 +14,8 @@
+@@ -14,6 +14,9 @@
  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
  <link rel="stylesheet" href="wr.css?v=75">
  <link rel="stylesheet" href="flow.css?v=5">
 +<link rel="stylesheet" href="me.css?v=1">
 +<link rel="stylesheet" href="rail.css?v=1">
++<link rel="stylesheet" href="fuel.css?v=1">
  </head>
  <body>
  <!-- 잠금: 실적 레이더·자산관리사와 같은 비밀번호, 기기마다 1년 기억(서버 쿠키 Path=/api) -->
-@@ -42,7 +44,7 @@
+@@ -42,7 +45,7 @@
    </header>
  
    <main class="main">
@@ -107,10 +131,11 @@
      <section id="mapbox" class="mapbox" aria-label="작업실 전체 지도">
        <div id="map" class="map"></div>
        <div id="blockband" class="blockband ok" role="status" aria-live="polite"></div>
-@@ -124,9 +126,11 @@
+@@ -124,9 +127,12 @@
  <script src="house1/light.js?v=1" defer></script>
  <script src="house1/house.js?v=6" defer></script>
  <script src="goals.js?v=4" defer></script>
++<script src="fuel.js?v=1" defer></script>
 +<script src="rail.js?v=1" defer></script>
 +<script src="me.js?v=1" defer></script>
  <script src="flow.js?v=6" defer></script>

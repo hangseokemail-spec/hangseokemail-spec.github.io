@@ -94,3 +94,23 @@
 }
 @media (max-width:640px){.mc{grid-column:1/-1}.mdo.on{grid-template-columns:1fr}.clock{display:none}.src{flex:1}}
 @media (min-width:641px) and (max-width:900px),(min-width:641px) and (max-aspect-ratio:1/1){.mbad{grid-column:1/-1}.mbad .ml{min-height:36px}}
+/* 창이 낮아 넘치면 창 높이와 상관없이 한 줄씩으로 줄인다 */
+.tight .mls{gap:10px}.tight .mr:not(.end){display:grid;grid-template-columns:auto 1fr;gap:2px 8px;align-items:center}
+.tight .mr:not(.end) .mt{grid-column:1/-1}.tight .mr:not(.end) ol{display:flex}.tight .mr:not(.end) li>b,.tight .mr:not(.end) li>i,.tight .mr:not(.end) li+li::after{display:none}
+.tight .mr:not(.end) .mav{width:26px;height:26px;background-size:312px 26px;background-position:-156px 0;margin:0;border-width:2px}
+.tight .mr:not(.end) li+li{padding-left:12px}.tight .mr:not(.end) li+li::before{left:0;right:auto;width:11px;top:14px}
+.tight .mr:not(.end) .mw{display:block;font-size:13.5px;white-space:nowrap}
+/* 세로와 휴대폰: 할 일, 막힌 것, 다음 일정이 집보다 먼저 */
+@media (max-width:900px),(max-aspect-ratio:1/1){
+  .mbad.mbad,.mnext.mnext{order:-1;grid-column:auto;display:flex;gap:4px;padding:10px 12px;align-self:stretch}.mbad:not(:has(~.mnext)),.mdo:not(.on)~.mgoing~.mnext:not(.mbad~.mnext){grid-column:1/-1}
+  .mbad .ml:nth-of-type(n+2),.mnext .mn:nth-of-type(n+2){display:none}.mnext .n2{display:none}.mnext .n1{display:inline}
+  .mbad .mav{display:none}.mn{grid-template-columns:1fr;gap:0}.mn time b{display:inline;margin-right:4px}
+}
+@media (max-width:640px){.src .cn{display:none}}
+/* 이름표가 몰리는 곳에서는 지금 보이는 길의 둘만 이름을 쓰고 나머지는 목표 표식만. 누르면 이름이 나온다 */
+.map:not(.zoom) .ch.mini:not(.sel):not(:hover) .tag{font-size:0!important;padding:2px 5px!important}.map:not(.zoom) .ch.mini:not(.sel):not(:hover) .tag>*{display:none}
+.map:not(.zoom) .ch.mini:not(.sel):not(:hover) .tag::before{font-size:13px;margin:0}.map:not(.zoom) .ch.mini:not(.sel):not(:hover) .tag[data-low]::after{font-size:11px}
+/* 낮은 창에서도 넘기는 화살표가 보이게 */
+@media (max-height:860px) and (min-width:901px){.mr:not(.end) li+li{padding-left:19px!important}.mr:not(.end) li+li::before{width:13px!important;left:1px!important}.mr:not(.end) li+li::after{display:block!important;right:auto!important;left:12px!important;top:8.5px!important}}
+.tight .mr:not(.end) li+li{padding-left:19px}.tight .mr:not(.end) li+li::before{width:13px;left:1px}.tight .mr:not(.end) li+li::after{display:block;right:auto;left:12px;top:9.5px}
+.ml small{word-break:keep-all}
