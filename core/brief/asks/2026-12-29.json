@@ -6,6 +6,11 @@
    "type": "news",
    "src": [
     {
+     "name": "AP통신(PBS)",
+     "url": "https://www.pbs.org/newshour/politics/trump-says-he-wont-sign-ai-chips-export-control-bill-but-it-can-become-law-without-him",
+     "grade": "A"
+    },
+    {
      "name": "로이터(WHTC)",
      "url": "https://whtc.com/2026/12/18/exclusive-huawei-targets-over-2-million-ai-chips-in-2027-but-memory-shortage-threatens-goal-sources-say/",
      "grade": "A"
@@ -36,7 +41,7 @@
      "grade": "A"
     },
     {
-     "name": "카운터포인트리서치",
+     "name": "카운터포인트",
      "url": "https://counterpointresearch.com/en/insights/global-hbm-market-share-q2-2026",
      "grade": "A"
     },
@@ -46,7 +51,7 @@
      "grade": "A"
     },
     {
-     "name": "엔비디아 분기 보고서",
+     "name": "엔비디아 보고서",
      "url": "https://www.sec.gov/Archives/edgar/data/1045810/000104581026000101/nvda-20261025.htm",
      "grade": "A"
     }
@@ -466,9 +471,9 @@
      "date": "2026-12-28"
     },
     {
-     "v": "10번 중 8",
+     "v": "20번 중 12",
      "u": "번",
-     "what": "최근 10년 중 오른 해",
+     "what": "최근 20년 중 오른 해",
      "date": "2026-12-28"
     }
    ]
@@ -536,9 +541,9 @@
      "date": "2026-12-28"
     },
     {
-     "v": "83.17",
+     "v": "90.80",
      "u": "",
-     "what": "브렌트유 2026-12-15 종가",
+     "what": "브렌트유 2026-12-24 종가(공격 전 마지막 거래일)",
      "date": "2026-12-28"
     },
     {

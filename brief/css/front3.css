@@ -26,7 +26,7 @@ body.l3 .bf-mast i{color:#7d5c18}body.l3 .arch select{min-height:44px;font-size:
 .s3 .fig{border-top:2px solid var(--ink);padding-top:8px}.s3 .fig small{display:block}
 .s3 .share{display:grid;grid-template-columns:86px 1fr;gap:12px 14px;align-items:center;margin-top:14px}.s3 .share div{display:flex}.s3 .share i{font-size:14px;font-weight:700;line-height:40px;padding-left:12px;background:var(--sand);white-space:nowrap}.s3 .share .on{background:var(--green);color:#fff}.s3 .share .etc{background:var(--track)}
 .s3 .gap{display:grid;grid-template-columns:auto 1fr auto;gap:12px 14px;align-items:center;margin-top:14px}.s3 .gap .t{height:40px}.s3 .gap i{display:block;height:100%;background:var(--sand)}.s3 .gap .on{background:var(--green)}
-.s3 .dots{display:flex;gap:7px}.s3 .dots i{width:24px;height:24px;border-radius:50%;border:2px solid var(--sand)}.s3 .dots .f{background:var(--sand)}.s3 .dots.on i{border-color:var(--green)}.s3 .dots.on .f{background:var(--green)}
+.s3 .dots{display:flex;gap:7px}.s3 .dots i{flex:none;width:24px;height:24px;border-radius:50%;border:2px solid var(--sand)}.s3 .dots .f{background:var(--sand)}.s3 .dots.on i{border-color:var(--green)}.s3 .dots.on .f{background:var(--green)}
 .s3 .made{display:grid;grid-template-columns:auto 1fr auto;gap:10px 18px;align-items:center;margin-top:12px}.s3 .ten{display:grid;grid-template-columns:auto 1fr auto;gap:14px 18px;align-items:center;margin-top:16px}.s3 .ten small{text-align:right;white-space:nowrap}
 .s3 .day.big{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:12px}.s3 .day.big i{font-weight:700;background:var(--track);padding:10px;min-height:66px;font-size:16px;line-height:1.4}.s3 .day.big u{display:block;font-size:14px;font-weight:600}.s3 .day.big .on{background:var(--green);color:#fff}.s3 .day.big .wait{background:none;outline:2px dashed var(--sand);outline-offset:-2px}
 .s3 .pic{height:64px;max-width:none;margin:6px 0 0;padding:0;display:flex;align-items:flex-end;gap:6px}.s3 .fig .pic{height:128px;margin-top:12px}
@@ -72,10 +72,11 @@ body.l3 .bf-mast i{color:#7d5c18}body.l3 .arch select{min-height:44px;font-size:
   .s3 :is(.lead,.verdict,.market,.chk,.judge,.arts){grid-template-columns:1fr}.s3 .judge{gap:4px}.s3 .judge>div:first-child{display:flex;gap:12px;align-items:baseline}
   .s3 .stage{gap:0 12px;border-left:0;padding-left:0;border-top:1px solid var(--rule);padding-top:7px}.s3 .stage p{display:block}
   .s3 .share{grid-template-columns:1fr;gap:4px}.s3 .share i{font-size:13px;padding-left:8px}.s3 .gap{grid-template-columns:1fr auto;gap:4px 10px}.s3 .gap .t{height:24px}.s3 .gap>span:nth-child(3n+1),.s3 .ten>span:nth-child(3n+1){grid-column:1/-1}
-  .s3 .dots i{width:20px;height:20px}.s3 .ten{grid-template-columns:1fr auto;gap:6px 10px}.s3 .made{gap:10px 8px}.s3 .made .dots{gap:4px}.s3 .made .dots i{width:17px;height:17px}.s3 .day.big{grid-template-columns:1fr}.s3 .day.big i{min-height:0}
+  .s3 .dots i{width:20px;height:20px}.s3 .ten{grid-template-columns:1fr auto;gap:6px 10px}.s3 .ten .dots{gap:5px}.s3 .ten .dots i{width:17px;height:17px}.s3 .made{gap:10px 8px}.s3 .made .dots{gap:4px}.s3 .made .dots i{width:17px;height:17px}.s3 .day.big{grid-template-columns:1fr}.s3 .day.big i{min-height:0}
   .s3 .verdict>div,.s3 .chk>div,.s3 .chk>div+div{border-left:0;border-top:1px solid var(--rule);padding:12px 0}.s3 .verdict>div:first-child,.s3 .chk>div:first-child{border-top:0}.s3 .market{gap:10px}
   .s3 .arts li,.s3 .arts li:first-child{border-left:0;border-top:1px solid var(--rule);padding:14px 0 6px}.s3 .arts li:first-child{border-top:0}.s3 .pic{height:56px}.s3 .fig .pic{height:112px}.s3 .arts .nx{white-space:normal}.s3 .pic.day i{line-height:40px}
   .s3 .art{display:flex;flex-direction:column;gap:22px}.s3 :is(.body,.side){display:contents}
   .s3 .body section:nth-child(1){order:1}.s3 .side .fig:nth-child(1){order:2}.s3 .body section:nth-child(2){order:3}.s3 .side .fig:nth-child(2){order:4}.s3 .body section:nth-child(3){order:5}.s3 .side .fig:nth-child(3){order:6}.s3 .side .chk{order:7}
   .s3-back span{font-size:12px}
 }
+.s3 .stage :is(p,span,strong){text-align:left!important}
