@@ -54,3 +54,7 @@ h1{font-size:64px;line-height:1.22;letter-spacing:-.045em;font-weight:800;text-w
 .crew .ch,.crew .unknown .ch,.crew .given .ch{filter:none;opacity:1}
 .foot b{letter-spacing:-.02em}@media (min-width:1251px) and (min-height:761px){.foot b{font-size:18px}.foot li,.foot p{font-size:16px;line-height:1.45}}
 .crew b,.crew p{overflow-wrap:anywhere}
+/* 다섯째 판: 덜어 내기 */
+@media (min-width:1251px) and (min-height:761px){.crew b{font-size:20px}.crew p,.crew .who{font-size:16px}.more b{font-size:22px}.foot b{font-size:19px}.foot .d{font-size:56px}.foot .lamp .o{margin-top:18px}}
+.foot .lamp .o{--cols:8;gap:7px}
+.crew .unknown .ch{opacity:.9}

@@ -47,3 +47,8 @@ h1{font-size:66px;line-height:1.17;letter-spacing:-.055em;font-weight:800;margin
 .wide .big{white-space:nowrap}.free .p0 .big{display:block}.free .p0 .big small{display:block;margin:22px 0 0 14px}.free .p0 .big small br{display:none}.free .p0 .big small{font-size:24px;letter-spacing:-.03em;white-space:nowrap}
 @media (min-width:1251px) and (min-height:761px){.wide .big{font-size:80px}}
 .r .big{white-space:nowrap}@media (max-width:600px){.r .big{font-size:50px}}
+/* 다섯째 판: 덜어 내기 */
+:root{--g:#b5e98f}.p1{background:#ffe98a}
+.r.apps{display:block}.r.apps h2{font-size:18px;margin:0}
+@media (orientation:landscape) and (min-width:900px){.p0{flex:3 0 auto}.plane:not(.p0){flex:1 0 auto}}
+@media (min-width:1251px) and (min-height:761px){.r .li li{font-size:20px}.r .li .meta{font-size:16px}.r h2{font-size:17px}.r .li{gap:12px}.r .li .sep{font-size:16px;font-weight:600;padding-top:12px}.plane b{font-size:32px}.plane .meta{font-size:17px}.lamp .o{--cols:16}.free .lamp{max-width:640px}.free .r .li li{font-size:21px}}
