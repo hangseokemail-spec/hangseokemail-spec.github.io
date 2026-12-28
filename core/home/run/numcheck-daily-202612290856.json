@@ -1,0 +1,10 @@
+{
+ "job": "numcheck-daily",
+ "why": "after",
+ "slot": "",
+ "slot_date": "",
+ "changed": [
+  "brief-release"
+ ],
+ "at": "2026-12-29T08:56:17+09:00"
+}
