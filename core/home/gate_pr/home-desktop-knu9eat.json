@@ -22,6 +22,8 @@
   "brief webkit 1/6: 끝 코드 1 · 371초",
   "brief webkit 2/6: 끝 코드 1 · 368초",
   "06:23 CPU 82.3% · 남은 메모리 11.7GB · 그래픽 0% · webkit 60% · 그 밖 15% · node 9% · playwright 2% · claude 1%",
-  "brief webkit 3/6: 끝 코드 0 · 377초"
+  "brief webkit 3/6: 끝 코드 0 · 377초",
+  "06:25 CPU 100.0% · 남은 메모리 10.8GB · 그래픽 0% · webkit 61% · node 20% · 그 밖 8% · python 4% · playwright 3%",
+  "06:27 CPU 99.0% · 남은 메모리 10.4GB · 그래픽 0% · webkit 63% · 그 밖 20% · node 9% · playwright 3% · claude 1%"
  ]
 }
