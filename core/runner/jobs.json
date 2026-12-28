@@ -19492,6 +19492,39 @@
    "note": "12/28 22:22 석스님 \"너가 할 수 있는 모든 걸 해..다만 지속 가능한 방식으로\": 자료가 비거나 늦으면 만드는 작업을 하루 두 번까지 스스로 깨우고, 하루 넘게 낫지 않으면 전략실 편지. AI 0. 꺼 둔 작업, 발행 작업, AI 작업은 깨우지 않음(core/ops/normal/heal.py). 12/29 09:15 금융 다시 켜기 2단계(고장 알림)에서 켤 것",
    "enabled": false,
    "fin_stop": "2026-12-28T22:45+09:00"
+  },
+  {
+   "name": "firm-expect",
+   "label": "지금 주가가 요구하는 실적",
+   "lane": "signal",
+   "priority": 5,
+   "repo": "seoks-ledger",
+   "cron": [
+    "5 9 * * 2-6"
+   ],
+   "after": [
+    "radar-numbers"
+   ],
+   "late_ok_min": 600,
+   "cmd": [
+    "python3 future/firm/expect/run.py"
+   ],
+   "timeout_min": 5,
+   "nice": 15,
+   "mem_mb": 80,
+   "mem_src": "추정(표준 라이브러리, 몇 초)",
+   "commit": {
+    "paths": [
+     "future/firm/expect"
+    ],
+    "message": "지금 주가가 요구하는 실적 {kst_date} {kst_hm}(서버 firm-expect)",
+    "always": true
+   },
+   "where": "server",
+   "where_why": "공동 시세 풀이 서버에 있음",
+   "note": "12/29 06:45 석스님 \"내가 하는 말은 언제나 지속적인 퍼포먼스를 원하는거지 1회용이 아니야\". 주가, 분기 보고서(filings-pull), 분기 숫자(radar-numbers)가 바뀌면 회사마다 다시 셈하고 지난 요구를 실제와 견줌. 새로 받는 자료 없음, AI 0. 쓰는 법 장부 future/firm/expect/README.md. 장부 가지가 main에 합쳐진 뒤에 켤 것. 셈하지 못한 회사가 있으면 실패로 끝나 알림이 가고, 나머지 회사는 그대로 올라감(이유는 status.json)",
+   "enabled": false,
+   "fin_stop": "2026-12-28T20:07+09:00"
   }
  ],
  "server": {
