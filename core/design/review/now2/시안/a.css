@@ -60,3 +60,18 @@ h2{font-size:22px;font-weight:800;color:var(--ink);border-bottom:3px solid var(-
 .rest .today .side{justify-content:flex-start;gap:14px;align-items:baseline}.rest .today .side span{display:flex;gap:12px;align-items:baseline;flex-direction:row-reverse}
 @media (min-width:1251px) and (min-height:761px){.low .lamp .o{--cols:4;--big:60px;gap:12px;margin:22px 0 20px}.low .lamp b{font-size:24px}.low .lamp .back{font-size:18px}.low .lamp i{border-width:3px}}
 @media (max-width:1250px) and (min-width:900px) and (orientation:landscape){.low .lamp .o{--cols:4;--big:36px;gap:9px}}
+/* 여섯째 판 */
+.low li.unknown,.low li.given{color:#1c3550}.send:disabled{display:none}
+.opts.pics button{flex-direction:row;justify-content:flex-start;gap:16px}.opts.pics button em{margin-left:-6px}
+@media (min-width:900px) and (orientation:landscape){.opts.pics button{flex-wrap:wrap;flex-direction:column;align-items:flex-start;justify-content:flex-end;flex-wrap:nowrap;position:relative}.opts.pics em{position:absolute;right:16px;top:16px}}
+@media (min-width:1251px) and (min-height:761px){.today:not(.x) .num{font-size:92px}.rest .today .num{font-size:min(29vw,392px)}.today .top{padding:16px 0 12px}.opts.pics{--pic:212px}.opts.pics button{padding:18px}.more b{font-size:23px}}
+@media (max-width:1250px) and (min-width:900px) and (orientation:landscape){.today .num{font-size:76px}.rest .today .num{font-size:min(29vw,290px)}.opts.pics{--pic:150px}.opts.pics button{padding:14px}}
+@media (min-width:1251px) and (max-height:760px){.opts.pics{--pic:118px}.opts.pics button{flex-direction:row;align-items:center;justify-content:flex-start}}
+@media (orientation:portrait){.opts.pics{--pic:120px}}
+@media (min-width:1251px) and (min-height:761px){.cnt{font-size:34px;letter-spacing:-.04em;margin-top:20px}.today h1{margin-top:4px!important}.opts.pics{--pic:204px}.rest .low .lamp .o{row-gap:34px}}
+@media (max-width:1250px) and (min-width:900px) and (orientation:landscape){.cnt{font-size:27px;letter-spacing:-.04em;margin-top:14px}.rest .low .lamp .o{row-gap:22px}}
+@media (min-width:1251px) and (max-height:760px){.cnt{font-size:24px;margin-top:10px}.low .lamp .o{--big:34px}}
+@media (orientation:portrait) and (min-width:900px){.cnt{font-size:32px}.opts.pics{--pic:150px}}
+.opts span{word-break:keep-all;overflow-wrap:normal}
+@media (orientation:portrait) and (min-width:601px){.opts.pics button{flex-direction:column;align-items:flex-start;justify-content:flex-end;position:relative;padding:16px}.opts.pics em{position:absolute;right:14px;top:14px}.low .lamp .o{--big:44px;gap:10px}.low .lamp b{font-size:21px}}
+@media (orientation:portrait) and (min-width:900px){.opts.pics{--pic:140px}}

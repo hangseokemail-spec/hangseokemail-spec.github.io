@@ -52,3 +52,20 @@ h1{font-size:66px;line-height:1.17;letter-spacing:-.055em;font-weight:800;margin
 .r.apps{display:block}.r.apps h2{font-size:18px;margin:0}
 @media (orientation:landscape) and (min-width:900px){.p0{flex:3 0 auto}.plane:not(.p0){flex:1 0 auto}}
 @media (min-width:1251px) and (min-height:761px){.r .li li{font-size:20px}.r .li .meta{font-size:16px}.r h2{font-size:17px}.r .li{gap:12px}.r .li .sep{font-size:16px;font-weight:600;padding-top:12px}.plane b{font-size:32px}.plane .meta{font-size:17px}.lamp .o{--cols:16}.free .lamp{max-width:640px}.free .r .li li{font-size:21px}}
+/* 여섯째 판: 한 색의 짙고 옅음으로 하실 일을 나눈다. 없는 날은 면이 위쪽 띠로 접힌다 */
+:root{--g:#a8e37c}.p1{background:#cdf0b0}.p2{background:#ddf5c8}.p3{background:#eaf9dc}.send:disabled{display:none}.r.apps{display:grid}.r.apps h2{font-size:inherit;margin-top:9px}
+.opts.pics button{justify-content:flex-start;gap:20px;padding:14px 18px}.opts.pics em{margin-left:-8px}.opts{--pic:120px}
+.r .lamp .o{margin:4px 0 12px}
+@media (min-width:1251px) and (min-height:761px){.opts{--pic:176px}.r .li li{font-size:22px}.r .li .meta{font-size:17px}.r .li{gap:16px}.r.stuck .big{font-size:92px}.r{grid-template-columns:96px minmax(0,1fr)}.r .big{font-size:76px}.r .li .sep{font-size:17px}.r.apps h2,.r h2{font-size:18px}.lamp b{font-size:22px}}
+@media (max-width:1250px) and (min-width:900px) and (orientation:landscape){.r .li li{font-size:18px}.r .li{gap:9px}.r .li .meta,.r .li .sep{font-size:15px}.r h2,.r.apps h2{font-size:15px}.lamp b{font-size:18px}}
+@media (min-width:1251px) and (max-height:760px){.opts{--pic:104px}.r .li li{font-size:17px}.r .li{gap:6px}.r .li .meta,.r .li .sep{font-size:15px}.lamp b{font-size:17px}.r .lamp .o{margin:2px 0 6px}.lamp summary{min-height:0}}
+@media (min-width:900px) and (orientation:landscape){html.free #app{grid-template-columns:minmax(0,1fr);grid-template-rows:auto 1fr}.free .p0{display:grid;grid-template-columns:auto 1fr;column-gap:48px;align-items:center;padding:38px 52px}.free .p0 .big{grid-row:1/4;font-size:190px;display:flex!important;align-items:flex-end}.free .p0 .big small{margin:0 0 2px 16px;font-size:24px}.free .p0 .big small br{display:inline}.free .p0 h1{font-size:60px;margin:0;align-self:end}.free .p0 h1:nth-child(3){}.free .p0 .why{align-self:start;font-size:22px}
+.free .rows{display:grid;grid-template-columns:1.35fr 1fr;grid-template-rows:auto 1fr;gap:40px 48px;align-content:start}.free .wide{grid-column:1/-1}}
+@media (min-width:1251px) and (min-height:761px){.free .wide .big{font-size:104px}.free .wide b{font-size:24px}.free .r .li{gap:20px}.free .lamp .o{--cols:8;--big:40px;gap:10px}}
+@media (min-width:900px) and (orientation:landscape) and (max-height:830px){.free .p0{padding:22px 40px}.free .p0 .big{font-size:130px}.free .p0 h1{font-size:44px}.free .p0 .why{font-size:17px}.free .rows{gap:22px 36px;padding:26px 40px 20px}.free .wide .big{font-size:74px}.free .lamp .o{--cols:8;--big:30px}}
+@media (min-width:900px) and (orientation:landscape){.free .rows{align-content:stretch}.free .rows .r{grid-template-rows:1fr;align-content:stretch}.free .r .li{align-content:space-between}.free .r .lamp .o{--cols:4;row-gap:18px}}
+@media (min-width:1251px) and (min-height:761px){.free .r .lamp .o{--big:64px;gap:22px 18px}}
+@media (max-width:1250px) and (min-width:900px) and (orientation:landscape){.opts{--pic:158px}.opts.pics button{padding:12px 14px}.free .r .lamp .o{--big:50px}}
+@media (min-width:1251px) and (max-height:760px){.opts{--pic:138px}.free .r .lamp .o{--cols:8;--big:44px}}
+@media (orientation:portrait) and (min-width:900px){.opts{--pic:170px}}
+.opts span{word-break:keep-all;overflow-wrap:normal}@media (min-width:900px) and (orientation:landscape){.free .rows{padding-bottom:66px}}
