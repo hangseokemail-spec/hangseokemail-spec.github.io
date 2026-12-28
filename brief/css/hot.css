@@ -140,3 +140,4 @@ li.hx-origw{padding:0 0 8px 18px}
 .hx-dbig .hx-bl{font-size:13.5px}
 /* 12/13 GPT 검토 14번 — 총평 근거에서 왔을 때 '‹ 총평'(닫으면 읽던 자리로) */
 .hx-nav .hx-back{width:auto;padding:0 12px;font-size:14px;margin-right:auto}
+@media (max-width:640px){.hn-d .core{padding-right:4px}}   /* 사파리는 맞춘 줄이 셈보다 2px 넓게 그려져 칸을 넘었다(12/28 화면 문) */

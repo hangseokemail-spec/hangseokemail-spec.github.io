@@ -27,7 +27,7 @@ const GLOSS = {
   '지정가': '"이 가격까지 내려오면 산다(올라오면 판다)"처럼 가격을 정해 두는 주문. 그 가격에 이르지 않으면 체결되지 않는다.',
   '시장가': '가격을 정하지 않고 지금 시장 가격에 바로 사고파는 주문. 모델에서는 다음 장이 열릴 때 가격(시가)으로 체결한다.',
   '시가': '그날 장이 처음 열릴 때의 가격.',
-  '종가': '그날 장이 닫힐 때의 가격. 손절과 신호는 종가로 판정한다.',
+  '종가': '그날 장이 닫힐 때의 가격.',
   '손절': '가격이 정해 둔 선 아래로 내려가면 더 큰 손실을 막으려고 파는 것.',
   '반일장': '미국 공휴일 앞뒤로 오후 1시에 일찍 닫는 날. 거래가 적어 가격이 왜곡되기 쉽다.',
   'FOMC': '미국 연준이 기준금리를 정하는 회의. 결과가 주식·채권 시장 전체에 큰 영향을 준다.',
@@ -108,6 +108,8 @@ const pop = $('#pop');
 document.addEventListener('click', ev => {
   const t = ev.target.closest('.term');
   if (!t) { if (!ev.target.closest('#pop')) { pop.classList.remove('on', 'mv'); popSeq++; } return; }
+  if (pop.classList.contains('on') && pop.term === t) { ev.preventDefault(); pop.classList.remove('on', 'mv'); popSeq++; return; }   // 같은 낱말을 다시 누르면 닫힌다
+  pop.term = t;
   ev.preventDefault(); pop.classList.remove('mv'); popSeq++;
   pop.innerHTML = `<b>${esc(t.dataset.k)}</b>${esc(GLOSS[t.dataset.k] || INFO[t.dataset.k] || '')}`;
   pop.classList.add('on');

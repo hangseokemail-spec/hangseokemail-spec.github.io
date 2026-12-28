@@ -19,7 +19,13 @@
     {"key": "lead_box", "from": "2026-12-15", "value": "lead", "note": "옆칸 meaning.lead{text,talk} 대장 업종 칸 필수"},
 
     {"key": "layout", "until": "2026-12-14", "value": null},
-    {"key": "layout", "from": "2026-12-15", "value": 2, "override": "layout", "note": "겉봉 layout 2(격자·짧은 상세) — balance.json {\"layout\": 1}이면 그날 옛 화면"},
+    {"key": "layout", "from": "2026-12-29", "value": 3, "note": "새 첫 장(총평 한 편 + 기사 2~8편, 기사는 한 쪽 완결). 석스님 12/28 20:07. 칸 검사 core/brief/tools/sheet3.py, 화면 brief/front3.js"},
+    {"key": "layout", "from": "2026-12-15", "until": "2026-12-28", "value": 2, "override": "layout", "note": "겉봉 layout 2(격자·짧은 상세) — balance.json {\"layout\": 1}이면 그날 옛 화면"},
+
+    {"key": "hot_min", "until": "2026-12-28", "value": 7, "note": "핫이슈 최소·최대 편수(12/8 12:25)"},
+    {"key": "hot_min", "from": "2026-12-29", "value": 2, "note": "새 첫 장: 평소 4편. 확인된 기사가 두 편뿐이면 두 편과 front.short_note(대기 사유)를 싣는다(12/28 대협의회)"},
+    {"key": "hot_max", "until": "2026-12-28", "value": 12},
+    {"key": "hot_max", "from": "2026-12-29", "value": 8},
 
     {"key": "no_debate", "until": "2026-12-14", "value": false},
     {"key": "no_debate", "from": "2026-12-15", "value": true, "note": "논쟁(debate)·사건 확률 풀이(desk_reads.odds) 안 씀 — 반론 기자는 contra만"},

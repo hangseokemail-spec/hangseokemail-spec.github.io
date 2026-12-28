@@ -1,0 +1,845 @@
+{
+ "ed": "2026-12-29",
+ "cards": [
+  {
+   "event_id": "cl:2026-12-29:cn",
+   "type": "news",
+   "src": [
+    {
+     "name": "반도체 기사 아래 목록"
+    },
+    {
+     "name": "AP통신(PBS)",
+     "url": "https://www.pbs.org/newshour/politics/trump-says-he-wont-sign-ai-chips-export-control-bill-but-it-can-become-law-without-him",
+     "grade": "A"
+    },
+    {
+     "name": "로이터(WHTC)",
+     "url": "https://whtc.com/2026/12/18/exclusive-huawei-targets-over-2-million-ai-chips-in-2027-but-memory-shortage-threatens-goal-sources-say/",
+     "grade": "A"
+    },
+    {
+     "name": "로이터(야후)",
+     "url": "https://finance.yahoo.com/sectors/technology/articles/chinese-chipmakers-claim-nearly-half-091441757.html",
+     "grade": "A"
+    },
+    {
+     "name": "로이터(마켓스크리너)",
+     "url": "https://www.marketscreener.com/news/nvidia-s-china-ai-chip-share-falls-as-huawei-closes-gap-report-finds-ce785dddda8bf220",
+     "grade": "A"
+    },
+    {
+     "name": "차이신 글로벌",
+     "url": "https://www.caixinglobal.com/2026-12-23/in-depth-chinas-ai-chip-push-faces-a-looming-memory-bottleneck-102518394.html",
+     "grade": "A"
+    },
+    {
+     "name": "더넥스트웹",
+     "url": "https://thenextweb.com/news/cxmt-hbm3e-ai-memory-low-yields-reuters",
+     "grade": "A"
+    },
+    {
+     "name": "아주프레스",
+     "url": "https://ajupress.com/view/20261227095623258",
+     "grade": "A"
+    },
+    {
+     "name": "카운터포인트",
+     "url": "https://counterpointresearch.com/en/insights/global-hbm-market-share-q2-2026",
+     "grade": "A"
+    },
+    {
+     "name": "세미애널리시스",
+     "url": "https://newsletter.semianalysis.com/p/chinas-cxmt-is-set-to-challenge-dram",
+     "grade": "A"
+    },
+    {
+     "name": "엔비디아 보고서",
+     "url": "https://www.sec.gov/Archives/edgar/data/1045810/000104581026000101/nvda-20261025.htm",
+     "grade": "A"
+    }
+   ],
+   "nums": [
+    {
+     "v": "47",
+     "u": "%",
+     "what": "올해 상반기 중국 AI 칩 출하 중 중국 업체 다섯 곳의 비중(28+7+5+4+3)",
+     "date": "2026-06-30"
+    },
+    {
+     "v": "34",
+     "u": "%",
+     "what": "같은 집계의 엔비디아 비중",
+     "date": "2026-06-30"
+    },
+    {
+     "v": "55",
+     "u": "%",
+     "what": "2025년 엔비디아 비중",
+     "date": ""
+    },
+    {
+     "v": "41",
+     "u": "%",
+     "what": "2025년 중국 업체 비중",
+     "date": ""
+    },
+    {
+     "v": "4",
+     "u": "%",
+     "what": "2025년 AMD 비중",
+     "date": ""
+    },
+    {
+     "v": "19",
+     "u": "%",
+     "what": "올해 상반기 그 밖의 비중(100-47-34)",
+     "date": "2026-06-30"
+    },
+    {
+     "v": "28",
+     "u": "%",
+     "what": "올해 상반기 화웨이 비중",
+     "date": "2026-06-30"
+    },
+    {
+     "v": "19",
+     "u": "%",
+     "what": "올해 상반기 T-헤드·캄브리콘·쿤룬신·하이곤 비중 합",
+     "date": "2026-06-30"
+    },
+    {
+     "v": "201",
+     "u": "만 개",
+     "what": "올해 상반기 중국 AI 칩 출하",
+     "date": "2026-06-30"
+    },
+    {
+     "v": "200",
+     "u": "만 개",
+     "what": "화웨이 2027년 출하 목표(넘게)",
+     "date": "2026-12-18"
+    },
+    {
+     "v": "80",
+     "u": "만 개",
+     "what": "중국산 HBM3E로 만들 수 있는 2027년 AI 칩, 모건스탠리 추정",
+     "date": "2026-12-18"
+    },
+    {
+     "v": "4",
+     "u": "개쯤",
+     "what": "CXMT HBM3E 열 개 중 쓸 수 있는 것, 모건스탠리 40% 추정",
+     "date": ""
+    },
+    {
+     "v": "7",
+     "u": "개쯤",
+     "what": "SK하이닉스 HBM3E 열 개 중 쓸 수 있는 것, 로이터 10/28 약 70%",
+     "date": "2026-10-28"
+    },
+    {
+     "v": "2027",
+     "u": "년",
+     "what": "중국 업체 여럿이 재고로 출하할 수 있다고 말한 때까지, 차이신",
+     "date": "2026-12-28"
+    },
+    {
+     "v": "83",
+     "u": "%",
+     "what": "2분기 세계 HBM 매출 중 SK하이닉스와 삼성전자",
+     "date": "2026-06-30"
+    },
+    {
+     "v": "1",
+     "u": "%",
+     "what": "2025년 세계 HBM 웨이퍼 공급 중 CXMT, 세미애널리시스",
+     "date": ""
+    }
+   ]
+  },
+  {
+   "event_id": "cl:2026-12-29:chips",
+   "type": "news",
+   "src": [
+    {
+     "name": "이 기사 아래 목록"
+    },
+    {
+     "name": "AP통신(PBS 게재)",
+     "url": "https://www.pbs.org/newshour/politics/trump-says-he-wont-sign-ai-chips-export-control-bill-but-it-can-become-law-without-him",
+     "grade": "A"
+    },
+    {
+     "name": "미국 상원 법안 원문",
+     "url": "https://docs.house.gov/billsthisweek/20261221/ROS26J83.pdf",
+     "grade": "A"
+    },
+    {
+     "name": "엔비디아 분기 실적 발표",
+     "url": "https://www.sec.gov/Archives/edgar/data/0001045810/000104581026000088/q3fy27pr.htm",
+     "grade": "A"
+    },
+    {
+     "name": "스톡타이탄 칩 비교",
+     "url": "https://www.stocktitan.net/articles/ai-chip-export-bill-nvidia-h200-china-2026",
+     "grade": "A"
+    },
+    {
+     "name": "한국경제",
+     "url": "https://www.hankyung.com/article/2026122136681",
+     "grade": "A"
+    },
+    {
+     "name": "글로벌이코노믹",
+     "url": "https://www.g-enews.com/article/World/2026/12/202612261723476575fbbec65dfb_1",
+     "grade": "A"
+    },
+    {
+     "name": "엔비디아 분기 보고서",
+     "url": "https://www.sec.gov/Archives/edgar/data/1045810/000104581026000101/nvda-20261025.htm",
+     "grade": "A"
+    }
+   ],
+   "nums": [
+    {
+     "v": "21,000",
+     "u": "",
+     "what": "금지 기준 총연산성능(TPP)",
+     "date": "2026-12-28"
+    },
+    {
+     "v": "6,500",
+     "u": "GB",
+     "what": "금지 기준 메모리 대역폭",
+     "date": "2026-12-28"
+    },
+    {
+     "v": "1,300",
+     "u": "억 달러",
+     "what": "엔비디아 4분기 매출 전망",
+     "date": "2026-12-28"
+    },
+    {
+     "v": "4",
+     "u": "배",
+     "what": "벌금 상한(거래액 대비)",
+     "date": "2026-12-28"
+    },
+    {
+     "v": "6,500",
+     "u": "GB/s",
+     "what": "금지 기준 대역폭(표)",
+     "date": "2026-12-28"
+    },
+    {
+     "v": "15,832",
+     "u": "",
+     "what": "H200 총연산성능",
+     "date": "2026-12-28"
+    },
+    {
+     "v": "4,800",
+     "u": "GB/s",
+     "what": "H200 메모리 대역폭",
+     "date": "2026-12-28"
+    },
+    {
+     "v": "20,919",
+     "u": "",
+     "what": "MI325 총연산성능(약)",
+     "date": "2026-12-28"
+    },
+    {
+     "v": "6,000",
+     "u": "GB/s",
+     "what": "MI325 메모리 대역폭",
+     "date": "2026-12-28"
+    },
+    {
+     "v": "55,200",
+     "u": "",
+     "what": "MI350X 총연산성능",
+     "date": "2026-12-28"
+    },
+    {
+     "v": "8,000",
+     "u": "GB/s",
+     "what": "MI350X 메모리 대역폭",
+     "date": "2026-12-28"
+    },
+    {
+     "v": "120",
+     "u": "만 달러",
+     "what": "민사 제재금 상한(정액)",
+     "date": "2026-12-28"
+    }
+   ]
+  },
+  {
+   "event_id": "cl:2026-12-29:kospi",
+   "type": "news",
+   "src": [
+    {
+     "name": "한국 증시 기사 아래 목록"
+    },
+    {
+     "name": "비즈니스코리아",
+     "url": "https://www.businesskorea.co.kr/news/articleView.html?idxno=284791",
+     "grade": "A"
+    },
+    {
+     "name": "한국경제TV",
+     "url": "https://www.wowtv.co.kr/NewsCenter/News/Read?articleId=A202612280172",
+     "grade": "A"
+    },
+    {
+     "name": "매일신문(대주주 기준)",
+     "url": "https://www.imaeil.com/page/view/2026101422320572870",
+     "grade": "A"
+    },
+    {
+     "name": "야후 파이낸스 코스피 종가",
+     "url": "https://finance.yahoo.com/quote/%5EKS11/history/",
+     "grade": "A"
+    }
+   ],
+   "nums": [
+    {
+     "v": "2.05",
+     "u": "%",
+     "what": "코스피 12/28 하락률",
+     "date": "2026-12-28"
+    },
+    {
+     "v": "5,139.09",
+     "u": "",
+     "what": "코스피 12/28 종가",
+     "date": "2026-12-28"
+    },
+    {
+     "v": "2조1,605",
+     "u": "억원",
+     "what": "개인 순매도",
+     "date": "2026-12-28"
+    },
+    {
+     "v": "1조7,012",
+     "u": "억원",
+     "what": "기관 순매수",
+     "date": "2026-12-28"
+    },
+    {
+     "v": "5,256",
+     "u": "억원",
+     "what": "외국인 순매수",
+     "date": "2026-12-28"
+    },
+    {
+     "v": "50",
+     "u": "억원",
+     "what": "대주주 기준 금액",
+     "date": "2026-12-28"
+    },
+    {
+     "v": "3.74",
+     "u": "%",
+     "what": "SK하이닉스 12/28 하락률",
+     "date": "2026-12-28"
+    },
+    {
+     "v": "2.72",
+     "u": "%",
+     "what": "삼성전자 12/28 하락률",
+     "date": "2026-12-28"
+    },
+    {
+     "v": "60",
+     "u": "%",
+     "what": "20년 상승 비율",
+     "date": "2026-12-28"
+    },
+    {
+     "v": "55",
+     "u": "%",
+     "what": "평소 10거래일 상승 비율",
+     "date": "2026-12-28"
+    },
+    {
+     "v": "+0.68",
+     "u": "%",
+     "what": "2022 당일",
+     "date": "2026-12-28"
+    },
+    {
+     "v": "−2.24",
+     "u": "%",
+     "what": "2022 다음 날",
+     "date": "2026-12-28"
+    },
+    {
+     "v": "+1.15",
+     "u": "%",
+     "what": "2022 10거래일",
+     "date": "2026-12-28"
+    },
+    {
+     "v": "+0.12",
+     "u": "%",
+     "what": "2023 당일",
+     "date": "2026-12-28"
+    },
+    {
+     "v": "+0.42",
+     "u": "%",
+     "what": "2023 다음 날",
+     "date": "2026-12-28"
+    },
+    {
+     "v": "−2.39",
+     "u": "%",
+     "what": "2023 10거래일",
+     "date": "2026-12-28"
+    },
+    {
+     "v": "−0.44",
+     "u": "%",
+     "what": "2024 당일",
+     "date": "2026-12-28"
+    },
+    {
+     "v": "−1.02",
+     "u": "%",
+     "what": "2024 다음 날",
+     "date": "2026-12-28"
+    },
+    {
+     "v": "+2.46",
+     "u": "%",
+     "what": "2024 10거래일",
+     "date": "2026-12-28"
+    },
+    {
+     "v": "+0.51",
+     "u": "%",
+     "what": "2025 당일",
+     "date": "2026-12-28"
+    },
+    {
+     "v": "+2.20",
+     "u": "%",
+     "what": "2025 다음 날",
+     "date": "2026-12-28"
+    },
+    {
+     "v": "+13.63",
+     "u": "%",
+     "what": "2025 10거래일",
+     "date": "2026-12-28"
+    },
+    {
+     "v": "−2.05",
+     "u": "%",
+     "what": "2026 당일",
+     "date": "2026-12-28"
+    },
+    {
+     "v": "5",
+     "u": "%",
+     "what": "틀렸다고 볼 상승 폭",
+     "date": "2026-12-28"
+    },
+    {
+     "v": "8",
+     "u": "번",
+     "what": "최근 10년 중 10거래일 뒤 오른 해",
+     "date": "2026-12-28"
+    },
+    {
+     "v": "21,605",
+     "u": "억원",
+     "what": "개인 순매도(막대)",
+     "date": "2026-12-28"
+    },
+    {
+     "v": "17,012",
+     "u": "억원",
+     "what": "기관 순매수(막대)",
+     "date": "2026-12-28"
+    },
+    {
+     "v": "5,256",
+     "u": "억원",
+     "what": "외국인 순매수(막대)",
+     "date": "2026-12-28"
+    },
+    {
+     "v": "80",
+     "u": "%",
+     "what": "최근 10년 상승 비율(10번 중 8번)",
+     "date": "2026-12-28"
+    },
+    {
+     "v": "20번 중 12",
+     "u": "번",
+     "what": "최근 20년 중 오른 해",
+     "date": "2026-12-28"
+    }
+   ]
+  },
+  {
+   "event_id": "cl:2026-12-29:oil",
+   "type": "news",
+   "src": [
+    {
+     "name": "유가 기사 아래 목록"
+    },
+    {
+     "name": "로이터(비즈니스데이 게재)",
+     "url": "https://www.businessday.co.za/markets/2026-12-28-brent-futures-edge-lower-as-hopes-of-us-iran-talks-offset-tanker-attacks/",
+     "grade": "A"
+    },
+    {
+     "name": "영국 해사무역기구 경보",
+     "url": "https://www.ukmto.org/-/media/ukmto/products/20261227-ukmto_warning_273-26.pdf?rev=158d85e291c647c7bd4182dc493081cb",
+     "grade": "A"
+    },
+    {
+     "name": "합동해사정보센터 권고 126호",
+     "url": "https://www.ukmto.org/-/media/ukmto/products/jmic_advisory_update_126_27-dec.pdf?rev=5306461a53e047c4ab6ec97d4acd34ef",
+     "grade": "A"
+    },
+    {
+     "name": "블룸버그(리그존 게재)",
+     "url": "https://rigzone.com/news/crude_falls_as_stronger_dollar_limits_gains-28-dec-2026-185416-article",
+     "grade": "A"
+    }
+   ],
+   "nums": [
+    {
+     "v": "36",
+     "u": "회",
+     "what": "호르무즈 미군 지원 통항 하루 평균 12/20~23",
+     "date": "2026-12-23"
+    },
+    {
+     "v": "35",
+     "u": "회",
+     "what": "호르무즈 미군 지원 통항 하루 평균 12/24~26",
+     "date": "2026-12-26"
+    },
+    {
+     "v": "117.64",
+     "u": "달러",
+     "what": "브렌트유 2026-10-30 종가",
+     "date": "2026-10-30"
+    },
+    {
+     "v": "60.85",
+     "u": "",
+     "what": "브렌트유 2025-12-31 종가",
+     "date": ""
+    },
+    {
+     "v": "118.35",
+     "u": "",
+     "what": "브렌트유 2026-03-31 종가",
+     "date": "2026-03-31"
+    },
+    {
+     "v": "117.64",
+     "u": "",
+     "what": "브렌트유 2026-10-30 종가",
+     "date": "2026-10-30"
+    },
+    {
+     "v": "90.80",
+     "u": "",
+     "what": "브렌트유 2026-12-24 종가(공격 전 마지막 거래일)",
+     "date": "2026-12-24"
+    },
+    {
+     "v": "100",
+     "u": "달러",
+     "what": "틀렸다고 볼 유가",
+     "date": "2026-12-28"
+    },
+    {
+     "v": "138",
+     "u": "척",
+     "what": "호르무즈 하루 평균 통항 2025년 기준(합동해사정보센터 권고 126호)",
+     "date": ""
+    },
+    {
+     "v": "90.15",
+     "u": "",
+     "what": "브렌트유 2월물 2026-12-28 정산가, 리그존(블룸버그)",
+     "date": "2026-12-28"
+    },
+    {
+     "v": "0.7",
+     "u": "%",
+     "what": "브렌트유 2월물 12/28 하락률",
+     "date": "2026-12-28"
+    }
+   ]
+  },
+  {
+   "event_id": "cl:2026-12-29:fed",
+   "type": "news",
+   "src": [
+    {
+     "name": "금리 기사 아래 목록"
+    },
+    {
+     "name": "연준 12월 경제전망",
+     "url": "https://www.federalreserve.gov/monetarypolicy/fomcprojtabl20261209.htm",
+     "grade": "A"
+    },
+    {
+     "name": "연준 12월 결정문",
+     "url": "https://www.federalreserve.gov/newsevents/pressreleases/monetary20261209a.htm",
+     "grade": "A"
+    },
+    {
+     "name": "미국 노동통계국 11월 고용",
+     "url": "https://www.bls.gov/news.release/archives/empsit_12042026.htm",
+     "grade": "A"
+    }
+   ],
+   "nums": [
+    {
+     "v": "0.5",
+     "u": "%포인트",
+     "what": "2027년 말 금리 전망 상향 폭",
+     "date": "2026-12-09"
+    },
+    {
+     "v": "4.00~4.25",
+     "u": "%",
+     "what": "기준금리 범위",
+     "date": "2026-12-09"
+    },
+    {
+     "v": "4.1",
+     "u": "%",
+     "what": "2027년 말 금리 9월 전망",
+     "date": "2026-12-09"
+    },
+    {
+     "v": "4.6",
+     "u": "%",
+     "what": "2027년 말 금리 12월 전망",
+     "date": "2026-12-09"
+    },
+    {
+     "v": "6,000",
+     "u": "명",
+     "what": "11월 비농업 고용 감소",
+     "date": "2026-11-30"
+    },
+    {
+     "v": "4.0",
+     "u": "%",
+     "what": "11월 실업률",
+     "date": "2026-11-30"
+    },
+    {
+     "v": "2.5",
+     "u": "%",
+     "what": "2027년 근원 PCE 9월 전망",
+     "date": "2026-12-09"
+    },
+    {
+     "v": "2.7",
+     "u": "%",
+     "what": "2027년 근원 PCE 12월 전망",
+     "date": "2026-12-09"
+    },
+    {
+     "v": "4.1",
+     "u": "%",
+     "what": "2027년 실업률 9월 전망",
+     "date": "2026-12-09"
+    },
+    {
+     "v": "4.2",
+     "u": "%",
+     "what": "2027년 실업률 12월 전망",
+     "date": "2026-12-09"
+    },
+    {
+     "v": "2.4",
+     "u": "%",
+     "what": "2027년 성장률 9월 전망",
+     "date": "2026-12-09"
+    },
+    {
+     "v": "2.5",
+     "u": "%",
+     "what": "2027년 성장률 12월 전망",
+     "date": "2026-12-09"
+    },
+    {
+     "v": "4.3",
+     "u": "%",
+     "what": "틀렸다고 볼 실업률",
+     "date": "2026-12-28"
+    }
+   ]
+  },
+  {
+   "event_id": "cl:2026-12-29:hbm",
+   "type": "news",
+   "src": [
+    {
+     "name": "이 기사 아래 목록"
+    },
+    {
+     "name": "SK하이닉스 보도자료",
+     "url": "https://news.skhynix.co.kr/mass-production-hbm4e/",
+     "grade": "A"
+    },
+    {
+     "name": "지디넷코리아",
+     "url": "https://zdnet.co.kr/view/?no=20261227085913",
+     "grade": "A"
+    },
+    {
+     "name": "FAM타임스 회사별 비교",
+     "url": "https://www.famtimes.co.kr/news/articleView.html?idxno=707721",
+     "grade": "A"
+    },
+    {
+     "name": "비즈니스코리아(주가)",
+     "url": "https://www.businesskorea.co.kr/news/articleView.html?idxno=284791",
+     "grade": "A"
+    },
+    {
+     "name": "삼성전자 3분기 실적 발표",
+     "url": "https://news.samsung.com/kr/%ec%82%bc%ec%84%b1%ec%a0%84%ec%9e%90-2026%eb%85%84-3%eb%b6%84%ea%b8%b0-%ec%8b%a4%ec%a0%81-%eb%b0%9c%ed%91%9c",
+     "grade": "A"
+    }
+   ],
+   "nums": [
+    {
+     "v": "32",
+     "u": "GB",
+     "what": "HBM4E 8단 용량",
+     "date": "2026-12-28"
+    },
+    {
+     "v": "20",
+     "u": "%",
+     "what": "HBM4 대비 전력 효율 개선 폭",
+     "date": "2026-12-28"
+    },
+    {
+     "v": "3.74",
+     "u": "%",
+     "what": "SK하이닉스 12/28 하락률",
+     "date": "2026-12-28"
+    },
+    {
+     "v": "48",
+     "u": "GB",
+     "what": "삼성전자 HBM4E 12단 용량",
+     "date": "2026-12-28"
+    }
+   ]
+  },
+  {
+   "event_id": "cl:2026-12-29:lead",
+   "type": "news",
+   "src": [
+    {
+     "name": "야후 파이낸스"
+    },
+    {
+     "name": "야후 파이낸스 S&P500 종가",
+     "url": "https://finance.yahoo.com/quote/%5EGSPC/history/",
+     "grade": "A"
+    },
+    {
+     "name": "야후 파이낸스 SOXX 종가",
+     "url": "https://finance.yahoo.com/quote/SOXX/history/",
+     "grade": "A"
+    }
+   ],
+   "nums": [
+    {
+     "v": "50",
+     "u": "%",
+     "what": "S&P500이 200일선 ±3% 안이고 SOXX가 200일선보다 10% 넘게 낮을 때 22거래일 뒤 오른 비율(겹치지 않게 20번 중 10번)",
+     "date": "2026-12-24"
+    },
+    {
+     "v": "70",
+     "u": "%",
+     "what": "S&P500이 200일선 ±3% 안이고 SOXX도 200일선 위일 때 22거래일 뒤 오른 비율(겹치지 않게 67번)",
+     "date": "2026-12-24"
+    },
+    {
+     "v": "20",
+     "u": "번",
+     "what": "겹치지 않게 센 횟수(SOXX가 10% 넘게 낮을 때)",
+     "date": "2026-12-24"
+    },
+    {
+     "v": "67",
+     "u": "번",
+     "what": "겹치지 않게 센 횟수(SOXX도 200일선 위)",
+     "date": "2026-12-24"
+    },
+    {
+     "v": "10",
+     "u": "%",
+     "what": "반도체(SOXX)가 200일 평균보다 낮은 폭의 기준",
+     "date": "2026-12-28"
+    },
+    {
+     "v": "20번 중 10",
+     "u": "번",
+     "what": "S&P500이 200일선 ±3% 안이고 SOXX가 10% 넘게 낮았던 때를 겹치지 않게 세어, S&P500이 22거래일 뒤 오른 횟수",
+     "date": "2026-12-28"
+    },
+    {
+     "v": "7,395",
+     "u": "",
+     "what": "S&P500 200일 평균(12/28 종가까지, 7,395.06)",
+     "date": "2026-12-28"
+    },
+    {
+     "v": "217.72",
+     "u": "",
+     "what": "S&P 동일가중 ETF(RSP) 12/28 종가",
+     "date": "2026-12-28"
+    },
+    {
+     "v": "217.85",
+     "u": "",
+     "what": "S&P 동일가중 ETF(RSP) 12/24 종가",
+     "date": "2026-12-28"
+    },
+    {
+     "v": "1,338",
+     "u": "원",
+     "what": "원/달러 12/29 06:00 KST 미국 장 마감 때(야후 5분 값 1,337.81)",
+     "date": "2026-12-28"
+    },
+    {
+     "v": "+0.12",
+     "u": "%",
+     "what": "원/달러 06:00 KST 값의 12/24 종가(1,336.25) 대비 등락률. 12/25에는 미국과 한국 증시가 쉬어 같은 날과 견줌",
+     "date": "2026-12-28"
+    },
+    {
+     "v": "65",
+     "u": "%",
+     "what": "S&P500이 22거래일 뒤 오른 평소 비율(2001년 이후 모든 거래일)",
+     "date": "2026-12-28"
+    }
+   ]
+  }
+ ]
+}

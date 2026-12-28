@@ -210,6 +210,14 @@ def usage(m, lab=''):
     return u
 
 
+RENAMED = {'PSTG': 'P'}   # 우리 명부는 옛 티커, 팁랭크스는 새 티커(core/data/yf_est.py와 같음). 결과는 옛 티커로 적는다
+
+
+def ask_of(b):
+    """묶음 b → {부를 티커: 우리 티커}. 새 티커가 이미 명부에 있으면 옛 이름 그대로 둔다."""
+    return {(RENAMED[t] if t in RENAMED and RENAMED[t] not in b else t): t for t in b}
+
+
 def do_assets(hub, ks, dry=False):
     names, src = universe(hub)
     batches = [names[i:i + BATCH] for i in range(0, len(names), BATCH)]
@@ -238,7 +246,8 @@ def do_assets(hub, ks, dry=False):
             b = todo.pop(0)
             allow -= 1
             used += 1
-            j, e = m.tool('get_assets_data', {'tickers': ','.join(b)})
+            ask = ask_of(b)
+            j, e = m.tool('get_assets_data', {'tickers': ','.join(ask)})
             rows = (j or {}).get('assetsData') if isinstance(j, dict) else None
             if not rows:
                 print(f'키 {lab} 묶음 실패:', e or '빈 응답', f'({b[0]}…{b[-1]})')
@@ -247,6 +256,7 @@ def do_assets(hub, ks, dry=False):
             got = set()
             for r in rows:
                 t = (r.get('ticker') or '').upper()
+                t = ask.get(t, t)
                 got.add(t)
                 data[t] = [r.get(c) for c in COLS[1:]]
             fail += [t for t in b if t not in got]

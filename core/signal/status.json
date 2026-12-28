@@ -1,82 +1,7 @@
 {
  "about": "신호줄 감시(서버 signal-watch) 편지 상태 — core/signal/README.md",
- "updated": "2026-12-28T20:51:08+09:00",
+ "updated": "2026-12-29T08:32:44+09:00",
  "letters": {
-  "core/signal/hq/inbox/2026-12-25-2348-서버-criteria-judge-재시도끝.md": {
-   "app": "hq",
-   "status": "deferred",
-   "at": "2026-12-26T00:05:38+09:00",
-   "not_before": "2026-12-28T20:00:00+09:00",
-   "note": "계정 B 쉼 창"
-  },
-  "core/signal/hq/inbox/20261226-0013-wealth-트리거자료빔-1226.md": {
-   "app": "hq",
-   "status": "deferred",
-   "at": "2026-12-26T00:17:09+09:00",
-   "not_before": "2026-12-28T20:00:00+09:00",
-   "note": "계정 B 쉼 창"
-  },
-  "core/signal/duet/inbox/20261226-0025-b-duet-도움-그록평가-석코노미2차.md": {
-   "app": "duet",
-   "status": "no-route",
-   "at": "2026-12-26T00:23:44+09:00"
-  },
-  "core/signal/hq/inbox/20261226-0023-받는길없음.md": {
-   "app": "hq",
-   "status": "deferred",
-   "at": "2026-12-26T00:28:04+09:00",
-   "not_before": "2026-12-28T20:00:00+09:00",
-   "note": "계정 B 쉼 창"
-  },
-  "core/signal/hq/inbox/20261226-0024-서버-쌓이는-원인.md": {
-   "app": "hq",
-   "status": "deferred",
-   "at": "2026-12-26T00:57:54+09:00",
-   "not_before": "2026-12-28T20:00:00+09:00",
-   "note": "계정 B 쉼 창"
-  },
-  "core/signal/hq/inbox/20261226-0103-자리밀림.md": {
-   "app": "hq",
-   "status": "deferred",
-   "at": "2026-12-26T01:10:03+09:00",
-   "not_before": "2026-12-28T20:00:00+09:00",
-   "note": "계정 B 쉼 창"
-  },
-  "core/signal/hq/inbox/20261226-0148-노선도-점검-설명밀림.md": {
-   "app": "hq",
-   "status": "deferred",
-   "at": "2026-12-26T01:51:33+09:00",
-   "not_before": "2026-12-28T20:00:00+09:00",
-   "note": "계정 B 쉼 창"
-  },
-  "core/b/inbox/20261226-0155-a-takeover-금융순환-남은빈곳.md": {
-   "app": "b",
-   "status": "deferred",
-   "at": "2026-12-26T02:02:30+09:00",
-   "not_before": "2026-12-28T20:00:00+09:00",
-   "note": "계정 B 쉼 창"
-  },
-  "core/signal/hq/inbox/20261226-0305-자리밀림.md": {
-   "app": "hq",
-   "status": "deferred",
-   "at": "2026-12-26T03:08:22+09:00",
-   "not_before": "2026-12-28T20:00:00+09:00",
-   "note": "계정 B 쉼 창"
-  },
-  "core/signal/hq/inbox/2026-12-26-0314-서버-macro-eia-재시도끝.md": {
-   "app": "hq",
-   "status": "deferred",
-   "at": "2026-12-26T03:29:10+09:00",
-   "not_before": "2026-12-28T20:00:00+09:00",
-   "note": "계정 B 쉼 창"
-  },
-  "core/signal/hq/inbox/20261226-0340-감시-오래-성공없음.md": {
-   "app": "hq",
-   "status": "deferred",
-   "at": "2026-12-26T03:42:13+09:00",
-   "not_before": "2026-12-28T20:00:00+09:00",
-   "note": "계정 B 쉼 창"
-  },
   "core/signal/hq/inbox/20261226-0343-flow-데이터흐름-끊김.md": {
    "app": "hq",
    "status": "deferred",
@@ -485,12 +410,48 @@
    "not_before": "2026-12-28T20:04:43+09:00",
    "note": "1분 간격"
   },
+  "core/signal/hq/inbox/20261228-1508-감시-오래-성공없음.md": {
+   "app": "hq",
+   "status": "fired",
+   "at": "2026-12-28T20:03:43+09:00",
+   "again": "2026-12-28T22:52:21+09:00"
+  },
+  "core/signal/hq/inbox/20261228-1656-muse-막힘.md": {
+   "app": "hq",
+   "status": "fired",
+   "at": "2026-12-28T20:03:43+09:00",
+   "again": "2026-12-28T22:52:21+09:00"
+  },
+  "core/signal/hq/inbox/20261228-1720-자리밀림.md": {
+   "app": "hq",
+   "status": "fired",
+   "at": "2026-12-28T20:03:43+09:00",
+   "again": "2026-12-28T22:52:21+09:00"
+  },
+  "core/signal/hq/inbox/20261228-1734-wealth-이평선-점검-2026-12-28-pm.md": {
+   "app": "hq",
+   "status": "fired",
+   "at": "2026-12-28T20:03:43+09:00",
+   "again": "2026-12-28T22:52:21+09:00"
+  },
   "core/b/inbox/20261228-1805-글로벌리포트-깊이읽기.md": {
    "app": "b",
    "status": "deferred",
    "at": "2026-12-28T20:03:43+09:00",
    "not_before": "2026-12-28T20:04:43+09:00",
    "note": "1분 간격"
+  },
+  "core/signal/hq/inbox/20261228-1920-자리밀림.md": {
+   "app": "hq",
+   "status": "fired",
+   "at": "2026-12-28T20:03:43+09:00",
+   "again": "2026-12-28T22:52:21+09:00"
+  },
+  "core/signal/hq/inbox/20261228-1931-gemchat-결과.md": {
+   "app": "hq",
+   "status": "fired",
+   "at": "2026-12-28T20:03:43+09:00",
+   "again": "2026-12-28T22:52:21+09:00"
   },
   "core/signal/hq/inbox/20261228-1849-감시-소화카드.md": {
    "app": "hq",
@@ -516,6 +477,12 @@
    "at": "2026-12-28T20:12:33+09:00",
    "note": "Actions 예비 신호선이 먼저 깨움"
   },
+  "core/signal/hq/inbox/20261228-2013-지휘우편함-깨우기실패.md": {
+   "app": "hq",
+   "status": "fired",
+   "at": "2026-12-28T20:14:00+09:00",
+   "again": "2026-12-28T22:52:21+09:00"
+  },
   "core/b/inbox/20261228-2013-b듀엣편지-대신줍기.md": {
    "app": "b",
    "status": "fired",
@@ -540,6 +507,33 @@
    "status": "fired",
    "at": "2026-12-28T20:51:08+09:00",
    "url": "https://claude.ai/code/cse_01VsSCNvi5qL3f1L2sBn5LAQ"
+  },
+  "core/signal/b/inbox/20261228-2125-hq-공지-올리기-전-디자인팀-검수.md": {
+   "app": "b",
+   "status": "deferred",
+   "at": "2026-12-28T21:20:23+09:00",
+   "not_before": "2026-12-31T07:00:00+09:00",
+   "note": "계정 B 쉼 창"
+  },
+  "core/signal/b/inbox/20261228-2215-hq-공지-디자인팀을-거친-뒤에만-보고.md": {
+   "app": "b",
+   "status": "deferred",
+   "at": "2026-12-28T22:10:16+09:00",
+   "not_before": "2026-12-31T07:00:00+09:00",
+   "note": "계정 B 쉼 창"
+  },
+  "core/signal/design/inbox/20261228-2247-game-게임-여덟-올리기-전-화면-검수.md": {
+   "app": "design",
+   "status": "fired",
+   "at": "2026-12-28T22:48:13+09:00",
+   "url": "https://claude.ai/code/cse_01VsSCNu83vqRSJRdbTFJPKz"
+  },
+  "core/signal/b/inbox/20261229-0725-hq-공지-작업실-새-이름-상황실.md": {
+   "app": "b",
+   "status": "deferred",
+   "at": "2026-12-29T08:32:44+09:00",
+   "not_before": "2026-12-31T07:00:00+09:00",
+   "note": "계정 B 쉼 창"
   }
  }
 }

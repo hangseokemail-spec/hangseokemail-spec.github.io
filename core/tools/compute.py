@@ -68,6 +68,31 @@ def agy_read(t, lane='C'):
         return None
 
 
+def tool_read(t, lane):
+    """A·B·C·GPT 줄 자동 실측 — 도구가 준 주간 값(core/runner/ai_usage.py가 서버와 집 PC에서 적음). 하루 넘은 값은 쓰지 않는다."""
+    who = {'A': 'claude-a', 'B': 'claude-b', 'C': 'neon', 'GPT': 'astra'}.get(lane)
+    best = None
+    for f in ('core/ops/ai_usage.json', 'core/ops/ai_usage_pc.json'):
+        try:
+            for r in json.load(open(os.path.join(ROOT, f), encoding='utf-8'))['ais']:
+                w = next((w for w in r.get('windows') or [] if w['name'] == '주간'), None)
+                if r['id'] == who and w and (t - dt.datetime.fromisoformat(r['at'])).total_seconds() < 86400 and (not best or r['at'] > best['at']):
+                    best = {'at': r['at'], 'type': 'read', 'lane': lane, 'used': round(100 - w['left_pct'], 1), 'by': r['how'], 'reset': w['reset']}
+        except Exception:
+            continue
+    return best
+
+
+def api_spent(t):
+    """이달 서버 API로 쓴 달러 — 키를 지나는 모든 길의 장부(claude_api.py spent). 월별 묶음 파일은 일부 앱만 담는다."""
+    try:
+        sys.path.insert(0, os.path.join(ROOT, 'core/tools'))
+        import claude_api
+        return claude_api.spent(t.strftime('%Y-%m'))['total']
+    except Exception:
+        return None
+
+
 def gauge(lane, cfg, rows, t):
     """(쓴 % 어림, 근거, 지난 리셋, 다음 리셋)"""
     lc = cfg['lanes'][lane]
@@ -75,6 +100,9 @@ def gauge(lane, cfg, rows, t):
         a = agy_read(t, lane)
         if a:
             rows = rows + [a]
+    u = tool_read(t, lane)
+    if u:
+        rows = sorted(rows + [u], key=lambda r: r['at'])
     lr = last_reset(lc.get('reset', {}), t)
     nr = lr + dt.timedelta(days=7) if lr else None
     mine = [r for r in rows if r.get('lane') == lane and (lr is None or r['at'] >= lr.isoformat())]
@@ -117,6 +145,9 @@ def status(notify=False):
         nxt = f"{nr:%m/%d(%a) %H:%M}" if nr else cfg['lanes'][lane]['reset'].get('note', '?')
         print(f"- {lane} {cfg['lanes'][lane]['name']}: 남은 약 {100 - used:.0f}% · 다음 리셋 {nxt} · {adv} [{why}]")
     gpt = cfg['lanes']['GPT']
+    g = tool_read(t, 'GPT')
+    if g:
+        print(f"- GPT 아스트라: 남은 {100 - g['used']:.0f}% · 다음 리셋 {g['reset'][5:16]} [실측 {g['at'][5:16]}, {g['by']}]")
     print(f"- GPT: 계속 쓰기 — 목표 {gpt.get('goal', '주간 70%↑')}" + (' — until 지남, C로' if t.date().isoformat() > gpt['until'] else ''))
     if 'GROK' in cfg['lanes']:
         try:
@@ -125,14 +156,7 @@ def status(notify=False):
             gl = None
         print(f"- 그록 CLI: {'로그인 됨 — 일감 통로 to grok' if gl else '로그인 전(12/13 07:10 서버가 기기 코드 텔레그램)'}")
     api = cfg['lanes']['API']
-    month = os.path.join(ROOT, f"core/ops/ask/{t:%Y-%m}.json")
-    usd = None
-    if os.path.exists(month):
-        try:
-            d = json.load(open(month, encoding='utf-8'))
-            usd = sum(v.get('usd', 0) for v in d.get('month', {}).values() if isinstance(v, dict))
-        except Exception:
-            usd = None
+    usd = api_spent(t)
     print(f"- API: 이달 {('%.1f$' % usd) if usd is not None else '장부 확인'} / {api['month_usd']}$ (경보 하루 {api['alert_day_usd']}$·달 {api['alert_month_usd']}$)")
     if notify:
         alert(cfg, rows, state, t)
@@ -178,10 +202,14 @@ NO_D = ('수집', '기계', '게임')   # 비상이어도 D로 안 보내는 일
 def api_blocked(cfg, t):
     """서버 API가 막혔나 — 이달 쓴 달러가 달 경보선(alert_month_usd) 이상. 장부를 못 읽으면 막히지 않은 것으로."""
     api = cfg['lanes'].get('API') or {}
+    usd = api_spent(t)
     try:
-        d = json.load(open(os.path.join(ROOT, f"core/ops/ask/{t:%Y-%m}.json"), encoding='utf-8'))
-        usd = sum(v.get('usd', 0) for v in d.get('month', {}).values() if isinstance(v, dict))
+        k = json.load(open(os.path.join(ROOT, 'core/ops/keyhealth.json'), encoding='utf-8'))['keys']
+        if all(k[e]['status'] in ('blocked', 'bad') for e in ('ANTHROPIC_API_KEY', 'ANTHROPIC_API_KEY_B')):
+            return True   # 장부에 돈이 남아 보여도 쓸 키가 없으면 막힌 것
     except Exception:
+        pass
+    if usd is None:
         return False
     return usd >= float(api.get('alert_month_usd') or api.get('month_usd') or 1e9)
 

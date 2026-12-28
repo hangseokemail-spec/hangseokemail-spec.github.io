@@ -40,7 +40,7 @@
   "code_review": {
    "what": "코드 검토(오류·비효율·보안)",
    "primary": "gpt:gpt-6.3-astra",
-   "alt": "gemini:carbon",
+   "alt": "gemini:neon",
    "note": "12/19 석스님 \"코드, 기획, 영상 이쪽은 아스트라 6.3이 단연 발군\"",
    "changed": "2026-12-19 15:55 전략실(석스님 15:50 주특기)"
   },
@@ -132,15 +132,15 @@
   },
   "design_council": {
    "what": "디자인 협의체 — 시안·검수(스킬 seoks-design 4절)",
-   "primary": "claude_session(Opus 급 팀장·제작) + gpt:gpt-6.3-astra x1(구조·쓰기 편함) + muse x1(그림·분위기) + pickle(자료·기기 확인 협조) + gemini:neon x1(팀 밖 채점)",
-   "alt": "gemini:carbon x1(아스트라가 15분 넘게 늦을 때)",
-   "note": "12/18 20:14 석스님 — 'fable, 아스트라 정도는 아니고 그 아래 오퍼스, 네온 급이면 충분'. Fable·아스트라는 석스님이 따로 말할 때만 · 12/18 21:5x 전략실: Codex 기본 모델이 아스트라라 GPT 석을 제미나이 Carbon 석으로 바꿈(GPT는 석스님이 부를 때만) · 12/18 22:01 석스님 'Gpt 아스트라 불러' → GPT 석을 아스트라로 되돌림(Carbon은 대체석) · 12/28 20:44 석스님 '뮤즈, 오퍼스, 아스트라가 팀을 이뤄. 피클 협조까지' → 상시 팀으로 바꿈(스킬 seoks-design 4절)",
+   "primary": "claude_session(Opus 급 팀장·제작) + gpt:gpt-6.3-astra x1(구조·쓰기 편함) + gemini:neon x1(심미와 흐름·채점) 한 팀, muse x1(그림 도움) + pickle(자료·기기 확인 도움)",
+   "alt": "gemini:neon x1(아스트라가 20분 넘게 늦을 때)",
+   "note": "12/18 20:14 석스님 — 'fable, 아스트라 정도는 아니고 그 아래 오퍼스, 네온 급이면 충분'. Fable·아스트라는 석스님이 따로 말할 때만 · 12/18 21:5x 전략실: Codex 기본 모델이 아스트라라 GPT 석을 제미나이 Carbon 석으로 바꿈(GPT는 석스님이 부를 때만) · 12/18 22:01 석스님 'Gpt 아스트라 불러' → GPT 석을 아스트라로 되돌림(Carbon은 대체석) · 12/28 20:44 석스님 '뮤즈, 오퍼스, 아스트라가 팀을 이뤄. 피클 협조까지' → 상시 팀으로 바꿈(스킬 seoks-design 4절) · 12/28 22:16 석스님 '디자인팀은 항시 팀으로 움직여. 아스트라, 네온, 오퍼스가 한팀이야' → 네온이 팀원, 뮤즈·피클은 도움",
    "added": "2026-12-18 20:40 전략실"
   },
   "design_trend": {
    "what": "월 1회 디자인 트렌드 노트(core/design/trends/<YYYY-MM>.md) 재료",
    "primary": "muse + gemini:neon + grok + gpt:gpt-6.3-astra (동시)",
-   "alt": "gemini:carbon",
+   "alt": "gemini:neon",
    "note": "12/18 석스님 '뮤즈랑 다른 에이전트들 다 불러서 최근 트렌드 파악'. 무료·구독 몫만",
    "added": "2026-12-18 20:40 전략실"
   },

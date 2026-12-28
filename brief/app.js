@@ -149,9 +149,19 @@ function forkIft(fork, fpred, rows) {
   const words = r => String((r && r.if) || '').split(/[\s·,()]+/).map(w => w.replace(/(이|가|은|는|을|를|의|에|로|와|과|이나|부터|까지|에서)$/, '')).filter(w => w.length >= 3 && !STOP.test(w) && !/^\d/.test(w));
   return rows.findIndex(r => words(r).some(w => ftx.includes(w)));
 }
-async function showFront(date, active) {
+async function showFront(date, active, art) {
   const el = $('#v-front');
   let e; try { e = await loadEd(date); } catch (err) { if (active()) el.innerHTML = readFail(date); return; }
+  if (e.layout === 3) {   // 12/29 판부터 새 첫 장: 총평과 기사만(front3.js)
+    await need('front3.js?v=3');
+    if (!active()) return;
+    D.cur = dayOf(edDate(e)); archFill(D.cur);
+    head(e);   // 신문 이름 옆 호수
+    window.BRIEF_SHEET3.show(el, e, {art});
+    mvBind(el, e.nums || {}, e.asof);
+    return;
+  }
+  delete el.dataset.s3;
   const F = e.front || {}, N = e.nums || {}, M = F.meaning || {}, H = F.hot || [];
   const fork = M.fork, BB = await boards();
   if (!active()) return;
@@ -327,7 +337,7 @@ async function showLens(date, active) {
   $('#v-lens').innerHTML = failBox('Lens 화면을 불러오지 못했습니다.');
 }
 async function showPort(active) {
-  await need('port.js?v=25');
+  await need('port.js?v=26');
   if (!active()) return;
   if (window.BRIEF_PORT) return window.BRIEF_PORT.show($('#v-port'));
   $('#v-port').innerHTML = failBox('Model Port 화면을 불러오지 못했습니다.');
@@ -388,10 +398,19 @@ async function route() {
   const number = ++routeNumber, hash = location.hash;
   const active = () => number === routeNumber && hash === location.hash;
   pop.classList.remove('on');
-  const [v0, a] = location.hash.replace(/^#/, '').split('/');
+  const [v0, a, art] = location.hash.replace(/^#/, '').split('/');
   // 옛 주소: #models·#model → Desk, #wind → Brief, #desk/etf → ETF 탭, #desk/sector → 실적 탭(12/12 단순화)
   const v = ['model', 'models', 'flow'].includes(v0) ? 'desk' : v0 === 'wind' ? 'brief' : v0 === 'desk' && a === 'etf' ? 'etf' : v0 === 'desk' && a === 'sector' ? 'earn' : v0;
-  const view = VIEWS.includes(v) ? v : 'front';
+  let view = VIEWS.includes(v) ? v : 'front';
+  { // 새 첫 장(layout 3)은 탭이 없다. 멈춘 앱의 지난 숫자를 보이지 않게 다른 탭 주소도 첫 장으로 보낸다. 지난 호는 그때 화면 그대로
+    const day = /^\d{4}-\d{2}-\d{2}$/.test(a || '') ? a : undefined, cur = await loadEd(day).catch(() => null), last = day ? await loadEd().catch(() => null) : cur;
+    if (!active()) return;
+    const l3 = !!cur && cur.layout === 3;
+    if (l3) view = 'front';
+    document.body.classList.toggle('l3', l3);
+    document.body.classList.toggle('past2', !l3 && !!last && last.layout === 3);
+    hdSet();
+  }
   document.querySelectorAll('.tab').forEach(b => b.setAttribute('aria-selected', b.dataset.v === view));
   { const on = document.querySelector('.tab[aria-selected=true]'), tb = on && on.parentNode; if (tb && tb.scrollWidth > tb.clientWidth) tb.scrollLeft = on.offsetLeft - tb.offsetLeft - (tb.clientWidth - on.offsetWidth) / 2; }   // 고른 탭 이름이 가려지지 않게
   document.querySelectorAll('.view').forEach(s => s.classList.toggle('on', s.id === 'v-' + view));
@@ -400,12 +419,12 @@ async function route() {
   if (window.__hxOpenAfter && window.__hxOpenAfter.hash !== hash) window.__hxOpenAfter = null;
   if (window.__bfFocus && window.__bfFocus.hash !== hash) window.__bfFocus = null;
   const target = view === 'desk' ? $('#v-desk-in') : $('#v-' + view);
-  D.cur = date;
+  D.cur = date; D.edDay = date;
   archFill(date || D.bidx?.latest);
   if (window.BRIEF_BOARDS) { window.BRIEF_BOARDS.cut = ''; window.BRIEF_BOARDS.snapTurn = null; }
   if (date && view !== 'chart' && !validDay(date)) { target.innerHTML = failBox('주소의 판 날짜가 올바르지 않습니다.'); return; }
   try {
-    if (view === 'front') await showFront(date, active);
+    if (view === 'front') await showFront(date, active, art);
     if (view === 'brief') await showBrief(date, date ? undefined : a, active);
     if (view === 'lens') await showLens(date, active);
     if (view === 'flow') await showFlow(date, active);
@@ -421,7 +440,7 @@ async function route() {
     target.innerHTML = failBox('화면을 불러오지 못했습니다. 잠시 뒤 다시 열어 주세요.');
   }
 }
-document.querySelectorAll('.tab').forEach(b => b.onclick = () => { location.hash = b.dataset.v; scrollTo(0, 0); });
+document.querySelectorAll('.tab').forEach(b => b.onclick = () => { location.hash = b.dataset.v + (document.body.classList.contains('past2') && D.edDay ? '/' + D.edDay : ''); scrollTo(0, 0); });
 addEventListener('hashchange', route);
 let rt, lastW = innerWidth;
 addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(() => { if (Math.abs(innerWidth - lastW) < 40) return; lastW = innerWidth; /* 모델 화면 없음(12/8) */ }, 250); });
