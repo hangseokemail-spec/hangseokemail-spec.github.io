@@ -361,6 +361,59 @@
    "fin_stop": "2026-12-28T20:07+09:00"
   },
   {
+   "name": "newsroom-craft",
+   "why": "12/29 석스님 '차용할 수 있는 부분은 다 배워.. 기자중 코드가 맞는 누군가가 그 로직을 배울 수 있도록' — 새 글이 오면 엮는 법을 풀고, 날짜가 된 주장을 채점하고, 기자의 도구 한 장을 다시 씀(비공개 장부 newsroom/craft/README.md)",
+   "lane": "codex",
+   "priority": 4,
+   "nice": 15,
+   "repo": "seoks-ledger",
+   "where": "server",
+   "where_why": "Codex CLI 로그인과 드라이브 연결(rclone seoks-drive:)이 서버에만",
+   "mem_mb": 350,
+   "mem_src": "finance-map-daily와 같음",
+   "timeout_min": 60,
+   "cron": [
+    "20 11 * * *"
+   ],
+   "late_ok_min": 600,
+   "late_why": "다음 날 아침 전에만 되면 같음",
+   "checkouts": [
+    {
+     "repo": "news-data",
+     "link": "{tmp}/nd"
+    }
+   ],
+   "cmd": [
+    "mkdir -p ~/.codex && printf 'cli_auth_credentials_store = \"file\"\\n' > ~/.codex/config.toml",
+    "python3 \"$RUNNER_TMP/nd/tools/codex_auth.py\" load || echo \"Codex 인증 못 불러옴 — 풀이는 다음 회차에\"",
+    "mkdir -p \"$RUNNER_TMP/drop\"; rclone copy \"seoks-drive:AI/Seoks App/그록수집/로켓슬라\" \"$RUNNER_TMP/drop\" --include \"*.json\" --max-age 14d || echo \"드라이브 폴더 못 읽음 — 허브 inbox 글로만\"",
+    "python3 newsroom/craft/craft.py pull --hub \"$RUNNER_HUB\" --nd \"$RUNNER_TMP/nd\" --drop \"$RUNNER_TMP/drop\"",
+    "python3 newsroom/craft/craft.py learn --hub \"$RUNNER_HUB\" --nd \"$RUNNER_TMP/nd\"",
+    "python3 newsroom/craft/craft.py card && python3 newsroom/craft/craft.py check"
+   ],
+   "finally": [
+    "python3 \"$RUNNER_TMP/nd/tools/codex_auth.py\" save"
+   ],
+   "commit": [
+    {
+     "checkout": "{tmp}/nd",
+     "paths": [
+      "data/writers/rocketesla/posts.jsonl"
+     ],
+     "message": "로켓슬라 새 글 {kst_date}(서버 newsroom-craft)"
+    },
+    {
+     "paths": [
+      "newsroom/craft/rocketesla",
+      "newsroom/people/01-한결/tools"
+     ],
+     "message": "기자 도구: 엮는 법 새로 배움 {kst_date}(서버 newsroom-craft)"
+    }
+   ],
+   "note": "새 글이 없으면 몇 초. 켜는 때: 12/29 브리프 공개를 확인하고 비공개 장부의 newsroom/craft가 main에 합쳐진 뒤",
+   "enabled": false
+  },
+  {
    "name": "finance-map-put",
    "lane": "quick",
    "priority": 8,
