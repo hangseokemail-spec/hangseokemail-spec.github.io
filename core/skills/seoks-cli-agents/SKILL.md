@@ -28,7 +28,7 @@ description: "석스님의 어느 계정·프로젝트·예약에서든 GPT(아�
    결과는 `core/agents/tasks/out/<id>.<gpt|gemini>.json`. 허브가 없으면 `codex exec`, `agy -p`를 바로 쓴다(옵션은 `--help`로 확인). 옛 `gemini` 명령은 지원이 끝났다.
 2. **클라우드 세션에는 CLI가 없다.** 프로젝트 대화에서는 Remote Control로 아래 폴더를 골라 같은 명령을 돌린다. 다른 폴더를 고르면 허용 카드가 뜰 수 있다.
    - 집 컴퓨터 DESKTOP-KNU9EAT: `C:\Claude`
-   - 노트북 DESKTOP-LC8O38I: `C:\Users\user\Desktop\claude`
+   - 노트북 DESKTOP-LC8O38I: `C:\Users\user\Desktop\claude`. git과 허브 폴더가 없어 `cli_now.py`는 못 쓰고 `codex exec`, `agy -p`를 바로 쓴다. 비공개 저장소에 있는 그림이나 글을 봐야 하면 집 컴퓨터로 간다
    - 학교 연구실 컴퓨터(생명과학연구실-최항석): `D:\cladue`. **이 컴퓨터의 agy에는 투자·학생·개인 내용을 보내지 않는다**(학교 보안 프로그램이 연결을 검사한다).
    - 12/28 21:30 노트북에서 두 CLI의 답과 그림 읽기를 확인했다(아스트라 11초, 네온 9초, 그림은 12초와 20초).
    - **그림을 보일 때**: `codex exec --skip-git-repo-check -s read-only -m gpt-6.3-astra "<물음>" -i 캡처.png`, `agy --model gemini-4-neon-high --add-dir "<캡처 폴더>" -p "이 폴더의 캡처.png를 열어 보고 … 파일은 고치지 마"`.
