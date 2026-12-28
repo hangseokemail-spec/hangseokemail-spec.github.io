@@ -88,4 +88,4 @@ body.l3 .bf-mast i{color:#7d5c18}body.l3 .arch select{min-height:44px;font-size:
 @media (max-width:350px){body.l3 main{padding:0 12px 24px}body.l3 .bar{gap:6px;padding-inline:12px}body.l3 .bf-mast{font-size:17px}body.l3 .arch select{font-size:13px;padding-inline:6px}.s3 .tape{grid-template-columns:max-content max-content;justify-content:space-between}.s3 .tape>span{letter-spacing:-.05em}.s3 .tape b{font-size:12px}.s3 .share i.etc{padding-left:2px;letter-spacing:-.06em}.s3 .made .dots{gap:3px}.s3 .made .dots i{width:11px;height:11px}}
 
 /* 원 스무 개는 두 줄이라 원을 조금 줄여 한 화면을 지킨다 */
-@media (min-width:1280px){.s3 .fig .dots.two i{width:20px;height:20px}.s3 .dots.two{gap:6px 7px}}
+@media (min-width:1280px){.s3 .fig .dots.two i{width:20px;height:20px}.s3 .dots.two{gap:4px 7px}}
