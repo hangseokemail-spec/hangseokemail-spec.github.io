@@ -39,7 +39,7 @@
       <div class="s3-hd">${head}</div>${strip(F, N)}
       <section class="s3-lead" aria-label="총평">
         <p class="s3-k">총평 <b>${STANCE_KO[M.stance] || ''}</b></p>
-        <h1>${fillNums(M.line, N)}</h1>
+        <h1 data-textfit="off">${fillNums(M.line, N)}</h1>
         <div class="s3-why">${lines(M.why).map(p => `<p data-g>${fillNums(p, N)}</p>`).join('')}</div>
         ${M.chart ? chartHtml(M.chart, N) : ''}
         <div class="s3-two"><div><h2>가장 강한 반대 근거</h2><p>${fillNums((F.contra || {}).text, N)}</p></div>
@@ -52,7 +52,7 @@
     const N = e.nums || {}, H = (e.front || {}).hot || [], h = H[i], d = dayOf(edDate(e)), nav = (k, t) => H[k] ? `<a href="#front/${d}/${k + 1}"><small>${t}</small>${ttl(H[k].title, N)}</a>` : `<a href="#front/${d}"><small>${t}</small>첫 장으로</a>`;
     return `<article class="s3 s3-art">
       <p class="s3-back"><a href="#front/${d}">‹ 첫 장</a><span>${e.sample ? "시험 판 · " : ""}${day(d)} · 기사 ${i + 1}/${H.length}</span></p>
-      <header><p class="s3-by">${by(h)}</p><h1>${ttl(h.title, N)}</h1><p class="s3-c">${fillNums(h.concl, N)}</p></header>
+      <header><p class="s3-by">${by(h)}</p><h1 data-textfit="off">${ttl(h.title, N)}</h1><p class="s3-c">${fillNums(h.concl, N)}</p></header>
       <div class="s3-body">${lines(h.body).map(p => `<p data-g>${fillNums(p, N)}</p>`).join('')}</div>
       <aside>${h.table ? tableHtml(h.table, N) : ''}${h.chart ? chartHtml(h.chart, N) : ''}
         <dl class="s3-chk"><dt>다음 확인 ${esc((h.next || {}).date || '')}</dt><dd>${fillNums((h.next || {}).what, N)}</dd><dt>해석을 바꿀 조건</dt><dd>${fillNums(h.wrong_if, N)}</dd></dl>
