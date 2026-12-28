@@ -320,12 +320,12 @@ def codex(prompt, minutes=25):
     cli = _cli()
     with tempfile.TemporaryDirectory() as d:
         o = os.path.join(d, 'out.txt')
-        r = subprocess.run([cli.codex_exe() or 'codex', 'exec', *cli.CODEX_SAFE, '-m', 'gpt-6.3-astra', '-c', 'model_reasoning_effort="high"', '-o', o, '-'],
+        r = subprocess.run([cli.codex_exe() or 'codex', 'exec', *cli.CODEX_SAFE, '-m', 'gpt-6.3-astra', '-c', 'model_reasoning_effort="high"', '--json', '-o', o, '-'],
                            input=prompt.encode('utf-8'), capture_output=True, timeout=minutes * 60, cwd=d)
         if r.returncode or not os.path.exists(o):
             raise RuntimeError(f'codex {r.returncode}: {(r.stderr or r.stdout).decode("utf-8", "replace")[-200:]}')
-        used = re.findall(r'tokens used\D*([\d,]+)', (r.stderr + r.stdout).decode('utf-8', 'replace'))
-        print(f'아스트라가 쓴 토큰 {used[-1] if used else "모름"}, 물음 {len(prompt):,}자')
+        use = re.findall(r'"usage":\s*(\{[^{}]*\})', r.stdout.decode('utf-8', 'replace'))
+        print('아스트라가 쓴 토큰', use[-1] if use else '모름', f'물음 {len(prompt):,}자')
         return js(open(o, encoding='utf-8').read())
 
 
