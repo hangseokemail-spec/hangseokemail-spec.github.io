@@ -51,7 +51,12 @@ def verdict(d):
     need = NEED[d['size']]
     if len(ok) < need:
         return False, f'통과 {len(ok)}곳, {need}곳이 필요'
-    return True, '통과 · ' + '·'.join(ok) + f' · {d["size"]}'
+    team = next((t for t in d.get('team', []) if t['round'] == d['round']), None)
+    if not team:
+        return False, '자리 통과 끝, 디자인팀 프로젝트의 확인이 남음'
+    if team['result'] == '반려':
+        return False, '반려: 디자인팀 프로젝트'
+    return True, '통과 · ' + '·'.join(ok) + f' · 디자인팀 확인 · {d["size"]}'
 
 
 def late(d, at):
@@ -71,7 +76,7 @@ def late(d, at):
 
 def main(argv=None):
     p = argparse.ArgumentParser()
-    p.add_argument('cmd', choices=['open', 'ask', 'judge', 'fixed', 'status', 'check'])
+    p.add_argument('cmd', choices=['open', 'ask', 'judge', 'team', 'fixed', 'status', 'check'])
     p.add_argument('id', nargs='?')
     p.add_argument('--box', default=os.path.join(HERE, 'box'))
     p.add_argument('--app')
@@ -118,7 +123,14 @@ def main(argv=None):
         ok, why = verdict(d)
         print(('디자인 검수: ' if ok else '아직 올리지 않습니다. ') + why)
         return 0 if ok else 1
-    if a.cmd == 'fixed':
+    if a.cmd == 'team':
+        if not a.result or not a.by:
+            p.error('--result와 --by(디자인팀 프로젝트의 답이 있는 곳)가 필요합니다')
+        if a.result == '반려' and not a.note:
+            p.error('반려에는 무엇을 고칠지 --note로 적습니다')
+        d['team'] = [t for t in d.get('team', []) if t['round'] != d['round']] + [
+            {'round': d['round'], 'result': a.result, 'by': a.by, 'at': at.isoformat(), 'note': a.note}]
+    elif a.cmd == 'fixed':
         d['round'] += 1
         d['fixed'] = d.get('fixed', []) + [{'at': at.isoformat(), 'note': a.note}]
     else:

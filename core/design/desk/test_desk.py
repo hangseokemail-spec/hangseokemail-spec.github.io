@@ -18,6 +18,19 @@ class Desk(unittest.TestCase):
         self.run_('judge', 'x', '--seat', '아스트라', '--result', '통과')
         self.assertEqual(self.run_('check', 'x'), 1)
         self.run_('judge', 'x', '--seat', '네온', '--result', '통과')
+        self.assertEqual(self.run_('check', 'x'), 1)
+        self.run_('team', 'x', '--result', '통과', '--by', '디자인팀 답장')
+        self.assertEqual(self.run_('check', 'x'), 0)
+
+    def test_team_needed_again_after_fix(self):
+        self.run_('open', 'x', '--app', '시험', '--size', '작음')
+        self.run_('judge', 'x', '--seat', '네온', '--result', '통과')
+        self.run_('team', 'x', '--result', '반려', '--by', '디자인팀 답장', '--note', '제목이 약함')
+        self.assertEqual(self.run_('check', 'x'), 1)
+        self.run_('fixed', 'x')
+        self.run_('judge', 'x', '--seat', '네온', '--result', '통과')
+        self.assertEqual(self.run_('check', 'x'), 1)
+        self.run_('team', 'x', '--result', '통과', '--by', '디자인팀 답장')
         self.assertEqual(self.run_('check', 'x'), 0)
 
     def test_reject_then_fix_needs_new_judgement(self):
@@ -28,6 +41,7 @@ class Desk(unittest.TestCase):
         self.run_('fixed', 'x')
         self.assertEqual(self.run_('check', 'x'), 1)
         self.run_('judge', 'x', '--seat', '아스트라', '--result', '통과')
+        self.run_('team', 'x', '--result', '통과', '--by', '디자인팀 답장')
         self.assertEqual(self.run_('check', 'x'), 0)
 
     def test_late_seats_get_different_next(self):
