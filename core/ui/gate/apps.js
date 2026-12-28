@@ -34,7 +34,7 @@ const APPS = {
     // 새 첫 장(layout 3, 12/29 호부터)은 탭이 없다: 첫 장, 기사마다 한 화면, 지난 호 두 화면을 본다
     pages: J => {
       const d = J('core/brief/editions/index.json').editions[0].edition, e = J(`core/brief/editions/${d}.json`);
-      const h = e.layout === 3 ? ['front', ...e.front.hot.map((_, i) => `front/${d}/${i + 1}`), 'front/2026-12-25', 'hot/2026-12-25'] : ['front', 'hot', 'brief', 'desk', 'earn', 'etf', 'chart', 'port', 'chart/NVDA', ...pick(J('pb/board.json').rows, r => r.buy.a, 'n', 'px').slice(0, 2).map(t => 'chart/' + t)];
+      const h = e.layout === 3 ? ['front', ...e.front.hot.map((_, i) => `front/${d}/${i + 1}`), ...(e.x ? [`front/${d}/x`] : []), 'front/2026-12-25', 'hot/2026-12-25'] : ['front', 'hot', 'brief', 'desk', 'earn', 'etf', 'chart', 'port', 'chart/NVDA', ...pick(J('pb/board.json').rows, r => r.buy.a, 'n', 'px').slice(0, 2).map(t => 'chart/' + t)];
       // 새 첫 장이 아직 공개되지 않은 날에도 견본 판(core/brief/sample/layout3.json, 옛 종가를 넣은 시험용)으로 두 엔진에서 본다
       const s = e.layout === 3 ? [] : ['front', ...J('core/brief/sample/layout3.json').front.hot.map((_, i) => `front/${J('core/brief/sample/layout3.json').edition}/${i + 1}`)];
       return [...h.map(x => '/brief/#' + x), ...s.map(x => '/brief/?file=../core/brief/sample/layout3.json#' + x)];
