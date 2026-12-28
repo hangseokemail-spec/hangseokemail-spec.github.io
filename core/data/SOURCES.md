@@ -28,7 +28,7 @@
 |---|---|---|---|
 | 보유 ETF 구성 종목·비중(자산관리사 '속까지', 주 1회) | 삼성·삼성액티브·미래에셋 구성종목 PDF + stockanalysis.com 보유 표(미국) · 막히면 지수 대용 어림 | 일 23:40 | 비공개 장부 `wealth/etf_look.json`(공개 구성만) · 거울 `etf_look` — `core/wealth/etf_look.py` |
 | 국내 ETF 전체 목록·일별 시세 | 공공데이터(정답, T+1) + 키움 ka40004(당일) | 14:10 / 16:30 | `core/data/krx_etf/status.json` · `core/data/kiwoom/status.json` |
-| 액티브 ETF 그날 보유(미국 주식 56개 ETF) | 운용사 홈페이지 → 집 파일 → FunETF → ETFro(최근 거래일만, 비중은 계산값) → WiseReport(하루 늦음). 한국거래소 data.krx.co.kr은 자동 수집 금지 공지가 있어 쓰지 않음 | 서버 작업 `etf-us-changes` | 비공개 장부 `snap/etf/us_hold/state.json` |
+| 액티브 ETF 그날 보유(미국 주식 56개 ETF) | 운용사 홈페이지 → 집 파일 → ETFro(최근 거래일만, 비중은 계산값) → WiseReport(하루 늦음). 한국거래소 data.krx.co.kr과 FunETF는 자동 수집을 막아 이 길에 쓰지 않음 | 서버 작업 `etf-us-changes` | 비공개 장부 `snap/etf/us_hold/state.json` |
 | 액티브 ETF 당일 NAV·괴리율 | 키움 ka40003 | 16:25 | `core/etf/nav.json` |
 | ETF 자금 흐름(상장좌수·순자산 변화) | 공공데이터 | 14:10 | `core/data/krx_etf/flows.json` → board.json `fund` |
 | 국내 일봉 | 야후·네이버(지금) ↔ 키움 ka10081 | 16:40 | `core/data/prices/status.json` · `kiwoom/kr_shadow.json` 일치율 |
