@@ -1,0 +1,77 @@
+{
+ "at": "2026-12-29T08:39+09:00",
+ "date": "2026-12-29",
+ "what": "brief",
+ "ok": false,
+ "hard": [
+  "hot: 화면에 불러오는 중",
+  "brief: 화면에 불러오는 중",
+  "desk: 화면에 불러오는 중",
+  "earn: 화면에 불러오는 중",
+  "etf: 화면에 불러오는 중",
+  "chart: 화면에 불러오는 중",
+  "port: 화면에 불러오는 중"
+ ],
+ "soft": [],
+ "new_soft": [],
+ "tabs": {
+  "front": {
+   "len": 1708,
+   "scroll": [],
+   "spill": 0,
+   "clip": 0
+  },
+  "hot": {
+   "len": 10,
+   "scroll": [],
+   "spill": 0,
+   "clip": 0
+  },
+  "brief": {
+   "len": 10,
+   "scroll": [],
+   "spill": 0,
+   "clip": 0
+  },
+  "desk": {
+   "len": 10,
+   "scroll": [],
+   "spill": 0,
+   "clip": 0
+  },
+  "earn": {
+   "len": 10,
+   "scroll": [],
+   "spill": 0,
+   "clip": 0
+  },
+  "etf": {
+   "len": 10,
+   "scroll": [],
+   "spill": 0,
+   "clip": 0
+  },
+  "chart": {
+   "len": 10,
+   "scroll": [],
+   "spill": 0,
+   "clip": 0
+  },
+  "port": {
+   "len": 10,
+   "scroll": [],
+   "spill": 0,
+   "clip": 0
+  }
+ },
+ "shots": [
+  "2026-12-29-brief-front.jpg",
+  "2026-12-29-brief-hot.jpg",
+  "2026-12-29-brief-brief.jpg",
+  "2026-12-29-brief-desk.jpg",
+  "2026-12-29-brief-earn.jpg",
+  "2026-12-29-brief-etf.jpg",
+  "2026-12-29-brief-chart.jpg",
+  "2026-12-29-brief-port.jpg"
+ ]
+}
