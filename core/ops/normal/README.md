@@ -30,3 +30,7 @@ python3 core/ops/normal/test_check.py
 | evidence, note, unknown | 근거 코드 줄, 메모, 확인하지 못한 것(짐작으로 채우지 않음) |
 
 기준표(장부 `finance-map/health/정상기준-추천길.md`)와 다르게 본 것: 글 소식의 목록은 `items[]`가 아니라 `stories[]`, 바뀐 답의 `rule`은 계산법이 바뀐 줄에만 있어 모든 줄에 요구하지 않는다.
+
+## 되살리기 (heal.py, 12/28)
+서버 작업 `data-normal`이 하루 세 번 check.py 다음에 돌린다(AI 0). 고장이나 늦음이면 그 자료를 만드는 작업을 하루 두 번까지 깨우고, 하루 넘게 낫지 않으면 전략실 편지 한 장을 쓴다.
+꺼 둔 작업, 내보내는 작업(이름에 release), AI를 부르는 작업은 깨우지 않는다. 요약은 `core/ops/normal_state.json`, 기록은 서버 `state/data-normal/heal.json`. 시험은 `python3 core/ops/normal/test_heal.py`.

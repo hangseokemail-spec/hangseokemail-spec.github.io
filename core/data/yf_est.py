@@ -20,6 +20,7 @@ known_at = 받은 시각, 같은 날 다시 받아 값이 같으면 건너뜀·�
 
 원칙(core/data/README.md): 서버가 한 번만 받아 풀에 넣고 앱은 이 파일만 읽는다. 그림자로 시작(mode: shadow).
 야후는 비공식 길이라(약관·429 위험, 제미나이 조사) 종목당 gap초 쉬고, 429·막힘이 3번 이어지면 그날은 멈추고 받은 것만 쓴다.
+야후에서 못 받은 종목은 Alpha Vantage, Finviz 차례로 채우고(est_backup.py, 행의 src), 그래도 없으면 닷새 안의 지난 값을 got 날짜 그대로 이어 둔다(carried).
 yfinance가 없으면 파일을 건드리지 않고 정상 종료. 키 없음. 보유·비중과 무관.
 """
 import argparse
@@ -101,6 +102,32 @@ def radar(hub):
 
 
 RENAMED = {'PSTG': 'P'}   # 우리 명부는 옛 티커, 야후는 새 티커(퓨어스토리지 → Everpure). core/radar/y1.py와 같음
+
+
+TWIN = {'FOX': 'FOXA'}      # 야후가 한쪽 주식에만 추정치를 주는 회사. 주당순이익은 같은 회사 것이라 빌리고, 목표가는 주식마다 달라 빌리지 않는다
+
+
+def fill(want, px, which, today):
+    """야후에서 못 받은 종목을 다음 길로(core/data/est_backup.py) → ({티커: 행}, {길: [채운 수, 멈춘 까닭]})."""
+    sys.path.insert(0, HERE)
+    import est_backup as B
+    out, how = {}, {}
+    got, why = B.av(want)
+    how['av'] = [len(got), why]
+    for t, r in got.items():
+        r['derived'] = derive(r, px.get(t, (None, None))[0])
+        out[t] = r
+    got, why = B.finviz([t for t in want if not (out.get(t) or {}).get('derived', {}).get('tgt')])
+    how['finviz'] = [len(got), why]
+    for t, d in got.items():
+        if t in out:
+            out[t]['derived'] = {**d, **out[t]['derived']}
+        else:
+            out[t] = {'eps_trend': {}, 'eps_revisions': {}, 'earnings_estimate': {}, 'derived': d, 'src': 'finviz'}
+    for t, r in out.items():
+        r['px_asof'], r['got'] = px.get(t, (None, None))[1], today
+        out[t] = dict(slim(r), src=r['src']) if which == 'sp500' else r
+    return out, how
 
 
 def ysym(t):
@@ -200,8 +227,9 @@ def hist_vals(r):
     tr = (r.get('eps_trend') or {}).get('+1y') or {}
     se = (r.get('revenue_estimate') or {}).get('+1y') or {}
     d = r.get('derived') or {}
+    # 다음 길의 목표가는 모으는 회사가 달라 같은 줄에 이으면 '바뀐 날'로 잘못 보인다
     v = {'eps1y': ee.get('avg') if ee.get('avg') is not None else tr.get('current'),
-         'rev30': d.get('rev30'), 'sales1y': se.get('avg'), 'tgt': d.get('tgt'), 'base1y': ee.get('yearAgoEps')}
+         'rev30': d.get('rev30'), 'sales1y': se.get('avg'), 'tgt': None if r.get('src') else d.get('tgt'), 'base1y': ee.get('yearAgoEps')}
     return {k: x for k, x in v.items() if x is not None}
 
 
@@ -267,7 +295,9 @@ def run(hub, mx=140, gap=3.0, tickers=None, which='main', max_sec=None):
         if i:
             time.sleep(gap)
         try:
-            r = one(yf, t)
+            r = one(yf, TWIN.get(t, t))
+            if t in TWIN:
+                r['price_targets'], r['twin'] = {}, TWIN[t]
             if not any(r[k] for k in ('eps_trend', 'eps_revisions', 'earnings_estimate')):
                 fail.append([t, '빈 값'])
                 continue
@@ -284,16 +314,33 @@ def run(hub, mx=140, gap=3.0, tickers=None, which='main', max_sec=None):
             if streak >= 3:
                 print('야후 429가 3번 이어짐 — 그날은 여기서 멈춤')
                 break
+    today = now_kst().strftime('%Y-%m-%d')
+    old = old_rows(hub, which)
+    skip = {'OPENAI', 'XAI'}      # 비상장이라 추정치가 없다
+    gone = sorted((t for t in syms if t not in data and t not in skip), key=lambda t: str((old.get(t) or {}).get('got') or ''))      # 오래된 것부터
+    more, how = {}, {}
+    if gone:
+        try:
+            more, how = fill(gone, px, which, today)
+        except Exception as e:  # noqa: BLE001 — 다음 길이 고장 나도 야후에서 받은 것은 쓴다
+            how = {'err': type(e).__name__}
+        print(f'야후에 없던 {len(gone)}종목 → 다음 길 {how}')
+    # Finviz는 파생 칸뿐이라, 닷새 안의 온전한 지난 값이 있으면 그쪽을 이어 둔다
+    keep = carry(old, set(data), today)
+    more = {t: r for t, r in more.items() if r['src'] != 'finviz' or t not in keep}
+    data.update(more)
+    fail = [x for x in fail if x[0] not in more]
     if not data:
         print(f'받은 것 없음({len(fail)} 실패) — 파일 그대로')
         return 1 if which == 'sp500' else 0   # 보조 묶음은 실행기가 실패로 알아채게(이어 둔 값은 읽는 쪽이 5일로 거름)
     asof = now_kst().strftime('%Y-%m-%d %H:%M KST')
     if which == 'sp500':
-        return write_sp500(hub, data, fail, syms, asof)
+        return write_sp500(hub, data, fail, syms, asof, how)
     out = {'at': asof, 'source': 'yfinance(야후 비공식, 애널리스트 추정치)', 'kind': 'eps_estimates', 'mode': 'shadow',
            'order': '수치 자동화 5(12/9 B)', 'note': '그림자 — 화면·점수는 각 앱 규칙. 파생 칸 derived는 코드 계산(fpe=풀 종가÷+1y 평균 EPS, '
            'egt=+1y 증가율 %, rev30=30일 상향−하향, trend30_pct=+1y EPS 30일 변화율 %, tgt=목표가 평균). 원천을 직접 부르지 말고 이 파일을 읽는다.',
-           'count': len(data), 'want': len(syms), 'fail': fail[:40], 'data': data}
+           'count': len(data), 'want': len(syms), 'fail': fail[:40], 'next': how, 'data': {**{t: r for t, r in keep.items() if t in syms and t not in data}, **data}}
+    out['carried'] = len(out['data']) - len(data)
     out['hist'] = hist(hub, data)  # 장부 쓰기 결과(added·tried·fail·err) — err가 있으면 이력이 빠진 날
     jsave(os.path.join(hub, 'core', 'data', 'yf_est.json'), out)
     try:   # 12/11 실적 '예상 대비' 두 번째 집계 — 0q 평균 하루 한 줄(core/data/surp2.py)
@@ -306,18 +353,22 @@ def run(hub, mx=140, gap=3.0, tickers=None, which='main', max_sec=None):
     return 0
 
 
-def write_sp500(hub, data, fail, syms, asof):
-    p = os.path.join(hub, 'core', 'data', 'yf_est_sp500.json')
+def old_rows(hub, which):
     try:
-        old = (json.load(open(p, encoding='utf-8')) or {}).get('data') or {}
+        with open(os.path.join(hub, 'core', 'data', 'yf_est_sp500.json' if which == 'sp500' else 'yf_est.json'), encoding='utf-8') as f:
+            return (json.load(f) or {}).get('data') or {}
     except (OSError, ValueError):
-        old = {}
-    kept = carry(old, data, asof[:10])
+        return {}
+
+
+def write_sp500(hub, data, fail, syms, asof, how=None):
+    p = os.path.join(hub, 'core', 'data', 'yf_est_sp500.json')
+    kept = carry(old_rows(hub, 'sp500'), data, asof[:10])
     out = {'at': asof, 'source': 'yfinance(야후 비공식, 애널리스트 추정치)', 'kind': 'eps_estimates', 'mode': 'shadow', 'set': 'sp500',
            'order': '석코노미 v2.1 판정 1(12/13 B 실행기 — 다음 대장 실적 방향 표본 넓히기)',
            'note': 'yf_est.json(TOP100·레이더 명부)에 없는 S&P 500 종목만. 칸은 +1y 행(eps_trend·eps_revisions·earnings_estimate)과 파생 칸 derived, '
                    f'받은 날 got. 못 받은 날은 {CARRY_DAYS}일 안의 지난 값을 carried로 이어 둠. 두 파일을 합쳐 읽는 쪽은 yf_est.json이 앞선다.',
-           'count': len(data), 'carried': len(kept), 'want': len(syms), 'fail': fail[:40], 'data': dict(sorted({**kept, **data}.items()))}
+           'count': len(data), 'carried': len(kept), 'want': len(syms), 'fail': fail[:40], 'next': how or {}, 'data': dict(sorted({**kept, **data}.items()))}
     out['hist'] = hist(hub, data)   # 새로 받은 것만 장부에(이어 둔 값은 다시 쓰지 않음)
     jsave(p, out)
     print(f'yf_est sp500: {len(data)}/{len(syms)} · 이어 둠 {len(kept)} · 실패 {len(fail)} · 이력 {out["hist"]}')

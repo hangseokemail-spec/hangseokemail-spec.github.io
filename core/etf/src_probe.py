@@ -53,13 +53,9 @@ def sniff(t):
 def candidates(code, d):
     i = isin(code)
     dd = f'{d[:4]}-{d[4:6]}-{d[6:]}'
-    krx_form = {'bld': 'dbms/MDC/STAT/standard/MDCSTAT05001', 'locale': 'ko_KR', 'tboxisuCd_finder_secuprodisu1_0': code,
-                'isuCd': i, 'isuCd2': i, 'codeNmisuCd_finder_secuprodisu1_0': '', 'param1isuCd_finder_secuprodisu1_0': '',
-                'trdDd': d, 'share': '1', 'money': '1', 'csvxls_isNo': 'false'}
-    krx_h = {'Referer': 'http://data.krx.co.kr/contents/MDC/MDI/mdiLoader/index.cmd?menuId=MDC0201030108', 'X-Requested-With': 'XMLHttpRequest'}
     return [
-        ('krx_mdcstat05001', 'http://data.krx.co.kr/comm/bldAttendant/getJsonData.cmd', krx_form, krx_h),
-        ('krx_mdcstat05001_https', 'https://data.krx.co.kr/comm/bldAttendant/getJsonData.cmd', krx_form, krx_h),
+        # 한국거래소(data.krx.co.kr)는 화면 공지로 자동 수집을 금지한다(12/28 확인). 다시 넣지 않는다.
+        ('etfro', f'https://etfro.com/etf/{code}.json', None, None),
         ('funetf_view', f'https://www.funetf.co.kr/product/etf/view/{i}', None, None),
         ('etfcheck_item', f'https://www.etfcheck.co.kr/mobile/etpitem/{code}/compose', None, None),
         ('naver_m_etf', f'https://m.stock.naver.com/api/stock/{code}/etfAnalysis', None, None),
