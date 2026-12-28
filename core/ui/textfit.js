@@ -278,7 +278,8 @@
     if (st.wraps.length) el.normalize(); st.wraps = [];
   }
   const PROPS = ['text-align', 'text-align-last', 'text-wrap', 'word-break', 'letter-spacing', 'overflow-wrap'];
-  const keep = el => PROPS.map(k => [k, el.style.getPropertyValue(k), el.style.getPropertyPriority(k)]);   // 앱이 요소에 직접 적어 둔 꾸밈
+  // 앱이 요소에 직접 적어 둔 꾸밈. white-space는 우리가 고치지 않지만 맨 뒤에 함께 적어 둔다: text-wrap을 지우면 브라우저가 white-space:nowrap까지 지워서, 다시 맞출 때 표의 날짜가 두 줄로 꺾였다(12/29)
+  const keep = el => { const a = PROPS.map(k => [k, el.style.getPropertyValue(k), el.style.getPropertyPriority(k)]), w = el.style.getPropertyValue('white-space'); if (w) a.push(['white-space', w, el.style.getPropertyPriority('white-space')]); return a; };
   const EVEN = () => D.engine === 'even' && window.EvenFit;
   function reset(el) {
     if (EVEN()) EvenFit.undo(el);
