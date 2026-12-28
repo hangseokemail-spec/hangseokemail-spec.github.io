@@ -129,7 +129,7 @@ def score_row(d, g, added, also, at):
             'en_ratio_nonwatch': ratio(sum(1 for x in nonw if x.get('lang') == 'en'), len(nonw)), 'lanes': lanes,
             'orders_seen': g.get('orders_seen'), 'merged': {'added': added, 'also_in_home': also},
             'by': 'server grok-main-pull', 'evaluated': False, 'at': at,
-            'note': '서버가 합침·옮김·수치만 — ORDERS.md 평가는 계정 B 09:20 회차 몫'}
+            'note': '서버가 합침·옮김·수치만 — ORDERS.md의 다음 회차 줄은 newsum이 씀'}
 
 
 def run(nd, d=None, inbox=INBOX, score=SCORE):

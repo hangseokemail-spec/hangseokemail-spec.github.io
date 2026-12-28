@@ -4,21 +4,21 @@
 .s3-x :is(ol,dl){list-style:none;margin:0;padding:0}.s3-x dd{margin:0}
 .s3-x h3{font:900 18px/1.4 var(--serif);letter-spacing:-.02em;text-wrap:balance}.s3-x p.sum{font-size:14px;line-height:1.55;margin-top:2px}
 /* 얼마나 확인됐나: 사실은 초록, 주장은 모래색, 소문은 점선 */
-.s3-x :is(dd,.xw,.sum){text-align:left!important}
+.s3-x :is(dd,.xw,.xs){text-align:left!important}.s3-x .lv[data-level=다름]{background:var(--ink);color:#fff}
 .s3-x .lv{display:inline-block;font-size:12px;line-height:20px;font-weight:700;padding:0 8px;background:var(--sand);color:var(--ink)}
 .s3-x .lv[data-level=사실]{background:var(--green);color:#fff}.s3-x .lv[data-level=소문]{background:none;outline:2px dashed var(--sand);outline-offset:-2px}
 .s3-x .xw{display:flex;flex-wrap:wrap;gap:2px 10px;align-items:center;font-size:14px;line-height:1.5;color:var(--mute);margin-top:4px}.s3-x .xw>*{white-space:nowrap}.s3-x .xw>b:not(.lv){color:var(--ink)}
-.s3-x .xt{padding:10px 0 12px;border-bottom:3px solid var(--green)}.s3-x .xt>ol{display:grid;grid-template-columns:1fr 1fr;margin-top:4px}.s3-x .xt>.n1{grid-template-columns:1fr}
+.s3-x .xt{padding:10px 0 12px;border-bottom:3px solid var(--green)}.s3-x .xt>ol{display:grid;grid-template-columns:1.2fr 1fr;margin-top:4px}.s3-x .xt>.n1{grid-template-columns:1fr}
 .s3-x .xt li{display:flex;flex-direction:column;gap:6px}.s3-x .xt li+li{border-left:1px solid var(--rule);padding-left:24px}.s3-x .xt .n2 li:first-child{padding-right:24px}
-.s3-x .xt h3{font-size:25px;line-height:1.36}.s3-x .xt li>p:not(.xw){font-size:16px;line-height:1.55}.s3-x .xt .xw{margin-top:auto}
+.s3-x .xt h3{font-size:22px;line-height:44px}.s3-x .xt li:first-child h3{font-size:32px}.s3-x .xt li>p:not(.xw){font-size:16px;line-height:1.55}.s3-x .xt .xw{margin-top:auto}
 .s3-x dl{display:grid;grid-template-columns:1fr 1fr;gap:0 20px}.s3-x dl>div{border-top:3px solid var(--sand);padding-top:5px}.s3-x dl>div:first-child{border-color:var(--green)}.s3-x dt{font-size:14px;font-weight:700;line-height:1.45}.s3-x dd{font-size:14px;line-height:1.55}
 .s3-x .xg{display:grid;grid-template-columns:repeat(3,1fr);gap:0 48px;padding-top:12px}.s3-x .xg>ol{position:relative;display:flex;flex-direction:column;justify-content:space-between;gap:12px;min-width:0}.s3-x .xg>ol+ol::before{content:"";position:absolute;left:-24px;top:-12px;bottom:0;border-left:1px solid var(--rule)}
-.s3-x .sum :is(.t,.s){display:block}.s3-x .sum .s{font-size:14px;line-height:1.5}
+.s3-x .xg li>tf-j{position:absolute}.s3-x.s3-art .xg li>p{margin:2px 0 0}.s3-x .xs{font-size:14px;line-height:1.5}.s3-x .xs :is(a,span){margin-right:8px;white-space:nowrap;color:var(--mute)}
 .s3-x .xg li>h2{display:none;margin:0 0 4px;line-height:22px}.s3-x .xg li.top>h2{display:block}.s3-x .xg li[hidden]{display:none}
-.s3-x .min .sum{display:none}.s3-x .min h3{font:700 16px/1.4 var(--sans,inherit);letter-spacing:-.01em}.s3-x h3 .lv{margin-right:6px;vertical-align:2px;font-family:inherit}.s3-x .xg h3 a{text-decoration:none}.s3-x .xg h3 a:is(:hover,:focus-visible),.s3-x .min h3 a{text-decoration:underline;text-decoration-color:var(--sand)}.s3-x .sum :is(a,.lv,b){margin-right:6px;white-space:nowrap}.s3-x .sum>:last-child{margin-right:0}.s3-x .sum a{color:var(--mute)}
+.s3-x .min :is(.sum,.xs){display:none}.s3-x .min h3{font:700 16px/1.4 var(--sans,inherit);letter-spacing:-.01em}.s3-x h3 .lv{margin-right:6px;vertical-align:2px;font-family:inherit}.s3-x .xg h3 a{text-decoration:none}.s3-x .xg h3 a:is(:hover,:focus-visible),.s3-x .min h3 a{text-decoration:underline;text-decoration-color:var(--sand)}
 /* 첫 장에서 가는 줄 */
 .s3 .xd{border-top:1px solid var(--rule)}.s3 .xd a{display:flex;gap:14px;align-items:center;min-height:44px;font-size:16px}.s3 .xd b{color:var(--green);font-size:14px}.s3 .xd span{font-weight:700;text-align:left}.s3 .xd i{font-size:14px;color:var(--mute)}.s3 .xd u{margin-left:auto;font-size:22px;line-height:1;color:var(--green);text-decoration:none}
 @media (min-width:1280px){.s3-x .xg{flex:1}.s3 .arts:has(~.xd) .pic{height:60px;margin-top:2px}.s3 .arts:has(~.xd) a{gap:6px}.s3 .xd a{min-height:38px}}
 @media (max-width:899px){.s3-x :is(.xt>ol,.xg){grid-template-columns:1fr}.s3-x .xt li,.s3-x .xt li+li,.s3-x .xt .n2 li:first-child{padding:12px 0;border-left:0}.s3-x .xt li+li{border-top:1px solid var(--rule)}
-  .s3-x .xg>ol{gap:18px}.s3-x .xg>ol:empty{display:none}.s3-x .xt h3{font-size:22px}.s3-x p.sum{font-size:16px}
+  .s3-x .xg>ol{gap:18px}.s3-x .xg>ol:empty{display:none}.s3-x .xt h3{line-height:1.4}.s3-x .xt li:first-child h3{font-size:25px}.s3-x p.sum{font-size:16px}
   .s3 .xd a{flex-wrap:wrap;gap:0 10px;padding:8px 0}.s3 .xd span{flex:1 1 100%;order:3}}

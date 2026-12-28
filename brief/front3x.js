@@ -8,14 +8,14 @@
   // 거의 모두 사실이라 사실에는 표시를 달지 않는다. 주장과 소문만 눈에 띄게
   const level = l => l === '사실' ? '' : `<b class="lv" data-level="${esc(l)}" title="${MEAN[l] || ''}">${esc(l)}</b>`;
   const uniq = r => r.filter((s, i) => s && r.findIndex(y => y && (y.url ? y.url === s.url : y.name === s.name)) === i);
-  const srcs = (x, n) => { const r = uniq([...(x.proof || []), ...x.src]), a = uniq([r[0], r.find(s => s.name !== r[0].name)]); return `${x.rel === '다름' ? `<b>${REL.다름}</b>` : ''} ${a.slice(0, n).map(link).join(' ')}`; };
+  const srcs = (x, n) => { const r = uniq([...(x.proof || []), ...x.src]), a = uniq([r[0], r.find(s => s.name !== r[0].name)]); return a.slice(0, n).map(link).join(' '); };
   const from = (x, k) => x.src.filter(s => s.from === k);
   // 두 곳이 함께 전한 소식: 기사와 X가 각각 무엇을 말했는지 나란히
   const pair = x => `<li data-rel="${esc(x.rel)}"><h3 data-textfit="off">${esc(x.title)}</h3><p>${esc(x.sum)}</p>
     <dl data-textfit="off"><div><dt>기사와 리포트</dt><dd>${esc(x.sides.p)}</dd></div><div><dt>X</dt><dd>${esc(x.sides.g)}</dd></div></dl>
     <p class="xw" data-textfit="off">${level(x.level)} <b>${REL[x.rel] || ''}</b> ${uniq([from(x, '피클')[0], from(x, '그록봇')[0], ...(x.proof || [])]).slice(0, 3).map(link).join(' ')}</p></li>`;
   // 갈래 이름은 그 갈래의 첫 소식과 단의 첫 소식 위에만 보인다(cut이 고른다). 접은 소식은 제목만 남으므로 제목에도 원문 주소를 건다
-  const news = (x, i) => { const u = safe((x.proof || []).concat(x.src)[0].url); return `<li data-i="${i}" data-t="${esc(x.topic)}"><h2>${esc(x.topic)}</h2><h3 data-textfit="off">${level(x.level)}${u ? `<a href="${u}" target="_blank" rel="noopener">${esc(x.title)}</a>` : esc(x.title)}</h3><p class="sum"${innerWidth < 600 ? ' data-textfit="off"' : ''}><span class="t">${esc(x.sum)}</span> <span class="s">${srcs(x, 2)}</span></p></li>`; };
+  const news = (x, i) => { const u = safe((x.proof || []).concat(x.src)[0].url); return `<li data-i="${i}" data-t="${esc(x.topic)}"><h2>${esc(x.topic)}</h2><h3 data-textfit="off">${level(x.level)}${x.rel === '다름' ? `<b class="lv" data-level="다름" title="기사와 X가 서로 다르게 전함">${REL.다름}</b>` : ''}${u ? `<a href="${u}" target="_blank" rel="noopener">${esc(x.title)}</a>` : esc(x.title)}</h3><p class="sum"${innerWidth < 600 ? ' data-textfit="off"' : ''}>${esc(x.sum)}</p><p class="xs" data-textfit="off">${srcs(x, 2)}</p></li>`; };
   function page(e, d, test, day) {
     const X = e.x, top = X.items.filter(x => x.rel).slice(0, 2), r = X.read || {}, g = [];
     X.items.forEach((x, i) => { if (top.includes(x)) return; let t = g.find(y => y.t === x.topic); if (!t) g.push(t = {t: x.topic, x: []}); t.x.push(news(x, i)); });
@@ -24,18 +24,33 @@
       ${top.length ? `<section class="xt" aria-label="두 곳이 함께 전한 소식"><h2>두 곳이 함께 전한 소식</h2><ol class="n${top.length}">${top.map(pair).join('')}</ol></section>` : ''}
       <div class="xg"><ol>${g.map(t => t.x.join('')).join('')}</ol><ol></ol><ol></ol></div></article>`;
   }
+  // 긴 낱말이 다음 줄로 밀려 한 줄이 크게 비는 글은 양쪽으로 늘리지 않는다(글자 사이가 벌어져 보인다). 줄 맞춤이 손대기 전에 한 번만 잰다
+  function loose(g) {
+    g.querySelectorAll('.sum:not([data-m])').forEach(p => {
+      p.dataset.m = 1;
+      if (p.dataset.textfit || !p.firstChild || p.firstChild !== p.lastChild) return;
+      const r = document.createRange(), box = p.getBoundingClientRect(), row = new Map(), old = p.style.textAlign;
+      p.style.setProperty('text-align', 'left', 'important'); r.selectNodeContents(p);
+      for (const q of r.getClientRects()) row.set(Math.round(q.top), Math.max(row.get(Math.round(q.top)) || 0, q.right));
+      const w = [...row].sort((a, b) => a[0] - b[0]).slice(0, -1).map(y => box.right - y[1]);
+      if (w.some(y => y > box.width * .085)) p.dataset.textfit = 'off'; else p.style.textAlign = old;
+    });
+  }
   // 갈래 차례를 지키며 세 단의 길이가 가장 고르게 되는 자리에서 자른다. 넓은 화면은 한 장에 끝나도록 덜 중요한 소식부터 요약을 접고 제목만 남긴다
+  // 낮은 노트북 창에서는 요약을 더 접기보다 조금 내려 읽게 한다(아이패드 가로 높이까지)
+  const tall = a => parseFloat(getComputedStyle(a).minHeight) + Math.max(0, 1024 - innerHeight);
   const GAP = 12, HEAD = 26;
   function fit(el) {
     const a = el.querySelector('.s3-x'), g = a && a.querySelector('.xg');
     if (!g) return;
     const ol = [...g.children], li = [...g.querySelectorAll('li')], wide = innerWidth >= 1280, n = li.length;
     if (!n) return;
+    loose(g);
     if (ro) { ro.disconnect(); ro.observe(a); }
     li.forEach(x => { x.classList.remove('min', 'top'); x.hidden = false; });
     if (innerWidth < 900) { ol[0].append(...li); li.forEach((x, i) => x.classList.toggle('top', !i || li[i - 1].dataset.t !== x.dataset.t)); return; }
     const full = li.map(x => x.offsetHeight); li.forEach(x => x.classList.add('min')); const low = li.map(x => x.offsetHeight);
-    const room = wide ? parseFloat(getComputedStyle(a).minHeight) - (a.offsetHeight - g.offsetHeight) - 15 : Infinity;
+    const room = wide ? tall(a) - (a.offsetHeight - g.offsetHeight) - 15 : Infinity;
     const less = li.map((x, i) => i).sort((x, y) => li[y].dataset.i - li[x].dataset.i);      // 원고는 중요한 차례다
     const size = (h, p, q) => { let s = 0; for (let i = p; i < q; i++) if (h[i]) s += h[i] + (s ? GAP : 0) + (i === p || li[i - 1].dataset.t !== li[i].dataset.t ? HEAD : 0); return s; };
     const cut = h => { let best = [Infinity]; for (let p = 1; p < n - 1; p++) { const l = size(h, 0, p); if (l >= best[0]) break; for (let q = p + 1; q < n; q++) { const m = Math.max(l, size(h, p, q), size(h, q, n)); if (m < best[0]) best = [m, p, q]; } } return best; };
@@ -50,7 +65,7 @@
   let t; addEventListener('resize', () => { clearTimeout(t); t = setTimeout(() => fit(document), 120); });
   document.fonts && document.fonts.ready.then(() => fit(document));
   // 줄 맞춤(textfit)이 뒤늦게 줄 수를 바꾸면 한 번 더 맞춘다
-  const ro = window.ResizeObserver && new ResizeObserver(([r]) => { const a = r.target; if (innerWidth >= 1280 && a.isConnected && a.offsetHeight > parseFloat(getComputedStyle(a).minHeight) + 1) requestAnimationFrame(() => fit(document)); });
+  const ro = window.ResizeObserver && new ResizeObserver(([r]) => { const a = r.target; if (innerWidth >= 1280 && a.isConnected && a.offsetHeight > tall(a) + 1) requestAnimationFrame(() => fit(document)); });
   // 첫 장 맨 아래에서 이 지면으로 가는 한 줄
   const door = (e, d) => !e.x ? '' : `<nav class="xd" data-textfit="off" aria-label="소식 정리"><a href="#front/${d}/x"><b>소식 정리</b><span>${esc(e.x.line)}</span><i>${e.x.items.length}개</i><u>›</u></a></nav>`;
   window.BRIEF_SHEET3X = {page, door, fit};
