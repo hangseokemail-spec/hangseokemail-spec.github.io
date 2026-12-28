@@ -42,6 +42,14 @@
    "core/data/feed_sec.py": "받지 않고 주소만 적음",
    "core/earnings/collect.py": "받지 않고 주소만 적음",
    "core/tools/filings_pull.py": "주력. 공시 원문"
+  },
+  "consensus.hankyung.com": {
+   "core/reports/daily10.py": "주력. 목록과 원문",
+   "core/reports/hk_big.py": "daily10이 부르는 받기 도우미(따로 받지 않음)"
+  },
+  "stock.naver.com/research": {
+   "core/reports/daily10.py": "주력",
+   "core/reports/keep.py": "daily10이 부르는 목록·원문 도우미(따로 받지 않음)"
   }
  },
  "pairs": [
