@@ -1,0 +1,333 @@
+#!/usr/bin/env python3
+"""AI마다 남은 사용량을 재서 한 파일로 모은다. 모델을 부르지 않는다(토큰 0).
+
+  python3 core/runner/ai_usage.py read [--who astra,neon,grok,api] [--out core/ops/ai_usage.json]
+  python3 core/runner/ai_usage.py line --out <파일>      # Claude Code 상태줄이 표준 입력으로 주는 JSON을 받아 클로드 값을 적음
+  python3 core/runner/ai_usage.py show [파일 …]          # 여러 컴퓨터의 파일을 합쳐 가장 새 값으로 보여 줌
+
+값은 각 도구가 스스로 내보내는 것만 읽는다. 로그인 파일·토큰·쿠키는 열지 않고, 이메일과 요금제 이름도 적지 않는다.
+  아스트라  codex app-server 의 account/rateLimits/read (openai/codex 의 app-server-protocol)
+  네온      agy usage --json (석스님 컴퓨터), 서버는 core/ops/agy_usage.json
+  그록      grok usage --json
+  클로드    claude -p "/usage" (토큰 0), 5시간 칸은 상태줄 입력의 rate_limits (code.claude.com/docs/en/statusline)
+  서버 API  키 검사(core/ops/keyhealth.json)와 비용 장부(core/tools/claude_api.py)
+길을 찾을 때 참고한 공개 도구: steipete/CodexBar(MIT). 코드는 가져오지 않았다.
+
+한 줄의 뜻: how 는 '공식'(도구가 준 값) 또는 '계산값'(우리 장부로 셈). at 은 그 값을 잰 때.
+못 재면 앞의 값과 그 시각을 그대로 두고 miss 에 까닭을 적는다. 0이나 100으로 채우지 않는다.
+"""
+import datetime as dt, json, os, queue, re, shutil, subprocess, sys, tempfile, threading, time
+
+HUB = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+KST = dt.timezone(dt.timedelta(hours=9))
+NAME = {'astra': '아스트라', 'astra-b': '아스트라 B', 'neon': '네온', 'grok': '그록', 'claude-a': '클로드 A',
+        'claude-b': '클로드 B', 'api': '서버 API'}
+OUT = os.path.join(HUB, 'core/ops/ai_usage.json')
+
+
+class Miss(Exception):
+    """이번에는 못 쟀다. 글은 화면에 그대로 나갈 수 있는 짧은 까닭."""
+
+
+def now():
+    return dt.datetime.now(KST)
+
+
+def iso(t):
+    return t.isoformat(timespec='seconds')
+
+
+def when(v):
+    """초 단위 시각이나 ISO 글을 한국 시각으로. 비었으면 None."""
+    if v in (None, ''):
+        return None
+    if isinstance(v, (int, float)):
+        return iso(dt.datetime.fromtimestamp(v, KST))
+    return iso(dt.datetime.fromisoformat(str(v).replace('Z', '+00:00')).astimezone(KST))
+
+
+def pct(v):
+    if isinstance(v, bool) or not isinstance(v, (int, float)) or not 0 <= v <= 100:
+        raise Miss('남은 비율이 숫자로 오지 않음')
+    return round(float(v), 1)
+
+
+def window(mins):
+    return {300: '5시간', 10080: '주간'}.get(mins) or (f'{mins // 1440}일' if mins and mins % 1440 == 0 else f'{mins}분' if mins else '한도')
+
+
+def exe(name, *more):
+    for p in (shutil.which(name), *(os.path.expanduser(m) for m in more)):
+        if p and os.path.exists(p):
+            return p
+    raise Miss(f'이 컴퓨터에 {name}가 없음')
+
+
+# ── 아스트라 ──────────────────────────────────────────────
+def codex(home=None, wait=25):
+    env = dict(os.environ)
+    if home:
+        env['CODEX_HOME'] = os.path.expanduser(home)
+        if not os.path.isdir(env['CODEX_HOME']):
+            raise Miss('이 컴퓨터에 두 번째 계정이 없음')
+    p = subprocess.Popen([exe('codex', '~/.npm-global/bin/codex', '~/.local/bin/codex'), 'app-server'], stdin=subprocess.PIPE,
+                         stdout=subprocess.PIPE, stderr=subprocess.DEVNULL, text=True, encoding='utf-8', env=env, cwd=tempfile.gettempdir())
+    q = queue.Queue()
+
+    def pump():
+        for line in p.stdout:
+            q.put(line)
+        q.put(None)
+    threading.Thread(target=pump, daemon=True).start()
+
+    def send(m):
+        p.stdin.write(json.dumps(m) + '\n')
+        p.stdin.flush()
+
+    def answer(i, end):
+        while True:
+            try:
+                line = q.get(timeout=max(0.1, end - time.time()))
+            except queue.Empty:
+                raise Miss('codex가 시간 안에 답하지 않음')
+            if line is None:
+                raise Miss('codex가 답 없이 끝남')
+            try:
+                m = json.loads(line)
+            except ValueError:
+                continue
+            if m.get('id') == i and ('result' in m or 'error' in m):
+                if 'error' in m:
+                    raise Miss('codex가 한도를 주지 않음(로그인 확인)')
+                return m['result']
+    try:
+        end = time.time() + wait
+        send({'id': 1, 'method': 'initialize', 'params': {'clientInfo': {'name': 'seoks-usage', 'title': 'seoks-usage', 'version': '1'}}})
+        answer(1, end)
+        send({'method': 'initialized'})
+        send({'id': 2, 'method': 'account/rateLimits/read'})
+        return codex_rows(answer(2, end))
+    except OSError:
+        raise Miss('codex가 답 없이 끝남')
+    finally:
+        p.kill()
+        p.wait()
+
+
+def codex_rows(r):
+    s = (r.get('rateLimitsByLimitId') or {}).get('codex') or r.get('rateLimits') or {}
+    rows = [{'name': window(w.get('windowDurationMins')), 'left_pct': round(100 - pct(w.get('usedPercent')), 1), 'reset': when(w.get('resetsAt'))}
+            for w in (s.get('primary'), s.get('secondary')) if w]
+    if not rows:
+        raise Miss('codex 답에 한도 칸이 없음')
+    return {'windows': rows}
+
+
+# ── 네온 ─────────────────────────────────────────────────
+def neon():
+    try:
+        return agy_json()
+    except Miss:
+        return agy_file()
+
+
+def agy_json():
+    """세션이 있는 컴퓨터에서는 agy가 직접 준다. remaining_fraction은 남은 비율이다(codex·클로드는 쓴 비율)."""
+    if os.name != 'nt':
+        raise Miss('서버는 agy-usage 작업이 적은 파일로 읽음')
+    try:
+        r = subprocess.run([exe('agy'), 'usage', '--json'], stdin=subprocess.DEVNULL, capture_output=True, text=True, encoding='utf-8', timeout=60,
+                           cwd=tempfile.gettempdir())
+        return agy_rows(json.loads(r.stdout))
+    except (subprocess.TimeoutExpired, ValueError):
+        raise Miss('agy가 한도를 주지 않음')
+
+
+def agy_rows(d):
+    found = []
+
+    def walk(x):
+        if isinstance(x, dict):
+            if str(x.get('id', '')).startswith('gemini-') and 'remaining_fraction' in x:
+                found.append({'name': {'weekly': '주간', '5h': '5시간'}.get(x.get('window'), '한도'), 'left_pct': round(pct(x['remaining_fraction'] * 100), 1),
+                              'reset': when(x.get('reset_time'))})
+            x = list(x.values())
+        for y in x if isinstance(x, list) else ():
+            walk(y)
+    walk(d)
+    if not found:
+        raise Miss('agy 답에 제미나이 칸이 없음')
+    return {'windows': found}
+
+
+def agy_file():
+    p = os.path.join(HUB, 'core/ops/agy_usage.json')
+    d = json.load(open(p, encoding='utf-8')) if os.path.exists(p) else {}
+    if not d.get('ok'):
+        raise Miss('서버의 agy가 한도를 주지 않음')
+    rows = [{'name': '주간' if 'Week' in x['window'] else '5시간', 'left_pct': pct(x['left_pct']), 'reset': when(x.get('reset_utc'))}
+            for x in d['rows'] if x['group'].startswith('Gemini')]
+    if not rows:
+        raise Miss('agy 답에 제미나이 칸이 없음')
+    return {'windows': rows, 'at': when(d['at'])}
+
+
+# ── 그록 ─────────────────────────────────────────────────
+def grok():
+    try:
+        r = subprocess.run([exe('grok', '~/.grok/bin/grok', '~/.local/bin/grok'), 'usage', '--json'], stdin=subprocess.DEVNULL,
+                           capture_output=True, text=True, encoding='utf-8', timeout=20, cwd=tempfile.gettempdir())
+        d = json.loads(r.stdout)
+    except subprocess.TimeoutExpired:
+        raise Miss('grok이 시간 안에 답하지 않음')
+    except ValueError:
+        raise Miss('grok이 한도를 주지 않음(로그인 확인)')
+    if d.get('status') != 'ok' or d.get('partialFailure'):
+        raise Miss('grok이 한도를 주지 않음(로그인 확인)')
+    return {'windows': [{'name': '주간' if d.get('period') == 'weekly' else '한도', 'left_pct': round(100 - pct(d.get('usedPercent')), 1),
+                         'reset': when(d.get('resetsAt'))}]}
+
+
+# ── 클로드 ───────────────────────────────────────────────
+def claude():
+    """`claude -p "/usage"` 는 모델을 부르지 않고 화면의 사용량 글을 준다. Git Bash에서는 /usage가 경로로 바뀌므로 셸을 거치지 않는다."""
+    env = {k: v for k, v in os.environ.items() if not k.startswith('ANTHROPIC_')}   # 키가 있으면 구독이 아닌 쪽을 재게 된다
+    try:
+        r = subprocess.run([exe('claude', '~/.local/bin/claude'), '-p', '/usage'], stdin=subprocess.DEVNULL, capture_output=True, text=True,
+                           encoding='utf-8', timeout=60, env=env, cwd=tempfile.gettempdir())
+    except subprocess.TimeoutExpired:
+        raise Miss('claude가 시간 안에 답하지 않음')
+    return claude_text(r.stdout)
+
+
+def claude_text(text):
+    rows = []
+    for m in re.finditer(r'^\s*Current (session|week)( \([^)]*\))?: (\d+(?:\.\d+)?)% used(.*)$', text, re.M):
+        kind, what, used, rest = m.groups()
+        what = (what or '').strip(' ()')
+        name = '5시간' if kind == 'session' else '주간' if what in ('', 'all models') else f'주간 {what}'
+        t = re.search(r'resets (.+?) \(([\w/+-]+)\)', rest)
+        rows.append({'name': name, 'left_pct': round(100 - pct(float(used)), 1), 'reset': claude_when(*t.groups()) if t else None})
+    if not rows:
+        raise Miss('claude가 한도를 주지 않음(로그인 확인)')
+    return {'windows': rows}
+
+
+def claude_when(s, zone):
+    """'Jan 4, 2027, 8pm' · 'Jan 4, 8:30pm' · '8pm'. 모르는 꼴이면 시각만 비운다."""
+    from zoneinfo import ZoneInfo
+    try:
+        n = dt.datetime.now(ZoneInfo(zone) if zone != 'Asia/Seoul' else KST)
+    except Exception:
+        return None
+    m = re.fullmatch(r'(?:([A-Z][a-z]{2}) (\d+)(?:, (\d{4}))?(?:,| at) )?(\d+)(?::(\d\d))?(am|pm)', s)
+    if not m:
+        return None
+    mon, day, year, h, mi, ap = m.groups()
+    t = n.replace(hour=int(h) % 12 + (12 if ap == 'pm' else 0), minute=int(mi or 0), second=0, microsecond=0)
+    if mon:
+        t = t.replace(year=int(year or n.year), month='Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec'.split().index(mon) + 1, day=int(day))
+        if not year and t < n - dt.timedelta(days=1):
+            t = t.replace(year=t.year + 1)
+    elif t < n:
+        t += dt.timedelta(days=1)
+    return iso(t.astimezone(KST))
+
+
+# ── 클로드(상태줄, 5시간 칸까지 줌) ────────────────────────────────────────
+def claude_line(d):
+    rl = d.get('rate_limits') or {}
+    rows = [{'name': n, 'left_pct': round(100 - pct(rl[k].get('used_percentage')), 1), 'reset': when(rl[k].get('resets_at'))}
+            for k, n in (('five_hour', '5시간'), ('seven_day', '주간')) if rl.get(k)]
+    if not rows:
+        raise Miss('상태줄 입력에 한도 칸이 없음')
+    return {'windows': rows}
+
+
+# ── 서버 API ─────────────────────────────────────────────
+def api():
+    """돈으로 센다. 키가 막혔으면 장부에 돈이 남아 보여도 쓸 수 없는 것이다."""
+    sys.path.insert(0, os.path.join(HUB, 'core/tools'))
+    import claude_api as C
+    b, s = C.budget(), C.spent()
+    k = json.load(open(os.path.join(HUB, 'core/ops/keyhealth.json'), encoding='utf-8'))
+    keys = []
+    for i, x in enumerate(b.get('keys') or []):
+        h = (k.get('keys') or {}).get(x['env']) or {}
+        keys.append({'key': 'AB'[i], 'state': {'ok': '됨', 'blocked': '한도', 'bad': '무효'}.get(h.get('status'), '모름'),
+                     'until': h.get('until'), 'used_usd': round(s['AB'[i]], 2)})
+    total = float(b['month_usd'])
+    return {'how': '계산값', 'usable': any(x['state'] == '됨' for x in keys), 'keys': keys, 'keys_at': k.get('checked_at'),
+            'windows': [{'name': '이달 예산', 'left_pct': round(max(0, 100 - s['total'] / total * 100), 1), 'used_usd': round(s['total'], 2),
+                         'limit_usd': total, 'reset': iso((now().replace(day=28) + dt.timedelta(days=4)).replace(day=1, hour=0, minute=0, second=0))}]}
+
+
+READ = {'astra': codex, 'astra-b': lambda: codex('~/.codex-b'), 'neon': neon, 'claude-a': claude, 'grok': grok, 'api': api}
+
+
+def load(p):
+    try:
+        return json.load(open(p, encoding='utf-8'))
+    except (OSError, ValueError):
+        return {}
+
+
+def take(old, who, fn):
+    """잰 값으로 바꾸거나, 못 재면 앞의 값을 두고 까닭만 더한다."""
+    base = {'id': who, 'name': NAME[who], 'how': '공식'}
+    try:
+        return {**base, 'at': iso(now()), **fn()}
+    except Miss as e:
+        why = str(e)
+    except Exception as e:
+        why = f'읽는 중 고장({type(e).__name__})'
+    return {**base, **(old or {}), 'miss': {'at': iso(now()), 'why': why}}
+
+
+def save(p, rows):
+    d = {'at': iso(now()), 'ais': rows}
+    os.makedirs(os.path.dirname(os.path.abspath(p)), exist_ok=True)
+    tmp = f'{p}.{os.getpid()}'
+    with open(tmp, 'w', encoding='utf-8') as f:
+        json.dump(d, f, ensure_ascii=False, indent=1)
+        f.write('\n')
+    os.replace(tmp, p)
+    return d
+
+
+def merge(files):
+    """여러 컴퓨터가 잰 것 가운데 AI마다 가장 새로 잰 줄. 잰 적 없는 줄은 잰 줄에 진다."""
+    best = {}
+    for p in files:
+        for r in load(p).get('ais') or []:
+            o = best.get(r['id'])
+            if not o or (r.get('at') or '') > (o.get('at') or ''):
+                best[r['id']] = r
+    return [best[i] for i in NAME if i in best]
+
+
+def main(a):
+    def opt(k, d):
+        return a[a.index(k) + 1] if k in a else d
+    p = opt('--out', OUT)
+    old = {r['id']: r for r in load(p).get('ais') or []}
+    if a[0] == 'read':
+        for who in opt('--who', 'astra,astra-b,neon,grok,api').split(','):
+            old[who] = take(old.get(who), who, READ[who])
+        print(json.dumps(save(p, [old[i] for i in NAME if i in old]), ensure_ascii=False))
+    elif a[0] == 'line':
+        who = opt('--who', 'claude-a')
+        try:
+            got = claude_line(json.load(sys.stdin))
+        except (Miss, ValueError):
+            return   # 첫 답이 오기 전에는 한도 칸이 없다. 고장이 아니므로 앞의 값을 그대로 둔다
+        old[who] = {'id': who, 'name': NAME[who], 'how': '공식', 'at': iso(now()), **got}
+        save(p, [old[i] for i in NAME if i in old])
+        print(' · '.join(f"{w['name']} {w['left_pct']:.0f}% 남음" for w in got['windows']))
+    elif a[0] == 'show':
+        for r in merge([x for x in a[1:] if not x.startswith('--')] or [OUT]):
+            print(r['name'], r.get('how'), r.get('at'), '; '.join(f"{w['name']} {w['left_pct']}% 초기화 {w['reset']}" for w in r.get('windows') or []), r.get('miss') or '')
+
+
+if __name__ == '__main__':
+    main(sys.argv[1:] or ['show'])
