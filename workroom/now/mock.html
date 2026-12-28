@@ -1,0 +1,308 @@
+<!DOCTYPE html>
+<html lang="ko" data-product="home">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<meta name="theme-color" content="#f4ece0">
+<link rel="icon" href="/workroom/img/app-180.png">
+<title>지금 하는 일</title>
+<link rel="preconnect" href="https://cdn.jsdelivr.net">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<style>:root {
+  --bg: #f5f5f7;
+  --surface: #ffffff;
+  --surface-2: #fafafc;
+  --track: #e3e3e8;
+  --ink: #1d1d1f;
+  --ink-2: #424245;
+  --mute: #6e6e73;
+  --soft: #86868b;
+  --soft-text: #707075;
+  --hair: #e8e8ed;
+  --line: #d2d2d7;
+  --primary: #0071e3;
+  --on-primary: #ffffff;
+  --link: #0066cc;
+  --accent: #e8a33d;
+  --accent-text: #9a5b00;
+  --new: #bf4800;
+  --up: #c62f2f;
+  --down: #2456c8;
+  --ok: #34c759;
+  --wait: #ff9f0a;
+  --late: #d70015;
+  --danger: #c4361d;
+  --focus: #0071e3;
+  --hero-1: #d9822b;
+  --hero-2: #e0503d;
+  --hero-3: #9b4fe8;
+  --hero-4: #2f7fe8;
+  --paper: #f4efe4;
+  --paper-ink: #17140f;
+  --font-sans: "Pretendard Variable", Pretendard, -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Malgun Gothic", "Noto Sans KR", sans-serif;
+  --font-didone: "Playfair Display", Georgia, serif;
+  --font-serif: "Noto Serif KR", "Nanum Myeongjo", Georgia, serif;
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --card-pad: 20px;
+  --gutter: 22px;
+  --space-6: 24px;
+  --grid-row: 30px;
+  --space-8: 32px;
+  --space-12: 48px;
+  --space-16: 64px;
+  --radius-mini: 6px;
+  --radius-cover: 12px;
+  --radius-control: 12px;
+  --radius-chip: 18px;
+  --radius-set: 22px;
+  --radius-card: 26px;
+  --radius-pill: 9999px;
+  --page-max: 1080px;
+  --board-max: 1320px;
+  --card-w: 236px;
+  --card-min: 200px;
+  --card-min-narrow: 176px;
+  --nav-h: 52px;
+  --touch-min: 44px;
+  --touch-child: 64px;
+  --bp-phone: 600px;
+  --bp-tablet: 1024px;
+  --bp-low: 820px;
+  --bp-wide: 1440px;
+  --shadow-card: 0 2px 14px rgba(0,0,0,.04);
+  --shadow-card-hover: 0 22px 44px rgba(0,0,0,.12);
+  --shadow-cover: 0 14px 26px -12px rgba(0,0,0,.38), 0 2px 6px rgba(0,0,0,.08);
+  --shadow-pill: 0 1px 3px rgba(0,0,0,.08);
+  --shadow-tab: 0 1px 4px rgba(0,0,0,.12);
+  --shadow-unread: 0 2px 8px rgba(0,113,227,.45);
+  --ease: cubic-bezier(.2,.8,.2,1);
+  --ease-play: cubic-bezier(.34,1.4,.64,1);
+  --motion-press: 160ms;
+  --motion-change: 240ms;
+  --motion-scene: 360ms;
+  --motion-play: 400ms;
+  --motion-card: 450ms;
+}</style>
+<style>/* 지금 하는 일. 작업실의 따뜻한 바탕색을 이어 쓴다. 글자는 셋만: 30(한마디) 16(본문, 제목은 굵게) 14(시각과 소속). */
+:root{--bg:#f4ece0;--card:#fffdf9;--ink:#3a2f28;--mute:#6f6157;--line:#eadfce;--red:#b23a3a;--redbg:#fbe9e6;--green:#2f7d58;--amber:#8f5a10;--main:#3a2f28}
+*{box-sizing:border-box;margin:0}
+[hidden]{display:none!important}
+body{background:var(--bg);color:var(--ink);font:400 16px/1.5 var(--font-sans);font-variant-numeric:tabular-nums;word-break:keep-all;overflow-wrap:anywhere;-webkit-text-size-adjust:100%}
+h1{font-size:30px;font-weight:700;line-height:1.25;letter-spacing:-.01em}
+h2{font-size:16px;font-weight:700;margin-bottom:8px}
+a{color:inherit}
+button{font:inherit;color:inherit;cursor:pointer}
+:focus-visible{outline:3px solid #e8a13a;outline-offset:2px}
+.app{max-width:1440px;margin:0 auto;padding:24px;min-height:100dvh;display:flex;flex-direction:column;gap:16px}
+.head{display:flex;align-items:flex-start;justify-content:space-between;gap:24px}
+.links{display:flex;gap:8px;flex:none}
+.links a{display:flex;align-items:center;min-height:44px;padding:0 16px;border-radius:12px;background:var(--card);text-decoration:none;font-weight:600;font-size:14px;white-space:nowrap}
+.stale{background:var(--redbg);color:var(--red);font-weight:600;border-radius:12px;padding:12px 16px}
+.grid{flex:1;display:grid;grid-template-columns:repeat(12,1fr);grid-template-rows:auto 1fr;gap:16px}
+.box{background:var(--card);border-radius:16px;padding:20px;min-width:0;grid-column:span 4}
+.need.has{box-shadow:inset 0 0 0 2px var(--main)}
+.stuck.has h2{color:var(--red)}
+.row{padding:12px 0;border-top:1px solid var(--line)}
+.row:first-child{border-top:0;padding-top:4px}
+.row b{font-weight:600}
+.meta{font-size:14px;color:var(--mute);margin-top:2px}
+.meta .s{font-weight:600}
+.live .s,.on .s{color:var(--green)}
+.recent .s,.part .s{color:var(--amber)}
+.unknown .s,.off .s{color:var(--mute)}
+.unknown>p:first-child{color:var(--mute)}
+.when{font-weight:700}
+.none{color:var(--mute);padding-top:4px}
+.more{display:block;width:100%;min-height:44px;border:0;border-top:1px solid var(--line);background:none;font-size:14px;font-weight:600;text-align:left;padding:0;color:var(--mute)}
+.opts{display:grid;gap:8px;margin-top:12px}
+.opts button,.main,.quiet{min-height:44px;padding:8px 16px;border-radius:12px;border:1px solid var(--line);background:#fff;text-align:left;font-weight:600}
+.opts .rec{font-size:14px;color:var(--mute);font-weight:400;margin-left:8px}
+.opts .main,.main{background:var(--main);border-color:var(--main);color:#fff;text-align:center}
+.quiet{text-align:center}
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.apps .row .meta{margin:0 0 2px}
+.apps .row a{text-decoration:underline;text-decoration-color:var(--line);text-underline-offset:4px}
+.watch{font-size:14px;color:var(--mute);display:flex;flex-wrap:wrap;gap:4px 16px}
+.watch .late{color:var(--red);font-weight:600}
+.lock{max-width:420px;margin:16vh auto 0;padding:32px;background:var(--card);border-radius:16px;display:grid;gap:16px}
+.lock input{min-height:48px;padding:0 16px;font:inherit;border:1px solid var(--line);border-radius:12px;background:#fff}
+@media (max-width:1000px){.box{grid-column:span 6}.need,.doing{grid-column:1/-1}.grid{grid-template-rows:none}}
+@media (max-width:640px){
+  h1{font-size:22px}
+  .app{padding:16px;gap:12px}
+  .head{flex-direction:column;gap:12px}
+  .grid{display:flex;flex-direction:column;gap:12px}
+  .box{padding:16px}
+}
+</style>
+</head>
+<body>
+<!-- 잠금: 작업실, 실적 레이더, 자산관리사와 같은 비밀번호(서버 쿠키 Path=/api) -->
+<form id="lock" class="lock" autocomplete="off" hidden>
+  <h1>지금 하는 일</h1>
+  <p>작업실과 같은 비밀번호를 넣으면 이 기기를 1년 동안 기억합니다.</p>
+  <input id="pw" type="password" placeholder="비밀번호" autocomplete="current-password" aria-label="비밀번호">
+  <button type="submit" class="main">들어가기</button>
+  <p id="lockmsg" role="status"></p>
+</form>
+
+<div id="app" class="app" hidden>
+  <header class="head">
+    <h1 id="say" aria-live="polite"></h1>
+    <nav class="links" aria-label="다른 화면"><a href="/workroom/">작업실</a><a href="/map/">금융 노선도</a></nav>
+  </header>
+  <p id="stale" class="stale" role="alert" hidden></p>
+  <main class="grid">
+    <section class="box need" aria-labelledby="h-need"><h2 id="h-need">석스님 답</h2><div id="need"></div></section>
+    <section class="box stuck" aria-labelledby="h-stuck"><h2 id="h-stuck">막힌 것</h2><div id="stuck"></div></section>
+    <section class="box next" aria-labelledby="h-next"><h2 id="h-next">다음 마감</h2><div id="next"></div></section>
+    <section class="box doing" aria-labelledby="h-doing"><h2 id="h-doing">하는 중</h2><div id="doing"></div></section>
+    <section class="box done" aria-labelledby="h-done"><h2 id="h-done">방금 끝난 일</h2><div id="done"></div></section>
+    <section class="box apps" aria-labelledby="h-apps"><h2 id="h-apps">금융 앱</h2><div id="apps"></div></section>
+  </main>
+  <footer id="watch" class="watch"></footer>
+</div>
+<script>const B={"v": 1, "at": "2026-12-28T20:58:24+09:00", "need": [{"kind": "ask", "id": "20261228-205755-2d5d05", "title": "새 신문의 첫 화면을 어느 쪽으로 할까요?", "why": "두 시안 모두 시험을 통과했습니다.", "options": [{"k": "A", "t": "표지가 큰 쪽", "rec": true}, {"k": "B", "t": "글이 많은 쪽", "rec": false}], "since": "2026-12-28T20:57:55+09:00", "who": "클로드 A", "project": "새 브리프"}], "stuck": [{"kind": "job", "title": "서버 작업 runner-journal 연속 실패 4번", "since": null, "who": "서버", "project": "성공한 기록 없음"}], "next": [{"kind": "plan", "title": "나머지 자료 받기, 채점, 고장 감시", "at": "2026-12-29T23:59:59+09:00", "day": true, "off": 4, "of": 4}, {"kind": "plan", "title": "새 신문 첫 호(되면 12/29에 먼저)", "at": "2026-12-30T08:30:00+09:00", "day": false, "off": 0, "of": 1}, {"kind": "hold", "title": "클로드 B가 쉬는 시간 끝", "at": "2026-12-31T07:00:00+09:00", "day": false}, {"kind": "plan", "title": "실적 레이더, 기업 TOP100, 시장국면, 펀더멘털 저울, 타점", "at": "2026-12-31T23:59:59+09:00", "day": true, "off": 6, "of": 6}, {"kind": "plan", "title": "대세 협의체, 판단 기준, 석스 콜, 추천 포트를 '검증 전'으로", "at": "2027-01-04T23:59:59+09:00", "day": true, "off": 5, "of": 5}], "doing": [{"who": "클로드 A", "task": "신호 수신기: B 쉼 맡을 곳 편지 처리·회신(실행기 켜기는 석스님 확인 중)", "project": "", "seen": "2026-12-28T20:53:09+09:00", "proof": "커밋", "state": "live"}, {"who": "클로드 A", "task": "작업실과 금융 노선도를 잇는 실시간 현황판 만들기, VS Code 쓸 자리 정하기", "project": "통합 전략팀", "seen": "2026-12-28T20:52:44+09:00", "proof": "보고", "state": "live"}], "given": [], "done": [{"who": "클로드 B", "task": "A한도 넘김, 지메일 매일 정리 (12/27)", "project": "B 실행기", "seen": "2026-12-28T20:49:50+09:00", "proof": "보고", "result": ""}, {"who": "클로드 B", "task": "A한도 넘김, 지휘 결과 줍기 (12/28)", "project": "B 실행기", "seen": "2026-12-28T20:49:50+09:00", "proof": "보고", "result": ""}, {"who": "클로드 A", "task": "서버 접속 첫 길에 노트북 열쇠를 더함", "project": "", "seen": "2026-12-28T20:40:40+09:00", "proof": "합침", "result": ""}, {"who": "클로드 A", "task": "공용 자료실: 시트 API가 막혀 서버 목록 시트로 바꿈", "project": "", "seen": "2026-12-28T20:40:17+09:00", "proof": "합침", "result": ""}, {"who": "클로드 A", "task": "리포트 장부의 판단 모델을 오퍼스로 (석스님 12/28 20:24)", "project": "", "seen": "2026-12-28T20:37:08+09:00", "proof": "합침", "result": ""}, {"who": "클로드 A", "task": "지휘 결과 줍기를 12/31 07:00까지 A가 맡기", "project": "", "seen": "2026-12-28T20:36:44+09:00", "proof": "합침", "result": ""}], "lost": 0, "running": 0, "apps": [{"id": "brief", "name": "새 신문(브리프와 석코노미)", "url": "/brief/", "state": "on", "on": 3, "of": 3, "ran": "2026-12-26T09:29:50+09:00", "day": "2026-12-25"}, {"id": "radar", "name": "실적 레이더", "url": "/radar/v3/", "state": "off", "on": 0, "of": 2, "ran": "2026-12-28T19:54:27+09:00", "day": "2026-12-28", "back": "2026-12-31T23:59:59+09:00", "back_day": true}, {"id": "top100", "name": "기업 TOP100", "url": null, "state": "off", "on": 0, "of": 1, "ran": "2026-12-26T06:54:19+09:00", "day": null, "back": "2026-12-31T23:59:59+09:00", "back_day": true}, {"id": "regime", "name": "시장국면", "url": "/regime/", "state": "off", "on": 0, "of": 1, "ran": "2026-12-28T18:36:17+09:00", "day": "2026-12-24", "back": "2026-12-31T23:59:59+09:00", "back_day": true}, {"id": "fund", "name": "펀더멘털 저울", "url": "/fund/", "state": "off", "on": 0, "of": 1, "ran": "2026-12-28T18:01:39+09:00", "day": "2026-12-24", "back": "2026-12-31T23:59:59+09:00", "back_day": true}, {"id": "ta", "name": "타점(급락 위험만)", "url": "/ta/", "state": "off", "on": 0, "of": 1, "ran": "2026-12-26T09:50:32+09:00", "day": "2026-12-24", "back": "2026-12-31T23:59:59+09:00", "back_day": true}, {"id": "stance", "name": "대세 협의체", "url": null, "state": "off", "on": 0, "of": 2, "ran": "2026-12-26T12:53:40+09:00", "day": null, "back": "2027-01-04T23:59:59+09:00", "back_day": true}, {"id": "criteria", "name": "판단 기준", "url": null, "state": "off", "on": 0, "of": 1, "ran": "2026-12-26T08:15:40+09:00", "day": "2026-12-26", "back": "2027-01-04T23:59:59+09:00", "back_day": true}, {"id": "pb", "name": "석스 콜", "url": "/pb/", "state": "off", "on": 0, "of": 1, "ran": "2026-12-28T20:04:03+09:00", "day": "2026-12-24", "back": "2027-01-04T23:59:59+09:00", "back_day": true}, {"id": "ports", "name": "추천 포트", "url": null, "state": "off", "on": 0, "of": 1, "ran": "2026-12-26T11:56:26+09:00", "day": null, "back": "2027-01-04T23:59:59+09:00", "back_day": true}, {"id": "etf", "name": "액티브 ETF, 구루", "url": null, "state": "off", "on": 0, "of": 2, "ran": "2026-12-28T18:54:11+09:00", "day": "2026-12-28", "later": "2월 18일 뒤 다시 봄"}, {"id": "chart", "name": "차트 시그널", "url": "/chart/", "state": "off", "on": 0, "of": 1, "ran": "2026-12-28T00:18:15+09:00", "day": "2026-12-24", "later": "날짜 안 정함"}, {"id": "acct", "name": "계좌별 추천, 매매 알림", "url": null, "state": "off", "on": 0, "of": 2, "ran": "2026-12-28T20:11:26+09:00", "day": "2026-12-28", "later": "검증과 석스님 승인 뒤에 켬"}, {"id": "map", "name": "금융 앱 노선도", "url": "/map/", "state": "off", "on": 0, "of": 1, "ran": "2026-12-28T20:17:55+09:00", "day": null, "later": "날짜 안 정함"}], "apps_day_at": "2026-12-28T20:05+09:00", "watch": [{"name": "서버 작업 기록", "at": "2026-12-28T20:37:13+09:00", "state": "ok", "limit": 90}, {"name": "작업실 상태", "at": null, "state": "unknown", "limit": 20}, {"name": "집 컴퓨터", "at": "2026-12-28T20:52:47+09:00", "state": "ok", "limit": 20}, {"name": "허브 사본", "at": "2026-12-28T20:55:02+09:00", "state": "ok", "limit": 20}, {"name": "금융 앱 자료 점검", "at": "2026-12-28T20:05:00+09:00", "state": "off", "limit": 1560}], "bad": []};const G=Date.now()-Date.parse(B.at);window.fetch=async()=>new Response(JSON.stringify(JSON.parse(JSON.stringify(B),(k,v)=>["at","seen","since"].includes(k)&&typeof v==="string"&&v<B.at?new Date(Date.parse(v)+G).toISOString():k==="at"&&v===B.at?new Date().toISOString():v)),{status:200});</script><script>/* 지금 하는 일(2026-12-28 석스님 "하는 일을 실시간으로 알 수 있는 모니터링 도구"). 자료는 GET /api/workroom/board 한 곳(core/workroom/board.py).
+   20초마다 새로 읽고, 나이는 화면이 매번 다시 센다. 연결이 끊기면 '확인됨'이 저절로 '모름'으로 바뀐다. 남이 쓴 글은 모두 textContent로만 넣는다. */
+(() => {
+  const $ = id => document.getElementById(id);
+  const EVERY = 20000, LIVE = 10, RECENT = 30;
+  let D = null, gap = 0, okAt = 0, asking = null, note = null, last = '';
+  const open = new Set(), shown = {};
+
+  const el = (tag, cls, ...kids) => {
+    const e = document.createElement(tag);
+    if (cls) e.className = cls;
+    for (const k of kids) if (k || k === 0) e.append(k);
+    return e;
+  };
+  const now = () => Date.now() + gap;
+  const age = at => Math.max(0, (now() - Date.parse(at)) / 60000);
+  const kst = at => { const d = new Date(Date.parse(at) + 9 * 3600e3); return { md: `${d.getUTCMonth() + 1}/${d.getUTCDate()}`, hm: d.toISOString().slice(11, 16), day: d.toISOString().slice(0, 10) }; };
+  const today = () => kst(new Date(now()).toISOString()).day;
+  const clock = at => { const k = kst(at); return k.day === today() ? k.hm : `${k.md} ${k.hm}`; };
+  const ago = at => { const m = Math.floor(age(at)); return m < 1 ? '방금' : m < 60 ? `${m}분 전` : m < 1440 ? `${Math.floor(m / 60)}시간 전` : `${Math.floor(m / 1440)}일 전`; };
+  const due = n => { const k = kst(n.at), d = Math.round((Date.parse(k.day) - Date.parse(today())) / 86400e3);
+    return (d === 0 ? '오늘' : d === 1 ? '내일' : k.md) + (n.day ? '' : ' ' + k.hm); };
+  const dot = (...a) => a.filter(Boolean).join(' · ');
+  const meta = (s, ...rest) => { const p = el('p', 'meta'); if (s) p.append(el('span', 's', s)); const t = dot(...rest); if (t) p.append((s ? ' · ' : '') + t); return p; };
+
+  /* 목록 하나: 처음엔 n줄, 나머지는 눌러서 */
+  function list(id, rows, n, make, empty, foot) {
+    const box = $(id), all = open.has(id), out = (all ? rows : rows.slice(0, n)).map(make);
+    if (!rows.length) out.push(el('p', 'none', empty));
+    if (rows.length > n) {
+      const b = el('button', 'more', all ? '접기' : `${rows.length - n}개 더 보기`);
+      b.type = 'button'; b.setAttribute('aria-expanded', all);
+      b.onclick = () => { all ? open.delete(id) : open.add(id); draw(); };
+      out.push(b);
+    }
+    if (foot) out.push(el('p', 'row meta', foot));
+    const key = out.map(x => x.outerHTML).join('');   // 바뀐 것이 없으면 그대로 둔다. 읽거나 누르는 사이에 화면이 흔들리지 않게
+    if (shown[id] !== key) { shown[id] = key; box.replaceChildren(...out); }
+    box.parentElement.classList.toggle('has', rows.length > 0);
+  }
+
+  function needRow(n) {
+    const r = el('div', 'row', el('p', '', el('b', '', n.title)), n.why && el('p', '', n.why), meta('', n.who, n.project, ago(n.since)));
+    if (n.kind !== 'ask') return r;
+    const o = el('div', 'opts');
+    if (asking && asking.id === n.id) {
+      const go = el('button', 'main', asking.busy ? '보내는 중' : '이대로 보내기'), no = el('button', 'quiet', '다시 고르기');
+      go.type = no.type = 'button'; go.disabled = no.disabled = !!asking.busy;
+      go.onclick = () => send(n); no.onclick = () => { asking = note = null; draw(); };
+      o.append(el('p', '', `고르신 답은 「${asking.t}」입니다.`), el('div', 'pair', no, go));
+    } else for (const x of n.options) {
+      const b = el('button', '', x.t, x.rec && el('span', 'rec', '추천'));
+      b.type = 'button'; b.onclick = () => { asking = { id: n.id, k: x.k, t: x.t }; note = null; draw(); };
+      o.append(b);
+    }
+    if (note && note.id === n.id) o.append(el('p', '', note.t));
+    r.append(o);
+    return r;
+  }
+
+  async function send(n) {
+    asking.busy = true; draw();
+    try {
+      const r = await fetch('/api/workroom/answer', { method: 'POST', credentials: 'same-origin', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ id: n.id, choice: asking.k }) });
+      const j = await r.json().catch(() => ({}));
+      if (!r.ok || !j.ok) throw new Error(j.error || '');
+      asking = note = null;
+      await pull();
+    } catch (e) {
+      asking = null; note = { id: n.id, t: e.message || '답을 보내지 못했습니다. 다시 골라 주세요.' }; draw();
+    }
+  }
+
+  const doState = d => { const m = age(d.seen); return m <= LIVE ? ['live', '확인됨'] : m <= RECENT ? ['recent', '조금 전'] : ['unknown', '지금 하는지 모름']; };
+  const APP = { on: '켜짐', part: '일부만 켜짐', off: '멈춤', unknown: '모름' };
+  const back = a => a.back ? (Date.parse(a.back) < now() ? '켤 때가 지남' : `${kst(a.back).md}에 켬`) : a.later || '';
+
+  const rank = a => a.state === 'on' ? 0 : a.back ? Date.parse(a.back) : 9e15;
+
+  function draw() {
+    if (!D) return;
+    const live = D.doing.filter(d => doState(d)[0] !== 'unknown').length;
+    const say = (D.need.length ? `답하실 것이 ${D.need.length}건 있습니다. ` : '작업실로 온 질문은 없습니다. ') + (D.stuck.length ? `막힌 일은 ${D.stuck.length}건, ` : '막힌 일은 없고, ') + (live ? `지금 ${live}건을 하고 있습니다.` : '하는 중으로 확인된 일은 없습니다.');
+    if (say !== last) $('say').textContent = last = say;
+    list('need', D.need, 3, needRow, '작업실로 온 질문이 없습니다.', '클로드 채팅에 뜬 질문 카드는 그 채팅에서만 보입니다.');
+    list('stuck', D.stuck, 4, s => el('div', 'row', el('p', '', el('b', '', s.title)), meta('', s.why, s.who, s.project, s.since && ago(s.since))), '막혔다고 알린 일이 없습니다.');
+    list('next', D.next.filter(n => Date.parse(n.at) > now()), 3, n => el('div', 'row', el('p', '', el('span', 'when', due(n)), ' ' + n.title), n.of ? meta('', n.off ? (n.off === n.of ? `자동 작업 ${n.of}개 모두 아직 꺼 둠` : `자동 작업 ${n.of}개 가운데 ${n.off}개는 아직 꺼 둠`) : '자동 작업 켜 둠') : null), '정해 둔 마감이 없습니다.');
+    const work = [...D.doing, ...D.given.map(g => ({ ...g, given: 1 }))];
+    list('doing', work, 6, d => { const [c, t] = d.given ? ['unknown', '맡김, 시작은 확인 안 됨'] : doState(d);
+      return el('div', 'row ' + c, el('p', '', d.task), meta(t, d.who, d.project, `${d.proof} ${ago(d.seen)}`)); }, '최근 두 시간 안에 보고나 커밋을 남긴 일이 없습니다.', D.lost && `두 시간 넘게 소식이 없어 뺀 일 ${D.lost}건`);
+    list('done', D.done, 6, d => el('div', 'row', el('p', '', d.task), meta('', d.result, d.who, d.project, ago(d.seen))), '최근 여섯 시간 안에 끝났다고 알린 일이 없습니다.');
+    /* 앱은 상태가 같은 것끼리 한 줄로. 켜진 것이 먼저, 그다음 켤 날 차례 */
+    const G = new Map();
+    for (const a of D.apps) { const k = a.state === 'on' ? APP.on : dot(APP[a.state], back(a)); G.has(k) ? G.get(k).push(a) : G.set(k, [a]); }
+    const sets = [...G].sort((x, y) => rank(x[1][0]) - rank(y[1][0]));
+    list('apps', sets, 9, ([k, as]) => { const p = el('p');
+      as.forEach((a, i) => p.append(i ? ', ' : '', a.url ? Object.assign(el('a', '', a.name), { href: a.url }) : a.name));
+      return el('div', 'row ' + as[0].state, meta(k, as[0].state === 'on' && as[0].ran && `마지막 실행 ${clock(as[0].ran)}`), p); }, '금융 앱 목록을 읽지 못했습니다.');
+    const w = D.watch.map(x => { const m = x.at ? age(x.at) : 0, late = x.state !== 'off' && x.at && m > x.limit;
+      return el('span', late ? 'late' : '', `${x.name} ${x.state === 'off' ? '꺼 둠' : x.at ? clock(x.at) : '모름'}${late ? ' 늦음' : ''}`); });
+    $('watch').replaceChildren(el('span', '', `${clock(D.at)}에 읽음`), ...w, ...D.bad.map(b => el('span', 'late', `${b} 읽지 못함`)));
+    const cut = (Date.now() - okAt) / 60000 > 1.2, src = D.watch.find(x => x.name === '허브 사본' && x.at && age(x.at) > x.limit);
+    $('stale').hidden = !cut && !src;
+    $('stale').textContent = cut ? `연결이 끊겨 ${clock(D.at)}에 멈춘 화면입니다. 이어지면 저절로 바뀝니다.` : src ? `서버가 ${clock(src.at)} 뒤로 새 기록을 받지 못했습니다. 하는 중과 금융 앱 칸은 그때 기준입니다.` : '';
+  }
+
+  async function pull() {
+    let r;
+    try { r = await fetch('/api/workroom/board', { credentials: 'same-origin', cache: 'no-store' }); } catch { return fail(); }
+    if (r.status === 401 || r.status === 403) { $('app').hidden = true; $('lock').hidden = false; return; }
+    const j = r.ok ? await r.json().catch(() => null) : null;
+    if (!j || !j.at) return fail();
+    D = j; okAt = Date.now(); gap = Date.parse(j.at) - okAt;
+    if (Math.abs(gap) < 30000) gap = 0;   // 서버가 10초 묶어 둔 값이라 작은 차이는 시계 차이가 아니다
+    $('lock').hidden = true; $('app').hidden = false; draw();
+  }
+  function fail() {
+    if (D) return draw();
+    $('app').hidden = false; $('say').textContent = '현황을 읽지 못했습니다.';
+    $('stale').hidden = false; $('stale').textContent = '서버가 답하지 않습니다. 20초마다 다시 읽습니다.';
+  }
+
+  $('lock').addEventListener('submit', async e => {
+    e.preventDefault();
+    const pw = $('pw').value; if (!pw) return;
+    $('lockmsg').textContent = '확인 중';
+    try {
+      const r = await fetch('/api/radar/login', { method: 'POST', credentials: 'same-origin', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ pw }) });
+      const j = await r.json().catch(() => ({}));
+      if (r.ok && j.ok) { $('pw').value = $('lockmsg').textContent = ''; pull(); } else $('lockmsg').textContent = j.error || '비밀번호가 다릅니다.';
+    } catch { $('lockmsg').textContent = '서버에 연결하지 못했습니다.'; }
+  });
+  setInterval(() => { if (!document.hidden && !(asking && asking.busy)) pull(); }, EVERY);
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) pull(); });
+  pull();
+})();
+</script>
+
+</body>
+</html>
