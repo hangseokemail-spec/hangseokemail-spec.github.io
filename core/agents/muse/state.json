@@ -108,7 +108,7 @@
   "m-20261227-stance-muse-12270941",
   "m-feedback-2026-W52"
  ],
- "checked": "2026-12-28T16:56:46+09:00",
+ "checked": "2026-12-28T18:37:13+09:00",
  "seen": {
   "20261212-muse-polish-weekly": "2026-12-19T15:49:40+09:00",
   "m-20261212-gem-polish-judge": "2026-12-19T15:49:40+09:00",
@@ -373,8 +373,8 @@
   },
   "m-20261227-stance-muse-12270941": {
    "path": "private",
-   "to": "pickle",
-   "at": "2026-12-28T16:56:49+09:00"
+   "to": "dot",
+   "at": "2026-12-28T18:37:15+09:00"
   }
  },
  "cmd_wake": [
@@ -587,6 +587,12 @@
    "id": "m-20261227-stance-muse-12270941",
    "subject": "[지휘:pickle] m-20261227-stance-muse-12270941",
    "file": "command/pickle/substitute/m-20261227-stance-muse-12270941.json"
+  },
+  {
+   "to": "dot",
+   "id": "m-20261227-stance-muse-12270941",
+   "subject": "[지휘:dot] m-20261227-stance-muse-12270941",
+   "file": "command/dot/substitute/m-20261227-stance-muse-12270941.json"
   }
  ],
  "post_head": "9c770c8d59c9d0f46524760612f481c5a811b9f1"
