@@ -1236,6 +1236,9 @@ def promise_marks(p):
         end = (x['on'], '낮은 끝' if m[1].startswith('low') else '높은 끝') if m else None
     if not now or lost:
         return None
+    said = ' '.join([p.get('what') or '', p.get('quote') or '', *(x.get('quote') or '' for x in p.get('later') or [])]).lower()
+    if now[1] is None and re.search(r'하단|낮은 (?:끝|쪽)|바닥|\b(?:low|lower|bottom) end\b|bottom of', said) or now[0] is None and re.search(r'상단에 가까|높은 (?:끝|쪽)', said):
+        return None                                        # '17.2%는 넘지만 낮은 쪽'을 끝까지 찬 띠로 그리면 높은 값까지 내다본 것처럼 보인다
     at = next((x['actual'] for x in reversed(p.get('later') or []) if isinstance(x.get('actual'), (int, float))), None)
     return {'was': first and first[:2], 'now': now[:2], 'say': [first and first[2] or None, now[2] or None], 'moved': [on['on'], on['change']] if on else None, 'end': end, 'at': at}
 

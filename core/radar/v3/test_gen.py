@@ -53,7 +53,7 @@ W+=[(M(what='한 자릿수 중반 감소',later=[dict(on='2026-04-22',change='�
 (M(lo=9,hi=14,later=[dict(on='1',change='내림',quote='guide at the low end of'),dict(on='2',change='언급 없음',quote=None)])['end'],('1','낮은 끝')),
 (M(what='30%대 초반',later=[dict(on='1',change='결과',quote='grew in the mid-30s')])['now'],(30,33)),
 (M(what='늘 것',later=[dict(on='1',change='올림',lo=60,quote='')])['was'],None)]
-W += [(said_words('', 'to grow in the mid-to-high teens.'), '10%대 중후반')]
+W += [(said_words('', 'to grow in the mid-to-high teens.'), '10%대 중후반'), (M(lo=17.2, what='17.2%를 넘되 목표 범위 하단에 가까울 것'), None)]
 for i, (a, b) in enumerate(W):
     assert a == b, (i, a, b)
 with tempfile.TemporaryDirectory() as d:                          # 서명이 비면 화면에 싣지 않는다
