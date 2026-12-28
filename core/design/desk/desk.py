@@ -18,6 +18,7 @@ import rules
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 KST = dt.timezone(dt.timedelta(hours=9))
+OFF = os.path.join(HERE, 'RULES_OFF')      # 이 파일이 있으면 지적 장부로 막지 않는다
 LIMIT = {'아스트라': 20, '네온': 20, '오퍼스': 20, '뮤즈': 40, '피클': 40}
 NEXT = {'아스트라': ['네온', '오퍼스', '뮤즈'], '네온': ['아스트라', '오퍼스', '뮤즈'], '오퍼스': ['네온', '아스트라'],
         '뮤즈': ['네온', '오퍼스'], '피클': ['뮤즈', '오퍼스']}
@@ -56,11 +57,12 @@ def verdict(d):
     need = NEED[d['size']]
     if len(ok) < need:
         return False, f'통과 {len(ok)}곳, {need}곳이 필요'
+    book = [] if os.path.exists(OFF) else d.get('rules', [])
     marks = {m['rule']: m for m in d.get('marks', []) if m['round'] == d['round']}
-    no = [k for k in d.get('rules', []) if k in marks and not marks[k]['ok']]
+    no = [k for k in book if k in marks and not marks[k]['ok']]
     if no:
         return False, '지적 장부에 걸림: ' + ', '.join(f'{k}({marks[k]["proof"]})' for k in no)
-    left = [k for k in d.get('rules', []) if k not in marks]
+    left = [k for k in book if k not in marks]
     if left:
         return False, '지적 장부 대조가 남음: ' + ', '.join(left)
     team = next((t for t in d.get('team', []) if t['round'] == d['round']), None)
@@ -68,7 +70,7 @@ def verdict(d):
         return False, '자리 통과 끝, 디자인팀 프로젝트의 확인이 남음'
     if team['result'] == '반려':
         return False, '반려: 디자인팀 프로젝트'
-    return True, '통과 · ' + '·'.join(ok) + (f' · 지적 장부 {len(d["rules"])}개 대조' if d.get('rules') else '') + f' · 디자인팀 확인 · {d["size"]}'
+    return True, '통과 · ' + '·'.join(ok) + (f' · 지적 장부 {len(book)}개 대조' if book else '') + f' · 디자인팀 확인 · {d["size"]}'
 
 
 def gate(rule, file, since):

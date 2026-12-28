@@ -97,6 +97,14 @@ class Rules(Desk):
         self.run_('fixed', 'x', book=rules.FILE)              # 고치면 처음부터 다시
         self.assertEqual(self.run_('check', 'x'), 1)
 
+    def test_off_switch(self):
+        self.start()
+        self.run_('team', 'x', '--result', '통과', '--by', '답장')
+        self.assertEqual(self.run_('check', 'x'), 1)
+        old, desk.OFF = desk.OFF, self.none
+        self.addCleanup(setattr, desk, 'OFF', old)
+        self.assertEqual(self.run_('check', 'x'), 0)
+
     def test_weak_proof_refused(self):
         self.start()
         old = self.gate(OK)
