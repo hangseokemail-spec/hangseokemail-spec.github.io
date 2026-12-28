@@ -1,0 +1,39 @@
+# 금융 일 멈춤 (2026-12-28 20:04, 석스님)
+
+석스님 말씀: "모든 금융과 관련된 앱 다 멈춰. 다시 시작하는거야", "금융과 관련된 모든 일을 멈추고 전면 재검토해서 다시 가자". 화면, 자료, 기록, 코드는 그대로 두고 저절로 도는 것만 껐다.
+
+## 되살리는 법
+| 자리 | 멈춘 방식 | 되살리기 |
+|---|---|---|
+| 서버 작업(집 PC가 대신 돌리는 것 포함) | `core/runner/jobs.json`에 `enabled: false`와 `fin_stop` 시각. 시각표와 나머지 설정은 그대로 | `python3 core/tools/fin_stop.py on --names 이름1,이름2` 뒤 올리기. 5분 안에 서버가 읽음 |
+| 계정 B 정기 몫 | `core/a/HANDOFF.json`의 `fin_stopped`로 옮김 | 위 명령에 몫의 id를 함께 적음 |
+| 계정 B 일감 | `core/b/inbox/hold/`로 옮김 | 아직 쓸모 있는 것만 `core/b/inbox/`로 되돌림 |
+| 계정 A 예약 | 예약을 끔. 이름과 시각은 아래 표 | 예약 화면에서 켜기, 또는 Claude에게 이름을 말하기 |
+| 그록 X 수집 | `core/grok/ORDERS.md` 맨 위 '쉼' 칸 | 그 칸을 지움 |
+| 깃허브 작업 | 워크플로를 끔(아래 표) | `gh api -X PUT repos/<저장소>/actions/workflows/<파일>/enable` |
+
+원래 상태와 멈춘 시각은 `20261228.json`에 한 줄씩 있다. 전부 한 번에 켜려면 `on --all`인데, 재검토 전에는 쓰지 않는다. 이미 꺼져 있던 작업(표시 없음)은 `on`으로도 켜지지 않는다.
+
+## 계정 A 예약 (이번에 끔)
+| 이름 | 원래 시각(KST) | 예약 id |
+|---|---|---|
+| 표지 그림실 | 매일 05:46, 20:46 | trig_01LxQFrgeDomq8bTfkxBvft4 |
+| 금융 기준 월간 평가팀 | 매달 1일 07:13 | trig_01Xc5ARuSorB7mDxC2QKjQhh |
+| 금융 기준 월간 대협의체 | 매달 3일 07:27 | trig_01JACVcqExUtuDYUY8HnxNTs |
+| Picker 월간 재조정 | 매달 4일 10:37 | trig_01MfyH4Z5yM1RnuEY9nUMArT |
+| 석코노미 ⑤ 일요 점검·잠금 | 일 06:31 | trig_01K2HjP8eEc9yDMUjQd8aazx |
+| 13F 구루 분기 갱신 | 2·5·8·11월 18일 10:23 | trig_014qJ6JTPQqwQWAXAqksq4By |
+| TipRanks 실적 점검 MU | 한 번, 2027-01-02 09:13 | trig_01Mnj9e5ifNeYdkMoRDt7QLi |
+| 추천 포트 한 달 점검 | 한 번, 2027-01-10 09:30 | trig_01Jpys2ncA8gX9wwJ8dsnBcM |
+| 빅테크 실적 점검 1차 | 한 번, 2027-01-29 07:20 | trig_01PE6fDHEhd8wEofvGpZPR2u |
+| 빅테크 실적 점검 2차 | 한 번, 2027-02-06 07:20 | trig_01AAW9kZkaURA8LjZfUs3orW |
+| 의회 AI 규제 방향 감시 | 한 번씩 이어 걸기, 다음 2027-01-10 19:47 | trig_011HSAZmuMyGtdGYp1ETkKWK |
+
+## 깃허브 작업 (이번에 끔)
+| 저장소 | 파일 | 원래 |
+|---|---|---|
+| 허브 | map-watch.yml | 15분마다 |
+| 허브 | bridge-model, chart-api, chart-daily, chart-live, core-fresh, stock-add-ticker, stock-data, stock-fund | 손으로 부를 때만 |
+
+## 일부러 남긴 것
+게임, 아이 앱, 독서기록장, 학교, Nova, 단골집, 앨범, 가판대 배포, 서버 백업과 디스크 점검, 텔레그램과 장애 알림. 여러 일을 함께 맡는 편지 전달, 주문서 실행기, 지휘 결과 줍기, 일요일 성장 정리, AI 일감 통로도 남겼다. 이 통로에 금융 일감이 새로 들어오면 맨 위 규칙(CLAUDE.md)에 따라 하지 않는다.

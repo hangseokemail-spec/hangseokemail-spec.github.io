@@ -14,6 +14,7 @@ def hub(until):
     os.makedirs(os.path.join(d, 'core', 'a'))
     os.makedirs(os.path.join(d, 'core', 'b', 'inbox', 'done'))
     real = json.load(open(REAL, encoding='utf-8'))
+    real['jobs'] += real.pop('fin_stopped', [])   # 금융 멈춤(core/tools/fin_stop.py) 중에도 장치는 전체 표로 시험
     for j in real['jobs']:   # 늘 B가 하는 몫은 12)에서 따로 본다
         j.pop('share_from', None)
     json.dump(real, open(os.path.join(d, 'core', 'a', 'HANDOFF.json'), 'w', encoding='utf-8'), ensure_ascii=False)
@@ -241,6 +242,7 @@ assert H.unfinished(d, t('2026-12-25T16:00')) == []; ok += 1
 d = hub('')
 hp = os.path.join(d, 'core', 'a', 'HANDOFF.json')
 h = json.load(open(REAL, encoding='utf-8'))
+h['jobs'] += h.pop('fin_stopped', [])
 json.dump(h, open(hp, 'w', encoding='utf-8'), ensure_ascii=False)
 json.dump({'b_hold': {'since': '2026-12-25T22:15+09:00', 'until': '2026-12-28T20:00+09:00'}}, open(os.path.join(d, 'core', 'a', 'LIMIT.json'), 'w'))
 names = lambda s: [n for n, _, _ in H.plan(d, t(s))]
