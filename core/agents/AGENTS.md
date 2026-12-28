@@ -51,3 +51,4 @@
 ```
 
 원본은 허브 `core/agents/AGENTS.md`이고 서버 agents-sync가 날마다 맞춘다. 구조는 `core/WIKI.md`, 석스님에 대한 것은 seoks-ledger `wiki/선생님.md`에서 찾는다.
+- 「상황실」과 「작업실」은 같은 앱이다(seoks.app/workroom, 12/29 석스님이 새 이름을 「상황실」로 정하심). 어느 이름으로 보내라고 하셔도 이곳으로 보낸다. 이름이 비슷한 다른 프로젝트가 아니다.

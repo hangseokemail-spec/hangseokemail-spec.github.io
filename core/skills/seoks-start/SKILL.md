@@ -45,5 +45,6 @@ description: 석스님(선생님)과의 새 채팅·새 프로젝트를 시작�
 - **석스님에 대한 것**(취향, 지난 결정, 해 보고 버린 길): 구글 문서 「석스 위키 — 선생님 편」(id `1lB4b_btC_jbUQTAT9zSIoNnCrrTmqDmHcaUtVOkyek0`), 원본은 비공개 seoks-ledger `wiki/선생님.md`. 길다. 하는 일에 맞는 절만 찾아 읽는다.
 - **앱, 서버, 예약, 주소**: 허브 hangseokemail-spec/hangseokemail-spec.github.io 의 `core/WIKI.md`.
 - **다른 팀에 알리기, 새 프로젝트 등록, 석스님의 새 말씀 기록**: 스킬 seoks-hq-contact. 법률, 건강, 가족, 돈 이야기는 "내용 비공개"로만 알린다.
-- **작업실에 한 줄 남기기**: 스킬 seoks-workroom-beat.
+- **상황실(옛 이름 작업실)에 한 줄 남기기**: 스킬 seoks-workroom-beat.
+- 「상황실」과 「작업실」은 같은 앱이다(seoks.app/workroom, 12/29 석스님이 새 이름을 「상황실」로 정하심). 어느 이름으로 보내라고 하셔도 이곳으로 보낸다. 이름이 비슷한 다른 프로젝트가 아니다.
 - 화면은 seoks-design, 글은 seoks-writing, 다른 AI 부르기는 seoks-cli-agents.

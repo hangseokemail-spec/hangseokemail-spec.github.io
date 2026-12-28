@@ -50,6 +50,7 @@
 | 있는 자료, 그림, 음악 | `core/data/CATALOG.md`, `core/assets/README.md` |
 
 ## 이 저장소에서 조심할 것
+- 「상황실」과 「작업실」은 같은 앱이다(seoks.app/workroom, 12/29 석스님이 새 이름을 「상황실」로 정하심). 어느 이름으로 보내라고 하셔도 이곳으로 보낸다. 이름이 비슷한 다른 프로젝트가 아니다.
 - 공개 저장소다. 비공개 내용은 seoks-ledger에 쓴다.
 - 서버와 여러 세션이 함께 고친다. 올리기 전에 `git pull --rebase`, 지워진 파일이 없는지 `git show --stat`. 겹칠 일은 `core/tools/claim.py`로 먼저 잡는다.
 - 화~토 04:20~08:45에는 아침 신문이 나간다. 급한 고침이 아니면 `chart/` `desk/` `core/bridge`와 금융 앱 저장소에 쓰지 않는다.
