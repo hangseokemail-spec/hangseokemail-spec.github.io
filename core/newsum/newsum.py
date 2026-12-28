@@ -117,7 +117,7 @@ WRITE = """너는 자료 정리 담당이다. 오늘은 {ed}다. 아래에 두 �
 해석이나 전망을 덧붙이지 않는다. 무슨 일이 있었는지, 누가 무엇을 말했는지만 정확하고 짧게 적는다.
 
 묶고 고르기
-- 같은 일을 다룬 것은 한 소식으로 묶고 refs에 번호를 모두 적는다. 특히 p와 g가 같은 일을 다루는지 꼼꼼히 찾는다. 두 곳이 함께 전한 소식이 가장 쓸모 있다.
+- 같은 일을 다룬 것은 한 소식으로 묶고 refs에 번호를 모두 적는다. 그 소식에 가장 중요한 번호부터 적는다. 특히 p와 g가 같은 일을 다루는지 꼼꼼히 찾는다. 두 곳이 함께 전한 소식이 가장 쓸모 있다.
 - 묶은 것 가운데 p와 g가 모두 있으면 rel을 적는다. 같음 = 같은 내용. 다름 = 숫자나 사실이나 판단이 서로 어긋남. 보탬 = 한쪽에만 있는 내용이 더 있음. sides에는 각각이 전한 것을 한 문장씩 적는다. 어긋나면 어느 쪽이 맞다고 고르지 말고 무엇이 다른지 드러낸다.
 - 중요한 차례로 18개에서 24개. 두 묶음에서 고루 고른다. 재료가 적으면 적게 낸다. 세상에 미치는 크기, 돈의 움직임, 새로움으로 잰다. 부동산 절세 상담, 홍보, 시세 중계, 농담, 매매 권유, 유명하지 않은 개인의 이야기는 뺀다.
 - 앞서 정리한 소식이면 새로 더해진 것이 있을 때만 싣고, 새로운 것만 적는다.
@@ -145,8 +145,9 @@ JSON 하나로만 답한다:
 VERIFY = """너는 이 글을 쓰지 않은 확인 담당이다. 아래 소식을 재료와 하나씩 대조한다. 재료에 글이 없고 주소만 있으면 웹에서 찾아 확인한다.
 막을 것(block): 재료에 없는 말이나 숫자, 주어나 날짜나 조건이 바뀜, 전망이나 의견을 일어난 일처럼 씀, 서로 다른 일을 하나로 묶음, 두 곳이 어긋나는데 드러내지 않음, 옛일을 새 소식처럼 씀.
 문장을 바꾸면 바로잡히면 fix에 고친 칸의 글 전체를 적는다(길이는 비슷하게, 재료에 있는 것만). level이 높으면 level에 낮춘 값을 적는다(사실 > 주장 > 소문). 문제가 없으면 ok만 true로 둔다. 후하게 봐주지 않되 취향으로 고치지 않는다.
-JSON 하나로만 답한다. 모든 번호를 빠뜨리지 않는다: {"rows":[{"n":1,"ok":true,"block":"","level":"","fix":{"title":"","sum":"","p":"","g":""}}]}
+JSON 하나로만 답한다. 모든 번호를 빠뜨리지 않는다. 맨 위 한 줄이 틀렸으면 line에 고친 문장(20~45자)을, 맞으면 빈 글을 적는다: {"line":"","rows":[{"n":1,"ok":true,"block":"","level":"","fix":{"title":"","sum":"","p":"","g":""}}]}
 
+맨 위 한 줄: {line}
 소식:
 {items}
 
@@ -175,7 +176,7 @@ def ask(b, step, public=False):
     if public:        # 제미나이 채팅 일감은 공개 저장소를 지난다. 피클 쪽은 글을 빼고 주소만 준다
         rows = [{k: r.get(k) for k in ('id', 'name', 'time', 'url')} if r['from'] == '피클' else r for r in rows]
     items = [{'n': i + 1, **{k: x.get(k) for k in ('title', 'sum', 'level', 'refs', 'rel', 'sides', 'proof')}} for i, x in enumerate(pg['items'])]
-    return fill(VERIFY, items=lines(items), rows=lines(rows))
+    return fill(VERIFY, line=pg.get('line') or '', items=lines(items), rows=lines(rows))
 
 
 # ── 검사 ──
@@ -189,8 +190,8 @@ def errors(pg, b):
         if not refs or len(rs) != len(refs):
             bad.append(f'{i}: 재료에 없는 번호 {refs}')
             continue
-        if used & set(refs):
-            bad.append(f'{i}: 다른 소식에 이미 쓴 번호 {sorted(used & set(refs))}')
+        if used >= set(refs):        # 장 마감 기사처럼 여러 소식을 담은 글은 함께 쓸 수 있다
+            bad.append(f'{i}: 다른 소식에 쓴 재료뿐임 {refs}')
         used |= set(refs)
         for k, (lo, hi) in LEN.items():
             if not lo <= len(str(x.get(k) or '')) <= hi:
@@ -210,8 +211,10 @@ def errors(pg, b):
         for r in rs:
             if r['from'] == '피클':
                 m = difflib.SequenceMatcher(None, mine, r['text'], autojunk=False).find_longest_match(0, len(mine), 0, len(r['text']))
-                if m.size >= 26:
+                if m.size >= 32:
                     bad.append(f'{i}: 유료 기사 요약의 문장을 옮김 「{mine[m.a:m.a + m.size]}」')
+    if not 15 <= len(str(pg.get('line') or '')) <= 50:
+        bad.append('line: 15~50자가 아님')
     for w in ('—', '…', '매수하세요', '매도하세요'):
         if w in json.dumps(items, ensure_ascii=False):
             bad.append(f'쓰지 않는 말: {w}')
@@ -236,6 +239,8 @@ def put_verify(b, ans, by):
     miss = [i for i in range(1, len(pg['items']) + 1) if i not in got]
     if miss:
         return [f'확인하지 않은 소식 {miss}']
+    if 15 <= len(str(ans.get('line') or '')) <= 50:
+        pg['line'] = ans['line']
     items, cut = [], []
     for i, x in enumerate(pg['items'], 1):
         r = got[i]

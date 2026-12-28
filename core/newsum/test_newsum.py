@@ -19,7 +19,7 @@ assert [r['id'] for r in b.rows] == ['p1', 'p2', 'p3', 'g1', 'g2'], b.rows
 assert b.by['g1']['time'] == '2026-12-30 01:00'
 S = '보험사가 따로 쌓아 두던 돈 39조 원을 여섯 해에 나눠 이익으로 되돌릴 수 있게 규정이 바뀐다.'
 I = lambda **k: {'topic': '시장과 금리', 'title': '보험사 준비금 39조 원 풀린다', 'sum': S, 'level': '사실', 'refs': ['p1'], 'proof': [], **k}
-pg = {'line': '한 줄', 'items': [I(refs=['p1', 'g1'], rel='보탬', sides={'p': '규정이 1월에 바뀐다고 기사가 전했다', 'g': '39라는 숫자를 직접 봤다고 적었다'}), I(refs=['p2']), I(refs=['g2'])], 'to_grok': ['현장 글을 더 찾는다']}
+pg = {'line': '보험사에 묶여 있던 돈 39조 원이 풀린다', 'items': [I(refs=['p1', 'g1'], rel='보탬', sides={'p': '규정이 1월에 바뀐다고 기사가 전했다', 'g': '39라는 숫자를 직접 봤다고 적었다'}), I(refs=['p2']), I(refs=['g2'])], 'to_grok': ['현장 글을 더 찾는다']}
 bad = lambda f: (lambda q: (f(q), N.errors(q, b))[1])(copy.deepcopy(pg))
 assert not N.errors(copy.deepcopy(pg), b), N.errors(copy.deepcopy(pg), b)
 assert bad(lambda q: q['items'][0].update(refs=['p9']))
@@ -33,9 +33,10 @@ assert '현장 글을 더' in open(N.ORDERS).read() and '옛 글' not in open(N.
 pub = N.ask(b, 'verify', public=True)
 assert RAW not in pub and 'hankyung.com/article/1' in pub and RAW in N.ask(b, 'verify')
 assert N.put_verify(b, {'rows': []}, '아스트라') and N.put_verify(b, {'rows': [{'n': 1}]}, '네온')
-assert not N.put_verify(b, {'rows': [{'n': 1, 'ok': True, 'level': '주장', 'fix': {'p': '규정이 내년 1월에 바뀐다고 기사가 전했다'}}, {'n': 2, 'block': '틀림'}, {'n': 3, 'block': '제목이 셈', 'fix': {'title': '보험사 준비금 39조 원 풀릴 듯'}}]}, '네온')
+assert not N.put_verify(b, {'line': '보험사 돈 39조 원이 여섯 해에 걸쳐 풀린다', 'rows': [{'n': 1, 'ok': True, 'level': '주장', 'fix': {'p': '규정이 내년 1월에 바뀐다고 기사가 전했다'}}, {'n': 2, 'block': '틀림'}, {'n': 3, 'block': '제목이 셈', 'fix': {'title': '보험사 준비금 39조 원 풀릴 듯'}}]}, '네온')
 x = N.jload(N.HOLD + '/2026-12-30/x.json')
 assert N.done('2026-12-30') and [i['id'] for i in x['items']] == ['2026-12-30-01', '2026-12-30-02'] and x['items'][0]['level'] == '주장' and x['items'][0]['sides']['p'].startswith('규정이 내년')
+assert x['line'].endswith('걸쳐 풀린다')
 assert RAW not in json.dumps(x, ensure_ascii=False) and x['read'] == {'피클': 3, '그록봇': 2}
 # 다음 날: 어제 읽은 것은 다시 나오지 않는다
 N.jsave(N.INBOX + '/2026-12-31.json', {'items': [g(1), g(7)]})
