@@ -7,7 +7,9 @@ export function target(max=8){let b=null,d=max;for(const f of X.foes){if(!f.on)c
 // 가장 많이 모인 곳
 export function crowd(max=9,r=2.6){let b=null,n=0;for(const f of X.foes){if(!f.on||f.pos.distanceTo(X.me.pos)-f.r>max)continue;const k=near(f.pos,r).length+(f===X.boss?5:0)-f.pos.distanceTo(X.me.pos)*.05;if(k>n){n=k;b=f}}return b}
 let numI=0;const nums=[...Array(22)].map(()=>{const d=document.createElement('b');d.className='num';$('#nums').append(d);return d}),pv=V();
-export function num(p,t,c,s=1){const d=nums[numI=(numI+1)%nums.length];pv.copy(p).project(X.cam);if(pv.z>1||Math.abs(pv.x)>1.05||pv.y>.86||pv.y<-1)return;const x=clamp((pv.x*.5+.5)*X.W+rnd(-26,26),40,X.W-40),y=clamp((-pv.y*.5+.5)*X.H+rnd(-20,12),130,X.H-60);d.textContent=t;d.style.cssText=`left:${x}px;top:${y}px;color:${c};font-size:${18*s}px`;d.getAnimations().forEach(a=>a.cancel());d.animate(s>1.3?[{opacity:1,transform:'translate(-50%,-50%) scale(2.3)'},{transform:'translate(-50%,-60%) scale(1)',offset:.16},{opacity:1,transform:'translate(-50%,-70%) scale(1)',offset:.7},{opacity:0,transform:'translate(-50%,-190%) scale(.9)'}]:[{opacity:1,transform:'translate(-50%,-50%) scale(1.7)'},{transform:'translate(-50%,-70%) scale(1)',offset:.2},{opacity:1,offset:.65},{opacity:0,transform:'translate(-50%,-190%) scale(.9)'}],s>1.3?850:560)}
+// 같은 말이 한꺼번에 여럿 뜨면 하나만 띄운다(숫자는 모두 띄운다)
+const said={};let hardT=-9;
+export function num(p,t,c,s=1){if(isNaN(t)){const q=said[t];if(q&&G.t>=q[0]&&G.t-q[0]<.45&&Math.hypot(p.x-q[1],p.z-q[2])<4)return;said[t]=[G.t,p.x,p.z]}const d=nums[numI=(numI+1)%nums.length];pv.copy(p).project(X.cam);if(pv.z>1||Math.abs(pv.x)>1.05||pv.y>.86||pv.y<-1)return;const x=clamp((pv.x*.5+.5)*X.W+rnd(-26,26),40,X.W-40),y=clamp((-pv.y*.5+.5)*X.H+rnd(-20,12),130,X.H-60);d.textContent=t;d.style.cssText=`left:${x}px;top:${y}px;color:${c};font-size:${18*s}px`;d.getAnimations().forEach(a=>a.cancel());d.animate(s>1.3?[{opacity:1,transform:'translate(-50%,-50%) scale(2.3)'},{transform:'translate(-50%,-60%) scale(1)',offset:.16},{opacity:1,transform:'translate(-50%,-70%) scale(1)',offset:.7},{opacity:0,transform:'translate(-50%,-190%) scale(.9)'}]:[{opacity:1,transform:'translate(-50%,-50%) scale(1.7)'},{transform:'translate(-50%,-70%) scale(1)',offset:.2},{opacity:1,offset:.65},{opacity:0,transform:'translate(-50%,-190%) scale(.9)'}],s>1.3?850:560)}
 let bigT=-9,bigN=0,lastStop=-9,lastMs=0;
 // 짧은 멈춤: 0.1초 안에는 가장 센 것 하나만
 export function stop(ms){if(G.t-lastStop<.1&&ms<=lastMs)return;lastStop=G.t;lastMs=ms;G.stop=Math.max(G.stop,ms/1000)}
@@ -26,7 +28,7 @@ export function hit(f,dmg,{stopMs=26,kb=2,up=0,color='#fff',size=1.6,sh=.1,from=
  const up1=G.time-(G.ct??-1)>=.07||G.time<(G.ct??0);if(!auto||G.combo)G.comboT=2.6;if((up1&&!auto)||ult){G.ct=G.time;G.combo++;if(G.combo>G.best)G.best=G.combo;comboUi()} // 한 번 휘둘러 여럿을 맞혀도 하나로 센다
  if(!ult&&!auto)G.ult=Math.min(1,G.ult+(f===X.boss?.0075:.0062)*(big?2:1));if(!auto&&(up1||ult)&&G.combo%20==0&&G.charms.has('thunder'))thunder();if(!auto&&(up1||ult)&&G.combo%10==0&&G.charms.has('pouch'))G.ult=Math.min(1,G.ult+.05);
  if(snd)big?S.heavy(.5):S.hit(Math.min(8,G.combo>>3),guard?.5:1);
- if(guard){if(G.t-(f.gT||-9)>.5){f.gT=G.t;num(p.clone().setY(p.y+.6),'단단해요! 뒤로 돌거나 띄워요','#e6ecff',1.05)}}
+ if(guard){if(X.me.st!='ult'&&(G.t<hardT||G.t-hardT>2.2)){hardT=G.t;num(p.clone().setY(p.y+.6),'단단해요! 뒤로 돌거나 띄워요','#e6ecff',1.05)}}
  else if(dmg>.05&&(!quiet||G.combo%3==0))num(p.clone().setY(p.y+.5),Math.round(dmg*rnd(9,11)),big?'#ffe36b':'#fff',big?1.75:1);
  if(f===X.boss){X.boss.hit(dmg,from,big);return dmg}
  f.take(dmg,yaw,kb,up,auto);return dmg}

@@ -9,7 +9,7 @@ export const BAL={
  4:{mob:.95,boss:1,pace:.72,calm:1,hi:{mob:.85,boss:.88,pace:.5,calm:2}},
  5:{mob:1.15,boss:1,pace:1.6,hi:{mob:1.28,pace:2.6,calm:-1}},
  6:{mob:1.05,boss:1,pace:1.25,hi:{mob:1.15,pace:1.8,calm:-2}},
- 7:{mob:.95,boss:.97,pace:.65,calm:1,hi:{mob:1,boss:.95,pace:1,calm:0}},
- 8:{mob:1,boss:1,pace:1.05,hi:{mob:.97,boss:.93,pace:.95}},
- 9:{mob:1.1,boss:1.03,pace:3,calm:-3,hi:{boss:.96}},
- 10:{mob:1,boss:1,pace:1.2,hi:{pace:1.15}}};
+ 7:{mob:.93,boss:.95,pace:.6,calm:1,hi:{mob:.93,boss:.9,pace:.75,calm:0}},
+ 8:{mob:1,boss:1,pace:1,hi:{mob:1.03,boss:.97,pace:1}},
+ 9:{mob:1.38,boss:1.15,pace:4,calm:-5,hi:{mob:1.37,boss:1.11,pace:5,calm:-5}},
+ 10:{mob:1.03,boss:1.02,pace:1.25,hi:{mob:1.03,boss:1.02,pace:1.2}}};
