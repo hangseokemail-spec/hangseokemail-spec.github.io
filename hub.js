@@ -304,9 +304,9 @@
       return s + (tight ? flag(mi, true) + flag(ma, false) : tag(mi, true) + tag(ma, false));
     },
     map(w, h, t) { // 여러 갈래가 한 길로 모인다. 한 갈래는 끊겨 있다
-      const H = h - t, n = 6, th = Math.max(3, Math.min(11, H / 26)), gap = (H - th * 3) / (n - 1), xj = w * 0.7, bw = Math.min(H * 0.5, w * 0.24), ym = t + H / 2, R = Math.max(5, Math.min(15, H / 15)); let s = '';
+      const H = h - t, n = 6, th = Math.max(3, Math.min(11, H / 26)), R = Math.max(4, Math.min(15, H / 16)), pad = R * 1.9, gap = (H - pad * 2) / (n - 1), xj = w * 0.7, bw = Math.min(H * 0.5, w * 0.24), ym = t + H / 2; let s = '';
       for (let i = 0; i < n; i++) {
-        const y = t + th * 1.5 + gap * i, ye = ym + (i - (n - 1) / 2) * bw / n, cut = i === n - 1;
+        const y = t + pad + gap * i, ye = ym + (i - (n - 1) / 2) * bw / n, cut = i === n - 1;
         s += cut ? `<path d="M0 ${R1(y)}H${R1(w * 0.36)}" stroke="#17181c" stroke-width="${R1(th)}"/><rect class="pop" style="--i:10" x="${R1(w * 0.36)}" y="${R1(y - R)}" width="${R1(R)}" height="${R1(R * 2)}" fill="#ffc800" stroke="#17181c" stroke-width="2"/>`
           : `<path d="M0 ${R1(y)}H${R1(w * 0.42)}C${R1(w * 0.58)} ${R1(y)} ${R1(w * 0.54)} ${R1(ye)} ${R1(xj)} ${R1(ye)}" fill="none" stroke="#17181c" stroke-width="${R1(th)}"/>`;
         [0.13, 0.27, 0.4].forEach((k, q) => { if ((i + q) % 2 || (cut && q === 2)) return; s += `<circle class="pop" style="--i:${i + q * 3}" cx="${R1(w * k)}" cy="${R1(y)}" r="${R1(R)}" fill="${(i + q) % 4 ? '#fff' : '#17181c'}" stroke="${(i + q) % 4 ? '#17181c' : '#fff'}" stroke-width="${R1(Math.max(2, R * 0.28))}"/>`; });
@@ -349,6 +349,19 @@
       if (side) C.forEach((c, i) => { const y = cy + (i - 1.5) * R * 0.48, u = Math.max(3, R * 0.075); s += `<g class="slide" style="--i:${i * 2}"><circle cx="${R1(w * 0.6)}" cy="${R1(y)}" r="${R1(u * 1.7)}" fill="${c}"/>${[0, 1, 2, 3, 4].map((k) => `<circle cx="${R1(w * 0.68 + k * u * 3)}" cy="${R1(y)}" r="${R1(u)}" fill="#fff" opacity=".85"/>`).join('')}</g>`; });
       return s;
     },
+    top100(w, h, t) { // 회사 100곳을 큰 순서로 채운 네모 100칸. 회사 이름과 값은 싣지 않는다
+      const n = w * (h - t) < 16000 ? 30 : 100, V = Array.from({ length: n }, (_, i) => (i + 2) ** -0.85), sum = V.reduce((a, b) => a + b, 0), C = ['#2c1a78', '#4630a8', '#6a54cc', '#9384e0', '#b8adee'], gap = Math.max(1.2, Math.min(3, w / 170));
+      let x = 0, y = t, W = w, H = h - t, i = 0, s = ''; const A = V.map((v) => v / sum * W * H);
+      const worst = (a, side) => { const q = a.reduce((p, c) => p + c, 0), d = q / side; return Math.max(...a.map((v) => Math.max(d * d / v, v / (d * d)))); };
+      while (i < n) { // 짧은 변을 따라 정사각형에 가까울 때까지 한 줄씩 채운다
+        const side = Math.min(W, H), a = [A[i]]; while (i + a.length < n && worst([...a, A[i + a.length]], side) <= worst(a, side)) a.push(A[i + a.length]);
+        const d = a.reduce((p, c) => p + c, 0) / side, tall = W >= H; let o = 0;
+        a.forEach((v, q) => { const l = v / d, k = i + q, bx = tall ? x : x + o, by = tall ? y + o : y; o += l;
+          s += `<rect class="pop" style="--i:${Math.min(24, k)}" x="${R1(bx + gap / 2)}" y="${R1(by + gap / 2)}" width="${R1(Math.max(1, (tall ? d : l) - gap))}" height="${R1(Math.max(1, (tall ? l : d) - gap))}" fill="${C[k < 3 ? 0 : k < 10 ? 1 : k < 25 ? 2 : k < 50 ? 3 : 4]}"/>`; });
+        if (tall) { x += d; W -= d; } else { y += d; H -= d; } i += a.length;
+      }
+      return s;
+    },
     retire(w, h, t) {
       const b = h - 30, sx = w * 0.7, R = Math.min(w, h) * 0.17, P = []; for (let i = 0; i <= 30; i++) { const x = i / 30; P.push([x * w, b - (b - t) * (0.2 + 0.52 * Math.exp(-((x - 0.42) ** 2) / 0.075) + 0.1 * x)]); }
       return `<circle class="rise" cx="${R1(sx)}" cy="${R1(t + (b - t) * 0.42)}" r="${R1(R * (w < 200 ? 1.7 : 1))}" fill="#fff3d6"/><path class="fadein" d="${lineOf(P)}L${w} ${h}L0 ${h}Z" fill="#b8472a"/><g class="wipe"><path d="${lineOf(P)}" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round"/></g>` + (w < 220 ? [] : [60, 70, 80, 90]).map((a, i) => `<text x="${R1(w * (0.12 + i * 0.255))}" y="${h - 11}" text-anchor="middle" font-size="15" font-weight="700" fill="#fff">${a}세</text>`).join('');
@@ -374,6 +387,7 @@
 
   /* ---------- 앱 ---------- */
   const visible = () => state.cfg.projects.filter((p) => !p.hidden);
+  const pastOf = (t) => visible().filter((p) => p.past && p.tab === t.id); // 새 호가 끝난 읽을거리(projects.json past: true): 전체 목록과 찾기에만 나온다
   const byId = (id) => state.cfg.projects.find((p) => p.id === id);
   const itemOf = (p) => state.items[p.id] || {};
   const tileOf = (p) => p.tile || { bg: p.accent, img: itemOf(p).cover || (p.source || {}).cover };
@@ -397,7 +411,7 @@
   const myOrder = (id) => { const o = load(ORDSTORE)[id]; return Array.isArray(o) && o.length ? o : null; };
   const isRead = (p) => (p.shelf ? p.shelf === 'read' : !!p.schedule);
   function ordered(t) { // 그 탭 앱을 놓을 순서. 보는 사람이 옮겨 두었으면 그 순서, 아니면 7일 안의 새 앱 → 탭 order → 목록 순서
-    const ps = visible().filter((p) => p.tab === t.id), ord = myOrder(t.id) || t.order || [];
+    const ps = visible().filter((p) => p.tab === t.id && !p.past), ord = myOrder(t.id) || t.order || [];
     const fresh = (p) => p.added && Date.now() - at(p.added) < 7 * DAY && Date.now() >= at(p.added);
     const pos = (p) => { const i = ord.indexOf(p.id); return i >= 0 ? i : fresh(p) ? -1 : 500; };
     return ps.map((p, i) => ({ p, i })).sort((x, y) => pos(x.p) - pos(y.p) || x.i - y.i).map((x) => x.p);
@@ -467,8 +481,8 @@
     if (o.lie) {
       const g = gapOf(), lead = ps.length > 1 ? o.lead || 0 : Math.min(H, o.most || H), h = Math.min(o.most ? 74 : 1e4, (H - lead + (lead ? 0 : g)) / Math.max(1, ps.length - (lead ? 1 : 0))); let y = 0;
       return ps.map((p, i) => {
-        const L = lead && !i, bh = (L ? lead : h) - (L && ps.length < 2 ? 0 : g), fs = L ? Math.min(26, W * 0.8 / em(p)) : Math.min(21, h * 0.46, W * 0.5 / em(p)), st = box(0, y, W, bh) + `--fs:${px(fs)};`; y += bh + g;
-        return L ? cell(p, 'bk front' + mv, st, cover(p, W, bh, fs, true), i) : cell(p, 'bk lie' + mv, st, `<div class="ar" style="left:56%">${art(p, W * 0.44, bh)}</div>${o.about && bh > 44 ? `<span class="tx">${nameTag(p)}${aboutTag(p)}</span>` : nameTag(p)}`, i);
+        const L = lead && !i, bh = (L ? lead : h) - (L && ps.length < 2 ? 0 : g), fs = L ? Math.min(o.big ? 44 : 26, W * 0.8 / em(p)) : Math.min(21, h * 0.46, W * 0.5 / em(p)), st = box(0, y, W, bh) + `--fs:${px(fs)};`; y += bh + g;
+        return L ? cell(p, 'bk front' + mv, st, cover(p, W, bh, fs, !o.big), i) : cell(p, 'bk lie' + mv, st, `<div class="ar" style="left:56%">${art(p, W * 0.44, bh)}</div>${o.about && bh > 44 ? `<span class="tx">${nameTag(p)}${aboutTag(p)}</span>` : nameTag(p)}`, i);
       }).join('');
     }
     const full = H; if (o.foot) H -= o.foot; // 책등 아래 두 줄
@@ -484,6 +498,7 @@
     if (tileOf(p).draw || tileOf(p).paper) { const top = small ? 0 : fs * 1.9, left = small ? (tileOf(p).paper ? w * 0.4 : 0) : 26; return `<div class="ar" style="top:${px(top)};left:${px(left)};right:14%">${art(p, w * 0.86 - (small ? left : 26), h - top)}</div>${nameTag(p)}`; }
     const it = itemOf(p), say = tileOf(p).lock || !p.schedule ? aboutOf(p).replace(/\n/g, ' ') : it.summary || it.title || lineOfApp(p);
     if (tileOf(p).hush) return `<div class="ar">${art(p, w, h)}</div>${nameTag(p)}${aboutTag(p)}`; // 위가 빈 그림은 가리지 않고 이름 아래에 설명만
+    if (small && tileOf(p).side && w / h > 1.5) return `<div class="ar" style="left:50%">${art(p, w * 0.5, h)}</div>${nameTag(p)}<p class="say" style="font-size:15px;right:53%;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden">${esc(it.title || lineOfApp(p))}</p>`; // 세로로 긴 표지는 낮은 칸에서 오른쪽 절반에 두어 얼굴이 잘리지 않게
     return `<div class="ar full">${art(p, w, h, fs * 1.4)}</div>${nameTag(p)}<p class="say" style="font-size:${px(small ? 15 : Math.min(25, w * 0.066))}">${esc(sentences(say, 1))}</p>`;
   }
   // 도구: 책장 칸마다 제 그래프를 켜 둔다
@@ -638,19 +653,19 @@
     if (!$('.st', root)) build();
     root.style.height = innerHeight - (parseFloat(getComputedStyle(document.body).paddingTop) || 0) + 'px';
     const S = $('.st', root), ph = phone(), fw = S.clientWidth, fh = S.clientHeight, mx = ph ? 13 : Math.round(fw * MX * (innerHeight < 500 ? 0.4 : 1)), my = ph ? 16 : Math.round(fh * MY), W = fw - 2 * mx, H = fh - 2 * my, tall = W < H, G = groups(), hit = state.q ? found(state.q) : null, tab = hit ? 'all' : state.tab, t = G.find((x) => x.id === tab);
-    state.un = new Set(visible().filter(isNew).map((p) => p.id));
+    state.un = new Set(visible().filter((p) => !p.past && isNew(p)).map((p) => p.id));
     $('.dt', root).textContent = (([, m, d]) => `${+m}월 ${+d}일 ${WD[wdOf(dayKey(Date.now()))]}요일`)(dayKey(Date.now()).split('-'));
     $('.tb', root).innerHTML = tabList().map((x) => `<button type="button" role="tab" class="tab" data-tab="${esc(x.id)}" aria-selected="${!hit && state.tab === x.id}">${esc(x.name)}${x.ps && x.ps.some((p) => state.un.has(p.id)) ? '<i></i>' : ''}</button>`).join('');
     $('.ed', root).hidden = !canEdit() || state.edit; $('.bar', root).hidden = !state.edit; root.classList.toggle('editing', !!state.edit);
     root.style.setProperty('--mx', mx + 'px');
     let h = '';
-    if (tab === 'all') h = index(G, hit, W + (ph ? 24 : 56), fh, ph);
+    if (tab === 'all') h = index(G.map((x) => ({ ...x, ps: [...x.ps, ...pastOf(x)] })), hit, W + (ph ? 24 : 56), fh, ph);
     else if (tab === 'new') { // 안 본 새 호 + 자주 쓰는 앱
       const T = (p) => pubTime(p, itemOf(p)) || 0, iss = visible().filter((p) => p.schedule && isRead(p) && state.un.has(p.id)).sort((a, b) => T(b) - T(a)), dock = (state.cfg.dock || []).map(byId).filter((p) => p && !p.hidden).slice(0, 8), n = iss.length, g = gapOf();
       if (!n) h = `<p class="done">새 호를 다 읽으셨어요</p>` + bays(dock, 0, 56, W, H - 56, ph || tall ? 2 : 4, {});
       else if (ph) { const top = Math.min(156, H * 0.25), bh = Math.min(H * 0.56, top + (n - 1) * (54 + g)); h = books(iss, W, bh, { lie: 1, lead: n > 1 ? top : 0, most: top }) + bays(dock, 0, bh + g, W, H - bh - g, 2, { small: 1 }); }
       else if (n < 3 && !tall) { const bw = Math.min(n > 1 ? W * PHI : W * 0.5, H * 0.8 * n); h = books(iss, bw, H, { fronts: 1 }) + bays(dock, bw + g * 1.5, 0, W - bw - g * 1.5, H, 2, { small: 1 }); }
-      else { const bh = tall ? H * PHI : Math.max(H * PHI, Math.min(H * 0.7, H - g * 1.4 - ((W + g) / 8 - g) / PAGE - 32)); h = books(iss, W, bh, { lead: 1 - PHI }) + bays(dock, 0, bh + g * 1.4, W, H - bh - g * 1.4, tall ? 4 : 8, { small: 1 }); }
+      else { const bh = tall ? H * PHI : Math.max(H * PHI, Math.min(H * 0.7, H - g * 1.4 - ((W + g) / 8 - g) / PAGE - 32)); h = books(iss, W, bh, n === 1 ? { lie: 1, lead: bh, most: bh, big: 1 } : n < 3 ? { fronts: 1 } : { lead: 1 - PHI }) + bays(dock, 0, bh + g * 1.4, W, H - bh - g * 1.4, tall ? 4 : 8, { small: 1 }); }
     }
 else if (t.id === 'play') h = comic(t, t.ps, W, H, ph);
     else if (t.id === 'people') h = desk(t, t.ps, W, H, ph, ph || tall);
@@ -658,6 +673,10 @@ else if (t.id === 'play') h = comic(t, t.ps, W, H, ph);
     else { // 읽을거리는 책, 도구는 책장 칸
       const b = t.ps.filter(isRead), u = t.ps.filter((p) => !isRead(p));
       if (ph) { const bh = !u.length ? H : b.length ? H * (u.length > 4 ? 0.33 : 0.44) : 0; h = books(b, W, bh, { lie: 1, lead: b.length < 3 ? bh * 0.6 : 0, about: 1 }) + bays(u, 0, bh + gapOf(), W, H - bh - gapOf(), u.length > 1 ? 2 : 1, { about: 1 }); }
+      else if (b.length === 1 && t.id === 'market') { // 신문 하나와 도구 넷: 가로 화면은 옆으로, 세로 화면은 위아래로 나눈다
+        const g = gapOf() * 1.5, bw = tall ? W : Math.min(W * 0.56, H * 0.82 - gapOf()), bh = tall ? H * 0.47 : H;
+        h = (tall ? books(b, W, bh, { lie: 1, lead: bh, about: 1, big: 1 }) : books(b, bw, H, { fronts: 1, about: 1 })) + (tall ? bays(u, 0, bh + g, W, H - bh - g, 2, { about: 1 }) : bays(u, bw + g, 0, W - bw - g, H, 2, { about: 1 }));
+      }
       else { const pw = (((H + gapOf()) / 2 - gapOf()) - footOf(H, 2)) * SPREAD, bw = !u.length ? W : !b.length ? 0 : b.length > 2 ? W * (tall ? 0.46 : 1 - PHI) : u.length === 2 && !tall ? Math.max(W * 0.5, Math.min(W * 0.64, W - pw - gapOf() * 1.5)) : W * 0.56; const g = b.length ? gapOf() * 1.5 : 0; h = books(b, bw, H, { fronts: b.length < 3, about: 1, foot: b.length > 2 ? footOf(H, u.length > 6 ? (tall ? 4 : 3) : 2) : 0 }) + bays(u, bw + g, 0, W - bw - g, H, u.length > 6 ? (tall ? 2 : 3) : u.length > (tall ? 3 : 2) ? 2 : 1, { about: 1 }); }
     }
     S.className = `st s-${tab}${anim && !REDUCED ? ' go' : ''}`; S.innerHTML = `<div class="zone" style="${tab === 'all' ? box(mx - (ph ? 12 : 28), 0, W + (ph ? 24 : 56), fh) : box(mx, my, W, H)}">${h}</div>`; if (anim) S.scrollTop = 0;
