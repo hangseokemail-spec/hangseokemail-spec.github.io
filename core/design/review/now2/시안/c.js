@@ -10,9 +10,9 @@ B.start(() => { const { D, esc, ago, dot } = B, n = D.need[B.cur], rest = D.need
   document.documentElement.style.setProperty('--v', calm ? '75fr' : ['50fr', '43fr', '40fr'][Math.min(D.need.length, 3) - 1]);
   const days = `<ul class="wide" style="--n:${Math.max(1, B.next.slice(0, 4).length)}">${B.next.slice(0, 4).map(x => `<li><p class="w">${x.w}요일${x.day ? '' : ' ' + x.hm}</p><p class="big">${x.m}/${x.d}</p><b>${esc(x.head)}</b><p>${B.under(x)}</p></li>`).join('')}</ul>`;
   return `<section class="you"><div class="plane p0">${n ? `<p class="big">${D.need.length}<small>석스님이 <br>하실 일</small></p>${B.sent()}<h1 class="${B.size(n.title)}">${esc(n.title)}</h1>${n.why ? `<p class="why">${esc(n.why)}</p>` : ''}<p class="meta">${dot(n.who, n.project, ago(n.since), n.kind === 'ask' ? '' : '마치면 채팅에 알려 주세요')}</p>${B.ask(n)}`
-    : `<p class="big">0<small>석스님이 <br>하실 일</small></p>${B.sent()}<h1>하실 일이 없습니다</h1><p class="why">${D.stuck.length ? '' : '막힌 일도 없습니다.'}</p>`}</div>
+    : `<p class="big">0</p>${B.sent()}<h1>하실 일이 없습니다</h1><p class="why">${D.stuck.length ? '' : '막힌 일도 없습니다.'}</p>`}</div>
     ${rest.map(([x, i], k) => `<button type="button" class="plane p${Math.min(k + 1, 4)}" data-go="${i}"><b>${esc(x.title)}</b><span class="meta">${dot(x.who, x.project, ago(x.since), x.kind === 'ask' ? '눌러서 답하기' : '마치면 채팅에 알려 주세요')}</span></button>`).join('')}</section>
   <div class="rows">${calm ? days : ''}${D.stuck.length ? row('stuck' + (D.stuck.length > 1 ? ' many' : ''), D.stuck.length, '막힌 것', li(D.stuck.slice(0, 3).map(s => [s.title, dot(s.why || s.who, ago(s.since))]))) : ''}
   ${B.work.length ? row('', sure.length, '하는 중', li([...sure.slice(0, room).map(w => [w.task, ago(w.seen)]), ...more(sure.length - room, '하는 중'), ...(dim.length ? [[`${dim.length}건은 지금 하는지 모름`, '', 'sep']] : [])])) : row('', D.done.length, '최근<br>끝난 일', li([...D.done.slice(0, 6).map(d => [d.task, dot(d.who, ago(d.seen))]), ...more(D.done.length - 6, '끝난 일')]))}
   ${calm ? '' : row('', B.next.length, '다음<br>일정', li(B.next.slice(0, 4).map(x => [x.head, `${x.m}/${x.d} ${x.w}${x.day ? '' : ' ' + x.hm}`])))}
-  ${row('apps', B.on.length, '켜진<br>금융 앱', B.lamps())}</div>`; });
+  ${row('apps', B.on.length, '켜진<br>금융 앱', B.lamps(true))}</div>`; });

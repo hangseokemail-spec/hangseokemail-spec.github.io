@@ -19,10 +19,10 @@
   const B = { D, NOW, esc, ago, age, date, dot, spr, work, next, on, part, unk, off, dated, later, cur: 0, asks: () => D.need };
   /* 금융 앱: 앱 하나가 동그라미 하나. 이름은 눌러야 펼쳐진다 */
   let open = false;
-  B.lamps = () => { const by = {}; B.dated.forEach(a => { const d = date(a.back), k = `${d.m}/${d.d}`; by[k] = (by[k] || 0) + 1; });
+  B.lamps = short => { const by = {}; B.dated.forEach(a => { const d = date(a.back), k = `${d.m}/${d.d}`; by[k] = (by[k] || 0) + 1; });
     const g = [['on', '켜짐', on], ['part', '일부만 켜짐', part], ['unknown', '켜졌는지 모름', unk]].filter(x => x[2].length), back = Object.entries(by).map(([k, n]) => `${k}에 ${n}개`).join(', ');
     const names = [...g.map(([, t, a]) => [t, a.map(x => x.name)]), ...Object.entries(B.dated.reduce((o, a) => { const d = date(a.back); (o[`${d.m}/${d.d}에 켬`] ||= []).push(a.name); return o; }, {})), ...Object.entries(later)];
-    return `<details class="lamp" ${open ? 'open' : ''}><summary><span class="o">${D.apps.map(a => a.state).sort((a, b) => 'on part unknown off'.indexOf(a) - 'on part unknown off'.indexOf(b)).map(s => `<i class="${s}"></i>`).join('')}</span><b>${on.length}개 켜짐, ${off.length}개 멈춤</b></summary><dl>${names.map(([t, a]) => `<dt>${esc(t)}</dt><dd>${esc(a.join(', '))}</dd>`).join('')}</dl></details>`; };
+    return `<details class="lamp" ${open ? 'open' : ''}><summary><span class="o">${D.apps.map(a => a.state).sort((a, b) => 'on part unknown off'.indexOf(a) - 'on part unknown off'.indexOf(b)).map(s => `<i class="${s}"></i>`).join('')}</span><b>${short ? '' : on.length + '개 켜짐, '}${off.length}개 멈춤</b></summary><dl>${names.map(([t, a]) => `<dt>${esc(t)}</dt><dd>${esc(a.join(', '))}</dd>`).join('')}</dl></details>`; };
   B.under = x => x.list.length ? `앱 ${x.list.length}개` : '';
   document.addEventListener('toggle', e => { if (e.target.matches('.lamp')) open = e.target.open; }, true);
   B.ran = a => a.ran ? `마지막 실행 ${date(a.ran).m}/${date(a.ran).d}` : '';

@@ -69,3 +69,15 @@ h1{font-size:66px;line-height:1.17;letter-spacing:-.055em;font-weight:800;margin
 @media (min-width:1251px) and (max-height:760px){.opts{--pic:138px}.free .r .lamp .o{--cols:8;--big:44px}}
 @media (orientation:portrait) and (min-width:900px){.opts{--pic:170px}}
 .opts span{word-break:keep-all;overflow-wrap:normal}@media (min-width:900px) and (orientation:landscape){.free .rows{padding-bottom:66px}}
+.send{background:var(--k)}
+/* 일곱째 판 */
+.opts em{background:var(--k);color:#fff;padding:3px 9px;font-size:15px}.opts [aria-pressed=true] em{background:var(--g);color:var(--k)}.opts.pics em{margin-left:0}
+.r.stuck .big{font-size:76px}.r .lamp .o{--cols:8}
+@media (min-width:900px) and (orientation:landscape){.opts{margin-top:0;padding-top:26px}}
+@media (min-width:1251px) and (min-height:761px){.opts{--pic:224px}.r .li li{font-size:24px}.r .li{gap:18px}.r.stuck .li li{font-size:30px}.r .lamp .o{--big:42px;gap:12px 14px}.r .li .meta{font-size:18px}.lamp b{font-size:24px}}
+@media (max-width:1250px) and (min-width:900px) and (orientation:landscape){.opts{--pic:190px;padding-top:20px}.opts.pics button{gap:12px}.r.stuck .big{font-size:58px}.r .li li{font-size:19px}.r .li{gap:11px}.r .lamp .o{--big:32px}}
+@media (min-width:1251px) and (max-height:760px){.opts{--pic:182px;padding-top:18px}.r.stuck .big{font-size:52px}.r .li li{font-size:18.5px}.r .li{gap:8px}.r .lamp .o{--cols:16;--big:24px}}
+@media (max-width:600px){.r .lamp .o{--big:30px}}
+@media (min-width:900px) and (orientation:landscape) and (min-height:761px){.opts.pics button{flex-direction:column;align-items:flex-start;gap:12px;position:relative}.opts.pics em{position:absolute;right:16px;top:16px}}
+@media (min-width:1251px) and (min-height:761px){.opts{--pic:204px}.opts.pics button{padding:20px}.opts span{font-size:23px}.r .li li{font-size:22px}}
+@media (max-width:1250px) and (min-width:900px) and (orientation:landscape){.opts{--pic:158px}}
