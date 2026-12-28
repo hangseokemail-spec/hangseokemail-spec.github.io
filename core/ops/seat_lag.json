@@ -1,15 +1,27 @@
 {
- "at": "2026-12-28T19:12+09:00",
+ "at": "2026-12-28T19:16+09:00",
  "state": "고장",
  "warn_min": 30,
  "alarm_min": 45,
- "waiting": 6,
+ "waiting": 8,
  "late": [
   {
    "job": "pb-board",
    "why": "after",
    "since": "2026-12-28T18:02+09:00",
-   "min": 69
+   "min": 73
+  },
+  {
+   "job": "wealth-council-gemini",
+   "why": "cron",
+   "since": "2026-12-28T18:44+09:00",
+   "min": 32
+  },
+  {
+   "job": "macro-event-odds",
+   "why": "cron",
+   "since": "2026-12-28T18:45+09:00",
+   "min": 31
   }
  ],
  "letter_at": "2026-12-28T17:20+09:00"
