@@ -3884,6 +3884,26 @@
     ],
     "share_from": null
    }
+  },
+  {
+   "id": "cover-studio",
+   "name": "표지 그림실 안전망(저녁)",
+   "at": "2026-12-28T20:17+09:00",
+   "was": {
+    "at": "20:46",
+    "days": null,
+    "share_from": null
+   }
+  },
+  {
+   "id": "cover-studio-am",
+   "name": "표지 그림실 안전망(아침)",
+   "at": "2026-12-28T20:17+09:00",
+   "was": {
+    "at": "05:46",
+    "days": null,
+    "share_from": null
+   }
   }
  ],
  "b_inbox": [
