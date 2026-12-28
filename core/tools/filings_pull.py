@@ -28,6 +28,8 @@ import urllib.request
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 HUB = os.path.abspath(os.path.join(HERE, '..', '..'))
+sys.path.insert(0, os.path.join(HUB, 'core', 'data'))
+import once  # noqa: E402
 UNIVERSE = os.path.join(HUB, 'core', 'radar', 'universe.json')
 UA = os.environ.get('SEC_UA') or 'SeoksResearch filings-pull hangseokemail-spec@users.noreply.github.com'
 KST = dt.timezone(dt.timedelta(hours=9))
@@ -44,6 +46,15 @@ def get(url, raw=False):
         b = r.read()
     time.sleep(SLEEP)
     return b if raw else json.loads(b)
+
+
+def shared(url, max_age):
+    """max_age초 안에 feed-sec·earnings-collect가 받은 같은 목록이 있으면 그것을 쓴다."""
+    def direct():
+        b = get(url, raw=True)
+        json.loads(b)
+        return b
+    return json.loads(once.fetch(url, direct, max_age))
 
 
 def to_text(b):
@@ -85,7 +96,7 @@ def _cik_map(cache):
             return json.load(open(cache))
     except OSError:
         pass
-    d = get('https://www.sec.gov/files/company_tickers.json')
+    d = shared('https://www.sec.gov/files/company_tickers.json', 86400)
     m = {v['ticker'].upper(): str(v['cik_str']).zfill(10) for v in d.values()}
     os.makedirs(os.path.dirname(cache), exist_ok=True)
     json.dump(m, open(cache, 'w'))
@@ -107,7 +118,7 @@ def wanted(form, items, tk=None):
 
 def pull_one(tk, cik, out, since, have, cap):
     """한 회사 새 공시 받기 → [새 항목]"""
-    sub = get(f'https://data.sec.gov/submissions/CIK{cik}.json')
+    sub = shared(f'https://data.sec.gov/submissions/CIK{cik}.json', 600)
     r = sub.get('filings', {}).get('recent', {})
     rows = zip(r.get('form', []), r.get('filingDate', []), r.get('accessionNumber', []),
                r.get('items', [''] * len(r.get('form', []))), r.get('primaryDocument', []))
