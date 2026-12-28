@@ -53,7 +53,7 @@ h1{font-size:66px;line-height:1.17;letter-spacing:-.055em;font-weight:800;margin
 @media (orientation:landscape) and (min-width:900px){.p0{flex:3 0 auto}.plane:not(.p0){flex:1 0 auto}}
 @media (min-width:1251px) and (min-height:761px){.r .li li{font-size:20px}.r .li .meta{font-size:16px}.r h2{font-size:17px}.r .li{gap:12px}.r .li .sep{font-size:16px;font-weight:600;padding-top:12px}.plane b{font-size:32px}.plane .meta{font-size:17px}.lamp .o{--cols:16}.free .lamp{max-width:640px}.free .r .li li{font-size:21px}}
 /* 여섯째 판: 한 색의 짙고 옅음으로 하실 일을 나눈다. 없는 날은 면이 위쪽 띠로 접힌다 */
-:root{--g:#a8e37c}.p1{background:#cdf0b0}.p2{background:#ddf5c8}.p3{background:#eaf9dc}.send:disabled{display:none}.r.apps{display:grid}.r.apps h2{font-size:inherit;margin-top:9px}
+:root{--g:#c5f0a4}.p1{background:#e0f7cc}.p2{background:#ddf5c8}.p3{background:#eaf9dc}.send:disabled{display:none}.r.apps{display:grid}.r.apps h2{font-size:inherit;margin-top:9px}
 .opts.pics button{justify-content:flex-start;gap:20px;padding:14px 18px}.opts.pics em{margin-left:-8px}.opts{--pic:120px}
 .r .lamp .o{margin:4px 0 12px}
 @media (min-width:1251px) and (min-height:761px){.opts{--pic:176px}.r .li li{font-size:22px}.r .li .meta{font-size:17px}.r .li{gap:16px}.r.stuck .big{font-size:92px}.r{grid-template-columns:96px minmax(0,1fr)}.r .big{font-size:76px}.r .li .sep{font-size:17px}.r.apps h2,.r h2{font-size:18px}.lamp b{font-size:22px}}
@@ -85,3 +85,7 @@ h1{font-size:66px;line-height:1.17;letter-spacing:-.055em;font-weight:800;margin
 /* 일곱째 판에 받은 지적 */
 @media (min-width:900px) and (orientation:landscape) and (min-height:761px){.opts.pics button{align-items:center}.opts.pics button span{order:1}}
 .wide b{text-wrap:balance}
+/* 최종 */
+.r .li .unknown,.r .li .given{font-weight:500;color:#4c5a43}.you .meta{color:#1c3a06}.meta{color:#3d4a35}
+@media (min-width:1251px) and (min-height:761px){.free .wide .big{font-size:84px}.r .li .unknown,.r .li .given{font-size:20px!important}.r .li{gap:15px}.you .meta{font-size:17px}}
+@media (max-width:600px){.meta,.r .li .meta{font-size:15px}.r h2{font-size:15.5px}}
