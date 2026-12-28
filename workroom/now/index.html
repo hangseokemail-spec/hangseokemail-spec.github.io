@@ -28,13 +28,19 @@
     <nav class="links" aria-label="다른 화면"><a href="/workroom/">작업실</a><a href="/map/">금융 노선도</a></nav>
   </header>
   <p id="stale" class="stale" role="alert" hidden></p>
-  <main class="grid">
-    <section class="box need" aria-labelledby="h-need"><h2 id="h-need">석스님 답</h2><div id="need"></div></section>
-    <section class="box stuck" aria-labelledby="h-stuck"><h2 id="h-stuck">막힌 것</h2><div id="stuck"></div></section>
+  <main class="cols">
+    <div class="col">
+    <section class="box need" aria-labelledby="h-need"><div class="ht"><h2 id="h-need">석스님 답</h2><span class="meta">클로드 채팅의 질문은 채팅에서 답해 주세요.</span></div><p id="sent" class="sent" role="status"></p><div id="need"></div></section>
+    <section class="box done" aria-labelledby="h-done"><h2 id="h-done">방금 끝난 일</h2><div id="done"></div></section>
+    </div>
+    <div class="col">
+    <section class="box stuck" aria-labelledby="h-stuck"><div class="ht"><h2 id="h-stuck">막힌 것</h2><a class="open" href="/workroom/">작업실에서 보기</a></div><div id="stuck"></div></section>
+    <section class="box apps" aria-labelledby="h-apps"><h2 id="h-apps">금융 앱</h2><div id="apps"></div></section>
+    </div>
+    <div class="col">
     <section class="box next" aria-labelledby="h-next"><h2 id="h-next">다음 마감</h2><div id="next"></div></section>
     <section class="box doing" aria-labelledby="h-doing"><h2 id="h-doing">하는 중</h2><div id="doing"></div></section>
-    <section class="box done" aria-labelledby="h-done"><h2 id="h-done">방금 끝난 일</h2><div id="done"></div></section>
-    <section class="box apps" aria-labelledby="h-apps"><h2 id="h-apps">금융 앱</h2><div id="apps"></div></section>
+    </div>
   </main>
   <footer id="watch" class="watch"></footer>
 </div>

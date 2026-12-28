@@ -89,7 +89,7 @@
 }</style>
 <style>/* 지금 하는 일. 작업실의 따뜻한 바탕색을 이어 쓴다. 글자는 셋만: 30(한마디) 16(본문, 제목은 굵게) 14(시각과 소속). */
 :root{--bg:#f4ece0;--card:#fffdf9;--ink:#3a2f28;--mute:#6f6157;--line:#eadfce;--red:#b23a3a;--redbg:#fbe9e6;--green:#2f7d58;--amber:#8f5a10;--main:#3a2f28}
-*{box-sizing:border-box;margin:0}
+*,*::before,*::after{box-sizing:border-box;margin:0}
 [hidden]{display:none!important}
 body{background:var(--bg);color:var(--ink);font:400 16px/1.5 var(--font-sans);font-variant-numeric:tabular-nums;word-break:keep-all;overflow-wrap:anywhere;-webkit-text-size-adjust:100%}
 h1{font-size:30px;font-weight:700;line-height:1.25;letter-spacing:-.01em}
@@ -97,47 +97,62 @@ h2{font-size:16px;font-weight:700;margin-bottom:8px}
 a{color:inherit}
 button{font:inherit;color:inherit;cursor:pointer}
 :focus-visible{outline:3px solid #e8a13a;outline-offset:2px}
-.app{max-width:1440px;margin:0 auto;padding:24px;min-height:100dvh;display:flex;flex-direction:column;gap:16px}
+.app{max-width:1440px;margin:0 auto;padding:20px 24px;min-height:100dvh;display:flex;flex-direction:column;gap:16px}
 .head{display:flex;align-items:flex-start;justify-content:space-between;gap:24px}
 .links{display:flex;gap:8px;flex:none}
-.links a{display:flex;align-items:center;min-height:44px;padding:0 16px;border-radius:12px;background:var(--card);text-decoration:none;font-weight:600;font-size:14px;white-space:nowrap}
+.links a{border:1px solid #d8cbb8;display:flex;align-items:center;min-height:44px;padding:0 16px;border-radius:12px;background:var(--card);text-decoration:none;font-weight:600;font-size:14px;white-space:nowrap}
 .stale{background:var(--redbg);color:var(--red);font-weight:600;border-radius:12px;padding:12px 16px}
 .grid{flex:1;display:grid;grid-template-columns:repeat(12,1fr);grid-template-rows:auto 1fr;gap:16px}
-.box{background:var(--card);border-radius:16px;padding:20px;min-width:0;grid-column:span 4}
+.box{background:var(--card);border-radius:16px;padding:16px 20px;min-width:0;grid-column:span 4}
 .need.has{box-shadow:inset 0 0 0 2px var(--main)}
 .stuck.has{box-shadow:inset 0 0 0 2px #dfa09a}
 .stuck.has h2{color:var(--red)}
-.row{padding:12px 0;border-top:1px solid var(--line)}
+.row{padding:10px 0;border-top:1px solid var(--line)}
 .row:first-child{border-top:0;padding-top:4px}
 .row b{font-weight:600}
 .meta{font-size:14px;color:var(--mute);margin-top:2px}
+.meta span{white-space:nowrap}
+.done .meta span{white-space:normal}
+.done .meta span:last-child{white-space:nowrap}
+.from{display:flex;justify-content:space-between;align-items:center;gap:12px;min-height:28px}
+.from .open{margin:-8px 0;flex:none}
 .meta .s{font-weight:600}
 .live .s,.on .s{color:var(--green)}
-.recent .s,.part .s{color:var(--amber)}
-.unknown .s,.off .s{color:var(--mute)}
+.recent .s,.off .s{color:var(--mute)}
+.part .s,.unknown .s{color:var(--amber)}
 .unknown>p:first-child{color:var(--mute)}
 .when{font-weight:700}
 .none{color:var(--mute);padding-top:4px}
 .more{display:block;width:100%;min-height:44px;border:0;border-top:1px solid var(--line);background:none;font-size:14px;font-weight:600;text-align:left;padding:0;color:var(--mute)}
-.opts{display:grid;gap:8px;margin-top:12px}
+.opts{display:grid;gap:8px;margin-top:8px}
 .opts button,.main,.quiet{min-height:44px;padding:8px 16px;border-radius:12px;border:1px solid var(--line);background:#fff;text-align:left;font-weight:600}
-.opts .rec{font-size:14px;color:var(--green);background:#e6f2ea;border-radius:8px;padding:2px 8px;margin-left:8px}
+.opts .rec{font-size:14px;color:#256848;background:#e6f2ea;border-radius:8px;padding:2px 8px;margin-left:8px}
+.opts .pick{border:2px solid var(--main);padding:7px 15px}
+.opts .main:disabled{background:#eee5da;border-color:#eee5da;color:var(--mute);cursor:default}
+.open{font-size:14px;display:inline-flex;align-items:center;min-height:44px;color:var(--ink);font-weight:600;text-underline-offset:4px}
+.ht{display:flex;align-items:baseline;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.ht .meta{margin:0}
+.ht .open{margin:-10px 0}
+.sent{color:var(--green);font-weight:600}
+.sent:empty{display:none}
 .opts .main,.main{background:var(--main);border-color:var(--main);color:#fff;text-align:center}
 .quiet{text-align:center}
-.pair{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .apps .row .meta{margin:0 0 2px}
-.apps .row a{text-decoration:underline;text-decoration-color:#b9a894;text-underline-offset:4px}
 .watch{font-size:14px;color:var(--mute);display:flex;flex-wrap:wrap;gap:4px 16px}
 .watch .late{color:var(--red);font-weight:600}
 .lock{max-width:420px;margin:16vh auto 0;padding:32px;background:var(--card);border-radius:16px;display:grid;gap:16px}
 .lock input{min-height:48px;padding:0 16px;font:inherit;border:1px solid var(--line);border-radius:12px;background:#fff}
-@media (max-width:1000px){.box{grid-column:span 6}.need,.doing{grid-column:1/-1}.grid{grid-template-rows:none}}
+.cols{flex:1;display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+.col{display:flex;flex-direction:column;gap:16px;min-width:0}
+.col .box:last-child{flex:1}
+.row{padding:13px 0}
+@media (max-width:1000px){
+  .cols{grid-template-columns:1fr 1fr;align-items:stretch}.col{display:contents}
+  .need,.doing{grid-column:1/-1}.need{order:1}.stuck{order:2}.next{order:3}.doing{order:4}.done{order:5}.apps{order:6}
+}
 @media (max-width:640px){
-  h1{font-size:22px}
-  .app{padding:16px;gap:12px}
-  .head{flex-direction:column;gap:12px}
-  .grid{display:flex;flex-direction:column;gap:12px}
-  .box{padding:16px}
+  h1{font-size:22px}.app{padding:16px;gap:12px}.head{flex-direction:column;gap:12px}
+  .cols{display:flex;flex-direction:column;gap:12px}.box{padding:16px}
 }
 </style>
 </head>
@@ -157,24 +172,30 @@ button{font:inherit;color:inherit;cursor:pointer}
     <nav class="links" aria-label="다른 화면"><a href="/workroom/">작업실</a><a href="/map/">금융 노선도</a></nav>
   </header>
   <p id="stale" class="stale" role="alert" hidden></p>
-  <main class="grid">
-    <section class="box need" aria-labelledby="h-need"><h2 id="h-need">석스님 답</h2><div id="need"></div></section>
-    <section class="box stuck" aria-labelledby="h-stuck"><h2 id="h-stuck">막힌 것</h2><div id="stuck"></div></section>
+  <main class="cols">
+    <div class="col">
+    <section class="box need" aria-labelledby="h-need"><div class="ht"><h2 id="h-need">석스님 답</h2><span class="meta">클로드 채팅의 질문은 채팅에서 답해 주세요.</span></div><p id="sent" class="sent" role="status"></p><div id="need"></div></section>
+    <section class="box done" aria-labelledby="h-done"><h2 id="h-done">방금 끝난 일</h2><div id="done"></div></section>
+    </div>
+    <div class="col">
+    <section class="box stuck" aria-labelledby="h-stuck"><div class="ht"><h2 id="h-stuck">막힌 것</h2><a class="open" href="/workroom/">작업실에서 보기</a></div><div id="stuck"></div></section>
+    <section class="box apps" aria-labelledby="h-apps"><h2 id="h-apps">금융 앱</h2><div id="apps"></div></section>
+    </div>
+    <div class="col">
     <section class="box next" aria-labelledby="h-next"><h2 id="h-next">다음 마감</h2><div id="next"></div></section>
     <section class="box doing" aria-labelledby="h-doing"><h2 id="h-doing">하는 중</h2><div id="doing"></div></section>
-    <section class="box done" aria-labelledby="h-done"><h2 id="h-done">방금 끝난 일</h2><div id="done"></div></section>
-    <section class="box apps" aria-labelledby="h-apps"><h2 id="h-apps">금융 앱</h2><div id="apps"></div></section>
+    </div>
   </main>
   <footer id="watch" class="watch"></footer>
 </div>
 <script>/* 검수용: 가짜 자료를 넣고, 시계를 12/28 21:30에 맞춘다. 실제 서버와 이어지지 않는다 */
-const B={"v": 1, "at": "2026-12-28T21:30:00+09:00", "need": [], "stuck": [], "next": [{"kind": "plan", "title": "나머지 자료 받기, 채점, 고장 감시", "at": "2026-12-29T23:59:59+09:00", "day": true, "off": 4, "of": 4}, {"kind": "plan", "title": "새 신문 첫 호(되면 12/29에 먼저)", "at": "2026-12-30T08:30:00+09:00", "day": false, "off": 0, "of": 1}, {"kind": "plan", "title": "실적 레이더, 기업 TOP100, 시장국면, 펀더멘털 저울, 타점", "at": "2026-12-31T23:59:59+09:00", "day": true, "off": 6, "of": 6}, {"kind": "plan", "title": "대세 협의체, 판단 기준, 석스 콜, 추천 포트를 '검증 전'으로", "at": "2027-01-04T23:59:59+09:00", "day": true, "off": 5, "of": 5}], "doing": [], "given": [], "done": [], "lost": 0, "running": 0, "apps": [{"id": "brief", "name": "새 신문(브리프와 석코노미)", "url": "/brief/", "state": "on", "on": 3, "of": 3, "ran": null, "day": null}, {"id": "radar", "name": "실적 레이더", "url": "/radar/v3/", "state": "off", "on": 0, "of": 2, "ran": null, "day": null, "back": "2026-12-31T23:59:59+09:00", "back_day": true}, {"id": "top100", "name": "기업 TOP100", "url": null, "state": "off", "on": 0, "of": 1, "ran": null, "day": null, "back": "2026-12-31T23:59:59+09:00", "back_day": true}, {"id": "regime", "name": "시장국면", "url": "/regime/", "state": "off", "on": 0, "of": 1, "ran": null, "day": null, "back": "2026-12-31T23:59:59+09:00", "back_day": true}, {"id": "fund", "name": "펀더멘털 저울", "url": "/fund/", "state": "off", "on": 0, "of": 1, "ran": null, "day": null, "back": "2026-12-31T23:59:59+09:00", "back_day": true}, {"id": "ta", "name": "타점(급락 위험만)", "url": "/ta/", "state": "off", "on": 0, "of": 1, "ran": null, "day": null, "back": "2026-12-31T23:59:59+09:00", "back_day": true}, {"id": "stance", "name": "대세 협의체", "url": null, "state": "off", "on": 0, "of": 2, "ran": null, "day": null, "back": "2027-01-04T23:59:59+09:00", "back_day": true}, {"id": "criteria", "name": "판단 기준", "url": null, "state": "off", "on": 0, "of": 1, "ran": null, "day": null, "back": "2027-01-04T23:59:59+09:00", "back_day": true}, {"id": "pb", "name": "석스 콜", "url": "/pb/", "state": "off", "on": 0, "of": 1, "ran": null, "day": null, "back": "2027-01-04T23:59:59+09:00", "back_day": true}, {"id": "ports", "name": "추천 포트", "url": null, "state": "off", "on": 0, "of": 1, "ran": null, "day": null, "back": "2027-01-04T23:59:59+09:00", "back_day": true}, {"id": "etf", "name": "액티브 ETF, 구루", "url": null, "state": "off", "on": 0, "of": 2, "ran": null, "day": null, "later": "2월 18일 뒤 다시 봄"}, {"id": "chart", "name": "차트 시그널", "url": "/chart/", "state": "off", "on": 0, "of": 1, "ran": null, "day": null, "later": "날짜 안 정함"}, {"id": "acct", "name": "계좌별 추천, 매매 알림", "url": null, "state": "off", "on": 0, "of": 2, "ran": null, "day": null, "later": "검증과 석스님 승인 뒤에 켬"}, {"id": "map", "name": "금융 앱 노선도", "url": "/map/", "state": "off", "on": 0, "of": 1, "ran": null, "day": null, "later": "날짜 안 정함"}], "apps_day_at": null, "watch": [{"name": "서버 작업 기록", "at": "2026-12-28T21:18:00+09:00", "state": "ok", "limit": 90}, {"name": "작업실 상태", "at": "2026-12-28T21:27:00+09:00", "state": "ok", "limit": 20}, {"name": "집 컴퓨터", "at": "2026-12-28T21:25:00+09:00", "state": "ok", "limit": 20}, {"name": "허브 사본", "at": "2026-12-28T21:29:00+09:00", "state": "ok", "limit": 20}, {"name": "금융 앱 자료 점검", "at": "2026-12-28T20:05:00+09:00", "state": "off", "limit": 1560}], "bad": []},T0=Date.now(),AT=Date.parse(B.at),_n=Date.now.bind(Date);Date.now=()=>AT+_n()-T0;
+const B={"v": 1, "at": "2026-12-28T21:30:00+09:00", "need": [], "stuck": [], "next": [{"kind": "plan", "title": "나머지 자료 받기, 채점, 고장 감시", "at": "2026-12-29T23:59:59+09:00", "day": true, "off": 4, "of": 4}, {"kind": "plan", "title": "새 신문 첫 호(되면 12/29에 먼저)", "at": "2026-12-30T08:30:00+09:00", "day": false, "off": 0, "of": 1}, {"kind": "plan", "title": "금융 앱 다시 켜기: 실적 레이더, 기업 TOP100, 시장국면, 펀더멘털 저울, 타점(급락 위험만)", "at": "2026-12-31T23:59:59+09:00", "day": true, "off": 6, "of": 6}, {"kind": "plan", "title": "금융 앱을 '검증 전' 표시로 켜기: 대세 협의체, 판단 기준, 석스 콜, 추천 포트", "at": "2027-01-04T23:59:59+09:00", "day": true, "off": 5, "of": 5}], "doing": [], "given": [], "done": [], "lost": 0, "running": 0, "apps": [{"id": "brief", "name": "새 신문(브리프와 석코노미)", "url": "/brief/", "state": "on", "on": 3, "of": 3, "ran": null, "day": null}, {"id": "radar", "name": "실적 레이더", "url": "/radar/v3/", "state": "off", "on": 0, "of": 2, "ran": null, "day": null, "back": "2026-12-31T23:59:59+09:00", "back_day": true}, {"id": "top100", "name": "기업 TOP100", "url": null, "state": "off", "on": 0, "of": 1, "ran": null, "day": null, "back": "2026-12-31T23:59:59+09:00", "back_day": true}, {"id": "regime", "name": "시장국면", "url": "/regime/", "state": "off", "on": 0, "of": 1, "ran": null, "day": null, "back": "2026-12-31T23:59:59+09:00", "back_day": true}, {"id": "fund", "name": "펀더멘털 저울", "url": "/fund/", "state": "off", "on": 0, "of": 1, "ran": null, "day": null, "back": "2026-12-31T23:59:59+09:00", "back_day": true}, {"id": "ta", "name": "타점(급락 위험만)", "url": "/ta/", "state": "off", "on": 0, "of": 1, "ran": null, "day": null, "back": "2026-12-31T23:59:59+09:00", "back_day": true}, {"id": "stance", "name": "대세 협의체", "url": null, "state": "off", "on": 0, "of": 2, "ran": null, "day": null, "back": "2027-01-04T23:59:59+09:00", "back_day": true}, {"id": "criteria", "name": "판단 기준", "url": null, "state": "off", "on": 0, "of": 1, "ran": null, "day": null, "back": "2027-01-04T23:59:59+09:00", "back_day": true}, {"id": "pb", "name": "석스 콜", "url": "/pb/", "state": "off", "on": 0, "of": 1, "ran": null, "day": null, "back": "2027-01-04T23:59:59+09:00", "back_day": true}, {"id": "ports", "name": "추천 포트", "url": null, "state": "off", "on": 0, "of": 1, "ran": null, "day": null, "back": "2027-01-04T23:59:59+09:00", "back_day": true}, {"id": "etf", "name": "액티브 ETF, 구루", "url": null, "state": "off", "on": 0, "of": 2, "ran": null, "day": null, "later": "2월 18일 뒤 다시 봄"}, {"id": "chart", "name": "차트 시그널", "url": "/chart/", "state": "off", "on": 0, "of": 1, "ran": null, "day": null, "later": "날짜 안 정함"}, {"id": "acct", "name": "계좌별 추천, 매매 알림", "url": null, "state": "off", "on": 0, "of": 2, "ran": null, "day": null, "later": "검증과 석스님 승인 뒤에 켬"}, {"id": "map", "name": "금융 앱 노선도", "url": "/map/", "state": "off", "on": 0, "of": 1, "ran": null, "day": null, "later": "날짜 안 정함"}], "apps_day_at": null, "watch": [{"name": "서버 작업 기록", "at": "2026-12-28T21:18:00+09:00", "state": "ok", "limit": 90}, {"name": "작업실 상태", "at": "2026-12-28T21:27:00+09:00", "state": "ok", "limit": 20}, {"name": "집 컴퓨터", "at": "2026-12-28T21:25:00+09:00", "state": "ok", "limit": 20}, {"name": "허브 사본", "at": "2026-12-28T21:29:00+09:00", "state": "ok", "limit": 20}, {"name": "금융 앱 자료 점검", "at": "2026-12-28T20:05:00+09:00", "state": "off", "limit": 1560}], "bad": []},T0=Date.now(),AT=Date.parse(B.at),_n=Date.now.bind(Date);Date.now=()=>AT+_n()-T0;
 window.fetch=async(u,o)=>{if(String(u).includes('answer')){const id=JSON.parse(o.body).id;B.need=B.need.filter(n=>n.id!==id);return new Response('{"ok":true}')}return new Response(JSON.stringify({...B,at:new Date(Date.now()).toISOString()}))};</script><script>/* 지금 하는 일(2026-12-28 석스님 "하는 일을 실시간으로 알 수 있는 모니터링 도구"). 자료는 GET /api/workroom/board 한 곳(core/workroom/board.py).
    20초마다 새로 읽고, 나이는 화면이 매번 다시 센다. 연결이 끊기면 '확인됨'이 저절로 '모름'으로 바뀐다. 남이 쓴 글은 모두 textContent로만 넣는다. */
 (() => {
   const $ = id => document.getElementById(id);
   const EVERY = 20000, LIVE = 10, RECENT = 30;
-  let D = null, gap = 0, okAt = 0, asking = null, note = null, last = '';
+  let D = null, gap = 0, okAt = 0, asking = null, note = null, last = '', sent = '';
   const open = new Set(), shown = {};
 
   const el = (tag, cls, ...kids) => {
@@ -192,57 +213,64 @@ window.fetch=async(u,o)=>{if(String(u).includes('answer')){const id=JSON.parse(o
   const due = n => { const k = kst(n.at), d = Math.round((Date.parse(k.day) - Date.parse(today())) / 86400e3);
     return (d === 0 ? '오늘' : d === 1 ? '내일' : k.md) + (n.day ? '' : ' ' + k.hm); };
   const dot = (...a) => a.filter(Boolean).join(' · ');
-  const meta = (s, ...rest) => { const p = el('p', 'meta'); if (s) p.append(el('span', 's', s)); const t = dot(...rest); if (t) p.append((s ? ' · ' : '') + t); return p; };
+  const meta = (s, ...rest) => { const p = el('p', 'meta'); [s && el('span', 's', s), ...rest.map(t => t && el('span', '', t))].filter(Boolean).forEach((x, i) => p.append(i ? ' · ' : '', x)); return p; };
 
   /* 목록 하나: 처음엔 n줄, 나머지는 눌러서 */
   function list(id, rows, n, make, empty, foot) {
-    const box = $(id), all = open.has(id), out = (all ? rows : rows.slice(0, n)).map(make);
+    const box = $(id), all = open.has(id), few = rows.length <= n + 1, out = (all || few ? rows : rows.slice(0, n)).map(make);
     if (!rows.length) out.push(el('p', 'none', empty));
-    if (rows.length > n) {
-      const b = el('button', 'more', all ? '접기' : `${rows.length - n}개 더 보기`);
-      b.type = 'button'; b.setAttribute('aria-expanded', all);
+    if (!few) {   // 하나만 숨기느라 단추를 두지는 않는다
+
+      const b = el('button', 'more', all ? '접기 ▴' : `${rows.length - n}개 더 보기 ▾`);
+      b.type = 'button'; b.dataset.f = 'more'; b.setAttribute('aria-expanded', all);
       b.onclick = () => { all ? open.delete(id) : open.add(id); draw(); };
       out.push(b);
     }
     if (foot) out.push(el('p', 'row meta', foot));
     const key = out.map(x => x.outerHTML).join('');   // 바뀐 것이 없으면 그대로 둔다. 읽거나 누르는 사이에 화면이 흔들리지 않게
-    if (shown[id] !== key) { shown[id] = key; box.replaceChildren(...out); }
+    if (shown[id] !== key) {
+      const f = box.contains(document.activeElement) && document.activeElement.dataset.f;
+      shown[id] = key; box.replaceChildren(...out);
+      if (f) { const b = [...box.querySelectorAll('[data-f]')].find(x => x.dataset.f === f); if (b) b.focus(); }
+    }
     box.parentElement.classList.toggle('has', rows.length > 0);
   }
 
   function needRow(n) {
-    const r = el('div', 'row', el('p', '', el('b', '', n.title)), n.why && el('p', '', n.why), meta('', n.who, n.project, ago(n.since)), n.link && el('p', 'meta', Object.assign(el('a', '', '물은 곳 열기'), { href: n.link })));
+    const r = el('div', 'row', el('p', '', el('b', '', n.title)), n.why && el('p', '', n.why), el('div', 'from', meta(n.kind === 'ask' ? '' : '직접 하실 일', n.who, n.project, ago(n.since)), n.link && Object.assign(el('a', 'open', '물은 곳 열기'), { href: n.link })));
     if (n.kind !== 'ask') return r;
-    const o = el('div', 'opts');
-    if (asking && asking.id === n.id) {
-      const go = el('button', 'main', asking.busy ? '보내는 중' : '이대로 보내기'), no = el('button', 'quiet', '다시 고르기');
-      go.type = no.type = 'button'; go.disabled = no.disabled = !!asking.busy;
-      go.onclick = () => send(n); no.onclick = () => { asking = note = null; draw(); };
-      o.append(el('p', '', `고르신 답은 「${asking.t}」입니다.`), el('div', 'pair', no, go));
-    } else for (const x of n.options) {
-      const b = el('button', '', x.t, x.rec && el('span', 'rec', '추천'));
-      b.type = 'button'; b.onclick = () => { asking = { id: n.id, k: x.k, t: x.t }; note = null; draw(); };
+    /* 보기는 고른 뒤에도 제자리에 두고, 보내기 단추는 처음부터 아래 한자리에 둔다. 두 번 눌러 그대로 보내지는 일을 막으려고 고른 뒤 0.6초는 잠근다 */
+    const mine = asking && asking.id === n.id ? asking : null, o = el('div', 'opts');
+    for (const x of n.options) {
+      const b = el('button', mine && mine.k === x.k ? 'pick' : '', x.t, x.rec && el('span', 'rec', '추천'));
+      b.type = 'button'; b.dataset.f = n.id + x.k; b.setAttribute('aria-pressed', !!mine && mine.k === x.k); b.disabled = !!(mine && mine.busy);
+      b.onclick = () => { if (mine && mine.k === x.k) return; asking = { id: n.id, k: x.k, t: x.t, wait: true }; note = null; draw();
+        const me = asking; setTimeout(() => { me.wait = false; draw(); }, 600); };
       o.append(b);
     }
+    const go = el('button', 'main', !mine ? '위에서 하나를 골라 주세요' : mine.busy ? '보내는 중' : '고른 답 보내기');
+    go.type = 'button'; go.dataset.f = n.id + 'go'; go.disabled = !mine || mine.wait || mine.busy; go.onclick = () => send(n);
+    o.append(go);
     if (note && note.id === n.id) o.append(el('p', '', note.t));
     r.append(o);
     return r;
   }
 
   async function send(n) {
-    asking.busy = true; draw();
+    const pick = asking; pick.busy = true; draw();
     try {
-      const r = await fetch('/api/workroom/answer', { method: 'POST', credentials: 'same-origin', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ id: n.id, choice: asking.k }) });
+      const r = await fetch('/api/workroom/answer', { method: 'POST', credentials: 'same-origin', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ id: n.id, choice: pick.k }) });
       const j = await r.json().catch(() => ({}));
       if (!r.ok || !j.ok) throw new Error(j.error || '');
-      asking = note = null;
+      asking = note = null; sent = `답을 보냈습니다: ${pick.t}`;
+      setTimeout(() => { sent = ''; draw(); }, 8000);
       await pull();
     } catch (e) {
       asking = null; note = { id: n.id, t: e.message || '답을 보내지 못했습니다. 다시 골라 주세요.' }; draw();
     }
   }
 
-  const doState = d => { const m = age(d.seen); return m <= LIVE ? ['live', '확인됨'] : m <= RECENT ? ['recent', '조금 전'] : ['unknown', '지금 하는지 모름']; };
+  const doState = d => { const m = age(d.seen); return m <= LIVE ? ['live', '하고 있음'] : m <= RECENT ? ['recent', '최근 보고'] : ['unknown', '지금 하는지 모름']; };
   const APP = { on: '켜짐', part: '일부만 켜짐', off: '멈춤', unknown: '모름' };
   const back = a => a.back ? (Date.parse(a.back) < now() ? '켤 때가 지남' : `${kst(a.back).md}에 켬`) : a.later || '';
 
@@ -250,23 +278,38 @@ window.fetch=async(u,o)=>{if(String(u).includes('answer')){const id=JSON.parse(o
 
   function draw() {
     if (!D) return;
-    const live = D.doing.filter(d => doState(d)[0] !== 'unknown').length;
-    const say = (D.need.length ? `답하실 것이 ${D.need.length}건 있습니다. ` : '작업실로 온 질문은 없습니다. ') + (D.stuck.length ? `막힌 일은 ${D.stuck.length}건, ` : '막힌 일은 없고, ') + (live ? `지금 ${live}건을 하고 있습니다.` : '하는 중으로 확인된 일은 없습니다.');
-    if (say !== last) $('say').textContent = last = say;
-    list('need', D.need, 3, needRow, '작업실로 온 질문이 없습니다.', '작업실로 온 질문만 모았습니다. 클로드 채팅에서 물은 것은 채팅에서 답해 주세요.');
+    const q = D.need.filter(n => n.kind === 'ask').length, self = D.need.length - q, next = D.next.filter(n => Date.parse(n.at) > now()), B = !!$('line');
+    const say = [q && `답하실 질문 ${q}건`, self && `직접 하실 일 ${self}건`, D.stuck.length && `막힌 일 ${D.stuck.length}건`].filter(Boolean).join(', ') || '지금 하실 일도 막힌 일도 없습니다';
+    const tail = next.length ? `다음 마감은 ${due(next[0])}입니다.` : '';
+    const line = `${say}. ${tail}`;
+    if (line !== last) $('say').textContent = last = line;
+    list('need', D.need, 3, needRow, '작업실로 온 질문이 없습니다.');
+    $('sent').textContent = sent;
     list('stuck', D.stuck, 4, s => el('div', 'row', el('p', '', el('b', '', s.title)), meta('', s.why, s.who, s.project, s.since && ago(s.since))), '막혔다고 알린 일이 없습니다.');
-    list('next', D.next.filter(n => Date.parse(n.at) > now()), 3, n => el('div', 'row', el('p', '', el('span', 'when', due(n)), ' ' + n.title), n.of ? meta('', n.off ? (n.off === n.of ? `자동 작업 ${n.of}개를 그때 켤 예정` : `자동 작업 ${n.of}개 가운데 ${n.off}개는 아직 꺼 둠`) : '자동 작업은 이미 켜 둠') : null), '정해 둔 마감이 없습니다.');
+    list('next', B ? next.slice(0, 1) : next, 3, n => el('div', 'row', B ? el('p', 'date', due(n)) : null, el('p', '', !B && el('span', 'when', due(n) + ' '), n.title),
+      n.of ? meta('', n.off ? '자동 작업은 그때 켤 예정' : '자동 작업은 이미 켜 둠') : null), '정해 둔 마감이 없습니다.');
     const work = [...D.doing, ...D.given.map(g => ({ ...g, given: 1 }))];
-    list('doing', work, 6, d => { const [c, t] = d.given ? ['unknown', '맡김, 시작은 확인 안 됨'] : doState(d);
+    list('doing', work, B ? 3 : 4, d => { const [c, t] = d.given ? ['unknown', '맡김, 시작은 확인 안 됨'] : doState(d);
       return el('div', 'row ' + c, el('p', '', d.task), meta(t, d.who, d.project, `${d.proof} ${ago(d.seen)}`)); }, '최근 두 시간 안에 보고나 커밋을 남긴 일이 없습니다.', D.lost && `두 시간 넘게 소식이 없어 뺀 일 ${D.lost}건`);
-    list('done', D.done, 6, d => el('div', 'row', el('p', '', d.task), meta('', d.result, d.who, d.project, ago(d.seen))), '최근 여섯 시간 안에 끝났다고 알린 일이 없습니다.');
-    /* 앱은 상태가 같은 것끼리 한 줄로. 켜진 것이 먼저, 그다음 켤 날 차례 */
-    const G = new Map();
+    list('done', D.done, B ? 3 : 4, d => el('div', 'row', el('p', '', d.task), meta('', d.result, d.who, d.project, ago(d.seen))), '최근 여섯 시간 안에 끝났다고 알린 일이 없습니다.');
+    /* 앱은 상태와 켤 때가 같은 것끼리 한 줄로. 켜진 것이 먼저, 그다음 켤 날 차례 */
+    const G = new Map(), nm = as => as.map(a => a.name).join(', ');
     for (const a of D.apps) { const k = a.state === 'on' ? APP.on : dot(APP[a.state], back(a)); G.has(k) ? G.get(k).push(a) : G.set(k, [a]); }
     const sets = [...G].sort((x, y) => rank(x[1][0]) - rank(y[1][0]));
-    list('apps', sets, 9, ([k, as]) => { const p = el('p');
-      as.forEach((a, i) => p.append(i ? ', ' : '', a.url ? Object.assign(el('a', '', a.name), { href: a.url }) : a.name));
-      return el('div', 'row ' + as[0].state, meta(k, as[0].state === 'on' && as[0].ran && `마지막 실행 ${clock(as[0].ran)}`), p); }, '금융 앱 목록을 읽지 못했습니다.');
+    if (!B) list('apps', sets, 6, ([k, as]) => el('div', 'row ' + as[0].state, meta(k, as[0].state === 'on' && as[0].ran && `마지막 실행 ${clock(as[0].ran)}`), el('p', '', nm(as))), '금융 앱 목록을 읽지 못했습니다.');
+    else {
+      /* 일정 노선: 날짜마다 역 하나. 가장 가까운 것은 위 '다음 마감'에 있으니 그다음부터 */
+      const stops = new Map(), st = [];
+      for (const n of next.slice(1)) { const d = kst(n.at).day; if (!stops.has(d)) stops.set(d, []); stops.get(d).push(n); }
+      for (const ns of stops.values()) {
+        const li = el('li', '', el('p', 'date', due({ ...ns[0], day: true })));
+        for (const n of ns) { const [head, names] = n.title.split(/:\s(.+)/); li.append(el('p', '', !n.day && el('b', '', kst(n.at).hm + ' '), head)); if (names) li.append(el('p', 'names', names)); }
+        st.push(li);
+      }
+      const k = st.map(x => x.outerHTML).join('');
+      if (shown.line !== k) { shown.line = k; $('line').replaceChildren(...st); }
+      $('undated').replaceChildren(...sets.filter(([, as]) => as[0].state === 'on' || !as[0].back).map(([, as]) => el('span', '', el('b', '', as[0].state === 'on' ? '켜 둔 금융 앱' : back(as[0])), ' ' + nm(as))));
+    }
     const w = D.watch.map(x => { const m = x.at ? age(x.at) : 0, late = x.state !== 'off' && x.at && m > x.limit;
       return el('span', late ? 'late' : '', `${x.name} ${x.state === 'off' ? '꺼 둠' : x.at ? clock(x.at) : '모름'}${late ? ' 늦음' : ''}`); });
     $('watch').replaceChildren(el('span', '', `${clock(D.at)}에 읽음`), ...w, ...D.bad.map(b => el('span', 'late', `${b} 읽지 못함`)));

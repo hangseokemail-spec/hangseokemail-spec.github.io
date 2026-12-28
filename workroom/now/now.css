@@ -1,6 +1,6 @@
 /* 지금 하는 일. 작업실의 따뜻한 바탕색을 이어 쓴다. 글자는 셋만: 30(한마디) 16(본문, 제목은 굵게) 14(시각과 소속). */
 :root{--bg:#f4ece0;--card:#fffdf9;--ink:#3a2f28;--mute:#6f6157;--line:#eadfce;--red:#b23a3a;--redbg:#fbe9e6;--green:#2f7d58;--amber:#8f5a10;--main:#3a2f28}
-*{box-sizing:border-box;margin:0}
+*,*::before,*::after{box-sizing:border-box;margin:0}
 [hidden]{display:none!important}
 body{background:var(--bg);color:var(--ink);font:400 16px/1.5 var(--font-sans);font-variant-numeric:tabular-nums;word-break:keep-all;overflow-wrap:anywhere;-webkit-text-size-adjust:100%}
 h1{font-size:30px;font-weight:700;line-height:1.25;letter-spacing:-.01em}
@@ -8,45 +8,60 @@ h2{font-size:16px;font-weight:700;margin-bottom:8px}
 a{color:inherit}
 button{font:inherit;color:inherit;cursor:pointer}
 :focus-visible{outline:3px solid #e8a13a;outline-offset:2px}
-.app{max-width:1440px;margin:0 auto;padding:24px;min-height:100dvh;display:flex;flex-direction:column;gap:16px}
+.app{max-width:1440px;margin:0 auto;padding:20px 24px;min-height:100dvh;display:flex;flex-direction:column;gap:16px}
 .head{display:flex;align-items:flex-start;justify-content:space-between;gap:24px}
 .links{display:flex;gap:8px;flex:none}
-.links a{display:flex;align-items:center;min-height:44px;padding:0 16px;border-radius:12px;background:var(--card);text-decoration:none;font-weight:600;font-size:14px;white-space:nowrap}
+.links a{border:1px solid #d8cbb8;display:flex;align-items:center;min-height:44px;padding:0 16px;border-radius:12px;background:var(--card);text-decoration:none;font-weight:600;font-size:14px;white-space:nowrap}
 .stale{background:var(--redbg);color:var(--red);font-weight:600;border-radius:12px;padding:12px 16px}
 .grid{flex:1;display:grid;grid-template-columns:repeat(12,1fr);grid-template-rows:auto 1fr;gap:16px}
-.box{background:var(--card);border-radius:16px;padding:20px;min-width:0;grid-column:span 4}
+.box{background:var(--card);border-radius:16px;padding:16px 20px;min-width:0;grid-column:span 4}
 .need.has{box-shadow:inset 0 0 0 2px var(--main)}
 .stuck.has{box-shadow:inset 0 0 0 2px #dfa09a}
 .stuck.has h2{color:var(--red)}
-.row{padding:12px 0;border-top:1px solid var(--line)}
+.row{padding:10px 0;border-top:1px solid var(--line)}
 .row:first-child{border-top:0;padding-top:4px}
 .row b{font-weight:600}
 .meta{font-size:14px;color:var(--mute);margin-top:2px}
+.meta span{white-space:nowrap}
+.done .meta span{white-space:normal}
+.done .meta span:last-child{white-space:nowrap}
+.from{display:flex;justify-content:space-between;align-items:center;gap:12px;min-height:28px}
+.from .open{margin:-8px 0;flex:none}
 .meta .s{font-weight:600}
 .live .s,.on .s{color:var(--green)}
-.recent .s,.part .s{color:var(--amber)}
-.unknown .s,.off .s{color:var(--mute)}
+.recent .s,.off .s{color:var(--mute)}
+.part .s,.unknown .s{color:var(--amber)}
 .unknown>p:first-child{color:var(--mute)}
 .when{font-weight:700}
 .none{color:var(--mute);padding-top:4px}
 .more{display:block;width:100%;min-height:44px;border:0;border-top:1px solid var(--line);background:none;font-size:14px;font-weight:600;text-align:left;padding:0;color:var(--mute)}
-.opts{display:grid;gap:8px;margin-top:12px}
+.opts{display:grid;gap:8px;margin-top:8px}
 .opts button,.main,.quiet{min-height:44px;padding:8px 16px;border-radius:12px;border:1px solid var(--line);background:#fff;text-align:left;font-weight:600}
-.opts .rec{font-size:14px;color:var(--green);background:#e6f2ea;border-radius:8px;padding:2px 8px;margin-left:8px}
+.opts .rec{font-size:14px;color:#256848;background:#e6f2ea;border-radius:8px;padding:2px 8px;margin-left:8px}
+.opts .pick{border:2px solid var(--main);padding:7px 15px}
+.opts .main:disabled{background:#eee5da;border-color:#eee5da;color:var(--mute);cursor:default}
+.open{font-size:14px;display:inline-flex;align-items:center;min-height:44px;color:var(--ink);font-weight:600;text-underline-offset:4px}
+.ht{display:flex;align-items:baseline;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.ht .meta{margin:0}
+.ht .open{margin:-10px 0}
+.sent{color:var(--green);font-weight:600}
+.sent:empty{display:none}
 .opts .main,.main{background:var(--main);border-color:var(--main);color:#fff;text-align:center}
 .quiet{text-align:center}
-.pair{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .apps .row .meta{margin:0 0 2px}
-.apps .row a{text-decoration:underline;text-decoration-color:#b9a894;text-underline-offset:4px}
 .watch{font-size:14px;color:var(--mute);display:flex;flex-wrap:wrap;gap:4px 16px}
 .watch .late{color:var(--red);font-weight:600}
 .lock{max-width:420px;margin:16vh auto 0;padding:32px;background:var(--card);border-radius:16px;display:grid;gap:16px}
 .lock input{min-height:48px;padding:0 16px;font:inherit;border:1px solid var(--line);border-radius:12px;background:#fff}
-@media (max-width:1000px){.box{grid-column:span 6}.need,.doing{grid-column:1/-1}.grid{grid-template-rows:none}}
+.cols{flex:1;display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+.col{display:flex;flex-direction:column;gap:16px;min-width:0}
+.col .box:last-child{flex:1}
+.row{padding:13px 0}
+@media (max-width:1000px){
+  .cols{grid-template-columns:1fr 1fr;align-items:stretch}.col{display:contents}
+  .need,.doing{grid-column:1/-1}.need{order:1}.stuck{order:2}.next{order:3}.doing{order:4}.done{order:5}.apps{order:6}
+}
 @media (max-width:640px){
-  h1{font-size:22px}
-  .app{padding:16px;gap:12px}
-  .head{flex-direction:column;gap:12px}
-  .grid{display:flex;flex-direction:column;gap:12px}
-  .box{padding:16px}
+  h1{font-size:22px}.app{padding:16px;gap:12px}.head{flex-direction:column;gap:12px}
+  .cols{display:flex;flex-direction:column;gap:12px}.box{padding:16px}
 }

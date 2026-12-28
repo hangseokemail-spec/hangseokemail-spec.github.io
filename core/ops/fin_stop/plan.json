@@ -5,8 +5,8 @@
   {"id": "data1", "at": "2026-12-28T20:34+09:00", "label": "지나면 다시 못 받는 자료 받기", "jobs": ["etf-us-changes", "etf-us-changes-kick", "rise-relay", "etf-funetf-rise", "yf-est", "yf-est-sp500", "radar-consensus", "kis-us-close", "macro-event-odds"]},
   {"id": "data2", "at": "2026-12-29", "label": "나머지 자료 받기, 채점, 고장 감시", "jobs": ["fresh-map", "evo-daily", "feed-reports", "macro-more-daily"]},
   {"id": "brief", "at": "2026-12-30T08:30+09:00", "label": "새 신문 첫 호(되면 12/29에 먼저)", "jobs": ["brief-release"], "fixed": true},
-  {"id": "s1231", "at": "2026-12-31", "label": "실적 레이더, 기업 TOP100, 시장국면, 펀더멘털 저울, 타점"},
-  {"id": "s0104", "at": "2027-01-04", "label": "대세 협의체, 판단 기준, 석스 콜, 추천 포트를 '검증 전'으로"}
+  {"id": "s1231", "at": "2026-12-31", "label": "금융 앱 다시 켜기: 실적 레이더, 기업 TOP100, 시장국면, 펀더멘털 저울, 타점(급락 위험만)"},
+  {"id": "s0104", "at": "2027-01-04", "label": "금융 앱을 '검증 전' 표시로 켜기: 대세 협의체, 판단 기준, 석스 콜, 추천 포트"}
  ],
  "apps": [
   {"id": "brief", "name": "새 신문(브리프와 석코노미)", "jobs": ["brief-release", "brief-lock", "brief-precheck"], "stage": "brief", "url": "/brief/"},
