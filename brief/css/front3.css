@@ -80,3 +80,6 @@ body.l3 .bf-mast i{color:#7d5c18}body.l3 .arch select{min-height:44px;font-size:
   .s3-back span{font-size:12px}
 }
 .s3 .stage :is(p,span,strong){text-align:left!important}
+@media (max-width:640px){.s3 .share i.etc{font-size:12px;padding-left:4px;letter-spacing:-.03em}}
+@media (max-width:380px){.s3 .ten .dots,.s3 .made .dots{gap:4px}.s3 .ten .dots i,.s3 .made .dots i{width:13px;height:13px}}
+@media (max-width:350px){.s3 .tape{gap:4px 6px}.s3 .tape>span{font-size:12px;letter-spacing:-.03em;white-space:nowrap}.s3 .tape b{font-size:12px;margin:0 1px 0 2px}.s3 .share i.etc{padding-left:2px;letter-spacing:-.06em}}
