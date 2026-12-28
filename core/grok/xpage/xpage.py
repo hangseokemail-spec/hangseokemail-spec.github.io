@@ -127,12 +127,12 @@ WRITE = """너는 한국 신문 「석스 브리프」의 X 담당 기자다. �
 - level: 사실 = X 밖의 원문(공시, 통계, 회사 발표, 직접 취재한 보도)에서 네가 찾아 확인했다. 주장 = 글쓴이의 계산이나 판단이다. 소문 = 확인할 원문이 없다. 큰 숫자를 확인하지 못했으면 사실로 적지 않는다.
 - check에는 무엇을 어디서 확인했고 무엇은 확인하지 못했는지 한 문장으로 쓴다. 확인한 원문은 src에 이름, 주소, 날짜를 적는다. 못 찾았으면 src는 빈 목록이다. 주소를 지어내지 않는다.
 - kind: 현장(그 일을 하는 사람이나 직접 본 사람), 직접 계산(자료를 스스로 세거나 견줌), 공식(기관이나 회사), 전달(남의 말). role은 그 사람이 누구인지. 글이나 검색으로 알 수 없으면 "신원 모름"이라고 쓴다.
-- split에는 같은 물음에 답이 반대인 두 사람을 싣는다. 둘 다 재료 안의 글이어야 하고, 양쪽을 같은 무게로 쓴다. 없으면 null.
+- split에는 같은 물음에 답이 반대인 두 사람을 싣는다. 둘 다 재료 안의 글이어야 하고, 양쪽을 같은 무게로 쓴다. 없으면 null. 양쪽 모두 까닭을 대고 주장한 글이어야 한다. 지나가며 한마디 한 글, lead나 signals에 쓴 글은 쓰지 않는다.
 
 쓰는 법
-- 한국어 경제지 기사체. 처음 보는 사람도 알아듣게 쉬운 말로, 한 문장은 짧게. 원문을 길게 옮기지 않는다. 매수나 매도를 권하지 않는다.
+- 한국어 경제지 기사체. 제품 이름, 투자 용어, 처음 나오는 회사는 무엇인지 두세 낱말로 풀어 준다. 처음 보는 사람도 알아듣게 쉬운 말로, 한 문장은 짧게. 원문을 길게 옮기지 않는다. 매수나 매도를 권하지 않는다.
 - 줄표(—), 말줄임표, 가운데점 나열을 쓰지 않는다. bp는 0.01%포인트로 바꿔 %포인트로 쓴다.
-- call은 나중에 맞고 틀림을 가릴 수 있는 한 문장이다. check_on은 그 답을 확인할 수 있는 날짜(YYYY-MM-DD, 길어도 석 달 안), wrong_if는 틀렸다고 볼 조건. 그 사람이 스스로 판단한 말만 적는다. 정해진 일정, 휴장, 예상치 옮기기처럼 틀려도 신용이 깎이지 않을 말, 가릴 수 없는 말이면 call을 null로 둔다.
+- call은 나중에 맞고 틀림을 가릴 수 있는 한 문장(20~45자)이다. check_on은 그 답을 확인할 수 있는 날짜(YYYY-MM-DD, 길어도 석 달 안), wrong_if는 틀렸다고 볼 조건. 그 사람이 스스로 판단한 말만 적는다. 정해진 일정, 휴장, 예상치 옮기기처럼 틀려도 신용이 깎이지 않을 말, 가릴 수 없는 말이면 call을 null로 둔다.
 
 우리가 쫓아 온 변화(now는 of 가운데 몇 %, wrong은 틀렸다고 볼 조건): {ours}
 최근 우리 신문의 큰 글: {papers}
@@ -142,14 +142,14 @@ WRITE = """너는 한국 신문 「석스 브리프」의 X 담당 기자다. �
 JSON 하나로만 답한다.
 {"quiet":false,"line":"오늘 이 지면을 한 문장으로(20~45자)",
  "lead":ITEM,
- "signals":[ITEM 둘에서 넷. lead와 다른 주제],
+ "signals":[ITEM 하나에서 셋. lead와 다른 주제],
  "split":{"q":"갈리는 물음(12~32자)","a":{"stand":"한쪽 답(4~12자)","say":"이유 한 문장(25~70자)","who":"@계정","url":""},"b":{같은 틀},"see":"무엇이 나오면 답이 가려지나(20~60자)","on":"M/D 또는 빈 글"},
  "dropped":[{"url":"","why":"읽고 뺀 이유 한 줄"} 열 개까지],
  "to_grok":["다음 회차에 그록이 고칠 것 네 줄까지. 오늘 재료에서 실제로 모자랐거나 틀린 것만, 계정이나 검색어를 넣어 구체적으로(40~140자). 잘된 것이 있으면 첫 줄에 한 문장"]}
-ITEM = {"title":"변화를 말하는 제목(14~32자)","say":"누가 무엇을 봤나(lead는 70~150자, signals는 40~90자)","so":"다른 사실과 이어 읽어 얻은 뜻(lead는 40~100자, signals는 25~60자). 중요하다, 주목된다 같은 말로 때우지 않는다",
- "ours":{"id":"쫓아 온 변화의 id 또는 빈 글","say":"우리가 전에 적은 것에 무엇을 더하거나 뒤집나(20~60자)"} (이어지는 것이 없으면 null),
+ITEM = {"title":"변화를 말하는 제목(14~32자)","say":"누가 무엇을 봤나(lead는 70~150자, signals는 40~70자)","so":"다른 사실과 이어 읽어 얻은 뜻(lead는 40~100자, signals는 25~55자). 중요하다, 주목된다 같은 말로 때우지 않는다",
+ "ours":{"id":"쫓아 온 변화의 id 또는 빈 글","say":"우리가 전에 적은 것에 무엇을 더하거나 뒤집나(18~45자)"} (이어지는 것이 없으면 null),
  "join":[{"fact":"이어 읽은 사실 하나(12~40자)","url":"그 사실이 적힌 곳(X 원글이나 원문)","on":"M/D"}] (lead에만. 둘이나 셋. 첫째는 이 글이 말한 것, 나머지는 다른 글이나 원문. 셋을 읽으면 so가 저절로 나와야 한다),
- "who":"@계정","role":"누구인지(4~20자)","kind":"","url":"원글 주소","posted":"원글 시각 그대로","level":"","check":"확인한 것과 못 한 것(25~80자)","src":[{"name":"","url":"","at":"M/D"}],
+ "who":"@계정","role":"누구인지(4~20자)","kind":"","url":"원글 주소","posted":"원글 시각 그대로","level":"","check":"확인한 것과 못 한 것(lead는 25~80자, signals는 18~48자)","src":[{"name":"짧은 이름(2~16자, 예: 마이크론 분기보고서)","url":"","at":"M/D"} 셋까지],
  "num_title":"숫자가 무엇을 견준 것인지(8~26자, nums가 있을 때)","nums":[{"label":"막대 이름(2~12자)","v":숫자,"show":"읽을 값","on":true}] (lead에만. 서로 견줄 값 둘에서 넷, 단위가 같고 원문이나 확인한 출처에 있는 것만. 없으면 빈 목록),
  "call":{"text":"","check_on":"","wrong_if":""}}
 
@@ -160,7 +160,7 @@ ITEM = {"title":"변화를 말하는 제목(14~32자)","say":"누가 무엇을 �
 PLAIN = """오늘은 {day}다. 지난 이틀 동안 X(트위터)에서 화제가 된 경제, 기술, 산업, 생활 변화 이야기를 알려 줘. 웹 검색을 해서 중요한 것 열 개를 골라 하나에 두세 문장으로 설명하고, 왜 중요한지도 적어 줘.
 JSON 하나로만 답해 줘: {"rows":[{"what":"","why":""}]}"""
 
-VERIFY = """너는 이 글을 쓰지 않은 확인 담당이다. 아래 지면을 원글과 하나씩 대조한다. 고쳐 쓰지 말고 틀린 곳만 찾는다. 웹 검색을 할 수 있으면 src의 주소를 열어 숫자와 날짜가 있는지 본다.
+VERIFY = """너는 이 글을 쓰지 않은 확인 담당이다. 아래 지면을 원글과 하나씩 대조한다. 틀린 곳을 찾고, 낱말이나 문장 하나를 바꾸면 바로잡히는 것은 fix에 그 칸의 고친 글 전체를 적는다(고칠 칸만, 원문에서 확인한 것만, 길이는 비슷하게). 문장을 바꿔서 될 일이 아니면 fix를 비운다. 일이 생긴 날짜가 빠져 새 소식처럼 읽히는 것도 막는다. 웹 검색을 할 수 있으면 src의 주소를 열어 숫자와 날짜가 있는지 본다.
 
 막을 것(block): 원글에 없는 말, 주어나 조건이나 숫자가 바뀜, 확인하지 못한 것을 사실이라고 함, 주장이나 소문을 단정함, split의 두 사람이 사실은 반대가 아님, 한쪽에 유리하게 씀, 다시 돌아다니는 옛글을 새 소식처럼 씀, 사람의 신원을 지어냄.
 이음도 본다: join의 사실이 저마다 맞는지, 그 사실들에서 so가 정말 나오는지, 다른 풀이가 더 그럴듯하지 않은지. 비약이면 막는다.
@@ -168,7 +168,7 @@ VERIFY = """너는 이 글을 쓰지 않은 확인 담당이다. 아래 지면�
 적기만 할 것(note): 뜻이 흐린 문장, 어려운 말.
 level을 낮춰야 하면 level에 새 값을 적는다. 올리지는 않는다.
 
-JSON 하나로만 답한다: {"rows":[{"at":"lead|signals.0|split.a …","ok":true,"block":"","same":false,"note":"","level":""}],"all":"통과|막음"}
+JSON 하나로만 답한다: {"rows":[{"at":"lead|signals.0|split.a …","ok":true,"block":"","same":false,"note":"","level":"","fix":{"title":"","say":"","so":"","ours":"","kind":""}}],"all":"통과|막음"}
 
 지면:
 {page}
@@ -272,6 +272,7 @@ def to_grok(ed, pg, ps):
 
 
 # ── 검사 ──
+SHORT = {'say': (30, 80), 'so': (18, 66), 'check': (12, 56)}      # 한 화면(1366×1024)에 들어가는 길이. 물음에는 이보다 조금 짧게 적어 둔다
 LEN = {'title': (12, 34), 'say': (30, 160), 'so': (20, 110), 'role': (3, 24), 'check': (15, 90)}
 
 
@@ -281,8 +282,8 @@ def errors(pg, ps):
     if pg.get('quiet'):
         return [] if not pg.get('signals') and not pg.get('lead') else ['쓸 것이 없는 날(quiet)인데 글이 있음']
     items = [('lead', pg.get('lead'))] + [(f'signals.{i}', x) for i, x in enumerate(pg.get('signals') or [])]
-    if not pg.get('lead') or not 1 <= len(pg.get('signals') or []) <= 4:
-        bad.append('lead 하나와 signals 한 개에서 네 개가 있어야 함')
+    if not pg.get('lead') or not 1 <= len(pg.get('signals') or []) <= 3:
+        bad.append('lead 하나와 signals 한 개에서 세 개가 있어야 함')
     seen = set()
 
     def post(at, x):
@@ -299,7 +300,7 @@ def errors(pg, ps):
         if x.get('url') in seen:
             bad.append(f'{at}: 같은 글을 두 번 씀')
         seen.add(x.get('url'))
-        for k, (lo, hi) in LEN.items():
+        for k, (lo, hi) in (LEN if at == 'lead' else {**LEN, **SHORT}).items():
             if not lo <= len(str(x.get(k) or '')) <= hi:
                 bad.append(f'{at}.{k}: {len(str(x.get(k) or ""))}자({lo}~{hi})')
         if x.get('level') not in LEVELS or x.get('kind') not in KINDS:
@@ -308,6 +309,8 @@ def errors(pg, ps):
         if x.get('level') == '사실' and not srcs:
             bad.append(f'{at}: 확인한 출처 없이 사실이라고 함')
         for s in srcs:
+            if len(str(s.get('name') or '')) > 18:
+                bad.append(f'{at}: 출처 이름이 18자를 넘음 {s["name"]}')
             if not re.match(r'https://', str(s.get('url') or '')) or not s.get('name') or XURL.match(s['url']):
                 bad.append(f'{at}: 출처는 X 밖의 이름과 주소가 있어야 함')
         if p:
@@ -324,8 +327,8 @@ def errors(pg, ps):
                 if XURL.match(str(z.get('url'))) and z['url'] not in by:
                     bad.append(f'lead.join: 재료에 없는 글 {z["url"]}')
         o = x.get('ours')
-        if o and (not 12 <= len(str(o.get('say') or '')) <= 70 or o.get('id') and o['id'] not in {z['id'] for z in ours()}):
-            bad.append(f'{at}.ours: 글이 12~70자를 벗어났거나 없는 변화')
+        if o and (not 12 <= len(str(o.get('say') or '')) <= 52 or o.get('id') and o['id'] not in {z['id'] for z in ours()}):
+            bad.append(f'{at}.ours: 글이 12~52자를 벗어났거나 없는 변화')
         c = x.get('call')
         if c and (not re.fullmatch(r'20\d\d-\d\d-\d\d', str(c.get('check_on') or '')) or not c.get('text') or not c.get('wrong_if')):
             bad.append(f'{at}.call: 확인할 날이나 조건이 빠짐')
@@ -394,6 +397,14 @@ def put_verify(ed, ans, by=''):
         ok = []
         for at, x in items:
             r = rows[at]
+            # 확인한 AI가 원문을 보고 바로잡은 문장은 그대로 반영한다. 길이가 벗어나면 받지 않고 막힌 채로 둔다
+            f = {k: str(v).strip() for k, v in (r.get('fix') or {}).items() if v and k in ('title', 'say', 'so', 'ours', 'kind')}
+            if f and all(LEN[k][0] <= len(v) <= LEN[k][1] for k, v in f.items() if k in LEN) and f.get('kind', KINDS[0]) in KINDS and len(f.get('ours', '')) <= 56:
+                if 'ours' in f:
+                    x['ours'] = {**(x.get('ours') or {'id': ''}), 'say': f.pop('ours')}
+                x.update(f)
+                x['fixed_by'] = by
+                r = {**r, 'block': ''}
             low = r.get('level')
             if low in LEVELS and LEVELS.index(low) > LEVELS.index(x['level']):
                 x['level'] = low
@@ -439,7 +450,7 @@ def record(ed, n=3, wait=0):
     if top and all(r['result'] == '맞음' for r in top):
         wrong = next((r for r in done if r['result'] == '틀림'), None)
         top = top[:n - 1] + [wrong] if wrong else top
-    wait = max(wait, 3 - len(top))
+    wait = max(wait, 2 - len(top))
     late = sorted((r for r in calls() if not r.get('result')), key=lambda r: str(r.get('check_on') or '9'))[:wait]
     return {**({'wait': [{k: r.get(k) for k in ('who', 'posted', 'text', 'url', 'check_on')} for r in late]} if late else {}),
             'right': sum(r['result'] == '맞음' for r in done), 'n': len(done), 'open': sum(not r.get('result') for r in calls()),
