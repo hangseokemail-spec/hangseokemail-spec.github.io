@@ -13,6 +13,12 @@
                                      [--gmodel neon] [--timeout 15] [--title 글] [--job 이름] [--kind council] [--push]
   (지시문은 --prompt-file 또는 표준 입력)
 
+  python3 core/agents/cli_now.py left                                   # 네온이 지금 답할 수 있나(남은 한도, 0=됨, 3=막힘). 모델을 부르지 않는다
+
+네온이 막히면(한도, 로그인, 시간 넘음) 까닭을 적고 제미나이 채팅창에 붙여 넣을 글을 이 컴퓨터에 둔다. 부른 세션이 석스님 크롬의
+gemini.google.com이나 제미나이 앱에 바로 붙여 넣는다(12/29 01:10 석스님 "네온 cli 연락 없으면 바로 직접 채팅창에 입력해").
+--push로 부른 일은 이미 공개되는 글이라 채팅 통로(core/agents/gemchat)로도 저절로 넘어간다.
+
 CLI가 없는 세션(클라우드 등): 서버로 돌려 보내지 않고 끝 코드 2와 함께 "석스님 PC(Remote Control)에서 같은 명령"이라고 알린다.
 --push: 결과 파일만 허브에 커밋·푸시(다른 바뀐 파일은 건드리지 않음).
 """
@@ -88,6 +94,8 @@ def run(req, who, push=False):
         t.start()
     for t in th:
         t.join()
+    if push and 'gemini' in who and os.path.exists(os.path.join(OUT, f'{req["id"]}.gemini.err.json')) and req.get('chat_fallback', True):
+        R.to_gemchat(req, str(msgs.get('gemini'))[:80])
     if push:
         _push(req['id'], who)
     return msgs
@@ -103,6 +111,9 @@ def _push(rid, who):
             p = os.path.join(OUT, f'{rid}.{w}.{ext}')
             if os.path.exists(p):
                 rel.append(os.path.relpath(p, HUB))
+    chat = os.path.join(HUB, 'core', 'agents', 'gemchat', 'req', f't-{rid}.md')
+    if os.path.exists(chat):
+        rel.append(os.path.relpath(chat, HUB))
     g = lambda *a: subprocess.run(['git', *a], cwd=HUB, capture_output=True, text=True)
     g('add', '--', *rel)
     if g('-c', 'user.name=hangseokemail-spec', '-c', 'user.email=hangseokemail-spec@users.noreply.github.com',
@@ -128,6 +139,12 @@ def main():
         h = have()
         print(' · '.join(f'{w} {"있음" if v else "없음"}' for w, v in h.items()))
         return 0 if all(h.values()) else (1 if any(h.values()) else 2)
+    if cmd == 'left':
+        cli = _mods()[0]
+        ws = cli.neon_windows()
+        no = cli.neon_blocked(ws)
+        print(no or ('네온: ' + ' · '.join(f"{w['name']} {w['left_pct']:g}% 남음" for w in ws) if ws else '네온: 남은 한도를 읽지 못함'))
+        return 3 if no else 0
     if cmd != 'ask':
         print(__doc__)
         return 1
@@ -155,6 +172,10 @@ def main():
     bad = [w for w in who if w not in msgs or msgs[w] == 'no-cli' or str(msgs[w]).startswith('기록 실패') or os.path.exists(os.path.join(OUT, f'{rid}.{w}.err.json'))]
     for w, m in msgs.items():
         print(f'{w}: {m}' + (' (실패 — .err.json)' if w in bad else ''))
+    if 'gemini' in bad:
+        p = _mods()[0].to_chat(rid, prompt, msgs.get('gemini'))
+        print(f'네온이 답하지 못했습니다. 다시 부르지 말고 석스님 크롬의 gemini.google.com 새 대화나 제미나이 앱에 이 글을 그대로 붙여 넣고 답을 받으세요: {p}'
+              + (f'\n채팅 통로에도 넘겼습니다(일감 t-{rid}). 지메일이 있으면 [제미나이깨움] t-{rid} 메일을 석스님 주소로 한 통 보내면 빨라집니다.' if '--push' in sys.argv else ''))
     if miss:
         print(NO_CLI.format(miss='·'.join({'gpt': 'codex', 'gemini': 'agy'}[w] for w in miss), args='core/agents/cli_now.py ' + ' '.join(sys.argv[1:])))
     print(f'{time.time() - t:.0f}초')
