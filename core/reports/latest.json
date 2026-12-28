@@ -1,82 +1,8 @@
 {
  "date": "2026-12-28",
- "at": "2026-12-28T12:44+09:00",
- "count": 4,
- "top10": [
-  {
-   "cat": "채권분석",
-   "nid": "11738",
-   "title": "[FI Weekly] 보험사와 초장기채 시장",
-   "broker": "한화투자증권",
-   "item": "",
-   "views": 513,
-   "url": "https://stock.naver.com/research/debenture/11738"
-  },
-  {
-   "cat": "채권분석",
-   "nid": "11736",
-   "title": "12/28 Kiwoom Fixed Income Weekly Review",
-   "broker": "키움증권",
-   "item": "",
-   "views": 290,
-   "url": "https://stock.naver.com/research/debenture/11736"
-  },
-  {
-   "cat": "채권분석",
-   "nid": "11737",
-   "title": "Eugenes FICC Update",
-   "broker": "유진투자증권",
-   "item": "",
-   "views": 240,
-   "url": "https://stock.naver.com/research/debenture/11737"
-  },
-  {
-   "cat": "채권분석",
-   "nid": "11739",
-   "title": "[2027년 채권시장 전망] 큰 한계와 작지만 여러 기회들",
-   "broker": "대신증권",
-   "item": "",
-   "views": 225,
-   "url": "https://stock.naver.com/research/debenture/11739"
-  }
- ],
+ "at": "2026-12-28T18:28+09:00",
+ "count": 0,
+ "top10": [],
  "top10_company": [],
- "all": [
-  {
-   "cat": "채권분석",
-   "nid": "11738",
-   "title": "[FI Weekly] 보험사와 초장기채 시장",
-   "broker": "한화투자증권",
-   "item": "",
-   "views": 513,
-   "url": "https://stock.naver.com/research/debenture/11738"
-  },
-  {
-   "cat": "채권분석",
-   "nid": "11736",
-   "title": "12/28 Kiwoom Fixed Income Weekly Review",
-   "broker": "키움증권",
-   "item": "",
-   "views": 290,
-   "url": "https://stock.naver.com/research/debenture/11736"
-  },
-  {
-   "cat": "채권분석",
-   "nid": "11737",
-   "title": "Eugenes FICC Update",
-   "broker": "유진투자증권",
-   "item": "",
-   "views": 240,
-   "url": "https://stock.naver.com/research/debenture/11737"
-  },
-  {
-   "cat": "채권분석",
-   "nid": "11739",
-   "title": "[2027년 채권시장 전망] 큰 한계와 작지만 여러 기회들",
-   "broker": "대신증권",
-   "item": "",
-   "views": 225,
-   "url": "https://stock.naver.com/research/debenture/11739"
-  }
- ]
+ "all": []
 }
