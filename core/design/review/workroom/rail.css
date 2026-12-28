@@ -34,3 +34,9 @@ body.rail .mapbox #rail .stn{height:37%;width:auto}
 @media (max-width:640px){#rail .fen{top:19%}}
 .stn .ap i{flex:none}.stn .ap{flex-wrap:wrap;padding:0 6px;gap:5px}
 @media (max-height:700px) and (min-width:901px){.stn .ap i{width:9px;height:9px;border-width:1.5px}.stn .ap{gap:3px;bottom:20px}}
+/* 길이 어느 쪽으로 가는지 */
+#rail .way{position:absolute;width:30px;height:30px;margin:-15px 0 0 -15px;border-radius:50%;background:#fffdf9;box-shadow:0 2px 6px #0004}#rail .way::after{content:"";position:absolute;left:11px;top:8px;border:7px solid transparent;border-left:10px solid #8f7f66;border-right:0}#rail .way.go::after{border-left-color:#2a9a62}
+.stn .ln u{text-decoration:none}
+/* 낮은 창: 산과 울타리를 남기고 방을 그 바로 아래부터 */
+@media (max-height:860px) and (min-width:901px){#rail .fen{display:block}body.rail .mapbox #rail .stn{height:36%}#stale{left:235px;top:15px}}
+@media (max-width:640px){.stn .ln u{display:none}.stn .ln{font-size:12px;padding:4px 7px;letter-spacing:-.02em}.stn .ap{flex-wrap:nowrap;gap:3px;padding:0 4px}.stn .ap i{width:10px;height:10px;border-width:2px}#rail .way{scale:.75}}
