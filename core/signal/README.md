@@ -17,7 +17,7 @@
 ## 1. 판(편지함)
 - 앱마다 `core/signal/<앱>/inbox/<YYYYMMDD-HHMM>-<제목>.md` (KST). 지휘 본부 자신은 `core/signal/hq/inbox/`.
 - 앱 이름은 `routes.json`의 `apps` 열쇠: `hq`(주문서 실행기) `paper` `bridge` `picker` `stock`(Seok's Stock — 검증실, 11/29 16:50) `top100` `seoks` `guru13f` `nova`(`bios`는 11/29 폐간으로 뺌) `gugutop` `blockpang` `paldo` `chilgyo` — 마지막 넷은 계정 B 앱이라 서버 우편함으로(9절).
-- **디자인·PPT 화면 일은 `design`(디자인팀, 12/23 석스님)** — 기준·검사·시안을 맡는다. 비공개는 seoks-ledger `mail/design/out/`(디자인팀으로)·`in/`(디자인팀에서).
+- **디자인·PPT 화면 일은 `design`(디자인팀, 12/23 석스님)** — 기준·검사·시안을 맡는다. 비공개는 seoks-ledger `mail/design/out/`(디자인팀으로)·`in/`(디자인팀에서). **`급함: 즉시`인 화면 검수 편지는 신호 수신기가 바로 받아**(12/28) 편지의 캡처나 주소를 직접 보고 `core/design/desk/README.md`대로 오퍼스 자리의 판정을 적는다. 검수가 아닌 디자인 일은 수신기가 하지 않고 편지함에 둔다.
 - **게임 일은 `game`(게임 개발팀, 12/24 석스님)** — 모든 계정 게임의 우선순위·배정·검수·올리는 순서. 지침 `core/game/README.md`, 비공개는 seoks-ledger `mail/game/in/`(게임 개발팀으로)·`out/`(게임 개발팀에서). `routes.json`에서 `lead: game`인 앱이 게임이다. **게임 앱의 편지가 hq로 오면** 수신기·주문서 실행기는 서버·예약·새 주소·포트·키·가판대 카드만 처리하고, 나머지는 편지에 `- 넘김: <시각> <누가> → game` 한 줄을 더해 `core/signal/game/inbox/`로 `git mv`한다(`처리:` 줄은 쓰지 않는다).
 - **게임이 아닌 아이용 앱 일은 `kids`(아이 앱 개발팀, 12/24 석스님)** — 지침 `core/kids/README.md`, 비공개는 seoks-ledger `mail/kids/in/`(아이 앱 개발팀으로)·`out/`(아이 앱 개발팀에서). hq로 온 아이 앱 편지는 게임과 같은 방식으로 `- 넘김: <시각> <누가> → kids`를 더해 옮긴다.
 - 받은 쪽은 처리한 편지를 `inbox/done/`으로 옮긴다(`git mv`, 지우지 않음 — 기록). 감시는 `inbox/*.md`만 보므로 done/은 다시 안 본다.
