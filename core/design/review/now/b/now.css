@@ -74,7 +74,7 @@ p.meta span+span::before{content:"·";position:absolute;left:-9px}
 .date{font-size:30px;font-weight:700;line-height:1.25}
 .day{font-size:22px;margin-left:12px;color:var(--mute)}
 .line .date{font-size:22px}
-.line .names{color:var(--mute)}
+.line .names{text-align:justify;color:var(--mute)}
 .undated{display:grid;grid-template-columns:repeat(4,1fr);gap:8px 0;font-size:14px;line-height:1.45;color:var(--mute)}
 .undated>span{padding-right:16px}
 h3{font-size:16px;font-weight:700;margin:4px 0 0}

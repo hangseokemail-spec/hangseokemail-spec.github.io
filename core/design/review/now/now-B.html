@@ -163,7 +163,7 @@ p.meta span+span::before{content:"·";position:absolute;left:-9px}
 .date{font-size:30px;font-weight:700;line-height:1.25}
 .day{font-size:22px;margin-left:12px;color:var(--mute)}
 .line .date{font-size:22px}
-.line .names{color:var(--mute)}
+.line .names{text-align:justify;color:var(--mute)}
 .undated{display:grid;grid-template-columns:repeat(4,1fr);gap:8px 0;font-size:14px;line-height:1.45;color:var(--mute)}
 .undated>span{padding-right:16px}
 h3{font-size:16px;font-weight:700;margin:4px 0 0}
@@ -376,7 +376,7 @@ pick.busy = false; pick.again = true; note = { id: n.id, t: !(e instanceof TypeE
 })();
 </script>
 <!-- 글자 맞춤(양쪽 정렬 + 줄마다 글자 사이 고르게). 공용 core/ui/textfit.js, 지우지 마세요 -->
-<script data-all data-phone="left" data-words data-skip=".head,.watch,.meta,.links,.line p:not(.names)">/* 석스 공용 글자 맞춤 — 양쪽 정렬 + 줄마다 글자 사이 고르게 (2026-12-10 석스님 "양쪽 정렬에만 신경쓰면 안되고.. 글자간 간격을 어느정도 비슷하게 맞춰.. 앞으로 모든글 적용")
+<script data-all data-phone="left" data-words data-skip=".head,.watch,.meta,.links,.line">/* 석스 공용 글자 맞춤 — 양쪽 정렬 + 줄마다 글자 사이 고르게 (2026-12-10 석스님 "양쪽 정렬에만 신경쓰면 안되고.. 글자간 간격을 어느정도 비슷하게 맞춰.. 앞으로 모든글 적용")
    규칙 core/WRITING.md 3절 '문단 짜임', 쓰는 법 core/ui/README.md.
 
    붙이기:  <script src="/core/ui/textfit.js?v=1" defer><\/script>      기본으로 p·li·dd·blockquote·.j·[data-textfit] 를 다듬는다.
