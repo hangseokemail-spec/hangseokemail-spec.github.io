@@ -641,7 +641,17 @@ def envelope(front, brief, state, src_doc=None):
     return {'v': 1, **({'layout': lay} if lay else {}), 'edition': ED, 'no': sd.get('no') or 0, 'asof': asof or TD.get('asof') or sd.get('asof') or (front or {}).get('asof'),
             'state': state, 'published_at': None, 'late': False,
             'rehearsal': REH or bool(sd.get('rehearsal')), 'sample': bool(sd.get('sample')),
-            'revisions': [], 'nums': {}, 'checks': {}, 'front': front or {}, 'brief': brief}
+            'revisions': [], 'nums': {}, 'checks': {}, 'front': front or {}, 'brief': brief, **x_page()}
+
+
+def x_page():
+    """피클과 그록봇이 가져온 소식을 정리한 한 지면(core/newsum/newsum.py). 쓰지 않은 AI의 확인(verified)이 있을 때만 싣는다. 없어도 신문은 나간다."""
+    if layout_of(ED) != 3 or arg('--src'):
+        return {}
+    x = jload(os.path.join(BRIEF, 'hold', ED, 'x.json')) or {}
+    if x.get('ed') != ED or not (x.get('verified') or {}).get('by'):
+        return {}
+    return {'x': {k: v for k, v in x.items() if k in ('line', 'items', 'read', 'verified')}}
 
 
 def fp_of(front, brief):

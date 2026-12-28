@@ -4955,6 +4955,70 @@
    "starve_why": "12/23 서버점검(API 실행기): 12/21 뒤 04:45~05:40 칸이 밀려 사라짐 — 05:50 소화 앞에 한 번은"
   },
   {
+   "name": "newsum",
+   "lane": "codex",
+   "repo": "hangseokemail-spec.github.io",
+   "cron": [
+    "10 5 * * *",
+    "50 5 * * *",
+    "35 6 * * *",
+    "20 7 * * *",
+    "55 7 * * *"
+   ],
+   "late_ok_min": 40,
+   "skip_if": "python3 core/newsum/newsum.py done",
+   "checkouts": [
+    {
+     "repo": "news-data",
+     "link": "{tmp}/nd"
+    },
+    {
+     "repo": "seoks-ledger",
+     "link": "{tmp}/ledger"
+    }
+   ],
+   "cmd": [
+    "mkdir -p ~/.codex && printf 'cli_auth_credentials_store = \"file\"\\n' > ~/.codex/config.toml",
+    "python3 \"$RUNNER_TMP/nd/tools/codex_auth.py\" load",
+    "python3 core/newsum/newsum.py run --nd \"$RUNNER_TMP/nd\" --ledger \"$RUNNER_TMP/ledger\""
+   ],
+   "finally": [
+    "python3 \"$RUNNER_TMP/nd/tools/codex_auth.py\" save"
+   ],
+   "timeout_min": 100,
+   "nice": 10,
+   "commit": [
+    {
+     "paths": [
+      "core/brief/hold/*/x.json",
+      "core/grok/ORDERS.md",
+      "core/agents/gemchat/req",
+      "core/ops/ask/ledger"
+     ],
+     "message": "소식 정리와 그록에게 남기는 글 {kst_date} {kst_hm}(서버 newsum)"
+    },
+    {
+     "checkout": "{tmp}/ledger",
+     "paths": [
+      "newsum"
+     ],
+     "message": "소식 정리 {kst_date} {kst_hm}(서버 newsum)"
+    },
+    {
+     "checkout": "{tmp}/nd",
+     "paths": [
+      "config/codex_auth.enc"
+     ],
+     "message": "Codex 인증 갱신(newsum) {kst_date}"
+    }
+   ],
+   "where": "server",
+   "where_why": "codex와 agy, 대기판",
+   "mem_mb": 250,
+   "mem_src": "추정(codex 한 번에 하나)",
+   "note": "12/29 석스님 08:01 \"피클이 올려주는 정보랑 그록봇이 보내는 정보 합쳐서 한페이지 만들어서 브리프에 넣어줘. 이건 기자랑 상관없이 내용 요약 정리해서 넣어주고.. 그 내용은 다른 애들도 볼수 있게 공유하는 장치 만들고\" 새로 수집하지 않고 받아 둔 것(그록 inbox, news-data의 한경, 장부의 리포트 카드)만 읽는다. 아스트라가 묶고 요약, 네온(막히면 제미나이 채팅, 07시 뒤에만 오퍼스)이 대조. 장부 newsum/에 쌓고 신문 대기판 x.json에 둔다. lock.py가 08:20에 싣고, 없으면 신문은 이 지면 없이 나간다."
+  },
+  {
    "name": "grok-close-digest",
    "lane": "signal",
    "repo": "hangseokemail-spec.github.io",
@@ -16928,9 +16992,7 @@
     "cron"
    ],
    "skip_if_pre": true,
-   "log_skip": false,
-   "enabled": false,
-   "fin_stop": "2026-12-28T20:07+09:00"
+   "log_skip": false
   },
   {
    "name": "egzion-pickle",
