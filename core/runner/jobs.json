@@ -12314,13 +12314,15 @@
    ],
    "late_ok_min": 90,
    "cmd": [
-    "python3 core/runner/agy_usage.py"
+    "python3 core/runner/agy_usage.py",
+    "python3 core/runner/ai_usage.py read"
    ],
-   "timeout_min": 3,
+   "timeout_min": 4,
    "nice": 15,
    "commit": {
     "paths": [
-     "core/ops/agy_usage.json"
+     "core/ops/agy_usage.json",
+     "core/ops/ai_usage.json"
     ],
     "message": "제미나이 구독 남은 양 {kst_date} {kst_hm}(서버 agy usage)"
    },
@@ -12329,7 +12331,7 @@
    "mem_mb": 120,
    "mem_src": "추정",
    "need_1201": "아니오",
-   "note": "석스님 12/8 \"뭐 하나만 다 써서 멈추지 않게\" — Antigravity 구독(제미나이 계정 C) 주간·5시간 남은 양을 3시간마다 core/ops/agy_usage.json에(토큰 0). compute.py가 C 줄 실측으로 읽음"
+   "note": "석스님 12/8 \"뭐 하나만 다 써서 멈추지 않게\" — Antigravity 구독(제미나이 계정 C) 주간·5시간 남은 양을 3시간마다 core/ops/agy_usage.json에(토큰 0). compute.py가 C 줄 실측으로 읽음 · 12/28 23:22 석스님 \"각 ai들의 토큰 잔여량 계기판\": 이어서 ai_usage.py가 아스트라·그록·클로드 B·서버 API까지 core/ops/ai_usage.json에(토큰 0, 못 재면 앞의 값과 까닭)"
   },
   {
    "name": "agy-models",

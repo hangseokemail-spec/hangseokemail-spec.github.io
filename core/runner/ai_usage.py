@@ -3,6 +3,7 @@
 
   python3 core/runner/ai_usage.py read [--who astra,neon,grok,api] [--out core/ops/ai_usage.json]
   python3 core/runner/ai_usage.py line --out <파일>      # Claude Code 상태줄이 표준 입력으로 주는 JSON을 받아 클로드 값을 적음
+  python3 core/runner/ai_usage.py home --out <파일>      # 집 PC 일꾼(core/home/worker.py)이 30분마다 뒤에서
   python3 core/runner/ai_usage.py show [파일 …]          # 여러 컴퓨터의 파일을 합쳐 가장 새 값으로 보여 줌
 
 값은 각 도구가 스스로 내보내는 것만 읽는다. 로그인 파일·토큰·쿠키는 열지 않고, 이메일과 요금제 이름도 적지 않는다.
@@ -10,6 +11,7 @@
   네온      agy usage --json (석스님 컴퓨터), 서버는 core/ops/agy_usage.json
   그록      grok usage --json
   클로드    claude -p "/usage" (토큰 0), 5시간 칸은 상태줄 입력의 rate_limits (code.claude.com/docs/en/statusline)
+  클로드 B  다른 계정이라 장부(core/agents/usage_log.jsonl)에 적힌 마지막 값. B 세션은 `compute.py read B <쓴 %> --by "claude /usage"`
   서버 API  키 검사(core/ops/keyhealth.json)와 비용 장부(core/tools/claude_api.py)
 길을 찾을 때 참고한 공개 도구: steipete/CodexBar(MIT). 코드는 가져오지 않았다.
 
@@ -23,6 +25,7 @@ KST = dt.timezone(dt.timedelta(hours=9))
 NAME = {'astra': '아스트라', 'astra-b': '아스트라 B', 'neon': '네온', 'grok': '그록', 'claude-a': '클로드 A',
         'claude-b': '클로드 B', 'api': '서버 API'}
 OUT = os.path.join(HUB, 'core/ops/ai_usage.json')
+NOWIN = 0x08000000 if os.name == 'nt' else 0   # 석스님 컴퓨터에 검은 창이 뜨지 않게
 
 
 class Miss(Exception):
@@ -63,6 +66,14 @@ def exe(name, *more):
     raise Miss(f'이 컴퓨터에 {name}가 없음')
 
 
+def codex_exe():
+    if os.name == 'nt':   # codex.cmd로 띄우면 끝낼 때 안쪽 프로그램이 남는다
+        sys.path.insert(0, os.path.join(HUB, 'core/home'))
+        import cli
+        return cli.codex_exe() or exe('codex')
+    return exe('codex', '~/.npm-global/bin/codex', '~/.local/bin/codex')
+
+
 # ── 아스트라 ──────────────────────────────────────────────
 def codex(home=None, wait=25):
     env = dict(os.environ)
@@ -70,8 +81,8 @@ def codex(home=None, wait=25):
         env['CODEX_HOME'] = os.path.expanduser(home)
         if not os.path.isdir(env['CODEX_HOME']):
             raise Miss('이 컴퓨터에 두 번째 계정이 없음')
-    p = subprocess.Popen([exe('codex', '~/.npm-global/bin/codex', '~/.local/bin/codex'), 'app-server'], stdin=subprocess.PIPE,
-                         stdout=subprocess.PIPE, stderr=subprocess.DEVNULL, text=True, encoding='utf-8', env=env, cwd=tempfile.gettempdir())
+    p = subprocess.Popen([codex_exe(), 'app-server'], stdin=subprocess.PIPE,
+                         stdout=subprocess.PIPE, stderr=subprocess.DEVNULL, text=True, encoding='utf-8', env=env, cwd=tempfile.gettempdir(), creationflags=NOWIN)
     q = queue.Queue()
 
     def pump():
@@ -110,8 +121,12 @@ def codex(home=None, wait=25):
     except OSError:
         raise Miss('codex가 답 없이 끝남')
     finally:
-        p.kill()
-        p.wait()
+        try:
+            p.stdin.close()   # 입력이 닫히면 app-server는 스스로 끝난다
+            p.wait(5)
+        except (OSError, subprocess.TimeoutExpired):
+            p.kill()
+            p.wait()
 
 
 def codex_rows(r):
@@ -137,7 +152,7 @@ def agy_json():
         raise Miss('서버는 agy-usage 작업이 적은 파일로 읽음')
     try:
         r = subprocess.run([exe('agy'), 'usage', '--json'], stdin=subprocess.DEVNULL, capture_output=True, text=True, encoding='utf-8', timeout=60,
-                           cwd=tempfile.gettempdir())
+                           cwd=tempfile.gettempdir(), creationflags=NOWIN)
         return agy_rows(json.loads(r.stdout))
     except (subprocess.TimeoutExpired, ValueError):
         raise Miss('agy가 한도를 주지 않음')
@@ -176,7 +191,7 @@ def agy_file():
 def grok():
     try:
         r = subprocess.run([exe('grok', '~/.grok/bin/grok', '~/.local/bin/grok'), 'usage', '--json'], stdin=subprocess.DEVNULL,
-                           capture_output=True, text=True, encoding='utf-8', timeout=20, cwd=tempfile.gettempdir())
+                           capture_output=True, text=True, encoding='utf-8', timeout=20, cwd=tempfile.gettempdir(), creationflags=NOWIN)
         d = json.loads(r.stdout)
     except subprocess.TimeoutExpired:
         raise Miss('grok이 시간 안에 답하지 않음')
@@ -194,7 +209,7 @@ def claude():
     env = {k: v for k, v in os.environ.items() if not k.startswith('ANTHROPIC_')}   # 키가 있으면 구독이 아닌 쪽을 재게 된다
     try:
         r = subprocess.run([exe('claude', '~/.local/bin/claude'), '-p', '/usage'], stdin=subprocess.DEVNULL, capture_output=True, text=True,
-                           encoding='utf-8', timeout=60, env=env, cwd=tempfile.gettempdir())
+                           encoding='utf-8', timeout=60, env=env, cwd=tempfile.gettempdir(), creationflags=NOWIN)
     except subprocess.TimeoutExpired:
         raise Miss('claude가 시간 안에 답하지 않음')
     return claude_text(r.stdout)
@@ -244,6 +259,20 @@ def claude_line(d):
     return {'windows': rows}
 
 
+def claude_b():
+    """계정 B는 이 계정의 컴퓨터에서 못 잰다. 장부(usage_log.jsonl)에 B가 스스로, 또는 석스님이 적은 마지막 값을 쓴다. 초기화가 지난 값은 버린다."""
+    sys.path.insert(0, os.path.join(HUB, 'core/tools'))
+    import compute
+    cfg, rows = compute.load()
+    lr = compute.last_reset(cfg['lanes']['B']['reset'], now())
+    r = [x for x in rows if x.get('lane') == 'B' and x.get('type') == 'read' and x['at'] >= iso(lr)]
+    if not r:
+        raise Miss('초기화 뒤 B가 아직 적지 않음')
+    r = max(r, key=lambda x: x['at'])
+    return {'how': '공식' if r.get('by') == 'claude /usage' else '계산값', 'at': iso(dt.datetime.fromisoformat(r['at'])),
+            'windows': [{'name': '주간', 'left_pct': round(100 - pct(r['used']), 1), 'reset': iso(lr + dt.timedelta(days=7))}]}
+
+
 # ── 서버 API ─────────────────────────────────────────────
 def api():
     """돈으로 센다. 키가 막혔으면 장부에 돈이 남아 보여도 쓸 수 없는 것이다."""
@@ -262,7 +291,7 @@ def api():
                          'limit_usd': total, 'reset': iso((now().replace(day=28) + dt.timedelta(days=4)).replace(day=1, hour=0, minute=0, second=0))}]}
 
 
-READ = {'astra': codex, 'astra-b': lambda: codex('~/.codex-b'), 'neon': neon, 'claude-a': claude, 'grok': grok, 'api': api}
+READ = {'astra': codex, 'astra-b': lambda: codex('~/.codex-b'), 'neon': neon, 'claude-a': claude, 'claude-b': claude_b, 'grok': grok, 'api': api}
 
 
 def load(p):
@@ -306,13 +335,33 @@ def merge(files):
     return [best[i] for i in NAME if i in best]
 
 
+def home(p):
+    """집 PC 일꾼이 뒤에서 부른다. 재서 PC 폴더에 두고, 값이 바뀌었거나 한 시간이 지났으면 허브에 올린다."""
+    sent = load(p + '.sent')
+    old = {r['id']: r for r in load(p).get('ais') or []}
+    d = save(p, [take(old.get(w), w, READ[w]) for w in ('astra', 'neon', 'claude-a')])
+    if value(d) == value(sent) and dt.datetime.fromisoformat(sent['at']) > now() - dt.timedelta(minutes=55):
+        return
+    sys.path.insert(0, os.path.join(HUB, 'core/home'))
+    import tasks
+    body = open(p, 'rb').read()
+    why = tasks.push_files({'core/ops/ai_usage_pc.json': body}, f'AI 남은 사용량 {now():%m/%d %H:%M}(집 PC)', tries=3)
+    if why == 'ok':
+        open(p + '.sent', 'wb').write(body)
+    print(why)
+
+
+def value(d):
+    return [(r['id'], bool(r.get('miss')), [(w['name'], round(w['left_pct'])) for w in r.get('windows') or []]) for r in d.get('ais') or []]
+
+
 def main(a):
     def opt(k, d):
         return a[a.index(k) + 1] if k in a else d
     p = opt('--out', OUT)
     old = {r['id']: r for r in load(p).get('ais') or []}
     if a[0] == 'read':
-        for who in opt('--who', 'astra,astra-b,neon,grok,api').split(','):
+        for who in opt('--who', 'astra,astra-b,neon,claude-b,grok,api').split(','):
             old[who] = take(old.get(who), who, READ[who])
         print(json.dumps(save(p, [old[i] for i in NAME if i in old]), ensure_ascii=False))
     elif a[0] == 'line':
@@ -324,6 +373,8 @@ def main(a):
         old[who] = {'id': who, 'name': NAME[who], 'how': '공식', 'at': iso(now()), **got}
         save(p, [old[i] for i in NAME if i in old])
         print(' · '.join(f"{w['name']} {w['left_pct']:.0f}% 남음" for w in got['windows']))
+    elif a[0] == 'home':
+        home(p)
     elif a[0] == 'show':
         for r in merge([x for x in a[1:] if not x.startswith('--')] or [OUT]):
             print(r['name'], r.get('how'), r.get('at'), '; '.join(f"{w['name']} {w['left_pct']}% 초기화 {w['reset']}" for w in r.get('windows') or []), r.get('miss') or '')
