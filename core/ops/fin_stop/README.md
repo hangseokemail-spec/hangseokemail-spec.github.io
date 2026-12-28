@@ -22,6 +22,17 @@
 - 소식 원문: index-watch, feed-sec, alpaca-news, fh-earnings
 - 검사와 발행: brief-precheck, brief-lock, brief-release, brief-late-audit, ui-probe-brief
 
+## 순서대로 다시 켜기 (12/28 20:31 석스님 승인)
+대협의회(SC27-1228) 결론을 석스님이 결정 카드에서 고르셨다. 켜는 일은 대협의회 스레드가 맡고, 시험을 통과한 앱만 켠다.
+
+| 때 | 켜는 것 | 상태 |
+|---|---|---|
+| 12/28 밤 | 지나면 다시 못 받는 자료: etf-us-changes, etf-us-changes-kick, rise-relay, etf-funetf-rise, yf-est, yf-est-sp500, radar-consensus, kis-us-close, macro-event-odds | 켬 |
+| 12/29 낮 | 나머지 자료 받기, 채점, 고장 알림 | 대기 |
+| 12/31 | 실적 레이더, TOP100, 시장국면, 저울, 타점(급락 위험만) | 대기 |
+| 1/4 | 대세, 판단 기준, 석스 콜, 추천 포트를 '검증 전' 표시로 석스님만 보게 | 대기 |
+| 계속 끔 | 계좌별 추천과 매매 알림(석스님 말씀이 있어야 켬) | 끔 |
+
 ## 계정 A 예약 (이번에 끔)
 | 이름 | 원래 시각(KST) | 예약 id |
 |---|---|---|

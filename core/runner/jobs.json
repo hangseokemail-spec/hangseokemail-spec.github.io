@@ -3858,9 +3858,7 @@
    "note": "12/2 선생님: 18:30에 먼저 받고 20:10에 늦게 올린 운용사까지 다시 받음(같은 날 파일을 덮어씀), 화면 etf-board 18:50·20:45. O-etf-2(11/29 선생님): 폐간한 트래커 화면 대신 일간지 총평용 미국 주식 보유 변화만. 평일 20:10 = 다음 아침 발행일 파일, 03:30은 저녁 판이 없을 때만. 결과는 비공개 원장 snap/etf/us_changes·us_hold(얼리기 keep으로 보존) · 12/2 O-etf-3: 모든 집 그날 PDF(대응표 밖 TIGER·KIWOOM·KoAct는 이름으로), 바로 앞 한국 거래일과만 비교(빠지면 nocmp), 21:40·03:30은 늦은 ETF가 있을 때만(--if-late). 결과 머리 headline·counts·site_probe",
    "tested": "11/29 클라우드에서 수집 두 번(11/26·11/27)으로 비교 시험",
    "est_min": 40,
-   "est_why": "12/22 A 신선도: 12/22 20:17~20:57 40분(시간 초과)·08:32~08:43 11분 — 07:45 칸이 길어지면 08:20 브리프 잠금 창을 덮음. 예상 시간을 제한 시간과 같게 둬 잠금 창 전에 끝날 수 없으면 시작하지 않게(runner.py _window_hold)",
-   "enabled": false,
-   "fin_stop": "2026-12-28T20:07+09:00"
+   "est_why": "12/22 A 신선도: 12/22 20:17~20:57 40분(시간 초과)·08:32~08:43 11분 — 07:45 칸이 길어지면 08:20 브리프 잠금 창을 덮음. 예상 시간을 제한 시간과 같게 둬 잠금 창 전에 끝날 수 없으면 시작하지 않게(runner.py _window_hold)"
   },
   {
    "name": "etf-us-changes-kick",
@@ -3902,10 +3900,9 @@
    "mem_src": "etf-us-changes와 같음",
    "need_1201": "아니오",
    "note": "O-etf-5(12/3): 손 실행용 — core/kick/etf-us-changes.txt 맨 아래 'args: <us_changes.py 인자>[ / <두 번째 실행 인자>]' 줄로 돈다(예 'args: --date 2026-12-02 --edition 2026-12-03 / --prev-date 2026-12-01 --edition 2026-12-03'). 인자는 영문·숫자·-./_ 만 남김. 끝나면 core/kick/etf-board.txt를 건드려 판을 다시 만든다 · 12/3 04:22 첫 실행은 --prev-date가 66개 전부를 다시 받다 60분 시간 초과(큰 자리를 붙잡아 Paper nd-collect가 04:50→05:25로 밀림) → us_changes 0bf209e로 고칠 ETF만 받게 고치고 시간 한도 8분(아침 창 04:20~08:45에 길게 돌지 않게)",
-   "enabled": false,
    "est_min": 20,
    "est_why": "12/22 A 신선도: 12/22 20:17~20:57 40분(시간 초과)·08:32~08:43 11분 — 07:45 칸이 길어지면 08:20 브리프 잠금 창을 덮음. 예상 시간을 제한 시간과 같게 둬 잠금 창 전에 끝날 수 없으면 시작하지 않게(runner.py _window_hold)",
-   "fin_stop": "2026-12-28T20:07+09:00"
+   "enabled": true
   },
   {
    "name": "deploy-site",
@@ -5373,9 +5370,7 @@
    "note": "O-hq-무료원천3(12/3): Kalshi(trade-api/v2 공개 읽기)·Polymarket(gamma-api) 매크로 사건만 — 다음 FOMC 결정(KXFEDDECISION ↔ 'Fed Decision in <달>?'), 미국 경기침체(KXRECSSNBER ↔ 'US recession by end of <해>?'), CPI 전월비·전년비(KXCPI·KXCPIYOY ↔ '<달> Inflation US - Monthly/Annual'). 정치·선거·스포츠 안 받음. core/series/event_odds.json(사건·확률·120일 기록, 두 곳 10%p 넘게 다르면 flags) + 서버 /srv/seoks/data/macro/odds/ 90일. 회차당 약 11호출",
    "settle": {
     "skip": "장중·발표형·파생 — 굳는 시각 점검 밖(core/data/SETTLE.md 2절)"
-   },
-   "enabled": false,
-   "fin_stop": "2026-12-28T20:07+09:00"
+   }
   },
   {
    "lane": "signal",
@@ -5859,9 +5854,7 @@
     "reads": [
      "us_equity"
     ]
-   },
-   "enabled": false,
-   "fin_stop": "2026-12-28T20:07+09:00"
+   }
   },
   {
    "lane": "signal",
@@ -13468,9 +13461,7 @@
    "skip_on": [
     "cron"
    ],
-   "skip_why": "12/26 듀엣 A: 미국 휴장 다음 날 아침 칸은 새 종가가 없어 건너뜀(토 12/26에 세 작업이 큰 자리 59분). 깨움·저녁 칸은 그대로 돎",
-   "enabled": false,
-   "fin_stop": "2026-12-28T20:07+09:00"
+   "skip_why": "12/26 듀엣 A: 미국 휴장 다음 날 아침 칸은 새 종가가 없어 건너뜀(토 12/26에 세 작업이 큰 자리 59분). 깨움·저녁 칸은 그대로 돎"
   },
   {
    "name": "yf-est-sp500",
@@ -13501,9 +13492,7 @@
    "settle": {
     "skip": "장중·발표형·파생 — 굳는 시각 점검 밖(core/data/SETTLE.md 2절)"
    },
-   "own_clone": "yf",
-   "enabled": false,
-   "fin_stop": "2026-12-28T20:07+09:00"
+   "own_clone": "yf"
   },
   {
    "name": "radar-consensus",
@@ -13543,9 +13532,7 @@
    "where": "server",
    "where_why": "yf-est·fh-earnings가 서버에서 쓴 풀 파일 바로 뒤에 — 키 없음, AI 0",
    "need_1201": "아니오",
-   "note": "B 일감 20261212-1005 1번(감사 §5-6, 석스님 12/12 07:43 \"어닝콜이 매우 고급스러운 자료인데 … 10도 못 얻는 느낌\"): core/radar/consensus.py — yf_est_q0(45일만 보관)·yf_est(+1q·애널리스트 수)·Finnhub 일정에서 회사·분기마다 발표 직전 컨센서스를 core/radar/consensus.json에 고정(발표 시각 지나면 frozen). v2_build 성적표(co.beat)가 읽음. 가벼운 signal 줄, 하루 2번 + yf-est·fh-earnings 바뀌면 뒤따라",
-   "enabled": false,
-   "fin_stop": "2026-12-28T20:07+09:00"
+   "note": "B 일감 20261212-1005 1번(감사 §5-6, 석스님 12/12 07:43 \"어닝콜이 매우 고급스러운 자료인데 … 10도 못 얻는 느낌\"): core/radar/consensus.py — yf_est_q0(45일만 보관)·yf_est(+1q·애널리스트 수)·Finnhub 일정에서 회사·분기마다 발표 직전 컨센서스를 core/radar/consensus.json에 고정(발표 시각 지나면 frozen). v2_build 성적표(co.beat)가 읽음. 가벼운 signal 줄, 하루 2번 + yf-est·fh-earnings 바뀌면 뒤따라"
   },
   {
    "name": "radar-press",
@@ -16969,9 +16956,7 @@
    "where_why": "드라이브 연결(rclone seoks-drive:)이 서버에만",
    "mem_mb": 25,
    "mem_src": "추정",
-   "note": "12/19 전략실 — rise 편지 12/15·12/18 ×2(석스님 12/15 \"저장소 없어서 못했다는 말좀 안하면 안되\"): RISE 예약(석스님 컴퓨터)이 원장에 못 쓰면 드라이브 AI/원장 보관/ETF-RISE-중계/에 jsonl로 올림 → 이 작업이 원장 snap/etf/home/RISE-<날짜>.json으로. 예약이 08:10·19:10에 돌고 늦게 끝나는 날(12/18 11:58)도 있어 09:40·13:05·20:35(20:10 us_changes 뒤 한 번 더). 12/20 석스님 \"빠진 4개 채울 방법\" — 12/18 19:10 파일이 드라이브엔 19:11에 왔는데 중계가 다음 날 10:28이라 그날 판(49/53)에 못 들어감 → 평일 19:50 한 번 더(20:10 판 앞). 드라이브 파일은 지우지 않음.",
-   "enabled": false,
-   "fin_stop": "2026-12-28T20:07+09:00"
+   "note": "12/19 전략실 — rise 편지 12/15·12/18 ×2(석스님 12/15 \"저장소 없어서 못했다는 말좀 안하면 안되\"): RISE 예약(석스님 컴퓨터)이 원장에 못 쓰면 드라이브 AI/원장 보관/ETF-RISE-중계/에 jsonl로 올림 → 이 작업이 원장 snap/etf/home/RISE-<날짜>.json으로. 예약이 08:10·19:10에 돌고 늦게 끝나는 날(12/18 11:58)도 있어 09:40·13:05·20:35(20:10 us_changes 뒤 한 번 더). 12/20 석스님 \"빠진 4개 채울 방법\" — 12/18 19:10 파일이 드라이브엔 19:11에 왔는데 중계가 다음 날 10:28이라 그날 판(49/53)에 못 들어감 → 평일 19:50 한 번 더(20:10 판 앞). 드라이브 파일은 지우지 않음."
   },
   {
    "name": "etf-funetf-rise",
@@ -17006,9 +16991,7 @@
    "where_why": "FunETF 공개 주소(api/public/product/view/etfpdf)는 서울 서버에서 닿음(12/23 src_probe) — 키 없음",
    "mem_mb": 20,
    "mem_src": "추정(표준 라이브러리)",
-   "note": "12/22 석스님 \"매일 애들한테 시켜서 채워..방법을 찾아\": 석스님 컴퓨터 RISE 파일이 없는 저녁의 대체 길. 컴퓨터 파일이 있으면 건드리지 않음, 전 거래일과 수량까지 같으면 안 씀. 19:25(20:10 수집 앞)·21:20(21:40 앞). 주소는 dot 12/23 찾음. HANARO는 FunETF 날짜가 하루 어긋나 제외.",
-   "enabled": false,
-   "fin_stop": "2026-12-28T20:07+09:00"
+   "note": "12/22 석스님 \"매일 애들한테 시켜서 채워..방법을 찾아\": 석스님 컴퓨터 RISE 파일이 없는 저녁의 대체 길. 컴퓨터 파일이 있으면 건드리지 않음, 전 거래일과 수량까지 같으면 안 씀. 19:25(20:10 수집 앞)·21:20(21:40 앞). 주소는 dot 12/23 찾음. HANARO는 FunETF 날짜가 하루 어긋나 제외."
   },
   {
    "name": "etf-src-probe",

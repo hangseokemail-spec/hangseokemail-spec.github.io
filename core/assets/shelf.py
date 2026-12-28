@@ -3,7 +3,7 @@
 
 석스님 12/25 "하나하나 만드는 모든 이미지, 동작, 캐릭터 시트 음악 다 모아놓고 정리하라고 전해".
 전에는 주문서 실행기의 21:17 끝 단계였는데, 토큰 한도 때문에 거의 매번 미뤄지다가 B로 넘어가며 지시문에서 빠져 12/12에 멈췄다.
-그래서 Claude는 '무엇이 새로 생겼나'만 비공개 장부에 남기고, 시트 쓰기와 내려받기는 서버가 한다.
+그래서 Claude는 '무엇이 새로 생겼나'만 비공개 장부에 남기고, 줄 만들기와 내려받기는 서버가 한다.
 
   Claude(「자료실 줍기」 예약, 힉스필드·수노 연결이 있는 세션)
     python3 core/assets/shelf.py make --ledger ../seoks-ledger --hf <show_generations 결과 파일>... [--suno <줄 파일>]
@@ -14,12 +14,17 @@
     python3 core/assets/shelf.py idle --ledger DIR        # 0 = 할 일 없음
 
 장부 seoks-ledger assets/: in/<날짜시각>.json(적을 줄) · cursor.json(어디까지 봤나, 마지막으로 본 시각) · state.json(서버가 한 일)
-드라이브와 시트는 core/reports/drive.py의 연결(rclone seoks-drive:)을 쓴다. 지우는 명령은 쓰지 않는다.
+드라이브는 core/reports/drive.py의 연결(rclone seoks-drive:)을 쓴다. 지우는 명령은 쓰지 않는다.
+서버 로그인으로는 목록 시트에 바로 못 쓴다. 서버는 「공용 자료실 서버 목록」 시트(id는 state.json의 sheet)를 새로 쓰고,
+「자료실 줍기」가 시트 연결의 탭 복사로 목록에 옮긴다(README 2절 3번).
 수노 원본은 내려받기 횟수가 드는 일이라 여기서 받지 않는다(README 4절).
 """
 import argparse
+import csv
 import datetime as dt
 import glob
+import html
+import io
 import json
 import os
 import re
@@ -28,6 +33,7 @@ import tempfile
 import time
 import urllib.parse
 import urllib.request
+import zipfile
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(HERE, '..', 'reports'))
@@ -192,31 +198,57 @@ def cmd_make(a):
 
 
 # ── 시트와 드라이브(서버 쪽) ────────────────────────────────────────────────
-class Sheet:
-    def __init__(self):
-        D.SHEET_ID = SHEET
-        self.rows = []
+def api(url, method='GET', body=None, ctype=None):
+    """드라이브 API. 서버의 rclone 로그인으로는 시트 API가 막혀 있어(403, 2026-12-28 확인) 읽기는 내보내기로, 쓰기는 따로 둔 시트로 한다."""
+    req = urllib.request.Request('https://www.googleapis.com/' + url, method=method, data=body,
+                                 headers={'Authorization': 'Bearer ' + (D._access_token() or ''), **({'Content-Type': ctype} if ctype else {})})
+    with urllib.request.urlopen(req, timeout=120) as r:
+        return r.read()
 
-    def read(self):
-        got = D.sheets_api('GET', 'values/' + urllib.parse.quote('목록!A1:P'))
-        self.rows = [[str(c) for c in r] + [''] * (16 - len(r)) for r in got.get('values', [])]
-        if not self.rows or self.rows[0][0] != '번호':
-            raise RuntimeError('목록 시트 머리줄이 다름 — 손대지 않음')
-        return self.rows
 
-    def append(self, tab, rows):
-        D.sheets_api('POST', f"values/{urllib.parse.quote(tab + '!A1')}:append?valueInputOption=RAW&insertDataOption=INSERT_ROWS",
-                     {'values': rows})
+def read_list():
+    """목록 시트의 첫 탭을 글자 그대로."""
+    text = api(f'drive/v3/files/{SHEET}/export?mimeType=text/csv').decode('utf-8-sig')
+    rows = [r + [''] * (16 - len(r)) for r in csv.reader(io.StringIO(text))]
+    if not rows or rows[0][0] != '번호':
+        raise RuntimeError('목록 시트 머리줄이 다름 — 손대지 않음')
+    return rows
 
-    def place(self, found):
-        """{번호: 드라이브 위치}. 그사이 줄이 밀렸을 수 있어 쓰기 직전에 다시 읽어 자리를 찾는다."""
-        data, need = [], dict(found)
-        for n, r in enumerate(self.read(), 1):
-            if r[0] in need:
-                was = r[9].strip()
-                data.append({'range': f'목록!J{n}', 'values': [[need.pop(r[0]) + (' · ' + was if was else '')]]})
-        if data:
-            D.sheets_api('POST', 'values:batchUpdate', {'valueInputOption': 'RAW', 'data': data})
+
+def xlsx(rows):
+    """모든 칸이 글자인 엑셀 파일. 프롬프트가 수식으로, 3:4가 시각으로 바뀌지 않게 직접 쓴다."""
+    def cell(v):
+        v = re.sub(r'[\x00-\x08\x0b\x0c\x0e-\x1f\ufffe\uffff]', '', str(v))
+        return f'<c t="inlineStr"><is><t xml:space="preserve">{html.escape(v)}</t></is></c>' if v else '<c/>'
+    ns = 'http://schemas.openxmlformats.org/'
+    head = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'
+    parts = {
+        '[Content_Types].xml': f'<Types xmlns="{ns}package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/>'
+                               '<Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/>'
+                               '<Override PartName="/xl/worksheets/sheet1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/></Types>',
+        '_rels/.rels': f'<Relationships xmlns="{ns}package/2006/relationships"><Relationship Id="r1" Type="{ns}officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/></Relationships>',
+        'xl/workbook.xml': f'<workbook xmlns="{ns}spreadsheetml/2006/main" xmlns:r="{ns}officeDocument/2006/relationships"><sheets><sheet name="서버" sheetId="1" r:id="r1"/></sheets></workbook>',
+        'xl/_rels/workbook.xml.rels': f'<Relationships xmlns="{ns}package/2006/relationships"><Relationship Id="r1" Type="{ns}officeDocument/2006/relationships/worksheet" Target="worksheets/sheet1.xml"/></Relationships>',
+        'xl/worksheets/sheet1.xml': f'<worksheet xmlns="{ns}spreadsheetml/2006/main"><sheetData>'
+                                    + ''.join('<row>' + ''.join(map(cell, r)) + '</row>' for r in rows) + '</sheetData></worksheet>'}
+    buf = io.BytesIO()
+    with zipfile.ZipFile(buf, 'w', zipfile.ZIP_DEFLATED) as z:
+        for n, x in parts.items():
+            z.writestr(n, head + x)
+    return buf.getvalue()
+
+
+def publish(st, rows):
+    """서버만 쓰는 시트 「공용 자료실 서버 목록」을 통째로 새로 쓴다(첫 번에 만들고 id는 state에)."""
+    kind = 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'
+    if not st.get('sheet'):
+        meta = json.dumps({'name': '공용 자료실 서버 목록', 'mimeType': 'application/vnd.google-apps.spreadsheet', 'parents': [ROOT_ID]}).encode()
+        b = b'shelf-part'
+        body = (b'--' + b + b'\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n' + meta + b'\r\n--' + b
+                + b'\r\nContent-Type: ' + kind.encode() + b'\r\n\r\n' + xlsx(rows) + b'\r\n--' + b + b'--')
+        st['sheet'] = json.loads(api('upload/drive/v3/files?uploadType=multipart&fields=id', 'POST', body, 'multipart/related; boundary=shelf-part'))['id']
+    else:
+        api(f"upload/drive/v3/files/{st['sheet']}?uploadType=media&fields=id", 'PATCH', xlsx(rows), kind)
 
 
 def wants_file(r):
@@ -313,38 +345,24 @@ def cmd_idle(a):
 def cmd_run(a):
     base = os.path.join(a.ledger, 'assets')
     cur, st = load(os.path.join(base, 'cursor.json'), {}), load(os.path.join(base, 'state.json'), {})
-    st.setdefault('done', [])
     st.setdefault('fail', {})
+    placed = st.setdefault('placed', {})                 # 드라이브에 올렸지만 목록 시트에는 아직 안 적힌 것 {번호: 위치}
     end = time.time() + a.minutes * 60
     trial = not st.get('trial_at')
     late_letter(a.hub, cur, st)
     try:
-        sh = Sheet()
-        rows = sh.read()
-        have = {r[0] for r in rows}
-        for p in sorted(glob.glob(os.path.join(base, 'in', '*.json'))):
-            name = os.path.basename(p)
-            if name in st['done']:
-                continue
-            new = [r for r in load(p, []) if r['no'] not in have]
-            if trial:
-                new = new[:TRIAL]
-            for k in range(0, len(new), 200):
-                sh.append('목록', [[r.get(c, '') for c in COLS] for r in new[k:k + 200]])
-            have |= {r['no'] for r in new}
-            n = {t: sum(r['tool'] == t for r in new) for t in ('힉스필드', '수노')}
-            sh.append('정리 기록', [[f'{now():%Y-%m-%d %H:%M}', str(cur.get('hf', '')), cur.get('suno', ''), '', str(n['힉스필드']), str(n['수노']), '0',
-                                 '서버 asset-shelf']])
-            if not trial:
-                st['done'].append(name)
-            save(os.path.join(base, 'state.json'), st)
-            if trial:
-                break
-        todo = sorted((r for r in sh.read() if wants_file(r) and st['fail'].get(r[0], {}).get('n', 0) < TRIES), key=order)
-        free, stop = drive_free_gb() if todo else None, ''
+        rows = read_list()[1:]
+        have = {r[0]: r for r in rows}
+        files = sorted(glob.glob(os.path.join(base, 'in', '*.json')))
+        new = {r['no']: [str(r.get(c, '')) for c in COLS] for p in files for r in load(p, []) if r['no'] not in have}
+        st['done'] = [os.path.basename(p) for p in files]
+        for no in [n for n in placed if n in have and placed[n] in have[n][9]]:
+            del placed[no]
+        todo = sorted((r for r in rows + list(new.values())
+                       if wants_file(r) and r[0] not in placed and st['fail'].get(r[0], {}).get('n', 0) < TRIES), key=order)
+        free, stop, ups, size = drive_free_gb() if todo else None, '', set(), 0
         if free is not None and free < DRIVE_MIN_GB:
             stop = f'드라이브 남은 자리 {free:.0f}GB'
-        placed, ups, size = {}, set(), 0
         with tempfile.TemporaryDirectory() as tmp:
             for r in todo:
                 if stop or time.time() > end or (trial and len(ups) >= TRIAL):
@@ -365,14 +383,17 @@ def cmd_run(a):
                 finally:
                     if os.path.exists(path):
                         os.remove(path)
-                if len(placed) >= 25:
-                    sh.place(placed)
-                    placed = {}
-            if placed:
-                sh.place(placed)
+        for no, r in new.items():
+            r[9] = placed.get(no, '')
+        # A~P = 목록에 더할 줄, R·S = 이미 있는 줄의 번호와 '드라이브 위치' 칸에 적을 글
+        old = [(n, d + (' · ' + have[n][9].strip() if have[n][9].strip() else '')) for n, d in placed.items() if n in have]
+        add = list(new.values())
+        table = [(add[k] if k < len(add) else [''] * 16) + [''] + (list(old[k]) if k < len(old) else ['', '']) for k in range(max(len(add), len(old)))]
+        publish(st, table or [['']])
         if trial and not st['fail'] and ups:
             st['trial_at'] = now().isoformat(timespec='seconds')
-        st.update(at=now().isoformat(timespec='seconds'), up=len(ups), mb=round(size / 1e6), left=sum(r[0] not in ups and st['fail'].get(r[0], {}).get('n', 0) < TRIES for r in todo), stop=stop, error='',
+        st.update(at=now().isoformat(timespec='seconds'), up=len(ups), mb=round(size / 1e6), rows_to_add=len(add), places_to_add=len(old),
+                  left=sum(r[0] not in ups and st['fail'].get(r[0], {}).get('n', 0) < TRIES for r in todo), stop=stop, error='',
                   given_up=sum(f['n'] >= TRIES for f in st['fail'].values()), drive_free_gb=free and round(free))
     except Exception as e:
         st.update(at=now().isoformat(timespec='seconds'), error=str(e)[:200])

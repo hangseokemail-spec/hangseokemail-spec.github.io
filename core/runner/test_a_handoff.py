@@ -242,10 +242,9 @@ assert H.unfinished(d, t('2026-12-25T16:00')) == []; ok += 1
 d = hub('')
 hp = os.path.join(d, 'core', 'a', 'HANDOFF.json')
 h = json.load(open(REAL, encoding='utf-8'))
-h['jobs'] += h.pop('fin_stopped', [])
 h['jobs'] += h.pop('fin_stopped', [])      # 실제 넘김표가 바뀌어도(금융 멈춤·A 복귀) 시험은 12/25 모양으로
 for j in h['jobs']:
-    if j['id'] in ('newmodel', 'gmail-daily'):
+    if j['id'] in ('newmodel', 'gmail-daily', 'command-pickup'):
         j['share_from'] = '2026-12-25T11:40+09:00'
 json.dump(h, open(hp, 'w', encoding='utf-8'), ensure_ascii=False)
 json.dump({'b_hold': {'since': '2026-12-25T22:15+09:00', 'until': '2026-12-28T20:00+09:00'}}, open(os.path.join(d, 'core', 'a', 'LIMIT.json'), 'w'))
