@@ -1,0 +1,1 @@
+[{"app": "etf", "kind": "고침", "at": "2026-12-28T23:34+09:00", "what": "서버 작업 etf-funetf-rise를 껐습니다. RISE 두 종목도 이제 ETFro에서 받습니다.", "why": "FunETF가 자동 접근을 막는 곳이라 쓰지 않습니다. ETFro는 수집을 허용하고, 12월 28일 자 RISE 두 종목의 표를 모두 받는 것을 확인했습니다.", "file": "core/runner/jobs.json", "by": "금융 앱 전체 손보기 결정하기", "live": true}]

@@ -29,7 +29,7 @@
 
 | 때 | 켜는 것 | 상태 |
 |---|---|---|
-| 12/28 밤 | 지나면 다시 못 받는 자료: etf-us-changes, etf-us-changes-kick, rise-relay, etf-funetf-rise, yf-est, yf-est-sp500, radar-consensus, kis-us-close, macro-event-odds | 켬 |
+| 12/28 밤 | 지나면 다시 못 받는 자료: etf-us-changes, etf-us-changes-kick, rise-relay, yf-est, yf-est-sp500, radar-consensus, kis-us-close, macro-event-odds (etf-funetf-rise는 23:32에 다시 끔. FunETF가 자동 접근을 막음) | 켬 |
 | 12/29 낮 | 나머지 자료 받기, 채점, 고장 알림 | 대기 |
 | 12/31 | 실적 레이더, TOP100, 시장국면, 저울, 타점(급락 위험만) | 멈춤(틀이 선 뒤 다시 정함) |
 | 1/4 | 대세, 판단 기준, 석스 콜, 추천 포트를 '검증 전' 표시로 석스님만 보게 | 멈춤(틀이 선 뒤 다시 정함) |
