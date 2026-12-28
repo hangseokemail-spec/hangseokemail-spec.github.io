@@ -2,6 +2,15 @@
 
 석스님 말씀: "모든 금융과 관련된 앱 다 멈춰. 다시 시작하는거야", "금융과 관련된 모든 일을 멈추고 전면 재검토해서 다시 가자". 화면, 자료, 기록, 코드는 그대로 두고 저절로 도는 것만 껐다.
 
+## 지금 상태: 모두 멈춤 (2026-12-29 08:53, 이 절이 아래보다 먼저)
+석스님 12/29 08:53 "음.. 석스 브리프 보니까 금융과 관련된 모든 것은 현시간부로 스톱". 아래에 적힌 다시 켠 것(새 브리프용 17개, 12/28 밤 몫, 노선도 감시, 12/29 08:45에 켠 48개와 새 작업 셋)을 모두 다시 껐다. 지운 것은 없다.
+
+- 08:56에 석스님이 브리프만 가벼운 새 방식으로 다시 내자고 하셔서, 공개에 쓰는 `brief-precheck`, `brief-lock`, `brief-release` 셋만 켜 둔다. 자료를 받거나 AI를 부르지 않는다.
+- 12/29에 끈 서버 작업 80개: finance-map, finance-map-put, feed-sec, feed-macro, feed-industry, feed-reports, feed-blogs, freeze, nd-collect, nd-telegram, nd-telegram-rocket, etf-us-changes, etf-us-changes-kick, ui-probe-brief, grok-main-pull, fh-earnings, alpaca-daily, alpaca-news, macro-tga-daily, macro-event-odds, index-watch, toss-master, toss-us-close, toss-kr-close, toss-kr-flow, kis-us-close, kis-us-news, kis-kr-funds, kis-kr-view, etf-krx-daily, kiwoom-kr, kiwoom-us, report-univ, report-feeds, report-sync, prices-daily, prices-kr, prices-doctor, seoks-fg, fusion-score, macro-ecos, macro-cmdty, macro-more-daily, macro-more-short, macro-more-weekly, dup-check, macro-us, earnings-collect, radar-call-chase, newhigh-keep, brief-late-audit, wealth-scoreboard, gemini-sheet-sync, report-pick, report-card, fv-insider, sec-boards, yf-est, yf-est-sp500, radar-consensus, numcheck-daily, late-fill-fresh, frame-score, fresh-gate-brief, datagokr-more-daily, customs10, filings-pull, analyst-score, report-global, rise-relay, future-public, pool-pack, fresh-map, tg-rooms, est-backup-probe, data-normal, firm-strength, hint-day, sec-small, lead-day
+- 되살리기: `python3 core/tools/fin_stop.py on --names 이름1,이름2` 뒤 PR을 만들어 합친다. 석스님의 새 말씀이 있을 때만 한다.
+- 깃허브 작업 `map-watch.yml`도 다시 껐다. 되살리기: `gh api -X PUT repos/<저장소>/actions/workflows/map-watch.yml/enable`
+- 예약 「금융 자료 받기·채점·고장 알림 켜기」(12/29 09:15, trig_01Da8RLo9pc2XouQkJz6dvch)는 돌기 전에 껐다.
+
 ## 되살리는 법
 | 자리 | 멈춘 방식 | 되살리기 |
 |---|---|---|
@@ -30,7 +39,7 @@
 | 때 | 켜는 것 | 상태 |
 |---|---|---|
 | 12/28 밤 | 지나면 다시 못 받는 자료: etf-us-changes, etf-us-changes-kick, rise-relay, yf-est, yf-est-sp500, radar-consensus, kis-us-close, macro-event-odds (etf-funetf-rise는 23:32에 다시 끔. FunETF가 자동 접근을 막음) | 켬 |
-| 12/29 낮 | 나머지 자료 받기, 채점, 고장 알림 | 대기 |
+| 12/29 낮 | 나머지 자료 받기, 채점, 고장 알림 | 48개 켬(08:45). 새 작업 lead-day(앞선 날수 장부), hint-day(10배 힌트), sec-small(작은 미국 회사 공시)도 더함. 이름은 20261228.json에서 확인 |
 | 12/31 | 실적 레이더, TOP100, 시장국면, 저울, 타점(급락 위험만) | 멈춤(틀이 선 뒤 다시 정함) |
 | 1/4 | 대세, 판단 기준, 석스 콜, 추천 포트를 '검증 전' 표시로 석스님만 보게 | 멈춤(틀이 선 뒤 다시 정함) |
 | 계속 끔 | 계좌별 추천과 매매 알림(석스님 말씀이 있어야 켬) | 끔 |
