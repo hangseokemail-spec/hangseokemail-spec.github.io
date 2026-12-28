@@ -1,0 +1,8 @@
+{
+ "job": "share-private",
+ "why": "cron",
+ "slot": "19:15",
+ "slot_date": "2026-12-28",
+ "changed": [],
+ "at": "2026-12-28T19:15:07+09:00"
+}
