@@ -8467,7 +8467,7 @@
    "lane": "signal",
    "repo": "hangseokemail-spec.github.io",
    "env_opt": [
-    "EIA_KEY"
+    "EIA_KEY", "EIA_CONTACT"
    ],
    "cron": [
     "5 6 * * 4",
