@@ -18,6 +18,12 @@ $bash = @("$env:ProgramFiles\Git\bin\bash.exe", "$env:LOCALAPPDATA\Programs\Git\
 if (-not $bash) { throw 'Git이 없습니다. winget install Git.Git 으로 깐 뒤 다시 돌립니다.' }
 # 메뉴를 한국어로(마이크로소프트가 만든 무료 언어 팩, 이 창에만)
 & "$code\bin\code.cmd" --user-data-dir (Join-Path $base 'app') --extensions-dir (Join-Path $base 'ext') --install-extension MS-CEINTL.vscode-language-pack-ko
+# 바뀐 파일 목록과 안내 글이 먼저 뜨게 하는 작은 확장(start 폴더, 이 창에만)
+Add-Type -AssemblyName System.IO.Compression.FileSystem
+$vsix = Join-Path $base 'review-start.vsix'
+if (Test-Path $vsix) { Remove-Item $vsix }
+[IO.Compression.ZipFile]::CreateFromDirectory((Join-Path $PSScriptRoot 'start'), $vsix)
+& "$code\bin\code.cmd" --user-data-dir (Join-Path $base 'app') --extensions-dir (Join-Path $base 'ext') --install-extension $vsix --force
 
 $lnk = (New-Object -ComObject WScript.Shell).CreateShortcut((Join-Path ([Environment]::GetFolderPath('Desktop')) 'AI 작업 검토.lnk'))
 $lnk.TargetPath = $bash

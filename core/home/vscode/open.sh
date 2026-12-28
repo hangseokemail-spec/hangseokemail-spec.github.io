@@ -8,6 +8,6 @@ CODE="$(cygpath -u "$LOCALAPPDATA")/Programs/Microsoft VS Code/Code.exe"
 [ -f "$CODE" ] || CODE="$(cygpath -u "$PROGRAMFILES")/Microsoft VS Code/Code.exe"
 unset ELECTRON_RUN_AS_NODE
 "$CODE" --locale ko --user-data-dir "$(cygpath -w "$BASE/app")" --extensions-dir "$(cygpath -w "$BASE/ext")" \
-  "$(cygpath -w "$BASE/view")" "$(cygpath -w "$BASE/view/바뀐 것 보기.md")" >/dev/null 2>&1 &
+  "$(cygpath -w "$BASE/view")" >/dev/null 2>&1 &
 disown
 sleep 2

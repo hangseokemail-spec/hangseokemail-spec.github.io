@@ -10,6 +10,8 @@
   "workbench.secondarySideBar.defaultVisibility": "hidden",
   "workbench.statusBar.visible": false,
   "workbench.editor.enablePreview": true,
+  "workbench.activityBar.location": "hidden",
+  "window.menuBarVisibility": "hidden",
   "window.commandCenter": false,
   "window.restoreWindows": "none",
   "chat.disableAIFeatures": true,

@@ -1,0 +1,19 @@
+{
+  "name": "review-start",
+  "publisher": "seoks",
+  "version": "1.0.0",
+  "displayName": "AI 작업 검토 첫 화면",
+  "engines": {
+    "vscode": "^1.90.0"
+  },
+  "main": "./main.js",
+  "activationEvents": [
+    "onStartupFinished"
+  ],
+  "capabilities": {
+    "untrustedWorkspaces": {
+      "supported": true
+    }
+  },
+  "contributes": {}
+}

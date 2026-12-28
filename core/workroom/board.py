@@ -174,12 +174,14 @@ def app_rows(plan, jobs, status, fresh):
 
 
 def fails(jobs, status, now):
+    """켜진 작업의 연속 실패. 이틀 안에 돈 적이 없는 것은 손으로만 돌리는 작업이라 뺀다."""
     out = []
     for n, s in status.items():
         k = s.get('fail_streak') or 0
-        if jobs.get(n) and k >= FAIL_N:
+        end = ts(s.get('last_end'))
+        if jobs.get(n) and k >= FAIL_N and end and mins(now, end) <= 48 * 60:
             t = ts(s.get('last_ok'))
-            out.append({'kind': 'job', 'title': f'서버 작업 {n} 연속 실패 {k}번', 'since': iso(t), 'who': '서버', 'project': '마지막 성공' if t else '성공한 기록 없음'})
+            out.append({'kind': 'job', 'title': f'서버 작업 {n} 연속 실패 {k}번', 'since': iso(t), 'who': '', 'project': '마지막 성공' if t else '성공한 기록 없음'})
     return sorted(out, key=lambda o: o['since'] or '', reverse=True)
 
 
@@ -210,7 +212,8 @@ def build(now, beats=(), commits=(), asks=(), flow=None, plan=None, jobs=None, s
     plan, jobs, status = plan or {}, jobs or {}, status or {}
     doing, given, need, stuck, done, lost = split(sessions(list(beats), list(commits)), now, b_hold)
     q = [{'kind': 'ask', 'id': a['id'], 'title': a.get('q') or '', 'why': a.get('why') or '', 'options': a.get('options') or [], 'since': a.get('at'),
-          'who': WHO.get(a.get('who'), a.get('who') or ''), 'project': a.get('project') or ''} for a in asks if a.get('state') == 'open']
+          'who': WHO.get(a.get('who'), a.get('who') or ''), 'project': a.get('project') or '',
+          'link': a['thread'] if re.match(r'https://', str(a.get('thread') or '')) else ''} for a in asks if a.get('state') == 'open']
     for o in (flow or {}).get('rows') or []:
         if o.get('flag'):
             stuck.append({'kind': 'flow', 'title': o.get('title') or '', 'why': o['flag'].get('text') or '', 'since': o['flag'].get('since'),
@@ -323,8 +326,8 @@ def selftest():
                      {'id': 'r', 'name': '일부', 'jobs': ['x', 'y'], 'later': '나중'}, {'id': 's', 'name': '없는 작업', 'jobs': ['zz'], 'stage': 'c'}]}
     o = build(now, beats, commits, asks=[{'id': '1', 'q': '묻기', 'state': 'open', 'at': ago(1), 'who': 'ca'}, {'id': '2', 'q': '답함', 'state': 'answered', 'at': ago(1)}],
               flow={'rows': [{'title': '흐름', 'flag': {'text': '시한 넘김', 'since': ago(40)}, 'by': '석스님'}, {'title': '괜찮음'}]},
-              plan=plan, jobs={'x': True, 'y': False, 'bad': True, 'offbad': False},
-              status={'bad': {'fail_streak': 5, 'last_ok': ago(3000)}, 'offbad': {'fail_streak': 9}, 'x': {'last_ok': ago(10), 'fail_streak': 1}},
+              plan=plan, jobs={'x': True, 'y': False, 'bad': True, 'x2': True, 'offbad': False},
+              status={'bad': {'fail_streak': 5, 'last_ok': ago(3000), 'last_end': ago(30)}, 'x2': {'fail_streak': 7, 'last_end': ago(9000)}, 'offbad': {'fail_streak': 9}, 'x': {'last_ok': ago(10), 'fail_streak': 1}},
               fresh={'at': ago(800), 'items': [{'id': 'p', 'day': '2026-12-24'}]},
               letters=[('마감 편지', '# 제목\n- 마감: 2026-12-30 09:00 KST'), ('지난 편지', '- 마감: 2026-12-21 09:00 KST'), ('없음', '- 마감: 없음')],
               seen=[('갑', now - dt.timedelta(minutes=5), 20, False), ('을', now - dt.timedelta(minutes=50), 20, False), ('병', None, 20, False), ('정', now, 1, True)],
@@ -342,7 +345,7 @@ def selftest():
         ('합쳐진 요청은 끝난 일로', any(d['task'] == '합친 일' and d['project'] == '' for d in o['done']) and (9, 'live') not in seen),
         ('석스님 몫만 답할 것으로', [n['title'] for n in o['need']] == ['묻기', '석스님 로그인이 필요함']),
         ('막힘 넷', [s['kind'] for s in o['stuck']] == ['plan', 'line', 'flow', 'job']),
-        ('꺼 둔 작업의 실패는 막힘이 아님', not any('offbad' in s['title'] for s in o['stuck'])),
+        ('꺼 둔 작업의 실패는 막힘이 아님', not any('offbad' in s['title'] or 'x2' in s['title'] for s in o['stuck'])),
         ('맡김은 따로, B는 쉬는 동안 뺌', [g['who'] for g in o['given']] == ['뮤즈']),
         ('다음 마감은 때 순서', [n['title'] for n in o['next']] == ['오늘 단계', '마감 편지', '클로드 B가 쉬는 시간 끝', '다음 단계']),
         ('앱 상태 넷', [a['state'] for a in o['apps']] == ['on', 'off', 'part', 'unknown']),

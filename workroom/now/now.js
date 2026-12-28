@@ -40,7 +40,7 @@
   }
 
   function needRow(n) {
-    const r = el('div', 'row', el('p', '', el('b', '', n.title)), n.why && el('p', '', n.why), meta('', n.who, n.project, ago(n.since)));
+    const r = el('div', 'row', el('p', '', el('b', '', n.title)), n.why && el('p', '', n.why), meta('', n.who, n.project, ago(n.since)), n.link && el('p', 'meta', Object.assign(el('a', '', '물은 곳 열기'), { href: n.link })));
     if (n.kind !== 'ask') return r;
     const o = el('div', 'opts');
     if (asking && asking.id === n.id) {
@@ -82,9 +82,9 @@
     const live = D.doing.filter(d => doState(d)[0] !== 'unknown').length;
     const say = (D.need.length ? `답하실 것이 ${D.need.length}건 있습니다. ` : '작업실로 온 질문은 없습니다. ') + (D.stuck.length ? `막힌 일은 ${D.stuck.length}건, ` : '막힌 일은 없고, ') + (live ? `지금 ${live}건을 하고 있습니다.` : '하는 중으로 확인된 일은 없습니다.');
     if (say !== last) $('say').textContent = last = say;
-    list('need', D.need, 3, needRow, '작업실로 온 질문이 없습니다.', '클로드 채팅에 뜬 질문 카드는 그 채팅에서만 보입니다.');
+    list('need', D.need, 3, needRow, '작업실로 온 질문이 없습니다.', '작업실로 온 질문만 모았습니다. 클로드 채팅에서 물은 것은 채팅에서 답해 주세요.');
     list('stuck', D.stuck, 4, s => el('div', 'row', el('p', '', el('b', '', s.title)), meta('', s.why, s.who, s.project, s.since && ago(s.since))), '막혔다고 알린 일이 없습니다.');
-    list('next', D.next.filter(n => Date.parse(n.at) > now()), 3, n => el('div', 'row', el('p', '', el('span', 'when', due(n)), ' ' + n.title), n.of ? meta('', n.off ? (n.off === n.of ? `자동 작업 ${n.of}개 모두 아직 꺼 둠` : `자동 작업 ${n.of}개 가운데 ${n.off}개는 아직 꺼 둠`) : '자동 작업 켜 둠') : null), '정해 둔 마감이 없습니다.');
+    list('next', D.next.filter(n => Date.parse(n.at) > now()), 3, n => el('div', 'row', el('p', '', el('span', 'when', due(n)), ' ' + n.title), n.of ? meta('', n.off ? (n.off === n.of ? `자동 작업 ${n.of}개를 그때 켤 예정` : `자동 작업 ${n.of}개 가운데 ${n.off}개는 아직 꺼 둠`) : '자동 작업은 이미 켜 둠') : null), '정해 둔 마감이 없습니다.');
     const work = [...D.doing, ...D.given.map(g => ({ ...g, given: 1 }))];
     list('doing', work, 6, d => { const [c, t] = d.given ? ['unknown', '맡김, 시작은 확인 안 됨'] : doState(d);
       return el('div', 'row ' + c, el('p', '', d.task), meta(t, d.who, d.project, `${d.proof} ${ago(d.seen)}`)); }, '최근 두 시간 안에 보고나 커밋을 남긴 일이 없습니다.', D.lost && `두 시간 넘게 소식이 없어 뺀 일 ${D.lost}건`);
