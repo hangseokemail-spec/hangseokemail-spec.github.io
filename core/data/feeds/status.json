@@ -114,7 +114,7 @@
   ]
  },
  "feed-blogs": {
-  "at": "2026-12-28T04:32:32+09:00",
+  "at": "2026-12-28T12:55:33+09:00",
   "blogs": {
    "doctordk": {
     "bodies": 0,
@@ -127,12 +127,12 @@
     "stale": false
    },
    "egzion": {
-    "bodies": 0,
+    "bodies": 1,
     "channel": "이그전: 이은택의 매크로 투자 전략",
     "fail": 0,
     "items": 50,
-    "last_post": "2026-12-17T14:12:05+09:00",
-    "new": 0,
+    "last_post": "2026-12-28T11:01:35+09:00",
+    "new": 1,
     "nick": "이그전",
     "stale": false
    },
@@ -151,7 +151,7 @@
     "channel": "메르의 블로그",
     "fail": 0,
     "items": 50,
-    "last_post": "2026-12-28T00:10:00+09:00",
+    "last_post": "2026-12-28T11:31:51+09:00",
     "new": 1,
     "nick": "메르",
     "stale": false
@@ -178,9 +178,9 @@
    }
   },
   "blogs_ok": 6,
-  "events_added": 1,
+  "events_added": 2,
   "fail_streak": 0,
-  "last_ok": "2026-12-28T04:32:32+09:00",
+  "last_ok": "2026-12-28T12:55:33+09:00",
   "ok": true,
   "tier": "neighbor_blog",
   "total": 6,
