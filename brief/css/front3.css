@@ -81,3 +81,4 @@ body.l3 .bf-mast i{color:#7d5c18}body.l3 .arch select{min-height:44px;font-size:
 }
 /* 넓은 화면에서는 총평 제목이 아래 숫자 넷보다 먼저 보이게(디자인팀 12/28) */
 @media (min-width:1280px){.s3-b .s3-lead,.s3-b .s3-two{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.s3-b h1{font-size:46px;line-height:1.24;letter-spacing:-.03em}.s3-b .s3-key>b{font-size:30px}.s3-b .s3-key{min-height:112px}}
+@media (max-width:359px){.s3-back span{font-size:12px}}
