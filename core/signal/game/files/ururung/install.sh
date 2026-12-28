@@ -1,21 +1,21 @@
 #!/bin/bash
-# 우르릉 사냥단 v0.6.4: 서버 프로그램(127.0.0.1:18410), 화면, 주소, 드라이브 기록 타이머. root로 한 번 돌린다. 다시 돌려도 된다(기록은 그대로)
+# 우르릉 사냥단 v0.7.0: 서버 프로그램(127.0.0.1:18410), 화면, 주소, 드라이브 기록 타이머. root로 한 번 돌린다. 다시 돌려도 된다(기록은 그대로)
 # 되돌리기는 server/SERVER.md 맨 아래
 set -euo pipefail
-H=c9445623c1617e924338c766db6af43f7ef2dde1
-A=4b7c00ae026ef2d6bab73486f70da3ecf99dfee1d6ac4eb3ca91daaf907b729d
-N=123
-SERVER_FILES='0f1a45ddb5a837d00d0915d93b671d8717f02ea00b75002aaf099494602f44b6  server/SERVER.md
+H=1c723f59a92eb83554951235fa47df03c4e3d733
+A=8a5aa0a2f4aa5c1953963b5b9f0035dec7f3e29c516c95c91b2174a35394fcbf
+N=188
+SERVER_FILES='b49feed4f6afc00fef741a79e7a5e94b43dd3d77cac13073a9f4ca37611ef32c  server/SERVER.md
 71d698fa341e03e04dff692386dd430d4c23a6143864181d447b1ae3eb716c40  server/admin.js
 8609d284a8ece6ae0b56b28be293dce78aa871c6aefc71f18a7fbf93871c140f  server/deploy/caddy-block.txt
 064c82641342c94d8054e48416c15da144e30181773d8f5bcfcf6c001cc33089  server/deploy/ururung-drive.service
 7e9cdaa2783648db51b4ef9bf090a998c34027d8218ac3fc8d6470c311f13950  server/deploy/ururung-drive.sh
 c41d65694ebf6ddb15a197c95b94b721b35f63969166f3b1a9d86a21043e7cba  server/deploy/ururung-drive.timer
 e7647250b82721683e34b16581efd20ae74b252a064dcd2a97fe05ff258bb465  server/deploy/ururung.service
-ab58ae1f9a37f86d582478580d43beb6f7f254314159258f593ddea050920e3a  server/export.js
-21e7e32d393cca1952e6cda04ddee3e53549e7b16f19d64dedaed02bcbdbc0f2  server/run.js
-d0fbfc6c044209b6d40597d0e1357a868fe9110381d56b271e7a1afeed58665d  server/server.js
-afd2d69794a77cbbfe21b751b7c4f78a1afd92f594dbe3ff9c0fcff2e1c96f64  server/test.js'
+6389042e32baff7097585a5be0db20771dd78b3c19b53a474344caee17c10c7d  server/export.js
+720e5dd7a4f7acaae73803fe5e733dd624af908371d7518d53329dce759e0daa  server/run.js
+41a5cb2d1e654d531a5029ceb1ecd65fa5ca54c9e392afbf70a95d8644073fd9  server/server.js
+87f77d3a8dc9169bdc147be416d32763f9e461322b70ad612c047c055db03447  server/test.js'
 U=https://raw.githubusercontent.com/hangseokemail-spec/hangseokemail-spec.github.io/$H/core/signal/game/files/ururung
 K=/opt/game/ururung; C=/etc/caddy/Caddyfile; TMPH=ururung.3-34-169-45.sslip.io; REAL=ururung.seoks.app
 [ "$(id -u)" = 0 ] || { echo NEED_ROOT; exit 1; }
@@ -29,7 +29,7 @@ curl -fsS --retry 3 --create-dirs --parallel --parallel-max 8 -K list
 sha256sum -c --quiet server.sha256; (cd app; sha256sum -c --quiet ../app.sha256; [ "$(find . -type f | wc -l)" = "$N" ])
 chown -R root:root app server; find app server -type d -exec chmod 755 {} +; find app server -type f -exec chmod 644 {} +
 id ururung >/dev/null 2>&1 || useradd -r -M -d /nonexistent -s /usr/sbin/nologin ururung
-echo "TEST $(cd "$T/server" && sudo -u ururung node --no-warnings test.js 2>&1 | tail -1)" | tee result; grep -q '46개 가운데 46개' result
+echo "TEST $(cd "$T/server" && sudo -u ururung node --no-warnings test.js 2>&1 | tail -1)" | tee result; grep -q '54개 가운데 54개' result
 B=$(date +%m%d-%H%M%S); mkdir -p $K/data; chown -R ururung:ururung $K/data; chmod 700 $K/data
 if [ -d $K/server ]; then mv $K/server $K/server.bak.$B; fi; mv server $K/server
 cp $K/server/deploy/ururung.service $K/server/deploy/ururung-drive.service $K/server/deploy/ururung-drive.timer /etc/systemd/system/
