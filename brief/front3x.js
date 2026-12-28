@@ -14,44 +14,38 @@
   const pair = x => `<li data-rel="${esc(x.rel)}"><h3 data-textfit="off">${esc(x.title)}</h3><p>${esc(x.sum)}</p>
     <dl data-textfit="off"><div><dt>기사와 리포트</dt><dd>${esc(x.sides.p)}</dd></div><div><dt>X</dt><dd>${esc(x.sides.g)}</dd></div></dl>
     <p class="xw" data-textfit="off">${level(x.level)} <b>${REL[x.rel] || ''}</b> ${uniq([from(x, '피클')[0], from(x, '그록봇')[0], ...(x.proof || [])]).slice(0, 3).map(link).join(' ')}</p></li>`;
-  // 접은 소식은 제목만 남으므로 제목에도 원문 주소를 건다
-  const news = x => `<li><h3 data-textfit="off">${level(x.level)}${safe((x.proof || []).concat(x.src)[0].url) ? `<a href="${safe((x.proof || []).concat(x.src)[0].url)}" target="_blank" rel="noopener">${esc(x.title)}</a>` : esc(x.title)}</h3><p class="sum"><span class="t">${esc(x.sum)}</span> ${srcs(x, 2)}</p></li>`;
-  // 갈래를 세 단에 고루 나눈다. 긴 갈래부터 가장 짧은 단에 넣고, 단 안에서는 중요한 차례
-  function columns(items) {
-    const g = [];
-    items.forEach((x, i) => { let t = g.find(y => y.t === x.topic); if (!t) g.push(t = {t: x.topic, i, n: 60, x: []}); t.x.push(x); t.n += 90 + x.title.length + x.sum.length; });
-    const c = [0, 1, 2].map(() => ({n: 0, g: []}));
-    [...g].sort((a, b) => b.n - a.n).forEach(t => { const m = c.reduce((a, b) => b.n < a.n ? b : a); m.n += t.n; m.g.push(t); });
-    return c.filter(y => y.g.length).sort((a, b) => Math.min(...a.g.map(t => t.i)) - Math.min(...b.g.map(t => t.i)))
-      .map(y => `<div>${y.g.sort((a, b) => a.i - b.i).map(t => `<section><h2>${esc(t.t)}</h2><ol>${t.x.map(news).join('')}</ol></section>`).join('')}</div>`).join('');
-  }
+  // 갈래 이름은 그 갈래의 첫 소식과 단의 첫 소식 위에만 보인다(cut이 고른다). 접은 소식은 제목만 남으므로 제목에도 원문 주소를 건다
+  const news = (x, i) => { const u = safe((x.proof || []).concat(x.src)[0].url); return `<li data-i="${i}" data-t="${esc(x.topic)}"><h2>${esc(x.topic)}</h2><h3 data-textfit="off">${level(x.level)}${u ? `<a href="${u}" target="_blank" rel="noopener">${esc(x.title)}</a>` : esc(x.title)}</h3><p class="sum"${innerWidth < 600 ? ' data-textfit="off"' : ''}><span class="t">${esc(x.sum)}</span> <span class="s">${srcs(x, 2)}</span></p></li>`; };
   function page(e, d, test, day) {
-    const X = e.x, top = X.items.filter(x => x.rel).slice(0, 2), rest = X.items.filter(x => !top.includes(x)), r = X.read || {};
-    return `<article class="s3 s3-art s3-x"><p class="s3-back"><a href="#front/${d}">‹ 첫 장</a><span>${test}${day} · 소식 정리</span></p>
-      <header class="ah"><h2>기사와 리포트 ${r.피클 || 0}건, X 글 ${r.그록봇 || 0}개를 읽고 소식 ${X.items.length}개로 묶었다. 표시가 없으면 발표나 취재로 확인된 일이다</h2><h1 data-textfit="off">${esc(X.line)}</h1></header>
+    const X = e.x, top = X.items.filter(x => x.rel).slice(0, 2), r = X.read || {}, g = [];
+    X.items.forEach((x, i) => { if (top.includes(x)) return; let t = g.find(y => y.t === x.topic); if (!t) g.push(t = {t: x.topic, x: []}); t.x.push(news(x, i)); });
+    return `<article class="s3 s3-art s3-x"><p class="s3-back"><a href="#front/${d}">‹ 첫 장</a><span>${test}${day}</span></p>
+      <header class="ah"><h1 data-textfit="off">소식 정리</h1><p data-textfit="off">기사와 리포트 ${r.피클 || 0}건, X 글 ${r.그록봇 || 0}개를 소식 ${X.items.length}개로 묶었다. 주장과 소문에만 표시를 달았다.</p></header>
       ${top.length ? `<section class="xt" aria-label="두 곳이 함께 전한 소식"><h2>두 곳이 함께 전한 소식</h2><ol class="n${top.length}">${top.map(pair).join('')}</ol></section>` : ''}
-      <div class="xg">${columns(rest)}</div></article>`;
+      <div class="xg"><ol>${g.map(t => t.x.join('')).join('')}</ol><ol></ol><ol></ol></div></article>`;
   }
-  // 넓은 화면은 한 장에 끝낸다. 넘치면 가장 긴 단의 뒤쪽 소식부터 요약을 접고 제목만 남긴다(좁은 화면은 모두 보인다)
+  // 갈래 차례를 지키며 세 단의 길이가 가장 고르게 되는 자리에서 자른다. 넓은 화면은 한 장에 끝나도록 덜 중요한 소식부터 요약을 접고 제목만 남긴다
+  const GAP = 12, HEAD = 26;
   function fit(el) {
-    const a = el.querySelector('.s3-x'), cols = [...el.querySelectorAll('.xg>div')];
-    if (!a || !cols.length) return;
-    const all = [...a.querySelectorAll('.xg li')], h = c => [...c.querySelectorAll('h2,li:not([hidden])')].reduce((n, x) => n + x.offsetHeight + 9, 0);
-    all.forEach(x => { x.classList.remove('min'); x.hidden = false; });
+    const a = el.querySelector('.s3-x'), g = a && a.querySelector('.xg');
+    if (!g) return;
+    const ol = [...g.children], li = [...g.querySelectorAll('li')], wide = innerWidth >= 1280, n = li.length;
+    if (!n) return;
     if (ro) { ro.disconnect(); ro.observe(a); }
-    if (innerWidth < 1280) return;
-    const lim = parseFloat(getComputedStyle(a).minHeight) + 1, over = () => a.offsetHeight > lim;
-    for (let k = 0; k < 60 && over(); k++) {
-      const open = q => cols.map(c => [h(c), [...c.querySelectorAll(q)].pop()]).filter(y => y[1]).sort((x, y) => y[0] - x[0]).map(y => y[1])[0];
-      const li = open('li:not(.min):not([hidden])');
-      if (li) { li.classList.add('min'); continue; }
-      const last = open('li:not([hidden])');      // 모두 접고도 넘칠 때만 뒤의 소식을 뺀다
-      if (!last) break;
-      last.hidden = true;
-    }
-    // 접고 남은 자리가 있으면 단마다 앞의 소식부터 다시 편다. 하나가 안 들어가면 그 단은 거기까지
-    all.forEach(x => { if (x.hidden) { x.hidden = false; if (over()) x.hidden = true; } });
-    cols.forEach(c => [...c.querySelectorAll('.min:not([hidden])')].every(x => { x.classList.remove('min'); return !over() || !x.classList.add('min') && false; }));
+    li.forEach(x => { x.classList.remove('min', 'top'); x.hidden = false; });
+    if (innerWidth < 900) { ol[0].append(...li); li.forEach((x, i) => x.classList.toggle('top', !i || li[i - 1].dataset.t !== x.dataset.t)); return; }
+    const full = li.map(x => x.offsetHeight); li.forEach(x => x.classList.add('min')); const low = li.map(x => x.offsetHeight);
+    const room = wide ? parseFloat(getComputedStyle(a).minHeight) - (a.offsetHeight - g.offsetHeight) - 15 : Infinity;
+    const less = li.map((x, i) => i).sort((x, y) => li[y].dataset.i - li[x].dataset.i);      // 원고는 중요한 차례다
+    const size = (h, p, q) => { let s = 0; for (let i = p; i < q; i++) if (h[i]) s += h[i] + (s ? GAP : 0) + (i === p || li[i - 1].dataset.t !== li[i].dataset.t ? HEAD : 0); return s; };
+    const cut = h => { let best = [Infinity]; for (let p = 1; p < n - 1; p++) { const l = size(h, 0, p); if (l >= best[0]) break; for (let q = p + 1; q < n; q++) { const m = Math.max(l, size(h, p, q), size(h, q, n)); if (m < best[0]) best = [m, p, q]; } } return best; };
+    const h = [...full]; let c = n > 2 ? cut(h) : [0, 1, 2], k = 0;
+    for (; k < n && c[0] > room; k++) { h[less[k]] = low[less[k]]; c = cut(h); }
+    // 덜 중요한 것 가운데 자리가 남는 것은 다시 편다
+    for (let j = k - 1; j >= 0; j--) { const i = less[j], was = h[i]; h[i] = full[i]; const t = cut(h); if (t[0] > room) h[i] = was; else c = t; }
+    // 모두 접고도 넘칠 때만 뒤의 소식을 뺀다
+    for (let j = 0; j < n && c[0] > room; j++) { h[less[j]] = 0; c = cut(h); }
+    li.forEach((x, i) => { x.hidden = !h[i]; x.classList.toggle('min', h[i] !== full[i]); const s = i < c[1] ? 0 : i < c[2] ? 1 : 2; x.classList.toggle('top', i === 0 || i === c[1] || i === c[2] || li[i - 1].dataset.t !== x.dataset.t); ol[s].append(x); });
   }
   let t; addEventListener('resize', () => { clearTimeout(t); t = setTimeout(() => fit(document), 120); });
   document.fonts && document.fonts.ready.then(() => fit(document));
