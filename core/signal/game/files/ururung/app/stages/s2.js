@@ -49,9 +49,9 @@ export default zoned({no:2,name:'얼음 호수',bgm:'bgm2',files:['rabbit','urch
   const f=this.rf=new THREE.Mesh(new THREE.PlaneGeometry(34,60).rotateX(-Math.PI/2),new THREE.ShaderMaterial({transparent:true,depthWrite:false,fog:false,blending:THREE.AdditiveBlending,uniforms:{t:{value:0},o:{value:0}},vertexShader:'varying vec2 v,q;void main(){vec4 w=modelMatrix*vec4(position,1.);v=w.xz;q=uv;gl_Position=projectionMatrix*viewMatrix*w;}',fragmentShader:'uniform float t,o;varying vec2 v,q;float b(float x,float w){return exp(-x*x/w);}void main(){float z=v.y*.16;float a=b(v.x-3.2*sin(z+t*.25)-1.5,1.6)*(.6+.4*sin(v.y*1.9+t));float c=b(v.x+3.4+2.6*sin(z*1.3-t*.2+2.),2.4)*(.6+.4*sin(v.y*1.3-t*.8));float e=smoothstep(0.,.3,q.y)*(1.-smoothstep(.7,1.,q.y));gl_FragColor=vec4((vec3(.2,1.,.62)*a+vec3(.2,.55,1.)*c)*o*e,1.);}'}));f.position.y=.035;f.renderOrder=.5;f.frustumCulled=false;W.s.add(f)},
  tick(W,dt,t){const r=this.rf;r.visible=W.k>.02;r.material.uniforms.t.value=t;r.material.uniforms.o.value=W.k*.42*(1-G.dk);r.position.z=(X.me?.pos.z||0)-8;this.au.forEach((m,i)=>{const u=m.material.uniforms;u.t.value=t;u.o.value=W.k*.55*(1-G.dk);m.visible=W.k>.02;const p=W.sky.position;m.position.set(p.x+(i-1)*13,11+i*3.5,p.z-34-i*6)})},
  kinds:['rabbit','urchin','penguin','snowman','snowlet','uroll','frost'],
- boss:()=>new Boss,bossName:['얼음 왕관을 쓴 부엉이','하얀깃'],wonSay:'하얀깃이 친구가 됐어요',bossSay:'내리꽂은 자리에 남은 얼음을 쳐서 하얀깃에게 보내요',
+ boss:()=>new Boss,bossName:['얼음 왕관을 쓴 부엉이','하얀깃'],wonSay:'하얀깃이 친구가 됐어요',bossSay:'하얀깃이 찍은 곳의 얼음을 쳐서 하얀깃에게 보내요',
  reset(){ENV.kb=1.8;ENV.drag=.5;rT=.4;iT=.6;iceReset()},
- enter(i){if(i==0)say('세게 쳐서 날리면 다른 몬스터까지 쓰러져요',3.2);else{const z=ST.zones[i];for(const[a,b]of i==1?[[.55,0]]:[[.35,-.55],[.7,.5]]){const u=z.a+(z.b-z.a)*a;chunk(V(cx(-u)+b*(hw(-u)-1.2),0,-u))}if(i==1)say('얼음덩이도 쳐서 보내 봐요',2.6)}},
+ enter(i){if(i==0)say('세게 쳐 날리면 다른 몬스터도 쓰러져요',3.2);else{const z=ST.zones[i];for(const[a,b]of i==1?[[.55,0]]:[[.35,-.55],[.7,.5]]){const u=z.a+(z.b-z.a)*a;chunk(V(cx(-u)+b*(hw(-u)-1.2),0,-u))}if(i==1)say('얼음덩이도 쳐서 보내 봐요',2.6)}},
  upd(dt){if(G.stop<=0)iceUpd(dt)},
  warm(){const c=chunk(V(0,0,-5));c.upd(.2);shoot(V(1,.7,-5),0,{mk:snow});shoot(V(1,.7,-6),0,{mk:blade});const m=icicle();m.position.set(1,0,-7);X.scene.add(m);X.props.push({p:m.position,m})},
  walk(u,dt,once){const me=X.me;

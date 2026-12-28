@@ -96,11 +96,11 @@ export default zoned({no:6,name:'먹빛 서고',bgm:'bgm6',files:['cat','crane',
  tick(W,dt,t){const p=X.me?X.me.pos:V(),o=this.ob;this.pp.forEach((q,i)=>{q.y+=Math.sin(t*.7+q.s)*dt*.35;q.x+=Math.sin(t*.4+q.s*2)*dt*q.v;let x=((q.x-p.x+8)%16+16)%16-8,z=((q.z-p.z+17)%23+23)%23-17;o.position.set(p.x+x,q.y,Math.abs(x)<3&&z>-6||X.me&&G.mode!='fight'?p.z-19:p.z+z);o.rotation.set(t*q.v+q.s,t*.5*q.v+q.s,Math.sin(t+q.s)*.6);o.updateMatrix();this.pm.setMatrixAt(i,o.matrix)});this.pm.instanceMatrix.needsUpdate=true;
   for(const l of this.lp){const f=1+Math.sin(t*13+l.p.x)*.08;l.f.scale.setScalar((l.on>0?1.7:.75)*f);l.h.scale.setScalar((l.on>0?7:2.4)*f);l.h.material.opacity=l.on>0?.75:.4}},
  kinds:['cat','crane','worm','brush','inkcat','cfan'],
- boss:()=>new Boss,bossName:['책장 사이를 누비는 먹물 구렁이','먹실'],wonSay:'먹실이가 친구가 됐어요',bossSay:'먹선 셋 가운데 하나라도 쳐서 되돌려요',
+ boss:()=>new Boss,bossName:['책장 사이를 다니는 먹물 구렁이','먹실'],wonSay:'먹실이가 친구가 됐어요',bossSay:'검은 줄 셋 중 하나를 쳐서 돌려보내요',
  reset(){lines.length=0;lampT=0;cd=0;lampSay=0;for(const l of this.lp){l.on=0;X.props.push({p:l.p,r:.6,strike(){if(l.on>0)return;l.on=lampT=9;S.fire(0);S.ready();X.fx.ball(V(l.p.x,1.8,l.p.z),3.4,'#ffd98a',.45);X.fx.ring(l.p,6,'#ffd98a',.6);if(X.foes.some(f=>f.kind=='cat'&&f.on))num(V(l.p.x,2.8,l.p.z),'고양이가 보여요!','#ffe9b8',1.3)}})}for(const b of this.bk){b.st=0;b.t=0;b.g.rotation.z=0;b.g.position.y=0}},
- enter(i){if(i==0)say('바닥에 먹선이 그어지면 쳐요! 적 쪽으로 뒤집혀요',3.6);},
+ enter(i){if(i==0)say('바닥에 검은 줄이 보이면 쳐요! 적에게 돌아가요',3.6);},
  upd(dt){lampT-=dt;for(const l of this.lp)if(l.on>0)l.on-=dt;const me=X.me;
-  if(!lampSay&&G.zone==1&&G.phase=='fight'&&lampT<=0&&X.foes.filter(f=>f.kind=='cat'&&f.on&&f.y<=.1).length>2){lampSay=1;say('등잔을 치면 숨은 고양이가 드러나요',2.8)}
+  if(!lampSay&&G.zone==1&&G.phase=='fight'&&lampT<=0&&X.foes.filter(f=>f.kind=='cat'&&f.on&&f.y<=.1).length>2){lampSay=1;say('등불을 치면 숨은 고양이가 보여요',2.8)}
   // 초의 반딧불은 바닥을 쓸지 않으므로 가까운 먹선을 대신 쳐 준다
   const did=me.st=='atk'&&me.did;if(me.k=='cho'&&did&&!cd)for(const o of[...lines]){const dx=me.pos.x-o.p.x,dz=me.pos.z-o.p.z,al=dx*Math.sin(o.yaw)+dz*Math.cos(o.yaw),ac=dx*Math.cos(o.yaw)-dz*Math.sin(o.yaw);if(!o.flip&&al>-1&&al<o.len+1&&Math.abs(ac)<2.2){o.strike(me.pos);break}}cd=did;
   // 책장: 천천히 밀려 나왔다 들어간다. 닿으면 밀려날 뿐 다치지 않는다
@@ -109,5 +109,5 @@ export default zoned({no:6,name:'먹빛 서고',bgm:'bgm6',files:['cat','crane',
   // 책 더미: 다가가면 흔들리다 길 쪽으로 쓰러진다
   for(const b of this.bk){const u=-me.pos.z;if(!b.st&&u>b.u-8.5&&u<b.u+2&&G.phase=='walk'){b.st=1;b.t=0;S.warn();const p=V(b.g.position.x,0,b.g.position.z);b.w=X.fx.warn('line',p,-b.sd*Math.PI/2,1.7,4.6,1.15)}if(b.st==1){b.t+=dt*G.foeT*DIFF[G.df].slow;const f=clamp((b.t-.75)/.4,0,1);b.g.rotation.z=b.sd*(f*f*1.5)+(b.t<.75?Math.sin(b.t*26)*.06:0);if(f>=1){b.st=2;b.t=0;S.slam(1);shake(.35);const p=b.g.position;for(let i=1;i<5;i++){const c=V(p.x-b.sd*i,0,p.z);X.fx.dust(c,5,.7);X.fx.burst(V(c.x,.5,c.z),4,['#fff1d4','#d8c49a'],{sp:6,size:.4})}if(Math.abs(me.pos.z-p.z)<1&&(me.pos.x-p.x)*-b.sd<4.9)hurt(p);for(const m of X.foes)if(m.on&&Math.abs(m.pos.z-p.z)<1.2)m.take(30,0,3,8)}}else if(b.st==2){b.t+=dt;if(b.t>6)b.g.position.y=-Math.min(3,(b.t-6)*1.3);if(b.t<.4)b.g.rotation.z=b.sd*(1.5-Math.abs(Math.sin(b.t*8))*.12*(1-b.t*2.5));if(b.t<6&&me.st!='skill'&&me.st!='ult'&&me.st!='dodge'){const p=b.g.position,dz=me.pos.z-p.z,dx=(me.pos.x-p.x)*-b.sd;if(Math.abs(dz)<.75&&dx<3.6&&dx>-1)me.pos.x+=-b.sd*dt*7}}}},
  warm(){inkLine(V(0,0,-6),0,3,1,.1);jet(V(1,0,-6),1,1);jet(V(-1,0,-6),1)},
- walk(u,dt,once){if(u>SH[0]-6&&u<SH[5])once('sh',()=>say('책장이 번갈아 나와요! 들어갈 때 지나가요',3));if(u>BK[0]-9.5&&u<BK[3])once('bk',()=>say('책 더미가 넘어져요! 주황 자리에서 비켜요',3));if(u>this.mid+1)once('in',()=>shout('깊은 서고로','#ffd98a'))}});
+ walk(u,dt,once){if(u>SH[0]-6&&u<SH[5])once('sh',()=>say('책장이 번갈아 나와요! 들어갈 때 지나가요',3));if(u>BK[0]-9.5&&u<BK[3])once('bk',()=>say('쌓인 책이 넘어져요! 주황색을 피해요',3));if(u>this.mid+1)once('in',()=>shout('깊은 서고로','#ffd98a'))}});
 function glowT(){const c=document.createElement('canvas');c.width=c.height=64;const g=c.getContext('2d'),r=g.createRadialGradient(32,32,0,32,32,32);r.addColorStop(0,'#fff');r.addColorStop(.3,'rgba(255,255,255,.4)');r.addColorStop(1,'rgba(255,255,255,0)');g.fillStyle=r;g.fillRect(0,0,64,64);return new THREE.CanvasTexture(c)}

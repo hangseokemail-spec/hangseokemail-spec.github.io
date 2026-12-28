@@ -59,7 +59,7 @@ export default zoned({no:3,name:'불가마 대장간',bgm:'bgm3',files:['ember',
  kinds:['ember','rush','beetle','mole','pot','ram','bomber'],
  boss:()=>new Boss,bossName:['쇠를 먹는 무쇠 불가사리','쇠먹이'],wonSay:'쇠먹이가 친구가 됐어요',bossSay:'숨을 들이마실 때 불똥이를 쳐서 입에 넣어요',
  reset(){fireReset();rT=.3;rN=0;for(const h of this.hm){h.m.position.y=2.7;h.w=0}},
- enter(i){if(i==0)say('불똥이를 치면 날아가서 펑! 몬스터 쪽으로 쳐요',3.2);if(i==1)say('무쇠 등은 띄우거나 터뜨려서 뒤집어요',2.8)},
+ enter(i){if(i==0)say('불똥이를 몬스터 쪽으로 치면 날아가서 펑 터져요',3.2);if(i==1)say('띄우거나 터뜨려 딱정벌레를 뒤집어요',2.8)},
  // 망치는 네 박마다 번갈아 내려온다
  upd(dt){const me=X.me;this.hc=(this.hc||0)+dt*G.foeT*DIFF[G.df].slow;for(const[i,h]of this.hm.entries()){const d=Math.abs(me.pos.z-h.p.z);if(d>22){h.m.position.y=2.7;continue}const T=1.632,q=(this.hc+i*.408)%T,y=q<.9?2.7*Math.min(1,q/.55):q<1.06?2.7*(1-((q-.9)/.16)**2):0;if(q<h.q){h.w=0}h.q=q;if(!h.w&&q>.1&&q<.4&&d<16){h.w=1;X.fx.warn('line',h.p.clone().add(V(0,0,1.35)),Math.PI,3,2.7,1.06-q)}if(q>=1.06&&h.w==1){h.w=2;const n=d<9;if(n){S.slam(1);shake(d<5?.35:.15)}X.fx.dust(h.p,14,1.6);X.fx.ring(h.p,2.4,'#ffd08a',.3);X.fx.rocks(h.p,6,'#9a8f86',5,.18);if(Math.abs(me.pos.x-h.p.x)<1.75&&d<1.55)hurt(h.p);for(const f of X.foes)if(f.on&&Math.abs(f.pos.x-h.p.x)<1.6&&Math.abs(f.pos.z-h.p.z)<1.4)f.take(40,0,3,8)}h.m.position.y=y;h.m.visible=h.p.z<me.pos.z+(y>1?.2:3); // 영웅과 카메라 사이로 온 것은 숨긴다
    // 내려와 있는 망치는 지나갈 수 없다

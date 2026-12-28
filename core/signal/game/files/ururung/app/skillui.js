@@ -1,7 +1,7 @@
 // 스킬 고르는 화면. 위의 두 단추 자리 가운데 바꿀 것을 고르고 스킬을 누르면 바로 끼워지고, 영웅이 직접 보여 준다
 import {G,X,$} from './state.js';import {S} from './sound.js';import {ic} from './moves.js';import {INFO} from './skills2.js';import {state,eqOf,choose,LEARN,knows} from './grow.js';import {LS} from './net.js';
 // 처음 스킬 둘과 필살기
-export const SK={gaon:[['질풍 3연속','적을 베고 돌아와서, 공중에 띄워 한 번 더 베어요'],['회오리 3연속','모으고, 칼바람 셋, 제비 떼를 날려요'],['천 번 베기','사라졌다가 한꺼번에 베어요']],woong:[['산 3연속','들이받고, 띄우고, 하늘에서 내려찍어요'],['돌기둥 3연속','솟게 하고, 터뜨리고, 망치로 돌아요'],['산 무너뜨리기','산만 한 망치가 떨어져요']],cho:[['꽃불 3연속','반딧불, 등불 휘두르기, 큰 꽃불이에요'],['등불 3연속','등불을 띄우고, 불꽃 물결, 줄줄이 펑'],['반딧불 은하','빛이 모여들었다가 활짝 터져요']]};
+export const SK={gaon:[['질풍 3연속','적을 베고 돌아와 적을 띄워 한 번 더 베어요'],['회오리 3연속','적을 모아 칼바람 셋과 제비 떼를 쏴요'],['천 번 베기','사라졌다가 적을 쫙 베어요']],woong:[['산 3연속','적을 들이받아 띄우고 뛰어 내려찍어요'],['돌기둥 3연속','돌기둥을 세워 터뜨리고 망치를 돌려요'],['산 무너뜨리기','산만 한 망치가 떨어져요']],cho:[['꽃불 3연속','반딧불 쏘고 등불 휘둘러 꽃불을 피워요'],['등불 3연속','등불 띄워 불꽃 쏘고 등불을 터뜨려요'],['반딧불 은하','빛이 모여들었다가 활짝 터져요']]};
 export const info=(h,id)=>id<2?SK[h][id]:INFO[h][id-2];
 let A,h='gaon',cur=0,slot=0,done=()=>{};const el=$('#skp'),lock='<svg viewBox="0 0 20 20"><path d="M5 9V6a5 5 0 0 1 10 0v3h1v9H4V9zm3 0h4V6a2 2 0 0 0-4 0z"/></svg>';
 function draw(){const s=state(),e=eqOf(h,s),ok=knows(s,cur),seen=LS.get('sknew',[]);

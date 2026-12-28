@@ -9,7 +9,7 @@ const N=6,GAP=1.62,FIRST=1.75,ZB=-3.4;
 const COIL=[[-.1,1.15,-1],[-1.3,.5,-1],[-1.75,0,.2],[-.65,0,1.35],[.95,0,1.25],[1.8,0,.05],[1.75,.5,-1.1]];
 // 수정 셋의 힘. 첫 것은 가볍게, 뒤로 갈수록 단단하게
 const HPS=[850,1100,1250];
-const PARTS=[{n:'이마',ang:0,at:[0,3.02,.25],add:'coil'},{n:'앞마디',ang:0,at:[0,2,0],seg:1,add:'sweep'},{n:'뒷마디',ang:0,at:[0,1.8,0],seg:4,add:'page'}];
+const PARTS=[{n:'이마',ang:0,at:[0,3.02,.25],add:'coil'},{n:'몸 앞',ang:0,at:[0,2,0],seg:1,add:'sweep'},{n:'몸 뒤',ang:0,at:[0,1.8,0],seg:4,add:'page'}];
 const tailM=()=>{const g=new THREE.Group();const a=new THREE.Mesh(new THREE.CylinderGeometry(.5,.16,1.9,9).rotateX(Math.PI/2).translate(0,.5,-.6),new THREE.MeshLambertMaterial({color:0x2c3268})),r=new THREE.Mesh(new THREE.TorusGeometry(.2,.07,6,12).translate(0,.5,-1.5),new THREE.MeshLambertMaterial({color:0xc23b32})),b=new THREE.Mesh(new THREE.LatheGeometry([[0,0],[.16,0],[.3,.45],[.2,.95],[0,1.4]].map(q=>new THREE.Vector2(...q)),9).rotateX(-Math.PI/2).translate(0,.5,-1.5),new THREE.MeshLambertMaterial({color:0xf0dfba})),c=new THREE.Mesh(new THREE.ConeGeometry(.2,.7,9).rotateX(-Math.PI/2).translate(0,.5,-2.6),new THREE.MeshLambertMaterial({color:0x14162a}));g.add(a,r,b,c);g.traverse(o=>{o.castShadow=true});return g};
 // 뚫린 마디 끝을 막는 두루마리 끝
 const CAP=new THREE.SphereGeometry(.6,14,8).scale(1,1,.3),CAPM=new THREE.MeshLambertMaterial({color:0x2c3268});
@@ -42,7 +42,7 @@ export class Boss extends Guard{
  joy(){this.glad=1}
  tame(){for(const p of this.px)p.on=false;super.tame()}
  gone(){super.gone();for(const g of this.sg)X.scene.remove(g);X.scene.remove(this.tail);for(const p of this.px){p.on=false;p.dead=true}}
- broken(c,left){const k=3-left;for(const q of this.cr)if(q.on){q.hp*=HPS[k]/HPS[k-1];q.max*=HPS[k]/HPS[k-1]}this.pat=left==2?['three',c.add,'lunge','three','rain']:[c.add,'three',this.add1,'lunge','three'];this.add1=c.add;this.fresh=c.add;this.i=0;this.w0*=-1;this.call(left==2?[['cat',4,1.15]]:[['crane',3,1],['cat',2,1.15]]);if(c.add!=this.easyK)say({coil:'몸으로 빙 둘러싸요! 가운데를 벗어나요',sweep:'꼬리로 크게 쓸어요! 뒤로 물러나요',page:'종이가 날아와요! 쳐서 되돌려요'}[c.add],2.8)}
+ broken(c,left){const k=3-left;for(const q of this.cr)if(q.on){q.hp*=HPS[k]/HPS[k-1];q.max*=HPS[k]/HPS[k-1]}this.pat=left==2?['three',c.add,'lunge','three','rain']:[c.add,'three',this.add1,'lunge','three'];this.add1=c.add;this.fresh=c.add;this.i=0;this.w0*=-1;this.call(left==2?[['cat',4,1.15]]:[['crane',3,1],['cat',2,1.15]]);if(c.add!=this.easyK)say({coil:'몸으로 빙 둘러싸요! 가운데를 벗어나요',sweep:'꼬리를 크게 휘둘러요! 뒤로 가요',page:'종이가 날아와요! 쳐서 되돌려요'}[c.add],2.8)}
  // 파도 한 줄: 가운데 o, 가는 쪽 y, 옆 s, 반너비 h, 빈 데 g 의 양옆 1.8미터, 깊이 H
  surge(o,y,s,h,g,H,TS){const fx=X.fx,me=X.me,T=1.15,L=[[-h,g-1.8],[g+1.8,h]].filter(q=>q[1]-q[0]>.5),W=L.flatMap(q=>fx.warn('line',o.clone().addScaledVector(s,q[0]),y+Math.PI/2,H,q[1]-q[0],T)),f=fwd(y);let t=0,M=null,hh=0;
   lateRun(9,dt=>{t+=dt;if(t<T)return false;if(!M){S.whoosh();shake(.16);M=L.map(q=>{const m=crest(q[1]-q[0]);m.rotation.y=y;m.scale.y=.1;X.scene.add(m);m.c=(q[0]+q[1])/2;return m})}
@@ -52,7 +52,7 @@ export class Boss extends Guard{
   X.haz.at(-1).hot=(p,q)=>{const x=p.x-o.x,z=p.z-o.z,l=x*Math.sin(y)+z*Math.cos(y),c=x*s.x+z*s.z;return t>T-q&&t<T+TS&&Math.abs(l)<H/2+.6&&L.some(k=>c>k[0]&&c<k[1])}}
  attack(k,d,a){const me=X.me,fx=X.fx,p=this.pos;this.tyaw=a;this.dir=a;this.punch(-3);
   // 먹선 셋을 한꺼번에. 되돌린 붓길이 머리로 달려간다
-  if(k=='three'){this.t=2.95;this.flip=0;S.roar();late(.25,()=>{const q=dirTo(p,me.pos),l=Math.max(0,p.distanceTo(me.pos)-6.2);for(const i of[-1,0,1]){const y=q+i*.5,s=p.clone().add(fwd(y,1.2+l));inkLine(s,y,10,2.2,1.1,{aim:()=>this.pos,onFlip:()=>{if(this.flip||!this.on)return;this.flip=1;X.haz.push({t:.42,f:()=>{if(!this.on||this.st=='tame'||this.st=='down')return;this.calmDown();fx.ball(V(p.x,2,p.z),4,'#8ffff0',.4);fx.burst(V(p.x,2,p.z),30,['#8ffff0','#2a2f52','#fff'],{sp:11,size:.5});this.stun('먹을 뒤집어썼다! 어질어질',3)}})}})}});this.fn=()=>{this.duck=this.t>1.6?.3:0}}
+  if(k=='three'){this.t=2.95;this.flip=0;S.roar();late(.25,()=>{const q=dirTo(p,me.pos),l=Math.max(0,p.distanceTo(me.pos)-6.2);for(const i of[-1,0,1]){const y=q+i*.5,s=p.clone().add(fwd(y,1.2+l));inkLine(s,y,10,2.2,1.1,{aim:()=>this.pos,onFlip:()=>{if(this.flip||!this.on)return;this.flip=1;X.haz.push({t:.42,f:()=>{if(!this.on||this.st=='tame'||this.st=='down')return;this.calmDown();fx.ball(V(p.x,2,p.z),4,'#8ffff0',.4);fx.burst(V(p.x,2,p.z),30,['#8ffff0','#2a2f52','#fff'],{sp:11,size:.5});this.stun('먹물에 맞아 어질어질',3)}})}})}});this.fn=()=>{this.duck=this.t>1.6?.3:0}}
   // 바닥을 스치며 줄을 따라 돌진
   if(k=='lunge'){this.t=2.7;const s=p.clone(),y=a,L=Math.min(16,Math.max(9,d+4));this.w=fx.warn('line',s,y,3.4,L+1,1.15);S.warn();let go=0,h=0,m=0;late(1.15,()=>{go=1;S.roar();S.wind(2)});this.fn=dt=>{if(!go){this.duck=-.18;p.addScaledVector(fwd(y),-.6*dt);return}if(go==1){this.duck=.42;this.slide(y,19,dt);m+=19*dt;if(Math.random()<.7)fx.p(p.x+rnd(-1,1),.3,p.z+rnd(-1,1),0,3,0,.5,.6,'#2a2f52',8);if(!h&&p.distanceTo(me.pos)<1.9){h=1;hurt(p)}if(m>L||off(p)>BR-2){go=2;this.t=Math.min(this.t,.9);boom(p.clone(),1.8,.5);keep(p,2)}}else this.duck=0}}
   // 먹 방울 비

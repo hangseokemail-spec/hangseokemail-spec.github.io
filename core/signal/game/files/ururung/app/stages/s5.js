@@ -63,7 +63,7 @@ export default zoned({no:5,name:'도깨비 장터',bgm:'bgm5',files:['gob','hat'
  {a:13,b:28,w:5.4,n:'도깨비불 고개',
   fl:{tex:'night',tint:0xb8ffd8,cover:.6},md:{fog:0x1f4060,mid:0x1a4066,bot:0x3f7a90,hs:0x90d8ff},waves:[[['gob',4,1.25,'front']],[['gob',5,1.25,'blob'],['hat',3,1.2,'back']],[['gob',5,1.25,'ring'],['hat',3,1.2,'sides'],['drum',1,1.3,'back']]],
   haz:[[breath({mouth:P.totem,col:['#d8ffff','#35c8ff'],w:1.7,len:7}),{gap:6}]]},
- {a:46,b:61,w:5.8,n:'장터 들머리',
+ {a:46,b:61,w:5.8,n:'장터 입구',
   fl:{tex:'path',tint:0x7f86d0,cover:.7},md:{top:0x101040,mid:0x4a3070,bot:0xc07060,fog:0x4a3464,sun:0xffd8b0,si:2.9,hs:0xffc8b0},waves:[[['drum',2,1.3,'back'],['gob',5,1.25,'front']],[['hat',5,1.2,'ring'],['gob',3,1.25,'front']],[['gobjar',3,1.25,'back'],['drum',1,1.3,'blob'],['gob',4,1.25,'front']]],
   hard:[[['drum',2,1.3,'back'],['gobjar',3,1.25,'sides'],['gob',2,1.25,'front']],[['hat',6,1.2,'ring'],['drum',1,1.3,'back']],[['candy',1,1.6,'back'],['gobjar',3,1.25,'sides'],['gob',4,1.25,'front']]],
   haz:[['roll',{gap:5.5,look:P.barrel,w:1.7,sp:8.5,T:1.15,from:'side',col:'#8a4a34'}]],gift:1},
@@ -90,9 +90,9 @@ export default zoned({no:5,name:'도깨비 장터',bgm:'bgm5',files:['gob','hat'
   // 북 장단에 맞춰 튀어 오르는 널빤지
   this.pk=PLANK.map((u,i)=>{const g=new THREE.Group(),m=paint([[box(4.4,.2,1.5,0,.1,0),'#c98a4e'],[box(4.42,.06,.3,0,.2,-.5),RED],[box(4.42,.06,.3,0,.2,.5),BLU],[box(.18,.24,1.52,-1.9,.12,0),GLD],[box(.18,.24,1.52,1.9,.12,0),GLD]]);m.castShadow=m.receiveShadow=true;g.add(m);g.position.set(cx(-u),.02,-u);g.rotation.y=Math.atan2(cx(-u-1)-cx(-u+1),-2)+Math.PI;W.add(u,g);return{g,m,u,p:V(cx(-u),0,-u),q:0}})},
  kinds:['gob','hat','drum','candy','gobjar','dtrio'],
- boss:()=>new Boss,bossName:['씨름을 좋아하는 도깨비 대장','뚝딱이'],wonSay:'뚝딱이가 친구가 됐어요',bossSay:'놓친 방망이를 주워서 뚝딱이에게 되갚아요',
+ boss:()=>new Boss,bossName:['씨름을 좋아하는 도깨비 대장','뚝딱이'],wonSay:'뚝딱이가 친구가 됐어요',bossSay:'떨어진 방망이를 주워 뚝딱이를 쳐요',
  reset(){for(const o of lie)X.scene.remove(o.g);for(const m of big)X.scene.remove(m);lie=[];big=[];letGo();first=did=lit=0;cool=0;wT=.4;jy=jv=air=0;for(const l of this.lp){l.on=0;l.l.material.color.set(0x39405e)}for(const p of this.pk){p.m.position.y=0;p.q=0}},
- enter(i){if(i==0)say('도깨비가 떨어뜨린 방망이를 주워 뚝딱! 쳐요',3.4);if(i==1)say('감투 쓴 도깨비는 숨었다가 뚜렷해질 때 덤벼요',2.8);if(i==3)cool=0},
+ enter(i){if(i==0)say('도깨비가 떨어뜨린 방망이를 주워 뚝딱! 쳐요',3.4);if(i==1)say('모자 쓴 도깨비는 숨었다가 잘 보일 때 덤벼요',2.8);if(i==3)cool=0},
  upd(dt){clubs(dt);const me=X.me;
   // 널빤지: 네 박마다 번갈아 튀어 오른다
   for(const[i,p]of this.pk.entries()){if(Math.abs(me.pos.z-p.p.z)>24)continue;const q=(G.t+i*.816)%1.632,y=q<.09?q/.09*.75:.75*Math.exp(-(q-.09)*7)*Math.abs(Math.cos((q-.09)*9));p.m.position.y=y+(q>1.2?Math.sin(q*60)*.025:0);if(q<p.q){const d=Math.abs(me.pos.z-p.p.z);if(d<14){S.heavy(.45);X.fx.dust(p.p,8,1.8)}if(d<1&&Math.abs(me.pos.x-p.p.x)<2.3&&me.st!='skill'&&me.st!='ult'){jv=9.4;jy=.1;air=1;S.flap();S.ready();num(V(me.pos.x,2.4,me.pos.z),'널뛰기!','#ffd45a',1.4);X.fx.ring(p.p,2.6,'#ffe38a',.4)}for(const f of X.foes)if(f.on&&Math.abs(f.pos.z-p.p.z)<1.1&&Math.abs(f.pos.x-p.p.x)<2.4)f.take(6,Math.PI,2,12)}p.q=q}
@@ -102,5 +102,5 @@ export default zoned({no:5,name:'도깨비 장터',bgm:'bgm5',files:['gob','hat'
   if(u>LAMP[0]-6&&u<LAMP[1]-2){once('wisp',()=>say('도깨비불을 쳐서 돌려보내면 등불이 켜져요',3));if((wT-=dt)<=0){wT=2.448;const L=this.lp,z=me.pos.z-12,k=Math.random()<.5?1:-1;
    // 셋 가운데 하나만 영웅에게 온다. 날아올 길을 먼저 보여 준다
    for(let i=0;i<3;i++){const x=cx(z)+k*rnd(-.6,.6)+(i-1)*1.7,p=V(x,0,z),q=me.pos.clone();q.x+=(i-1)*2.3;const a=dirTo(p,q),w=X.fx.warn('line',p,a,1,15,1.02+i*.204);X.haz.push({t:.816+i*.204,foe:1,kill(){for(const e of w)e.kill=1},f(){wisp(p,a,{sp:9,life:1.7,back(s){const l=L.filter(q=>!q.on).sort((a,b)=>a.u-b.u)[0];if(!l)return;l.on=1;const a=dirTo(s.p,l.p),d=Math.hypot(l.p.x-s.p.x,l.p.z-s.p.z);s.v.copy(fwd(a,17));s.v.y=(l.p.y-s.p.y)/(d/17);s.o.life=d/17;X.haz.push({t:d/17,f(){l.l.material.color.set(0xffffff);S.open();X.fx.ball(l.p,1.6,'#ffb45a',.35);X.fx.burst(l.p,14,['#ffd45a','#ff6a40'],{sp:6});X.drops.push(mkDrop(l.p,++lit==3?'heart':'star'));if(lit==6)shout('장터에 불이 환해요!','#ffd45a')}})}})}})}}}
-  if(u>PLANK[0]-5&&u<PLANK[3])once('plank',()=>say('널빤지가 튀어 오를 때 밟으면 붕 날아요',3));
+  if(u>PLANK[0]-5&&u<PLANK[3])once('plank',()=>say('나무판이 튀어 오를 때 밟으면 붕 날아요',3));
   if(u>this.mid+1)once('in',()=>shout('등불 장터로','#ffb45a'))}});

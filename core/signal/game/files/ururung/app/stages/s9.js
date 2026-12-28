@@ -1,7 +1,7 @@
 // 9번 스테이지 「버섯 늪」: 안개 낀 물가 → 등불버섯 숲 → 꿀꺽의 늪. 냠냠이에게 버섯을 날려 먹여 그 힘을 거꾸로 쓴다
 import * as THREE from 'three';
 import {G,X,V,rnd,clamp,dirTo,fwd,inp} from '../state.js';import {S} from '../sound.js';import {cx,hw,lim,BC,BR} from '../level.js';import {say,shout,num,hurt,shake,hit} from '../combat.js';import {mkDrop} from '../mobs.js';import {blast} from '../brains.js';import {roll,safe} from '../hazards.js';import {T} from '../fx.js';import {paint} from './s7.js';
-import {DF,snd,puffFire,ooze,dry,kitReset,kitUpd,icePath} from './s9kit.js';import {Boss} from './s9boss.js';
+import {DF,snd,puffFire,ooze,dry,kitReset,kitUpd,icePath,clearIce} from './s9kit.js';import {Boss} from './s9boss.js';
 const lv=(a,b,c)=>[a,b,c][DF()];
 // ---------- 장치 ----------
 const HOP=[66,70.6,75.2,79.8],LAND=84.5,PAD=[[17.2,-1],[24.4,1],[96,1],[103,-1]],BUB=[[111,1,1.25],[115.5,1,1.25],[120,3,1.7]],SEEP=[[31.5,-1],[34,1],[36.5,-1],[39,1],[41.5,-1]];
@@ -29,10 +29,10 @@ let rayG;const ray=()=>{rayG||=(()=>{const c=document.createElement('canvas');c.
 const NOISE='float h(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5);}float n(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+vec2(1,1)),f.x),f.y);}float fb(vec2 p){return n(p)*.55+n(p*2.1+7.)*.28+n(p*4.3+3.)*.17;}';
 // 늪의 방울: 속에 별이 비친다
 const bubM=()=>new THREE.ShaderMaterial({transparent:true,depthWrite:false,uniforms:{t:{value:0},h:{value:0}},vertexShader:'uniform float t;varying vec3 n,v;void main(){vec3 p=position*(1.+.05*sin(t*3.+position.y*4.)+.03*sin(t*5.+position.x*6.));vec4 q=modelViewMatrix*vec4(p,1.);n=normalize(normalMatrix*normal);v=normalize(-q.xyz);gl_Position=projectionMatrix*q;}',fragmentShader:'uniform float t,h;varying vec3 n,v;void main(){float f=pow(1.-abs(dot(n,v)),2.2);vec3 c=mix(vec3(.45,.95,.62),vec3(.95,1.,.75),f);c=mix(c,vec3(.6,.9,1.),.5+.5*sin(n.y*5.+t));float s=smoothstep(.93,.97,dot(n,normalize(vec3(-.45,.6,.65))));gl_FragColor=vec4(mix(c,vec3(1.),max(s,h)),.16+.75*f+s*.8+h*.5);\n#include <colorspace_fragment>\n}'});
-let bubG;function mkBub([u,n,r]){bubG||=new THREE.SphereGeometry(1,24,16);const m=new THREE.Group(),b=new THREE.Mesh(bubG,bubM()),st=mkDrop(V(0,-99,0),'star').m;X.scene.remove(st);st.position.set(0,0,0);st.scale.setScalar(1.6);m.add(b,st);m.position.set(cx(-u),-r,-u);X.scene.add(m);const o={p:m.position,r:r,m,u,n,R:r,b,st,t:0,h:0,on:true,strike(){if(!o.on)return;o.n--;o.h=1;snd.bubble(4-o.n);X.fx.ring(o.p,r*1.5,'#d8ffb0',.3);o.t2=.2;if(o.n<=0)pop(o)}};X.props.push(o);return o}
+let bubG;function mkBub([u,n,r]){bubG||=new THREE.SphereGeometry(1,24,16);const m=new THREE.Group(),b=new THREE.Mesh(bubG,bubM()),st=mkDrop(V(0,-99,0),'star').m;X.scene.remove(st);st.position.set(0,0,0);st.scale.setScalar(1.6);m.add(b,st);m.position.set(cx(-u),-r,-u);m.addEventListener('removed',()=>b.material.dispose());X.scene.add(m);const o={p:m.position,r:r,m,u,n,R:r,b,st,t:0,h:0,on:true,strike(){if(!o.on)return;o.n--;o.h=1;snd.bubble(4-o.n);X.fx.ring(o.p,r*1.5,'#d8ffb0',.3);o.t2=.2;if(o.n<=0)pop(o)}};X.props.push(o);return o}
 const pop=o=>{o.on=false;X.scene.remove(o.m);X.props=X.props.filter(q=>q!==o);const c=V(o.p.x,.8,o.p.z);snd.poong(5);snd.bubble(6);S.jar();shake(.25);X.fx.ball(c,o.R*1.6,'#c8ffb0',.3);X.fx.burst(c,26,['#d8ffb0','#9ff0d0','#fff'],{sp:9,size:.4});num(V(c.x,2.6,c.z),'퐁!','#d8ffb0',1.6);X.drops.push(mkDrop(o.p,X.me.hp<4?'heart':'star'));if(o.R>1.5)for(const k of[-1,1])X.drops.push(mkDrop(V(o.p.x+k,0,o.p.z),'star'))};
 // 싸움터마다 빛이 다르다 [해, 둘레 빛, 안개]
-const MOOD=[[[1,1,1],[1,1,1],[1,1,1]],[[1.12,1.02,.78],[1.05,1.02,.86],[1.18,1.08,.80]],[[1.22,.86,.62],[1.12,.92,.80],[1.35,.92,.66]],[[.72,.98,1.25],[.80,1.0,1.18],[.80,1.05,1.35]],[[1.02,1.15,.62],[.95,1.12,.76],[1.15,1.45,.62]],[[1.05,1,1.02],[1,1,1.04],[1.05,.98,1.1]]];
+const MOOD=[[[1,1,1],[1,1,1],[1,1,1]],[[1.12,1.02,.78],[1.05,1.02,.86],[1.18,1.08,.80]],[[1.22,.86,.62],[1.12,.92,.80],[1.35,.92,.66]],[[.72,.98,1.25],[.80,1.0,1.18],[.80,1.05,1.35]],[[1.02,1.15,.62],[.95,1.12,.76],[1.15,1.45,.62]],[[1.05,1,1.02],[1,1,1.04],[1.05,.98,1.1]]].map(q=>q.flat());
 const ZN=[
  {a:13,b:28,w:5.6,n:'방울 물가',haz:[podFall,['fall',{...podFall[1],gap:4,n:2,hard:1}]],waves:[[['bmush',6,1.15,'front']],[['nyam',2,1.5,'back'],['bmush',4,1.15,'blob']],[['bmush',4,1.15,'ring'],['nyam',3,1.45,'sides']]]},
  {a:46,b:62,w:6,n:'불버섯 마당',haz:[[fire,{gap:3.8}],['fall',{...podFall[1],gap:4,n:2,hard:1}]],waves:[[['fmush',6,1.2,'front']],[['nyam',2,1.5,'back'],['fmush',5,1.2,'blob'],['bmush',2,1.15,'sides']],[['nyam',2,1.45,'sides'],['fmush',4,1.2,'ring'],['bmush',2,1.15,'front']]],hard:[[['fmush',5,1.2,'front'],['imush',2,1.25,'back'],['nyam',1,1.45,'sides']],[['nyam',2,1.45,'sides'],['fmush',4,1.2,'blob'],['bmush',2,1.15,'back']],[['nyam',3,1.45,'sides'],['fmush',4,1.2,'ring'],['imush',2,1.25,'back']]],gift:1},
@@ -57,16 +57,18 @@ export default{no:9,name:'버섯 늪',bgm:'bgm9',files:['fmush','imush','bmush',
   this.wt=new THREE.Mesh(new THREE.PlaneGeometry(70,120).rotateX(-Math.PI/2).translate(0,0,-28),new THREE.ShaderMaterial({fog:false,uniforms:{t:{value:0},f:{value:new THREE.Color},s:{value:new THREE.Color}},vertexShader:'varying vec3 w;varying float d;void main(){vec4 q=modelMatrix*vec4(position,1.);w=q.xyz;vec4 m=viewMatrix*q;d=-m.z;gl_Position=projectionMatrix*m;}',fragmentShader:'uniform float t;uniform vec3 f,s;varying vec3 w;varying float d;'+NOISE+'void main(){vec2 p=w.xz;float a=fb(p*.42+vec2(t*.05,t*.03)),b=fb(p*.42+vec2(.16,.2)+vec2(t*.05,t*.03));float l=(b-a)*3.;vec3 c=mix(vec3(.10,.22,.15),vec3(.26,.40,.22),smoothstep(.3,.7,a));c=mix(c,s,clamp(.30+l*.9,0.,.7));float g=smoothstep(.60,.66,fb(p*.75+9.));c=mix(c,mix(vec3(.36,.52,.16),vec3(.62,.76,.28),n(p*9.)),g*.9);c+=smoothstep(.93,1.,sin(l*9.+t*1.4)*.5+.5)*.10*(1.-g);gl_FragColor=vec4(mix(c,f,smoothstep(16.,50.,d)),1.);\n#include <colorspace_fragment>\n}'}));this.wt.frustumCulled=false;W.s.add(this.wt);
   // 밟으면 튀는 갓. 줄마다 왼쪽과 오른쪽 둘
   this.cp=[];const src=W.mesh('bcap');src.updateWorldMatrix(true,false);const bb=new THREE.Box3().setFromObject(src),k=2.1/(bb.max.x-bb.min.x),mt=new THREE.MeshLambertMaterial({map:src.material.map});for(const u of HOP)for(const sd of[-1,1]){const g=new THREE.Group(),m=new THREE.Mesh(src.geometry,mt);src.matrixWorld.decompose(m.position,m.quaternion,m.scale);const q=new THREE.Group();q.add(m);q.scale.setScalar(k);q.position.y=-.35;g.add(q);g.position.set(cx(-u)+sd*1.2,0,-u);m.receiveShadow=true;W.s.add(g);this.cp.push({g,u,sd,sq:0,v:0})}
-  this.md=[1,1,1,1,1,1,1,1,1]},
+  this.md=[1,1,1,1,1,1,1,1,1];W.s.addEventListener('removed',()=>{kitReset(true);this.cp=this.wt=ride=null;bubs=[]})},
  tick(W,dt,t){// 바닥 그림은 이어 붙는 그림이라 거울처럼 뒤집지 않는다
+  if(G.phase=='walk')for(const s of X.shots)if(!s.mine){s.t=99;s.mine=1;s.m.visible=false}
+  if(!X.me||G.mode=='demo'||G.mode=='tame'||G.mode=='end')clearIce();
   if(!W.rep){W.rep=1;for(const q of['a','b'])for(const n of['floor','side']){const x=W.mt[q][n].map;if(!x.image)W.rep=0;else if(x.wrapS!=THREE.RepeatWrapping){x.wrapS=x.wrapT=THREE.RepeatWrapping;x.needsUpdate=true}}}
   const p=W.sky.position,u=-p.z,k=W.k;this.wt.position.set(p.x,-w0,p.z);this.wt.visible=u<112;const q=this.wt.material.uniforms;q.t.value=t;
-  let i=0;if(X.boss)i=5;else for(let j=0;j<4;j++)if(u>ZN[j].a-7&&u<ZN[j].b+4)i=j+1;const M=MOOD[i].flat();this.md=this.md.map((v,j)=>v+(M[j]-v)*Math.min(1,dt*1.4));const m=this.md;W.sun.color.r*=m[0];W.sun.color.g*=m[1];W.sun.color.b*=m[2];W.hem.color.r*=m[3];W.hem.color.g*=m[4];W.hem.color.b*=m[5];const f=W.top.fog.color;f.r*=m[6];f.g*=m[7];f.b*=m[8];const c=W.sky.material.uniforms.c.value;c.r*=m[6];c.g*=m[7];c.b*=m[8];q.f.value.copy(f);q.s.value.copy(W.sky.material.uniforms.b.value);
+  let i=0;if(X.boss)i=5;else for(let j=0;j<4;j++)if(u>ZN[j].a-7&&u<ZN[j].b+4)i=j+1;const M=MOOD[i],m=this.md;for(let j=0;j<m.length;j++)m[j]+=(M[j]-m[j])*Math.min(1,dt*1.4);W.sun.color.r*=m[0];W.sun.color.g*=m[1];W.sun.color.b*=m[2];W.hem.color.r*=m[3];W.hem.color.g*=m[4];W.hem.color.b*=m[5];const f=W.top.fog.color;f.r*=m[6];f.g*=m[7];f.b*=m[8];const c=W.sky.material.uniforms.c.value;c.r*=m[6];c.g*=m[7];c.b*=m[8];q.f.value.copy(f);q.s.value.copy(W.sky.material.uniforms.b.value);
   for(const c of this.cp){const n=Math.abs(u-c.u)<42;c.g.visible=n;if(!n)continue;c.v+=(-c.sq*260-c.v*9)*dt;c.sq+=c.v*dt;c.g.scale.set(1-c.sq*.35,1+c.sq,1-c.sq*.35)}},
  kinds:['fmush','imush','bmush','nyam'],
  boss:()=>new Boss,bossName:['무엇이든 삼키는 먹보','꿀꺽'],bossSay:'입을 벌리면 통통버섯을 쳐서 넣어요',wonSay:'꿀꺽이 친구가 됐어요',
- reset(){kitReset();ride=null;hn=0;bubs=[];stuck=0},
- enter(i){hn=0;if(i==0)say('통통버섯을 냠냠이에게 날려요! 먹으면 둥실 떠요',3.6);if(i==1)say('불버섯을 먹은 냠냠이는 불을 뿜어요! 세게 치면 퉤',3.4);if(i==2)say('굴러오는 이끼 알은 쳐서 돌려보내요',2.8);if(i==3)say('바닥에서 독이 스며 나와요! 풀빛 웅덩이는 피해요',3)},
+ reset(){kitReset();this.md.fill(1);for(const c of this.cp)c.v=c.sq=0;ride=null;hn=0;bubs=[];stuck=0},
+ enter(i){hn=0;if(i==0)say('통통버섯을 냠냠이에게 날려요! 먹으면 둥실 떠요',3.6);if(i==1)say('불버섯 먹고 불 뿜는 냠냠이! 세게 치면 뱉어요',3.4);if(i==2)say('굴러오는 이끼 알은 쳐서 돌려보내요',2.8);if(i==3)say('바닥에서 독이 나와요! 초록 웅덩이를 피해요',3)},
  upd(dt){kitUpd(dt);const me=X.me;
   // 싸움터 가장자리의 튀는 갓: 밀려온 몬스터가 높이 튄다
   if(G.phase=='fight')for(const[u,sd]of PAD){const x=cx(-u)+sd*(hw(-u)-.7);for(const f of X.foes)if(f.on&&f.sz&&!f.fly&&f.y<.2&&G.t-(f.pdT??-9)>1&&Math.hypot(f.v.x,f.v.z)>2&&Math.hypot(f.pos.x-x,f.pos.z+u)<1.1){f.pdT=G.t;f.vy=f.hvy?8:12;f.v.set(-sd*5,0,rnd(-2,2));f.dz=.5;f.unwarn();if(f.st=='aim')f.st='go';snd.boing(2);X.fx.ring(V(x,0,-u),2,'#7ff5d8',.35)}}
@@ -77,8 +79,8 @@ export default{no:9,name:'버섯 늪',bgm:'bgm9',files:['fmush','imush','bmush',
  bounce(i,sd){const c=this.cp.find(q=>q.u==HOP[i]&&q.sd==sd),me=X.me;c.v=-9;snd.boing(i);S.count(i*2);X.fx.ring(c.g.position,2.2,'#7ff5d8',.35);num(V(me.pos.x,2.6,me.pos.z),['통!','통!!','토옹!','토오옹!'][i],'#b8ffe6',1.2+i*.15);ride={i:i+1,sd,t:0,u0:-me.pos.z,x:me.pos.x,y0:me.y||0,n:(ride?.n||0)+1}},
  walk(u,dt,once){const me=X.me;
   // 첫 길: 발 앞에서 독이 번갈아 스며 나온다
-  for(const[i,[q,sd]]of SEEP.entries())if(i<lv(3,5,5)&&u>q-4.6&&u<q)once('sp'+i,()=>{if(!i)say('독이 스며 나와요! 마른 쪽으로 걸어요',2.6);ooze(V(cx(-q)+sd*1.25,0,-q),1.25,1.1,3)});
-  if(u>HOP[0]-5&&u<HOP[0])once('cap',()=>{say('버섯 갓을 밟으면 통통 튀어요! 좌우로 골라 봐요',3);HOP.forEach((q,i)=>X.drops.push(mkDrop(V(cx(-q-2.3)+(i%2?1.2:-1.2),0,-q-2.3),i==2&&me.hp<4?'heart':'star')))});
+  for(const[i,[q,sd]]of SEEP.entries())if(i<lv(3,5,5)&&u>q-4.6&&u<q)once('sp'+i,()=>{if(!i)say('독이 나와요! 마른 땅으로 걸어요',2.6);ooze(V(cx(-q)+sd*1.25,0,-q),1.25,1.1,3)});
+  if(u>HOP[0]-5&&u<HOP[0])once('cap',()=>{say('버섯을 밟고 통통! 왼쪽이나 오른쪽으로 밀어요',3);HOP.forEach((q,i)=>X.drops.push(mkDrop(V(cx(-q-2.3)+(i%2?1.2:-1.2),0,-q-2.3),i==2&&me.hp<4?'heart':'star')))});
   if(!ride&&me.st!='skill'&&me.st!='ult')for(const c of this.cp)if(Math.abs(me.pos.z+c.u)<.95&&Math.abs(me.pos.x-c.g.position.x)<1.05&&(me.y||0)<.6){this.bounce(HOP.indexOf(c.u),c.sd);break}
   // 늪 방울이 길을 막는다. 치면 퐁. 오래 서 있으면 저절로 터진다
   if(u>BUB[0][0]-9&&u<BUB[2][0]+3)once('bub',()=>{bubs=BUB.map(mkBub);say('늪 방울을 쳐서 길을 열어요',2.6)});

@@ -86,7 +86,7 @@ export default zoned({no:7,name:'천둥 하늘길',bgm:'bgm7',files:['bat','shee
  kinds:['tbat','sheep','monkey','ttoad','rain','mdrum'],
  boss:()=>new Boss,bossName:['하늘을 지키는 큰 용','마루'],wonSay:'마루가 친구가 됐어요',bossSay:'따라오는 번개를 마루에게 끌고 가요',
  reset(){for(const q of this.sl){q.go=0;q.m.visible=false}sT=2.2;edge=0;pushT=0;ride=null;for(const q of this.pd)q.g.position.set(cx(-q.a),0,-q.a)},
- enter(i){sT=i?2:1.4;if(i==0)say('번개가 따라와요! 몬스터 쪽으로 끌고 가서 피해요',3.4);if(i==1)say('북 치는 원숭이부터 잡아요! 모두 빨라져요',2.8)},
+ enter(i){sT=i?2:1.4;if(i==0)say('번개가 따라와요! 몬스터 쪽으로 달리다 피해요',3.4);if(i==1)say('북 치는 원숭이부터 잡아요! 적이 빨라져요',2.8)},
  upd(dt){const me=X.me;
   if(G.phase=='fight'&&G.left>0&&X.foes.some(f=>f.on)&&(sT-=dt)<=0&&room()){sT=[4.2,5.6,5.6,4.4][G.zone];chase();if(G.zone==3)X.haz.push({t:.612,foe:1,f(){if(G.phase=='fight'&&room())chase({lead:.35})}})}
   for(const q of this.pd){const near=Math.abs(me.pos.z+q.a)<20||ride?.q===q;q.g.visible=near||Math.abs(me.pos.z+q.a)<45;if(ride?.q!==q){q.g.position.y=.05+Math.sin(G.t*2.4+q.a)*.05;if(near&&Math.random()<.5){const a=rnd(0,6.28);X.fx.p(q.g.position.x+Math.cos(a)*1.5,.2,q.g.position.z+Math.sin(a)*1.5,-Math.sin(a)*1.6,4,Math.cos(a)*1.6,.6,.35,'#dffcff',-1)}}}

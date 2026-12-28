@@ -5,7 +5,7 @@ more(1);
 export default zoned({no:1,name:'밤나무 숲',files:['boss','mob','burr','bat','toad','pine','rock','jar','gate'],par:300,
  curve:u=>2.4*Math.sin(u/15)+.9*Math.sin(u/8.3+1),door:155.5,spring:149,mid:MID,
  zones:[
- {a:13,b:28,w:5.2,n:'숲 들머리',
+ {a:13,b:28,w:5.2,n:'숲 입구',
   fl:{tex:'path',tint:0xc8f0ff,cover:.78,sc:.7},md:{top:0x7fb0e0,mid:0xffe0b8,bot:0xfff6dc,fog:0xf6dcb4,sun:0xfff0cc,si:3.3},waves:[[['mob',9,.72,'blob']],[['mob',2,1.05,'left'],['mob',3,.72,'left'],['mob',2,1.05,'right'],['mob',3,.72,'right']],[['mob',8,.72,'lanes'],['roll',2,1.05,'back']]],
   hard:[[['mob',9,.72,'blob'],['roll',1,1.05,'back']],[['burr',2,1.05,'back'],['mob',6,.72,'lanes'],['roll',2,1.05,'sides',.6]],[['tower',1,2.1,'back'],['mob',6,.72,'ring']]],
   haz:[['fall',{gap:5.5,look:P.chestnut,r:1.3,T:1.2,col:'#8a6a3a'}]]},
@@ -30,11 +30,11 @@ export default zoned({no:1,name:'밤나무 숲',files:['boss','mob','burr','bat'
   for(let i=0;i<9;i++){const u=-8+i*11,sd=i%2?1:-1;if(u<MID-6)rock.push({u,x:cx(-u)+sd*(hw(-u)+1),y:-.25,s:.32,r:i})}
   W.put('pine',4.6,pine);W.put('rock',3.1,rock);W.glow(glow,0x35ffe0);W.tufts(0x9ccc5a)},
  kinds:['mob','burr','roll','bat','toad','king','tower'],
- boss:()=>new Boss,bossName:['보랏빛 수정에 홀린 오소리','우르소리'],wonSay:'우르소리가 친구가 됐어요',bossSay:'보랏빛 수정 셋을 깨요. 어디부터 깰까요?',
+ boss:()=>new Boss,bossName:['보라색 수정에 홀린 오소리','우르소리'],wonSay:'우르소리가 친구가 됐어요',bossSay:'보라색 수정 셋을 깨요. 뭐부터 깰까요?',
  reset(){rollT=0;fallT=.8},
  king(spawn){S.roar();say('왕도톨이가 친구들을 불러요!',2);spawn([['mob',10,.72,'ring']])},
  walk(u,dt,once){const me=X.me;
   // 내리막에서 굴러 내려오는 도톨이들
-  if(u>ROLLS[0]-5&&u<ROLLS[1]-3){once('roll',()=>say('도톨이가 굴러와요! 줄에서 비키거나 쳐서 되돌려요',3));if((rollT-=dt)<=0){rollT=1.22;const lane=clamp(me.pos.x-cx(me.pos.z)+rnd(-1.4,1.4),-2.3,2.3),n=Math.random()<.4?2:1;for(let i=0;i<n;i++){const L=n>1?(i?1.7:-1.7):lane,zz=me.pos.z-17-i*2;X.fx.warn('line',V(cx(me.pos.z-9)+L,0,me.pos.z-10),0,1.15,12,1);const m=new Mob(cx(zz)+L,zz,'run',1.05);m.lane=L;m.spd=10.5;X.foes.push(m)}}}
+  if(u>ROLLS[0]-5&&u<ROLLS[1]-3){once('roll',()=>say('도톨이가 굴러와요! 줄을 피하거나 쳐서 돌려보내요',3));if((rollT-=dt)<=0){rollT=1.22;const lane=clamp(me.pos.x-cx(me.pos.z)+rnd(-1.4,1.4),-2.3,2.3),n=Math.random()<.4?2:1;for(let i=0;i<n;i++){const L=n>1?(i?1.7:-1.7):lane,zz=me.pos.z-17-i*2;X.fx.warn('line',V(cx(me.pos.z-9)+L,0,me.pos.z-10),0,1.15,12,1);const m=new Mob(cx(zz)+L,zz,'run',1.05);m.lane=L;m.spd=10.5;X.foes.push(m)}}}
   if(u>FALLS[0]-3&&u<FALLS[1]+1){once('fall',()=>say('천장에서 바위가 떨어져요! 동그라미에서 벗어나요',3));if((fallT-=dt)<=0){fallT=.62;const c=V(me.pos.x+me.v.x*.75+rnd(-1.6,1.6),0,me.pos.z+me.v.z*.75+rnd(-1.8,1.2));lim(c,.6,true);rockFall(c,1.35)}}
   if(u>MID+2)once('cave',()=>shout('굴 속으로','#7ff5ea'))}});

@@ -4,7 +4,7 @@ import {G,X,V,rnd,clamp,dirTo,fwd,angd,fit,haz,lasting} from '../state.js';impor
 import {Guard,late,lateRun,keep,off} from '../boss.js';import {shoot} from '../mobs.js';import {skin} from '../actor.js';import {blastSoon,lineSoon} from '../brains.js';import {fall,safe} from '../hazards.js';import {chase,paint} from './s7.js';
 // 하늘에서 떨어지는 여의주
 const plG=new THREE.IcosahedronGeometry(.62,2),plA=new THREE.MeshLambertMaterial({color:0xffe9a0,emissive:0xffb52a,emissiveIntensity:.55}),plR=new THREE.TorusGeometry(.92,.07,6,28),plB=new THREE.MeshBasicMaterial({color:0x6fd0ff}),pearl=()=>{const g=new THREE.Group(),r=new THREE.Mesh(plR,plB),q=new THREE.Mesh(plR,plB);r.rotation.x=1.1;q.rotation.set(-1.1,.6,0);g.add(new THREE.Mesh(plG,plA),r,q);return g},WARM=pearl();WARM.visible=false;
-const PARTS=[{n:'이마 구슬',ang:0,at:[0,2.85,.12]},{n:'등 비늘',ang:0,at:[0,2,-3]},{n:'여의주',ang:0,at:[0,.75,1.75]}];
+const PARTS=[{n:'이마 구슬',ang:0,at:[0,2.85,.12]},{n:'등 비늘',ang:0,at:[0,2,-3]},{n:'구슬',ang:0,at:[0,.75,1.75]}];
 // 고개를 드는 높이와, 잘린 목 아래에서 몸으로 휘어 내려가는 마디 셋 [앞뒤, 위아래, 옆]
 const HIGH=1.75,NECK=[[.1,-.25,0],[-.75,-.8,.25],[-1.85,-.75,.7]];
 const N=9,GAP=1.28;let bG,bM;
@@ -46,7 +46,7 @@ export class Boss extends Guard{
  // ---------- 등에 타기 ----------
  // 필살기가 끝나야 탄다. 도중에 태우면 느려진 시간이 돌아오지 않는다
  board(){lateRun(9,()=>{if(X.me.st=='ult')return false;this.pass=0;this.mount();return true})}
- mount(){this.calmDown();S.ultIn?.();S.chain(2);shout('마루 등에 올라탔다!','#ffe36b');G.answers++;this.ride={t:0,a:Math.atan2(this.pos.x-BC.x,this.pos.z-BC.z),r:off(this.pos)};this.st='down';this.t=5.2;this.fn=null;this.ghost=1;this.trail=1;X.me.st='idle';X.me.sk=null;X.me.armor=0;X.me.g.visible=true;for(const f of X.foes)if(f!==this&&f.on)f.far=9;say('지금이에요! 등의 수정을 마음껏 쳐요',2.6)}
+ mount(){this.calmDown();S.ultIn?.();S.chain(2);shout('마루 등에 올라탔다!','#ffe36b');G.answers++;this.ride={t:0,a:Math.atan2(this.pos.x-BC.x,this.pos.z-BC.z),r:off(this.pos)};this.st='down';this.t=5.2;this.fn=null;this.ghost=1;this.trail=1;X.me.st='idle';X.me.sk=null;X.me.armor=0;X.me.g.visible=true;for(const f of X.foes)if(f!==this&&f.on)f.far=9;say('지금이에요! 등에 붙은 수정을 쳐요',2.6)}
  riding(dt){const q=this.ride,me=X.me;q.t+=dt;q.a+=dt*1.35;q.r+=(6.6-q.r)*Math.min(1,dt*2.5);const x=BC.x+Math.sin(q.a)*q.r,z=BC.z+Math.cos(q.a)*q.r;this.tyaw=Math.atan2(x-this.pos.x,z-this.pos.z);this.pos.x+=(x-this.pos.x)*Math.min(1,dt*7);this.pos.z+=(z-this.pos.z)*Math.min(1,dt*7);const s=this.seg[2].p,k=Math.min(1,dt*(q.t<.4?8:22));me.pos.x+=(s.x-me.pos.x)*k;me.pos.z+=(s.z-me.pos.z)*k;me.v.set(0,0,0);me.hurtT=Math.max(me.hurtT,.04);for(let i=0;i<2;i++){const g=this.seg[(Math.random()*N)|0].p;X.fx.p(g.x+rnd(-1,1),rnd(.2,2),g.z+rnd(-1,1),0,1,0,.5,.6,i?'#ffffff':'#fff27a')}for(const f of X.foes)if(f!==this&&f.on&&f.sz&&f.pos.distanceTo(this.pos)<2.2&&G.t-(f.rT||-9)>.6){f.rT=G.t;f.take(20,dirTo(this.pos,f.pos),8,9)}if(this.t<.1||q.t>5.4)this.endRide()}
  endRide(){if(!this.ride)return;this.ride=null;this.trail=0;this.ghost=0;const me=X.me;me.y=0;me.inv=Math.max(me.inv,.0);me.hurtT=Math.max(me.hurtT,.8);const q=dirTo(this.pos,BC);me.pos.copy(this.pos).add(fwd(q,3.6));me.pos.y=0;X.fx.ring(me.pos,2,'#ffffff',.3);X.fx.dust(me.pos,10,.6)}
  // ---------- 친구들의 합동 공격 ----------
@@ -68,7 +68,7 @@ export class Boss extends Guard{
   // 번개 셋이 따라온다. 마루는 물러나서 노려보니 끌고 가야 맞는다
   if(k=='bolt'){this.t=5.4;S.roar();this.jaw=-.35;this.alt=2.1;say('번개를 마루에게 끌고 가요!',2);const from=dirTo(me.pos,p),to=V(BC.x,0,BC.z).add(fwd(from,6.4));let t=0;this.fn=dt=>{t+=dt;if(t<1.4&&p.distanceTo(to)>.3)p.addScaledVector(fwd(dirTo(p,to)),dt*Math.min(6,p.distanceTo(to)*4));this.tyaw=dirTo(p,me.pos)};for(let i=0;i<3;i++)late(.5+i*1.43,()=>chase({r:2,foes:0,onLand:c=>{for(const f of X.foes)if(f!==this&&f.on&&f.pos.distanceTo(c)<2.2+f.r)f.take(45,dirTo(c,f.pos),3,9);if(c.distanceTo(p)<2+this.r)this.zap()}}));late(5,()=>{this.jaw=0;this.alt=HIGH})}
   // 상: 하늘에서 여의주 셋이 떨어지고, 떨어진 자리에서 네 갈래 번개를 쏜다
-  if(k=='pearl'){this.t=5.4;this.jaw=-.5;this.alt=2.5;S.roar();const w=rnd(0,1.57),L=[],o0=rnd(0,6.283);for(let i=0;i<3;i++)late(.2+i*1.3,()=>{let c=me.pos.clone();if(i){for(let n=0;n<12;n++){c=me.pos.clone().add(fwd(o0+i*2.4+n*.52,3));keep(c,1.6);if(L.every(q=>q.distanceTo(c)>3.2))break}}c.y=0;keep(c,1.6);L.push(c);fall(c,{r:1.6,T:1.1,look:pearl,col:'#ffe9a0',foes:10,on:()=>this.cross(c,w)})});late(4,()=>{this.jaw=0;this.alt=HIGH});if(!this.told7){this.told7=1;say('여의주에서 번개가 네 갈래로 나가요!',2.4)}}
+  if(k=='pearl'){this.t=5.4;this.jaw=-.5;this.alt=2.5;S.roar();const w=rnd(0,1.57),L=[],o0=rnd(0,6.283);for(let i=0;i<3;i++)late(.2+i*1.3,()=>{let c=me.pos.clone();if(i){for(let n=0;n<12;n++){c=me.pos.clone().add(fwd(o0+i*2.4+n*.52,3));keep(c,1.6);if(L.every(q=>q.distanceTo(c)>3.2))break}}c.y=0;keep(c,1.6);L.push(c);fall(c,{r:1.6,T:1.1,look:pearl,col:'#ffe9a0',foes:10,on:()=>this.cross(c,w)})});late(4,()=>{this.jaw=0;this.alt=HIGH});if(!this.told7){this.told7=1;say('구슬에서 번개가 네 갈래로 나가요!',2.4)}}
   // 머리로 덥석 두 번
   if(k=='bite'){this.t=3.7;for(let v=0;v<2;v++)late(v*1.6,()=>{const c=me.pos.clone();c.y=0;keep(c,1.4);const s=p.clone();this.tyaw=dirTo(p,c);this.jaw=-.45;this.alt=2.4;S.warn();const w=fx.warn('circle',c,0,3.2,0,1.2);let t=0;lateRun(9,dt=>{t+=dt;if(t>.98){const u=clamp((t-.98)/.22,0,1);this.jaw=.7;this.alt=.1;this.fast=14;const q=dirTo(s,c),l=Math.max(0,s.distanceTo(c)-1);p.copy(s).add(fwd(q,l*u*u))}if(t<1.2)return false;this.fast=0;this.jaw=0;this.alt=HIGH;boom(c,3,.9);S.slam(2);if(me.pos.distanceTo(c)<3.3)hurt(c);return true},()=>{this.jaw=0;this.fast=0;for(const e of w)e.kill=1})})}
   // 번개 구슬: 쳐서 되돌릴 수 있다
@@ -76,7 +76,7 @@ export class Boss extends Guard{
   // 긴 돌진 셋: 피하거나 머리를 쳐서 되받는다
   if(k=='rush'){this.t=9;this.ghost=1;const go=v=>{// 곧은 줄이 방의 둥근 벽에 닿는 데까지
     const s=p.clone(),b=dirTo(p,me.pos),f=fwd(b),R=BR-1.6,ox=s.x-BC.x,oz=s.z-BC.z,m=ox*f.x+oz*f.z,L=Math.max(1,-m+Math.sqrt(Math.max(0,m*m-ox*ox-oz*oz+R*R))),to=s.clone().addScaledVector(f,L);this.tyaw=b;this.jaw=-.35;this.alt=1.9;const w=fx.warn('line',s,b,3.6,L+1.6,1.2);S.wind(1);S.warn();let t=0,h=0,pr=null;
-    lateRun(9,dt=>{t+=dt;if(t<1.2)return false;if(!pr){pr=1;this.trail=1;this.jaw=.35;this.alt=1.2;this.fast=12;S.roar();S.whoosh();X.props.push({maru:1,p,r:1.7,strike:()=>{if(h)return;h=2;G.reflect++;S.jar();S.perfect();num(V(me.pos.x,2.6,me.pos.z),'되받았다!','#7ff5ea',1.5);X.fx.star(V(p.x,1.4,p.z),4,'#7ff5ea',.2);shake(.5);this.flash=1}})}
+    lateRun(9,dt=>{t+=dt;if(t<1.2)return false;if(!pr){pr=1;this.trail=1;this.jaw=.35;this.alt=1.2;this.fast=12;S.roar();S.whoosh();X.props.push({maru:1,p,r:1.7,strike:()=>{if(h)return;h=2;G.reflect++;S.jar();S.perfect();num(V(me.pos.x,2.6,me.pos.z),'받아쳤다!','#7ff5ea',1.5);X.fx.star(V(p.x,1.4,p.z),4,'#7ff5ea',.2);shake(.5);this.flash=1}})}
      const u=clamp((t-1.2)/.55,0,1);p.lerpVectors(s,to,u*u*(3-2*u));for(let i=0;i<2;i++)fx.p(p.x+rnd(-1,1),rnd(.2,2),p.z+rnd(-1,1),0,1,0,.45,.7,i?'#eaf6ff':'#fff27a');
      // 머리에 닿으면 다친다. 주황 줄 밖은 다치지 않는다
      const dx=me.pos.x-s.x,dz=me.pos.z-s.z;if(!h&&p.distanceTo(me.pos)<1.6&&dx*f.x+dz*f.z>-.3){const n=G.hurt;hurt(p);if(G.hurt>n)h=1}
