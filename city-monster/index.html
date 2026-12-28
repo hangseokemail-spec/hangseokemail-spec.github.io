@@ -663,6 +663,15 @@ body:has(#pause[style*="flex"]) #toast{visibility:hidden}
 /* v4.7.3: 낱말이 줄 끝에서 갈라지지 않게, 잠긴 무기는 설명 대신 여는 방법만 */
 body{word-break:keep-all;overflow-wrap:anywhere}
 .wc.lock{opacity:1;background:#efebf6;box-shadow:none}.wc.lock>*{opacity:.5}.wc.lock>small{display:none}.wc.lock::after{position:static;grid-column:1/-1;display:block;background:none;padding:2px 0 0;text-align:left}
+/* 공략 안내 글 뒤에 어두운 바탕 */
+#game #hint:not(:empty){width:fit-content;margin:0 auto;padding:4px 12px;border-radius:12px;background:rgba(20,18,31,.66)}
+/* 가로 전투: 무기는 왼쪽 아래, 기술은 오른쪽 끝에 세로로. 가운데는 보스와 조준 원만 */
+@media(max-height:500px) and (orientation:landscape){#game #arms{left:calc(12px + env(safe-area-inset-left));right:auto;justify-content:flex-start;gap:10px}#game #skills{flex-direction:column;gap:8px;right:calc(12px + env(safe-area-inset-right));bottom:var(--ab)}#game #hint{left:calc(12px + env(safe-area-inset-left));right:auto;max-width:300px;margin:0;bottom:calc(var(--ab) + 88px)}#game #hz,#game #praise{right:calc(84px + env(safe-area-inset-right))}#game #tut{left:calc(206px + env(safe-area-inset-left));right:calc(84px + env(safe-area-inset-right));justify-content:center}}
+@media(max-width:620px) and (max-height:500px) and (orientation:landscape){#game #banner{right:84px}}
+@media(max-height:500px) and (orientation:landscape){#game:has(#banner[style*="block"]) #hint{visibility:hidden}}
+@media(max-width:620px) and (max-height:500px) and (orientation:landscape){body #toast{left:334px}}
+@media(max-width:620px) and (max-height:500px) and (orientation:landscape){#game #hint{max-width:268px;font-size:14px}#game:has(#hz[style*="flex"]) #combo{visibility:hidden}#game #praise{left:200px;right:78px}#game #praise small{white-space:normal}}
+@media(max-width:620px) and (max-height:500px) and (orientation:landscape){#game #hz{gap:4px 6px}#game #hzB{font-size:18px;padding:8px 10px}}
 </style>
 <section id="armS" class="screen page"><header><h2>무기고</h2><button class="btn ghost sm" data-back>닫기</button></header>
  <p class="lead">바꿀 칸을 고른 뒤 무기를 누르면 그 버튼에 끼워져요. 도감을 채우면 새 발사 장치가 열려요. 흔들기 조작: 앞으로 찌르면 3번 칸, 비행에서 휘두르면 1번 칸 무기가 나가요.</p>
@@ -1050,7 +1059,7 @@ function bossIntro(){if(G.introOn||G.boss||G.bossDone)return;G.introOn=1;const b
  let tm=setTimeout(end,7500);v.onended=end;v.onerror=()=>{clearTimeout(tm);tm=setTimeout(end,3000)};$('bSkip').onclick=end;
  try{prepBossVid();v.currentTime=0;v.muted=!sndOn;const pr=v.play();if(pr)pr.catch(()=>{v.muted=true;v.play().catch(()=>{clearTimeout(tm);tm=setTimeout(end,3000)})})}catch(e){setTimeout(end,2500)}}
 function spawnBoss(now){if(!now){bossIntro();return}const F=FIELDS[G.field],b=byId(bossId());
- G.ease=gnow()+800;const e=G.world?spawnW(b,{spread:.5}):spawn(b,G.field==='sky'?{kind:'f3d',x:F3.px,y:F3.py-10,z:260}:{kind:'dir',az:camH(),el:b.fly?10:4});G.boss=e;e.nextAtk=gnow()+3000;bgmPlay('boss');if(b.skills)$('hint').textContent=b.tip;
+ G.ease=gnow()+800;const e=G.world?spawnW(b,{spread:.5}):spawn(b,G.field==='sky'?{kind:'f3d',x:F3.px,y:F3.py-10,z:260}:{kind:'dir',az:camH(),el:b.fly?10:4});G.boss=e;e.nextAtk=gnow()+3000;bgmPlay('boss');if(b.skills)$('hint').textContent=bossTip(b);
  banner(`보스 등장! ${b.name}`,2000);SFX.wave();
  $('bossBar').style.display='block';$('bossN').textContent=b.name;$('bossF').style.width='100%';$('goal').textContent='';drawHUD()}
 
@@ -1301,7 +1310,7 @@ function bossStagger(e,now){e.stagger=0;clearShots();e.wind=0;e.lunge=0;e.lungeN
 function damage(e,k,d,part=1){if(e.dying||!G||G.dead)return;const now=gnow(),m=e.m,w=WEP[k],fx=w.fx;
  if(e.shield&&!['fire','bolt','bomb','laser'].includes(k)){say(e.sx,e.sy-e.size*.5,'막힘!');SFX.dodge();return}
  let mul=(EFF[k][m.type]||1)*part;const cb=part>0?comboOf(e,k,now):null,just=!!cb&&cbJust(e,cb,now);let crit=!!w.crit&&part===1&&d<e.size*.15;if(cb&&cb.id==='prism')crit=false;if(crit)mul*=w.crit;if(cb)mul*=cb.mul*(just?1.3:1);
- if(e.armor>now){if(cb&&cb.brk){e.armor=0;e.el.classList.remove('armor');banner('용암 갑옷 깨짐!',1300)}else{mul*=.2;if(e.thorn&&part===1&&now-(e.thornT||0)>900){e.thornT=now;later(()=>{if(G&&!e.dying)enemyShot(e,0,{T:1500,col:'#ffb347',dmg:8})},150)}if(now-(e.armorSay||0)>1200){e.armorSay=now;say(e.sx,e.sy-e.size*.55,'갑옷! 물대포→얼음으로 깨요','bad')}}}if(e.sleep)mul*=1.5;if(e.lunge)mul*=1.3;if(e.open>now)mul*=1.5;if(m.act==='tank')mul*=.85;
+ if(e.armor>now){if(cb&&cb.brk){e.armor=0;e.el.classList.remove('armor');banner('용암 갑옷 깨짐!',1300)}else{mul*=.2;if(e.thorn&&part===1&&now-(e.thornT||0)>900){e.thornT=now;later(()=>{if(G&&!e.dying)enemyShot(e,0,{T:1500,col:'#ffb347',dmg:8})},150)}if(now-(e.armorSay||0)>1200){e.armorSay=now;say(e.sx,e.sy-e.size*.55,(c=>c?`갑옷! ${c.r} 콤보로 깨요`:'갑옷이 벗겨질 때까지 버텨요')(myCombo(1)),'bad')}}}if(e.sleep)mul*=1.5;if(e.lunge)mul*=1.3;if(e.open>now)mul*=1.5;if(m.act==='tank')mul*=.85;
  if(e.shield&&(k==='fire'||k==='bomb')){mul*=2;e.shield=0;e.nextShield=now+6000;e.el.classList.remove('shielded');say(e.sx,e.sy-e.size*.6,'껍질 깨짐!','big')}
  const dm=Math.max(1,Math.round(rnd(w.dmg[0],w.dmg[1])*mul));loseHp(e,dm);const lv=cb?3:crit||HEAVY.has(k)?2:part<1||k==='water'?0:1,dir=Math.abs(e.sx-innerWidth/2)<e.size*.08?(Math.random()<.5?-1:1):e.sx<innerWidth/2?-1:1;e.hitDir=dir;hitSnd(k,crit);feel(e,lv,dir,now);if(crit)put('dia',innerWidth/2,innerHeight/2,'',420);if(cb)comboHit(e,cb,now,just);
  if(part===1){G.combo++;say(e.sx+rnd(-20,20),e.sy-e.size*.45,(crit?'챙! ':cb?'':mul>1.25?'잘 통해요! ':mul<.8?'잘 안 통해요… ':'')+dm,crit?'big':'',true)}
@@ -1425,6 +1434,10 @@ const COMBOS=[
  {id:'rod',st:'pinned',a:['arrow'],b:['bolt','chain'],name:'피뢰침',recipe:'화살 → 번개·연쇄 번개',desc:'꽂힌 화살이 번개를 끌어당겨요. 2.5배, 1.5초 찌릿 기절',mul:2.5,test:(e,k,n)=>e.pinned>n&&(k==='bolt'||k==='chain')},
  {id:'bullseye',st:'dazed',a:['quake'],b:['arrow','laser','boomer'],name:'과녁 명중',recipe:'땅울림 → 화살·레이저·부메랑',desc:'어질어질 멈춘 적은 과녁! 무조건 정중앙 2.5배',mul:2.5,test:(e,k,n)=>e.dazed>n&&['arrow','laser','boomer'].includes(k)},
  {id:'galaxy',st:'starry',a:['star'],b:['flare'],name:'은하수',recipe:'별똥 산탄 → 빛 구슬',desc:'별가루가 빛나 은하수로! 2.2배, 별가루 묻은 적 모두 같이 맞아요',mul:2.2,test:(e,k,n)=>e.starry>n&&k==='flare'}];
+// 안내는 지금 끼운 무기로 할 수 있는 것만 말한다
+const hasK=k=>loadout.slice(0,G.D.keys).includes(k)||skillLoad.includes(k),ingN=k=>(WEP[k]||SKILLS[k]).name;
+function myCombo(brk){for(const c of COMBOS){if(brk&&!c.brk)continue;const a=c.a.find(hasK),b=c.b.find(hasK);if(a&&b)return{r:ingN(a)+'→'+ingN(b),n:c.name}}return null}
+function bossTip(b){const c=myCombo(1);return b.id===110?'용암 덩이는 몸을 돌려 피하고, '+(c?`갑옷엔 ${c.r}!`:'갑옷은 벗겨질 때까지 버텨요!'):b.id===111&&!hasK('flare')?'거미줄은 흔들어 털고, 사라지면 레이더를 봐요!':b.id===112&&!hasK('mirror')?'눈덩이는 몸을 돌려 피하고, 눈빛엔 꼼짝 마!':b.tip}
 function comboOf(e,k,n){if(n-(e.cbT||0)<600)return null;return COMBOS.find(c=>c.test(e,k,n))||null}
 // 딱!: 머리 위 상태 고리가 노랗게 바뀐 마지막 0.8초에 맞히기
 const COMBO_REST=3000,JUST=800,cbJust=(e,c,n)=>{const l=stUntil(e,c.st)-n;return l>0&&l<=JUST};
@@ -1476,10 +1489,10 @@ function bossSkill(e,k,now){const W=innerWidth,b=e.m,lv=G.D.lv,sh=(dx,o,ms=0)=>l
   case 'lava':{const L=[[[0,0]],[[-.12,0],[.12,700]],[[-.16,0],[.16,500],[0,1300]]][lv];L.forEach(([d,ms])=>sh(d,{hard:1,T:3300,big:1.25,dmg:16,col:'#ff5a00'},ms));face('atk');patStart(e,'lava',3600+L[L.length-1][1]);break}
   case 'orb':sh(-.1,{hard:1,T:3200,big:1.1,dmg:12,col:'#b388ff'});if(lv===1)sh(.12,{T:2200,col:'#b388ff'},600);if(lv===2)sh(.1,{hard:1,home:1,T:3000,big:1.1,dmg:12,col:'#d08cff'},700);face('atk',900);patStart(e,'orb',3800);break;
   case 'snowball':sh(0,{hard:1,T:lv?3600:4000,big:1.6,dmg:16,col:'#ffffff',curve:lv===2?1:0});if(lv===1){sh(-.2,{T:2400,col:'#e6faff'},400);sh(.2,{T:2400,col:'#e6faff'},700)}if(lv===2)sh(0,{hard:1,T:3400,big:1.4,dmg:14,col:'#ffffff',curve:-1},900);face('atk');patStart(e,'snowball',4600);break;
-  case 'armor':e.armor=now+[6000,10000,10000][lv];e.thorn=lv===2;e.el.classList.add('armor');face('sk2',1600);say(e.sx,e.sy-e.size*.6,lv===2?'가시 용암 갑옷!':'용암 갑옷!','big');if(now>G.armorTip){G.armorTip=now+20000;toast(lv===2?'갑옷을 그냥 때리면 불똥이 튀어와요!\n물대포 → 얼음으로 깨요':'갑옷엔 물대포로 적신 뒤 얼음 — 급랭!',2600)}break;
+  case 'armor':e.armor=now+[6000,10000,10000][lv];e.thorn=lv===2;e.el.classList.add('armor');face('sk2',1600);say(e.sx,e.sy-e.size*.6,lv===2?'가시 용암 갑옷!':'용암 갑옷!','big');if(now>G.armorTip){G.armorTip=now+20000;const c=myCombo(1);toast((lv===2?'갑옷을 그냥 때리면 불똥이 튀어와요!\n':'')+(c?`${c.r} 콤보로 갑옷을 깨요`:'갑옷이 벗겨질 때까지 버텨요'),2600)}break;
   case 'vanish':e.inv=now+6000;e.ghost=0;e.el.classList.add('inv');if(lv>0)for(const o of mons)if(o!==e&&!o.dying&&Math.random()<.6){o.inv=now+5000;o.ghost=0;o.el.classList.add('inv')}
    if(lv===2){e.anc.az=(e.anc.az+(Math.random()<.5?-1:1)*rnd(60,100)+360)%360}
-   face('sk1',1500);toast(lv===2?'사라졌다… 어디로 갔지? 레이더를 봐요! 빛 구슬로 비춰요':'사라졌다! 빛 구슬로 비춰요',1800);later(()=>{if(G&&!e.dying&&e.inv)enemyShot(e,0,{hard:1,T:3000,dmg:12,col:'#b388ff'})},1800);break;
+   face('sk1',1500);toast((lv===2?'사라졌다… 어디로 갔지? 레이더를 봐요!':'사라졌다!')+(hasK('flare')?' 빛 구슬로 비춰요':lv===2?'':' 레이더를 봐요'),1800);later(()=>{if(G&&!e.dying&&e.inv)enemyShot(e,0,{hard:1,T:3000,dmg:12,col:'#b388ff'})},1800);break;
   case 'brood':face('sk2',1500);say(e.sx,e.sy-e.size*.5,'아기 거미 떼!','big');for(const d of[[-1,0,1],[-2,-1,0,1,2],[-2,-1,0,1,2]][lv]){const c=spawn(byId(32),{kind:'dir',az:e.anc.az+d*14,el:-8},{mini:1});if(lv===2&&c)c.nextAtk=now+rnd(500,1200)}break;
   case 'summon':summon(e);enemyShot(e,0);face('atk',600);break;
   default:hzStart(k,e);
@@ -1866,7 +1879,7 @@ function frame(){const raw=performance.now(),gap=raw-rawLast;rawLast=raw;if(gap>
    if(e.stagger)bossStagger(e,now);
    const q=place(e);e.sx=q.x;e.sy=q.y;e.size=q.size;e.el.style.width=e.el.style.height=q.size+'px';e.el.style.transform=`translate3d(${q.x-q.size/2}px,${q.y-q.size/2}px,0)`;
    // 이름표가 단추 뒤로 들어가거나 화면 끝에 걸리면 반만 보이지 않게 숨긴다
-   if(!(G.tagT>now)){G.tagT=now+500;G.tagB=[...document.querySelectorAll('#arms .w,#skills .sk,#skills button')].map(b=>b.getBoundingClientRect())}
+   if(!(G.tagT>now)){G.tagT=now+500;G.tagB=[...document.querySelectorAll('#arms .w,#skills .sk,#hint:not(:empty),#radar,#waveC,#meBox,#bossBar,#hz')].map(b=>b.getBoundingClientRect())}
    {const x=Math.max(48,q.size*.32),y=q.y-q.size/2;e.el.classList.toggle('lowtag',q.x<20||q.x>innerWidth-20||G.tagB.some(b=>b.width&&q.x+x>b.left&&q.x-x<b.right&&y-34<b.bottom&&y>b.top))}
    e.el.style.zIndex=e.anc.kind==='f3d'?Math.round(400-e.anc.z):'';
    if(e.ghost&&Math.hypot(W/2-q.x,H/2-q.y)<q.size*.42)aim=true}
@@ -1941,7 +1954,7 @@ async function play(field,room){sndReady();bgmPlay(field);setTimeout(()=>{if(G)p
  if(Fd.cam)await startHide(room);
  else{stopCam();$('hint').textContent=Fd.flight?(sensorOK?'폰을 좌우·앞뒤로 기울여 조종! 고리를 통과하고 적을 쏘세요':'화면을 끌어서 조종하세요'):(sensorOK?'폰을 들고 몸을 돌려 사방을 살피세요! 레이더의 빨간 점을 조심':'화면을 끌어서 둘러보세요');
   if(Fd.flight){F3.gb=gamma;F3.bb=beta}}
- setTimeout(()=>{if(G===g&&!G.dead)toast(`${G.D.name} · ${G.D.tag}${Fd.combo?'\n공략 콤보: '+Fd.combo:''}`,3400)},900);
+ setTimeout(()=>{if(G===g&&!G.dead)toast(`${G.D.name} · ${G.D.tag}${(c=>c?`\n콤보: ${c.r} = ${c.n}!`:'')(Fd.combo&&(field==='volcano'&&myCombo(1)||myCombo()))}`,3400)},900);
  if(!sensorOK)setTimeout(()=>{if(G===g&&!G.dead&&!sensorOK)toast('동작 센서가 꺼져 있어요. 화면을 끌어서 하세요',2600)},2500)}
 $('pauseB').onclick=()=>{if(!G||G.dead)return;setPz('u',true);$('pauseP').textContent=`${stageName()} · ${G.score.toLocaleString()}점 · ${G.kills}마리`;$('pause').style.display='flex';if(bgm)bgm.pause()};
 $('edgeHere').onclick=()=>{if(G&&G.world)recenterHere('여기가 새 가운데예요')};
