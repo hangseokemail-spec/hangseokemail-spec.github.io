@@ -26,7 +26,7 @@
 - 옛 음악·영상실 = **창작실**(음악·영상·미술): 그림 일(kind art)도 여기 이젤(media6). 그림은 whole.webp·season/*.webp 두 방 자리만 바꿈(원본 조각 core/b/results/20261221/workroom-ask/).
 
 ## 작업실에 얹는 자료(12/28 석스님 "작업실에 다 붙이자", "금융노선도도 이 앱에 붙이고")
-- 잠금 뒤 `/api/workroom/state`에 네 칸이 더 실린다. `usage` AI마다 남은 사용량, `map` 노선도, `relay` 만들고 살피는 흐름, `next` 다음 일정. 만드는 곳은 `extra.py`(10초 묵힘, 한 칸이 깨져도 나머지는 나감). 모양은 디자인팀 몫이고 여기서는 자료만 싣는다.
+- 잠금 뒤 `/api/workroom/state`에 다섯 칸이 더 실린다. `usage` AI마다 남은 사용량, `map` 노선도, `relay` 만들고 살피는 흐름, `next` 다음 일정, `alarm` 먼저 볼 것(답 기다림, 전달 안 된 답, 정기 업무 누락, 막힘)과 이어받을 글. 만드는 곳은 `extra.py`(10초 묵힘, 한 칸이 깨져도 나머지는 나감). 모양은 디자인팀 몫이고 여기서는 자료만 싣는다.
 - 사용량은 `core/runner/ai_usage.py`가 잰다. 집 컴퓨터가 30분마다(`core/home/worker.py`), 서버가 agy-usage 작업에서 잰다. 모델은 부르지 않고, 못 재면 앞의 값과 잰 시각, 까닭을 남긴다. 0으로 적지 않는다.
 - 다음 일정은 `core/ops/fin_stop/plan.json`과 `board.py`에서 온다. 사람이 고칠 것은 plan.json뿐이다.
 - 시험: `python3 core/workroom/extra.py selftest`, `python3 core/workroom/board.py selftest`, `python3 core/runner/test_ai_usage.py`.
