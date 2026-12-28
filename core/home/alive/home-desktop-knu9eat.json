@@ -1,11 +1,13 @@
 {
  "device": "home-desktop-knu9eat",
- "at": "2026-12-28T20:33:34+09:00",
+ "at": "2026-12-28T20:39:50+09:00",
  "kind": "집 PC",
  "rank": 1,
  "public_only": false,
  "slots": 8,
- "busy": [],
+ "busy": [
+  "etf-us-changes-kick"
+ ],
  "paused": false,
  "secrets": [
   "CLOUDFLARE_ACCOUNT_ID",
