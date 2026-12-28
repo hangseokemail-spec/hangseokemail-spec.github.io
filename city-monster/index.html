@@ -638,6 +638,9 @@ body:has(#tut.on) #praise{visibility:hidden}body:has(#tut.on) #toast{top:44%} /*
 .wc i svg{width:28px;height:28px}.wc b{font:18px Jua}.wc small{color:#5d5670;font-size:13px;line-height:1.35;grid-column:1/-1}
 .wc .st{justify-self:start;white-space:nowrap;font:14px/1.3 Jua;color:#3b2470;background:#ece5fa;border-radius:9px;padding:2px 9px}.wc.on{outline:3px solid #4b2f86}
 .wc.lock{opacity:.55;cursor:default}.wc.lock::after{content:attr(data-lock);position:absolute;inset:0;display:flex;align-items:center;justify-content:center;background:rgba(247,245,251,.7);border-radius:18px;font:15px Jua;color:#4b2f86;text-align:center;padding:8px}
+/* v4.7.3: 낱말이 줄 끝에서 갈라지지 않게, 잠긴 무기는 설명 대신 여는 방법만 */
+body{word-break:keep-all;overflow-wrap:anywhere}
+.wc.lock{opacity:1;background:#efebf6;box-shadow:none}.wc.lock>*{opacity:.5}.wc.lock>small{display:none}.wc.lock::after{position:static;grid-column:1/-1;display:block;background:none;padding:2px 0 0;text-align:left}
 </style>
 <section id="armS" class="screen page"><header><h2>무기고</h2><button class="btn ghost sm" data-back>닫기</button></header>
  <p class="lead">바꿀 칸을 고른 뒤 무기를 누르면 그 버튼에 끼워져요. 도감을 채우면 새 발사 장치가 열려요. 흔들기 조작: 앞으로 찌르면 3번 칸, 비행에서 휘두르면 1번 칸 무기가 나가요.</p>
@@ -652,7 +655,7 @@ body:has(#tut.on) #praise{visibility:hidden}body:has(#tut.on) #toast{top:44%} /*
 <div id="dexModal"><div class="card"><div class="faces" id="dmFaces"></div><h3 id="dmName"></h3><div id="dmTags"></div><div id="dmTier"></div><dl id="dmInfo"></dl><button class="btn sm" id="dmClose">닫기</button></div></div>
 
 <div id="toast"></div>
-<div class="ver">v4.7.2</div>
+<div class="ver">v4.7.3</div>
 
 <script>
 {
@@ -972,7 +975,7 @@ function onSeen(){const W=innerWidth;
 function scrDir(x,y){const W=innerWidth,H=innerHeight;return{kind:'dir',az:(camH()+(x-W/2)/W*FX+360)%360,el:(beta-90)-(y-H/2)/H*FY}}
 function openPeek(auto){const p=G.peek;if(!p)return;p.el.remove();G.peek=null;if(G.spots[p.c])Object.assign(G.spots[p.c],{done:1,until:gnow()+60000});
  const anc=p.az!=null&&aimOK()?{kind:'dir',az:p.az,el:p.el2}:{kind:'box',cls:p.c,b:p.b,sb:{...p.b},lost:0};
- spawn(p.m,anc);$('hint').textContent=auto?`${p.m.name}이(가) 뛰쳐나왔어요! 조준점에 맞추고 쏘세요`:`${p.m.name} 등장! 조준점에 맞추고 쏘거나 휘둘러요`;SFX.pop()}
+ spawn(p.m,anc);$('hint').textContent=auto?`${jo(p.m.name,'이','가')} 뛰쳐나왔어요! 조준점에 맞추고 쏘세요`:`${p.m.name} 등장! 조준점에 맞추고 쏘거나 휘둘러요`;SFX.pop()}
 
 // --- 몬스터 만들기 ---
 function spawn(m,anc,o={}){const now=gnow(),r=RAR[m.rar];
@@ -1290,7 +1293,7 @@ function defeat(e){const m=e.m;if(e.shadow&&xrScene)xrScene.remove(e.shadow);if(
  for(let i=0;i<(e.boss?40:14);i++)put('spark',e.sx,e.sy,'',800,{'--dx':rnd(-160,160)+'px','--dy':rnd(-160,100)+'px'});
  setTimeout(()=>e.el.remove(),e.boss?1200:620);mons=mons.filter(x=>x!==e);SFX.win();if(!e.boss)G.hitStop=Math.max(G.hitStop||0,gnow()+110);
  const first=!dex[m.id],tierNew=!(dex[m.id]&&dex[m.id].t&&dex[m.id].t[G.diff]),pts=(e.shiny?3:1)*Math.round((e.boss?3000:RAR[m.rar].pt*(e.mini?.4:1)*(m.act==='thief'?2:1))*comboMul()+(first?300:0));
- G.score+=pts;G.kills++;const d=dex[m.id]||{n:0,first:new Date().toLocaleDateString('ko-KR')};d.n++;d.t=d.t||{};d.t[G.diff]=(d.t[G.diff]||0)+1;if(e.shiny)d.sh=(d.sh||0)+1;dex[m.id]=d;sv('hf-dex-'+prof,dex);
+ G.score+=pts;G.kills++;if(G.kills===3&&/끌어서/.test($('hint').textContent))$('hint').textContent='';const d=dex[m.id]||{n:0,first:new Date().toLocaleDateString('ko-KR')};d.n++;d.t=d.t||{};d.t[G.diff]=(d.t[G.diff]||0)+1;if(e.shiny)d.sh=(d.sh||0)+1;dex[m.id]=d;sv('hf-dex-'+prof,dex);
  if(e.shiny)setTimeout(()=>praise('✨ 반짝이 잡았다!',`${m.name} — 도감에 반짝이 표시`),150);else if(tierNew&&!first&&G.diff!=='easy')toast(`${TIER[G.diff].i===3?'👑':'◆'} ${m.name} ${TIER[G.diff].n} 표식 획득!`,1600);
  setTimeout(achCheck,400);
  say(e.sx,e.sy-20,`+${pts}`,'big');if(first){G.newDex++;toast(`새 몬스터! ${m.name} 도감에 올렸어요${G.diff!=='easy'?' ('+TIER[G.diff].n+')':''}`,1800)}
@@ -1825,7 +1828,7 @@ function homeExtras(now){const W=innerWidth,H=innerHeight,R=ROOMS[G.room];
  if(G.world){bubbles(now,W,H,R);return}
  // 바닥을 1.5초 비추면 두더지
  if(sensorOK&&beta<62&&!mons.some(m=>m.m.ground)&&now>G.moleCD&&!G.boss){G.lowSince=G.lowSince||now;if(now-G.lowSince>1500){G.lowSince=0;G.moleCD=now+(R.mech==='mole'?8000:20000);
-  const P=pool().filter(m=>m.ground),m=pickW(P.length?P:GROUND);spawn(m,{kind:'dir',az:camH()+rnd(-12,12),el:beta-90+rnd(-4,4)});$('hint').textContent=`바닥이 들썩들썩! ${m.name}이 나타났어요`}}else G.lowSince=0;
+  const P=pool().filter(m=>m.ground),m=pickW(P.length?P:GROUND);spawn(m,{kind:'dir',az:camH()+rnd(-12,12),el:beta-90+rnd(-4,4)});$('hint').textContent=`바닥이 들썩들썩! ${jo(m.name,'이','가')} 나타났어요`}}else G.lowSince=0;
  bubbles(now,W,H,R);
  // 아무것도 못 찾고 25초 → 날아옴
  const live=mons.filter(m=>!m.dying&&!m.wave).length;if(live||G.peek)G.lastAction=now;else if(now-G.lastAction>(model?7000:4000)){G.lastAction=now;const P=pool().filter(m=>!m.ground),m=pickW(P.length?P:FLY);spawn(m,{kind:'dir',az:camH()+rnd(-20,20)});toast(`${m.name}이(가) 나타났어요!`)}}
@@ -1993,7 +1996,7 @@ function runLab(){drawLab();const o=$('labOut');if(!lab.a||!lab.b){o.innerHTML='
   if(SA&&nx.length)h+=`<div class="tl">${jo(ingInfo(A).n,'을','를')} 맞히면 ${SA.i} ${SA.n} ${(SA.d/1000).toFixed(1).replace('.0','')}초 — 그 안에 맞는 짝은 ${[...new Set(nx.flatMap(c=>c.b))].length}가지예요. 하나 골라 봐요!</div><div class="chips">${[...new Set(nx.flatMap(c=>c.b))].filter(b=>b!==B).map(b=>chip(A,b,ingInfo(b).n)).join('')}</div>`;
   else{const fin=COMBOS.filter(c=>c.b.includes(A));h+=`<div class="tl">${jo(ingInfo(A).n,'은','는')} 몬스터에 상태를 남기지 않는 <b>마무리 기술</b>이에요. ②에 넣고, ①은 이 중에서!</div><div class="chips">${[...new Set(fin.flatMap(c=>c.a))].map(a=>chip(a,A,ingInfo(a).n)).join('')||chip('water','bolt','물대포 → 번개')}</div>`}
   o.innerHTML=h;o.querySelectorAll('.chips button').forEach(b=>b.onclick=()=>{lab.a=b.dataset.a;lab.b=b.dataset.b;lab.on='a';runLab()});beep(330,.15,'sine',.04,-60);return}
- const lk=[lab.a,lab.b].filter(ingLocked).map(k=>`🔒 ${ingInfo(k).n}은(는) 도감 ${ingLocked(k)}종이면 열려요`).join('<br>');
+ const lk=[lab.a,lab.b].filter(ingLocked).map(k=>`🔒 ${jo(ingInfo(k).n,'은','는')} 도감 ${ingLocked(k)}종이면 열려요`).join('<br>');
  const S=STATE[c.st],sec=(S.d/1000).toFixed(1).replace('.0',''),isNew=!cbSeen(c.id);labFound[c.id]=1;sv('hf-labfound-'+prof,labFound);const nf=COMBOS.filter(x=>cbSeen(x.id)).length;
  o.innerHTML=`<video src="video/combo_${c.id}.mp4?v=46" poster="img/combo_${c.id}.webp?v=46" playsinline autoplay controls></video><button class="btn ghost" id="labReplay" style="display:none;margin:4px auto">▶ 다시 보기</button>${isNew?`<div class="new">🎉 새 콤보 발견! (${nf}/${COMBOS.length})</div>`:''}<h4>💥 ${c.name}</h4><div class="steps"><div>${ingI(lab.a)}<b>① ${ingInfo(lab.a).n}</b><small>${S.i} ${S.n} ${sec}초</small></div><span>→</span><div>${ingI(lab.b)}<b>② ${ingInfo(lab.b).n}</b><small>${sec}초 안에 맞히기</small></div><span>=</span><div><i style="background:#fff6cf">💥</i><b>${c.name}</b><small>피해 ×${c.mul}</small></div></div><div class="tl">①을 맞히면 몬스터 머리 위에 ${S.i} 고리가 생기고 줄어들어요.<br>고리가 다 줄기 전에 같은 몬스터에게 ②를 맞히면 콤보!</div><p>${c.desc}</p><p style="font:15px Jua;color:#4b2f86">게임에서 피해 ×${c.mul}${combos[c.id]?` · 지금까지 ${combos[c.id]}번 터뜨림`:' · 아직 못 터뜨려 봤어요!'}</p>${lk?`<p>${lk}</p>`:''}<div class="row2"><button class="btn eq${lk?' off':''}" id="labEq">${lk?'🔒 아직 못 끼워요':'이 조합 끼우기'}</button><button class="btn ghost" id="labAgain">다른 조합 해 보기</button></div>`;
  $('labAgain').onclick=()=>{lab={a:null,b:null,on:'a'};o.innerHTML='';drawLab();$('lab').scrollIntoView({behavior:'smooth',block:'start'})};
@@ -2021,7 +2024,7 @@ function drawSkillsArmory(){
  drawCombos()}
 function drawCombos(){const nf=COMBOS.filter(x=>cbSeen(x.id)).length;$('cbCount').textContent=`발견 ${nf} / ${COMBOS.length}`;
  $('clist').innerHTML=COMBOS.map(c=>{const f=combos[c.id],seen=cbSeen(c.id);return seen?`<div class="cc ${f?'':'no'}" data-c="${c.id}"><b>${f?'💥 ':'🧪 '}${c.name}</b><div class="rcp">${ingI(c.a[0])}→${c.b.map(k=>ingI(k)).join('')}</div><div class="rc">${c.recipe}</div><small>${c.desc}${f?` · ${f}번 터뜨림`:' · 실험실에서만 봤어요 — 게임에서 터뜨려 봐요!'}</small></div>`:`<div class="cc no hid" data-c="${c.id}" data-h="1"><b>❔ ???</b><div class="rcp">${ingI(c.a[0])}→<i class="q">?</i></div><small>${ingInfo(c.a[0]).n} 다음에 무엇을 맞히면 될까요? 눌러서 실험!</small></div>`}).join('');
- $('clist').querySelectorAll('.cc').forEach(d=>d.onclick=()=>{const c=COMBOS.find(x=>x.id===d.dataset.c);lab.a=c.a[0];lab.on='b';if(d.dataset.h){lab.b=null;drawLab();$('labOut').innerHTML=`<div class="tl">①에 ${ingInfo(c.a[0]).n}을(를) 넣었어요. ②에 무엇을 넣으면 콤보가 될까요? 아래에서 골라 실험!</div>`}else{lab.b=c.b[0];lab.on='a';drawLab();runLab()}$('lab').scrollIntoView({behavior:'smooth',block:'start'})})}
+ $('clist').querySelectorAll('.cc').forEach(d=>d.onclick=()=>{const c=COMBOS.find(x=>x.id===d.dataset.c);lab.a=c.a[0];lab.on='b';if(d.dataset.h){lab.b=null;drawLab();$('labOut').innerHTML=`<div class="tl">①에 ${jo(ingInfo(c.a[0]).n,'을','를')} 넣었어요. ②에 무엇을 넣으면 콤보가 될까요? 아래에서 골라 실험!</div>`}else{lab.b=c.b[0];lab.on='a';drawLab();runLab()}$('lab').scrollIntoView({behavior:'smooth',block:'start'})})}
 {const _da=drawArmory;drawArmory=function(){labFound=ld('hf-labfound-'+prof,{});_da();drawSkillsArmory();drawLab()}}
 // ===== 랭킹 =====
 let rankTab='all',rankDiff='all',rankW='world';
