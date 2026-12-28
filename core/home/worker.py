@@ -271,6 +271,22 @@ def alive(cfg, st):
         st['alive'] = f'{type(e).__name__}: {str(e)[:200]}'
 
 
+def usage(cfg, st):
+    """AI마다 남은 사용량 — 30분마다 뒤에서(core/runner/ai_usage.py home). 모델을 부르지 않는다. 로그인이 있는 1순위 PC만. 윈도우 시험이 끝나면 기본을 켬으로 바꾼다."""
+    t = now()
+    if not cfg.get('usage', False) or st.get('rank') != 1 or 620 <= t.hour * 100 + t.minute < 810:   # 아침 발행 확인 시간에는 codex를 건드리지 않음
+        return
+    p = os.path.join(BASE, 'usage.stamp')
+    if os.path.exists(p) and time.time() - os.path.getmtime(p) < 1800:
+        return
+    open(p, 'w').close()
+    with open(os.path.join(BASE, 'usage.log'), 'w', encoding='utf-8') as log:
+        subprocess.Popen([PY, os.path.join(HUB, 'core', 'runner', 'ai_usage.py'), 'home', '--out', os.path.join(BASE, 'ai_usage.json')], cwd=HUB,
+                         stdin=subprocess.DEVNULL, stdout=log, stderr=log, close_fds=True, env=dict(os.environ, PYTHONUTF8='1'),
+                         **({'creationflags': 0x08000000 | 0x200 | 0x4000} if os.name == 'nt' else {'start_new_session': True}))
+    st['usage'] = '재는 중'
+
+
 def save(st):
     st['at'] = now().isoformat(timespec='seconds')
     json.dump(st, open(os.path.join(BASE, 'status.json'), 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
@@ -313,6 +329,10 @@ def main():
                 st['deploy'] = f'{type(e).__name__}: {str(e)[:300]}'
         beat(st)
         alive(cfg, st)
+        try:
+            usage(cfg, st)
+        except Exception as e:  # noqa: BLE001
+            st['usage'] = f'{type(e).__name__}: {str(e)[:200]}'
         try:
             pool(cfg, st)
         except Exception as e:  # noqa: BLE001
