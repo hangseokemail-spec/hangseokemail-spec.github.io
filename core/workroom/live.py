@@ -91,12 +91,12 @@ def note(L, now, dev, old, new):
             os.remove(f)
 
 
-def use_row(r):
+def use_row(r, ids=('astra', 'neon', 'claude-a')):
     """남은 사용량 한 줄(core/runner/ai_usage.py 모양). 아는 칸만 옮긴다."""
     w = [{'name': x['name'], 'left_pct': float(x['left_pct']), 'reset': x['reset'] if ts(x.get('reset')) else None} for x in r.get('windows') or []
          if x.get('name') in ('5시간', '하루', '주간') and isinstance(x.get('left_pct'), (int, float)) and 0 <= x['left_pct'] <= 100]
     t = ts(r.get('at'))
-    if r.get('id') not in ('astra', 'neon', 'claude-a') or not w or not t or t > datetime.now(KST) + timedelta(minutes=5):
+    if r.get('id') not in ids or not w or not t or t > datetime.now(KST) + timedelta(minutes=5):
         return None
     return {'id': r['id'], 'how': '공식', 'at': t.isoformat(timespec='seconds'), 'windows': w, **({'miss': {'at': None, 'why': ''}} if r.get('miss') else {})}
 
@@ -104,6 +104,12 @@ def use_row(r):
 def save_scan(L, body):
     """기기가 보낸 한 장을 받는다. 모양이 틀리면 ValueError."""
     dev = str(body.get('device') or '')
+    if dev == 'web-gemini':   # 석스님 크롬의 작은 확장(core/workroom/ext)이 제미나이 사용량 화면에서 본 값. 컴퓨터 자리에는 넣지 않는다
+        r = use_row(body.get('seen') or {}, ('neon-chat',))
+        if not r:
+            raise ValueError('사용량 모양이 틀림')
+        write(os.path.join(bdir(L), 'usage-web-gemini.json'), {'at': datetime.now(KST).isoformat(timespec='seconds'), 'ais': [r]})
+        return {'ok': True}
     if not DEV.match(dev) or not isinstance(body.get('run'), list):
         raise ValueError('기기 이름이나 모양이 틀림')
     now, run = datetime.now(KST), []

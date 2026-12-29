@@ -31,6 +31,14 @@ try:
 except U.Miss:
     pass
 
+assert U.grok_cmd({'status': 'ok', 'usedPercent': 59, 'partialFailure': None, 'period': 'weekly', 'resetsAt': '2026-12-30T08:27:00Z'})['windows'][0] == {'name': '주간', 'left_pct': 41.0, 'reset': '2026-12-30T17:27:00+09:00'}
+for bad in ({'status': 'modelEndpoint'}, {'status': 'ok', 'period': 'weekly'}, []):
+    try:
+        U.grok_cmd(bad)
+        assert 0, bad
+    except U.Miss:
+        pass
+
 # 못 재면 앞의 값과 그 시각을 두고 까닭만 더함, 처음부터 못 재면 값 칸이 없음
 def fail():
     raise U.Miss('까닭')

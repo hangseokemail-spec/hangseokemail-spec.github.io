@@ -13069,7 +13069,8 @@
     "TELEGRAM_CHAT_ID"
    ],
    "cmd": [
-    "python3 core/runner/probe_grok.py --login --out core/ops/probe_grok.json"
+    "\"$HOME/.grok/bin/grok\" update </dev/null 2>&1 | tail -2 || true",
+    "python3 core/runner/probe_grok.py --login --no-trial --out core/ops/probe_grok.json"
    ],
    "timeout_min": 80,
    "nice": 15,
