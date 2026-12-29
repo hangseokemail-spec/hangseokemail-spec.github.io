@@ -435,3 +435,4 @@ dialog{font-family:"Pretendard Variable",Pretendard,'Apple SD Gothic Neo','Malgu
 .wide .by i{background:none}#src:focus{outline:none}
 @media(min-width:641px) and (max-width:1099px){#pb .td .tl{grid-template-rows:auto auto auto auto;grid-template-areas:'s h' 'r p' 'f p' 'k k'}#pb .td .tl .fig{min-height:215px}}
 #pb .wk,#pb .wk small{white-space:nowrap}
+@media(max-width:640px){#pb .td{display:flex;flex-direction:column;gap:0}#pb .td .tl{display:contents}#pb .td .tr{order:1;margin-top:16px}#pb .td .tl .hd{order:2;margin-top:18px}#pb .td .tl .fig{order:3}#pb .td .tl .fam,#pb .td .tl .key{order:4}#pb .wt .ho .c{font-size:calc(var(--t4)*var(--z));color:#38363c}}
