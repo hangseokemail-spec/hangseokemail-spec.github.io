@@ -45,9 +45,10 @@ def v3_swap(H, L, pub_html, work, site=None):
     """3판을 임시 폴더에 만들고 점검한 뒤에만 radar/v3/를 바꿔 끼운다(12/17 크로스체크 — 반쯤 쓰인 화면·남은 옛 파일 막기)."""
     dst = os.path.join(H, 'radar', 'v3')
     tmp = os.path.join(work, 'v3new')
+    # 쌓인 기록은 TOP100 저장소의 c/에(12/29 09:03 석스님)
     print(run(os.path.join(HERE, 'v3', 'gen.py'), '--radar', pub_html, '--ledger', L, '--out', tmp,
               '--pool', os.path.join(L, 'radar', 'v3', 'pool'),
-              *(('--book', os.path.join(site, 'c'), '--top100', site) if site else ()), timeout=600)   # 쌓인 기록은 TOP100 저장소의 c/에(12/29 09:03 석스님).strip().splitlines()[-1])
+              *(('--book', os.path.join(site, 'c'), '--top100', site) if site else ()), timeout=600).strip().splitlines()[-1])
     cdir = os.path.join(tmp, 'c')
     n_new = len([f for f in os.listdir(cdir) if f.endswith('.html')]) if os.path.isdir(cdir) else 0
     n_old = len([f for f in os.listdir(os.path.join(dst, 'c')) if f.endswith('.html')]) if os.path.isdir(os.path.join(dst, 'c')) else 0
