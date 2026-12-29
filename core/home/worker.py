@@ -318,6 +318,22 @@ def usage(cfg, st):
     st['usage'] = '재는 중'
 
 
+def pickle(cfg, st):
+    """피클이 하루에 쓴 양: 윈도우 PC에서 켜 둔 피클 앱의 「나의 피클」 숫자 한 줄만 읽어 상황실로 보낸다(core/workroom/pickle_usage.ps1).
+    잰 뒤에는 50분 쉬고, 앱이 꺼졌거나 석스님이 쓰시는 중이라 못 쟀으면 5분 뒤에 다시 본다. 12/30 석스님이 카드에서 '오늘부터 바로 재기'를 고르심."""
+    if not cfg.get('pickle') or os.name != 'nt':
+        return
+    p = os.path.join(BASE, 'pickle.log')
+    if os.path.exists(p):
+        last = (open(p, encoding='utf-8-sig', errors='replace').read().strip().splitlines() or [''])[-1]
+        st['pickle'] = '보냄' if last.startswith('보냄') else last[:60]   # 숫자는 공개 상태 파일에 싣지 않음
+        if time.time() - os.path.getmtime(p) < (3000 if last.startswith('보냄') else 300):
+            return
+    with open(p, 'w', encoding='utf-8') as log:
+        subprocess.Popen(['powershell.exe', '-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', os.path.join(HUB, 'core', 'workroom', 'pickle_usage.ps1')],
+                         cwd=BASE, stdin=subprocess.DEVNULL, stdout=log, stderr=subprocess.DEVNULL, close_fds=True, creationflags=0x08000000)
+
+
 def save(st):
     st['at'] = now().isoformat(timespec='seconds')
     json.dump(st, open(os.path.join(BASE, 'status.json'), 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
@@ -371,6 +387,10 @@ def main():
             usage(cfg, st)
         except Exception as e:  # noqa: BLE001
             st['usage'] = f'{type(e).__name__}: {str(e)[:200]}'
+        try:
+            pickle(cfg, st)
+        except Exception as e:  # noqa: BLE001
+            st['pickle'] = f'{type(e).__name__}: {str(e)[:200]}'
         try:
             pool(cfg, st)
         except Exception as e:  # noqa: BLE001
