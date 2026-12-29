@@ -7,6 +7,7 @@ import to_html as T
 
 BAN = re.compile(r"투자 ?권유|권유가 아|투자의? 책임|투자 판단|책임은|본인에게 있|—|→")
 P = '<p data-ke-size="size16">{}</p>\n'
+J = '<p style="text-align: justify;" data-ke-size="size16">{}</p>\n'  # 본문은 양쪽 정렬(12/29). word-break: keep-all은 낱말 사이가 벌어져 쓰지 않는다
 
 
 def nums(s):
@@ -30,7 +31,7 @@ def make(src, md, extra=""):
         elif p.startswith("## "):
             out.append(f'<h3 data-ke-size="size23">{html.escape(p[3:])}</h3>\n')
         else:
-            out.append(P.format(html.escape(p, False)) + P.format("&nbsp;"))
+            out.append(J.format(html.escape(p, False)) + P.format("&nbsp;"))
     post = {"key": T.key(date, a["title"]), "rank": a["rank"], "title": title, "tags": T.tags(a), "html": "".join(out)}
     text = title + "\n" + "\n".join(x for x in parts if not x.startswith("!["))
     bad = T.leaks(post, a) + sorted({m[0] for m in BAN.finditer(text)})
