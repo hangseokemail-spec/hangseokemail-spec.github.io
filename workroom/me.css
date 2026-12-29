@@ -60,7 +60,7 @@
 .ml b{white-space:normal}
 @media (min-width:641px) and (max-width:900px),(min-width:641px) and (max-aspect-ratio:1/1){
   .mfin{display:grid;grid-template-columns:repeat(3,1fr);gap:12px 20px}.mfin h3{grid-column:1/-1}
-  .mdo:nth-last-child(3),.mgoing,.mnext{grid-column:1/-1}.mls{display:grid;grid-template-columns:repeat(3,1fr);gap:20px}.mnext{display:grid;grid-template-columns:repeat(3,1fr);gap:8px 20px}.mnext h3{grid-column:1/-1}
+  .mdo,.mgoing,.mnext{grid-column:1/-1}.mls{display:grid;grid-template-columns:repeat(3,1fr);gap:20px}.mnext{display:grid;grid-template-columns:repeat(3,1fr);gap:8px 20px}.mnext h3{grid-column:1/-1}
 }
 .mgo{background:#dc6343;font-size:19px}
 .mgoing h3 em{color:var(--ink)}
@@ -102,7 +102,7 @@
 .tight .mr:not(.end) .mw{display:block;font-size:13.5px;white-space:nowrap}
 /* 세로와 휴대폰: 할 일, 막힌 것, 다음 일정이 집보다 먼저 */
 @media (max-width:900px),(max-aspect-ratio:1/1){
-  .mbad.mbad,.mnext.mnext{order:-1;grid-column:auto;display:flex;gap:4px;padding:10px 12px;align-self:stretch}.mbad:not(:has(~.mnext)),.mdo:not(.on)~.mgoing~.mnext:not(.mbad~.mnext){grid-column:1/-1}
+  .mbad.mbad,.mnext.mnext{order:-1;grid-column:auto;display:flex;gap:4px;padding:10px 12px;align-self:stretch}.mbad:not(:has(~.mnext)),.mnext.mnext:not(.mbad~.mnext),.mdo.mdo{grid-column:1/-1}
   .mbad .ml:nth-of-type(n+2),.mnext .mn:nth-of-type(n+2){display:none}.mnext .n2{display:none}.mnext .n1{display:inline}
   .mbad .mav{display:none}.mn{grid-template-columns:1fr;gap:0}.mn time b{display:inline;margin-right:4px}
 }
