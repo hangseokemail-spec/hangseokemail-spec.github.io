@@ -40,6 +40,30 @@ CO = r'''() => { const o = [], d = document.scrollingElement, g = document.query
   for (const c of g.querySelectorAll('.q5')) if (c.clientHeight && c.scrollHeight > c.clientHeight + 3) o.push('카드 안에서 잘림'); if (+g.dataset.zoom < .86) o.push('글자가 작음 ' + g.dataset.zoom); if (+g.dataset.left > 300) o.push('아래 빈자리 ' + g.dataset.left + '픽셀'); return [...new Set(o)] }'''
 
 
+HOME = r'''() => { const o = [], d = document.scrollingElement, V = document.querySelector('#view').getBoundingClientRect(), f = document.querySelector('#view footer').getBoundingClientRect(); if (d.scrollHeight > innerHeight + 2) o.push('아래로 ' + (d.scrollHeight - innerHeight) + '픽셀 넘침');
+  for (const e of document.querySelectorAll('#view .map,#view .er,#view .erow,#view .lst,#view .lst tbody tr')) { const q = e.getBoundingClientRect(); if (q.height && (q.bottom > f.top + 2 || q.right > innerWidth + 2)) { o.push('상자가 아래 띠를 넘음'); break } } return o }'''
+
+
+def look_home(pg, site):
+    """100곳을 모아 보는 화면(top100/?all#map). 네 탭과 목록의 쪽을 끝까지 넘기며 잰다"""
+    errs, bad, n = [], [], 0
+    h = lambda e: errs.append('스크립트 오류 ' + str(e)[:120])  # noqa: E731
+    pg.on('pageerror', h)
+    pg.goto(f'{site}/top100/?all&t=home#map', wait_until='load', timeout=40000)
+    pg.wait_for_selector('.hv [data-v=ext]', timeout=20000)
+    for v in ('map', 'mv', 'lst', 'ext'):
+        pg.click(f'.hv [data-v={v}]')
+        pg.wait_for_timeout(300)
+        for i in range(60):
+            bad += [(f'{v} {i + 1}쪽', x) for x in pg.evaluate(HOME)]
+            n += 1
+            if v in ('map', 'mv') or pg.locator('.lsth .fb button').last.is_disabled():
+                break
+            pg.locator('.lsth .fb button').last.click()
+    pg.remove_listener('pageerror', h)
+    return bad + [('', e) for e in errs], n
+
+
 def look_co(pg, site, t):
     """옛 틀의 회사 화면(top100/?all#co-<티커>). 탭마다 쪽을 끝까지 넘기며 잰다"""
     errs, bad, n = [], [], 0
@@ -131,9 +155,9 @@ def main():
             pg.close()
         for name, w, h in SIZES_CO if todo_co else []:
             pg = b.new_page(viewport={'width': w, 'height': h})
-            for t in todo_co:
+            for t in ['모아 보는 화면'] + todo_co:
                 try:
-                    r, n = look_co(pg, a.site, t)
+                    r, n = look_co(pg, a.site, t) if t in old else look_home(pg, a.site)
                 except Exception as e:  # noqa: BLE001
                     r, n = [('', f'열지 못함 {type(e).__name__}')], 0
                 seen += n
