@@ -11,7 +11,7 @@
 남기는 것
 - 기본 가지, 작업표와 깃허브 작업이 이름을 부르는 가지, KEEP 목록, 지침과 코드가 이름을 부르는 가지, 열린 PR의 가지(머리와 바탕)
 - main과 뿌리가 다른 가지(자료 가지일 수 있음), 키로 보이는 것이 든 가지, 청소하는 사이 움직인 가지
-지우기 전에 늘: main에 없는 커밋이 하나라도 있는 가지는 묶음(git bundle)으로 만들어 새 저장소에 다시 풀어 보고, 드라이브에 올려 md5가 같은 것을 확인한다.
+지우기 전에 늘: main에 없는 커밋이 하나라도 있는 가지는 묶음(git bundle)으로 만들어 다시 풀어 보고, 드라이브에 올려 md5가 같은 것을 확인한다.
 무엇을 지울지 적은 장부도 먼저 드라이브에 둔다. 하나라도 어긋나면 그 저장소는 이번에 지우지 않는다.
 """
 import argparse
@@ -179,18 +179,25 @@ def put(local, dest):
 
 
 def bundle(d, names, refs, default, path):
-    """main에 없는 커밋이 든 가지를 한 묶음으로 만들고, 새 저장소에 풀어 가지마다 커밋이 같은지 본다."""
+    """main에 없는 커밋이 든 가지를 한 묶음으로 만들고, 다시 풀어 가지마다 커밋이 같고 빠진 것이 없는지 본다."""
     git(d, 'bundle', 'create', path, '--stdin', data=''.join(f'refs/heads/{n}\n' for n in names) + f'^refs/heads/{default}\n')
+    want = git(d, 'rev-list', '--objects', '--stdin', data=''.join(f'refs/heads/{n}\n' for n in names) + f'^refs/heads/{default}\n').stdout
     t = tempfile.mkdtemp(prefix='branch-check-')
     try:
+        # 묶음은 main 위에 얹힌 몫이라 풀 때 main의 객체를 거울에서 빌린다(main을 통째로 베끼면 1GB). 묶음 안에 있어야 할 것이 다 있는지는 이름으로 맞춰 본다
         git(t, 'init', '-q', '--bare')
-        # 묶음은 main 위에 얹힌 몫이라 main의 커밋을 빌려야 풀린다. main만 빌리도록 main에서 닿는 것만 옮긴다
-        git(t, 'fetch', '-q', '--no-tags', os.path.abspath(d), f'refs/heads/{default}:refs/heads/{default}')
-        git(t, 'fetch', '-q', '--no-tags', path, 'refs/heads/*:refs/back/*')
-        got = dict(x.split(' ')[::-1] for x in git(t, 'for-each-ref', 'refs/back', '--format=%(objectname) %(refname:lstrip=2)').stdout.splitlines())
-        if got != {n: refs[n][0] for n in names}:
+        with open(os.path.join(t, 'objects', 'info', 'alternates'), 'w', encoding='utf-8') as f:
+            f.write(os.path.join(os.path.abspath(d), 'objects') + '\n')
+        heads = dict(x.split(' ', 1)[::-1] for x in git(t, 'bundle', 'unbundle', path).stdout.splitlines())
+        if heads != {f'refs/heads/{n}': refs[n][0] for n in names}:
             raise RuntimeError('묶음을 풀어 보니 커밋이 다름')
-        git(t, 'rev-list', '--objects', '--quiet', '--glob=refs/back/*')
+        have = set()
+        for n in os.listdir(os.path.join(t, 'objects', 'pack')):
+            if n.endswith('.idx'):
+                with open(os.path.join(t, 'objects', 'pack', n), 'rb') as f:
+                    have |= {x.split()[1] for x in git(t, 'show-index', data=f.read()).stdout.decode().splitlines()}
+        if {x.split(' ', 1)[0] for x in want.splitlines()} - have:
+            raise RuntimeError('묶음에 빠진 것이 있음')
     finally:
         shutil.rmtree(t, ignore_errors=True)
 
