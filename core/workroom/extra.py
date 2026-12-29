@@ -24,7 +24,7 @@ KST = dt.timezone(dt.timedelta(hours=9))
 HERE = os.path.dirname(os.path.abspath(__file__))
 HUB = os.path.abspath(os.path.join(HERE, '..', '..'))
 SEAT = {'오퍼스': 'ca', '클로드': 'ca', '아스트라': 'astra', '네온': 'gem', '뮤즈': 'muse', '피클': 'pickle', '그록': 'grok'}
-USAGE = {'claude-a': 'ca', 'claude-b': 'cb', 'astra': 'astra', 'neon': 'gem', 'grok': 'grok', 'muse': 'muse', 'pickle': 'pickle', 'api': 'api'}
+USAGE = {'claude-a': 'ca', 'claude-b': 'cb', 'astra': 'astra', 'neon': 'gem', 'grok': 'grok', 'muse': 'muse', 'pickle': 'pickle', 'api': 'api', 'neon-chat': 'gem-chat'}
 NAMES = {'ca': '클로드 A가', 'astra': '아스트라가', 'gem': '네온이', 'grok': '그록이', 'muse': '뮤즈가', 'pickle': '피클이'}
 OLD_MIN = 210     # 서버가 3시간마다 잰다. 그보다 오래된 값은 '마지막 값'
 RELAY_H = 12      # 이만큼 소식 없는 흐름은 '지금 하는 일'로 보이지 않는다
@@ -55,6 +55,10 @@ def mod(name):
     return m
 
 
+def out_of(u):
+    return not u.get('old') and any(k in u and u[k]['left'] < 1 for k in ('h5', 'day', 'wk'))
+
+
 def usage(files, now):
     best = {}
     for d in files:
@@ -83,6 +87,11 @@ def usage(files, now):
                 o['note'] = '남은 것은 우리가 정한 이달 예산입니다. 지금 쓸 수 있는 키는 없습니다'
         if any(k in o for k in ('h5', 'day', 'wk', 'mo')):
             out.append(o)
+    g, c = next((o for o in out if o['who'] == 'gem'), None), next((o for o in out if o['who'] == 'gem-chat'), None)
+    out = [o for o in out if o is not c]
+    if g:   # 네온은 안티그래비티와 제미나이 채팅의 한도가 따로다(12/29 석스님). 모르면 비워 두고 지어내지 않는다
+        g['chat'] = {k: v for k, v in c.items() if k != 'who'} if c else None
+        g['via'] = 'chat' if out_of(g) and not out_of(c or {}) else 'agy'
     return out
 
 
@@ -177,7 +186,7 @@ def dry(us, now):
     out = []
     for u in us:
         k = next((k for k in ('h5', 'day', 'wk') if k in u and u[k]['left'] < 1), None)
-        if k and u['who'] not in ('cb', 'api') and not u.get('old'):
+        if k and u['who'] not in ('cb', 'api') and not u.get('old') and u.get('via') != 'chat':   # 네온은 안티그래비티가 차도 채팅으로 이어 가므로 막힌 것이 아니다
             end = ts(u[k].get('reset'))
             out.append({'kind': 'limit', 'title': f"{NAMES.get(u['who'], u['who'])} 한도를 다 써서 {f'{end:%m/%d %H:%M}까지 ' if end else ''}답하지 못함", 'since': u['at'],
                         'who': '', 'project': '한도', 'why': '급한 물음은 그 AI의 채팅창에 직접 쓰거나 다른 AI에게. 네온은 python3 core/agents/cli_now.py left'})

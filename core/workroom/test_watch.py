@@ -5,6 +5,7 @@ import datetime as dt, json, os, shutil, subprocess, sys, tempfile, time
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 import live, watch
+CHAT, live.chat_run = live.chat_run, lambda now, hub=None: []   # 실제 허브의 채팅 일감이 시험에 섞이지 않게
 
 KST = watch.KST
 NOW = dt.datetime.now(KST)
@@ -149,6 +150,30 @@ def test_cloud_and_claude():
     m = show(L, {'members': {'ca': {'state': 'work', 'task': '자세한 줄', 'sid': 'xyz12345'}}})['members']['ca']
     assert m['task'] == '자세한 줄' and not m.get('also'), m
     shutil.rmtree(L)
+
+
+def test_gem_chat():
+    """안티그래비티가 차서 제미나이 채팅으로 넘긴 일은 쉬는 것도 막힌 것도 아니다."""
+    L, now = box(), dt.datetime.now(live.KST)
+    h, old = tempfile.mkdtemp(), live.chat_run
+    os.makedirs(os.path.join(h, 'core/agents/gemchat'))
+    at = lambda m: {'at': (now - dt.timedelta(minutes=m)).isoformat(), 'title': '카드'}  # noqa: E731
+    json.dump({'pushed': {'a': at(5), 'b': at(9), 'c': at(300)}, 'got': {'b': 'x'}}, open(os.path.join(h, 'core/agents/gemchat/state.json'), 'w'))
+    live.chat_run = lambda n: CHAT(n, h)
+    try:
+        st = show(L)
+        assert [st['members']['gem'][k] for k in ('state', 'via', 'task')] == ['work', 'chat', '카드 (제미나이 채팅)'] and not st['members']['gem']['also'], st['members']['gem']
+        assert live.check(L, st)['ok']
+    finally:
+        live.chat_run = old
+    import extra
+    row = lambda i, left, **k: {'id': i, 'at': now.isoformat(), 'windows': [{'name': '5시간', 'left_pct': left, 'reset': (now + dt.timedelta(hours=1)).isoformat()}], **k}  # noqa: E731
+    u = extra.usage([{'ais': [row('neon', 0), row('neon-chat', 96)]}], now)
+    assert [x['who'] for x in u] == ['gem'] and u[0]['via'] == 'chat' and u[0]['chat']['h5']['left'] == 96 and extra.dry(u, now) == []
+    u = extra.usage([{'ais': [row('neon', 0), row('neon-chat', 0)]}], now)
+    assert u[0]['via'] == 'agy' and extra.dry(u, now)
+    u = extra.usage([{'ais': [row('neon', 50)]}], now)
+    assert u[0]['via'] == 'agy' and u[0]['chat'] is None
 
 
 def test_input():
