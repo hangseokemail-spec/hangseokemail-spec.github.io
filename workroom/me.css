@@ -24,7 +24,7 @@
 .mn{display:grid;grid-template-columns:84px 1fr;gap:8px;align-items:baseline;font-size:14.5px;line-height:1.35}
 .mn time{color:#75685d;font-size:13px}.mn time b{color:var(--ink);font-size:14.5px;margin-right:0;display:block}
 .mn p{font-weight:700;word-break:keep-all}
-.num.d b{font-size:18px;line-height:1.35;letter-spacing:-.03em}
+.num.d b{letter-spacing:-.02em}
 @media (max-width:900px),(max-aspect-ratio:1/1){
   .col{grid-template-columns:1fr 1fr;align-items:stretch}
   .mc{grid-column:auto}
@@ -129,7 +129,6 @@
 @media (max-height:860px) and (min-width:901px){.mr:not(.end) li+li{padding-left:17px!important}.mr:not(.end) li+li::before{width:11px!important}.mr:not(.end) li+li::after{left:10px!important}}
 .mr.mr:not(.end) .mw{letter-spacing:-.02em;font-size:13px}.tight .mr.mr:not(.end),.mgoing .mr.mr:not(.end){column-gap:3px}
 .snug .mls{gap:11px}.snug.mc{gap:7px;padding-bottom:8px}.snug .mr{gap:3px}.snug .mr li{gap:0}.snug .mr .mteam,.snug .mr .mav{margin-bottom:0}
-.nums .num:last-child b{font-size:17px;letter-spacing:-.04em}
 /* 한 줄로 줄어도 누가 넘겼고 누가 쥐었는지 이름은 남긴다 */
 .tight .mr.mr:not(.end){display:flex;flex-flow:row wrap;gap:3px 6px}.tight .mr.mr:not(.end) .mt{flex:1 1 0;min-width:0}.tight .mr.mr:not(.end) .mw.mw{display:block;order:1;margin:0;white-space:nowrap;font-weight:700;color:var(--ink)}.tight .mr.mr:not(.end) .mw b{display:none}
 .tight .mr.mr:not(.end) ol.ol{order:2;flex:1 0 100%;display:flex}.tight .mr.mr:not(.end) ol.ol li+li{padding-left:19px!important}.tight .mr.mr:not(.end) ol.ol li+li::before{left:3px!important;width:7px!important}.tight .mr.mr:not(.end) ol.ol li+li::after{left:9px!important}.tight .mr.mr:not(.end) ol.ol li{flex:none;flex-direction:row;align-items:center;gap:1px;white-space:nowrap}.tight .mr.mr:not(.end) li>b{display:block!important;font-size:12.5px;letter-spacing:-.04em}.tight .mr.mr:not(.end).nonext li.yet>b{display:none!important}.tight .mr.mr:not(.end) li.ok:has(+li.ok)>b{display:none!important}
