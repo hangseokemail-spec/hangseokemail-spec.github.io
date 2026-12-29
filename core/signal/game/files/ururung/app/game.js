@@ -3,7 +3,7 @@ import * as THREE from 'three';
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';import {MeshoptDecoder} from 'three/addons/libs/meshopt_decoder.module.js';
 import {$,V,dirTo as gdir,rnd,clamp,calm,fresh,G,X,DIFF,ENV,inp,later,runLater,clearLater,runHaz,cutHaz,fit} from './state.js';
 import {FX,Trail,heroMask} from './fx.js';import {S} from './sound.js';import {Actor,skin,dress} from './actor.js';import {World,ST,useStage,cx,lim} from './level.js';
-import {HERO,WEAPON,GEAR} from './moves.js';import {ATK,bigHammer,ballsUpd,initSkills,skill,skillUpd,slotsUpd,dodge,endLan} from './heroes.js';import {shotsUpd,Mob} from './mobs.js';import {heal,say,dropCombo,resetCombat,arrangeText,clearPraise} from './combat.js';
+import {HERO,WEAPON,GEAR} from './moves.js';import {ATK,bigHammer,ballsUpd,initSkills,skill,skillUpd,slotsUpd,dodge,endLan} from './heroes.js';import {shotsUpd,Mob} from './mobs.js';import {heal,say,shake,thud,dropCombo,resetCombat,arrangeText,clearPraise} from './combat.js';
 import {ui,uiTick,buildHud,heroHud} from './ui.js';import {stageUpd,resetStage,pick,bossIn} from './stage.js';import {showEnd,showTitle,initMenu} from './menu.js';import {view} from './view.js';import './paths.js';import './skills2.js';import {ic} from './moves.js';import {growTick} from './grow.js';import {palsClear,palsUpd,palIn,yard} from './pals.js';import {cleared} from './grow.js';import {hazWarm} from './hazards.js';
 const rn=new THREE.WebGLRenderer({canvas:$('#c'),antialias:true,stencil:true,powerPreference:'high-performance'});let PR=Math.min(devicePixelRatio||1,2);rn.setPixelRatio(PR);rn.shadowMap.enabled=true;rn.shadowMap.type=THREE.PCFShadowMap;rn.toneMapping=THREE.NoToneMapping;
 const scene=X.scene=new THREE.Scene(),cam=X.cam=new THREE.PerspectiveCamera(46,1,.1,140),fx=X.fx=new FX(scene);
@@ -33,7 +33,9 @@ let dmo=null;export function demo(k,id){clearAll();fx.wipe();Object.assign(G,fre
 function dmSet(){const m=X.me;for(const f of X.foes)scene.remove(f.g);X.foes=[];m.pos.set(0,0,.6);m.yaw=m.tyaw=Math.PI;m.cycle('idle',1,.1);const kd=X.M.mob?'mob':ST.kinds[0];for(const[x,z]of[[-1.3,-2.4],[1.2,-2.7],[-.2,-3.7],[1.9,-4.6]]){const f=new Mob(x,z,kd,1);f.hp=f.max=1e6;f.K={...f.K,think(){}};X.foes.push(f)}}
 function demoUpd(dt){const m=X.me,d=dmo;if(m.grd&&m.st=='skill'&&m.sk.t>.22&&!m.sk.dm){m.sk.dm=1;X.onGuard?.(X.foes[0].pos)}if(m.st!='idle'||(d.w-=dt)>0)return;if(d.n<3){m.sl[0].cd=0;skill(0);d.n++;d.w=d.n<3?.1:1.7}else{d.n=0;d.w=.5;m.sl[0].i=m.sl[0].win=0;dmSet()}}
 const SLOT={gaon:['woong','cho'],woong:['gaon','cho'],cho:['woong','gaon']};
-export function choose(k,now){sel=k;const[a,b]=SLOT[k];for(const[q,x,z]of k=='woong'?[[k,.12,-1.05],[a,-1.32,-2],[b,1.18,-2.2]]:[[k,0,0],[a,-1.05,-2.2],[b,1.05,-2.2]]){const h=heroes[q];h.g.visible=true;h.to=V(x,0,z);if(now)h.pos.copy(h.to);h.tyaw=q==k?(k=='woong'?.5:.2):x<0?.35:-.2;if(q!=k)h.cycle('idle',1)}const h=heroes[k];h.play(h.H.mv.show.c,h.H.mv.show.s,{fade:.08});h.showing=1;document.body.style.setProperty('--me',h.H.c);if(!now){fx.ring(V(),2.6,h.H.g||h.H.c,.5);fx.burst(V(0,.9,0),16,[h.H.c,'#fff'],{sp:5})}}
+// 첫 화면에서 웅이가 땅을 칠 때: 망치 머리 자리에서 땅이 갈라진다
+function titleSlam(h){h.tipA.getWorldPosition(ta);h.tipB.getWorldPosition(tb);const p=ta.lerp(tb,.7).clone();p.y=0;S.slam(3);fx.quake(p,2.1,2,2.6);fx.ring(p,3,'#ffe9b8',.45);fx.allyRocks(p,16,'#a5958a',4.6,.13);fx.dust(p,18,.6);for(let i=0;i<20;i++){const a=i*2.4,s=2.4+Math.random()*2;fx.p(p.x+Math.cos(a)*.4,.15,p.z+Math.sin(a)*.4,Math.cos(a)*s,.5+Math.random()*1.6,Math.sin(a)*s,.5+Math.random()*.4,.35+Math.random()*.3,i%3?'#c9a87c':'#a98a66',1,3)}shake(.7);thud(.6);for(const q in heroes)if(heroes[q]!==h)heroes[q].punch(-5)}
+export function choose(k,now){sel=k;const[a,b]=SLOT[k];for(const[q,x,z]of k=='woong'?[[k,.12,-1.05],[a,-1.32,-2],[b,1.18,-2.2]]:[[k,0,0],[a,-1.05,-2.2],[b,1.05,-2.2]]){const h=heroes[q];h.g.visible=true;h.to=V(x,0,z);if(now)h.pos.copy(h.to);h.tyaw=q==k?(k=='woong'?.5:.2):x<0?.35:-.2;if(q!=k)h.cycle('idle',1)}const h=heroes[k];h.play(h.H.mv.show.c,h.H.mv.show.s,{fade:.08});h.showing=1;h.boom=k=='woong'?.585:0;G.low=h.boom?2.3:0;document.body.style.setProperty('--me',h.H.c);if(!now){fx.ring(V(),2.6,h.H.g||h.H.c,.5);fx.burst(V(0,.9,0),16,[h.H.c,'#fff'],{sp:5})}}
 // 결과 카메라가 현재 위치에서 보스 앞 20m까지 물러나는 동안의 시야.
 // W.put은 같은 소품을 묶어 그리므로 가리는 한 개의 행렬만 보관한다.
 const hiddenView=[];
@@ -94,7 +96,7 @@ export function step(rdt){if(G.pause)return;if(G.mode=='charm'){camera(rdt);retu
   else m.v.multiplyScalar(.9);
   m.pos.addScaledVector(m.v,dt);lim(m.pos,.45);if(m.hurtT>.05)m.flash=Math.max(m.flash,.25+.25*Math.sin(G.t*22));
   if(X.boss?.floor)X.boss.floor(dt);else if(m.st!='skill'&&m.st!='ult')m.y*=Math.exp(-14*dt)}
- for(const k in heroes){const h=heroes[k];if(!h.g.visible&&h!==m)continue;if(!m&&h.to)h.pos.lerp(h.to,1-Math.exp(-9*rdt));if(!m&&h.showing&&h.done){h.showing=0;h.cycle('idle',1,.2)}
+ for(const k in heroes){const h=heroes[k];if(!h.g.visible&&h!==m)continue;if(!m&&h.to)h.pos.lerp(h.to,1-Math.exp(-9*rdt));if(!m&&h.boom&&(h.boom-=dt)<=0){h.boom=0;titleSlam(h)}if(!m&&h.showing&&h.done){h.showing=0;h.cycle('idle',1,.2)}
   // 초롱은 대기 동작 중 등을 돌린다. 첫 화면에서만 정면을 보는 구간을 오간다.
   if(!m&&G.mode=='title'&&k=='cho'){
    const idle=h.cur=='idle';
@@ -147,7 +149,7 @@ scene.onBeforeRender=()=>{
  ghostRing.visible=fade>0;ghostRing.material.uniforms.fade.value=fade;
 };
 let orb=0;function camera(dt){G.shake=Math.max(0,G.shake-dt*2.6);G.zoom=Math.max(0,G.zoom-dt*2);const b=X.boss,m=X.me;let kp=7,kl=9;
- if(!m){orb+=dt*.12;const a=.12+Math.sin(orb)*.16;want.set(Math.sin(a)*6.4,1.5,Math.cos(a)*6.4);wl.set(0,.12,-.4);kp=6}
+ if(!m){orb+=dt*.12;const a=.12+Math.sin(orb)*.16;want.set(Math.sin(a)*6.4,1.5,Math.cos(a)*6.4);wl.set(0,.12,-.4);kp=6;$('#title').classList.toggle('slam',G.low>.35);if(G.low>0){G.low-=dt;want.set(Math.sin(a)*8.8,2.9,Math.cos(a)*8.8);wl.set(0,-1.62,-.4);kl=6}}
  else if(G.mode=='demo'){const p=m.pos,q=X.H<720?2:0;want.set(p.x*.6,8.6+q*.6,p.z*.7+8.4+q*.6);wl.set(p.x*.6,-2.6-q*1.45,p.z*.7-.4+q*.5)}
  else if(G.mode=='intro'){want.set(b.pos.x+.6,2,b.pos.z+10.5);wl.set(b.pos.x,2.7,b.pos.z);kp=3.4;kl=5}
  else if(G.mode=='tame'||G.mode=='end'){const e=G.mode=='end';want.set(b.pos.x+(e?0:1.5),3.4,b.pos.z+(e?20:14));wl.set(b.pos.x,e?-2.2:2,b.pos.z);kp=2.4;kl=3}
@@ -155,7 +157,7 @@ let orb=0;function camera(dt){G.shake=Math.max(0,G.shake-dt*2.6);G.zoom=Math.max
   d+=G.zoom*1.3;if(m.st=='ult')d+=1.6;G.lw=(G.lw??0)+((G.phase=='fight'?1:0)-(G.lw??0))*Math.min(1,dt*2.5);const q=G.lw,lo=b?.62:.56+.12*q,bk=b?.95:.96-.07*q,ah=b?0:-1.7+1.3*q;want.set(p.x+bx,d*lo,p.z+bz+ah+d*bk);wl.set(p.x+bx,b?1.5:.7+m.y*.25,p.z+bz+ah+(b?1.1:.7))}
  camP.lerp(want,1-Math.exp(-kp*dt));look.lerp(wl,1-Math.exp(-kl*dt));
  G.fk=Math.max(0,G.fk-dt*5);const fv=46*(1-.07*G.fk*G.fk);if(Math.abs(cam.fov-fv)>.02){cam.fov=fv;cam.updateProjectionMatrix()}
- const s=calm.on?0:G.shake*G.shake*.4,t=G.t*47;cam.position.copy(camP);cam.position.x+=Math.sin(t)*s;cam.position.y+=Math.sin(t*1.3+1)*s;cam.lookAt(look);cam.rotation.z+=Math.sin(t*.9)*s*.05;
+ const s=calm.on?0:G.shake*G.shake*.4,t=G.t*47;cam.position.copy(camP);cam.position.x+=Math.sin(t)*s;cam.position.y+=Math.sin(t*1.3+1)*s;if(G.thud){G.thT+=dt;cam.position.y-=G.thud*.34*Math.exp(-G.thT*8)*Math.sin(Math.min(G.thT*26,60));if(G.thT>.7)G.thud=0}cam.lookAt(look);cam.rotation.z+=Math.sin(t*.9)*s*.05;
  fx.cam=cam.position;fx.stones.update(dt,cam,m,b)}
 let last=performance.now(),slowN=0,frames=0;
 function frame(n){requestAnimationFrame(frame);if(window.__hold||G.mode=='load')return;const r=(n-last)/1000;last=n;step(Math.min(.04,r));arrangeText();rn.render(scene,cam);if(r>.024&&r<.2)slowN++;if(++frames>50){if(slowN>18){if(PR>1.3){PR=Math.max(1.3,PR-.35);rn.setPixelRatio(PR);size()}else if(world.sun.castShadow)world.sun.castShadow=false;else if(PR>1){PR=1;rn.setPixelRatio(1);size()}}slowN=frames=0}}

@@ -443,6 +443,8 @@ function unshiftText(e){
 let bigT=-9,bigN=0,lastStop=-9,lastMs=0;
 // 짧은 멈춤: 0.1초 안에는 가장 센 것 하나만
 export function stop(ms){if(G.t-lastStop<.1&&ms<=lastMs)return;lastStop=G.t;lastMs=ms;G.stop=Math.max(G.stop,ms/1000)}
+// 땅이 쿵 하고 내려앉는 느낌: 화면이 아래로 한 번 눌렸다 돌아온다
+export function thud(v){if(!calm.on){G.thud=Math.min(1,v);G.thT=0}}
 export function shake(v){if(!calm.on)G.shake=Math.min(1,G.shake+v)}
 let lastFlash=-9;export function flash(c,o=.26,ms=240){if(calm.on||G.t-lastFlash<.5)return;lastFlash=G.t;const f=$('#flash');f.style.background=c;f.animate([{opacity:o},{opacity:0}],{duration:ms})}
 export function slowmo(k,t){G.slow=k;G.slowT=Math.max(G.slowT,t)}

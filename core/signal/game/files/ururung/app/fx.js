@@ -1,6 +1,6 @@
 // 이펙트: 입자, 베기 궤적, 고리, 돌조각, 위험 표시
 import * as THREE from 'three';
-import {Stones,stoneColors} from './stone.js';
+import {Stones,stoneColors} from './stone.js';import {quake} from './quake.js';
 const tex=(w,h,f)=>{const c=document.createElement('canvas');c.width=w;c.height=h;f(c.getContext('2d'),w,h);const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;return t};
 // 붓 자국, 갈라진 흙, 빛기둥 그림(만드는 코드 art/fxtex.py). 읽기 전에는 빈 그림이라 아무것도 그리지 않는다
 const pic=(n,rep)=>{const t=new THREE.TextureLoader().load('assets/'+n+'.webp',t=>{t.needsUpdate=true});t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=4;if(rep)t.wrapS=THREE.RepeatWrapping;return t};
@@ -315,6 +315,8 @@ export class FX{
  ring(pos,r,color,life=.4,y=.06,r0=.1){this.mesh('ring',()=>arcGeo(.7,1,6.2832,48),T.ring,color,life,(m,t)=>{const e=1-(1-t)**3;m.position.set(pos.x,y,pos.z);m.scale.setScalar(r*(r0+e*(1-r0)));m.material.opacity=1-t})}
  star(pos,size,color='#fff',life=.13){const a=rnd(0,3);const l=this.pool.star||(this.pool.star=[]);let m=l.pop();if(!m){m=new THREE.Sprite(new THREE.SpriteMaterial({...add,map:T.star,depthTest:false}));m.renderOrder=9}m.userData.k='star';m.material.color.set(color);bl(m.material,color);m.position.copy(pos);this.s.add(m);m.visible=true;const e={m,t:0,life,upd:(m,t)=>{m.material.rotation=a;m.scale.setScalar(size*(.6+.6*Math.sqrt(t)));m.material.opacity=1-t*t}};e.upd(m,0);this.live.push(e)}
  crack(pos,r,color='#fff1ab',life=1.6){const a=rnd(0,6);this.mesh('crack',()=>new THREE.PlaneGeometry(2,2).rotateX(-Math.PI/2),T.crack,color,life,(m,t)=>{m.material.color.set(color).lerp(WHITE,.8);m.material.blending=THREE.NormalBlending;m.position.set(pos.x,.05,pos.z);m.rotation.y=a;m.scale.setScalar(r*Math.min(1,.5+t*8));m.material.opacity=Math.min(1,(1-t)*1.6)*.92})}
+ // 망치로 내려친 땅: 틈이 쩌저적 뻗고 땅 조각이 들린다
+ quake(pos,r,lv,life){quake(this,behindHero,pos,r,lv,life)}
  pillar(pos,r,h,color,life=.5){this.mesh('pil',()=>{const g=new THREE.CylinderGeometry(1,1,1,20,1,true).translate(0,.5,0);return g},T.pil,color,life,(m,t)=>{m.position.set(pos.x,0,pos.z);m.rotation.y=pos.x*7+t*1.2;m.scale.set(r*(1-t*.7),h*(.3+.7*Math.min(1,t*6)),r*(1-t*.7));m.material.opacity=(1-t)*.9})}
  // 길게 긋는 빛줄기: 돌진한 자리, 날아가는 불빛
  // 필살기 때 백 개 넘게 겹치므로 한 번에 모아 그린다(stk). 흰빛은 더하고 색 있는 빛은 덮는다

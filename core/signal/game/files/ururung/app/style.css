@@ -97,3 +97,5 @@ canvas{left:0;top:0;width:100%!important;height:100%!important}.h{font-family:'B
 .low #combo[data-lv="3"] b{font-size:48px}.low #praise{top:calc(var(--t) + 214px)}
 .big #link{top:max(19%,calc(var(--t) + 262px))}.big #link span{margin-top:calc(6px + 30px*var(--fs,1))}
 .mid #title h1{font-size:calc(var(--w)*.155)}.mid #title .bot{gap:7px}.mid #pick button{height:62px}.mid #title #go{height:56px}
+/* 웅이가 땅을 칠 때는 제목이 잠깐 비켜 준다 */
+#title h1{transition:opacity .16s}#title.slam h1{opacity:0;transition-duration:.05s}
