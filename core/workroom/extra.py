@@ -2,7 +2,7 @@
 """작업실 상태(/api/workroom/state)에 얹는 칸들. 모두 이미 있는 기록에서 만들고 모델을 부르지 않는다.
 
   usage  AI마다 남은 사용량   core/ops/ai_usage*.json (core/runner/ai_usage.py가 서버와 집 PC에서 잰 값)
-  map    금융 노선도          core/ops/fresh_map.json + 자료 폴더 workroom/now (map_state.py, 디자인팀)
+  map    금융 노선도          core/runner/jobs.json, core/ops/runner_status.json, 자료 폴더 workroom/now (map_state.py)
   relay  넘기고 받는 흐름      core/design/desk/box (디자인 검수 장부의 맡긴 시각과 답한 시각)
   next   다음 일정            core/ops/fin_stop/plan.json, B가 쉬는 시간의 끝, 편지의 마감 (board.py)
   alarm  먼저 볼 것            승인실 질문, 전달 안 된 답, 정기 업무 누락, 막힌 것. 줄마다 이어받을 글(take)
@@ -250,11 +250,12 @@ def get(L, api):
     now, out = dt.datetime.now(KST), {}
     core = lambda *p: os.path.join(HUB, 'core', *p)  # noqa: E731
     b = mod('board').collect(L, api, now)
+    jobs, rs = (load(core('runner', 'jobs.json')) or {}).get('jobs') or [], load(core('ops', 'runner_status.json')) or {}
     for k, f in (('usage', lambda: usage([load(p) for p in glob.glob(core('ops', 'ai_usage*.json')) + glob.glob(os.path.join(L, 'workroom-beats', 'usage-*.json'))] + ledger_usage(), now)),
-                 ('map', lambda: mod('map_state').build(load(core('ops', 'fresh_map.json')), running(os.path.join(L, 'workroom', 'now'), now), now)),
+                 ('map', lambda: mod('map_state').build(jobs, rs, running(os.path.join(L, 'workroom', 'now'), now), now, missed, cron_times, {x['name'] for x in (load(core('ops', 'fin_stop', '20261228.json')) or {}).get('server') or []})),
                  ('relay', lambda: relay([d for d in (load(p) for p in glob.glob(core('design', 'desk', 'box', '*.json'))) if isinstance(d, dict)], now)),
                  ('next', lambda: upcoming(b, now)),
-                 ('alarm', lambda: alarm({**b, 'stuck': dry(out.get('usage') or [], now) + (b.get('stuck') or [])}, api.asks_list(L), (load(core('runner', 'jobs.json')) or {}).get('jobs') or [], load(core('ops', 'runner_status.json')) or {}, now))):
+                 ('alarm', lambda: alarm({**b, 'stuck': dry(out.get('usage') or [], now) + (b.get('stuck') or [])}, api.asks_list(L), jobs, rs, now))):
         try:
             out[k] = f()
         except Exception as e:  # noqa: BLE001

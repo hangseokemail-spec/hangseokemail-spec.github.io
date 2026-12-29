@@ -1,0 +1,63 @@
+#seg{position:absolute;left:12px;top:12px;z-index:40;display:flex;gap:3px;padding:3px;border-radius:14px;background:#fffdf9e6;box-shadow:0 3px 10px #0003}
+#seg button{height:44px;padding:0 15px;border:0;border-radius:11px;background:none;color:#75685d;font:700 15px var(--F);cursor:pointer}#seg button[aria-pressed=true]{background:var(--ink);color:#fff}
+#rail{display:none;position:absolute;left:0;right:0;top:34%;bottom:0;z-index:20}
+body.rail .mapbox .map{visibility:hidden}body.rail .mapbox .map *{visibility:hidden!important}body.rail .mapbox #rail{display:block}
+#rail svg{position:absolute;inset:0;width:100%;height:100%}#rail path{fill:none;vector-effect:non-scaling-stroke}
+#rail .bed{stroke:#cdbb98;stroke-width:26}#rail .go{stroke:#3fbf7f;stroke-width:7}#rail .no{stroke:#8f7f66;stroke-width:3;stroke-dasharray:9 12}
+.stn{position:absolute;width:35%;max-width:290px;aspect-ratio:1;transform:translate(-50%,-50%);padding:0;border:0;background:none;color:var(--ink);font:inherit;cursor:pointer}
+body.rail .mapbox #rail .stn{height:37%;width:auto}
+.stn .pic{position:absolute;inset:0;border-radius:18px;background-size:cover;border:5px solid #fffdf9;box-shadow:0 7px 0 #d3c3a5,0 14px 20px #3a2f2866}
+.stn .nm{position:absolute;left:50%;top:-15px;transform:translateX(-50%);display:flex;align-items:center;gap:7px;padding:4px 6px 4px 12px;border-radius:99px;background:#fffdf9;box-shadow:0 2px 7px #0004;font-size:16px;font-weight:800;white-space:nowrap}
+.stn em{font-style:normal;font-size:13px;font-weight:800;padding:2px 9px;border-radius:99px;background:#efe2c4;color:#5d4a2c}
+.s-run em{background:var(--ok);color:#fff}.s-off em{background:#e6e0d8;color:#5f554c}.s-late em{background:#ffe7b8;color:#7a4b00}.s-bad em{background:#c94747;color:#fff}
+.stn .ln{position:absolute;left:50%;bottom:-13px;transform:translateX(-50%);padding:5px 12px;border-radius:12px;background:#fffdf9;box-shadow:0 2px 7px #0004;font-size:14px;font-weight:600;white-space:nowrap}
+.stn .ap{position:absolute;left:0;right:0;bottom:28px;display:flex;justify-content:center;gap:7px}
+.stn .ap i,.stopc li>i{width:13px;height:13px;border-radius:50%;background:#efe2c4;border:2.5px solid #fff;box-shadow:0 1px 4px #0006}
+.ap i.run,.stopc i.run{background:#2fc47c!important}.stopc i{outline:1.5px solid #b9a98f}.ap i.off,.stopc i.off{background:#8c857e!important}.ap i.late,.stopc i.late{background:#f2b13c!important}.ap i.bad,.stopc i.bad{background:#d84a4a!important}
+.s-off .pic{filter:grayscale(.85) brightness(.72)}
+.s-run .pic{filter:brightness(1.08) saturate(1.1);box-shadow:0 7px 0 #d3c3a5,0 0 0 5px #2fc47c,0 0 34px 12px #ffe58fcc}
+.s-rest .pic{filter:brightness(.8) saturate(.8)}
+.s-late .pic{box-shadow:0 7px 0 #d3c3a5,0 0 0 5px #f2a531,0 14px 20px #3a2f2866}.s-late em{background:#f2a531!important;color:#3a2400!important}
+.s-bad .pic{box-shadow:0 7px 0 #d3c3a5,0 0 0 5px #d84a4a,0 14px 20px #3a2f2866}
+#rail .fen{position:absolute;left:0;right:0;top:0;aspect-ratio:2304/186;background-size:100% auto;background-position:0 0;-webkit-mask:linear-gradient(#000 72%,#0000);mask:linear-gradient(#000 72%,#0000)}
+.stn:focus-visible{outline:3px solid var(--acc);outline-offset:8px;border-radius:18px}
+#stale{display:none;position:absolute;right:12px;bottom:9px;z-index:21;margin:0;padding:5px 12px;border-radius:99px;background:#fffdf9ee;color:var(--ink);font-size:13px;font-weight:700;line-height:1.4;white-space:nowrap}#stale.dead{background:#fff3dc}#stale b{margin-right:6px;color:#8a4b00}body.rail #stale:not(:empty){display:block}
+.stopc{width:min(560px,94vw);height:auto;max-height:88vh}.stopc ul{list-style:none;margin:0;padding:0;overflow:auto}
+.stopc li{display:grid;grid-template-columns:13px 1fr 120px;gap:3px 12px;align-items:center;padding:12px 4px;border-top:1px solid var(--line);font-size:16px}.stopc li em{font-style:normal;font-size:14px;font-weight:700}.stopc li span{grid-column:2;font-size:14px;color:#75685d}.stopc li span+span{grid-column:3;text-align:left}.stopc li>i{box-shadow:none;border:0}
+@media (max-width:640px){#seg button{height:40px;padding:0 12px;font-size:14px}.stn .nm{font-size:13.5px;padding:3px 4px 3px 9px;gap:5px;top:-13px}.stn em{font-size:12px;padding:1px 7px}.stn .ln{font-size:12.5px;padding:4px 8px}.stn .ap{bottom:22px;gap:4px}.stn .ap i{width:11px;height:11px}.stn .pic{border-width:3px;border-radius:13px}#stale{right:8px;padding:5px 9px;font-size:12px}body.rail .mapbox{aspect-ratio:1/1.35!important}#rail{top:27%}}
+.stopc details{border-top:1px solid var(--line);padding:4px}.stopc summary{min-height:44px;display:flex;align-items:center;font-size:15px;font-weight:700;cursor:pointer}.stopc details p{font-size:15px;line-height:1.6;color:#75685d;word-break:keep-all;padding-bottom:8px}
+@media (max-height:860px) and (min-width:901px){#rail .fen{display:none}}
+@media (max-width:640px){#rail .fen{top:19%}}
+.stn .ap i{flex:none}.stn .ap{flex-wrap:wrap;padding:0 6px;gap:5px}
+@media (max-height:700px) and (min-width:901px){.stn .ap i{width:9px;height:9px;border-width:1.5px}.stn .ap{gap:3px;bottom:20px}}
+/* 길이 어느 쪽으로 가는지 */
+#rail .way{position:absolute;width:46px;height:26px;margin:-13px 0 0 -23px;border-radius:99px;background:#fffdf9;box-shadow:0 2px 6px #0004}#rail .way::after{content:"";position:absolute;inset:5px 6px;background:#b59b6c;clip-path:polygon(0 38%,58% 38%,58% 0,100% 50%,58% 100%,58% 62%,0 62%)}#rail .way.go::after{background:#2a9a62}
+.stn .ln u{text-decoration:none}
+/* 낮은 창: 산과 울타리를 남기고 방을 그 바로 아래부터 */
+@media (max-height:860px) and (min-width:901px){#rail .fen{display:block}body.rail .mapbox #rail .stn{height:36%}}
+@media (max-width:640px){.stn .ln u{display:none}.stn .ln{font-size:12px;padding:4px 7px;letter-spacing:-.02em}.stn .ap{flex-wrap:nowrap;gap:3px;padding:0 4px}.stn .ap i{width:10px;height:10px;border-width:2px}#rail .way{scale:.75}}
+/* 정거장 다섯: 가운데 재료, 네 모서리에 네 앱 */
+body.rail .mapbox #rail.five .stn{height:26%}#rail.five .stn .ap{bottom:22px}
+/* 휴대폰: 지평선을 올려 다섯 방이 모두 잔디 위에 선다 */
+@media (max-width:640px){body.rail .mapbox:has(#rail.five){aspect-ratio:1/1.72!important}body.rail .mapbox:has(#rail.five) .scene{--hz:128px!important}#rail.five{top:124px}#rail.five .fen{top:0}body.rail .mapbox #rail.five .stn{height:20.5%}#rail.five .stn .nm{font-size:13px}#rail.five .way{scale:.6}}
+@media (max-height:860px) and (min-width:901px){body.rail .mapbox #rail.five .stn{height:24.5%}#rail.five .way{scale:.78}}
+.stn .nm:not(:has(em)){padding-right:12px}.stopc li span{white-space:nowrap}
+#rail .fen{isolation:isolate}#rail .fen::after{content:"";position:absolute;inset:0;background:var(--landC,transparent);opacity:var(--landA,0);mix-blend-mode:multiply}
+/* 길: 실선 이어짐, 초록 실선 지금 흐름, 점선 쉼이나 아직 없음, 굵은 빨강 고장 */
+#rail path.on{stroke:#8f7f66;stroke-width:4;stroke-dasharray:none;animation:none}#rail path.on.go{stroke:#2fae70;stroke-width:8}#rail path.no{stroke:none}#rail .bed.cut{stroke:#cfccc6;stroke-dasharray:9 6;stroke-width:20}#rail path.edge{stroke:#17181c;stroke-width:17}#rail path.late{stroke:#ffc800;stroke-width:12}#rail path.bad{stroke:#d23c3c;stroke-width:13}
+#rail .way.on::after{background:#8f7a50}#rail .way.go::after{background:#2a9a62}#rail .way.no::after{background:#c2ad85}#rail .way.bad::after{background:#c92f2f}
+#rail .way.late::after{background:#17181c}#rail .way.no::after{background:#a39f98}
+@media (max-width:640px){#rail path.on.go{stroke:#12935a;stroke-width:9}#rail .way.go::after{background:#0f8350}}
+/* 길의 뜻 한 줄: 지금 그려진 길만 */
+.wkey{position:absolute;left:50%;bottom:9px;transform:translateX(-50%);display:flex;gap:16px;margin:0;padding:5px 14px;border-radius:99px;background:#fffdf9ee;font-size:13px;font-weight:700;white-space:nowrap;color:var(--ink)}
+.wkey span{display:flex;align-items:center;gap:6px}.wkey i{width:26px;height:9px;border-radius:2px;background:#cdbb98 linear-gradient(#8f7f66,#8f7f66) 0 50%/100% 3px no-repeat}.wkey i.go{background:#2fae70}.wkey i.late{background:#ffc800;border:solid #17181c;border-width:2px 0}.wkey i.bad{background:#d23c3c}.wkey i.no{background:repeating-linear-gradient(90deg,#a8a49d 0 6px,#0000 6px 10px)}
+.stn .ln b{color:#b3201f;font-weight:800}.stn.hit .pic{border-color:#d23c3c}
+@media (max-width:640px){.wkey{gap:8px;padding:5px 10px;font-size:12px}.wkey span{gap:4px}.wkey i{width:14px}}
+
+@media (max-width:640px){.stopc li span+span{grid-column:2;text-align:left}.stopc li span:empty{display:none}.stopc .msub{word-break:keep-all}}
+/* 오가는 길은 화살표 하나에 양쪽 촉. 여섯째 정거장이 생기면 가운데 둘을 위아래로 벌린다 */
+#rail .way.both::after{clip-path:polygon(0 50%,34% 0,34% 34%,66% 34%,66% 0,100% 50%,66% 100%,66% 66%,34% 66%,34% 100%)}
+.stopc .go{display:flex;align-items:center;height:44px;margin-left:auto;padding:0 16px;border-radius:12px;background:var(--ink);color:#fff;font-size:15px;font-weight:700;text-decoration:none;white-space:nowrap}.stopc .go+.mx{margin-left:8px}
+@media (max-width:640px){#rail.six .s-rest .nm em{display:none}#rail.six .s-rest .nm{padding-right:9px}}
+@media (max-width:640px){.wkey{left:8px;transform:none}}
+/* 되풀이해 움직이는 것은 두지 않는다(12/29 석스님 "작업실에서 뭐가 날라다니는데 그건 별로"). 흐르는 길은 초록 줄로만 */
