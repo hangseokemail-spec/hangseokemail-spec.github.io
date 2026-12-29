@@ -33,7 +33,7 @@
 @media (max-height:860px) and (min-width:901px){.mc{padding:9px 12px;gap:7px}.mls{gap:6px}.mav.l{width:62px;height:62px;background-size:744px 62px;background-position:-372px 0}.mav.hi{background-position:-682px 0}.mq p{font-size:17px}.mn{grid-template-columns:1fr;gap:0}.mn time b{display:inline;margin-right:4px}}
 /* 석스님 손 칸이 왼쪽으로 옮겨 가 오른쪽 판은 한 줄이 준다 */
 .kan{grid-template-rows:minmax(0,1fr) minmax(0,1fr)}.kan.slim{grid-template-rows:30px minmax(0,1fr)}
-.kan.hasflow{grid-template-rows:minmax(0,.62fr) minmax(0,1.38fr)}.kan.hasflow.slim{grid-template-rows:30px minmax(0,1fr)}
+.kan.hasflow{grid-template-rows:minmax(0,.62fr) minmax(0,1.38fr)}.kan.hasflow.slim{grid-template-rows:minmax(0,1fr)}
 .mfin{display:flex;flex-direction:column;gap:12px;border-top:1px solid var(--line);padding-top:12px}.mfin .ml{cursor:default}
 @media (max-height:860px) and (min-width:901px){.mrest,.mn:nth-of-type(n+3){display:none}.ml{min-height:38px}.mav{width:30px;height:30px;background-size:360px 30px;background-position:-180px 0}.mfin{gap:6px;padding-top:8px}}
 @media (max-height:760px) and (min-width:901px){.mbad .ml:nth-of-type(n+2){display:none}.mgo{height:44px}.mn:nth-of-type(n+2){display:none}.mls{gap:4px}}
