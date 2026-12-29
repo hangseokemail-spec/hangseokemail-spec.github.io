@@ -884,6 +884,7 @@ def main():
     ap.add_argument('--drive', action='store_true', help='시험 카드를 드라이브 api-test 폴더로')
     ap.add_argument('--check', action='store_true', help='할 일이 없으면 0으로 끝(skip_if) — API 안 부름')
     ap.add_argument('--status', default='', help='실행 요약 json을 쓸 곳(인용 없음)')
+    ap.add_argument('--max', type=int, default=0, help='한 번에 N장만. 남았고 하나라도 됐으면 kick 파일을 고쳐 스스로 다시 줄을 섬')
     ap.add_argument('--new-from', default='', help='이 날짜(KST) 전에는 새 콜 카드를 만들지 않음(12/15 리허설 전 화면에 안 섞이게)')
     ap.add_argument('--backfill-from', default='', help='이 날짜(KST) 전에는 메우기를 하지 않음(리허설 통과 뒤 12/16부터)')
     a = ap.parse_args()
@@ -907,7 +908,11 @@ def main():
             print('메우기: 13~21시·05:40~09:05엔 시작하지 않음 — 다음 실행에')
         else:
             keys += [k for k in todo_backfill(L, a.backfill) if k not in keys]
-    print(f'카드 할 일 {len(keys)}장: {", ".join(keys[:12])}{" …" if len(keys) > 12 else ""}')
+    last = {d.get('key') for d in ((jl(a.status) or {}).get('cards') or []) if d.get('failed')} if a.status else set()
+    keys.sort(key=lambda k: k in last)          # 지난번에 못 쓴 것은 맨 뒤로(같은 것에 막히지 않게)
+    left = keys[a.max:] if a.max else []
+    keys = keys[:a.max] if a.max else keys
+    print(f'카드 할 일 {len(keys)}장(다음으로 {len(left)}장): {", ".join(keys[:12])}{" …" if len(keys) > 12 else ""}')
     done, stop = [], ''
     for k in keys:
         ok, why = budget_ok()
@@ -937,6 +942,9 @@ def main():
         print('요약:', json.dumps(st['summary'], ensure_ascii=False))
     if a.status:
         jsave(a.status, st)
+    if left and ok and not stop:                 # 큰 자리를 오래 쥐지 않게 끊고, 이어서는 줄 맨 뒤에서(12/29)
+        with open(os.path.join(HUB, 'core', 'runner', 'kick', 'radar-api-card.txt'), 'a', encoding='utf-8') as f:
+            f.write(f'{now().isoformat(timespec="minutes")} 이어서 {len(left)}장\n')
 
 
 if __name__ == '__main__':
