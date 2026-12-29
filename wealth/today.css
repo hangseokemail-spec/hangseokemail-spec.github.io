@@ -45,6 +45,16 @@
 .td .td-ans{position:sticky;top:12px}
 .td .td-ask{display:flex;gap:8px}
 .td .td-ask input{flex:1;min-height:48px;padding:0 14px;border:1px solid var(--line);border-radius:12px;background:var(--card)}
+.td .td-mode{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px;margin:10px 0 6px;padding:4px;border-radius:14px;background:var(--soft)}
+.td .td-mode button{min-height:44px;border:0;border-radius:10px;background:none;color:var(--ink);font-weight:600}
+.td .td-mode button[aria-pressed=true]{background:var(--green);color:var(--on)}
+.td .td-mode+.td-cap{margin-bottom:12px}
+.td .td-seat{margin-top:10px;padding:0!important}
+.td .td-nt{margin:10px 0 4px}
+.td .td-seat li{display:grid;grid-template-columns:76px minmax(0,1fr) auto;gap:10px;align-items:center;padding:8px 0;border-top:1px solid var(--line)}
+.td .td-seat li:first-child{border:0}
+.td .td-seat .td-s{color:var(--sub);font-size:15px}
+.td .td-seat .td-s.td-ok{color:var(--gtext);font-weight:600}
 .td .td-go{min-height:48px;padding:0 20px;border:0;border-radius:12px;background:var(--green);color:var(--on);font-weight:600}
 .td .td-tabs3{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
 .td .td-tabs3 button{min-height:52px;border:1px solid var(--line);border-radius:12px;background:var(--card);line-height:1.25;padding:6px}
