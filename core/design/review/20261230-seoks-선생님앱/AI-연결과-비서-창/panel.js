@@ -66,7 +66,7 @@ if(p=='done'){me(E);cv.push({y:'st',k:'edit',n:3,end:1},{y:'ai',t:J.edit.a},{y:'
 if(p=='card'){ON=Q.get('on')?ON:[];me(E);who='Claude';hold=E;cv.push({y:'cd',k:'Claude'})}
 if(p=='limit'){me(E);who='ChatGPT';busy=1;cv.push({y:'sw',t:'Claude 사용량을 다 써서 ChatGPT가 이어서 합니다'},{y:'st',k:'edit',n:1})}
 if(p=='warn'){cur={y:'stu',t:J.stud.q}}
-if(p=='doc'||p=='gemini'){me(E);cv.push({y:'ai',t:J.edit.a});me(J.title.q);cv.push({y:'ai',t:J.title.a})}
+if(p=='doc'||p=='gemini'){me(E);cv.push({y:'ai',t:J.edit.a});me(J.title.q);cv.push({y:'ai',t:J.title.a});paper('edit');paper('title')}
 if(p=='doc'){me(J.stud.q);stud=warned=1;lock=['Claude'];who='ChatGPT';busy=1;const m={y:'st',k:'stud',n:0};cv.push({y:'sw',t:'Claude 사용량을 다 써서 ChatGPT가 이어서 합니다',s:'앞 대화의 글만 넘어갑니다. 학생 문서는 열기 전에 여쭙습니다'},m);cur={y:'doc',m,go(){run2(m)}}}
 if(p=='gemini'){me(J.stud.q);stud=warned=1;who='ChatGPT';busy=1;const m={y:'st',k:'stud',n:1};if(NO){ON=['Claude','Gemini'];lock=['Claude'];who='Claude'}else{lock=['Claude','ChatGPT'];cv.push({y:'sw',t:'Claude 사용량을 다 써서 ChatGPT가 이어서 합니다',s:'앞 대화의 글만 넘어갑니다. 학생 문서는 열기 전에 여쭙습니다'})}cv.push(m);cur={y:'gem',m,go(){run2(m)},from:who}}
 draw()}}
