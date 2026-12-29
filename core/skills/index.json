@@ -74,14 +74,6 @@
    "accounts": "A"
   },
   {
-   "name": "seoks-finance-system-first",
-   "src": "core/skills/seoks-finance-system-first/SKILL.md",
-   "pan": "2026-12-22",
-   "sha": "1ee94704f18d",
-   "bytes": 2026,
-   "accounts": "AB"
-  },
-  {
    "name": "seoks-growth-log",
    "src": "core/skills/seoks-growth-log/SKILL.md",
    "pan": "2026-12-22",
@@ -117,8 +109,8 @@
    "name": "seoks-start",
    "src": "core/skills/seoks-start/SKILL.md",
    "pan": "2026-12-29",
-   "sha": "009d2e0decfc",
-   "bytes": 5411,
+   "sha": "d6ab52d1040d",
+   "bytes": 5405,
    "accounts": "AB"
   },
   {
