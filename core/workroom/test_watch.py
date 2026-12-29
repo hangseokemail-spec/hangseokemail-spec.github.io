@@ -48,6 +48,18 @@ def test_talk_grow():
     shutil.rmtree(h)
 
 
+def test_once():
+    """codex exec가 끝나면 그 기록이 5분 안에 자랐어도 '열어 둔 대화'가 아니다(12/29 노트북에서 본 흠)."""
+    now = time.time()
+    P = lambda pid, *a: {'pid': pid, 'ppid': 1, 'args': list(a), 'start': now - 40}  # noqa: E731
+    app, ex = P(10, 'codex', 'app-server'), P(20, 'codex', 'exec', 'x')
+    mine, other = ('astra', 'onceaaaa', now - 30, now - 38), ('astra', 'talkbbbb', now - 5, now - 9000)
+    r = watch.scan(ps={10: app, 20: ex}, talks=[mine], now=now)
+    assert len(r) == 1 and not r[0].get('open')
+    assert watch.scan(ps={10: app}, talks=[mine], now=now) == []
+    assert [x['key'] for x in watch.scan(ps={10: app}, talks=[mine, other], now=now)] == ['talkbbbb']
+
+
 def test_cloud():
     c = watch.Cloud()
     os.environ['CLAUDE_CODE_REMOTE_SESSION_ID'] = 'cse_01TESTabcdefgh'

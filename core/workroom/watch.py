@@ -8,7 +8,7 @@ AI나 앱이 "시작했다"고 적어 주기를 기다리지 않는다. codex, a
   python3 watch.py loop --cloud --alone            클라우드 스레드용(환경 설정 스크립트가 ~/.bashrc에 걸어 두어 셸이 처음 열릴 때 뜬다)
   python3 core/workroom/watch.py loop [--hub 폴더]   15초마다 보고, 달라지면 바로 그대로면 1분마다 상황실로 보낸다(집 컴퓨터, 노트북)
   python watch.py loop --alone                      허브 사본이 없는 컴퓨터용(노트북, watch_setup.ps1이 5분마다 살아 있는지 봄)
-                                                   새 코드를 스스로 받고, 30분마다 AI마다 남은 사용량도 함께 보낸다
+                                                   30분마다 AI마다 남은 사용량도 함께 보낸다. 새 코드를 스스로 받는 것은 --update를 줄 때만(클라우드는 늘)
   시험: python3 core/workroom/test_watch.py
 서버에서는 order_api.py가 이 파일을 불러 스스로 읽는다(보내는 길 없음).
 
@@ -189,11 +189,12 @@ def model(args):
     return ''
 
 
-_grow = {}   # 파일 -> [크기, 마지막으로 자란 때, 일하기 시작한 때]
+_grow = {}   # 파일 -> [크기, 마지막으로 자란 때, 일하기 시작한 때, 처음 본 때의 시각]
+_once = set()   # 한 번 부르는 실행(codex exec, claude -p)이 남긴 기록. 실행이 끝난 뒤 '열어 둔 대화'로 세지 않는다
 
 
 def open_talks(home=None, now=None):
-    """앱이나 터미널에 열어 둔 대화 가운데 지금 쓰는 것: [(AI, 열쇠, 시작)]. 윈도우에서는 파일 시각이 멈춰 있을 때가 있어 크기도 본다."""
+    """앱이나 터미널에 열어 둔 대화 가운데 지금 쓰는 것: [(AI, 열쇠, 시작, 파일이 생긴 때)]. 윈도우에서는 파일 시각이 멈춰 있을 때가 있어 크기도 본다."""
     home, now, out = home or os.path.expanduser('~'), now or time.time(), []
     pats = [('astra', os.path.join(home, '.codex', 'sessions', f'{d:%Y}', f'{d:%m}', f'{d:%d}', '*.jsonl'))
             for d in (dt.datetime.fromtimestamp(now - 86400 * i) for i in range(2))]
@@ -206,7 +207,7 @@ def open_talks(home=None, now=None):
                 continue
             g = _grow.get(f)
             if g is None:
-                g = _grow[f] = [st.st_size, st.st_mtime, st.st_mtime]
+                g = _grow[f] = [st.st_size, st.st_mtime, st.st_mtime, st.st_mtime]
             else:
                 hit = now if st.st_size != g[0] else st.st_mtime
                 if hit > g[1]:
@@ -215,7 +216,7 @@ def open_talks(home=None, now=None):
                     g[1] = hit
                 g[0] = st.st_size
             if now - g[1] < OPEN_S:
-                out.append((who, hashlib.sha1(os.path.basename(f).encode()).hexdigest()[:8], g[2]))
+                out.append((who, hashlib.sha1(os.path.basename(f).encode()).hexdigest()[:8], g[2], getattr(st, 'st_birthtime', None) or g[3]))
     return out
 
 
@@ -237,13 +238,21 @@ def scan(ps=None, hub=None, talks=None, now=None):
             continue
         run.append({'who': AI[t], 'task': title(ch, hub), 'since': iso(p['start'] or now), 'model': model(p['args']) or NAME[AI[t]],
                     'key': f"{p['pid']}-{int(p['start'] or 0)}", 'chain': ' '.join(x for q in ch[1:] for x in q['args'][:6])[:4000]})
-    n = {}
+    left = {}   # AI마다, 아직 제 기록 파일을 못 찾은 실행의 시작 시각
     for r in run:
-        n[r['who']] = n.get(r['who'], 0) + 1
+        left.setdefault(r['who'], []).append(int(r['key'].split('-')[-1]))
+    talks = [t if len(t) > 3 else (*t, t[2]) for t in (open_talks(now=now) if talks is None else talks)]
+    for who, key, _, born in talks:
+        hit = next((s for s in sorted(left.get(who, []), reverse=True) if s and s - 2 <= born <= s + 60), None)
+        if hit is not None:
+            left[who].remove(hit)
+            _once.add(key)
     seen = {}
-    for who, key, t0 in (open_talks(now=now) if talks is None else talks):
+    for who, key, t0, _ in talks:
+        if key in _once:
+            continue
         seen[who] = seen.get(who, 0) + 1
-        if who not in live or seen[who] <= n.get(who, 0):   # 한 번 부르는 실행도 기록 파일을 남기므로 그 수만큼은 뺀다
+        if who not in live or seen[who] <= len(left.get(who, [])):   # 제 기록을 못 찾은 실행의 수만큼은 뺀다
             continue
         run.append({'who': who, 'task': '열어 둔 대화에서 일하는 중', 'since': iso(t0), 'model': NAME[who], 'key': key, 'open': 1})
     return sorted(run, key=lambda r: (r['since'], r['key']))[:40]
@@ -338,7 +347,7 @@ def usage_of(d):
         return None
 
 
-def loop(hub, kind, alone=False):
+def loop(hub, kind, alone=False, update=False):
     """새 코드가 오면 스스로 끝나고, 일꾼(worker.py)이 다음 바퀴에 새 코드로 다시 띄운다. 도장이 90초 묵어도 다시 띄운다."""
     if alive():
         return
@@ -348,7 +357,7 @@ def loop(hub, kind, alone=False):
     while True:
         if alone:
             try:
-                if time.time() - got > 600:
+                if (cloud or update) and time.time() - got > 600:
                     got = time.time()
                     if fresh_code(here):
                         os.remove(stamp())
@@ -388,13 +397,14 @@ def main():
     ap.add_argument('--kind', default='')
     ap.add_argument('--cloud', action='store_true')
     ap.add_argument('--alone', action='store_true')
+    ap.add_argument('--update', action='store_true')
     a = ap.parse_args()
     global CLOUD
     CLOUD = a.cloud
     if CLOUD and not cloud_id():
         return
     if a.cmd == 'loop':
-        return loop(a.hub, a.kind, a.alone)
+        return loop(a.hub, a.kind, a.alone, a.update)
     t = time.time()
     print(json.dumps({'device': device(), 'run': scan(hub=a.hub), 'ms': int((time.time() - t) * 1000)}, ensure_ascii=False, indent=1))
 
