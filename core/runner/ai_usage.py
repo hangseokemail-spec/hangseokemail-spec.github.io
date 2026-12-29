@@ -14,7 +14,7 @@
   클로드    claude -p "/usage" (토큰 0), 5시간 칸은 상태줄 입력의 rate_limits (code.claude.com/docs/en/statusline)
   클로드 B  다른 계정이라 장부(core/agents/usage_log.jsonl)에 적힌 마지막 값. B 세션은 `compute.py read B <쓴 %> --by "claude /usage"`
   뮤즈      자기 구독 상태를 스스로 읽음(주간, 쓴 %). 결과 끝 '사용량:' 줄(12/29부터)이 장부 command/muse/outbox에 오면 상황실이 저절로 읽는다(muse_line)
-  네온 채팅  안티그래비티와 한도가 다르다(12/29 석스님). 공식 화면 gemini.google.com/usage 에만 나오므로, 채팅을 쓴 세션이 그 화면을 보고 told --who neon-chat 으로 5시간과 주간을 한 번씩 적는다
+  네온 채팅  안티그래비티와 한도가 다르다(12/29 석스님). 공식 화면 gemini.google.com/usage 에만 나온다. 석스님 크롬의 작은 확장(core/workroom/ext)이 두 시간마다 읽고, 확장이 없으면 화면을 본 세션이 told --who neon-chat 으로 5시간과 주간을 한 번씩 적는다
   피클      스스로 못 봄. 앱 「나의 피클」 화면의 일일 사용량 한도(쓴 %, 매일 04:00에 다시 참)를 본 세션이 told로 적는다
   서버 API  키 검사(core/ops/keyhealth.json)와 비용 장부(core/tools/claude_api.py)
 길을 찾을 때 참고한 공개 도구: steipete/CodexBar(MIT). 코드는 가져오지 않았다.
@@ -200,6 +200,24 @@ def agy_file():
 # ── 그록 ─────────────────────────────────────────────────
 def grok():
     """그록 CLI의 공개 코드(xai-org/grok-build extensions/billing.rs)가 화면에 쓰는 통로. `grok usage <대화>`는 쓴 토큰이라 남은 한도가 아니다."""
+    try:
+        return grok_rpc()
+    except Miss as e:   # 통합 CLI에서는 위 통로가 없어지고 grok usage --json이 쓴 비율을 준다고 함(steipete/CodexBar docs/grok.md, MIT)
+        try:
+            r = subprocess.run([exe('grok', '~/.grok/bin/grok', '~/.local/bin/grok'), 'usage', '--json'], stdin=subprocess.DEVNULL, capture_output=True, text=True, encoding='utf-8',
+                               timeout=20, cwd=tempfile.gettempdir(), creationflags=NOWIN)
+            return grok_cmd(json.loads(r.stdout))
+        except (Miss, subprocess.TimeoutExpired, ValueError, OSError):
+            raise e
+
+
+def grok_cmd(d):
+    if not isinstance(d, dict) or d.get('status') != 'ok' or d.get('partialFailure') is not None or d.get('period') != 'weekly':
+        raise Miss('grok 답에 쓴 비율이 없음')
+    return {'windows': [{'name': '주간', 'left_pct': round(100 - pct(d.get('usedPercent')), 1), 'reset': when(d.get('resetsAt'))}]}
+
+
+def grok_rpc():
     return grok_rows(rpc('grok', [exe('grok', '~/.grok/bin/grok', '~/.local/bin/grok'), 'agent', 'stdio'],
                          {'protocolVersion': 1, 'clientCapabilities': {}}, [{'id': 2, 'method': '_x.ai/billing'}]))
 

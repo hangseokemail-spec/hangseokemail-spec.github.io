@@ -191,6 +191,21 @@ def test_account():
     assert put(5, 12) == (['ca'], None, [])
 
 
+def test_web():
+    """크롬 확장이 보낸 제미나이 채팅 사용량은 네온의 chat 칸으로만 가고 컴퓨터로 세지 않는다."""
+    L, now = box(), dt.datetime.now(live.KST)
+    w = [{'name': n, 'left_pct': 90, 'reset': (now + dt.timedelta(hours=2)).isoformat()} for n in ('5시간', '주간')]
+    assert live.save_scan(L, {'device': 'web-gemini', 'seen': {'id': 'neon-chat', 'at': now.isoformat(), 'windows': w}})['ok']
+    assert json.load(open(os.path.join(live.bdir(L), 'usage-web-gemini.json')))['ais'][0]['windows'][1]['left_pct'] == 90
+    assert all(x['dev'] != 'web-gemini' for x in live.collect(L)['links'])
+    for bad in ({'id': 'claude-a', 'at': now.isoformat(), 'windows': w}, {'id': 'neon-chat', 'at': now.isoformat(), 'windows': []}, {}):
+        try:
+            live.save_scan(L, {'device': 'web-gemini', 'seen': bad})
+            assert 0, bad
+        except ValueError:
+            pass
+
+
 def test_count():
     """한 컴퓨터에서 아홉 건이 돌면 화면 자료의 links에도 9로 나온다."""
     L, now = box(), dt.datetime.now(live.KST)

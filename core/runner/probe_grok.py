@@ -174,7 +174,7 @@ def login_once(x, res, n):
     att = {'n': n, 'started': now().isoformat(timespec='seconds'), 'cmd': ' '.join(args[1:]), 'url_found': bool(url), 'code_found': bool(code)}
     if url:
         att['tg'] = tg(f'그록 CLI 로그인({n}번째): {url} 열고' + (f' 코드 {code} 입력' if code else ' 승인') +
-                       ' — 15분 안에. 끝나면 서버가 시험 셋 돌리고 다시 알려 드려요.', 'grok-login', secret=True)
+                       ' — 15분 안에. 끝나면 다시 알려 드려요.', 'grok-login', secret=True)
     try:
         p.wait(timeout=min(LOGIN_WAIT_S, max(30, left() - 300)) if url else 5)
     except subprocess.TimeoutExpired:
@@ -295,7 +295,9 @@ def main():
                     break
             res = probe(res)
             save(res)  # 로그인 결과를 시험 전에 먼저 게시(일감 통로가 바로 알 수 있게 — 실행기 커밋은 끝에 한 번)
-        if res.get('logged_in'):
+        if res.get('logged_in') and '--no-trial' in A:   # 12/29 사용량만 재려는 로그인. 그록 한도를 시험에 쓰지 않는다
+            tg('그록 로그인 됨. 이제 상황실이 그록의 남은 사용량을 스스로 잽니다', 'grok-result')
+        elif res.get('logged_in'):
             rows = run_trials(x, res)
             okn = sum(r['ok'] for r in rows)
             bad = '; '.join(f'{r["label"]} {r["why"]}' for r in rows if not r['ok'])
@@ -307,7 +309,8 @@ def main():
             why = ('코드 주소를 못 찾음' if not last.get('url_found') else f'{len(atts)}번 시도 모두 승인이 안 됨(코드 만료로 봄)') if atts else res.get('why')
             res['why'] = why
             tg(f'그록 CLI 안 됨 — {why}. 대안: 그록 앱 예약 작업 + 드라이브 일감 길 유지(ROLES.md). 다시 하려면 전략실에 "그록 로그인 다시"', 'grok-result')
-        write_models(res)
+        if '--no-trial' not in A:
+            write_models(res)
     elif login:
         tg('그록 CLI 안 됨 — 서버에 설치가 안 됨(probe_grok.json). 대안: 그록 앱 예약 작업 + 드라이브 일감 길 유지', 'grok-result')
     res['at'] = now().isoformat(timespec='seconds')
