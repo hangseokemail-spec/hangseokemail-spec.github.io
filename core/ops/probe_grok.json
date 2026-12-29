@@ -1,8 +1,8 @@
 {
- "at": "2026-12-13T07:54:04+09:00",
+ "at": "2026-12-29T23:04:10+09:00",
  "path": "/srv/seoks/home/.grok/bin/grok",
- "auth_file": false,
- "version": "grok 1.0.106 (f5c6f2a85b5a)",
+ "auth_file": true,
+ "version": "grok 1.0.122 (6601fc1d2a9d) [stable]",
  "help": [
   "Grok Build TUI",
   "Usage: grok [OPTIONS] [PROMPT]... [COMMAND]",
@@ -33,6 +33,8 @@
   "          Disable web search and web fetch tools",
   "      --disallowed-tools <TOOLS>",
   "          Built-in tools to remove (comma-separated, repeatable; the lists join)",
+  "      --fork [<SESSION_ID_OR_TITLE>]",
+  "          Fork a session by ID or title into a new session, or the most recent if omitted",
   "      --fork-session",
   "          When resuming, create a new session ID instead of reusing the original",
   "      --fullscreen",
@@ -91,9 +93,7 @@
   "          Override the agent's system prompt with the text of a file",
   "      --system-prompt-override <PROMPT>",
   "          Override the agent's system prompt",
-  "      --tools <TOOLS>",
-  "          Built-in tools to allow (comma-separated, repeatable; the lists join)",
-  "  -v, --version"
+  "      --tools <TOOLS>"
  ],
  "login_help": [
   "Sign in to Grok",
@@ -116,9 +116,9 @@
  ],
  "device_auth_flag": true,
  "login_how": "grok login --device-auth (원격 서버: 주소 열고 코드 입력)",
- "logged_in": false,
- "ok": false,
- "why": "2번 시도 모두 승인이 안 됨(코드 만료로 봄)",
+ "logged_in": true,
+ "ok": true,
+ "why": null,
  "login_attempts": [
   {
    "n": 1,
@@ -143,6 +143,34 @@
    "rc": -9,
    "auth_file": false,
    "ok": false
+  },
+  {
+   "n": 1,
+   "started": "2026-12-29T22:49:14+09:00",
+   "cmd": "login --device-auth",
+   "url_found": true,
+   "code_found": true,
+   "tg": "ok",
+   "end": "기다림 넘음(코드 만료로 봄)",
+   "rc": -9,
+   "auth_file": false,
+   "ok": false
+  },
+  {
+   "n": 2,
+   "started": "2026-12-29T23:03:17+09:00",
+   "cmd": "login --device-auth",
+   "url_found": true,
+   "code_found": true,
+   "tg": "ok",
+   "rc": 0,
+   "auth_file": true,
+   "check_rc": 0,
+   "ok": true
   }
+ ],
+ "p_rc": 0,
+ "p_tail": [
+  "확인"
  ]
 }

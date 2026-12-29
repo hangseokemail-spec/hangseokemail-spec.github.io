@@ -21,6 +21,9 @@ HUB = os.path.dirname(os.path.dirname(HERE))
 _sp = ilu.spec_from_file_location('workroom_watch', os.path.join(HERE, 'watch.py'))
 watch = ilu.module_from_spec(_sp)
 _sp.loader.exec_module(watch)
+_su = ilu.spec_from_file_location('workroom_ai_usage', os.path.join(HUB, 'core', 'runner', 'ai_usage.py'))
+meter = ilu.module_from_spec(_su)
+_su.loader.exec_module(meter)
 
 FRESH_S = 180          # 1분마다 오는 소식이 세 번 빠지면 끊긴 것
 CHAT_S = 2 * 3600      # 채팅에 맡긴 일의 시한(track.py CHAT_LIMIT과 같음)
@@ -88,12 +91,12 @@ def note(L, now, dev, old, new):
             os.remove(f)
 
 
-def use_row(r):
+def use_row(r, ids=('astra', 'neon', 'claude-a')):
     """남은 사용량 한 줄(core/runner/ai_usage.py 모양). 아는 칸만 옮긴다."""
     w = [{'name': x['name'], 'left_pct': float(x['left_pct']), 'reset': x['reset'] if ts(x.get('reset')) else None} for x in r.get('windows') or []
          if x.get('name') in ('5시간', '하루', '주간') and isinstance(x.get('left_pct'), (int, float)) and 0 <= x['left_pct'] <= 100]
     t = ts(r.get('at'))
-    if r.get('id') not in ('astra', 'neon', 'claude-a') or not w or not t or t > datetime.now(KST) + timedelta(minutes=5):
+    if r.get('id') not in ids or not w or not t or t > datetime.now(KST) + timedelta(minutes=5):
         return None
     return {'id': r['id'], 'how': '공식', 'at': t.isoformat(timespec='seconds'), 'windows': w, **({'miss': {'at': None, 'why': ''}} if r.get('miss') else {})}
 
@@ -101,6 +104,12 @@ def use_row(r):
 def save_scan(L, body):
     """기기가 보낸 한 장을 받는다. 모양이 틀리면 ValueError."""
     dev = str(body.get('device') or '')
+    if dev == 'web-gemini':   # 석스님 크롬의 작은 확장(core/workroom/ext)이 제미나이 사용량 화면에서 본 값. 컴퓨터 자리에는 넣지 않는다
+        r = use_row(body.get('seen') or {}, ('neon-chat',))
+        if not r:
+            raise ValueError('사용량 모양이 틀림')
+        write(os.path.join(bdir(L), 'usage-web-gemini.json'), {'at': datetime.now(KST).isoformat(timespec='seconds'), 'ais': [r]})
+        return {'ok': True}
     if not DEV.match(dev) or not isinstance(body.get('run'), list):
         raise ValueError('기기 이름이나 모양이 틀림')
     now, run = datetime.now(KST), []
@@ -121,7 +130,8 @@ def save_scan(L, body):
     if dev.startswith('home-') and isinstance(body.get('usage'), list):
         u = [x for x in map(use_row, body['usage'][:6]) if x]
         if u:
-            write(os.path.join(bdir(L), f'usage-{dev}.json'), {'at': now.isoformat(timespec='seconds'), 'ais': u})
+            u, acct = meter.by_lane(u)
+            write(os.path.join(bdir(L), f'usage-{dev}.json'), {'at': now.isoformat(timespec='seconds'), 'ais': u, 'acct': acct})
     if dev.startswith('cloud-'):
         for f in glob.glob(os.path.join(bdir(L), 'scan-cloud-*.json')):
             if time.time() - os.path.getmtime(f) > 86400:
@@ -218,13 +228,17 @@ def collect(L, label=lambda j: j, now=None, ps=None):
             continue
         cloud, age = dev.startswith('cloud-'), (now - t).total_seconds()
         where = '스레드' if cloud else pc(d.get('kind'))
+        ac = {} if cloud else (load(os.path.join(bdir(L), f'usage-{dev}.json'), {}) or {}).get('acct') or {}
+        if ac.get('claude') == 'b':   # 그 컴퓨터의 클로드가 지금 계정 B로 로그인돼 있다
+            d['run'] = [dict(r, who='cb') if r.get('who') == 'ca' else r for r in d.get('run') or []]
         rs = [dict(r, dev=dev, where=where, task=r.get('task') or '이름을 남기지 않은 일', at=d['at'], **({'sid': d.get('sid') or ''} if cloud else {})) for r in d.get('run') or []]
         if age <= FRESH_S:
             run += rs
         elif not cloud and age < LOST_S:   # 스레드는 일이 끝나면 컨테이너가 잠들므로 끊김이 아니다
             lost += [dict(r, at=d['at']) for r in rs]
         if not cloud:
-            links.append({'dev': dev, 'name': where, 'at': d['at'], 'state': 'on' if age <= FRESH_S else 'lost' if rs and age < LOST_S else 'off'})   # 일하다 끊긴 지 두 시간이 지나면 꺼진 것으로 본다
+            links.append({'dev': dev, 'name': where, 'at': d['at'], 'state': 'on' if age <= FRESH_S else 'lost' if rs and age < LOST_S else 'off',
+                          'acct': {w: (ac.get(k) or '').upper() or None for w, k in (('ca', 'claude'), ('astra', 'astra'), ('gem', 'neon'))}})   # 일하다 끊긴 지 두 시간이 지나면 꺼진 것으로 본다
     links += [{'dev': '', 'name': x, 'at': None, 'state': 'none'} for x in PCS if all(y['name'] != x for y in links)]   # 아직 소식을 받은 적 없는 컴퓨터도 자리를 비워 보인다
     links.sort(key=lambda x: PCS.index(x['name']) + 1 if x['name'] in PCS else 0 if x['dev'] == 'server' else 9)
     q = load(os.path.join(L, 'workroom', 'queue.json'), {}) or {}
@@ -234,6 +248,8 @@ def collect(L, label=lambda j: j, now=None, ps=None):
     busy = {r['job'] for r in run if r.get('job')}
     wait = [w for w in (q.get('wait') or []) if w.get('job') not in busy and w.get('job') not in jr] if ok else []
     big = max(((t, j) for j, t in jr.items() if j in set(q.get('big') or [])), default=None)
+    for x in links:   # 컴퓨터마다 지금 도는 일의 수. 화면이 일 이름을 세지 않게(also는 여섯까지만 실림)
+        x['n'] = {w: k for w in ('astra', 'gem', 'ca', 'cb') if (k := sum(r['who'] == w and r['dev'] == x['dev'] for r in run))}
     return {'run': sorted(run, key=lambda r: r['since']), 'lost': lost, 'wait': wait, 'links': links,
             'hold': {'job': big[1], 'since': big[0].isoformat(timespec='seconds')} if big else None}
 
@@ -323,4 +339,5 @@ def check(L, st):
                  'n': ((st['members'].get(w) or {}).get('state') in ('work', 'meet')) + sum(a.get('state') in ('work', 'meet') for a in (st['members'].get(w) or {}).get('also') or [])} for w in n}
     bad = [w for w in AIS if bool(n[w]) != (shown[w]['state'] == 'work')] + [w for w in ('ca', 'cb') if n[w] and shown[w]['state'] not in ('work', 'meet', 'sleep')]
     return {'ok': not bad, 'at': datetime.now(KST).isoformat(timespec='seconds'), 'real': n, 'shown': shown, 'bad': bad, 'waiting': len(c['wait']),
-            'links': [{**{k: x[k] for k in ('name', 'at', 'state')}, 'n': {w: k for w in n if (k := sum(r['who'] == w and r['dev'] == x['dev'] for r in c['run']))}} for x in c['links']]}
+            'links': [{k: x[k] for k in ('name', 'at', 'state', 'n')} for x in c['links']],
+            'web_at': (load(os.path.join(bdir(L), 'usage-web-gemini.json'), {}) or {}).get('at')}   # 크롬 확장의 마지막 소식(시각만, 값은 잠긴 화면에서만)

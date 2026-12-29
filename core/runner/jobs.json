@@ -13069,7 +13069,8 @@
     "TELEGRAM_CHAT_ID"
    ],
    "cmd": [
-    "python3 core/runner/probe_grok.py --login --out core/ops/probe_grok.json"
+    "\"$HOME/.grok/bin/grok\" update </dev/null 2>&1 | tail -2 || true",
+    "python3 core/runner/probe_grok.py --login --no-trial --out core/ops/probe_grok.json"
    ],
    "timeout_min": 80,
    "nice": 15,
@@ -13132,6 +13133,14 @@
    "repo": "hangseokemail-spec.github.io",
    "cron": [
     "17 */3 * * *"
+   ],
+   "watch": [
+    {
+     "repo": "hangseokemail-spec.github.io",
+     "paths": [
+      "core/runner/kick/agy-usage.txt"
+     ]
+    }
    ],
    "late_ok_min": 90,
    "cmd": [
@@ -16685,6 +16694,46 @@
    "own_clone": "relay",
    "own_clone_why": "짧은 중계 작업들과 같은 장부 사본을 씀",
    "note": "12/24 석스님 \"조금 더 친절하고 구체적으로\" — core/notify/plain_say.py가 실제로 나갔던 글을 어떻게 풀어 쓰는지 시험. 텔레그램에는 보내지 않음. 다시: core/runner/kick/union-plain-try.txt 내용 바꿔 푸시"
+  },
+  {
+   "name": "grok-ask",
+   "lane": "quick",
+   "priority": 4,
+   "repo": "seoks-ledger",
+   "cron": [
+    "*/10 * * * *"
+   ],
+   "watch": [
+    {
+     "repo": "seoks-ledger",
+     "paths": [
+      "command/grok/ask/*.json"
+     ]
+    }
+   ],
+   "late_ok_min": 8,
+   "skip_if": "python3 \"$RUNNER_HUB/core/agents/grok_ask.py\" idle --ledger .",
+   "log_skip": false,
+   "cmd": [
+    "python3 \"$RUNNER_HUB/core/agents/grok_ask.py\" run --ledger ."
+   ],
+   "timeout_min": 12,
+   "nice": 10,
+   "commit": {
+    "paths": [
+     "command/grok",
+     "command/union/room_out"
+    ],
+    "message": "그록 답 받음 {kst_date} {kst_hm}(서버)"
+   },
+   "where": "server",
+   "where_why": "그록 로그인이 서버 seoks 사용자 ~/.grok에만",
+   "mem_mb": 90,
+   "mem_src": "grok-login 실측 rss 61MB(12/13)",
+   "need_1201": "아니오",
+   "own_clone": "map",
+   "own_clone_why": "그록이 답을 쓰는 몇 분 동안 텔레그램 중계(relay 사본)를 막지 않게",
+   "note": "2026-12-29 23:00 석스님 \"텔레그램 통해서 그록도 직접 연락되는거야?\" 텔레그램에 '그록한테 물어봐 …'라고 쓰시면 union-listen이 비공개 장부 command/grok/ask/에 물음을 두고, 이 작업이 그록 공식 CLI에 한 번 물어 답을 command/union/room_out/에 씀(union-room-out이 같은 방으로 보냄). 하루 30번까지. 코드 core/agents/grok_ask.py"
   },
   {
    "name": "union-room-out",

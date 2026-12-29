@@ -176,6 +176,45 @@ def test_gem_chat():
     assert u[0]['via'] == 'agy' and u[0]['chat'] is None
 
 
+def test_account():
+    """노트북의 클로드를 B로 로그인하면 그 일도 사용량도 B로 가고 A에 섞이지 않는다. 모르면 빼고 '모름'으로 둔다."""
+    L, now = box(), dt.datetime.now(live.KST)
+    def put(dow, h):
+        t = (now + dt.timedelta(days=(dow - now.weekday()) % 7 or 7)).replace(hour=h, minute=0, second=0, microsecond=0)
+        live.save_scan(L, {'device': 'home-lap', 'kind': '노트북', 'run': [{'who': 'ca', 'task': '일', 'since': now.isoformat(), 'key': 'k'}],
+                           'usage': [{'id': 'claude-a', 'at': now.isoformat(), 'windows': [{'name': '주간', 'left_pct': 60, 'reset': t.isoformat()}]}]})
+        c = live.collect(L)
+        ids = [r['id'] for r in json.load(open(os.path.join(live.bdir(L), 'usage-home-lap.json')))['ais']]
+        return [r['who'] for r in c['run'] if r['dev'] == 'home-lap'], next(x['acct'] for x in c['links'] if x['name'] == '노트북')['ca'], ids
+    assert put(0, 20) == (['ca'], 'A', ['claude-a'])
+    assert put(3, 7) == (['cb'], 'B', ['claude-b'])
+    assert put(5, 12) == (['ca'], None, [])
+
+
+def test_web():
+    """크롬 확장이 보낸 제미나이 채팅 사용량은 네온의 chat 칸으로만 가고 컴퓨터로 세지 않는다."""
+    L, now = box(), dt.datetime.now(live.KST)
+    w = [{'name': n, 'left_pct': 90, 'reset': (now + dt.timedelta(hours=2)).isoformat()} for n in ('5시간', '주간')]
+    assert live.save_scan(L, {'device': 'web-gemini', 'seen': {'id': 'neon-chat', 'at': now.isoformat(), 'windows': w}})['ok']
+    assert json.load(open(os.path.join(live.bdir(L), 'usage-web-gemini.json')))['ais'][0]['windows'][1]['left_pct'] == 90
+    assert all(x['dev'] != 'web-gemini' for x in live.collect(L)['links'])
+    for bad in ({'id': 'claude-a', 'at': now.isoformat(), 'windows': w}, {'id': 'neon-chat', 'at': now.isoformat(), 'windows': []}, {}):
+        try:
+            live.save_scan(L, {'device': 'web-gemini', 'seen': bad})
+            assert 0, bad
+        except ValueError:
+            pass
+
+
+def test_count():
+    """한 컴퓨터에서 아홉 건이 돌면 화면 자료의 links에도 9로 나온다."""
+    L, now = box(), dt.datetime.now(live.KST)
+    live.save_scan(L, {'device': 'home-lap', 'kind': '노트북', 'run': [{'who': 'ca', 'task': f'일 {i}', 'since': now.isoformat(), 'key': f'k{i}'} for i in range(9)]})
+    st = show(L)
+    assert next(x for x in st['links'] if x['name'] == '노트북')['n'] == {'ca': 9}, st['links']
+    assert next(x for x in live.check(L, st)['links'] if x['name'] == '노트북')['n'] == {'ca': 9}
+
+
 def test_input():
     L = box()
     for bad in ({'device': '../x', 'run': []}, {'device': 'home-x'}, {}):

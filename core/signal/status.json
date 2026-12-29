@@ -1,40 +1,7 @@
 {
  "about": "신호줄 감시(서버 signal-watch) 편지 상태 — core/signal/README.md",
- "updated": "2026-12-29T17:41:12+09:00",
+ "updated": "2026-12-29T22:50:25+09:00",
  "letters": {
-  "core/signal/hq/inbox/20261226-1135-아침점검.md": {
-   "app": "hq",
-   "status": "deferred",
-   "at": "2026-12-26T11:43:54+09:00",
-   "not_before": "2026-12-28T20:00:00+09:00",
-   "note": "계정 B 쉼 창"
-  },
-  "core/signal/hq/inbox/20261226-1159-자리밀림.md": {
-   "app": "hq",
-   "status": "deferred",
-   "at": "2026-12-26T12:00:35+09:00",
-   "not_before": "2026-12-28T20:00:00+09:00",
-   "note": "계정 B 쉼 창"
-  },
-  "core/signal/design/inbox/20261224-2100-nova-웹툰공방-실제그림-회신.md": {
-   "app": "design",
-   "status": "no-route",
-   "at": "2026-12-26T13:34:30+09:00"
-  },
-  "core/b/inbox/20261226-1217-금융-새기준찾기.md": {
-   "app": "b",
-   "status": "deferred",
-   "at": "2026-12-26T13:34:30+09:00",
-   "not_before": "2026-12-28T20:00:00+09:00",
-   "note": "계정 B 쉼 창"
-  },
-  "core/b/inbox/20261226-1334-b듀엣편지-대신줍기.md": {
-   "app": "b",
-   "status": "deferred",
-   "at": "2026-12-26T13:52:58+09:00",
-   "not_before": "2026-12-28T20:00:00+09:00",
-   "note": "계정 B 쉼 창"
-  },
   "core/signal/hq/inbox/20261226-1402-자리밀림.md": {
    "app": "hq",
    "status": "deferred",
@@ -504,6 +471,12 @@
    "at": "2026-12-29T14:29:20+09:00",
    "url": "https://claude.ai/code/cse_01VsSCNtWHNgjUSzztguL4Hk"
   },
+  "core/signal/hq/inbox/20261229-1431-design-다이어리-검수-수신기-자리.md": {
+   "app": "hq",
+   "status": "fired",
+   "at": "2026-12-29T14:32:13+09:00",
+   "again": "2026-12-29T22:50:25+09:00"
+  },
   "core/signal/design/inbox/20261229-1600-work-auto-학교-업무-다이어리-두번째-검수.md": {
    "app": "design",
    "status": "fired",
@@ -516,11 +489,35 @@
    "at": "2026-12-29T15:07:12+09:00",
    "url": "https://claude.ai/code/cse_01VsSCNw8PaCfjqnrbZxPt4X"
   },
+  "core/signal/hq/inbox/20261229-1509-design-다이어리-쉬운말-처리.md": {
+   "app": "hq",
+   "status": "fired",
+   "at": "2026-12-29T15:10:14+09:00",
+   "again": "2026-12-29T22:50:25+09:00"
+  },
+  "core/signal/hq/inbox/20261229-1520-자리밀림.md": {
+   "app": "hq",
+   "status": "fired",
+   "at": "2026-12-29T15:20:23+09:00",
+   "again": "2026-12-29T22:50:25+09:00"
+  },
+  "core/signal/hq/inbox/20261229-1720-자리밀림.md": {
+   "app": "hq",
+   "status": "fired",
+   "at": "2026-12-29T17:20:38+09:00",
+   "again": "2026-12-29T22:50:25+09:00"
+  },
   "core/signal/hq/inbox/20261229-1740-지휘결과줍기-번호꼴-답장8건.md": {
    "app": "hq",
    "status": "fired",
    "at": "2026-12-29T17:41:12+09:00",
    "url": "https://claude.ai/code/cse_01VsSCNshr7kQKTN9ucbXPU6"
+  },
+  "core/signal/hq/inbox/20261229-1920-자리밀림.md": {
+   "app": "hq",
+   "status": "fired",
+   "at": "2026-12-29T19:20:25+09:00",
+   "again": "2026-12-29T22:50:25+09:00"
   }
  }
 }
