@@ -1,0 +1,38 @@
+<!doctype html><html lang="ko"><meta charset="utf-8"><title>다이어리 본보기(지어낸 내용)</title><meta name="viewport" content="width=device-width">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css"><link rel="stylesheet" href="style.css">
+<body>
+<nav class="side"><h1>학교<br>업무</h1>
+<a class="tab on" style="top:114px">다이어리<b>14</b></a><a class="tab" style="top:168px">업무</a><a class="tab" style="top:222px">맡기기</a><a class="tab" style="top:276px">예산</a>
+<img class="thing" src="그림/fern.webp" style="left:6px;top:366px;width:118px" alt=""><img class="thing" src="그림/mug.webp" style="left:16px;top:528px;width:96px" alt=""><img class="thing" src="그림/pencils.webp" style="left:40px;top:676px;height:150px" alt="">
+<a class="tab" style="top:872px">설정</a></nav>
+<main class="book">
+<div class="sky"><i class="cloud"></i><i class="sun"></i><i class="hill"></i><i class="haze"></i></div>
+<div class="date">24</div>
+<div class="pill" style="left:144px;padding:0 18px;font-size:17px;font-weight:800">2026년 12월 목요일</div>
+<div class="pill" style="left:452px;padding:0 4px"><span class="ar">‹</span><span style="padding:0 4px">오늘</span><span class="ar">›</span></div>
+<div class="pill" style="left:669px;padding:0 4px"><span class="on">하루</span><span>한 주</span><span>한 달</span></div>
+<div class="pill" style="right:20px;padding:0 4px 0 18px;font-weight:600;font-size:14px">12. 24.(목) 08:32 확인<span style="background:#f4e9d8;margin-left:12px;font-weight:700">새로 확인</span></div>
+<section class="page L">
+<div class="days"><div>일 <span class="red">20</span><small>1건</small></div><div>월 21</div><div>화 22</div><div>수 23</div><div class="on">목 24<small>3건</small></div><div>금 <span class="red">25</span></div><div>토 <span class="blue">26</span></div></div>
+<div class="lead"><p>오늘까지입니다</p><h2>서답형 채점기준 고치기</h2><div class="to">보낼 곳 교과협의회</div><div class="act"><button>자세히</button><button class="main">끝냈음</button></div></div>
+<div class="list" id="list"></div>
+<div class="foot"><span>아래 5건 더</span><span>새로 바뀐 일 3건</span><span>끝났는지 확인 2건</span><b>막힌 일 1건</b><span>끝난 일</span></div>
+</section>
+<div class="coil" id="coil"></div>
+<section class="page R">
+<div class="tabs"><span class="on">이음톡<b>2</b></span><span>공람<b>2</b></span><span>결재<b>2</b></span><span>답하실 것<b>3</b></span><span>보실 파일<b>2</b></span><span>신청<b>2</b></span></div>
+<div class="row"><u></u><div><h3>교구 목록 확인</h3><p>교무부, 12. 23.(수) 올라옴</p></div></div>
+<div class="row"><u></u><div><h3>학년부 메시지, 직접 확인하실 것</h3><p>학년부, 12. 23.(수) 올라옴</p></div></div>
+<div class="quick"><b>바로 하기</b><button>시간외 신청</button><button>41조 연수</button><button>사업 집행액 보기</button></div>
+<div class="two"><div class="col"><h4>오늘 한 일</h4><div class="ruled"></div><div class="done"><div>시간외 신청 양식 채움<small>08:41</small></div><div>운영 결과보고서<small>초안 만듦</small></div><div>협의회 가능 날짜 답하기<small>끝냄</small></div><div>탐구과제 결과보고 초안<small>파일</small></div><div>동아리 활동비 명세<small>파일</small></div></div></div>
+<div class="col memo"><h4>메모</h4><div class="ruled"></div><p>3학년 협의회 14:00, 2층 회의실</p><p>현미경 납품일 다시 여쭙기</p></div></div>
+</section></main>
+<div class="ask">찾을 말이나 시킬 일<button>시키기</button></div>
+<script>
+const S=[['오늘까지 더 할 일',2,'할 일 넣기',[['활동비 마감','과학 동아리','','','오늘'],['운영 결과보고서<span class="late">오늘이 마지막 근무일입니다</span>','18:00까지, 보낼 곳 가상교육청 과학과','공문 1204','초안 보기','12. 27.(일)']]],
+['일주일 안에',5,'',[['모집요강 달라진 점 정리','정시 지원 자료','','','12. 28.(월)'],['실험실 열쇠 목록 보내기','12:00까지, 이음톡으로 온 일','이음톡','','12. 29.(화)'],['시상 내부결재','과학 도서 독후감','','','12. 29.(화)'],['조정 회의 자료','2027 본예산 요구','','','12. 29.(화)'],['졸업식 좌석 명단 내기','보낼 곳 3학년부','','','12. 30.(수)']]],
+['미리 할 일',3,'',[['평가서 내기','자기실적 평가서','','','14일 남음<small>예상 날짜</small>']]]];
+list.innerHTML=S.map(([t,n,b,r])=>`<div class="sec" ${b?'style="height:52px"':''}>${t}<b>${n}</b>${b?`<button>${b}</button>`:''}</div>`+r.map(([h,p,g,c,d])=>`<div class="row"><u></u><div><h3>${h}</h3><p>${p}</p></div>${g?`<span class="tagx">${g}</span>`:'<i></i>'}${c?`<button>${c}</button>`:'<i></i>'}<div class="d">${d}</div></div>`).join('')).join('');
+for(let y=16;y<800;y+=34)coil.insertAdjacentHTML('beforeend',`<i style="top:${y}px"></i>`);
+const q=new URLSearchParams(location.search).get('light');if(q)document.documentElement.dataset.light=q;
+</script></body></html>
