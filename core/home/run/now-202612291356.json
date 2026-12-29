@@ -1,0 +1,10 @@
+{
+ "job": "now",
+ "why": "watch",
+ "slot": "",
+ "slot_date": "",
+ "changed": [
+  "hangseokemail-spec.github.io@main:core/orders/*.md,core/orders/replies/**,core/decisions/20*.jsonl,core/decisions/pins.jsonl"
+ ],
+ "at": "2026-12-29T13:56:10+09:00"
+}
