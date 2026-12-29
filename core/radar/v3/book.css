@@ -83,3 +83,5 @@
 /* 아이패드의 Seoks all 앱이 왼쪽 아래에 띄우는 「이전|가판대」 단추 자리(왼쪽 12, 아래 32, 너비 159, 높이 43) */
 @media (hover:none) and (min-width:901px){.y-ix .y-all{margin-bottom:68px}}
 @media (hover:none) and (min-width:720px) and (max-width:900px){.y-bk{height:calc(100% - 56px)}}
+.y-hd>.incb{flex:1 0 66px;max-height:170px;display:flex;flex-direction:column}.y-hd>.incb .in{flex:none;height:26px;font-size:15px}.y-hd>.incb .strip{flex:1;height:auto;min-height:52px}.y-hd>.lgd{font-size:16px;gap:0 10px;margin-top:6px;flex:none}.y-hd>p{flex:none;margin-top:4px}
+@media (min-width:1500px) and (min-height:760px){.y-hd>.incb{max-height:120px}.y-hd>.lgd{font-size:18px}}
