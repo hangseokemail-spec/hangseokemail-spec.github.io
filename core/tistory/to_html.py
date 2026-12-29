@@ -31,7 +31,7 @@ def foot(date, a):
 def study(front, plan):
     """공부거리: 장들을 이어 한 편으로 만든다"""
     st = front["study"]
-    out = [viz.lead({"what": st["line"]})] + [viz.para(c) for t in st.get("text", []) for c in viz.chunks(t)]
+    out = [viz.lead(st["line"])] + [viz.para(c) for t in st.get("text", []) for c in viz.chunks(t)]
     out += [viz.brief_fig(st["fig"])] if st.get("fig") else []
     for h in front["hot"]:
         out += [viz.head(h["title"]), viz.txt(h["line"], 18, viz.SUB, 500, "margin-bottom:18px;")]
@@ -64,7 +64,7 @@ def make(src, out, plan=None):
     if front.get("kind") == "study":
         arts = [({**front["study"], "rank": 1}, study(front, plan))]
     else:
-        arts = [(a, viz.body(a, plan.get(str(a["rank"])))) for a in sorted(front["hot"], key=lambda a: a["rank"])[:MAX]]
+        arts = [(a, viz.caption(plan.get(str(a["rank"]))) + viz.body(a, plan.get(str(a["rank"])))) for a in sorted(front["hot"], key=lambda a: a["rank"])[:MAX]]
     todo = [{"key": key(date, a["title"]), "rank": a["rank"], "title": a["title"], "tags": tags(a), "html": text + foot(date, a)}
             for a, text in arts if key(date, a["title"]) not in had]
     out = pathlib.Path(out)

@@ -27,8 +27,8 @@ class TestToHtml(unittest.TestCase):
         self.assertEqual(self.run_make(), [])
 
     def test_page(self):
-        p = self.run_make({"1": {"heads": ["", "소제목"], "blocks": [BARS]}})[0]["html"]
-        for s in ("무슨 까닭", "소제목", "지켜봄", "두 배가 넘는다", "비교", "width:36.3%", "파라투스", "앤트로픽 석스(AI 기자)", "권유가 아닙니다"):
+        p = self.run_make({"1": {"lead": "첫 문장", "parts": [{"paras": [ART["text"][0]]}, {"head": "소제목", "paras": [ART["text"][1]]}], "blocks": [BARS]}})[0]["html"]
+        for s in ("첫 문장", "소제목", "두 배가 넘는다", "비교", "width:36.3%", "파라투스", "앤트로픽 석스(AI 기자)", "권유가 아닙니다"):
             self.assertIn(s, p)
         for s in ("출처이름", "오퍼스", "<svg", '"></div>', '"></span>'):      # 빈 칸은 편집기가 지운다
             self.assertNotIn(s, p)
@@ -42,9 +42,11 @@ class TestToHtml(unittest.TestCase):
         viz.body(ART, {"blocks": [{"after": 0, "type": "bars", "title": "빠진 칸"}]}, said.append)
         self.assertEqual(len(said), 1)
 
-    def test_text_kept(self):
-        for t in ART["text"]:
-            self.assertEqual(" ".join(viz.chunks(t, 10)), t)
+    def test_edited_text(self):
+        ok = [{"head": "소제목", "paras": ["1월 10일에 끝난다. 13.1% 올랐다."]}]
+        self.assertIn("1월 10일에", viz.body(ART, {"parts": ok}))
+        with self.assertRaises(SystemExit):            # 다듬다가 없는 숫자가 들어가면 멈춘다
+            viz.body(ART, {"parts": [{"paras": ["99% 올랐다."]}]})
 
     def test_study(self):
         ch = {"title": "장", "line": "줄", "text": ["글이다."], "so": "배운 것", "rank": 1}

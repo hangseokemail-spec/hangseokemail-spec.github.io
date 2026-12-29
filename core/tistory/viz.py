@@ -56,7 +56,7 @@ def same_scale(pairs):
 
 
 def words(b):
-    skip = ("type", "after", "v", "from", "to", "on", "dir", "way")
+    skip = ("was", "now", "min", "max", "step", "type", "after", "v", "from", "to", "on", "dir", "way")
     if isinstance(b, dict):
         return " ".join(words(v) for k, v in b.items() if k not in skip)
     if isinstance(b, list):
@@ -64,15 +64,29 @@ def words(b):
     return str(b)
 
 
-def check_block(b, article):
+def spread(s):
+    """숫자 견주기용. 2026.12.27은 12월 27일로도 쓸 수 있다"""
+    got = set(nums(s))
+    for d in re.findall(r"\d{4}(?:\.\d{1,2}){1,2}", s):
+        got |= set(d.split("."))
+    return got
+
+
+def check_parts(parts, a):
+    """다듬은 본문에 원문에 없는 숫자가 들어갔는가"""
+    have = spread(" ".join(a["text"]))
+    return sorted({n for p in parts for t in [p.get("head", "")] + p["paras"] for n in nums(t)} - have)
+
+
+def check_block(b, article, n=None):
     """실을 수 있으면 '', 아니면 까닭"""
-    have = set(nums(" ".join(article["text"] + [article.get("what", ""), article.get("why", ""), article.get("watch", "")])))
+    have = spread(" ".join(article["text"] + [article.get("what", ""), article.get("why", ""), article.get("watch", "")]))
     miss = [n for n in nums(words(b)) if n not in have]
     if miss:
         return "본문에 없는 숫자 " + ", ".join(miss)
     if b["type"] not in DRAW:
         return "모르는 종류"
-    if not 0 <= b.get("after", -1) < len(article["text"]):
+    if not 0 <= b.get("after", -1) < (n or len(article["text"])):
         return "자리가 없음"
     if b["type"] == "bars" and not same_scale([(r["v"], r["show"]) for r in b["rows"]]):
         return "막대 길이와 숫자가 다름"
@@ -80,6 +94,8 @@ def check_block(b, article):
         return "비중과 숫자가 다름"
     if b["type"] == "change" and not all(same_scale([(r["from"], r["show_from"]), (r["to"], r["show_to"])]) for r in b["rows"]):
         return "앞뒤 길이와 숫자가 다름"
+    if b["type"] == "dots" and not all(value(r["show_" + k].lstrip("-")) == abs(r[k]) and b["min"] <= r[k] <= b["max"] for r in b["rows"] for k in ("from", "to")):
+        return "점 자리와 숫자가 다름"
     return ""
 
 
@@ -94,7 +110,7 @@ def track(inner, h=22):
 
 def pair(left, right, color=INK):
     return ('<div style="display:flex;justify-content:space-between;align-items:baseline;gap:12px;margin-bottom:6px;">'
-            f'<span style="font-size:15px;color:{SUB};line-height:1.4;">{esc(left)}</span>'
+            f'<span style="font-size:16px;color:{SUB};line-height:1.4;">{esc(left)}</span>'
             f'<span style="font-size:20px;font-weight:700;color:{color};line-height:1.3;white-space:nowrap;">{esc(right)}</span></div>')
 
 
@@ -115,7 +131,7 @@ def share(b):
     on = any(p.get("on") for p in b["parts"])
     col = [GREEN if p.get("on") or not on and i == 0 else (SAND, "#a89c80", "#8b9a8f")[i % 3] for i, p in enumerate(b["parts"])]
     line = track("".join(bar(abs(float(p["v"])) / total * 100, c, 44) for p, c in zip(b["parts"], col)), 44)
-    keys = "".join(div("flex:1 1 130px;border-left:4px solid %s;padding-left:10px;" % c, txt(p["name"], 15, SUB) + txt(p["show"], 22, INK, 700))
+    keys = "".join(div("flex:1 1 130px;border-left:4px solid %s;padding-left:10px;" % c, txt(p["name"], 15, SUB, 400, "word-break:keep-all;") + txt(p["show"], 22, INK, 700))
                    for p, c in zip(b["parts"], col))
     return line + div("display:flex;flex-wrap:wrap;gap:14px;margin-top:16px;", keys)
 
@@ -131,6 +147,23 @@ def change(b):
                          f'<span style="font-size:26px;font-weight:700;color:{c};line-height:1.2;">{esc(r["show_to"])}</span>')
                    + (track(bar(a / top * 100, SAND, 10), 10) + div("height:4px;font-size:0;line-height:0;") + track(bar(z / top * 100, c, 10), 10) if min(a, z) > 0 else ""))
     return out
+
+
+def dots(b):
+    """눈금 하나에 앞(빈 점)과 뒤(찬 점). 음수가 있거나 크기가 다른 지수를 함께 보일 때"""
+    lo, wide, out = b["min"], b["max"] - b["min"], ""
+    dot = lambda fill: f'<span style="display:inline-block;vertical-align:top;box-sizing:border-box;width:14px;height:14px;border-radius:50%;border:3px solid {INK};background:{INK if fill else "#ffffff"};">&nbsp;</span>'
+    for r in b["rows"]:
+        x, y = sorted((r["from"], r["to"]))
+        gap = lambda w, css="": f'<span style="display:inline-block;vertical-align:top;height:14px;width:{w};{css}">&nbsp;</span>'
+        out += div("margin-bottom:18px;", '<div style="display:flex;justify-content:space-between;align-items:baseline;gap:12px;margin-bottom:6px;">'
+                   f'<span style="font-size:16px;color:{INK};">{esc(r["label"])}</span><span style="font-size:16px;color:{SUB};">{esc(r["show_from"])}에서 <strong style="font-size:19px;color:{INK};">{esc(r["show_to"])}</strong></span></div>'
+                   + div(f"font-size:0;line-height:0;white-space:nowrap;height:14px;background:linear-gradient({LINE},{LINE}) 0 6px/100% 2px no-repeat;",
+                         gap(f"calc({(x - lo) / wide * 100:.2f}% - 7px)") + dot(r["from"] > r["to"]) + gap(f"calc({(y - x) / wide * 100:.2f}% - 14px)", f"background:linear-gradient({INK},{INK}) 0 5px/100% 3px no-repeat;") + dot(r["to"] >= r["from"])))
+    marks = range(b["min"], b["max"] + 1, b["step"])
+    side = lambda v: "flex-start" if v == b["min"] else "flex-end" if v == b["max"] else "center"
+    ticks = "".join(f'<span style="width:0;display:flex;white-space:nowrap;justify-content:{side(v)};">{v}</span>' for v in marks)
+    return out + div(f"display:flex;justify-content:space-between;font-size:14px;color:{SUB};line-height:1.4;margin-bottom:8px;", ticks) + txt(f'빈 점은 {b["was"]}, 찬 점은 {b["now"]}', 15, SUB)
 
 
 def timeline(b):
@@ -150,15 +183,22 @@ def versus(b):
     return div("display:flex;flex-wrap:wrap;gap:20px 32px;", out)
 
 
-DRAW = {"bars": bars, "share": share, "change": change, "timeline": timeline, "versus": versus}
+DRAW = {"bars": bars, "share": share, "change": change, "dots": dots, "timeline": timeline, "versus": versus}
 
 
 def block(b):
     return card(b["title"], DRAW[b["type"]](b))
 
 
+def unit_once(f):
+    """값에 이미 '억'이 있으면 설명의 '억 달러'는 '달러'로"""
+    big = any(re.search("[억만]", str(r.get("show", ""))) for r in f["rows"])
+    return {**f, **{k: re.sub(r"(?:억|만) (달러|세제곱피트)", r"\1", f[k]) for k in ("note", "foot", "unit") if big and f.get(k)}}
+
+
 def brief_fig(f):
     """브리프에 이미 있는 그림. 이어 붙인 막대도 읽는다"""
+    f = unit_once(f)
     if not any(r.get("parts") for r in f["rows"]):
         return card(f["title"], bars(f))
     top = max(sum(p["v"] for p in r["parts"]) for r in f["rows"])
@@ -195,9 +235,15 @@ def head(s):
     return f'<h3 data-ke-size="size23" style="font-size:24px;line-height:1.4;font-weight:700;color:{INK};word-break:keep-all;margin:40px 0 16px;">{esc(s)}</h3>'
 
 
-def lead(a):
-    """맨 위 두 문장: 무슨 일이고 왜 봐야 하는가. '볼 것'은 글 끝에서 말한다"""
-    return div(f"margin:10px 0 34px;font-size:21px;line-height:1.65;font-weight:700;color:{INK};word-break:keep-all;", esc(" ".join(a[k] for k in ("what", "why") if a.get(k))))
+def caption(plan):
+    """첫 그림(편집기에 따로 붙인다) 바로 아래 설명. 사진의 때와 곳, 출처도 여기"""
+    c = ((plan or {}).get("cover") or {}).get("caption")
+    return txt(c, 14, SUB, 400, "margin:0 0 6px;") + "\n" if c else ""
+
+
+def lead(s):
+    """맨 위 한 문장. 본문 첫 문단과 겹치지 않게"""
+    return div(f"margin:10px 0 30px;font-size:21px;line-height:1.6;font-weight:700;color:{INK};word-break:keep-all;", esc(s))
 
 
 def companies(us):
@@ -210,9 +256,8 @@ def companies(us):
 
 
 def guess(g):
-    day = str(g["by"]).replace("-", ".")
-    return div(f"font-size:18px;line-height:1.9;color:{INK};padding:0 0 22px;word-break:normal;",
-               f'<strong>예측.</strong> {esc(g["say"])} {day}까지 맞을 가능성을 {g["p"]}%로 본다. {esc(g["wrong"])}')
+    y, m, d = str(g["by"]).split("-")
+    return para(f'{g["say"]} {int(m)}월 {int(d)}일까지 이 예측이 맞을 가능성을 {g["p"]}%로 본다. {re.sub("틀린 것이다", "이 예측은 틀린다", g["wrong"])}')
 
 
 def fig_place(a, used):
@@ -223,38 +268,30 @@ def fig_place(a, used):
 
 
 def body(a, plan=None, log=print):
-    """a: 기사, plan: 아스트라의 설계 {heads, blocks} 또는 없음"""
-    plan, n = plan or {}, len(a["text"])
-    at = {}
-    way = {u["name"]: u["way"] for u in a.get("us") or []}
+    """a: 기사, plan: 그날의 설계 {lead, parts:[{head, paras}], blocks, fig_after, nofig, cover} 또는 없음"""
+    plan = plan or {}
+    parts = plan.get("parts")
+    if parts and (bad := check_parts(parts, a)):
+        raise SystemExit(f'{a["title"]}: 다듬은 본문에 원문에 없는 숫자 {", ".join(bad)}')
+    parts = parts or [{"paras": [t]} for t in a["text"]]
+    n, at = len(parts), {}
     for b in plan.get("blocks", []):
-        for s in b.get("sides") or []:          # 유리와 불리는 브리프의 판단을 따른다
-            s["way"] = way.get(s.get("name"), s.get("way"))
         try:
-            bad = check_block(b, a)
+            bad = check_block(b, a, n)
         except (KeyError, TypeError, ValueError) as e:
             bad = f"모양이 다름 {e}"
         if not bad and b["after"] in at:
-            bad = "한 문단 뒤에 그림이 둘"
+            bad = "한 묶음 뒤에 그림이 둘"
         if bad:
             log(f"  뺀 그림 [{b.get('title')}]: {bad}")
         else:
             at[b["after"]] = block(b)
     if a.get("fig") and not plan.get("nofig"):
-        at.setdefault(i := fig_place(a, at), "")
-        at[i] += brief_fig(a["fig"])
-    if a.get("keys") and not any(b.get("type") == "timeline" for b in plan.get("blocks", [])):
-        i = next((i for i in range(n) if i not in at), n - 1)
-        at[i] = at.get(i, "") + card("한눈에 보는 일정", timeline({"items": [{"at": k["at"], "t": k["t"], "v": k["v"], "on": j == 0} for j, k in enumerate(a["keys"])]}))
-    heads = plan.get("heads") or []         # 소제목은 둘까지. 문단마다 달면 틀에 찍어 낸 글로 보인다
-    if len(heads) != n or sum(bool(h) for h in heads) > 2:
-        heads = [""] * n
-    out = [lead(a)]
-    for i, t in enumerate(a["text"]):
-        out += [head(heads[i])] if heads[i] and i else []
-        out += [para(c) for c in chunks(t)]
-        out.append(at.get(i, ""))
-    if a.get("watch"):
-        out.append(div(f"font-size:18px;line-height:1.9;color:{INK};padding:0 0 22px;word-break:normal;", "<strong>다음에 볼 것.</strong> " + esc(a["watch"])))
+        i = min(plan.get("fig_after", fig_place(a, at)), n - 1)
+        at[i] = at.get(i, "") + brief_fig(a["fig"])
+    out = [lead(plan.get("lead") or a["what"])]
+    for i, p in enumerate(parts):
+        out += [head(p["head"])] if p.get("head") else []
+        out += [para(t) for t in p["paras"]] + [at.get(i, "")]
     out += [guess(a["guess"]) if a.get("guess") else "", companies(a["us"]) if a.get("us") else ""]
     return "\n".join(x for x in out if x)
