@@ -11854,6 +11854,76 @@
    "fin_stop": "2026-12-28T20:07+09:00"
   },
   {
+   "name": "radar-api-card-try",
+   "lane": "codex",
+   "priority": 9,
+   "repo": "hangseokemail-spec.github.io",
+   "checkouts": [
+    {
+     "repo": "seoks-ledger",
+     "link": "{tmp}/ledger"
+    },
+    {
+     "repo": "news-data",
+     "link": "{tmp}/nd"
+    }
+   ],
+   "cron": [],
+   "watch": [
+    {
+     "repo": "hangseokemail-spec.github.io",
+     "paths": [
+      "core/runner/kick/radar-api-card-try.txt"
+     ]
+    }
+   ],
+   "env": [
+    "TG_API_ID",
+    "TG_API_HASH"
+   ],
+   "cmd": [
+    "mkdir -p ~/.codex && printf 'cli_auth_credentials_store = \"file\"\\n' > ~/.codex/config.toml",
+    "python3 \"$RUNNER_TMP/nd/tools/codex_auth.py\" load || echo \"Codex 인증 못 불러옴, 다음 회차에\"",
+    "python3 core/runner/ai_usage.py read --who astra --out core/radar/api/try_before.json",
+    "RADAR_CARD_AI=astra RADAR_GEMINI=0 python3 core/radar/api_card.py --ledger \"$RUNNER_TMP/ledger\" --only GEV --test --status core/radar/api/try_run.json",
+    "python3 core/runner/ai_usage.py read --who astra --out core/radar/api/try_after.json"
+   ],
+   "finally": [
+    "python3 \"$RUNNER_TMP/nd/tools/codex_auth.py\" save"
+   ],
+   "timeout_min": 45,
+   "nice": 10,
+   "commit": [
+    {
+     "checkout": "{tmp}/ledger",
+     "paths": [
+      "radar/cards_api/test"
+     ],
+     "message": "콜 읽기 시험 카드 {kst_date} {kst_hm}(서버 아스트라)",
+     "always": true
+    },
+    {
+     "paths": [
+      "core/radar/api"
+     ],
+     "message": "콜 하나 읽기에 쓴 양 {kst_date} {kst_hm}(서버)",
+     "always": true
+    },
+    {
+     "checkout": "{tmp}/nd",
+     "paths": [
+      "config/codex_auth.enc"
+     ],
+     "message": "Codex 인증 갱신(레이더 카드) {kst_date}",
+     "always": true
+    }
+   ],
+   "where": "server",
+   "where_why": "Codex 인증과 비공개 녹취 정리본(seoks-ledger)이 서버에만",
+   "mem_mb": 330,
+   "note": "12/29 08:54 석스님 말씀에 따라 radar-api-card를 켜기 전에 콜 하나에 쓰는 양을 재는 한 번짜리. 깨우기 파일로만 돌고 정식 카드는 바꾸지 않음. 재고 나면 지움"
+  },
+  {
    "name": "radar-rebuild",
    "lane": "signal",
    "priority": 8,
