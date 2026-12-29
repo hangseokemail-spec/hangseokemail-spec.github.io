@@ -30,3 +30,19 @@
 .fubox{display:flex;flex-direction:column;align-items:center;gap:4px;padding-right:3px}
 .funum{font:700 12px/1 var(--F);font-variant-numeric:tabular-nums;color:var(--ink);letter-spacing:0}.fubox:has(.na) .funum{font-weight:500;color:#75685d}
 @media (min-width:641px) and (max-width:1100px){.fu.low em{display:none}#fuel{gap:6px}}
+/* 네온의 두 자리: 안티그래비티와 제미나이 채팅. 한쪽을 다 써도 이어서 일하면 붉게 하지 않는다. 30분 넘은 채팅 값은 회색 */
+.fu.duo{order:-1;gap:4px;padding:3px 10px 3px 4px;border-radius:14px;background:#f3ebdf}.fu.duo.go{background:#e3f3ea}
+.slot{display:flex;flex-direction:column;align-items:flex-start;gap:4px;line-height:1.1}.slot+.slot{margin-left:5px;padding-left:9px;border-left:1px solid #0002}.slot>b{display:flex;align-items:center;gap:5px;font-size:12px;line-height:14px}.slot>span{display:flex;align-items:center;gap:8px;height:13px}
+.slot>b em{font-style:normal;color:#8f2f1c}
+.slot .now{padding:0 6px;border-radius:99px;background:#2f8f63;color:#fff;font:700 12px/14px var(--F)}.slot .now.rest{background:none;padding:0;color:#23734c}
+.funum{font-style:normal}#fuel small{font:500 12px/1 var(--F);color:#5e5851;margin:0}.fubox.told>span{display:flex;align-items:center;gap:7px}.old .funum{color:#555;font-weight:400}#fuel .old small{color:#555;font-weight:400}
+.old .fc u{background:#8c857b}
+#fuel:has(.duo) .fu.low{display:grid;grid-template-columns:auto auto;column-gap:6px;row-gap:3px;line-height:1.1;text-align:left;border-radius:14px;padding:3px 10px 3px 5px}#fuel:has(.duo) .fu.low .mav{grid-row:1/3}#fuel:has(.duo) .fu.low em{font-size:12px}#fuel:has(.duo) .fu.low b:only-of-type:last-child{grid-row:1/3}
+/* 자리가 모자라면 날씨, 못 쓰는 서버 API(누르면 나온다), 이름 순으로 뺀다. 세로 화면은 두 줄로 쌓는다 */
+@media (min-width:901px) and (max-width:1600px) and (min-aspect-ratio:1001/1000){.bar:has(.go,.duo) .bsky,.bar:has(.go,.duo) .fu.no{display:none}}
+@media (min-width:901px) and (max-width:1300px) and (min-aspect-ratio:1001/1000){#fuel:has(.go,.duo){gap:5px}#fuel:has(.go,.duo)>b,#fuel:has(.go,.duo) .fu.low em{display:none}#fuel:has(.duo) .fu.low b{grid-row:1/3;align-self:center}}
+@media (min-width:901px) and (max-width:1400px) and (min-aspect-ratio:1001/1000){#fuel:has(.duo):has(.fu:nth-of-type(8))>b,#fuel:has(.duo):has(.fu:nth-of-type(8)) .fu.low em{display:none}#fuel:has(.duo):has(.fu:nth-of-type(8)) .fu.low b{grid-row:1/3;align-self:center}}
+@media (min-width:901px) and (max-width:1300px) and (min-aspect-ratio:1001/1000){.bar:has(.duo) #blead{margin-left:0}.bar:has(.duo) .bk,.bar:has(.duo .slot~.slot):has(.fu:nth-of-type(8)) #blead .av{display:none}#fuel:has(.duo){gap:3px;padding:0}}
+@media (max-width:640px){.fu.duo{padding-right:6px;gap:2px}.slot+.slot{margin-left:3px;padding-left:6px}.slot>span{gap:7px}.slot>b{gap:3px}.slot .now{padding:0 5px}}
+@media (max-width:380px){.slot>span{gap:3px}.slot .fc{margin-right:4px}.slot+.slot{margin-left:2px;padding-left:4px}.fu.duo{padding-right:3px}}
+@media (min-width:641px) and (max-aspect-ratio:1/1){.bar:has(.go,.duo){flex-wrap:wrap;overflow:visible;height:auto;padding:10px 14px;gap:6px 10px}.bar:has(.go,.duo) .bteams{order:3;flex:1 0 100%;overflow:visible}.bar:has(.go,.duo) .connect{margin-left:auto}#fuel:has(.go,.duo){flex-wrap:wrap;gap:8px 12px}#fuel:has(.go,.duo) .fu.low em{display:inline}}
