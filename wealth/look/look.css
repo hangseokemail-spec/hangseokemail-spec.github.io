@@ -430,3 +430,4 @@ h3,.tk dt{text-wrap:balance}
 @media(min-width:1100px){#pb .wt .ho{grid-auto-rows:minmax(min-content,auto);align-content:stretch}#pb .wt .ho>*{grid-template-columns:minmax(0,1.15fr) minmax(0,3.3fr) minmax(0,1.35fr)}}
 @media(min-width:1100px) and (max-height:860px){#pb .wt .tk4 .pk>span{display:none}#pb .wt .we span{display:-webkit-box;-webkit-line-clamp:1;-webkit-box-orient:vertical;overflow:hidden}}
 dialog{font-family:"Pretendard Variable",Pretendard,'Apple SD Gothic Neo','Malgun Gothic',sans-serif;word-break:keep-all}
+@media(max-width:640px){#pb .wt .ho .hh0{display:flex;justify-content:space-between;align-items:baseline}#pb .wt .ho .hh0 h2:nth-child(3){display:block}#pb .wt .ho .hh0 h2:nth-child(3) span{display:none}}

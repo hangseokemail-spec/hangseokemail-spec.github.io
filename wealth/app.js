@@ -19,7 +19,7 @@ import { judgmentFor, judgeTab, bindJudgeTab, pickTab, bindBt, actTab, bindActTa
 import { duelScreen, VIEWS } from './duel.js?v=20261224f';
 import { askScreen, bindAsk, showAsk } from './today.js?v=20261225c';
 import { renderPb, gateOf, pbState } from './pb.js?v=20261225g';
-import { renderLook } from './look.js?v=12';
+import { renderLook } from './look.js?v=13';
 import { pull as pullLive, live, ysym } from './live.js?v=20261225b';
 import { mkOf, isOpen, every, goodFx, prevDay, closeOn, assetOf, stampOf } from './total.js?v=20261225b';
 import { watchCos } from './colink.js?v=20261211b';
@@ -957,9 +957,9 @@ const fourCtx = () => ({
 const oldCtx = () => ({ ...fourCtx(), go: (t) => go({ acc: 'order', why: 'reason' }[t] || t) });
 let fourTab = null;
 function renderFour() {
-  const f = $('#fresh'), P = BOOK.data?.perf?.acct, g = BOOK.data ? gateOf(P) : null, bad = g?.k === 'stale' || g?.k === 'broken';
+  const f = $('#fresh'), P = BOOK.data?.perf?.acct, g = BOOK.data ? gateOf(P) : null, off = g?.k === 'stale' && Date.now() - Date.parse(P?.made || '') > 12 * 36e5, /* 추천 엔진이 쉬는 동안은 장부가 옮겨지는지를 본다 */ bad = off ? !(Date.now() - Date.parse(BOOK.data.synced_at || '') < 36e5) : g?.k === 'stale' || g?.k === 'broken';
   const d = Object.values(P?.accounts || {}).map((x) => String(x?.gap?.asof || '')).filter((x) => /^\d{4}-\d{2}-\d{2}$/.test(x)).sort().pop();
-  if (f) { f.className = `fresh${bad ? ' bad' : ''}`; f.innerHTML = bad ? '확인 중' : d ? `${+d.slice(8)}일 종가<i>까지 반영</i>` : ''; }
+  if (f) { f.className = `fresh${bad ? ' bad' : ''}`; f.innerHTML = bad ? (off ? '장부 멈춤' : '확인 중') : off ? '' : d ? `${+d.slice(8)}일 종가<i>까지 반영</i>` : ''; }
   if (!BOOK.data) {
     fourTab = null;
     main.innerHTML = BOOK.err ? `<div>${pendingNote()}<p>장부에 연결하지 못했습니다. ${BOOK.err === '잠금' ? '비밀번호로 이 기기의 잠금을 풀어 주세요.' : '잠시 뒤 다시 열어 주세요.'}</p></div>` : '<p class="loading">장부를 여는 중입니다.</p>';
