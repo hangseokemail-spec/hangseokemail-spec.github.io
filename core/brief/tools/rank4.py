@@ -38,7 +38,8 @@ def blind(items, seed=None):
         m = x.get('main') or {}
         src = '\n'.join(f"- {(q.get('name') or '')[:60]} {q.get('url') or ''} {q.get('at') or ''}" for q in x.get('src') or [])
         out.append(f"## [{NAMES[k]}] {x['title']}\n무슨 일: {x.get('what')}\n왜 봐야 하나: {x.get('why')}\n회사: {json.dumps(x.get('us'), ensure_ascii=False)}\n예측: {json.dumps(x.get('guess'), ensure_ascii=False)}\n볼 것: {x.get('watch')}\n큰 숫자: {json.dumps(x.get('big'), ensure_ascii=False)}\n"
-                   f"그림 자료: {json.dumps(x.get('fig') or x.get('figure'), ensure_ascii=False)}\n중심 사실: {m.get('fact')} ({m.get('at')})\n중심 출처: {m.get('name')} {m.get('url')}\n출처:\n{src}\n\n{x['body'].strip()}")
+                   f"그림 자료: {json.dumps(x.get('fig') or x.get('figure'), ensure_ascii=False)}\n중심 사실: {m.get('fact')} ({m.get('at')})\n중심 출처: {m.get('name')} {m.get('url')}\n출처:\n{src}\n\n{x['body'].strip()}"
+                   + (f"\n\n견준 과거(화면에 안 나옴, past): {json.dumps(x['past'], ensure_ascii=False)}" if x.get('past') else ''))
     return '\n\n'.join(out) + '\n', pair
 
 
