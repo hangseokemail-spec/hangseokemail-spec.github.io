@@ -4950,6 +4950,12 @@
   "radar-numbers",
   "radar-rebuild",
   "report-pick",
+  "wealth-book",
+  "wealth-daily",
+  "wealth-duel",
+  "wealth-etf-look",
+  "wealth-perf",
+  "wealth-port-sync",
   "yf-est"
  ]
 }

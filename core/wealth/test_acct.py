@@ -784,4 +784,13 @@ with open(G + '/wealth/acct/log.jsonl', 'w') as h:
     h.writelines(json.dumps(r) + '\n' for r in log)
 g('init'), g('add', '-A'), g('commit', '-m', 'x')
 ok('마지막 줄을 지우면 찾아냄', A.rewound(G, log[:2]) and not A.rewound(G, log) and not A.rewound(G, log + [{'sha': 'y'}]))
+with open(G + '/wealth/acct/goals.json', 'w') as h:
+    h.write('{}')
+VP, V0 = G + '/wealth/acct/view.json', {'made': '옛날', 'accounts': {'a1': {'rec': 1}}, 'goals': {'retire': {'reason': '모름'}}}
+B.write(VP, V0, mode=0o644)
+_gn, A.goals_now = A.goals_now, lambda L, c: {'retire': {'pool': 1}}
+A.save_goals(G, G, VP, ctx={'x': 1})
+A.goals_now = _gn
+ok('목표만 새로 적고 추천 칸과 만든 때는 그대로', B.load(VP) == {**V0, 'goals': {'retire': {'pool': 1}}})
+ok('화면 자료가 없으면 목표만으로 만들지 않음', A.save_goals(G, G, G + '/없음.json', ctx={'x': 1}) is None and not os.path.exists(G + '/없음.json'))
 print(f'계좌별 추천 시험 {len(OKN)}개 통과')

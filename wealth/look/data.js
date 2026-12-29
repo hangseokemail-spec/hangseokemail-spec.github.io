@@ -3,6 +3,7 @@
    글은 쓸 때의 보유(held)와 지금 보유가 같을 때만 쓴다. 다르면 그 계좌는 숫자만 다시 계산해 보인다. */
 import { merge, steps, run as runPf } from '../duel.js?v=20261224f';
 import { table, inside } from './calc.js?v=2';
+import { build } from './cos.js?v=3';
 
 const arr = (x) => (Array.isArray(x) ? x : []), CASH = 'CASH', DAY = 864e5;
 const ORDER = ['회사', 'AI·보안', '반도체', '바이오', '채권혼합', '지수', '현금'];
@@ -18,8 +19,8 @@ export const sameHeld = (a, b) => { const k = Object.keys(a || {}), l = Object.k
 const md = (s) => { const m = /(\d{4})-(\d{2})-(\d{2})/.exec(String(s || '')); return m ? `${+m[2]}월 ${+m[3]}일` : ''; };
 export { md as mdOf };
 
-/** 지금 값으로 한 묶음. px = {files, fx, cal} 또는 null(아직 못 받음), ports = 공개 모델 포트 비중 */
-export function collect(ctx, B, px, ports, now = Date.now()) {
+/** 지금 값으로 한 묶음. px = {files, fx, cal} 또는 null(아직 못 받음), ports = 공개 모델 포트 비중, src = 회사 자료 셋(loadCosSrc) */
+export function collect(ctx, B, px, ports, now = Date.now(), src = null) {
   const L = B?.look || {}, T = L.acc || {}, nmOf = L.names || {}, full = L.full || {}, view = B?.perf?.acct || {}, etf = B?.etf_look?.etfs || {}, all = ctx.asset('all');
   const old = L.at ? now - Date.parse(L.at) > 4.5 * DAY : true;
   const A = ctx.accounts.map((a) => {
@@ -37,7 +38,7 @@ export function collect(ctx, B, px, ports, now = Date.now()) {
   /* 담은 것마다: 비중과 하루 등락은 지금 값, 글은 장부 */
   const hold = old ? [] : arr(L.hold).map((h) => { const big = share((a) => a.s.filter((s) => h.t.includes(s.id)).reduce((x, s) => x + s.w, 0)), ws = h.t.map((t) => [t, share((a) => a.s.find((s) => s.id === t)?.w || 0)]).filter(([t, w]) => w && dayOf[t] != null), wt = ws.reduce((x, y) => x + y[1], 0); return { ...h, big, w: h.co ? co[h.co]?.w || 0 : big, day: wt ? ws.reduce((x, [t, w]) => x + w * dayOf[t], 0) / wt : null }; }).filter((h) => h.big > 0 || h.w > .5);
   const pfx = perfOf(B?.perf?.duel, A), G = L.goals || {}, V = view.goals || {};
-  return { L, old, asof: all.stamp, S, A, pl: A.reduce((x, a) => x + (a.gain || 0), 0), all: { co: list.slice(0, 14) }, names: { ...Object.fromEntries(list.map((x) => [x.t, x.n])), ...nmOf },
+  return { L, old, watch: old && src ? build(list, src, now, dayOf) : null, watching: old && !src, asof: all.stamp, S, A, pl: A.reduce((x, a) => x + (a.gain || 0), 0), all: { co: list.slice(0, 14) }, names: { ...Object.fromEntries(list.map((x) => [x.t, x.n])), ...nmOf },
     day: { won: all.day, pct: all.dayPct == null ? null : all.dayPct * 100, fx: all.byFx, stock: all.byStock, rate: all.fx?.now }, now: old ? [] : arr(L.now), hold, well: old ? [] : arr(L.well).filter((w) => !w.go || !A.find((a) => a.id === w.go)?.stale), src: L.src || {}, goals: { ...G, ret: retOf(V.retire, A), kid: Object.fromEntries(Object.entries(V.kids || {}).filter(([, k]) => k && k.at && k.pool != null)) }, perf: pfx, model: modelOf(ports, L), px: px ? Object.fromEntries(A.map((a) => { const k = a.s.filter((s) => s.id !== CASH).map((s) => s.id); return [a.id, k.some((t) => px.files[t]) ? px : null]; })) : null };
 }
 /** 은퇴 셈의 바탕. 서버가 총액을 못 셈한 날(시세가 빠진 계좌 있음)에는 화면의 지금 값으로 합계를 낸다. 연금 칸(segments)까지 없으면 null: 그 칸만 비우고 나머지 화면은 그대로 */
@@ -66,6 +67,8 @@ function modelOf(ports, L) {
 /* 공개 시세 파일. 한 번 받은 것은 다시 받지 않는다 */
 const got = new Map(), getJ = (u) => { if (!got.has(u)) got.set(u, fetch(u, { cache: 'no-cache' }).then((r) => (r.ok ? r.json() : null)).catch(() => null)); return got.get(u); };
 export const loadPorts = () => getJ('/core/wealth/ports/picks.json');
+/** 담은 회사 자료: 실적 레이더, 발표 달력 둘, 기술적 분석. 다른 앱이 날마다 새로 만드는 것을 읽기만 한다 */
+export const loadCosSrc = async () => { const [radar, near, ahead, tech] = await Promise.all(['/radar/latest.json', '/core/data/earnings_cal.json', '/core/data/earnings_cal_ahead.json', '/tech/data/index.json'].map(getJ)); return { radar, cal: [near, ahead], tech }; };
 let PXM = null;
 export async function loadPx(ids) {
   const T = [...new Set([...ids, 'QQQ', 'SPY'])].filter((t) => t && t !== CASH && !/^CASH/.test(t)), P = (PXM ||= { files: {}, fx: null, cal: {} }), miss = T.filter((t) => !(t in P.files));

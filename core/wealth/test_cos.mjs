@@ -1,0 +1,28 @@
+/* 자산관리사 「오늘」 오른쪽(look/cos.js): 자료 잇기. 값은 모두 지어낸 것 */
+import { build, whenKr, usd, nyDay, easy } from '../../wealth/look/cos.js';
+let bad = 0, n = 0; const ok = (t, v) => { n++; if (!v) { bad++; console.log('틀림:', t); } };
+const now = Date.parse('2026-12-30T05:00+09:00'), cal = (rows, at = '2026-12-29 18:40 KST') => ({ at, cols: ['date', 'symbol', 'hour', 'epsActual', 'revenueEstimate'], rows });
+const radar = (items) => ({ built: '2026-12-29T04:00+09:00', items }), tech = { asof: '2026-12-28', states: ['오름세', '눌림', '흔들림', '내림세'], cols: ['t', 'n', 'st'], rows: [['AAA', '가', 0], ['BBB', '나', 3]] };
+const it = (t, x = {}) => ({ t, ko: t + '사', call_date: '2026-11-01', numbers: { revenue: 1000 }, changed: [{ kind: 'up', text: '비용 전망을 올렸다.' }, { kind: 'risk', text: '걸림' }], guide: [{ item: '2026년 FY2026 4분기 매출', value: '11억 달러' }], reaction: { d1: -2 }, ...x });
+const co = [{ t: 'AAA', n: 'A', w: 5, d: 2 }, { t: 'BBB', n: 'B', w: 8, d: 0 }, { t: 'CASH', n: '현금', w: 20, d: 20 }, { t: '005930', n: '숫자', w: 9, d: 9 }, { t: 'CCC', n: 'C', w: .1, d: 0 }, { t: 'TSM', n: 'T', w: 4, d: 0 }];
+const W = build(co, { radar: radar([it('AAA', { call_date: '2026-12-28' }), it('BBB'), it('TSM')]), cal: [cal([['2026-12-28', 'AAA', 'amc', null, 1.1e9], ['2027-01-26', 'AAA', 'amc', null, 1.1e9], ['2027-04-26', 'AAA', 'amc', null, 1.1e9], ['2027-01-27', 'BBB', 'bmo', null, 9e9], ['2027-01-28', 'TSM', 'bmo', null, 1.1e9]]), null], tech }, now);
+ok('뉴욕 날짜', nyDay(now) === '2026-12-29');
+ok('장 마감 뒤는 한국 다음 날 아침', whenKr('2026-12-31', 'amc') === '1월 1일(금) 아침');
+ok('개장 전은 같은 날 밤', whenKr('2027-01-26', 'bmo') === '1월 26일(화) 밤');
+ok('시각 모름은 미국 날짜라고 적음', /미국 날짜/.test(whenKr('2027-01-26', '')));
+ok('현금, 숫자 종목, 아주 작은 회사는 뺌', W.all.map((c) => c.t).join() === 'BBB,AAA,TSM');
+ok('지난 발표는 다음 날로 쓰지 않고 가장 가까운 것', W.all[1].next.date === '2027-01-26' && W.all[1].next.left === 28);
+ok('이레 안의 새 실적은 맨 위', W.rows[0].t === 'AAA' && W.rows[0].fresh);
+ok('앞뒤가 안 맞는 예상 매출은 비움', W.all[0].next.rev === null && W.all[1].next.rev === 1100);
+ok('달러가 아닌 회사의 예상 매출은 비움', W.all[2].next.rev === null);
+ok('이레 몰림', W.week.L.length === 3 && Math.abs(W.week.w - 17) < 1e-9);
+ok('내림세 비중', Math.abs(W.lowW - 8) < 1e-9 && Math.abs(W.knownW - 13) < 1e-9);
+ok('겹친 해 이름 줄임', W.all[0].promise.item === '2026년 4분기 매출');
+ok('제때 온 자료는 경고 없음', W.late.length === 0);
+const O = build(co, { radar: { ...radar([it('AAA')]), built: '2026-12-10T00:00+09:00' }, cal: [null, null], tech: null }, now);
+ok('묵은 자료와 못 받은 자료를 따로 알림', O.late.length === 3 && /멈춰/.test(O.late[0]) && /못했/.test(O.late[1]) && O.pick.length === 0 && O.all[0].state === null);
+ok('셋 다 없으면 null', build(co, { radar: null, cal: [null, null], tech: null }, now) === null);
+ok('전망의 영어 줄임말도 풀고 조사를 맞춘다', easy('조정 EPS는 50.5%(±100bp), CapEx 16억') === '조정 주당순이익은 50.5%(±1%포인트), 설비투자 16억');
+ok('어려운 말을 쉬운 말로, 숫자는 그대로', easy('잔존가치보증 익스포저가 FY2026 말 15억 달러에서 56%p') === '장비 중고값 보증 규모가 2026 회계연도 말 15억 달러에서 56%포인트');
+ok('돈 단위', usd(133018) === '1,330억 달러' && usd(1548) === '15.5억 달러' && usd(3) === '300만 달러');
+console.log(`${n}개 중 ${n - bad}개 통과`); process.exit(bad ? 1 : 0);
