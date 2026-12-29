@@ -27,7 +27,7 @@ INDEX = ['SPY', 'QQQ']
 NAMES = {'SPY': 'S&P 500', 'QQQ': '나스닥 100', 'BRK-A': '버크셔 해서웨이', 'GOOGL': '알파벳'}
 
 # 자리 이름. 순서는 state_of가 돌려주는 번호
-STATES = ['오름세', '오름세 속 눌림', '오름세 꺾임', '내림세', '내림세 속 반등', '내림세 벗어남']
+STATES = ['오름세', '오름세 속 눌림', '오름세 흔들림', '내림세', '내림세 속 반등', '내림세 흔들림']
 
 
 def state_of(rise, over200, over50):
@@ -107,40 +107,6 @@ def pct(r):
     return round((r - 1) * 100, 1)
 
 
-def atr(h, l, c, n=20):
-    tr = [max(h[i], c[i - 1]) - min(l[i], c[i - 1]) for i in range(1, len(c))][-n:]
-    return sum(tr) / len(tr)
-
-
-def levels(h, l, c, width):
-    """최근 1년에 주가가 두 번 넘게 되돌아선 값. 앞뒤 5거래일보다 높거나 낮은 날을 모아 가까운 것끼리 묶는다."""
-    a = max(0, len(c) - YEAR)
-    pts = []
-    for i in range(a + 5, len(c) - 5):
-        if h[i] == max(h[i - 5:i + 6]):
-            pts.append((h[i], i))
-        if l[i] == min(l[i - 5:i + 6]):
-            pts.append((l[i], i))
-    pts.sort()
-    groups = []
-    for p, i in pts:
-        if groups and p - groups[-1][0][0] <= width:
-            groups[-1].append((p, i))
-        else:
-            groups.append([(p, i)])
-    out = []
-    for g in groups:
-        days = sorted(i for _, i in g)
-        n = sum(1 for k, d in enumerate(days) if k == 0 or d - days[k - 1] > 5)
-        if n >= 2:
-            out.append({'p': sum(p for p, _ in g) / len(g), 'n': n})
-    px = c[-1]
-    lo = [x for x in out if x['p'] < px * 0.995]
-    hi = [x for x in out if x['p'] > px * 1.005]
-    f = lambda x: {'p': rnd(x['p']), 'n': x['n'], 'pct': pct(x['p'] / px)}
-    return (f(lo[-1]) if lo else None), (f(hi[0]) if hi else None)
-
-
 def template(c, m50, m150, m200, rank):
     """미너비니의 여덟 조건. 자리 이름을 바꾸지 않고 몇 가지가 맞는지만 센다."""
     p, y = c[-1], c[-YEAR:]
@@ -191,10 +157,6 @@ def one(t, name, b, spy, rank):
     prev = st[n - 1 - days] if now is not None and days < n else None
     y = c[-YEAR:]
     hi, lo = max(y), min(y)
-    low, high = levels(b['h'], b['l'], c, max(atr(b['h'], b['l'], c), c[-1] * 0.01))
-    v50 = b['v'][-50:]
-    up = sum(v for i, v in enumerate(v50) if i and c[n - len(v50) + i] > c[n - len(v50) + i - 1])
-    dn = sum(v for i, v in enumerate(v50) if i and c[n - len(v50) + i] < c[n - len(v50) + i - 1])
     sm = dict(zip(spy['t'], spy['c']))
     ratio, last = [], None
     for d, x in list(zip(b['t'], c))[-64:]:
@@ -206,9 +168,8 @@ def one(t, name, b, spy, rank):
     o = {'t': t, 'n': name, 'asof': b['t'][-1], 'px': rnd(c[-1]), 'chg': pct(c[-1] / c[-2]), 'st': now, 'days': days, 'since': b['t'][n - days] if days else None,
          'prev': prev, 'say': say(c[-1], m50[-1], m200[-1], m200[-1] / m200[-21] - 1) if now is not None else f'상장한 지 {n}거래일이라 200일선으로 자리를 정하기에는 이릅니다.',
          'ma50': rnd(m50[-1]), 'ma200': rnd(m200[-1]), 'hi': rnd(hi), 'lo': rnd(lo), 'hip': pct(c[-1] / hi), 'lop': pct(c[-1] / lo),
-         'ydays': len(y), 'low': low, 'high': high, 'turn': turns(c[-1], m50[-1], m200[-1], rise, o2, o5) if now is not None else {},
+         'ydays': len(y), 'turn': turns(c[-1], m50[-1], m200[-1], rise, o2, o5) if now is not None else {},
          'rel': None if t == 'SPY' else {'r3': None if r3 is None else pct(r3), 'line': [round(x / ratio[0] * 100, 1) for x in ratio], 'rank': rank and rank[1:]},
-         'vol': {'x': round(b['v'][-1] / (sum(v50) / len(v50)), 2) if sum(v50) else None, 'ud': round(up / dn, 2) if dn else None},
          'tt': template(c, m50, m150, m200, rank and rank[0]) if now is not None and t not in INDEX else None,
          'd': pack(rows[-YEAR:]), 'w': pack(weekly(b, m50, m200, st)[-260:])}
     return o
