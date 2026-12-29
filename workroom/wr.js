@@ -749,7 +749,7 @@ function apply(id, st, instant) {
   const spot = mediaSpot(st);
   const pose = spot ? SPOT_POSE[spot] : poseOf(c, st);
   const wl = waitLv(st);
-  c.el.className = 'ch k-' + (st.state || 'off') + (c.m.clone ? ' clone' : '') + (sel === id ? ' sel' : '') + (dimmed(c) ? ' dim' : '') + (isFit(c) ? ' fit' : '') + (wl ? ' w' + wl : '');
+  c.el.className = 'ch k-' + (st.state || 'off') + (c.m.clone ? ' clone' : '') + (sel === id ? ' sel' : '') + (dimmed(c) ? ' dim' : '') + (isFit(c) ? ' fit' : '') + (wl ? ' w' + wl : '') + ['mini', 'tiny', 'goal2'].filter(k => c.el.classList.contains(k)).map(k => ' ' + k).join('');   // 상태를 새로 받을 때 이름이 0.3초쯤 모두 펼쳐졌다 접히지 않게
   c.hand.textContent = handOf(st);
   if (needsMe(c)) c.el.classList.add('me'); if (hasSpare(c)) c.el.classList.add('spare');
   if (prev && c.dest && c.dest.room === room && c.pending) {   // 12/19 점검 ④: A로 가다 B로 바뀌었다가 다시 A — 남은 B(pending)를 버리고 A 자리를 다시 잡음
@@ -1499,7 +1499,7 @@ function untangleTags() {
     T.push({ t, k, foot: c.path.length ? 0 : b.bottom, x0: r.left - tx * k, x1: r.right - tx * k, y0: r.top - ty * k, y1: r.bottom - ty * k, room: R.find(q => fx > q.left && fx < q.right && fy > q.top && fy < q.bottom) || (!c.path.length && ROOMS.find(q => q.id === (c.room || c.dest?.room))?.el?.getBoundingClientRect()) || undefined });   // 등받이 높은 자리에 앉으면 발이 방 위로 재어져 이름표가 방 밖으로 나가던 것(12/29)
   }
   { const z = map.getBoundingClientRect().width / map.offsetWidth || 1, ph = innerWidth < 641; for (const r of ROOMS) { const l = r.tl, b = l?.getBoundingClientRect(), q = r.el?.getBoundingClientRect(); if (!b?.width || !q?.width) continue;
-    const m = parseFloat(l.style.marginLeft) || 0, x = r.id === 'media' ? Math.min(0, q.right - (b.right - m * z)) / z : r.id === 'waitroom' ? -(ph ? 17 : 9) / z : 0, y = r.id === 'dev' ? -(zoomed && ph ? 30 / z : Math.max(9 / z, 10)) : ph && r.id === 'waitroom' ? -9 / z : 0;
+    const m = parseFloat(l.style.marginLeft) || 0, x = r.id === 'media' ? Math.min(0, q.right - (b.right - m * z)) / z : r.id === 'waitroom' ? -(ph ? 17 : 9) / z : 0, y = r.id === 'dev' ? -(zoomed && ph ? 36 / z : Math.max(9 / z, 10)) : ph && r.id === 'waitroom' ? -9 / z : 0;
     if (Math.abs(x - m) > .5) l.style.marginLeft = x + 'px'; if (Math.abs(y - (parseFloat(l.style.marginTop) || 0)) > .5) l.style.marginTop = y + 'px'; } }   // 방 이름이 바깥벽에 걸리지 않게, 소파와 책상에 앉은 친구 얼굴을 덮지 않게
   T.sort((a, b) => a.y0 - b.y0 || a.x0 - b.x0);
   const PCS = window.WRPcs?.boxes() || [], lap = (a, b) => a.x0 < b.x1 + 1 && a.x1 > b.x0 - 1 && a.y0 < b.y1 + 1 && a.y1 > b.y0 - 1;
@@ -1520,7 +1520,7 @@ function untangleTags() {
     const px = +a.t.dataset.tx || 0, cost = v => Math.abs(v[0]) + Math.abs(v[1]) * .6 + (v[1] && px && v[1] * px < 0 ? 6 * a.k : 0);   // 좌우로 깜빡이지 않게 지금 쪽을 먼저
     // 12/20 B: 폰·아이패드 거실에 7명 앉으면 후보가 모자라 [0,0]으로 포개졌음 → 후보를 위아래 세 줄·옆 다섯 칸으로 넓히고, 그래도 없으면 덜 겹치는 자리
     const h = a.y1 - a.y0 + 1, w = a.x1 - a.x0, hw = w / 2 + 13 * a.k, C = [0, -h, h * .7, h * 1.3, -2 * h, h * 2.1, -3 * h].flatMap(d => (d > 0 ? [-hw, hw, -hw - w * .6, hw + w * .6] : [0, -w * .35, w * .35, -w * .7, w * .7, -w * 1.05, w * 1.05]).map(e => [d, e])).concat(a.room && a.y0 < a.room.top ? [w / 2 + 24 * a.k, -w / 2 - 24 * a.k].map(e => [a.room.top - a.y0 + 2, e]) : []).sort((p, q) => cost(p) - cost(q));   // 몸이 방 위로 솟은 자리는 방 안쪽 옆에
-    const ovl = (d, e) => put.reduce((s, b) => s + Math.max(0, Math.min(a.x1 + e, b.x1) - Math.max(a.x0 + e, b.x0)) * Math.max(0, Math.min(a.y1 + d, b.y1) - Math.max(a.y0 + d, b.y0)), 0);
+    const ovl = (d, e) => put.reduce((s, b) => s + Math.max(0, Math.min(a.x1 + e, b.x1) - Math.max(a.x0 + e, b.x0)) * Math.max(0, Math.min(a.y1 + d, b.y1) - Math.max(a.y0 + d, b.y0)) * (b.pc ? 20 : 1), 0);
     const cur = [(parseFloat(a.t.style.getPropertyValue('--ty')) || 0) * a.k, px * a.k], best = C.find(v => inR(a, ...v) && !hit(a, ...v)), better = best && cost(best) < cost(cur) - 1;
     a.t._bt = better ? (a.t._bt || 0) + 1 : 0;   // 더 좋은 자리가 2초(0.3초 × 7번) 이어서 비어 있을 때만 옮김
     const keep = (cur[0] || cur[1]) && inR(a, ...cur) && !hit(a, cur[0], cur[1]) && a.t._bt < 7;   // 지금 자리가 괜찮으면 그대로(이리저리 옮기지 않음)
