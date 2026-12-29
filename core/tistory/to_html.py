@@ -17,7 +17,8 @@ def esc(s):
 
 
 def para(s, size=16):
-    return f'<p data-ke-size="size{size}">{esc(s)}</p>'
+    # 티스토리 편집기는 빈 span을 지우고, 이 블로그 스킨은 문단 사이를 띄우지 않는다
+    return f'<p data-ke-size="size{size}" style="margin-bottom:1em">{esc(s)}</p>'
 
 
 def key(date, title):
@@ -34,7 +35,7 @@ def figure(f):
         names = ", ".join(f'{x["name"]} {x["v"]}' for x in b if x.get("name"))
         cells = "".join(
             f'<span style="display:inline-block;height:14px;width:{abs(float(x["v"])) / top * 100:.1f}%;'
-            f'background:{"#1f5c4a" if x.get("on") else "#b9ae97"}"></span>' for x in b)
+            f'background:{"#1f5c4a" if x.get("on") else "#b9ae97"}">&nbsp;</span>' for x in b)
         rows += (f'<div style="margin:10px 0"><div style="font-size:14px">{esc(r["label"])} '
                  f'<strong>{esc(r.get("show", r.get("v", "")))}</strong>{" (" + esc(names) + ")" if names else ""}</div>'
                  f'<div style="font-size:0;white-space:nowrap">{cells}</div></div>')
