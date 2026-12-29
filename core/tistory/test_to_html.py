@@ -14,8 +14,8 @@ class TestToHtml(unittest.TestCase):
     def run_make(self, **kw):
         f = self.d / "2026-12-29.json"
         f.write_text(json.dumps({"layout": 4, "front": {"hot": [ART]}, **kw}))
-        T.make(f, self.d / "o")
-        return json.loads((self.d / "o/list.json").read_text())
+        T.make(f, self.d / "o.json")
+        return json.loads((self.d / "o.json").read_text())
 
     def test_once(self):
         k = self.run_make()[0]["key"]
@@ -41,7 +41,7 @@ class TestToHtml(unittest.TestCase):
                  "hot": [ART, {**ART, "rank": 2, "title": "둘째 장"}]}
         todo = self.run_make(front=front)
         self.assertEqual([x["title"] for x in todo], ["공부"])
-        p = (self.d / "o" / todo[0]["file"]).read_text()
+        p = todo[0]["html"]
         self.assertEqual((p.count("<h2"), p.count("a.b/"), p.count("권유가 아닙니다")), (2, 1, 1))
 
     def test_new_fields(self):

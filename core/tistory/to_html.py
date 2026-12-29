@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """공개된 석스 브리프(layout 4)의 기사를 티스토리 글(HTML)로 옮긴다. 글은 고치지 않고, AI도 부르지 않는다.
 
-준비:    python3 core/tistory/to_html.py make <판.json> <나갈폴더>    올릴 글과 목록(list.json)을 만든다
+준비:    python3 core/tistory/to_html.py make <판.json> <나갈파일.json>    올릴 글 목록(제목, 태그, 본문)을 만든다
 올린 뒤:  python3 core/tistory/to_html.py done <열쇠> <글주소>          posted.json에 적어 두 번 올리지 않는다
 """
 import hashlib, html, json, pathlib, re, sys
@@ -101,6 +101,12 @@ def study(date, front):
     return wrap(date, st["title"], who(st), parts, src)
 
 
+def tags(a):
+    us = a.get("us") or []
+    t = ["미국주식", a.get("beat")] + [u["name"] for u in us] + [u.get("t") for u in us] + ["석스브리프"]
+    return list(dict.fromkeys(re.sub(r"[\s,#]", "", x) for x in t if x))[:10]
+
+
 def posted():
     return json.loads(LEDGER.read_text()) if LEDGER.exists() else {}
 
@@ -110,19 +116,17 @@ def make(src, out):
     if d.get("layout") != 4:
         sys.exit("새 방식(layout 4)의 판이 아니라 올리지 않음")
     date, had, out = d.get("edition") or pathlib.Path(src).stem, posted(), pathlib.Path(out)
-    out.mkdir(parents=True, exist_ok=True)
     front, todo = d["front"], []
     if front.get("kind") == "study":
-        arts = [({"rank": 1, "title": front["study"]["title"]}, study(date, front))]
+        arts = [({**front["study"], "rank": 1}, study(date, front))]
     else:
         arts = [(a, page(date, a)) for a in sorted(front["hot"], key=lambda a: a["rank"])[:MAX]]
     for a, text in arts:
         k = key(date, a["title"])
-        if k in had:
-            continue
-        (out / f"{k}.html").write_text(text)
-        todo.append({"key": k, "rank": a["rank"], "title": a["title"], "file": f"{k}.html"})
-    (out / "list.json").write_text(json.dumps(todo, ensure_ascii=False, indent=1))
+        if k not in had:
+            todo.append({"key": k, "rank": a["rank"], "title": a["title"], "tags": tags(a), "html": text})
+    out.parent.mkdir(parents=True, exist_ok=True)
+    out.write_text(json.dumps(todo, ensure_ascii=False, indent=1) + "\n")
     print(f"올릴 글 {len(todo)}편")
 
 
