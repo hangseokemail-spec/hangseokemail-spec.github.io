@@ -110,6 +110,7 @@
 /* 이름표가 몰리는 곳에서는 지금 보이는 길의 둘만 이름을 쓰고 나머지는 목표 표식만. 누르면 이름이 나온다 */
 .map:not(.zoom) .ch.mini:not(.sel):not(:hover) .tag{font-size:0!important;padding:2px 5px!important}.map:not(.zoom) .ch.mini:not(.sel):not(:hover) .tag>*{display:none}
 .map:not(.zoom) .ch.mini:not(.sel):not(:hover) .tag::before{font-size:13px;margin:0}.map:not(.zoom) .ch.mini:not(.sel):not(:hover) .tag[data-low]::after{font-size:11px}
+.map:not(.zoom) .ch.mini.tiny:not(.sel):not(:hover) .tag{padding:0 3px!important;border-radius:5px}.map:not(.zoom) .ch.mini.tiny:not(.sel):not(:hover) .tag::before{font-size:10px}
 /* 낮은 창에서도 넘기는 화살표가 보이게 */
 @media (max-height:860px) and (min-width:901px){.mr:not(.end) li+li{padding-left:19px!important}.mr:not(.end) li+li::before{width:13px!important;left:1px!important}.mr:not(.end) li+li::after{display:block!important;right:auto!important;left:12px!important;top:8.5px!important}}
 .tight .mr:not(.end) li+li{padding-left:19px}.tight .mr:not(.end) li+li::before{width:13px;left:1px}.tight .mr:not(.end) li+li::after{display:block;right:auto;left:12px;top:9.5px}

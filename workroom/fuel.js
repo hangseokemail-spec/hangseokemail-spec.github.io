@@ -13,24 +13,29 @@ window.WRFuel = (() => {
   const cell = v => `<i class="fc${v == null ? ' na' : v < LOW ? ' low' : ''}"><u style="width:${v ?? 0}%"></u></i>`;
   const face = u => { const c = C.all.find(c => c.m.id === (u.who === 'gemchat' ? 'gem' : u.who)); return c ? C.av(c.m, 'mav s') : '<span class="mav s fsv" aria-hidden="true"></span>'; };
   const name = u => u.name || (u.who === 'gemchat' ? '제미나이 채팅' : u.who === 'gem' && duo(C.usage) ? '안티그래비티' : C.NM(u.who));
-  const HAND = new Set(['muse', 'pickle', 'grok', 'gemchat']);   // 저절로 재지 못해 사람이 화면을 보고 적는 값. 숫자 뒤에 언제 확인한 값인지 적고, 30분이 지나면 회색으로 둔다
+  const HAND = new Set(['muse', 'pickle', 'gemchat']);   // 때마다 저절로 재지 못하는 값. 숫자 뒤에 언제 확인한 값인지 적고, 30분이 지나면 회색으로 둔다
   const past = iso => { const m = Math.max(0, Math.round((Date.now() - Date.parse(iso)) / 6e4)); return m < 1 ? '방금' : m < 60 ? `${m}분 전` : m < 1440 ? `${Math.floor(m / 60)}시간 전` : `${Math.floor(m / 1440)}일 전`; };
   const short = iso => { const f = o => new Intl.DateTimeFormat('ko-KR', { timeZone: 'Asia/Seoul', ...o }).format(new Date(iso)); return Date.parse(iso) - Date.now() < 9 * 36e5 ? f({ hour: '2-digit', minute: '2-digit', hour12: false }) : at(iso).trim(); };
-  const stale = u => u.old || HAND.has(u.who) && Date.now() - Date.parse(u.at) > 30 * 6e4;   // 컴퓨터의 감시기가 30분마다 재므로 그보다 묵은 값은 지금 값이 아니다. 저절로 재는 AI는 서버가 붙이는 old(210분)를 따른다
-  const when = u => u.at && (HAND.has(u.who) || u.old) ? `<small>(${past(u.at)} 확인)</small>` : '';
-  const told = (v, u) => `<span class="fubox told${stale(u) ? ' old' : ''}"><span>${cell(v)}<em class="funum">${v}%</em></span>${when(u)}</span>`;
-  const pair = ({ g, k, go }) => { const a = num(min(g)), b = k ? num(min(k)) : null, st = C.all.find(c => c.m.id === 'gem')?.st || {}, last = k?.at ? `(${at(k.at).trim()}에 잰 값)` : '';
-    const here = go || st.via === 'chat' ? 'k' : 'g', on = st.state === 'work' ? '<i class="now">일하는 중</i>' : go ? '<i class="now rest">이어 감</i>' : '';
-    const slot = (who, t, v, tail, old) => `<span class="slot${old ? ' old' : ''}"><b>${t}${here === who ? on : ''}</b>${v == null ? '' : `<span>${cell(v)}${tail}</span>`}</span>`;
-    return `<span class="fu duo${go ? ' go' : ''}" title="네온: 안티그래비티 ${a}% 남음${k ? `, 제미나이 채팅 ${b}% 남음${last}` : ''}">${face(g)}${slot('g', a ? '안티그래비티' : '안티그래비티<em>다 씀</em>', a, `<em class="funum">${a}%</em>${a ? '' : `<small>${esc(short(min(g).reset))}에 다시 참</small>`}`)}${slot('k', '제미나이 채팅', b, k ? `<em class="funum">${b}%</em>${when(k)}` : '', k && stale(k))}</span>`; };
+  const stale = u => u.old || HAND.has(u.who) && Date.now() - Date.parse(u.at) > 30 * 6e4;   // 저절로 재는 AI는 서버가 붙이는 old(core/workroom/extra.py)를 따른다
+  /* 모든 AI가 같은 꼴이다(석스님 12/30): 위에 이름, 아래에 배터리, 그 옆에 남은 %. 모자란 AI는 다시 차는 때, 묵은 값은 확인한 때를 뒤에 붙인다 */
+  const slot = (u, badge = '', calm) => { const m = min(u), v = num(m), no = off(u), low = !no && v < LOW && !calm;
+    const tail = no ? '' : low || v === 0 ? m.reset ? `<small class="re">${esc(short(m.reset))}에 참</small>` : '' : u.at && stale(u) ? `<small class="ago">${past(u.at)}</small>` : '';
+    return `<span class="slot${!no && stale(u) ? ' old' : ''}"><b>${esc(name(u))}${badge}</b><span>${cell(no ? null : v)}<em class="funum">${no ? '못 씀' : v + '%'}</em>${tail}</span></span>`; };
+  const say = u => `${name(u)} ${off(u) ? u.note || '지금은 쓸 수 없습니다' : num(min(u)) + '% 남음'}${u.at && !off(u) ? `(${past(u.at)} 확인)` : ''}`;
+  const one = u => `<span class="fu${isLow(u) ? ' low' : ''}${off(u) ? ' no' : ''}" title="${esc(say(u))}">${face(u)}${slot(u)}</span>`;
+  const pair = ({ g, k, go }) => { const st = C.all.find(c => c.m.id === 'gem')?.st || {}, here = go || st.via === 'chat' ? 'k' : 'g', on = st.state === 'work' ? '<i class="now">일하는 중</i>' : go ? '<i class="now rest">이어 감</i>' : '';
+    return `<span class="fu duo${go ? ' go' : ''}" title="${esc('네온: ' + say(g) + (k ? ', ' + say(k) : ''))}">${face(g)}${slot(g, here === 'g' ? on : '', go)}${k ? slot(k, here === 'k' ? on : '') : `<span class="slot"><b>제미나이 채팅${on}</b></span>`}</span>`; };
   function strip(ctx) {
     C = ctx = { ...ctx, usage: two(ctx.usage) }; const U = usable(ctx.usage); if (!U.length) return '';
     const D = duo(ctx.usage), hold = u => D && (u === D.g || u === D.k) && (D.go || !isLow(D.g) && !isLow(D.k));   // 한 얼굴에 묶어 보이는 둘
     const W = U.filter(u => isLow(u) && !(D?.go && u === D.g)).sort((a, b) => rank(a) - rank(b))[0]; let k = document.querySelector('#lowp');   // 휴대폰과 세로: 아래 줄이 멀어 지도 오른쪽 위에도 가장 적게 남은 하나를 둔다
     if (!k) { k = document.createElement('button'); k.type = 'button'; k.id = 'lowp'; document.querySelector('#mapbox')?.append(k); }
     k.hidden = !W; k.textContent = W ? `${name(W)} ${num(min(W)) ? num(min(W)) + '% 남음' : '다 씀'}${ctx.example ? ' (예시)' : ''}` : '';
-    return `<button type="button" id="fuel" aria-label="AI별 남은 사용량 자세히 보기"><b>남은 사용량</b>${ctx.example ? '<small>예시</small>' : ''}${D && hold(D.g) ? pair(D) : ''}${U.filter(u => !hold(u)).sort((a, b) => rank(a) - rank(b)).map(u => { const m = min(u), v = num(m), low = isLow(u); return `<span class="fu${low ? ' low' : ''}${off(u) ? ' no' : ''}" title="${esc(name(u))} ${off(u) ? esc(u.note || '지금은 쓸 수 없습니다') : v + '% 남음'}">${face(u)}${low ? `<b>${esc(name(u))} ${v ? v + '%' : '다 씀'}</b><em>${esc(at(m.reset))}에 다시 참</em>` : (HAND.has(u.who) || u.old) && !off(u) ? told(v, u) : `<span class="fubox">${cell(off(u) ? null : v)}<span class="funum">${off(u) ? '못 씀' : v + '%'}</span></span>`}</span>`; }).join('')}</button>`;
+    return `<button type="button" id="fuel" aria-label="AI별 남은 사용량 자세히 보기"><b>남은 사용량</b>${ctx.example ? '<small>예시</small>' : ''}${D && hold(D.g) ? pair(D) : ''}${U.filter(u => !hold(u)).sort((a, b) => rank(a) - rank(b)).map(one).join('')}</button>`;
   }
+  /* 한 줄에 다 들어갈 때까지 덜 중요한 것부터 한 단계씩 뺀다(fuel.css의 data-lv). 두 줄로 쌓는 세로 화면과 휴대폰은 빼지 않는다 */
+  function fit() { const bar = document.querySelector('#bar'), f = bar?.querySelector('#fuel'); if (!f) return; const over = () => f.scrollWidth > f.clientWidth + 1 || f.getBoundingClientRect().right > f.parentElement.getBoundingClientRect().right + 1 || bar.scrollWidth > bar.clientWidth + 1; bar.dataset.lv = 0; if (getComputedStyle(bar).flexWrap === 'wrap') return; for (let n = 1; n <= 7 && over(); n++) bar.dataset.lv = n; }
+  addEventListener('resize', fit); document.fonts?.ready.then(fit);
   const lowOf = id => { if (id === 'gem' && duo(C?.usage)?.go) return null; const u = usable(C?.usage).find(u => u.who === id); return u && isLow(u) ? num(min(u)) : null; };
   function open() {
     let d = document.querySelector('#fuelm'); if (!d) { d = document.createElement('div'); d.id = 'fuelm'; d.className = 'mon'; document.body.append(d); d.addEventListener('click', e => { if (e.target === d || e.target.closest('.mx')) d.hidden = true; }); addEventListener('keydown', e => { if (e.key === 'Escape') d.hidden = true; }); }
@@ -41,5 +46,5 @@ window.WRFuel = (() => {
     d.hidden = false; d.querySelector('.mx').focus();
   }
   document.addEventListener('click', e => { if (e.target.closest('#fuel,#lowp')) open(); });
-  return { strip, lowOf };
+  return { strip, lowOf, fit };
 })();
