@@ -52,9 +52,9 @@
   {
    "name": "seoks-compute",
    "src": "core/skills/seoks-compute/SKILL.md",
-   "pan": "2026-12-22",
-   "sha": "03b79090e295",
-   "bytes": 4929,
+   "pan": "2026-12-30",
+   "sha": "ffc2b7e89c85",
+   "bytes": 2317,
    "accounts": "AB"
   },
   {
@@ -109,8 +109,8 @@
    "name": "seoks-start",
    "src": "core/skills/seoks-start/SKILL.md",
    "pan": "2026-12-29",
-   "sha": "d6ab52d1040d",
-   "bytes": 5405,
+   "sha": "fd3e13573905",
+   "bytes": 5416,
    "accounts": "AB"
   },
   {
