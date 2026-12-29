@@ -57,6 +57,14 @@ ln = U.by_lane([W('claude-a', '2027-01-07T06:59:00+09:00'), W('astra', '2027-01-
 assert [r['id'] for r in ln[0]] == ['claude-b', 'astra-b', 'claude-a'] and ln[1] == {'claude': 'b', 'astra': 'b', 'neon': None}, ln
 assert U.lane(W('claude-a', '2027-01-02T12:00:00+09:00'), h) is None and U.lane(W('claude-a', None), h) is None
 
+os.makedirs(f'{h}/command/muse/outbox')
+open(f'{h}/command/muse/outbox/20261229-a.md', 'w').write('글\n사용량: 주간 쓴 비율 62% | 다시 차는 때 12/31 07:18 | 본 시각 21:14\n')
+open(f'{h}/command/muse/outbox/20261229-b.md', 'w').write('사용량: 주간 쓴 비율 58% | 다시 차는 때 12/31 07:18 | 본 시각 08:51')
+open(f'{h}/command/muse/outbox/20261229-c.md', 'w').write('연간 사용량: 90%')
+U.now = lambda real=U.now: real().replace(year=2026, month=12, day=30)
+m = U.muse_line(h)
+assert m['at'] == '2026-12-29T21:14:00+09:00' and m['windows'][0] == {'name': '주간', 'left_pct': 38.0, 'reset': '2026-12-31T07:18:00+09:00'}, m
+
 d = tempfile.mkdtemp()
 U.save(f'{d}/a.json', [old])
 U.save(f'{d}/b.json', [U.take(None, 'astra', fail), {**old, 'id': 'neon', 'at': '2'}])
