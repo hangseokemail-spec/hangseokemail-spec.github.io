@@ -125,7 +125,34 @@ def t_gate():
         say(os.path.relpath(f, G.WORK), time.strftime('%H:%M:%S', time.localtime(os.path.getmtime(f))), open(f, encoding='utf-8', errors='replace').read()[-300:])
 
 
-TESTS = {'cli': t_cli, 'env': t_env, 'yahoo': t_yahoo, 'gate': t_gate}
+def t_claude():
+    """클로드 구독(claude -p)으로 도구 없이 글만 읽힐 수 있나. 로그인 종류, 답한 모델, 쓴 양, 남은 한도만 적는다(계정 이름은 적지 않음)."""
+    import cli
+    exe, env = cli.claude_exe(), cli.claude_env(dict(os.environ))
+    say('실행 파일:', bool(exe), '| 키 설정이 있었나:', len(env) != len(os.environ))
+    if not exe:
+        return
+    go = lambda a, q=None, t=150: subprocess.run([exe, *a], input=(q or '').encode('utf-8'), capture_output=True, timeout=t, cwd=tempfile.mkdtemp(), env=env, creationflags=NOWIN)
+    try:
+        j = json.loads(go(['auth', 'status', '--json']).stdout.decode('utf-8', 'replace'))
+        say('로그인:', j.get('loggedIn'), '| 방식:', j.get('authMethod'), '| 구독:', j.get('subscriptionType'))
+    except ValueError:
+        say('로그인 상태를 못 읽음')
+    for m in ('claude-opus-5-6', 'opus'):
+        t0 = time.time()
+        r = go([*cli.CLAUDE_SAFE, '--model', m, '--effort', 'medium', '--system-prompt', '글만 읽고 JSON 하나로 답한다.'], '마지막 답으로 {"ok": true, "word": "한글확인"} 하나만 출력한다.')
+        try:
+            j = json.loads(r.stdout.decode('utf-8', 'replace'))
+            u = j.get('usage') or {}
+            say(m, 'rc', r.returncode, f'{time.time() - t0:.0f}초', '| 답', str(j.get('result'))[:120], '| 답한 모델', list(j.get('modelUsage') or {}), '| 읽음', u.get('input_tokens'),
+                '저장', u.get('cache_creation_input_tokens'), '저장분', u.get('cache_read_input_tokens'), '씀', u.get('output_tokens'))
+        except ValueError:
+            say(m, 'rc', r.returncode, (r.stdout + r.stderr).decode('utf-8', 'replace')[-300:])
+    r = go(['-p', '/usage', '--output-format', 'text', '--no-session-persistence'])
+    say('한도:', r.stdout.decode('utf-8', 'replace')[:900])
+
+
+TESTS = {'cli': t_cli, 'claude': t_claude, 'env': t_env, 'yahoo': t_yahoo, 'gate': t_gate}
 
 if __name__ == '__main__':
     rid = re.sub(r'[^\w.-]', '-', os.environ.get('HEAVY_ID') or 'local')

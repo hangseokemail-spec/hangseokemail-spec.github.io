@@ -405,6 +405,19 @@ def verify_quotes(facts, turns):
     return bad
 
 
+def near(facts, turns, k=4):
+    """인용을 다시 고를 때 볼 자리만. 적힌 위치와 앞뒤, 그리고 인용·숫자가 가장 많이 겹치는 줄. 원문을 통째로 두 번 읽히지 않는다(12/29 GEV에서 한 건에 3만 토큰)."""
+    locs, words = list(turns), {q: set(re.findall(r'[a-z]{4,}|\d[\d.,]*\d|\d', t.lower())) for q, t in turns.items()}
+    pick = set()
+    for f in facts:
+        if f.get('loc') in turns:
+            i = locs.index(f['loc'])
+            pick.update(locs[max(0, i - 1):i + 2])
+        w = set(re.findall(r'[a-z]{4,}|\d[\d.,]*\d|\d', f"{f.get('quote') or ''} {f.get('ko') or ''}".lower()))
+        pick.update(sorted((q for q in locs if w & words[q]), key=lambda q: -len(w & words[q]) / (len(words[q]) + 20) ** .5)[:k])
+    return '\n'.join(f'[{q}] {turns[q]}' for q in locs if q in pick)
+
+
 def dedupe_quotes(facts):
     seen = set()
     for f in facts:
@@ -588,7 +601,8 @@ def make_card(tk, key, digest, press, prepared_txt, prev, meter, log=print):
     if bad:
         ask = json.dumps([{'id': f['id'], 'ko': f.get('ko'), 'bad_quote': f.get('quote'), 'why': f.get('quote_why')} for f in bad], ensure_ascii=False)
         try:
-            fx = CA.parse_json(CALL(meter, f'{tk} 인용 다시', W, [SYS_EXTRACT], [src_block, SYS_RETRY + '\n\n' + ask], max_tokens=3000, think_budget=1024))
+            fx = CA.parse_json(CALL(meter, f'{tk} 인용 다시', W, ['너는 원문에서 근거 구절을 찾는다. 답은 JSON 하나만.'],
+                                    [f'원문 조각 — {tk}\n' + near(bad, turns), SYS_RETRY + '\n\n' + ask], max_tokens=3000, think_budget=1024))
             byid = {x.get('id'): x for x in fx.get('fix') or [] if isinstance(x, dict)}
             for f in bad:
                 if f['id'] in byid:
