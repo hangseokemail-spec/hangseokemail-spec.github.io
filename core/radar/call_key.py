@@ -136,7 +136,7 @@ def bucks(d):
         x, w = one(a)
         return f'${x:g}~{y:g}{u}' if w == u else f'${x:g}{w}~{y:g}{u}'
     if isinstance(d, str):
-        return re.sub(r'(?<![\d조])(?<!조 )(?:(\d[\d,.]*)억?\s*~\s*)?(\d[\d,.]*)억 달러', sub, d)
+        return re.sub(r'(?<![\d,.])(?<!조)(?<!조 )(?:(\d[\d,.]*)억?\s*~\s*)?(\d[\d,.]*)억 달러', sub, d)
     if isinstance(d, list):
         return [bucks(x) for x in d]
     return {k: bucks(v) for k, v in d.items()} if isinstance(d, dict) else d
