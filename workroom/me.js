@@ -47,7 +47,7 @@ window.WRMe = (() => {
     const at = x => { const i = x.steps.findIndex(s => s.from && !s.to); return i > 0 ? Date.parse(x.steps[i].from) : 0; }; return L.filter(at).sort((a, b) => at(b) - at(a))[0]?.id; };
   const pick = id => { picked = id; };
   const named = (data, id) => { const x = (data?.relay || []).find(x => x.id === cur(data)); if (!x) return false; const i = x.steps.findIndex(s => s.from && !s.to); return [x.steps[i - 1]?.who, x.steps[i]?.who].includes(id); };
-  /* 지도: 일을 넘긴 동료에게서 받은 동료에게로 점선을 잇고 종이 한 장이 그 길을 간다 */
+  /* 지도: 일을 넘긴 동료에게서 받은 동료에게로 점선과 화살촉을 잇는다(움직이지 않음) */
   let svg, key = '';
   function lines(map, chars, data, goalOf) {
     const small = innerWidth < 641;
@@ -56,7 +56,7 @@ window.WRMe = (() => {
     const G = []; const D = L.map(([a, b]) => {  const body = id => chars[id] && !chars[id].el.hidden ? chars[id] : Object.values(chars).find(c => c.m.base === id && !c.el.hidden), A = body(a), B = body(b); if (!A || !B) return ''; const x = A.x, y = A.y - 40, X = B.x, Y = B.y - 62, h = Math.min(120, 30 + Math.hypot(X - x, Y - y) * .22); if (Math.hypot(X - x, Y - y) < 40) return ''; G.push(goalOf(b)); return `M${x | 0} ${y | 0}Q${(x + X) / 2 | 0} ${Math.min(y, Y) - h | 0} ${X | 0} ${Y | 0}`; }).filter(Boolean);
     if (D.join() === key) return; key = D.join();
     svg.innerHTML = '<defs><marker id="mpA" viewBox="0 0 12 12" refX="7" refY="6" markerWidth="17" markerHeight="17" markerUnits="userSpaceOnUse" orient="auto"><path d="M2 1.5 11 6 2 10.5Z" class="ah"/></marker></defs>'
-      + D.map((d, i) => `<path class="u" d="${d}"/><path class="d" d="${d}"/><path class="h" d="${d}" marker-end="url(#mpA)"/><g><g transform="scale(${small ? 1.5 : 1})"><rect x="-10" y="-13" width="20" height="25" rx="4"/><text y="5" fill="${G[i]?.color || '#8a7c70'}">${G[i]?.mark || '●'}</text></g><animateMotion begin="${i * -1.6}s" dur="4s" repeatCount="indefinite" path="${d}" calcMode="spline" keyTimes="0;.85;1" keyPoints="0;.86;.86" keySplines=".4 0 .3 1;0 0 1 1"/></g>`).join('');
+      + D.map((d, i) => `<path class="u" d="${d}"/><path class="d" d="${d}"/><path class="h" d="${d}" marker-end="url(#mpA)"/>`).join('');
   }
   return { html, fit, lines, pick, named };
 })();

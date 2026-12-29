@@ -16,7 +16,7 @@ window.WRFuel = (() => {
     const W = U.filter(isLow).sort((a, b) => rank(a) - rank(b))[0]; let k = document.querySelector('#lowp');   // 휴대폰과 세로: 아래 줄이 멀어 지도 오른쪽 위에도 가장 적게 남은 하나를 둔다
     if (!k) { k = document.createElement('button'); k.type = 'button'; k.id = 'lowp'; document.querySelector('#mapbox')?.append(k); }
     k.hidden = !W; k.textContent = W ? `${name(W)} ${num(min(W)) ? num(min(W)) + '% 남음' : '다 씀'}${ctx.example ? ' (예시)' : ''}` : '';
-    return `<button type="button" id="fuel" aria-label="AI별 남은 사용량 자세히 보기"><b>남은 사용량</b>${ctx.example ? '<small>예시</small>' : ''}${[...U].sort((a, b) => rank(a) - rank(b)).map(u => { const m = min(u), v = num(m), low = isLow(u); return `<span class="fu${low ? ' low' : ''}" title="${esc(name(u))} ${off(u) ? esc(u.note || '지금은 쓸 수 없습니다') : v + '% 남음'}">${face(u)}${low ? `<b>${esc(name(u))} ${v ? v + '%' : '다 씀'}</b><em>${esc(at(m.reset))}에 다시 참</em>` : cell(off(u) ? null : v)}</span>`; }).join('')}</button>`;
+    return `<button type="button" id="fuel" aria-label="AI별 남은 사용량 자세히 보기"><b>남은 사용량</b>${ctx.example ? '<small>예시</small>' : ''}${[...U].sort((a, b) => rank(a) - rank(b)).map(u => { const m = min(u), v = num(m), low = isLow(u); return `<span class="fu${low ? ' low' : ''}" title="${esc(name(u))} ${off(u) ? esc(u.note || '지금은 쓸 수 없습니다') : v + '% 남음'}">${face(u)}${low ? `<b>${esc(name(u))} ${v ? v + '%' : '다 씀'}</b><em>${esc(at(m.reset))}에 다시 참</em>` : `<span class="fubox">${cell(off(u) ? null : v)}<span class="funum">${off(u) ? '못 씀' : v + '%'}</span></span>`}</span>`; }).join('')}</button>`;
   }
   const lowOf = id => { const u = usable(C?.usage).find(u => u.who === id); return u && isLow(u) ? num(min(u)) : null; };
   function open() {
