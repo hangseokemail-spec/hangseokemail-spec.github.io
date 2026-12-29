@@ -14,7 +14,7 @@ function pose(ms,corner,slot,last){
   let p,rot=0,s=1;
   if(ms<300){const t=ms/300,e=1-(1-t)**2.2;p=bez([corner[0]-24,corner[1]-62],[corner[0]-44,corner[1]-52],[corner[0]-34,corner[1]-24],corner,e);s=mix(.3,1,ez(t));rot=mix(26,0,ez(cl(ms/210)))}
   else if(ms<520){p=corner.slice()}
-  else{const t=cl((ms-520)/(V.fly-520)),k=t*(1.45-.45*t*t),W=[806,84];   // W: 보기 단추 바로 아래를 지나감
+  else{const t=cl((ms-520)/(V.fly-520)),k=t*(1.45-.45*t*t),W=[corner[0]>720?Math.min(Math.max(corner[0],905),1000):806,84];   // W: 보기 단추 바로 아래. 오른쪽 종이에서는 단추 오른쪽으로 비켜 감
     const g=.46;p=k<g?bez(corner,[corner[0]+34,corner[1]-46],[W[0]-86,W[1]-3],W,k/g):bez(W,[W[0]+90,W[1]+3],[end[0]-60,end[1]+22],end,(k-g)/(1-g));
     s=mix(1,s1,cl((t-.06)/.84)**.72);rot=k<g?mix(0,20,Math.sin(Math.PI*k/g*.5)):mix(20,0,(k-g)/(1-g))}
   return{p,rot,s,f:last!=null&&ms>=1090?last:frameAt(ms)}}

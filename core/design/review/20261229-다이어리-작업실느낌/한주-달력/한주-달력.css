@@ -1,0 +1,35 @@
+/* 한 주와 달력. day.css, small.css, add.css 뒤에 붙입니다. 글자는 28, 18, 15, 13 */
+.pill.when{left:126px;width:196px;justify-content:center;padding:0;font-size:15px!important;font-weight:700}
+.pill.rt{right:20px;width:174px;justify-content:space-between;padding:0 4px 0 13px;font-size:13px!important}.pill.rt .st{gap:6px}.pill.rt>b{background:#f4e9d8;height:32px;line-height:32px;border-radius:99px;padding:0 13px;font-size:13px}
+.wk{position:absolute;left:14px;right:14px;top:84px;height:452px;display:grid}
+.dy{position:relative;padding:0 9px;border-left:1px solid var(--line);min-width:0}.dy:first-child{border-left:0}
+.dh{height:44px;display:flex;align-items:center;gap:7px;font-size:18px;font-weight:700;white-space:nowrap}.dh small{font-size:13px;font-weight:600;color:var(--sub)}
+.dh .n{font-size:13px;min-width:24px;height:24px;line-height:24px;text-align:center;border-radius:7px;background:#efe0c7;padding:0 6px}.dh .n.p{background:var(--past-bg);color:var(--past);box-shadow:inset 0 0 0 1px var(--past)}
+.dh .ok{color:var(--ok);font-size:13px;font-weight:700}.sun,.hol{}.dy.rd .dh,.dy.rd .dh small{color:#b23a26}.dy.bl .dh,.dy.bl .dh small{color:var(--blue)}.dy.gone .dh{color:var(--sub)}
+.dy .nm{position:absolute;left:9px;top:38px;font-size:13px;font-weight:600;color:#b23a26;white-space:nowrap}
+.dy.to{background:var(--paper2);border-radius:10px;border-left:0;box-shadow:inset 0 0 0 1px #dcc9a8;padding:0 11px}.dy.to+.dy{border-left:0}.dy.to .dh{font-size:28px}
+.c{position:relative;background:#fffaf0;border:1px solid #dcc9a8;border-top:0;box-shadow:0 3px 7px #4a301c1f;display:grid;grid-template-columns:15px 1fr;column-gap:9px;padding:10px 11px 9px;font-size:15px;font-weight:600;line-height:1.35;letter-spacing:-.2px}
+.c .m{margin-top:2px}.c small{display:block;font-size:13px;font-weight:500;color:var(--sub);line-height:18px;margin-top:1px;letter-spacing:0}
+.c:nth-of-type(1),.c.f{border-top:1px solid #dcc9a8;border-radius:7px 7px 0 0}.c.e{border-radius:0 0 7px 7px}.c.f.e{border-radius:7px}
+.c.pt{background:var(--past-bg);border-color:#ecd6cc;border-left:4px solid var(--past)}
+.c.top{background:#fff;border:0;border-top:8px solid var(--main);border-radius:8px;box-shadow:0 10px 20px #4a301c38,0 2px 4px #4a301c2e;margin:0 -5px;padding:12px 16px 12px;font-size:18px;font-weight:700;line-height:25px;z-index:3;letter-spacing:-.4px}.c.top .m{margin-top:5px}
+.c.w{background:none;border:1px dashed #cdb899;box-shadow:none;border-radius:7px;color:#57483d}
+.sf{margin:0 5px;background:repeating-linear-gradient(#fffaf0 0 2px,var(--edge) 2px 3px);box-shadow:0 4px 8px #4a301c2b;border-radius:0 0 6px 6px}.sf.pr{background:repeating-linear-gradient(#fbf0eb 0 2px,#cf8d7c 2px 3px)}
+.mo{font-size:13px;font-weight:700;margin-top:9px}.ex{font-size:13px;font-weight:600;color:var(--sub);margin-top:5px;white-space:nowrap}
+.bt{position:absolute;left:24px;right:24px;top:548px;height:176px;border-top:1.5px solid #cdb899;display:grid;grid-template-columns:330px 300px 1fr 330px}
+.bt>div{padding:9px 20px 0;border-left:1px solid var(--line)}.bt>div:first-child{padding-left:0;border:0}.bt>div:last-child{padding-right:0}
+.bt h4{font-size:15px;font-weight:700;line-height:28px}.bt p{font-size:15px;font-weight:600;line-height:27px;display:flex;justify-content:space-between;white-space:nowrap}.bt p small{font-size:13px;font-weight:500;color:var(--sub)}.bt .mm p{border-bottom:1px solid var(--rule);font-weight:500;line-height:31px}.bt .no{color:var(--sub);font-size:13px;font-weight:500}
+.bt .mo{margin-top:4px}
+/* 달력 */
+.cal{position:absolute;left:14px;right:14px;top:80px;bottom:10px;display:grid;grid-template-columns:154px repeat(5,1fr) 154px;grid-template-rows:34px 1fr 1.5fr 1fr 1fr 1fr}
+.cal>b{font-size:13px;line-height:34px;padding-left:10px;display:flex;justify-content:space-between;white-space:nowrap}.cal>b span{color:var(--ink);font-weight:600;padding-right:6px}
+.d{position:relative;border-top:1px solid var(--line);border-left:1px solid var(--line);padding:7px 9px;min-width:0;min-height:0}.d.a{border-left:0}
+.d .o{display:flex;align-items:center;gap:7px;font-size:15px;font-weight:700;line-height:20px;white-space:nowrap}.d .o small{font-size:13px;font-weight:600}.d .o u{margin-left:auto;text-decoration:none;font-size:13px;font-weight:700;color:var(--main-deep)}
+.d .i{display:grid;grid-template-columns:15px 1fr;column-gap:7px;font-size:13px;font-weight:600;line-height:17px;margin-top:6px;letter-spacing:-.1px}.d .i .m{margin-top:1px}.d .i em{font-style:normal;font-weight:500;color:var(--sub);display:block}
+.d .i.ot{color:#6b5b50}.d .i.ot .m{border-color:#a8998b}.d .i s{text-decoration:none;color:#1f5a3c}.tg{font-size:13px;font-weight:600;background:#f4e9d8;border-radius:5px;padding:0 5px;margin-left:5px;color:#57483d;white-space:nowrap}
+.d .i.pt{background:var(--past-bg);border-left:4px solid var(--past);border-radius:0 6px 6px 0;margin-left:-5px;padding:4px 5px 4px 6px}
+.d .ex{margin-top:6px}.d .sf{position:absolute;left:9px;right:9px;bottom:0;margin:0;border-radius:6px 6px 0 0;box-shadow:none}
+.d.to{background:var(--paper2);box-shadow:inset 0 0 0 1px #dcc9a8;border-radius:10px;border-color:transparent}.d.to .day{background:var(--main-deep);color:#fff;border-radius:8px;padding:2px 9px;margin-left:-3px;font-size:18px;line-height:22px}.d.to .ok{color:var(--ok);font-size:13px}
+.red{color:#b23a26}.blue{color:var(--blue)}.gone .o{color:var(--sub)}
+.pill.rt .st{display:flex;min-width:0;height:auto;padding:0}.dy.to .c{padding-top:13px;padding-bottom:12px}
+.pathb{position:absolute;left:0;top:0;transform-origin:52% 74%;z-index:5;pointer-events:none}
