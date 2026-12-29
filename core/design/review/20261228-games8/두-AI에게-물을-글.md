@@ -1,8 +1,8 @@
-# 아스트라와 네온에게 물을 글, 12차 (그대로 붙여 한 번에 묻기)
+# 아스트라와 네온에게 물을 글, 13차 (그대로 붙여 한 번에 묻기)
 
-- 본 판: 헌터 필드 44498cd47b(v4.7.3), 명화 탐정 7d3eb8c0fe(v2.1.1), 팔도유람 93701fa13c(v1.5.1). 오퍼스는 셋 다 통과.
-- **아스트라에게는 헌터 필드 한 줄만, 네온에게는 명화 탐정과 팔도유람 두 줄만** 표에 남기고 한 번씩 묻는다. 구구단은 `../20261229-gugudan/네온에게-물을-글.md`로 따로 묻는다.
-- 지난번에 막힌 장면만 새로 찍었다. 다른 화면은 다시 묻지 않는다.
+- 본 판: 헌터 필드 v4.7.4(93b40f4fff)에 `게임팀에-보낼-고침-13차.md` 한 줄을 넣은 사본, 팔도유람 v1.5.2(d20cdcc353). 명화 탐정은 끝났다.
+- **아스트라에게는 헌터 필드 한 줄만, 네온에게는 팔도유람 한 줄만** 표에 남기고 묻는다. 지난번에 짚은 장면만 새로 찍었다.
+- 헌터 그림 둘(568×320, 표적이 단추 쪽으로 갔을 때)의 버전 글자는 v4.7.3이다. 같은 고침을 먼저 넣어 본 사본이고 코드는 v4.7.4와 같다.
 - 오퍼스 의견은 답을 받을 때까지 보여 주지 않는다.
 
 ---
@@ -15,6 +15,5 @@
 
 | 게임 | 그림 |
 |---|---|
-| 헌터 필드 | https://raw.githubusercontent.com/hangseokemail-spec/hangseokemail-spec.github.io/claude/project-thread-kstf9n/core/design/review/20261228-games8/hunter-12.jpg |
-| 명화 탐정 | https://raw.githubusercontent.com/hangseokemail-spec/hangseokemail-spec.github.io/claude/project-thread-kstf9n/core/design/review/20261228-games8/art-12.jpg |
-| 팔도유람 | https://raw.githubusercontent.com/hangseokemail-spec/hangseokemail-spec.github.io/claude/project-thread-kstf9n/core/design/review/20261228-games8/paldo-12.jpg |
+| 헌터 필드 | https://raw.githubusercontent.com/hangseokemail-spec/hangseokemail-spec.github.io/claude/project-thread-kstf9n/core/design/review/20261228-games8/hunter-13.jpg |
+| 팔도유람 | https://raw.githubusercontent.com/hangseokemail-spec/hangseokemail-spec.github.io/claude/project-thread-kstf9n/core/design/review/20261228-games8/paldo-13.jpg |
