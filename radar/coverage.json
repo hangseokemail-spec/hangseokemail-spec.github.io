@@ -1,5 +1,5 @@
 {
- "at": "2026-12-29T18:42+09:00",
+ "at": "2026-12-29T20:26+09:00",
  "companies": {
   "AAPL": {
    "ok": true
@@ -835,6 +835,12 @@
   "ADBE": {
    "ok": true
   },
+  "OKTA": {
+   "ok": true
+  },
+  "ZS": {
+   "ok": true
+  },
   "BKNG": {
    "ok": true
   },
@@ -895,6 +901,9 @@
   "ALNY": {
    "ok": true
   },
+  "MRNA": {
+   "ok": true
+  },
   "BSX": {
    "ok": true
   },
@@ -920,7 +929,37 @@
   "PODD": {
    "ok": true
   },
+  "GH": {
+   "ok": true
+  },
+  "TWST": {
+   "ok": true
+  },
+  "RKLB": {
+   "ok": true
+  },
+  "PL": {
+   "ok": true
+  },
+  "ASTS": {
+   "missing": [
+    "gm",
+    "op_margin",
+    "eps"
+   ],
+   "filled": [],
+   "na": [],
+   "src": "SEC XBRL",
+   "yf": false,
+   "reason": "Yahoo 재무 아직 안 받음"
+  },
   "CGNX": {
+   "ok": true
+  },
+  "TER": {
+   "ok": true
+  },
+  "AUR": {
    "ok": true
   }
  },
@@ -936,6 +975,12 @@
    "t": "BHP",
    "why": [
     "숫자 칸이 TOP100 참고값(콜 분기 숫자 아님)"
+   ]
+  },
+  {
+   "t": "AUR",
+   "why": [
+    "매출총이익률 -166.7% 범위 밖"
    ]
   }
  ],
@@ -1063,10 +1108,10 @@
  ],
  "counts": {
   "filled": 93,
-  "missing": 20,
+  "missing": 23,
   "na": 113,
   "diff": 0,
-  "sanity": 2,
+  "sanity": 3,
   "checked": 123,
   "known": 15
  }

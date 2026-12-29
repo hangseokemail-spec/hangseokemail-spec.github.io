@@ -349,7 +349,7 @@ def run_gemini_cli(prompt, want, timeout_s, model=None, cwd=None, extra_args=(),
     except subprocess.TimeoutExpired:
         return {'error': f'agy {timeout_s}초 넘음', 'why': 'timeout'}
     except OSError as e:  # 프롬프트가 인자 한도(128KB)를 넘는 경우 등
-        return {'error': f'agy 실행 못 함: {type(e).__name__} {getattr(e, "errno", "")}', 'why': 'fail'}
+        return {'error': f'agy 실행 못 함: {type(e).__name__} {getattr(e, "errno", "")} {os.path.basename(str(getattr(e, "filename", "") or ""))[:40]}', 'why': 'fail'}
     low = (r.stderr or '').lower() + (r.stdout or '').lower()[-2000:]
     txt, usage, bad = r.stdout or '', None, False
     try:

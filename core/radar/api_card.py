@@ -224,7 +224,7 @@ def gem_extract(tk, bundle, head, timeout_s=360):
         import routing as R
         cfg = R.load()
         seat = next((x for x in R.seats(((cfg.get('jobs') or {}).get(EXTRACT_JOB) or {}).get('primary')) if x['company'] == 'gemini'), {'company': 'gemini', 'model': 'hydrogen'})
-        model = AT.gemini_model({'model': seat.get('model') or 'hydrogen'})
+        model = AT.gemini_model({'model': 'neon'})   # 석스님 규칙: 제미나이는 네온만(12/28 20:24)
         meta['seat'] = R.label(seat)
     except Exception as e:
         meta['error'] = f'통로 못 부름: {type(e).__name__} {str(e)[:120]}'
@@ -734,6 +734,11 @@ def todo_new(L, days=14):
         out.append(k)
     have = {os.path.basename(p)[11:-5] for p in glob.glob(os.path.join(L, 'radar', 'cards_api', '????-??-??-*.json'))}
     newest = {}
+    for p in glob.glob(os.path.join(L, 'radar', 'cards_api', '????-??-??-*.json')):      # 네온이 아닌 제미나이가 뽑은 첫 카드는 네온이 다시 뽑는다(12/29)
+        if os.path.basename(p)[11:-5] in SCOUTS:
+            e = (jl(p) or {}).get('extract') or {}
+            if e.get('by') == 'gemini' and 'neon' not in str((e.get('gemini') or {}).get('model')) and os.path.basename(p)[:-5] not in out:
+                out.append(os.path.basename(p)[:-5])
     for b in digests(L):
         if b[11:] in SCOUTS and b[11:] not in have:
             newest[b[11:]] = max(b, newest.get(b[11:], ''))
@@ -912,7 +917,7 @@ def main():
             break
         if split:
             AI = 'split' if opus_turn(L) else 'astra'
-        c = run_one(L, k, a.test, redo=bool(a.only))   # --only = 일부러 다시
+        c = run_one(L, k, a.test, redo=bool(a.only) or k[11:] in SCOUTS)   # --only = 일부러 다시
         if c:
             done.append({'key': k, 'facts': c['check']['quotes']['n'], 'quotes_ok': c['check']['quotes']['ok'],
                          'retried': c['check']['quotes']['retried'], 'emptied': c['check']['quotes']['emptied'],
