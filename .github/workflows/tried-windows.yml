@@ -1,0 +1,15 @@
+name: 안 됨 검사 윈도우 시험
+on:
+  pull_request:
+    paths: ['core/tools/tried.py', 'core/tools/test_tried*.py', 'core/tools/seoks-check/**', '.github/workflows/tried-windows.yml']
+permissions:
+  contents: read
+jobs:
+  win:
+    runs-on: windows-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: core/tools
+      - run: python core/tools/test_tried_win.py
