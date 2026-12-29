@@ -1,6 +1,6 @@
 {
  "about": "Claude API 예산·통제판 — 전략실만 고친다(석스님 12/8 22:05 \"api 사용량은 너가 판단해서 지침줘, 너가 컨트롤 할 수 있게\"). 모든 서버 API 호출은 core/tools/claude_api.py를 거치고 이 파일을 매번 읽는다. 숫자를 바꾸면 다음 호출부터 바로 적용.",
- "updated": "2026-12-24 통합 전략팀 — 12월 아끼기 칸(lean) 더함, 다른 달러 칸은 그대로",
+ "updated": "2026-12-29 금융 계획(석스님 13:04 \"시작해\") — 금융 묶음(groups_usd.fin)과 새 칸 셋, 1월 실행기 상한",
  "month_usd": 400,
  "keys": [
   {
@@ -57,7 +57,8 @@
    "cap": 130,
    "what": "리포트·어닝콜 1차 카드(숫자·주장 뽑기)",
    "tier": "work",
-   "batch": true
+   "batch": true,
+   "group": "fin"
   },
   "digest_tag": {
    "cap": 30,
@@ -69,7 +70,9 @@
    "cap": 55,
    "what": "실적 레이더 '남긴 것' 3줄·가이던스 방향 분류",
    "tier": "judge",
-   "batch": false
+   "batch": false,
+   "group": "fin",
+   "keep_tier": true
   },
   "lines_frames": {
    "cap": 20,
@@ -99,9 +102,10 @@
   "agent_exec": {
    "cap": 120,
    "cap_month": {
-    "2026-12": 160
+    "2026-12": 160,
+    "2027-01": 60
    },
-   "cap_month_why": "12/22 05:52 석스님 결정 카드 '12월만 160달러로' — 1월부터는 저절로 120",
+   "cap_month_why": "12/22 05:52 석스님 결정 카드 '12월만 160달러로' — 1월부터는 저절로 120. 12/29 금융 계획: 1월은 60(12월 장부 211달러 가운데 157달러가 이 칸이라 금융 읽기와 나눔)",
    "what": "API 실행기 — 계정 B가 한도에 닿았을 때만 B 일감 이어받기(core/tools/api_exec.py, Claude Code 헤드리스)",
    "tier": "judge",
    "batch": false,
@@ -113,6 +117,43 @@
    "tier": "work",
    "batch": false,
    "why": "12/19 O-hq-편지묶음-1219 10 — 결 편지 20261218-2150 '예산판에 필요하면 gyeol-ai로'. 중계가 Node라 공용 통로(claude_api.py)를 거치지 않아 통로 장부·칸 이번 달 셈에 안 잡힘 — 쓴 양은 키별 합계(콘솔)로만 보임, 넘치면 앱 ⚙️ 하루 상한을 줄임"
+  },
+  "firm_about": {
+   "cap": 40,
+   "what": "TOP100 회사 설명, 공급사와 고객사(회사마다 한 번)",
+   "tier": "judge",
+   "batch": true,
+   "group": "fin",
+   "keep_tier": true,
+   "why": "12/29 13:04 석스님 \"시작해\"(금융 계획). 오퍼스로만 읽고 Sonnet으로 낮추지 않음"
+  },
+  "fin_daily": {
+   "cap": 40,
+   "what": "텔레그램, 블로그, 리포트 날마다 읽기(이름표와 새 주장)",
+   "tier": "judge",
+   "batch": true,
+   "group": "fin",
+   "keep_tier": true,
+   "why": "12/29 13:04 석스님 \"시작해\"(금융 계획). 오퍼스로만 읽고 Sonnet으로 낮추지 않음"
+  },
+  "fin_calls_past": {
+   "cap": 110,
+   "what": "받아 둔 지난 실적 발표 읽어 쌓기. 키가 둘 다 살아 있을 때만",
+   "tier": "judge",
+   "batch": true,
+   "group": "fin",
+   "keep_tier": true,
+   "min_keys": 2,
+   "why": "12/29 13:04 석스님 \"시작해\"(금융 계획). 오퍼스로만 읽고 Sonnet으로 낮추지 않음"
+  }
+ },
+ "groups_usd": {
+  "fin": {
+   "cap_by_keys": {
+    "1": 120,
+    "2": 240
+   },
+   "what": "금융 네 앱을 모두 합친 한 달 상한. 살아 있는 키 수(core/ops/keyhealth.json)에 따라 바뀜"
   }
  },
  "rules": [
@@ -123,7 +164,8 @@
   "그달 사용이 날짜 비례 예산보다 20% 넘게 앞서면: 그 칸의 judge → work로 낮추고 새 이관을 멈춘 뒤 hq 편지.",
   "칸(bucket) 상한에 닿으면 그 칸만 멈추고 hq 편지 — 다른 칸에서 끌어 쓰지 않음(전략실이 이 파일에서 옮김).",
   "질문하기(ask)는 사람이 기다리므로 멈추지 않되, 칸 상한 넘으면 work 등급으로 낮춤.",
-  "키·보유 종목·비중·금액은 프롬프트 장부·로그에 남기지 않음(비중이 필요한 일은 seoks-ledger 안에서만)."
+  "키·보유 종목·비중·금액은 프롬프트 장부·로그에 남기지 않음(비중이 필요한 일은 seoks-ledger 안에서만).",
+  "묶음(groups_usd) 상한은 그 묶음의 칸을 모두 합친 값. 닿으면 묶음 전체가 멈춘다. keep_tier 칸은 날짜 비례를 넘어도 낮은 모델로 바꾸지 않는다(상한으로만 멈춘다). min_keys 칸은 그 수만큼 키가 살아 있을 때만 돈다."
  ],
  "tipranks_api_calls": {
   "about": "TipRanks 서버 API 키 A 월 50회(매달 1일 초기화) 회차별 몫 — 12/13 석스님 10:59 \"제 안대로\"(대행 H6). Claude API 달러와 별개. 커넥터(MCP)는 이번 달 1회 남음(1/1 리셋) → 12/19(토) 석코노미 주간 판은 커넥터를 쉬지 않고 API 몫으로. 코드 core/data/tipranks.py(회차마다 남은 횟수를 먼저 보고 RESERVE 10·EV_KEEP 2를 지킴)",

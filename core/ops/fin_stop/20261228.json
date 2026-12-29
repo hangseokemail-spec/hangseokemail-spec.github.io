@@ -4933,13 +4933,21 @@
   }
  ],
  "reopened": [
+  "customs10",
+  "feed-blogs",
+  "feed-industry",
   "fh-earnings",
+  "fh-weekly",
   "filings-pull",
+  "firm-strength",
+  "index-watch",
+  "nd-telegram",
   "radar-api-card",
   "radar-call-chase",
   "radar-consensus",
   "radar-numbers",
   "radar-rebuild",
+  "report-pick",
   "yf-est"
  ]
 }
