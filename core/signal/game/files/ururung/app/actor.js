@@ -36,7 +36,7 @@ ${nk?`{float lit=saturate(dot(reflectedLight.directDiffuse,vec3(.33))/max(.02,do
 float sp=pow(nh,mix(7.,46.,gls));sp=mix(sp,smoothstep(.25,.6,sp),.45);outgoingLight+=directionalLights[0].color*sp*gls*(.05+.20*gls)*lit;}`:''}
 #endif
 ${edge?`{float eg=1.-saturate(dot(vw,normal));outgoingLight=outgoingLight*1.12+vec3(.62,.86,1.)*smoothstep(.52,.86,eg)*.62;}`:''}
-{float f=min(fl,1.);outgoingLight=outgoingLight*(1.+1.5*f)+fc*vec3(1.,.86,.62)*.20*f;}   // 맞으면 제 색이 밝게 번쩍인다
+{float f=min(fl,1.);outgoingLight=outgoingLight*(1.+.95*f)+fc*vec3(1.,.72,.40)*.10*f;}   // 맞으면 제 색이 밝게 번쩍인다
 #include <opaque_fragment>`)};m.customProgramCacheKey=()=>'skin'+!!nk+!!edge;return m}
 const ramp=l=>{const t=new THREE.DataTexture(new Uint8Array(l),l.length,1,THREE.RedFormat);t.minFilter=t.magFilter=THREE.LinearFilter;t.needsUpdate=true;return t};let G,G2;const grad=()=>G||=ramp([120,150,215,255]),grad2=()=>G2||=ramp([70,86,118,190,236,255]);
 // 모형 안의 작은 그림 대신 크게 새로 칠한 겉면을 입힌다

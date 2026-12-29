@@ -17,7 +17,7 @@ export const T={
 };
 export const behindHero={stencilWrite:true,stencilFunc:THREE.NotEqualStencilFunc,stencilFuncMask:1,stencilRef:1,stencilWriteMask:0};
 const bl=(m,c)=>{m.blending=/^#f{3,6}$/i.test(c)?THREE.AdditiveBlending:THREE.NormalBlending};
-export const shardGeo=(R=1)=>{const g=new THREE.DodecahedronGeometry(R,0),p=g.attributes.position,h=(x,y,z,k)=>{const v=Math.sin(Math.round(x*50)*1.7+Math.round(y*50)*3.1+Math.round(z*50)*5.3+k)*4375.5;return v-Math.floor(v)};for(let i=0;i<p.count;i++){const x=p.getX(i),y=p.getY(i),z=p.getZ(i),k=.72+.5*h(x,y,z,1);p.setXYZ(i,x*k*1.18,y*k*.78,z*k*(.86+.3*h(x,y,z,4)))}g.computeVertexNormals();return g};
+export const shardGeo=(R=1,D=0)=>{const g=new THREE.DodecahedronGeometry(R,D),p=g.attributes.position,h=(x,y,z,k)=>{const v=Math.sin(Math.round(x*50)*1.7+Math.round(y*50)*3.1+Math.round(z*50)*5.3+k)*4375.5;return v-Math.floor(v)};for(let i=0;i<p.count;i++){const x=p.getX(i),y=p.getY(i),z=p.getZ(i),k=D?.84+.3*h(x,y,z,1):.72+.5*h(x,y,z,1);p.setXYZ(i,x*k*1.18,y*k*.78,z*k*(.86+.3*h(x,y,z,4)))}g.computeVertexNormals();return g};
 const WHITE=new THREE.Color('#fff');
 const rnd=(a,b)=>a+Math.random()*(b-a), add={...behindHero,transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,side:THREE.DoubleSide,forceSinglePass:true};
 // 부채꼴 고리(베기 궤적)
