@@ -68,7 +68,7 @@ def astra_call(meter, label, model, system, blocks, max_tokens=0, think_budget=N
         txt = '\n\n'.join(b[0] if isinstance(b, tuple) else b for b in blocks)
         open(os.path.join(work, 'source.txt'), 'w', encoding='utf-8').write(txt)
         last = os.path.join(work, 'last.txt')
-        r = subprocess.run(['codex', 'exec', '--skip-git-repo-check', '-s', 'read-only', '-m', ASTRA_MODEL, '-c', 'model_reasoning_effort="medium"',
+        r = subprocess.run(['codex', 'exec', '--skip-git-repo-check', '-s', 'read-only', '-m', ASTRA_MODEL, '-c', 'model_reasoning_effort="medium"', '--json',
                             '--output-last-message', last, '-'], cwd=work, capture_output=True, text=True, timeout=900,
                            input='\n\n'.join(system) + '\n\n작업 폴더의 source.txt에 원문과 물음이 있다. 처음부터 끝까지 읽고 그 파일만 근거로 쓴다. '
                                  '웹이나 다른 도구는 쓰지 않는다. 마지막 답은 JSON 하나만 쓴다.')
@@ -77,7 +77,19 @@ def astra_call(meter, label, model, system, blocks, max_tokens=0, think_budget=N
             raise RuntimeError(f'아스트라 답 없음({r.returncode}): {(r.stderr or "")[-160:]}')
         m = re.search(r'tokens used\D*([\d,]+)', (r.stderr or '') + (r.stdout or ''))   # Codex가 끝에 적는 합계
         tok = int(m.group(1).replace(',', '')) if m else 0
-        meter.calls.append({'label': label, 'model': ASTRA_MODEL, 'batch': False, 'key': 'cli', 'in': 0, 'out': 0, 'cache_write': 0, 'cache_read': 0, 'usd': 0.0, 'tokens': tok})
+        u = {'input_tokens': 0, 'cached_input_tokens': 0, 'output_tokens': 0}   # 차례마다 적는 쓴 양을 더함
+        for ln in (r.stdout or '').splitlines():
+            try:
+                x = json.loads(ln)
+            except ValueError:
+                continue
+            if isinstance(x, dict) and x.get('type') == 'turn.completed':
+                for q in u:
+                    u[q] += int((x.get('usage') or {}).get(q) or 0)
+        fresh = max(0, u['input_tokens'] - u['cached_input_tokens'])
+        tok = fresh + u['output_tokens'] or tok
+        meter.calls.append({'label': label, 'model': ASTRA_MODEL, 'batch': False, 'key': 'cli', 'in': fresh, 'out': u['output_tokens'], 'cache_write': 0,
+                            'cache_read': u['cached_input_tokens'], 'usd': 0.0, 'tokens': tok})
         print(f'  {label}: 아스트라 {tok or "?"}토큰')
         return out
     finally:
@@ -834,7 +846,7 @@ def main():
         if c:
             done.append({'key': k, 'facts': c['check']['quotes']['n'], 'quotes_ok': c['check']['quotes']['ok'],
                          'retried': c['check']['quotes']['retried'], 'emptied': c['check']['quotes']['emptied'],
-                         'check_ok': c['check']['ok'], 'errors': c['check']['errors'][:5], 'usd': c['cost']['usd'], 'sec': c['cost']['sec']})
+                         'check_ok': c['check']['ok'], 'errors': c['check']['errors'][:5], **{k_: c['cost'].get(k_) for k_ in ('calls', 'in', 'cache_read', 'out', 'astra_tokens')}, 'usd': c['cost']['usd'], 'sec': c['cost']['sec']})
         else:
             done.append({'key': k, 'failed': True})
     st = {'at': now().isoformat(timespec='seconds'), 'mode': 'test' if a.test else ('only' if a.only else 'auto'), 'cards': done, 'stop': stop,
