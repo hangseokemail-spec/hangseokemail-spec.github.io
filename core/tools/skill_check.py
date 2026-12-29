@@ -24,7 +24,7 @@ PATH_RE = re.compile(r'`((?:core|brief|radar|stock|chart)/[A-Za-z0-9_./가-힣-]
 PAN_RE = re.compile(r'^> 판 (20\d\d-\d\d-\d\d)\b', re.M)
 # 합치거나 없앤 스킬 → 이어받은 스킬. 새 글이 옛 이름을 부르면 알린다('옛 스킬' 줄은 빼고)
 GONE = {'seoks-ai-link': 'seoks-cli-agents', 'seoks-hq-report': 'seoks-app-upload', 'app-launch': 'seoks-app-upload',
-        'aws-server-deploy': 'seoks-app-upload', 'hq-mailbox': 'seoks-hq-contact', 'seoks-paper': '(없앰)'}
+        'aws-server-deploy': 'seoks-app-upload', 'hq-mailbox': 'seoks-hq-contact', 'seoks-paper': '(없앰)', 'seoks-finance-system-first': '(없앰)'}
 # 필요할 때만 생기는 파일 — 없다고 알리지 않음
 SOMETIMES = {'core/a/LIMIT.json', 'core/b/LIMIT.json', 'core/a/duet_pulse.json'}
 
