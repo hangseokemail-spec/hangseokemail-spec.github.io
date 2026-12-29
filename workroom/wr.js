@@ -398,7 +398,6 @@ function paintDoors() {
 }
 function tickChar(c, dt) {
   c.t += dt; c.blink -= dt; if (c.blink < -0.1) c.blink = 2.5 + Math.random() * 4;
-  if (c.say > 0 && (c.say -= dt) <= 0) c.bub.textContent = '';
   if (c.wave > 0) { c.wave -= dt; c.pose = 'wave'; draw(c); return; }
   if (c.callT > 0) { c.callT -= dt; c.pose = 'talk'; draw(c); return; }   // 대장 통화 중 — 그 자리에서(걷던 길은 통화 뒤 이어감)
   if (c.ringT > 0) { c.ringT -= dt; draw(c); return; }   // 전화 받는 중 — 울림이 끝나면 일어나 정해진 길로
@@ -1201,7 +1200,6 @@ async function loadState() {
   catch (e) { srcErr = e.message === '401' ? '잠금이 풀림 — 새로 고쳐 비밀번호를 넣어 주세요' : '서버 답 없음'; }
   return null;
 }
-let seenEv = null;
 /* 끝났거나 소식이 끊긴 친구는 곧장 휴게실로(12/18 석스님 "끝나고 거기 남으면 안 됨").
    마지막 소식에서 일 30분(실행기가 지금 돌린다고 한 일은 4시간)·회의 30분·배달 10분·답 기다림 60분이 지나면 쉬는 중. */
 const STALE = { work: 30, meet: 30, deliver: 10, wait: 60 };
@@ -1257,9 +1255,6 @@ function applyData(d, instant) {
   for (const e of d.events || []) if (e.who === 'lead') e.who = 'ca';
   unbreak(d);
   data = d;
-  const evs = d.events || [], key = e => e.at + e.who + e.text;
-  if (seenEv && !instant) evs.filter(e => !seenEv.has(key(e))).slice(0, 3).forEach(e => { const c = chars[e.who]; if (c) { c.bub.textContent = e.text; c.say = 6; } });
-  seenEv = new Set(evs.map(key));
   for (const a of Array.isArray(d.asks) ? d.asks : []) {   // 다른 기기·텔레그램에서 고른 승인도 물은 친구가 반응(방금 2분 안 답만, 처음 열 때는 표시만)
     if (a?.state !== 'answered' || EMO_ASK.has(a.id)) continue;
     if (instant || !a.answered_at || Date.now() - new Date(a.answered_at) > 120000) { EMO_ASK.add(a.id); continue; }
@@ -1275,6 +1270,7 @@ function applyData(d, instant) {
   for (const id in S) { try { apply(id, S[id], instant); } catch (e) { wrErr(e, id); } }   // 12/21 한 캐릭터 오류가 화면 전체를 멈추지 않게
   try { syncClones(instant); } catch (e) { wrErr(e, '분신'); }
   if (tab !== 'all' && !(d.projects || []).some(p => p.id === tab)) tab = 'all';
+  window.WRRail?.set(data?.map);
   renderTabs(); renderCards(); renderSrc(); window.WRPcs?.render({ links: data?.links, members: data?.members, all: REAL(), av, NM, esc }); fillTo(); renderBar(); if (monRoom) renderMon();
 }
 async function poll(first) {
@@ -1511,6 +1507,7 @@ function loop(now) {
   let mv = false;
   envTick(dt); courierTick(dt); fxTick(dt);
   for (const id in chars) { const c = chars[id]; if (c.path.length) mv = true; try { tickChar(c, dt); } catch (e) { wrErr(e, id); } if (c.dying && c.el.hidden) { doorClear(c); c.el.remove(); delete chars[id]; } }
+  WRSay.tick(chars, now);   // 말풍선: 걷는 동안만 한 줄(say.js)
   paperTick(dt);   // 12/20: 사람이 움직인 다음에 종이를 옮김 — 뛰는 친구 손에서 종이가 한 박자 뒤처지던 것
   cardT += dt; tagT += dt;
   if (tagT > .3) { tagT = 0; untangleTags(); WRMe.lines(map, chars, data, id => BOARD.of[id]); }
