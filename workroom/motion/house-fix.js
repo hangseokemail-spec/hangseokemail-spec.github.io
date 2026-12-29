@@ -3,5 +3,5 @@ export const LOW = ['소파 앉는 자리', '소파 긴 자리', '조리대 뒤 
 export function fixHouse(h) {
   const m = structuredClone(h), H = m.blockOwnerHeight; if (m.block.some(b => b[0] === '바구니')) return m;
   m.block.push(['소파 앉는 자리', 480, 544, 610, 571], ['소파 긴 자리', 480, 571, 517, 642], ['바구니', 614, 546, 640, 564], ['조리대 뒤 여유', 412, 380, 564, 396]); H['조리대 뒤 여유'] = ['lounge', 0]; H['소파 앉는 자리'] = ['lounge', 10]; H['소파 긴 자리'] = ['lounge', 10]; H['바구니'] = ['lounge', 20]; H['소파 등받이'] = ['lounge', 35];
-  for (const s of m.seats) { if (/^waitroom[5-8]$/.test(s.id)) s.lift = (s.lift || 0) - 9; if (/^lounge[1-4]$/.test(s.id)) { s.approach = [s.foot[0], 583]; s.lift = (s.lift || 0) + 7; } if (/^lounge[56]$/.test(s.id)) s.approach = [529, s.foot[1]]; } return m;
+  for (const s of m.seats) { if (/^waitroom[5-8]$/.test(s.id)) s.lift = (s.lift || 0) - 15; if (/^lounge[1-4]$/.test(s.id)) { s.approach = [s.foot[0], 583]; s.lift = (s.lift || 0) + 7; } if (/^lounge[56]$/.test(s.id)) s.approach = [529, s.foot[1]]; } return m;
 }

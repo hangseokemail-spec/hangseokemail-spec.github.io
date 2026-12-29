@@ -7,7 +7,7 @@ import { clone } from 'three/addons/utils/SkeletonUtils.js';
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), S2 = ['R', 'L'];
 
 export async function glbBody(url, { name, mat, hand } = {}) {
-  const g = await new GLTFLoader().loadAsync(url), at = {}; g.scene.updateMatrixWorld(true); let mesh; g.scene.traverse(o => { if (o.isBone) at[o.name] = o.getWorldPosition(V()); if (o.isSkinnedMesh) mesh = o; });
+  const g = await (url.startsWith('data:') ? new GLTFLoader().parseAsync(Uint8Array.from(atob(url.split(',')[1]), c => c.charCodeAt(0)).buffer, '') : new GLTFLoader().loadAsync(url)), at = {}; g.scene.updateMatrixWorld(true); let mesh; g.scene.traverse(o => { if (o.isBone) at[o.name] = o.getWorldPosition(V()); if (o.isSkinnedMesh) mesh = o; });
   const z0 = at.hip.z, p = (n, y) => { const v = at[n]; return [v.x, y ?? v.y, v.z - z0]; }, mid = (a, b) => at[a].clone().add(at[b]).multiplyScalar(.5).sub(V(0, 0, z0)).toArray();
   const joint = { hips: p('hip'), chest: p('body'), head: p('head'), ear: p('earR'), ua: p('armR'), fa: at.foreR ? p('foreR') : mid('armR', 'handR'), ha: p('handR'), th: p('legR'), ft: at.footR ? p('footR') : p('legR', .035), t0: p('tail0'), t1: p('tail1'), t2: p('tail2') };
   return { name, joint, hand: hand || [joint.ha[0] - .05, joint.ha[1] - .05, .03], bones: [], reach: .07, turn: .49, model: { scene: g.scene, z0, mat } };
@@ -22,7 +22,7 @@ export function dress(A) {
     const H = b.hips; m.hip.position.copy(H.position); m.hip.position.z += z0; m.hip.quaternion.copy(H.quaternion); iq.copy(H.quaternion).invert();
     for (const [k, n] of [['body', 'chest'], ['head', 'head'], ['earL', 'earL'], ['earR', 'earR'], ['tail0', 't0'], ['tail1', 't1'], ['tail2', 't2']]) m[k].quaternion.copy(b[n].quaternion);
     m.body.scale.copy(b.chest.scale); if (m.tail3) m.tail3.quaternion.copy(b.t2.quaternion).slerp(m.tail2.quaternion, .5);
-    if (m.glasses) m.glasses.position.y = at.glasses.y + A.specs.position.y;   // 안경 밀어 올리기
+    if (m.glasses) { m.glasses.position.y = at.glasses.y + A.specs.position.y; m.glasses.scale.setScalar(A.p.lie > .6 ? .001 : 1); }   // 안경 밀어 올리기, 누우면 벗기
     for (const s of S2) {
       const ua = b['ua' + s].position, ha = b['ha' + s].position, arm = m['arm' + s], hd = m['hand' + s], q = up[s];
       if (q.h) { const el = b['fa' + s].position, fo = m['fore' + s]; d.copy(el).sub(ua); arm.quaternion.setFromUnitVectors(q.a, v.copy(d).normalize()); fo.position.copy(q.a).multiplyScalar(d.length()); d.copy(ha).sub(el).applyQuaternion(arm.quaternion.clone().invert()); fo.quaternion.setFromUnitVectors(q.h, v.copy(d).normalize()); hd.position.copy(q.h).multiplyScalar(d.length()); }

@@ -12,7 +12,7 @@ export class Stage {
     const { x, cv, view: v, P } = this; x.setTransform(1, 0, 0, 1, 0, 0); x.clearRect(0, 0, cv.width, cv.height); x.setTransform(v.k, 0, 0, v.k, -v.x * v.k, -v.y * v.k); this.doors();
     const S = TILE * HPX, px = min(512, max(64, round(S * v.k))); P.size(px); if (this.tmp.width !== px) this.tmp.width = this.tmp.height = px; const X = this.tmp.getContext('2d'), Z = this.sil.getContext('2d');
     for (const b of L.slice().sort((a, c) => a.y - c.y)) {
-      const [sx, sy] = this.HE.proj(b.x, b.y, 0), A = b.A; if ((sx - v.x) * v.k < -S * v.k || (sx - v.x) * v.k > cv.width + S * v.k || (sy - v.y) * v.k < -9 || (sy - v.y - S) * v.k > cv.height) continue; const base = A.base || 0, l = sx - S / 2, t = sy - S * FOOT, k = px / S; P.look(0); A.quality(px > 230 ? 'hi' : 'lo'); P.draw(A);
+      const [sx, sy] = this.HE.proj(b.x, b.y, 0), A = b.A; if ((sx - v.x) * v.k < -S * v.k || (sx - v.x) * v.k > cv.width + S * v.k || (sy - v.y) * v.k < -9 || (sy - v.y - S) * v.k > cv.height) continue; const base = A.base || 0, l = sx - S / 2, t = sy - S * FOOT, k = px / S; P.look(0); A.quality(px > 230 ? 'hi' : 'lo'); const U = A.mat?.U; if (U?.sh) U.sh.value = 1; P.draw(A); if (U?.sh) U.sh.value = .3;
       X.setTransform(1, 0, 0, 1, 0, 0); X.globalCompositeOperation = 'copy'; X.drawImage(P.canvas, 0, 0); X.globalCompositeOperation = 'source-over';
       // 그림자: 발밑의 짙은 자국(뜨면 옅고 작아짐) + 몸 모양 그대로 누운 옅은 그림자
       const lift = A.air + (b.sitting ? 0 : base), q = max(.25, 1 - lift * 2.2); if (!b.sitting) {

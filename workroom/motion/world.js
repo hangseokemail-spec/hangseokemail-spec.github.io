@@ -26,7 +26,7 @@ export class Body {
   sit(dt, s, end) {
     const S = this.seat, A = this.A, yaw = YAW[S.face] ?? 0; this.want = yaw; if (!s.p) { if (abs(wrapA(this.yaw - yaw)) > .25) return; s.p = 1; s.t = 0; s.from = [this.x, this.y]; this.D.now(); }
     s.t += dt; const t = s.t, T0 = .28, L = .36; if (t < T0) { this.pose = 'crouch'; return; }
-    const u = clamp((t - T0) / L, 0, 1), h = -(S.lift || 0) / HPX; this.x = s.from[0] + (S.foot[0] - s.from[0]) * u; this.y = s.from[1] + (S.foot[1] - s.from[1]) * u; this.pose = u < .55 ? 'hop' : ''; A.base = h * u + .13 * 4 * u * (1 - u); if (u > .35) this.sitting = true;
+    const u = clamp((t - T0) / L, 0, 1), h = -(S.lift || 0) / HPX; this.x = s.from[0] + (S.foot[0] - s.from[0]) * u; this.y = s.from[1] + (S.foot[1] - s.from[1]) * u; this.pose = u < .55 ? 'hop' : ''; A.base = h * u + .13 * 4 * u * (1 - u); A.hang = S.kind === '긴 의자'; if (u > .35) this.sitting = true;
     if (u >= 1) { A.base = h; A.v.s -= 1.5; A.v.hy -= .5; this.pose = ''; end(); }
   }
   stand(dt, end) {

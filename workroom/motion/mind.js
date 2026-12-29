@@ -110,7 +110,7 @@ export class Doer {
     if (o.walk && !this.cur) { if (o.low) { ACT.droop.f(A, A.t, T); } else if (o.mood === 's') { wear(A, T, 'worry'); T.nrx = .12; T.ear = .6; } else if (o.mood === 'j') wear(A, T, 'happy'); if (o.look) T.nry = o.look; }
     if (o.box && !X?.box) hold(A, A.t, T);
     if (o.low && !o.walk && !this.cur) { T.crx += .08; T.nrx += .08; T.eye = min(T.eye, .5); T.s -= .03; T.ear = .6; T.tail = -.5; }
-    if (o.sit) { T.hy -= .085; T.flz = T.frz = .17; T.fl = .035 + .02 * sin(A.t * 2.6 + 1); T.fr = .035 + .02 * sin(A.t * 2.6 + 4); T.ftl = T.ftr = .6; if (A.B.model) { T.fl -= .04; T.fr -= .04; T.flz = T.frz = .15; } T.hrz *= .4; T.hx *= .3; }
+    if (o.sit) { T.hy -= .085; T.flz = T.frz = .17; T.fl = .035 + .02 * sin(A.t * 2.6 + 1); T.fr = .035 + .02 * sin(A.t * 2.6 + 4); T.ftl = T.ftr = .6; if (A.B.model) { T.fl -= .04; T.fr -= .04; T.flz = T.frz = .15; if (A.hang) { T.fl -= .06; T.fr -= .06; T.flz = T.frz = .19; T.ftl = T.ftr = .35; } } T.hrz *= .4; T.hx *= .3; }
     A.wagF = A.expr === 'happy' || A.expr === 'joy' ? 5 : A.expr === 'stuck' || A.expr === 'focus' ? 2.6 : 1.4; A.wag = (A.expr === 'joy' ? .5 : A.mind.wag ?? .24) * (o.low ? .3 : 1); A.antDroop = o.low || A.expr === 'sad' ? .5 : 0;
     if (Math.random() < dt * .12) A.earTw = .28; A.hold = !!(X?.prop || A.boxOn);
     this.props(dt, X); this.name = name || (o.walk ? 'walk' : this.base); return done;
