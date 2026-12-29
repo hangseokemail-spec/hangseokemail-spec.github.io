@@ -17,6 +17,9 @@
   "10:45 CPU 50.8% · 남은 메모리 15.5GB · 그래픽 0% · 그 밖 21% · chrome 16% · webkit 16% · blender 7% · playwright 0%",
   "tech chromium: 끝 코드 0 · 1114초",
   "10:47 CPU 50.8% · 남은 메모리 16.0GB · 그래픽 0% · 그 밖 14% · webkit 13% · node 8% · playwright 1% · python 0%",
-  "tech webkit: 1200초 넘어 끊음 — 한 번 더"
+  "tech webkit: 1200초 넘어 끊음 — 한 번 더",
+  "10:49 CPU 51.0% · 남은 메모리 16.5GB · 그래픽 0% · webkit 25% · node 10% · 그 밖 9% · playwright 1%",
+  "10:51 CPU 15.9% · 남은 메모리 17.0GB · 그래픽 0% · webkit 11% · node 10% · 그 밖 4% · playwright 0%",
+  "10:53 CPU 48.7% · 남은 메모리 16.8GB · 그래픽 0% · webkit 16% · 그 밖 9% · node 8% · python 0%"
  ]
 }
