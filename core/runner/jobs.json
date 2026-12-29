@@ -10357,6 +10357,10 @@
      "own": "long"
     }
    ],
+   "env": [
+    "TG_API_ID",
+    "TG_API_HASH"
+   ],
    "env_opt": [
     "GEMINI_RESEARCH_KEY",
     "GEMINI_API_KEY"
