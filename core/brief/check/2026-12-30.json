@@ -1,13 +1,11 @@
 {
- "ok": false,
+ "ok": true,
  "errors": [
   "[B] front.hot: 지수 변경 빠짐 — S&P 500 편입·정기 변경(2026-12-29T14:41+09:00 Nasdaq: Axiom Solutions International To Join S&P 500 On Jan. 4). 핫이슈에 반드시(순위는 판단, 8위 밖이면 9~12위 제목 칸) — RUN-front 맨 위 상자",
-  "[B] front.hot: 지수 변경 빠짐 — Nasdaq-100 편입(2026-12-29T17:00+09:00 TradingView: Key facts: Anthropic reported over $33.24 billion revenue; states sue; joins Nas). 핫이슈에 반드시(순위는 판단, 8위 밖이면 9~12위 제목 칸) — RUN-front 맨 위 상자",
-  "윤문 확인표 없음(front) — python3 core/polish/must.py sign --app brief --stage front --date 2026-12-30 --who \"윤문 기자\" --file 답.json",
-  "윤문 확인표 없음(judge) — python3 core/polish/must.py sign --app brief --stage judge --date 2026-12-30 --who \"윤문 기자\" --file 답.json"
+  "[B] front.hot: 지수 변경 빠짐 — Nasdaq-100 편입(2026-12-29T17:00+09:00 TradingView: Key facts: Anthropic reported over $33.24 billion revenue; states sue; joins Nas). 핫이슈에 반드시(순위는 판단, 8위 밖이면 9~12위 제목 칸) — RUN-front 맨 위 상자"
  ],
  "warns": [
-  "핫이슈 10,272자, 앞 15판 중앙값보다 -59.4%(기준 ±10%)",
+  "용어 괄호 풀이 1곳 → gloss 칸(화면 밑줄 풀이)",
   "글 기준(어색한 표현): '몫은' @ front.editorial.essay[3] → 비중 · 부분 · 맡은 일",
   "글 기준(어색한 표현): '몫' @ front.hot[0].fig.rows[1].label → 비중 · 부분 · 맡은 일",
   "글 기준(어색한 표현): '모자란' @ front.hot[2].text[4] → 부족하다",
@@ -15,7 +13,8 @@
   "글 기준(어색한 표현): '몫을' @ front.hot[4].text[2] → 비중 · 부분 · 맡은 일",
   "글 기준(어색한 표현): '길을' @ front.hot[5].why → 방법을",
   "글 기준(긴 문장): '19곳' @ front.hot[0].text[3] → 70자 넘는 문장 19개 — 가장 긴 곳 front.hot[0].text[3](97자)",
-  "옛 시세(풀) — 기준일 2026-12-29, 풀 ^GSPC 2026-12-28, ^NDX 2026-12-28 · 원고는 고칠 것 없음, 시세가 들어오면 잠금"
+  "윤문 확인표 없음(front) — python3 core/polish/must.py sign --app brief --stage front --date 2026-12-30 --who \"윤문 기자\" --file 답.json",
+  "윤문 확인표 없음(judge) — python3 core/polish/must.py sign --app brief --stage judge --date 2026-12-30 --who \"윤문 기자\" --file 답.json"
  ],
  "stats": {
   "hot": 6,
@@ -24,28 +23,7 @@
   "preds": 0,
   "tokens": 0,
   "checks_b": true,
-  "numfill_b": true,
-  "hot_len": {
-   "chars": 10272,
-   "median": 25295,
-   "base_n": 15,
-   "dev": -0.594,
-   "tol": 0.1,
-   "longest": [
-    [
-     1,
-     1845
-    ],
-    [
-     4,
-     1729
-    ],
-    [
-     2,
-     1697
-    ]
-   ]
-  }
+  "numfill_b": true
  },
  "checks": {
   "nums": "ok",
@@ -76,10 +54,11 @@
   "must": 2,
   "voice": 0
  },
- "src": "core/brief/hold/2026-12-30",
  "fp": "98eb6f4385340112",
- "at": "2026-12-30T08:12+09:00",
+ "fp_pre": "98eb6f4385340112",
+ "fp_match": true,
+ "at": "2026-12-30T08:37+09:00",
  "edition": "2026-12-30",
- "mode": "pre",
+ "mode": "lock",
  "rehearsal": false
 }
