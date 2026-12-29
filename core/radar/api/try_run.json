@@ -1,5 +1,5 @@
 {
- "at": "2026-12-29T09:55:20+09:00",
+ "at": "2026-12-29T09:56:47+09:00",
  "mode": "test",
  "cards": [
   {
@@ -11,12 +11,12 @@
    "check_ok": true,
    "errors": [],
    "calls": 2,
-   "in": 31445,
-   "cache_read": 8192,
-   "out": 2672,
-   "astra_tokens": 34117,
+   "in": 23216,
+   "cache_read": 16384,
+   "out": 2533,
+   "astra_tokens": 25749,
    "usd": 0.0,
-   "sec": 66.0
+   "sec": 60.0
   }
  ],
  "stop": "",
@@ -26,6 +26,6 @@
   "cards": 1,
   "quote_pass": 1.0,
   "usd_per_card": 0.0,
-  "sec_per_card": 66.0
+  "sec_per_card": 60.0
  }
 }
