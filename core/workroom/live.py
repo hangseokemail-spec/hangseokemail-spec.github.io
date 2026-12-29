@@ -339,4 +339,5 @@ def check(L, st):
                  'n': ((st['members'].get(w) or {}).get('state') in ('work', 'meet')) + sum(a.get('state') in ('work', 'meet') for a in (st['members'].get(w) or {}).get('also') or [])} for w in n}
     bad = [w for w in AIS if bool(n[w]) != (shown[w]['state'] == 'work')] + [w for w in ('ca', 'cb') if n[w] and shown[w]['state'] not in ('work', 'meet', 'sleep')]
     return {'ok': not bad, 'at': datetime.now(KST).isoformat(timespec='seconds'), 'real': n, 'shown': shown, 'bad': bad, 'waiting': len(c['wait']),
-            'links': [{k: x[k] for k in ('name', 'at', 'state', 'n')} for x in c['links']]}
+            'links': [{k: x[k] for k in ('name', 'at', 'state', 'n')} for x in c['links']],
+            'web_at': (load(os.path.join(bdir(L), 'usage-web-gemini.json'), {}) or {}).get('at')}   # 크롬 확장의 마지막 소식(시각만, 값은 잠긴 화면에서만)
