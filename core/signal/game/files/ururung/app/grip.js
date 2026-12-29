@@ -20,15 +20,15 @@ export function curl(a,bone='RightHand'){let sm;a.model.traverse(o=>{if(o.isSkin
  g.setAttribute('position',new THREE.BufferAttribute(np,3));g.setAttribute('normal',new THREE.BufferAttribute(nn,3))}
 // 자루를 오므린 손가락 고리 안에 놓는다
 export function seat(w){w.position.set(-R,0,0).addScaledVector(new THREE.Vector3(0,Math.cos(TILT),-Math.sin(TILT)),KN*Math.cos(TILT));w.rotation.set(Math.PI/2-TILT,0,0)}
-export function heavyGrip(a,w,box){
+export function heavyGrip(a,w,box,carry=true){
  const B=a.bones,arm=B.RightArm,fore=B.RightForeArm,hand=B.RightHand,fx=[arm,fore,hand].map(b=>new Fix(b));
- const p0=V(),p1=V(),p2=V(),t=V(),d=V(),e=V(),ax=V(),h=V(),c=V(),q=Q(),pq=Q(),wq=Q(),rel=Q(),q0=Q(),q1=Q(),hq=Q(),m=new THREE.Matrix4(),x=V(),y=V(),z=V(),back=w.quaternion.clone().invert();let k=1;   // back: 휘두를 때 자루가 원래 동작의 방향을 따르게
+ const p0=V(),p1=V(),p2=V(),t=V(),d=V(),e=V(),ax=V(),h=V(),c=V(),q=Q(),pq=Q(),wq=Q(),rel=Q(),q0=Q(),q1=Q(),hq=Q(),m=new THREE.Matrix4(),x=V(),y=V(),z=V(),back=carry?w.quaternion.clone().invert():Q();let k=carry?1:0;   // back: 휘두를 때 자루가 원래 동작의 방향을 따르게
  // 뼈를 세계 방향으로 돌린다
  const turn=(b,dq,amt=1)=>{b.getWorldQuaternion(q0);q1.copy(dq).multiply(q0);b.parent.getWorldQuaternion(pq).invert();q1.premultiply(pq);b.quaternion.slerp(q1,amt);b.updateMatrixWorld(true)};
  const local=(v,X,Y,Z)=>v.set(X,Y,Z).applyAxisAngle(UP,a.yaw);
  const low=dq=>{let n=9;for(const s of box){c.copy(s).applyMatrix4(m).sub(h).applyQuaternion(dq);n=Math.min(n,c.y+h.y)}return n};
  return dt=>{for(const f of fx)f.begin();hand.quaternion.multiply(back);a.g.updateMatrixWorld(true);
-  const want=REST[a.cur]?1:0;k+=(want-k)*(1-Math.exp(-(want?11:34)*dt));if(k<.004)k=0;
+  const want=carry&&REST[a.cur]?1:0;k+=(want-k)*(1-Math.exp(-(want?11:34)*dt));if(k<.004)k=0;
   if(k){arm.getWorldPosition(p0);fore.getWorldPosition(p1);hand.getWorldPosition(p2);const l1=p0.distanceTo(p1),l2=p1.distanceTo(p2),run=a.cur=='run';
    t.copy(p0).add(local(d,...CARRY.hand));                      // 손이 갈 곳
    d.copy(t).sub(p0);const L=Math.min(d.length(),(l1+l2)*.98);d.normalize();t.copy(p0).addScaledVector(d,L);
@@ -40,6 +40,6 @@ export function heavyGrip(a,w,box){
    hand.getWorldQuaternion(hq);w.getWorldQuaternion(rel);q.copy(wq).multiply(rel.invert());turn(hand,q,k)}
   // 땅에 닿으면 자루를 눕혀 머리가 땅 위에 놓이게 한다
   w.updateWorldMatrix(true,false);m.copy(w.matrixWorld);hand.getWorldPosition(h);q.identity();
-  if(low(q)<FLOOR){d.set(0,1,0).transformDirection(m);e.set(d.x,0,d.z);e.add(local(x,-.12,0,.3));e.normalize();e.y=.75;e.normalize();wq.setFromUnitVectors(d,e);let lo=0,hi=1;for(let i=0;i<9;i++){const s=(lo+hi)/2;q.identity().slerp(wq,s);low(q)<FLOOR?lo=s:hi=s}q.identity().slerp(wq,hi);turn(hand,q)}
+  if(low(q)<FLOOR){d.set(0,1,0).transformDirection(m);e.set(d.x,0,d.z);e.add(local(x,-.12,0,.3));e.normalize();e.y=1.7;e.normalize();wq.setFromUnitVectors(d,e);let lo=0,hi=1;for(let i=0;i<9;i++){const s=(lo+hi)/2;q.identity().slerp(wq,s);low(q)<FLOOR?lo=s:hi=s}q.identity().slerp(wq,hi);turn(hand,q)}
   for(const f of fx)f.end()}}
 export const CARRY={hand:[-.16,-.2,.26],elbow:[-.6,-1,.1],dir:[-.26,.8,-.55]};

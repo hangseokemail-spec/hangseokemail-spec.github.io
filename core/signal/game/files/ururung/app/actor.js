@@ -24,7 +24,19 @@ export class Actor{
  bone(n,v){(this.bones[n]||this.g).getWorldPosition(v);return v}
 }
 // 칠한 그림 위에 만화식 두 단 그늘, 테두리 빛, 맞은 순간 하얗게
-export function skin(old,{rim=0xbfe6ff,glow=0}={}){const m=new THREE.MeshToonMaterial({map:old.map||null,color:old.map?0xffffff:old.color,gradientMap:grad()});if(m.map){m.map.anisotropy=4}
+// 새 겉면(dress)이 있으면 천, 가죽, 머리카락이 결과 윤기로 갈린다. nk 의 붉은 칸과 초록 칸은 결의 기울기, 푸른 칸은 윤기
+export function skin(old,{rim=0xbfe6ff,glow=0}={}){const nk=old.userData?.nk,m=new THREE.MeshToonMaterial({map:old.map||null,color:old.map?0xffffff:old.color,gradientMap:nk?grad2():grad()});if(m.map){m.map.anisotropy=4}
+ if(nk){m.normalMap=nk;m.normalScale.set(.9,.9)}
  m.userData.u={fl:{value:0},rim:{value:new THREE.Color(rim)},fc:{value:new THREE.Color(0xffffff)}};
- m.onBeforeCompile=s=>{Object.assign(s.uniforms,m.userData.u);s.fragmentShader=s.fragmentShader.replace('#include <common>','#include <common>\nuniform float fl;uniform vec3 rim;uniform vec3 fc;').replace('#include <opaque_fragment>','float rr=pow(1.-saturate(dot(normalize(vViewPosition),normal)),3.);outgoingLight+=rim*rr*.55*saturate(normal.y*.6+.6);outgoingLight=mix(outgoingLight,fc,fl*.85);\n#include <opaque_fragment>')};return m}
-let G;function grad(){if(G)return G;G=new THREE.DataTexture(new Uint8Array([120,150,215,255]),4,1,THREE.RedFormat);G.minFilter=G.magFilter=THREE.LinearFilter;G.needsUpdate=true;return G}
+ m.onBeforeCompile=s=>{Object.assign(s.uniforms,m.userData.u);let f=s.fragmentShader.replace('#include <common>','#include <common>\nuniform float fl;uniform vec3 rim;uniform vec3 fc;float gls=0.;');
+  if(nk)f=f.replace('#include <normal_fragment_maps>',THREE.ShaderChunk.normal_fragment_maps.replace('vec3 mapN = texture2D( normalMap, vNormalMapUv ).xyz * 2.0 - 1.0;','vec3 mk=texture2D(normalMap,vNormalMapUv).xyz;gls=mk.z;vec3 mapN=vec3(mk.xy*2.-1.,1.);'));
+  s.fragmentShader=f.replace('#include <opaque_fragment>',`vec3 vw=normalize(vViewPosition);float rr=pow(1.-saturate(dot(vw,normal)),3.);outgoingLight+=rim*rr*${nk?'.34':'.55'}*saturate(normal.y*.6+.6);
+#if NUM_DIR_LIGHTS>0
+${nk?`{float lit=saturate(dot(reflectedLight.directDiffuse,vec3(.33))/max(.02,dot(diffuseColor.rgb,vec3(.33)))*1.1);float nh=saturate(dot(normal,normalize(directionalLights[0].direction+vw)));
+float sp=pow(nh,mix(7.,46.,gls));sp=mix(sp,smoothstep(.25,.6,sp),.45);outgoingLight+=directionalLights[0].color*sp*gls*(.05+.20*gls)*lit;}`:''}
+#endif
+outgoingLight=mix(outgoingLight,fc,fl*.85);
+#include <opaque_fragment>`)};m.customProgramCacheKey=()=>'skin'+!!nk;return m}
+const ramp=l=>{const t=new THREE.DataTexture(new Uint8Array(l),l.length,1,THREE.RedFormat);t.minFilter=t.magFilter=THREE.LinearFilter;t.needsUpdate=true;return t};let G,G2;const grad=()=>G||=ramp([120,150,215,255]),grad2=()=>G2||=ramp([70,86,118,190,236,255]);
+// 모형 안의 작은 그림 대신 크게 새로 칠한 겉면을 입힌다
+const TL=new THREE.TextureLoader;export async function dress(k,scene){const[a,b]=await Promise.all(['','_n'].map(q=>TL.loadAsync('assets/sk_'+k+q+'.webp')));a.colorSpace=THREE.SRGBColorSpace;for(const t of[a,b]){t.flipY=false;t.anisotropy=4}scene.traverse(o=>{if(o.isMesh){o.material.map?.dispose();o.material.map=a;o.material.userData.nk=b}})}
