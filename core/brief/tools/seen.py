@@ -21,7 +21,10 @@ DAYS = 14   # 순위판에 주는 목록은 최근 호만. 공부거리는 공�
 
 def rows(bd=BD):
     out = []
-    for f in sorted(glob.glob(os.path.join(bd, 'editions', '20??-??-??.json'))):
+    # 고쳐 올린 날은 앞서 나갔던 판(editions/first/)의 글도 이미 보신 글이다
+    fs = glob.glob(os.path.join(bd, 'editions', '20??-??-??.json')) + glob.glob(os.path.join(bd, 'editions', 'first', '20??-??-??*.json'))
+    got = set()
+    for f in sorted(fs, key=lambda p: (os.path.basename(p)[:10], 'first' in p.split(os.sep), p)):
         try:
             d = json.load(open(f, encoding='utf-8'))
         except (OSError, ValueError):
@@ -34,7 +37,8 @@ def rows(bd=BD):
             continue
         for h in fr.get('hot') or []:
             t = plain(h.get('title') or h.get('t'))
-            if t:
+            if t and (ed, t) not in got:
+                got.add((ed, t))
                 out.append({'date': ed, 'kind': 'rank' if d.get('layout') == 4 else 'old', 'title': t, 'line': plain(h.get('line') or h.get('what') or ''), 'writer': h.get('writer') or '옛 기자'})
     return out
 
