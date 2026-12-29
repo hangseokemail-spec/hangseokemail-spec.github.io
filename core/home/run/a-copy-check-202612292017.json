@@ -1,0 +1,10 @@
+{
+ "job": "a-copy-check",
+ "why": "watch",
+ "slot": "",
+ "slot_date": "",
+ "changed": [
+  "hangseokemail-spec.github.io@main:core/a/HANDOFF.json,core/a/trigger_prints.json,core/runner/kick/a-copy-check.txt"
+ ],
+ "at": "2026-12-29T20:17:06+09:00"
+}
