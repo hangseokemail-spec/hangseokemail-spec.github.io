@@ -1,6 +1,7 @@
 /* 새 첫 장(layout 3). 값은 디자인팀 core/design/review/20261229-브리프철학/base.css에서 가져왔다. 글자 크기와 색의 뜻은 날마다 바뀌지 않는다 */
 body.l3{--bg:#f7f3ea;--rule:#d8cfbd;--green:#1f5c4a;--sand:#b9ae97;--track:#ebe3d2;--mute:#5f5a4f;background:var(--bg)}
 body.l3 header.top{background:#f7f3ea;backdrop-filter:none;-webkit-backdrop-filter:none;border-bottom:3px solid var(--green)}
+body.wait main{visibility:hidden}
 body.l3 nav.tabs,body.past2 .tab:is([data-v=etf],[data-v=chart],[data-v=port]){display:none}
 body.l3 .bar{padding-bottom:8px}body.l3 main{max-width:1604px;padding:0 24px 20px}
 body.l3 .bf-mast i{color:#7d5c18}body.l3 .arch select{min-height:44px;font-size:14px;max-width:none}
