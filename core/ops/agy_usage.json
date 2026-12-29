@@ -1,17 +1,17 @@
 {
- "at": "2026-12-29T15:17:41+09:00",
+ "at": "2026-12-29T18:17:32+09:00",
  "rows": [
   {
    "group": "Gemini Models",
    "window": "Weekly Limit Remaining",
-   "left_pct": 76.0,
+   "left_pct": 75.0,
    "reset_utc": "2027-01-02T23:29:11Z"
   },
   {
    "group": "Gemini Models",
    "window": "Five Hour Limit Remaining",
-   "left_pct": 93.0,
-   "reset_utc": "2026-12-29T07:09:25Z"
+   "left_pct": 94.0,
+   "reset_utc": "2026-12-29T13:47:28Z"
   },
   {
    "group": "Claude and GPT models",
@@ -22,8 +22,8 @@
   {
    "group": "Claude and GPT models",
    "window": "Five Hour Limit Remaining",
-   "left_pct": 46.0,
-   "reset_utc": "2026-12-29T06:30:38Z"
+   "left_pct": 100.0,
+   "reset_utc": ""
   }
  ],
  "ok": true
