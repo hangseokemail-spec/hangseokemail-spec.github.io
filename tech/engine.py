@@ -175,17 +175,19 @@ def template(c, m50, m150, m200, rank):
 
 def weekly(b, m50, m200, st):
     """주봉. 선과 자리는 그 주 마지막 날의 값."""
-    out, keep, key = [], [], None
+    out, keep, num, key = [], [], [], None
     for i, d in enumerate(b['t']):
         k = dt.date.fromisoformat(d).isocalendar()[:2]
         if k != key:
             out.append([d, b['o'][i], b['h'][i], b['l'][i], b['c'][i], b['v'][i], m50[i], m200[i], st[i]])
             key = k
             keep.append(i)
+            num.append(1)
         else:
             w, keep[-1] = out[-1], i
+            num[-1] += 1
             out[-1] = [d, w[1], max(w[2], b['h'][i]), min(w[3], b['l'][i]), b['c'][i], w[5] + b['v'][i], m50[i], m200[i], st[i]]
-    return out, keep
+    return out, keep, num
 
 
 def pack(rows, ind):
@@ -219,7 +221,7 @@ def one(t, name, b, spy, rank):
     r3 = ratio[-1] / ratio[0] if len(ratio) == 64 else None
     rows = list(zip(b['t'], b['o'], b['h'], b['l'], c, b['v'], m50, m200, st))
     ind = extra(b, spy)
-    wk, keep = weekly(b, m50, m200, st)
+    wk, keep, num = weekly(b, m50, m200, st)
     o = {'t': t, 'n': name, 'asof': b['t'][-1], 'px': rnd(c[-1]), 'chg': pct(c[-1] / c[-2]), 'st': now, 'days': days, 'since': b['t'][n - days] if days else None,
          'prev': prev, 'say': say(c[-1], m50[-1], m200[-1], m200[-1] / m200[-21] - 1) if now is not None else f'상장한 지 {n}거래일이라 200일선으로 자리를 정하기에는 이릅니다.',
          'ma50': rnd(m50[-1]), 'ma200': rnd(m200[-1]), 'hi': rnd(hi), 'lo': rnd(lo), 'hip': pct(c[-1] / hi), 'lop': pct(c[-1] / lo),
@@ -227,7 +229,7 @@ def one(t, name, b, spy, rank):
          'rel': None if t == 'SPY' else {'r3': None if r3 is None else pct(r3), 'line': [round(x / ratio[0] * 100, 1) for x in ratio], 'rank': rank and rank[1:]},
          'tt': template(c, m50, m150, m200, rank and rank[0]) if now is not None and t not in INDEX else None,
          'd': pack(rows[-YEAR:], {k: v[-YEAR:] for k, v in ind.items() if t != 'SPY' or k != 'x'}),
-         'w': pack(wk[-260:], {k: [v[i] for i in keep[-260:]] for k, v in ind.items() if t != 'SPY' or k != 'x'})}
+         'w': pack(wk[-260:], {k: [v[i] for i in keep[-260:]] for k, v in ind.items() if t != 'SPY' or k != 'x'} | {'k': num[-260:]})}
     return o
 
 

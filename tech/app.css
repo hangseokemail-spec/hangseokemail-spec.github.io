@@ -77,6 +77,10 @@ main{display:flex;flex-direction:column;min-height:0;min-width:0;padding:var(--s
 #help h2{font-size:22px;line-height:1.3;margin:0 0 var(--space-2)}#help p{margin:0;color:var(--ink-2)}
 #help table{border-collapse:collapse;width:100%;margin:var(--space-3) 0;font-size:14px;line-height:1.45}#help th,#help td{border-top:1px solid var(--hair);padding:var(--space-2) var(--space-2) var(--space-2) 0;text-align:left;vertical-align:top}#help th{white-space:nowrap}#help th i{display:inline-block;width:12px;height:12px;border-radius:2px;margin-right:6px;vertical-align:-1px}#help .no{color:var(--mute);font-weight:400}
 #shut{height:44px;padding:0 var(--space-6);margin-top:var(--space-4);background:var(--ink);color:var(--bg);border-radius:var(--radius-control);font-weight:600}
+/* 넓은 화면에서는 왼쪽 목록 위에 열어, 그림이 바뀌는 것을 보며 고른다 */
+#help.pick p{font-size:14px;line-height:1.45}
+@media(min-width:1000px){#help.pick{margin:60px auto 0 0;width:336px;height:calc(100dvh - 60px);max-height:none;border-radius:0;padding:var(--space-4);border-right:1px solid var(--line)}#help.pick::backdrop{background:none}}
+@media(max-width:1240px) and (min-width:1000px){#help.pick{width:300px}}
 @media(min-width:1000px){#cond{position:relative;grid-template-columns:1fr}#cond .dots{position:absolute;right:0;top:var(--space-3)}}
 @media(min-width:1000px) and (max-height:900px){.foot{margin-top:0}main{padding-top:var(--space-3);padding-bottom:var(--space-2)}}
 @media(max-width:1240px) and (min-width:1000px){#app{grid-template-columns:300px minmax(0,1fr)}main{padding-left:var(--space-6)}}

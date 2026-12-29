@@ -88,8 +88,8 @@ ${turn(o)}<p class="say">${esc(o.say + why(o))}</p>
 
   function pick() {
     const d = $('#help'), row = ([k, n, t, c]) => `<button type="button" class="opt" data-i="${k}" aria-pressed="${ind.has(k)}"><i${c ? ` style="--c:${c}"` : ''}></i><b>${n.replace('&', '&amp;')}</b><span>${t.replace('&', '&amp;')}</span></button>`;
-    d.innerHTML = `<h2>보조지표</h2><h3>주가와 거래량 위에 겹쳐 보기</h3>${IND.map(row).join('')}<h3>아래 칸에 따로 보기, 둘까지</h3>${LOW.filter(x => x[0] !== 'x' || cur.t !== 'SPY').map(row).join('')}<button type="button" id="shut">닫기</button>`;
-    if (!d.open) d.showModal();
+    d.innerHTML = `<h2>보조지표</h2><h3>주가와 거래량 위에 겹쳐 보기</h3>${IND.map(row).join('')}<h3>아래 칸에 따로 보기, 둘까지</h3><p>셋째를 켜면 먼저 켠 것이 꺼집니다.</p>${LOW.filter(x => x[0] !== 'x' || cur.t !== 'SPY').map(row).join('')}<button type="button" id="shut">닫기</button>`;
+    d.className = 'pick'; if (!d.open) d.showModal();
   }
   function flip(k) {
     if (ind.has(k)) ind.delete(k); else { ind.add(k); const L = lows(); if (L.length > 2 && LOW.some(x => x[0] === k)) ind.delete(L[0]) }
@@ -104,10 +104,10 @@ ${turn(o)}<p class="say">${esc(o.say + why(o))}</p>
     if ('maeb'.includes(k)) return [`${N} ${usd(v)}`, off(v)];
     if (k === 'u') { const h = I.u[i], l = 2 * v - h; return [`${N} ${usd(l)}~${usd(h)}`, p > h ? `주가가 폭을 위로 벗어나 ${is}` : p < l ? `주가가 폭을 아래로 벗어나 ${is}` : `주가가 폭 안에 ${is}`] }
     if (k === 'y') return [N, `최고 ${usd(cur.hi)}, 최저 ${usd(cur.lo)}`];
-    if (k === 'w') return [N, `${week ? e('마지막 주', '그 주') : e('마지막 날', '그날')} 거래량은 평균의 ${(G.v[i] / v / (week ? 5 : 1)).toFixed(1)}배입니다`];
+    if (k === 'w') return [N, `${week ? e('마지막 주', '그 주') : e('마지막 날', '그날')} 거래량은 평균의 ${(G.v[i] / v / (week ? I.k[i] : 1)).toFixed(1)}배입니다`];
     if (k === 'r') return [`RSI ${v.toFixed(0)}`, Math.abs(v - 50) < 2 ? `최근 14일에 오른 힘과 내린 힘이 ${e('비슷합니다', '비슷했습니다')}` : v > 50 ? `최근 14일에 오른 힘이 내린 힘보다 ${v >= 70 ? '훨씬 ' : ''}${e('셉니다', '셌습니다')}` : `최근 14일에 내린 힘이 오른 힘보다 ${v <= 30 ? '훨씬 ' : ''}${e('셉니다', '셌습니다')}`];
-    if (k === 'q') return [`MACD ${v < 0 ? '−' : ''}${Math.abs(v).toFixed(2)}`, `12일 평균이 26일 평균보다 ${v >= 0 ? '높고' : '낮고'}${I.g[i] == null ? e(' 있습니다', ' 있었습니다') : `, 점선 ${v >= I.g[i] ? '위' : '아래'}에 ${is}`}`];
-    if (k === 'x') { const b = Math.max(0, i - (week ? 13 : 63)), r = (v / I.x[b] - 1) * 100; return [N, i === b ? '이 그림의 첫날입니다' : `${i - b === (week ? 13 : 63) ? '석 달 전' : '그림의 첫날'}보다 ${Math.abs(r).toFixed(1)}% ${r >= 0 ? '세졌습니다' : '약해졌습니다'}`] }
+    if (k === 'q') return [`MACD ${v < 0 ? '−' : ''}${Math.abs(v).toFixed(2)}`, `12일 평균이 26일 평균보다 ${v >= 0 ? '높고' : '낮고'}${I.g[i] == null ? e(' 있습니다', ' 있었습니다') : `, 9일 평균인 점선 ${v >= I.g[i] ? '위' : '아래'}에 ${is}`}`];
+    if (k === 'x') { const b = Math.max(0, i - (week ? 13 : 63)), r = (v / I.x[b] - 1) * 100; return [N, i === b ? '이 그림의 첫날입니다' : `${i - b === (week ? 13 : 63) ? (week ? '13주 전' : '석 달 전') : '그림의 첫날'}보다 ${Math.abs(r).toFixed(1)}% ${r >= 0 ? '세졌습니다' : '약해졌습니다'}`] }
     return [`ATR ${v.toFixed(1)}%`, `최근 14일 동안 하루에 ${usd(v / 100 * p)}쯤 ${e('움직입니다', '움직였습니다')}`];
   }
   function notes() {
@@ -149,7 +149,7 @@ ${turn(o)}<p class="say">${esc(o.say + why(o))}</p>
     // 하루만 유난히 튄 거래량이 나머지를 다 눌러 버리지 않게, 큰 날들의 세 배에서 자른다
     const vm = Math.min(Math.max(...v), 3 * [...v].sort((p, q) => p - q)[Math.floor(N * .95)]) || 1, vb = LB; v.forEach((q, i) => { const z = Math.min(1, q / vm) * VH; s += `<rect x="${(X(i) - w * .34).toFixed(1)}" y="${(vb - z).toFixed(1)}" width="${Math.max(.8, w * .68).toFixed(1)}" height="${z.toFixed(1)}" fill="var(--soft)" opacity=".55"/>` });
     s += `<text x="${X1 + 14}" y="${vb - VH / 2 + 4}">거래량</text>`;
-    if (ind.has('w')) s += line(I.w, tone('w'), 1.4, '', q => vb - Math.min(1, q * (span === '5년' ? 5 : 1) / vm) * VH);
+    if (ind.has('w')) s += line(I.k ? I.w.map((q, i) => q && q * I.k[i]) : I.w, tone('w'), 1.4, '', q => vb - Math.min(1, q / vm) * VH);
     P.forEach((k, j) => { s += low(k, LB + j * PH, PH, I, N, X, X1, line, W) });
     // 오른쪽 이름표. 겹치면 아래위로 벌린다
     const z = N - 1, on = (k, v, w) => ind.has(k) && v ? [[v, w + short(v), tone(k), '']] : [];
@@ -204,6 +204,7 @@ ${turn(o)}<p class="say">${esc(o.say + why(o))}</p>
   document.addEventListener('pointermove', move); document.addEventListener('pointerdown', move);
   $('#q').addEventListener('input', e => { word = e.target.value; side(); $('#list').scrollTop = 0 });
   $('#q').addEventListener('keydown', e => { if (e.key === 'Enter') { const b = $('#list button'); if (b) b.click() } });
+  $('#help').addEventListener('close', e => { e.target.className = '' });
   addEventListener('hashchange', go);
   let rz; addEventListener('resize', () => { clearTimeout(rz); rz = setTimeout(() => { if (cur) { draw(); read() } }, 80) });
   function go() { let t = ''; try { t = decodeURIComponent(location.hash.slice(1)).toUpperCase() } catch { } if (!rows.some(r => r.t === t)) { t = keep('last'); if (!rows.some(r => r.t === t)) t = rows.some(r => r.t === 'NVDA') ? 'NVDA' : rows[0].t } show(t) }
