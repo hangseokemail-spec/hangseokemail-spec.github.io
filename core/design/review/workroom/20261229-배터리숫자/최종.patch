@@ -1,0 +1,150 @@
+diff --git a/workroom/fuel.css b/workroom/fuel.css
+index 50d47592..c6783b43 100644
+--- a/workroom/fuel.css
++++ b/workroom/fuel.css
+@@ -26,3 +26,7 @@
+ .fg.note small{word-break:keep-all!important}
+ .fuelc .fg:not(.note){grid-column:4}.fuelc .fg.l{grid-column:3}@media (max-width:640px){.fuelc .fg:not(.note){grid-column:3}.fuelc .fg.l{grid-column:1/3}.fuelc .fg.l small:not(.lo){display:none}}
+ .fuelc .msub{word-break:keep-all}@media (max-width:640px){.fuelc li{grid-template-columns:28px minmax(0,1fr) minmax(0,1fr)}.fuelc .fg:not(.l) small.lo{display:flex;justify-content:flex-end;gap:.25em}}
++/* 배터리 바로 아래에 남은 %. 세로 아이패드는 자리가 모자라 다시 차는 때를 줄에서 뺀다(누르면 나온다) */
++.fubox{display:flex;flex-direction:column;align-items:center;gap:4px;padding-right:3px}
++.funum{font:700 12px/1 var(--F);font-variant-numeric:tabular-nums;color:var(--ink);letter-spacing:0}.fubox:has(.na) .funum{font-weight:500;color:#75685d}
++@media (min-width:641px) and (max-width:1100px){.fu.low em{display:none}#fuel{gap:6px}}
+diff --git a/workroom/fuel.js b/workroom/fuel.js
+index 928b7db9..1c9eff91 100644
+--- a/workroom/fuel.js
++++ b/workroom/fuel.js
+@@ -16,7 +16,7 @@ window.WRFuel = (() => {
+     const W = U.filter(isLow).sort((a, b) => rank(a) - rank(b))[0]; let k = document.querySelector('#lowp');   // 휴대폰과 세로: 아래 줄이 멀어 지도 오른쪽 위에도 가장 적게 남은 하나를 둔다
+     if (!k) { k = document.createElement('button'); k.type = 'button'; k.id = 'lowp'; document.querySelector('#mapbox')?.append(k); }
+     k.hidden = !W; k.textContent = W ? `${name(W)} ${num(min(W)) ? num(min(W)) + '% 남음' : '다 씀'}${ctx.example ? ' (예시)' : ''}` : '';
+-    return `<button type="button" id="fuel" aria-label="AI별 남은 사용량 자세히 보기"><b>남은 사용량</b>${ctx.example ? '<small>예시</small>' : ''}${[...U].sort((a, b) => rank(a) - rank(b)).map(u => { const m = min(u), v = num(m), low = isLow(u); return `<span class="fu${low ? ' low' : ''}" title="${esc(name(u))} ${off(u) ? esc(u.note || '지금은 쓸 수 없습니다') : v + '% 남음'}">${face(u)}${low ? `<b>${esc(name(u))} ${v ? v + '%' : '다 씀'}</b><em>${esc(at(m.reset))}에 다시 참</em>` : cell(off(u) ? null : v)}</span>`; }).join('')}</button>`;
++    return `<button type="button" id="fuel" aria-label="AI별 남은 사용량 자세히 보기"><b>남은 사용량</b>${ctx.example ? '<small>예시</small>' : ''}${[...U].sort((a, b) => rank(a) - rank(b)).map(u => { const m = min(u), v = num(m), low = isLow(u); return `<span class="fu${low ? ' low' : ''}" title="${esc(name(u))} ${off(u) ? esc(u.note || '지금은 쓸 수 없습니다') : v + '% 남음'}">${face(u)}${low ? `<b>${esc(name(u))} ${v ? v + '%' : '다 씀'}</b><em>${esc(at(m.reset))}에 다시 참</em>` : `<span class="fubox">${cell(off(u) ? null : v)}<span class="funum">${off(u) ? '못 씀' : v + '%'}</span></span>`}</span>`; }).join('')}</button>`;
+   }
+   const lowOf = id => { const u = usable(C?.usage).find(u => u.who === id); return u && isLow(u) ? num(min(u)) : null; };
+   function open() {
+diff --git a/workroom/index.html b/workroom/index.html
+index 5c666e6d..4a6ba69c 100644
+--- a/workroom/index.html
++++ b/workroom/index.html
+@@ -12,10 +12,10 @@
+ <title>상황실</title>
+ <link rel="preconnect" href="https://cdn.jsdelivr.net">
+ <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+-<link rel="stylesheet" href="wr.css?v=75">
++<link rel="stylesheet" href="wr.css?v=76">
+ <link rel="stylesheet" href="flow.css?v=5">
+ <link rel="stylesheet" href="me.css?v=3">
+-<link rel="stylesheet" href="fuel.css?v=1">
++<link rel="stylesheet" href="fuel.css?v=2">
+ </head>
+ <body>
+ <!-- 잠금: 실적 레이더·자산관리사와 같은 비밀번호, 기기마다 1년 기억(서버 쿠키 Path=/api) -->
+@@ -126,10 +126,10 @@
+ <script src="house1/light.js?v=1" defer></script>
+ <script src="house1/house.js?v=6" defer></script>
+ <script src="goals.js?v=4" defer></script>
+-<script src="fuel.js?v=1" defer></script>
+-<script src="me.js?v=2" defer></script>
++<script src="fuel.js?v=2" defer></script>
++<script src="me.js?v=3" defer></script>
+ <script src="flow.js?v=7" defer></script>
+-<script src="wr.js?v=110" defer></script>
++<script src="wr.js?v=111" defer></script>
+ <!-- 글자 맞춤(양쪽 정렬 + 줄마다 글자 사이 고르게) — 공용 core/ui/textfit.js, 지우지 마세요 -->
+ <script src="/core/ui/textfit.js?v=4" data-all data-skip=".mc,.map,.orbit,.scene,.blockband,.tabs,.top,.rc,.cmd,.mcard label,.toast,.mhead,.mstage,.mrow,.mlog,.side" defer></script>
+ </body>
+diff --git a/workroom/me.js b/workroom/me.js
+index 50760774..f796d6b6 100644
+--- a/workroom/me.js
++++ b/workroom/me.js
+@@ -47,7 +47,7 @@ window.WRMe = (() => {
+     const at = x => { const i = x.steps.findIndex(s => s.from && !s.to); return i > 0 ? Date.parse(x.steps[i].from) : 0; }; return L.filter(at).sort((a, b) => at(b) - at(a))[0]?.id; };
+   const pick = id => { picked = id; };
+   const named = (data, id) => { const x = (data?.relay || []).find(x => x.id === cur(data)); if (!x) return false; const i = x.steps.findIndex(s => s.from && !s.to); return [x.steps[i - 1]?.who, x.steps[i]?.who].includes(id); };
+-  /* 지도: 일을 넘긴 동료에게서 받은 동료에게로 점선을 잇고 종이 한 장이 그 길을 간다 */
++  /* 지도: 일을 넘긴 동료에게서 받은 동료에게로 점선과 화살촉을 잇는다(움직이지 않음) */
+   let svg, key = '';
+   function lines(map, chars, data, goalOf) {
+     const small = innerWidth < 641;
+@@ -56,7 +56,7 @@ window.WRMe = (() => {
+     const G = []; const D = L.map(([a, b]) => {  const body = id => chars[id] && !chars[id].el.hidden ? chars[id] : Object.values(chars).find(c => c.m.base === id && !c.el.hidden), A = body(a), B = body(b); if (!A || !B) return ''; const x = A.x, y = A.y - 40, X = B.x, Y = B.y - 62, h = Math.min(120, 30 + Math.hypot(X - x, Y - y) * .22); if (Math.hypot(X - x, Y - y) < 40) return ''; G.push(goalOf(b)); return `M${x | 0} ${y | 0}Q${(x + X) / 2 | 0} ${Math.min(y, Y) - h | 0} ${X | 0} ${Y | 0}`; }).filter(Boolean);
+     if (D.join() === key) return; key = D.join();
+     svg.innerHTML = '<defs><marker id="mpA" viewBox="0 0 12 12" refX="7" refY="6" markerWidth="17" markerHeight="17" markerUnits="userSpaceOnUse" orient="auto"><path d="M2 1.5 11 6 2 10.5Z" class="ah"/></marker></defs>'
+-      + D.map((d, i) => `<path class="u" d="${d}"/><path class="d" d="${d}"/><path class="h" d="${d}" marker-end="url(#mpA)"/><g><g transform="scale(${small ? 1.5 : 1})"><rect x="-10" y="-13" width="20" height="25" rx="4"/><text y="5" fill="${G[i]?.color || '#8a7c70'}">${G[i]?.mark || '●'}</text></g><animateMotion begin="${i * -1.6}s" dur="4s" repeatCount="indefinite" path="${d}" calcMode="spline" keyTimes="0;.85;1" keyPoints="0;.86;.86" keySplines=".4 0 .3 1;0 0 1 1"/></g>`).join('');
++      + D.map((d, i) => `<path class="u" d="${d}"/><path class="d" d="${d}"/><path class="h" d="${d}" marker-end="url(#mpA)"/>`).join('');
+   }
+   return { html, fit, lines, pick, named };
+ })();
+diff --git a/workroom/wr.css b/workroom/wr.css
+index fd979e21..ba0736df 100644
+--- a/workroom/wr.css
++++ b/workroom/wr.css
+@@ -575,3 +575,5 @@ button,input,select{font:inherit;color:inherit}
+ .tgl.on .trk i{transform:translateX(16px)}
+ .tgl.on .ts{color:#1f8a52}
+ @media (prefers-reduced-motion:reduce){.tgl .trk,.tgl .trk i{transition:none}}
++/* 일이 끝난 방: 색종이 대신 방 이름표가 초록으로 바뀌고 「✓ 끝냄」이 붙음 */
++.tl.did{background:#2f8f63;color:#fff}.tl.did em{display:none}.tl.did::after{content:"✓ 끝냄";margin-left:5px;font-weight:800}
+diff --git a/workroom/wr.js b/workroom/wr.js
+index bec0579e..98a1d56b 100644
+--- a/workroom/wr.js
++++ b/workroom/wr.js
+@@ -315,14 +315,14 @@ function draw(c) {
+     : (pose === 'carry' || pose === 'papers') ? -Math.abs(Math.sin(c.t * 9)) * 4 : (pose === 'teach' || pose === 'grade' || pose === 'stretch') ? Math.sin(c.t * 2.4) * 1.5 : 0;
+   if (c.m.sprite === 'bird' && c.pose !== 'sleep') {   // 12/21 버드(네이버 AI 에이전트) — 젤리 날개라 늘 떠서 살랑, 몸이 말랑하게 숨 쉼
+     const t = c.t, hop = pose === 'walk' || pose === 'run';
+-    bob = (hop ? bob * .5 : 0) - 14 + Math.sin(t * 1.8) * 6;
++    bob = hop ? bob * .5 : 0;
+     c.hov = bob;
+     const sq = 1 + Math.sin(t * 3.6) * 0.05, tilt = Math.sin(t * 1.1) * 5 + (hop ? (pose === 'run' ? -8 : -4) : 0);
+     c.sp.style.transform = (flip ? 'scaleX(-1) ' : '') + `rotate(${tilt.toFixed(1)}deg) scale(${(2 - sq).toFixed(3)},${sq.toFixed(3)})`;
+   }
+   if (c.m.sprite === 'dot' && c.pose !== 'sleep') {   // 12/19 석스님 "dot는 별로 움직임이 없는데" — 로봇은 떠서 둥실·빙글·고개 갸웃
+     const t = c.t, hop = pose === 'walk' || pose === 'run';
+-    bob = (hop ? bob : 0) - 10 + Math.sin(t * 2.2) * 7 + Math.sin(t * 5.3) * 1.5;   // 늘 바닥에서 떠 있고 크게 오르내림
++    bob = hop ? bob : 0;   // 늘 바닥에서 떠 있고 크게 오르내림
+     c.hov = bob;
+     const spin = Math.sin(t * 0.9) * 9 + (hop ? (pose === 'run' ? 10 : 5) : 0) + (Math.sin(t * 0.37) > 0.93 ? Math.sin(t * 9) * 14 : 0);   // 가끔 고개를 갸웃
+     const sq = 1 + Math.sin(t * 4.4) * 0.04;
+@@ -534,7 +534,7 @@ function fx(c, prev, st, room) {
+     else { courierBring(c); c.viaPost = true; }   // 대장 아닌 동료끼리·바깥 편지는 배달원이 종이 편지로 우편실 북쪽 문(12/19) — 선 없음
+     c.carry = 'papers';
+   }
+-  if (doneW && c.room && RM[c.room] && st.state !== 'off') burst(...roomMid(c.room), 14);
++  if (doneW && c.room && RM[c.room] && st.state !== 'off') roomDone(c.room);
+   if (startW && prev.state === 'wait') emote(c, 'phew'); else if (startW) c.cheer = true;   // 화이팅은 자리에 앉은 뒤
+   if (st.state === 'wait' && prev.state && prev.state !== 'wait') emote(c, 'stuck');
+   if (doneW && st.state !== 'off') { const t = performance.now() / 1000; c.dones = (c.dones || []).filter(x => t - x < 7200).concat(t); emote(c, c.dones.length >= 3 ? 'party' : 'proud'); }
+@@ -571,7 +571,7 @@ function emote(c, kind, force) {
+   const e = el('div', 'emo e-' + kind, null, E.ic); e.style.setProperty('--ec', E.c); e.style.setProperty('--el', L + 's'); e.dataset.textfit = 'off'; e.title = E.why;
+   c.el.append(e); c.el.classList.add('emo-' + kind);
+   setTimeout(() => { e.remove(); c.el.classList.remove('emo-' + kind); }, L * 1000);
+-  if (E.burst) setTimeout(() => { if (!c.el.hidden) burst(c.x, c.y - SZ * .6, E.burst); }, 350);
++  
+ }
+ function emoPose(c) {   // 지금 보여 줄 동작(차례 중 어디인지)
+   const E = EMO[c.emo]; let t = c.emoL - c.emoT;
+@@ -676,7 +676,7 @@ function paperTick(dt) {
+     if (p.st === 'gone') { p.el.classList.add('out'); if ((p.gt = (p.gt || 0) + dt) > .5) { p.el.remove(); PAPERS.splice(i, 1); } continue; }
+     const T = paperTarget(p); if (!T) continue;
+     const dx = T[0] - p.x, dy = T[1] - p.y, d = Math.hypot(dx, dy), v = (p.st === 'desk' ? 110 : 260) * dt;   // 손에서 책상 묶음으로 놓을 때는 천천히(배달원 손 바로 앞이라 짧게 내려놓음)
+-    if (d > .2) paperAt(p, ...(d <= v || ((p.st === 'hand' || p.st === 'bag') && d < 12) ? [T[0], T[1]] : [p.x + dx / d * v, p.y + dy / d * v]));   // 손에 든 종이는 손에 붙어 다님(뛰며 오르내려도 안 처짐)
++    if (d > .2) paperAt(p, ...[T[0], T[1]]);   // 손에 든 종이는 손에 붙어 다님(뛰며 오르내려도 안 처짐)
+     p.el.style.zIndex = T[2]; p.el.classList.toggle('held', p.st === 'hand' || p.st === 'bag');
+     if (p.st === 'file' && d < .5 && !p.fold) { p.fold = 1; p.el.classList.add('fold'); setTimeout(() => { p.el.remove(); const k = PAPERS.indexOf(p); if (k >= 0) PAPERS.splice(k, 1); FILED[p.room] = (FILED[p.room] || 0) + 1; }, 700); }
+   }
+@@ -1407,11 +1407,12 @@ function addMember(j, arrive) {
+   const c = makeChar(m);
+   if (arrive) {
+     c.el.hidden = false; c.x = GATE.x; c.y = GATE.y; c.wave = 1.4; c.room = null;
+-    burst(GATE.x, GATE.y - 50);
++    
+     setTimeout(() => apply(m.id, { state: 'rest', task: '방금 도착 — 휴게실에서 첫 일 기다림', since: new Date().toISOString(), src: '새 계정 연결' }, false), 50);
+   }
+   return c;
+ }
++function roomDone(id) { const t = RM[id]?.tl; if (!t) return; t.classList.add('did'); clearTimeout(t.did); t.did = setTimeout(() => t.classList.remove('did'), 6000); }
+ function burst(x, y, n = 26) {
+   const C = ['#e8775a', '#f2c14e', '#4fae7b', '#7a6ee0', '#3a9bd1'];
+   for (let i = 0; i < n; i++) {
