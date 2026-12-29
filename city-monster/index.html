@@ -688,6 +688,7 @@ body #toast#toast#toast{left:50%;top:calc(74px + env(safe-area-inset-top));max-w
 @media(max-height:500px) and (orientation:landscape){#game #tut{flex-direction:column;align-items:flex-start;gap:4px;left:auto;right:calc(82px + env(safe-area-inset-right));top:calc(104px + env(safe-area-inset-top))}#game #tut .phone{order:2;width:50px;height:86px;border-width:5px;zoom:.5;margin-left:38px}#game #tut b{font-size:17px;padding:4px 10px;-webkit-text-stroke-width:3px;paint-order:stroke fill}}
 @media(max-width:620px) and (max-height:500px) and (orientation:landscape){#game #tut b{font-size:15px;padding:4px 8px}}
 @media(max-width:600px) and (max-height:760px) and (orientation:portrait){#game:has(#tut.on) #dodgeL{top:50%}}
+#game .dodgeA{text-shadow:0 0 4px #1a0d12,0 0 4px #1a0d12,0 0 10px #1a0d12}#game .dodgeA.on{transition:none}
 </style>
 <section id="armS" class="screen page"><header><h2>무기고</h2><button class="btn ghost sm" data-back>닫기</button></header>
  <p class="lead">바꿀 칸을 고른 뒤 무기를 누르면 그 버튼에 끼워져요. 도감을 채우면 새 발사 장치가 열려요. 흔들기 조작: 앞으로 찌르면 3번 칸, 비행에서 휘두르면 1번 칸 무기가 나가요.</p>
@@ -702,7 +703,7 @@ body #toast#toast#toast{left:50%;top:calc(74px + env(safe-area-inset-top));max-w
 <div id="dexModal"><div class="card"><div class="faces" id="dmFaces"></div><h3 id="dmName"></h3><div id="dmTags"></div><div id="dmTier"></div><dl id="dmInfo"></dl><button class="btn sm" id="dmClose">닫기</button></div></div>
 
 <div id="toast"></div>
-<div class="ver">v4.7.5</div>
+<div class="ver">v4.7.6</div>
 
 <script>
 {
