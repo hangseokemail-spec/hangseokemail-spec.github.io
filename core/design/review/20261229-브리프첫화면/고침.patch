@@ -1,0 +1,125 @@
+--- a/brief/front4.js
++++ b/brief/front4.js
+@@ -36,28 +36,52 @@
+       <ol class="rk rest" aria-label="차례">${H.map((h, i) => item(h, i + 4, d, i + 1)).join('')}</ol>
+     </div>`;
+   }
++  const mini = f => f && f.rows && f.rows.length === 2 && !f.rows[0].parts ? `<div class="ex2" role="group" data-textfit="off"><small>${esc(f.title)}</small>${bars(f)}</div>` : '';
++  // 첫 화면 칸 하나: 번호와 제목, 숫자 하나(num), 왜(why), 그래서(look). 1위는 그림까지. 누르면 근거와 자세한 설명
++  const cell = (h, i, d) => { const m = h.num || h.big; return `<li class="r${i + 1}"><a href="#front/${d}/${i + 1}">
++      <div class="hd4" data-textfit="off"><span class="no">${i + 1}</span><strong>${esc(h.title)}</strong></div>
++      <div class="bd4">${m ? `<p class="nm" data-textfit="off"><b>${esc(m.show)}</b><span>${esc(m.label)}</span></p>` : ''}<p class="wy" data-textfit="off"><b>왜</b> ${esc(h.why || h.line)}</p><p class="wy" data-textfit="off"><b>그래서</b> ${esc(h.look || two(h.so))}</p></div>
++      ${i ? mini(h.fig) : `<div class="ex">${fig(h.fig && {...h.fig, foot: ''})}</div>`}</a></li>`; };
+   function front(e, test) {
+     if (study(e)) return cover(e, test);
+-    const H = (e.front || {}).hot || [], d = dayOf(edDate(e)), top = Math.min(8, H.length);
++    const F = e.front || {}, H = F.hot || [], W = F.wrap, d = dayOf(edDate(e)), top = Math.min(8, H.length);
+     const pick = top > MIN ? `<div class="cnt" data-textfit="off"><span id="cnt-l">기사 수</span><div class="tr" role="slider" tabindex="0" aria-labelledby="cnt-l" aria-valuemin="${MIN}" aria-valuemax="${top}">${Array.from({length: top - MIN + 1}, (_, k) => `<i data-n="${MIN + k}">${MIN + k}</i>`).join('')}</div></div>` : '';
+-    return `<div class="s3 s4">
++    return `<div class="s3 s4 day4" data-n="${Math.min(MIN, top)}">
+       <div class="dl" data-textfit="off"><small>${test}${day(d)}</small>${pick}</div>
+-      <ol class="rk" aria-label="순위별 기사">${H.slice(0, 4).map((h, i) => item(h, i, d)).join('')}</ol>
+-      ${top > 4 ? `<ol class="rk rest" start="5" aria-label="다음 순위 기사">${H.slice(4, top).map((h, i) => item(h, i + 4, d)).join('')}</ol>` : ''}
++      ${W ? `<section class="wrap4" aria-label="하루 총평"><div data-textfit="off"><h2>하루 총평</h2><strong>${esc(W.title)}</strong></div><p data-textfit="off">${esc(W.text)}</p></section>` : ''}
++      <ol class="g4" aria-label="순위별 기사">${H.slice(0, top).map((h, i) => cell(h, i, d)).join('')}</ol>
+     </div>`;
+   }
+   function bind(el) {
+     const tr = el.querySelector('.cnt .tr'); if (!tr) return;
+-    const dots = [...tr.children], hi = Number(tr.getAttribute('aria-valuemax')), more = [...el.querySelectorAll('.rk.rest>li')];
++    const dots = [...tr.children], hi = Number(tr.getAttribute('aria-valuemax')), more = [...el.querySelectorAll('.g4>li')].slice(MIN), box = el.querySelector('.day4');
+     let now = 0;
+     const set = (n, save) => { n = Math.max(MIN, Math.min(hi, n)); if (n === now) return; now = n;
+       dots.forEach(x => { const on = Number(x.dataset.n) === n; x.classList.toggle('on', on); x.textContent = x.dataset.n + (on ? '편' : ''); }); tr.setAttribute('aria-valuenow', n); tr.setAttribute('aria-valuetext', `기사 ${n}편`);
+-      more.forEach((li, k) => { li.hidden = k + MIN >= n; }); el.querySelector('.rk.rest').hidden = n === MIN; if (save) keep(n); };
++      more.forEach((li, k) => { li.hidden = k + MIN >= n; }); box.dataset.n = n; fit(); if (save) { keep(n); dispatchEvent(new Event('resize')); } };
+     const at = x => { const r = tr.getBoundingClientRect(); return MIN + Math.floor(Math.max(0, Math.min(.999, (x - r.left) / r.width)) * dots.length); };
+     tr.addEventListener('pointerdown', ev => { ev.preventDefault(); try { tr.setPointerCapture(ev.pointerId); } catch (e) { /* 이미 뗀 손가락 */ } set(at(ev.clientX), 1); });
+     tr.addEventListener('pointermove', ev => { if (ev.buttons & 1) set(at(ev.clientX), 1); });
+     tr.addEventListener('keydown', ev => { const k = {ArrowRight: 1, ArrowUp: 1, ArrowLeft: -1, ArrowDown: -1}[ev.key], n = ev.key === 'Home' ? MIN : ev.key === 'End' ? hi : k ? now + k : 0; if (n) { ev.preventDefault(); set(n, 1); } });
+     set(kept());
++    addEventListener('resize', fit); if (document.fonts) document.fonts.ready.then(fit);
++  }
++  // 남는 높이만큼 글자를 키운다(1~1.36배). 1배보다 줄이지는 않는다: 글이 한도 안이면 1배에서 들어간다.
++  // 이 칸들의 줄 맞춤은 크기를 정한 뒤 여기서 한 번만 한다(textfit이 먼저 줄을 박으면 크기를 바꿀 때 옛 줄이 남는다)
++  let sized = '';
++  function fit(ev) {
++    const b = document.querySelector('.day4'); if (!b) return;
++    const key = [innerWidth, innerHeight, b.dataset.n].join(); if (ev && ev.type === 'resize' && key === sized && b.dataset.ok) return; sized = key; b.dataset.ok = 1;
++    const P = [...b.querySelectorAll('.wy,.wrap4 p')], long = () => document.documentElement.scrollHeight > innerHeight;
++    // 끝줄이 아닌 줄이 칸의 4% 넘게 남으면 억지로 벌리지 않고 왼쪽에 맞춘다
++    const wide = p => { const r = document.createRange(), L = {}, R = p.getBoundingClientRect(); r.selectNodeContents(p); for (const c of r.getClientRects()) { const y = Math.round(c.bottom / 8); const k = L[y] != null ? y : L[y - 1] != null ? y - 1 : y; L[k] = Math.max(L[k] || 0, c.right); }
++      return Object.keys(L).map(Number).sort((a, b) => a - b).slice(0, -1).some(y => R.right - L[y] > R.width * .04); };
++    const undo = () => P.forEach(p => p.classList.remove('ju')), over = k => { b.style.setProperty('--k', k.toFixed(2)); return long(); }, even = () => P.map(p => p.offsetWidth && !wide(p)).forEach((ok, j) => P[j].classList.toggle('ju', !!ok));
++    undo(); b.classList.remove('tight'); b.style.removeProperty('--k');
++    if (innerWidth < 800) return;
++    if (over(1)) b.classList.add('tight');
++    let lo = 0, hi = 18; while (lo < hi) { const m = (lo + hi + 1) >> 1; if (over(1 + m / 50)) hi = m - 1; else lo = m; }
++    for (;; lo--) { undo(); over(1 + lo / 50); even(); if (lo <= 0 || !long()) return; }
+   }
+   function article(e, i, test) {
+     const H = (e.front || {}).hot || [], h = H[i], d = dayOf(edDate(e)), S = study(e), W = S ? '장' : '기사';
+@@ -78,7 +102,7 @@
+     if (open && was === 'front') keepY = scrollY;
+     el.innerHTML = open ? article(e, i, test) : front(e, test);
+     el.dataset.s3 = open ? 'art' : 'front';
+-    if (!open) bind(el);
++    if (!open) { bind(el); fit(); }
+     if (open) scrollTo(0, 0); else if (was === 'art') scrollTo(0, keepY);
+   }
+   window.BRIEF_SHEET4 = {show};
+--- a/brief/css/front4.css
++++ b/brief/css/front4.css
+@@ -65,3 +65,52 @@
+ .st-art .rv{list-style:none;display:grid;gap:8px;margin-top:8px}.st-art .rv li{display:grid;grid-template-columns:22px 1fr;align-items:baseline}.st-art .rv b{color:var(--green)}.s4-art.st-art .rv p{font-size:16px;margin:0}
+ .st-art .fig .gap b,.s4-st .fig .gap b{text-align:right}.st-art .src .wr{margin-left:auto;padding:0;line-height:44px}
+ @media (max-width:899px){.s4-st .dl{flex-wrap:wrap;gap:0 16px;padding:8px 0}.st-art .src .wr{margin-left:0;flex-basis:100%;line-height:1.6;padding-bottom:10px}}
++
++/* === 첫 화면(12/29 10:07 석스님): 하루 총평이 맨 앞, 기사마다 숫자·왜·그래서가 바로 보이고, 편수마다 줄이 바뀐다.
++   1위는 온 줄, 다음 줄은 2~3위(5, 6편)나 2~4위(4, 7, 8편), 마지막 줄은 나머지. 순위가 내려갈수록 글자와 칸이 작아진다 */
++.day4 .g4{list-style:none;display:grid;grid-template-columns:repeat(12,1fr);flex:1}.day4 li[hidden]{display:none}
++.day4 .g4>li{grid-column:span 4;border-left:1px solid var(--rule);border-top:1px solid var(--rule);padding:10px 20px;display:flex}
++.day4 .g4>li>a{flex:1;display:flex;flex-direction:column;gap:5px}
++.day4 .g4>.r1{grid-column:1/-1;border:0;border-bottom:3px solid var(--green);padding:12px 0}
++.day4 .g4>.r2,.day4[data-n="5"] .r4,.day4[data-n="6"] .r4,.day4[data-n="7"] .r5,.day4[data-n="8"] .r5{border-left:0;padding-left:0}
++.day4 .g4>:is(.r2,.r3,.r4){border-top:0}
++.day4:is([data-n="5"],[data-n="6"]) .g4>.r4{border-top:1px solid var(--rule)}
++.day4[data-n="5"] .g4>li:not(.r1),.day4[data-n="6"] .g4>:is(.r2,.r3){grid-column:span 6}
++.day4[data-n="8"] .g4>:is(.r5,.r6,.r7,.r8){grid-column:span 3}
++.day4[data-n="4"] .r4,.day4:is([data-n="5"],[data-n="6"]) .r3,.day4[data-n="5"] .r5,.day4[data-n="6"] .r6,.day4[data-n="7"] :is(.r4,.r7),.day4[data-n="8"] :is(.r4,.r8){padding-right:0!important}
++/* 글자: --a 제목, --b 숫자, --c 글. 여기 적은 값이 가장 작은 크기이고, 화면이 남으면 front4.js의 fit()이 --k를 1.36배까지 키워 채운다 */
++.day4{--k:1}
++.day4 .g4>li{--a:18px;--b:20px;--c:14px}.day4 .g4>:is(.r2,.r3,.r4){--a:21px;--b:26px;--c:15px}.day4 .g4>.r1{--a:34px;--b:32px;--c:16px}
++.day4:is([data-n="5"],[data-n="6"]) .g4>:is(.r2,.r3){--a:23px;--b:29px;--c:16px}.day4:is([data-n="5"],[data-n="6"]) .g4>.r4{--a:19px;--b:22px;--c:15px}.day4:is([data-n="5"],[data-n="6"]) .g4>:is(.r5,.r6){--a:19px;--b:22px;--c:15px}
++.day4[data-n="4"] .g4>:is(.r2,.r3,.r4){--a:22px;--b:28px;--c:16px}.day4:is([data-n="4"],[data-n="5"]) .g4>.r1{--a:38px;--b:36px;--c:17px}.day4.tight[data-n="5"] .g4>.r1{--a:33px;--b:32px;--c:16px}
++.day4 .hd4{display:grid;grid-template-columns:auto 1fr;gap:0 10px;align-items:baseline}
++.day4 .hd4 strong{font:900 calc(var(--a)*var(--k))/1.3 var(--serif);letter-spacing:-.025em;text-align:left;text-wrap:balance}.day4 .no{font-size:calc(var(--a)*var(--k)*1.45);line-height:.9}
++.day4 a:is(:hover,:focus-visible) strong{text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:5px;text-decoration-color:var(--green)}
++.day4 .bd4{display:flex;flex-direction:column;gap:4px;flex:1}
++.day4 .nm{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}.day4 .nm b{font-size:calc(var(--b)*var(--k));line-height:1.2;font-weight:800;letter-spacing:-.02em;color:var(--green);white-space:nowrap}.day4 .nm span{font-size:calc(14px*var(--k));line-height:1.35;color:var(--mute)}
++.day4 :is(.wy,.wrap4 p){text-align:left!important;text-align-last:auto!important;text-wrap:wrap!important}
++.day4 .ju:is(.wy,.wrap4 p){text-align:justify!important;text-align-last:left!important}
++.day4 .wy{font-size:calc(var(--c)*var(--k));line-height:1.48}.day4 .wy b{color:var(--green);margin-right:3px}
++.day4 .wrap4{display:grid;grid-template-columns:1fr 1.9fr;gap:0 40px;align-items:center;padding:10px 0;border-bottom:1px solid var(--rule)}
++.day4 .wrap4 strong{display:block;font:900 calc(26px*var(--k))/1.3 var(--serif);letter-spacing:-.025em;text-align:left;text-wrap:balance}.day4 .wrap4 p{font-size:calc(16px*var(--k));line-height:1.55}
++.day4 .ex2{display:none}
++/* 4편이면 2~4위에 견주는 막대까지 보인다(자리가 모자라면 fit()이 tight를 붙여 뺀다) */
++@media (min-width:800px){
++  .s4.day4{min-height:calc(100dvh - var(--hd,64px) - 20px);display:flex;flex-direction:column}
++  .s4.day4 .dl{display:flex;min-height:44px;padding:0}.s4.day4 .cnt{border:0;margin:0}.s4.day4 .cnt .tr{flex:none}.s4.day4 .cnt i{flex:none;height:44px}.s4.day4 .cnt i::before{inset:6px 7px}
++  .day4[data-n="4"]:not(.tight) .g4>li:not(.r1)>a,.day4[data-n="4"]:not(.tight) .bd4{gap:8px}
++  .day4[data-n="4"]:not(.tight) .ex2{display:grid;grid-template-columns:auto 1fr auto;gap:6px 10px;align-items:center;font-size:14px;margin-top:auto;border-top:1px solid var(--rule);padding-top:10px}
++  .ex2 small{grid-column:1/-1}.ex2 .t{height:24px}.ex2 i{display:block;height:100%;background:var(--sand)}.ex2 .on{background:var(--green)}
++  .day4 .g4>.r1>a{display:grid;grid-template-columns:1.25fr 1fr;grid-template-rows:auto 1fr;gap:6px 36px}.day4 .r1 .ex{grid-column:2;grid-row:1/3;align-self:stretch;display:flex}.day4 .r1 .fig{flex:1;display:flex;flex-direction:column}
++  .day4 .r1 .fig small{display:inline}.day4 .r1 .sk{grid-template-columns:auto 1fr auto;gap:0 14px;margin-top:8px;flex:1;max-height:104px}.day4 .r1 .sk>span,.day4 .r1 .sk b,.day4 .r1 .sk .t{grid-row:1;grid-column:auto}.day4 .r1 .sk .t{height:100%;min-height:38px}.day4 .r1 .gap{flex:1}
++}
++@media (min-width:800px) and (max-width:1099px){   /* 아이패드 세로: 8편의 마지막 네 편은 두 줄 두 칸 */
++  .day4[data-n="8"] .g4>:is(.r5,.r6,.r7,.r8){grid-column:span 6}.day4[data-n="8"] .g4>.r7{border-left:0;padding-left:0}.day4[data-n="8"] .g4>.r6{padding-right:0}
++  .day4 .g4>li{padding-inline:16px}.day4 .g4>.r1{padding-inline:0}.day4 .wrap4{grid-template-columns:1fr 1.6fr;gap:0 28px}
++}
++@media (hover:none) and (min-width:800px) and (min-height:960px){.s4.day4{padding-bottom:44px}}   /* 앱의 「이전|가판대」 단추 자리 */
++@media (max-width:799px){
++  .day4 .wrap4{display:block;padding:14px 0}.day4 .wrap4 strong{font-size:23px;margin:2px 0 6px}
++  .day4 .g4{display:block}.day4 .g4>li:nth-child(n){padding:14px 0;border-left:0;border-top:1px solid var(--rule);--a:19px;--b:22px;--c:16px}.day4 .g4>li:is(.r2,.r3,.r4){--a:20px;--b:26px}.day4 .g4>li.r1{--a:25px;--b:30px;border-top:0;border-bottom:3px solid var(--green)}.day4 .g4>li.r2{border-top:0}
++  .day4 .r1 .ex{margin-top:10px}
++}
