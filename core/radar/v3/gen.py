@@ -409,6 +409,10 @@ def build(t, R, led, chains, web, K, XALL=None, EST=None):
              'ocf': nn(x.get('op_cash')), 'capex': nn(x.get('capex')), 'inv': nn(x.get('inventory')), 'ar': nn(x.get('receivables')),
              'rpo': nn(x.get('rpo')) if x.get('rpo') else None, 'ni': nn(x.get('net_income')), 'rnd': nn(x.get('rnd')), 'yfc': bool(x.get('_yf')),
              'yfq': bool(h.get('yf'))}
+        # '100달러를 팔면' 그림: 연구개발, 법인세, 순이익이 매출 100달러 가운데 몇 달러인가(12/29 석스님). 세전 이익과 맞지 않으면 싣지 않는다
+        xr, tx, na, pt = x.get('revenue'), x.get('income_tax'), x.get('net_any'), x.get('pretax')
+        if xr and h.get('revenue') and abs(xr / 1e6 / h['revenue'] - 1) < .005 and tx is not None and na is not None and (pt is None or abs(pt - tx - na) < .03 * xr):
+            q.update(tx=round(tx / xr * 100, 2), np=round(na / xr * 100, 2), rdp=round(x['rnd'] / xr * 100, 2) if x.get('rnd') else None)
         Q.append(q)
     fix_split_eps(Q)
     byfq = {q['fq']: q for q in Q}
