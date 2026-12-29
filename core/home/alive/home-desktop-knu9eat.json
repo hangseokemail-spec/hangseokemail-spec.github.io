@@ -1,6 +1,6 @@
 {
  "device": "home-desktop-knu9eat",
- "at": "2026-12-29T12:48:34+09:00",
+ "at": "2026-12-29T12:54:54+09:00",
  "kind": "집 PC",
  "rank": 1,
  "public_only": false,
@@ -14,9 +14,9 @@
  "cpu": 12,
  "ram_gb": 31.6,
  "runner": true,
- "hub": "cb4aa4408",
- "hub_at": "2026-12-29T12:45:11+09:00",
+ "hub": "66a0b09a4",
+ "hub_at": "2026-12-29T12:50:11+09:00",
  "pool_ok": false,
  "pool_at": "2026-12-29T08:50:10+09:00",
- "pool_why": "서버 묶음이 238분 묵음"
+ "pool_why": "서버 묶음이 245분 묵음"
 }
