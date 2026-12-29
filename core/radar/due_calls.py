@@ -5,6 +5,7 @@
 오늘(미 동부) 발표했거나 어제 장 뒤에 발표한 회사를 고르고, 아직 받지 못한 것만 남긴다.
   --stage press : 보도자료(digest/calls/live/<날짜>-<티커>/status.json stage press 이상)가 아직 없는 회사 → core/earnings/watch.py --sym
   --stage call  : 녹취 정리본(digest/calls/<날짜>-<티커>.json, 발표일~+1일)이 아직 없는 회사 → core/earnings/collect.py --tickers
+  --stage new   : 새로 지켜보기로 한 회사(chains.json scouts) 가운데 콜이 하나도 없는 곳, 적힌 차례로 한 번에 세 곳(짝숫날은 뒤에서부터)
 출력: 쉼표로 이은 티커 한 줄(없으면 빈 줄). --check 이면 쫓을 회사가 없을 때 0(작업표 skip_if용), 있으면 1.
 
   python3 core/radar/due_calls.py --hub . --ledger <seoks-ledger> --stage call [--check] [--now 2026-12-18T09:30+09:00]
@@ -15,6 +16,11 @@ ET = dt.timezone(dt.timedelta(hours=-5))   # 미 동부 표준시(12~3월). 여�
 
 
 def due(hub, led, stage, now):
+    if stage == 'new':
+        sc = json.load(open(os.path.join(hub, 'core', 'radar', 'chains.json'), encoding='utf-8')).get('scouts') or {}
+        have = {f[11:-5] for f in os.listdir(os.path.join(led, 'digest', 'calls')) if f.endswith('.json')}
+        todo = [t for t in sc if t not in have]
+        return todo[:3] if now.day % 2 else todo[-3:]   # 짝숫날은 뒤에서부터. 못 받는 회사가 줄을 막지 않게
     pages = json.load(open(os.path.join(hub, 'radar', 'v3', 'pages.json'), encoding='utf-8'))
     radar = set((pages.get('pages') or {}).keys())
     cal = json.load(open(os.path.join(hub, 'core', 'data', 'earnings_cal.json'), encoding='utf-8'))
@@ -50,7 +56,7 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('--hub', default='.')
     ap.add_argument('--ledger', required=True)
-    ap.add_argument('--stage', choices=['press', 'call'], default='call')
+    ap.add_argument('--stage', choices=['press', 'call', 'new'], default='call')
     ap.add_argument('--check', action='store_true')
     ap.add_argument('--now', default='')
     a = ap.parse_args()
