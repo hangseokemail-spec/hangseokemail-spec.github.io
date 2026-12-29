@@ -57,7 +57,23 @@ OWNERS = ('left', 'changed', 'guide', 'said_vs_done')
 EFFS = {'up', 'new', 'dn', 'risk'}
 
 
-ASTRA = os.environ.get('RADAR_CARD_AI') == 'astra'   # 12/29 석스님 "과도한 연산 써가면서 … 날리지 말고": 유료 API 대신 구독 아스트라 CLI
+AI = os.environ.get('RADAR_CARD_AI')     # astra = 모두 아스트라, opus = 모두 오퍼스(시험), split = 회사마다 정한 AI(readers.py). 셋 다 구독이고 막히면 아스트라
+ASTRA = AI in ('astra', 'opus', 'split')   # 12/29 석스님 "과도한 연산 써가면서 … 날리지 말고": 유료 API 대신 구독 아스트라 CLI
+
+
+def sub_call(meter, label, model, system, blocks, **k):
+    import readers
+    if (AI if AI != 'split' else readers.who(label.split()[0])) == 'opus':
+        try:
+            out, m, u = readers.opus('\n\n'.join(system) + '\n\n아래에 원문과 물음이 모두 있다. 처음부터 끝까지 읽고 그것만 근거로 쓴다.\n\n'
+                                     + '\n\n'.join(b[0] if isinstance(b, tuple) else b for b in blocks))
+            meter.calls.append({'label': label, 'model': m, 'batch': False, 'key': 'cli', 'in': u['in'], 'out': u['out'], 'cache_write': 0,
+                                'cache_read': u['cached'], 'usd': 0.0, 'tokens': u['in'] + u['out']})
+            print(f"  {label}: 오퍼스 {u['in'] + u['out']}토큰")
+            return out
+        except RuntimeError as e:
+            print(f'  {label}: {e}. 아스트라가 대신 읽음')
+    return astra_call(meter, label, model, system, blocks, **k)
 
 
 def astra_call(meter, label, model, system, blocks, max_tokens=0, think_budget=None, **k):
@@ -99,7 +115,7 @@ def astra_call(meter, label, model, system, blocks, max_tokens=0, think_budget=N
 
 ASTRA_MODEL = 'gpt-6.3-astra'
 if ASTRA:
-    CA.call = astra_call
+    CA.call = sub_call
 CALL = CA.call   # 시험(api_card_test.py)이 가짜로 바꿔 끼운다
 
 SYS_EXTRACT = """너는 실적 발표 '사실 장부' 추출기다. 아래 원문 묶음(녹취 발언 줄 P·Q, 보도자료 문단 R, IR 준비 원고 문단 X — 줄마다 [위치])만 근거로 쓴다.
@@ -616,7 +632,8 @@ def make_card(tk, key, digest, press, prepared_txt, prev, meter, log=print):
                                'pass_rate': round(ok_q / qn, 3) if qn else None}
     sec = round(time.time() - t0, 1)
     tok = {k: sum(c[k] for c in meter.calls) for k in ('in', 'out', 'cache_write', 'cache_read')}
-    card['cost'] = {'calls': len(meter.calls), **tok, 'usd': meter.usd, 'sec': sec, **({'astra_tokens': sum(c.get('tokens') or 0 for c in meter.calls)} if ASTRA else {})}
+    toks = lambda ai: sum(c.get('tokens') or 0 for c in meter.calls if c['model'].startswith(ai))
+    card['cost'] = {'calls': len(meter.calls), **tok, 'usd': meter.usd, 'sec': sec, **({'astra_tokens': toks('gpt'), 'opus_tokens': toks('claude')} if ASTRA else {})}
     return card
 
 
@@ -849,7 +866,7 @@ def main():
         if c:
             done.append({'key': k, 'facts': c['check']['quotes']['n'], 'quotes_ok': c['check']['quotes']['ok'],
                          'retried': c['check']['quotes']['retried'], 'emptied': c['check']['quotes']['emptied'],
-                         'check_ok': c['check']['ok'], 'errors': c['check']['errors'][:5], **{k_: c['cost'].get(k_) for k_ in ('calls', 'in', 'cache_read', 'out', 'astra_tokens')}, 'usd': c['cost']['usd'], 'sec': c['cost']['sec']})
+                         'check_ok': c['check']['ok'], 'errors': c['check']['errors'][:5], **{k_: c['cost'].get(k_) for k_ in ('calls', 'in', 'cache_read', 'out', 'astra_tokens', 'opus_tokens')}, 'usd': c['cost']['usd'], 'sec': c['cost']['sec']})
         else:
             done.append({'key': k, 'failed': True})
     st = {'at': now().isoformat(timespec='seconds'), 'mode': 'test' if a.test else ('only' if a.only else 'auto'), 'cards': done, 'stop': stop,
