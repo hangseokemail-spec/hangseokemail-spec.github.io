@@ -145,7 +145,7 @@ def settle(led, rs, by):
 def line(c, full=True):
     o = c['order']
     if not full and c.get('from'):   # 옛 데이터 뱅크에서 옮긴 것은 이름과 가른 것만. 전문은 find
-        return f"- {c['id']} {c['name']} ({o[0]['on']}~{o[-1]['on']}) 가른 것: {c['turned']}"
+        return f"- {c['id']} {c['name']} ({o[0]['on']}~{o[-1]['on']}) 가른 것: {c['turned'].split('다. ')[0].rstrip('.')}"
     return f"- {c['id']} {c['name']} ({o[0]['on']}~{o[-1]['on']}, {c.get('shape')}) 차례: " + ' > '.join(f"{e['on']} {e['what']}" for e in o) + f" / 좋았던 것: {c.get('good')} / 나빴던 것: {c.get('bad')} / 가른 것: {c['turned']}" + ('' if c['state'] == '확인' else ' [대조 전. 쓰려면 다시 확인]')
 
 
