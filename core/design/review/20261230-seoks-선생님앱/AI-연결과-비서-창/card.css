@@ -10,11 +10,13 @@
 .go2{width:100%;height:44px;border:0;border-radius:10px;background:var(--ink);color:#fff;font-size:15px;font-weight:700}.go2.q{background:#fff;color:var(--ink);border:1px solid #cbb594}.go2:disabled{background:#eadfcc;color:#6b5b50}
 .sm{height:36px;border:0;background:none;padding:0;font-size:13px;font-weight:700;color:var(--ink);text-decoration:underline;text-underline-offset:4px}.fx{display:flex;justify-content:space-between;height:36px}.fx button+button{margin-left:auto}
 .lk1 .cos{gap:14px}.lk1 .kp{height:106px;bottom:54px}.nb{position:absolute;left:0;bottom:26px;font-size:13px;font-weight:600;color:var(--sub);white-space:nowrap}
-.tall{height:406px}.tall p{min-height:0}
-.cd label{font-size:13px;font-weight:600;color:var(--sub);margin:0!important}.cd .kl{height:40px}.cd .kr .go2{width:110px}
+.tall{height:286px}.tall p{min-height:0}
 .cd .fr{margin-top:14px}.cd .fr p{white-space:normal;min-height:0;margin:3px 0 0}
-.fr.calm{border-left-color:#cbb594;background:#f4ecdd}.fr.calm b{color:var(--ink)}
 .cd .fx.b{position:absolute;left:20px;right:20px;bottom:10px}
-.who2{position:absolute;left:0;right:0;top:550px;bottom:30px;border-radius:12px;background:url(그림/cloth.webp) 50% 50%/cover #17452f;box-shadow:0 3px 10px #4a301c40;display:flex;align-items:center;gap:24px;padding:0 26px;color:#f7efd8}
+.who2{position:absolute;left:0;right:0;height:106px;bottom:54px;border-radius:12px;background:url(그림/cloth.webp) 50% 50%/cover #17452f;box-shadow:0 3px 10px #4a301c40;display:flex;align-items:center;gap:24px;padding:0 26px;color:#f7efd8}
 .who2 div{background:#f7efd8;color:var(--ink);width:176px;height:76px;display:flex;align-items:baseline;justify-content:center;gap:8px;padding-top:24px;box-shadow:0 2px 6px #0005,inset 0 0 0 5px #f7efd8,inset 0 0 0 6px #dccda8}.who2 b{font-size:18px}.who2 span{font-size:13px;font-weight:600;color:var(--sub)}.who2 p{font-size:15px;font-weight:600}
 @media (prefers-reduced-motion:reduce){.cd em:before{animation:none!important}}
+/* 맡기는 차례: 위에서부터 먼저. 누르면 맨 위로 */
+.od2{position:absolute;left:0;right:0;top:430px;bottom:30px;height:auto!important}.od2 ol{list-style:none;margin:8px 0 0;padding:0}.od2 #od{display:block}.od2 li{height:44px;display:flex;align-items:center;gap:12px;border-top:1px solid #dccda8;font-size:15px;font-weight:600}.od2 li i{font-style:normal;font-size:18px;font-weight:700;width:18px;color:var(--main-deep)}.od2 li button{margin-left:auto;height:44px;border:0;background:none;padding:0;font-size:13px;font-weight:700;color:var(--ink);text-decoration:underline;text-underline-offset:4px}.od2 #od p{position:absolute;left:20px;right:20px;bottom:14px;margin:0;font-size:13px;font-weight:600;line-height:20px}
+.od2 li:before{display:none!important}.od2 li{height:48px}.od2 li button{height:48px}
+.od2 li.off2{color:var(--sub)}.od2 li.off2 span{margin-left:auto;font-size:13px}

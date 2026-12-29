@@ -35,3 +35,5 @@
 .fr{border-left:4px solid var(--go);background:#fdf0ea;border-radius:0 9px 9px 0;padding:12px 14px}.fr b{font-size:15px;color:var(--main-deep)}.fr p{font-size:15px;font-weight:600;line-height:22px;margin-top:3px}
 .dr.hot{animation:hot 1.4s both}@keyframes hot{0%,60%{background:#ffe9a8}}
 @media (prefers-reduced-motion:reduce){.sp3 li.n:before,.dr.hot{animation:none}}
+.wn .hush{font-size:13px;line-height:20px;color:var(--sub);font-weight:600;margin-top:12px}.re button{height:44px;border:1px solid #cbb594;border-radius:10px;background:#fff;color:var(--ink);font-size:15px;font-weight:700;padding:0 18px}
+.wn .bt{flex-wrap:wrap}.wn .bt button:last-child{flex:0 1 auto}
