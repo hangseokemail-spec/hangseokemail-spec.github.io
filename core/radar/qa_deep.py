@@ -135,6 +135,9 @@ def run_neon(a):
         ci = jl(os.path.join(L, 'radar', 'calls_in', key + '.json'), {}) or {}
         nb = len(ci['qa'])
         r = K.run_gemini(SYS, {'콜': key, '덩어리 수': nb, '문답': bundle(ci)}, int(rest))
+        if r.get('error') and K.QUOTA.search(r['error']):      # 네온 한도면 아스트라가 나눠 맡는다(12/29 10:23)
+            rest = a.budget_s - (D.datetime.now() - t0).total_seconds()
+            r = K.run_gpt(SYS, {'콜': key, '덩어리 수': nb, '문답': bundle(ci)}, int(max(60, rest)))
         x = r.get('data')
         if isinstance(x, str):
             try:
