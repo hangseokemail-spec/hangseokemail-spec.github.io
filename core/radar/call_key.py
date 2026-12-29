@@ -191,6 +191,8 @@ def faults(d, txt):
                 bad.append((f'points.{i}.n', f'{k} {top}자 이하여야 함'))
         if not re.search(r'\d', n.get('now') or '') or not n.get('lab'):
             bad.append((f'points.{i}.n', 'now에 숫자가 없거나 lab이 비어 있음. 숫자가 없으면 n을 null로'))
+        if any(re.search(r'\s약$', n.get(k) or '') for k in ('was_at', 'now_at')):
+            bad.append((f'points.{i}.n', "'약'은 now나 was에 붙이고 시점 칸에는 시점만"))
         if n.get('was') and unit(n['was']) != unit(n.get('now') or ''):
             bad.append((f'points.{i}.n', 'was와 now의 단위가 다름'))
         for k in ('was', 'now', 'lab'):
