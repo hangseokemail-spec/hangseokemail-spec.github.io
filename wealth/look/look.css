@@ -430,7 +430,7 @@ h3,.tk dt{text-wrap:balance}
 @media(max-width:640px){#src .stp.gd p{grid-template-columns:1fr}#pb~#src .cl button,.cl button{grid-template-columns:minmax(0,auto) minmax(5.2em,1fr) 3em}.cl button b{overflow-wrap:break-word}.cl button span{text-align:right}}
 @media(max-width:640px){#pb .wt .ho .b>span{line-height:1.4}}
 @media(min-width:1100px){#pb .wt .ho{grid-auto-rows:minmax(min-content,auto);align-content:stretch}#pb .wt .ho>*{grid-template-columns:minmax(0,1.15fr) minmax(0,3.3fr) minmax(0,1.35fr)}}
-@media(min-width:1100px) and (max-height:860px){#pb .wt .tk4 .pk>span{display:none}#pb .tl .fam small{display:none}#pb .tl .fig{min-height:100px}#pb .tl .fam{gap:3px;margin-top:4px}}
+@media(min-width:1100px) and (max-height:860px){#pb .tl .fam small{display:none}#pb .tl .fig{min-height:100px}#pb .tl .fam{gap:3px;margin-top:4px}}
 dialog{font-family:"Pretendard Variable",Pretendard,'Apple SD Gothic Neo','Malgun Gothic',sans-serif;word-break:keep-all}
 @media(max-width:640px){#pb .wt .ho .hh0{display:flex;justify-content:space-between;align-items:baseline}#pb .wt .ho .hh0 h2:nth-child(3){display:block}#pb .wt .ho .hh0 h2:nth-child(3) span{display:none}}
 #pb .wk i{display:inline-block;width:9px;height:9px;background:#43408a;margin:0 4px 0 0}#pb .wk i.e{background:#b9b6dc;margin-left:8px}
@@ -443,3 +443,6 @@ dialog,#main{word-break:keep-all}
 #pb .en button{grid-template-columns:8.2em minmax(0,1fr) 2.8em}
 @media(max-width:360px){#pb .keys{grid-template-columns:1fr!important}#src .lst:not(.cl) button{grid-template-columns:28px minmax(0,1fr) auto 3.2em;gap:0 6px;font-size:13.5px}#src .lst:not(.cl) svg{width:28px;height:28px}#pb .en button{grid-template-columns:8.2em minmax(0,1fr) 2.8em!important}#src .cl button{font-size:13px;gap:0 6px}}
 #pb .rmid span{word-break:keep-all;overflow-wrap:normal;letter-spacing:-.04em}
+#pb .rest{font-size:calc(18px*var(--z));font-weight:700;line-height:1.4;padding:0 0 10px;margin:0}#pb .rest small{font-weight:500;color:var(--sub)}
+#pb .wt{grid-template-rows:auto auto minmax(0,1fr)}#pb .tr.few{grid-template-rows:auto minmax(0,1fr)}
+#pb .dy .lt{margin:0;padding:0 0 8px;font-size:calc(var(--t5)*var(--z));color:#38363c}#pb .wt .ho .b s.mo{text-decoration:none;color:var(--sub);white-space:nowrap}
