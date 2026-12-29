@@ -163,3 +163,6 @@ tx-p{display:block}.pg4{--k:1;--lh:1.65;--s:1}
   .bn4{display:block}.bn4 section,.bn4 section+section{padding:12px 0;border-left:0}.bn4 section+section{border-top:1px solid var(--rule)}
   .ft4{grid-template-columns:1fr 1fr}.ft4 .src4{grid-column:1/-1;grid-row:1;border-bottom:1px solid var(--rule)}.src4 ul{position:static;transform:none;width:auto;max-width:none;border:0;padding:0 0 8px}.ft4 a span{white-space:normal}.ft4>span{display:none}
 }
+.pg4 .z4{font-size:0;line-height:0;letter-spacing:0!important;word-spacing:0!important}
+@media (min-width:1100px) and (min-height:821px){.pg4 .ah4>p{margin-top:4px}}
+@media (min-width:800px) and (max-height:720px){.pg4 .s3-back{padding-block:0;margin-block:0}.pg4 .ah4 h1{font-size:26px}.pg4 .ah4{padding-bottom:4px}.pg4 .bn4 section{padding-block:3px}}
