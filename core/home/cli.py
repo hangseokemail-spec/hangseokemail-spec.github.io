@@ -38,6 +38,23 @@ def agy_exe():
     return c
 
 
+def claude_exe():
+    c = shutil.which('claude.exe') or shutil.which('claude')
+    if c and os.name == 'nt' and not c.lower().endswith('.exe'):
+        g = sorted(glob.glob(os.path.join(os.path.dirname(c), 'node_modules', '@anthropic-ai', 'claude-code*', '**', 'claude.exe'), recursive=True))
+        return g[0] if g else None      # claude.cmd는 cmd 따옴표 문제가 있어 쓰지 않는다
+    return c
+
+
+# 구독으로 글만 읽고 답한다. 도구, 설정, 확장, 대화 저장을 모두 끈다. 지시문은 표준 입력으로.
+CLAUDE_SAFE = ['-p', '--tools', '', '--strict-mcp-config', '--setting-sources', '', '--disable-slash-commands', '--no-session-persistence', '--output-format', 'json']
+
+
+def claude_env(env):
+    """유료 API로 새지 않게 키와 다른 창구 설정을 뺀다. 남는 것은 그 컴퓨터에 로그인된 구독뿐이다."""
+    return {k: v for k, v in env.items() if not k.upper().startswith(('ANTHROPIC_', 'CLAUDE_CODE_USE_', 'CLAUDECODE'))}
+
+
 NEON_MIN = 5      # 5시간 칸이 이만큼(%)도 안 남았으면 부르지 않는다. 긴 일은 도중에 바닥나 '권한 거부'나 빈 답처럼 끝난다(12/28 22:46)
 KST = dt.timezone(dt.timedelta(hours=9))
 
