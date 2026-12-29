@@ -57,7 +57,7 @@ async function loadHouse() {
   }
   for (const f of DECK) RM.lounge.seats.push([...toS(...f), 'S', 'deck', 1]);
   for (const q of m.seats) if (q.front) FRONT[q.id] = q.front.flatMap(frontCols);
-  BLK = HE.blocks.map(b => ({ x0: b.rect[0], x1: b.rect[2], y0: Yp(b.rect[1], b.h), y1: Yp(b.rect[3]), chair: b.chair, r: b.rect }));
+  BLK = HE.blocks.map(b => ({ x0: b.rect[0], x1: b.rect[2], y0: Yp(b.rect[1], b.h), y1: Yp(b.rect[3]), chair: b.chair, r: b.rect, id: b.id }));
 }
 const KROOM = { code: 'dev', research: 'research', write: 'dev', art: 'media', archive: 'research', meet: 'meet', deliver: 'lounge', lead: 'meet', school: 'dev', media: 'media', post: 'post', broadcast: 'post' };   // 12/19 방송실 → 우편함(옛 보고 broadcast도 우편함)
 const KNAME = { code: '코드', research: '조사', write: '글', art: '그림', archive: '자료', meet: '회의', deliver: '배달', lead: '나누기', school: '학교', media: '음악·영상', ask: '석스님께 물음', post: '편지·전달', broadcast: '편지·전달' };
@@ -273,6 +273,7 @@ function hide(c, x, y, bob, flip) {
   // 12/20 석스님 "의자 위에 둥둥 … 침대 위에도 떠 있고 … 딱 앉아 있게": 자리에 닿아 있을 때 그 자리의 등받이·이불 높이(house.json cut)만큼 아래를 비워 바닥 그림의 등받이·이불이 몸 앞에 오게
   if (c.cut && !c.path.length && c.room && (seated(c) || c.pose === 'sleep') && !(c.sitT > 0)) H.push([-10, SZ - c.cut, SZ + 10, SZ + 20]);
   for (const b of BLK) {
+    if (WRSeats.hid(b.id)) continue;
     if (b.y1 <= y + 1 || b.x1 <= L + 6 || b.x0 >= L + SZ - 6 || b.y0 >= T + SZ) continue;
     if (b.chair && Math.abs(x - (b.x0 + b.x1) / 2) < 21 && Math.abs(y - (b.y1 - 6.8)) < 18 && (c.face && c.face !== 'S' || c.dest?.face !== 'S')) continue;
     H.push([b.x0 - L, b.y0 - T, b.x1 - L, b.y1 - T]);
@@ -1462,7 +1463,7 @@ function untangleTags() {
     { const lo = window.WRFuel?.lowOf(c.m.base || c.m.id); if (t && lo != null) t.dataset.low = lo + '%'; else if (t) delete t.dataset.low; }
     c.el.classList.toggle('mini', (innerWidth < 641 || !WRMe.named(data, c.m.base || c.m.id)) && !c.st.asking && c.st.state !== 'wait' && !!BOARD.of[c.m.id] && (innerWidth < 901 || innerHeight > innerWidth || Object.values(chars).some(o => o !== c && !o.el.hidden && o.room === c.room && o.st.state === 'work')));
     c.el.classList.toggle('tiny', c.room === 'dev' && c.el.classList.contains('mini') && (innerWidth < 641 || Object.values(chars).filter(o => !o.el.hidden && o.room === 'dev').length > 3));   // 개발실이 붐비면 일 표시를 줄여 서로 겹치지 않게
-    c.el.classList.toggle('dense', innerWidth < 641 && c.el.classList.contains('tiny') && Object.values(chars).filter(o => !o.el.hidden && o.room === 'dev').length > 4);   // 휴대폰에서 다섯부터는 일 표시가 얼굴을 덮으므로 방을 눌러 넓혔을 때만 보임
+    c.el.classList.toggle('dense', innerWidth < 641 && (c.room === 'dev' || c.room === 'lounge') && !c.st.asking);   // 휴대폰 전체 지도에서는 표식이 얼굴을 덮으므로 방 이름의 사람 수만 둠. 방을 누르면 보임(디자인팀 12/30)
     c.el.classList.toggle('goal2', innerWidth < 641 && c.el.classList.contains('mini') && WRMe.named(data, c.m.base || c.m.id));
     if (!t || !t.offsetWidth) continue;   // display:none(쉬는 중 이름표 숨김)은 빼고
     if (c.el.classList.contains('mini') && !c.el.classList.contains('sel')) { t.style.setProperty('--ty', '0px'); t.style.setProperty('--tx', '0px'); t.dataset.tx = 0; const q = t.getBoundingClientRect(); const e = c.el.getBoundingClientRect(); minis.push({ t, foot: e.bottom, head: { x0: e.left + e.width * .15, x1: e.right - e.width * .15, y0: e.top + e.height * .1, y1: e.top + e.height * .6 }, x0: q.left, x1: q.right, y0: q.top, y1: q.bottom }); continue; }   // 표식만 있는 이름표는 제 머리 위에 둔다
@@ -1809,7 +1810,7 @@ function paintLawn() {   // 마당 잔디: 겨울엔 누런 들잔디, 봄에 �
 }
 /* 12/20 석스님 "꽃이 너무 구려.. 정말 진짜 꽃을 모델로 해서 실물같이" · "실제 마당 정원에 심는 꽃들 화초 들을 기준으로 사진 같은 실사" · "겨울에도 꽃피는 애들 … 군데군데 … 눈 오면 그 위에 눈이 덮힌 모습"
    → 코드로 그리던 네모 화단(garden.js)을 빼고, 같은 화단 자리에 철마다 다른 실사 마당 그림(img/house1/season/<철>.webp, 집 안은 그대로)을 날짜(KST)로 바꿔 깐다. 눈은 같은 화단에 눈이 덮인 whole-snow.webp를 쌓인 만큼 겹침(paintShade) */
-const SEASONS = [['late', '02-01'], ['spring', '03-26'], ['early', '05-11'], ['summer', '06-26'], ['autumn', '09-16'], ['winter', '11-21']], SEAV = 2;
+const SEASONS = [['late', '02-01'], ['spring', '03-26'], ['early', '05-11'], ['summer', '06-26'], ['autumn', '09-16'], ['winter', '11-21']], SEAV = 3;
 const seasonOf = ms => { const d = new Date(ms + 9 * 3600e3).toISOString().slice(5, 10); let k = 'winter'; for (const [s, from] of SEASONS) if (d >= from) k = s; return k; };
 let SEAK = '';
 function paintSeason(ms) { const k = seasonOf(ms); if (k === SEAK) return; SEAK = k; const u = `img/house1/season/${k}.webp?v=${SEAV}`, im = new Image();
