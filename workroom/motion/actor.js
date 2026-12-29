@@ -2,6 +2,7 @@
    바깥(집 화면)은 땅 위의 자리와 방향, 속도만 준다. 발은 땅에 붙고, 무게와 흔들림은 여기서 셈한다.
    단위: 몸 안은 키 1, 땅은 지도 바닥 단위(HPX = 키 1이 지도 몇 px인가) */
 import * as THREE from 'three';
+import { dress } from './glb.js';
 const { sin, cos, abs, min, max, PI, exp, hypot, sqrt, atan2, sign } = Math;
 export const HPX = 40, PITCH = 11 * PI / 180, GROUND = .85;
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), clamp = (x, a, b) => min(b, max(a, x)), lerp = (a, b, t) => a + (b - a) * t;
@@ -14,10 +15,10 @@ export const REST = {
   crx: 0, cry: 0, crz: 0, nrx: 0, nry: 0, nrz: 0,         // 가슴, 머리(x 앞으로 숙임, y 돌림, z 옆으로 기울임)
   lx: -.262, ly: .245, lz: .05, rx: .262, ry: .245, rz: .05,   // 두 손 자리(몸을 똑바로 세웠을 때 기준)
   fl: 0, fr: 0, flz: 0, frz: 0, ftl: 0, ftr: 0,          // 발 들기, 앞으로 내밀기, 발끝 들기
-  s: 1, ear: 0, tail: 0, tside: 0,                       // 눌림과 늘어남, 귀 눕힘, 꼬리 들기, 꼬리 옆으로
+  s: 1, ear: 0, tail: 0, tside: 0, lie: 0,                       // 눌림과 늘어남, 귀 눕힘, 꼬리 들기, 꼬리 옆으로
   eye: 1, lx2: 0, ly2: 0, brow: 0, bang: 0, mouth: 0, blush: .22, smile: .5, lid: 0 };
 const SPR = { hx: [3, .8], hy: [3.4, .62], hz: [3, .8], hrx: [2.6, .6], hry: [2.6, .7], hrz: [2.6, .6], crx: [3, .6], cry: [3, .65], crz: [3, .6], nrx: [3.4, .58], nry: [3.2, .7], nrz: [3, .55],
-  lx: [4, .66], ly: [4, .62], lz: [4, .66], rx: [4, .66], ry: [4, .62], rz: [4, .66], s: [5, .42], ear: [4, .4], tail: [2, .45], tside: [2, .5], eye: [9, 1], lx2: [7, 1], ly2: [7, 1], brow: [6, .8], bang: [6, .8], mouth: [8, .8], blush: [2, 1], smile: [6, 1], fl: [6, .8], fr: [6, .8], flz: [4, .7], frz: [4, .7], ftl: [5, .6], ftr: [5, .6], lid: [8, 1] };
+  lx: [4, .66], ly: [4, .62], lz: [4, .66], rx: [4, .66], ry: [4, .62], rz: [4, .66], s: [5, .42], ear: [4, .4], tail: [2, .45], tside: [2, .5], eye: [9, 1], lx2: [7, 1], ly2: [7, 1], brow: [6, .8], bang: [6, .8], mouth: [8, .8], blush: [2, 1], smile: [6, 1], fl: [6, .8], fr: [6, .8], flz: [4, .7], frz: [4, .7], ftl: [5, .6], ftr: [5, .6], lid: [8, 1], lie: [1.1, .95] };
 const KEYS = Object.keys(REST);
 
 const std = (color, o = {}) => new THREE.MeshStandardMaterial({ color, roughness: .55, ...o });
@@ -79,11 +80,10 @@ export class Actor {
     }
     mk('t0', J.t0, h, J.hips); mk('t1', J.t1, bone.t0, J.t0); mk('t2', J.t2, bone.t1, J.t1);
     this.bone = bone; this.scene.updateMatrixWorld(true);
-    this.skel = new THREE.Skeleton(B.bones.map(n => bone[n]));
-    this.mat = skin(B); this.body = {};
+    this.body = {}; if (B.model) this.fit = dress(this); else { this.skel = new THREE.Skeleton(B.bones.map(n => bone[n])); this.mat = skin(B); }
     for (const q of ['lo', 'hi']) if (B[q]) { const s = new THREE.SkinnedMesh(geom(B[q]), this.mat); s.frustumCulled = false; s.bind(this.skel, new THREE.Matrix4()); this.root.add(s); this.body[q] = s; }
     if (B.fur && this.body.hi) for (let i = 1; i <= 7; i++) { const f = new THREE.SkinnedMesh(this.body.hi.geometry, furry(B, i / 7)); f.frustumCulled = false; f.bind(this.skel, new THREE.Matrix4()); this.body.hi.add(f); }
-    this.quality('hi'); this.face();
+    this.quality('hi'); if (B.face) this.face();
     this.yArm = { l1: hypot(J.fa[0] - J.ua[0], J.fa[1] - J.ua[1]), l2: hypot(J.ha[0] - J.fa[0], J.ha[1] - J.fa[1]) };
   }
   quality(q) { for (const k in this.body) this.body[k].visible = k === q || !this.body[q]; }
@@ -184,11 +184,11 @@ export class Actor {
     const p = this.p, b = this.bone, br = sin(this.t * (M.breath || 1.9)) * .006;
     // 눌림과 늘어남: 부피는 그대로. 공중에서는 빠를수록 길어진다
     const sq = clamp(p.s + clamp(abs(this.airV) * .07, 0, .1) * (this.air > 0 ? 1 : 0), .72, 1.25), sx = 1 / sqrt(sq);
-    this.sq.scale.set(sx, sq, sx); this.root.rotation.y = yaw - .3 * sin(yaw) * (this.flat ? 0 : 1); this.root.position.y = this.air + (this.base || 0);
+    this.sq.scale.set(sx, sq, sx); this.root.rotation.y = yaw - .3 * sin(yaw) * (this.flat ? 0 : 1); this.root.position.y = this.air + (this.base || 0); this.root.rotation.x = -.87 * p.lie;   // 눕기: 머리가 지도의 위쪽으로 가고 얼굴은 보인다
     const J = this.B.joint, H = b.hips; H.position.set(J.hips[0] + p.hx + G.hx, J.hips[1] + p.hy + G.hy, J.hips[2] + p.hz); H.rotation.set(p.hrx + G.hrx, p.hry + G.hry, p.hrz + G.hrz);
     b.chest.rotation.set(p.crx - br * 2, p.cry + G.cry, p.crz + G.crz + G.crz2); b.chest.scale.setScalar(1 + br);
     b.head.rotation.set(-.03 + p.nrx - (p.hrx + G.hrx) * .55 - p.crx * .3, p.nry - (G.hry + G.cry) * .8, p.nrz + G.nrz - G.crz2);
-    this.arms(p, G); H.updateMatrix(); this.legs(p, legs, d); this.second(dt, af, al, w, ph); this.expression(dt); this.tickFx(dt);
+    this.arms(p, G); H.updateMatrix(); this.legs(p, legs, d); this.second(dt, af, al, w, ph); if (this.B.face) this.expression(dt); this.fit?.(); this.tickFx(dt);
   }
   arms(p, G) {
     const b = this.bone, J = this.B.joint, c = J.chest, { l1, l2 } = this.yArm, u = V(), q = V(), bd = V(), P = V();
@@ -232,7 +232,7 @@ export class Actor {
   carry(name, on, at, dt, heavy = 0) {
     const g = this.prop(name); g.w += ((on ? 1 : 0) - g.w) * min(1, dt * 12); g.visible = g.w > .04; if (!g.visible) return; const c = this.bone.chest, R = V(), L = V(); this.root.updateMatrixWorld(true);
     this.bone.haR.getWorldPosition(R); this.bone.haL.getWorldPosition(L); this.root.worldToLocal(R); this.root.worldToLocal(L);
-    const t = at === 'R' ? R : at === 'L' ? L : R.add(L).multiplyScalar(.5); if (heavy) t.y += -.02; t.add(V(...(this.offs || [0, 0, 0]))); g.position.copy(t); g.rotation.set(at === 'C' ? this.p.crx + this.p.hrx : .1, 0, 0); g.scale.setScalar(max(.01, g.w));
+    const t = at === 'R' ? R : at === 'L' ? L : R.add(L).multiplyScalar(.5); if (heavy) t.y += -.02; t.add(V(...(this.offs || [0, 0, 0]))); t.z += this.B.reach || 0; g.position.copy(t); g.rotation.set(at === 'C' ? this.p.crx + this.p.hrx : .1, 0, 0); g.scale.setScalar(max(.01, g.w));
     if (name === 'mug') this.steam = { x: g.position.x, y: g.position.y + .07, z: g.position.z };
   }
 }
