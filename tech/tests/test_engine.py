@@ -50,4 +50,29 @@ for _ in range(60):
     if '200일선과 50일선 위' in s:
         assert c[-1] > m200[-1] and c[-1] > m50[-1]
 assert seen == {0, 1, 2, 3, 4, 5}
+
+# 종가 대조. 같으면 통과, 하루만 다르면 멈춤, 분할처럼 앞날까지 같은 배율이면 통과, 값이 없으면 모름
+D = ['2026-12-22', '2026-12-23', '2026-12-24', '2026-12-28']
+P = dict(zip(D, [100.0, 102.0, 101.0, 104.0]))
+of = lambda k, last=1: {d: v * k * (last if d == D[-1] else 1) for d, v in P.items()}
+assert E.apart(P, of(1.002), D[-1]) == '' and E.apart(P, of(4), D[-1]) == '' and E.apart(P, of(1.01), D[-1]) == ''
+assert '104.0달러' in E.apart(P, of(1, 1.004), D[-1]) and E.apart(P, of(1, 2), D[-1])
+# 분할 당일: 받은 값은 앞날까지 나눈 값, 알파카는 앞날이 옛 값. 마지막 종가가 같으니 통과
+assert E.apart(P, of(4) | {D[-1]: 104.0}, D[-1]) == ''
+assert E.apart(P, {D[0]: 100.0}, D[-1]) is None and E.apart(P, {D[-1]: 100.0}, D[-1])
+
+F = {t: {'t': D, 'c': list(P.values())} for t in ('AA', 'BB', 'CC')}
+real = E.second
+E.second = lambda ts, day: {'AA': of(1), 'BB': of(1, 1.02)}
+one = E.compare(F, D[-1], {})
+assert one['ok'] == 1 and list(one['hold']) == ['BB'] and one['none'] == ['CC'] and 'fail' not in one
+# 예비 회차에서 알파카가 안 되면 멈춰 둔 회사는 그대로, 날이 바뀌면 풀린다
+E.second = lambda ts, day: '알파카 응답 403'
+two = E.compare(F, D[-1], one)
+assert list(two['hold']) == ['BB'] and two['fail'].startswith('대조 못 함') and E.compare(F, D[-1], one | {'asof': D[0]})['hold'] == {}
+E.second = lambda ts, day: {'AA': of(1), 'BB': of(1)}
+assert E.compare(F, D[-1], two)['hold'] == {}
+E.second = real
+os.environ.pop('ALPACA_API_KEY_ID', None)
+assert E.second(['AA'], D[-1]) == '알파카 키가 없음'
 print('통과')
