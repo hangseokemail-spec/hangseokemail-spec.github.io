@@ -22,11 +22,12 @@ def page(front, ed):
     css = '\n'.join(rd(*(u.lstrip('/').split('/') if u.startswith('/') else ['brief', *u.split('/')])) for u in re.findall(r'<link rel="stylesheet" href="((?!https)[^"?]+)', x))
     doc = json.dumps({'layout': 4, 'edition': ed, 'front': front}, ensure_ascii=False).replace('</', '<\\/')
     js = lambda *p: rd(*p).replace('</script', '<\\/script')  # noqa: E731  주석 속 </script>에서 끊기지 않게
-    fit = js('core', 'ui', 'textfit.js')
-    return f'''<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>석스 브리프 미리보기 {ed}</title>{ext}<style>{css}</style></head>
+    fit, even = js('core', 'ui', 'textfit.js'), js('core', 'ui', 'evenfit.js')
+    return f'''<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>석스 브리프 미리보기 {ed}</title>{ext}<style>{css}
+:root{{--hd:52px}}</style></head>
 <body class="l3"><header class="top"><div class="bar"><span class="brand bf-mast">Seoks <i>Brief</i></span></div></header><main><section class="view on" id="v-front"></section></main>
 <script>const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}}[c])),dayOf=s=>String(s??'').slice(0,10),edDate=e=>e.edition;</script>
-<script>{js('brief', 'front4.js')}</script><script>{fit}</script>
+<script>{even}</script><script>{js('brief', 'front4.js')}</script><script data-engine="even" data-phone="left" data-words data-all data-nowrap="all">{fit}</script>
 <script>const E={doc},go=()=>{{const p=location.hash.slice(1).split('/');BRIEF_SHEET4.show(document.getElementById('v-front'),E,{{art:p[2]}})}};addEventListener('hashchange',go);go()</script></body></html>'''
 
 
@@ -68,7 +69,7 @@ def main():
         assert same(f, {'hot': [{'rank': 1, 'title': '1000대', 'text': ['모두 2.5배, 2.5배다']}]}) == []
         assert len(same(f, {'hot': [{'rank': 1, 'title': '1,000대', 'text': ['2.6배']}]})) == 2
         h = page(f, '2026-12-29')
-        assert 'BRIEF_SHEET4' in h and h.count('<script>') == h.count('</script>') == 4
+        assert 'BRIEF_SHEET4' in h and h.count('</script>') == 5
         print('preview4 시험 통과')
         return 0
     if c and os.path.isdir(c[0]):

@@ -8,7 +8,7 @@
     python3 core/brief/tools/rank4.py front <심사 폴더> <판 날짜> <낼 front.json>
         폴더 안의 글.json, 짝.json, 아스트라.json, 오퍼스.json, 고침.json을 읽어 원고를 만든다
         아스트라.json = {"rank": ["다", …], "same": [["가","사"]], "wrong": [{"id","said","right","url"}], "unknown": […], "late": ["라"], "cut": {"마": "이유"}}
-        오퍼스.json   = {"rank", "same", "edit": {"가": {"title","what","why","watch","body","big","fig"}}, "cut": {}, "editorial": {"title","so","text","why","us","wrong","next"}}
+        오퍼스.json   = {"rank", "same", "edit": {"가": {"title","what","why","watch","body","big","fig"}}, "cut": {}, "editorial": {"title","text":[""],"essay":["문단",…]}}
         cut은 "미국 주식 투자자가 왜 이 글을 봐야 하나"에 설득되지 않은 글. 한쪽만 적어도 순위와 상관없이 싣지 않는다(12/29 13:19 석스님)
         고침.json     = {"wrong": ["0번 지적을 어떻게 했는지", …], "unknown": ["…"], "put": [{"id": "가"나 "총평", "from": "…", "to": "…"}], "drop": {"라": "이유"}, "src": {"가": [{"name","url","at"}]}}
         실을 글의 지적(wrong, unknown)마다 어떻게 했는지 한 줄이 있어야 '대조함' 표시를 넣는다. 윤문에서 숫자가 바뀐 글이 있으면 멈춘다

@@ -3,7 +3,6 @@
     python3 말씀검사.py <front.json> | python3 말씀검사.py selftest
 기계가 거르는 것은 칸과 낱말뿐이다. 문장이 바로 읽히는지, 그래프가 한 문장으로 무엇을 말하는지는 끝에 뽑아 준 줄을 사람이 읽고 정한다."""
 import json, re, sys
-LIM = dict(title=34, so=80)
 MADE = re.compile(r'읽는 ?데 (약 )?\d+분|글쓴 AI|다듬은 AI|AI들이 (보낸|쓴)|AI \d+곳이|(오퍼스|아스트라|네온|피클|그록봇|뮤즈)(가|이) (씀|쓴|골)')
 KR = re.compile(r'금융위|금감원|국내|코스피|코스닥|한국')
 def L(v): return v if isinstance(v, list) else []
@@ -19,13 +18,9 @@ def firms(o, p, us, lo, hi):
 def check(f):
     o, see, r, H = [], [], f.get('editorial') or {}, L(f.get('hot'))
     if f.get('kind') != 'study':
-        for k, n in LIM.items(): fits(o, 'editorial', r, k, n)
-        if not 2 <= len(L(r.get('why'))) <= 3: o.append('editorial.why 까닭 둘이나 셋')
-        for i, w in enumerate(L(r.get('why'))):
-            for k, n in dict(show=13, label=24, h=20, p=70).items(): fits(o, f'editorial.why[{i}]', w, k, n)
-        firms(o, 'editorial', r.get('us'), 2, 4)
-        if not 1 <= len(L(r.get('wrong'))) <= 2 or any(len(t) > 50 for t in L(r.get('wrong'))): o.append('editorial.wrong 한두 문장, 50자까지')
-        if not 1 <= len(L(r.get('next'))) <= 3 or any(not re.fullmatch(r'20\d\d\.\d\d\.\d\d', str(n.get('at'))) or len(str(n.get('t') or '')) > 26 for n in L(r.get('next'))): o.append('editorial.next 날짜 2027.01.10 꼴로 하나에서 셋, 설명 26자까지')
+        fits(o, 'editorial', r, 'title', 34); W = [str(p) for p in L(r.get('essay'))]
+        if not 5 <= len(W) <= 7: o.append('editorial.essay 사설 다섯에서 일곱 문단')
+        see += [f'총평 {i + 1}문단 논지: {re.split(r"(?<=[다까요][.])", p)[0]}' for i, p in enumerate(W)]
         for i, h in enumerate(H):
             p = f'{i + 1}위'
             firms(o, p, h.get('us'), 1, 3)
@@ -40,7 +35,7 @@ def check(f):
 if __name__ == '__main__':
     if sys.argv[1:] == ['selftest']:
         u = [dict(name='가', t='LNG', way='유리', why='까닭')]
-        g = dict(editorial=dict(title='결론', so='뜻', why=[dict(show='1', label='가', h='나', p='다')] * 2, us=u * 2, wrong=['신호'], next=[dict(at='2027.01.10', t='발표')]),
+        g = dict(editorial=dict(title='결론', essay=['논지다. 까닭.'] * 5),
                  hot=[dict(title='제목', why='왜', us=u, when='2026.12.28 발표', reporter='앤트로픽 석스', beat='에너지', keys=[1, 2])])
         assert check(g)[0] == [], check(g)[0]
         for k, v in dict(us=[], when='어제', reporter='', keys=[]).items(): assert check(dict(g, hot=[dict(g['hot'][0], **{k: v})]))[0], k

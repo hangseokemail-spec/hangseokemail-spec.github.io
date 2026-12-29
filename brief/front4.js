@@ -26,8 +26,6 @@
   const firms = (L, t) => (L || []).length ? `<section class="us4"><h2>${t}</h2><ul style="--n:${L.length}">${L.map(firm).join('')}</ul></section>` : '';
   // 그림이 없는 기사의 자리: 날짜, 무엇, 숫자
   const keys = L => (L || []).length ? `<section class="ky4"><h2>날짜와 숫자</h2><ul data-textfit="off">${L.map(k => `<li><time>${esc(k.at)}</time><span>${esc(k.t)}</span><b>${esc(k.v || '')}</b></li>`).join('')}</ul></section>` : '';
-  // 에둘러 갈 수밖에 없는 글에만 붙는 예측(12/29 13:19 석스님 "애둘러서 줄꺼면 예측이 붙거나"). 사실과 다른 칸에 적는다
-  const guess = h => h.guess ? `<h2 class="h2b">예측</h2><p>${esc(h.guess.say)}</p><small class="gs">그럴 가능성 ${esc(h.guess.p)}%, ${ymd(h.guess.by)}에 확인한다. ${esc(h.guess.wrong)}</small>` : '';
   const AI = '<span class="ai4">기자는 모두 AI입니다</span>';   // 앱에서 이 말은 첫 장 머리 한 곳에만 둔다
   const two = t => String(t || '').split(/(?<=[.?!])\s+/).slice(0, 2).join(' ');
   const mini = f => f && f.rows && f.rows.length < 5 && !f.rows[0].parts ? `<div class="ex2" role="group" data-textfit="off"><small>${esc(f.title)}</small>${bars(f)}</div>` : '';
@@ -76,9 +74,9 @@
   // 이 칸들의 줄 맞춤은 크기를 정한 뒤 여기서 한 번만 한다(textfit이 먼저 줄을 박으면 크기를 바꿀 때 옛 줄이 남는다)
   let sized = '';
   function fit(ev) {
-    const b = document.querySelector('.day4,.op4'); if (!b) return;
-    const key = [innerWidth, innerHeight, b.dataset.n || 'op'].join(); if (ev && ev.type === 'resize' && key === sized && b.dataset.ok) return; sized = key; b.dataset.ok = 1;
-    const P = [...b.querySelectorAll('.wy,.wrap4 p,.jp')], long = () => document.documentElement.scrollHeight > innerHeight;
+    const b = document.querySelector('.day4'); if (!b) return;
+    const key = [innerWidth, innerHeight, b.dataset.n].join(); if (ev && ev.type === 'resize' && key === sized && b.dataset.ok) return; sized = key; b.dataset.ok = 1;
+    const P = [...b.querySelectorAll('.wy,.wrap4 p')], long = () => document.documentElement.scrollHeight > innerHeight;
     // 끝줄이 아닌 줄이 칸의 4% 넘게 남으면 억지로 벌리지 않고 왼쪽에 맞춘다
     const wide = p => { const r = document.createRange(), L = {}, R = p.getBoundingClientRect(); r.selectNodeContents(p); for (const c of r.getClientRects()) { const y = Math.round(c.bottom / 8); const k = L[y] != null ? y : L[y - 1] != null ? y - 1 : y; L[k] = Math.max(L[k] || 0, c.right); }
       return Object.keys(L).map(Number).sort((a, b) => a - b).slice(0, -1).some(y => R.right - L[y] > R.width * .04); };
@@ -86,42 +84,97 @@
     undo(); b.classList.remove('tight'); b.style.removeProperty('--k');
     if (innerWidth < 800) return;
     if (over(1)) b.classList.add('tight');
-    let lo = 0, hi = b.classList.contains('op4') ? 32 : 18; while (lo < hi) { const m = (lo + hi + 1) >> 1; if (over(1 + m / 50)) hi = m - 1; else lo = m; }
+    let lo = 0, hi = 18; while (lo < hi) { const m = (lo + hi + 1) >> 1; if (over(1 + m / 50)) hi = m - 1; else lo = m; }
     for (;; lo--) { undo(); over(1 + lo / 50); even(); if (lo <= 0 || !long()) return; }
   }
   addEventListener('resize', fit); if (document.fonts) document.fonts.ready.then(() => fit());
+  // 기사와 총평은 스크롤 없이 한 화면(12/29 석스님 15:28 "총평은 사설 처럼", 15:29 "한페이지에 잘 맞춰.. 다른 것도 비슷하네").
+  // 본문은 두 단, 옆 칸은 그림과 회사, 아래 띠는 왜와 볼 것. 높이는 화면에 고정하고 page()가 글자 크기, 줄 간격, 문단 사이 차례로 맞춰 두 단과 옆 칸이 같은 선에서 끝나게 한다
+  // 본문 문단이 <p>가 아니라 <tx-p>인 까닭: textfit.js는 글꼴이 다 뜨면 꺼 둔 <p>의 줄 맞춤까지 되돌린다. 이 문단들의 줄은 page()만 맞춘다
+  const NUMS = /\d[\d,.]*(?:조|억|만)?(?:[\d,]+만)?\s?(?:%|달러(?!대))/g, brk = t => t.replace(/(\S)\((?=\d{4}\.)/g, '$1<span class="z4"> </span>(');
+  const lead = t => { const s = esc(t).replace(NUMS, '<b class="n">$&</b>'), m = s.match(/^.*?[다까요]\.(?=\s|$)/); return brk(m ? `<strong>${m[0]}</strong>${s.slice(m[0].length)}` : s); };
+  // 출처 이름은 낱말째 줄을 바꾼다: 사파리는 '사업보고서(10-K)'를 여는 괄호 뒤에서 가른다
+  const whole = t => String(t).split(' ').map(w => [...w].reduce((n, c) => n + (c > '\u1100' ? 1 : .6), 0) <= 10 ? `<tx-n>${esc(w)}</tx-n>` : esc(w)).join(' ');
+  const srcs = h => { const L = h.src || [], one = s => `${s.url ? `<a href="${esc(s.url)}" target="_blank" rel="noopener"><tx-w>${whole(s.name)}</tx-w></a>` : `<b>${whole(s.name)}</b>`}${s.at ? ` <small>${ymd(s.at)}</small>` : ''}`; return L.length > 1 ? `<details class="src4"><summary>출처 ${L.length}곳</summary><ul>${L.map(s => `<li>${one(s)}</li>`).join('')}</ul></details>` : L.length ? `<div class="src4"><div class="o1"><small>출처</small> ${one(L[0])}</div></div>` : '<span></span>'; };
+  const foot4 = (l, h, r) => `<nav class="ft4" aria-label="앞뒤 글" data-textfit="off">${l}${srcs(h)}${r}</nav>`, to = (href, small, t) => `<a href="${href}"><small>${small}</small><span>${esc(t)}</span></a>`;
   function article(e, i, test) {
-    const H = (e.front || {}).hot || [], h = H[i], d = dayOf(edDate(e)), S = study(e), W = S ? '장' : '기사';
-    const go = (k, t) => H[k] ? `<a href="#front/${d}/${k + 1}"><small>${t}</small>${esc(H[k].title)}</a>` : k < 0 && (e.front || {}).editorial ? `<a href="#front/${d}/0"><small>‹ 앞 글</small>오늘의 총평</a>` : `<a href="#front/${d}"><small>${t}</small>${S ? '표지로' : '첫 장으로'}</a>`;
-    return `<article class="s3 s3-art s4-art${S ? ' st-art' : ''}">
-      <p class="s3-back"><a href="#front/${d}">‹ ${S ? '표지' : '첫 장'}</a><span>${test}${day(d)}, ${S ? `${H.length}장 중 ${i + 1}장` : `${i + 1}위`}</span></p>
-      ${S ? `<div class="pg" aria-hidden="true">${H.map((_, k) => `<i${k <= i ? ' class="on"' : ''}></i>`).join('')}</div>` : ''}
-      <header class="ah"><h1 data-textfit="off">${esc(h.title)}</h1><p>${esc(h.what || h.line)}</p>${by(S ? {reporter: S.reporter, beat: S.beat} : h)}</header>
-      <div class="art${h.fig ? '' : ' one'}"><div class="body">${(h.text || []).map(p => `<p data-g>${esc(p)}</p>`).join('')}</div>
-        <div class="side">${fig(h.fig)}${S ? '' : firms(h.us, '영향을 받는 미국 기업')}${S || h.fig ? '' : keys(h.keys)}<div class="chk one"><div>${S && i && i === H.length - 1 ? `<h2>${NUM[H.length] || H.length} 장에서 가져갈 것</h2><ol class="rv">${H.map((x, k) => `<li><b data-textfit="off">${k + 1}</b><p>${esc(x.so)}</p></li>`).join('')}</ol>` : S || !h.why ? `<h2>${S ? '이 장에서 가져갈 것' : '그래서'}</h2><p>${esc(h.so)}</p>` : `<h2>왜 중요한가</h2><p>${esc(h.why)}</p><h2 class="h2b">무엇을 보나</h2><p>${esc(h.watch)}</p>${guess(h)}`}</div></div></div></div>
-      <div class="src"${S || (h.src || []).length ? '' : ' hidden'}>${(h.src || []).length ? '<h2>출처</h2>' : ''}${(h.src || []).map(s => { const t = s.at ? ` (${ymd(s.at)})` : ''; return `<span>${s.url ? `<a href="${esc(s.url)}" target="_blank" rel="noopener">${esc(s.name)}</a>` : `<b>${esc(s.name)}</b>`}${t}</span>`; }).join('')}</div>
-      <nav class="s3-nav" aria-label="다른 ${W}">${go(i - 1, H[i - 1] ? `‹ 앞 ${W}` : '‹ 처음')}${go(i + 1, H[i + 1] ? `다음 ${W} ›` : '모두 읽음')}</nav>
+    const H = (e.front || {}).hot || [], h = H[i], d = dayOf(edDate(e)), S = study(e), W = S ? '장' : '기사', end = S && i && i === H.length - 1;
+    const go = (k, t) => H[k] ? to(`#front/${d}/${k + 1}`, t, H[k].title) : k < 0 && (e.front || {}).editorial ? to(`#front/${d}/0`, '‹ 앞 글', '오늘의 총평') : to(`#front/${d}`, t, S ? '표지로' : '첫 장으로');
+    const band = (S || !h.why ? [[S ? '이 장에서 가져갈 것' : '그래서', h.so]] : [['왜 중요한가', h.why], ['무엇을 보나', h.watch], ...(h.guess ? [['예측', h.guess.say, `그럴 가능성 ${h.guess.p}%, ${ymd(h.guess.by)}에 확인한다. ${h.guess.wrong}`]] : [])]).filter(x => x[1]);
+    const side = `${fig(h.fig)}${S ? '' : firms(h.us, '영향을 받는 미국 기업')}${S || h.fig ? '' : keys(h.keys)}${end ? `<section class="rv4"><h2>${NUM[H.length] || H.length} 장에서 가져갈 것</h2><ol>${H.map((x, k) => `<li><b>${k + 1}</b><p data-textfit="off">${esc(x.so)}</p></li>`).join('')}</ol></section>` : ''}`;
+    return `<article class="s3 s4 pg4${side ? '' : ' solo'}" data-textfit="off">
+      <p class="s3-back" data-textfit="off"><a href="#front/${d}">‹ ${S ? '표지' : '첫 장'}</a><span>${test}${day(d)}, ${S ? `${H.length}장 중 ${i + 1}장` : `${i + 1}위`}</span></p>
+      ${S ? `<div class="pgb" aria-hidden="true">${H.map((_, k) => `<i${k <= i ? ' class="on"' : ''}></i>`).join('')}</div>` : ''}
+      <header class="ah4" data-textfit="off"><h1>${esc(h.title)}</h1><p>${esc(h.what || h.line)}</p>${by(S ? {reporter: S.reporter, beat: S.beat} : h)}</header>
+      <div class="mn4"><div class="tx4">${(h.text || []).map(p => `<tx-p role="paragraph">${brk(esc(p))}</tx-p>`).join('')}</div>${side ? `<div class="sd" style="--f:${((h.fig || {}).rows || []).length}">${side}</div>` : ''}</div>
+      ${end ? '' : `<div class="bn4" data-textfit="off">${band.map(([t, p, q]) => `<section><h2>${t}</h2><p>${esc(p)}</p>${q ? `<small>${esc(q)}</small>` : ''}</section>`).join('')}</div>`}
+      ${foot4(go(i - 1, H[i - 1] ? `‹ 앞 ${W}` : '‹ 처음'), h, go(i + 1, H[i + 1] ? `다음 ${W} ›` : '모두 읽음'))}
     </article>`;
   }
-  // 총평 한 장(12/29 13:17 석스님 "총평은 한페이지에 맞춰", "난 뭘 얻어야 하지?"): 결론, 까닭 셋, 미국 기업, 틀렸다고 볼 신호, 다음 날짜가 스크롤 없이 한 화면
+  // 하루 총평: 12월 25일 제14호까지의 총평 전문처럼 고딕 두 단에 문단 첫 문장이 굵은 사설 한 편
   function opinion(e, test) {
-    const r = e.front.editorial, H = e.front.hot || [], d = dayOf(edDate(e));
-    return `<article class="s3 s4 op4">
-      <p class="s3-back" data-textfit="off"><a href="#front/${d}">‹ 첫 장</a><span>${test}${day(d)}, 하루 총평</span>${H[0] ? `<a href="#front/${d}/1">1위 기사 ›</a>` : ''}</p>
-      <header class="oh"><h1 data-textfit="off">${esc(r.title)}</h1><p data-textfit="off">${esc(r.so)}</p></header>
-      ${r.why ? '' : `<div class="body">${(r.long || []).map(p => `<p>${esc(p)}</p>`).join('')}</div>`}
-      <ol class="wh4" style="--n:${(r.why || []).length}">${(r.why || []).map(w => `<li>${w.show ? `<div class="nu" data-textfit="off"><b>${esc(w.show)}</b><small>${esc(w.label)}</small></div>` : ''}<h2 data-textfit="off">${esc(w.h)}</h2><p class="jp" data-textfit="off">${esc(w.p)}</p></li>`).join('')}</ol>
-      ${firms(r.us, '영향을 받는 미국 기업')}
-      <div class="en4"><section><h2>이러면 틀린 것이다</h2>${(r.wrong || []).map(t => `<p class="jp" data-textfit="off">${esc(t)}</p>`).join('')}</section>
-        <section><h2>다음에 볼 날짜</h2><ul data-textfit="off">${(r.next || []).map(n => `<li><time>${esc(n.at)}</time><span>${esc(n.t)}</span></li>`).join('')}</ul></section></div>
+    const r = e.front.editorial, H = e.front.hot || [], d = dayOf(edDate(e)), T = r.essay || [...(r.text || []), ...(r.why || []).map(w => `${w.h}. ${w.p}`)];
+    return `<article class="s3 s4 pg4 solo es4" data-textfit="off">
+      <p class="s3-back" data-textfit="off"><a href="#front/${d}">‹ 첫 장</a><span>${test}${day(d)}, 하루 총평</span></p>
+      <header class="ah4" data-textfit="off"><h1>${esc(r.title)}</h1>${r.reporter ? `<div class="by4"><b>${esc(r.reporter)}</b></div>` : ''}</header>
+      <div class="mn4"><div class="tx4">${T.map(p => `<tx-p role="paragraph">${lead(p)}</tx-p>`).join('')}</div></div>
+      ${foot4(to(`#front/${d}`, '‹ 처음', '첫 장으로'), {}, H[0] ? to(`#front/${d}/1`, '1위 기사 ›', H[0].title) : '<span></span>')}
     </article>`;
   }
+  // 한 화면 맞춤. 글자를 키울 수 있는 만큼 키우고, 남은 몫은 줄 간격, 그래도 남으면 문단 사이에 나눈다. 15px에서도 안 들어가면(창이 아주 낮으면) free로 풀어 아래로 읽게 한다
+  let paged = '';
+  function page(ev) {
+    const b = document.querySelector('.pg4'); if (!b) return;
+    const key = [innerWidth, innerHeight].join(); if (ev && ev.type === 'resize' && key === paged && b.dataset.ok) return; paged = key; b.dataset.ok = 1;
+    const T = b.querySelector('.tx4'), D = b.querySelector('.sd'), P = [...T.children], E = window.EvenFit, N = b.querySelector('.bn4'), set = (k, v) => b.style.setProperty(k, v);
+    P.forEach(p => { if (E) E.undo(p); p.style.marginTop = p.style.lineHeight = ''; }); T.style.height = ''; b.classList.remove('free', 'few', 'low'); if (N) b.insertBefore(N, b.querySelector('.ft4')); ['--k', '--lh', '--s'].forEach(k => b.style.removeProperty(k));
+    if (innerWidth < 800) return;
+    // 문단의 네모가 아니라 글자의 네모로 잰다: 사파리는 두 단에 걸친 문단의 네모를 하나로 합쳐 준다
+    const rg = document.createRange(), inT = () => { rg.selectNodeContents(P[P.length - 1]); const B = T.getBoundingClientRect(), L = rg.getClientRects(), z = L[L.length - 1], h = (parseFloat(getComputedStyle(P[0]).lineHeight) - z.height) / 2; return z.left < B.right && z.bottom + h <= B.bottom + 1; }, inD = () => !D || D.scrollHeight <= D.clientHeight + 1;
+    // 단 하나의 끝: 그 단에서 시작한 문단(맨 위는 뺌) G와 칸 바닥까지 남은 높이 left
+    const cols = () => parseInt(getComputedStyle(T).columnCount) || 1, r = document.createRange();
+    const end4 = c => { const B = T.getBoundingClientRect(), w = B.width / cols(), at = i => Math.floor((i.left - B.left + 2) / w), c0 = getComputedStyle(P[0]), hl = (parseFloat(c0.lineHeight) - parseFloat(c0.fontSize) * 1.2) / 2, G = []; let bot = 0, n = 0;
+      P.forEach(p => { r.selectNodeContents(p); const L = [...r.getClientRects()].filter(q => q.width > 1), M = L.filter(q => at(q) === c); if (!M.length) return; if (n && at(L[0]) === c) G.push(p); n++; bot = Math.max(bot, ...M.map(q => q.bottom)); });
+      const own = P.filter(p => { r.selectNodeContents(p); const L = [...r.getClientRects()].filter(q => q.width > 1); return L.length && L.every(q => at(q) === c); });
+      return {G, n, own, left: B.bottom - hl - bot - 1}; };
+    const spare = () => Array.from({length: cols()}, (_, c) => { const x = end4(c); return x.left / Math.max(1, x.G.length); });
+    const most = (lo, hi, put, ok) => { put(lo); if (!ok()) return null; while (lo < hi) { const m = (lo + hi + 1) >> 1; put(m); if (ok()) lo = m; else hi = m - 1; } put(lo); return lo; };
+    const K = x => set('--k', x / 100), LH = x => set('--lh', x / 100), Z = x => set('--s', x / 100), clear = () => P.forEach(p => { if (E) E.undo(p); p.style.marginTop = p.style.lineHeight = ''; });
+    // 글이 짧으면 옆 칸을 넓히고, 옆 칸에 든 것이 적으면(그림 하나, 회사 한 곳) 아래 띠를 옆 칸으로 옮겨 채운다
+    const tall = D && getComputedStyle(D).display === 'grid', few = D && T.textContent.length < 850; let top = 125;
+    if (few) b.classList.add('few');
+    if (D && !tall && N) { D.style.alignSelf = 'start'; const h = D.offsetHeight; D.style.alignSelf = ''; if (h < T.clientHeight * .66) { D.append(N); if (inD()) top = 145; else b.insertBefore(N, b.querySelector('.ft4')); } }
+    Z(90); LH(160); let k = most(94, 190, K, inT), lo = 160; if (k == null) { b.classList.add('low'); lo = 146; LH(lo); k = most(94, 100, K, inT); }
+    const C = [];
+    if (tall && few) { LH(175); Z(125); const M = T.parentElement; most(94, 135, K, () => inD() && M.scrollHeight <= M.clientHeight + 1); if (E) P.forEach(p => E.fit(p)); return; }   // 아이패드 세로에서 글이 짧으면 한 단으로 쓰고 남는 높이는 그림이 받는다
+    if (k == null || most(90, Math.max(100, Math.min(top, k)), Z, inD) == null) {   // 창이 아주 낮다: 글자는 그대로 두고 두 단이 끝까지 차는 가장 낮은 높이로 푼다
+      b.classList.add('free'); K(100); LH(165); Z(100); const H = x => { T.style.height = `${2800 - x * 4}px`; }; H(700); const h = D && getComputedStyle(D).display === 'flex' ? D.offsetHeight : 0; most(0, Math.floor((2800 - h) / 4), H, inT); C.push([0, 100, 165]);
+    } else for (let j = 0; j < 9 && k - j >= 94; j++) {   // 글자와 줄 간격을 몇 벌 견줘 두 단의 문단 사이가 가장 비슷한 것부터 써 본다
+      K(k - j); const l1 = most(lo, 190, LH, inT); for (let l = l1; l != null && l >= Math.max(lo, l1 - 6); l--) { LH(l); const g = spare(); C.push([Math.max(...g) - Math.min(...g) + Math.max(...g) * .3 + j * 1.5, k - j, l]); } }
+    C.sort((x, y) => x[0] - y[0]);
+    const lay = c => { clear(); K(c[1]); LH(c[2]);
+      if (E) P.forEach(p => { const q = E.fit(p); if (q && q.gp > .18) E.fit(p, 'tight'); });
+      for (let l = c[2]; !inT() && l > 146; l--) LH(l - 1);   // 줄 맞춤 뒤 한두 줄이 밀렸으면 줄 간격을 조금 되돌린다
+      const fs = parseFloat(getComputedStyle(P[0]).fontSize); let far = inT() ? 0 : 999;
+      for (let i = 0; i < cols(); i++) {   // 단마다 마지막 줄이 칸 끝에 닿게, 그 단에서 시작한 문단 앞에 남은 높이를 나눈다
+        let {G, left, n, own} = end4(i);
+        if (G.length && own.length && left / G.length > fs * .5) {   // 한 단만 문단 사이가 벌어지지 않게 남은 높이의 절반은 그 단에만 있는 문단의 줄 간격이 받는다
+          const h = parseFloat(getComputedStyle(P[0]).lineHeight), N0 = own.reduce((a, p) => a + Math.round(p.offsetHeight / h), 0) || 1; own.forEach(p => { p.style.lineHeight = (h + Math.min(left / 2 / N0, fs * .14)).toFixed(2) + 'px'; });
+          const z = end4(i); if (inT() && z.n === n && z.left >= -1) left = z.left; else own.forEach(p => { p.style.lineHeight = ''; }); }
+        if (G.length) { const m0 = parseFloat(getComputedStyle(G[0]).marginTop);
+          for (let add = Math.min(left / G.length, fs * (few ? 2.8 : 1.8)), t = 0; add > .5 && t < 9; add *= .85, t++) { G.forEach(p => { p.style.marginTop = (m0 + add).toFixed(2) + 'px'; }); if (inT() && end4(i).n === n) break; G.forEach(p => { p.style.marginTop = ''; }); } }
+        far = Math.max(far, end4(i).left); }
+      return far; };
+    let best = null; for (const c of C.slice(0, 14)) { const f = lay(c); if (!best || f < best[0]) best = [f, c]; if (f < 8) return; }
+    if (best) lay(best[1]);
+  }
+  addEventListener('resize', page); if (document.fonts) document.fonts.ready.then(() => page());
   function show(el, e, {art}) {
     const H = (e.front || {}).hot || [], i = Number(art) - 1, was = el.dataset.s3, ed = String(art) === '0' && (e.front || {}).editorial, open = ed || (Number.isInteger(i) && H[i]), test = e.sample || e.rehearsal ? '시험 판, ' : '';
     if (open && was === 'front') keepY = scrollY;
     el.innerHTML = ed ? opinion(e, test) : open ? article(e, i, test) : front(e, test);
     el.dataset.s3 = open ? 'art' : 'front';
-    if (!open) bind(el, e); if (!open || ed) fit();
+    if (!open) { bind(el, e); fit(); } else page();
     if (open) scrollTo(0, 0); else if (was === 'art') scrollTo(0, keepY);
   }
   window.BRIEF_SHEET4 = {show};
