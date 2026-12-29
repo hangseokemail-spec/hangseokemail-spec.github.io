@@ -87,8 +87,8 @@ def finish():
     """그림을 찍고 검사한다. 눈으로 볼 한 장(보기.jpg)도 만든다. 고칠 것이 있으면 1로 끝난다."""
     r = subprocess.run(['node', str(HERE / '찍기.js'), str(OUT), *_names]).returncode
     if r > 1: raise SystemExit(r)
-    n = len(_names); S = Image.new('RGB', (max(n * 400, 330), 640), 'white')
+    n = len(_names); S = Image.new('RGB', (max(n * 400, 330), 910), 'white')
     for i, k in enumerate(_names):
         a = Image.open(OUT / f'{k}.jpg'); S.paste(a.resize((390, 292), Image.LANCZOS), (i * 400, 0))          # 휴대폰에서 보이는 크기
-        if k.startswith('1-'): S.paste(a.crop((215, 0, 1505, 1290)).resize((320, 320), Image.LANCZOS), (i * 400, 310))  # 블로그 목록의 정사각형
+        if k.startswith('1-'): S.paste(a.crop((215, 0, 1505, 1290)).resize((320, 320), Image.LANCZOS), (i * 400, 310)); S.paste(a.crop((0, 72, 1720, 1218)).resize((390, 260), Image.LANCZOS), (i * 400, 640))  # 블로그 목록의 정사각형, 휴대폰 목록의 3:2
     S.save(OUT / '보기.jpg', quality=92); print('눈으로 볼 것:', OUT / '보기.jpg'); raise SystemExit(r)
