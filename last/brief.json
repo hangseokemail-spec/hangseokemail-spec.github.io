@@ -1,8 +1,8 @@
 {
- "at": "2026-12-29T11:30:19+09:00",
+ "at": "2026-12-29T15:33:09+09:00",
  "main": true,
- "commit": "61e7e392b98c",
- "hash": "7f76e845279662a1",
+ "commit": "3a072a536b8b",
+ "hash": "15a29bb34578b693",
  "ok": true,
  "parts": 12,
  "ended": true,
@@ -14,19 +14,19 @@
    "k": "그림 속 선과 겹침",
    "a": "g>text",
    "b": "svg>line",
-   "n": 12,
+   "n": 10,
    "known": false,
    "sizes": {
-    "아이폰-390": 3,
-    "아이패드-사파리": 6,
-    "윈도우-1920": 3
+    "아이폰-390-높음": 3,
+    "아이패드-홈화면앱": 4,
+    "윈도우-2560": 3
    },
    "ex": [
     {
-     "size": "아이폰-390",
+     "size": "아이폰-390-높음",
      "url": "/brief/#front/2026-12-25",
      "trail": "",
-     "live": true,
+     "live": false,
      "t": "1",
      "t2": "",
      "px": 4.6,
@@ -40,7 +40,7 @@
       0,
       0
      ],
-     "shot": "brief-chromium-아이폰-390-0032.jpg",
+     "shot": "brief-chromium-아이폰-390-높음-0029.jpg",
      "frame": ""
     }
    ]
@@ -48,36 +48,69 @@
   {
    "engine": "chromium",
    "lv": "알림",
-   "k": "그림 속 선과 겹침",
-   "a": "g>text",
-   "b": "svg>line",
-   "n": 10,
+   "k": "문단 속 낱말이 줄에서 갈라짐",
+   "a": "div.bd4>p.wy",
+   "b": "",
+   "n": 1,
    "known": false,
    "sizes": {
-    "아이패드-홈화면앱": 4,
-    "아이폰-390-높음": 3,
-    "윈도우-2560": 3
+    "아이폰-320": 1
    },
    "ex": [
     {
-     "size": "아이패드-홈화면앱",
-     "url": "/brief/#front/2026-12-25",
+     "size": "아이폰-320",
+     "url": "/brief/#front",
      "trail": "",
      "live": false,
-     "t": "1",
+     "t": "팔면 매출의 73% / 가 D램인 마이크론",
      "t2": "",
-     "px": 4.6,
+     "px": 0,
      "box": [
-      619,
-      833,
-      0,
-      6
+      16,
+      1509,
+      279,
+      43
      ],
      "off": [
       0,
       0
      ],
-     "shot": "brief-chromium-아이패드-홈화면앱-0032.jpg",
+     "shot": "brief-chromium-아이폰-320-0001.jpg",
+     "frame": ""
+    }
+   ]
+  },
+  {
+   "engine": "chromium",
+   "lv": "알림",
+   "k": "문단 속 낱말이 줄에서 갈라짐",
+   "a": "div.tx>p",
+   "b": "",
+   "n": 1,
+   "known": false,
+   "sizes": {
+    "아이폰-320": 1
+   },
+   "ex": [
+    {
+     "size": "아이폰-320",
+     "url": "/brief/?file=../core/brief/sample/study.json#front/2026-12-27/5",
+     "trail": "모두 읽음표지로",
+     "live": false,
+     "t": "매출원가는 15% / 만 늘었다.",
+     "t2": "",
+     "px": 0,
+     "box": [
+      60,
+      1400,
+      225,
+      45
+     ],
+     "off": [
+      0,
+      0
+     ],
+     "shot": "brief-chromium-아이폰-320-0126.jpg",
      "frame": ""
     }
    ]
@@ -92,8 +125,8 @@
    "known": false,
    "sizes": {
     "아이폰-클로드앱": 3,
-    "아이패드11": 6,
-    "윈도우-낮음": 6
+    "윈도우-낮음": 6,
+    "아이패드11": 6
    },
    "ex": [
     {
@@ -114,7 +147,42 @@
       0,
       0
      ],
-     "shot": "brief-chromium-아이폰-클로드앱-0033.jpg",
+     "shot": "brief-chromium-아이폰-클로드앱-0030.jpg",
+     "frame": ""
+    }
+   ]
+  },
+  {
+   "engine": "chromium",
+   "lv": "알림",
+   "k": "문단 속 낱말이 줄에서 갈라짐",
+   "a": "div.bd4>p.wy",
+   "b": "",
+   "n": 1,
+   "known": false,
+   "sizes": {
+    "아이폰-320": 1
+   },
+   "ex": [
+    {
+     "size": "아이폰-320",
+     "url": "/brief/#front/2026-12-29/6",
+     "trail": "모두 읽음첫 장으로",
+     "live": false,
+     "t": "팔면 매출의 73% / 가 D램인 마이크론",
+     "t2": "",
+     "px": 0,
+     "box": [
+      16,
+      1509,
+      279,
+      43
+     ],
+     "off": [
+      0,
+      0
+     ],
+     "shot": "brief-chromium-아이폰-320-0024.jpg",
      "frame": ""
     }
    ]
@@ -128,14 +196,14 @@
    "n": 18,
    "known": false,
    "sizes": {
-    "아이폰-320": 3,
     "아이폰-430": 3,
+    "아이폰-320": 3,
     "아이패드-클로드앱": 6,
     "윈도우-작음": 6
    },
    "ex": [
     {
-     "size": "아이폰-320",
+     "size": "아이폰-430",
      "url": "/brief/#front/2026-12-25",
      "trail": "",
      "live": false,
@@ -143,8 +211,8 @@
      "t2": "",
      "px": 4.6,
      "box": [
-      186,
-      744,
+      252,
+      666,
       0,
       6
      ],
@@ -152,7 +220,7 @@
       0,
       0
      ],
-     "shot": "brief-chromium-아이폰-320-0031.jpg",
+     "shot": "brief-chromium-아이폰-430-0028.jpg",
      "frame": ""
     }
    ]
@@ -188,7 +256,7 @@
       0,
       0
      ],
-     "shot": "brief-chromium-아이폰-320-0031.jpg",
+     "shot": "brief-chromium-아이폰-320-0029.jpg",
      "frame": ""
     }
    ]
@@ -223,7 +291,7 @@
       0,
       0
      ],
-     "shot": "brief-chromium-아이폰-320-0031.jpg",
+     "shot": "brief-chromium-아이폰-320-0029.jpg",
      "frame": ""
     }
    ]
@@ -258,7 +326,7 @@
       0,
       0
      ],
-     "shot": "brief-chromium-아이폰-320-0033.jpg",
+     "shot": "brief-chromium-아이폰-320-0030.jpg",
      "frame": ""
     }
    ]
@@ -295,7 +363,7 @@
       0,
       0
      ],
-     "shot": "brief-chromium-아이폰-375-낮음-0031.jpg",
+     "shot": "brief-chromium-아이폰-375-낮음-0028.jpg",
      "frame": ""
     }
    ]
@@ -332,13 +400,13 @@
       0,
       0
      ],
-     "shot": "brief-chromium-아이폰-390-0031.jpg",
+     "shot": "brief-chromium-아이폰-390-0028.jpg",
      "frame": ""
     }
    ]
   },
   {
-   "engine": "webkit",
+   "engine": "chromium",
    "lv": "알림",
    "k": "그림 속 선과 겹침",
    "a": "g>text",
@@ -358,7 +426,7 @@
      "live": true,
      "t": "1",
      "t2": "",
-     "px": 3.4,
+     "px": 4.6,
      "box": [
       228,
       698,
@@ -369,7 +437,7 @@
       0,
       0
      ],
-     "shot": "brief-webkit-아이폰-390-0032.jpg",
+     "shot": "brief-chromium-아이폰-390-0028.jpg",
      "frame": ""
     }
    ]
@@ -401,6 +469,76 @@
       698,
       0,
       6
+     ],
+     "off": [
+      0,
+      0
+     ],
+     "shot": "brief-webkit-아이폰-390-높음-0030.jpg",
+     "frame": ""
+    }
+   ]
+  },
+  {
+   "engine": "webkit",
+   "lv": "알림",
+   "k": "문단 속 낱말이 줄에서 갈라짐",
+   "a": "div.bd4>p.wy",
+   "b": "",
+   "n": 1,
+   "known": false,
+   "sizes": {
+    "아이폰-320": 1
+   },
+   "ex": [
+    {
+     "size": "아이폰-320",
+     "url": "/brief/#front",
+     "trail": "",
+     "live": false,
+     "t": "팔면 매출의 73% / 가 D램인 마이크론",
+     "t2": "",
+     "px": 0,
+     "box": [
+      16,
+      1509,
+      279,
+      43
+     ],
+     "off": [
+      0,
+      0
+     ],
+     "shot": "brief-webkit-아이폰-320-0001.jpg",
+     "frame": ""
+    }
+   ]
+  },
+  {
+   "engine": "webkit",
+   "lv": "알림",
+   "k": "문단 속 낱말이 줄에서 갈라짐",
+   "a": "div.fk>p",
+   "b": "",
+   "n": 1,
+   "known": false,
+   "sizes": {
+    "아이폰-390-높음": 1
+   },
+   "ex": [
+    {
+     "size": "아이폰-390-높음",
+     "url": "/brief/#front/2026-12-25",
+     "trail": "총평 전문 읽기",
+     "live": false,
+     "t": "P 동일가중 ETF / 도 12/24 종가",
+     "t2": "",
+     "px": 0,
+     "box": [
+      18,
+      3358,
+      318,
+      52
      ],
      "off": [
       0,
@@ -443,7 +581,7 @@
       0,
       0
      ],
-     "shot": "brief-webkit-아이폰-클로드앱-0033.jpg",
+     "shot": "brief-webkit-아이폰-클로드앱-0030.jpg",
      "frame": ""
     }
    ]
@@ -452,33 +590,68 @@
    "engine": "webkit",
    "lv": "알림",
    "k": "문단 속 낱말이 줄에서 갈라짐",
-   "a": "div.fk>p",
+   "a": "div.bd4>p.wy",
    "b": "",
    "n": 1,
    "known": false,
    "sizes": {
-    "아이폰-클로드앱": 1
+    "아이폰-320": 1
    },
    "ex": [
     {
-     "size": "아이폰-클로드앱",
-     "url": "/brief/#front/2026-12-25",
-     "trail": "총평 전문 읽기",
+     "size": "아이폰-320",
+     "url": "/brief/#front/2026-12-29/6",
+     "trail": "모두 읽음첫 장으로",
      "live": false,
-     "t": "P 동일가중 ETF / 도 12/24 종가",
+     "t": "팔면 매출의 73% / 가 D램인 마이크론",
      "t2": "",
      "px": 0,
      "box": [
-      18,
-      3358,
-      318,
-      52
+      16,
+      1509,
+      279,
+      43
      ],
      "off": [
       0,
       0
      ],
-     "shot": "brief-webkit-아이폰-클로드앱-0034.jpg",
+     "shot": "brief-webkit-아이폰-320-0024.jpg",
+     "frame": ""
+    }
+   ]
+  },
+  {
+   "engine": "webkit",
+   "lv": "알림",
+   "k": "문단 속 낱말이 줄에서 갈라짐",
+   "a": "div.hx-orig>p",
+   "b": "",
+   "n": 1,
+   "known": false,
+   "sizes": {
+    "아이패드-홈화면앱": 1
+   },
+   "ex": [
+    {
+     "size": "아이패드-홈화면앱",
+     "url": "/brief/#hot/2026-12-25",
+     "trail": "원문과 출처 5번",
+     "live": false,
+     "t": "서버용 모듈 현물가 / 가 계약가 아래로",
+     "t2": "",
+     "px": 0,
+     "box": [
+      114,
+      137,
+      1141,
+      41
+     ],
+     "off": [
+      0,
+      0
+     ],
+     "shot": "brief-webkit-아이패드-홈화면앱-0032.jpg",
      "frame": ""
     }
    ]
@@ -493,8 +666,8 @@
    "known": false,
    "sizes": {
     "아이폰-320": 3,
-    "아이패드-클로드앱": 3,
     "아이폰-430": 3,
+    "아이패드-클로드앱": 3,
     "윈도우-작음": 6
    },
    "ex": [
@@ -516,7 +689,7 @@
       0,
       0
      ],
-     "shot": "brief-webkit-아이폰-320-0031.jpg",
+     "shot": "brief-webkit-아이폰-320-0028.jpg",
      "frame": ""
     }
    ]
@@ -552,7 +725,7 @@
       0,
       0
      ],
-     "shot": "brief-webkit-아이폰-320-0031.jpg",
+     "shot": "brief-webkit-아이폰-320-0028.jpg",
      "frame": ""
     }
    ]
@@ -587,7 +760,7 @@
       0,
       0
      ],
-     "shot": "brief-webkit-아이폰-320-0031.jpg",
+     "shot": "brief-webkit-아이폰-320-0028.jpg",
      "frame": ""
     }
    ]
@@ -623,7 +796,7 @@
       0,
       0
      ],
-     "shot": "brief-webkit-아이폰-320-0032.jpg",
+     "shot": "brief-webkit-아이폰-320-0030.jpg",
      "frame": ""
     }
    ]
@@ -658,7 +831,7 @@
       0,
       0
      ],
-     "shot": "brief-webkit-아이폰-320-0032.jpg",
+     "shot": "brief-webkit-아이폰-320-0030.jpg",
      "frame": ""
     }
    ]
@@ -695,7 +868,7 @@
       0,
       0
      ],
-     "shot": "brief-webkit-아이폰-375-낮음-0031.jpg",
+     "shot": "brief-webkit-아이폰-375-낮음-0028.jpg",
      "frame": ""
     }
    ]
@@ -730,7 +903,7 @@
       0,
       0
      ],
-     "shot": "brief-webkit-아이패드-클로드앱-낮음-0033.jpg",
+     "shot": "brief-webkit-아이패드-클로드앱-낮음-0029.jpg",
      "frame": ""
     }
    ]
@@ -765,7 +938,7 @@
       0,
       0
      ],
-     "shot": "brief-webkit-아이폰-375-낮음-0032.jpg",
+     "shot": "brief-webkit-아이폰-375-낮음-0030.jpg",
      "frame": ""
     }
    ]
@@ -802,7 +975,44 @@
       0,
       0
      ],
-     "shot": "brief-webkit-아이폰-390-0031.jpg",
+     "shot": "brief-webkit-아이폰-390-0029.jpg",
+     "frame": ""
+    }
+   ]
+  },
+  {
+   "engine": "webkit",
+   "lv": "알림",
+   "k": "그림 속 선과 겹침",
+   "a": "g>text",
+   "b": "svg>line",
+   "n": 12,
+   "known": false,
+   "sizes": {
+    "아이폰-390": 3,
+    "윈도우-1920": 3,
+    "아이패드-사파리": 6
+   },
+   "ex": [
+    {
+     "size": "아이폰-390",
+     "url": "/brief/#front/2026-12-25",
+     "trail": "",
+     "live": true,
+     "t": "1",
+     "t2": "",
+     "px": 3.4,
+     "box": [
+      228,
+      698,
+      0,
+      6
+     ],
+     "off": [
+      0,
+      0
+     ],
+     "shot": "brief-webkit-아이폰-390-0029.jpg",
      "frame": ""
     }
    ]
