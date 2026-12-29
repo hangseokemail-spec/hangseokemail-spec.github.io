@@ -17,7 +17,6 @@
   "why": "발표 직전 추정치는 나중에 구할 수 없습니다.",
   "file": "core/runner/jobs.json",
   "by": "금융 앱 전체 손보기 결정하기",
-  "live": true,
-  "short": "실적 추정치 받기를 다시 켬"
+  "live": true
  }
 ]

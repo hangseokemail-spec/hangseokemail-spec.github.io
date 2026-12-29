@@ -6,6 +6,5 @@
  "why": "그대로 켜면 쉬는 앱이 한꺼번에 고장으로 떠서 진짜 고장이 묻힙니다.",
  "file": "core/ops/fresh_map.py",
  "by": "실시간 작업 현황판 만들기",
- "live": false,
- "short": "일부러 멈춘 앱을 '쉼'으로 적음"
+ "live": false
 }

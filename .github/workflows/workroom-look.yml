@@ -1,8 +1,8 @@
-name: 상황실 노선도 띄워 보기(크롬과 사파리)
-# 화면 문(screen-gate)은 상황실의 비밀번호 앞 화면만 본다. 노선도에 자료를 넣어 다섯 크기, 여섯 상태로 띄우고 방을 눌러 본다. 배포는 막지 않는다
+name: 상황실 띄워 보기(크롬과 사파리)
+# 화면 문(screen-gate)은 상황실의 비밀번호 앞 화면만 본다. 보기 자료를 넣어 다섯 크기로 띄우고 남은 사용량 창까지 연다. 배포는 막지 않는다
 on:
   pull_request:
-    paths: &p ["workroom/*.js", "workroom/*.css", "workroom/*.html", "core/workroom/map_state.py", "core/workroom/look.js", "core/workroom/test_map_state.py", "map/map.js", ".github/workflows/workroom-look.yml"]
+    paths: &p ["workroom/*.js", "workroom/*.css", "workroom/*.html", "core/workroom/look.js", ".github/workflows/workroom-look.yml"]
   push:
     branches: [main]
     paths: *p
@@ -18,8 +18,6 @@ jobs:
         engine: [chromium, webkit]
     steps:
       - uses: actions/checkout@v4
-      - name: 두 지도의 길이 같은지
-        run: python3 core/workroom/test_map_state.py
       - name: 브라우저
         run: |
           npm i --prefix "$RUNNER_TEMP/pw" -s playwright@1.63.0

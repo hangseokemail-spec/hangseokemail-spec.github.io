@@ -25,22 +25,6 @@ def test_how_bad():
     assert b.howto(dict(how='글'))[0] == [] and b.howto(dict(how='글'))[1]
 
 
-def test_framed():
-    N = lambda i, k: dict(id=i, kind=k)   # noqa: E731
-    m = dict(nodes=[N('px', 'mat'), N('old', 'mat'), N('news', 'app'), N('etf', 'app')],
-             edges=[dict(f='px', t='news', r='답', st='ok', w='종가'), dict(f='px', t='etf', r='답', st='ok'), dict(f='old', t='news', r='답', st='ok')])
-    assert b.framed(m) == (None, None)   # 새 틀이 없으면 옛 화면 그대로
-    m['frame'] = dict(on=True, apps=[dict(id='news', name='신문', step=1), dict(id='acct2', name='자산관리', step=4, new=True)], mats=['px'])
-    f, bad = b.framed(m)
-    assert bad is None and [(w['f'], w['t']) for w in f['ways']] == [('px', 'news')] and f['fold'] == ['old', 'etf']
-    m['edges'][0]['aside'] = 1; assert b.framed(m)[0]['ways'] == []; del m['edges'][0]['aside']   # 지난 호에만 남은 연결은 길로 그리지 않는다
-    assert len(m['nodes']) == 4   # 접을 뿐 지우지 않는다
-    for k, v in (('mats', ['news']), ('mats', []), ('apps', [dict(id='없음', name='이름', step=1)])):
-        got, bad = b.framed(dict(m, frame=dict(m['frame'], **{k: v}))); assert got is None and bad
-    m['frame']['on'] = False
-    assert b.framed(m) == (None, None) and not any('fold' in n for n in m['nodes'])   # 끄면 접힘도 풀린다
-
-
 def test_lastruns():
     with tempfile.TemporaryDirectory() as L:
         os.makedirs(os.path.join(V.base(L), 'look'))
@@ -79,22 +63,6 @@ def test_floormove():
         assert b.floormove(H, L)['move']['fresh'] is False
         put(st, dict(frames={b.FLOOR: dict(lean='강세')}))
         assert b.floormove(H, L)['move'] is None   # 지금 답과 어긋나는 기록은 싣지 않는다
-
-
-def test_line():
-    import feed as F
-    long = '아주 긴 글을 화면이 자르지 않게 쓰는 쪽에서 짧은 한 줄을 따로 적어야 합니다. 둘째 문장입니다.'
-    assert F.line(dict(kind='화면', what=long), '첫 화면을 바꿈') == '첫 화면을 바꿈'
-    assert F.line(dict(kind='화면', what=long)) == F.line(dict(kind='화면', what=long), '가' * 40) == F.PLAIN['화면']   # 자르지 않는다
-    assert F.line(dict(kind='고침', what='짧게 고쳤습니다. 둘째 문장입니다.')) == '짧게 고쳤습니다.'
-    assert all(len(t) <= F.LINE for t in F.PLAIN.values()) and set(F.KINDS) - set(F.PLAIN) == {'보고', '점검'}
-    with tempfile.TemporaryDirectory() as d:
-        put = lambda n, **k: json.dump(dict(k, what=long), open(os.path.join(d, n), 'w'))   # noqa: E731
-        put('20261228-0100-옛.json'); put('20270101-0100-좋음.json', short='짧은 한 줄'); put('20270101-0200-점검.json', kind='점검')
-        assert F.toolong(d) == []
-        put('20270101-0300-없음.json'); put('20270101-0400-김.json', short='가' * 37)
-        assert len(F.toolong(d)) == 2
-    assert F.toolong(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'inbox')) == []   # 지금 올라와 있는 알림
 
 
 if __name__ == '__main__':

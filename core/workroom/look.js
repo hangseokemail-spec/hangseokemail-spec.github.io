@@ -1,49 +1,45 @@
-/* 상황실 노선도를 다섯 크기, 여섯 상태로 띄워 글이 잘리거나 겹치는지, 방을 눌러 연 창이 화면 안에 있는지, 길이 자료와 같은지 본다.
+/* 상황실을 다섯 크기, 세 경우로 띄워 왼쪽 「석스님 자리」, 남은 사용량, 연 창의 글이 잘리거나 밖으로 나가는지 본다. 비밀번호 앞 화면만 보는 화면 문(core/ui/gate)을 보탠다.
    node core/workroom/look.js [--engine chromium|webkit] [--out 그림 폴더]   (NODE_PATH에 playwright)
-   자료는 지금 허브의 core/ops/fresh_map.json이다. 고장과 늦음이 섞인 다섯 경우는 그 상태 칸만 바꿔 만든다. 화면 문(core/ui/gate)은 비밀번호 앞 화면만 보므로 이것을 따로 둔다 */
-const PW = require('playwright'), fs = require('fs'), http = require('http'), path = require('path'), os = require('os'), { execFileSync } = require('child_process');
-const A = process.argv, opt = (k, d) => { const i = A.indexOf('--' + k); return i < 0 ? d : A[i + 1]; }, HUB = path.resolve(__dirname, '../..'), ENG = opt('engine', 'chromium'), OUT = opt('out', path.join(os.tmpdir(), 'workroom-look'));
-fs.mkdirSync(OUT, { recursive: true });
-const J = p => JSON.parse(fs.readFileSync(path.join(HUB, p), 'utf8')), T = { html: 'text/html', js: 'text/javascript', css: 'text/css', json: 'application/json', svg: 'image/svg+xml', webp: 'image/webp', webmanifest: 'application/json' };
-const mats = ['s_text', 's_rep', 's_earn', 's_px', 's_mac', 's_big'], all = v => Object.fromEntries(mats.map(i => [i, v])), on = { brief: '정상', radar: '정상', top100: '정상' };
-const CASES = { '지금': {}, '모두 정상': { ...on, ...all('정상') }, '실적만 고장': { ...on, ...all('정상'), s_earn: '고장' }, '고장과 늦음 하나씩': { ...on, ...all('정상'), s_earn: '고장', s_text: '늦음' },
-  '여럿이 고장과 늦음': { ...on, ...all('고장'), brief: '고장', s_mac: '늦음', s_big: '늦음', s_px: '정상' }, '앱과 재료가 모두 고장': { ...all('고장'), brief: '늦음', radar: '늦음', top100: '고장' } };
-const maps = Object.entries(CASES).map(([n, k], i) => { const d = J('core/ops/fresh_map.json'); for (const x of d.items) if (k[x.id]) x.state = k[x.id]; const f = path.join(OUT, `fresh${i}.json`); fs.writeFileSync(f, JSON.stringify(d)); return [n, JSON.parse(execFileSync('python3', [path.join(__dirname, 'map_state.py'), f], { encoding: 'utf8' }))]; });
+   작업 목록은 허브의 core/workroom/state.json, 넘김과 일정과 사용량은 아래에 적은 보기 값이다 */
+const PW = require('playwright'), fs = require('fs'), http = require('http'), path = require('path'), os = require('os');
+const A = process.argv, opt = (k, d) => { const i = A.indexOf('--' + k); return i < 0 ? d : A[i + 1]; }, HUB = path.resolve(__dirname, '../..'), ENG = opt('engine', 'chromium'), OUT = opt('out', path.join(os.tmpdir(), 'workroom-look')); fs.mkdirSync(OUT, { recursive: true });
+const T = { html: 'text/html', js: 'text/javascript', css: 'text/css', json: 'application/json', svg: 'image/svg+xml', webp: 'image/webp', webmanifest: 'application/json' }, H = 36e5, now = Date.now(), at = h => new Date(now + h * H).toISOString();
+const step = (who, d, from, to, as) => ({ who, do: d, from: at(from), ...(to == null ? {} : { to: at(to) }), ...(as ? { as } : {}) }), pct = (who, wk, h5, more) => ({ who, at: at(-1), how: '공식', wk: { left: wk, reset: at(60) }, ...(h5 == null ? {} : { h5: { left: h5, reset: at(2) } }), ...more });
+const usage = [pct('ca', 64), pct('cb', 0, null, { old: true, how: '계산값' }), pct('astra', 98), pct('gem', 55, 100), pct('muse', 49, null, { old: true }), { who: 'pickle', at: at(-1), how: '공식', day: { left: 90, reset: at(19) } },
+  { who: 'api', name: '서버 API', at: at(-3), how: '계산값', mo: { left: 41.2, reset: at(63) }, usable: false, note: '남은 것은 우리가 정한 이달 예산입니다. 지금 쓸 수 있는 키는 없습니다' }];
+const next = [{ at: at(46), t: '클로드 B가 쉬는 시간 끝' }, { at: at(51), t: '구구탑 2층부터 5층까지 만든 3D 원본을 저장소에…' }];
+const relay = [{ id: 'a', title: '명화탐정', steps: [step('ca', '만들기', -11, -11), step('ca', '살피기', -11, -10.8), step('ca', '고치기', -10.8)] }, { id: 'b', title: '비트팡팡 외 6개', steps: [step('ca', '만들기', -11, -11), step('ca', '살피기', -11, -10.8), step('ca', '확인', -10.8, null, '디자인팀')] },
+  { id: 'c', title: '새 브리프 첫 호', steps: [step('ca', '고치기', -11, -10.9), step('astra', '살피기', -10.9, -10.9), step('ca', '확인', -10.8, -9.8, '디자인팀')] }];
+const CASES = { '지금': { usage, next, relay, asks: [] }, '물음과 낮은 한도': { usage: usage.map(u => u.who === 'gem' ? pct('gem', 55, 6) : u), next, relay, asks: [{ id: 'q1', who: 'astra', state: 'open', at: at(-1), q: '구구탑 3층의 새 방 그림 두 가지 가운데 어느 쪽으로 할까요?', options: ['따뜻한 나무 방', '별이 보이는 방'] }] }, '빈 날': { usage: [], next: [], relay: [], asks: [] } };
 const SIZES = [['아이패드', 1366, 1024], ['낮은 아이패드', 1180, 820], ['세로 아이패드', 1024, 1366], ['휴대폰', 390, 844], ['작은 휴대폰', 360, 740]];
-
-const labels = () => {   // 이름표, 상태 줄, 범례가 지도 밖으로 나가거나 서로 겹치나
-  const st = [...document.querySelectorAll('.stn')], box = document.querySelector('#rail').getBoundingClientRect(), M = (document.querySelector('.mapbox') || document.querySelector('#rail')).getBoundingClientRect(), bad = [], L = st.flatMap((e, i) => [...e.querySelectorAll('.nm,.ln')].map(x => ({ i, x, r: x.getBoundingClientRect(), t: x.innerText.replace(/\s+/g, ' ') })));
-  const out = r => r.left < M.left - 1 || r.right > M.right + 1 || r.bottom > M.bottom + 1;
-  for (const a of L) { if (out(a.r)) bad.push('밖 ' + a.t); if (a.x.scrollWidth > a.x.clientWidth + 1) bad.push('잘림 ' + a.t); for (const c of L) if (c.i > a.i && a.r.left < c.r.right - 1 && c.r.left < a.r.right - 1 && a.r.top < c.r.bottom - 1 && c.r.top < a.r.bottom - 1) bad.push(`겹침 ${a.t} / ${c.t}`); }
-  return { bad, n: L.length, hit: L.filter(a => a.t === '영향 받음').length, way: [...document.querySelectorAll('.way')].map(e => e.className.replace('way ', '').replace(' go', '')).join(' ') };
-};
-const pop = () => {   // 방을 눌러 연 창
-  const c = document.querySelector('.stopc'); if (!c) return ['창이 열리지 않음']; const R = c.getBoundingClientRect(), bad = [];
-  if (R.left < -1 || R.right > innerWidth + 1 || R.top < -1 || R.bottom > innerHeight + 1) bad.push('창이 화면 밖');
-  const g = document.createRange(), w = document.createTreeWalker(c, NodeFilter.SHOW_TEXT), P = [];
-  while (w.nextNode()) { const e = w.currentNode.parentElement; if (!w.currentNode.data.trim() || !e.checkVisibility()) continue; g.selectNodeContents(w.currentNode); for (const r of g.getClientRects()) if (r.width > 1) { P.push({ r, t: w.currentNode.data.trim().slice(0, 24) }); if (r.left < R.left - 1 || r.right > R.right + 1) bad.push('창 밖 글 ' + w.currentNode.data.trim().slice(0, 24)); } }
-  P.forEach((a, i) => P.slice(i + 1).forEach(c => { if (a.r.left < c.r.right - 2 && c.r.left < a.r.right - 2 && a.r.top < c.r.bottom - 4 && c.r.top < a.r.bottom - 4) bad.push(`창 글 겹침 ${a.t} / ${c.t}`); }));
-  return bad;
+const see = () => {
+  const bad = [], vis = e => e.checkVisibility({ visibilityProperty: true, opacityProperty: true }) && e.getBoundingClientRect().width > 0, t = e => e.innerText.replace(/\s+/g, ' ').slice(0, 30), g = document.createRange();
+  if (document.documentElement.scrollWidth > innerWidth + 1) bad.push(`옆으로 넘침 ${document.documentElement.scrollWidth - innerWidth}px`);
+  for (const box of document.querySelectorAll('.mc,#fuel,#lowp,#fuelm:not([hidden]) .mcard2')) { if (!vis(box)) continue; const B = box.getBoundingClientRect(); if (B.right > innerWidth + 1 || B.left < -1) bad.push('화면 밖 ' + t(box));
+    const scroll = e => { for (; e && e !== box.parentElement; e = e.parentElement) if (/auto|scroll/.test(getComputedStyle(e).overflowY)) return true; return false; };
+    const w = document.createTreeWalker(box, NodeFilter.SHOW_TEXT); while (w.nextNode()) { const e = w.currentNode.parentElement; if (!w.currentNode.data.trim() || !vis(e)) continue; const cs = getComputedStyle(e), dots = cs.textOverflow === 'ellipsis' || cs.webkitLineClamp !== 'none' && cs.webkitLineClamp; if (dots) continue; g.selectNodeContents(w.currentNode);
+      for (const r of g.getClientRects()) if (r.width > 1 && (r.left < B.left - 1 || r.right > B.right + 1 || !scroll(e) && r.bottom > B.bottom + 1)) { bad.push(`칸 밖 글 ${w.currentNode.data.trim().slice(0, 26)}`); break; } } }
+  return [...new Set(bad)];
 };
 (async () => {
-  let map, no = 0, seen = 0, pops = 0, hits = 0; const st = J('core/workroom/state.json');
+  let no = 0, seen = 0; const b = await PW[ENG].launch(), st = JSON.parse(fs.readFileSync(path.join(HUB, 'core/workroom/state.json'), 'utf8'));
+  await Promise.all(Object.entries(CASES).map(async ([k, v], i) => {   // 경우마다 서버를 따로 두고 함께 띄운다
   const s = http.createServer((q, r) => {
     let p = decodeURIComponent(q.url.split('?')[0]); const js = o => { r.setHeader('content-type', 'application/json'); r.end(JSON.stringify(o)); }, t = new Date().toISOString();
-    if (p === '/api/radar/me') return js({ unlocked: true }); if (p === '/api/workroom/state' || p === '/core/workroom/state.json') return js({ ...st, at: t, built: t, map }); if (p.startsWith('/api/')) return js({ asks: [], ok: true });
+    if (p === '/api/radar/me') return js({ unlocked: true }); if (p === '/api/workroom/state' || p === '/core/workroom/state.json') return js({ ...st, at: t, built: t, updated: t, live: true, ...v }); if (p.startsWith('/api/')) return js({ asks: v.asks, ok: true });
     if (p.endsWith('/')) p += 'index.html'; const f = path.join(HUB, p); if (!f.startsWith(HUB)) { r.statusCode = 403; return r.end(); }
     try { const b = fs.readFileSync(f); r.setHeader('content-type', T[p.split('.').pop()] || 'application/octet-stream'); r.end(b); } catch { r.statusCode = 404; r.end(); }
   });
-  await new Promise(k => s.listen(0, '127.0.0.1', k)); const b = await PW[ENG].launch(), url = `http://127.0.0.1:${s.address().port}/workroom/?rail`;
+  await new Promise(k => s.listen(0, '127.0.0.1', k)); const url = `http://127.0.0.1:${s.address().port}/workroom/`;
   for (const [n, w, h] of SIZES) {
-    const cx = await b.newContext({ viewport: { width: w, height: h }, deviceScaleFactor: 1, hasTouch: true, isMobile: w < 640, locale: 'ko-KR', timezoneId: 'Asia/Seoul', serviceWorkers: 'block' }), p = await cx.newPage(), er = []; await cx.route(/api\.met\.no/, r => r.fulfill({ status: 503, headers: { 'access-control-allow-origin': '*' }, body: '{}' }));   // 날씨는 바깥 주소라 화면을 옮길 때 끊기면 사파리가 오류로 적는다
-    p.on('pageerror', e => er.push('오류 ' + e.message));
-    for (const [i, [k, m]] of maps.entries()) {
-      map = m; er.length = 0; await p.goto(url); await p.waitForSelector('.stn', { timeout: 30000 }); await p.evaluate(() => document.fonts.ready); await p.waitForTimeout(800);
-      const r = await p.evaluate(labels), bad = [...r.bad], want = m.links.map(l => l[2]).join(' '); if (r.way !== want) bad.push(`길이 자료와 다름 ${r.way} | ${want}`); seen++; hits += r.hit;
-      await p.screenshot({ path: path.join(OUT, `${n}-${i}.png`) });
-      for (const x of m.stops) { await p.evaluate(id => document.querySelector(`[data-stop="${id}"]`).click(), x.id); await p.waitForTimeout(120); bad.push(...(await p.evaluate(pop)).map(y => `${x.name}: ${y}`)); pops++; if (i === 5 && x.id === 'brief' || i === 4 && x.id === 'data') await p.screenshot({ path: path.join(OUT, `${n}-${i}-${x.id}.png`) }); await p.evaluate(() => document.querySelector('.stopc .mx')?.click()); await p.waitForTimeout(60); }
-      bad.push(...er); if (bad.length) { no += bad.length; console.log(`${n} / ${k}\n  ` + [...new Set(bad)].join('\n  ')); }
-    } await cx.close();
+    const cx = await b.newContext({ viewport: { width: w, height: h }, deviceScaleFactor: i ? 1 : 2, hasTouch: true, isMobile: w < 640, locale: 'ko-KR', timezoneId: 'Asia/Seoul', serviceWorkers: 'block' }), p = await cx.newPage(), bad = [];   // 쪽을 새로 열어, 옮기다 끊긴 날씨 요청을 오류로 세지 않는다
+    p.on('pageerror', e => { if (!/met\.no/.test(e.message)) bad.push('오류 ' + e.message); });
+    await p.goto(url); await p.waitForSelector('.mc', { timeout: 30000 }); await p.evaluate(() => document.fonts.ready); await p.waitForTimeout(3500); bad.push(...await p.evaluate(see)); seen++;
+    await p.screenshot({ path: path.join(OUT, `${n}-${i}.png`) });
+    if (await p.evaluate(() => { const f = document.querySelector('#fuel'); f?.click(); return !!f; })) { await p.waitForTimeout(300); bad.push(...(await p.evaluate(see)).map(x => '사용량 창: ' + x)); seen++; await p.screenshot({ path: path.join(OUT, `${n}-${i}-fuel.png`) }); } else if (v.usage.length) bad.push('남은 사용량이 보이지 않음');
+    if (await p.evaluate(() => /노선도/.test(document.body.innerText))) bad.push('금융 노선도가 보임');
+    if (bad.length) { no += bad.length; console.log(`${n} / ${k}\n  ` + [...new Set(bad)].join('\n  ')); } await cx.close();
   }
-  await b.close(); s.close(); console.log(`${ENG}: 화면 ${seen}장, 창 ${pops}개, '영향 받음'만 뜬 곳 ${hits}번, 걸린 것 ${no}건. 그림 ${OUT}`); process.exit(no ? 1 : 0);
+  s.close(); }));
+  await b.close(); console.log(`${ENG}: 화면 ${seen}장, 걸린 것 ${no}건. 그림 ${OUT}`); process.exit(no ? 1 : 0);
 })();

@@ -174,7 +174,7 @@ def main():
         n[x['src']][1] += x['ok']
     stop = built is None or age(built) > STOP
     off = srv is None or age(srv) > STOP
-    wait = [when(x['pending']) for x in out.get('nodes') or [] if x.get('pending') and not x.get('fold')]
+    wait = [when(x['pending']) for x in out.get('nodes') or [] if x.get('pending')]
     review = dict(n=len(wait), since=stamp(min(wait))) if wait else None
 
     # 한 번 생긴 일에 편지 한 번. 풀리면 지워 다음에 다시 알린다
@@ -188,7 +188,7 @@ def main():
     tell('stop', off and (srv is None or age(srv) > TELL), '노선도 만들기가 멈춤', '서버의 노선도 만들기(finance-map)가 %s 뒤로 돌지 않았습니다. 그동안은 깃허브가 대신 만듭니다.\n\n할 일: 서버에서 이 작업을 막는 것(잠금을 쥔 작업, 디스크, 실행기)을 찾아 풀기.' % (srv.strftime('%m/%d %H:%M') if srv else '한 번도'), '즉시')
     old = [x for x in miss if age(x['at']) > TELL]
     tell('miss', old, '노선도에 아직 반영되지 않은 것 %d건' % len(old), '\n'.join('- %s %s: %s' % (x['at'].strftime('%m/%d %H:%M'), x['src'], x['what']) for x in old[:30]) + '\n\n할 일: 건네준 목록(장부 finance-map/late.json)으로도 실리지 않은 이유를 core/map/feed.py에서 찾아 고치기.', '즉시')
-    slow = [x for x in out.get('nodes') or [] if x.get('pending') and not x.get('fold') and age(when(x['pending'])) > REVIEW * 60]
+    slow = [x for x in out.get('nodes') or [] if x.get('pending') and age(when(x['pending'])) > REVIEW * 60]
     day = 'review-' + now.strftime('%m%d')
     told = {k: v for k, v in told.items() if not k.startswith('review-') or k == day}
     if slow:

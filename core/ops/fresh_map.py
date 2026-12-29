@@ -58,11 +58,11 @@ SPEC = {
     's_text':   [dict(n='회사별 큰 소식', f='l:share/news.json', k='made', age_h=26), dict(n='소식 AI 판단', jb='share-news', f='l:share/news.json', stop='feeds.judge.stop')],
     's_rep':    [dict(n='리포트 소화 묶음', j='digest-build', age_h=30), dict(n='리포트 받아 오기', j='report-sync', age_h=30)],
     's_earn':   [dict(n='실적 녹취 모으기', j='earnings-collect', age_h=30), dict(n='실적 일정·숫자(핀허브)', j='fh-earnings', age_h=30)],
-    's_px':     [dict(n='미국 종가', f='h:core/data/prices/status.json', k='daily.us.asof', want='us', due='07:05')],
+    's_px':     [dict(n='시세 풀 미국 종가', f='h:core/data/prices/status.json', k='daily.us.asof', want='us', due='07:05')],
     's_mac':    [dict(n='매크로판', jb='macro-us', f='h:core/series/us_macro_board.json', k='updated', age_h=30),
                  dict(n='시장 폭', jb='macro-more-daily', f='h:core/series/us_breadth.json', k='data.@max', want='us', due='08:00'),
                  dict(n='원유 재고', jb='macro-eia', f='h:core/series/us_eia.json', k='last_week', age_h=13 * 24),
-                 dict(n='하이일드 가산금리', jb='feed-macro', pool='fred:BAMLH0A0HYM2', lag=3),
+                 dict(n='하이일드 가산금리', jb='feed-macro', pool='fred:BAMLH0A0HYM2', age_h=5 * 24),
                  dict(n='연결 고리 판정', jb='lines-daily', f='h:core/thesis/lines_status.json', k='updated', age_h=4 * 24)],
     's_big':    [dict(n='SEC 공시 받기', j='feed-sec', age_h=30)],
     'score':    [dict(n='날마다 채점', f='h:core/evo/status.json', k='made', age_h=26)],
@@ -233,7 +233,7 @@ def us_lag(hub, got, exp):
         sys.path.insert(0, os.path.join(hub, 'core', 'data'))
         import prices as P  # noqa
         while d > got and n < 30:
-            d = P.last_us_session(dt.datetime.combine(d, dt.time(12, 0), KST))  # 그날 낮 = 전 거래일. 새벽 5시는 겨울에 미국장이 아직 열려 있어 하루를 건너뛰었다(12/29)
+            d = P.last_us_session(dt.datetime.combine(d, dt.time(5, 0), KST))  # 그 날 새벽 = 전 거래일
             n += 1
         return n
     except Exception:  # noqa: BLE001
@@ -358,11 +358,6 @@ def check_one(c, hub, ledger, root, now):
             return dict(r, state='모름', why=f"{c['n']}: 지표 풀이 없는 자리(서버에서만 봄)")
         if not last:
             return dict(r, state='고장', why=f"{c['n']}: 풀에 값이 없음")
-        if 'lag' in c:   # 미국 휴장일과 주말은 빼고 거래일로 센다. 12/29: 성탄절과 주말이 낀 나흘을 늦었다고 하던 것
-            exp = us_expected(hub, now, '07:00')
-            n = us_lag(hub, dt.date.fromisoformat(last[:10]), exp)
-            return dict(r, got=last, want=f"{c['lag']}거래일 안", state=age_state(n, c['lag']), why=f"{c['n']}: 마지막 값 {last}, {n}거래일 전" if n else f"{c['n']}: 마지막 값 {last}",
-                        since=(ts(last) + dt.timedelta(days=c['lag'])).isoformat(timespec='minutes'), plain=f"{c['n']}{josa(c['n'], '이', '가')} {last[5:].replace('-', '/')} 값에 멈춰 있습니다.")
         a = (now - ts(last)).total_seconds() / 3600
         return dict(r, got=last, want=f"{c['age_h'] // 24}일 안", state=age_state(a, c['age_h']), why=f"{c['n']}: 마지막 값 {last}",
                     since=(ts(last) + dt.timedelta(hours=c['age_h'])).isoformat(timespec='minutes'), plain=f"{c['n']}{josa(c['n'], '이', '가')} {last[5:].replace('-', '/')} 값에 멈춰 있습니다.")
@@ -401,7 +396,7 @@ def check_one(c, hub, ledger, root, now):
         exp = us_expected(hub, now, c.get('due'))
         lag = us_lag(hub, t.date(), exp)
         r.update(got=t.date().isoformat(), want=exp.isoformat(), since=f"{(t.date() + dt.timedelta(days=1)).isoformat()}T{c.get('due') or '10:00'}+09:00",
-                 plain=f"{c['n']}{josa(c['n'], '이', '가')} {t.date().isoformat()[5:].replace('-', '/')}에서 멈췄습니다. {lag}거래일 밀렸습니다.")
+                 plain=f"{c['n']}{josa(c['n'], '이', '가')} {t.date().isoformat()[5:].replace('-', '/')} 기준에 멈춰 있습니다.")
         return dict(r, state='정상' if lag == 0 else ('늦음' if lag == 1 else '고장'),
                     why=f"{c['n']}: {r['got']}" + (f"(있어야 할 날 {r['want']}, {lag}거래일 늦음)" if lag else ''))
     if w == 'until':
@@ -440,8 +435,6 @@ def sweep(hub, ledger, root, now, spec=SPEC):
         if off and not bad:    # 앱을 만드는 작업이 멈췄으면 곁의 재료가 멀쩡해도 앱은 쉼. 도는 재료의 고장은 그대로 드러낸다
             worst = next((x for x in rs if x['state'] == '쉼'), dict(state='쉼', want=None, why=f'{md(off)}부터 쉬는 중'))
         days = [x['got'][:10] for x in rs if x.get('got') and re.match(r'\d{4}-\d\d-\d\d', str(x['got'])) and 'want' in x and '시간 안 성공' not in str(x['want']) and not x.get('until')]
-        if bad and worst.get('job'):    # 고장이나 늦음이면 그렇게 된 작업의 마지막 성공을 적는다. 곁의 다른 작업이 성공한 때를 적으면 '40시간 실패'와 어긋난다
-            jn = worst['job']
         ran = job_state(root, hub, jn)[0] if jn else None
         out.append(dict(id=nid, state=worst['state'], day=min(days) if days else None, want=worst.get('want'), ran=ran.isoformat(timespec='minutes') if ran else None,
                         next=(lambda t: t.isoformat(timespec='minutes') if t else None)(next_run(jobs_of(hub).get(jn), now)) if jn and not off else None, what=' · '.join(bad) if bad else worst['why'], checks=rs))
@@ -457,11 +450,11 @@ def lv_of(nid, state):
 
 
 def by_of(hub, job, state, now):
-    """누가·언제 고치나 — 늦음이고 작업이 있으면 다음 정시, 아니면 전략팀."""
+    """누가·언제 고치나 — 늦음이고 작업이 있으면 다음 정시, 아니면 신선도 스레드."""
     t = next_run(jobs_of(hub).get(job), now) if job else None
     if state == '늦음' and t:
         return f"서버가 {t:%H:%M}에 다시 합니다" if t.date() == now.date() else f"서버가 {t:%m/%d %H:%M}에 다시 합니다"
-    return '전략팀'
+    return '신선도 스레드'
 
 
 def key_down(hub, now):
@@ -497,12 +490,12 @@ def other_watchers(hub, now):
             out.append(dict(key='server-seat-lag', id='server', lv='급함' if urg else '오늘',
                             what=f"서버에서 금융 작업 {len(fin)}개가 차례를 기다리고 있습니다.",
                             why=f"가장 오래 기다린 것은 {top['job']} {top['min']}분입니다. " + ', '.join(f"{x['job']} {x['min']}분" for x in sorted(fin, key=lambda x: -x['min'])[:6]),
-                            since=min(x['since'] for x in fin), by='전략팀'))
+                            since=min(x['since'] for x in fin), by='신선도 스레드'))
         rest = [x for x in lt if x not in fin]
         if rest:
             out.append(dict(key='server-seat-lag-other', id='server', lv='지켜봄', what=f"서버에서 금융이 아닌 작업 {len(rest)}개가 밀려 있습니다.",
                             why=', '.join(f"{x['job']} {x['min']}분" for x in sorted(rest, key=lambda x: -x['min'])[:6]),
-                            since=min(x['since'] for x in rest), by='전략팀'))
+                            since=min(x['since'] for x in rest), by='신선도 스레드'))
     af = jload(os.path.join(hub, 'core', 'ops', 'app_fresh.json'), {}) or {}
     amap = {'시세 풀(브리프)': 's_px', '석스 브리프': 'brief', 'Stock 시세': 's_px', '시장국면': 'regime', '차트 시그널': 'chart', '타점': 'ta',
             '펀더멘털 저울': 'fund', '석스 콜': 'pb', '석스 콜 더 보기': 'pb', '석스 콜 미래 그림': 'pb'}
@@ -512,13 +505,13 @@ def other_watchers(hub, now):
                 out.append(dict(key=f"app-fresh-{r.get('job')}", id=amap.get(r.get('app'), 'server'), lv='급함',
                                 what=f"{r.get('app')}{josa(r.get('app'), '이', '가')} 마감 {r.get('due')}을 넘겼습니다.",
                                 why=f"받은 날 {r.get('got')}, 있어야 할 날 {af.get('expected')}." + (f" {r['why']}" if r.get('why') else ''),
-                                since=f"{af['day']}T{r.get('due')}+09:00", by='전략팀'))
+                                since=f"{af['day']}T{r.get('due')}+09:00", by='신선도 스레드'))
     out += key_down(hub, now)
     cc = jload(os.path.join(hub, 'core', 'ops', 'copy_check.json'), {}) or {}
     for r in (cc.get('rows') or cc.get('items') or []):
         if isinstance(r, dict) and r.get('state') == '고장':
             nm = r.get('name') or r.get('job')
-            out.append(dict(key=f"copy-{nm}", id='server', lv='지켜봄', what='계정 B로 넘긴 지시문이 원본과 어긋납니다.', why=str(nm), by='전략팀'))
+            out.append(dict(key=f"copy-{nm}", id='server', lv='지켜봄', what='계정 B로 넘긴 지시문이 원본과 어긋납니다.', why=str(nm), by='신선도 스레드'))
     return out
 
 
@@ -569,7 +562,7 @@ def watcher_issues(hub, root, now):
     for j, nm in WATCHERS.items():
         last, streak = job_state(root, hub, j)
         if streak >= 2 and not rest_since(hub, j):
-            out.append(dict(key=f'watch-{j}', id='server', lv='오늘', by='전략팀',
+            out.append(dict(key=f'watch-{j}', id='server', lv='오늘', by='신선도 스레드',
                             since=last.isoformat(timespec='minutes') if last else None,
                             what=f"감시 '{nm}'{josa(nm, '이', '가')} {streak}번 잇달아 실패해 그 감시가 보던 것은 지금 알 수 없습니다.",
                             why=f"{j} 잇단 실패 {streak}번, 마지막 성공 {last.isoformat(timespec='minutes') if last else '기록 없음'}."))
