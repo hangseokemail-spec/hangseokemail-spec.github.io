@@ -171,7 +171,9 @@ def collect(L, label=lambda j: j, now=None, ps=None):
     here = [dict(r, dev='server', where='서버', task=title(r, label)) for r in server_run(L, ps)]
     jr = jobs_run(L)
     for r in here:
-        if r['job']:
+        if r['job']:   # 한 작업이 아스트라와 네온을 번갈아 불러도 시작 시각은 그 AI가 실제로 부름을 받은 때
+            o = _seen.get((r['who'], r['job']))
+            r['since'] = o[1]['since'] if o and time.time() - o[0] <= HOLD_S else r['since']
             _seen[(r['who'], r['job'])] = (time.time(), r)
     for (who, j), (t, r) in list(_seen.items()):   # 한 작업이 AI를 이어 부르는 사이 틈
         if j not in jr or time.time() - t > HOLD_S:
@@ -180,7 +182,6 @@ def collect(L, label=lambda j: j, now=None, ps=None):
             here.append(r)
     for r in here:
         if r['job'] in jr:
-            r['since'] = jr[r['job']].isoformat(timespec='seconds')
             r['key'] = 'job-' + r['job']
     one = {}
     for r in here:   # 한 작업이 같은 AI를 여럿 불러도 한 줄
