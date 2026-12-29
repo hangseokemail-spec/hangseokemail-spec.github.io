@@ -17,7 +17,7 @@ STOPS = [
         ('시장 예상', 'yf-est radar-consensus'), ('산업과 수출 숫자', 'feed-industry customs10'), ('지수 편입과 임원 매매', 'index-watch fh-weekly'), ('모은 글 읽기', 'fin-read')]),
     ('brief', '브리프', 'write', '내는 중', '/brief/', True, [('내기 전 점검', 'brief-precheck'), ('판 잠그기', 'brief-lock'), ('공개', 'brief-release'), ('공개 확인', 'brief-live-check')]),
     ('radar', '실적 레이더', 'research', '계산 중', '/radar/', True, [('새 실적 읽기', 'radar-api-card'), ('문답 풀이', 'radar-ko'), ('분기 숫자', 'radar-numbers'), ('화면 만들기', 'radar-rebuild')]),
-    ('tech', '기술적 분석', 'dev', '계산 중', '/tech/', True, [('주가 흐름 계산', 'tech-build')]),
+    ('tech', '기술적 분석', 'chart', '계산 중', '/tech/', True, [('주가 흐름 계산', 'tech-build')]),
     ('top100', '기업 TOP100', 'desk', '계산 중', '/top100/', True, [
         ('회사 설명', 'firm-story firm-fill firm-about'), ('약속과 결과', 'firm-promises'), ('이익의 튼튼함', 'firm-strength'), ('회사 기록', 'firm-think firm-front'), ('최근 어닝콜', 'top100-call-key'), ('화면 재기', 'radar-onepage')]),
     ('wealth', '자산관리', 'broadcast', '계산 중', '', False, []),   # 작업이 하나라도 켜지면 저절로 나타난다
