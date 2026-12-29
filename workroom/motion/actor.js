@@ -2,7 +2,7 @@
    바깥(집 화면)은 땅 위의 자리와 방향, 속도만 준다. 발은 땅에 붙고, 무게와 흔들림은 여기서 셈한다.
    단위: 몸 안은 키 1, 땅은 지도 바닥 단위(HPX = 키 1이 지도 몇 px인가) */
 import * as THREE from 'three';
-import { dress } from './glb.js';
+import { dress, look } from './glb.js';
 const { sin, cos, abs, min, max, PI, exp, hypot, sqrt, atan2, sign } = Math;
 export const HPX = 40, PITCH = 11 * PI / 180, GROUND = .85;
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), clamp = (x, a, b) => min(b, max(a, x)), lerp = (a, b, t) => a + (b - a) * t;
@@ -184,11 +184,11 @@ export class Actor {
     const p = this.p, b = this.bone, br = sin(this.t * (M.breath || 1.9)) * .006;
     // 눌림과 늘어남: 부피는 그대로. 공중에서는 빠를수록 길어진다
     const sq = clamp(p.s + clamp(abs(this.airV) * .07, 0, .1) * (this.air > 0 ? 1 : 0), .72, 1.25), sx = 1 / sqrt(sq);
-    this.sq.scale.set(sx, sq, sx); this.root.rotation.y = yaw - .3 * sin(yaw) * (this.flat ? 0 : 1); this.root.position.y = this.air + (this.base || 0); this.root.rotation.x = -.87 * p.lie;   // 눕기: 머리가 지도의 위쪽으로 가고 얼굴은 보인다
+    this.sq.scale.set(sx, sq, sx); this.root.rotation.y = yaw - (this.B.turn || .3) * sin(yaw) * (this.flat ? 0 : 1); this.root.position.y = this.air + (this.base || 0); this.root.rotation.x = -.87 * p.lie;   // 눕기: 머리가 지도의 위쪽으로 가고 얼굴은 보인다
     const J = this.B.joint, H = b.hips; H.position.set(J.hips[0] + p.hx + G.hx, J.hips[1] + p.hy + G.hy, J.hips[2] + p.hz); H.rotation.set(p.hrx + G.hrx, p.hry + G.hry, p.hrz + G.hrz);
     b.chest.rotation.set(p.crx - br * 2, p.cry + G.cry, p.crz + G.crz + G.crz2); b.chest.scale.setScalar(1 + br);
     b.head.rotation.set(-.03 + p.nrx - (p.hrx + G.hrx) * .55 - p.crx * .3, p.nry - (G.hry + G.cry) * .8, p.nrz + G.nrz - G.crz2);
-    this.arms(p, G); H.updateMatrix(); this.legs(p, legs, d); this.second(dt, af, al, w, ph); if (this.B.face) this.expression(dt); this.fit?.(); this.tickFx(dt);
+    this.arms(p, G); H.updateMatrix(); this.legs(p, legs, d); this.second(dt, af, al, w, ph); if (this.B.face || this.mat?.face) this.expression(dt); this.fit?.(); this.tickFx(dt);
   }
   arms(p, G) {
     const b = this.bone, J = this.B.joint, c = J.chest, { l1, l2 } = this.yArm, u = V(), q = V(), bd = V(), P = V();
@@ -220,6 +220,7 @@ export class Actor {
   }
   expression(dt) {
     const p = this.p, E = this.eyeKind || 'open'; this.blinkT -= dt; if (p.eye > 1.12 || this.expr === 'wow') this.blinkT = max(this.blinkT, .8); if (this.blinkT < -.13) this.blinkT = 1.8 + Math.random() * 3.6; const bl = this.blinkT < 0 && E === 'open' ? .08 : 1;
+    if (this.mat.face) return look(this, E, p.eye * (this.blinkT < 0 && E === 'open' ? (this.blinkT > -.04 || this.blinkT < -.1 ? .5 : .08) : 1));
     this.eyes.forEach((e, i) => {
       const o = E === 'open' ? clamp(p.eye * bl, .06, 1.35) : 0; e.op.visible = o > .16; e.op.scale.set(lerp(1.05, 1, o) * max(1, o * .96), min(1.3, o), 1); e.up.visible = E === 'happy'; e.sq.visible = E === 'squint'; e.dn.visible = E === 'shut' || E === 'open' && o <= .16;
       e.g.position.x = e.x + p.lx2 * .02; e.g.position.y = e.y + p.ly2 * .018; });
