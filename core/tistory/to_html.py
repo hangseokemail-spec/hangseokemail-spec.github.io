@@ -50,9 +50,15 @@ def source(s):
 
 
 def story(a):
-    return ([f'<blockquote data-ke-style="style2">{esc(a["line"])}</blockquote>' if a.get("line") else ""]
-            + [para(t) for t in a.get("text", [])]
-            + [figure(a.get("fig")), para(a["so"]) if a.get("so") else ""])
+    """새 칸(what, why, watch)과 옛 칸(line, so)을 모두 읽는다. 하루 총평(editorial)은 올리지 않는다."""
+    lead, big = a.get("what") or a.get("line"), a.get("big")
+    out = [f'<blockquote data-ke-style="style2">{esc(lead)}</blockquote>' if lead else ""]
+    out += [para(t) for t in a.get("text", [])]
+    if a.get("fig"):
+        out.append(figure(a["fig"]))
+    elif big:
+        out.append(para(f'**{big["show"]}** {big["label"]}'))
+    return out + [para(name + a[k]) for k, name in (("so", ""), ("why", "**왜** "), ("watch", "**볼 것** ")) if a.get(k)]
 
 
 def wrap(date, title, who, parts, src):

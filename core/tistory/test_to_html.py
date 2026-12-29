@@ -44,6 +44,12 @@ class TestToHtml(unittest.TestCase):
         p = (self.d / "o" / todo[0]["file"]).read_text()
         self.assertEqual((p.count("<h2"), p.count("a.b/"), p.count("권유가 아닙니다")), (2, 1, 1))
 
+    def test_new_fields(self):
+        a = {k: v for k, v in ART.items() if k not in ("line", "so", "fig")}
+        p = T.page("d", {**a, "what": "무슨", "why": "까닭", "watch": "지켜봄", "big": {"show": "13GW", "label": "예약"}})
+        for s in (">무슨</blockquote>", "<strong>왜</strong> 까닭", "<strong>볼 것</strong> 지켜봄", "<strong>13GW</strong> 예약"):
+            self.assertIn(s, p)
+
     def test_old_layout(self):
         with self.assertRaises(SystemExit):
             self.run_make(layout=3)
