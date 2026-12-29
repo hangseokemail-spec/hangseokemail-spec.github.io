@@ -44,7 +44,7 @@ brief-precheck brief-lock brief-release brief-live-check
 fh-earnings yf-est radar-consensus filings-pull radar-call-chase radar-numbers radar-rebuild radar-api-card
 tech-build
 nd-telegram feed-blogs report-pick feed-industry index-watch customs10 fh-weekly
-firm-promises firm-strength firm-think firm-front firm-about fin-read firm-story firm-fill radar-new-calls
+firm-promises firm-strength firm-think firm-front firm-about fin-read firm-story firm-fill radar-new-calls radar-onepage
 '''.split())
 # 넘김표에서 남기는 몫(금융 밖, 또는 여러 일을 함께 하는 것)
 KEEP_HAND = {'order-exec', 'command-pickup', 'sunday-growth', 'gmail-daily', 'token-usage', 'newmodel', 'nova-plan', 'nova-make', 'nova-finish',
