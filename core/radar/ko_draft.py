@@ -207,7 +207,7 @@ def push(ledger, paths, msg):
         print('바로 올리기 실패(마지막에 실행기가 올림):', msg)
 
 
-QUOTA = re.compile(r'quota|한도|남은 양|rate.?limit|429|upgrade your subscription', re.I)
+QUOTA = re.compile(r'print_timeout|DEADLINE_EXCEEDED|quota|한도|남은 양|rate.?limit|429|upgrade your subscription', re.I)
 
 
 def todo(ledger, plan, only):
@@ -280,7 +280,7 @@ def chat_route(it, instr, data):
 
 def lane(ledger, jobs):
     for it in jobs:
-        if left() < 240:
+        if left() < 330:
             print(it['key'], it['part'], it['who'], '시간 예산 모자라 다음 실행으로')
             continue
         c = json.load(open(os.path.join(ledger, 'radar', 'calls_in', it['key'] + '.json'), encoding='utf-8'))
