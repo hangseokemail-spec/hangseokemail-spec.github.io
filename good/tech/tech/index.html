@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>기술적 분석</title>
+<meta name="description" content="관심 있는 회사의 주가가 지금 어떤 자리인지 차트 하나로 봅니다.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@900&display=swap">
+<link rel="stylesheet" href="/core/ui/tokens.css">
+<link rel="stylesheet" href="app.css?v=10">
+</head>
+<body>
+<header>
+  <a class="home" href="/" aria-label="가판대로">가판대</a>
+  <h1>기술적 분석</h1>
+  <button id="open" type="button">회사 고르기</button>
+  <span id="asof"></span>
+</header>
+<!-- 이전·가판대 단추 — 공용 home.js 머리줄 모드, 지우지 마세요 -->
+<script src="/home.js?v=1222a" data-head="header .home"></script>
+<div id="app">
+  <aside id="side" aria-label="회사 고르기">
+    <input id="q" type="search" placeholder="회사 이름이나 티커" autocomplete="off" spellcheck="false" aria-label="회사 찾기">
+    <h2 id="dh"></h2>
+    <div id="dist"></div>
+    <div id="lh"><span>자리가 바뀐 지 짧은 순</span><span>색 띠는 지난 1년의 자리</span><small><i>1년 전</i><i>지금</i></small></div>
+    <ul id="list"></ul>
+  </aside>
+  <main id="main"><p class="load">자료를 불러오는 중입니다.</p></main>
+</div>
+<dialog id="help" aria-label="자리 이름의 뜻"></dialog>
+<script src="app.js?v=10"></script>
+<!-- 글자 맞춤(양쪽 정렬 + 줄마다 글자 사이 고르게) — 공용 core/ui/textfit.js, 지우지 마세요 -->
+<script src="/core/ui/textfit.js?v=17" data-engine="even" data-words data-all data-skip="#side,#chart,.tile,.turn,.opt,#help table" defer></script>
+</body>
+</html>
