@@ -1,11 +1,8 @@
-# 아스트라와 네온에게 물을 글, 8차 (그대로 붙여 한 번에 묻기)
+# 아스트라와 네온에게 물을 글, 12차 (그대로 붙여 한 번에 묻기)
 
-- **08:30 뒤에 묻는다.** 다섯 게임의 그림이 다 있다.
-- **헌터 필드 b154db1af7은 아스트라가 반려했다. 10차 판이 오면 그림을 바꿔 다시 묻는다.**
-- 본 판: 헌터 필드 b154db1af7, 명화 탐정 a4644b51f3, 비트 팡팡 5339e5366a, 팔도유람 4f64cab205, 몽글시티 acd66fb.
-- 아스트라에게는 헌터 필드 한 줄만, 네온에게는 표의 다섯 게임을 묻는다. 오목, 칠교, 블록팡은 끝났다.
-- 고친 화면만 보인다. 앞에서 본 다른 화면은 바뀌지 않았다.
-- 몽글시티는 네온이 통과시킬 때까지 디자인팀 확인 전으로 둔다.
+- 본 판: 헌터 필드 44498cd47b(v4.7.3), 명화 탐정 7d3eb8c0fe(v2.1.1), 팔도유람 93701fa13c(v1.5.1). 오퍼스는 셋 다 통과.
+- **아스트라에게는 헌터 필드 한 줄만, 네온에게는 명화 탐정과 팔도유람 두 줄만** 표에 남기고 한 번씩 묻는다. 구구단은 `../20261229-gugudan/네온에게-물을-글.md`로 따로 묻는다.
+- 지난번에 막힌 장면만 새로 찍었다. 다른 화면은 다시 묻지 않는다.
 - 오퍼스 의견은 답을 받을 때까지 보여 주지 않는다.
 
 ---
@@ -18,8 +15,6 @@
 
 | 게임 | 그림 |
 |---|---|
-| 헌터 필드 | https://raw.githubusercontent.com/hangseokemail-spec/hangseokemail-spec.github.io/claude/project-thread-kstf9n/core/design/review/20261228-games8/hunter-8.jpg |
-| 명화 탐정 | https://raw.githubusercontent.com/hangseokemail-spec/hangseokemail-spec.github.io/claude/project-thread-kstf9n/core/design/review/20261228-games8/art-8.jpg |
-| 비트 팡팡 | https://raw.githubusercontent.com/hangseokemail-spec/hangseokemail-spec.github.io/claude/project-thread-kstf9n/core/design/review/20261228-games8/beat-8.jpg |
-| 팔도유람 | https://raw.githubusercontent.com/hangseokemail-spec/hangseokemail-spec.github.io/claude/project-thread-kstf9n/core/design/review/20261228-games8/paldo-8.jpg |
-| 몽글시티 | https://raw.githubusercontent.com/hangseokemail-spec/hangseokemail-spec.github.io/claude/project-thread-kstf9n/core/design/review/20261228-games8/mongle-8.jpg |
+| 헌터 필드 | https://raw.githubusercontent.com/hangseokemail-spec/hangseokemail-spec.github.io/claude/project-thread-kstf9n/core/design/review/20261228-games8/hunter-12.jpg |
+| 명화 탐정 | https://raw.githubusercontent.com/hangseokemail-spec/hangseokemail-spec.github.io/claude/project-thread-kstf9n/core/design/review/20261228-games8/art-12.jpg |
+| 팔도유람 | https://raw.githubusercontent.com/hangseokemail-spec/hangseokemail-spec.github.io/claude/project-thread-kstf9n/core/design/review/20261228-games8/paldo-12.jpg |
