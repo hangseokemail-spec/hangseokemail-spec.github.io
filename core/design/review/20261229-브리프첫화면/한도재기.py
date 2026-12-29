@@ -11,8 +11,17 @@ def get(d, path):
     return d.strip() if isinstance(d, str) else ''
 
 
+def norm(f):
+    """실제 원고의 칸 이름(editorial, big, watch)을 한도.json의 이름으로 맞춘다"""
+    f, e = dict(f), f.get('editorial')
+    if e and not f.get('wrap'):
+        f['wrap'] = {'title': e.get('title') or '', 'text': ' '.join(e.get('text') or [])}
+    f['hot'] = [{**h, 'num': h.get('num') or h.get('big'), 'look': h.get('look') or h.get('watch')} for h in f.get('hot') or []]
+    return f
+
+
 def check(doc):
-    f, out = doc.get('front', doc), []
+    f, out = norm(doc.get('front', doc)), []
     def run(where, d, lim):
         for k, v in lim.items():
             n = len(get(d, k))

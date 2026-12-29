@@ -70,7 +70,7 @@
    window.BRIEF_SHEET4 = {show};
 --- a/brief/css/front4.css
 +++ b/brief/css/front4.css
-@@ -65,3 +65,52 @@
+@@ -65,3 +65,54 @@
  .st-art .rv{list-style:none;display:grid;gap:8px;margin-top:8px}.st-art .rv li{display:grid;grid-template-columns:22px 1fr;align-items:baseline}.st-art .rv b{color:var(--green)}.s4-art.st-art .rv p{font-size:16px;margin:0}
  .st-art .fig .gap b,.s4-st .fig .gap b{text-align:right}.st-art .src .wr{margin-left:auto;padding:0;line-height:44px}
  @media (max-width:899px){.s4-st .dl{flex-wrap:wrap;gap:0 16px;padding:8px 0}.st-art .src .wr{margin-left:0;flex-basis:100%;line-height:1.6;padding-bottom:10px}}
@@ -123,3 +123,5 @@
 +  .day4 .g4{display:block}.day4 .g4>li:nth-child(n){padding:14px 0;border-left:0;border-top:1px solid var(--rule);--a:19px;--b:22px;--c:16px}.day4 .g4>li:is(.r2,.r3,.r4){--a:20px;--b:26px}.day4 .g4>li.r1{--a:25px;--b:30px;border-top:0;border-bottom:3px solid var(--green)}.day4 .g4>li.r2{border-top:0}
 +  .day4 .r1 .ex{margin-top:10px}
 +}
++/* 휴대폰: 4~6편의 큰 글자 규칙이 휴대폰 크기를 덮지 않게(디자인팀 12/29) */
++@media (max-width:799px){.s3.s4.day4[data-n] .g4>li{--a:19px;--b:22px;--c:16px}.s3.s4.day4[data-n] .g4>:is(.r2,.r3,.r4){--a:20px;--b:26px}.s3.s4.day4[data-n] .g4>.r1{--a:25px;--b:30px}}

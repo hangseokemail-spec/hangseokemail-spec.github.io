@@ -114,3 +114,5 @@
   .day4 .g4{display:block}.day4 .g4>li:nth-child(n){padding:14px 0;border-left:0;border-top:1px solid var(--rule);--a:19px;--b:22px;--c:16px}.day4 .g4>li:is(.r2,.r3,.r4){--a:20px;--b:26px}.day4 .g4>li.r1{--a:25px;--b:30px;border-top:0;border-bottom:3px solid var(--green)}.day4 .g4>li.r2{border-top:0}
   .day4 .r1 .ex{margin-top:10px}
 }
+/* 휴대폰: 4~6편의 큰 글자 규칙이 휴대폰 크기를 덮지 않게(디자인팀 12/29) */
+@media (max-width:799px){.s3.s4.day4[data-n] .g4>li{--a:19px;--b:22px;--c:16px}.s3.s4.day4[data-n] .g4>:is(.r2,.r3,.r4){--a:20px;--b:26px}.s3.s4.day4[data-n] .g4>.r1{--a:25px;--b:30px}}
