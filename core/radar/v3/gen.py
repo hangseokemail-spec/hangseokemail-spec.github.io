@@ -1400,7 +1400,8 @@ def load_firm(led, t, draft=False, old=None):
                 q = ((x.get('src') or {}).get('quote') or '').split()
                 if len(q) > 24:
                     x['src']['quote'] = ' '.join(q[:24]) + ' …'
-        out['ab'] = {k: ab.get(k) for k in ('one', 'easy', 'deal', 'weigh', 'money', 'parts', 'cost', 'edge', 'shake', 'links', 'stages', 'words', 'made_at')}
+        if ab.get('one') and ab.get('deal') and ab.get('weigh'):   # 제목 문장이 없는 회사는 공부 칸을 싣지 않는다
+            out['ab'] = {k: ab.get(k) for k in ('one', 'easy', 'deal', 'weigh', 'money', 'parts', 'cost', 'edge', 'shake', 'links', 'stages', 'words', 'made_at')}
     return {**out, **keep} or None
 
 
@@ -1565,6 +1566,7 @@ def main():
             if t in FM:
                 os.makedirs(a.book, exist_ok=True)
                 bk = json.dumps({**D, 'mode': 'top100', 'firm': FM[t], 'log': log, 'pages': about_pages(FM[t], ok, FM)}, ensure_ascii=False, separators=(',', ':')).replace('</', '<\\/')
+                bk = re.sub(r'\b(\d\d)\.([1-4])Q\b', r'\1년 \2분기', bk)      # TOP100은 처음 보는 사람도 읽게 분기를 말로 적는다
                 open(os.path.join(a.book, f'{t}.html'), 'w', encoding='utf-8').write(
                     tpl.replace('‹ 레이더</a>', '‹ TOP100</a>').replace('/*__D__*/{}', bk).replace('__TITLE__', f"{D['ko']} — 기업 TOP100").replace('<!--__BOOK__-->', BOOK))
                 json.dump(sorted(os.path.basename(f)[:-5] for f in glob.glob(os.path.join(a.book, '*.html'))), open(os.path.join(a.book, 'list.json'), 'w', encoding='utf-8'))
