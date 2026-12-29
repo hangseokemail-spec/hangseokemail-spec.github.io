@@ -191,6 +191,15 @@ def test_account():
     assert put(5, 12) == (['ca'], None, [])
 
 
+def test_count():
+    """한 컴퓨터에서 아홉 건이 돌면 화면 자료의 links에도 9로 나온다."""
+    L, now = box(), dt.datetime.now(live.KST)
+    live.save_scan(L, {'device': 'home-lap', 'kind': '노트북', 'run': [{'who': 'ca', 'task': f'일 {i}', 'since': now.isoformat(), 'key': f'k{i}'} for i in range(9)]})
+    st = show(L)
+    assert next(x for x in st['links'] if x['name'] == '노트북')['n'] == {'ca': 9}, st['links']
+    assert next(x for x in live.check(L, st)['links'] if x['name'] == '노트북')['n'] == {'ca': 9}
+
+
 def test_input():
     L = box()
     for bad in ({'device': '../x', 'run': []}, {'device': 'home-x'}, {}):
