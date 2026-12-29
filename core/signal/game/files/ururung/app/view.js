@@ -8,7 +8,8 @@ export function view(cb){const app=$('#app'),C=document.body.classList,R=documen
   else{const col=w>h;X.H=h;X.W=col?Math.round(Math.min(w,h*.62)):w;app.style.transform=col?`translate(${Math.round((w-X.W)/2)}px,0)`:'none'}
   app.style.width=X.W+'px';app.style.height=X.H+'px';R.setProperty('--w',X.W+'px');R.setProperty('--h',X.H+'px');
   const s=n=>`env(safe-area-inset-${n},0px)`;R.setProperty('--t',s(k<0?'left':k>0?'right':'top'));R.setProperty('--b',s(k<0?'right':k>0?'left':'bottom'));
-  C.toggle('big',X.W>=700);C.toggle('low',X.H<720);
+  C.toggle('big',X.W>=700);const t=getComputedStyle($('#title')),room=X.H-(parseFloat(t.paddingTop)-14)-(parseFloat(t.paddingBottom)-26); // 노치와 아래 막대를 뺀 높이
+  C.toggle('low',room<720);C.toggle('mid',room>=720&&room<784);
   X.pt=k<0?(x,y)=>[h-y,x]:k>0?(x,y)=>[y,w-x]:(x,y)=>[x-(w-X.W)/2,y];cb()};
  lay();addEventListener('resize',lay);addEventListener('orientationchange',()=>{lay();setTimeout(lay,250)});screen.orientation?.addEventListener?.('change',lay)}
 // 안드로이드는 홈 화면 앱이나 전체 화면에서 방향을 직접 고정할 수 있다
