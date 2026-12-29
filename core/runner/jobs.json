@@ -19934,7 +19934,7 @@
   },
   {
    "name": "firm-strength",
-   "lane": "signal",
+   "lane": "codex",
    "priority": 6,
    "repo": "hangseokemail-spec.github.io",
    "checkouts": [
@@ -19964,9 +19964,11 @@
     "ANTHROPIC_API_KEY_B"
    ],
    "cmd": [
+    "mkdir -p ~/.codex && printf 'cli_auth_credentials_store = \"file\"\\n' > ~/.codex/config.toml",
+    "python3 \"$RUNNER_TMP/nd/tools/codex_auth.py\" load || echo \"Codex 인증 못 불러옴, 다음 회차에\"",
     "python3 \"$RUNNER_TMP/ledger/future/firm/quality_watch.py\" --hub . --ai"
    ],
-   "timeout_min": 15,
+   "timeout_min": 50,
    "nice": 15,
    "commit": [
     {
@@ -19991,7 +19993,11 @@
    "mem_src": "추정(회사 하나씩 companyfacts 최대 6MB)",
    "note": "12/29 석스님 06:45 '지속적인 퍼포먼스를 원하는거지 1회용이 아니야'. 새 분기 보고서가 filings/에 들어온 회사만 SEC 표를 한 번 받아 이익의 튼튼함을 다시 셈함(없으면 SEC를 부르지 않음). 값이 이상하면 앞 기록을 두고 끝 코드 1로 알림. 켜는 순서: filings-pull을 먼저 켜고, 장부 main에 future/firm이 합쳐진 뒤 python3 core/tools/fin_stop.py on --names filings-pull,firm-strength",
    "enabled": false,
-   "fin_stop": "2026-12-29T08:57+09:00"
+   "fin_stop": "2026-12-29T08:57+09:00",
+   "env": [
+    "TG_API_ID",
+    "TG_API_HASH"
+   ]
   },
   {
    "name": "hint-day",
