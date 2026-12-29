@@ -31,7 +31,7 @@ const txt = h => h.replace(/<[^>]+>/g, ' ');
 const wordBox = (t, skip) => { const L = words.filter(w => t.includes(w.w) && !skip.has(w.w)).sort((a, b) => (a.base || 0) - (b.base || 0) || t.indexOf(a.w) - t.indexOf(b.w)).slice(0, 4); L.forEach(w => skip.add(w.w)); return L.length ? `<dl class="y-wb" style="--n:${L.length}">${L.map(w => `<div><dt>${esc(w.w)}</dt><dd>${esc(jo(w.m))}</dd></div>`).join('')}</dl>` : '' };
 const page = (n, list) => { const d = document.createElement('div'); d.className = 'y-pp'; d.dataset.n = n; d.innerHTML = list.join(''); return d };
 window.BOOKFIT = pg => { const spec = BOOK[pg.id]; if (!spec) return;
-  const key = [innerWidth, innerHeight, AT.lab, wide()].join(), pin = pg.querySelector('.pin'); if (pin.dataset.key === key) { lines(pg); return } pin.dataset.key = key;
+  const key = [innerWidth, innerHeight, AT.lab, wide()].join(), pin = pg.querySelector('.pin'); if (pin.dataset.key === key) { const n = pg.querySelectorAll('.y-pp').length; if (wide()) turn(pg, AT[pg.id] === -1 ? n - 1 : Math.min(AT[pg.id] || 0, n - 1)); return } pin.dataset.key = key;
   seen = new Set(); const box = document.createElement('div'); box.className = 'y-bk'; const main = document.createElement('div'); main.className = 'y-mn'; pin.replaceChildren(box); box.append(main);
   const L = spec.map(p => page(p.n, p.b())).filter(p => p.childElementCount), skip = new Set(); main.append(...L);
   if (wide()) { box.insertAdjacentHTML('afterbegin', '<div class="y-ix"><div role="tablist" aria-label="쪽"></div><button class="y-all" data-pop="wall">말풀이 전체</button></div>');
@@ -60,8 +60,8 @@ window.BOOKFIT = pg => { const spec = BOOK[pg.id]; if (!spec) return;
 const pair = p => { const S2 = [...p.querySelectorAll('.y-two .y-st')]; if (S2.length !== 2) return; const all = S2.flatMap(x => [...x.children]); all.forEach(c => c.style.flex = '0 0 auto');
   const h = [0, 1, 2, 3, 4].map(i => Math.max(...S2.map(x => x.children[i] ? x.children[i].offsetHeight : 0))); S2.forEach(x => [...x.children].forEach((c, i) => c.style.flex = `1 0 ${h[i]}px`)) };
 const turn = (pg, i) => { AT[pg.id] = i; pg.querySelectorAll('.y-pp').forEach((p, k) => p.classList.toggle('on', k === i)); pg.querySelectorAll('.y-ix [data-y]').forEach((b, k) => { b.classList.toggle('on', k === i); b.setAttribute('aria-selected', k === i) }); window.PAGENO && PAGENO(); lines(pg) };
-window.BOOKSTEP = d => { const pg = document.querySelector('.pg.sty.on'); if (!pg || !wide()) return false; const n = pg.querySelectorAll('.y-pp').length, i = (AT[pg.id] || 0) + d; if (i >= 0 && i < n) { turn(pg, i); return true }
-  AT[pg.id] = 0; const near = TABS[(TABS.findIndex(b => b.dataset.p === pg.id) + d + TABS.length) % TABS.length].dataset.p; if (BOOK[near]) { AT[near] = d < 0 ? -1 : 0; const pin = document.querySelector(`#${near} .pin`); delete pin.dataset.key } return false };
+window.BOOKSTEP = d => { const pg = document.querySelector('.pg.on'); if (!pg || !wide()) return false; const n = pg.querySelectorAll('.y-pp').length, i = (AT[pg.id] || 0) + d; if (n && i >= 0 && i < n) { turn(pg, i); return true }
+  AT[pg.id] = 0; const near = TABS[(TABS.findIndex(b => b.dataset.p === pg.id) + d + TABS.length) % TABS.length].dataset.p; if (BOOK[near]) AT[near] = d < 0 ? -1 : 0; return false };
 addEventListener('click', e => { const b = e.target.closest('.y-ix [data-y]'); if (b) turn(b.closest('.pg'), +b.dataset.y) });
 const add = (id, spec) => { el(id).classList.add('sty'); BOOK[id] = spec };
 const sec = (t, sub, b, c) => `<section class="${c || ''}"><h3>${t}${sub ? `<small>${sub}</small>` : ''}</h3>${b}</section>`;
