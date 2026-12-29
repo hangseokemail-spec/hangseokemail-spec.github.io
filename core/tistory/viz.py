@@ -255,9 +255,11 @@ def companies(us):
     return card("관련 미국 종목", out)
 
 
-def guess(g):
-    y, m, d = str(g["by"]).split("-")
-    return para(f'{g["say"]} {int(m)}월 {int(d)}일까지 이 예측이 맞을 가능성을 {g["p"]}%로 본다. {re.sub("틀린 것이다", "이 예측은 틀린다", g["wrong"])}')
+def guess(g, why=""):
+    """확률은 근거를 한 줄 적을 수 있을 때만 싣는다"""
+    _, m, d = str(g["by"]).split("-")
+    odds = f' {why} 그래서 {int(m)}월 {int(d)}일까지 이대로일 가능성을 {g["p"]}%로 본다.' if why else ""
+    return para(re.sub(r"한다\.$", "할 것으로 본다.", g["say"]) + odds + " " + g["wrong"].replace("틀린 것이다", "이 예측은 틀린다"))
 
 
 def fig_place(a, used):
@@ -288,10 +290,10 @@ def body(a, plan=None, log=print):
             at[b["after"]] = block(b)
     if a.get("fig") and not plan.get("nofig"):
         i = min(plan.get("fig_after", fig_place(a, at)), n - 1)
-        at[i] = at.get(i, "") + brief_fig(a["fig"])
+        at[i] = at.get(i, "") + brief_fig({**a["fig"], "rows": [{**r, "dir": plan.get("fig_dir")} for r in a["fig"]["rows"]]})
     out = [lead(plan.get("lead") or a["what"])]
     for i, p in enumerate(parts):
         out += [head(p["head"])] if p.get("head") else []
         out += [para(t) for t in p["paras"]] + [at.get(i, "")]
-    out += [guess(a["guess"]) if a.get("guess") else "", companies(a["us"]) if a.get("us") else ""]
+    out += [guess(a["guess"], plan.get("guess_why", "")) if a.get("guess") else "", companies(a["us"]) if a.get("us") else ""]
     return "\n".join(x for x in out if x)
