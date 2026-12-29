@@ -1464,6 +1464,8 @@ def main():
     if a.only:
         T = [t for t in T if t in a.only]
     tpl = open(os.path.join(HERE, 'company.html'), encoding='utf-8').read()
+    # TOP100은 세로로 든 아이패드(너비 720부터)도 쪽으로 나눠 한 화면에 맞춘다. 아래로 이어 읽는 것은 휴대폰만(12/29 석스님 "스크롤 내리지 않게")
+    BT = tpl.replace('max-width:900px', 'max-width:719px').replace('min-width:901px', 'min-width:720px')
     BOOK = '<style>' + open(os.path.join(HERE, 'book.css'), encoding='utf-8').read() + '</style><script>' + open(os.path.join(HERE, 'book.js'), encoding='utf-8').read() + '</script>'
     os.makedirs(os.path.join(a.out, 'c'), exist_ok=True)
     bad, DS = {}, {}
@@ -1568,7 +1570,7 @@ def main():
                 bk = json.dumps({**D, 'mode': 'top100', 'firm': FM[t], 'log': log, 'pages': about_pages(FM[t], ok, FM)}, ensure_ascii=False, separators=(',', ':')).replace('</', '<\\/')
                 bk = re.sub(r'\b(\d\d)\.([1-4])Q\b', r'\1년 \2분기', bk)      # TOP100은 처음 보는 사람도 읽게 분기를 말로 적는다
                 open(os.path.join(a.book, f'{t}.html'), 'w', encoding='utf-8').write(
-                    tpl.replace('‹ 레이더</a>', '‹ TOP100</a>').replace('/*__D__*/{}', bk).replace('__TITLE__', f"{D['ko']} — 기업 TOP100").replace('<!--__BOOK__-->', BOOK))
+                    BT.replace('‹ 레이더</a>', '‹ TOP100</a>').replace('/*__D__*/{}', bk).replace('__TITLE__', f"{D['ko']} — 기업 TOP100").replace('<!--__BOOK__-->', BOOK))
                 json.dump(sorted(os.path.basename(f)[:-5] for f in glob.glob(os.path.join(a.book, '*.html'))), open(os.path.join(a.book, 'list.json'), 'w', encoding='utf-8'))
             js = json.dumps(D, ensure_ascii=False, separators=(',', ':')).replace('</', '<\\/')
             open(os.path.join(a.out, 'c', f'{t}.html'), 'w', encoding='utf-8').write(

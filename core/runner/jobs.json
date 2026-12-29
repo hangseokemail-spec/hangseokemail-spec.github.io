@@ -9197,6 +9197,42 @@
    "note": "12/29 13:18 석스님이 고르신 다섯 변화(보안, 바이오, 자율주행차, 휴머노이드 로봇, 우주)의 미국 회사. chains.json scouts에 적은 회사 가운데 콜이 하나도 없는 곳을 하루 두 번, 세 곳씩 최근 네 번치까지 받는다. 다 받으면 스스로 쉰다. AI를 부르지 않는다."
   },
   {
+   "name": "radar-onepage",
+   "lane": "signal",
+   "priority": 5,
+   "repo": "hangseokemail-spec.github.io",
+   "cron": [
+    "40 12 * * *"
+   ],
+   "late_ok_min": 240,
+   "watch": [
+    {
+     "repo": "hangseokemail-spec.github.io",
+     "paths": [
+      "core/runner/kick/radar-onepage.txt"
+     ]
+    }
+   ],
+   "cmd": [
+    "python3 core/radar/onepage.py"
+   ],
+   "timeout_min": 10,
+   "nice": 15,
+   "commit": {
+    "paths": [
+     "core/ops/radar_onepage.json",
+     "core/signal/hq/inbox"
+    ],
+    "message": "TOP100 한 화면 검사 {kst_date} {kst_hm}(서버 radar-onepage)"
+   },
+   "where": "server",
+   "where_why": "실제 화면(seoks.app)을 머리 없는 크롬으로 연다. 키 없음, AI를 부르지 않음",
+   "mem_mb": 450,
+   "mem_src": "추정(크롬 한 창, ui-probe와 같음)",
+   "need_1201": "아니오",
+   "note": "12/29 15:30 석스님 \"top100도 스크롤 내리지 않게.. 여차하면 탭을 더 만들어\". 첫 화면과 회사 12곳씩의 모든 쪽을 다섯 크기로 열어 스크롤, 잘림, 줄 맞춤, 빈자리를 잰다. 1월 1일부터 회사 설명이 저절로 채워지면 글 길이가 달라지므로 날마다 본다."
+  },
+  {
    "name": "agent-tasks",
    "lane": "codex",
    "repo": "hangseokemail-spec.github.io",
