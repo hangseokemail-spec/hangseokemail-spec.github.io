@@ -344,15 +344,8 @@ def run_gemini_cli(prompt, want, timeout_s, model=None, cwd=None, extra_args=(),
         return {'error': 'agy 명령 없음', 'why': 'none'}
     try:  # 키를 빼야 API 키가 아니라 구글 계정(구독) 로그인으로 돈다
         args = ['-p', prompt, '--output-format', 'json', '--print-timeout', f'{max(60, timeout_s - 30)}s'] + (['--model', model] if model else []) + list(extra_args)
-        for n in range(3):   # 12/29 20:26 서버: 여덟 번이 곧바로 '파일 없음'으로 끝나고 몇 분 뒤엔 됨 → 잠깐 쉬고 다시
-            try:
-                r = subprocess.run(agy_cmd(args),
-                                   cwd=work, env=env, stdin=subprocess.DEVNULL, capture_output=True, text=True, timeout=timeout_s)
-                break
-            except FileNotFoundError:
-                if n == 2:
-                    raise
-                time.sleep(20)
+        r = subprocess.run(agy_cmd(args),
+                           cwd=work, env=env, stdin=subprocess.DEVNULL, capture_output=True, text=True, timeout=timeout_s)
     except subprocess.TimeoutExpired:
         return {'error': f'agy {timeout_s}초 넘음', 'why': 'timeout'}
     except OSError as e:  # 프롬프트가 인자 한도(128KB)를 넘는 경우 등
