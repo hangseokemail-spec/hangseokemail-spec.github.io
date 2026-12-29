@@ -39,6 +39,29 @@ class T(unittest.TestCase):
             CA.budget()
             self.assertIn(CA.live_keys(), (0, 1, 2))
 
+    def test_ticket(self):
+        import contextlib
+        import io
+        import json
+        import tempfile
+        msg = {'usage': {'input_tokens': 10, 'output_tokens': 5}, 'content': [{'type': 'text', 'text': '답'}]}
+        state = {'s': 'in_progress'}
+
+        def req(path, body=None, key_val='', timeout=0, method=None):
+            return contextlib.nullcontext(io.BytesIO(json.dumps({'id': 'b1', 'processing_status': state['s'], 'results_url': 'http://x'}).encode()))
+        with tempfile.TemporaryDirectory() as d, mock.patch.object(CA, '_req', req), mock.patch.object(CA, '_env_keys', lambda: {'A': 'k'}), \
+                mock.patch.object(CA, 'pick_key', lambda *a: ('A', 'k')), mock.patch.object(CA, 'plan_call', lambda m, b: (CA.tier('judge'), '')), \
+                mock.patch.object(CA, '_write_row', lambda r: None):
+            m = CA.Meter('시험', 't', ledger=False)
+            m.alerts = False
+            p = os.path.join(d, 't.json')
+            self.assertTrue(CA.batch_submit(m, [('c1', 'l', 'judge', ['s'], ['b'], 100)], p, bucket='fin_daily'))
+            self.assertIsNone(CA.batch_collect(m, p))
+            state['s'] = 'ended'
+            line = json.dumps({'custom_id': 'r0-c1', 'result': {'type': 'succeeded', 'message': msg}}).encode()
+            with mock.patch.object(CA.urllib.request, 'urlopen', lambda *a, **k: contextlib.nullcontext(io.BytesIO(line))):
+                self.assertEqual(CA.batch_collect(m, p), {'c1': '답'})
+
 
 if __name__ == '__main__':
     unittest.main()

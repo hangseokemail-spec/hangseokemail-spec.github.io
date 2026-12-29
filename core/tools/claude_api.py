@@ -740,7 +740,27 @@ def batch(meter, items, poll=60, max_wait=5 * 3600, urgent=False, bucket=None, j
     return _batch(meter, items, poll, max_wait, urgent, bucket)
 
 
-def _batch(meter, items, poll=60, max_wait=5 * 3600, urgent=False, bucket=None):
+def batch_submit(meter, items, path, bucket=None):
+    """묶음을 보내기만 하고 받을 표를 path에 적는다(서버 자리를 쥐고 기다리지 않게). 받는 것은 batch_collect. 보냈으면 True."""
+    _batch(meter, items, bucket=bucket, ticket=path)
+    return os.path.exists(path)
+
+
+def batch_collect(meter, path):
+    """batch_submit이 적은 표로 결과를 받는다. 아직 안 끝났으면 None, 끝났으면 {custom_id: 글 또는 None}. 표는 부른 쪽이 결과를 저장한 뒤 지운다."""
+    t = json.load(open(path, encoding='utf-8'))
+    kval = _env_keys().get(t['key'])
+    if not kval:
+        raise BudgetStop(f"묶음을 보낸 키 {t['key']}가 지금 없음")
+    meter.bucket = t['bucket']
+    with _req(f"/v1/messages/batches/{t['id']}", None, kval, timeout=60) as r:
+        B = json.loads(r.read())
+    if B.get('processing_status') != 'ended':
+        return None
+    return _batch_take(meter, B, t['labels'], t['models'], t['safe'], t['key'], kval, t['t0'])
+
+
+def _batch(meter, items, poll=60, max_wait=5 * 3600, urgent=False, bucket=None, ticket=None):
     if not items:
         return {}
     if bucket:
@@ -788,6 +808,10 @@ def _batch(meter, items, poll=60, max_wait=5 * 3600, urgent=False, bucket=None):
         return {cid: None for cid in labels}
     bid, t0 = B['id'], time.time()
     print(f'배치 {bid} — {len(reqs)}건(반값, 키 {kname})')
+    if ticket:
+        with open(ticket, 'w', encoding='utf-8') as f:
+            json.dump({'id': bid, 'key': kname, 't0': t0, 'bucket': meter.bucket, 'labels': labels, 'models': models, 'safe': safe}, f, ensure_ascii=False)
+        return {}
     while True:
         time.sleep(poll)
         try:
@@ -808,6 +832,10 @@ def _batch(meter, items, poll=60, max_wait=5 * 3600, urgent=False, bucket=None):
             except Exception:
                 pass
             return {cid: None for cid in labels}
+    return _batch_take(meter, B, labels, models, safe, kname, kval, t0)
+
+
+def _batch_take(meter, B, labels, models, safe, kname, kval, t0):
     out = {cid: None for cid in labels}
     if not B.get('results_url'):
         meter.notes.append('배치 결과 주소 없음')
