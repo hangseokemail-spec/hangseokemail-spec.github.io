@@ -1,42 +1,47 @@
-from PIL import Image,ImageDraw,ImageFilter,ImageEnhance
+# 개발실 책상 위 컴퓨터 세 대: 그린 그림(d3c.png)에서 책상 윗면과 뒷벽과 컴퓨터만 오려 집 그림의 같은 자리에 덮을 조각과, 켜진 화면과 끊긴 화면 조각을 만든다
+from PIL import Image,ImageDraw,ImageFilter
 import numpy as np
-from scipy import ndimage as N
-im=Image.open('/tmp/q/bat/pc3.png').convert('RGBA');A=np.array(im);a=A[...,3]
-print(im.size)
-lab,n=N.label(a>40);sl=N.find_objects(lab);big=sorted([s for i,s in enumerate(sl) if (lab[s]==i+1).sum()>50000],key=lambda s:s[1].start)
-print([(s[1].start,s[0].start,s[1].stop,s[0].stop) for s in big])
-W,H=360,360;out='/tmp/q/bat/pcart/';import os;os.makedirs(out,exist_ok=True)
-S=max(max(s[1].stop-s[1].start for s in big),max(s[0].stop-s[0].start for s in big))
-sheet=Image.new('RGBA',(W*4,H*3))
-for k,s in enumerate(big):
-    y0,y1,x0,x1=s[0].start,s[0].stop,s[1].start,s[1].stop
-    c=np.array(im.crop((x0,y0,x1,y1))).astype(float)
-    r,g,b=c[...,0],c[...,1],c[...,2];m=(g>r+30)&(g>=b-2)&(g>140)&(c[...,3]>200)
-    l2,n2=N.label(m);big1=1+np.argmax(N.sum(m,l2,range(1,n2+1)));m=N.binary_fill_holes(l2==big1);m=N.binary_dilation(m,iterations=2)
-    ys,xs=np.where(m);bx=(xs.min(),ys.min(),xs.max()+1,ys.max()+1);print(k,bx,m.sum()/((bx[2]-bx[0])*(bx[3]-bx[1])))
-    bw,bh=bx[2]-bx[0],bx[3]-bx[1]
-    def scr(st):
-        w,h=bw,bh;yy,xx=np.mgrid[0:h,0:w]/np.array([h,w]).reshape(2,1,1)
-        def grad(p,q):return np.array(p)*(1-yy[...,None])+np.array(q)*yy[...,None]
-        o={'on':grad([176,247,214],[92,214,160]),'off':grad([46,50,56],[24,26,30]),'lost':grad([238,92,82],[206,52,46]),'none':grad([226,224,219],[208,205,199])}[st].copy()
-        if st=='off':
-            o+= (((xx+yy*.55)>.62)&((xx+yy*.55)<.82))[...,None]*16
-        p=Image.fromarray(o.clip(0,255).astype('uint8')).convert('RGBA');d=ImageDraw.Draw(p);u=h/10
-        if st=='on':
-            d.rounded_rectangle((w*.1,h*.16,w*.44,h*.84),u*.7,fill=(255,255,255,255))
-            for i,q in enumerate((.9,.78,.86)):d.rounded_rectangle((w*.52,h*(.2+.24*i),w*q,h*(.32+.24*i)),u*.6,fill=(255,255,255,255))
-        if st=='lost':
-            d.rounded_rectangle((w*.5-u*.85,h*.14,w*.5+u*.85,h*.62),u*.8,fill='white');d.ellipse((w*.5-u,h*.70,w*.5+u,h*.70+2*u),fill='white')
-        return np.array(p)[...,:3].astype(float)
-    soft=N.gaussian_filter(m.astype(float),1)[...,None]
-    for j,st in enumerate(('on','off','lost','none')):
-        q=c.copy();full=q[...,:3].copy();full[bx[1]:bx[3],bx[0]:bx[2]]=scr(st);q[...,:3]=q[...,:3]*(1-soft)+full*soft
-        if st=='none':
-            gy=q[...,:3].mean(-1,keepdims=True);q[...,:3]=(gy*.35+150);q[...,3]*=.8
-        p=Image.fromarray(q.clip(0,255).astype('uint8'),'RGBA')
-        f=(W-8)/S;p=p.resize((round(p.width*f),round(p.height*f)),Image.LANCZOS)
-        sheet.alpha_composite(p,(W*j+(W-p.width)//2,H*k+H-4-p.height))
-sheet.save(out+'sheet.png');sheet.resize((W*2,H*3//2)).save(out+'half.png')
-sheet.resize((960,720),Image.LANCZOS).save('/tmp/q/bat/pcart/pcs.webp',quality=88)
-print(os.path.getsize(out+'pcs.webp'))
-bg=Image.new('RGBA',sheet.size,(150,125,95,255));bg.alpha_composite(sheet);bg.convert('RGB').resize((1080,810)).save(out+'see.png')
+S=3;OX,OY=60,60                       # 1500×1000 그림의 (60,60)부터 세 배. 그림 10px이 지도 1, (0,0)은 지도 (166.5, 382.8)
+src=Image.open('d3c.png').convert('RGB').resize((4500,3000),Image.LANCZOS).crop((OX*S,OY*S,1460*S,600*S))
+org=Image.open('devref.png').convert('RGB').resize((4500,3000),Image.LANCZOS).crop((OX*S,OY*S,1460*S,600*S))
+A=np.asarray(src).astype(float);B=np.asarray(org).astype(float)
+d_=lambda X:np.median(X[1383:1420,300:1700].reshape(-1,3),0);w_=lambda X:np.median(X[60:200,300:3600].reshape(-1,3),0)
+kd,kw=d_(B)/d_(A),w_(B)-w_(A);print('색 맞춤',kd,kw)
+L=np.clip((630-np.arange(A.shape[0]))/12,0,1)[:,None,None];C=(A+kw)*L+(A*kd)*(1-L)
+for x0,y0,x1,y1 in ((489,246,1385,755),(1695,410,2410,1135),(2725,220,3610,960)):C[y0:y1,x0:x1]=A[y0:y1,x0:x1];P=Image.fromarray(C.clip(0,255).astype('uint8'))
+V=lambda q:[(x*3,y*3) for x,y in q]
+# 꺼진 화면도 어두운 벽에서 읽히게: 테두리를 밝히고 유리에 옅은 빛
+Q={'home':V([(169,89),(455,89),(454,241),(171,241)]),'lap':V([(573,145),(796,145),(797,271),(571,271)]),'school':V([(917,83),(1196,83),(1194,246),(915,246)])}
+gl=Image.new('L',P.size,0);g=ImageDraw.Draw(gl)
+for q in Q.values():
+    x0,y0=q[0];x1,y1=q[2];g.polygon([(x0+(x1-x0)*.62,y0),(x0+(x1-x0)*.86,y0),(x0+(x1-x0)*.58,y1),(x0+(x1-x0)*.34,y1)],fill=26)
+P.paste((190,205,225),(0,0),gl.filter(ImageFilter.GaussianBlur(4)))
+ImageDraw.Draw(P).rounded_rectangle((489,246,1382,750),10,outline=(112,118,128),width=9)
+m=Image.new('L',P.size,0);q=ImageDraw.Draw(m)
+q.polygon(V([(44,48),(1312,48),(1312,210),(1312,489),(38,489),(38,478),(46,210)]),fill=255)
+m=m.filter(ImageFilter.GaussianBlur(5));P.putalpha(m)
+BX=(90,105,3990,1500)                    # 넣을 네모: 지도 130×46.5, 왼쪽 위 (175.5, 392.3)
+out=(1040,372)
+P.crop(BX).resize(out,Image.LANCZOS).save('dart/pcs-desk.webp',quality=90)
+def screen(quad,i,lost):
+    W,H=780,360;s=Image.new('RGB',(W,H));y=np.linspace(0,1,H)[:,None,None]
+    a,b=((255,120,104),(214,44,36)) if lost else ((238,250,255),(120,200,250))
+    s=Image.fromarray((np.array(a)*(1-y)+np.array(b)*y+np.zeros((H,W,1))).clip(0,255).astype('uint8'));e=ImageDraw.Draw(s)
+    if lost: e.rounded_rectangle((365,60,415,215),24,fill='white');e.ellipse((362,245,418,301),fill='white')
+    else:
+        w=(255,255,255);n=(38,110,170)
+        if i==0:e.rounded_rectangle((60,55,400,305),18,fill=w);e.rounded_rectangle((60,55,400,100),18,fill=n);[e.rounded_rectangle((450,60+88*j,720-60*(j%2),110+88*j),14,fill=w) for j in range(3)]
+        elif i==1:e.rounded_rectangle((60,50,470,150),30,fill=w);e.rounded_rectangle((310,195,720,305),30,fill=n)
+        else:[e.rounded_rectangle((60+172*c,50+90*r,205+172*c,120+90*r),10,fill=n if r==0 else w) for r in range(3) for c in range(4)]
+    # 네 모서리에 맞춰 붙이기
+    xs,ys=zip(*quad);dst=quad;sq=[(0,0),(W,0),(W,H),(0,H)];M=[]
+    for (X,Y),(u,v) in zip(dst,sq):M+= [[X,Y,1,0,0,0,-u*X,-u*Y],[0,0,0,X,Y,1,-v*X,-v*Y]]
+    c=np.linalg.solve(np.array(M,float),np.array([t for p in sq for t in p],float))
+    im=s.transform(P.size,Image.PERSPECTIVE,c,Image.BICUBIC);mk=Image.new('L',P.size,0);ImageDraw.Draw(mk).polygon(quad,fill=255);im=im.convert('RGBA');im.putalpha(mk.filter(ImageFilter.GaussianBlur(1.5)))
+    g=Image.new('RGBA',P.size,(*( (255,96,80) if lost else (150,215,255)),0));g.putalpha(mk.filter(ImageFilter.GaussianBlur(34)).point(lambda v:int(v*.5)))
+    g.alpha_composite(im);return g
+sheet=Image.new('RGBA',(out[0]*3,out[1]*2))
+for i,n in enumerate(('home','lap','school')):
+    for r in (0,1):sheet.paste(screen(Q[n],i,r==1).crop(BX).resize(out,Image.LANCZOS),(out[0]*i,out[1]*r))
+sheet.resize((2340,558),Image.LANCZOS).save('dart/pcs-lit.webp',quality=88)
+t=Image.open('dart/pcs-desk.webp').convert('RGBA');b=org.convert('RGBA').crop(BX).resize(out);b.alpha_composite(t);b.save('v.png')
