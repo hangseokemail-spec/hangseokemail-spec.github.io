@@ -602,7 +602,7 @@ def build(t, R, led, chains, web, K, XALL=None, EST=None):
     dup = [k for k in kp if k['name'] == '수주 잔고']                # 회사가 말한 전체 잔고와 공시의 남은 계약은 다른 숫자다
     for k in dup:
         if len(dup) > 1 and k['id'] == 'rpo':
-            k['name'] = '남은 계약(1년 넘는 것만)'   # 공시는 처음 계약 기간이 1년을 넘는 것만 센다(CAT 10-Q)
+            k['name'], k['sub'] = '남은 계약', '계약 기간이 1년 넘는 것만, ' + k['sub']   # 공시는 처음 계약 기간이 1년을 넘는 것만 센다(CAT 10-Q)
     for k_ in late:
         if len(kp) < 4:
             kp.append(k_)
@@ -700,6 +700,8 @@ def build(t, R, led, chains, web, K, XALL=None, EST=None):
     dodge = {d['n']: d for d in deep.get('dodged', [])}
     qs = {}
     for q in C.get('qs') or []:
+        if is_host(q):
+            continue
         e = qs.get(q['n'])
         if e:
             e['q'] += ' ' + (q.get('q_ko') or '')
@@ -1212,6 +1214,39 @@ def said_words(ko, en=''):
     return said + (' 감소' if minus else '')
 
 
+HOST = re.compile(r'진행자|사회자|교환원|\boperator\b|\bmoderator\b', re.I)
+
+
+def is_host(q):
+    """콜 진행자가 순서를 넘기는 말은 질문이 아니다."""
+    return bool(HOST.search(f"{q.get('asker') or ''} {q.get('firm') or ''}"))
+
+
+def renumber(qs):
+    """화면 번호는 1부터 빈틈없이. 답을 부르는 번호(k)는 원래 것을 남긴다."""
+    for i, q in enumerate(qs, 1):
+        if q['n'] != i:
+            q['k'], q['n'] = q.get('k') or q['n'], i
+    return qs
+
+
+# 같은 사업 부문을 한 화면에서 한 이름으로 부른다
+SAME = {'GEV': ((r'가스파워', '가스발전'), (r'전력 부문|파워 부문|파워(?=[ ,)]|$)', '발전 부문'), (r'전기화(?: 부문)?', '전력화 부문'), (r'(전력화 부문)(?: 부문)+', r'\1'), (r'(발전 부문)(?: 부문)+', r'\1'),
+                (r'Power (?=부문|마진)', '발전 '), (r'Electrification(?: 부문)?', '전력화 부문'))}
+
+
+def one_name(t, x, key=''):
+    if t not in SAME or key in ('quote', 'en', 'src', 'file', 'id', 'name_en'):
+        return x
+    if isinstance(x, str):
+        for a, b in SAME[t]:
+            x = re.sub(a, b, x)
+        return x
+    if isinstance(x, dict):
+        return {k: one_name(t, v, k) for k, v in x.items()}
+    return [one_name(t, v) for v in x] if isinstance(x, list) else x
+
+
 def promise_marks(p):
     """약속 한 줄의 그림: 처음 말한 범위(was), 지금 범위(now), 실제(at). 숫자가 없으면 None. 처음에는 방향만 말하고 뒤에 숫자를 밝혔으면 was가 None."""
     if p.get('unit') in (None, ''):
@@ -1241,6 +1276,9 @@ def promise_marks(p):
     if now[1] is None and re.search(r'하단|낮은 (?:끝|쪽)|바닥|\b(?:low|lower|bottom) end\b|bottom of', said) or now[0] is None and re.search(r'상단에 가까|높은 (?:끝|쪽)', said):
         return None                                        # '17.2%는 넘지만 낮은 쪽'을 끝까지 찬 띠로 그리면 높은 값까지 내다본 것처럼 보인다
     at = next((x['actual'] for x in reversed(p.get('later') or []) if isinstance(x.get('actual'), (int, float))), None)
+    if at is None and p.get('status') in ('넘김', '맞춤', '못 미침'):        # 결과가 '누계 52GW'처럼 말로만 적힌 것
+        m = next((m for x in reversed(p.get('later') or []) if (m := re.search(r'누계 ([\d.,]+) ?' + re.escape(p['unit']), x.get('actual_note') or ''))), None)
+        at = float(m[1].replace(',', '')) if m else None
     return {'was': first and first[:2], 'now': now[:2], 'say': [first and first[2] or None, now[2] or None], 'moved': [on['on'], on['change']] if on else None, 'end': end, 'at': at}
 
 
@@ -1494,6 +1532,10 @@ def main():
                     if pyoy.get(c['t']) is not None:
                         c['yoy'] = pyoy[c['t']]
             set_trend(D, TR)
+            renumber(D.get('qs') or [])
+            D = one_name(t, D)
+            if t in FM:
+                FM[t] = one_name(t, FM[t])
             if a.json:
                 os.makedirs(a.json, exist_ok=True)
                 json.dump(D, open(os.path.join(a.json, f'{t}.json'), 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
