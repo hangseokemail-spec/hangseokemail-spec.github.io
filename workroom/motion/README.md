@@ -10,6 +10,7 @@
 | `world.js` | 집 도면 위의 가속, 멈춤, 문 기다리기, 비켜 가기, 앉고 일어서기 |
 | `story.js` | 상태(일하는 중, 막힘, 끝냄, 쉬는 중, 회의, 연산 적음, 자는 중)를 할 일 차례로 바꾼다 |
 | `stage.js` | 집 그림 위에 몸, 그림자, 문을 그리고 가구 뒤는 가린다 |
+| `house-fix.js` | 집 도면에서 빠져 있던 가구 바닥(소파 앉는 자리, 바구니). 이을 때 `house.json`으로 옮긴다 |
 | `sample/` | 견본. `sh sample/pack.sh <three와 esbuild가 있는 node_modules> <나갈 파일>`로 한 장 HTML |
 
 ## 지킬 것

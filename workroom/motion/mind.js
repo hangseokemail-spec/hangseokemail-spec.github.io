@@ -1,7 +1,7 @@
 /* 떠다니거나 흐르는 표시는 되풀이하지 않는다(석스님이 싫어하심, 12/30 디자인팀 전달). 땀, 느낌표, 하트는 감정 한 번에 한 번만 나오고, 최근에 한 버릇은 잇따라 하지 않는다. */
 /* 마음과 몸짓. 행동(ACT)은 '목표 자세'만 적는다. 감정(EMO)은 얼굴 + 몸짓 + 작은 표시 한 벌, 버릇(MINDS)은 캐릭터마다 다른 걸음과 습관.
    상태(일하는 중, 막힘, 끝냄, 쉼, 자는 중, 회의, 남은 연산 적음)는 상황실의 실제 자료에서 온다. 여기서 없는 일을 지어내지 않는다. */
-const { sin, cos, abs, min, max, PI } = Math;
+const { sin, cos, abs, min, max, exp, PI } = Math;
 const sm = (a, b, x) => { x = min(1, max(0, (x - a) / (b - a))); return x * x * (3 - 2 * x); }, bump = (a, b, c, d, x) => sm(a, b, x) * (1 - sm(c, d, x));
 
 /* 얼굴 */
@@ -24,7 +24,7 @@ export const ACT = {
   think: { d: 3.6, f(A, t, T) { wear(A, T, 'think'); const n = sin(t * 5) * .012; hands(T, [-.06, .37, .2], [.075, .55 + n, .245]); T.nrz = .17; T.nrx = -.1; T.hx = .015; T.tside = .4; if (t > 2.7) { T.ly2 = .2; T.lx2 = 0; T.smile = .8; T.brow = .9; T.nrz = -.04; } } },
   scratch: { d: 2.2, f(A, t, T) { wear(A, T, 'worry'); hands(T, null, [.25, .8 + sin(t * 26) * .022, .06 + cos(t * 26) * .01]); T.nrz = -.2; T.nrx = .08; T.ear = .3; } },
   stretch: { d: 2.8, f(A, t, T) { const k = bump(.25, 1.1, 2, 2.5, t); if (t < .25) T.s = .93; wear(A, T, k > .4 ? 'yawn' : 'relief'); if (k > .4) T.mouth = .5; hands(T, [-.26 + .06 * k, .245 + .62 * k, .05], [.26 - .06 * k, .245 + .62 * k, .05]); T.crx = -.22 * k; T.nrx = -.2 * k; T.s = 1 + .075 * k; T.fl = T.fr = 0; T.ear = .7 * k; T.tail = .7 * k; } },
-  yawn: { d: 2.4, f(A, t, T) { const k = bump(.2, .8, 1.5, 2.1, t); wear(A, T, k > .25 ? 'yawn' : 'sleepy'); if (k > .25) T.mouth = k; hands(T, null, [.26 - .19 * k, .245 + .34 * k, .05 + .2 * k]); T.nrx = -.24 * k; T.crx = -.1 * k; T.ear = .5 * k; } },
+  yawn: { d: 2.4, f(A, t, T) { const k = bump(.2, .8, 1.5, 2.1, t); wear(A, T, k > .25 ? 'yawn' : 'sleepy'); if (k > .25) T.mouth = k; hands(T, null, [.26 - .1 * k, .245 + .2 * k, .05 + .17 * k]); T.nrx = -.24 * k; T.crx = -.1 * k; T.ear = .5 * k; } },
   sip: { d: 4.2, prop: ['mug', 'C'], f(A, t, T) { const k = bump(.7, 1.3, 2.3, 2.9, t); hands(T, [-.055, .4 + .14 * k, .25], [.055, .4 + .14 * k, .25]); wear(A, T, k > .5 ? 'relief' : t > 2.9 ? 'happy' : 'calm'); T.mouth = 0; T.nrx = k > .5 ? -.14 : .14; if (t > 3) T.nrz = .1; T.ly2 = -.4; } },
   hold: { prop: ['mug', 'C'], f(A, t, T) { hands(T, [-.055, .38, .24], [.055, .38, .24]); wear(A, T, 'happy'); T.nrz = sin(t * .8) * .07; T.nry = sin(t * .4) * .3; } },
   wave: { d: 1.7, f(A, t, T) { const k = bump(0, .25, 1.35, 1.7, t); wear(A, T, 'hello'); hands(T, null, [.262 + .13 * k + sin(t * 13) * .05 * k, .245 + .45 * k, .05 + .05 * k]); T.nrz = -.1; T.crz = .06; } },
@@ -44,8 +44,8 @@ export const ACT = {
   sleep: { f(A, t, T) { wear(A, T, 'asleep'); T.s = 1 + .018 * sin(t * 1.3); T.nrz = .16; T.ear = .5; if (t < .5) A.zz = 0; if (!A.zz && t > .8) { A.zz = 1; A.puff('z'); } } },
   dance: { d: 3.4, f(A, t, T) { const s = sin(t * 7.4), c = abs(cos(t * 7.4)); wear(A, T, 'joy'); T.mouth = .5; T.hx = s * .05; T.hrz = s * .16; T.crz = -s * .2; T.nrz = s * .14; T.hy = .02 * c; T.s = 1 - .05 * c; hands(T, [-.29, .45 + .17 * s, .12], [.29, .45 - .17 * s, .12]); T.fl = .04 * max(0, s); T.fr = .04 * max(0, -s); } },
   /* 물건: 다가가 몸을 낮추고, 두 손을 대고, 다리 힘으로 일어선다 */
-  lift: { d: 1.7, box: 1, f(A, t, T) { const dn = bump(0, .45, .8, 1.35, t), g = t > .55; wear(A, T, t < .9 ? 'focus' : t < 1.3 ? 'stuck' : 'calm'); T.s = 1 - .14 * dn; T.hrx = .38 * dn - (t > .9 ? .1 : 0); T.nrx = .16 * dn; const y = g ? .16 + .22 * sm(.7, 1.45, t) : .245 - .08 * dn; hands(T, [-.15, y, .24], [.15, y, .24]); A.boxOn = g; } },
-  put: { d: 1.4, box: 1, f(A, t, T) { const dn = bump(0, .5, .8, 1.3, t); wear(A, T, t > .9 ? 'happy' : 'focus'); T.s = 1 - .13 * dn; T.hrx = .4 * dn; const y = .38 - .2 * dn; if (t < .75) hands(T, [-.15, y, .25], [.15, y, .25]); A.boxOn = t < .72; } },
+  lift: { d: 1.7, box: 1, f(A, t, T) { const dn = bump(0, .45, .8, 1.35, t), g = t > .55; wear(A, T, t < .9 ? 'focus' : t < 1.3 ? 'stuck' : 'calm'); T.s = 1 - .14 * dn; T.hrx = .38 * dn - (t > .9 ? .1 : 0); T.nrx = .16 * dn; const y = g ? .16 + .22 * sm(.7, 1.45, t) : .245 - .08 * dn; hands(T, [-.185, y, .27], [.185, y, .27]); A.boxOn = g; } },
+  put: { d: 1.4, box: 1, f(A, t, T) { const dn = bump(0, .5, .8, 1.3, t); wear(A, T, t > .9 ? 'happy' : 'focus'); T.s = 1 - .13 * dn; T.hrx = .4 * dn; const y = .38 - .2 * dn; if (t < .75) hands(T, [-.185, y, .27], [.185, y, .27]); A.boxOn = t < .72; } },
   carryIdle: { box: 1, f(A, t, T) { hold(A, t, T); } },
   /* 저마다의 버릇 */
   specs: { d: 1.5, f(A, t, T) { const k = bump(.05, .35, .95, 1.4, t); hands(T, null, [.262 - .2 * k, .245 + .47 * k, .05 + .25 * k]); wear(A, T, t > .7 ? 'proud' : 'calm'); T.blush = .22; T.nrx = t > .35 && t < .8 ? -.1 : .05; A.specY = t > .4 && t < .9 ? .012 : 0; } },
@@ -55,27 +55,44 @@ export const ACT = {
   shake: { d: 1.8, f(A, t, T) { const k = bump(.1, .3, 1.2, 1.7, t); wear(A, T, 'stuck'); T.smile = .2; T.bang = 0; T.brow = 0; T.nry = sin(t * 26) * .34 * k; T.cry = sin(t * 26 - 1) * .24 * k; T.hry = sin(t * 26 - 2) * .2 * k; T.s = t < .15 ? .92 : 1; hands(T, [-.29, .25, .02], [.29, .25, .02]); if (t > 1.45) wear(A, T, 'happy'); } },
   boing: { d: 2.4, f(A, t, T) { wear(A, T, t < 1.6 ? 'think' : 'happy'); T.lx2 = 0; T.ly2 = 1; T.nrx = -.16; T.nrz = t < 1.5 ? sin(t * 8) * .16 : 0; } },
   tiptoe: { d: 2, f(A, t, T) { const k = bump(.1, .5, 1.4, 1.9, t); T.hy = .035 * k; T.ftl = T.ftr = -.35 * k; T.nrx = -.12 * k; T.eye = 1.15; T.nry = sin(t * 3) * .3; T.s = 1 + .03 * k; } },
+  /* 같은 감정을 온몸으로 하는 판(b). 위의 것(a)은 손끝, 귀, 꼬리로 한다 */
+  hopflap: { d: 2.4, f(A, t, T) { const s = sin(t * 20), u = t % .42, i = t / .42 | 0, r = i % 2 ? 1 : -1; wear(A, T, 'joy'); if (t < 2.1) { if (u > .1 && A.jn !== i) { A.jn = i; if (A.air <= 0) { A.airV = .62; A.air = .001; } } T.hrz = r * .24; T.nrz = -r * .16; T.hx = -r * .03; hands(T, [-.36, .36 + .12 * s, .02], [.36, .36 + .12 * s, .02]); } else A.jn = -1; } },
+  puffup: { d: 2.8, f(A, t, T) { const k = bump(.1, .6, 2.2, 2.7, t); wear(A, T, 'proud'); T.crx = -.3 * k; T.hrx = -.1 * k; T.nrx = -.2 * k; T.hz = .05 * k; T.s = 1 + .07 * k; T.hrz = sin(t * 3.2) * .09 * k; hands(T, [-.27, .3, -.17 * k], [.27, .3, -.17 * k]); } },
+  stomp: { d: 2, f(A, t, T) { const s = sin(t * 13), g = t < 1.2; wear(A, T, g ? 'focus' : 'joy'); T.s = g ? .9 : 1.07; T.hrz = g ? s * .13 : 0; T.fl = g ? .075 * max(0, s) : 0; T.fr = g ? .075 * max(0, -s) : 0; hands(T, g ? [-.22, .28, .16] : [-.34, .66, .04], g ? [.22, .28, .16] : [.34, .66, .04]); T.nrx = g ? .1 : -.16; } },
+  bow: { d: 2.4, f(A, t, T) { const k = bump(.1, .55, 1.1, 1.6, t); wear(A, T, 'happy'); T.hrx = .55 * k; T.nrx = .25 * k; T.hz = -.05 * k; hands(T, [-.3, .3 + .06 * k, -.15 * k], [.3, .3 + .06 * k, -.15 * k]); if (t > 1.6) { T.nrz = sin(t * 7) * .13; T.s = 1.03; } if (t > 1.6 && A.hv !== A.actN) { A.hv = A.actN; A.puff('heart', 1); } } },
+  waddle: { d: 3.6, f(A, t, T) { const s = sin(t * 6.4), q = sin(t * 1.75); wear(A, T, 'joy'); T.hry = q * .85; T.hrz = s * .3; T.hx = s * .05; T.crz = -s * .16; T.nrz = -s * .16; T.fl = .06 * max(0, s); T.fr = .06 * max(0, -s); hands(T, [-.34, .33 - .08 * s, 0], [.34, .33 + .08 * s, 0]); } },
+  melt: { d: 2.6, f(A, t, T) { const k = sm(.3, 1.1, t) * (1 - sm(2.1, 2.5, t)); wear(A, T, 'relief'); T.s = 1.05 - .2 * k; T.crx = .1 * k; T.nrz = .24 * k; T.hrz = -.07 * k; hands(T, [-.3, .24 - .06 * k, .06], [.3, .24 - .06 * k, .06]); if (t > .45 && A.sg !== A.actN) { A.sg = A.actN; A.puff('sigh', 1); } } },
+  lean: { d: 3.4, f(A, t, T) { const s = t < 1.5 ? 1 : -1; wear(A, T, 'think'); T.lx2 = s * .7; T.hrz = -s * .2; T.nrz = -s * .22; T.nrx = -.14; T.hx = s * .03; T[s > 0 ? 'fl' : 'fr'] = .03; hands(T, [-.22, .27, -.13], [.22, .27, -.13]); if (t > 2.8) { wear(A, T, 'wow'); T.hrz = T.nrz = 0; T.s = 1.07; } } },
+  tremble: { d: 2.4, f(A, t, T) { const j = sin(t * 34), s = sin(t * 15); wear(A, T, 'stuck'); T.hx = j * .012; T.s = .9; T.hrz = s * .1; T.nry = sin(t * 9) * .45; T.fl = .06 * max(0, s); T.fr = .06 * max(0, -s); hands(T, [-.33, .2, .02], [.33, .2, .02]); if (t > .6 && A.sw !== A.actN) { A.sw = A.actN; A.puff('sweat', 1); } } },
+  topple: { d: 2, f(A, t, T) { wear(A, T, t < 1.5 ? 'wow' : 'relief'); const k = exp(-t * 1.9), w = sin(t * 13) * k; if (t < .1 && A.pf !== A.actN) { A.pf = A.actN; A.puff('bang'); } T.hrx = t < 1.5 ? -.26 - w * .12 : 0; T.ftl = T.ftr = t < 1.5 ? .4 : 0; T.hrz = w * .22; hands(T, [-.38, .44 - w * .16, .05], [.38, .44 + w * .16, .05]); T.nrx = .14; } },
+  turnaway: { d: 3.4, f(A, t, T) { const k = bump(.1, .7, 2.6, 3.2, t); wear(A, T, 'sad'); T.hry = 1.25 * k; T.nrx = .3 * k; T.crx = .14 * k; T.s = 1 - .06 * k; T.fr = .035 * max(0, sin(t * 5)) * k; hands(T, [-.24, .2, -.05], [.24, .2, -.05]); if (t > 1.6 && t < 2.3) T.nry = -.55; } },
+  nodoff: { d: 3.6, f(A, t, T) { const u = t % 1.8, k = sm(.1, 1.25, u) * (1 - sm(1.3, 1.42, u)); wear(A, T, u > 1.35 ? 'wow' : 'sleepy'); if (u > 1.35) { T.mouth = 0; T.eye = 1; } T.nrx = .5 * k; T.crx = .18 * k; T.hrz = .13 * k * (t < 1.8 ? 1 : -1); hands(T, [-.26, .2, .03], [.26, .2, .03]); } },
+  bigwave: { d: 2, f(A, t, T) { const k = bump(0, .3, 1.6, 2, t), s = sin(t * 9); wear(A, T, 'hello'); hands(T, [-.262 - .1 * k - s * .05 * k, .245 + .36 * k, .02], [.262 + .1 * k - s * .05 * k, .245 + .36 * k, .02]); T.hrz = s * .15 * k; T.hx = s * .03 * k; T.fl = .04 * max(0, s) * k; T.fr = .04 * max(0, -s) * k; } },
 };
-const hold = (A, t, T) => { T.lx = -.15; T.rx = .15; T.ly = T.ry = .375 + .008 * sin(t * 3); T.lz = T.rz = .24; T.crx = -.1; T.hrx = -.07; T.nrx = .05; A.boxOn = true; };   // 무거우면 몸을 뒤로 젖혀 균형
+const hold = (A, t, T) => { T.lx = -.185; T.rx = .185; T.ly = T.ry = .375 + .008 * sin(t * 3); T.lz = T.rz = .25; T.crx = -.1; T.hrx = -.07; T.nrx = .05; A.boxOn = true; };   // 무거우면 몸을 뒤로 젖혀 균형
 
 /* 감정 열두 가지(보기 단추와 실제 상태가 같은 것을 쓴다) */
 export const EMO = {
-  joy: ['기쁨', ['jump']], proud: ['뿌듯', ['proud']], cheer: ['힘내기', ['cheer']], love: ['고마움', ['love']], dance: ['신남', ['dance']], relief: ['안도', ['relief']],
-  think: ['고민', ['think']], stuck: ['답답', ['fume', 'sigh']], wow: ['놀람', ['startle']], sulk: ['시무룩', ['sulk']], sleepy: ['졸림', ['yawn', 'droop']], hello: ['반가움', ['wave']] };
+  joy: ['기쁨', { a: ['jump'], b: ['hopflap'] }], proud: ['뿌듯', { a: ['proud'], b: ['puffup'] }], cheer: ['힘내기', { a: ['cheer'], b: ['stomp'] }], love: ['고마움', { a: ['love'], b: ['bow'] }],
+  dance: ['신남', { a: ['dance'], b: ['waddle'] }], relief: ['안도', { a: ['relief'], b: ['melt'] }], think: ['고민', { a: ['think'], b: ['lean'] }], stuck: ['답답', { a: ['fume', 'sigh'], b: ['tremble'] }],
+  wow: ['놀람', { a: ['startle'], b: ['topple'] }], sulk: ['시무룩', { a: ['sulk'], b: ['turnaway'] }], sleepy: ['졸림', { a: ['yawn'], b: ['nodoff'] }], hello: ['반가움', { a: ['wave'], b: ['bigwave'] }] };
 
 /* 버릇: 걸음(보폭, 흔들림, 빠르기)과 혼자 있을 때 하는 짓의 비율. w 일할 때, i 쉴 때, s 막혔을 때 */
 export const MINDS = {
-  claude_a: { say: ['사뿐사뿐 작게 걷기', '안경 밀어 올리기', '앞발로 세수하기', '꼬리로 기분 보이기'], stride: .32, bob: .012, sway: .014, roll: .05, arm: .075, walk: 47, snap: 1.12, jump: 1.22, joy: 'jump', greet: 'nod', w: { specs: 3, think: 2, stretch: 2, sip: 2, write: 2 }, i: { groom: 4, stretch: 2, look: 2, tailchase: 1, sip: 3, yawn: 1 }, s: { think: 3, scratch: 2, sigh: 2, fume: 1 } },
-  astra: { say: ['뒤뚱뒤뚱 크게 걷기', '신나면 날개 퍼덕이기', '온몸 부르르 털기', '머리 위 별 흔들기'], stride: .25, bob: .012, sway: .034, roll: .17, arm: .03, walk: 39, snap: .92, jump: 1.05, wag: .1, joy: 'flap', greet: 'wave', w: { boing: 3, think: 3, look: 1, stretch: 1, sip: 1 }, i: { flap: 2, shake: 3, boing: 2, tiptoe: 2, look: 1, sip: 2 }, s: { scratch: 3, sigh: 2, boing: 1, fume: 2 } },
+  claude_a: { say: ['사뿐사뿐 작게 걷기', '안경 밀어 올리기', '앞발로 세수하기', '꼬리로 기분 보이기'], emo: 'a', stride: .32, bob: .012, sway: .014, roll: .05, arm: .075, walk: 47, snap: 1.12, jump: 1.22, joy: 'jump', greet: 'nod', w: { specs: 3, think: 2, stretch: 2, sip: 2, write: 2 }, i: { groom: 4, stretch: 2, look: 2, tailchase: 1, sip: 3, yawn: 1 }, s: { think: 3, scratch: 2, sigh: 2, fume: 1 } },
+  astra: { say: ['뒤뚱뒤뚱 크게 걷기', '신나면 날개 퍼덕이기', '온몸 부르르 털기', '머리 위 별 흔들기'], emo: 'b', stride: .25, bob: .012, sway: .034, roll: .17, arm: .03, walk: 39, snap: .92, jump: 1.05, wag: .1, joy: 'flap', greet: 'bigwave', w: { boing: 3, lean: 3, look: 1, stretch: 1, sip: 1 }, i: { flap: 2, shake: 3, boing: 2, tiptoe: 2, look: 1, sip: 2 }, s: { lean: 3, tremble: 2, melt: 1, boing: 1 } },
 };
-const POOLI = ['look', 'stretch', 'yawn', 'tiptoe', 'dance', 'flap', 'shake', 'sip', 'tailchase'], POOLW = ['think', 'stretch', 'sip', 'write', 'look'], POOLS = ['scratch', 'sigh', 'fume', 'think'];
+const POOLI = ['look', 'stretch', 'yawn', 'tiptoe', 'dance', 'flap', 'shake', 'sip', 'tailchase'], POOLW = ['think', 'stretch', 'sip', 'write', 'look'], POOLS = ['scratch', 'sigh', 'fume', 'think', 'lean', 'tremble'];
 /* 처음 보는 캐릭터도 이름에서 정해지는 자기 걸음과 버릇을 갖는다(늘 같은 값) */
 export function mindOf(id) {
   if (MINDS[id]) return MINDS[id]; let h = 2166136261; for (const c of id) h = Math.imul(h ^ c.charCodeAt(0), 16777619) >>> 0; const r = () => (h = Math.imul(h ^ h >>> 13, 1597334677) >>> 0) / 4294967296, bag = L => Object.fromEntries(L.slice().sort(() => r() - .5).slice(0, 4).map((k, i) => [k, 4 - i]));
-  return { stride: .24 + r() * .1, bob: .01 + r() * .008, sway: .012 + r() * .02, roll: .04 + r() * .11, arm: .04 + r() * .06, walk: 38 + r() * 12, snap: .9 + r() * .3, jump: 1 + r() * .35, joy: ['jump', 'flap', 'dance'][r() * 3 | 0], greet: r() < .5 ? 'nod' : 'wave', w: bag(POOLW), i: bag(POOLI), s: bag(POOLS) };
+  const emo = Object.fromEntries(Object.keys(EMO).map(k => [k, r() < .5 ? 'a' : 'b']));
+  return { emo, stride: .24 + r() * .1, bob: .01 + r() * .008, sway: .012 + r() * .02, roll: .04 + r() * .11, arm: .04 + r() * .06, walk: 38 + r() * 12, snap: .9 + r() * .3, jump: 1 + r() * .35, joy: ['jump', 'flap', 'dance'][r() * 3 | 0], greet: r() < .5 ? 'nod' : 'wave', w: bag(POOLW), i: bag(POOLI), s: bag(POOLS) };
 }
 const draw = (bag, last) => { const L = Object.entries(bag).filter(([k]) => !last.includes(k)), S = L.reduce((a, x) => a + x[1], 0); let r = Math.random() * S; for (const [k, w] of L) if ((r -= w) <= 0) return k; return L[0][0]; };
 
+/* 이 캐릭터가 이 감정을 드러내는 법 */
+export const feel = (M, k) => EMO[k][1][typeof M.emo === 'object' ? M.emo[k] : M.emo || 'a'];
 /* 한 몸의 행동 차례표: play(이름) 한 번, base(이름) 바탕으로 계속. 사이사이에 버릇을 끼운다 */
 export class Doer {
   constructor(A) { this.A = A; A.t0 = Math.random() * 9; this.base = 'stand'; this.q = []; this.past = []; this.cur = null; this.t = 0; this.bt = 0; this.gap = 3 + Math.random() * 3; this.mode = 'i'; A.actN = 0; }
@@ -97,5 +114,5 @@ export class Doer {
     if (Math.random() < dt * .12) A.earTw = .28; A.hold = !!(X?.prop || A.boxOn);
     this.props(dt, X); this.name = name || (o.walk ? 'walk' : this.base); return done;
   }
-  props(dt, X) { const A = this.A, on = {}; for (const p of [X?.prop, X?.prop2]) if (p) on[p[0]] = p[1]; if (A.boxOn) on.box = 'C'; for (const k of new Set([...Object.keys(A.props), ...Object.keys(on)])) { A.offs = k === 'box' ? [0, .02, .07] : k === 'mug' ? [0, .01, .03] : k === 'book' ? [0, .01, .02] : k === 'note' ? [.03, .02, .04] : [.02, .02, .05]; if (on[k]) A.props[k] && (A.props[k].at = on[k]); A.carry(k, !!on[k], on[k] || A.props[k]?.at || 'C', dt, k === 'box'); } if (A.specs) A.specs.position.y += ((A.specY || 0) - A.specs.position.y) * min(1, dt * 14); }
+  props(dt, X) { const A = this.A, on = {}; for (const p of [X?.prop, X?.prop2]) if (p) on[p[0]] = p[1]; if (A.boxOn) on.box = 'C'; for (const k of new Set([...Object.keys(A.props), ...Object.keys(on)])) { A.offs = k === 'box' ? [0, .02, .1] : k === 'mug' ? [0, .01, .03] : k === 'book' ? [0, .01, .02] : k === 'note' ? [.03, .02, .04] : [.02, .02, .05]; if (on[k]) A.props[k] && (A.props[k].at = on[k]); A.carry(k, !!on[k], on[k] || A.props[k]?.at || 'C', dt, k === 'box'); } if (A.specs) A.specs.position.y += ((A.specY || 0) - A.specs.position.y) * min(1, dt * 14); }
 }

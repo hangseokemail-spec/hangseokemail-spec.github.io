@@ -18,7 +18,7 @@ export class Body {
     else if (s.sit) this.sit(dt, s, end);
     else if (s.stand) this.stand(dt, end);
     else if (s.act) { if (!this.D.busy()) end(); }
-    else if (s.wait) { if (this.sT > s.wait) end(); }
+    else if (s.wait) { if (this.sT > s.wait && (!s.both || this.sT > 12 || this.all.every(o => o.step?.both || o.step?.go && o.plan.every(q => !q.both)))) end(); }
     else if ('box' in s) { if (!s.did) { s.did = 1; this.D.now(s.box ? 'lift' : 'put'); } if (s.box && this.D.t > .6) this.box = true; if (!s.box && this.D.t > .7) this.box = false; if (!this.D.busy()) { this.box = s.box; end(); } }
     else end();
   }
@@ -35,7 +35,7 @@ export class Body {
     if (u >= 1) { A.base = 0; A.v.s -= 1.6; this.pose = ''; this.seat = null; end(); }
   }
   tick(dt, all) {
-    this.next(dt); const HE = this.HE, A = this.A, M = A.mind, vmax = M.walk * (this.box ? .74 : 1) * (this.low ? .62 : 1) * (this.mood === 's' ? .82 : this.mood === 'j' ? 1.14 : 1);
+    this.all = all; this.next(dt); const HE = this.HE, A = this.A, M = A.mind, vmax = M.walk * (this.box ? .74 : 1) * (this.low ? .62 : 1) * (this.mood === 's' ? .82 : this.mood === 'j' ? 1.14 : 1);
     let ux = 0, uy = 0, look = 0; const ovx = this.vx, ovy = this.vy;
     if (this.path.length && !this.sitting) {
       let p = this.path[0], dx = p.x - this.x, dy = p.y - this.y, d = hypot(dx, dy), stop = false;
