@@ -102,14 +102,14 @@
   "ok": true
  },
  "feed-alpaca-news": {
-  "at": "2026-12-28T20:24:08+09:00",
+  "at": "2026-12-29T08:27:36+09:00",
   "calls": 2,
   "error_sample": [],
   "errors": 0,
-  "events_added": 59,
+  "events_added": 86,
   "fail_streak": 0,
-  "got": 60,
-  "last_ok": "2026-12-28T20:24:08+09:00",
+  "got": 88,
+  "last_ok": "2026-12-29T08:27:36+09:00",
   "note": "알파카 뉴스 그림자(O-hq-알파카) — 사건 장부 kind alpaca_news(비공개), 지금 앱·화면에 안 씀",
   "ok": true,
   "sources": [
@@ -117,15 +117,15 @@
   ]
  },
  "feed-blogs": {
-  "at": "2026-12-28T18:55:43+09:00",
+  "at": "2026-12-29T08:49:20+09:00",
   "blogs": {
    "doctordk": {
-    "bodies": 1,
+    "bodies": 0,
     "channel": "군포금융치료센터",
     "fail": 0,
     "items": 50,
     "last_post": "2026-12-28T15:53:11+09:00",
-    "new": 1,
+    "new": 0,
     "nick": "의교창(추정)",
     "stale": false
    },
@@ -150,22 +150,22 @@
     "stale": false
    },
    "ranto28": {
-    "bodies": 0,
+    "bodies": 1,
     "channel": "메르의 블로그",
     "fail": 0,
     "items": 50,
-    "last_post": "2026-12-28T11:31:51+09:00",
-    "new": 0,
+    "last_post": "2026-12-29T00:10:00+09:00",
+    "new": 1,
     "nick": "메르",
     "stale": false
    },
    "ssh_fedinsight": {
-    "bodies": 0,
+    "bodies": 2,
     "channel": "매크로 비욘드(성상현)",
     "fail": 0,
     "items": 50,
-    "last_post": "2026-12-27T18:19:44+09:00",
-    "new": 0,
+    "last_post": "2026-12-29T08:34:26+09:00",
+    "new": 2,
     "nick": "매크로 비욘드(레오성)",
     "stale": false
    },
@@ -181,9 +181,9 @@
    }
   },
   "blogs_ok": 6,
-  "events_added": 1,
+  "events_added": 3,
   "fail_streak": 0,
-  "last_ok": "2026-12-28T18:55:43+09:00",
+  "last_ok": "2026-12-29T08:49:20+09:00",
   "ok": true,
   "tier": "neighbor_blog",
   "total": 6,
@@ -3454,40 +3454,40 @@
   "vast_rows_added": 6
  },
  "feed-macro": {
-  "at": "2026-12-28T18:31:47+09:00",
+  "at": "2026-12-29T08:26:44+09:00",
   "earnings_dates": 0,
   "eps_snapshots": 0,
   "error_sample": [
-   "nasdaq 2026-12-28: TimeoutError · https://api.nasdaq.com/api/calendar/earnings"
+   "nasdaq 2026-12-29: TimeoutError · https://api.nasdaq.com/api/calendar/earnings"
   ],
   "errors": 1,
   "fail_streak": 0,
   "fred_rows_added": 0,
-  "last_ok": "2026-12-28T18:31:47+09:00",
-  "macro_dates": 5,
+  "last_ok": "2026-12-29T08:26:44+09:00",
+  "macro_dates": 4,
   "nasdaq_failed_days": 11,
   "ok": true
  },
  "feed-reports": {
-  "at": "2026-12-28T19:27:00+09:00",
+  "at": "2026-12-29T08:52:16+09:00",
   "events_added": 0,
   "fail_streak": 0,
   "files": 354,
   "grade_a": 89,
-  "last_ok": "2026-12-28T19:27:00+09:00",
+  "last_ok": "2026-12-29T08:52:16+09:00",
   "ok": true,
   "with_symbols": 4
  },
  "feed-sec": {
-  "at": "2026-12-28T22:31:07+09:00",
+  "at": "2026-12-29T06:46:12+09:00",
   "cik_added": 0,
   "error_sample": [],
   "errors": 0,
-  "events_added": 2,
+  "events_added": 4,
   "facts_refetched": 0,
   "facts_ver": 3,
   "fail_streak": 0,
-  "last_ok": "2026-12-28T22:31:07+09:00",
+  "last_ok": "2026-12-29T06:46:12+09:00",
   "ok": true,
   "q4_fixed": 0,
   "series_rows_added": 0

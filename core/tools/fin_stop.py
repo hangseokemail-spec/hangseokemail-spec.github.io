@@ -16,12 +16,15 @@ import glob
 import json
 import os
 
+import dup_check
+
 HUB = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..'))
 JOBS = os.path.join(HUB, 'core', 'runner', 'jobs.json')
 HAND = os.path.join(HUB, 'core', 'a', 'HANDOFF.json')
 BOX = os.path.join(HUB, 'core', 'b', 'inbox')
 LOG = os.path.join(HUB, 'core', 'ops', 'fin_stop', '20261228.json')
 WHY = '석스님 12/28 20:04 "모든 금융과 관련된 앱 다 멈춰", 20:05 "금융과 관련된 모든 일을 멈추고 전면 재검토해서 다시 가자"'
+WHY2 = '석스님 12/29 08:53 "음.. 석스 브리프 보니까 금융과 관련된 모든 것은 현시간부로 스톱". 08:56 브리프만 가벼운 새 방식으로 다시 내자고 하셔서 공개에 쓰는 brief-precheck, brief-lock, brief-release만 남김'
 
 # 금융이 아니거나, 금융과 다른 일을 함께 맡아 남기는 서버 작업
 KEEP = set('''
@@ -36,6 +39,8 @@ key-health gh-secret-put notify-relay runner-log log-tail runner-journal watchdo
 union-relay union-plain-try union-room-out union-listen
 workroom-order workroom-ask-in workroom-assign workroom-stall workroom-state
 album-ps-1220 album-ops-diag album-ps-1223
+asset-shelf
+brief-precheck brief-lock brief-release
 '''.split())
 # 넘김표에서 남기는 몫(금융 밖, 또는 여러 일을 함께 하는 것)
 KEEP_HAND = {'order-exec', 'command-pickup', 'sunday-growth', 'gmail-daily', 'token-usage', 'newmodel', 'nova-plan', 'nova-make', 'nova-finish',
@@ -63,6 +68,7 @@ def off(everything=False):
     reopened = set() if everything else set(log.get('reopened', []))   # 이름을 대고 되살린 것은 다시 끄지 않는다
     if everything:
         log.pop('reopened', None)
+        log.setdefault('again', []).append({'at': now, 'why': WHY2})
     d = load(JOBS)
     for j in d['jobs']:
         if j['name'] in KEEP or j['name'] in reopened or not j.get('enabled', True):
@@ -108,6 +114,8 @@ def on(names):
         log['reopened'] = sorted(set(log.get('reopened', [])) | set(hit) | {x['id'] for x in back})
         dump(LOG, log)
     print('되살림:', ', '.join(hit + [x['id'] for x in back]) or '없음')
+    if dup_check.main([]):
+        print('위 자료는 두 번 받게 된다. main에 올리기 전에 하나만 켜거나 이유를 core/data/owners.json에 적는다.')
 
 
 def status():

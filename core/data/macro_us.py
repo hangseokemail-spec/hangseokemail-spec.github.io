@@ -26,6 +26,9 @@ import urllib.parse
 import urllib.request
 
 HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, HERE)
+import ledger  # noqa: E402
+import once  # noqa: E402
 KST = dt.timezone(dt.timedelta(hours=9))
 UA = 'Mozilla/5.0'
 CALLS = {}
@@ -70,6 +73,8 @@ def get(url, src, timeout=40, tries=3, ua=UA):
 
 
 def gj(url, src, **kw):
+    if src in ('kalshi', 'polymarket'):   # 몇 분 뒤에 도는 macro-event-odds와 같은 원문을 함께 쓴다
+        return json.loads(once.fetch(url, lambda: get(url, src, **kw), 1200))
     return json.loads(get(url, src, **kw))
 
 
@@ -90,6 +95,14 @@ def fred(sid, since):
         if v is not None:
             out.append((row[0], v))
     return out
+
+
+def fred_pool(sid, since):
+    """feed-macro가 장부에 넣은 FRED 값을 먼저 쓰고, 장부가 짧거나 닷새 넘게 묵었으면 직접 받는다."""
+    rows = [(r['date'], r['value']) for r in ledger.get_series([f'fred:{sid}'], since=since)[f'fred:{sid}'] if fnum(r['value']) is not None]
+    near = (dt.date.fromisoformat(since) + dt.timedelta(days=10)).isoformat()
+    fresh = (now_kst().date() - dt.timedelta(days=5)).isoformat()
+    return rows if rows and rows[0][0] <= near and rows[-1][0] >= fresh else fred(sid, since)
 
 
 def yahoo(sym, rng='5y'):
@@ -305,7 +318,7 @@ def b_cot(since):
 
 def b_liq(since):
     res = fred('WRESBAL', since)              # 백만 달러, 수요일
-    rrp = fred('RRPONTSYD', since)            # 10억 달러, 일별
+    rrp = fred_pool('RRPONTSYD', since)       # 10억 달러, 일별(feed-macro가 받은 것)
     ecb = fred('ECBASSETSW', since)           # 백만 유로, 주간
     eur = fred('DEXUSEU', since)
     boj = fred('JPNASSETS', since)            # 억 엔, 월간
@@ -526,6 +539,7 @@ def p_find(prefix, tag=None, active=True):
         q['tag_slug'] = tag
     for e in gj(f'{POLY}/events?' + urllib.parse.urlencode(q), 'polymarket'):
         if e.get('slug', '').startswith(prefix):
+            once.put(f"{POLY}/events?slug={e['slug']}", json.dumps([e]).encode())
             return e
     return None
 

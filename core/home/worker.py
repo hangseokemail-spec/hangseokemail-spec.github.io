@@ -205,6 +205,25 @@ def heavy(cfg, st):
         return   # 한 바퀴에 한 건 — 다음 바퀴에 허브를 새로 받고 이어 감
 
 
+def unlock(st, lock=None, running=None):
+    """갑자기 꺼지면 남는 git 잠금 파일을 치운다. 12/28 21:01에 이것이 남아 세 시간 동안 새 코드와 일감을 못 받았는데 '켜짐'으로만 보였다.
+    5분 넘게 묵었고 도는 git이 하나도 없을 때만, 지우지 않고 seoks-hq로 옮긴다. 다음 바퀴에 launch.py가 최신으로 맞춘다."""
+    lock = lock or os.path.join(HUB, '.git', 'index.lock')
+    if not os.path.exists(lock) or time.time() - os.path.getmtime(lock) < 300:
+        return False
+    if running is None:
+        rc, out = sh(['tasklist', '/FI', 'IMAGENAME eq git.exe', '/NH'] if os.name == 'nt' else ['pgrep', '-x', 'git'], timeout=30)
+        running = 'git.exe' in out.lower() if os.name == 'nt' else rc == 0
+        if os.name == 'nt' and rc != 0:   # 확인하지 못했으면 건드리지 않는다
+            running = True
+    if running:
+        st['lock'] = '묵은 git 잠금 파일이 있으나 도는 git이 있어 기다림'
+        return False
+    os.replace(lock, os.path.join(BASE, f'index.lock.{now():%Y%m%d-%H%M%S}'))
+    st['lock'] = f'묵은 git 잠금 파일을 치움 {now():%m/%d %H:%M}'
+    return True
+
+
 def beat(st):
     """작업실 화면에 '집 PC 켜짐' — 5분에 한 번만, 실패해도 그만(서버는 이 값을 판단에 쓰지 않음)."""
     p = os.path.join(BASE, 'beat.stamp')
@@ -263,12 +282,31 @@ def alive(cfg, st):
                 'public_only': bool(dev.get('public_only')), 'slots': RJ.slots({**cfg, **dev}), 'busy': sorted({a.get('job', '') for a in run.values()}),
                 'paused': bool(dev.get('ac_only') and RJ.on_battery()), 'secrets': sorted(RJ.secret_names()),
                 'cpu': os.cpu_count(), 'ram_gb': (st.get('diag') or {}).get('ram_gb'), 'runner': bool(cfg.get('runner'))}
+        rc, head = git('log', '-1', '--format=%h %cI')   # 켜져 있어도 허브 사본이 멈춰 있으면 새 일을 못 받는다(작업실이 막힘으로 보임)
+        if rc == 0 and len(head.split()) == 2:
+            body['hub'], body['hub_at'] = head.split()
         ps = pool_state()
         body.update(pool_ok=bool(ps.get('ok')), pool_at=ps.get('index_at'), pool_why=ps.get('why', ''))
         import tasks
         st['alive'] = tasks.push_files({f'core/home/alive/{ME}.json': json.dumps(body, ensure_ascii=False, indent=1).encode()}, f'PC 켜짐 {ME} {now():%H:%M}', tries=3)
     except Exception as e:  # noqa: BLE001
         st['alive'] = f'{type(e).__name__}: {str(e)[:200]}'
+
+
+def usage(cfg, st):
+    """AI마다 남은 사용량 — 30분마다 뒤에서(core/runner/ai_usage.py home). 모델을 부르지 않는다. 로그인이 있는 1순위 PC만."""
+    t = now()
+    if not cfg.get('usage', True) or st.get('rank') != 1 or 620 <= t.hour * 100 + t.minute < 810:   # 아침 발행 확인 시간에는 codex를 건드리지 않음
+        return
+    p = os.path.join(BASE, 'usage.stamp')
+    if os.path.exists(p) and time.time() - os.path.getmtime(p) < 1800:
+        return
+    open(p, 'w').close()
+    with open(os.path.join(BASE, 'usage.log'), 'w', encoding='utf-8') as log:
+        subprocess.Popen([PY, os.path.join(HUB, 'core', 'runner', 'ai_usage.py'), 'home', '--out', os.path.join(BASE, 'ai_usage.json')], cwd=HUB,
+                         stdin=subprocess.DEVNULL, stdout=log, stderr=log, close_fds=True, env=dict(os.environ, PYTHONUTF8='1'),
+                         **({'creationflags': 0x08000000 | 0x200 | 0x4000} if os.name == 'nt' else {'start_new_session': True}))
+    st['usage'] = '재는 중'
 
 
 def save(st):
@@ -285,6 +323,10 @@ def main():
     for f in (sys.stdout, sys.stderr):     # 파이프 기본 인코딩(cp949)에 없는 글자에서 멈추지 않게
         if hasattr(f, 'reconfigure'):
             f.reconfigure(encoding='utf-8', errors='replace')
+    try:
+        unlock(st)
+    except Exception as e:  # noqa: BLE001
+        st['lock'] = f'{type(e).__name__}: {str(e)[:200]}'
     try:
         st['diag'] = diag()
         if cfg.get('tasks'):     # 2단계 — 뒤에서 돌리고 바로 돌아옴(무거운 계산보다 먼저)
@@ -313,6 +355,10 @@ def main():
                 st['deploy'] = f'{type(e).__name__}: {str(e)[:300]}'
         beat(st)
         alive(cfg, st)
+        try:
+            usage(cfg, st)
+        except Exception as e:  # noqa: BLE001
+            st['usage'] = f'{type(e).__name__}: {str(e)[:200]}'
         try:
             pool(cfg, st)
         except Exception as e:  # noqa: BLE001

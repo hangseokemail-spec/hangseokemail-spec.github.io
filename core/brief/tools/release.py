@@ -118,7 +118,7 @@ def selftest():
     import tempfile
     global today_info, numcheck_gate
     out = tempfile.mkdtemp()
-    nc, numcheck_gate = numcheck_gate, lambda *a: ''   # 시험이 실제 점검 장부·편지함을 건드리지 않게
+    nc, numcheck_gate = numcheck_gate, lambda *a: ('', True)   # 시험이 실제 점검 장부·편지함을 건드리지 않게
     old, today_info = today_info, lambda now, ed: {'date': ed or now.date().isoformat(), 'publish': True, 'rehearsal': False}
     try:
         p = lambda *x: os.path.join(out, 'core', *x)   # noqa: E731
@@ -193,19 +193,23 @@ def today_info(now, ed_arg):
 
 def numcheck_gate(doc, lp, reh=False):
     """공개 직전 화면 숫자 ↔ 공동 풀 대조(core/tools/numcheck.py, 12/9 수치 자동화 4). 어긋난·출처 없는 칸만 '확인 중'으로 바꾸고
-    hq 편지(급함: 즉시) — 판은 멈추지 않는다(브리프 규칙). 결과는 core/ops/numcheck/<날짜>.json. 도구가 깨지면 기록만 하고 공개는 그대로."""
+    hq 편지(급함: 즉시) — 판은 멈추지 않는다(브리프 규칙). 결과는 core/ops/numcheck/<날짜>.json.
+    대조를 하지 못했으면(도구 고장, 시세 풀 없음) (글, False) — 공개하지 않는다(12/28 대협의회: 대조하지 못한 판은 통과가 아니다). → (알림 글, 공개해도 되는가)"""
     try:
         sys.path.insert(0, os.path.join(ROOT, 'core', 'tools'))
         import numcheck
+        import numfill
+        if not numfill.pool_here() and not reh:
+            return '숫자 대조를 하지 못함: 시세 풀이 없음', False
         res = numcheck.check_doc(doc, 'brief')
         held = numcheck.mark(doc, res) if not res['ok'] else []
         if not reh:
             numcheck.write_day(res, lp)
             if not res['ok']:
                 numcheck.letter(res, os.path.relpath(lp, ROOT), held)
-        return f"숫자 대조 {res['total']}칸 · {res['count']}" + (f" · 확인 중 {held}" if held else '')
-    except Exception as e:  # 대조 도구 고장으로 발행을 막지 않는다
-        return f'숫자 대조 건너뜀: {type(e).__name__}: {str(e)[:160]}'
+        return f"숫자 대조 {res['total']}칸 · {res['count']}" + (f" · 확인 중 {held}" if held else ''), True
+    except Exception as e:  # noqa: BLE001
+        return f'숫자 대조를 하지 못함: {type(e).__name__}: {str(e)[:160]}', reh
 
 
 def release(ed=None, out=ROOT, now=None, ledger=None, force=False):
@@ -258,9 +262,11 @@ def release(ed=None, out=ROOT, now=None, ledger=None, force=False):
             else:
                 gate.tell(out, f'공개못함-brief-{ed}', f'석스 브리프 {ed} — 전략실 허락이 없어 {now:%H:%M}에 공개하지 않음. {why[:160]}')
             return 0 if halt else 1
-    nc = numcheck_gate(doc, lp, reh)
-    if nc:
-        print(nc)
+    nc, checked = numcheck_gate(doc, lp, reh or not real)
+    print(nc)
+    if not checked:
+        gate.tell(out, f'공개못함-숫자대조-{ed}', f'석스 브리프 {ed} — {nc}. {now:%H:%M}에 공개하지 않음. 고치면 다음 차례에 나감')
+        return 1
     if reh:
         doc['rehearsal'] = True
         jsave(ep, doc)

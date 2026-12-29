@@ -1,0 +1,97 @@
+{
+ "_설명": "같은 바깥 주소를 두 파일이 부르는 이유. 새로 받는 코드를 넣기 전에 core/data/CATALOG.md에서 이미 있는지 먼저 보고, 그래도 둘이 필요하면 여기에 파일마다 이유을 적는다. pairs는 원천이나 파일이 달라도 함께 켜면 같은 값을 두 번 받는 작업 짝. 검사: core/tools/dup_check.py",
+ "addresses": {
+  "api.elections.kalshi.com/trade-api/v2": {
+   "core/data/macro_us.py": "주력. 받은 원문을 once.py로 나눔",
+   "core/data/macro_free.py": "함께 씀. macro_us 원문이 20분 안이면 다시 받지 않음"
+  },
+  "gamma-api.polymarket.com": {
+   "core/data/macro_us.py": "주력. 받은 원문을 once.py로 나눔",
+   "core/data/macro_free.py": "함께 씀. macro_us 원문이 20분 안이면 다시 받지 않음"
+  },
+  "fred.stlouisfed.org/graph/fredgraph.csv": {
+   "core/data/macro_us.py": "feed-macro가 받지 않는 계열. 역레포는 장부에서 읽음",
+   "core/tools/late_fill.py": "예비. 늦게 올라온 값을 장부에 메움",
+   "core/brief/tools/numfill.py": "시험 자료를 만들 때만",
+   "stock/tools/fetch_data.py": "환율의 옛 기록을 처음 채울 때만"
+  },
+  "elite.finviz.com/export.ashx": {
+   "core/data/est_backup.py": "실적 추정치 예비",
+   "core/runner/keyhealth.py": "키가 살아 있는지만 봄"
+  },
+  "www.alphavantage.co/query": {
+   "core/data/est_backup.py": "실적 추정치 예비",
+   "core/earnings/collect.py": "어닝콜 원문",
+   "core/runner/keyhealth.py": "키가 살아 있는지만 봄"
+  },
+  "apis.data.go.kr/1220000/Itemtrade/getItemtradeList": {
+   "core/data/feed_industry.py": "주력",
+   "core/runner/keyhealth.py": "키가 살아 있는지만 봄"
+  },
+  "data.sec.gov/submissions/CIK": {
+   "core/data/feed_sec.py": "함께 씀. once.py",
+   "core/tools/filings_pull.py": "함께 씀. once.py",
+   "core/earnings/collect.py": "함께 씀. once.py"
+  },
+  "www.sec.gov/files/company_tickers.json": {
+   "core/data/feed_sec.py": "함께 씀. once.py, 하루 한 번",
+   "core/tools/filings_pull.py": "함께 씀. once.py, 하루 한 번",
+   "core/earnings/collect.py": "함께 씀. once.py, 하루 한 번"
+  },
+  "www.sec.gov/Archives/edgar/data": {
+   "core/data/feed_sec.py": "받지 않고 주소만 적음",
+   "core/earnings/collect.py": "받지 않고 주소만 적음",
+   "core/tools/filings_pull.py": "주력. 공시 원문"
+  },
+  "consensus.hankyung.com": {
+   "core/reports/daily10.py": "주력. 목록과 원문",
+   "core/reports/hk_big.py": "daily10이 부르는 받기 도우미(따로 받지 않음)"
+  },
+  "stock.naver.com/research": {
+   "core/reports/daily10.py": "주력",
+   "core/reports/keep.py": "daily10이 부르는 목록·원문 도우미(따로 받지 않음)"
+  }
+ },
+ "pairs": [
+  {
+   "jobs": [
+    "stock-data",
+    "prices-daily"
+   ],
+   "what": "미국 종가를 야후에서 두 번",
+   "do": "stock-data를 끄고 core/data/prices.py get_daily로 읽는다"
+  },
+  {
+   "jobs": [
+    "stock-data",
+    "prices-kr"
+   ],
+   "what": "국내 종가를 야후에서 두 번",
+   "do": "stock-data를 끄고 core/data/prices.py get_daily로 읽는다"
+  },
+  {
+   "jobs": [
+    "prices-kr",
+    "kr-stocks-daily"
+   ],
+   "what": "국내 일봉을 키움에서 두 번(prices-kr 안의 kr-shadow)",
+   "do": "전 종목이 필요할 때만 kr-stocks-daily를 켜고 kr-shadow를 뺀다"
+  },
+  {
+   "jobs": [
+    "fh-weekly",
+    "fv-insider"
+   ],
+   "what": "미국 내부자 거래",
+   "do": "내부자 거래는 fv-insider가 맡는다"
+  },
+  {
+   "jobs": [
+    "core-reports",
+    "tg-getfeed"
+   ],
+   "what": "네이버 증권사 리포트 목록",
+   "do": "하나만 켠다"
+  }
+ ]
+}

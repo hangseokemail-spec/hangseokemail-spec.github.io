@@ -1,21 +1,7 @@
 {
  "about": "신호줄 감시(서버 signal-watch) 편지 상태 — core/signal/README.md",
- "updated": "2026-12-28T22:52:21+09:00",
+ "updated": "2026-12-29T08:45:32+09:00",
  "letters": {
-  "core/signal/hq/inbox/20261226-0340-감시-오래-성공없음.md": {
-   "app": "hq",
-   "status": "deferred",
-   "at": "2026-12-26T03:42:13+09:00",
-   "not_before": "2026-12-28T20:00:00+09:00",
-   "note": "계정 B 쉼 창"
-  },
-  "core/signal/hq/inbox/20261226-0343-flow-데이터흐름-끊김.md": {
-   "app": "hq",
-   "status": "deferred",
-   "at": "2026-12-26T03:44:56+09:00",
-   "not_before": "2026-12-28T20:00:00+09:00",
-   "note": "계정 B 쉼 창"
-  },
   "core/signal/hq/inbox/20261226-0410-gemchat-결과.md": {
    "app": "hq",
    "status": "deferred",
@@ -534,6 +520,19 @@
    "status": "fired",
    "at": "2026-12-28T22:48:13+09:00",
    "url": "https://claude.ai/code/cse_01VsSCNu83vqRSJRdbTFJPKz"
+  },
+  "core/signal/b/inbox/20261229-0725-hq-공지-작업실-새-이름-상황실.md": {
+   "app": "b",
+   "status": "deferred",
+   "at": "2026-12-29T08:32:44+09:00",
+   "not_before": "2026-12-31T07:00:00+09:00",
+   "note": "계정 B 쉼 창"
+  },
+  "core/signal/hq/inbox/20261229-0839-금융-화면-브리프-2026-12-29.md": {
+   "app": "hq",
+   "status": "fired",
+   "at": "2026-12-29T08:45:32+09:00",
+   "url": "https://claude.ai/code/cse_01VsSCNtfm97wYLzjGT8j7Uf"
   }
  }
 }
