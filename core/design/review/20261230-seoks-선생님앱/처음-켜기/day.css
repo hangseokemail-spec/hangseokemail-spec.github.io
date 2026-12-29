@@ -1,0 +1,62 @@
+/* 실제 건수 화면(1440×820, 종이 더미). ../style.css 뒤에 붙입니다. */
+:root{--go:#bf4b2c;--ok:#2c7d54;--past:#a8442f;--past-bg:#fbf0eb;--pile:#c9a877;--edge:#b79a70}
+.book{top:12px;bottom:74px;left:132px;right:22px}.sky{height:76px}.hill{height:72px;background-size:1240px auto}
+.date{width:88px;height:88px;top:6px;font-size:28px;line-height:96px}.pill{top:12px}
+.ask{height:52px;bottom:10px;right:22px}.ask button{height:42px}
+.z{position:absolute}.coil{left:656px;top:76px;width:44px}.coil i{left:7px}
+.l{position:absolute;left:24px;width:624px}.r{position:absolute;left:712px;right:24px}
+.h{font-size:15px;font-weight:700;white-space:nowrap}.h small{font-size:13px;font-weight:600;color:var(--sub);margin-left:7px}
+.st{display:inline-flex;align-items:center;gap:7px;font-size:13px;font-weight:700;color:#57483d;white-space:nowrap}
+.m{width:18px;height:18px;border-radius:50%;border:2.2px solid #57483d;display:inline-block;flex:none;background:#fff}
+.m.half{border-color:var(--go);background:linear-gradient(90deg,var(--go) 50%,#fff 50%)}
+.m.stuck{background:linear-gradient(#fff,#fff) 50% 50%/3px 9px no-repeat #b53b2e;border-color:#b53b2e}
+.m.dots{border:1.8px dashed #5a6b85;background:radial-gradient(circle,#4a5a75 1.5px,transparent 1.9px) 50% 50%/4.4px 4.4px repeat-x #fff}
+.m.chk{background:var(--ok);border-color:var(--ok);color:#fff;font-size:13px;line-height:14px;text-align:center;font-weight:700}.m.chk:before{content:"✓"}
+/* 지금 할 일: 맨 위 종이 */
+.now{left:14px;width:644px;background:#fff;border-radius:8px;border-top:10px solid var(--main);padding:15px 26px 0;box-shadow:0 14px 28px #4a301c47,0 2px 4px #4a301c33;z-index:4}
+.now .k{font-size:15px;font-weight:700;color:var(--main-deep)}
+.now h2{font-size:28px;line-height:50px;letter-spacing:-1.3px;font-weight:700;margin-top:2px}
+.now.long h2{font-size:28px;line-height:35px;letter-spacing:-.7px;width:416px}
+.now .left{position:absolute;right:26px;top:14px;text-align:right;font-size:15px;font-weight:700}.now .left b{display:block;font-size:28px;font-weight:700;letter-spacing:-.6px;line-height:1.2}
+.steps{display:flex;align-items:center;font-size:15px;font-weight:700;white-space:nowrap;margin-top:11px;color:#6b3a26}.steps .m{width:21px;height:21px;margin-right:7px;border-color:currentColor}.steps .m.chk{line-height:17px;border-color:var(--ok)}
+.steps em{flex:1;height:2.5px;background:#d8bfa6;margin:0 9px}.steps .cur{color:var(--go);font-weight:700}.m.at{background:radial-gradient(circle,var(--go) 5px,#fff 5.6px)}
+.steps span{display:flex;align-items:center}
+.act{display:flex;gap:10px;position:absolute;left:26px;right:26px;bottom:17px}.act button{height:58px}.act .g{flex:1;font-size:18px;font-weight:700;background:var(--go);color:#fff;border:0;border-radius:14px;box-shadow:0 4px 0 #8f341b}.act .s{width:108px;padding:0;font-size:15px;background:#fff;border:2px solid #c9b190}
+/* 오늘 것: 그 아래 끼워진 종이 */
+.sl{background:#fffaf0;border:1px solid #dcc9a8;border-top:0;box-shadow:0 5px 10px #4a301c29;display:grid;grid-template-columns:104px 1fr 92px;align-items:center;column-gap:12px;padding:0 18px;border-radius:0 0 7px 7px}
+.alt{height:44px;margin:-14px 0 -14px 10px;padding:0 8px;background:none;border:0;font-size:13px;color:var(--sub);text-decoration:underline;text-underline-offset:4px}
+.now.long h2{font-size:18px;line-height:31px}.now.long .act button{height:48px}.now.long .steps{margin-top:9px}
+.sl .t{font-size:18px;font-weight:700;white-space:nowrap}.sl .t small{font-size:13px;font-weight:700;margin-left:2px}.sl h3{font-size:15px;line-height:1.25;font-weight:700}.sl h3.lg{font-size:15px;line-height:1.3;letter-spacing:-.3px}
+.sheaf{background:repeating-linear-gradient(#fffaf0 0 3px,var(--edge) 3px 4px);border-radius:0 0 7px 7px;box-shadow:0 6px 10px #4a301c33}
+.more{display:flex;align-items:center;justify-content:center;font-size:15px;font-weight:700;white-space:nowrap}
+.sl .st{justify-self:end}
+/* 지난 것: 떼어 놓은 종이 */
+.past{background:var(--past-bg);border-left:4px solid var(--past);border-radius:0 10px 10px 0;padding:0 6px 0 16px}
+.past .row2{height:46px;display:flex;align-items:center;gap:12px;font-size:15px;font-weight:700;border-top:1px solid #ecd6cc}
+.tagp{width:78px;text-align:center;border:1.5px solid var(--past);color:var(--past);border-radius:6px;font-size:13px;font-weight:700;line-height:24px;white-space:nowrap}
+.pf{display:flex;border-top:1px solid #ecd6cc}.pf span{height:44px;display:flex;align-items:center;font-size:15px;font-weight:700;color:var(--past);margin-right:28px}
+.past button{height:44px;font-size:13px;background:#fff;padding:0 13px}
+/* 끝낸 것 */
+.big{font-size:15px;font-weight:700;line-height:46px;white-space:nowrap}.big b{font-size:28px;font-weight:700;color:var(--ok);letter-spacing:-1px}.big span{color:var(--sub);font-size:15px;font-weight:600;margin-left:10px}.big span u{text-decoration:none;color:var(--ink);font-weight:700}
+.cells{display:flex;gap:3px;height:30px}.cells i{flex:1;border-radius:4px;border:1.8px dashed #bda681}.cells .f{background:var(--ok);border:0;color:#fff;font-weight:700;font-size:13px;font-style:normal;display:grid;place-items:center}.cells .p{border:1.8px solid #d68c7d;background:#f3dcd7}.cells .gap{flex:0 0 7px;border:0}
+.slips{font-size:13px;font-weight:600;color:#1f5a3c;margin-top:8px;white-space:nowrap}
+/* 앞으로: 네모 하나가 일 하나 */
+.ah{display:grid;grid-template-columns:88px 220px 1fr;align-items:center;border-top:1px solid var(--line)}
+.ah .d{font-weight:700;font-size:15px;white-space:nowrap}.ah .d small{font-size:13px;font-weight:600;color:var(--sub);margin-left:5px}
+.un{display:flex;gap:2.5px;align-items:center;font-weight:700;font-size:15px}.un i{width:12px;height:22px;border-radius:3px;background:var(--pile)}.un b{margin-left:6px}
+.ah p{font-size:15px;font-weight:600;line-height:21px;white-space:nowrap}.ah p small{font-size:13px;color:var(--sub);margin-left:4px}
+.far{height:20px;display:flex;gap:7px}.far i{height:100%;background:repeating-linear-gradient(90deg,#cdb48d 0 2px,transparent 2px 4.4px)}
+.line{border-top:1.5px solid #cdb899}
+.chips{display:flex;gap:5px}.chip{height:44px;border-radius:11px;background:var(--paper2);border:1px solid var(--line);display:flex;flex:1 1 auto;justify-content:center;align-items:center;gap:5px;font-weight:600;font-size:13px;color:#57483d;white-space:nowrap;padding:0 7px}.chip b{color:var(--ink);font-weight:700}
+.chip.me{background:#fff;border:2px solid #956b46;color:var(--ink)}
+/* 온 것이 아닌 것: 상자 없이 아래 줄에 */
+.etc{display:flex;align-items:center;justify-content:space-between;margin-top:12px;border-top:1.5px solid #cdb899;height:50px;white-space:nowrap}
+.etc span:not(.h){height:44px;display:flex;align-items:center;gap:5px;font-size:13px;font-weight:600;color:#57483d}.etc span b{color:var(--ink);font-weight:700}
+/* 아침과 다 끝낸 때 */
+.big b.ink{color:var(--ink)}.dimt{color:var(--sub);font-weight:700}
+.now.fin{border-top-color:var(--ok)}.now.fin .k{color:var(--ok)}
+/* 단계나 시각을 모르는 일 */
+.info{display:flex;gap:26px;margin-top:11px;height:23px;font-size:15px;font-weight:700;white-space:nowrap;line-height:23px}.info small{font-size:13px;font-weight:600;color:var(--sub);margin-right:7px}
+.now .left .sp{display:block;height:8px}.now .left .sp+b{font-size:28px}
+.sl.nt{grid-template-columns:1fr 92px}
+.sl h3.lg{text-wrap:balance}.st:has(.stuck){color:#b53b2e}
