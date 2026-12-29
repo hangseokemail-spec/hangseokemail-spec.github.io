@@ -1,0 +1,222 @@
+{
+ "at": "2026-12-29T16:12:20+09:00",
+ "main": true,
+ "commit": "0eec08dea00b",
+ "hash": "c80ad0f5bd81fde3",
+ "ok": true,
+ "parts": 6,
+ "ended": true,
+ "where": "actions",
+ "list": [
+  {
+   "engine": "chromium",
+   "lv": "알림",
+   "k": "짧은 글이 두 줄이 됨",
+   "a": "button.opt>span",
+   "b": "",
+   "n": 3,
+   "known": false,
+   "sizes": {
+    "아이폰-320": 3
+   },
+   "ex": [
+    {
+     "size": "아이폰-320",
+     "url": "/tech/#ADI",
+     "trail": "보조지표",
+     "live": false,
+     "t": "오를수록 / 강함",
+     "t2": "",
+     "px": 0,
+     "box": [
+      253,
+      527,
+      24,
+      36
+     ],
+     "off": [
+      0,
+      0
+     ],
+     "shot": "tech-chromium-아이폰-320-0340.jpg",
+     "frame": ""
+    }
+   ]
+  },
+  {
+   "engine": "chromium",
+   "lv": "알림",
+   "k": "짧은 글이 두 줄이 됨",
+   "a": "button.opt>span",
+   "b": "",
+   "n": 3,
+   "known": false,
+   "sizes": {
+    "아이폰-320": 3
+   },
+   "ex": [
+    {
+     "size": "아이폰-320",
+     "url": "/tech/",
+     "trail": "보조지표",
+     "live": false,
+     "t": "오를수록 / 강함",
+     "t2": "",
+     "px": 0,
+     "box": [
+      253,
+      556,
+      24,
+      36
+     ],
+     "off": [
+      0,
+      0
+     ],
+     "shot": "tech-chromium-아이폰-320-0010.jpg",
+     "frame": ""
+    }
+   ]
+  },
+  {
+   "engine": "chromium",
+   "lv": "알림",
+   "k": "짧은 글이 두 줄이 됨",
+   "a": "button.opt>span",
+   "b": "",
+   "n": 2,
+   "known": false,
+   "sizes": {
+    "아이폰-320": 2
+   },
+   "ex": [
+    {
+     "size": "아이폰-320",
+     "url": "/tech/#ISRG",
+     "trail": "보조지표",
+     "live": false,
+     "t": "오를수록 / 강함",
+     "t2": "",
+     "px": 0,
+     "box": [
+      253,
+      527,
+      24,
+      36
+     ],
+     "off": [
+      0,
+      0
+     ],
+     "shot": "tech-chromium-아이폰-320-0751.jpg",
+     "frame": ""
+    }
+   ]
+  },
+  {
+   "engine": "webkit",
+   "lv": "알림",
+   "k": "짧은 글이 두 줄이 됨",
+   "a": "button.opt>span",
+   "b": "",
+   "n": 3,
+   "known": false,
+   "sizes": {
+    "아이폰-320": 3
+   },
+   "ex": [
+    {
+     "size": "아이폰-320",
+     "url": "/tech/#ADI",
+     "trail": "보조지표",
+     "live": false,
+     "t": "오를수록 / 강함",
+     "t2": "",
+     "px": 0,
+     "box": [
+      253,
+      527,
+      24,
+      36
+     ],
+     "off": [
+      0,
+      0
+     ],
+     "shot": "tech-webkit-아이폰-320-0331.jpg",
+     "frame": ""
+    }
+   ]
+  },
+  {
+   "engine": "webkit",
+   "lv": "알림",
+   "k": "짧은 글이 두 줄이 됨",
+   "a": "button.opt>span",
+   "b": "",
+   "n": 3,
+   "known": false,
+   "sizes": {
+    "아이폰-320": 3
+   },
+   "ex": [
+    {
+     "size": "아이폰-320",
+     "url": "/tech/",
+     "trail": "보조지표",
+     "live": false,
+     "t": "오를수록 / 강함",
+     "t2": "",
+     "px": 0,
+     "box": [
+      253,
+      556,
+      24,
+      36
+     ],
+     "off": [
+      0,
+      0
+     ],
+     "shot": "tech-webkit-아이폰-320-0011.jpg",
+     "frame": ""
+    }
+   ]
+  },
+  {
+   "engine": "webkit",
+   "lv": "알림",
+   "k": "짧은 글이 두 줄이 됨",
+   "a": "button.opt>span",
+   "b": "",
+   "n": 2,
+   "known": false,
+   "sizes": {
+    "아이폰-320": 2
+   },
+   "ex": [
+    {
+     "size": "아이폰-320",
+     "url": "/tech/#ISRG",
+     "trail": "보조지표",
+     "live": false,
+     "t": "오를수록 / 강함",
+     "t2": "",
+     "px": 0,
+     "box": [
+      253,
+      527,
+      24,
+      36
+     ],
+     "off": [
+      0,
+      0
+     ],
+     "shot": "tech-webkit-아이폰-320-0751.jpg",
+     "frame": ""
+    }
+   ]
+  }
+ ]
+}
