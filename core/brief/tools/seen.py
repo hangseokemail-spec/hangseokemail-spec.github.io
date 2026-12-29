@@ -35,7 +35,7 @@ def rows(bd=BD):
         for h in fr.get('hot') or []:
             t = plain(h.get('title') or h.get('t'))
             if t:
-                out.append({'date': ed, 'kind': 'rank' if d.get('layout') == 4 else 'old', 'title': t, 'line': plain(h.get('line') or ''), 'writer': h.get('writer') or '옛 기자'})
+                out.append({'date': ed, 'kind': 'rank' if d.get('layout') == 4 else 'old', 'title': t, 'line': plain(h.get('line') or h.get('what') or ''), 'writer': h.get('writer') or '옛 기자'})
     return out
 
 
@@ -105,7 +105,7 @@ def items_of(j):
     if f.get('kind') == 'study':
         t = f['study']
         return [{'title': t['title'], 'line': t.get('line'), 'body': ' '.join([txt(t)] + [h['title'] + ' ' + txt(h) for h in f.get('hot') or []])}]
-    return [{'title': h['title'], 'line': h.get('line'), 'body': txt(h)} for h in f.get('hot') or []]
+    return [{'title': h['title'], 'line': h.get('line') or h.get('what'), 'body': txt(h)} for h in f.get('hot') or []]
 
 
 def selftest():
