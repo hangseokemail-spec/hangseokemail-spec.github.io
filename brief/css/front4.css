@@ -123,3 +123,7 @@
 @media (min-width:800px){.s4.day4.tight .g4>li:not(.r1){padding-block:6px}.s4.day4.tight .g4>.r1{padding:8px 0}.s4.day4.tight .wrap4{padding:4px 0}.s4.day4.tight .bd4{gap:2px}.s4.day4.tight .wy{line-height:1.42}}
 /* 출처 이름이 길면 좁은 화면에서 줄을 바꾼다(옆으로 넘치지 않게) */
 @media (max-width:899px){.s4-art .src span{white-space:normal}}
+
+/* 12/29 디자인팀: 휴대폰에서 4~6편일 때 1위 제목이 세 줄이 되지 않게 */
+
+@media (max-width:799px){.s3.s4.day4[data-n] .g4>li{--a:19px;--b:22px;--c:16px}.s3.s4.day4[data-n] .g4>:is(.r2,.r3,.r4){--a:20px;--b:26px}.s3.s4.day4[data-n] .g4>.r1{--a:25px;--b:30px}}
