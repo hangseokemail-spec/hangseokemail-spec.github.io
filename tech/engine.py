@@ -47,6 +47,58 @@ def sma(a, n):
     return out
 
 
+def ema(a, n):
+    """지수이동평균. 첫 값은 앞 n개의 평균. 앞쪽의 None은 건너뛴다."""
+    k = next((i for i, v in enumerate(a) if v is not None), len(a))
+    out, e = [None] * len(a), None
+    for i in range(k + n - 1, len(a)):
+        e = sum(a[k:i + 1]) / n if e is None else e + (a[i] - e) * 2 / (n + 1)
+        out[i] = e
+    return out
+
+
+def wilder(a, n):
+    """와일더 평균(RSI와 ATR이 쓰는 것). a[0]은 비어 있다."""
+    out, e = [None] * len(a), None
+    for i in range(n, len(a)):
+        e = sum(a[1:n + 1]) / n if e is None else (e * (n - 1) + a[i]) / n
+        out[i] = e
+    return out
+
+
+def rsi(c, n=14):
+    d = [None] + [c[i] - c[i - 1] for i in range(1, len(c))]
+    up, dn = wilder([x and max(x, 0) for x in d], n), wilder([x and max(-x, 0) for x in d], n)
+    return [None if u is None else 50.0 if u + v == 0 else 100 * u / (u + v) for u, v in zip(up, dn)]
+
+
+def macd(c):
+    m = [None if b is None else a - b for a, b in zip(ema(c, 12), ema(c, 26))]
+    return m, ema(m, 9)
+
+
+def atr(h, l, c, n=14):
+    return wilder([None] + [max(h[i], c[i - 1]) - min(l[i], c[i - 1]) for i in range(1, len(c))], n)
+
+
+def bands(c, n=20, k=2):
+    """볼린저밴드의 위쪽 선. 아래쪽은 20일선에서 같은 만큼 내려간 값이라 따로 싣지 않는다."""
+    m = sma(c, n)
+    return [None if x is None else x + k * (sum((v - x) ** 2 for v in c[i - n + 1:i + 1]) / n) ** .5 for i, x in enumerate(m)]
+
+
+def extra(b, spy):
+    """차트에 켜서 보는 보조지표. 화면은 그리기만 한다. 한 자리 이름은 app.js의 IND와 같다."""
+    c, m = b['c'], macd(b['c'])
+    sm, last, x = dict(zip(spy['t'], spy['c'])), None, []
+    for d, v in zip(b['t'], c):
+        last = sm.get(d, last)
+        x.append(v / last * 100 if last else None)
+    r = lambda a, k: [None if v is None else round(v, k) for v in a]
+    return {'m': r(sma(c, 20), 2), 'e': r(sma(c, 150), 2), 'u': r(bands(c), 2), 'r': r(rsi(c), 1), 'q': r(m[0], 3), 'g': r(m[1], 3),
+            'x': r(x, 3 if c[-1] > 20 else 4), 'n': [None if v is None else round(v / p * 100, 2) for v, p in zip(atr(b['h'], b['l'], c), c)], 'w': [v and round(v) for v in sma(b['v'], 50)]}
+
+
 def side(prev, c, line):
     """선 위인지 아래인지. 1% 안쪽이면 앞의 답을 그대로 둔다."""
     if c > line * (1 + BAND):
@@ -123,22 +175,23 @@ def template(c, m50, m150, m200, rank):
 
 def weekly(b, m50, m200, st):
     """주봉. 선과 자리는 그 주 마지막 날의 값."""
-    out, key = [], None
+    out, keep, key = [], [], None
     for i, d in enumerate(b['t']):
         k = dt.date.fromisoformat(d).isocalendar()[:2]
         if k != key:
             out.append([d, b['o'][i], b['h'][i], b['l'][i], b['c'][i], b['v'][i], m50[i], m200[i], st[i]])
             key = k
+            keep.append(i)
         else:
-            w = out[-1]
+            w, keep[-1] = out[-1], i
             out[-1] = [d, w[1], max(w[2], b['h'][i]), min(w[3], b['l'][i]), b['c'][i], w[5] + b['v'][i], m50[i], m200[i], st[i]]
-    return out
+    return out, keep
 
 
-def pack(rows):
+def pack(rows, ind):
     g = lambda k: [rnd(r[k]) for r in rows]
     return {'t': [r[0] for r in rows], 'o': g(1), 'h': g(2), 'l': g(3), 'c': g(4), 'v': [int(r[5]) for r in rows],
-            'a': g(6), 'b': g(7), 's': ''.join('-' if r[8] is None else str(r[8]) for r in rows)}
+            'a': g(6), 'b': g(7), 's': ''.join('-' if r[8] is None else str(r[8]) for r in rows), 'i': ind}
 
 
 def ret(c, n):
@@ -165,13 +218,16 @@ def one(t, name, b, spy, rank):
             ratio.append(x / last)
     r3 = ratio[-1] / ratio[0] if len(ratio) == 64 else None
     rows = list(zip(b['t'], b['o'], b['h'], b['l'], c, b['v'], m50, m200, st))
+    ind = extra(b, spy)
+    wk, keep = weekly(b, m50, m200, st)
     o = {'t': t, 'n': name, 'asof': b['t'][-1], 'px': rnd(c[-1]), 'chg': pct(c[-1] / c[-2]), 'st': now, 'days': days, 'since': b['t'][n - days] if days else None,
          'prev': prev, 'say': say(c[-1], m50[-1], m200[-1], m200[-1] / m200[-21] - 1) if now is not None else f'상장한 지 {n}거래일이라 200일선으로 자리를 정하기에는 이릅니다.',
          'ma50': rnd(m50[-1]), 'ma200': rnd(m200[-1]), 'hi': rnd(hi), 'lo': rnd(lo), 'hip': pct(c[-1] / hi), 'lop': pct(c[-1] / lo),
          'ydays': len(y), 'turn': turns(c[-1], m50[-1], m200[-1], rise, o2, o5) if now is not None else {},
          'rel': None if t == 'SPY' else {'r3': None if r3 is None else pct(r3), 'line': [round(x / ratio[0] * 100, 1) for x in ratio], 'rank': rank and rank[1:]},
          'tt': template(c, m50, m150, m200, rank and rank[0]) if now is not None and t not in INDEX else None,
-         'd': pack(rows[-YEAR:]), 'w': pack(weekly(b, m50, m200, st)[-260:])}
+         'd': pack(rows[-YEAR:], {k: v[-YEAR:] for k, v in ind.items() if t != 'SPY' or k != 'x'}),
+         'w': pack(wk[-260:], {k: [v[i] for i in keep[-260:]] for k, v in ind.items() if t != 'SPY' or k != 'x'})}
     return o
 
 
