@@ -1,0 +1,44 @@
+/* 말풍선(석스님 12/30 "뭐 하는지만 딱 얘기해줘. 한줄로.. 그 위치 가면 바로 없어지게"). 걷는 동안만 쉬운 말 한 줄이 뜨고, 닿으면 사라진다. 겹치면 먼저 뜬 하나만, 한 번에 둘까지.
+   글은 적힌 일에서 아는 이름과 하는 일만 골라 짓는다. 모르는 일은 지어내지 않고 띄우지 않는다(자세한 것은 캐릭터를 누르면 나온다). 검사 node workroom/say.test.js */
+(function (root) {
+  'use strict';
+  const WHAT = [[/브리프|brief/i, '브리프'], [/실적 ?레이더|어닝콜|radar/i, '실적 레이더'], [/top ?100/i, 'TOP100'], [/기술적 분석|차트/, '기술적 분석'], [/자산 ?관리/, '자산관리'], [/증권사 리포트/, '리포트'], [/티스토리|블로그/, '블로그'],
+    [/텔레그램/, '텔레그램'], [/노선도/, '노선도'], [/상황실|작업실/, '상황실'], [/노바|nova|서아 ?잡지/i, '노바'], [/여행/, '여행 지도'], [/앨범|추억/, '앨범'], [/게임/, '게임'], [/시뮬레이터/, '시뮬레이터'], [/가판대|홈페이지/, '홈페이지'],
+    [/사용량|한도/, '사용량'], [/메일|편지/, '메일'], [/서버/, '서버'], [/노래|음악|수노/, '노래'], [/영상|쇼츠/, '영상'], [/수업|생기부|세특|수행평가|학생/, '학교 일']];
+  const DO = [[/심사/, '심사 중'], [/검수|검토|점검|살피|대조|확인/, '살피는 중'], [/사용량.*재|재기/, '재는 중'], [/고치|수정|오류|고침/, '고치는 중'], [/채점/, '채점 중'], [/윤문|다듬/, '글 다듬는 중'], [/협의|회의|토론/, '의논하는 중'], [/디자인|시안|화면/, '화면 만드는 중'],
+    [/그림|표지|만화/, '그림 그리는 중'], [/조사|찾기|찾는|알아보/, '찾아보는 중'], [/답 받기|받기|받는|수집|모으|읽어 오/, '받아 오는 중'], [/배포|올리/, '올리는 중'], [/정리|옮기/, '정리하는 중'], [/쓰기|쓰는|채우기|요약|글/, '글 쓰는 중'], [/만들|제작|완성/, '만드는 중'], [/보내|전달/, '보내는 중']];
+  const KIND = { research: '자료 찾는 중', write: '글 쓰는 중', school: '학교 일 하는 중', art: '그림 그리는 중', archive: '자료 정리 중', media: '작품 만드는 중', meet: '의논하는 중', lead: '의논하는 중', post: '소식 전하는 중', broadcast: '소식 전하는 중', ask: '석스님께 여쭙는 중' };
+  const hit = (L, t) => L.find(([r]) => r.test(t))?.[1];
+  function line(st) {
+    if (!st || !['work', 'meet', 'wait', 'deliver'].includes(st.state)) return '';   // 쉬러 가는 친구는 말하지 않는다
+    if (st.kind === 'ask') return KIND.ask;
+    const t = String(st.task || '').replace(/^(방금 )?(끝냄|받음|시작|진행|막힘)\s*[—:]\s*/, '').replace(/\([^)]*\)|\[[^\]]*\]/g, ' ').replace(/노트북|컴퓨터/g, ' ');
+    const w = hit(WHAT, t) || hit(WHAT, `${st.project || ''} ${st.goal || ''}`), d = hit(DO, t);
+    if (w && d) return `${w} ${d}`;
+    if (w) return w === '학교 일' ? '학교 일 하는 중' : `${w} 일 하는 중`;
+    return d ? ({ '받아 오는 중': '자료 받아 오는 중', '살피는 중': '살펴보는 중', '보내는 중': '소식 보내는 중', '재는 중': '' }[d] ?? d) : KIND[st.state === 'meet' ? 'meet' : st.kind] || '';
+  }
+  /* 말풍선은 지도 맨 위 층에 따로 둔다(캐릭터 안에 두면 방 이름표에 가린다) */
+  const MAX = 2, PAD = 4, meets = (a, b) => a.left < b.right + PAD && a.right > b.left - PAD && a.top < b.bottom + PAD && a.bottom > b.top - PAD;
+  let on = [], nx = 0;
+  function put(o) {
+    const map = o.c.el.parentElement, M = map.getBoundingClientRect(), k = M.width / map.offsetWidth || 1, T = o.c.el.querySelector('.tag').getBoundingClientRect(), w = o.el.getBoundingClientRect().width / 2, W = document.documentElement.clientWidth - 6;
+    const x0 = T.left + T.width / 2, x = Math.max(6 + w, Math.min(W - w, x0)); o.el.style.left = (x - M.left) / k + 'px'; o.el.style.top = (T.top - 7 - M.top) / k + 'px';   // 제 이름표 바로 위, 화면 끝에서는 옆으로 밀고 꼬리만 캐릭터 위에
+    o.el.style.setProperty('--bt', (x0 - x) * o.el.offsetWidth / (2 * w || 1) + 'px');
+  }
+  /* 프레임마다 부른다. 닿은 친구는 바로 지우고 겹치면 나중 것을 끈다. 새로 띄우는 것은 0.2초마다 본다 */
+  function tick(chars, now) {
+    const go = c => chars[c.m.id] === c && !c.el.hidden && c.path.length > 0, box = o => o.el.getBoundingClientRect();
+    on = on.filter(o => { const t = go(o.c) ? line(o.c.st) : ''; if (!t) o.el.remove(); else if (o.el.textContent !== t) o.el.textContent = t; return t; });
+    on.forEach(put);
+    for (let i = on.length - 1; i > 0; i--) if (on.slice(0, i).some(o => meets(box(o), box(on[i])))) on.splice(i, 1)[0].el.remove();
+    if (now < nx) return; nx = now + 200;
+    for (const c of Object.values(chars)) {
+      if (on.length >= MAX) break;
+      const t = !on.some(o => o.c === c) && go(c) && line(c.st); if (!t) continue;
+      const o = { c, el: document.createElement('div') }; o.el.className = 'saying'; o.el.dataset.textfit = 'off'; o.el.textContent = t; c.el.parentElement.append(o.el); put(o);
+      if (on.some(q => meets(box(q), box(o)))) o.el.remove(); else on.push(o);
+    }
+  }
+  const api = { line, tick }; if (typeof module !== 'undefined') module.exports = api; else root.WRSay = api;
+})(typeof window !== 'undefined' ? window : globalThis);
