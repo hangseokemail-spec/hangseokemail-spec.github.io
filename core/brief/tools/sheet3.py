@@ -42,7 +42,7 @@ HARD = ('이동평균선', '200일선', 'TPP', 'bp', '대역폭', '모멘텀', '
 KINDS = ('share', 'gap', 'made', 'ten', 'day', 'bar')
 
 def on(ed):
-    return edrules.get('layout', str(ed or '')[:10]) == 3
+    return edrules.get('layout', str(ed or '')[:10]) in (3, 4)   # 옛 칸 검사를 쓰지 않는 판. 4는 순위판(sheet4.py)
 
 
 def size(ed):

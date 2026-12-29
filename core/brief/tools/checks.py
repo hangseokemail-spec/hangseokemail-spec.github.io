@@ -1043,7 +1043,7 @@ def run(front, brief=None, mode='pre', gist=None, min_off=MIN_OFF, ed=None, asof
     fail, warn, fix = [], [], []
     ch = {}
     # 숫자
-    hf, hw = hand_numbers(front, brief)
+    hf, hw = hand_numbers(None if ed and edrules.get('layout', str(ed)[:10]) == 4 else front, brief)   # 순위판은 자리표 대신 글마다 출처 대조(sheet4 checked)
     fail += [_f(p, f'사실 칸 손 숫자 {h}') for p, h in hf]
     # 12/9 14:30 석스님 "일간지가 수치를 틀리면 답이 없다" — 화면에 보이는 글 칸 어디든 손 숫자·못 채운 숫자는 실패
     # (예전엔 사실 칸 밖은 경고). 숫자는 ⟦⟧ 토큰으로만 — 날짜·순위·서수·기간·제품 이름은 numfill.bare_numbers가 뺀다.
