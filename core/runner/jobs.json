@@ -9216,7 +9216,7 @@
    "cmd": [
     "python3 core/radar/onepage.py"
    ],
-   "timeout_min": 10,
+   "timeout_min": 25,
    "nice": 15,
    "commit": {
     "paths": [
