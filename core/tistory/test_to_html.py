@@ -24,11 +24,17 @@ class TestToHtml(unittest.TestCase):
 
     def test_page(self):
         p = T.page("2026-12-29", ART)
-        for s in ("x=1&amp;y=2", "유료 자료, 2026-12-28", "<strong>굵게</strong>", "width:25%", "권유가 아닙니다"):
+        for s in ("x=1&amp;y=2", "유료 자료, 2026-12-28", "<strong>굵게</strong>", "width:25.0%", "권유가 아닙니다"):
             self.assertIn(s, p)
         with self.assertRaises(ValueError):
             T.page("2026-12-29", {**ART, "src": []})
         self.assertEqual(T.page("2026-12-29", {**ART, "fig": None}).count("width:"), 0)
+
+    def test_parts(self):
+        row = {"label": "말", "show": "4", "parts": [{"name": "확정", "v": 3, "on": 1}, {"name": "예약", "v": 1}]}
+        p = T.figure({"title": "t", "rows": [row], "foot": "덧글"})
+        for s in ("width:75.0%", "width:25.0%", "확정 3, 예약 1", "덧글"):
+            self.assertIn(s, p)
 
     def test_old_layout(self):
         with self.assertRaises(SystemExit):

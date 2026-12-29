@@ -27,22 +27,25 @@ def key(date, title):
 def figure(f):
     if not f or not f.get("rows"):
         return ""
-    top = max(abs(float(r["v"])) for r in f["rows"]) or 1
+    bars = [r.get("parts") or [{"v": r["v"], "on": r.get("on")}] for r in f["rows"]]
+    top = max(sum(abs(float(x["v"])) for x in b) for b in bars) or 1
     rows = ""
-    for r in f["rows"]:
-        w = max(1, round(abs(float(r["v"])) / top * 100))
-        color = "#1f5c4a" if r.get("on") else "#b9ae97"
+    for r, b in zip(f["rows"], bars):
+        names = ", ".join(f'{x["name"]} {x["v"]}' for x in b if x.get("name"))
+        cells = "".join(
+            f'<span style="display:inline-block;height:14px;width:{abs(float(x["v"])) / top * 100:.1f}%;'
+            f'background:{"#1f5c4a" if x.get("on") else "#b9ae97"}"></span>' for x in b)
         rows += (f'<div style="margin:10px 0"><div style="font-size:14px">{esc(r["label"])} '
-                 f'<strong>{esc(r.get("show", r["v"]))}</strong></div>'
-                 f'<div style="height:14px;width:{w}%;background:{color}"></div></div>')
-    note = f'<div style="font-size:13px;color:#666">{esc(f["note"])}</div>' if f.get("note") else ""
-    return f'<div style="margin:24px 0"><strong>{esc(f.get("title", ""))}</strong>{rows}{note}</div>'
+                 f'<strong>{esc(r.get("show", r.get("v", "")))}</strong>{" (" + esc(names) + ")" if names else ""}</div>'
+                 f'<div style="font-size:0;white-space:nowrap">{cells}</div></div>')
+    small = "".join(f'<div style="font-size:13px;color:#666">{esc(f[k])}</div>' for k in ("note", "foot") if f.get(k))
+    return f'<div style="margin:24px 0"><strong>{esc(f.get("title", ""))}</strong>{rows}{small}</div>'
 
 
 def source(s):
     name, url = esc(s["name"]), s.get("url") or ""
     if re.match(r"https?://", url):
-        return f'<li><a href="{html.escape(url, quote=True)}" target="_blank" rel="noopener">{name}</a></li>'
+        name = f'<a href="{html.escape(url, quote=True)}" target="_blank" rel="noopener">{name}</a>'
     return f'<li>{name}{", " + esc(s["at"]) if s.get("at") else ""}</li>'
 
 
