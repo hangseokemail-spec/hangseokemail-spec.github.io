@@ -258,17 +258,18 @@ def status():
             given = json.load(f)
     except (OSError, ValueError):
         given = []
-    have, s, items = keys(), CA.spent(), []
+    have, s, items, debt = keys(), CA.spent(), [], {}
     for g in given:
         eng, rate = g['engine'], g.get('rate') or 1
         env = dict(CA.KEYS).get(g['key']) if eng == 'claude' else g['key']
         month = s[g['key']] if eng == 'claude' else spent_since(eng, cycle(1, t))
         gone = bool(g.get('expires')) and dt.date.fromisoformat(g['expires']) <= t.date()
         left = g.get('left')
-        if gone:   # 새로 받은 값을 적기 전에는 모른다
-            left = None
-        elif left is not None and eng != 'claude':
-            left = round(max(0, left - spent_since(eng, dt.datetime.fromisoformat(g['seen_at'])) * rate), 2)
+        if left is not None and eng != 'claude':   # 같은 회사의 크레딧이 여럿이면 적은 순서대로 쓴 것으로 셈(먼저 사라지는 것부터 적는다)
+            if eng not in debt:
+                debt[eng] = spent_since(eng, dt.datetime.fromisoformat(g['seen_at'])) * rate
+            take = min(left, debt[eng]); debt[eng] -= take
+            left = None if gone else round(left - take, 2)   # 사라진 뒤에는 새로 받은 값을 적기 전까지 모른다
         elif left is not None and dt.datetime.fromisoformat(g['seen_at']).date() != t.date():
             left = None
         why = '서버에 키가 없음' if not have.get(env) else health(env) or ('' if engine_keys(eng, c) else '통로 한도에 닿음')
