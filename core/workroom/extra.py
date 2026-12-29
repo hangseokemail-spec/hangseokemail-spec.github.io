@@ -208,12 +208,17 @@ def alarm(b, asks, jl, rs, now):
     return {'rows': rows, 'jobs_at': rs.get('checked_at'), 'jobs_ok': ok, 'bad': b.get('bad') or []}
 
 
+def short(t, n=30):
+    """길면 낱말 사이에서 줄인다. '저장소에 올'처럼 낱말 가운데서 끊기지 않게"""
+    return t if len(t) <= n else (t[:n].rsplit(' ', 1)[0] if ' ' in t[:n] else t[:n - 1]).rstrip(' ,.') + '…'
+
+
 def upcoming(b, now):
     rows = []
     for x in b.get('next') or []:
         t = ts(x.get('at'))
         if t and t > now and not x.get('day'):   # 시각이 정해지지 않은 일을 밤 11시 59분으로 보이지 않는다
-            rows.append({'at': x['at'], 't': re.split(r'[:：]', x['title'])[0].strip()[:30] if x.get('kind') == 'letter' else x['title'][:30]})
+            rows.append({'at': x['at'], 't': short(re.split(r'[:：]', x['title'])[0].strip() if x.get('kind') == 'letter' else x['title'])})
     return rows[:3]
 
 
@@ -253,6 +258,7 @@ def selftest():
     assert u[1]['mo']['left'] == 41.2 and u[1]['usable'] is False and u[1]['note'], u
     assert usage(U[:1], now + dt.timedelta(hours=3))[0]['old']
 
+    assert short('구구탑 2층부터 5층까지 만든 3D 원본을 저장소에 올리기') == '구구탑 2층부터 5층까지 만든 3D 원본을 저장소에…' and short('짧은 글') == '짧은 글'
     zero = [{'who': 'gem', 'at': 'x', 'h5': {'left': 0.0, 'reset': '2026-12-29T03:00:00+09:00'}, 'wk': {'left': 69, 'reset': None}}, {'who': 'astra', 'at': 'x', 'wk': {'left': 93, 'reset': None}},
             {'who': 'cb', 'at': 'x', 'wk': {'left': 0, 'reset': None}}, {'who': 'muse', 'at': 'x', 'old': True, 'wk': {'left': 0, 'reset': None}}]
     assert [x['title'] for x in dry(zero, now)] == ['네온이 한도를 다 써서 12/29 03:00까지 답하지 못함'], dry(zero, now)
