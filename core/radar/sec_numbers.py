@@ -28,6 +28,11 @@ DUR = {  # 항목: 후보 태그(앞이 우선)
     'capex': ['PaymentsToAcquirePropertyPlantAndEquipment', 'PaymentsToAcquireProductiveAssets'],
     'op_cash': ['NetCashProvidedByUsedInOperatingActivities'],
     'sbc': ['ShareBasedCompensation', 'AllocatedShareBasedCompensationExpense'],
+    # '100달러를 팔면' 그림(12/29 석스님): 법인세와 순이익. net_income은 주당순이익 계산이 함께 쓰니 그대로 두고 따로 받는다
+    'income_tax': ['IncomeTaxExpenseBenefit', 'IncomeTaxExpenseBenefitContinuingOperations'],
+    'net_any': ['NetIncomeLoss', 'NetIncomeLossAvailableToCommonStockholdersBasic', 'ProfitLoss'],
+    'pretax': ['IncomeLossFromContinuingOperationsBeforeIncomeTaxesExtraordinaryItemsNoncontrollingInterest',
+               'IncomeLossFromContinuingOperationsBeforeIncomeTaxesMinorityInterestAndIncomeLossFromEquityMethodInvestments'],
 }
 INST = {
     'inventory': ['InventoryNet'],
