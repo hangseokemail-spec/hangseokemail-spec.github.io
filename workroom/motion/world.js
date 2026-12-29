@@ -40,16 +40,17 @@ export class Body {
   }
   tick(dt, all) {
     this.all = all; if (this.fade > 0) this.fade -= dt; this.next(dt); const HE = this.HE, A = this.A, M = A.mind, vmax = M.walk * (this.box ? .74 : 1) * (this.low ? .62 : 1) * (this.mood === 's' ? .82 : this.mood === 'j' ? 1.14 : 1);
-    let ux = 0, uy = 0, look = 0; const ovx = this.vx, ovy = this.vy;
+    let ux = 0, uy = 0, look = 0; this.hold = false; const ovx = this.vx, ovy = this.vy;
     if (this.path.length && !this.sitting) {
       let p = this.path[0], dx = p.x - this.x, dy = p.y - this.y, d = hypot(dx, dy), stop = false;
-      if (p.door && p.side === 'near') { const ex = HE.zoneAt(this.x, this.y) === HE.m.doors[p.door].owner, rk = d < 60 ? HE.doorRank(this, p.door, ex) : 0; if (rk > 0 && d < 24 * rk + 6) stop = true; else if (d < 7 && !HE.doorAsk(this, p.door, ex)) stop = true; }
-      if (!stop && d < (this.path.length > 1 ? 6 : 1.2)) { if (p.door && p.side === 'far') HE.doorDone(this, p.door); this.path.shift(); p = this.path[0]; if (p) { dx = p.x - this.x; dy = p.y - this.y; d = hypot(dx, dy); } else { this.vx *= .3; this.vy *= .3; } }
+      if (p.door && p.side === 'near') { const ex = HE.zoneAt(this.x, this.y) === HE.m.doors[p.door].owner, rk = d < 60 ? HE.doorRank(this, p.door, ex) : 0; if (rk > 0 && d < 24 * rk + 6) stop = true; else if (d < 7 && !HE.doorAsk(this, p.door, ex)) stop = true; this.hold = stop; }
+      const q = this.path[1], see = q && [4, 8, 12, 16].every(k => { const L = hypot(q.x - this.x, q.y - this.y) || 1, u = min(1, k / L); return HE.MASK.person[HE.key(this.x + (q.x - this.x) * u, this.y + (q.y - this.y) * u)]; });   // 모퉁이는 다음 길이 트였을 때만 미리 돈다
+      if (!stop && d < (see ? 6 : 1.2)) { if (p.door && p.side === 'far') HE.doorDone(this, p.door); this.path.shift(); p = this.path[0]; if (p) { dx = p.x - this.x; dy = p.y - this.y; d = hypot(dx, dy); } else { this.vx *= .3; this.vy *= .3; } }
       if (p) {
         let rest = d; for (let i = 1; i < this.path.length; i++) rest += hypot(this.path[i].x - this.path[i - 1].x, this.path[i].y - this.path[i - 1].y);
         const wy = atan2(dx, dy), off = abs(wrapA(wy - this.yaw)); this.want = wy; let v = stop ? 0 : min(vmax, sqrt(2 * 95 * max(0, rest - .4)) + 2) * max(.12, cos(min(1.45, off)));   // 돌아선 만큼만 나아가고, 남은 거리에 맞춰 미리 줄인다
         ux = dx / (d || 1) * v; uy = dy / (d || 1) * v;
-        for (const o of all) if (o !== this) {   // 비켜 가기: 곧 부딪힐 사이면 저마다 오른쪽으로, 자리가 없으면 한쪽이 기다린다
+        for (const o of all) if (o !== this && !(o.hold && !this.hold)) {   // 문 차례를 기다리는 이는 길을 막지 않음. 비켜 가기: 곧 부딪힐 사이면 저마다 오른쪽으로, 자리가 없으면 한쪽이 기다린다
           const rx = o.x - this.x, ry = o.y - this.y, D = hypot(rx, ry); if (D > 90) continue; const wx = ux - o.vx, wyv = uy - o.vy, w2 = wx * wx + wyv * wyv || 1, tc = clamp((rx * wx + ry * wyv) / w2, 0, 1.8), mx = rx - wx * tc, my = ry - wyv * tc, md = hypot(mx, my), ahead = (rx * dx + ry * dy) > 0;
           if (D < 70 && ahead) { look = clamp(wrapA(atan2(rx, ry) - this.yaw), -.8, .8); const T = performance.now() / 1000; if (!(T - (this.greet[o.id] || -99) < 25) && D < 60 && !this.D.busy() && !this.box && !this.low) { this.greet[o.id] = T; this.D.play(M.greet); } }
           if (md < 31 && ahead && D > 1) { const nx = -dy / d, ny = dx / d, side = abs(mx * nx + my * ny) > 5 ? -sign(mx * nx + my * ny) : 1, k = (31 - md) / 31 * vmax * 1.25, ok = q => HE.MASK.person[HE.key(this.x + nx * q * 9, this.y + ny * q * 9)]; const sd = ok(side) ? side : hypot(o.vx, o.vy) < 4 && ok(-side) ? -side : 0; ux += nx * sd * k; uy += ny * sd * k; if (!sd || D < 34) { const yl = !sd ? (this.id > o.id ? .45 : .8) : .8; ux *= yl; uy *= yl; } this.stats.dodge = (this.stats.dodge || 0) + 1; }
@@ -59,7 +60,7 @@ export class Body {
     const amax = 150 * (this.box ? .7 : 1), ex = ux - this.vx, ey = uy - this.vy, el = hypot(ex, ey), k = min(1, amax * dt / (el || 1)); this.vx += ex * k; this.vy += ey * k;
     let nx = this.x + this.vx * dt, ny = this.y + this.vy * dt; const F = (x, y) => HE.MASK.person[HE.key(x, y)];
     if (!this.sitting && !this.step?.sit && !this.step?.stand && F(this.x, this.y) && !F(nx, ny)) { if (F(nx, this.y)) { ny = this.y; this.vy = 0; } else if (F(this.x, ny)) { nx = this.x; this.vx = 0; } else { nx = this.x; ny = this.y; this.vx = this.vy = 0; } }
-    if (!this.sitting && !this.step?.sit && !this.step?.stand) for (const o of all) if (o !== this && !o.sitting) { const dx = nx - o.x, dy = ny - o.y, D = hypot(dx, dy); this.stats.near = min(this.stats.near, D); const g = this.path.length ? 17 : 27;   // 서 있을 때는 몸 너비만큼 벌리고, 걷는 길은 막지 않음
+    if (!this.sitting && !this.step?.sit && !this.step?.stand) for (const o of all) if (o !== this && !o.sitting && o.hold === this.hold) { const dx = nx - o.x, dy = ny - o.y, D = hypot(dx, dy); this.stats.near = min(this.stats.near, D); const g = this.path.length ? 17 : 27;   // 서 있을 때는 몸 너비만큼 벌리고, 걷는 길은 막지 않음
       if (D < g && D > .01) { const q = min(g - D, (g > 17 ? 40 : 200) * dt) * .5; if (F(nx + dx / D * q, ny + dy / D * q)) { nx += dx / D * q; ny += dy / D * q; } } }
     this.x = nx; this.y = ny; const sp = hypot(this.vx, this.vy); if (this.path.length && sp < 2) { this.stuckT += dt; if (this.stuckT > 3) { const g = this.path[this.path.length - 1]; HE.doorDrop(this); this.walkTo([g.x, g.y]); } } else this.stuckT = 0;
     if (this.want != null) { const e = wrapA(this.want - this.yaw), a = clamp(e * 60 - (this.yv || 0) * 14, -90, 90); this.yv = clamp((this.yv || 0) + a * dt, -6.5, 6.5); this.yaw = wrapA(this.yaw + this.yv * dt); }
