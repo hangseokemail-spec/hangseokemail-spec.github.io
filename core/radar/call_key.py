@@ -137,7 +137,7 @@ def faults(d, txt):
         m = BAN.search(s)
         if m:
             bad.append((at, f'쓰지 않는 말: {m.group(0)}'))
-        if RATE.search(s) and not BASE.search(s):
+        if not at.endswith('.t') and RATE.search(s) and not BASE.search(s):   # 카드 제목은 26자라 아래 문장이 대신 밝힘
             bad.append((at, '늘고 준 비율이 무엇과 견준 것인지 없음'))
         if '—' in s:
             bad.append((at, '줄표를 씀'))
