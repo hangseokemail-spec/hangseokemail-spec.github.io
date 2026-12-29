@@ -26,7 +26,7 @@ const measure = () => { const b = document.querySelector('.pg4'); if (!b) return
       const m = await p.evaluate(measure); if (!m) { if (i) break; continue; } seen++;
       const phone = w < 800, no = m.side > 0 || !phone && (m.down > 0 || Math.max(...m.gap) > Math.max(26, h * .03));
       if (no) { bad++; console.log(`막음 ${w}×${h} ${i ? i + '번째' : '총평'} 「${m.h}」 아래 넘침 ${m.down}, 옆 넘침 ${m.side}, 칸 바닥까지 빈자리 ${m.gap.join(', ')}px`); }
-      if (out) await p.screenshot({path: path.join(out, `${w}-${i}.png`), fullPage: phone});
+      if (out) await p.screenshot({path: path.join(out, `${w}x${h}-${i}.png`), fullPage: phone});
     }
     for (const x of er) { bad++; console.log(`막음 ${w}×${h} 오류 ${x}`); }
   }));
