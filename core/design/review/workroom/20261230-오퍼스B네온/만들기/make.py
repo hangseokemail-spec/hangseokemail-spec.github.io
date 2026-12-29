@@ -42,6 +42,8 @@ lb,ce=cen[1].ravel(),cen[2];pal=np.array([np.median(fl[lb==i],0) for i in range(
 nl=(w[...,None]*pal).sum(1);nl[:,0]=nl[:,0]*.8+np.clip(vl[:,0],0,100)*.2;nl[:,0]*=.93+.09*np.clip(sn[:,2],-1,1)
 cv_=cv2.cvtColor(nl[None].astype(np.float32),cv2.COLOR_LAB2RGB)[0]*255
 if hasattr(C,'paint'): cv_=C.paint(V,N,cv_,*([P(V)] if getattr(C,'proj',0) else []))
+if hasattr(C,'dark'):   # 옆과 뒤의 점 색에도 같은 그늘: 뒤는 relief 그림에서, 옆은 방향으로
+    S=np.load('relief.npy').astype(float)[np.clip(pf[:,1].astype(int),0,1599),np.clip(pf[:,0].astype(int),0,1599)];sv=.84+.17*sn[:,2]+.12*np.abs(sn[:,0]);k_=ss(-.12,-.6,sn[:,0]);sv=np.clip(sv*(1-k_)+S*k_,.4,1.06)[:,None];dk_=np.array([C.dark(np.array([[x]]),np.array([[y]]))[0,0] for x,y in pf]);cv_=np.where(sv<1,cv_*sv+dk_*(1-sv),cv_*sv)
 lin=lambda x:np.where(x<=.04045,x/12.92,((x+.055)/1.055)**2.4)
 # 뼈와 무게
 J=C.J;names=list(J);I={n:i for i,n in enumerate(names)};W=np.zeros((len(V),len(names)));X,Y,Z=V.T
@@ -68,7 +70,7 @@ def add(a,ct,ty,tgt=None,mm=False,norm=False):
     x=dict(bufferView=len(views)-1,componentType=ct,count=len(a),type=ty,**({'normalized':True} if norm else {}))
     if mm:x.update(min=a.min(0).tolist(),max=a.max(0).tolist())
     acc.append(x);return len(acc)-1
-cl=np.c_[lin(cv_/255),.5+.5*fb-.5*bb]
+cl=np.c_[lin(np.clip(cv_/255,0,1)),.5+.5*fb-.5*bb]
 at=dict(POSITION=add(pos.astype('<f4'),5126,'VEC3',34962,True),NORMAL=add(nr.astype('<f4'),5126,'VEC3',34962),TEXCOORD_0=add(uf.astype('<f4'),5126,'VEC2',34962),_COL=add((cl*65535).round().astype('<u2'),5123,'VEC4',34962,norm=True),JOINTS_0=add(o.astype('u1'),5121,'VEC4',34962),WEIGHTS_0=add(w4.astype('<f4'),5126,'VEC4',34962))
 idx=add(F.astype('<u2').ravel(),5123,'SCALAR',34963);jp={n:G(np.array(J[n][1],float))+off for n in names};ibm=[]
 for n in names: a=np.eye(4);a[:3,3]=-jp[n];ibm.append(a.T.ravel())

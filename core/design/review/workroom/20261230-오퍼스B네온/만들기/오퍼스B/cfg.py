@@ -30,7 +30,7 @@ def mouths(line,el,a):   # 가운데 (788,810), 코 밑은 y-24
     return [lip,big(48,58),yawn,lambda d,p,q:(stem(d,p,q),line(d,[(p-40,q+18),(p,q-20),(p+40,q+18)],12,BK))]
 FUR=np.array([226,168,82.]);HAT=np.array([244,190,42.]);BELT=np.array([134,88,58.])
 def paint(V,N,c,p):
-    X,Y,Z=V.T;px,py=p.T;up=(.93+.06*N[:,2]-.07*N[:,0].clip(-1,1)**1*0+.05*(-N[:,0]).clip(0,1))[:,None];u=(px-793)/300
+    X,Y,Z=V.T;px,py=p.T;up=(1+0*N[:,2])[:,None];u=(px-793)/300
     b=ss(.30,.15,X)[:,None]*(1-((np.abs(Y)>.185)&(Z<-.17)&(Z>-.44)&(X>.05)))[:,None]
     hat=((Z>.107+.13*(X+.08))&(Z<np.maximum(.255,.118+.243*np.sqrt((1-(Y/.215)**2).clip(0)))))
     bz=-.316+.033*ss(.08,.34,X);belt=(np.abs(Z-bz)<.024)&(np.hypot(X+.012,Y)>.07);t=np.where(hat[:,None],HAT,np.where(belt[:,None],BELT,FUR))*up
@@ -47,7 +47,7 @@ def back(over,G,tufts,xx,yy,cv2):
         if flip: r,m=r[:,::-1],m[:,::-1]
         w,h=int(r.shape[1]*s),int(r.shape[0]*s);R=np.zeros((1600,1600,3),np.float32);M=np.zeros((1600,1600),np.float32);R[y:y+h,x:x+w]=cv2.resize(r,(w,h));M[y:y+h,x:x+w]=cv2.resize(m,(w,h));over((96,54,20),.4*cv2.GaussianBlur(np.roll(M,(9,-5),(0,1)),(0,0),7));over(R,M)
     u=(xx-793)/300;brim=690-44*u**2;dk=(120,66,16)
-    over(dk,.30*G(793,1000,240,40)+.22*G(793,1370,260,50));over((255,226,160),.28*G(793,840,200,90)+.2*G(793,1090,170,70))
+    over((255,226,160),.28*G(793,840,200,90)+.2*G(793,1090,170,70))
     # 안전모: 가운데 등줄과 양옆 골, 챙
     hat=np.clip((brim-yy)/2.5,0,1)*np.clip((yy-352)/10,0,1)*(np.abs(xx-793)<275);A=np.clip((yy-350)/300,0,1)
     ear=1-np.clip((np.abs(xx-793)-(85+.62*(yy-370).clip(0)))/6,0,1)
@@ -64,3 +64,5 @@ def back(over,G,tufts,xx,yy,cv2):
     # 동그란 꼬리
     r=np.hypot(xx-793,yy-1277);on=np.clip((67-r)/2.5,0,1);q=np.clip(1-((xx-775)**2+(yy-1255)**2)/110**2,0,1)[...,None];over(np.array([232,200,140.])+q*np.array([22,36,64.]),on)
     for i in range(26): a=i*2.399;R=11*np.sqrt(i+.5);x,y=793+R*np.cos(a),1277+R*np.sin(a);over((206,168,104),.34*np.clip((3.2-np.abs(np.hypot(xx-x,yy-y)-13))/3,0,1)*(yy>y)*on)
+
+dark=lambda xx,yy:np.full(xx.shape+(3,),(92,40,4),np.float32)

@@ -1,0 +1,2 @@
+process.env.PG='fit.html';const L=[['stand'],['stand',{yaw:3.14}],['stand',{sit:1}],['type',{sit:1,yaw:3.14}],['stand',{yaw:2.5}],['stand',{yaw:1.57}],['stand',{yaw:.7}],['stand',{sit:1,yaw:2.3}]];
+const[u,c,w,o]=process.argv.slice(2);require('./run.js')(async(p,W)=>W(o,await p.evaluate(([u,c,w,L,H])=>(window.HAND=H,go(u,c=='their'?c:+c,w,L,480,4)),[u,c,w,L,process.env.H?JSON.parse(process.env.H):undefined])))
