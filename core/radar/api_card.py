@@ -65,13 +65,19 @@ def sub_call(meter, label, model, system, blocks, **k):
     import readers
     if (AI if AI != 'split' else readers.who(label.split()[0])) == 'opus':
         try:
+            if os.environ.get('RADAR_OPUS') == 'api':     # 달마다 거저 차는 크레딧으로 읽는 길. 석스님이 시작하라고 하신 뒤에만 켠다(작업표에 이 값이 없으면 꺼짐)
+                n = len(meter.calls)
+                out = API_CALL(meter, label, tier_model('judge'), system, blocks, **k)
+                for c in meter.calls[n:]:
+                    c['tokens'] = c['in'] + c['cache_write'] + c['out']
+                return out
             out, m, u = readers.opus('\n\n'.join(system) + '\n\n아래에 원문과 물음이 모두 있다. 처음부터 끝까지 읽고 그것만 근거로 쓴다.\n\n'
                                      + '\n\n'.join(b[0] if isinstance(b, tuple) else b for b in blocks))
             meter.calls.append({'label': label, 'model': m, 'batch': False, 'key': 'cli', 'in': u['in'], 'out': u['out'], 'cache_write': 0,
                                 'cache_read': u['cached'], 'usd': 0.0, 'tokens': u['in'] + u['out']})
             print(f"  {label}: 오퍼스 {u['in'] + u['out']}토큰")
             return out
-        except RuntimeError as e:
+        except (RuntimeError, CA.BudgetStop) as e:
             print(f'  {label}: {e}. 아스트라가 대신 읽음')
     return astra_call(meter, label, model, system, blocks, **k)
 
@@ -114,6 +120,7 @@ def astra_call(meter, label, model, system, blocks, max_tokens=0, think_budget=N
 
 
 ASTRA_MODEL = 'gpt-6.3-astra'
+API_CALL = CA.call
 if ASTRA:
     CA.call = sub_call
 CALL = CA.call   # 시험(api_card_test.py)이 가짜로 바꿔 끼운다
