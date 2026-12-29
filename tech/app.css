@@ -1,5 +1,7 @@
 /* 기술적 분석. 색이 있는 곳은 모두 '자리'다: 붉은 쪽은 오름세, 푸른 쪽은 내림세, 그 사이는 흔들리는 자리 */
-:root{--s0:#c62f2f;--s1:#eba096;--s2:#8b736c;--s3:#2456c8;--s4:#93b3ec;--s5:#6f7f95;--t0:#b42828;--t1:#a8473a;--t2:#6b544d;--t3:#2456c8;--t4:#3d66b8;--t5:#4f5f78;--bg:#fff}
+:root{--s0:#c62f2f;--s1:#eba096;--s2:#8b736c;--s3:#2456c8;--s4:#93b3ec;--s5:#6f7f95;--t0:#b42828;--t1:#a8473a;--t2:#6b544d;--t3:#2456c8;--t4:#3d66b8;--t5:#4f5f78;--bg:#f7f3ea;--bg-on:#f0eade;--surface-2:#fff;--mute:#5f5a4f;--line:#d8cfbd;--hair:#e6dfd0;--track:#e2d9c7;--serif:"Noto Serif KR",serif}
+/* 바탕과 제목 글꼴은 기업 TOP100 첫 화면과 같은 값(12/29 디자인팀) */
+header h1,.now,#help h2{font-family:var(--serif);font-weight:900}
 *{box-sizing:border-box}
 html,body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--font-sans);font-size:16px;line-height:1.6;word-break:keep-all;-webkit-text-size-adjust:100%}
 body{font-variant-numeric:tabular-nums}
@@ -7,7 +9,7 @@ button,input{font:inherit;color:inherit}
 button{background:none;border:0;padding:0;cursor:pointer;text-align:left}
 :focus-visible{outline:2px solid var(--ink);outline-offset:2px}
 header{display:flex;align-items:center;gap:var(--space-4);height:60px;padding:0 var(--space-6);border-bottom:1px solid var(--line)}
-header h1{font-size:18px;font-weight:700;margin:0;white-space:nowrap}
+header h1{font-size:22px;letter-spacing:-.02em;margin:0;white-space:nowrap}
 .home{color:var(--mute);text-decoration:none;font-size:14px;white-space:nowrap}
 #asof{margin-left:auto;color:var(--mute);font-size:14px;white-space:nowrap}
 #open{display:none}
@@ -22,7 +24,7 @@ header h1{font-size:18px;font-weight:700;margin:0;white-space:nowrap}
 #dist.pick button[aria-pressed=false]{opacity:.45}
 #list{list-style:none;margin:0;padding:0;overflow:auto;flex:1;min-height:0;overscroll-behavior:contain}
 #list button{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:0 var(--space-3);width:100%;padding:10px var(--space-4) 10px var(--space-6);border-bottom:1px solid var(--hair)}
-#list button[aria-current=true]{background:var(--bg-on,#f1f1f3)}
+#list button[aria-current=true]{background:var(--bg-on)}
 #list .n{font-weight:600;font-size:16px;line-height:1.35}#list .n small{font-weight:400;font-size:12px;color:var(--mute);margin-left:5px;display:inline-block}
 #list .p{font-size:14px;text-align:right;line-height:1.55}
 #list .s{font-size:14px;line-height:1.45}
@@ -33,8 +35,8 @@ main{display:flex;flex-direction:column;min-height:0;min-width:0;padding:var(--s
 .load{color:var(--mute)}
 .top{display:flex;align-items:flex-end;gap:var(--space-6)}
 .who{font-size:16px;font-weight:600;line-height:1.4}.who small{font-size:14px;font-weight:400;color:var(--mute);margin-left:6px}
-.now{font-size:30px;font-weight:700;line-height:1.22;letter-spacing:-.02em;margin:2px 0 0}
-.now em{font-style:normal;font-size:18px;font-weight:600;color:var(--ink-2);letter-spacing:0;margin-left:10px}
+.now{font-size:30px;line-height:1.22;letter-spacing:-.02em;margin:2px 0 0}
+.now em{font-family:var(--font-sans);font-style:normal;font-size:18px;font-weight:600;color:var(--ink-2);letter-spacing:0;margin-left:10px}
 .px{margin-left:auto;text-align:right;white-space:nowrap}
 .px b{display:block;font-size:30px;line-height:1.22;letter-spacing:-.02em}.px span{font-size:14px}
 .say{margin:2px 0 0;font-size:14px;line-height:1.45;color:var(--ink-2)}
