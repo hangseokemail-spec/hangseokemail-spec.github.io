@@ -1,0 +1,31 @@
+{
+ "at": "2026-12-29T20:44:19+09:00",
+ "app": "radar",
+ "service": "claude_api",
+ "job": "api-card",
+ "target": "2026-11-12-TWST",
+ "usd": 0.0,
+ "sec": 175.0,
+ "tokens_in": 13062,
+ "tokens_out": 348,
+ "tokens": {
+  "in": 4870,
+  "out": 348,
+  "cache_write": 0,
+  "cache_read": 8192
+ },
+ "models": [
+  "gpt-6.3-astra"
+ ],
+ "calls": [
+  {
+   "label": "TWST 병목 판정",
+   "model": "gpt-6.3-astra",
+   "in": 4870,
+   "out": 348,
+   "cache_write": 0,
+   "cache_read": 8192,
+   "usd": 0.0
+  }
+ ]
+}

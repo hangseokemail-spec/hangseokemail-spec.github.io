@@ -369,8 +369,8 @@
   },
   "LITE": {
    "url": "/radar/v3/c/LITE.html",
-   "fq": "FY2026Q4",
-   "call_date": "2026-08-11"
+   "fq": "FY2027Q1",
+   "call_date": "2026-11-02"
   },
   "LLY": {
    "url": "/radar/v3/c/LLY.html",
@@ -749,8 +749,8 @@
   },
   "ZS": {
    "url": "/radar/v3/c/ZS.html",
-   "fq": "FY2026Q4",
-   "call_date": "2026-09-03"
+   "fq": "FY2027Q1",
+   "call_date": "2026-11-23"
   }
  }
 }
