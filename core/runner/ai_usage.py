@@ -13,7 +13,7 @@
   그록      grok agent stdio 의 _x.ai/billing (xai-org/grok-build)
   클로드    claude -p "/usage" (토큰 0), 5시간 칸은 상태줄 입력의 rate_limits (code.claude.com/docs/en/statusline)
   클로드 B  다른 계정이라 장부(core/agents/usage_log.jsonl)에 적힌 마지막 값. B 세션은 `compute.py read B <쓴 %> --by "claude /usage"`
-  뮤즈      자기 구독 상태를 스스로 읽음(주간, 쓴 %). 결과 메일 끝 '사용량:' 줄(12/29부터)을 받은 세션이 told로 적는다
+  뮤즈      자기 구독 상태를 스스로 읽음(주간, 쓴 %). 결과 끝 '사용량:' 줄(12/29부터)이 장부 command/muse/outbox에 오면 상황실이 저절로 읽는다(muse_line)
   네온 채팅  안티그래비티와 한도가 다르다(12/29 석스님). 공식 화면 gemini.google.com/usage 에만 나오므로, 채팅을 쓴 세션이 그 화면을 보고 told --who neon-chat 으로 5시간과 주간을 한 번씩 적는다
   피클      스스로 못 봄. 앱 「나의 피클」 화면의 일일 사용량 한도(쓴 %, 매일 04:00에 다시 참)를 본 세션이 told로 적는다
   서버 API  키 검사(core/ops/keyhealth.json)와 비용 장부(core/tools/claude_api.py)
@@ -22,7 +22,7 @@
 한 줄의 뜻: how 는 '공식'(도구가 준 값) 또는 '계산값'(우리 장부로 셈). at 은 그 값을 잰 때.
 못 재면 앞의 값과 그 시각을 그대로 두고 miss 에 까닭을 적는다. 0이나 100으로 채우지 않는다.
 """
-import datetime as dt, json, os, queue, re, shutil, subprocess, sys, tempfile, threading, time
+import datetime as dt, glob, json, os, queue, re, shutil, subprocess, sys, tempfile, threading, time
 
 HUB = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 KST = dt.timezone(dt.timedelta(hours=9))
@@ -30,7 +30,8 @@ NAME = {'astra': '아스트라', 'astra-b': '아스트라 B', 'neon': '네온', 
         'claude-b': '클로드 B', 'api': '서버 API', 'muse': '뮤즈', 'pickle': '피클',
         'neon-chat': '네온(제미나이 채팅)'}
 OUT = os.path.join(HUB, 'core/ops/ai_usage.json')
-TOLD = os.path.join(HUB, 'core/ops/ai_usage_told.json')
+LEDGER = next((p for p in (os.environ.get('SEOKS_LEDGER_DIR'), '/srv/seoks/repos/all/seoks-ledger@main', os.path.join(os.path.dirname(HUB), 'seoks-ledger')) if p and os.path.isdir(p)), None)
+TOLD = LEDGER and os.path.join(LEDGER, 'command/usage/told.json')   # 화면을 눈으로 보고 적는 값은 비공개 장부에(공개 저장소에 두지 않음, 12/29). 적은 세션이 장부 main에 올린다
 NOWIN = 0x08000000 if os.name == 'nt' else 0   # 석스님 컴퓨터에 검은 창이 뜨지 않게
 
 
@@ -377,6 +378,26 @@ def save(p, rows):
     return d
 
 
+def muse_line(ledger=None):
+    """뮤즈가 결과 끝에 스스로 적는 줄: '사용량: 주간 쓴 비율 62% | 다시 차는 때 12/31 07:18 | 본 시각 21:14'. 가장 새것 하나. 모양이 다르면 읽지 않는다."""
+    best = None
+    for p in sorted(glob.glob(os.path.join(ledger or LEDGER or '-', 'command/muse/outbox/20[0-9]*.md')), key=os.path.basename)[-60:]:
+        day = re.match(r'(\d{4})(\d\d)(\d\d)', os.path.basename(p))
+        try:
+            m = re.findall(r'^사용량: 주간 쓴 비율 (\d+(?:\.\d+)?)% \| 다시 차는 때 (\d\d?)/(\d\d?) (\d\d):(\d\d) \| 본 시각 (\d\d):(\d\d)\s*$', open(p, encoding='utf-8').read(), re.M)
+            if not m or not day:
+                continue
+            used, mo, dd, h, mi, h2, mi2 = m[-1]
+            at = dt.datetime(*map(int, day.groups()), int(h2), int(mi2), tzinfo=KST)
+            end = dt.datetime(at.year + (int(mo) < at.month), int(mo), int(dd), int(h), int(mi), tzinfo=KST)
+            r = {'id': 'muse', 'name': NAME['muse'], 'how': '공식', 'at': iso(at), 'windows': [{'name': '주간', 'left_pct': round(100 - pct(float(used)), 1), 'reset': iso(end)}]}
+        except (OSError, ValueError, Miss):
+            continue
+        if at <= now() + dt.timedelta(minutes=5) and (not best or r['at'] > best['at']):
+            best = r
+    return best
+
+
 def merge(files):
     """여러 컴퓨터가 잰 것 가운데 AI마다 가장 새로 잰 줄. 잰 적 없는 줄은 잰 줄에 진다."""
     best = {}
@@ -431,6 +452,8 @@ def main(a):
         home(p)
     elif a[0] == 'told':
         p, who = opt('--out', TOLD), opt('--who', '')
+        if not p:
+            sys.exit('비공개 장부 seoks-ledger 사본이 없어 적지 못했습니다. SEOKS_LEDGER_DIR로 자리를 알려 주세요')
         old = {r['id']: r for r in load(p).get('ais') or []}
         t = lambda v: iso(dt.datetime.fromisoformat(v).replace(tzinfo=KST)) if v else None  # noqa: E731
         name, at = opt('--window', '주간'), t(opt('--seen', '')) or iso(now())

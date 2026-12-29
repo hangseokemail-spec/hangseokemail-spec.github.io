@@ -59,6 +59,15 @@ def out_of(u):
     return not u.get('old') and any(k in u and u[k]['left'] < 1 for k in ('h5', 'day', 'wk'))
 
 
+def ledger_usage():
+    """비공개 장부에 있는 사용량: 눈으로 보고 적은 값(told)과 뮤즈가 결과 끝에 적는 줄."""
+    sp = _ilu.spec_from_file_location('workroom_meter', os.path.join(HUB, 'core', 'runner', 'ai_usage.py'))
+    m = _ilu.module_from_spec(sp)
+    sp.loader.exec_module(m)
+    r = m.muse_line()
+    return [load(m.TOLD) if m.TOLD else None, {'ais': [r] if r else []}]
+
+
 def usage(files, now):
     best = {}
     for d in files:
@@ -240,7 +249,7 @@ def get(L, api):
     now, out = dt.datetime.now(KST), {}
     core = lambda *p: os.path.join(HUB, 'core', *p)  # noqa: E731
     b = mod('board').collect(L, api, now)
-    for k, f in (('usage', lambda: usage([load(p) for p in glob.glob(core('ops', 'ai_usage*.json')) + glob.glob(os.path.join(L, 'workroom-beats', 'usage-*.json'))], now)),
+    for k, f in (('usage', lambda: usage([load(p) for p in glob.glob(core('ops', 'ai_usage*.json')) + glob.glob(os.path.join(L, 'workroom-beats', 'usage-*.json'))] + ledger_usage(), now)),
                  ('map', lambda: mod('map_state').build(load(core('ops', 'fresh_map.json')), running(os.path.join(L, 'workroom', 'now'), now), now)),
                  ('relay', lambda: relay([d for d in (load(p) for p in glob.glob(core('design', 'desk', 'box', '*.json'))) if isinstance(d, dict)], now)),
                  ('next', lambda: upcoming(b, now)),
