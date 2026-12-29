@@ -162,7 +162,7 @@ async function showFront(date, active, art) {
     return;
   }
   if (e.layout === 4) {   // 12/30 판부터 순위판(front4.js)
-    await need('front4.js?v=5');
+    await need('front4.js?v=6');
     if (!active()) return;
     D.cur = dayOf(edDate(e)); archFill(D.cur);
     head(e);

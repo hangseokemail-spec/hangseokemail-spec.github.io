@@ -34,7 +34,7 @@ def texts(front):
     """사람이 읽는 글 칸마다의 글. 열쇠는 자리"""
     out = {}
     for i, h in enumerate(front.get('hot') or []):
-        out[f'hot[{h.get("rank", i + 1)}]'] = ' '.join([h.get('title') or '', h.get('what') or '', h.get('why') or '', h.get('watch') or '', *(h.get('text') or []), json.dumps([h.get('big'), h.get('fig')], ensure_ascii=False)])
+        out[f'hot[{h.get("rank", i + 1)}]'] = ' '.join([h.get('title') or '', h.get('what') or '', h.get('why') or '', h.get('watch') or '', *(h.get('text') or []), json.dumps([h.get(k) for k in ('big', 'fig', 'us', 'keys', 'guess')], ensure_ascii=False)])
     for k in ('editorial', 'study'):
         if front.get(k):
             out[k] = json.dumps(front[k], ensure_ascii=False)
