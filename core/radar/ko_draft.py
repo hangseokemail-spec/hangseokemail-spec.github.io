@@ -127,8 +127,8 @@ def gem_req(url, body, timeout):
 
 def run_gemini(instr, data, timeout_s):
     """Gemini = Antigravity CLI(agy, 구독)만 — 12/10 02:41 석스님 "안티그래비티 cli, 제미나이 채팅으로만 쓰고 유료 api 호출 하지마".
-    일감 통로(core/agents/tasks/run.py)의 run_gemini_cli(키 뺀 환경)를 쓴다. 입력이 인자 한도(약 90KB)를 넘으면
-    임시 작업 폴더의 input.json으로 넘기고 그 파일을 읽게 한다. API는 부르지 않는다."""
+    일감 통로(core/agents/tasks/run.py)의 run_gemini_cli(키 뺀 환경)를 쓴다. 입력은 늘
+    임시 작업 폴더의 input.json으로 넘겨 그 파일을 읽게 한다. API는 부르지 않는다."""
     try:
         sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'agents', 'tasks'))
         import run as T
@@ -136,11 +136,9 @@ def run_gemini(instr, data, timeout_s):
         return {'error': f'agy 통로 못 불러옴: {type(e).__name__}'}
     blob = json.dumps(data, ensure_ascii=False)
     work = tempfile.mkdtemp()
-    if len((instr + blob).encode()) > 90000:
-        open(os.path.join(work, 'input.json'), 'w', encoding='utf-8').write(blob)
-        prompt = instr + '\n[입력 JSON]은 작업 폴더의 input.json 파일이다. 파일 읽기 도구로 끝까지 읽고 그 내용으로만 답한다. 명령은 쓰지 않는다.'
-    else:
-        prompt = instr + '\n[입력 JSON]\n' + blob
+    # 12/29: 서버에서 긴 입력을 인자로 넘긴 아홉 건은 모두 곧바로 '파일 없음'으로 끝나고, 파일로 넘긴 것은 됨 → 늘 파일로
+    open(os.path.join(work, 'input.json'), 'w', encoding='utf-8').write(blob)
+    prompt = instr + '\n[입력 JSON]은 작업 폴더의 input.json 파일이다. 파일 읽기 도구로 끝까지 읽고 그 내용으로만 답한다. 명령은 쓰지 않는다.'
     model = T.gemini_model({'model': 'neon'})
     tmo = int(min(timeout_s, max(120, int(left()) - 60)))
     res = T.run_gemini_cli(prompt, 'json', tmo, model=model, cwd=work)
