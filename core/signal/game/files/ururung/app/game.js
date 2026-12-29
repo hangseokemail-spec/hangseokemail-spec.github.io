@@ -3,7 +3,7 @@ import * as THREE from 'three';
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';import {MeshoptDecoder} from 'three/addons/libs/meshopt_decoder.module.js';
 import {$,V,dirTo as gdir,rnd,clamp,calm,fresh,G,X,DIFF,ENV,inp,later,runLater,clearLater,runHaz,cutHaz,fit} from './state.js';
 import {FX,Trail,heroMask} from './fx.js';import {S} from './sound.js';import {Actor,skin,dress} from './actor.js';import {World,ST,useStage,cx,lim} from './level.js';
-import {HERO,WEAPON} from './moves.js';import {ATK,bigHammer,ballsUpd,initSkills,skill,skillUpd,slotsUpd,dodge,endLan} from './heroes.js';import {shotsUpd,Mob} from './mobs.js';import {heal,say,dropCombo,resetCombat,arrangeText,clearPraise} from './combat.js';
+import {HERO,WEAPON,GEAR} from './moves.js';import {ATK,bigHammer,ballsUpd,initSkills,skill,skillUpd,slotsUpd,dodge,endLan} from './heroes.js';import {shotsUpd,Mob} from './mobs.js';import {heal,say,dropCombo,resetCombat,arrangeText,clearPraise} from './combat.js';
 import {ui,uiTick,buildHud,heroHud} from './ui.js';import {stageUpd,resetStage,pick,bossIn} from './stage.js';import {showEnd,showTitle,initMenu} from './menu.js';import {view} from './view.js';import './paths.js';import './skills2.js';import {ic} from './moves.js';import {growTick} from './grow.js';import {palsClear,palsUpd,palIn,yard} from './pals.js';import {cleared} from './grow.js';import {hazWarm} from './hazards.js';
 const rn=new THREE.WebGLRenderer({canvas:$('#c'),antialias:true,stencil:true,powerPreference:'high-performance'});let PR=Math.min(devicePixelRatio||1,2);rn.setPixelRatio(PR);rn.shadowMap.enabled=true;rn.shadowMap.type=THREE.PCFShadowMap;rn.toneMapping=THREE.NoToneMapping;
 const scene=X.scene=new THREE.Scene(),cam=X.cam=new THREE.PerspectiveCamera(46,1,.1,140),fx=X.fx=new FX(scene);
@@ -12,7 +12,7 @@ const size=()=>{rn.setSize(X.W,X.H,false);cam.aspect=X.W/X.H;cam.updateProjectio
 window.createImageBitmap=undefined; // 게시 화면의 보안 규칙 때문에 그림을 옛 방식으로 읽는다
 const L=new GLTFLoader();L.setMeshoptDecoder(MeshoptDecoder);
 const TEAM=['gaon','woong','cho'],SK=[...TEAM,'boss','mob'];let world=null;
-async function load(files){let n=0;const l=files.filter(f=>!X.M[f]);await Promise.all(l.map(async f=>{const b=(await import('./assets/'+f+'.js')).default;X.M[f]=await L.parseAsync(Uint8Array.from(atob(b),c=>c.charCodeAt(0)).buffer,'');if(SK.includes(f))await dress(f,X.M[f].scene);$('#bar i').style.width=(++n/l.length*100)+'%'}))}
+async function load(files){let n=0;const l=files.filter(f=>!X.M[f]);await Promise.all(l.map(async f=>{const b=(await import('./assets/'+f+'.js')).default;X.M[f]=await L.parseAsync(Uint8Array.from(atob(b),c=>c.charCodeAt(0)).buffer,'');if(SK.includes(f))await dress(f,X.M[f].scene);if(f in GEAR){const w=(await import('./assets/w'+f+'.js')).default;GEAR[f]=(await L.parseAsync(Uint8Array.from(atob(w),c=>c.charCodeAt(0)).buffer,'')).scene;await dress('w'+f,GEAR[f])}$('#bar i').style.width=(++n/l.length*100)+'%'}))}
 // 스테이지를 바꾼다: 앞 스테이지의 땅과 몬스터를 치우고, 새 자료를 받아 세상을 다시 세운다
 export async function setStage(no){if(ST?.no===no)return;$('#load').hidden=false;$('#bar i').style.width='0';const mode=G.mode;G.mode='load';
  try{const s=(await import(`./stages/s${no}.js`)).default;await load(s.files);
