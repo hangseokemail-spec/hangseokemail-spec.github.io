@@ -1,0 +1,23 @@
+{
+ "about": "서버 AI 통로(core/ai_gate/gate.py)의 앱 표. 호출마다 다시 읽는다. on을 false로 하면 그 앱만 바로 멈춘다. users는 그 앱을 돌리는 서버 사용자, engines는 앞에서부터 쓰는 회사. 표에 없는 앱은 거절한다.",
+ "engines": {
+  "claude": {"on": true},
+  "openai": {"on": true, "keys": ["OPENAI_API_KEY"], "cycle_day": 22, "cap_usd": 85, "model": "gpt-6.3-astra", "effort": "low"},
+  "google": {"on": true, "keys": ["GEMINI_RESEARCH_KEY", "GEMINI_API_KEY"], "cycle_day": 1, "cap_usd": 8}
+ },
+ "apps": {
+  "nova":      {"on": true, "users": ["nova-ask"], "engines": ["claude"], "month_usd": 20, "day_calls": 300, "why": "아이가 쓰는 앱이라 오픈AI로 보내지 않음. 오픈AI는 13살 아래의 개인정보를 자료 보관을 끈 계약 없이 다루지 말라고 함(developers.openai.com 의 Under 18 API Guidance, 12/30 확인)"},
+  "gyeol":     {"on": true, "users": ["www-data"], "engines": ["claude"], "month_usd": 30, "day_calls": 400},
+  "screen":    {"on": true, "users": ["seoks-radar"], "default": true, "engines": ["claude"], "month_usd": 30, "day_calls": 700},
+  "pb":        {"on": true, "users": ["seoks"], "engines": ["claude"], "month_usd": 20, "day_calls": 200},
+  "travel":    {"on": true, "users": ["seoks-travel"], "engines": ["claude"], "month_usd": 10, "day_calls": 60},
+  "cards":     {"on": true, "users": ["seoks"], "engines": ["openai"], "month_usd": 60, "day_calls": 1500, "why": "공개 자료를 많이 읽고 간추리는 일(12/30 07:20 본 계정 연산 줄이기). 부를 때 x-seoks-app: cards"},
+  "hq":        {"on": true, "users": ["seoks", "root"], "default": true, "engines": ["claude", "openai", "google"], "month_usd": 10, "day_calls": 100}
+ },
+ "prices": {
+  "gpt-6.3-astra": {"in": 8.0, "out": 40.0, "cr": 0.4, "cw": 10.0},
+  "gpt-6.2-sol": {"in": 2.0, "out": 10.0, "cr": 0.1, "cw": 2.5},
+  "gpt-6.1-terra": {"in": 1.0, "out": 5.0, "cr": 0.05, "cw": 1.25},
+  "gpt-6-luna": {"in": 0.1, "out": 0.5, "cr": 0.01, "cw": 0.125}
+ }
+}

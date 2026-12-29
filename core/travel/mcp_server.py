@@ -829,7 +829,12 @@ def _auto_trips(seed):
     return out
 
 
+AI_GATE = os.environ.get('SEOKS_AI_GATE', '').rstrip('/')   # 서버 AI 통로(core/ai_gate). 있으면 이 앱은 AI 키를 갖지 않는다
+
+
 def _ai_keys():
+    if AI_GATE:
+        return ['gate']
     out = []
     for n in ('ANTHROPIC_API_KEY', 'ANTHROPIC_API_KEY_B'):
         v = key(n)
@@ -883,7 +888,7 @@ def _ai_call(prompt, tier, web):
                     h['anthropic-beta'] = 'server-side-fallback-2026-07-01'
                 texts, stop, acc = [], '', []
                 for _ in range(4):   # 웹 검색이 길면 pause_turn — 받은 데까지 이어서 다시
-                    req = urllib.request.Request('https://api.anthropic.com/v1/messages', data=json.dumps(b).encode(), method='POST', headers=h)
+                    req = urllib.request.Request((AI_GATE or 'https://api.anthropic.com') + '/v1/messages', data=json.dumps(b).encode(), method='POST', headers=h)
                     with urllib.request.urlopen(req, timeout=280) as r:
                         res = json.loads(r.read().decode())
                     stop = res.get('stop_reason') or ''

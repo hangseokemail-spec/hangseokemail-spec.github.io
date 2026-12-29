@@ -1967,9 +1967,21 @@ def save_view(p, v):
         B.write(p, v, mode=0o644)
 
 
+def save_goals(L, hub, p, now=None, fetch=True, ctx=None):
+    """추천 엔진이 쉬는 동안 목표 셈만 새로 적는다. 추천 칸과 만든 때(made)는 그대로 둔다: 화면이 그 때를 보고 오래된 매수 안내를 계속 감춘다."""
+    v = B.load(p, None)
+    if not isinstance(v, dict) or not isinstance(v.get('accounts'), dict) or not os.path.exists(pj(L, 'goals.json')):
+        return None
+    now = now or B.now()
+    g = goals_now(L, ctx or context(L, hub, read_log(L)[0], now, fetch, None, dry=True))
+    if g != v.get('goals'):
+        B.write(p, {**v, 'goals': g}, mode=0o644)
+    return g
+
+
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument('cmd', choices=['sync', 'build', 'check', 'allow', 'waiting'])
+    ap.add_argument('cmd', choices=['sync', 'build', 'check', 'allow', 'waiting', 'goals'])
     ap.add_argument('--ledger', required=True)
     ap.add_argument('--hub', default=B.HUB)
     ap.add_argument('--out')
@@ -2011,6 +2023,9 @@ def main():
                 return
             B.append_jsonl(pj(L, 'allow.jsonl'), {'jid': a.jid, 'jsha': digest(j), 'why': a.why, **({'saw': [[e['sig']['key'], e['sig']['vid']] for e in wait if tag(e) in saw], 'saw_why': a.saw_why} if saw else {}), **({'day_why': a.day_why} if a.day_why else {}), 'at': B.stamp()})
             print('이 판단 한 장을 기록할 수 있게 함. 내용이 바뀌면 다시 해야 함')
+        elif a.cmd == 'goals':
+            g = save_goals(L, hub, a.out or pj(L, 'view.json'), fetch=not a.no_fetch)
+            print('목표 셈: ' + ('적을 자료 없음' if g is None else f"은퇴 {'셈함' if (g.get('retire') or {}).get('pool') else '총액은 화면이 셈함'} · 기준 {g.get('asof')}"))
         elif a.cmd == 'sync':
             if paused(hub):
                 sys.exit('멈춤 칸(acct_gate.json paused)이 켜져 있음')
