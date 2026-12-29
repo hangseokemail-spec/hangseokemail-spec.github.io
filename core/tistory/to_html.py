@@ -19,13 +19,21 @@ def key(date, title):
     return date + "-" + hashlib.sha256(re.sub(r"\s+", "", title).encode()).hexdigest()[:10]
 
 
-def who(a):
-    """기자 이름표를 쓰되 AI라는 것을 숨기지 않는다"""
-    return f'{a["reporter"]}(AI 기자)' if a.get("reporter") else a["writer"] + "(AI)"
+# 석스님 12/29 20:35 "ai 냄새를 완전히 제거해야 해". 기사 원문에 나오는 회사 이름은 남는다
+MADE_BY = re.compile(r"AI\s*기자|인공지능\s*기자|\(AI\)|AI가 (?:쓴|쓰고|만든|작성)|석스\s*브리프|클로드|앤트로픽|오픈AI|오퍼스|아스트라(?!제네카)|챗GPT|제미나이|네온|피클|뮤즈|그록|"
+                     r"Claude|Anthropic|OpenAI|Opus|Astra(?!Zeneca)|ChatGPT|Gemini|Neon|Grok|Blender|Higgsfield", re.I)
 
 
-def foot(date, a):
-    return viz.txt(f"글 {who(a)}, 석스 브리프 {date.replace('-', '.')}. {FOOT}", 14, viz.SUB, 400, "margin-top:36px;")
+def leaks(post, a):
+    """만든 쪽을 알리는 말 가운데 기사 원문에 없는 것. 기자 이름은 원문에 있어도 걸린다"""
+    page = json.dumps([post["title"], post["tags"], post["html"]], ensure_ascii=False)
+    src = json.dumps([a.get(k) for k in ("title", "what", "why", "watch", "text", "line", "us", "fig", "keys")], ensure_ascii=False)
+    bad = {m[0] for m in MADE_BY.finditer(page) if m[0] not in src or "기자" in m[0]}
+    return sorted(bad | {n for n in (a.get("reporter"),) if n and n in page})
+
+
+def foot():
+    return viz.txt(FOOT, 14, viz.SUB, 400, "margin-top:36px;")
 
 
 def study(front, plan):
@@ -43,7 +51,7 @@ def study(front, plan):
 
 def tags(a):
     us = a.get("us") or []
-    t = ["미국주식", a.get("beat")] + [u["name"] for u in us] + [u.get("t") for u in us] + ["석스브리프"]
+    t = ["미국주식", a.get("beat")] + [u["name"] for u in us] + [u.get("t") for u in us]
     return list(dict.fromkeys(re.sub(r"[\s,#]", "", x) for x in t if x))[:10]
 
 
@@ -65,8 +73,12 @@ def make(src, out, plan=None):
         arts = [({**front["study"], "rank": 1}, study(front, plan))]
     else:
         arts = [(a, viz.caption(plan.get(str(a["rank"]))) + viz.body(a, plan.get(str(a["rank"])))) for a in sorted(front["hot"], key=lambda a: a["rank"])[:MAX]]
-    todo = [{"key": key(date, a["title"]), "rank": a["rank"], "title": a["title"], "tags": tags(a), "html": text + foot(date, a)}
+    todo = [{"key": key(date, a["title"]), "rank": a["rank"], "title": a["title"], "tags": tags(a), "html": text + foot()}
             for a, text in arts if key(date, a["title"]) not in had]
+    src_of = {key(date, a["title"]): a for a, _ in arts}
+    for t in todo:
+        if bad := leaks(t, src_of[t["key"]]):
+            sys.exit(f"{t['rank']}번 글에 만든 쪽을 알리는 말이 있어 멈춤: {', '.join(bad)}")
     out = pathlib.Path(out)
     out.parent.mkdir(parents=True, exist_ok=True)
     out.write_text(json.dumps(todo, ensure_ascii=False, indent=1) + "\n")
