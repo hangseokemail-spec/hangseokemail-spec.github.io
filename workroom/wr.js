@@ -897,8 +897,8 @@ function fitCards() {
   }
 }
 function renderCards() {
-  $('#colL').innerHTML = ORDER_L.map(card).join('');
-  fitCards();
+  { const all = REAL(), P = (data?.projects || []).flatMap(p => p.steps.map(x => ({ ...x, pj: p.name })));
+    $('#colL').innerHTML = WRMe.html({ data, all, stuck: blockRows(all, P), av, NM, nmOf, esc, dur, answered: ANSWERED, goalOf: id => BOARD.of[id] }); WRMe.fit(); }
   // 12/19 석스님 20:47 "방에 들어가면 방 불이 켜지고.. 거실엔 은은한 조명.. 밤에만.. 낮에는 빛이 들어오니까" — 전등은 lampTick이 실제 선 자리로(일몰~일출, 빈 방 0·재실 55%, 거실 18%·45%)
   for (const r of ROOMS) { const n = inRoom(r.id).length; r.tl.querySelector('em').textContent = n ? n + '명' : ''; r.el.classList.toggle('hot', tab !== 'all' && inRoom(r.id).some(c => !dimmed(c))); r.el.classList.toggle('dimr', tab !== 'all' && !r.el.classList.contains('hot')); r.el.classList.toggle('alarm', inRoom(r.id).some(c => waitLv(c.st) === 3)); }
   renderSide();
@@ -923,7 +923,7 @@ function blockRows(all, steps) {
     const hid = bandHidden(), show = rows.filter(r => !hid[bandKey(r)]);
     el.classList.toggle('ok', !show.length);
     el.innerHTML = !show.length ? (rows.length || hid.ok ? '' : '<span class="bdot"></span><b>막힌 것 없음</b>') : show.slice(0, 3).map(r => `<div class="brow${r.me ? ' me' : ''}" data-k="${esc(bandKey(r))}" title="누르면 닫힘"><span class="bdot"></span><b>${esc(r.name)}</b><em>${esc(r.why)}</em><span class="btask">${esc(r.task)}${r.note ? ' · ' + esc(r.note) : ''}</span><time>${esc(ago(r.t))}</time><span class="bx" aria-hidden="true">✕</span></div>`).join('') + (show.length > 3 ? `<div class="bmore" data-k="*">외 ${show.length - 3}건 · 모두 닫기</div>` : '');
-    el.hidden = !el.innerHTML;
+    el.hidden = true;   // 막힌 것은 왼쪽 석스님 자리에 한 번만
     el.dataset.keys = show.map(bandKey).join('\n');
   }
   return rows;
@@ -973,11 +973,11 @@ function renderSide() {
   const meBox = `<div class="kme${ME.length ? ' on' : ''}"><h4>${ME.length ? `석스님 손 필요 <span>${ME.length}</span>` : '석스님 손 필요한 일 없음'}</h4>${ME.slice(0, 3).map(c => `<p>${av(c.m)}<b>${esc(nmOf(c))}</b> ${esc(c.st.waiting_on || c.st.task || '')}<s>${dur(c.st.since || c.st.last)}</s></p>`).join('')}</div>`;
   const slim = !K[0].length && !K[1].length;   // GPT: 접수·배정이 0이면 접어서 자리를 비움
   $('#kan').className = 'kan' + (slim ? ' slim' : '');
-  $('#kan').innerHTML = meBox + (slim ? '<div class="kslim">접수 0 · 배정 0 — 새로 들어온 일 없음</div>' : kc(0) + kc(1)) + kc(2) + kc(3);
+  $('#kan').innerHTML = (slim ? '<div class="kslim">접수 0 · 배정 0 — 새로 들어온 일 없음</div>' : kc(0) + kc(1)) + kc(2) + kc(3);
   const mbx = $('#mbox'); if (mbx) { mbx.hidden = !ME.length; mbx.querySelector('b').textContent = ME.length || ''; }
   // 12/20 지시 흐름(flow.js) — 자료가 있으면 '진행·끝' 두 칸 자리를 지시 → 실행 → 결과 판으로
   const fw = window.WRFlow && !demo ? WRFlow.side({ data, av, NM, esc, chars }) : '';
-  if (fw) { $('#kan').className = 'kan hasflow' + (slim ? ' slim' : ''); $('#kan').innerHTML = meBox + (slim ? '' : kc(0) + kc(1)) + fw; }
+  if (fw) { $('#kan').className = 'kan hasflow' + (slim ? ' slim' : ''); $('#kan').innerHTML = (slim ? '' : kc(0) + kc(1)) + fw; }
   fitKan(); if (fw) WRFlow.fit();
   const ev = mergedEvents().slice(0, 30), off = all.filter(c => (c.st.state || 'off') === 'off');
   $('#tcnt').innerHTML = `${ev.length}줄${off.length ? ` · <a href="#" id="offl">연결 전 ${off.length}명</a>` : ''}`;
@@ -997,9 +997,11 @@ $('#tcnt').addEventListener('click', e => { if (e.target.id !== 'offl') return; 
 for (const col of ['#colL']) {
   const e = $(col);
   e.addEventListener('click', ev => {
-    const rc = ev.target.closest('.rc'); if (rc && rc.dataset.room) openMon(rc.dataset.room);
+    const k = ev.target.closest('[data-ask]'); if (k) { const a = (data?.asks || []).find(x => x.id === k.dataset.ask); if (a) openAsk(a); return; }
+    const re = ev.target.closest('[data-relay]'); if (re) { WRMe.pick(re.dataset.relay); renderCards(); return; }
+    const rc = ev.target.closest('[data-who]'), c = rc && chars[rc.dataset.who]; if (c && c.room) openMon(c.room, c.m.id);
   });
-  e.addEventListener('mouseover', ev => { const rc = ev.target.closest('.rc'); ROOMS.forEach(r => r.el.classList.toggle('hov', rc?.dataset.room === r.id)); });
+  e.addEventListener('mouseover', ev => { const rc = ev.target.closest('[data-who]'), rm = rc && chars[rc.dataset.who]?.room; ROOMS.forEach(r => r.el.classList.toggle('hov', rm === r.id)); });
   e.addEventListener('mouseleave', () => ROOMS.forEach(r => r.el.classList.remove('hov')));
 }
 
@@ -1117,7 +1119,7 @@ function renderSrc() {
   if (demo) { e.className = 'src demo'; e.textContent = '시연 화면'; return; }
   if (!data) { e.className = 'src'; e.textContent = srcErr ? srcErr + ' · 다시 읽는 중' : '상태 읽는 중'; return; }
   if (srcErr) { e.className = 'src'; e.textContent = `${srcErr} · 마지막 상태 ${ago(data.updated)}`; return; }
-  e.className = 'src real'; e.textContent = `${data.live ? '실시간' : '기록'} · ${ago(data.updated)} · 기록 연결 ${(data.connected || []).length}/${roster.length}`;
+  e.className = 'src real'; e.innerHTML = `${data.live ? '실시간' : '기록'} · ${esc(ago(data.updated))}<span class="cn"> · 기록 연결 ${roster.filter(m => (data.connected || []).includes(m.id)).length}/${roster.length}</span>`;
 }
 
 /* ---------- 명령 칸 — 프로젝트마다 대장(석스님 12/18 06:27) ---------- */
@@ -1297,6 +1299,7 @@ function applyData(d, instant) {
   const S = {};
   for (const id in chars) if (!chars[id].m.clone) S[id] = d.members?.[id] ? fresh(d.members[id]) : (chars[id].m.wake ? { state: 'rest', task: '대기 — 부르면 바로 옵니다', src: '깨우는 방법: ' + chars[id].m.wake } : { state: 'off' });
   awayIdle(S);
+  for (const a of d.asks || []) if (a.state === 'open' && !ANSWERED.has(a.id) && S[a.who] && IDLE.includes(S[a.who].state)) S[a.who] = { ...S[a.who], state: 'off', away: true, asking: true };   // 쉬는 친구가 물으러 왔으면 몸은 승인실 하나만
   for (const id in S) { try { apply(id, S[id], instant); } catch (e) { wrErr(e, id); } }   // 12/21 한 캐릭터 오류가 화면 전체를 멈추지 않게
   try { syncClones(instant); } catch (e) { wrErr(e, '분신'); }
   if (tab !== 'all' && !(d.projects || []).some(p => p.id === tab)) tab = 'all';
@@ -1480,30 +1483,38 @@ function clock() { $('#clock').textContent = new Intl.DateTimeFormat('ko-KR', { 
 let last = performance.now(), cardT = 0, tagT = 0, moving = false;
 /* 12/19 작업실 점검 ② ②: 거실 소파처럼 붙어 앉으면 이름표가 겹쳐 '아스트라 ᄏ로' 네온'처럼 읽힘 — 보이는 이름표끼리 겹치면 위아래로 비켜 놓음(충돌 검사) */
 function untangleTags() {
-  const T = [], R = ROOMS.map(r => r.el?.getBoundingClientRect()).filter(b => b && b.width);
+  const T = [], minis = [], R = ROOMS.map(r => r.el?.getBoundingClientRect()).filter(b => b && b.width);
   for (const c of Object.values(chars)) {
     if (c.el.hidden) continue;
     const t = c.el.querySelector('.tag');
+    { const lo = window.WRFuel?.lowOf(c.m.base || c.m.id); if (t && lo != null) t.dataset.low = lo + '%'; else if (t) delete t.dataset.low; }
+    c.el.classList.toggle('mini', (innerWidth < 641 || !WRMe.named(data, c.m.base || c.m.id)) && !c.st.asking && c.st.state !== 'wait' && !!BOARD.of[c.m.id] && (innerWidth < 901 || innerHeight > innerWidth || Object.values(chars).some(o => o !== c && !o.el.hidden && o.room === c.room && o.st.state === 'work')));
+    c.el.classList.toggle('goal2', innerWidth < 641 && c.el.classList.contains('mini') && WRMe.named(data, c.m.base || c.m.id));
     if (!t || !t.offsetWidth) continue;   // display:none(쉬는 중 이름표 숨김)은 빼고
+    if (c.el.classList.contains('mini') && !c.el.classList.contains('sel')) { t.style.setProperty('--ty', '0px'); t.style.setProperty('--tx', '0px'); t.dataset.tx = 0; const q = t.getBoundingClientRect(); minis.push({ x0: q.left, x1: q.right, y0: q.top, y1: q.bottom }); continue; }   // 표식만 있는 이름표는 제 머리 위에 둔다
     const r = t.getBoundingClientRect(), k = r.width / t.offsetWidth || 1, ty = parseFloat(t.style.getPropertyValue('--ty')) || 0, tx = parseFloat(t.dataset.tx) || 0, b = c.el.getBoundingClientRect();
     const fx = r.left - tx * k + r.width / 2, fy = b.bottom - b.height * .12;   // 발 자리 → 지금 선 방
-    T.push({ t, k, x0: r.left - tx * k, x1: r.right - tx * k, y0: r.top - ty * k, y1: r.bottom - ty * k, room: R.find(q => fx > q.left && fx < q.right && fy > q.top && fy < q.bottom) });
+    T.push({ t, k, foot: c.path.length ? 0 : b.bottom, x0: r.left - tx * k, x1: r.right - tx * k, y0: r.top - ty * k, y1: r.bottom - ty * k, room: R.find(q => fx > q.left && fx < q.right && fy > q.top && fy < q.bottom) || (!c.path.length && ROOMS.find(q => q.id === (c.room || c.dest?.room))?.el?.getBoundingClientRect()) || undefined });   // 등받이 높은 자리에 앉으면 발이 방 위로 재어져 이름표가 방 밖으로 나가던 것(12/29)
   }
+  { const z = map.getBoundingClientRect().width / map.offsetWidth || 1, ph = innerWidth < 641; for (const r of ROOMS) { const l = r.tl, b = l?.getBoundingClientRect(), q = r.el?.getBoundingClientRect(); if (!b?.width || !q?.width) continue;
+    const m = parseFloat(l.style.marginLeft) || 0, x = r.id === 'media' ? Math.min(0, q.right - (b.right - m * z)) / z : r.id === 'waitroom' ? -(ph ? 17 : 9) / z : 0, y = ph && (r.id === 'waitroom' || r.id === 'dev') ? -9 / z : 0;
+    if (Math.abs(x - m) > .5) l.style.marginLeft = x + 'px'; if (Math.abs(y - (parseFloat(l.style.marginTop) || 0)) > .5) l.style.marginTop = y + 'px'; } }   // 방 이름이 바깥벽에 걸리지 않게, 소파와 책상에 앉은 친구 얼굴을 덮지 않게
   T.sort((a, b) => a.y0 - b.y0 || a.x0 - b.x0);
-  const put = ROOMS.map(r => r.tl?.getBoundingClientRect()).filter(b => b && b.width).map(b => ({ x0: b.left, x1: b.right, y0: b.top, y1: b.bottom })), hit = (a, d, e) => put.some(b => a.x0 + e < b.x1 - 1 && a.x1 + e > b.x0 + 1 && a.y0 + d < b.y1 - 1 && a.y1 + d > b.y0 + 1);
+  const put = ROOMS.map(r => r.tl?.getBoundingClientRect()).filter(b => b && b.width).map(b => ({ x0: b.left, x1: b.right, y0: b.top, y1: b.bottom })).concat(minis), hit = (a, d, e) => put.some(b => a.x0 + e < b.x1 - 1 && a.x1 + e > b.x0 + 1 && a.y0 + d < b.y1 - 1 && a.y1 + d > b.y0 + (b.who === a.t ? b.top : 1));   // 제 머리 위에는 살짝 걸쳐도 된다. 막으면 옆 친구에게 가서 붙었다(12/29)
   // 12/20 dot 검토: 음악·영상실 뮤즈 이름표가 위 대기실에 걸려 그 방 사람처럼 보임 → 이름표는 선 방 안에서만 비켜 남(옆 → 아래 순서), 자리가 없을 때만 예전처럼 위로
   // 12/21 리서치실: 앞 친구 이름표가 뒤 친구 얼굴을 덮어 그 친구가 안 보임 → 다른 친구들 머리(몸 위쪽 55%)도 피할 자리로 넣음
-  for (const c of Object.values(chars)) { if (c.el.hidden || c.path.length || !c.dest || c.dest.room === 'lounge') continue; const b = c.el.getBoundingClientRect(), o = (c.nb || 0) * b.height / SZ; if (b.width) put.push({ x0: b.left + b.width * .15, x1: b.right - b.width * .15, y0: b.top + o, y1: b.top + o + b.height * .55 }); }   // 튀는 몸짓을 뺀 제자리 머리
+  for (const c of Object.values(chars)) { if (c.el.hidden || c.path.length || !c.dest || c.dest.room === 'lounge') continue; const b = c.el.getBoundingClientRect(), o = (c.nb || 0) * b.height / SZ; if (b.width) put.push({ who: c.el.querySelector('.tag'), top: b.height * .14, x0: b.left + b.width * .15, x1: b.right - b.width * .15, y0: b.top + o, y1: b.top + o + b.height * .55 }); }   // 튀는 몸짓을 뺀 제자리 머리
   const inR = (a, d, e) => !a.room || (a.y0 + d > a.room.top - 2 && a.x0 + e > a.room.left - 4 && a.x1 + e < a.room.right + 4);
+  const under = a => { if (!a.foot || !a.room || a.y0 > a.room.top - 2) return null; const w = a.x1 - a.x0, x = Math.max(a.room.left + 2, Math.min(a.x0, a.room.right - w - 2)), v = [a.foot - a.y0, x - a.x0]; return a.foot + a.y1 - a.y0 < a.room.bottom + 2 && !hit(a, ...v) ? v : null; };   // 몸이 방 위로 솟은 자리는 발밑, 방 벽 안쪽에. 캐릭터를 가리지 않는다
   for (const a of T) {
     const px = +a.t.dataset.tx || 0, cost = v => Math.abs(v[0]) + Math.abs(v[1]) * .6 + (v[1] && px && v[1] * px < 0 ? 6 * a.k : 0);   // 좌우로 깜빡이지 않게 지금 쪽을 먼저
     // 12/20 B: 폰·아이패드 거실에 7명 앉으면 후보가 모자라 [0,0]으로 포개졌음 → 후보를 위아래 세 줄·옆 다섯 칸으로 넓히고, 그래도 없으면 덜 겹치는 자리
-    const h = a.y1 - a.y0 + 1, w = a.x1 - a.x0, hw = w / 2 + 13 * a.k, C = [0, -h, h * .7, h * 1.3, -2 * h, h * 2.1, -3 * h].flatMap(d => (d > 0 ? [-hw, hw, -hw - w * .6, hw + w * .6] : [0, -w * .35, w * .35, -w * .7, w * .7, -w * 1.05, w * 1.05]).map(e => [d, e])).sort((p, q) => cost(p) - cost(q));
+    const h = a.y1 - a.y0 + 1, w = a.x1 - a.x0, hw = w / 2 + 13 * a.k, C = [0, -h, h * .7, h * 1.3, -2 * h, h * 2.1, -3 * h].flatMap(d => (d > 0 ? [-hw, hw, -hw - w * .6, hw + w * .6] : [0, -w * .35, w * .35, -w * .7, w * .7, -w * 1.05, w * 1.05]).map(e => [d, e])).concat(a.room && a.y0 < a.room.top ? [w / 2 + 24 * a.k, -w / 2 - 24 * a.k].map(e => [a.room.top - a.y0 + 2, e]) : []).sort((p, q) => cost(p) - cost(q));   // 몸이 방 위로 솟은 자리는 방 안쪽 옆에
     const ovl = (d, e) => put.reduce((s, b) => s + Math.max(0, Math.min(a.x1 + e, b.x1) - Math.max(a.x0 + e, b.x0)) * Math.max(0, Math.min(a.y1 + d, b.y1) - Math.max(a.y0 + d, b.y0)), 0);
     const cur = [(parseFloat(a.t.style.getPropertyValue('--ty')) || 0) * a.k, px * a.k], best = C.find(v => inR(a, ...v) && !hit(a, ...v)), better = best && cost(best) < cost(cur) - 1;
     a.t._bt = better ? (a.t._bt || 0) + 1 : 0;   // 더 좋은 자리가 2초(0.3초 × 7번) 이어서 비어 있을 때만 옮김
     const keep = (cur[0] || cur[1]) && inR(a, ...cur) && !hit(a, cur[0], cur[1]) && a.t._bt < 7;   // 지금 자리가 괜찮으면 그대로(이리저리 옮기지 않음)
-    const [d, e] = (keep ? cur : null) || best || [0, -h, -2 * h, h, -3 * h, 2 * h].map(v => [v, 0]).find(v => !hit(a, ...v)) || C.reduce((m, v) => { const o = ovl(...v) + (inR(a, ...v) ? 0 : w * h * .3) + cost(v) * .01; return o < m[1] ? [v, o] : m; }, [[0, 0], Infinity])[0];
+    const [d, e] = under(a) || (keep ? cur : null) || best || [0, -h, -2 * h, h, -3 * h, 2 * h].map(v => [v, 0]).find(v => !hit(a, ...v)) || C.reduce((m, v) => { const o = ovl(...v) + (inR(a, ...v) ? 0 : w * h * .3) + cost(v) * .01; return o < m[1] ? [v, o] : m; }, [[0, 0], Infinity])[0];
     put.push({ x0: a.x0 + e, x1: a.x1 + e, y0: a.y0 + d, y1: a.y1 + d });
     const v = Math.round(d / a.k) + 'px', u = Math.round(e / a.k);
     if (a.t.style.getPropertyValue('--ty') !== v) a.t.style.setProperty('--ty', v);
@@ -1517,7 +1528,7 @@ function loop(now) {
   for (const id in chars) { const c = chars[id]; if (c.path.length) mv = true; try { tickChar(c, dt); } catch (e) { wrErr(e, id); } if (c.dying && c.el.hidden) { doorClear(c); c.el.remove(); delete chars[id]; } }
   paperTick(dt);   // 12/20: 사람이 움직인 다음에 종이를 옮김 — 뛰는 친구 손에서 종이가 한 박자 뒤처지던 것
   cardT += dt; tagT += dt;
-  if (tagT > .3) { tagT = 0; untangleTags(); }
+  if (tagT > .3) { tagT = 0; untangleTags(); WRMe.lines(map, chars, data, id => BOARD.of[id]); }
   if ((moving && !mv) || cardT > 20) { cardT = 0; renderCards(); if (monRoom) renderMon(); }
   moving = mv;
   requestAnimationFrame(loop);
@@ -1554,8 +1565,8 @@ async function bellState() {
 }
 async function bellOn() {
   if (LOCAL || demo) return toast('시연 화면에서는 알림을 켜지 않아요');
-  if (!STANDALONE() && /iPad|iPhone|Macintosh/.test(navigator.userAgent) && 'ontouchend' in document) return toast('아이패드는 사파리 공유 단추 → ‘홈 화면에 추가’로 연 작업실에서 켜 주세요');
-  if (!('serviceWorker' in navigator) || !('PushManager' in window)) return toast('이 브라우저는 웹 알림을 못 받아요 — 홈 화면에 추가한 작업실에서 켜 주세요');
+  if (!STANDALONE() && /iPad|iPhone|Macintosh/.test(navigator.userAgent) && 'ontouchend' in document) return toast('아이패드는 사파리 공유 단추 → ‘홈 화면에 추가’로 연 상황실에서 켜 주세요');
+  if (!('serviceWorker' in navigator) || !('PushManager' in window)) return toast('이 브라우저는 웹 알림을 못 받아요 — 홈 화면에 추가한 상황실에서 켜 주세요');
   try {
     const reg = await navigator.serviceWorker.register('/workroom/sw.js', { scope: '/workroom/' });
     const old = await reg.pushManager.getSubscription();
@@ -1627,16 +1638,18 @@ gate();
 /* ---------- 아래 상태 줄: 지금 대장 · 계정별 일 · 원주 날씨와 빛 ---------- */
 function renderBar() {
   const all = REAL(), L = all.find(c => c.m.leader);
-  $('#blead').innerHTML = L ? `${av(L.m)}<b>${esc(NM(L.m.id))}</b><i class="${COL[L.st.state || 'off']}">${SNAME[L.st.state || 'off']}</i>` : '정하지 않음';
+  $('#blead').innerHTML = L ? `${av(L.m)}<b>${esc(NM(L.m.id))}</b><i class="${L.st.asking ? 'c-wait' : COL[L.st.state || 'off']}">${L.st.asking ? '석스님 답 기다림' : SNAME[L.st.state || 'off']}</i>` : '정하지 않음';
   const W = all.filter(c => c.st.state === 'work' && c.st.kind), F = W.filter(isFit);
   const SP = all.filter(hasSpare);
   $('#bfit').innerHTML = (W.length ? `<b>✦ 주특기 맞춤</b> ${F.length}/${W.length}` : '') + (SP.length ? `${W.length ? ' · ' : ''}<b class="sp">⚡ 여유 연산</b> ${SP.map(c => esc(nmOf(c))).join('·')}` : '');
   $('#bfit').title = W.length ? W.map(c => `${nmOf(c)}: ${KNAME[c.st.kind] || c.st.kind}${isFit(c) ? ' ✦' : ' (주특기 ' + (c.m.goodT || '모름') + ')'}`).join('\n') : '';
+  const fuel = window.WRFuel?.strip({ usage: data?.usage, example: data?.usage_example, all, av, NM });   // 남은 사용량이 오면 팀별 점 대신 계기판
+  if (fuel) { $('#bteams').innerHTML = fuel; return; }
   const T = [['A', '계정 A'], ['B', '계정 B'], ['구독', '구독 AI'], ['바깥', '바깥 동료']];
   $('#bteams').innerHTML = T.map(([k, n]) => {
     const g = all.filter(c => c.m.team === k); if (!g.length) return '';
     const w = g.filter(c => ['work', 'meet', 'deliver'].includes(c.st.state)).length, x = g.filter(c => c.st.state === 'wait' && !pipeW(c.st)).length, pw = g.filter(c => pipeW(c.st)).length;
-    return `<span class="bt"><b>${n}</b> ${g.map(c => `<span class="bdot ${COL[c.st.state || 'off']}" title="${esc(nmOf(c))} — ${SNAME[c.st.state || 'off']}"></span>`).join('')} 일 ${w}${x ? ` · 막힘 ${x}` : ''}${pw ? ` · 통로 대기 ${pw}` : ''}</span>`;
+    return `<span class="bt"><b>${n}</b> ${g.map(c => `<span class="bdot ${c.st.asking ? 'c-wait' : COL[c.st.state || 'off']}" title="${esc(nmOf(c))} — ${SNAME[c.st.state || 'off']}"></span>`).join('')} 일 ${w}${x ? ` · 막힘 ${x}` : ''}${pw ? ` · 통로 대기 ${pw}` : ''}</span>`;
   }).join('');
 }
 // 원주(37.34, 127.92) 날씨·해 뜨고 지는 시각 → 지도 빛(밤엔 일하는 방만 불이 켜짐), 비·눈 내림
