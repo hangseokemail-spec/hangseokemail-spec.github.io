@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """쓴 글(md)을 티스토리 편집기에서 직접 친 것과 같은 html로 바꾼다. 꾸밈이 없다.
-python3 core/tistory/plain.py <판.json> <글.md>  →  글.json {key, rank, title, tags, html}   html의 {{그림이름}} 자리에 올린 그림이 들어간다
+python3 core/tistory/plain.py <판.json> <글.md>  →  글.json {key, rank, title, tags, html}   html의 {{파일|사진 설명|대체 글}} 자리에 올린 그림이 들어간다
 """
 import html, json, pathlib, re, sys
 import to_html as T
@@ -21,10 +21,10 @@ def make(src, md, extra=""):
     title, *parts = [p.strip() for p in md.read_text().split("\n\n") if p.strip()]
     title, out = title.lstrip("# "), []
     for p in parts:
-        if m := re.fullmatch(r"!\[(.*?)\]\((.+?)\)", p):
+        if m := re.fullmatch(r'!\[(.*?)\]\((\S+?)(?: "(.+?)")?\)', p):
             if not (md.parent / m[2]).exists():
                 sys.exit("그림 없음: " + m[2])
-            out.append("{{" + m[2] + "}}\n")
+            out.append("{{" + "|".join(x or "" for x in m.groups()[1:] + (m[1],)) + "}}\n")
         elif p.startswith("## "):
             out.append(f'<h3 data-ke-size="size23">{html.escape(p[3:])}</h3>\n')
         else:
