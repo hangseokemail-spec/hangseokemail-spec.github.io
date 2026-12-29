@@ -9,7 +9,10 @@ for x,y in C.eyes: cv2.ellipse(m,(x,y),(rx+9,ry+9),0,0,360,255,-1)
 for p in getattr(C,'wipe',[]): cv2.fillPoly(m,[np.array(p,np.int32)],255)
 m2=m.copy()
 for p in getattr(C,'avoid',[]): cv2.fillPoly(m2,[np.array(p,np.int32)],255)
-s=.25;f=cv2.inpaint(cv2.resize(a,None,fx=s,fy=s,interpolation=cv2.INTER_AREA),(cv2.resize(m2,None,fx=s,fy=s)>0).astype(np.uint8),6,cv2.INPAINT_TELEA);f=cv2.GaussianBlur(cv2.resize(f,(1600,1600),interpolation=cv2.INTER_CUBIC),(0,0),4)
+def fill(a,m2):
+  s=.25;f=cv2.inpaint(cv2.resize(a,None,fx=s,fy=s,interpolation=cv2.INTER_AREA),(cv2.resize(m2,None,fx=s,fy=s)>0).astype(np.uint8),6,cv2.INPAINT_TELEA);return cv2.GaussianBlur(cv2.resize(f,(a.shape[1],a.shape[0]),interpolation=cv2.INTER_CUBIC),(0,0),4)
+if hasattr(C,'split'): q=C.split;f=np.hstack([fill(a[:,:q],m2[:,:q]),fill(a[:,q:],m2[:,q:])])   # 가운데서 색이 갈리면 따로 메움
+else: f=fill(a,m2)
 w=cv2.GaussianBlur(cv2.dilate(m,np.ones((5,5))),(0,0),2.5)[...,None]/255.;bare=(a*(1-w)+f*w).astype(np.uint8);cv2.imwrite('bare.png',bare)
 AT=np.zeros((256,1024,4),np.float32)
 def put(im,x,y,w,h): A=im[...,3:]/255.;p=np.dstack([im[...,:3]*A,A]).astype(np.float32);AT[y+2:y+h-2,x+2:x+w-2]=cv2.resize(p,(w-4,h-4),interpolation=cv2.INTER_AREA)

@@ -10,6 +10,8 @@ col=col[cKDTree(src).query(m.vertices)[1]]
 v0=np.array(m.vertices);m.vertices=C.shape(v0.copy()) if hasattr(C,'shape') else v0
 def adj(F,n):
     e=np.vstack([F[:,[0,1]],F[:,[1,2]],F[:,[2,0]]]);A=sp.coo_matrix((np.ones(len(e)),(e[:,0],e[:,1])),(n,n)).tocsr();A=((A+A.T)>0).astype(float);return A,np.maximum(np.asarray(A.sum(1)).ravel()[:,None],1)
+ext=C.extra(trimesh) if hasattr(C,'extra') else None   # 뽑히지 않은 꼬리 같은 것을 더함
+if ext is not None: v0=np.r_[v0,np.array(ext[0].vertices)];m=trimesh.Trimesh(np.r_[np.array(m.vertices),np.array(ext[0].vertices)],np.r_[np.array(m.faces),np.array(ext[0].faces)+len(m.vertices)],process=False);col=np.r_[col,np.tile(np.array(ext[1],float),(len(ext[0].vertices),1))]
 trimesh.smoothing.filter_taubin(m,.5,.52,12);v=np.array(m.vertices)
 A,D=adj(np.array(m.faces),len(v))
 if hasattr(C,'flat'):
@@ -28,7 +30,8 @@ pf=P(np.where((np.abs(n0-V).sum(1)>.03)[:,None],n0,V));uf=pf/1600
 A,D=adj(F,len(V));sn=N.copy()
 for _ in range(8): sn=.4*sn+.6*(A@sn/D)
 sn/=np.linalg.norm(sn,axis=1,keepdims=True)+1e-9
-fb=ss(.12,.62,sn[:,0])
+fb=ss(*getattr(C,'fb',(.12,.62)),sn[:,0])
+if hasattr(C,'nofront'): fb=np.where(C.nofront(*V.T),0,fb)
 bb=ss(.10,.55,-sn[:,0]);HB=os.path.exists('back.webp')
 # 옆과 뒤의 색: 모양을 뽑을 때 나온 점 색을, 앞에서 바로 보이는 자리의 그림 색에 맞춤
 px=front[np.clip(pf[:,1].astype(int),0,1599),np.clip(pf[:,0].astype(int),0,1599)][:,::-1].astype(float);g=(sn[:,0]>.75)
@@ -38,11 +41,11 @@ fp=front[k>0][::97][:,::-1];fl=lab(fp);cen=cv2.kmeans(fl*[.35,1,1],C.pal,None,(3
 lb,ce=cen[1].ravel(),cen[2];pal=np.array([np.median(fl[lb==i],0) for i in range(C.pal)]);vl=lab(cv_);dd=((vl[:,None]*[.35,1,1]-ce[None])**2).sum(2);w=np.exp(-(dd-dd.min(1,keepdims=True))/60);w/=w.sum(1,keepdims=True)
 nl=(w[...,None]*pal).sum(1);nl[:,0]=nl[:,0]*.8+np.clip(vl[:,0],0,100)*.2;nl[:,0]*=.93+.09*np.clip(sn[:,2],-1,1)
 cv_=cv2.cvtColor(nl[None].astype(np.float32),cv2.COLOR_LAB2RGB)[0]*255
-if hasattr(C,'paint'): cv_=C.paint(V,N,cv_)
+if hasattr(C,'paint'): cv_=C.paint(V,N,cv_,*([P(V)] if getattr(C,'proj',0) else []))
 lin=lambda x:np.where(x<=.04045,x/12.92,((x+.055)/1.055)**2.4)
 # 뼈와 무게
 J=C.J;names=list(J);I={n:i for i,n in enumerate(names)};W=np.zeros((len(V),len(names)));X,Y,Z=V.T
-hd=ss(*C.neck,Z);r=np.array(C.arm[0]);t_=np.array(C.arm[1])-r;L_=np.linalg.norm(t_);d=t_/L_;ay=np.abs(Y)-r[0];az=Z-r[1];t=(ay*d[0]+az*d[1])/L_;pr=np.abs(-ay*d[1]+az*d[0])
+hd=ss(*C.neck,Z)*(C.headx(X,Y,Z) if hasattr(C,'headx') else 1);r=np.array(C.arm[0]);t_=np.array(C.arm[1])-r;L_=np.linalg.norm(t_);d=t_/L_;ay=np.abs(Y)-r[0];az=Z-r[1];t=(ay*d[0]+az*d[1])/L_;pr=np.abs(-ay*d[1]+az*d[0])
 arm=ss(*C.armt,t)*np.clip((C.armr-pr)/.03,0,1)*(1-hd);fore=ss(*C.foret,t);hand=ss(*C.handt,t)
 arm=arm*(C.armx(X) if hasattr(C,'armx') else 1)
 leg,foot=C.legs(X,Y,Z,cv_);leg=leg*(1-hd)*(1-arm);ear=C.ears(X,Y,Z);hipw=ss(*C.hipz,Z)
