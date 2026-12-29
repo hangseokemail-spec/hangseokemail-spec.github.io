@@ -1,0 +1,70 @@
+/* 순위판(판 겉봉 layout 4, 12/29 판부터). 여러 AI가 자유롭게 쓴 글을 오퍼스 둘이 순위로 매겨 4편부터 8편까지 보인다.
+   2026-12-29 석스님 "화면에 보여주는건 … 순위별로 4등까지 보여주고.. 기사의 수를 바로 조절하게 해서 최대 8개까지".
+   원고 칸과 검사는 core/brief/tools/sheet4.py. 글씨와 색은 front3.css를 그대로 쓰고 여기서 새로 생긴 것은 front4.css(번호, 막대, 자리)뿐. */
+(() => {
+  const WD = '일월화수목금토', MIN = 4, KEY = 'bf-count';
+  const day = s => { const d = new Date(String(s).slice(0, 10) + 'T00:00:00Z'); return `${d.getUTCMonth() + 1}월 ${d.getUTCDate()}일 ${WD[d.getUTCDay()]}요일`; };
+  const keep = n => { try { localStorage.setItem(KEY, n); } catch (e) { /* 저장이 막힌 브라우저 */ } };
+  const kept = () => { try { return Number(localStorage.getItem(KEY)) || MIN; } catch (e) { return MIN; } };
+  let keepY = 0;
+
+  // 막대 그림: 값 그대로 0에서 시작. 초록은 이 글에서 볼 것, 모래색은 견줄 것
+  // rows에 parts가 있으면 이어 붙인 막대(줄 끝에 합계), 없으면 막대 하나씩
+  const head = f => `<h3>${esc(f.title)}</h3>${f.note ? `<small>${esc(f.note)}</small>` : ''}`, foot = f => f.foot ? `<small class="ft">${esc(f.foot)}</small>` : '';
+  const pct = (v, top) => `width:${(v / top * 100).toFixed(2)}%`;
+  const bars = f => { const top = Math.max(...f.rows.map(r => r.v), 1e-9); return f.rows.map(r => `<span>${esc(r.label)}</span><span class="t"><i data-v="${r.v}"${r.on ? ' class="on"' : ''} style="${pct(r.v, top)}"></i></span><b>${esc(r.show)}</b>`).join(''); };
+  const stack = f => { const sum = r => r.parts.reduce((n, q) => n + q.v, 0), top = Math.max(...f.rows.map(sum), 1e-9);
+    return f.rows.map(r => `<div class="sk"><span>${esc(r.label)}</span><div class="t">${r.parts.map(q => `<i data-v="${q.v}"${q.on ? ' class="on"' : ''} style="${pct(q.v, top)}"><em>${esc(q.name)}</em> ${esc(q.v)}</i>`).join('')}</div><b>${esc(r.show)}</b></div>`).join(''); };
+  const fig = f => !f || !(f.rows || []).length ? '' : `<div class="fig" role="group" data-textfit="off">${head(f)}${f.rows[0].parts ? stack(f) : `<div class="gap">${bars(f)}</div>`}${foot(f)}</div>`;
+  // 2~4위의 한눈 칸: 큰 숫자 하나(big) 또는 막대 둘. 높이는 셋이 같다
+  const eye = h => h.big ? `<div class="eye" data-textfit="off"><b>${esc(h.big.show)}</b><small>${esc(h.big.label)}</small></div>` : h.fig ? `<div class="eye two" role="group" aria-label="${esc(h.fig.note || h.fig.title)}" data-textfit="off">${bars(h.fig)}</div>` : '';
+  const two = t => String(t || '').split(/(?<=[.?!])\s+/).slice(0, 2).join(' ');
+  const also = h => h.also > 1 ? `<small class="al" data-textfit="off">AI ${h.also}곳이 함께 고름</small>` : '';
+  const so = t => `<p class="so"><b>그래서</b> ${esc(t)}</p>`;
+  const item = (h, i, d) => `<li${i ? '' : ' class="top"'}><a href="#front/${d}/${i + 1}"><div class="no" data-textfit="off">${i + 1}</div><div class="tx"><strong data-textfit="off">${esc(h.title)}</strong><p${i < 4 ? ' class="ln"' : ''}>${esc(h.line)}</p>${also(h)}${i ? '' : `<p>${esc((h.text || [])[0])}</p>${so(h.so)}`}</div>${i > 3 ? '' : `<div class="ex">${i ? eye(h) + so(two(h.so)) : fig(h.fig)}</div>`}</a></li>`;
+
+  function front(e, test) {
+    const H = (e.front || {}).hot || [], d = dayOf(edDate(e)), top = Math.min(8, H.length);
+    const pick = top > MIN ? `<div class="cnt" data-textfit="off"><span id="cnt-l">기사 수</span><div class="tr" role="slider" tabindex="0" aria-labelledby="cnt-l" aria-valuemin="${MIN}" aria-valuemax="${top}">${Array.from({length: top - MIN + 1}, (_, k) => `<i data-n="${MIN + k}">${MIN + k}</i>`).join('')}</div></div>` : '';
+    return `<div class="s3 s4">
+      <div class="dl" data-textfit="off"><small>${test}${day(d)}</small>${pick}</div>
+      <ol class="rk" aria-label="순위별 기사">${H.slice(0, 4).map((h, i) => item(h, i, d)).join('')}</ol>
+      ${top > 4 ? `<ol class="rk rest" start="5" aria-label="다음 순위 기사">${H.slice(4, top).map((h, i) => item(h, i + 4, d)).join('')}</ol>` : ''}
+    </div>`;
+  }
+  function bind(el) {
+    const tr = el.querySelector('.cnt .tr'); if (!tr) return;
+    const dots = [...tr.children], hi = Number(tr.getAttribute('aria-valuemax')), more = [...el.querySelectorAll('.rk.rest>li')];
+    let now = 0;
+    const set = (n, save) => { n = Math.max(MIN, Math.min(hi, n)); if (n === now) return; now = n;
+      dots.forEach(x => { const on = Number(x.dataset.n) === n; x.classList.toggle('on', on); x.textContent = x.dataset.n + (on ? '편' : ''); }); tr.setAttribute('aria-valuenow', n); tr.setAttribute('aria-valuetext', `기사 ${n}편`);
+      more.forEach((li, k) => { li.hidden = k + MIN >= n; }); el.querySelector('.rk.rest').hidden = n === MIN; if (save) keep(n); };
+    const at = x => { const r = tr.getBoundingClientRect(); return MIN + Math.floor(Math.max(0, Math.min(.999, (x - r.left) / r.width)) * dots.length); };
+    tr.addEventListener('pointerdown', ev => { ev.preventDefault(); try { tr.setPointerCapture(ev.pointerId); } catch (e) { /* 이미 뗀 손가락 */ } set(at(ev.clientX), 1); });
+    tr.addEventListener('pointermove', ev => { if (ev.buttons & 1) set(at(ev.clientX), 1); });
+    tr.addEventListener('keydown', ev => { const k = {ArrowRight: 1, ArrowUp: 1, ArrowLeft: -1, ArrowDown: -1}[ev.key], n = ev.key === 'Home' ? MIN : ev.key === 'End' ? hi : k ? now + k : 0; if (n) { ev.preventDefault(); set(n, 1); } });
+    set(kept());
+  }
+  function article(e, i, test) {
+    const H = (e.front || {}).hot || [], h = H[i], d = dayOf(edDate(e));
+    const go = (k, t) => H[k] ? `<a href="#front/${d}/${k + 1}"><small>${t}</small>${esc(H[k].title)}</a>` : `<a href="#front/${d}"><small>${t}</small>첫 장으로</a>`;
+    return `<article class="s3 s3-art s4-art">
+      <p class="s3-back"><a href="#front/${d}">‹ 첫 장</a><span>${test}${day(d)}, ${i + 1}위</span></p>
+      <header class="ah"><h1 data-textfit="off">${esc(h.title)}</h1><p>${esc(h.line)}</p>${also(h)}</header>
+      <div class="art${h.fig ? '' : ' one'}"><div class="body">${(h.text || []).map(p => `<p data-g>${esc(p)}</p>`).join('')}</div>
+        <div class="side">${fig(h.fig)}<div class="chk one"><div><h2>그래서</h2><p>${esc(h.so)}</p></div></div></div></div>
+      <div class="src"><h2>출처</h2>${(h.src || []).map(s => { const t = s.at ? ` ${Number(s.at.slice(5, 7))}/${Number(s.at.slice(8, 10))}` : ''; return `<span>${s.url ? `<a href="${esc(s.url)}" target="_blank" rel="noopener">${esc(s.name)}</a>` : `<b>${esc(s.name)}</b>`}${t}</span>`; }).join('')}</div>
+      <p class="wr">글쓴 AI ${esc(h.writer)}</p>
+      <nav class="s3-nav" aria-label="다른 기사">${go(i - 1, H[i - 1] ? '‹ 앞 기사' : '‹ 처음')}${go(i + 1, H[i + 1] ? '다음 기사 ›' : '모두 읽음')}</nav>
+    </article>`;
+  }
+  function show(el, e, {art}) {
+    const H = (e.front || {}).hot || [], i = Number(art) - 1, was = el.dataset.s3, open = Number.isInteger(i) && H[i], test = e.sample || e.rehearsal ? '시험 판, ' : '';
+    if (open && was === 'front') keepY = scrollY;
+    el.innerHTML = open ? article(e, i, test) : front(e, test);
+    el.dataset.s3 = open ? 'art' : 'front';
+    if (!open) bind(el);
+    if (open) scrollTo(0, 0); else if (was === 'art') scrollTo(0, keepY);
+  }
+  window.BRIEF_SHEET4 = {show};
+})();

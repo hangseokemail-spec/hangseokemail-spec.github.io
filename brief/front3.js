@@ -23,20 +23,18 @@
   }
 
   // 그림 여섯 종류. 막대는 0에서 시작하고 값(data-v)을 함께 적는다. 초록은 오늘 볼 것, 모래색은 견줄 것
-  // 동그라미 하나가 하나(한 해, 한 곳)다. of가 20이면 열 개씩 두 줄
-  const dots = r => Array.from({length: r.of || 10}, (_, i) => `<i${i < r.n ? ' class="f"' : ''}></i>`).join('');
-  const dotc = r => `dots${r.on ? ' on' : ''}${r.of > 10 ? ' two' : ''}`;
+  const dots = (n, of) => Array.from({length: of}, (_, i) => `<i${i < n ? ' class="f"' : ''}></i>`).join('');
   const PIC = {
     share: (f, N) => f.rows.map(r => `<span>${fillNums(r.label, N)}</span><div>${r.parts.map(p => { const v = val(p, N); return `<i data-v="${v}" class="${p.on ? 'on' : p.etc ? 'etc' : ''}" style="width:${v}%">${p.label ? `${fillNums(p.label, N)} ${say(p, N)}` : ''}</i>`; }).join('')}</div>`).join(''),
     gap: (f, N) => { const top = Math.max(...f.rows.map(r => val(r, N)), 1e-9); return f.rows.map(r => { const v = val(r, N); return `<span>${fillNums(r.label, N)}</span><span class="t"><i data-v="${v}"${r.on ? ' class="on"' : ''} style="width:${(v / top * 100).toFixed(2)}%"></i></span><b>${say(r, N)}</b>`; }).join(''); },
-    made: (f, N) => f.rows.map(r => `<span>${fillNums(r.label, N)}</span><span class="${dotc(r)}">${dots(r)}</span><b>${say(r, N)}</b>`).join(''),
-    ten: (f, N) => f.rows.map(r => `<span>${fillNums(r.label, N)}</span><span class="${dotc(r)}">${dots(r)}</span><small>${say(r, N)}</small>`).join(''),
+    made: (f, N) => f.rows.map(r => `<span>${fillNums(r.label, N)}</span><span class="dots${r.on ? ' on' : ''}">${dots(r.n, 10)}</span><b>${say(r, N)}</b>`).join(''),
+    ten: (f, N) => f.rows.map(r => `<span>${fillNums(r.label, N)}</span><span class="dots${r.on ? ' on' : ''}">${dots(r.n, 10)}</span><small>${say(r, N)}</small>`).join(''),
     day: (f, N) => f.rows.map(r => `<i class="${r.on ? 'on' : r.wait ? 'wait' : ''}">${fillNums(r.label, N)}${r.what ? `<u>${fillNums(r.what, N)}</u>` : ''}</i>`).join(''),
     bar: (f, N, short) => { const top = Math.max(...f.rows.map(r => val(r, N)), 1e-9); return f.rows.map(r => { const v = val(r, N); return `<i data-v="${v}"${r.on ? ' class="on"' : ''} style="height:${(v / top * 100).toFixed(2)}%">${short && f.rows.length > 3 ? Math.round(v) : say(r, N)}<u>${fillNums(r.label, N)}</u></i>`; }).join(''); },
   };
   const BOX = {day: 'day big', bar: 'pic bar'};
   const fig = (f, N, head = '') => f && PIC[f.kind] ? `<div class="fig" role="group" data-textfit="off"><h3>${head}${fillNums(f.title, N)}</h3>${f.note ? `<small>${fillNums(f.note, N)}</small>` : ''}<div class="${BOX[f.kind] || f.kind}">${PIC[f.kind](f, N)}</div></div>` : '';
-  const small = (p, N) => !p ? '' : p.kind === 'dots' ? `<div class="pic ${dotc({...p, on: 1})}">${dots(p)}</div>` : `<div class="pic ${p.kind}">${PIC[p.kind](p, N, 1)}</div>`;   // 막대가 넷부터는 좁아서 어림한 값을 적고, 기사에서 정확한 값을 보인다
+  const small = (p, N) => !p ? '' : p.kind === 'dots' ? `<div class="pic dots on">${dots(p.n, 10)}</div>` : `<div class="pic ${p.kind}">${PIC[p.kind](p, N, 1)}</div>`;   // 막대가 넷부터는 좁아서 어림한 값을 적고, 기사에서 정확한 값을 보인다
 
   // 제목에서 '삼성·SK'와 '열 개 중'이 줄 사이에서 갈라지지 않게
   const ttl = (t, N) => fillNums(String(t).replace(/·/g, '\u2060·\u2060').replace(/(\S+) (개|번|명) (중|가운데)(?= )/g, '$1\u00a0$2\u00a0$3'), N);
@@ -78,9 +76,6 @@
     const open = Number.isInteger(i) && H[i], test = e.sample || e.rehearsal ? '시험 판, ' : '';
     if (open && was === 'front') keepY = scrollY;
     el.innerHTML = open ? article(e, i, test) : front(e, test);
-    // 본문에서 굵은 숫자는 그림에 나온 값만. 다 굵으면 무엇을 볼지 흐려진다
-    const drawn = new Set([...el.querySelectorAll('.side .fig .n')].map(b => b.textContent.trim()));
-    if (drawn.size) el.querySelectorAll('.body b.n').forEach(b => { if (!drawn.has(b.textContent.trim())) b.classList.add('pl'); });
     // '1,300억 달러'의 빈칸은 굵은 글씨 밖에 둔다. 줄 끝을 맞출 때 굵은 글씨 안의 빈칸만 더 좁아져 붙어 보였다
     el.querySelectorAll('.s3 p b.n').forEach(b => { const w = b.textContent.trim().split(/ +/); if (w.length > 1 && !b.children.length) b.replaceWith(...w.flatMap((t, k) => { const c = b.cloneNode(false); c.textContent = t; return k ? ['\u00a0', c] : [c]; })); });
     el.dataset.s3 = open ? 'art' : 'front';

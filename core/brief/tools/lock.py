@@ -38,6 +38,7 @@ ROOT = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), 
 KST = dt.timezone(dt.timedelta(hours=9))
 A = sys.argv[1:]
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import sheet4 as SHEET4  # noqa: E402 — 순위판(layout 4) 원고 칸
 import sheet3 as SHEET3  # noqa: E402 — 새 첫 장(layout 3) 원고 칸
 import edrules as EDR  # noqa: E402 — 판 날짜별 유효 규칙 한 곳(core/brief/rules_by_date.json, 12/13 GPT 검토 6번)
 
@@ -323,7 +324,9 @@ def check(front, brief, mode='pre', nums=None):
         m = f.get('meaning') if isinstance(f.get('meaning'), dict) else {}
         if not (m.get('line') or '').strip():
             err.append('front.meaning.line(오늘의 의미 한 줄) 빈 칸')
-        if layout_of(ED) == 3:
+        if layout_of(ED) == 4:
+            err += SHEET4.errors(f)
+        elif layout_of(ED) == 3:
             err += SHEET3.errors(f, ED)
         else:
             _old_sheet(f, m, err, warn, ck)
@@ -338,7 +341,7 @@ def check(front, brief, mode='pre', nums=None):
             if MISSING in t:
                 ck['missing'] += t.count(MISSING)
                 (err.append(f'숫자 빠짐(사실 칸) {part}.{path}') if fact else warn.append(f'숫자 빠짐 {part}.{path}'))
-            bn = bare_numbers(t.replace(MISSING, ' '))
+            bn = [] if layout_of(ED) == 4 and part == 'front' else bare_numbers(t.replace(MISSING, ' '))   # 순위판은 자리표 대신 글마다 출처 대조(sheet4 checked)
             if not bn:
                 continue
             ck['bare'] += len(bn)
@@ -626,11 +629,11 @@ LAYOUT2_FROM = '2026-12-15'  # (참고 — 날짜 원본은 rules_by_date.json l
 
 
 def layout_of(ed):
-    """판 화면 배치 번호 — 12/15 판부터 2, 12/29 판부터 3(새 첫 장). 첫 판 날 배치가 안 풀리면 전략실이 core/brief/balance.json {"layout": 1}로 그날 옛 화면(계획서 11절)."""
+    """판 화면 배치 번호 — 12/15 판부터 2, 12/29 판부터 4(순위판, sheet4.py). 첫 판 날 배치가 안 풀리면 전략실이 core/brief/balance.json {"layout": 1}로 그날 옛 화면(계획서 11절)."""
     v = EDR.get('layout', str(ed))   # rules_by_date.json layout(balance.json layout이 먼저)
     if v in (None, '', 0):
         return None
-    return int(v) if str(v) in ('1', '3') else 2
+    return int(v) if str(v) in ('1', '3', '4') else 2
 
 
 def envelope(front, brief, state, src_doc=None):
@@ -710,6 +713,8 @@ def skip_day():
 
 def fred_fresh(res):
     """fred 계열(DGS2·DFF·DGS10)이 판 기준일 전날까지 장부에 없으면 경고 + 서버 feed-macro를 한 번 더 깨움(신호 파일). 막지 않음."""
+    if layout_of(ED) == 4:   # 순위판은 시세 장부를 쓰지 않는다
+        return
     asof = SRC_ASOF or TD.get('asof')
     if not asof:
         return
@@ -1051,7 +1056,7 @@ def cmd_revise():
         print('막음: 수정판도 손 숫자·사실 칸 숫자 빠짐·틀 빠짐은 안 냄'); return 1
     hm = NOW.strftime('%H:%M')
     for k in ('no', 'published_at', 'late', 'locked_at', 'asof', 'sample', 'rehearsal', 'snap', 'layout'):
-        if old.get(k) is not None:
+        if old.get(k) is not None and not (k == 'layout' and layout_of(ED) == 4):   # 12/29 호는 순위판으로 바꿔 냄
             doc[k] = old[k]
     doc['revisions'] = list(old.get('revisions') or []) + [{'at': hm, 'what': arg('--why') or arg('--what') or '고침',
                                                           **({'kind': '개정판'} if midday else {})}]

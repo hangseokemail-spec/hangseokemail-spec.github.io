@@ -11,11 +11,8 @@ body.l3 .bf-mast i{color:#7d5c18}body.l3 .arch select{min-height:44px;font-size:
 .s3 small{font-size:14px;color:var(--mute);line-height:1.45;font-weight:500}.s3 small .n{font-weight:600;color:inherit}
 .s3 .u{color:var(--up);font-weight:700}.s3 .d{color:var(--down);font-weight:700}
 .s3-n{font-size:14px;line-height:1.5;color:var(--mute)}.s3 .mid{display:none}
-.s3 .body b.pl{font-weight:inherit}
 .s3 .term{position:relative}.s3 .term::after{content:"";position:absolute;inset:-7px -4px}
 .s3 [data-textfit=off]{text-align-last:auto}
-/* 설명과 짧은 글의 마지막 줄에 한 낱말만 남지 않게 */
-.s3 :is(.fig>small,.key small,.stage p>span,.ah p){text-wrap:balance}.s3 :is(.market,.chk,.verdict,.arts) p{text-wrap:pretty}
 /* 시세 줄 */
 .s3 .tape{display:flex;gap:28px;justify-content:space-between;align-items:center;border-bottom:1px solid var(--rule);min-height:46px;font-size:14px;white-space:nowrap}.s3 .tape b{font-size:16px;margin:0 4px 0 6px}
 /* 이미 온 미래 */
@@ -23,13 +20,13 @@ body.l3 .bf-mast i{color:#7d5c18}body.l3 .arch select{min-height:44px;font-size:
 .s3 .hd{display:flex;flex-direction:column;justify-content:center;gap:12px}.s3 .hd .k{margin-bottom:-8px}
 .s3 .judge{display:grid;grid-template-columns:auto 1fr;gap:18px;align-items:center}
 .s3 .stage{display:grid;grid-template-columns:1fr 1fr;gap:0 24px;padding-left:18px;border-left:1px solid var(--rule)}.s3 .stage p{display:flex;gap:10px;align-items:center}
-.s3 .stage p>b{flex:none;font-size:30px;font-weight:800;line-height:1.1;color:var(--green);letter-spacing:-.02em;white-space:nowrap}.s3 .stage p>b .n{color:inherit}.s3 .stage p>span{font-size:14px;color:var(--mute);line-height:1.4}.s3 .stage strong{display:block;color:var(--ink);font-size:16px;line-height:1.3}
+.s3 .stage p>b{font-size:30px;font-weight:800;line-height:1.1;color:var(--green);letter-spacing:-.02em;white-space:nowrap}.s3 .stage p>b .n{color:inherit}.s3 .stage p>span{font-size:14px;color:var(--mute);line-height:1.4}.s3 .stage strong{display:block;color:var(--ink);font-size:16px;line-height:1.3}
 .s3 .txt{display:grid;gap:8px;align-content:center}.s3 .txt p{font-size:18px;line-height:1.62}
 /* 그림 */
 .s3 .fig{border-top:2px solid var(--ink);padding-top:8px}.s3 .fig small{display:block}
 .s3 .share{display:grid;grid-template-columns:86px 1fr;gap:12px 14px;align-items:center;margin-top:14px}.s3 .share div{display:flex}.s3 .share i{font-size:14px;font-weight:700;line-height:40px;padding-left:12px;background:var(--sand);white-space:nowrap}.s3 .share .on{background:var(--green);color:#fff}.s3 .share .etc{background:var(--track)}
 .s3 .gap{display:grid;grid-template-columns:auto 1fr auto;gap:12px 14px;align-items:center;margin-top:14px}.s3 .gap .t{height:40px}.s3 .gap i{display:block;height:100%;background:var(--sand)}.s3 .gap .on{background:var(--green)}
-.s3 .dots{display:flex;gap:7px}.s3 .dots i{flex:none;width:24px;height:24px;border-radius:50%;border:2px solid var(--sand)}.s3 .dots .f{background:var(--sand)}.s3 .dots.two{display:grid;grid-template-columns:repeat(10,max-content);justify-content:start;align-content:center}.s3 .dots.on i{border-color:var(--green)}.s3 .dots.on .f{background:var(--green)}
+.s3 .dots{display:flex;gap:7px}.s3 .dots i{flex:none;width:24px;height:24px;border-radius:50%;border:2px solid var(--sand)}.s3 .dots .f{background:var(--sand)}.s3 .dots.on i{border-color:var(--green)}.s3 .dots.on .f{background:var(--green)}
 .s3 .made{display:grid;grid-template-columns:auto 1fr auto;gap:10px 18px;align-items:center;margin-top:12px}.s3 .ten{display:grid;grid-template-columns:auto 1fr auto;gap:14px 18px;align-items:center;margin-top:16px}.s3 .ten small{text-align:right;white-space:nowrap}
 .s3 .day.big{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:12px}.s3 .day.big i{font-weight:700;background:var(--track);padding:10px;min-height:66px;font-size:16px;line-height:1.4}.s3 .day.big u{display:block;font-size:14px;font-weight:600}.s3 .day.big .on{background:var(--green);color:#fff}.s3 .day.big .wait{background:none;outline:2px dashed var(--sand);outline-offset:-2px}
 .s3 .pic{height:64px;max-width:none;margin:6px 0 0;padding:0;display:flex;align-items:flex-end;gap:6px}.s3 .fig .pic{height:128px;margin-top:12px}
@@ -67,7 +64,7 @@ body.l3 .bf-mast i{color:#7d5c18}body.l3 .arch select{min-height:44px;font-size:
   .s3 h1{font-size:36px}.s3 .ah h1{font-size:32px}.s3 .tape{flex-wrap:wrap;gap:0 12px;padding:6px 0}.s3 .tape b{font-size:14px}.s3 .tape>small{flex:1 0 100%}
   .s3 :is(.lead,.art){column-gap:32px}.s3 :is(.txt,.body) p{font-size:16px}.s3 .verdict>div{padding-inline:14px}
   .s3 .arts{grid-template-columns:1fr 1fr}.s3 .arts li:nth-child(odd){border-left:0;padding-left:0}.s3 .arts li:nth-child(even){padding-right:0}.s3 .arts li:nth-child(n+3){border-top:1px solid var(--rule)}
-  .s3 .arts a{grid-template-columns:1fr 220px;column-gap:20px}.s3 .key{grid-area:1/2/span 2}.s3 .arts strong{align-self:end}.s3 .dots i{width:18px;height:18px}.s3 .pic.dots i{width:14px;height:14px}
+  .s3 .arts a{grid-template-columns:1fr 220px}.s3 .key{grid-area:1/2/span 2}.s3 .arts strong{align-self:end}.s3 .dots i{width:18px;height:18px}.s3 .pic.dots i{width:14px;height:14px}
 }
 @media (max-width:899px){
   body.l3 main{padding:0 16px 24px}.s3 :is(h1,.ah h1){font-size:25px}.s3 :is(.txt,.body) p{font-size:16px}
@@ -75,7 +72,7 @@ body.l3 .bf-mast i{color:#7d5c18}body.l3 .arch select{min-height:44px;font-size:
   .s3 :is(.lead,.verdict,.market,.chk,.judge,.arts){grid-template-columns:1fr}.s3 .judge{gap:4px}.s3 .judge>div:first-child{display:flex;gap:12px;align-items:baseline}
   .s3 .stage{gap:0 12px;border-left:0;padding-left:0;border-top:1px solid var(--rule);padding-top:7px}.s3 .stage p{display:block}
   .s3 .share{grid-template-columns:1fr;gap:4px}.s3 .share i{font-size:13px;padding-left:8px}.s3 .gap{grid-template-columns:1fr auto;gap:4px 10px}.s3 .gap .t{height:24px}.s3 .gap>span:nth-child(3n+1),.s3 .ten>span:nth-child(3n+1){grid-column:1/-1}
-  .s3 .dots i{width:20px;height:20px}.s3 .ten{grid-template-columns:1fr auto;gap:6px 10px}.s3 .ten .dots{gap:5px}.s3 .ten .dots i{width:17px;height:17px}.s3 .made{gap:10px 8px}.s3 .made .dots{gap:4px}.s3 .made .dots i{width:17px;height:17px}
+  .s3 .dots i{width:20px;height:20px}.s3 .ten{grid-template-columns:1fr auto;gap:6px 10px}.s3 .ten .dots{gap:5px}.s3 .ten .dots i{width:17px;height:17px}.s3 .made{gap:10px 8px}.s3 .made .dots{gap:4px}.s3 .made .dots i{width:17px;height:17px}.s3 .day.big{grid-template-columns:1fr}.s3 .day.big i{min-height:0}
   .s3 .verdict>div,.s3 .chk>div,.s3 .chk>div+div{border-left:0;border-top:1px solid var(--rule);padding:12px 0}.s3 .verdict>div:first-child,.s3 .chk>div:first-child{border-top:0}.s3 .market{gap:10px}
   .s3 .arts li,.s3 .arts li:first-child{border-left:0;border-top:1px solid var(--rule);padding:14px 0 6px}.s3 .arts li:first-child{border-top:0}.s3 .pic{height:56px}.s3 .fig .pic{height:112px}.s3 .pic.day i{line-height:40px}
   .s3 .art{display:flex;flex-direction:column;gap:22px}.s3 :is(.body,.side){display:contents}
@@ -83,9 +80,6 @@ body.l3 .bf-mast i{color:#7d5c18}body.l3 .arch select{min-height:44px;font-size:
   .s3-back span{font-size:12px}
 }
 .s3 .stage :is(p,span,strong){text-align:left!important}
-@media (max-width:640px){.s3 .day.big{grid-template-columns:1fr}.s3 .day.big i{min-height:0}.s3 .share i.etc{font-size:12px;padding-left:4px;letter-spacing:-.03em}}
+@media (max-width:640px){.s3 .share i.etc{font-size:12px;padding-left:4px;letter-spacing:-.03em}}
 @media (max-width:380px){.s3 .ten .dots,.s3 .made .dots{gap:4px}.s3 .ten .dots i,.s3 .made .dots i{width:13px;height:13px}.s3 .tape{gap:4px 6px}.s3 .tape>span{font-size:12px;letter-spacing:-.03em;white-space:nowrap}.s3 .tape b{font-size:13px;margin:0 1px 0 2px}}
-@media (max-width:350px){body.l3 main{padding:0 12px 24px}body.l3 .bar{gap:6px;padding-inline:12px}.s3 .pic.bar{padding-inline:0}body.l3 .bf-mast{font-size:17px}body.l3 .arch select{font-size:13px;padding-inline:6px}.s3 .tape{grid-template-columns:max-content max-content;justify-content:space-between}.s3 .tape>span{letter-spacing:-.05em}.s3 .tape b{font-size:12px}.s3 .share i.etc{padding-left:2px;letter-spacing:-.06em}.s3 .made .dots{gap:3px}.s3 .made .dots i{width:11px;height:11px}}
-
-/* 원 스무 개는 두 줄이라 원을 조금 줄여 한 화면을 지킨다 */
-@media (min-width:1280px){.s3 .dots.two{gap:4px 7px}.s3 .ten:has(.two){row-gap:10px}.s3 .ten:has(.two) .dots{gap:6px 7px}.s3 :is(.ten:has(.two) .dots,.fig .dots.two) i{width:20px;height:20px}}
+@media (max-width:350px){.s3 .tape>span{letter-spacing:-.05em}.s3 .tape b{font-size:12px}.s3 .share i.etc{padding-left:2px;letter-spacing:-.06em}.s3 .made .dots{gap:3px}.s3 .made .dots i{width:11px;height:11px}}
