@@ -50,6 +50,14 @@ class TestToHtml(unittest.TestCase):
         for s in (">무슨</blockquote>", "<strong>왜</strong> 까닭", "<strong>볼 것</strong> 지켜봄", "<strong>13GW</strong> 예약"):
             self.assertIn(s, p)
 
+    def test_reporter(self):
+        p = T.page("d", {**ART, "reporter": "앤트로픽 석스", "beat": "산업", "keys": [{"at": "2026.12.28", "t": "단가", "v": "34만"}],
+                         "us": [{"name": "파라투스", "t": "PLSV", "way": "유리", "why": "일감"}],
+                         "guess": {"say": "오른다", "by": "2027.01.10", "p": 60, "wrong": "취소"}})
+        for s in ("글: 앤트로픽 석스(AI 기자), 산업", "파라투스(PLSV)</strong> 유리. 일감", "2026.12.28 단가 <strong>34만", "확률 60%"):
+            self.assertIn(s, p)
+        self.assertNotIn("오퍼스", p)
+
     def test_old_layout(self):
         with self.assertRaises(SystemExit):
             self.run_make(layout=3)

@@ -49,6 +49,17 @@ def source(s):
     return f'<li>{name}{", " + esc(s["at"]) if s.get("at") else ""}</li>'
 
 
+def items(title, rows):
+    return f"<p data-ke-size=\"size16\"><strong>{title}</strong></p><ul>" + "".join(f"<li>{esc(r)}</li>" for r in rows) + "</ul>" if rows else ""
+
+
+def who(a):
+    """기자 이름표를 쓰되 AI라는 것을 숨기지 않는다. 옛 판에는 이름표가 없어 AI 이름을 쓴다."""
+    if not a.get("reporter"):
+        return a["writer"]
+    return f'{a["reporter"]}(AI 기자)' + (f', {a["beat"]}' if a.get("beat") else "")
+
+
 def story(a):
     """새 칸(what, why, watch)과 옛 칸(line, so)을 모두 읽는다. 하루 총평(editorial)은 올리지 않는다."""
     lead, big = a.get("what") or a.get("line"), a.get("big")
@@ -58,21 +69,27 @@ def story(a):
         out.append(figure(a["fig"]))
     elif big:
         out.append(para(f'**{big["show"]}** {big["label"]}'))
-    return out + [para(name + a[k]) for k, name in (("so", ""), ("why", "**왜** "), ("watch", "**볼 것** ")) if a.get(k)]
+    out.append(items("핵심 숫자", [" ".join(filter(None, (k.get("at"), k["t"], f'**{k["v"]}**'))) for k in a.get("keys") or []]))
+    out += [para(name + a[k]) for k, name in (("so", ""), ("why", "**왜** "), ("watch", "**볼 것** ")) if a.get(k)]
+    out.append(items("영향을 받는 미국 기업", [f'**{u["name"]}{"(" + u["t"] + ")" if u.get("t") else ""}** {u["way"]}. {u["why"]}' for u in a.get("us") or []]))
+    g = a.get("guess")
+    if g:
+        out.append(para(f'**예측** {g["say"]} ({g["by"]}까지, 확률 {g["p"]}%) 틀렸다고 볼 신호: {g["wrong"]}'))
+    return out
 
 
-def wrap(date, title, who, parts, src):
+def wrap(date, title, name, parts, src):
     if not src:
         raise ValueError("출처가 없는 기사: " + title)
-    items = list(dict.fromkeys(map(source, src)))
-    parts = parts + ["<h3>출처</h3>", "<ul>" + "".join(items) + "</ul>",
+    links = list(dict.fromkeys(map(source, src)))
+    parts = parts + ["<h3>출처</h3>", "<ul>" + "".join(links) + "</ul>",
                      '<hr data-ke-type="horizontalRule" data-ke-style="style1">',
-                     para(f"글: {who} · 석스 브리프 {date}", 14), para(FOOT, 14)]
+                     para(f"글: {name} · 석스 브리프 {date}", 14), para(FOOT, 14)]
     return "\n".join(p for p in parts if p)
 
 
 def page(date, a):
-    return wrap(date, a["title"], a["writer"], story(a), a.get("src"))
+    return wrap(date, a["title"], who(a), story(a), a.get("src"))
 
 
 def study(date, front):
@@ -81,8 +98,7 @@ def study(date, front):
     for h in front["hot"]:
         parts += [f'<h2 data-ke-size="size26">{esc(h["title"])}</h2>'] + story(h)
         src += h.get("src", [])
-    who = st["writer"] + (f', 다듬은 AI {st["helper"]}' if st.get("helper") else "")
-    return wrap(date, st["title"], who, parts, src)
+    return wrap(date, st["title"], who(st), parts, src)
 
 
 def posted():
