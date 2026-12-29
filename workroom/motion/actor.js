@@ -34,7 +34,7 @@ float n3(vec3 p){ vec3 i=floor(p), f=fract(p); f=f*f*(3.-2.*f); return mix(mix(m
       .replace('#include <color_fragment>', `#include <color_fragment>
 for (int i = 0; i < ${n}; i++) { float d = length((vB - pC[i]) / pR[i]); diffuseColor.rgb = mix(diffuseColor.rgb, pK[i].rgb, 1. - smoothstep(1. - pK[i].w, 1. + pK[i].w, d)); }
 ${B.fur ? 'float fu = n3(vB * vec3(150., 26., 150.)) * .6 + n3(vB * vec3(70., 14., 70.)) * .4; diffuseColor.rgb *= .965 + .065 * fu;' : ''}
-diffuseColor.rgb *= mix(vec3(.62, .50, .50), vec3(1.), smoothstep(.25, 1., vA));`)
+diffuseColor.rgb *= mix(vec3(.74, .62, .61), vec3(1.), smoothstep(.25, 1., vA));`)
       .replace('#include <opaque_fragment>', `float rim = pow(1. - clamp(dot(normalize(vViewPosition), normal), 0., 1.), 2.6); outgoingLight += diffuseColor.rgb * rim * .42;\n#include <opaque_fragment>`);
   };
   m.customProgramCacheKey = () => 'skin' + n + (B.fur || 0);
@@ -46,7 +46,7 @@ function furry(B, u) {
   m.onBeforeCompile = s => {
     base(s); const L = (B.fur * .013).toFixed(4);
     s.vertexShader = s.vertexShader.replace('vB = position; vA = aoB;', `vB = position; vA = aoB; float face = smoothstep(.13, .2, position.z) * smoothstep(.5, .54, position.y) * (1. - smoothstep(.78, .84, position.y)) * (1. - smoothstep(.2, .26, abs(position.x))); transformed += (1. - face) * (normal + vec3(0., -.75, 0.) * ${u.toFixed(3)}) * ${(u * L).toFixed(5)};`);
-    s.fragmentShader = s.fragmentShader.replace('#include <color_fragment>', `float st = n3(vB * vec3(120., 60., 120.) + 7.) * .62 + n3(vB * vec3(230., 90., 230.)) * .38; if (st < ${(.3 + .42 * u).toFixed(3)}) discard; if (vB.z > .16 && vB.y > .52 && vB.y < .8 && abs(vB.x) < .23) discard;\n#include <color_fragment>\ndiffuseColor.rgb *= ${(.93 + .14 * u).toFixed(3)};`);
+    s.fragmentShader = s.fragmentShader.replace('#include <color_fragment>', `float st = n3(vB * vec3(120., 60., 120.) + 7.) * .62 + n3(vB * vec3(230., 90., 230.)) * .38; if (st < ${(.3 + .42 * u).toFixed(3)}) discard; if (vB.z > .16 && vB.y > .52 && vB.y < .8 && abs(vB.x) < .23) discard;\n#include <color_fragment>\ndiffuseColor.rgb *= ${(.98 + .05 * u).toFixed(3)};`);
   };
   m.customProgramCacheKey = () => 'fur' + u + B.name; return m;
 }
@@ -121,7 +121,7 @@ export class Actor {
       const jaw = new THREE.Group(); jaw.add(lo, inn); M.add(up, jaw); this.mo = { up, jaw };
     }
     if (F.glasses) {
-      const g = F.glasses, m = std(g.col, { roughness: .35 }), lens = new THREE.MeshStandardMaterial({ color: '#fff', transparent: true, opacity: .13, roughness: .05, depthWrite: false }), W = this.specs = new THREE.Group();
+      const g = F.glasses, m = std(g.col, { roughness: .35 }), lens = new THREE.MeshStandardMaterial({ color: '#fff', transparent: true, opacity: .26, roughness: .05, depthWrite: false }), W = this.specs = new THREE.Group();
       for (const s of [-1, 1]) { const q = new THREE.Group(); q.add(new THREE.Mesh(new THREE.TorusGeometry(g.r, .0082, 10, 40), m), new THREE.Mesh(new THREE.CircleGeometry(g.r, 28), lens)); q.position.set(s * g.x, g.y, .243); q.rotation.y = s * .2; W.add(q); W.add(tube([[s * (g.x + g.r - .004), g.y + .006, .222], [s * .285, g.y + .008, .12], [s * .272, g.y + .012, -.02]], .007, m)); }
       W.add(tube([[-(g.x - g.r + .004), g.y + .008, .262], [0, g.y + .024, .272], [g.x - g.r + .004, g.y + .008, .262]], .0075, m)); G.add(W);
     }
