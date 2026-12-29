@@ -21,14 +21,14 @@ function arcGeo(r0,r1,ang,n=28){const p=[],u=[],ix=[];for(let i=0;i<=n;i++){cons
 // 불투명 물체의 깊이 검사를 통과한 영웅만 첫 비트에 남긴다.
 // 영웅(1)이나 수정(4) 앞에서 뒤늦게 깊이를 쓰는 물체는 해당 표시를 지운다.
 export const coverHero={stencilWrite:true,stencilWriteMask:1|4,stencilZPass:THREE.ZeroStencilOp};
-// 카메라 쪽에서 몸을 가리는지 약 30Hz로 짐작한다. 마지막 화소 선택은 깊이와 스텐실이 맡는다.
-function coverProbe(hero){
+// 몸은 상자로 후보만 고르고, 고리는 예전처럼 12개 광선으로 판단한다.
+const BODY_POINTS=20,ON_POINTS=9,OFF_POINTS=5; // 45%, 25%
+function coverProbe(hero,positions){
  const rays=[],bones=hero.bones,seen={body:0,ring:0};
- function row(name,r=0,y=0){
-  for(let i=r?-1:0;i<=(r?1:0);i++)rays.push({bone:bones[name],x:r*i,y,ray:new THREE.Ray(),hit:false});
+ function row(name,r,y=0,n=3){
+  for(let i=0;i<n;i++)rays.push({bone:bones[name],x:r*(2*i/(n-1)-1),y,ray:new THREE.Ray(),hit:false});
  }
- row('Head',.17,.14);row('Head',.15,.32);row('neck',.15);row('Spine01',.16);row('Spine02',.17);row('Hips',.15);
- for(const side of ['Left','Right'])for(const part of ['Shoulder','Arm','ForeArm','Hand','UpLeg','Leg'])row(side+part);
+ row('Head',.17,.14,4);row('Head',.15,.32,4);row('neck',.15);row('Spine01',.16);row('Spine02',.17);row('Hips',.15);
  // 몸이 보이더라도 고리만 가려지는 경우를 따로 센다.
  for(let i=0;i<12;i++){
   const a=i*Math.PI/6;
@@ -48,16 +48,16 @@ function coverProbe(hero){
   for(const q of rays)if(!q.hit&&q.ray.intersectsBox(box)){
    q.hit=true;
    if(q.offset)seen.ring++;
-   else if(++seen.body>=3)return;
+   else seen.body++;
   }
  }
  function visit(o){
-  if(!o.visible||o===hero.g||seen.body>=3)return;
+  if(!o.visible||o===hero.g||seen.body>=ON_POINTS&&seen.ring>=3)return;
   if(o.isMesh&&o.material.depthWrite&&o.material.visible&&o.layers.test(cam.layers)){
    if(o.isInstancedMesh){
     // 움직이는 돌처럼 묶음 범위를 갱신하지 않는 물체는 개별 검사한다.
     if(o.frustumCulled&&o.boundingSphere&&!path.intersectsSphere(sphere.copy(o.boundingSphere).applyMatrix4(o.matrixWorld)))return;
-    for(let i=0;i<o.count&&seen.body<3;i++){
+    for(let i=0;i<o.count&&(seen.body<ON_POINTS||seen.ring<3);i++){
      o.getMatrixAt(i,mx);
      if(mx.elements[0]||mx.elements[1]||mx.elements[2])test(o.geometry,mx.premultiply(o.matrixWorld));
     }
@@ -72,13 +72,17 @@ function coverProbe(hero){
   cam=camera;seen.body=seen.ring=0;
   right.setFromMatrixColumn(cam.matrixWorld,0);up.setFromMatrixColumn(cam.matrixWorld,1);
   path.makeEmpty().expandByPoint(cam.position);
+  let i=0;
   for(const q of rays){
    q.hit=false;
    const r=q.ray;
    if(q.offset)r.origin.copy(hero.pos).add(q.offset);
-   else r.origin.setFromMatrixPosition(q.bone.matrixWorld).addScaledVector(right,q.x).addScaledVector(up,q.y);
+   else{
+    r.origin.setFromMatrixPosition(q.bone.matrixWorld).addScaledVector(right,q.x).addScaledVector(up,q.y);
+    r.origin.toArray(positions.array,i++*3);
+   }
    r.direction.subVectors(cam.position,r.origin).normalize();
-   r.origin.addScaledVector(r.direction,q.offset ? .895/Math.max(.1,r.direction.y) : .12);
+   if(q.offset)r.origin.addScaledVector(r.direction,.895/Math.max(.1,r.direction.y));
    path.expandByPoint(r.origin);
   }
   visit(scene);
@@ -93,8 +97,60 @@ maskScene.background=new THREE.Color(0);
 maskCam.matrixWorldAutoUpdate=false;
 const white=new THREE.MeshBasicMaterial({fog:false,depthTest:false,depthWrite:false});
 const center=new THREE.Vector3(),screen=new THREE.Vector2();
+// 실제 몸 안이고(흰 마스크) 영웅이 보이지 않는(스텐실 1 없음) 점만 센다.
+// 한 묶음이 끝나기 전에는 다음 질의를 보내지 않는다.
+function bodyQueries(hero,frame){
+ const g=new THREE.BufferGeometry(),positions=new THREE.BufferAttribute(new Float32Array(BODY_POINTS*3),3);
+ g.setAttribute('position',positions);
+ const mat=new THREE.ShaderMaterial({
+  transparent:true,colorWrite:false,depthTest:false,depthWrite:false,
+  stencilWrite:true,stencilFunc:THREE.EqualStencilFunc,stencilFuncMask:1,stencilRef:0,stencilWriteMask:0,
+  uniforms:{sil:{value:maskMap.texture},frame:{value:frame}},
+  vertexShader:`void main(){
+   gl_Position=projectionMatrix*viewMatrix*vec4(position,1.);
+   gl_PointSize=1.;
+  }`,
+  fragmentShader:`uniform sampler2D sil;
+   uniform vec4 frame;
+   void main(){
+    vec2 uv=(gl_FragCoord.xy-frame.xy)*frame.z+.5;
+    if(texture2D(sil,uv).r<.75)discard;
+    gl_FragColor=vec4(0.);
+   }`
+ });
+ const points=new THREE.Points(g,Array(BODY_POINTS).fill(mat)),queries=[];
+ for(let i=0;i<BODY_POINTS;i++)g.addGroup(i,1,i);
+ points.frustumCulled=false;points.visible=false;points.renderOrder=11.5;hero.g.add(points);
+ let gl,pending=false;
+ points.onBeforeRender=(rn,s,c,geo,m,group)=>{
+  if(!gl){
+   gl=rn.getContext();
+   gl.canvas.addEventListener('webglcontextrestored',()=>{queries.length=0;pending=false});
+  }
+  gl.beginQuery(gl.ANY_SAMPLES_PASSED,queries[group.start]??=gl.createQuery());
+ };
+ points.onAfterRender=()=>gl.endQuery(gl.ANY_SAMPLES_PASSED);
+ return {
+  probe:coverProbe(hero,positions),
+  reset(){points.visible=pending=false},
+  start(){
+   if(pending)return false;
+   positions.needsUpdate=true;
+   return points.visible=pending=true;
+  },
+  poll(){
+   points.visible=false;
+   if(!pending||queries.length<BODY_POINTS)return;
+   for(let i=BODY_POINTS-1;i>=0;i--)if(!gl.getQueryParameter(queries[i],gl.QUERY_RESULT_AVAILABLE))return;
+   pending=false;
+   let n=0;
+   for(const q of queries)if(gl.getQueryParameter(q,gl.QUERY_RESULT))n++;
+   return n;
+  }
+ };
+}
 export function heroMask(hero){
- const root=hero.g,color=hero.H.g||hero.H.c,parts=[],probe=coverProbe(hero);
+ const root=hero.g,color=hero.H.g||hero.H.c,parts=[];
  let body;
  root.traverse(o=>{
   if(!o.isMesh||o.material.transparent)return;
@@ -104,11 +160,13 @@ export function heroMask(hero){
  });
  // 그리기 버퍼 속 중심, 한 변의 역수, CSS 한 화소의 길이.
  const frame=new THREE.Vector4(),opacity={value:0};
- const shade=new THREE.SkinnedMesh(body.geometry,new THREE.ShaderMaterial({
-  transparent:true,depthWrite:false,depthFunc:THREE.GreaterDepth,
-  stencilWrite:true,stencilFunc:THREE.EqualStencilFunc,stencilRef:0,stencilFuncMask:1|2|4,
+ const checks=bodyQueries(hero,frame);
+ // 같은 셰이더로 가린 쪽은 채우고 보이는 쪽은 선만 잇는다. 수정(4)은 두 번 다 제외한다.
+ const layer=fill=>new THREE.SkinnedMesh(body.geometry,new THREE.ShaderMaterial({
+  transparent:true,depthWrite:false,depthFunc:fill?THREE.GreaterDepth:THREE.LessEqualDepth,
+  stencilWrite:true,stencilFunc:THREE.EqualStencilFunc,stencilRef:fill?0:1,stencilFuncMask:1|2|4,
   stencilWriteMask:2,stencilZPass:THREE.InvertStencilOp,
-  uniforms:{tint:{value:new THREE.Color(color)},sil:{value:maskMap.texture},frame:{value:frame},opacity},
+  uniforms:{tint:{value:new THREE.Color(color)},sil:{value:maskMap.texture},frame:{value:frame},opacity,fill:{value:fill}},
   vertexShader:`#include <skinning_pars_vertex>
    varying float height;
    void main(){
@@ -121,7 +179,7 @@ export function heroMask(hero){
   fragmentShader:`uniform vec3 tint;
    uniform sampler2D sil;
    uniform vec4 frame;
-   uniform float opacity;
+   uniform float opacity,fill;
    varying float height;
    float edge(vec2 uv,float r){
     vec2 a=vec2(r,0.),b=vec2(r*.7071);
@@ -137,7 +195,7 @@ export function heroMask(hero){
     // 몸의 실루엣 안에서 바깥부터 짙은 선 1px, 크림색 2px, 안쪽 선 .75px.
     float cream=edge(uv,3.*frame.w),line=edge(uv,3.75*frame.w);
     float outer=edge(uv,frame.w);
-    gl_FragColor=vec4(tint,.65);
+    gl_FragColor=vec4(tint,.65*fill);
     #include <colorspace_fragment>
     gl_FragColor=mix(gl_FragColor,vec4(.105,.13,.15,.88),line);
     gl_FragColor=mix(gl_FragColor,vec4(1.,.957,.839,.98),cream);
@@ -145,35 +203,54 @@ export function heroMask(hero){
     gl_FragColor.a*=opacity*smoothstep(.35,.6,height);
    }`
  }));
- // 두 벌 모두 같은 뼈를 쓰되 10번의 그림자가 복제하는 body 바깥에 둔다.
- const stamp=new THREE.SkinnedMesh(body.geometry,white);
- for(const o of [stamp,shade]){
+ // 모두 같은 뼈를 쓰되 10번의 그림자가 복제하는 body 바깥에 둔다.
+ const stamp=new THREE.SkinnedMesh(body.geometry,white),shade=layer(1),outline=layer(0);
+ for(const o of [stamp,shade,outline]){
   o.bind(body.skeleton,body.bindMatrix);
   o.onBeforeRender=()=>{o.matrixWorld.copy(body.matrixWorld);o.bindMatrixInverse.copy(body.bindMatrixInverse)};
   o.frustumCulled=false;o.visible=false;
  }
- shade.renderOrder=12;root.add(shade);maskScene.add(stamp);
- let last=0,next=0,show=false,ring=false,ringFade=0;
+ shade.renderOrder=outline.renderOrder=12;root.add(shade,outline);maskScene.add(stamp);
+ let last=0,next=0,show=false,ring=false,ringFade=0,since=-1,sent=0,hold=0,warmed=false;
+ function reset(){
+  checks.reset();since=-1;last=next=hold=opacity.value=ringFade=0;
+  ring=show=shade.visible=outline.visible=stamp.visible=false;
+ }
  return {
   set(on){
    for(const o of parts){o.material.stencilWrite=on;o.renderOrder=on?10:0}
-   last=next=opacity.value=ringFade=0;ring=show=shade.visible=stamp.visible=false;
+   reset();
   },
-  draw(rn,scene,cam,warm){
+  draw(rn,scene,cam,warm,demo){
+   if(warmed&&!warm)reset();
+   warmed=warm;
+   if(!root.visible||demo){reset();return 0}
    const now=performance.now(),dt=Math.min(50,now-last);
+   if(now-last>150){checks.reset();since=-1}
    last=now;
-   if(!root.visible&&!warm){ring=show=shade.visible=false;next=opacity.value=ringFade=0;return 0}
-   if(now>=next){
-    // 몸 30점 중 3점에서 켜고 1점 이하에서 끈다. 고리는 12점 중 3점이다.
-    const n=probe(scene,cam);
-    if(n.body>=3)show=true;else if(n.body<2)show=false;
+   const hits=checks.poll();
+   if(hits!==undefined){
+    if(hits<OFF_POINTS)show=false;
+    if(hits<ON_POINTS)since=-1;
+    else if(since<0)since=sent;
+    else if(sent-since>150&&!show){show=true;hold=now+300}
+   }
+   let query=false;
+   if(warm||now>=next){
+    const n=checks.probe(scene,cam);
+    // 상자만으로도 기준에 못 미치면 늦게 오는 이전 결과도 버린다.
+    if(!warm&&n.body<(show?OFF_POINTS:ON_POINTS)){
+     checks.reset();since=-1;show=false;
+    }else if(checks.start()){sent=now;query=true}
     if(show||n.ring>=3)ring=true;else if(n.ring<2)ring=false;
     next=now+32;
    }
-   opacity.value=warm?1:THREE.MathUtils.clamp(opacity.value+(show?dt/75:-dt/125),0,1);
-   ringFade=warm?1:THREE.MathUtils.clamp(ringFade+(ring?dt/75:-dt/125),0,1);
-   shade.visible=opacity.value>0;
-   if(!shade.visible)return ringFade;
+   // 한 번 켜지면 0.3초는 지켜 깜빡이지 않게 한다.
+   const lit=show||now<hold;
+   opacity.value=warm?1:THREE.MathUtils.clamp(opacity.value+(lit?dt:-dt)/100,0,1);
+   ringFade=warm?1:THREE.MathUtils.clamp(ringFade+(lit||ring?dt/75:-dt/125),0,1);
+   shade.visible=outline.visible=opacity.value>0;
+   if(!shade.visible&&!query)return ringFade;
    rn.getDrawingBufferSize(screen);
    center.setFromMatrixPosition(hero.bones.Spine01.matrixWorld).applyMatrix4(cam.matrixWorldInverse);
    const span=3.8*cam.projectionMatrix.elements[5]*screen.y/(2*Math.max(1,-center.z));

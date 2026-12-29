@@ -115,7 +115,7 @@ rim.position.y=-.004;rim.renderOrder=10;foot.renderOrder=11;foot.visible=false;f
 // 높이 .95m보다 카메라 쪽에 깊이가 있어야 하므로 풀과 바닥 굴곡은 제외된다.
 const ghostRing=new THREE.Mesh(foot.geometry,new THREE.ShaderMaterial({
  transparent:true,depthWrite:false,depthFunc:THREE.GreaterDepth,
- stencilWrite:true,stencilFunc:THREE.EqualStencilFunc,stencilFuncMask:3,stencilRef:0,stencilWriteMask:0,
+ stencilWrite:true,stencilFunc:THREE.EqualStencilFunc,stencilFuncMask:1|2|4,stencilRef:0,stencilWriteMask:0,
  uniforms:{tint:{value:foot.material.color},fade:{value:0}},
  vertexShader:`varying vec2 p;
   void main(){
@@ -136,14 +136,14 @@ const ghostRing=new THREE.Mesh(foot.geometry,new THREE.ShaderMaterial({
   }`
 }));
 ghostRing.renderOrder=13;ghostRing.visible=false;foot.add(ghostRing);
-let masked=null;
+let masked=null,warmingMask=false;
 scene.onBeforeRender=()=>{
  const m=G.mode=='fight'||G.mode=='demo'?X.me:null;
  if(masked!==m){
   masked?.mask.set(false);m?.mask.set(true);masked=m;foot.visible=!!m;
  }
  // 첫 준비 때도 외곽용 버퍼와 가려진 고리까지 실제로 한 번 그려 둔다.
- const fade=m?m.mask.draw(rn,scene,cam,!hot):0;
+ const fade=m?m.mask.draw(rn,scene,cam,warmingMask,G.mode=='demo'):0;
  ghostRing.visible=fade>0;ghostRing.material.uniforms.fade.value=fade;
 };
 let orb=0;function camera(dt){G.shake=Math.max(0,G.shake-dt*2.6);G.zoom=Math.max(0,G.zoom-dt*2);const b=X.boss,m=X.me;let kp=7,kl=9;
@@ -178,8 +178,10 @@ let hot=false,hot0=false;async function warm(st){const done=new Set,ready=()=>{s
  if(!hot){const g=bigHammer();scene.add(g);try{ready()}finally{scene.remove(g)}}
  // 첫 준비 화면에서만 같은 재질의 돌조각으로 바위와 껍데기의 그림자도 미리 그린다.
  fx.rock.castShadow=!hot;
+ warmingMask=!hot;
  try{for(const k of hot?[TEAM[0]]:TEAM){begin(k);G.zone=9;G.phase='fight';G.wave=0;st.kinds.forEach((q,i)=>X.foes.push(new Mob(i-2.5,-4-i%2,q,1)));if(k=='gaon'){const b=X.boss=st.boss();b.pts();ready();b.gone();X.boss=null}st.warm?.();hazWarm();ready();
   for(const i of hot?[0]:[0,1,2,3,4,5].flatMap(i=>[i,i,i]).concat('u')){G.ult=1;const q=X.me.sl[0];if(i!='u'){if(q.id!=i){q.id=i;q.i=q.win=0}q.cd=0}skill(i=='u'?2:0);for(let n=0;n<(i=='u'?90:16);n++){step(1/30);if(n%6==3)ready()}await wait()}rn.render(scene,cam)}hot=true}catch(e){console.warn('미리 준비',e)}
+ warmingMask=false;
  fx.rock.castShadow=false;
  clearAll();fx.wipe()}
 try{await load(TEAM);for(const k of TEAM)mkHero(k);const q=+new URLSearchParams(location.search).get('s');await setStage(q>=1&&q<=10?q:1);title('gaon')}catch(e){$('#load').hidden=false;$('#load b').textContent='그림을 받지 못했어요. 새로고침해 주세요';console.error(e)}
