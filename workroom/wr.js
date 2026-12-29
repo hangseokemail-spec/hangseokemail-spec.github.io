@@ -1119,7 +1119,7 @@ function renderSrc() {
   if (demo) { e.className = 'src demo'; e.textContent = '시연 화면'; return; }
   if (!data) { e.className = 'src'; e.textContent = srcErr ? srcErr + ' · 다시 읽는 중' : '상태 읽는 중'; return; }
   if (srcErr) { e.className = 'src'; e.textContent = `${srcErr} · 마지막 상태 ${ago(data.updated)}`; return; }
-  e.className = 'src real'; e.innerHTML = `${data.live ? '실시간' : '기록'} · ${esc(ago(data.updated))}<span class="cn"> · 기록 연결 ${(data.connected || []).length}/${roster.length}</span>`;
+  e.className = 'src real'; e.innerHTML = `${data.live ? '실시간' : '기록'} · ${esc(ago(data.updated))}<span class="cn"> · 기록 연결 ${roster.filter(m => (data.connected || []).includes(m.id)).length}/${roster.length}</span>`;
 }
 
 /* ---------- 명령 칸 — 프로젝트마다 대장(석스님 12/18 06:27) ---------- */
