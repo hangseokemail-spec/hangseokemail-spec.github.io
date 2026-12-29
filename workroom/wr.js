@@ -962,8 +962,8 @@ function renderSide() {
     ['m', cnt(c => c.st.state === 'meet'), '회의 중'],
     ['r', cnt(c => ['rest', 'sleep'].includes(c.st.state)), '휴게실'],
     ['x', band.length, band.length && band.every(r => r.who === 'pipe') ? '통로 대기' : longW > 0 ? `막힘 ${longW < 60 ? Math.round(longW) + '분' : Math.floor(longW / 60) + '시간'}` : '막힘·대기'],
-    ['d', `${done}/${steps.length}`, tab === 'all' ? '일감 끝' : '끝'],
-  ].map(([k, n, t]) => `<div class="num ${k}${String(n).length > 4 ? ' long' : ''}${k === 'x' && longW >= 20 ? ' alarm' : ''}"><b>${n}</b><span>${t}</span></div>`).join('');
+    ['d', done, '끝난 일'],
+  ].map(([k, n, t]) => `<div class="num ${k}${String(n).length > 3 ? ' long' : ''}${k === 'x' && longW >= 20 ? ' alarm' : ''}"><b>${n}</b><span>${t}</span></div>`).join('');
   const colOf = x => x.s === 'done' ? 3 : (x.s === 'doing' || x.s === 'stuck') ? 2 : x.who ? 1 : 0;
   const K = [[], [], [], []]; steps.forEach(x => K[colOf(x)].push(x));
   K[3].reverse();

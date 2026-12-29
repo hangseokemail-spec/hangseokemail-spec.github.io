@@ -41,7 +41,7 @@ workroom-order workroom-ask-in workroom-assign workroom-stall workroom-state
 album-ps-1220 album-ops-diag album-ps-1223
 asset-shelf
 brief-precheck brief-lock brief-release brief-live-check
-fh-earnings yf-est radar-consensus filings-pull radar-call-chase radar-numbers
+fh-earnings yf-est radar-consensus filings-pull radar-call-chase radar-numbers radar-rebuild radar-api-card
 tech-build
 '''.split())
 # 넘김표에서 남기는 몫(금융 밖, 또는 여러 일을 함께 하는 것)

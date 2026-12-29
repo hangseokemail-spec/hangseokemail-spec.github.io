@@ -1,0 +1,40 @@
+{
+ "at": "2026-12-29T09:55:47+09:00",
+ "app": "radar",
+ "service": "claude_api",
+ "job": "api-card-test",
+ "target": "2026-10-28-GEV",
+ "usd": 0.0,
+ "sec": 60.0,
+ "tokens_in": 39600,
+ "tokens_out": 2533,
+ "tokens": {
+  "in": 23216,
+  "out": 2533,
+  "cache_write": 0,
+  "cache_read": 16384
+ },
+ "models": [
+  "gpt-6.3-astra"
+ ],
+ "calls": [
+  {
+   "label": "GEV 추출",
+   "model": "gpt-6.3-astra",
+   "in": 17683,
+   "out": 2167,
+   "cache_write": 0,
+   "cache_read": 8192,
+   "usd": 0.0
+  },
+  {
+   "label": "GEV 병목 판정",
+   "model": "gpt-6.3-astra",
+   "in": 5533,
+   "out": 366,
+   "cache_write": 0,
+   "cache_read": 8192,
+   "usd": 0.0
+  }
+ ]
+}

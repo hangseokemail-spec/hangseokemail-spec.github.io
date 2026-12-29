@@ -1,21 +1,21 @@
 {
- "at": "2026-12-29T09:45+09:00",
+ "at": "2026-12-29T10:30+09:00",
  "state": "고장",
  "warn_min": 30,
  "alarm_min": 45,
- "waiting": 2,
+ "waiting": 4,
  "late": [
   {
    "job": "firm-replay",
    "why": "queue",
    "since": "2026-12-29T08:33+09:00",
-   "min": 71
+   "min": 116
   },
   {
    "job": "firm-promises",
    "why": "queue",
    "since": "2026-12-29T08:55+09:00",
-   "min": 49
+   "min": 94
   }
  ],
  "letter_at": "2026-12-29T09:20+09:00"

@@ -1,6 +1,10 @@
 {
  "_설명": "같은 바깥 주소를 두 파일이 부르는 이유. 새로 받는 코드를 넣기 전에 core/data/CATALOG.md에서 이미 있는지 먼저 보고, 그래도 둘이 필요하면 여기에 파일마다 이유을 적는다. pairs는 원천이나 파일이 달라도 함께 켜면 같은 값을 두 번 받는 작업 짝. 검사: core/tools/dup_check.py",
  "addresses": {
+  "a.b": {
+   "core/brief/tools/sheet3.py": "진짜 주소가 아님. 코드 안 시험의 보기 주소",
+   "core/brief/tools/sheet4.py": "진짜 주소가 아님. 코드 안 시험의 보기 주소"
+  },
   "api.elections.kalshi.com/trade-api/v2": {
    "core/data/macro_us.py": "주력. 받은 원문을 once.py로 나눔",
    "core/data/macro_free.py": "함께 씀. macro_us 원문이 20분 안이면 다시 받지 않음"

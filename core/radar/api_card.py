@@ -57,27 +57,56 @@ OWNERS = ('left', 'changed', 'guide', 'said_vs_done')
 EFFS = {'up', 'new', 'dn', 'risk'}
 
 
-ASTRA = os.environ.get('RADAR_CARD_AI') == 'astra'   # 12/29 석스님 "과도한 연산 써가면서 … 날리지 말고": 유료 API 대신 구독 아스트라 CLI
+AI = os.environ.get('RADAR_CARD_AI')     # astra = 모두 아스트라, opus = 모두 오퍼스(시험), split = 회사마다 정한 AI(readers.py). 셋 다 구독이고 막히면 아스트라
+ASTRA = AI in ('astra', 'opus', 'split')   # 12/29 석스님 "과도한 연산 써가면서 … 날리지 말고": 유료 API 대신 구독 아스트라 CLI
+
+
+def sub_call(meter, label, model, system, blocks, **k):
+    import readers
+    if (AI if AI != 'split' else readers.who(label.split()[0])) == 'opus':
+        try:
+            out, m, u = readers.opus('\n\n'.join(system) + '\n\n아래에 원문과 물음이 모두 있다. 처음부터 끝까지 읽고 그것만 근거로 쓴다.\n\n'
+                                     + '\n\n'.join(b[0] if isinstance(b, tuple) else b for b in blocks))
+            meter.calls.append({'label': label, 'model': m, 'batch': False, 'key': 'cli', 'in': u['in'], 'out': u['out'], 'cache_write': 0,
+                                'cache_read': u['cached'], 'usd': 0.0, 'tokens': u['in'] + u['out']})
+            print(f"  {label}: 오퍼스 {u['in'] + u['out']}토큰")
+            return out
+        except RuntimeError as e:
+            print(f'  {label}: {e}. 아스트라가 대신 읽음')
+    return astra_call(meter, label, model, system, blocks, **k)
 
 
 def astra_call(meter, label, model, system, blocks, max_tokens=0, think_budget=None, **k):
-    """claude_api.call과 같은 모양. 원문은 임시 폴더의 파일로만 넘기고 지운다(공개 허브에 남기지 않음). 돈은 0으로 적는다."""
+    """claude_api.call과 같은 모양. 원문은 물음에만 넣고 어디에도 남기지 않는다. 돈은 0으로 적는다."""
     import tempfile
+    sys.path.insert(0, os.path.join(HUB, 'core', 'home'))
+    from cli import CODEX_SAFE   # 셸과 앱을 끈 읽기 전용
     work = tempfile.mkdtemp(prefix='radar-card-')
     try:
-        txt = '\n\n'.join(b[0] if isinstance(b, tuple) else b for b in blocks)
-        open(os.path.join(work, 'source.txt'), 'w', encoding='utf-8').write(txt)
+        txt = '\n\n'.join(b[0] if isinstance(b, tuple) else b for b in blocks)   # 서버의 Codex는 작업 폴더 파일을 못 읽어 물음에 함께 넣는다(12/29 시험)
         last = os.path.join(work, 'last.txt')
-        r = subprocess.run(['codex', 'exec', '--skip-git-repo-check', '-s', 'read-only', '-m', ASTRA_MODEL, '-c', 'model_reasoning_effort="medium"',
+        r = subprocess.run(['codex', 'exec', *[x for x in CODEX_SAFE if x != 'tools.web_search=true'][:-1], '-m', ASTRA_MODEL, '-c', 'model_reasoning_effort="medium"', '--json',
                             '--output-last-message', last, '-'], cwd=work, capture_output=True, text=True, timeout=900,
-                           input='\n\n'.join(system) + '\n\n작업 폴더의 source.txt에 원문과 물음이 있다. 처음부터 끝까지 읽고 그 파일만 근거로 쓴다. '
-                                 '웹이나 다른 도구는 쓰지 않는다. 마지막 답은 JSON 하나만 쓴다.')
+                           input='\n\n'.join(system) + '\n\n아래에 원문과 물음이 모두 있다. 처음부터 끝까지 읽고 그것만 근거로 쓴다. '
+                                 '명령, 파일, 웹, 다른 도구는 쓰지 않고 바로 답한다. 답은 JSON 하나만 쓴다.\n\n' + txt)
         out = open(last, encoding='utf-8').read() if os.path.exists(last) else ''
         if r.returncode or not out.strip():
             raise RuntimeError(f'아스트라 답 없음({r.returncode}): {(r.stderr or "")[-160:]}')
         m = re.search(r'tokens used\D*([\d,]+)', (r.stderr or '') + (r.stdout or ''))   # Codex가 끝에 적는 합계
         tok = int(m.group(1).replace(',', '')) if m else 0
-        meter.calls.append({'label': label, 'model': ASTRA_MODEL, 'batch': False, 'key': 'cli', 'in': 0, 'out': 0, 'cache_write': 0, 'cache_read': 0, 'usd': 0.0, 'tokens': tok})
+        u = {'input_tokens': 0, 'cached_input_tokens': 0, 'output_tokens': 0}   # 차례마다 적는 쓴 양을 더함
+        for ln in (r.stdout or '').splitlines():
+            try:
+                x = json.loads(ln)
+            except ValueError:
+                continue
+            if isinstance(x, dict) and x.get('type') == 'turn.completed':
+                for q in u:
+                    u[q] += int((x.get('usage') or {}).get(q) or 0)
+        fresh = max(0, u['input_tokens'] - u['cached_input_tokens'])
+        tok = fresh + u['output_tokens'] or tok
+        meter.calls.append({'label': label, 'model': ASTRA_MODEL, 'batch': False, 'key': 'cli', 'in': fresh, 'out': u['output_tokens'], 'cache_write': 0,
+                            'cache_read': u['cached_input_tokens'], 'usd': 0.0, 'tokens': tok})
         print(f'  {label}: 아스트라 {tok or "?"}토큰')
         return out
     finally:
@@ -86,7 +115,7 @@ def astra_call(meter, label, model, system, blocks, max_tokens=0, think_budget=N
 
 ASTRA_MODEL = 'gpt-6.3-astra'
 if ASTRA:
-    CA.call = astra_call
+    CA.call = sub_call
 CALL = CA.call   # 시험(api_card_test.py)이 가짜로 바꿔 끼운다
 
 SYS_EXTRACT = """너는 실적 발표 '사실 장부' 추출기다. 아래 원문 묶음(녹취 발언 줄 P·Q, 보도자료 문단 R, IR 준비 원고 문단 X — 줄마다 [위치])만 근거로 쓴다.
@@ -425,6 +454,8 @@ def check_card(card):
     """빌드 검사 — errors가 있으면 v2_build가 이 카드를 쓰지 않는다."""
     errs, warns = [], []
     ids = {f.get('id') for f in card.get('facts') or []}
+    if not ids:
+        errs.append('사실이 하나도 없음')   # 원문을 못 읽은 빈 답이 통과하지 않게
     owner = {}
     for col, fs in refs(card).items():
         for i in fs:
@@ -601,7 +632,8 @@ def make_card(tk, key, digest, press, prepared_txt, prev, meter, log=print):
                                'pass_rate': round(ok_q / qn, 3) if qn else None}
     sec = round(time.time() - t0, 1)
     tok = {k: sum(c[k] for c in meter.calls) for k in ('in', 'out', 'cache_write', 'cache_read')}
-    card['cost'] = {'calls': len(meter.calls), **tok, 'usd': meter.usd, 'sec': sec, **({'astra_tokens': sum(c.get('tokens') or 0 for c in meter.calls)} if ASTRA else {})}
+    toks = lambda ai: sum(c.get('tokens') or 0 for c in meter.calls if c['model'].startswith(ai))
+    card['cost'] = {'calls': len(meter.calls), **tok, 'usd': meter.usd, 'sec': sec, **({'astra_tokens': toks('gpt'), 'opus_tokens': toks('claude')} if ASTRA else {})}
     return card
 
 
@@ -834,7 +866,7 @@ def main():
         if c:
             done.append({'key': k, 'facts': c['check']['quotes']['n'], 'quotes_ok': c['check']['quotes']['ok'],
                          'retried': c['check']['quotes']['retried'], 'emptied': c['check']['quotes']['emptied'],
-                         'check_ok': c['check']['ok'], 'errors': c['check']['errors'][:5], 'usd': c['cost']['usd'], 'sec': c['cost']['sec']})
+                         'check_ok': c['check']['ok'], 'errors': c['check']['errors'][:5], **{k_: c['cost'].get(k_) for k_ in ('calls', 'in', 'cache_read', 'out', 'astra_tokens', 'opus_tokens')}, 'usd': c['cost']['usd'], 'sec': c['cost']['sec']})
         else:
             done.append({'key': k, 'failed': True})
     st = {'at': now().isoformat(timespec='seconds'), 'mode': 'test' if a.test else ('only' if a.only else 'auto'), 'cards': done, 'stop': stop,
