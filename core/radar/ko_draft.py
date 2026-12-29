@@ -292,14 +292,18 @@ def lane(ledger, jobs):
         # 12/12 11:25 석스님 "안티그래비티 한도가 찬 거지? 채팅쪽은 엄청 여유로워..gemini.. 그쪽으로 먼저 보내"
         # agy 한도면 → ① 제미나이 채팅 통로(gemchat)에 같은 지시를 보내고 결과를 기다림 → ② CHAT_WAIT_H 시간 안에 안 오면 GPT(codex)
         if it['who'] == 'gemini' and res.get('error') and QUOTA.search(res['error']):
-            st, chat = chat_route(it, instr, data)
+            # 12/29: 채팅 통로는 녹취가 공개 저장소를 거치므로 새로 보내지 않는다. 이미 온 답만 쓰고, 없으면 아스트라가 바로 잇는다
+            #        (10:23 석스님 "너무 빨리 연산이 차면 아스트라랑 오퍼스가 짐을 나눠져"). 비공개 길이 생기면 RADAR_CHAT=1
+            cid = f"t-radar-{it['key']}-{it['part']}-v{it['v']}"
+            open_chat = os.environ.get('RADAR_CHAT') == '1' or os.path.exists(os.path.join(CHAT_OUT, cid + '.md'))
+            st, chat = chat_route(it, instr, data) if open_chat else ('late', cid)
             if st == 'done':
                 res, engine = chat, 'gemchat'
             elif st == 'wait':
                 print(it['key'], it['part'], '제미나이 채팅에 보냄·기다리는 중 —', chat)
                 continue
             elif left() > 240:
-                print(it['key'], it['part'], f'제미나이 채팅 {CHAT_WAIT_H}시간 무응답 → GPT로 이어 씀')
+                print(it['key'], it['part'], '네온 한도 → 아스트라가 이어 씀')
                 res = run_gpt(instr, data, int(min(20 * 60, left() - 60)))
                 engine = 'gpt'
         if not res.get('error') and isinstance(res.get('data'), list):  # 목록으로 감싼 답(12/8 v2 일부)
