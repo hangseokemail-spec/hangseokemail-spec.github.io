@@ -110,7 +110,8 @@ def rpc(name, cmd, first, then, env=None, wait=25):
                 continue
             if isinstance(r, dict) and r.get('id') == m['id'] and ('result' in r or 'error' in r):
                 if 'error' in r:
-                    raise Miss(f'{name}이 한도를 주지 않음(로그인 확인)')
+                    n = (r['error'] or {}).get('code') if isinstance(r['error'], dict) else None   # 물음 꼴이 틀린 것(-32602)과 로그인 풀림을 가른다
+                    raise Miss(f'{name}이 한도를 주지 않음(' + (f'오류 {n}, 물음 꼴 확인)' if n in (-32600, -32601, -32602) else '로그인 확인)'))
                 return r['result']
     try:
         end = time.time() + wait
@@ -219,7 +220,7 @@ def grok_cmd(d):
 
 def grok_rpc():
     return grok_rows(rpc('grok', [exe('grok', '~/.grok/bin/grok', '~/.local/bin/grok'), 'agent', 'stdio'],
-                         {'protocolVersion': 1, 'clientCapabilities': {}}, [{'id': 2, 'method': '_x.ai/billing'}]))
+                         {'protocolVersion': 1, 'clientCapabilities': {}}, [{'id': 2, 'method': '_x.ai/billing', 'params': {}}]))
 
 
 def grok_rows(r):
