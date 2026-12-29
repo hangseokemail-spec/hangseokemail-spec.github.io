@@ -1,0 +1,14 @@
+{
+ "app": "brief",
+ "key": "2026-12-30",
+ "sha": "4f3ce87150c4f2acb8ee6e50d9b1c9a2bcff88846a9be7478fa3f8059754dc76",
+ "path": "core/brief/locked/2026-12-30.json",
+ "title": "구글, 내년 칩을 엔비디아만큼 찍을 계획",
+ "opens": "2026-12-30 08:27",
+ "at": "2026-12-30T08:37:29+09:00",
+ "checks": {
+  "lock": true,
+  "warns": 10,
+  "nums": 4
+ }
+}
