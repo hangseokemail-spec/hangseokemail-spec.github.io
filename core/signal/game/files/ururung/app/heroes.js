@@ -1,7 +1,7 @@
 // 영웅 셋의 기본 공격과 스킬. 스킬 둘은 같은 단추를 이어 누르면 세 단계로 이어지는 연속기다.
 // 단계마다: c 동작, s 동작 시간표, T 길이, cut 다음으로 넘어갈 수 있는 때, ev [몇 초에, 할 일], mv 매 장면 움직임
 import * as THREE from 'three';
-import {G,X,V,rnd,clamp,dirTo,fwd,angd,inp,later,haz,lasting,S16,calm} from './state.js';import {S} from './sound.js';import {lim,cx,hw} from './level.js';import {near,along,target,crowd,petal as PK,wispLight as BL,num,cutActive,stop,shake,flash,slowmo,hit,shout,boom} from './combat.js';import {parry,smash} from './mobs.js';import {T,behindHero} from './fx.js';import {HERO,paper} from './moves.js';
+import {G,X,V,rnd,clamp,dirTo,fwd,angd,inp,later,haz,lasting,S16,calm} from './state.js';import {S} from './sound.js';import {lim,cx,hw} from './level.js';import {near,along,target,crowd,petal as PK,wispLight as BL,num,cutActive,stop,shake,flash,slowmo,hit,shout,boom} from './combat.js';import {parry,smash} from './mobs.js';import {T,behindHero} from './fx.js';import {HERO,GEAR,paper} from './moves.js';import {skin} from './actor.js';
 export const me=()=>X.me,at=(r=0,y=0)=>V(X.me.pos.x,y,X.me.pos.z).add(fwd(X.me.yaw,r)),flat=p=>V(p.x,0,p.z);
 export function face(max=8){const m=me(),t=target(max);if(t)m.tyaw=m.yaw=dirTo(m.pos,t.pos);else if(inp.x||inp.y)m.tyaw=m.yaw=Math.atan2(inp.x,inp.y);return t}
 // 둥근 자리 안을 모두 때린다. 가시는 되돌리고 항아리는 깬다
@@ -68,16 +68,17 @@ const woongS2=[
  {n:'돌기둥 행진',c:'hammer',s:[[1,1.25,.12],[1.25,1.57,.09,'i'],[1.57,1.86,.28]],T:.49,cut:.32,armor:1,go(k){face(9);S.rock(0);me().pl=[]},mv(){me().v.multiplyScalar(.7)},ev:[[.2,k=>{const c=at(1.3);slam(c,1.8,1);area(c,1.9,8,{stopMs:40,up:6,color:'#ffc25a',snd:false});march(c,me().yaw,5,10,me().pl)}]]},
  {n:'기둥 터뜨리기',c:'slam',s:[[0,.55,.12,'o'],[1.2,1.5,.12],[1.5,1.78,.08,'i'],[1.78,2.4,.3]],T:.62,cut:.46,armor:1,go(){S.rock(1)},mv(){me().v.multiplyScalar(.7)},ev:[[.3,k=>{const l=me().pl||[],c=at(.6);me().pl=[];slam(c,2.4,2);area(c,2.6,12,{stopMs:50,up:7,color:'#ffc25a',big:true,snd:false});l.forEach((q,i)=>haz(i*S16*.8,()=>{q.e.kill=1;S.pop(i);X.fx.allyRocks(q.q,14,'#c3b8aa',10,.3);X.fx.ball(V(q.q.x,1.2,q.q.z),2.3,OR,.3);X.fx.ring(q.q,3,woongFloor,.3);X.fx.pillar(q.q,k.ex?1.5:1.1,k.ex?7:5,k.ex?OL:OR,.3);shake(.2);area(q.q,k.ex?2.8:2.4,k.ex?16.9:13,{stopMs:i==l.length-1?100:30,kb:4,up:8,color:'#ffc25a',size:1.9,from:q.q,big:i==l.length-1})}))}]]},
  {n:'망치 회오리',c:'s5',s:[[.6,.98,.12],[.92,1,1]],T:.86,cut:.8,armor:1,go(k){face(8);S.rock(2);k.y=me().yaw},mv(k,dt){const m=me();m.yaw+=dt*21;m.tyaw=m.yaw;const t=target(9),q=inp.x||inp.y?Math.atan2(inp.x,inp.y):t?dirTo(m.pos,t.pos):k.y;m.v.copy(fwd(q,5.2));pull(m.pos,4.4,3.4,dt);if(Math.random()<.9)X.fx.dust(m.pos,3,1.6)},ev:[0,1,2,3,4,5,6].map(i=>[.08+i*S16,k=>{const m=me(),last=i==6;i%2?S.hit(i):S.swing();X.fx.slash(m.pos,m.yaw,{r:3.6+i*.12,color:i%2?OL:OR,tilt:i%2?.1:-.08,life:.3,y:.8});X.fx.ring(m.pos,3.7,woongFloor,.25);area(m.pos,3.1,last?24:6.5,{stopMs:last?150:18,kb:last?11:.2,up:last?10:2.5,color:'#ffc25a',size:last?2.5:1.5,big:last,sh:last?.6:.1});if(last){slam(at(.2),3.4,3);G.fk=1}}])}];
-function bigHead(){const g=new THREE.BoxGeometry(4.6,2.6,2.6,3,3,3),p=g.attributes.position;for(let i=0;i<p.count;i++){const x=p.getX(i),y=p.getY(i),z=p.getZ(i),e=(Math.abs(x)>2.2)+(Math.abs(y)>1.2)+(Math.abs(z)>1.2),k=e==3?.8:e==2?.92:1.03+Math.sin(x*3+y*5+z*7)*.04;p.setXYZ(i,x*(e>1?k*1.02:1),y*k,z*k)}g.computeVertexNormals();return g}
-// 미리 데운 망치를 다시 쓰되 바닥 그림은 지금 스테이지의 것을 쓴다.
+// 미리 데운 망치를 다시 쓴다.
 export function bigHammer(){
  const stones=X.fx.stones;
  if(!stones.hammer){
-  const g=new THREE.Group(),hd=new THREE.Mesh(bigHead(),new THREE.MeshLambertMaterial({map:X.world.mt.a.floor.map,color:0xffffff,flatShading:true,emissive:0x4a2408})),b=new THREE.Mesh(new THREE.BoxGeometry(.55,2.75,2.75),new THREE.MeshLambertMaterial({color:0xffc23a,emissive:0x8a5000})),pl=new THREE.Mesh(new THREE.CylinderGeometry(.34,.4,9,8).translate(0,-4.5,0),new THREE.MeshLambertMaterial({color:0x7b4a2c}));g.add(hd,b,pl);g.rotation.order='YXZ';
+  // 웅이가 든 망치를 그대로 크게 키운다. 머리 가운데가 원점
+  const g=new THREE.Group(),K=4.85;GEAR.woong.updateWorldMatrix(true,true);const inv=GEAR.woong.matrixWorld.clone().invert();
+  GEAR.woong.traverse(o=>{if(o.isMesh){const e=o.geometry.clone().applyMatrix4(inv.clone().multiply(o.matrixWorld)).translate(0,-1.12,0).scale(K,K,K);g.add(new THREE.Mesh(e,skin({map:o.material.map,userData:{nk:o.material.normalMap||o.material.userData.nk}})))}});
+  g.rotation.order='YXZ';
   stones.setHammer(g);
  }
  const g=stones.hammer;
- g.children[0].material.map=X.world.mt.a.floor.map;
  g.position.set(0,0,0);g.rotation.set(0,0,0);g.scale.setScalar(1);
  for(const part of g.children)part.userData.cover.value=0;
  return g;

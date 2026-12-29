@@ -3,49 +3,34 @@ import * as THREE from 'three';
 // 웅이의 돌 색만 골라 같은 묶음에 섞인 수정, 얼음, 불씨는 그대로 둔다.
 export const stoneColors=new Set(['#8d8a82','#b7a895','#94877a','#c3b8aa','#a99e93','#b8aea2','#a08c76','#b9aa98','#a5958a','#c9c0b6','#aea292']);
 
-// 모든 스테이지의 gate 그림 중 이끼와 장식이 없는 돌 면. 밝기 평균을 1로 맞춰 원래 색에 곱한다.
-function grain(image){
- const c=document.createElement('canvas'),n=c.width=c.height=64,g=c.getContext('2d');
- g.drawImage(image,354,327,n,n,0,0,n,n);
- const pixels=g.getImageData(0,0,n,n),d=pixels.data;
- let sum=0,squares=0;
- for(let i=0;i<d.length;i+=4){
-  const l=Math.round(.213*d[i]+.715*d[i+1]+.072*d[i+2]);
-  d[i]=l;sum+=l;squares+=l*l;
- }
- const mean=sum/(n*n),gain=18/Math.sqrt(Math.max(1,squares/(n*n)-mean*mean));
- for(let i=0;i<d.length;i+=4)d[i]=d[i+1]=d[i+2]=128+THREE.MathUtils.clamp((d[i]-mean)*gain,-54,54);
- g.putImageData(pixels,0,0);
- const map=new THREE.CanvasTexture(c);
- map.wrapS=map.wrapT=THREE.MirroredRepeatWrapping;
- return map;
-}
+// 돌 결 그림(art/fxtex.py). 빨강은 밝기, 초록과 파랑은 기울기. 색은 웅이 망치와 같은 연보랏빛 회색. 물체의 세 방향에서 덮어 이음매가 없다
+const rockPic=new THREE.TextureLoader().load('assets/t_rock.webp',t=>{t.needsUpdate=true});
+rockPic.wrapS=rockPic.wrapT=THREE.RepeatWrapping;rockPic.anisotropy=4;
+
+// 둥근 면에 맺힌 빛을 그린 공 그림. 금붙이와 하트에 입힌다
+export const shine=(lo,mid,hi,rim)=>{const c=document.createElement('canvas');c.width=c.height=128;const g=c.getContext('2d'),r=g.createRadialGradient(46,38,2,64,64,64);r.addColorStop(0,'#fffdf0');r.addColorStop(.16,hi);r.addColorStop(.5,mid);r.addColorStop(.84,lo);r.addColorStop(1,rim);g.fillStyle=r;g.fillRect(0,0,128,128);g.globalAlpha=.5;g.strokeStyle='#fff';g.lineWidth=5;g.beginPath();g.arc(64,64,50,.5,1.5);g.stroke();const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;return new THREE.MeshMatcapMaterial({matcap:t})};
+export const GOLD=['#a85a08','#f2ac1e','#ffe680','#fff0a8'];
 
 // 밑면은 y=0, 가장 높은 점은 y=1. 넓은 기둥과 가는 뿔의 굵기를 따로 유지한다.
 function crag(n){
- const pos=[],uv=[],rings=[],width=n>5?[1,.94,.9,.82]:[1,.73,.44,.21];
- for(let j=0;j<4;j++){
-  const row=[];
-  for(let i=0;i<n;i++){
-   const a=2*Math.PI*i/n+j*.055,r=width[j]*(j? .95+.05*Math.cos(i*4+j):1);
-   const y=j===0?0:j===3?(i===0?1:.94+.04*Math.sin(i*5)):[0,.35,.76][j]+.065*Math.sin(i*4+j);
+ const pos=[],rings=[],J=6,m=n*2,wide=n>5,hash=(i,j)=>{const v=Math.sin(i*127.1+j*311.7+n*74.7)*43758.5453;return v-Math.floor(v)};
+ for(let j=0;j<=J;j++){
+  const row=[],v=j/J,w=wide?1-.18*v-.05*Math.sin(v*7):Math.pow(1-v,.8)*.96+.05;
+  for(let i=0;i<m;i++){
+   // 모서리는 살짝 깎이고 면은 층층이 떨어져 나간 모습
+   const a=Math.PI*(i+(i%2?.36:-.36)*.55)/n+v*.16,r=w*(.93+.12*hash(i>>1,j)+(j%2?.035:-.02));
+   const y=j==0?0:j==J?.90+.10*hash(i>>1,9)*(wide?1:.6):v*.92+.05*(hash(i>>1,j)-.5);
    row.push([r*Math.sin(a),y,r*Math.cos(a)]);
   }
   rings.push(row);
  }
- const side=(i,j)=>{const p=rings[j][i%n];pos.push(...p);uv.push(2*i/n,p[1]*1.6)};
- const cap=p=>{pos.push(...p);uv.push(.5+p[0]*.5,.5+p[2]*.5)};
- for(let i=0;i<n;i++){
-  for(let j=0;j<3;j++){
-   side(i,j);side(i+1,j);side(i,j+1);
-   side(i+1,j);side(i+1,j+1);side(i,j+1);
-  }
-  cap([0,0,0]);cap(rings[0][(i+1)%n]);cap(rings[0][i]);
-  cap([0,.98,0]);cap(rings[3][i]);cap(rings[3][(i+1)%n]);
+ const tri=(...q)=>{for(const p of q)pos.push(...p)};
+ for(let i=0;i<m;i++){const k=(i+1)%m;
+  for(let j=0;j<J;j++){const a=rings[j][i],b=rings[j][k],c=rings[j+1][i],d=rings[j+1][k];tri(a,b,c);tri(b,d,c)}
+  tri([0,wide?.94:1,0],rings[J][i],rings[J][k]);
  }
  const geo=new THREE.BufferGeometry();
  geo.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));
- geo.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));
  geo.computeVertexNormals();
  geo.userData.sides=n;
  return geo;
@@ -203,19 +188,36 @@ export class Stones{
  }
  warm(gate,renderer){
   const mat=this.material;
-  if(mat.map)return;
+  if(this.pattern)return;
   const gl=renderer.getContext(),samples=Math.max(1,gl.getParameter(gl.SAMPLES));
   const ranks=new THREE.DataTexture(blueRanks(),64,64,THREE.RedFormat);
   ranks.needsUpdate=true;
   renderer.initTexture(ranks);
   this.pattern={stoneRanks:{value:ranks},stoneSamples:{value:samples}};
   mat.alphaToCoverage=samples>1;
-  mat.map=grain(gate.material.map.image);
+  if(rockPic.image)renderer.initTexture(rockPic);
   mat.onBeforeCompile=s=>{
-   s.vertexShader='attribute float stoneGrain; varying float vGrain;\n'+s.vertexShader
-    .replace('#include <uv_vertex>','#include <uv_vertex>\nvGrain = stoneGrain;');
-   s.fragmentShader='varying float vGrain;\n'+s.fragmentShader
-    .replace('#include <map_fragment>','diffuseColor.rgb *= 1.0 + vGrain * (texture2D(map, vMapUv).r * (255.0 / 128.0) - 1.0);');
+   s.uniforms.rockPic={value:rockPic};
+   s.vertexShader='attribute float stoneGrain; varying float vGrain; varying vec3 vRock,vRockN; varying float vRockH;\n'+s.vertexShader
+    .replace('#include <begin_vertex>',`#include <begin_vertex>
+vGrain=stoneGrain;vec3 rs=vec3(1.);
+#ifdef USE_INSTANCING
+rs=vec3(length(instanceMatrix[0].xyz),length(instanceMatrix[1].xyz),length(instanceMatrix[2].xyz));
+vRockH=(instanceMatrix*vec4(position,1.)).y;
+#else
+vRockH=(modelMatrix*vec4(position,1.)).y;
+#endif
+vRock=position*rs+vec3(rs.x*3.7,0.,rs.y*2.3);vRockN=normal/max(rs,vec3(1e-4));`);
+   s.fragmentShader=`uniform sampler2D rockPic;varying float vGrain;varying vec3 vRock,vRockN;varying float vRockH;
+vec4 rockAt(vec3 p,vec3 n){vec3 w=pow(abs(normalize(n)),vec3(4.));w/=w.x+w.y+w.z;vec3 a=texture2D(rockPic,p.zy).rgb,b=texture2D(rockPic,p.xz).rgb,c=texture2D(rockPic,p.xy).rgb;a.yz-=.5;b.yz-=.5;c.yz-=.5;
+ return vec4(a.x*w.x+b.x*w.y+c.x*w.z,vec3(0.,a.z,a.y)*w.x+vec3(b.y,0.,b.z)*w.y+vec3(c.y,c.z,0.)*w.z);}
+`+s.fragmentShader
+    .replace('#include <map_fragment>',`vec4 rk=rockAt(vRock*.42,vRockN);
+diffuseColor.rgb*=mix(vec3(1.),mix(vec3(.36,.32,.47),vec3(1.62,1.54,1.48),smoothstep(.05,.95,rk.x)),vGrain);
+diffuseColor.rgb*=mix(1.,mix(.5,1.,smoothstep(0.,.55,vRockH)),step(.9,vGrain));`)
+    .replace('#include <normal_fragment_maps>',`#include <normal_fragment_maps>
+{vec3 sx=dFdx(-vViewPosition),sy=dFdy(-vViewPosition);vec3 r1=cross(sy,normal),r2=cross(normal,sx);float det=dot(sx,r1);float hx=dot(rk.yzw,dFdx(vRock)),hy=dot(rk.yzw,dFdy(vRock));
+normal=normalize(abs(det)*normal-sign(det)*(hx*r1+hy*r2)*2.2*vGrain);}`);
    cutShader(s,this.pattern);
   };
   mat.needsUpdate=true;
@@ -231,7 +233,7 @@ export class Stones{
    const cover=part.userData.cover={value:0};
    part.userData.points=profile(part.geometry);
    part.material.alphaToCoverage=this.material.alphaToCoverage;
-   part.material.onBeforeCompile=s=>cutShader(s,this.pattern,cover);
+   const own=part.material.onBeforeCompile;part.material.onBeforeCompile=s=>{own.call(part.material,s);cutShader(s,this.pattern,cover)};part.material.customProgramCacheKey=()=>'bigHammer'+!!part.material.normalMap;
   }
  }
  // 기존 이동, 회전, 수명은 원래 물체가 맡고, 같은 모양끼리 한 번에 그린다.

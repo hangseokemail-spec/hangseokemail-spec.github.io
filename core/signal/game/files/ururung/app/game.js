@@ -18,7 +18,7 @@ export async function setStage(no){if(ST?.no===no)return;$('#load').hidden=false
  try{const s=(await import(`./stages/s${no}.js`)).default;await load(s.files);
   if(world){clearAll();world.dispose();world=null}
   for(const k in X.M)if(!TEAM.includes(k)&&!s.files.includes(k)){X.M[k].scene.traverse(o=>{if(o.isMesh){o.geometry.dispose();o.material.map?.dispose();o.material.userData.nk?.dispose();o.material.dispose()}});delete X.M[k]}
-  X.echo=X.echoL=null;useStage(s);world=X.world=new World(scene);world.dress();buildHud();S.song(s.bgm);import(`./assets/${s.bgm||'bgm'}.js`).catch(()=>{});$('#stn').textContent=`${s.no}번 스테이지 ${s.name}`;await warm(s)}
+  X.echo=X.echoL=null;useStage(s);fx.leafy=!!s.look?.a?.earth;world=X.world=new World(scene);world.dress();buildHud();S.song(s.bgm);import(`./assets/${s.bgm||'bgm'}.js`).catch(()=>{});$('#stn').textContent=`${s.no}번 스테이지 ${s.name}`;await warm(s)}
  finally{G.mode=mode;$('#load').hidden=true}}
 const heroes={},trails=X.trails={};X.palIn=palIn;let sel='gaon';
 function mkHero(k){const g=X.M[k],h=HERO[k],m=g.scene;fit(m,h.h);const a=new Actor(m,Object.fromEntries(g.animations.map(c=>[c.name,c])),h.h);a.k=k;a.H=h;a.v=V();a.st='idle';a.inv=a.hurtT=a.dcd=0;a.y=0;WEAPON[k](a,skin);a.mask=heroMask(a);scene.add(a.g);trails[k]=new Trail(scene,h.c);return heroes[k]=a}
@@ -33,7 +33,7 @@ let dmo=null;export function demo(k,id){clearAll();fx.wipe();Object.assign(G,fre
 function dmSet(){const m=X.me;for(const f of X.foes)scene.remove(f.g);X.foes=[];m.pos.set(0,0,.6);m.yaw=m.tyaw=Math.PI;m.cycle('idle',1,.1);const kd=X.M.mob?'mob':ST.kinds[0];for(const[x,z]of[[-1.3,-2.4],[1.2,-2.7],[-.2,-3.7],[1.9,-4.6]]){const f=new Mob(x,z,kd,1);f.hp=f.max=1e6;f.K={...f.K,think(){}};X.foes.push(f)}}
 function demoUpd(dt){const m=X.me,d=dmo;if(m.grd&&m.st=='skill'&&m.sk.t>.22&&!m.sk.dm){m.sk.dm=1;X.onGuard?.(X.foes[0].pos)}if(m.st!='idle'||(d.w-=dt)>0)return;if(d.n<3){m.sl[0].cd=0;skill(0);d.n++;d.w=d.n<3?.1:1.7}else{d.n=0;d.w=.5;m.sl[0].i=m.sl[0].win=0;dmSet()}}
 const SLOT={gaon:['woong','cho'],woong:['gaon','cho'],cho:['woong','gaon']};
-export function choose(k,now){sel=k;const[a,b]=SLOT[k];for(const[q,x,z]of[[k,0,0],[a,-1.05,-2.2],[b,1.05,-2.2]]){const h=heroes[q];h.g.visible=true;h.to=V(x,0,z);if(now)h.pos.copy(h.to);h.tyaw=q==k?.2:x<0?.35:-.2;if(q!=k)h.cycle('idle',1)}const h=heroes[k];h.play(h.H.mv.show.c,h.H.mv.show.s,{fade:.08});h.showing=1;document.body.style.setProperty('--me',h.H.c);if(!now){fx.ring(V(),2.6,h.H.g||h.H.c,.5);fx.burst(V(0,.9,0),16,[h.H.c,'#fff'],{sp:5})}}
+export function choose(k,now){sel=k;const[a,b]=SLOT[k];for(const[q,x,z]of k=='woong'?[[k,.12,-1.05],[a,-1.32,-2],[b,1.18,-2.2]]:[[k,0,0],[a,-1.05,-2.2],[b,1.05,-2.2]]){const h=heroes[q];h.g.visible=true;h.to=V(x,0,z);if(now)h.pos.copy(h.to);h.tyaw=q==k?.2:x<0?.35:-.2;if(q!=k)h.cycle('idle',1)}const h=heroes[k];h.play(h.H.mv.show.c,h.H.mv.show.s,{fade:.08});h.showing=1;document.body.style.setProperty('--me',h.H.c);if(!now){fx.ring(V(),2.6,h.H.g||h.H.c,.5);fx.burst(V(0,.9,0),16,[h.H.c,'#fff'],{sp:5})}}
 // 결과 카메라가 현재 위치에서 보스 앞 20m까지 물러나는 동안의 시야.
 // W.put은 같은 소품을 묶어 그리므로 가리는 한 개의 행렬만 보관한다.
 const hiddenView=[];

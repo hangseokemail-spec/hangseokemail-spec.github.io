@@ -2,16 +2,18 @@
 import * as THREE from 'three';
 import {Stones,stoneColors} from './stone.js';
 const tex=(w,h,f)=>{const c=document.createElement('canvas');c.width=w;c.height=h;f(c.getContext('2d'),w,h);const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;return t};
+// 붓 자국, 갈라진 흙, 빛기둥 그림(만드는 코드 art/fxtex.py). 읽기 전에는 빈 그림이라 아무것도 그리지 않는다
+const pic=(n,rep)=>{const t=new THREE.TextureLoader().load('assets/'+n+'.webp',t=>{t.needsUpdate=true});t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=4;if(rep)t.wrapS=THREE.RepeatWrapping;return t};
 export const T={
  dot:tex(64,64,(g)=>{const r=g.createRadialGradient(32,32,0,32,32,32);r.addColorStop(0,'#fff');r.addColorStop(.25,'rgba(255,255,255,.85)');r.addColorStop(1,'rgba(255,255,255,0)');g.fillStyle=r;g.fillRect(0,0,64,64)}),
  rim:tex(128,128,(g)=>{const r=g.createRadialGradient(64,64,0,64,64,63);r.addColorStop(0,'rgba(255,255,255,.06)');r.addColorStop(.55,'rgba(255,255,255,.1)');r.addColorStop(.88,'rgba(255,255,255,.85)');r.addColorStop(1,'rgba(255,255,255,0)');g.fillStyle=r;g.fillRect(0,0,128,128)}),
  star:tex(128,128,(g)=>{g.translate(64,64);for(let i=0;i<8;i++){g.rotate(Math.PI/4);const L=i%2?36:62,r=g.createLinearGradient(0,0,L,0);r.addColorStop(0,'#fff');r.addColorStop(1,'rgba(255,255,255,0)');g.fillStyle=r;g.beginPath();g.moveTo(0,-7);g.lineTo(L,0);g.lineTo(0,7);g.fill()}}),
- arc:tex(256,64,(g,w,h)=>{for(let y=0;y<h;y++){const v=y/h;const a=Math.pow(v,2.4)*(v>.94?(1-v)/.06:1);const r=g.createLinearGradient(0,0,w,0);r.addColorStop(0,'rgba(255,255,255,0)');r.addColorStop(.75,`rgba(255,255,255,${a})`);r.addColorStop(.97,`rgba(255,255,255,${a})`);r.addColorStop(1,'rgba(255,255,255,0)');g.fillStyle=r;g.fillRect(0,y,w,1)}}),
- ring:tex(8,64,(g,w,h)=>{for(let y=0;y<h;y++){const v=y/h;g.fillStyle=`rgba(255,255,255,${v<.8?Math.pow(v/.8,3):1-(v-.8)/.2})`;g.fillRect(0,y,w,1)}}),
- moon:tex(128,256,(g,w,h)=>{g.translate(-26,128);for(let i=0;i<26;i++){const k=i/26;g.beginPath();g.arc(0,0,60+k*88,-1.12+k*.12,1.12-k*.12);g.lineWidth=5;g.strokeStyle=`rgba(255,255,255,${(k**2.6)*(k>.93?.75:1)})`;g.stroke()}}),
+ arc:pic('x_arc'),
+ ring:pic('x_ring',1),
+ moon:pic('x_moon'),
  flower:tex(256,256,(g)=>{g.translate(128,128);for(let k=0;k<2;k++)for(let i=0;i<8;i++){g.save();g.rotate(i/8*6.283+k*.39);const r=g.createLinearGradient(0,0,k?74:118,0);r.addColorStop(0,'rgba(255,255,255,.15)');r.addColorStop(.75,'rgba(255,255,255,.9)');r.addColorStop(1,'rgba(255,255,255,0)');g.fillStyle=r;g.beginPath();g.moveTo(8,0);g.quadraticCurveTo(k?40:70,k?-20:-34,k?74:118,0);g.quadraticCurveTo(k?40:70,k?20:34,8,0);g.fill();g.restore()}}),
  streak:tex(256,32,(g,w,h)=>{for(let y=0;y<h;y++){const v=1-Math.abs(y/h*2-1);const r=g.createLinearGradient(0,0,w,0);r.addColorStop(0,'rgba(255,255,255,0)');r.addColorStop(.85,`rgba(255,255,255,${v**1.6})`);r.addColorStop(1,'rgba(255,255,255,0)');g.fillStyle=r;g.fillRect(0,y,w,1)}}),
- crack:tex(256,256,(g)=>{g.translate(128,128);g.strokeStyle='#fff';g.lineCap='round';for(let i=0;i<11;i++){let a=i/11*6.283+Math.random()*.3,x=0,y=0;for(let k=0;k<7;k++){g.lineWidth=(7-k)*1.6;g.globalAlpha=1-k/8;g.beginPath();g.moveTo(x,y);a+=(Math.random()-.5)*.9;x+=Math.cos(a)*18;y+=Math.sin(a)*18;g.lineTo(x,y);g.stroke()}}}),
+ crack:pic('x_crack'),pil:pic('x_pil',1),leaf:pic('x_leaf'),dust:pic('x_dust'),
 };
 export const behindHero={stencilWrite:true,stencilFunc:THREE.NotEqualStencilFunc,stencilFuncMask:1,stencilRef:1,stencilWriteMask:0};
 const bl=(m,c)=>{m.blending=/^#f{3,6}$/i.test(c)?THREE.AdditiveBlending:THREE.NormalBlending};
@@ -269,17 +271,22 @@ export function heroMask(hero){
   }
  };
 }
-// 졸개 착지 원은 안쪽 75%에 T.dot의 가운데를 쓰고 바깥쪽만 흐린다.
-let landingDisc;
-function landingGeometry(){
- if(landingDisc)return landingDisc;
- const g=new THREE.RingGeometry(0,1,40,2),{position:p,uv}=g.attributes;
- for(let i=0;i<p.count;i++){
-  const x=p.getX(i),y=p.getY(i);
-  if(x*x+y*y<.9){p.setXY(i,x*1.5,y*1.5);uv.setXY(i,.5,.5)}
- }
- return landingDisc=g.rotateX(-Math.PI/2)
-}
+// 예고 모양. 바깥선은 밝고 굵게, 안쪽은 옅게 한 번에 그린다. 정점 색이 1보다 크면 같은 색이 더 밝아진다
+const shape={
+ circle:(a)=>Array.from({length:44},(_,i)=>{const q=i/44*6.2832;return[Math.sin(q)*a,Math.cos(q)*a]}),
+ fan:(a)=>[[0,0],...Array.from({length:27},(_,i)=>{const q=-1.05+i/26*2.1;return[Math.sin(q)*a,Math.cos(q)*a]})],
+ line:(a,b)=>[[-a/2,0],[-a/2,b],[a/2,b],[a/2,0]]};
+// 바깥부터 [안으로 들어간 거리 m, 색 곱하기 셋, 진하기]. 맨 바깥 가는 선은 거의 흰빛, 다음은 짙은 예고색, 안쪽은 옅게
+const LAY=[[0,1.5,5,45,0],[.03,1.5,5,45,1],[.085,1.5,5,45,1],[.12,1.15,1,1,1],[.24,1.15,1,1,.9],[.5,1,1,1,.46]];
+function warnGeo(n){const L=LAY.length,g=new THREE.BufferGeometry(),c=new Float32Array((n*L+1)*4),ix=[];
+ for(let l=0;l<L;l++)for(let i=0;i<n;i++){const j=(i+1)%n,p=l*n+i,q=l*n+j;c.set(LAY[l].slice(1),p*4);if(l<L-1)ix.push(p,q,p+n,q,q+n,p+n);else ix.push(p,q,n*L)}
+ c.set([1,1,1,.36],n*L*4);g.setAttribute('position',new THREE.BufferAttribute(new Float32Array((n*L+1)*3),3));g.setAttribute('color',new THREE.BufferAttribute(c,4));g.setIndex(ix);return g}
+function warnFit(g,pts){const n=pts.length,p=g.attributes.position;let sx=0,sz=0,min=1e9;for(const q of pts){sx+=q[0]/n;sz+=q[1]/n}
+ const nor=pts.map((q,i)=>{const r=pts[(i+1)%n],x=r[0]-q[0],z=r[1]-q[1],l=Math.hypot(x,z)||1;return[z/l,-x/l]});
+ for(let i=0;i<n;i++){const v=nor[i];min=Math.min(min,Math.abs((pts[i][0]-sx)*v[0]+(pts[i][1]-sz)*v[1]))}
+ const f=Math.min(1,min*.8/LAY[LAY.length-1][0]);
+ for(let i=0;i<n;i++){const u=nor[(i+n-1)%n],v=nor[i],k=Math.min(3,1/Math.max(.2,1+u[0]*v[0]+u[1]*v[1])),x=(u[0]+v[0])*k,z=(u[1]+v[1])*k;for(let l=0;l<LAY.length;l++)p.setXYZ(l*n+i,pts[i][0]+x*LAY[l][0]*f,0,pts[i][1]+z*LAY[l][0]*f)}
+ p.setXYZ(n*LAY.length,sx,0,sz);p.needsUpdate=true;g.computeBoundingSphere()}
 export class FX{
  constructor(scene){this.s=scene;this.live=[];this.pool={};
   const N=this.N=1400;this.i=0;const g=this.pg=new THREE.BufferGeometry();
@@ -299,13 +306,13 @@ export class FX{
  burst(pos,n,color,{sp=6,life=.45,size=.35,up=.5,grav=9}={}){for(let i=0;i<n;i++){const a=rnd(0,6.283),e=rnd(-.3,1)*up+.1,s=sp*rnd(.35,1);this.p(pos.x,pos.y,pos.z,Math.cos(a)*s,e*s*1.3,Math.sin(a)*s,life*rnd(.6,1.2),size*rnd(.5,1.2),Array.isArray(color)?color[i%color.length]:color,grav)}}
  dust(pos,n=8,r=.4,color='#cdbf9d'){for(let i=0;i<n;i++){const a=i/n*6.283+rnd(0,.5);this.p(pos.x+Math.cos(a)*r,.15,pos.z+Math.sin(a)*r,Math.cos(a)*rnd(1,3),rnd(.3,1.4),Math.sin(a)*rnd(1,3),rnd(.3,.6),rnd(.4,.9),'#b3946a',0,3)}}
  allyRocks(pos,n,color,sp,size){this.rocks(pos,n,color,sp,size,true)}
- rocks(pos,n,color='#8d8a82',sp=6,size=.22,mine=false){const grain=+stoneColors.has(color),mask=this.stones.mask;for(let i=0;i<n;i++){const k=this.ri=(this.ri+1)%this.RN,r=this.rk[k],a=rnd(0,6.283);r.l=rnd(.7,1.3);r.p.copy(pos);r.p.y=Math.max(.2,pos.y);r.v.set(Math.cos(a)*sp*rnd(.3,1),sp*rnd(.7,1.5),Math.sin(a)*sp*rnd(.3,1));r.r.set(rnd(0,6),rnd(0,6),0);r.s=size*rnd(.5,1.4);mask.setX(k,grain);this.stones.chip(k,mine);this.rock.setColorAt(k,this.col.set(color).multiplyScalar(rnd(.8,1.15)))}mask.needsUpdate=this.rock.instanceColor.needsUpdate=true}
- mesh(key,geo,map,color,life,upd,opt={}){let l=this.pool[key]||(this.pool[key]=[]),m=l.pop();if(!m){{const{rock,...o}=opt;m=new THREE.Mesh(geo(),rock?new THREE.MeshLambertMaterial({flatShading:true,color}):new THREE.MeshBasicMaterial({...add,map,stencilWrite:map===T.arc||map===T.moon||key=='pil',...o}))}m.renderOrder=6}m.userData.k=key;m.material.color.set(color);if(m.material.transparent)bl(m.material,color);m.material.opacity=1;m.rotation.set(0,0,0);m.scale.setScalar(1);m.visible=true;this.s.add(m);const e={m,t:0,life,upd};this.live.push(e);upd(m,0);return e}
+ rocks(pos,n,color='#8d8a82',sp=6,size=.22,mine=false){const grain=stoneColors.has(color)?1:.4,mask=this.stones.mask;for(let i=0;i<n;i++){const k=this.ri=(this.ri+1)%this.RN,r=this.rk[k],a=rnd(0,6.283);r.l=rnd(.7,1.3);r.p.copy(pos);r.p.y=Math.max(.2,pos.y);r.v.set(Math.cos(a)*sp*rnd(.3,1),sp*rnd(.7,1.5),Math.sin(a)*sp*rnd(.3,1));r.r.set(rnd(0,6),rnd(0,6),0);r.s=size*rnd(.5,1.4);mask.setX(k,grain);this.stones.chip(k,mine);this.rock.setColorAt(k,this.col.set(color).multiplyScalar(rnd(.8,1.15)))}mask.needsUpdate=this.rock.instanceColor.needsUpdate=true}
+ mesh(key,geo,map,color,life,upd,opt={}){let l=this.pool[key]||(this.pool[key]=[]),m=l.pop();if(!m){{const{rock,...o}=opt;m=new THREE.Mesh(geo(),rock?new THREE.MeshLambertMaterial({flatShading:true,color}):new THREE.MeshBasicMaterial({...add,map,stencilWrite:map===T.arc||map===T.moon||key=='pil',...o}));if(key=='pil')m.material.onBeforeCompile=q=>{q.vertexShader=q.vertexShader.replace('void main() {','varying float vF;void main() {vec3 fn=normalize(normalMatrix*normal),fv=normalize((modelViewMatrix*vec4(position,1.)).xyz);vF=abs(dot(fn,fv));');q.fragmentShader=q.fragmentShader.replace('void main() {','varying float vF;void main() {').replace('#include <alphatest_fragment>','diffuseColor.a*=smoothstep(.05,.6,vF);\n#include <alphatest_fragment>')}}m.renderOrder=6}m.userData.k=key;m.material.color.set(color);if(m.material.transparent)bl(m.material,color);m.material.opacity=1;m.rotation.set(0,0,0);m.scale.setScalar(1);m.visible=true;this.s.add(m);const e={m,t:0,life,upd};this.live.push(e);upd(m,0);return e}
  slash(pos,yaw,{r=2,color='#7ff5ea',tilt=0,flip=1,life=.2,ang=3.6,y=.9}={}){for(const[k,c,w]of[[1,color,1],[.97,'#ffffff',.38]])this.mesh('arc'+ang,()=>arcGeo(.45,1,ang),T.arc,c,life,(m,t)=>{m.position.set(pos.x,pos.y+y,pos.z);m.rotation.order='YXZ';m.rotation.set(0,yaw+flip*(-.9+t*1.5),tilt);m.scale.set(r*k*flip*(0.8+t*.35),1,r*k*(0.8+t*.35));m.material.opacity=w*(1-t*t)*1.0})}
  ring(pos,r,color,life=.4,y=.06,r0=.1){this.mesh('ring',()=>arcGeo(.7,1,6.2832,48),T.ring,color,life,(m,t)=>{const e=1-(1-t)**3;m.position.set(pos.x,y,pos.z);m.scale.setScalar(r*(r0+e*(1-r0)));m.material.opacity=1-t})}
  star(pos,size,color='#fff',life=.13){const a=rnd(0,3);const l=this.pool.star||(this.pool.star=[]);let m=l.pop();if(!m){m=new THREE.Sprite(new THREE.SpriteMaterial({...add,map:T.star,depthTest:false}));m.renderOrder=9}m.userData.k='star';m.material.color.set(color);bl(m.material,color);m.position.copy(pos);this.s.add(m);m.visible=true;const e={m,t:0,life,upd:(m,t)=>{m.material.rotation=a;m.scale.setScalar(size*(.6+.6*Math.sqrt(t)));m.material.opacity=1-t*t}};e.upd(m,0);this.live.push(e)}
  crack(pos,r,color='#fff1ab',life=1.6){const a=rnd(0,6);this.mesh('crack',()=>new THREE.PlaneGeometry(2,2).rotateX(-Math.PI/2),T.crack,color,life,(m,t)=>{m.position.set(pos.x,.05,pos.z);m.rotation.y=a;m.scale.setScalar(r*Math.min(1,.5+t*8));m.material.opacity=(1-t)})}
- pillar(pos,r,h,color,life=.5){this.mesh('pil',()=>{const g=new THREE.CylinderGeometry(1,1,1,20,1,true).translate(0,.5,0);return g},T.ring,color,life,(m,t)=>{m.position.set(pos.x,0,pos.z);m.scale.set(r*(1-t*.7),h*(.3+.7*Math.min(1,t*6)),r*(1-t*.7));m.material.opacity=(1-t)*.9})}
+ pillar(pos,r,h,color,life=.5){this.mesh('pil',()=>{const g=new THREE.CylinderGeometry(1,1,1,20,1,true).translate(0,.5,0);return g},T.pil,color,life,(m,t)=>{m.position.set(pos.x,0,pos.z);m.rotation.y=pos.x*7+t*1.2;m.scale.set(r*(1-t*.7),h*(.3+.7*Math.min(1,t*6)),r*(1-t*.7));m.material.opacity=(1-t)*.9})}
  // 길게 긋는 빛줄기: 돌진한 자리, 날아가는 불빛
  // 필살기 때 백 개 넘게 겹치므로 한 번에 모아 그린다(stk). 흰빛은 더하고 색 있는 빛은 덮는다
  streak(a,b,w,color,life=.3,y=1){const d=Math.hypot(b.x-a.x,b.z-a.z)||.1,yaw=Math.atan2(b.x-a.x,b.z-a.z);this.sk.push({x:a.x,y:a.y+y,z:a.z,yaw:yaw-Math.PI/2,d,w,color,life,t:0});if(this.sk.length>this.SN/2)this.sk.shift()}
@@ -328,11 +335,16 @@ export class FX{
  // 터지는 순간의 빛 테두리: 가운데가 비어 있어 영웅과 몬스터를 가리지 않는다
  ball(pos,r,color,life=.3){const l=this.pool.ball||(this.pool.ball=[]);let m=l.pop();if(!m){m=new THREE.Sprite(new THREE.SpriteMaterial({...add,map:T.rim,depthTest:false}));m.renderOrder=6}m.userData.k='ball';m.material.color.set(color);bl(m.material,color);m.position.copy(pos);this.s.add(m);m.visible=true;const e={m,t:0,life,upd:(m,t)=>{m.scale.setScalar(2*r*(.35+.65*(1-(1-t)**4)));m.material.opacity=(1-t)**1.4*.9}};e.upd(m,0);this.live.push(e)}
  // 위험 표시: 원, 부채, 길. 차오르는 안쪽이 다 차면 터진다
- warn(kind,pos,yaw,a,b,life,color='#ff7a1e',landing=false){const G=landing?landingGeometry:{circle:()=>new THREE.CircleGeometry(1,40).rotateX(-Math.PI/2),fan:()=>new THREE.CircleGeometry(1,30,Math.PI/2-1.05,2.1).rotateX(-Math.PI/2).rotateY(Math.PI),line:()=>new THREE.PlaneGeometry(1,1).rotateX(-Math.PI/2).translate(0,0,.5)}[kind];
-  const key=landing?'landing':'w'+kind,map=landing?T.dot:null;
-  const sc=(m,k)=>kind=='line'?m.scale.set(a,1,b*k):m.scale.setScalar(a*k);const o={blending:THREE.NormalBlending,depthTest:true};
-  const e1=this.mesh(key,G,map,color,life,(m,t)=>{m.position.set(pos.x,.04,pos.z);m.rotation.y=yaw;sc(m,1);m.material.opacity=.26+.08*Math.sin(t*life*22)},o);
-  const e2=this.mesh(key,G,map,color,life,(m,t)=>{m.position.set(pos.x,.05,pos.z);m.rotation.y=yaw;sc(m,Math.max(.01,t));m.material.opacity=.5},o);
+ warn(kind,pos,yaw,a,b,life,color='#ff7a1e',landing=false){
+  // 졸개가 떨어질 자리: 짙어지는 그림자와 모여드는 낙엽(다른 곳은 흙먼지). 다치지 않는 자리라 예고색을 쓰지 않는다
+  if(landing){const G=()=>new THREE.PlaneGeometry(2,2).rotateX(-Math.PI/2),o={blending:THREE.NormalBlending,depthTest:true},y=rnd(0,6),lf=this.leafy;
+   const e1=this.mesh('landS',G,T.dot,'#140c08',life,(m,t)=>{m.position.set(pos.x,.04,pos.z);m.scale.setScalar(a*(1.5-.45*t));m.material.opacity=.2+.55*t},o);
+   const e2=this.mesh(lf?'landL':'landD',G,lf?T.leaf:T.dust,lf?'#ffffff':color,life,(m,t)=>{m.position.set(pos.x,.06+.25*t*(1-t),pos.z);m.rotation.y=y+t*2.4;m.scale.setScalar(a*(1.95-.75*t));m.material.blending=THREE.NormalBlending;m.material.opacity=Math.min(1,t*5)*(lf?1:.8)},o);
+   e1.sim=e2.sim=e1.foe=e2.foe=true;e1.wk={kind,pos,yaw,a,b};return[e1,e2]}
+  const G={circle:()=>new THREE.CircleGeometry(1,40).rotateX(-Math.PI/2),fan:()=>new THREE.CircleGeometry(1,30,Math.PI/2-1.05,2.1).rotateX(-Math.PI/2).rotateY(Math.PI),line:()=>new THREE.PlaneGeometry(1,1).rotateX(-Math.PI/2).translate(0,0,.5)}[kind];
+  const sc=(m,k)=>kind=='line'?m.scale.set(a,1,b*k):m.scale.setScalar(a*k);const o={blending:THREE.NormalBlending,depthTest:true},pts=shape[kind](a,b);
+  const e1=this.mesh('wr'+kind,()=>warnGeo(pts.length),null,color,life,(m,t)=>{m.position.set(pos.x,.055,pos.z);m.rotation.y=yaw;m.material.opacity=.88+.12*Math.sin(t*life*22)},{...o,vertexColors:true});warnFit(e1.m.geometry,pts);
+  const e2=this.mesh('w'+kind,G,null,color,life,(m,t)=>{m.position.set(pos.x,.045,pos.z);m.rotation.y=yaw;sc(m,Math.max(.01,t));m.material.opacity=.5},o);
   // 부채 예고는 바닥의 기술 고리와 균열(6) 위에 그린다.
   if(kind=='fan')e1.m.renderOrder=e2.m.renderOrder=7;
   e1.sim=e2.sim=e1.foe=e2.foe=true;e1.wk={kind,pos,yaw,a,b};return[e1,e2]}
@@ -344,6 +356,11 @@ export class FX{
   let any=0;for(let i=0;i<this.RN;i++){const r=this.rk[i];if(r.l<=0)continue;any=1;r.l-=dt;r.v.y-=20*dt;r.p.addScaledVector(r.v,dt);if(r.p.y<.1){r.p.y=.1;r.v.y*=-.35;r.v.x*=.6;r.v.z*=.6}r.r.x+=dt*7;r.r.y+=dt*5;this.o.position.copy(r.p);this.o.rotation.copy(r.r);this.o.scale.setScalar(r.l>0?r.s*Math.min(1,r.l*4):0);this.o.updateMatrix();this.rock.setMatrixAt(i,this.o.matrix)}if(any)this.rock.instanceMatrix.needsUpdate=true}
 }
 
-export class Trail{constructor(scene,color,n=16){this.n=n;this.a=[];const g=this.g=new THREE.BufferGeometry();this.p=new Float32Array(n*6);this.c=new Float32Array(n*8);g.setAttribute('position',new THREE.BufferAttribute(this.p,3).setUsage(35048));g.setAttribute('color',new THREE.BufferAttribute(this.c,4).setUsage(35048));const ix=[];for(let i=0;i<n-1;i++){const k=i*2;ix.push(k,k+1,k+2,k+1,k+3,k+2)}g.setIndex(ix);this.m=new THREE.Mesh(g,new THREE.MeshBasicMaterial({...add,vertexColors:true,color}));this.m.frustumCulled=false;this.m.renderOrder=7;scene.add(this.m);this.on=0}
- push(base,tip,on,dt){this.on+=((on?1:0)-this.on)*Math.min(1,dt*(on?40:9));this.a.unshift([base.clone(),tip.clone(),this.on]);if(this.a.length>this.n)this.a.pop();this.m.visible=this.on>.03;if(!this.m.visible)return;for(let i=0;i<this.n;i++){const q=this.a[Math.min(i,this.a.length-1)],k=(1-i/(this.n-1))**1.5*q[2];this.p.set([q[0].x,q[0].y,q[0].z,q[1].x,q[1].y,q[1].z],i*6);this.c.set([1,1,1,k*.12,1,1,1,k*.85],i*8)}this.g.attributes.position.needsUpdate=this.g.attributes.color.needsUpdate=true}
+// 무기가 지나간 자리. 지난 자리들을 부드러운 곡선으로 잇고 붓 자국 결을 입힌다
+const TS=4;export class Trail{constructor(scene,color,n=16){this.n=n;this.a=[];const N=this.N=(n-1)*TS+1,g=this.g=new THREE.BufferGeometry(),uv=new Float32Array(N*4);this.p=new Float32Array(N*6);this.c=new Float32Array(N*8);g.setAttribute('position',new THREE.BufferAttribute(this.p,3).setUsage(35048));g.setAttribute('color',new THREE.BufferAttribute(this.c,4).setUsage(35048));const ix=[];for(let i=0;i<N;i++){uv.set([.96-.86*i/(N-1),.96,.96-.86*i/(N-1),.06],i*4);if(i<N-1){const k=i*2;ix.push(k,k+1,k+2,k+1,k+3,k+2)}}g.setAttribute('uv',new THREE.BufferAttribute(uv,2));g.setIndex(ix);this.m=new THREE.Mesh(g,new THREE.MeshBasicMaterial({...add,map:T.arc,vertexColors:true,color}));this.m.frustumCulled=false;this.m.renderOrder=7;scene.add(this.m);this.on=0}
+ push(base,tip,on,dt){this.on+=((on?1:0)-this.on)*Math.min(1,dt*(on?40:9));this.a.unshift([base.clone(),tip.clone(),this.on]);if(this.a.length>this.n)this.a.pop();this.m.visible=this.on>.03;if(!this.m.visible)return;const a=this.a,L=a.length-1,at=i=>a[Math.max(0,Math.min(L,i))];
+  for(let j=0;j<this.N;j++){const i=j/TS|0,t=j/TS-i,q0=at(i-1),q1=at(i),q2=at(i+1),q3=at(i+2),t2=t*t,t3=t2*t,w0=(1-3*t+3*t2-t3)/6,w1=(4-6*t2+3*t3)/6,w2=(1+3*t+3*t2-3*t3)/6,w3=t3/6;
+   for(let s=0;s<2;s++){const o=j*6+s*3;for(const[k,x]of[[0,'x'],[1,'y'],[2,'z']])this.p[o+k]=q0[s][x]*w0+q1[s][x]*w1+q2[s][x]*w2+q3[s][x]*w3}
+   const k=(1-j/(this.N-1))**1.2*(q1[2]+(q2[2]-q1[2])*t);this.c.set([1,1,1,k*.22,1,1,1,k],j*8)}
+  this.g.attributes.position.needsUpdate=this.g.attributes.color.needsUpdate=true}
  clear(){this.a=[];this.on=0;this.m.visible=false}}

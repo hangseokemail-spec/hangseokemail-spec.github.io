@@ -1,6 +1,6 @@
 // 졸개들. 크기와 움직임이 서로 달라 때리는 맛도 다르다
 // 도톨이(폴짝), 구르는 도톨이, 밤톨이(가시 쏘기), 박쥐(내리꽂기), 두꺼비바위(앞이 단단함), 왕도톨이
-import * as THREE from 'three';
+import * as THREE from 'three';import {shine,GOLD} from './stone.js';
 import {G,X,ENV,DIFF,V,rnd,clamp,dirTo,fwd,angd,fit,later,S16} from './state.js';import {S} from './sound.js';import {skin} from './actor.js';import {ST,lim,cx,hw} from './level.js';import {num,stop,shake,boom,hurt,say,slowmo,hit} from './combat.js';import {T} from './fx.js';
 // 수정 끝은 연한 보라로 밝다. 둘레와 밝기가 같은 곳에서도 보이게
 const tipGlow=s=>{s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\nvarying float vTip;').replace('#include <begin_vertex>','#include <begin_vertex>\nvTip=uv.y;');s.fragmentShader=s.fragmentShader.replace('#include <common>','#include <common>\nvarying float vTip;').replace('#include <opaque_fragment>','outgoingLight=mix(outgoingLight,vec3(.72,.55,1.),smoothstep(.55,.8,vTip)*.9);\n#include <opaque_fragment>')};
@@ -19,7 +19,7 @@ export const aiming=()=>X.foes.filter(o=>o.st=='aim').length+(ST.bal?.calm||0);
 export class Mob{
  constructor(x,z,kind,sz=1,drop=0){const K=this.K=KIND[kind],src=X.M[K.m]?.scene||(K.src||=K.mk());if(!src.userData.fit){fit(src,1);src.userData.fit=1}const m=src.clone(true);this.mts=[];this.g=new THREE.Group();this.b=new THREE.Group();this.g.add(this.b);this.b.add(m);m.traverse(o=>{if(o.isMesh){o.material=skin(o.material);this.mts.push(o.material);if(K.tint)o.material.color.set(K.tint)}});
   if(K.cr){this.cr=crystal(K.cr[0]);this.cr.position.set(K.cr[1],K.cr[2],K.cr[3]);this.b.add(this.cr)}else if(kind!='run'&&K.cr!==0){this.cr=crystal(kind=='toad'?.36:.28);this.cr.position.set(kind=='bat'?0:.26,kind=='bat'?.86:.72,kind=='bat'?-.05:.05);this.cr.rotation.z=kind=='bat'?0:-.5;this.b.add(this.cr)}
-  blobM||=new THREE.MeshBasicMaterial({map:T.dot,color:0x120a1a,transparent:true,opacity:.62,depthWrite:false});this.bl=new THREE.Mesh(blobG,blobM);this.bl.position.y=.05;this.bl.renderOrder=1;this.g.add(this.bl);
+  blobM||=new THREE.MeshBasicMaterial({map:T.dot,color:0x120a1a,transparent:true,opacity:.82,depthWrite:false});this.bl=new THREE.Mesh(blobG,blobM);this.bl.position.y=.05;this.bl.renderOrder=1;this.g.add(this.bl);
   this.pos=this.g.position;this.pos.set(x,0,z);this.kind=kind;this.sz=sz;this.h=sz;this.r=(K.r||(kind=='bat'?.5:.52))*sz;this.big=!!K.big;this.hvy=!!K.heavy;this.hp=K.hp*(kind=='mob'&&sz<.9?.38:1)*DIFF[G.df].hp*(ST.bal?.mob||1);this.max=this.hp;this.v=V();this.vy=0;this.fly=K.fly||0;this.y=drop||this.fly;this.on=true;this.t=rnd(.7,1.9);this.st='go';this.ph=rnd(0,6);this.sq=this.sqv=this.flash=this.shake=this.roll=this.yaw=this.pitch=this.spin=0;this.g.scale.setScalar(sz);X.scene.add(this.g);K.init?.(this);
   if(drop)X.fx.warn('circle',this.pos.clone(),0,this.r+.5,0,Math.sqrt(drop/10),'#bfeaff',true);else X.fx.dust(this.pos,6,.4)}
  punch(v){this.sqv+=v*1.6}
@@ -84,8 +84,12 @@ export function shotsUpd(dt){const me=X.me;for(let i=X.shots.length-1;i>=0;i--){
 // 가까운 가시를 쳐서 되돌린다
 export function parry(p,r){for(const s of X.shots)if(!s.mine&&Math.hypot(s.p.x-p.x,s.p.z-p.z)<r){s.mine=1;const f=X.foes.filter(f=>f.on).sort((a,b)=>a.pos.distanceTo(s.p)-b.pos.distanceTo(s.p))[0],a=f?dirTo(s.p,f.pos):X.me.yaw;s.v.copy(fwd(a,17));s.m.rotation.y=a;s.t=0;s.dmg=s.o.dmg||14;s.o.back?.(s);G.reflect++;S.jar();num(s.p.clone(),'받아치기!','#7ff5ea',1.25);X.fx.star(s.p,2.2,'#7ff5ea',.18)}}
 // ---------- 떨어진 것 줍기: 하트와 별 조각 ----------
-const hs=new THREE.Shape();hs.moveTo(0,-.32);hs.bezierCurveTo(-.55,.05,-.38,.42,0,.18);hs.bezierCurveTo(.38,.42,.55,.05,0,-.32);const st=new THREE.Shape();for(let i=0;i<10;i++){const a=i/10*6.283+Math.PI/2,r=i%2?.16:.36;i?st.lineTo(Math.cos(a)*r,Math.sin(a)*r):st.moveTo(Math.cos(a)*r,Math.sin(a)*r)}
-const dG={heart:new THREE.ExtrudeGeometry(hs,{depth:.12,bevelSize:.04,bevelThickness:.04,bevelSegments:1}).translate(0,0,-.06),star:new THREE.ExtrudeGeometry(st,{depth:.1,bevelSize:.03,bevelThickness:.03,bevelSegments:1}).translate(0,0,-.05)},dM={heart:new THREE.MeshLambertMaterial({color:0xff5a6e,emissive:0x8a1024}),star:new THREE.MeshLambertMaterial({color:0xffd84d,emissive:0x8a5a00})};
+// 금빛 별과 붉은 하트. 두툼하게 깎은 모서리에 빛이 맺히도록, 둘레의 밝기를 그린 공 그림을 입힌다
+// 하트는 공을 눌러 빚은 통통한 모양
+const puff=()=>{const g=new THREE.SphereGeometry(1,22,16),p=g.attributes.position;for(let i=0;i<p.count;i++){const x=p.getX(i),y=p.getY(i),z=p.getZ(i);p.setXYZ(i,x*.36*(1-.12*Math.max(0,-y)),(y*.92+Math.sqrt(Math.abs(x)+.004)*.62-.3)*.33,z*.21*(1+.25*y))}g.computeVertexNormals();return g};
+// 별은 가운데가 솟은 다섯 모서리로 깎아 돌 때마다 면이 번갈아 반짝인다
+function cutStar(){const v=[],R=.42,q=.2,z=.17,e=.05;for(const s of[1,-1])for(let i=0;i<10;i++){const p=k=>{const a=k/10*6.283+Math.PI/2,r=k%2?q:R;return[Math.cos(a)*r,Math.sin(a)*r]},a=p(i),b=p(i+1),A=[...a,s*e],B=[...b,s*e],C=[0,0,s*z];v.push(...(s>0?[...A,...B,...C]:[...B,...A,...C]));if(s>0)v.push(...a,-e,...b,-e,...B,...a,-e,...B,...A)}const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(v,3));g.computeVertexNormals();return g}
+const dG={heart:puff(),star:cutStar()},dM={heart:shine('#a01232','#f0405c','#ff9aa6','#ffc0a0'),star:shine(...GOLD)};
 export function mkDrop(p,k){const m=new THREE.Mesh(dG[k],dM[k]);m.position.set(p.x,.7,p.z);X.scene.add(m);return{m,k,t:0,vy:6,y:.7}}
 // ---------- 항아리: 치면 깨지고 가끔 하트가 나온다 ----------
 export function mkJar(u,off){const src=X.M.jar.scene;if(!src.userData.fit){fit(src,1);src.userData.fit=1}const m=src.clone(true),g=new THREE.Group();g.add(m);m.traverse(o=>{if(o.isMesh){o.material=new THREE.MeshLambertMaterial({map:o.material.map});o.castShadow=true}});g.position.set(cx(-u)+off*(hw(-u)-.6),0,-u);g.rotation.y=rnd(-.6,.6);g.scale.setScalar(rnd(.85,1.1));X.scene.add(g);X.jars.push({g,p:g.position})}

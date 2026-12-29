@@ -1,6 +1,6 @@
 // 무거운 망치를 드는 법. 쉴 때와 달릴 때는 어깨에 메고, 휘두를 때는 머리가 땅 위에서 멈춘다.
 // 동작 자료는 그대로 두고, 매 장면 동작이 정해진 뒤에 오른팔과 손목만 고쳐 쓴다. 맞는 때와 길이는 바뀌지 않는다.
-import * as THREE from 'three';
+import * as THREE from 'three';import {G} from './state.js';
 const V=()=>new THREE.Vector3(),Q=()=>new THREE.Quaternion(),UP=new THREE.Vector3(0,1,0);
 const REST={idle:1,joy:1,run:1};           // 어깨에 메는 동작
 const FLOOR=-.035;                         // 머리가 흙에 살짝 묻히는 깊이(미터)
@@ -36,10 +36,10 @@ export function heavyGrip(a,w,box,carry=true){
    e.multiplyScalar(H).addScaledVector(d,A);turn(arm,q.setFromUnitVectors(p1.sub(p0).normalize(),e.normalize()),k);
    fore.getWorldPosition(p1);hand.getWorldPosition(p2);turn(fore,q.setFromUnitVectors(p2.sub(p1).normalize(),t.sub(p1).normalize()),k);
    // 자루는 어깨 너머 뒤로, 머리의 때리는 면은 앞뒤로
-   local(y,...CARRY.dir).normalize();local(x,0,0,1);x.addScaledVector(y,-x.dot(y)).normalize();z.crossVectors(x,y);wq.setFromRotationMatrix(m.makeBasis(x,y,z));
+   local(y,...(G.mode=='title'?CARRY.show:CARRY.dir)).normalize();local(x,0,0,1);x.addScaledVector(y,-x.dot(y)).normalize();z.crossVectors(x,y);wq.setFromRotationMatrix(m.makeBasis(x,y,z));
    hand.getWorldQuaternion(hq);w.getWorldQuaternion(rel);q.copy(wq).multiply(rel.invert());turn(hand,q,k)}
   // 땅에 닿으면 자루를 눕혀 머리가 땅 위에 놓이게 한다
   w.updateWorldMatrix(true,false);m.copy(w.matrixWorld);hand.getWorldPosition(h);q.identity();
   if(low(q)<FLOOR){d.set(0,1,0).transformDirection(m);e.set(d.x,0,d.z);e.add(local(x,-.12,0,.3));e.normalize();e.y=1.7;e.normalize();wq.setFromUnitVectors(d,e);let lo=0,hi=1;for(let i=0;i<9;i++){const s=(lo+hi)/2;q.identity().slerp(wq,s);low(q)<FLOOR?lo=s:hi=s}q.identity().slerp(wq,hi);turn(hand,q)}
   for(const f of fx)f.end()}}
-export const CARRY={hand:[-.16,-.2,.26],elbow:[-.6,-1,.1],dir:[-.26,.8,-.55]};
+export const CARRY={hand:[-.16,-.2,.26],elbow:[-.6,-1,.1],dir:[-.26,.8,-.55],show:[-.12,.42,-.9]};
