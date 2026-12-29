@@ -9,6 +9,7 @@
         폴더 안의 글.json, 짝.json, 아스트라.json, 오퍼스.json, 고침.json을 읽어 원고를 만든다
         아스트라.json = {"rank": ["다", …], "same": [["가","사"]], "wrong": [{"id","said","right","url"}], "unknown": […], "late": ["라"], "cut": {"마": "이유"}}
         오퍼스.json   = {"rank", "same", "edit": {"가": {"title","what","why","watch","body","big","fig"}}, "cut": {}, "editorial": {"title","text":[""],"essay":["문단",…]}}
+        총평.json     = {"model","title","text":[""],"essay":["문단",…],"left":{"뺀 큰 소식":"까닭"}}. 있으면 이것이 총평이다(12/29 21:38 석스님 표로 페이블이 씀). 없으면 오퍼스.json의 editorial
         cut은 "미국 주식 투자자가 왜 이 글을 봐야 하나"에 설득되지 않은 글. 한쪽만 적어도 순위와 상관없이 싣지 않는다(12/29 13:19 석스님)
         고침.json     = {"wrong": ["0번 지적을 어떻게 했는지", …], "unknown": ["…"], "put": [{"id": "가"나 "총평", "from": "…", "to": "…"}], "drop": {"라": "이유"}, "src": {"가": [{"name","url","at"}]}}
         실을 글의 지적(wrong, unknown)마다 어떻게 했는지 한 줄이 있어야 '대조함' 표시를 넣는다. 윤문에서 숫자가 바뀐 글이 있으면 멈춘다
@@ -125,6 +126,19 @@ def build(items, pair, A, B, F, ed):
     return {'summary': ' '.join(ed4['text']), 'meaning': {'line': hot[0]['title']}, 'editorial': ed4, 'hot': hot}, order
 
 
+def essay(d, B):
+    """총평.json이 있으면 총평을 그것으로 바꾼다. 화면에 실을 칸만 옮긴다(model, left는 심사용)"""
+    p = os.path.join(d, '총평.json')
+    if os.path.exists(p):
+        with open(p, encoding='utf-8') as f:
+            e = json.load(f)
+        B = {**B, 'editorial': {k: e[k] for k in ('title', 'text', 'essay')}}
+        print('총평:', e.get('model') or '모델 이름이 안 적힘')
+    if not B.get('editorial'):
+        raise SystemExit('총평이 없음: 총평.json도 오퍼스.json의 editorial도 없다')
+    return B
+
+
 def selftest():
     items = [{'writer': w, 'title': f't{i}', 'body': f'b{i}'} for i, w in enumerate(['오퍼스', '아스트라', '네온', '피클'])]
     t, p = blind(items, 1)
@@ -154,6 +168,12 @@ def selftest():
             raise AssertionError
         except SystemExit:
             pass
+    import tempfile
+    with tempfile.TemporaryDirectory() as d:
+        assert essay(d, B)['editorial'] == B['editorial']
+        with open(os.path.join(d, '총평.json'), 'w', encoding='utf-8') as f:
+            json.dump({'model': 'm', 'title': 't', 'text': ['x'], 'essay': ['y'], 'left': {'a': 'b'}}, f)
+        assert essay(d, {'rank': []})['editorial'] == {'title': 't', 'text': ['x'], 'essay': ['y']}
     print('rank4 시험 통과')
     return 0
 
@@ -171,7 +191,7 @@ def main():
     if c[:1] == ['front'] and len(c) == 4:
         q = lambda n: rd(os.path.join(c[1], n))  # noqa: E731
         fix = q('고침.json') if os.path.exists(os.path.join(c[1], '고침.json')) else {}
-        f, order = build(q('글.json'), q('짝.json'), q('아스트라.json'), q('오퍼스.json'), fix, c[2])
+        f, order = build(q('글.json'), q('짝.json'), q('아스트라.json'), essay(c[1], q('오퍼스.json')), fix, c[2])
         json.dump({'layout': 4, 'edition': c[2], 'front': f}, open(c[3], 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
         for o in order:
             print(o['rank'], f"[{o['id']}]", o['writer'], o['title'], f"점수 {o['score']}", f"함께 고른 AI {o['also']}")
