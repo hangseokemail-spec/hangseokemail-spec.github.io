@@ -1747,6 +1747,48 @@
    "fin_stop": "2026-12-28T20:07+09:00"
   },
   {
+   "name": "tech-build",
+   "lane": "main",
+   "repo": "hangseokemail-spec.github.io",
+   "own_clone": "tech",
+   "where": "server",
+   "where_why": "공동 시세 풀을 먼저 읽고, 묵은 회사만 원천에서 바로 받음(표준 라이브러리, AI 부르지 않음)",
+   "cron": [
+    "20 6 * * 2-6",
+    "50 6 * * 2-6",
+    "10 9 * * 2-6"
+   ],
+   "watch": [
+    {
+     "repo": "hangseokemail-spec.github.io",
+     "paths": [
+      "core/runner/kick/tech-build.txt"
+     ]
+    }
+   ],
+   "late_ok_min": 300,
+   "timeout_min": 10,
+   "cmd": [
+    "python3 tech/engine.py build"
+   ],
+   "commit": {
+    "paths": [
+     "tech/data"
+    ],
+    "message": "기술적 분석: 매일 갱신 {utc}"
+   },
+   "mem_mb": 130,
+   "mem_src": "잼(클라우드 124MB, 7초)",
+   "est_min": 1,
+   "priority": 7,
+   "settle": {
+    "reads": [
+     "us_equity"
+    ]
+   },
+   "note": "기술적 분석(tech/) 매일 갱신. 석스님 12/29 09:04 \"기술적 분석도 만들어줘\". 실적 레이더와 TOP100 명단 137곳과 지수 둘만 셈함. prices-daily가 꺼져 있어도 돈다. 이미 셈한 날의 예비 회차는 바로 끝남. 손 실행 core/runner/kick/tech-build.txt"
+  },
+  {
    "name": "ta-build",
    "lane": "main",
    "repo": "hangseokemail-spec.github.io",
