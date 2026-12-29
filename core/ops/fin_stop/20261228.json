@@ -4942,6 +4942,7 @@
   "firm-strength",
   "index-watch",
   "nd-telegram",
+  "prices-daily",
   "radar-api-card",
   "radar-call-chase",
   "radar-consensus",
@@ -4949,6 +4950,12 @@
   "radar-numbers",
   "radar-rebuild",
   "report-pick",
+  "wealth-book",
+  "wealth-daily",
+  "wealth-duel",
+  "wealth-etf-look",
+  "wealth-perf",
+  "wealth-port-sync",
   "yf-est"
  ]
 }
