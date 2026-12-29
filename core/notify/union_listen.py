@@ -583,9 +583,18 @@ def try_fire(a, st, new_rels, metas):
     return 'failed'
 
 
+def grok_q(m):
+    """'그록한테 물어봐 …'면 그 물음(비밀값 꼴은 가림). 그록 로그인이 안 됐거나 사진이 있으면 None이라 전처럼 클로드가 받는다."""
+    sys.path.insert(0, os.path.join(HERE, '..', 'agents'))
+    import grok_ask as K
+    q = None if m['media'] else K.question(m['text'])
+    return scrub(q) if q and K.ready() else None
+
+
 def ack(chat_id, ms, how, pre=''):
     R = relay()
-    when = {'fired-tg': '전략실의 클로드에게 바로 전했어요. 답을 찾는 대로 이 방에 보내 드릴게요.',
+    when = {'grok': '그록에게 바로 물었어요. 답이 오면 이 방에 보내 드릴게요. 보통 5분 안에 와요.',
+            'fired-tg': '전략실의 클로드에게 바로 전했어요. 답을 찾는 대로 이 방에 보내 드릴게요.',
             'fired': '전략실의 클로드에게 전했어요. 내용을 보고 맡을 AI에게 넘길 거예요.',
             'gap': '조금 전에 보내신 말씀과 묶어 몇 분 안에 전할게요.',
             'deferred': '지금은 아침 신문을 만드는 시간(화~토 04:20~08:45)이라 08:45가 지나면 전할게요.',
@@ -701,18 +710,28 @@ def cmd_run(a):
             xr[key] = '오류: ' + rst['err']
     if xr:
         status['rooms'] = xr
-    new_rels, metas = [], {}
+    new_rels, metas, grok_rels, grok_ids = [], {}, [], set()
     if groups:
         os.makedirs(os.path.join(a.ledger, 'dispatch', 'hq'), exist_ok=True)
         for key, cid, ttl, tag, ms in groups:
             for m in ms:
                 name, txt, meta = letter(m, ttl, tag, key)
                 rel = f'dispatch/hq/{name}'
+                gq = grok_q(m)
+                if gq:                         # 그록에게 묻는 말: 클로드를 깨우지 않고 서버 grok-ask가 바로 묻는다
+                    import grok_ask as K
+                    g = K.put(a.ledger, name[:-3], gq, key)
+                    if g:
+                        grok_rels.append(g)
+                    grok_ids.add((key, m['id']))
+                    continue
                 if os.path.exists(os.path.join(a.ledger, rel)) or os.path.exists(os.path.join(a.ledger, 'dispatch', 'hq', 'done', name)):
                     continue
                 open(os.path.join(a.ledger, rel), 'w', encoding='utf-8').write(txt)
                 new_rels.append(rel)
                 metas[rel] = meta
+        if grok_rels and not a.dry:
+            push(a.ledger, ['command/grok'], f'텔레그램에서 그록에게 묻기 {len(grok_rels)}건 {now():%Y-%m-%d %H:%M}(서버)')
         if new_rels and not a.dry:
             push(a.ledger, ['dispatch/hq'], f'텔레그램 석스님 말 {len(new_rels)}건 {now():%Y-%m-%d %H:%M}(서버)')
     how = try_fire(a, st, new_rels, metas)
@@ -733,14 +752,17 @@ def cmd_run(a):
             status['tg_err'] = st['tg_err']   # 창구 길: no-token(서버 SIG_TOKEN_tg 없음)·no-route·HTTP 코드
     if groups and not a.dry:
         acks = []
-        for key, cid, ttl, tag, ms in groups:
-            ok = ack(cid, ms, how)
+        for key, cid, ttl, tag, ms, h in [(k, c, t, g, part, h) for k, c, t, g, ms in groups for h, part in
+                                          (('grok', [m for m in ms if (k, m['id']) in grok_ids]), (how, [m for m in ms if (k, m['id']) not in grok_ids])) if part]:
+            ok = ack(cid, ms, h)
             if not ok and key != 'union':   # 봇이 그 방에 없으면 연합 방에 대신 알림
-                ok = ack(chat_id, ms, how, f'「{ttl}」 글 ')
+                ok = ack(chat_id, ms, h, f'「{ttl}」 글 ')
             acks.append(f"{key}:{'ok' if ok else '실패'}")
         status['ack'] = ' '.join(acks)
     take = [m for g in groups for m in g[4]]
     status['taken'] = len(new_rels)
+    if grok_rels:
+        status['grok'] = len(grok_rels)
     status['pending'] = len(st.get('pending', []))
     status['result'] = 'ok' if how in ('fired', 'fired-tg', 'none', 'gap', 'deferred', 'dry') else how
     st['last_run'] = status['at']
