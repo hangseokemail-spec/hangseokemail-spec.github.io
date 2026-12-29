@@ -4,7 +4,7 @@
    줄 중간 주석은 쓰지 않는다(블록 주석만). */
 import { esc } from '../stock/js/ui/format.js';
 import { BOOK, splitsOf, splitHtml } from './book.js?v=20261225b';
-import { answerCard } from './panels.js?v=20261230k';
+import { answerCard } from './panels.js?v=20261230m';
 
 const $ = (s, r = document) => r.querySelector(s);
 const arr = (x) => (Array.isArray(x) ? x : x ? [x] : []);
@@ -141,12 +141,12 @@ function ansHtml(q) {
   return `${tags}<h2>${esc(q.q)}</h2>${cap(`${q.d.replace('/', '월 ')}일에 드린 답입니다.`)}${q.old ? `<p class="td-band">지난 답입니다. ${esc(q.old)}</p>` : ''}<p class="td-verd" ${OFF}>${esc(q.a)}</p><h3>이유</h3><ul class="td-dot">${arr(q.r).map((x) => `<li>${esc(x)}</li>`).join('')}</ul><h3>${q.old ? '지금은' : '답이 바뀌는 때'}</h3><p>${esc(q.n)}</p>${q.th ? `<h3>이어서 물으신 것</h3>${q.th.map(([x, y]) => `<details class="td-th"><summary>${esc(x)}</summary><p>${esc(y)}</p></details>`).join('')}` : ''}${q.raws.length ? `<details class="td-th"><summary>그때 답 전부 보기</summary><div class="td-raw">${q.raws.map((r) => `<p><b>${esc(r.q)}</b></p>${answerCard(r)}`).join('')}</div></details>` : ''}${cap('지금 할 일은 추천 화면이 기준입니다.')}`;
 }
 /* 12/30 07:10 석스님 "질문에 내가 선택하게 해줘. 단일, 협의체 뭐 이런 류의 버튼" — 고른 것은 다음에도 그대로 */
-const MODES = [['one', '빠른 답'], ['council', '셋이 의논']];
+const MODES = [['one', '빠른 답'], ['council', '여럿이 의논']];
 export const askMode = () => { try { return localStorage.getItem('wealth.askMode') === 'one' ? 'one' : 'council'; } catch { return 'council'; } };
 let DESK = null; /* {online, ais} 지금 답할 수 있는 길(서버 /api/wealth/desk/state) */
 const modeSay = () => { const one = askMode() === 'one';
   if (DESK && !DESK.online) return `컴퓨터가 꺼져 서버의 오퍼스${one ? '가' : ' 둘이'} 답합니다.`;
-  return one ? '지금 여유가 가장 많은 AI 하나가 바로 답합니다.' : '오퍼스, 아스트라, 네온이 따로 보고 하나로 모읍니다.'; };
+  return one ? 'AI 하나가 답해 더 빨리 끝납니다.' : '오퍼스, 아스트라, 네온이 따로 보고 하나로 모읍니다. 더 오래 걸립니다.'; };
 const modeHtml = () => `<div class="td-mode" id="tdM" role="group" aria-label="답하는 방식">${MODES.map(([k, n]) => `<button type="button" data-m="${k}" aria-pressed="${k === askMode()}">${n}</button>`).join('')}</div><p class="td-cap" id="tdMs" aria-live="polite">${modeSay()}</p>`;
 export function askScreen(qa) {
   const Q = askItems(qa), wide = innerWidth > 900;

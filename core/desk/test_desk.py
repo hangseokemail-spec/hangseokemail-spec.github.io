@@ -92,7 +92,7 @@ class T(unittest.TestCase):
         # 컴퓨터가 꺼져 있고 API도 안 됨: 질문을 잃지 않고 기다림
         q = call('/wealth/ask', {'q': 'QQQ 더 살까?', 'mode': 'council'})[1]
         g = self.wait(q['id'])
-        self.assertEqual((g['status'], g['note']), ('대기', '컴퓨터가 켜지면 바로 답해 드려요'))
+        self.assertEqual((g['status'], g['note']), ('대기', '서버에서도 답을 받지 못했어요. 컴퓨터가 켜지면 다시 답해 드려요'))
         self.assertEqual(call('/wealth/desk/ask', {'prompt': 'x'}, self.relay)[0], 503)
         # 컴퓨터가 켜지면 스스로 이어서 셋이 답함
         threading.Thread(target=W.loop, args=('집 PC',), daemon=True).start()

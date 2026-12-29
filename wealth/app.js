@@ -12,12 +12,12 @@ import { loadUniverse, assetInfo, loadPx, searchAssets } from '../stock/js/core/
 import { valuate, mergeByKey, riskCheck, toBacktestAssets, ensureKrAll, matchName, infoOf, fxNow, uid, priceDates, periodPerf, benchPerf } from '../stock/js/core/holdings.js';
 import { dayToYmd } from '../stock/js/core/dates.js';
 import { fmtMoney, fmtPrice, fmtPct, esc } from '../stock/js/ui/format.js';
-import { roles, callClaude, escalate, tech, fundamentals, sentiment, twins } from './brain.js?v=20261230k';
+import { roles, callClaude, escalate, tech, fundamentals, sentiment, twins } from './brain.js?v=20261230m';
 import { BOOK, getBook, warmBook, postBook, flushOutbox, accountsFromBook, topLines, judgeCard, bindJudgeCard, historyHtml, renderBacktestIn, enablePush, pushState, alertsHtml, fmtWhen, markSeenJ, askHtml, sendAsk, getAsk } from './book.js?v=20261225b';
 import { dividendForecast } from '../stock/js/core/holdings.js';
-import { judgmentFor, judgeTab, bindJudgeTab, pickTab, bindBt, actTab, bindActTab, mixHtml, overlapLine, weeklyCheck, divBars, donutHtml, divPanel, refreshAct, refreshPick, stanceBand } from './panels.js?v=20261230k';
+import { judgmentFor, judgeTab, bindJudgeTab, pickTab, bindBt, actTab, bindActTab, mixHtml, overlapLine, weeklyCheck, divBars, donutHtml, divPanel, refreshAct, refreshPick, stanceBand } from './panels.js?v=20261230m';
 import { duelScreen, VIEWS } from './duel.js?v=20261224f';
-import { askMode, askScreen, bindAsk, showAsk } from './today.js?v=20261230k';
+import { askMode, askScreen, bindAsk, showAsk } from './today.js?v=20261230m';
 import { renderPb, gateOf, pbState } from './pb.js?v=20261225g';
 import { renderLook } from './look.js?v=18';
 import { pull as pullLive, live, ysym } from './live.js?v=20261225b';
@@ -905,8 +905,8 @@ function renderAsk() {
       try {
         const a = await askApi(t, scope || 'all', askMode());
         const q = a ? { id: a.id, q: t, at: new Date().toISOString(), status: a.status, kind: a.kind, mode: a.mode, note: a.note, engine: 'api-2' } : await sendAsk(t);
-        f.t.value = ''; if (BOOK.data) BOOK.data.qa = [q, ...(BOOK.data.qa || []).filter((x) => x.id !== q.id)]; showAsk(q.id); draw(BOOK.data?.qa || [q]); scrollTo(0, 0);
-        toast(a ? (a.status === '생각 중' ? (a.mode === 'one' ? '바로 답을 쓰고 있어요' : '셋이 의논을 시작했어요') : a.note || '질문을 받았어요') : '질문을 보냈어요 — 답이 오면 알려 드려요');
+        f.t.value = ''; if (BOOK.data) BOOK.data.qa = [q, ...(BOOK.data.qa || []).filter((x) => x.id !== q.id)]; showAsk(q.id); draw(BOOK.data?.qa || [q]); if (innerWidth <= 640) $('#tdA')?.scrollIntoView({ behavior: 'smooth' }); else scrollTo(0, 0);
+        if (innerWidth > 640 || a?.status !== '생각 중') toast(a ? (a.status === '생각 중' ? (a.mode === 'one' ? '바로 답을 쓰고 있어요' : '의논을 시작했어요') : a.note || '질문을 받았어요') : '질문을 보냈어요 — 답이 오면 알려 드려요');
         if (a && a.status === '생각 중') follow(a.id);
       } catch (err) { toast(`보내지 못했어요 — ${err.message}`); b.disabled = false; } };
   };

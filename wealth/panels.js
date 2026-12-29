@@ -660,12 +660,12 @@ const tickersIn = (q) => [...new Set((String(q || '').match(/\b[A-Za-z]{2,5}\b/g
 export function answerCard(q) {
   const a = q.answer;
   if (!a && q.status === '생각 중' && (q.engine === 'api-2' || mins(q.at) < 10)) { /* 초 단위 시계와 AI마다 진행(app.js가 1초마다 시계만 고침) */
-    const SAY = { wait: '보는 중', swap: '대신 보는 중', done: '끝', fail: '못 옴' };
-    return `<p class="status"><b>${q.mode === 'one' ? '답을 쓰고 있어요' : '셋이 의논하고 있어요'}</b> <span class="num" data-askclock="${esc(q.at)}">0:00</span></p><ul class="td-seat">${arr(q.seats).map((x) => `<li><span class="td-tagc">${esc(x.ai || '')}</span><span>${esc(x.lens || '')}</span><span class="td-s${x.s === 'done' ? ' td-ok' : ''}">${SAY[x.s] || ''}</span></li>`).join('')}</ul>${q.via === 'api' ? '<p class="cap">컴퓨터가 꺼져 서버의 오퍼스가 답하고 있어요.</p>' : ''}`;
+    const SAY = { wait: '보는 중', swap: '보는 중', done: '끝', fail: '답하지 못함' };
+    return `<p class="status"><b>${q.mode === 'one' ? '답을 쓰고 있어요' : '의논하고 있어요'}</b> <span class="num" data-askclock="${esc(q.at)}">0:00</span></p><ul class="td-seat">${arr(q.seats).map((x) => `<li><span class="td-tagc">${esc(x.ai || '')}</span><span>${esc(x.lens || '')}</span><span class="td-s${x.s === 'done' ? ' td-ok' : ''}">${x.s === 'swap' && x.own ? `${esc(x.own)} 대신 ` : ''}${SAY[x.s] || ''}</span></li>`).join('')}</ul>${q.via === 'api' ? '<p class="cap">컴퓨터가 꺼져 서버의 오퍼스가 답하고 있어요.</p>' : ''}`;
   }
   if (!a) {
     const n = mins(q.at);
-    if (q.note) return `<p class="status"><b>기다리는 중</b></p><p class="td-nt">${esc(q.note)}.</p><p class="cap">물어보신 지 ${n < 60 ? `${n}분` : n < 1440 ? `${Math.floor(n / 60)}시간` : `${Math.floor(n / 1440)}일`} 지났어요. 화면을 닫아도 질문은 그대로 있어요.</p>`;
+    if (q.note) return `<p class="status"><b>${/한 번 더 물어봐/.test(q.note) ? '답을 만들지 못했어요' : '기다리는 중'}</b></p><p class="td-nt">${esc(q.note)}.</p><p class="cap">물어보신 지 ${n < 60 ? `${n}분` : n < 1440 ? `${Math.floor(n / 60)}시간` : `${Math.floor(n / 1440)}일`} 지났어요. 화면을 닫아도 질문은 그대로 있어요.</p>`;
     return `<p class="status">${n < 20 ? `보낸 지 ${n}분 — 보통 20분 안에 와요` : n < 25 ? `보낸 지 ${n}분 — 조금 늦어지고 있어요` : `보낸 지 ${n}분 — 늦어지고 있어요. 곧 와요`}</p>${q.partial ? `<p class="cap">중간 답</p>${answerBody(q.partial)}` : ''}`;
   }
   return `${answerBody(a)}<p class="cap">${esc(fmtFull(q.answered_at || '').slice(0, 16))}${q.sec ? ` · ${q.sec < 60 ? `${Math.round(q.sec)}초` : `${Math.floor(q.sec / 60)}분 ${Math.round(q.sec % 60)}초`} 걸림` : q.answered_at ? ` · ${mins(q.at, new Date(q.answered_at))}분 걸림` : ''}${a.by ? ` · ${esc(a.by)}` : ''}</p>`;

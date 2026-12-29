@@ -42,7 +42,7 @@
 .td .td-vote{display:grid;grid-template-columns:88px minmax(0,1fr);gap:4px 12px;font-size:15px}
 .td .td-vote b{font-weight:600}
 .td .td-qa{display:grid;grid-template-columns:minmax(0,52fr) minmax(0,48fr);gap:20px;padding-block:8px 24px;align-items:start}
-.td .td-ans{position:sticky;top:12px}
+.td .td-ans{position:sticky;top:12px;scroll-margin-top:76px}
 .td .td-ask{display:flex;gap:8px}
 .td .td-ask input{flex:1;min-height:48px;padding:0 14px;border:1px solid var(--line);border-radius:12px;background:var(--card)}
 .td .td-mode{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px;margin:10px 0 6px;padding:4px;border-radius:14px;background:var(--soft)}

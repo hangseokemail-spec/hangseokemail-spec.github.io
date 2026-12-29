@@ -55,7 +55,7 @@ MERGE_TOK = 4000      # 12/12 07:41 실측에서 합치기가 2000에서 끊김(
 MERGE_S = 30          # 합치기 상한(초)
 SUB_S, SUB_MERGE_S = 170, 110   # 구독 CLI로 답할 때 한 사람, 합치기 상한(초)
 WAIT_DAYS = 3         # 컴퓨터가 켜지기를 기다리는 날
-WAIT_NOTE = '컴퓨터가 켜지면 바로 답해 드려요'
+WAIT_NOTE = '서버에서도 답을 받지 못했어요. 컴퓨터가 켜지면 다시 답해 드려요'
 MODES = ('one', 'council')
 TRIES = 5             # 못 답한 질문을 스스로 다시 해 보는 횟수
 QID_RE = re.compile(r'^\d{8}-\d{6}-[0-9a-f]{4}$')
@@ -674,7 +674,7 @@ class Asker:
                 st['err'] = err
             st['next'] = time.time() + 600 * 3 ** st['tries']      # 30분, 1시간 반, 4시간 반… 뒤에 다시
             if st['tries'] >= TRIES:
-                note = st['note'] = '여러 번 해 봤지만 답을 만들지 못했어요. 한 번 더 물어봐 주세요'
+                note = st['note'] = '여러 번 해 봤지만 답을 받지 못했어요. 한 번 더 물어봐 주세요'
             self._save(st)
         self._mirror(qid, {'status': '대기', 'note': note})
 
@@ -834,13 +834,13 @@ class Asker:
         got, lock = {}, threading.Lock()
 
         def member(k, ai, lens, focus):
-            used = []
+            used, own = [], AI_NAME.get(ai)
             for _ in range(2):          # 막히면 다른 AI가 같은 자리를 한 번 대신 봄
                 if ai is None or ai not in self.desk.ais():
                     ai = (self.desk.order(skip=used) or [None])[0]
                 if ai is None:
                     break
-                self._seat(qid, k, ai=AI_NAME[ai], lens=lens, s='swap' if used else 'wait')
+                self._seat(qid, k, ai=AI_NAME[ai], lens=lens, s='wait' if AI_NAME[ai] == own else 'swap', own=own)
                 try:
                     o, meta = self._ask_sub(ai, self._member(kind, lens, focus), user, SUB_S, lambda o: _ok_member(o, fact))
                     with lock:
