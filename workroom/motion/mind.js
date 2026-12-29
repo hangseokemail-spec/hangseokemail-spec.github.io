@@ -73,7 +73,7 @@ const hold = (A, t, T) => { T.lx = -.185; T.rx = .185; T.ly = T.ry = .375 + .008
 
 /* 감정 열두 가지(보기 단추와 실제 상태가 같은 것을 쓴다) */
 export const EMO = {
-  joy: ['기쁨', { a: ['jump'], b: ['hopflap'] }], proud: ['뿌듯', { a: ['proud'], b: ['puffup'] }], cheer: ['힘내기', { a: ['cheer'], b: ['stomp'] }], love: ['고마움', { a: ['love'], b: ['bow'] }],
+  joy: ['기쁨', { a: ['jump'], b: ['hopflap'] }], proud: ['뿌듯', { a: ['proud'], b: ['puffup'] }], cheer: ['의욕', { a: ['cheer'], b: ['stomp'] }], love: ['고마움', { a: ['love'], b: ['bow'] }],
   dance: ['신남', { a: ['dance'], b: ['waddle'] }], relief: ['안도', { a: ['relief'], b: ['melt'] }], think: ['고민', { a: ['think'], b: ['lean'] }], stuck: ['답답', { a: ['fume', 'sigh'], b: ['tremble'] }],
   wow: ['놀람', { a: ['startle'], b: ['topple'] }], sulk: ['시무룩', { a: ['sulk'], b: ['turnaway'] }], sleepy: ['졸림', { a: ['yawn'], b: ['nodoff'] }], hello: ['반가움', { a: ['wave'], b: ['bigwave'] }] };
 

@@ -1,7 +1,7 @@
 /* 상태 → 할 일. 상황실의 상태 이름 하나를 받아 자리와 행동 차례를 정한다. 자리는 집 도면(house.json)의 자리표를 쓴다 */
 import { feel } from './mind.js';
 const PI = Math.PI;
-export const STATES = { work: '일하는 중', wait: '일 막힘', done: '일 끝냄', meet: '회의 중', rest: '쉬는 중', sleep: '자는 중', low: '힘 빠짐', pass: '비켜 가기' };
+export const STATES = { work: '일하는 중', wait: '일 막힘', done: '일 끝냄', meet: '회의 중', rest: '쉬는 중', sleep: '자는 중', low: '힘 빠짐', pass: '길 비키기' };
 const SEATS = { work: ['dev1', 'dev2'], meet: ['meet3', 'meet4'], rest: ['lounge1', 'lounge2'], sleep: ['bed1', 'bed2'], wait: ['waitroom4', 'waitroom6'] };
 export function plan(b, st, i, HE) {
   const S = k => { const s = { ...HE.m.seats.find(q => q.id === SEATS[k][i]) }; s.lift0 = s.lift || 0; return s; }, M = b.A.mind; b.low = st === 'low'; const drop = b.box && st !== 'done' ? [{ box: false }] : [];
