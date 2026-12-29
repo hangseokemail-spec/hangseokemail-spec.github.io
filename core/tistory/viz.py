@@ -24,8 +24,9 @@ def txt(s, size=16, color=INK, weight=400, extra=""):
 
 
 def card(title, inner, kind=""):
-    head = (txt(kind, 13, GREEN, 700, "margin-bottom:4px;") if kind else "") + txt(title, 19, INK, 700, "margin-bottom:18px;line-height:1.4;word-break:keep-all;")
-    return div(f"margin:34px 0;padding:22px 20px;background:{PAPER};border-top:3px solid {GREEN};text-align:left;", head + inner)
+    """신문 그래픽처럼 얇은 검은 선과 제목만 둔다. 상자, 바탕색, 색 띠는 쓰지 않는다"""
+    head = (txt(kind, 14, SUB, 500, "margin-bottom:2px;") if kind else "") + txt(title, 18, INK, 700, "margin-bottom:16px;line-height:1.4;word-break:keep-all;")
+    return div(f"margin:30px 0 40px;padding:12px 0 18px;border-top:2px solid {INK};border-bottom:1px solid #cfcac0;text-align:left;", head + inner)
 
 
 # ── 숫자 검사 ──────────────────────────────────────────
@@ -142,26 +143,16 @@ def timeline(b):
     return out
 
 
-def flow(b):
-    out = []
-    for i, s in enumerate(b["steps"]):
-        last = i == len(b["steps"]) - 1
-        out.append(div(f"padding:14px 16px;background:{GREEN if last else '#ffffff'};border:1px solid {GREEN if last else LINE};",
-                       txt(f"{i + 1}. {s['t']}", 17, "#ffffff" if last else INK, 700) + txt(s["d"], 15, "#e3eee9" if last else SUB)))
-    return div(f"text-align:center;font-size:16px;line-height:1;color:{GREEN};padding:6px 0;", "▼").join(out)
-
-
 def versus(b):
     out = ""
-    for s in b["sides"]:
-        c, bg = WAY.get(s.get("way"), (GREEN, "#e8f0ec"))
-        pts = "".join(txt("· " + p, 15, INK, 400, "margin-top:6px;") for p in s["points"])
-        out += div(f"flex:1 1 200px;background:#ffffff;border-top:4px solid {c};padding:16px;",
-                   txt(s["name"], 18, INK, 700) + div("margin:6px 0 4px;", f'<span style="display:inline-block;background:{bg};color:{c};font-size:14px;font-weight:700;padding:3px 9px;line-height:1.5;">{esc(s["head"])}</span>') + pts)
-    return div("display:flex;flex-wrap:wrap;gap:12px;", out)
+    for i, s in enumerate(b["sides"]):
+        c = WAY.get(s.get("way"), (INK, ""))[0]
+        pts = "".join(txt(p, 16, INK, 400, "margin-top:4px;") for p in s["points"])
+        out += div("flex:1 1 220px;", txt(s["name"], 17, INK, 700) + txt(s["head"], 16, c, 700, "margin-bottom:4px;") + pts)
+    return div("display:flex;flex-wrap:wrap;gap:20px 32px;", out)
 
 
-DRAW = {"bars": bars, "share": share, "change": change, "timeline": timeline, "flow": flow, "versus": versus}
+DRAW = {"bars": bars, "share": share, "change": change, "timeline": timeline, "versus": versus}
 
 
 def block(b):
@@ -197,35 +188,28 @@ def chunks(p, limit=95):
     return out
 
 
-def strong_num(s):
-    """문단마다 첫 핵심 숫자 하나만 굵게"""
-    e = esc(s)
-    return re.sub(r"(?<![\d.,(~조억만])(\d[\d,.]*(?:조|억)?(?:\d[\d,]*만)?\s?(?:%|달러|배|유로|곳|개|명)(?![\d]))", r"<strong>\1</strong>", e, count=1)
-
-
-def para(s, bold=True):
+def para(s):
     # 이 블로그의 PC 스킨은 p의 바깥 간격과 안쪽 간격을 0으로 덮어써 문단이 붙는다. 그래서 div로 쓴다
-    return div(f"font-size:18px;line-height:1.9;color:{INK};padding:0 0 22px;text-align:justify;text-justify:inter-character;word-break:normal;", strong_num(s) if bold else esc(s))
+    return div(f"font-size:18px;line-height:1.9;color:{INK};padding:0 0 22px;text-align:justify;text-justify:inter-character;word-break:normal;", esc(s))
 
 
 def head(s):
-    return f'<h3 data-ke-size="size23" style="font-size:23px;line-height:1.4;font-weight:700;color:{INK};word-break:keep-all;margin:48px 0 18px;padding-left:12px;border-left:5px solid {GREEN};">{esc(s)}</h3>'
+    return f'<h3 data-ke-size="size23" style="font-size:24px;line-height:1.4;font-weight:700;color:{INK};word-break:keep-all;margin:40px 0 16px;">{esc(s)}</h3>'
 
 
-def summary(a):
-    rows = [(n, a[k]) for k, n in (("what", "무슨 일"), ("why", "왜 중요한가"), ("watch", "볼 것")) if a.get(k)]
-    inner = "".join(div(f"padding:14px 0;border-bottom:1px solid {LINE};", txt(n, 14, GREEN, 700) + txt(t, 18, INK, 500)) for n, t in rows)
-    return div(f"margin:26px 0 40px;border-top:3px solid {GREEN};", inner)
+def lead(a):
+    """맨 위 두 문장: 무슨 일이고 왜 봐야 하는가. '볼 것'은 글 끝에서 말한다"""
+    return div(f"margin:10px 0 34px;font-size:21px;line-height:1.65;font-weight:700;color:{INK};word-break:keep-all;", esc(" ".join(a[k] for k in ("what", "why") if a.get(k))))
 
 
 def companies(us):
     out = ""
-    for u in us:
-        c, bg = WAY.get(u["way"], (GREEN, PAPER))
-        name = f'<span style="font-size:18px;font-weight:700;color:{INK};">{esc(u["name"])}</span>' + (f' <span style="font-size:14px;color:{SUB};">{esc(u["t"])}</span>' if u.get("t") else "")
-        badge = f'<span style="background:{bg};color:{c};font-size:14px;font-weight:700;padding:3px 10px;white-space:nowrap;">{esc(u["way"])}</span>'
-        out += div(f"padding:14px 0;border-bottom:1px solid {LINE};", '<div style="display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:4px;"><span>' + name + "</span>" + badge + "</div>" + txt(u["why"], 16, SUB))
-    return card("이 소식에 움직이는 미국 기업", out)
+    for i, u in enumerate(us):
+        c = WAY.get(u["way"], (INK, ""))[0]
+        name = f'<span style="font-size:17px;font-weight:700;color:{INK};">{esc(u["name"])}</span>' + (f' <span style="font-size:14px;color:{SUB};">{esc(u["t"])}</span>' if u.get("t") and u["t"] != u["name"] else "")
+        out += div(f"padding:{0 if not i else 12}px 0 {0 if i == len(us) - 1 else 12}px;" + ("" if i == len(us) - 1 else f"border-bottom:1px solid {LINE};"),
+                   '<div style="display:flex;justify-content:space-between;align-items:baseline;gap:10px;"><span>' + name + f'</span><span style="font-size:16px;font-weight:700;color:{c};white-space:nowrap;">{esc(u["way"])}</span></div>' + txt(u["why"], 16, SUB))
+    return card("관련 미국 종목", out)
 
 
 def guess(g):
@@ -241,7 +225,7 @@ def fig_place(a, used):
 
 
 def body(a, plan=None, log=print):
-    """a: 기사, plan: 아스트라의 설계 {hook, heads, blocks} 또는 없음"""
+    """a: 기사, plan: 아스트라의 설계 {heads, blocks} 또는 없음"""
     plan, n = plan or {}, len(a["text"])
     at = {}
     way = {u["name"]: u["way"] for u in a.get("us") or []}
@@ -264,14 +248,15 @@ def body(a, plan=None, log=print):
     if a.get("keys") and not any(b.get("type") == "timeline" for b in plan.get("blocks", [])):
         i = next((i for i in range(n) if i not in at), n - 1)
         at[i] = at.get(i, "") + card("한눈에 보는 일정", timeline({"items": [{"at": k["at"], "t": k["t"], "v": k["v"], "on": j == 0} for j, k in enumerate(a["keys"])]}))
-    heads = plan.get("heads") or []
-    if len(heads) != n:
+    heads = plan.get("heads") or []         # 소제목은 둘까지. 문단마다 달면 틀에 찍어 낸 글로 보인다
+    if len(heads) != n or sum(bool(h) for h in heads) > 2:
         heads = [""] * n
-    out = [txt(plan["hook"], 20, SUB, 500, "margin:8px 0 4px;word-break:keep-all;")] if plan.get("hook") else []
-    out.append(summary(a))
+    out = [lead(a)]
     for i, t in enumerate(a["text"]):
         out += [head(heads[i])] if heads[i] and i else []
-        out += [para(c, bold=j == 0) for j, c in enumerate(chunks(t))]
+        out += [para(c) for c in chunks(t)]
         out.append(at.get(i, ""))
+    if a.get("watch"):
+        out.append(div(f"font-size:18px;line-height:1.9;color:{INK};padding:0 0 22px;word-break:normal;", "<strong>다음에 볼 것.</strong> " + esc(a["watch"])))
     out += [companies(a["us"]) if a.get("us") else "", guess(a["guess"]) if a.get("guess") else ""]
     return "\n".join(x for x in out if x)

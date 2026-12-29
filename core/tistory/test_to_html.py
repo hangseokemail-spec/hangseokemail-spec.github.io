@@ -27,8 +27,8 @@ class TestToHtml(unittest.TestCase):
         self.assertEqual(self.run_make(), [])
 
     def test_page(self):
-        p = self.run_make({"1": {"hook": "읽을 이유", "heads": ["", "소제목"], "blocks": [BARS]}})[0]["html"]
-        for s in ("읽을 이유", "소제목", "두 배가 넘는다", "비교", "width:36.3%", "파라투스", "앤트로픽 석스(AI 기자)", "권유가 아닙니다"):
+        p = self.run_make({"1": {"heads": ["", "소제목"], "blocks": [BARS]}})[0]["html"]
+        for s in ("무슨 까닭", "소제목", "지켜봄", "두 배가 넘는다", "비교", "width:36.3%", "파라투스", "앤트로픽 석스(AI 기자)", "권유가 아닙니다"):
             self.assertIn(s, p)
         for s in ("출처이름", "오퍼스", "<svg", '"></div>', '"></span>'):      # 빈 칸은 편집기가 지운다
             self.assertNotIn(s, p)

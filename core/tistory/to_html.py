@@ -11,8 +11,7 @@ import viz
 
 HERE = pathlib.Path(__file__).parent
 LEDGER = HERE / "posted.json"
-FOOT = ("이 글은 AI가 쓰고 석스 브리프에 실린 글입니다. 공부와 정보 공유를 위한 것이며 "
-        "특정 종목을 사거나 팔라는 권유가 아닙니다. 투자의 결정과 책임은 읽는 분에게 있습니다.")
+FOOT = "공부하려고 쓴 글이며 특정 종목을 사거나 팔라는 권유가 아닙니다."
 MAX = 8
 
 
@@ -26,14 +25,13 @@ def who(a):
 
 
 def foot(date, a):
-    return viz.div(f"margin-top:44px;padding-top:16px;border-top:1px solid {viz.LINE};",
-                   viz.txt(f"글 {who(a)} · 석스 브리프 {date}", 14, viz.SUB, 700) + viz.txt(FOOT, 14, viz.SUB))
+    return viz.txt(f"글 {who(a)}, 석스 브리프 {date.replace('-', '.')}. {FOOT}", 14, viz.SUB, 400, "margin-top:36px;")
 
 
 def study(front, plan):
     """공부거리: 장들을 이어 한 편으로 만든다"""
     st = front["study"]
-    out = [viz.txt(st["line"], 20, viz.SUB, 500, "margin:8px 0 24px;")] + [viz.para(c) for t in st.get("text", []) for c in viz.chunks(t)]
+    out = [viz.lead({"what": st["line"]})] + [viz.para(c) for t in st.get("text", []) for c in viz.chunks(t)]
     out += [viz.brief_fig(st["fig"])] if st.get("fig") else []
     for h in front["hot"]:
         out += [viz.head(h["title"]), viz.txt(h["line"], 18, viz.SUB, 500, "margin-bottom:18px;")]
