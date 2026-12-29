@@ -16,6 +16,6 @@ description: "새 모델로 석스님 일을 처음 맡았을 때, 새 모델 �
 3. 결과는 `core/criteria/model-review/<날짜>-<모델>.md` + `model_review.json` + 전략실 편지(급함: 즉시). 틀을 바꿔야 하면 '임시 대협의체 필요'.
 4. 그다음에 석스님이 시킨 일로 돌아간다.
 
-지킬 것: 키·비밀번호는 어디에도, 보유 종목·비중·계좌는 공개 허브·지메일·바깥 에이전트에 쓰지 않는다(비공개 seoks-ledger만).
+지킬 것: 키·비밀번호는 어디에도, 보유 종목·비중·계좌는 공개 허브 같은 계정 밖에 쓰지 않는다.
 
 원본: 허브 `core/skills/seoks-finance-system-first/SKILL.md`.
