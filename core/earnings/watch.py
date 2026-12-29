@@ -230,11 +230,19 @@ def main():
     ap.add_argument('--sym', required=True)
     ap.add_argument('--date', default='', help='미 동부 발표일(기본 오늘 미 동부)')
     ap.add_argument('--ir-page', default='')
+    ap.add_argument('--latest', action='store_true', help='녹취가 안 나온 지난 발표: 가장 최근 8-K 2.02의 보도자료를 받는다')
     a = ap.parse_args()
     sym = a.sym.upper()
     et_today = (dt.datetime.now(C.UTC) - dt.timedelta(hours=5)).date().isoformat()
+    fq = None
+    if a.latest:
+        cs, why = C.sec_calls(sym, 0, '')
+        if not cs or cs[0]['date_src'] != 'SEC 8-K 2.02':
+            print(sym, '보도자료 날짜 못 찾음', why or '')
+            return
+        a.date, fq = cs[0]['call_date'], cs[0]['fiscal_q']
     day = a.date or et_today
-    rehearsal = bool(a.date) and a.date < et_today
+    rehearsal = bool(a.date) and a.date < et_today and not a.latest
     outdir = os.path.join(a.ledger, 'digest', 'calls', 'live', f'{day}-{sym}' + ('-rehearsal' if rehearsal else ''))
     os.makedirs(outdir, exist_ok=True)
     sp = os.path.join(outdir, 'status.json')
@@ -248,7 +256,7 @@ def main():
             text, url = press_text(f)
             if text:
                 ex = extract(text)
-                C.jsave(os.path.join(outdir, 'press.json'), {'sym': sym, 'filing': f, 'url': url, 'got_at': now, 'text': text, **ex})
+                C.jsave(os.path.join(outdir, 'press.json'), {'sym': sym, 'filing': f, 'url': url, 'got_at': now, 'text': text, **({'fiscal_q': fq} if fq else {}), **ex})
                 st['press'] = {'got_at': now, 'url': url, 'accepted': f.get('accepted'), 'numbers': len(ex['numbers']),
                                'guidance': len(ex['guidance']), 'table_rows': len(ex['table_rows']),
                                'key': sorted(ex['key'])}

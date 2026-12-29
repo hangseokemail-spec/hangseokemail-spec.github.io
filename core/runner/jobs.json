@@ -9262,7 +9262,8 @@
    "skip_if": "python3 \"$RUNNER_HUB/core/radar/due_calls.py\" --hub \"$RUNNER_HUB\" --ledger . --stage new --check",
    "log_skip": false,
    "cmd": [
-    "python3 \"$RUNNER_HUB/core/earnings/collect.py\" --ledger . --tickers \"$(python3 \"$RUNNER_HUB/core/radar/due_calls.py\" --hub \"$RUNNER_HUB\" --ledger . --stage new)\" --back 3 --no-drive --state \"$RUNNER_ROOT/state/earnings\""
+    "python3 \"$RUNNER_HUB/core/earnings/collect.py\" --ledger . --tickers \"$(python3 \"$RUNNER_HUB/core/radar/due_calls.py\" --hub \"$RUNNER_HUB\" --ledger . --stage new)\" --back 3 --no-drive --state \"$RUNNER_ROOT/state/earnings\"",
+    "for s in $(python3 \"$RUNNER_HUB/core/radar/due_calls.py\" --hub \"$RUNNER_HUB\" --ledger . --stage late | tr ',' ' '); do python3 \"$RUNNER_HUB/core/earnings/watch.py\" --ledger . --sym \"$s\" --latest || true; done"
    ],
    "timeout_min": 40,
    "nice": 15,
@@ -9280,7 +9281,7 @@
    "where": "server",
    "mem_mb": 40,
    "mem_src": "추정",
-   "note": "12/29 13:18 석스님이 고르신 다섯 변화(보안, 바이오, 자율주행차, 휴머노이드 로봇, 우주)의 미국 회사. chains.json scouts에 적은 회사 가운데 콜이 하나도 없는 곳을 하루 두 번, 여덟 곳씩 최근 네 번치까지 받는다. 다 받으면 스스로 쉰다. AI를 부르지 않는다."
+   "note": "12/29 13:18 석스님이 고르신 다섯 변화(보안, 바이오, 자율주행차, 휴머노이드 로봇, 우주)의 미국 회사. chains.json scouts에 적은 회사 가운데 콜이 하나도 없는 곳을 하루 두 번, 여덟 곳씩 최근 네 번치까지 받는다. 다 받으면 스스로 쉰다. 새 분기가 공시됐는데 녹취가 없는 레이더 회사도 다시 찾고, 그래도 없으면 SEC에 낸 보도자료를 받는다. AI를 부르지 않는다."
   },
   {
    "name": "radar-onepage",
