@@ -1,5 +1,5 @@
 // 보스의 바탕. 스테이지의 보스는 Guard 를 이어받아 공격과 움직임만 더한다(쓰는 법 STAGES.md)
-import * as THREE from 'three';
+import * as THREE from 'three';import {shardGeo} from './fx.js';
 import {G,X,DIFF,V,rnd,clamp,dirTo,fwd,angd,later,cutHaz} from './state.js';import {S} from './sound.js';import {Actor} from './actor.js';import {BC,BR,ST} from './level.js';
 import {num,stop,shake,flash,boom,hurt,say,slowmo} from './combat.js';import {crystal,Mob} from './mobs.js';import {ui} from './ui.js';
 export const HP=980;
@@ -42,5 +42,5 @@ export class Guard extends Actor{
  gone(){for(const c of this.cr)X.scene.remove(c.m);X.scene.remove(this.g)}
 }
 // 천장에서 떨어지는 바위: 굴 길과 보스가 함께 쓴다
-const rkG=new THREE.DodecahedronGeometry(.75,0),rkM=new THREE.MeshLambertMaterial({color:0x9c90a4,flatShading:true});
-export function rockFall(c,r=1.5,T=1,look,col=look?'#bfe6ff':'#9c90a4'){const w=X.fx.warn('circle',c,0,r,0,T);const m=look?look():new THREE.Mesh(rkG,rkM);m.castShadow=true;m.visible=false;X.scene.add(m);let t=0;lateRun(9,dt=>{t+=dt;const u=clamp((t-T+.34)/.34,0,1);m.visible=u>0;m.position.set(c.x,9*(1-u*u)+.5,c.z);m.rotation.set(t*5,t*3,0);if(t<T)return false;X.scene.remove(m);boom(c,r,.4);X.fx.rocks(c,8,col,6,.24);if(X.me.pos.distanceTo(c)<r+.1)hurt(c);for(const f of X.foes)if(f.on&&f!==X.boss&&f.pos.distanceTo(c)<r+f.r)f.take(10,dirTo(c,f.pos),4,7);return true},()=>{X.scene.remove(m);for(const e of w||[])e.kill=1})}
+const rkG=shardGeo(.95),rkM=new THREE.MeshLambertMaterial({color:0xa5958a,flatShading:true});
+export function rockFall(c,r=1.5,T=1,look,col=look?'#bfe6ff':'#a5958a'){const w=X.fx.warn('circle',c,0,r,0,T);const m=look?look():new THREE.Mesh(rkG,rkM);m.castShadow=true;m.visible=false;m.userData.see=.28;X.scene.add(look?m:X.fx.stones.track(m));m.position.y=-50;let t=0;lateRun(9,dt=>{t+=dt;const u=clamp((t-T+.34)/.34,0,1);if(look)m.visible=u>0;m.position.set(c.x,u>0?9*(1-u*u)+.5:-50,c.z);m.rotation.set(t*5,t*3,0);if(t<T)return false;X.scene.remove(m);boom(c,r,.4);X.fx.rocks(c,8,col,6,.24);if(X.me.pos.distanceTo(c)<r+.1)hurt(c);for(const f of X.foes)if(f.on&&f!==X.boss&&f.pos.distanceTo(c)<r+f.r)f.take(10,dirTo(c,f.pos),4,7);return true},()=>{X.scene.remove(m);for(const e of w||[])e.kill=1})}

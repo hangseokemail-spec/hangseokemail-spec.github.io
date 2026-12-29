@@ -252,7 +252,7 @@ normal=normalize(abs(det)*normal-sign(det)*(hx*r1+hy*r2)*2.2*vGrain);}`);
   const mesh=b.mesh,i=mesh.count++;
   mesh.setColorAt(i,tint);mesh.setMatrixAt(i,part.matrixWorld);
   // 묶음에서 앞 돌이 빠지면 번호가 바뀐다. 진행도는 각 돌에 보관한다.
-  b.fade.setX(i,part.userData.cover=this.sight.fade(part.userData.cover,part.matrixWorld,b.points));
+  b.fade.setX(i,part.userData.cover=Math.min(part.userData.see??1,this.sight.fade(part.userData.cover,part.matrixWorld,b.points)));   // see: 비치는 정도의 한도
  }
  update(dt,cam,hero,boss){
   if(!this.hammer?.parent&&!this.mine.includes(1)){

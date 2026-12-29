@@ -33,7 +33,7 @@ let dmo=null;export function demo(k,id){clearAll();fx.wipe();Object.assign(G,fre
 function dmSet(){const m=X.me;for(const f of X.foes)scene.remove(f.g);X.foes=[];m.pos.set(0,0,.6);m.yaw=m.tyaw=Math.PI;m.cycle('idle',1,.1);const kd=X.M.mob?'mob':ST.kinds[0];for(const[x,z]of[[-1.3,-2.4],[1.2,-2.7],[-.2,-3.7],[1.9,-4.6]]){const f=new Mob(x,z,kd,1);f.hp=f.max=1e6;f.K={...f.K,think(){}};X.foes.push(f)}}
 function demoUpd(dt){const m=X.me,d=dmo;if(m.grd&&m.st=='skill'&&m.sk.t>.22&&!m.sk.dm){m.sk.dm=1;X.onGuard?.(X.foes[0].pos)}if(m.st!='idle'||(d.w-=dt)>0)return;if(d.n<3){m.sl[0].cd=0;skill(0);d.n++;d.w=d.n<3?.1:1.7}else{d.n=0;d.w=.5;m.sl[0].i=m.sl[0].win=0;dmSet()}}
 const SLOT={gaon:['woong','cho'],woong:['gaon','cho'],cho:['woong','gaon']};
-export function choose(k,now){sel=k;const[a,b]=SLOT[k];for(const[q,x,z]of k=='woong'?[[k,.12,-1.05],[a,-1.32,-2],[b,1.18,-2.2]]:[[k,0,0],[a,-1.05,-2.2],[b,1.05,-2.2]]){const h=heroes[q];h.g.visible=true;h.to=V(x,0,z);if(now)h.pos.copy(h.to);h.tyaw=q==k?.2:x<0?.35:-.2;if(q!=k)h.cycle('idle',1)}const h=heroes[k];h.play(h.H.mv.show.c,h.H.mv.show.s,{fade:.08});h.showing=1;document.body.style.setProperty('--me',h.H.c);if(!now){fx.ring(V(),2.6,h.H.g||h.H.c,.5);fx.burst(V(0,.9,0),16,[h.H.c,'#fff'],{sp:5})}}
+export function choose(k,now){sel=k;const[a,b]=SLOT[k];for(const[q,x,z]of k=='woong'?[[k,.12,-1.05],[a,-1.32,-2],[b,1.18,-2.2]]:[[k,0,0],[a,-1.05,-2.2],[b,1.05,-2.2]]){const h=heroes[q];h.g.visible=true;h.to=V(x,0,z);if(now)h.pos.copy(h.to);h.tyaw=q==k?(k=='woong'?.5:.2):x<0?.35:-.2;if(q!=k)h.cycle('idle',1)}const h=heroes[k];h.play(h.H.mv.show.c,h.H.mv.show.s,{fade:.08});h.showing=1;document.body.style.setProperty('--me',h.H.c);if(!now){fx.ring(V(),2.6,h.H.g||h.H.c,.5);fx.burst(V(0,.9,0),16,[h.H.c,'#fff'],{sp:5})}}
 // 결과 카메라가 현재 위치에서 보스 앞 20m까지 물러나는 동안의 시야.
 // W.put은 같은 소품을 묶어 그리므로 가리는 한 개의 행렬만 보관한다.
 const hiddenView=[];
@@ -156,7 +156,7 @@ let orb=0;function camera(dt){G.shake=Math.max(0,G.shake-dt*2.6);G.zoom=Math.max
  camP.lerp(want,1-Math.exp(-kp*dt));look.lerp(wl,1-Math.exp(-kl*dt));
  G.fk=Math.max(0,G.fk-dt*5);const fv=46*(1-.07*G.fk*G.fk);if(Math.abs(cam.fov-fv)>.02){cam.fov=fv;cam.updateProjectionMatrix()}
  const s=calm.on?0:G.shake*G.shake*.4,t=G.t*47;cam.position.copy(camP);cam.position.x+=Math.sin(t)*s;cam.position.y+=Math.sin(t*1.3+1)*s;cam.lookAt(look);cam.rotation.z+=Math.sin(t*.9)*s*.05;
- fx.stones.update(dt,cam,m,b)}
+ fx.cam=cam.position;fx.stones.update(dt,cam,m,b)}
 let last=performance.now(),slowN=0,frames=0;
 function frame(n){requestAnimationFrame(frame);if(window.__hold||G.mode=='load')return;const r=(n-last)/1000;last=n;step(Math.min(.04,r));arrangeText();rn.render(scene,cam);if(r>.024&&r<.2)slowN++;if(++frames>50){if(slowN>18){if(PR>1.3){PR=Math.max(1.3,PR-.35);rn.setPixelRatio(PR);size()}else if(world.sun.castShadow)world.sun.castShadow=false;else if(PR>1){PR=1;rn.setPixelRatio(1);size()}}slowN=frames=0}}
 // ---------- 손 ----------
