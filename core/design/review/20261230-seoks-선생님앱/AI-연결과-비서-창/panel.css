@@ -37,3 +37,17 @@
 @media (prefers-reduced-motion:reduce){.sp3 li.n:before,.dr.hot{animation:none}}
 .wn .hush{font-size:13px;line-height:20px;color:var(--sub);font-weight:600;margin-top:12px}.re button{height:44px;border:1px solid #cbb594;border-radius:10px;background:#fff;color:var(--ink);font-size:15px;font-weight:700;padding:0 18px}
 .wn .bt{flex-wrap:wrap}.wn .bt button:last-child{flex:0 1 auto}
+/* 두 AI의 검수 뒤 고친 것 */
+.sw{display:block!important;background:#e6eef9;border-radius:10px;padding:10px 14px;margin:0;text-align:left}.sw:before,.sw:after,.sw span:before,.sw span:after{display:none!important}.sw span{font-size:15px;font-weight:700;color:#24477d;padding:0;background:none;line-height:22px;display:block}.sw small{display:block;font-size:13px;font-weight:600;color:#35588a;line-height:20px;margin-top:2px}
+.wh2{display:grid;grid-template-columns:52px 1fr;gap:0;margin:12px 0 0;border-top:1px solid var(--line)}.wh2 dt,.wh2 dd{margin:0;padding:11px 0;border-bottom:1px solid var(--line);font-size:15px;line-height:22px}.wh2 dt{font-size:13px;font-weight:600;color:var(--sub)}.wh2 dd{font-weight:700;position:relative}.wh2 small{display:block;font-size:13px;font-weight:600;color:var(--sub);line-height:20px;word-break:keep-all}.wh2 .rd{color:var(--main-deep)}.wh2 .tx{position:absolute;right:0;top:0;height:44px}
+.wn .see small{display:block;font-size:13px;font-weight:600;color:var(--sub);margin-top:6px}
+.wn .bt button,.wn .bt button:last-child{flex:1 1 0}.wn .bt .w{flex:1 1 100%}.wn .bt .g{background:var(--ink);box-shadow:none}
+.op .now .dr>*:last-child{font-size:15px}
+.sw span{text-align:left!important}
+/* 고친 것을 확인하는 동안에는 아래 카드를 감추고 초안을 넓힘 */
+.op.chk .fold,.op.chk .fold+.z{display:none}.op.chk .now{height:634px!important}.op.chk .now .draft{height:410px!important}.op.chk .now .dr{height:89px!important}.op .now .dr{transition:none}
+.safe{align-self:center;font-size:13px;font-weight:600;color:var(--sub);white-space:nowrap}
+.now .dr .pc{text-decoration:none!important;border:0!important;background:#d3e0f4;border-radius:5px;padding:3px 7px;margin-left:4px}.op .now .bird{top:73px!important}
+.wn .bt .g:not(.w){flex:1.5 1 0}
+.op .pn{container-type:inline-size}@container (max-width:460px){.pk2>span{display:none}}
+.wh2 dd.x{padding-right:76px}

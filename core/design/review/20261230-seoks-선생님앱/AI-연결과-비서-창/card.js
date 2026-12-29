@@ -17,14 +17,14 @@ ing:k=>['브라우저에서 허용을 눌러 주세요.<br>누르시면 이 화�
 late:k=>['아직 허용을 기다리고 있습니다.<br>로그인 창이 보이지 않으면 다시 열어 주세요','로그인 창 열기','again',[['그만두기','stop']]],
 on:k=>[`<b>${C[k].ac}</b><br>${C[k].pl?C[k].pl+' 요금제':'구글 계정으로 연결됨'}`,'이 앱에서 끄기','off',[['다른 계정으로 바꾸기','out']]],
 up:k=>[`지금 설치된 ${C[k].app}에는 이 앱에 필요한 기능이 없습니다.<br>업데이트해도 로그인은 그대로입니다`,'업데이트하기','upd',[['이 앱에서 끄기','off']]],
-off:k=>['로그인은 그대로 두고 이 앱에서만 쓰지 않습니다.<br>맡기는 차례에서도 빠집니다','다시 켜기','back',[]]};
+off:k=>['로그인은 그대로 두고 이 앱에서만 쓰지 않습니다.<br>쓰는 순서에서도 빠집니다','다시 켜기','back',[]]};
 function card(k){const s=S[k],e=$(`.cd[data-c=${k}]`),v=V[s]?V[s](k):0,g=k=='Gemini';e.dataset.s=s;let h=`<h3>${k}<small>${C[k].co}</small><em>${NAME[s]}</em></h3>`;
-h+=`<p>${v[0]}</p><button class="go2 ${['stop','off'].includes(v[2])?'q':''}" data-f="${v[2]}" ${v[2]?'':'disabled'}>${v[1]}</button>`;if(g)h+='<div class="fr"><b>구글 직원이 볼 수 있습니다</b><p>구글도 비밀 자료는 넣지 말라고 합니다. 학생 자료는 다른 AI에 맡겨 주세요</p></div>';
-h+=`<div class="fx ${g?'b':''}">${v[3].map(x=>`<button class="sm" data-f="${x[1]}">${x[0]}</button>`).join('')}</div>`;
+h+=`<p>${v[0]}</p><button class="go2 ${['stop','off'].includes(v[2])?'q':''}" data-f="${v[2]}" ${v[2]?'':'disabled'}>${v[1]}</button>`;if(g)h+='<div class="fr"><b>구글 직원이 볼 수 있습니다</b><p>학생 정보가 든 일은 Gemini에 보내기 전에 한 번 더 여쭙습니다</p></div>';
+h+=`<div class="fx">${v[3].map(x=>`<button class="sm" data-f="${x[1]}">${x[0]}</button>`).join('')}</div>`;
 e.innerHTML=h;e.querySelectorAll('[data-f]').forEach(b=>b.onclick=()=>act(k,b.dataset.f));}
 function set(k,s){clearTimeout(T[k]);S[k]=s;if(s=='on'){if(!OD.includes(k))OD.push(k)}else OD=OD.filter(x=>x!=k||s=='up');card(k);ord();tell()}
 function wait(k){set(k,'ing');const go=()=>set(k,'on');T[k]=setTimeout(q.get('slow')?()=>set(k,'late'):go,q.get('slow')?25000:2500)}
 function act(k,f){({login:()=>wait(k),again:()=>wait(k),stop:()=>set(k,'login'),inst(){set(k,'check');T[k]=setTimeout(()=>wait(k),1500)},how(){location.href='../처음-켜기/index.html?still=1&s=conn&cc=block&gd=1'},off:()=>set(k,'off'),back(){set(k,'check');T[k]=setTimeout(()=>set(k,'on'),900)},out:()=>set(k,'login'),upd(){set(k,'check');T[k]=setTimeout(()=>set(k,'on'),1500)}})[f]()}
-function ord(){$('#od').innerHTML=OD.length?`<ol>${OD.map((k,i)=>`<li><i>${i+1}</i>${k}${i?`<button data-k="${k}">먼저 쓰기</button>`:''}</li>`).join('')}${Object.keys(S).filter(k=>!OD.includes(k)).map(k=>`<li class="off2"><i></i>${k}<span>${S[k]=='off'?'꺼 둠':'연결 전'}</span></li>`).join('')}</ol><p>${OD.length>1?'앞의 AI가 한도에 막히면 다음 AI가 이어서 합니다':'하나 더 연결해 두면 한도에 막힐 때 이어서 합니다'}</p>`:'<p>아직 연결한 AI가 없습니다. 둘 이상 연결해 두면<br>한 곳이 한도에 막힐 때 다른 AI가 이어서 합니다</p>';$$('#od button').forEach(b=>b.onclick=()=>{OD=[b.dataset.k,...OD.filter(x=>x!=b.dataset.k)];ord()})}
-function tell(){const v=Object.entries(S),f=x=>v.find(e=>e[1]==x);$('#sy').textContent=f('late')?'로그인 창을 찾지 못하셨나요?':f('ing')?'브라우저에서 허용을 눌러 주세요':f('up')?`${C[f('up')[0]].app}를 업데이트해 주세요`:OD.length?`${OD.at(-1)} 연결을 마쳤습니다`:v.every(e=>e[1]=='check')?'연결된 AI를 확인하고 있습니다':'하나만 연결하셔도 됩니다'}
+function ord(){const L=OD.filter(k=>S[k]=='on');$('#od').innerHTML=`<ol>${L.map((k,i)=>`<li><i>${i+1}</i>${k}${i?`<button data-k="${k}">먼저 쓰기</button>`:''}</li>`).join('')}${Object.keys(S).filter(k=>!L.includes(k)).map(k=>`<li class="off2"><i></i>${k}<span>${NAME[S[k]]}</span></li>`).join('')}</ol><p>${L.length>1?'앞의 AI가 사용량을 다 쓰면 다음 AI가 이어서 합니다':L.length?'하나 더 연결해 두면 사용량을 다 썼을 때 이어서 합니다':'둘 이상 연결해 두면 한 곳을 다 썼을 때 다른 AI가 이어서 합니다'}</p>`;$$('#od button').forEach(b=>b.onclick=()=>{OD=[b.dataset.k,...OD.filter(x=>x!=b.dataset.k)];ord()})}
+function tell(){const k=OD.find(x=>S[x]=='on');$('#sy').textContent=k?`${k}로 일할 준비가 됐습니다`:Object.values(S).every(x=>x=='check')?'연결된 AI를 확인하고 있습니다':'쓰실 AI를 연결해 주세요'}
 (q.get('s')||'').split(',').filter(Boolean).forEach(x=>{const[k,s]=x.split(':');if(C[k])S[k]=s;if(s=='on'||s=='up')OD.push(k)});Object.keys(S).forEach(card);ord();tell();
