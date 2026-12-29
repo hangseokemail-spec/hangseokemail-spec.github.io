@@ -20,6 +20,8 @@
   "tech webkit: 1200초 넘어 끊음 — 한 번 더",
   "10:49 CPU 51.0% · 남은 메모리 16.5GB · 그래픽 0% · webkit 25% · node 10% · 그 밖 9% · playwright 1%",
   "10:51 CPU 15.9% · 남은 메모리 17.0GB · 그래픽 0% · webkit 11% · node 10% · 그 밖 4% · playwright 0%",
-  "10:53 CPU 48.7% · 남은 메모리 16.8GB · 그래픽 0% · webkit 16% · 그 밖 9% · node 8% · python 0%"
+  "10:53 CPU 48.7% · 남은 메모리 16.8GB · 그래픽 0% · webkit 16% · 그 밖 9% · node 8% · python 0%",
+  "10:55 CPU 72.9% · 남은 메모리 15.5GB · 그래픽 0% · webkit 26% · chrome 24% · blender 8% · 그 밖 5% · claude 0%",
+  "10:57 CPU 79.7% · 남은 메모리 16.2GB · 그래픽 0% · webkit 15% · 그 밖 13% · node 9% · chrome 6% · playwright 0%"
  ]
 }
