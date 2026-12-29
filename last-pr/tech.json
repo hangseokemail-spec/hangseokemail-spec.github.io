@@ -1,11 +1,121 @@
 {
- "at": "2026-12-29T09:23:24+09:00",
+ "at": "2026-12-29T09:34:37+09:00",
  "main": false,
- "commit": "bf25b47b4fc0",
- "hash": "502d509d9caa90d7",
- "ok": false,
- "parts": 0,
- "ended": false,
+ "commit": "6134e18766bf",
+ "hash": "2b1761880d734f80",
+ "ok": true,
+ "parts": 6,
+ "ended": true,
  "where": "actions",
- "list": []
+ "list": [
+  {
+   "engine": "chromium",
+   "lv": "막음",
+   "k": "옆이 잘림",
+   "a": "svg>text",
+   "b": "div#chart>svg",
+   "n": 9,
+   "known": true,
+   "sizes": {
+    "아이폰-320": 3,
+    "아이폰-390": 3,
+    "아이폰-430": 3
+   },
+   "ex": [
+    {
+     "size": "아이폰-320",
+     "url": "/tech/#BRK-A",
+     "trail": "",
+     "live": false,
+     "t": "200일선 767,894",
+     "t2": "",
+     "px": 4.6,
+     "box": [
+      212,
+      440,
+      97,
+      13
+     ],
+     "off": [
+      0,
+      0
+     ],
+     "shot": "tech-chromium-아이폰-320-1322.jpg",
+     "frame": ""
+    }
+   ]
+  },
+  {
+   "engine": "chromium",
+   "lv": "막음",
+   "k": "옆이 잘림",
+   "a": "svg>text",
+   "b": "div#chart>svg",
+   "n": 6,
+   "known": true,
+   "sizes": {
+    "아이폰-375-낮음": 3,
+    "아이폰-390-높음": 3
+   },
+   "ex": [
+    {
+     "size": "아이폰-375-낮음",
+     "url": "/tech/#BRK-A",
+     "trail": "",
+     "live": false,
+     "t": "200일선 767,894",
+     "t2": "",
+     "px": 4.6,
+     "box": [
+      267,
+      440,
+      97,
+      13
+     ],
+     "off": [
+      0,
+      0
+     ],
+     "shot": "tech-chromium-아이폰-375-낮음-1327.jpg",
+     "frame": ""
+    }
+   ]
+  },
+  {
+   "engine": "chromium",
+   "lv": "막음",
+   "k": "옆이 잘림",
+   "a": "svg>text",
+   "b": "div#chart>svg",
+   "n": 6,
+   "known": true,
+   "sizes": {
+    "아이폰-390": 3,
+    "아이폰-클로드앱": 3
+   },
+   "ex": [
+    {
+     "size": "아이폰-390",
+     "url": "/tech/#BRK-A",
+     "trail": "",
+     "live": false,
+     "t": "200일선 767,894",
+     "t2": "",
+     "px": 4.6,
+     "box": [
+      282,
+      440,
+      97,
+      13
+     ],
+     "off": [
+      0,
+      0
+     ],
+     "shot": "tech-chromium-아이폰-390-1326.jpg",
+     "frame": ""
+    }
+   ]
+  }
+ ]
 }
