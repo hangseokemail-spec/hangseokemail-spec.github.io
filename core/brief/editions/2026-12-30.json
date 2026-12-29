@@ -4,12 +4,17 @@
  "edition": "2026-12-30",
  "no": 16,
  "asof": "2026-12-29",
- "state": "published",
+ "state": "revised",
  "published_at": "2026-12-30T08:44+09:00",
  "late": true,
  "rehearsal": false,
  "sample": false,
- "revisions": [],
+ "revisions": [
+  {
+   "at": "08:50",
+   "what": "4위 글 그림 제목을 줄여 큰 아이패드 세로에서 끝 문장이 잘리지 않게"
+  }
+ ],
  "nums": {
   "n1": {
    "v": 7393.4,
@@ -227,7 +232,7 @@
    "윤문 확인표 없음(judge) — python3 core/polish/must.py sign --app brief --stage judge --date 2026-12-30 --who \"윤문 기자\" --file 답.json"
   ],
   "left_tokens": 0,
-  "at": "2026-12-30T08:37+09:00",
+  "at": "2026-12-30T08:50+09:00",
   "src": "core/brief/hold/2026-12-30",
   "fp": {
    "lock": "98eb6f4385340112",
@@ -723,7 +728,7 @@
      }
     ],
     "fig": {
-     "title": "알파벳 영업이익 증가분의 80.5%가 클라우드에서 나왔다",
+     "title": "알파벳 영업이익 증가분의 80.5%는 클라우드",
      "note": "2026년 3분기 전년 동기 대비 영업이익 증가액, 억 달러. 나머지는 본사 공통비 포함.",
      "rows": [
       {
