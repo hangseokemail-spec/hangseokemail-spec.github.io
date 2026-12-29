@@ -10325,6 +10325,7 @@
    "name": "radar-ko",
    "lane": "slow",
    "repo": "hangseokemail-spec.github.io",
+   "own_clone": "long",
    "watch": [
     {
      "repo": "hangseokemail-spec.github.io",
@@ -10347,11 +10348,13 @@
    "checkouts": [
     {
      "repo": "news-data",
-     "link": "{tmp}/nd"
+     "link": "{tmp}/nd",
+     "own": "hint"
     },
     {
      "repo": "seoks-ledger",
-     "link": "{tmp}/ledger"
+     "link": "{tmp}/ledger",
+     "own": "long"
     }
    ],
    "env_opt": [
@@ -11963,14 +11966,17 @@
    "lane": "codex",
    "priority": 9,
    "repo": "hangseokemail-spec.github.io",
+   "own_clone": "long",
    "checkouts": [
     {
      "repo": "seoks-ledger",
-     "link": "{tmp}/ledger"
+     "link": "{tmp}/ledger",
+     "own": "long"
     },
     {
      "repo": "news-data",
-     "link": "{tmp}/nd"
+     "link": "{tmp}/nd",
+     "own": "hint"
     }
    ],
    "cron": [
