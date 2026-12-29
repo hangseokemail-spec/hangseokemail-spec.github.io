@@ -3,12 +3,13 @@
 
 아스트라 한 번(순위, 숫자와 시각 대조), 오퍼스 한 번(순위, 총평, 윤문). 나머지는 이 코드가 한다. 셋째 심사는 없다.
     python3 core/brief/tools/rank4.py blind <글.json> <낼 폴더>
-        글.json = [{"writer", "title", "what", "why", "watch", "body", "main", "src", "big", "fig"}]
+        글.json = [{"writer", "desk"(sheet4.DESKS의 자리), "beat", "when", "us", "keys", "guess", "title", "what", "why", "watch", "body", "main", "src", "big", "fig"}]
         →  심사자료.txt(필자 없음, 순서 섞음, 출처 있음)와 짝.json
     python3 core/brief/tools/rank4.py front <심사 폴더> <판 날짜> <낼 front.json>
         폴더 안의 글.json, 짝.json, 아스트라.json, 오퍼스.json, 고침.json을 읽어 원고를 만든다
-        아스트라.json = {"rank": ["다", …], "same": [["가","사"]], "wrong": [{"id","said","right","url"}], "unknown": […], "late": ["라"]}
-        오퍼스.json   = {"rank", "same", "edit": {"가": {"title","what","why","watch","body","big","fig"}}, "editorial": {"title","text","long","same","clash"}}
+        아스트라.json = {"rank": ["다", …], "same": [["가","사"]], "wrong": [{"id","said","right","url"}], "unknown": […], "late": ["라"], "cut": {"마": "이유"}}
+        오퍼스.json   = {"rank", "same", "edit": {"가": {"title","what","why","watch","body","big","fig"}}, "cut": {}, "editorial": {"title","so","text","why","us","wrong","next"}}
+        cut은 "미국 주식 투자자가 왜 이 글을 봐야 하나"에 설득되지 않은 글. 한쪽만 적어도 순위와 상관없이 싣지 않는다(12/29 13:19 석스님)
         고침.json     = {"wrong": ["0번 지적을 어떻게 했는지", …], "unknown": ["…"], "put": [{"id": "가"나 "총평", "from": "…", "to": "…"}], "drop": {"라": "이유"}, "src": {"가": [{"name","url","at"}]}}
         실을 글의 지적(wrong, unknown)마다 어떻게 했는지 한 줄이 있어야 '대조함' 표시를 넣는다. 윤문에서 숫자가 바뀐 글이 있으면 멈춘다
     python3 core/brief/tools/rank4.py selftest
@@ -19,6 +20,9 @@ import os
 import random
 import re
 import sys
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import sheet4 as S4  # noqa: E402
 
 NAMES = '가나다라마바사아자차카타파하'
 
@@ -32,7 +36,7 @@ def blind(items, seed=None):
         x = items[i]
         m = x.get('main') or {}
         src = '\n'.join(f"- {(q.get('name') or '')[:60]} {q.get('url') or ''} {q.get('at') or ''}" for q in x.get('src') or [])
-        out.append(f"## [{NAMES[k]}] {x['title']}\n무슨 일: {x.get('what')}\n왜: {x.get('why')}\n볼 것: {x.get('watch')}\n큰 숫자: {json.dumps(x.get('big'), ensure_ascii=False)}\n"
+        out.append(f"## [{NAMES[k]}] {x['title']}\n무슨 일: {x.get('what')}\n왜 봐야 하나: {x.get('why')}\n회사: {json.dumps(x.get('us'), ensure_ascii=False)}\n예측: {json.dumps(x.get('guess'), ensure_ascii=False)}\n볼 것: {x.get('watch')}\n큰 숫자: {json.dumps(x.get('big'), ensure_ascii=False)}\n"
                    f"그림 자료: {json.dumps(x.get('fig') or x.get('figure'), ensure_ascii=False)}\n중심 사실: {m.get('fact')} ({m.get('at')})\n중심 출처: {m.get('name')} {m.get('url')}\n출처:\n{src}\n\n{x['body'].strip()}")
     return '\n\n'.join(out) + '\n', pair
 
@@ -78,7 +82,7 @@ nums = lambda t: {x.replace(',', '') for x in re.findall(r'\d[\d,]*(?:\.\d+)?', 
 
 
 def build(items, pair, A, B, F, ed):
-    order = merge(pair, {'a': A['rank'], 'b': B['rank'], 'same': both(A.get('same'), B.get('same'))}, drop=set(F.get('drop') or {}) | set(A.get('late') or []))
+    order = merge(pair, {'a': A['rank'], 'b': B['rank'], 'same': both(A.get('same'), B.get('same'))}, drop=set(F.get('drop') or {}) | set(A.get('late') or []) | set(A.get('cut') or {}) | set(B.get('cut') or {}))
     ids = {x['id'] for x in order}
     stop = []
     for k in ('wrong', 'unknown'):
@@ -105,10 +109,16 @@ def build(items, pair, A, B, F, ed):
         e = put(o['id'], e)
         h = {'rank': o['rank'], **{k: e[k] for k in ('title', 'what', 'why', 'watch')}, 'text': [t.strip() for t in e['body'].split('\n\n') if t.strip()], 'writer': o['writer'], 'also': o['also'],
              'main': put(o['id'], x['main']), 'src': (F.get('src') or {}).get(o['id']) or x['src'], 'checked': {'at': ed, 'by': '아스트라', 'bad': 0}, 'big': e['big']}
+        h.update(S4.byline(x.get('desk') or f"{o['writer']}1", x.get('beat') or ''))
+        for q in ('when', 'us', 'keys', 'guess'):
+            v = e.get(q) or put(o['id'], x.get(q))
+            if v:
+                h[q] = v
         if e.get('fig'):
             h['fig'] = e['fig']
+        stop += [f"[{o['id']}] {w}" for w in S4.companies(h)]
         hot.append(h)
-    ed4 = {**put('총평', B['editorial']), 'read': len(items), 'by': '오퍼스'}
+    ed4 = {**put('총평', B['editorial']), 'read': len(items), **S4.byline('오퍼스1', '총평')}
     stop += [f"고침 {n}번이 아무 글에도 맞지 않음: {q['from']}" for n, q in enumerate(F.get('put') or []) if n not in used and (q['id'] in ids or q['id'] == '총평')]
     if stop:
         raise SystemExit('\n'.join(stop))
@@ -130,13 +140,14 @@ def selftest():
     except SystemExit:
         pass
     assert both([['가', '나', '다'], ['라', '마']], [['나', '다'], ['라', '바']]) == [['나', '다']]
-    its = [{'writer': w, 'title': f't{i}', 'body': '1,000대\n\n둘째', 'src': [], 'main': {}} for i, w in enumerate(['오퍼스', '아스트라'])]
+    its = [{'writer': w, 'title': f't{i}', 'body': '1,000대, 가나(MP) 2026.12.28\n\n둘째', 'src': [], 'main': {}, 'when': '2026.12.28', 'keys': [{'at': '01.10', 't': '가'}] * 2, 'us': [{'name': '가나', 't': 'MP', 'way': '유리', 'why': '판다.'}]} for i, w in enumerate(['오퍼스', '아스트라'])]
     t, p = blind(its, 1)
-    e = {'title': 'x', 'what': 'x', 'why': 'x', 'watch': 'x', 'big': None, 'fig': None, 'body': '1000대\n\n둘째'}
+    e = {'title': 'x', 'what': 'x', 'why': 'x', 'watch': 'x', 'big': None, 'fig': None, 'body': '1000대, 가나(MP) 2026.12.28\n\n둘째'}
     A = {'rank': ['가', '나'], 'wrong': [{'id': '가', 'said': '둘째', 'right': '셋째'}]}
     B = {'rank': ['가', '나'], 'edit': {'가': e, '나': e}, 'editorial': {'text': ['총'], 'long': []}}
     f, _ = build(its, p, A, B, {'wrong': ['고침'], 'put': [{'id': '가', 'from': '둘째', 'to': '셋째'}]}, '2026-12-29')
-    assert f['hot'][0]['text'] == ['1000대', '셋째'] and f['hot'][1]['text'][1] == '둘째'
+    assert f['hot'][0]['text'] == ['1000대, 가나(MP) 2026.12.28', '셋째'] and f['hot'][1]['text'][1] == '둘째'
+    assert len(build(its, p, dict(A, wrong=[], cut={'나': '미국 회사가 없다'}), B, {}, '2026-12-29')[0]['hot']) == 1
     for bad in ({}, {'wrong': ['고침'], 'put': [{'id': '가', 'from': '없는 말', 'to': '셋째'}]}):
         try:
             build(its, p, A, B, bad, '2026-12-29')

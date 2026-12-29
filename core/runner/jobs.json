@@ -1746,7 +1746,11 @@
    "repo": "hangseokemail-spec.github.io",
    "own_clone": "tech",
    "where": "server",
-   "where_why": "공동 시세 풀을 먼저 읽고, 묵은 회사만 원천에서 바로 받음(표준 라이브러리, AI 부르지 않음)",
+   "where_why": "공동 시세 풀을 먼저 읽고, 묵은 회사만 원천에서 바로 받음(표준 라이브러리, AI 부르지 않음). 종가 대조에 쓰는 알파카 키가 서버에만 있음",
+   "env": [
+    "ALPACA_API_KEY_ID",
+    "ALPACA_API_SECRET"
+   ],
    "cron": [
     "20 6 * * 2-6",
     "50 6 * * 2-6",
@@ -1780,7 +1784,7 @@
      "us_equity"
     ]
    },
-   "note": "기술적 분석(tech/) 매일 갱신. 석스님 12/29 09:04 \"기술적 분석도 만들어줘\". 실적 레이더와 TOP100 명단 137곳과 지수 둘만 셈함. prices-daily가 꺼져 있어도 돈다. 이미 셈한 날의 예비 회차는 바로 끝남. 손 실행 core/runner/kick/tech-build.txt"
+   "note": "기술적 분석(tech/) 매일 갱신. 석스님 12/29 09:04 \"기술적 분석도 만들어줘\". 실적 레이더와 TOP100 명단 137곳과 지수 둘만 셈함. prices-daily가 꺼져 있어도 돈다. 이미 셈한 날의 예비 회차는 바로 끝남. 마지막 종가를 알파카와 견주어 0.3% 넘게 다른 회사는 앞 값을 두고 tech/data/index.json의 check에 까닭을 적음(12/29). 손 실행 core/runner/kick/tech-build.txt"
   },
   {
    "name": "ta-build",
@@ -7653,7 +7657,7 @@
    "lane": "signal",
    "repo": "hangseokemail-spec.github.io",
    "cmd": [
-    "python3 core/runner/logtail.py --root \"$RUNNER_ROOT\" --jobs pb-board,pb-evo,disk-watch,brain-use-check,brain-pack-research,top100-earn-watch,flow-check,share-facts,share-drill,report-backlog-gemini,core-reports,drawdown,wealth-acct,evo-daily,evo-find,radar-api-card,radar-rebuild,yf-est,share-board,chart-daily,chart-daily,nd-telegram,radar-rebuild,radar-api-card,evo-find,toss-live-probe,prices-live,union-relay,signal-watch,mailbox-bridge,workroom-state,workroom-assign,stance-check,stance-decide,stance-apply,prices-daily,codex-login-b,agent-tasks,brief-precheck,brief-lock,brief-switch,brief-release,earnings-collect,earnings-collect-radar8,radar-qa-api-test,deploy-site,api-exec,hq-letter-api,runner-log,wealth-port-sync,wealth-judge-req,wealth-ports-track,wealth-ports-watch,wealth-beta,wealth-turn,top100-earn-watch,research-hub,seokonomy-pool,stance-watch,brief-clean-x,radar-flow-check,criteria-judge,fresh-ready-feed,radar-qa-deep,report-lens,cycle-watch,publish-down,brain-preempt,memory-replay,fusion-score,brain-metrics,brain-imp,brain-recall,regime-daily,ta-build,fund-daily,pb-board,ui-probe-brief,ui-probe-market,approver-dry,fin-watch,fund-heard,regime-reports,share-check,share-news,report-claims,freeze,radar-ko,report-global,chart-sig,prices-swap-test,src-ledger,wealth-council-gemini,tg-getfeed,backup-repos,brain-gate-1225-now,brain-gate-1225-days2,brain-gate-1225-shadow1,brain-gate-1225-nobasket --out core/ops/logtail.txt"
+    "python3 core/runner/logtail.py --root \"$RUNNER_ROOT\" --jobs fin-read,firm-promises,firm-strength,firm-think,report-pick,feed-blogs,feed-industry,index-watch,customs10,pb-board,pb-evo,disk-watch,brain-use-check,brain-pack-research,top100-earn-watch,flow-check,share-facts,share-drill,report-backlog-gemini,core-reports,drawdown,wealth-acct,evo-daily,evo-find,radar-api-card,radar-rebuild,yf-est,share-board,chart-daily,chart-daily,nd-telegram,radar-rebuild,radar-api-card,evo-find,toss-live-probe,prices-live,union-relay,signal-watch,mailbox-bridge,workroom-state,workroom-assign,stance-check,stance-decide,stance-apply,prices-daily,codex-login-b,agent-tasks,brief-precheck,brief-lock,brief-switch,brief-release,earnings-collect,earnings-collect-radar8,radar-qa-api-test,deploy-site,api-exec,hq-letter-api,runner-log,wealth-port-sync,wealth-judge-req,wealth-ports-track,wealth-ports-watch,wealth-beta,wealth-turn,top100-earn-watch,research-hub,seokonomy-pool,stance-watch,brief-clean-x,radar-flow-check,criteria-judge,fresh-ready-feed,radar-qa-deep,report-lens,cycle-watch,publish-down,brain-preempt,memory-replay,fusion-score,brain-metrics,brain-imp,brain-recall,regime-daily,ta-build,fund-daily,pb-board,ui-probe-brief,ui-probe-market,approver-dry,fin-watch,fund-heard,regime-reports,share-check,share-news,report-claims,freeze,radar-ko,report-global,chart-sig,prices-swap-test,src-ledger,wealth-council-gemini,tg-getfeed,backup-repos,brain-gate-1225-now,brain-gate-1225-days2,brain-gate-1225-shadow1,brain-gate-1225-nobasket --out core/ops/logtail.txt"
    ],
    "timeout_min": 3,
    "commit": {
@@ -9160,6 +9164,37 @@
    "mem_mb": 40,
    "mem_src": "추정",
    "note": "12/19 전략실 — earnings 편지 20261218-1817: 발표 당일·다음 날 녹취를 15분마다(09시부터 — 06~09시 ROIC·Equibles 계정 A 잠금 core/ops/quota.json 지킴). 받으면 radar-api-card가 after로 이어 카드 → radar-rebuild → 새 틀까지 손 없이."
+  },
+  {
+   "name": "radar-new-calls",
+   "lane": "signal",
+   "priority": 7,
+   "repo": "seoks-ledger",
+   "cron": [
+    "25 10,14 * * *"
+   ],
+   "skip_if": "python3 \"$RUNNER_HUB/core/radar/due_calls.py\" --hub \"$RUNNER_HUB\" --ledger . --stage new --check",
+   "log_skip": false,
+   "cmd": [
+    "python3 \"$RUNNER_HUB/core/earnings/collect.py\" --ledger . --tickers \"$(python3 \"$RUNNER_HUB/core/radar/due_calls.py\" --hub \"$RUNNER_HUB\" --ledger . --stage new)\" --back 3 --no-drive --state \"$RUNNER_ROOT/state/earnings\""
+   ],
+   "timeout_min": 20,
+   "nice": 15,
+   "env_opt": [
+    "EQUIBLES_KEY",
+    "ALPHAVANTAGE_KEY",
+    "SEC_UA"
+   ],
+   "commit": {
+    "paths": [
+     "digest/calls"
+    ],
+    "message": "새로 지켜보는 회사의 콜 받기 {kst_date} {kst_hm}(서버 radar-new-calls)"
+   },
+   "where": "server",
+   "mem_mb": 40,
+   "mem_src": "추정",
+   "note": "12/29 13:18 석스님이 고르신 다섯 변화(보안, 바이오, 자율주행차, 휴머노이드 로봇, 우주)의 미국 회사. chains.json scouts에 적은 회사 가운데 콜이 하나도 없는 곳을 하루 두 번, 세 곳씩 최근 네 번치까지 받는다. 다 받으면 스스로 쉰다. AI를 부르지 않는다."
   },
   {
    "name": "agent-tasks",
@@ -11818,7 +11853,8 @@
     "10 22 * * *"
    ],
    "after": [
-    "radar-call-chase:changed"
+    "radar-call-chase:changed",
+    "radar-new-calls:changed"
    ],
    "watch": [
     {
@@ -11828,7 +11864,7 @@
      ]
     }
    ],
-   "skip_if": "python3 core/radar/api_card.py --ledger \"$RUNNER_TMP/ledger\" --auto --new-from 2026-12-09 --check",
+   "skip_if": "python3 core/radar/api_card.py --ledger \"$RUNNER_TMP/ledger\" --auto --new-from 2026-12-09 --backfill 3 --backfill-from 2027-01-01 --check",
    "skip_on": [
     "cron",
     "after"
@@ -11837,10 +11873,14 @@
     "TG_API_ID",
     "TG_API_HASH"
    ],
+   "env_opt": [
+    "ANTHROPIC_API_KEY",
+    "ANTHROPIC_API_KEY_B"
+   ],
    "cmd": [
     "mkdir -p ~/.codex && printf 'cli_auth_credentials_store = \"file\"\\n' > ~/.codex/config.toml",
     "python3 \"$RUNNER_TMP/nd/tools/codex_auth.py\" load || echo \"Codex 인증 못 불러옴, 다음 회차에\"",
-    "RADAR_CARD_AI=astra RADAR_GEMINI=0 python3 core/radar/api_card.py --ledger \"$RUNNER_TMP/ledger\" --auto --new-from 2026-12-09 --status core/radar/api/last_run.json"
+    "RADAR_CARD_AI=split RADAR_OPUS=api RADAR_GEMINI=0 python3 core/radar/api_card.py --ledger \"$RUNNER_TMP/ledger\" --auto --new-from 2026-12-09 --backfill 3 --backfill-from 2027-01-01 --status core/radar/api/last_run.json"
    ],
    "finally": [
     "python3 \"$RUNNER_TMP/nd/tools/codex_auth.py\" save"
@@ -11859,6 +11899,7 @@
     {
      "paths": [
       "core/radar/api",
+      "core/ops/ask/ledger",
       "core/agents/tasks/out/_eval.jsonl",
       "core/ops/done"
      ],
@@ -11878,7 +11919,7 @@
    "mem_mb": 330,
    "mem_src": "실측 최고(runner_log 12/12~22, 12/22 오퍼스 5.6 점검 — 옛 추정이 실제의 1/4 아래)",
    "need_1201": "아니오",
-   "note": "12/29 08:54 석스님 \"쓸데 없이 과도한 연산 써가면서 … 날리지 말고\": 유료 API를 쓰지 않고 아스트라 CLI로, 새 콜만 한 번 읽음(지난 분기 메우기 없음). 아래는 옛 기록. O-hq-실적레이더-2판 4번(12/8 계정 B 일감 20261208-1345): core/radar/api_card.py — 녹취 정리본(digest/calls)·당일 보도자료·IR 준비 원고 → 사실 장부 카드(facts·left·bneck·changed·guide·said_vs_done, 사실마다 주인 한 칸, 인용 원문 대조는 코드·틀리면 그 사실만 1회 다시 묻고 그래도 틀리면 비움) → 비공개 seoks-ledger radar/cards_api/<발표일>-<티커>.json. 추출 = roles.json work, left·bneck = judge, 호출은 공용 통로 core/tools/claude_api.py(등급·키 나눔 A 180→B 180·장부·경보, 프롬프트 캐시 — 12/8 O-hq-API이관). 새 콜(발표 14일 안 정리본·당일 보도자료, 입력이 늘면 다시)은 언제든 — 정리본 수집·당일 감시가 올리면 after로 바로(12/18 MU 06:0x 보도자료 → 1차 카드). 메우기 --backfill 4(빈 마디순, AI 인프라 먼저, 회사마다 최근 4분기)는 13~21시·05:40~09:05엔 시작 안 함(코드가 막음), 밤·오전 cron 6번. 레이더 몫 하루 15달러·월 150달러(core/radar/api/runs 합계)를 넘으면 새 카드 시작 안 함 — 비용은 core/tools/ask_usage.py가 'radar|api-card' 줄로 core/ops/ask/에, 마지막 실행 요약 core/radar/api/last_run.json(인용 없음). --new-from 2026-12-15(리허설 전엔 화면에 안 섞이게)·--backfill-from 2026-12-16(리허설 통과 뒤) — 리허설 결과에 따라 날짜만 고침. 다시 돌리려면 kick 파일을 고침 · 12/8 15:19 석스님 API 적극 사용 → 메우기 12/9부터·회당 8곳(하루 약 48곳, 100곳 이틀) · 12/11 20:4x 전략실(석스님 20:33 \"어닝콜 들어오면 뒤의 내용들 자연스럽게 다 업데이트\"): --new-from 2026-12-15 → 2026-12-09 — 새 콜(AVGO·COST·ORCL…)도 리허설을 기다리지 않고 바로 카드로(검사 check.ok 통과분만 화면에). 카드가 생기면 radar-rebuild가 after로 공개 화면·updates·handoff를 다시 그림",
+   "note": "12/29 13:04 석스님 \"시작해\": 2027-01-01부터 회사의 절반(readers.json)을 달마다 거저 차는 크레딧의 오퍼스가 읽는다. 첫 한 곳을 재고 core/radar/api/opus.json의 wide를 켜면 이어 간다. 그 전에는 모두 아스트라. 아직 카드가 없는 지난 발표 스무 곳 남짓도 그때 세 곳씩 메운다. 12/29 08:54 석스님 \"쓸데 없이 과도한 연산 써가면서 … 날리지 말고\": 유료 API를 쓰지 않고 아스트라 CLI로, 새 콜만 한 번 읽음(지난 분기 메우기 없음). 아래는 옛 기록. O-hq-실적레이더-2판 4번(12/8 계정 B 일감 20261208-1345): core/radar/api_card.py — 녹취 정리본(digest/calls)·당일 보도자료·IR 준비 원고 → 사실 장부 카드(facts·left·bneck·changed·guide·said_vs_done, 사실마다 주인 한 칸, 인용 원문 대조는 코드·틀리면 그 사실만 1회 다시 묻고 그래도 틀리면 비움) → 비공개 seoks-ledger radar/cards_api/<발표일>-<티커>.json. 추출 = roles.json work, left·bneck = judge, 호출은 공용 통로 core/tools/claude_api.py(등급·키 나눔 A 180→B 180·장부·경보, 프롬프트 캐시 — 12/8 O-hq-API이관). 새 콜(발표 14일 안 정리본·당일 보도자료, 입력이 늘면 다시)은 언제든 — 정리본 수집·당일 감시가 올리면 after로 바로(12/18 MU 06:0x 보도자료 → 1차 카드). 메우기 --backfill 4(빈 마디순, AI 인프라 먼저, 회사마다 최근 4분기)는 13~21시·05:40~09:05엔 시작 안 함(코드가 막음), 밤·오전 cron 6번. 레이더 몫 하루 15달러·월 150달러(core/radar/api/runs 합계)를 넘으면 새 카드 시작 안 함 — 비용은 core/tools/ask_usage.py가 'radar|api-card' 줄로 core/ops/ask/에, 마지막 실행 요약 core/radar/api/last_run.json(인용 없음). --new-from 2026-12-15(리허설 전엔 화면에 안 섞이게)·--backfill-from 2026-12-16(리허설 통과 뒤) — 리허설 결과에 따라 날짜만 고침. 다시 돌리려면 kick 파일을 고침 · 12/8 15:19 석스님 API 적극 사용 → 메우기 12/9부터·회당 8곳(하루 약 48곳, 100곳 이틀) · 12/11 20:4x 전략실(석스님 20:33 \"어닝콜 들어오면 뒤의 내용들 자연스럽게 다 업데이트\"): --new-from 2026-12-15 → 2026-12-09 — 새 콜(AVGO·COST·ORCL…)도 리허설을 기다리지 않고 바로 카드로(검사 check.ok 통과분만 화면에). 카드가 생기면 radar-rebuild가 after로 공개 화면·updates·handoff를 다시 그림",
    "priority_why": "12/23 금융 신선도(실행기 순서 한곳 관리): 묵은 종가 작업이 모두 끝난 뒤(11:10) 레이더 스레드 요청 — 14일 넘은 콜 두 개는 13~21시에 못 만들어 13시 전에 한 번 돌게 우선 9·굶음 120",
    "starve_min": 120
   },
@@ -11916,7 +11957,8 @@
     "radar-links:changed",
     "firm-promises:changed",
     "firm-strength:changed",
-    "firm-think:changed"
+    "firm-think:changed",
+    "firm-fill:changed"
    ],
    "once": "2026-12-11T21:25",
    "once_until": "2026-12-11T23:59",
@@ -12117,6 +12159,147 @@
      ]
     }
    ]
+  },
+  {
+   "name": "firm-story",
+   "why": "TOP100 회사 설명의 오퍼스 몫. 12/29 13:04 석스님 \"시작해\", 10:21 \"아스트라랑 너랑 토큰 소모량이 비슷하게 짜\"",
+   "lane": "signal",
+   "priority": 6,
+   "nice": 10,
+   "repo": "hangseokemail-spec.github.io",
+   "checkouts": [
+    {
+     "repo": "seoks-ledger",
+     "link": "{tmp}/ledger"
+    }
+   ],
+   "cron": [
+    "20 9,10,11,12,15,18 * * *"
+   ],
+   "late_ok_min": 300,
+   "late_why": "하루 열 곳 안에서 이어 하므로 늦어도 같음",
+   "not_during": [
+    [
+     "04:20",
+     "08:45"
+    ]
+   ],
+   "watch": [
+    {
+     "repo": "hangseokemail-spec.github.io",
+     "paths": [
+      "core/runner/kick/firm-story.txt"
+     ]
+    }
+   ],
+   "skip_if": "python3 \"$RUNNER_TMP/ledger/future/firm/about.py\" story --hub . --check",
+   "skip_on": [
+    "cron"
+   ],
+   "env_opt": [
+    "ANTHROPIC_API_KEY",
+    "ANTHROPIC_API_KEY_B",
+    "SEC_UA"
+   ],
+   "cmd": [
+    "python3 \"$RUNNER_TMP/ledger/future/firm/about.py\" story --hub ."
+   ],
+   "timeout_min": 15,
+   "commit": [
+    {
+     "checkout": "{tmp}/ledger",
+     "paths": [
+      "future/firm/about",
+      "filings"
+     ],
+     "message": "회사 설명 오퍼스 몫 {kst_date} {kst_hm}(서버 firm-story)",
+     "always": true
+    },
+    {
+     "paths": [
+      "core/ops/ask/ledger"
+     ],
+     "message": "회사 설명 API 장부 {kst_date} {kst_hm}(서버)",
+     "always": true
+    }
+   ],
+   "where": "server",
+   "where_why": "API 키와 SEC가 서버에만 있음",
+   "mem_mb": 120,
+   "mem_src": "추정(연차보고서 다섯 권을 차례로)",
+   "note": "달마다 거저 차는 클로드 API 크레딧만 쓴다(묶음, 반값). 한 회차에 보내고 다음 회차에 받으니 서버 자리를 오래 쥐지 않는다. 차례와 하루 몫, 첫 다섯 곳에서 멈추기는 장부 future/firm/about/fill.json, 한 달 40달러 상한은 core/agents/api_budget.json의 firm_about 칸. 2027-01-01 전에는 저절로 건너뛴다. 키가 막혀 있으면 돈을 쓰지 않고 다음 회차에 다시 본다."
+  },
+  {
+   "name": "firm-fill",
+   "why": "firm-story가 받아 둔 글에 아스트라가 부문 숫자와 공급사, 고객사를 더해 TOP100 회사 설명을 마친다. 12/29 13:04 석스님 \"시작해\"",
+   "lane": "codex",
+   "priority": 7,
+   "nice": 10,
+   "repo": "seoks-ledger",
+   "own_clone": "firm",
+   "after": [
+    "firm-story:changed"
+   ],
+   "cron": [
+    "40 11,18 * * *"
+   ],
+   "late_ok_min": 300,
+   "late_why": "하루 열 곳 안에서 이어 하므로 늦어도 같음",
+   "not_during": [
+    [
+     "04:20",
+     "08:45"
+    ]
+   ],
+   "skip_if": "python3 future/firm/about.py fill --hub \"$RUNNER_HUB\" --check",
+   "skip_on": [
+    "cron",
+    "after"
+   ],
+   "where": "server",
+   "where_why": "Codex 로그인과 SEC가 서버에만 있음",
+   "mem_mb": 350,
+   "mem_src": "Codex CLI 300MB(finance-map-daily와 같음)",
+   "checkouts": [
+    {
+     "repo": "news-data",
+     "link": "{tmp}/nd"
+    }
+   ],
+   "env": [
+    "TG_API_ID",
+    "TG_API_HASH"
+   ],
+   "env_opt": [
+    "SEC_UA"
+   ],
+   "finally": [
+    "python3 \"$RUNNER_TMP/nd/tools/codex_auth.py\" save"
+   ],
+   "timeout_min": 60,
+   "cmd": [
+    "mkdir -p ~/.codex && printf 'cli_auth_credentials_store = \"file\"\\n' > ~/.codex/config.toml",
+    "python3 \"$RUNNER_TMP/nd/tools/codex_auth.py\" load || echo \"Codex 인증 못 불러옴, 다음 회차에\"",
+    "python3 future/firm/about.py fill --hub \"$RUNNER_HUB\""
+   ],
+   "commit": [
+    {
+     "paths": [
+      "future/firm/about",
+      "filings"
+     ],
+     "message": "회사 설명 {kst_date} {kst_hm}(서버 firm-fill)",
+     "always": true
+    },
+    {
+     "checkout": "{tmp}/nd",
+     "paths": [
+      "config/codex_auth.enc"
+     ],
+     "message": "Codex 인증 갱신(회사의 생각) {kst_date}"
+    }
+   ],
+   "note": "첫 다섯 곳은 hold로 두어 화면에 싣지 않는다. 읽어 보고 괜찮으면 about.py open. 아스트라 주간 한도가 35% 밑이면 쉰다."
   },
   {
    "name": "firm-about",
@@ -20227,6 +20410,57 @@
    "note": "금융 1단계(12/29 04:45 석스님 \"금융 확정안 대로 가고\"). 야후 예상은 yf-est(08:45)가 끝난 뒤에 받음. AI와 키를 쓰지 않음. 폭을 넘은 건은 경보일 뿐이고 근거는 사람이나 AI가 note로 적음. 쓰는 법 장부 future/lead/README.md",
    "enabled": false,
    "fin_stop": "2026-12-29T08:57+09:00"
+  },
+  {
+   "name": "fin-read",
+   "lane": "signal",
+   "priority": 6,
+   "repo": "seoks-ledger",
+   "own_clone": "hint",
+   "where": "server",
+   "where_why": "텔레그램 원문, 블로그 본문, 고른 리포트 전문, API 키가 서버에만 있음",
+   "checkouts": [
+    {
+     "repo": "news-data",
+     "link": "{tmp}/nd",
+     "own": "hint"
+    }
+   ],
+   "after": [
+    "nd-telegram"
+   ],
+   "watch": [
+    {
+     "repo": "hangseokemail-spec.github.io",
+     "paths": [
+      "core/runner/kick/fin-read.txt"
+     ]
+    }
+   ],
+   "cron": [
+    "20 9 * * *",
+    "10 13 * * *",
+    "10 22 * * *"
+   ],
+   "late_ok_min": 240,
+   "nice": 15,
+   "timeout_min": 10,
+   "mem_mb": 120,
+   "mem_src": "추정(글 묶기 107MB)",
+   "env_opt": [
+    "ANTHROPIC_API_KEY",
+    "ANTHROPIC_API_KEY_B"
+   ],
+   "cmd": [
+    "export NEWS_DATA=\"$RUNNER_TMP/nd\"; python3 future/claims/claims.py run"
+   ],
+   "commit": {
+    "paths": [
+     "future/claims"
+    ],
+    "message": "모은 글 읽기 {kst_date} {kst_hm}(서버 fin-read)"
+   },
+   "note": "12/29 석스님 10:36 \"우리가 그냥 받은 api가 양이 꽤 많은데.. 적극적으로 활용할 방법\", 13:04 \"시작해\". 하루 한 번 새 글만 오퍼스가 묶음(반값)으로 읽음. 예산판 fin_daily 한 달 40달러. 묶음은 보내 놓고 다음 회차에 받아 서버 자리를 쥐지 않음. 2027-01-01 전에는 양만 셈. 쓰는 법 장부 future/claims/README.md"
   }
  ],
  "server": {

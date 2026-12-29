@@ -61,12 +61,23 @@ AI = os.environ.get('RADAR_CARD_AI')     # astra = 모두 아스트라, opus = �
 ASTRA = AI in ('astra', 'opus', 'split')   # 12/29 석스님 "과도한 연산 써가면서 … 날리지 말고": 유료 API 대신 구독 아스트라 CLI
 
 
+def opus_turn(L):
+    """크레딧으로 읽을 차례인가. api/opus.json의 날짜부터, 첫 한 곳을 재고 나면 wide가 true일 때만 이어 간다."""
+    f = jl(os.path.join(HERE, 'api', 'opus.json'), {}) or {}
+    if now().strftime('%Y-%m-%d') < f.get('from', '9999'):
+        return False
+    return bool(f.get('wide')) or not any(((jl(p) or {}).get('cost') or {}).get('opus_tokens') for p in glob.glob(os.path.join(L, 'radar', 'cards_api', '????-??-??-*.json')))
+
+
 def sub_call(meter, label, model, system, blocks, **k):
     import readers
     if (AI if AI != 'split' else readers.who(label.split()[0])) == 'opus':
         try:
-            if os.environ.get('RADAR_OPUS') == 'api':     # 달마다 거저 차는 크레딧으로 읽는 길. 석스님이 시작하라고 하신 뒤에만 켠다(작업표에 이 값이 없으면 꺼짐)
+            if os.environ.get('RADAR_OPUS') == 'api':     # 달마다 거저 차는 크레딧으로 읽는 길(12/29 13:04 석스님 "시작해"). 언제부터, 어디까지는 opus_turn
                 n = len(meter.calls)
+                if CA.plan_call('judge', meter.bucket)[0] != CA.tier('judge'):
+                    raise CA.BudgetStop('예산 속도가 앞서 오퍼스가 아닌 모델로 바뀜')
+                k['max_tokens'] = max(16000, k.get('max_tokens') or 0)      # 생각하는 양도 이 안에 든다
                 out = API_CALL(meter, label, tier_model('judge'), system, blocks, **k)
                 for c in meter.calls[n:]:
                     c['tokens'] = c['in'] + c['cache_write'] + c['out']
@@ -655,6 +666,8 @@ def make_card(tk, key, digest, press, prepared_txt, prev, meter, log=print):
     sec = round(time.time() - t0, 1)
     tok = {k: sum(c[k] for c in meter.calls) for k in ('in', 'out', 'cache_write', 'cache_read')}
     toks = lambda ai: sum(c.get('tokens') or 0 for c in meter.calls if c['model'].startswith(ai))
+    if ASTRA and meter.calls:       # 실제로 읽은 모델을 적는다
+        card['models'] = {'work': meter.calls[0]['model'], 'judge': meter.calls[-1]['model']}
     card['cost'] = {'calls': len(meter.calls), **tok, 'usd': meter.usd, 'sec': sec, **({'astra_tokens': toks('gpt'), 'opus_tokens': toks('claude')} if ASTRA else {})}
     return card
 
@@ -723,9 +736,10 @@ def todo_backfill(L, n):
     home = ch.get('home') or {}
     scouts = ch.get('scouts') or {}   # 변화 관찰 기업은 가장 새 콜 한 장을 먼저(12/23)
     have = {os.path.basename(p)[:-5] for p in glob.glob(os.path.join(L, 'radar', 'cards_api', '????-??-??-*.json'))}
-    by_tk = {}
-    for b in digests(L):
-        by_tk.setdefault(b[11:], []).append(b)
+    by_tk, day = {}, lambda b: dt.date.fromisoformat(b[:10])
+    for b in sorted(digests(L), key=lambda b: (b not in have, b)):     # 같은 발표가 하루이틀 다른 날짜로 두 번 들어온 것은 한 번만 읽는다
+        if all(abs((day(b) - day(x)).days) > 3 for x in by_tk.get(b[11:], [])):
+            by_tk.setdefault(b[11:], []).append(b)
     node_n = {}
     for b in have:
         h = home.get(b[11:])
@@ -844,6 +858,8 @@ def drive_copy(L):
 
 
 def main():
+    global AI
+    split = AI == 'split' and os.environ.get('RADAR_OPUS') == 'api'
     ap = argparse.ArgumentParser()
     ap.add_argument('--ledger', required=True)
     ap.add_argument('--auto', action='store_true', help='새 콜(발표 14일 안·당일 보도자료) 카드')
@@ -884,6 +900,8 @@ def main():
             stop = why
             print('멈춤:', why)
             break
+        if split:
+            AI = 'split' if opus_turn(L) else 'astra'
         c = run_one(L, k, a.test, redo=bool(a.only))   # --only = 일부러 다시
         if c:
             done.append({'key': k, 'facts': c['check']['quotes']['n'], 'quotes_ok': c['check']['quotes']['ok'],

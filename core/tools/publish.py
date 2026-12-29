@@ -343,12 +343,20 @@ def down(do_push=False, by='서버'):
     return 1 if bad else 0
 
 
+def paused(A):
+    """서버 작업으로만 나가는 앱인데 그 작업이 모두 금융 멈춤(fin_stop)으로 꺼져 있으면 늦음이 아니다. 다시 켜면 저절로 다시 본다."""
+    if 'release' in A:
+        return False
+    jobs = {j.get('name'): j for j in (load('core/runner/jobs.json', {}) or {}).get('jobs', [])}
+    return all(jobs.get(n, {}).get('enabled') is False and jobs[n].get('fin_stop') for n in A['kick'])
+
+
 def due(t):
     """공개 시각 +10분이 지났는데 안 나간 판 [(앱, 판)]."""
     out, hold = [], load('core/ops/publish_hold.json', {}) or {}
     for app, A in PUBS.items():
         k = A['key'](t)
-        if not k or A['done'](k) or (hold.get(app) or {}).get('key') == k or halted(app, k):
+        if not k or A['done'](k) or (hold.get(app) or {}).get('key') == k or halted(app, k) or paused(A):
             continue
         late = (t - dt.datetime.combine(t.date(), dt.time(*A['at']), tzinfo=KST)).total_seconds() / 60
         if LATE_MIN <= late <= WINDOW_H * 60:
@@ -413,6 +421,11 @@ def selftest():
     ok.append(len(os.listdir(os.path.join(HUB, 'core/signal/hq/inbox'))) == n)
     w('core/seokonomy/issues/2026-12-19.json', {})
     ok += [due(S(20, 7, 12)) == [], run('seokonomy', t=S(20, 7, 12)) == 0, due(S(21, 9, 20)) == [('research', '2026-12-21')]]
+    w('core/runner/jobs.json', {'jobs': [{'name': 'research-hub', 'enabled': False, 'fin_stop': 'x'}]})
+    ok.append(due(S(21, 9, 20)) == [])
+    w('core/runner/jobs.json', {'jobs': [{'name': 'research-hub'}]})
+    ok.append(due(S(21, 9, 20)) == [('research', '2026-12-21')])
+    os.remove(os.path.join(HUB, 'core/runner/jobs.json'))
     os.remove(os.path.join(HUB, 'core/seokonomy/issues/2026-12-19.json'))   # 공개 문: 보고만으로는 안 나가고, 멈추면 늦음 경보도 없음
     for d in ('core/publish/req', 'core/publish/ok', 'core/publish/stop', 'core/publish/down', 'core/seokonomy/locked', 'core/seokonomy/down'):
         os.makedirs(os.path.join(HUB, d))

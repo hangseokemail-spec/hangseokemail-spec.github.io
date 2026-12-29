@@ -3,10 +3,13 @@
 
     python3 core/brief/tools/seen.py write                    # 공개된 판(editions/*.json)에서 core/brief/seen.jsonl을 다시 만든다
     python3 core/brief/tools/seen.py ask [rank|study]         # AI에게 줄 짧은 목록(날짜, 소재, 한 줄). 글 전체는 주지 않는다
+    python3 core/brief/tools/seen.py desk <보안|바이오|자율주행|로봇|우주>   # 전담 기자가 앞서 쓴 글과 지켜보기로 한 것
+    python3 core/brief/tools/seen.py due [날짜]                # 날짜가 된 예측을 꺼내 보인다. 맞았는지는 채점하지 않는다
     python3 core/brief/tools/seen.py near <글.json>           # [{title, line|body, writer}] 를 지난 글, 서로와 견준다: 같음 / 애매함
     python3 core/brief/tools/seen.py selftest
 '같음'은 코드가 거르고 '애매함'은 순위를 매기는 오퍼스가 본다. 새 사실이 있으면 같은 소재라도 달라진 것만 다시 쓸 수 있다.
 """
+import datetime
 import glob
 import json
 import os
@@ -39,7 +42,8 @@ def rows(bd=BD):
             t = plain(h.get('title') or h.get('t'))
             if t and (ed, t) not in got:
                 got.add((ed, t))
-                out.append({'date': ed, 'kind': 'rank' if d.get('layout') == 4 else 'old', 'title': t, 'line': plain(h.get('line') or h.get('what') or ''), 'writer': h.get('writer') or '옛 기자'})
+                x = {k: v for k, v in (('beat', h.get('beat')), ('watch', plain(h.get('watch'))), ('guess', h.get('guess'))) if v and h.get('reporter')}
+                out.append({**x, 'date': ed, 'kind': 'rank' if d.get('layout') == 4 else 'old', 'title': t, 'line': plain(h.get('line') or h.get('what') or ''), 'writer': h.get('writer') or '옛 기자'})
     return out
 
 
@@ -92,6 +96,17 @@ def ask(kind, rs):
     return head + '\n' + ('\n'.join(f"- {r['date'][5:]} {r['title']}" + (f" ({r['line']})" if r.get('line') else '') for r in rs) or '- 아직 없음')
 
 
+def desk(beat, rs):
+    q = [r for r in rs if r.get('beat') == beat]
+    return f'{beat} 분야에서 앞서 쓴 글입니다. 이어서 볼 것이 있으면 달라진 것만 씁니다.\n' + ('\n'.join(f"- {r['date']} {r['title']} / 지켜보기로 한 것: {r.get('watch')}" for r in q[-20:]) or '- 아직 없음')
+
+
+def due(day, rs):
+    """그날까지 날짜가 된 예측. 최신 호가 다시 쓰여 같은 예측이 두 번 있으면 하나만"""
+    got = {(r['guess'].get('say'), r['guess'].get('by')): r for r in rs if isinstance(r.get('guess'), dict) and str(r['guess'].get('by')) <= day}
+    return '\n'.join(f"- {r['date']} 「{r['title']}」 예측: {g['say']} (그럴 가능성 {g['p']}%, {g['by']}까지, {g['wrong']})" for r in got.values() for g in [r['guess']]) or '날짜가 된 예측 없음'
+
+
 def write(bd=BD):
     s = ''.join(json.dumps(r, ensure_ascii=False) + '\n' for r in rows(bd))
     p = os.path.join(bd, 'seen.jsonl')
@@ -121,6 +136,8 @@ def selftest():
     assert '힌트가 아닙니다' in ask('rank', [dict(a, date='2026-12-29', kind='rank')]) and '아직 없음' in ask('study', [])
     assert [x['title'] for x in items_of({'front': {'kind': 'study', 'study': {'title': '가', 'text': ['나']}, 'hot': [{'title': '다', 'text': ['라']}]}})] == ['가']
     assert items_of({'hot': [dict(a, text=['본문'])]})[0]['body'] == '본문' and items_of([a]) == [a]
+    g = dict(a, date='2026-12-29', beat='보안', watch='본다.', guess={'say': '동결', 'by': '2027-01-22', 'p': 70, 'wrong': '올리면 틀림'})
+    assert '동결' in due('2027-01-22', [g, a]) and '없음' in due('2027-01-21', [g]) and '본다' in desk('보안', [g]) and '없음' in desk('우주', [g])
     print('seen 시험 통과')
     return 0
 
@@ -131,6 +148,10 @@ if __name__ == '__main__':
         print(f'{write()}줄')
     elif c_[:1] == ['ask']:
         print(ask(c_[1] if len(c_) > 1 else 'rank', rows()))
+    elif c_[:1] == ['desk'] and len(c_) > 1:
+        print(desk(c_[1], rows()))
+    elif c_[:1] == ['due']:
+        print(due(c_[1] if len(c_) > 1 else str(datetime.datetime.now(datetime.timezone(datetime.timedelta(hours=9))).date()), rows()))
     elif c_[:1] == ['near'] and len(c_) > 1:
         print('\n'.join(f"{r['say']} {r['like']}: {r['title']} / {r['where']} {r['with']}" for r in near(items_of(json.load(open(c_[1], encoding='utf-8'))), rows())) or '겹침 없음')
     else:

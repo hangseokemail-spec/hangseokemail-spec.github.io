@@ -264,6 +264,58 @@ def fetch(ts):
     return out
 
 
+def apart(ours, theirs, day, lim=0.003):
+    """같은 날 종가 둘을 견준다. 맞으면 '', 다르면 까닭, 견줄 값이 없으면 None.
+
+    분할이나 배당을 과거 값에 반영하는 방식이 다르면 앞의 날들도 똑같은 배율로 벌어진다. 그것은 틀린 값이 아니다."""
+    a, b = ours.get(day), theirs.get(day)
+    if not a or not b:
+        return None
+    k = a / b
+    if abs(k - 1) <= lim:
+        return ''
+    before = [ours[d] / theirs[d] for d in sorted(set(ours) & set(theirs)) if d < day and theirs[d]][-3:]
+    if len(before) == 3 and all(abs(x / k - 1) <= lim for x in before):
+        return ''
+    return f'{day} 종가가 두 시세에서 다름({rnd(a)}달러와 {rnd(b)}달러)'
+
+
+def second(ts, asof):
+    """알파카 시세의 최근 종가 {회사: {날짜: 종가}}. 미국 모든 거래소를 합친 값(sip)만 쓴다. 못 받으면 까닭을 글로 돌려준다."""
+    try:
+        import alpaca
+        c = alpaca.Client()
+        if not c.has_keys():
+            return '알파카 키가 없음'
+        to = {alpaca.to_alp(RENAMED.get(t, t)): t for t in ts}
+        code, got = alpaca.bars(c, list(to), (dt.date.fromisoformat(asof) - dt.timedelta(days=10)).isoformat(), None, 'sip')
+    except Exception as e:      # 대조가 고장 나도 화면은 나가야 한다
+        return f'알파카 {type(e).__name__}'
+    if code != 200 or not got:
+        return f'알파카 응답 {code}'
+    return {to[s]: {x['t'][:10]: x['c'] for x in bs if x.get('c')} for s, bs in got.items() if s in to}
+
+
+def compare(fresh, asof, was):
+    """새 종가를 알파카와 견준 기록. hold에 든 회사는 새 값을 내보내지 않는다. was는 앞 회차의 기록."""
+    got = second(list(fresh), asof)
+    # 앞 회차가 같은 날 종가를 멈춰 두었으면, 다시 견줘 맞을 때까지 풀지 않는다
+    keep = {t: v for t, v in was.get('hold', {}).items() if t in fresh} if was.get('asof') == asof else {}
+    res = {'asof': asof, 'ok': 0, 'hold': {}, 'none': []}
+    if isinstance(got, str):
+        return res | {'hold': keep, 'fail': '대조 못 함: ' + got}
+    for t, b in fresh.items():
+        why = apart(dict(zip(b['t'][-15:], b['c'][-15:])), got.get(t, {}), asof)
+        if why is None:
+            res['none'].append(t)
+            why = keep.get(t)
+        if why:
+            res['hold'][t] = why
+        elif t not in res['none']:
+            res['ok'] += 1
+    return res
+
+
 def dump(path, o):
     tmp = path + '.tmp'
     with open(tmp, 'w', encoding='utf-8') as f:
@@ -272,13 +324,13 @@ def dump(path, o):
 
 
 def done(names):
-    """마지막 거래일 종가로 이미 다 셈했으면 참. 휴장 다음 날과 예비 회차에서 헛일을 하지 않는다."""
+    """마지막 거래일 종가로 대조까지 마쳤으면 참. 휴장 다음 날과 예비 회차에서 헛일을 하지 않는다."""
     import prices
     try:
         i = json.load(open(os.path.join(OUT, 'index.json'), encoding='utf-8'))
     except (OSError, ValueError):
         return False
-    return i['asof'] >= prices.expected_date('SPY').isoformat() and not i['late'] and {r[0] for r in i['rows']} == set(names)
+    return i['asof'] >= prices.expected_date('SPY').isoformat() and not i['late'] and 'fail' not in i.get('check', {'fail': 1}) and {r[0] for r in i['rows']} == set(names)
 
 
 def build(only=None, force=False):
@@ -292,12 +344,18 @@ def build(only=None, force=False):
         sys.exit('SPY 시세가 없어 멈춤. 앞 자료를 그대로 둔다')
     asof = spy['t'][-1]
     old = os.path.join(OUT, 'index.json')
-    if os.path.exists(old) and json.load(open(old, encoding='utf-8'))['asof'] > asof:
+    was = json.load(open(old, encoding='utf-8')) if os.path.exists(old) else {}
+    if was and was['asof'] > asof:
         sys.exit('받은 시세가 화면의 자료보다 옛날이라 멈춤')
     # 종가가 기준일에 못 미친 회사는 새로 쓰지 않고 앞 자료를 그대로 둔다(화면에 날짜가 적힌다)
     fresh = {t: b for t, b in px.items() if b['t'][-1] == asof}
+    check = compare(fresh, asof, was.get('check', {}))
+    print('종가 대조', json.dumps(check, ensure_ascii=False))
+    if 'SPY' in check['hold']:   # 다른 회사의 강약을 모두 SPY에 견주므로 함께 멈춘다
+        sys.exit('SPY 종가가 두 시세에서 달라 멈춤. 앞 자료를 그대로 둔다')
+    fresh = {t: b for t, b in fresh.items() if t not in check['hold']}
     if len(fresh) < len(names) * 0.9:
-        sys.exit(f'{asof} 종가를 받은 회사가 {len(fresh)}/{len(names)}곳뿐이라 멈춤. 앞 자료를 그대로 둔다')
+        sys.exit(f'{asof} 종가를 받고 대조에 맞은 회사가 {len(fresh)}/{len(names)}곳뿐이라 멈춤. 앞 자료를 그대로 둔다')
     yr = {t: r for t, b in fresh.items() if t not in INDEX and (r := ret(b['c'], YEAR - 1))}
     order = sorted(yr, key=yr.get)
     rank = {t: (round(100 * i / max(1, len(order) - 1)), len(order) - i, len(order)) for i, t in enumerate(order)}
@@ -318,7 +376,7 @@ def build(only=None, force=False):
         s = o['d']['s']
         rows.append([t, o['n'], o['px'], o['chg'], o['st'], o['days'], o['prev'], ''.join(s[i] for i in range(len(s) - 1, -1, -6))[::-1], o['asof']])
     if not only:
-        dump(old, {'asof': asof, 'made': dt.datetime.now(KST).isoformat(timespec='minutes'), 'states': STATES, 'late': late,
+        dump(old, {'asof': asof, 'made': dt.datetime.now(KST).isoformat(timespec='minutes'), 'states': STATES, 'late': late, 'check': check,
                    'cols': ['t', 'n', 'px', 'chg', 'st', 'days', 'prev', 'rib', 'asof'], 'rows': rows})
         for f in os.listdir(os.path.join(OUT, 't')):
             if f[:-5] not in names:
