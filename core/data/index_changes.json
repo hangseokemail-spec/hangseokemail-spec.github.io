@@ -1,8 +1,111 @@
 {
  "v": 1,
- "made": "2026-12-29T07:41+09:00",
+ "made": "2026-12-29T13:12+09:00",
  "_설명": "지수 편입·편출·정기 변경 발표(최근 4일) — core/data/index_watch.py(서버 index-watch). 브리프는 그 판 기준 36시간 안 발표를 핫이슈에 반드시 싣는다(RUN-front 맨 위 상자·checks.py index_check). tickers는 (Nasdaq: X)·(NYSE: X) 꼴만.",
  "items": [
+  {
+   "id": "ix:c49be9cbbbc0",
+   "index": "S&P 500",
+   "indexes": [
+    "S&P 500"
+   ],
+   "tier": "major",
+   "kind": "편입",
+   "title": "Flex spin-off Axiom will join the S&P 500 on Jan. 4",
+   "link": "https://news.google.com/rss/articles/CBMie0FVX3lxTE42eERrNnJVTEdtSm1xZjZPRGxRWlkteUdfT0VZNXVLbkVMVHZFRU5XSnNuNW5FYmhDdGYxb2hZMTJxWmhpVkw2cTN3aThuUHBmLWRMSFV1Q1c5eURNelJJOEJMN3B3NHotVWVIZGF3dUJ6LW1aT2o0NnRlSQ?oc=5",
+   "src": "Techi",
+   "pub": "2026-12-29T09:39+09:00",
+   "tickers": []
+  },
+  {
+   "id": "ix:7c40ea1b82e2",
+   "index": "S&P 500",
+   "indexes": [
+    "S&P 500"
+   ],
+   "tier": "major",
+   "kind": "편입",
+   "title": "Flex Spinoff to Join S&P 500 as IonQ Enters Midcap Index",
+   "link": "https://news.google.com/rss/articles/CBMihAFBVV95cUxOWWhCZVF6RHNKVGxqR1RVUHp6N3ljeE1FTjhiZDVfUUtzWHl3S1Q4N2FOWWZsNC1FbG1na0I1VUdMdGI3YXVLZkpwQ2dSTFRlVW5jaFpLLXlUUFZscXdMZTkteGY0UW9vU1JCS0lUV1hEdVA3Qko3MlVXSHhpTU9mX3NraXk?oc=5",
+   "src": "Barron's",
+   "pub": "2026-12-29T09:33+09:00",
+   "tickers": []
+  },
+  {
+   "id": "ix:307925298f4d",
+   "index": "S&P 500",
+   "indexes": [
+    "S&P 500"
+   ],
+   "tier": "major",
+   "kind": "정기 변경",
+   "title": "Axiom to Join S&P 500 in Three-Index Constituent Reshuffle",
+   "link": "https://news.google.com/rss/articles/CBMikwFBVV95cUxQOXhGaktDZWpWeEt6WlhEdU9QdWtTNDk3RElOM0F2QUtBSEhKTVoxRnZNWWQ3TGpNb1daa2Jia05XN2lnSEFNM3BGLW1lOFZGZnppVXB5blNyVkpiYS1sSktYLXF6V3hpWDNuRVJQaTl5NUFlbEl2QzlySWY0OW8wU3lBakNEYzJtb1hndnRrdVVveHc?oc=5",
+   "src": "Securities.io",
+   "pub": "2026-12-29T08:08+09:00",
+   "tickers": []
+  },
+  {
+   "id": "ix:02583998df5e",
+   "index": "S&P 500",
+   "indexes": [
+    "S&P 500",
+    "S&P MidCap 400"
+   ],
+   "tier": "major",
+   "kind": "편입",
+   "title": "Flex Set to Join S&P 500; IonQ to Join S&P MidCap 400; Others to...",
+   "link": "https://news.google.com/rss/articles/CBMihAFBVV95cUxOanEzQlE4WGZESlJnR1BwenBZX1gxT3dvd1kzRGtsbVZxZUhCbnk4Y0xlVnl6MkE1S2ZGVmVMS28zZjdtV1Zta2dWUXRwVjk3akdfN2lQS214emYzT25XU3FYSjc0UmtpckJEMzktYkpnRTYtb0xRRnNrR0lMaTZjWUdqRkg?oc=5",
+   "src": "Quantisnow",
+   "pub": "2026-12-29T08:03+09:00",
+   "tickers": []
+  },
+  {
+   "id": "ix:2460fdb08bef",
+   "index": "S&P 500",
+   "indexes": [
+    "S&P 500",
+    "S&P MidCap 400",
+    "S&P SmallCap 600"
+   ],
+   "tier": "major",
+   "kind": "편입",
+   "title": "Flex Set to Join S&P 500; IonQ to Join S&P MidCap 400; Others to Join S&P SmallCap 600",
+   "link": "https://news.google.com/rss/articles/CBMi3gFBVV95cUxOYVowekNSU1ZVaWY1ejlhSGN6QWhhVHFyME55WGRCd2t1aVRPVTE4cEdDU0ExalNxdFZMZjZpWV8tUEFjZzdWTEkzSHVVSTd4RmlJdmJ0WGRrQ2JMbHNLeUFCWURSVkkxeEZzNnJhNG44NXlzblRjbXpRNWpYWEl5MHRWS3ROZ05ITGhfdjVoX0JaN0RQNXJVTlhJM0E5aUhPMF9jVmVCbnk0QXVBYWk2bjBKdEtFWmxkM3pQekg0NlVMd2JYcWlibU1Fd2VBOE9lZERCZ01RSVZOd05ValE?oc=5",
+   "src": "TradingView",
+   "pub": "2026-12-29T07:54+09:00",
+   "tickers": []
+  },
+  {
+   "id": "ix:b00f0ac5fbd0",
+   "index": "S&P 500",
+   "indexes": [
+    "S&P 500"
+   ],
+   "tier": "major",
+   "kind": "편입",
+   "title": "S&P Dow Jones Indices Adds IonQ to MidCap 400; Flex Spin-Off Joins S&P 500",
+   "link": "https://news.google.com/rss/articles/CBMi0AFBVV95cUxPZ2hhdkpLbWJjLWFyUm8tR1llc1BwSGM5MVlKVXhrQkNHU0ZKczdINUcxOHlqd2d2VTdiU1plbXhQZ3FKcFFKUDAwNzloejlDUkE0ZGo0OGJ4cFV2U1hkS2hHOVZibi1GM045dzR5UkxlLUtYTUREa2M2SXRPemFINTJVZTFzSDNyYkVKOXZqYVczWGs4OTJ5NWNxdmRvdnhzUWZlclhaS1g0REdjTlc3eks5UktWeW5tWkx2Ql9DeGo5THM0TkxrYzhfelFhR1l3?oc=5",
+   "src": "TradingView",
+   "pub": "2026-12-29T07:54+09:00",
+   "tickers": []
+  },
+  {
+   "id": "ix:a829717aab97",
+   "index": "Russell",
+   "indexes": [
+    "Russell"
+   ],
+   "tier": "minor",
+   "kind": "편입",
+   "title": "HIVE Digital Technologies joins the Russell 2000 and Russell 3000",
+   "link": "https://news.google.com/rss/articles/CBMickFVX3lxTFBYUVRzWjI1UlRYSndrOE4yTk5ucF9pWF9GM1BxbE1zck5SaHdEV0xtTFdRdUROQVpfY0RSNEpxQ3NqNGxQQWIzSV80T2lpMFdra0pFd1lnUUNOSVJYbVZpMTRNMEQyME9YYmlxYVo0aF9Fdw?oc=5",
+   "src": "Crypto Briefing",
+   "pub": "2026-12-22T15:00+09:00",
+   "tickers": [],
+   "rerun_of": "ix:a2c72f75bf24",
+   "pub_seen": "2026-12-29T07:48+09:00"
+  },
   {
    "id": "ix:01ee9363d1cd",
    "index": "S&P 500",
@@ -14,7 +117,7 @@
    "title": "Axiom Solutions to join S&P 500 as IonQ enters MidCap 400 in index reshuffle",
    "link": "https://news.google.com/rss/articles/CBMizAFBVV95cUxQMmxTY3lKa09aaXZlenpieDNwSW1YRDJ1WkNCbTBzRUZIamhIZmpaMGNpd1djTlBGSU5iUkNRV0x0bEE0WDJZZ2NYQVJLYkxFWUFYbFVTVDRIU0I0dzEzcjZtZHBBVHZGRDhPR3ZRTm51MTFPem1mOXFKcDI4SWwzSHAyTVJDM183eXRZUkZ6N015c3hKUGY1THY2a2NRME9rV29NLXB0bmtQakZCa2ZzRzBRcGhLcnVyTWdRT0psWTFnYlBMZWdGck0tcXM?oc=5",
    "src": "Investing.com",
-   "pub": "2026-12-29T07:35+09:00",
+   "pub": "2026-12-29T07:48+09:00",
    "tickers": []
   },
   {
@@ -44,7 +147,7 @@
    "kind": "편입",
    "title": "Flex will join the S&P 500 and IonQ will join the S&P MidCap 400, according to S&P Dow Jones Indices",
    "link": "https://news.google.com/rss/articles/CBMi5wFBVV95cUxQeFBxMjF0YVdxaFFJM2VFZWIzOTIxQmlHU3JzZ1AzRkVvNUg0ZWQzNE1Femw0UWFjWXJKblFjX2FGLWk5S0VYaThmUm9wWU9MU0p1a05iS2szNUFveWU4eU1WTFJrMjdzVk9fVC1NTl80ZDdmcEs1ZDBvQXNGZEpYSkVzMkhsWkhOVHVYeWlzY2p4cTlpZHl0UjNUcWZUaU1HYTBPMVpLUUx5aGx3Q0QtYmpmUVJGXzRUUE5TWm9sNGhlaXJSa1ZhOU1BZTZ5TDVUMkMzNFZoQ0pVNFktTmhtOEZKTjQ5YTg?oc=5",
-   "src": "www.marketscreener.com",
+   "src": "marketscreener.com",
    "pub": "2026-12-29T07:31+09:00",
    "tickers": []
   },
@@ -125,22 +228,6 @@
    "tickers": [],
    "rerun_of": "ix:4235cda01f10",
    "pub_seen": "2026-12-26T06:04+09:00"
-  },
-  {
-   "id": "ix:f99b750df550",
-   "index": "Nasdaq-100",
-   "indexes": [
-    "Nasdaq-100"
-   ],
-   "tier": "major",
-   "kind": "편입",
-   "title": "Anthropic Tops $2 Trillion as Nasdaq-100 Inclusion Turns Passive Funds Into AI Shareholders",
-   "link": "https://news.google.com/rss/articles/CBMidkFVX3lxTE84Q0llYXNEelhvaEZCNkREZGhRbWljTWVXVzRHdkNJV1FGTGdRdmVESDg3QzFqNGdfUFFwUGZZcEVmckpGU1lyeW1JZUFRamJpd0Zhd01VWnpicnpVSUpaa2ZsT0F5RWlEWEdNS1ZlQVc5NnBEY2c?oc=5",
-   "src": "BigGo Finance",
-   "pub": "2026-12-17T00:02+09:00",
-   "tickers": [],
-   "rerun_of": "ix:bd940cb3824a",
-   "pub_seen": "2026-12-25T10:25+09:00"
   }
  ],
  "seen": [
@@ -1353,29 +1440,91 @@
     "solutions"
    ],
    "pub": "2026-12-29T07:35+09:00"
+  },
+  {
+   "id": "ix:2460fdb08bef",
+   "index": "S&P 500",
+   "sig": [
+    "flex",
+    "ionq"
+   ],
+   "pub": "2026-12-29T07:54+09:00"
+  },
+  {
+   "id": "ix:b00f0ac5fbd0",
+   "index": "S&P 500",
+   "sig": [
+    "adds",
+    "flex",
+    "ionq",
+    "s&p",
+    "spin-off"
+   ],
+   "pub": "2026-12-29T07:54+09:00"
+  },
+  {
+   "id": "ix:02583998df5e",
+   "index": "S&P 500",
+   "sig": [
+    "flex",
+    "ionq"
+   ],
+   "pub": "2026-12-29T08:03+09:00"
+  },
+  {
+   "id": "ix:307925298f4d",
+   "index": "S&P 500",
+   "sig": [
+    "axiom",
+    "constituent",
+    "reshuffle",
+    "three-index"
+   ],
+   "pub": "2026-12-29T08:08+09:00"
+  },
+  {
+   "id": "ix:7c40ea1b82e2",
+   "index": "S&P 500",
+   "sig": [
+    "enters",
+    "flex",
+    "ionq",
+    "spinoff"
+   ],
+   "pub": "2026-12-29T09:33+09:00"
+  },
+  {
+   "id": "ix:c49be9cbbbc0",
+   "index": "S&P 500",
+   "sig": [
+    "axiom",
+    "flex",
+    "jan."
+   ],
+   "pub": "2026-12-29T09:39+09:00"
   }
  ],
  "status": {
-  "at": "2026-12-29T07:41+09:00",
+  "at": "2026-12-29T13:12+09:00",
   "ok": true,
-  "raw": 206,
+  "raw": 254,
   "calls": {
    "google": 11,
    "PR Newswire": 1,
    "GlobeNewswire": 1
   },
   "src": {
-   "gn:\"set to join S&P 500\"": 2,
+   "gn:\"set to join S&P 500\"": 23,
    "gn:\"S&P 500\" index changes": 29,
-   "gn:\"join the S&P 500\"": 7,
+   "gn:\"join the S&P 500\"": 14,
    "gn:\"Nasdaq-100\" annual reconstitution": 6,
-   "gn:\"added to the Nasdaq-100\"": 11,
+   "gn:\"added to the Nasdaq-100\"": 10,
    "gn:\"join the Nasdaq-100\"": 9,
-   "gn:\"Dow Jones Industrial Average\" change join replace": 0,
+   "gn:\"Dow Jones Industrial Average\" change join replace": 3,
    "gn:Russell reconstitution": 8,
-   "gn:\"S&P MidCap 400\" \"S&P SmallCap 600\" join": 5,
-   "gn:\"S&P Dow Jones Indices\" site:prnewswire.com": 0,
-   "gn:Nasdaq-100 site:globenewswire.com": 89,
+   "gn:\"S&P MidCap 400\" \"S&P SmallCap 600\" join": 19,
+   "gn:\"S&P Dow Jones Indices\" site:prnewswire.com": 2,
+   "gn:Nasdaq-100 site:globenewswire.com": 91,
    "PR Newswire": 20,
    "GlobeNewswire": 20
   }
