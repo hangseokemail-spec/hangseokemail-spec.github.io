@@ -35,6 +35,9 @@ VER = '2023-06-01'
 KST = dt.timezone(dt.timedelta(hours=9))
 LEDGER = os.path.join(HUB, 'core', 'ops', 'ask', 'ledger')
 INBOX = os.path.join(HUB, 'core', 'signal', 'hq', 'inbox')
+# 서버 AI 통로(core/ai_gate). ANTHROPIC_BASE_URL이 통로면 키 고르기와 장부는 통로가 맡는다. 통로 장부의 클로드 몫은 여기 합계에 더한다
+GATED = API.startswith('http://127.0.0.1:')
+GATE_LEDGER = os.path.join(os.environ.get('GATE_STATE') or '/srv/seoks/state/ai-gate', 'ledger')
 
 # 키 나눔(12/8 21:54 석스님 — 두 키 각 200달러, 월 400달러)
 KEYS = (('A', 'ANTHROPIC_API_KEY'), ('B', 'ANTHROPIC_API_KEY_B'))
@@ -206,13 +209,17 @@ def _ledger_path(month=None):
 
 def rows(month=None):
     out = []
-    p = _ledger_path(month)
-    if os.path.exists(p):
+    month = month or now().strftime('%Y-%m')
+    for p in (_ledger_path(month), os.path.join(GATE_LEDGER, month + '.jsonl')):
+        if not os.path.exists(p):
+            continue
         for ln in open(p, encoding='utf-8'):
             try:
-                out.append(json.loads(ln))
+                r = json.loads(ln)
             except ValueError:
-                pass
+                continue
+            if r.get('engine', 'claude') == 'claude':   # 오픈AI와 구글은 통로가 따로 센다
+                out.append(r)
     return out
 
 
@@ -313,6 +320,8 @@ def _check_alerts():
 
 # ───────────────────────── 키 고르기 ─────────────────────────
 def _env_keys():
+    if GATED:
+        return {'A': 'gate'}   # 진짜 키는 통로만 안다
     return {n: os.environ.get(v, '').strip() for n, v in KEYS if os.environ.get(v, '').strip()}
 
 
@@ -327,6 +336,8 @@ def pick_key(urgent=False, skip=(), notify=True):
     ks = _env_keys()
     if not ks:
         raise BudgetStop('ANTHROPIC_API_KEY·ANTHROPIC_API_KEY_B 둘 다 없음 — 서버 비밀값을 넣어 주세요')
+    if GATED and 'A' not in skip:
+        return 'A', ks['A']
     s = spent()
     for n, _ in KEYS:
         if n in ks and n not in skip and s[n] < KEY_CAP[n]:
@@ -355,6 +366,7 @@ class Meter:
 
     def __init__(self, app, job, target='', ledger=True, alerts=True, bucket=None):
         self.alerts, self.bucket = alerts, bucket
+        ledger = ledger and not GATED
         self.app, self.job, self.target, self.ledger = app, job, target, ledger
         self.route = None   # 배치표 기록 {'rjob': routing job, 'slot': primary|alt|fixed} — call(job=…)·일감 통로가 채움
         self.calls, self.notes = [], []
