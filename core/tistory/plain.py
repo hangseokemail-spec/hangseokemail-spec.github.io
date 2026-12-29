@@ -20,6 +20,8 @@ def make(src, md, extra=""):
     a = next(x for x in front["hot"] if x["rank"] == int(md.stem))
     title, *parts = [p.strip() for p in md.read_text().split("\n\n") if p.strip()]
     title, out = title.lstrip("# "), []
+    if any(p.startswith("[그림") for p in parts):
+        print("그림이 없는 자리가 있어 올릴 파일은 만들지 않음")
     for p in parts:
         if m := re.fullmatch(r'!\[(.*?)\]\((\S+?)(?: "(.+?)")?\)', p):
             if not (md.parent / m[2]).exists():
@@ -35,6 +37,8 @@ def make(src, md, extra=""):
     odd = sorted(nums(text) - nums(json.dumps(a, ensure_ascii=False)) - set(filter(None, extra.split(","))))
     if bad or odd:
         sys.exit(f"멈춤. 쓰면 안 되는 말: {bad} / 기사에 없는 숫자: {odd}")
+    if "[그림" in text:
+        return print("글만 확인됨", len(text), "자")
     md.with_suffix(".json").write_text(json.dumps(post, ensure_ascii=False, indent=1) + "\n")
     print("됨", len(text), "자")
 
