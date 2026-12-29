@@ -4,6 +4,7 @@
 - AI가 적어 주는 한 줄에 기대지 않는다. `watch.py`가 컴퓨터마다 프로세스에서 codex, agy, claude를 직접 읽어 바뀌면 바로, 그대로면 1분마다 보낸다(`POST /api/workroom/scan`). 새 앱이나 새 스레드가 생겨도 손댈 것이 없다.
 - 띄우는 곳: 서버는 `live.py`가 스스로 읽음, 집 컴퓨터는 `core/home/worker.py`, 노트북은 예약 작업 SeoksWatch(`watch_setup.ps1`), 학교 컴퓨터도 노트북과 같은 길(`-Kind 학교`), 클라우드 스레드는 환경 Default의 설정 스크립트. 아이패드와 휴대폰은 명령만 하는 곳이라 띄울 것이 없다. 자리는 `live.py`의 PCS 셋이고, 소식을 받은 적 없는 컴퓨터는 state가 none.
 - 네 상태: 일하는 중, 줄 서는 중(무엇 때문에, 언제부터. 실행기가 `queue.json`에 적음), 쉬는 중, 끊김(일하다 4분 넘게 소식 없음). 쉬다 조용해진 컴퓨터는 꺼짐.
+- 어느 계정인가: 감시기는 계정과 상관없이 돌고, 서버가 주간 한도가 다시 차는 때로 A와 B를 가른다(`ai_usage.py` `lane()`, 메일과 로그인 파일은 안 봄). 잠긴 화면 자료의 `links[].acct`에 ca, astra, gem 칸이 'A', 'B', null(모르거나 못 잼). 잠금 없는 live-check에는 싣지 않는다. B로 로그인하면 그 컴퓨터의 클로드 일도 cb로 간다(사용량을 30분마다 재므로 그만큼 늦을 수 있음). 모르는 값은 A에 넣지 않는다.
 - 맞는지 보기: `GET /api/workroom/live-check`(일 이름은 안 나감). `verify.py`가 5분마다 실제 프로세스와 견주고 두 번 이어 어긋나면 실행기가 실패로 알린다.
 - 시험: `test_watch.py`, `core/runner/test_wr_queue.py`, `verify.py --selftest`.
 

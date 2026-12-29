@@ -46,6 +46,17 @@ for bad in (None, True, 120, '7'):
     except U.Miss:
         pass
 
+# 어느 계정의 값인가: 주간 한도가 다시 차는 때로 가르고, 모르면 A라고 적지 않는다
+h = tempfile.mkdtemp()
+os.makedirs(f'{h}/core/ops'); os.makedirs(f'{h}/core/agents')
+W = lambda i, r: {'id': i, 'at': 'x', 'windows': [{'name': '주간', 'left_pct': 50.0, 'reset': r}]}  # noqa: E731
+json.dump({'ais': [W('astra', '2027-01-05T08:23:44+09:00'), W('astra-b', '2027-01-05T08:40:36+09:00'), W('neon', '2027-01-03T08:29:11+09:00')]}, open(f'{h}/core/ops/ai_usage.json', 'w'))
+json.dump({'lanes': {'A': {'reset': {'dow': 0, 'time': '20:00'}}, 'B': {'reset': {'dow': 3, 'time': '07:00'}}}}, open(f'{h}/core/agents/usage.json', 'w'))
+assert U.by_lane([W('claude-a', '2027-01-04T20:00:00+09:00'), W('astra', '2027-01-05T08:23:44+09:00'), W('neon', '2027-01-03T08:29:11+09:00')], h)[1] == {'claude': 'a', 'astra': 'a', 'neon': 'a'}
+ln = U.by_lane([W('claude-a', '2027-01-07T06:59:00+09:00'), W('astra', '2027-01-05T08:40:36+09:00'), W('neon', '2027-01-06T01:00:00+09:00'), {'id': 'claude-a', 'miss': {}}], h)
+assert [r['id'] for r in ln[0]] == ['claude-b', 'astra-b', 'claude-a'] and ln[1] == {'claude': 'b', 'astra': 'b', 'neon': None}, ln
+assert U.lane(W('claude-a', '2027-01-02T12:00:00+09:00'), h) is None and U.lane(W('claude-a', None), h) is None
+
 d = tempfile.mkdtemp()
 U.save(f'{d}/a.json', [old])
 U.save(f'{d}/b.json', [U.take(None, 'astra', fail), {**old, 'id': 'neon', 'at': '2'}])

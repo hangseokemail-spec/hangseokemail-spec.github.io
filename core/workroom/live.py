@@ -21,6 +21,9 @@ HUB = os.path.dirname(os.path.dirname(HERE))
 _sp = ilu.spec_from_file_location('workroom_watch', os.path.join(HERE, 'watch.py'))
 watch = ilu.module_from_spec(_sp)
 _sp.loader.exec_module(watch)
+_su = ilu.spec_from_file_location('workroom_ai_usage', os.path.join(HUB, 'core', 'runner', 'ai_usage.py'))
+meter = ilu.module_from_spec(_su)
+_su.loader.exec_module(meter)
 
 FRESH_S = 180          # 1분마다 오는 소식이 세 번 빠지면 끊긴 것
 CHAT_S = 2 * 3600      # 채팅에 맡긴 일의 시한(track.py CHAT_LIMIT과 같음)
@@ -121,7 +124,8 @@ def save_scan(L, body):
     if dev.startswith('home-') and isinstance(body.get('usage'), list):
         u = [x for x in map(use_row, body['usage'][:6]) if x]
         if u:
-            write(os.path.join(bdir(L), f'usage-{dev}.json'), {'at': now.isoformat(timespec='seconds'), 'ais': u})
+            u, acct = meter.by_lane(u)
+            write(os.path.join(bdir(L), f'usage-{dev}.json'), {'at': now.isoformat(timespec='seconds'), 'ais': u, 'acct': acct})
     if dev.startswith('cloud-'):
         for f in glob.glob(os.path.join(bdir(L), 'scan-cloud-*.json')):
             if time.time() - os.path.getmtime(f) > 86400:
@@ -218,13 +222,17 @@ def collect(L, label=lambda j: j, now=None, ps=None):
             continue
         cloud, age = dev.startswith('cloud-'), (now - t).total_seconds()
         where = '스레드' if cloud else pc(d.get('kind'))
+        ac = {} if cloud else (load(os.path.join(bdir(L), f'usage-{dev}.json'), {}) or {}).get('acct') or {}
+        if ac.get('claude') == 'b':   # 그 컴퓨터의 클로드가 지금 계정 B로 로그인돼 있다
+            d['run'] = [dict(r, who='cb') if r.get('who') == 'ca' else r for r in d.get('run') or []]
         rs = [dict(r, dev=dev, where=where, task=r.get('task') or '이름을 남기지 않은 일', at=d['at'], **({'sid': d.get('sid') or ''} if cloud else {})) for r in d.get('run') or []]
         if age <= FRESH_S:
             run += rs
         elif not cloud and age < LOST_S:   # 스레드는 일이 끝나면 컨테이너가 잠들므로 끊김이 아니다
             lost += [dict(r, at=d['at']) for r in rs]
         if not cloud:
-            links.append({'dev': dev, 'name': where, 'at': d['at'], 'state': 'on' if age <= FRESH_S else 'lost' if rs and age < LOST_S else 'off'})   # 일하다 끊긴 지 두 시간이 지나면 꺼진 것으로 본다
+            links.append({'dev': dev, 'name': where, 'at': d['at'], 'state': 'on' if age <= FRESH_S else 'lost' if rs and age < LOST_S else 'off',
+                          'acct': {w: (ac.get(k) or '').upper() or None for w, k in (('ca', 'claude'), ('astra', 'astra'), ('gem', 'neon'))}})   # 일하다 끊긴 지 두 시간이 지나면 꺼진 것으로 본다
     links += [{'dev': '', 'name': x, 'at': None, 'state': 'none'} for x in PCS if all(y['name'] != x for y in links)]   # 아직 소식을 받은 적 없는 컴퓨터도 자리를 비워 보인다
     links.sort(key=lambda x: PCS.index(x['name']) + 1 if x['name'] in PCS else 0 if x['dev'] == 'server' else 9)
     q = load(os.path.join(L, 'workroom', 'queue.json'), {}) or {}
