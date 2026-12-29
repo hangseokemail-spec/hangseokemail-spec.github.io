@@ -20,6 +20,10 @@ const APPS = {
     menu: 'header nav a',
     pages: J => { const d = J('ta/data/index.json'), i = k => d.cols.indexOf(k), R = d.rows.map(r => ({ t: r[0], n: r[1], state: r[i('state')], stage: r[i('stage')], px: r[i('close')] })); return ['/ta/', '/ta/#record', ...pick(R, r => r.state, 'n', 'px').map(t => '/ta/#' + t), ...uniq(R.map(r => r.stage)).map(s => '/ta/#' + R.find(r => r.stage === s).t).slice(0, 3)]; },
   },
+  tech: {
+    // 자리마다 이름이 가장 긴 회사, 주가가 가장 비싼 회사, 상장한 지 얼마 안 된 회사, 지수
+    pages: J => { const d = J('tech/data/index.json'), R = d.rows.map(r => ({ t: r[0], n: r[1], px: r[2], st: r[4] })); return ['/tech/', '/tech/#SPY', ...pick(R, r => r.st, 'n', 'px').map(t => '/tech/#' + t)]; },
+  },
   fund: {
     menu: 'nav a',
     pages: J => { const IX = J('fund/index.json'), R = IX.rows, G = Object.assign({}, ...[0, 1, 2, 3, 4, 5, 6, 7].map(i => J(`fund/g${i}.json`))), ok = R.filter(r => G[r.t]); let H = {}; try { H = J('fund/heard.json').rows; } catch { /* 소식이 아직 없다 */ } return ['/fund/', '/fund/#/map', '/fund/#/trust', ...(IX.fresh || []).map(x => '/fund/#' + x.t.toLowerCase()), ...top(Object.entries(H), x => len(x[1]) + 1000 * x[1].length, 2).map(x => '/fund/#' + x[0].toLowerCase()), ...R.filter(r => r.newq && G[r.t]).slice(0, 1).map(r => '/fund/#' + r.t.toLowerCase()), ...pick(ok.map(r => ({ t: r.t, n: r.n, px: r.price, e: `${r.entry}/${r.holder}`, g: G[r.t] })), r => r.e, 'n', 'px').map(t => '/fund/#' + t.toLowerCase())]; },

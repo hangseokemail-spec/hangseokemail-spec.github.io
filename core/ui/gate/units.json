@@ -1,6 +1,7 @@
 {
  "pb": {"name": "석스 콜", "own": ["pb/index.html", "pb/*.js", "pb/*.css"], "uses": ["ta/chart.js", "fund/band.js", "core/ui/answer.css", "core/share/others.js", "core/ui/textfit.js", "home.js"]},
  "ta": {"name": "타점", "own": ["ta/index.html", "ta/*.js", "ta/*.css"], "uses": ["pb/live.js", "core/ui/answer.css", "core/ui/livequote.js", "home.js"]},
+ "tech": {"name": "기술적 분석", "own": ["tech/index.html", "tech/*.js", "tech/*.css"], "uses": ["core/ui/tokens.css", "core/ui/textfit.js", "core/ui/evenfit.js", "home.js"]},
  "fund": {"name": "펀더멘털 저울", "own": ["fund/index.html", "fund/*.js"], "uses": ["core/ui/answer.css", "core/ui/livequote.js", "home.js"]},
  "regime": {"name": "시장 국면", "own": ["regime/index.html"], "uses": ["core/ui/livequote.js", "home.js"]},
  "brief": {"name": "석스 브리프", "own": ["brief/index.html", "brief/*.js", "brief/*.css", "brief/css/*.css"], "uses": ["ta/chart.js", "pb/live.js", "core/ui/answer.css", "core/ui/textfit.js", "core/ui/colink.js", "core/ui/evenfit.js", "home.js"]},
