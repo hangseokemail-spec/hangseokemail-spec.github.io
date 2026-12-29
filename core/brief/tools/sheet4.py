@@ -6,8 +6,9 @@
 hot[].checked에 적어야 잠긴다. 화면은 brief/front4.js.
   front.summary · front.meaning.line(1위 제목, 목록과 가판대 카드에 쓴다)
   읽는 사람은 미국 주식 투자자다(12/29 석스님 13:17). 글마다 어느 미국 기업이 어떤 길로 언제 영향을 받는지로 끝난다
-  front.editorial{title(34자, 오늘의 결론 한 문장),so(80자, 그래서 무엇을 보나),text[1~2문단, 모두 230자](첫 장),why[까닭 2~3개 {show(13),label(24),h(20),p(70)}],us[2~4곳 {name(12),t(티커),way(유리|불리|엇갈림),why(45)}],
-                  wrong[틀렸다고 볼 신호 1~2문장, 50자씩],next[1~3개 {at(2027.01.10),t(26)}],reporter,beat}. 눌러 연 총평이 한 화면에 들어가야 해서 한도가 짧다(디자인팀 12/29 13:25)
+  front.editorial{title(34자, 오늘의 결론 한 문장),text[1~2문단, 모두 230자](첫 장 띠),essay[5~7문단, 모두 1,300~1,800자](눌러 여는 총평 전문),read,reporter,beat}
+                  essay는 하루를 관통하는 생각 하나를 끝까지 미는 사설이다(12/29 석스님 15:28 "총평은 사설 처럼 써야지. 하루를 관통해서.. 이전 브리프 총평이 난 좋았어"). 문단마다 첫 문장(45자)이 논지이고 화면에서 굵다.
+                  까닭, 회사, 반론, 틀렸다고 볼 신호, 다음 날짜는 칸으로 나누지 않고 글에 녹인다. 숫자는 실린 기사에 있는 것만. 본보기는 12월 24일 장을 다룬 제14호의 총평
   front.hot[] {rank,title(30자),what(무슨 일, 50자),why(왜 이 글을 봐야 하나, 50자. 1위는 80자),watch(볼 것, 50자),text[문단],writer(AI, 화면에는 안 나온다),reporter('앤트로픽 석스'),beat('산업'),when('2026.12.28 미국 시장'),also,src[{name,url,at(날짜)}],
                us[1~3곳 {name(12),t(티커),way(유리|불리|엇갈림),why(45)}],keys[2~4개 {at,t,v}](그림이 없을 때),guess{say(70자),by(날짜),p(50~95),wrong(70자)} 또는 없음(에둘러 갈 때만 붙이는 예측),
                main{fact,at(발표 시각),name,url}(판 날짜 08:20에서 48시간 안이어야 실린다),checked{at,by,bad},big{show(12자),label(18자),part},
@@ -117,7 +118,7 @@ def age(h, ed):
 def minutes(front):
     """읽는 시간(분). 1분에 500자. 화면에는 쓰지 않고 분량을 맞추는 데만 쓴다"""
     r, say = front.get('editorial') or {}, lambda d, *ks: [_s(d, k) for k in ks]
-    t = [*say(r, 'so'), *(r.get('text') or []), *(r.get('wrong') or [])] + [x for w in r.get('why') or [] for x in say(w, 'h', 'p')] + [x for c in r.get('us') or [] for x in say(c, 'why')]
+    t = [*(r.get('text') or []), *(r.get('essay') or [])]
     for h in front.get('hot') or []:
         t += [*(h.get('text') or []), *say(h, 'what', 'why', 'watch')] + [x for c in h.get('us') or [] for x in say(c, 'name', 'why')]
     return len(''.join(t)) / 500
@@ -258,27 +259,48 @@ def errors(front, kind=None, ed=None):
     r = f.get('editorial')
     if not isinstance(r, dict):
         return out + ['front.editorial(하루 총평) 없음']
-    for k, hi in (('title', 34), ('so', 80)):
-        if not 1 <= len(_s(r, k)) <= hi:
-            out.append(f'editorial.{k} {len(_s(r, k))}자(1~{hi}자)')
+    return out + editorial(r, hot)
+
+
+def figures(x):
+    """글에 나온 숫자의 종류. 날짜 2026.12.28은 셋으로 나눠 센다"""
+    t = x if isinstance(x, str) else json.dumps(x, ensure_ascii=False)
+    t = re.sub(r'(20\d\d)[.-](\d{1,2})[.-](\d{1,2})', r'\1 \2 \3', t)
+    return {str(float(n.replace(',', ''))) for n in re.findall(r'\d[\d,]*(?:\.\d+)?', t)}
+
+
+def editorial(r, hot):
+    out = []
+    if not 1 <= len(_s(r, 'title')) <= 34:
+        out.append(f"editorial.title {len(_s(r, 'title'))}자(1~34자)")
     if not _by(r):
         out.append('editorial.reporter, beat(기자 이름표)')
-    L = lambda k: r[k] if isinstance(r.get(k), list) else []  # noqa: E731
-    t = [p for p in L('text') if isinstance(p, str) and p.strip()]
-    n = sum(map(len, t))
+    L = lambda k: [p.strip() for p in r.get(k) or [] if isinstance(p, str) and p.strip()] if isinstance(r.get(k), list) else []  # noqa: E731
+    t, s = L('text'), L('essay')
+    n, m = sum(map(len, t)), sum(map(len, s))
     if not 80 <= n <= 230 or len(t) > 2:
         out.append(f'editorial.text {len(t)}문단 {n}자(80~230자)')
-    if not 2 <= len(L('why')) <= 3 or any(not 1 <= len(_s(w, k)) <= hi for w in L('why') for k, hi in (('show', 13), ('label', 24), ('h', 20), ('p', 70))):
-        out.append('editorial.why는 까닭 2~3개 {show 13, label 24, h 20, p 70자}')
-    out += [f'editorial {x}' for x in firms(r.get('us'), 2, 4)]
-    if not 1 <= len(L('wrong')) <= 2 or any(not isinstance(x, str) or not 1 <= len(x.strip()) <= 50 for x in L('wrong')):
-        out.append('editorial.wrong은 한두 문장, 50자까지')
-    if not 1 <= len(L('next')) <= 3 or any(not DAY.fullmatch(_s(x, 'at')) or not 1 <= len(_s(x, 't')) <= 26 for x in L('next')):
-        out.append('editorial.next는 날짜(2027.01.10)와 볼 것(26자) 1~3줄')
-    t = [_s(r, 'title'), _s(r, 'so'), *t, *(_s(w, k) for w in L('why') for k in ('label', 'h', 'p')), *(_s(c, 'why') for c in L('us')), *L('wrong'), *(_s(x, 't') for x in L('next'))]
-    if re.search(r'\*\*|https?://|⟦|\{\{', ' '.join(map(str, t))):
+    if not 5 <= len(s) <= 7 or not 1300 <= m <= 1800:
+        out.append(f'editorial.essay {len(s)}문단 {m}자(5~7문단, 1,300~1,800자)')
+    for i, p in enumerate(s):
+        k = re.match(r'.*?[다까요]\.(?=\s|$)', p)
+        if not k or len(k.group()) > 45:
+            out.append(f'editorial.essay[{i}] 첫 문장이 논지 한 문장(45자까지)이어야 함: {p[:30]}')
+    a, b = ' '.join(s), json.dumps(hot, ensure_ascii=False)
+    tk = set(re.findall(r'\(([A-Z]{1,5}(?:\.[A-Z])?)\)', a))
+    if hot and len(tk) < min(3, len({c.get('t') for h in hot if isinstance(h, dict) for c in h.get('us') or [] if isinstance(c, dict)})):
+        out.append(f'editorial.essay에 종목 기호를 붙인 미국 회사 {len(tk)}곳(세 곳부터)')
+    if tk - set(re.findall(r'[A-Z][A-Z.]*', b)):
+        out.append(f"editorial.essay의 종목이 실린 기사에 없음: {', '.join(sorted(tk - set(re.findall(r'[A-Z][A-Z.]*', b))))}")
+    if s and not re.search(r'\d{1,2}월 \d{1,2}일', s[-1]):
+        out.append('editorial.essay 끝 문단에 다음에 볼 날짜(1월 10일)가 없음')
+    new = figures([r.get('title'), t, s]) - figures(hot)
+    if new:
+        out.append(f"editorial에 실린 기사에 없는 숫자: {', '.join(sorted(new))}")
+    a = ' '.join([_s(r, 'title'), *t, *s])
+    if re.search(r'\*\*|https?://|⟦|\{\{', a):
         out.append('editorial에 표시 기호나 주소가 남음')
-    out += [f'editorial {x}' for x in words(map(str, t))]
+    out += [f'editorial {x}' for x in words(a)]
     if not isinstance(r.get('read'), int) or r['read'] < len(hot):
         out.append('editorial.read(읽은 글 수)')
     return out
@@ -289,7 +311,7 @@ def selftest():
          'src': [{'name': '가', 'url': 'https://a.b'}], 'checked': {'at': '09:10', 'by': '오퍼스', 'bad': 0}, 'main': {'fact': '사실', 'at': '2026-12-28T22:30+09:00', 'name': '가'},
          'fig': {'title': '그림', 'rows': [{'label': '가', 'v': 1, 'show': '1'}, {'label': '나', 'v': 2, 'show': '2'}]}}
     b = dict(a, rank=2, title='둘째', fig=None)
-    r = {'title': '총평', 'so': '뜻', 'text': ['가' * 100], 'why': [{'show': '1', 'label': '가', 'h': '나', 'p': '다'}] * 2, 'us': a['us'] * 2, 'wrong': ['반대'], 'next': [{'at': '2027.01.10', 't': '유예'}], 'read': 13, **byline('오퍼스1', '총평')}
+    r = {'title': '총평', 'text': ['가' * 100], 'essay': ['가나(MP)가 앞선다. ' + '가' * 260 + '.'] * 5 + ['다음은 12월 28일이다.'], 'read': 13, **byline('오퍼스1', '총평')}
     good, ED = {'meaning': {'line': '제목'}, 'hot': [a, b], 'editorial': r}, '2026-12-29'
     assert errors(good, ed=ED) == [], errors(good, ed=ED)
     for bad, want in ((dict(b, src=[{'name': '가', 'url': 'http://a'}]), SRC_MISS), (dict(b, checked={'at': '1', 'by': '가', 'bad': 1}), 'checked'),
@@ -301,9 +323,11 @@ def selftest():
     assert errors(dict(good, hot=[a, dict(b, main={'fact': '사실', 'name': '가', 'at': '2026-12-27T08:21+09:00'})]), ed=ED) == []
     assert errors(dict(good, hot=[a, dict(b, guess={'say': '동결한다.', 'by': '2027-01-22', 'p': 70, 'wrong': '올리면 틀린 것이다.'})]), ed=ED) == [] and words('아스트라제네카가 네온 가스를 샀다') == [] and byline('보안', '경제')['beat'] == '보안'
     assert any('총평' in e for e in errors({k: v for k, v in good.items() if k != 'editorial'})) and any('text' in e for e in errors(dict(good, editorial=dict(r, text=['짧다']))))
+    for k, bad, want in (('essay', r['essay'][:3], '문단'), ('essay', [r['essay'][0].replace('.', ' 9.7%다.')] + r['essay'][1:], '없는 숫자'), ('essay', ['가' * 50 + '다. 나'] + r['essay'][1:], '첫 문장'), ('essay', r['essay'][:5], '날짜')):
+        assert any(want in e for e in editorial(dict(r, **{k: bad}), [a, b])), want
     st = {'title': '그림', 'rows': [{'label': k, 'show': '3', 'parts': [{'name': '가', 'v': 1}, {'name': '나', 'v': 2}]} for k in '12']}
     assert errors(dict(good, hot=[dict(a, fig=st), b])) == []
-    assert errors(dict(good, hot=[a] * 9)) and 0.2 < minutes(good) < 0.5
+    assert errors(dict(good, hot=[a] * 9)) and 2 < minutes(good) < 4
     fg = a['fig']
     ch = {'title': '장', 'line': '한 문장.', 'text': ['가' * 300, '나' * 300], 'so': '남길 것.', 'src': a['src'], 'checked': a['checked'], 'fig': fg}
     st4 = {'kind': 'study', 'meaning': {'line': '큰 제목'}, 'study': {'title': '큰 제목', 'line': '한 줄.', 'text': ['머리'], 'writer': '오퍼스', **byline('오퍼스1'), 'fig': fg}, 'hot': [dict(ch, rank=k + 1) for k in range(3)]}
