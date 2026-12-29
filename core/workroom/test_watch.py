@@ -206,6 +206,21 @@ def test_web():
             pass
 
 
+def test_self():
+    """뮤즈와 피클은 제 사용량만 보낼 수 있고, 컴퓨터로 세지 않는다."""
+    L, now = box(), dt.datetime.now(live.KST)
+    w = [{'name': '주간', 'left_pct': 38, 'reset': (now + dt.timedelta(hours=9)).isoformat()}]
+    for dev, who in (('self-muse', 'muse'), ('self-pickle', 'pickle')):
+        assert live.save_scan(L, {'device': dev, 'seen': {'id': who, 'at': now.isoformat(), 'windows': w}})['ok']
+        assert json.load(open(os.path.join(live.bdir(L), f'usage-{dev}.json')))['ais'][0]['id'] == who
+        assert all(x['dev'] != dev for x in live.collect(L)['links'])
+    try:
+        live.save_scan(L, {'device': 'self-muse', 'seen': {'id': 'astra', 'at': now.isoformat(), 'windows': w}})
+        assert 0
+    except ValueError:
+        pass
+
+
 def test_count():
     """한 컴퓨터에서 아홉 건이 돌면 화면 자료의 links에도 9로 나온다."""
     L, now = box(), dt.datetime.now(live.KST)
