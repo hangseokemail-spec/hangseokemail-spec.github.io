@@ -35,6 +35,13 @@
   "regime webkit 1/2: 끝 코드 0 · 111초",
   "13:46 CPU 89.3% · 남은 메모리 14.8GB · 그래픽 0% · 그 밖 25% · webkit 16% · chrome 11% · node 2% · playwright 2%",
   "regime webkit 2/2: 끝 코드 0 · 106초",
-  "13:48 CPU 69.5% · 남은 메모리 14.4GB · 그래픽 0% · chrome 31% · 그 밖 16% · webkit 8% · playwright 0% · node 0%"
+  "13:48 CPU 69.5% · 남은 메모리 14.4GB · 그래픽 0% · chrome 31% · 그 밖 16% · webkit 8% · playwright 0% · node 0%",
+  "ta chromium 1/3: 끝 코드 0 · 164초",
+  "13:50 CPU 59.1% · 남은 메모리 15.3GB · 그래픽 0% · chrome 32% · webkit 18% · 그 밖 18% · playwright 0% · claude 0%",
+  "13:52 CPU 66.7% · 남은 메모리 14.2GB · 그래픽 0% · chrome 28% · 그 밖 24% · webkit 8% · node 1% · playwright 0%",
+  "ta chromium 2/3: 끝 코드 0 · 164초",
+  "tech webkit: 1200초 넘어 끊음",
+  "tech chromium: 1200초 넘어 끊음",
+  "13:54 CPU 90.9% · 남은 메모리 15.3GB · 그래픽 0% · webkit 30% · 그 밖 25% · chrome 15% · git 5% · playwright 4%"
  ]
 }
