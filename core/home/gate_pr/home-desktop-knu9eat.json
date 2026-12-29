@@ -1,25 +1,13 @@
 {
- "at": "2026-12-29T09:09:46+09:00",
+ "at": "2026-12-29T09:18:45+09:00",
  "by": "home-desktop-knu9eat",
- "pr": 641,
- "sha": "4ab9a50271ec",
- "state": "success",
- "why": "통과: brief",
+ "pr": 656,
+ "sha": "7f3c8090b871",
+ "state": "pending",
+ "why": "",
  "lines": [
-  "09:09 CPU 32.6% · 남은 메모리 16.6GB · 그래픽 0% · node 8% · 그 밖 6% · claude 1% · chrome 1%",
-  "brief chromium 1/6: 끝 코드 0 · 55초",
-  "brief chromium 2/6: 끝 코드 0 · 56초",
-  "brief chromium 3/6: 끝 코드 0 · 57초",
-  "brief chromium 4/6: 끝 코드 0 · 44초",
-  "brief chromium 5/6: 끝 코드 0 · 53초",
-  "brief chromium 6/6: 끝 코드 0 · 54초",
-  "09:12 CPU 99.0% · 남은 메모리 14.3GB · 그래픽 2% · 그 밖 35% · webkit 31% · chrome 9% · claude 9% · node 8%",
-  "brief webkit 1/6: 끝 코드 0 · 84초",
-  "brief webkit 2/6: 끝 코드 0 · 82초",
-  "brief webkit 3/6: 끝 코드 0 · 83초",
-  "09:14 CPU 97.1% · 남은 메모리 13.3GB · 그래픽 2% · webkit 70% · 그 밖 21% · git 7% · chrome 6% · playwright 3%",
-  "brief webkit 4/6: 끝 코드 0 · 76초",
-  "brief webkit 6/6: 끝 코드 0 · 86초",
-  "brief webkit 5/6: 끝 코드 0 · 95초"
+  "09:18 CPU 57.8% · 남은 메모리 15.8GB · 그래픽 0% · chrome 59% · 그 밖 18% · node 3% · python 1% · claude 0%",
+  "09:21 CPU 78.1% · 남은 메모리 14.3GB · 그래픽 11% · chrome 26% · webkit 20% · 그 밖 11% · node 8% · playwright 0%",
+  "09:23 CPU 82.0% · 남은 메모리 14.1GB · 그래픽 1% · chrome 394% · 그 밖 18% · webkit 11% · playwright 3% · node 0%"
  ]
 }
