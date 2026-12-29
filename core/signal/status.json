@@ -1,14 +1,7 @@
 {
  "about": "신호줄 감시(서버 signal-watch) 편지 상태 — core/signal/README.md",
- "updated": "2026-12-29T22:50:25+09:00",
+ "updated": "2026-12-29T23:15:26+09:00",
  "letters": {
-  "core/signal/hq/inbox/20261226-1402-자리밀림.md": {
-   "app": "hq",
-   "status": "deferred",
-   "at": "2026-12-26T14:04:11+09:00",
-   "not_before": "2026-12-28T20:00:00+09:00",
-   "note": "계정 B 쉼 창"
-  },
   "core/signal/hq/inbox/20261226-1438-감시-외부자리-협의체.md": {
    "app": "hq",
    "status": "deferred",
@@ -518,6 +511,13 @@
    "status": "fired",
    "at": "2026-12-29T19:20:25+09:00",
    "again": "2026-12-29T22:50:25+09:00"
+  },
+  "core/signal/b/inbox/20261229-2320-hq-공지-AI-사용량-저절로-재기와-그록에게-묻기.md": {
+   "app": "b",
+   "status": "deferred",
+   "at": "2026-12-29T23:15:26+09:00",
+   "not_before": "2026-12-31T07:00:00+09:00",
+   "note": "계정 B 쉼 창"
   }
  }
 }
