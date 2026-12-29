@@ -48,7 +48,7 @@ export class Body {
         for (const o of all) if (o !== this) {   // 비켜 가기: 곧 부딪힐 사이면 저마다 오른쪽으로, 자리가 없으면 한쪽이 기다린다
           const rx = o.x - this.x, ry = o.y - this.y, D = hypot(rx, ry); if (D > 90) continue; const wx = ux - o.vx, wyv = uy - o.vy, w2 = wx * wx + wyv * wyv || 1, tc = clamp((rx * wx + ry * wyv) / w2, 0, 1.8), mx = rx - wx * tc, my = ry - wyv * tc, md = hypot(mx, my), ahead = (rx * dx + ry * dy) > 0;
           if (D < 70 && ahead) { look = clamp(wrapA(atan2(rx, ry) - this.yaw), -.8, .8); const T = performance.now() / 1000; if (!(T - (this.greet[o.id] || -99) < 25) && D < 60 && !this.D.busy() && !this.box && !this.low) { this.greet[o.id] = T; this.D.play(M.greet); } }
-          if (md < 27 && ahead && D > 1) { const nx = -dy / d, ny = dx / d, side = abs(mx * nx + my * ny) > 5 ? -sign(mx * nx + my * ny) : 1, k = (27 - md) / 27 * vmax * 1.25, ok = q => HE.MASK.person[HE.key(this.x + nx * q * 14, this.y + ny * q * 14)]; const sd = ok(side) ? side : ok(-side) ? -side : 0; ux += nx * sd * k; uy += ny * sd * k; if (!sd || D < 34) { const yl = !sd ? (this.id > o.id ? .1 : .7) : .75; ux *= yl; uy *= yl; } this.stats.dodge = (this.stats.dodge || 0) + 1; }
+          if (md < 31 && ahead && D > 1) { const nx = -dy / d, ny = dx / d, side = abs(mx * nx + my * ny) > 5 ? -sign(mx * nx + my * ny) : 1, k = (31 - md) / 31 * vmax * 1.25, ok = q => HE.MASK.person[HE.key(this.x + nx * q * 9, this.y + ny * q * 9)]; const sd = ok(side) ? side : hypot(o.vx, o.vy) < 4 && ok(-side) ? -side : 0; ux += nx * sd * k; uy += ny * sd * k; if (!sd || D < 34) { const yl = !sd ? (this.id > o.id ? .45 : .8) : .8; ux *= yl; uy *= yl; } this.stats.dodge = (this.stats.dodge || 0) + 1; }
         }
       }
     }

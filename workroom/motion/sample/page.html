@@ -15,8 +15,7 @@
 button{font:inherit;font-weight:600;color:var(--ink);background:#f3eadc;border:0;border-radius:10px;min-height:44px;padding:0 4px;cursor:pointer;white-space:nowrap;letter-spacing:-.02em}
 .em button{background:#faf5ec;font-weight:500}
 button[aria-pressed=true]{background:var(--ink);color:#fff}button:focus-visible{outline:3px solid var(--pt);outline-offset:1px}
-@media(min-width:901px) and (max-height:900px){.habit{display:none}}
-@media(max-width:900px){#app{height:auto;grid-template-columns:1fr;padding:12px;gap:12px}.left{grid-template-rows:auto;gap:12px}.stage{aspect-ratio:1152/800}.side{grid-template-rows:auto;gap:12px}.duo{grid-template-rows:auto;grid-template-columns:1fr 1fr}.cu{padding:12px}.cu header{flex-direction:column;gap:0;align-items:start}.cu canvas{flex:none;height:190px}.em{grid-template-columns:repeat(4,1fr)}}
+@media(max-width:900px){#app{height:auto;grid-template-columns:1fr;padding:12px;gap:12px}.left{grid-template-rows:auto;gap:12px}.stage{aspect-ratio:1152/800}.side{grid-template-rows:auto;gap:12px}.duo{grid-template-rows:auto;grid-template-columns:1fr 1fr}.cu{padding:12px}.cu header{flex-direction:column;gap:0;align-items:start}.cu canvas{flex:none;height:160px}.em{grid-template-columns:repeat(4,1fr)}}
 </style>
 <div id="app"><div class="left"><div class="stage" id="all"><img alt="" src="__HOUSE__"><canvas aria-label="집 안에서 움직이는 두 캐릭터"></canvas></div><div class="stage" id="near"><img alt=""><canvas aria-label="두 캐릭터를 가까이 따라가는 화면"></canvas></div></div>
 <div class="side"><div class="duo"><section class="cu"><header><h2></h2><span class="now"></span></header><canvas></canvas><p class="habit"></p></section><section class="cu"><header><h2></h2><span class="now"></span></header><canvas></canvas><p class="habit"></p></section></div><section class="pad"><div class="who"></div><div class="st"></div><div class="em"></div></section></div></div>

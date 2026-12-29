@@ -8,10 +8,10 @@ export function plan(b, st, i, HE) {
   if (st === 'work') { const s = S('work'); return [...drop, { mood: '' }, { act: feel(M, 'cheer') }, { base: ['stand', null] }, { go: s.approach }, { base: [i ? 'type' : 'type', null] }, { sit: s }, { base: ['type', 'w'] }]; }
   if (st === 'low') { const s = S('work'); return [...drop, { mood: '' }, { base: ['stand', null] }, { act: feel(M, 'sleepy') }, { go: s.approach }, { sit: s }, { base: ['type', 'w'] }]; }
   if (st === 'meet') { const s = S('meet'); return [...drop, { mood: '' }, { base: ['stand', null] }, { go: s.approach }, { sit: s }, { base: [i ? 'listen' : 'talk', null] }, { wait: 5 }, { base: [i ? 'talk' : 'listen', null] }, { wait: 5 }, { act: ['nod'] }, { base: [i ? 'listen' : 'talk', null] }]; }
-  if (st === 'rest') { const s = S('rest'); return [...drop, { mood: '' }, { act: feel(M, 'relief') }, { base: ['stand', null] }, { go: s.approach }, { sit: s }, { base: [i ? 'stand' : 'hold', 'i'] }]; }
+  if (st === 'rest') { const s = S('rest'); return [...drop, { mood: '' }, { act: feel(M, 'relief') }, { base: ['stand', null] }, { wait: i * 1.8 }, { go: s.approach }, { sit: s }, { base: [i ? 'stand' : 'hold', 'i'] }]; }
   if (st === 'sleep') { const s = S('sleep'); s.face = 'F'; s.lift = -4; s.lift0 = -4; s.cut = 15; s.approach = [[197, 254], [270, 254]][i]; return [...drop, { mood: '' }, { act: feel(M, 'sleepy') }, { base: ['droop', null] }, { go: s.approach }, { sit: s }, { base: ['sleep', null] }]; }
   if (st === 'wait') { const s = S('wait'); return [...drop, { mood: 's' }, { act: feel(M, 'stuck') }, { base: ['stand', null] }, { go: s.foot }, { face: 0 }, { base: ['stand', 's'] }]; }
   if (st === 'done') { const p = [[700, 268], [672, 268]][i]; return [{ mood: 'j' }, { act: [...feel(M, 'joy'), ...feel(M, 'proud')] }, { base: ['stand', null] }, ...(b.box ? [] : [{ go: [[320, 482], [320, 498]][i] }, { face: PI / 2 }, { box: true }]), { go: p }, { face: PI }, { box: false }, { act: [M.greet] }, { mood: '' }, { go: [[690, 562], [700, 636]][i] }, { face: -.4 }, { base: ['stand', 'i'] }]; }
-  if (st === 'pass') { const y = 356, A = [[380, y], [640, y]]; return [...drop, { mood: '' }, { base: ['stand', null] }, { go: A[i] }, { wait: .1, both: 1 }, { go: A[1 - i] }, { face: 0 }, { base: ['stand', 'i'] }]; }   // 복도 양 끝에서 마주 걸어온다
+  if (st === 'pass') { const y = 356, A = [[340, y], [508, y]]; return [...drop, { mood: '' }, { base: ['stand', null] }, { go: A[i] }, { wait: .1, both: 1 }, { go: A[1 - i] }, { face: 0 }, { base: ['stand', 'i'] }]; }   // 복도 양 끝에서 마주 걸어온다
   return [];
 }

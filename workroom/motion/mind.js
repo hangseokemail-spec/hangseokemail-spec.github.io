@@ -79,8 +79,8 @@ export const EMO = {
 
 /* 버릇: 걸음(보폭, 흔들림, 빠르기)과 혼자 있을 때 하는 짓의 비율. w 일할 때, i 쉴 때, s 막혔을 때 */
 export const MINDS = {
-  claude_a: { say: ['사뿐사뿐 작게 걷기', '안경 밀어 올리기', '앞발로 세수하기', '꼬리로 기분 보이기'], emo: 'a', stride: .32, bob: .012, sway: .014, roll: .05, arm: .075, walk: 47, snap: 1.12, jump: 1.22, joy: 'jump', greet: 'nod', w: { specs: 3, think: 2, stretch: 2, sip: 2, write: 2 }, i: { groom: 4, stretch: 2, look: 2, tailchase: 1, sip: 3, yawn: 1 }, s: { think: 3, scratch: 2, sigh: 2, fume: 1 } },
-  astra: { say: ['뒤뚱뒤뚱 크게 걷기', '신나면 날개 퍼덕이기', '온몸 부르르 털기', '머리 위 별 흔들기'], emo: 'b', stride: .25, bob: .012, sway: .034, roll: .17, arm: .03, walk: 39, snap: .92, jump: 1.05, wag: .1, joy: 'flap', greet: 'bigwave', w: { boing: 3, lean: 3, look: 1, stretch: 1, sip: 1 }, i: { flap: 2, shake: 3, boing: 2, tiptoe: 2, look: 1, sip: 2 }, s: { lean: 3, tremble: 2, melt: 1, boing: 1 } },
+  claude_a: { say: '안경을 밀어 올리고 앞발로 세수해요', emo: 'a', stride: .32, bob: .012, sway: .014, roll: .05, arm: .075, walk: 47, snap: 1.12, jump: 1.22, joy: 'jump', greet: 'nod', w: { specs: 3, think: 2, stretch: 2, sip: 2, write: 2 }, i: { groom: 4, stretch: 2, look: 2, tailchase: 1, sip: 3, yawn: 1 }, s: { think: 3, scratch: 2, sigh: 2, fume: 1 } },
+  astra: { say: '뒤뚱뒤뚱 걷고 신나면 날개를 퍼덕여요', emo: 'b', stride: .25, bob: .012, sway: .034, roll: .17, arm: .03, walk: 39, snap: .92, jump: 1.05, wag: .1, joy: 'flap', greet: 'bigwave', w: { boing: 3, lean: 3, look: 1, stretch: 1, sip: 1 }, i: { flap: 2, shake: 3, boing: 2, tiptoe: 2, look: 1, sip: 2 }, s: { lean: 3, tremble: 2, melt: 1, boing: 1 } },
 };
 const POOLI = ['look', 'stretch', 'yawn', 'tiptoe', 'dance', 'flap', 'shake', 'sip', 'tailchase'], POOLW = ['think', 'stretch', 'sip', 'write', 'look'], POOLS = ['scratch', 'sigh', 'fume', 'think', 'lean', 'tremble'];
 /* 처음 보는 캐릭터도 이름에서 정해지는 자기 걸음과 버릇을 갖는다(늘 같은 값) */
@@ -109,10 +109,10 @@ export class Doer {
     if (o.walk && !this.cur) { if (o.low) { ACT.droop.f(A, A.t, T); } else if (o.mood === 's') { wear(A, T, 'worry'); T.nrx = .12; T.ear = .6; } else if (o.mood === 'j') wear(A, T, 'happy'); if (o.look) T.nry = o.look; }
     if (o.box && !X?.box) hold(A, A.t, T);
     if (o.low && !o.walk && !this.cur) { T.crx += .08; T.nrx += .08; T.eye = min(T.eye, .5); T.s -= .03; T.ear = .6; T.tail = -.5; }
-    if (o.sit) { T.hy -= .035; T.flz = T.frz = .135; T.fl = .035 + .02 * sin(A.t * 2.6 + 1); T.fr = .035 + .02 * sin(A.t * 2.6 + 4); T.ftl = T.ftr = .6; T.hrz *= .4; T.hx *= .3; }
+    if (o.sit) { T.hy -= .085; T.flz = T.frz = .17; T.fl = .035 + .02 * sin(A.t * 2.6 + 1); T.fr = .035 + .02 * sin(A.t * 2.6 + 4); T.ftl = T.ftr = .6; T.hrz *= .4; T.hx *= .3; }
     A.wagF = A.expr === 'happy' || A.expr === 'joy' ? 5 : A.expr === 'stuck' || A.expr === 'focus' ? 2.6 : 1.4; A.wag = (A.expr === 'joy' ? .5 : A.mind.wag ?? .24) * (o.low ? .3 : 1); A.antDroop = o.low || A.expr === 'sad' ? .5 : 0;
     if (Math.random() < dt * .12) A.earTw = .28; A.hold = !!(X?.prop || A.boxOn);
     this.props(dt, X); this.name = name || (o.walk ? 'walk' : this.base); return done;
   }
-  props(dt, X) { const A = this.A, on = {}; for (const p of [X?.prop, X?.prop2]) if (p) on[p[0]] = p[1]; if (A.boxOn) on.box = 'C'; for (const k of new Set([...Object.keys(A.props), ...Object.keys(on)])) { A.offs = k === 'box' ? [0, .02, .1] : k === 'mug' ? [0, .01, .03] : k === 'book' ? [0, .01, .02] : k === 'note' ? [.03, .02, .04] : [.02, .02, .05]; if (on[k]) A.props[k] && (A.props[k].at = on[k]); A.carry(k, !!on[k], on[k] || A.props[k]?.at || 'C', dt, k === 'box'); } if (A.specs) A.specs.position.y += ((A.specY || 0) - A.specs.position.y) * min(1, dt * 14); }
+  props(dt, X) { const A = this.A, on = {}; for (const p of [X?.prop, X?.prop2]) if (p) on[p[0]] = p[1]; if (A.boxOn) on.box = 'C'; for (const k of new Set([...Object.keys(A.props), ...Object.keys(on)])) { A.offs = k === 'box' ? [0, .02, .13] : k === 'mug' ? [0, .01, .03] : k === 'book' ? [0, .01, .02] : k === 'note' ? [.03, .02, .04] : [.02, .02, .05]; if (on[k]) A.props[k] && (A.props[k].at = on[k]); A.carry(k, !!on[k], on[k] || A.props[k]?.at || 'C', dt, k === 'box'); } if (A.specs) A.specs.position.y += ((A.specY || 0) - A.specs.position.y) * min(1, dt * 14); }
 }
