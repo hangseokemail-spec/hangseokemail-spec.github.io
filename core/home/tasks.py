@@ -140,6 +140,25 @@ def effort(model):
     return ['-c', 'model_reasoning_effort="high"'] if 'astra' in (model or '') else []
 
 
+def codex_usage(out, had=None):
+    """codex exec --json이 차례마다 적는 쓴 양을 더한다. in은 새로 읽은 것, cached는 저장분에서 읽은 것."""
+    u = dict(had or {'calls': 0, 'in': 0, 'cached': 0, 'out': 0})
+    u['calls'] += 1
+    for ln in (out or '').splitlines():
+        try:
+            x = json.loads(ln)
+        except ValueError:
+            continue
+        if isinstance(x, dict) and x.get('type') == 'turn.completed':
+            g = x.get('usage') or {}
+            hit = int(g.get('cached_input_tokens') or 0)
+            u['in'] += max(0, int(g.get('input_tokens') or 0) - hit)
+            u['cached'] += hit
+            u['out'] += int(g.get('output_tokens') or 0)
+    u['total_tokens'] = u['in'] + u['out']
+    return u
+
+
 def gpt(run, req, timeout):
     """run.py run_gpt와 같은 모델 차례(직접 지정 → 난이도 자동 → Codex 기본), 지시문만 표준 입력으로."""
     import cli
@@ -155,7 +174,7 @@ def gpt(run, req, timeout):
             extra += '\n(빠진 파일: ' + ', '.join(skipped) + ')'
     prompt, want = run.full_prompt(req, extra), req.get('want', 'json')
     models = list(dict.fromkeys(([req['model']] if req.get('model') else []) + [run.SC.pick(run.gpt_task(req)), None]))
-    end, notes = time.time() + timeout, []
+    end, notes, used = time.time() + timeout, [], None
     work = tempfile.mkdtemp(prefix='seoks-gpt-')
     last = os.path.join(work, 'last.txt')
     try:
@@ -163,12 +182,14 @@ def gpt(run, req, timeout):
             left = end - time.time()
             if left < 30:
                 return {'error': ' / '.join(notes) + ' / 남은 시간 없음'}
-            rc, o, e = call([exe, 'exec', *cli.CODEX_SAFE, *(['-m', m] if m else []), *effort(m), '--output-last-message', last, '-'], work, cli_env(run), left, prompt)
+            rc, o, e = call([exe, 'exec', *cli.CODEX_SAFE, *(['-m', m] if m else []), *effort(m), *(['--json'] if req.get('count') else []), '--output-last-message', last, '-'], work, cli_env(run), left, prompt)
+            if req.get('count'):
+                used, o = codex_usage(o, used), ''
             txt = open(last, encoding='utf-8', errors='replace').read().strip() if os.path.exists(last) else ''
             if rc == 0 and not txt:
                 txt = o.strip()
             if txt and (want != 'json' or run.jfrom(txt) is not None):
-                base = {'model': 'codex' + (f':{m}' if m else ''), 'note': ' / '.join(notes) or None}
+                base = {'model': 'codex' + (f':{m}' if m else ''), 'note': ' / '.join(notes) or None, **({'usage': used} if used else {})}
                 return dict(base, data=run.jfrom(txt)) if want == 'json' else dict(base, text=txt)
             notes.append(f'모델 {m or "기본"} 실패(rc={rc}): ' + (tail(e) if rc else 'JSON 없음' if txt else '빈 답').replace('\n', ' ')[-160:])
             if run.SC.LIMIT_RE.search(tail(e, 8)):
