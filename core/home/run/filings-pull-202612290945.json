@@ -4,5 +4,11 @@
  "slot": "",
  "slot_date": "",
  "changed": [],
- "at": "2026-12-29T09:45:12+09:00"
+ "at": "2026-12-29T09:45:12+09:00",
+ "done": "2026-12-29T09:46:08+09:00",
+ "status": "ok",
+ "pushed": false,
+ "where": "home-desktop-knu9eat",
+ "start": "2026-12-29T09:45:50+09:00",
+ "sec": 18
 }
