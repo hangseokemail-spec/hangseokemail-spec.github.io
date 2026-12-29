@@ -3,7 +3,7 @@
 
     python3 core/brief/tools/seen.py write                    # 공개된 판(editions/*.json)에서 core/brief/seen.jsonl을 다시 만든다
     python3 core/brief/tools/seen.py ask [rank|study]         # AI에게 줄 짧은 목록(날짜, 소재, 한 줄). 글 전체는 주지 않는다
-    python3 core/brief/tools/seen.py desk <보안|바이오|자율주행|로봇|우주>   # 전담 기자가 앞서 쓴 글과 지켜보기로 한 것
+    python3 core/brief/tools/seen.py desk <보안|바이오|로봇|우주>   # 전담 기자가 앞서 쓴 글과 지켜보기로 한 것. 우주는 드론, 로봇은 자율주행과 함께, 분야마다 며칠째 안 실렸는지도
     python3 core/brief/tools/seen.py due [날짜]                # 날짜가 된 예측을 꺼내 보인다. 맞았는지는 채점하지 않는다
     python3 core/brief/tools/seen.py near <글.json>           # [{title, line|body, writer}] 를 지난 글, 서로와 견준다: 같음 / 애매함
     python3 core/brief/tools/seen.py selftest
@@ -96,9 +96,20 @@ def ask(kind, rs):
     return head + '\n' + ('\n'.join(f"- {r['date'][5:]} {r['title']}" + (f" ({r['line']})" if r.get('line') else '') for r in rs) or '- 아직 없음')
 
 
-def desk(beat, rs):
-    q = [r for r in rs if r.get('beat') == beat]
-    return f'{beat} 분야에서 앞서 쓴 글입니다. 이어서 볼 것이 있으면 달라진 것만 씁니다.\n' + ('\n'.join(f"- {r['date']} {r['title']} / 지켜보기로 한 것: {r.get('watch')}" for r in q[-20:]) or '- 아직 없음')
+def desk(name, rs, day=None):
+    """전담 자리의 기록. 두 분야를 보는 자리는 둘을 함께 보여 주고, 이레 넘게 안 실린 분야를 알린다. 옛 기자의 글도 분야로 이어진다"""
+    import sheet4
+    beats = sheet4.FOCUS.get(name) or (name,)
+    day = datetime.date.fromisoformat(day) if day else datetime.datetime.now(datetime.timezone(datetime.timedelta(hours=9))).date()
+    q = [r for r in rs if r.get('beat') in beats]
+    out = [f"{', '.join(beats)} 분야에서 앞서 쓴 글입니다. 이어서 볼 것이 있으면 달라진 것만 씁니다."]
+    out += [f"- {r['date']} [{r['beat']}] {r['title']} / 지켜보기로 한 것: {r.get('watch')}" for r in q[-20:]] or ['- 아직 없음']
+    if len(beats) > 1:
+        for b in beats:
+            last = max((r['date'] for r in q if r['beat'] == b), default=None)
+            n = (day - datetime.date.fromisoformat(last)).days if last else None
+            out.append(f'{b}: ' + ('아직 실린 글 없음' if last is None else f'{last}에 실림, {n}일 전') + ('. 이 분야부터 살펴봅니다.' if n is None or n >= 7 else ''))
+    return '\n'.join(out)
 
 
 def due(day, rs):
@@ -138,6 +149,9 @@ def selftest():
     assert items_of({'hot': [dict(a, text=['본문'])]})[0]['body'] == '본문' and items_of([a]) == [a]
     g = dict(a, date='2026-12-29', beat='보안', watch='본다.', guess={'say': '동결', 'by': '2027-01-22', 'p': 70, 'wrong': '올리면 틀림'})
     assert '동결' in due('2027-01-22', [g, a]) and '없음' in due('2027-01-21', [g]) and '본다' in desk('보안', [g]) and '없음' in desk('우주', [g])
+    h = [dict(a, date='2026-12-20', beat='자율주행', watch='본다.'), dict(a, date='2026-12-30', beat='로봇', watch='본다.')]
+    z = desk('로봇', h, '2026-12-31')
+    assert '자율주행: 2026-12-20에 실림, 11일 전. 이 분야부터' in z and z.endswith('자율주행: 2026-12-20에 실림, 11일 전. 이 분야부터 살펴봅니다.') and '로봇: 2026-12-30에 실림, 1일 전\n' in z, z
     print('seen 시험 통과')
     return 0
 
