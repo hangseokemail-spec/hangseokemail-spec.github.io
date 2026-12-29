@@ -1,8 +1,8 @@
 {
- "at": "2026-12-29T10:53:47+09:00",
+ "at": "2026-12-29T13:26:26+09:00",
  "main": false,
- "commit": "bbb9cbb1192b",
- "hash": "2b55f85d1e7ef24f",
+ "commit": "5c2ed74bb1c0",
+ "hash": "c80ad0f5bd81fde3",
  "ok": true,
  "parts": 6,
  "ended": true,
@@ -38,7 +38,7 @@
       0,
       0
      ],
-     "shot": "tech-chromium-아이폰-320-0344.jpg",
+     "shot": "tech-chromium-아이폰-320-0341.jpg",
      "frame": ""
     }
    ]
@@ -73,7 +73,7 @@
       0,
       0
      ],
-     "shot": "tech-webkit-아이폰-320-0334.jpg",
+     "shot": "tech-webkit-아이폰-320-0328.jpg",
      "frame": ""
     }
    ]
@@ -108,7 +108,7 @@
       0,
       0
      ],
-     "shot": "tech-webkit-아이폰-320-0746.jpg",
+     "shot": "tech-webkit-아이폰-320-0735.jpg",
      "frame": ""
     }
    ]
@@ -143,7 +143,7 @@
       0,
       0
      ],
-     "shot": "tech-chromium-아이폰-320-0012.jpg",
+     "shot": "tech-chromium-아이폰-320-0013.jpg",
      "frame": ""
     }
    ]
@@ -213,7 +213,7 @@
       0,
       0
      ],
-     "shot": "tech-chromium-아이폰-320-0758.jpg",
+     "shot": "tech-chromium-아이폰-320-0752.jpg",
      "frame": ""
     }
    ]
