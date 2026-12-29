@@ -587,7 +587,7 @@ def build(t, R, led, chains, web, K, XALL=None, EST=None):
         last = ser[-1][1]
         lastp = sorted(per)[-1]
         (kp if lastp == C['fq'] else late).append({'id': 'm' + str(len(kp) + len(late)), 'name': nm, 'en': en, 'v': f"{fm(last)}" if money else f"{last:g}", 'u': uu, 'ser': ser,
-                   'sub': f"{fq_lab(lastp)} 값 · 어닝콜 {len(ser)}번에서 모음" + ('' if lastp == C['fq'] else ' · 이번 분기 수치는 콜에서 언급되지 않음'), 'src': '어닝콜(회사 발표 숫자)', 'stale': lastp != C['fq']})
+                   'sub': f"{fq_lab(lastp)} 어닝콜({str(per[lastp][0] or '').replace('-', '.')})".replace('()', '') + ('' if lastp == C['fq'] else ' · 이번 분기 수치는 콜에서 언급되지 않음'), 'src': '어닝콜(회사 발표 숫자)', 'stale': lastp != C['fq']})
     for key, nm, en in (('rpo', '수주 잔고', 'RPO'), ('capex', '설비투자', 'CapEx'), ('inv', '재고', 'Inventory'), ('ocf', '영업현금흐름', 'OCF')):
         if len(kp) >= 4:
             break
