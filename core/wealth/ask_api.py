@@ -1,21 +1,19 @@
 #!/usr/bin/env python3
-"""자산관리사 물어보기 — 서버 Claude API 협의체로 바로 답하기 (석스님 12/11 22:18 "질문하기에 클로드 api 붙여서 바로 답하게 할까?
-오퍼스 2명 협의체로 답하게.. 그럼 빠르겠지?" — 전략실 일감 20261211-2225, 목표 보낸 뒤 2분 안).
+"""자산관리사 물어보기: 질문하면 하나가 빨리 답하거나(one) 셋이 의논해(council) 답한다.
 
+12/30 석스님 07:09 "비번 걸려 있는 곳은 내 구독으로", 07:10 "질문에 내가 선택하게 해줘. 단일, 협의체 뭐 이런 류의 버튼".
 레이더 API(core/radar/qa_api.py, 같은 잠금 쿠키)가 이 파일을 읽어 두 길을 연다:
-  POST /api/wealth/ask {q, scope}   → 받자마자 {ok, id, status:'생각 중'} · 뒤에서 협의체
-  GET  /api/wealth/ask/<id>         → {ok, id, status('생각 중'|'답함'|'대기'), sec, progress{m1,m2,merge}, answer?, note?}
+  POST /api/wealth/ask {q, scope, mode}  → 받자마자 {ok, id, status:'생각 중'}, 뒤에서 답함
+  GET  /api/wealth/ask/<id>              → {ok, id, status('생각 중'|'답함'|'대기'), via, mode, sec, seats, answer?, note?}
 
-흐름(서비스는 장부에 직접 쓰지 않는다 — book.py와 같은 길):
-  ① 질문 → 자료 폴더 거울 wealth/book.json의 qa 맨 앞(status '생각 중', engine 'api-2') + 작업 줄 {op:'qa'}(wealth-book이 장부 wealth/qa/<id>.json으로)
-  ② 재료(서버가 계산 — 모델은 계산하지 않음): 그 범위 보유·비중(거울), 최신 판단 요약·트리거, 질문 종목 + 보유 종목의 숫자
-     (허브 stock/data/px 종가 → 50·200일선 이격·52주 고점 대비·1년·3개월·QQQ 대비 1년 베타, core/data/yf_est.json derived,
-      core/data/companies/us_profile.json 시총 순위·PER·성장, 거울 etf_look의 ETF 속 겹침)
-  ③ 위원 1 '실적·밸류' + 위원 2 '추세·포트 위험·반론' 동시에(각 60초 상한, 서로 안 봄) → 합치기 한 번(30초 상한, 넘으면 코드로 합침).
-     사실만 묻는 질문은 위원 한 명(JUDGE.md 11절). 모델은 core/models/roles.json judge 등급(이름 박지 않음).
-  ④ 답 → 거울 qa 항목 + 작업 줄 {op:'qa_upd'} → wealth-book이 장부 qa 파일에(status '답함', answered_at, engine, 걸린 초, 토큰·어림 비용)
-     → 장부 notify()가 앱 푸시 "답이 왔어요".
-  ⑤ 둘 다 실패·하루 30문 넘음 → 예전 길(qa_req → wealth-judge-req가 B 일감), 화면에 "협의체가 늦어 전략실로 넘김".
+흐름(서비스는 장부에 직접 쓰지 않는다. book.py와 같은 길):
+  ① 질문 → 자료 폴더 거울 wealth/book.json의 qa 맨 앞 + 작업 줄 {op:'qa'}(wealth-book이 장부 wealth/qa/<id>.json으로)
+  ② 재료(서버가 계산, 모델은 계산하지 않음): 그 범위 보유와 비중, 최신 판단, 질문 종목과 보유 종목의 숫자
+  ③ 길 고르기: 석스님 컴퓨터가 켜져 있으면 구독(core/desk/desk.py, via 'sub'), 아니면 API(via 'api'), 그것도 안 되면 '대기'.
+     '대기'는 컴퓨터가 켜지는 순간 스스로 이어서 답한다(resume). 서비스가 다시 켜져 끊긴 질문도 같은 길로 잇는다.
+  ④ 구독: one은 남은 연산이 많은 AI 하나, council은 오퍼스, 아스트라, 네온이 서로 안 보고 답한 뒤 누구 의견인지 가리고 하나로 모은다.
+     한 AI가 막히면 다른 AI가 그 자리를 대신 본다. API: one은 오퍼스 하나, council은 오퍼스 둘과 합치기.
+  ⑤ 답 → 거울 qa 항목 + 작업 줄 {op:'qa_upd'} → wealth-book이 장부 qa 파일에
 질문·종목·보유는 공개 허브 어디에도 쓰지 않는다(이 파일은 코드만). 표준 라이브러리만.
 
     python3 core/wealth/ask_api.py selftest
@@ -50,12 +48,16 @@ except Exception:  # noqa: BLE001
         return ''
 KEY_RE = re.compile(r'sk-ant-[A-Za-z0-9_\-]+')
 
-DAY_CAP = 30          # 하루 30문(넘으면 B로)
+DAY_CAP = 30          # API로 답하는 것은 하루 30문까지(구독은 여기에 안 셈)
 MEMBER_S = 60         # 위원 한 명 상한(초)
 MEMBER_TOK = 3500     # 위원 max_tokens — 12/12 첫 실측 1500은 끊김, 2600도 넉넉히 3500으로
 MERGE_TOK = 4000      # 12/12 07:41 실측에서 합치기가 2000에서 끊김(1323자) → 4000
 MERGE_S = 30          # 합치기 상한(초)
-STALE_S = 300         # '생각 중'인데 일꾼이 없고 5분 넘으면 B로 넘김(서비스가 다시 켜진 경우)
+SUB_S, SUB_MERGE_S = 170, 110   # 구독 CLI로 답할 때 한 사람, 합치기 상한(초)
+WAIT_DAYS = 3         # 컴퓨터가 켜지기를 기다리는 날
+WAIT_NOTE = '컴퓨터가 켜지면 바로 답해 드려요'
+MODES = ('one', 'council')
+TRIES = 5             # 못 답한 질문을 스스로 다시 해 보는 횟수
 QID_RE = re.compile(r'^\d{8}-\d{6}-[0-9a-f]{4}$')
 SCOPE_RE = re.compile(r'^(all|a\d{1,4})$')
 PRICE = {'claude-fable-5-2': (10.0, 50.0), 'claude-opus-5-6': (4.0, 20.0), 'claude-opus-5-5': (4.0, 20.0), 'claude-sonnet-5-6': (2.0, 10.0), 'claude-sonnet-5-5': (2.0, 10.0), 'claude-haiku-5-5': (0.1, 0.5)}
@@ -80,6 +82,15 @@ LENS = {
     'm2': ('추세·포트 위험·반론', '추세(50·200일선·52주 고점 대비·QQQ 대비)·베타·포트 겹침(ETF 속 포함)·8종목 상한·깨지는 조건을 보고, '
                           '실적·밸류만 보는 위원이 놓칠 반론을 반드시 하나 이상 낸다.'),
 }
+# 구독으로 셋이 의논할 때의 자리. 하나만 부를 때는 one을 쓴다
+SUB_LENS = {
+    'm1': ('claude', '실적과 값', '실적 성장·추정치 변화(30일)·밸류(선행 PER·성장 대비)·목표가 여유로 결론을 낸다.'),
+    'm2': ('astra', '추세와 위험', '추세(50·200일선·52주 고점 대비·QQQ 대비)·베타·포트 겹침(ETF 속 포함)·8종목 상한·깨지는 조건으로 결론을 낸다.'),
+    'm3': ('neon', '반대로 보기', '가장 그럴듯한 결론을 먼저 떠올린 뒤 그것이 틀릴 까닭을 재료의 숫자로 찾는다. 그래도 남는 쪽을 결론으로 낸다.'),
+}
+ONE_LENS = '실적, 값, 추세, 포트 위험을 모두 보고 가장 센 반론까지 스스로 따진 뒤 결론을 낸다.'
+AI_NAME = {'claude': '오퍼스', 'astra': '아스트라', 'neon': '네온'}
+FACT_MERGE = '''여러 AI가 같은 사실 질문에 낸 답(JSON)을 하나로 모은다. 숫자는 [재료 JSON]과 맞는 것만 쓰고, 답끼리 다르면 재료와 맞는 쪽을 고른다. 새 숫자를 만들지 않는다.\n\n'''
 
 MEMBER_OUT = """답은 JSON 하나만(설명·코드 울타리 없이):
 {"conclusion":"산다|일부|기다린다|안 산다|판다|유지 중 하나","confidence":0~100 정수,"line":"한 줄 결론 45자 안",
@@ -606,8 +617,10 @@ def code_merge(ms):
 
 # ───────────── 협의체 일꾼 ─────────────
 class Asker:
-    def __init__(self, data, book_mod, key_fn, hub=HUB):
-        self.data, self.B, self.key_fn, self.hub = data, book_mod, key_fn, hub
+    def __init__(self, data, book_mod, key_fn, hub=HUB, desk=None):
+        self.data, self.B, self.key_fn, self.hub, self.desk = data, book_mod, key_fn, hub, desk
+        if desk is not None:
+            desk.wake = self.resume
         self.dir = os.path.join(data, 'wealth', 'ask')
         self.lock = threading.Lock()
         self.live = {}   # id → 진행 상태(메모리)
@@ -649,22 +662,49 @@ class Asker:
             if fields:
                 self.B._append(P['ops'], {'op': 'qa_upd', 'id': qid, 'set': fields, 'at': stamp()})
 
-    def _to_b(self, qid, at, note, err=None):
-        """예전 길 — qa_req를 두면 wealth-judge-req가 B 일감을 낸다. 질문마다 한 번만(최신 상태를 다시 읽고, 요청을 먼저 쓴 뒤 상태를 바꿈)."""
+    def _wait(self, qid, note=None, err=None):
+        """지금은 답할 길이 없음. 질문을 그대로 두고 컴퓨터가 켜지면 resume이 잇는다."""
+        note = note or ('AI들이 지금 막혀 있어요. 풀리는 대로 답해 드려요' if self.desk is not None and self.desk.ais() else WAIT_NOTE)
         with self.lock:
-            st = jl(self._p(qid), {}) or {}
-            if st.get('status') == '답함' or st.get('handed'):
-                return False
-            self.B._write(os.path.join(self.B._paths(self.data)['req'], '..', 'qa_req', f'{qid}.json'), {'id': qid, 'at': at})
-            st.update({'id': qid, 'status': '대기', 'note': note, 'handed': stamp()})
+            st = dict(self.live.pop(qid, None) or jl(self._p(qid), {}) or {'id': qid})
+            if st.get('status') == '답함':
+                return
+            st.update({'status': '대기', 'note': note, 'wait': 'pc', 'tries': int(st.get('tries') or 0) + 1})
             if err:
                 st['err'] = err
+            st['next'] = time.time() + 600 * 3 ** st['tries']      # 30분, 1시간 반, 4시간 반… 뒤에 다시
+            if st['tries'] >= TRIES:
+                note = st['note'] = '여러 번 해 봤지만 답을 만들지 못했어요. 한 번 더 물어봐 주세요'
             self._save(st)
-        self._mirror(qid, {'status': '대기', 'note': note, **({'err': err} if err else {})})
-        return True
+        self._mirror(qid, {'status': '대기', 'note': note})
+
+    def resume(self, due=False):
+        """컴퓨터가 막 켜졌을 때(desk.wake): 기다리던 질문과 서비스가 다시 켜지며 끊긴 질문을 오래된 것부터 잇는다. 몇 개를 이었는지 돌려줌.
+        due면(5분마다, 화면이 물을 때) 끊긴 것과 다시 해 볼 때가 된 것만."""
+        on = self.desk is not None and bool(self.desk.ais())
+        n = 0
+        with self.lock:
+            names = sorted(x for x in (os.listdir(self.dir) if os.path.isdir(self.dir) else []) if QID_RE.match(x[:-5]))
+        for x in names[-60:]:
+            qid = x[:-5]
+            with self.lock:
+                st = jl(self._p(qid), {}) or {}
+                old = (now() - dt.datetime.fromisoformat(st['at'])).days >= WAIT_DAYS if st.get('at') else True
+                cut = st.get('status') == '생각 중' and qid not in self.live
+                idle = st.get('wait') == 'pc' and st.get('status') == '대기' and on and (not due or time.time() >= (st.get('next') or 0))
+                if old or not st.get('q') or not (cut or idle) or int(st.get('tries') or 0) >= TRIES:
+                    continue
+                st.update({'status': '생각 중', 't0': time.time(), 'note': None, 'wait': None, 'seats': []})
+                self.live[qid] = st
+                self._save(st)
+            self._mirror(qid, {'status': '생각 중', 'note': None})
+            threading.Thread(target=self._run, args=(qid, st['q'], st.get('scope') or 'all', st.get('kind') or classify(st['q'])), daemon=True).start()
+            n += 1
+        return n
 
     # 길
-    def start(self, q, scope):
+    def start(self, q, scope, mode=None):
+        mode = mode if mode in MODES else 'council'
         q = re.sub(r'[\x00-\x08\x0b-\x1f]', '', str(q or '')).strip()
         if not q:
             raise ValueError('질문이 비었음')
@@ -683,19 +723,13 @@ class Asker:
         qid = f'{now():%Y%m%d-%H%M%S}-{os.urandom(2).hex()}'
         at = stamp()
         kind = classify(q)
-        if not self._reserve():
-            self._save({'id': qid, 'at': at, 'scope': scope, 'status': '대기'})
-            self._mirror(qid, {}, new={'id': qid, 'q': q, 'at': at, 'status': '대기', 'engine': 'b', 'scope': scope})
-            self._to_b(qid, at, f'오늘 {DAY_CAP}문을 넘어 전략실로 넘김')
-            return {'ok': True, 'id': qid, 'status': '대기', 'note': f'오늘 {DAY_CAP}문을 넘어 전략실로 넘겼어요'}
-        st = {'id': qid, 'at': at, 'scope': scope, 'kind': kind, 'status': '생각 중', 't0': time.time(),
-              'progress': {'m1': 'wait', 'm2': 'wait' if kind == 'judge' else 'skip', 'merge': 'wait' if kind == 'judge' else 'skip'}}
+        st = {'id': qid, 'q': q, 'at': at, 'scope': scope, 'kind': kind, 'mode': mode, 'status': '생각 중', 't0': time.time(), 'seats': []}
         with self.lock:
             self.live[qid] = st
         self._save(st)
         self._mirror(qid, {}, new={'id': qid, 'q': q, 'at': at, 'status': '생각 중', 'engine': 'api-2', 'scope': scope})
         threading.Thread(target=self._run, args=(qid, q, scope, kind), daemon=True).start()
-        return {'ok': True, 'id': qid, 'status': '생각 중', 'kind': kind, 'progress': st['progress']}
+        return {'ok': True, 'id': qid, 'status': '생각 중', 'kind': kind, 'mode': mode}
 
     def get(self, qid):
         if not QID_RE.match(qid or ''):
@@ -705,9 +739,8 @@ class Asker:
         st = dict(st) if st else jl(self._p(qid))
         if not isinstance(st, dict):
             return None
-        if st.get('status') == '생각 중' and qid not in self.live and time.time() - float(st.get('t0') or 0) > STALE_S:
-            self._to_b(qid, st.get('at'), '협의체가 늦어 전략실로 넘김')   # 서비스가 다시 켜져 일꾼이 사라짐
-            st = jl(self._p(qid), st) or st
+        if st.get('status') == '생각 중' and qid not in self.live:
+            threading.Thread(target=self.resume, args=(True,), daemon=True).start()   # 서비스가 다시 켜져 끊긴 질문
         if st.get('status') != '답함':   # B가 장부에 답했으면(거울로 옴) 그 답을 돌려줌
             b = jl(os.path.join(self.data, 'wealth', 'book.json'), {}) or {}
             m = next((x for x in b.get('qa') or [] if isinstance(x, dict) and x.get('id') == qid), None)
@@ -715,7 +748,7 @@ class Asker:
                 st = {**st, 'status': '답함', 'answer': m['answer'], 'answered_at': m.get('answered_at'), 'note': None}
             elif m and m.get('status') == '대기' and st.get('status') == '생각 중' and qid not in self.live:
                 st = {**st, 'status': '대기', 'note': m.get('note') or '전략실로 넘김'}
-        out = {k: st.get(k) for k in ('id', 'status', 'kind', 'progress', 'answer', 'note', 'answered_at', 'sec', 'at', 'err')}
+        out = {k: st.get(k) for k in ('id', 'status', 'kind', 'mode', 'via', 'seats', 'answer', 'note', 'answered_at', 'sec', 'at', 'err')}
         if st.get('status') == '생각 중':
             out['sec'] = round(time.time() - float(st.get('t0') or time.time()), 1)
         return {'ok': True, **out}
@@ -723,126 +756,185 @@ class Asker:
     def progress_of(self, qid):
         with self.lock:
             st = self.live.get(qid)
-            return (dict(st.get('progress') or {}), round(time.time() - st['t0'], 1)) if st else (None, None)
+            return ({k: st.get(k) for k in ('seats', 'via', 'mode', 'kind')}, round(time.time() - st['t0'], 1)) if st else (None, None)
 
-    def _set(self, qid, **kw):
+    def _seat(self, qid, k, **kw):
+        """화면에 보일 자리 하나를 고침(없으면 더함). s: wait 보는 중, done 끝, fail 못 옴, swap 다른 AI가 대신."""
         with self.lock:
             st = self.live.get(qid)
             if st:
-                if 'progress' in kw:
-                    st['progress'] = {**st['progress'], **kw.pop('progress')}
-                st.update(kw)
+                L = [dict(x) for x in st.get('seats') or []]
+                x = next((x for x in L if x['k'] == k), None)
+                if x is None:
+                    L.append(x := {'k': k})
+                x.update(kw)
+                st['seats'] = L
+
+    def _via(self, qid, via):
+        with self.lock:
+            if qid in self.live:
+                self.live[qid]['via'] = via
+                self.live[qid]['seats'] = []
 
     def _run(self, qid, q, scope, kind):
-        """일꾼 진입점 — 어떤 예외든 B로 넘기고 정리(두 번째 시각 GPT 2). 동시에 둘까지."""
-        t0 = time.time()
+        """일꾼 진입점. 어떤 예외든 질문을 잃지 않는다. 동시에 둘까지."""
         with SLOTS:
             try:
                 self._work(qid, q, scope, kind)
             except Exception as e:  # noqa: BLE001
-                self._finish_fail(qid, '협의체 오류 — 전략실로 넘김', t0, err=why(e))
+                self._wait(qid, '답을 만들지 못했어요. 조금 뒤 스스로 다시 해 볼게요', err=why(e))
 
     def _work(self, qid, q, scope, kind):
         t0 = time.time()
-        model = judge_model()
-        key = self.key_fn() if self.key_fn else ''
-        use = {'input_tokens': 0, 'output_tokens': 0}
-        cost = 0.0
-        try:
-            mat = material(self.data, self.hub, q, scope)
-        except Exception as e:  # noqa: BLE001 — 재료 없이 모델에 묻지 않음(두 번째 시각 GPT 7)
-            self._finish_fail(qid, '재료 못 만듦 — 전략실로 넘김', t0, err=why(e))
-            return
+        with self.lock:
+            mode = (self.live.get(qid) or {}).get('mode') or 'council'
+        mat = material(self.data, self.hub, q, scope)      # 재료 없이 모델에 묻지 않음
         user = '[질문]\n' + q + '\n\n[재료 JSON]\n' + json.dumps(mat, ensure_ascii=False, separators=(',', ':'))
-        seats = ['m1'] if kind == 'fact' else ['m1', 'm2']
-        res = {}
+        errs = {}
+        if self.desk is not None and self.desk.ais():
+            self._via(qid, 'sub')
+            got = self._sub(qid, q, user, kind, mode, errs)
+            if got:
+                return self._finish(qid, t0, 'sub', mode, kind, *got, errs)
+        if self._reserve():
+            self._via(qid, 'api')
+            got = self._api(qid, q, user, kind, mode, errs)
+            if got:
+                return self._finish(qid, t0, 'api', mode, kind, *got, errs)
+        self._wait(qid, err=errs or None)
 
-        def member(s):
-            def go():
-                if kind == 'fact':
-                    sysm = SYSTEM + '\n\n' + FACT_OUT
-                else:
-                    sysm = SYSTEM + f"\n\n너의 자리: 위원 {s[-1]} '{LENS[s][0]}' — {LENS[s][1]} 다른 위원의 의견은 보지 않는다." + motto_guide('wealth') + '\n\n' + MEMBER_OUT
-                out, u = call(key, model, sysm, user, MEMBER_TOK, MEMBER_S)
-                if not _ok_member(out, kind == 'fact'):
-                    raise ShapeError('칸이 틀림(line·conclusion) 받은 것: ' + json.dumps(out, ensure_ascii=False)[:300])
-                return out, u
-            v, err = timed(go, MEMBER_S)
-            res[s] = (v, err)
-            self._set(qid, progress={s: 'done' if v else 'fail'})
-        ths = [threading.Thread(target=member, args=(s,), daemon=True) for s in seats]
+    @staticmethod
+    def _member(kind, seat, focus):
+        if kind == 'fact':
+            return SYSTEM + '\n\n' + FACT_OUT
+        return SYSTEM + f"\n\n너의 자리: '{seat}'. {focus} 다른 위원의 의견은 보지 않는다." + motto_guide('wealth') + '\n\n' + MEMBER_OUT
+
+    @staticmethod
+    def _card(m):
+        o = m['out']
+        return {'seat': m['seat'], 'model': m['who'], 'lens': m['lens'], **{k: o.get(k) for k in ('conclusion', 'confidence', 'line', 'reasons', 'risks', 'actions')}}
+
+    # ── 구독(석스님 컴퓨터의 CLI)
+    def _ask_sub(self, ai, sysm, user, limit, ok):
+        """(답, 모델). 모양이 틀리면 한 번 더 부르지 않고 실패로 둔다(다른 AI가 대신)."""
+        t, meta = self.desk.ask(ai, sysm, user, timeout=limit)
+        o = _shape(t)
+        if not ok(o):
+            raise ShapeError('칸이 틀림')
+        return o, meta
+
+    def _sub(self, qid, q, user, kind, mode, errs):
+        """(위원 목록, 모은 답 또는 None) 아무도 답하지 못하면 None."""
+        fact = kind == 'fact'
+        if mode == 'one':
+            first = (self.desk.order() or [None])[0]
+            seats = {'m1': (first, '사실' if fact else '한 번에 보기', ONE_LENS)} if first else {}
+        else:
+            seats = SUB_LENS
+        got, lock = {}, threading.Lock()
+
+        def member(k, ai, lens, focus):
+            used = []
+            for _ in range(2):          # 막히면 다른 AI가 같은 자리를 한 번 대신 봄
+                if ai is None or ai not in self.desk.ais():
+                    ai = (self.desk.order(skip=used) or [None])[0]
+                if ai is None:
+                    break
+                self._seat(qid, k, ai=AI_NAME[ai], lens=lens, s='swap' if used else 'wait')
+                try:
+                    o, meta = self._ask_sub(ai, self._member(kind, lens, focus), user, SUB_S, lambda o: _ok_member(o, fact))
+                    with lock:
+                        got[k] = {'seat': k, 'ai': ai, 'who': AI_NAME[ai], 'model': meta.get('model'), 'lens': lens, 'out': o}
+                    self._seat(qid, k, s='done')
+                    return
+                except Exception as e:  # noqa: BLE001
+                    errs[f'{k}-{ai}'] = why(e)
+                    used.append(ai)
+                    ai = None
+            self._seat(qid, k, s='fail')
+        ths = [threading.Thread(target=member, args=(k, *v), daemon=True) for k, v in seats.items()]
+        for th in ths:
+            th.start()
+        for th in ths:
+            th.join(2 * SUB_S + 60)
+        ms = [got[k] for k in sorted(got)]
+        if not ms:
+            return None
+        fin = None
+        if len(ms) > 1:
+            view = [{'위원': '가나다'[i], **({} if fact else {'본 것': m['lens']}), **m['out']} for i, m in enumerate(ms)]      # 누구 의견인지 가림
+            mu = (user if fact else '[질문]\n' + q) + '\n\n[위원 의견]\n' + json.dumps(view, ensure_ascii=False)
+            sysm = FACT_MERGE + FACT_OUT if fact else MERGE_SYS.replace('두 위원', '여러 위원').replace('둘의', '모두의') + motto_guide('wealth')
+            for ai in self.desk.order()[:2]:
+                self._seat(qid, 'merge', ai=AI_NAME[ai], lens='하나로 모으기', s='wait')
+                try:
+                    fin = _clean(self._ask_sub(ai, sysm, mu, SUB_MERGE_S, lambda o: _ok_member(o, fact))[0])
+                    fin['merged_by'] = AI_NAME[ai]
+                    self._seat(qid, 'merge', s='done')
+                    break
+                except Exception as e:  # noqa: BLE001
+                    errs[f'merge-{ai}'] = why(e)
+                    self._seat(qid, 'merge', s='fail')
+        return ms, fin, {}, 0.0
+
+    # ── API(컴퓨터가 꺼졌을 때)
+    def _api(self, qid, q, user, kind, mode, errs):
+        model, key = judge_model(), self.key_fn() if self.key_fn else ''
+        fact, use, cost = kind == 'fact', {'input_tokens': 0, 'output_tokens': 0}, [0.0]
+        seats = {'m1': ('사실' if fact else '한 번에 보기', ONE_LENS)} if fact or mode == 'one' else LENS
+        got = {}
+
+        def go(k, sysm, text, tok, limit):
+            v, err = timed(lambda: call(key, model, sysm, text, tok, limit), limit)
+            if v and _ok_member(v[0], fact):
+                for x in use:
+                    use[x] += v[1].get(x) or 0
+                cost[0] += usd(model, v[1])
+                return v[0]
+            errs[k + '-api'] = err or '칸이 틀림'
+
+        def member(k, lens, focus):
+            self._seat(qid, k, ai='오퍼스', lens=lens, s='wait')
+            o = go(k, self._member(kind, lens, focus), user, MEMBER_TOK, MEMBER_S)
+            if o:
+                got[k] = {'seat': k, 'ai': 'claude', 'who': '오퍼스', 'model': model, 'lens': lens, 'out': o}
+            self._seat(qid, k, s='done' if o else 'fail')
+        ths = [threading.Thread(target=member, args=(k, *v), daemon=True) for k, v in seats.items()]
         for th in ths:
             th.start()
         for th in ths:
             th.join(MEMBER_S + 5)
-        ms = []
-        for s in seats:
-            v, err = res.get(s) or (None, '시간 넘김')
-            if v:
-                out, u = v
-                for k in use:
-                    use[k] += u.get(k) or 0
-                cost += usd(model, u)
-                ms.append({'seat': s, 'lens': LENS[s][0] if kind == 'judge' else '사실', 'out': out})
-        errs = {s: (res.get(s) or (None, '시간 넘김'))[1] for s in seats if not (res.get(s) or (None,))[0]}
+        ms, fin = [got[k] for k in sorted(got)], None
         if not ms:
-            self._finish_fail(qid, '협의체가 답하지 못해 전략실로 넘김', t0, err=errs)
-            return
-        council = [{'seat': m['seat'], 'model': model, 'lens': m['lens'], 'conclusion': m['out'].get('conclusion'),
-                    'confidence': m['out'].get('confidence'), 'line': m['out'].get('line'), 'reasons': m['out'].get('reasons'),
-                    'risks': m['out'].get('risks'), 'actions': m['out'].get('actions')} for m in ms]
-        merr = None
-        if kind == 'fact':
-            a = ms[0]['out']
-            ans = {'conclusion': '사실', 'confidence': a.get('confidence'), 'line': a.get('line'), 'reasons': a.get('reasons') or [],
-                   'triggers': [], 'remove': '', 'council': council, 'alternatives': []}
-        else:
-            fin = None
-            if len(ms) == 2:
-                self._set(qid, progress={'merge': 'run'})
-                left = max(8, MERGE_S - max(0, time.time() - t0 - MEMBER_S))
-                mu = '[질문]\n' + q + '\n\n[위원 의견]\n' + json.dumps([{'위원': m['lens'], **m['out']} for m in ms], ensure_ascii=False)
-                v, err = timed(lambda: call(key, model, MERGE_SYS + motto_guide('wealth'), mu, MERGE_TOK, left), left)
-                if v and isinstance(v[0], dict) and norm_concl(v[0].get('conclusion')) and isinstance(v[0].get('line'), str):
-                    v[0]['conclusion'] = norm_concl(v[0]['conclusion'])
-                    fin = _clean(v[0])
-                    for k in use:
-                        use[k] += v[1].get(k) or 0
-                    cost += usd(model, v[1])
-                    fin['merged_by'] = 'model'
-                self._set(qid, progress={'merge': 'done' if fin else 'code'})
-                if not fin:
-                    merr = err or ('칸이 틀림 받은 것: ' + json.dumps((v or [None])[0], ensure_ascii=False)[:300])
-            else:
-                self._set(qid, progress={'merge': 'skip'})
-            fin = fin or code_merge(ms)
-            ans = {'conclusion': fin.get('conclusion'), 'confidence': fin.get('confidence'), 'line': fin.get('line'),
-                   'reasons': fin.get('reasons') or [], 'triggers': fin.get('triggers') or [], 'remove': fin.get('remove') or '',
-                   'split': fin.get('split') or '', 'council': council, 'alternatives': [], 'merged_by': fin.get('merged_by')}
-        sec = round(time.time() - t0, 1)
-        ans['by'] = f"API 협의체 {len(ms)}명({model})" if kind == 'judge' else f'API 한 명({model})'
-        t = stamp()
-        fields = {'status': '답함', 'answer': ans, 'answered_at': t, 'engine': 'api-2', 'sec': sec,
-                  'usage': use, 'usd': round(cost, 4), 'model': model}
-        if errs or merr:   # 한 위원·합치기만 실패해도 까닭은 남김(키 값 없음)
-            fields['err'] = {**errs, **({'merge': merr} if merr else {})}
+            return None
+        if len(ms) > 1:
+            self._seat(qid, 'merge', ai='오퍼스', lens='하나로 모으기', s='wait')
+            mu = '[질문]\n' + q + '\n\n[위원 의견]\n' + json.dumps([{'위원': m['lens'], **m['out']} for m in ms], ensure_ascii=False)
+            fin = go('merge', MERGE_SYS + motto_guide('wealth'), mu, MERGE_TOK, MERGE_S)
+            if fin:
+                fin['merged_by'] = '오퍼스'
+            self._seat(qid, 'merge', s='done' if fin else 'fail')
+        return ms, fin, use, cost[0]
+
+    def _finish(self, qid, t0, via, mode, kind, ms, fin, use, cost, errs):
+        council = [self._card(m) for m in ms]
+        fin = fin or (ms[0]['out'] | {'triggers': ms[0]['out'].get('actions') or []} if len(ms) == 1 or kind == 'fact' else code_merge(ms))
+        names = ', '.join(dict.fromkeys(m['who'] for m in ms))
+        ans = {'conclusion': '사실' if kind == 'fact' else fin.get('conclusion'), **{k: fin.get(k) for k in ('confidence', 'line')},
+               'reasons': fin.get('reasons') or [], 'triggers': fin.get('triggers') or [], 'remove': fin.get('remove') or '', 'split': fin.get('split') or '',
+               'council': council if len(council) > 1 else [], 'alternatives': [], 'merged_by': fin.get('merged_by') or ('code' if len(ms) > 1 else None),
+               'by': f"{names}, {'석스님 구독' if via == 'sub' else 'API'}"}
+        sec, t = round(time.time() - t0, 1), stamp()
+        fields = {'status': '답함', 'answer': ans, 'answered_at': t, 'engine': 'api-2', 'via': via, 'mode': mode, 'sec': sec, 'note': None,
+                  'model': ', '.join(dict.fromkeys(str(m.get('model')) for m in ms)), **({'usage': use, 'usd': round(cost, 4)} if via == 'api' else {})}
         with self.lock:
             st = dict(self.live.get(qid) or {'id': qid})
-        st.update({'status': '답함', 'answer': ans, 'answered_at': t, 'sec': sec, 'usage': use, 'usd': round(cost, 4), 'err': fields.get('err')})
-        self._save(st)            # 디스크에 먼저 — 그다음 live에서 뺌(두 번째 시각 GPT 2)
+        st.update({**fields, 'err': errs or None})
+        st.pop('q', None)
+        self._save(st)            # 디스크에 먼저, 그다음 live에서 뺌
         with self.lock:
             self.live.pop(qid, None)
         self._mirror(qid, fields)
-
-    def _finish_fail(self, qid, note, t0, err=None):
-        """실패 — 까닭(err: 위원별 HTTP 코드+본문 앞 300자 또는 받은 글 앞 300자, 키 값 없음)을 상태 파일·GET·장부 qa에 남기고 B로."""
-        with self.lock:
-            st = dict(self.live.get(qid) or jl(self._p(qid), {}) or {'id': qid})
-        st.update({'status': '생각 중', 'note': note, 'sec': round(time.time() - t0, 1), 'err': err or note})
-        self._save(st)
-        self._to_b(qid, st.get('at') or stamp(), note, err=err or note)
-        with self.lock:
-            self.live.pop(qid, None)
 
 
 def selftest():
@@ -871,28 +963,57 @@ def selftest():
         return {'conclusion': '일부', 'confidence': 65, 'line': '일부만', 'reasons': [], 'risks': [], 'actions': []}, {'input_tokens': 2000, 'output_tokens': 300}
     call = fake
     try:
-        A = Asker(d, B, lambda: 'k')
-        r = A.start('QQQ 더 사도 될까?', 'a1')
-        for _ in range(50):
-            g = A.get(r['id'])
-            if g['status'] != '생각 중':
-                break
-            time.sleep(0.1)
-        assert g['status'] == '답함' and g['answer']['conclusion'] == '일부' and len(g['answer']['council']) == 2, g
+        def wait(A, r, sec=8):
+            for _ in range(sec * 20):
+                g = A.get(r['id'])
+                if g['status'] != '생각 중':
+                    return g
+                time.sleep(0.05)
+            raise AssertionError('답이 안 옴')
+
+        class Fake:         # 가짜 구독 창구
+            wake, on, bad, asked = None, ('claude', 'astra', 'neon'), (), []
+
+            def ais(self):
+                return {a: i for i, a in enumerate(self.on)}
+
+            def order(self, skip=()):
+                return [a for a in reversed(self.on) if a not in skip]
+
+            def ask(self, ai, system, prompt, timeout=0, images=None):
+                self.asked.append(ai)
+                if ai in self.bad:
+                    raise RuntimeError('한도')
+                o = {'conclusion': '일부', 'confidence': 60, 'line': '나눠 산다', 'reasons': [{'axis': '추세', 'text': 'x'}], 'actions': []}
+                return json.dumps(o, ensure_ascii=False), {'model': ai + '-1'}
+        D = Fake()
+        A = Asker(d, B, lambda: 'k', desk=D)
+        g = wait(A, A.start('QQQ 더 사도 될까?', 'a1', 'council'))
+        assert g['status'] == '답함' and g['via'] == 'sub' and [c['model'] for c in g['answer']['council']] == ['오퍼스', '아스트라', '네온'], g
+        assert not calls and len(D.asked) == 4 and g['answer']['by'].endswith('석스님 구독'), D.asked       # API는 한 번도 안 부름
+        D.asked = []
+        g = wait(A, A.start('QQQ 더 사도 될까?', 'a1', 'one'))
+        assert D.asked == ['neon'] and g['mode'] == 'one' and g['answer']['council'] == [], (D.asked, g)
+        D.asked, D.bad = [], ('neon',)
+        g = wait(A, A.start('QQQ 더 사도 될까?', 'a1', 'council'))
+        assert len(g['answer']['council']) == 3 and '네온' not in g['answer']['by'] and 'm3-neon' in g['err'], g   # 막힌 자리를 다른 AI가 대신
+        g = wait(A, A.start('배당일이 언제야', 'all', 'council'))
+        assert g['answer']['conclusion'] == '사실', g
+        D.on = ()       # 컴퓨터가 꺼짐: API가 대신
+        g = wait(A, A.start('QQQ 더 사도 될까?', 'a1'))
+        assert g['status'] == '답함' and g['via'] == 'api' and len(g['answer']['council']) == 2 and len(calls) == 3, g
         mir = jl(os.path.join(d, 'wealth', 'book.json'))
         assert mir['qa'][0]['status'] == '답함' and mir['qa'][0]['engine'] == 'api-2'
-        ops = B._jsonl(B._paths(d)['ops'])
-        assert [o['op'] for o in ops] == ['qa', 'qa_upd'], ops
-        # 실패 → B로
+        assert {o['op'] for o in B._jsonl(B._paths(d)['ops'])} == {'qa', 'qa_upd'}
+        # API도 안 됨: 기다리다가 컴퓨터가 켜지면 이어서 답함
         call = lambda *a, **k: (_ for _ in ()).throw(RuntimeError('x'))
         r2 = A.start('얼마야 QQQ', 'all')
-        for _ in range(50):
-            g2 = A.get(r2['id'])
-            if g2['status'] != '생각 중':
-                break
-            time.sleep(0.1)
-        assert g2['status'] == '대기' and os.path.exists(os.path.join(d, 'wealth', 'in', 'qa_req', f"{r2['id']}.json")), g2
-        assert g2.get('err') and 'RuntimeError x' in json.dumps(g2['err'], ensure_ascii=False), g2   # 까닭이 GET에 남음
+        g2 = wait(A, r2)
+        assert g2['status'] == '대기' and g2['note'] == WAIT_NOTE and 'RuntimeError x' in json.dumps(g2['err'], ensure_ascii=False), g2
+        D.on, D.bad = ('claude',), ()
+        assert A.resume(due=True) == 0      # 아직 다시 해 볼 때가 아님
+        assert A.resume() == 1 and wait(A, r2)['via'] == 'sub' and A.resume() == 0
+        assert 'q' not in jl(A._p(r2['id']))
         assert norm_concl('일부 매도') == '판다' and norm_concl('비중 축소') == '판다' and norm_concl('유지') == '유지' and norm_concl('') is None
         try:
             _shape('{"conclusion":"일부","line":"나눠')
@@ -919,8 +1040,7 @@ def _brief(st):
     """질문·종목 없이 숫자만(편지·로그용)."""
     a = st.get('answer') or {}
     return {'id': st.get('id'), 'status': st.get('status'), 'kind': st.get('kind'), 'sec': st.get('sec'), 'usd': st.get('usd'),
-            'usage': st.get('usage'), 'merged_by': a.get('merged_by'), 'members_ok': len(a.get('council') or []),
-            'progress': st.get('progress'), 'err': st.get('err')}
+            'usage': st.get('usage'), 'merged_by': a.get('merged_by'), 'via': st.get('via'), 'seats': st.get('seats'), 'err': st.get('err')}
 
 
 def replay(data, qid, also=()):
@@ -937,8 +1057,7 @@ def replay(data, qid, also=()):
         return 0
     kind = classify(m['q'])
     st = jl(A._p(qid), {}) or {'id': qid, 'at': m.get('at')}
-    st.update({'kind': kind, 'status': '생각 중', 't0': time.time(),
-               'progress': {'m1': 'wait', 'm2': 'wait' if kind == 'judge' else 'skip', 'merge': 'wait' if kind == 'judge' else 'skip'}})
+    st.update({'kind': kind, 'status': '생각 중', 't0': time.time()})
     with A.lock:
         A.live[qid] = st
     A._work(qid, m['q'], m.get('scope') or 'all', kind)
@@ -976,7 +1095,7 @@ def trial(data, q, scope='all'):
                 break
             time.sleep(1)
         st = jl(A._p(r['id']), {}) or {}
-        print(json.dumps(_brief({**st, **{k: g.get(k) for k in ('status', 'progress', 'err')}}), ensure_ascii=False))
+        print(json.dumps(_brief({**st, **{k: g.get(k) for k in ('status', 'seats', 'err')}}), ensure_ascii=False))
         return 0 if g['status'] == '답함' else 1
     finally:
         shutil.rmtree(d, ignore_errors=True)
