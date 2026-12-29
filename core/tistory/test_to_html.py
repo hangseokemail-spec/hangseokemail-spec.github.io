@@ -36,6 +36,14 @@ class TestToHtml(unittest.TestCase):
         for s in ("width:75.0%", "width:25.0%", "확정 3, 예약 1", "덧글"):
             self.assertIn(s, p)
 
+    def test_study(self):
+        front = {"kind": "study", "study": {"title": "공부", "line": "한 줄", "text": ["머리글"], "writer": "오퍼스"},
+                 "hot": [ART, {**ART, "rank": 2, "title": "둘째 장"}]}
+        todo = self.run_make(front=front)
+        self.assertEqual([x["title"] for x in todo], ["공부"])
+        p = (self.d / "o" / todo[0]["file"]).read_text()
+        self.assertEqual((p.count("<h2"), p.count("a.b/"), p.count("권유가 아닙니다")), (2, 1, 1))
+
     def test_old_layout(self):
         with self.assertRaises(SystemExit):
             self.run_make(layout=3)

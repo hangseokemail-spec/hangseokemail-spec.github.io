@@ -49,16 +49,34 @@ def source(s):
     return f'<li>{name}{", " + esc(s["at"]) if s.get("at") else ""}</li>'
 
 
-def page(date, a):
-    if not a.get("src"):
-        raise ValueError("출처가 없는 기사: " + a["title"])
-    parts = [f'<blockquote data-ke-style="style2">{esc(a["line"])}</blockquote>' if a.get("line") else ""]
-    parts += [para(t) for t in a["text"]]
-    parts += [figure(a.get("fig")), para(a["so"]) if a.get("so") else "",
-              "<h3>출처</h3>", "<ul>" + "".join(map(source, a["src"])) + "</ul>",
-              '<hr data-ke-type="horizontalRule" data-ke-style="style1">',
-              para(f'글: {a["writer"]} · 석스 브리프 {date}', 14), para(FOOT, 14)]
+def story(a):
+    return ([f'<blockquote data-ke-style="style2">{esc(a["line"])}</blockquote>' if a.get("line") else ""]
+            + [para(t) for t in a.get("text", [])]
+            + [figure(a.get("fig")), para(a["so"]) if a.get("so") else ""])
+
+
+def wrap(date, title, who, parts, src):
+    if not src:
+        raise ValueError("출처가 없는 기사: " + title)
+    items = list(dict.fromkeys(map(source, src)))
+    parts = parts + ["<h3>출처</h3>", "<ul>" + "".join(items) + "</ul>",
+                     '<hr data-ke-type="horizontalRule" data-ke-style="style1">',
+                     para(f"글: {who} · 석스 브리프 {date}", 14), para(FOOT, 14)]
     return "\n".join(p for p in parts if p)
+
+
+def page(date, a):
+    return wrap(date, a["title"], a["writer"], story(a), a.get("src"))
+
+
+def study(date, front):
+    """공부거리: 장들을 이어 한 편으로 만든다."""
+    st, parts, src = front["study"], story(front["study"]), []
+    for h in front["hot"]:
+        parts += [f'<h2 data-ke-size="size26">{esc(h["title"])}</h2>'] + story(h)
+        src += h.get("src", [])
+    who = st["writer"] + (f', 다듬은 AI {st["helper"]}' if st.get("helper") else "")
+    return wrap(date, st["title"], who, parts, src)
 
 
 def posted():
@@ -71,12 +89,16 @@ def make(src, out):
         sys.exit("새 방식(layout 4)의 판이 아니라 올리지 않음")
     date, had, out = d.get("edition") or pathlib.Path(src).stem, posted(), pathlib.Path(out)
     out.mkdir(parents=True, exist_ok=True)
-    todo = []
-    for a in sorted(d["front"]["hot"], key=lambda a: a["rank"])[:MAX]:
+    front, todo = d["front"], []
+    if front.get("kind") == "study":
+        arts = [({"rank": 1, "title": front["study"]["title"]}, study(date, front))]
+    else:
+        arts = [(a, page(date, a)) for a in sorted(front["hot"], key=lambda a: a["rank"])[:MAX]]
+    for a, text in arts:
         k = key(date, a["title"])
         if k in had:
             continue
-        (out / f"{k}.html").write_text(page(date, a))
+        (out / f"{k}.html").write_text(text)
         todo.append({"key": k, "rank": a["rank"], "title": a["title"], "file": f"{k}.html"})
     (out / "list.json").write_text(json.dumps(todo, ensure_ascii=False, indent=1))
     print(f"올릴 글 {len(todo)}편")
