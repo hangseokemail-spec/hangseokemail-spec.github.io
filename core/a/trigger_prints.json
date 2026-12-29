@@ -1,5 +1,5 @@
 {
- "at": "2026-12-28T20:36+09:00",
+ "at": "2026-12-30T08:59+09:00",
  "items": {
   "trig_019wcgM5ADZbEonDDQ6uruvG": {
    "updated_at": "2026-12-24T04:50:29Z",
@@ -52,8 +52,8 @@
    "cron": "CRON_TZ=Asia/Seoul 37 19 * * 4"
   },
   "trig_01Pcym8ryEbhXc1VUpsxh2qc": {
-   "updated_at": "2026-12-28T11:30:06Z",
-   "enabled": true,
+   "updated_at": "2026-12-29T23:58:56Z",
+   "enabled": false,
    "cron": "CRON_TZ=Asia/Seoul 23 10 * * 1,4"
   },
   "trig_01AkR98HZjKHNBAFb11G7rmz": {
