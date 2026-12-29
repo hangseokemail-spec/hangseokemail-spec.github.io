@@ -88,6 +88,10 @@ def study_errors(f):
         c = h.get('checked') if isinstance(h.get('checked'), dict) else {}
         if not _s(c, 'at') or not _s(c, 'by') or c.get('bad') != 0:
             out.append(f'{SRC_MISS} {w}.checked — 글의 숫자를 출처와 대조하고 어긋난 것 0이어야 함')
+    # 마지막 장은 실제 회사 하나의 숫자로 끝낸다(디자인팀 12/29). 회사 자료의 주소가 있어야 한다
+    z = hot[-1] if hot and isinstance(hot[-1], dict) else {}
+    if not z.get('fig') or not any(_s(x, 'url').startswith('https://') for x in z.get('src') or [] if isinstance(x, dict)):
+        out.append(f'{SRC_MISS} 마지막 장은 실제 회사의 숫자로 — 그림과 회사 자료의 https 주소')
     if not any(h.get('src') for h in hot if isinstance(h, dict)):
         out.append(f'{SRC_MISS} 공부거리에 출처가 하나도 없음')
     if n < 1500:

@@ -15,7 +15,7 @@
   const bars = f => { const top = Math.max(...f.rows.map(r => r.v), 1e-9); return f.rows.map(r => `<span>${esc(r.label)}</span><span class="t"><i data-v="${r.v}"${r.on ? ' class="on"' : ''} style="${pct(r.v, top)}"></i></span><b>${esc(r.show)}</b>`).join(''); };
   const stack = f => { const sum = r => r.parts.reduce((n, q) => n + q.v, 0), top = Math.max(...f.rows.map(sum), 1e-9);
     return f.rows.map(r => `<div class="sk"><span>${esc(r.label)}</span><div class="t">${r.parts.map(q => `<i data-v="${q.v}"${q.on ? ' class="on"' : ''} style="${pct(q.v, top)}"><em>${esc(q.name)}</em> ${esc(q.v)}</i>`).join('')}</div><b>${esc(r.show)}</b></div>`).join(''); };
-  const fig = f => !f || !(f.rows || []).length ? '' : `<div class="fig" role="group" data-textfit="off">${head(f)}${f.rows[0].parts ? stack(f) : `<div class="gap">${bars(f)}</div>`}${foot(f)}</div>`;
+  const fig = f => !f || !(f.rows || []).length ? '' : `<div class="fig" role="group" data-textfit="off">${head(f)}${f.rows[0].parts ? stack(f) : `<div class="gap" style="--n:${f.rows.length}">${bars(f)}</div>`}${foot(f)}</div>`;
   // 2~4위의 한눈 칸: 큰 숫자 하나(big) 또는 막대 둘. 높이는 셋이 같다
   // big.part(0~1)가 있으면 말로 적은 비율이라 그만큼 찬 막대로 그린다
   const eye = h => h.big && h.big.part ? `<div class="eye pct1" data-textfit="off"><div class="t" role="img" aria-label="${esc(h.big.show)}"><i style="${pct(h.big.part, 1)}"></i></div><small>${esc(h.big.label)}</small></div>` : h.big ? `<div class="eye" data-textfit="off"><b>${esc(h.big.show)}</b><small>${esc(h.big.label)}</small></div>` : h.fig ? `<div class="eye two" role="group" aria-label="${esc(h.fig.note || h.fig.title)}" data-textfit="off">${bars(h.fig)}</div>` : '';
@@ -26,11 +26,13 @@
 
   // 공부거리(미국 장이 쉰 다음 날, front.kind 'study'): 긴 글 한 편. 표지에 머리글과 그림, 아래에 장 목록이 있고 장 하나가 기사 한 화면이다
   const study = e => (e.front || {}).kind === 'study' ? e.front.study : null;
+  const NUM = ['', '한', '두', '세', '네', '다섯', '여섯'];
+  const mins = (S, H) => Math.max(1, Math.round([...(S.text || []), ...H.flatMap(h => [...(h.text || []), h.so || ''])].join('').length / 500));
   function cover(e, test) {
     const S = e.front.study, H = e.front.hot || [], d = dayOf(edDate(e));
     return `<div class="s3 s4 s4-st">
-      <div class="dl" data-textfit="off"><small>${test}${day(d)}</small><small class="kd">공부거리</small></div>
-      <div class="rk"><div class="top"><a href="#front/${d}/1"><div class="tx"><strong data-textfit="off">${esc(S.title)}</strong><p class="ln">${esc(S.line)}</p>${(S.text || []).map(p => `<p>${esc(p)}</p>`).join('')}</div><div class="ex">${fig(S.fig)}</div></a></div></div>
+      <div class="dl" data-textfit="off"><small>${test}${day(d)}, 미국 장이 쉰 다음 날</small><small class="kd">공부거리, ${NUM[H.length] || H.length} 장, 읽는 데 약 ${mins(S, H)}분</small></div>
+      <div class="rk"><div class="top"><a href="#front/${d}/1"><div class="tx"><strong data-textfit="off">${esc(S.title)}</strong><p class="ln">${esc(S.line)}</p>${(S.text || []).map(p => `<p>${esc(p)}</p>`).join('')}<span class="st-go" data-textfit="off">1장부터 읽기 ›</span></div><div class="ex">${fig(S.fig)}</div></a></div></div>
       <ol class="rk rest" aria-label="차례">${H.map((h, i) => item(h, i + 4, d, i + 1)).join('')}</ol>
     </div>`;
   }
@@ -62,11 +64,12 @@
     const go = (k, t) => H[k] ? `<a href="#front/${d}/${k + 1}"><small>${t}</small>${esc(H[k].title)}</a>` : `<a href="#front/${d}"><small>${t}</small>${S ? '표지로' : '첫 장으로'}</a>`;
     return `<article class="s3 s3-art s4-art${S ? ' st-art' : ''}">
       <p class="s3-back"><a href="#front/${d}">‹ ${S ? '표지' : '첫 장'}</a><span>${test}${day(d)}, ${S ? `${H.length}장 중 ${i + 1}장` : `${i + 1}위`}</span></p>
+      ${S ? `<div class="pg" aria-hidden="true">${H.map((_, k) => `<i${k <= i ? ' class="on"' : ''}></i>`).join('')}</div>` : ''}
       <header class="ah"><h1 data-textfit="off">${esc(h.title)}</h1><p>${esc(h.line)}</p>${also(h)}</header>
       <div class="art${h.fig ? '' : ' one'}"><div class="body">${(h.text || []).map(p => `<p data-g>${esc(p)}</p>`).join('')}</div>
-        <div class="side">${fig(h.fig)}<div class="chk one"><div><h2>${S ? '이 장에서 가져갈 것' : '그래서'}</h2><p>${esc(h.so)}</p></div></div></div></div>
-      <div class="src"${(h.src || []).length ? '' : ' hidden'}><h2>출처</h2>${(h.src || []).map(s => { const t = s.at ? ` ${Number(s.at.slice(5, 7))}/${Number(s.at.slice(8, 10))}` : ''; return `<span>${s.url ? `<a href="${esc(s.url)}" target="_blank" rel="noopener">${esc(s.name)}</a>` : `<b>${esc(s.name)}</b>`}${t}</span>`; }).join('')}</div>
-      <p class="wr">${S ? `글쓴 AI ${esc(S.writer)}${S.helper ? `, 다듬은 AI ${esc(S.helper)}` : ''}` : `글쓴 AI ${esc(h.writer)}`}</p>
+        <div class="side">${fig(h.fig)}<div class="chk one"><div>${S && i && i === H.length - 1 ? `<h2>${NUM[H.length] || H.length} 장에서 가져갈 것</h2><ol class="rv">${H.map((x, k) => `<li><b data-textfit="off">${k + 1}</b><p>${esc(x.so)}</p></li>`).join('')}</ol>` : `<h2>${S ? '이 장에서 가져갈 것' : '그래서'}</h2><p>${esc(h.so)}</p>`}</div></div></div></div>
+      <div class="src"${S || (h.src || []).length ? '' : ' hidden'}>${(h.src || []).length ? '<h2>출처</h2>' : ''}${(h.src || []).map(s => { const t = s.at ? ` ${s.at.slice(0, 4) === d.slice(0, 4) || !S ? '' : `${s.at.slice(0, 4)}년 `}${Number(s.at.slice(5, 7))}/${Number(s.at.slice(8, 10))}` : ''; return `<span>${s.url ? `<a href="${esc(s.url)}" target="_blank" rel="noopener">${esc(s.name)}</a>` : `<b>${esc(s.name)}</b>`}${t}</span>`; }).join('')}${S ? `<small class="wr">글쓴 AI ${esc(S.writer)}${S.helper ? `, 다듬은 AI ${esc(S.helper)}` : ''}</small>` : ''}</div>
+      ${S ? '' : `<p class="wr">글쓴 AI ${esc(h.writer)}</p>`}
       <nav class="s3-nav" aria-label="다른 ${W}">${go(i - 1, H[i - 1] ? `‹ 앞 ${W}` : '‹ 처음')}${go(i + 1, H[i + 1] ? `다음 ${W} ›` : '모두 읽음')}</nav>
     </article>`;
   }
