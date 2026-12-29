@@ -1,0 +1,31 @@
+{
+ "at": "2026-12-29T09:50:12+09:00",
+ "mode": "test",
+ "cards": [
+  {
+   "key": "2026-10-28-GEV",
+   "facts": 0,
+   "quotes_ok": 0,
+   "retried": 0,
+   "emptied": 0,
+   "check_ok": true,
+   "errors": [],
+   "calls": 2,
+   "in": 12158,
+   "cache_read": 169524,
+   "out": 951,
+   "astra_tokens": 13109,
+   "usd": 0.0,
+   "sec": 49.8
+  }
+ ],
+ "stop": "",
+ "day_usd": 0.0,
+ "month_usd": 17.533,
+ "summary": {
+  "cards": 1,
+  "quote_pass": null,
+  "usd_per_card": 0.0,
+  "sec_per_card": 49.8
+ }
+}
