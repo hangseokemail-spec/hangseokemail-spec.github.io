@@ -13132,7 +13132,7 @@
    "lane": "codex",
    "repo": "hangseokemail-spec.github.io",
    "cron": [
-    "17 */3 * * *"
+    "17,47 * * * *"
    ],
    "watch": [
     {
