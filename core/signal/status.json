@@ -1,27 +1,7 @@
 {
  "about": "신호줄 감시(서버 signal-watch) 편지 상태 — core/signal/README.md",
- "updated": "2026-12-29T13:50:21+09:00",
+ "updated": "2026-12-29T15:07:12+09:00",
  "letters": {
-  "core/b/inbox/20261226-0850-A한도-fin-flow.md": {
-   "app": "b",
-   "status": "fired",
-   "at": "2026-12-26T09:06:02+09:00",
-   "url": "https://claude.ai/code/cse_01AmPJk5xfBMmxeyCJE6Qdxb"
-  },
-  "core/signal/hq/inbox/20261226-0958-자리밀림.md": {
-   "app": "hq",
-   "status": "deferred",
-   "at": "2026-12-26T10:01:14+09:00",
-   "not_before": "2026-12-28T20:00:00+09:00",
-   "note": "계정 B 쉼 창"
-  },
-  "core/b/inbox/20261226-app-fresh-brief-lock.md": {
-   "app": "b",
-   "status": "deferred",
-   "at": "2026-12-26T10:01:14+09:00",
-   "not_before": "2026-12-28T20:00:00+09:00",
-   "note": "계정 B 쉼 창"
-  },
   "core/signal/hq/inbox/20261226-1056-brain-기억빠짐.md": {
    "app": "hq",
    "status": "deferred",
@@ -524,6 +504,24 @@
    "status": "fired",
    "at": "2026-12-29T13:16:12+09:00",
    "url": "https://claude.ai/code/cse_01VsSCNvBao6bKvBXrboqeQg"
+  },
+  "core/signal/design/inbox/20261229-1430-work-auto-학교-업무-다이어리-화면-검수.md": {
+   "app": "design",
+   "status": "fired",
+   "at": "2026-12-29T14:29:20+09:00",
+   "url": "https://claude.ai/code/cse_01VsSCNtWHNgjUSzztguL4Hk"
+  },
+  "core/signal/design/inbox/20261229-1600-work-auto-학교-업무-다이어리-두번째-검수.md": {
+   "app": "design",
+   "status": "fired",
+   "at": "2026-12-29T14:53:14+09:00",
+   "url": "https://claude.ai/code/cse_01VsSCNwi1fGMvpSvSwXMBXd"
+  },
+  "core/signal/design/inbox/20261229-1525-work-auto-학교-업무-다이어리-쉬운말-한-가지.md": {
+   "app": "design",
+   "status": "fired",
+   "at": "2026-12-29T15:07:12+09:00",
+   "url": "https://claude.ai/code/cse_01VsSCNw8PaCfjqnrbZxPt4X"
   }
  }
 }
