@@ -1303,6 +1303,7 @@ function applyData(d, instant) {
   for (const id in S) { try { apply(id, S[id], instant); } catch (e) { wrErr(e, id); } }   // 12/21 한 캐릭터 오류가 화면 전체를 멈추지 않게
   try { syncClones(instant); } catch (e) { wrErr(e, '분신'); }
   if (tab !== 'all' && !(d.projects || []).some(p => p.id === tab)) tab = 'all';
+  window.WRRail?.set(data?.map);
   renderTabs(); renderCards(); renderSrc(); window.WRPcs?.render({ links: data?.links, members: data?.members, all: REAL(), av, NM, esc }); fillTo(); renderBar(); if (monRoom) renderMon();
 }
 async function poll(first) {
