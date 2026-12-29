@@ -246,15 +246,6 @@ def test_input():
     shutil.rmtree(L)
 
 
-def test_plain():
-    """화면에 나가는 일 이름에 코드 이름이 없는지(12/30 석스님)."""
-    for t, want in [('끝냄 — gemchat-pull — 제미나이 채팅 답 받기', '끝냄 — 제미나이 채팅 답 받기'), ('끝냄: ask.py codex|agy folder seat', '끝냄: 맡은 일'),
-                    ('ask.py codex|agy', '맡은 일'), ('브리프 원고 심사', '브리프 원고 심사'), ('쉬는 중', '쉬는 중'),
-                    ('두 번째 시각(code) 20261218-044158-so-code', '두 번째 시각'), ('브리프 검토 (ask.py)', '브리프 검토'), ('top100-call-key 채우기', '채우기'), ('seoks.app 배포 (노트북)', 'seoks.app 배포 (노트북)'),
-                    ('Micron FQ1-27 당일 카드 2026-12-17', 'Micron FQ1-27 당일 카드 2026-12-17'), ('끝(무소식) — so-code', '끝(무소식) — 맡은 일'), ('석스 브리프 윤문 검토 20261218-gem-polish-judge', '석스 브리프 윤문 검토')]:
-        assert live.plain(t) == want, (t, live.plain(t))
-
-
 def test_real_process():
     """진짜로 codex라는 이름의 프로그램을 띄워 보이고, 끝내면 사라지는지."""
     if os.name == 'nt':

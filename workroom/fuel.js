@@ -13,18 +13,16 @@ window.WRFuel = (() => {
   const cell = v => `<i class="fc${v == null ? ' na' : v < LOW ? ' low' : ''}"><u style="width:${v ?? 0}%"></u></i>`;
   const face = u => { const c = C.all.find(c => c.m.id === (u.who === 'gemchat' ? 'gem' : u.who)); return c ? C.av(c.m, 'mav s') : '<span class="mav s fsv" aria-hidden="true"></span>'; };
   const name = u => u.name || (u.who === 'gemchat' ? '제미나이 채팅' : u.who === 'gem' && duo(C.usage) ? '안티그래비티' : C.NM(u.who));
-  const HAND = new Set(['muse', 'pickle', 'gemchat']);   // 때마다 저절로 재지 못하는 값. 숫자 뒤에 언제 확인한 값인지 적고, 재는 주기(한 시간)를 넘기면 회색으로 둔다
+  const HAND = new Set(['muse', 'pickle', 'gemchat']);   // 때마다 저절로 재지 못하는 값. 숫자 뒤에 언제 확인한 값인지 적고, 30분이 지나면 회색으로 둔다
   const past = iso => { const m = Math.max(0, Math.round((Date.now() - Date.parse(iso)) / 6e4)); return m < 1 ? '방금' : m < 60 ? `${m}분 전` : m < 1440 ? `${Math.floor(m / 60)}시간 전` : `${Math.floor(m / 1440)}일 전`; };
   const short = iso => { const f = o => new Intl.DateTimeFormat('ko-KR', { timeZone: 'Asia/Seoul', ...o }).format(new Date(iso)); return Date.parse(iso) - Date.now() < 9 * 36e5 ? f({ hour: '2-digit', minute: '2-digit', hour12: false }) : at(iso).trim(); };
-  const stale = u => u.old || HAND.has(u.who) && Date.now() - Date.parse(u.at) >= 75 * 6e4;   // 저절로 재는 AI는 서버가 붙이는 old(core/workroom/extra.py)를 따른다
+  const stale = u => u.old || HAND.has(u.who) && Date.now() - Date.parse(u.at) > 30 * 6e4;   // 저절로 재는 AI는 서버가 붙이는 old(core/workroom/extra.py)를 따른다
   /* 모든 AI가 같은 꼴이다(석스님 12/30): 위에 이름, 아래에 배터리, 그 옆에 남은 %. 모자란 AI는 다시 차는 때, 묵은 값은 확인한 때를 뒤에 붙인다 */
-  const slot = (u, badge = '', calm) => { const m = min(u), v = num(m), no = off(u), low = !no && v < LOW && !calm, h = hurry(u);
-    const tail = no ? '' : low || v === 0 ? m.reset ? `<small class="re">${esc(short(m.reset))}에 참</small>` : '' : h ? `<small class="re">${h}시간 안에 먼저 쓰기</small>` : u.at && stale(u) ? `<small class="ago">${past(u.at)}</small>` : '';
+  const slot = (u, badge = '', calm) => { const m = min(u), v = num(m), no = off(u), low = !no && v < LOW && !calm;
+    const tail = no ? '' : low || v === 0 ? m.reset ? `<small class="re">${esc(short(m.reset))}에 참</small>` : '' : u.at && stale(u) ? `<small class="ago">${past(u.at)}</small>` : '';
     return `<span class="slot${!no && stale(u) ? ' old' : ''}"><b>${esc(name(u))}${badge}</b><span>${cell(no ? null : v)}<em class="funum">${no ? '못 씀' : v + '%'}</em>${tail}</span></span>`; };
-  /* 곧 새로 차는데 많이 남은 AI: 밀린 일을 몰아 줄 자리(석스님 12/30). 주간이나 이달 한도가 하루 안에 새로 차고 30% 넘게 남았으며, 5시간 한도에 막히지 않은 것. 자기 재는 주기(저절로 30분, 뮤즈와 피클과 제미나이 채팅 1시간)를 넘긴 옛 값에는 붙이지 않는다 */
-  const HURRY = 24, MUCH = 30, hurry = u => { const w = u.wk || (u.mo?.reset && u.who !== 'api' ? u.mo : null), h = w?.reset ? (Date.parse(w.reset) - Date.now()) / 36e5 : 0; return w && h > 0 && h <= HURRY && num(w) >= MUCH && !off(u) && !isLow(u) && !stale(u) && Date.now() - Date.parse(u.at) < (HAND.has(u.who) ? 75 : 45) * 6e4 ? Math.max(1, Math.floor(h)) : 0; };
   const say = u => `${name(u)} ${off(u) ? u.note || '지금은 쓸 수 없습니다' : num(min(u)) + '% 남음'}${u.at && !off(u) ? `(${past(u.at)} 확인)` : ''}`;
-  const one = u => `<span class="fu${isLow(u) ? ' low' : ''}${off(u) ? ' no' : ''}${hurry(u) ? ' soon' : ''}" title="${esc(say(u))}">${face(u)}${slot(u)}</span>`;
+  const one = u => `<span class="fu${isLow(u) ? ' low' : ''}${off(u) ? ' no' : ''}" title="${esc(say(u))}">${face(u)}${slot(u)}</span>`;
   const pair = ({ g, k, go }) => { const st = C.all.find(c => c.m.id === 'gem')?.st || {}, here = go || st.via === 'chat' ? 'k' : 'g', on = st.state === 'work' ? '<i class="now">일하는 중</i>' : go ? '<i class="now rest">이어 감</i>' : '';
     return `<span class="fu duo${go ? ' go' : ''}" title="${esc('네온: ' + say(g) + (k ? ', ' + say(k) : ''))}">${face(g)}${slot(g, here === 'g' ? on : '', go)}${k ? slot(k, here === 'k' ? on : '') : `<span class="slot"><b>제미나이 채팅${on}</b></span>`}</span>`; };
   function strip(ctx) {

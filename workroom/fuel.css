@@ -30,8 +30,7 @@
 .old .funum{color:#555;font-weight:500}.old .fc u{background:#8c857b}.fu.no .funum{font-weight:500;color:#75685d}
 .fu.duo{order:-1;padding:3px 10px 3px 4px;background:#f3ebdf}.fu.duo.go{background:#e3f3ea}
 .fu.low{order:-1;padding:3px 10px 3px 4px;background:#fde3de}.fu.low b,.fu.low .funum,#fuel .fu.low small{color:#8f2f1c}
-.fu.soon{order:-1;padding:3px 10px 3px 4px;background:#dff3e6}.fu.soon b,.fu.soon .funum,#fuel .fu.soon small{color:#1b5e3c}
-.slot .now{padding:0 6px;border-radius:99px;background:var(--work);color:#fff;font:700 12px/14px var(--F)}.slot .now.rest{background:none;padding:0;color:#23734c}
+.slot .now{padding:0 6px;border-radius:99px;background:#2f8f63;color:#fff;font:700 12px/14px var(--F)}.slot .now.rest{background:none;padding:0;color:#23734c}
 .bar[data-lv]:not([data-lv="0"]) :is(.bsky,.fu.no){display:none}
 .bar:is([data-lv="2"],[data-lv="3"],[data-lv="4"],[data-lv="5"],[data-lv="6"],[data-lv="7"]){gap:6px}.bar:is([data-lv="2"],[data-lv="3"],[data-lv="4"],[data-lv="5"],[data-lv="6"],[data-lv="7"]) #fuel{gap:3px}
 .bar:is([data-lv="3"],[data-lv="4"],[data-lv="5"],[data-lv="6"],[data-lv="7"]) .bk{display:none}
@@ -40,5 +39,5 @@
 .bar:is([data-lv="6"],[data-lv="7"]) #blead i{display:none}
 .bar[data-lv="7"] .fu:not(.low) .mav,.bar[data-lv="7"] .slot .re{display:none}
 @media (max-width:640px),(max-aspect-ratio:1/1){.bar:has(#fuel){flex-wrap:wrap;overflow:visible;height:auto;padding:10px 12px;gap:8px 10px}.bar:has(#fuel) .bsky{display:none}.bar:has(#fuel) .bteams{order:3;flex:1 0 100%;overflow:visible}.bar:has(#fuel) .connect{margin-left:auto}#fuel{flex-wrap:wrap;gap:8px 2px;padding:4px 0}#fuel>b{flex:1 0 100%}#fuel>small{flex:none}}
-@media (max-width:640px){#fuel{display:grid;gap:8px;grid-template-columns:repeat(2,minmax(0,1fr));width:100%}#fuel>b,.fu.duo,.fu.low,.fu.soon{grid-column:1/-1;justify-self:start}.fu.duo{padding-right:6px}.slot+.slot{margin-left:3px;padding-left:6px}.slot .now{padding:0 5px}.slot>span{gap:7px}}
+@media (max-width:640px){#fuel{display:grid;gap:8px;grid-template-columns:repeat(2,minmax(0,1fr));width:100%}#fuel>b,.fu.duo,.fu.low{grid-column:1/-1;justify-self:start}.fu.duo{padding-right:6px}.slot+.slot{margin-left:3px;padding-left:6px}.slot .now{padding:0 5px}.slot>span{gap:7px}}
 #mapbox:has(.map.zoom) #lowp{display:none!important}

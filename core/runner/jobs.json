@@ -7338,9 +7338,7 @@
    },
    "est_min": 15,
    "fresh_if": "python3 -c \"import json,sys;sys.path.insert(0,'core/data');import prices as P;a=str((((json.load(open('core/data/prices/status.json')).get('daily') or {}).get('us') or {}).get('asof')) or '')[:10];e=P.last_us_session().isoformat();print('시세 풀 미국',a,'· 기대',e);sys.exit(0 if a>=e else 3)\"",
-   "fresh_why": "12/24 신선도: 풀이 성공으로 끝나도 미국 날짜가 직전 거래일이 아니면 옛 자료 → 30분 뒤 다시(3번), 그래도면 hq 편지. app-fresh 07:05 경보와 겹쳐도 됨",
-   "enabled": false,
-   "fin_stop": "2026-12-29T08:57+09:00"
+   "fresh_why": "12/24 신선도: 풀이 성공으로 끝나도 미국 날짜가 직전 거래일이 아니면 옛 자료 → 30분 뒤 다시(3번), 그래도면 hq 편지. app-fresh 07:05 경보와 겹쳐도 됨"
   },
   {
    "lane": "prices",

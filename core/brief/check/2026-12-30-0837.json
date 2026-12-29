@@ -1,0 +1,64 @@
+{
+ "ok": true,
+ "errors": [
+  "[B] front.hot: 지수 변경 빠짐 — S&P 500 편입·정기 변경(2026-12-29T14:41+09:00 Nasdaq: Axiom Solutions International To Join S&P 500 On Jan. 4). 핫이슈에 반드시(순위는 판단, 8위 밖이면 9~12위 제목 칸) — RUN-front 맨 위 상자",
+  "[B] front.hot: 지수 변경 빠짐 — Nasdaq-100 편입(2026-12-29T17:00+09:00 TradingView: Key facts: Anthropic reported over $33.24 billion revenue; states sue; joins Nas). 핫이슈에 반드시(순위는 판단, 8위 밖이면 9~12위 제목 칸) — RUN-front 맨 위 상자"
+ ],
+ "warns": [
+  "용어 괄호 풀이 1곳 → gloss 칸(화면 밑줄 풀이)",
+  "글 기준(어색한 표현): '몫은' @ front.editorial.essay[3] → 비중 · 부분 · 맡은 일",
+  "글 기준(어색한 표현): '몫' @ front.hot[0].fig.rows[1].label → 비중 · 부분 · 맡은 일",
+  "글 기준(어색한 표현): '모자란' @ front.hot[2].text[4] → 부족하다",
+  "글 기준(어색한 표현): '코드가 유출됐다고' @ front.hot[3].main.fact → 읽는 사람에게 필요한 말만 · 신호가 뜬다",
+  "글 기준(어색한 표현): '몫을' @ front.hot[4].text[2] → 비중 · 부분 · 맡은 일",
+  "글 기준(어색한 표현): '길을' @ front.hot[5].why → 방법을",
+  "글 기준(긴 문장): '19곳' @ front.hot[0].text[3] → 70자 넘는 문장 19개 — 가장 긴 곳 front.hot[0].text[3](97자)",
+  "윤문 확인표 없음(front) — python3 core/polish/must.py sign --app brief --stage front --date 2026-12-30 --who \"윤문 기자\" --file 답.json",
+  "윤문 확인표 없음(judge) — python3 core/polish/must.py sign --app brief --stage judge --date 2026-12-30 --who \"윤문 기자\" --file 답.json"
+ ],
+ "stats": {
+  "hot": 6,
+  "off_axis": 6,
+  "street": 0,
+  "preds": 0,
+  "tokens": 0,
+  "checks_b": true,
+  "numfill_b": true
+ },
+ "checks": {
+  "nums": "ok",
+  "bare": 0,
+  "missing": 0,
+  "banned": 0,
+  "off_axis": 6,
+  "street_diff": 0,
+  "fringe": "ok",
+  "blind": true,
+  "predict": "ok",
+  "contra": "ok",
+  "ifthen": "skip",
+  "preds_n": 0,
+  "exdiv": 0,
+  "peak": 0,
+  "card_repeat": 0,
+  "index_watch": {
+   "groups": 4,
+   "missing": 2,
+   "level": "fail",
+   "minor_skip": [
+    "S&P MidCap 400",
+    "S&P SmallCap 600"
+   ]
+  },
+  "write_lint": 0,
+  "must": 2,
+  "voice": 0
+ },
+ "fp": "98eb6f4385340112",
+ "fp_pre": "98eb6f4385340112",
+ "fp_match": true,
+ "at": "2026-12-30T08:37+09:00",
+ "edition": "2026-12-30",
+ "mode": "lock",
+ "rehearsal": false
+}

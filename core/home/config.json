@@ -8,10 +8,8 @@
   "runner": true,
   "tasks_max": 3,
   "wait_s": 22,
-  "deploy": false,
-  "pickle": false
+  "deploy": false
  },
- "pickle": true,
  "heavy": true,
  "tasks": true,
  "runner": true,

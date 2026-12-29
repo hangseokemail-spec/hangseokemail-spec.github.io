@@ -17,8 +17,6 @@ const CASES = { '지금': { usage, next, relay, asks: [] }, '물음과 낮은 �
   const base = { grok: rest('쉬는 중'), muse: rest('쉬는 중'), cb: rest('쉬는 중') };
   CASES['줄과 끊김'] = { usage, next, relay, asks: [], members: { ...base, ca: w('스레드에서 일하는 중 (스레드)', -.4, { project: '스레드에서 하는 일', also: [{ ...w('열어 둔 대화에서 일하는 중 (노트북)', -.2), project: '노트북에서 하는 일', sid: 'b7d58e9a' }] }),
     astra: { ...w('TOP100 회사 설명 채우기 외 2건', -.3), state: 'wait', live: false, project: '', why: '줄 서는 중', waiting_on: '서버 큰 자리(20:28부터 실적 레이더 카드 쓰기)' }, gem: { ...w('증권사 리포트 고르기 (노트북)', -.5), state: 'wait', why: '끊김', waiting_on: '노트북 소식(21:03에 끊김)' } } }; }
-/* 노선도: 지금 작업표로 만든 것, 고장과 늦음을 섞은 것, 자산관리가 켜져 여섯이 된 것을 경우마다 돌려 쓴다 */
-const mapOf = k => JSON.parse(require('child_process').execFileSync('python3', [path.join(__dirname, 'test_map_state.py'), 'show', String(k)], { encoding: 'utf8' }));
 const SIZES = [['넓은 PC', 1920, 911], ['아이패드', 1366, 1024], ['낮은 아이패드', 1180, 820], ['세로 아이패드', 1024, 1366], ['휴대폰', 390, 844], ['작은 휴대폰', 360, 740]];
 const see = () => {
   const bad = [], vis = e => e.checkVisibility({ visibilityProperty: true, opacityProperty: true }) && e.getBoundingClientRect().width > 0, t = e => e.innerText.replace(/\s+/g, ' ').slice(0, 30), g = document.createRange();
@@ -32,10 +30,10 @@ const see = () => {
 };
 (async () => {
   let no = 0, seen = 0; const b = await PW[ENG].launch(), st = JSON.parse(fs.readFileSync(path.join(HUB, 'core/workroom/state.json'), 'utf8'));
-  await Promise.all(Object.entries(CASES).map(async ([k, v], i) => { const map = mapOf(i % 3);   // 경우마다 서버를 따로 두고 함께 띄운다
+  await Promise.all(Object.entries(CASES).map(async ([k, v], i) => {   // 경우마다 서버를 따로 두고 함께 띄운다
   const s = http.createServer((q, r) => {
     let p = decodeURIComponent(q.url.split('?')[0]); const js = o => { r.setHeader('content-type', 'application/json'); r.end(JSON.stringify(o)); }, t = new Date().toISOString();
-    if (p === '/api/radar/me') return js({ unlocked: true }); if (p === '/api/workroom/state' || p === '/core/workroom/state.json') return js({ ...st, at: t, built: t, updated: t, live: true, flows, map, ...v }); if (p.startsWith('/api/')) return js({ asks: v.asks, ok: true });
+    if (p === '/api/radar/me') return js({ unlocked: true }); if (p === '/api/workroom/state' || p === '/core/workroom/state.json') return js({ ...st, at: t, built: t, updated: t, live: true, flows, ...v }); if (p.startsWith('/api/')) return js({ asks: v.asks, ok: true });
     if (p.endsWith('/')) p += 'index.html'; const f = path.join(HUB, p); if (!f.startsWith(HUB)) { r.statusCode = 403; return r.end(); }
     try { const b = fs.readFileSync(f); r.setHeader('content-type', T[p.split('.').pop()] || 'application/octet-stream'); r.end(b); } catch { r.statusCode = 404; r.end(); }
   });
@@ -46,12 +44,7 @@ const see = () => {
     await p.goto(url); await p.waitForSelector('.mc', { timeout: 30000 }); await p.evaluate(() => document.fonts.ready); await p.waitForTimeout(3500); bad.push(...await p.evaluate(see)); seen++;
     await p.screenshot({ path: path.join(OUT, `${n}-${i}.png`) });
     if (await p.evaluate(() => { const f = document.querySelector('#fuel'); f?.click(); return !!f; })) { await p.waitForTimeout(300); bad.push(...(await p.evaluate(see)).map(x => '사용량 창: ' + x)); seen++; await p.screenshot({ path: path.join(OUT, `${n}-${i}-fuel.png`) }); } else if (v.usage.length) bad.push('남은 사용량이 보이지 않음');
-    /* 금융 노선도(12/30 석스님 "금융노선도는 언제 붙여?"): 이름표끼리 겹치거나 지도 밖으로 나가지 않는지, 정거장마다 창이 열리는지 */
-    if (map) { await p.evaluate(() => { const m = document.querySelector('#fuelm'); if (m) m.hidden = true; document.querySelector('#seg [data-v=rail]').click(); }); await p.waitForTimeout(700); seen++; await p.screenshot({ path: path.join(OUT, `${n}-${i}-rail.png`) });
-      bad.push(...await p.evaluate(() => { const out = [], B = document.querySelector('#mapbox').getBoundingClientRect(), L = [...document.querySelectorAll('.stn .nm,.stn .ln,.wkey,#seg,#stale')].map(e => [e.innerText.replace(/\s+/g, ' '), e.getBoundingClientRect()]).filter(x => x[1].width);
-        if (!document.querySelector('.stn')) out.push('노선도에 정거장이 없음');
-        L.forEach(([t, r], i) => { if (r.left < B.left || r.right > B.right || r.top < B.top || r.bottom > B.bottom) out.push('노선도 밖 ' + t); L.slice(i + 1).forEach(([u, q]) => { if (r.left < q.right - 1 && r.right > q.left + 1 && r.top < q.bottom - 1 && r.bottom > q.top + 1) out.push(`노선도 겹침 ${t} / ${u}`); }); }); return out; }));
-      for (const id of await p.$$eval('.stn', E => E.map(e => e.dataset.stop))) { await p.evaluate(id => document.querySelector(`.stn[data-stop=${id}]`).click(), id); const o = await p.evaluate(() => { const c = document.querySelector('#stopm .mcard2'), r = c?.getBoundingClientRect(); return !c ? '창이 안 열림' : r.right > innerWidth + 1 || r.bottom > innerHeight + 1 || c.scrollWidth > c.clientWidth + 1 ? '창이 넘침' : ''; }); if (o) bad.push(`노선도 ${id} ${o}`); if (id === 'data') await p.screenshot({ path: path.join(OUT, `${n}-${i}-rail-open.png`) }); await p.evaluate(() => { document.querySelector('#stopm').hidden = true; }); } }
+    if (await p.evaluate(() => /노선도/.test(document.body.innerText))) bad.push('금융 노선도가 보임');
     if (bad.length) { no += bad.length; console.log(`${n} / ${k}\n  ` + [...new Set(bad)].join('\n  ')); } await cx.close();
   }
   s.close(); }));

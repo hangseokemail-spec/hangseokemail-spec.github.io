@@ -348,8 +348,6 @@ def overlay(L, st):
     st['updated'] = nowt.isoformat(timespec='seconds')
     st['live'] = True
     st['flows'] = _true_flows(flows(L), mem)
-    if live:
-        live.plain_all(st)
     return st
 
 
