@@ -20227,6 +20227,57 @@
    "note": "금융 1단계(12/29 04:45 석스님 \"금융 확정안 대로 가고\"). 야후 예상은 yf-est(08:45)가 끝난 뒤에 받음. AI와 키를 쓰지 않음. 폭을 넘은 건은 경보일 뿐이고 근거는 사람이나 AI가 note로 적음. 쓰는 법 장부 future/lead/README.md",
    "enabled": false,
    "fin_stop": "2026-12-29T08:57+09:00"
+  },
+  {
+   "name": "fin-read",
+   "lane": "signal",
+   "priority": 6,
+   "repo": "seoks-ledger",
+   "own_clone": "hint",
+   "where": "server",
+   "where_why": "텔레그램 원문, 블로그 본문, 고른 리포트 전문, API 키가 서버에만 있음",
+   "checkouts": [
+    {
+     "repo": "news-data",
+     "link": "{tmp}/nd",
+     "own": "hint"
+    }
+   ],
+   "after": [
+    "nd-telegram"
+   ],
+   "watch": [
+    {
+     "repo": "hangseokemail-spec.github.io",
+     "paths": [
+      "core/runner/kick/fin-read.txt"
+     ]
+    }
+   ],
+   "cron": [
+    "20 9 * * *",
+    "10 13 * * *",
+    "10 22 * * *"
+   ],
+   "late_ok_min": 240,
+   "nice": 15,
+   "timeout_min": 10,
+   "mem_mb": 120,
+   "mem_src": "추정(글 묶기 107MB)",
+   "env_opt": [
+    "ANTHROPIC_API_KEY",
+    "ANTHROPIC_API_KEY_B"
+   ],
+   "cmd": [
+    "export NEWS_DATA=\"$RUNNER_TMP/nd\"; python3 future/claims/claims.py run"
+   ],
+   "commit": {
+    "paths": [
+     "future/claims"
+    ],
+    "message": "모은 글 읽기 {kst_date} {kst_hm}(서버 fin-read)"
+   },
+   "note": "12/29 석스님 10:36 \"우리가 그냥 받은 api가 양이 꽤 많은데.. 적극적으로 활용할 방법\", 13:04 \"시작해\". 하루 한 번 새 글만 오퍼스가 묶음(반값)으로 읽음. 예산판 fin_daily 한 달 40달러. 묶음은 보내 놓고 다음 회차에 받아 서버 자리를 쥐지 않음. 2027-01-01 전에는 양만 셈. 쓰는 법 장부 future/claims/README.md"
   }
  ],
  "server": {
