@@ -12135,16 +12135,14 @@
    "priority": 6,
    "nice": 10,
    "repo": "hangseokemail-spec.github.io",
-   "own_clone": "evo",
    "checkouts": [
     {
      "repo": "seoks-ledger",
-     "link": "{tmp}/ledger",
-     "own": "evo"
+     "link": "{tmp}/ledger"
     }
    ],
    "cron": [
-    "20 9,15 * * *"
+    "20 9,10,11,12,15,18 * * *"
    ],
    "late_ok_min": 300,
    "late_why": "하루 열 곳 안에서 이어 하므로 늦어도 같음",
@@ -12174,7 +12172,7 @@
    "cmd": [
     "python3 \"$RUNNER_TMP/ledger/future/firm/about.py\" story --hub ."
    ],
-   "timeout_min": 70,
+   "timeout_min": 15,
    "commit": [
     {
      "checkout": "{tmp}/ledger",
@@ -12197,7 +12195,7 @@
    "where_why": "API 키와 SEC가 서버에만 있음",
    "mem_mb": 120,
    "mem_src": "추정(연차보고서 다섯 권을 차례로)",
-   "note": "달마다 거저 차는 클로드 API 크레딧만 쓴다(묶음, 반값). 차례와 하루 몫, 첫 다섯 곳에서 멈추기는 장부 future/firm/about/fill.json, 한 달 40달러 상한은 core/agents/api_budget.json의 firm_about 칸. 2027-01-01 전에는 저절로 건너뛴다. 키가 막혀 있으면 돈을 쓰지 않고 다음 회차에 다시 본다."
+   "note": "달마다 거저 차는 클로드 API 크레딧만 쓴다(묶음, 반값). 한 회차에 보내고 다음 회차에 받으니 서버 자리를 오래 쥐지 않는다. 차례와 하루 몫, 첫 다섯 곳에서 멈추기는 장부 future/firm/about/fill.json, 한 달 40달러 상한은 core/agents/api_budget.json의 firm_about 칸. 2027-01-01 전에는 저절로 건너뛴다. 키가 막혀 있으면 돈을 쓰지 않고 다음 회차에 다시 본다."
   },
   {
    "name": "firm-fill",
