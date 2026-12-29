@@ -147,7 +147,65 @@ def _et(t):
     return u - D.timedelta(hours=4 if mar <= u < nov else 5)
 
 
+_FILED = {}
+
+
+def _filed(ledger, tk, call_date):
+    """실적 8-K(2.02)가 SEC에 접수된 때(장부 filings/index.json의 accepted, 미국 동부): 'bmo' 개장 전(전날 장 마감 뒤 접수 포함), 'dmh' 장중, 'amc' 장 마감 뒤, 없으면 None.
+    개장 전에 접수됐으면 발표도 그 앞이니 첫 반응은 발표일이다. 장중이나 마감 뒤 접수는 아침 발표를 늦게 낸 것일 수 있어 다른 근거와 함께만 쓴다."""
+    if ledger not in _FILED:
+        try:
+            with open(os.path.join(ledger, 'filings', 'index.json'), encoding='utf-8') as fh:
+                _FILED[ledger] = json.load(fh)
+        except (OSError, ValueError, TypeError):
+            _FILED[ledger] = {}
+    cd, got = D.date.fromisoformat(str(call_date)[:10]), []
+    for x in _FILED[ledger].get(tk) or []:
+        if x.get('form') != '8-K' or '2.02' not in (x.get('items') or '') or not x.get('accepted'):
+            continue
+        t = _et(D.datetime.fromisoformat(x['accepted'].replace('Z', '+00:00')))
+        m = t.hour * 60 + t.minute
+        if t.date() == cd:
+            got.append('bmo' if m < 570 else 'amc' if m >= 960 else 'dmh')
+        elif t.date() < cd and x.get('filed') == cd.isoformat() and m >= 960:
+            got.append('bmo')
+    return min(got, key=('bmo', 'dmh', 'amc').index) if got else None
+
+
+def _greets(ledger, tk, call_date):
+    """콜 첫머리 인사말 — 아침 인사 'bmo', 오후·저녁 인사 'amc', 둘 다거나 없으면 None. 이것만으로는 쓰지 않는다(전날 밤 발표하고 아침에 콜을 여는 회사, 시차가 있는 회사)."""
+    try:
+        with open(os.path.join(ledger, 'digest', 'calls', f'{str(call_date)[:10]}-{tk}.json'), encoding='utf-8') as fh:
+            d = json.load(fh)
+    except (OSError, ValueError, TypeError):
+        return None
+    g = set(re.findall(r'(?i)good (morning|afternoon|evening)', json.dumps(d.get('sections') or d, ensure_ascii=False)[:9000]))
+    g = {x.lower() for x in g}
+    return 'bmo' if g == {'morning'} else 'amc' if g and 'morning' not in g else None
+
+
 def session_of(hub, ledger, tk, call_date):
+    """발표가 장 전·장중·장 마감 뒤 중 언제였나. SEC 접수 시각이 개장 전이면 그것이 가장 확실하고, 다음이 콜 시각과 일정 자료(_session),
+    둘 다 없으면 SEC 접수, 콜 인사말, 그 회사가 늘 발표하던 때 가운데 둘이 같을 때만. 그래도 모르면 (None, None) — 반응을 쓰지 않는다(12/29 디자인팀: 모르는 회사 81곳을 모두 장 마감 뒤로 셈해 GEV·CAT이 하루 밀렸음)."""
+    f = _filed(ledger, tk, call_date) if ledger else None
+    if f == 'bmo':
+        return 'bmo', 'SEC 접수 시각'
+    s = _session(hub, ledger, tk, call_date)
+    if s[0]:
+        return s
+    g = _greets(ledger, tk, call_date) if ledger else None
+    hb = {('amc' if h == 'amc' else 'bmo') for (t, _), h in _CAL_HOUR[hub].items() if t == tk}
+    h = hb.pop() if len(hb) == 1 else None
+    if f == 'amc' and 'amc' in (g, h) or f == 'amc' and g is None and h is None:
+        return 'amc', 'SEC 접수 시각'
+    if f == 'dmh':
+        return ('bmo', '콜 인사말과 늘 발표하던 때') if g == h == 'bmo' else (None, None)
+    if f is None and g and g == h:
+        return g, '콜 인사말과 늘 발표하던 때'
+    return None, None
+
+
+def _session(hub, ledger, tk, call_date):
     """발표가 장 전(bmo)·장중(dmh)·장 마감 뒤(amc) 중 언제였나 — 모르면 None(12/20 P0 주가 반응: 모두 장 마감 뒤로 가정해 장 전 발표 회사의 반응 날짜가 하루 밀렸음).
     ① 콜 시각(seoks-ledger digest/calls/<발표일>-<티커>.json eq_meta.callDate, 미국 동부 시각으로):
        발표일 당일 16시 전 콜 → 장 전 발표(bmo), 당일 16시 뒤 콜·다음 날 콜 → 장 마감 뒤(amc). 자정(시각 없음)·날짜가 동떨어진 값은 버림
@@ -195,8 +253,8 @@ def session_of(hub, ledger, tk, call_date):
 
 
 def reaction(hub, tk, call_date, bench, session=None):
-    """발표 뒤 주가 반응. 기준 종가: 장 마감 뒤 발표(amc)·시각 모름 → 발표일 종가, 장 전·장중 발표(bmo·dmh) → 전 거래일 종가(발표일 종가가 첫 반응).
-    d1 = 기준 뒤 첫 거래일, d5 = 다섯째 거래일(아직 안 왔으면 마지막 종가 + d5_partial). session·base_date를 같이 돌려준다."""
+    """발표 뒤 주가 반응. 기준 종가: 장 마감 뒤 발표(amc) → 발표일 종가, 장 전·장중 발표(bmo·dmh) → 전 거래일 종가(발표일 종가가 첫 반응).
+    d1 = 기준 뒤 첫 거래일, d5 = 다섯째 거래일(아직 안 왔으면 마지막 종가 + d5_partial). 발표 시각을 모르면(session 없음) 첫 거래일이 언제인지 몰라 d1·d5를 비운다. session·base_date를 같이 돌려준다."""
     px, src = load_px(hub, tk)
     if not px:
         return None
@@ -209,7 +267,7 @@ def reaction(hub, tk, call_date, bench, session=None):
         idx0 -= 1   # 장 전·장중 발표: 발표일 종가에 이미 반응이 들어 있으므로 전 거래일 종가가 기준
     b = dict(bench)
     out = {'src': src, 'base_date': str(px[idx0][0]), 'base': px[idx0][1], 'session': session}
-    for n, key in ((1, 'd1'), (5, 'd5')):
+    for n, key in ((1, 'd1'), (5, 'd5')) if session else ():
         j = idx0 + n
         partial = False
         if j >= len(px):
