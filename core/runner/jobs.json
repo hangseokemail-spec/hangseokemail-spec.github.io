@@ -11880,6 +11880,13 @@
    "nice": 10,
    "commit": [
     {
+     "checkout": "{tmp}/t100",
+     "paths": [
+      "c"
+     ],
+     "message": "TOP100 회사별 쌓인 기록 {kst_date} {kst_hm}(서버 radar-rebuild)"
+    },
+    {
      "checkout": "{tmp}/ledger",
      "paths": [
       "radar/v2",
