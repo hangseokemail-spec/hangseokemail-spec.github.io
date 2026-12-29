@@ -100,7 +100,7 @@
     const r = e.front.editorial, H = e.front.hot || [], d = dayOf(edDate(e));
     return `<article class="s3 s3-art s4-art">
       <p class="s3-back"><a href="#front/${d}">‹ 첫 장</a><span>${test}${day(d)}, 오늘의 총평</span></p>
-      <header class="ah"><h1 data-textfit="off">${esc(r.title)}</h1><p>AI들이 보낸 글 ${esc(r.read)}편을 모두 읽고 ${esc(r.by)}가 씀</p></header>
+      <header class="ah"><h1 data-textfit="off">${esc(r.title)}</h1><p>AI들이 보낸 글을 모두 읽고 ${esc(r.by)}가 씀</p></header>
       <div class="art"><div class="body">${r.long.map(p => `<p data-g>${esc(p)}</p>`).join('')}</div>
         <div class="side"><div class="chk one"><div><h2>함께 가리킨 것</h2><p>${esc(r.same)}</p><h2 class="h2b">서로 어긋난 것</h2><p>${esc(r.clash)}</p></div></div>
         <div class="lk"><h2>오늘 실린 글</h2><ol>${H.map((h, k) => `<li><a href="#front/${d}/${k + 1}"><b data-textfit="off">${k + 1}</b><span data-textfit="off">${esc(h.title)}</span></a></li>`).join('')}</ol></div></div></div>
