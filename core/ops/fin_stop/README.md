@@ -13,6 +13,7 @@
 | 기술적 분석 | 09:04 "기술적 분석도 만들어줘" | tech-build(하루 시세 셈, 화~토 06:20). 허브 PR 656이 합쳐질 때부터 돎 |
 | 함께 쓰는 자료(12/29 13:04 "시작해") | 계획서의 자료 다섯과 무료 API | nd-telegram(1순위 폴더), feed-blogs(이웃 6곳), report-pick(하루 5~7편 고르기, 아스트라), feed-industry(반도체 현물가), index-watch(지수 편입), customs10(관세청 수출), fh-weekly(임원 매매, 일요일) |
 | 모은 글 읽기(같은 말씀) | 달마다 오는 크레딧으로 하루 한 번 | fin-read(1월 1일부터, 한 달 40달러에서 멈춤) |
+| 회사 설명과 새 회사(같은 말씀) | TOP100 회사 설명, 새로 더한 회사의 콜 | firm-story(크레딧, 1월 1일부터), firm-fill(아스트라, 1월 1일부터), radar-new-calls(AI 안 부름) |
 | 회사 기록(같은 말씀) | 계획서의 부품 둘 | firm-promises(약속과 결과), firm-strength(이익의 튼튼함), firm-think(회사 기록), firm-front(첫 화면 자료), firm-about(회사 설명). 새 발표나 공시가 있을 때만 AI를 부름 |
 
 지금 켜 둔 것과 tech-build는 radar-api-card, report-pick, firm-promises, firm-strength, firm-think, firm-about을 빼고 AI를 부르지 않는다. 작업을 더 켤 때는 이 표와 `core/tools/fin_stop.py`의 KEEP에 이름을 더한다. KEEP에 없으면 `off`를 다시 돌릴 때 함께 꺼진다.

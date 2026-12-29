@@ -1,4 +1,5 @@
 """예산판의 묶음 상한, 키 수 조건, 오퍼스 유지(12/29 금융 계획). 돈도 네트워크도 쓰지 않는다: python3 core/tools/test_api_group.py"""
+import copy
 import datetime as dt
 import os
 import sys
@@ -29,10 +30,13 @@ class T(unittest.TestCase):
             self.go('fin_daily', full, 1)
         self.assertEqual(self.go('fin_daily', full, 2), CA.tier('judge'))
 
-    def test_past_calls_need_two_keys(self):
-        with self.assertRaises(CA.BudgetStop):
-            self.go('fin_calls_past', [], 1)
-        self.assertEqual(self.go('fin_calls_past', [], 2), CA.tier('judge'))
+    def test_min_keys(self):
+        b = copy.deepcopy(CA.budget())
+        b['buckets_usd']['시험'] = {'cap': 9, 'tier': 'judge', 'group': 'fin', 'keep_tier': True, 'min_keys': 2}
+        with mock.patch.object(CA, 'budget', lambda: b):
+            with self.assertRaises(CA.BudgetStop):
+                self.go('시험', [], 1)
+            self.assertEqual(self.go('시험', [], 2), CA.tier('judge'))
 
     def test_live_keys_reads_until(self):
         with mock.patch.object(CA, 'now', lambda: JAN):

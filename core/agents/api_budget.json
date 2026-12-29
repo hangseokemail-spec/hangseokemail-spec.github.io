@@ -135,16 +135,6 @@
    "group": "fin",
    "keep_tier": true,
    "why": "12/29 13:04 석스님 \"시작해\"(금융 계획). 오퍼스로만 읽고 Sonnet으로 낮추지 않음"
-  },
-  "fin_calls_past": {
-   "cap": 110,
-   "what": "받아 둔 지난 실적 발표 읽어 쌓기. 키가 둘 다 살아 있을 때만",
-   "tier": "judge",
-   "batch": true,
-   "group": "fin",
-   "keep_tier": true,
-   "min_keys": 2,
-   "why": "12/29 13:04 석스님 \"시작해\"(금융 계획). 오퍼스로만 읽고 Sonnet으로 낮추지 않음"
   }
  },
  "groups_usd": {
