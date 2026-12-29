@@ -32,7 +32,7 @@ index 4a6ba69c..9f1ee8ef 100644
  </body>
 diff --git a/workroom/pcs.css b/workroom/pcs.css
 new file mode 100644
-index 00000000..33d05966
+index 00000000..07f8df00
 --- /dev/null
 +++ b/workroom/pcs.css
 @@ -0,0 +1,16 @@
@@ -43,23 +43,23 @@ index 00000000..33d05966
 +.pcs li{display:flex;align-items:center;gap:8px;padding:7px 13px 7px 11px;white-space:nowrap;min-width:0}
 +.pcs li+li{border-left:1px solid var(--line)}
 +.pcs svg{width:28px;height:23px;flex:none;fill:none;stroke:#7d6f63;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
-+.pcs p{margin:0;font-size:13px;line-height:1.35;color:#75685d}.pcs b{display:block;font-size:14px;color:var(--ink)}.pcs time{font-variant-numeric:tabular-nums}
-+.pcs .on .s{fill:#43a877}.pcs .on span{color:#23734c;font-weight:700}.pcs .on time{font-weight:500}
++.pcs p{margin:0;font-size:14px;line-height:1.35;color:#5e5851}.pcs b{display:block;font-size:14px;color:var(--ink)}.pcs time{font-variant-numeric:tabular-nums}
++.pcs .on .s{fill:#43a877}.pcs .on span{color:#23734c;font-weight:700}
 +.pcs .off .s{fill:#d9cfc2}
-+.pcs .none svg{stroke:#a89b8e}.pcs .none .s{stroke-dasharray:3 3.5}.pcs .none b{color:#75685d}
-+.pcs .lost{background:#fde3de}.pcs .lost .s{fill:#d84a4a}.pcs .lost b,.pcs .lost span{color:#8f2f1c}.pcs .lost span{font-weight:700}
++.pcs .none svg{stroke:#a89b8e}.pcs .none .s{stroke-dasharray:3 3.5}.pcs .none b{color:#4e4842}.pcs .none span{color:#68625b}
++.pcs .lost{background:#fde3e0;box-shadow:inset 0 0 0 1px #e5a09a}.pcs li:first-child{border-radius:14px 0 0 14px}.pcs li:last-child{border-radius:0 14px 14px 0}.pcs .lost .s{fill:#d84a4a}.pcs .lost b,.pcs .lost span{color:#8f2f1c}.pcs .lost span{font-weight:700}
 +@media (max-width:900px),(max-aspect-ratio:1/1){
-+  .pcs{grid-column:1/-1;grid-row:auto;order:-1;justify-self:stretch;margin:0;box-shadow:none;border-radius:16px}.pcs li{flex:1;justify-content:center}
++  .pcs{grid-column:1/-1;grid-row:auto;order:-1;justify-self:stretch;margin:0;box-shadow:none;border-radius:16px}.pcs li{flex:1 1 auto;justify-content:center}.pcs li:first-child{border-radius:16px 0 0 16px}.pcs li:last-child{border-radius:0 16px 16px 0}
 +}
-+@media (max-width:640px){.pcs li{gap:6px;padding:8px 4px}.pcs svg{width:24px;height:20px}.pcs p{font-size:12.5px}.pcs b{font-size:13.5px}}
++@media (max-width:640px){.pcs li{gap:6px;padding:8px 4px}.pcs svg{width:24px;height:20px}}
 diff --git a/workroom/pcs.js b/workroom/pcs.js
 new file mode 100644
-index 00000000..e0df97fd
+index 00000000..9749b784
 --- /dev/null
 +++ b/workroom/pcs.js
 @@ -0,0 +1,18 @@
 +/* 석스님이 접속하는 컴퓨터 세 대의 연결 상태. 자료는 state.links: [{name, state: 'on'|'off'|'lost'|'none', at}], at은 마지막 소식.
-+   꺼짐은 평범한 일이라 흐리게, 끊김(일하던 가운데 소식이 멈춤)만 눈에 띄게 한다. 서버는 위의 「실시간」이 이미 말해 주므로 넣지 않는다. 움직이는 표시는 쓰지 않는다. */
++   꺼짐은 평범한 일이라 흐리게, 끊김(일하던 가운데 소식이 멈춤)만 눈에 띄게 한다. 서버는 위의 「실시간」이 이미 말해 주므로 넣지 않는다. 켜짐에는 시각을 쓰지 않는다(켠 때로 읽힌다). 움직이는 표시는 쓰지 않는다. */
 +window.WRPcs = (() => {
 +  const PC = ['집 컴퓨터', '노트북', '학교 컴퓨터'], WORD = { on: '켜짐', off: '꺼짐', lost: '끊김', none: '연결 전' };
 +  const f = (d, o) => new Intl.DateTimeFormat('ko-KR', { timeZone: 'Asia/Seoul', ...o }).format(d), day = d => new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Seoul' }).format(d);
@@ -70,8 +70,8 @@ index 00000000..e0df97fd
 +  function render(links, esc) {
 +    const e = document.querySelector('#pcs'); if (!e) return; const L = links || [];
 +    e.hidden = !L.length; if (e.hidden) return;
-+    const h = PC.map(n => L.find(x => x.name === n) || { name: n, state: 'none' }).map(x => { const st = WORD[x.state] ? x.state : 'none', t = st !== 'none' && x.at ? when(x.at) : '';
-+      return `<li class="${st}" title="${esc(x.name)} ${WORD[st]}${t ? ', 마지막 소식 ' + esc(full(x.at)) : ''}">${pic(x.name === '노트북')}<p><b>${esc(x.name)}</b><span>${WORD[st]}${t ? ` <time>${esc(t)}</time>` : ''}</span></p></li>`; }).join('');
++    const h = PC.map(n => L.find(x => x.name === n) || { name: n, state: 'none' }).map(x => { const st = WORD[x.state] ? x.state : 'none', t = st === 'none' || st === 'on' || !x.at ? '' : when(x.at);
++      return `<li class="${st}" title="${esc(x.name)} ${WORD[st]}${x.at ? ', 마지막 소식 ' + esc(full(x.at)) : ''}">${pic(x.name === '노트북')}<p><b>${esc(x.name)}</b><span>${WORD[st]}${t ? ` <time>${esc(t)}</time>` : ''}</span></p></li>`; }).join('');
 +    if (e.dataset.h !== h) { e.dataset.h = h; e.innerHTML = h; }
 +  }
 +  return { render };
