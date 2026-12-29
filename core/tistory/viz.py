@@ -204,7 +204,8 @@ def strong_num(s):
 
 
 def para(s, bold=True):
-    return f'<p data-ke-size="size18" style="font-size:18px;line-height:1.9;color:{INK};margin:0;padding:0 0 22px;text-align:justify;text-justify:inter-character;word-break:normal;">{strong_num(s) if bold else esc(s)}</p>'
+    # 이 블로그의 PC 스킨은 p의 바깥 간격과 안쪽 간격을 0으로 덮어써 문단이 붙는다. 그래서 div로 쓴다
+    return div(f"font-size:18px;line-height:1.9;color:{INK};padding:0 0 22px;text-align:justify;text-justify:inter-character;word-break:normal;", strong_num(s) if bold else esc(s))
 
 
 def head(s):
