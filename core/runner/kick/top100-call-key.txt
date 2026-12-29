@@ -3,3 +3,4 @@
 12/29 21:33 빠진 네 곳(DELL META TMUS XOM)
 12/29 21:38 빠진 세 곳(DELL META TMUS), 제목이 틀리면 한 번 더 고쳐 씀
 12/29 21:58 DELL META, 못 실으면 까닭을 남김
+12/29 22:12 DELL META, 숫자 견주는 단위 고침
