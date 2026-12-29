@@ -683,7 +683,7 @@ def write_result(req, who, res, t_start):
     meta = {'id': rid, 'to': who, 'title': req.get('title'), 'model': res.get('model'), 'route': res.get('route'), 'note': res.get('note'),
             'kind': req.get('kind'), 'trial': req.get('trial'), 'job': req.get('job'), 'slot': req.get('slot'), 'target': req.get('target'),
             'seat': seat_name(who, res.get('model') or ('agy:' + (gemini_model(req) or '') if who == 'gemini' else None)) if req.get('job') else None, 'usd': res.get('usd'),
-            'started': t_start.isoformat(timespec='seconds'), 'finished': now().isoformat(timespec='seconds'), 'where': res.get('where')}
+            'started': t_start.isoformat(timespec='seconds'), 'finished': now().isoformat(timespec='seconds'), 'where': res.get('where'), 'usage': res.get('usage') if req.get('count') else None}
     meta = {k: v for k, v in meta.items() if v is not None or k in ('model', 'route', 'note')}
     if res.get('error'):
         ep = err_path(rid, who)
