@@ -183,7 +183,9 @@ let hot=false,hot0=false;async function warm(st){const done=new Set,ready=()=>{s
   for(const i of hot?[0]:[0,1,2,3,4,5].flatMap(i=>[i,i,i]).concat('u')){G.ult=1;const q=X.me.sl[0];if(i!='u'){if(q.id!=i){q.id=i;q.i=q.win=0}q.cd=0}skill(i=='u'?2:0);for(let n=0;n<(i=='u'?90:16);n++){step(1/30);if(n%6==3)ready()}await wait()}rn.render(scene,cam)}hot=true}catch(e){console.warn('미리 준비',e)}
  warmingMask=false;
  fx.rock.castShadow=false;
- clearAll();fx.wipe()}
+ clearAll();fx.wipe();
+ // 지운 돌조각은 다음 그리기까지 그림판에 남는다. 준비 화면 뒤에서 한 번 그려 첫 화면에 비치지 않게 한다.
+ rn.render(scene,cam)}
 try{await load(TEAM);for(const k of TEAM)mkHero(k);const q=+new URLSearchParams(location.search).get('s');await setStage(q>=1&&q<=10?q:1);title('gaon')}catch(e){$('#load').hidden=false;$('#load b').textContent='그림을 받지 못했어요. 새로고침해 주세요';console.error(e)}
 window.__g={demo,cx,dir:gdir,G,X,heroes,inp,dodge,skill,scene,rn,cam,fx,get world(){return world},get ST(){return ST},setStage,ENV,step,begin,title,bossIn,render:()=>{arrangeText();rn.render(scene,cam)},get me(){return X.me},get boss(){return X.boss},get foes(){return X.foes}};
 requestAnimationFrame(frame);
