@@ -819,9 +819,7 @@ def build(t, R, led, chains, web, K, XALL=None, EST=None):
          'warnings': [fx(w) for w in C.get('warnings') or []], 'claims': [dict(c, text=fx(c.get('text'))) for c in C.get('claims') or []], 'watch': [fx(w) for w in C.get('watch') or []],
          'risk_new': [fx(w) for w in C.get('risk_new') or []], 'changed': [dict(c, text=fx(c.get('text'))) for c in C.get('changed') or []],
          'call_line': fx(C.get('call_line')), 'prep': prep,
-         'log': [{'fq': c['fq'], 'lab': fq_lab(c['fq']), 'on': c['call_date'], 'changed': [{'kind': x['kind'], 'text': fx(x['text'])} for x in c['changed']],
-                 'facts': [{'kind': x.get('kind'), 'ko': fx(x.get('ko'))} for x in c.get('facts') or [] if x.get('ko') and x.get('kind') != 'guide'],
-                 'guide': [{'item': fx(x.get('item')), 'value': fx(x.get('value')), 'vs_prev': x.get('vs_prev')} for x in c.get('guide') or [] if x.get('item') and x.get('value')]} for c in cs if c.get('fq')], 'qs': qs, 'qa_call': C.get('qa_call'), 'next_date': C.get('next_date'),
+         'log': [{'fq': c['fq'], 'lab': fq_lab(c['fq']), 'on': c['call_date'], 'changed': [{'kind': x['kind'], 'text': fx(x['text'])} for x in c['changed']]} for c in cs if c.get('fq')], 'qs': qs, 'qa_call': C.get('qa_call'), 'next_date': C.get('next_date'),
          'links': links, 'line1': line1, 'reads': reads[:4], 'after': [L['ko'] for L in after],
          'chain': {'id': (ch or {}).get('id'), 'name': (ch or {}).get('name'), 'q': (ch or {}).get('question')}, 'web': webd,
          'tenq': C.get('tenq'), **({'scout': C['scout']} if C.get('scout') else {}), 'top100': C.get('group') == 'top100', 'built': R.get('built_at'),
@@ -1350,13 +1348,6 @@ def gauge(now, line):
     return g if x or y else None
 
 
-def about_pages(fm, ok, books):
-    """설명에 나온 회사 가운데 눌러서 갈 쪽이 있는 곳. book은 TOP100의 회사 화면, radar는 레이더"""
-    ab = fm.get('ab') or {}
-    ts = {x.get('t') for x in ab.get('links') or []} | {w.get('t') for s in ab.get('stages') or [] for w in s.get('who') or []}
-    return {t: 'book' if t in books else 'radar' for t in ts if t and (t in books or t in ok)}
-
-
 def load_firm(led, t, draft=False, old=None):
     """회사 기록(장부 future/firm) — 이어진 변화, 무너질 조건, 약속과 결과, 이익의 튼튼함.
     만들지 않은 쪽이 확인한 것(checked_by)만 싣는다. draft는 허브 밖 시안에만.
@@ -1392,15 +1383,6 @@ def load_firm(led, t, draft=False, old=None):
     if 'pr' in out:
         out['pr'] = [{k: p.get(k) for k in ('id', 'said_on', 'who', 'what', 'metric', 'lo', 'hi', 'unit', 'due', 'status', 'quote', 'later', 'key', 'better')} | {'g': promise_marks(p)}
                      for p in out['pr'].get('promises') or []]
-    p = os.path.join(led, 'future', 'firm', 'about', f'{t}.json')
-    if out and os.path.exists(p):   # 회사 설명은 글귀와 숫자를 코드가 원문과 맞춘 것만 들어 있다(about.py)
-        ab = json.load(open(p, encoding='utf-8'))
-        for k in ('money', 'parts', 'cost', 'edge', 'shake', 'links', 'stages'):
-            for x in ab.get(k) or []:
-                q = ((x.get('src') or {}).get('quote') or '').split()
-                if len(q) > 24:
-                    x['src']['quote'] = ' '.join(q[:24]) + ' …'
-        out['ab'] = {k: ab.get(k) for k in ('one', 'easy', 'money', 'parts', 'cost', 'edge', 'shake', 'links', 'stages', 'words', 'made_at')}
     return {**out, **keep} or None
 
 
@@ -1463,7 +1445,6 @@ def main():
     if a.only:
         T = [t for t in T if t in a.only]
     tpl = open(os.path.join(HERE, 'company.html'), encoding='utf-8').read()
-    BOOK = '<style>' + open(os.path.join(HERE, 'book.css'), encoding='utf-8').read() + '</style><script>' + open(os.path.join(HERE, 'book.js'), encoding='utf-8').read() + '</script>'
     os.makedirs(os.path.join(a.out, 'c'), exist_ok=True)
     bad, DS = {}, {}
     for t in sorted(T):
@@ -1564,9 +1545,9 @@ def main():
                 json.dump(D, open(os.path.join(a.pool, t, f"{D['fq']}.json"), 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
             if t in FM:
                 os.makedirs(a.book, exist_ok=True)
-                bk = json.dumps({**D, 'mode': 'top100', 'firm': FM[t], 'log': log, 'pages': about_pages(FM[t], ok, FM)}, ensure_ascii=False, separators=(',', ':')).replace('</', '<\\/')
+                bk = json.dumps({**D, 'mode': 'top100', 'firm': FM[t], 'log': log}, ensure_ascii=False, separators=(',', ':')).replace('</', '<\\/')
                 open(os.path.join(a.book, f'{t}.html'), 'w', encoding='utf-8').write(
-                    tpl.replace('‹ 레이더</a>', '‹ TOP100</a>').replace('/*__D__*/{}', bk).replace('__TITLE__', f"{D['ko']} — 기업 TOP100").replace('<!--__BOOK__-->', BOOK))
+                    tpl.replace('‹ 레이더</a>', '‹ TOP100</a>').replace('/*__D__*/{}', bk).replace('__TITLE__', f"{D['ko']} 쌓인 기록 — 기업 TOP100"))
                 json.dump(sorted(os.path.basename(f)[:-5] for f in glob.glob(os.path.join(a.book, '*.html'))), open(os.path.join(a.book, 'list.json'), 'w', encoding='utf-8'))
             js = json.dumps(D, ensure_ascii=False, separators=(',', ':')).replace('</', '<\\/')
             open(os.path.join(a.out, 'c', f'{t}.html'), 'w', encoding='utf-8').write(
