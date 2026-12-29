@@ -1,21 +1,45 @@
 {
- "at": "2026-12-29T20:55+09:00",
+ "at": "2026-12-29T21:00+09:00",
  "state": "고장",
  "warn_min": 30,
  "alarm_min": 45,
- "waiting": 7,
+ "waiting": 6,
  "late": [
   {
    "job": "firm-replay",
    "why": "queue",
    "since": "2026-12-29T08:33+09:00",
-   "min": 741
+   "min": 746
   },
   {
    "job": "research-hub",
    "why": "queue",
    "since": "2026-12-29T13:16+09:00",
-   "min": 459
+   "min": 464
+  },
+  {
+   "job": "agents-sync",
+   "why": "watch",
+   "since": "2026-12-29T20:26+09:00",
+   "min": 34
+  },
+  {
+   "job": "top100-call-key",
+   "why": "queue",
+   "since": "2026-12-29T20:25+09:00",
+   "min": 34
+  },
+  {
+   "job": "deploy-kick",
+   "why": "watch",
+   "since": "2026-12-29T20:27+09:00",
+   "min": 33
+  },
+  {
+   "job": "cover-watch",
+   "why": "cron",
+   "since": "2026-12-29T20:30+09:00",
+   "min": 30
   }
  ],
  "letter_at": "2026-12-29T19:20+09:00"
