@@ -152,6 +152,8 @@ def bucks(d):
 
 def faults(d, txt):
     """[(자리, 까닭)]"""
+    txt = f'{txt}\n{bucks({"t": txt})["t"]}'      # 자료의 '1,650억 달러'와 글의 '$165B'가 같은 숫자로 보이게
+    txt += '\n' + ' '.join(f'${x}{u}' for x, u in re.findall(r'\$([\d.,]+)~\$?[\d.,]+([BM])', txt))      # '$165~169B'의 앞 숫자도 십억 달러
     bad, pool = [], [(k, v) for k, v, _ in ko_numbers(txt)] + list(en_numbers(txt))
 
     def line(at, s, top, end=True):
