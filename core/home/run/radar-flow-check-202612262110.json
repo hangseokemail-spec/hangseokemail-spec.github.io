@@ -1,7 +1,0 @@
-{
- "job": "radar-flow-check",
- "why": "cron",
- "slot": "21:10",
- "changed": [],
- "at": "2026-12-26T21:10:54+09:00"
-}
