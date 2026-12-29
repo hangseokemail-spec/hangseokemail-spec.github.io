@@ -32,5 +32,5 @@ function frame(t) {
   requestAnimationFrame(frame); if (document.hidden) { last = t; return; } if (t - last < 31) return; const dt = Math.min(.05, (t - last) / 1000); last = t; T += dt; const c0 = performance.now(); if (!M.hold) sim(dt); VW.forEach((o, i) => { view(o, i); o.S.draw(L); }); CU.forEach((c, i) => c.draw(stage.P, L[i], dt)); cost.push(performance.now() - c0); if (cost.length > 600) cost.shift();
   paint(); L.forEach((b, i) => { const n = b.step?.box === true ? 'lift' : b.D.name, s = b.box && n === 'walk' ? '상자 들고 걷는 중' : SAY[n] || SAY.stand; if (now[i] !== s) { now[i] = s; document.querySelectorAll('.cu .now')[i].textContent = s; } });
 }
-document.querySelectorAll('.cu h2').forEach((h, i) => h.textContent = NAME[i]); document.querySelectorAll('.cu .habit').forEach((p, i) => p.textContent = MINDS[L[i].id].say);
+document.querySelectorAll('.cu h2').forEach((h, i) => h.textContent = NAME[i]); document.querySelectorAll('.cu .habit').forEach((p, i) => p.textContent = "평소 버릇: " + MINDS[L[i].id].say);
 fit(); addEventListener('resize', fit); if (!new URLSearchParams(location.search).has('hold')) { set(0, 'work'); set(1, 'work'); } requestAnimationFrame(frame);
