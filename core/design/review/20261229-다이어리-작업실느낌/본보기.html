@@ -3,7 +3,7 @@
 <body>
 <nav class="side"><h1>학교<br>업무</h1>
 <a class="tab on" style="top:114px">다이어리<b>14</b></a><a class="tab" style="top:168px">업무</a><a class="tab" style="top:222px">맡기기</a><a class="tab" style="top:276px">예산</a>
-<img class="thing" src="그림/fern.webp" style="left:6px;top:366px;width:118px" alt=""><img class="thing" src="그림/mug.webp" style="left:16px;top:528px;width:96px" alt=""><img class="thing" src="그림/pencils.webp" style="left:40px;top:676px;height:150px" alt="">
+<img class="thing" src="그림/fern.webp" style="left:4px;top:372px;width:122px;transform:rotate(-8deg)" alt=""><img class="thing" src="그림/pencils.webp" style="left:50px;top:640px;height:138px;transform:rotate(17deg)" alt="">
 <a class="tab" style="top:872px">설정</a></nav>
 <main class="book">
 <div class="sky"><i class="cloud"></i><i class="sun"></i><i class="hill"></i><i class="haze"></i></div>
@@ -24,7 +24,7 @@
 <div class="row"><u></u><div><h3>교구 목록 확인</h3><p>교무부, 12. 23.(수) 올라옴</p></div></div>
 <div class="row"><u></u><div><h3>학년부 메시지, 직접 확인하실 것</h3><p>학년부, 12. 23.(수) 올라옴</p></div></div>
 <div class="quick"><b>바로 하기</b><button>시간외 신청</button><button>41조 연수</button><button>사업 집행액 보기</button></div>
-<div class="two"><div class="col"><h4>오늘 한 일</h4><div class="ruled"></div><div class="done"><div>시간외 신청 양식 채움<small>08:41</small></div><div>운영 결과보고서<small>초안 만듦</small></div><div>협의회 가능 날짜 답하기<small>끝냄</small></div><div>탐구과제 결과보고 초안<small>파일</small></div><div>동아리 활동비 명세<small>파일</small></div></div></div>
+<div class="two"><div class="col"><h4>오늘 한 일</h4><div class="done"><div class="two-line">시간외 신청 양식 채움<small><span>12. 24.(목) 16:20~18:20</span><span>08:41</span></small></div><div>운영 결과보고서<small>초안 만듦</small></div><div>협의회 가능 날짜 답하기<small>끝냄</small></div><div class="two-line">탐구과제 운영 결과보고 초안.hwpx<small>2026학년도, 파일</small></div><div class="two-line">과학 동아리 활동비 명세.xlsx<small>파일</small></div></div></div>
 <div class="col memo"><h4>메모</h4><div class="ruled"></div><p>3학년 협의회 14:00, 2층 회의실</p><p>현미경 납품일 다시 여쭙기</p></div></div>
 </section></main>
 <div class="ask">찾을 말이나 시킬 일<button>시키기</button></div>
@@ -32,7 +32,7 @@
 const S=[['오늘까지 더 할 일',2,'할 일 넣기',[['활동비 마감','과학 동아리','','','오늘'],['운영 결과보고서<span class="late">오늘이 마지막 근무일입니다</span>','18:00까지, 보낼 곳 가상교육청 과학과','공문 1204','초안 보기','12. 27.(일)']]],
 ['일주일 안에',5,'',[['모집요강 달라진 점 정리','정시 지원 자료','','','12. 28.(월)'],['실험실 열쇠 목록 보내기','12:00까지, 이음톡으로 온 일','이음톡','','12. 29.(화)'],['시상 내부결재','과학 도서 독후감','','','12. 29.(화)'],['조정 회의 자료','2027 본예산 요구','','','12. 29.(화)'],['졸업식 좌석 명단 내기','보낼 곳 3학년부','','','12. 30.(수)']]],
 ['미리 할 일',3,'',[['평가서 내기','자기실적 평가서','','','14일 남음<small>예상 날짜</small>']]]];
-list.innerHTML=S.map(([t,n,b,r])=>`<div class="sec" ${b?'style="height:52px"':''}>${t}<b>${n}</b>${b?`<button>${b}</button>`:''}</div>`+r.map(([h,p,g,c,d])=>`<div class="row"><u></u><div><h3>${h}</h3><p>${p}</p></div>${g?`<span class="tagx">${g}</span>`:'<i></i>'}${c?`<button>${c}</button>`:'<i></i>'}<div class="d">${d}</div></div>`).join('')).join('');
-for(let y=16;y<800;y+=34)coil.insertAdjacentHTML('beforeend',`<i style="top:${y}px"></i>`);
+list.innerHTML=S.map(([t,n,b,r])=>`<div class="sec" ${b?'style="height:52px"':''}>${t}<b>${n}</b>${b?`<button>${b}</button>`:''}</div>`+r.map(([h,p,g,c,d])=>`<div class="row"><u></u><div><h3>${h}</h3><p>${p}</p></div>${g?`<span class="tagx">${g}</span>`:'<i></i>'}${c?`<button class="draft">${c}</button>`:'<i></i>'}<div class="d">${d}</div></div>`).join('')).join('');
+for(let y=36;y<800;y+=67)coil.insertAdjacentHTML('beforeend',`<i style="top:${y}px"></i>`);
 const q=new URLSearchParams(location.search).get('light');if(q)document.documentElement.dataset.light=q;
 </script></body></html>
