@@ -37,7 +37,9 @@ const APPS = {
       const h = e.layout >= 3 ? ['front', ...e.front.hot.map((_, i) => `front/${d}/${i + 1}`), 'front/2026-12-25', 'hot/2026-12-25'] : ['front', 'hot', 'brief', 'desk', 'earn', 'etf', 'chart', 'port', 'chart/NVDA', ...pick(J('pb/board.json').rows, r => r.buy.a, 'n', 'px').slice(0, 2).map(t => 'chart/' + t)];
       // 순위판이 아직 공개되지 않은 날에도 견본 판(core/brief/sample/layout4.json)으로 두 엔진에서 본다
       const S = 'core/brief/sample/layout4.json', p = e.layout === 4 ? [] : J(S), s = p.front ? ['front', ...p.front.hot.map((_, i) => `front/${p.edition}/${i + 1}`)] : [];
-      return [...h.map(x => '/brief/#' + x), ...s.map(x => `/brief/?file=../${S}#` + x)];
+      // 쉬는 날 공부거리(front.kind 'study') 견본: 표지와 첫 장, 끝 장
+      const U = 'core/brief/sample/study.json', q = J(U), u = ['front', `front/${q.edition}/1`, `front/${q.edition}/${q.front.hot.length}`];
+      return [...h.map(x => '/brief/#' + x), ...s.map(x => `/brief/?file=../${S}#` + x), ...u.map(x => `/brief/?file=../${U}#` + x)];
     },
   },
   // 잠긴 앱: 문에서는 비밀번호 화면만 본다. 내용은 out.json을 넣은 폴더로 따로 본다: gate.js mapfull --dir <폴더>

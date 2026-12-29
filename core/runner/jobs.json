@@ -9394,10 +9394,10 @@
    "repo": "hangseokemail-spec.github.io",
    "priority": 8,
    "cron": [
-    "25 7 * * 2-6",
-    "45 7 * * 2-6",
-    "5 8 * * 2-6",
-    "12 8 * * 2-6"
+    "25 7 * * *",
+    "45 7 * * *",
+    "5 8 * * *",
+    "12 8 * * *"
    ],
    "late_ok_min": 12,
    "cmd": [
@@ -9474,9 +9474,9 @@
    "own_clone_why": "12/29: feed-macro가 허브 기본 사본을 20분 쥐어 첫 호 잠금이 08:20에 시작하지 못함. brief-precheck·brief-release와 같은 짧은 작업용 사본으로",
    "priority": 9,
    "cron": [
-    "20 8 * * 2-6",
-    "23-59/3 8 * * 2-6",
-    "*/5 9-11 * * 2-6"
+    "20 8 * * *",
+    "23-59/3 8 * * *",
+    "*/5 9-11 * * *"
    ],
    "late_ok_min": 30,
    "checkouts": [
@@ -9654,7 +9654,7 @@
    "own_clone_why": "12/24: 허락 뒤 다시 깨운 공개가 허브 기본 사본을 쥔 긴 작업(fund-daily·ta-build) 뒤에서 30분 기다림 — 짧은 작업들이 쓰는 사본으로",
    "priority": 9,
    "cron": [
-    "27 8 * * 2-6"
+    "27 8 * * *"
    ],
    "late_ok_min": 30,
    "after": [
@@ -9726,7 +9726,7 @@
    "repo": "hangseokemail-spec.github.io",
    "priority": 8,
    "cron": [
-    "36 8 * * 2-6"
+    "36 8 * * *"
    ],
    "late_ok_min": 60,
    "cmd": [
@@ -9735,7 +9735,8 @@
    "timeout_min": 2,
    "commit": {
     "paths": [
-     "core/notify/out/*-브리프늦음.md"
+     "core/notify/out/*-브리프늦음.md",
+     "core/brief/seen.jsonl"
     ],
     "message": "brief-live-check: 오늘 호 공개 확인 {kst_date} {kst_hm}(서버)",
     "theirs": true

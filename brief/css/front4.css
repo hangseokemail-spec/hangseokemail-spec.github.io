@@ -45,3 +45,11 @@
 .s4-art .src b{font-weight:400;line-height:44px}
 @media (min-width:900px){.s4-art .gap .t,.s4-art.s3 .art .gap .t{height:56px}.s4 .rk:not(.rest) li:not(.top) .tx{min-height:104px}.s4 .rk:has(li:not(.top) .al):not(.rest) li:not(.top) .tx{min-height:128px}}
 @media (max-width:899px){.s3 .sk{grid-template-columns:1fr auto;gap:4px 10px}.s3 .sk>span{grid-row:1}.s3 .sk b{grid-row:1;grid-column:2}.s3 .sk .t{grid-column:1/-1;height:44px}}
+/* 공부거리(장이 쉰 다음 날): 순위 번호 없는 표지와 차례 */
+.s4 .dl .kd{color:var(--green);font-weight:700}
+.s4-st .top a{display:grid;grid-template-columns:1.15fr 1fr;gap:0 48px}.s4-st .top .ex{margin-left:0}.s4-st .rest strong{font-size:20px}.s4-art .src[hidden]{display:none}
+@media (min-width:1280px){.s4-st .rk:not(.rest){flex:none}.s4-st .rest{flex:1;display:grid;grid-auto-rows:1fr;grid-template-columns:1fr}.s4.s4-st .rk.rest a{height:100%;align-content:center;grid-template-rows:auto}.s4-st .rest .no,.s4-st .rest .tx{align-self:center}.st-art.s4-art .body{gap:28px}.st-art.s4-art .body p{line-height:1.9}.st-art.s4-art.s3 .art .gap .t{height:72px}.st-art.s4-art .side{gap:40px}.s4.s4-st .top .ex .gap .t{height:64px}}
+@media (max-width:899px){.s4-st .dl{display:flex;padding:0}.s4-st .rk .top{padding:20px 0 22px;border-bottom:3px solid var(--green)}.s4-st .top a{display:block}.s4-st .rest strong{font-size:18px}}
+/* 디자인팀 12/29 09:44: 말로 적은 비율은 찬 막대 하나로. 아이패드 세로에서 4편만 볼 때는 1위 그림을 글 아래로 크게 */
+.s4 .eye.pct1 .t{height:26px;background:var(--sand)}.s4 .eye.pct1 i{display:block;height:100%;background:var(--green)}.s4 .eye.pct1 small{margin-top:6px}
+@media (min-width:900px) and (max-width:1279px) and (orientation:portrait){.s4:not(.s4-st):not(:has(.rest:not([hidden]))) .top a{grid-template-columns:auto 1fr}.s4:not(.s4-st):not(:has(.rest:not([hidden]))) .top .ex{grid-column:1/-1;margin:36px 0 0}.s4:not(.s4-st):not(:has(.rest:not([hidden]))) .top .ex :is(.gap,.sk) .t{height:140px}}

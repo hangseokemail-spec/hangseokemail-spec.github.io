@@ -325,7 +325,7 @@ def check(front, brief, mode='pre', nums=None):
         if not (m.get('line') or '').strip():
             err.append('front.meaning.line(오늘의 의미 한 줄) 빈 칸')
         if layout_of(ED) == 4:
-            err += SHEET4.errors(f)
+            err += SHEET4.errors(f, None if REH or SRC_SAMPLE else TD.get('kind'))
         elif layout_of(ED) == 3:
             err += SHEET3.errors(f, ED)
         else:
