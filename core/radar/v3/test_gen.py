@@ -33,7 +33,8 @@ assert promise_marks(P(later=[{'on': '2026-04-01', 'change': '올림', 'lo': 8, 
 assert promise_marks(P(later=[{'on': '2026-04-01', 'change': '올림', 'lo': None, 'hi': None, 'quote': 'better'}])) is None   # 얼마로 바꿨는지 모르면 그리지 않는다
 assert promise_marks(P(later=[{'on': '2026-04-01', 'change': '결과', 'lo': None, 'hi': None, 'actual': 4, 'quote': ''}]))['at'] == 4
 # 아스트라가 찾은 틀린 읽기(장부 future/firm/협의/8-코드-검토.json a5~a27)
-W=[(said_range('', 'We expect revenue growth in the mid-single digits, down from high single digits.'),(4,6)),
+W=[(said_range('한 자릿수 후반 감소에서 한 자릿수 초반 증가로'),(1,3)),(said_range('한 자릿수 초반 성장에서 한 자릿수 후반 감소로'),(-9,-7)),
+(said_range('', 'We expect revenue growth in the mid-single digits, down from high single digits.'),(4,6)),
 (said_range('영업이익률은 20%대 초반으로 하락할 전망'),(20,23)),(said_range('매출은 한 자릿수 후반 성장, 영업비용은 한 자릿수 중반 감소할 전망'),None),
 (said_words('', 'We expect low double-digit revenue growth and high single-digit EPS growth.'),None),
 (said_range('매출이 한 자릿수 중반 역성장할 전망'),(-6,-4)),(said_range('', 'We expect revenue to fall by mid-single digits.'),(-6,-4)),(said_range('', 'We expect high single-digit growth despite the downturn.'),(7,9)),

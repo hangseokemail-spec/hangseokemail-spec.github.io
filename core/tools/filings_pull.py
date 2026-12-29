@@ -116,10 +116,12 @@ def wanted(form, items, tk=None):
     return (form == '8-K' and any(i in (items or '') for i in ITEMS_8K)) or form in FORMS or form in EXTRA_FORMS.get(tk, ())
 
 
-def pull_one(tk, cik, out, since, have, cap):
-    """한 회사 새 공시 받기 → [새 항목]"""
+def pull_one(tk, cik, out, since, have, cap, times=None):
+    """한 회사 새 공시 받기 → [새 항목]. times를 주면 {접수번호: SEC 접수 시각(UTC)}을 채운다(발표가 장 전인지 뒤인지 가리는 근거, 12/29)"""
     sub = shared(f'https://data.sec.gov/submissions/CIK{cik}.json', 600)
     r = sub.get('filings', {}).get('recent', {})
+    if times is not None:
+        times.update({a: t for a, t in zip(r.get('accessionNumber', []), r.get('acceptanceDateTime', [])) if t})
     rows = zip(r.get('form', []), r.get('filingDate', []), r.get('accessionNumber', []),
                r.get('items', [''] * len(r.get('form', []))), r.get('primaryDocument', []))
     new = []
@@ -192,9 +194,9 @@ def run(out, since, only=None, cap_total=300, cap_one=6):
         if not cik:
             miss.append(tk)
             continue
-        have = {x['accn'] for x in index.get(tk, [])}
+        have, times = {x['accn'] for x in index.get(tk, [])}, {}
         try:
-            new = pull_one(tk, cik, out, since, have, min(cap_one, cap_total - total))
+            new = pull_one(tk, cik, out, since, have, min(cap_one, cap_total - total), times)
         except Exception as e:  # noqa: BLE001 — 한 회사가 막혀도 나머지는 받는다
             print(f'{tk} 실패 {type(e).__name__}: {e}'[:160])
             continue
@@ -202,6 +204,9 @@ def run(out, since, only=None, cap_total=300, cap_one=6):
             index[tk] = sorted(index.get(tk, []) + new, key=lambda x: x['filed'], reverse=True)
             got += [(tk, x['form'], x['filed']) for x in new]
             total += len(new)
+        for x in index.get(tk, []):
+            if not x.get('accepted') and times.get(x['accn']):
+                x['accepted'] = times[x['accn']]
         if total >= cap_total:
             print(f'이번 회차 상한 {cap_total}건 — 나머지는 다음 회차')
             break

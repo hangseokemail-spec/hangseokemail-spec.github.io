@@ -55,6 +55,38 @@ BQ = ('sold_out', 'volume', 'capex', 'price', 'lta')
 BQ_KO = {'sold_out': '완판 기간', 'volume': '물량 증가', 'capex': '설비투자', 'price': '가격', 'lta': '장기계약 비중'}
 OWNERS = ('left', 'changed', 'guide', 'said_vs_done')
 EFFS = {'up', 'new', 'dn', 'risk'}
+
+
+ASTRA = os.environ.get('RADAR_CARD_AI') == 'astra'   # 12/29 석스님 "과도한 연산 써가면서 … 날리지 말고": 유료 API 대신 구독 아스트라 CLI
+
+
+def astra_call(meter, label, model, system, blocks, max_tokens=0, think_budget=None, **k):
+    """claude_api.call과 같은 모양. 원문은 임시 폴더의 파일로만 넘기고 지운다(공개 허브에 남기지 않음). 돈은 0으로 적는다."""
+    import tempfile
+    work = tempfile.mkdtemp(prefix='radar-card-')
+    try:
+        txt = '\n\n'.join(b[0] if isinstance(b, tuple) else b for b in blocks)
+        open(os.path.join(work, 'source.txt'), 'w', encoding='utf-8').write(txt)
+        last = os.path.join(work, 'last.txt')
+        r = subprocess.run(['codex', 'exec', '--skip-git-repo-check', '-s', 'read-only', '-m', ASTRA_MODEL, '-c', 'model_reasoning_effort="medium"',
+                            '--output-last-message', last, '-'], cwd=work, capture_output=True, text=True, timeout=900,
+                           input='\n\n'.join(system) + '\n\n작업 폴더의 source.txt에 원문과 물음이 있다. 처음부터 끝까지 읽고 그 파일만 근거로 쓴다. '
+                                 '웹이나 다른 도구는 쓰지 않는다. 마지막 답은 JSON 하나만 쓴다.')
+        out = open(last, encoding='utf-8').read() if os.path.exists(last) else ''
+        if r.returncode or not out.strip():
+            raise RuntimeError(f'아스트라 답 없음({r.returncode}): {(r.stderr or "")[-160:]}')
+        m = re.search(r'tokens used\D*([\d,]+)', (r.stderr or '') + (r.stdout or ''))   # Codex가 끝에 적는 합계
+        tok = int(m.group(1).replace(',', '')) if m else 0
+        meter.calls.append({'label': label, 'model': ASTRA_MODEL, 'batch': False, 'key': 'cli', 'in': 0, 'out': 0, 'cache_write': 0, 'cache_read': 0, 'usd': 0.0, 'tokens': tok})
+        print(f'  {label}: 아스트라 {tok or "?"}토큰')
+        return out
+    finally:
+        shutil.rmtree(work, ignore_errors=True)
+
+
+ASTRA_MODEL = 'gpt-6.3-astra'
+if ASTRA:
+    CA.call = astra_call
 CALL = CA.call   # 시험(api_card_test.py)이 가짜로 바꿔 끼운다
 
 SYS_EXTRACT = """너는 실적 발표 '사실 장부' 추출기다. 아래 원문 묶음(녹취 발언 줄 P·Q, 보도자료 문단 R, IR 준비 원고 문단 X — 줄마다 [위치])만 근거로 쓴다.
@@ -543,7 +575,7 @@ def make_card(tk, key, digest, press, prepared_txt, prev, meter, log=print):
         f.pop('quote_why', None)
     ids = {f['id'] for f in facts}
     card = {'v': 1, 'ticker': tk, 'key': key, 'call_date': key[:10], 'fiscal_q': fq, 'home': home, 'inputs': inputs,
-            'made_at': now().isoformat(timespec='seconds'), 'models': {'work': W, 'judge': J}, 'extract': ex_rec, 'facts': facts,
+            'made_at': now().isoformat(timespec='seconds'), 'models': {'work': ASTRA_MODEL, 'judge': ASTRA_MODEL} if ASTRA else {'work': W, 'judge': J}, 'extract': ex_rec, 'facts': facts,
             'changed': [x for x in ex.get('changed') or [] if isinstance(x, dict) and x.get('fact') in ids][:3],
             'guide': [x for x in ex.get('guide') or [] if isinstance(x, dict) and x.get('fact') in ids],
             'said_vs_done': [dict(x, src='model') for x in ex.get('said_vs_done') or [] if isinstance(x, dict) and x.get('fact') in ids]}
@@ -569,7 +601,7 @@ def make_card(tk, key, digest, press, prepared_txt, prev, meter, log=print):
                                'pass_rate': round(ok_q / qn, 3) if qn else None}
     sec = round(time.time() - t0, 1)
     tok = {k: sum(c[k] for c in meter.calls) for k in ('in', 'out', 'cache_write', 'cache_read')}
-    card['cost'] = {'calls': len(meter.calls), **tok, 'usd': meter.usd, 'sec': sec}
+    card['cost'] = {'calls': len(meter.calls), **tok, 'usd': meter.usd, 'sec': sec, **({'astra_tokens': sum(c.get('tokens') or 0 for c in meter.calls)} if ASTRA else {})}
     return card
 
 
@@ -781,7 +813,7 @@ def main():
     new = todo_new(L) if a.auto else []
     if a.check:
         sys.exit(0 if not new and not (a.backfill and not quiet_now() and todo_backfill(L, 1)) else 1)
-    if not CA._keys():
+    if not ASTRA and not CA._keys():
         print('ANTHROPIC_API_KEY 없음 — 서버 비밀값을 넣은 뒤 다시(카드 0장)')
         return
     keys = pick_only(L, a.only) if a.only else list(new)

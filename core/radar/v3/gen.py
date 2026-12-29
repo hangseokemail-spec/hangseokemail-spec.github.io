@@ -816,7 +816,8 @@ def build(t, R, led, chains, web, K, XALL=None, EST=None):
          'kt': (kdef.get('kt') if kdef.get('fq', C['fq']) == C['fq'] else None) or [fx(x) if i_ in ktx else x for i_, x in enumerate(kt)], 'res': res, 'kpi': kp, 'Q': Q, 'g_next': g_next, 'sig': sig, 'kept': kept, 'gmove': gmove,
          'warnings': [fx(w) for w in C.get('warnings') or []], 'claims': [dict(c, text=fx(c.get('text'))) for c in C.get('claims') or []], 'watch': [fx(w) for w in C.get('watch') or []],
          'risk_new': [fx(w) for w in C.get('risk_new') or []], 'changed': [dict(c, text=fx(c.get('text'))) for c in C.get('changed') or []],
-         'call_line': fx(C.get('call_line')), 'prep': prep, 'qs': qs, 'qa_call': C.get('qa_call'), 'next_date': C.get('next_date'),
+         'call_line': fx(C.get('call_line')), 'prep': prep,
+         'log': [{'fq': c['fq'], 'lab': fq_lab(c['fq']), 'on': c['call_date'], 'changed': [{'kind': x['kind'], 'text': fx(x['text'])} for x in c['changed']]} for c in cs if c.get('fq')], 'qs': qs, 'qa_call': C.get('qa_call'), 'next_date': C.get('next_date'),
          'links': links, 'line1': line1, 'reads': reads[:4], 'after': [L['ko'] for L in after],
          'chain': {'id': (ch or {}).get('id'), 'name': (ch or {}).get('name'), 'q': (ch or {}).get('question')}, 'web': webd,
          'tenq': C.get('tenq'), **({'scout': C['scout']} if C.get('scout') else {}), 'top100': C.get('group') == 'top100', 'built': R.get('built_at'),
@@ -1171,7 +1172,7 @@ def said_parts(ko, en=''):
     한 문장에 서로 다른 전망이 둘이면 어느 쪽인지 모르므로 읽지 않는다. '~에서'와 'from' 뒤의 앞선 값은 뺀다."""
     if re.search(r'(대|릿수) [초중후]+반', ko or ''):
         got = []
-        for c in re.split(r'[,.;]|(?<=고) |(?<=며) |지만', re.sub(r'(?:\d+%대|한 자릿수) [초중후]+반에서', '', ko)):
+        for c in re.split(r'[,.;]|(?<=고) |(?<=며) |지만', re.sub(r'(?:\d+%대|한 자릿수) [초중후]+반(?: (?:역성장|성장|증가|감소|하락|상승))?에서', '', ko)):
             if a := [(int(t or 0), w) for t, w in re.findall(r'(?:(?<!\d)(\d{1,2}0)%대|한 자릿수) (초중반|중후반|초반|중반|후반)', c)]:
                 level = re.search(r'반(?:으)?로 (?:하락|감소|낮|줄|떨어|내려)', c) and not re.search(r'감소[폭율]|하락[폭률]', c)
                 got.append((a, not level and bool(re.search(r'감소|하락|역성장|줄', c))))
@@ -1347,6 +1348,20 @@ def load_firm(led, t, draft=False, old=None):
     return {**out, **keep} or None
 
 
+def this_call(pr, day):
+    """이번 발표에서 새로 안 것만: 결과가 나온 약속(done), 새로 하거나 바꾼 전망(new). 나머지는 TOP100에 쌓인다."""
+    at = lambda p: [x['change'] for x in p.get('later') or [] if x['on'] == day]
+    done = [p for p in pr if '결과' in at(p) and p['status'] in ('넘김', '맞춤', '못 미침')]
+    new = [p for p in pr if p not in done and p['status'] in ('기한 전', '늦춰짐') and (p['said_on'] == day or {'올림', '내림', '늦춤'} & set(at(p)))]
+    return {'done': done, 'new': new} if done or new else None
+
+
+def same_quarter(report, q):
+    """TOP100 보고서의 마지막 분기가 레이더의 이번 분기와 같은 매출인가."""
+    last = (report.get('quarters') or [{}])[-1].get('rev')
+    return bool(last and q.get('rev')) and abs(last / (q['rev'] * 1e8) - 1) < .01 or bool(last and q.get('rev')) and abs(last / (q['rev'] / 10) - 1) < .01
+
+
 def inside(path, root):
     a, b = os.path.realpath(path), os.path.realpath(root)
     return os.path.commonpath([a, b]) == b
@@ -1363,11 +1378,14 @@ def main():
     ap.add_argument('--pool', help='데이터풀: 회사·분기마다 자료 json을 <pool>/<T>/<fq>.json에 쌓는다(같은 분기는 새것으로)')
     ap.add_argument('--private', help='비공개 자료 폴더(답 요지·번역) — 허브 밖 --out에만 쓴다')
     ap.add_argument('--firm-draft', action='store_true', help='확인 전 회사 기록도 싣는다(시안) — 허브 밖 --out에만')
+    ap.add_argument('--book', help='TOP100의 회사 화면(쌓인 기록)을 이 폴더에 <T>.html로. 확인된 회사 기록이 있는 곳만')
+    ap.add_argument('--top100', help='TOP100 저장소(보고서의 「전망을 어떻게 읽을까」를 이번 분기와 맞을 때 싣는다)')
     a = ap.parse_args()
-    if a.firm_draft and any(o and inside(o, HUB) for o in (a.out, a.json, a.pool)):
+    FM = {}
+    if a.firm_draft and any(o and inside(o, HUB) for o in (a.out, a.json, a.pool, a.book)):
         sys.exit('확인 전 회사 기록은 허브 안에 쓰지 않는다')
     if a.private:   # 비공개판은 어떤 출력도 허브 안에 쓰지 않는다(심볼릭 링크까지 실제 경로로)
-        for o in (a.out, a.json, a.pool):
+        for o in (a.out, a.json, a.pool, a.book):
             if o and inside(o, HUB):
                 sys.exit(f'비공개판은 허브 안에 쓰지 않는다 — {o}')
     R = old.load_R(a.radar)
@@ -1430,10 +1448,17 @@ def main():
                     D['next_date'] = D['next']['date']
             if t in NO_CALL:
                 D['no_call'] = NO_CALL[t]
-            was_ = os.path.join(a.out, 'c', f'{t}.html')
-            fm_ = load_firm(a.ledger, t, a.firm_draft, page_data(was_).get('firm') if os.path.exists(was_) and not a.firm_draft else None)
+            # 레이더는 이번 분기만. 약속과 결과처럼 쌓이는 것은 TOP100의 회사 화면으로(12/29 09:03 석스님)
+            was_ = os.path.join(a.book, f'{t}.html') if a.book else ''
+            fm_ = load_firm(a.ledger, t, a.firm_draft, page_data(was_).get('firm') if os.path.exists(was_) and not a.firm_draft else None) if a.book else None
             if fm_:
-                D['firm'] = fm_
+                FM[t], D['book'] = fm_, True
+                D['now'] = this_call(fm_.get('pr') or [], D.get('call_date'))
+            rd = os.path.join(a.top100, 'data', f'{t}.json') if a.top100 else ''
+            if rd and os.path.exists(rd):   # 「전망을 어떻게 읽을까」는 이번 발표를 풀이한 글이라 레이더에. 분기가 같을 때만
+                rp = json.load(open(rd, encoding='utf-8'))
+                if D['Q'] and same_quarter(rp, D['Q'][-1]):
+                    D['read'] = (rp.get('results') or {}).get('read') or []
             D['k8'] = K8.get(t.replace('.', '-')) or []
             if a.private:
                 add_private(D, a.ledger, a.private)
@@ -1472,11 +1497,16 @@ def main():
             if a.json:
                 os.makedirs(a.json, exist_ok=True)
                 json.dump(D, open(os.path.join(a.json, f'{t}.json'), 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
-            late = max([d for p in (D.get('firm') or {}).get('pr') or [] for d in [p['said_on']] + [x['on'] for x in p.get('later') or []]], default='')
-            pf = a.pool and D.get('fq') and os.path.join(a.pool, t, f"{D['fq']}.json")
-            if pf and not (os.path.exists(pf) and late > (D.get('call_date') or late)):   # 지난 분기 보관본에 그 뒤 콜의 말을 섞지 않는다
+            log = D.pop('log', None) or []
+            if a.pool and D.get('fq'):
                 os.makedirs(os.path.join(a.pool, t), exist_ok=True)
                 json.dump(D, open(os.path.join(a.pool, t, f"{D['fq']}.json"), 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
+            if t in FM:
+                os.makedirs(a.book, exist_ok=True)
+                bk = json.dumps({**D, 'mode': 'top100', 'firm': FM[t], 'log': log}, ensure_ascii=False, separators=(',', ':')).replace('</', '<\\/')
+                open(os.path.join(a.book, f'{t}.html'), 'w', encoding='utf-8').write(
+                    tpl.replace('‹ 레이더</a>', '‹ TOP100</a>').replace('/*__D__*/{}', bk).replace('__TITLE__', f"{D['ko']} 쌓인 기록 — 기업 TOP100"))
+                json.dump(sorted(os.path.basename(f)[:-5] for f in glob.glob(os.path.join(a.book, '*.html'))), open(os.path.join(a.book, 'list.json'), 'w', encoding='utf-8'))
             js = json.dumps(D, ensure_ascii=False, separators=(',', ':')).replace('</', '<\\/')
             open(os.path.join(a.out, 'c', f'{t}.html'), 'w', encoding='utf-8').write(
                 tpl.replace('/*__D__*/{}', js).replace('__TITLE__', f"{D['ko']} {D['period'] or ''} — 실적 레이더"))
