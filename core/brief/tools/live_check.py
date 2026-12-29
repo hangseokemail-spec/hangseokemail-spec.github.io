@@ -55,6 +55,11 @@ def main():
     p = lambda d: os.path.exists(os.path.join(ROOT, 'core', 'brief', d, f'{ed}.json'))  # noqa: E731
     ok, why = verdict(ed, ix, p('locked'), p('editions'))
     print(ed, why)
+    try:   # 이미 나간 글 목록(seen.jsonl)도 여기서 새로 쓴다
+        import seen
+        print('나간 글 목록', seen.write(), '줄')
+    except Exception as e:  # noqa: BLE001
+        print(f'목록 못 씀: {type(e).__name__}: {e}'[:160])
     if not ok:
         out = os.path.join(ROOT, 'core', 'notify', 'out', f'{now:%Y%m%d-%H%M}-브리프늦음.md')
         os.makedirs(os.path.dirname(out), exist_ok=True)

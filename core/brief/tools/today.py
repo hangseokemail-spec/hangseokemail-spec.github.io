@@ -70,6 +70,19 @@ def is_publish(d):
     return d.weekday() in (1, 2, 3, 4, 5) and us_open(d - dt.timedelta(days=1))
 
 
+STUDY_FROM = dt.date(2027, 1, 2)   # 12/29 09:34 석스님 "장이 안열리는 다음날은 공부할 거리는 제공해주고.. 깊이 있게"
+
+
+def kind(d):
+    """그날 아침에 내는 것: 'rank'(미국 장이 열린 다음 날, 순위판) · 'study'(쉰 다음 날, 공부거리 한 편) · None"""
+    return 'rank' if is_publish(d) else 'study' if d >= STUDY_FROM else None
+
+
+def study_by(d):
+    """공부거리를 쓰는 쪽. 일요일 오퍼스 둘, 월요일 아스트라 둘(12/29 석스님). 휴장 때문에 생긴 토요일은 아스트라, 그 밖의 평일은 오퍼스로 앞 편과 번갈아 간다"""
+    return '아스트라' if d.weekday() in (0, 5) else '오퍼스'
+
+
 def next_publish(d, include=True):
     x = d if include else d + dt.timedelta(days=1)
     for _ in range(30):
@@ -154,6 +167,11 @@ def judge(now, date_arg=None, slot=None):
     do = pub
     if slot in (None, 'brief', 'front', 'judge', 'lock', 'release'):
         out['slot'] = slot or 'brief'
+        if slot:   # 칸을 밝힌 쪽(잠금·공개·확인)만 공부거리까지 발행일로 본다
+            out['kind'] = kind(d)
+            if out['kind'] == 'study':
+                out.update({'publish': True, 'study_by': study_by(d), 'why': '공부거리: ' + out['why']})
+                do = True
     elif slot == 'digest':
         out['slot'] = 'digest'
         if now.hour < 12:
