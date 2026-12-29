@@ -73,6 +73,8 @@ def scan(state, t, hub=None):
     qd = os.path.join(state, 'queue')
     for p in sorted(glob.glob(os.path.join(qd, '*'))):
         name = os.path.basename(p)
+        if ln and name not in ln:   # 꺼진 작업의 줄 세움 파일은 실행기가 돌리지도 지우지도 않음(12/29 firm-replay·research-hub가 '밀림'으로 되풀이 편지)
+            continue
         try:
             since = dt.datetime.fromtimestamp(os.path.getmtime(p), KST)
         except OSError:
