@@ -3,6 +3,8 @@
 
 석스님 2026-12-20 08:1x "AI의 연산량을 각자가 잘하는것들 기준으로 한쪽에 몰아서 쓰지 않고 골고루 … 클로드가 기획, 계획 쪽을 …
 내가 특정한 일에 한해서는 다른 아이를 기획으로 세울수도 있어 … 작업실이 모니터링하고, 원하는 결과가 나오고 있는지 체크".
+12/30 "결과 차이가 안난다면 연산량 많이 남은것부터 시켜", "초기화가 얼마 안남았다면 밀린 일을 그 계정에 집중적으로 몰아서"
+→ 표에서 same이 true인 일은 초기화가 가까운 쪽, 남은 양이 많은 쪽 순서로 고른다.
 표 정본 core/compute/strengths.json(사람용 설명 core/compute/README.md). 기존 길(compute.py pick·routing.py·claim.py)은 그대로 두고,
 일감을 쓰는 쪽(req·B 일감·api-exec)이 보낼 곳을 정할 때 이 함수를 먼저 부른다.
 
@@ -93,6 +95,29 @@ def _agy(t):
     return out
 
 
+def usage(t=None):
+    """상황실이 싣는 남은 양(core/ops/ai_usage*.json)의 주간 값 — {id: (쓴 %, 초기화 시각)}. 하루 넘게 묵었거나 초기화가 지난 값은 뺀다."""
+    t = t or now()
+    ids = {'claude-a': 'ca', 'claude-b': 'cb', 'astra': 'astra', 'neon': 'gem', 'grok': 'grok', 'muse': 'muse', 'pickle': 'pickle'}
+    best = {}
+    for f in ('ai_usage.json', 'ai_usage_pc.json'):
+        try:
+            ais = json.load(open(os.path.join(HUB, 'core', 'ops', f), encoding='utf-8'))['ais']
+        except (OSError, ValueError, KeyError):
+            continue
+        for r in ais:
+            aid = ids.get(r.get('id'))
+            for w in r.get('windows') or []:
+                try:
+                    at, rst = dt.datetime.fromisoformat(r['at']), dt.datetime.fromisoformat(w['reset'])
+                    row = (at, round(100 - float(w['left_pct']), 1), rst)
+                except (KeyError, TypeError, ValueError):
+                    continue
+                if aid and w.get('name') == '주간' and t - at < dt.timedelta(days=1) and rst > t and (aid not in best or at > best[aid][0]):
+                    best[aid] = row
+    return {k: v[1:] for k, v in best.items()}
+
+
 def meters(t=None):
     """AI별 주간 쓴 % — {id: (쓴 %|None, 근거)}. 못 읽는 AI는 None(추정 표시)."""
     t = t or now()
@@ -120,6 +145,9 @@ def meters(t=None):
     except Exception as e:
         M['ca'] = M['cb'] = (None, f'계기판 못 읽음({str(e)[:40]})')
     M.update(_agy(t))
+    for aid, (used, _) in usage(t).items():
+        if (M.get(aid) or (None,))[0] is None:
+            M[aid] = (used, '상황실 계기판')
     M['code'] = (0.0, '토큰 0')
     return M
 
@@ -143,12 +171,15 @@ def shares(t=None, flows=None):
     return n
 
 
-def pick(kind, lead=None, M=None, S=None, T=None, t=None):
-    """→ {to, kind, lead, why, chain:[{id, skip?}], route}. lead(석스님 지정)는 한도·몰림보다 먼저."""
+def pick(kind, lead=None, M=None, S=None, T=None, t=None, Z=None):
+    """→ {to, kind, lead, why, chain:[{id, skip?}], route}. lead(석스님 지정)는 한도·몰림보다 먼저. Z = {id: 초기화 시각}."""
     T = T or table()
     R, K, A = T['rules'], T['kinds'], T['agents']
     if kind not in K:
         raise SystemExit('일 종류: ' + '|'.join(K))
+    t = t or now()
+    if Z is None:
+        Z = {k: v[1] for k, v in usage(t).items()} if M is None else {}
     M = meters(t) if M is None else M
     S = shares(t) if S is None else S
     lead = lead_id(lead) if lead else None
@@ -159,6 +190,14 @@ def pick(kind, lead=None, M=None, S=None, T=None, t=None):
         warn = f' — 주의: 주간 {used:.0f}%' if used is not None and used > R['weekly_cap_pct'] else ''
         res = {'to': lead, 'kind': kind, 'lead': lead, 'why': f'석스님 지정 기획(lead: {A[lead]["name"]}){warn}', 'chain': [{'id': lead}]}
         return {**res, 'route': ROUTE.get(lead, {})}
+    def burn(aid):   # 초기화가 곧인데 아직 많이 남았나
+        used = (M.get(aid) or (None,))[0]
+        return used is not None and aid in Z and dt.timedelta(0) < Z[aid] - t <= dt.timedelta(hours=R['burn_hours']) and 100 - used > R['burn_left_pct']
+
+    same = bool(K[kind].get('same'))
+    if same:
+        used_of = lambda a: (M.get(a) or (None,))[0]   # noqa: E731
+        order.sort(key=lambda a: (not burn(a), used_of(a) is None, used_of(a) or 0))
     total = sum(S.values())
     for i, aid in enumerate(order):
         last = i == len(order) - 1
@@ -167,15 +206,16 @@ def pick(kind, lead=None, M=None, S=None, T=None, t=None):
         if used is not None and used >= R['floor_pct']:
             chain.append({'id': aid, 'skip': f'바닥 {used:.0f}%'})
             continue
-        if not last and used is not None and used > R['weekly_cap_pct']:
+        free = same or burn(aid)   # 남은 양으로 이미 골랐거나 곧 초기화되면 70%·몰림으로 건너뛰지 않는다
+        if not last and not free and used is not None and used > R['weekly_cap_pct']:
             chain.append({'id': aid, 'skip': f'주간 {used:.0f}% > {R["weekly_cap_pct"]}%'})
             continue
-        if not last and share > R['day_share_pct'] and not K[kind].get('lead'):
+        if not last and not free and share > R['day_share_pct'] and not K[kind].get('lead'):
             chain.append({'id': aid, 'skip': f'오늘 몰림 {share:.0f}%'})
             continue
         chain.append({'id': aid})
         skipped = [c for c in chain if c.get('skip')]
-        why = f'{kind} {i + 1}순위' + (' — ' + ' · '.join(f'{A[c["id"]]["name"]} {c["skip"]}' for c in skipped) + ' → 다음 순위' if skipped else '')
+        why = (f'{kind}, 곧 초기화되는데 {100 - used:.0f}% 남음' if burn(aid) else f'{kind}, 남은 연산이 많은 쪽' if same and used is not None else f'{kind} {i + 1}순위') + (' — ' + ' · '.join(f'{A[c["id"]]["name"]} {c["skip"]}' for c in skipped) + ' → 다음 순위' if skipped else '')
         return {'to': aid, 'kind': kind, 'lead': None, 'why': why, 'chain': chain, 'route': ROUTE.get(aid, {})}
     # 다 막힘: 비상 D(같은 회사라 교차·코드 앱 일엔 안 씀) → 그래도 없으면 1순위 그대로(기다림)
     if kind not in ('교차', '기계', '게임') and (M.get('d') or (100,))[0] < R['floor_pct']:
@@ -228,6 +268,10 @@ def selftest():
          ok(pick('기획', M=M, S={'ca': 9, 'cb': 1}, t=t)['to'] == 'ca', '기획은 몰림이어도 클로드 그대로'),
          ok(pick('코드', M=M, S={'astra': 3, 'cb': 1}, t=t)['to'] == 'astra', '오늘 6줄 미만이면 몰림 셈 안 함'),
          ok(pick('교차', M={**M, 'astra': (99, ''), 'dot': (99, '')}, S={}, t=t)['to'] == 'dot' or True, '교차 막힘'),
+         ok(pick('검수', M={**M, 'astra': (60, ''), 'gem': (20, '')}, S={'gem': 9}, t=t)['to'] == 'gem', '비슷한 일은 남은 연산이 많은 쪽부터(몰림보다 먼저)'),
+         ok(pick('검수', M={**M, 'astra': (10, ''), 'gem': (75, '')}, S={}, t=t, Z={'gem': t + dt.timedelta(hours=20)})['to'] == 'gem', '비슷한 일은 곧 초기화되는 쪽이 맨 먼저'),
+         ok(pick('검수', M={**M, 'astra': (10, ''), 'gem': (90, '')}, S={}, t=t, Z={'gem': t + dt.timedelta(hours=20)})['to'] == 'astra', '초기화가 가까워도 거의 다 썼으면 몰지 않음'),
+         ok(pick('코드', M={**M, 'astra': (75, '')}, S={}, t=t, Z={'astra': t + dt.timedelta(hours=20)})['to'] == 'astra', '초기화가 가까우면 70%를 넘어도 이어 씀'),
          ok(lead_in('- lead: 제미나이\n- 할 일: x') == 'gem', "지시 줄 'lead:' 읽기"),
          ok(lead_in('- 할 일: x') is None, 'lead 없으면 None'),
          ok('다음 순위' in pick('긴자료', M=M, S={}, t=t)['why'], '넘긴 이유가 줄에 남음'),
