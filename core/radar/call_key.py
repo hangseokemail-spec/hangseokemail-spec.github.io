@@ -12,6 +12,7 @@
 import copy
 import argparse, glob, hashlib, json, os, re, sys, time
 from concurrent.futures import ThreadPoolExecutor
+from threading import Lock
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
@@ -51,6 +52,9 @@ ASK = """너는 미국 기업의 실적 발표를 처음 공부하는 사람에�
 
 답은 JSON 하나만: {"회사 티커": {"head":"","points":[{"t":"","n":{"lab":"","was":"","was_at":"","now":"","now_at":""},"x":"","so":"","tone":""}],"ask":[{"who":"","q":"","a":"","dodge":false}],"changed":[],"watch":[]}}
 """
+
+
+LOCK = Lock()
 
 
 def jl(p, d=None):
@@ -105,12 +109,15 @@ def sig(c):
 def todo(L, S, only=None):
     R = jl(os.path.join(S, 'data', 'reports.json'), {})
     names = list(R)
-    have, out = cards(L), []
+    have, out, tried = cards(L), [], jl(os.path.join(S, 'data', 'calls', '_tries.json'), {}) or {}
     for t in names:
         if (only and t not in only) or t not in have:
             continue
         c = jl(have[t]) or {}
         old = jl(os.path.join(S, 'data', 'calls', t + '.json'), {})
+        k = tried.get(t) or {}
+        if not only and k.get('src') == sig(c) and k.get('n', 0) >= 3:
+            continue                 # 같은 콜로 세 번 못 실었으면 새 콜까지 쉰다
         if only or old.get('src') != sig(c):
             txt, c = pack(L, t, have[t], (R[t] or {}).get('ko') or '')
             if txt:
@@ -245,6 +252,18 @@ class Meter:
         self.calls = []
 
 
+def miss(site, t, src, bad):
+    """못 실은 회사와 까닭을 적어 둔다(까닭은 자리와 규칙뿐)"""
+    p = os.path.join(site, 'data', 'calls', '_tries.json')
+    with LOCK:
+        d = jl(p, {}) or {}
+        k = d.get(t) or {}
+        d[t] = {'src': src, 'n': (k.get('n', 0) if k.get('src') == src else 0) + 1, 'why': [f'{x} {w}'[:80] for x, w in bad[:6]]}
+        os.makedirs(os.path.dirname(p), exist_ok=True)
+        with open(p, 'w', encoding='utf-8') as f:
+            json.dump(d, f, ensure_ascii=False, indent=1)
+
+
 def group(a, items, meter):
     done = 0
     try:
@@ -272,6 +291,7 @@ def group(a, items, meter):
         d = keep(got.get(t) or {}, fix[t])
         if not d:
             print(f'  {t}: 싣지 않음')
+            miss(a.site, t, sig(c), fix[t])
             continue
         doc = {'t': t, 'fq': c.get('fiscal_q'), 'date': c.get('call_date'), **{k: d.get(k) for k in ('head', 'points', 'ask', 'changed', 'watch')}, 'src': sig(c)}
         os.makedirs(os.path.join(a.site, 'data', 'calls'), exist_ok=True)
@@ -289,7 +309,7 @@ def main():
     ap.add_argument('--site', required=True)
     ap.add_argument('--only')
     ap.add_argument('--max', type=int, default=100)
-    ap.add_argument('--minutes', type=int, default=45)
+    ap.add_argument('--minutes', type=int, default=12)
     a = ap.parse_args()
     L = todo(a.ledger, a.site, set(a.only.split(',')) if a.only else None)[:a.max]
     print(f'어닝콜 핵심: 쓸 회사 {len(L)}곳 {" ".join(t for t, _, _ in L[:12])}')
