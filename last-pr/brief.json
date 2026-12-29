@@ -1,11 +1,11 @@
 {
- "at": "2026-12-29T13:24:22+09:00",
+ "at": "2026-12-29T13:57:20+09:00",
  "main": false,
- "commit": "5c2ed74bb1c0",
- "hash": "82b645da577dea54",
- "ok": true,
- "parts": 6,
- "ended": true,
+ "commit": "65f3efed75e1",
+ "hash": "d553cc9eea15050d",
+ "ok": false,
+ "parts": 5,
+ "ended": false,
  "where": "actions",
  "list": [
   {
@@ -158,49 +158,14 @@
   {
    "engine": "chromium",
    "lv": "알림",
-   "k": "문단 속 낱말이 줄에서 갈라짐",
-   "a": "div.tx>p",
-   "b": "",
-   "n": 1,
-   "known": false,
-   "sizes": {
-    "아이폰-클로드앱": 1
-   },
-   "ex": [
-    {
-     "size": "아이폰-클로드앱",
-     "url": "/brief/?file=../core/brief/sample/study.json#front/2026-12-27/5",
-     "trail": "모두 읽음표지로",
-     "live": false,
-     "t": "매출원가는 15% / 만 늘었다.",
-     "t2": "",
-     "px": 0,
-     "box": [
-      60,
-      1405,
-      250,
-      50
-     ],
-     "off": [
-      0,
-      0
-     ],
-     "shot": "brief-chromium-아이폰-클로드앱-0310.jpg",
-     "frame": ""
-    }
-   ]
-  },
-  {
-   "engine": "webkit",
-   "lv": "알림",
    "k": "그림 속 선과 겹침",
    "a": "g>text",
    "b": "svg>line",
    "n": 27,
    "known": false,
    "sizes": {
-    "아이폰-390": 3,
     "아이폰-클로드앱": 3,
+    "아이폰-390": 3,
     "아이패드-사파리": 6,
     "아이패드11": 6,
     "윈도우-1690": 3,
@@ -208,82 +173,7 @@
    },
    "ex": [
     {
-     "size": "아이폰-390",
-     "url": "/brief/#front/2026-12-25",
-     "trail": "",
-     "live": false,
-     "t": "1",
-     "t2": "",
-     "px": 4.7,
-     "box": [
-      228,
-      697,
-      0,
-      7
-     ],
-     "off": [
-      0,
-      0
-     ],
-     "shot": "brief-webkit-아이폰-390-0064.jpg",
-     "frame": ""
-    }
-   ]
-  },
-  {
-   "engine": "webkit",
-   "lv": "알림",
-   "k": "문단 속 낱말이 줄에서 갈라짐",
-   "a": "div.fk>p",
-   "b": "",
-   "n": 1,
-   "known": false,
-   "sizes": {
-    "아이폰-클로드앱": 1
-   },
-   "ex": [
-    {
      "size": "아이폰-클로드앱",
-     "url": "/brief/#front/2026-12-25",
-     "trail": "총평 전문 읽기",
-     "live": false,
-     "t": "P 동일가중 ETF / 도 12/24 종가",
-     "t2": "",
-     "px": 0,
-     "box": [
-      18,
-      3358,
-      318,
-      52
-     ],
-     "off": [
-      0,
-      0
-     ],
-     "shot": "brief-webkit-아이폰-클로드앱-0066.jpg",
-     "frame": ""
-    }
-   ]
-  },
-  {
-   "engine": "chromium",
-   "lv": "알림",
-   "k": "그림 속 선과 겹침",
-   "a": "g>text",
-   "b": "svg>line",
-   "n": 27,
-   "known": false,
-   "sizes": {
-    "아이폰-390": 3,
-    "아이폰-클로드앱": 3,
-    "아이패드-사파리": 6,
-    "아이패드11": 6,
-    "윈도우-1690": 3,
-    "윈도우-낮음": 6
-   },
-   "ex": [
-    {
-     "size": "아이폰-390",
      "url": "/brief/#front/2026-12-25",
      "trail": "",
      "live": false,
@@ -292,15 +182,15 @@
      "px": 4.9,
      "box": [
       228,
-      697,
+      775,
       0,
-      7
+      6
      ],
      "off": [
       0,
       0
      ],
-     "shot": "brief-chromium-아이폰-390-0064.jpg",
+     "shot": "brief-chromium-아이폰-클로드앱-0064.jpg",
      "frame": ""
     }
    ]
@@ -375,7 +265,77 @@
       0,
       0
      ],
-     "shot": "brief-webkit-아이패드-클로드앱-낮음-0065.jpg",
+     "shot": "brief-webkit-아이패드-클로드앱-낮음-0067.jpg",
+     "frame": ""
+    }
+   ]
+  },
+  {
+   "engine": "webkit",
+   "lv": "알림",
+   "k": "문단 속 낱말이 줄에서 갈라짐",
+   "a": "div.fk>p",
+   "b": "",
+   "n": 1,
+   "known": false,
+   "sizes": {
+    "아이폰-390-높음": 1
+   },
+   "ex": [
+    {
+     "size": "아이폰-390-높음",
+     "url": "/brief/#front/2026-12-25",
+     "trail": "총평 전문 읽기",
+     "live": false,
+     "t": "P 동일가중 ETF / 도 12/24 종가",
+     "t2": "",
+     "px": 0,
+     "box": [
+      18,
+      3358,
+      318,
+      52
+     ],
+     "off": [
+      0,
+      0
+     ],
+     "shot": "brief-webkit-아이폰-390-높음-0065.jpg",
+     "frame": ""
+    }
+   ]
+  },
+  {
+   "engine": "webkit",
+   "lv": "알림",
+   "k": "문단 속 낱말이 줄에서 갈라짐",
+   "a": "div.hx-orig>p",
+   "b": "",
+   "n": 1,
+   "known": false,
+   "sizes": {
+    "아이패드-클로드앱": 1
+   },
+   "ex": [
+    {
+     "size": "아이패드-클로드앱",
+     "url": "/brief/#hot/2026-12-25",
+     "trail": "원문과 출처 5번",
+     "live": false,
+     "t": "서버용 모듈 현물가 / 가 계약가 아래로",
+     "t2": "",
+     "px": 0,
+     "box": [
+      119,
+      137,
+      1141,
+      41
+     ],
+     "off": [
+      0,
+      0
+     ],
+     "shot": "brief-webkit-아이패드-클로드앱-0135.jpg",
      "frame": ""
     }
    ]
@@ -386,14 +346,14 @@
    "k": "그림 속 선과 겹침",
    "a": "g>text",
    "b": "svg>line",
-   "n": 29,
+   "n": 28,
    "known": false,
    "sizes": {
     "아이폰-320": 3,
     "아이폰-390": 3,
     "아이패드-클로드앱": 3,
     "아이패드-사파리": 6,
-    "아이폰-430": 4,
+    "아이폰-430": 3,
     "윈도우-1920": 3,
     "윈도우-작음": 7
    },
@@ -522,7 +482,7 @@
       0,
       0
      ],
-     "shot": "brief-webkit-아이폰-320-0064.jpg",
+     "shot": "brief-webkit-아이폰-320-0066.jpg",
      "frame": ""
     }
    ]
@@ -557,7 +517,7 @@
       0,
       0
      ],
-     "shot": "brief-webkit-아이폰-320-0064.jpg",
+     "shot": "brief-webkit-아이폰-320-0066.jpg",
      "frame": ""
     }
    ]
@@ -592,7 +552,7 @@
       0,
       0
      ],
-     "shot": "brief-webkit-아이패드-사파리-0161.jpg",
+     "shot": "brief-webkit-아이패드-사파리-0160.jpg",
      "frame": ""
     }
    ]
@@ -633,41 +593,6 @@
       0
      ],
      "shot": "brief-chromium-아이폰-375-낮음-0063.jpg",
-     "frame": ""
-    }
-   ]
-  },
-  {
-   "engine": "chromium",
-   "lv": "알림",
-   "k": "문단 속 낱말이 줄에서 갈라짐",
-   "a": "div.tx>p",
-   "b": "",
-   "n": 1,
-   "known": false,
-   "sizes": {
-    "아이폰-320": 1
-   },
-   "ex": [
-    {
-     "size": "아이폰-320",
-     "url": "/brief/?file=../core/brief/sample/study.json#front/2026-12-27/5",
-     "trail": "모두 읽음표지로",
-     "live": false,
-     "t": "매출원가는 15% / 만 늘었다.",
-     "t2": "",
-     "px": 0,
-     "box": [
-      60,
-      1400,
-      228,
-      45
-     ],
-     "off": [
-      0,
-      0
-     ],
-     "shot": "brief-chromium-아이폰-320-0306.jpg",
      "frame": ""
     }
    ]
