@@ -68,7 +68,7 @@ def make(src, out, plan=None):
         arts = [({**front["study"], "rank": 1}, study(front, plan))]
     else:
         arts = [(a, viz.caption(plan.get(str(a["rank"]))) + viz.body(a, plan.get(str(a["rank"])))) for a in sorted(front["hot"], key=lambda a: a["rank"])[:MAX]]
-    todo = [{"key": key(date, a["title"]), "rank": a["rank"], "title": a["title"], "tags": tags(a), "html": text + foot()}
+    todo = [{"key": key(date, a["title"]), "rank": a["rank"], "title": a["title"], "tags": tags(a), "html": text}
             for a, text in arts if key(date, a["title"]) not in had]
     src_of = {key(date, a["title"]): a for a, _ in arts}
     for t in todo:
