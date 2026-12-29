@@ -9166,6 +9166,37 @@
    "note": "12/19 전략실 — earnings 편지 20261218-1817: 발표 당일·다음 날 녹취를 15분마다(09시부터 — 06~09시 ROIC·Equibles 계정 A 잠금 core/ops/quota.json 지킴). 받으면 radar-api-card가 after로 이어 카드 → radar-rebuild → 새 틀까지 손 없이."
   },
   {
+   "name": "radar-new-calls",
+   "lane": "signal",
+   "priority": 7,
+   "repo": "seoks-ledger",
+   "cron": [
+    "25 10,14 * * *"
+   ],
+   "skip_if": "python3 \"$RUNNER_HUB/core/radar/due_calls.py\" --hub \"$RUNNER_HUB\" --ledger . --stage new --check",
+   "log_skip": false,
+   "cmd": [
+    "python3 \"$RUNNER_HUB/core/earnings/collect.py\" --ledger . --tickers \"$(python3 \"$RUNNER_HUB/core/radar/due_calls.py\" --hub \"$RUNNER_HUB\" --ledger . --stage new)\" --back 3 --no-drive --state \"$RUNNER_ROOT/state/earnings\""
+   ],
+   "timeout_min": 20,
+   "nice": 15,
+   "env_opt": [
+    "EQUIBLES_KEY",
+    "ALPHAVANTAGE_KEY",
+    "SEC_UA"
+   ],
+   "commit": {
+    "paths": [
+     "digest/calls"
+    ],
+    "message": "새로 지켜보는 회사의 콜 받기 {kst_date} {kst_hm}(서버 radar-new-calls)"
+   },
+   "where": "server",
+   "mem_mb": 40,
+   "mem_src": "추정",
+   "note": "12/29 13:18 석스님이 고르신 다섯 변화(보안, 바이오, 자율주행차, 휴머노이드 로봇, 우주)의 미국 회사. chains.json scouts에 적은 회사 가운데 콜이 하나도 없는 곳을 하루 두 번, 세 곳씩 최근 네 번치까지 받는다. 다 받으면 스스로 쉰다. AI를 부르지 않는다."
+  },
+  {
    "name": "agent-tasks",
    "lane": "codex",
    "repo": "hangseokemail-spec.github.io",
@@ -11822,7 +11853,8 @@
     "10 22 * * *"
    ],
    "after": [
-    "radar-call-chase:changed"
+    "radar-call-chase:changed",
+    "radar-new-calls:changed"
    ],
    "watch": [
     {

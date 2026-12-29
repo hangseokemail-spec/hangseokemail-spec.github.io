@@ -1,6 +1,6 @@
 {
  "version": 1,
- "asof": "2026-12-27",
+ "asof": "2026-12-29",
  "owner": "radar-universe",
  "note": "실적 레이더 명부 하나. group top100(시총 100위·실에 집 있음) · outside(100위 중 실 밖 — 동종 비교) · core(100위 밖 실 핵심). home = 회사 한 장 기본 자리(chains.json home), also = 보조 자리. 순위 출처 TOP100 표(seoks.app/top100/data/top100.json). 순위 변동: 매달 첫 미국 거래일, 들어오기 95위 안, 나가기 110위 밖 2달 연속(실 마디 회사는 core로 남음, 아니면 92일 더). 코드 core/radar/universe.py.",
  "source": {
@@ -13,7 +13,7 @@
   "top100": 96,
   "outside": 4,
   "core": 35,
-  "scout": 5,
+  "scout": 15,
   "core_private": 2
  },
  "outside": [
@@ -1480,6 +1480,30 @@
    "why": "업무 앱 마디 — 100위 밖 실 회사"
   },
   {
+   "ticker": "OKTA",
+   "name": "옥타",
+   "en": null,
+   "rank": null,
+   "home": "ai_use/data",
+   "also": [],
+   "group": "core",
+   "since": "2026-12-29",
+   "why": "변화 관찰 — 사람과 AI의 로그인을 지키는 보안",
+   "scout": "사람과 AI의 로그인을 지키는 보안"
+  },
+  {
+   "ticker": "ZS",
+   "name": "지스케일러",
+   "en": null,
+   "rank": null,
+   "home": "ai_use/data",
+   "also": [],
+   "group": "core",
+   "since": "2026-12-29",
+   "why": "변화 관찰 — 인터넷으로 오가는 회사 데이터를 지키는 보안",
+   "scout": "인터넷으로 오가는 회사 데이터를 지키는 보안"
+  },
+  {
    "ticker": "BKNG",
    "name": "부킹",
    "en": null,
@@ -1580,6 +1604,18 @@
    "scout": "심장병을 RNA 약으로 치료하기"
   },
   {
+   "ticker": "MRNA",
+   "name": "모더나",
+   "en": null,
+   "rank": null,
+   "home": "health/pharma",
+   "also": [],
+   "group": "core",
+   "since": "2026-12-29",
+   "why": "변화 관찰 — 사람마다 맞춘 암 백신",
+   "scout": "사람마다 맞춘 암 백신"
+  },
+  {
    "ticker": "BSX",
    "name": "보스턴사이언티픽",
    "en": null,
@@ -1649,6 +1685,66 @@
    "scout": "당뇨 환자의 자동 인슐린 투여"
   },
   {
+   "ticker": "GH",
+   "name": "가던트헬스",
+   "en": null,
+   "rank": null,
+   "home": "health/device",
+   "also": [],
+   "group": "core",
+   "since": "2026-12-29",
+   "why": "변화 관찰 — 피 검사로 암을 먼저 찾기",
+   "scout": "피 검사로 암을 먼저 찾기"
+  },
+  {
+   "ticker": "TWST",
+   "name": "트위스트바이오",
+   "en": null,
+   "rank": null,
+   "home": "health/tools",
+   "also": [],
+   "group": "core",
+   "since": "2026-12-29",
+   "why": "변화 관찰 — 신약 연구에 쓰는 DNA를 만들어 주기",
+   "scout": "신약 연구에 쓰는 DNA를 만들어 주기"
+  },
+  {
+   "ticker": "RKLB",
+   "name": "로켓랩",
+   "en": null,
+   "rank": null,
+   "home": "economy/aero",
+   "also": [],
+   "group": "core",
+   "since": "2026-12-29",
+   "why": "변화 관찰 — 위성을 자주 싸게 쏘아 올리는 로켓",
+   "scout": "위성을 자주 싸게 쏘아 올리는 로켓"
+  },
+  {
+   "ticker": "PL",
+   "name": "플래닛랩스",
+   "en": null,
+   "rank": null,
+   "home": "economy/aero",
+   "also": [],
+   "group": "core",
+   "since": "2026-12-29",
+   "why": "변화 관찰 — 날마다 지구를 찍는 위성과 우주 데이터센터 시험",
+   "scout": "날마다 지구를 찍는 위성과 우주 데이터센터 시험"
+  },
+  {
+   "ticker": "ASTS",
+   "name": "AST 스페이스모바일",
+   "en": null,
+   "rank": null,
+   "home": "economy/aero",
+   "also": [],
+   "group": "core",
+   "since": "2026-12-29",
+   "why": "변화 관찰 — 휴대전화에 바로 닿는 위성 통신",
+   "scout": "휴대전화에 바로 닿는 위성 통신"
+  },
+  {
    "ticker": "CGNX",
    "name": "코그넥스",
    "en": null,
@@ -1659,6 +1755,30 @@
    "since": "2026-12-23",
    "why": "변화 관찰 — 공장의 AI 눈(기계 시각)",
    "scout": "공장의 AI 눈(기계 시각)"
+  },
+  {
+   "ticker": "TER",
+   "name": "테라다인",
+   "en": null,
+   "rank": null,
+   "home": "economy/parts",
+   "also": [],
+   "group": "core",
+   "since": "2026-12-29",
+   "why": "변화 관찰 — 사람과 함께 일하는 로봇 팔",
+   "scout": "사람과 함께 일하는 로봇 팔"
+  },
+  {
+   "ticker": "AUR",
+   "name": "오로라",
+   "en": null,
+   "rank": null,
+   "home": "economy/freight",
+   "also": [],
+   "group": "core",
+   "since": "2026-12-29",
+   "why": "변화 관찰 — 사람 없이 달리는 화물 트럭",
+   "scout": "사람 없이 달리는 화물 트럭"
   }
  ]
 }
