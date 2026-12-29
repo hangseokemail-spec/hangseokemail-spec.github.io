@@ -9251,12 +9251,20 @@
    "cron": [
     "25 10,14 * * *"
    ],
+   "watch": [
+    {
+     "repo": "hangseokemail-spec.github.io",
+     "paths": [
+      "core/runner/kick/radar-new-calls.txt"
+     ]
+    }
+   ],
    "skip_if": "python3 \"$RUNNER_HUB/core/radar/due_calls.py\" --hub \"$RUNNER_HUB\" --ledger . --stage new --check",
    "log_skip": false,
    "cmd": [
     "python3 \"$RUNNER_HUB/core/earnings/collect.py\" --ledger . --tickers \"$(python3 \"$RUNNER_HUB/core/radar/due_calls.py\" --hub \"$RUNNER_HUB\" --ledger . --stage new)\" --back 3 --no-drive --state \"$RUNNER_ROOT/state/earnings\""
    ],
-   "timeout_min": 20,
+   "timeout_min": 40,
    "nice": 15,
    "env_opt": [
     "EQUIBLES_KEY",
@@ -9272,7 +9280,7 @@
    "where": "server",
    "mem_mb": 40,
    "mem_src": "추정",
-   "note": "12/29 13:18 석스님이 고르신 다섯 변화(보안, 바이오, 자율주행차, 휴머노이드 로봇, 우주)의 미국 회사. chains.json scouts에 적은 회사 가운데 콜이 하나도 없는 곳을 하루 두 번, 세 곳씩 최근 네 번치까지 받는다. 다 받으면 스스로 쉰다. AI를 부르지 않는다."
+   "note": "12/29 13:18 석스님이 고르신 다섯 변화(보안, 바이오, 자율주행차, 휴머노이드 로봇, 우주)의 미국 회사. chains.json scouts에 적은 회사 가운데 콜이 하나도 없는 곳을 하루 두 번, 여덟 곳씩 최근 네 번치까지 받는다. 다 받으면 스스로 쉰다. AI를 부르지 않는다."
   },
   {
    "name": "radar-onepage",
@@ -10407,9 +10415,7 @@
     "radar-api-card:changed"
    ],
    "once": "2026-12-12T09:45",
-   "once_until": "2026-12-12T12:41",
-   "enabled": false,
-   "fin_stop": "2026-12-28T20:07+09:00"
+   "once_until": "2026-12-12T12:41"
   },
   {
    "name": "radar-qa-deep",
