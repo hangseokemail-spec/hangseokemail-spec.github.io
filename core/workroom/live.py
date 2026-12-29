@@ -101,14 +101,18 @@ def use_row(r, ids=('astra', 'neon', 'claude-a')):
     return {'id': r['id'], 'how': '공식', 'at': t.isoformat(timespec='seconds'), 'windows': w, **({'miss': {'at': None, 'why': ''}} if r.get('miss') else {})}
 
 
+# 컴퓨터가 아니라 AI 하나의 사용량만 보내는 곳: 제미나이 채팅은 석스님 크롬의 확장(core/workroom/ext), 뮤즈는 스스로 한 시간마다, 피클은 앱 화면을 읽는 쪽
+SEEN = {'web-gemini': 'neon-chat', 'self-muse': 'muse', 'self-pickle': 'pickle'}
+
+
 def save_scan(L, body):
     """기기가 보낸 한 장을 받는다. 모양이 틀리면 ValueError."""
     dev = str(body.get('device') or '')
-    if dev == 'web-gemini':   # 석스님 크롬의 작은 확장(core/workroom/ext)이 제미나이 사용량 화면에서 본 값. 컴퓨터 자리에는 넣지 않는다
-        r = use_row(body.get('seen') or {}, ('neon-chat',))
+    if dev in SEEN:
+        r = use_row(body.get('seen') or {}, (SEEN[dev],))
         if not r:
             raise ValueError('사용량 모양이 틀림')
-        write(os.path.join(bdir(L), 'usage-web-gemini.json'), {'at': datetime.now(KST).isoformat(timespec='seconds'), 'ais': [r]})
+        write(os.path.join(bdir(L), f'usage-{dev}.json'), {'at': datetime.now(KST).isoformat(timespec='seconds'), 'ais': [r]})
         return {'ok': True}
     if not DEV.match(dev) or not isinstance(body.get('run'), list):
         raise ValueError('기기 이름이나 모양이 틀림')
@@ -340,4 +344,5 @@ def check(L, st):
     bad = [w for w in AIS if bool(n[w]) != (shown[w]['state'] == 'work')] + [w for w in ('ca', 'cb') if n[w] and shown[w]['state'] not in ('work', 'meet', 'sleep')]
     return {'ok': not bad, 'at': datetime.now(KST).isoformat(timespec='seconds'), 'real': n, 'shown': shown, 'bad': bad, 'waiting': len(c['wait']),
             'links': [{k: x[k] for k in ('name', 'at', 'state', 'n')} for x in c['links']],
-            'web_at': (load(os.path.join(bdir(L), 'usage-web-gemini.json'), {}) or {}).get('at')}   # 크롬 확장의 마지막 소식(시각만, 값은 잠긴 화면에서만)
+            'web_at': (load(os.path.join(bdir(L), 'usage-web-gemini.json'), {}) or {}).get('at'),   # 크롬 확장의 마지막 소식(시각만, 값은 잠긴 화면에서만)
+            'self_at': {w: (load(os.path.join(bdir(L), f'usage-{d}.json'), {}) or {}).get('at') for d, w in SEEN.items() if w != 'neon-chat'}}   # 뮤즈와 피클이 마지막으로 보낸 시각
