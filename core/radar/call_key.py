@@ -3,7 +3,7 @@
 
 읽는 것(비공개 장부): radar/cards_api의 가장 새 카드 + radar/calls_ko의 문답 요지. 문답 요지가 없는 새 콜은 녹취 정리본(digest/calls)의 문답을 바로 읽는다.
 쓰는 것(공개): top100 저장소 data/calls/<티커>.json. 원문 인용은 싣지 않는다.
-  {t, fq, date, head, points:[{t, x, so, tone:up|dn|mix}]×4, ask:[{who, q, a, dodge}]×3, changed:[..], watch:[..], src}
+  {t, fq, date, head, points:[{t, n:{lab, was, was_at, now, now_at}, x, so, tone:up|dn|mix}]×4, ask:[{who, q, a, dodge}]×3, changed:[..], watch:[..], src}
 검사: 칸 수, 글자 수, 숫자가 읽은 글에 있는지, 주가와 투자 의견이 없는지. 틀리면 그 회사만 까닭과 함께 한 번 더 묻고, 그래도 틀린 줄은 뺀다. 남는 것이 모자라면 싣지 않고 앞 판을 둔다.
 
   python3 core/radar/call_key.py todo --ledger L --site S          # 할 회사가 있으면 1을 찍고 0으로 끝남(skip_if는 --check)
@@ -16,27 +16,30 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 from qa_check import en_numbers, ko_numbers, num_in
 
-V = 1          # 틀이나 지시를 바꾸면 올린다. 올리면 모두 다시 쓴다
+V = 2          # 틀이나 지시를 바꾸면 올린다. 올리면 모두 다시 쓴다
 PER = 3        # 한 번에 묻는 회사 수
 BAN = re.compile(r'목표\s?주가|투자\s?의견|매수|매도|저평가|고평가|주가가|주가는|주가를|역풍|순풍|헤드윈드|테일윈드|시사한다|주목된다|눈길을')
+BASE = re.compile(r'1년 전|전년|지난해|작년|직전|지난|전분기|앞 분기|이전|연평균|매년|해마다|같은 기간|분기보다|분기의|년보다|년의|년 대비|보다|에서|사상|시장 전체')
+RATE = re.compile(r'%[^.]{0,16}(?:늘|줄|증가|감소|성장|올|오르|내리|떨어)|(?:증가율|성장률|증가|감소|성장)[^.]{0,14}%')   # 늘고 준 비율. 무엇과 견준 것인지 있어야 한다
 DODGE = re.compile(r'답하지 않|밝히지 않|말하지 않|내놓지 않|피했|미뤘|언급하지 않|공개하지 않')
 
 ASK = """너는 미국 기업의 실적 발표를 처음 공부하는 사람에게 풀어 주는 기자다. 아래 회사마다 가장 최근 어닝콜(실적 발표 뒤 경영진이 투자자와 나눈 대화)의 요지가 있다. 그 글만 근거로 회사마다 한 화면에 들어갈 핵심을 쓴다.
 
 칸
-- head: 이 어닝콜을 한 문장으로. 46자 이하. 회사가 무엇을 말했고 그래서 무엇이 달라지는지.
+- head: 이 어닝콜을 한 문장으로. 46자 이하. 회사가 무엇을 말했고 그래서 무엇이 달라지는지. '회사는' 대신 회사 이름을 쓴다. 숫자를 넣으면 그 숫자를 points에서도 설명한다.
 - points: 정확히 4개. 중요한 순서. 적어도 하나는 나빠졌거나 걱정되는 것.
   - t: 제목 20자 이하(명사구나 짧은 말).
-  - x: 무슨 말을 했나. 한두 문장, 60~105자. 숫자를 하나 이상 넣고, 무엇과 견준 것인지(1년 전, 직전 분기, 지난 전망) 함께 쓴다.
+  - n: 이 항목을 대표하는 숫자 하나. {"lab":"무슨 숫자인지 16자 이하","was":"앞의 값","was_at":"앞의 값이 언제나 무엇인지 12자 이하","now":"지금 값이나 전망","now_at":"지금 값이 언제나 무엇인지 12자 이하"}. was와 now는 같은 잣대, 같은 단위여야 하고(이익률과 이익률, 1년 전 대비 성장률과 1년 전 대비 성장률) 14자 이하의 숫자다(47.9%, 45~46%, $11.1B, 15곳). 견줄 앞의 값이 자료에 없으면 was와 was_at을 ""로 둔다. 숫자로 말하기 어려운 항목이면 n을 null로. 넷 가운데 적어도 셋은 숫자가 있어야 하고, 앞뒤를 견줄 수 있는 숫자를 먼저 고른다.
+  - x: 무슨 말을 했나. 한 문장, 40~80자. 늘고 준 비율에는 무엇과 견준 것인지(1년 전, 직전 분기, 지난 전망)를 꼭 쓴다. 왜 좋거나 나쁜지 알 수 있게 앞의 값도 쓴다(예: 9월 분기 12%에서 12월 분기 7~10%로 낮아진다).
   - so: 그래서 매출이나 이익에 무엇이 달라지나. 한 문장, 55자 이하. x를 되풀이하지 않는다.
-  - tone: up(좋아짐) | dn(나빠짐) | mix(섞임)
+  - tone: up(좋아짐) | dn(나빠짐) | mix(섞임, 또는 아직 계획일 뿐인 것)
 - ask: 정확히 3개. 투자자들이 가장 궁금해한 것. 같은 주제를 두 번 넣지 않고 points와도 되도록 겹치지 않게 한다.
   - who: 물은 곳의 한글 이름(예: 골드만삭스). 모르면 "".
   - q: 물음 한 문장, 45자 이하.
   - a: 경영진의 답. 한두 문장, 95자 이하. 누가 답했는지는 쓰지 않아도 된다.
   - dodge: 핵심을 답하지 않고 넘어갔으면 true. true면 a에 무엇을 답하지 않았는지 적는다.
 - changed: 지난 분기와 견줘 달라진 말 0~2개. 한 문장, 60자 이하. 자료에 지난 분기와 견준 내용이 없으면 [].
-- watch: 다음 발표에서 볼 숫자 2개. 28자 이하의 짧은 말. 가능하면 기준이 되는 숫자를 넣는다.
+- watch: 다음 발표에서 볼 숫자 2개. 짧은 말. 회사가 내놓은 전망 숫자를 꼭 넣고, 비율이면 무엇과 견준 것인지도 쓴다(예: 4분기 매출 1년 전보다 7~10% 증가). 34자 이하.
 
 글
 - 한국어 한다체, 문장은 '~다'로 끝맺는다(t와 watch는 빼고). 짧고 쉽게.
@@ -45,7 +48,7 @@ ASK = """너는 미국 기업의 실적 발표를 처음 공부하는 사람에�
 - '상당한', '긍정적인', '견조한' 같은 애매한 말, 주가, 목표 주가, 사거나 팔라는 말, 줄표(—)와 가운뎃점(·) 나열은 쓰지 않는다.
 - 회사가 한 말과 사실을 가른다. 전망과 주장은 '회사는 ~로 본다'처럼 쓴다.
 
-답은 JSON 하나만: {"회사 티커": {"head":"","points":[{"t":"","x":"","so":"","tone":""}],"ask":[{"who":"","q":"","a":"","dodge":false}],"changed":[],"watch":[]}}
+답은 JSON 하나만: {"회사 티커": {"head":"","points":[{"t":"","n":{"lab":"","was":"","was_at":"","now":"","now_at":""},"x":"","so":"","tone":""}],"ask":[{"who":"","q":"","a":"","dodge":false}],"changed":[],"watch":[]}}
 """
 
 
@@ -66,12 +69,12 @@ def cards(L):
     return out
 
 
-def pack(L, t, p):
+def pack(L, t, p, ko=''):
     """아스트라에게 줄 글. (글, 카드)"""
     c = jl(p)
     if not c:
         return None, None
-    o = [f'### {t} 회계 {c.get("fiscal_q")} 발표 {c.get("call_date")}', '[사실]']
+    o = [f'### {t} {ko} 회계 {c.get("fiscal_q")} 발표 {c.get("call_date")}', '[사실]']
     o += [f'- {x.get("ko")}' for x in c.get('facts') or []]
     o += ['[달라진 것]'] + [f'- ({x.get("kind")}) {x.get("text")}' for x in c.get('changed') or []]
     o += ['[회사 전망]'] + [f'- {x.get("item")}: {x.get("value")} (지난 전망 대비 {x.get("vs_prev") or "모름"})' for x in c.get('guide') or []]
@@ -99,7 +102,8 @@ def sig(c):
 
 
 def todo(L, S, only=None):
-    names = list(jl(os.path.join(S, 'data', 'reports.json'), {}))
+    R = jl(os.path.join(S, 'data', 'reports.json'), {})
+    names = list(R)
     have, out = cards(L), []
     for t in names:
         if (only and t not in only) or t not in have:
@@ -107,10 +111,15 @@ def todo(L, S, only=None):
         c = jl(have[t]) or {}
         old = jl(os.path.join(S, 'data', 'calls', t + '.json'), {})
         if only or old.get('src') != sig(c):
-            txt, c = pack(L, t, have[t])
+            txt, c = pack(L, t, have[t], (R[t] or {}).get('ko') or '')
             if txt:
                 out.append((t, txt, c))
     return out
+
+
+def unit(s):
+    """숫자를 뺀 나머지. 앞뒤 값의 단위가 같은지 본다"""
+    return re.sub(r'[\d.,~\s+\-−]|약|이상|이하|넘게|초과|미만|정도', '', s)
 
 
 def faults(d, txt):
@@ -128,8 +137,13 @@ def faults(d, txt):
         m = BAN.search(s)
         if m:
             bad.append((at, f'쓰지 않는 말: {m.group(0)}'))
+        if RATE.search(s) and not BASE.search(s):
+            bad.append((at, '늘고 준 비율이 무엇과 견준 것인지 없음'))
         if '—' in s:
             bad.append((at, '줄표를 씀'))
+        figures(at, s)
+
+    def figures(at, s):
         nums = list(ko_numbers(s)) + [(k, v, f'{v:g}') for k, v in en_numbers(s) if re.search(r'\$|[BM]\b', s)]
         for k, v, raw in nums:
             if not (k == 'n' and v <= 10) and not num_in(k, abs(v), [(a, abs(b)) for a, b in pool]):
@@ -138,7 +152,33 @@ def faults(d, txt):
     if not isinstance(d, dict):
         return [('', 'JSON이 아님')]
     line('head', d.get('head'), 60)
-    for n, key, subs in ((4, 'points', (('t', 26, 0), ('x', 130, 1), ('so', 75, 1))), (3, 'ask', (('q', 60, 0), ('a', 120, 1)))):
+    head = d.get('head') if isinstance(d.get('head'), str) else ''
+    if re.match(r'(이\s)?회사[는가의]', head):
+        bad.append(('head', "'회사는' 대신 회사 이름을 써야 함"))
+    said = json.dumps(d.get('points') or [], ensure_ascii=False)
+    for x in re.findall(r'\d[\d,.]*', head):
+        if x.rstrip('.,') not in said:
+            bad.append(('head', f'제목의 숫자 {x}가 points에 없음'))
+    for i, x in enumerate(d.get('points') or []):
+        n = x.get('n') if isinstance(x, dict) else None
+        if n is None:
+            continue
+        if not isinstance(n, dict) or not all(isinstance(n.get(k) or '', str) for k in ('lab', 'was', 'was_at', 'now', 'now_at')):
+            bad.append((f'points.{i}.n', '모양이 다름'))
+            continue
+        for k, top in (('lab', 20), ('was', 16), ('was_at', 16), ('now', 16), ('now_at', 16)):
+            if len(n.get(k) or '') > top:
+                bad.append((f'points.{i}.n', f'{k} {top}자 이하여야 함'))
+        if not re.search(r'\d', n.get('now') or '') or not n.get('lab'):
+            bad.append((f'points.{i}.n', 'now에 숫자가 없거나 lab이 비어 있음. 숫자가 없으면 n을 null로'))
+        if n.get('was') and unit(n['was']) != unit(n.get('now') or ''):
+            bad.append((f'points.{i}.n', 'was와 now의 단위가 다름'))
+        for k in ('was', 'now', 'lab'):
+            figures(f'points.{i}.n', n.get(k) or '')
+    for i, x in enumerate(d.get('watch') or []):
+        if isinstance(x, str) and not re.search(r'\d', re.sub(r'\d+(분기|월|년)', '', x)):
+            bad.append((f'watch.{i}', '회사가 내놓은 숫자가 없음'))
+    for n, key, subs in ((4, 'points', (('t', 26, 0), ('x', 95, 1), ('so', 75, 1))), (3, 'ask', (('q', 60, 0), ('a', 120, 1)))):
         a = d.get(key) if isinstance(d.get(key), list) else []
         if len(a) != n:
             bad.append((key, f'{len(a)}개, {n}개여야 함'))
@@ -147,7 +187,7 @@ def faults(d, txt):
                 line(f'{key}.{i}.{f}', x.get(f) if isinstance(x, dict) else '', top, end)
             if key == 'ask' and isinstance(x, dict) and x.get('dodge') and not DODGE.search(x.get('a') or ''):
                 bad.append((f'ask.{i}.a', 'dodge가 true인데 무엇을 답하지 않았는지 없음'))
-    for key, top, end in (('changed', 78, 1), ('watch', 40, 0)):
+    for key, top, end in (('changed', 78, 1), ('watch', 46, 0)):
         for i, x in enumerate(d.get(key) or []):
             line(f'{key}.{i}', x, top, end)
     return bad
@@ -158,6 +198,10 @@ def keep(d, bad):
     hit = {b[0] for b in bad}
     if any(h in ('', 'head') for h in hit):
         return None
+    for i, x in enumerate(d.get('points') or []):       # 숫자 칸만 틀렸으면 숫자만 뺀다
+        if isinstance(x, dict) and f'points.{i}.n' in hit:
+            x['n'] = None
+    hit = {h for h in hit if not re.fullmatch(r'points\.\d+\.n', h)}
     for key in ('points', 'ask', 'changed', 'watch'):
         d[key] = [x for i, x in enumerate(d.get(key) or []) if not any(h == f'{key}.{i}' or h.startswith(f'{key}.{i}.') for h in hit)]
     d['points'], d['ask'], d['changed'], d['watch'] = d['points'][:4], d['ask'][:3], d['changed'][:2], d['watch'][:2]
