@@ -3,9 +3,7 @@
  "errors": [
   "옛 시세(풀) — 기준일 2026-12-29, 풀 ^GSPC 2026-12-28, ^NDX 2026-12-28",
   "[B] front.hot: 지수 변경 빠짐 — S&P 500 편입·정기 변경(2026-12-29T14:41+09:00 Nasdaq: Axiom Solutions International To Join S&P 500 On Jan. 4). 핫이슈에 반드시(순위는 판단, 8위 밖이면 9~12위 제목 칸) — RUN-front 맨 위 상자",
-  "[B] front.hot: 지수 변경 빠짐 — Nasdaq-100 편입(2026-12-29T17:00+09:00 TradingView: Key facts: Anthropic reported over $33.24 billion revenue; states sue; joins Nas). 핫이슈에 반드시(순위는 판단, 8위 밖이면 9~12위 제목 칸) — RUN-front 맨 위 상자",
-  "윤문 확인표 없음(front) — python3 core/polish/must.py sign --app brief --stage front --date 2026-12-30 --who \"윤문 기자\" --file 답.json",
-  "윤문 확인표 없음(judge) — python3 core/polish/must.py sign --app brief --stage judge --date 2026-12-30 --who \"윤문 기자\" --file 답.json"
+  "[B] front.hot: 지수 변경 빠짐 — Nasdaq-100 편입(2026-12-29T17:00+09:00 TradingView: Key facts: Anthropic reported over $33.24 billion revenue; states sue; joins Nas). 핫이슈에 반드시(순위는 판단, 8위 밖이면 9~12위 제목 칸) — RUN-front 맨 위 상자"
  ],
  "warns": [
   "용어 괄호 풀이 1곳 → gloss 칸(화면 밑줄 풀이)",
@@ -15,7 +13,9 @@
   "글 기준(어색한 표현): '코드가 유출됐다고' @ front.hot[3].main.fact → 읽는 사람에게 필요한 말만 · 신호가 뜬다",
   "글 기준(어색한 표현): '몫을' @ front.hot[4].text[2] → 비중 · 부분 · 맡은 일",
   "글 기준(어색한 표현): '길을' @ front.hot[5].why → 방법을",
-  "글 기준(긴 문장): '19곳' @ front.hot[0].text[3] → 70자 넘는 문장 19개 — 가장 긴 곳 front.hot[0].text[3](97자)"
+  "글 기준(긴 문장): '19곳' @ front.hot[0].text[3] → 70자 넘는 문장 19개 — 가장 긴 곳 front.hot[0].text[3](97자)",
+  "윤문 확인표 없음(front) — python3 core/polish/must.py sign --app brief --stage front --date 2026-12-30 --who \"윤문 기자\" --file 답.json",
+  "윤문 확인표 없음(judge) — python3 core/polish/must.py sign --app brief --stage judge --date 2026-12-30 --who \"윤문 기자\" --file 답.json"
  ],
  "src": null,
  "stats": {
@@ -27,5 +27,5 @@
   "checks_b": true,
   "numfill_b": true
  },
- "since": "2026-12-30T08:20+09:00"
+ "since": "2026-12-30T08:27+09:00"
 }
