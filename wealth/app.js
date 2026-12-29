@@ -19,7 +19,7 @@ import { judgmentFor, judgeTab, bindJudgeTab, pickTab, bindBt, actTab, bindActTa
 import { duelScreen, VIEWS } from './duel.js?v=20261224f';
 import { askScreen, bindAsk, showAsk } from './today.js?v=20261225c';
 import { renderPb, gateOf, pbState } from './pb.js?v=20261225g';
-import { renderLook } from './look.js?v=14';
+import { renderLook } from './look.js?v=15';
 import { pull as pullLive, live, ysym } from './live.js?v=20261225b';
 import { mkOf, isOpen, every, goodFx, prevDay, closeOn, assetOf, stampOf } from './total.js?v=20261225b';
 import { watchCos } from './colink.js?v=20261211b';
@@ -849,7 +849,7 @@ function renderReport() {
       <label class="cap"><input type="checkbox" id="repHide" ${o.hide ? 'checked' : ''}> 금액 숨기기(비중·%만)</label>
       <label class="cap"><input type="checkbox" id="repCouncil" ${o.council ? 'checked' : ''}> 위원 의견 넣기</label>
       <button type="button" class="btn gold" id="repPdf">PDF 저장</button></div><p class="cap">아이패드: PDF 저장 → 공유 버튼 → ‘PDF로 저장’ · PC: 프린터를 ‘PDF로 저장’으로.</p></div>
-  <article class="report" id="report">
+  <article class="report" id="report" data-textfit="off">
     <header class="rcover"><div><div class="kicker">SEOK'S WEALTH REPORT</div><h1>석스 자산관리사 리포트</h1><p class="sub">${esc(who)} · 기준일 ${esc(asof)} · 시세 ${esc(pricedAt ? fmtAt(pricedAt) : '마지막 저장')} · 환율 ${fx.toFixed(1)}원</p></div></header>
     <section class="rsec"><h2>요약</h2>
       ${j ? `<p class="rlead"><span class="pill big">${esc(j.verdict || '')}</span> ${esc(j.headline || '')}</p>` : '<p class="sub">장부 판단이 아직 없어요.</p>'}

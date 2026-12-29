@@ -426,6 +426,8 @@ h3,.tk dt{text-wrap:balance}
 #pb .nw{color:#c0261c;font-weight:700}
 .chg{list-style:none;padding:0;margin:6px 0 12px}.chg li{padding:4px 0;line-height:1.45}
 #pb~#src .cl button,.cl button{grid-template-columns:minmax(0,1fr) auto 3.6em}
+#src .stp.gd p{grid-template-columns:minmax(0,17em) minmax(0,1fr)}#src .stp.gd b{overflow-wrap:break-word}
+@media(max-width:640px){#src .stp.gd p{grid-template-columns:1fr}#pb~#src .cl button,.cl button{grid-template-columns:auto minmax(0,1fr) 3.6em}.cl button span{text-align:right}}
 @media(max-width:640px){#pb .wt .ho .b>span{line-height:1.4}}
 @media(min-width:1100px){#pb .wt .ho{grid-auto-rows:minmax(min-content,auto);align-content:stretch}#pb .wt .ho>*{grid-template-columns:minmax(0,1.15fr) minmax(0,3.3fr) minmax(0,1.35fr)}}
 @media(min-width:1100px) and (max-height:860px){#pb .wt .tk4 .pk>span{display:none}#pb .tl .fam small{display:none}#pb .tl .fig{min-height:100px}#pb .tl .fam{gap:3px;margin-top:4px}}
@@ -436,3 +438,6 @@ dialog{font-family:"Pretendard Variable",Pretendard,'Apple SD Gothic Neo','Malgu
 @media(min-width:641px) and (max-width:1099px){#pb .td .tl{grid-template-rows:auto auto auto auto;grid-template-areas:'s h' 'r p' 'f p' 'k k'}#pb .td .tl .fig{min-height:215px}}
 #pb .wk,#pb .wk small{white-space:nowrap}
 @media(max-width:640px){#pb .td{display:flex;flex-direction:column;gap:0}#pb .td .tl{display:contents}#pb .td .tr{order:1;margin-top:16px}#pb .td .tl .hd{order:2;margin-top:18px}#pb .td .tl .fig{order:3}#pb .td .tl .fam,#pb .td .tl .key{order:4}#pb .wt .ho .c{font-size:calc(var(--t4)*var(--z));color:#38363c}}
+dialog,#main{word-break:keep-all}
+@media(min-width:1100px){#pb .wait:has(>.now){align-items:stretch}#pb .wait>.now{grid-column:auto;display:grid;grid-template-rows:repeat(3,minmax(0,1fr)) auto}#pb .wait>.fig{max-height:none}}
+#pb .an .en button{grid-template-columns:8.2em minmax(0,1fr) 2.8em}

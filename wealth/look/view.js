@@ -3,8 +3,8 @@
    그림자 뿌리 안에 그리므로 $·클릭은 모두 root에서 찾는다. 줄 중간 // 주석 금지 */
 import * as Calc from './calc.js?v=2';
 import { Round } from './round.js?v=3';
-import { tableOf, mdOf } from './data.js?v=5';
-import { usd, md as mdD, KIND } from './cos.js?v=2';
+import { tableOf, mdOf } from './data.js?v=6';
+import { usd, md as mdD, KIND } from './cos.js?v=3';
 
 /** root = 그림자 뿌리(안에 #main, dialog#src). env = {go, order, reason, orderOf, say, now} */
 export function screen(root,env){
@@ -42,7 +42,7 @@ const facts=a=>{const c=calc(a);if(!c)return[];const n=nmOf(a),W=Object.fromEntr
 /* 위험 글에 계좌가 얼마나 내리는지 적혀 있으면 목록에도 그 숫자를 보인다 */
 const hit=x=>{const m=x.d.replace(/\u2060/g,'').match(/계좌가 (?:약 )?([\d.~]+)% (?:빠|내)/);return m?`<em>−${m[1].split('~').pop()}%</em>`:''};
 /* 첫 문장만 */
-const one=d=>d.split(/(?<=다\.) /)[0];
+const one=d=>d.split(/(?<=다\.) /)[0].replace(/%(?=[가-힣])/g,'%\u2060');
 const jo=(n,a='은',b='는')=>{const c=n.charCodeAt(n.length-1)-44032;return n+(c>=0&&c<11172?(c%28?a:b):/[LMNR013678]$/.test(n)?a:b)},ymd=n=>`${Math.floor(n/1e4)}.${Math.floor(n/100)%100}.${n%100}`;
 const PER=[['all','상장 뒤'],[1,'최근 1년'],[3,'최근 3년'],[5,'최근 5년']];
 /* 과거 성과 표: 줄을 누르면 곡선과 셈한 방법이 열린다 */
@@ -114,7 +114,7 @@ const watch=(say,do1)=>{const W=D.watch,todo=do1&&say.cls!=='stale'?`<button cla
  <section class="ho ru"><div class="hh0"><h2 class="wk">담은 회사 <small><i></i>직접 <i class="e"></i>ETF 속</small></h2><h2>마지막 실적에서 달라진 것</h2><h2 class="fx"><span>날짜와 주가</span><button class="sc" data-cosall>${W.rows.length>n?`나머지 ${W.rows.length-n}곳도 보기`:'모두 보기'}</button></h2></div>${W.rows.slice(0,n).map(c=>cor(c,m)).join('')}</section>
  <section class="we ru"><h2>돈이 몰린 곳 <small>${W.late.length?W.late.join(', ')+'.':''}</small></h2><button data-cosall><b>큰 세 회사에 ${t3.reduce((s,c)=>s+ +c.w.toFixed(1),0).toFixed(1)}%</b><span>${t3.map(c=>`${c.n} ${c.w.toFixed(1)}%`).join(', ')}. 직접 산 것과 ETF 속을 더했습니다.</span></button>${k?`<button data-days><b>${mdD(k.from)}${k.to===k.from?'':`~${mdD(k.to)}`} 발표에 ${k.w.toFixed(1)}%</b><span>${names(k.L.slice().sort((a,b)=>b.w-a.w),3)}. 미국 날짜로 이레 안에 몰려 있습니다.</span></button>`:''}${W.knownW?`<button data-cosall="low"><b>주가가 내림세인 회사에 ${W.lowW.toFixed(1)}%</b><span>${W.low.length?names(W.low,3)+'. ':''}200일 평균선이 내려가는 회사입니다.</span></button>`:''}</section></div>`};
 /* 회사 하나: 실적에서 달라진 것 모두, 회사 전망, 담은 계좌, 다른 앱의 자리 */
-const cosDlg=c=>{const A=D.A.map(a=>({a,w:a.co.find(x=>x.t===c.t)?.w||0})).filter(x=>x.w>=.05).sort((p,q)=>q.w-p.w),m=Math.max(...A.map(x=>x.w),.1);return `<small>전체 돈의 ${c.w.toFixed(1)}%, 직접 산 ${c.d.toFixed(1)}%와 ETF 속 ${(c.w-c.d).toFixed(1)}%</small><h3>${c.n}</h3>${c.line?`<p>${c.line}</p>`:''}${c.changed.length?`<p><b>${c.call?mdD(c.call)+' 실적에서 ':''}달라진 것</b></p><ul class="chg">${c.changed.map(x=>`<li><em class="${x.kind}">${KIND[x.kind]||'새로'}</em>${x.text}</li>`).join('')}</ul>`:c.has?'':'<p>실적 레이더에 아직 없는 회사입니다.</p>'}${c.guide.length?`<p><b>회사가 낸 전망</b></p><div class="stp">${c.guide.slice(0,5).map(g=>`<p><b>${g.value}</b><span>${g.item}</span></p>`).join('')}</div>`:''}${c.next?`<p><b>다음 발표</b> ${c.next.when}${c.next.rev?`, 시장 예상 매출 ${usd(c.next.rev)}`:''}. 날짜는 회사 사정으로 바뀔 수 있습니다.</p>`:''}${c.state?`<p><b>주가</b> ${c.state}${c.px?`, ${mdD(c.px)} 종가 기준`:''}</p>`:''}<p><b>각 계좌 안에서 이 회사가 차지하는 몫</b></p><div class="mdl by">${A.map(({a,w})=>`<p><span>${a.name}</span><i><u style="width:${w/m*100}%"></u></i><b>${n1(w)}%</b></p>`).join('')}</div><p class="lk">${c.url?`<a class="sc" href="${c.url}" target="_blank" rel="noopener">실적 레이더</a>`:''}${top?.has(c.t)?coA(c.t,'기업 TOP100','sc'):''}${c.state?`<a class="sc" href="https://seoks.app/tech/#${c.t}" target="_blank" rel="noopener">기술적 분석</a>`:''}</p>`};
+const cosDlg=c=>{const A=D.A.map(a=>({a,w:a.co.find(x=>x.t===c.t)?.w||0})).filter(x=>x.w>=.05).sort((p,q)=>q.w-p.w),m=Math.max(...A.map(x=>x.w),.1);return `<small>전체 돈의 ${c.w.toFixed(1)}%, 직접 산 ${c.d.toFixed(1)}%와 ETF 속 ${(c.w-c.d).toFixed(1)}%</small><h3>${c.n}</h3>${c.line?`<p>${c.line}</p>`:''}${c.changed.length?`<p><b>${c.call?mdD(c.call)+' 실적에서 ':''}달라진 것</b></p><ul class="chg">${c.changed.map(x=>`<li><em class="${x.kind}">${KIND[x.kind]||'새로'}</em>${x.text}</li>`).join('')}</ul>`:c.has?'':'<p>실적 레이더에 아직 없는 회사입니다.</p>'}${c.guide.length?`<p><b>회사가 낸 전망</b></p><div class="stp gd">${c.guide.slice(0,5).map(g=>`<p><b>${g.value}</b><span>${g.item}</span></p>`).join('')}</div>`:''}${c.next?`<p><b>다음 발표</b> ${c.next.when}${c.next.rev?`, 시장 예상 매출 ${usd(c.next.rev)}`:''}. 날짜는 회사 사정으로 바뀔 수 있습니다.</p>`:''}${c.state?`<p><b>주가</b> ${c.state}${c.px?`, ${mdD(c.px)} 종가 기준`:''}</p>`:''}<p><b>각 계좌 안에서 이 회사가 차지하는 몫</b></p><div class="mdl by">${A.map(({a,w})=>`<p><span>${a.name}</span><i><u style="width:${w/m*100}%"></u></i><b>${n1(w)}%</b></p>`).join('')}</div><p class="lk">${c.url?`<a class="sc" href="${c.url}" target="_blank" rel="noopener">실적 레이더</a>`:''}${top?.has(c.t)?coA(c.t,'기업 TOP100','sc'):''}${c.state?`<a class="sc" href="https://seoks.app/tech/#${c.t}" target="_blank" rel="noopener">기술적 분석</a>`:''}</p>`};
 const daysDlg=()=>`<small>발표 날짜는 ${mdD(String(D.watch.at.cal))}에 받았습니다. 회사 사정으로 바뀔 수 있습니다.</small><h3>담은 회사의 다음 실적 발표</h3><div class="lst cl">${D.watch.up.map(c=>`<button data-cos="${c.t}"><b>${c.n}</b><span>${c.next.when}</span><i>${c.w.toFixed(1)}%</i></button>`).join('')}</div>`;
 const cosAll=low=>{const L=low?D.watch.low:D.watch.all;return `<small>전체 돈에서 차지하는 비율. ETF 속은 구성이 공개된 만큼만 더했습니다.</small><h3>${low?'주가가 내림세인 회사':'담은 회사'}</h3><div class="lst cl">${L.map(c=>`<button data-cos="${c.t}"><b>${c.n}</b><span>${c.state||'주가 자료 없음'}</span><i>${c.w.toFixed(1)}%</i></button>`).join('')}</div>`};
 const V={

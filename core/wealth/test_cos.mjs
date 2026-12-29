@@ -22,6 +22,7 @@ ok('제때 온 자료는 경고 없음', W.late.length === 0);
 const O = build(co, { radar: { ...radar([it('AAA')]), built: '2026-12-10T00:00+09:00' }, cal: [null, null], tech: null }, now);
 ok('묵은 자료와 못 받은 자료를 따로 알림', O.late.length === 3 && /멈춰/.test(O.late[0]) && /못했/.test(O.late[1]) && O.pick.length === 0 && O.all[0].state === null);
 ok('셋 다 없으면 null', build(co, { radar: null, cal: [null, null], tech: null }, now) === null);
+ok('전망의 영어 줄임말도 풀고 조사를 맞춘다', easy('조정 EPS는 50.5%(±100bp), CapEx 16억') === '조정 주당순이익은 50.5%(±1%포인트), 설비투자 16억');
 ok('어려운 말을 쉬운 말로, 숫자는 그대로', easy('잔존가치보증 익스포저가 FY2026 말 15억 달러에서 56%p') === '장비 중고값 보증 규모가 2026 회계연도 말 15억 달러에서 56%포인트');
 ok('돈 단위', usd(133018) === '1,330억 달러' && usd(1548) === '15.5억 달러' && usd(3) === '300만 달러');
 console.log(`${n}개 중 ${n - bad}개 통과`); process.exit(bad ? 1 : 0);
