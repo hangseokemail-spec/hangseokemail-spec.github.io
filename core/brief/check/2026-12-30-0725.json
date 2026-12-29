@@ -1,0 +1,52 @@
+{
+ "ok": false,
+ "errors": [
+  "front 대기판 없음",
+  "brief 대기판 없음",
+  "[B] front: Front 원고 없음"
+ ],
+ "warns": [
+  "[B] brief: Brief 원고 없음 — 잠금 때 코드판 대체(rule_only_brief)",
+  "옛 시세(풀) — 기준일 2026-12-29, 풀 ^GSPC 2026-12-28, ^NDX 2026-12-28 · 원고는 고칠 것 없음, 시세가 들어오면 잠금"
+ ],
+ "stats": {
+  "hot": 0,
+  "off_axis": 0,
+  "street": 0,
+  "preds": 0,
+  "tokens": 0,
+  "checks_b": true,
+  "numfill_b": true,
+  "hot_len": {
+   "chars": 0,
+   "median": 25295,
+   "base_n": 15,
+   "dev": null,
+   "tol": 0.1,
+   "longest": []
+  }
+ },
+ "checks": {
+  "nums": "ok",
+  "bare": 0,
+  "missing": 0,
+  "banned": 0,
+  "off_axis": 0,
+  "street_diff": 0,
+  "fringe": "ok",
+  "blind": true,
+  "predict": "ok",
+  "contra": "ok",
+  "ifthen": "none",
+  "preds_n": 0,
+  "exdiv": 0,
+  "peak": 0,
+  "card_repeat": 0
+ },
+ "src": "core/brief/hold/2026-12-30",
+ "fp": "63c54fd5a5c699fa",
+ "at": "2026-12-30T07:25+09:00",
+ "edition": "2026-12-30",
+ "mode": "pre",
+ "rehearsal": false
+}
