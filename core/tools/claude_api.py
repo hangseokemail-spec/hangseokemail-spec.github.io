@@ -96,6 +96,35 @@ def bucket_spent(bucket, month=None):
     return round(sum(float(r.get('usd') or 0) for r in rows(month) if r.get('bucket') == bucket), 4)
 
 
+def live_keys():
+    """지금 쓸 수 있는 키 수 — 열쇠 확인(core/ops/keyhealth.json)에서 'ok'이거나 막힘이 풀릴 때(until)가 지난 것. 기록이 없으면 1."""
+    try:
+        k = json.load(open(os.path.join(HUB, 'core', 'ops', 'keyhealth.json'), encoding='utf-8'))['keys']
+    except Exception:
+        return 1
+    n = 0
+    for _, env in KEYS:
+        r = k.get(env) or {}
+        until = r.get('until')
+        if r.get('status') == 'ok' or (r.get('status') == 'blocked' and until and dt.datetime.fromisoformat(until) <= now()):
+            n += 1
+    return n
+
+
+def group_stop(b, bk):
+    """묶음(groups_usd) 상한과 min_keys. 멈춰야 하면 까닭, 아니면 None."""
+    if bk.get('min_keys') and live_keys() < bk['min_keys']:
+        return f"살아 있는 키가 {bk['min_keys']}개가 아님"
+    g = (b.get('groups_usd') or {}).get(bk.get('group'))
+    if not g:
+        return None
+    caps = g['cap_by_keys']
+    cap = float(caps['2' if live_keys() >= 2 else '1'])
+    names = {n for n, v in b['buckets_usd'].items() if v.get('group') == bk['group']}
+    used = sum(float(r.get('usd') or 0) for r in rows() if r.get('bucket') in names)
+    return f"묶음 {bk['group']} 상한 ${cap:.0f}에 닿음(${used:.2f})" if used >= cap else None
+
+
 def _pace_over(b, s):
     """그달 사용이 날짜 비례 예산보다 20% 넘게 앞섰나."""
     t = now()
@@ -116,6 +145,11 @@ def plan_call(model, bucket):
     note = ''
     day = now().strftime('%Y-%m-%d')
     if bk:
+        why = group_stop(b, bk)
+        if why:
+            if bk.get('min_keys') is None:
+                _letter(f"묶음상한-{bk['group']}", [why + ' — 이 묶음만 다음 달까지 멈춤'], f"group:{bk['group']}:{day}")
+            raise BudgetStop(f'칸 {bucket}: {why}')
         used, cap = bucket_spent(bucket), float(bk.get('cap') or 0)
         if cap and used >= cap:
             if bucket == 'ask':
@@ -125,7 +159,7 @@ def plan_call(model, bucket):
                 _letter(f'칸상한-{bucket}', [f'칸 {bucket}({bk.get("what", "")}) 이번 달 ${used:.2f} ≥ 상한 ${cap:.0f} — 이 칸만 멈춤',
                                           '다른 칸에서 끌어 쓰지 않음 — 옮기려면 core/agents/api_budget.json'], f'bucket:{bucket}:{day}')
                 raise BudgetStop(f'칸 {bucket} 상한 ${cap:.0f}에 닿음(${used:.2f})')
-    if b and tier(model) == tier('judge'):
+    if b and tier(model) == tier('judge') and not (bk or {}).get('keep_tier'):
         over, plan = _pace_over(b, spent())
         if over:
             model, note = 'work', '날짜 비례 예산 20% 넘게 앞섬 — judge를 work로'
