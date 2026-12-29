@@ -1,0 +1,19 @@
+/* 1안: 저번 화면에 글씨 크기만 다시. 크기는 28, 18, 15, 13 네 가지 (끝낸 수와 날짜 28) */
+.side h1{font-size:15px}.tab{font-size:15px;height:42px;padding-left:16px}
+.date{font-size:28px;width:72px;height:72px;line-height:84px}.pill{font-size:15px!important;height:40px;top:14px}.pill span{height:32px;font-size:13px}.pill:nth-of-type(n+5){font-size:13px!important}
+.h{font-size:15px;font-weight:700}.h small,.st,.alt,.sl .t small,.big span,.slips,.ah .d small,.ah p small,.far+div,.chip,.etc span:not(.h),.info,.info small,.pf span,.tagp,.past button,.more{font-size:13px!important}
+.st{font-weight:600}.m{width:15px;height:15px;border-width:1.8px}
+.now{border-top-width:8px;padding-top:14px}.now .k{font-size:13px}.now h2,.now.long h2{font-size:28px;line-height:36px;letter-spacing:-.8px;font-weight:700;margin-top:3px}
+.now .left .sp{height:21px}.now .left b,.now .left .sp+b{font-size:18px;font-weight:700}
+.info{margin-top:8px;gap:24px}.act button{height:46px!important}.act .g{font-size:15px;font-weight:700;border-radius:10px;box-shadow:0 2px 0 #8f341b;flex:0 0 240px}.act .s{font-size:15px;border-width:1px;border-radius:10px;width:96px}
+.sl{grid-template-columns:78px 1fr 92px}.sl .t{font-size:15px;font-weight:700}.sl h3,.sl h3.lg{font-size:15px;font-weight:600;letter-spacing:-.2px;line-height:1.35}
+.past .row2{font-size:15px;font-weight:600;height:40px}.past button{height:44px}.tagp{border-width:1px;font-weight:700;width:68px;line-height:22px}
+.big{font-size:15px;line-height:40px}.big b{font-size:28px}.cells{height:24px}.cells .f{font-size:13px}
+.ah .d{font-size:15px;font-weight:700}.un{font-size:15px}.un i{height:18px}.ah p{font-size:13px;line-height:19px}
+.chip.me{border-width:1.5px}.ask{font-size:15px}.ask button{font-size:15px}.un,.big b,.big span u,.chip b,.etc b{font-weight:700}
+.wt{font-size:15px;font-weight:600;height:26px;display:flex;align-items:center;gap:8px}.wt span{color:var(--sub);font-size:13px;margin-left:auto}
+.now h2,.now.long h2{line-height:34px;margin-top:1px}.info{margin-top:5px}.act{bottom:14px}.act button{height:44px!important}
+.now .left{top:19px}.past button{border:0;background:none;color:var(--past);text-decoration:underline;text-underline-offset:4px;padding:0 4px;font-weight:700}
+.pill .ar{font-size:15px!important}
+.sl{padding:0 20px}.wt span{margin-left:2px}
+b{font-weight:700}
