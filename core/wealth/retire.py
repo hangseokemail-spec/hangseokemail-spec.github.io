@@ -91,6 +91,16 @@ def monthly(p, today):
     return lo
 
 
+def segs(p):
+    """은퇴 뒤 공적연금이 하나씩 더해지는 구간. 총액을 몰라도 셈할 수 있어 화면이 지금 값으로 이어 셈한다."""
+    a = ym(p['retire'])
+    seg, cut = [], sorted({a, *(ym(x['from']) for x in p['pensions'] if ym(x['from']) > a)})
+    for i, m in enumerate(cut):
+        pen = real_pension(p, m)
+        seg.append({'from': text(m), 'to': text(cut[i + 1] - 1) if i + 1 < len(cut) else None, 'need': p['need'], 'pension': round(pen), 'own': round(max(0, p['need'] - pen))})
+    return seg
+
+
 def view(p, pool, now):
     """화면과 회의가 함께 읽는 한 벌. pool = 은퇴에 쓸 계좌의 지금 총액(만 원), now = 'YYYY-MM'."""
     s, a = ym(now), ym(p['retire'])
@@ -105,15 +115,11 @@ def view(p, pool, now):
     hit = next((text(m) for m in range(s, a + 1) if final(p, pool, p['target'], m, s) >= g['all'] * grow(p, m)), None)      # 목표 수익률로 가면 목표 금액에 닿는 때
     path = [{'at': text(m), 'then': round(v), 'today': round(v / grow(p, m))} for m in range(ym(f'{s // 12 + 1}-01'), a + 1, 12) for v in [final(p, pool, need, m, s)]] if need is not None else []
     rates = [{'rate': r, 'then': round(v), 'today': round(v / up), 'monthly': round(monthly(p, v / up)), 'pct': round(v / want * 100) if want else None} for r in p.get('rates') or [] for v in [final(p, pool, r, a, s)]]
-    seg, cut = [], sorted({a, *(ym(x['from']) for x in p['pensions'] if ym(x['from']) > a)})
-    for i, m in enumerate(cut):
-        pen = real_pension(p, m)
-        seg.append({'from': text(m), 'to': text(cut[i + 1] - 1) if i + 1 < len(cut) else None, 'need': p['need'], 'pension': round(pen), 'own': round(max(0, p['need'] - pen))})
     return {'now': now, 'pool': round(pool), 'goal_today': round(g['all']), 'goal_then': round(want), 'keep_today': round(g['keep']), 'bridge_today': round(g['bridge']),
             'done_pct': round(have / g['all'] * 100, 1), 'left_today': round(max(0, g['all'] - have)), 'need_rate': need and round(need, 1), 'need_rate_no_add': (lambda r: r and round(r, 1))(rate_for({**p, 'adds': []}, pool, want, a, s)), 'rates': rates, 'by': {k: v and round(v, 1) for k, v in by.items()},
             'at_target': {'rate': p['target'], 'hit': hit, 'then': round(final(p, pool, p['target'], a, s)), 'pct': round(final(p, pool, p['target'], a, s) / want * 100)},
             'spend_today': round(g['spend']) if 'spend' in g else None, 'spend_rate': (lambda r: r and round(r, 1))(rate_for(p, pool, g['spend'] * up, a, s)) if 'spend' in g else None,
-            'segments': seg, 'path': path, 'chance': {str(r): round(chance(p, pool, want, a, s, r, p['sd'])) for r in p.get('medians') or []}}
+            'segments': segs(p), 'path': path, 'chance': {str(r): round(chance(p, pool, want, a, s, r, p['sd'])) for r in p.get('medians') or []}}
 
 
 def kid(k, pool, now):
@@ -124,11 +130,11 @@ def kid(k, pool, now):
             'with_gift': rate([{'from': g['at'], 'to': text(ym(g['at']) + 1), 'per_year': g['man'] * 12}]) if g else None}
 
 
-def all_of(goals, worth, now):
+def all_of(goals, worth, now, mute=()):
     """화면에 실을 한 벌. worth = {계좌: 총액(만 원) 또는 None 모름}. 하나라도 모르면 그 셈은 내지 않고 이유를 적는다(일부만 더해 달성률이 낮게 나오지 않게)."""
     p, out = goals['plan'], {}
     gone = [a for a in p['accounts'] if worth.get(a) is None]
-    out['retire'] = {'reason': '시세나 환율이 빠졌거나 사고파신 뒤의 현금이 적히지 않은 계좌가 있어 지금 총액을 셈하지 못했습니다.', 'gone': gone} if gone else {**view(p, sum(worth[a] for a in p['accounts']), now), 'assume': {k: p.get(k) for k in ('base', 'retire', 'need', 'infl', 'div', 'tax', 'pension_cut', 'cut', 'pensions', 'adds')}}
+    out['retire'] = {'reason': '시세나 환율이 빠졌거나 사고파신 뒤의 현금이 적히지 않은 계좌가 있어 지금 총액을 셈하지 못했습니다.', 'gone': gone, 'segments': segs(p), **({} if mute else {'accounts': p['accounts']})} if gone else {**view(p, sum(worth[a] for a in p['accounts']), now), 'assume': {k: p.get(k) for k in ('base', 'retire', 'need', 'infl', 'div', 'tax', 'pension_cut', 'cut', 'pensions', 'adds')}}
     out['kids'] = {a: kid(k, worth[a], now) if worth.get(a) is not None else {'reason': '총액을 셈하지 못했습니다.'} for a, k in (goals.get('kids_plan') or {}).items()}
     return out
 

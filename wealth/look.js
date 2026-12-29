@@ -3,7 +3,7 @@
 import { BOOK } from './book.js?v=20261225b';
 import { orderOf, sayToday, splitsFrom } from './pb.js?v=20261225g';
 import { loadCos } from './colink.js?v=20261211b';
-import { collect, loadPx, loadPorts } from './look/data.js?v=2';
+import { collect, loadPx, loadPorts } from './look/data.js?v=3';
 import { screen } from './look/view.js?v=10';
 
 const TAB = { today: 'today', acc: 'account', why: 'advice', goal: 'goal', perf: 'score' }, BACK = Object.fromEntries(Object.entries(TAB).map(([a, b]) => [b, a]));

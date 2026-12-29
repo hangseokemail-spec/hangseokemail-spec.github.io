@@ -1,7 +1,7 @@
 /* 자산관리사 다섯 화면의 셈과 자료 모으기 — node core/wealth/test_look.mjs. 종목은 지어낸 이름만 쓴다 */
 import fs from 'fs';
 import { series, onto, table, run, inside, plan } from '../../wealth/look/calc.js';
-import { famOf, sameHeld, collect } from '../../wealth/look/data.js';
+import { famOf, sameHeld, collect, retOf } from '../../wealth/look/data.js';
 let n = 0, bad = 0; const ok = (t, c) => { n++; if (!c) { bad++; console.log('틀림:', t); } }, near = (a, b, e = 1e-6) => Math.abs(a - b) < e;
 
 const F = (d0, c, dv = []) => ({ d0, dd: c.slice(1).map(() => 1), c, dv });
@@ -36,6 +36,14 @@ ok('보유가 바뀌면 그 계좌의 글을 내림', !D.A[0].title && D.A[0].st
 D = collect(ctx(3), book('2026-12-18T09:00+09:00'), null, null, now);
 ok('오래된 글은 내림', !D.A[0].title && D.old && !D.now.length && !D.hold.length);
 ok('글이 없어도 숫자는 나옴', collect(ctx(3), {}, null, null, now).A[0].won === 100);
+
+/* 12/30 고장: 서버가 은퇴 총액을 못 셈해 {reason}만 보내자 오늘·추천·목표·성적 화면이 통째로 비었다 */
+const sg = [{ pension: 0 }, { pension: 1 }, { pension: 2 }], W = [{ id: 'x1', won: 3e6 }, { id: 'x2', won: 1e6 }];
+ok('이유만 오면 은퇴 칸만 비움', retOf({ reason: '모름', gone: ['x1'] }, W) === null && retOf(null, W) === null);
+ok('총액이 없으면 지금 값으로 합함', retOf({ reason: '모름', segments: sg, accounts: ['x1', 'x2'] }, W).pool === 400);
+ok('한 계좌라도 모르면 합하지 않음', retOf({ segments: sg, accounts: ['x1', 'x9'] }, W) === null && retOf({ segments: sg }, W) === null);
+D = collect(ctx(3), { ...book(at), perf: { acct: { goals: { retire: { reason: '모름' }, kids: { x1: { reason: '모름' } } } } } }, null, null, now);
+ok('이유만 온 목표로도 화면 자료가 만들어짐', D.goals.ret === null && !Object.keys(D.goals.kid).length);
 
 /* 공개 저장소: 장부에서 와야 할 말이 코드에 없어야 함 */
 const src = ['look.js', 'look/view.js', 'look/data.js', 'look/calc.js', 'look/round.js'].map((f) => fs.readFileSync(new URL(`../../wealth/${f}`, import.meta.url), 'utf8')).join('\n');

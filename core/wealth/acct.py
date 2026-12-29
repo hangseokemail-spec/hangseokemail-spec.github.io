@@ -1645,6 +1645,12 @@ def gap(L, a, r, w, ctx, now):
     return {'asof': u if all(not D.is_kr(t) for t in val) else k, 'cash': bool(c), 'rows': rows, 'reason': why}
 
 
+def cash_unsaid(L, a, ctx):
+    """사고판 뒤의 현금을 아직 안 알려 주신 계좌인가. 이때는 화면의 지금 값으로도 총액을 내지 않는다."""
+    c = ((((B.load(os.path.join(L, 'wealth', 'db', 'holdings.json'), {}) or {}).get('accounts') or {}).get(a)) or {}).get('cash')
+    return bool(c and stale_cash(cash_said(L, a), ctx['books'].get(a), ctx['now']))
+
+
 def worth(L, a, ctx):
     """계좌의 지금 총액(원). 시세나 환율이 하나라도 없으면 None. 사고판 뒤의 현금을 아직 모르면 역시 None(빼고 더하면 달성률이 낮게 나온다)."""
     v = (((B.load(os.path.join(L, 'wealth', 'db', 'holdings.json'), {}) or {}).get('accounts') or {}).get(a))
@@ -1671,7 +1677,8 @@ def goals_now(L, ctx):
         with open(pj(L, 'goals.json'), encoding='utf-8') as f:
             g = json.load(f)
         w = {a: worth(L, a, ctx) for a in [*g['plan']['accounts'], *g.get('kids_plan', {})]}
-        return {**retire.all_of(g, {a: x and x / 1e4 for a, x in w.items()}, ctx['now'].strftime('%Y-%m')), 'asof': ctx['cells']['US'][-1][1] if ctx['cells']['US'] else None}
+        mute = [a for a in g['plan']['accounts'] if w[a] is None and cash_unsaid(L, a, ctx)]
+        return {**retire.all_of(g, {a: x and x / 1e4 for a, x in w.items()}, ctx['now'].strftime('%Y-%m'), mute), 'asof': ctx['cells']['US'][-1][1] if ctx['cells']['US'] else None}
     except Exception as e:  # noqa: BLE001 목표 셈이 틀어져도 추천 화면은 나가게
         return {'retire': {'reason': f'목표를 셈하지 못했습니다({type(e).__name__}).'}, 'kids': {}}
 

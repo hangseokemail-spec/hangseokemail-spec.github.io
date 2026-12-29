@@ -38,7 +38,14 @@ export function collect(ctx, B, px, ports, now = Date.now()) {
   const hold = old ? [] : arr(L.hold).map((h) => { const big = share((a) => a.s.filter((s) => h.t.includes(s.id)).reduce((x, s) => x + s.w, 0)), ws = h.t.map((t) => [t, share((a) => a.s.find((s) => s.id === t)?.w || 0)]).filter(([t, w]) => w && dayOf[t] != null), wt = ws.reduce((x, y) => x + y[1], 0); return { ...h, big, w: h.co ? co[h.co]?.w || 0 : big, day: wt ? ws.reduce((x, [t, w]) => x + w * dayOf[t], 0) / wt : null }; }).filter((h) => h.big > 0 || h.w > .5);
   const pfx = perfOf(B?.perf?.duel, A), G = L.goals || {}, V = view.goals || {};
   return { L, old, asof: all.stamp, S, A, pl: A.reduce((x, a) => x + (a.gain || 0), 0), all: { co: list.slice(0, 14) }, names: { ...Object.fromEntries(list.map((x) => [x.t, x.n])), ...nmOf },
-    day: { won: all.day, pct: all.dayPct == null ? null : all.dayPct * 100, fx: all.byFx, stock: all.byStock, rate: all.fx?.now }, now: old ? [] : arr(L.now), hold, well: old ? [] : arr(L.well).filter((w) => !w.go || !A.find((a) => a.id === w.go)?.stale), src: L.src || {}, goals: { ...G, ret: V.retire || null, kid: V.kids || {} }, perf: pfx, model: modelOf(ports, L), px: px ? Object.fromEntries(A.map((a) => { const k = a.s.filter((s) => s.id !== CASH).map((s) => s.id); return [a.id, k.some((t) => px.files[t]) ? px : null]; })) : null };
+    day: { won: all.day, pct: all.dayPct == null ? null : all.dayPct * 100, fx: all.byFx, stock: all.byStock, rate: all.fx?.now }, now: old ? [] : arr(L.now), hold, well: old ? [] : arr(L.well).filter((w) => !w.go || !A.find((a) => a.id === w.go)?.stale), src: L.src || {}, goals: { ...G, ret: retOf(V.retire, A), kid: Object.fromEntries(Object.entries(V.kids || {}).filter(([, k]) => k && k.at && k.pool != null)) }, perf: pfx, model: modelOf(ports, L), px: px ? Object.fromEntries(A.map((a) => { const k = a.s.filter((s) => s.id !== CASH).map((s) => s.id); return [a.id, k.some((t) => px.files[t]) ? px : null]; })) : null };
+}
+/** 은퇴 셈의 바탕. 서버가 총액을 못 셈한 날(시세가 빠진 계좌 있음)에는 화면의 지금 값으로 합계를 낸다. 연금 칸(segments)까지 없으면 null: 그 칸만 비우고 나머지 화면은 그대로 */
+export function retOf(r, A) {
+  if (!Array.isArray(r?.segments) || r.segments.length !== 3) return null;
+  if (r.pool > 0) return r;
+  const my = arr(r.accounts).map((id) => A.find((a) => a.id === id)?.won);
+  return my.length && my.every((v) => v > 0) ? { ...r, pool: my.reduce((x, y) => x + y, 0) / 1e4 } : null;
 }
 /** 시세표 하나(계좌의 종목 + 견줄 구성의 종목). 같은 종목들이면 다시 만들지 않는다 */
 export function tableOf(px, ids) { const k = [...ids].sort().join(), m = (px.memo ||= {}); return (m[k] ||= table(px.files, px.fx, px.cal, ids)); }
