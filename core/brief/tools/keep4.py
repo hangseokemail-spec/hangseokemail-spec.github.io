@@ -84,7 +84,7 @@ def keep(ed, src, led, web=True, hub=HUB):
     hot = ((rd(pub) or {}).get('front') or {}).get('hot') or []
     if hot:
         shutil.copyfile(pub, os.path.join(out, '실린판.json'))
-    for n in ('짝', '아스트라', '오퍼스', '고침', '비용'):
+    for n in ('짝', '아스트라', '오퍼스', '총평', '고침', '비용'):
         if os.path.exists(os.path.join(src, n + '.json')):
             shutil.copyfile(os.path.join(src, n + '.json'), os.path.join(out, '심사', n + '.json'))
     tg = {r['no']: r for r in rd(os.path.join(src, '텔레그램.json'), [])}
