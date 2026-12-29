@@ -122,6 +122,26 @@ def unit(s):
     return re.sub(r'[\d.,~\s+\-−]|약|이상|이하|넘게|초과|미만|정도', '', s)
 
 
+def bucks(d):
+    """돈 적는 법을 $67.6B로 맞춘다(676억 달러, 204억~208억 달러)."""
+    def one(v):
+        v = float(v.replace(',', ''))
+        return (v / 10, 'B') if v >= 10 else (v * 100, 'M')
+
+    def sub(m):
+        a, b = m.group(1), m.group(2)
+        (y, u) = one(b)
+        if not a:
+            return f'${y:g}{u}'
+        x, w = one(a)
+        return f'${x:g}~{y:g}{u}' if w == u else f'${x:g}{w}~{y:g}{u}'
+    if isinstance(d, str):
+        return re.sub(r'(?<![\d,.])(?<!조)(?<!조 )(?:(\d[\d,.]*)억?\s*~\s*)?(\d[\d,.]*)억 달러', sub, d)
+    if isinstance(d, list):
+        return [bucks(x) for x in d]
+    return {k: bucks(v) for k, v in d.items()} if isinstance(d, dict) else d
+
+
 def faults(d, txt):
     """[(자리, 까닭)]"""
     bad, pool = [], [(k, v) for k, v, _ in ko_numbers(txt)] + list(en_numbers(txt))
@@ -212,7 +232,7 @@ def ask(meter, label, txt):
     import api_card as AC
     out = AC.astra_call(meter, label, '', [ASK], [txt])
     m = re.search(r'\{.*\}', out, re.S)
-    return json.loads(m.group(0)) if m else {}
+    return bucks(json.loads(m.group(0))) if m else {}
 
 
 class Meter:
