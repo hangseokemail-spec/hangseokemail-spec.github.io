@@ -12,6 +12,7 @@
           자료.jsonl      글마다 쓴 출처(이름, 주소, 날짜, 열린 것은 본문)
         <장부>/brief/원본/목록.jsonl 에 글마다 한 줄(날짜, 기자, 제목, 회사, 순위, 자료 수)
     python3 core/brief/tools/keep4.py find <장부 폴더> <낱말…>     날짜, 기자, 회사, 제목으로 찾기
+    python3 core/brief/tools/keep4.py count <seoks-ledger 폴더> [호 수]    # 자리마다 낸 글과 실린 글, 겹친 묶음
 남의 글 전문이 들어가므로 공개 저장소에는 절대 두지 않는다.
 """
 import concurrent.futures as cf
@@ -124,6 +125,26 @@ def keep(ed, src, led, web=True, hub=HUB):
     return f"{ed}: 원고 {len(items)}편(실림 {sum(1 for r in line if r['rank'])}), 텔레그램 {len(picks)}건, 출처 {len(refs)}곳(본문까지 {sum(1 for r in refs.values() if r.get('ok'))})"
 
 
+def count(led, n=7):
+    """최근 n호에서 자리마다 낸 글과 실린 글, 심사가 같은 소재로 묶은 수(12/29 21:53 석스님 "어느정도 룰이 있는게 좀 더 다양할것 같아"가 맞는지 본다)"""
+    d = os.path.join(led, 'brief', '원본')
+    with open(os.path.join(d, '목록.jsonl'), encoding='utf-8') as f:
+        rs = [json.loads(x) for x in f]
+    days = sorted({r['date'] for r in rs})[-n:]
+    got = {}
+    for r in rs:
+        if r['date'] in days:
+            g = got.setdefault(r['reporter'], [0, 0])
+            g[0] += 1
+            g[1] += bool(r['rank'])
+    out = [f"{days[0]}부터 {days[-1]}까지 {len(days)}호"] + [f'- {w}: 낸 글 {a}, 실린 글 {b}' for w, (a, b) in sorted(got.items(), key=lambda x: (-x[1][1], -x[1][0], x[0]))]
+    out += [f'- {S4.DESKS[k][1]} {S4.DESKS[k][2]}: 낸 글 없음' for k in S4.DESKS if f'{S4.DESKS[k][1]} {S4.DESKS[k][2]}' not in got]
+    for ed in days:
+        same = {tuple(sorted(q)) for w in ('아스트라', '오퍼스') for q in (rd(os.path.join(d, ed, '심사', w + '.json')) or {}).get('same') or []}
+        out.append(f'- {ed} 같은 소재로 묶인 것 {len(same)}')
+    return '\n'.join(out)
+
+
 def selftest():
     import tempfile
     with tempfile.TemporaryDirectory() as t:
@@ -137,6 +158,8 @@ def selftest():
             m = keep('2026-12-30', s, l, web=False, hub=b)
         assert '원고 2편(실림 1), 텔레그램 1건, 출처 2곳' in m, m
         r = [json.loads(x) for x in open(os.path.join(l, 'brief/원본/목록.jsonl'), encoding='utf-8')]
+        z = count(l)
+        assert '앤트로픽 서담: 낸 글 1, 실린 글 1' in z and '오픈AI 윤슬: 낸 글 1, 실린 글 0' in z and '메타 나래: 낸 글 없음' in z and '묶인 것 0' in z, z
         assert len(r) == 2 and r[0]['put'] == '새 제목' and r[1]['rank'] is None and r[1]['us'] == ['뉴코어(NUE)']
     print('keep4 시험 통과')
     return 0
@@ -151,6 +174,9 @@ def main():
             if all(w in r for w in c[2:]):
                 r = json.loads(r)
                 print(r['date'], f"{r['rank']}위" if r['rank'] else '안 실림', r['reporter'], '「' + (r['put'] or r['title']) + '」', ', '.join(r['us']))
+        return 0
+    if c[:1] == ['count'] and len(c) > 1:
+        print(count(c[1], int(c[2]) if len(c) > 2 else 7))
         return 0
     a = [x for x in c if not x.startswith('--')]
     if len(a) != 3:
