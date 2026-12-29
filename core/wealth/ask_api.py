@@ -1002,7 +1002,11 @@ def selftest():
         D.on = ()       # 컴퓨터가 꺼짐: API가 대신
         g = wait(A, A.start('QQQ 더 사도 될까?', 'a1'))
         assert g['status'] == '답함' and g['via'] == 'api' and len(g['answer']['council']) == 2 and len(calls) == 3, g
-        mir = jl(os.path.join(d, 'wealth', 'book.json'))
+        for _ in range(100):        # 거울은 답을 디스크에 적은 바로 뒤에 바뀌니 잠깐 기다림
+            mir = jl(os.path.join(d, 'wealth', 'book.json'))
+            if mir['qa'][0]['status'] != '생각 중':
+                break
+            time.sleep(0.05)
         assert mir['qa'][0]['status'] == '답함' and mir['qa'][0]['engine'] == 'api-2'
         assert {o['op'] for o in B._jsonl(B._paths(d)['ops'])} == {'qa', 'qa_upd'}
         # API도 안 됨: 기다리다가 컴퓨터가 켜지면 이어서 답함
