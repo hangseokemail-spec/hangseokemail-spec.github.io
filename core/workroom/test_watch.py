@@ -176,6 +176,21 @@ def test_gem_chat():
     assert u[0]['via'] == 'agy' and u[0]['chat'] is None
 
 
+def test_account():
+    """노트북의 클로드를 B로 로그인하면 그 일도 사용량도 B로 가고 A에 섞이지 않는다. 모르면 빼고 '모름'으로 둔다."""
+    L, now = box(), dt.datetime.now(live.KST)
+    def put(dow, h):
+        t = (now + dt.timedelta(days=(dow - now.weekday()) % 7 or 7)).replace(hour=h, minute=0, second=0, microsecond=0)
+        live.save_scan(L, {'device': 'home-lap', 'kind': '노트북', 'run': [{'who': 'ca', 'task': '일', 'since': now.isoformat(), 'key': 'k'}],
+                           'usage': [{'id': 'claude-a', 'at': now.isoformat(), 'windows': [{'name': '주간', 'left_pct': 60, 'reset': t.isoformat()}]}]})
+        c = live.collect(L)
+        ids = [r['id'] for r in json.load(open(os.path.join(live.bdir(L), 'usage-home-lap.json')))['ais']]
+        return [r['who'] for r in c['run'] if r['dev'] == 'home-lap'], next(x['acct'] for x in c['links'] if x['name'] == '노트북')['ca'], ids
+    assert put(0, 20) == (['ca'], 'A', ['claude-a'])
+    assert put(3, 7) == (['cb'], 'B', ['claude-b'])
+    assert put(5, 12) == (['ca'], None, [])
+
+
 def test_input():
     L = box()
     for bad in ({'device': '../x', 'run': []}, {'device': 'home-x'}, {}):
