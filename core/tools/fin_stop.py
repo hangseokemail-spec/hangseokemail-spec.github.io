@@ -40,7 +40,7 @@ union-relay union-plain-try union-room-out union-listen
 workroom-order workroom-ask-in workroom-assign workroom-stall workroom-state
 album-ps-1220 album-ops-diag album-ps-1223
 asset-shelf
-brief-precheck brief-lock brief-release
+brief-precheck brief-lock brief-release brief-live-check
 fh-earnings yf-est radar-consensus filings-pull radar-call-chase radar-numbers
 tech-build
 '''.split())
