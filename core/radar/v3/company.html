@@ -207,6 +207,11 @@ body{word-break:keep-all;overflow-wrap:break-word}.z{word-break:keep-all;overflo
 .pg{scroll-margin-top:600px}
 @media (min-width:1500px){.pm>button{grid-template-columns:minmax(0,1fr) minmax(9.6em,.8fr) 4.6em}}
 .kgh{font-size:.88em;color:var(--mu);font-weight:700;display:block!important;margin-top:.2em}
+/* 위쪽 메뉴: 12/29 10:13 석스님 "위에 매뉴 버튼 조금 키워주고" */
+@media (min-width:901px){:root{--hd:92px}.tabs button[data-p]{font-size:15.5px;padding:10px 14px 11px;min-height:44px}.tabs .grp{padding-bottom:14px;font-size:11.5px}.tabs .nx button{min-width:44px;min-height:36px;font-size:16px}}
+@media (min-width:901px) and (max-width:1200px){.r1{gap:8px}.r1.tight .co{flex:none}.r1 .co small{display:none}}
+@media (min-width:901px) and (max-width:1300px){.tabs button[data-p]{font-size:15px;padding:10px 9px 11px}}
+@media (max-width:900px){.tabs button[data-p]{font-size:15.5px;min-height:46px;padding:10px 13px}}
 </style></head><body>
 <header class="top">
  <div class="r1"><a class="home" href="../">‹ 레이더</a><span class="co" id="co"></span><span id="vd"></span><span class="rx" id="rx"></span><button class="fs" id="fs">⛶ 전체 화면</button></div>
@@ -262,8 +267,8 @@ const r=D.reaction||{},V=D.verdict||{};const VC={good:'#15803d',bad:'#c2410c',mi
 $('#co').innerHTML=`${esc(D.ko)}<small>${esc(D.t)} · ${esc(D.period)} ${D.call_date?` · ${esc(D.call_date)} 발표`:''}${D.scout?' · 변화 관찰 기업(추천 종목 아님)':''}<span class="un"> · 단위 ${esc(U)}${U==='억 달러'?'':U==='억 원'?'(1만 억 원 = 1조 원)':''}</span>${D.src_note?' · 숫자 '+esc(D.src_note):''}</small>`;
 /* TOP100의 회사 화면: 같은 틀에 쌓이는 것만 싣는다. 이번 분기는 레이더가 맡는다 */
 const TOP=D.mode==='top100';
-if(TOP){document.documentElement.classList.add('t1');document.head.insertAdjacentHTML('beforeend','<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@900&display=swap">');$('#p8').insertAdjacentHTML('afterend','<section class="pg" id="pr"><div class="pin"></div></section>');
- $('#tabs').innerHTML='<button data-p="pr"><i>1</i>분기 기록</button><button data-p="p3"><i>2</i>약속과 결과</button><button data-p="p2"><i>3</i>이익과 현금</button><span class="nx"><button data-step="-1" aria-label="이전 탭">‹</button><button data-step="1" aria-label="다음 탭">›</button></span>';
+if(TOP){document.documentElement.classList.add('t1');document.head.insertAdjacentHTML('beforeend','<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@900&display=swap">');$('#p8').insertAdjacentHTML('afterend',''+['ba','bb','bc','bd','be','pr'].map(i=>`<section class="pg" id="${i}"><div class="pin"></div></section>`).join(''));
+ const AB=(D.firm||{}).ab;$('#tabs').innerHTML=(AB?'<span class="grp">기업 이해</span><button data-p="ba"><i>1</i>이 회사는</button><button data-p="bb"><i>2</i>사업 부문</button><button data-p="bc"><i>3</i>강점과 약점</button><span class="grp">연결</span><button data-p="bd"><i>4</i>공급사·고객사</button><button data-p="be"><i>5</i>산업 연결도</button><span class="grp">실적</span>':'')+'<button data-p="pr"><i>1</i>분기별 실적</button><button data-p="p3"><i>2</i>약속과 결과</button><button data-p="p2"><i>3</i>이익과 현금</button><span class="nx"><button data-step="-1" aria-label="이전 탭">‹</button><button data-step="1" aria-label="다음 탭">›</button></span>';
  $('#fs').insertAdjacentHTML('beforebegin',`<a class="fs" href="/radar/v3/c/${encodeURIComponent(D.t)}.html" style="margin-left:0;text-decoration:none">이번 실적 자세히 ›</a>${D.top100?`<a class="fs" href="../?all#co-${esc(D.t.toLowerCase())}" style="margin-left:0;text-decoration:none">기업 보고서 ›</a>`:''}`)}
 else if(D.book)$('#fs').insertAdjacentHTML('beforebegin',`<a class="fs" href="/top100/c/${encodeURIComponent(D.t)}.html" style="margin-left:0;text-decoration:none">쌓인 기록 ›</a>`);
 else if(D.top100)$('#fs').insertAdjacentHTML('beforebegin',`<a class="fs" href="/top100/#co-${esc(D.t.toLowerCase())}" target="_blank" rel="noopener" style="margin-left:0;text-decoration:none">기업 소개 ↗</a>`);
@@ -651,7 +656,7 @@ const ovf=el=>el.scrollHeight>el.clientHeight+1||[...el.querySelectorAll('.c,.ql
 /* 칸 안 글자: 남으면 키우고 모자라면 줄인다 */
 function fitG(pg){pg.querySelectorAll('[data-g]').forEach(el=>{let g=+el.dataset.g;const set=v=>el.style.setProperty('--g',v);set(g);while(g>.86&&ovf(el)){g-=.04;set(g.toFixed(2))}el.style.overflowY=g<=.86&&ovf(el)?'auto':''})}
 function fitHead(){const r=$('.r1');r.classList.remove('tight');if(!matchMedia(SMALL).matches&&r.scrollWidth>r.clientWidth+1)r.classList.add('tight')}
-function fit(){fitHead();const pg=document.querySelector('.pg.on');if(!pg)return;const pin=pg.querySelector('.pin');pin.style.transform='';pin.style.width='';pin.style.height='';if(matchMedia(SMALL).matches){pg.style.setProperty('--z',1);fitS(pg);return}
+function fit(){fitHead();const pg=document.querySelector('.pg.on');if(!pg||pg.classList.contains('sty'))return;const pin=pg.querySelector('.pin');pin.style.transform='';pin.style.width='';pin.style.height='';if(matchMedia(SMALL).matches){pg.style.setProperty('--z',1);fitS(pg);return}
  if(pg.classList.contains('z')){fitZ(pg);return}
  fitG(pg);const over=()=>[...pin.querySelectorAll('.c:not([data-g])')].some(c=>c.scrollHeight>c.clientHeight+3)||pin.scrollHeight>pg.clientHeight-14;
  let z=1;while(over()&&z>0.74){z-=0.04;pin.style.transform=`scale(${z})`;pin.style.width=(100/z)+'%';pin.style.height=`calc(${100/z}%)`}if(z<1)fitG(pg)}
@@ -659,7 +664,7 @@ function fit(){fitHead();const pg=document.querySelector('.pg.on');if(!pg)return
 {const no=[];if(!(D.prep||[]).length&&!D.call_line)no.push('pc','p4');if(!(D.qs||[]).length)no.push('p5');no.forEach(i=>document.querySelector(`#tabs [data-p="${i}"]`)?.remove());
  document.querySelectorAll('#tabs .grp').forEach(g=>{if(!g.nextElementSibling?.matches('button[data-p]'))g.remove()});document.querySelectorAll('#tabs button[data-p]>i').forEach((e,i)=>e.textContent=i+1)}
 const TABS=[...document.querySelectorAll('#tabs button[data-p]')];
-function go(id){TABS.forEach(x=>x.classList.toggle('on',x.dataset.p===id));document.querySelectorAll('.pg').forEach(p=>p.classList.toggle('on',p.id===id));scrollTo(0,0);try{history.replaceState(null,'','#'+id)}catch(e){};requestAnimationFrame(draw)}
+function go(id){TABS.forEach(x=>x.classList.toggle('on',x.dataset.p===id));document.querySelectorAll('.pg').forEach(p=>p.classList.toggle('on',p.id===id));const at=TABS.find(x=>x.dataset.p===id);if(at)at.parentElement.scrollLeft=at.offsetLeft-(at.parentElement.clientWidth-at.offsetWidth)/2;scrollTo(0,0);try{history.replaceState(null,'','#'+id)}catch(e){};requestAnimationFrame(draw)}
 TABS.forEach(b=>b.onclick=()=>go(b.dataset.p));
 const step=d=>{const i=TABS.findIndex(b=>b.classList.contains('on'));go(TABS[(i+d+TABS.length)%TABS.length].dataset.p)};
 document.querySelectorAll('[data-step]').forEach(b=>b.onclick=()=>step(+b.dataset.step));
@@ -686,8 +691,9 @@ document.addEventListener('click',async e=>{const g=e.target.closest('[data-go]'
  const el=e.target.closest('[data-pop]');if(el){e.preventDefault();open(el.dataset.pop);return}
  const st=e.target.closest('[data-qs]');if(st&&cur2){const ns=QS.map(q=>q.n);let i=ns.indexOf(+cur2.slice(1))+ +st.dataset.qs;if(i<0)i=ns.length-1;if(i>=ns.length)i=0;open('q'+ns[i]);return}
  if(e.target===bg||e.target.closest('.x'))bg.hidden=true});
-const h0=(location.hash||'').slice(1);if(TABS.some(b=>b.dataset.p===h0))go(h0);else if(TOP)go('pr');else if(D.pending)go('p8');else requestAnimationFrame(draw);
+const h0=(location.hash||'').slice(1);if(TABS.some(b=>b.dataset.p===h0))go(h0);else if(TOP)go((D.firm||{}).ab?'ba':'pr');else if(D.pending)go('p8');else requestAnimationFrame(draw);
 /* 글꼴이 늦게 오면 칸 재기가 달라진다 — 온 뒤 한 번 더 */
 if(document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>requestAnimationFrame(redraw));
 </script>
+<!--__BOOK__-->
 </body></html>
