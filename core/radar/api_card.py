@@ -65,13 +65,19 @@ def sub_call(meter, label, model, system, blocks, **k):
     import readers
     if (AI if AI != 'split' else readers.who(label.split()[0])) == 'opus':
         try:
+            if os.environ.get('RADAR_OPUS') == 'api':     # 달마다 거저 차는 크레딧으로 읽는 길. 석스님이 시작하라고 하신 뒤에만 켠다(작업표에 이 값이 없으면 꺼짐)
+                n = len(meter.calls)
+                out = API_CALL(meter, label, tier_model('judge'), system, blocks, **k)
+                for c in meter.calls[n:]:
+                    c['tokens'] = c['in'] + c['cache_write'] + c['out']
+                return out
             out, m, u = readers.opus('\n\n'.join(system) + '\n\n아래에 원문과 물음이 모두 있다. 처음부터 끝까지 읽고 그것만 근거로 쓴다.\n\n'
                                      + '\n\n'.join(b[0] if isinstance(b, tuple) else b for b in blocks))
             meter.calls.append({'label': label, 'model': m, 'batch': False, 'key': 'cli', 'in': u['in'], 'out': u['out'], 'cache_write': 0,
                                 'cache_read': u['cached'], 'usd': 0.0, 'tokens': u['in'] + u['out']})
             print(f"  {label}: 오퍼스 {u['in'] + u['out']}토큰")
             return out
-        except RuntimeError as e:
+        except (RuntimeError, CA.BudgetStop) as e:
             print(f'  {label}: {e}. 아스트라가 대신 읽음')
     return astra_call(meter, label, model, system, blocks, **k)
 
@@ -114,6 +120,7 @@ def astra_call(meter, label, model, system, blocks, max_tokens=0, think_budget=N
 
 
 ASTRA_MODEL = 'gpt-6.3-astra'
+API_CALL = CA.call
 if ASTRA:
     CA.call = sub_call
 CALL = CA.call   # 시험(api_card_test.py)이 가짜로 바꿔 끼운다
@@ -125,6 +132,7 @@ SYS_EXTRACT = """너는 실적 발표 '사실 장부' 추출기다. 아래 원�
 - 사실(facts)은 12개 이하. 하나에 한 가지 사실. 종류 kind: num(이번 분기에 이미 나온 숫자) | said(경영진의 말·판단) | guide(앞으로의 숫자·전망).
 - ko: 한국어 한 문장, 한다체, 원문에 없는 숫자를 만들지 않는다. 회사 이름은 한국어로.
 - 말투: 문장을 '~했다·~이다'로 끝맺는다('~함·~임·관찰됨'이나 '여부'로 끝내지 않는다). 영어를 직역하지 않는다 — organic은 '유기적'이 아니라 회사가 밝힌 정의대로(예: 인수·매각 효과를 뺀 성장률), headwind·tailwind는 '역풍·순풍'이 아니라 무엇이 얼마나 부담·도움이 되는지로, visibility·exposure·momentum·leverage는 문맥에 맞는 우리말로 쓴다. '~로 인한·~를 통해'를 되풀이하지 않는다.
+- 처음 공부하는 사람도 알아듣게 쓴다: 수주잔고는 '받아 놓은 주문', 최종 사용자 판매는 '최종 판매', 딜러는 '판매점', 상회·부합·상향은 '높다·같다·올렸다'로 쓴다.
 - quote: 원문에 글자 그대로 있는 영어 구절 3~14단어(15단어 미만). 고치거나 줄임표로 잇지 않는다. loc: 그 구절이 있는 [위치].
 - 아래 '지난 카드'에 '지표 이름(metric)' 목록이 있으면, 같은 지표가 이번 원문에 나올 때 반드시 그 이름 그대로 metric에 쓴다(이름을 바꾸지 않는다). 이번에 안 나온 지표는 억지로 만들지 않는다.
 - 숫자 사실이면 metric(revenue|gross_margin|op_margin|eps|opex|capex|fcf|segment:<이름>|기타 영어 짧게), value(숫자), unit(USD_B|USD_M|%|USD|개월|배 등), period(FY2026Q4처럼).
@@ -404,6 +412,19 @@ def verify_quotes(facts, turns):
     return bad
 
 
+def near(facts, turns, k=4):
+    """인용을 다시 고를 때 볼 자리만. 적힌 위치와 앞뒤, 그리고 인용·숫자가 가장 많이 겹치는 줄. 원문을 통째로 두 번 읽히지 않는다(12/29 GEV에서 한 건에 3만 토큰)."""
+    locs, words = list(turns), {q: set(re.findall(r'[a-z]{4,}|\d[\d.,]*\d|\d', t.lower())) for q, t in turns.items()}
+    pick = set()
+    for f in facts:
+        if f.get('loc') in turns:
+            i = locs.index(f['loc'])
+            pick.update(locs[max(0, i - 1):i + 2])
+        w = set(re.findall(r'[a-z]{4,}|\d[\d.,]*\d|\d', f"{f.get('quote') or ''} {f.get('ko') or ''}".lower()))
+        pick.update(sorted((q for q in locs if w & words[q]), key=lambda q: -len(w & words[q]) / (len(words[q]) + 20) ** .5)[:k])
+    return '\n'.join(f'[{q}] {turns[q]}' for q in locs if q in pick)
+
+
 def dedupe_quotes(facts):
     seen = set()
     for f in facts:
@@ -587,7 +608,8 @@ def make_card(tk, key, digest, press, prepared_txt, prev, meter, log=print):
     if bad:
         ask = json.dumps([{'id': f['id'], 'ko': f.get('ko'), 'bad_quote': f.get('quote'), 'why': f.get('quote_why')} for f in bad], ensure_ascii=False)
         try:
-            fx = CA.parse_json(CALL(meter, f'{tk} 인용 다시', W, [SYS_EXTRACT], [src_block, SYS_RETRY + '\n\n' + ask], max_tokens=3000, think_budget=1024))
+            fx = CA.parse_json(CALL(meter, f'{tk} 인용 다시', W, ['너는 원문에서 근거 구절을 찾는다. 답은 JSON 하나만.'],
+                                    [f'원문 조각 — {tk}\n' + near(bad, turns), SYS_RETRY + '\n\n' + ask], max_tokens=3000, think_budget=1024))
             byid = {x.get('id'): x for x in fx.get('fix') or [] if isinstance(x, dict)}
             for f in bad:
                 if f['id'] in byid:
