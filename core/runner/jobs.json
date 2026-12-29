@@ -1746,7 +1746,11 @@
    "repo": "hangseokemail-spec.github.io",
    "own_clone": "tech",
    "where": "server",
-   "where_why": "공동 시세 풀을 먼저 읽고, 묵은 회사만 원천에서 바로 받음(표준 라이브러리, AI 부르지 않음)",
+   "where_why": "공동 시세 풀을 먼저 읽고, 묵은 회사만 원천에서 바로 받음(표준 라이브러리, AI 부르지 않음). 종가 대조에 쓰는 알파카 키가 서버에만 있음",
+   "env": [
+    "ALPACA_API_KEY_ID",
+    "ALPACA_API_SECRET"
+   ],
    "cron": [
     "20 6 * * 2-6",
     "50 6 * * 2-6",
@@ -1780,7 +1784,7 @@
      "us_equity"
     ]
    },
-   "note": "기술적 분석(tech/) 매일 갱신. 석스님 12/29 09:04 \"기술적 분석도 만들어줘\". 실적 레이더와 TOP100 명단 137곳과 지수 둘만 셈함. prices-daily가 꺼져 있어도 돈다. 이미 셈한 날의 예비 회차는 바로 끝남. 손 실행 core/runner/kick/tech-build.txt"
+   "note": "기술적 분석(tech/) 매일 갱신. 석스님 12/29 09:04 \"기술적 분석도 만들어줘\". 실적 레이더와 TOP100 명단 137곳과 지수 둘만 셈함. prices-daily가 꺼져 있어도 돈다. 이미 셈한 날의 예비 회차는 바로 끝남. 마지막 종가를 알파카와 견주어 0.3% 넘게 다른 회사는 앞 값을 두고 tech/data/index.json의 check에 까닭을 적음(12/29). 손 실행 core/runner/kick/tech-build.txt"
   },
   {
    "name": "ta-build",
