@@ -9721,6 +9721,32 @@
    ]
   },
   {
+   "name": "brief-live-check",
+   "lane": "signal",
+   "repo": "hangseokemail-spec.github.io",
+   "priority": 8,
+   "cron": [
+    "36 8 * * 2-6"
+   ],
+   "late_ok_min": 60,
+   "cmd": [
+    "python3 core/brief/tools/live_check.py"
+   ],
+   "timeout_min": 2,
+   "commit": {
+    "paths": [
+     "core/notify/out/*-브리프늦음.md"
+    ],
+    "message": "brief-live-check: 오늘 호 공개 확인 {kst_date} {kst_hm}(서버)",
+    "theirs": true
+   },
+   "where": "server",
+   "where_why": "브리프 공개 작업과 같은 줄에서 바로 뒤에 봄. 코드만(토큰 0)",
+   "mem_mb": 30,
+   "mem_src": "추정(표준 라이브러리)",
+   "note": "12/29 fresh-map을 끈 동안 브리프가 08:27에 나갔는지 한 번 보고, 안 나갔을 때만 텔레그램으로 알림"
+  },
+  {
    "name": "brief-late-audit",
    "lane": "signal",
    "repo": "hangseokemail-spec.github.io",

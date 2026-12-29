@@ -45,16 +45,16 @@
    "name": "seoks-cli-agents",
    "src": "core/skills/seoks-cli-agents/SKILL.md",
    "pan": "2026-12-29",
-   "sha": "7e9280c34922",
-   "bytes": 9934,
+   "sha": "2b87a657deb2",
+   "bytes": 5298,
    "accounts": "AB"
   },
   {
    "name": "seoks-compute",
    "src": "core/skills/seoks-compute/SKILL.md",
    "pan": "2026-12-22",
-   "sha": "aebc73d25fc7",
-   "bytes": 4879,
+   "sha": "03b79090e295",
+   "bytes": 4929,
    "accounts": "AB"
   },
   {
@@ -77,8 +77,8 @@
    "name": "seoks-finance-system-first",
    "src": "core/skills/seoks-finance-system-first/SKILL.md",
    "pan": "2026-12-22",
-   "sha": "a72b3f7e7195",
-   "bytes": 2067,
+   "sha": "1ee94704f18d",
+   "bytes": 2026,
    "accounts": "AB"
   },
   {
@@ -92,9 +92,9 @@
   {
    "name": "seoks-hq-contact",
    "src": "core/skills/seoks-hq-contact/SKILL.md",
-   "pan": "2026-12-24",
-   "sha": "8c91b349ac12",
-   "bytes": 8196,
+   "pan": "2026-12-29",
+   "sha": "0f587872a391",
+   "bytes": 3913,
    "accounts": "AB"
   },
   {
@@ -116,9 +116,9 @@
   {
    "name": "seoks-start",
    "src": "core/skills/seoks-start/SKILL.md",
-   "pan": "2026-12-22",
-   "sha": "082b33156ca7",
-   "bytes": 10317,
+   "pan": "2026-12-29",
+   "sha": "009d2e0decfc",
+   "bytes": 5411,
    "accounts": "AB"
   },
   {

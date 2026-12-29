@@ -19,7 +19,8 @@
     {"key": "lead_box", "from": "2026-12-15", "value": "lead", "note": "옆칸 meaning.lead{text,talk} 대장 업종 칸 필수"},
 
     {"key": "layout", "until": "2026-12-14", "value": null},
-    {"key": "layout", "from": "2026-12-29", "value": 3, "note": "새 첫 장(총평 한 편 + 기사 2~8편, 기사는 한 쪽 완결). 석스님 12/28 20:07. 칸 검사 core/brief/tools/sheet3.py, 화면 brief/front3.js"},
+    {"key": "layout", "from": "2026-12-29", "value": 4, "note": "순위판(AI들이 자유롭게 쓴 글을 순위로, 4편부터 8편까지). 석스님 12/29 08:56·08:58, 12/29 호는 09:00 말씀으로 바꿔 냄. 칸 검사 core/brief/tools/sheet4.py, 화면 brief/front4.js. 3은 12/29 아침에 나갔던 총평 한 편 + 기사 넷(지난 파일은 editions/first/)"},
+    {"key": "layout", "from": "2999-01-01", "value": 3, "note": "새 첫 장(총평 한 편 + 기사 2~8편, 기사는 한 쪽 완결). 석스님 12/28 20:07. 칸 검사 core/brief/tools/sheet3.py, 화면 brief/front3.js"},
     {"key": "layout", "from": "2026-12-15", "until": "2026-12-28", "value": 2, "override": "layout", "note": "겉봉 layout 2(격자·짧은 상세) — balance.json {\"layout\": 1}이면 그날 옛 화면"},
 
     {"key": "hot_min", "until": "2026-12-28", "value": 7, "note": "핫이슈 최소·최대 편수(12/8 12:25)"},

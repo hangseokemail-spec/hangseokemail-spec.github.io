@@ -7,12 +7,12 @@
 
 | 계속 가는 것 | 말씀 | 켜 둔 서버 작업 |
 |---|---|---|
-| 브리프(새 방식) | 08:56 "일단 브리프를 다시 내자" | brief-precheck, brief-lock, brief-release |
+| 브리프(새 방식) | 08:56 "일단 브리프를 다시 내자" | brief-precheck, brief-lock, brief-release, brief-live-check(08:36 공개 확인) |
 | 실적 레이더 | 09:03 "이번 실적에 한한 분석이 주를 이루면 좋겠고" | fh-earnings(발표 날짜), yf-est와 radar-consensus(시장 예상), filings-pull(공시), radar-call-chase(발표한 회사의 콜 원고), radar-numbers(분기 숫자, 토요일) |
 | 기업 TOP100 | 09:03 "기업별로 꾸준히 쌓아나가는 건 기업 top100이 맡아서 하자" | 위와 같은 자료를 함께 씀 |
-| 기술적 분석 | 09:04 "기술적 분석도 만들어줘" | 아직 없음 |
+| 기술적 분석 | 09:04 "기술적 분석도 만들어줘" | tech-build(하루 시세 셈, 화~토 06:20). 허브 PR 656이 합쳐질 때부터 돎 |
 
-켜 둔 아홉은 모두 AI를 부르지 않는다. 작업을 더 켤 때는 이 표에 이름을 더한다.
+지금 켜 둔 아홉과 tech-build는 모두 AI를 부르지 않는다. 작업을 더 켤 때는 이 표와 `core/tools/fin_stop.py`의 KEEP에 이름을 더한다. KEEP에 없으면 `off`를 다시 돌릴 때 함께 꺼진다.
 
 - 12/29 08:57에 끈 서버 작업 80개: finance-map, finance-map-put, feed-sec, feed-macro, feed-industry, feed-reports, feed-blogs, freeze, nd-collect, nd-telegram, nd-telegram-rocket, etf-us-changes, etf-us-changes-kick, ui-probe-brief, grok-main-pull, fh-earnings, alpaca-daily, alpaca-news, macro-tga-daily, macro-event-odds, index-watch, toss-master, toss-us-close, toss-kr-close, toss-kr-flow, kis-us-close, kis-us-news, kis-kr-funds, kis-kr-view, etf-krx-daily, kiwoom-kr, kiwoom-us, report-univ, report-feeds, report-sync, prices-daily, prices-kr, prices-doctor, seoks-fg, fusion-score, macro-ecos, macro-cmdty, macro-more-daily, macro-more-short, macro-more-weekly, dup-check, macro-us, earnings-collect, radar-call-chase, newhigh-keep, brief-late-audit, wealth-scoreboard, gemini-sheet-sync, report-pick, report-card, fv-insider, sec-boards, yf-est, yf-est-sp500, radar-consensus, numcheck-daily, late-fill-fresh, frame-score, fresh-gate-brief, datagokr-more-daily, customs10, filings-pull, analyst-score, report-global, rise-relay, future-public, pool-pack, fresh-map, tg-rooms, est-backup-probe, data-normal, firm-strength, hint-day, sec-small, lead-day
 - 되살리기: `python3 core/tools/fin_stop.py on --names 이름1,이름2` 뒤 PR을 만들어 합친다. 석스님의 새 말씀이 있을 때만 한다.
