@@ -1,0 +1,91 @@
+diff --git a/workroom/index.html b/workroom/index.html
+index 4a6ba69c..9f1ee8ef 100644
+--- a/workroom/index.html
++++ b/workroom/index.html
+@@ -16,6 +16,7 @@
+ <link rel="stylesheet" href="flow.css?v=5">
+ <link rel="stylesheet" href="me.css?v=3">
+ <link rel="stylesheet" href="fuel.css?v=2">
++<link rel="stylesheet" href="pcs.css?v=1">
+ </head>
+ <body>
+ <!-- 잠금: 실적 레이더·자산관리사와 같은 비밀번호, 기기마다 1년 기억(서버 쿠키 Path=/api) -->
+@@ -45,6 +46,7 @@
+ 
+   <main class="main">
+     <section id="colL" class="col" aria-label="석스님 자리"></section>
++    <ul id="pcs" class="pcs" aria-label="컴퓨터 연결 상태" data-textfit="off" hidden></ul>
+     <section id="mapbox" class="mapbox" aria-label="상황실 전체 지도">
+       <div id="map" class="map"></div>
+       <div id="blockband" class="blockband ok" role="status" aria-live="polite"></div>
+@@ -127,9 +129,10 @@
+ <script src="house1/house.js?v=6" defer></script>
+ <script src="goals.js?v=4" defer></script>
+ <script src="fuel.js?v=2" defer></script>
++<script src="pcs.js?v=1" defer></script>
+ <script src="me.js?v=3" defer></script>
+ <script src="flow.js?v=7" defer></script>
+-<script src="wr.js?v=111" defer></script>
++<script src="wr.js?v=112" defer></script>
+ <!-- 글자 맞춤(양쪽 정렬 + 줄마다 글자 사이 고르게) — 공용 core/ui/textfit.js, 지우지 마세요 -->
+ <script src="/core/ui/textfit.js?v=4" data-all data-skip=".mc,.map,.orbit,.scene,.blockband,.tabs,.top,.rc,.cmd,.mcard label,.toast,.mhead,.mstage,.mrow,.mlog,.side" defer></script>
+ </body>
+diff --git a/workroom/pcs.css b/workroom/pcs.css
+new file mode 100644
+index 00000000..33d05966
+--- /dev/null
++++ b/workroom/pcs.css
+@@ -0,0 +1,16 @@
++/* 컴퓨터 세 대의 연결 상태: 가로 화면은 지도 하늘 왼쪽 위, 세로와 휴대폰은 지도 바로 위 한 줄 */
++.pcs{grid-column:2;grid-row:1;justify-self:start;align-self:start;margin:12px 0 0 12px;z-index:20;display:flex;list-style:none;padding:0;border-radius:14px;background:var(--card);box-shadow:0 3px 10px #0003;overflow:hidden}
++.pcs[hidden]{display:none}
++@media (min-width:901px) and (min-aspect-ratio:1001/1000){.main>*{grid-row:1}.main>.col{grid-column:1}.main>.mapbox{grid-column:2}.main>.side{grid-column:3}}
++.pcs li{display:flex;align-items:center;gap:8px;padding:7px 13px 7px 11px;white-space:nowrap;min-width:0}
++.pcs li+li{border-left:1px solid var(--line)}
++.pcs svg{width:28px;height:23px;flex:none;fill:none;stroke:#7d6f63;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
++.pcs p{margin:0;font-size:13px;line-height:1.35;color:#75685d}.pcs b{display:block;font-size:14px;color:var(--ink)}.pcs time{font-variant-numeric:tabular-nums}
++.pcs .on .s{fill:#43a877}.pcs .on span{color:#23734c;font-weight:700}.pcs .on time{font-weight:500}
++.pcs .off .s{fill:#d9cfc2}
++.pcs .none svg{stroke:#a89b8e}.pcs .none .s{stroke-dasharray:3 3.5}.pcs .none b{color:#75685d}
++.pcs .lost{background:#fde3de}.pcs .lost .s{fill:#d84a4a}.pcs .lost b,.pcs .lost span{color:#8f2f1c}.pcs .lost span{font-weight:700}
++@media (max-width:900px),(max-aspect-ratio:1/1){
++  .pcs{grid-column:1/-1;grid-row:auto;order:-1;justify-self:stretch;margin:0;box-shadow:none;border-radius:16px}.pcs li{flex:1;justify-content:center}
++}
++@media (max-width:640px){.pcs li{gap:6px;padding:8px 4px}.pcs svg{width:24px;height:20px}.pcs p{font-size:12.5px}.pcs b{font-size:13.5px}}
+diff --git a/workroom/pcs.js b/workroom/pcs.js
+new file mode 100644
+index 00000000..e0df97fd
+--- /dev/null
++++ b/workroom/pcs.js
+@@ -0,0 +1,18 @@
++/* 석스님이 접속하는 컴퓨터 세 대의 연결 상태. 자료는 state.links: [{name, state: 'on'|'off'|'lost'|'none', at}], at은 마지막 소식.
++   꺼짐은 평범한 일이라 흐리게, 끊김(일하던 가운데 소식이 멈춤)만 눈에 띄게 한다. 서버는 위의 「실시간」이 이미 말해 주므로 넣지 않는다. 움직이는 표시는 쓰지 않는다. */
++window.WRPcs = (() => {
++  const PC = ['집 컴퓨터', '노트북', '학교 컴퓨터'], WORD = { on: '켜짐', off: '꺼짐', lost: '끊김', none: '연결 전' };
++  const f = (d, o) => new Intl.DateTimeFormat('ko-KR', { timeZone: 'Asia/Seoul', ...o }).format(d), day = d => new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Seoul' }).format(d);
++  const when = iso => { const d = new Date(iso); return day(d) === day(new Date()) ? f(d, { hour: '2-digit', minute: '2-digit', hour12: false }) : f(d, { month: 'numeric', day: 'numeric' }).replace(/\. ?(\d+)\.?$/, '/$1'); };
++  const full = iso => f(new Date(iso), { month: 'long', day: 'numeric', hour: 'numeric', minute: '2-digit' });
++  const pic = lap => lap ? '<svg viewBox="0 0 30 24" aria-hidden="true"><rect class="s" x="5.5" y="3" width="19" height="13" rx="2"/><path class="b" d="M2 20h26"/></svg>'
++    : '<svg viewBox="0 0 30 24" aria-hidden="true"><rect class="s" x="3" y="2" width="24" height="15" rx="2"/><path class="b" d="M15 17v4M9.5 21.5h11"/></svg>';
++  function render(links, esc) {
++    const e = document.querySelector('#pcs'); if (!e) return; const L = links || [];
++    e.hidden = !L.length; if (e.hidden) return;
++    const h = PC.map(n => L.find(x => x.name === n) || { name: n, state: 'none' }).map(x => { const st = WORD[x.state] ? x.state : 'none', t = st !== 'none' && x.at ? when(x.at) : '';
++      return `<li class="${st}" title="${esc(x.name)} ${WORD[st]}${t ? ', 마지막 소식 ' + esc(full(x.at)) : ''}">${pic(x.name === '노트북')}<p><b>${esc(x.name)}</b><span>${WORD[st]}${t ? ` <time>${esc(t)}</time>` : ''}</span></p></li>`; }).join('');
++    if (e.dataset.h !== h) { e.dataset.h = h; e.innerHTML = h; }
++  }
++  return { render };
++})();
+diff --git a/workroom/wr.js b/workroom/wr.js
+index 98a1d56b..43b39ad4 100644
+--- a/workroom/wr.js
++++ b/workroom/wr.js
+@@ -1303,7 +1303,7 @@ function applyData(d, instant) {
+   for (const id in S) { try { apply(id, S[id], instant); } catch (e) { wrErr(e, id); } }   // 12/21 한 캐릭터 오류가 화면 전체를 멈추지 않게
+   try { syncClones(instant); } catch (e) { wrErr(e, '분신'); }
+   if (tab !== 'all' && !(d.projects || []).some(p => p.id === tab)) tab = 'all';
+-  renderTabs(); renderCards(); renderSrc(); fillTo(); renderBar(); if (monRoom) renderMon();
++  renderTabs(); renderCards(); renderSrc(); window.WRPcs?.render(data?.links, esc); fillTo(); renderBar(); if (monRoom) renderMon();
+ }
+ async function poll(first) {
+   if (demo && !autoDemo) return;   // 12/19 점검 ④: 손으로 켠 시연만 조회를 쉼 — 자동 시연(첫 조회 실패) 중에도 실제 자료를 계속 찾음
