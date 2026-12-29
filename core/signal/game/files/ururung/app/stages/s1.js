@@ -21,7 +21,7 @@ export default zoned({no:1,name:'밤나무 숲',files:['boss','mob','burr','bat'
   hard:[[['tower',2,2.1,'sides'],['toad',1,1.7,'back']],[['toad',2,1.7,'sides'],['burr',4,1.05,'back']],[['king',1,2.5,'blob'],['tower',1,2.1,'back']]],
   haz:[['fall',{gap:5,n:2,look:P.boulder(1.4,'#c8b8d8'),r:1.4,T:1.15}],['roll',{gap:9,look:P.boulder(1.8,'#b8b0c8'),w:1.8,sp:8,T:1.2,from:'front',hard:1}]],gift:1}],
  jars:[[8,-1],[31,1],[33,-1],[40,1],[67,-1],[86,1],[111,1],[119,-1],[146,1],[152,1],[152.6,-1]],
- look:{a:{earth:{floor:{a:'dirt',b:'litter',amt:.02,bump:1.1},side:{a:'meadow',b:'litter',amt:-.3,m:4,bump:.9}},floor:'path',floorTint:0xcfe0c4,side:'grass',form:'hill',mist:'leaf',top:0x5f8fd6,mid:0xffc99a,bot:0xfff0cf,fog:0xf0c79e,sun:0xffe3b8,si:3.1,hs:0xc6dcff,hg:0x7f8f55,near:20,far:52},
+ look:{a:{earth:{floor:{a:'dirt',b:'litter',amt:.02,bump:.9,calm:.5},side:{a:'meadow',b:'litter',amt:-.3,m:4,bump:.9}},floor:'path',floorTint:0xcfe0c4,side:'grass',form:'hill',mist:'leaf',top:0x5f8fd6,mid:0xffc99a,bot:0xfff0cf,fog:0xf0c79e,sun:0xffe3b8,si:3.1,hs:0xc6dcff,hg:0x7f8f55,near:20,far:52},
   b:{earth:{floor:{a:'cavern',m:6.5,bump:1.2},side:{a:'cavern',m:6.5,bump:1.6,uvm:4}},floor:'cave',side:'cave',form:'wall',mist:'spark',top:0x0b1030,mid:0x131a48,bot:0x1d2a63,fog:0x141b45,sun:0xa9c0ff,si:2.1,hs:0x7f95ff,hg:0x274a63,near:15,far:40,lamp:13}},
  dress(W){ground(W,{a:85,b:92},{tex:'dirt',nm:1,cover:.8,sc:.84,sz:2});const pine=[],stone=[],rock=[],glow=[];
   const h=(a,b=0)=>{const s=Math.sin(a*127.1+b*311.7)*43758.5453;return s-Math.floor(s)},gr=[];

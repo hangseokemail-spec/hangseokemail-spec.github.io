@@ -108,8 +108,8 @@ export function step(rdt){if(G.pause)return;if(G.mode=='charm'){camera(rdt);retu
 let coin=0;function dropsUpd(dt){const p=X.me.pos;for(let i=X.drops.length-1;i>=0;i--){const d=X.drops[i];d.t+=dt;d.vy-=16*dt;d.y=Math.max(.7,d.y+d.vy*dt);const q=d.m.position,l=Math.hypot(q.x-p.x,q.z-p.z);if(d.t>.45&&l<4){const k=Math.min(1,dt*(6+d.t*4));q.x+=(p.x-q.x)*k;q.z+=(p.z-q.z)*k}q.y=d.y+Math.sin(d.t*4)*.08;d.m.rotation.y+=dt*4;if(d.t>.45&&l<.8){scene.remove(d.m);X.drops.splice(i,1);if(d.k=='heart')heal(1);else{S.coin(coin++);G.stars=(G.stars||0)+1;G.ult=Math.min(1,G.ult+.04);fx.star(q.clone(),1.8,'#ffd84d',.16)}}else if(d.t>14){scene.remove(d.m);X.drops.splice(i,1)}}}
 // 바닥 칠 뒤에 테두리와 고리를 그린다. 깊이는 검사만 하고 스텐실에는 쓰지 않는다.
 const ringMat={transparent:true,depthWrite:false};
-const foot=new THREE.Mesh(new THREE.RingGeometry(.56,.72,40).rotateX(-Math.PI/2),new THREE.MeshBasicMaterial(ringMat));
-const rim=new THREE.Mesh(new THREE.RingGeometry(.52,.76,40).rotateX(-Math.PI/2),new THREE.MeshBasicMaterial({color:0x2a2230,...ringMat}));
+const foot=new THREE.Mesh(new THREE.RingGeometry(.60,.70,56).rotateX(-Math.PI/2),new THREE.MeshBasicMaterial(ringMat));
+const rim=new THREE.Mesh(new THREE.RingGeometry(.575,.725,56).rotateX(-Math.PI/2),new THREE.MeshBasicMaterial({color:0x2a2230,...ringMat}));
 rim.position.y=-.004;rim.renderOrder=10;foot.renderOrder=11;foot.visible=false;foot.add(rim);scene.add(foot);
 // 가려진 고리만 가늘고 끊어진 선으로 비춘다. 같은 화면 자리에서
 // 높이 .95m보다 카메라 쪽에 깊이가 있어야 하므로 풀과 바닥 굴곡은 제외된다.
