@@ -242,6 +242,8 @@ def collect(L, label=lambda j: j, now=None, ps=None):
     busy = {r['job'] for r in run if r.get('job')}
     wait = [w for w in (q.get('wait') or []) if w.get('job') not in busy and w.get('job') not in jr] if ok else []
     big = max(((t, j) for j, t in jr.items() if j in set(q.get('big') or [])), default=None)
+    for x in links:   # 컴퓨터마다 지금 도는 일의 수. 화면이 일 이름을 세지 않게(also는 여섯까지만 실림)
+        x['n'] = {w: k for w in ('astra', 'gem', 'ca', 'cb') if (k := sum(r['who'] == w and r['dev'] == x['dev'] for r in run))}
     return {'run': sorted(run, key=lambda r: r['since']), 'lost': lost, 'wait': wait, 'links': links,
             'hold': {'job': big[1], 'since': big[0].isoformat(timespec='seconds')} if big else None}
 
@@ -331,4 +333,4 @@ def check(L, st):
                  'n': ((st['members'].get(w) or {}).get('state') in ('work', 'meet')) + sum(a.get('state') in ('work', 'meet') for a in (st['members'].get(w) or {}).get('also') or [])} for w in n}
     bad = [w for w in AIS if bool(n[w]) != (shown[w]['state'] == 'work')] + [w for w in ('ca', 'cb') if n[w] and shown[w]['state'] not in ('work', 'meet', 'sleep')]
     return {'ok': not bad, 'at': datetime.now(KST).isoformat(timespec='seconds'), 'real': n, 'shown': shown, 'bad': bad, 'waiting': len(c['wait']),
-            'links': [{**{k: x[k] for k in ('name', 'at', 'state')}, 'n': {w: k for w in n if (k := sum(r['who'] == w and r['dev'] == x['dev'] for r in c['run']))}} for x in c['links']]}
+            'links': [{k: x[k] for k in ('name', 'at', 'state', 'n')} for x in c['links']]}
