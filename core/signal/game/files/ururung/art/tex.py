@@ -82,4 +82,6 @@ def mk_cave():
     for q in range(420): cv.put(*stone(r.uniform(9,30),['#6d8296','#8a9cab','#55697c'],r),r.integers(N),r.integers(N),.5,(3,4),3)
     save(cv,'cavern',5)
 import sys
-for n in sys.argv[1:] or['dirt','litter','meadow','cave']: globals()['mk_'+n]()
+if __name__!="__main__":sys.argv=[""]
+if __name__=="__main__":
+    for n in sys.argv[1:] or["dirt","litter","meadow","cave"]: globals()["mk_"+n]()
