@@ -8,7 +8,6 @@ import re
 
 INK, SUB, GREEN, SAND, PAPER, LINE = "#1d2521", "#5d665f", "#1f5c4a", "#c9bfa8", "#f7f4ec", "#e4dfd2"
 UP, DOWN = "#c8402f", "#2b5fa8"          # 한국식: 오르면 빨강, 내리면 파랑
-WAY = {"유리": (UP, "#fbebe8"), "불리": (DOWN, "#e9f0f9"), "엇갈림": ("#6b5d3a", "#f3eddc")}
 
 
 def esc(s):
@@ -108,7 +107,7 @@ def bars(b):
         mark = "▲ " if d == "up" else "▼ " if d == "down" else ""
         out += div("margin-bottom:16px;", pair(r["label"], mark + str(r["show"]), c if d else INK) + track(bar(max(1, abs(float(r["v"])) / top * 100), c)))
     small = [b[k] for k in ("unit", "note", "foot") if b.get(k) and not all(str(b[k]) in str(r["show"]) for r in b["rows"])]
-    return out + "".join(txt(s, 14, SUB) for s in small)
+    return out + "".join(txt(s, 15, SUB) for s in small)
 
 
 def share(b):
@@ -146,9 +145,8 @@ def timeline(b):
 def versus(b):
     out = ""
     for i, s in enumerate(b["sides"]):
-        c = WAY.get(s.get("way"), (INK, ""))[0]
         pts = "".join(txt(p, 16, INK, 400, "margin-top:4px;") for p in s["points"])
-        out += div("flex:1 1 220px;", txt(s["name"], 17, INK, 700) + txt(s["head"], 16, c, 700, "margin-bottom:4px;") + pts)
+        out += div("flex:1 1 220px;", txt(s["name"], 17, INK, 700) + txt(s["head"], 16, GREEN, 700, "margin-bottom:4px;") + pts)
     return div("display:flex;flex-wrap:wrap;gap:20px 32px;", out)
 
 
@@ -167,8 +165,8 @@ def brief_fig(f):
     out = ""
     for r in f["rows"]:
         cells = "".join(bar(p["v"] / top * 100, GREEN if p.get("on") else SAND) for p in r["parts"])
-        out += div("margin-bottom:16px;", pair(r["label"], r["show"]) + track(cells) + txt(", ".join(f'{p["name"]} {p["v"]}' for p in r["parts"]), 14, SUB))
-    return card(f["title"], out + "".join(txt(f[k], 14, SUB) for k in ("note", "foot") if f.get(k)))
+        out += div("margin-bottom:16px;", pair(r["label"], r["show"]) + track(cells) + txt(", ".join(f'{p["name"]} {p["v"]}' for p in r["parts"]), 15, SUB))
+    return card(f["title"], out + "".join(txt(f[k], 15, SUB) for k in ("note", "foot") if f.get(k)))
 
 
 # ── 본문 ──────────────────────────────────────────────
@@ -205,16 +203,16 @@ def lead(a):
 def companies(us):
     out = ""
     for i, u in enumerate(us):
-        c = WAY.get(u["way"], (INK, ""))[0]
         name = f'<span style="font-size:17px;font-weight:700;color:{INK};">{esc(u["name"])}</span>' + (f' <span style="font-size:14px;color:{SUB};">{esc(u["t"])}</span>' if u.get("t") and u["t"] != u["name"] else "")
         out += div(f"padding:{0 if not i else 12}px 0 {0 if i == len(us) - 1 else 12}px;" + ("" if i == len(us) - 1 else f"border-bottom:1px solid {LINE};"),
-                   '<div style="display:flex;justify-content:space-between;align-items:baseline;gap:10px;"><span>' + name + f'</span><span style="font-size:16px;font-weight:700;color:{c};white-space:nowrap;">{esc(u["way"])}</span></div>' + txt(u["why"], 16, SUB))
+                   '<div style="display:flex;justify-content:space-between;align-items:baseline;gap:10px;"><span>' + name + f'</span><span style="font-size:16px;font-weight:700;color:{INK};white-space:nowrap;">{esc(u["way"])}</span></div>' + txt(u["why"], 16, SUB))
     return card("관련 미국 종목", out)
 
 
 def guess(g):
-    p = float(g["p"])
-    return card(g["say"], pair(f'{g["by"]}까지', f"{g['p']}%", GREEN) + track(bar(p, GREEN) + bar(100 - p, LINE)) + txt(f'틀렸다고 볼 때: {g["wrong"]}', 15, SUB, 400, "margin-top:12px;"), "예측")
+    day = str(g["by"]).replace("-", ".")
+    return div(f"font-size:18px;line-height:1.9;color:{INK};padding:0 0 22px;word-break:normal;",
+               f'<strong>예측.</strong> {esc(g["say"])} {day}까지 맞을 가능성을 {g["p"]}%로 본다. {esc(g["wrong"])}')
 
 
 def fig_place(a, used):
@@ -242,7 +240,7 @@ def body(a, plan=None, log=print):
             log(f"  뺀 그림 [{b.get('title')}]: {bad}")
         else:
             at[b["after"]] = block(b)
-    if a.get("fig"):
+    if a.get("fig") and not plan.get("nofig"):
         at.setdefault(i := fig_place(a, at), "")
         at[i] += brief_fig(a["fig"])
     if a.get("keys") and not any(b.get("type") == "timeline" for b in plan.get("blocks", [])):
@@ -258,5 +256,5 @@ def body(a, plan=None, log=print):
         out.append(at.get(i, ""))
     if a.get("watch"):
         out.append(div(f"font-size:18px;line-height:1.9;color:{INK};padding:0 0 22px;word-break:normal;", "<strong>다음에 볼 것.</strong> " + esc(a["watch"])))
-    out += [companies(a["us"]) if a.get("us") else "", guess(a["guess"]) if a.get("guess") else ""]
+    out += [guess(a["guess"]) if a.get("guess") else "", companies(a["us"]) if a.get("us") else ""]
     return "\n".join(x for x in out if x)
