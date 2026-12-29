@@ -1,1 +1,39 @@
-{}
+{
+ "brief": [
+  {
+   "engine": "chromium",
+   "lv": "막음",
+   "k": "글자끼리 겹침",
+   "a": "svg>text",
+   "b": "svg>text",
+   "n": 3,
+   "known": true,
+   "sizes": {
+    "아이폰-320": 3
+   },
+   "ex": [
+    {
+     "size": "아이폰-320",
+     "url": "/brief/#front/2026-12-25",
+     "trail": "",
+     "live": false,
+     "t": "−2.4%",
+     "t2": "판단을 바꿀 선",
+     "px": 13,
+     "box": [
+      198,
+      614,
+      26,
+      13
+     ],
+     "off": [
+      0,
+      0
+     ],
+     "shot": "brief-chromium-아이폰-320-0056.jpg",
+     "frame": ""
+    }
+   ]
+  }
+ ]
+}
