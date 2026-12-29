@@ -25,6 +25,7 @@ _sp.loader.exec_module(watch)
 FRESH_S = 180          # 1분마다 오는 소식이 세 번 빠지면 끊긴 것
 LOST_S = 2 * 3600      # 끊김을 보여 주는 시간. 그 뒤에는 쉬는 중에 마지막 시각만 적는다
 HOLD_S = 240           # 한 작업이 AI를 여러 번 부를 때 사이 틈(그 작업이 도는 동안만)
+PCS = ('집 컴퓨터', '노트북', '학교 컴퓨터')   # 12/29 21:39 석스님 "내가 접속하는 곳이 학교, 집컴퓨터, 노트북 이렇게 3개야". 아이패드와 휴대폰은 명령만 하는 곳이라 띄울 것이 없다
 AIS = ('astra', 'gem')           # 프로세스가 곧 사실인 AI
 DEV = re.compile(r'^(home|cloud)-[a-z0-9-]{1,48}$')
 BAD = re.compile(r'(sk-[A-Za-z0-9_-]{8,}|github_pat_\w+|ghp_\w+|AKIA[0-9A-Z]{12,}|[\w.+-]+@[\w-]+\.\w+|https?://)', re.I)
@@ -46,6 +47,14 @@ def ts(x):
         return t if t.tzinfo else t.replace(tzinfo=KST)
     except ValueError:
         return None
+
+
+def pc(kind):
+    return next((x for x in PCS if x[0] == str(kind or '')[:1]), kind or '컴퓨터')
+
+
+def neun(w):
+    return w + ('은' if '가' <= w[-1] <= '힣' and (ord(w[-1]) - 0xac00) % 28 else '는')
 
 
 def hm(t, now=None):
@@ -194,7 +203,7 @@ def collect(L, label=lambda j: j, now=None, ps=None):
         if not t or dev == 'server':
             continue
         cloud, age = dev.startswith('cloud-'), (now - t).total_seconds()
-        where = '스레드' if cloud else d.get('kind') or '컴퓨터'
+        where = '스레드' if cloud else pc(d.get('kind'))
         rs = [dict(r, dev=dev, where=where, task=r.get('task') or '이름을 남기지 않은 일', at=d['at'], **({'sid': d.get('sid') or ''} if cloud else {})) for r in d.get('run') or []]
         if age <= FRESH_S:
             run += rs
@@ -202,6 +211,8 @@ def collect(L, label=lambda j: j, now=None, ps=None):
             lost += [dict(r, at=d['at']) for r in rs]
         if not cloud:
             links.append({'dev': dev, 'name': where, 'at': d['at'], 'state': 'on' if age <= FRESH_S else 'lost' if rs else 'off'})
+    links += [{'dev': '', 'name': x, 'at': None, 'state': 'none'} for x in PCS if all(y['name'] != x for y in links)]   # 아직 소식을 받은 적 없는 컴퓨터도 자리를 비워 보인다
+    links.sort(key=lambda x: PCS.index(x['name']) + 1 if x['name'] in PCS else 0 if x['dev'] == 'server' else 9)
     q = load(os.path.join(L, 'workroom', 'queue.json'), {}) or {}
     qt = ts(q.get('at'))
     ok = bool(qt and (now - qt).total_seconds() < 600)
@@ -264,7 +275,7 @@ def apply(L, st, jobmap, label, guess, now=None, ps=None):
         else:
             e = ended.get(who)
             t = f"방금 끝냄: {label(e['job']) if e.get('job') else e.get('task') or '맡은 일'}" if e else '쉬는 중'
-            t += ''.join(f", {x['name']}는 {hm(ts(x['at']), now)} 뒤로 {'소식 끊김' if x['state'] == 'lost' else '꺼짐'}" for x in off if ts(x['at']) and (now - ts(x['at'])).total_seconds() < 86400)
+            t += ''.join(f", {neun(x['name'])} {hm(ts(x['at']), now)} 뒤로 {'소식 끊김' if x['state'] == 'lost' else '꺼짐'}" for x in off if ts(x['at']) and (now - ts(x['at'])).total_seconds() < 86400)
             t += '' if any(x['dev'] == 'queue' and x['state'] == 'on' for x in c['links']) else ', 서버 줄 기록은 확인하지 못함'
             m.update(state='rest', kind='rest', task=t, since=e['at'] if e else old.get('since') if old.get('state') == 'rest' and old.get('since') else iso, last=iso,
                      src='도는 프로그램도 기다리는 작업도 없는 것을 확인')

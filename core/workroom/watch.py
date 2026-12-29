@@ -293,7 +293,10 @@ class Cloud:
 
 # ───────────── 보내기 ─────────────
 def device():
-    return 'cloud-' + cloud_id().lower() if CLOUD else 'home-' + socket.gethostname().lower()
+    if CLOUD:
+        return 'cloud-' + cloud_id().lower()
+    n = socket.gethostname().lower()   # 한글 이름(학교 컴퓨터)은 그대로 보내지 않고 번호로 바꾼다
+    return 'home-' + (n if re.fullmatch(r'[a-z0-9-]{1,48}', n) else 'pc-' + hashlib.sha1(n.encode()).hexdigest()[:10])
 
 
 def send(run, kind='', more=None):

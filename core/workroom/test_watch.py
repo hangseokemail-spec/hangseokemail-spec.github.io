@@ -60,6 +60,18 @@ def test_once():
     assert [x['key'] for x in watch.scan(ps={10: app}, talks=[mine, other], now=now)] == ['talkbbbb']
 
 
+def test_three_pcs():
+    assert [live.pc(x) for x in ('집 PC', '노트북', '학교', '')] == ['집 컴퓨터', '노트북', '학교 컴퓨터', '컴퓨터']
+    assert live.neun('노트북') == '노트북은' and live.neun('집 컴퓨터') == '집 컴퓨터는'
+    c = live.collect(tempfile.mkdtemp(), ps={})
+    assert [(x['name'], x['state']) for x in c['links'][:4]] == [('서버', 'on')] + [(x, 'none') for x in live.PCS]
+    old, watch.socket.gethostname = watch.socket.gethostname, lambda: '연구실-가나다'
+    try:
+        assert live.DEV.match(watch.device()) and '연구실' not in watch.device()
+    finally:
+        watch.socket.gethostname = old
+
+
 def test_cloud():
     c = watch.Cloud()
     os.environ['CLAUDE_CODE_REMOTE_SESSION_ID'] = 'cse_01TESTabcdefgh'
@@ -111,10 +123,10 @@ def test_four_states():
     run = [{'who': 'astra', 'task': '글 쓰기', 'since': now.isoformat(), 'key': '7-1'}]
     live.save_scan(L, {'device': 'home-x', 'kind': '집 PC', 'run': run})
     m = show(L)['members']['astra']
-    assert m['state'] == 'work' and m['task'] == '글 쓰기 (집 PC)', m
+    assert m['state'] == 'work' and m['task'] == '글 쓰기 (집 컴퓨터)', m
     put(L, 'workroom/queue.json', dict(q, wait=[], at=(now + dt.timedelta(minutes=10)).isoformat()))
     m = show(L, now=now + dt.timedelta(minutes=10))['members']['astra']
-    assert (m['state'], m['why']) == ('wait', '끊김') and '집 PC' in m['waiting_on'], m
+    assert (m['state'], m['why']) == ('wait', '끊김') and '집 컴퓨터' in m['waiting_on'], m
     live.save_scan(L, {'device': 'home-x', 'kind': '집 PC', 'run': []})
     st = show(L, now=now + dt.timedelta(minutes=10))
     assert st['members']['astra']['state'] == 'rest' and '꺼짐' in st['members']['astra']['task'], st['members']['astra']

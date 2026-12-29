@@ -315,14 +315,14 @@ function draw(c) {
     : (pose === 'carry' || pose === 'papers') ? -Math.abs(Math.sin(c.t * 9)) * 4 : (pose === 'teach' || pose === 'grade' || pose === 'stretch') ? Math.sin(c.t * 2.4) * 1.5 : 0;
   if (c.m.sprite === 'bird' && c.pose !== 'sleep') {   // 12/21 버드(네이버 AI 에이전트) — 젤리 날개라 늘 떠서 살랑, 몸이 말랑하게 숨 쉼
     const t = c.t, hop = pose === 'walk' || pose === 'run';
-    bob = (hop ? bob * .5 : 0) - 14 + Math.sin(t * 1.8) * 6;
+    bob = hop ? bob * .5 : 0;
     c.hov = bob;
     const sq = 1 + Math.sin(t * 3.6) * 0.05, tilt = Math.sin(t * 1.1) * 5 + (hop ? (pose === 'run' ? -8 : -4) : 0);
     c.sp.style.transform = (flip ? 'scaleX(-1) ' : '') + `rotate(${tilt.toFixed(1)}deg) scale(${(2 - sq).toFixed(3)},${sq.toFixed(3)})`;
   }
   if (c.m.sprite === 'dot' && c.pose !== 'sleep') {   // 12/19 석스님 "dot는 별로 움직임이 없는데" — 로봇은 떠서 둥실·빙글·고개 갸웃
     const t = c.t, hop = pose === 'walk' || pose === 'run';
-    bob = (hop ? bob : 0) - 10 + Math.sin(t * 2.2) * 7 + Math.sin(t * 5.3) * 1.5;   // 늘 바닥에서 떠 있고 크게 오르내림
+    bob = hop ? bob : 0;   // 늘 바닥에서 떠 있고 크게 오르내림
     c.hov = bob;
     const spin = Math.sin(t * 0.9) * 9 + (hop ? (pose === 'run' ? 10 : 5) : 0) + (Math.sin(t * 0.37) > 0.93 ? Math.sin(t * 9) * 14 : 0);   // 가끔 고개를 갸웃
     const sq = 1 + Math.sin(t * 4.4) * 0.04;
@@ -534,7 +534,7 @@ function fx(c, prev, st, room) {
     else { courierBring(c); c.viaPost = true; }   // 대장 아닌 동료끼리·바깥 편지는 배달원이 종이 편지로 우편실 북쪽 문(12/19) — 선 없음
     c.carry = 'papers';
   }
-  if (doneW && c.room && RM[c.room] && st.state !== 'off') burst(...roomMid(c.room), 14);
+  if (doneW && c.room && RM[c.room] && st.state !== 'off') roomDone(c.room);
   if (startW && prev.state === 'wait') emote(c, 'phew'); else if (startW) c.cheer = true;   // 화이팅은 자리에 앉은 뒤
   if (st.state === 'wait' && prev.state && prev.state !== 'wait') emote(c, 'stuck');
   if (doneW && st.state !== 'off') { const t = performance.now() / 1000; c.dones = (c.dones || []).filter(x => t - x < 7200).concat(t); emote(c, c.dones.length >= 3 ? 'party' : 'proud'); }
@@ -571,7 +571,7 @@ function emote(c, kind, force) {
   const e = el('div', 'emo e-' + kind, null, E.ic); e.style.setProperty('--ec', E.c); e.style.setProperty('--el', L + 's'); e.dataset.textfit = 'off'; e.title = E.why;
   c.el.append(e); c.el.classList.add('emo-' + kind);
   setTimeout(() => { e.remove(); c.el.classList.remove('emo-' + kind); }, L * 1000);
-  if (E.burst) setTimeout(() => { if (!c.el.hidden) burst(c.x, c.y - SZ * .6, E.burst); }, 350);
+  
 }
 function emoPose(c) {   // 지금 보여 줄 동작(차례 중 어디인지)
   const E = EMO[c.emo]; let t = c.emoL - c.emoT;
@@ -676,7 +676,7 @@ function paperTick(dt) {
     if (p.st === 'gone') { p.el.classList.add('out'); if ((p.gt = (p.gt || 0) + dt) > .5) { p.el.remove(); PAPERS.splice(i, 1); } continue; }
     const T = paperTarget(p); if (!T) continue;
     const dx = T[0] - p.x, dy = T[1] - p.y, d = Math.hypot(dx, dy), v = (p.st === 'desk' ? 110 : 260) * dt;   // 손에서 책상 묶음으로 놓을 때는 천천히(배달원 손 바로 앞이라 짧게 내려놓음)
-    if (d > .2) paperAt(p, ...(d <= v || ((p.st === 'hand' || p.st === 'bag') && d < 12) ? [T[0], T[1]] : [p.x + dx / d * v, p.y + dy / d * v]));   // 손에 든 종이는 손에 붙어 다님(뛰며 오르내려도 안 처짐)
+    if (d > .2) paperAt(p, ...[T[0], T[1]]);   // 손에 든 종이는 손에 붙어 다님(뛰며 오르내려도 안 처짐)
     p.el.style.zIndex = T[2]; p.el.classList.toggle('held', p.st === 'hand' || p.st === 'bag');
     if (p.st === 'file' && d < .5 && !p.fold) { p.fold = 1; p.el.classList.add('fold'); setTimeout(() => { p.el.remove(); const k = PAPERS.indexOf(p); if (k >= 0) PAPERS.splice(k, 1); FILED[p.room] = (FILED[p.room] || 0) + 1; }, 700); }
   }
@@ -1407,11 +1407,12 @@ function addMember(j, arrive) {
   const c = makeChar(m);
   if (arrive) {
     c.el.hidden = false; c.x = GATE.x; c.y = GATE.y; c.wave = 1.4; c.room = null;
-    burst(GATE.x, GATE.y - 50);
+    
     setTimeout(() => apply(m.id, { state: 'rest', task: '방금 도착 — 휴게실에서 첫 일 기다림', since: new Date().toISOString(), src: '새 계정 연결' }, false), 50);
   }
   return c;
 }
+function roomDone(id) { const t = RM[id]?.tl; if (!t) return; t.classList.add('did'); clearTimeout(t.did); t.did = setTimeout(() => t.classList.remove('did'), 6000); }
 function burst(x, y, n = 26) {
   const C = ['#e8775a', '#f2c14e', '#4fae7b', '#7a6ee0', '#3a9bd1'];
   for (let i = 0; i < n; i++) {
