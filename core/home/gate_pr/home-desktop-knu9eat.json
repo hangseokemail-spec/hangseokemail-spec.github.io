@@ -42,6 +42,11 @@
   "ta chromium 2/3: 끝 코드 0 · 164초",
   "tech webkit: 1200초 넘어 끊음",
   "tech chromium: 1200초 넘어 끊음",
-  "13:54 CPU 90.9% · 남은 메모리 15.3GB · 그래픽 0% · webkit 30% · 그 밖 25% · chrome 15% · git 5% · playwright 4%"
+  "13:54 CPU 90.9% · 남은 메모리 15.3GB · 그래픽 0% · webkit 30% · 그 밖 25% · chrome 15% · git 5% · playwright 4%",
+  "ta chromium 3/3: 끝 코드 0 · 157초",
+  "13:56 CPU 70.8% · 남은 메모리 15.7GB · 그래픽 0% · webkit 37% · 그 밖 20% · playwright 3% · node 1%",
+  "ta webkit 1/3: 끝 코드 0 · 260초",
+  "ta webkit 2/3: 끝 코드 0 · 274초",
+  "13:58 CPU 76.3% · 남은 메모리 15.4GB · 그래픽 0% · chrome 42% · 그 밖 23% · webkit 3% · node 2% · playwright 0%"
  ]
 }
