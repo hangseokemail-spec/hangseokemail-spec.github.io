@@ -7,7 +7,7 @@
 
 | 계속 가는 것 | 말씀 | 켜 둔 서버 작업 |
 |---|---|---|
-| 브리프(새 방식) | 08:56 "일단 브리프를 다시 내자" | brief-precheck, brief-lock, brief-release |
+| 브리프(새 방식) | 08:56 "일단 브리프를 다시 내자" | brief-precheck, brief-lock, brief-release, brief-live-check(08:36 공개 확인) |
 | 실적 레이더 | 09:03 "이번 실적에 한한 분석이 주를 이루면 좋겠고" | fh-earnings(발표 날짜), yf-est와 radar-consensus(시장 예상), filings-pull(공시), radar-call-chase(발표한 회사의 콜 원고), radar-numbers(분기 숫자, 토요일) |
 | 기업 TOP100 | 09:03 "기업별로 꾸준히 쌓아나가는 건 기업 top100이 맡아서 하자" | 위와 같은 자료를 함께 씀 |
 | 기술적 분석 | 09:04 "기술적 분석도 만들어줘" | tech-build(하루 시세 셈, 화~토 06:20). 허브 PR 656이 합쳐질 때부터 돎 |
