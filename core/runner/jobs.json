@@ -16736,6 +16736,45 @@
    "note": "2026-12-29 23:00 석스님 \"텔레그램 통해서 그록도 직접 연락되는거야?\" 텔레그램에 '그록한테 물어봐 …'라고 쓰시면 union-listen이 비공개 장부 command/grok/ask/에 물음을 두고, 이 작업이 그록 공식 CLI에 한 번 물어 답을 command/union/room_out/에 씀(union-room-out이 같은 방으로 보냄). 하루 30번까지. 코드 core/agents/grok_ask.py"
   },
   {
+   "name": "grok-long",
+   "lane": "seoks",
+   "priority": 4,
+   "repo": "seoks-ledger",
+   "cron": [
+    "*/10 * * * *"
+   ],
+   "watch": [
+    {
+     "repo": "seoks-ledger",
+     "paths": [
+      "command/grok/long/*.json"
+     ]
+    }
+   ],
+   "late_ok_min": 8,
+   "skip_if": "python3 \"$RUNNER_HUB/core/agents/grok_ask.py\" idle --ledger . --long",
+   "log_skip": false,
+   "cmd": [
+    "python3 \"$RUNNER_HUB/core/agents/grok_ask.py\" run --ledger . --long"
+   ],
+   "timeout_min": 13,
+   "nice": 10,
+   "commit": {
+    "paths": [
+     "command/grok"
+    ],
+    "message": "그록 긴 답 받음 {kst_date} {kst_hm}(서버)"
+   },
+   "where": "server",
+   "where_why": "그록 로그인이 서버 seoks 사용자 ~/.grok에만",
+   "mem_mb": 90,
+   "mem_src": "grok-login 실측 rss 61MB(12/13)",
+   "need_1201": "아니오",
+   "own_clone": "duel",
+   "own_clone_why": "10분까지 걸리는 물음이 텔레그램 중계(relay)와 짧은 물음(map)을 막지 않게, 쉬는 사본을 씀",
+   "note": "2026-12-29 23:06 브리프 스레드 부탁: 아침 그록봇 글이 06:30까지 안 오면 서버의 그록에게 같은 물음을 보내 받음. 물음은 비공개 장부 command/grok/long/<이름>.json, 답은 command/grok/out/<이름>.md, 못 하면 .err.md. 하루 5번. 코드 core/agents/grok_ask.py --long"
+  },
+  {
    "name": "union-room-out",
    "lane": "signal",
    "priority": 3,
@@ -20721,6 +20760,8 @@
     "union-relay",
     "union-listen",
     "union-room-out",
+    "grok-ask",
+    "grok-long",
     "research-sync",
     "research-hub",
     "fresh-ready",

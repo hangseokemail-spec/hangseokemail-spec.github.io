@@ -35,4 +35,10 @@ with tempfile.TemporaryDirectory() as d:
     assert U.grok_q(m(4, '그록한테 물어봐 달까지 거리')) is None
     K.put(d, 'ai-물음', '시험'); K.run(d, call=lambda q: (None, '그록 사용량이 다 찼어요.'))
     assert '다 찼어요' in open(d + '/command/grok/out/ai-물음.md', encoding='utf-8').read()
+    K.put(d, 'brief-x', '긴 물음', box=K.LONG); assert not K.waiting(d) and K.waiting(d, K.LONG) == ['brief-x.json']
+    K.run_long(d, call=lambda q, t, l: ('{"a":1}' if (q, t, l) == ('긴 물음', 600, True) else None, None))
+    assert open(d + '/command/grok/out/brief-x.md', encoding='utf-8').read() == '{"a":1}\n' and not K.waiting(d, K.LONG)
+    K.put(d, 'brief-x', '긴 물음', box=K.LONG); K.run_long(d, call=lambda q, t, l: (None, '늦음'))
+    assert os.path.exists(d + '/command/grok/out/brief-x.err.md') and not os.path.exists(d + '/command/grok/out/brief-x.md')
+assert K.final('찾는 중입니다.\n=====답=====\n결론.') == '결론.' and K.final('결론만') == '결론만'
 print('그록 묻기 시험 통과')
