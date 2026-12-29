@@ -19,7 +19,7 @@ D=/run/seoks-ai; S=/etc/seoks/secrets.env
 umask 077
 mkdir -p "$D"; chown seoks-ai:seoks-ai "$D"; chmod 700 "$D"
 T=$(mktemp "$D/.k.XXXXXX")
-grep -E '^(ANTHROPIC_API_KEY|ANTHROPIC_API_KEY_B|OPENAI_API_KEY|GEMINI_RESEARCH_KEY)=' "$S" | tr -d '\r' > "$T" || true
+grep -E '^(ANTHROPIC_API_KEY|ANTHROPIC_API_KEY_B|OPENAI_API_KEY|GEMINI_RESEARCH_KEY|GEMINI_API_KEY)=' "$S" | tr -d '\r' > "$T" || true
 chown seoks-ai:seoks-ai "$T"; chmod 400 "$T"; mv -f "$T" "$D/keys.env"
 EOK
 chmod 755 /usr/local/sbin/seoks-ai-keys
