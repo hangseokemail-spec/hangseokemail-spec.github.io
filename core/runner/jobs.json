@@ -18009,6 +18009,101 @@
    "fin_stop": "2026-12-28T20:07+09:00"
   },
   {
+   "name": "kick-weave",
+   "why": "12/30 08:24 석스님 \"이런걸 빠르게 캐치할 수 있는 시스템을 갖추는게 너가 할일이야\". 새 콜이 오면 신호를 뽑고, 다섯 곳이 모이거나 이레가 지나면 변화로 다시 엮고, 걸어 둔 예측을 채점한다(core/radar/kick/job.py)",
+   "lane": "codex",
+   "priority": 8,
+   "nice": 10,
+   "repo": "hangseokemail-spec.github.io",
+   "own_clone": "long",
+   "checkouts": [
+    {
+     "repo": "seoks-ledger",
+     "link": "{tmp}/ledger",
+     "own": "long"
+    },
+    {
+     "repo": "news-data",
+     "link": "{tmp}/nd",
+     "own": "hint"
+    }
+   ],
+   "where": "server",
+   "where_why": "Codex 로그인과 비공개 녹취(seoks-ledger)가 서버에만",
+   "mem_mb": 330,
+   "mem_src": "radar-api-card 실측과 같은 Codex CLI 하나",
+   "timeout_min": 60,
+   "cron": [
+    "20 12,22 * * *"
+   ],
+   "late_ok_min": 300,
+   "after": [
+    "radar-call-chase:changed",
+    "radar-new-calls:changed"
+   ],
+   "not_during": [
+    [
+     "03:20",
+     "08:45"
+    ]
+   ],
+   "watch": [
+    {
+     "repo": "hangseokemail-spec.github.io",
+     "paths": [
+      "core/runner/kick/kick-weave.txt"
+     ]
+    }
+   ],
+   "skip_if": "python3 core/radar/kick/job.py todo --ledger \"$RUNNER_TMP/ledger\"",
+   "skip_on": [
+    "cron",
+    "after"
+   ],
+   "env": [
+    "TG_API_ID",
+    "TG_API_HASH"
+   ],
+   "env_opt": [
+    "ANTHROPIC_API_KEY",
+    "ANTHROPIC_API_KEY_B"
+   ],
+   "cmd": [
+    "mkdir -p ~/.codex && printf 'cli_auth_credentials_store = \"file\"\\n' > ~/.codex/config.toml",
+    "python3 \"$RUNNER_TMP/nd/tools/codex_auth.py\" load || echo \"Codex 인증 못 불러옴, 다음 회차에\"",
+    "python3 core/radar/kick/job.py run --ledger \"$RUNNER_TMP/ledger\" --out radar/kick.json --max 6 --minutes 40"
+   ],
+   "finally": [
+    "python3 \"$RUNNER_TMP/nd/tools/codex_auth.py\" save"
+   ],
+   "commit": [
+    {
+     "checkout": "{tmp}/ledger",
+     "paths": [
+      "future/kick"
+     ],
+     "message": "kick 신호와 채점 {kst_date} {kst_hm}(서버 kick-weave)",
+     "always": true
+    },
+    {
+     "paths": [
+      "radar/kick.json",
+      "core/ops/ask/ledger"
+     ],
+     "message": "실적 레이더 kick 새로 엮음 {kst_date} {kst_hm}(서버 kick-weave)"
+    },
+    {
+     "checkout": "{tmp}/nd",
+     "paths": [
+      "config/codex_auth.enc"
+     ],
+     "message": "Codex 인증 갱신(kick) {kst_date}",
+     "always": true
+    }
+   ],
+   "note": "편집하는 오퍼스는 core/radar/api/opus.json의 from부터. 그 전에는 pending.json에 두고 나가 있는 판을 그대로 둔다. 글 검사에 막히면 앞 판을 둔다"
+  },
+  {
    "name": "radar-numbers",
    "lane": "signal",
    "priority": 6,
@@ -18029,7 +18124,7 @@
     "SEC_UA"
    ],
    "cmd": [
-    "python3 \"$RUNNER_HUB/core/radar/numbers_refresh.py\" --ledger . --extra NBIS,PSTG,ADBE,CEG"
+    "python3 \"$RUNNER_HUB/core/radar/numbers_refresh.py\" --ledger . --extra NBIS,PSTG,ADBE,CEG,CIEN,JBL,ACN,RBRK"
    ],
    "timeout_min": 30,
    "nice": 15,

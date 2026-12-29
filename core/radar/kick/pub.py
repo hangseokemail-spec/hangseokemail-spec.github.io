@@ -82,7 +82,8 @@ def main():
         co = lambda x: {'t': x.get('t', ''), 'name': N.get(x.get('t')) or x.get('name') or x.get('t'), 'why': x['why'], 'when': x.get('when', ''),
                         'amt': x.get('amt_ko') or ' '.join(q for q in ('약' if x.get('about') == '약' else '', won(x.get('amt')), '넘게' if x.get('about') == '넘게' else '') if q and won(x.get('amt'))), 'per': x.get('per', ''), 'of': x.get('of', ''), 'pct': x.get('pct'), 'mean': x.get('mean') or x.get('share') or x.get('note') or '',
                         'acq': x.get('acq', ''), 'way': way(H.get(x.get('t')))}
-        p = {k: c.get(k) for k in ('id', 'title', 'so', 'before', 'now', 'stage', 'against', 'date')}
+        p = {k: c.get(k) for k in ('id', 'tag', 'title', 'so', 'before', 'now', 'stage', 'against', 'date')}
+        p['tag'] = c.get('tag') or c['title'][:8]
         p['say'] = sorted({re.sub(r'\d+$', '', i) for i in c['ids']})
         p['spread'] = [[q, *v] for q, v in sorted(c['spread'].items())]
         p['links'] = [{'a': x['a'], 'an': N.get(x['a'], x['a']), 'b': x['b'], 'bn': N.get(x['b'], x['b']), 'rel': x['rel'], 'x': x['x'], 'fit': x['fit']} for x in c['links']]
@@ -95,7 +96,7 @@ def main():
         for x in p['links']:
             put(x['a'], c, 'say', x['x']); put(x['b'], c, 'say', x['x'])
         ch.append(p)
-    json.dump({'v': 1, 'asof': D['asof'], 'from': D['from'], 'n': D['n'], 'changes': ch, 'byco': by}, open(a.out, 'w', encoding='utf-8'), ensure_ascii=False, separators=(',', ':'))
+    json.dump({'v': 1, 'asof': D['asof'], 'from': D['from'], 'to': D.get('to') or D['asof'], 'n': D['n'], 'changes': ch, 'byco': by}, open(a.out, 'w', encoding='utf-8'), ensure_ascii=False, separators=(',', ':'))
     print(f"변화 {len(ch)} · 회사 {len(by)} → {a.out}")
 
 
