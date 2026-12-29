@@ -388,18 +388,19 @@ def link_control():
 
 def rest_clones(conf, dry=False):
     """드물게 도는 작업의 따로 사본(own_clone)에서 작업 파일만 치운다. .git(거울을 빌려 써서 작음)은 남으므로 다음 회차에 runner.ensure_repo가
-    그대로 다시 펼친다. conf['rest']에 적힌 이름은 그 시간 넘게, 작업표에 없는 이름은 하루 넘게 쉰 것만. 안 올린 커밋·바뀐 파일이 있으면 손대지 않는다."""
+    그대로 다시 펼친다. conf['rest']에 적힌 이름은 그 시간 넘게, 쓰는 작업이 모두 꺼진 이름은 3시간, 작업표에 없는 이름은 하루 넘게 쉰 것만. 안 올린 커밋·바뀐 파일이 있으면 손대지 않는다."""
     import fcntl
     base, rep = os.path.join(ROOT, 'repos', 'all'), {'n': 0, 'gb': 0, 'kept': []}
     with open(os.path.join(HUB, 'core', 'runner', 'jobs.json'), encoding='utf-8') as f:
         jobs = json.load(f)['jobs']
     known = {j.get('own_clone') for j in jobs} | {c.get('own') for j in jobs for c in j.get('checkouts', [])}
+    alive = {x for j in jobs if j.get('enabled', True) for x in [j.get('own_clone'), *(c.get('own') for c in j.get('checkouts', []))]}
     for n in sorted(os.listdir(base)) if os.path.isdir(base) else []:
         d, own = os.path.join(base, n), n.rpartition('+')[2]
         g = os.path.join(d, '.git')
         if '+' not in n or n.endswith('.new') or os.path.realpath(d) == os.path.realpath(HUB) or not os.path.isdir(g) or os.listdir(d) == ['.git']:
             continue
-        hours = conf['rest'].get(own) if own in known else 24
+        hours = (conf['rest'].get(own) if own in alive else 3) if own in known else 24   # 쓰는 작업이 모두 꺼진 사본은 목록에 없어도 치움
         used = max((os.path.getmtime(p) for p in (os.path.join(g, x) for x in ('index', 'HEAD', 'FETCH_HEAD', 'logs/HEAD')) if os.path.exists(p)), default=time.time())
         if not hours or used > time.time() - hours * 3600:
             continue
@@ -409,7 +410,8 @@ def rest_clones(conf, dry=False):
                 fcntl.flock(lf, fcntl.LOCK_EX | fcntl.LOCK_NB)
             except OSError:
                 continue
-            if not pushed_clean(d, ignored=True) or any(o == d or o.startswith(d + '/') for o in open_paths()):
+            # stash는 .git에 남으므로 막지 않는다(12/30: 옛 autostash 때문에 꺼진 작업의 사본 1GB가 계속 펼쳐져 있었음)
+            if not pushed_clean(d, ignored=True, stash=False) or any(o == d or o.startswith(d + '/') for o in open_paths()):
                 rep['kept'].append(n)
                 continue
             kb = 0
@@ -519,7 +521,7 @@ def share_objects(min_mb=60, dry=False, budget=None):
     return rep
 
 
-def pushed_clean(repo, ignored=False):
+def pushed_clean(repo, ignored=False, stash=True):
     """커밋 안 한 파일·안 올린 커밋·stash가 하나도 없는 사본인가(확인이 안 되면 거짓). ignored면 git이 무시하는 파일(__pycache__ 말고)도 본다."""
     def out(*a):
         r = subprocess.run(['git', '--no-optional-locks', '-C', repo, *a], capture_output=True, text=True, timeout=300)
@@ -530,7 +532,7 @@ def pushed_clean(repo, ignored=False):
         if ignored and any(x.startswith('!!') and '__pycache__' not in x for x in out('status', '--porcelain', '--ignored').splitlines()):
             return False
         return not (out('status', '--porcelain') or out('log', '--oneline', '-1', 'HEAD', '--branches', '--not', '--remotes')
-                    or out('stash', 'list'))
+                    or (stash and out('stash', 'list')))
     except Exception:
         return False
 
@@ -595,6 +597,25 @@ def looks_secret(path):
             return bool(SECRET_BODY.search(f.read(2 * 1024 * 1024)))
     except OSError:
         return True
+
+
+def old_versions(conf, dry=False):
+    """conf['versions']: 새 판을 받을 때마다 옛 판이 그대로 남는 프로그램 자리. 실행 링크가 가리키는 것과 하루 안 된 것, 열린 것은 남기고 지운다(다시 받을 수 있음)."""
+    gb, opened = 0, open_paths()
+    for v in conf.get('versions', []):
+        p, links = os.path.join(ROOT, v['path']), os.path.join(ROOT, v['links'])
+        if not os.path.isdir(p) or not os.path.isdir(links):
+            continue
+        used = {os.path.realpath(os.path.join(links, n)) for n in os.listdir(links)}
+        if not any(u.startswith(os.path.realpath(p) + os.sep) and os.path.isfile(u) for u in used):   # 지금 판을 못 찾으면 손대지 않음
+            continue
+        for n in os.listdir(p):
+            q = os.path.realpath(os.path.join(p, n))
+            if os.path.isfile(q) and n.startswith(v['prefix']) and q not in used and q not in opened and os.path.getmtime(q) < time.time() - 86400:
+                gb += os.path.getsize(q) / GB
+                dry or os.remove(q)
+                print(f"{'(시험) ' if dry else ''}옛 판 지움: {n}")
+    return round(gb, 2)
 
 
 def offload(dry=False, urgent=None, conf_path=None, routine=False):
@@ -747,13 +768,14 @@ def watch(a):
     gb = dead_bundles()
     clones = clean_clones()
     conf = load_conf()
+    old = old_versions(conf)
     linked, shared, rested = {'gb': 0}, {'gb': 0, 'bad': []}, {'n': 0}
     if not 5 <= t.hour < 9 or df('/')['pct'] >= 85:   # 아침 발행 때는 작은 자리를 오래 쥐지 않는다(급할 때만)
         refresh_mirrors(conf['mirror_hourly'])
         linked = dedupe_clones()
         shared = share_objects(budget=300)
         rested = rest_clones(conf)
-    if (t.hour >= 10 or t.hour < 2) and cpu_steal() < 20:   # 발행도 03시 백업도 없고 CPU를 아껴 써야 하는 때도 아닐 때. 커졌을 때만 하므로 몇 주에 한 번
+    if t.hour in (1, 2) and cpu_steal() < 20:   # 03시 백업 바로 앞. 갈아 끼우면 옛 팩이 다음 백업까지 날짜 스냅숏에 남아 두 벌이 된다(12/29 18:13에 해서 밤새 2.4GB가 겹침)
         for r in conf['mirror_hourly']:
             fit_mirror(r)
         link_control()
@@ -772,6 +794,8 @@ def watch(a):
         rec['dead_bundles_gb'] = gb
     if clones['n']:
         rec['clones'] = clones
+    if old:
+        rec['old_versions_gb'] = old
     if linked['gb']:
         rec['dedupe'] = linked
     if shared['gb'] or shared['bad']:
