@@ -14,6 +14,7 @@
   클로드    claude -p "/usage" (토큰 0), 5시간 칸은 상태줄 입력의 rate_limits (code.claude.com/docs/en/statusline)
   클로드 B  다른 계정이라 장부(core/agents/usage_log.jsonl)에 적힌 마지막 값. B 세션은 `compute.py read B <쓴 %> --by "claude /usage"`
   뮤즈      자기 구독 상태를 스스로 읽음(주간, 쓴 %). 결과 메일 끝 '사용량:' 줄(12/29부터)을 받은 세션이 told로 적는다
+  네온 채팅  안티그래비티와 한도가 다르다(12/29 석스님). 공식 화면 gemini.google.com/usage 에만 나오므로, 채팅을 쓴 세션이 그 화면을 보고 told --who neon-chat 으로 5시간과 주간을 한 번씩 적는다
   피클      스스로 못 봄. 앱 「나의 피클」 화면의 일일 사용량 한도(쓴 %, 매일 04:00에 다시 참)를 본 세션이 told로 적는다
   서버 API  키 검사(core/ops/keyhealth.json)와 비용 장부(core/tools/claude_api.py)
 길을 찾을 때 참고한 공개 도구: steipete/CodexBar(MIT). 코드는 가져오지 않았다.
@@ -26,7 +27,8 @@ import datetime as dt, json, os, queue, re, shutil, subprocess, sys, tempfile, t
 HUB = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 KST = dt.timezone(dt.timedelta(hours=9))
 NAME = {'astra': '아스트라', 'astra-b': '아스트라 B', 'neon': '네온', 'grok': '그록', 'claude-a': '클로드 A',
-        'claude-b': '클로드 B', 'api': '서버 API', 'muse': '뮤즈', 'pickle': '피클'}
+        'claude-b': '클로드 B', 'api': '서버 API', 'muse': '뮤즈', 'pickle': '피클',
+        'neon-chat': '네온(제미나이 채팅)'}
 OUT = os.path.join(HUB, 'core/ops/ai_usage.json')
 TOLD = os.path.join(HUB, 'core/ops/ai_usage_told.json')
 NOWIN = 0x08000000 if os.name == 'nt' else 0   # 석스님 컴퓨터에 검은 창이 뜨지 않게
@@ -388,8 +390,10 @@ def main(a):
         p, who = opt('--out', TOLD), opt('--who', '')
         old = {r['id']: r for r in load(p).get('ais') or []}
         t = lambda v: iso(dt.datetime.fromisoformat(v).replace(tzinfo=KST)) if v else None  # noqa: E731
-        old[who] = {'id': who, 'name': NAME[who], 'how': '공식', 'at': t(opt('--seen', '')) or iso(now()),
-                    'windows': [{'name': opt('--window', '주간'), 'left_pct': round(100 - pct(float(opt('--used', 'nan'))), 1), 'reset': t(opt('--reset', ''))}]}
+        name, at = opt('--window', '주간'), t(opt('--seen', '')) or iso(now())
+        keep = [w for w in (old.get(who) or {}).get('windows') or [] if w['name'] != name and (old[who].get('at') or '')[:13] == at[:13]]   # 같은 때 본 다른 칸은 둔다
+        old[who] = {'id': who, 'name': NAME[who], 'how': '공식', 'at': at,
+                    'windows': keep + [{'name': opt('--window', '주간'), 'left_pct': round(100 - pct(float(opt('--used', 'nan'))), 1), 'reset': t(opt('--reset', ''))}]}
         save(p, [old[i] for i in NAME if i in old])
     elif a[0] == 'show':
         for r in merge([x for x in a[1:] if not x.startswith('--')] or [OUT]):

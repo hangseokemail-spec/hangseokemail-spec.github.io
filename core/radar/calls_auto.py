@@ -157,9 +157,12 @@ def main():
     L = os.path.realpath(a.ledger)
     if a.check:
         split, wait, fin = need(L, a.days)
+        # 녹취가 없는 발표(보도자료만)는 나눌 것이 없으니 할 일로 세지 않는다(30분마다 헛돌던 것, 12/29)
+        split = [(t, x) for t, x in split if os.path.exists(os.path.join(L, 'digest', 'calls', f"{x['call_date']}-{t}.json"))]
+        deep = subprocess.run([sys.executable, os.path.join(HERE, 'qa_deep.py'), '--ledger', L, '--engine', 'neon', '--check'], capture_output=True).returncode
         todo = subprocess.run([sys.executable, os.path.join(HERE, 'ko_draft.py'), '--ledger', L, '--check'], capture_output=True).returncode
-        print(f'나눌 것 {len(split)} · 초안 기다림 {len(wait)} · 합칠 것 {len(fin)} · 초안 할 일 {"있음" if todo else "없음"}')
-        sys.exit(1 if (split or fin or todo) else 0)
+        print(f'나눌 것 {len(split)} · 초안 기다림 {len(wait)} · 합칠 것 {len(fin)} · 초안 할 일 {"있음" if todo else "없음"} · 주제와 피한 답 {"있음" if deep else "없음"}')
+        sys.exit(1 if (split or fin or todo or deep) else 0)
     if a.step == 'plan':
         plan(L, a.days)
     elif a.step == 'finalize':

@@ -174,7 +174,8 @@ def main():
         print(f'{w}: {m}' + (' (실패 — .err.json)' if w in bad else ''))
     if 'gemini' in bad:
         p = _mods()[0].to_chat(rid, prompt, msgs.get('gemini'))
-        print(f'네온이 답하지 못했습니다. 다시 부르지 말고 석스님 크롬의 gemini.google.com 새 대화나 제미나이 앱에 이 글을 그대로 붙여 넣고 답을 받으세요: {p}'
+        print(f'네온이 답하지 못했습니다. 다시 부르지 말고 석스님 크롬의 gemini.google.com 새 대화나 제미나이 앱에 이 글을 그대로 붙여 넣고 답을 받으세요: {p}\n'
+              '답을 받은 뒤 gemini.google.com/usage 의 두 칸(현재, 주간)을 보고 python3 core/runner/ai_usage.py told --who neon-chat --window 5시간 --used <쓴 %> --reset <시각> 과 --window 주간 을 적으세요(안티그래비티와 한도가 따로입니다).'
               + (f'\n채팅 통로에도 넘겼습니다(일감 t-{rid}). 지메일이 있으면 [제미나이깨움] t-{rid} 메일을 석스님 주소로 한 통 보내면 빨라집니다.' if '--push' in sys.argv else ''))
     if miss:
         print(NO_CLI.format(miss='·'.join({'gpt': 'codex', 'gemini': 'agy'}[w] for w in miss), args='core/agents/cli_now.py ' + ' '.join(sys.argv[1:])))

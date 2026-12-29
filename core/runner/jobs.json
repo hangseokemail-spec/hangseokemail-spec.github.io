@@ -10357,6 +10357,10 @@
      "own": "long"
     }
    ],
+   "env": [
+    "TG_API_ID",
+    "TG_API_HASH"
+   ],
    "env_opt": [
     "GEMINI_RESEARCH_KEY",
     "GEMINI_API_KEY"
@@ -10366,7 +10370,8 @@
     "python3 \"$RUNNER_TMP/nd/tools/codex_auth.py\" load || echo \"Codex 인증 못 불러옴 — GPT 대조분은 오류로 적힘\"",
     "python3 core/radar/calls_auto.py --ledger \"$RUNNER_TMP/ledger\" plan",
     "python3 core/radar/ko_draft.py --ledger \"$RUNNER_TMP/ledger\"",
-    "python3 core/radar/calls_auto.py --ledger \"$RUNNER_TMP/ledger\" finalize"
+    "python3 core/radar/calls_auto.py --ledger \"$RUNNER_TMP/ledger\" finalize",
+    "python3 core/radar/qa_deep.py --ledger \"$RUNNER_TMP/ledger\" --engine neon --budget-s 280"
    ],
    "finally": [
     "python3 \"$RUNNER_TMP/nd/tools/codex_auth.py\" save"
@@ -10417,7 +10422,7 @@
     ]
    ],
    "vars": {
-    "RADAR_KO_BUDGET_S": "780"
+    "RADAR_KO_BUDGET_S": "600"
    },
    "after": [
     "radar-api-card:changed"

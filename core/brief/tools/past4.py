@@ -18,6 +18,7 @@ import sys
 import urllib.parse
 import urllib.request
 
+FIELDS = ('지정학', '새 산업', '사이버 보안', '금융', '규제')   # 같은 분야만 잇따라 쓰지 않게 ask가 보여 준다
 WENT = ('같은 길', '다른 길', '가르지 못함')
 DAY = lambda s: bool(isinstance(s, str) and len(s) == 10 and _d(s))
 
@@ -68,6 +69,11 @@ def check(x, get=close):
             out.append(f"막음 사례 「{c['name']}」: 날짜 차례가 뒤집힘")
     if not p.get('signs') or any(not DAY(s.get('by')) or not s.get('see') or not s.get('same') or not s.get('other') for s in p['signs']):
         out.append('막음 신호(signs)마다 by(날짜), see, same, other')
+    if p.get('field') not in FIELDS:
+        out.append('막음 past.field는 ' + ', '.join(FIELDS) + ' 가운데 하나')
+    for r in p.get('read') or []:   # 한경에서 읽은 것. 본문은 남기지 않는다
+        if not r.get('title') or not DAY(r.get('on')) or not str(r.get('url')).startswith('http') or not 1 <= len(r.get('memo') or '') <= 150:
+            out.append(f"막음 read 「{r.get('title')}」: on, title, url, memo(150자 안쪽의 우리 말)")
     for r in p.get('px') or []:
         tag = f"{r.get('t')} {r.get('a')}~{r.get('b')}"
         if not DAY(r.get('a')) or not DAY(r.get('b')) or not isinstance(r.get('pct'), (int, float)):
@@ -115,7 +121,7 @@ def add(led, ed, x, by, seen=''):
             old.update({k: c.get(k) for k in ('shape', 'order', 'good', 'bad', 'turned') if c.get(k)}, state=ok, seen=seen)
         old['used'] = sorted(set(old['used']) | {ed})
         ids.append(old['id'])
-    row = {'ed': ed, 'title': x.get('title'), 'by': by, 'seen': seen, 'cases': ids, **{k: p.get(k) for k in ('now', 'same', 'diff', 'breaks', 'px')},
+    row = {'ed': ed, 'title': x.get('title'), 'by': by, 'seen': seen, 'cases': ids, **{k: p.get(k) for k in ('field', 'now', 'same', 'diff', 'breaks', 'px', 'read')},
            'signs': [dict(s, k=f'{ed}#{i}') for i, s in enumerate(p['signs'])]}
     was = {s['k']: s for m in ms if m['ed'] == ed for s in m['signs']}
     for s in row['signs']:   # 같은 판을 다시 넣어도 이미 난 판정은 남긴다
@@ -153,7 +159,7 @@ def ask(led):
     cs, ms = load(led, '사례'), load(led, '견줌')
     done = [(m, s) for m in ms for s in m['signs'] if s.get('result')]
     t = ['쌓아 둔 과거 사례입니다. 오늘 소식과 맞을 때만 씁니다. 같은 사례를 다시 쓸 때는 달라진 것만 씁니다.', *([line(c, False) for c in cs[-40:]] or ['- 아직 없음']), '', '앞서 견준 것과 지켜보는 신호']
-    t += [f"- {m['ed']} 「{m['title']}」 {', '.join(m['cases'])} / 신호: " + '; '.join(f"{s['by']} {s['see']}" + (f" → {s['result']['went']}" if s.get('result') else '') for s in m['signs']) for m in ms[-14:]] or ['- 아직 없음']
+    t += [f"- {m['ed']} [{m.get('field') or '분야 없음'}] 「{m['title']}」 {', '.join(m['cases'])} / 신호: " + '; '.join(f"{s['by']} {s['see']}" + (f" → {s['result']['went']}" if s.get('result') else '') for s in m['signs']) for m in ms[-14:]] or ['- 아직 없음']
     if done:
         t += ['', '채점: ' + ', '.join(f"{w} {sum(s['result']['went'] == w for _, s in done)}" for w in WENT), *[f"- 배운 것({m['ed']}): {s['result']['learn']}" for m, s in done[-8:] if s['result'].get('learn')]]
     return '\n'.join(t)
@@ -167,7 +173,7 @@ def selftest():
     import copy
     import tempfile
     ev = lambda d: {'on': d, 'what': '일', 'url': 'https://a.b'}
-    x = {'title': '글', 'past': {'now': '지금', 'same': ['가'], 'diff': ['나'], 'breaks': '다', 'px': [{'t': 'X', 'a': '2007-01-06', 'b': '2007-01-10', 'pct': 10.0}],
+    x = {'title': '글', 'past': {'field': '금융', 'now': '지금', 'same': ['가'], 'diff': ['나'], 'breaks': '다', 'px': [{'t': 'X', 'a': '2007-01-06', 'b': '2007-01-10', 'pct': 10.0}],
                                'cases': [{'id': None, 'name': n, 'shape': '꼴', 'order': [ev('2007-01-10'), ev('2007-05-01')], 'good': '', 'bad': '', 'turned': '까닭'} for n in ('A', 'B')],
                                'signs': [{'by': '2027-03-19', 'see': '예산', 'same': 's', 'other': 'o'}]}}
     get = lambda *_: {'2007-01-05': 100., '2007-01-10': 110.}   # 6일은 토요일이라 5일 종가를 쓴다
@@ -176,13 +182,16 @@ def selftest():
     b['past']['px'][0]['pct'] = 12
     b['past']['cases'][0]['order'].reverse()
     assert len(check(b, get)) == 2 and '10.0%' in check(b, get)[1] and '못 받음' in check(x, lambda *_: {})[0]
+    b = copy.deepcopy(x)
+    b['past'].update(field='', read=[{'on': '2026-12-29', 'title': '기사', 'url': 'https://a.b', 'memo': '가' * 151}])
+    assert len(check(b, get)) == 2
     with tempfile.TemporaryDirectory() as d:
         assert add(d, '2026-12-30', x, '오퍼스', '아스트라') == ['P001', 'P002'] == add(d, '2026-12-31', x, '오퍼스')
         assert [c['state'] for c in load(d, '사례')] == ['확인'] * 2 and len(due(d, '2027-03-19')) == 2 and not due(d, '2027-03-18')
         v = {'k': '2026-12-30#0', 'on': '2027-03-18', 'went': '다른 길', 'why': '까닭', 'url': 'https://a.b', 'learn': '돈의 시한을 볼 것'}
         assert settle(d, [v], '오퍼스') == (0, ['2026-12-30#0']) and settle(d, [v], '아스트라') == (1, [])
         add(d, '2026-12-30', x, '오퍼스', '아스트라')
-        assert len(due(d, '2027-03-19')) == 1 and '돈의 시한' in ask(d) and '다른 길 1' in ask(d) and 'P001' in find(d, ['까닭'])
+        assert len(due(d, '2027-03-19')) == 1 and '돈의 시한' in ask(d) and '다른 길 1' in ask(d) and 'P001' in find(d, ['까닭']) and '[금융]' in ask(d)
     print('past4 시험 통과')
 
 

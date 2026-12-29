@@ -713,7 +713,7 @@ def build(t, R, led, chains, web, K, XALL=None, EST=None):
         tp = tmap.get(q['n']) or q.get('topic') or '그 밖'
         qs[q['n']] = {'n': q['n'], 'topic': tp, 'tone': tone.get(tp, ''), 'who': ' · '.join(x for x in (old.asker_name(q.get('asker')), q.get('firm')) if x),
                       'q': q.get('q_ko') or '', 'dodged': q['n'] in dodge, 'why': (dodge.get(q['n']) or {}).get('why')}
-    qs = list(qs.values())
+    qs = list(qs.values()) if any(q['q'] for q in qs.values()) else []      # 번호만 있고 물은 내용이 아직 없으면 탭을 만들지 않는다
     # ── 선: 이어진 회사 ──
     links = []
     seen = set()

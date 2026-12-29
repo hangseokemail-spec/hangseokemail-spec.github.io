@@ -23,6 +23,7 @@ watch = ilu.module_from_spec(_sp)
 _sp.loader.exec_module(watch)
 
 FRESH_S = 180          # 1분마다 오는 소식이 세 번 빠지면 끊긴 것
+CHAT_S = 2 * 3600      # 채팅에 맡긴 일의 시한(track.py CHAT_LIMIT과 같음)
 LOST_S = 2 * 3600      # 끊김을 보여 주는 시간. 그 뒤에는 쉬는 중에 마지막 시각만 적는다
 HOLD_S = 240           # 한 작업이 AI를 여러 번 부를 때 사이 틈(그 작업이 도는 동안만)
 PCS = ('집 컴퓨터', '노트북', '학교 컴퓨터')   # 12/29 21:39 석스님 "내가 접속하는 곳이 학교, 집컴퓨터, 노트북 이렇게 3개야". 아이패드와 휴대폰은 명령만 하는 곳이라 띄울 것이 없다
@@ -173,6 +174,18 @@ def title(r, label):
     return label(r['job']) if r.get('job') else r.get('task') or '이름을 남기지 않은 일'
 
 
+def chat_run(now, hub=None):
+    """제미나이 채팅에 맡겨 아직 답을 받지 않은 일(두 시간까지). 안티그래비티(agy)와 한도가 따로라, 그쪽이 차면 여기로 이어 간다(12/29 석스님)."""
+    d = load(os.path.join(hub or HUB, 'core', 'agents', 'gemchat', 'state.json'), {}) or {}
+    out = []
+    for k, v in (d.get('pushed') or {}).items():
+        t = ts(v.get('at'))
+        if t and k not in (d.get('got') or {}) and 0 <= (now - t).total_seconds() < CHAT_S:
+            out.append({'who': 'gem', 'task': str(v.get('title') or k)[:80], 'since': t.isoformat(timespec='seconds'), 'model': '', 'key': 'chat-' + re.sub(r'[^\w-]', '', k)[-34:],
+                        'dev': 'chat', 'where': '제미나이 채팅', 'via': 'chat'})
+    return out
+
+
 def collect(L, label=lambda j: j, now=None, ps=None):
     """세 원자료를 한 장으로: {'run': [...], 'lost': [...], 'wait': [...], 'links': [...]}"""
     now = now or datetime.now(KST)
@@ -196,6 +209,7 @@ def collect(L, label=lambda j: j, now=None, ps=None):
     for r in here:   # 한 작업이 같은 AI를 여럿 불러도 한 줄
         one.setdefault((r['who'], r['key']), r)
     run += one.values()
+    run += chat_run(now)
     links.append({'dev': 'server', 'name': '서버', 'at': now.isoformat(timespec='seconds'), 'state': 'on'})
     for f in glob.glob(os.path.join(bdir(L), 'scan-*.json')):
         d = load(f, {}) or {}
@@ -250,17 +264,17 @@ def apply(L, st, jobmap, label, guess, now=None, ps=None):
     ended = recent_end(L, now)
     off = [x for x in c['links'] if x['state'] != 'on' and x['dev'] != 'queue']
     row = lambda r: {'state': 'work', 'kind': guess(r['task']), 'task': f"{r['task']} ({r['where']})", 'project': r['where'] + '에서 하는 일',
-                     'since': r['since'], 'last': iso, 'model': r.get('model') or '', 'sid': (r.get('sid') or r['key'])[-8:]}
-    CLR = ('live', 'also', 'stale', 'hold_min', 'ask', 'asker', 'doing', 'result', 'goal', 'why', 'waiting_on', 'limit', 'late', 'project', 'repo', 'files', 'sid', 'rid')
+                     'since': r['since'], 'last': iso, 'model': r.get('model') or '', 'sid': (r.get('sid') or r['key'])[-8:], **({'via': r.get('via') or 'agy'} if r['who'] == 'gem' else {})}
+    CLR = ('via', 'live', 'also', 'stale', 'hold_min', 'ask', 'asker', 'doing', 'result', 'goal', 'why', 'waiting_on', 'limit', 'late', 'project', 'repo', 'files', 'sid', 'rid')
     for who in AIS:
         old = mem.get(who) or {}
-        mine = [r for r in c['run'] if r['who'] == who]
+        mine = sorted((r for r in c['run'] if r['who'] == who), key=lambda r: r.get('via') == 'chat')   # 지금 프로그램이 도는 것을 먼저
         wait = sorted((w for w in c['wait'] if (jobmap.get(w.get('job')) or {}).get('who') == who), key=lambda w: str(w.get('since')))
         lost = [r for r in c['lost'] if r['who'] == who]
         asked = old if old.get('state') in ('work', 'wait') and str(old.get('src') or '').startswith('일감 통로') else None
         m = {k: v for k, v in old.items() if k not in CLR}
         if mine:
-            m.update(row(mine[0]), live=True, src='프로그램이 도는 것을 직접 확인')
+            m.update(row(mine[0]), live=True, src='제미나이 채팅에 맡긴 기록' if mine[0].get('via') else '프로그램이 도는 것을 직접 확인')
             m['also'] = [row(r) for r in mine[1:7]]
         elif wait or asked:
             w = [{'state': 'wait', 'kind': guess(label(x['job'])), 'task': label(x['job']), 'since': x['since'], 'last': iso, 'why': '줄 서는 중'} for x in wait]

@@ -102,7 +102,79 @@ def todo(L, new_from, backlog, only=None):
     return [k for _, k in new] + [k for _, k in old[:left]], len(new), log
 
 
+def neon_todo(L, days=75):
+    """한국어 풀이가 있는 최근 콜 가운데 주제·피한 답이 없는 것(새 콜 먼저). 두 번 못 쓴 콜은 쉰다."""
+    cut = (D.datetime.now(KST).date() - D.timedelta(days=days)).isoformat()
+    ds = os.path.join(L, 'radar', 'calls_ko', 'deep')
+    fail, out = jl(os.path.join(ds, '_fail.json'), {}) or {}, []
+    for p in glob.glob(os.path.join(L, 'radar', 'calls_ko', '*-FY*.json')):
+        key = os.path.basename(p)[:-5]
+        ci = jl(os.path.join(L, 'radar', 'calls_in', key + '.json'), {}) or {}
+        if (ci.get('call_date') or '') >= cut and ci.get('qa') and fail.get(key, 0) < 2 and not os.path.exists(os.path.join(ds, key + '.json')):
+            out.append((ci['call_date'], key))
+    return [k for _, k in sorted(out, reverse=True)]
+
+
+def run_neon(a):
+    """구독 안에서 네온이 읽는다(유료 통로 안 씀, 12/29). 셋씩 함께, 남은 것은 다음 회차."""
+    from concurrent.futures import ThreadPoolExecutor
+    L = os.path.abspath(a.ledger)
+    keys = neon_todo(L)
+    print(f'문답 주제·피한 답(네온): 할 일 {len(keys)}콜', ' '.join(keys[:12]))
+    if a.check or a.dry or not keys:
+        return 1 if a.check and keys else 0
+    sys.path.insert(0, HERE)
+    import ko_draft as K
+    t0, ds = D.datetime.now(), os.path.join(L, 'radar', 'calls_ko', 'deep')
+    fail = jl(os.path.join(ds, '_fail.json'), {}) or {}
+
+    def one(key):
+        rest = a.budget_s - (D.datetime.now() - t0).total_seconds()
+        if rest < 130:
+            return key, None, '시간'
+        ci = jl(os.path.join(L, 'radar', 'calls_in', key + '.json'), {}) or {}
+        nb = len(ci['qa'])
+        r = K.run_gemini(SYS, {'콜': key, '덩어리 수': nb, '문답': bundle(ci)}, int(rest))
+        if r.get('error') and K.QUOTA.search(r['error']):      # 네온 한도면 아스트라가 나눠 맡는다(12/29 10:23)
+            rest = a.budget_s - (D.datetime.now() - t0).total_seconds()
+            r = K.run_gpt(SYS, {'콜': key, '덩어리 수': nb, '문답': bundle(ci)}, int(max(60, rest)))
+        x = r.get('data')
+        if isinstance(x, str):
+            try:
+                x = json.loads(x[x.index('{'):x.rindex('}') + 1])
+            except ValueError:
+                x = None
+        deep = check(x, nb)
+        if deep:
+            deep.update(at=D.datetime.now(KST).isoformat(timespec='minutes'), call_date=ci.get('call_date'), model=r.get('model') or 'neon')
+        return key, deep, r.get('error') or '형식 검사'
+
+    n = 0
+    with ThreadPoolExecutor(3) as ex:
+        for key, deep, why in ex.map(one, keys):
+            if not deep:
+                if why != '시간':
+                    print(' ', key, '못 씀:', str(why)[:120])
+                    if not K.QUOTA.search(str(why)):
+                        fail[key] = fail.get(key, 0) + 1
+                continue
+            jsave(os.path.join(ds, key + '.json'), deep)
+            kp = os.path.join(L, 'radar', 'calls_ko', key + '.json')
+            ko = jl(kp)
+            if isinstance(ko, dict):
+                ko['deep'] = deep
+                jsave(kp, ko)
+            fail.pop(key, None)
+            n += 1
+            print(' ', key, '주제', [(x['t'], x['k'], x['tone']) for x in deep['topics']], '· 피한 답', len(deep['dodged']))
+    jsave(os.path.join(ds, '_fail.json'), fail)
+    print(f'문답 주제·피한 답(네온) {n}/{len(keys)}콜')
+    return 0
+
+
 def run(a):
+    if a.engine == 'neon':
+        return run_neon(a)
     L = os.path.abspath(a.ledger)
     sys.path.insert(0, os.path.join(HUB, 'core', 'tools'))
     import claude_api as CA
@@ -182,6 +254,7 @@ def main():
     ap.add_argument('--backlog', type=int, default=15)
     ap.add_argument('--only')
     ap.add_argument('--budget-s', type=int, default=600)
+    ap.add_argument('--engine', choices=['api', 'neon'], default='api')
     ap.add_argument('--dry', action='store_true')
     ap.add_argument('--check', action='store_true')
     return run(ap.parse_args())
