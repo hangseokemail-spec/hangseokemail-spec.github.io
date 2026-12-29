@@ -1,14 +1,7 @@
 {
  "about": "신호줄 감시(서버 signal-watch) 편지 상태 — core/signal/README.md",
- "updated": "2026-12-29T11:15:09+09:00",
+ "updated": "2026-12-29T13:16:12+09:00",
  "letters": {
-  "core/signal/hq/inbox/20261226-0538-감시-소화카드.md": {
-   "app": "hq",
-   "status": "deferred",
-   "at": "2026-12-26T05:39:59+09:00",
-   "not_before": "2026-12-28T20:00:00+09:00",
-   "note": "계정 B 쉼 창"
-  },
   "core/signal/hq/inbox/20261226-0601-대세-잠정표시-빠짐-1226.md": {
    "app": "hq",
    "status": "deferred",
@@ -532,6 +525,12 @@
    "status": "fired",
    "at": "2026-12-29T11:15:09+09:00",
    "url": "https://claude.ai/code/cse_01VsSCNuDHwsAZZrph3UzZ4w"
+  },
+  "core/signal/hq/inbox/20261229-1315-자체발행-research-2026-12-29.md": {
+   "app": "hq",
+   "status": "fired",
+   "at": "2026-12-29T13:16:12+09:00",
+   "url": "https://claude.ai/code/cse_01VsSCNvBao6bKvBXrboqeQg"
   }
  }
 }
