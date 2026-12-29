@@ -1,10 +1,10 @@
 {
  "manifest_version": 3,
  "name": "석스 상황실 눈금",
- "version": "1.1",
+ "version": "1.2",
  "description": "제미나이 사용량 화면에 보이는 남은 비율과 초기화 시각만 상황실로 보냅니다. 쿠키와 로그인 정보는 읽지 않고, 다른 글은 보내지 않습니다.",
  "permissions": ["alarms"],
- "host_permissions": ["https://seoks.app/api/workroom/scan"],
+ "host_permissions": ["https://seoks.app/api/workroom/scan", "https://seoks.app/api/workroom/live-check"],
  "background": {"service_worker": "back.js"},
  "content_scripts": [{"matches": ["https://gemini.google.com/usage*"], "js": ["read.js"], "run_at": "document_idle"}]
 }
