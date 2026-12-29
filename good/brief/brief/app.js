@@ -161,6 +161,14 @@ async function showFront(date, active, art) {
     mvBind(el, e.nums || {}, e.asof);
     return;
   }
+  if (e.layout === 4) {   // 12/30 판부터 순위판(front4.js)
+    await need('front4.js?v=1');
+    if (!active()) return;
+    D.cur = dayOf(edDate(e)); archFill(D.cur);
+    head(e);
+    window.BRIEF_SHEET4.show(el, e, {art});
+    return;
+  }
   delete el.dataset.s3;
   const F = e.front || {}, N = e.nums || {}, M = F.meaning || {}, H = F.hot || [];
   const fork = M.fork, BB = await boards();
@@ -405,10 +413,10 @@ async function route() {
   { // 새 첫 장(layout 3)은 탭이 없다. 멈춘 앱의 지난 숫자를 보이지 않게 다른 탭 주소도 첫 장으로 보낸다. 지난 호는 그때 화면 그대로
     const day = /^\d{4}-\d{2}-\d{2}$/.test(a || '') ? a : undefined, cur = await loadEd(day).catch(() => null), last = day ? await loadEd().catch(() => null) : cur;
     if (!active()) return;
-    const l3 = !!cur && cur.layout === 3;
+    const l3 = !!cur && cur.layout >= 3;
     if (l3) view = 'front';
     document.body.classList.toggle('l3', l3);
-    document.body.classList.toggle('past2', !l3 && !!last && last.layout === 3);
+    document.body.classList.toggle('past2', !l3 && !!last && last.layout >= 3);
     hdSet();
   }
   document.querySelectorAll('.tab').forEach(b => b.setAttribute('aria-selected', b.dataset.v === view));
