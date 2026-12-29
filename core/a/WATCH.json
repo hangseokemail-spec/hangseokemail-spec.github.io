@@ -1,5 +1,5 @@
 {
-  "about": "**12/26 05:04부터 자동 한도 확인 꺼짐 — 석스님 12/26 05:03 \"한도 확인 아예 하지마. 이건 내가 직접 할께\": 「A 맥박」 예약 끔(trig_011XJpnAvWH8DnjnhdeVFuFd enabled false), core/a/pulse.json 지움 → a_handoff.py auto·duet 판단 안 함. 손 set·weekly는 그대로.** 계정 A 자동 넘김 감시(12/20 석스님 \"매주 토,일, 월 이정도면 계정 a의 연산이 거의 다 소모되는 시점 … 제한에 걸리면 자연스럽게 이어받고 넘겨.. 이건 매주\"). 서버 signal-watch(a_handoff.py auto)가 10분마다 본다: 창(from~to, 요일 0=월…6=일) 안에서 A 맥박 예약이 쓰는 pulse 파일의 at이 stale_min분 넘게 오래되면 core/a/LIMIT.json을 until=창 끝(월 20:00)·set_by=auto로 채워 A 몫(HANDOFF.json)을 B로 넘긴다. 맥박이 다시 오면 자동 표시만 지운다. pulse 파일이 없으면(맥박 예약 전) 자동 판단은 꺼져 있다. 듀엣 A 점검이 A 예약 실패(USAGE_LIMIT_REACHED)를 보면 a_handoff.py set으로 더 빨리 켠다. · 12/21 20:40 금융 프로젝트: 창을 토~월에서 한 주 전체(월 20:00 리셋 → 다음 월 20:00)로 넓히고 「A 맥박」 예약도 매일 2시간마다·stale_min 250으로 — 주중에 A가 한도에 걸려도 약 4시간 안에 B가 이어받게(석스님 12/21 \"사용량 제한 걸려서 아무것도 못하는 상태가 벌어지면 절대 안되\").",
+  "about": "**12/29 20:04 석스님 \"너 연산 끝나면 계정 b가 자연스럽게 이어서 할 수 있도록 항상 대비해 … 10% 이하로 연산이 남으면 대비해\" → 남은 양을 다시 본다.** 세션을 깨우지 않고 집 PC가 재는 값(core/ops/ai_usage_pc.json)만 읽는다. usage_low(10%) 이하는 마무리 준비, usage_out(2%) 이하면 LIMIT.json을 A 초기화 시각까지 켠다. 맥박 예약은 계속 꺼 둔다. · 그 앞: **12/26 05:04부터 자동 한도 확인 꺼짐 — 석스님 12/26 05:03 \"한도 확인 아예 하지마. 이건 내가 직접 할께\": 「A 맥박」 예약 끔(trig_011XJpnAvWH8DnjnhdeVFuFd enabled false), core/a/pulse.json 지움 → a_handoff.py auto·duet 판단 안 함. 손 set·weekly는 그대로.** 계정 A 자동 넘김 감시(12/20 석스님 \"매주 토,일, 월 이정도면 계정 a의 연산이 거의 다 소모되는 시점 … 제한에 걸리면 자연스럽게 이어받고 넘겨.. 이건 매주\"). 서버 signal-watch(a_handoff.py auto)가 10분마다 본다: 창(from~to, 요일 0=월…6=일) 안에서 A 맥박 예약이 쓰는 pulse 파일의 at이 stale_min분 넘게 오래되면 core/a/LIMIT.json을 until=창 끝(월 20:00)·set_by=auto로 채워 A 몫(HANDOFF.json)을 B로 넘긴다. 맥박이 다시 오면 자동 표시만 지운다. pulse 파일이 없으면(맥박 예약 전) 자동 판단은 꺼져 있다. 듀엣 A 점검이 A 예약 실패(USAGE_LIMIT_REACHED)를 보면 a_handoff.py set으로 더 빨리 켠다. · 12/21 20:40 금융 프로젝트: 창을 토~월에서 한 주 전체(월 20:00 리셋 → 다음 월 20:00)로 넓히고 「A 맥박」 예약도 매일 2시간마다·stale_min 250으로 — 주중에 A가 한도에 걸려도 약 4시간 안에 B가 이어받게(석스님 12/21 \"사용량 제한 걸려서 아무것도 못하는 상태가 벌어지면 절대 안되\").",
   "window": {
     "from": [
       0,
@@ -30,5 +30,7 @@
     "min": 130
   },
   "duet_pulse": "core/a/duet_pulse.json",
-  "duet_stale_h": 7
+  "duet_stale_h": 7,
+  "usage_low": 10,
+  "usage_out": 2
 }
