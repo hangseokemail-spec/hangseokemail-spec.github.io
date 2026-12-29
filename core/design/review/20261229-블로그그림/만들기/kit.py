@@ -1,5 +1,5 @@
 """블로그 그림 도구. 크기는 늘 1720×1290, 왼쪽 위가 (0, 0)이다. 쓰는 법은 README.md, 예는 본보기.py."""
-import math, os, random, subprocess
+import json, math, os, random, subprocess
 from pathlib import Path
 import cv2, numpy as np
 from PIL import Image
@@ -55,10 +55,15 @@ def hand(s, x, y, size, color=INK, rot=0, at='l'): return _p('h', s, x, y, size,
 def note(s, x, y, rot=-3): return _p('h t', s, x, y, 78, INK, rot, 'l')                                   # 흰 쪽지
 
 # ---- 사진, 선, 빨간 펜 ----
+_used, _made = [], {}
+def _author(q):
+    """사진 옆 사진목록.json에서 작가를 찾는다. 오린 사진의 이름은 받은 이름과 같아야 한다."""
+    j = q.parent / '사진목록.json'; L = json.loads(j.read_text(encoding='utf-8')) if j.exists() else {}
+    return L.get(q.stem, {}).get('작가')
 def _uri(f):
     f = Path(f)
     for q in (f, OUT / f, HERE / '사진' / f):
-        if q.exists(): return q.resolve().as_uri()
+        if q.exists(): _used.append(q.resolve()); return q.resolve().as_uri()
     raise FileNotFoundError(f'사진이 없다: {f}')
 def photo(f, x, y, w, rot=0): return f'<img class="sp" src="{_uri(f)}" style="left:{x}px;top:{y}px;width:{w}px;transform:rotate({rot}deg)">'
 def photobar(f, x, top, w, bottom):
@@ -83,10 +88,16 @@ def save(name, body):
     """이름은 1-무엇(대표 그림), 2-무엇, 3-무엇."""
     F = HERE / '글꼴'
     (OUT / f'{name}.html').write_text(f'<!doctype html><meta charset="utf-8"><link rel="stylesheet" href="{(F / "blackhansans/400.css").as_uri()}"><style>@font-face{{font-family:Heejoy;src:url("{(F / "heejoy.woff2").as_uri()}")}}{CSS}</style>{body}', encoding='utf-8'); _names.append(name)
+    _made[name] = {'사진': sorted({_author(q) or f'모름:{q.name}' for q in _used})}; _used.clear()
 def finish():
     """그림을 찍고 검사한다. 눈으로 볼 한 장(보기.jpg)도 만든다. 고칠 것이 있으면 1로 끝난다."""
     r = subprocess.run(['node', str(HERE / '찍기.js'), str(OUT), *_names]).returncode
     if r > 1: raise SystemExit(r)
+    (OUT / '그림.json').write_text(json.dumps(_made, ensure_ascii=False, indent=1), encoding='utf-8')   # 글검사.js가 그림 설명과 맞춰 본다
+    for k, v in _made.items():
+        for a in v['사진']:
+            if a.startswith('모름:'): r = 1; print('고칠 것', k, f'\n  - 누구 사진인지 모른다: {a[3:]}. 오린 이름을 사진목록.json의 이름과 같게 한다')
+        if v['사진']: print('그림 설명에 적을 이름', k, ', '.join(v['사진']))
     n = len(_names); S = Image.new('RGB', (max(n * 400, 330), 910), 'white')
     for i, k in enumerate(_names):
         a = Image.open(OUT / f'{k}.jpg'); S.paste(a.resize((390, 292), Image.LANCZOS), (i * 400, 0))          # 휴대폰에서 보이는 크기
