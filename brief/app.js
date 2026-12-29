@@ -413,7 +413,7 @@ async function route() {
   { // 새 첫 장(layout 3)은 탭이 없다. 멈춘 앱의 지난 숫자를 보이지 않게 다른 탭 주소도 첫 장으로 보낸다. 지난 호는 그때 화면 그대로
     const day = /^\d{4}-\d{2}-\d{2}$/.test(a || '') ? a : undefined, cur = await loadEd(day).catch(() => null), last = day ? await loadEd().catch(() => null) : cur;
     if (!active()) return;
-    const l3 = !!cur && cur.layout >= 3;
+    const l3 = !cur || cur.layout >= 3;   // 못 읽었을 때도 옛 탭을 꺼내지 않는다
     if (l3) view = 'front';
     document.body.classList.toggle('l3', l3);
     document.body.classList.toggle('past2', !l3 && !!last && last.layout >= 3);
@@ -450,6 +450,27 @@ async function route() {
 }
 document.querySelectorAll('.tab').forEach(b => b.onclick = () => { location.hash = b.dataset.v + (document.body.classList.contains('past2') && D.edDay ? '/' + D.edDay : ''); scrollTo(0, 0); });
 addEventListener('hashchange', route);
+
+/* 열어 둔 채로 두었다가 다시 볼 때도 지금 판만(12/29 석스님 "예전 화면 안나오게"): 10분 넘게 안 보던 화면이면 본문을 가리고 새 호나 새 화면 코드가 나왔는지 본 뒤 연다.
+   지난 호를 골라 보던 중이면 그대로 둔다 */
+{ const AWAY = 6e5, code = (document.querySelector('script[src*="app.js?v="]') || {}).src || '', wait = on => document.body.classList.toggle('wait', on);
+  let seen = Date.now(), cover = 0, busy = false;
+  const day = () => (location.hash.split('/')[1] || '').match(/^\d{4}-\d{2}-\d{2}$/)?.[0], past = () => !!(day() && D.bidx && day() !== D.bidx.latest);
+  const check = async () => {
+    if (busy || !D.bidx || Q.get('file') || past()) return wait(false);
+    busy = true; const stop = setTimeout(() => { busy = false; wait(false); }, 4000);
+    try {
+      const old = D.bidx, [x, html] = await Promise.all([get(ED_DIR + 'index.json'), get(location.pathname, true)]), I = normIndex(x), v = (html.match(/app\.js\?v=\d+/) || [])[0];
+      if (I?.latest && (I.latest !== old.latest || JSON.stringify(I.list[0]) !== JSON.stringify(old.list[0]) || (v && !code.endsWith(v)))) {
+        if (I.latest !== old.latest) history.replaceState(null, '', location.pathname + location.search + '#front');
+        clearTimeout(stop); wait(true); location.reload(); return;
+      }
+    } catch (err) { console.warn('[브리프] 새 호가 나왔는지 보지 못했습니다.', err); }
+    busy = false; clearTimeout(stop); wait(false);
+  };
+  const beat = () => { const now = Date.now(); if (document.hidden) return; clearTimeout(cover); if (now - seen > AWAY) { if (!past()) wait(true); check(); } else wait(false); seen = now; };
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) return beat(); seen = Date.now(); cover = setTimeout(() => { if (!past() && D.bidx && !Q.get('file')) wait(true); }, AWAY); });
+  ['pageshow', 'focus'].forEach(k => addEventListener(k, beat)); setInterval(beat, 6e4); }
 let rt, lastW = innerWidth;
 addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(() => { if (Math.abs(innerWidth - lastW) < 40) return; lastW = innerWidth; /* 모델 화면 없음(12/8) */ }, 250); });
 const hdSet = () => { const h = document.querySelector('header.top'); if (h) document.documentElement.style.setProperty('--hd', h.offsetHeight + 'px'); };

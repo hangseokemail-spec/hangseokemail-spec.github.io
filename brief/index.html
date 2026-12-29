@@ -4,8 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>석스 브리프 — 정확한 사실 위에 더 큰 의미</title>
-<meta name="description" content="화~토 08:30 한 번. 이번 주 볼 것·총평(Front), 핫이슈 8(핫이슈), 증시·산업 풍향계·맥박(Brief), 지표 모음 — 시세·메모리·메모리 선행·섹터 강도·심리·유동성(Desk), 실적, Active ETF, 리포트로 본 논리(Lens), 매수·매도 TOP10(Chart), 추천 포트 4(Model Port).">
-<meta name="theme-color" content="#edf1f2">
+<meta name="description" content="미국 주식 투자자를 위한 아침 신문. 하루를 꿰는 총평과 순위로 고른 기사.">
+<meta name="theme-color" content="#f7f3ea">
+<link rel="preload" href="front4.js?v=7" as="script">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%2314232e'/%3E%3Ctext x='32' y='44' text-anchor='middle' font-family='Georgia,serif' font-weight='900' font-size='34' fill='%23c9a85a'%3ES%3C/text%3E%3C/svg%3E">
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
@@ -25,17 +26,18 @@
 <link rel="stylesheet" href="css/phone.css?v=11">
 <link rel="stylesheet" href="css/front1.css?v=6">
 <link rel="stylesheet" href="css/tall.css?v=1">
-<link rel="stylesheet" href="css/front3.css?v=7">
+<link rel="stylesheet" href="css/front3.css?v=8">
 <link rel="stylesheet" href="css/front4.css?v=6">
 </head>
-<body>
+<!-- 12/29 17:04 석스님 "시작할 때 예전 화면 안나오게": 처음부터 지금 틀(l3)로 열고, 지난 호를 골랐을 때만 app.js가 옛 틀로 바꾼다 -->
+<body class="l3">
 
 <header class="top">
   <div class="bar">
     <a class="back" href="/">‹ 가판대</a>
     <span class="brand bf-mast">Seoks <i>Brief</i><small id="edno"></small></span>
   </div>
-  <nav class="tabs" role="tablist">
+  <nav class="tabs" role="tablist" hidden>
     <button class="tab" role="tab" data-v="front" aria-selected="true">Front</button>
     <button class="tab" role="tab" data-v="hot" aria-selected="false">핫이슈</button>
     <button class="tab" role="tab" data-v="brief" aria-selected="false">Brief</button>
@@ -70,7 +72,7 @@
 <script src="/core/ui/evenfit.js?v=13" defer></script>
 <script src="/core/ui/textfit.js?v=17" data-engine="even" data-even-skip="#v-desk,#v-etf,#v-flow,#v-lens,#v-chart,#view,details" data-phone="left" data-words data-all data-skip=".bf-tile" data-nowrap="all" defer></script>
 <script src="lib.js?v=24"></script>
-<script src="app.js?v=136"></script>
+<script src="app.js?v=137"></script>
 <script src="fold.js?v=6" defer></script>
 <!-- 12/12 18:49 석스님: 떠 있는 가판대 단추는 넣지 않는다 — 머리줄 단추로 충분(home.js는 위 머리줄 모드로만) -->
 </body>
