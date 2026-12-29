@@ -416,3 +416,17 @@ h3,.tk dt{text-wrap:balance}
 /* 추천이 나온 계좌: 종목마다 담는 이유 */
 #pb .rs dt,#pb .rs dd{padding:1px 0;font-size:calc(var(--t5)*var(--z));line-height:1.38}
 @media(min-width:641px) and (max-width:1099px){#pb .rec .two>div{grid-template-rows:auto 340px}}
+
+/* 담은 회사(12/30): 오늘의 오른쪽을 자료로 채운다 */
+#pb .wt h2 small{font-weight:500;margin-left:6px}#pb .tk4>h2.fx{display:flex;justify-content:space-between;align-items:baseline}#pb .wt .fx .sc{min-height:0;margin:0}
+#pb .wt .vs strong.sm{font-size:calc(var(--t4)*var(--z));white-space:normal}
+#pb .wt .ho .a{grid-template-columns:1fr auto;grid-template-rows:auto auto}#pb .wt .ho .a i{font-style:normal;font-weight:700}#pb .wt .ho .a i s{font-size:.93em;font-weight:500}
+.wb{display:flex;height:7px;background:#f0eeea;align-self:center;margin-top:3px}.wb u{display:block;background:#43408a}.wb u.e{background:#b9b6dc}
+#pb .wt .ho .b>span,.chg li{display:grid;grid-template-columns:2.6em 1fr}.wt em,.chg em{font-style:normal;font-weight:700;color:var(--sub)}.wt em.risk,.chg em.risk{color:#1a191d}#pb .wt .ho .c>span{display:block}#pb .wt .ho>button{padding:5px 0}
+#pb .nw{color:#c0261c;font-weight:700}
+.chg{list-style:none;padding:0;margin:6px 0 12px}.chg li{padding:4px 0;line-height:1.45}
+#pb~#src .cl button,.cl button{grid-template-columns:minmax(0,1fr) auto 3.6em}
+@media(max-width:640px){#pb .wt .ho .b>span{line-height:1.4}}
+@media(min-width:1100px){#pb .wt .ho{grid-auto-rows:minmax(min-content,auto);align-content:stretch}#pb .wt .ho>*{grid-template-columns:minmax(0,1.15fr) minmax(0,3.3fr) minmax(0,1.35fr)}}
+@media(min-width:1100px) and (max-height:860px){#pb .wt .tk4 .pk>span{display:none}#pb .wt .we span{display:-webkit-box;-webkit-line-clamp:1;-webkit-box-orient:vertical;overflow:hidden}}
+dialog{font-family:"Pretendard Variable",Pretendard,'Apple SD Gothic Neo','Malgun Gothic',sans-serif;word-break:keep-all}

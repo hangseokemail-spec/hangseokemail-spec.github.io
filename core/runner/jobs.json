@@ -7338,9 +7338,7 @@
    },
    "est_min": 15,
    "fresh_if": "python3 -c \"import json,sys;sys.path.insert(0,'core/data');import prices as P;a=str((((json.load(open('core/data/prices/status.json')).get('daily') or {}).get('us') or {}).get('asof')) or '')[:10];e=P.last_us_session().isoformat();print('시세 풀 미국',a,'· 기대',e);sys.exit(0 if a>=e else 3)\"",
-   "fresh_why": "12/24 신선도: 풀이 성공으로 끝나도 미국 날짜가 직전 거래일이 아니면 옛 자료 → 30분 뒤 다시(3번), 그래도면 hq 편지. app-fresh 07:05 경보와 겹쳐도 됨",
-   "enabled": false,
-   "fin_stop": "2026-12-29T08:57+09:00"
+   "fresh_why": "12/24 신선도: 풀이 성공으로 끝나도 미국 날짜가 직전 거래일이 아니면 옛 자료 → 30분 뒤 다시(3번), 그래도면 hq 편지. app-fresh 07:05 경보와 겹쳐도 됨"
   },
   {
    "lane": "prices",
@@ -11062,9 +11060,7 @@
     }
    ],
    "note": "12/10 B 일감 '자산관리사 2판 ① 장부·입력·화면'(석스님 12/10 13:14~13:25 \"계좌 구성은 데이터베이스에 담아두고 매일매일 기록해\"): 작업 줄을 장부 wealth/db(accounts·holdings·changes.jsonl)에 같은 규칙(캡처=replace, 거래·메시지=delta 이동평균)으로 적용 → 장부(판단·알림·성적표 포함)로 거울을 다시 만들어 GET /api/wealth/book이 읽음. 토큰 0, 출력에 종목·수량 안 찍음. 작업 줄이 없으면 거울만 갱신(장부 판단이 바뀌면 화면에 반영)",
-   "priority_why": "12/25 12:13~26 자산관리사 앱 장부 사본이 멈춤(작은 자리가 긴 작업에 잡힘) — 몇 초짜리라 앞으로",
-   "enabled": false,
-   "fin_stop": "2026-12-28T20:07+09:00"
+   "priority_why": "12/25 12:13~26 자산관리사 앱 장부 사본이 멈춤(작은 자리가 긴 작업에 잡힘) — 몇 초짜리라 앞으로"
   },
   {
    "name": "wealth-diary",
@@ -11148,9 +11144,7 @@
    "mem_mb": 30,
    "mem_src": "추정(JSON 몇 개)",
    "need_1201": "아니오",
-   "note": "12/14 B 일감 20261214-0937 포트 연동(석스님 09:35 \"포트 반영 시키면 … 모든 걸 연동\") — 한 원본 → 한 파생본(port.json) → 변경 이벤트. 지문 같으면 아무것도 안 씀(두 번 안 돎), owner.py 선점 wealth-port:v<N>(파일만).",
-   "enabled": false,
-   "fin_stop": "2026-12-28T20:07+09:00"
+   "note": "12/14 B 일감 20261214-0937 포트 연동(석스님 09:35 \"포트 반영 시키면 … 모든 걸 연동\") — 한 원본 → 한 파생본(port.json) → 변경 이벤트. 지문 같으면 아무것도 안 씀(두 번 안 돎), owner.py 선점 wealth-port:v<N>(파일만)."
   },
   {
    "name": "wealth-fresh",
@@ -11250,9 +11244,7 @@
    "after": [
     "wealth-port-sync:changed"
    ],
-   "port_link": "12/14 포트 연동 — 원본이 바뀌면 wealth-port-sync 뒤 바로(하루 장부(오늘 날짜 다시))",
-   "enabled": false,
-   "fin_stop": "2026-12-28T20:07+09:00"
+   "port_link": "12/14 포트 연동 — 원본이 바뀌면 wealth-port-sync 뒤 바로(하루 장부(오늘 날짜 다시))"
   },
   {
    "name": "wealth-turn",
@@ -11485,9 +11477,7 @@
    "note": "12/23 석스님 \"추천 포트의 변경이 일어나는 즉시 … 비교하는 곳에도 반영\": 추천 판단·보유·판 가격이 바뀌면 바로, 미국 종가 뒤(06:45·07:52)와 국내 종가 뒤(17:40)에 다시 계산. 새 구성과 이유는 이 작업을 기다리지 않고 거울(wealth-book, book.py _perf → duel.changes)이 판단 파일에서 바로 읽음. 토큰 0, 출력에 종목·금액 없음",
    "settle": {
     "skip": "장중·발표형·파생 — 굳는 시각 점검 밖(core/data/SETTLE.md 2절)"
-   },
-   "enabled": false,
-   "fin_stop": "2026-12-28T20:07+09:00"
+   }
   },
   {
    "name": "wealth-perf",
@@ -11500,12 +11490,14 @@
    ],
    "cmd": [
     "python3 \"$RUNNER_HUB/core/wealth/perf.py\" run --ledger . --hub \"$RUNNER_HUB\"",
-    "python3 \"$RUNNER_HUB/core/wealth/perf.py\" cal --ledger . --hub \"$RUNNER_HUB\""
+    "python3 \"$RUNNER_HUB/core/wealth/perf.py\" cal --ledger . --hub \"$RUNNER_HUB\"",
+    "python3 \"$RUNNER_HUB/core/wealth/acct.py\" goals --ledger . --hub \"$RUNNER_HUB\" || echo '목표 셈 못 함, 앞 값 그대로'"
    ],
    "timeout_min": 4,
    "nice": 10,
    "commit": {
     "paths": [
+     "wealth/acct/view.json",
      "wealth/score",
      "wealth/model",
      "wealth/cal.json",
@@ -11537,9 +11529,7 @@
     }
    ],
    "compare_link": "12/14 추천 수익률 비교(B 일감 1740) — summary.json에 compare(추천 포트·추천 종목·SPY·QQQ 지수 줄)를 함께 씀, 거울 wealth-book이 perf.model.compare로 실어 추천 탭이 읽음. perf.py가 바뀌면 바로 한 번 더(watch)",
-   "live_link": "12/15 — 06:45(prices-daily 06:12·06:26 뒤)에 한 번 더: 추천 수익률 비교 종가를 일찍 굳힘. 장중·마감 직후는 화면이 compare 항목의 lw(기준일 비중)·lp(기준일 종가)로 지금 값을 얹음(wealth/compare.js liveDoc)",
-   "enabled": false,
-   "fin_stop": "2026-12-28T20:07+09:00"
+   "live_link": "12/15 — 06:45(prices-daily 06:12·06:26 뒤)에 한 번 더: 추천 수익률 비교 종가를 일찍 굳힘. 장중·마감 직후는 화면이 compare 항목의 lw(기준일 비중)·lp(기준일 종가)로 지금 값을 얹음(wealth/compare.js liveDoc)"
   },
   {
    "name": "wealth-turn-bt",
@@ -11876,9 +11866,7 @@
    "after": [
     "wealth-port-sync:changed"
    ],
-   "port_link": "12/14 포트 연동 — 원본이 바뀌면 wealth-port-sync 뒤 바로(ETF 속 노출)",
-   "enabled": false,
-   "fin_stop": "2026-12-28T20:07+09:00"
+   "port_link": "12/14 포트 연동 — 원본이 바뀌면 wealth-port-sync 뒤 바로(ETF 속 노출)"
   },
   {
    "name": "radar-candidates",
