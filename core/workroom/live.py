@@ -210,7 +210,7 @@ def collect(L, label=lambda j: j, now=None, ps=None):
         elif not cloud and age < LOST_S:   # 스레드는 일이 끝나면 컨테이너가 잠들므로 끊김이 아니다
             lost += [dict(r, at=d['at']) for r in rs]
         if not cloud:
-            links.append({'dev': dev, 'name': where, 'at': d['at'], 'state': 'on' if age <= FRESH_S else 'lost' if rs else 'off'})
+            links.append({'dev': dev, 'name': where, 'at': d['at'], 'state': 'on' if age <= FRESH_S else 'lost' if rs and age < LOST_S else 'off'})   # 일하다 끊긴 지 두 시간이 지나면 꺼진 것으로 본다
     links += [{'dev': '', 'name': x, 'at': None, 'state': 'none'} for x in PCS if all(y['name'] != x for y in links)]   # 아직 소식을 받은 적 없는 컴퓨터도 자리를 비워 보인다
     links.sort(key=lambda x: PCS.index(x['name']) + 1 if x['name'] in PCS else 0 if x['dev'] == 'server' else 9)
     q = load(os.path.join(L, 'workroom', 'queue.json'), {}) or {}
@@ -309,4 +309,4 @@ def check(L, st):
                  'n': ((st['members'].get(w) or {}).get('state') in ('work', 'meet')) + sum(a.get('state') in ('work', 'meet') for a in (st['members'].get(w) or {}).get('also') or [])} for w in n}
     bad = [w for w in AIS if bool(n[w]) != (shown[w]['state'] == 'work')] + [w for w in ('ca', 'cb') if n[w] and shown[w]['state'] not in ('work', 'meet', 'sleep')]
     return {'ok': not bad, 'at': datetime.now(KST).isoformat(timespec='seconds'), 'real': n, 'shown': shown, 'bad': bad, 'waiting': len(c['wait']),
-            'links': [{k: x[k] for k in ('name', 'at', 'state')} for x in c['links']]}
+            'links': [{**{k: x[k] for k in ('name', 'at', 'state')}, 'n': {w: k for w in n if (k := sum(r['who'] == w and r['dev'] == x['dev'] for r in c['run']))}} for x in c['links']]}

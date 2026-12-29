@@ -320,7 +320,7 @@ def alive():
 def fresh_code(d):
     """허브의 새 코드를 받는다. 이 파일이 바뀌었으면 참. 받은 것이 파이썬으로 읽히지 않으면 앞의 것을 그대로 쓴다."""
     new = False
-    for rel in ('workroom/watch.py', 'runner/ai_usage.py'):
+    for rel in ('workroom/watch.py', 'runner/ai_usage.py', 'home/cli.py'):
         p = os.path.join(d, os.path.basename(rel))
         try:
             b = urllib.request.urlopen(urllib.request.Request(RAW + rel, headers={'User-Agent': 'Mozilla/5.0'}), timeout=20).read()
