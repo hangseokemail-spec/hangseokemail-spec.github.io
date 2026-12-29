@@ -73,6 +73,8 @@ def scan(state, t, hub=None):
     qd = os.path.join(state, 'queue')
     for p in sorted(glob.glob(os.path.join(qd, '*'))):
         name = os.path.basename(p)
+        if ln and name not in ln:
+            continue   # 꺼진 작업이 남긴 줄은 기다림이 아니다(12/29 firm-replay 751분, research-hub 469분)
         try:
             since = dt.datetime.fromtimestamp(os.path.getmtime(p), KST)
         except OSError:

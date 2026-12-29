@@ -1,0 +1,162 @@
+#!/usr/bin/env python3
+"""상황실 감시기 시험: 진짜 프로세스를 띄워 보고, 상태 넷이 갈리는지 본다. 인터넷 안 씀. python3 core/workroom/test_watch.py"""
+import datetime as dt, json, os, shutil, subprocess, sys, tempfile, time
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, HERE)
+import live, watch
+
+KST = watch.KST
+NOW = dt.datetime.now(KST)
+P = lambda pid, ppid, *a: {'pid': pid, 'ppid': ppid, 'args': list(a), 'start': time.time() - 100 + pid / 100}
+
+
+def ps(*x):
+    return {p['pid']: p for p in x}
+
+
+def test_names():
+    r = watch.scan(ps(P(1, 0, 'bash', '-c', 'x'), P(2, 1, 'python3', '/h/core/radar/api_card.py', '--auto'), P(3, 2, 'node', '/n/codex.js', 'exec'),
+                      P(4, 3, '/n/codex', 'exec', '-m', 'gpt-6.3-astra', '-'), P(5, 4, '/n/codex', 'exec')), hub=os.path.dirname(os.path.dirname(HERE)), talks=[])
+    assert len(r) == 1 and r[0]['who'] == 'astra' and r[0]['model'] == 'gpt-6.3-astra' and '카드' in r[0]['task'], r
+    r = watch.scan(ps(P(2, 1, 'python.exe', r'C:\h\core\agents\cli_now.py', 'ask', '--id', '20261229-시험'), P(3, 2, 'agy.exe', '-p', '비밀 지시문')), talks=[])
+    assert [x['task'] for x in r] == ['20261229-시험'] and '비밀' not in json.dumps([{k: v for k, v in x.items() if k != 'chain'} for x in r], ensure_ascii=False)
+
+
+def test_not_working():
+    r = watch.scan(ps(P(1, 0, 'codex', 'app-server'), P(2, 0, 'claude', '--input-format', 'stream-json', '-p'), P(3, 0, 'codex', 'login', 'status'), P(4, 0, 'agy', 'usage', '--json')), talks=[])
+    assert r == [], r
+    r = watch.scan(ps(P(2, 0, 'claude.exe', '--input-format', 'stream-json')), talks=[('ca', 'ab', time.time() - 60)])
+    assert len(r) == 1 and r[0]['who'] == 'ca', r
+    assert watch.scan({}, talks=[('ca', 'ab', time.time())]) == []   # 프로그램이 꺼졌으면 기록 파일이 새것이어도 쉬는 중
+
+
+def test_talk_grow():
+    h = tempfile.mkdtemp()
+    d = os.path.join(h, '.claude', 'projects', 'p')
+    os.makedirs(d)
+    f = os.path.join(d, 'a.jsonl')
+    open(f, 'w').write('x')
+    old = time.time() - 4000
+    os.utime(f, (old, old))
+    assert watch.open_talks(h) == []
+    open(f, 'a').write('yy')
+    os.utime(f, (old, old))   # 윈도우처럼 시각이 멈춰 있어도 크기로 안다
+    t = watch.open_talks(h)
+    assert len(t) == 1 and time.time() - t[0][2] < 5
+    assert watch.open_talks(h, time.time() + 1000) == []
+    shutil.rmtree(h)
+
+
+def test_cloud():
+    c = watch.Cloud()
+    os.environ['CLAUDE_CODE_REMOTE_SESSION_ID'] = 'cse_01TESTabcdefgh'
+    t = time.time()
+    a = c.run(t, 100)
+    assert a and a[0]['key'] == 'abcdefgh'
+    assert c.run(t + 100, 103) and c.run(t + 290, 110)
+    assert c.run(t + 400, 120)[0]['since'] == a[0]['since']
+    assert c.run(t + 800, 125) == [] and c.run(t + 900, 300)[0]['since'] != a[0]['since']
+
+
+def box():
+    L = tempfile.mkdtemp()
+    os.makedirs(os.path.join(L, 'workroom', 'now'))
+    live._seen.clear()
+    return L
+
+
+def put(L, name, obj):
+    json.dump(obj, open(os.path.join(L, name), 'w'))
+
+
+def show(L, st=None, p=None, now=None):
+    st = st or {'members': {}, 'events': []}
+    return live.apply(L, st, {'firm-fill': {'who': 'astra'}, 'radar-api-card': {'who': 'astra'}}, lambda j: j, lambda t: 'code', now, p or {})
+
+
+def test_four_states():
+    L, now = box(), dt.datetime.now(KST)
+    q = {'at': now.isoformat(), 'wait': [{'job': 'firm-fill', 'since': '2026-12-29T20:37:00+09:00', 'why': 'cron', 'seat': 'big'}], 'big': ['radar-api-card', 'firm-fill']}
+    put(L, 'workroom/queue.json', dict(q, wait=[]))
+    # 거짓으로 일하는 중이던 옛 기록은 쉬는 중으로
+    m = show(L, {'members': {'astra': {'state': 'work', 'task': '옛 기록', 'live': True}}})['members']
+    assert m['astra']['state'] == 'rest' and m['gem']['state'] == 'rest', m
+    # 줄 서는 중: 무엇 때문에, 언제부터
+    put(L, 'workroom/queue.json', q)
+    put(L, 'workroom/now/radar-api-card.json', {'job': 'radar-api-card', 'phase': 'run', 'start': (now - dt.timedelta(minutes=5)).isoformat()})
+    m = show(L)['members']['astra']
+    assert (m['state'], m['why']) == ('wait', '줄 서는 중') and 'radar-api-card' in m['waiting_on'] and m['since'].startswith('2026-12-29T20:37'), m
+    # 하는 중: 큰 자리 작업이 아스트라와 네온을 함께 부르면 둘 다
+    p = ps(P(2, 1, 'python3', '/srv/seoks/tmp/radar-api-card-1/core/radar/api_card.py'), P(3, 2, 'codex', 'exec'), P(4, 2, 'agy', '-p', 'x'))
+    m = show(L, p=p)['members']
+    assert m['astra']['state'] == m['gem']['state'] == 'work' and 'radar-api-card' in m['gem']['task'], m
+    # 한 작업이 AI를 이어 부르는 사이에는 그대로
+    assert show(L)['members']['gem']['state'] == 'work'
+    os.remove(os.path.join(L, 'workroom/now/radar-api-card.json'))
+    assert show(L)['members']['gem']['state'] == 'rest'
+    # 집 컴퓨터: 보내면 바로 보이고, 일하다 끊기면 끊김, 쉬다 조용해지면 꺼짐
+    run = [{'who': 'astra', 'task': '글 쓰기', 'since': now.isoformat(), 'key': '7-1'}]
+    live.save_scan(L, {'device': 'home-x', 'kind': '집 PC', 'run': run})
+    m = show(L)['members']['astra']
+    assert m['state'] == 'work' and m['task'] == '글 쓰기 (집 PC)', m
+    put(L, 'workroom/queue.json', dict(q, wait=[], at=(now + dt.timedelta(minutes=10)).isoformat()))
+    m = show(L, now=now + dt.timedelta(minutes=10))['members']['astra']
+    assert (m['state'], m['why']) == ('wait', '끊김') and '집 PC' in m['waiting_on'], m
+    live.save_scan(L, {'device': 'home-x', 'kind': '집 PC', 'run': []})
+    st = show(L, now=now + dt.timedelta(minutes=10))
+    assert st['members']['astra']['state'] == 'rest' and '꺼짐' in st['members']['astra']['task'], st['members']['astra']
+    assert [x['state'] for x in st['links'] if x['dev'] == 'home-x'] == ['off']
+    shutil.rmtree(L)
+
+
+def test_cloud_and_claude():
+    L = box()
+    live.save_scan(L, {'device': 'cloud-01abcxyz12345', 'sid': '01ABCxyz12345', 'run': [{'who': 'ca', 'task': '스레드에서 일하는 중', 'since': NOW.isoformat(), 'key': 'xyz12345'}]})
+    m = show(L)['members']['ca']
+    assert m['state'] == 'work' and m['sid'] == 'xyz12345', m
+    m = show(L, {'members': {'ca': {'state': 'work', 'task': '자세한 줄', 'sid': 'xyz12345'}}})['members']['ca']
+    assert m['task'] == '자세한 줄' and not m.get('also'), m
+    shutil.rmtree(L)
+
+
+def test_input():
+    L = box()
+    for bad in ({'device': '../x', 'run': []}, {'device': 'home-x'}, {}):
+        try:
+            live.save_scan(L, bad)
+            raise SystemExit('받으면 안 됨')
+        except ValueError:
+            pass
+    live.save_scan(L, {'device': 'home-x', 'run': [{'who': 'astra', 'task': 'sk-abcdefghijkl', 'key': 'a'}, {'who': 'zz'}]})
+    d = json.load(open(os.path.join(L, 'workroom-beats', 'scan-home-x.json')))
+    assert len(d['run']) == 1 and d['run'][0]['task'] == '', d
+    c = live.check(L, show(L))
+    assert c['ok'] and c['real']['astra'] == 1 and 'task' not in json.dumps(c), c
+    shutil.rmtree(L)
+
+
+def test_real_process():
+    """진짜로 codex라는 이름의 프로그램을 띄워 보이고, 끝내면 사라지는지."""
+    if os.name == 'nt':
+        return
+    d = tempfile.mkdtemp()
+    exe = os.path.join(d, 'codex')
+    shutil.copy(shutil.which('sleep'), exe)
+    p = subprocess.Popen([exe, '20'])
+    try:
+        time.sleep(.2)
+        got = watch.procs()[p.pid]
+        assert watch.tool(got) == 'codex' and abs(got['start'] - time.time()) < 3, got
+    finally:
+        p.kill()
+        p.wait()
+    assert p.pid not in watch.procs()
+    shutil.rmtree(d)
+
+
+if __name__ == '__main__':
+    for k, f in list(globals().items()):
+        if k.startswith('test_'):
+            f()
+            print('통과', k)

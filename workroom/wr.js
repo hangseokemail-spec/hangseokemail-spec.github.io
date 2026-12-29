@@ -715,8 +715,8 @@ function viaPost(c, d) {
 /* 12/18 아이디어 모음(깃허브 officepals·cubicle·pixtuoid + GPT·네온·그록 협의):
    ① 석스님 손이 필요한 막힘만 오래될수록 크게 — 5분 안 ✋, 20분 안 💧, 그 뒤 💢(방도 붉게 숨 쉼), 보통 답 기다림은 ⏳
    ② 주특기 맞춤 — 그 동료가 잘하는 종류의 일을 하면 이름표에 ✦ (석스님 "각 계정이 잘하는 걸 활용하는 게 포인트") */
-const pipeW = st => st.state === 'wait' && st.why === '통로 멈춤';   // 서버 일감 통로 멈춤 — AI 잘못 아님, 경고 색 안 씀(12/19)
-const sn = st => pipeW(st) ? '통로 대기' : SNAME[st.state || 'off'];
+const pipeW = st => st.state === 'wait' && ['통로 멈춤', '줄 서는 중', '끊김'].includes(st.why);   // 서버 일감 통로 멈춤 — AI 잘못 아님, 경고 색 안 씀(12/19)
+const sn = st => pipeW(st) ? (st.why === '통로 멈춤' ? '통로 대기' : st.why) : SNAME[st.state || 'off'];
 const sc = st => pipeW(st) ? 'c-rest' : COL[st.state || 'off'];
 const waitMin = st => st.state === 'wait' && !pipeW(st) ? Math.max(0, (Date.now() - new Date(st.since || st.last || Date.now())) / 60000) : -1;
 /* 12/19 석스님 "대기실 아스트라·네온은 왜 빡침?" — 답 기다림은 대기실의 보통 상태라 늘 차분한 ⏳(단계 1).
@@ -983,7 +983,7 @@ function renderSide() {
   $('#tcnt').innerHTML = `${ev.length}줄${off.length ? ` · <a href="#" id="offl">연결 전 ${off.length}명</a>` : ''}`;
   const hm = iso => new Intl.DateTimeFormat('ko-KR', { timeZone: 'Asia/Seoul', hour: '2-digit', minute: '2-digit', hour12: false }).format(new Date(iso));
   renderIdle();
-  $('#talk').innerHTML = ev.length ? ev.map(e => `<div class="tr${e.who === 'me' ? ' me' : e.who === 'lead' ? ' lead' : ''}"><s>${hm(e.at)}</s><span class="dt" style="background:${mcol(e.who)}"></span><span><b>${e.who === 'me' ? '석스님' : esc(NM(e.who))}</b>${esc(e.text)}</span></div>`).join('') : '<div class="rempty">아직 대화가 없습니다</div>';
+  $('#talk').innerHTML = ev.length ? ev.map(e => `<div class="tr${e.who === 'me' ? ' me' : e.who === 'lead' ? ' lead' : ''}"><s>${new Date(e.at).toDateString() === new Date().toDateString() ? hm(e.at) : new Date(e.at).toLocaleDateString('en-US', { month: '2-digit', day: '2-digit', timeZone: 'Asia/Seoul' })}</s><span class="dt" style="background:${mcol(e.who)}"></span><span><b>${e.who === 'me' ? '석스님' : esc(NM(e.who))}</b>${esc(e.text)}</span></div>`).join('') : '<div class="rempty">아직 대화가 없습니다</div>';
   fitTalk();
 }
 function fitTalk() {   // 칸 아래에 줄이 반만 걸리지 않게 온전한 줄까지만 높이를 잡는다(나머지는 밀어서 봄)

@@ -224,18 +224,19 @@ def unlock(st, lock=None, running=None):
     return True
 
 
-def beat(st):
-    """작업실 화면에 '집 PC 켜짐' — 5분에 한 번만, 실패해도 그만(서버는 이 값을 판단에 쓰지 않음)."""
-    p = os.path.join(BASE, 'beat.stamp')
-    if os.path.exists(p) and time.time() - os.path.getmtime(p) < 300:
+def watch(cfg, st):
+    """상황실 감시기(core/workroom/watch.py)가 늘 떠 있게 한다. 이 PC에서 도는 codex, agy, claude를 스스로 읽어 보낸다."""
+    sys.path.insert(0, os.path.join(HUB, 'core', 'workroom'))
+    import plan as HP
+    import watch as W
+    if W.alive():
+        st['watch'] = '도는 중'
         return
-    open(p, 'w').close()
-    busy = [x for x in (st.get('tasks', ''), st.get('runner', '')) if x and '없음' not in x and '도는 중 0' not in x]
-    try:
-        body = json.dumps({'who': 'home', 'phase': 'doing', 'project': '집 PC 일꾼', 'text': '일하는 중' if busy else '대기'}).encode()
-        urllib.request.urlopen(urllib.request.Request('https://seoks.app/api/workroom/beat', body, {'content-type': 'application/json'}), timeout=8).read()
-    except Exception:  # noqa: BLE001
-        pass
+    kind = HP.dev_cfg(cfg, ME).get('kind', '컴퓨터')
+    subprocess.Popen([PY, os.path.join(HUB, 'core', 'workroom', 'watch.py'), 'loop', '--hub', HUB, '--kind', kind], cwd=BASE, stdin=subprocess.DEVNULL,
+                     stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, close_fds=True, env=dict(os.environ, PYTHONUTF8='1'),
+                     **({'creationflags': 0x08000000 | 0x200 | 0x4000} if os.name == 'nt' else {'start_new_session': True}))
+    st['watch'] = '새로 띄움'
 
 
 POOL_DEST = os.path.join(BASE, 'runner', 'root', 'data')   # runjobs RUNNER_ROOT/data — 서버 풀과 같은 자리
@@ -293,10 +294,18 @@ def alive(cfg, st):
         st['alive'] = f'{type(e).__name__}: {str(e)[:200]}'
 
 
+def usage_old(path=None, limit=4200):
+    try:
+        d = json.load(open(path or os.path.join(HUB, 'core', 'ops', 'ai_usage_pc.json'), encoding='utf-8'))
+        return (now() - dt.datetime.fromisoformat(d['at'])).total_seconds() > limit
+    except (OSError, ValueError, KeyError, TypeError):
+        return True
+
+
 def usage(cfg, st):
-    """AI마다 남은 사용량 — 30분마다 뒤에서(core/runner/ai_usage.py home). 모델을 부르지 않는다. 로그인이 있는 1순위 PC만."""
+    """AI마다 남은 사용량 — 30분마다 뒤에서(core/runner/ai_usage.py home). 모델을 부르지 않는다. 1순위 PC가 재고, 꺼져서 70분 넘게 묵으면 켜져 있는 다른 PC가 이어서 잰다."""
     t = now()
-    if not cfg.get('usage', True) or st.get('rank') != 1 or 620 <= t.hour * 100 + t.minute < 810:   # 아침 발행 확인 시간에는 codex를 건드리지 않음
+    if not cfg.get('usage', True) or (st.get('rank') != 1 and not usage_old()) or 620 <= t.hour * 100 + t.minute < 810:   # 아침 발행 확인 시간에는 codex를 건드리지 않음
         return
     p = os.path.join(BASE, 'usage.stamp')
     if os.path.exists(p) and time.time() - os.path.getmtime(p) < 1800:
@@ -328,6 +337,10 @@ def main():
     except Exception as e:  # noqa: BLE001
         st['lock'] = f'{type(e).__name__}: {str(e)[:200]}'
     try:
+        try:
+            watch(cfg, st)
+        except Exception as e:  # noqa: BLE001
+            st['watch'] = f'{type(e).__name__}: {str(e)[:200]}'
         st['diag'] = diag()
         if cfg.get('tasks'):     # 2단계 — 뒤에서 돌리고 바로 돌아옴(무거운 계산보다 먼저)
             try:
@@ -353,7 +366,6 @@ def main():
                 deploy.start(cfg, st, ME)
             except Exception as e:  # noqa: BLE001
                 st['deploy'] = f'{type(e).__name__}: {str(e)[:300]}'
-        beat(st)
         alive(cfg, st)
         try:
             usage(cfg, st)

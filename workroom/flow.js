@@ -23,7 +23,7 @@
     return b.replace(/\(.*$/, '').split(/\s*[—·]\s*/)[0].trim();
   }
   const runName = r => r.name || A.NM(r.who);
-  const CLS = { work: 'w', wait: 'x', hold: 'h', done: 'd', fail: 'f', quiet: 'q' }, WORD = { work: '일하는 중', wait: '막힘', hold: '시각 기다림', done: '끝', fail: '못 함', quiet: '소식 끊김' };
+  const CLS = { work: 'w', wait: 'x', hold: 'h', done: 'd', fail: 'f', quiet: 'q', sent: 'h' }, WORD = { work: '일하는 중', wait: '막힘', sent: '보냄', hold: '시각 기다림', done: '끝', fail: '못 함', quiet: '소식 끊김' };
   const face = r => { const c = A.chars[r.who]; return c ? A.av(c.m, 'fav') : '<span class="fav no"></span>'; };
   const miss = (t, iso) => `<span class="fmiss"><b>${t}</b><small>${since(iso)}째</small></span>`;
   /* 세 칸은 늘 같은 자리(dot 12/20 — 시킨 곳이 비면 뒤 칸이 당겨져 '실행에서 끊김'과 '결과에서 끊김'이 안 갈리던 것) */

@@ -1,5 +1,12 @@
 # AI 작업실 (core/workroom)
 
+## 지금 도는 AI를 아는 길 (12/29, 이 길이 먼저)
+- AI가 적어 주는 한 줄에 기대지 않는다. `watch.py`가 컴퓨터마다 프로세스에서 codex, agy, claude를 직접 읽어 바뀌면 바로, 그대로면 1분마다 보낸다(`POST /api/workroom/scan`). 새 앱이나 새 스레드가 생겨도 손댈 것이 없다.
+- 띄우는 곳: 서버는 `live.py`가 스스로 읽음, 집 컴퓨터는 `core/home/worker.py`, 노트북은 예약 작업 SeoksWatch(`watch_setup.ps1`), 클라우드 스레드는 환경 Default의 설정 스크립트.
+- 네 상태: 일하는 중, 줄 서는 중(무엇 때문에, 언제부터. 실행기가 `queue.json`에 적음), 쉬는 중, 끊김(일하다 4분 넘게 소식 없음). 쉬다 조용해진 컴퓨터는 꺼짐.
+- 맞는지 보기: `GET /api/workroom/live-check`(일 이름은 안 나감). `verify.py`가 5분마다 실제 프로세스와 견주고 두 번 이어 어긋나면 실행기가 실패로 알린다.
+- 시험: `test_watch.py`, `core/runner/test_wr_queue.py`, `verify.py --selftest`.
+
 **「상황실」과 「작업실」은 같은 앱이다**(seoks.app/workroom, 12/29 석스님 "내가 작업실이든 상황실이든 보내라고 하면 그쪽으로 보내라고"). 새 이름이 상황실이고 주소는 그대로다. 이름이 비슷한 프로젝트 「작업실」, 「석스 금융 알고리즘 작업실」을 가리키는 말이 아니다.
 
 화면 seoks.app/workroom/ · 상태는 서버 `workroom-state`가 `build_state.py`로 2분마다, 잠금 뒤 `GET /api/workroom/state`는 `order_api.py overlay`가 그 위에 바로 보낸 한 줄을 얹는다.
