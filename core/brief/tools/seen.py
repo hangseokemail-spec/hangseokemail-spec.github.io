@@ -96,6 +96,18 @@ def write(bd=BD):
     return s.count('\n')
 
 
+def items_of(j):
+    """견줄 글 목록. 글 목록 그대로도, 원고(front.json)나 판 파일도 받는다. 공부거리는 장을 묶어 한 편으로 본다"""
+    if isinstance(j, list):
+        return j
+    f = j.get('front') or j
+    txt = lambda h: ' '.join(h.get('text') or [])
+    if f.get('kind') == 'study':
+        t = f['study']
+        return [{'title': t['title'], 'line': t.get('line'), 'body': ' '.join([txt(t)] + [h['title'] + ' ' + txt(h) for h in f.get('hot') or []])}]
+    return [{'title': h['title'], 'line': h.get('line'), 'body': txt(h)} for h in f.get('hot') or []]
+
+
 def selftest():
     a = {'title': '메모리는 이제 예약하고 사는 물건이다', 'line': '2028 회계연도 물량도 절반가량 계약됐다.'}
     b = {'title': '메모리는 예약하고 사는 물건', 'line': ''}
@@ -103,6 +115,8 @@ def selftest():
     r = near([b, c], [dict(a, date='2026-12-29')])
     assert len(r) == 1 and r[0]['say'] == '같음' and r[0]['where'] == '2026-12-29', r
     assert '힌트가 아닙니다' in ask('rank', [dict(a, date='2026-12-29', kind='rank')]) and '아직 없음' in ask('study', [])
+    assert [x['title'] for x in items_of({'front': {'kind': 'study', 'study': {'title': '가', 'text': ['나']}, 'hot': [{'title': '다', 'text': ['라']}]}})] == ['가']
+    assert items_of({'hot': [dict(a, text=['본문'])]})[0]['body'] == '본문' and items_of([a]) == [a]
     print('seen 시험 통과')
     return 0
 
@@ -114,6 +128,6 @@ if __name__ == '__main__':
     elif c_[:1] == ['ask']:
         print(ask(c_[1] if len(c_) > 1 else 'rank', rows()))
     elif c_[:1] == ['near'] and len(c_) > 1:
-        print('\n'.join(f"{r['say']} {r['like']}: {r['title']} / {r['where']} {r['with']}" for r in near(json.load(open(c_[1], encoding='utf-8')), rows())) or '겹침 없음')
+        print('\n'.join(f"{r['say']} {r['like']}: {r['title']} / {r['where']} {r['with']}" for r in near(items_of(json.load(open(c_[1], encoding='utf-8'))), rows())) or '겹침 없음')
     else:
         sys.exit(selftest())
