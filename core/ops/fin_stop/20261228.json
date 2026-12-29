@@ -4931,5 +4931,13 @@
    "at": "2026-12-29T08:57+09:00",
    "why": "석스님 12/29 08:53 \"음.. 석스 브리프 보니까 금융과 관련된 모든 것은 현시간부로 스톱\". 08:56 브리프만 가벼운 새 방식으로 다시 내자고 하셔서 공개에 쓰는 brief-precheck, brief-lock, brief-release만 남김"
   }
+ ],
+ "reopened": [
+  "fh-earnings",
+  "filings-pull",
+  "radar-call-chase",
+  "radar-consensus",
+  "radar-numbers",
+  "yf-est"
  ]
 }
