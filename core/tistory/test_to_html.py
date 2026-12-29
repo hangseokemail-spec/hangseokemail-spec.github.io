@@ -1,0 +1,39 @@
+import json, pathlib, tempfile, unittest
+import to_html as T
+
+ART = {"rank": 1, "title": "가 <나>", "line": "요약", "text": ["첫 문단", "**굵게**"], "so": "그래서", "writer": "오퍼스",
+       "src": [{"name": "보도자료", "url": "https://a.b/?x=1&y=2"}, {"name": "유료 자료", "at": "2026-12-28"}],
+       "fig": {"title": "비교", "note": "단위", "rows": [{"label": "올해", "v": 4, "show": "4배", "on": True}, {"label": "작년", "v": 1, "show": "1배"}]}}
+
+
+class TestToHtml(unittest.TestCase):
+    def setUp(self):
+        self.d = pathlib.Path(tempfile.mkdtemp())
+        T.LEDGER = self.d / "posted.json"
+
+    def run_make(self, **kw):
+        f = self.d / "2026-12-29.json"
+        f.write_text(json.dumps({"layout": 4, "front": {"hot": [ART]}, **kw}))
+        T.make(f, self.d / "o")
+        return json.loads((self.d / "o/list.json").read_text())
+
+    def test_once(self):
+        k = self.run_make()[0]["key"]
+        T.done(k, "https://x")
+        self.assertEqual(self.run_make(), [])
+
+    def test_page(self):
+        p = T.page("2026-12-29", ART)
+        for s in ("x=1&amp;y=2", "유료 자료, 2026-12-28", "<strong>굵게</strong>", "width:25%", "권유가 아닙니다"):
+            self.assertIn(s, p)
+        with self.assertRaises(ValueError):
+            T.page("2026-12-29", {**ART, "src": []})
+        self.assertEqual(T.page("2026-12-29", {**ART, "fig": None}).count("width:"), 0)
+
+    def test_old_layout(self):
+        with self.assertRaises(SystemExit):
+            self.run_make(layout=3)
+
+
+if __name__ == "__main__":
+    unittest.main()
