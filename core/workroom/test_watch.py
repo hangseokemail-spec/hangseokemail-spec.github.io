@@ -72,6 +72,13 @@ def test_three_pcs():
         watch.socket.gethostname = old
 
 
+def test_lost_to_off():
+    L = tempfile.mkdtemp()
+    live.save_scan(L, {'device': 'home-y', 'kind': '노트북', 'run': [{'who': 'astra', 'task': 'x', 'since': None, 'key': '1'}]})
+    st = lambda m: next(x['state'] for x in live.collect(L, now=dt.datetime.now(live.KST) + dt.timedelta(minutes=m), ps={})['links'] if x['name'] == '노트북')  # noqa: E731
+    assert [st(0), st(10), st(119), st(121)] == ['on', 'lost', 'lost', 'off']
+
+
 def test_cloud():
     c = watch.Cloud()
     os.environ['CLAUDE_CODE_REMOTE_SESSION_ID'] = 'cse_01TESTabcdefgh'

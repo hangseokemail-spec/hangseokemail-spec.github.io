@@ -8,6 +8,7 @@ $D = Join-Path $env:USERPROFILE 'seoks-watch'; New-Item -ItemType Directory -For
 $R = 'https://raw.githubusercontent.com/hangseokemail-spec/hangseokemail-spec.github.io/main/core/'
 Invoke-WebRequest -UseBasicParsing ($R + 'workroom/watch.py') -OutFile (Join-Path $D 'watch.py')
 Invoke-WebRequest -UseBasicParsing ($R + 'runner/ai_usage.py') -OutFile (Join-Path $D 'ai_usage.py')
+Invoke-WebRequest -UseBasicParsing ($R + 'home/cli.py') -OutFile (Join-Path $D 'cli.py')
 $P = & py -3 -c "import sys;print(sys.executable)" 2>$null
 if (-not $P) { $P = (Get-Command python -All | Where-Object { $_.Source -notmatch 'WindowsApps' } | Select-Object -First 1).Source }
 if (-not $P) { throw '파이썬을 찾지 못했습니다' }
