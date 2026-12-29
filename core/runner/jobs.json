@@ -13134,6 +13134,14 @@
    "cron": [
     "17 */3 * * *"
    ],
+   "watch": [
+    {
+     "repo": "hangseokemail-spec.github.io",
+     "paths": [
+      "core/runner/kick/agy-usage.txt"
+     ]
+    }
+   ],
    "late_ok_min": 90,
    "cmd": [
     "python3 core/runner/agy_usage.py",
