@@ -1,0 +1,13 @@
+import trimesh,numpy as np,cv2
+from scipy.optimize import minimize
+m=trimesh.load('tsr.ply',process=False);print([len(x.faces) for x in m.split(only_watertight=False)])
+v=np.array(m.vertices);f=np.array(m.faces)
+A=(cv2.imread('src-cut.png',-1)[...,3]>127)[::2,::2]
+def P(q,v):
+    s,k,ox,oy,a=q;t=s/(1-k*v[:,0]);return np.stack([(ox+v[:,1]*t*a)*1.,(oy-v[:,2]*t)],1)
+def iou(q):
+    p=(P(q,v)/2).round().astype(np.int32);M=np.zeros((800,800),np.uint8)
+    for t in p[f[::1]]: cv2.fillConvexPoly(M,t,1)
+    return -(A&(M>0)).sum()/(A|(M>0)).sum()
+q0=np.array([1290,.4,782,773,1.]);r=minimize(iou,q0,method='Nelder-Mead',options=dict(maxfev=60,initial_simplex=[q0]+[q0+d for d in np.diag([60,.2,8,8,.03])]))
+print(r.x,r.fun);np.save('fit.npy',r.x)
