@@ -46,6 +46,7 @@
 | 사람이 읽을 글 | 스킬 seoks-writing |
 | 아스트라와 네온 부르기 | 스킬 seoks-cli-agents |
 | 계정 B 실행기 | `core/b/CHANNEL.md` |
+| 멈춘 계정 A의 일 이어받기 | 비공개 장부 `command/twin/이어받기.md`, `core/a/twin.py` |
 | 전략실 일 | `core/NOW.md`, `core/projects/hq.md`. 구조와 주소는 `core/WIKI.md`에서 찾는다 |
 | 있는 자료, 그림, 음악 | `core/data/CATALOG.md`, `core/assets/README.md` |
 

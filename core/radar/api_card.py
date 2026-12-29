@@ -57,6 +57,11 @@ OWNERS = ('left', 'changed', 'guide', 'said_vs_done')
 EFFS = {'up', 'new', 'dn', 'risk'}
 
 
+SCOUTS = set()   # 새로 지켜보는 회사(chains.json scouts). 12/29 19:59 석스님 "새로 받은 화면 속 기업들은 아스트라 네온 시켜서 채워": 네온이 사실을 뽑고, 코드가 인용을 원문과 맞춰 보고, 아스트라가 그 사실로 판정한다. 네온이 막히면 아스트라가 뽑는다
+try:
+    SCOUTS = set((json.load(open(os.path.join(HERE, 'chains.json'), encoding='utf-8')).get('scouts') or {}))
+except (OSError, ValueError):
+    pass
 AI = os.environ.get('RADAR_CARD_AI')     # astra = 모두 아스트라, opus = 모두 오퍼스(시험), split = 회사마다 정한 AI(readers.py). 셋 다 구독이고 막히면 아스트라
 ASTRA = AI in ('astra', 'opus', 'split')   # 12/29 석스님 "과도한 연산 써가면서 … 날리지 말고": 유료 API 대신 구독 아스트라 CLI
 
@@ -71,7 +76,7 @@ def opus_turn(L):
 
 def sub_call(meter, label, model, system, blocks, **k):
     import readers
-    if (AI if AI != 'split' else readers.who(label.split()[0])) == 'opus':
+    if (AI if AI != 'split' else 'astra' if label.split()[0] in SCOUTS else readers.who(label.split()[0])) == 'opus':
         try:
             if os.environ.get('RADAR_OPUS') == 'api':     # 달마다 거저 차는 크레딧으로 읽는 길(12/29 13:04 석스님 "시작해"). 언제부터, 어디까지는 opus_turn
                 n = len(meter.calls)
@@ -209,7 +214,7 @@ EVAL_LOG = os.path.join(HUB, 'core', 'agents', 'tasks', 'out', '_eval.jsonl')
 def gem_extract(tk, bundle, head, timeout_s=360):
     """agy 제미나이(구독)로 추출 JSON — (ex, meta) 또는 (None, meta). 원문은 작업 폴더 source.txt로(인자 한도 피함). Gemini API로 넘기지 않음."""
     meta = {'who': 'gemini', 'seat': 'gemini', 'model': None, 'sec': 0}
-    if os.environ.get('RADAR_GEMINI', '1') == '0' or CALL is not CA.call:   # 시험(api_card_test.py 가짜 CALL)은 제미나이를 부르지 않음
+    if (os.environ.get('RADAR_GEMINI', '1') == '0' and tk not in SCOUTS) or CALL is not CA.call:   # 시험(api_card_test.py 가짜 CALL)은 제미나이를 부르지 않음
         meta['error'] = 'RADAR_GEMINI=0' if CALL is CA.call else '시험'
         return None, meta
     t0 = time.time()
@@ -727,7 +732,12 @@ def todo_new(L, days=14):
         if c and all(c.get('inputs', {}).get(x) or not want[x] for x in want):
             continue
         out.append(k)
-    return out
+    have = {os.path.basename(p)[11:-5] for p in glob.glob(os.path.join(L, 'radar', 'cards_api', '????-??-??-*.json'))}
+    newest = {}
+    for b in digests(L):
+        if b[11:] in SCOUTS and b[11:] not in have:
+            newest[b[11:]] = max(b, newest.get(b[11:], ''))
+    return out + [k for k in sorted(newest.values(), reverse=True) if k not in out]   # 새 회사의 첫 카드는 발표가 14일을 넘었어도 바로
 
 
 def todo_backfill(L, n):

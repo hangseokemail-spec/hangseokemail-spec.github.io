@@ -1,0 +1,31 @@
+{
+ "at": "2026-12-29T20:17:21+09:00",
+ "app": "radar",
+ "service": "claude_api",
+ "job": "api-card",
+ "target": "2026-11-05-GH",
+ "usd": 0.0,
+ "sec": 123.3,
+ "tokens_in": 12989,
+ "tokens_out": 250,
+ "tokens": {
+  "in": 4797,
+  "out": 250,
+  "cache_write": 0,
+  "cache_read": 8192
+ },
+ "models": [
+  "gpt-6.3-astra"
+ ],
+ "calls": [
+  {
+   "label": "GH 병목 판정",
+   "model": "gpt-6.3-astra",
+   "in": 4797,
+   "out": 250,
+   "cache_write": 0,
+   "cache_read": 8192,
+   "usd": 0.0
+  }
+ ]
+}

@@ -30,6 +30,12 @@ until = 창 끝(월 20:00), since = 마지막 맥박, set_by = auto 로 채운�
 켠다(set_by = weekly, since = 창 시작). 맥박 파일이 없어도 된다. 창마다 한 번만(`weekly_on`에 창 시작을 적음) — 손으로 clear 하면
 그 주엔 다시 켜지지 않는다. 쉬는 주는 WATCH.json `weekly_skip`에 그 일요일 날짜("2026-12-27")를 넣는다.
 
+남은 양으로 넘김(12/29 20:04 석스님 "너 연산 끝나면 계정 b가 자연스럽게 이어서 할 수 있도록 항상 대비해 … 10% 이하로 연산이 남으면 대비해",
+12/26 "한도 확인 아예 하지마"를 대신함): 집 PC가 30분마다 재는 core/ops/ai_usage_pc.json의 클로드 A 주간 값이 WATCH `usage_out`(2%) 이하면
+LIMIT.json을 until = A 초기화 시각, set_by = usage로 켠다. 마지막 값이 10% 이하인 채 세 시간 넘게 새로 재지 못해도 켠다. 10% 넘는 묵은 값으로는 켜지 않는다. 다시 10% 넘게 재지면 스스로 끈다.
+job의 "if": "a_low" = A가 10% 이하일 때만 쓰는 몫(일요일 정해진 넘김만으로는 쓰지 않음, A가 하고 있는 일을 B가 또 하지 않게). "run" = 실행 칸을 그대로 정함.
+이어받을 글은 비공개 장부 command/twin/이어받기.md, 갱신과 확인은 core/a/twin.py.
+
 규칙:
   · until 이 비었거나 지났으면 아무것도 안 함.
   · 오늘(KST) 그 job 시각이 지났고(at ≤ 지금) until 보다 앞이며 days 에 오늘이 들면 대상 — 아직 안 온 몫은 그 시각이 되어야 쓴다
@@ -83,6 +89,52 @@ def limit(hub):
     if raw and not u:
         return None, None, f'core/a/LIMIT.json until 시각을 못 읽음({raw[:40]}) — 예 2026-12-15T20:00+09:00'
     return u, parse_t(d.get('since')), ''
+
+
+def a_usage(hub, now):
+    """클로드 A 주간 남은 양 (left_pct, 잰 시각, 초기화 시각). 못 쟀거나 초기화가 지난 값이면 None."""
+    for r in _load(os.path.join(hub, 'core', 'ops', 'ai_usage_pc.json'), {}).get('ais') or []:
+        if r.get('id') != 'claude-a':
+            continue
+        for w in r.get('windows') or []:
+            at, reset = parse_t(r.get('at')), parse_t(w.get('reset'))
+            if w.get('name') == '주간' and at and reset and w.get('left_pct') is not None and now < reset and at > reset - dt.timedelta(days=7):
+                return float(w['left_pct']), at, reset
+    return None
+
+
+USAGE_FRESH = dt.timedelta(hours=3)
+
+
+def a_low(hub, now):
+    """A가 10% 이하인가. 최근 값이 없으면 손이나 남은 양으로 켠 표시일 때만 그렇다고 본다."""
+    u, low = a_usage(hub, now), float(watch_conf(hub)['usage_low'])
+    if u and u[0] <= low:
+        return True
+    if u and now - u[1] < USAGE_FRESH:
+        return False
+    d = _load(os.path.join(hub, 'core', 'a', 'LIMIT.json'), {})
+    return bool(limit_until(hub, now)) and d.get('set_by') != 'weekly'
+
+
+def usage_check(hub, conf, lim, active, now):
+    u = a_usage(hub, now)
+    if not u:
+        return None
+    left, at, reset = u
+    old = now - at >= USAGE_FRESH
+    if old and left > float(conf['usage_low']):   # 묵은 값은 10% 이하였을 때만 믿는다(그 뒤 집 PC가 꺼져 0%를 못 잰 경우)
+        return None
+    if active:
+        if lim.get('set_by') == 'usage' and left > float(conf['usage_low']):
+            return ('clear', f'A 남은 양이 다시 {left:.0f}% — 자동 표시 끔')
+        return None
+    if left > float(conf['usage_out']) and not old:
+        return None
+    t = parse_t(lim.get('set_at'))
+    if t and t > reset - dt.timedelta(days=7) and not lim.get('until') and lim.get('set_by') not in ('auto', 'usage'):   # 이번 주에 손으로 끈 표시는 존중
+        return None
+    return ('set', reset, at, f'A 주간 남은 양 {left:.0f}%({at.astimezone(KST):%m/%d %H:%M}에 잼) — 석스님 12/29 "너 연산 끝나면 계정 b가 자연스럽게 이어서"', 'usage')
 
 
 def limit_until(hub, now):
@@ -191,9 +243,12 @@ def plan(hub, now):
             continue
         if hold and hold[0] <= at < hold[1] and job.get('hold') != 'run':   # B 쉼 창의 회차 — 창이 끝나면 catch_up이 한 장으로
             continue
-        if not shared(job, at) and (not until or at >= until or (since and at < since)):
+        low = job.get('if') == 'a_low'   # 이어받기 몫은 A가 멈추기 조금 전 회차도 쓴다(07:17에 켜져도 07:05 브리프가 빠지지 않게). 끝난 일이면 B가 보고 닫는다
+        if not shared(job, at) and (not until or at >= until or (since and at < since and not low) or (low and now - at > USAGE_FRESH)):
             continue
         if job.get('if') == 'duet_down' and not duet_down(hub, now):   # 12/24 듀엣 A 몫은 듀엣 A가 멈췄을 때만
+            continue
+        if low and not a_low(hub, now):   # 12/29 이어받기 몫은 A가 정말 바닥일 때만
             continue
         name = fname(day, job)
         if not jid or exists(hub, name):
@@ -231,7 +286,7 @@ def body(job, at, now, lim, late=()):
             f'- 보낸 곳: hq(서버 signal-watch · a_handoff.py)\n'
             f'- 할 때: {when}\n'
             f'- 급함: 즉시\n'
-            f'- 실행: {"B 먼저(막히면 API 실행기)" if lim or not shared(job, at) else "B만"}\n'
+            f'- 실행: {job["run"] if job.get("run") else "B 먼저(막히면 API 실행기)" if lim or not shared(job, at) else "B만"}\n'
             f'- 모델: {job.get("model", "judge")}\n'
             f'- 선점: 90분까지(claim.py가 자름, 30분마다 늘림). 이 회차에서 끝낸다. 시작 전에 열린 PR에 이 일감의 결과가 이미 있는지 본다. main에 못 올리면 초안 PR 제목에 이 일감 이름을 넣고 선점을 그대로 둔다 — 서버가 {LATE_MIN}분 뒤 본부에 알려 합친다.\n'
             f'- 결과 둘 곳: {job.get("result", "core/b/results/<날짜>/").replace("<날짜>", day).replace("<시각>", hm)}\n'
@@ -242,7 +297,7 @@ def body(job, at, now, lim, late=()):
 
 
 WATCH_DEF = {'window': {'from': [5, '00:00'], 'to': [0, '20:00']}, 'pulse': 'core/a/pulse.json', 'stale_min': 130, 'stale_min_hours': None, 'weekly': None, 'weekly_skip': None,
-             'duet_pulse': 'core/a/duet_pulse.json', 'duet_stale_h': 7}
+             'duet_pulse': 'core/a/duet_pulse.json', 'duet_stale_h': 7, 'usage_low': 10, 'usage_out': 2}
 
 
 def watch_conf(hub):
@@ -322,6 +377,9 @@ def auto_check(hub, now):
     pat, has = pulse_at(hub, conf)
     u = parse_t(lim.get('until'))
     active = bool(u and now < u)
+    us = usage_check(hub, conf, lim, active, now)
+    if us:
+        return us
     if active:
         if lim.get('set_by') == 'auto' and pat and parse_t(lim.get('set_at')) and pat > parse_t(lim.get('set_at')):
             return ('clear', f'A 맥박이 다시 옴({pat.astimezone(KST):%m/%d %H:%M}) — 자동 표시 끔')
@@ -371,7 +429,7 @@ def auto(hub, now, dry=False, say=print):
     else:
         say('A한도 자동 해제:', r[1])
         if not dry:
-            write_limit(hub, None, None, r[1], 'auto', now)
+            write_limit(hub, None, None, r[1], 'usage' if 'A 남은 양' in r[1] else 'auto', now)
     return r
 
 

@@ -9,12 +9,14 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 REAL = os.path.join(HERE, '..', 'a', 'HANDOFF.json')
 
 
-def hub(until):
+def hub(until, twin=False):
     d = tempfile.mkdtemp()
     os.makedirs(os.path.join(d, 'core', 'a'))
     os.makedirs(os.path.join(d, 'core', 'b', 'inbox', 'done'))
     real = json.load(open(REAL, encoding='utf-8'))
     real['jobs'] += real.pop('fin_stopped', [])   # 금융 멈춤(core/tools/fin_stop.py) 중에도 장치는 전체 표로 시험
+    if not twin:   # 이어받기 몫(12/29)은 13)에서 따로 본다
+        real['jobs'] = [j for j in real['jobs'] if j.get('if') != 'a_low']
     for j in real['jobs']:   # 늘 B가 하는 몫은 12)에서 따로 본다
         j.pop('share_from', None)
     json.dump(real, open(os.path.join(d, 'core', 'a', 'HANDOFF.json'), 'w', encoding='utf-8'), ensure_ascii=False)
@@ -242,7 +244,7 @@ assert H.unfinished(d, t('2026-12-25T16:00')) == []; ok += 1
 d = hub('')
 hp = os.path.join(d, 'core', 'a', 'HANDOFF.json')
 h = json.load(open(REAL, encoding='utf-8'))
-h['jobs'] += h.pop('fin_stopped', [])      # 실제 넘김표가 바뀌어도(금융 멈춤·A 복귀) 시험은 12/25 모양으로
+h['jobs'] = [j for j in h['jobs'] if j.get('if') != 'a_low'] + h.pop('fin_stopped', [])      # 실제 넘김표가 바뀌어도(금융 멈춤·A 복귀) 시험은 12/25 모양으로
 for j in h['jobs']:
     if j['id'] in ('newmodel', 'gmail-daily', 'command-pickup'):
         j['share_from'] = '2026-12-25T11:40+09:00'
@@ -268,4 +270,40 @@ lp = os.path.join(d, 'core', 'a', 'LIMIT.json')
 assert L('core/signal/hq/inbox/20261226-0900-가.md') is None and L('core/b/inbox/20261226-0900-가.md'); ok += 1      # letters_until이 없으면 hq 편지는 A로 바로
 x = json.load(open(lp)); x['letters_until'] = '2026-12-28T20:00+09:00'; json.dump(x, open(lp, 'w'))
 assert L('core/signal/hq/inbox/20261226-0900-가.md') == t('2026-12-28T20:00'); ok += 1
+# 13) 남은 양으로 넘김(12/29)
+def use(d, left, at, reset='2027-01-04T20:00:00+09:00'):
+    os.makedirs(os.path.join(d, 'core', 'ops'), exist_ok=True)
+    json.dump({'ais': [{'id': 'claude-a', 'at': at + '+09:00', 'windows': [{'name': '주간', 'left_pct': left, 'reset': reset}]}]}, open(os.path.join(d, 'core', 'ops', 'ai_usage_pc.json'), 'w'))
+d = hub('2026-12-21T20:00+09:00', twin=True)
+q = lambda *a: None
+NEW = ('twin', 'brief-daily', 'brief-study')
+mine = lambda s: [n for n, j, _ in H.plan(d, t(s)) if j['id'] in NEW]
+use(d, 43, '2026-12-31T07:00:00')
+assert H.auto_check(d, t('2026-12-31T07:30')) is None and not H.a_low(d, t('2026-12-31T07:30')) and mine('2026-12-31T07:30') == []; ok += 1
+use(d, 8, '2026-12-31T07:00:00')
+assert H.auto_check(d, t('2026-12-31T07:30')) is None and H.a_low(d, t('2026-12-31T07:30')) and mine('2026-12-31T07:30') == []; ok += 1      # 10% 아래는 준비만, 넘기지는 않음
+use(d, 43, '2026-12-31T04:00:00')
+assert H.auto_check(d, t('2026-12-31T07:30')) is None; ok += 1      # 넉넉하던 묵은 값으로는 안 켬
+use(d, 8, '2026-12-31T04:00:00')
+assert H.auto_check(d, t('2026-12-31T07:30'))[4] == 'usage'; ok += 1      # 10% 아래에서 집 PC가 꺼지면 켬
+use(d, 1, '2026-12-30T22:00:00')
+r = H.auto(d, t('2026-12-30T22:05'), say=q)
+x = json.load(open(os.path.join(d, 'core', 'a', 'LIMIT.json')))
+assert r[0] == 'set' and x['set_by'] == 'usage' and x['until'] == '2027-01-04T20:00+09:00' and H.auto_check(d, t('2026-12-30T22:10')) is None; ok += 1
+x['b_hold'] = {'since': '2026-12-25T22:15+09:00', 'until': '2026-12-31T07:00+09:00'}
+json.dump(x, open(os.path.join(d, 'core', 'a', 'LIMIT.json'), 'w'))
+assert mine('2026-12-31T06:30') == [] and mine('2026-12-31T07:30') == ['20261231-0720-A한도-twin.md', '20261231-0705-A한도-brief-daily.md']; ok += 1      # B가 쉬는 05:41은 안 쓰고 07:05부터
+x['since'] = '2026-12-31T07:17+09:00'; json.dump(x, open(os.path.join(d, 'core', 'a', 'LIMIT.json'), 'w'))
+assert len(mine('2026-12-31T07:30')) == 2 and mine('2026-12-31T12:00') == ['20261231-1020-A한도-twin.md']; ok += 1      # 늦게 켜져도 직전 회차는 씀
+assert '20270103-0511-A한도-brief-study.md' in mine('2027-01-03T05:30') and mine('2027-01-04T20:30') == []; ok += 1      # A가 새로 차면 멈춤
+use(d, 60, '2026-12-31T08:00:00')
+assert H.auto_check(d, t('2026-12-31T08:05'))[0] == 'clear'; ok += 1
+H.write_limit(d, t('2027-01-04T20:00'), t('2027-01-03T09:45'), '매주', 'weekly', t('2027-01-03T09:50'))
+use(d, 60, '2027-01-02T08:00:00')
+assert mine('2027-01-03T10:30') == []; ok += 1      # 정해진 일요일 넘김만으로는 A 스레드 일을 또 하지 않음
+H.write_limit(d, None, None, '손으로 끔', '전략실', t('2027-01-03T11:00')); use(d, 1, '2027-01-03T11:30:00')
+assert H.usage_check(d, H.watch_conf(d), json.load(open(os.path.join(d, 'core', 'a', 'LIMIT.json'))), False, t('2027-01-03T11:35')) is None; ok += 1
+J = [j for j in H.expand(json.load(open(REAL, encoding='utf-8'))['jobs']) if j['id'] in NEW]
+b = H.body(J[0], t('2026-12-31T07:20'), t('2026-12-31T07:20'), t('2027-01-04T20:00'))
+assert len(J) == 10 and '- 실행: B만' in b and 'command/twin/이어받기.md' in b; ok += 1
 print(f'a_handoff 시험 {ok}/{ok} 통과')

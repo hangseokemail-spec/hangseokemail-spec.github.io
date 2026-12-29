@@ -1,8 +1,8 @@
 {
- "at": "2026-12-28T23:26+09:00",
+ "at": "2026-12-29T20:17+09:00",
  "prints_at": "2026-12-28T20:36+09:00",
  "prints_fresh": true,
- "jobs": 10,
+ "jobs": 13,
  "bad": 0,
  "warn": 1,
  "items": [
@@ -113,6 +113,30 @@
    "copies": [
     "newmodel"
    ],
+   "problems": [],
+   "warns": [],
+   "notes": []
+  },
+  {
+   "job": "twin",
+   "state": "정상",
+   "copies": [],
+   "problems": [],
+   "warns": [],
+   "notes": []
+  },
+  {
+   "job": "brief-daily",
+   "state": "정상",
+   "copies": [],
+   "problems": [],
+   "warns": [],
+   "notes": []
+  },
+  {
+   "job": "brief-study",
+   "state": "정상",
+   "copies": [],
    "problems": [],
    "warns": [],
    "notes": []

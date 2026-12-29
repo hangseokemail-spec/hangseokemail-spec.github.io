@@ -9166,6 +9166,84 @@
    "note": "12/19 전략실 — earnings 편지 20261218-1817: 발표 당일·다음 날 녹취를 15분마다(09시부터 — 06~09시 ROIC·Equibles 계정 A 잠금 core/ops/quota.json 지킴). 받으면 radar-api-card가 after로 이어 카드 → radar-rebuild → 새 틀까지 손 없이."
   },
   {
+   "name": "top100-call-key",
+   "why": "12/29 19:58 석스님 \"top100 좋네.. 실적 가이던스에 최근 어닝콜 핵심 내용이 탭 하나 새로 해서 넣어주면 좋을듯 해. 이거 아스트라 시켜\". 새 콜 카드가 생긴 회사만 아스트라가 한 화면으로 쓴다(core/radar/call_key.py)",
+   "lane": "codex",
+   "priority": 9,
+   "nice": 10,
+   "repo": "top100",
+   "own_clone": "callkey",
+   "where": "server",
+   "where_why": "Codex 로그인과 비공개 녹취 요지(seoks-ledger)가 서버에만",
+   "mem_mb": 600,
+   "mem_src": "Codex CLI 셋을 함께 부름(finance-map-daily 하나 300MB에서 어림)",
+   "timeout_min": 70,
+   "cron": [
+    "40 11,21 * * *"
+   ],
+   "late_ok_min": 240,
+   "after": [
+    "radar-api-card:changed"
+   ],
+   "not_during": [
+    [
+     "04:20",
+     "08:45"
+    ]
+   ],
+   "watch": [
+    {
+     "repo": "hangseokemail-spec.github.io",
+     "paths": [
+      "core/runner/kick/top100-call-key.txt"
+     ]
+    }
+   ],
+   "skip_if": "python3 \"$RUNNER_HUB/core/radar/call_key.py\" todo --ledger \"$RUNNER_TMP/ledger\" --site .",
+   "skip_on": [
+    "cron",
+    "after"
+   ],
+   "checkouts": [
+    {
+     "repo": "seoks-ledger",
+     "link": "{tmp}/ledger"
+    },
+    {
+     "repo": "news-data",
+     "link": "{tmp}/nd"
+    }
+   ],
+   "env": [
+    "TG_API_ID",
+    "TG_API_HASH"
+   ],
+   "cmd": [
+    "mkdir -p ~/.codex && printf 'cli_auth_credentials_store = \"file\"\\n' > ~/.codex/config.toml",
+    "python3 \"$RUNNER_TMP/nd/tools/codex_auth.py\" load || echo \"Codex 인증 못 불러옴, 다음 회차에\"",
+    "python3 \"$RUNNER_HUB/core/radar/call_key.py\" run --ledger \"$RUNNER_TMP/ledger\" --site . --max $(cat \"$RUNNER_HUB/core/runner/kick/top100-call-key.txt\" | sed -n 1p | grep -oE '^[0-9]+' || echo 100)"
+   ],
+   "finally": [
+    "python3 \"$RUNNER_TMP/nd/tools/codex_auth.py\" save"
+   ],
+   "commit": [
+    {
+     "paths": [
+      "data/calls"
+     ],
+     "message": "최근 어닝콜 핵심 {kst_date} {kst_hm}(서버 아스트라)"
+    },
+    {
+     "checkout": "{tmp}/nd",
+     "paths": [
+      "config/codex_auth.enc"
+     ],
+     "message": "Codex 인증 갱신(어닝콜 핵심) {kst_date}",
+     "always": true
+    }
+   ]
+  },
+  {
    "name": "radar-new-calls",
    "lane": "signal",
    "priority": 7,
@@ -9173,12 +9251,21 @@
    "cron": [
     "25 10,14 * * *"
    ],
+   "watch": [
+    {
+     "repo": "hangseokemail-spec.github.io",
+     "paths": [
+      "core/runner/kick/radar-new-calls.txt"
+     ]
+    }
+   ],
    "skip_if": "python3 \"$RUNNER_HUB/core/radar/due_calls.py\" --hub \"$RUNNER_HUB\" --ledger . --stage new --check",
    "log_skip": false,
    "cmd": [
-    "python3 \"$RUNNER_HUB/core/earnings/collect.py\" --ledger . --tickers \"$(python3 \"$RUNNER_HUB/core/radar/due_calls.py\" --hub \"$RUNNER_HUB\" --ledger . --stage new)\" --back 3 --no-drive --state \"$RUNNER_ROOT/state/earnings\""
+    "python3 \"$RUNNER_HUB/core/earnings/collect.py\" --ledger . --tickers \"$(python3 \"$RUNNER_HUB/core/radar/due_calls.py\" --hub \"$RUNNER_HUB\" --ledger . --stage new)\" --back 3 --no-drive --state \"$RUNNER_ROOT/state/earnings\"",
+    "for s in $(python3 \"$RUNNER_HUB/core/radar/due_calls.py\" --hub \"$RUNNER_HUB\" --ledger . --stage late | tr ',' ' '); do python3 \"$RUNNER_HUB/core/earnings/watch.py\" --ledger . --sym \"$s\" --latest || true; done"
    ],
-   "timeout_min": 20,
+   "timeout_min": 40,
    "nice": 15,
    "env_opt": [
     "EQUIBLES_KEY",
@@ -9194,7 +9281,7 @@
    "where": "server",
    "mem_mb": 40,
    "mem_src": "추정",
-   "note": "12/29 13:18 석스님이 고르신 다섯 변화(보안, 바이오, 자율주행차, 휴머노이드 로봇, 우주)의 미국 회사. chains.json scouts에 적은 회사 가운데 콜이 하나도 없는 곳을 하루 두 번, 세 곳씩 최근 네 번치까지 받는다. 다 받으면 스스로 쉰다. AI를 부르지 않는다."
+   "note": "12/29 13:18 석스님이 고르신 다섯 변화(보안, 바이오, 자율주행차, 휴머노이드 로봇, 우주)의 미국 회사. chains.json scouts에 적은 회사 가운데 콜이 하나도 없는 곳을 하루 두 번, 여덟 곳씩 최근 네 번치까지 받는다. 다 받으면 스스로 쉰다. 새 분기가 공시됐는데 녹취가 없는 레이더 회사도 다시 찾고, 그래도 없으면 SEC에 낸 보도자료를 받는다. AI를 부르지 않는다."
   },
   {
    "name": "radar-onepage",
@@ -9216,7 +9303,7 @@
    "cmd": [
     "python3 core/radar/onepage.py"
    ],
-   "timeout_min": 10,
+   "timeout_min": 25,
    "nice": 15,
    "commit": {
     "paths": [
@@ -10329,9 +10416,7 @@
     "radar-api-card:changed"
    ],
    "once": "2026-12-12T09:45",
-   "once_until": "2026-12-12T12:41",
-   "enabled": false,
-   "fin_stop": "2026-12-28T20:07+09:00"
+   "once_until": "2026-12-12T12:41"
   },
   {
    "name": "radar-qa-deep",

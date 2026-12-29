@@ -1,14 +1,7 @@
 {
  "about": "신호줄 감시(서버 signal-watch) 편지 상태 — core/signal/README.md",
- "updated": "2026-12-29T15:07:12+09:00",
+ "updated": "2026-12-29T17:41:12+09:00",
  "letters": {
-  "core/signal/hq/inbox/20261226-1056-brain-기억빠짐.md": {
-   "app": "hq",
-   "status": "deferred",
-   "at": "2026-12-26T10:57:38+09:00",
-   "not_before": "2026-12-28T20:00:00+09:00",
-   "note": "계정 B 쉼 창"
-  },
   "core/signal/hq/inbox/20261226-1135-아침점검.md": {
    "app": "hq",
    "status": "deferred",
@@ -522,6 +515,12 @@
    "status": "fired",
    "at": "2026-12-29T15:07:12+09:00",
    "url": "https://claude.ai/code/cse_01VsSCNw8PaCfjqnrbZxPt4X"
+  },
+  "core/signal/hq/inbox/20261229-1740-지휘결과줍기-번호꼴-답장8건.md": {
+   "app": "hq",
+   "status": "fired",
+   "at": "2026-12-29T17:41:12+09:00",
+   "url": "https://claude.ai/code/cse_01VsSCNshr7kQKTN9ucbXPU6"
   }
  }
 }

@@ -117,7 +117,7 @@
   ]
  },
  "feed-blogs": {
-  "at": "2026-12-29T13:12:18+09:00",
+  "at": "2026-12-29T18:10:17+09:00",
   "blogs": {
    "doctordk": {
     "bodies": 0,
@@ -150,12 +150,12 @@
     "stale": false
    },
    "ranto28": {
-    "bodies": 1,
+    "bodies": 0,
     "channel": "메르의 블로그",
     "fail": 0,
     "items": 50,
     "last_post": "2026-12-29T11:00:00+09:00",
-    "new": 1,
+    "new": 0,
     "nick": "메르",
     "stale": false
    },
@@ -181,32 +181,32 @@
    }
   },
   "blogs_ok": 6,
-  "events_added": 1,
+  "events_added": 0,
   "fail_streak": 0,
-  "last_ok": "2026-12-29T13:12:18+09:00",
+  "last_ok": "2026-12-29T18:10:17+09:00",
   "ok": true,
   "tier": "neighbor_blog",
   "total": 6,
   "weight": 1.2
  },
  "feed-industry": {
-  "at": "2026-12-28T19:44:20+09:00",
+  "at": "2026-12-29T19:41:47+09:00",
   "customs": "ok",
   "customs_nation": "ok",
   "customs_nation_rows_added": 0,
   "customs_rows_added": 0,
-  "dram_rows_added": 23,
+  "dram_rows_added": 7,
   "error_sample": [
    "scout domn: HTTP Error 403: Forbidden",
    "scout erco: HTTPError 403",
    "scout2 ergis: HTTPError HTTP Error 403: Forbidden",
-   "vast H100 SXM: 오퍼 2개(3개 미만 — 안 적음)"
+   "vast H100 SXM: 오퍼 1개(3개 미만 — 안 적음)"
   ],
   "errors": 4,
   "fail_streak": 0,
-  "last_ok": "2026-12-28T19:44:20+09:00",
+  "last_ok": "2026-12-29T19:41:47+09:00",
   "mem_cn": {
-   "cfm_date": "2026-12-22",
+   "cfm_date": "2026-12-29",
    "cxmt": [
     [
      16,
@@ -221,34 +221,30 @@
      8.98
     ]
    ],
-   "date": "2026-12-28",
-   "ddr5_16g_7d": 2.3,
+   "date": "2026-12-29",
+   "ddr5_16g_7d": 1.26,
    "filled": 0,
-   "items": 270,
-   "rows_added": 48
+   "items": 269,
+   "rows_added": 113
   },
-  "mem_lead_points": 424,
+  "mem_lead_points": 426,
   "mem_public_points": 800,
   "mem_spot": {
    "board": {
     "ddr5": {
      "back_src": "TrendForce(신한투자증권 리포트 그림에서 읽은 값, ±0.2달러)",
      "back_to": "2026-11-27",
-     "date": "2026-12-28",
+     "date": "2026-12-29",
      "from": "2026-12-02",
      "id": "dram:ddr5_16gb_2gx8_4800_5600",
-     "n": 16,
+     "n": 17,
      "name": "DDR5 16Gb(2Gx8) 4800/5600 현물 평균",
      "unit": "달러",
-     "value": 49.167
+     "value": 49.141
     }
    },
    "hist": {
     "ddr5": [
-     [
-      "2023-10-19",
-      4.19
-     ],
      [
       "2023-10-20",
       4.18
@@ -3444,6 +3440,10 @@
      [
       "2026-12-28",
       49.167
+     ],
+     [
+      "2026-12-29",
+      49.141
      ]
     ]
    }
