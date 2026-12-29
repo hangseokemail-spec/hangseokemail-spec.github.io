@@ -24,7 +24,7 @@ def txt(s, size=16, color=INK, weight=400, extra=""):
 
 
 def card(title, inner, kind=""):
-    head = (txt(kind, 13, GREEN, 700, "margin-bottom:4px;") if kind else "") + txt(title, 19, INK, 700, "margin-bottom:18px;line-height:1.4;")
+    head = (txt(kind, 13, GREEN, 700, "margin-bottom:4px;") if kind else "") + txt(title, 19, INK, 700, "margin-bottom:18px;line-height:1.4;word-break:keep-all;")
     return div(f"margin:34px 0;padding:22px 20px;background:{PAPER};border-top:3px solid {GREEN};text-align:left;", head + inner)
 
 
@@ -106,7 +106,7 @@ def bars(b):
         c = UP if d == "up" else DOWN if d == "down" else GREEN if r.get("on", not any(x.get("on") for x in b["rows"])) else SAND
         mark = "▲ " if d == "up" else "▼ " if d == "down" else ""
         out += div("margin-bottom:16px;", pair(r["label"], mark + str(r["show"]), c if d else INK) + track(bar(max(1, abs(float(r["v"])) / top * 100), c)))
-    small = [b[k] for k in ("unit", "note", "foot") if b.get(k)]
+    small = [b[k] for k in ("unit", "note", "foot") if b.get(k) and not all(str(b[k]) in str(r["show"]) for r in b["rows"])]
     return out + "".join(txt(s, 14, SUB) for s in small)
 
 
@@ -200,15 +200,15 @@ def chunks(p, limit=95):
 def strong_num(s):
     """문단마다 첫 핵심 숫자 하나만 굵게"""
     e = esc(s)
-    return re.sub(r"(?<![\d.(])(\d[\d,.]*(?:조|억)?(?:\d[\d,]*만)?\s?(?:%|달러|배|유로|곳|개|명)(?![\d]))", r"<strong>\1</strong>", e, count=1)
+    return re.sub(r"(?<![\d.,(~조억만])(\d[\d,.]*(?:조|억)?(?:\d[\d,]*만)?\s?(?:%|달러|배|유로|곳|개|명)(?![\d]))", r"<strong>\1</strong>", e, count=1)
 
 
 def para(s, bold=True):
-    return f'<p data-ke-size="size18" style="font-size:18px;line-height:1.9;color:{INK};margin:0 0 22px;text-align:justify;word-break:normal;">{strong_num(s) if bold else esc(s)}</p>'
+    return f'<p data-ke-size="size18" style="font-size:18px;line-height:1.9;color:{INK};margin:0;padding:0 0 22px;text-align:justify;text-justify:inter-character;word-break:normal;">{strong_num(s) if bold else esc(s)}</p>'
 
 
 def head(s):
-    return f'<h3 data-ke-size="size23" style="font-size:23px;line-height:1.4;font-weight:700;color:{INK};margin:48px 0 18px;padding-left:12px;border-left:5px solid {GREEN};">{esc(s)}</h3>'
+    return f'<h3 data-ke-size="size23" style="font-size:23px;line-height:1.4;font-weight:700;color:{INK};word-break:keep-all;margin:48px 0 18px;padding-left:12px;border-left:5px solid {GREEN};">{esc(s)}</h3>'
 
 
 def summary(a):
@@ -243,7 +243,10 @@ def body(a, plan=None, log=print):
     """a: 기사, plan: 아스트라의 설계 {hook, heads, blocks} 또는 없음"""
     plan, n = plan or {}, len(a["text"])
     at = {}
+    way = {u["name"]: u["way"] for u in a.get("us") or []}
     for b in plan.get("blocks", []):
+        for s in b.get("sides") or []:          # 유리와 불리는 브리프의 판단을 따른다
+            s["way"] = way.get(s.get("name"), s.get("way"))
         try:
             bad = check_block(b, a)
         except (KeyError, TypeError, ValueError) as e:
@@ -263,7 +266,7 @@ def body(a, plan=None, log=print):
     heads = plan.get("heads") or []
     if len(heads) != n:
         heads = [""] * n
-    out = [txt(plan["hook"], 20, SUB, 500, "margin:8px 0 4px;")] if plan.get("hook") else []
+    out = [txt(plan["hook"], 20, SUB, 500, "margin:8px 0 4px;word-break:keep-all;")] if plan.get("hook") else []
     out.append(summary(a))
     for i, t in enumerate(a["text"]):
         out += [head(heads[i])] if heads[i] and i else []
