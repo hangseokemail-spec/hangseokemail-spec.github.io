@@ -1,14 +1,7 @@
 {
  "about": "신호줄 감시(서버 signal-watch) 편지 상태 — core/signal/README.md",
- "updated": "2026-12-29T14:29:20+09:00",
+ "updated": "2026-12-29T14:53:14+09:00",
  "letters": {
-  "core/signal/hq/inbox/20261226-0958-자리밀림.md": {
-   "app": "hq",
-   "status": "deferred",
-   "at": "2026-12-26T10:01:14+09:00",
-   "not_before": "2026-12-28T20:00:00+09:00",
-   "note": "계정 B 쉼 창"
-  },
   "core/b/inbox/20261226-app-fresh-brief-lock.md": {
    "app": "b",
    "status": "deferred",
@@ -524,6 +517,12 @@
    "status": "fired",
    "at": "2026-12-29T14:29:20+09:00",
    "url": "https://claude.ai/code/cse_01VsSCNtWHNgjUSzztguL4Hk"
+  },
+  "core/signal/design/inbox/20261229-1600-work-auto-학교-업무-다이어리-두번째-검수.md": {
+   "app": "design",
+   "status": "fired",
+   "at": "2026-12-29T14:53:14+09:00",
+   "url": "https://claude.ai/code/cse_01VsSCNwi1fGMvpSvSwXMBXd"
   }
  }
 }
