@@ -9166,6 +9166,84 @@
    "note": "12/19 전략실 — earnings 편지 20261218-1817: 발표 당일·다음 날 녹취를 15분마다(09시부터 — 06~09시 ROIC·Equibles 계정 A 잠금 core/ops/quota.json 지킴). 받으면 radar-api-card가 after로 이어 카드 → radar-rebuild → 새 틀까지 손 없이."
   },
   {
+   "name": "top100-call-key",
+   "why": "12/29 19:58 석스님 \"top100 좋네.. 실적 가이던스에 최근 어닝콜 핵심 내용이 탭 하나 새로 해서 넣어주면 좋을듯 해. 이거 아스트라 시켜\". 새 콜 카드가 생긴 회사만 아스트라가 한 화면으로 쓴다(core/radar/call_key.py)",
+   "lane": "codex",
+   "priority": 9,
+   "nice": 10,
+   "repo": "top100",
+   "own_clone": "callkey",
+   "where": "server",
+   "where_why": "Codex 로그인과 비공개 녹취 요지(seoks-ledger)가 서버에만",
+   "mem_mb": 600,
+   "mem_src": "Codex CLI 셋을 함께 부름(finance-map-daily 하나 300MB에서 어림)",
+   "timeout_min": 70,
+   "cron": [
+    "40 11,21 * * *"
+   ],
+   "late_ok_min": 240,
+   "after": [
+    "radar-api-card:changed"
+   ],
+   "not_during": [
+    [
+     "04:20",
+     "08:45"
+    ]
+   ],
+   "watch": [
+    {
+     "repo": "hangseokemail-spec.github.io",
+     "paths": [
+      "core/runner/kick/top100-call-key.txt"
+     ]
+    }
+   ],
+   "skip_if": "python3 \"$RUNNER_HUB/core/radar/call_key.py\" todo --ledger \"$RUNNER_TMP/ledger\" --site .",
+   "skip_on": [
+    "cron",
+    "after"
+   ],
+   "checkouts": [
+    {
+     "repo": "seoks-ledger",
+     "link": "{tmp}/ledger"
+    },
+    {
+     "repo": "news-data",
+     "link": "{tmp}/nd"
+    }
+   ],
+   "env": [
+    "TG_API_ID",
+    "TG_API_HASH"
+   ],
+   "cmd": [
+    "mkdir -p ~/.codex && printf 'cli_auth_credentials_store = \"file\"\\n' > ~/.codex/config.toml",
+    "python3 \"$RUNNER_TMP/nd/tools/codex_auth.py\" load || echo \"Codex 인증 못 불러옴, 다음 회차에\"",
+    "python3 \"$RUNNER_HUB/core/radar/call_key.py\" run --ledger \"$RUNNER_TMP/ledger\" --site . --max $(cat \"$RUNNER_HUB/core/runner/kick/top100-call-key.txt\" | sed -n 1p | grep -oE '^[0-9]+' || echo 100)"
+   ],
+   "finally": [
+    "python3 \"$RUNNER_TMP/nd/tools/codex_auth.py\" save"
+   ],
+   "commit": [
+    {
+     "paths": [
+      "data/calls"
+     ],
+     "message": "최근 어닝콜 핵심 {kst_date} {kst_hm}(서버 아스트라)"
+    },
+    {
+     "checkout": "{tmp}/nd",
+     "paths": [
+      "config/codex_auth.enc"
+     ],
+     "message": "Codex 인증 갱신(어닝콜 핵심) {kst_date}",
+     "always": true
+    }
+   ]
+  },
+  {
    "name": "radar-new-calls",
    "lane": "signal",
    "priority": 7,
