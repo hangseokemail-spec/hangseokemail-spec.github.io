@@ -12090,6 +12090,72 @@
    ]
   },
   {
+   "name": "firm-about",
+   "why": "기업 TOP100의 회사 설명(사업, 공급사와 고객사, 산업의 앞뒤 단계)을 회사마다 한 번 쓴다. 12/29 10:14 석스님 \"이 기업의 비즈니스 모델 같은 설명도 넣어주고\". 지금은 깨우기 파일에 적은 회사만",
+   "lane": "codex",
+   "priority": 7,
+   "nice": 10,
+   "repo": "seoks-ledger",
+   "own_clone": "firm",
+   "where": "server",
+   "where_why": "Codex 로그인과 SEC가 서버에만 있음",
+   "mem_mb": 350,
+   "mem_src": "Codex CLI 300MB(finance-map-daily와 같음)",
+   "timeout_min": 90,
+   "not_during": [
+    [
+     "04:20",
+     "08:45"
+    ]
+   ],
+   "checkouts": [
+    {
+     "repo": "news-data",
+     "link": "{tmp}/nd"
+    }
+   ],
+   "env": [
+    "TG_API_ID",
+    "TG_API_HASH"
+   ],
+   "cmd": [
+    "mkdir -p ~/.codex && printf 'cli_auth_credentials_store = \"file\"\\n' > ~/.codex/config.toml",
+    "python3 \"$RUNNER_TMP/nd/tools/codex_auth.py\" load || echo \"Codex 인증 못 불러옴, 다음 회차에\"",
+    "python3 future/firm/about.py run $(head -1 \"$RUNNER_HUB/core/runner/kick/firm-about.txt\") --hub \"$RUNNER_HUB\" --max 3"
+   ],
+   "finally": [
+    "python3 \"$RUNNER_TMP/nd/tools/codex_auth.py\" save"
+   ],
+   "commit": [
+    {
+     "paths": [
+      "future/firm/about",
+      "filings"
+     ],
+     "message": "회사 설명 {kst_date} {kst_hm}(서버 아스트라)",
+     "always": true
+    },
+    {
+     "checkout": "{tmp}/nd",
+     "paths": [
+      "config/codex_auth.enc"
+     ],
+     "message": "Codex 인증 갱신(회사의 생각) {kst_date}"
+    }
+   ],
+   "watch": [
+    {
+     "repo": "hangseokemail-spec.github.io",
+     "paths": [
+      "core/runner/kick/firm-about.txt"
+     ]
+    }
+   ],
+   "env_opt": [
+    "SEC_UA"
+   ]
+  },
+  {
    "name": "firm-front",
    "why": "12/29 06:45 석스님: 계속 도는 것. 판단을 바꿀 조건을 새 숫자로 재고, 확인된 생각만 기업 TOP100 첫 화면 자료로 옮긴다(AI 안 씀)",
    "lane": "quick",
