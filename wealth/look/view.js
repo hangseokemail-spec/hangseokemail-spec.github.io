@@ -2,7 +2,7 @@
    종목 이름, 금액, 가족 이야기를 이 파일에 적지 않는다(공개 저장소). 사라는 안내를 낼지는 pb.js의 orderOf가 정하고 여기서는 따르기만 한다.
    그림자 뿌리 안에 그리므로 $·클릭은 모두 root에서 찾는다. 줄 중간 // 주석 금지 */
 import * as Calc from './calc.js?v=2';
-import { Round } from './round.js?v=3';
+import { Round } from './round.js?v=4';
 import { tableOf, mdOf } from './data.js?v=6';
 import { usd, md as mdD, KIND } from './cos.js?v=3';
 
@@ -17,7 +17,9 @@ const won=v=>{const e=Math.floor(v/1e8),m=Math.round(v%1e8/1e4);return [e?e+'억
 let hid=!!env.hidden();
 /* 금액 가리기: 원 단위 금액과 주식 수만 가린다. 비율, 주가(달러), 목표 금액(.keep)은 남긴다 */
 const S0='[\\s\u2060\u00a0]*',MON=new RegExp(`(\\d[\\d,.]*${S0}억(?!${S0}(?:달러|주|명|개))(?:${S0}[\\d,]+${S0}만)?|\\d[\\d,]*${S0}만(?:(?=${S0}원)|(?![가-힣])))(${S0}원)?|\\d{2,}(?=${S0}주(?:${S0}(?:가운데|약|를|팔)))`,'g');
-const veil=r=>{if(!hid||!r)return;const w=document.createTreeWalker(r,4);let n;while(n=w.nextNode())if(!n.parentElement.closest('.keep'))n.data=n.data.replace(MON,(m,x,y)=>'•••'+(x?' 원':''));r.querySelectorAll('svg[aria-label]').forEach(e=>e.setAttribute('aria-label',e.getAttribute('aria-label').replace(MON,'가림')))};
+/* 숫자의 %와 닫는 괄호가 뒤따르는 조사와 떨어져 줄이 바뀌지 않게 붙인다 */
+const glue=r=>{if(!r)return;const w=document.createTreeWalker(r,4);let n;while(n=w.nextNode())if(/[%)](?=[가-힣])/.test(n.data))n.data=n.data.replace(/([%)])(?=[가-힣])/g,'$1\u2060')};
+const veil=r=>{glue(r);if(!hid||!r)return;const w=document.createTreeWalker(r,4);let n;while(n=w.nextNode())if(!n.parentElement.closest('.keep'))n.data=n.data.replace(MON,(m,x,y)=>'•••'+(x?' 원':''));r.querySelectorAll('svg[aria-label]').forEach(e=>e.setAttribute('aria-label',e.getAttribute('aria-label').replace(MON,'가림')))};
 const draw=(b,s,o={})=>Round.draw(b,s,hid&&o.mid?{...o,mid:o.mid.map(x=>x.replace(MON,'•••'))}:o);
 const eye=()=>`<button class="eye" data-hide aria-pressed="${hid}" aria-label="${hid?'금액 보기':'금액 가리기'}" title="${hid?'금액 보기':'금액 가리기'}"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.6-6.5 10-6.5S22 12 22 12s-3.6 6.5-10 6.5S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/>${hid?'<path d="M4 20 20 4"/>':''}</svg></button>`;
 /* 기업은 기업 TOP100의 그 회사 자리로 */
@@ -42,7 +44,7 @@ const facts=a=>{const c=calc(a);if(!c)return[];const n=nmOf(a),W=Object.fromEntr
 /* 위험 글에 계좌가 얼마나 내리는지 적혀 있으면 목록에도 그 숫자를 보인다 */
 const hit=x=>{const m=x.d.replace(/\u2060/g,'').match(/계좌가 (?:약 )?([\d.~]+)% (?:빠|내)/);return m?`<em>−${m[1].split('~').pop()}%</em>`:''};
 /* 첫 문장만 */
-const one=d=>d.split(/(?<=다\.) /)[0].replace(/%(?=[가-힣])/g,'%\u2060');
+const one=d=>d.split(/(?<=다\.) /)[0];
 const jo=(n,a='은',b='는')=>{const c=n.charCodeAt(n.length-1)-44032;return n+(c>=0&&c<11172?(c%28?a:b):/[LMNR013678]$/.test(n)?a:b)},ymd=n=>`${Math.floor(n/1e4)}.${Math.floor(n/100)%100}.${n%100}`;
 const PER=[['all','상장 뒤'],[1,'최근 1년'],[3,'최근 3년'],[5,'최근 5년']];
 /* 과거 성과 표: 줄을 누르면 곡선과 셈한 방법이 열린다 */
