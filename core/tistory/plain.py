@@ -7,7 +7,7 @@ import to_html as T
 
 BAN = re.compile(r"투자 ?권유|권유가 아|투자의? 책임|투자 판단|책임은|본인에게 있|—|→")
 P = '<p data-ke-size="size16">{}</p>\n'
-J = '<p style="text-align: justify;" data-ke-size="size16">{}</p>\n'  # 본문은 양쪽 정렬(12/29). word-break: keep-all은 낱말 사이가 벌어져 쓰지 않는다
+J = '<p style="text-align: justify;" data-ke-size="size16"><span style="font-size: 17px; color: #222222;">{}</span></p>\n'  # 본문은 양쪽 정렬, 17px, 진한 글자색(12/29). 크기를 p에 넣으면 휴대폰 줄 높이가 줄어 span에 넣는다. word-break: keep-all은 낱말 사이가 벌어져 쓰지 않는다
 
 
 def nums(s):
