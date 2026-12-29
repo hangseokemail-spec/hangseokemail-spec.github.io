@@ -1,4 +1,4 @@
-/* 석스님이 접속하는 컴퓨터 세 대. 개발실 책상에 나란히 놓는다(왼쪽부터 집 컴퓨터, 노트북, 학교 컴퓨터). 책상과 꺼진 컴퓨터는 집 그림에 덮은 한 장(pcs.css의 .ground::before)이고, 여기서는 화면만 얹는다. 넘김 점선은 컴퓨터를 돌아간다.
+/* 석스님이 접속하는 컴퓨터 세 대. 개발실 책상에 나란히 놓는다(왼쪽부터 집 컴퓨터, 노트북, 학교 컴퓨터). 책상과 꺼진 컴퓨터는 집 그림(whole.webp)에 있고, 여기서는 화면만 얹는다. 넘김 점선은 컴퓨터를 돌아간다.
    석스님 12/29: 켜짐과 꺼짐은 글로 쓰지 않고 화면 불로 보인다. 켜지면 밝은 화면, 꺼지거나 소식을 받은 적이 없으면 어두운 화면, 일하다 끊기면 붉은 화면.
    자료는 state.links: [{name, state: 'on'|'off'|'lost'|'none', at, n: {ca: 5}, acct}]. 책상을 누르면 세 대에서 하는 일을 모아 보인다. 움직이는 표시는 쓰지 않는다. 개발실을 확대하면 화면마다 이름표가 뜬다(석스님 12/30). */
 window.WRPcs = (() => {
@@ -28,6 +28,6 @@ window.WRPcs = (() => {
     d.hidden = false; d.querySelector('.mx').focus();
   }
   const boxes = () => [...document.querySelectorAll('#pcs i')].flatMap(i => { const b = i.getBoundingClientRect(), g = getComputedStyle(i), k = b.width / 130, v = n => parseFloat(g.getPropertyValue(n)) * k, t = i.firstChild.getBoundingClientRect(), x = b.left + v('--x'), y = b.top + v('--y'); return b.width ? [{ x0: x, x1: x + v('--w'), y0: y, y1: y + v('--h'), pc: 1 }, ...(t.width ? [{ x0: t.left, x1: t.right, y0: t.top, y1: t.bottom, pc: 1 }] : [])] : []; });   // 이름표와 일 표시가 비킬 화면과 화면 이름 자리(wr.js untangleTags)
-  const at = () => [[13.2, 4.5, 30, 29.5], [53.7, 10.3, 24, 24], [88, 4.1, 30, 32]].map(([x, y, w, h]) => [175.5 + x, 392.3 + y, 175.5 + x + w, 392.3 + y + h]);   // 지도 좌표의 컴퓨터 자리. 넘김 점선이 돌아간다(me.js)
+  const at = () => [[13.2, 4.5, 30, 29.5], [53.7, 10.3, 24, 24], [88, 4.1, 30, 32]].map(([x, y, w, h]) => [175.5 + x, 208.7 + y, 175.5 + x + w, 208.7 + y + h]);   // 지도 좌표의 컴퓨터 자리. 넘김 점선이 돌아간다(me.js)
   return { render, boxes, at };
 })();

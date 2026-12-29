@@ -334,7 +334,7 @@ def overlay(L, st):
         ca = mem.setdefault('ca', {})
         for k in ('also', 'live', 'stale', 'hold_min', 'ask', 'asker', 'doing', 'result', 'goal', 'project', 'repo', 'files', 'why'):
             ca.pop(k, None)
-        ca.update({'state': 'sleep', 'kind': 'rest', 'limit': lim[1].isoformat(timespec='minutes'),   # 12/20 10:19 석스님 "한도 채워지면 수면실 들어가서 자는 걸로"
+        ca.update({'state': 'sleep', 'kind': 'rest', 'limit': lim[1].isoformat(timespec='minutes'),   # 12/20 10:19 석스님 "한도 채워지면 수면실 들어가서 자는 걸로"(12/30부터 대기실 침대)
                    'task': '사용량 한도로 자는 중 — %s에 깸, 그동안 계정 B가 대행' % lim[1].strftime('%m/%d %H:%M'),
                    'since': lim[0].isoformat(timespec='seconds') if lim[0] else nowt.isoformat(timespec='seconds'),
                    'src': '허브 core/a/LIMIT.json'})
@@ -534,7 +534,7 @@ def room_check(L):
 
     def room(x):
         if x.get('state') == 'sleep':
-            return '수면실'
+            return '대기실'
         if x.get('state') == 'wait':
             return '대기실'
         if x.get('state') in lounge or not x.get('state'):

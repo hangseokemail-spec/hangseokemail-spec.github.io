@@ -1,6 +1,6 @@
-/* 개발실 책상과 컴퓨터 세 대. 집 그림에서 책상 윗면만 덮고(밤의 어둠과 방 전등은 그 위에 그대로 얹힌다), 켜진 화면만 어둠 위에서 밝다 */
-.ground::before{content:"";position:absolute;left:175.5px;top:327.5px;width:130px;height:46.5px;background:url(img/pcs-desk.webp?v=1) 0 0/100% 100% no-repeat}
-.pcs{position:absolute;left:175.5px;top:392.3px;width:130px;height:46.5px;padding:0;border:0;background:none;z-index:440;cursor:pointer}
+/* 개발실 북쪽 벽의 컴퓨터 세 대. 책상과 꺼진 컴퓨터는 집 그림(whole.webp)에 있고, 켜진 화면만 어둠 위에서 밝다. 저절로 나오는 의자는 seats.js */
+.achair{position:absolute;width:58px;height:66px;background-size:100% 100%;opacity:0;transition:opacity .35s;pointer-events:none}.achair.on{opacity:1}@media (prefers-reduced-motion:reduce){.achair{transition:none}}
+.pcs{position:absolute;left:175.5px;top:208.7px;width:130px;height:46.5px;padding:0;border:0;background:none;z-index:256;cursor:pointer}
 .pcs::after{content:"";position:absolute;inset:calc(-14px*var(--zs,1)) -6px}.pcs:focus-visible{outline:3px solid var(--acc);outline-offset:2px;border-radius:6px}
 .pcs i{background:url(img/pcs-lit.webp?v=1) calc(var(--i)*50%) 100%/300% 300% no-repeat;position:absolute;inset:0;pointer-events:none}.pcs i.on{background-position-y:0}.pcs i.lost{background-position-y:50%}
 /* 꺼진 화면의 테두리와 끊긴 화면의 느낌표는 지도가 작아져도 화면에서 1px과 2px 넘게 남는다 */
@@ -14,3 +14,5 @@
 .pcd{flex:none;width:34px;height:24px;border-radius:4px;background:#2c333e;box-shadow:inset 0 0 0 2px #aab4c0}.pcl .on .pcd{background:linear-gradient(#eefaff,#78c8fa)}.pcl .lost .pcd{background:linear-gradient(#fff 0 62%,#0000 62% 76%,#fff 76%) 50% 50%/4px 70% no-repeat #d92d20;box-shadow:none}
 .pcl section>p{margin:6px 0 0 44px;font-size:16px;color:#5e5851}.pcl .lost>p{color:#8f2f1c}.pcl ul{list-style:none;margin:6px 0 0 44px;padding:0}.pcl li{display:flex;gap:10px;align-items:center;padding:6px 0}.pcl li p{margin:0;min-width:0}.pcl b{display:block;font-size:16px;line-height:1.4}.pcl small{font-size:14px;color:#6a5f55}.pcl .mav.s{flex:none;width:28px;height:28px;background-size:336px 28px;background-position:-168px 0}
 @media (max-width:640px){.pcs i b{padding:1px 6px;font-size:12px}}
+
+.map:not(.zoom) .ch.dense:not(.sel) .tag{display:none!important}
