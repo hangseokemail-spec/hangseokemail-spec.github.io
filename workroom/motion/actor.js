@@ -40,6 +40,16 @@ diffuseColor.rgb *= mix(vec3(.62, .50, .50), vec3(1.), smoothstep(.25, 1., vA));
   m.customProgramCacheKey = () => 'skin' + n + (B.fur || 0);
   return m;
 }
+/* 털: 같은 그물을 겉면 밖으로 조금씩 밀어 여러 겹 그리고, 겹마다 털이 있는 자리만 남긴다(가까이 볼 때만) */
+function furry(B, u) {
+  const m = skin(B), base = m.onBeforeCompile;
+  m.onBeforeCompile = s => {
+    base(s); const L = (B.fur * .013).toFixed(4);
+    s.vertexShader = s.vertexShader.replace('vB = position; vA = aoB;', `vB = position; vA = aoB; float face = smoothstep(.13, .2, position.z) * smoothstep(.5, .54, position.y) * (1. - smoothstep(.78, .84, position.y)) * (1. - smoothstep(.2, .26, abs(position.x))); transformed += (1. - face) * (normal + vec3(0., -.75, 0.) * ${u.toFixed(3)}) * ${(u * L).toFixed(5)};`);
+    s.fragmentShader = s.fragmentShader.replace('#include <color_fragment>', `float st = n3(vB * vec3(120., 60., 120.) + 7.) * .62 + n3(vB * vec3(230., 90., 230.)) * .38; if (st < ${(.3 + .42 * u).toFixed(3)}) discard; if (vB.z > .16 && vB.y > .52 && vB.y < .8 && abs(vB.x) < .23) discard;\n#include <color_fragment>\ndiffuseColor.rgb *= ${(.93 + .14 * u).toFixed(3)};`);
+  };
+  m.customProgramCacheKey = () => 'fur' + u + B.name; return m;
+}
 function geom(L) {
   const g = new THREE.BufferGeometry(), p = dec(L.pos, Int16Array), P = new Float32Array(p.length); for (let i = 0; i < p.length; i++) P[i] = p[i] / 20000;
   g.setAttribute('position', new THREE.BufferAttribute(P, 3)); g.setAttribute('normal', new THREE.BufferAttribute(dec(L.nor, Int8Array), 3, true));
@@ -72,6 +82,7 @@ export class Actor {
     this.skel = new THREE.Skeleton(B.bones.map(n => bone[n]));
     this.mat = skin(B); this.body = {};
     for (const q of ['lo', 'hi']) if (B[q]) { const s = new THREE.SkinnedMesh(geom(B[q]), this.mat); s.frustumCulled = false; s.bind(this.skel, new THREE.Matrix4()); this.root.add(s); this.body[q] = s; }
+    if (B.fur && this.body.hi) for (let i = 1; i <= 7; i++) { const f = new THREE.SkinnedMesh(this.body.hi.geometry, furry(B, i / 7)); f.frustumCulled = false; f.bind(this.skel, new THREE.Matrix4()); this.body.hi.add(f); }
     this.quality('hi'); this.face();
     this.yArm = { l1: hypot(J.fa[0] - J.ua[0], J.fa[1] - J.ua[1]), l2: hypot(J.ha[0] - J.fa[0], J.ha[1] - J.fa[1]) };
   }
@@ -111,14 +122,14 @@ export class Actor {
     }
     if (F.glasses) {
       const g = F.glasses, m = std(g.col, { roughness: .35 }), lens = new THREE.MeshStandardMaterial({ color: '#fff', transparent: true, opacity: .13, roughness: .05, depthWrite: false }), W = this.specs = new THREE.Group();
-      for (const s of [-1, 1]) { const q = new THREE.Group(); q.add(new THREE.Mesh(new THREE.TorusGeometry(g.r, .0108, 10, 40), m), new THREE.Mesh(new THREE.CircleGeometry(g.r, 28), lens)); q.position.set(s * g.x, g.y, .243); q.rotation.y = s * .2; W.add(q); W.add(tube([[s * (g.x + g.r - .004), g.y + .006, .222], [s * .285, g.y + .008, .12], [s * .272, g.y + .012, -.02]], .009, m)); }
-      W.add(tube([[-(g.x - g.r + .004), g.y + .008, .262], [0, g.y + .024, .272], [g.x - g.r + .004, g.y + .008, .262]], .0095, m)); G.add(W);
+      for (const s of [-1, 1]) { const q = new THREE.Group(); q.add(new THREE.Mesh(new THREE.TorusGeometry(g.r, .0082, 10, 40), m), new THREE.Mesh(new THREE.CircleGeometry(g.r, 28), lens)); q.position.set(s * g.x, g.y, .243); q.rotation.y = s * .2; W.add(q); W.add(tube([[s * (g.x + g.r - .004), g.y + .006, .222], [s * .285, g.y + .008, .12], [s * .272, g.y + .012, -.02]], .007, m)); }
+      W.add(tube([[-(g.x - g.r + .004), g.y + .008, .262], [0, g.y + .024, .272], [g.x - g.r + .004, g.y + .008, .262]], .0075, m)); G.add(W);
     }
     if (F.goggles) {
       const gr = std('#b3b9c6', { roughness: .3, metalness: .25 }), bl = std('#8fd0d6', { roughness: .4 }), W = this.specs = new THREE.Group(), y = .636, pt = (a, r, dy = 0) => [sin(a) * r * 1.08, y + dy, cos(a) * r];
-      const rim = (dy, r) => tube(Array.from({ length: 13 }, (_, i) => pt(-1.02 + i * .17, r, dy)), .0145, gr, 40); W.add(rim(.05, .25), rim(-.045, .262));
-      for (const s of [-1, 1]) { W.add(tube([pt(s * 1.02, .25, .05), pt(s * 1.1, .256, 0), pt(s * 1.02, .262, -.045)], .0145, gr), tube([pt(s * 1.1, .256), pt(s * 1.3, .25), pt(s * 1.6, .25)], .016, gr)); const c = new THREE.Mesh(new THREE.CylinderGeometry(.058, .062, .045, 26), gr), d = new THREE.Mesh(new THREE.CylinderGeometry(.043, .046, .06, 26), bl); for (const q of [c, d]) { q.rotation.z = PI / 2; q.position.set(s * .276, y, -.01); W.add(q); } }
-      W.add(tube(Array.from({ length: 11 }, (_, i) => { const a = PI / 2 + .1 + i * (PI - .2) / 10; return [sin(a) * .268, y, cos(a) * .238]; }), .015, gr, 30));
+      const rim = (dy, r) => tube(Array.from({ length: 13 }, (_, i) => pt(-1.02 + i * .17, r, dy)), .0095, gr, 40); W.add(rim(.05, .25), rim(-.045, .262));
+      for (const s of [-1, 1]) { W.add(tube([pt(s * 1.02, .25, .05), pt(s * 1.1, .256, 0), pt(s * 1.02, .262, -.045)], .0095, gr), tube([pt(s * 1.1, .256), pt(s * 1.3, .25), pt(s * 1.6, .25)], .012, gr)); const c = new THREE.Mesh(new THREE.CylinderGeometry(.058, .062, .045, 26), gr), d = new THREE.Mesh(new THREE.CylinderGeometry(.043, .046, .06, 26), bl); for (const q of [c, d]) { q.rotation.z = PI / 2; q.position.set(s * .276, y, -.01); W.add(q); } }
+      W.add(tube(Array.from({ length: 11 }, (_, i) => { const a = PI / 2 + .1 + i * (PI - .2) / 10; return [sin(a) * .268, y, cos(a) * .238]; }), .011, gr, 30));
       const lens = new THREE.Mesh(new THREE.CylinderGeometry(.252, .26, .09, 32, 1, true, -1.0, 2.0), new THREE.MeshStandardMaterial({ color: '#dff4f6', transparent: true, opacity: .2, roughness: .05, depthWrite: false, side: THREE.DoubleSide })); lens.scale.x = 1.08; lens.position.y = y + .002; W.add(lens); G.add(W);
     }
     if (F.antenna) { const A = this.ant = new THREE.Group(); A.position.set(0, .815, 0); const st = tube([[0, 0, 0], [0, .06, 0], [0, .105, 0]], .0085, std('#5fb3a6')), q = new THREE.Mesh(starGeo(.056, .029, .022), std('#f5dc5c', { roughness: .35 })); q.position.y = .142; this.star = q; A.add(st, q); G.add(A); }
@@ -215,7 +226,7 @@ export class Actor {
     this.brows.forEach(b => { const u = b.userData, a = abs(p.bang) + abs(p.brow); b.visible = a > .12; b.position.y = u.y + p.brow * .03; b.rotation.z = u.s * p.bang * .5; b.scale.setScalar(clamp(a * 1.8, .01, 1)); });
     this.blushM.opacity = clamp(p.blush, 0, 1) * .5; const m = this.mo, o = clamp(p.mouth, 0, 1);
     if (m.jaw) { m.jaw.rotation.x = o * .62; m.up.rotation.x = -o * .16 + (p.smile < 0 ? .12 : 0); }
-    else { m.op.visible = o > .12; m.op.scale.set(lerp(.6, 1.1, this.round ? .25 : o), max(.1, o * 1.2), 1); m.sm.visible = p.smile > .6 || o <= .3 && p.smile >= -.1; m.fr.visible = o <= .12 && p.smile < -.1; m.sm.scale.set(lerp(.72, 1.08, clamp(p.smile, 0, 1)), lerp(.35, 1.1, clamp(p.smile, 0, 1)), 1); }
+    else { m.op.visible = o > .12; m.op.scale.set(this.expr === 'yawn' ? lerp(.6, 1.15, o) : lerp(.6, 1.1, this.round ? .25 : o), max(.1, o * (this.expr === 'yawn' ? 1.75 : 1.2)), 1); m.sm.visible = p.smile > .6 || o <= .3 && p.smile >= -.1; m.fr.visible = o <= .12 && p.smile < -.1; m.sm.scale.set(lerp(.72, 1.08, clamp(p.smile, 0, 1)), lerp(.35, 1.1, clamp(p.smile, 0, 1)), 1); }
   }
   /* 손에 든 것의 자리: 두 손 사이(또는 오른손)를 용수철로 따라간다 → 무거우면 처진다 */
   carry(name, on, at, dt, heavy = 0) {

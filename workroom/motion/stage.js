@@ -20,6 +20,9 @@ export class Stage {
         X.globalCompositeOperation = 'destination-over'; X.setTransform(k, 0, 0, k, -l * k, -t * k);   // 몸 뒤에 깔고, 아래에서 몸과 함께 가구에 가려진다
         X.save(); X.translate(sx, sy - 1); X.scale(1, .42); const g = X.createRadialGradient(0, 0, 1, 0, 0, 13 * (.6 + .4 * q)); g.addColorStop(0, `rgba(42,26,16,${.5 * q})`); g.addColorStop(1, 'rgba(42,26,16,0)'); X.fillStyle = g; X.beginPath(); X.arc(0, 0, 14, 0, TAU); X.fill(); X.restore();
         X.save(); X.translate(sx, sy); X.transform(1, 0, -.42, -.3, 0, 0); X.globalAlpha = .2; X.beginPath(); X.rect(-S, -S * FOOT, 2 * S, S * FOOT + 1); X.clip(); X.drawImage(this.sil, -S / 2, -S * FOOT, S, S); X.restore(); }
+      if (b.sitting) {   // 앉은 자리에 닿는 그늘: 몸 모양을 살짝 비껴 깔아 방석에 얹힌 느낌을 준다
+        Z.globalCompositeOperation = 'copy'; Z.drawImage(P.canvas, 0, 0, 72, 72); Z.globalCompositeOperation = 'source-in'; Z.fillStyle = '#3a2417'; Z.fillRect(0, 0, 72, 72);
+        X.globalCompositeOperation = 'destination-over'; X.setTransform(k, 0, 0, k, -l * k, -t * k); for (const [dx, dy] of [[1.2, .8], [2.2, 1.4], [3.2, 1.8]]) { X.globalAlpha = .13; X.drawImage(this.sil, l + dx, t + dy, S, S); } X.globalAlpha = 1; }
       X.globalCompositeOperation = 'destination-out'; X.fillStyle = '#000'; X.setTransform(k, 0, 0, k, -l * k, -t * k); const inSeat = b.sitting && b.seat;
       for (const B of this.BLK) { if (B.y1 <= sy + 1 || B.x1 <= l + 6 || B.x0 >= l + S - 6 || B.y0 >= sy + 6) continue; if (B.chair && Math.abs(sx - (B.x0 + B.x1) / 2) < 24 && Math.abs(sy - (B.y1 - 6.8)) < 26) continue; X.fillRect(B.x0, B.y0, B.x1 - B.x0, B.y1 - B.y0); }
       if (inSeat) for (const F of b.seat.front || []) { X.beginPath(); F.forEach((p, i) => X[i ? 'lineTo' : 'moveTo'](p[0], p[1])); X.fill(); }
