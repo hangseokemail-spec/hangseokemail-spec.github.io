@@ -11,7 +11,6 @@ import viz
 
 HERE = pathlib.Path(__file__).parent
 LEDGER = HERE / "posted.json"
-FOOT = "공부하려고 쓴 글이며 특정 종목을 사거나 팔라는 권유가 아닙니다."
 MAX = 8
 
 
@@ -30,10 +29,6 @@ def leaks(post, a):
     src = json.dumps([a.get(k) for k in ("title", "what", "why", "watch", "text", "line", "us", "fig", "keys")], ensure_ascii=False)
     bad = {m[0] for m in MADE_BY.finditer(page) if m[0] not in src or "기자" in m[0]}
     return sorted(bad | {n for n in (a.get("reporter"),) if n and n in page})
-
-
-def foot():
-    return viz.txt(FOOT, 14, viz.SUB, 400, "margin-top:36px;")
 
 
 def study(front, plan):

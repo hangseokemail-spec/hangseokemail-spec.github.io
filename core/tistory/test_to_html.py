@@ -28,7 +28,7 @@ class TestToHtml(unittest.TestCase):
 
     def test_page(self):
         p = self.run_make({"1": {"lead": "첫 문장", "parts": [{"paras": [ART["text"][0]]}, {"head": "소제목", "paras": [ART["text"][1]]}], "blocks": [BARS]}})[0]["html"]
-        for s in ("첫 문장", "소제목", "두 배가 넘는다", "비교", "width:36.3%", "파라투스", "권유가 아닙니다"):
+        for s in ("첫 문장", "소제목", "두 배가 넘는다", "비교", "width:36.3%", "파라투스"):
             self.assertIn(s, p)
         for s in ("출처이름", "오퍼스", "앤트로픽", "기자", "AI", "브리프", "<svg", '"></div>', '"></span>'):      # 빈 칸은 편집기가 지운다
             self.assertNotIn(s, p)

@@ -1,0 +1,43 @@
+#!/usr/bin/env python3
+"""쓴 글(md)을 티스토리 편집기에서 직접 친 것과 같은 html로 바꾼다. 꾸밈이 없다.
+python3 core/tistory/plain.py <판.json> <글.md>  →  글.json {key, rank, title, tags, html}   html의 {{그림이름}} 자리에 올린 그림이 들어간다
+"""
+import html, json, pathlib, re, sys
+import to_html as T
+
+BAN = re.compile(r"투자 ?권유|권유가 아|투자의? 책임|투자 판단|책임은|본인에게 있|—|→")
+P = '<p data-ke-size="size16">{}</p>\n'
+
+
+def nums(s):
+    return set(re.findall(r"\d+(?:\.\d+)?", s.replace(",", "")))
+
+
+def make(src, md, extra=""):
+    """extra: 기사에 없지만 따로 확인해 쓴 숫자(쉼표로)"""
+    date, front = T.load(src)
+    md = pathlib.Path(md)
+    a = next(x for x in front["hot"] if x["rank"] == int(md.stem))
+    title, *parts = [p.strip() for p in md.read_text().split("\n\n") if p.strip()]
+    title, out = title.lstrip("# "), []
+    for p in parts:
+        if m := re.fullmatch(r"!\[(.*?)\]\((.+?)\)", p):
+            if not (md.parent / m[2]).exists():
+                sys.exit("그림 없음: " + m[2])
+            out.append("{{" + m[2] + "}}\n")
+        elif p.startswith("## "):
+            out.append(f'<h3 data-ke-size="size23">{html.escape(p[3:])}</h3>\n')
+        else:
+            out.append(P.format(html.escape(p, False)) + P.format("&nbsp;"))
+    post = {"key": T.key(date, a["title"]), "rank": a["rank"], "title": title, "tags": T.tags(a), "html": "".join(out)}
+    text = title + "\n" + "\n".join(x for x in parts if not x.startswith("!["))
+    bad = T.leaks(post, a) + sorted({m[0] for m in BAN.finditer(text)})
+    odd = sorted(nums(text) - nums(json.dumps(a, ensure_ascii=False)) - set(filter(None, extra.split(","))))
+    if bad or odd:
+        sys.exit(f"멈춤. 쓰면 안 되는 말: {bad} / 기사에 없는 숫자: {odd}")
+    md.with_suffix(".json").write_text(json.dumps(post, ensure_ascii=False, indent=1) + "\n")
+    print("됨", len(text), "자")
+
+
+if __name__ == "__main__":
+    make(*sys.argv[1:])
