@@ -1393,14 +1393,14 @@ def load_firm(led, t, draft=False, old=None):
         out['pr'] = [{k: p.get(k) for k in ('id', 'said_on', 'who', 'what', 'metric', 'lo', 'hi', 'unit', 'due', 'status', 'quote', 'later', 'key', 'better')} | {'g': promise_marks(p)}
                      for p in out['pr'].get('promises') or []]
     p = os.path.join(led, 'future', 'firm', 'about', f'{t}.json')
-    if out and os.path.exists(p):   # 회사 설명은 글귀와 숫자를 코드가 원문과 맞춘 것만 들어 있다(about.py)
+    if os.path.exists(p):   # 회사 기록이 없는 곳도 설명만으로 TOP100 쪽을 연다(12/29 13:04 "시작해"). 회사 설명은 글귀와 숫자를 코드가 원문과 맞춘 것만 들어 있다(about.py)
         ab = json.load(open(p, encoding='utf-8'))
         for k in ('money', 'parts', 'cost', 'edge', 'shake', 'links', 'stages'):
             for x in ab.get(k) or []:
                 q = ((x.get('src') or {}).get('quote') or '').split()
                 if len(q) > 24:
                     x['src']['quote'] = ' '.join(q[:24]) + ' …'
-        if ab.get('one') and ab.get('deal') and ab.get('weigh'):   # 제목 문장이 없는 회사는 공부 칸을 싣지 않는다
+        if ab.get('one') and ab.get('deal') and ab.get('weigh') and not ab.get('hold'):   # hold는 첫 다섯 곳처럼 아직 읽어 보지 않은 것. 제목 문장이 없는 회사는 공부 칸을 싣지 않는다
             out['ab'] = {k: ab.get(k) for k in ('one', 'easy', 'deal', 'weigh', 'money', 'parts', 'cost', 'edge', 'shake', 'links', 'stages', 'words', 'made_at')}
     return {**out, **keep} or None
 

@@ -18,9 +18,9 @@ const S = (x, t) => { if (!x || !x.quote) return ''; const k = 's' + src.push(x)
 const usd = m => m == null ? '' : Math.abs(m) >= 100 ? `${(m / 100).toFixed(Math.abs(m) >= 1e4 ? 0 : 1).replace(/\.0$/, '')}억 달러` : `${Math.round(m * 100).toLocaleString('en-US')}만 달러`;
 const sg = v => v == null ? '' : `<b class="${v > 0 ? 'y-up' : v < 0 ? 'y-dn' : ''}">${v > 0 ? '▲' : v < 0 ? '▼' : ''} ${Math.abs(v).toFixed(Math.abs(v) < 10 ? 1 : 0)}%</b>`;
 /* 분기 이름은 한 가지로. 회계연도가 달력과 다른 회사도 막대와 같은 이름을 쓴다 */
-const QN = l => String(l || '').replace(/^(\d\d)(?:\.|년 )(\d)(?:Q|분기)$/, '20$1년 $2분기'), back = e => e ? new Date(Date.parse(e) - 20 * 864e5).toISOString() : '', CQ = q => { const m = /^(\d{4})-(\d\d)/.exec(back((q || {}).end)); return m ? `${m[1]}년 ${Math.ceil(+m[2] / 3)}분기` : '' };
+const QN = l => String(l || '').replace(/^(\d\d)(?:\.|년 )(\d)(?:Q|분기)$/, '20$1년 $2분기'), back = e => /^\d{4}-/.test(e || '') ? new Date(Date.parse(e) - 20 * 864e5).toISOString() : '', CQ = q => { const m = /^(\d{4})-(\d\d)/.exec(back((q || {}).end)); return m ? `${m[1]}년 ${Math.ceil(+m[2] / 3)}분기` : '' };
 const PR = t => String(t || '').replace(/\d{4}년 \d분기/, m => { const q = Q.find(x => CQ(x) === m); return q ? QN(q.lab) : m });
-const FYN = q1.end && CQ(q1) !== QN(q1.lab) ? ` 이 회사는 회계연도로 세어, ${QN(q1.lab)}는 ${q1.end.slice(0, 4)}년 ${+q1.end.slice(5, 7)}월에 끝난 분기다.` : '';
+const FYN = CQ(q1) && CQ(q1) !== QN(q1.lab) ? ` 이 회사는 회계연도로 세어, ${QN(q1.lab)}는 ${q1.end.slice(0, 4)}년 ${+q1.end.slice(5, 7)}월에 끝난 분기다.` : '';
 POP.wall = () => `<p class="pk">말풀이</p><h4>이 회사를 읽을 때 나오는 말</h4><dl class="y-wl">${words.slice().sort((a, b) => a.w.localeCompare(b.w, 'ko')).map(w => `<div><dt>${esc(w.w)}</dt><dd>${esc(jo(w.m))}</dd></div>`).join('')}</dl>`;
 
 POP.vd = () => `<p class="pk">이번 발표 한눈에</p><h4>무엇이 달라졌나</h4><ul class="y-why">${((D.verdict || {}).why || []).map(w => `<li>${esc(w)}</li>`).join('')}</ul><p style="font-size:16px;line-height:1.6">매출이 느는 빠르기와 이익률을 지난 분기와 견주고, 회사가 내놓은 전망과 시장의 예상까지 함께 본 결과다. 주식을 사거나 팔라는 뜻은 아니다.</p>`;
