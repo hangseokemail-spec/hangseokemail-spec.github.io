@@ -2,9 +2,9 @@
 # 우르릉 사냥단 v0.7.0: 서버 프로그램(127.0.0.1:18410), 화면, 주소, 드라이브 기록 타이머. root로 한 번 돌린다. 다시 돌려도 된다(기록은 그대로)
 # 되돌리기는 server/SERVER.md 맨 아래
 set -euo pipefail
-H=82f390ec034b6cd2b291cc37fe09a92ae1c90741
-A=1d9340b449eed715a1bd6e7464411b4bf782f980d6e00de7e187c2f6596529e9
-N=188
+H=c8a245f463a8d522a7e085cc5b4e1dd58979246d
+A=3e06f01dd75606fa2136de3eaddbdf38cfe807bf9c20e6359f7f16c20c1cac48
+N=189
 SERVER_FILES='b49feed4f6afc00fef741a79e7a5e94b43dd3d77cac13073a9f4ca37611ef32c  server/SERVER.md
 71d698fa341e03e04dff692386dd430d4c23a6143864181d447b1ae3eb716c40  server/admin.js
 8609d284a8ece6ae0b56b28be293dce78aa871c6aefc71f18a7fbf93871c140f  server/deploy/caddy-block.txt
