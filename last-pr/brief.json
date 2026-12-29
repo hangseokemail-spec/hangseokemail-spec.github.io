@@ -1,11 +1,11 @@
 {
- "at": "2026-12-29T13:57:20+09:00",
+ "at": "2026-12-29T14:02:41+09:00",
  "main": false,
  "commit": "65f3efed75e1",
  "hash": "d553cc9eea15050d",
- "ok": false,
- "parts": 5,
- "ended": false,
+ "ok": true,
+ "parts": 6,
+ "ended": true,
  "where": "actions",
  "list": [
   {
@@ -151,6 +151,46 @@
       0
      ],
      "shot": "brief-chromium-아이폰-320-0065.jpg",
+     "frame": ""
+    }
+   ]
+  },
+  {
+   "engine": "webkit",
+   "lv": "알림",
+   "k": "그림 속 선과 겹침",
+   "a": "g>text",
+   "b": "svg>line",
+   "n": 28,
+   "known": false,
+   "sizes": {
+    "아이폰-390": 4,
+    "아이폰-클로드앱": 3,
+    "아이패드-사파리": 6,
+    "아이패드11": 6,
+    "윈도우-1690": 3,
+    "윈도우-낮음": 6
+   },
+   "ex": [
+    {
+     "size": "아이폰-390",
+     "url": "/brief/#front/2026-12-25",
+     "trail": "",
+     "live": false,
+     "t": "1",
+     "t2": "",
+     "px": 4.7,
+     "box": [
+      228,
+      697,
+      0,
+      7
+     ],
+     "off": [
+      0,
+      0
+     ],
+     "shot": "brief-webkit-아이폰-390-0064.jpg",
      "frame": ""
     }
    ]
