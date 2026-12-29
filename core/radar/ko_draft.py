@@ -141,7 +141,7 @@ def run_gemini(instr, data, timeout_s):
         prompt = instr + '\n[입력 JSON]은 작업 폴더의 input.json 파일이다. 파일 읽기 도구로 끝까지 읽고 그 내용으로만 답한다. 명령은 쓰지 않는다.'
     else:
         prompt = instr + '\n[입력 JSON]\n' + blob
-    model = T.gemini_model({'kind': 'summary'})
+    model = T.gemini_model({'model': 'neon'})
     tmo = int(min(timeout_s, max(120, int(left()) - 60)))
     res = T.run_gemini_cli(prompt, 'json', tmo, model=model, cwd=work)
     if res.get('error') and model and res.get('why') == 'fail' and left() > 300:
