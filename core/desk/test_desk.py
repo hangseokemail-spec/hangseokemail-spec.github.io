@@ -128,6 +128,20 @@ class T(unittest.TestCase):
         self.assertNotIn('QQQ 더', log)
         self.assertNotIn(self.key, log)
 
+    def test_forget(self):
+        cid, home = '85d8a950-2ffd-4f4b-b0a9-719e1da45b29', tempfile.mkdtemp()
+        brain, seen, old = os.path.join(home, '.gemini', 'antigravity-cli', 'brain'), [], (W.run, W.os.path.expanduser)
+        for x in (cid, 'keep'):
+            os.makedirs(os.path.join(brain, x))
+        W.run, W.os.path.expanduser = lambda a, *_: (seen.append(a[1:]) or 0, '', ''), lambda p: home
+        try:
+            W.forget(cid, home, {})
+            W.forget('..', home, {})
+            W.forget('', home, {})
+        finally:
+            W.run, W.os.path.expanduser = old
+        self.assertEqual((seen, os.listdir(brain)), ([['conversations', 'clean', '--yes', cid]], ['keep']))
+
     def test_score(self):
         t = dt.datetime(2026, 12, 30, 7, tzinfo=W.KST)
         w = lambda p, d: [{'name': '주간', 'left_pct': p, 'reset': (t + dt.timedelta(days=d)).isoformat()}]

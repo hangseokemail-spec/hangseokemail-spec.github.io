@@ -122,6 +122,20 @@ def astra(j, work, env, tmo):
     return t, model
 
 
+def forget(cid, work, env):
+    """agy는 대화를 늘 저장한다. 방금 만든 대화만 지운다. clean은 brain/<번호>의 기록을 남겨서 그 폴더도 지운다(12/30 집 컴퓨터에서 확인)."""
+    if not re.fullmatch(r'[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}', cid):
+        return
+    try:
+        rc = run([cli.agy_exe(), 'conversations', 'clean', '--yes', cid], work, env, 30)[0]
+    except (OSError, subprocess.SubprocessError):
+        rc = -1
+    base = os.path.join(os.path.expanduser('~'), '.gemini', 'antigravity-cli')
+    shutil.rmtree(os.path.join(base, 'brain', cid), ignore_errors=True)
+    if rc or os.path.exists(os.path.join(base, 'conversations', cid + '.db')) or os.path.exists(os.path.join(base, 'brain', cid)):
+        print('네온 대화가 다 지워지지 않음', cid[:8], file=sys.stderr)
+
+
 def neon(j, work, env, tmo):
     model = newest('agy_models.json', r'^gemini-[\d.]+-neon-high$', 'gemini-4-neon-high')
     with open(os.path.join(work, 'prompt.md'), 'w', encoding='utf-8') as f:
@@ -132,12 +146,7 @@ def neon(j, work, env, tmo):
     except ValueError:
         d = {}
     t = d.get('response') or d.get('result') or ''
-    cid = str(d.get('conversation_id') or '')
-    if re.fullmatch(r'[\w-]{8,64}', cid):     # agy는 대화를 늘 저장하므로 끝나면 지움
-        try:
-            run([cli.agy_exe(), 'conversations', 'clean', cid, '--yes'], work, env, 30)
-        except (OSError, subprocess.SubprocessError):
-            pass
+    forget(str(d.get('conversation_id') or ''), work, env)
     if rc or not isinstance(t, str) or not t.strip() or d.get('error'):
         raise RuntimeError(cli.why(o[-4000:] + e) or f'네온 rc={rc} ' + (str(d.get('error') or '') or e)[-160:])
     return t.strip(), d.get('model') or model
