@@ -49,3 +49,9 @@
 .line{border-top:1.5px solid #cdb899}
 .chips{display:flex;gap:5px}.chip{height:44px;border-radius:11px;background:var(--paper2);border:1px solid var(--line);display:flex;flex:1 1 auto;justify-content:center;align-items:center;gap:5px;font-weight:600;font-size:14px;color:#57483d;white-space:nowrap;padding:0 7px}.chip b{color:var(--ink);font-weight:800}
 .chip.me{background:#fff;border:1.8px solid #b98a63;color:var(--ink)}
+/* 온 것이 아닌 것: 상자 없이 아래 줄에 */
+.etc{display:flex;align-items:center;justify-content:space-between;margin-top:12px;border-top:1.5px solid #cdb899;height:50px;white-space:nowrap}
+.etc span:not(.h){height:44px;display:flex;align-items:center;gap:5px;font-size:14.5px;font-weight:600;color:#57483d}.etc span b{color:var(--ink);font-weight:800}
+/* 아침과 다 끝낸 때 */
+.big b.ink{color:var(--ink)}.dimt{color:var(--sub);font-weight:700}
+.now.fin{border-top-color:var(--ok)}.now.fin .k{color:var(--ok)}
