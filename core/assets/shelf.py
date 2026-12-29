@@ -44,7 +44,7 @@ SHEET = '1ID8gp-UO8RkPzj2PT2TNksG3lPCBx4DLswQPFoY5sUk'
 ROOT_ID = '1f-FdVSNoL_HEDMih6ESdZNPUZ9dltk_y'          # 드라이브 AI/공용 자료실
 HOST = 'd8j0ntlcm91z4.cloudfront.net'                  # 힉스필드 원본 주소. 다른 주소는 받지 않는다
 COLS = ('no', 'kind', 'tool', 'model', 'date', 'app', 'title', 'prompt', 'url', 'place', 'used', 'public', 'memo', 'use', 'tags', 'spec')
-MAX_MB, DISK_MAX, DRIVE_MIN_GB, TRIES, LATE_H = 300, 68, 20, 3, 36
+MAX_MB, DISK_MAX, DRIVE_MIN_GB, TRIES, LATE_H = 300, 75, 20, 3, 36
 TRIAL = 5                                              # 맨 처음 회차는 몇 개만 하고 멈춘다. 다음 회차부터 나머지
 
 # 프롬프트 맨 앞에 [앱 이름]이 없을 때 짐작하는 낱말
