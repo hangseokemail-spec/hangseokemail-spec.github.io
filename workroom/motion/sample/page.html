@@ -1,0 +1,23 @@
+<title>상황실 움직임 견본</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<style>
+:root{--bg:#f4ece0;--card:#fffcf6;--ink:#3b3128;--mut:#7a6b5d;--line:#e7dccb;--pt:#c9553f;color-scheme:light}
+*{box-sizing:border-box}html,body{margin:0;height:100%}body{background:var(--bg);color:var(--ink);font-family:Pretendard,-apple-system,"Apple SD Gothic Neo","Noto Sans KR",sans-serif;font-size:14px;line-height:1.45}
+#app{height:100dvh;min-height:640px;padding:16px;display:grid;grid-template-columns:minmax(0,1fr) clamp(340px,31vw,430px);gap:16px}
+.stage{position:relative;border-radius:18px;overflow:hidden;background:#dfd3bf;box-shadow:0 1px 4px #5a402014}
+.stage img{position:absolute;left:0;top:0;transform-origin:0 0;width:2304px;max-width:none}.stage canvas{position:absolute;inset:0;width:100%;height:100%}
+.left{display:grid;grid-template-rows:63fr 37fr;gap:16px;min-height:0}
+.side{display:grid;grid-template-rows:1fr 1fr;gap:16px;min-height:0}
+.cu{background:var(--card);border-radius:18px;padding:12px 16px 16px;display:flex;flex-direction:column;min-height:0;box-shadow:0 1px 4px #5a402014}
+.cu header{display:flex;align-items:baseline;justify-content:space-between;gap:12px}h2{margin:0;font-size:22px;line-height:1.3}.now{color:var(--pt);font-weight:600}
+.cu canvas{flex:1;min-height:120px;width:100%;height:0}.habit{margin:0 0 8px;color:var(--mut);text-align:center;word-break:keep-all;text-wrap:balance}
+.st{display:flex;gap:4px}.st button{flex:1 1 auto}.em{display:grid;gap:4px}.em{grid-template-columns:repeat(6,1fr);margin-top:8px;padding-top:8px;border-top:1px solid var(--line)}
+button{font:inherit;font-weight:600;color:var(--ink);background:#f3eadc;border:0;border-radius:10px;min-height:44px;padding:0 4px;cursor:pointer;white-space:nowrap;letter-spacing:-.02em}
+.em button{min-height:44px;background:#faf5ec;font-weight:500}
+button[aria-pressed=true]{background:var(--ink);color:#fff}button:focus-visible{outline:3px solid var(--pt);outline-offset:1px}
+.side>*{min-width:0}@media(max-width:1300px){.st{display:grid;grid-template-columns:repeat(4,1fr)}.st button:first-child{grid-column:span 2}}@media(max-width:1300px) and (max-height:900px){.habit{display:none}}
+@media(max-width:900px){#app{height:auto;grid-template-columns:1fr;padding:12px}.left{grid-template-rows:auto}.stage{aspect-ratio:1152/800}.side{grid-template-rows:auto}.cu canvas{flex:none;height:230px}.em{grid-template-columns:repeat(4,1fr)}}
+</style>
+<div id="app"><div class="left"><div class="stage" id="all"><img alt="" src="__HOUSE__"><canvas aria-label="집 안에서 움직이는 두 캐릭터"></canvas></div><div class="stage" id="near"><img alt=""><canvas aria-label="두 캐릭터를 가까이 따라가는 화면"></canvas></div></div>
+<div class="side"><section class="cu"><header><h2></h2><span class="now"></span></header><canvas></canvas><p class="habit"></p><div class="st"></div><div class="em"></div></section><section class="cu"><header><h2></h2><span class="now"></span></header><canvas></canvas><p class="habit"></p><div class="st"></div><div class="em"></div></section></div></div>
+<script>__HE__</script><script type="module">__APP__</script>

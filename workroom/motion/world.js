@@ -1,0 +1,66 @@
+/* 땅 위의 몸: 실제 집 도면(house1) 위에서 가속하고, 멈추고, 문 앞에서 기다리고, 서로 비켜 가고, 의자에 올라앉는다.
+   자리 x, y는 바닥 단위. 화면 자리는 HE.proj. 빠르기는 바닥 단위/초 */
+import { Doer } from './mind.js';
+import { wrapA, HPX } from './actor.js';
+const { sin, cos, abs, min, max, PI, hypot, atan2, sqrt, sign } = Math, clamp = (x, a, b) => min(b, max(a, x));
+const YAW = { B: PI, F: 0, FR: .45, P: PI / 2, PR: -PI / 2, S: 0 };
+export class Body {
+  constructor(id, A, HE, at) { Object.assign(this, { id, A, HE, x: at[0], y: at[1], vx: 0, vy: 0, yaw: 0, path: [], seat: null, sitting: false, plan: [], box: false, low: false, mood: '', greet: {} }); this.D = new Doer(A); this.stats = { slip: 0, over: 0, near: 99 }; }
+  walkTo(p) { this.path = this.HE.path([this.x, this.y], p) || []; this.stuckT = 0; return this.path.length > 0; }
+  /* 할 일 차례: {go:[x,y]} {sit:자리} {act:[…]} {box:true|false} {base:[행동, 갈래]} {face:각} {wait:초} */
+  todo(L) { this.plan = L.slice(); this.step = null; if (this.sitting) this.plan.unshift({ stand: 1 }); this.D.now(); }
+  next(dt) {
+    let s = this.step; if (!s) { s = this.step = this.plan.shift() || null; this.sT = 0; if (!s) return;
+      if (s.go) this.walkTo(s.go); if (s.act) this.D.play(...s.act); if (s.sit) { this.seat = s.sit; } if (s.base) this.D.set(...s.base); if ('mood' in s) this.mood = s.mood; }
+    this.sT += dt; const end = () => { this.step = null; };
+    if (s.go) { if (!this.path.length && hypot(this.vx, this.vy) < 3) end(); }
+    else if (s.face != null) { this.want = s.face; if (abs(wrapA(this.yaw - s.face)) < .12) end(); }
+    else if (s.sit) this.sit(dt, s, end);
+    else if (s.stand) this.stand(dt, end);
+    else if (s.act) { if (!this.D.busy()) end(); }
+    else if (s.wait) { if (this.sT > s.wait) end(); }
+    else if ('box' in s) { if (!s.did) { s.did = 1; this.D.now(s.box ? 'lift' : 'put'); } if (s.box && this.D.t > .6) this.box = true; if (!s.box && this.D.t > .7) this.box = false; if (!this.D.busy()) { this.box = s.box; end(); } }
+    else end();
+  }
+  /* 앉기: 의자를 등지고 → 몸을 낮춰 힘을 모으고 → 살짝 뛰어 엉덩이부터 올라앉아 → 출렁임이 잦아든다 */
+  sit(dt, s, end) {
+    const S = this.seat, A = this.A, yaw = YAW[S.face] ?? 0; this.want = yaw; if (!s.p) { if (abs(wrapA(this.yaw - yaw)) > .25) return; s.p = 1; s.t = 0; s.from = [this.x, this.y]; this.D.now(); }
+    s.t += dt; const t = s.t, T0 = .28, L = .36; if (t < T0) { this.pose = 'crouch'; return; }
+    const u = clamp((t - T0) / L, 0, 1), h = -(S.lift || 0) / HPX; this.x = s.from[0] + (S.foot[0] - s.from[0]) * u; this.y = s.from[1] + (S.foot[1] - s.from[1]) * u; this.pose = u < .55 ? 'hop' : ''; A.base = h * u + .13 * 4 * u * (1 - u); if (u > .35) this.sitting = true;
+    if (u >= 1) { A.base = h; A.v.s -= 1.5; A.v.hy -= .5; this.pose = ''; end(); }
+  }
+  stand(dt, end) {
+    const S = this.seat, s = this.step, A = this.A; if (!s.t) { s.t = 0; s.b = A.base || 0; s.from = [this.x, this.y]; } s.t += dt; if (s.t < .25) { this.pose = 'crouch'; return; }
+    const u = clamp((s.t - .25) / .34, 0, 1); this.x = s.from[0] + (S.approach[0] - s.from[0]) * u; this.y = s.from[1] + (S.approach[1] - s.from[1]) * u; this.pose = u < .6 ? 'hop' : ''; A.base = s.b * (1 - u) + .1 * 4 * u * (1 - u); if (u > .3) this.sitting = false;
+    if (u >= 1) { A.base = 0; A.v.s -= 1.6; this.pose = ''; this.seat = null; end(); }
+  }
+  tick(dt, all) {
+    this.next(dt); const HE = this.HE, A = this.A, M = A.mind, vmax = M.walk * (this.box ? .74 : 1) * (this.low ? .62 : 1) * (this.mood === 's' ? .82 : this.mood === 'j' ? 1.14 : 1);
+    let ux = 0, uy = 0, look = 0; const ovx = this.vx, ovy = this.vy;
+    if (this.path.length && !this.sitting) {
+      let p = this.path[0], dx = p.x - this.x, dy = p.y - this.y, d = hypot(dx, dy), stop = false;
+      if (p.door && p.side === 'near') { const ex = HE.zoneAt(this.x, this.y) === HE.m.doors[p.door].owner, rk = d < 60 ? HE.doorRank(this, p.door, ex) : 0; if (rk > 0 && d < 24 * rk + 6) stop = true; else if (d < 7 && !HE.doorAsk(this, p.door, ex)) stop = true; }
+      if (!stop && d < (this.path.length > 1 ? 6 : 1.2)) { if (p.door && p.side === 'far') HE.doorDone(this, p.door); this.path.shift(); p = this.path[0]; if (p) { dx = p.x - this.x; dy = p.y - this.y; d = hypot(dx, dy); } else { this.vx *= .3; this.vy *= .3; } }
+      if (p) {
+        let rest = d; for (let i = 1; i < this.path.length; i++) rest += hypot(this.path[i].x - this.path[i - 1].x, this.path[i].y - this.path[i - 1].y);
+        const wy = atan2(dx, dy), off = abs(wrapA(wy - this.yaw)); this.want = wy; let v = stop ? 0 : min(vmax, sqrt(2 * 95 * max(0, rest - .4)) + 2) * max(.12, cos(min(1.45, off)));   // 돌아선 만큼만 나아가고, 남은 거리에 맞춰 미리 줄인다
+        ux = dx / (d || 1) * v; uy = dy / (d || 1) * v;
+        for (const o of all) if (o !== this) {   // 비켜 가기: 곧 부딪힐 사이면 저마다 오른쪽으로, 자리가 없으면 한쪽이 기다린다
+          const rx = o.x - this.x, ry = o.y - this.y, D = hypot(rx, ry); if (D > 90) continue; const wx = ux - o.vx, wyv = uy - o.vy, w2 = wx * wx + wyv * wyv || 1, tc = clamp((rx * wx + ry * wyv) / w2, 0, 1.8), mx = rx - wx * tc, my = ry - wyv * tc, md = hypot(mx, my), ahead = (rx * dx + ry * dy) > 0;
+          if (D < 70 && ahead) { look = clamp(wrapA(atan2(rx, ry) - this.yaw), -.8, .8); const T = performance.now() / 1000; if (!(T - (this.greet[o.id] || -99) < 25) && D < 60 && !this.D.busy() && !this.box && !this.low) { this.greet[o.id] = T; this.D.play(M.greet); } }
+          if (md < 27 && ahead && D > 1) { const nx = -dy / d, ny = dx / d, side = abs(mx * nx + my * ny) > 5 ? -sign(mx * nx + my * ny) : 1, k = (27 - md) / 27 * vmax * 1.25, ok = q => HE.MASK.person[HE.key(this.x + nx * q * 14, this.y + ny * q * 14)]; const sd = ok(side) ? side : ok(-side) ? -side : 0; ux += nx * sd * k; uy += ny * sd * k; if (!sd || D < 34) { const yl = !sd ? (this.id > o.id ? .1 : .7) : .75; ux *= yl; uy *= yl; } this.stats.dodge = (this.stats.dodge || 0) + 1; }
+        }
+      }
+    }
+    const amax = 150 * (this.box ? .7 : 1), ex = ux - this.vx, ey = uy - this.vy, el = hypot(ex, ey), k = min(1, amax * dt / (el || 1)); this.vx += ex * k; this.vy += ey * k;
+    let nx = this.x + this.vx * dt, ny = this.y + this.vy * dt; const F = (x, y) => HE.MASK.person[HE.key(x, y)];
+    if (!this.sitting && !this.step?.sit && !this.step?.stand && F(this.x, this.y) && !F(nx, ny)) { if (F(nx, this.y)) { ny = this.y; this.vy = 0; } else if (F(this.x, ny)) { nx = this.x; this.vx = 0; } else { nx = this.x; ny = this.y; this.vx = this.vy = 0; } }
+    if (!this.sitting && !this.step?.sit && !this.step?.stand) for (const o of all) if (o !== this && !o.sitting) { const dx = nx - o.x, dy = ny - o.y, D = hypot(dx, dy); this.stats.near = min(this.stats.near, D); if (D < 17 && D > .01) { const q = (17 - D) * .5; if (F(nx + dx / D * q, ny + dy / D * q)) { nx += dx / D * q; ny += dy / D * q; } } }
+    this.x = nx; this.y = ny; const sp = hypot(this.vx, this.vy); if (this.path.length && sp < 2) { this.stuckT += dt; if (this.stuckT > 3) { const g = this.path[this.path.length - 1]; HE.doorDrop(this); this.walkTo([g.x, g.y]); } } else this.stuckT = 0;
+    if (this.want != null) { const e = wrapA(this.want - this.yaw), a = clamp(e * 60 - (this.yv || 0) * 14, -90, 90); this.yv = clamp((this.yv || 0) + a * dt, -6.5, 6.5); this.yaw = wrapA(this.yaw + this.yv * dt); }
+    A.x = this.x; A.y = this.y; A.ax += ((this.vx - ovx) / dt - A.ax) * min(1, dt * 12); A.ay += ((this.vy - ovy) / dt - A.ay) * min(1, dt * 12); A.vx = this.vx; A.vy = this.vy; A.yaw = this.yaw; A.yawV = this.yv || 0;
+    this.D.tick(dt, { walk: sp > 6 || this.path.length > 0, sit: this.sitting, box: this.box, low: this.low, mood: this.mood, look });
+    if (this.pose === 'crouch') { A.T.s = .82; A.T.hrx = .3; A.T.lz = A.T.rz = -.1; } if (this.pose === 'hop') { A.T.s = 1.08; A.T.ly = A.T.ry = .42; }
+    A.step(dt);
+  }
+}
