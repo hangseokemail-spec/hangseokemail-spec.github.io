@@ -3,10 +3,11 @@
    넘침만 재면 칸마다 끝나는 높이가 다른 것을 놓친다. 그래서 본문 두 단과 옆 칸의 마지막 글자가 칸 바닥에서 얼마나 떠 있는지도 잰다.
    NODE_PATH=$(npm root -g) node core/brief/tools/fit4.js <미리보기.html 또는 주소> [판] [캡처 폴더]
      내보내기 전: fit4.js 심사/미리보기.html     공개한 뒤: fit4.js https://seoks.app/brief/ 2026-12-30
+     사파리로 볼 때는 앞에 FIT_ENGINE=webkit(집 컴퓨터에 깔려 있음)
    막음: 가로든 세로든 넘침, 빈자리가 글자 한 줄 반(26px, 큰 화면은 높이의 3%)을 넘음, 화면 오류. 휴대폰(390)은 옆 넘침과 오류만 본다. */
-const {chromium} = require('playwright'), path = require('path');
+const W = require('playwright'), path = require('path');
 const [, , src, ed = '', out] = process.argv; if (!src) { console.log('쓰는 법은 파일 맨 위'); process.exit(2); }
-const url = /^https?:/.test(src) ? src : 'file://' + path.resolve(src), SIZES = [[1920, 950], [1536, 730], [1440, 900], [1366, 1024], [1180, 820], [1024, 1366], [390, 844]];
+const url = /^https?:/.test(src) ? src : 'file://' + path.resolve(src), SIZES = [[1920, 950], [1180, 746], [1366, 905], [1366, 1024], [1180, 820], [1024, 1366], [390, 844]];
 const measure = () => { const b = document.querySelector('.pg4'); if (!b) return null;
   const T = b.querySelector('.tx4'), D = b.querySelector('.sd'), B = T.getBoundingClientRect(), n = parseInt(getComputedStyle(T).columnCount) || 1, r = document.createRange(), end = {};
   for (const p of T.children) { r.selectNodeContents(p); for (const q of r.getClientRects()) if (q.width > 1) { const c = Math.floor((q.left - B.left + 2) / (B.width / n)); end[c] = Math.max(end[c] || 0, q.bottom); } }
@@ -15,7 +16,7 @@ const measure = () => { const b = document.querySelector('.pg4'); if (!b) return
     for (const v of e) gap.push(Math.round(S.bottom - v)); }
   const H = document.documentElement; return {down: H.scrollHeight - innerHeight, side: H.scrollWidth - innerWidth, gap, h: b.querySelector('h1').innerText}; };
 (async () => {
-  const b = await chromium.launch(); let bad = 0, seen = 0;
+  const b = await W[process.env.FIT_ENGINE || 'chromium'].launch(); let bad = 0, seen = 0;
   await Promise.all(SIZES.map(async ([w, h]) => {
     const p = await b.newPage({viewport: {width: w, height: h}}), er = []; p.on('pageerror', e => er.push(e.message));
     await p.goto(url); await p.waitForSelector('.day4,.s4-st', {timeout: 20000}).catch(() => er.push('첫 화면이 뜨지 않음')); await p.waitForTimeout(1200);

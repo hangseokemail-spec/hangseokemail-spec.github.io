@@ -93,7 +93,9 @@
   // 본문 문단이 <p>가 아니라 <tx-p>인 까닭: textfit.js는 글꼴이 다 뜨면 꺼 둔 <p>의 줄 맞춤까지 되돌린다. 이 문단들의 줄은 page()만 맞춘다
   const NUMS = /\d[\d,.]*(?:조|억|만)?(?:[\d,]+만)?\s?(?:%|달러(?!대))/g, brk = t => t.replace(/(\S)\((?=\d{4}\.)/g, '$1<span class="z4"> </span>(');
   const lead = t => { const s = esc(t).replace(NUMS, '<b class="n">$&</b>'), m = s.match(/^.*?[다까요]\.(?=\s|$)/); return brk(m ? `<strong>${m[0]}</strong>${s.slice(m[0].length)}` : s); };
-  const srcs = h => { const L = h.src || [], one = s => `${s.url ? `<a href="${esc(s.url)}" target="_blank" rel="noopener">${esc(s.name)}</a>` : `<b>${esc(s.name)}</b>`}${s.at ? ` <small>${ymd(s.at)}</small>` : ''}`; return L.length > 1 ? `<details class="src4"><summary>출처 ${L.length}곳</summary><ul>${L.map(s => `<li>${one(s)}</li>`).join('')}</ul></details>` : L.length ? `<div class="src4"><div class="o1"><small>출처</small> ${one(L[0])}</div></div>` : '<span></span>'; };
+  // 출처 이름은 낱말째 줄을 바꾼다: 사파리는 '사업보고서(10-K)'를 여는 괄호 뒤에서 가른다
+  const whole = t => String(t).split(' ').map(w => [...w].reduce((n, c) => n + (c > '\u1100' ? 1 : .6), 0) <= 10 ? `<tx-n>${esc(w)}</tx-n>` : esc(w)).join(' ');
+  const srcs = h => { const L = h.src || [], one = s => `${s.url ? `<a href="${esc(s.url)}" target="_blank" rel="noopener"><tx-w>${whole(s.name)}</tx-w></a>` : `<b>${whole(s.name)}</b>`}${s.at ? ` <small>${ymd(s.at)}</small>` : ''}`; return L.length > 1 ? `<details class="src4"><summary>출처 ${L.length}곳</summary><ul>${L.map(s => `<li>${one(s)}</li>`).join('')}</ul></details>` : L.length ? `<div class="src4"><div class="o1"><small>출처</small> ${one(L[0])}</div></div>` : '<span></span>'; };
   const foot4 = (l, h, r) => `<nav class="ft4" aria-label="앞뒤 글" data-textfit="off">${l}${srcs(h)}${r}</nav>`, to = (href, small, t) => `<a href="${href}"><small>${small}</small><span>${esc(t)}</span></a>`;
   function article(e, i, test) {
     const H = (e.front || {}).hot || [], h = H[i], d = dayOf(edDate(e)), S = study(e), W = S ? '장' : '기사', end = S && i && i === H.length - 1;
@@ -127,7 +129,8 @@
     const T = b.querySelector('.tx4'), D = b.querySelector('.sd'), P = [...T.children], E = window.EvenFit, N = b.querySelector('.bn4'), set = (k, v) => b.style.setProperty(k, v);
     P.forEach(p => { if (E) E.undo(p); p.style.marginTop = p.style.lineHeight = ''; }); T.style.height = ''; b.classList.remove('free', 'few', 'low'); if (N) b.insertBefore(N, b.querySelector('.ft4')); ['--k', '--lh', '--s'].forEach(k => b.style.removeProperty(k));
     if (innerWidth < 800) return;
-    const inT = () => { const L = P[P.length - 1].getClientRects(), B = T.getBoundingClientRect(), z = L[L.length - 1]; return z.left < B.right && z.bottom <= B.bottom + 1; }, inD = () => !D || D.scrollHeight <= D.clientHeight + 1;
+    // 문단의 네모가 아니라 글자의 네모로 잰다: 사파리는 두 단에 걸친 문단의 네모를 하나로 합쳐 준다
+    const rg = document.createRange(), inT = () => { rg.selectNodeContents(P[P.length - 1]); const B = T.getBoundingClientRect(), L = rg.getClientRects(), z = L[L.length - 1], h = (parseFloat(getComputedStyle(P[0]).lineHeight) - z.height) / 2; return z.left < B.right && z.bottom + h <= B.bottom + 1; }, inD = () => !D || D.scrollHeight <= D.clientHeight + 1;
     // 단 하나의 끝: 그 단에서 시작한 문단(맨 위는 뺌) G와 칸 바닥까지 남은 높이 left
     const cols = () => parseInt(getComputedStyle(T).columnCount) || 1, r = document.createRange();
     const end4 = c => { const B = T.getBoundingClientRect(), w = B.width / cols(), at = i => Math.floor((i.left - B.left + 2) / w), c0 = getComputedStyle(P[0]), hl = (parseFloat(c0.lineHeight) - parseFloat(c0.fontSize) * 1.2) / 2, G = []; let bot = 0, n = 0;
