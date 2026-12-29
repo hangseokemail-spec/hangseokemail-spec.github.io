@@ -27,8 +27,7 @@ def screen(quad,i,lost):
     W,H=780,360;s=Image.new('RGB',(W,H));y=np.linspace(0,1,H)[:,None,None]
     a,b=((255,120,104),(214,44,36)) if lost else ((238,250,255),(120,200,250))
     s=Image.fromarray((np.array(a)*(1-y)+np.array(b)*y+np.zeros((H,W,1))).clip(0,255).astype('uint8'));e=ImageDraw.Draw(s)
-    if lost: e.rounded_rectangle((365,60,415,215),24,fill='white');e.ellipse((362,245,418,301),fill='white')
-    else:
+    if not lost:   # 느낌표는 화면 크기에 맞춰 pcs.css가 그린다
         w=(255,255,255);n=(38,110,170)
         if i==0:e.rounded_rectangle((60,55,400,305),18,fill=w);e.rounded_rectangle((60,55,400,100),18,fill=n);[e.rounded_rectangle((450,60+88*j,720-60*(j%2),110+88*j),14,fill=w) for j in range(3)]
         elif i==1:e.rounded_rectangle((60,50,470,150),30,fill=w);e.rounded_rectangle((310,195,720,305),30,fill=n)
@@ -40,8 +39,15 @@ def screen(quad,i,lost):
     im=s.transform(P.size,Image.PERSPECTIVE,c,Image.BICUBIC);mk=Image.new('L',P.size,0);ImageDraw.Draw(mk).polygon(quad,fill=255);im=im.convert('RGBA');im.putalpha(mk.filter(ImageFilter.GaussianBlur(1.5)))
     g=Image.new('RGBA',P.size,(*( (255,96,80) if lost else (150,215,255)),0));g.putalpha(mk.filter(ImageFilter.GaussianBlur(34)).point(lambda v:int(v*.5)))
     g.alpha_composite(im);return g
-sheet=Image.new('RGBA',(out[0]*3,out[1]*2))
+def base():   # 집 컴퓨터의 받침과 키보드는 검어서 밤에 묻힌다. 밤의 어둠 위에 같은 모양을 밝게 한 번 더 얹는다
+    m=Image.new('L',P.size,0);e=ImageDraw.Draw(m)
+    e.polygon([(885,745),(1020,745),(1025,790),(1140,795),(1147,922),(760,922),(772,795),(880,790)],fill=255);e.rounded_rectangle((664,974,1228,1123),14,fill=255)
+    x=np.asarray(src).astype(float).mean(2,keepdims=True);c=np.array([104,109,117.])*(.8+x/90).clip(.8,1.25);g=Image.fromarray(c.clip(0,255).astype('uint8')).convert('RGBA');g.putalpha(m.filter(ImageFilter.GaussianBlur(2)));return g
+sheet=Image.new('RGBA',(out[0]*3,out[1]*3))
 for i,n in enumerate(('home','lap','school')):
-    for r in (0,1):sheet.paste(screen(Q[n],i,r==1).crop(BX).resize(out,Image.LANCZOS),(out[0]*i,out[1]*r))
-sheet.resize((2340,558),Image.LANCZOS).save('dart/pcs-lit.webp',quality=88)
+    for r in (0,1,2):
+        g=base() if n=='home' else Image.new('RGBA',P.size,(0,0,0,0))
+        if r<2:g.alpha_composite(screen(Q[n],i,r==1))
+        sheet.paste(g.crop(BX).resize(out,Image.LANCZOS),(out[0]*i,out[1]*r))
+sheet.resize((2340,837),Image.LANCZOS).save('dart/pcs-lit.webp',quality=88)
 t=Image.open('dart/pcs-desk.webp').convert('RGBA');b=org.convert('RGBA').crop(BX).resize(out);b.alpha_composite(t);b.save('v.png')
