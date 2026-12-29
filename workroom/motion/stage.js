@@ -1,6 +1,7 @@
 /* 집 그림 위에 몸, 그림자, 문을 그린다. 바닥 그림은 그대로 두고 투명한 도화지 하나만 갈아 그린다 */
 import { LOW } from './house-fix.js';
-import { Painter, FOOT, TILE, HPX } from './actor.js';
+import { Doer } from './mind.js';
+import { Actor, Painter, FOOT, TILE, HPX } from './actor.js';
 const { max, min, round, hypot, PI } = Math;
 const TAU = PI * 2;
 export class Stage {
@@ -27,7 +28,9 @@ export class Stage {
       for (const B of this.BLK) { if (B.y1 <= sy + 1 || B.x1 <= l + 6 || B.x0 >= l + S - 6 || B.y0 >= sy + 6) continue; if (B.chair && Math.abs(sx - (B.x0 + B.x1) / 2) < 24 && Math.abs(sy - (B.y1 - 6.8)) < 26) continue; X.fillRect(B.x0, B.y0, B.x1 - B.x0, B.y1 - B.y0); }
       if (inSeat) for (const F of b.seat.front || []) { X.beginPath(); F.forEach((p, i) => X[i ? 'lineTo' : 'moveTo'](p[0], p[1])); X.fill(); }
       if (inSeat && b.seat.cut) X.fillRect(l, sy + b.seat.lift0 - b.seat.cut, S, 60);
-      x.drawImage(this.tmp, l, t, S, S);
+      const O = b.old; if (b.fade > 0 && O) { const f = b.fade / .22; x.globalAlpha = f; x.drawImage(O.c, O.l, O.t, S, S); x.globalAlpha = 1 - f; }
+      x.drawImage(this.tmp, l, t, S, S); x.globalAlpha = 1;
+      if (b.seat?.kind === '침대' && !(b.fade > 0)) { const o = b.old ||= { c: document.createElement('canvas') }; if (o.c.width !== px) o.c.width = o.c.height = px; const q = o.c.getContext('2d'); q.globalCompositeOperation = 'copy'; q.drawImage(this.tmp, 0, 0); o.l = l; o.t = t; }   // 눕거나 일어날 때 겹쳐 넘길 앞 모습
     }
   }
 }
@@ -35,7 +38,8 @@ export class Stage {
 export class Closeup {
   constructor(cv) { this.cv = cv; this.x = cv.getContext('2d'); this.yaw = 0; }
   follow(b, dt) { const r = b.A.root.rotation.y, t = r - Math.sin(r * .5 + .3) * .3 - .12; let e = t - this.yaw; e = ((e + PI) % TAU + TAU) % TAU - PI; this.yaw += e * min(1, dt * 2.2); }
-  draw(P, b, dt) { this.follow(b, dt); const A = b.A, { x, cv } = this, w = cv.width, h = cv.height; const s = min(w * 1.6, h * 1.24), px = min(900, round(s)); P.size(px); A.quality('hi'); P.look(this.yaw, .16); const base = A.base; A.root.position.y -= base || 0; P.draw(A); A.root.position.y += base || 0;
-    x.clearRect(0, 0, w, h); const fy = min(h * .93, h / 2 + s * .4), lie = A.p.lie > .5; x.save(); x.translate(w / 2, fy); x.scale(1, .24); const q = max(.3, 1 - A.air * 1.6), g = x.createRadialGradient(0, 0, 4, 0, 0, s * .2); g.addColorStop(0, `rgba(80,48,28,${.42 * q})`); g.addColorStop(1, 'rgba(80,48,28,0)'); x.fillStyle = g; x.beginPath(); x.arc(0, 0, s * .2, 0, TAU); x.fill(); x.restore(); x.drawImage(P.canvas, w / 2 - s / 2, fy - s * FOOT, s, s); P.look(0);
-    if (lie) { const y = fy - s * .2, m = x.createLinearGradient(0, y, 0, y + s * .16); m.addColorStop(0, 'rgba(0,0,0,0)'); m.addColorStop(1, '#000'); x.globalCompositeOperation = 'destination-out'; x.fillStyle = m; x.fillRect(0, y, w, h); x.globalCompositeOperation = 'source-over'; } /* 누우면 이불 아래는 흐려져 사라짐 */ }
+  draw(P, b, dt) { this.follow(b, dt); let A = b.A; if (A.p.lie > .3) { if (!this.nap) { const N = new Actor(A.B, A.mind); N.yaw = 0; this.nap = new Doer(N); this.nap.set('sleep', null); for (let i = 0; i < 40; i++) { this.nap.tick(1 / 30, { sit: true }); N.step(1 / 30); } } this.yaw = 0; A = this.nap.A; this.nap.tick(dt, { sit: true }); A.step(dt); }   // 침대에 누우면 여기서는 앉아 조는 모습
+    const { x, cv } = this, w = cv.width, h = cv.height; const s = min(w * 1.6, h * 1.24), px = min(900, round(s)); P.size(px); A.quality('hi'); P.look(this.yaw, .16); const base = A.base; A.root.position.y -= base || 0; P.draw(A); A.root.position.y += base || 0;
+    x.clearRect(0, 0, w, h); const fy = min(h * .93, h / 2 + s * .4); x.save(); x.translate(w / 2, fy); x.scale(1, .24); const q = max(.3, 1 - A.air * 1.6), g = x.createRadialGradient(0, 0, 4, 0, 0, s * .2); g.addColorStop(0, `rgba(80,48,28,${.42 * q})`); g.addColorStop(1, 'rgba(80,48,28,0)'); x.fillStyle = g; x.beginPath(); x.arc(0, 0, s * .2, 0, TAU); x.fill(); x.restore(); x.drawImage(P.canvas, w / 2 - s / 2, fy - s * FOOT, s, s); P.look(0);
+   }
 }
