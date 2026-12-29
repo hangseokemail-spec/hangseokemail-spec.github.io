@@ -6,6 +6,7 @@
 
   python3 core/tools/tried.py check "<보낼 글>"     걸리면 까닭을 찍고 끝 코드 1
   python3 core/tools/tried.py hook                 Claude Code 고리(표준 입력 JSON). PreToolUse와 Stop
+  python3 core/tools/tried.py pack [zip]           계정 플러그인(core/tools/seoks-check)을 이 파일에 맞추고 zip으로 묶는다
   python3 core/tools/tried.py install              ~/.claude/settings.json에 고리를 건다(클라우드 환경 설정 스크립트가 부름)
   시험: python3 core/tools/test_tried.py
 
@@ -29,14 +30,16 @@ NEXT = re.compile(r'대신|다음(으로|에는| 길| 순서|에 할)|이어서|
                   r'|(까지|에|뒤|후) [^.\n]{0,24}(다시|확인하|시험하|재겠|받겠|알려)|다시 (시험|확인|재|받|불러|돌리)|재확인|재시험|(찾|시험하|확인하|재|만들|고치|채우|받)겠습니다|하면 됩니다|권합니다|권해')
 SEARCH_TOOL = re.compile(r'WebSearch|WebFetch|SearchMcpRegistry|web_search|web_fetch|get_page_text')
 SEARCH_CMD = re.compile(r'search/(code|repositories|issues)|\bcurl\b|\bcodex\b|\bagy\b|core/home/cli\.py|agents/tasks/req')
+QUOTES = r'`[^`\n]*`|"[^"\n]*"|“[^”\n]*”|「[^」\n]*」|\'[^\'\n]{1,60}\'|‘[^’\n]*’'
 LIMIT = 2
+MISS = ['다음에 할 길', '시험한 길', '실제로 찾아본 흔적(웹이나 깃허브 검색)']
 
 
 def clean(t):
     """인용과 코드는 뺀다. 남의 말을 옮긴 것은 보고가 아니다."""
     t = re.sub(r'```.*?```', ' ', t or '', flags=re.S)
     t = re.sub(r'^\s*>.*$', ' ', t, flags=re.M)
-    t = re.sub(r'`[^`\n]*`|"[^"\n]*"|“[^”\n]*”|「[^」\n]*」|\'[^\'\n]{1,60}\'|‘[^’\n]*’', ' ', t)
+    t = re.sub(QUOTES, ' ', t)
     return re.sub(r'\]\([^)]*\)', ']', t)
 
 
@@ -51,12 +54,12 @@ def check(text, searched=None):
         near = ' '.join(ss[max(0, i - 2):i + 3])
         miss = []
         if not NEXT.search(near):
-            miss.append('다음에 할 길')
+            miss.append(MISS[0])
         if hard and not soft:
             if not TRIED.search(near):
-                miss.append('시험한 길')
+                miss.append(MISS[1])
             if searched is False:
-                miss.append('실제로 찾아본 흔적(웹이나 깃허브 검색)')
+                miss.append(MISS[2])
         if miss:
             out.append((s[:90], miss))
     return out
@@ -83,14 +86,41 @@ def did_search(path):
         return None
 
 
+MSG_HEAD = "석스님께 '안 된다'고 말하기 전에 방법부터 찾는다. 걸린 문장:"
+MSG_ROW = '- {0} → 없는 것: {1}'
+MSG_TAIL = ('웹과 깃허브에서 이미 푼 사람을 찾고, 서로 다른 길을 실제로 시험하고, 막히면 아스트라나 네온에게 방법을 물어라. '
+            '그다음 해 본 결과로 말하고, 그래도 막혔으면 시험한 길, 막힌 까닭, 다음에 할 길과 시각을 적어라.\n'
+            '모르는 것을 지우거나 값을 지어내지 마라. 약관, 보안, 허용 창은 돌아가지 말고 정당한 다른 길을 찾아라. '
+            '보고가 아닌 문장이 잘못 걸렸으면 그대로 다시 보내라. 세 번째에는 나간다.')
+
+
 def message(bad):
-    ln = ["석스님께 '안 된다'고 말하기 전에 방법부터 찾는다. 걸린 문장:"]
-    ln += ['- %s → 없는 것: %s' % (s, ', '.join(m)) for s, m in bad[:4]]
-    ln.append('웹과 깃허브에서 이미 푼 사람을 찾고, 서로 다른 길을 실제로 시험하고, 막히면 아스트라나 네온에게 방법을 물어라. '
-              '그다음 해 본 결과로 말하고, 그래도 막혔으면 시험한 길, 막힌 까닭, 다음에 할 길과 시각을 적어라.')
-    ln.append('모르는 것을 지우거나 값을 지어내지 마라. 약관, 보안, 허용 창은 돌아가지 말고 정당한 다른 길을 찾아라. '
-              '보고가 아닌 문장이 잘못 걸렸으면 그대로 다시 보내라. 세 번째에는 나간다.')
-    return '\n'.join(ln)
+    return '\n'.join([MSG_HEAD] + [MSG_ROW.format(s, ', '.join(m)) for s, m in bad[:4]] + [MSG_TAIL])
+
+
+def rules():
+    """윈도우용 검사(seoks-check/scripts/tried.ps1)가 읽는 규칙. 이 파일이 원본이다."""
+    return json.dumps({'hard': HARD.pattern, 'soft': SOFT.pattern, 'tried': TRIED.pattern, 'next': NEXT.pattern,
+                       'search_tool': SEARCH_TOOL.pattern, 'search_cmd': SEARCH_CMD.pattern, 'quotes': QUOTES, 'limit': LIMIT,
+                       'miss': MISS, 'head': MSG_HEAD, 'row': MSG_ROW, 'tail': MSG_TAIL}, ensure_ascii=False, indent=1) + '\n'
+
+
+def pack(out=None):
+    """플러그인 폴더의 사본 둘을 이 파일에 맞춘다. out을 주면 zip도 만든다."""
+    import zipfile
+    d = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'seoks-check')
+    src = open(os.path.abspath(__file__), encoding='utf-8').read()
+    for name, body in (('tried.py', src), ('rules.json', rules())):
+        with open(os.path.join(d, 'scripts', name), 'w', encoding='utf-8', newline='\n') as f:
+            f.write(body)
+    if out:
+        with zipfile.ZipFile(out, 'w', zipfile.ZIP_DEFLATED) as z:
+            for r, ds, fs in os.walk(d):
+                ds[:] = [x for x in ds if x != '__pycache__']
+                for n in sorted(fs):
+                    q = os.path.join(r, n)
+                    z.write(q, os.path.join('seoks-check', os.path.relpath(q, d)))
+    return d
 
 
 def hook(h, state_dir='/tmp'):
@@ -147,10 +177,15 @@ def main(a):
         bad = check(' '.join(a[1:]))
         print(message(bad) if bad else '통과')
         return 1 if bad else 0
+    if a[:1] == ['pack']:
+        print('맞춤:', pack(a[1] if len(a) > 1 else None))
+        return 0
     if a[:1] == ['install']:
         print('고리 걸음:', install())
         return 0
     if a[:1] == ['hook']:
+        if os.name == 'nt':   # 윈도우에서는 같은 규칙의 tried.ps1이 본다. 두 번 세지 않게 빠진다
+            return 0
         try:
             r = hook(json.load(sys.stdin))
             if r:

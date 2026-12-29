@@ -57,6 +57,9 @@ def main():
         T.install(d)
         c = json.load(open(T.install(d)))
         assert c['model'] == 'x' and len(c['hooks']['Stop']) == 2 and len(c['hooks']['PreToolUse']) == 1
+    d = os.path.join(os.path.dirname(os.path.abspath(T.__file__)), 'seoks-check', 'scripts')
+    for name, want in (('rules.json', T.rules()), ('tried.py', open(T.__file__, encoding='utf-8').read())):
+        assert open(os.path.join(d, name), encoding='utf-8').read() == want, '플러그인 사본이 옛것이다: tried.py pack'
     print('통과')
 
 
