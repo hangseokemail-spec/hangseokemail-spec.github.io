@@ -39,6 +39,13 @@
  "deploy_about": "석스님 12/20 07:18 배포 3중 길 — 1 Actions · 2 서버 25분 · 3 집 PC 45분(core/home/deploy.py). 열쇠(secrets.env CLOUDFLARE_*)가 없으면 대기만.",
  "devices": {
   "about": "PC마다 설정(core/home/plan.py dev_cfg). 여기 이름이 없는 PC는 공개 자료 전용(비공개 장부·키 쓰는 작업 안 잡음)·2순위·전원에 꽂혔을 때만. 학교 PC는 보안 프로그램이 파일을 검사하므로 public_only를 늘 참으로 둔다(12/25 석스님 \"학교에 있는 컴도 자체컴\").",
+  "home-desktop-lc8o38i": {
+   "kind": "노트북",
+   "rank": 2,
+   "public_only": true,
+   "ac_only": true,
+   "why": "12/29 21:03 석스님 \"이제 이 컴퓨터는 끌께. 나머지 일은 노트북이 이어받자\". 비밀값 파일이 없어 공개 자료만, 전원에 꽂혔을 때만 서버 작업을 맡음"
+  },
   "home-desktop-knu9eat": {
    "kind": "집 PC",
    "rank": 1,

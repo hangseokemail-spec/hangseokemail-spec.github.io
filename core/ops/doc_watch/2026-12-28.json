@@ -1,0 +1,157 @@
+{
+ "date": "2026-12-28",
+ "made_at": "2026-12-29T21:30+09:00",
+ "by": "아스트라",
+ "docs": [
+  "CLAUDE.md",
+  "core/design/desk/README.md",
+  "core/skills/seoks-cli-agents/SKILL.md",
+  "core/skills/seoks-design/SKILL.md",
+  "core/agents/COMPUTE_NOTICE.md",
+  "core/agents/AGENTS.md",
+  "core/agents/GEMINI.md",
+  "core/skills/seoks-app-upload/SKILL.md",
+  "core/skills/seoks-aws-server/SKILL.md",
+  "core/assets/README.md",
+  "core/ops/fin_stop/README.md",
+  "core/b/CHANNEL.md",
+  "core/orders/README.md",
+  "core/brief/RUN-digest.md",
+  "core/brief/RUN-front.md",
+  "core/brief/RUN-judge.md",
+  "core/brief/RUN-weekly.md",
+  "core/NOW.md",
+  "core/ops/ask/README.md"
+ ],
+ "missing_paths": [
+  {
+   "file": "core/skills/seoks-aws-server/SKILL.md",
+   "path": "tools/aws-update.sh"
+  },
+  {
+   "file": "core/b/CHANNEL.md",
+   "path": "core/b/LIMIT.json"
+  },
+  {
+   "file": "core/brief/RUN-digest.md",
+   "path": "core/brief/rehearsal/ON"
+  },
+  {
+   "file": "core/brief/RUN-front.md",
+   "path": "core/polish/signed/"
+  },
+  {
+   "file": "core/brief/RUN-front.md",
+   "path": "core/skills/seoks-reading-page/SKILL.md"
+  },
+  {
+   "file": "core/brief/RUN-judge.md",
+   "path": "core/polish/signed/"
+  },
+  {
+   "file": "core/brief/RUN-judge.md",
+   "path": "core/share/answers/"
+  },
+  {
+   "file": "core/brief/RUN-judge.md",
+   "path": "core/skills/seoks-reading-page/SKILL.md"
+  },
+  {
+   "file": "core/brief/RUN-weekly.md",
+   "path": "core/brief/rehearsal/ON"
+  },
+  {
+   "file": "core/brief/RUN-weekly.md",
+   "path": "core/polish/read/seokonomy.md"
+  },
+  {
+   "file": "core/brief/RUN-weekly.md",
+   "path": "core/polish/signed/"
+  },
+  {
+   "file": "core/brief/RUN-weekly.md",
+   "path": "core/share/answers/"
+  }
+ ],
+ "untested": [
+  "core/workroom/track.py",
+  "core/tools/fin_stop.py",
+  "core/brief/tools/today.py",
+  "core/tools/watchdog.py",
+  "core/runner/checks.py",
+  "core/runner/runner.py"
+ ],
+ "partial": false,
+ "conflicts": [
+  {
+   "file": "CLAUDE.md",
+   "rule": "금융 업무는 대협의회 재검토와 새 브리프에 필요한 작업만 허용한다.",
+   "clash": "core/ops/fin_stop/README.md는 12월 28일 20시 31분 승인에 따라 자료 수집 작업 9개를 다시 켰고 그록 X 수집도 유지한다.",
+   "fix": "CLAUDE.md와 core/agents/COMPUTE_NOTICE.md, core/b/CHANNEL.md에 승인된 단계별 재개와 수집 예외를 명시하고 세부 목록은 금융 중단 문서를 따르도록 한다."
+  },
+  {
+   "file": "core/design/desk/README.md",
+   "rule": "민감한 정보가 담긴 화면은 가짜 자료를 쓰거나 오퍼스와 아스트라가 검수한다.",
+   "clash": "core/agents/COMPUTE_NOTICE.md는 아스트라에 가족·학생 정보와 비공개 장부 내용을 보내지 못하도록 한다.",
+   "fix": "아스트라에는 민감한 정보를 가짜 자료로 바꾼 캡처만 보내고 원본 검수는 오퍼스가 맡도록 한다."
+  },
+  {
+   "file": "core/design/desk/README.md",
+   "rule": "desk.py check가 0일 때만 화면을 올린다.",
+   "clash": "core/skills/seoks-design/SKILL.md 4-0절은 급한 고장을 먼저 고쳐 올린 뒤 그날 안에 검수받도록 한다.",
+   "fix": "급한 고장은 사전 통과 조건에서 제외하고 배포 직후 검수를 요청한 뒤 당일 판정을 기록하도록 한다."
+  },
+  {
+   "file": "core/assets/README.md",
+   "rule": "서버 작업 asset-shelf는 힉스필드 원본을 드라이브 <종류>/<앱>/에 저장한다.",
+   "clash": "같은 문서의 원본 보관 규칙은 후보를 포함한 모든 파일을 <종류>/<도구>/<앱>/에 저장하도록 한다.",
+   "fix": "서버의 힉스필드 원본 저장 경로를 <종류>/힉스필드/<앱>/으로 통일한다."
+  },
+  {
+   "file": "core/skills/seoks-design/SKILL.md",
+   "rule": "휴대폰에서는 화면 제목을 30px에서 22px로 줄이고 본문은 16px로 유지한다.",
+   "clash": "같은 문서 3절 2번은 제목을 본문의 1.8배 이상으로 정했지만 휴대폰에서는 1.375배에 그친다.",
+   "fix": "본문이 16px인 휴대폰 화면은 제목을 30px로 유지하거나 휴대폰에 적용할 별도 배율을 명시한다."
+  }
+ ],
+ "tidy": [
+  {
+   "file": "core/agents/COMPUTE_NOTICE.md",
+   "what": "호출 순서를 전용 스킬에만 적기로 했지만 바로 아래에 12월 20일의 CLI 전용 규칙과 컴퓨터별 호출 방법이 남아 있다.",
+   "fix": "기존 호출 방법을 삭제하고 전용 스킬 참조와 서버 일감 통로의 신규 등록 금지만 남긴다."
+  },
+  {
+   "file": "core/skills/seoks-cli-agents/SKILL.md",
+   "what": "무인 예약 안내의 ‘3번으로 간다’는 표현이 호출 순서표와 본문 번호 중 어느 쪽을 가리키는지 불분명하다.",
+   "fix": "‘답이 오기 전에는 호출 순서표에서 해당 AI의 3단계부터 따른다’처럼 대상과 단계를 명시한다."
+  },
+  {
+   "file": "core/b/CHANNEL.md",
+   "what": "경로 검사에서 core/b/LIMIT.json이 발견되지 않았고 새 계정 B 휴식 안내는 core/a/LIMIT.json을 참조한다.",
+   "fix": "기존 참조가 같은 b_hold 설정을 가리키는지 확인한 뒤 해당 경로를 core/a/LIMIT.json으로 통일한다."
+  },
+  {
+   "file": "core/brief/RUN-front.md",
+   "what": "RUN-front.md와 RUN-judge.md가 함께 참조하는 core/skills/seoks-reading-page/SKILL.md를 경로 검사에서 찾지 못했다.",
+   "fix": "읽기 화면 지침의 실제 위치를 확인해 두 문서의 참조를 함께 고치고 폐기된 지침이면 해당 링크를 삭제한다."
+  },
+  {
+   "file": "core/brief/RUN-judge.md",
+   "what": "RUN-front.md와 RUN-weekly.md에도 나오는 core/polish/signed/를 경로 검사에서 찾지 못했다.",
+   "fix": "must.py sign이 서명 폴더를 만드는지 확인하고 자동 생성 경로라면 세 문서에 생성 시점을 명시한다."
+  }
+ ],
+ "tests": [
+  {
+   "file": "core/tools/fin_stop.py",
+   "test_file": "core/tools/test_fin_stop.py",
+   "draft": "from pathlib import Path\nfrom tempfile import TemporaryDirectory\nfrom fin_stop import load, dump\n\nwith TemporaryDirectory() as tmp:\n    p = Path(tmp) / 'sample.json'\n    data = {'이름': '시험', 'enabled': False}\n    dump(p, data)\n    assert load(p) == data\n    dump(p, {})\n    assert load(p) == {}\n\nprint('저장 및 다시 읽기 시험 통과')"
+  },
+  {
+   "file": "core/runner/runner.py",
+   "test_file": "core/runner/test_runner.py",
+   "draft": "from pathlib import Path\nfrom tempfile import TemporaryDirectory\nfrom runner import jload, jdump\n\nwith TemporaryDirectory() as tmp:\n    p = Path(tmp) / 'sample.json'\n    data = {'작업': [1, 2], '사용': True}\n    jdump(data, p)\n    assert jload(p) == data\n    jdump([], p)\n    assert jload(p) == []\n\nprint('JSON 저장 및 다시 읽기 시험 통과')"
+  }
+ ],
+ "cost": {}
+}

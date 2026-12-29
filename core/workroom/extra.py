@@ -231,7 +231,7 @@ def get(L, api):
     now, out = dt.datetime.now(KST), {}
     core = lambda *p: os.path.join(HUB, 'core', *p)  # noqa: E731
     b = mod('board').collect(L, api, now)
-    for k, f in (('usage', lambda: usage([load(p) for p in glob.glob(core('ops', 'ai_usage*.json'))], now)),
+    for k, f in (('usage', lambda: usage([load(p) for p in glob.glob(core('ops', 'ai_usage*.json')) + glob.glob(os.path.join(L, 'workroom-beats', 'usage-*.json'))], now)),
                  ('map', lambda: mod('map_state').build(load(core('ops', 'fresh_map.json')), running(os.path.join(L, 'workroom', 'now'), now), now)),
                  ('relay', lambda: relay([d for d in (load(p) for p in glob.glob(core('design', 'desk', 'box', '*.json'))) if isinstance(d, dict)], now)),
                  ('next', lambda: upcoming(b, now)),

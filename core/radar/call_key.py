@@ -9,6 +9,7 @@
   python3 core/radar/call_key.py todo --ledger L --site S          # 할 회사가 있으면 1을 찍고 0으로 끝남(skip_if는 --check)
   python3 core/radar/call_key.py run  --ledger L --site S [--only AAPL,NVDA] [--max 100] [--minutes 45]
 """
+import copy
 import argparse, glob, hashlib, json, os, re, sys, time
 from concurrent.futures import ThreadPoolExecutor
 
@@ -191,6 +192,8 @@ def faults(d, txt):
                 bad.append((f'points.{i}.n', f'{k} {top}자 이하여야 함'))
         if not re.search(r'\d', n.get('now') or '') or not n.get('lab'):
             bad.append((f'points.{i}.n', 'now에 숫자가 없거나 lab이 비어 있음. 숫자가 없으면 n을 null로'))
+        if any(re.search(r'\s약$', n.get(k) or '') for k in ('was_at', 'now_at')):
+            bad.append((f'points.{i}.n', "'약'은 now나 was에 붙이고 시점 칸에는 시점만"))
         if n.get('was') and unit(n['was']) != unit(n.get('now') or ''):
             bad.append((f'points.{i}.n', 'was와 now의 단위가 다름'))
         for k in ('was', 'now', 'lab'):
@@ -250,8 +253,10 @@ def group(a, items, meter):
         print('  답 없음:', ', '.join(t for t, _, _ in items), str(e)[:160])
         return 0
     fix = {t: faults(got.get(t), x) for t, x, _ in items}
-    redo = [(t, x, c) for t, x, c in items if fix[t]]
-    if redo:
+    for turn in (1, 2):                     # 두 번째는 그대로 두면 못 싣는 회사만
+        redo = [(t, x, c) for t, x, c in items if fix[t] and (turn == 1 or not keep(copy.deepcopy(got.get(t)) or {}, fix[t]))]
+        if not redo:
+            break
         body = '\n\n'.join(f'{x}\n[먼저 쓴 글]\n{json.dumps(got.get(t), ensure_ascii=False)}\n[고칠 곳]\n' + '\n'.join(f'- {p}: {w}' for p, w in fix[t]) for t, x, _ in redo)
         try:
             again = ask(meter, '고침 ' + ' '.join(t for t, _, _ in redo), '먼저 쓴 글에서 [고칠 곳]만 고치고 나머지는 그대로 두어 회사마다 모든 칸을 다시 낸다.\n\n' + body)

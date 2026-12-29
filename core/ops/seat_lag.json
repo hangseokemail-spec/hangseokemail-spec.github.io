@@ -1,27 +1,15 @@
 {
- "at": "2026-12-29T21:20+09:00",
- "state": "고장",
+ "at": "2026-12-29T21:35+09:00",
+ "state": "늦음",
  "warn_min": 30,
  "alarm_min": 45,
- "waiting": 4,
+ "waiting": 6,
  "late": [
   {
-   "job": "firm-replay",
-   "why": "queue",
-   "since": "2026-12-29T08:33+09:00",
-   "min": 766
-  },
-  {
-   "job": "research-hub",
-   "why": "queue",
-   "since": "2026-12-29T13:16+09:00",
-   "min": 483
-  },
-  {
-   "job": "agents-sync",
-   "why": "watch",
-   "since": "2026-12-29T20:26+09:00",
-   "min": 54
+   "job": "radar-ko",
+   "why": "after",
+   "since": "2026-12-29T21:02+09:00",
+   "min": 32
   }
  ],
  "letter_at": "2026-12-29T21:20+09:00"
