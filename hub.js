@@ -349,6 +349,15 @@
       if (side) C.forEach((c, i) => { const y = cy + (i - 1.5) * R * 0.48, u = Math.max(3, R * 0.075); s += `<g class="slide" style="--i:${i * 2}"><circle cx="${R1(w * 0.6)}" cy="${R1(y)}" r="${R1(u * 1.7)}" fill="${c}"/>${[0, 1, 2, 3, 4].map((k) => `<circle cx="${R1(w * 0.68 + k * u * 3)}" cy="${R1(y)}" r="${R1(u)}" fill="#fff" opacity=".85"/>`).join('')}</g>`; });
       return s;
     },
+    tech(w, h, t) { // 봉 차트와 이동평균선 두 줄. 어느 종목의 값도 아닌 그림일 뿐이다
+      const n = Math.max(12, Math.min(26, Math.floor(w / 13))), H = h - t, V = (x) => 0.3 + 0.62 * Math.sin(Math.min(1, x * 1.18) * 2.05) - 0.24 * x + 0.085 * Math.sin(x * 23) + 0.03 * Math.sin(x * 61), K = [];
+      for (let i = 0; i < n; i++) { const o = V((i - 0.5) / n), c = V((i + 0.5) / n), m = 0.022 + 0.02 * Math.abs(Math.sin(i * 2.7)); K.push([o, Math.max(o, c) + m, Math.min(o, c) - m, c]); }
+      const avg = (k) => K.map((_, i) => { let q = 0; for (let j = i - k + 1; j <= i; j++) q += V((j + 0.5) / n); return q / k; }), A = avg(Math.round(n * 0.18)), B = avg(Math.round(n * 0.5));
+      const all = [...K.flatMap((k) => [k[1], k[2]]), ...A, ...B], lo = Math.min(...all), hi = Math.max(...all), y = (v) => scale(v, lo, hi, h - Math.max(5, H * 0.09), t + Math.max(5, H * 0.09)), st = w / n, lw = Math.max(1.8, Math.min(4, Math.min(w, H) / 60)); let s = '';
+      K.forEach((k, i) => { const x = st * (i + 0.5), up = k[3] >= k[0], col = up ? '#d0364a' : '#2563c9', a = y(Math.max(k[0], k[3])), b = y(Math.min(k[0], k[3])); s += `<g class="grow" style="--i:${Math.round(i / 2)}"><path d="M${R1(x)} ${R1(y(k[1]))}V${R1(y(k[2]))}" stroke="${col}" stroke-width="${R1(lw * 0.6)}"/><rect x="${R1(x - st * 0.34)}" y="${R1(a)}" width="${R1(st * 0.68)}" height="${R1(Math.max(2, b - a))}" fill="${col}"/></g>`; });
+      const line = (L, col) => `<path d="${lineOf(L.map((v, i) => [st * (i + 0.5), y(v)]))}" fill="none" stroke="${col}" stroke-width="${R1(lw)}" stroke-linejoin="round" stroke-linecap="round"/>`;
+      return s + `<g class="wipe">${line(B, '#17181c')}${line(A, '#e08a00')}</g>`;
+    },
     top100(w, h, t) { // 회사 100곳을 큰 순서로 채운 네모 100칸. 회사 이름과 값은 싣지 않는다
       const n = w * (h - t) < 16000 ? 30 : 100, V = Array.from({ length: n }, (_, i) => (i + 2) ** -0.85), sum = V.reduce((a, b) => a + b, 0), C = ['#2c1a78', '#4630a8', '#6a54cc', '#9384e0', '#b8adee'], gap = Math.max(1.2, Math.min(3, w / 170));
       let x = 0, y = t, W = w, H = h - t, i = 0, s = ''; const A = V.map((v) => v / sum * W * H);
@@ -511,7 +520,7 @@
   function bays(ps, x0, y0, W, H, k, o = {}) {
     const n = Math.ceil(ps.length / k), g = gapOf(), base = (H + g) / n - g, rows = []; let out = '', q = 0, y = y0;
     for (let r = 0; r < n; r++) { const a = ps.slice(q, q + Math.round((ps.length - q) / (n - r))); rows.push(a); q += a.length; }
-    const wide = rows.map((a) => (W + g) / a.length - g), cap = footOf(H, n), pics = H - (n - 1) * g - n * cap, same = o.about && !phone() && innerHeight >= 500, sum = wide.reduce((a, b) => a + b, 0); // 줄마다 칸 수가 달라도 그림의 가로세로 비율은 같게
+    const wide = rows.map((a) => (W + g) / a.length - g), cap = footOf(H, n), pics = H - (n - 1) * g - n * cap, same = o.about && !o.even && !phone() && innerHeight >= 500, sum = wide.reduce((a, b) => a + b, 0); // 줄마다 칸 수가 달라도 그림의 가로세로 비율은 같게
     q = 0;
     rows.forEach((a, r) => {
       const cw = wide[r], ch = same ? cap + pics * cw / sum : base;
@@ -673,9 +682,9 @@ else if (t.id === 'play') h = comic(t, t.ps, W, H, ph);
     else { // 읽을거리는 책, 도구는 책장 칸
       const b = t.ps.filter(isRead), u = t.ps.filter((p) => !isRead(p));
       if (ph) { const bh = !u.length ? H : b.length ? H * (u.length > 4 ? 0.33 : 0.44) : 0; h = books(b, W, bh, { lie: 1, lead: b.length < 3 ? bh * 0.6 : 0, about: 1 }) + bays(u, 0, bh + gapOf(), W, H - bh - gapOf(), u.length > 1 ? 2 : 1, { about: 1 }); }
-      else if (b.length === 1 && t.id === 'market') { // 신문 하나와 도구 넷: 가로 화면은 옆으로, 세로 화면은 위아래로 나눈다
+      else if (b.length === 1 && t.id === 'market') { // 신문 하나와 도구 네다섯: 가로 화면은 옆으로, 세로 화면은 위아래로 나눈다
         const g = gapOf() * 1.5, bw = tall ? W : Math.min(W * 0.56, H * 0.82 - gapOf()), bh = tall ? H * 0.47 : H;
-        h = (tall ? books(b, W, bh, { lie: 1, lead: bh, about: 1, big: 1 }) : books(b, bw, H, { fronts: 1, about: 1 })) + (tall ? bays(u, 0, bh + g, W, H - bh - g, 2, { about: 1 }) : bays(u, bw + g, 0, W - bw - g, H, 2, { about: 1 }));
+        h = (tall ? books(b, W, bh, { lie: 1, lead: bh, about: 1, big: 1 }) : books(b, bw, H, { fronts: 1, about: 1 })) + (tall ? bays(u, 0, bh + g, W, H - bh - g, u.length > 4 ? 3 : 2, { about: 1, even: 1 }) : bays(u, bw + g, 0, W - bw - g, H, 2, { about: 1, even: 1 }));
       }
       else { const pw = (((H + gapOf()) / 2 - gapOf()) - footOf(H, 2)) * SPREAD, bw = !u.length ? W : !b.length ? 0 : b.length > 2 ? W * (tall ? 0.46 : 1 - PHI) : u.length === 2 && !tall ? Math.max(W * 0.5, Math.min(W * 0.64, W - pw - gapOf() * 1.5)) : W * 0.56; const g = b.length ? gapOf() * 1.5 : 0; h = books(b, bw, H, { fronts: b.length < 3, about: 1, foot: b.length > 2 ? footOf(H, u.length > 6 ? (tall ? 4 : 3) : 2) : 0 }) + bays(u, bw + g, 0, W - bw - g, H, u.length > 6 ? (tall ? 2 : 3) : u.length > (tall ? 3 : 2) ? 2 : 1, { about: 1 }); }
     }
