@@ -3,7 +3,7 @@
    글은 쓸 때의 보유(held)와 지금 보유가 같을 때만 쓴다. 다르면 그 계좌는 숫자만 다시 계산해 보인다. */
 import { merge, steps, run as runPf } from '../duel.js?v=20261224f';
 import { table, inside } from './calc.js?v=2';
-import { build } from './cos.js?v=1';
+import { build } from './cos.js?v=2';
 
 const arr = (x) => (Array.isArray(x) ? x : []), CASH = 'CASH', DAY = 864e5;
 const ORDER = ['회사', 'AI·보안', '반도체', '바이오', '채권혼합', '지수', '현금'];

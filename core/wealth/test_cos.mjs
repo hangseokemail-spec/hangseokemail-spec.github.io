@@ -1,5 +1,5 @@
 /* 자산관리사 「오늘」 오른쪽(look/cos.js): 자료 잇기. 값은 모두 지어낸 것 */
-import { build, whenKr, usd, nyDay } from '../../wealth/look/cos.js';
+import { build, whenKr, usd, nyDay, easy } from '../../wealth/look/cos.js';
 let bad = 0, n = 0; const ok = (t, v) => { n++; if (!v) { bad++; console.log('틀림:', t); } };
 const now = Date.parse('2026-12-30T05:00+09:00'), cal = (rows, at = '2026-12-29 18:40 KST') => ({ at, cols: ['date', 'symbol', 'hour', 'epsActual', 'revenueEstimate'], rows });
 const radar = (items) => ({ built: '2026-12-29T04:00+09:00', items }), tech = { asof: '2026-12-28', states: ['오름세', '눌림', '흔들림', '내림세'], cols: ['t', 'n', 'st'], rows: [['AAA', '가', 0], ['BBB', '나', 3]] };
@@ -22,5 +22,6 @@ ok('제때 온 자료는 경고 없음', W.late.length === 0);
 const O = build(co, { radar: { ...radar([it('AAA')]), built: '2026-12-10T00:00+09:00' }, cal: [null, null], tech: null }, now);
 ok('묵은 자료와 못 받은 자료를 따로 알림', O.late.length === 3 && /멈춰/.test(O.late[0]) && /못했/.test(O.late[1]) && O.pick.length === 0 && O.all[0].state === null);
 ok('셋 다 없으면 null', build(co, { radar: null, cal: [null, null], tech: null }, now) === null);
+ok('어려운 말을 쉬운 말로, 숫자는 그대로', easy('잔존가치보증 익스포저가 FY2026 말 15억 달러에서 56%p') === '장비 중고값 보증 규모가 2026 회계연도 말 15억 달러에서 56%포인트');
 ok('돈 단위', usd(133018) === '1,330억 달러' && usd(1548) === '15.5억 달러' && usd(3) === '300만 달러');
 console.log(`${n}개 중 ${n - bad}개 통과`); process.exit(bad ? 1 : 0);
