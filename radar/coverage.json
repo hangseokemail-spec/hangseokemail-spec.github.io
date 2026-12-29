@@ -1,5 +1,5 @@
 {
- "at": "2026-12-29T13:27+09:00",
+ "at": "2026-12-29T13:58+09:00",
  "companies": {
   "AAPL": {
    "ok": true
@@ -20,7 +20,14 @@
    "ok": true
   },
   "AVGO": {
-   "ok": true
+   "missing": [],
+   "filled": [
+    "eps"
+   ],
+   "na": [],
+   "src": "SEC XBRL",
+   "yf": true,
+   "reason": ""
   },
   "META": {
    "ok": true
@@ -917,16 +924,7 @@
    "ok": true
   }
  },
- "diffs": [
-  {
-   "t": "LITE",
-   "k": "eps",
-   "ours": -95.55,
-   "yahoo": -84.65,
-   "src": "SEC XBRL",
-   "end": "2026-06-27"
-  }
- ],
+ "diffs": [],
  "sanity": [
   {
    "t": "MUFG",
@@ -1064,10 +1062,10 @@
   }
  ],
  "counts": {
-  "filled": 92,
+  "filled": 93,
   "missing": 20,
   "na": 113,
-  "diff": 1,
+  "diff": 0,
   "sanity": 2,
   "checked": 123,
   "known": 15
