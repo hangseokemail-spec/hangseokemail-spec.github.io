@@ -61,17 +61,18 @@ ASTRA = os.environ.get('RADAR_CARD_AI') == 'astra'   # 12/29 석스님 "과도�
 
 
 def astra_call(meter, label, model, system, blocks, max_tokens=0, think_budget=None, **k):
-    """claude_api.call과 같은 모양. 원문은 임시 폴더의 파일로만 넘기고 지운다(공개 허브에 남기지 않음). 돈은 0으로 적는다."""
+    """claude_api.call과 같은 모양. 원문은 물음에만 넣고 어디에도 남기지 않는다. 돈은 0으로 적는다."""
     import tempfile
+    sys.path.insert(0, os.path.join(HUB, 'core', 'home'))
+    from cli import CODEX_SAFE   # 셸과 앱을 끈 읽기 전용
     work = tempfile.mkdtemp(prefix='radar-card-')
     try:
-        txt = '\n\n'.join(b[0] if isinstance(b, tuple) else b for b in blocks)
-        open(os.path.join(work, 'source.txt'), 'w', encoding='utf-8').write(txt)
+        txt = '\n\n'.join(b[0] if isinstance(b, tuple) else b for b in blocks)   # 서버의 Codex는 작업 폴더 파일을 못 읽어 물음에 함께 넣는다(12/29 시험)
         last = os.path.join(work, 'last.txt')
-        r = subprocess.run(['codex', 'exec', '--skip-git-repo-check', '-s', 'read-only', '-m', ASTRA_MODEL, '-c', 'model_reasoning_effort="medium"', '--json',
+        r = subprocess.run(['codex', 'exec', *[x for x in CODEX_SAFE if x != 'tools.web_search=true'][:-1], '-m', ASTRA_MODEL, '-c', 'model_reasoning_effort="medium"', '--json',
                             '--output-last-message', last, '-'], cwd=work, capture_output=True, text=True, timeout=900,
-                           input='\n\n'.join(system) + '\n\n작업 폴더의 source.txt에 원문과 물음이 있다. 처음부터 끝까지 읽고 그 파일만 근거로 쓴다. '
-                                 '웹이나 다른 도구는 쓰지 않는다. 마지막 답은 JSON 하나만 쓴다.')
+                           input='\n\n'.join(system) + '\n\n아래에 원문과 물음이 모두 있다. 처음부터 끝까지 읽고 그것만 근거로 쓴다. '
+                                 '명령, 파일, 웹, 다른 도구는 쓰지 않고 바로 답한다. 답은 JSON 하나만 쓴다.\n\n' + txt)
         out = open(last, encoding='utf-8').read() if os.path.exists(last) else ''
         if r.returncode or not out.strip():
             raise RuntimeError(f'아스트라 답 없음({r.returncode}): {(r.stderr or "")[-160:]}')
@@ -437,6 +438,8 @@ def check_card(card):
     """빌드 검사 — errors가 있으면 v2_build가 이 카드를 쓰지 않는다."""
     errs, warns = [], []
     ids = {f.get('id') for f in card.get('facts') or []}
+    if not ids:
+        errs.append('사실이 하나도 없음')   # 원문을 못 읽은 빈 답이 통과하지 않게
     owner = {}
     for col, fs in refs(card).items():
         for i in fs:
