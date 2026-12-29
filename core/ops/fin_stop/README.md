@@ -11,8 +11,11 @@
 | 실적 레이더 | 09:03 "이번 실적에 한한 분석이 주를 이루면 좋겠고" | fh-earnings(발표 날짜), yf-est와 radar-consensus(시장 예상), filings-pull(공시), radar-call-chase(발표한 회사의 콜 원고), radar-numbers(분기 숫자, 토요일), radar-rebuild(두 앱의 화면 만들기), radar-api-card(새 실적 발표를 아스트라가 한 번 읽음, 회사 하나에 3만 4천 토큰) |
 | 기업 TOP100 | 09:03 "기업별로 꾸준히 쌓아나가는 건 기업 top100이 맡아서 하자" | 위와 같은 자료를 함께 씀 |
 | 기술적 분석 | 09:04 "기술적 분석도 만들어줘" | tech-build(하루 시세 셈, 화~토 06:20). 허브 PR 656이 합쳐질 때부터 돎 |
+| 함께 쓰는 자료(12/29 13:04 "시작해") | 계획서의 자료 다섯과 무료 API | nd-telegram(1순위 폴더), feed-blogs(이웃 6곳), report-pick(하루 5~7편 고르기, 아스트라), feed-industry(반도체 현물가), index-watch(지수 편입), customs10(관세청 수출), fh-weekly(임원 매매, 일요일) |
+| 모은 글 읽기(같은 말씀) | 달마다 오는 크레딧으로 하루 한 번 | fin-read(1월 1일부터, 한 달 40달러에서 멈춤) |
+| 회사 기록(같은 말씀) | 계획서의 부품 둘 | firm-promises(약속과 결과), firm-strength(이익의 튼튼함), firm-think(회사 기록), firm-front(첫 화면 자료), firm-about(회사 설명). 새 발표나 공시가 있을 때만 AI를 부름 |
 
-지금 켜 둔 것과 tech-build는 radar-api-card 하나를 빼고 AI를 부르지 않는다. 작업을 더 켤 때는 이 표와 `core/tools/fin_stop.py`의 KEEP에 이름을 더한다. KEEP에 없으면 `off`를 다시 돌릴 때 함께 꺼진다.
+지금 켜 둔 것과 tech-build는 radar-api-card, report-pick, firm-promises, firm-strength, firm-think, firm-about을 빼고 AI를 부르지 않는다. 작업을 더 켤 때는 이 표와 `core/tools/fin_stop.py`의 KEEP에 이름을 더한다. KEEP에 없으면 `off`를 다시 돌릴 때 함께 꺼진다.
 
 - 12/29 08:57에 끈 서버 작업 80개: finance-map, finance-map-put, feed-sec, feed-macro, feed-industry, feed-reports, feed-blogs, freeze, nd-collect, nd-telegram, nd-telegram-rocket, etf-us-changes, etf-us-changes-kick, ui-probe-brief, grok-main-pull, fh-earnings, alpaca-daily, alpaca-news, macro-tga-daily, macro-event-odds, index-watch, toss-master, toss-us-close, toss-kr-close, toss-kr-flow, kis-us-close, kis-us-news, kis-kr-funds, kis-kr-view, etf-krx-daily, kiwoom-kr, kiwoom-us, report-univ, report-feeds, report-sync, prices-daily, prices-kr, prices-doctor, seoks-fg, fusion-score, macro-ecos, macro-cmdty, macro-more-daily, macro-more-short, macro-more-weekly, dup-check, macro-us, earnings-collect, radar-call-chase, newhigh-keep, brief-late-audit, wealth-scoreboard, gemini-sheet-sync, report-pick, report-card, fv-insider, sec-boards, yf-est, yf-est-sp500, radar-consensus, numcheck-daily, late-fill-fresh, frame-score, fresh-gate-brief, datagokr-more-daily, customs10, filings-pull, analyst-score, report-global, rise-relay, future-public, pool-pack, fresh-map, tg-rooms, est-backup-probe, data-normal, firm-strength, hint-day, sec-small, lead-day
 - 되살리기: `python3 core/tools/fin_stop.py on --names 이름1,이름2` 뒤 PR을 만들어 합친다. 석스님의 새 말씀이 있을 때만 한다.

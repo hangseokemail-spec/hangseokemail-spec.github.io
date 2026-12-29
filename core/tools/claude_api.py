@@ -96,6 +96,35 @@ def bucket_spent(bucket, month=None):
     return round(sum(float(r.get('usd') or 0) for r in rows(month) if r.get('bucket') == bucket), 4)
 
 
+def live_keys():
+    """지금 쓸 수 있는 키 수 — 열쇠 확인(core/ops/keyhealth.json)에서 'ok'이거나 막힘이 풀릴 때(until)가 지난 것. 기록이 없으면 1."""
+    try:
+        k = json.load(open(os.path.join(HUB, 'core', 'ops', 'keyhealth.json'), encoding='utf-8'))['keys']
+    except Exception:
+        return 1
+    n = 0
+    for _, env in KEYS:
+        r = k.get(env) or {}
+        until = r.get('until')
+        if r.get('status') == 'ok' or (r.get('status') == 'blocked' and until and dt.datetime.fromisoformat(until) <= now()):
+            n += 1
+    return n
+
+
+def group_stop(b, bk):
+    """묶음(groups_usd) 상한과 min_keys. 멈춰야 하면 까닭, 아니면 None."""
+    if bk.get('min_keys') and live_keys() < bk['min_keys']:
+        return f"살아 있는 키가 {bk['min_keys']}개가 아님"
+    g = (b.get('groups_usd') or {}).get(bk.get('group'))
+    if not g:
+        return None
+    caps = g['cap_by_keys']
+    cap = float(caps['2' if live_keys() >= 2 else '1'])
+    names = {n for n, v in b['buckets_usd'].items() if v.get('group') == bk['group']}
+    used = sum(float(r.get('usd') or 0) for r in rows() if r.get('bucket') in names)
+    return f"묶음 {bk['group']} 상한 ${cap:.0f}에 닿음(${used:.2f})" if used >= cap else None
+
+
 def _pace_over(b, s):
     """그달 사용이 날짜 비례 예산보다 20% 넘게 앞섰나."""
     t = now()
@@ -116,6 +145,11 @@ def plan_call(model, bucket):
     note = ''
     day = now().strftime('%Y-%m-%d')
     if bk:
+        why = group_stop(b, bk)
+        if why:
+            if bk.get('min_keys') is None:
+                _letter(f"묶음상한-{bk['group']}", [why + ' — 이 묶음만 다음 달까지 멈춤'], f"group:{bk['group']}:{day}")
+            raise BudgetStop(f'칸 {bucket}: {why}')
         used, cap = bucket_spent(bucket), float(bk.get('cap') or 0)
         if cap and used >= cap:
             if bucket == 'ask':
@@ -125,7 +159,7 @@ def plan_call(model, bucket):
                 _letter(f'칸상한-{bucket}', [f'칸 {bucket}({bk.get("what", "")}) 이번 달 ${used:.2f} ≥ 상한 ${cap:.0f} — 이 칸만 멈춤',
                                           '다른 칸에서 끌어 쓰지 않음 — 옮기려면 core/agents/api_budget.json'], f'bucket:{bucket}:{day}')
                 raise BudgetStop(f'칸 {bucket} 상한 ${cap:.0f}에 닿음(${used:.2f})')
-    if b and tier(model) == tier('judge'):
+    if b and tier(model) == tier('judge') and not (bk or {}).get('keep_tier'):
         over, plan = _pace_over(b, spent())
         if over:
             model, note = 'work', '날짜 비례 예산 20% 넘게 앞섬 — judge를 work로'
@@ -706,7 +740,27 @@ def batch(meter, items, poll=60, max_wait=5 * 3600, urgent=False, bucket=None, j
     return _batch(meter, items, poll, max_wait, urgent, bucket)
 
 
-def _batch(meter, items, poll=60, max_wait=5 * 3600, urgent=False, bucket=None):
+def batch_submit(meter, items, path, bucket=None):
+    """묶음을 보내기만 하고 받을 표를 path에 적는다(서버 자리를 쥐고 기다리지 않게). 받는 것은 batch_collect. 보냈으면 True."""
+    _batch(meter, items, bucket=bucket, ticket=path)
+    return os.path.exists(path)
+
+
+def batch_collect(meter, path):
+    """batch_submit이 적은 표로 결과를 받는다. 아직 안 끝났으면 None, 끝났으면 {custom_id: 글 또는 None}. 표는 부른 쪽이 결과를 저장한 뒤 지운다."""
+    t = json.load(open(path, encoding='utf-8'))
+    kval = _env_keys().get(t['key'])
+    if not kval:
+        raise BudgetStop(f"묶음을 보낸 키 {t['key']}가 지금 없음")
+    meter.bucket = t['bucket']
+    with _req(f"/v1/messages/batches/{t['id']}", None, kval, timeout=60) as r:
+        B = json.loads(r.read())
+    if B.get('processing_status') != 'ended':
+        return None
+    return _batch_take(meter, B, t['labels'], t['models'], t['safe'], t['key'], kval, t['t0'])
+
+
+def _batch(meter, items, poll=60, max_wait=5 * 3600, urgent=False, bucket=None, ticket=None):
     if not items:
         return {}
     if bucket:
@@ -754,6 +808,10 @@ def _batch(meter, items, poll=60, max_wait=5 * 3600, urgent=False, bucket=None):
         return {cid: None for cid in labels}
     bid, t0 = B['id'], time.time()
     print(f'배치 {bid} — {len(reqs)}건(반값, 키 {kname})')
+    if ticket:
+        with open(ticket, 'w', encoding='utf-8') as f:
+            json.dump({'id': bid, 'key': kname, 't0': t0, 'bucket': meter.bucket, 'labels': labels, 'models': models, 'safe': safe}, f, ensure_ascii=False)
+        return {}
     while True:
         time.sleep(poll)
         try:
@@ -774,6 +832,10 @@ def _batch(meter, items, poll=60, max_wait=5 * 3600, urgent=False, bucket=None):
             except Exception:
                 pass
             return {cid: None for cid in labels}
+    return _batch_take(meter, B, labels, models, safe, kname, kval, t0)
+
+
+def _batch_take(meter, B, labels, models, safe, kname, kval, t0):
     out = {cid: None for cid in labels}
     if not B.get('results_url'):
         meter.notes.append('배치 결과 주소 없음')
