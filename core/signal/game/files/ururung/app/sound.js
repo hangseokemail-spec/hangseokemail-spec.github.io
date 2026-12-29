@@ -13,7 +13,7 @@ function wake(){if(A&&A.state!='running'&&A.state!='closed')A.resume().catch(()=
 // 무음 스위치를 켠 아이폰에서도 소리가 나게, 들리지 않는 소리를 계속 틀어 '음악을 듣는 중'으로 만든다
 function hush(){if(!/iPhone|iPad|iPod/.test(navigator.userAgent)&&!(navigator.platform=='MacIntel'&&navigator.maxTouchPoints>1))return;try{if(!quiet){const n=4000,b=new Uint8Array(44+n).fill(128),v=new DataView(b.buffer),w=(o,s)=>[...s].forEach((c,i)=>b[o+i]=c.charCodeAt(0));w(0,'RIFF');v.setUint32(4,36+n,true);w(8,'WAVEfmt ');v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,1,true);v.setUint32(24,8000,true);v.setUint32(28,8000,true);v.setUint16(32,1,true);v.setUint16(34,8,true);w(36,'data');v.setUint32(40,n,true);quiet=document.createElement('audio');quiet.setAttribute('playsinline','');quiet.loop=true;quiet.src='data:audio/wav;base64,'+btoa(String.fromCharCode(...b))}quiet.play()?.catch(()=>{})}catch{}}
 // 같은 소리가 한꺼번에 몰리면 하나만 낸다
-function once(k,ms){const t=now()*1000;if(t-(seen[k]||-1e9)<ms)return false;seen[k]=t;return true}
+function once(k,ms){if(!A)return false;const t=now()*1000;if(t-(seen[k]||-1e9)<ms)return false;seen[k]=t;return true}
 function duck(db=-9,back=.5){if(!A)return;const g=mus.gain,t=now(),v=vol();g.cancelScheduledValues(t);g.setValueAtTime(g.value,t);g.linearRampToValueAtTime(v*10**(db/20),t+.05);g.linearRampToValueAtTime(v,t+.05+back)}
 const vol=()=>[.6,.62,.66,.72][heat]*set.mus,SFX=()=>.95*set.sfx;
 // 스테이지의 곡을 틀고, 효과음의 음높이도 그 곡의 조에 맞춘다

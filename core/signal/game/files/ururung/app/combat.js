@@ -121,8 +121,17 @@ function wordWidth(t,s){
  }
  return widths.get(key)
 }
+// 필살기 띠 아래에서는 성공을 알리는 짧은 말만 거른다. 적의 상태와 공략 안내는 남긴다.
+const compliments=new Set(['필살기 준비!','아슬아슬!','빈틈!','딱 맞았어!','스킬 잇기!',
+ '받아치기!','받아쳤어!','받아쳤다!','받아 굴렸다!','뒤로 휙!','허깨비였지!',
+ '버텼어!','또 버텼어!','꿈쩍 안 해!','끄떡없어!','줄에 쏙!','붕 떴어!','돌기둥이 막았어!']);
+const small=t=>compliments.has(t)||/^(모은 힘 \d+번|그림자 \d+|.+ 친구)!$/.test(t);
+export function cutActive(){return cut.classList.contains('fly')}
+// 필살기를 쓰는 순간 이미 떠 있던 작은 말도 거둔다.
+export function clearPraise(){for(const q of spots)if(q.say&&playing(q.el.anim)&&small(q.el.textContent))q.el.anim.finish()}
 export function num(p,t,c,s=1){
  const say=isNaN(t);
+ if(say&&cutActive()&&small(t))return;
  pv.copy(p).project(X.cam);if(pv.z>1||pv.z< -1||Math.abs(pv.x)>1.05||pv.y>.86||pv.y<-1)return;
  if(say){const q=said[t];if(q&&G.t>=q[0]&&G.t-q[0]<.45&&Math.hypot(p.x-q[1],p.z-q[2])<4)return;said[t]=[G.t,p.x,p.z]}
  // 합쳐서 빈 칸이 있으면 아직 보이는 숫자를 덮어쓰지 않는다.
@@ -313,7 +322,7 @@ function placeLink(r,lines,used,buttons,head,hero,gems){
 }
 export function arrangeText(){
  const flying=playing(shoutAnim),pr=praise.classList.contains('fly')&&praise.getAnimations()[0];
- const banner=cut.classList.contains('fly')&&cut.getAnimations().length;
+ const banner=cutActive()&&cut.getAnimations().length;
  for(let i=spots.length-1;i>=0;i--)if(!playing(spots[i].el.anim))spots.splice(i,1);
  if(!layoutDirty&&!spots.length&&!flying&&!pr&&!banner&&!playing(comboAnim)&&!combo.style.visibility&&!msg.style.visibility)return;
  layoutDirty=false;
@@ -437,6 +446,8 @@ export function stop(ms){if(G.t-lastStop<.1&&ms<=lastMs)return;lastStop=G.t;last
 export function shake(v){if(!calm.on)G.shake=Math.min(1,G.shake+v)}
 let lastFlash=-9;export function flash(c,o=.26,ms=240){if(calm.on||G.t-lastFlash<.5)return;lastFlash=G.t;const f=$('#flash');f.style.background=c;f.animate([{opacity:o},{opacity:0}],{duration:ms})}
 export function slowmo(k,t){G.slow=k;G.slowT=Math.max(G.slowT,t)}
+// 푸른 꽃이나 분홍 불꽃 위에 찍히는 별은 원래 휘도에 맞춘 흰빛으로 그린다.
+export const petal='#ff9499',wispLight='#7ac8ff';
 export function hit(f,dmg,{stopMs=26,kb=2,up=0,color='#fff',size=1.6,sh=.1,from=X.me.pos,big=false,ult=false,snd=true,quiet=false,auto=false}={}){
  if(!f.on)return 0;const fx=X.fx,yaw=dirTo(from,f.pos),p=V(f.pos.x,(f.y||0)+f.h*.5,f.pos.z);if(f===X.boss)p.set(f.pos.x-Math.sin(yaw)*f.r*.8,rnd(1.2,2.8),f.pos.z-Math.cos(yaw)*f.r*.8);
  if(G.fin>G.t){G.fin=0;G.chains++;if(G.charms.has('drum'))later(.15,()=>{const p=X.me.pos,c=X.me.H.g||X.me.H.c;S.heavy(.7);for(const i of[0,1,2])later(i*.06,()=>X.fx.ring(p,5+i*1.6,c,.4));for(const q of near(p,4.6))hit(q,10,{up:7,kb:3,color:'#ffc27a',stopMs:30,quiet:true})})} // 셋째 기술이 실제로 맞아야 연속기 완성
@@ -444,7 +455,8 @@ export function hit(f,dmg,{stopMs=26,kb=2,up=0,color='#fff',size=1.6,sh=.1,from=
  f.flash=f===X.boss?(big?.32:.12):.95;f.shake=.5+Math.min(.5,dmg/40);f.punch?.(big?-6:-3);
  // 한꺼번에 여럿이 맞으면 큰 빛은 둘까지만. 겹치면 영웅과 몬스터가 빛에 묻힌다
  if(big){if(Math.abs(G.t-bigT)>.05){bigT=G.t;bigN=0}bigN++}const lit=big&&bigN<=2;
- fx.star(p,size*(lit?1.8:quiet?.8:1.05),guard?'#cfd6e6':color);if(!quiet)fx.burst(p,lit?18:big?9:6,[color,'#ffffff'],{sp:big?12:7,size:big?.5:.3});if(lit){fx.ball(p,size*.9,color,.22);if(!calm.on)fx.cut(p,rnd(-1,1),size*3.4,.34,color,.16)}
+ const light=guard?'#d6d6d6':color===petal?'#b2b2b2':color===wispLight?'#c0c0c0':color;
+ fx.star(p,size*(lit?1.8:quiet?.8:1.05),light);if(!quiet)fx.burst(p,lit?18:big?9:6,[color,'#ffffff'],{sp:big?12:7,size:big?.5:.3});if(lit){fx.ball(p,size*.9,color,.22);if(!calm.on)fx.cut(p,rnd(-1,1),size*3.4,.34,color,.16)}
  stop(stopMs);shake(sh);if(big)G.fk=Math.max(G.fk,.8);
  const up1=G.time-(G.ct??-1)>=.07||G.time<(G.ct??0);if(!auto||G.combo)G.comboT=2.6;if((up1&&!auto)||ult){G.ct=G.time;G.combo++;if(G.combo>G.best)G.best=G.combo;comboUi()} // 한 번 휘둘러 여럿을 맞혀도 하나로 센다
  if(!ult&&!auto)G.ult=Math.min(1,G.ult+(f===X.boss?.0075:.0062)*(big?2:1));if(!auto&&(up1||ult)&&G.combo%20==0&&G.charms.has('thunder'))thunder();if(!auto&&(up1||ult)&&G.combo%10==0&&G.charms.has('pouch'))G.ult=Math.min(1,G.ult+.05);

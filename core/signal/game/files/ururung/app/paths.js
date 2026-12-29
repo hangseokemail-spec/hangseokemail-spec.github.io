@@ -1,10 +1,10 @@
 // 레벨 4, 8, 12, 16에서 고르는 두 갈래. 원래 기술의 마지막 한 방을 바꿀 뿐 단추, 재사용 시간, 이어 쓰는 박자는 그대로다
 // 피해 합은 원래 기술과 같거나 조금 다르다(표 STAGES.md 가 아니라 review/DESIGN-v0.5.md)
 import * as THREE from 'three';
-import {G,X,V,rnd,clamp,dirTo,fwd,haz,lasting,S16} from './state.js';import {S} from './sound.js';import {lim,cx,hw} from './level.js';import {near,target,crowd,stop,shake,flash,slowmo,hit,num} from './combat.js';import {T} from './fx.js';
+import {G,X,V,rnd,clamp,dirTo,fwd,haz,lasting,S16} from './state.js';import {S} from './sound.js';import {lim,cx,hw} from './level.js';import {near,target,crowd,petal as PK,stop,shake,flash,slowmo,hit,num} from './combat.js';import {T} from './fx.js';
 import {woongFloor,me,at,area,strip,pull,moon,burstFeathers,march,slam,blast,popAll,endLan} from './heroes.js';
 const flat=p=>V(p.x,0,p.z),big=l=>G.gr[l]?1.15:1; // 20, 24레벨에 넓이가 조금 자란다
-const TEAL='#4fe3d8',TL='#aefff4',OR='#ffb03a',OL='#ffe0a0',PK='#ff8fc0',FI='#ffb03a',GN='#d8ff5a';
+const TEAL='#4fe3d8',TL='#aefff4',OR='#ffb03a',OL='#ffe0a0',FI='#ffb03a',GN='#d8ff5a';
 const spot=(d=9,z=3)=>{const t=crowd(d)||target(d);return t?flat(t.pos):at(z)},ok=p=>Math.abs(p.x-cx(p.z))<hw(p.z)+.5;
 // 가까운 상대가 떨어져 있으면 그 자리도 함께, 하나뿐이면 같은 자리를 다시 친다
 const spots=(p,n,r,d=13)=>{const l=[p];for(const f of X.foes.filter(f=>f.on&&f.pos.distanceTo(me().pos)<d).sort((a,b)=>a.pos.distanceTo(p)-b.pos.distanceTo(p)))if(l.length<n&&l.every(q=>q.distanceTo(f.pos)>r*.8))l.push(flat(f.pos));while(l.length<n)l.push(l[0]);return l};

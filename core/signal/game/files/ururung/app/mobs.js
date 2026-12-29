@@ -6,7 +6,10 @@ import {G,X,ENV,DIFF,V,rnd,clamp,dirTo,fwd,angd,fit,later,S16} from './state.js'
 const tipGlow=s=>{s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\nvarying float vTip;').replace('#include <begin_vertex>','#include <begin_vertex>\nvTip=uv.y;');s.fragmentShader=s.fragmentShader.replace('#include <common>','#include <common>\nvarying float vTip;').replace('#include <opaque_fragment>','outgoingLight=mix(outgoingLight,vec3(.72,.55,1.),smoothstep(.55,.8,vTip)*.9);\n#include <opaque_fragment>')};
 // 다섯 조각을 한 덩어리로 묶어 한 번에 그린다
 let crG;const cryG=()=>{if(crG)return crG;const P=[],U=[];for(const[x,z,h,a]of[[0,0,1.5,0],[.32,.1,1,-.45],[-.3,.14,.95,.5],[.05,-.3,.85,0],[.1,.34,.7,0]]){const c=new THREE.Object3D;c.position.set(x*.6,0,z*.6);c.rotation.set(z*1.2,0,a);c.updateMatrix();const g=new THREE.CylinderGeometry(.02,.2,h,5).translate(0,h/2,0).applyMatrix4(c.matrix).toNonIndexed();P.push(...g.attributes.position.array);U.push(...g.attributes.uv.array)}crG=new THREE.BufferGeometry;crG.setAttribute('position',new THREE.Float32BufferAttribute(P,3));crG.setAttribute('uv',new THREE.Float32BufferAttribute(U,2));crG.computeVertexNormals();return crG};
-export function crystal(s){const g=new THREE.Group(),m=new THREE.MeshStandardMaterial({color:0x7a35ff,emissive:0x6a1cff,emissiveIntensity:.75,roughness:.2,flatShading:true});m.onBeforeCompile=tipGlow;g.add(new THREE.Mesh(cryG(),m));g.scale.setScalar(s);g.userData.m=m;return g}
+export function crystal(s){const g=new THREE.Group(),m=new THREE.MeshStandardMaterial({color:0x7a35ff,emissive:0x6a1cff,emissiveIntensity:.75,roughness:.2,flatShading:true,
+ stencilWrite:true,stencilRef:4,stencilWriteMask:4,stencilZPass:THREE.ReplaceStencilOp});
+ // 다른 불투명 물체 다음, 영웅(10) 직전에 그려 깊이를 통과한 수정만 표시한다.
+ m.onBeforeCompile=tipGlow;const mesh=new THREE.Mesh(cryG(),m);mesh.renderOrder=9;g.add(mesh);g.scale.setScalar(s);g.userData.m=m;return g}
 export const KIND={mob:{m:'mob',hp:32,tint:'#c4a8a0'},roll:{m:'mob',hp:36,tint:'#e0a58a'},run:{m:'mob',hp:9,tint:'#e0a58a'},king:{m:'mob',hp:540,tint:'#d8b0a0',big:1,drop:15},burr:{m:'burr',hp:42,tint:'#e8e2d8'},bat:{m:'bat',hp:25,tint:'#ffffff',fly:1.35},toad:{m:'toad',hp:170,tint:'#f2efe8',heavy:1}};
 // 스테이지마다 새 졸개를 더한다. 쓰는 법은 STAGES.md
 export const reg=(k,d)=>{KIND[k]=d};
@@ -29,7 +32,9 @@ export class Mob{
   if(this.hp<=0)this.free()}
  unwarn(){if(this.w){for(const e of this.w)e.kill=1;this.w=null}}
  free(){ // 수정이 깨지면 제정신이 들어 신나게 날아간다
-  if(!this.on)return;this.on=false;this.st='calm';this.cT=0;this.unwarn();if(this.cr)this.b.remove(this.cr);this.K.free?.(this);const fx=X.fx,p=V(this.pos.x,this.y+this.sz*.6,this.pos.z);S.pop(G.kills%8);fx.burst(p,this.big?46:14,['#b48cff','#fff'],{sp:this.big?14:9,size:.36*Math.max(.8,this.sz)});fx.star(p,3*this.sz,'#d9b8ff',.2);G.kills++;G.left--;
+  if(!this.on)return;this.on=false;this.st='calm';this.cT=0;this.unwarn();if(this.cr)this.b.remove(this.cr);this.K.free?.(this);const fx=X.fx,p=V(this.pos.x,this.y+this.sz*.6,this.pos.z);S.pop(G.kills%8);fx.burst(p,this.big?46:14,[this.cr?'#b48cff':'#a1a1a1','#fff'],{sp:this.big?14:9,size:.36*Math.max(.8,this.sz)});
+  // 수정 파편만 보라로 두고, 큰 별은 같은 밝기의 무채색으로 그린다.
+  fx.star(p,3*this.sz,'#c6c6c6',.2);G.kills++;G.left--;
   const a=dirTo(X.me.pos,this.pos)+rnd(-.4,.4),q=this.big||this.hvy?5:rnd(9,16);this.vy=this.big||this.hvy?9:rnd(8,13);this.v.set(Math.sin(a)*q,0,Math.cos(a)*q);this.tum=rnd(10,20);
   if(G.left<=0&&G.phase=='fight'){this.last=1;this.v.set((X.me.pos.x-this.pos.x)*.7,0,13);this.vy=12}
   if(this.big){S.crack();shake(.8);stop(170);slowmo(.3,.6);fx.ring(this.pos,7,'#ffe36b',.5);fx.ball(p,3,'#ffe36b',.35)}
@@ -59,7 +64,7 @@ export class Mob{
  // 하늘에서 맴돌다가 줄을 따라 내리꽂는다
  bat(dt,d,a){if(this.st=='go'){const w=a+Math.sin(G.t*.9+this.ph)*1.3,q=d>5?4.4:d<3?-3.4:1.4;this.yaw=a;this.v.lerp(fwd(w,q),Math.min(1,dt*3));if(this.t<=0&&d<8&&aiming()<Math.min(3,ST.cap||3)){this.st='aim';this.t=.8;this.dir=a;this.w=fx1('line',this.pos.clone(),a,.95,8,.8);S.flap()}}
   else if(this.st=='aim'){this.yaw=this.dir;this.pitch=-.5;this.v.multiplyScalar(.8);this.dive=1.25;if(this.t<=0){this.w=null;this.st='swoop';this.t=.5;S.dodge()}}
-  else{this.pitch=.55;this.dive=.42;this.v.copy(fwd(this.dir,16));if(Math.random()<.7)X.fx.p(this.pos.x,this.y+.4,this.pos.z,0,0,0,.25,.5,'#6a7aff');if(d<1.05)hurt(this.pos);if(this.t<=0){this.st='go';this.open=.65;this.t=rnd(1.3,2.4);this.pitch=0;this.dive=1;this.v.multiplyScalar(.2)}}}
+  else{this.pitch=.55;this.dive=.42;this.v.copy(fwd(this.dir,16));if(Math.random()<.7)X.fx.p(this.pos.x,this.y+.4,this.pos.z,0,0,0,.25,.5,'#368fc1');if(d<1.05)hurt(this.pos);if(this.t<=0){this.st='go';this.open=.65;this.t=rnd(1.3,2.4);this.pitch=0;this.dive=1;this.v.multiplyScalar(.2)}}}
  // 앞이 바위라 단단하다. 뛰어올라 내려찍은 뒤가 빈틈
  toad(dt,d,a){if(this.st!='jump')this.yaw+=angd(a,this.yaw)*Math.min(1,dt*(this.st=='rest'?0:1.7));if(this.st=='rest'){if(this.t<=0){this.st='go';this.t=rnd(.5,1)}}
   else if(this.st=='go'&&this.t<=0&&aiming()<Math.min(4,ST.cap||4)){this.st='aim';this.t=.95;const q=Math.min(d,6);this.to=V(this.pos.x+Math.sin(a)*q,0,this.pos.z+Math.cos(a)*q);lim(this.to,1);this.w=fx1('circle',this.to.clone(),0,2.2,0,1.4);S.warn()}

@@ -24,6 +24,15 @@ X.grow=h=>{const s=state(),l=lvOf(h,s).lv,p=picks(h);G.lv=l;G.eq=eqOf(h,s);for(c
  const nx=BR.find(b=>b>l&&(b>8||G.eq.includes(b/4-1)));taste=nx&&nx-l<=3?nx:null;if(G.pre)later(1.1,()=>{if(G.mode=='fight'&&G.phase=='walk')X.onCharm()})};
 // 곧 열릴 갈래를 셋째 싸움터부터 미리 써 본다
 X.taste=i=>{if(!taste||i<2)return;const w=1+(i&1);G.pt[taste]=w;const n=PATHS[X.me.k][taste][w][0];later(1.5,()=>{if(G.mode=='fight')say(`맛보기: ${taste}레벨에 배울 「${n}」${taste==16?', 필살기로 써 봐요':taste==12?', 기본 공격을 해 봐요':`, ${G.eq.indexOf(taste/4-1)?'둘째':'첫'} 단추를 세 번 눌러요`}`,4)})};
-export function growTick(dt){const m=X.me;if(!m)return;if(rain)X.trails[m.k].m.material.color.copy(rc.setHSL(G.t*.5%1,.9,.62));
+export function growTick(dt){const m=X.me;if(!m)return;if(rain){
+  // 무지개 궤적의 파랑과 빨강 사이를 같은 휘도의 은빛으로 잇는다.
+  rc.setHSL(G.t*.5%1,.9,.62);
+  const g=Math.min(rc.r,rc.b);
+  if(rc.g<g){
+   const y=.2126*rc.r+.7152*rc.g+.0722*rc.b,k=y/(y+.7152*(g-rc.g));
+   rc.g=g;rc.multiplyScalar(k)
+  }
+  X.trails[m.k].m.material.color.copy(rc)
+ }
  if(G.foot&&m.st=='idle'&&Math.hypot(m.v.x,m.v.z)>2&&(G.fT=(G.fT||0)-dt)<=0){G.fT=.09;X.fx.p(m.pos.x+rnd(-.25,.25),.12,m.pos.z+rnd(-.25,.25),rnd(-.4,.4),rnd(.3,.9),rnd(-.4,.4),.75,.34,G.foot[Math.random()*2|0],0)}}
 export {TEAM,LEARN,knows,apply,level};

@@ -19,8 +19,8 @@ const rnd=(a,b)=>a+Math.random()*(b-a), add={...behindHero,transparent:true,dept
 // 부채꼴 고리(베기 궤적)
 function arcGeo(r0,r1,ang,n=28){const p=[],u=[],ix=[];for(let i=0;i<=n;i++){const a=(i/n-.5)*ang,s=Math.sin(a),c=Math.cos(a);p.push(s*r0,0,c*r0,s*r1,0,c*r1);u.push(i/n,1,i/n,0);if(i<n){const k=i*2;ix.push(k,k+1,k+2,k+1,k+3,k+2)}}const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(p,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(u,2));g.setIndex(ix);return g}
 // 불투명 물체의 깊이 검사를 통과한 영웅만 첫 비트에 남긴다.
-// 투명 목록에서 뒤늦게 깊이를 쓰는 물체는 통과한 화소에서 이 비트를 지운다.
-export const coverHero={stencilWrite:true,stencilWriteMask:1,stencilZPass:THREE.ZeroStencilOp};
+// 영웅(1)이나 수정(4) 앞에서 뒤늦게 깊이를 쓰는 물체는 해당 표시를 지운다.
+export const coverHero={stencilWrite:true,stencilWriteMask:1|4,stencilZPass:THREE.ZeroStencilOp};
 // 카메라 쪽에서 몸을 가리는지 약 30Hz로 짐작한다. 마지막 화소 선택은 깊이와 스텐실이 맡는다.
 function coverProbe(hero){
  const rays=[],bones=hero.bones,seen={body:0,ring:0};
@@ -99,14 +99,14 @@ export function heroMask(hero){
  root.traverse(o=>{
   if(!o.isMesh||o.material.transparent)return;
   if(o.isSkinnedMesh)body=o;
-  Object.assign(o.material,{stencilRef:1,stencilWriteMask:1,stencilZPass:THREE.ReplaceStencilOp});
+  Object.assign(o.material,{stencilRef:1,stencilWriteMask:1|4,stencilZPass:THREE.ReplaceStencilOp});
   parts.push(o);
  });
  // 그리기 버퍼 속 중심, 한 변의 역수, CSS 한 화소의 길이.
  const frame=new THREE.Vector4(),opacity={value:0};
  const shade=new THREE.SkinnedMesh(body.geometry,new THREE.ShaderMaterial({
   transparent:true,depthWrite:false,depthFunc:THREE.GreaterDepth,
-  stencilWrite:true,stencilFunc:THREE.EqualStencilFunc,stencilRef:0,stencilFuncMask:3,
+  stencilWrite:true,stencilFunc:THREE.EqualStencilFunc,stencilRef:0,stencilFuncMask:1|2|4,
   stencilWriteMask:2,stencilZPass:THREE.InvertStencilOp,
   uniforms:{tint:{value:new THREE.Color(color)},sil:{value:maskMap.texture},frame:{value:frame},opacity},
   vertexShader:`#include <skinning_pars_vertex>
@@ -134,11 +134,14 @@ export function heroMask(hero){
    void main(){
     if(height<=.35)discard;
     vec2 uv=(gl_FragCoord.xy-frame.xy)*frame.z+.5;
-    float cream=edge(uv,2.*frame.w),line=edge(uv,2.75*frame.w);
+    // 몸의 실루엣 안에서 바깥부터 짙은 선 1px, 크림색 2px, 안쪽 선 .75px.
+    float cream=edge(uv,3.*frame.w),line=edge(uv,3.75*frame.w);
+    float outer=edge(uv,frame.w);
     gl_FragColor=vec4(tint,.65);
     #include <colorspace_fragment>
     gl_FragColor=mix(gl_FragColor,vec4(.105,.13,.15,.88),line);
     gl_FragColor=mix(gl_FragColor,vec4(1.,.957,.839,.98),cream);
+    gl_FragColor=mix(gl_FragColor,vec4(.07,.09,.12,1.),outer);
     gl_FragColor.a*=opacity*smoothstep(.35,.6,height);
    }`
  }));
@@ -180,6 +183,8 @@ export function heroMask(hero){
    maskCam.matrixWorld.copy(cam.matrixWorld);maskCam.matrixWorldInverse.copy(cam.matrixWorldInverse);
    maskCam.projectionMatrix.set(x,0,0,-x*center.x,0,y,0,-y*center.y,0,0,1,0,0,0,0,1).multiply(cam.projectionMatrix);
    const previous=rn.getRenderTarget();
+   // 앞 화면의 그림자를 그리며 이미 올린 뼈를 그대로 쓰지 않게, 지금 자세를 다시 올린다.
+   body.skeleton.update();
    stamp.visible=true;
    try{rn.setRenderTarget(maskMap);rn.render(maskScene,maskCam)}
    finally{rn.setRenderTarget(previous);stamp.visible=false}

@@ -3,7 +3,7 @@ import * as THREE from 'three';
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';import {MeshoptDecoder} from 'three/addons/libs/meshopt_decoder.module.js';
 import {$,V,dirTo as gdir,rnd,clamp,calm,fresh,G,X,DIFF,ENV,inp,later,runLater,clearLater,runHaz,cutHaz,fit} from './state.js';
 import {FX,Trail,heroMask} from './fx.js';import {S} from './sound.js';import {Actor,skin} from './actor.js';import {World,ST,useStage,cx,lim} from './level.js';
-import {HERO,WEAPON} from './moves.js';import {ATK,bigHammer,ballsUpd,initSkills,skill,skillUpd,slotsUpd,dodge,endLan} from './heroes.js';import {shotsUpd,Mob} from './mobs.js';import {heal,say,dropCombo,resetCombat,arrangeText} from './combat.js';
+import {HERO,WEAPON} from './moves.js';import {ATK,bigHammer,ballsUpd,initSkills,skill,skillUpd,slotsUpd,dodge,endLan} from './heroes.js';import {shotsUpd,Mob} from './mobs.js';import {heal,say,dropCombo,resetCombat,arrangeText,clearPraise} from './combat.js';
 import {ui,uiTick,buildHud,heroHud} from './ui.js';import {stageUpd,resetStage,pick,bossIn} from './stage.js';import {showEnd,showTitle,initMenu} from './menu.js';import {view} from './view.js';import './paths.js';import './skills2.js';import {ic} from './moves.js';import {growTick} from './grow.js';import {palsClear,palsUpd,palIn,yard} from './pals.js';import {cleared} from './grow.js';import {hazWarm} from './hazards.js';
 const rn=new THREE.WebGLRenderer({canvas:$('#c'),antialias:true,stencil:true,powerPreference:'high-performance'});let PR=Math.min(devicePixelRatio||1,2);rn.setPixelRatio(PR);rn.shadowMap.enabled=true;rn.shadowMap.type=THREE.PCFShadowMap;rn.toneMapping=THREE.NoToneMapping;
 const scene=X.scene=new THREE.Scene(),cam=X.cam=new THREE.PerspectiveCamera(46,1,.1,140),fx=X.fx=new FX(scene);
@@ -77,7 +77,7 @@ X.onUlt=(m,n)=>{const c=$('#cut');c.innerHTML=`<img src="assets/${m.k}.webp" alt
  // 정사각형 초상화의 두 눈과 글 테두리를 비워 두고 넘치는 이름만 줄인다.
  const [img,b]=c.children,w=b.offsetWidth,room=b.offsetLeft+w-img.offsetLeft-img.offsetHeight*.74-8;
  if(w>room)b.style.transform=`scale(${room/w})`;
- c.classList.add('fly');document.body.classList.add('dark');later(m.sk.def.T-.4,()=>document.body.classList.remove('dark'))};
+ clearPraise();c.classList.add('fly');document.body.classList.add('dark');later(m.sk.def.T-.4,()=>document.body.classList.remove('dark'))};
 X.onCharm=()=>{G.mode='charm';S.heat(0);const l=pick();$('#cards').innerHTML=l.map(c=>`<button data-c="${c.k}" style="--k:${c.c||HERO[c.h].c}">${c.s?`<i class="sv">${c.s}</i>`:`<i class="ic" style="--ic:${ic(c.h,c.i)}"></i>`}<b>${c.n}</b><span>${c.d}</span></button>`).join('');$('#charm').hidden=false};
 $('#cards').onclick=e=>{const b=e.target.closest('button');if(!b)return;S.chain(1);G.charms.add(b.dataset.c);if(b.dataset.c=='cake')heal(2);$('#charm').hidden=true;G.mode='fight';S.heat(1);X.fx.pillar(X.me.pos,1.2,6,'#ffd84d',.6);X.fx.ring(X.me.pos,4,'#ffd84d',.5);$('#fwd').classList.add('on');if(G.pre&&--G.pre)later(.4,()=>{if(G.mode=='fight'&&G.phase=='walk')X.onCharm()})};
 export const pause=v=>{if(v&&G.mode!='fight'&&G.mode!='intro')return;G.pause=v;$('#pause').hidden=!v;inp.atk=false;S.duck(v?-14:0,v?9999:.3)};
@@ -173,7 +173,7 @@ addEventListener('contextmenu',e=>e.preventDefault());for(const n of['gesturesta
 initMenu({begin,title,choose,pause,setStage,demo});
 // 불러오는 동안 모든 스킬과 졸개, 보스를 한 번씩 꺼내 그림과 셰이더를 미리 만든다. 놀이 중에 처음 나올 때 멈칫하지 않게
 let hot=false,hot0=false;async function warm(st){const done=new Set,ready=()=>{scene.traverse(o=>{for(const m of[].concat(o.material||[]))if(m.map&&!done.has(m.map)){done.add(m.map);if(m.map.image)rn.initTexture(m.map)}});rn.compile(scene,cam)},wait=()=>new Promise(r=>setTimeout(r));
- fx.stones.warm(world.mesh('gate'));
+ fx.stones.warm(world.mesh('gate'),rn);
  // 다른 필살기를 골랐어도 기본 망치의 두 재질 조합을 미리 준비한다.
  if(!hot){const g=bigHammer();scene.add(g);try{ready()}finally{scene.remove(g)}}
  // 첫 준비 화면에서만 같은 재질의 돌조각으로 바위와 껍데기의 그림자도 미리 그린다.

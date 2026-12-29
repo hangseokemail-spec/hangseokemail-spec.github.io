@@ -51,25 +51,73 @@ function crag(n){
  return geo;
 }
 
-// 모든 돌에 같은 화면 화소 기준 8×8 순서를 쓴다. 겹친 돌도 같은 곳이 뚫린다.
-// 비운 화소에는 색, 깊이, 스텐실을 쓰지 않는다. 그림자 재질에는 넣지 않는다.
-const dots=`
-float stoneRank(vec2 p){
- vec2 b=mod(floor(p),2.0);
- return 2.0*abs(b.x-b.y)+b.y;
+// 첫 준비 때 한 번 만든다. 타일 가장자리도 이웃으로 보고, 붐비는 점을 빈 곳으로 옮긴다.
+// 고정된 씨앗을 써서 게임의 난수와 무관하고, 매 프레임 같은 화소가 같은 순서로 열린다.
+function blueRanks(){
+ const n=64,total=n*n,start=total/8;
+ const rank=new Uint8Array(total),density=new Float64Array(total),order=new Uint16Array(total);
+ const weight=[];
+ for(let y=-5;y<=5;y++)for(let x=-5;x<=5;x++)weight.push(Math.exp(-(x*x+y*y)/2.42));
+ let seed=7421;
+ for(let i=0;i<total;i++){
+  seed=(Math.imul(seed,1664525)+1013904223)>>>0;
+  const j=Math.floor(seed/4294967296*(i+1));
+  order[i]=order[j];order[j]=i;
+ }
+ function update(p,delta){
+  const x=p%n,y=Math.floor(p/n);
+  let k=0;
+  for(let j=y-5;j<=y+5;j++){
+   const row=(j&(n-1))*n;
+   for(let i=x-5;i<=x+5;i++)density[row+(i&(n-1))]+=delta*weight[k++];
+  }
+ }
+ // order 앞쪽은 이미 채운 점, 뒤쪽은 빈 점이다.
+ let count=start;
+ for(let i=0;i<count;i++)update(order[i],1);
+ function move(add){
+  const end=add?total:count;
+  let best=add?count:0;
+  for(let i=best+1;i<end;i++){
+   const d=density[order[i]];
+   if(add?d<density[order[best]]:d>density[order[best]])best=i;
+  }
+  const at=add?count++:--count,p=order[best];
+  order[best]=order[at];order[at]=p;
+  update(p,add?1:-1);
+  return p;
+ }
+ for(let i=0;i<start;i++)if(move(false)===move(true))break;
+ // 성긴 쪽은 가장 빽빽한 점부터 덜어 내고, 나머지는 가장 빈 곳부터 채운다.
+ const initial=density.slice();
+ while(count)move(false);
+ density.set(initial);count=start;
+ while(count<total)move(true);
+ for(let i=0;i<total;i++)rank[order[i]]=Math.floor(i*256/total);
+ return rank;
 }
-void stoneCut(float amount){
+
+// 화면의 실제 화소에 고정한다. 모든 돌이 같은 순서를 써서 겹쳐도 구멍이 메워지지 않는다.
+// MSAA가 있으면 한 화소 안에서 먼저 나누고, 한 샘플보다 작은 나머지만 이웃 화소에 분산한다.
+const dots=`
+uniform sampler2D stoneRanks;
+uniform float stoneSamples;
+void stoneCut(float amount,inout float alpha){
  if(amount<=0.0)return;
- vec2 p=gl_FragCoord.xy;
- float rank=16.0*stoneRank(p)+4.0*stoneRank(p*.5)+stoneRank(p*.25);
- if(rank+.5>64.0-42.0*smoothstep(0.0,1.0,amount))discard;
+ float samples=(1.0-(42.0/64.0)*smoothstep(0.0,1.0,amount))*stoneSamples;
+ ivec2 pixel=ivec2(gl_FragCoord.xy)&ivec2(63);
+ float threshold=(texelFetch(stoneRanks,pixel,0).r*255.0+.5)/256.0;
+ float keep=floor(samples)+step(threshold,fract(samples));
+ if(keep<.5)discard;
+ alpha=keep/stoneSamples;
 }`;
-function cutShader(s,uniform){
+function cutShader(s,pattern,uniform){
+ Object.assign(s.uniforms,pattern);
  if(uniform)s.uniforms.stoneCover=uniform;
  else s.vertexShader='attribute float stoneFade; varying float stoneCover;\n'+s.vertexShader
   .replace('#include <begin_vertex>','#include <begin_vertex>\nstoneCover=stoneFade;');
  s.fragmentShader=(uniform?'uniform':'varying')+' float stoneCover;\n'+dots+'\n'+s.fragmentShader
-  .replace('#include <alphatest_fragment>','#include <alphatest_fragment>\nstoneCut(stoneCover);');
+  .replace('#include <alphatest_fragment>','#include <alphatest_fragment>\nstoneCut(stoneCover,diffuseColor.a);');
 }
 function fadeBuffer(mesh){
  const a=new THREE.InstancedBufferAttribute(new Float32Array(mesh.instanceMatrix.count),1);
@@ -153,16 +201,22 @@ export class Stones{
   this.mine=new Uint8Array(rock.count);this.chipFade=fadeBuffer(rock);
   this.chipShape=[new THREE.Vector4(0,0,0,1)];
  }
- warm(gate){
+ warm(gate,renderer){
   const mat=this.material;
   if(mat.map)return;
+  const gl=renderer.getContext(),samples=Math.max(1,gl.getParameter(gl.SAMPLES));
+  const ranks=new THREE.DataTexture(blueRanks(),64,64,THREE.RedFormat);
+  ranks.needsUpdate=true;
+  renderer.initTexture(ranks);
+  this.pattern={stoneRanks:{value:ranks},stoneSamples:{value:samples}};
+  mat.alphaToCoverage=samples>1;
   mat.map=grain(gate.material.map.image);
   mat.onBeforeCompile=s=>{
    s.vertexShader='attribute float stoneGrain; varying float vGrain;\n'+s.vertexShader
     .replace('#include <uv_vertex>','#include <uv_vertex>\nvGrain = stoneGrain;');
    s.fragmentShader='varying float vGrain;\n'+s.fragmentShader
     .replace('#include <map_fragment>','diffuseColor.rgb *= 1.0 + vGrain * (texture2D(map, vMapUv).r * (255.0 / 128.0) - 1.0);');
-   cutShader(s);
+   cutShader(s,this.pattern);
   };
   mat.needsUpdate=true;
  }
@@ -176,7 +230,8 @@ export class Stones{
   for(const part of g.children){
    const cover=part.userData.cover={value:0};
    part.userData.points=profile(part.geometry);
-   part.material.onBeforeCompile=s=>cutShader(s,cover);
+   part.material.alphaToCoverage=this.material.alphaToCoverage;
+   part.material.onBeforeCompile=s=>cutShader(s,this.pattern,cover);
   }
  }
  // 기존 이동, 회전, 수명은 원래 물체가 맡고, 같은 모양끼리 한 번에 그린다.
