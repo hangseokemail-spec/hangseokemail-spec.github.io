@@ -74,10 +74,11 @@ td.n{text-align:right;font-weight:700}tr.go{cursor:pointer}tr.go:hover td{backgr
 @media (max-width:560px){.qk{padding:7px 0 0 8px;height:98px}.qk b{font-size:14px;white-space:nowrap}.qk b+span{font-size:13px;margin-left:5px;white-space:nowrap}.qk em{font-size:13px}.qk.nr .a{flex-wrap:wrap}.qk.nr em{flex:0 0 100%}.qk.nr strong{font-size:19px;margin:0}.qk.nr b{flex:0 0 100%}.qk.nr b+span{margin:0}.qk strong{font-size:19px;margin:0 5px}.qk.on strong{font-size:36px;margin:0 6px}.qk u{font-size:.7em}.qk.nr strong u{font-size:13px}.qk.nr.on strong{font-size:27px;line-height:1.05;margin:0}}
 </style></head><body>
 <header class="top"><div class="r1"><span class="co">실적 레이더<small id="asof"></small></span><div class="srch"><input id="q" placeholder="회사 찾기 — 이름·티커" autocomplete="off" aria-label="회사 찾기"><div class="sug" id="sug" hidden></div></div><button class="gear" id="gear" aria-label="설정" title="설정(풀이 모델)">⚙</button></div>
-<nav class="tabs" id="tabs"><button data-p="f0" class=on><i>1</i>실적 흐름</button><button data-p="f2"><i>2</i>기업 간 연결</button><button data-p="f3"><i>3</i>업종 지도</button><button data-p="f4"><i>4</i>주간 총평</button><button data-p="f1"><i>5</i>발표 일정</button></nav></header>
+<nav class="tabs" id="tabs"><button data-p="f0" class=on><i>1</i>실적 흐름</button><button data-p="f2"><i>2</i>기업 간 연결</button><button data-p="f3"><i>3</i>업종 지도</button><button data-p="f4"><i>4</i>주간 총평</button><button data-p="f1"><i>5</i>발표 일정</button><button data-p="f5"><i>6</i>kick</button></nav></header>
 <!-- 이전·가판대 단추 — 공용 home.js 머리줄 모드, 지우지 마세요 -->
 <script src="/home.js?v=1222a" data-head-into=".top .r1"></script>
 <section class="pg on" id="f0"></section>
+<section class="pg" id="f5"></section>
 <section class="pg" id="f1" style="grid-template-columns:minmax(0,1.7fr) minmax(0,1fr)"></section>
 <section class="pg" id="f4"></section>
 <section class="pg" id="f2" style="grid-template-rows:auto minmax(0,1fr)"></section>
@@ -373,6 +374,8 @@ document.addEventListener('click',e=>{
 function redraw(){if($('#f3').classList.contains('on'))drawWeb();drawSc();drawNet();drawWk()}
 addEventListener('keydown',e=>{if(e.key==='Escape')$('#shx')?.remove()});
 addEventListener('resize',()=>{clearTimeout(window._r);window._r=setTimeout(redraw,150)});
-const h0=(location.hash||'').slice(1);if(/^f[0-4]$/.test(h0))go(h0);
+const h0=(location.hash||'').slice(1);if(/^f[0-5]$/.test(h0))go(h0);
 const m=(location.hash||'').match(/^#m=(\w+)/);if(m&&CH.find(x=>x.id===m[1])){CUR=CH.find(x=>x.id===m[1]);go('f3');document.querySelectorAll('[data-ch]').forEach(x=>x.classList.toggle('on',x.dataset.ch===m[1]))}
-</script></body></html>
+</script>
+<!--__KICK__-->
+</body></html>
