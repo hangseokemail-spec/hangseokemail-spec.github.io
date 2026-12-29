@@ -27,8 +27,9 @@
     | 원인 | 규칙 |
     |---|---|
     | 저장소 작업 사본의 .git | 처음 받을 때부터 백업 거울의 객체를 빌려 쓰고(`runner.ensure_repo`), 거울을 매시 새로 고쳐(`refresh_mirrors`) 새로 온 것도 덜어 냄(`share`) |
-    | 저장소 작업 사본의 파일 | 드물게 도는 작업(`rest` 목록)은 3시간 쉬면 작업 파일을 치움. 다음 회차가 스스로 펼침. 아침 발행 작업은 넣지 않음 |
-    | 백업 거울 | **지우지 않는다** — 사본들이 빌려 쓴다. 없어지면 `runner.lost_alternate`가 알아채고 사본을 새로 받고, 거울은 03시 backup-repos가 다시 만든다. 커지면 `core/ops/repo_growth.py <거울> <일수>`로 어느 폴더 때문인지 본다. 500MB 넘게 늘면 깃허브가 새로 묶어 준 팩으로 갈아 끼우고(`fit_mirror`, 서버에서 gc를 돌리지 않음), 조종 사본(hub)도 그 팩을 하드 링크로 함께 쓴다(`link_control`). 둘 다 03~09시와 CPU가 모자랄 때(steal 20% 이상)는 쉼. 바로 하려면 `disk.py fit <저장소>` |
+    | 저장소 작업 사본의 파일 | 드물게 도는 작업(`rest` 목록)과 쓰는 작업이 모두 꺼진 사본은 3시간 쉬면 작업 파일을 치움. 다음 회차가 스스로 펼침. 아침 발행 작업은 넣지 않음 |
+    | 백업 거울 | **지우지 않는다** — 사본들이 빌려 쓴다. 없어지면 `runner.lost_alternate`가 알아채고 사본을 새로 받고, 거울은 03시 backup-repos가 다시 만든다. 커지면 `core/ops/repo_growth.py <거울> <일수>`로 어느 폴더 때문인지 본다. 500MB 넘게 늘면 깃허브가 새로 묶어 준 팩으로 갈아 끼우고(`fit_mirror`, 서버에서 gc를 돌리지 않음), 조종 사본(hub)도 그 팩을 하드 링크로 함께 쓴다(`link_control`). 갈아 끼우기는 03시 백업 바로 앞 01~02시대에만 한다(다른 때 하면 옛 팩이 다음 백업까지 남아 두 벌이 됨). CPU가 모자랄 때(steal 20% 이상)는 쉼. 바로 하려면 `disk.py fit <저장소>` |
+    | 프로그램의 옛 판 | `offload.json`의 `versions` 자리에서 지금 쓰는 판만 남김(그록 CLI가 새 판마다 240MB) |
     | 리포트 원문, AI CLI 대화, 실행 기록 | 날짜 지나면 드라이브로(`move` 목록) |
     | 임시 파일 | 48시간, 다 올라간 저장소 사본은 3시간 |
     | 앱의 옛 판(root 몫) | `core/ops/tidy_root.py --auto` — 갈래마다 최근 것 하나는 남기고 3일 지난 것을 드라이브로(일요일, 서버 예약 `seoks-tidy.timer`). 키가 든 백업은 건너뜀 |
@@ -60,4 +61,6 @@
 
 ## 6. 허브 안쪽 기록 → 드라이브 (12/11 19:38 석스님 "사이트 파일도 너무 많은데.. 이거 구글 드라이브 충분히 활용하고")
 - 서버 `hub-archive`(매주 일 03:40, `core/storage/hub_archive.py`): 다 끝난 기록(신호 편지 done·B 일감 done·B 결과·회신·일감 통로 req/out) 중 **30일** 지난 것을 달마다 tar.gz로 묶어 드라이브 `AI/원장 보관/허브/<YYYY>/<MM>/`에 올리고 md5가 같을 때만 저장소에서 지움(목록 `core/storage/hub_archive.jsonl`). 이 기록들은 1절의 '90일'보다 짧게 둔다.
+- 서버 `github-tidy`(매주 일 11:40, `core/storage/branch_tidy.py`, 12/30 06:02 석스님 "깃허브 옛날 버전 것들은 다 지우고 필요해 보이는건 구글 드라이브 백업"): 모든 저장소의 옛 가지를 지운다. 합쳐진 것은 3일, 안 합쳐진 것은 7일(claude/ 아닌 이름은 14일) 지난 뒤. main에 없는 커밋은 먼저 드라이브 `AI/Seoks App/백업/깃허브 옛 가지/`에 올려 md5가 맞을 때만. 열린 PR, 작업표와 지침이 이름을 부르는 가지, 자료 가지, 키로 보이는 것이 든 가지는 남긴다. 지운 목록은 비공개 장부 `ops/github_tidy/`, 되살리기는 `branch_tidy.py restore`. 세기만 하려면 `core/runner/kick/github-tidy.txt` 끝줄에 `dry`.
+- 서버 `results-media`(매일 02:20): 결과 그림을 드라이브에 올리고, 7일 지난 것은 드라이브와 md5가 같을 때만 저장소에서 지운다. 어느 파일이 드라이브 어디에 있는지는 `core/storage/results_media.json`.
 - seoks.app 배포 묶음에서는 허브 안쪽 기록(core/signal·orders·agents·b·claims·runner 등 20곳)과 .py를 아예 싣지 않는다(`core/tools/deploy_cf.py` `HUB_INTERNAL`) — 1만 4천 개 → 약 1만 2천 개.

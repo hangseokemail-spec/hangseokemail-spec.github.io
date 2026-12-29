@@ -1,18 +1,21 @@
 #!/usr/bin/env python3
 """일감 결과의 그림·영상(core/b/results)을 드라이브에도 올리고, 어디 있는지 적어 두기 — 2026-12-23 전략실 편지 1007-2.
 
-허브를 받는 양의 큰 몫이 결과 그림이라, 먼저 드라이브에 올리는 길을 만든다. **여기서는 아무것도 지우지 않는다**
-(대조가 끝난 뒤 무엇을 지울지는 따로 정함. 30일 지난 결과를 묶어 옮기는 일은 hub_archive.py).
+허브를 받는 양의 큰 몫이 결과 그림이라 드라이브에 올려 둔다. run은 올리기만 하고, prune이 저장소에서 지운다
+(석스님 12/30 06:02 "깃허브 옛날 버전 것들은 다 지우고 필요해 보이는건 구글 드라이브 백업"). 30일 지난 결과를 묶어 옮기는 일은 hub_archive.py.
 
   python3 core/storage/results_media.py run --hub . [--remote 'seoks-drive:AI/원장 보관/허브/결과 그림'] [--dry]
+  python3 core/storage/results_media.py prune --hub . [--days 7] [--dry]   날짜 폴더가 7일 지났고, 지금 드라이브에 md5가 같은 것이 있고, 코드가 부르지 않는 것만
   python3 core/storage/results_media.py selftest
 
 목록 core/storage/results_media.json: {경로: {md5, size, id}} — md5가 드라이브와 같은 것만 적는다.
 보기: https://drive.google.com/file/d/<id>/view (석스님 계정만 열림 — 공유 주소는 만들지 않음).
 """
+import datetime as dt
 import hashlib
 import json
 import os
+import re
 import subprocess
 import sys
 import tempfile
@@ -87,6 +90,51 @@ def run(hub, remote, dry=False):
     return 0 if len(ok) == len(todo) else 1
 
 
+def called(hub, rels):
+    """코드와 화면이 부르는 그림(파일 이름이나 그 폴더를 적은 곳이 있으면 부르는 것으로 본다). 문서와 기록에 적힌 것은 치지 않는다."""
+    names, dirs = {}, {}
+    for r in rels:
+        names.setdefault(os.path.basename(r), set()).add(r)
+        d = os.path.dirname(r)
+        while d.count('/') >= 4:   # core/b/results/<날짜>/<일>까지
+            dirs.setdefault(d, set()).add(r)
+            d = os.path.dirname(d)
+    pat = '\n'.join([*names, *dirs]) + '\n'
+    r = subprocess.run(['git', '-C', hub, 'grep', '-I', '-h', '-F', '-f', '-', '--', '*.py', '*.js', '*.mjs', '*.html', '*.css', '*.sh', '*.json', '*.yml',
+                        ':(exclude)core/b', ':(exclude)core/signal', ':(exclude)core/storage', ':(exclude)core/ops', ':(exclude)core/agents'],
+                       input=pat, capture_output=True, text=True, timeout=300)
+    if r.returncode > 1:
+        raise RuntimeError('부르는 곳을 못 찾아봄')
+    out = set()
+    for k, v in [*names.items(), *dirs.items()]:
+        if k in r.stdout:
+            out |= v
+    return out
+
+
+def prune(hub, remote, days=7, dry=False, today=None):
+    today = today or dt.datetime.now(dt.timezone(dt.timedelta(hours=9))).date()
+    book, old = load(hub), {}
+    for rel, v in scan(hub).items():
+        m = re.match(re.escape(ROOT) + r'/(20\d\d)-?(\d\d)-?(\d\d)/', rel)
+        if m and (today - dt.date(*map(int, m.groups()))).days > days and (book.get(rel) or {}).get('md5') == v['md5']:
+            old[rel] = v
+    old = {k: v for k, v in old.items() if k not in called(hub, old)} if old else {}
+    if not old:
+        print('지울 결과 그림 없음')
+        return 0
+    ls = subprocess.run(['rclone', 'lsjson', remote, '-R', '--hash', '--files-only'], capture_output=True, text=True, timeout=600)
+    if ls.returncode:
+        print('드라이브 목록을 못 읽음, 지우지 않음')
+        return 1
+    ok = matched(old, json.loads(ls.stdout or '[]'))
+    if not dry:
+        for rel in ok:
+            os.remove(os.path.join(hub, rel))
+    print(f"{'(시험) ' if dry else ''}{days}일 지난 결과 그림 {len(ok)}개 {sum(v['size'] for v in ok.values()) / 1e6:.0f}MB를 저장소에서 지움. 드라이브에서 못 맞춰 남김 {len(old) - len(ok)}개")
+    return 0
+
+
 def selftest():
     with tempfile.TemporaryDirectory() as d:
         os.makedirs(os.path.join(d, ROOT, '20261222', '가'))
@@ -107,6 +155,8 @@ if __name__ == '__main__':
     opt = lambda n, v: a[a.index(n) + 1] if n in a else v
     if 'selftest' in a:
         selftest()
+    elif 'prune' in a:
+        sys.exit(prune(opt('--hub', '.'), opt('--remote', REMOTE), int(opt('--days', '7')), '--dry' in a))
     elif 'run' in a:
         sys.exit(run(opt('--hub', '.'), opt('--remote', REMOTE), '--dry' in a))
     else:
