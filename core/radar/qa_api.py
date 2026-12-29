@@ -997,6 +997,16 @@ def serve(store, port, allow_origin, gate=None, vault=None):
             """/api/workroom/* — AI 작업실 명령 칸(core/workroom/order_api.py). 잠금 풀린 기기만, 자료 폴더에만 씀."""
             if method == 'GET' and path.rstrip('/').endswith('/workroom/beat-check') and WORKROOM is not None:
                 return self._send(200, WORKROOM.beat_check(store.L))
+            if WORKROOM is not None and getattr(WORKROOM, 'live', None) and path.rstrip('/').endswith(('/workroom/scan', '/workroom/live-check')):
+                # 12/29 지금 도는 것(core/workroom/watch.py): 받기(POST scan)와 화면과 맞는지 확인(GET live-check). 일 이름은 잠금 뒤에서만
+                try:
+                    if method == 'GET':
+                        return self._send(200, WORKROOM.live_check(store.L))
+                    n = min(int(self.headers.get('Content-Length') or 0), 20000)
+                    body = json.loads(self.rfile.read(n).decode('utf-8', 'replace') or '{}') or {}
+                    return self._send(200, WORKROOM.scan_in(store.L, body, self.headers.get('X-Radar-Client-IP') or self.client_address[0]))
+                except Exception as e:  # noqa: BLE001
+                    return self._send(400, {'ok': False, 'error': str(e)[:80] if isinstance(e, WORKROOM.Reject) else f'받지 못함({type(e).__name__})'})
             if method == 'POST' and path.rstrip('/').endswith('/workroom/beat') and WORKROOM is not None:
                 # 잠금 없는 한 줄 보고(모든 계정·세션) — order_api.beat가 이름표·글자 수·키 모양·IP당 횟수를 거른다
                 n = min(int(self.headers.get('Content-Length') or 0), 2000)
@@ -1561,6 +1571,7 @@ def main():
     mine = [me, os.path.join(os.path.dirname(os.path.dirname(me)), 'wealth', 'ask_api.py'),
             *(os.path.join(os.path.dirname(os.path.dirname(me)), 'wealth', f) for f in ('book.py', 'diary.py')),   # 12/22 장부 길과 매매 일기도
             os.path.join(os.path.dirname(os.path.dirname(me)), 'workroom', 'order_api.py'),   # 12/18 AI 작업실 길도
+            *(os.path.join(os.path.dirname(os.path.dirname(me)), 'workroom', f) for f in ('live.py', 'watch.py')),   # 12/29 지금 도는 것
             os.path.join(os.path.dirname(os.path.dirname(me)), 'workroom', 'track.py')]   # 12/20 지시 흐름
     try:
         m0 = [os.path.getmtime(f) if os.path.exists(f) else 0 for f in mine]

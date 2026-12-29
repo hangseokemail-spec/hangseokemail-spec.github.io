@@ -1756,6 +1756,39 @@ def wr_beat(name, phase, t0, t1=None, note=None, model=None):
         pass
 
 
+def wr_queue(jobs):
+    """줄 서는 작업을 상황실 자료 폴더 workroom/queue.json에(작은 자리가 1분마다, 읽기만). 12/29 석스님 "상황실에는 안움직이고 있는데?":
+    자리가 없어 기다리는 것과 쉬는 것이 화면에서 같아 보였다. 큰 자리가 도는 동안에는 큰 자리의 차례 보기가 멈추므로 여기서 대신 본다."""
+    try:
+        d = root('state', 'radar-data', 'workroom')
+        if not os.path.isdir(d):
+            return
+        now, sts, wait = now_kst(), job_states(jobs), []
+        for n, j in jobs.items():
+            if not runnable(j):
+                continue
+            js = copy.deepcopy(sts.get(n) or {})
+            ran = max(js.get('last_start') or '', js.get('last_end') or '')
+            pd = js.get('pending') or {}
+            q = root('state', 'queue', n)
+            since = why = None
+            if pd.get('at') and (pd.get('since') or pd['at']) > ran and (pd.get('not_before') or '') <= now.isoformat():
+                since, why = pd.get('since') or pd['at'], pd.get('why') or ''
+            elif os.path.exists(q):
+                since, why = dt.datetime.fromtimestamp(os.path.getmtime(q), now.tzinfo).isoformat(), 'queue'
+            elif not is_light(j) and js:
+                r = cron_due(j, js, now)
+                if r and not hold_until(j, now):
+                    since, why = r[1].isoformat(), 'cron'
+            if since and not js.get('home_run'):
+                wait.append({'job': n, 'since': since[:19] + since[-6:], 'why': why, 'seat': 'light' if is_light(j) else 'big'})
+        jdump({'at': now.isoformat(timespec='seconds'), 'wait': sorted(wait, key=lambda w: w['since'])[:60],
+               'big': [n for n, j in jobs.items() if runnable(j) and not is_light(j)]}, os.path.join(d, 'queue.json'))
+        os.chmod(os.path.join(d, 'queue.json'), 0o664)
+    except Exception as e:  # noqa: BLE001 화면 자료가 실행기를 막지 않게
+        say('줄 기록 실패', type(e).__name__, mask(str(e))[:120])
+
+
 def night_back(js, why, status):
     """밤으로 미룬 코드 감시: 새 코드로 돌아 끝났으면 버리고, 아니면 되살린다. 재시도가 잡혀 있으면 지우지 않고 그 회차가 끝날 때 다시 본다."""
     if status == 'ok' or why == 'watch':
@@ -2350,6 +2383,8 @@ def _tick(lane, guard):
     guard.phase('허브 당기기', PULL_S)
     pull_control()
     _, jobs = load_jobs()
+    if lane == 'light':
+        wr_queue(jobs)
     if light and SERVER.get('light_slots', 1) < (2 if second else 1):
         return
     if second and mem_free_mb() < SERVER.get('light2_min_free_mb', 450):

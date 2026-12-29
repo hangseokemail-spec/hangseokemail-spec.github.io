@@ -16929,7 +16929,8 @@
    "late_ok_min": 8,
    "log_skip": false,
    "cmd": [
-    "D=/srv/seoks/state/radar-data/workroom; mkdir -p \"$D\"; chgrp -R seoks-rq \"$D\" 2>/dev/null || true; chmod -R g+rwX \"$D\" 2>/dev/null || true; find \"$D\" -type d -exec chmod g+s {} + 2>/dev/null || true; python3 \"$RUNNER_HUB/core/workroom/build_state.py\" --hub \"$RUNNER_HUB\" --out \"$D/state.json\" --ok-same --detail"
+    "D=/srv/seoks/state/radar-data/workroom; mkdir -p \"$D\"; chgrp -R seoks-rq \"$D\" 2>/dev/null || true; chmod -R g+rwX \"$D\" 2>/dev/null || true; find \"$D\" -type d -exec chmod g+s {} + 2>/dev/null || true; python3 \"$RUNNER_HUB/core/workroom/build_state.py\" --hub \"$RUNNER_HUB\" --out \"$D/state.json\" --ok-same --detail",
+    "python3 \"$RUNNER_HUB/core/workroom/verify.py\" --state /srv/seoks/state/radar-data/workroom/verify.json"
    ],
    "timeout_min": 2,
    "nice": 15,

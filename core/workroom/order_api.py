@@ -31,6 +31,13 @@ try:   # 지시 흐름(지시 → 실행 → 결과, 12/20 track.py). 깨져도 
 except Exception:  # noqa: BLE001
     track = None
 
+try:   # 지금 실제로 도는 것(프로세스)을 얹는 부품. 고장 나도 옛 화면은 뜬다
+    _sp2 = _ilu.spec_from_file_location('workroom_live', os.path.join(os.path.dirname(os.path.abspath(__file__)), 'live.py'))
+    live = _ilu.module_from_spec(_sp2)
+    _sp2.loader.exec_module(live)
+except Exception:  # noqa: BLE001
+    live = None
+
 KST = dt.timezone(dt.timedelta(hours=9))
 ID_RE = re.compile(r'^[a-z][a-z0-9_]{0,23}$')
 MAX_TEXT = 1200
@@ -161,12 +168,17 @@ _JOBS = {'t': 0, 'map': {}}
 RULES = [('workroom-order', 'lead'), ('codex', 'astra'), ('gpt', 'astra'), ('agy', 'gem'), ('gemchat', 'gem'),
          ('gemini', 'gem'), ('grok', 'grok'), ('muse', 'muse'), ('agent-post', 'muse')]
 NOW_SKIP = {'workroom-state'}
-LABEL = {'agent-tasks': '일감 통로 — 맡긴 일 처리', 'radar-ko': '실적 레이더 한글 풀이', 'gemchat-push': '제미나이 채팅으로 일 보내기',
+LABEL = {'radar-api-card': '실적 레이더 카드 쓰기', 'firm-fill': 'TOP100 회사 설명 채우기', 'firm-about': 'TOP100 회사 설명 쓰기', 'firm-think': 'TOP100 회사 생각 다시 쓰기',
+         'firm-strength': '이익의 튼튼함 확인하기', 'firm-promises': '회사가 한 약속 뽑기', 'report-pick': '증권사 리포트 고르기',
+         'agent-tasks': '일감 통로 — 맡긴 일 처리', 'radar-ko': '실적 레이더 한글 풀이', 'gemchat-push': '제미나이 채팅으로 일 보내기',
          'gemchat-pull': '제미나이 채팅 답 받기', 'gemchat-daily-late': '제미나이 아침 일 챙기기', 'wealth-council-gemini': '자산관리사 협의체 자리',
          'agent-post-sync': '뮤즈 통로 주고받기', 'grok-x-pull': 'X 글 읽어 오기', 'grok-main-pull': '그록 아침 수집',
          'grok-close-digest': '그록 마감 요약', 'role-trial': '역할 시험', 'peer-model-watch': '새 모델 살피기',
          'gem-model-trial': '모델 시험 채점', 'report-gpt-fetch': '증권사 리포트 받기', 'report-gpt-ask': '증권사 리포트 찾기 부탁',
          'workroom-order': '석스님 명령을 대장에게 전달', 'agy-usage': '제미나이 사용량 재기', 'seokonomy-agents': '석코노미 동료 검토'}
+
+
+_WHAT = {}
 
 
 def _jobmap():
@@ -179,12 +191,23 @@ def _jobmap():
             name = j.get('name') or ''
             txt = (name + ' ' + json.dumps(j.get('cmd') or j.get('run') or '', ensure_ascii=False)).lower()
             who = next((w for k, w in RULES if k in txt), None)
+            if j.get('title'):
+                _WHAT[name] = j['title']
             if who:
                 m[name] = {'who': who, 'note': LABEL.get(name, '')}
     except Exception:
         pass
     _JOBS.update(t=time.time(), map=m)
     return m
+
+
+def _label(j):
+    """작업의 쉬운 이름: 적어 둔 이름, 없으면 그 작업이 부르는 코드의 첫 설명 줄. 새 작업도 저절로 이름이 붙는다."""
+    if j not in _WHAT and live:
+        c = [x for x in re.findall(r'core/[\w/.-]+\.py', live.cmds().get(j, '')) if 'codex_auth' not in x]
+        t = live.watch.label('/' + c[0], _HUB) if c else ''
+        _WHAT[j] = t if re.search('[가-힣]', t) else j
+    return LABEL.get(j) or _WHAT.get(j) or j
 
 
 def _ts(x):
@@ -293,6 +316,11 @@ def overlay(L, st):
         for k in ('ask', 'asker', 'result'):
             m.pop(k, None)
     _beats_into(L, st, nowt)
+    if live:   # 12/29 석스님 "상황실에는 안움직이고 있는데?": 적어 준 신호보다 지금 도는 프로그램이 먼저
+        try:
+            live.apply(L, st, jm, _label, lambda t: next((k for pat, k in BEAT_GUESS if re.search(pat, t, re.I)), 'code'), nowt)
+        except Exception as e:  # noqa: BLE001
+            st['live_error'] = type(e).__name__
     if 'lead' in mem:   # 대장 듀엣 = 클로드 A — 한 캐릭터로
         L_ = mem.pop('lead')
         c_ = mem.get('ca')
@@ -319,7 +347,7 @@ def overlay(L, st):
     st['base_updated'] = st.get('updated')
     st['updated'] = nowt.isoformat(timespec='seconds')
     st['live'] = True
-    st['flows'] = flows(L)
+    st['flows'] = _true_flows(flows(L), mem)
     return st
 
 
@@ -371,7 +399,7 @@ def beat(L, body, ip=''):
     k = (ip or '-', now.strftime('%Y%m%d%H'))
     _hits[k] = _hits.get(k, 0) + 1
     if len(_hits) > 500:   # 지난 시간 것만 지움(지금 칸은 남김)
-        for kk in [x for x in _hits if x[1] != k[1]]:
+        for kk in [x for x in _hits if x[-1] != k[1]]:
             _hits.pop(kk, None)
     if _hits[k] > 900:   # 계정 A 세션들은 같은 바깥 IP로 나올 수 있어 넉넉히(자동 고리 포함)
         raise Reject('한 시간에 너무 많이 보냄')
@@ -459,6 +487,23 @@ def beat(L, body, ip=''):
     except OSError:
         pass
     return {'ok': True, 'who': who, 'project': proj or None, 'at': rec['at'], **({'oid': oid} if oid else {})}
+
+
+def scan_in(L, body, ip=''):
+    """잠금 없이 받는 '지금 도는 것' 한 장(watch.py). 이름표, 모양, 횟수를 거른다."""
+    k = ('scan', ip or '-', datetime.now(KST).strftime('%Y%m%d%H'))
+    _hits[k] = _hits.get(k, 0) + 1
+    if _hits[k] > 6000:
+        raise Reject('한 시간에 너무 많이 보냄')
+    try:
+        return live.save_scan(L, body)
+    except (ValueError, TypeError, AttributeError) as e:
+        raise Reject(str(e)[:80])
+
+
+def live_check(L):
+    """잠금 없는 확인: 화면이 말하는 상태와 실제로 도는 것이 같은가(일 이름 없음)."""
+    return live.check(L, overlay(L, _state(L)))
 
 
 def beat_check(L):
@@ -869,6 +914,20 @@ def flows(L):
         except Exception as e:  # noqa: BLE001
             _flow['v'] = {'rows': [], 'n': {}, 'error': type(e).__name__}
     return _flow['v'] or {'rows': [], 'n': {}}
+
+
+def _true_flows(fl, mem):
+    """보내 놓기만 한 일을 '일하는 중'이라 하지 않는다: 그 AI가 실제로 돌고 있지 않으면 '보냄'(12/29)."""
+    if not live or not fl.get('rows'):
+        return fl
+    fl = dict(fl, rows=[dict(o, runs=[dict(r) for r in o.get('runs') or []]) for o in fl['rows']])
+    for o in fl['rows']:
+        for r in o['runs']:
+            if r.get('state') == 'work' and r.get('who') in (*live.AIS, 'muse', 'grok') and (mem.get(r['who']) or {}).get('state') != 'work':
+                r['state'] = 'sent'
+        if o.get('state') == 'work' and o['runs'] and not any(r.get('state') == 'work' for r in o['runs']):
+            o['state'] = 'wait'
+    return fl
 
 
 def _beats_into(L, st, nowt):

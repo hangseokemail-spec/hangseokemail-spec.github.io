@@ -5,20 +5,26 @@ AI나 앱이 "시작했다"고 적어 주기를 기다리지 않는다. codex, a
 새 앱이나 새 작업이 생겨도 이 파일을 고칠 일이 없다. 모델은 부르지 않고, 표준 라이브러리만 쓴다.
 
   python3 core/workroom/watch.py once              지금 도는 것을 찍는다
+  python3 watch.py loop --cloud --alone            클라우드 스레드용(환경 설정 스크립트가 ~/.bashrc에 걸어 두어 셸이 처음 열릴 때 뜬다)
   python3 core/workroom/watch.py loop [--hub 폴더]   15초마다 보고, 달라지면 바로 그대로면 1분마다 상황실로 보낸다(집 컴퓨터, 노트북)
+  python watch.py loop --alone                      허브 사본이 없는 컴퓨터용(노트북, watch_setup.ps1이 5분마다 살아 있는지 봄)
+                                                   새 코드를 스스로 받고, 30분마다 AI마다 남은 사용량도 함께 보낸다
   시험: python3 core/workroom/test_watch.py
 서버에서는 order_api.py가 이 파일을 불러 스스로 읽는다(보내는 길 없음).
 
 일하는 중으로 보는 것
   codex exec·review, agy -p, claude -p   떠 있는 동안
-  앱이나 터미널에 열어 둔 codex, claude    그 대화 기록 파일이 3분 안에 바뀐 때(파일 시각만 보고 속은 읽지 않음)
+  앱이나 터미널에 열어 둔 codex, claude    그 대화 기록 파일이 5분 안에 자란 때(시각과 크기만 보고 속은 읽지 않음)
+클라우드 스레드(--cloud)는 일하는 동안만 컨테이너가 깨어 있고 도구를 쓸 때마다 CPU를 쓴다. 5분 안에 쓴 자국이 있으면 일하는 중이다.
 보내는 것은 AI 이름, 일 이름(부른 코드의 이름이나 일감 번호), 시작 시각, 모델뿐이다. 명령 전체, 지시문, 폴더 자리는 보내지 않는다.
 """
-import argparse, datetime as dt, glob, hashlib, json, os, re, socket, sys, time, urllib.request
+import argparse, datetime as dt, glob, hashlib, json, os, re, socket, subprocess, sys, time, urllib.request
 
 KST = dt.timezone(dt.timedelta(hours=9))
 URL = os.environ.get('WORKROOM_SCAN_URL', 'https://seoks.app/api/workroom/scan')
-STEP_S, BEAT_S, OPEN_S = 15, 60, 180
+STEP_S, BEAT_S, OPEN_S = 15, 60, 300
+CLOUD = False
+RAW = 'https://raw.githubusercontent.com/hangseokemail-spec/hangseokemail-spec.github.io/main/core/'
 AI = {'codex': 'astra', 'agy': 'gem', 'claude': 'ca'}
 NAME = {'astra': 'gpt', 'gem': 'gemini', 'ca': ''}
 WORD = re.compile(r'"[^"]*"|\S+')
@@ -170,7 +176,7 @@ def title(ch, hub):
             if x == '--id' and i + 1 < len(a) or x.startswith('--id='):
                 return task(hub, re.sub(r'[^\w.가-힣-]', '', x[5:] if '=' in x else a[i + 1])[:60])
         if not script and re.match(r'(python|pythonw|node|bash|sh)[\d.]*$', base(a[0])):
-            script = next((x for x in a[1:4] if re.search(r'\.(py|js|sh)$', x)), '')
+            script = next((x for x in a[1:4] if re.search(r'\.(py|js|sh)$', x) and base(x) not in AI), '')
     return label(script, hub) if script else ''
 
 
@@ -183,19 +189,33 @@ def model(args):
     return ''
 
 
+_grow = {}   # 파일 -> [크기, 마지막으로 자란 때, 일하기 시작한 때]
+
+
 def open_talks(home=None, now=None):
-    """앱이나 터미널에 열어 둔 대화 가운데 지금 쓰는 것: [(AI, 열쇠, 폴더 이름)]. 파일 시각만 본다."""
+    """앱이나 터미널에 열어 둔 대화 가운데 지금 쓰는 것: [(AI, 열쇠, 시작)]. 윈도우에서는 파일 시각이 멈춰 있을 때가 있어 크기도 본다."""
     home, now, out = home or os.path.expanduser('~'), now or time.time(), []
-    day = [dt.datetime.fromtimestamp(now - 86400 * i) for i in range(2)]
-    pats = [('astra', os.path.join(home, '.codex', 'sessions', f'{d:%Y}', f'{d:%m}', f'{d:%d}', '*.jsonl')) for d in day]
+    pats = [('astra', os.path.join(home, '.codex', 'sessions', f'{d:%Y}', f'{d:%m}', f'{d:%d}', '*.jsonl'))
+            for d in (dt.datetime.fromtimestamp(now - 86400 * i) for i in range(2))]
     pats.append(('ca', os.path.join(home, '.claude', 'projects', '*', '*.jsonl')))
     for who, pat in pats:
         for f in glob.glob(pat):
             try:
-                if now - os.stat(f).st_mtime < OPEN_S:   # 목록의 시각은 윈도우에서 늦으므로 파일을 직접 잰다
-                    out.append((who, hashlib.sha1(os.path.basename(f).encode()).hexdigest()[:8], f))
+                st = os.stat(f)
             except OSError:
-                pass
+                continue
+            g = _grow.get(f)
+            if g is None:
+                g = _grow[f] = [st.st_size, st.st_mtime, st.st_mtime]
+            else:
+                hit = now if st.st_size != g[0] else st.st_mtime
+                if hit > g[1]:
+                    if hit - g[1] > OPEN_S:   # 쉬다가 다시 쓰기 시작
+                        g[2] = hit
+                    g[1] = hit
+                g[0] = st.st_size
+            if now - g[1] < OPEN_S:
+                out.append((who, hashlib.sha1(os.path.basename(f).encode()).hexdigest()[:8], g[2]))
     return out
 
 
@@ -213,33 +233,62 @@ def scan(ps=None, hub=None, talks=None, now=None):
             continue
         live.add(AI[t])
         ch = chain(ps, p)
-        if any(tool(q) == t for q in ch[1:]) or not busy(t, p['args']):   # 같은 AI가 갈라 낸 자식은 세지 않음
+        if not busy(t, p['args']) or any(tool(q) == t and busy(t, q['args']) for q in ch[1:]):   # 같은 AI가 갈라 낸 자식은 세지 않음
             continue
         run.append({'who': AI[t], 'task': title(ch, hub), 'since': iso(p['start'] or now), 'model': model(p['args']) or NAME[AI[t]],
-                    'key': f"{p['pid']}-{int(p['start'] or 0)}", 'pids': [q['pid'] for q in ch]})
+                    'key': f"{p['pid']}-{int(p['start'] or 0)}", 'chain': ' '.join(x for q in ch[1:] for x in q['args'][:6])[:4000]})
     n = {}
     for r in run:
         n[r['who']] = n.get(r['who'], 0) + 1
     seen = {}
-    for who, key, f in (open_talks(now=now) if talks is None else talks):
+    for who, key, t0 in (open_talks(now=now) if talks is None else talks):
         seen[who] = seen.get(who, 0) + 1
         if who not in live or seen[who] <= n.get(who, 0):   # 한 번 부르는 실행도 기록 파일을 남기므로 그 수만큼은 뺀다
             continue
-        try:
-            t0 = max(os.path.getctime(f), now - 6 * 3600)
-        except OSError:
-            t0 = now
         run.append({'who': who, 'task': '열어 둔 대화에서 일하는 중', 'since': iso(t0), 'model': NAME[who], 'key': key, 'open': 1})
     return sorted(run, key=lambda r: (r['since'], r['key']))[:40]
 
 
+# ───────────── 클라우드 스레드 ─────────────
+def cloud_id():
+    return re.sub(r'\W', '', re.sub(r'^(cse|session)_', '', os.environ.get('CLAUDE_CODE_REMOTE_SESSION_ID', '')))[:40]
+
+
+class Cloud:
+    """도구를 쓴 자국: 이 컨테이너의 claude 프로그램이 쓴 CPU 시간. 가만히 있으면 15초에 1~4칸, 도구를 한 번 부르면 10칸 넘게 는다."""
+    def __init__(self):
+        self.last, self.t0, self.hit = None, 0.0, 0.0
+
+    def ticks(self):
+        n = 0
+        for p in procs_linux().values():
+            if base(p['args'][0]) == 'claude':
+                try:
+                    f = open(f"/proc/{p['pid']}/stat").read().rsplit(')', 1)[1].split()
+                    n += sum(int(x) for x in f[11:15])
+                except (OSError, ValueError):
+                    pass
+        return n
+
+    def run(self, now=None, ticks=None):
+        now, n = now or time.time(), self.ticks() if ticks is None else ticks
+        if self.last is None or n - self.last > 6:
+            if now - self.hit > 300:
+                self.t0 = now
+            self.hit = now
+        self.last = n
+        if now - self.hit > 300:
+            return []
+        return [{'who': 'ca', 'task': '스레드에서 일하는 중', 'since': iso(self.t0), 'model': '', 'key': cloud_id()[-8:]}]
+
+
 # ───────────── 보내기 ─────────────
 def device():
-    return 'home-' + socket.gethostname().lower()
+    return 'cloud-' + cloud_id().lower() if CLOUD else 'home-' + socket.gethostname().lower()
 
 
-def send(run, kind=''):
-    body = {'device': device(), 'kind': kind, 'run': [{k: v for k, v in r.items() if k != 'pids'} for r in run]}
+def send(run, kind='', more=None):
+    body = {'device': device(), 'sid': cloud_id() if CLOUD else '', 'kind': kind, 'run': [{k: v for k, v in r.items() if k != 'chain'} for r in run], **(more or {})}
     req = urllib.request.Request(URL, json.dumps(body, ensure_ascii=False).encode(), {'content-type': 'application/json', 'User-Agent': 'Mozilla/5.0 (seoks-watch/1)'})
     return json.loads(urllib.request.urlopen(req, timeout=10).read() or b'{}').get('ok') is True
 
@@ -256,13 +305,61 @@ def alive():
         return False
 
 
-def loop(hub, kind):
+def fresh_code(d):
+    """허브의 새 코드를 받는다. 이 파일이 바뀌었으면 참. 받은 것이 파이썬으로 읽히지 않으면 앞의 것을 그대로 쓴다."""
+    new = False
+    for rel in ('workroom/watch.py', 'runner/ai_usage.py'):
+        p = os.path.join(d, os.path.basename(rel))
+        try:
+            b = urllib.request.urlopen(urllib.request.Request(RAW + rel, headers={'User-Agent': 'Mozilla/5.0'}), timeout=20).read()
+            compile(b, p, 'exec')
+            if not os.path.exists(p) or open(p, 'rb').read() != b:
+                with open(p + '.new', 'wb') as f:
+                    f.write(b)
+                os.replace(p + '.new', p)
+                new = new or rel.endswith('watch.py')
+        except (OSError, SyntaxError, ValueError):
+            pass
+    return new
+
+
+def start_usage(d):
+    """남은 사용량을 뒤에서 잰다(모델을 부르지 않음). 결과는 usage.json."""
+    code = ("import sys;sys.path.insert(0,sys.argv[1]);import ai_usage as A;p=sys.argv[2];o={r['id']:r for r in A.load(p).get('ais') or []};"
+            "A.save(p,[A.take(o.get(w),w,A.READ[w]) for w in ('astra','neon','claude-a')])")
+    subprocess.Popen([sys.executable, '-c', code, d, os.path.join(d, 'usage.json')], cwd=d, stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
+                     env=dict(os.environ, PYTHONUTF8='1'), **({'creationflags': 0x08000000} if os.name == 'nt' else {}))
+
+
+def usage_of(d):
+    try:
+        return {'usage': json.load(open(os.path.join(d, 'usage.json'), encoding='utf-8')).get('ais') or []}
+    except (OSError, ValueError, AttributeError):
+        return None
+
+
+def loop(hub, kind, alone=False):
     """새 코드가 오면 스스로 끝나고, 일꾼(worker.py)이 다음 바퀴에 새 코드로 다시 띄운다. 도장이 90초 묵어도 다시 띄운다."""
     if alive():
         return
     me = os.path.getmtime(os.path.abspath(__file__))
-    last, sent = None, 0.0
+    last, sent, cloud = None, 0.0, Cloud() if CLOUD else None
+    here, got, used = os.path.dirname(os.path.abspath(__file__)), 0.0, 0.0
     while True:
+        if alone:
+            try:
+                if time.time() - got > 600:
+                    got = time.time()
+                    if fresh_code(here):
+                        os.remove(stamp())
+                        subprocess.Popen([sys.executable] + sys.argv, cwd=here, stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
+                                         **({'creationflags': 0x08000000 | 0x200} if os.name == 'nt' else {'start_new_session': True}))
+                        return
+                if not cloud and time.time() - used > 1800:
+                    used = time.time()
+                    start_usage(here)
+            except OSError:
+                pass
         try:
             open(stamp(), 'w').close()
             if os.path.getmtime(os.path.abspath(__file__)) != me:
@@ -271,10 +368,10 @@ def loop(hub, kind):
         except OSError:
             pass
         try:
-            run = scan(hub=hub)
+            run = cloud.run() if cloud else scan(hub=hub)
             sig = [(r['who'], r['key']) for r in run]
             if sig != last or time.time() - sent >= BEAT_S:
-                if send(run, kind):
+                if send(run, kind, usage_of(here) if alone and not cloud else None):
                     last, sent = sig, time.time()
         except Exception as e:  # noqa: BLE001 인터넷이 끊겨도 다음 바퀴에 다시
             print(type(e).__name__, str(e)[:120], file=sys.stderr)
@@ -289,9 +386,15 @@ def main():
     ap.add_argument('cmd', choices=['once', 'loop'])
     ap.add_argument('--hub', default=os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))))
     ap.add_argument('--kind', default='')
+    ap.add_argument('--cloud', action='store_true')
+    ap.add_argument('--alone', action='store_true')
     a = ap.parse_args()
+    global CLOUD
+    CLOUD = a.cloud
+    if CLOUD and not cloud_id():
+        return
     if a.cmd == 'loop':
-        return loop(a.hub, a.kind)
+        return loop(a.hub, a.kind, a.alone)
     t = time.time()
     print(json.dumps({'device': device(), 'run': scan(hub=a.hub), 'ms': int((time.time() - t) * 1000)}, ensure_ascii=False, indent=1))
 
