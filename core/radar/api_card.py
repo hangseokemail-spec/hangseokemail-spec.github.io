@@ -75,7 +75,10 @@ def astra_call(meter, label, model, system, blocks, max_tokens=0, think_budget=N
         out = open(last, encoding='utf-8').read() if os.path.exists(last) else ''
         if r.returncode or not out.strip():
             raise RuntimeError(f'아스트라 답 없음({r.returncode}): {(r.stderr or "")[-160:]}')
-        meter.calls.append({'label': label, 'model': ASTRA_MODEL, 'batch': False, 'key': 'cli', 'in': 0, 'out': 0, 'cache_write': 0, 'cache_read': 0, 'usd': 0.0})
+        m = re.search(r'tokens used\D*([\d,]+)', (r.stderr or '') + (r.stdout or ''))   # Codex가 끝에 적는 합계
+        tok = int(m.group(1).replace(',', '')) if m else 0
+        meter.calls.append({'label': label, 'model': ASTRA_MODEL, 'batch': False, 'key': 'cli', 'in': 0, 'out': 0, 'cache_write': 0, 'cache_read': 0, 'usd': 0.0, 'tokens': tok})
+        print(f'  {label}: 아스트라 {tok or "?"}토큰')
         return out
     finally:
         shutil.rmtree(work, ignore_errors=True)
@@ -598,7 +601,7 @@ def make_card(tk, key, digest, press, prepared_txt, prev, meter, log=print):
                                'pass_rate': round(ok_q / qn, 3) if qn else None}
     sec = round(time.time() - t0, 1)
     tok = {k: sum(c[k] for c in meter.calls) for k in ('in', 'out', 'cache_write', 'cache_read')}
-    card['cost'] = {'calls': len(meter.calls), **tok, 'usd': meter.usd, 'sec': sec}
+    card['cost'] = {'calls': len(meter.calls), **tok, 'usd': meter.usd, 'sec': sec, **({'astra_tokens': sum(c.get('tokens') or 0 for c in meter.calls)} if ASTRA else {})}
     return card
 
 
