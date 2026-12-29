@@ -296,3 +296,13 @@
 {"key": "NTRA:2026-08-06", "by": "server:radar-api-card", "at": "2026-12-23T22:01+09:00"}
 {"key": "HTFL:2026-08-13", "by": "server:radar-api-card", "at": "2026-12-23T23:35+09:00"}
 {"key": "ALNY:2026-07-30", "by": "server:radar-api-card", "at": "2026-12-23T23:36+09:00"}
+{"key": "PL:2026-12-10", "by": "server:radar-api-card", "at": "2026-12-29T20:07+09:00"}
+{"key": "OKTA:2026-12-01", "by": "server:radar-api-card", "at": "2026-12-29T20:09+09:00"}
+{"key": "TWST:2026-11-12", "by": "server:radar-api-card", "at": "2026-12-29T20:11+09:00"}
+{"key": "RKLB:2026-11-09", "by": "server:radar-api-card", "at": "2026-12-29T20:13+09:00"}
+{"key": "ASTS:2026-11-09", "by": "server:radar-api-card", "at": "2026-12-29T20:15+09:00"}
+{"key": "MRNA:2026-11-06", "by": "server:radar-api-card", "at": "2026-12-29T20:17+09:00"}
+{"key": "GH:2026-11-05", "by": "server:radar-api-card", "at": "2026-12-29T20:19+09:00"}
+{"key": "TER:2026-10-28", "by": "server:radar-api-card", "at": "2026-12-29T20:21+09:00"}
+{"key": "AUR:2026-10-28", "by": "server:radar-api-card", "at": "2026-12-29T20:23+09:00"}
+{"key": "ZS:2026-09-03", "by": "server:radar-api-card", "at": "2026-12-29T20:25+09:00"}
