@@ -20,24 +20,30 @@
   }
   /* 말풍선은 지도 맨 위 층에 따로 둔다(캐릭터 안에 두면 방 이름표에 가린다) */
   const MAX = 2, PAD = 4, meets = (a, b) => a.left < b.right + PAD && a.right > b.left - PAD && a.top < b.bottom + PAD && a.bottom > b.top - PAD;
-  let on = [], nx = 0;
+  const box = o => o.el.getBoundingClientRect();
+  let on = [], nx = 0, shy = 0;
   function put(o) {
     const map = o.c.el.parentElement, M = map.getBoundingClientRect(), k = M.width / map.offsetWidth || 1, T = o.c.el.querySelector('.tag').getBoundingClientRect(), w = o.el.getBoundingClientRect().width / 2, W = document.documentElement.clientWidth - 6;
     const x0 = T.left + T.width / 2, x = Math.max(6 + w, Math.min(W - w, x0)); o.el.style.left = (x - M.left) / k + 'px'; o.el.style.top = (T.top - 7 - M.top) / k + 'px';   // 제 이름표 바로 위, 화면 끝에서는 옆으로 밀고 꼬리만 캐릭터 위에
     o.el.style.setProperty('--bt', (x0 - x) * o.el.offsetWidth / (2 * w || 1) + 'px');
   }
+  function clear() {
+    const pcs = on.length && root.WRPcs?.boxes?.() || [], see = on.filter(o => { const b = box(o), hid = pcs.some(p => b.left < p.x1 && b.right > p.x0 && b.top < p.y1 && b.bottom > p.y0); o.el.style.visibility = hid ? 'hidden' : ''; return !hid; }).map(box);   // 켜짐을 보이는 컴퓨터 화면은 가리지 않는다
+    if (see.length || shy) { shy = 0; for (const t of document.querySelectorAll('.map>.tl')) { const r = t.getBoundingClientRect(), h = see.some(b => meets(b, r)); t.style.visibility = h ? 'hidden' : ''; shy += h; } }   // 반쯤 가려진 방 이름은 통째로 감췄다가 되돌린다
+  }
   /* 프레임마다 부른다. 닿은 친구는 바로 지우고 겹치면 나중 것을 끈다. 새로 띄우는 것은 0.2초마다 본다 */
   function tick(chars, now) {
-    const go = c => chars[c.m.id] === c && !c.el.hidden && c.path.length > 0, box = o => o.el.getBoundingClientRect();
+    const go = c => chars[c.m.id] === c && !c.el.hidden && c.path.length > 0;
     on = on.filter(o => { const t = go(o.c) ? line(o.c.st) : ''; if (!t) o.el.remove(); else if (o.el.textContent !== t) o.el.textContent = t; return t; });
     on.forEach(put);
     for (let i = on.length - 1; i > 0; i--) if (on.slice(0, i).some(o => meets(box(o), box(on[i])))) on.splice(i, 1)[0].el.remove();
+    clear();
     if (now < nx) return; nx = now + 200;
     for (const c of Object.values(chars)) {
       if (on.length >= MAX) break;
       const t = !on.some(o => o.c === c) && go(c) && line(c.st); if (!t) continue;
       const o = { c, el: document.createElement('div') }; o.el.className = 'saying'; o.el.dataset.textfit = 'off'; o.el.textContent = t; c.el.parentElement.append(o.el); put(o);
-      if (on.some(q => meets(box(q), box(o)))) o.el.remove(); else on.push(o);
+      if (on.some(q => meets(box(q), box(o)))) o.el.remove(); else { on.push(o); clear(); }
     }
   }
   const api = { line, tick }; if (typeof module !== 'undefined') module.exports = api; else root.WRSay = api;

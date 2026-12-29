@@ -188,12 +188,30 @@ def title(r, label):
     return label(r['job']) if r.get('job') else r.get('task') or '이름을 남기지 않은 일'
 
 
+CODE = [r'\([^()가-힣]*[A-Za-z_][^()가-힣]*\)', r'\b\d{8}(?:[-_]\w+)*(?:-\w+)*', r'\b(?!seoks\.app\b)[a-z][a-z0-9]*(?:[-_.][a-z0-9]+)+\b', r'\[[^\[\]가-힣]*\]']   # 영문 괄호, 날짜로 시작하는 번호, 이어 붙인 영문 이름
+
+
 def plain(t):
-    """화면에 나가는 일 이름에서 코드 이름을 뺀다(12/30 석스님 "뭐 하는지만 딱 얘기해줘"). 한글이 한 글자도 없으면 지어내지 않고 '맡은 일'로 적는다."""
-    head = re.match(r'(?:방금 )?(?:끝냄|막힘|받음)\s*[—:]\s*', t)
-    h, b = (head.group(0), t[head.end():]) if head else ('', t)
-    b = re.sub(r'^[a-z0-9][\w.-]*\s+—\s+(?=.*[가-힣])', '', b)
-    return h + (b if re.search('[가-힣]', b) else '맡은 일')
+    """화면에 나가는 일 이름에서 코드 이름을 뺀다(12/30 석스님 "뭐 하는지만 딱 얘기해줘"). 한글이 한 글자도 안 남으면 지어내지 않고 '맡은 일'로 적는다."""
+    head = re.match(r'(?:방금 |작업 중\([^)]*\) — )?(?:(?:끝냄|막힘|받음|시작|진행|끝\(무소식\))\s*[—:]\s*)?', t).group(0)
+    b = t[len(head):]
+    for c in CODE:
+        b = re.sub(c, ' ', b, flags=re.A if c.startswith(r'\b') else 0)
+    b = re.sub(r'\s+([,.)])', r'\1', re.sub(r'\s{2,}', ' ', b))
+    b = re.sub(r'(?:\s*—\s*){2,}', ' — ', b).strip(' —:|,')
+    return head + (b if re.search('[가-힣]', b) else '맡은 일')
+
+
+def plain_all(st):
+    """사람, 소식, 일감 카드, 넘기는 흐름까지 화면에 나가는 일 이름을 한곳에서 거른다(order_api.py가 상태를 다 모은 끝에 부른다)."""
+    for m in (st.get('members') or {}).values():
+        for x in [m] + (m.get('also') or []):
+            if x.get('task'):
+                x['task'] = plain(str(x['task']))
+    for k, xs in [('text', st.get('events') or [])] + [('t', p.get('steps') or []) for p in st.get('projects') or []]:
+        for x in xs:
+            if x.get(k):
+                x[k] = plain(str(x[k]))
 
 
 def chat_run(now, hub=None):
@@ -339,13 +357,6 @@ def apply(L, st, jobmap, label, guess, now=None, ps=None):
     ev = st.setdefault('events', [])
     for who, e in ended.items():
         ev.append({'at': e['at'], 'who': who, 'text': '끝냄: ' + (label(e['job']) if e.get('job') else e.get('task') or '맡은 일')})
-    for m in mem.values():
-        for x in [m] + (m.get('also') or []):
-            if x.get('task'):
-                x['task'] = plain(str(x['task']))
-    for e in ev:
-        if e.get('text'):
-            e['text'] = plain(str(e['text']))
     st['links'] = c['links']
     return st
 
