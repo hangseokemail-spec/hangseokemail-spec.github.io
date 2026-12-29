@@ -8,3 +8,4 @@ core/agents/agent_eval.jsonl merge=union
 core/workroom/flow/*.jsonl merge=union
 # 공개 문 기록 — 승인기·공개 코드·내리기가 끝에 덧붙임(12/20)
 core/publish/log.jsonl merge=union
+core/tools/seoks-check/scripts/* text eol=lf

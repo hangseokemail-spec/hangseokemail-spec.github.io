@@ -26,7 +26,8 @@ HUB = os.path.abspath(os.path.join(HERE, '..', '..'))
 SEAT = {'오퍼스': 'ca', '클로드': 'ca', '아스트라': 'astra', '네온': 'gem', '뮤즈': 'muse', '피클': 'pickle', '그록': 'grok'}
 USAGE = {'claude-a': 'ca', 'claude-b': 'cb', 'astra': 'astra', 'neon': 'gem', 'grok': 'grok', 'muse': 'muse', 'pickle': 'pickle', 'api': 'api', 'neon-chat': 'gem-chat'}
 NAMES = {'ca': '클로드 A가', 'astra': '아스트라가', 'gem': '네온이', 'grok': '그록이', 'muse': '뮤즈가', 'pickle': '피클이'}
-OLD_MIN = 210     # 서버가 3시간마다 잰다. 그보다 오래된 값은 '마지막 값'
+OLD_MIN = 100     # 서버가 30분마다 잰다(12/30 석스님 "남은 용량 확인 텀은 주기가 어찌 되지?"). 긴 작업 하나에 막혀도 견디게 잡았고, 그보다 오래된 값은 '마지막 값'
+HAND_MIN = 130    # 뮤즈, 피클, 제미나이 채팅은 한 시간마다(12/30 석스님 "아무리 못해도 1시간"). 한 번 거르면 흐리게
 RELAY_H = 12      # 이만큼 소식 없는 흐름은 '지금 하는 일'로 보이지 않는다
 SEAT_MIN = 60     # 검수 자리의 시한은 20~40분(core/design/desk/README.md)
 RUN_MIN = 240     # 끝 표시를 못 남기고 죽은 작업이 계속 도는 것처럼 보이지 않게
@@ -80,7 +81,7 @@ def usage(files, now):
         if not r:
             continue
         o = {'who': who, 'at': r['at'], 'how': r.get('how')}
-        if r.get('miss') or (now - ts(r['at'])).total_seconds() > OLD_MIN * 60:
+        if r.get('miss') or (now - ts(r['at'])).total_seconds() > (HAND_MIN if who in ('muse', 'pickle', 'gem-chat') else OLD_MIN) * 60:
             o['old'] = True
         for w in r['windows']:
             end = ts(w.get('reset'))
@@ -264,7 +265,7 @@ def get(L, api):
 
 def selftest():
     now = dt.datetime(2026, 12, 29, 2, 0, tzinfo=KST)
-    U = [{'ais': [{'id': 'neon', 'how': '공식', 'at': '2026-12-28T23:26:00+09:00', 'windows': [
+    U = [{'ais': [{'id': 'neon', 'how': '공식', 'at': '2026-12-29T01:26:00+09:00', 'windows': [
             {'name': '주간', 'left_pct': 68.9, 'reset': '2027-01-03T08:29:11+09:00'}, {'name': '5시간', 'left_pct': 0.0, 'reset': '2026-12-29T01:09:25+09:00'}]}]},
          {'ais': [{'id': 'neon', 'how': '공식', 'at': '2026-12-28T21:35:00+09:00', 'windows': [{'name': '주간', 'left_pct': 79, 'reset': None}]},
                   {'id': 'grok', 'how': '공식', 'miss': {'why': 'x'}},

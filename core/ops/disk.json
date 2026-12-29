@@ -1,66 +1,12 @@
 {
- "at": "2026-12-30 01:13",
+ "at": "2026-12-30 06:13",
  "total_gb": 57.1,
- "used_gb": 41.0,
- "free_gb": 16.1,
- "pct": 71.8,
+ "used_gb": 39.1,
+ "free_gb": 17.9,
+ "pct": 68.5,
  "level": "ok",
- "rest": {
-  "n": 1,
-  "gb": 0.61,
-  "kept": [
-   "hangseokemail-spec.github.io@main+fund",
-   "hangseokemail-spec.github.io@main+ta"
-  ]
- },
- "offload": {
-  "pct": 71.8,
-  "urgent": false,
-  "moved": 1,
-  "gb": 0.0,
-  "kept_secret": 103,
-  "unverified": 0,
-  "items": [
-   {
-    "path": "share/reports",
-    "files": 0,
-    "gb": 0.0
-   },
-   {
-    "path": "home/.gemini/antigravity-cli/brain",
-    "files": 0,
-    "gb": 0.0
-   },
-   {
-    "path": "home/.gemini/antigravity-cli/conversations",
-    "files": 0,
-    "gb": 0.0
-   },
-   {
-    "path": "home/.codex/sessions",
-    "files": 0,
-    "gb": 0.0
-   },
-   {
-    "path": "home/.claude/projects",
-    "files": 1,
-    "gb": 0.0,
-    "moved": 1
-   },
-   {
-    "path": "logs",
-    "files": 0,
-    "gb": 0.0
-   }
-  ],
-  "after": 71.8
- },
  "goal": "50% 아래(12/17 석스님)",
  "hist": [
-  {
-   "at": "2026-12-23 04:23",
-   "pct": 87.8
-  },
   {
    "at": "2026-12-23 05:53",
    "pct": 87.7
@@ -248,6 +194,10 @@
   {
    "at": "2026-12-30 01:13",
    "pct": 71.8
+  },
+  {
+   "at": "2026-12-30 06:13",
+   "pct": 68.5
   }
  ]
 }
