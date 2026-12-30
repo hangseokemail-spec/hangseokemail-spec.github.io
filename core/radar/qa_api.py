@@ -1148,7 +1148,7 @@ def serve(store, port, allow_origin, gate=None, vault=None):
                 except Exception as e:  # noqa: BLE001
                     return self._send(400, {'ok': False, 'error': f'받지 못함({type(e).__name__})'})
             if WORKROOM is not None and hasattr(WORKROOM, 'ask') and path.split('?')[0].rstrip('/').endswith('/workroom/ask'):
-                # 12/21 승인실 — 잠금 없이 묻기(POST)·답 확인(GET ?id=). 질문 글은 잠금 뒤 상태에만 나감
+                # 잠금 없이 묻기(POST)·답 확인(GET ?id=). 메모 본문은 아래 잠금 검사를 거친 /asks·/state에서 읽는다.
                 try:
                     if method == 'POST':
                         n = min(int(self.headers.get('Content-Length') or 0), 4000)

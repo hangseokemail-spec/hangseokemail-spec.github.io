@@ -7,7 +7,7 @@
   세션 쪽:  python3 core/workroom/ask_in.py put --ledger <seoks-ledger> --who ca --q "물을 말" \
                 --opt "보기 A (추천)" --opt "보기 B" [--why ".."] [--project P] [--thread "물은 곳"] [--sid 8자] [--model id] [--push]
             → 비공개 seoks-ledger command/workroom/asks_in/<시각>-<sid>.json (푸시하면 서버가 바로 봄)
-            답 확인: command/workroom/asks_out/<질문 번호>.json (state answered·choice·text) — 넣은 파일 이름으로 찾으려면 asks_in/done/<같은 이름> 안의 'ask_id'
+            답 확인: command/workroom/asks_out/<질문 번호>.json (state·choice·choice_text·note) — 넣은 파일 이름으로 찾으려면 asks_in/done/<같은 이름> 안의 'ask_id'
   서버 쪽:  python3 ask_in.py run --data /srv/seoks/state/radar-data --ledger .   (작업 workroom-ask-in, 장부 푸시 감시 + 5분)
             asks_in/*.json → order_api.ask()(승인실·앱 알림과 같은 길) → asks_in/done/ 으로(ask_id 덧붙임)
             → union-relay가 2분 안에 텔레그램 「연합 작전 중계」에 답 단추로, 작업실 승인실 서류판에도 같은 질문.
@@ -36,14 +36,16 @@ def W():
 
 def load(p, d=None):
     try:
-        return json.load(open(p, encoding='utf-8'))
+        with open(p, encoding='utf-8') as f:
+            return json.load(f)
     except (OSError, ValueError):
         return d
 
 
 def save(p, obj):
     os.makedirs(os.path.dirname(p), exist_ok=True)
-    json.dump(obj, open(p + '.tmp', 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
+    with open(p + '.tmp', 'w', encoding='utf-8') as f:
+        json.dump(obj, f, ensure_ascii=False, indent=1)
     os.replace(p + '.tmp', p)
 
 
@@ -116,6 +118,7 @@ def cmd_run(a):
         save(os.path.join(done_dir, name), body)
         os.remove(f)
     for f, aid in waiting(a.ledger):
+        # 비공개 장부에는 메모도 돌려주므로 공개 조회 대신 서버 원본을 읽는다.
         r = load(os.path.join(a.data, 'workroom-asks', aid + '.json'), {}) or {}
         if r.get('state') in ('answered', 'stale'):
             save(os.path.join(a.ledger, OUT, aid + '.json'),
