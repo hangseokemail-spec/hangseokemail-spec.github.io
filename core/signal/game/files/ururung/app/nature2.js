@@ -122,7 +122,9 @@ export function heap(side){
     transformed.z*=.67+.37*smoothstep(.0,.21,abs(position.x));
     transformed.y*=.54+.57*smoothstep(.0,.19,abs(position.x));
    }
-   if(foot>.5)transformed.y=.026/max(.1,length(instanceMatrix[0].xyz));`);
+   // 밟는 자리는 두고 주황 예고 밑에 얕게 깐다
+   float scaleY=max(.1,length(instanceMatrix[1].xyz));
+   transformed.y=(foot>.5?.006:.012+.024*smoothstep(-.022,.25,transformed.y))/scaleY;`);
   s.fragmentShader='varying float contact;\n'+s.fragmentShader.replace('#include <opaque_fragment>',`
   float powder=.5*zn(skinP.xz*99.)+.25*zn(skinP.xy*107.)+.25*zn(skinP.yz*93.)-.5;
   float cap=smoothstep(.0175,.133,skinP.y+.098*(grain-.5));
@@ -171,9 +173,22 @@ export function icePiece(point){
   return B.geo()
  },0x123e58)
 }
-let atlas;
-export function free(){
+let atlas,flakes;
+export function land(u){
+ return {map:flakes,shade:'#18547b',dark:u<78?.63:.61,color:'#ffffff',op:.94}
+}
+export function free(fx){
  atlas?.dispose();atlas=null;
+ // 눈가루 그림을 물고 있는 착지판도 함께 비운다
+ if(flakes){
+  const k='land'+flakes.uuid,marks=fx.pool[k]||[];
+  for(let i=fx.live.length-1;i>=0;i--){
+   const m=fx.live[i].m;
+   if(m.userData.k==k){marks.push(m);fx.live.splice(i,1)}
+  }
+  for(const m of marks){m.removeFromParent();m.geometry.dispose();m.material.dispose()}
+  delete fx.pool[k];flakes.dispose();flakes=null
+ }
  for(const m of parts.values()){m.geometry.dispose();m.material.dispose()}parts.clear()
 }
 // 얼어붙은 바람 구멍. 입은 길을 본다
@@ -604,6 +619,19 @@ function shore(W){
     gt.rgb*=mix(vec3(1.),vec3(.896,.893,.87),lake);
     gt.rgb+=vec3(.056,.079,.065)*lake*smoothstep(.45,.79,plate.r)*(.92-.66*border);
     gt.rgb+=vec3(.29,.67,.73)*plate.g*(.18*lip+.26*trench);
+    // 가장자리 기포는 깊은 층일수록 푸르고 흐리다
+    if(iceHero.z< -74.&&iceHero.z> -112.){
+     float coast=smoothstep(76.,79.5,-gw.y)*(1.-smoothstep(105.,109.,-gw.y));
+     float margin=smoothstep(.2,.46,rim)*(1.-gm)*coast;
+     margin*=smoothstep(74.,79.,-iceHero.z)*(1.-smoothstep(106.,112.,-iceHero.z));
+     margin*=smoothstep(1.22,1.96,length(gw-iceHero.xz));
+     vec2 air=GR*gw*.088+vec2(.0295+.076*smoothstep(84.,98.,-gw.y),.918);
+     float nearAir=texture2D(plates,air).b;
+     float farAir=texture2D(plates,air+vec2(.005,.014),1.15).b;
+     vec3 trapped=vec3(.78,.95,1.)*.36*nearAir+vec3(.17,.51,.85)*.22*farAir;
+     float seam=smoothstep(.092,.49,texture2D(map,gv).r);
+     gt.rgb+=margin*(trapped*(1.+.41*lip)+vec3(.19,.275,.33)*seam);
+    }
     // 둥지 아래에는 바람에 쓸려 온 눈이 비스듬히 쌓인다
     float trail=zf(vec2(gw.x*.45,gw.y*1.06+gw.x*.59+depthNoise*.8));
     float drift=nest*smoothstep(.27,.46,rim+depthNoise*.37+(trail-.5)*.75);
@@ -613,7 +641,7 @@ function shore(W){
     gt.rgb=mix(gt.rgb,bank*vec3(.97,.87,.98),drift);
     gt.rgb=mix(gt.rgb,gt.rgb*vec3(1.12,.96,1.03),nest*smoothstep(.24,.56,rim));
     gt.rgb+=vec3(.065,.053,.024)*nest*max(0.,trail-.34);
-    // 둥지 밑의 남청색 얼음. 발밑에는 얕은 빛이 따라온다
+    // 둥지 한가운데의 밝은 얼음판과 남청색 가장자리
     if(arena>0.){
      vec2 p=gw+vec2(0.,167.);
      vec2 foot=gw-iceHero.xz+vec2(0.,.64);
@@ -627,7 +655,11 @@ function shore(W){
      night+=vec3(.012,.3,.284)*well*(.47+plate.r*.66+depthNoise*1.07);
      night+=vec3(.016,.081,.104)*(plate.g+plate.b);
      night+=vec3(.069,.112,.135)*max(gt.g-.212,0.)*(.92+depthNoise);
-     night+=vec3(.105,.212,.252)*pool*(1.-.54*well)*(.98+.39*depthNoise);
+     float sheet=1.-smoothstep(3.2,8.35,radius+.23*max(-p.y,0.)+depthNoise*2.62+(.52-plate.r)*2.18);
+     vec3 day=vec3(.266,.468,.628)+vec3(.18,.28,.33)*(depthNoise+1.2*(plate.r-.52));
+     day+=.42*(gt.rgb-vec3(.139,.24,.32))+.14*plate.g;
+     night=mix(night,day,sheet);
+     night+=vec3(.105,.212,.252)*pool*(1.-.54*well)*(.98+.39*depthNoise)*(1.-.82*sheet);
      gt.rgb=mix(gt.rgb,night,arena);
     }
     diffuseColor*=gt;`)
@@ -636,6 +668,7 @@ function shore(W){
  }
 }
 export function lake(W){
+ flakes=new T.TextureLoader().load('assets/n_2land.webp');flakes.colorSpace=T.SRGBColorSpace;
  shore(W);W.ravine=ravine(W);W.bower=bower(W);floe(W);chill(W);
  // 떠다니는 눈가루마다 다른 때에 빛을 받는다
  W.mo.material.onBeforeCompile=s=>{

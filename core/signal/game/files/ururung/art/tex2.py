@@ -258,7 +258,61 @@ def plates():
             bubbles[ix]=np.maximum(bubbles[ix],w*(1-j*.04))
     c=np.clip(np.dstack([depth,edge,bubbles])*255,0,255).astype('uint8')
     Image.fromarray(c).save(out/'t_2plates.webp',quality=92,method=6)
+# 떨어질 자리에 휘감기는 눈가루와 깨진 얼음
+def landing():
+    r=np.random.default_rng(273)
+    im=Image.new('RGBA',(1024,1024))
+    d=ImageDraw.Draw(im)
+    def point(a,rad):
+        return (512+rad*np.cos(a),512+rad*np.sin(a))
+    for a,rad,span in [(0,329,1.76),(2.08,356,1.46),(3.88,328,1.95)]:
+        for j in range(56):
+            s=r.uniform(0,.72)
+            e=min(1,s+r.uniform(.16,.64))
+            h=rad+r.normal(0,26)
+            pts=[point(a+t*span,h+68*(.5-t)) for t in np.linspace(s,e,26)]
+            d.line(pts,(190,239,255,int(r.uniform(33,110))),int(r.uniform(3,18)))
+    im=im.filter(ImageFilter.GaussianBlur(8))
+    # 얼음 금 위에서도 눈 조각이 읽히도록 안쪽에 얇은 푸른 그늘
+    v,u=np.mgrid[-512:512,-512:512].astype('f')
+    a=np.arctan2(v,u)
+    dist=np.hypot(u,v)+5*np.sin(7*a)+8*np.sin(3*a)
+    edge=smooth(235,302,dist)*smooth(343,310,dist)*(.81+.19*np.cos(3*a))
+    shade=Image.new('RGBA',im.size,(19,70,111))
+    shade.putalpha(Image.fromarray((edge*175).astype('uint8')))
+    im=Image.alpha_composite(shade,im)
+    d=ImageDraw.Draw(im)
+    for k in range(3):
+        a=k*2*np.pi/3
+        for j in range(3):
+            pts=[point(a+t*1.84+j*.18,394-96*t-22*j) for t in np.linspace(.06,.95-j*.14,42)]
+            d.line(pts,[(49,115,159,173),(243,255,255,237),(201,245,255,148)][j],[12,9,5][j])
+    for i in range(113):
+        a=r.uniform(0,2*np.pi)
+        x0,y0=point(a,r.uniform(264,436))
+        w=r.uniform(2,12)
+        d.ellipse((x0-w,y0-w,x0+w,y0+w),(232,252,255,int(r.uniform(120,255))))
+    for i in range(21):
+        a=(i+r.uniform(-.29,.29))*2*np.pi/21
+        x0,y0=point(a,r.uniform(277,397))
+        w=r.uniform(14,35) if i%3 else r.uniform(42,60)
+        h=w*r.uniform(.45,.85)
+        b=a+r.uniform(-.43,.55)
+        def p(u,v):
+            return (x0+u*w*np.sin(b)+v*h*np.cos(b),y0-u*w*np.cos(b)+v*h*np.sin(b))
+        pts=[p(-1,0),p(-.39,-.83),p(.46,-.67),p(1,.28),p(.19,1),p(-.66,.73)]
+        d.polygon(pts,(107,188,222,248))
+        d.line(pts+[pts[0]],(36,98,142,185),8,joint='curve')
+        d.polygon([pts[0],pts[1],pts[2],p(.39,.16),p(-.51,.4)],(252,255,255,255))
+        d.polygon([pts[2],pts[3],pts[4],p(.39,.16)],(174,235,254,255))
+        d.line(pts[:3],(255,255,255,255),7)
+    im=im.resize((512,512),Image.Resampling.LANCZOS)
+    im.putalpha(im.getchannel('A').point(lambda a: round(a/8)*8))
+    im.save(out/'n_2land.webp',quality=84,method=6)
 if __name__=='__main__':
+    if 'land' in sys.argv:
+        landing()
+        sys.exit()
     if 'plates' in sys.argv:
         plates()
         sys.exit()
@@ -274,3 +328,4 @@ if __name__=='__main__':
     ice()
     plates()
     sprigs()
+    landing()

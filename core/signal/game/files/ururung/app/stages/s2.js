@@ -2,8 +2,21 @@
 import * as THREE from 'three';
 import {G,X,ENV,V,rnd,clamp,dirTo,fwd} from '../state.js';import {S} from '../sound.js';import {cx,hw,lim,ST} from '../level.js';import {say,shout,num,boom} from '../combat.js';import {Mob,reg,shoot} from '../mobs.js';import {hop,dash,gun} from '../brains.js';import {rockFall} from '../boss.js';
 import {iceUpd,iceReset,freeIce,slid,chunk,ball,icicle,blade} from './s2ice.js';import {zoned,breath} from './zones.js';import {more} from './more.js';import {Boss,freeFeather} from './s2boss.js';
-import {heap,gateMake,free as freeLake,snowball,lake,iceMouth} from '../nature2.js';
+import {heap,land,gateMake,free as freeLake,snowball,lake,iceMouth} from '../nature2.js';
 const ROLL=[64,85],ICE=[109,123];let rT=0,iT=0;
+// 길가 항아리와 겹친 예고는 항아리 앞에 그린다
+function jarWarn(p){
+ for(const e of X.fx.live){
+  const w=e.wk;if(!w||e.kill||e.m.userData.k=='landS')continue;
+  const x=p.x-w.pos.x,z=p.z-w.pos.z;
+  if(w.kind=='circle'&&x*x+z*z<(w.a+.72)**2)return true;
+  if(w.kind=='line'){
+   const s=Math.sin(w.yaw),c=Math.cos(w.yaw),d=x*s+z*c;
+   if(d>-.72&&d<w.b+.72&&Math.abs(x*c-z*s)<w.a*.5+.72)return true
+  }
+ }
+ return false
+}
 const snow=()=>ball(.34)();
 reg('rabbit',{m:'rabbit',hp:30,tint:'#ffffff',cr:[.24,.3,.62,-.12],take:slid,think:gun({reach:7.5,flee:2.2,T:.9,rest:1.8,fire:(m,a)=>shoot(V(m.pos.x,.7,m.pos.z),a,{mk:snow,sp:7.4,life:2.2,onFoe:f=>slid(f,9,0,9,9)})})});
 // 얼음 가시를 두른 동안은 단단하다. 세게 치거나 다른 몬스터와 부딪치면 가시가 부서진다
@@ -39,8 +52,8 @@ export default zoned({no:2,name:'얼음 호수',bgm:'bgm2',files:['rabbit','urch
  jars:[[8,1],[31,-1],[34,1],[40,-1],[66,1],[74,-1],[86,-1],[112,-1],[119,1],[146,-1],[152,1],[152.6,-1]],
  look:{a:{earth:{floor:{a:'2snow',b:'2bank',amt:-.29,m:6,bump:.54,calm:.44},side:{a:'2bank',m:4.8,bump:.85}},form:'hill',mist:'snow',top:0x659bd4,mid:0xffdcb3,bot:0xfff1d4,fog:0xe3e1da,sun:0xffe6c8,si:3.2,hs:0xb3d5ff,hg:0x88a5c4,hi:1.94,near:16,far:39},
   b:{earth:{floor:{a:'2ice',b:'2bank',amt:-.46,m:9.7,bump:.58,calm:.41},side:{a:'2bank',m:5,bump:.8}},form:'hill',mist:'snow',top:0x071931,mid:0x123a5c,bot:0x1f5f78,fog:0x27506a,sun:0xdafaff,si:2.55,hs:0xb3dbff,hg:0x426a8c,hi:1.9,near:19,far:47,lamp:5}},
- heap,gateMake,
- free(){freeLake();freeIce();freeFeather();this.au=this.rf=null;
+ heap,land,gateMake,
+ free(){freeLake(X.fx);freeIce();freeFeather();this.au=this.rf=null;
   for(const g of capeG||[])g.dispose();capeM?.dispose();capeG=capeM=null;
   for(const z of this.zones)z.mouths=null},
  dress(W){X.fx.leafy=false;
@@ -68,6 +81,20 @@ export default zoned({no:2,name:'얼음 호수',bgm:'bgm2',files:['rabbit','urch
   // 얼음에 비친 오로라
   const f=this.rf=new THREE.Mesh(new THREE.PlaneGeometry(34,60).rotateX(-Math.PI/2),new THREE.ShaderMaterial({transparent:true,depthWrite:false,fog:false,blending:THREE.AdditiveBlending,uniforms:{t:{value:0},o:{value:0}},vertexShader:'varying vec2 v,q;void main(){vec4 w=modelMatrix*vec4(position,1.);v=w.xz;q=uv;gl_Position=projectionMatrix*viewMatrix*w;}',fragmentShader:'uniform float t,o;varying vec2 v,q;float b(float x,float w){return exp(-x*x/w);}void main(){float z=v.y*.16;float a=b(v.x-3.2*sin(z+t*.25)-1.5,1.6)*(.6+.4*sin(v.y*1.9+t));float c=b(v.x+3.4+2.6*sin(z*1.3-t*.2+2.),2.4)*(.6+.4*sin(v.y*1.3-t*.8));float e=smoothstep(0.,.3,q.y)*(1.-smoothstep(.7,1.,q.y));gl_FragColor=vec4((vec3(.2,1.,.62)*a+vec3(.2,.55,1.)*c)*o*e,1.);}'}));f.position.y=.035;f.renderOrder=.5;f.frustumCulled=false;W.s.add(f)},
  tick(W,dt,t){const p=W.sky.position;W.sun.position.set(p.x-14+6*W.k,12+5*W.k,p.z+9-2*W.k);
+  for(const j of X.jars){
+   if(Math.abs(j.p.z-p.z)>16)continue;
+   const under=jarWarn(j.p);
+   if(under===!!j.g.userData.under)continue;
+   j.g.userData.under=under;
+   j.g.traverse(o=>{if(o.isMesh){
+    const m=o.material;m.transparent=under;m.depthWrite=!under;m.opacity=under?.65:1;m.needsUpdate=true
+   }})
+  }
+  // 처음 땅에 닿기 전에는 눈보라의 그늘만 남긴다
+  for(const m of X.foes)if(m.bl&&!m.bl.userData.landed){
+   m.bl.visible=m.y<=m.fly;
+   if(m.bl.visible)m.bl.userData.landed=true
+  }
   W.ravine.visible=p.z< -23&&p.z> -73;W.bower.visible=p.z< -105&&p.z> -153;
   if(X.boss){W.top.fog.near=57;W.top.fog.far=84;for(const m of W.rings)m.material.opacity*=.12}
   const r=this.rf;r.visible=W.k>.02;r.material.uniforms.t.value=t;r.material.uniforms.o.value=W.k*(X.boss?.009:.029)*(1-G.dk);r.position.z=(X.me?.pos.z||0)-8;
