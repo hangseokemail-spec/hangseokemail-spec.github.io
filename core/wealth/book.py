@@ -1051,7 +1051,7 @@ def _letter(acc, req, t):
 
 QID_RE = re.compile(r'^\d{8}-\d{6}-[0-9a-f]{4}$')
 QA_API_STUCK_MIN = 10        # API 협의체(ask_api.py)가 '생각 중'인 채 10분 — 서비스가 멈춘 것, B로 넘김(보통 2분 안)
-QA_UPD_KEYS = ('status', 'answer', 'answered_at', 'engine', 'sec', 'usage', 'usd', 'model', 'note', 'partial', 'scope')
+QA_UPD_KEYS = ('status', 'answer', 'answered_at', 'engine', 'sec', 'usage', 'usd', 'model', 'note', 'partial', 'scope', 'via', 'mode')
 QA_REWAKE_MIN = 25           # 질문 편지 뒤 25분 지나도 '대기'면 B를 한 번 더 깨움(12/11 화면 개편 — 약속 20분 + 여유 5분)
 
 
@@ -1084,14 +1084,15 @@ def _qa_letter(hub, qid, at, t, again=False):
 
 
 def qa_rewake(data, hub, t=None, wait_min=QA_REWAKE_MIN):
-    """거울에서 '대기'인 질문이 wait_min 분 넘었으면 B 편지 한 번 더(질문마다 한 번 — 표시 qa_rewake/<id>)."""
+    """거울에서 '대기'인 질문이 wait_min 분 넘었으면 B 편지 한 번 더(질문마다 한 번 — 표시 qa_rewake/<id>).
+    ask_api.py가 받은 질문(engine api-2)은 빼고: 그쪽은 컴퓨터가 켜지면 스스로 이어서 답한다(12/30)."""
     t = t or now()
     b = _load(_paths(data)['mirror'])
     made = []
     mark = os.path.join(_paths(data)['req'], '..', 'qa_rewake')
     for q in (b.get('qa') if isinstance(b, dict) else None) or []:
         qid = str(q.get('id') or '')
-        if q.get('status') not in ('대기', '생각 중') or q.get('answer') or not QID_RE.match(qid) or os.path.exists(os.path.join(mark, qid)):
+        if q.get('engine') == 'api-2' or q.get('status') not in ('대기', '생각 중') or q.get('answer') or not QID_RE.match(qid) or os.path.exists(os.path.join(mark, qid)):
             continue
         try:
             at = dt.datetime.fromisoformat(str(q.get('at')))

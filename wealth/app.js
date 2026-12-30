@@ -12,12 +12,12 @@ import { loadUniverse, assetInfo, loadPx, searchAssets } from '../stock/js/core/
 import { valuate, mergeByKey, riskCheck, toBacktestAssets, ensureKrAll, matchName, infoOf, fxNow, uid, priceDates, periodPerf, benchPerf } from '../stock/js/core/holdings.js';
 import { dayToYmd } from '../stock/js/core/dates.js';
 import { fmtMoney, fmtPrice, fmtPct, esc } from '../stock/js/ui/format.js';
-import { roles, callClaude, escalate, tech, fundamentals, sentiment, twins } from './brain.js?v=20261223q';
+import { roles, callClaude, escalate, tech, fundamentals, sentiment, twins } from './brain.js?v=20261230m';
 import { BOOK, getBook, warmBook, postBook, flushOutbox, accountsFromBook, topLines, judgeCard, bindJudgeCard, historyHtml, renderBacktestIn, enablePush, pushState, alertsHtml, fmtWhen, markSeenJ, askHtml, sendAsk, getAsk } from './book.js?v=20261225b';
 import { dividendForecast } from '../stock/js/core/holdings.js';
-import { judgmentFor, judgeTab, bindJudgeTab, pickTab, bindBt, actTab, bindActTab, mixHtml, overlapLine, weeklyCheck, divBars, donutHtml, divPanel, refreshAct, refreshPick, stanceBand } from './panels.js?v=20261225c';
+import { judgmentFor, judgeTab, bindJudgeTab, pickTab, bindBt, actTab, bindActTab, mixHtml, overlapLine, weeklyCheck, divBars, donutHtml, divPanel, refreshAct, refreshPick, stanceBand } from './panels.js?v=20261230m';
 import { duelScreen, VIEWS } from './duel.js?v=20261224f';
-import { askScreen, bindAsk, showAsk } from './today.js?v=20261225c';
+import { askMode, askScreen, bindAsk, showAsk } from './today.js?v=20261230m';
 import { renderPb, gateOf, pbState } from './pb.js?v=20261225g';
 import { renderLook } from './look.js?v=18';
 import { pull as pullLive, live, ysym } from './live.js?v=20261225b';
@@ -888,8 +888,8 @@ let askTimer = null, askClock = null;
 const ASKING = new Set(); /* 지금 따라가는 질문 id */
 /* 12/11 물어보기 API 협의체(서버 core/wealth/ask_api.py): POST /api/wealth/ask → {id, status:'생각 중'} → 2초마다 GET /api/wealth/ask/<id>.
    서버가 아직 옛 코드면(404·503) 예전 길(/api/wealth/qa → 전략실)로 */
-async function askApi(text, sc) {
-  const r = await fetch('/api/wealth/ask', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ q: text, scope: sc }) });
+async function askApi(text, sc, mode) {
+  const r = await fetch('/api/wealth/ask', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ q: text, scope: sc, mode }) });
   if (r.status === 404 || r.status === 503) return null;
   const j = await r.json().catch(() => ({}));
   if (!r.ok || !j.ok) throw new Error(j.error || `서버 ${r.status}`);
@@ -903,27 +903,27 @@ function renderAsk() {
     const f = $('#askF'); if (!f) return; f.t.value = keep; bindAsk(main, list);
     f.onsubmit = async (e) => { e.preventDefault(); const t = f.t.value.trim(); if (!t) return; const b = f.querySelector('button'); b.disabled = true;
       try {
-        const a = await askApi(t, scope || 'all');
-        const q = a ? { id: a.id, q: t, at: new Date().toISOString(), status: a.status, kind: a.kind, progress: a.progress, note: a.note, engine: 'api-2' } : await sendAsk(t);
-        f.t.value = ''; if (BOOK.data) BOOK.data.qa = [q, ...(BOOK.data.qa || []).filter((x) => x.id !== q.id)]; showAsk(q.id); draw(BOOK.data?.qa || [q]); scrollTo(0, 0);
-        toast(a ? (a.status === '생각 중' ? '협의체가 검토 중이에요 — 보통 2분 안' : a.note || '전략실로 넘겼어요') : '질문을 보냈어요 — 답이 오면 알려 드려요');
+        const a = await askApi(t, scope || 'all', askMode());
+        const q = a ? { id: a.id, q: t, at: new Date().toISOString(), status: a.status, kind: a.kind, mode: a.mode, note: a.note, engine: 'api-2' } : await sendAsk(t);
+        f.t.value = ''; if (BOOK.data) BOOK.data.qa = [q, ...(BOOK.data.qa || []).filter((x) => x.id !== q.id)]; showAsk(q.id); draw(BOOK.data?.qa || [q]); if (innerWidth <= 640) $('#tdA')?.scrollIntoView({ behavior: 'smooth' }); else scrollTo(0, 0);
+        if (innerWidth > 640 || a?.status !== '생각 중') toast(a ? (a.status === '생각 중' ? (a.mode === 'one' ? '바로 답을 쓰고 있어요' : '의논을 시작했어요') : a.note || '질문을 받았어요') : '질문을 보냈어요 — 답이 오면 알려 드려요');
         if (a && a.status === '생각 중') follow(a.id);
       } catch (err) { toast(`보내지 못했어요 — ${err.message}`); b.disabled = false; } };
   };
-  const follow = (id) => { /* 답이 올 때까지 2초마다(최대 5분) — 질문마다 루프 하나, 탭을 벗어나면 멈춤(다시 오면 이어서) */
+  const follow = (id) => { /* 답이 올 때까지 2초마다(최대 11분) — 질문마다 루프 하나, 탭을 벗어나면 멈춤(다시 오면 이어서) */
     if (ASKING.has(id)) return;
     ASKING.add(id);
     let n = 0;
     const stop = () => { ASKING.delete(id); };
     const tick = async () => {
-      if (tab !== 'ask' || ++n > 150) return stop();
+      if (tab !== 'ask' || ++n > 330) return stop();
       const s = await askStatus(id).catch(() => null);
       if (tab !== 'ask') return stop();
       if (s && BOOK.data) {
         const q = (BOOK.data.qa || []).find((x) => x.id === id);
-        if (q) Object.assign(q, { status: s.status, progress: s.progress, answer: s.answer || q.answer, answered_at: s.answered_at || q.answered_at, note: s.note, kind: s.kind || q.kind });
+        if (q) Object.assign(q, { status: s.status, seats: s.seats, via: s.via, mode: s.mode, sec: s.status === '답함' ? s.sec : null, answer: s.answer || q.answer, answered_at: s.answered_at || q.answered_at, note: s.note, kind: s.kind || q.kind });
         if (!$('#askF')?.t.value) draw(BOOK.data.qa);
-        if (s.status !== '생각 중') { toast(s.answer ? '답이 왔어요' : s.note || '전략실로 넘겼어요'); return stop(); }
+        if (s.status !== '생각 중') { toast(s.answer ? '답이 왔어요' : s.note || '조금 뒤 다시 해 볼게요'); return stop(); }
       }
       setTimeout(tick, 2000);
     };

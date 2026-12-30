@@ -239,6 +239,27 @@ def watch(cfg, st):
     st['watch'] = '새로 띄움'
 
 
+def desk(cfg, st):
+    """구독 창구(core/desk/work.py)가 늘 떠 있게 한다. 비밀번호가 걸린 앱의 질문을 이 PC의 공식 CLI로 답한다. 열쇠를 등록한 PC에서만."""
+    if not cfg.get('desk', True):
+        st['desk'] = '꺼짐'
+        return
+    sys.path.insert(0, os.path.join(HUB, 'core', 'desk'))
+    import plan as HP
+    import work as D
+    if not D.ready():
+        st['desk'] = '열쇠 없음'
+        return
+    if D.alive():
+        st['desk'] = '도는 중'
+        return
+    kind = HP.dev_cfg(cfg, ME).get('kind', '컴퓨터')
+    subprocess.Popen([PY, os.path.join(HUB, 'core', 'desk', 'work.py'), 'loop', kind], cwd=BASE, stdin=subprocess.DEVNULL,
+                     stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, close_fds=True, env=dict(os.environ, PYTHONUTF8='1', SEOKS_HQ=BASE),
+                     **({'creationflags': 0x08000000 | 0x200} if os.name == 'nt' else {'start_new_session': True}))
+    st['desk'] = '새로 띄움'
+
+
 POOL_DEST = os.path.join(BASE, 'runner', 'root', 'data')   # runjobs RUNNER_ROOT/data — 서버 풀과 같은 자리
 
 
@@ -357,6 +378,10 @@ def main():
             watch(cfg, st)
         except Exception as e:  # noqa: BLE001
             st['watch'] = f'{type(e).__name__}: {str(e)[:200]}'
+        try:
+            desk(cfg, st)
+        except Exception as e:  # noqa: BLE001
+            st['desk'] = f'{type(e).__name__}: {str(e)[:200]}'
         st['diag'] = diag()
         if cfg.get('tasks'):     # 2단계 — 뒤에서 돌리고 바로 돌아옴(무거운 계산보다 먼저)
             try:

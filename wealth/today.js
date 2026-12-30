@@ -4,7 +4,7 @@
    줄 중간 주석은 쓰지 않는다(블록 주석만). */
 import { esc } from '../stock/js/ui/format.js';
 import { BOOK, splitsOf, splitHtml } from './book.js?v=20261225b';
-import { answerCard } from './panels.js?v=20261225c';
+import { answerCard } from './panels.js?v=20261230m';
 
 const $ = (s, r = document) => r.querySelector(s);
 const arr = (x) => (Array.isArray(x) ? x : x ? [x] : []);
@@ -126,7 +126,7 @@ export function askItems(qa, S = BOOK.data?.screen) {
   const known = new Set(arr(S?.qa).flatMap((q) => q.ids || []));
   const t = (x) => { const v = +new Date(x.at); return isNaN(v) ? 0 : v; };
   const fresh = arr(qa).filter((q) => !known.has(q.id)).sort((a, b) => t(b) - t(a)).map((q) => ({
-    id: q.id, raw: q, q: q.q || '', a: q.answer ? q.answer.line || q.answer.conclusion || '' : '답을 준비하고 있습니다.', d: t(q) ? kst(t(q)).slice(5).replace('-', '/') : '',
+    id: q.id, raw: q, q: q.q || '', a: q.answer ? q.answer.line || q.answer.conclusion || '' : q.status === '대기' ? '답할 차례를 기다리고 있습니다.' : '답을 준비하고 있습니다.', d: t(q) ? kst(t(q)).slice(5).replace('-', '/') : '',
     g: /증시|시장|지수|금리|물가|매크로|환율|데드캣|반등/.test(q.q) ? 1 : /규칙|계좌|포트|비중 조정|기준/.test(q.q) ? 3 : 2, s: [4], fresh: true }));
   return [...fresh, ...arr(S?.qa).map((q) => ({ ...q, id: q.ids?.[0], raws: arr(q.ids).map((i) => arr(qa).find((x) => x.id === i)).filter(Boolean) }))];
 }
@@ -140,10 +140,18 @@ function ansHtml(q) {
   if (q.fresh) return `${tags}<h2>${esc(q.q)}</h2><div class="td-raw">${answerCard(q.raw)}</div>`;
   return `${tags}<h2>${esc(q.q)}</h2>${cap(`${q.d.replace('/', '월 ')}일에 드린 답입니다.`)}${q.old ? `<p class="td-band">지난 답입니다. ${esc(q.old)}</p>` : ''}<p class="td-verd" ${OFF}>${esc(q.a)}</p><h3>이유</h3><ul class="td-dot">${arr(q.r).map((x) => `<li>${esc(x)}</li>`).join('')}</ul><h3>${q.old ? '지금은' : '답이 바뀌는 때'}</h3><p>${esc(q.n)}</p>${q.th ? `<h3>이어서 물으신 것</h3>${q.th.map(([x, y]) => `<details class="td-th"><summary>${esc(x)}</summary><p>${esc(y)}</p></details>`).join('')}` : ''}${q.raws.length ? `<details class="td-th"><summary>그때 답 전부 보기</summary><div class="td-raw">${q.raws.map((r) => `<p><b>${esc(r.q)}</b></p>${answerCard(r)}`).join('')}</div></details>` : ''}${cap('지금 할 일은 추천 화면이 기준입니다.')}`;
 }
+/* 12/30 07:10 석스님 "질문에 내가 선택하게 해줘. 단일, 협의체 뭐 이런 류의 버튼" — 고른 것은 다음에도 그대로 */
+const MODES = [['one', '빠른 답'], ['council', '여럿이 의논']];
+export const askMode = () => { try { return localStorage.getItem('wealth.askMode') === 'one' ? 'one' : 'council'; } catch { return 'council'; } };
+let DESK = null; /* {online, ais} 지금 답할 수 있는 길(서버 /api/wealth/desk/state) */
+const modeSay = () => { const one = askMode() === 'one';
+  if (DESK && !DESK.online) return `컴퓨터가 꺼져 서버의 오퍼스${one ? '가' : ' 둘이'} 답합니다.`;
+  return one ? 'AI 하나가 답해 더 빨리 끝납니다.' : '오퍼스, 아스트라, 네온이 따로 보고 하나로 모읍니다. 더 오래 걸립니다.'; };
+const modeHtml = () => `<div class="td-mode" id="tdM" role="group" aria-label="답하는 방식">${MODES.map(([k, n]) => `<button type="button" data-m="${k}" aria-pressed="${k === askMode()}">${n}</button>`).join('')}</div><p class="td-cap" id="tdMs" aria-live="polite">${modeSay()}</p>`;
 export function askScreen(qa) {
   const Q = askItems(qa), wide = innerWidth > 900;
   if (!Q.some((q) => q.id === A.sel)) A.sel = wide || Q[0]?.fresh ? Q[0]?.id ?? null : null;
-  return `<div class="td"><div class="td-qa"><div class="td-box"><form class="td-ask" id="askF"><input name="t" maxlength="2000" autocomplete="off" aria-label="질문" placeholder="예: 이 종목 지금 더 사도 될까?"><button class="td-go" type="submit">묻기</button></form>${cap('사고파는 질문과 시장 질문은 협의체가 답합니다.')}<div class="td-tabs3" id="tdG" ${OFF}>${barHtml(Q)}</div><div class="td-chips" id="tdS" ${OFF}${A.g === 2 ? '' : ' hidden'}>${chipHtml(Q)}</div><input class="td-find" id="tdF" type="search" value="${esc(A.find)}" aria-label="지난 질문 찾기" placeholder="지난 질문 찾기 (종목이나 낱말)"><ul class="td-list" id="tdQ">${listHtml(Q)}</ul></div><article class="td-box td-ans" id="tdA" aria-live="polite">${ansHtml(Q.find((q) => q.id === A.sel))}</article></div></div>`;
+  return `<div class="td"><div class="td-qa"><div class="td-box"><form class="td-ask" id="askF"><input name="t" maxlength="2000" autocomplete="off" aria-label="질문" placeholder="예: 이 종목 지금 더 사도 될까?"><button class="td-go" type="submit">묻기</button></form>${modeHtml()}<div class="td-tabs3" id="tdG" ${OFF}>${barHtml(Q)}</div><div class="td-chips" id="tdS" ${OFF}${A.g === 2 ? '' : ' hidden'}>${chipHtml(Q)}</div><input class="td-find" id="tdF" type="search" value="${esc(A.find)}" aria-label="지난 질문 찾기" placeholder="지난 질문 찾기 (종목이나 낱말)"><ul class="td-list" id="tdQ">${listHtml(Q)}</ul></div><article class="td-box td-ans" id="tdA" aria-live="polite">${ansHtml(Q.find((q) => q.id === A.sel))}</article></div></div>`;
 }
 export const showAsk = (id) => { A.sel = id; A.g = 0; A.s = -1; A.find = ''; };
 export function bindAsk(box, qa) {
@@ -153,8 +161,11 @@ export function bindAsk(box, qa) {
   const redo = () => { $('#tdG', box).innerHTML = barHtml(Q); $('#tdS', box).hidden = A.g !== 2; $('#tdS', box).innerHTML = chipHtml(Q); const L = hit(Q); if (innerWidth > 900 && L.length && !L.some((q) => q.id === A.sel)) { A.sel = L[0].id; ans(); } list(); };
   $('.td-qa', box).addEventListener('click', (e) => {
     const b = e.target.closest('button'); if (!b) return; const d = b.dataset;
-    if (d.g) { A.g = +d.g; A.s = -1; redo(); } else if (d.s) { A.s = +d.s; redo(); }
+    if (d.m) { try { localStorage.setItem('wealth.askMode', d.m); } catch { /* 저장이 막힌 창 */ } for (const x of box.querySelectorAll('#tdM button')) x.setAttribute('aria-pressed', x.dataset.m === d.m); $('#tdMs', box).textContent = modeSay(); }
+    else if (d.g) { A.g = +d.g; A.s = -1; redo(); } else if (d.s) { A.s = +d.s; redo(); }
     else if (d.q) { A.sel = d.q; const y = $('#tdQ', box).scrollTop; list(); $('#tdQ', box).scrollTop = y; ans(); $('#tdA', box).scrollTop = 0; if (innerWidth <= 900) $('#tdA', box).scrollIntoView({ behavior: 'smooth' }); }
   });
+  if (!DESK || Date.now() - DESK.t > 6e4) { DESK = { ...(DESK || { online: true }), t: Date.now() };
+    fetch('/api/wealth/desk/state', { cache: 'no-store' }).then((r) => (r.ok ? r.json() : null)).then((j) => { if (!j) return; DESK = { online: !!j.online, t: Date.now() }; const el = $('#tdMs'); if (el) el.textContent = modeSay(); }).catch(() => {}); }
   $('#tdF', box).oninput = (e) => { A.find = e.target.value; redo(); };
 }
