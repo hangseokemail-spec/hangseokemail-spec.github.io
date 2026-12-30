@@ -10,6 +10,7 @@ let D = null;
 /* 글자와 간격의 배율. 넓은 화면은 창에 맞춰 함께 커지고, 내려 읽는 좁은 화면은 1이다(daily.css의 갈림과 같은 조건) */
 const fit = () => { const w = innerWidth, h = innerHeight; document.documentElement.style.setProperty('--u', w <= 800 ? 1 : Math.max(.84, Math.min(1.7, w / 1366, h / 905)).toFixed(3)); };
 fit(); addEventListener('resize', fit);
+new ResizeObserver(([h]) => document.documentElement.style.setProperty('--head', h.target.offsetHeight + 'px')).observe($('header'));
 
 /* 그림: 칸 크기를 재어 그 크기대로 그린다(글자가 늘어나거나 눌리지 않게) */
 function draw(box) {
@@ -56,17 +57,22 @@ const cap = f => f ? `<p class="cap">${e([f.t, floor(f), f.src].filter(Boolean).
 const srcs = L => L?.length ? `<div class="srcs" data-textfit="off">근거: ${L.map(s => s.u ? `<a href="${e(s.u)}" target="_blank" rel="noopener">${e(s.t)}</a>` : e(s.t)).join(', ')}</div>` : '';
 const key = n => n ? `<div class="key">${big(n)}<p class="cap" data-textfit="off">${e(n.l)}</p></div>` : '<div></div>';
 
+const mins = a => Math.max(1, Math.round((a.ans.length + a.body.reduce((n, s) => n + s.p.join('').length, 0)) / 500));   // 1분에 500자
+/* 긴 글 한 편. 왼쪽에는 답과 숫자와 그림이 머물고, 오른쪽을 내려 읽는다. 기사와 글로벌 리서치가 함께 쓴다 */
+const story = a => `<article class="story"><div class="l"><p class="kick" data-textfit="off">${e(a.kick)}</p><h1>${e(a.h)}</h1><p class="ans">${e(a.ans)}</p>${key(a.num)}${a.fig ? pic(a.fig) + cap(a.fig) : ''}<ol class="toc" data-textfit="off">${a.body.map((s, i) => `<li><button type="button" data-to="${i}">${e(s.h)}</button></li>`).join('')}</ol></div>
+    <div class="text">${a.body.map((s, i) => `<section id="s${i}"><h2>${e(s.h)}</h2>${ps(s.p)}${s.fig ? pic(s.fig) + cap(s.fig) : ''}</section>`).join('')}
+    ${a.checks?.length ? `<section class="checks"><h2>숫자와 주장을 따로 확인했습니다</h2>${[['ok', '확인됨'], ['mix', '엇갈림'], ['no', '확인 못 함']].map(([k, t]) => { const L = a.checks.filter(c => c.k === k); return L.length ? `<div class="${k}"><h3>${t}</h3><ul>${L.map(c => `<li>${e(c.t)}</li>`).join('')}</ul></div>` : ''; }).join('')}</section>` : ''}
+    ${a.con ? `<section class="con"><h2>이 답이 틀릴 수 있는 이유</h2>${ps([a.con].flat())}</section>` : ''}
+    ${a.next?.length ? `<section><h2>다음에 볼 날</h2><ul class="days">${a.next.map(x => `<li><b>${e(md(x.d))}</b><span>${e(x.t)}</span></li>`).join('')}</ul></section>` : ''}${srcs(a.src)}</div></article>`;
+
+const leads = (L, k) => `<div class="front" style="--n:${L.length}">${L.map((a, i) => `<a class="lead" href="#${k}${i + 1}"><p class="kick" data-textfit="off">${e(a.kick)}</p><h2>${e(a.h)}</h2><p class="dek">${e(a.dek)}</p>${key(a.num)}${pic(a.fig)}<span class="more"><i>읽는 데 ${mins(a)}분</i>이어서 읽기</span></a>`).join('')}</div>`;
+
 const V = {
-  front: () => `<div class="front${D.articles.length < 2 ? ' one' : ''}">${D.articles.map((a, i) => `<a class="lead" href="#a${i + 1}"><p class="kick" data-textfit="off">${e(a.kick)}</p><h2>${e(a.h)}</h2><p class="dek">${e(a.dek)}</p>${key(a.num)}${pic(a.fig)}<span class="more">이어서 읽기</span></a>`).join('')}</div>`,
-  art(i) {
-    const a = D.articles[i], len = s => s.p.join('').length + 40, all = a.body.reduce((n, s) => n + len(s), 0); let n = 0, cut = a.body.length;
-    // 두 단의 길이가 가장 비슷해지는 소제목에서 나눈다
-    let best = 1e9; a.body.forEach((s, k) => { if (k && Math.abs(all - 2 * n) < best) { best = Math.abs(all - 2 * n); cut = k; } n += len(s); });
-    const col = L => `<div>${L.map(s => `<section><h3>${e(s.h)}</h3>${ps(s.p)}</section>`).join('')}</div>`, o = D.articles.length > 1 ? (i ? 0 : 1) : null;
-    return `<article class="art"><div class="l"><p class="kick" data-textfit="off">${e(a.kick)}</p><h1>${e(a.h)}</h1><p class="ans">${e(a.ans)}</p>${key(a.num)}${pic(a.fig)}${cap(a.fig)}</div>
-    <div class="r"><div class="text">${col(a.body.slice(0, cut))}<div>${col(a.body.slice(cut)).slice(5, -6)}${srcs(a.src)}</div></div>
-    <div><div class="foot"><div><h3>이 답이 틀릴 수 있는 이유</h3><p>${e(a.con)}</p></div><div><h3>다음에 볼 날</h3><ul>${a.next.map(x => `<li><b>${e(md(x.d))}</b><span>${e(x.t)}</span></li>`).join('')}</ul></div></div>
-    <div class="hop"><a class="more" href="#front">두 편 모두 보기</a>${o == null ? '' : `<a class="more" href="#a${o + 1}">다른 기사 읽기</a>`}</div></div></div></article>`;
+  front: () => leads(D.articles, 'a'),
+  res: () => leads(D.res, 'r'),
+  read(L, i, k) {
+    const o = L.map((a, n) => n === i ? '' : `<a href="#${k}${n + 1}"><span class="kick" data-textfit="off">${e(a.kick)}</span><b>${e(a.h)}</b></a>`).join('');
+    return story(L[i]) + (o ? `<div class="hop">${o}</div>` : '');
   },
   ind() {
     const x = D.ind, last = x.cards.map(c => c.date).sort().at(-1), weeks = c => Math.round((new Date(c.hist.at(-1)[0]) - new Date(c.hist[0][0])) / 6048e5), late = c => (new Date(last) - new Date(c.date)) / 864e5 > 3, d = c => c.chg == null ? '' : `<span class="${c.chg > 0 ? 'up' : c.chg < 0 ? 'down' : ''}">${c.chg > 0 ? '▲ +' : c.chg < 0 ? '▼ −' : ''}${Math.abs(c.chg).toFixed(c.dp ?? 2)}${e(c.cu || '')}</span>`;
@@ -74,33 +80,24 @@ const V = {
     <div class="cards">${x.cards.map(c => `<div class="card"><h2>${e(c.n)}</h2><div>${big(c)}</div><p class="chg" data-textfit="off">${d(c)} <span class="cap${late(c) ? ' old' : ''}">${e(md(c.date))}${late(c) ? ' 기준' : ''}</span></p>${pic({ pts: c.hist, mini: 1, rule: { vix: { v: 20, t: '20' }, fg: [{ v: 25, t: '25' }, { v: 75, t: '75' }] }[c.id], dom: c.id === 'fg' ? [0, 100] : null, dp: c.dp, t: `${c.n}, ${md(c.hist[0]?.[0] || c.date)}부터` })}<p class="cap from" data-textfit="off">${c.hist.length > 1 ? `${e(md(c.hist[0][0]))}부터${weeks(c) < 16 ? `<b class="old"> ${weeks(c)}주치</b>` : ''}` : ''}</p><p>${e(c.why)}</p></div>`).join('')}</div>
     <div class="rows"><div><h2>방금 나온 숫자</h2>${x.out.length ? `<ul class="days">${x.out.map(o => `<li><b>${e(md(o.d))}</b><span>${e(o.t)}</span></li>`).join('')}</ul>` : `<p>${e(x.none || '오늘은 새로 나온 큰 지표가 없습니다.')}</p>`}</div><div><h2>곧 나올 숫자</h2><ul class="days two">${x.ahead.map(o => `<li><b>${e(md(o.d))}</b><span>${e(o.t)}</span></li>`).join('')}</ul></div></div></div>`;
   },
-  res() {
-    const r = D.res;
-    return `<article class="res"><div class="l"><p class="kick" data-textfit="off">${e(r.org)}, ${e(md(r.date))}</p><h1>${e(r.h)}</h1>${key(r.num)}${ps(r.p)}${r.fig ? pic(r.fig) + cap(r.fig) : ''}${srcs(r.src)}</div>
-    <div class="r"><h2>다른 기관은 어떻게 보나</h2>${r.others.map(o => `<div class="oth"><h3>${e(o.org)}<span>${e(md(o.date))}</span></h3><p>${e(o.p)}</p></div>`).join('')}<div class="split"><div class="in"><h2>갈리는 곳</h2><p>${e(r.split)}</p></div></div></div></article>`;
-  },
 };
-/* 글이 제 칸에 꼭 차는 글자 배율을 고른다. 가장 작게 해도 넘치면 아래를 흐려 더 있음을 알린다 */
-function fill(T) {
-  if (innerWidth <= 800) return;
-  let t = T.matches('.res .l') ? 1 : 1.2; const over = () => T.scrollHeight - T.clientHeight > 1;
-  for (T.style.setProperty('--t', t); over() && t > .88; T.style.setProperty('--t', t)) t = +(t - .02).toFixed(2);
-  const cue = () => T.classList.toggle('long', T.scrollHeight - T.clientHeight - T.scrollTop > 48); T.onscroll = cue; setTimeout(cue, 700);
-}
+// 차례를 누르면 그 소제목으로 가고, 읽고 있는 소제목을 짙게 한다
+$('#page').addEventListener('click', v => { const b = v.target.closest('[data-to]'); if (b) scrollTo({ top: $('#s' + b.dataset.to).getBoundingClientRect().top + scrollY - $('header').offsetHeight - 24, behavior: matchMedia('(prefers-reduced-motion:reduce)').matches ? 'auto' : 'smooth' }); });
+const mark = () => { const L = [...document.querySelectorAll('.toc button')]; if (!L.length) return; let k = 0; L.forEach((b, i) => { if ($('#s' + i).getBoundingClientRect().top < innerHeight * .4) k = i; }); L.forEach((b, i) => b.toggleAttribute('data-on', i === k)); };
+addEventListener('scroll', mark, { passive: true });
 let at = null, wait = 0; const again = () => { clearTimeout(wait); wait = setTimeout(go, 200); };
 addEventListener('resize', again); document.fonts?.addEventListener('loadingdone', again);   // 글꼴이 늦게 오면 줄 수가 달라진다
 function go() {
   if (!D) return;
-  const h = location.hash.slice(1), i = /^a[1-9]$/.test(h) ? +h[1] - 1 : -1, t = h === 'ind' && D.ind ? 'ind' : h === 'res' && D.res ? 'res' : 'front';
-  figs = []; seen.disconnect();
-  $('#page').innerHTML = D.articles[i] ? V.art(i) : V[t]();
+  const h = location.hash.slice(1), L = h[0] === 'r' ? D.res || [] : D.articles, i = /^[ar][1-9]$/.test(h) && L[h[1] - 1] ? h[1] - 1 : -1, t = h === 'ind' && D.ind ? 'ind' : D.res?.length && (h === 'res' || i >= 0 && h[0] === 'r') ? 'res' : 'front';
+  figs = []; seen.disconnect(); document.documentElement.classList.toggle('long', i >= 0);   // 긴 글은 화면 전체를 내려 읽는다
+  $('#page').innerHTML = i >= 0 ? V.read(L, i, h[0]) : V[t]();
   document.querySelectorAll('.pic[data-f]').forEach(b => { b._f = figs[+b.dataset.f]; draw(b); seen.observe(b); });
-document.querySelectorAll('.text,.res .l,.res .r').forEach(fill);
   document.querySelectorAll('#tabs a').forEach(a => a.setAttribute('aria-selected', a.hash === '#' + t));
-  if (at !== h) scrollTo(0, 0); at = h;
+  if (at !== h) scrollTo(0, 0); at = h; mark();
 }
 function show(o) { D = o; $('#gate').hidden = true; $('#app').hidden = false; $('#date').textContent = day(o.date) + (o.sample ? ', 견본' : ''); $('#date').dateTime = o.date;
-  $('#tabs a[href="#ind"]').hidden = !o.ind; $('#tabs a[href="#res"]').hidden = !o.res; go(); }
+  $('#tabs a[href="#ind"]').hidden = !o.ind; $('#tabs a[href="#res"]').hidden = !o.res?.length; go(); }
 const door = window.SeoksDoor.keep({ open: () => load(), paint(s, say, busy) {
   $('#app').hidden = true; $('#gate').hidden = false; $('#gate label').hidden = $('#pw').hidden = !!busy; $('#pw').required = !busy;
   $('#how').innerHTML = busy; $('#how').hidden = !busy; $('#gate button').textContent = busy ? '지금 다시 열기' : '열기'; $('#gmsg').textContent = say;

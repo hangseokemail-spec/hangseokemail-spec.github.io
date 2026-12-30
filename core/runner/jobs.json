@@ -487,6 +487,32 @@
    "own_why": "dangol-put과 같은 까닭(공용 사본 잠금을 기다리지 않게)"
   },
   {
+   "name": "daily-soje",
+   "lane": "quick",
+   "priority": 7,
+   "repo": "seoks-ledger",
+   "where": "server",
+   "stay_server": "소재함이 내보낸 폴더(/var/lib/soje-daily)를 서버에서만 읽음",
+   "cron": [
+    "3,6,12 21 * * *"
+   ],
+   "late_ok_min": 60,
+   "cmd": [
+    "D=$(TZ=Asia/Seoul date +%F); S=/var/lib/soje-daily/$D; [ -f $S/items.json ] || { echo 아직 없음; exit 0; }; mkdir -p daily/inbox/$D && cp -r $S/. daily/inbox/$D/ && echo 받음"
+   ],
+   "commit": {
+    "paths": [
+     "daily/inbox"
+    ],
+    "message": "Seoks Daily 소재 {kst_date}(서버 daily-soje)"
+   },
+   "mem_mb": 20,
+   "timeout_min": 3,
+   "own_clone": "map",
+   "own_why": "공용 사본 잠금을 기다리지 않게(daily-put과 같음)",
+   "note": "12/31 08:14 석스님 \"매일 이 루틴으로 가자\": 소재함 내보내기(21:00:05)를 비공개 장부 daily/inbox/<날짜>/로 옮기기만. 21:03, 21:06, 21:12 세 번 보고 이미 있으면 바뀐 것이 없어 끝. AI 안 부름"
+  },
+  {
    "name": "daily-put",
    "lane": "quick",
    "priority": 8,
