@@ -73,6 +73,8 @@ try:
     g(mir, 'repack', '-adbq')   # 비트맵이 있으면 묶음이 main의 옛 파일까지 뺀다
     prs = [pr('claude/open', sha['claude/open'], 'open'), pr('claude/squash', sha['claude/squash'], merged=8),
            pr('claude/justmerged', sha['claude/justmerged'], merged=1), pr('claude/more', '0' * 40, merged=8)]
+    one = os.path.join(T, 'one.bundle')
+    B.bundle(mir, ['claude/back'], {'claude/back': (g(mir, 'rev-parse', 'claude/back'), None)}, 'main', one)
     names = lambda d: set(g(d, 'for-each-ref', 'refs/heads', '--format=%(refname:lstrip=2)').splitlines())
     want = {'claude/back', 'claude/old', 'claude/squash', 'claude/inmain', 'topic-old', 'claude/moved', 'claude/한글'}
     go = lambda **k: B.tidy('r', mir, far, prs, 'main', set(), book, 'x:옛 가지', **k)
