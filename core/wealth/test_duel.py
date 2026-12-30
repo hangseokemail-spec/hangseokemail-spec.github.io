@@ -198,6 +198,20 @@ def test_changes_show_at_once():
     assert at('2027-01-20T15:00:00+09:00', js) == []
 
 
+def test_kr_codes_ask_pool_by_market():
+    asked, old = [], D.PR.get_daily
+    def fake(ts, **k):
+        asked.append(list(ts))
+        return {t: [{'date': '2026-12-30', 'close': 10.0}] for t in ts if t in ('123450.KS', '0999Z0.KQ', 'AAA')}
+    D.PR.get_daily = fake
+    try:
+        b = D.load_bars('/없음', {'123450', '0999Z0', 'AAA'}, '2026-12-01')
+    finally:
+        D.PR.get_daily = old
+    assert set(b) == {'123450', '0999Z0', 'AAA'} and b['0999Z0']['2026-12-30']['c'] == 10.0, b
+    assert asked == [['AAA'], ['0999Z0.KS', '123450.KS'], ['0999Z0.KQ']], asked
+
+
 if __name__ == '__main__':
     n = 0
     for k, f in list(globals().items()):

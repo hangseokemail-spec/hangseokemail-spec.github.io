@@ -152,3 +152,4 @@
 {"at": "2026-12-28T22:56+09:00", "id": "m-feedback-2026-W52", "who": "dot", "minutes": null, "verdict": "안 옴", "note": "30분 안 답 없음 — 사슬 끝"}
 {"at": "2026-12-30T09:55+09:00", "id": "hk-hk_20261229_1743", "who": "pickle", "minutes": null, "verdict": "채택", "note": "한경 수집 검사 통과 — 새로 73건, 그날 73건"}
 {"at": "2026-12-30T09:55+09:00", "id": "hk-hk_20261229_2221", "who": "pickle", "minutes": null, "verdict": "채택", "note": "한경 수집 검사 통과 — 새로 4건, 그날 77건"}
+{"at": "2026-12-30T17:52+09:00", "id": "hk-hk_20261230_1744", "who": "pickle", "minutes": null, "verdict": "채택", "note": "한경 수집 검사 통과 — 새로 62건, 그날 62건"}

@@ -11,10 +11,10 @@ window.WRMe = (() => {
     if (S.length > 3) { const i = S.findIndex(s => s.from && !s.to), e = i < 0 ? S.length : Math.min(S.length, Math.max(3, i + 2)); S = S.slice(e - 3, e); }
     return { ...x, steps: S };
   }
-  function html({ data, all, stuck, av, NM, nmOf, esc, dur, answered, goalOf }) {
+  function html({ data, all, jobs, stuck, av, NM, nmOf, esc, dur, answered, goalOf }) {
     const A = (data?.asks || []).filter(a => a.state === 'open' && !answered.has(a.id));
     const hand = stuck.filter(r => r.me && !A.some(a => String(r.task).includes(a.q))), bad = stuck.filter(r => !r.me);
-    const go = all.filter(c => c.st.state === 'work' || c.st.state === 'meet'), idle = all.filter(c => ['rest', 'sleep'].includes(c.st.state)), T = data?.todo || [], n = A.length + hand.length + T.length;
+    const go = jobs, idle = all.filter(c => ['rest', 'sleep'].includes(c.st.state)), T = data?.todo || [], n = A.length + hand.length + T.length;
     const nx = (data?.next || []).filter(x => Date.parse(x.at) > Date.now()).slice(0, 3);
     const R = (data?.relay || []).map(fold).filter(x => x.steps?.length > 1), open = R.filter(x => x.steps.some(s => !s.to)), fin = R.filter(x => x.steps.every(s => s.to)).slice(0, 3);
     const inR = new Set(open.flatMap(x => x.steps.filter(s => s.from && !s.to && !s.as).map(s => s.who))), solo = go.filter(c => !inR.has(c.m.id));
@@ -23,7 +23,8 @@ window.WRMe = (() => {
     const mk = x => { const s = x.steps.find(s => s.from && !s.to), g = s && goalOf(s.who); return g ? `<i class="gm" style="color:${esc(g.color)}">${esc(g.mark)}</i>` : ''; };
     const relay = (x, end) => { const at = x.steps.findIndex(s => s.from && !s.to), w = x.steps[at];
       return `<div class="mr${end ? ' end' : ''}" ${end ? '' : ` data-relay="${esc(x.id)}" role="button" tabindex="0" aria-pressed="${x.id === cur(data)}"`}><p class="mt">${mk(x)}${esc(x.title)}</p><ol class="ol">${x.steps.map((s, i) => `<li class="${s.to ? 'ok' : i === at ? 'now' : 'yet'}">${who(s)}<b>${esc(nm(s))}</b><i>${esc(s.do)}${i === at ? ' ' + esc(dur(s.from).replace('째', '')) : ''}</i></li>`).join('')}</ol>${w ? `<small class="mw"><b>${esc(nm(w))}</b> ${esc(w.do)} ${esc(dur(w.from).replace('째', ''))}</small>` : ''}</div>`; };
-    const td = (x, big) => { const t = x.url ? 'a' : 'div', w = x.where && !x.url ? `<small>${esc(x.where)}</small>` : ''; return `<${t}${x.url ? ` href="${esc(x.url)}" target="_blank" rel="noopener"` : ''} class="${big ? 'mq' : 'mq2'} mtd">${big ? `<p>${esc(x.t)}${w}</p>${face('ca', 'l')}` : `<b>${esc(x.t)}${w}</b>`}${x.url ? '<i class="mgt" aria-hidden="true">›</i>' : ''}</${t}>`; };   // 누르면 그 일을 하는 곳으로, 갈 주소가 없으면 어디서 하는지
+    const ok = x => `<button type="button" class="mok" data-todone="${esc(x.id)}" aria-label="${esc(x.t)}, 했음으로 표시"></button>`;
+    const td = (x, big) => { const t = x.url ? 'a' : 'div', w = x.where && !x.url ? `<small>${esc(x.where)}</small>` : ''; return `<div class="mtr${big ? ' big' : ''}">${ok(x)}<${t}${x.url ? ` href="${esc(x.url)}" target="_blank" rel="noopener"` : ''} class="${big ? 'mq' : 'mq2'} mtd">${big ? `<p>${esc(x.t)}${w}</p>${face('ca', 'l')}` : `<b>${esc(x.t)}${w}</b>`}${x.url ? '<i class="mgt" aria-hidden="true">›</i>' : ''}</${t}></div>`; };   // 동그라미를 누르면 했음으로 빠지고, 글을 누르면 그 일을 하는 곳으로, 갈 주소가 없으면 어디서 하는지
     const q = (A.length + hand.length ? '' : T.slice(0, 1).map(x => td(x, 1)).join('')) + A.map((a, i) => i ? `<button type="button" class="mq2" data-ask="${esc(a.id)}">${face(a.who, 's')}<b>${esc(a.q)}</b></button>`
       : `<div class="mq"><p>${esc(a.q)}</p>${face(a.who, 'l')}</div><button type="button" class="mgo" data-ask="${esc(a.id)}">고르기</button>`).slice(0, 3).join('')
       + hand.slice(0, 2).map(r => `<div class="mq2">${face(r.who, 's')}<b>${esc(r.note || r.task)}</b></div>`).join('')

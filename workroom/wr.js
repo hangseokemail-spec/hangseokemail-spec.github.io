@@ -745,13 +745,14 @@ const NM = id => { const c = chars[id]; if (!c) return id || '?'; return ACC[c.m
 const MK = { opus: '오퍼스', fable: '페이블', sonnet: '소넷', haiku: '하이쿠' };
 const modelKo = v => { const f = String(v || '').toLowerCase().match(/opus|fable|sonnet|haiku/); return f ? MK[f[0]] : ''; };
 /* 12/19 작업실 점검 ② ① 모델을 모르는 줄: 이 기기가 마지막으로 본 그 계정 모델 → 명부 기본 모델(roster model) → '클로드'(거의 안 나옴) */
-const LMK = 'wr-lastmodel-v1', LM = (() => { try { return JSON.parse(localStorage.getItem(LMK) || '{}'); } catch (e) { return {}; } })();
-function noteModel(id, model) { const k = modelKo(model); if (!k || LM[id] === k) return; LM[id] = k; try { localStorage.setItem(LMK, JSON.stringify(LM)); } catch (e) { /* 기억 못 해도 화면은 돎 */ } }
 function labelOf(m, model, i, n) {
   const base = m.base || m.id;
-  if (ACC[base]) return (modelKo(model) || LM[base] || modelKo(chars[base]?.m.model || m.model) || '클로드') + ' ' + ACC[base] + (n > 1 ? i : '');
+  if (ACC[base]) return (modelKo(model) || '클로드') + ' ' + ACC[base] + (n > 1 ? i : '');
   return (chars[base]?.m.name || m.name) + (n > 1 ? ' ' + i : '');
 }
+/* 끝난 분신 지우기: 걸어 나가는 그림은 화면이 보일 때만 돌므로, 지우는 일을 그림에 맡기지 않는다(12/30 석스님 "지금 이만큼이 일하는거 맞아?", 가려진 화면에 139명이 쌓였다) */
+const LEAVE_MS = 20000;
+function dropChar(id) { const k = chars[id]; if (!k) return; if (k.seat) delete seatUse[k.seat]; doorClear(k); k.el.remove(); delete chars[id]; }
 function syncClones(instant) {
   const want = {};
   for (const c of REAL()) {
@@ -779,8 +780,7 @@ function syncClones(instant) {
       k = makeChar({ ...c.m, id: cid, clone: true, base: c.m.id, leader: false });
       if (!instant) { const P = seated(c) ? (c.pull || PULL[c.face] || [0, 0]) : [0, 0]; k.x = c.x + P[0]; k.y = c.y + P[1]; k.room = c.room; }   // 본체 자리에서 갈라져 나감(본체 방 문으로 나가야 벽을 안 뚫음)   // 본체 자리에서 갈라져 나감
     }
-    if (k.dying) { const tg = k.el.querySelector('.tag'); if (tg) tg.style.display = ''; }
-    k.dying = false;
+    k.dying = 0; k.el.classList.remove('dying');
     apply(cid, st, instant);
   }
   // 이름표: 본체가 1번, 분신이 2번부터(한 명뿐이면 번호 없음)
@@ -794,14 +794,14 @@ function syncClones(instant) {
   }
   for (const id of Object.keys(chars)) {
     const k = chars[id];
-    if (!k.m.clone || want[id] || k.dying) continue;
-    k.dying = true;
-    { const tg = k.el.querySelector('.tag'); if (tg) tg.style.display = 'none'; }   // 12/20 석스님 캡처 '오퍼스 B2·B4가 두 번씩': 합치러 걸어가는 분신이 옛 번호를 단 채 새 분신과 겹쳤다 — 떠나는 분신은 이름표 숨김
-    if (instant) { if (k.seat) delete seatUse[k.seat]; doorClear(k); k.el.remove(); delete chars[id]; continue; }
+    if (!k.m.clone || want[id]) continue;
+    if (instant || k.dying && Date.now() - k.dying > LEAVE_MS) { dropChar(id); continue; }   // 걸어 나가다 막혔거나 화면이 멈춰 있던 분신은 시간이 지나면 지운다
+    if (k.dying) continue;
+    k.dying = Date.now();
     // 12/19 석스님 "b3가 문을 통과해서 사라졌어 … 이런 액션 없애고": 그 자리·문에서 지우지 않고 본체 곁까지 걸어가 합쳐짐(본체가 안 보이면 현관 문턱으로 나감)
     const base = chars[k.m.base];
     if (k.seat) { delete seatUse[k.seat]; k.seat = null; }
-    k.st = { state: 'off' }; k.el.className = 'ch k-off clone';
+    k.st = { state: 'off' }; k.el.className = 'ch k-off clone dying';   // 떠나는 분신은 이름표를 숨긴다(wr.css .dying). 옛 번호를 단 채 새 분신과 겹쳐 보이던 것(12/20)
     if (base && !base.el.hidden && !OUT.has(base.zone)) { const P = seated(base) ? (base.pull || PULL[base.face] || [0, 0]) : [0, 0], q = HE.near(toF(base.x + P[0] + 14, base.y + P[1] + 4)); const [x, y] = toS(...(q || HE.m.doors.gate.inside)); go(k, { room: null, merge: true, x, y }); }
     else go(k, { room: null, x: GATE.x, y: GATE.y });
   }
@@ -809,8 +809,8 @@ function syncClones(instant) {
 const dimmed = c => tab !== 'all' && (c.st.project || '') !== tabName();
 const tabName = () => (data?.projects || []).find(p => p.id === tab)?.name;
 /* 방 이름 옆 사람 수는 그 방에 들어온 사람만(가는 중인 친구는 아직 세지 않는다, 디자인팀 12/30). 닿고 떠날 때 바로 바뀌게 프레임마다 보고, 달라질 때만 쓴다 */
-function roomCount() { const n = {}; for (const c of Object.values(chars)) if (c.room && !c.el.hidden) n[c.room] = (n[c.room] || 0) + 1; for (const r of ROOMS) { const t = n[r.id] ? n[r.id] + '명' : ''; if (r.cnt !== t) r.tl.querySelector('em').textContent = r.cnt = t; } }
-const inRoom = id => Object.values(chars).filter(c => c.dest?.room === id);
+function roomCount() { const n = {}; for (const c of Object.values(chars)) if (c.room && !c.el.hidden && !c.dying) n[c.room] = (n[c.room] || 0) + 1; for (const r of ROOMS) { const t = n[r.id] ? n[r.id] + '명' : ''; if (r.cnt !== t) r.tl.querySelector('em').textContent = r.cnt = t; } }
+const inRoom = id => Object.values(chars).filter(c => c.dest?.room === id && !c.dying);
 
 /* ---------- 방 카드(지도 둘레) ---------- */
 function stLine(c, rich) {
@@ -862,9 +862,12 @@ function fitCards() {
     if (m2 && over(rc)) { rc.querySelector('.rmore').textContent = `+${extra}가지 일 ›`; m2.remove(); for (const fs of [11.5, 11, 10.5, 10, 9.5, 9]) { rc.style.setProperty('--fs', fs + 'px'); if (!over(rc)) break; } }
   }
 }
+const TODONE = new Set();   // 석스님이 방금 누른 줄: 서버 답을 기다리지 않고 바로 뺀다
+async function todoDone(i) { const x = (data?.todo || []).find(x => x.id === i); if (!x) return; const k = x.id + x.at; TODONE.add(k); renderCards();
+  try { if (!demo) { const r = await fetch('/api/workroom/todo', { method: 'POST', credentials: 'same-origin', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ id: x.id }) }), j = await r.json(); if (!r.ok || !j.ok) throw new Error(j.error || r.status); } toast('하신 일에서 뺐어요'); } catch (e) { TODONE.delete(k); renderCards(); toast('지우지 못했어요. 잠시 뒤 다시 눌러 주세요'); } }
 function renderCards() {
-  { const all = REAL(), P = (data?.projects || []).flatMap(p => p.steps.map(x => ({ ...x, pj: p.name })));
-    $('#colL').innerHTML = WRMe.html({ data, all, stuck: blockRows(all, P), av, NM, nmOf, esc, dur, answered: ANSWERED, goalOf: id => BOARD.of[id] }); WRMe.fit(); }
+  { const all = REAL(), jobs = Object.values(chars).filter(c => !c.dying && (c.st.state === 'work' || c.st.state === 'meet')), P = (data?.projects || []).flatMap(p => p.steps.map(x => ({ ...x, pj: p.name })));
+    $('#colL').innerHTML = WRMe.html({ data: { ...data, todo: (data?.todo || []).filter(x => !TODONE.has(x.id + x.at)) }, all, jobs, stuck: blockRows(all, P), av, NM, nmOf, esc, dur, answered: ANSWERED, goalOf: id => BOARD.of[id] }); WRMe.fit(); }
   // 12/19 석스님 20:47 "방에 들어가면 방 불이 켜지고.. 거실엔 은은한 조명.. 밤에만.. 낮에는 빛이 들어오니까" — 전등은 lampTick이 실제 선 자리로(일몰~일출, 빈 방 0·재실 55%, 거실 18%·45%)
   for (const r of ROOMS) { r.el.classList.toggle('hot', tab !== 'all' && inRoom(r.id).some(c => !dimmed(c))); r.el.classList.toggle('dimr', tab !== 'all' && !r.el.classList.contains('hot')); r.el.classList.toggle('alarm', inRoom(r.id).some(c => waitLv(c.st) === 3)); }
   renderSide();
@@ -964,6 +967,7 @@ for (const col of ['#colL']) {
   const e = $(col);
   e.addEventListener('click', ev => {
     const k = ev.target.closest('[data-ask]'); if (k) { const a = (data?.asks || []).find(x => x.id === k.dataset.ask); if (a) openAsk(a); return; }
+    const td = ev.target.closest('[data-todone]'); if (td) { ev.preventDefault(); todoDone(td.dataset.todone); return; }
     const re = ev.target.closest('[data-relay]'); if (re) { WRMe.pick(re.dataset.relay); renderCards(); return; }
     const rc = ev.target.closest('[data-who]'), c = rc && chars[rc.dataset.who]; if (c && c.room) openMon(c.room, c.m.id);
   });
@@ -1257,7 +1261,6 @@ function applyData(d, instant) {
     askEmote(a, a.choice);
   }
   for (const j of d.join || []) addMember(j, false);
-  for (const id in ACC) { const M = d.members?.[id]; noteModel(id, M?.model); for (const a of M?.also || []) noteModel(id, a.model); }
   const S = {};
   for (const id in chars) if (!chars[id].m.clone) S[id] = d.members?.[id] ? fresh(d.members[id]) : (chars[id].m.wake ? { state: 'rest', task: '대기 — 부르면 바로 옵니다', src: '깨우는 방법: ' + chars[id].m.wake } : { state: 'off' });
   awayIdle(S);
@@ -1275,8 +1278,9 @@ async function poll(first) {
   const d = await loadState();
   if (seq !== pollSeq) return;   // 늦게 온 옛 응답이 새 상태를 덮지 않게(8초 주기·화면 복귀 조회 겹침)
   if (d && autoDemo) { autoDemo = false; demo = false; clearInterval(demoT); $('#demo').setAttribute('aria-pressed', false); toast('실제 상태가 들어와 시연을 껐어요'); }
-  if (d) { lastReal = d; applyData(d, first); }
-  else if (lastReal) applyData(lastReal, false);   // 상태 길이 끊겨도 무소식 만료는 계속 계산
+  const still = first || document.hidden;   // 가려진 화면은 움직임이 멈추므로 걷기 없이 바로 제자리에
+  if (d) { lastReal = d; applyData(d, still); }
+  else if (lastReal) applyData(lastReal, still);   // 상태 길이 끊겨도 무소식 만료는 계속 계산
   else if (first && LOCAL) { setDemo(true, '실제 상태 파일을 아직 못 읽어 시연으로 보여 줍니다'); autoDemo = true; }
   renderSrc();
 }
@@ -1453,7 +1457,6 @@ function untangleTags() {
   for (const c of Object.values(chars)) {
     if (c.el.hidden) continue;
     const t = c.el.querySelector('.tag');
-    { const lo = window.WRFuel?.lowOf(c.m.base || c.m.id); if (t && lo != null) t.dataset.low = lo + '%'; else if (t) delete t.dataset.low; }
     c.el.classList.toggle('mini', (innerWidth < 641 || !WRMe.named(data, c.m.base || c.m.id)) && !c.st.asking && c.st.state !== 'wait' && !!BOARD.of[c.m.id] && (innerWidth < 901 || innerHeight > innerWidth || Object.values(chars).some(o => o !== c && !o.el.hidden && o.room === c.room && o.st.state === 'work')));
     c.el.classList.toggle('tiny', c.room === 'dev' && c.el.classList.contains('mini') && (innerWidth < 641 || Object.values(chars).filter(o => !o.el.hidden && o.room === 'dev').length > 3));   // 개발실이 붐비면 일 표시를 줄여 서로 겹치지 않게
     c.el.classList.toggle('dense', innerWidth < 641 && ['dev', 'lounge', 'waitroom', 'media'].includes(c.room) && !c.st.asking || c.room === 'waitroom' && waitN > 4);   // 휴대폰 전체 지도에서는 표식이 얼굴을 덮으므로 방 이름의 사람 수만 둠. 방을 누르면 보임. 대기실은 다섯 명부터 어느 화면에서나(이름표가 옆 친구 것으로 읽힘, 디자인팀 12/30)
@@ -1502,7 +1505,7 @@ function loop(now) {
   const dt = Math.min(.05, (now - last) / 1000); last = now;
   let mv = false;
   envTick(dt); courierTick(dt); fxTick(dt);
-  for (const id in chars) { const c = chars[id]; if (c.path.length) mv = true; try { tickChar(c, dt); } catch (e) { wrErr(e, id); } if (c.dying && c.el.hidden) { doorClear(c); c.el.remove(); delete chars[id]; } }
+  for (const id in chars) { const c = chars[id]; if (c.path.length) mv = true; try { tickChar(c, dt); } catch (e) { wrErr(e, id); } if (c.dying && c.el.hidden) dropChar(id); }
   roomCount(); WRSay.tick(chars, now);   // 말풍선: 걷는 동안만 한 줄(say.js)
   paperTick(dt);   // 12/20: 사람이 움직인 다음에 종이를 옮김 — 뛰는 친구 손에서 종이가 한 박자 뒤처지던 것
   cardT += dt; tagT += dt;
@@ -1588,10 +1591,20 @@ async function start() {
   if (OPENASK) openAskById(OPENASK);
   bellState();
   setInterval(() => poll(false), POLL);
+  setInterval(newPage, 300000);
   pullOrders(); setInterval(pullOrders, 20000);
-  addEventListener('visibilitychange', () => { if (!document.hidden) poll(false); });
+  addEventListener('visibilitychange', () => { if (!document.hidden) { poll(false); newPage(); } });
+}
+/* 열어 둔 화면이 스스로 새 판으로 바뀐다(12/30: 어제 판이 열린 채 새 자료를 잘못 그렸다). 글을 쓰는 중이거나 창이 열려 있으면 다음 차례에 */
+const verOf = h => (h.match(/[\w./-]+\.(?:js|css)\?v=\d+/g) || []).map(x => x.replace(/^.*\/workroom\//, '')).sort().join();
+const MYVER = verOf([...document.querySelectorAll('script[src],link[rel=stylesheet]')].map(e => e.getAttribute('src') || e.getAttribute('href')).join('\n'));
+async function newPage() {
+  if (LOCAL && !window.WRTEST) return;
+  const a = document.activeElement; if (a && /^(INPUT|TEXTAREA)$/.test(a.tagName) && a.value || document.querySelector('.mon:not([hidden]),dialog[open]')) return;
+  try { const r = await fetch(location.pathname, { cache: 'no-store', credentials: 'same-origin' }); if (!r.ok) return; const v = verOf(await r.text()); if (!v || v === MYVER || sessionStorage.getItem('wr-ver') === v) return; sessionStorage.setItem('wr-ver', v); location.reload(); } catch (e) { /* 다음 차례에 */ }
 }
 
+if (window.WRTEST) Object.assign(window, { WRpoll: poll, WRnew: newPage });   // core/workroom/pile_test.js만 쓴다
 /* ---------- 잠금(실적 레이더와 같은 비밀번호·쿠키) ---------- */
 let opened = false;
 const Door = window.SeoksDoor, door = Door.keep({ open() { $('#pw').value = ''; $('#lock').hidden = true; if (opened) return poll(false); opened = true; start(); }, paint(s, say, busy) {

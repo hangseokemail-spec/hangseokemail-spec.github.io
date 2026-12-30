@@ -16,7 +16,7 @@ window.WRFuel = (() => {
   const duo = U => { const g = usable(U).find(u => u.who === 'gem'), k = usable(U).find(u => u.who === 'gemchat'), go = g?.via === 'chat' && num(min(g)) === 0; return g && (k || go) ? { g, k, go } : null; };   // go: 안티그래비티를 다 써서 채팅으로 이어 가는 중. '다 씀'으로 세우지 않는다
   const cell = v => `<i class="fc${v == null ? ' na' : v < LOW ? ' low' : ''}"><u style="width:${v ?? 0}%"></u></i>`;
   const face = u => { const c = C.all.find(c => c.m.id === (u.who === 'gemchat' ? 'gem' : u.who)); return c ? C.av(c.m, 'mav s') : '<span class="mav s fsv" aria-hidden="true"></span>'; };
-  const name = u => u.name || (u.who === 'gemchat' ? '제미나이 채팅' : u.who === 'gem' && duo(C.usage) ? '안티그래비티' : C.NM(u.who));
+  const name = u => u.name || (u.who === 'gemchat' ? '제미나이 채팅' : u.who === 'gem' && duo(C.usage) ? '안티그래비티' : { ca: '클로드 A', cb: '클로드 B' }[u.who] || C.NM(u.who));   // 한도는 계정마다라 모델 이름을 붙이지 않는다
   const HAND = new Set(['muse', 'pickle', 'gemchat']);   // 때마다 저절로 재지 못하는 값. 숫자 뒤에 언제 확인한 값인지 적고, 재는 주기(한 시간)를 넘기면 회색으로 둔다
   const past = iso => { const m = Math.max(0, Math.round((Date.now() - Date.parse(iso)) / 6e4)); return m < 1 ? '방금' : m < 60 ? `${m}분 전` : m < 1440 ? `${Math.floor(m / 60)}시간 전` : `${Math.floor(m / 1440)}일 전`; };
   const short = iso => { const f = o => new Intl.DateTimeFormat('ko-KR', { timeZone: 'Asia/Seoul', ...o }).format(new Date(iso)); return Date.parse(iso) - Date.now() < 9 * 36e5 ? f({ hour: '2-digit', minute: '2-digit', hour12: false }) : at(iso).trim(); };
@@ -52,7 +52,6 @@ window.WRFuel = (() => {
   /* 한 줄에 다 들어갈 때까지 덜 중요한 것부터 한 단계씩 뺀다(fuel.css의 data-lv). 두 줄로 쌓는 세로 화면과 휴대폰은 빼지 않는다 */
   function fit() { const bar = document.querySelector('#bar'), f = bar?.querySelector('#fuel'); if (!f) return; const over = () => f.scrollWidth > f.clientWidth + 1 || f.getBoundingClientRect().right > f.parentElement.getBoundingClientRect().right + 1 || bar.scrollWidth > bar.clientWidth + 1; bar.dataset.lv = 0; if (getComputedStyle(bar).flexWrap === 'wrap') return; for (let n = 1; n <= 7 && over(); n++) bar.dataset.lv = n; }
   addEventListener('resize', fit); document.fonts?.ready.then(fit);
-  const lowOf = id => { if (id === 'gem' && duo(C?.usage)?.go) return null; const u = usable(C?.usage).find(u => u.who === id); return u && isLow(u) ? num(min(u)) : null; };
   function open() {
     let d = document.querySelector('#fuelm'); if (!d) { d = document.createElement('div'); d.id = 'fuelm'; d.className = 'mon'; document.body.append(d); d.addEventListener('click', e => { if (e.target === d || e.target.closest('.mx')) d.hidden = true; }); addEventListener('keydown', e => { if (e.key === 'Escape') d.hidden = true; }); }
     const row = (x, t, no, k = '') => { const v = num(x); return v == null ? '' : `<div class="fg ${k}"><span>${t}<b>${v}%</b></span><i class="${no ? 'na' : v < LOW ? 'low' : ''}"><u style="width:${no ? 0 : v}%"></u></i>${x.reset ? `<small${v < LOW ? ' class="lo"' : ''}>${esc(at(x.reset).replace(/ 오전 12시$/, ''))}에 ${t === '이달 예산' ? '새로 시작' : '다시 참'}</small>` : ''}</div>`; };
@@ -67,5 +66,5 @@ window.WRFuel = (() => {
     return `<h3 class="fch">API 크레딧<small>${cr.old ? '마지막 값, ' : ''}${esc(at(cr.at))} 계산</small></h3>${I.map(x => { const p = x.left != null && x.given > 0 ? Math.max(0, Math.min(100, x.left / x.given * 100)) : null, n = days(x.expires), end = x.left === 0 || n == null ? '' : n < 0 ? '사라짐' : `${n > 90 ? x.expires.slice(0, 4) + '년 ' : ''}${gone(x.expires)}에 사라짐${n <= 30 ? `, ${n ? n + '일 남음' : '오늘'}` : ''}`;
       return `<div class="fcr${x.usable && n != null && n >= 0 && n <= SOON && x.left > 0 ? ' due' : ''}${x.usable ? '' : ' off'}">${coins}<p><b>${esc(x.name)}</b><small>${x.usable ? '지금 쓸 수 있음' : esc((x.note || '지금은 쓸 수 없음').split(' — ')[0] + (x.resets ? `, ${gone(x.resets)}에 다시 쓸 수 있음` : /키/.test(x.note || '') ? '' : ', 언제 풀리는지 모름'))}</small></p><div><span><b>${x.left == null ? '남은 돈 모름' : money(x.left, x.cur)}</b>${x.given > 0 ? `<small>${x.left == null ? '받은 크레딧 ' + money(x.given, x.cur) : money(x.given, x.cur) + ' 가운데'}</small>` : ''}</span>${p == null ? '' : `<i><u style="width:${p}%"></u></i>`}${end ? `<small class="end">${end}</small>` : ''}</div></div>`; }).join('')}`; }
   document.addEventListener('click', e => { if (e.target.closest('#fuel,#lowp')) open(); });
-  return { strip, lowOf, fit };
+  return { strip, fit };
 })();

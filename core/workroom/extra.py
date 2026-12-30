@@ -118,12 +118,46 @@ def credits(d, now):
     return {'at': d['at'], 'old': (now - at).total_seconds() > 30 * 60, 'items': items} if items else None
 
 
-def todo(d, now):
+TODO_DONE = 'todo-done.json'   # 석스님이 화면에서 누른 줄 {번호: 누른 시각}. 자료 폴더에만 둔다
+
+
+def todo_done(L, body):
+    """화면의 동그라미: 그 줄을 바로 숨긴다. 같은 번호를 나중에 다시 적으면(at이 더 새것) 다시 보인다."""
+    i = str((body or {}).get('id') or '')[:60]
+    if not i:
+        return {'ok': False, 'error': '번호가 없음'}
+    p = os.path.join(L, 'workroom-beats', TODO_DONE)
+    d = load(p, {}) or {}
+    d[i] = dt.datetime.now(KST).isoformat(timespec='seconds')
+    tmp = p + '.tmp'
+    with open(tmp, 'w', encoding='utf-8') as f:
+        json.dump(dict(sorted(d.items(), key=lambda x: x[1])[-100:]), f, ensure_ascii=False)
+    os.replace(tmp, p)
+    _cache['t'] = 0
+    return {'ok': True, 'id': i}
+
+
+def did(x, L, gate):
+    """하셨는지 서버가 스스로 아는 일. check 칸: 'key:openai'(그 키로 답이 옴), 'wealth' 또는 'wealth:one,council'(적은 뒤 자산관리사에 그렇게 물어 답을 받음), 'ask:<번호>'(카드에 답함). 모르면 False."""
+    k, _, v = str(x.get('check') or '').partition(':')
+    if k == 'key':
+        return any(v and v in (g.get('id'), g.get('name')) and g.get('usable') is True for g in (gate or {}).get('items') or [])
+    if k == 'wealth':
+        got = {str(a.get('mode')) for a in (load(p, {}) for p in glob.glob(os.path.join(L, 'wealth', 'ask', '2*.json'))) if isinstance(a, dict) and a.get('status') == '답함' and str(a.get('at') or '') and (ts(a['at']) or ts(x['at'])) > ts(x['at'])}
+        return bool(got) and set(filter(None, v.split(','))) <= got
+    if k == 'ask':
+        return any(isinstance(a, dict) and a.get('id') == v and a.get('state') == 'answered' for a in (load(p, {}) for p in glob.glob(os.path.join(L, 'workroom-asks', '*.json'))))
+    return False
+
+
+def todo(d, now, L='', gate=None):
     """석스님이 하실 일: 프로젝트 스레드에서 기다리는 것. 비공개 장부 command/workroom/todo.json {"items": [{id, t, url, where, at}]}.
     끝난 것은 목록에서 지운다. 사흘 동안 아무도 다시 적지 않은 것(at)은 이미 끝났을 수 있어 보이지 않는다."""
-    out = []
+    out, tap = [], load(os.path.join(L, 'workroom-beats', TODO_DONE), {}) if L else {}
     for x in (d or {}).get('items') or []:
         at = ts(x.get('at'))
+        if at and ((ts((tap or {}).get(str(x.get('id')))) or at) > at or did(x, L, gate)):
+            continue
         if x.get('t') and at and 0 <= (now - at).total_seconds() + 300 < 3 * 86400:
             out.append({'id': str(x.get('id') or x['t']), 't': str(x['t'])[:80], 'at': x['at'], **({'url': x['url']} if str(x.get('url') or '').startswith('https://') else {}), **({'where': str(x['where'])[:40]} if x.get('where') else {})})
     return out[:8]
@@ -278,7 +312,7 @@ def get(L, api):
     for k, f in (('usage', lambda: usage([load(p) for p in glob.glob(core('ops', 'ai_usage*.json')) + glob.glob(os.path.join(L, 'workroom-beats', 'usage-*.json'))] + ledger_usage(), now)),
                  ('map', lambda: mod('map_state').build(jobs, rs, running(os.path.join(L, 'workroom', 'now'), now), now, missed, cron_times, {x['name'] for x in (load(core('ops', 'fin_stop', '20261228.json')) or {}).get('server') or []})),
                  ('relay', lambda: relay([d for d in (load(p) for p in glob.glob(core('design', 'desk', 'box', '*.json'))) if isinstance(d, dict)], now)),
-                 ('todo', lambda: todo(load(os.path.join(api._LEDGER, 'command', 'workroom', 'todo.json')), now)),
+                 ('todo', lambda: todo(load(os.path.join(api._LEDGER, 'command', 'workroom', 'todo.json')), now, L, load(GATE))),
                  ('next', lambda: upcoming(b, now)),
                  ('alarm', lambda: alarm({**b, 'stuck': dry(out.get('usage') or [], now) + (b.get('stuck') or [])}, api.asks_list(L), jobs, rs, now))):
         try:
@@ -309,6 +343,14 @@ def selftest():
 
     T = {'items': [{'t': '가', 'at': '2026-12-29T01:00:00+09:00', 'url': 'http://x'}, {'t': '나', 'at': '2026-12-25T01:00:00+09:00'}, {'at': 'x'}]}
     assert [(x['t'], x.get('url')) for x in todo(T, now)] == [('가', None)] and todo(None, now) == []
+    with __import__('tempfile').TemporaryDirectory() as L:   # 누르면 빠지고, 키가 답하거나 물어보시면 저절로 빠지고, 다시 적으면 다시 보인다
+        os.makedirs(os.path.join(L, 'workroom-beats')); os.makedirs(os.path.join(L, 'wealth', 'ask'))
+        at, W = '2026-12-29T01:00:00+09:00', lambda **k: {'items': [{'id': 'a', 't': '가', 'at': k.pop('at', at), **k}]}  # noqa: E731
+        n = lambda d, g=None: len(todo(d, now, L, g))  # noqa: E731
+        assert n(W(check='key:openai')) == 1 == n(W(check='key:openai'), {'items': [{'id': 'openai', 'usable': False}]}) and n(W(check='key:openai'), {'items': [{'id': 'openai', 'usable': True}]}) == 0
+        json.dump({'mode': 'one', 'status': '답함', 'at': '2026-12-29T01:30:00+09:00'}, open(os.path.join(L, 'wealth', 'ask', '20261229-013000-aa.json'), 'w'))
+        assert n(W(check='wealth')) == 0 and n(W(check='wealth:one,council')) == 1 == n(W(check='wealth', at='2026-12-29T01:40:00+09:00'))
+        assert todo_done(L, {'id': 'a'})['ok'] and n(W()) == 0 and n(W(at='2099-01-01T00:00:00+09:00')) == 0 and not todo_done(L, {})['ok']
 
     c = credits({'at': '2026-12-29T01:58:00+09:00', 'items': [{'id': 'o', 'name': '오픈AI', 'cur': 'USD', 'left': 5, 'given': 10, 'usable': True}, {'id': 'c', 'name': '클로드 A', 'cur': 'USD', 'left': None, 'usable': False, 'note': '한도'}]}, now)
     assert not c['old'] and c['items'][0]['left'] == 5 and c['items'][1]['left'] is None and credits(None, now) is None and credits({'at': 'x'}, now) is None
