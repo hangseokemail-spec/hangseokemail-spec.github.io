@@ -1,17 +1,16 @@
 #!/usr/bin/env python3
 """순위판의 필자 가리기, 순위 합치기, 원고 만들기(12/29 석스님 10:19 "아스트라, 오퍼스가 1번만 하면 되잖아", 10:20 "순위 정하면서 윤문도 같이").
 
-아스트라 한 번(순위, 숫자와 시각 대조), 오퍼스 한 번(순위, 총평, 윤문). 나머지는 이 코드가 한다. 셋째 심사는 없다.
+아스트라 한 번(순위, 숫자와 시각 대조), 오퍼스 한 번(순위, 윤문). 하루 총평은 12/30 호부터 없다(12/30 20:10 석스님 "걍 빼"). 나머지는 이 코드가 한다. 셋째 심사는 없다.
     python3 core/brief/tools/rank4.py blind <글.json> <낼 폴더>
         글.json = [{"writer", "desk"(sheet4.DESKS의 자리), "beat", "when", "us", "keys", "guess", "title", "what", "why", "watch", "body", "main", "src", "big", "fig"}]
         →  심사자료.txt(필자 없음, 순서 섞음, 출처 있음)와 짝.json
     python3 core/brief/tools/rank4.py front <심사 폴더> <판 날짜> <낼 front.json>
         폴더 안의 글.json, 짝.json, 아스트라.json, 오퍼스.json, 고침.json을 읽어 원고를 만든다
         아스트라.json = {"rank": ["다", …], "same": [["가","사"]], "wrong": [{"id","said","right","url"}], "unknown": […], "late": ["라"], "cut": {"마": "이유"}}
-        오퍼스.json   = {"rank", "same", "edit": {"가": {"title","what","why","watch","body","big","fig"}}, "cut": {}, "editorial": {"title","text":[""],"essay":["문단",…]}}
-        총평.json     = {"model","title","text":[""],"essay":["문단",…],"left":{"뺀 큰 소식":"까닭"}}. 있으면 이것이 총평이다(12/29 21:38 석스님 표로 페이블이 씀). 없으면 오퍼스.json의 editorial
+        오퍼스.json   = {"rank", "same", "edit": {"가": {"title","what","why","watch","body","big","fig"}}, "cut": {}}
         cut은 "미국 주식 투자자가 왜 이 글을 봐야 하나"에 설득되지 않은 글. 한쪽만 적어도 순위와 상관없이 싣지 않는다(12/29 13:19 석스님)
-        고침.json     = {"wrong": ["0번 지적을 어떻게 했는지", …], "unknown": ["…"], "put": [{"id": "가"나 "총평", "from": "…", "to": "…"}], "drop": {"라": "이유"}, "src": {"가": [{"name","url","at"}]}}
+        고침.json     = {"wrong": ["0번 지적을 어떻게 했는지", …], "unknown": ["…"], "put": [{"id": "가", "from": "…", "to": "…"}], "drop": {"라": "이유"}, "src": {"가": [{"name","url","at"}]}}
         실을 글의 지적(wrong, unknown)마다 어떻게 했는지 한 줄이 있어야 '대조함' 표시를 넣는다. 윤문에서 숫자가 바뀐 글이 있으면 멈춘다
     python3 core/brief/tools/rank4.py selftest
 글과 결과는 공개 저장소 밖(/mnt/project-files/brief/<판>/)에 둔다. 싣지 않은 소재는 공개하지 않는다.
@@ -111,7 +110,7 @@ def build(items, pair, A, B, F, ed):
         e = put(o['id'], e)
         h = {'rank': o['rank'], **{k: e[k] for k in ('title', 'what', 'why', 'watch')}, 'text': [t.strip() for t in e['body'].split('\n\n') if t.strip()], 'writer': o['writer'], 'also': o['also'],
              'main': put(o['id'], x['main']), 'src': (F.get('src') or {}).get(o['id']) or x['src'], 'checked': {'at': ed, 'by': '아스트라', 'bad': 0}, 'big': e['big']}
-        h.update(S4.byline(x.get('desk') or f"{o['writer']}1", x.get('beat') or ''))
+        h['beat'] = S4.byline(x.get('desk') or f"{o['writer']}1", x.get('beat') or '')['beat']   # 기자 이름은 글.json과 장부에만 둔다
         for q in ('when', 'us', 'keys', 'guess'):
             v = e.get(q) or put(o['id'], x.get(q))
             if v:
@@ -120,24 +119,10 @@ def build(items, pair, A, B, F, ed):
             h['fig'] = e['fig']
         stop += [f"[{o['id']}] {w}" for w in S4.companies(h)]
         hot.append(h)
-    ed4 = {**put('총평', B['editorial']), 'read': len(items), **S4.byline('오퍼스1', '총평')}
-    stop += [f"고침 {n}번이 아무 글에도 맞지 않음: {q['from']}" for n, q in enumerate(F.get('put') or []) if n not in used and (q['id'] in ids or q['id'] == '총평')]
+    stop += [f"고침 {n}번이 아무 글에도 맞지 않음: {q['from']}" for n, q in enumerate(F.get('put') or []) if n not in used and q['id'] in ids]
     if stop:
         raise SystemExit('\n'.join(stop))
-    return {'summary': ' '.join(ed4['text']), 'meaning': {'line': hot[0]['title']}, 'editorial': ed4, 'hot': hot}, order
-
-
-def essay(d, B):
-    """총평.json이 있으면 총평을 그것으로 바꾼다. 화면에 실을 칸만 옮긴다(model, left는 심사용)"""
-    p = os.path.join(d, '총평.json')
-    if os.path.exists(p):
-        with open(p, encoding='utf-8') as f:
-            e = json.load(f)
-        B = {**B, 'editorial': {k: e[k] for k in ('title', 'text', 'essay')}}
-        print('총평:', e.get('model') or '모델 이름이 안 적힘')
-    if not B.get('editorial'):
-        raise SystemExit('총평이 없음: 총평.json도 오퍼스.json의 editorial도 없다')
-    return B
+    return {'summary': hot[0]['what'], 'meaning': {'line': hot[0]['title']}, 'hot': hot}, order
 
 
 def selftest():
@@ -159,7 +144,7 @@ def selftest():
     t, p = blind(its, 1)
     e = {'title': 'x', 'what': 'x', 'why': 'x', 'watch': 'x', 'big': None, 'fig': None, 'body': '1000대, 가나(MP) 2026.12.28\n\n둘째'}
     A = {'rank': ['가', '나'], 'wrong': [{'id': '가', 'said': '둘째', 'right': '셋째'}]}
-    B = {'rank': ['가', '나'], 'edit': {'가': e, '나': e}, 'editorial': {'text': ['총'], 'long': []}}
+    B = {'rank': ['가', '나'], 'edit': {'가': e, '나': e}}
     f, _ = build(its, p, A, B, {'wrong': ['고침'], 'put': [{'id': '가', 'from': '둘째', 'to': '셋째'}]}, '2026-12-29')
     assert f['hot'][0]['text'] == ['1000대, 가나(MP) 2026.12.28', '셋째'] and f['hot'][1]['text'][1] == '둘째'
     assert len(build(its, p, dict(A, wrong=[], cut={'나': '미국 회사가 없다'}), B, {}, '2026-12-29')[0]['hot']) == 1
@@ -169,12 +154,6 @@ def selftest():
             raise AssertionError
         except SystemExit:
             pass
-    import tempfile
-    with tempfile.TemporaryDirectory() as d:
-        assert essay(d, B)['editorial'] == B['editorial']
-        with open(os.path.join(d, '총평.json'), 'w', encoding='utf-8') as f:
-            json.dump({'model': 'm', 'title': 't', 'text': ['x'], 'essay': ['y'], 'left': {'a': 'b'}}, f)
-        assert essay(d, {'rank': []})['editorial'] == {'title': 't', 'text': ['x'], 'essay': ['y']}
     print('rank4 시험 통과')
     return 0
 
@@ -192,7 +171,7 @@ def main():
     if c[:1] == ['front'] and len(c) == 4:
         q = lambda n: rd(os.path.join(c[1], n))  # noqa: E731
         fix = q('고침.json') if os.path.exists(os.path.join(c[1], '고침.json')) else {}
-        f, order = build(q('글.json'), q('짝.json'), q('아스트라.json'), essay(c[1], q('오퍼스.json')), fix, c[2])
+        f, order = build(q('글.json'), q('짝.json'), q('아스트라.json'), q('오퍼스.json'), fix, c[2])
         json.dump({'layout': 4, 'edition': c[2], 'front': f}, open(c[3], 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
         for o in order:
             print(o['rank'], f"[{o['id']}]", o['writer'], o['title'], f"점수 {o['score']}", f"함께 고른 AI {o['also']}")

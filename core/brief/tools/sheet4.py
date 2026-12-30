@@ -6,7 +6,7 @@
 hot[].checked에 적어야 잠긴다. 화면은 brief/front4.js.
   front.summary · front.meaning.line(1위 제목, 목록과 가판대 카드에 쓴다)
   읽는 사람은 미국 주식 투자자다(12/29 석스님 13:17). 글마다 어느 미국 기업이 어떤 길로 언제 영향을 받는지로 끝난다
-  front.editorial{title(34자, 오늘의 결론 한 문장),text[1~2문단, 모두 230자](첫 장 띠),essay[5~7문단, 모두 1,300~1,800자](눌러 여는 총평 전문),read,reporter,beat}
+  front.editorial 하루 총평. 12/29 호까지만 있다(12/30 20:10 석스님 "하루 총평 빼자.. 기사를 짜깁기 한 수준이라"). 칸은 {title(34자, 오늘의 결론 한 문장),text[1~2문단, 모두 230자](첫 장 띠),essay[5~7문단, 모두 1,300~1,800자](눌러 여는 총평 전문),read,reporter,beat}
                   essay는 하루를 관통하는 생각 하나를 끝까지 미는 사설이다(12/29 석스님 15:28 "총평은 사설 처럼 써야지. 하루를 관통해서.. 이전 브리프 총평이 난 좋았어"). 문단마다 첫 문장(45자)이 논지이고 화면에서 굵다.
                   까닭, 회사, 반론, 틀렸다고 볼 신호, 다음 날짜는 칸으로 나누지 않고 글에 녹인다. 숫자는 실린 기사에 있는 것만. 본보기는 12월 24일 장을 다룬 제14호의 총평
   front.hot[] {rank,title(30자),what(무슨 일, 50자),why(왜 이 글을 봐야 하나, 50자. 1위는 80자),watch(볼 것, 50자),text[문단],writer(AI, 화면에는 안 나온다),reporter('앤트로픽 석스'),beat('산업'),when('2026.12.28 미국 시장'),also,src[{name,url,at(날짜)}],
@@ -56,6 +56,9 @@ TK = re.compile(r'^[A-Z]{1,5}(?:\.[A-Z])?$')
 def byline(desk, beat=''):
     w = DESKS[desk]
     return {'reporter': f'{w[1]} {w[2]}', 'beat': (beat if beat in FOCUS[desk] else w[3]) if desk in FOCUS else (beat or w[3])}
+
+
+NO_EDIT = '2026-12-30'   # 이 호부터 하루 총평이 없다
 
 
 def _by(h):   # 이름은 장부(원고)에만 두고 공개 판에는 없다. 있으면 아는 이름이어야 한다
@@ -217,8 +220,9 @@ def errors(front, kind=None, ed=None):
         return study_errors(f)
     hot = f.get('hot') if isinstance(f.get('hot'), list) else []
     out = []
-    if not 1 <= len(hot) <= 8:
-        out.append(f'기사 {len(hot)}편(1~8편)')
+    few = 1 if (ed or '') < '2026-12-31' else 4   # 12/30 20:11 석스님 "개별 기사를 4~8개까지 넣어줘"
+    if not few <= len(hot) <= 8:
+        out.append(f'기사 {len(hot)}편({few}~8편)')
     m = f.get('meaning') if isinstance(f.get('meaning'), dict) else {}
     if hot and _s(m, 'line') != _s(hot[0], 'title'):
         out.append('meaning.line은 1위 제목과 같아야 함')
@@ -272,9 +276,9 @@ def errors(front, kind=None, ed=None):
         if h.get('fig') is not None and bad_fig(h['fig']):
             out.append(f'{w}.fig는 제목과 막대 2~5개(label, v, show), 이어 붙인 막대는 줄 2~3개에 parts 2~3개')
     r = f.get('editorial')
-    if not isinstance(r, dict):
-        return out + ['front.editorial(하루 총평) 없음']
-    return out + editorial(r, hot)
+    if (ed or NO_EDIT) < NO_EDIT:
+        return out + (editorial(r, hot) if isinstance(r, dict) else ['front.editorial(하루 총평) 없음'])
+    return out + (['front.editorial(하루 총평)은 12/30 호부터 싣지 않음'] if r else [])
 
 
 def figures(x):
@@ -340,11 +344,12 @@ def selftest():
         assert any(want in e for e in errors(dict(good, hot=[a, bad]), ed=ED)), want
     assert errors(dict(good, hot=[a, dict(b, main={'fact': '사실', 'name': '가', 'at': '2026-12-27T08:21+09:00'})]), ed=ED) == []
     assert errors(dict(good, hot=[a, dict(b, guess={'say': '동결한다.', 'by': '2027-01-22', 'p': 70, 'wrong': '올리면 틀린 것이다.'})]), ed=ED) == [] and words('아스트라제네카가 네온 가스를 샀다') == [] and byline('보안', '경제')['beat'] == '보안'
-    assert any('총평' in e for e in errors({k: v for k, v in good.items() if k != 'editorial'})) and any('text' in e for e in errors(dict(good, editorial=dict(r, text=['짧다']))))
+    bare = {k: v for k, v in good.items() if k != 'editorial'}
+    assert any('총평' in e for e in errors(bare, ed=ED)) and any('text' in e for e in errors(dict(good, editorial=dict(r, text=['짧다'])), ed=ED)) and errors(bare) == [] and any('싣지' in e for e in errors(good))
     for k, bad, want in (('essay', r['essay'][:3], '문단'), ('essay', [r['essay'][0].replace('.', ' 9.7%다.')] + r['essay'][1:], '없는 숫자'), ('essay', ['가' * 50 + '다. 나'] + r['essay'][1:], '첫 문장'), ('essay', r['essay'][:5], '날짜')):
         assert any(want in e for e in editorial(dict(r, **{k: bad}), [a, b])), want
     st = {'title': '그림', 'rows': [{'label': k, 'show': '3', 'parts': [{'name': '가', 'v': 1}, {'name': '나', 'v': 2}]} for k in '12']}
-    assert errors(dict(good, hot=[dict(a, fig=st), b])) == []
+    assert errors(dict(good, hot=[dict(a, fig=st), b]), ed=ED) == []
     assert errors(dict(good, hot=[a] * 9)) and 2 < minutes(good) < 4
     fg = a['fig']
     ch = {'title': '장', 'line': '한 문장.', 'text': ['가' * 300, '나' * 300], 'so': '남길 것.', 'src': a['src'], 'checked': a['checked'], 'fig': fg}
