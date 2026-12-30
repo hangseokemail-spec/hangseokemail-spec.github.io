@@ -1,7 +1,7 @@
 // 보스 마루: 세 막. 1막 번개를 끌어다 맞힌다, 2막 돌진을 세 번 넘기고 등에 올라탄다, 3막 친구가 된 보스들과 함께 마무리한다
 import * as THREE from 'three';
 import {legs,tail} from '../nature7.js';
-import {G,X,V,rnd,clamp,dirTo,fwd,angd,fit,haz,lasting} from '../state.js';import {S} from '../sound.js';import {BC,BR} from '../level.js';import {shake,boom,hurt,say,num,flash,shout} from '../combat.js';
+import {$,G,X,V,rnd,clamp,dirTo,fwd,angd,fit,haz,lasting} from '../state.js';import {S} from '../sound.js';import {BC,BR} from '../level.js';import {shake,boom,hurt,say,num,flash,shout} from '../combat.js';
 import {Guard,late,lateRun,keep,off} from '../boss.js';import {shoot} from '../mobs.js';import {skin} from '../actor.js';import {blastSoon,lineSoon} from '../brains.js';import {fall,safe} from '../hazards.js';import {chase,paint} from './s7.js';
 // 하늘에서 떨어지는 여의주
 const plG=new THREE.IcosahedronGeometry(.62,2),plA=new THREE.MeshLambertMaterial({color:0xffe9a0,emissive:0xffb52a,emissiveIntensity:.55}),plR=new THREE.TorusGeometry(.92,.07,6,28),plB=new THREE.MeshBasicMaterial({color:0x6fd0ff}),pearl=()=>{const g=new THREE.Group(),r=new THREE.Mesh(plR,plB),q=new THREE.Mesh(plR,plB);r.rotation.x=1.1;q.rotation.set(-1.1,.6,0);g.add(new THREE.Mesh(plG,plA),r,q);return g},WARM=pearl();WARM.visible=false;
@@ -17,6 +17,7 @@ let CL,AR;const FR=[['우르소리','#ffcf8a'],['하얀깃','#dff4ff'],['쇠먹�
 const swing=(m,T,f,hold=.45)=>{X.scene.add(m);let t=0,h=0;X.haz.push({t:9,run(dt){t+=dt;const u=Math.min(1,t/T);f(m,u);if(u>=1&&!h){h=1;S.slam(2);shake(.45)}if(t>T+hold)m.scale.multiplyScalar(Math.max(.01,1-dt*9));if(t<T+hold+.3)return false;X.scene.remove(m);return true},kill(){X.scene.remove(m)}})};
 export class Boss extends Guard{
  constructor(){const g=X.M.dragon.scene;if(!g.userData.fit){fit(g,3.9);g.userData.fit=1}super({model:g,h:4,r:1.7,turn:3.4,parts:PARTS,hp:1200,size:1.05,pats:['bolt','bite','orbs'],hard:'pearl',easy:'bite'});this.g.add(WARM);this.go=4.4;this.sp=3.6;this.alt=HIGH;this.act_=0;this.pass=0;this.jaw=0;
+  this.bow=0;$('#say').classList.add('maru');
   segMesh();this.sm=skin(bM);this.seg=[...Array(N)].map((_,i)=>{const s=(1.95-Math.max(0,i-3)*.17)*(i==0?.95:1),g=new THREE.Group(),m=new THREE.Mesh(bG,this.sm);m.castShadow=true;m.scale.set(s,s,1.75);m.add(paint([-1,1].map(q=>[new THREE.SphereGeometry(.175,12,6).scale(1,1,.3).translate(0,-.075,q*.41),'#1f5246'])));g.add(m);if(i==2||i==6){const q=legs();q.scale.setScalar(i==2?1.25:1);q.castShadow=true;g.add(q);g.lg=q}if(i==N-1){const q=tail();q.position.z=-.7;g.add(q);g.tl=q}g.rotation.order='YXZ';X.scene.add(g);return{g,p:g.position,s}});this.show=1;this.lay(1)}
  // 몸마디 제자리. 싸울 때는 뒤로 길게 물결치고, 등장과 승리 때는 하늘로 감아 올린다
  spot(i,o){const t=G.t,k=(i+1),big=this.show,f=fwd(this.yaw),s=V(f.z,0,-f.x),q=Math.min(1,k/3);if(!big&&this.y>1){if(i<3){const[b,u,w]=NECK[i];return o.copy(this.pos).addScaledVector(f,b).addScaledVector(s,w).setY(Math.max(.75,this.y+u))}const n=i-2;return o.copy(this.pos).addScaledVector(f,-1.75-n*.95).addScaledVector(s,.9+Math.sin(n*.8+t*1.5)*(1.3+Math.min(n,3)*.45)).setY(Math.max(.75,this.y-.7+Math.sin(n*.7+t)*.7+n*.18))}const side=big?Math.sin(k*.8+t*.9)*2.35*q:Math.sin(k*.72+t*1.5)*1.7*q,up=big?1.2+k*(G.mode=='end'?.3:.6)+Math.sin(t*1.3+k)*.1:1.5+Math.sin(k*.62+t*1.1)*.9*q+(k>5?(k-5)*.35:0),back=big?.85+k*.42:.7+k*.98;return o.copy(this.pos).addScaledVector(s,side).addScaledVector(f,-back).setY(Math.max(.75,this.y+up-.55))}
@@ -26,25 +27,30 @@ export class Boss extends Guard{
   for(let i=1;i<N-1;i++){const a=this.seg[i-1].p,b=this.seg[i+1].p,x=a.x-b.x,y=a.y-b.y,z=a.z-b.z,r=this.seg[i].g.rotation;r.x=-Math.atan2(y,Math.hypot(x,z));r.y=Math.atan2(x,z)}
   this.sm.userData.u.fl.value=this.flash}
  // 첫 마디는 언제나 잘린 목 바로 아래에 붙인다. 머리가 바닥에 가까우면 뒤로 눕힌다
- neck(g){const k=clamp((this.y-.35)/1,0,1),f=fwd(this.yaw);g.p.copy(this.pos).addScaledVector(f,-.95+.75*k).setY(this.y+.75-.87*k);g.g.rotation.set(-.35-.8*k,this.yaw,this.body.rotation.z)}
+ neck(g){const y=Math.max(0,this.y-this.bow),k=clamp(y-.35,0,1),f=fwd(this.yaw);g.p.copy(this.pos).addScaledVector(f,-.95+.75*k).setY(y+.75-.87*k);g.g.rotation.set(-.35-.8*k,this.yaw,this.body.rotation.z)}
  pick(){return this.cr.find(c=>c.on)||null}
  pts(){super.pts();this.g.updateMatrixWorld(true);for(const i of[0,2]){const c=this.cr[i];if(c.on){c.m.position.copy(this.body.localToWorld(V(...c.at)));this.body.getWorldQuaternion(c.m.quaternion)}}const c=this.cr[1];if(c.on){const g=this.seg[this.ride?2:4];c.m.position.copy(g.p);c.m.position.y+=.72}const a=this.pick();for(const c of this.cr)c.m.visible=c===a}
  pose(dt,rdt){const st=this.st,down=st=='down'&&!this.ride,sh=G.mode!='fight';this.show=sh;const y=sh?(this.glad?1.75+Math.sin(G.t*3)*.3:1.6):down?.02:this.ride?1.35:this.alt;this.y+=(y+(down?0:Math.sin(G.t*2.1)*.12)-this.y)*Math.min(1,dt*(this.fast||5));const lean=down?.32:this.jaw;this.body.rotation.x+=(lean-this.body.rotation.x)*Math.min(1,dt*10);this.body.rotation.z=down?Math.sin(G.t*2.6)*.12:Math.sin(G.t*1.6)*.06;
+  // 멀리 선 마루는 수정이 위쪽 막대 밑으로 오도록 고개만 낮춘다
+  const room=clamp((960-X.H)/320,0,.7);
+  const bow=sh||!this.cr[0].on?0:clamp((X.me.pos.z-this.pos.z-7)*(.23+.16*room),0,1.95);
+  this.bow+=(bow-this.bow)*Math.min(1,dt*15);
+  this.body.position.y=Math.max(0,this.body.position.y-this.bow);
   if(this.ride)this.riding(dt);this.lay(0,dt);if(Math.random()<.1)X.fx.p(this.pos.x+rnd(-1.4,1.4),this.y+3.2,this.pos.z,0,1,0,.25,.4,'#fff27a')}
  // 등에 올라탄 동안 영웅의 높이
  floor(dt){const me=X.me;if(this.ride)me.y=1.35;else if(me.st!='skill'&&me.st!='ult')me.y*=Math.exp(-14*dt)}
  joy(){this.glad=1}
  last(){this.endRide();this.trail=0}
- gone(){for(const s of this.seg)X.scene.remove(s.g);this.sm.dispose();super.gone()}
+ gone(){$('#say').classList.remove('maru');for(const s of this.seg)X.scene.remove(s.g);this.sm.dispose();super.gone()}
  calmDown(){super.calmDown();for(const s of X.shots)if(!s.mine)s.t=99;this.ghost=0;this.trail=0;this.jaw=0;this.alt=HIGH;this.fast=0;this.endRide();X.props=X.props.filter(o=>!o.maru)}
- broken(c,left){this.act_=3-left;this.i=0;if(left==2){this.pat=['rush','orbs','rush','bite'];this.fresh='rush';this.call([['tbat',3,1]]);say('마루가 달려들어요! 세 번 피하면 등에 탈 수 있어요',3.4)}else{this.pat=['bolt','bite','orbs'];this.fresh='joint';this.call([['sheep',2,1.15],['tbat',2,1]],5);say('친구들이 도와주러 왔어요!',3)}}
+ broken(c,left){this.act_=3-left;this.i=0;if(left==2){this.pat=['rush','orbs','rush','bite'];this.fresh='rush';this.call([['tbat',3,1]]);say('마루가 달려와요! 세 번 피하면 등에 타요',3.4)}else{this.pat=['bolt','bite','orbs'];this.fresh='joint';this.call([['sheep',2,1.15],['tbat',2,1]],5);say('친구들이 도와주러 왔어요!',3)}}
  // 3막의 끝은 친구들과 함께. 첫 합동이 도는 동안에는 새로 부르지 않고 그 합동의 끝에서 바로 마무리한다. 남은 힘이 적어지면 합동 공격이 시작된다
  hit(dmg,from,big){if(this.ride)dmg*=1.5/1.4;const c=this.pick();if(c&&this.act_==2&&!this.over){const k=this.st=='down'?1.4:1;if(!this.fin&&!this.jt&&c.hp-dmg*k<=260&&this.st!='tame'){this.fin=1;this.joint(true)}if(this.fin||this.jt)dmg=Math.max(0,Math.min(dmg,(c.hp-12)/k))}super.hit(dmg,from,big)}
  zap(){if(!this.on||this.st=='tame'||this.ride||this.fin)return;this.calmDown();X.fx.bolt(this.pos,12,'#fff27a',.4);X.fx.ball(V(this.pos.x,2,this.pos.z),3.6,'#fff27a',.4);this.stun('찌릿! 어질어질',3)}
  // ---------- 등에 타기 ----------
  // 필살기가 끝나야 탄다. 도중에 태우면 느려진 시간이 돌아오지 않는다
  board(){lateRun(9,()=>{if(X.me.st=='ult')return false;this.pass=0;this.mount();return true})}
- mount(){this.calmDown();S.ultIn?.();S.chain(2);shout('마루 등에 올라탔다!','#ffe36b');G.answers++;this.ride={t:0,a:Math.atan2(this.pos.x-BC.x,this.pos.z-BC.z),r:off(this.pos)};this.st='down';this.t=5.2;this.fn=null;this.ghost=1;this.trail=1;X.me.st='idle';X.me.sk=null;X.me.armor=0;X.me.g.visible=true;for(const f of X.foes)if(f!==this&&f.on)f.far=9;say('지금이에요! 등에 붙은 수정을 쳐요',2.6)}
+ mount(){this.calmDown();S.ultIn?.();S.chain(2);shout('마루 등에 올라탔다!','#ffe36b');G.answers++;this.ride={t:0,a:Math.atan2(this.pos.x-BC.x,this.pos.z-BC.z),r:off(this.pos)};this.st='down';this.t=5.2;this.fn=null;this.ghost=1;this.trail=1;X.me.st='idle';X.me.sk=null;X.me.armor=0;X.me.g.visible=true;for(const f of X.foes)if(f!==this&&f.on)f.far=9;say('마루 등에 붙은 수정을 쳐요!',2.6)}
  riding(dt){const q=this.ride,me=X.me;q.t+=dt;q.a+=dt*1.35;q.r+=(6.6-q.r)*Math.min(1,dt*2.5);const x=BC.x+Math.sin(q.a)*q.r,z=BC.z+Math.cos(q.a)*q.r;this.tyaw=Math.atan2(x-this.pos.x,z-this.pos.z);this.pos.x+=(x-this.pos.x)*Math.min(1,dt*7);this.pos.z+=(z-this.pos.z)*Math.min(1,dt*7);const s=this.seg[2].p,k=Math.min(1,dt*(q.t<.4?8:22));me.pos.x+=(s.x-me.pos.x)*k;me.pos.z+=(s.z-me.pos.z)*k;me.v.set(0,0,0);me.hurtT=Math.max(me.hurtT,.04);for(let i=0;i<2;i++){const g=this.seg[(Math.random()*N)|0].p;X.fx.p(g.x+rnd(-1,1),rnd(.2,2),g.z+rnd(-1,1),0,1,0,.5,.6,i?'#ffffff':'#fff27a')}for(const f of X.foes)if(f!==this&&f.on&&f.sz&&f.pos.distanceTo(this.pos)<2.2&&G.t-(f.rT||-9)>.6){f.rT=G.t;f.take(20,dirTo(this.pos,f.pos),8,9)}if(this.t<.1||q.t>5.4)this.endRide()}
  endRide(){if(!this.ride)return;this.ride=null;this.trail=0;this.ghost=0;const me=X.me;me.y=0;me.inv=Math.max(me.inv,.0);me.hurtT=Math.max(me.hurtT,.8);const q=dirTo(this.pos,BC);me.pos.copy(this.pos).add(fwd(q,3.6));me.pos.y=0;X.fx.ring(me.pos,2,'#ffffff',.3);X.fx.dust(me.pos,10,.6)}
  // ---------- 친구들의 합동 공격 ----------
@@ -66,7 +72,7 @@ export class Boss extends Guard{
   // 번개 셋이 따라온다. 마루는 물러나서 노려보니 끌고 가야 맞는다
   if(k=='bolt'){this.t=5.4;S.roar();this.jaw=-.35;this.alt=2.1;say('번개를 마루에게 끌고 가요!',2);const from=dirTo(me.pos,p),to=V(BC.x,0,BC.z).add(fwd(from,6.4));let t=0;this.fn=dt=>{t+=dt;if(t<1.4&&p.distanceTo(to)>.3)p.addScaledVector(fwd(dirTo(p,to)),dt*Math.min(6,p.distanceTo(to)*4));this.tyaw=dirTo(p,me.pos)};for(let i=0;i<3;i++)late(.5+i*1.43,()=>chase({r:2,foes:0,onLand:c=>{for(const f of X.foes)if(f!==this&&f.on&&f.pos.distanceTo(c)<2.2+f.r)f.take(45,dirTo(c,f.pos),3,9);if(c.distanceTo(p)<2+this.r)this.zap()}}));late(5,()=>{this.jaw=0;this.alt=HIGH})}
   // 상: 하늘에서 여의주 셋이 떨어지고, 떨어진 자리에서 네 갈래 번개를 쏜다
-  if(k=='pearl'){this.t=5.4;this.jaw=-.5;this.alt=2.5;S.roar();const w=rnd(0,1.57),L=[],o0=rnd(0,6.283);for(let i=0;i<3;i++)late(.2+i*1.3,()=>{let c=me.pos.clone();if(i){for(let n=0;n<12;n++){c=me.pos.clone().add(fwd(o0+i*2.4+n*.52,3));keep(c,1.6);if(L.every(q=>q.distanceTo(c)>3.2))break}}c.y=0;keep(c,1.6);L.push(c);fall(c,{r:1.6,T:1.1,look:pearl,col:'#ffe9a0',foes:10,on:()=>this.cross(c,w)})});late(4,()=>{this.jaw=0;this.alt=HIGH});if(!this.told7){this.told7=1;say('구슬에서 번개가 네 갈래로 나가요!',2.4)}}
+  if(k=='pearl'){this.t=5.4;this.jaw=-.5;this.alt=2.5;S.roar();const w=rnd(0,1.57),L=[],o0=rnd(0,6.283);for(let i=0;i<3;i++)late(.2+i*1.3,()=>{let c=me.pos.clone();if(i){for(let n=0;n<12;n++){c=me.pos.clone().add(fwd(o0+i*2.4+n*.52,3));keep(c,1.6);if(L.every(q=>q.distanceTo(c)>3.2))break}}c.y=0;keep(c,1.6);L.push(c);fall(c,{r:1.6,T:1.1,look:pearl,col:'#ffe9a0',foes:10,on:()=>this.cross(c,w)})});late(4,()=>{this.jaw=0;this.alt=HIGH});if(!this.told7){this.told7=1;say('구슬에서 번개가 네 갈래로 퍼져요!',2.4)}}
   // 머리로 덥석 두 번
   if(k=='bite'){this.t=3.7;for(let v=0;v<2;v++)late(v*1.6,()=>{const c=me.pos.clone();c.y=0;keep(c,1.4);const s=p.clone();this.tyaw=dirTo(p,c);this.jaw=-.45;this.alt=2.4;S.warn();const w=fx.warn('circle',c,0,3.2,0,1.2);let t=0;lateRun(9,dt=>{t+=dt;if(t>.98){const u=clamp((t-.98)/.22,0,1);this.jaw=.7;this.alt=.1;this.fast=14;const q=dirTo(s,c),l=Math.max(0,s.distanceTo(c)-1);p.copy(s).add(fwd(q,l*u*u))}if(t<1.2)return false;this.fast=0;this.jaw=0;this.alt=HIGH;boom(c,3,.9);S.slam(2);if(me.pos.distanceTo(c)<3.3)hurt(c);return true},()=>{this.jaw=0;this.fast=0;for(const e of w)e.kill=1})})}
   // 번개 구슬: 쳐서 되돌릴 수 있다

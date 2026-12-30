@@ -49,6 +49,7 @@ export const wisp=(p,yaw,o={})=>{const s=shoot(V(p.x,.85,p.z),yaw,{mk:wispM,sp:7
 const LAMP=[63,84],PLANK=[109,113.5,118,122.5];let wT=0,lit=0,jy=0,jv=0,air=0;
 more(5);
 export default zoned({no:5,name:'도깨비 장터',bgm:'bgm5',files:['gob','hat','drum','candy','chief','rock','jar','gate'],par:300,cap:4,
+ rock:{color:'#ab9680'},
  curve:u=>2.7*Math.sin(u/14+.6)+.8*Math.sin(u/6.6+1),door:155.5,spring:149,mid:88,springColor:0xffd45a,
  zones:[
  {a:13,b:28,w:5.4,n:'도깨비불 고개',
@@ -76,7 +77,7 @@ export default zoned({no:5,name:'도깨비 장터',bgm:'bgm5',files:['gob','hat'
   // 북 장단에 맞춰 튀어 오르는 널빤지
   this.pk=PLANK.map((u,i)=>{const g=new THREE.Group(),m=Market.board();m.castShadow=m.receiveShadow=true;g.add(m);g.position.set(cx(-u),.02,-u);g.rotation.y=Math.atan2(cx(-u-1)-cx(-u+1),-2)+Math.PI;W.add(u,g);return{g,m,u,p:V(cx(-u),0,-u),q:0}})},
  kinds:['gob','hat','drum','candy','gobjar','dtrio'],
- boss:()=>new Boss,bossName:['씨름을 좋아하는 도깨비 대장','뚝딱이'],wonSay:'뚝딱이가 친구가 됐어요',bossSay:'떨어진 방망이를 주워 뚝딱이를 쳐요',
+ boss:()=>new Boss,bossWarnBorder:.055,bossName:['씨름을 좋아하는 도깨비 대장','뚝딱이'],wonSay:'뚝딱이가 친구가 됐어요',bossSay:'떨어진 방망이를 주워 뚝딱이를 쳐요',
  reset(){for(const o of lie)X.scene.remove(o.g);for(const m of big)X.scene.remove(m);lie=[];big=[];letGo();first=did=lit=0;cool=0;wT=.4;jy=jv=air=0;for(const l of this.lp){l.on=0;l.l.material.color.set(0x39405e)}for(const p of this.pk){p.m.position.y=0;p.q=0}},
  enter(i){if(i==0)say('도깨비가 떨어뜨린 방망이를 주워 뚝딱! 쳐요',3.4);if(i==1)say('모자 쓴 도깨비는 숨었다가 잘 보일 때 덤벼요',2.8);if(i==3)cool=0},
  upd(dt){clubs(dt);const me=X.me;

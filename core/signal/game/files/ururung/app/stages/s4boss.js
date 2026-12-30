@@ -1,7 +1,7 @@
 // 보스 여덟발이: 몸은 뒤쪽 물에 잠겨 있고 다리로 싸운다. 바닥에 박힌 다리 둘을 잇따라 치면 엉켜서 넘어진다
 import {pool} from '../nature4.js';
 import * as THREE from 'three';
-import {G,X,V,rnd,clamp,dirTo,fwd,angd,fit,later} from '../state.js';import {S} from '../sound.js';import {BC,BR} from '../level.js';import {shake,boom,hurt,say,num,hit} from '../combat.js';
+import {G,X,V,rnd,clamp,dirTo,fwd,angd,fit,later} from '../state.js';import {S} from '../sound.js';import {BC,BR,ST} from '../level.js';import {shake,boom,hurt,say,num,hit} from '../combat.js';
 import {Guard,late,lateRun,keep,off} from '../boss.js';import {skin} from '../actor.js';import {blastSoon,lineSoon} from '../brains.js';import {spit} from './s4.js';import {ooze,safe} from '../hazards.js';
 const PARTS=[{n:'왼쪽 이마',ang:.8,at:[1.02,2.8,1],add:'star'},{n:'오른쪽 이마',ang:-.8,at:[-1.02,2.8,1],add:'wave'},{n:'맨 위',ang:0,at:[0,4.05,-.05],add:'gush'}];
 const LEN=8.2;let tentG,tentMap,tentOf;
@@ -44,7 +44,8 @@ class Leg{constructor(i){this.i=i;this.u={th:{value:.1},cu:{value:.4},wv:{value:
  set(st,t=9){this.st=st;this.t=t}
  upd(dt,rdt,k=9){const u=this.u;u.tm.value+=dt*(this.fast||1);for(const n of['th','cu','wv'])u[n].value+=(this[n]-u[n].value)*Math.min(1,dt*(this.sp||k));this.y+=(this.ty-this.y)*Math.min(1,dt*9);this.len+=(this.L-this.len)*Math.min(1,dt*8);this.p.y=this.y;this.g.rotation.y=this.yaw;this.gr+=((this.st=='stuck'||this.st=='rise'?.62:1.15)-this.gr)*Math.min(1,dt*9);this.m.scale.set(this.len*this.gr,this.len,this.len*this.gr);this.flash=Math.max(0,this.flash-rdt*7);this.m.material.userData.u.fl.value=this.flash;this.t-=dt}
  gone(){X.scene.remove(this.g);this.m.material.dispose()}}
-const drip=(p,n=12,s=1)=>{X.fx.ring(p,2.2*s,'#bff4ff',.4);for(let i=0;i<n;i++){const a=rnd(0,6.28),q=rnd(1,4)*s;X.fx.p(p.x+Math.cos(a)*.6,.2,p.z+Math.sin(a)*.6,Math.cos(a)*q,rnd(4,9)*s,Math.sin(a)*q,rnd(.4,.8),rnd(.3,.6)*s,i%3?'#7fdcee':'#f2fdff',14)}};
+// 다리가 닿는 곳은 먼지 네 알 대신 물방울이 더 멀리 튄다.
+const drip=(p,n=12,s=1,spray=0)=>{X.fx.ring(p,2.2*s,'#bff4ff',.4);for(let i=0;i<n+spray;i++){const a=rnd(0,6.28),q=rnd(1,4)*s,r=i<n?.6:rnd(.9,1.5);X.fx.p(p.x+Math.cos(a)*r,.2,p.z+Math.sin(a)*r,Math.cos(a)*q,rnd(4,9)*s,Math.sin(a)*q,rnd(.4,.8),rnd(.3,.6)*s,i%3?'#7fdcee':'#f2fdff',14)}};
 export class Boss extends Guard{
  constructor(){const g=X.M.octo.scene;if(!g.userData.fit){fit(g,5.6);g.userData.fit=1}bake();super({model:g,h:5,r:2.5,turn:1.6,parts:PARTS,hp:1050,size:1,pats:['slam','ink','gush','slam','star'],hard:'bog',easy:'wave'});if(G.zone==9)ooze(V(0,0,-5),{T:.02});this.free=1;this.go=99;this.home=BC.z-6.6;this.pos.set(BC.x,0,this.home);this.bk=5;this.lean=0;this.legs=[...Array(8)].map((_,i)=>new Leg(i));this.hitN=0;this.set0();
   for(const m of this.mats)moonRim(m);
@@ -79,7 +80,7 @@ export class Boss extends Guard{
   else if(st=='sink'){l.ty=-8;l.th=.4;l.sp=8;if(l.t<=0){const q=this.spot(l.i);l.p.x=q.x;l.p.z=q.z;l.y=-6;l.yaw=q.yaw;l.len=q.L;l.set('home')}}
   l.upd(dt,rdt)}
  // 다리 하나를 자리 p 에서 yaw 쪽으로 내려친다. T 초 뒤에 떨어지고 stay 초 박혀 있다
- smack(l,p,yaw,T,stay){l.to=p.clone();l.dir=yaw;l.wait=T-.22;l.set('dive',.22);lineSoon(p,yaw,8,2.6,T,{n:1,draw:()=>{},on:()=>{if(l.st!='rise')return;l.set('stuck',stay);S.slam(2);shake(.45);for(let i=1;i<5;i++){const q=p.clone().add(fwd(yaw,i*1.8));drip(q,5,.8);X.fx.dust(q,4,1);X.fx.rocks(q,2,'#c9a86a',5,.18)}
+ smack(l,p,yaw,T,stay){l.to=p.clone();l.dir=yaw;l.wait=T-.22;l.set('dive',.22);lineSoon(p,yaw,8,2.6,T,{n:1,draw:()=>{},on:()=>{if(l.st!='rise')return;l.set('stuck',stay);S.slam(2);shake(.45);for(let i=1;i<5;i++){const q=p.clone().add(fwd(yaw,i*1.8));drip(q,5,.8,4);X.fx.rocks(q,2,ST.rock,5,.18)}
    if(stay>1)for(const r of[1.6,3.6,5.6,7.2])X.props.push({p:p.clone().add(fwd(yaw,r)),r:1.05,leg:l,strike:from=>this.bump(l,from)})}})}
  // 박힌 다리를 쳤다. 다친 만큼은 가까운 수정으로 간다
  bump(l,from){if(l.st!='stuck'||G.t-(l.hT??-9)<.24)return;l.hT=G.t;l.flash=1;S.hit(3);const q=l.p.clone().add(fwd(l.yaw,clamp(l.p.distanceTo(from),1,7)));X.fx.star(V(q.x,.9,q.z),2.4,'#bff4ff',.16);drip(q,5,.7);if(this.on&&this.st!='tame')this.hit(5,from,false);if(!this.on||l.st!='stuck')return;
