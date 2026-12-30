@@ -118,6 +118,17 @@ def credits(d, now):
     return {'at': d['at'], 'old': (now - at).total_seconds() > 30 * 60, 'items': items} if items else None
 
 
+def todo(d, now):
+    """석스님이 하실 일: 프로젝트 스레드에서 기다리는 것. 비공개 장부 command/workroom/todo.json {"items": [{id, t, url, where, at}]}.
+    끝난 것은 목록에서 지운다. 사흘 동안 아무도 다시 적지 않은 것(at)은 이미 끝났을 수 있어 보이지 않는다."""
+    out = []
+    for x in (d or {}).get('items') or []:
+        at = ts(x.get('at'))
+        if x.get('t') and at and 0 <= (now - at).total_seconds() + 300 < 3 * 86400:
+            out.append({'id': str(x.get('id') or x['t']), 't': str(x['t'])[:80], 'at': x['at'], **({'url': x['url']} if str(x.get('url') or '').startswith('https://') else {}), **({'where': str(x['where'])[:40]} if x.get('where') else {})})
+    return out[:8]
+
+
 def running(folder, now):
     out = []
     for p in glob.glob(os.path.join(folder, '*.json')):
@@ -146,7 +157,7 @@ def relay_one(d, now=None):
             steps.append({'who': maker, 'do': '고치기', 'from': max(last, (team or {}).get('at') or last)})
         elif team:
             steps.append({'who': 'ca', 'as': '디자인팀', 'do': '확인', 'from': last, 'to': max(last, team['at'])})
-        else:
+        elif not now or not ts(last) or (now - ts(last)).total_seconds() < SEAT_MIN * 60:   # 답을 장부에 안 적은 채 시한이 지난 확인을 '하는 중'으로 세지 않는다
             steps.append({'who': 'ca', 'as': '디자인팀', 'do': '확인', 'from': last})
     return {'id': d['id'], 'title': d.get('app') or d['id'], 'app': d.get('app') or '', 'steps': steps}
 
@@ -267,6 +278,7 @@ def get(L, api):
     for k, f in (('usage', lambda: usage([load(p) for p in glob.glob(core('ops', 'ai_usage*.json')) + glob.glob(os.path.join(L, 'workroom-beats', 'usage-*.json'))] + ledger_usage(), now)),
                  ('map', lambda: mod('map_state').build(jobs, rs, running(os.path.join(L, 'workroom', 'now'), now), now, missed, cron_times, {x['name'] for x in (load(core('ops', 'fin_stop', '20261228.json')) or {}).get('server') or []})),
                  ('relay', lambda: relay([d for d in (load(p) for p in glob.glob(core('design', 'desk', 'box', '*.json'))) if isinstance(d, dict)], now)),
+                 ('todo', lambda: todo(load(os.path.join(api._LEDGER, 'command', 'workroom', 'todo.json')), now)),
                  ('next', lambda: upcoming(b, now)),
                  ('alarm', lambda: alarm({**b, 'stuck': dry(out.get('usage') or [], now) + (b.get('stuck') or [])}, api.asks_list(L), jobs, rs, now))):
         try:
@@ -294,6 +306,9 @@ def selftest():
     assert u[0]['wk']['left'] == 68.9 and 'h5' not in u[0] and 'old' not in u[0], u   # 새 값, 이미 풀린 5시간 0%는 뺌
     assert u[1]['mo']['left'] == 41.2 and u[1]['usable'] is False and u[1]['note'], u
     assert usage(U[:1], now + dt.timedelta(hours=3))[0]['old']
+
+    T = {'items': [{'t': '가', 'at': '2026-12-29T01:00:00+09:00', 'url': 'http://x'}, {'t': '나', 'at': '2026-12-25T01:00:00+09:00'}, {'at': 'x'}]}
+    assert [(x['t'], x.get('url')) for x in todo(T, now)] == [('가', None)] and todo(None, now) == []
 
     c = credits({'at': '2026-12-29T01:58:00+09:00', 'items': [{'id': 'o', 'name': '오픈AI', 'cur': 'USD', 'left': 5, 'given': 10, 'usable': True}, {'id': 'c', 'name': '클로드 A', 'cur': 'USD', 'left': None, 'usable': False, 'note': '한도'}]}, now)
     assert not c['old'] and c['items'][0]['left'] == 5 and c['items'][1]['left'] is None and credits(None, now) is None and credits({'at': 'x'}, now) is None

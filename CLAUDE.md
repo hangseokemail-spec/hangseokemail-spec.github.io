@@ -48,6 +48,7 @@
 | 계정 B 실행기 | `core/b/CHANNEL.md` |
 | 멈춘 계정 A의 일 이어받기 | 비공개 장부 `command/twin/이어받기.md`, `core/a/twin.py` |
 | 전략실 일 | `core/NOW.md`, `core/projects/hq.md`. 구조와 주소는 `core/WIKI.md`에서 찾는다 |
+| 석스님이 하셔야 끝나는 일을 부탁드렸을 때와 하셨을 때 | `python3 core/workroom/todo.py add`와 `done`(상황실 「석스님이 하실 일」에 나온다) |
 | 있는 자료, 그림, 음악 | `core/data/CATALOG.md`, `core/assets/README.md` |
 
 ## 이 저장소에서 조심할 것
