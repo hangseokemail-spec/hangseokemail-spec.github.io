@@ -14,21 +14,25 @@ fit(); addEventListener('resize', fit);
 /* 그림: 칸 크기를 재어 그 크기대로 그린다(글자가 늘어나거나 눌리지 않게) */
 function draw(box) {
   const f = box._f, W = box.clientWidth, H = box.clientHeight; if (!f || W < 40 || H < 30) return;
-  const P = f.pts, v = P.map(p => p[1]), mini = f.mini, fs = mini ? 0 : Math.max(14, Math.min(20, H / 14)), top = mini ? 24 : fs * 1.7, bot = mini ? 26 : fs * 1.9;
+  const P = f.pts, v = P.map(p => p[1]), mini = f.mini, fs = mini ? 0 : Math.max(14, Math.min(20, H / 14)), top = mini ? 24 : fs * 1.7, bot = mini ? 26 : f.kind === 'bar' ? Math.max(38, fs * 1.9) : fs * 1.9;
   const u = f.unit || '', say = x => (f.dp != null ? x.toFixed(f.dp) : String(x)) + u;
   let lo = Math.min(...v), hi = Math.max(...v); if (f.kind === 'bar') { lo = Math.min(0, lo); hi = Math.max(0, hi); } if (hi === lo) hi = lo + 1;
   const y = x => top + (hi - x) / (hi - lo) * (H - top - bot);
   let s = '';
   if (f.kind === 'bar') {
-    const w = W / P.length, lw = (w - 6) / Math.max(...P.map(p => [...p[0]].reduce((n, c) => n + (c > '~' ? .92 : c === ' ' ? .28 : .62), 0))), ls = Math.min(fs, Math.max(14, lw)), b = Math.min(w * .62, 90);
+    const w = W / P.length, wide = t => [...t].reduce((n, c) => n + (c > '~' ? .92 : c === ' ' ? .28 : .62), 0), one = (w - 6) / Math.max(...P.map(p => wide(p[0]))), b = Math.min(w * .62, 90);
+    // 이름이 한 줄에 안 들면 띄어쓰기에서 두 줄로 나눈다
+    const two = one < 14, ls = two ? Math.max(12, Math.min(14, (w - 4) / Math.max(...P.flatMap(p => p[0].split(' ').map(wide))))) : Math.min(fs, one), txt = (t, x, y) => `<text x="${x}" y="${y}" font-size="${ls}" text-anchor="middle">${e(t)}</text>`;
+    const name = (l, x) => two ? l.split(' ').map((t, k) => txt(t, x, H - 4 - (l.split(' ').length - 1 - k) * ls * 1.2)).join('') : txt(l, x, H - fs * .3);
     P.forEach(([l, x], i) => { const cx = w * (i + .5), on = i === (f.on ?? P.length - 1), y0 = y(Math.max(0, x)), h = Math.max(2, Math.abs(y(0) - y(x)));
-      s += `<rect class="bar${on ? ' on' : ''}" x="${cx - b / 2}" y="${y0}" width="${b}" height="${h}"/><text class="${on ? 'end' : ''}" x="${cx}" y="${y0 - fs * .45}" font-size="${fs}" text-anchor="middle">${e(say(x))}</text>${lw < 14 && !on && i ? '' : `<text x="${i || lw >= 14 ? on && lw < 14 ? W : cx : 0}" y="${H - fs * .3}" font-size="${ls}" text-anchor="${lw >= 14 ? 'middle' : i ? 'end' : 'start'}">${e(l)}</text>`}`; });
+      s += `<rect class="bar${on ? ' on' : ''}" x="${cx - b / 2}" y="${y0}" width="${b}" height="${h}"/><text class="${on ? 'end' : ''}" x="${cx}" y="${y0 - fs * .45}" font-size="${fs}" text-anchor="middle">${e(say(x))}</text>${name(l, cx)}`; });
     s = `<line class="base" x1="0" x2="${W}" y1="${y(0)}" y2="${y(0)}"/>` + s;
   } else {
     // 끝 숫자는 점 오른쪽 빈 자리에 쓴다. 선이 글자를 지나지 않는다
-    const r = mini ? 4 : 6, n = P.length - 1, tw = (t, z) => [...t].reduce((a, c) => a + (/[.,\s]/.test(c) ? .3 : c > '~' ? .92 : .64), 0) * z, R = f.rule && f.rule.v > lo && f.rule.v < hi && f.rule, room = mini ? r * 2 : Math.max(tw(say(v[n]), fs), R ? tw(R.t, fs) : 0) + r * 2 + 6, x = i => r + i / n * (W - r - room), z = mini ? 14 : fs;
+    const r = mini ? 4 : 6, n = P.length - 1, tw = (t, z) => [...t].reduce((a, c) => a + (/[.,\s]/.test(c) ? .3 : c > '~' ? .92 : .64), 0) * z, R = f.rule && f.rule.v > lo && f.rule.v < hi && f.rule, room = mini ? (R ? tw(R.t, 14) + r + 6 : r * 2) : Math.max(tw(say(v[n]), fs), R ? tw(R.t, fs) : 0) + r * 2 + 6, x = i => r + i / n * (W - r - room), z = mini ? 14 : fs;
+    const rs = mini ? 14 : fs;
     s = `<line class="base" x1="0" x2="${W}" y1="${H - bot + 4}" y2="${H - bot + 4}"/>`;
-    if (R) { const ry = y(R.v), ey = y(v[n]), gap = Math.abs(ry - ey) < fs * 1.2 ? (ry <= ey ? ey - fs * 1.2 : ey + fs * 1.2) : ry; s += `<line class="rule" x1="0" x2="${W - room}" y1="${ry}" y2="${ry}"/><text x="${W - room + r + 6}" y="${gap + fs * .36}" font-size="${fs}">${e(R.t)}</text>`; }
+    if (R) { const ry = y(R.v), ey = y(v[n]), gap = !mini && Math.abs(ry - ey) < fs * 1.2 ? (ry <= ey ? ey - fs * 1.2 : ey + fs * 1.2) : ry; s += `<line class="rule" x1="0" x2="${W - room}" y1="${ry}" y2="${ry}"/><text x="${W - room + r + 6}" y="${gap + rs * .36}" font-size="${rs}">${e(R.t)}</text>`; }
     s += `<path class="ln" stroke-width="${mini ? 2 : 3}" d="M${P.map((p, i) => x(i).toFixed(1) + ' ' + y(p[1]).toFixed(1)).join('L')}"/><circle class="dot" cx="${x(n)}" cy="${y(v[n])}" r="${r}"/>`;
     const at = (i, t, yy) => { const w = tw(t, z), q = Math.max(0, Math.min(W - w, x(i) - w / 2)); return `<text x="${q}" y="${yy}" font-size="${z}">${e(t)}</text>`; };
     if (mini) s += at(v.indexOf(hi), '최고 ' + say(hi), z * .9) + at(v.indexOf(lo), '최저 ' + say(lo), H - 4);
@@ -61,7 +65,7 @@ const V = {
   ind() {
     const x = D.ind, last = x.cards.map(c => c.date).sort().at(-1), late = c => (new Date(last) - new Date(c.date)) / 864e5 > 3, d = c => c.chg == null ? '' : `<span class="${c.chg > 0 ? 'up' : c.chg < 0 ? 'down' : ''}">${c.chg > 0 ? '▲ +' : c.chg < 0 ? '▼ −' : ''}${Math.abs(c.chg).toFixed(c.dp ?? 2)}${e(c.cu || '')}</span>`;
     return `<div class="ind"><div class="sum"><h1>${e(x.h)}</h1><p>${e(x.sum)}</p></div>
-    <div class="cards">${x.cards.map(c => `<div class="card"><h2>${e(c.n)}</h2><div>${big(c)}</div><p class="chg" data-textfit="off">${d(c)} <span class="cap${late(c) ? ' old' : ''}">${e(md(c.date))}${late(c) ? '이 마지막' : ''}</span></p>${pic({ pts: c.hist, mini: 1, dp: c.dp, t: `${c.n}, ${md(c.hist[0]?.[0] || c.date)}부터` })}<p>${e(c.why)}</p></div>`).join('')}</div>
+    <div class="cards">${x.cards.map(c => `<div class="card"><h2>${e(c.n)}</h2><div>${big(c)}</div><p class="chg" data-textfit="off">${d(c)} <span class="cap${late(c) ? ' old' : ''}">${e(md(c.date))}${late(c) ? '이 마지막' : ''}</span></p>${pic({ pts: c.hist, mini: 1, rule: { vix: { v: 20, t: '20' }, fg: { v: 25, t: '25' } }[c.id], dp: c.dp, t: `${c.n}, ${md(c.hist[0]?.[0] || c.date)}부터` })}<p class="cap from" data-textfit="off">${c.hist.length > 1 ? `${e(md(c.hist[0][0]))}부터` : ''}</p><p>${e(c.why)}</p></div>`).join('')}</div>
     <div class="rows"><div><h2>방금 나온 숫자</h2>${x.out.length ? `<ul class="days">${x.out.map(o => `<li><b>${e(md(o.d))}</b><span>${e(o.t)}</span></li>`).join('')}</ul>` : `<p>${e(x.none || '오늘은 새로 나온 큰 지표가 없습니다.')}</p>`}</div><div><h2>곧 나올 숫자</h2><ul class="days two">${x.ahead.map(o => `<li><b>${e(md(o.d))}</b><span>${e(o.t)}</span></li>`).join('')}</ul></div></div></div>`;
   },
   res() {
@@ -73,7 +77,7 @@ const V = {
 /* 글이 제 칸에 꼭 차는 글자 배율을 고른다. 가장 작게 해도 넘치면 아래를 흐려 더 있음을 알린다 */
 function fill(T) {
   if (innerWidth <= 800) return;
-  let t = 1.12; const over = () => T.scrollHeight - T.clientHeight > 1;
+  let t = 1.2; const over = () => T.scrollHeight - T.clientHeight > 1;
   for (T.style.setProperty('--t', t); over() && t > .88; T.style.setProperty('--t', t)) t = +(t - .02).toFixed(2);
   const cue = () => T.classList.toggle('long', T.scrollHeight - T.clientHeight - T.scrollTop > 48); T.onscroll = cue; setTimeout(cue, 700);
 }
