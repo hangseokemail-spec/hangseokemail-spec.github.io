@@ -54,6 +54,7 @@ const late1=()=>{const e=X.fx.mesh('tide',()=>new THREE.RingGeometry(.9,1,48).ro
 const SIDE=[64,84],SURF=[108,123];let wT=0,sT=0,wd=1;
 more(4);
 export default zoned({no:4,name:'달빛 갯벌',bgm:'bgm4',files:['crab','jelly','inky','clam','octo','tent','rock','jar','gate'],par:300,cap:3,
+ rock:{color:'#536d83',wet:true},
  curve:u=>2.6*Math.sin(u/16+2)+.8*Math.sin(u/7),door:155.5,spring:149,mid:88,springColor:0x8ff7ff,
  zones:[
  {a:13,b:28,w:5.3,n:'달빛 모래톱',waves:[[['crab',5,.95,'front']],[['crab',5,.95,'blob'],['jelly',4,.95,'back']],[['jelly',4,.95,'sides'],['crab',3,.95,'front'],['inky',2,1,'back']]],

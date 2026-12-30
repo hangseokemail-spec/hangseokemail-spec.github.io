@@ -19,6 +19,8 @@ export const behindHero={stencilWrite:true,stencilFunc:THREE.NotEqualStencilFunc
 const bl=(m,c)=>{m.blending=/^#f{3,6}$/i.test(c)?THREE.AdditiveBlending:THREE.NormalBlending};
 export const shardGeo=(R=1,D=0)=>{const g=new THREE.DodecahedronGeometry(R,D),p=g.attributes.position,h=(x,y,z,k)=>{const v=Math.sin(Math.round(x*50)*1.7+Math.round(y*50)*3.1+Math.round(z*50)*5.3+k)*4375.5;return v-Math.floor(v)};for(let i=0;i<p.count;i++){const x=p.getX(i),y=p.getY(i),z=p.getZ(i),k=D?.84+.3*h(x,y,z,1):.72+.5*h(x,y,z,1);p.setXYZ(i,x*k*1.18,y*k*.78,z*k*(.86+.3*h(x,y,z,4)))}g.computeVertexNormals();return g};
 const WHITE=new THREE.Color('#fff');
+// 보스 등장, 땅 울림, 가온의 내려찍기, 낙석이 쓰는 돌빛.
+const groundStone=new Set(['#8d8a82','#9a8f86','#a59b90','#9c90a4','#a5958a']);
 const rnd=(a,b)=>a+Math.random()*(b-a), add={...behindHero,transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,side:THREE.DoubleSide,forceSinglePass:true};
 // 부채꼴 고리(베기 궤적)
 function arcGeo(r0,r1,ang,n=28){const p=[],u=[],ix=[];for(let i=0;i<=n;i++){const a=(i/n-.5)*ang,s=Math.sin(a),c=Math.cos(a);p.push(s*r0,0,c*r0,s*r1,0,c*r1);u.push(i/n,1,i/n,0);if(i<n){const k=i*2;ix.push(k,k+1,k+2,k+1,k+3,k+2)}}const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(p,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(u,2));g.setIndex(ix);return g}
@@ -459,7 +461,18 @@ export class FX{
  burst(pos,n,color,{sp=6,life=.45,size=.35,up=.5,grav=9}={}){for(let i=0;i<n;i++){const a=rnd(0,6.283),e=rnd(-.3,1)*up+.1,s=sp*rnd(.35,1);this.p(pos.x,pos.y,pos.z,Math.cos(a)*s,e*s*1.3,Math.sin(a)*s,life*rnd(.6,1.2),size*rnd(.5,1.2),Array.isArray(color)?color[i%color.length]:color,grav)}}
  dust(pos,n=8,r=.4,color='#cdbf9d'){for(let i=0;i<n;i++){const a=i/n*6.283+rnd(0,.5);this.p(pos.x+Math.cos(a)*r,.15,pos.z+Math.sin(a)*r,Math.cos(a)*rnd(1,3),rnd(.3,1.4),Math.sin(a)*rnd(1,3),rnd(.3,.6),rnd(.4,.9),'#b3946a',0,3)}}
  allyRocks(pos,n,color,sp,size){this.rocks(pos,n,color,sp,size,true)}
- rocks(pos,n,color='#8d8a82',sp=6,size=.22,mine=false){const grain=stoneColors.has(color)?1:.75,mask=this.stones.mask;for(let i=0;i<n;i++){const k=this.ri=(this.ri+1)%this.RN,r=this.rk[k],a=rnd(0,6.283);r.l=rnd(.7,1.3);r.p.copy(pos);r.p.y=Math.max(.2,pos.y);r.v.set(Math.cos(a)*sp*rnd(.3,1),sp*rnd(.7,1.5),Math.sin(a)*sp*rnd(.3,1));r.r.set(rnd(0,6),rnd(0,6),0);r.s=size*rnd(.5,1.4);mask.setX(k,grain);this.stones.chip(k,mine);this.rock.setColorAt(k,this.col.set(color).multiplyScalar(rnd(.8,1.15)))}mask.needsUpdate=this.rock.instanceColor.needsUpdate=true}
+ rocks(pos,n,color='#8d8a82',sp=6,size=.22,mine=false){
+  const rock=X.world?.stage?.rock,ground=!mine&&rock&&(color===rock||groundStone.has(color));
+  const grain=ground?(rock.wet?3:2):stoneColors.has(color)?1:.75,mask=this.stones.mask;
+  if(ground)color=rock.color;
+  for(let i=0;i<n;i++){
+   const k=this.ri=(this.ri+1)%this.RN,r=this.rk[k],a=rnd(0,6.283);r.l=rnd(.7,1.3);r.p.copy(pos);r.p.y=Math.max(.2,pos.y);r.v.set(Math.cos(a)*sp*rnd(.3,1),sp*rnd(.7,1.5),Math.sin(a)*sp*rnd(.3,1));r.r.set(rnd(0,6),rnd(0,6),0);r.s=size*rnd(.5,1.4);
+   mask.setX(k,grain);this.stones.chip(k,mine);this.rock.setColorAt(k,this.col.set(color).multiplyScalar(rnd(.8,1.15)));
+   // 물방울은 돌의 속도를 나눠 써서 전투의 난수 순서를 지킨다.
+   if(ground&&rock.wet&&i%2===0)this.p(r.p.x,r.p.y,r.p.z,r.v.x*1.3,r.v.y*.85,r.v.z*1.3,r.l*.6,r.s*2.4,i%4?'#83dcec':'#ebfcff',14);
+  }
+  mask.needsUpdate=this.rock.instanceColor.needsUpdate=true
+ }
  mesh(key,geo,map,color,life,upd,opt={}){let l=this.pool[key]||(this.pool[key]=[]),m=l.pop();if(!m){{const{rock,...o}=opt;m=new THREE.Mesh(geo(),rock?new THREE.MeshLambertMaterial({flatShading:true,color}):new THREE.MeshBasicMaterial({...add,map,stencilWrite:map===T.arc||map===T.moon||key=='pil',...o}));if(key=='pil')m.material.onBeforeCompile=q=>{q.vertexShader=q.vertexShader.replace('void main() {','varying float vF;void main() {vec3 fn=normalize(normalMatrix*normal),fv=normalize((modelViewMatrix*vec4(position,1.)).xyz);vF=abs(dot(fn,fv));');q.fragmentShader=q.fragmentShader.replace('void main() {','varying float vF;void main() {').replace('#include <alphatest_fragment>','diffuseColor.a*=smoothstep(.05,.6,vF);\n#include <alphatest_fragment>')}}m.renderOrder=6}m.userData.k=key;m.material.color.set(color);if(m.material.transparent)bl(m.material,color);m.material.opacity=1;m.rotation.set(0,0,0);m.scale.setScalar(1);m.visible=true;this.s.add(m);const e={m,t:0,life,upd};this.live.push(e);upd(m,0);return e}
  slash(pos,yaw,{r=2,color='#7ff5ea',tilt=0,flip=1,life=.2,ang=3.6,y=.9}={}){for(const[k,c,w]of[[1,color,1],[.97,'#ffffff',.38]])this.mesh('arc'+ang,()=>arcGeo(.45,1,ang),T.arc,c,life,(m,t)=>{m.position.set(pos.x,pos.y+y,pos.z);m.rotation.order='YXZ';m.rotation.set(0,yaw+flip*(-.9+t*1.5),tilt);m.scale.set(r*k*flip*(0.8+t*.35),1,r*k*(0.8+t*.35));m.material.opacity=w*(1-t*t)*1.0})}
  ring(pos,r,color,life=.4,y=.06,r0=.1){this.mesh('ring',()=>arcGeo(.7,1,6.2832,48),T.ring,color,life,(m,t)=>{const e=1-(1-t)**3;m.position.set(pos.x,y,pos.z);m.scale.setScalar(r*(r0+e*(1-r0)));m.material.opacity=1-t})}

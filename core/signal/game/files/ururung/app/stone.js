@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import {mergeVertices} from 'three/addons/utils/BufferGeometryUtils.js';
 import {X} from './state.js';
 
 // 동작이 끝나도 그때 솟은 돌은 가라앉을 때까지 같은 방식으로 비친다.
@@ -215,6 +216,24 @@ class Sight{
  }
 }
 
+// 두 모양을 한 묶음에 포갠다. 짧은 쪽의 남는 삼각형은 한 점으로 접는다.
+function pebbleGeo(base){
+ const g=new THREE.BufferGeometry(),p=new THREE.IcosahedronGeometry(1,1).attributes.position;
+ const pebble=new THREE.BufferAttribute(new Float32Array(p.count*4),4);
+ for(let i=0;i<p.count;i++){
+  const x=p.getX(i),y=p.getY(i),z=p.getZ(i);
+  pebble.setXYZW(i,x,y,z,Math.sin(x*8+y*5+z*7)*Math.cos(y*9-z*4));
+ }
+ g.setAttribute('pebble',pebble);
+ for(const name of ['position','normal']){
+  const a=new Float32Array(p.count*3);a.set(base.attributes[name].array);
+  g.setAttribute(name,new THREE.BufferAttribute(a,3));
+ }
+ const geo=mergeVertices(g);
+ for(const name of ['stoneGrain','stoneFade'])geo.setAttribute(name,base.attributes[name]);
+ return geo;
+}
+
 export class Stones{
  constructor(scene,rock){
   this.scene=scene;this.material=rock.material;this.batches=new Map();
@@ -222,11 +241,13 @@ export class Stones{
   this.mask=new THREE.InstancedBufferAttribute(new Float32Array(rock.count),1);
   rock.geometry.setAttribute('stoneGrain',this.mask);
   this.sight=new Sight();this.rock=rock;this.chipMatrix=new THREE.Matrix4();
-  this.mine=new Uint8Array(rock.count);this.chipFade=fadeBuffer(rock);
+  this.mine=new Uint8Array(rock.count);this.chipFade=fadeBuffer(rock);this.shards=rock.geometry;
   this.chipShape=[new THREE.Vector4(0,0,0,1)];
  }
  warm(gate,renderer){
   const mat=this.material;
+  this.rock.geometry=X.world.stage.rock?(this.pebbles??=pebbleGeo(this.shards)):this.shards;
+  this.rock.count=this.mine.length;
   if(this.pattern)return;
   const gl=renderer.getContext(),samples=Math.max(1,gl.getParameter(gl.SAMPLES));
   const ranks=new THREE.DataTexture(blueRanks(),64,64,THREE.RedFormat);
@@ -239,26 +260,41 @@ export class Stones{
   if(rockPic.image)renderer.initTexture(rockPic);
   mat.onBeforeCompile=s=>{
    s.uniforms.rockPic={value:rockPic};
-   s.vertexShader='attribute float stoneGrain; varying float vGrain; varying vec3 vRock,vRockN; varying float vRockH;\n'+s.vertexShader
+   // 결 값이 2면 장터 돌, 3이면 물에 닳은 갯돌. 같은 묶음의 다른 조각은 그대로 둔다.
+   s.vertexShader='attribute float stoneGrain; attribute vec4 pebble; varying float vGrain; varying vec3 vRock,vRockN,vRound; varying float vRockH;\n'+s.vertexShader
     .replace('#include <begin_vertex>',`#include <begin_vertex>
-vGrain=stoneGrain;vec3 rs=vec3(1.);
+vGrain=stoneGrain;vec3 rs=vec3(1.);vRound=vec3(0.);vRockN=normal;
 #ifdef USE_INSTANCING
 rs=vec3(length(instanceMatrix[0].xyz),length(instanceMatrix[1].xyz),length(instanceMatrix[2].xyz));
-vRockH=(instanceMatrix*vec4(position,1.)).y;
+if(stoneGrain>1.5){
+ vec3 axes=vec3(1.18,.78,1.);
+ transformed=pebble.xyz*axes*(.94+pebble.w*(stoneGrain>2.5?.075:.16));
+ vRockN=pebble.xyz/axes;
+ vRound=normalMatrix*mat3(instanceMatrix)*vRockN;
+}
+vRockH=(instanceMatrix*vec4(transformed,1.)).y;
 #else
 vRockH=(modelMatrix*vec4(position,1.)).y;
 #endif
-vRock=position*rs+vec3(rs.x*3.7,0.,rs.y*2.3);vRockN=normal/max(rs,vec3(1e-4));`);
-   s.fragmentShader=`uniform sampler2D rockPic;varying float vGrain;varying vec3 vRock,vRockN;varying float vRockH;
+vRock=transformed*rs+vec3(rs.x*3.7,0.,rs.y*2.3);vRockN/=max(rs,vec3(1e-4));
+if(stoneGrain>1.5)vRock*=1.9;`);
+   s.fragmentShader=`uniform sampler2D rockPic;varying float vGrain;varying vec3 vRock,vRockN,vRound;varying float vRockH;
 vec4 rockAt(vec3 p,vec3 n){vec3 w=pow(abs(normalize(n)),vec3(4.));w/=w.x+w.y+w.z;vec3 a=texture2D(rockPic,p.zy).rgb,b=texture2D(rockPic,p.xz).rgb,c=texture2D(rockPic,p.xy).rgb;a.yz-=.5;b.yz-=.5;c.yz-=.5;
  return vec4(a.x*w.x+b.x*w.y+c.x*w.z,vec3(0.,a.z,a.y)*w.x+vec3(b.y,0.,b.z)*w.y+vec3(c.y,c.z,0.)*w.z);}
 `+s.fragmentShader
     .replace('#include <map_fragment>',`vec4 rk=rockAt(vRock*.42,vRockN);
-diffuseColor.rgb*=mix(vec3(1.),mix(vec3(.36,.32,.47),vec3(1.62,1.54,1.48),smoothstep(.05,.95,rk.x)),vGrain);
+float grain=min(vGrain,1.);
+diffuseColor.rgb*=mix(vec3(1.),mix(vec3(.36,.32,.47),vec3(1.62,1.54,1.48),smoothstep(.05,.95,rk.x)),grain);
 diffuseColor.rgb*=mix(1.,mix(.5,1.,smoothstep(0.,.55,vRockH)),step(.9,vGrain));`)
     .replace('#include <normal_fragment_maps>',`#include <normal_fragment_maps>
+if(vGrain>1.5)normal=normalize(mix(normal,normalize(vRound),vGrain>2.5?.93:.62));
 {vec3 sx=dFdx(-vViewPosition),sy=dFdy(-vViewPosition);vec3 r1=cross(sy,normal),r2=cross(normal,sx);float det=dot(sx,r1);float hx=dot(rk.yzw,dFdx(vRock)),hy=dot(rk.yzw,dFdy(vRock));
-normal=normalize(abs(det)*normal-sign(det)*(hx*r1+hy*r2)*2.2*vGrain);}`);
+normal=normalize(abs(det)*normal-sign(det)*(hx*r1+hy*r2)*2.2*grain);}
+if(vGrain>2.5){
+ vec3 moon=mat3(viewMatrix)*vec3(-.32,.86,-.4);
+ float glint=max(0.,dot(normal,normalize(moon+normalize(vViewPosition))));
+ totalEmissiveRadiance+=vec3(.57,.84,1.)*(.22*pow(glint,9.)+.86*pow(glint,64.));
+}`);
    cutShader(s,this.pattern);
   };
   mat.needsUpdate=true;
@@ -298,6 +334,12 @@ normal=normalize(abs(det)*normal-sign(det)*(hx*r1+hy*r2)*2.2*vGrain);}`);
   b.fade.setXY(i,part.userData.cover,ult);
  }
  update(dt,cam,hero,boss){
+  // 둥근 돌은 면이 더 많다. 끝에 남은 빈칸은 그리지 않는다.
+  if(this.rock.geometry===this.pebbles){
+   const chips=X.fx.rk;let n=chips.length;
+   while(n>1&&chips[n-1].l<=0)n--;
+   this.rock.count=n;
+  }
   if(!this.hammer?.parent&&!this.mine.includes(1)){
    let active=false;
    for(const b of this.batches.values())if(b.roots.size){active=true;break}

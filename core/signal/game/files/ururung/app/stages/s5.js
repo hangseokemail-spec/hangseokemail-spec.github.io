@@ -49,6 +49,7 @@ export const wisp=(p,yaw,o={})=>{const s=shoot(V(p.x,.85,p.z),yaw,{mk:wispM,sp:7
 const LAMP=[63,84],PLANK=[109,113.5,118,122.5];let wT=0,lit=0,jy=0,jv=0,air=0;
 more(5);
 export default zoned({no:5,name:'도깨비 장터',bgm:'bgm5',files:['gob','hat','drum','candy','chief','rock','jar','gate'],par:300,cap:4,
+ rock:{color:'#ab9680'},
  curve:u=>2.7*Math.sin(u/14+.6)+.8*Math.sin(u/6.6+1),door:155.5,spring:149,mid:88,springColor:0xffd45a,
  zones:[
  {a:13,b:28,w:5.4,n:'도깨비불 고개',
