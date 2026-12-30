@@ -64,7 +64,8 @@ def _bdir(L):
 
 def _load(p, d):
     try:
-        return json.load(open(p, encoding='utf-8'))
+        with open(p, encoding='utf-8') as f:
+            return json.load(f)
     except (OSError, ValueError):
         return d
 
@@ -1080,10 +1081,9 @@ def _beats_into(L, st, nowt):
             m['result'] = b['result']
 
 
-
 # ---- 승인실(12/21 석스님 "너가 나한테 묻는걸 알려주는 곳 … A.00(추천), B.00 … 서류판을 들고 승인실로 오면 클릭하면 내용 보이고 선택하면 반영") ----
 # 묻기: 잠금 없이 POST /api/workroom/ask (세션은 쿠키가 없음) — 이름표·글자 수·키 모양·IP당 횟수를 거름. 질문 글은 잠금 뒤 화면에만 나감.
-# 답 확인: 잠금 없이 GET /api/workroom/ask?id=<번호>(번호는 추측 못 하는 무작위) — 고른 보기만 돌려줌.
+# 답 확인: 잠금 없는 GET /api/workroom/ask?id=<번호>는 상태와 고른 보기(choice·text)만 공개. 글로만 답하면 has_note만 표시하고 메모 본문은 잠금 뒤 /api/workroom/asks에서 확인.
 # 고르기: 잠금 뒤 POST /api/workroom/answer — 고른 답은 명령 길(orders/in → 지시서·신호 수신기)로도 보내 물은 세션이 끝났어도 반영되게.
 ASK_ID = re.compile(r'^[0-9]{8}-[0-9]{6}-[0-9a-f]{6}$')
 
@@ -1234,7 +1234,10 @@ def ask_get(L, aid):
         raise Reject('없는 번호')
     out = {'ok': True, 'id': aid, 'state': r.get('state')}
     if r.get('state') == 'answered':
-        out.update({'choice': r.get('choice'), 'text': r.get('choice_text'), 'note': r.get('note', ''), 'answered_at': r.get('answered_at')})
+        if r.get('choice'):
+            out.update({'choice': r['choice'], 'text': r.get('choice_text')})
+        elif r.get('note'):
+            out['has_note'] = True
     return out
 
 
