@@ -103,6 +103,66 @@ def beach(name,lo,hi):
     dx,dy=[(np.roll(h,1,i)-np.roll(h,-1,i))*1.65 for i in (1,0)]
     n=np.dstack([dx,-dy,np.ones_like(h)])
     put(name+'_n',127.5*(1+n/np.linalg.norm(n,axis=2,keepdims=True)),81)
+def silt():
+    # 물 빠진 개흙. 한 줄기씩 넓게 갈라졌다가 다시 만난다
+    rng=np.random.default_rng(4050)
+    s=cloud(5,6)
+    g=cloud(19,23)
+    fine=cloud(67)
+    u=(x-.5)*12+.89*(s-.5)+.36*(g-.5)+.13*(fine-.5)
+    a=(y-.5)*2*np.pi+.13*(s-.5)
+    main=.04+1.25*np.cos(a-.38)+.29*np.sin(2*a+.7)
+    fork=main-1.57*(1-np.cos(a+1.81+.17*np.sin(3*a)))+.26*np.sin(3*a-1)
+    side=main+1.91*(1-np.cos(a+1.43))+.31*np.sin(4*a+.1)
+    width=.54+.12*np.sin(3*a+.8)+.44*(s-.5)
+    bank=np.minimum.reduce([abs(u-main)-width,abs(u-fork)-.43+.11*np.cos(4*a),abs(u-side)-.34-.13*np.sin(2*a)])
+    water=ramp(.1,-.13,bank)
+    gloss=ramp(.42,-.01,bank)
+    slick=cloud(9,17,x,y+.09*s)
+    c=mix(np.array([81,93,106]),[150,155,159],ramp(.21,.77,.6*s+.4*slick))
+    c+=((g-.5)*32+(fine-.5)*25+(noise(490)-.5)*9)[...,None]
+    c+=(slick-.5)[...,None]*[38,15,-9]
+    # 젖은 턱과 달빛을 받는 한쪽 모서리
+    slope=np.roll(gloss,3,0)-np.roll(gloss,-3,0)+np.roll(gloss,2,1)-np.roll(gloss,-2,1)
+    c+=(-gloss*21+58*slope+14*ramp(.16,.0,abs(bank-.17)))[...,None]
+    # 얕은 물가에 비치는 개흙과 가운데의 하늘빛
+    sky=ramp(.04,-.41,bank+.24*(g-.5))
+    pool=mix(np.array([89,124,145]),[158,193,214],sky)
+    pool+=((slick-.5)*64+(fine-.5)*14)[...,None]
+    c=mix(c,pool,water)
+    c+=((6+76*ramp(.39,.63,.6*g+.4*slick))*ramp(.05,.012,abs(bank+.046)))[...,None]
+    # 게가 밀어낸 둥근 개흙 알갱이
+    for _ in range(52):
+        px,py=rng.integers(N,size=2)
+        if bank[py,px]<.27:continue
+        R=rng.uniform(4.3,9)
+        for j in range(9):
+            t=rng.uniform(0,6.28)
+            d=R*rng.uniform(1.65,3.6) if j else 0
+            ix,(f,h)=patch(px+d*np.cos(t),py+d*np.sin(t),18)
+            size=R*rng.uniform(.23,.45) if j else R
+            q=np.hypot(f,h*1.09)/size
+            if j:c[ix]+=(ramp(1.32,.21,q)*(-h/size*72+16))[...,None]
+            else:
+                c[ix]=mix(c[ix],[30,41,51],ramp(1.03,.44,q))
+                c[ix]+=(np.exp(-((q-1.19)/.29)**2)*(18+29*h/R))[...,None]
+    # 물새가 남긴 엇갈린 세 발가락
+    for px,py,direction in [(392,608,-.61),(592,391,.56),(684,802,-.93),(249,258,.62)]:
+        for i in range(6):
+            px+=np.sin(direction)*34+(-1)**i*11
+            py-=np.cos(direction)*34
+            if bank[int(py)%N,int(px)%N]<.24:continue
+            ix,(f,h)=patch(px,py,22)
+            cut=np.hypot(f+np.sin(direction)*3,h-np.cos(direction)*3)*.78
+            for j in [-1,0,1]:
+                t=direction+j*.81+rng.uniform(-.16,.16)
+                l=15-abs(j)*4
+                v=np.clip((f*np.sin(t)-h*np.cos(t))/l,0,1)
+                cut=np.minimum(cut,np.hypot(f-v*l*np.sin(t),h+v*l*np.cos(t))+v*1.1)
+            mark=ramp(3.,.9,cut)
+            c[ix]+=(27*np.roll(mark,2,0)-57*mark)[...,None]
+    # 투명한 곳도 개흙 색이 남도록 알파에 물길을 따로 담는다
+    put('silt',np.dstack([c,15+16*np.round(15*water)]),91)
 def grain():
     # 왼쪽은 판재의 옹이와 도끼 자국, 오른쪽은 갯바위의 층과 소금꽃
     a=cloud(5)
@@ -219,3 +279,5 @@ if __name__=='__main__':
     grain()
     ledge()
     landing()
+    r=np.random.default_rng(4051)
+    silt()

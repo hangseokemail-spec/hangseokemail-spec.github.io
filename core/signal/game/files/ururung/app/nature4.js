@@ -125,12 +125,14 @@ const flats=`
   float edge=abs(frame.x/frame.y);
   return smoothstep(.32,1.15,edge)*smoothstep(.82,2.15,distance(p,foot.xy));
  }
+ float sandAt(vec2 p){return smoothstep(6.,13.,-p.y)*(1.-smoothstep(29.,38.,-p.y));}
+ float ebb(vec2 p){return smoothstep(37.,44.,-p.y)*(1.-smoothstep(62.,69.,-p.y));}
  float caveAt(vec2 p){return smoothstep(89.,95.,-p.y)*(1.-smoothstep(112.,120.,-p.y));}
  vec4 slab(vec2 p){return texture2D(ledge,p/11.+vec2(.22,.57));}
  float flood(vec2 p){return smoothstep(119.,127.,-p.y)*(1.-smoothstep(144.,151.,-p.y));}
 `;
 function shore(W){
- const ledge={value:tile('4ledge')};
+ const ledge={value:tile('4ledge')},silt={value:tile('4silt')};
  // 모래톱에서 뻘로, 뻘에서 얕은 여울로
  for(const c of W.chunks)for(const o of c.g.children){
   if(o.material.transparent)o.renderOrder=-3;
@@ -140,9 +142,9 @@ function shore(W){
   const m=W.mt[side].floor,f=m.onBeforeCompile;
   m.onBeforeCompile=s=>{
    f(s);
-   Object.assign(s.uniforms,{ledge,foot,...wet()});
+   Object.assign(s.uniforms,{ledge,silt,foot,...wet()});
    s.vertexShader='varying vec2 frame;\n'+s.vertexShader.replace('#include <project_vertex>','#include <project_vertex>\nframe=gl_Position.xw;');
-   s.fragmentShader=flats+ripples+s.fragmentShader.replace('gt=mix(gt,q,gm);',`
+   s.fragmentShader='uniform sampler2D silt;\n'+flats+ripples+s.fragmentShader.replace('gt=mix(gt,q,gm);',`
    float edge=1.-smoothstep(.84,.934,vColor.r);
    float mud=smoothstep(36.,48.,-gw.y)*(1.-smoothstep(62.,71.,-gw.y));
    float joinT=${side=='a'?'smoothstep(84.,92.,-gw.y)':'1.-smoothstep(92.,98.,-gw.y)'};
@@ -157,16 +159,33 @@ function shore(W){
    gt.rgb=mix(gt.rgb,gt.rgb*vec3(1.34,1.08,.78)+vec3(.139,.089,.028),bar*sandbar);
    gt.rgb*=1.-.28*edge*cove;
    `).replace('diffuseColor*=gt;',`
-    float channel=(1.-gt.a)*(1.-smoothstep(83.,93.,-gw.y));
+    float sand=sandAt(gw),clay=ebb(gw),creek=0.;
+    float dry=sand*smoothstep(.36,.64,zn(gw*1.17+8.));
+    float channel=(1.-gt.a)*(1.-smoothstep(83.,93.,-gw.y))*(1.-clay)*(1.-dry);
+    gt.rgb+=dry*vec3(.03,.018,.006);
+    if(clay>0.){
+     vec4 bed=texture2D(silt,(gw+vec2(1.8,50.))/vec2(12.,13.)+.5);
+     creek=smoothstep(.06,.99,bed.a);
+     // 발밑은 원래의 밝기로
+     vec3 lum=vec3(.213,.715,.072);
+     float feet=1.-smoothstep(.81,2.25,distance(gw,foot.xy));
+     bed.rgb*=mix(1.,dot(gt.rgb,lum)/max(.06,dot(bed.rgb,lum)),feet);
+     gt.rgb=mix(gt.rgb,bed.rgb,clay);
+    }
     gt.a=1.;
     gt.rgb=mix(gt.rgb,slab(gw).rgb,caveAt(gw));
     gt.rgb*=1.-.29*smoothstep(154.,161.,-gw.y);
     gt.rgb*=mix(vec3(1.07,1.04,1.),vec3(.21,.36,.65),bankShade(gw));
-    gt.rgb*=1.+(.212+.11*caveAt(gw))*(1.-smoothstep(.76,2.15,distance(gw,foot.xy)));
+    gt.rgb*=1.+(.212+.016*sand-.027*clay+.11*caveAt(gw))*(1.-smoothstep(.76,2.15,distance(gw,foot.xy)));
     diffuseColor*=gt;
    `).replace('#include <opaque_fragment>',`
     float gleam=smoothstep(.56,.682,texture2D(wash,gw*.16+vec2(t*.013,t*.026)).r+.09*normal.x);
     outgoingLight+=vec3(.58,.82,1.)*channel*(.043+gleam*.31)*(1.-.69*smoothstep(66.,78.,-gw.y));
+    if(clay>0.){
+     vec3 flow=current(gw+vec2(-1.,2.));
+     float glint=shine(flow.r+.27*(flow.g-.5));
+     outgoingLight+=vec3(.56,.81,1.)*creek*clay*(.009+.49*glint);
+    }
     #include <opaque_fragment>
    `)
   }
@@ -193,7 +212,7 @@ function shore(W){
   float pd=sin(w.x*.8+sin(w.y*.31)*2.)*sin(w.y*.47+1.)+sin(w.y*1.1+w.x*1.7)*.12-.62;
   float cave=caveAt(w),lagoon=flood(w),room=smoothstep(154.,161.,-w.y);
   float groove=slab(w).a;
-  float a=max(v+surge-1.16+l*1.25,mix(min(.4,pd*.5),groove-.48,cave)*step(v,1.));
+  float a=max(v+surge-1.16+l*1.25,mix(min(.4,pd*.5)-.52*ebb(w),groove-.48,cave)*step(v,1.));
   a=mix(a,max(.21,a),lagoon);
   a+=.15*(n.g-.5)+.047*(n.b-.5);
   float bank=bankShade(w),water=lagoon+room;
@@ -216,6 +235,7 @@ function shore(W){
   float crest=smoothstep(.952,.998,ripple)*smoothstep(.48,.61,n.r);
   float glint=smoothstep(.627,.691,n.r+.053*path);
   float silver=path*(.122+glint*1.71+crest*1.16)+disk*(.073+n.r*.2);
+  silver*=1.-sandAt(w)*smoothstep(.38,.62,n.g);
   vec3 c=mix(vec3(.043,.193,.34),vec3(.003,.024,.113),deep);
   c+=vec3(.062,.18,.33)*(n.g-.49)+vec3(.07,.13,.22)*(n.r-.48);
   c=mix(c,vec3(.005,.068,.144)+vec3(.014,.106,.138)*n.r,cave*groove);
@@ -237,7 +257,7 @@ function shore(W){
   c+=vec3(.58,.84,1.)*(spark+foam*(1.-water));
   // 옆파도가 치는 길은 물마루와 달빛이 겹치지 않게 한다
   float crossing=smoothstep(65.,74.,-w.y)*(1.-smoothstep(85.,90.,-w.y));
-  silver*=1.-.64*room-.77*crossing;
+  silver*=1.-.64*room-.77*crossing-.62*ebb(w);
   c*=1.-.23*crossing;
   c=mix(c,vec3(1.,.978,.841),min(1.,silver));
   o=max(o,max(.86*silver,.81*spark));
