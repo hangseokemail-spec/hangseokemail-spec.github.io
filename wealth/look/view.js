@@ -3,7 +3,7 @@
    그림자 뿌리 안에 그리므로 $·클릭은 모두 root에서 찾는다. 줄 중간 // 주석 금지 */
 import * as Calc from './calc.js?v=2';
 import { Round } from './round.js?v=4';
-import { tableOf, mdOf } from './data.js?v=6';
+import { tableOf, mdOf } from './data.js?v=7';
 import { usd, md as mdD, KIND } from './cos.js?v=3';
 
 /** root = 그림자 뿌리(안에 #main, dialog#src). env = {go, order, reason, orderOf, say, now} */
@@ -206,7 +206,7 @@ goal(){if(!R0)return ['<div class="pg gp"><header class="say"><div><h1>목표 �
 score(){const P=D.perf;if(!P)return ['<div class="pg pf"><header class="say"><div><h1>성적 자료를 불러오지 못했습니다</h1></div><p class="lead">비교 자료는 한국 장이 끝난 뒤 새로 계산됩니다.</p></header></div>',()=>{}];const L=P.l,me=L[0],g=[['내 계좌',['me','acc']],['추천과 모델 포트',['port']],['시장',['bench']]],nm=l=>l.id==='all'?`투자한 ${NUMK[P.n]||P.n} 계좌`:l.n,far=P.days.length-1<63,d0=mdOf(P.days[0]),d9=mdOf(P.days.at(-1));
  const AC=['#935f2b','#c98b3f','#6b4119','#b26b5a','#a08b5b','#7d6a58','#8f7a2f','#5c4a3a','#c2a27a'],col={...Object.fromEntries(L.filter(l=>l.k==='acc').map((l,i)=>[l.id,AC[i%9]])),all:'#1a191d',atk:'#8a2f6e',alr:'#b8699f',def:'#7672b8',ret:'#43408a',SPY:'#77747a',QQQ:'#0f6a78'};
  const sel=L.filter(l=>st.on.has(l.id)),rows=[...sel].sort((a,b)=>b.pct-a.pct);
- return [`<div class="pg pf"><header class="say"><div><small>${d0}부터 ${d9}까지, 원화 기준</small><h1>${versus(L).h}</h1></div><p class="lead">${P.days.length-1}거래일 기록${far?'이라 어느 쪽이 나은지는 아직 말하기 이릅니다.':'입니다.'} ${P.out?`현금 계좌 ${['','하나는','둘은','셋은','넷은'][P.out]||P.out+'개는'} 뺐고, `:''}미국 주식은 한국 장이 끝난 때 기준이라 전날 종가입니다.</p></header>
+ return [`<div class="pg pf"><header class="say"><div><small>${d0}부터 ${d9}까지, 원화 기준</small><h1>${versus(L).h}</h1></div><p class="lead">${P.days.length-1}거래일 기록${far?'이라 어느 쪽이 나은지는 아직 말하기 이릅니다.':'입니다.'} ${P.out?`현금 계좌 ${['','하나는','둘은','셋은','넷은'][P.out]||P.out+'개는'} 뺐고, `:''}미국 주식은 한국 장이 끝난 때 기준이라 전날 종가입니다.${P.late?` 그 뒤의 종가가 아직 다 들어오지 않아 ${d9}까지만 견줍니다.`:''}</p></header>
  <div class="pg2"><div class="ck">${g.map(([h,ks])=>`<div class="ru"><h2>${h}</h2>${ks.includes('port')?`<button disabled><i></i><span>추천대로 샀다면<br><small>${recStart()}</small></span></button>`:''}${L.filter(l=>ks.includes(l.k)).map(l=>`<button data-l="${l.id}"${l.k==='port'?' data-m="1"':''} aria-pressed="${st.on.has(l.id)}" style="--c:${col[l.id]}"><i></i>${nm(l)}</button>`).join('')}</div>`).join('')}</div>
  <div class="ch ru"><h2>첫날을 0으로 놓은 수익률</h2><div class="c" id="ch"></div></div>
  <div class="tb ru r5"><h2>선택한 것 비교</h2><table><thead><tr><th>이름</th><th>수익률</th><th>최대 낙폭</th></tr></thead><tbody>${rows.map(l=>`<tr><td><i style="background:${col[l.id]}"></i>${nm(l)}</td><td><b>${pc(l.pct)}</b></td><td>${pc(l.dd)}</td></tr>`).join('')}</tbody></table><div class="ru"><h2>가로는 가장 많이 내린 폭, 세로는 수익률</h2><div class="sq" id="sq"></div></div><p class="cl">${versus(L).p}</p></div></div></div>`,
