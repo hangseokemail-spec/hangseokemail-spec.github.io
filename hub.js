@@ -313,11 +313,12 @@
       }
       return s + `<rect x="${R1(xj - 1)}" y="${R1(ym - bw / 2)}" width="${R1(w - xj + 1)}" height="${R1(bw)}" fill="#17181c"/>`;
     },
-    org(w, h, t) { // 한 자리 아래 넷이 달린 조직 그림. 자리 이름은 쓰지 않는다
-      const H = h - t, pad = w * 0.08, W = w - pad * 2, g = W * 0.05, bw = (W - g * 3) / 4, bh = Math.min(H * 0.24, bw * 0.78), gapY = Math.min(H * 0.26, bw * 0.9), top = t + (H - bh * 2 - gapY) / 2, y2 = top + bh + gapY, ym = (top + bh + y2) / 2, lw = R1(Math.max(2, Math.min(5, H / 50))), cx = (i) => pad + bw / 2 + i * (bw + g);
-      let s = `<path d="M${R1(w / 2)} ${R1(top + bh)}V${R1(ym)}M${R1(cx(0))} ${R1(y2)}V${R1(ym)}H${R1(cx(3))}V${R1(y2)}M${R1(cx(1))} ${R1(ym)}V${R1(y2)}M${R1(cx(2))} ${R1(ym)}V${R1(y2)}" fill="none" stroke="#1f6f6a" stroke-width="${lw}"/><rect class="pop" x="${R1(w / 2 - bw * 0.85)}" y="${R1(top)}" width="${R1(bw * 1.7)}" height="${R1(bh)}" fill="#1f6f6a"/>`;
-      for (let i = 0; i < 4; i++) s += `<rect class="pop" style="--i:${i * 2 + 3}" x="${R1(cx(i) - bw / 2)}" y="${R1(y2)}" width="${R1(bw)}" height="${R1(bh)}" fill="#fff" stroke="#1f6f6a" stroke-width="${lw}"/>`;
-      return s;
+    org(w, h, t) { // 천장에 매단 모빌. 위에서 아래로 갈라져 균형을 잡는 모양이고, 개수와 색은 실제 조직과 상관없다
+      const H = h - t, k = Math.min(w / 390, H / 300), ox = w / 2, oy = t + (H - 300 * k) / 2, X = (v) => R1(ox + v * k), Y = (v) => R1(oy + v * k), lw = R1(Math.max(1.6, 3.2 * k)), ink = '#23303a';
+      const bar = (a, b, y, bend) => `M${X(a)} ${Y(y + bend)}Q${X((a + b) / 2)} ${Y(y - bend)} ${X(b)} ${Y(y + bend)}`, str = (x, a, b) => `M${X(x)} ${Y(a)}V${Y(b)}`;
+      const hang = [str(0, -400, 62), bar(-92, 104, 62, 9), str(-92, 71, 132), bar(-142, -36, 132, 7), str(-142, 139, 176), str(-36, 139, 200), str(104, 71, 112), bar(52, 146, 160, 7), str(52, 167, 214), str(146, 167, 186)].join('');
+      const S = [[`<circle cx="${X(-142)}" cy="${Y(200)}" r="${R1(25 * k)}"/>`, '#e2553d'], [`<path d="M${X(-36)} ${Y(198)}L${X(-2)} ${Y(258)}H${X(-70)}Z"/>`, '#f2b632'], [`<rect x="${X(74)}" y="${Y(110)}" width="${R1(60 * k)}" height="${R1(46 * k)}"/>`, '#1f6f6a'], [`<path d="M${X(22)} ${Y(212)}H${X(82)}A${R1(30 * k)} ${R1(30 * k)} 0 0 1 ${X(22)} ${Y(212)}Z"/>`, '#2f5fb3'], [`<rect x="${X(128)}" y="${Y(184)}" width="${R1(36 * k)}" height="${R1(62 * k)}"/>`, '#e2553d']];
+      return `<path class="ln" d="${hang}" fill="none" stroke="${ink}" stroke-width="${lw}" stroke-linecap="round"/>` + S.map(([q, c], i) => `<g class="pop" style="--i:${i * 2 + 2}" fill="${c}">${q}</g>`).join('');
     },
     fund(w, h, t, it, D) { // 싼 회사와 비싼 회사를 저울 두 접시에 올린다
       const neg = D.fund.filter((v) => v < 0).length, pos = D.fund.length - neg, H = h - t, big = H > 120 && w > 200, cx = w / 2, arm = w * 0.29, tilt = Math.min(H * 0.08, 24);
