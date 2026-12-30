@@ -119,7 +119,8 @@ def prune(hub, remote, days=7, dry=False, today=None):
         m = re.match(re.escape(ROOT) + r'/(20\d\d)-?(\d\d)-?(\d\d)/', rel)
         if m and (today - dt.date(*map(int, m.groups()))).days > days and (book.get(rel) or {}).get('md5') == v['md5']:
             old[rel] = v
-    old = {k: v for k, v in old.items() if k not in called(hub, old)} if old else {}
+    use = called(hub, old) if old else set()   # 한 번만(12/30: 그림마다 다시 찾아 447번 도느라 40분을 넘김)
+    old = {k: v for k, v in old.items() if k not in use}
     if not old:
         print('지울 결과 그림 없음')
         return 0
@@ -147,6 +148,11 @@ def selftest():
         ok = matched(s, ls)
         assert list(ok) == [ka] and ok[ka]['id'] == 'X1', ok
         assert kb not in ok
+        # 부르는 곳 찾기는 그림 수와 상관없이 한 번만
+        n, keep = [], globals()['called']
+        globals().update(called=lambda h, o: n.append(1) or set(o), load=lambda h: s)
+        assert prune(d, 'x:', today=dt.date(2027, 1, 30)) == 0 and len(n) == 1, n
+        globals()['called'] = keep
     print('selftest ok')
 
 
