@@ -1605,6 +1605,16 @@ def serve(store, port, allow_origin, gate=None, vault=None):
                         return self._raw(200, f.read(), 'text/html; charset=utf-8')
                 except OSError:
                     return self._send(503, {'ok': False, 'error': '조직도가 아직 없음'})
+            if path.endswith('/radar/daily'):   # Seoks Daily(/daily/). 판은 비공개 장부 daily/latest.json, 서버 작업 daily-put이 놓는다
+                if gate is None or not self._authed():
+                    return self._send(401, {'ok': False, 'error': '이 기기는 아직 잠금이 안 풀렸어요'})
+                try:
+                    with open(os.path.join(store.L, 'daily', 'latest.json'), encoding='utf-8') as f:
+                        return self._send(200, {'ok': True, 'daily': json.load(f)})
+                except FileNotFoundError:   # 첫 호를 내기 전
+                    return self._send(200, {'ok': True, 'soon': True})
+                except (OSError, ValueError):
+                    return self._send(503, {'ok': False, 'error': '오늘 판을 읽지 못함'})
             if path.endswith('/radar/dangol'):
                 if gate is None or not self._authed():
                     return self._send(401, {'ok': False, 'error': '이 기기는 아직 잠금이 안 풀렸어요'})

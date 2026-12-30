@@ -487,6 +487,31 @@
    "own_why": "dangol-put과 같은 까닭(공용 사본 잠금을 기다리지 않게)"
   },
   {
+   "name": "daily-put",
+   "lane": "quick",
+   "priority": 8,
+   "repo": "seoks-ledger",
+   "where": "server",
+   "stay_server": "서버 자료 폴더(/srv/seoks/state/radar-data)에 Seoks Daily 판을 놓음",
+   "cmd": [
+    "D=/srv/seoks/state/radar-data/daily; mkdir -p $D && python3 -m json.tool daily/latest.json /dev/null && cp daily/latest.json $D/latest.json.tmp && mv $D/latest.json.tmp $D/latest.json && echo 놓음"
+   ],
+   "watch": [
+    {
+     "repo": "seoks-ledger",
+     "paths": [
+      "daily/latest.json"
+     ]
+    }
+   ],
+   "mem_mb": 20,
+   "timeout_min": 2,
+   "late_ok_min": 30,
+   "note": "12/31 07:10 석스님 \"내일 창간호를 내줘\": 비공개 장부 daily/latest.json이 바뀌면 잠금 서버(qa_api /radar/daily) 자료 폴더에 놓기만. 시각 예약 없음, AI 안 부름",
+   "own_clone": "map",
+   "own_why": "공용 사본 잠금을 기다리지 않게(org-put과 같음)"
+  },
+  {
    "name": "dangol-put",
    "lane": "quick",
    "priority": 8,

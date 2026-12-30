@@ -55,6 +55,9 @@ const APPS = {
     name: '노선도 내용', private: 1, own: [], uses: [],
     pages: () => ['', 'way', 'l1', 'a18', 'a5', 'life', 'life1', 'life2', 'acct', 'sched', 'sched1', 'sched2', 'sched3', 'rule', 'hole', 'hole1', 'more'].map(h => '/#' + h),
   },
+  // Seoks Daily도 잠긴 앱이다. 내용은 core/daily/preview.py가 묶은 폴더로 본다: gate.js dailyfull --dir <폴더>
+  daily: { pages: () => ['/daily/'] },
+  dailyfull: { name: 'Seoks Daily 내용', private: 1, own: [], uses: [], even: 1, tabs: '#tabs a', pages: () => ['front', 'a1', 'a2', 'ind', 'res'].map(h => '/#' + h) },
   // 목록에 없는 화면 하나: gate.js any --url /wealth/ --only tabs
   any: { name: '고른 화면', private: 1, own: [], uses: [], even: 1 },
   // 비공개 시안: node core/ui/gate/gate.js call --dir <묶은 폴더>

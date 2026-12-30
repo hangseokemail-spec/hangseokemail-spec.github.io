@@ -10,7 +10,7 @@
       "name": "금융",
       "note": "아침마다 읽는 미국 증시 신문 석스 브리프, 이번 분기 실적과 어닝콜을 분석하는 실적 레이더, 회사마다 실적 기록을 쌓는 기업 TOP100, 주가가 오름세인지 내림세인지 차트로 보는 기술적 분석, 비밀번호로 잠근 소재함, 비밀번호로 잠근 내 자산 장부 자산관리사, 비밀번호로 잠근 금융 앱 노선도.",
       "order": [
-        "brief",
+        "daily",
         "radar",
         "top100",
         "tech",
@@ -23,7 +23,7 @@
       "rank": true,
       "notes": {
         "all": "아침 신문 하나와 써 보는 도구를 한자리에 모았어요.",
-        "read": "아침마다 읽는 석스 브리프예요. 석코노미 지난 호는 전체 목록에 있어요.",
+        "read": "아침마다 읽는 Seoks Daily예요. 석코노미 지난 호는 전체 목록에 있어요.",
         "tool": "이번 분기 실적, 회사마다 쌓은 기록, 주가 흐름, 내 자산. 궁금할 때 직접 눌러 답을 얻는 것만 모았어요."
       }
     },
@@ -143,6 +143,39 @@
     "2028-12-25"
   ],
   "projects": [
+    {
+      "id": "daily",
+      "name": "Seoks Daily",
+      "kind": "아침 신문 · 잠김",
+      "desc": "깊은 기사 두 편, 경제 지표, 글로벌 리서치",
+      "group": "daily",
+      "tab": "market",
+      "shelf": "read",
+      "url": "/daily/",
+      "accent": "#1f6f6a",
+      "added": "2027-01-01",
+      "noAI": true,
+      "source": {
+        "type": "static",
+        "label": "아침 07:00",
+        "title": "비공개 · 잠김",
+        "summary": "깊은 기사 두 편과 경제 지표, 글로벌 리서치를 아침마다 읽는다."
+      },
+      "cover": {
+        "style": "plain"
+      },
+      "tile": {
+        "line": "아침에 깊이 읽는다",
+        "img": "/icons/tile/brief.webp",
+        "bg": "#0e2b3a",
+        "tone": "light",
+        "pos": "50% 88%",
+        "lock": true,
+        "find": "신문 뉴스 아침 브리프",
+        "face": "serif",
+        "about": "아침마다 읽는\n깊은 기사"
+      }
+    },
     {
       "id": "brief",
       "hidden": true,
