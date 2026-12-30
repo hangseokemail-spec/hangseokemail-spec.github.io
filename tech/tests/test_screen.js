@@ -35,8 +35,8 @@ function render(t, keys, period='1년', bars=false, explain, width=1000, height=
   for (const key of keys) {
     for (const i of [0,api.n-1]) assert.doesNotMatch(api.note(key,i).join(' '),/NaN|Infinity|undefined/);
   }
-  assert.match(get('#main').innerHTML,/<h2 class="now">홀딩<\/h2>/);
-  assert.equal(get('#main').innerHTML.match(/매수와 매도는 시험을 통과한 조합이 나오면 표시합니다/g)?.length,1);
+  assert.match(get('#main').innerHTML,/<h2 class="now">신호 없음<\/h2>/);
+  assert.equal(get('#main').innerHTML.match(/시험을 통과한 매수, 매도 규칙이 아직 없습니다/g)?.length,1);
   assert.doesNotMatch(get('#chart').innerHTML,/NaN|Infinity|undefined/);
   if (explain) assert.equal(get('#help').innerHTML.match(/<dt>/g)?.length,4);
   return {api,data,nodes};

@@ -21,7 +21,8 @@
   const catalog = new Map([...IND, ...LOW].map(row => [row[0], row]));
   const title = document.title;
   $('h1').textContent = title;
-  const HOLD = '홀딩';
+  // 시험을 통과한 규칙이 없을 때 '홀딩'이라고 쓰면 들고 있으라는 말로 읽힌다.
+  const HOLD = '신호 없음', SIDE = {0: '200일선 위', 3: '200일선 아래', 2: '200일선과 같음', '-': '200일선 없음'};
   function unpack(part) {
     for (const [k, [scale, ...series]] of Object.entries(part.delta || {})) {
       let total = 0;
@@ -36,7 +37,7 @@
   const choose = on => { document.body.classList.toggle('choose', on); $('#open').textContent = document.body.classList.contains('choose') ? '닫기' : '회사 고르기' };
   function side() {
     const firms = rows.filter(r => !r.idx);
-    $('#dh').textContent = `전체 ${firms.length}종목 모두 ${HOLD}`;
+    $('#dh').textContent = `전체 ${firms.length}종목`;
     $('#dist').className = flt == null ? '' : 'pick';
     const groups = [['0','200일선 위'], ['3','200일선 아래'], ['2','200일선과 같음'], ['-','200일선 없음']];
     $('#dist').innerHTML = groups.map(([k, label]) => {
@@ -45,7 +46,7 @@
     }).join('');
     const w = word.trim().toLowerCase(), hit = rows.filter(r => w ? r.t.toLowerCase().startsWith(w) || r.n.toLowerCase().includes(w) || r.alias.includes(w) : flt == null || !r.idx && r.rib.endsWith(flt));
     hit.sort((a, b) => b.idx - a.idx || (a.idx ? 0 : a.n.localeCompare(b.n, 'ko')));
-    $('#list').innerHTML = hit.map(r => `<li><button type="button" data-t="${esc(r.t)}" aria-current="${cur?.t === r.t}"><span class="n">${esc(LIST[r.t] || r.n)}${r.n === r.t ? '' : `<small>${esc(r.t)}</small>`}</span><span class="p">${usd(r.px)} <span class="${cl(r.chg)}">${sg(r.chg)}</span></span><span class="s">${HOLD}${r.asof === IX.asof ? '' : ' · ' + day(r.asof)}</span>${ribbon(r.rib)}</button></li>`).join('') || '<li class="none">이름이나 티커를 다시 확인해 주세요.</li>';
+    $('#list').innerHTML = hit.map(r => `<li><button type="button" data-t="${esc(r.t)}" aria-current="${cur?.t === r.t}"><span class="n">${esc(LIST[r.t] || r.n)}${r.n === r.t ? '' : `<small>${esc(r.t)}</small>`}</span><span class="p">${usd(r.px)} <span class="${cl(r.chg)}">${sg(r.chg)}</span></span><span class="s">${SIDE[r.rib.slice(-1)] || ''}${r.asof === IX.asof ? '' : ' · ' + day(r.asof)}</span>${ribbon(r.rib)}</button></li>`).join('') || '<li class="none">이름이나 티커를 다시 확인해 주세요.</li>';
   }
 
   async function show(t) {
@@ -78,7 +79,7 @@
   function page() {
     const o = cur; G = null;
     $('#main').innerHTML = `<div class="top"><div><div class="who">${esc(o.n)}${o.n === o.t ? '' : `<small>${esc(o.t)}</small>`}</div><h2 class="now">${HOLD}</h2></div><div class="px"><b>${usd(o.px)}</b><span class="${cl(o.chg)}">${ar(o.chg)}</span></div></div>
-<p class="turn">${esc(o.say)}</p><p class="say">매수와 매도는 시험을 통과한 조합이 나오면 표시합니다</p>
+<p class="turn">${esc(o.say)}</p><p class="say">시험을 통과한 매수, 매도 규칙이 아직 없습니다</p>
 <div class="bar"><div class="seg" id="span">${Object.keys(SPAN).map(k => `<button type="button" aria-pressed="${k === span}">${k}</button>`).join('')}</div><div class="seg" id="kind"><button type="button" aria-pressed="${!candle}">선</button><button type="button" aria-pressed="${candle}">봉</button></div><button type="button" id="ind">보조지표</button><div class="read" aria-live="off"></div></div>
 <ul id="notes"></ul><div id="chart"></div><div class="tiles">${tiles(o)}</div>
 <div class="foot">${o.rel && o.t !== 'QQQ' && IX.radar?.includes(o.t) ? `<a href="/radar/#${esc(o.t)}">이번 실적 보기</a>` : ''}${more.has(o.t) ? `<a href="/top100/c/${esc(o.t)}.html">쌓인 기록 보기</a>` : ''}<button type="button" id="how">차트 읽는 법</button><p>미국 ${day(o.asof)} 종가 기준${o.partial ? ' · 일부 지표는 최근 일봉만 반영' : ''}</p></div>`;
