@@ -11,6 +11,8 @@
      편지엔 건수·시간만(요청 id·종목·보유 0). 매시 23·53분(30분 안에 알림).
   ⑤ 정시 칸 안 돔(12/22 알고리즘 일감) — 작업표에 miss_alert: true인 작업의 정시 칸이 늦음 한도(late_ok_min)까지 시작조차 안 했으면
      서버 실행 기록(state/log)에 status 'missed' 한 줄 + 편지. 작업마다 하루 한 장. 실행기는 이런 칸을 기록 없이 버린다.
+  ⑥ 금융 자료 받기가 꺼짐(12/30) — core/ops/fin_stop/feeds.json의 작업이 작업표에 없거나 꺼져 있으면 편지와 텔레그램 한 통.
+     12/29에 앱을 멈추며 미국 종가 받기까지 꺼져 다음 날 브리프가 막힌 일. 켜져 있는데 안 도는 것은 ⑤와 check_silent가 본다.
 
     python3 core/tools/watchdog.py run  [--state DIR] [--hub DIR] [--ledger DIR] [--now 2026-12-09T10:23+09:00] [--dry]
     python3 core/tools/watchdog.py selftest
@@ -324,6 +326,33 @@ def check_silent(hub, state, now, memo):
             'fix': '작업마다 core/ops/runner_log.jsonl의 마지막 실패 메모를 보고 고치거나, 더는 필요 없으면 enabled를 false로. 새로 멈춘 것이 있을 때만(그대로면 7일마다) 온다'}
 
 
+def check_feeds(hub):
+    """꺼지면 안 되는 자료 받기(feeds.json)가 꺼져 있나."""
+    try:
+        with open(os.path.join(hub, 'core', 'ops', 'fin_stop', 'feeds.json'), encoding='utf-8') as f:
+            need = json.load(f)['jobs']
+        with open(os.path.join(hub, 'core', 'runner', 'jobs.json'), encoding='utf-8') as f:
+            on = {j['name'] for j in json.load(f)['jobs'] if j.get('enabled', True)}
+    except (OSError, ValueError, KeyError) as e:
+        return {'kind': '자료받기-꺼짐', 'ok': None, 'why': f'확인 못 함({type(e).__name__})'}
+    off = [n for n in need if n not in on]
+    return {'kind': '자료받기-꺼짐', 'ok': not off,
+            'why': (f'꺼진 자료 받기 {len(off)}개: ' + ', '.join(f'{n}({need[n]})' for n in off)) if off else f'{len(need)}개 모두 켜져 있음',
+            'fix': '되살리기 python3 core/tools/fin_stop.py on --names 이름. 석스님 말씀으로 끈 것이면 core/ops/fin_stop/feeds.json에서 그 줄을 지운다',
+            'tell': '금융 자료 받기가 꺼져 있습니다. 앱과 브리프가 이 자료를 못 받습니다.\n' + '\n'.join(f'- {need[n]}' for n in off[:8])
+                    + '\n통합 전략팀 채팅에 "자료 받기 다시 켜"라고 쓰시면 바로 켭니다.'}
+
+
+def tell(hub, now, r, dry=False):
+    """편지함은 늦게 읽히므로 텔레그램 중계로도 한 통(core/notify/out)."""
+    p = os.path.join(hub, 'core', 'notify', 'out', now.strftime('%Y%m%d-%H%M') + f'-{r["kind"]}.md')
+    if not dry:
+        os.makedirs(os.path.dirname(p), exist_ok=True)
+        with open(p, 'w', encoding='utf-8') as f:
+            f.write(r['tell'] + '\n')
+    return p
+
+
 def check_deferred(state, now):
     """아침 창에서 끊겨 미뤄진 큰 작업 — 실패로 세지 않아 알림이 없던 것(12/22). 작업마다 하루 한 장."""
     out = {}
@@ -381,6 +410,7 @@ def run(hub=HUB0, state=None, now=None, dry=False, cards_fn=None, ledger=None):
             st['_silent'] = memo
     except Exception as e:  # noqa: BLE001
         res.append({'kind': '오래-성공없음', 'ok': None, 'why': f'확인 못 함({type(e).__name__})'})
+    res.append(check_feeds(hub))
     sent = []
     for r in res:
         if r['ok'] is False:
@@ -389,6 +419,8 @@ def run(hub=HUB0, state=None, now=None, dry=False, cards_fn=None, ledger=None):
                 or glob.glob(os.path.join(box, 'done', now.strftime('%Y%m%d') + f'-*-감시-{r["kind"]}.md'))
             if not dup:
                 sent.append(letter(hub, now, r, dry))
+                if r.get('tell'):
+                    tell(hub, now, r, dry)
                 st[r['kind']] = today
         elif r['ok'] is True and r['kind'] in st:
             st.pop(r['kind'], None)
@@ -461,6 +493,18 @@ def selftest():
     json.dump({'id': 'q1', 'at': '2026-12-15T00:00+09:00'}, open(os.path.join(hub2, 'core', 'agents', 'tasks', 'req', 'q1.json'), 'w'))
     assert check_agent_tasks(hub2, dt.datetime(2026, 12, 15, 7, 0, tzinfo=KST))['ok'] is None, '아침 창은 셈 안 함'
     assert check_agent_tasks(hub2, dt.datetime(2026, 12, 15, 9, 23, tzinfo=KST))['ok'] is False
+    # 12/30 ⑥ 자료 받기가 꺼지면 편지와 텔레그램 한 통, 켜면 조용
+    hub6, st6 = tempfile.mkdtemp(), tempfile.mkdtemp()
+    os.makedirs(os.path.join(hub6, 'core', 'runner')); os.makedirs(os.path.join(hub6, 'core', 'ops', 'fin_stop'))
+    json.dump({'jobs': {'prices-daily': '미국 종가', 'x': '없는 작업'}}, open(os.path.join(hub6, 'core', 'ops', 'fin_stop', 'feeds.json'), 'w'))
+    jp6 = os.path.join(hub6, 'core', 'runner', 'jobs.json')
+    json.dump({'jobs': [{'name': 'prices-daily', 'enabled': False}]}, open(jp6, 'w'))
+    for k in (0, 1):
+        run(hub6, st6, now + dt.timedelta(hours=k), cards_fn=good)
+    out6 = glob.glob(os.path.join(hub6, 'core', 'notify', 'out', '*자료받기*'))
+    assert len(out6) == 1 and '미국 종가' in open(out6[0], encoding='utf-8').read(), '하루 한 통'
+    json.dump({'jobs': [{'name': 'prices-daily'}, {'name': 'x'}]}, open(jp6, 'w'))
+    assert check_feeds(hub6)['ok'] is True and check_feeds(HUB0)['ok'] is True
     # 12/22 ⑤ 정시 칸 안 돔 — 12/22 brain-imp 재현: 05:42·05:47이 시작조차 안 함 → 한 줄 + 편지 한 장, 되풀이 없음
     hub3, st3 = tempfile.mkdtemp(), tempfile.mkdtemp()
     os.makedirs(os.path.join(hub3, 'core', 'runner')); os.makedirs(os.path.join(st3, 'log'))
