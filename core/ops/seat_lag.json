@@ -1,86 +1,98 @@
 {
- "at": "2026-12-30T10:46+09:00",
+ "at": "2026-12-30T10:58+09:00",
  "state": "고장",
  "warn_min": 30,
  "alarm_min": 45,
- "waiting": 20,
+ "waiting": 16,
  "late": [
   {
    "job": "notify-relay",
    "why": "cron",
    "since": "2026-12-30T09:50+09:00",
-   "min": 56
+   "min": 68
   },
   {
    "job": "analyst-score",
    "why": "queue",
    "since": "2026-12-30T09:54+09:00",
-   "min": 52
+   "min": 63
   },
   {
    "job": "datagokr-more-daily",
    "why": "queue",
    "since": "2026-12-30T09:54+09:00",
-   "min": 52
+   "min": 63
   },
   {
    "job": "etf-us-changes",
    "why": "queue",
    "since": "2026-12-30T09:54+09:00",
-   "min": 52
-  },
-  {
-   "job": "macro-more-weekly",
-   "why": "queue",
-   "since": "2026-12-30T09:54+09:00",
-   "min": 52
+   "min": 63
   },
   {
    "job": "macro-us",
    "why": "queue",
    "since": "2026-12-30T09:54+09:00",
-   "min": 52
+   "min": 63
   },
   {
    "job": "prices-kr",
    "why": "queue",
    "since": "2026-12-30T09:54+09:00",
-   "min": 52
+   "min": 63
   },
   {
    "job": "sec-boards",
    "why": "queue",
    "since": "2026-12-30T09:54+09:00",
-   "min": 52
+   "min": 63
   },
   {
    "job": "sec-small",
    "why": "queue",
    "since": "2026-12-30T09:54+09:00",
-   "min": 52
+   "min": 63
   },
   {
    "job": "toss-master",
    "why": "queue",
    "since": "2026-12-30T09:54+09:00",
-   "min": 52
+   "min": 63
   },
   {
    "job": "yf-est-sp500",
    "why": "queue",
    "since": "2026-12-30T09:54+09:00",
-   "min": 52
+   "min": 63
   },
   {
    "job": "macro-more-daily",
    "why": "after",
    "since": "2026-12-30T10:14+09:00",
-   "min": 32
+   "min": 43
   },
   {
    "job": "filings-pull",
    "why": "cron",
    "since": "2026-12-30T10:15+09:00",
+   "min": 43
+  },
+  {
+   "job": "top100-call-key",
+   "why": "after",
+   "since": "2026-12-30T10:23+09:00",
+   "min": 34
+  },
+  {
+   "job": "radar-ko",
+   "why": "after",
+   "since": "2026-12-30T10:23+09:00",
+   "min": 34
+  },
+  {
+   "job": "radar-api-card",
+   "why": "queue",
+   "since": "2026-12-30T10:26+09:00",
    "min": 31
   }
  ],
