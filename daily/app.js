@@ -59,20 +59,22 @@ const key = n => n ? `<div class="key">${big(n)}<p class="cap" data-textfit="off
 
 const mins = a => Math.max(1, Math.round((a.ans.length + a.body.reduce((n, s) => n + s.p.join('').length, 0)) / 500));   // 1분에 500자
 /* 긴 글 한 편. 왼쪽에는 답과 숫자와 그림이 머물고, 오른쪽을 내려 읽는다. 기사와 글로벌 리서치가 함께 쓴다 */
-const story = a => `<article class="story"><div class="l"><p class="kick" data-textfit="off">${e(a.kick)}</p><h1>${e(a.h)}</h1><p class="ans">${e(a.ans)}</p>${key(a.num)}${a.fig ? pic(a.fig) + cap(a.fig) : ''}<ol class="toc" data-textfit="off">${a.body.map((s, i) => `<li><button type="button" data-to="${i}">${e(s.h)}</button></li>`).join('')}</ol></div>
-    <div class="text">${a.body.map((s, i) => `<section id="s${i}"><h2>${e(s.h)}</h2>${ps(s.p)}${s.fig ? pic(s.fig) + cap(s.fig) : ''}</section>`).join('')}
+const story = (a, c) => `<article class="story ${c}"><div class="l"><p class="kick" data-textfit="off">${e(a.kick)}</p><h1>${e(a.h)}</h1><p class="ans">${e(a.ans)}</p>${key(a.num)}<ol class="toc" data-textfit="off">${a.body.map((s, i) => `<li><button type="button" data-to="${i}">${e(s.h)}</button></li>`).join('')}</ol></div>
+    <div class="text">${a.fig ? `<figure class="lede">${pic(a.fig)}${cap(a.fig)}</figure>` : ''}${a.body.map((s, i) => `<section id="s${i}"><h2>${e(s.h)}</h2>${ps(s.p)}${s.fig ? pic(s.fig) + cap(s.fig) : ''}</section>`).join('')}
     ${a.checks?.length ? `<section class="checks"><h2>숫자와 주장을 따로 확인했습니다</h2>${[['ok', '확인됨'], ['mix', '엇갈림'], ['no', '확인 못 함']].map(([k, t]) => { const L = a.checks.filter(c => c.k === k); return L.length ? `<div class="${k}"><h3>${t}</h3><ul>${L.map(c => `<li>${e(c.t)}</li>`).join('')}</ul></div>` : ''; }).join('')}</section>` : ''}
     ${a.con ? `<section class="con"><h2>이 답이 틀릴 수 있는 이유</h2>${ps([a.con].flat())}</section>` : ''}
     ${a.next?.length ? `<section><h2>다음에 볼 날</h2><ul class="days">${a.next.map(x => `<li><b>${e(md(x.d))}</b><span>${e(x.t)}</span></li>`).join('')}</ul></section>` : ''}${srcs(a.src)}</div></article>`;
 
-const leads = (L, k) => `<div class="front" style="--n:${L.length}">${L.map((a, i) => `<a class="lead" href="#${k}${i + 1}"><p class="kick" data-textfit="off">${e(a.kick)}</p><h2>${e(a.h)}</h2><p class="dek">${e(a.dek)}</p>${key(a.num)}${pic(a.fig)}<span class="more"><i>읽는 데 ${mins(a)}분</i>이어서 읽기</span></a>`).join('')}</div>`;
+/* 글마다 제 색: 기사 c1~c3, 리서치 cr */
+const tint = (k, i) => k === 'r' ? 'cr' : 'c' + (i + 1);
+const leads = (L, k) => `<div class="front" style="--n:${L.length}">${L.map((a, i) => `<a class="lead ${tint(k, i)}" href="#${k}${i + 1}"><p class="kick" data-textfit="off">${e(a.kick)}</p><h2>${e(a.h)}</h2><p class="dek">${e(a.dek)}</p>${key(a.num)}${pic(a.fig)}<span class="more"><i>읽는 데 ${mins(a)}분</i>이어서 읽기</span></a>`).join('')}</div>`;
 
 const V = {
   front: () => leads(D.articles, 'a'),
   res: () => leads(D.res, 'r'),
   read(L, i, k) {
-    const o = L.map((a, n) => n === i ? '' : `<a href="#${k}${n + 1}"><span class="kick" data-textfit="off">${e(a.kick)}</span><b>${e(a.h)}</b></a>`).join('');
-    return story(L[i]) + (o ? `<div class="hop">${o}</div>` : '');
+    const o = L.map((a, n) => n === i ? '' : `<a class="${tint(k, n)}" href="#${k}${n + 1}"><span class="kick" data-textfit="off">${e(a.kick)}</span><b>${e(a.h)}</b></a>`).join('');
+    return story(L[i], tint(k, i)) + (o ? `<div class="hop">${o}</div>` : '');
   },
   ind() {
     const x = D.ind, last = x.cards.map(c => c.date).sort().at(-1), weeks = c => Math.round((new Date(c.hist.at(-1)[0]) - new Date(c.hist[0][0])) / 6048e5), late = c => (new Date(last) - new Date(c.date)) / 864e5 > 3, d = c => c.chg == null ? '' : `<span class="${c.chg > 0 ? 'up' : c.chg < 0 ? 'down' : ''}">${c.chg > 0 ? '▲ +' : c.chg < 0 ? '▼ −' : ''}${Math.abs(c.chg).toFixed(c.dp ?? 2)}${e(c.cu || '')}</span>`;
