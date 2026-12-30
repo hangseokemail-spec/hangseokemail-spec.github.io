@@ -56,6 +56,10 @@
     "stock.naver.com/research": {
       "core/reports/daily10.py": "주력",
       "core/reports/keep.py": "daily10이 부르는 목록·원문 도우미(따로 받지 않음)"
+    },
+    "data.sec.gov/api/xbrl/companyfacts/CIK": {
+      "core/data/feed_sec.py": "그날 새로 공시한 회사만",
+      "core/radar/sec_numbers.py": "레이더 회사 전체, 토요일에 한 번"
     }
   },
   "pairs": [
@@ -98,6 +102,30 @@
       ],
       "what": "네이버 증권사 리포트 목록",
       "do": "하나만 켠다"
+    },
+    {
+      "jobs": [
+        "prices-daily",
+        "toss-us-close"
+      ],
+      "what": "미국 종가",
+      "do": "예비 원천은 alpaca-daily 하나만 둔다"
+    },
+    {
+      "jobs": [
+        "prices-daily",
+        "kiwoom-us"
+      ],
+      "what": "미국 종가",
+      "do": "예비 원천은 alpaca-daily 하나만 둔다"
+    },
+    {
+      "jobs": [
+        "kiwoom-kr",
+        "toss-kr-flow"
+      ],
+      "what": "국내 투자자별 매매",
+      "do": "kiwoom-kr이 맡는다"
     }
   ]
 }

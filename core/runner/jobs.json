@@ -634,8 +634,14 @@
    "cron_why": "12/25 게시판 스레드: 장중 공시도 — 02:30 한 번 더(40분 한도·180MB라 장중 한 번만)",
    "starve_min": 180,
    "starve_why": "12/25 08시 칸이 2시간 넘게 밀림(정시 작업이 잦은 감시 작업에 차례를 빼앗김) — 오늘 판단·화면에 쓰이는 자료라 굶으면 맨 앞",
-   "enabled": false,
-   "fin_stop": "2026-12-29T08:57+09:00"
+   "own_clone": "yf",
+   "own_clone_why": "12/30 다시 켤 때: 브리프와 미국 종가 받기가 쓰는 기본 사본을 쥐지 않게 자료 받기끼리 쓰는 사본에서 돎",
+   "not_during": [
+    [
+     "04:20",
+     "08:45"
+    ]
+   ]
   },
   {
    "name": "feed-macro",
@@ -679,8 +685,12 @@
     "skip": "장중·발표형·파생 — 굳는 시각 점검 밖(core/data/SETTLE.md 2절)"
    },
    "own_clone": "yf",
-   "enabled": false,
-   "fin_stop": "2026-12-29T08:57+09:00"
+   "not_during": [
+    [
+     "04:20",
+     "08:45"
+    ]
+   ]
   },
   {
    "name": "feed-industry",
@@ -3226,9 +3236,7 @@
    "mem_src": "추정(requests 여러 단계)",
    "settle": {
     "skip": "장중·발표형·파생 — 굳는 시각 점검 밖(core/data/SETTLE.md 2절)"
-   },
-   "enabled": false,
-   "fin_stop": "2026-12-29T08:57+09:00"
+   }
   },
   {
    "name": "nd-telegram",
@@ -4011,8 +4019,14 @@
    "tested": "11/29 클라우드에서 수집 두 번(11/26·11/27)으로 비교 시험",
    "est_min": 40,
    "est_why": "12/22 A 신선도: 12/22 20:17~20:57 40분(시간 초과)·08:32~08:43 11분 — 07:45 칸이 길어지면 08:20 브리프 잠금 창을 덮음. 예상 시간을 제한 시간과 같게 둬 잠금 창 전에 끝날 수 없으면 시작하지 않게(runner.py _window_hold)",
-   "enabled": false,
-   "fin_stop": "2026-12-29T08:57+09:00"
+   "own_clone": "late",
+   "own_clone_why": "12/30 다시 켤 때: 브리프와 미국 종가 받기가 쓰는 기본 사본을 쥐지 않게 자료 받기끼리 쓰는 사본에서 돎",
+   "not_during": [
+    [
+     "04:20",
+     "08:45"
+    ]
+   ]
   },
   {
    "name": "etf-us-changes-kick",
@@ -5018,8 +5032,8 @@
    "where_why": "그록 본판 합침",
    "starve_min": 1200,
    "starve_why": "12/23 서버점검(API 실행기): 12/21 뒤 04:45~05:40 칸이 밀려 사라짐 — 05:50 소화 앞에 한 번은",
-   "enabled": false,
-   "fin_stop": "2026-12-29T08:57+09:00"
+   "own_clone": "yf",
+   "own_clone_why": "12/30 다시 켤 때: 브리프와 미국 종가 받기가 쓰는 기본 사본을 쥐지 않게 자료 받기끼리 쓰는 사본에서 돎"
   },
   {
    "name": "grok-close-digest",
@@ -5287,8 +5301,12 @@
    "starve_min": 120,
    "starve_why": "12/25 08시 칸이 2시간 넘게 밀림(정시 작업이 잦은 감시 작업에 차례를 빼앗김) — 오늘 판단·화면에 쓰이는 자료라 굶으면 맨 앞",
    "own_clone": "yf",
-   "enabled": false,
-   "fin_stop": "2026-12-29T08:57+09:00"
+   "not_during": [
+    [
+     "04:20",
+     "08:45"
+    ]
+   ]
   },
   {
    "repo": "hangseokemail-spec.github.io",
@@ -5358,8 +5376,8 @@
     "skip": "장중·발표형·파생 — 굳는 시각 점검 밖(core/data/SETTLE.md 2절)"
    },
    "cron_why": "12/25 게시판 스레드: 미국 장중 소식이 아침까지 기다림 → 정규장(KST 23:30~06:00) 동안 매시 10분",
-   "enabled": false,
-   "fin_stop": "2026-12-29T08:57+09:00"
+   "own_clone": "yf",
+   "own_clone_why": "12/30 다시 켤 때: 브리프와 미국 종가 받기가 쓰는 기본 사본을 쥐지 않게 자료 받기끼리 쓰는 사본에서 돎"
   },
   {
    "name": "fund-extra",
@@ -5494,8 +5512,8 @@
    },
    "starve_min": 180,
    "starve_why": "12/25 08시 칸이 2시간 넘게 밀림(정시 작업이 잦은 감시 작업에 차례를 빼앗김) — 오늘 판단·화면에 쓰이는 자료라 굶으면 맨 앞",
-   "enabled": false,
-   "fin_stop": "2026-12-29T08:57+09:00"
+   "own_clone": "yf",
+   "own_clone_why": "12/30 다시 켤 때: 브리프와 미국 종가 받기가 쓰는 기본 사본을 쥐지 않게 자료 받기끼리 쓰는 사본에서 돎"
   },
   {
    "lane": "signal",
@@ -5529,8 +5547,8 @@
    "settle": {
     "skip": "장중·발표형·파생 — 굳는 시각 점검 밖(core/data/SETTLE.md 2절)"
    },
-   "enabled": false,
-   "fin_stop": "2026-12-29T08:57+09:00"
+   "own_clone": "yf",
+   "own_clone_why": "12/30 다시 켤 때: 브리프와 미국 종가 받기가 쓰는 기본 사본을 쥐지 않게 자료 받기끼리 쓰는 사본에서 돎"
   },
   {
    "lane": "signal",
@@ -5676,8 +5694,8 @@
    "settle": {
     "skip": "장중·발표형·파생 — 굳는 시각 점검 밖(core/data/SETTLE.md 2절)"
    },
-   "enabled": false,
-   "fin_stop": "2026-12-29T08:57+09:00"
+   "own_clone": "late",
+   "own_clone_why": "12/30 다시 켤 때: 브리프와 미국 종가 받기가 쓰는 기본 사본을 쥐지 않게 자료 받기끼리 쓰는 사본에서 돎"
   },
   {
    "lane": "signal",
@@ -5893,8 +5911,8 @@
    },
    "note": "O-hq-토스: 국내 마감 — 코스피·코스닥·국채 2~30년 지표·일봉, 국내 랭킹·섹터 랭킹(금요일 1주 포함), 환율. 국내 장 없는 날은 건너뜀",
    "need_1201": "좋음",
-   "enabled": false,
-   "fin_stop": "2026-12-29T08:57+09:00"
+   "own_clone": "late",
+   "own_clone_why": "12/30 다시 켤 때: 브리프와 미국 종가 받기가 쓰는 기본 사본을 쥐지 않게 자료 받기끼리 쓰는 사본에서 돎"
   },
   {
    "lane": "signal",
@@ -6017,8 +6035,8 @@
      "us_equity"
     ]
    },
-   "enabled": false,
-   "fin_stop": "2026-12-29T08:57+09:00"
+   "own_clone": "late",
+   "own_clone_why": "12/30 다시 켤 때: 브리프와 미국 종가 받기가 쓰는 기본 사본을 쥐지 않게 자료 받기끼리 쓰는 사본에서 돎"
   },
   {
    "lane": "signal",
@@ -6052,8 +6070,8 @@
    "settle": {
     "skip": "장중·발표형·파생 — 굳는 시각 점검 밖(core/data/SETTLE.md 2절)"
    },
-   "enabled": false,
-   "fin_stop": "2026-12-29T08:57+09:00"
+   "own_clone": "late",
+   "own_clone_why": "12/30 다시 켤 때: 브리프와 미국 종가 받기가 쓰는 기본 사본을 쥐지 않게 자료 받기끼리 쓰는 사본에서 돎"
   },
   {
    "lane": "signal",
@@ -6088,8 +6106,8 @@
    "settle": {
     "skip": "장중·발표형·파생 — 굳는 시각 점검 밖(core/data/SETTLE.md 2절)"
    },
-   "enabled": false,
-   "fin_stop": "2026-12-29T08:57+09:00"
+   "own_clone": "late",
+   "own_clone_why": "12/30 다시 켤 때: 브리프와 미국 종가 받기가 쓰는 기본 사본을 쥐지 않게 자료 받기끼리 쓰는 사본에서 돎"
   },
   {
    "lane": "signal",
@@ -6156,8 +6174,8 @@
    },
    "note": "O-hq-한투: 국내 HTS 조회 상위 20·국내 시황 제목 → kr_view",
    "need_1201": "있으면 좋음",
-   "enabled": false,
-   "fin_stop": "2026-12-29T08:57+09:00"
+   "own_clone": "late",
+   "own_clone_why": "12/30 다시 켤 때: 브리프와 미국 종가 받기가 쓰는 기본 사본을 쥐지 않게 자료 받기끼리 쓰는 사본에서 돎"
   },
   {
    "name": "mp-probe",
@@ -6425,8 +6443,8 @@
    },
    "note": "O-hq-증권상품시세(12/3 선생님 05:04 \"공공데이터포털에서 증권상품시세정보 api 받았어\"): 금융위원회_증권상품시세정보(data.go.kr 15094806) 하루치 — 전체 ETF(약 1,000개)를 서버 /srv/seoks/data/krx_etf/<기준일>.json(90일, 보관 archive.py)에, 허브는 core/data/krx_etf/status.json(기준일·건수)·flows.json(액티브 ETF 최근 5일 설정·환매 어림 억원 → board.py가 board.json fund 칸)과 feeds/status.json 'etf-krx-daily'(키움 NAV 같은 날 대조 일치율). 자료는 기준일 다음 영업일 13시 뒤(T+1)라 평일 14:10 + 예비 17:10. 시험이 성공하면 바로 한 번(after). 규칙 core/data/PRICES.md 9절",
    "need_1201": "아니오",
-   "enabled": false,
-   "fin_stop": "2026-12-29T08:57+09:00"
+   "own_clone": "yf",
+   "own_clone_why": "12/30 다시 켤 때: 브리프와 미국 종가 받기가 쓰는 기본 사본을 쥐지 않게 자료 받기끼리 쓰는 사본에서 돎"
   },
   {
    "repo": "hangseokemail-spec.github.io",
@@ -6462,8 +6480,8 @@
     "theirs": true
    },
    "note": "O-hq-키움풀(12/3 선생님 04:55 \"키움 api도 데이터 풀에 데이터 잘 넣어주고.. 활용 잘해봐\"): ka40004 국내 ETF 전체시세(NAV·추적오차·괴리 — 액티브 ETF 탭·Bridge 국내 ETF용) + ka10051 업종별 투자자 순매수·ka90009 외국인기관 매매상위(Paper·Bridge 한국 시장 한 줄용, 지금 화면에 안 씀). 서버 /srv/seoks/data/kiwoom/<날짜>/ 90일 + 허브 core/data/kiwoom 작은 요약. 조회 TR만(주문·계좌는 kiwoom.py가 막음). 실패는 건너뛰고 개수만 · 12/7 고침(C 서버): 12/3부터 '올리기 5번 실패(부딪힘)' — kr()가 core/series/kr_flow_daily.json에도 한 줄 쓰는데 커밋 경로에 없어 작업 폴더가 더러운 채 pull --rebase가 매번 거절됨. 커밋 경로에 더함(손 실행 core/runner/kick/kiwoom-kr.txt)",
-   "enabled": false,
-   "fin_stop": "2026-12-29T08:57+09:00"
+   "own_clone": "yf",
+   "own_clone_why": "12/30 다시 켤 때: 브리프와 미국 종가 받기가 쓰는 기본 사본을 쥐지 않게 자료 받기끼리 쓰는 사본에서 돎"
   },
   {
    "repo": "hangseokemail-spec.github.io",
@@ -6911,8 +6929,8 @@
    "mem_src": "추정(urllib·pdfinfo, 파이썬 표준 라이브러리)",
    "note": "2026-12-08 석스님 \"snusmic·starskku·kuvic 이 3곳도 좋은 리포트들 나오는 곳이니 반영할것들 반영해주면 되\" — 성균관대 STAR 게시판·고려대 KUVIC 목록의 새 글 PDF를 리포트함에 YYYYMMDD_<학회>_<제목>.pdf로(drive.Box, 같은 md5 안 올림, 지우지 않음). 처음엔 90일 안 글만. 서울대 SMIC는 사이트가 자바스크립트 쿠키 확인(봇 차단)이라 코드로 읽지 않음(우회 안 함). 그 뒤 feed-reports가 사건으로, 소화 pm이 거르기(20쪽↑·미국 기준·시기)로 고름. 하루 두 번(09:20·17:20 — 소화 pm 18:50 앞). · 4판(12/9): 리포트함에 바로 올리지 않고 서버 share/reports/univ/에 받아 두기만 — report-pick이 같은 선별로 고름",
    "tested": "12/8 작업공간: STAR 목록 10·KUVIC 6 파싱, PDF 받기(37쪽·31쪽)·이름 만들기 시험(드라이브 올리기는 서버에서 처음)",
-   "enabled": false,
-   "fin_stop": "2026-12-29T08:57+09:00"
+   "own_clone": "late",
+   "own_clone_why": "12/30 다시 켤 때: 브리프와 미국 종가 받기가 쓰는 기본 사본을 쥐지 않게 자료 받기끼리 쓰는 사본에서 돎"
   },
   {
    "name": "report-feeds",
@@ -6950,8 +6968,8 @@
    "mem_src": "추정(urllib·pdfinfo, 파이썬 표준 라이브러리)",
    "note": "12/9 19:40 석스님 \"대안1,2 동시에 진행하자.. 어느정도 틀이 잡히면 거기서 지속적으로 얻으면 될것 같아. 지금처럼 뭐 할때마다 사방을 찾는게 아니라\" — core/reports/feeds.json(원천 틀) 한 곳만 돌아 새 원문을 서버 share/reports/feeds/에 받고 장부 reports/feeds/index.json·probe.json. 리포트함에는 안 올림 — report-pick(21:40)이 같은 선별로 고름. feeds.json을 고쳐 푸시하면 바로 다시 돎.",
    "tested": "12/9 작업공간: 링크 찾기·날짜 읽기 시험(실제 받기는 서버에서 처음 — probe.json으로 확인)",
-   "enabled": false,
-   "fin_stop": "2026-12-29T08:57+09:00"
+   "own_clone": "late",
+   "own_clone_why": "12/30 다시 켤 때: 브리프와 미국 종가 받기가 쓰는 기본 사본을 쥐지 않게 자료 받기끼리 쓰는 사본에서 돎"
   },
   {
    "name": "report-sync",
@@ -7355,7 +7373,6 @@
    "late_ok_min": 30,
    "cmd": [
     "python3 core/data/pool.py daily --group kr --only-stale",
-    "python3 core/data/kiwoom.py kr-shadow --hub . || echo '키움 그림자 실패 — 풀 회차는 그대로'",
     "python3 core/data/pool.py status --hub ."
    ],
    "timeout_min": 40,
@@ -7380,8 +7397,8 @@
      "kr"
     ]
    },
-   "enabled": false,
-   "fin_stop": "2026-12-29T08:57+09:00"
+   "own_clone": "yf",
+   "own_clone_why": "12/30 다시 켤 때: 브리프와 미국 종가 받기가 쓰는 기본 사본을 쥐지 않게 자료 받기끼리 쓰는 사본에서 돎"
   },
   {
    "repo": "hangseokemail-spec.github.io",
@@ -7646,9 +7663,7 @@
    "note": "O-hq-공동시세풀: 서버 풀 자리·파일 수·manifest·prices-* 작업 기록 끝을 core/data/prices/doctor.txt로(키 없음). core/kick/prices.txt를 한 줄 바꿔 푸시하면 곧바로, 아니면 매일 09:05",
    "settle": {
     "skip": "장중·발표형·파생 — 굳는 시각 점검 밖(core/data/SETTLE.md 2절)"
-   },
-   "enabled": false,
-   "fin_stop": "2026-12-29T08:57+09:00"
+   }
   },
   {
    "name": "log-tail",
@@ -7724,9 +7739,7 @@
    "where": "server",
    "where_why": "키 없음 — RSS",
    "mem_mb": 20,
-   "mem_src": "추정(표준 라이브러리만)",
-   "enabled": false,
-   "fin_stop": "2026-12-29T08:57+09:00"
+   "mem_src": "추정(표준 라이브러리만)"
   },
   {
    "name": "top100-earn-watch",
@@ -8221,8 +8234,8 @@
    "mem_src": "추정(표준 라이브러리, 요청 8번)",
    "need_1201": "아니오",
    "note": "O-hq-키확인(12/3 선생님 05:16 한국은행 키): ECOS 7계열(기준금리·원/달러·국고채 3년/10년·수출·M2·경상수지) 일별 400일·월별 60개월 + 100대 통계 오늘 값 → core/series/ecos_<id>.json·ecos_key100.json·ecos_status.json. 그림자(화면·점수에 안 씀) — 쓰는 곳 consumers.json sources.ecos. 12/3 05:32 첫 실행 한 번(once), 그 뒤 평일 18:20",
-   "enabled": false,
-   "fin_stop": "2026-12-29T08:57+09:00"
+   "own_clone": "yf",
+   "own_clone_why": "12/30 다시 켤 때: 브리프와 미국 종가 받기가 쓰는 기본 사본을 쥐지 않게 자료 받기끼리 쓰는 사본에서 돎"
   },
   {
    "name": "media-tmdb",
@@ -8371,8 +8384,8 @@
      "us_equity"
     ]
    },
-   "enabled": false,
-   "fin_stop": "2026-12-29T08:57+09:00"
+   "own_clone": "yf",
+   "own_clone_why": "12/30 다시 켤 때: 브리프와 미국 종가 받기가 쓰는 기본 사본을 쥐지 않게 자료 받기끼리 쓰는 사본에서 돎"
   },
   {
    "lane": "signal",
@@ -8423,9 +8436,7 @@
    "priority_why": "12/25 B 실행기(실적 흐름 아침 확인, PR 346): prices-daily 뒤 바로 돌게 했어도(12/24 after) 우선순위가 없고 아침 순서 목록 밖이라 09:22까지 못 돎 — 목록의 macro-cmdty 뒤에 넣고 9",
    "starve_min": 120,
    "starve_why": "12/25 08시 칸이 2시간 넘게 밀림(정시 작업이 잦은 감시 작업에 차례를 빼앗김) — 오늘 판단·화면에 쓰이는 자료라 굶으면 맨 앞",
-   "own_clone": "yf",
-   "enabled": false,
-   "fin_stop": "2026-12-29T08:57+09:00"
+   "own_clone": "yf"
   },
   {
    "lane": "signal",
@@ -8592,8 +8603,8 @@
    "settle": {
     "skip": "장중·발표형·파생 — 굳는 시각 점검 밖(core/data/SETTLE.md 2절)"
    },
-   "enabled": false,
-   "fin_stop": "2026-12-29T08:57+09:00"
+   "own_clone": "yf",
+   "own_clone_why": "12/30 다시 켤 때: 브리프와 미국 종가 받기가 쓰는 기본 사본을 쥐지 않게 자료 받기끼리 쓰는 사본에서 돎"
   },
   {
    "lane": "signal",
@@ -8626,8 +8637,8 @@
     "always": true
    },
    "note": "O-hq-핵심매크로-보탬: FINRA 신용잔고 월간 엑셀(풍향계 손 입력 margin 자동화 — 손 입력은 대조용), AAII 주간 심리·ICI 주간 MMF(둘 다 봇 차단이 잦음 — 막히면 status.json에 '막힘'만, 손 입력 그대로). 금요일 10:10(AAII 목 공개·ICI 수/목 공개 뒤)",
-   "enabled": false,
-   "fin_stop": "2026-12-29T08:57+09:00"
+   "own_clone": "yf",
+   "own_clone_why": "12/30 다시 켤 때: 브리프와 미국 종가 받기가 쓰는 기본 사본을 쥐지 않게 자료 받기끼리 쓰는 사본에서 돎"
   },
   {
    "name": "macro-eia",
@@ -8728,9 +8739,7 @@
    "cmd": [
     "python3 core/tools/dup_check.py"
    ],
-   "note": "12/29 석스님 \"같은걸 다른 곳에서 2번 모으게 하지마\": 켜진 작업이 같은 자료를 두 곳에서 받으면 실패로 떠서 드러난다. 이유는 core/data/owners.json에 적는다. 바깥에서 받는 것 없음",
-   "enabled": false,
-   "fin_stop": "2026-12-29T08:57+09:00"
+   "note": "12/29 석스님 \"같은걸 다른 곳에서 2번 모으게 하지마\": 켜진 작업이 같은 자료를 두 곳에서 받으면 실패로 떠서 드러난다. 이유는 core/data/owners.json에 적는다. 바깥에서 받는 것 없음"
   },
   {
    "name": "macro-us",
@@ -8776,8 +8785,8 @@
      "vix"
     ]
    },
-   "enabled": false,
-   "fin_stop": "2026-12-29T08:57+09:00"
+   "own_clone": "yf",
+   "own_clone_why": "12/30 다시 켤 때: 브리프와 미국 종가 받기가 쓰는 기본 사본을 쥐지 않게 자료 받기끼리 쓰는 사본에서 돎"
   },
   {
    "name": "disk-survey-1203",
@@ -9004,8 +9013,14 @@
     "40 21 * * *"
    ],
    "late_ok_min": 180,
-   "enabled": false,
-   "fin_stop": "2026-12-29T08:57+09:00"
+   "own_clone": "late",
+   "own_clone_why": "12/30 다시 켤 때: 브리프와 미국 종가 받기가 쓰는 기본 사본을 쥐지 않게 자료 받기끼리 쓰는 사본에서 돎",
+   "not_during": [
+    [
+     "04:20",
+     "08:45"
+    ]
+   ]
   },
   {
    "name": "earnings-import-drive",
@@ -13384,8 +13399,8 @@
    "settle": {
     "skip": "장중·발표형·파생 — 굳는 시각 점검 밖(core/data/SETTLE.md 2절)"
    },
-   "enabled": false,
-   "fin_stop": "2026-12-29T08:57+09:00"
+   "own_clone": "yf",
+   "own_clone_why": "12/30 다시 켤 때: 브리프와 미국 종가 받기가 쓰는 기본 사본을 쥐지 않게 자료 받기끼리 쓰는 사본에서 돎"
   },
   {
    "name": "seoks-fresh-merge",
@@ -13917,8 +13932,8 @@
     "theirs": true
    },
    "note": "12/19 전략실 인계 4(흐름표밖 form4·8k): 새로 모으지 않고 장부 사건 form4·8k + fv_insider를 공개 요약 둘로. insider_board.json → TOP100 내부자 칸(top100 refresh_fund f4)·자산관리사 판단 재료(score.py 보유만) / k8_board.json → 실적 레이더 3판 회사 화면 공시 사건 칸(v3/gen.py, radar-rebuild 11:05·23:55). 시험 python3 core/data/sec_boards.py --self-test",
-   "enabled": false,
-   "fin_stop": "2026-12-29T08:57+09:00"
+   "own_clone": "yf",
+   "own_clone_why": "12/30 다시 켤 때: 브리프와 미국 종가 받기가 쓰는 기본 사본을 쥐지 않게 자료 받기끼리 쓰는 사본에서 돎"
   },
   {
    "name": "peer-ideas",
@@ -14349,8 +14364,12 @@
     "skip": "장중·발표형·파생 — 굳는 시각 점검 밖(core/data/SETTLE.md 2절)"
    },
    "own_clone": "yf",
-   "enabled": false,
-   "fin_stop": "2026-12-29T08:57+09:00"
+   "not_during": [
+    [
+     "04:20",
+     "08:45"
+    ]
+   ]
   },
   {
    "name": "radar-consensus",
@@ -14628,8 +14647,8 @@
    "settle": {
     "skip": "장중·발표형·파생 — 굳는 시각 점검 밖(core/data/SETTLE.md 2절)"
    },
-   "enabled": false,
-   "fin_stop": "2026-12-29T08:57+09:00"
+   "own_clone": "yf",
+   "own_clone_why": "12/30 다시 켤 때: 브리프와 미국 종가 받기가 쓰는 기본 사본을 쥐지 않게 자료 받기끼리 쓰는 사본에서 돎"
   },
   {
    "name": "watchdog",
@@ -14649,7 +14668,8 @@
    ],
    "commit": {
     "paths": [
-     "core/signal/hq/inbox"
+     "core/signal/hq/inbox",
+     "core/notify/out"
     ],
     "message": "생존 감시 편지 {kst_date} {kst_hm}(서버 watchdog)"
    },
@@ -15107,8 +15127,8 @@
     "always": true
    },
    "note": "금융위 지수시세(코스피·코스닥·코스피200·KRX300·VKOSPI·채권 종합)·파생상품시세(코스피200 선물 베이시스·미결제·옵션 풋콜)·주식배당 → 장부 krx_idx:*·krx_deriv:*·krx_div:*. 첫 실행이 지수 3년·파생 20영업일·배당 5년을 채움. 허브엔 상태·백분위만(공공누리 4·2유형) · commit always(12/9 1917 수신기 판정): 끝 상태가 0이 아니어도 status.json 실패 줄을 허브에 올려 fail_streak 감시가 보이게.",
-   "enabled": false,
-   "fin_stop": "2026-12-29T08:57+09:00"
+   "own_clone": "yf",
+   "own_clone_why": "12/30 다시 켤 때: 브리프와 미국 종가 받기가 쓰는 기본 사본을 쥐지 않게 자료 받기끼리 쓰는 사본에서 돎"
   },
   {
    "repo": "hangseokemail-spec.github.io",
@@ -16272,8 +16292,14 @@
    },
    "need_1201": "아니오",
    "note": "O-hq-팁랭크스(12/12 석스님 08:51 \"만들었어.. 넣자\"): TipRanks MCP API 무료 키(월 50회)로 TOP100+101~150위+레이더 명부(약 174종목)를 get_assets_data 한 번에 45종목씩 4회 → core/data/tr_assets.json(최신) + core/data/tipranks/hist/<날짜>.json(주간 비교). 일 05:50(석코노미 06:50 잠금 전)·목 05:50. 키가 없으면 스크립트가 건너뜀. 회차마다 남은 횟수를 먼저 보고 키마다 10회는 남김. 한 번 더 돌리려면 core/runner/kick/tr-assets.txt · 12/12 09:4x: 키 A 하나만(팁랭크스 약관 3절 — 여러 키·계정으로 한도 합치기 금지). 주 2회×4회≈월 35회, 키 예비 10회 안에 듦",
-   "enabled": false,
-   "fin_stop": "2026-12-28T20:07+09:00"
+   "own_clone": "yf",
+   "own_clone_why": "12/30 다시 켤 때: 브리프와 미국 종가 받기가 쓰는 기본 사본을 쥐지 않게 자료 받기끼리 쓰는 사본에서 돎",
+   "not_during": [
+    [
+     "04:20",
+     "08:45"
+    ]
+   ]
   },
   {
    "name": "tr-usage",
@@ -16339,8 +16365,14 @@
    },
    "need_1201": "아니오",
    "note": "O-hq-팁랭크스 60회 계획(12/12 석스님 09:37 \"그에 맞춰 계획 세워봐\"): 화~토 07:55(fh-earnings 07:45 뒤) — 미국 날짜 1~3일 전 실적 발표한 시총 상위 30 종목의 get_recent_analyst_ratings, 하루 최대 2종목, 이미 받은 발표는 건너뜀, 이번 달 끝 2회는 남김 → core/data/tipranks/ratings/<티커>-<발표일>.json(애널리스트별 별점·적중률 포함). 정기 tr-assets가 남겨 둔 10회 몫을 씀",
-   "enabled": false,
-   "fin_stop": "2026-12-28T20:07+09:00"
+   "own_clone": "yf",
+   "own_clone_why": "12/30 다시 켤 때: 브리프와 미국 종가 받기가 쓰는 기본 사본을 쥐지 않게 자료 받기끼리 쓰는 사본에서 돎",
+   "not_during": [
+    [
+     "04:20",
+     "08:45"
+    ]
+   ]
   },
   {
    "name": "analyst-score",
@@ -16374,8 +16406,8 @@
     "skip": "장중·발표형·파생 — 굳는 시각 점검 밖(core/data/SETTLE.md 2절)"
    },
    "note": "O-hq-팁랭크스 대안(B 일감 20261212-0940, 석스님 12/12 09:33 팁랭크스 핵심 '적중률 높은 애널리스트가 뭐라 하나'를 우리 자료로): tr_assets.json 명부(약 174종목)의 야후 등급 변경 이력(yfinance upgrades_downgrades, 종목당 3초, 429 3번이면 그날 멈춤·캐시 $RUNNER_ROOT/data/analyst/events) → 상향·매수 개시/하향·매도 개시를 63거래일(6개월 126도) SPY 대비 초과수익으로 채점 → 증권사별 최근 3년 적중률·평균 부호 초과수익·건수(20 미만 표본 부족), 상위 = 둘 다 상위 30% → core/data/analyst_firms.json(점수표·팁랭크스 대조 tr_check) · core/data/analyst_view.json(종목마다 최근 90일 전체/상위 의견·평균 목표가·갈림·90일 변경 건수). 팁랭크스 호출 0. 18:50 KST(아침 발행 사슬 밖). 상수는 코드 맨 위 — 2027-01 고침. 첫 회차 12/12 10:40 once",
-   "enabled": false,
-   "fin_stop": "2026-12-29T08:57+09:00"
+   "own_clone": "yf",
+   "own_clone_why": "12/30 다시 켤 때: 브리프와 미국 종가 받기가 쓰는 기본 사본을 쥐지 않게 자료 받기끼리 쓰는 사본에서 돎"
   },
   {
    "lane": "signal",
@@ -16510,8 +16542,8 @@
    "after": [
     "report-gpt-fetch:changed"
    ],
-   "enabled": false,
-   "fin_stop": "2026-12-29T08:57+09:00"
+   "own_clone": "late",
+   "own_clone_why": "12/30 다시 켤 때: 브리프와 미국 종가 받기가 쓰는 기본 사본을 쥐지 않게 자료 받기끼리 쓰는 사본에서 돎"
   },
   {
    "name": "report-global-sum",
@@ -16629,8 +16661,14 @@
    "note": "석스님 12/12 16:01 '오라클 매출총이익률 같은 기본지표가 안 들어가 있음 … 나눠서 크로스 체크 … 코드로 자동화해서 누락이 생기지 않도록' — 레이더 회사 Yahoo 분기 손익·설비투자(공개 숫자, 키 없음) → coverage.py가 SEC·보도자료 빈칸을 메우고(출처 표시) 두 출처를 맞대 차이를 radar/coverage.json으로. 하루 두 번(07:15·19:45).",
    "home_first": true,
    "home_why": "12/19 석스님 \"이 컴이 켜져 있으면 서버 대용으로\"(B 3단계): 켜지는 창이면 집 PC가 먼저, 안 잡거나 실패하면 서버 — core/home/README.md",
-   "enabled": false,
-   "fin_stop": "2026-12-28T20:07+09:00"
+   "own_clone": "yf",
+   "own_clone_why": "12/30 다시 켤 때: 브리프와 미국 종가 받기가 쓰는 기본 사본을 쥐지 않게 자료 받기끼리 쓰는 사본에서 돎",
+   "not_during": [
+    [
+     "04:20",
+     "08:45"
+    ]
+   ]
   },
   {
    "name": "union-relay-find",
@@ -17655,8 +17693,8 @@
    ],
    "skip_if_pre": true,
    "log_skip": false,
-   "enabled": false,
-   "fin_stop": "2026-12-28T20:07+09:00"
+   "own_clone": "yf",
+   "own_clone_why": "12/30 다시 켤 때: 브리프와 미국 종가 받기가 쓰는 기본 사본을 쥐지 않게 자료 받기끼리 쓰는 사본에서 돎"
   },
   {
    "name": "egzion-pickle",
@@ -17955,8 +17993,8 @@
    "mem_mb": 25,
    "mem_src": "추정",
    "note": "12/19 전략실 — rise 편지 12/15·12/18 ×2(석스님 12/15 \"저장소 없어서 못했다는 말좀 안하면 안되\"): RISE 예약(석스님 컴퓨터)이 원장에 못 쓰면 드라이브 AI/원장 보관/ETF-RISE-중계/에 jsonl로 올림 → 이 작업이 원장 snap/etf/home/RISE-<날짜>.json으로. 예약이 08:10·19:10에 돌고 늦게 끝나는 날(12/18 11:58)도 있어 09:40·13:05·20:35(20:10 us_changes 뒤 한 번 더). 12/20 석스님 \"빠진 4개 채울 방법\" — 12/18 19:10 파일이 드라이브엔 19:11에 왔는데 중계가 다음 날 10:28이라 그날 판(49/53)에 못 들어감 → 평일 19:50 한 번 더(20:10 판 앞). 드라이브 파일은 지우지 않음.",
-   "enabled": false,
-   "fin_stop": "2026-12-29T08:57+09:00"
+   "own_clone": "late",
+   "own_clone_why": "12/30 다시 켤 때: 브리프와 미국 종가 받기가 쓰는 기본 사본을 쥐지 않게 자료 받기끼리 쓰는 사본에서 돎"
   },
   {
    "name": "etf-funetf-rise",
@@ -18424,8 +18462,14 @@
    "note": "12/19 earnings 편지(20:58 서버 작업 3건) — 석스님 20:35 \"이건 해야 하는 거니까 그냥 하면 됨\", 20:38 \"삼성전자는 dart에서 받으면 됨 … 우리나라 기업은 다 거기 있음\": core/radar/kr_fin.py(OpenDART fnlttSinglAcntAll 1순위 + 네이버 증권 분기 재무 1% 대조, 키 이름 DART_API_KEY는 dart_pull·stock-fund와 같은 서버 비밀값). 레이더 티커 꼬리 .KS·.KQ + SKHY→000660 → core/radar/kr_fin.json → v3/gen.py가 4분기 넘으면 보통 회사 페이지로. 하루 두 번(07:20·19:50), 지금 한 번(once), 분기보고서 마감 무렵(2·5·8·11월 중순)엔 하루 4번으로 늘릴 수 있음. 끝나면 radar-rebuild after에 kr-fin:changed",
    "starve_min": 180,
    "starve_why": "12/25 08시 칸이 2시간 넘게 밀림(정시 작업이 잦은 감시 작업에 차례를 빼앗김) — 오늘 판단·화면에 쓰이는 자료라 굶으면 맨 앞",
-   "enabled": false,
-   "fin_stop": "2026-12-28T20:07+09:00"
+   "own_clone": "yf",
+   "own_clone_why": "12/30 다시 켤 때: 브리프와 미국 종가 받기가 쓰는 기본 사본을 쥐지 않게 자료 받기끼리 쓰는 사본에서 돎",
+   "not_during": [
+    [
+     "04:20",
+     "08:45"
+    ]
+   ]
   },
   {
    "name": "radar-api-card-1219b",
@@ -18745,11 +18789,12 @@
    "lane": "signal",
    "priority": 3,
    "repo": "hangseokemail-spec.github.io",
-   "own_clone": "watch",
+   "own_clone": "yf",
    "checkouts": [
     {
      "repo": "seoks-ledger",
-     "link": "{tmp}/ledger"
+     "link": "{tmp}/ledger",
+     "own": "late"
     }
    ],
    "cron": [
@@ -18785,8 +18830,7 @@
    "mem_src": "추정(표준 라이브러리, 페이지 210KB)",
    "est_min": 1,
    "note": "12/21 석스님 \"3번은 하자\": Silicon Data 공개 페이지(30일 창)를 하루 한 번 받아 장부 snap/silicon/에 쌓기만 — 지표·브리프·공개 허브에 넣지 않음(약관: 개인·비상업 내려받기만, 배포·DB 저장은 서면 동의 필요). 10:20 본 회차·22:20 예비. 순환 점검 feeds:silicon이 장부 series.json updated 30시간을 봄.",
-   "enabled": false,
-   "fin_stop": "2026-12-28T20:07+09:00"
+   "own_clone_why": "12/30 다시 켤 때: 브리프와 미국 종가 받기가 쓰는 기본 사본을 쥐지 않게 자료 받기끼리 쓰는 사본에서 돎"
   },
   {
    "name": "album-ps-1223",
@@ -18881,8 +18925,8 @@
     }
    ],
    "note": "12/25 노선도 스레드(PR 381): 하루 한 번 19:35(밤 future-trace 20:05와 겹치지 않게), 집 PC 먼저, AI·키 안 씀. future-trace에 붙이지 않음 — 원천이 다 막히면 실패로 끝나 collect까지 막지 않게. 감시: public_status.json at 하루 넘게 묵거나 sources ok false가 절반 넘으면 노선도 '와 있는 미래' 늦음",
-   "enabled": false,
-   "fin_stop": "2026-12-29T08:57+09:00"
+   "own_clone": "late",
+   "own_clone_why": "12/30 다시 켤 때: 브리프와 미국 종가 받기가 쓰는 기본 사본을 쥐지 않게 자료 받기끼리 쓰는 사본에서 돎"
   },
   {
    "name": "pool-pack-full",
@@ -18938,9 +18982,7 @@
    "where": "server",
    "heavy": false,
    "priority": 5,
-   "note": "자료 풀을 켜진 PC로(12/25 석스님 11:27 '각자 자체컴에서 처리'): core/home/pool_sync.py — 비공개 장부 릴리스 'pool' 첨부, 지문 sha256. PC는 worker가 10분마다 받음. 12/25 11:52 pool-probe로 서버 토큰 릴리스 권한 확인됨",
-   "enabled": false,
-   "fin_stop": "2026-12-29T08:57+09:00"
+   "note": "자료 풀을 켜진 PC로(12/25 석스님 11:27 '각자 자체컴에서 처리'): core/home/pool_sync.py — 비공개 장부 릴리스 'pool' 첨부, 지문 sha256. PC는 worker가 10분마다 받음. 12/25 11:52 pool-probe로 서버 토큰 릴리스 권한 확인됨"
   },
   {
    "name": "future-week",
@@ -20757,9 +20799,7 @@
     ],
     "message": "작은 회사 공시 {kst_date} {kst_hm}(서버 sec-small)"
    },
-   "note": "12/29 석 달 크게 오른 30곳 가운데 28곳이 우리 자료에 없어서 만듦. 시가총액 1억~200억 달러 회사의 8-K와 6-K만, filings-pull이 받는 회사는 뺌. AI를 부르지 않음. 이유와 세어 본 표는 장부 future/hint/sec/README.md",
-   "enabled": false,
-   "fin_stop": "2026-12-29T08:57+09:00"
+   "note": "12/29 석 달 크게 오른 30곳 가운데 28곳이 우리 자료에 없어서 만듦. 시가총액 1억~200억 달러 회사의 8-K와 6-K만, filings-pull이 받는 회사는 뺌. AI를 부르지 않음. 이유와 세어 본 표는 장부 future/hint/sec/README.md"
   },
   {
    "name": "lead-day",
