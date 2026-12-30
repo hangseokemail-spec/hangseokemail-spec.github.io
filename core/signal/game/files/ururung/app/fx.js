@@ -273,24 +273,163 @@ export function heroMask(hero){
   }
  };
 }
-// 예고 모양. 바깥선은 밝고 굵게, 안쪽은 옅게 한 번에 그린다. 정점 색이 1보다 크면 같은 색이 더 밝아진다
-const shape={
- circle:(a)=>Array.from({length:44},(_,i)=>{const q=i/44*6.2832;return[Math.sin(q)*a,Math.cos(q)*a]}),
- fan:(a)=>[[0,0],...Array.from({length:27},(_,i)=>{const q=-1.05+i/26*2.1;return[Math.sin(q)*a,Math.cos(q)*a]})],
- line:(a,b)=>[[-a/2,0],[-a/2,b],[a/2,b],[a/2,0]]};
-// 바깥부터 [안으로 들어간 거리 m, 색 곱하기 셋, 진하기]. 맨 바깥 가는 선은 거의 흰빛, 다음은 짙은 예고색, 안쪽은 옅게
-const LAY=[[0,1.5,5,45,0],[.03,1.5,5,45,1],[.085,1.5,5,45,1],[.12,1.15,1,1,1],[.24,1.15,1,1,.9],[.5,1,1,1,.46]];
-function warnGeo(n){const L=LAY.length,g=new THREE.BufferGeometry(),c=new Float32Array((n*L+1)*4),ix=[];
- for(let l=0;l<L;l++)for(let i=0;i<n;i++){const j=(i+1)%n,p=l*n+i,q=l*n+j;c.set(LAY[l].slice(1),p*4);if(l<L-1)ix.push(p,q,p+n,q,q+n,p+n);else ix.push(p,q,n*L)}
- c.set([1,1,1,.36],n*L*4);g.setAttribute('position',new THREE.BufferAttribute(new Float32Array((n*L+1)*3),3));g.setAttribute('color',new THREE.BufferAttribute(c,4));g.setIndex(ix);return g}
-function warnFit(g,pts){const n=pts.length,p=g.attributes.position;let sx=0,sz=0,min=1e9;for(const q of pts){sx+=q[0]/n;sz+=q[1]/n}
- const nor=pts.map((q,i)=>{const r=pts[(i+1)%n],x=r[0]-q[0],z=r[1]-q[1],l=Math.hypot(x,z)||1;return[z/l,-x/l]});
- for(let i=0;i<n;i++){const v=nor[i];min=Math.min(min,Math.abs((pts[i][0]-sx)*v[0]+(pts[i][1]-sz)*v[1]))}
- const f=Math.min(1,min*.8/LAY[LAY.length-1][0]);
- for(let i=0;i<n;i++){const u=nor[(i+n-1)%n],v=nor[i],k=Math.min(3,1/Math.max(.2,1+u[0]*v[0]+u[1]*v[1])),x=(u[0]+v[0])*k,z=(u[1]+v[1])*k;for(let l=0;l<LAY.length;l++)p.setXYZ(l*n+i,pts[i][0]+x*LAY[l][0]*f,0,pts[i][1]+z*LAY[l][0]*f)}
- p.setXYZ(n*LAY.length,sx,0,sz);p.needsUpdate=true;g.computeBoundingSphere()}
+// 원과 길은 6, 부채는 7. 둘이 섞여도 같은 자리는 한 번만 칠한다.
+const WARN_MAX=24;
+const fanReach=(s,c)=>s>=.497571?1:Math.max(0,s*.497571+Math.abs(c)*.867424);
+const warnVertex=`
+ #include <fog_pars_vertex>
+ varying vec2 ground;
+ void main(){
+  vec4 world=modelMatrix*vec4(position,1.);
+  ground=world.xz;
+  vec4 mvPosition=viewMatrix*world;
+  gl_Position=projectionMatrix*mvPosition;
+  #include <fog_vertex>
+ }`;
+const warnFragment=`
+ #include <fog_pars_fragment>
+ varying vec2 ground;
+ uniform int count;
+ uniform float many;
+ uniform bool fans;
+ uniform vec4 shape[${WARN_MAX}],motion[${WARN_MAX}],ink[${WARN_MAX}];
+ void main(){
+  float edge=-1.,front=0.,fill=0.,soonFill=0.,bright=0.,pulse=0.,span=1.,progress=-1.;
+  vec3 color=vec3(0.);
+  bool fan=false;
+  float aa=clamp(.45*length(fwidth(ground)),.008,.05);
+  for(int i=0;i<count;i++){
+   vec4 s=shape[i],m=motion[i];
+   vec2 p=ground-s.xy;
+   float along=dot(p,m.xy),side=abs(dot(p,vec2(m.y,-m.x)));
+   float d,f,r=s.z;
+   if(s.w>0.){
+    r=.5*min(r,s.w);
+    d=min(.5*s.z-side,min(along,s.w-along));
+    f=s.w*m.z-along;
+   }else{
+    float l=length(p);
+    d=r-l;
+    f=r*m.z-l;
+    if(s.w<0.){
+     d=min(d,along*.867423-side*.497571);
+     r*=.245;
+    }
+   }
+   if(d<0.)continue;
+   fan=fan||s.w<0.;
+   // 안쪽 거리가 가장 큰 곳만 남기면 겹친 테두리가 사라진다.
+   float k=ink[i].a;
+   if(d>edge){edge=d;span=r;}
+   if(k>bright||(k==bright&&m.z>progress)){
+    bright=k;pulse=m.w;color=ink[i].rgb;progress=m.z;
+   }
+   float v=smoothstep(-aa,aa,f);
+   fill=max(fill,v);
+   float soon=smoothstep(.52,1.,k);
+   soonFill=max(soonFill,soon*v);
+   front=max(front,soon*smoothstep(-.055-aa,0.,f));
+  }
+  if(edge<0.||fan!=fans)discard;
+  // 바깥의 크림색 실선, 주황 띠, 옅은 안쪽.
+  float x=edge/min(1.,1.6*span);
+  float rim=1.-smoothstep(.085,.12,x);
+  float a=0.;
+  vec3 tint=vec3(0.);
+  // 하나일 때와 여럿일 때의 모습을 짧게 잇는다.
+  if(many<1.){
+   float body=mix(.46,.36,clamp((x-.5)/max(.12,span-.5),0.,1.));
+   body=mix(.9,body,clamp((x-.24)/.26,0.,1.));
+   body=mix(1.,body,clamp((x-.12)/.12,0.,1.));
+   a=max(body*pulse,fill*(.5+.5*body*pulse));
+   tint=mix(vec3(1.),vec3(1.15,1.,1.),1.-smoothstep(.24,.5,x));
+  }
+  if(many>0.){
+   // 나중 것은 바탕까지 고르게, 먼저 터질 것은 모양 전체를 진하게.
+   float soon=smoothstep(.52,1.,bright);
+   float a1=mix(.46+.13*fill,.76,soon)+.16*soonFill;
+   vec3 t1=mix(vec3(1.,1.35,1.6),vec3(1.,.86,.75),soon);
+   t1=mix(t1,vec3(1.,.52,.36),soonFill);
+   // 먼저 차는 앞줄만 남긴다.
+   float line=smoothstep(.12,.24,x)*clamp(2.*(front-soonFill),0.,1.);
+   t1=mix(t1,vec3(1.4,3.4,17.),.8*line);
+   a1=mix(a1,.92,.6*line);
+   a1=mix(a1,.78+.22*pulse,rim);
+   a=mix(a,a1,many);tint=mix(tint,t1,many);
+  }
+  tint=mix(tint,vec3(1.5,5.,45.),rim);
+  gl_FragColor=vec4(color*tint,a*min(1.,x/.03));
+  #include <colorspace_fragment>
+  #include <fog_fragment>
+ }`;
+
+// 스테이지 갱신에서 마지막에 생기거나 취소된 예고까지 그리기 직전에 모은다.
+class WarnFloor extends THREE.Object3D{
+ constructor(live){
+  super();this.live=live;this.list=[];this.time=0;
+  const array=()=>({value:new Float32Array(WARN_MAX*4)});
+  const u=this.u={count:{value:0},many:{value:0},shape:array(),motion:array(),ink:array()};
+  const geo=new THREE.PlaneGeometry(1,1).rotateX(-Math.PI/2);
+  this.planes=[false,true].map(fans=>{
+   const m=new THREE.Mesh(geo,new THREE.ShaderMaterial({
+    transparent:true,depthWrite:false,fog:true,
+    uniforms:{...THREE.UniformsUtils.clone(THREE.UniformsLib.fog),...u,fans:{value:fans}},
+    vertexShader:warnVertex,fragmentShader:warnFragment
+   }));
+   m.visible=false;m.renderOrder=fans?7:6;this.add(m);
+   return {m,box:new THREE.Box2()};
+  });
+ }
+ updateMatrixWorld(force){
+  const list=this.list,u=this.u;
+  list.length=0;
+  for(const e of this.live)if(e.fill&&!e.kill&&!e.fill.kill&&e.t<1&&e.fill.t<1){
+   e.left=(1-e.t)*e.life;
+   list.push(e);
+  }
+  if(list.length>1)list.sort((a,b)=>a.left-b.left);
+  const n=u.count.value=Math.min(list.length,WARN_MAX);
+  const go=n>1?1:0,dm=(this.time-(this.last??this.time))*7;this.last=this.time;
+  u.many.value=n&&this.had?u.many.value+Math.max(-dm,Math.min(dm,go-u.many.value)):go;this.had=n;
+  for(const layer of this.planes)layer.box.makeEmpty();
+  for(let i=0;i<n;i++){
+   const e=list[i],{kind,pos,yaw,a,b}=e.wk,j=4*i;
+   const first=e.left-list[0].left<=.150001?1:.52;
+   const step=(this.time-(e.last??this.time))*6;
+   e.strength=e.strength==null?first:e.strength+Math.max(-step,Math.min(step,first-e.strength));
+   e.last=this.time;
+   const fan=kind=='fan',line=kind=='line',s=Math.sin(yaw),c=Math.cos(yaw);
+   const q=u.shape.value,v=u.motion.value;
+   q[j]=pos.x;q[j+1]=pos.z;q[j+2]=a;q[j+3]=line?b:fan?-1:0;
+   v[j]=s;v[j+1]=c;v[j+2]=Math.max(.01,e.t);v[j+3]=.88+.12*Math.sin(e.t*e.life*22);
+   e.m.material.color.toArray(u.ink.value,j);u.ink.value[j+3]=e.strength;
+   const box=this.planes[+fan].box;
+   if(fan){
+    box.min.x=Math.min(box.min.x,pos.x-a*fanReach(-s,c));
+    box.max.x=Math.max(box.max.x,pos.x+a*fanReach(s,c));
+    box.min.y=Math.min(box.min.y,pos.z-a*fanReach(-c,s));
+    box.max.y=Math.max(box.max.y,pos.z+a*fanReach(c,s));
+    continue;
+   }
+   const x=pos.x+(line?s*b*.5:0),z=pos.z+(line?c*b*.5:0);
+   const w=line?(Math.abs(c)*a+Math.abs(s)*b)*.5:a;
+   const h=line?(Math.abs(s)*a+Math.abs(c)*b)*.5:a;
+   box.min.x=Math.min(box.min.x,x-w);box.min.y=Math.min(box.min.y,z-h);
+   box.max.x=Math.max(box.max.x,x+w);box.max.y=Math.max(box.max.y,z+h);
+  }
+  for(const {m,box} of this.planes){
+   m.visible=!box.isEmpty();
+   if(!m.visible)continue;
+   const {min,max}=box;
+   m.position.set((min.x+max.x)*.5,.055,(min.y+max.y)*.5);
+   m.scale.set(max.x-min.x,1,max.y-min.y);
+  }
+  super.updateMatrixWorld(force);
+ }
+}
 export class FX{
  constructor(scene){this.s=scene;this.live=[];this.pool={};
+  this.warnings=new WarnFloor(this.live);scene.add(this.warnings);
   const N=this.N=1400;this.i=0;const g=this.pg=new THREE.BufferGeometry();
   this.P=new Float32Array(N*3);this.C=new Float32Array(N*4);this.S=new Float32Array(N);this.V=Array.from({length:N},()=>({l:0}));
   g.setAttribute('position',new THREE.BufferAttribute(this.P,3).setUsage(35048));g.setAttribute('c',new THREE.BufferAttribute(this.C,4).setUsage(35048));g.setAttribute('s',new THREE.BufferAttribute(this.S,1).setUsage(35048));
@@ -346,16 +485,34 @@ export class FX{
    const e1=this.mesh('landS',G,T.dot,L?.shade||'#140c08',life,(m,t)=>{m.position.set(pos.x,.04,pos.z);m.scale.setScalar(a*(1.5-.45*t));m.material.opacity=(.2+.55*t)*(L?.dark??1)},o);
    const e2=this.mesh(L?.map?'land'+L.map.uuid:lf?'landL':'landD',G,L?.map||(lf?T.leaf:T.dust),L?.color||(lf?'#ffffff':color),life,(m,t)=>{m.position.set(pos.x,.06+.25*t*(1-t),pos.z);m.rotation.y=y+t*2.4;m.scale.setScalar(a*(1.95-.75*t));m.material.blending=THREE.NormalBlending;m.material.opacity=Math.min(1,t*5)*(L?.op??(lf?1:.8))},o);
    e1.sim=e2.sim=e1.foe=e2.foe=true;e1.wk={kind,pos,yaw,a,b};return[e1,e2]}
-  const G={circle:()=>new THREE.CircleGeometry(1,40).rotateX(-Math.PI/2),fan:()=>new THREE.CircleGeometry(1,30,Math.PI/2-1.05,2.1).rotateX(-Math.PI/2).rotateY(Math.PI),line:()=>new THREE.PlaneGeometry(1,1).rotateX(-Math.PI/2).translate(0,0,.5)}[kind];
-  const sc=(m,k)=>kind=='line'?m.scale.set(a,1,b*k):m.scale.setScalar(a*k);const o={blending:THREE.NormalBlending,depthTest:true},pts=shape[kind](a,b);
-  const e1=this.mesh('wr'+kind,()=>warnGeo(pts.length),null,color,life,(m,t)=>{m.position.set(pos.x,.055,pos.z);m.rotation.y=yaw;m.material.opacity=.88+.12*Math.sin(t*life*22)},{...o,vertexColors:true});warnFit(e1.m.geometry,pts);
-  const e2=this.mesh('w'+kind,G,null,color,life,(m,t)=>{m.position.set(pos.x,.045,pos.z);m.rotation.y=yaw;sc(m,Math.max(.01,t));m.material.opacity=.5},o);
-  // 부채 예고는 바닥의 기술 고리와 균열(6) 위에 그린다.
-  if(kind=='fan')e1.m.renderOrder=e2.m.renderOrder=7;
-  e1.sim=e2.sim=e1.foe=e2.foe=true;e1.wk={kind,pos,yaw,a,b};return[e1,e2]}
+  // 봇과 위험 판정이 읽는 두 표지는 그대로 둔다.
+  const mark=(key,y,fill)=>{
+   const m=this.pool[key]?.pop()||new THREE.Mesh();
+   m.userData.k=key;m.visible=false;m.rotation.y=yaw;m.renderOrder=kind=='fan'?7:6;
+   m.material.color.set(color);
+   const upd=(m,t)=>{
+    m.position.set(pos.x,y,pos.z);
+    if(fill){
+     const k=Math.max(.01,t);
+     if(kind=='line')m.scale.set(a,1,b*k);else m.scale.setScalar(a*k);
+    }
+   };
+   const e={m,t:0,life,upd,sim:true,foe:true,mark:true};
+   upd(m,0);this.live.push(e);return e;
+  };
+  const e1=mark('wr'+kind,.055,false),e2=mark('w'+kind,.045,true);
+  e1.wk={kind,pos,yaw,a,b};e1.fill=e2;
+  return[e1,e2]}
  // 떠 있는 입자와 돌조각을 모두 지운다. 미리 데운 뒤 첫 판에 남지 않게
- wipe(){this.sk=[];for(let i=0;i<this.N;i++){this.V[i].l=0;this.S[i]=0}this.pg.attributes.s.needsUpdate=true;this.o.scale.setScalar(0);this.o.updateMatrix();for(let i=0;i<this.RN;i++){this.rk[i].l=0;this.rock.setMatrixAt(i,this.o.matrix)}this.rock.instanceMatrix.needsUpdate=true}
- update(dt,sim,foe=sim){this.stk(dt);for(let i=this.live.length-1;i>=0;i--){const e=this.live[i];e.t+=(e.foe?foe:e.sim?sim:dt)/e.life;if(e.t>=1||e.kill){e.m.visible=false;this.s.remove(e.m);(this.pool[e.m.userData.k]||=[]).push(e.m);this.live.splice(i,1)}else e.upd(e.m,e.t)}
+ wipe(){
+  for(let i=this.live.length-1;i>=0;i--){
+   const e=this.live[i];if(!e.mark)continue;
+   e.kill=1;(this.pool[e.m.userData.k]||=[]).push(e.m);this.live.splice(i,1);
+  }
+  this.warnings.list.length=0;
+  for(const {m} of this.warnings.planes)m.visible=false;
+  this.sk=[];for(let i=0;i<this.N;i++){this.V[i].l=0;this.S[i]=0}this.pg.attributes.s.needsUpdate=true;this.o.scale.setScalar(0);this.o.updateMatrix();for(let i=0;i<this.RN;i++){this.rk[i].l=0;this.rock.setMatrixAt(i,this.o.matrix)}this.rock.instanceMatrix.needsUpdate=true}
+ update(dt,sim,foe=sim){this.warnings.time+=dt;this.stk(dt);for(let i=this.live.length-1;i>=0;i--){const e=this.live[i];e.t+=(e.foe?foe:e.sim?sim:dt)/e.life;if(e.t>=1||e.kill){e.m.visible=false;this.s.remove(e.m);(this.pool[e.m.userData.k]||=[]).push(e.m);this.live.splice(i,1)}else e.upd(e.m,e.t)}
   for(let i=0;i<this.N;i++){const v=this.V[i];if(v.l<=0)continue;v.l-=dt;const k=Math.max(0,v.l/v.m),d=Math.exp(-v.d*dt);v.vx*=d;v.vz*=d;v.vy=v.vy*d-v.g*dt;const j=i*3;this.P[j]+=v.vx*dt;this.P[j+1]=Math.max(.05,this.P[j+1]+v.vy*dt);this.P[j+2]+=v.vz*dt;this.C[i*4+3]=Math.min(1,k*1.6)+(v.k>1?2:0);this.S[i]=v.l>0?v.s*(v.k?.3+.7*k:1):0}
   for(const n of['position','c','s'])this.pg.attributes[n].needsUpdate=true;
   let any=0;for(let i=0;i<this.RN;i++){const r=this.rk[i];if(r.l<=0)continue;any=1;r.l-=dt;r.v.y-=20*dt;r.p.addScaledVector(r.v,dt);if(r.p.y<.1){r.p.y=.1;r.v.y*=-.35;r.v.x*=.6;r.v.z*=.6}r.r.x+=dt*7;r.r.y+=dt*5;this.o.position.copy(r.p);this.o.rotation.copy(r.r);this.o.scale.setScalar(r.l>0?r.s*Math.min(1,r.l*4)*(this.cam?Math.min(1,Math.max(.12,(this.cam.distanceTo(r.p)-3.5)/6)):1):0);this.o.updateMatrix();this.rock.setMatrixAt(i,this.o.matrix)}if(any)this.rock.instanceMatrix.needsUpdate=true}
