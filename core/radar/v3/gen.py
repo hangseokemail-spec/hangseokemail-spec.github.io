@@ -11,7 +11,7 @@
     python3 core/radar/v3/gen.py --ledger ../seoks-ledger --out radar/v3            # 11/15 이후 발표 회사 전부 + 첫 화면
     python3 core/radar/v3/gen.py --ledger ../seoks-ledger --out /tmp/v3 --only NVDA AVGO
 """
-import argparse, glob, json, math, os, re, sys, datetime as dt
+import argparse, glob, importlib.util, json, math, os, re, sys, datetime as dt
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 HUB = os.path.abspath(os.path.join(HERE, '..', '..', '..'))
@@ -1024,6 +1024,7 @@ def load_next(hub):
         g = lambda r, k: r[ix[k]] if k in ix and ix[k] < len(r) else None
         for r in d.get('rows') or []:
             out.setdefault(g(r, 'symbol'), []).append({'date': g(r, 'date'), 'hour': g(r, 'hour') or '', 'eps_e': g(r, 'epsEstimate'),
+                                                       'raw': g(r, 'hourRaw') or g(r, 'hour') or '',
                                                        'rev_e': g(r, 'revenueEstimate'), 'eps': g(r, 'epsActual'), 'rev': g(r, 'revenueActual')})
     for v in out.values():
         v.sort(key=lambda r: r['date'] or '')
@@ -1031,6 +1032,24 @@ def load_next(hub):
 
 
 HOUR_KO = {'bmo': '장 전', 'amc': '장 뒤', 'dmh': '장중'}
+
+
+def sure_hour(NX, ledger, t, call_date, today, session=None):
+    """앞날 일정표의 장 전, 장 뒤는 짐작값이 섞여 있다(12/30 디자인팀: JP모건, GE에어로가 '장 뒤'로 나옴).
+    그 회사가 지난번에 실제로 발표한 때와 같을 때만 남기고, 다르거나 모르면 비운다."""
+    if session is None:
+        sys.path.insert(0, os.path.join(HUB, 'core', 'radar'))
+        spec = importlib.util.spec_from_file_location('radar_build', os.path.join(HUB, 'core', 'radar', 'build.py'))
+        session = sys.modules.get('radar_build')
+        if session is None:
+            session = importlib.util.module_from_spec(spec)
+            sys.modules['radar_build'] = session
+            spec.loader.exec_module(session)
+        session = session.session_of
+    was = session(HUB, ledger, t, call_date)[0] if call_date else None
+    for r in NX.get(t) or []:
+        if (r['date'] or '') >= today:
+            r['hour'] = r['raw'] if was and (r['raw'] == 'amc') == (was == 'amc') else ''
 
 
 def preview(D, rows, est_cur, today):
@@ -1461,6 +1480,9 @@ def main():
     PEND = [t for t, c in R['companies'].items() if not (c.get('status') == 'reported' and c.get('fq'))] if not a.since else []   # 12/17 석스님 "아직 실적 안난 것들도 형태를 다 통일"
     T += PEND
     NX = load_next(HUB)
+    _td = dt.datetime.now(dt.timezone(dt.timedelta(hours=9))).date().isoformat()
+    for t_ in NX:
+        sure_hour(NX, a.ledger, t_, (R['companies'].get(t_) or {}).get('call_date'), _td)
     # 8-K 사건(2.02 실적 제외) — core/data/sec_boards.py가 장부 사건으로 만든 공개 요약(12/19 전략실 인계 4). 날짜·항목·원문만
     K8 = ((json.load(open(os.path.join(HUB, 'core', 'data', 'k8_board.json'), encoding='utf-8')).get('syms') or {})
           if os.path.exists(os.path.join(HUB, 'core', 'data', 'k8_board.json')) else {})
