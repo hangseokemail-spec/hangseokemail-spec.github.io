@@ -38,10 +38,10 @@ function draw(box) {
     for (const R of Rs) { const ry = y(R.v), ey = y(v[n]), gap = !mini && Math.abs(ry - ey) < fs * 1.2 ? (ry <= ey ? ey - fs * 1.2 : ey + fs * 1.2) : ry; s += `<line class="rule" x1="0" x2="${W - room}" y1="${ry}" y2="${ry}"/><text x="${W - room + r + 6}" y="${gap + rs * .36}" font-size="${rs}">${e(R.t)}</text>`; }
     s += `<path class="ln" stroke-width="${mini ? 2 : 3}" d="M${P.map((p, i) => x(i).toFixed(1) + ' ' + y(p[1]).toFixed(1)).join('L')}"/><circle class="dot" cx="${x(n)}" cy="${y(v[n])}" r="${r}"/>`;
     const at = (i, t, yy) => { const w = tw(t, z), q = Math.max(0, Math.min(W - w, x(i) - w / 2)); return `<text x="${q}" y="${yy}" font-size="${z}">${e(t)}</text>`; };
-    if (mini) s += at(v.indexOf(Math.max(...v)), '최고 ' + say(Math.max(...v)), z * .9) + at(v.indexOf(low), '최저 ' + say(low), H - 4);
+    if (mini && f.dom) s += '';   // 0부터 100까지 그대로 그리니 기준선이면 된다
+    else if (mini) s += at(v.indexOf(Math.max(...v)), '최고 ' + say(Math.max(...v)), z * .9) + at(v.indexOf(low), '최저 ' + say(low), H - 4);
     else {
       if (n - v.indexOf(hi) > n * .08) s += at(v.indexOf(hi), say(hi), Math.max(fs, y(hi) - fs * .6));
-      s += lo ? `<text x="${(tw(P[0][0], fs) + x(n) + r - tw(P[n][0], fs)) / 2}" y="${H - fs * .2}" font-size="${fs}" text-anchor="middle">${e('최저 ' + say(low))}</text>` : '';   // 바닥이 0이 아님을 알린다
       s += `<text class="end" x="${x(n) + r + 6}" y="${y(v[n]) + fs * .36}" font-size="${fs}">${e(say(v[n]))}</text><text x="0" y="${H - fs * .2}" font-size="${fs}">${e(P[0][0])}</text><text x="${x(n) + r}" y="${H - fs * .2}" font-size="${fs}" text-anchor="end">${e(P[n][0])}</text>`;
     }
   }
@@ -50,7 +50,9 @@ function draw(box) {
 const seen = new ResizeObserver(L => L.forEach(x => draw(x.target)));
 let figs = [];
 const pic = f => { if (!f || !f.pts || f.pts.length < 2) return '<div class="pic"></div>'; figs.push(f); return `<div class="pic no-fit" data-f="${figs.length - 1}"></div>`; };
-const cap = f => f ? `<p class="cap">${e([f.t, f.src].filter(Boolean).join('. '))}</p>` : '<p></p>';
+// 바닥이 0이 아닌 선 그림은 그 사실을 밝힌다
+const floor = f => { const v = f.pts.map(p => p[1]), a = Math.min(...v); return f.kind !== 'bar' && a > 0 && a >= Math.max(...v) / 2 ? `세로 눈금은 ${f.dp != null ? a.toFixed(f.dp) : a}${f.unit || ''}부터` : ''; };
+const cap = f => f ? `<p class="cap">${e([f.t, floor(f), f.src].filter(Boolean).join('. '))}</p>` : '<p></p>';
 const srcs = L => L?.length ? `<div class="srcs" data-textfit="off">근거: ${L.map(s => s.u ? `<a href="${e(s.u)}" target="_blank" rel="noopener">${e(s.t)}</a>` : e(s.t)).join(', ')}</div>` : '';
 const key = n => n ? `<div class="key">${big(n)}<p class="cap" data-textfit="off">${e(n.l)}</p></div>` : '<div></div>';
 
@@ -69,7 +71,7 @@ const V = {
   ind() {
     const x = D.ind, last = x.cards.map(c => c.date).sort().at(-1), weeks = c => Math.round((new Date(c.hist.at(-1)[0]) - new Date(c.hist[0][0])) / 6048e5), late = c => (new Date(last) - new Date(c.date)) / 864e5 > 3, d = c => c.chg == null ? '' : `<span class="${c.chg > 0 ? 'up' : c.chg < 0 ? 'down' : ''}">${c.chg > 0 ? '▲ +' : c.chg < 0 ? '▼ −' : ''}${Math.abs(c.chg).toFixed(c.dp ?? 2)}${e(c.cu || '')}</span>`;
     return `<div class="ind"><div class="sum"><h1>${e(x.h)}</h1><p>${e(x.sum)}</p></div>
-    <div class="cards">${x.cards.map(c => `<div class="card"><h2>${e(c.n)}</h2><div>${big(c)}</div><p class="chg" data-textfit="off">${d(c)} <span class="cap${late(c) ? ' old' : ''}">${e(md(c.date))}${late(c) ? ' 기준' : ''}</span></p>${pic({ pts: c.hist, mini: 1, rule: { vix: { v: 20, t: '20' }, fg: [{ v: 25, t: '25' }, { v: 75, t: '75' }] }[c.id], dom: c.id === 'fg' ? [0, 100] : null, dp: c.dp, t: `${c.n}, ${md(c.hist[0]?.[0] || c.date)}부터` })}<p class="cap from" data-textfit="off">${c.hist.length > 1 ? `${e(md(c.hist[0][0]))}부터${weeks(c) < 16 ? `<b class="old"> ${weeks(c)}주만</b>` : ''}` : ''}</p><p>${e(c.why)}</p></div>`).join('')}</div>
+    <div class="cards">${x.cards.map(c => `<div class="card"><h2>${e(c.n)}</h2><div>${big(c)}</div><p class="chg" data-textfit="off">${d(c)} <span class="cap${late(c) ? ' old' : ''}">${e(md(c.date))}${late(c) ? ' 기준' : ''}</span></p>${pic({ pts: c.hist, mini: 1, rule: { vix: { v: 20, t: '20' }, fg: [{ v: 25, t: '25' }, { v: 75, t: '75' }] }[c.id], dom: c.id === 'fg' ? [0, 100] : null, dp: c.dp, t: `${c.n}, ${md(c.hist[0]?.[0] || c.date)}부터` })}<p class="cap from" data-textfit="off">${c.hist.length > 1 ? `${e(md(c.hist[0][0]))}부터${weeks(c) < 16 ? `<b class="old"> ${weeks(c)}주치</b>` : ''}` : ''}</p><p>${e(c.why)}</p></div>`).join('')}</div>
     <div class="rows"><div><h2>방금 나온 숫자</h2>${x.out.length ? `<ul class="days">${x.out.map(o => `<li><b>${e(md(o.d))}</b><span>${e(o.t)}</span></li>`).join('')}</ul>` : `<p>${e(x.none || '오늘은 새로 나온 큰 지표가 없습니다.')}</p>`}</div><div><h2>곧 나올 숫자</h2><ul class="days two">${x.ahead.map(o => `<li><b>${e(md(o.d))}</b><span>${e(o.t)}</span></li>`).join('')}</ul></div></div></div>`;
   },
   res() {

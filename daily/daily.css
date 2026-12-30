@@ -41,6 +41,7 @@ svg .bar{fill:#b9cbc7}svg .bar.on{fill:var(--primary)}
 .key .cap{padding-bottom:calc(6px*var(--u));color:var(--ink-2)}
 .pic{min-height:0;margin-top:calc(14px*var(--u))}
 .more{display:flex;align-items:flex-end;min-height:44px;font-size:calc(17px*var(--u));font-weight:700;color:var(--primary);margin-top:calc(6px*var(--u))}
+.lead .more{justify-content:flex-end}
 .lead:hover h2{text-decoration:underline;text-decoration-thickness:3px;text-underline-offset:.16em;text-decoration-color:var(--primary)}
 
 /* 한 화면에 한 편 */
@@ -128,7 +129,7 @@ svg .rule{stroke:var(--soft);stroke-width:1;stroke-dasharray:4 4}
   .front,.res,.art{gap:32px}
   .text,.res .l,.res .r{overflow:visible}
   .long{-webkit-mask:none;mask:none;padding:0}
-  .hop{position:static}
+  .hop{position:static}.lead .more{justify-content:flex-start}
   .lead,.art .l{grid-template-rows:none;padding:0!important;border:0!important}
   .lead+.lead{border-top:1px solid var(--line)!important;padding-top:28px!important}
   .lead h2{font-size:28px}.art h1,.res h1,.sum h1{font-size:28px}
