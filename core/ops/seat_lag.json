@@ -1,51 +1,45 @@
 {
- "at": "2026-12-30T13:05+09:00",
+ "at": "2026-12-30T13:15+09:00",
  "state": "고장",
  "warn_min": 30,
  "alarm_min": 45,
- "waiting": 9,
+ "waiting": 8,
  "late": [
-  {
-   "job": "datagokr-more-daily",
-   "why": "queue",
-   "since": "2026-12-30T09:54+09:00",
-   "min": 191
-  },
   {
    "job": "prices-kr",
    "why": "queue",
    "since": "2026-12-30T09:54+09:00",
-   "min": 191
+   "min": 200
   },
   {
    "job": "sec-small",
    "why": "queue",
    "since": "2026-12-30T09:54+09:00",
-   "min": 191
+   "min": 200
   },
   {
    "job": "top100-call-key",
    "why": "after",
    "since": "2026-12-30T10:23+09:00",
-   "min": 161
+   "min": 171
   },
   {
    "job": "radar-ko",
    "why": "after",
    "since": "2026-12-30T10:23+09:00",
-   "min": 161
+   "min": 171
   },
   {
    "job": "firm-strength",
    "why": "after",
    "since": "2026-12-30T11:06+09:00",
-   "min": 119
+   "min": 128
   },
   {
    "job": "kick-weave",
    "why": "after",
    "since": "2026-12-30T11:17+09:00",
-   "min": 107
+   "min": 117
   }
  ],
  "letter_at": "2026-12-30T12:41+09:00"

@@ -13,31 +13,31 @@
   "series": 15
  },
  "datagokr-more": {
-  "at": "2026-12-28T15:29:58+09:00",
-  "calls": 367,
+  "at": "2026-12-30T13:12:20+09:00",
+  "calls": 352,
   "deriv": {
-   "days": 1,
+   "days": 2,
    "fut_ok": true,
    "incomplete_days": 0,
    "oi_key": "opnint",
    "opt_bf_done": false,
-   "opt_bf_end": "2026-01-01",
-   "opt_bf_rows": 19,
+   "opt_bf_end": "2025-12-04",
+   "opt_bf_rows": 17,
    "opt_bf_stopped": false,
-   "opt_days": 1,
+   "opt_days": 2,
    "opt_ok": true,
-   "rows_added": 22
+   "rows_added": 23
   },
   "div": {
    "amt_key": "stckGenrDvdnAmt",
-   "api_total": 71682,
+   "api_total": 71683,
    "codes": 2510,
    "day_key": "dvdnBasDt",
    "fetched": true,
    "incomplete": 0,
-   "new_rows": 71683,
-   "raw_total": 71682,
-   "rows_added": 2
+   "new_rows": 71684,
+   "raw_total": 71683,
+   "rows_added": 1
   },
   "error_sample": [],
   "errors": 0,
@@ -51,7 +51,7 @@
     "vkospi": true
    },
    "bond_name": null,
-   "rows_added": 5,
+   "rows_added": 10,
    "series": [
     "k200",
     "kosdaq",
@@ -61,7 +61,7 @@
    ],
    "vkospi_name": "코스피 200 변동성지수"
   },
-  "last_ok": "2026-12-28T15:29:58+09:00",
+  "last_ok": "2026-12-30T13:12:20+09:00",
   "ok": true
  },
  "etf-flow-rank": {
