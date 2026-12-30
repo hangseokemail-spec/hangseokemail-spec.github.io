@@ -290,7 +290,7 @@ const warnFragment=`
  #include <fog_pars_fragment>
  varying vec2 ground;
  uniform int count;
- uniform float many;
+ uniform float many,border;
  uniform bool fans;
  uniform vec4 shape[${WARN_MAX}],motion[${WARN_MAX}],ink[${WARN_MAX}];
  void main(){
@@ -305,7 +305,9 @@ const warnFragment=`
    float d,f,r=s.z;
    if(s.w>0.){
     r=.5*min(r,s.w);
-    d=min(.5*s.z-side,min(along,s.w-along));
+    vec2 wall=vec2(.5*s.z-side,min(along,s.w-along));
+    d=min(wall.x,wall.y);
+    if(border>0.&&d<0.)d=-length(min(wall,0.));
     f=s.w*m.z-along;
    }else{
     float l=length(p);
@@ -316,11 +318,12 @@ const warnFragment=`
      r*=.245;
     }
    }
-   if(d<0.)continue;
+   if(d< -border)continue;
    fan=fan||s.w<0.;
    // 안쪽 거리가 가장 큰 곳만 남기면 겹친 테두리가 사라진다.
-   float k=ink[i].a;
    if(d>edge){edge=d;span=r;}
+   if(d<0.)continue;
+   float k=ink[i].a;
    if(k>bright||(k==bright&&m.z>progress)){
     bright=k;pulse=m.w;color=ink[i].rgb;progress=m.z;
    }
@@ -330,7 +333,7 @@ const warnFragment=`
    soonFill=max(soonFill,soon*v);
    front=max(front,soon*smoothstep(-.055-aa,0.,f));
   }
-  if(edge<0.||fan!=fans)discard;
+  if(edge< -border||fan!=fans)discard;
   // 바깥의 크림색 실선, 주황 띠, 옅은 안쪽.
   float x=edge/min(1.,1.6*span);
   float rim=1.-smoothstep(.085,.12,x);
@@ -347,8 +350,8 @@ const warnFragment=`
   if(many>0.){
    // 나중 것은 바탕까지 고르게, 먼저 터질 것은 모양 전체를 진하게.
    float soon=smoothstep(.52,1.,bright);
-   float a1=mix(.46+.13*fill,.76,soon)+.16*soonFill;
-   vec3 t1=mix(vec3(1.,1.35,1.6),vec3(1.,.86,.75),soon);
+   float a1=mix(.56+.105*fill,.76,soon)+.16*soonFill;
+   vec3 t1=mix(vec3(1.,1.22,.75),vec3(1.,.86,.75),soon);
    t1=mix(t1,vec3(1.,.52,.36),soonFill);
    // 먼저 차는 앞줄만 남긴다.
    float line=smoothstep(.12,.24,x)*clamp(2.*(front-soonFill),0.,1.);
@@ -358,7 +361,13 @@ const warnFragment=`
    a=mix(a,a1,many);tint=mix(tint,t1,many);
   }
   tint=mix(tint,vec3(1.5,5.,45.),rim);
-  gl_FragColor=vec4(color*tint,a*min(1.,x/.03));
+  float cover=clamp(x/.03,0.,1.);
+  gl_FragColor=vec4(color*tint,a);
+  // 밝은 씨름판에선 크림색 선 바깥을 갈색으로 받친다.
+  if(border>0.&&cover<1.){
+   vec4 brown=vec4(.0423,.0176,.008,smoothstep(-border,-border+min(.024,1.5*aa),edge));
+   gl_FragColor=mix(brown,gl_FragColor,cover);
+  }else gl_FragColor.a*=cover;
   #include <colorspace_fragment>
   #include <fog_fragment>
  }`;
@@ -368,7 +377,7 @@ class WarnFloor extends THREE.Object3D{
  constructor(live){
   super();this.live=live;this.list=[];this.time=0;
   const array=()=>({value:new Float32Array(WARN_MAX*4)});
-  const u=this.u={count:{value:0},many:{value:0},shape:array(),motion:array(),ink:array()};
+  const u=this.u={count:{value:0},many:{value:0},border:{value:0},shape:array(),motion:array(),ink:array()};
   const geo=new THREE.PlaneGeometry(1,1).rotateX(-Math.PI/2);
   this.planes=[false,true].map(fans=>{
    const m=new THREE.Mesh(geo,new THREE.ShaderMaterial({
@@ -389,6 +398,7 @@ class WarnFloor extends THREE.Object3D{
   }
   if(list.length>1)list.sort((a,b)=>a.left-b.left);
   const n=u.count.value=Math.min(list.length,WARN_MAX);
+  const border=u.border.value=X.boss?X.world?.stage?.bossWarnBorder||0:0;
   const go=n>1?1:0,dm=(this.time-(this.last??this.time))*7;this.last=this.time;
   u.many.value=n&&this.had?u.many.value+Math.max(-dm,Math.min(dm,go-u.many.value)):go;this.had=n;
   for(const layer of this.planes)layer.box.makeEmpty();
@@ -420,6 +430,7 @@ class WarnFloor extends THREE.Object3D{
   for(const {m,box} of this.planes){
    m.visible=!box.isEmpty();
    if(!m.visible)continue;
+   if(border)box.expandByScalar(border);
    const {min,max}=box;
    m.position.set((min.x+max.x)*.5,.055,(min.y+max.y)*.5);
    m.scale.set(max.x-min.x,1,max.y-min.y);
