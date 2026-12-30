@@ -814,6 +814,8 @@ function syncClones(instant) {
 }
 const dimmed = c => tab !== 'all' && (c.st.project || '') !== tabName();
 const tabName = () => (data?.projects || []).find(p => p.id === tab)?.name;
+/* 방 이름 옆 사람 수는 그 방에 들어온 사람만(가는 중인 친구는 아직 세지 않는다, 디자인팀 12/30). 닿고 떠날 때 바로 바뀌게 프레임마다 보고, 달라질 때만 쓴다 */
+function roomCount() { const n = {}; for (const c of Object.values(chars)) if (c.room && !c.el.hidden) n[c.room] = (n[c.room] || 0) + 1; for (const r of ROOMS) { const t = n[r.id] ? n[r.id] + '명' : ''; if (r.cnt !== t) r.tl.querySelector('em').textContent = r.cnt = t; } }
 const inRoom = id => Object.values(chars).filter(c => c.dest?.room === id);
 
 /* ---------- 방 카드(지도 둘레) ---------- */
@@ -870,7 +872,7 @@ function renderCards() {
   { const all = REAL(), P = (data?.projects || []).flatMap(p => p.steps.map(x => ({ ...x, pj: p.name })));
     $('#colL').innerHTML = WRMe.html({ data, all, stuck: blockRows(all, P), av, NM, nmOf, esc, dur, answered: ANSWERED, goalOf: id => BOARD.of[id] }); WRMe.fit(); }
   // 12/19 석스님 20:47 "방에 들어가면 방 불이 켜지고.. 거실엔 은은한 조명.. 밤에만.. 낮에는 빛이 들어오니까" — 전등은 lampTick이 실제 선 자리로(일몰~일출, 빈 방 0·재실 55%, 거실 18%·45%)
-  for (const r of ROOMS) { const n = inRoom(r.id).length; r.tl.querySelector('em').textContent = n ? n + '명' : ''; r.el.classList.toggle('hot', tab !== 'all' && inRoom(r.id).some(c => !dimmed(c))); r.el.classList.toggle('dimr', tab !== 'all' && !r.el.classList.contains('hot')); r.el.classList.toggle('alarm', inRoom(r.id).some(c => waitLv(c.st) === 3)); }
+  for (const r of ROOMS) { r.el.classList.toggle('hot', tab !== 'all' && inRoom(r.id).some(c => !dimmed(c))); r.el.classList.toggle('dimr', tab !== 'all' && !r.el.classList.contains('hot')); r.el.classList.toggle('alarm', inRoom(r.id).some(c => waitLv(c.st) === 3)); }
   renderSide();
 }
 /* 막힘 띠(12/18 협의체 — 오르카 stuck 감지): 답 기다림 캐릭터 + 사람이 wait 아닌 막힘 일감. 숫자 카드 '막힘·대기'도 이 줄 수에서만 센다 */
@@ -1469,7 +1471,7 @@ function untangleTags() {
     T.push({ t, k, foot: c.path.length ? 0 : b.bottom, x0: r.left - tx * k, x1: r.right - tx * k, y0: r.top - ty * k, y1: r.bottom - ty * k, room: R.find(q => fx > q.left && fx < q.right && fy > q.top && fy < q.bottom) || (!c.path.length && ROOMS.find(q => q.id === (c.room || c.dest?.room))?.el?.getBoundingClientRect()) || undefined });   // 등받이 높은 자리에 앉으면 발이 방 위로 재어져 이름표가 방 밖으로 나가던 것(12/29)
   }
   { const z = map.getBoundingClientRect().width / map.offsetWidth || 1, ph = innerWidth < 641; for (const r of ROOMS) { const l = r.tl, b = l?.getBoundingClientRect(), q = r.el?.getBoundingClientRect(); if (!b?.width || !q?.width) continue;
-    const m = parseFloat(l.style.marginLeft) || 0, x = r.id === 'media' ? Math.min(0, q.right - (b.right - m * z)) / z : r.id === 'waitroom' ? -(ph ? 17 : 9) / z : 0, y = r.id === 'dev' ? -(zoomed && ph ? 36 / z : Math.max(9 / z, 10)) : r.id === 'waitroom' ? (ph && !zoomed ? -9 / z : -35) : r.id === 'media' && ph && !zoomed ? (q.bottom + 1 - b.top) / z + (parseFloat(l.style.marginTop) || 0) : 0;   // 대기실 이름은 침대 위 복도로(자는 얼굴을 덮지 않게), 휴대폰의 창작실 이름은 방 아래 바깥벽으로(앉은 발과 피아노 앞 얼굴을 덮지 않게, 디자인팀 12/30)
+    const m = parseFloat(l.style.marginLeft) || 0, x = r.id === 'media' ? Math.min(0, q.right - (b.right - m * z)) / z : r.id === 'waitroom' ? -(ph ? 17 : 9) / z : r.id === 'lounge' ? -13 : 0, y = r.id === 'dev' ? -(zoomed && ph ? 36 / z : Math.max(9 / z, 10)) : r.id === 'waitroom' ? (ph && !zoomed ? -9 / z : -35) : r.id === 'media' && ph && !zoomed ? (q.bottom + 1 - b.top) / z + (parseFloat(l.style.marginTop) || 0) : r.id === 'lounge' ? -44 : 0;   // 대기실 이름은 침대 위 복도로(자는 얼굴을 덮지 않게), 휴대폰의 창작실 이름은 방 아래 바깥벽으로(앉은 발과 피아노 앞 얼굴을 덮지 않게, 디자인팀 12/30), 거실 이름은 복도와 위쪽 방 사이 벽 위로(걷는 친구 얼굴을 덮지 않게)
    
     if (Math.abs(x - m) > .5) l.style.marginLeft = x + 'px'; if (Math.abs(y - (parseFloat(l.style.marginTop) || 0)) > .5) l.style.marginTop = y + 'px'; } }   // 방 이름이 바깥벽에 걸리지 않게, 소파와 책상에 앉은 친구 얼굴을 덮지 않게
   T.sort((a, b) => a.y0 - b.y0 || a.x0 - b.x0);
@@ -1507,7 +1509,7 @@ function loop(now) {
   let mv = false;
   envTick(dt); courierTick(dt); fxTick(dt);
   for (const id in chars) { const c = chars[id]; if (c.path.length) mv = true; try { tickChar(c, dt); } catch (e) { wrErr(e, id); } if (c.dying && c.el.hidden) { doorClear(c); c.el.remove(); delete chars[id]; } }
-  WRSay.tick(chars, now);   // 말풍선: 걷는 동안만 한 줄(say.js)
+  roomCount(); WRSay.tick(chars, now);   // 말풍선: 걷는 동안만 한 줄(say.js)
   paperTick(dt);   // 12/20: 사람이 움직인 다음에 종이를 옮김 — 뛰는 친구 손에서 종이가 한 박자 뒤처지던 것
   cardT += dt; tagT += dt;
   if (tagT > .3) { tagT = 0; untangleTags(); WRMe.lines(map, chars, data, id => BOARD.of[id]); }

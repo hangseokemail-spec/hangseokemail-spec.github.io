@@ -23,7 +23,7 @@ body.rail .mapbox #rail .stn{height:37%;width:auto}
 .stn:focus-visible{outline:3px solid var(--acc);outline-offset:8px;border-radius:18px}
 #stale{display:none;position:absolute;right:12px;bottom:9px;z-index:21;margin:0;padding:5px 12px;border-radius:99px;background:#fffdf9ee;color:var(--ink);font-size:13px;font-weight:700;line-height:1.4;white-space:nowrap}#stale.dead{background:#fff3dc}#stale b{margin-right:6px;color:#8a4b00}body.rail #stale:not(:empty){display:block}
 .stopc{width:min(560px,94vw);height:auto;max-height:88vh}.stopc ul{list-style:none;margin:0;padding:0;overflow:auto}
-.stopc li{display:grid;grid-template-columns:13px 1fr 120px;gap:3px 12px;align-items:center;padding:12px 4px;border-top:1px solid var(--line);font-size:16px}.stopc li em{font-style:normal;font-size:14px;font-weight:700}.stopc li span{grid-column:2;font-size:14px;color:#75685d}.stopc li span+span{grid-column:3;text-align:left}.stopc li>i{box-shadow:none;border:0}
+.stopc li{display:grid;grid-template-columns:13px minmax(0,1fr) 180px;gap:3px 12px;align-items:center;padding:12px 4px;border-top:1px solid var(--line);font-size:16px}.stopc li em{font-style:normal;font-size:14px;font-weight:700}.stopc li span{grid-column:2;font-size:14px;color:#75685d}.stopc li span+span{grid-column:3;text-align:left}.stopc li>i{box-shadow:none;border:0}
 @media (max-width:640px){#seg button{height:40px;padding:0 12px;font-size:14px}.stn .nm{font-size:13.5px;padding:3px 4px 3px 9px;gap:5px;top:-13px}.stn em{font-size:12px;padding:1px 7px}.stn .ln{font-size:12.5px;padding:4px 8px}.stn .ap{bottom:22px;gap:4px}.stn .ap i{width:11px;height:11px}.stn .pic{border-width:3px;border-radius:13px}#stale{right:8px;padding:5px 9px;font-size:12px}body.rail .mapbox{aspect-ratio:1/1.35!important}#rail{top:27%}}
 .stopc details{border-top:1px solid var(--line);padding:4px}.stopc summary{min-height:44px;display:flex;align-items:center;font-size:15px;font-weight:700;cursor:pointer}.stopc details p{font-size:15px;line-height:1.6;color:#75685d;word-break:keep-all;padding-bottom:8px}
 @media (max-height:860px) and (min-width:901px){#rail .fen{display:none}}
@@ -54,7 +54,7 @@ body.rail .mapbox #rail.five .stn{height:26%}#rail.five .stn .ap{bottom:22px}
 .stn .ln b{color:#b3201f;font-weight:800}.stn.hit .pic{border-color:#d23c3c}
 @media (max-width:640px){.wkey{gap:8px;padding:5px 10px;font-size:12px}.wkey span{gap:4px}.wkey i{width:14px}}
 
-@media (max-width:640px){.stopc li span+span{grid-column:2;text-align:left}.stopc li span:empty{display:none}.stopc .msub{word-break:keep-all}}
+@media (max-width:640px){.stopc li{grid-template-columns:13px minmax(0,1fr) 120px}.stopc li span+span{grid-column:2;text-align:left}.stopc li span:empty{display:none}.stopc .msub{word-break:keep-all}}
 /* 오가는 길은 화살표 하나에 양쪽 촉. 여섯째 정거장이 생기면 가운데 둘을 위아래로 벌린다 */
 #rail .way.both::after{clip-path:polygon(0 50%,34% 0,34% 34%,66% 34%,66% 0,100% 50%,66% 100%,66% 66%,34% 66%,34% 100%)}
 .stopc .go{display:flex;align-items:center;height:44px;margin-left:auto;padding:0 16px;border-radius:12px;background:var(--ink);color:#fff;font-size:15px;font-weight:700;text-decoration:none;white-space:nowrap}.stopc .go+.mx{margin-left:8px}
