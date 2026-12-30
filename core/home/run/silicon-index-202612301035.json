@@ -1,0 +1,8 @@
+{
+ "job": "silicon-index",
+ "why": "cron",
+ "slot": "10:20",
+ "slot_date": "2026-12-30",
+ "changed": [],
+ "at": "2026-12-30T10:36:32+09:00"
+}
