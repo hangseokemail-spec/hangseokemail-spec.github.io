@@ -6,5 +6,6 @@
  "why": "석스님 말씀대로 계정 B의 남은 연산이 없어 월요일 20시까지 아끼기 위해서입니다.",
  "file": "core/a/LIMIT.json",
  "by": "Claude 키 이달 한도 안에서 쓰기",
- "live": true
+ "live": true,
+ "short": "계정 B의 정기 작업을 12/28 밤까지 쉼"
 }
