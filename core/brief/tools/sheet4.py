@@ -58,8 +58,21 @@ def byline(desk, beat=''):
     return {'reporter': f'{w[1]} {w[2]}', 'beat': (beat if beat in FOCUS[desk] else w[3]) if desk in FOCUS else (beat or w[3])}
 
 
-def _by(h):
-    return 1 <= len(_s(h, 'beat')) <= 8 and _s(h, 'reporter') in {f'{d[1]} {d[2]}' for d in DESKS.values()} | set(PAST)
+def _by(h):   # 이름은 장부(원고)에만 두고 공개 판에는 없다. 있으면 아는 이름이어야 한다
+    return 1 <= len(_s(h, 'beat')) <= 8 and (not h.get('reporter') or _s(h, 'reporter') in {f'{d[1]} {d[2]}' for d in DESKS.values()} | set(PAST))
+
+
+def unsign(front):
+    """공개 판에서 글쓴이 이름을 뺀다(12/30 20:01 석스님 "앤트로픽 석스 이런거 다 지워"). 누가 썼는지는 대기판과 장부에 남는다"""
+    for x in [front.get('editorial'), front.get('study'), *(front.get('hot') or [])]:
+        if isinstance(x, dict):
+            x.pop('reporter', None)
+    return front
+
+
+def odd_words(rows, why):
+    """글 기준의 어색한 표현 가운데 고치지도, 까닭을 적지도 않은 것. rows는 write_lint 줄, why는 {낱말: 까닭}(core/brief/hold/<판>/말이유.json)"""
+    return [r for r in rows if r.get('kind') == '어색한 표현' and '.main.' not in r['where'] and not str((why or {}).get(r['hit']) or '').strip()]
 
 
 def firms(us, lo, hi):
@@ -313,6 +326,9 @@ def selftest():
          'src': [{'name': '가', 'url': 'https://a.b'}], 'checked': {'at': '09:10', 'by': '오퍼스', 'bad': 0}, 'main': {'fact': '사실', 'at': '2026-12-28T22:30+09:00', 'name': '가'},
          'fig': {'title': '그림', 'rows': [{'label': '가', 'v': 1, 'show': '1'}, {'label': '나', 'v': 2, 'show': '2'}]}}
     b = dict(a, rank=2, title='둘째', fig=None)
+    assert unsign({'hot': [dict(a)], 'editorial': byline('오퍼스1')}) == {'hot': [{k: v for k, v in a.items() if k != 'reporter'}], 'editorial': {'beat': byline('오퍼스1')['beat']}} and _by({'beat': '보안'})
+    od = [{'kind': '어색한 표현', 'hit': '몫', 'where': 'front.hot[0].why'}, {'kind': '어색한 표현', 'hit': '몫', 'where': 'front.hot[0].main.fact'}, {'kind': '긴 문장', 'hit': '9', 'where': 'front'}]
+    assert odd_words(od, None) == od[:1] and odd_words(od, {'몫': '표 칸 이름'}) == [] and odd_words(od, {'몫': ' '}) == od[:1]
     r = {'title': '총평', 'text': ['가' * 100], 'essay': ['가나(MP)가 앞선다. ' + '가' * 260 + '.'] * 5 + ['다음은 12월 28일이다.'], 'read': 13, **byline('오퍼스1', '총평')}
     good, ED = {'meaning': {'line': '제목'}, 'hot': [a, b], 'editorial': r}, '2026-12-29'
     assert errors(good, ed=ED) == [], errors(good, ed=ED)

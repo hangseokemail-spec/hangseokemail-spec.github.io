@@ -19,8 +19,8 @@
   const fig = f => !f || !(f.rows || []).length ? '' : `<div class="fig" role="group" data-textfit="off">${head(f)}${f.rows[0].parts ? stack(f) : `<div class="gap" style="--n:${f.rows.length}">${bars(f)}</div>`}${foot(f)}</div>`;
   // 날짜는 언제나 연도까지(12/29 13:17 석스님 "날짜를 주면 좀 더 판단하기 편할듯")
   const ymd = s => String(s || '').slice(0, 10).replace(/-/g, '.');
-  // 기사 머리 아래 한 줄: 언제 나온 소식인지(when이 없으면 가장 새 출처의 현지 날짜)와 기자 이름(reporter '앤트로픽 석스', beat '에너지'). 만든 쪽 이야기(글쓴 AI, 함께 고른 수, 읽는 시간)는 싣지 않는다
-  const by = h => { const w = h.when || (ds => ds.length ? `${ymd(ds[ds.length - 1])} 소식` : '')((h.src || []).map(x => x.at).filter(Boolean).sort()), n = h.reporter ? `${h.reporter}${h.beat ? `, ${h.beat} 기자` : ''}` : ''; return w || n ? `<div class="by4" data-textfit="off">${w ? `<span>${esc(w)}</span>` : ''}${n ? `<b>${esc(n)}</b>` : ''}</div>` : ''; };
+  // 기사 머리 아래 한 줄: 언제 나온 소식인지(when이 없으면 가장 새 출처의 현지 날짜). 글쓴이 이름은 어디에도 싣지 않는다(12/30 20:01 석스님 "앤트로픽 석스 이런거 다 지워"). 만든 쪽 이야기(글쓴 AI, 함께 고른 수, 읽는 시간)도 싣지 않는다
+  const by = h => { const w = h.when || (ds => ds.length ? `${ymd(ds[ds.length - 1])} 소식` : '')((h.src || []).map(x => x.at).filter(Boolean).sort()); return w ? `<div class="by4" data-textfit="off"><span>${esc(w)}</span></div>` : ''; };
   // 영향을 받는 미국 기업. way는 '유리', '불리', '엇갈림' 셋 중 하나
   const firm = f => `<li class="w${{유리: 1, 불리: 2}[f.way] || 0}"><div class="fn" data-textfit="off"><i>${esc(f.way)}</i><b>${esc(f.name)}</b><small>${esc(f.t)}</small></div><p class="jp" data-textfit="off">${esc(f.why)}</p></li>`;
   const firms = (L, t) => (L || []).length ? `<section class="us4"><h2>${t}</h2><ul style="--n:${L.length}">${L.map(firm).join('')}</ul></section>` : '';
@@ -105,7 +105,7 @@
     return `<article class="s3 s4 pg4${side ? '' : ' solo'}" data-textfit="off">
       <p class="s3-back" data-textfit="off"><a href="#front/${d}">‹ ${S ? '표지' : '첫 장'}</a><span>${test}${day(d)}, ${S ? `${H.length}장 중 ${i + 1}장` : `${i + 1}위`}</span></p>
       ${S ? `<div class="pgb" aria-hidden="true">${H.map((_, k) => `<i${k <= i ? ' class="on"' : ''}></i>`).join('')}</div>` : ''}
-      <header class="ah4" data-textfit="off"><h1>${esc(h.title)}</h1><p>${esc(h.what || h.line)}</p>${by(S ? {reporter: S.reporter, beat: S.beat} : h)}</header>
+      <header class="ah4" data-textfit="off"><h1>${esc(h.title)}</h1><p>${esc(h.what || h.line)}</p>${S ? '' : by(h)}</header>
       <div class="mn4"><div class="tx4">${(h.text || []).map(p => `<tx-p role="paragraph">${brk(esc(p))}</tx-p>`).join('')}</div>${side ? `<div class="sd" style="--f:${((h.fig || {}).rows || []).length}">${side}</div>` : ''}</div>
       ${end ? '' : `<div class="bn4" data-textfit="off">${band.map(([t, p, q]) => `<section><h2>${t}</h2><p>${esc(p)}</p>${q ? `<small>${esc(q)}</small>` : ''}</section>`).join('')}</div>`}
       ${foot4(go(i - 1, H[i - 1] ? `‹ 앞 ${W}` : '‹ 처음'), h, go(i + 1, H[i + 1] ? `다음 ${W} ›` : '모두 읽음'))}
@@ -116,7 +116,7 @@
     const r = e.front.editorial, H = e.front.hot || [], d = dayOf(edDate(e)), T = r.essay || [...(r.text || []), ...(r.why || []).map(w => `${w.h}. ${w.p}`)];
     return `<article class="s3 s4 pg4 solo es4" data-textfit="off">
       <p class="s3-back" data-textfit="off"><a href="#front/${d}">‹ 첫 장</a><span>${test}${day(d)}, 하루 총평</span></p>
-      <header class="ah4" data-textfit="off"><h1>${esc(r.title)}</h1>${r.reporter ? `<div class="by4"><b>${esc(r.reporter)}</b></div>` : ''}</header>
+      <header class="ah4" data-textfit="off"><h1>${esc(r.title)}</h1></header>
       <div class="mn4"><div class="tx4">${T.map(p => `<tx-p role="paragraph">${lead(p)}</tx-p>`).join('')}</div></div>
       ${foot4(to(`#front/${d}`, '‹ 처음', '첫 장으로'), {}, H[0] ? to(`#front/${d}/1`, '1위 기사 ›', H[0].title) : '<span></span>')}
     </article>`;
