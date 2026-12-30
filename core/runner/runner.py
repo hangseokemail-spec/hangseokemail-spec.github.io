@@ -31,6 +31,9 @@
 """
 import argparse, concurrent.futures, contextlib, copy, datetime as dt, fcntl, fnmatch, glob, hashlib, json, os, re, shlex, shutil, signal, subprocess, sys, threading, time
 
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import pressure  # noqa: E402 — 화면과 로그인 먼저(12/30)
+
 KST = dt.timezone(dt.timedelta(hours=9))
 HERE = os.path.dirname(os.path.abspath(__file__))
 OWNER = 'hangseokemail-spec'
@@ -588,13 +591,6 @@ def defer_time(at, t):
 
 
 def mem_free_mb():
-    try:
-        return int(re.search(r'^MemAvailable:\s+(\d+)', open('/proc/meminfo').read(), re.M).group(1)) // 1024
-    except (OSError, AttributeError):
-        return None
-
-
-def mem_free_mb():
     """남은 메모리(MB, /proc/meminfo MemAvailable). 못 읽으면 0 — 작은 자리 둘째는 쉰다."""
     try:
         for line in open('/proc/meminfo'):
@@ -603,6 +599,24 @@ def mem_free_mb():
     except OSError:
         pass
     return 0
+
+
+def guard_cfg(now):
+    """화면과 로그인 먼저(pressure.py) 값. 없거나 off거나 아침 발행 창이면 None."""
+    g = SERVER.get('guard') or {}
+    if not g or g.get('off'):
+        return None
+    for w in (SERVER.get('heavy_guard') or {}).get('windows', []):
+        if ((now.weekday() + 1) % 7) in cron_parse('0 0 * * ' + w['days'])[4] and in_window(now, w['from'], w['to']):
+            return None
+    return g
+
+
+def guard_hold(job, g, busy):
+    """지금 시작하면 화면이 느려질 큰 작업인가. busy = pressure.tight(g)."""
+    if not g or is_light(job) or job['name'] in g.get('allow', []) or job['name'].startswith(('brief-', 'seokonomy-')):
+        return False
+    return busy or mem_free_mb() < min(job.get('mem_mb') or 100, g.get('need_max_mb', 400)) + g.get('reserve_mb', 150)
 
 
 def light_pass(job, js, sched, now):
@@ -1364,7 +1378,7 @@ def _cpu_sample(pgid, seen):
         pass
 
 
-def run_script(lines, cwd, env, timeout_min, logf, mem=None, nice=None):
+def run_script(lines, cwd, env, timeout_min, logf, mem=None, nice=None, guard=None, cap_mb=None):
     """(끝 상태, 마지막 줄들). mem(dict)이 있으면 rss_mb(가장 큰 프로세스)·cg_mb(묶음 전체 최고치)를 채운다."""
     script = 'set -eo pipefail\n' + '\n'.join(lines) + '\n'
     p = subprocess.Popen(['bash', '-c', script], cwd=cwd, env=env, stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
@@ -1374,6 +1388,9 @@ def run_script(lines, cwd, env, timeout_min, logf, mem=None, nice=None):
     peak = [0]
     stop = threading.Event()
 
+    watch = pressure.Watch(guard, p.pid, cg_dir(), cap_mb) if guard else None
+    over = []
+
     cpu_seen = {}   # pid → 본 가장 큰 utime+stime(틱) — 같은 프로세스 묶음(pgid = 작업 bash)만
 
     def sample():  # 묶음 전체 메모리(작업 + 실행기) 최고치 — 2초마다
@@ -1382,7 +1399,15 @@ def run_script(lines, cwd, env, timeout_min, logf, mem=None, nice=None):
             if v and v.strip().isdigit():
                 peak[0] = max(peak[0], int(v))
             _cpu_sample(p.pid, cpu_seen)
+            if watch and not over:
+                try:
+                    if watch.step() == 'cap':
+                        over.append(watch.peak)
+                except Exception as e:  # noqa: BLE001 — 지키기가 작업을 망치지 않게
+                    say('작업 지키기 건너뜀', str(e)[:120])
             stop.wait(2)
+        if watch:
+            watch.resume()
     sm = threading.Thread(target=sample, daemon=True)
     sm.start()
 
@@ -1403,7 +1428,9 @@ def run_script(lines, cwd, env, timeout_min, logf, mem=None, nice=None):
             if pid:
                 rc = p.returncode = os.waitstatus_to_exitcode(status)
                 break
-            if time.time() > end:
+            if over or time.time() > end + (watch.paused if watch else 0):
+                if watch:
+                    watch.resume()
                 os.killpg(p.pid, signal.SIGTERM)
                 time.sleep(10)
                 try:
@@ -1413,7 +1440,9 @@ def run_script(lines, cwd, env, timeout_min, logf, mem=None, nice=None):
                 pid, status, ru = os.wait4(p.pid, 0)
                 p.returncode = os.waitstatus_to_exitcode(status)
                 rc = 124
-                tail.append(f'시간 초과({timeout_min}분)')
+                tail.append(f'메모리 {over[0]}MB로 한도 {cap_mb}MB를 넘어 끊음' if over else f'시간 초과({timeout_min}분)')
+                if over and mem is not None:
+                    mem['over_cap'] = True
                 break
             time.sleep(0.5)
     except BaseException:   # TickHard 등 — 작업이 뒤에 남아 다음 차례와 겹치지 않게 묶음째 끝냄
@@ -1428,7 +1457,11 @@ def run_script(lines, cwd, env, timeout_min, logf, mem=None, nice=None):
     th.join(timeout=5)
     stop.set()
     sm.join(timeout=3)
+    if watch and watch.times:
+        logf.write(f'로그인이 느려져 {watch.times}번, 모두 {int(watch.paused)}초 세웠다가 이어 돌림\n')
     if mem is not None:
+        if watch:
+            mem.update({k: v for k, v in (('used_mb', watch.peak), ('paused_s', int(watch.paused))) if v})
         if ru is not None:
             mem['rss_mb'] = max(mem.get('rss_mb', 0), int(ru.ru_maxrss / 1024))
             got = ru.ru_utime + ru.ru_stime
@@ -1589,12 +1622,13 @@ def run_job(lane, job, why, slot, changed, no_push=False, push_branch=None):
                     logf.write('skip_if 검사 오류·시간 초과 — 엄격 잡이라 본 작업을 돌리지 않고 실패로 남김\n')
                     return {'ok': False, 'status': 'fail', 'note': 'skip_if 검사 오류', 'pushed': False}
             mem, ok0 = {}, oom_kills()
-            cut = heavy_cut(job, t0)
+            cut, gd = heavy_cut(job, t0), guard_cfg(t0)
             cut = cut if cut and cut[0] < job.get('timeout_min', 30) else None
-            rc, tail = run_script(job['cmd'], cwd, env, cut[0] if cut else job.get('timeout_min', 30), logf, mem, job.get('nice'))
+            rc, tail = run_script(job['cmd'], cwd, env, cut[0] if cut else job.get('timeout_min', 30), logf, mem, job.get('nice'), gd, job.get('mem_cap_mb') or (gd or {}).get('cap_mb'))
             ok1 = oom_kills()
-            oom = (ok0 is not None and ok1 is not None and ok1 > ok0) or rc in (137, -9)
-            if oom:
+            capped = mem.pop('over_cap', False)
+            oom = (ok0 is not None and ok1 is not None and ok1 > ok0) or rc in (137, -9) or capped
+            if oom and not capped:
                 tail.append('메모리 넘침(OOM)으로 끝남')
             if job.get('finally'):
                 run_script(job['finally'], cwd, env, 10, logf)
@@ -1619,7 +1653,7 @@ def run_job(lane, job, why, slot, changed, no_push=False, push_branch=None):
             note = '' if ok else (tail[-1] if tail else f'끝 상태 {rc}')[:160]
             logf.write(f'----- 끝: {"성공" if ok else "실패"} rc={rc} {cnote} 메모리 {mem}\n')
             return {'ok': ok, 'status': 'ok' if ok else ('oom' if oom else 'fail'), 'rc': rc, 'note': note,
-                    'pushed': pushed, 'mem': mem, 'oom': oom, **({'defer_to': cut[1]} if cut and rc == 124 and tail and tail[-1].startswith('시간 초과') else {})}
+                    'pushed': pushed, 'mem': mem, 'oom': oom, 'capped': capped, **({'defer_to': cut[1]} if cut and rc == 124 and tail and tail[-1].startswith('시간 초과') else {})}
         except Exception as e:  # 저장소 받기·올리기 실패 등
             logf.write(f'----- 실행기 오류: {mask(str(e))}\n')
             return {'ok': False, 'status': 'fail', 'rc': -1, 'note': mask(str(e))[:160], 'pushed': False}
@@ -1860,7 +1894,7 @@ def rec_finish(lane, job, why, slot, changed, res, t0):
             if js.get('oom_retry', 0) < SERVER.get('oom_retry', 1):
                 js['oom_retry'] = js.get('oom_retry', 0) + 1
                 js['fail_streak'] = max(0, js.get('fail_streak', 1) - 1)  # 다시 돌릴 것이니 실패로 세지 않음
-                nb = game_end(t1) if game_time(t1) else t1
+                nb = defer_time((SERVER.get('guard') or {}).get('retry_at', '21:00'), t1) if res.get('capped') else game_end(t1) if game_time(t1) else t1
                 js['pending'] = {'why': why, 'changed': changed, 'at': t1.isoformat(), 'retry': 'oom', 'not_before': nb.isoformat()}
                 if slot:
                     js['pending']['slot'] = slot.isoformat()
@@ -2454,6 +2488,10 @@ def _tick(lane, guard):
                 t_soft, names, full = time.time() + EVAL_SOFT, eval_order(jobs, sched.get(nx_key)), True
                 cut_at = None
                 busy_light = None if light else passing()
+                g_on, g_busy, held = guard_cfg(now), None, []
+                g_since = sched.get('guard_since')
+                if g_since and now - dt.datetime.fromisoformat(g_since) > dt.timedelta(minutes=(g_on or {}).get('hold_min', 20)):
+                    g_on = None     # 큰 작업을 안 돌려도 풀리지 않으면 작업 탓이 아님 — 하나는 내보냄
                 for name in names:
                     j = jobs[name]
                     ln = lane_of(j)
@@ -2532,7 +2570,20 @@ def _tick(lane, guard):
                                 pass
                         asks.append((j['name'], stamp, r))
                         continue
+                    if g_on and not is_light(j):
+                        g_busy = pressure.tight(g_on) if g_busy is None else g_busy
+                        if guard_hold(j, g_on, g_busy):   # 로그인이 느리거나 메모리가 모자람 — 줄에 그대로 두고 다음 1분에
+                            js.clear()
+                            js.update(snap)
+                            held.append(name)
+                            full = False
+                            continue
                     cands.append(cand_key(j, js, r, now, light, front_turn) + (r,))
+                if held:
+                    sched.setdefault('guard_since', now.isoformat())
+                    say(f'화면 먼저 — 큰 작업 {len(held)}개를 다음 차례로 미룸: ' + ', '.join(held[:5]))
+                elif g_since and not light:
+                    sched.pop('guard_since', None)
                 if not light:
                     sched['last_tick'] = now.isoformat()     # 큰 자리가 살아서 차례를 본 때(light_pass가 봄)
                 if full:     # 다 본 때만 — 못 본 작업의 지나간 시각을 다음에 줍게

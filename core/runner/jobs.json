@@ -12190,7 +12190,7 @@
    ],
    "where": "server",
    "where_why": "비공개 카드(seoks-ledger radar/cards_api·calls_ko)를 읽어 공개판만 허브에 — 키 없음, AI 0",
-   "mem_mb": 150,
+   "mem_mb": 650,
    "light_if": {
     "stale_min": 60,
     "free_mb": 450,
@@ -14347,7 +14347,7 @@
    },
    "where": "server",
    "where_why": "시세 풀(현재가)을 읽고 야후는 서버에서 하루 한 번만",
-   "mem_mb": 150,
+   "mem_mb": 630,
    "mem_src": "추정(yfinance·pandas, 137종목 차례로)",
    "note": "수치 자동화 5(12/9 B 실행기, 제미나이 조사 20261208-gem-revisions-source: 무료 최선 = yfinance): TOP100 100 + 레이더 명부 137곳(겹침 빼고 137) → core/data/yf_est.json(종목마다 기간 0q·+1q·0y·+1y 원값 + 코드 파생 칸 fpe·egt·rev30·trend30_pct·tgt·n). 종목당 3초, 429가 3번 이어지면 그날 멈추고 받은 것만. 07:45 gaps-fill-top100이 TOP100 빈 칸 fpe·egt·tgt만 이 파일로 채움(src pool:yf_est). 그림자 원천(consumers.json yf_est) — 비공식 길이라 약관·차단 위험(제미나이 risk 1~4), 막히면 Finnhub 무료 /stock/price-target(tgt)로 대체. 12/9 컨센서스 이력: run마다 종목별 eps1y·rev30·sales1y·tgt를 공동 장부 yf_est:<티커>:<칸>에 하루 한 줄씩(덮어쓰기 없음, 서버 data/series — 커밋 대상 아님) · 12/10 B 실행기 [추정 — 커밋 시각 기준]: 07:20 시각이 아침 줄에 밀려 08:1x~08:27 허브 저장소를 붙들어 brief-lock이 못 돎 → 08:45로(브리프 공개 뒤). 07:45 gaps-fill-top100은 전날 파일을 읽음(그림자 원천) · 12/24 금융 신선도: 허브 기본 사본을 길게 쥠(sp500 11:5x~12:10에 다른 허브 작업·log-tail 멈춤) → 제 사본(yf)",
    "need_1201": "아니오",
@@ -14387,7 +14387,8 @@
    },
    "where": "server",
    "where_why": "시세 풀(현재가)을 읽고 야후는 서버에서 하루 한 번만",
-   "mem_mb": 150,
+   "mem_mb": 920,
+   "mem_cap_mb": 1100,
    "mem_src": "추정(yfinance·pandas, 약 370종목 차례로)",
    "note": "석코노미 v2.1 판정 1(12/13 수신기 — B 대안 채택, B 실행기): yf_est 명부(TOP100·레이더 133곳)만으로는 next_scan 판정 업종 65곳 중 51곳이 '가격만'이라 S&P 500 나머지(chart/db/sp500.csv에서 앞 명부를 뺀 약 370종목)를 따로 받는다 → core/data/yf_est_sp500.json(+1y 행·파생 칸만, 받은 날 got, 못 받은 날은 5일 안 지난 값을 carried로). 본 yf-est(08:45) 뒤 09:40 — 같은 야후 길을 겹쳐 두드리지 않게. 종목당 3초(약 25~35분), 429 세 번이면 그날 멈추고 받은 것만. 공동 장부 이력도 같이(yf_est:<티커>:<칸>). 읽는 쪽: next_scan(--est2)·week_pool lead_vs_est가 두 파일을 합쳐 읽음(yf_est.json 우선). 토 07:00 seokonomy-pool은 금 09:40 판을 읽는다. 켜짐 확인은 전략실 · 두 번째 시각(12/13): --max-sec 3000(50분)에서 받은 것까지 쓰고 끝냄, 제한 60분, 전부 실패면 rc 1, 읽는 쪽은 got 5일 안만 · 12/24 금융 신선도: 허브 기본 사본을 길게 쥠(sp500 11:5x~12:10에 다른 허브 작업·log-tail 멈춤) → 제 사본(yf)",
    "need_1201": "아니오",
@@ -20935,6 +20936,28 @@
   }
  ],
  "server": {
+  "guard": {
+   "about": "12/30 화면과 로그인 먼저(core/runner/pressure.py): 로그인이 느리고 서버가 눌리면 큰 작업을 새로 시작하지 않고(최대 hold_min분), 도는 작업은 pause_s초 세웠다 run_s초 돌림. 작업 하나가 cap_mb(작업 칸 mem_cap_mb 먼저)를 넘으면 끊고 retry_at에 한 번 다시. 아침 발행 창에는 쉼. 끄기는 off: true",
+   "mem_pct": 10,
+   "mem_hard_pct": 40,
+   "io_pct": 30,
+   "slow_s": 1.5,
+   "hold_min": 20,
+   "reserve_mb": 150,
+   "need_max_mb": 400,
+   "pause_from_mb": 100,
+   "pause_s": 15,
+   "run_s": 15,
+   "pause_max_s": 240,
+   "cap_mb": 800,
+   "retry_at": [
+    "01:40",
+    "21:30"
+   ],
+   "allow": [
+    "deploy-site"
+   ]
+  },
   "heavy_guard": {
    "windows": [
     {
@@ -20963,14 +20986,14 @@
   ],
   "mem": {
    "night": {
-    "high": "1250M",
-    "max": "1400M"
+    "high": "1000M",
+    "max": "1200M"
    },
    "game": {
     "high": "620M",
     "max": "700M"
    },
-   "about": "늘 약 1.4GB(12/11 석스님 — 게임 시간 묶음 끔). game 값은 game_hours를 되살릴 때만 씀"
+   "about": "12/30: 1250/1400에서 줄임 — 작업들이 메모리를 다 써서 로그인과 화면이 20초씩 멈춤. 나머지 900MB는 화면을 주는 서비스 몫. 12/11 석스님 — 게임 시간 묶음 끔. game 값은 game_hours를 되살릴 때만 씀"
   },
   "morning": {
    "from": "05:55",
