@@ -1,15 +1,21 @@
 {
- "at": "2026-12-31T08:46+09:00",
+ "at": "2026-12-31T08:52+09:00",
  "state": "고장",
  "warn_min": 30,
  "alarm_min": 45,
- "waiting": 6,
+ "waiting": 5,
  "late": [
   {
    "job": "wealth-duel",
    "why": "cron",
    "since": "2026-12-31T07:28+09:00",
-   "min": 77
+   "min": 83
+  },
+  {
+   "job": "wealth-perf",
+   "why": "cron",
+   "since": "2026-12-31T08:16+09:00",
+   "min": 35
   }
  ],
  "letter_at": "2026-12-31T07:25+09:00"
