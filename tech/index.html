@@ -8,12 +8,12 @@
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@900&display=swap">
 <link rel="stylesheet" href="/core/ui/tokens.css">
-<link rel="stylesheet" href="app.css?v=10">
+<link rel="stylesheet" href="app.css?v=11">
 </head>
 <body>
 <header>
   <a class="home" href="/" aria-label="가판대로">가판대</a>
-  <h1>기술적 분석</h1>
+  <h1></h1>
   <button id="open" type="button">회사 고르기</button>
   <span id="asof"></span>
 </header>
@@ -24,14 +24,18 @@
     <input id="q" type="search" placeholder="회사 이름이나 티커" autocomplete="off" spellcheck="false" aria-label="회사 찾기">
     <h2 id="dh"></h2>
     <div id="dist"></div>
-    <div id="lh"><span>자리가 바뀐 지 짧은 순</span><span>색 띠는 지난 1년의 자리</span><small><i>1년 전</i><i>지금</i></small></div>
+    <div id="lh"><span>이름순</span><span>색 띠는 200일선 기준</span><small><i>1년 전</i><i>지금</i></small></div>
     <ul id="list"></ul>
   </aside>
   <main id="main"><p class="load">자료를 불러오는 중입니다.</p></main>
 </div>
-<dialog id="help" aria-label="자리 이름의 뜻"></dialog>
-<script src="app.js?v=10"></script>
+<dialog id="help" aria-label="보조지표와 차트 설명"></dialog>
+<section id="candidates" hidden aria-label="후보" data-source="data/signals.json">
+  <h2>후보</h2><ul></ul>
+</section>
+<script src="guides.js?v=11"></script>
+<script src="app.js?v=11"></script>
 <!-- 글자 맞춤(양쪽 정렬 + 줄마다 글자 사이 고르게) — 공용 core/ui/textfit.js, 지우지 마세요 -->
-<script src="/core/ui/textfit.js?v=17" data-engine="even" data-words data-all data-skip="#side,#chart,.tile,.turn,.opt,#help table" defer></script>
+<script src="/core/ui/textfit.js?v=17" data-engine="even" data-words data-all data-skip="#side,#chart,.tile,#notes,#help" defer></script>
 </body>
 </html>
