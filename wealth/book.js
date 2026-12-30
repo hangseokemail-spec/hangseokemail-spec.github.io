@@ -42,7 +42,7 @@ export function maNote(text, t) {
   return s.replace(MA_RE, (all, n, off) => (MA_OTHER.test(s.slice(Math.max(0, off - 14), off)) ? all : maPhrase(n, r)));
 }
 let early = null;
-const askBook = () => fetch('/api/wealth/book', { cache: 'no-store' });
+const askBook = () => fetch('/api/wealth/book', { cache: 'no-store', signal: AbortSignal.timeout(20000) }); /* 답 없는 서버를 끝없이 기다리지 않게 */
 /* 로그인을 되살리는 동안 장부를 미리 받아 둠(12/25 첫 숫자를 앞당김). 30초 안에 처음 한 번만 쓰고, 그 사이 무엇이든 저장하면 버린다 */
 export function warmBook() { early = { at: Date.now(), r: askBook() }; early.r.catch(() => {}); return early.r.then((r) => (r.ok ? r.clone().json() : null)).then((j) => j?.book || null).catch(() => null); }
 export async function getBook() {

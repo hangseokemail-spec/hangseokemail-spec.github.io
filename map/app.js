@@ -27,27 +27,25 @@ function toMap(o) {
     x: { byId, edges: o.edges, life: o.life, seats: o.seats, rules: o.rules, matIds: o.mats.map(m => m[1]), dirs: o.dirs, order: o.order, history: o.history, feed: o.feed || [], evo: o.live.evo, plan: o.plan, macro: o.macro, mem, memuse: o.memuse, built: o.built, say: o.say, steps: o.steps, sig: o.sig, move: o.move, health: o.health } };
 }
 const show = o => { const c = o.nodes.find(n => n.id === 'acct'); if (/꺼짐/.test(c?.now?.a || '')) o.turn[2].t = '저절로 열기는 꺼짐'; o.turn[2].go = 'app:acct'; $('#gate').hidden = true; $('#app').hidden = false; window.MAP = toMap(o); window.drawMap(); };
-const ask = t => { $('#app').hidden = true; $('#gate').hidden = false; $('#gmsg').textContent = t || ''; };
+const door = window.SeoksDoor.keep({ open: () => load(), paint(s, say, busy) {
+  $('#app').hidden = true; $('#gate').hidden = false; $('#gate label').hidden = $('#pw').hidden = !!busy; $('#pw').required = !busy;
+  $('#how').innerHTML = busy; $('#how').hidden = !busy; $('#gate button').textContent = busy ? '지금 다시 열기' : '열기'; $('#gmsg').textContent = say;
+} });
 async function load() {
   if (window.FMAP) return show(window.FMAP);
-  let r; try { r = await fetch('/api/radar/map', { cache: 'no-store' }); } catch { return ask('인터넷 연결을 확인하고 다시 열어 주세요.'); }
-  if (r.status === 401) return ask();
+  let r; try { r = await fetch('/api/radar/map', { cache: 'no-store', signal: AbortSignal.timeout(20000) }); } catch { return door.at(navigator.onLine === false ? 'net' : 'busy'); }
+  if (r.status === 401) return door.at('lock');
   const j = await r.json().catch(() => null);
-  if (!r.ok || !j?.map) return ask('노선도 자료를 받지 못했습니다. 잠시 뒤 다시 열어 주세요.');
-  show({ ...j.map, health: j.health });
+  if (!r.ok || !j?.map) return door.at('busy');
+  $('#pw').value = ''; show({ ...j.map, health: j.health });
 }
-$('#gate').addEventListener('submit', async e => {
-  e.preventDefault(); const b = $('#gate button'); b.disabled = true;
-  try { const r = await fetch('/api/radar/login', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ pw: $('#pw').value }) }), j = await r.json().catch(() => ({})); if (r.ok) { $('#pw').value = ''; await load(); } else $('#gmsg').textContent = j.error || '비밀번호가 달라요'; }
-  catch { $('#gmsg').textContent = '인터넷 연결을 확인하고 다시 눌러 주세요.'; }
-  b.disabled = false;
-});
+$('#gate').addEventListener('submit', async e => { e.preventDefault(); const b = $('#gate button'); b.disabled = true; await door.push($('#pw').value); b.disabled = false; });
 load();
 /* 열어 둔 화면도 1분마다 상태만 다시 읽는다. 노선도 자체가 새로 나왔으면 첫 화면을 볼 때만 새로 연다 */
 let miss = 0;
 async function beat() {
   if (window.FMAP || !window.MAPLIVE || $('#app').hidden || document.hidden) return;
-  let j; try { const r = await fetch('/api/radar/map?only=health', { cache: 'no-store' }); if (r.status === 401) return ask(); j = r.ok ? await r.json() : null; } catch { j = null; }
+  let j; try { const r = await fetch('/api/radar/map?only=health', { cache: 'no-store' }); if (r.status === 401) return door.at('lock'); j = r.ok ? await r.json() : null; } catch { j = null; }
   const b = j?.built || j?.map?.built;
   if (b && b !== window.MAP.x.built && !$('#sheet').open && ['', '#now'].includes(location.hash)) return location.reload();
   miss = j ? 0 : miss + 1;

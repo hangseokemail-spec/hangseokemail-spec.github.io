@@ -74,7 +74,7 @@ body.tall #more .holes{display:grid;grid-template-columns:repeat(3,1fr);gap:4px 
 .chips.col2{gap:4px}.chips.col2 button{height:1.7em}
 /* ── 글로 짜는 화면 ── */
 [hidden]{display:none!important}
-#gate{max-width:340px;margin:22vh auto 0;padding:0 20px;display:grid;gap:12px;font-size:17px}#gate h1{font-size:30px}#gate input{height:48px;border:1.5px solid var(--ink);border-radius:6px;padding:0 12px;font-size:17px}#gate button{height:48px;background:var(--ink);color:#fff;border-radius:6px;text-align:center;font-weight:700}#gmsg{color:var(--mute);min-height:1.5em}
+#gmsg{color:#b3261e!important}#gate{max-width:340px;margin:22vh auto 0;padding:0 20px;display:grid;gap:12px;font-size:17px}#gate h1{font-size:30px}#gate input{height:48px;border:1.5px solid var(--ink);border-radius:6px;padding:0 12px;font-size:17px}#gate button{height:48px;background:var(--ink);color:#fff;border-radius:6px;text-align:center;font-weight:700}#gmsg{color:var(--mute);min-height:1.5em}
 .top{flex-wrap:wrap}nav{flex-wrap:wrap;gap:6px}nav button{padding:0 calc(11px*var(--u))}
 #map.txt{overflow:auto;padding:0 calc(32px*var(--u)) 6px;font-size:calc(17px*var(--u))}
 #map.txt>*{position:static}

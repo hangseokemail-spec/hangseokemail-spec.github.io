@@ -12,7 +12,7 @@
 <title>상황실</title>
 <link rel="preconnect" href="https://cdn.jsdelivr.net">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
-<link rel="stylesheet" href="wr.css?v=80">
+<link rel="stylesheet" href="wr.css?v=81">
 <link rel="stylesheet" href="flow.css?v=5">
 <link rel="stylesheet" href="me.css?v=6">
 <link rel="stylesheet" href="fuel.css?v=7">
@@ -25,9 +25,9 @@
   <form id="lockf" class="lockcard" autocomplete="off">
     <div class="lockpic" aria-hidden="true"></div>
     <h1>상황실</h1>
-    <p class="lockp">석스님만 들어오는 방입니다. 실적 레이더·자산관리사와 같은 비밀번호를 넣으면 이 기기를 1년 동안 기억합니다.</p>
+    <p class="lockp" id="lockp"></p>
     <input id="pw" type="password" inputmode="text" placeholder="비밀번호" autocomplete="current-password" aria-label="비밀번호">
-    <button type="submit">들어가기</button>
+    <button type="submit" id="lockb">들어가기</button>
     <p id="lockmsg" class="lockmsg" role="status"></p>
   </form>
 </div>
@@ -135,7 +135,8 @@
 <script src="flow.js?v=7" defer></script>
 <script src="say.js?v=2" defer></script>
 <script src="seats.js?v=1" defer></script>
-<script src="wr.js?v=122" defer></script>
+<script src="/core/ui/door.js?v=1" defer></script>
+<script src="wr.js?v=123" defer></script>
 <!-- 글자 맞춤(양쪽 정렬 + 줄마다 글자 사이 고르게) — 공용 core/ui/textfit.js, 지우지 마세요 -->
 <script src="/core/ui/textfit.js?v=4" data-all data-skip=".mc,.map,.orbit,.scene,.blockband,.tabs,.top,.rc,.cmd,.mcard label,.toast,.mhead,.mstage,.mrow,.mlog,.side" defer></script>
 </body>
