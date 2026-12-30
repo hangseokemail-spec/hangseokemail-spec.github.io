@@ -136,3 +136,4 @@
 /* 휴대폰: 종이가 닿는 이는 종이의 표식과 겹치니 제 표식을 뺀다 */
 .ch.goal2:not(.sel) .tag{display:none!important}
 @media (max-height:860px) and (min-width:901px){.mgoing .mr.mr:not(.end) .mteam{margin:0 -7px 0 -5px}}.tight .mr.mr:not(.end) .mteam{margin:0 -7px 0 -5px}
+a.mgo{display:grid;place-items:center;text-decoration:none}a.mq2{text-decoration:none}.mtd b{flex:1}

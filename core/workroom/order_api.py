@@ -834,7 +834,7 @@ def _b_inbox_beats():
     seen = {}
     try:
         r = subprocess.run(['git', '-c', 'safe.directory=*', '-C', _HUB, 'log', '--since=26 hours ago', '--format=@%ct', '--name-only',
-                            '--diff-filter=A', '--', 'core/b/inbox'], capture_output=True, text=True, timeout=8)
+                            '--no-renames', '--diff-filter=A', '--', 'core/b/inbox'], capture_output=True, text=True, timeout=8)
         ct = 0
         for ln in (r.stdout or '').splitlines():
             if ln.startswith('@'):
@@ -849,7 +849,9 @@ def _b_inbox_beats():
             name = os.path.basename(f)
             rel = 'core/b/inbox/' + (box + '/' if box else '') + name
             try:
-                t = datetime.fromtimestamp(seen.get(rel) or os.path.getmtime(f), KST)
+                if rel not in seen:   # 커밋된 지 하루가 넘은 것. 파일 시각은 저장소를 새로 받은 때라, 그걸 쓰면 12/21 일이 오늘 소식처럼 나온다(12/30)
+                    continue
+                t = datetime.fromtimestamp(seen[rel], KST)
                 head = open(f, encoding='utf-8').read(3000)
             except OSError:
                 continue
