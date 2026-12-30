@@ -5,6 +5,7 @@
 
   POST /v1/messages                                 Claude 모양 그대로(흘려받기 됨). 앱의 첫 회사가 openai면 같은 모양으로 바꿔 답한다
   POST /openai/v1/responses                         오픈AI 모양 그대로(흘려받기 없음)
+  POST /openai/v1/embeddings                        검색용 벡터
   POST /google/v1beta/models/<모델>:generateContent  구글 모양 그대로
   GET  /health · GET /status                        살아 있나 · 남은 돈과 앱별 쓴 돈(키 값 없음)
 
@@ -26,6 +27,7 @@ UP = {'claude': os.environ.get('GATE_UP_CLAUDE') or 'https://api.anthropic.com',
       'openai': os.environ.get('GATE_UP_OPENAI') or 'https://api.openai.com',
       'google': os.environ.get('GATE_UP_GOOGLE') or 'https://generativelanguage.googleapis.com'}
 MAX_BODY = 16_000_000
+EMBED = 'text-embedding-3-small'
 DEAD_SEC = 600          # 거절된 키는 10분 동안 건너뛴다
 SEARCH_USD = 0.01       # 클로드 웹 검색 한 번
 LOCK = threading.RLock()
@@ -189,6 +191,9 @@ def price(engine, model, u, c):
         i, o = u.get('input_tokens') or 0, u.get('output_tokens') or 0
         cw, cr = u.get('cache_creation_input_tokens') or 0, u.get('cache_read_input_tokens') or 0
         extra = SEARCH_USD * ((u.get('server_tool_use') or {}).get('web_search_requests') or 0)
+    elif engine == 'openai' and model == EMBED:
+        i = u.get('prompt_tokens') or u.get('total_tokens') or 0
+        o = cw = cr = extra = 0
     elif engine == 'openai':
         d = u.get('input_tokens_details') or {}
         cr, cw = d.get('cached_tokens') or 0, d.get('cache_write_tokens') or 0
@@ -203,7 +208,7 @@ def price(engine, model, u, c):
 def log(app, engine, key, model, u, c):
     i, o, cw, cr, usd = price(engine, model, u or {}, c)
     write({'at': CA.now().isoformat(timespec='seconds'), 'app': app, 'job': 'gate', 'label': 'gate', 'engine': engine, 'model': model,
-           'key': key, 'bucket': 'gyeol-ai' if app == 'gyeol' else 'ask', 'batch': False, 'in': i, 'out': o, 'cw': cw, 'cr': cr, 'usd': round(usd, 6)})
+           'key': key, 'bucket': 'gyeol-ai' if app == 'gyeol' else 'ask', 'batch': False, 'in': i, 'out': o, 'cw': cw, 'cr': cr, 'usd': round(usd, 8 if model == EMBED else 6)})
 
 
 def open_up(engine, path, body, headers, c):
@@ -365,15 +370,28 @@ class H(BaseHTTPRequestHandler):
             raise Stop(400, 'invalid_request_error', '보낸 모양이 틀림')
         g = re.fullmatch(r'/google(/v1beta/models/([\w.-]+):generateContent)', self.path)
         check_app(app, a)
+        embed = self.path == '/openai/v1/embeddings'
+        allowed = a.get('allowed_models_by_path')
+        if (allowed is None and embed) or (allowed is not None and self.path not in allowed):
+            raise Stop(403, 'permission_error', f'앱 {app}이 쓸 수 없는 길')
+        if not isinstance(body, dict):
+            raise Stop(400, 'invalid_request_error', '보낸 모양이 틀림')
+        model = g[2] if g else body.get('model')
+        if embed != (model == EMBED):
+            raise Stop(400, 'invalid_request_error', '길과 모델이 맞지 않음')
+        if allowed is not None and model not in allowed[self.path]:
+            raise Stop(403, 'permission_error', f'앱 {app}이 이 길에서 쓸 수 없는 모델')
         if self.path == '/v1/messages':
             return self.messages(c, app, a, body)
-        if self.path == '/openai/v1/responses':
-            engine, path, model = 'openai', '/v1/responses', body.get('model')
+        if embed:
+            engine, path = 'openai', '/v1/embeddings'
+        elif self.path == '/openai/v1/responses':
+            engine, path = 'openai', '/v1/responses'
             if body.get('stream') or body.get('background'):
                 raise Stop(400, 'invalid_request_error', '오픈AI 길은 흘려받기와 뒤에서 돌리기를 받지 않음')
             body['store'] = False
         elif g:
-            engine, path, model = 'google', g[1], g[2]
+            engine, path = 'google', g[1]
         else:
             raise Stop(404, 'not_found_error', '없는 길')
         if engine not in a['engines']:
