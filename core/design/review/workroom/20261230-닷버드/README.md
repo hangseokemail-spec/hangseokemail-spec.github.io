@@ -23,7 +23,7 @@ glbBody('body/bird.glb', { name: 'bird', mat: birdSkin, wing: true });
 
 ## 뼈
 
-- **닷**: hip(공 한가운데), ball, body, head, face, tail0~2. face는 head 아래에 달았다. hip에 바로 달면 고개를 숙이거나 갸웃하는 값이 눈에 전해지지 않기 때문이다. body와 head도 공 한가운데에 있어 고개를 돌려도 눈이 공에서 떨어지지 않는다. tail0~2는 더듬이다. 팔, 다리, 귀, 안경 뼈는 없다.
+- **닷**: hip(공 한가운데), ball, body, head, face, tail0~2. face는 head 아래에 달았다. hip에 바로 달면 고개를 숙이거나 갸웃하는 값이 눈에 전해지지 않기 때문이다. body와 head도 자리가 공 한가운데라서 고개를 돌려도 눈이 공에서 떨어지지 않는다. tail0~2는 더듬이다. 팔, 다리, 귀, 안경 뼈는 없다.
 - **버드**: hip, body, head, earL/R, armL/R, handL/R, legL/R, footL/R, tail0~2는 앞선 캐릭터와 같다. foreL/R, tail3, glasses는 없다. 귀, 팔, 손 뼈는 자리만 있고 붙은 살이 없다.
 - **버드의 날개**는 wingL/R이라는 뼈를 따로 두었다. 팔 뼈에 붙이면 생각하거나 글을 쓸 때마다 날개가 들리기 때문이다. 이 뼈는 재질이 움직이므로 전략팀이 더 할 일은 없다.
 
