@@ -1010,6 +1010,69 @@ class Dangol:
         return True
 
 
+# 12/30 13:12 석스님 "상황실 로그인이 잘 안되고 있음": 느린 요청이 640개 쌓여 로그인까지 답을 못 했다.
+# 로그인 길은 늘 자리를 두고, 나머지는 한꺼번에 MAX_BUSY까지만 받고 넘치면 바로 503(화면이 스스로 다시 묻는다)
+MAX_BUSY, MAX_ALL = 24, 80
+DOOR = ('/radar/login', '/radar/me', '/radar/passwd', '/radar/health')
+
+
+class Server(http.server.ThreadingHTTPServer):
+    daemon_threads = True
+    request_queue_size = 64
+
+    def __init__(self, *a):
+        self.room = threading.BoundedSemaphore(MAX_ALL)
+        super().__init__(*a)
+
+    def process_request(self, request, client_address):
+        if not self.room.acquire(blocking=False):
+            return self.shutdown_request(request)
+        try:
+            super().process_request(request, client_address)
+        except BaseException:
+            self.room.release()
+            raise
+
+    def process_request_thread(self, request, client_address):
+        try:
+            super().process_request_thread(request, client_address)
+        finally:
+            self.room.release()
+
+
+def guarded(H):
+    busy = threading.BoundedSemaphore(MAX_BUSY)
+
+    class G(H):
+        timeout = 30   # 끊긴 상대를 붙들고 있지 않게(소켓 읽고 쓰기에만)
+
+        def _in(self, go):
+            if self.path.split('?')[0].rstrip('/').endswith(DOOR):
+                return go()
+            if not busy.acquire(blocking=False):
+                return self._send(503, {'ok': False, 'retry': True, 'error': '서버가 바빠 잠시 뒤 다시 시도'}, {'Retry-After': '10'})
+            try:
+                return go()
+            finally:
+                busy.release()
+
+        def do_GET(self):
+            return self._in(super().do_GET)
+
+        def do_POST(self):
+            return self._in(super().do_POST)
+    return G
+
+
+def few_arenas():
+    """스레드마다 메모리 창고를 따로 두지 않게(glibc). 작은 서비스 한도 안에서 덜 부풀게 한다."""
+    try:
+        import ctypes
+        ctypes.CDLL(None).mallopt(-8, 2)
+    except Exception:  # noqa: BLE001
+        pass
+
+
 def serve(store, port, allow_origin, gate=None, vault=None):
     vault = vault or Vault(store.state)
     open_meter = OpenMeter(store.state)
@@ -1070,6 +1133,8 @@ def serve(store, port, allow_origin, gate=None, vault=None):
                     n = min(int(self.headers.get('Content-Length') or 0), 20000)
                     body = json.loads(self.rfile.read(n).decode('utf-8', 'replace') or '{}') or {}
                     return self._send(200, WORKROOM.scan_in(store.L, body, self.headers.get('X-Radar-Client-IP') or self.client_address[0]))
+                except WORKROOM.Busy:
+                    return self._send(503, {'ok': False, 'retry': True, 'error': '서버가 바빠 잠시 뒤 다시 시도'})
                 except Exception as e:  # noqa: BLE001
                     return self._send(400, {'ok': False, 'error': str(e)[:80] if isinstance(e, WORKROOM.Reject) else f'받지 못함({type(e).__name__})'})
             if method == 'POST' and path.rstrip('/').endswith('/workroom/beat') and WORKROOM is not None:
@@ -1669,7 +1734,7 @@ def serve(store, port, allow_origin, gate=None, vault=None):
         def log_message(self, fmt, *args):  # 요청 기록은 짧게(키·원문·비밀번호 없음)
             sys.stderr.write(f'{now():%H:%M:%S} {fmt % args}\n')
 
-    srv = http.server.ThreadingHTTPServer(('127.0.0.1', port), H)
+    srv = Server(('127.0.0.1', port), guarded(H))
     if store.push:
         def loop():
             while True:
@@ -1697,6 +1762,7 @@ def main():
     a = ap.parse_args()
     global KEY_FILE
     KEY_FILE = a.key_file
+    few_arenas()
     store = Store(a.ledger, a.state, a.cap, a.push)
     if a.once:
         code, obj = explain(store, a.once[0], int(a.once[1]))
