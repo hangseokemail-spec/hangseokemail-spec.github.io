@@ -1,6 +1,6 @@
 {
  "device": "home-desktop-knu9eat",
- "at": "2026-12-31T07:57:53+09:00",
+ "at": "2026-12-31T08:04:09+09:00",
  "kind": "집 PC",
  "rank": 1,
  "public_only": false,
@@ -14,8 +14,8 @@
  "cpu": 12,
  "ram_gb": 31.6,
  "runner": true,
- "hub": "96b17c077",
- "hub_at": "2026-12-31T07:57:28+09:00",
+ "hub": "846edd218",
+ "hub_at": "2026-12-31T08:02:35+09:00",
  "pool_ok": false,
  "pool_at": "2026-12-30T20:10:45+09:00",
  "pool_why": "KeyError: 'pool-index.json'"
