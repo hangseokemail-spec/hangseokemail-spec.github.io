@@ -1,14 +1,7 @@
 {
  "about": "신호줄 감시(서버 signal-watch) 편지 상태 — core/signal/README.md",
- "updated": "2026-12-31T07:21:05+09:00",
+ "updated": "2026-12-31T08:06:29+09:00",
  "letters": {
-  "core/b/inbox/20261227-1000-해석실-eval-20261227.md": {
-   "app": "b",
-   "status": "deferred",
-   "at": "2026-12-27T10:02:45+09:00",
-   "not_before": "2026-12-28T20:00:00+09:00",
-   "note": "계정 B 쉼 창"
-  },
   "core/signal/hq/inbox/20261227-1011-gemchat-결과.md": {
    "app": "hq",
    "status": "deferred",
@@ -501,6 +494,13 @@
    "app": "hq",
    "status": "deferred",
    "at": "2026-12-31T07:21:05+09:00",
+   "not_before": "2026-12-31T08:45:00+09:00",
+   "note": "발행 창"
+  },
+  "core/signal/hq/inbox/20261231-0732-서버-보관-75.md": {
+   "app": "hq",
+   "status": "deferred",
+   "at": "2026-12-31T08:06:29+09:00",
    "not_before": "2026-12-31T08:45:00+09:00",
    "note": "발행 창"
   }
