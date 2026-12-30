@@ -8718,11 +8718,7 @@
    },
    "env": [
     "EIA_API_KEY"
-   ],
-   "home_first": true,
-   "home_why": "12/25 서버 IP가 api.eia.gov에서 403, FRED 길도 404 — 집 PC는 다른 IP. 집에 EIA_API_KEY가 없으면 집은 건너뛰고 서버",
-   "enabled": false,
-   "fin_stop": "2026-12-28T20:07+09:00"
+   ]
   },
   {
    "name": "catalog",

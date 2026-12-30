@@ -196,6 +196,29 @@ def parse_leaf(page):
     return got
 
 
+HUB_CODE = {'WCESTUS1': 'crude-stocks', 'WCSSTUS1': 'strategic-reserve', 'WGTSTUS1': 'gasoline-stocks',
+            'WDISTUS1': 'distillate-stocks', 'WCRFPUS2': 'crude-production', 'WPULEUS3': 'refinery-utilization'}
+
+
+def hub_rows(sid, old):
+    """12/30: EIA가 이 자리를 막을 때의 첫 예비. Agent Data Hub가 EIA 값을 같은 계열, 주, 단위로 다시 나눠 준다.
+    키 없이 달 2,000번까지 무료(약관 api.agentdatahub.de/terms), EIA 값은 퍼블릭 도메인. 우리는 한 회차에 6번.
+    12/30에 2003년부터의 1,251주를 여섯 계열 모두 견줘 다른 값 0. 개인이 운영하는 곳이라 join_public이 지난 네 주와 맞는지 늘 본다."""
+    url = f'https://api.agentdatahub.de/api/v1/series/f.us-oil-supply-weekly.{HUB_CODE[sid]}?limit=2500&format=csv'
+    req = urllib.request.Request(url, headers={'User-Agent': 'seoks feed_eia/1'})   # 연락처(EIA_CONTACT)는 EIA에만 보낸다
+    CALLS['hub'] = CALLS.get('hub', 0) + 1
+    with urllib.request.urlopen(req, timeout=25) as r:
+        lines = r.read().decode('utf-8', 'replace').splitlines()
+    if not lines or lines[0].split(',')[:2] != ['t', 'value']:
+        raise RuntimeError('Agent Data Hub 칸 이름이 바뀜')
+    got = {}
+    for ln in lines[1:]:
+        c = ln.split(',')
+        if len(c) >= 2 and len(c[0]) == 10 and c[0] >= START and fnum(c[1]) is not None:
+            got[c[0]] = fnum(c[1])
+    return join_public(got, old, 'Agent Data Hub')
+
+
 def leaf_rows(sid, old):
     """12/26 — EIA 공개 시계열 화면(키 없음). 같은 id·주·단위에 2003년 앞까지 다 있다. api.eia.gov가 막힌 자리의 첫 예비."""
     url = f'https://www.eia.gov/dnav/pet/hist/LeafHandler.ashx?f=W&n=PET&s={sid}'
@@ -204,22 +227,6 @@ def leaf_rows(sid, old):
     with urllib.request.urlopen(req, timeout=25) as r:
         page = r.read().decode('utf-8', 'replace')
     return join_public({k: v for k, v in parse_leaf(page).items() if k >= START}, old, 'EIA 화면')
-
-
-def fred_rows(sid, old):
-    """그다음 예비: FRED가 같은 EIA 주간 계열을 같은 id·같은 주(금요일)·같은 단위로 올린다. 키 없이 fredgraph.csv, 최근 2년만."""
-    since = (now_kst().date() - dt.timedelta(days=730)).isoformat()
-    url = f'https://fred.stlouisfed.org/graph/fredgraph.csv?id={sid}&cosd={since}'
-    req = urllib.request.Request(url, headers={'User-Agent': 'seoks-macro/1.0'})  # FRED는 Accept 머리말·Mozilla UA를 막음(macro_us.py 12/3)
-    CALLS['fred'] = CALLS.get('fred', 0) + 1
-    with urllib.request.urlopen(req, timeout=25) as r:
-        lines = r.read().decode('utf-8', 'replace').splitlines()
-    got = {}
-    for ln in lines[1:]:
-        p, _, v = ln.partition(',')
-        if len(p) == 10 and fnum(v) is not None:
-            got[p] = fnum(v)
-    return join_public(got, old, 'FRED')
 
 
 def build(rows):
@@ -320,14 +327,14 @@ def main():
                     errs.append('EIA ' + scrub(e)[:80])
                     if 'HTTP 403' in str(e):   # 이 자리의 IP가 막힘 — 남은 계열은 API를 다시 부르지 않음
                         api_down = 'HTTP 403(앞 계열에서 막힘)'
-            for label, fn in (('leaf', leaf_rows), ('fred', fred_rows)):
+            for label, fn in (('hub', hub_rows), ('leaf', leaf_rows)):
                 if rows is not None:
                     break
                 if not old:   # 지난 값과 견줄 수 없으면 공개 화면 값은 쓰지 않음
                     raise RuntimeError(' · '.join(errs) + ' · 견줄 지난 값 없음')
                 try:
                     rows = fn(sid, old)
-                    status.setdefault(label, {})[sid] = errs[0][:60] + ' → ' + {'leaf': 'EIA 공개 화면', 'fred': 'FRED'}[label] + '으로 받음'
+                    status.setdefault(label, {})[sid] = errs[0][:60] + ' → ' + {'hub': 'Agent Data Hub', 'leaf': 'EIA 공개 화면'}[label] + '으로 받음'
                 except Exception as f:
                     errs.append(label + ' ' + (scrub(f) or type(f).__name__)[:80])
             if rows is None:
@@ -351,7 +358,7 @@ def main():
         res['made'] = t
     res['tried'] = t
     status['calls'] = CALLS['eia']
-    for k in ('leaf', 'fred'):
+    for k in ('hub', 'leaf'):
         if CALLS.get(k):
             status['calls_' + k] = CALLS[k]
     res['status'] = status
