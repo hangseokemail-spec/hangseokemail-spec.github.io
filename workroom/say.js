@@ -23,12 +23,12 @@
   const box = o => o.el.getBoundingClientRect();
   let on = [], nx = 0, shy = 0;
   function put(o) {
-    const map = o.c.el.parentElement, M = map.getBoundingClientRect(), k = M.width / map.offsetWidth || 1, T = o.c.el.querySelector('.tag').getBoundingClientRect(), w = o.el.getBoundingClientRect().width / 2, W = document.documentElement.clientWidth - 6;
-    const x0 = T.left + T.width / 2, x = Math.max(6 + w, Math.min(W - w, x0)); o.el.style.left = (x - M.left) / k + 'px'; o.el.style.top = (T.top - 7 - M.top) / k + 'px';   // 제 이름표 바로 위, 화면 끝에서는 옆으로 밀고 꼬리만 캐릭터 위에
+    const map = o.c.el.parentElement, M = map.getBoundingClientRect(), k = M.width / map.offsetWidth || 1, T = o.c.el.querySelector('.tag').getBoundingClientRect(), w = o.el.getBoundingClientRect().width / 2, V = map.closest('#mapbox').getBoundingClientRect(), L = Math.max(0, V.left) + 8, R = Math.min(document.documentElement.clientWidth, V.right) - 8;
+    const x0 = T.left + T.width / 2, x = Math.max(L + w, Math.min(R - w, x0)); o.out = x0 < L || x0 > R; o.el.style.left = (x - M.left) / k + 'px'; o.el.style.top = (T.top - 7 - M.top) / k + 'px';   // 제 이름표 바로 위, 보이는 지도 끝에서는 옆으로 밀고 꼬리만 캐릭터 위에. 키운 지도에서 밖에 있는 친구 것은 감춘다
     o.el.style.setProperty('--bt', (x0 - x) * o.el.offsetWidth / (2 * w || 1) + 'px');
   }
   function clear() {
-    const pcs = on.length && root.WRPcs?.boxes?.() || [], see = on.filter(o => { const b = box(o), hid = pcs.some(p => b.left < p.x1 && b.right > p.x0 && b.top < p.y1 && b.bottom > p.y0); o.el.style.visibility = hid ? 'hidden' : ''; return !hid; }).map(box);   // 켜짐을 보이는 컴퓨터 화면은 가리지 않는다
+    const pcs = on.length && root.WRPcs?.boxes?.() || [], see = on.filter(o => { const b = box(o), hid = o.out || pcs.some(p => b.left < p.x1 && b.right > p.x0 && b.top < p.y1 && b.bottom > p.y0); o.el.style.visibility = hid ? 'hidden' : ''; return !hid; }).map(box);   // 켜짐을 보이는 컴퓨터 화면은 가리지 않는다
     if (see.length || shy) { shy = 0; for (const t of document.querySelectorAll('.map>.tl')) { const r = t.getBoundingClientRect(), h = see.some(b => meets(b, r)); t.style.visibility = h ? 'hidden' : ''; shy += h; } }   // 반쯤 가려진 방 이름은 통째로 감췄다가 되돌린다
   }
   /* 프레임마다 부른다. 닿은 친구는 바로 지우고 겹치면 나중 것을 끈다. 새로 띄우는 것은 0.2초마다 본다 */
