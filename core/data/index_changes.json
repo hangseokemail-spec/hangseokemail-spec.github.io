@@ -1,8 +1,38 @@
 {
  "v": 1,
- "made": "2026-12-30T13:21+09:00",
+ "made": "2026-12-30T21:52+09:00",
  "_설명": "지수 편입·편출·정기 변경 발표(최근 4일) — core/data/index_watch.py(서버 index-watch). 브리프는 그 판 기준 36시간 안 발표를 핫이슈에 반드시 싣는다(RUN-front 맨 위 상자·checks.py index_check). tickers는 (Nasdaq: X)·(NYSE: X) 꼴만.",
  "items": [
+  {
+   "id": "ix:2fd22fa0c98f",
+   "index": "Nasdaq-100",
+   "indexes": [
+    "Nasdaq-100"
+   ],
+   "tier": "major",
+   "kind": "편입",
+   "title": "General Motors (GM) Joins The NASDAQ 100 In A Fresh Investor Milestone",
+   "link": "https://news.google.com/rss/articles/CBMimwFBVV95cUxNdWlxNzRpcXBPQnhkX0FLRldhaVBBWGd2MnJ3VVdoQ0RmeXJLNWJZdDBWZ1dLd1ltVnZQemxFa3ltMVp3Sk9Tbi1Kb2hHcUdXcG1PUG5wemJmSVlFMS1WUGhhOENNc2tZeEVxNVB1a1NYR2RjZHB4Qm83T2dSSlgyMDdrb2xpbXNJcFVoeldTUkwzNkRvbG9HT1A2MA?oc=5",
+   "src": "Yahoo Finance",
+   "pub": "2026-12-19T00:15+09:00",
+   "tickers": [],
+   "rerun_of": "ix:b7a50542c41d",
+   "pub_seen": "2026-12-30T16:07+09:00"
+  },
+  {
+   "id": "ix:c84ff148143f",
+   "index": "S&P MidCap 400",
+   "indexes": [
+    "S&P MidCap 400"
+   ],
+   "tier": "minor",
+   "kind": "편입",
+   "title": "IonQ Stock Jumps 8.39% Ahead of S&P MidCap 400 Index Inclusion",
+   "link": "https://news.google.com/rss/articles/CBMidEFVX3lxTE1HOW15emlsVWhVaDZUY0tiLTVpaWVYTUtQbmlLUE9MMENjbXVtVVk1NkRjYVZHVFc3N1JVVGdqSVN1NVVnTjVibGNmbHY3Y3RBbUxwVld2cWdFX3hDV2dpQkNwd2x0OWQ4aFdkNk5rYmpROUI1?oc=5",
+   "src": "EBC Financial Group",
+   "pub": "2026-12-30T11:42+09:00",
+   "tickers": []
+  },
   {
    "id": "ix:f1af3874e1b8",
    "index": "S&P 500",
@@ -250,6 +280,20 @@
    "tickers": []
   },
   {
+   "id": "ix:9601046972fe",
+   "index": "S&P 500",
+   "indexes": [
+    "S&P 500"
+   ],
+   "tier": "major",
+   "kind": "편입",
+   "title": "Axiom Solutions to Join S&P 500 on Jan. 4, 2027",
+   "link": "https://news.google.com/rss/articles/CBMiuwFBVV95cUxQVjNZQ1Z3eGhfcDFzMlpXMG9qbjNOODJ1N0FTN09zb0s3Snp1bEFSZGozTDRReU5kcmlydnI3QXhBUTFsT1F6Q3FURHJQUFZoT2NmQ3RocVJHY3ZYeXpxbkNuRXlpYWlMdWNsMF8yZ2lsSGxnTGMwYWdsNHVYTWFDc0g0b29iZXZ5eGtudE41VUJmN1FzaXJKRWE2UWlDSmY1a2FLa3o5clFwY3dSOE5lTU1ya0NteFBVbW53?oc=5",
+   "src": "StockTitan",
+   "pub": "2026-12-29T07:54+09:00",
+   "tickers": []
+  },
+  {
    "id": "ix:b00f0ac5fbd0",
    "index": "S&P 500",
    "indexes": [
@@ -272,8 +316,8 @@
    "tier": "major",
    "kind": "정기 변경",
    "title": "Axiom Solutions to join S&P 500 as IonQ enters MidCap 400 in index reshuffle",
-   "link": "https://news.google.com/rss/articles/CBMizAFBVV95cUxQMmxTY3lKa09aaXZlenpieDNwSW1YRDJ1WkNCbTBzRUZIamhIZmpaMGNpd1djTlBGSU5iUkNRV0x0bEE0WDJZZ2NYQVJLYkxFWUFYbFVTVDRIU0I0dzEzcjZtZHBBVHZGRDhPR3ZRTm51MTFPem1mOXFKcDI4SWwzSHAyTVJDM183eXRZUkZ6N015c3hKUGY1THY2a2NRME9rV29NLXB0bmtQakZCa2ZzRzBRcGhLcnVyTWdRT0psWTFnYlBMZWdGck0tcXM?oc=5",
-   "src": "Investing.com",
+   "link": "https://news.google.com/rss/articles/CBMilgFBVV95cUxOUVl2OW80dDlOS0VfX2VEUUdKY1VENG1JQ093VmktNjQxUGx0Y1czU2YwSzFfdDA3TTVWcWNwLXliY3RhV2VOUGNYQTU0TUVLdTNXbW9raWFpNGNmT1Z5dEQwY09weFZBczZfZVM4ekFWdHdIZ0poc2p1WlhRMVZsUjRBY2NvTGcwc2pCd2F4cy14aTB0U2c?oc=5",
+   "src": "Yahoo Finance",
    "pub": "2026-12-29T07:51+09:00",
    "tickers": []
   },
@@ -1753,28 +1797,49 @@
     "straight"
    ],
    "pub": "2026-12-30T06:02+09:00"
+  },
+  {
+   "id": "ix:9601046972fe",
+   "index": "S&P 500",
+   "sig": [
+    "axiom",
+    "jan.",
+    "solutions"
+   ],
+   "pub": "2026-12-29T07:54+09:00"
+  },
+  {
+   "id": "ix:c84ff148143f",
+   "index": "S&P MidCap 400",
+   "sig": [
+    "ahead",
+    "inclusion",
+    "ionq",
+    "jumps"
+   ],
+   "pub": "2026-12-30T11:42+09:00"
   }
  ],
  "status": {
-  "at": "2026-12-30T13:21+09:00",
+  "at": "2026-12-30T21:52+09:00",
   "ok": true,
-  "raw": 261,
+  "raw": 274,
   "calls": {
-   "google": 12,
+   "google": 11,
    "PR Newswire": 1,
    "GlobeNewswire": 1
   },
   "src": {
    "gn:\"set to join S&P 500\"": 17,
-   "gn:\"S&P 500\" index changes": 28,
-   "gn:\"join the S&P 500\"": 20,
-   "gn:\"Nasdaq-100\" annual reconstitution": "google 실패: HTTP 429",
+   "gn:\"S&P 500\" index changes": 31,
+   "gn:\"join the S&P 500\"": 23,
+   "gn:\"Nasdaq-100\" annual reconstitution": 5,
    "gn:\"added to the Nasdaq-100\"": 8,
    "gn:\"join the Nasdaq-100\"": 10,
-   "gn:\"Dow Jones Industrial Average\" change join replace": 3,
-   "gn:Russell reconstitution": 10,
+   "gn:\"Dow Jones Industrial Average\" change join replace": 4,
+   "gn:Russell reconstitution": 8,
    "gn:\"S&P MidCap 400\" \"S&P SmallCap 600\" join": 23,
-   "gn:\"S&P Dow Jones Indices\" site:prnewswire.com": 2,
+   "gn:\"S&P Dow Jones Indices\" site:prnewswire.com": 5,
    "gn:Nasdaq-100 site:globenewswire.com": 100,
    "PR Newswire": 20,
    "GlobeNewswire": 20
