@@ -103,10 +103,20 @@ def paving(storm):
                 p=q
         for j in range(7): bolt(rr.uniform(0,N,2),rr.uniform(0,6.28),rr.integers(9,21),3)
         flash=np.maximum(mask(spark,.67),crack*.59)
-        put('t_7vein',np.dstack([*joints,flash])*255,94)
+        put('t_7vein',np.dstack([*joints[:2],flash,joints[2]])*255,94)
         c+=flash[...,None]*[11,24,36]
     else:
-        joints[:]=[smooth(13,0,gap),moss]
+        # 앞 두 마당의 옥판. 돌마다 결이 흐르는 쪽과 가장자리가 닳은 폭이 다르다
+        seed=np.sin(tone*739)
+        grain=(np.round(seed*6)*x+np.round(4+tone*6)*y)*(2*np.pi/N)
+        grain+=6*(b-.5)+3*(vein-.5)+1.4*(fine-.5)
+        silk=(.5+.5*np.cos(grain))**6
+        chip=smooth(.47,.72,fine*.59+b*.41)
+        rim=6+6*chip+3*seed
+        wear=np.exp(-((gap-rim)/(2.4+chip*4))**2)
+        patina=.49+tone*.16+seed*.078+(silk-.21)*(.065+.11*b)
+        patina+=wear*(.12+.21*chip)-.23*chip*smooth(rim+9,2,gap)
+        joints[:]=[smooth(13,0,gap),moss,np.round(np.clip(patina,.08,.97)*48)/48]
         c+=((smooth(.54,.67,vein)-.3)*14+(b-.5)*13)[...,None]
     moss*=.28
     h=.49*bevel+.19*seam-.115*line-.16*crack+.12*b+.08*fine+.15*moss
@@ -260,11 +270,19 @@ def engraving():
         d.ellipse((512-r,1536-r,512+r,1536+r),outline=190,width=4)
     rosette(512,1536,12,[(0,409),(.12,371),(.42,371),(.21,314),(.72,364),(.5,364),(.7,409)],8)
     rosette(512,1536,12,[(0,402),(.1,390),(.23,390),(.33,402)],6,141)
-    for r in [226,303,314,451]:
-        d.ellipse((1536-r,1536-r,1536+r,1536+r),outline=149,width=3)
-    for j in range(3):
-        rosette(1536,1536,16,[(t,350+j*19+48*np.cos(t*6.283)) for t in np.linspace(0,1,48)],5)
-    rosette(1536,1536,16,[(0,227),(.25,257),(.5,289),(.75,257),(1,227)],4)
+    # 용 마당의 구름과 번개. 둥근 띠 사이에 짧게 끊어 새긴다
+    for i in range(10):
+        a=i*np.pi/5
+        for r in (318,423):
+            d.arc((1536-r,1536-r,1536+r,1536+r),i*36-14,i*36+14,163,4)
+        def stroke(p):
+            d.line([(1536+u*np.sin(a)+v*np.cos(a),1536-u*np.cos(a)+v*np.sin(a))
+                    for u,v in p],208,6,joint='curve')
+        t=np.linspace(.14,2.64*np.pi,70)
+        r=np.linspace(36,2,70)
+        stroke(zip(368+r*np.sin(t),-34+r*np.cos(t)))
+        stroke([(372,1),(397,20),(374,23),(392,62),(350,32),(363,28),(336,4)])
+        stroke([(347,-60),(337,-40),(336,4)])
     e=mask(im,1.9)
     c=np.dstack([e,np.roll(e,5,0),mask(im,7)])
     put('t_7silver',c*255,91)
@@ -304,17 +322,18 @@ def landing():
             l=155+23*np.sin(j*.36)+r.uniform(-9,9)
             u,v=256+np.cos(b)*l,256+np.sin(b)*l
             w=r.uniform(24,45)*(1-.44*j/12)
-            d.ellipse((u-w,v-w,u+w,v+w),(74,160,191,200))
-            d.ellipse((u-w*.91,v-w,u+w*.87,v+w*.68),(231,255,255,235))
-    im=im.filter(ImageFilter.GaussianBlur(6))
+            d.ellipse((u-w,v-w,u+w,v+w),(55,133,164,234))
+            d.ellipse((u-w*.92,v-w,u+w*.92,v+w*.73),(245,255,255,255))
+    im=im.filter(ImageFilter.GaussianBlur(3.8))
     d=ImageDraw.Draw(im)
+    d.ellipse((85,85,427,427),outline=(255,255,255,246),width=12)
     for i in range(8):
         a=i*np.pi/4
         t=np.linspace(0,7.85,55)
         w=(1-t/8)*36
         p=256+162*np.cos(a)+w*np.cos(a+t)
         q=256+162*np.sin(a)+w*np.sin(a+t)
-        d.line(list(zip(p,q)),(255,255,250,222),7)
+        d.line(list(zip(p,q)),(255,255,250,252),9)
     for i in range(26):
         a=i*2.4
         l=r.uniform(107,213)

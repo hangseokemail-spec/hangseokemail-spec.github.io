@@ -13,11 +13,19 @@ let skin,cloud,tuft,swirl,shade;
 export function shadows(){
  for(const m of X.foes){
   if(!m.bl?.isMesh||m.bl.material===shade)continue;
-  if(!shade){shade=m.bl.material.clone();shade.color.set(0x105869);shade.opacity=.52}
+  if(!shade){shade=m.bl.material.clone();shade.color.set(0x105869);shade.opacity=.61}
   m.bl.material=shade
+  // 공중에서 바로 나타나는 무리는 첫 먼지가 풀리는 동안만 구름을 남긴다
+  if(m.fly&&m.y<=m.fly){
+   const {x,z}=m.pos,r=m.r+.5;
+   X.fx.mesh('wind7',()=>new T.PlaneGeometry(2,2).rotateX(-PI/2),swirl,'#ffffff',.61,(o,t)=>{
+    o.material.map=swirl;o.material.blending=T.NormalBlending;o.material.opacity=.95*(1-t**3);
+    o.position.set(x,.042,z);o.rotation.y=x+t*1.4;o.scale.setScalar(r*(1.08-.34*t));o.renderOrder=1
+   },{depthTest:true}).foe=true
+  }
  }
 }
-export function land(){return{map:swirl||=pic('wind'),shade:'#08677a',dark:.54,op:.99}}
+export function land(){return{map:swirl||=pic('wind'),shade:'#085469',dark:.73,color:'#ffffff',op:1}}
 export const cloudMap=()=>cloud||=pic('mist');
 export const front={value:0};
 const cache=new Map;
@@ -330,7 +338,7 @@ function paving(W){
      vec4 gt=mix(texture2D(map,gu),texture2D(mB,wet),gm);
      vec2 p=gw*.133+vec2(-wt7*.031,wt7*.006);
      float sky=zf(gw*.18+3.);
-     vec3 lines=texture2D(vein7,gu).rgb;
+     vec4 lines=texture2D(vein7,gu);
      float gap=bridge*smoothstep(.52,.8,lines.r)*(1.-shore);
      float depth=bridge*smoothstep(.13,.39,lines.r)*(1.-shore);
      vec3 underside=vec3(0.);
@@ -351,7 +359,13 @@ function paving(W){
       tint=mix(tint,tint*vec3(1.16,1.04,.86)+vec3(.035,.04,.013),plaza);
       vec2 uv=(gw+vec2(2.29,50.45))/10.6;
       vec3 line=texture2D(inlay7,(clamp(uv+.5,.005,.995)+vec2(0.,1.))*.5).rgb;
-      tint=tint*(1.-plaza*.42*line.g)+plaza*(vec3(.35,.38,.24)*line.r+vec3(.021,.029,.015)*line.b);
+      tint=tint*(1.-plaza*.49*line.g)+plaza*vec3(.209,.216,.158)*line.r;
+     }
+     float stone=max(bridge,plaza);
+     if(stone>0.){
+      float light=dot(tint,vec3(.213,.715,.072));
+      tint=mix(tint,vec3(light),.253*stone);
+      tint*=1.+stone*(lines.a-.5)*.72+.042*plaza;
      }
      if(hall>0.){
       vec3 wood=texture2D(grain7,gw/6.65).rgb*vec3(.99,1.21,1.39);
@@ -389,10 +403,10 @@ function paving(W){
      if(boss>0.){
       vec2 q=gw+vec2(0.,167.);
       float r=length(q);
-      vec3 cut=texture2D(inlay7,vec2(.5,0.)+.5*clamp(q/23.+.5,.005,.995)).rgb;
+      vec3 cut=texture2D(inlay7,vec2(.5,0.)+.5*clamp(q/19.6+.5,.005,.995)).rgb;
       vec3 courtyard=vec3(.41,1.,1.22)*dot(tint,vec3(.29,.52,.19));
-      courtyard*=1.-.67*smoothstep(6.,11.1,r);
-      courtyard+=vec3(.12,.31,.34)*dot(cut,vec3(.92,-.65,.19));
+      courtyard*=1.-.65*smoothstep(4.8,11.3,r);
+      courtyard*=1.+dot(cut,vec3(.41,-.53,.018));
       tint=mix(tint,courtyard,boss);
      }
      diffuseColor.rgb*=max(tint,vec3(.005));`)
