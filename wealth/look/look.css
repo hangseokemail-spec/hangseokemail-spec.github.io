@@ -446,3 +446,49 @@ dialog,#main{word-break:keep-all}
 #pb .rest{font-size:calc(18px*var(--z));font-weight:700;line-height:1.4;padding:0 0 10px;margin:0}#pb .rest small{font-weight:500;color:var(--sub)}
 #pb .wt{grid-template-rows:auto auto minmax(0,1fr)}#pb .tr.few{grid-template-rows:auto minmax(0,1fr)}
 #pb .dy .lt{margin:0;padding:0 0 8px;font-size:calc(var(--t5)*var(--z));color:#38363c}#pb .wt .ho .b s.mo{text-decoration:none;color:var(--sub);white-space:nowrap}
+
+/* 계좌 직접 편집 */
+#pb .an .lf>.hd{flex-wrap:wrap;gap:4px 8px}
+#pb .an .sw{max-width:100%;flex-wrap:wrap}
+#pb .an .sw button{padding:0 7px;margin-top:0}
+#pb .an .lf.editing{grid-template-columns:minmax(0,1fr);grid-template-rows:auto auto minmax(0,1fr)!important;align-content:start}
+.edit-scroll{min-height:0;overflow:auto;overscroll-behavior:contain;scroll-padding-top:38px}
+.edit-grid{table-layout:fixed;border-collapse:separate;border-spacing:0}
+.edit-grid th,.edit-grid td{padding:3px 4px;text-align:right;border-bottom:1px solid var(--hair);white-space:normal;overflow-wrap:anywhere}
+.edit-grid th{position:sticky;top:0;background:#fff;padding-block:7px;z-index:1}
+.edit-grid th:first-child,.edit-grid td:first-child{text-align:left;padding-left:0;font-weight:600}
+.edit-grid th:first-child{width:29%}
+.edit-grid th:nth-child(2){width:18%}
+.edit-grid th:last-child{width:28%}
+.edit-grid td:last-child{padding-right:0}
+.edit-grid small{display:block;font-weight:400}
+.edit-grid button,.edit-msg button,.edit-open{min-height:44px;min-width:44px;font-weight:600}
+.edit-grid [data-cell]{width:100%;text-align:right;overflow-wrap:anywhere}
+.edit-grid [data-cell]:hover,.edit-grid tr:focus-within td{background:#f5f3ef}
+.edit-grid [aria-busy],.edit-msg [aria-busy]{opacity:.4}
+#pb .edit-grid input{width:100%;min-height:44px;padding:4px;border:1px solid var(--ink);border-radius:4px;color:inherit;background:white;font:inherit;font-size:16px!important;text-align:right}
+#pb .edit-grid input[type=search]{text-align:left}
+.edit-msg{display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:calc(15px*var(--z));overflow-wrap:anywhere}
+.edit-msg:not(:empty){min-height:44px;border-bottom:1px solid var(--hair)}
+.edit-msg button,.edit-open,.edit-actions button,.edit-add button{flex:none;text-decoration:underline;text-underline-offset:4px}
+.edit-open,.edit-actions button{margin-left:12px}
+.edit-actions .remove{color:var(--sell);margin-left:0}
+.edit-actions td,.edit-grid .edit-add{padding:5px 0}
+.edit-fields{display:flex;align-items:center;gap:8px;margin:5px 0}
+.edit-options button{display:block;width:100%;border-top:1px solid var(--hair);text-decoration:none}
+@media(min-width:1100px){
+ #pb .pg.has-edit{height:100%;min-height:0;grid-template-rows:minmax(0,1fr)}
+ #pb .has-edit .rail,#pb .has-edit .ad{min-height:0;overflow:auto}
+ #pb .has-edit .bd{grid-template-rows:minmax(0,1fr)}
+}
+@media(max-width:1099px){
+ #pb .has-edit .an .bd{grid-template-rows:auto auto}
+ .edit-scroll{max-height:65dvh}
+}
+@media(max-width:640px){
+ #pb .an .sw{width:100%;justify-content:space-between}
+ #pb .an .sw button{padding-inline:3px}
+ #pb .edit-grid td{font-size:14px!important;padding-inline:2px}
+ #pb .edit-grid small{font-size:12px!important}
+ .edit-scroll{max-height:none;overflow:visible}
+}

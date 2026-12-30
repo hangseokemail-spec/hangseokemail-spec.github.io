@@ -70,6 +70,21 @@ def acc(d, i='a1'):
     return next(a for a in d['acc'] if a['id'] == i)
 
 
+def test_undone_edit():
+    L = ledger([('2026-12-11T10:00+09:00', 'a1', {'AAA': (100, 0)}, {}),
+                ('2026-12-12T10:00+09:00', 'a1', {'BBB': (0, 2)}, {'BBB': 3}),
+                ('2026-12-13T10:00+09:00', 'a1', {'AAA': (0, 100)}, {'AAA': 10})])
+    p = os.path.join(L, 'wealth', 'db', 'changes.jsonl')
+    lines = B.read_jsonl(p)
+    lines[0].update(kind='edit', eid='a')
+    lines[2].update(kind='edit', eid='b', undo_of='a')
+    with open(p, 'w', encoding='utf-8') as f:
+        for c in lines:
+            print(json.dumps(c), file=f)
+    books, bad = D.load_books(L)
+    assert not bad and [s[2] for s in books['a1']['steps']] == [{'BBB': (0, 2)}]
+
+
 def test_port_starts_after_publish():
     d = run(ledger())
     p = d['ports'][0]

@@ -41,16 +41,17 @@ export function maNote(text, t) {
   const r = maRec(k) || { missing: true };
   return s.replace(MA_RE, (all, n, off) => (MA_OTHER.test(s.slice(Math.max(0, off - 14), off)) ? all : maPhrase(n, r)));
 }
-let early = null;
+let early = null, editVersion = 0;
 const askBook = () => fetch('/api/wealth/book', { cache: 'no-store', signal: AbortSignal.timeout(20000) }); /* 답 없는 서버를 끝없이 기다리지 않게 */
 /* 로그인을 되살리는 동안 장부를 미리 받아 둠(12/25 첫 숫자를 앞당김). 30초 안에 처음 한 번만 쓰고, 그 사이 무엇이든 저장하면 버린다 */
 export function warmBook() { early = { at: Date.now(), r: askBook() }; early.r.catch(() => {}); return early.r.then((r) => (r.ok ? r.clone().json() : null)).then((j) => j?.book || null).catch(() => null); }
 export async function getBook() {
   try {
-    const e = early; early = null;
+    const e = early, version = editVersion; early = null;
     const r = await (e && Date.now() - e.at < 3e4 ? e.r.catch(askBook) : askBook());
     if (!r.ok) { BOOK.on = false; BOOK.err = r.status === 401 ? '잠금' : `서버 ${r.status}`; return null; }
     const j = await r.json();
+    if (version !== editVersion) return null;
     BOOK.on = true; BOOK.data = j.book || null; BOOK.at = Date.now(); BOOK.err = null;
     return BOOK.data;
   } catch (e) { BOOK.on = false; BOOK.err = '서버에 닿지 못함'; return null; }
@@ -60,7 +61,13 @@ export async function postBook(body) {
   const r = await fetch('/api/wealth/book', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) });
   let j = {}; try { j = await r.json(); } catch { /* 빈 응답 */ }
   if (!r.ok || !j.ok) throw Object.assign(new Error(j.error || `서버 ${r.status}`), { status: r.status });
+  if (body.kind === 'edit') editVersion++;
   return j;
+}
+export function latestEdit(account, now = Date.now()) {
+  const changes = (BOOK.data?.changes || []).filter(c => c.account === account && c.kind === 'edit');
+  const undone = new Set(changes.map(c => c.undo_of));
+  return changes.find(c => c.eid && c.edit && !c.undo_of && !undone.has(c.eid) && Date.parse(c.ts) >= now - 7 * 864e5);
 }
 /* 못 보낸 것은 금고(ss.wealth.v2.outbox)에 — 다음에 열 때·돌아올 때 다시 */
 export async function flushOutbox(D, save) {
@@ -238,7 +245,7 @@ export function bindJudgeCard(box, entry, onBacktest, onAck = null) {
 }
 
 /* ------------------------------------------------------------------ 바뀐 기록 탭 */
-const SRC = { capture: '캡처', trades: '거래 내역', message: '메시지', chat: '채팅' };
+const SRC = { capture: '캡처', trades: '거래 내역', message: '메시지', chat: '채팅', edit: '직접 편집' };
 export function historyHtml(changes, accName) {
   const c = arr(changes);
   if (!c.length) return '<section class="card"><p class="sub">아직 바뀐 기록이 없어요. 캡처·거래 내역·메시지를 반영하면 여기에 쌓여요.</p></section>';

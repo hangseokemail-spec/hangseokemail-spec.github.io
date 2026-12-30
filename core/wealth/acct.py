@@ -254,7 +254,7 @@ def held_rows(rows):
 def last_held(L, a):
     """보유 변화 기록에서 그 계좌에 가진 것이 있던 마지막 때. 없으면 None. 기록을 읽지 못하면 그대로 오류를 낸다."""
     with open(os.path.join(L, 'wealth', 'db', 'changes.jsonl'), encoding='utf-8') as h:
-        got = [json.loads(x) for x in h if x.strip()]
+        got = D.active_changes([json.loads(x) for x in h if x.strip()])
     return max((D.ts_of(c['ts']) for c in got if c.get('account') == a and (c.get('fp_before') != '' or c.get('fp_after') != '')), default=None)      # 지문이 비지 않았거나 적히지 않은 변화 = 가진 것이 있던 때
 
 
@@ -262,7 +262,7 @@ def had_since(L, a, at, t):
     """그때 뒤로 그 종목을 가진 적이 있었나. 기록을 읽지 못하면 있었던 것으로 본다."""
     try:
         with open(os.path.join(L, 'wealth', 'db', 'changes.jsonl'), encoding='utf-8') as h:
-            got = [json.loads(x) for x in h if x.strip()]
+            got = D.active_changes([json.loads(x) for x in h if x.strip()])
         return any(norm(d['ticker']) == t and (d.get('before', d.get('from')) or d.get('after', d.get('to'))) for c in got if c.get('account') == a and D.ts_of(c['ts']) > D.ts_of(at) for d in c.get('diff') or [])
     except (OSError, ValueError, KeyError, TypeError, AttributeError):
         return True
@@ -1285,19 +1285,23 @@ def walk(evs, ticks, px, raw, fx):
 
 def cash_said(L, a, again=False):
     """그 계좌의 현금을 석스님이 알려 주신 때와 금액 [(때, {통화: 금액})] — 없으면 빈 목록(현금을 모르는 계좌).
-    같은 금액이 되풀이되면 처음 것만 센다: 장부는 보유만 새로 넣고 현금 칸은 옛 금액을 그대로 옮기는 때가 많아, 되풀이된 금액을 '다시 확인함'으로 볼 수 없다.
+    cash_at은 확인한 때마다 한 번씩 센다. 확인 시각이 없는 옛 기록만 같은 금액의 되풀이를 가려낸다.
     again이면 거꾸로 되풀이된 것만 돌려준다 — 셈한 현금과 다르면 정말 그 금액인지 옮겨 적힌 것인지 모르는 때다."""
-    got = []
+    got, confirmed = [], {}
     for p in sorted(glob.glob(os.path.join(L, 'wealth', 'db', 'daily', '*.json'))) + [os.path.join(L, 'wealth', 'db', 'holdings.json')]:
         j = B.load(p, {}) or {}
         v = (((j.get('book') or j).get('accounts') or {}).get(a)) or {}
         c = {k: float(x) for k, x in (v.get('cash') or {}).items() if num(x)}
         at = v.get('updated') or (os.path.basename(p)[:10] + 'T09:00' if 'daily' in p else None)
-        if c and at:
+        if c and v.get('cash_at'):
+            confirmed[D.ts_of(v['cash_at'])] = c
+        elif c and at:
             got.append((D.ts_of(at), c))
     out, rep = [], []
+    got = [(t, c) for t, c in got if t not in confirmed]
+    got.extend(confirmed.items())
     for t, c in sorted(got, key=lambda x: x[0]):
-        (rep if out and out[-1][1] == c else out).append((t, c))
+        (rep if t not in confirmed and out and out[-1][1] == c else out).append((t, c))
     return rep if again else out
 
 

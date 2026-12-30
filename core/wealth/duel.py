@@ -118,6 +118,12 @@ def ahead(last, n):
     return out
 
 
+def active_changes(changes):
+    """되돌린 두 줄은 보유 이력과 매매에서 함께 뺀다."""
+    undone = {(c.get('account'), c['undo_of']) for c in changes if c.get('undo_of')}
+    return [c for c in changes if not c.get('undo_of') and (c.get('account'), c.get('eid')) not in undone]
+
+
 def load_books(L):
     """→ {계좌: {'first': (시각, {티커: 수량}), 'steps': [(시각, 앞 확인 시각, {티커: (전, 후)}, 줄 ts)]}}, 맞지 않는 계좌 목록.
     첫 장부(db/daily 첫 장)에서 changes.jsonl을 차례로 더해 지금 holdings.json과 같아야 쓴다.
@@ -129,7 +135,8 @@ def load_books(L):
         return {}, ids
     day0, s0 = snaps[0]
     t0 = dt.datetime.fromisoformat(day0 + 'T09:00').replace(tzinfo=B.KST)
-    ch = [c for c in B.read_jsonl(os.path.join(L, 'wealth', 'db', 'changes.jsonl')) if c.get('fp_after') is not None]
+    ch = active_changes(B.read_jsonl(os.path.join(L, 'wealth', 'db', 'changes.jsonl')))
+    ch = [c for c in ch if c.get('fp_after') is not None]
     now_h = {k: {t: float(r.get('qty') or 0) for t, r in v.items()} for k, v in B.holdings(L).items()}
     out, bad = {}, []
     for a in ids:
