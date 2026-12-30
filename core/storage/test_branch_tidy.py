@@ -62,16 +62,29 @@ try:
     branch('claude/key', 30, name='.env', body='A=')
     branch('claude/key2', 30, body='ghp_' + 'a' * 36)
     branch('pages', 30, orphan=True)
+    # main의 옛 판 파일로 되돌린 가지: 묶음에 그 파일이 빠져도 main에서 닿으므로 지나가야 한다
+    with open(os.path.join(w, 'README.md'), 'a') as f:
+        f.write('더함\n')
+    g(w, 'commit', '-qam', 'c', days=49)
+    g(w, 'checkout', '-q', '-b', 'claude/back'); g(w, 'checkout', 'HEAD~1', '--', 'README.md'); g(w, 'commit', '-q', '-m', 'back', days=20); g(w, 'checkout', '-q', '-f', 'main')
     g(w, 'branch', 'claude/inmain', 'main')
     subprocess.run(['git', 'clone', '-q', '--mirror', w, far], check=True)
     subprocess.run(['git', 'clone', '-q', '--mirror', far, mir], check=True)
+    g(mir, 'repack', '-adbq')   # 비트맵이 있으면 묶음이 main의 옛 파일까지 뺀다
     prs = [pr('claude/open', sha['claude/open'], 'open'), pr('claude/squash', sha['claude/squash'], merged=8),
            pr('claude/justmerged', sha['claude/justmerged'], merged=1), pr('claude/more', '0' * 40, merged=8)]
+    one = os.path.join(T, 'one.bundle')
+    B.bundle(mir, ['claude/back'], {'claude/back': (g(mir, 'rev-parse', 'claude/back'), None)}, 'main', one)
     names = lambda d: set(g(d, 'for-each-ref', 'refs/heads', '--format=%(refname:lstrip=2)').splitlines())
-    want = {'claude/old', 'claude/squash', 'claude/inmain', 'topic-old', 'claude/moved', 'claude/한글'}
+    want = {'claude/back', 'claude/old', 'claude/squash', 'claude/inmain', 'topic-old', 'claude/moved', 'claude/한글'}
     go = lambda **k: B.tidy('r', mir, far, prs, 'main', set(), book, 'x:옛 가지', **k)
     before = names(far)
     assert go(dry=True)['planned'] == len(want) and names(far) == before, '세기만 할 때는 안 지움'
+    # PR 목록을 못 읽으면 PR이 가리키는 커밋과 그 바탕을 남긴다(합쳐졌는지 모르는 squash도 남음)
+    for i, n in enumerate(('claude/open', 'claude/squash', 'claude/justmerged'), 1):
+        g(mir, 'update-ref', f'refs/pull/{i}/head', sha[n])
+    assert B.tidy('r', mir, far, None, 'main', set(), book, 'x:옛 가지', dry=True)['planned'] == len(want) - 1
+    assert B.maybe_open(mir, 'main') == {'claude/open', 'claude/squash', 'claude/justmerged'}
     os.environ['FAKE_BREAK'] = '1'
     try:
         go()
