@@ -140,7 +140,7 @@ export class Actor {
     const g = new THREE.Group(), add = (geo, col, x, y, z, o) => { const m = new THREE.Mesh(geo, std(col, o)); m.position.set(x, y, z); g.add(m); return m; }, box = (a, b, c) => new THREE.BoxGeometry(a, b, c);
     if (name === 'box') { add(box(.3, .2, .22), '#c98f56', 0, 0, 0, { roughness: .85 }); add(box(.055, .203, .223), '#e4bb86', 0, 0, 0, { roughness: .7 }); }
     if (name === 'mug') { add(new THREE.CylinderGeometry(.043, .038, .08, 22), '#fbf6ee', 0, 0, 0); add(new THREE.CylinderGeometry(.038, .038, .004, 22), '#6b3f28', 0, .039, 0); const h = add(new THREE.TorusGeometry(.024, .008, 8, 16), '#fbf6ee', .045, 0, 0); }
-    if (name === 'book') { for (const s of [-1, 1]) { const p = add(box(.11, .008, .15), '#fffaf0', s * .053, .012, 0); p.rotation.z = s * .3; const c = add(box(.12, .01, .16), '#5b79b8', s * .056, .002, 0); c.rotation.z = s * .3; } }
+    if (name === 'book') { for (const s of [-1, 1]) { const p = add(box(.11, .008, .15), '#fffaf0', s * .053, .012, 0); p.rotation.z = s * .3; const c = add(box(.12, .01, .16), '#a8322f', s * .056, .002, 0); c.rotation.z = s * .3; } }
     if (name === 'note') { add(box(.11, .012, .14), '#f4eee0', 0, 0, 0); add(box(.115, .008, .145), '#6e7d52', 0, -.01, 0); }
     if (name === 'pencil') { const p = add(new THREE.CylinderGeometry(.008, .008, .11, 8), '#d49a3a', 0, .03, 0); p.rotation.z = -.5; }
     if (name === 'paper') { for (let i = 0; i < 4; i++) { const p = add(box(.15, .006, .19), i % 2 ? '#fffdf7' : '#f1ead9', (i % 2) * .008, i * .009, 0); p.rotation.y = (i - 1.5) * .05; } }
@@ -233,7 +233,7 @@ export class Actor {
   carry(name, on, at, dt, heavy = 0) {
     const g = this.prop(name); g.w += ((on ? 1 : 0) - g.w) * min(1, dt * 12); g.visible = g.w > .04; if (!g.visible) return; const c = this.bone.chest, R = V(), L = V(); this.root.updateMatrixWorld(true);
     this.bone.haR.getWorldPosition(R); this.bone.haL.getWorldPosition(L); this.root.worldToLocal(R); this.root.worldToLocal(L);
-    const t = at === 'R' ? R : at === 'L' ? L : R.add(L).multiplyScalar(.5); if (heavy) t.y += -.02; t.add(V(...(this.offs || [0, 0, 0]))); t.z += this.B.reach || 0; g.position.copy(t); g.rotation.set(at === 'C' ? this.p.crx + this.p.hrx : .1, 0, 0); g.scale.setScalar(max(.01, g.w));
+    const t = at === 'R' ? R : at === 'L' ? L : R.add(L).multiplyScalar(.5); if (heavy) t.y += -.02; t.add(V(...(this.offs || [0, 0, 0]))); t.z += this.B.reach || 0; g.position.copy(t); g.rotation.set(at === 'C' ? this.p.crx + this.p.hrx : .1, 0, 0); g.scale.setScalar(max(.01, g.w) * (name === 'book' ? 1.3 : 1)); if (name === 'book') g.rotation.x -= .95;   /* 책은 읽는 이 쪽으로 세워 앞에서는 표지가 보인다 */
     if (name === 'mug') this.steam = { x: g.position.x, y: g.position.y + .07, z: g.position.z };
   }
 }
