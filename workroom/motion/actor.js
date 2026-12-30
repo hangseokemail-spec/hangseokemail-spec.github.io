@@ -177,8 +177,12 @@ export class Actor {
     this.phase = (this.phase + dt * (spH / S + turn * 1.6)) % 1; this.amp += (max(k, turn * .5) - this.amp) * min(1, dt * 14);
     const A = S * duty / 2 * k, w = this.amp, ph = this.phase, d = sp > 1 ? [this.vx / sp, this.vy / sp] : fwd, legs = [];
     for (let i = 0; i < 2; i++) { const u = (ph + i * .5) % 1; let o, h = 0, q = 0; if (u < duty) { o = A * (1 - 2 * u / duty); } else { const s = (u - duty) / (1 - duty), e = s * s * (3 - 2 * s); o = A * (2 * e - 1); h = sin(PI * s) * (M.lift || .06) * w * lerp(1, 1.5, run); q = s < .5 ? .55 : -.35 * (1 - s); } legs.push({ o, h, q: q * w }); }
+    if (M.gait === 'hop') { const u = ph, s = (u - duty) / (1 - duty), up = u < duty ? 0 : sin(PI * s) * (M.lift || .07) * w * lerp(1, 1.4, run); for (const g of legs) { g.o = legs[0].o; g.h = up; g.q = legs[0].q * .6; } this.hopY = u < duty ? -.03 * w * sin(PI * u / duty) : up; } else this.hopY = 0;   // 두 발 모아 콩콩: 디딜 때 움츠렸다가 같이 뜬다
     const c2 = cos(4 * PI * (ph - .06)), sw = sin(2 * PI * (ph + .2)), G = this.gait = {   // 몸통의 흔들림: 디딘 발 쪽으로 무게가 실린다
       hy: w * ((M.bob || .016) * (c2 * -1) - .006) + run * w * .025 * abs(sin(2 * PI * ph)), hx: w * -sw * (M.sway || .02), hrz: w * sw * (M.roll || .07), hry: w * sw * .12, cry: w * -sw * .2, crz: w * -sw * (M.roll || .07) * .7, hrx: run * .22 * w + clamp(af * .05, -.2, .2) + sp / 62 * .05, nrz: w * -sw * (M.roll || .07) * -.2, arm: w * sw * (M.arm ?? .085) * lerp(1, 1.5, run), crz2: clamp(-al * .035, -.15, .15) };
+    if (M.gait === 'hop' || M.gait === 'roll') { for (const q of ['hx', 'hrz', 'hry', 'cry', 'crz', 'nrz', 'arm']) G[q] = 0; G.hy = this.hopY; }
+    if (M.gait === 'roll') { G.hrx = 0; const R = this.B.radius || .3, Q = this.ballQ ||= new THREE.Quaternion(), q = new THREE.Quaternion();   // 굴러가기: 간 거리만큼만 구르고(미끄러지지 않음), 멈추면 바로 선다
+      if (sp > 1) Q.premultiply(q.setFromAxisAngle(V(d[1], 0, -d[0]), spH * dt / R)).normalize(); else Q.slerp(q.identity(), min(1, dt * 7)); }
     const NS = Math.ceil(dt / .009); for (const K of KEYS) { const [f, z] = SPR[K], q = 2 * PI * f * (M.snap || 1); let n = NS, h = dt / n; while (n--) { this.v[K] = (this.v[K] + q * q * h * (T[K] - this.p[K])) / (1 + 2 * z * q * h + q * q * h * h); this.p[K] += this.v[K] * h; } /* 음해 적분: 화면이 느려도 튀지 않는다 */ }
     if (this.air > 0 || this.airV > 0) { this.airV -= 5.2 * dt; this.air += this.airV * dt; if (this.air <= 0) { this.v.s -= min(3.2, abs(this.airV) * 1.6); this.air = 0; this.airV = 0; this.onLand?.(); } }
     const p = this.p, b = this.bone, br = sin(this.t * (M.breath || 1.9)) * .006;
