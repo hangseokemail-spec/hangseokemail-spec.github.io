@@ -1,7 +1,7 @@
 {
- "at": "2026-12-30T04:13:49+09:00",
+ "at": "2026-12-30T15:13:49+09:00",
  "main": true,
- "commit": "dd40965c532a",
+ "commit": "9aa5023b3025",
  "hash": "c80ad0f5bd81fde3",
  "ok": true,
  "parts": 6,
@@ -10,89 +10,59 @@
  "list": [
   {
    "engine": "chromium",
-   "lv": "알림",
-   "k": "짧은 글이 두 줄이 됨",
-   "a": "button.opt>span",
-   "b": "",
-   "n": 3,
-   "known": false,
+   "lv": "막음",
+   "k": "옆이 잘림",
+   "a": "svg>text",
+   "b": "div#chart>svg",
+   "n": 18,
+   "known": true,
    "sizes": {
-    "아이폰-320": 3
+    "아이폰-클로드앱": 3,
+    "아이폰-390": 5,
+    "아이폰-375-낮음": 3,
+    "아이폰-390-높음": 3,
+    "아이폰-320": 2,
+    "아이폰-430": 2
    },
    "ex": [
     {
-     "size": "아이폰-320",
-     "url": "/tech/#ADI",
-     "trail": "보조지표",
+     "size": "아이폰-클로드앱",
+     "url": "/tech/",
+     "trail": "트위스트바이오TWST$123.05 +1.4%오름세 속 눌림 3일째",
      "live": false,
-     "t": "오를수록 / 강함",
+     "t": "밴드 아래 94.6",
      "t2": "",
-     "px": 0,
+     "px": 3,
      "box": [
-      253,
-      527,
-      24,
-      36
+      304,
+      775,
+      73,
+      11
      ],
      "off": [
       0,
       0
      ],
-     "shot": "tech-chromium-아이폰-320-0345.jpg",
+     "shot": "tech-chromium-아이폰-클로드앱-0030.jpg",
      "frame": ""
     }
    ]
   },
   {
-   "engine": "webkit",
-   "lv": "알림",
-   "k": "짧은 글이 두 줄이 됨",
-   "a": "button.opt>span",
-   "b": "",
-   "n": 3,
-   "known": false,
-   "sizes": {
-    "아이폰-320": 3
-   },
-   "ex": [
-    {
-     "size": "아이폰-320",
-     "url": "/tech/#ADI",
-     "trail": "보조지표",
-     "live": false,
-     "t": "오를수록 / 강함",
-     "t2": "",
-     "px": 0,
-     "box": [
-      253,
-      527,
-      24,
-      36
-     ],
-     "off": [
-      0,
-      0
-     ],
-     "shot": "tech-webkit-아이폰-320-0322.jpg",
-     "frame": ""
-    }
-   ]
-  },
-  {
-   "engine": "webkit",
+   "engine": "chromium",
    "lv": "알림",
    "k": "짧은 글이 두 줄이 됨",
    "a": "button.opt>span",
    "b": "",
    "n": 2,
-   "known": false,
+   "known": true,
    "sizes": {
     "아이폰-320": 2
    },
    "ex": [
     {
      "size": "아이폰-320",
-     "url": "/tech/#ISRG",
+     "url": "/tech/#ADI",
      "trail": "보조지표",
      "live": false,
      "t": "오를수록 / 강함",
@@ -108,7 +78,47 @@
       0,
       0
      ],
-     "shot": "tech-webkit-아이폰-320-0738.jpg",
+     "shot": "tech-chromium-아이폰-320-0352.jpg",
+     "frame": ""
+    }
+   ]
+  },
+  {
+   "engine": "chromium",
+   "lv": "막음",
+   "k": "옆이 잘림",
+   "a": "svg>text",
+   "b": "div#chart>svg",
+   "n": 19,
+   "known": true,
+   "sizes": {
+    "아이폰-390": 6,
+    "아이폰-320": 3,
+    "아이폰-430": 3,
+    "아이폰-클로드앱": 3,
+    "아이폰-375-낮음": 2,
+    "아이폰-390-높음": 2
+   },
+   "ex": [
+    {
+     "size": "아이폰-390",
+     "url": "/tech/",
+     "trail": "트위스트바이오TWST$123.05 +1.4%오름세 속 눌림 3일째",
+     "live": true,
+     "t": "밴드 아래 94.6",
+     "t2": "",
+     "px": 3,
+     "box": [
+      304,
+      736,
+      73,
+      12
+     ],
+     "off": [
+      0,
+      0
+     ],
+     "shot": "tech-chromium-아이폰-390-0032.jpg",
      "frame": ""
     }
    ]
@@ -120,7 +130,7 @@
    "a": "button.opt>span",
    "b": "",
    "n": 3,
-   "known": false,
+   "known": true,
    "sizes": {
     "아이폰-320": 3
    },
@@ -143,42 +153,47 @@
       0,
       0
      ],
-     "shot": "tech-chromium-아이폰-320-0011.jpg",
+     "shot": "tech-chromium-아이폰-320-0012.jpg",
      "frame": ""
     }
    ]
   },
   {
-   "engine": "webkit",
-   "lv": "알림",
-   "k": "짧은 글이 두 줄이 됨",
-   "a": "button.opt>span",
-   "b": "",
-   "n": 3,
-   "known": false,
+   "engine": "chromium",
+   "lv": "막음",
+   "k": "옆이 잘림",
+   "a": "svg>text",
+   "b": "div#chart>svg",
+   "n": 19,
+   "known": true,
    "sizes": {
-    "아이폰-320": 3
+    "아이폰-390-높음": 3,
+    "아이폰-375-낮음": 3,
+    "아이폰-320": 3,
+    "아이폰-390": 5,
+    "아이폰-430": 3,
+    "아이폰-클로드앱": 2
    },
    "ex": [
     {
-     "size": "아이폰-320",
+     "size": "아이폰-390-높음",
      "url": "/tech/",
-     "trail": "보조지표",
+     "trail": "트위스트바이오TWST$123.05 +1.4%오름세 속 눌림 3일째",
      "live": false,
-     "t": "오를수록 / 강함",
+     "t": "밴드 아래 94.6",
      "t2": "",
-     "px": 0,
+     "px": 3,
      "box": [
-      253,
-      556,
-      24,
-      36
+      304,
+      736,
+      73,
+      12
      ],
      "off": [
       0,
       0
      ],
-     "shot": "tech-webkit-아이폰-320-0008.jpg",
+     "shot": "tech-chromium-아이폰-390-높음-0028.jpg",
      "frame": ""
     }
    ]
@@ -190,7 +205,7 @@
    "a": "button.opt>span",
    "b": "",
    "n": 2,
-   "known": false,
+   "known": true,
    "sizes": {
     "아이폰-320": 2
    },
@@ -213,7 +228,232 @@
       0,
       0
      ],
-     "shot": "tech-chromium-아이폰-320-0750.jpg",
+     "shot": "tech-chromium-아이폰-320-0777.jpg",
+     "frame": ""
+    }
+   ]
+  },
+  {
+   "engine": "webkit",
+   "lv": "막음",
+   "k": "옆이 잘림",
+   "a": "svg>text",
+   "b": "div#chart>svg",
+   "n": 18,
+   "known": true,
+   "sizes": {
+    "아이폰-클로드앱": 3,
+    "아이폰-390": 5,
+    "아이폰-375-낮음": 3,
+    "아이폰-390-높음": 3,
+    "아이폰-320": 2,
+    "아이폰-430": 2
+   },
+   "ex": [
+    {
+     "size": "아이폰-클로드앱",
+     "url": "/tech/",
+     "trail": "트위스트바이오TWST$123.05 +1.4%오름세 속 눌림 3일째",
+     "live": false,
+     "t": "밴드 아래 94.6",
+     "t2": "",
+     "px": 2.7,
+     "box": [
+      304,
+      715,
+      73,
+      12
+     ],
+     "off": [
+      0,
+      0
+     ],
+     "shot": "tech-webkit-아이폰-클로드앱-0024.jpg",
+     "frame": ""
+    }
+   ]
+  },
+  {
+   "engine": "webkit",
+   "lv": "알림",
+   "k": "짧은 글이 두 줄이 됨",
+   "a": "button.opt>span",
+   "b": "",
+   "n": 2,
+   "known": true,
+   "sizes": {
+    "아이폰-320": 2
+   },
+   "ex": [
+    {
+     "size": "아이폰-320",
+     "url": "/tech/#ADI",
+     "trail": "보조지표",
+     "live": false,
+     "t": "오를수록 / 강함",
+     "t2": "",
+     "px": 0,
+     "box": [
+      253,
+      527,
+      24,
+      36
+     ],
+     "off": [
+      0,
+      0
+     ],
+     "shot": "tech-webkit-아이폰-320-0345.jpg",
+     "frame": ""
+    }
+   ]
+  },
+  {
+   "engine": "webkit",
+   "lv": "막음",
+   "k": "옆이 잘림",
+   "a": "svg>text",
+   "b": "div#chart>svg",
+   "n": 19,
+   "known": true,
+   "sizes": {
+    "아이폰-390": 6,
+    "아이폰-320": 3,
+    "아이폰-430": 3,
+    "아이폰-클로드앱": 3,
+    "아이폰-375-낮음": 2,
+    "아이폰-390-높음": 2
+   },
+   "ex": [
+    {
+     "size": "아이폰-390",
+     "url": "/tech/",
+     "trail": "트위스트바이오TWST$123.05 +1.4%오름세 속 눌림 3일째",
+     "live": true,
+     "t": "밴드 아래 94.6",
+     "t2": "",
+     "px": 2.7,
+     "box": [
+      304,
+      715,
+      73,
+      12
+     ],
+     "off": [
+      0,
+      0
+     ],
+     "shot": "tech-webkit-아이폰-390-0024.jpg",
+     "frame": ""
+    }
+   ]
+  },
+  {
+   "engine": "webkit",
+   "lv": "알림",
+   "k": "짧은 글이 두 줄이 됨",
+   "a": "button.opt>span",
+   "b": "",
+   "n": 3,
+   "known": true,
+   "sizes": {
+    "아이폰-320": 3
+   },
+   "ex": [
+    {
+     "size": "아이폰-320",
+     "url": "/tech/",
+     "trail": "보조지표",
+     "live": false,
+     "t": "오를수록 / 강함",
+     "t2": "",
+     "px": 0,
+     "box": [
+      253,
+      556,
+      24,
+      36
+     ],
+     "off": [
+      0,
+      0
+     ],
+     "shot": "tech-webkit-아이폰-320-0009.jpg",
+     "frame": ""
+    }
+   ]
+  },
+  {
+   "engine": "webkit",
+   "lv": "막음",
+   "k": "옆이 잘림",
+   "a": "svg>text",
+   "b": "div#chart>svg",
+   "n": 19,
+   "known": true,
+   "sizes": {
+    "아이폰-390-높음": 3,
+    "아이폰-375-낮음": 3,
+    "아이폰-320": 3,
+    "아이폰-390": 5,
+    "아이폰-430": 3,
+    "아이폰-클로드앱": 2
+   },
+   "ex": [
+    {
+     "size": "아이폰-390-높음",
+     "url": "/tech/",
+     "trail": "트위스트바이오TWST$123.05 +1.4%오름세 속 눌림 3일째",
+     "live": false,
+     "t": "밴드 아래 94.6",
+     "t2": "",
+     "px": 2.7,
+     "box": [
+      304,
+      715,
+      73,
+      12
+     ],
+     "off": [
+      0,
+      0
+     ],
+     "shot": "tech-webkit-아이폰-390-높음-0024.jpg",
+     "frame": ""
+    }
+   ]
+  },
+  {
+   "engine": "webkit",
+   "lv": "알림",
+   "k": "짧은 글이 두 줄이 됨",
+   "a": "button.opt>span",
+   "b": "",
+   "n": 2,
+   "known": true,
+   "sizes": {
+    "아이폰-320": 2
+   },
+   "ex": [
+    {
+     "size": "아이폰-320",
+     "url": "/tech/#ISRG",
+     "trail": "보조지표",
+     "live": false,
+     "t": "오를수록 / 강함",
+     "t2": "",
+     "px": 0,
+     "box": [
+      253,
+      527,
+      24,
+      36
+     ],
+     "off": [
+      0,
+      0
+     ],
+     "shot": "tech-webkit-아이폰-320-0785.jpg",
      "frame": ""
     }
    ]
