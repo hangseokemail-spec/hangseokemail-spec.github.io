@@ -1,11 +1,10 @@
 // 보스 쇠먹이: 숨을 들이마실 때 불똥이를 먹이면 갑옷이 터진다. 못 먹이면 불을 뿜는다
-import * as THREE from 'three';
+import {lump} from '../nature3.js';
 import {G,X,V,rnd,dirTo,fwd,angd,fit,later} from '../state.js';import {S} from '../sound.js';import {MOVES} from '../moves.js';import {BC,BR} from '../level.js';
 import {shake,boom,hurt,say} from '../combat.js';import {Guard,late,lateRun,keep,off,rockFall} from '../boss.js';import {Mob} from '../mobs.js';import {blastSoon,lineSoon} from '../brains.js';import {flame} from './s3fire.js';import {flame as spew} from '../hazards.js';
 const B=MOVES.boss,CR=[{k:'L',n:'왼 어깨 갑옷',ang:1.25,add:'lines'},{k:'R',n:'오른 어깨 갑옷',ang:-1.25,add:'charge'},{k:'H',n:'이마 뿔',ang:0,add:'rain'}];
 // 자리 o 에서 yaw 쪽으로 방 벽까지 몇 미터
 const wall=(o,yaw,m=1)=>{const f=fwd(yaw),x=o.x-BC.x,z=o.z-BC.z,b=x*f.x+z*f.z,R=BR-m;return Math.max(1,-b+Math.sqrt(Math.max(0,b*b-x*x-z*z+R*R)))};
-const lump=()=>{const m=new THREE.Mesh(new THREE.DodecahedronGeometry(.6,0),new THREE.MeshLambertMaterial({color:0x5a3038,emissive:0xff4a10,emissiveIntensity:.55,flatShading:true}));return m};
 export class Boss extends Guard{
  constructor(){const g=X.M.bulga;if(!g.fit){fit(g.scene,5);g.fit=1}super({model:g.scene,clips:g.animations,h:5,r:1.8,parts:CR,hp:1033,pats:['sweep','spit','gulp'],hard:'wheel',easy:'lines'});for(const m of this.mats)m.userData.u.rim.value.setRGB(1.25,.6,.3); // 어두운 다리가 바닥에 묻히지 않게 주황 테두리
   this.go=4.6;this.play('roar',B.roar)}
