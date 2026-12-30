@@ -15,8 +15,9 @@ import fresh_map as F  # noqa: E402
 def test_cap():
     msg = 'you have reached your specified api usage limits. you will regain access on 2027-01-01'
     assert K.month_cap(400, msg) and K.month_cap(429, 'spend limit reached') and not K.month_cap(400, 'bad request') and not K.month_cap(401, msg)
-    assert K.next_month(dt.datetime(2026, 12, 25, 20, 0, tzinfo=K.KST)) == '2027-01-01T00:00+09:00'
-    assert K.next_month(dt.datetime(2027, 3, 31, 23, 0, tzinfo=K.KST)) == '2027-04-01T00:00+09:00'
+    assert K.next_month(dt.datetime(2026, 12, 25, 20, 0, tzinfo=K.KST)) == '2027-01-01T09:00+09:00'
+    assert K.next_month(dt.datetime(2027, 1, 1, 5, 0, tzinfo=K.KST)) == '2027-01-01T09:00+09:00'
+    assert K.next_month(dt.datetime(2027, 3, 31, 23, 0, tzinfo=K.KST)) == '2027-04-01T09:00+09:00'
 
 
 def test_map():
