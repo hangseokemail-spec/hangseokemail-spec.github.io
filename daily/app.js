@@ -3,7 +3,7 @@
 const $ = s => document.querySelector(s);
 const e = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const day = d => { const [y, m, n] = d.split('-').map(Number); return `${y}년 ${m}월 ${n}일 ${'일월화수목금토'[new Date(y, m - 1, n).getDay()]}요일`; };
-const md = d => { const p = d.split('-').map(Number); return `${p.at(-2)}월 ${p.at(-1)}일`; };
+const md = d => { if (!/^\d/.test(d) || !d.includes('-')) return d; const p = d.split('-').map(Number); return `${p.at(-2)}월 ${p.at(-1)}일`; };
 const ps = a => (a || []).map(t => `<p>${e(t)}</p>`).join('');
 const big = n => `<span class="big">${e(n.v)}${n.u ? `<small>${e(n.u)}</small>` : ''}</span>`;
 let D = null;
@@ -15,8 +15,8 @@ new ResizeObserver(([h]) => document.documentElement.style.setProperty('--head',
 /* 그림: 칸 크기를 재어 그 크기대로 그린다(글자가 늘어나거나 눌리지 않게) */
 function draw(box) {
   const f = box._f, W = box.clientWidth, H = box.clientHeight; if (!f || W < 40 || H < 30) return;
-  const P = f.pts, v = P.map(p => p[1]), mini = f.mini, fs = mini ? 0 : Math.max(14, Math.min(20, H / 14)), top = mini ? 24 : fs * 1.7, bot = mini ? 26 : f.kind === 'bar' ? Math.max(38, fs * 1.9) : fs * 1.9;
-  const u = f.unit || '', say = x => (f.dp != null ? x.toFixed(f.dp) : String(x)) + u;
+  const P = f.pts, v = P.map(p => p[1]), mini = f.mini, fs = mini ? 0 : Math.max(14, Math.min(20, H / 14)), top = mini ? 24 : fs * 1.7, bot = mini ? 26 : f.kind === 'bar' ? Math.max(38, fs * 1.9) + (Math.min(...v) < 0 ? fs * 1.3 : 0) : Math.max(38, fs * 1.9);
+  const u = f.unit || '', sign = f.kind === 'bar' && Math.min(...v) < 0, say = x => (sign && x > 0 ? '+' : '') + (f.dp != null ? x.toFixed(f.dp) : String(x)).replace('-', '−').replace(/\B(?=(\d{3})+$)/g, ',') + u;
   let lo = Math.min(...v), hi = Math.max(...v); if (f.kind === 'bar') { lo = Math.min(0, lo); hi = Math.max(0, hi); } const low = lo;
   // 큰 선 그림에서 가장 낮은 값이 가장 높은 값의 절반보다 작으면 바닥을 0으로 둔다(차이가 부풀어 보이지 않게)
   if (f.kind !== 'bar' && !mini && lo > 0 && lo < hi / 2) lo = 0;
@@ -27,9 +27,10 @@ function draw(box) {
     const w = W / P.length, wide = t => [...t].reduce((n, c) => n + (c > '~' ? .92 : c === ' ' ? .28 : .62), 0), one = (w - 6) / Math.max(...P.map(p => wide(p[0]))), b = Math.min(w * .62, 90);
     // 이름이 한 줄에 안 들면 띄어쓰기에서 두 줄로 나눈다
     const two = one < 16, ls = two ? Math.max(12, Math.min(14, (w - 4) / Math.max(...P.flatMap(p => p[0].split(' ').map(wide))))) : Math.min(fs, one), txt = (t, x, y) => `<text x="${x}" y="${y}" font-size="${ls}" text-anchor="middle">${e(t)}</text>`;
+    const vs = Math.min(fs, (w - 2) / Math.max(...v.map(x => wide(say(x)))));
     const name = (l, x) => two ? l.split(' ').map((t, k) => txt(t, x, H - 4 - (l.split(' ').length - 1 - k) * ls * 1.2)).join('') : txt(l, x, H - fs * .3);
     P.forEach(([l, x], i) => { const cx = w * (i + .5), on = i === (f.on ?? P.length - 1), y0 = y(Math.max(0, x)), h = Math.max(2, Math.abs(y(0) - y(x)));
-      s += `<rect class="bar${on ? ' on' : ''}" x="${cx - b / 2}" y="${y0}" width="${b}" height="${h}"/><text class="${on ? 'end' : ''}" x="${cx}" y="${y0 - fs * .45}" font-size="${fs}" text-anchor="middle">${e(say(x))}</text>${name(l, cx)}`; });
+      s += `<rect class="bar${on ? ' on' : ''}" x="${cx - b / 2}" y="${y0}" width="${b}" height="${h}"/><text class="${on ? 'end' : ''}" x="${cx}" y="${x < 0 ? y0 + h + fs * 1.05 : y0 - fs * .45}" font-size="${vs}" text-anchor="middle">${e(say(x))}</text>${name(l, cx)}`; });
     s = `<line class="base" x1="0" x2="${W}" y1="${y(0)}" y2="${y(0)}"/>` + s;
   } else {
     // 끝 숫자는 점 오른쪽 빈 자리에 쓴다. 선이 글자를 지나지 않는다
@@ -67,7 +68,7 @@ const story = (a, c) => `<article class="story ${c}"><div class="l"><p class="ki
 
 /* 글마다 제 색: 기사 c1~c3, 리서치 cr */
 const tint = (k, i) => k === 'r' ? 'cr' : 'c' + (i + 1);
-const leads = (L, k) => `<div class="front" style="--n:${L.length}">${L.map((a, i) => `<a class="lead ${tint(k, i)}" href="#${k}${i + 1}"><p class="kick" data-textfit="off">${e(a.kick)}</p><h2>${e(a.h)}</h2><p class="dek">${e(a.dek)}</p>${key(a.num)}${pic(a.fig)}<span class="more"><i>읽는 데 ${mins(a)}분</i>이어서 읽기</span></a>`).join('')}</div>`;
+const leads = (L, k) => `<div class="front" style="--n:${L.length}">${L.map((a, i) => `<a class="lead ${tint(k, i)}" href="#${k}${i + 1}"><p class="kick" data-textfit="off">${e(a.kick)}</p><h2>${e(a.h)}</h2><p class="dek">${e(a.dek)}</p>${key(a.num)}${pic(a.fig)}<span class="more"><i>읽는 데 ${mins(a)}분</i>이어서 읽기 →</span></a>`).join('')}</div>`;
 
 const V = {
   front: () => leads(D.articles, 'a'),
