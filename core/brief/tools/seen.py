@@ -42,7 +42,7 @@ def rows(bd=BD):
             t = plain(h.get('title') or h.get('t'))
             if t and (ed, t) not in got:
                 got.add((ed, t))
-                x = {k: v for k, v in (('beat', h.get('beat')), ('watch', plain(h.get('watch'))), ('guess', h.get('guess'))) if v and h.get('reporter')}
+                x = {k: v for k, v in (('beat', h.get('beat')), ('watch', plain(h.get('watch'))), ('guess', h.get('guess'))) if v and h.get('beat')}
                 out.append({**x, 'date': ed, 'kind': 'rank' if d.get('layout') == 4 else 'old', 'title': t, 'line': plain(h.get('line') or h.get('what') or ''), 'writer': h.get('writer') or '옛 기자'})
     return out
 
