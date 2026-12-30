@@ -455,3 +455,10 @@
 {"rel": "core/signal/hq/inbox/20261228-1931-gemchat-결과.md", "at": "2026-12-28T22:52:19+09:00", "app": "hq", "status": "fired", "http": 200}
 {"rel": "core/signal/hq/inbox/20261228-2013-지휘우편함-깨우기실패.md", "at": "2026-12-28T22:52:19+09:00", "app": "hq", "status": "fired", "http": 200}
 {"rel": "core/signal/hq/inbox/20261230-1407-배포-레이더API-JSON아님.md", "at": "2026-12-30T14:21:34+09:00", "app": "hq", "status": "fired", "http": 200}
+{"rel": "core/b/inbox/20261230-1755-b듀엣편지-대신줍기.md", "at": "2026-12-31T07:10:16+09:00", "app": "b", "status": "fired", "http": 200}
+{"rel": "core/b/inbox/20261230-1817-b듀엣편지-대신줍기.md", "at": "2026-12-31T07:10:16+09:00", "app": "b", "status": "fired", "http": 200}
+{"rel": "core/b/inbox/20261230-2057-b듀엣편지-대신줍기.md", "at": "2026-12-31T07:10:16+09:00", "app": "b", "status": "fired", "http": 200}
+{"rel": "core/b/inbox/20261230-2117-A한도-order-exec.md", "at": "2026-12-31T07:10:16+09:00", "app": "b", "status": "fired", "http": 200}
+{"rel": "core/b/inbox/20261230-2305-b듀엣편지-대신줍기.md", "at": "2026-12-31T07:10:16+09:00", "app": "b", "status": "fired", "http": 200}
+{"rel": "core/b/inbox/20261230-2305-듀엣루틴-일시정지-확인.md", "at": "2026-12-31T07:10:16+09:00", "app": "b", "status": "fired", "http": 200}
+{"rel": "core/b/inbox/20261231-0703-A한도-twin.md", "at": "2026-12-31T07:10:16+09:00", "app": "b", "status": "fired", "http": 200}
