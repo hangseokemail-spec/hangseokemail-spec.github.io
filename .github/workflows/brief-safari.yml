@@ -1,11 +1,9 @@
 name: 브리프 사파리로 재기
-# 공개된 브리프를 사파리 엔진으로 재서 넘침, 두 단의 줄, 낱말 사이를 본다(AI를 부르지 않음). 손으로 돌리거나 화~토 08:50(한국)에 돈다
+# 공개된 브리프를 사파리 엔진으로 재서 넘침, 두 단의 줄, 낱말 사이를 본다(AI를 부르지 않음). 손으로만 돌린다(브리프가 멈춘 동안 저절로 돌지 않음)
 on:
   workflow_dispatch:
     inputs:
       day: {description: '판 날짜(비우면 맨 위 호)', default: ''}
-  schedule:
-    - cron: '50 23 * * 1-5'
 permissions: {contents: read}
 jobs:
   fit:
