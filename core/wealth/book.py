@@ -1261,7 +1261,7 @@ def daily(L, hub, date=None):
             else:
                 miss += 1
             rows.append(r)
-        out['accounts'][acc] = {'fp': a.get('fp'), 'holdings': rows, 'cash': a.get('cash') or {}, 'value_by_cur': val}
+        out['accounts'][acc] = {'fp': a.get('fp'), 'holdings': rows, 'cash': a.get('cash') or {}, 'value_by_cur': val, **({'updated': a['updated']} if a.get('updated') else {})}   # 현금을 알려 주신 때 — 없으면 acct.cash_said가 아침 9시로 봐서, 산 뒤에 알려 주신 현금을 옛것으로 버림
     p = os.path.join(_db(L), 'daily', f'{date}.json')
     os.makedirs(os.path.dirname(p), exist_ok=True)
     with open(p, 'w', encoding='utf-8') as f:
