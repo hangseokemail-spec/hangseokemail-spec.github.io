@@ -1,22 +1,22 @@
 {
- "at": "2026-12-31T07:12+09:00",
- "state": "늦음",
+ "at": "2026-12-31T07:25+09:00",
+ "state": "고장",
  "warn_min": 30,
  "alarm_min": 45,
- "waiting": 7,
+ "waiting": 11,
  "late": [
-  {
-   "job": "wealth-book",
-   "why": "watch",
-   "since": "2026-12-31T06:36+09:00",
-   "min": 36
-  },
   {
    "job": "wealth-duel",
    "why": "watch",
    "since": "2026-12-31T06:36+09:00",
-   "min": 36
+   "min": 49
+  },
+  {
+   "job": "wealth-perf",
+   "why": "cron",
+   "since": "2026-12-31T06:45+09:00",
+   "min": 40
   }
  ],
- "letter_at": "2026-12-30T20:05+09:00"
+ "letter_at": "2026-12-31T07:25+09:00"
 }
