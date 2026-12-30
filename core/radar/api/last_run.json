@@ -1,66 +1,49 @@
 {
- "at": "2026-12-30T10:22:26+09:00",
+ "at": "2026-12-30T11:14:18+09:00",
  "mode": "auto",
  "cards": [
   {
-   "key": "2026-12-17-LEN",
+   "key": "2026-12-16-JBL",
    "facts": 12,
    "quotes_ok": 12,
-   "retried": 0,
+   "retried": 1,
    "emptied": 0,
    "check_ok": true,
    "errors": [],
-   "calls": 2,
-   "in": 27712,
+   "calls": 3,
+   "in": 43933,
    "cache_read": 8192,
-   "out": 2554,
-   "astra_tokens": 30266,
+   "out": 2436,
+   "astra_tokens": 46369,
    "opus_tokens": 0,
    "usd": 0.0,
-   "sec": 222.3
+   "sec": 304.9
   },
   {
-   "key": "2026-12-17-FCEL",
+   "key": "2026-12-16-HEI",
    "facts": 12,
    "quotes_ok": 12,
-   "retried": 0,
+   "retried": 1,
    "emptied": 0,
    "check_ok": true,
    "errors": [],
-   "calls": 2,
-   "in": 19345,
+   "calls": 3,
+   "in": 36085,
    "cache_read": 16384,
-   "out": 1747,
-   "astra_tokens": 21092,
+   "out": 1869,
+   "astra_tokens": 37954,
    "opus_tokens": 0,
    "usd": 0.0,
-   "sec": 47.0
-  },
-  {
-   "key": "2026-12-17-ACN",
-   "facts": 12,
-   "quotes_ok": 12,
-   "retried": 0,
-   "emptied": 0,
-   "check_ok": true,
-   "errors": [],
-   "calls": 2,
-   "in": 21040,
-   "cache_read": 16384,
-   "out": 2668,
-   "astra_tokens": 23708,
-   "opus_tokens": 0,
-   "usd": 0.0,
-   "sec": 106.5
+   "sec": 55.2
   }
  ],
  "stop": "",
  "day_usd": 0.0,
  "month_usd": 17.533,
  "summary": {
-  "cards": 3,
+  "cards": 2,
   "quote_pass": 1.0,
   "usd_per_card": 0.0,
-  "sec_per_card": 125.3
+  "sec_per_card": 180.0
  }
 }

@@ -1,0 +1,49 @@
+{
+ "at": "2026-12-30T11:13:23+09:00",
+ "app": "radar",
+ "service": "claude_api",
+ "job": "api-card",
+ "target": "2026-12-16-HEI",
+ "usd": 0.0,
+ "sec": 55.2,
+ "tokens_in": 52469,
+ "tokens_out": 1869,
+ "tokens": {
+  "in": 36085,
+  "out": 1869,
+  "cache_write": 0,
+  "cache_read": 16384
+ },
+ "models": [
+  "gpt-6.3-astra"
+ ],
+ "calls": [
+  {
+   "label": "HEI 추출",
+   "model": "gpt-6.3-astra",
+   "in": 19109,
+   "out": 1525,
+   "cache_write": 0,
+   "cache_read": 8192,
+   "usd": 0.0
+  },
+  {
+   "label": "HEI 인용 다시",
+   "model": "gpt-6.3-astra",
+   "in": 3991,
+   "out": 81,
+   "cache_write": 0,
+   "cache_read": 8192,
+   "usd": 0.0
+  },
+  {
+   "label": "HEI 병목 판정",
+   "model": "gpt-6.3-astra",
+   "in": 12985,
+   "out": 263,
+   "cache_write": 0,
+   "cache_read": 0,
+   "usd": 0.0
+  }
+ ]
+}
