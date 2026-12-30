@@ -1,0 +1,10 @@
+{
+ "job": "rise-relay",
+ "why": "watch",
+ "slot": "",
+ "slot_date": "",
+ "changed": [
+  "hangseokemail-spec.github.io@main:core/runner/kick/rise-relay.txt"
+ ],
+ "at": "2026-12-30T09:53:52+09:00"
+}
