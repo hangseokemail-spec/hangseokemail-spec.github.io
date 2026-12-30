@@ -584,13 +584,7 @@ function phIcon(c, kind, s) {
   const e = el('div', 'ph ' + kind, null, kind === 'call' ? '📱' : '📞'); e.dataset.textfit = 'off';
   c.el.append(e); setTimeout(() => e.remove(), s * 1000);
 }
-function fly(kind, x0, y0, x1, y1) {
-  const f = el('div', 'fly ' + kind, { left: x0 + 'px', top: y0 + 'px' });
-  map.append(f);
-  requestAnimationFrame(() => requestAnimationFrame(() => { f.style.left = x1 + 'px'; f.style.top = y1 + 'px'; f.classList.add('go'); }));
-  setTimeout(() => { f.classList.add('land'); }, 1500);
-  setTimeout(() => f.remove(), 2300);
-}
+/* 지도를 가로지르는 선, 화살표, 날아가는 물건은 그리지 않는다(12/20 "이상한 화살표", 12/30 "이런 이상한 화살표 같은거 생기지 않게 해"). 누가 누구에게 맡겼는지는 왼쪽 「하는 일」과 말풍선이 말한다. look.js가 본다 */
 /* 12/19 석스님 20:44 "1층 주택 … 우편함 북쪽으로 문을 하나 내서 배달원이 편지 가지고 들어와" — 배달원은 북쪽 마당길 끝에서 걸어와 북문으로만 드나든다.
    바깥 편지(시킨 동료가 없는 일감)를 분류대 서쪽에 놓고 → 받을 친구가 우편함에 들러 받아 자기 방으로 간다. 문·길은 house1 엔진(배달원 칸은 북쪽 길·북문·우편함 안만). */
 let courier = null, cq = 0, pickN = 0;
@@ -1512,7 +1506,7 @@ function loop(now) {
   roomCount(); WRSay.tick(chars, now);   // 말풍선: 걷는 동안만 한 줄(say.js)
   paperTick(dt);   // 12/20: 사람이 움직인 다음에 종이를 옮김 — 뛰는 친구 손에서 종이가 한 박자 뒤처지던 것
   cardT += dt; tagT += dt;
-  if (tagT > .3) { tagT = 0; untangleTags(); WRMe.lines(map, chars, data, id => BOARD.of[id]); }
+  if (tagT > .3) { tagT = 0; untangleTags(); }
   if ((moving && !mv) || cardT > 20) { cardT = 0; renderCards(); if (monRoom) renderMon(); }
   moving = mv;
   requestAnimationFrame(loop);
