@@ -1,14 +1,7 @@
 {
  "about": "신호줄 감시(서버 signal-watch) 편지 상태 — core/signal/README.md",
- "updated": "2026-12-30T18:18:00+09:00",
+ "updated": "2026-12-30T20:57:37+09:00",
  "letters": {
-  "core/b/inbox/20261226-2225-이미-와-있는-미래-한-주-읽기-2026-12-26.md": {
-   "app": "b",
-   "status": "deferred",
-   "at": "2026-12-26T22:27:16+09:00",
-   "not_before": "2026-12-28T20:00:00+09:00",
-   "note": "계정 B 쉼 창"
-  },
   "core/b/inbox/20261227-0050-a-takeover-금융순환-남은빈곳.md": {
    "app": "b",
    "status": "deferred",
@@ -509,6 +502,13 @@
    "app": "b",
    "status": "deferred",
    "at": "2026-12-30T18:18:00+09:00",
+   "not_before": "2026-12-31T07:00:00+09:00",
+   "note": "계정 B 쉼 창"
+  },
+  "core/b/inbox/20261230-2057-b듀엣편지-대신줍기.md": {
+   "app": "b",
+   "status": "deferred",
+   "at": "2026-12-30T20:57:37+09:00",
    "not_before": "2026-12-31T07:00:00+09:00",
    "note": "계정 B 쉼 창"
   }
