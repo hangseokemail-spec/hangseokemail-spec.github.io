@@ -1735,7 +1735,7 @@ def watch(L, hub, r, j, ctx, now):
 
 def context(L, hub, log, now, fetch=True, bars=None, dry=False):
     """시세·시계·장부를 한 번만 읽는다. cells = 시장마다의 칸 [(한국 날짜, 미국 거래일, 굳었나)]: 미국은 미국 거래일마다 하나(그 장이 끝난 다음 날 15:30까지의 매매를 담음), 국내는 국내 거래일마다 하나."""
-    books, bad = D.load_books(L, sold_out=True)
+    books, bad = D.load_books(L)
     for a, b in books.items():
         b['id'] = a
     names = {t for b in books.values() for t in b['first'][1]} | {t for b in books.values() for s in b['steps'] for t in s[2]} | {x['t'] for r in log for x in r['rows']} | {'SPY', 'KRW=X'}
