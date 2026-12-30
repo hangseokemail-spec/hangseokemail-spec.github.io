@@ -1,0 +1,81 @@
+{
+ "id": "20261230-gpt-지침점검",
+ "to": "gpt",
+ "title": "지침과 공지 하루치 점검",
+ "model": "codex:gpt-6.3-astra",
+ "route": null,
+ "note": null,
+ "job": "doc-watch",
+ "seat": "gpt",
+ "started": "2026-12-30T22:07:19+09:00",
+ "finished": "2026-12-30T22:09:58+09:00",
+ "grounding": null,
+ "queries": null,
+ "result": {
+  "conflicts": [
+   {
+    "file": "core/runner/README.md",
+    "rule": "서버 메모리 한도를 1250M·1400M에서 1000M·1200M으로 낮춘다.",
+    "clash": "같은 파일의 ‘시간대 한도’는 21시부터 다음 날 13시까지 1250M·1400M을 적용한다고 적었다.",
+    "fix": "시간대별 표에 21시부터 다음 날 13시까지의 한도를 1000M·1200M으로 고치고 게임 시간 한도는 별도로 유지한다."
+   },
+   {
+    "file": "core/workroom/README.md",
+    "rule": "막힘 건수에서 일반 답 대기와 석스님께 드린 물음을 제외한다.",
+    "clash": "workroom/README.md의 ‘막힘 띠’는 답을 기다리는 일까지 표시하고 해당 줄 수를 막힘 건수로 센다.",
+    "fix": "workroom/README.md에서 막힘 건수는 중단·실패·보고 끊김과 막힌 작업 단계만 세고 같은 통로의 중단은 한 건으로 묶도록 고친다."
+   },
+   {
+    "file": "core/map/README.md",
+    "rule": "첫 화면에 표시할 short가 없거나 36자를 넘으면 feed.py가 등록을 막는다.",
+    "clash": "같은 파일의 점검 기록 예시에는 short가 없다.",
+    "fix": "점검 기록 예시에 \"short\": \"점검 결과 한 줄\"을 추가하고 점검이 검사 대상에서 제외된다면 예외를 명시한다."
+   },
+   {
+    "file": "core/agents/gemchat/README.md",
+    "rule": "제미나이 채팅을 쓴 세션이 남은 연산을 확인해 직접 기록한다.",
+    "clash": "core/workroom/ext/README.md는 크롬 확장 프로그램이 마지막 측정 후 48분이 지나면 사용량을 자동으로 읽어 보낸다고 정한다.",
+    "fix": "확장 프로그램의 자동 측정을 우선하고 설치하지 않았거나 측정에 실패했을 때만 세션이 직접 기록하도록 고친다."
+   }
+  ],
+  "tidy": [
+   {
+    "file": "core/ops/fin_stop/README.md",
+    "what": "금융 노선도와 자산관리사를 추가했지만 제목은 12월 29일 기준 ‘넷만 간다’로 남아 있다.",
+    "fix": "제목을 ‘현재 운영하는 앱과 작업(2026-12-30)’으로 바꾸고 운영 범위는 표에서 확인하도록 한다."
+   },
+   {
+    "file": "core/compute/README.md",
+    "what": "정본 날짜가 12월 20일로 남아 있고 경로 검사에서 core/ops/codex_usage.json을 찾지 못했다.",
+    "fix": "정본 날짜를 2026-12-30으로 갱신하고 사용량 자료 안내를 새 원칙에 적힌 core/ops/ai_usage.json과 ai_usage_pc.json에 맞춰 정리한다."
+   },
+   {
+    "file": "core/map/README.md",
+    "what": "비공개 장부의 wealth/acct/log.jsonl과 wealth/bigview/view_log.jsonl이 없는 경로로 잡혔다.",
+    "fix": "두 경로의 기준 저장소를 seoks-ledger로 명시하고 경로 검사도 해당 저장소에서 하도록 구분한다."
+   },
+   {
+    "file": "core/storage/README.md",
+    "what": "보관 기록 목록으로 안내한 core/storage/hub_archive.jsonl을 경로 검사에서 찾지 못했다.",
+    "fix": "보관 작업이 목록을 쓰는 실제 위치를 확인해 경로를 고치고 실행 후 생기는 파일이면 생성 시점을 적는다."
+   },
+   {
+    "file": "core/search/README.md",
+    "what": "첫머리의 27/30 통과 기록과 검색 방식을 바꾼 뒤의 연습용 24/30 기록이 서로 떨어져 있다.",
+    "fix": "첫머리에 ‘회사·시점으로 거르던 판은 새 문항 27/30, 현행 가점 방식은 연습용 24/30이며 새 문항은 재평가하지 않았다’고 적는다."
+   }
+  ],
+  "tests": [
+   {
+    "file": "core/brief/tools/rank4.py",
+    "test_file": "core/brief/tools/test_rank4.py",
+    "draft": "import rank4\n\n\ndef test_selftest():\n    rank4.selftest()\n\n\nif __name__ == '__main__':\n    test_selftest()\n"
+   },
+   {
+    "file": "core/tools/fin_stop.py",
+    "test_file": "core/tools/test_fin_stop.py",
+    "draft": "from pathlib import Path\nfrom tempfile import TemporaryDirectory\nfrom fin_stop import dump, load\n\n\ndef test_roundtrip():\n    with TemporaryDirectory() as directory:\n        path = Path(directory) / 'sample.json'\n        data = {'작업': ['자료 받기'], '실행': False}\n        dump(path, data)\n        assert load(path) == data\n\n\nif __name__ == '__main__':\n    test_roundtrip()\n"
+   }
+  ]
+ }
+}

@@ -1,9 +1,9 @@
 {
- "at": "2026-12-30T18:29+09:00",
- "prints_at": "2026-12-30T18:15+09:00",
+ "at": "2026-12-30T21:37+09:00",
+ "prints_at": "2026-12-30T21:14+09:00",
  "prints_fresh": true,
  "jobs": 12,
- "bad": 3,
+ "bad": 4,
  "warn": 3,
  "items": [
   {
@@ -20,13 +20,17 @@
   },
   {
    "job": "command-pickup",
-   "state": "정상",
+   "state": "고장",
    "copies": [
     "command-pickup"
    ],
-   "problems": [],
+   "problems": [
+    "원본이 사본보다 새것(command-pickup: 원본 12/30 12:05 > 사본 12/28 20:35)"
+   ],
    "warns": [],
-   "notes": []
+   "notes": [
+    "command-pickup: 원본 꺼짐 — 사본이 원본 몫"
+   ]
   },
   {
    "job": "token-usage",

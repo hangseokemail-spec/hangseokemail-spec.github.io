@@ -38,7 +38,7 @@
 
   // 제목에서 '삼성·SK'와 '열 개 중'이 줄 사이에서 갈라지지 않게
   const ttl = (t, N) => fillNums(String(t).replace(/·/g, '\u2060·\u2060').replace(/(\S+) (개|번|명) (중|가운데)(?= )/g, '$1\u00a0$2\u00a0$3'), N);
-  const by = h => `${esc((h.by || {}).desk || '')} ${esc((h.by || {}).name || '')} AI 기자`;
+  const by = h => `${esc((h.by || {}).desk || '')} ${esc((h.by || {}).name || '')}`.trim();
   const block = (h, p) => `<div><h2>${h}</h2><p>${p}</p></div>`;
   // 어디까지 왔나: 2% 아래는 막 시작, 20%까지는 퍼지는 중, 넘으면 자리 잡음(fixed.js가 같은 기준으로 잰다)
   const step = v => v < 2 ? '막 시작' : v <= 20 ? '퍼지는 중' : '자리 잡음';

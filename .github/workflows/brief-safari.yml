@@ -1,0 +1,22 @@
+name: 브리프 사파리로 재기
+# 공개된 브리프를 사파리 엔진으로 재서 넘침, 두 단의 줄, 낱말 사이를 본다(AI를 부르지 않음). 손으로 돌리거나 화~토 08:50(한국)에 돈다
+on:
+  workflow_dispatch:
+    inputs:
+      day: {description: '판 날짜(비우면 맨 위 호)', default: ''}
+  schedule:
+    - cron: '50 23 * * 1-5'
+permissions: {contents: read}
+jobs:
+  fit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with: {sparse-checkout: core/brief/tools, fetch-depth: 1}
+      - run: npm i --no-save playwright@1.63.0 && npx playwright install --with-deps webkit
+      - env: {FIT_ENGINE: webkit, DAY: '${{ inputs.day }}'}
+        run: mkdir -p out && node core/brief/tools/fit4.js https://seoks.app/brief/ "$DAY" out
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with: {name: safari, path: out, retention-days: 5}
