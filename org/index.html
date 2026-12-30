@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<title>조직도</title>
+<!-- 잠금 화면만 있다. 본문은 비공개 장부 org/index.html이고, 서버가 비밀번호를 확인한 기기에만 준다(/api/radar/org). 본문을 이 저장소에 두지 않는다 -->
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#edf1f2,#10191d);--sf:light-dark(#fff,#18242a);--ink:light-dark(#14232e,#e8eff1);--mute:light-dark(#52626c,#a3b3ba);--line:light-dark(#7d8d95,#6b7f88);--pri:#1f6f6a;--err:light-dark(#b3261e,#ff9d94)}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;min-height:100dvh;display:grid;place-items:center;padding:24px;background:var(--bg);color:var(--ink);font:400 16px/1.6 "Pretendard Variable",Pretendard,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;word-break:keep-all}
+form{width:100%;max-width:400px;display:grid;gap:16px}
+form[hidden]{display:none}
+svg{width:100%;height:auto;display:block;margin-bottom:8px}
+h1{font-size:30px;line-height:1.22;margin:0}
+p{margin:0;color:var(--mute)}
+input,button{width:100%;height:48px;font:inherit;border-radius:8px}
+input{border:1px solid var(--line);background:var(--sf);color:var(--ink);padding:0 12px}
+button{border:0;background:var(--pri);color:#fff;font-weight:700;cursor:pointer}
+button:disabled{opacity:.6}
+input:focus-visible,button:focus-visible{outline:3px solid light-dark(#1f6f6a,#7fcac3);outline-offset:2px}
+#msg{color:var(--err);min-height:1.6em}
+a{color:inherit;justify-self:start;min-height:44px;display:inline-flex;align-items:center;text-decoration:none;font-weight:600}
+</style></head><body>
+<form id="gate" hidden>
+  <svg viewBox="0 0 400 132" aria-hidden="true"><g fill="none" stroke="#1f6f6a" stroke-width="3"><path d="M200 44V76M43 88V76H357V88M148 76V88M252 76V88"/></g><rect x="134" y="0" width="132" height="44" fill="#1f6f6a"/><g fill="var(--sf)" stroke="#1f6f6a" stroke-width="3"><path d="M1.500 88h83v42h-83zM106.500 88h83v42h-83zM210.500 88h83v42h-83zM315.500 88h83v42h-83z"/></g></svg>
+  <h1>조직도</h1>
+  <p>실적 레이더, 자산관리사와 같은 비밀번호입니다. 이 기기에서는 1년 동안 다시 묻지 않습니다.</p>
+  <input id="pw" type="password" autocomplete="current-password" aria-label="비밀번호" placeholder="비밀번호" required>
+  <button>열기</button>
+  <p id="msg" role="alert"></p>
+  <a href="/">‹ 가판대</a>
+</form>
+<script>
+(() => {
+const $ = (s) => document.querySelector(s), ask = (t) => { $('#gate').hidden = false; $('#msg').textContent = t || ''; };
+async function load() {
+  let r; try { r = await fetch('/api/radar/org', { cache: 'no-store' }); } catch { return ask('인터넷 연결을 확인하고 다시 열어 주세요.'); }
+  if (r.status === 401) return ask();
+  if (!r.ok) return ask('조직도를 받지 못했습니다. 잠시 뒤 다시 열어 주세요.');
+  const t = await r.text(); document.open(); document.write(t); document.close();
+}
+$('#gate').addEventListener('submit', async (e) => {
+  e.preventDefault(); const b = $('#gate button'); b.disabled = true;
+  try {
+    const r = await fetch('/api/radar/login', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ pw: $('#pw').value }) }), j = await r.json().catch(() => ({}));
+    if (r.ok) await load(); else $('#msg').textContent = j.error || '비밀번호가 달라요.';
+  } catch { $('#msg').textContent = '인터넷 연결을 확인하고 다시 눌러 주세요.'; }
+  b.disabled = false;
+});
+load();
+})();
+</script>
+</body></html>

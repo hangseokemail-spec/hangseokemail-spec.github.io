@@ -83,7 +83,8 @@
         "reading",
         "dangol",
         "aimanual",
-        "workroom"
+        "workroom",
+        "orgchart"
       ]
     }
   ],
@@ -781,6 +782,39 @@
         "face": "jua",
         "top": "50% 5%",
         "about": "AI들이 일하는\n모습 보기"
+      }
+    },
+    {
+      "id": "orgchart",
+      "name": "조직도",
+      "kind": "비공개 · 조직",
+      "desc": "누가 무엇을 맡는지 한 장으로 보는 조직도 (비밀번호)",
+      "group": "always",
+      "tab": "library",
+      "shelf": "tool",
+      "url": "/org/",
+      "accent": "#1f6f6a",
+      "added": "2026-12-30",
+      "noAI": true,
+      "source": {
+        "type": "static",
+        "label": "결정이 바뀌면 그날 고침",
+        "title": "비공개 · 비밀번호",
+        "summary": "누가 무엇을 맡고 어떻게 이어 일하는지 한 장으로 본다."
+      },
+      "cover": {
+        "style": "plain"
+      },
+      "summaryTone": "한다체",
+      "tile": {
+        "line": "누가 무엇을 맡나",
+        "draw": "org",
+        "bg": "#e3eceb",
+        "tone": "dark",
+        "lock": true,
+        "find": "조직 회사 본부 팀 역할",
+        "face": "black",
+        "about": "누가 무엇을\n맡는지 한 장"
       }
     },
     {
