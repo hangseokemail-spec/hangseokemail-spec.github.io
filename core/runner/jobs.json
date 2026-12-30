@@ -300,9 +300,7 @@
    "gap_why": "12/25 신선도 B: 감시 경로(jobs.json·core/map/inbox)가 자주 바뀌어 몰릴 때 1~3분마다 돌고 집 PC 넘김·갈래 커밋이 셋씩 생김 — 몰린 변화만 5분 안 한 번으로(처음 변화·정시 10분 칸은 그대로)",
    "home_why": "12/25 16:20 신선도 B: 노선도는 금융 앱 전체 감시 화면 — 집 PC가 바쁘면 넘김·되찾기(no_claim 3분)가 회차마다 되풀이돼 15:17 뒤 새 자료 없음. 서버 한 곳에서만",
    "own_clone": "map",
-   "own_why": "12/25 16:25 노선도 스레드 부탁(신선도 B가 넣음): 큰 자리 긴 작업(pb-board 등)이 seoks-ledger·seoks·top100·guru13f 공용 사본 잠금을 쥐면 노선도가 멈춤 — 제 사본으로",
-   "enabled": false,
-   "fin_stop": "2026-12-29T08:57+09:00"
+   "own_why": "12/25 16:25 노선도 스레드 부탁(신선도 B가 넣음): 큰 자리 긴 작업(pb-board 등)이 seoks-ledger·seoks·top100·guru13f 공용 사본 잠금을 쥐면 노선도가 멈춤 — 제 사본으로"
   },
   {
    "name": "finance-map-daily",
@@ -20878,6 +20876,41 @@
    "note": "금융 1단계(12/29 04:45 석스님 \"금융 확정안 대로 가고\"). 야후 예상은 yf-est(08:45)가 끝난 뒤에 받음. AI와 키를 쓰지 않음. 폭을 넘은 건은 경보일 뿐이고 근거는 사람이나 AI가 note로 적음. 쓰는 법 장부 future/lead/README.md",
    "enabled": false,
    "fin_stop": "2026-12-29T08:57+09:00"
+  },
+  {
+   "name": "search-index",
+   "lane": "quick",
+   "priority": 5,
+   "repo": "hangseokemail-spec.github.io",
+   "own_clone": "long",
+   "checkouts": [
+    {
+     "repo": "seoks-ledger",
+     "link": "{tmp}/ledger",
+     "own": "long"
+    }
+   ],
+   "where": "server",
+   "where_why": "비공개 장부와 서버 AI 통로 사용. 바뀐 조각만 유료 임베딩(100만 토큰당 0.02달러)",
+   "cron": [
+    "20 9 * * *",
+    "40 22 * * *"
+   ],
+   "late_ok_min": 90,
+   "not_during": [
+    [
+     "03:20",
+     "08:45"
+    ]
+   ],
+   "nice": 10,
+   "timeout_min": 15,
+   "mem_mb": 160,
+   "mem_src": "추정(로컬 낱말 색인 85MB에 벡터 처리와 글 증가 여유)",
+   "fail_reply_after": 1,
+   "cmd": [
+    "python3 core/search/search.py index --ledger \"$RUNNER_TMP/ledger\""
+   ]
   },
   {
    "name": "fin-read",

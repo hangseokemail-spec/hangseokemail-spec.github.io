@@ -227,7 +227,7 @@ META_KEYS = re.compile(r'(^|\.)(by|seat|seats|pid|id|ed|no|link|url|src|cards|ca
 
 # ───────────── 검사 (계약 3·4·6·7·9절) ─────────────
 MISSING = '[숫자 빠짐]'
-HARD = ('출처 빠짐', 'front 대기판 없음', '손 숫자', '숫자 빠짐(사실 칸)', 'front.summary', 'front.meaning.line', '옛 시세', '말투 막음')  # 잠금을 막는 것('옛 시세'는 px_gate.py)
+HARD = ('출처 빠짐', 'front 대기판 없음', '손 숫자', '숫자 빠짐(사실 칸)', 'front.summary', 'front.meaning.line', '옛 시세', '말투 막음', '어색한 표현')  # 잠금을 막는 것('옛 시세'는 px_gate.py)
 
 
 def tlen(t):
@@ -454,6 +454,9 @@ def check(front, brief, mode='pre', nums=None):
             for x in wr['fix']:
                 (err if mode == 'pre' else warn).append(WLINT.line(x))
             warn += [WLINT.line(x) for x in wr['warn']]
+            if layout_of(ED) == 4:   # 12/30 20:01 석스님 "표현이 너무 어색해": 고치거나 까닭을 적어야 나간다. 12/30 호는 경고 여섯이 그대로 나갔다
+                odd = SHEET4.odd_words(wr['fix'] + wr['warn'], jload(os.path.join(ROOT, 'core/brief/hold', ED, '말이유.json')))
+                err += [f"어색한 표현 '{x['hit']}' @ {x['where']} → {x['how']} — 고치거나 hold/{ED}/말이유.json에 까닭을 적는다" for x in odd]
             ck['write_lint'] = len(wr['fix'])
         except Exception as e:  # noqa: BLE001
             warn.append(f'write_lint 실패(건너뜀): {type(e).__name__}: {e}'[:200])
@@ -894,6 +897,8 @@ def lock_doc(front, brief, where, state, sd=None):
         res['checks']['deadline'] = True
     hard = [e for e in res['errors'] if e.startswith(HARD) or e.startswith('numfill.py 없음')]
     res['ok'] = not hard
+    if layout_of(ED) == 4:
+        SHEET4.unsign(doc.get('front') or {})
     doc['checks'] = dict(res['checks'], ok=res['ok'], hard=hard, soft=[e for e in res['errors'] if e not in hard],
                          warns=res['warns'][:60], left_tokens=left, at=NOW.isoformat(timespec='minutes'), src=where)
     return doc, res, hard

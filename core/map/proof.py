@@ -67,7 +67,7 @@ def main():
     a = a.parse_args()
     base = os.path.join(a.ledger, 'finance-map')
     m, pr = B.load(os.path.join(base, 'map.json')), B.load(os.path.join(base, 'proof.json'), {})
-    src, bad = B.Src({'hub': a.hub, **dict(x.split('=', 1) for x in a.repo)}), 0
+    src, bad = B.Src({'hub': a.hub, 'ledger': a.ledger, **dict(x.split('=', 1) for x in a.repo)}), 0
     for n in m['nodes']:
         if n['id'] in pr:
             g = gone(n, pr, src); bad += len(g)

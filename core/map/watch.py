@@ -23,7 +23,7 @@ DAYS, HAND, GRACE, STOP, TELL, REVIEW = 3, 12, 30, 35, 45, 30   # 며칠치, 건
 START = '2026-12-24T07:00+09:00'   # 노선도가 바뀐 것을 모으기 시작한 때. 그 앞은 세지 않는다
 BOXES = ('finance', 'finance-apps', 'hq')
 # 폴더로 가리는 금융 앱. 앞에 적힌 것이 먼저다
-WHERE = [('ports', r'core/wealth/ports|core/wealth/break_rules'), ('alert', r'core/wealth/(trigger|cond|alert)'), ('acct', r'(core/)?wealth/'), ('pb', r'(core/)?pb/'), ('fund', r'(core/)?fund/'), ('ta', r'ta/'), ('chart', r'chart/|core/model/'),
+WHERE = [('ports', r'core/wealth/ports|core/wealth/break_rules'), ('alert', r'core/wealth/(trigger|cond|alert)'), ('acct', r'core/wealth/acct'), ('tech', r'tech/'), ('wealth', r'(core/)?wealth/(?!bigview)'), ('pb', r'(core/)?pb/'), ('fund', r'(core/)?fund/'), ('ta', r'ta/'), ('chart', r'chart/|core/model/'),
          ('radar', r'(core/)?radar/'), ('research', r'core/reports/|reports/|research/'), ('regime', r'(core/)?regime/'), ('stance', r'core/stance/|council/'), ('criteria', r'core/criteria/'), ('etf', r'core/etf/'),
          ('future', r'(core/)?future/|wealth/bigview/'), ('brief', r'(core/)?brief/'), ('seoko', r'(core/)?seokonomy/'), ('mem', r'(core/)?thesis/|frames/'), ('evo', r'core/(evo|contest)/'), ('s_earn', r'core/earnings/'),
          ('s_px', r'core/(data|series)/'), ('server', r'core/fresh/|core/ops/fresh_map'), ('map', r'map/|core/map/|finance-map/'), ('금융팀', r'core/share/|share/|interp/|stock/')]
@@ -174,7 +174,7 @@ def main():
         n[x['src']][1] += x['ok']
     stop = built is None or age(built) > STOP
     off = srv is None or age(srv) > STOP
-    wait = [when(x['pending']) for x in out.get('nodes') or [] if x.get('pending')]
+    wait = [when(x['pending']) for x in out.get('nodes') or [] if x.get('pending') and not x.get('fold')]
     review = dict(n=len(wait), since=stamp(min(wait))) if wait else None
 
     # 한 번 생긴 일에 편지 한 번. 풀리면 지워 다음에 다시 알린다
@@ -188,7 +188,7 @@ def main():
     tell('stop', off and (srv is None or age(srv) > TELL), '노선도 만들기가 멈춤', '서버의 노선도 만들기(finance-map)가 %s 뒤로 돌지 않았습니다. 그동안은 깃허브가 대신 만듭니다.\n\n할 일: 서버에서 이 작업을 막는 것(잠금을 쥔 작업, 디스크, 실행기)을 찾아 풀기.' % (srv.strftime('%m/%d %H:%M') if srv else '한 번도'), '즉시')
     old = [x for x in miss if age(x['at']) > TELL]
     tell('miss', old, '노선도에 아직 반영되지 않은 것 %d건' % len(old), '\n'.join('- %s %s: %s' % (x['at'].strftime('%m/%d %H:%M'), x['src'], x['what']) for x in old[:30]) + '\n\n할 일: 건네준 목록(장부 finance-map/late.json)으로도 실리지 않은 이유를 core/map/feed.py에서 찾아 고치기.', '즉시')
-    slow = [x for x in out.get('nodes') or [] if x.get('pending') and age(when(x['pending'])) > REVIEW * 60]
+    slow = [x for x in out.get('nodes') or [] if x.get('pending') and not x.get('fold') and age(when(x['pending'])) > REVIEW * 60]
     day = 'review-' + now.strftime('%m%d')
     told = {k: v for k, v in told.items() if not k.startswith('review-') or k == day}
     if slow:

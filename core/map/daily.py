@@ -237,7 +237,7 @@ def run(hub, ledger, repos, ask=astra, only=None, minutes=60, now=None):
         raise SystemExit('원본을 읽지 못함')
     now = now or dt.datetime.now(B.KST)
     at, t0 = now.isoformat(timespec='minutes'), time.monotonic()
-    src, rows, fails = B.Src({'hub': hub, **repos}), [], 0
+    src, rows, fails = B.Src({'hub': hub, 'ledger': ledger, **repos}), [], 0
     proof = B.load(os.path.join(base, 'proof.json'), {}) or {}
     todo = [i for i in due(m, st, [n['id'] for n in m['nodes'] if P.gone(n, proof, src)], at) if not only or i in only]
     old = B.load(os.path.join(base, 'daily.json'), {}) or {}
@@ -287,7 +287,7 @@ def main():
     a.add_argument('--repo', action='append', default=[]); a.add_argument('--only', nargs='*'); a.add_argument('--minutes', type=int, default=60)
     a = a.parse_args()
     if a.do == 'list':
-        m, pr, src = B.load(os.path.join(a.ledger, 'finance-map/map.json')), B.load(os.path.join(a.ledger, 'finance-map/proof.json'), {}), B.Src({'hub': a.hub, **dict(x.split('=', 1) for x in a.repo)})
+        m, pr, src = B.load(os.path.join(a.ledger, 'finance-map/map.json')), B.load(os.path.join(a.ledger, 'finance-map/proof.json'), {}), B.Src({'hub': a.hub, 'ledger': a.ledger, **dict(x.split('=', 1) for x in a.repo)})
         for i, at in due(m, B.load(os.path.join(a.ledger, 'finance-map/state.json'), {}), [n['id'] for n in m['nodes'] if P.gone(n, pr, src)]).items():
             print(at, i)
         return 0

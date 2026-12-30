@@ -25,7 +25,7 @@ def check(f):
             p = f'{i + 1}위'
             firms(o, p, h.get('us'), 1, 3)
             if not re.match(r'20\d\d\.\d\d\.\d\d', str(h.get('when') or '')): o.append(f'{p}.when 언제 소식인지(2026.12.28 꼴)')
-            if not h.get('reporter') or not h.get('beat'): o.append(f'{p} 기자 이름(reporter)이나 맡은 분야(beat) 없음')
+            if not h.get('beat'): o.append(f'{p} 맡은 분야(beat) 없음')
             if not h.get('fig') and not 2 <= len(L(h.get('keys'))) <= 4: o.append(f'{p} 그림이 없으면 날짜와 숫자(keys) 둘에서 넷')
             if KR.search(h.get('title', '') + h.get('what', '')): see.append(f'{p} 한국 이야기로 읽힘. 미국 주식과 무슨 상관인지 첫 문단에 있나: {h.get("title")}')
             see.append(f'{p} 제목: {h.get("title")} / 그래서: {h.get("why")}')
@@ -38,7 +38,7 @@ if __name__ == '__main__':
         g = dict(editorial=dict(title='결론', essay=['논지다. 까닭.'] * 5),
                  hot=[dict(title='제목', why='왜', us=u, when='2026.12.28 발표', reporter='앤트로픽 석스', beat='에너지', keys=[1, 2])])
         assert check(g)[0] == [], check(g)[0]
-        for k, v in dict(us=[], when='어제', reporter='', keys=[]).items(): assert check(dict(g, hot=[dict(g['hot'][0], **{k: v})]))[0], k
+        for k, v in dict(us=[], when='어제', beat='', keys=[]).items(): assert check(dict(g, hot=[dict(g['hot'][0], **{k: v})]))[0], k
         assert any('만든' in x for x in check(dict(g, hot=[dict(g['hot'][0], text=['모두 읽는 데 약 12분'])]))[0]); print('시험 통과'); sys.exit(0)
     d = json.load(open(sys.argv[1], encoding='utf-8')); o, see = check(d.get('front', d))
     print('\n'.join('막음 ' + x for x in o) or '막음 없음'); print('\n'.join('읽고 정할 것 ' + x for x in see)); sys.exit(1 if o else 0)

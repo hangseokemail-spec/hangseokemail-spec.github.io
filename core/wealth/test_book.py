@@ -220,6 +220,8 @@ def t_daily(tmp, L):
     r = d['accounts']['a1']['holdings'][0]
     ok(r['close'] == 20 and r['div_ttm_ps'] == 0.5 and r['div_even_ps'] == 0.5 and r['yield_pct'] == 2.5, f'종가·1년 배당·수익률 ({r})')
     ok('시세 없는 종목 8개' in msg, '없는 시세는 세기만')
+    h = json.load(open(os.path.join(L, 'wealth', 'db', 'holdings.json')))['accounts']['a1']
+    ok(h.get('updated') and d['accounts']['a1'].get('updated') == h['updated'], '하루 한 장에도 보유·현금을 넣은 때가 남음(산 뒤에 알려 주신 현금을 옛것으로 버리지 않게)')
     # 12/22 다13 — 실제 px 파일의 숫자 날짜·경계·미래·해마다 앞당겨지는 배당락일
     day = B.dt.date(2026, 12, 18)
     dv = lambda *x: round(B._div_1y([[d, a] for d, a in x], day), 6)   # noqa: E731

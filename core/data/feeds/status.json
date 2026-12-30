@@ -102,14 +102,14 @@
   "ok": true
  },
  "feed-alpaca-news": {
-  "at": "2026-12-30T10:29:13+09:00",
-  "calls": 14,
+  "at": "2026-12-30T20:35:41+09:00",
+  "calls": 3,
   "error_sample": [],
   "errors": 0,
-  "events_added": 698,
+  "events_added": 115,
   "fail_streak": 0,
-  "got": 699,
-  "last_ok": "2026-12-30T10:29:13+09:00",
+  "got": 116,
+  "last_ok": "2026-12-30T20:35:41+09:00",
   "note": "알파카 뉴스 그림자(O-hq-알파카) — 사건 장부 kind alpaca_news(비공개), 지금 앱·화면에 안 씀",
   "ok": true,
   "sources": [
@@ -190,12 +190,12 @@
   "weight": 1.2
  },
  "feed-industry": {
-  "at": "2026-12-29T23:13:37+09:00",
+  "at": "2026-12-30T19:45:45+09:00",
   "customs": "ok",
-  "customs_nation": "오늘 받음",
+  "customs_nation": "ok",
   "customs_nation_rows_added": 0,
   "customs_rows_added": 0,
-  "dram_rows_added": 0,
+  "dram_rows_added": 7,
   "error_sample": [
    "scout domn: HTTP Error 403: Forbidden",
    "scout erco: HTTPError 403",
@@ -203,7 +203,7 @@
   ],
   "errors": 3,
   "fail_streak": 0,
-  "last_ok": "2026-12-29T23:13:37+09:00",
+  "last_ok": "2026-12-30T19:45:45+09:00",
   "mem_cn": {
    "cfm_date": "2026-12-29",
    "cxmt": [
@@ -220,11 +220,11 @@
      8.98
     ]
    ],
-   "date": "2026-12-29",
-   "ddr5_16g_7d": 1.26,
-   "filled": 0,
-   "items": 269,
-   "rows_added": 0
+   "date": "2026-12-30",
+   "ddr5_16g_7d": -0.56,
+   "filled": 1,
+   "items": 273,
+   "rows_added": 50
   },
   "mem_lead_points": 426,
   "mem_public_points": 800,
@@ -233,21 +233,17 @@
     "ddr5": {
      "back_src": "TrendForce(신한투자증권 리포트 그림에서 읽은 값, ±0.2달러)",
      "back_to": "2026-11-27",
-     "date": "2026-12-29",
+     "date": "2026-12-30",
      "from": "2026-12-02",
      "id": "dram:ddr5_16gb_2gx8_4800_5600",
-     "n": 17,
+     "n": 18,
      "name": "DDR5 16Gb(2Gx8) 4800/5600 현물 평균",
      "unit": "달러",
-     "value": 49.141
+     "value": 48.398
     }
    },
    "hist": {
     "ddr5": [
-     [
-      "2023-10-20",
-      4.18
-     ],
      [
       "2023-10-23",
       4.18
@@ -3443,6 +3439,10 @@
      [
       "2026-12-29",
       49.141
+     ],
+     [
+      "2026-12-30",
+      48.398
      ]
     ]
    }
@@ -3450,7 +3450,7 @@
   "ok": true,
   "taiwan_rows_added": 0,
   "tw_odm_filled": 0,
-  "vast_rows_added": 7
+  "vast_rows_added": 8
  },
  "feed-macro": {
   "at": "2026-12-30T18:17:20+09:00",
