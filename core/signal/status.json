@@ -1,63 +1,7 @@
 {
  "about": "신호줄 감시(서버 signal-watch) 편지 상태 — core/signal/README.md",
- "updated": "2026-12-30T20:57:37+09:00",
+ "updated": "2026-12-30T22:47:03+09:00",
  "letters": {
-  "core/b/inbox/20261227-0050-a-takeover-금융순환-남은빈곳.md": {
-   "app": "b",
-   "status": "deferred",
-   "at": "2026-12-27T00:51:31+09:00",
-   "not_before": "2026-12-28T20:00:00+09:00",
-   "note": "계정 B 쉼 창"
-  },
-  "core/signal/hq/inbox/20261227-0105-muse-막힘.md": {
-   "app": "hq",
-   "status": "deferred",
-   "at": "2026-12-27T01:06:34+09:00",
-   "not_before": "2026-12-28T20:00:00+09:00",
-   "note": "계정 B 쉼 창"
-  },
-  "core/signal/hq/inbox/20261227-0142-gemchat-막힘.md": {
-   "app": "hq",
-   "status": "deferred",
-   "at": "2026-12-27T01:42:54+09:00",
-   "not_before": "2026-12-28T20:00:00+09:00",
-   "note": "계정 B 쉼 창"
-  },
-  "core/signal/hq/inbox/20261227-0508-감시-오래-성공없음.md": {
-   "app": "hq",
-   "status": "deferred",
-   "at": "2026-12-27T05:10:49+09:00",
-   "not_before": "2026-12-28T20:00:00+09:00",
-   "note": "계정 B 쉼 창"
-  },
-  "core/signal/hq/inbox/20261227-0625-gyeol-결3.16.md": {
-   "app": "hq",
-   "status": "deferred",
-   "at": "2026-12-27T06:21:09+09:00",
-   "not_before": "2026-12-28T20:00:00+09:00",
-   "note": "계정 B 쉼 창"
-  },
-  "core/signal/hq/inbox/20261227-0702-자리밀림.md": {
-   "app": "hq",
-   "status": "deferred",
-   "at": "2026-12-27T07:02:53+09:00",
-   "not_before": "2026-12-28T20:00:00+09:00",
-   "note": "계정 B 쉼 창"
-  },
-  "core/b/inbox/20261227-0811-wealth-협의체확인-2026-12-27-5496d2.md": {
-   "app": "b",
-   "status": "deferred",
-   "at": "2026-12-27T08:13:49+09:00",
-   "not_before": "2026-12-28T20:00:00+09:00",
-   "note": "계정 B 쉼 창"
-  },
-  "core/signal/hq/inbox/20261227-0905-자리밀림.md": {
-   "app": "hq",
-   "status": "deferred",
-   "at": "2026-12-27T09:09:17+09:00",
-   "not_before": "2026-12-28T20:00:00+09:00",
-   "note": "계정 B 쉼 창"
-  },
   "core/b/inbox/20261227-0910-A한도-fin-cards.md": {
    "app": "b",
    "status": "fired",
@@ -479,17 +423,47 @@
    "at": "2026-12-30T10:37:28+09:00",
    "again": "2026-12-30T14:03:56+09:00"
   },
+  "core/signal/hq/inbox/20261230-1241-자리밀림.md": {
+   "app": "hq",
+   "status": "fired",
+   "at": "2026-12-30T12:45:39+09:00",
+   "again": "2026-12-30T22:47:03+09:00"
+  },
   "core/signal/hq/inbox/20261230-1407-배포-레이더API-JSON아님.md": {
    "app": "hq",
    "status": "fired",
    "at": "2026-12-30T14:24:05+09:00",
    "note": "Actions 예비 신호선이 먼저 깨움"
   },
+  "core/signal/hq/inbox/20261230-1447-자리밀림.md": {
+   "app": "hq",
+   "status": "fired",
+   "at": "2026-12-30T14:50:57+09:00",
+   "again": "2026-12-30T22:47:03+09:00"
+  },
+  "core/signal/hq/inbox/20261230-1458-TOP100-한화면.md": {
+   "app": "hq",
+   "status": "fired",
+   "at": "2026-12-30T15:03:04+09:00",
+   "again": "2026-12-30T22:47:03+09:00"
+  },
   "core/signal/design/inbox/20261230-1600-hq-탐구매니저-2판화면-검수.md": {
    "app": "design",
    "status": "fired",
    "at": "2026-12-30T15:53:37+09:00",
    "url": "https://claude.ai/code/cse_01VsSCNwvVVFbEV2MDLjG6EP"
+  },
+  "core/signal/hq/inbox/20261230-1556-design-탐구매니저-2판화면-검수-결과.md": {
+   "app": "hq",
+   "status": "fired",
+   "at": "2026-12-30T15:58:10+09:00",
+   "again": "2026-12-30T22:47:03+09:00"
+  },
+  "core/signal/hq/inbox/20261230-1755-지휘우편함-깨우기실패.md": {
+   "app": "hq",
+   "status": "fired",
+   "at": "2026-12-30T17:56:26+09:00",
+   "again": "2026-12-30T22:47:03+09:00"
   },
   "core/b/inbox/20261230-1755-b듀엣편지-대신줍기.md": {
    "app": "b",
@@ -504,6 +478,24 @@
    "at": "2026-12-30T18:18:00+09:00",
    "not_before": "2026-12-31T07:00:00+09:00",
    "note": "계정 B 쉼 창"
+  },
+  "core/signal/hq/inbox/20261230-1829-넘김지시문-어긋남.md": {
+   "app": "hq",
+   "status": "fired",
+   "at": "2026-12-30T18:32:09+09:00",
+   "again": "2026-12-30T22:47:03+09:00"
+  },
+  "core/signal/hq/inbox/20261230-2005-자리밀림.md": {
+   "app": "hq",
+   "status": "fired",
+   "at": "2026-12-30T20:07:45+09:00",
+   "again": "2026-12-30T22:47:03+09:00"
+  },
+  "core/signal/hq/inbox/20261230-2031-radar-rebuild-기본지표.md": {
+   "app": "hq",
+   "status": "fired",
+   "at": "2026-12-30T20:38:38+09:00",
+   "again": "2026-12-30T22:47:03+09:00"
   },
   "core/b/inbox/20261230-2057-b듀엣편지-대신줍기.md": {
    "app": "b",
