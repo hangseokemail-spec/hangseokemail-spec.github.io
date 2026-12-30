@@ -1,5 +1,5 @@
 {
- "at": "2026-12-30T11:42+09:00",
+ "at": "2026-12-30T14:29+09:00",
  "companies": {
   "AAPL": {
    "ok": true
@@ -963,24 +963,7 @@
    "ok": true
   }
  },
- "diffs": [
-  {
-   "t": "MRNA",
-   "k": "capex",
-   "ours": 47.0,
-   "yahoo": 121.0,
-   "src": "SEC XBRL",
-   "end": "2026-09-30"
-  },
-  {
-   "t": "TWST",
-   "k": "capex",
-   "ours": 20.0,
-   "yahoo": 26.8,
-   "src": "SEC XBRL",
-   "end": "2026-09-30"
-  }
- ],
+ "diffs": [],
  "sanity": [
   {
    "t": "MUFG",
@@ -1107,6 +1090,14 @@
    "why": "Yahoo는 자산 손상 등 제외(12/19 33.0→31.1로 바뀜) — 원문 Operating income 1,706 ÷ Operating revenues 6,347(GAAP, 10-Q 대조)"
   },
   {
+   "t": "MRNA",
+   "k": "capex",
+   "ours": 47.0,
+   "yahoo": 121.0,
+   "end": "2026-09-30",
+   "why": "10-Q 유형자산 취득 9개월 146 − 상반기 99 — Yahoo는 무형자산 취득 74 포함(12/30 SEC 대조)"
+  },
+  {
    "t": "BSX",
    "k": "capex",
    "ours": 180.0,
@@ -1121,15 +1112,23 @@
    "yahoo": 20.4,
    "end": "2026-09-30",
    "why": "Yahoo는 영업권 등 손상 제외 — 원문 Operating income(GAAP)"
+  },
+  {
+   "t": "TWST",
+   "k": "capex",
+   "ours": 20.0,
+   "yahoo": 26.8,
+   "end": "2026-09-30",
+   "why": "유형자산 취득 연간 47.6(10-K) − 9개월 27.6 — Yahoo는 무형자산 취득 6.9 포함(12/30 SEC 대조)"
   }
  ],
  "counts": {
   "filled": 96,
   "missing": 20,
   "na": 113,
-  "diff": 2,
+  "diff": 0,
   "sanity": 3,
   "checked": 133,
-  "known": 15
+  "known": 17
  }
 }
