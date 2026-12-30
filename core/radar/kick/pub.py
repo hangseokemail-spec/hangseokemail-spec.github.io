@@ -5,7 +5,7 @@
   python3 pub.py --ledger L --out radar/kick.json [--names radar/v3/names.json]
 칸: changes[] 그대로 화면 차례. byco[티커] = [{id, title, as(win|lose|fresh|say), x}] 회사 화면에서 찾아 쓰는 곳.
 """
-import argparse, glob, json, os, re, sys
+import argparse, json, os, re, sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import shape as SH  # noqa: E402
@@ -76,19 +76,10 @@ def main():
         G = {}
     ch, by = [], {}
 
-    SIG = {}
-    for f in glob.glob(os.path.join(a.ledger, 'future/kick/sig/*.json')):
-        S = json.load(open(f, encoding='utf-8'))
-        SIG.update({g['id']: {**g, 'date': S['date']} for g in S['signals']})
-
-    def own(t, ev, day):
-        """그 회사가 전에 한 말과 이번에 한 말. 엮을 때 쓴 바로 그 콜의 신호에서만, 전에 한 말이 없으면 비운다"""
-        for e in ev or []:
-            g = SIG.get(e)
-            if g and re.sub(r'\d+$', '', e) == t and g['date'] <= day and not re.search('처음 나옴|자료 없음|언급하지 않|언급은 없|없었다|밝히지 않|나오지 않', g.get('was') or '처음 나옴'):
-                w = [re.sub('까닭', '이유', re.sub(r'(\S)·(\S)', r'\1, \2', g[k])) for k in ('was', 'what')]
-                return {'before': w[0], 'now': w[1], 'when': g['date']}
-        return {}
+    def own(x):
+        """그 회사가 전에 한 말과 이번에 한 말. 편집을 거친 짧은 우리말 요지만 싣는다. 둘 다 있을 때만"""
+        w, n = (str(x.get(k) or '').strip().rstrip('.') for k in ('was_ko', 'now_ko'))
+        return {'before': w, 'now': n} if w and n and re.search('[가-힣]', w) and max(len(w), len(n)) <= 40 else {}
 
     def put(t, c, as_, x, more=None):
         if t and not any(r['id'] == c['id'] for r in by.setdefault(t, [])):
@@ -112,7 +103,7 @@ def main():
         for k, L in (('win', p['win']), ('lose', p['lose']), ('fresh', p['fresh'])):
             for x in L:
                 raw = next((y for y in c.get(k, []) if y.get('t') == x['t']), {})
-                put(x['t'], c, k, x['why'], {**{q: x[q] for q in ('amt', 'of', 'mean', 'pct', 'part') if x.get(q)}, **own(x['t'], raw.get('ev'), c.get('date') or D['asof'])} if k != 'fresh' else None)
+                put(x['t'], c, k, x['why'], {**{q: x[q] for q in ('amt', 'of', 'mean', 'pct', 'part') if x.get(q)}, **own(raw)} if k != 'fresh' else None)
         for x in p['links']:
             put(x['a'], c, 'say', x['x']); put(x['b'], c, 'say', x['x'])
         ch.append(p)
