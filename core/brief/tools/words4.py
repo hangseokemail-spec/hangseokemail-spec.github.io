@@ -18,8 +18,9 @@ def firms(o, p, us, lo, hi):
 def check(f):
     o, see, r, H = [], [], f.get('editorial') or {}, L(f.get('hot'))
     if f.get('kind') != 'study':
-        fits(o, 'editorial', r, 'title', 34); W = [str(p) for p in L(r.get('essay'))]
-        if not 5 <= len(W) <= 7: o.append('editorial.essay 사설 다섯에서 일곱 문단')
+        W = [str(p) for p in L(r.get('essay'))]   # 총평은 12/29 호까지만 있다(12/30 20:10 석스님)
+        if r: fits(o, 'editorial', r, 'title', 34)
+        if r and not 5 <= len(W) <= 7: o.append('editorial.essay 사설 다섯에서 일곱 문단')
         see += [f'총평 {i + 1}문단 논지: {re.split(r"(?<=[다까요][.])", p)[0]}' for i, p in enumerate(W)]
         for i, h in enumerate(H):
             p = f'{i + 1}위'
