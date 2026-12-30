@@ -139,7 +139,7 @@
 @media (max-height:860px) and (min-width:1400px){.kan.hasflow{grid-template-rows:minmax(0,.62fr) minmax(0,1.38fr)}.flow .fl{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2.6fr);gap:10px;align-items:center;padding:5px 0 5px 9px}.flow .fl .f3{margin:0;align-items:center}.flow .f3>span{flex-flow:row wrap;gap:1px 8px}.flow .fhd{padding-left:calc(9px + (100% - 19px)/3.6 + 10px)}.flow .f3{grid-template-columns:62px minmax(0,1fr) 128px}.flow .fmiss,.flow .ffail{flex-direction:row;align-items:baseline;gap:5px}}
 @media (max-height:860px) and (min-width:901px) and (max-width:1399px){.kan.hasflow{grid-template-rows:minmax(0,.46fr) minmax(0,1.54fr)}.flow .fl{padding:5px 0 5px 9px}.flow .fl .f3{margin-top:2px}.flow .f3>span{gap:1px}}
 /* 휴대폰: 종이가 닿는 이는 종이의 표식과 겹치니 제 표식을 뺀다 */
-.ch.goal2:not(.sel) .tag{display:none!important}
+.map:not(.zoom) .ch.goal2:not(.sel) .tag{display:none!important}
 @media (max-height:860px) and (min-width:901px){.mgoing .mr.mr:not(.end) .mteam{margin:0 -7px 0 -5px}}.tight .mr.mr:not(.end) .mteam{margin:0 -7px 0 -5px}
 /* 그림 칸 왼쪽 끝에 옆 그림의 점이 비치지 않게 */
 .mr .mav{background-clip:padding-box}
@@ -151,6 +151,8 @@
 @media (max-width:900px),(max-aspect-ratio:1/1){.mdo.on .mtr{grid-column:1/-1}}
 #todoUndo{position:fixed;z-index:61;bottom:max(24px,env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);width:max-content;max-width:calc(100% - 24px);display:grid;gap:6px}
 #todoUndo>div{display:flex;align-items:center;gap:12px;min-width:0;padding:4px 6px 4px 16px;border-radius:14px;background:var(--ink);color:white;box-shadow:0 4px 16px #35251530;font-size:14px}
-#todoUndo span{overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+#todoUndo>div>span{display:flex;min-width:0;white-space:nowrap}
+#todoUndo .undo-name{min-width:0;overflow:hidden;text-overflow:ellipsis}
+#todoUndo .undo-end{flex:none}
 #todoUndo button{flex:none;min-height:44px;padding:0 12px;border:0;border-radius:10px;background:#fff3dc;color:#87351e;font:800 15px var(--F);cursor:pointer}
 @media (min-width:901px) and (min-aspect-ratio:1/1){#todoUndo{bottom:74px}}

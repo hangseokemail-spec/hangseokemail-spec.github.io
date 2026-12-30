@@ -1091,6 +1091,9 @@ def _beats_into(L, st, nowt):
         st_now = b['state']   # 12/19 석스님 "오늘 끝·입구 창구는 뺌" — 끝내면 창구(90초) 없이 바로 거실(작업실 점검 ② ⑤)
         m.update({'state': st_now, 'kind': _bk(b), 'task': ('방금 끝냄 — ' if b['state'] == 'rest' else '') + b['task'],
                   'since': b['at'], 'last': b['at'], 'src': '세션이 바로 보낸 한 줄', 'live': b['state'] == 'work'})
+        if b.get('step') == 'wait':
+            m['why'] = '막힘'
+            m.pop('waiting_on', None)
         if b.get('project'):
             m['project'] = b['project']
         if b.get('hold') and b['state'] == 'work':   # 받은 일(지휘 편지·B 일감) — 받은 쪽이 따로 안 남겨도 ttl 동안 '작업 중', 30분 넘게 새 줄 없으면 경고

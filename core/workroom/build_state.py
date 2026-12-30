@@ -470,9 +470,10 @@ def main():
     if a.detail:
         add_orders(os.path.dirname(out), members)
     events.sort(key=lambda e: e['at'], reverse=True)
-    # 막힘 띠 — 지도·숫자 카드가 같은 원천을 쓰도록 사람 기준 한 줄씩(한 건을 두 번 세지 않음)
-    blocked = sorted(({'who': mid, 'task': m.get('task', ''), 'why': m.get('why') or ('석스님 손' if ME_PAT.search(str(m.get('waiting_on', ''))) else '답 기다림'),
-                       'waiting_on': m.get('waiting_on', ''), 'since': m.get('since', '')} for mid, m in members.items() if m.get('state') == 'wait'),
+    # 자료를 만들 때 확인한 AI별 막힘. 줄 서기와 로그인 요청은 따로 둔다.
+    blocked = sorted(({'who': mid, 'task': m.get('task', ''), 'why': m['why'],
+                       'waiting_on': m.get('waiting_on', ''), 'since': m.get('since', '')} for mid, m in members.items()
+                      if m.get('state') == 'wait' and m.get('why') in ('막힘', '멈춤 의심', '통로 멈춤', '끊김', '무소식', '연결 실패', '안 옴')),
                      key=lambda b: b['since'] or '')
     # 8) 쉬는 동료 → 맡길 만한 일(12/19 석스님 20:28 "놀고 있는 동료들 … 적극적으로 활용") — 보기만, 배분은 A·코디네이터
     try:
