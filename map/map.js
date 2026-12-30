@@ -512,7 +512,7 @@ const nm = id => id === 'server' ? '서버' : esc(X.frame?.apps.find(a => a.id =
 const kst = d => new Date(+new Date(d) + 9 * 36e5).toISOString(), today = d => kst(d).slice(0, 10) === kst(Date.now()).slice(0, 10), mdS = d => `${+d.slice(5, 7)}/${+d.slice(8, 10)}`;
 const hm = d => (today(d) ? '' : mdS(kst(d)) + ' ') + kst(d).slice(11, 16);
 const ago = d => { const m = Math.max(0, Math.floor((Date.now() - new Date(d)) / 6e4)); return m < 60 ? `${m}분째` : m < 2880 ? `${Math.floor(m / 60)}시간째` : `${Math.floor(m / 1440)}일째`; };
-/* 새 틀(X.frame)이 켜져 있으면 첫 화면은 네 앱과 재료만 센다. 접어 둔 옛 칸도 켜져 있다가 고장 나면 센다 */
+/* 새 틀(X.frame)이 켜져 있으면 첫 화면은 켜진 앱과 재료만 센다. 접어 둔 옛 칸도 켜져 있다가 고장 나면 센다 */
 const FR = X.frame, fold = new Set(FR?.fold || []), seen9 = () => Object.keys(nn).filter(i => !fold.has(i) || ['늦음', '고장'].includes(stOf(i)));
 const cnt = s => seen9().filter(i => stOf(i) === s).length, runs = () => seen9().length - cnt('모름') - cnt('쉼');
 const noSt = () => { const v = seen9().filter(i => stOf(i) === '모름').map(nm); return v.length > 3 ? v.slice(0, 2).join(', ') + ' 등' : v.join(', '); };
@@ -577,7 +577,7 @@ function nowView(box) {
   lines4(box); spread(box);
   if (FR && mode === 'h') { const p = box.querySelector('.ipan'), trim = () => { const L = [...box.querySelectorAll('.jc li')]; while (L.length && p.isConnected && p.scrollHeight > p.clientHeight + 1) L.pop().remove(); if (!L.length) box.querySelector(".jc")?.remove(); }; trim(); document.fonts?.ready.then(() => requestAnimationFrame(trim)); setTimeout(trim, 800); }   // 남는 자리만큼만 보이고, 잘린 줄을 남기지 않는다
 }
-/* 새 틀의 첫 화면. 자료에서 네 앱으로 가는 길은 코드와 대조한 연결(FR.ways)만 그리고, 아직 잇지 않은 앱 사이의 길은 점선이다 */
+/* 새 틀의 첫 화면. 자료에서 앱으로 가는 길은 코드와 대조한 연결(FR.ways)만 그리고, 아직 잇지 않은 앱 사이의 길은 점선이다 */
 const WAY = { on: '실선은 자료를 받는 길', bad: '굵은 빨간 줄은 고장으로 막힌 길', late: '노란 줄은 늦은 길', no: '점선은 쉬거나 아직 시작하지 않은 길' };
 const path4 = (c, d) => (c === 'late' ? `<path class="edge" d="${d}"/>` : '') + `<path class="${c}" d="${d}"/>`;   // 늦은 길은 검은 테두리를 두른 노란 줄
 const ways4 = () => { const live = i => nn[i] && stOf(i) !== '쉼' && stOf(i) !== '모름'; return [...FR.ways.filter(w => w.t === FR.apps[0].id).map(w => ({ ...w, c: !live(w.f) || !live(w.t) ? 'no' : stOf(w.f) === '고장' ? 'bad' : stOf(w.f) === '늦음' ? 'late' : 'on' })), ...(FR.next || []).map(([f, t]) => ({ f, t, c: 'no' }))]; };   // 양쪽이 다 돌 때만 실선. 한쪽이라도 쉬거나 아직 없으면 점선. 재료에서 기업 앱으로 가는 길은 브리프 뒤를 지나 브리프가 보내는 것처럼 보여서 그리지 않고 칸 안에 글로 적는다
@@ -636,11 +636,11 @@ function render() {
       + hs.slice(0, 2).map(h => `<p><b>끊${h.no} ${esc(h.t)}.</b> ${esc(h.fix)}.</p>`).join('') + `<p class="news"><b>이 앱에 걸린 바뀐 것</b> ${(nn[a.id].news || []).slice(0, 2).map(h => `${h.at.slice(5, 16).replace('T', ' ')} ${h.id === a.id ? '' : esc(nn[h.id]?.short || nn[h.id]?.name || h.id) + ': '}${esc(h.what)}`).join(' / ') || '아직 없음'}</p><button class="deep" data-deep>자세한 로직과 근거 보기</button>`;
     const ks = ['via']; if (D.mats.some((_, m) => cell[a.i][m]?.thin)) ks.push('thin'); if ((a.cut || []).some(c => !cell[a.i][c.m])) ks.push('stop', 'fix');
     key(ks); if (mode === 'p') map.style.height = '10px'; flows(map, a, f);
-  } else if (state.view === 'old') { const oa = A.filter(a => fold.has(a.id)).length; say(`접어 둔 옛 칸 ${fold.size}개`, `앱 ${oa}개${fold.size > oa ? `와 채점, 기억 칸 ${fold.size - oa}개` : ''}입니다. 앱을 넷으로 줄이면서 접어 두었습니다. 지우지 않았고, 설명은 다시 켤 때 맞춥니다.`); key([]); map.className = 'txt'; nowView(map);
+  } else if (state.view === 'old') { const oa = A.filter(a => fold.has(a.id)).length; say(`접어 둔 옛 칸 ${fold.size}개`, `앱 ${oa}개${fold.size > oa ? `와 채점, 기억 칸 ${fold.size - oa}개` : ''}입니다. 켜진 앱만 첫 화면에 두면서 접어 두었습니다. 지우지 않았고, 설명은 다시 켤 때 맞춥니다.`); key([]); map.className = 'txt'; nowView(map);
   } else if (state.view === 'now') {
     const b = cnt('고장'), l = cnt('늦음'), un = cnt('모름'), of = cnt('쉼'), ys = IS.filter(x => x.you).length, sv = IS.find(x => x.id === 'server' && x.lv !== '지켜봄');
     say(!fresh ? (cut ? '<span class="red">연결이 끊겨 지금 상태를 알 수 없습니다</span>' : hp ? `<span class="red">${hm(hp.at)} 뒤로 갱신이 멈췄습니다</span>` : '고장 감시 상태를 받지 못했습니다') : b || l ? [sv && (sv.lv === '급함' ? '<span class="red">서버 문제</span>' : '서버 문제'), b && `<span class="red">고장 ${b}곳</span>`, l && `늦음 ${l}곳`].filter(Boolean).join(', ') : IS.some(x => x.lv !== '지켜봄') ? `문제 ${IS.filter(x => x.lv !== '지켜봄').length}건` : of && FR ? `${runs()}곳 대기, ${of}곳 쉼${FR.apps.some(a => a.new) ? `, ${FR.apps.filter(a => a.new).length}곳은 만들기 전` : ''}` : of ? (runs() ? `${of}곳은 쉬고, ${runs()}곳은 정상입니다` : `${of}곳이 쉬고 있습니다`) : un ? `확인한 ${runs()}곳은 정상입니다` : WT?.missing ? `앱은 정상, 아직 반영 안 됨 ${WT.missing}건` : WT?.off ? '앱은 정상, 노선도 만들기 멈춤' : '모두 정상입니다',
-      `${ys ? `<b>석스님이 하실 일 ${ys}가지.</b> ` : ''}${fresh && of ? `${FR ? '금융 앱을 넷으로 다시 만들고 있습니다.' : `금융 앱을 다시 만들려고 ${of}곳을 일부러 멈췄습니다.`} ${un ? `${noSt()} ${un}곳은 상태를 알 수 없습니다. ` : ''}${hm(hp.at)}에 확인했고, ${FR ? '1분마다 스스로 바뀝니다. 대기는 켜져 있고 다음 시각을 기다린다는 뜻입니다.' : '칸의 시각은 마지막으로 돈 때입니다.'}` : fresh ? `${hm(hp.at)}에 확인했습니다. 1분마다 스스로 바뀌고, 칸의 시각은 마지막으로 돈 때입니다.${un ? ` 상태를 받지 못한 곳 ${un}곳.` : ''}` : '고장이 없다는 뜻이 아닙니다. 다시 받아지면 저절로 바뀝니다.'}${!FR && wSay() ? ' ' + wSay() : ''}${old() > .75 ? ` <b>노선도의 다른 화면은 ${hm(X.built)} 내용입니다.</b>` : ''}`);
+      `${ys ? `<b>석스님이 하실 일 ${ys}가지.</b> ` : ''}${fresh && of ? `${FR ? '쉬는 곳은 일부러 멈춘 곳입니다.' : `금융 앱을 다시 만들려고 ${of}곳을 일부러 멈췄습니다.`} ${un ? `${noSt()} ${un}곳은 상태를 알 수 없습니다. ` : ''}${hm(hp.at)}에 확인했고, ${FR ? '1분마다 스스로 바뀝니다. 대기는 켜져 있고 다음 시각을 기다린다는 뜻입니다.' : '칸의 시각은 마지막으로 돈 때입니다.'}` : fresh ? `${hm(hp.at)}에 확인했습니다. 1분마다 스스로 바뀌고, 칸의 시각은 마지막으로 돈 때입니다.${un ? ` 상태를 받지 못한 곳 ${un}곳.` : ''}` : '고장이 없다는 뜻이 아닙니다. 다시 받아지면 저절로 바뀝니다.'}${!FR && wSay() ? ' ' + wSay() : ''}${old() > .75 ? ` <b>노선도의 다른 화면은 ${hm(X.built)} 내용입니다.</b>` : ''}`);
     key([]); map.className = 'txt'; nowView(map);
   } else if (state.view === 'macro' && state.seg === 1 && hasHow()) { const n = (X.macro.how || []).reduce((n, g) => n + undone(g), 0); say('뷰를 만들고 바꾸는 법', `빈 점은 아직 돌지 않은 단계입니다.${n ? ` <b>정하지 않은 조건 ${n}개는 점선 안에 있습니다.</b>` : ''}`); html(macroView);
   } else if (state.view === 'macro') { say('우리의 매크로 뷰', `${vbtn()}${X.macro.live ? '' : `<b>${esc(X.macro.state || '초안')}.</b> `}이 방향에서 회사를 고릅니다. 방향을 누르면 근거가 모두 나옵니다.`); html(macroView);

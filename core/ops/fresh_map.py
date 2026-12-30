@@ -41,7 +41,9 @@ SPEC = {
     'fund':     [dict(n='펀더멘털 저울 가격 기준일', f='h:fund/index.json', k='price_d', want='us', due='09:30')],
     'ta':       [dict(n='타점 기준일', f='h:ta/data/index.json', k='asof', want='us', due='08:15')],
     'chart':    [dict(n='차트 시그널 기준일', f='h:chart/data/top10.json', k='asof', want='us', due='08:00')],
-    'top100':   [dict(n='기업 TOP100 매일 갱신', j='top100-daily', age_h=30)],
+    'top100':   [dict(n='기업 TOP100 첫 화면 자료', j='firm-front', age_h=30), dict(n='최근 어닝콜 읽기', j='top100-call-key', age_h=30)],
+    'tech':     [dict(n='주가 흐름 기준일', f='h:tech/data/index.json', k='asof', want='us', due='07:10', mk='tech-build')],
+    'wealth':   [dict(n='자산 장부', j='wealth-book', age_h=2), dict(n='계좌 성적', j='wealth-perf', age_h=30), dict(n='추천 포트와 견주기', j='wealth-duel', age_h=30)],
     'etf':      [dict(n='액티브 ETF 판', jb='etf-board', f='h:core/etf/board.json', k='updated', age_h=30)],
     'guru':     [dict(n='구루 13F 빈칸 채우기', j='gaps-fill-13f', age_h=8 * 24)],
     'regime':   [dict(n='시장국면 기준일', f='h:regime/verdict.json', k='asof', want='us', due='08:00')],
@@ -55,8 +57,8 @@ SPEC = {
     'ports':    [dict(n='추천 포트 매일 판단', j='wealth-ports-daily', age_h=30), dict(n='추천 포트 지켜보기', j='wealth-ports-watch', age_h=30)],
     'acct':     [dict(n='계좌별 추천 화면 자료', mk='wealth-acct', f='l:wealth/acct/view.json', k='made', age_h=5), dict(n='계좌별 추천 계산', j='wealth-acct', age_h=3)],
     'alert':    [dict(n='매수·매도 알림 감시', j='wealth-trigger-watch', age_h=2), dict(n='산 이유 약정 상태', mk='wealth-triggers', f='l:wealth/turn/pledge_state.json', k='at', age_h=3)],
-    's_text':   [dict(n='회사별 큰 소식', f='l:share/news.json', k='made', age_h=26), dict(n='소식 AI 판단', jb='share-news', f='l:share/news.json', stop='feeds.judge.stop')],
-    's_rep':    [dict(n='리포트 소화 묶음', j='digest-build', age_h=30), dict(n='리포트 받아 오기', j='report-sync', age_h=30)],
+    's_text':   [dict(n='텔레그램 글 받기', j='nd-telegram', age_h=30), dict(n='블로그 글 받기', j='feed-blogs', age_h=16), dict(n='회사별 큰 소식', mk='share-news', f='l:share/news.json', k='made', age_h=26), dict(n='소식 AI 판단', jb='share-news', f='l:share/news.json', stop='feeds.judge.stop')],
+    's_rep':    [dict(n='오늘의 리포트 고르기', j='report-pick', age_h=30), dict(n='세계 리포트 받기', j='report-global', age_h=30), dict(n='리포트 소화 묶음', j='digest-build', age_h=30), dict(n='리포트 받아 오기', j='report-sync', age_h=30)],
     's_earn':   [dict(n='실적 녹취 모으기', j='earnings-collect', age_h=30), dict(n='실적 일정·숫자(핀허브)', j='fh-earnings', age_h=30)],
     's_px':     [dict(n='미국 종가', f='h:core/data/prices/status.json', k='daily.us.asof', want='us', due='07:05')],
     's_mac':    [dict(n='매크로판', jb='macro-us', f='h:core/series/us_macro_board.json', k='updated', age_h=30),
@@ -64,7 +66,7 @@ SPEC = {
                  dict(n='원유 재고', jb='macro-eia', f='h:core/series/us_eia.json', k='last_week', age_h=13 * 24),
                  dict(n='하이일드 가산금리', jb='feed-macro', pool='fred:BAMLH0A0HYM2', lag=3),
                  dict(n='연결 고리 판정', jb='lines-daily', f='h:core/thesis/lines_status.json', k='updated', age_h=4 * 24)],
-    's_big':    [dict(n='SEC 공시 받기', j='feed-sec', age_h=30)],
+    's_big':    [dict(n='임원과 큰손 공시', j='sec-boards', age_h=100), dict(n='ETF가 사고판 것', j='etf-us-changes', age_h=80)],
     'score':    [dict(n='날마다 채점', f='h:core/evo/status.json', k='made', age_h=26)],
     'evo':      [dict(n='자연선택 후보 찾기', j='evo-find', age_h=8 * 24)],
     'mem':      [dict(n='장기기억 밤 재생', f='h:core/thesis/memory/long.json', k='updated', age_h=26)],
@@ -74,7 +76,7 @@ SPEC = {
 # 마지막으로 돈 시각을 볼 작업(노선도 map.json nodes.jobs와 같은 이름) — 검사에 j가 있으면 그것도 씀
 RAN = {'brief': 'brief-lock', 'seoko': 'seokonomy-lock', 'fund': 'fund-daily', 'ta': 'ta-build', 'chart': 'chart-daily', 'regime': 'regime-daily',
        'stance': 'stance-watch', 'criteria': 'criteria-judge', 'pb': 'pb-board', 'etf': 'etf-board', 'future': 'future-week', 'wind': 'fresh-propagate-wind',
-       'mem': 'memory-replay', 'score': 'evo-daily', 's_px': 'prices-daily', 's_mac': 'macro-us', 's_text': 'share-news', 'radar': 'radar-rebuild'}
+       'mem': 'memory-replay', 'score': 'evo-daily', 's_px': 'prices-daily', 's_mac': 'macro-us', 's_text': 'nd-telegram', 's_rep': 'report-pick', 'radar': 'radar-rebuild', 'top100': 'firm-front', 'tech': 'tech-build', 'wealth': 'wealth-book'}
 URGENT = {'acct', 'alert', 'ports', 'pb', 'brief', 's_px', 'stance', 'regime', 'ta', 'chart', 'fund'}   # 석스님이 보는 답·알림이 바로 기대는 곳
 WATCH = {'evo', 'mem', 'guru', 'seoko', 'future', 'criteria', 'score'}                                  # 늦어도 오늘 답이 바뀌지 않는 곳
 

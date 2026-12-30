@@ -262,3 +262,5 @@ body.phone .b4 section:not(.m4)+section:not(.m4)>h3::before,body.tall .b4 sectio
 body.phone .sh header,body.phone .sh h2{padding:0}
 body.phone .nowg:has(.b4),body.tall .nowg:has(.b4){display:flex;flex-direction:column;gap:0}body.phone .nowg:has(.b4) .ipan,body.tall .nowg:has(.b4) .ipan{display:contents}body.phone .b4,body.tall .b4{order:1;margin:0 0 24px}body.phone .ipan>.vw,body.phone .ipan>.jc,body.phone .ipan>details,body.phone .ipan>.dv,body.tall .ipan>.vw,body.tall .ipan>.jc,body.tall .ipan>details,body.tall .ipan>.dv{order:2}
 @media(min-width:600px){.bd:not(:has(.c0)){grid-template-columns:2.12fr 1fr 1fr}.bd:not(:has(.c0)) .c1{grid-column:1}.bd:not(:has(.c0)) .c2{grid-column:2}.bd:not(:has(.c0)) :is(.c3,.c4,.c5){grid-column:3}}
+/* 가운데 줄에 앱이 셋일 때 낮은 가로 화면(맥북 등)에서 글이 칸을 넘지 않게 */
+@media(min-aspect-ratio:3/2){body:not(.phone):not(.tall) .b4{font-size:.92em}body:not(.phone):not(.tall) .b4 .nt{line-height:1.18;gap:0;padding-top:.1em;padding-bottom:.1em}body:not(.phone):not(.tall) .b4 .ap{gap:.12em;padding:.2em .8em}body:not(.phone):not(.tall) .b4 .ap b{font-size:1.2em}body:not(.phone):not(.tall) .b4 .ap em{line-height:1.25}}
