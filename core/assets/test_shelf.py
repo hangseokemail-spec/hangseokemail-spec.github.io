@@ -30,15 +30,14 @@ def merge():
         r[9] = where.get(r[0], r[9])
 
 
-def fetch(url, path):
-    if any(s in url for s in sick):
+def send(url, dest):
+    if any(x in url for x in sick):
         raise ValueError('덜 받음')
-    open(path, 'w').write(url)
+    drive[dest] = url
     return 10
 
 
-S.read_list, S.publish, S.fetch, S.drive_free_gb, S.disk_pct = lambda: [r[:] for r in main], publish, fetch, lambda: 100, lambda: 10
-S.put = lambda path, dest: drive.__setitem__(dest, open(path).read())
+S.read_list, S.publish, S.send, S.drive_free_gb, S.disk_pct = lambda: [r[:] for r in main], publish, send, lambda: 100, lambda: 10
 
 
 def item(uid, prompt, at, status='completed', **k):
