@@ -27531,3 +27531,10 @@
 {"job": "a-copy-check", "asked": "2026-12-30T09:00:09.396371+09:00", "took_back": "2026-12-30T09:02:05+09:00", "why": "no_claim"}
 {"job": "now", "asked": "2026-12-30T09:07:58.818924+09:00", "took_back": "2026-12-30T09:10:06+09:00", "why": "no_claim"}
 {"job": "peer-ideas-collect", "asked": "2026-12-30T09:09:22.668239+09:00", "took_back": "2026-12-30T09:11:07+09:00", "why": "no_claim"}
+{"job": "runner-log", "lane": "signal", "why": "watch", "slot": null, "start": "2026-12-30T09:21:06+09:00", "end": "2026-12-30T09:21:14+09:00", "sec": 7, "status": "ok", "pushed": true, "seat": "light", "rss_mb": 50, "cpu_s": 0.5, "cg_mb": 42}
+{"job": "gemchat-pull", "lane": "signal", "why": "cron", "slot": "09:20", "start": "2026-12-30T09:21:19+09:00", "end": "2026-12-30T09:21:27+09:00", "sec": 8, "status": "ok", "pushed": true, "seat": "light", "rss_mb": 48, "cpu_s": 0.4, "cg_mb": 173}
+{"job": "filings-pull", "lane": "signal", "why": "cron", "slot": "09:20", "start": "2026-12-30T09:20:12+09:00", "end": "2026-12-30T09:21:28+09:00", "sec": 76, "status": "ok", "pushed": true, "seat": "light2", "rss_mb": 54, "cpu_s": 3.3, "cg_mb": 140}
+{"job": "gemchat-push", "lane": "signal", "why": "cron", "slot": "09:20", "start": "2026-12-30T09:21:32+09:00", "end": "2026-12-30T09:21:33+09:00", "sec": 0, "status": "skip", "pushed": false, "seat": "light", "note": "이미 됨"}
+{"job": "notify-relay", "lane": "signal", "why": "cron", "slot": "09:20", "start": "2026-12-30T09:21:33+09:00", "end": "2026-12-30T09:21:34+09:00", "sec": 1, "status": "ok", "pushed": false, "seat": "light2", "rss_mb": 32, "cpu_s": 0.1, "cg_mb": 108}
+{"job": "workroom-state", "lane": "quick", "why": "cron", "slot": "09:20", "start": "2026-12-30T09:21:33+09:00", "end": "2026-12-30T09:21:45+09:00", "sec": 11, "status": "ok", "pushed": false, "seat": "light", "rss_mb": 35, "cpu_s": 1.2, "cg_mb": 361}
+{"job": "github-tidy", "lane": "signal", "why": "queue", "slot": null, "start": "2026-12-30T09:17:16+09:00", "end": "2026-12-30T09:21:45+09:00", "sec": 269, "status": "ok", "pushed": true, "seat": "big", "rss_mb": 228, "cpu_s": 30.6, "cg_mb": 658}
