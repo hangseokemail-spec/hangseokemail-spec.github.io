@@ -674,7 +674,7 @@ class Asker:
                 st['err'] = err
             st['next'] = time.time() + 600 * 3 ** st['tries']      # 30분, 1시간 반, 4시간 반… 뒤에 다시
             if st['tries'] >= TRIES:
-                note = st['note'] = '여러 번 해 봤지만 답을 받지 못했어요. 한 번 더 물어봐 주세요'
+                note = st['note'] = '여러 번 해 봤어요. 한 번 더 물어봐 주세요'
             self._save(st)
         self._mirror(qid, {'status': '대기', 'note': note})
 
