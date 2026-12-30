@@ -1,0 +1,33 @@
+{
+ "at": "2026-12-30T14:58+09:00",
+ "companies": [
+  "ALNY",
+  "CAT",
+  "CGNX",
+  "COHR",
+  "GEV",
+  "HTFL",
+  "NOW",
+  "NTRA",
+  "PODD",
+  "SHOP"
+ ],
+ "companies_100": [
+  "AAPL",
+  "ABBV",
+  "ABT",
+  "ADI"
+ ],
+ "pages": 544,
+ "last": "SHOP",
+ "last_co": "ADI",
+ "bad": [
+  {
+   "t": "ABBV",
+   "co": 1,
+   "size": "노트북 1366×650",
+   "at": "",
+   "what": "열지 못함 TimeoutError"
+  }
+ ]
+}
