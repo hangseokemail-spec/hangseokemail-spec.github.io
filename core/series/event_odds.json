@@ -319,7 +319,12 @@
    "event": "cpi_yoy_next"
   }
  ],
- "errors": {},
+ "errors": {
+  "fomc_next": "polymarket 실패: URLError",
+  "recession": "polymarket 실패: URLError",
+  "cpi_mom": "polymarket 실패: URLError",
+  "cpi_yoy": "polymarket 실패: URLError"
+ },
  "history_cols": [
   "날짜",
   "kalshi",
@@ -3204,5 +3209,6 @@
     }
    ]
   ]
- }
+ },
+ "tried": "2026-12-30T19:03+09:00"
 }
