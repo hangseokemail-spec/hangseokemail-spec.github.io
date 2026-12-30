@@ -1,6 +1,6 @@
 // 졸개들. 크기와 움직임이 서로 달라 때리는 맛도 다르다
 // 도톨이(폴짝), 구르는 도톨이, 밤톨이(가시 쏘기), 박쥐(내리꽂기), 두꺼비바위(앞이 단단함), 왕도톨이
-import * as THREE from 'three';import {shine,GOLD} from './stone.js';
+import * as THREE from 'three';
 import {G,X,ENV,DIFF,V,rnd,clamp,dirTo,fwd,angd,fit,later,S16} from './state.js';import {S} from './sound.js';import {skin} from './actor.js';import {ST,lim,cx,hw} from './level.js';import {num,stop,shake,boom,hurt,say,slowmo,hit} from './combat.js';
 // 수정 끝은 연한 보라로 밝다. 둘레와 밝기가 같은 곳에서도 보이게
 const tipGlow=s=>{s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\nvarying float vTip;').replace('#include <begin_vertex>','#include <begin_vertex>\nvTip=uv.y;');s.fragmentShader=s.fragmentShader.replace('#include <common>','#include <common>\nvarying float vTip;').replace('#include <opaque_fragment>','outgoingLight=mix(outgoingLight,vec3(.72,.55,1.),smoothstep(.55,.8,vTip)*.9);\n#include <opaque_fragment>')};
@@ -160,12 +160,77 @@ export function shotsUpd(dt){const me=X.me;for(let i=X.shots.length-1;i>=0;i--){
 // 가까운 가시를 쳐서 되돌린다
 export function parry(p,r){for(const s of X.shots)if(!s.mine&&Math.hypot(s.p.x-p.x,s.p.z-p.z)<r){s.mine=1;const f=X.foes.filter(f=>f.on).sort((a,b)=>a.pos.distanceTo(s.p)-b.pos.distanceTo(s.p))[0],a=f?dirTo(s.p,f.pos):X.me.yaw;s.v.copy(fwd(a,17));s.m.rotation.y=a;s.t=0;s.dmg=s.o.dmg||14;s.o.back?.(s);G.reflect++;S.jar();num(s.p.clone(),'받아치기!','#7ff5ea',1.25);X.fx.star(s.p,2.2,'#7ff5ea',.18)}}
 // ---------- 떨어진 것 줍기: 하트와 별 조각 ----------
-// 금빛 별과 붉은 하트. 두툼하게 깎은 모서리에 빛이 맺히도록, 둘레의 밝기를 그린 공 그림을 입힌다
-// 하트는 공을 눌러 빚은 통통한 모양
-const puff=()=>{const g=new THREE.SphereGeometry(1,22,16),p=g.attributes.position;for(let i=0;i<p.count;i++){const x=p.getX(i),y=p.getY(i),z=p.getZ(i);p.setXYZ(i,x*.36*(1-.12*Math.max(0,-y)),(y*.92+Math.sqrt(Math.abs(x)+.004)*.62-.3)*.33,z*.21*(1+.25*y))}g.computeVertexNormals();return g};
-// 별은 가운데가 솟은 다섯 모서리로 깎아 돌 때마다 면이 번갈아 반짝인다
-function cutStar(){const v=[],R=.42,q=.2,z=.17,e=.05;for(const s of[1,-1])for(let i=0;i<10;i++){const p=k=>{const a=k/10*6.283+Math.PI/2,r=k%2?q:R;return[Math.cos(a)*r,Math.sin(a)*r]},a=p(i),b=p(i+1),A=[...a,s*e],B=[...b,s*e],C=[0,0,s*z];v.push(...(s>0?[...A,...B,...C]:[...B,...A,...C]));if(s>0)v.push(...a,-e,...b,-e,...B,...a,-e,...B,...A)}const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(v,3));g.computeVertexNormals();return g}
-const dG={heart:puff(),star:cutStar()},dM={heart:shine('#a01232','#f0405c','#ff9aa6','#ffc0a0'),star:shine(...GOLD)};
+// 하트 반쪽과 별 한 귀퉁이를 둥글게 빚는다
+function dropShape(heart){
+ const path=new THREE.Path();
+ if(heart)path.moveTo(0,.136).bezierCurveTo(-.06,.136,-.072,.275,-.167,.275)
+  .bezierCurveTo(-.26,.275,-.326,.195,-.326,.067)
+  .bezierCurveTo(-.326,-.071,-.205,-.19,-.083,-.305)
+  .quadraticCurveTo(-.033,-.356,0,-.356);
+ else path.moveTo(0,.386).bezierCurveTo(-.094,.386,-.08,.2,-.127,.175);
+ const half=path.getPoints(heart?4:5),back=half.slice(1).reverse().map(p=>new THREE.Vector2(-p.x,p.y));
+ if(heart)return half.concat(back.slice(1));
+ half.pop();
+ const edge=[],o=new THREE.Vector2();
+ for(let i=0;i<5;i++){
+  for(const p of half)edge.push(p.clone().rotateAround(o,i*Math.PI*2/5));
+  for(const p of back)edge.push(p.clone().rotateAround(o,(i+1)*Math.PI*2/5))
+ }
+ for(const p of edge)if(p.y<0)p.y*=.95;
+ return edge
+}
+// 가운데와 앞뒤 고리를 잇는다
+function dropGeo(heart){
+ const edge=dropShape(heart),n=edge.length,z=heart?.18:.136,y=heart?-.055:0,pos=[],idx=[];
+ for(const p of edge)pos.push(p.x,p.y,0);
+ for(const s of[1,-1]){
+  const tri=(a,b,c)=>s>0?idx.push(a,b,c):idx.push(a,c,b);
+  let base=0;
+  for(const [r,h] of [[.93,.52],[.7,.88]]){
+   const next=pos.length/3;
+   for(const [i,p] of edge.entries()){
+    const j=(i+1)%n;
+    pos.push(p.x*r,y+(p.y-y)*r,z*h*s);
+    tri(base+i,base+j,next+j);tri(base+i,next+j,next+i)
+   }
+   base=next
+  }
+  const tip=pos.length/3;pos.push(0,y,z*s);
+  for(let i=0;i<n;i++)tri(base+i,base+(i+1)%n,tip)
+ }
+ const g=new THREE.BufferGeometry(),count=pos.length/3,xyz=new Float32Array(pos.length*2);
+ xyz.set(pos);g.setAttribute('position',new THREE.BufferAttribute(xyz,3));g.setIndex(idx);g.computeVertexNormals();
+ // 바깥 껍질은 뒤집어 한 번에 그린다. 기울기가 0인 곳이 먹선
+ const normal=g.attributes.normal.array;
+ for(let i=0;i<pos.length;i++)xyz[pos.length+i]=pos[i]+normal[i]*.034;
+ for(let i=idx.length-1;i>=0;i--)idx.push(idx[i]+count);
+ g.setIndex(idx);return g
+}
+// 세 단으로 밝히고 왼쪽 위에 흰 빛 한 점만 맺는다
+function dropMat(lo,mid,hi){
+ const m=new THREE.MeshBasicMaterial({color:mid});
+ m.onBeforeCompile=s=>{
+  for(const [k,v] of Object.entries({ink:0x2b2230,low:lo,high:hi}))s.uniforms[k]={value:new THREE.Color(v)};
+  const vary='varying vec3 dropN; varying vec2 dropP;\n';
+  s.vertexShader=vary+s.vertexShader.replace('#include <begin_vertex>',`#include <begin_vertex>
+dropN=normalMatrix*normal;
+vec3 offset=mat3(modelViewMatrix)*position,center=modelViewMatrix[3].xyz;
+float scale=length(modelViewMatrix[0].xyz);
+dropP=(offset.xy-center.xy*(offset.z/center.z))/scale;
+dropP-=vec2(-.105,.087)*(.54+.46*abs(modelViewMatrix[0].x)/scale);`);
+  s.fragmentShader=vary+'uniform vec3 ink,low,high;\n'+s.fragmentShader.replace('#include <color_fragment>',`#include <color_fragment>
+if(dot(dropN,dropN)<.0001)diffuseColor.rgb=ink;
+else{
+ float l=dot(normalize(dropN),vec3(-.42,.8,.43));
+ vec3 c=mix(low,diffuseColor.rgb,smoothstep(.02,.065,l));
+ c=mix(c,high,smoothstep(.72,.765,l));
+ float d=length(vec2(dropP.x+dropP.y,(dropP.x-dropP.y)*1.65));
+ diffuseColor.rgb=mix(vec3(1.),c,smoothstep(.071,.085,d));
+}`)
+ };
+ return m
+}
+const dG={heart:dropGeo(true),star:dropGeo(false)},dM={heart:dropMat(0xcb1642,0xff365c,0xff8797),star:dropMat(0xe6af10,0xffdf24,0xfff68a)};
 export function mkDrop(p,k){const m=new THREE.Mesh(dG[k],dM[k]);m.position.set(p.x,.7,p.z);X.scene.add(m);return{m,k,t:0,vy:6,y:.7}}
 // ---------- 항아리: 치면 깨지고 가끔 하트가 나온다 ----------
 export function mkJar(u,off){const src=X.M.jar.scene;if(!src.userData.fit){fit(src,1);src.userData.fit=1}const m=src.clone(true),g=new THREE.Group();g.add(m);m.traverse(o=>{if(o.isMesh){o.material=new THREE.MeshLambertMaterial({map:o.material.map,color:X.fx.leafy?0x9c9088:0xffffff});o.castShadow=true}});g.position.set(cx(-u)+off*(hw(-u)-.6),0,-u);g.rotation.y=rnd(-.6,.6);g.scale.setScalar(rnd(.85,1.1));X.scene.add(g);X.jars.push({g,p:g.position})}
