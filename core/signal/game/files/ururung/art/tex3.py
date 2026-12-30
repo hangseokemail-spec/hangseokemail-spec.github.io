@@ -494,6 +494,50 @@ def seals():
     im = Image.fromarray(np.hstack(tiles).astype('uint8'))
     im.resize((1024,512),Image.Resampling.LANCZOS).save(OUT/'t_3seals.webp',quality=91,method=6)
 
+def filings():
+    # 떨어질 자리로 말려드는 쇠비늘과 가느다란 쇳밥
+    rng = np.random.default_rng(3107)
+    im = Image.new('RGBA',(1536,1536))
+    pen = ImageDraw.Draw(im)
+    def chip(angle,rad,w,h,turn,bright):
+        a = angle+np.pi*.5+turn
+        u,v = np.cos(a),np.sin(a)
+        x,y = 256+rad*np.cos(angle),256+rad*np.sin(angle)
+        def points(seq,dy=0):
+            return [(3*(x+w*p*u-h*q*v),3*(y+w*p*v+h*q*u+dy)) for p,q in seq]
+        outline = [(-1,-.38),(-.65,-1),(.84,-.58),(1,.18),(.41,.9),(-.78,.75)]
+        pen.polygon(points(outline,2),(15,35,55,166))
+        pen.polygon(points(outline),(35,57,80,249))
+        pen.polygon(points([(-1,-.38),(-.65,-1),(.84,-.58),(.46,.09),(-.65,.31)]),
+                    (bright-39,bright-14,bright,252))
+        pen.polygon(points([(-.65,-1),(.84,-.58),(-.42,-.33)]),
+                    (219,243,255,245) if bright>140 else (89,122,148,212))
+        pen.polygon(points([(.84,-.58),(1,.18),(.41,.9),(.46,.09)]),
+                    (111,153,179,239) if bright>140 else (44,65,87,215))
+    for i in range(7):
+        a = i*360/7+rng.uniform(-9,9)
+        radius = rng.uniform(156,201)
+        for j in range(3):
+            r = radius-j*4
+            pen.arc(tuple(3*b for b in (256-r,256-r,256+r,256+r)),a+j*2,a+rng.uniform(9,16),
+                    [(147,199,224,94),(53,92,126,161),(195,221,238,97)][j],rng.integers(3,9).item())
+    for i in range(112):
+        a = rng.uniform(0,2*np.pi)
+        r = np.clip(rng.normal(178,23),125,225)
+        size = rng.uniform(1,5)
+        chip(a,r,size*1.5,size,rng.uniform(-1,1),int(rng.integers(79,226)))
+    for i in range(19):
+        a = (i+rng.uniform(-.28,.28))*2*np.pi/19
+        r = 174+13*np.sin(a*4)+rng.uniform(-17,17)
+        gap = i in (1,2,6,11,12,16)
+        chip(a,r,rng.uniform(16,30),rng.uniform(9,18),rng.uniform(-.9,.45),
+             int(rng.integers(78,112) if gap else rng.integers(174,249)))
+        if i%3 and not gap:
+            chip(a+.11,r+27,rng.uniform(9,18),rng.uniform(4,10),rng.uniform(-.38,.78),194)
+    im = im.resize((512,512),Image.Resampling.LANCZOS)
+    im.putalpha(im.getchannel('A').point(lambda a: round(a/17)*17))
+    im.save(OUT/'t_3land.webp',quality=80,method=6)
+
 if __name__ == '__main__':
     blocks(False)
     ash()
@@ -503,3 +547,4 @@ if __name__ == '__main__':
     shade()
     sweep()
     seals()
+    filings()

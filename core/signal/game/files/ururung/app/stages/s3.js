@@ -38,9 +38,9 @@ export default zoned({no:3,name:'불가마 대장간',bgm:'bgm3',files:['ember',
   hard:[[['mole',4,.95,'ring'],['ram',2,1.2,'back']],[['ram',3,1.2,'back'],['bomber',3,.95,'sides']],[['pot',2,1.55,'back'],['ram',2,1.2,'sides'],['bomber',2,.95,'ring'],['ember',4,.85,'front']]],
   haz:[[geyser({col:'#ffb060',r:1.3,T:1.15}),{gap:5.5}],['fall',{gap:7,n:2,look:lavaRock,r:1.35,T:1.2,col:'#ff8a4a'}]],gift:1}],
  jars:[[8,-1],[32,1],[36,-1],[41,1],[41.6,1],[64,-1],[86,1],[90,-1],[115,1],[119,-1],[146,1],[152,-1],[152.6,1]],
- look:{a:{earth:{floor:{a:'3slab',b:'3ash',m:6.6,amt:.23,bump:.52,calm:.55},side:{a:'3slag',m:5,bump:1}},form:'shore',mist:'ember',top:0x172436,mid:0x4c4546,bot:0x99533d,fog:0x724441,sun:0xffefd4,si:3.05,hs:0xb1d5ff,hg:0xff5638,hi:2.35,near:14,far:36,lamp:7},
-  b:{earth:{floor:{a:'3slab',b:'3ash',m:6.6,amt:.17,bump:.53,calm:.56},side:{a:'3slag',m:5,bump:1.1}},form:'shore',mist:'ember',top:0x121d28,mid:0x3b3235,bot:0x74332c,fog:0x533434,sun:0xffe3c9,si:2.8,hs:0x9acbff,hg:0xff4322,hi:2.2,near:16,far:38,lamp:13}},
- heap,gateMake,free,
+ look:{a:{earth:{floor:{a:'3slab',b:'3ash',m:6.6,amt:.23,bump:.52,calm:.55},side:{a:'3slag',m:5,bump:1}},form:'shore',mist:'ember',top:0x172436,mid:0x4c4546,bot:0x99533d,fog:0x484757,sun:0xffefd4,si:3.05,hs:0xb1d5ff,hg:0xff5638,hi:2.35,near:14,far:36,lamp:7},
+  b:{earth:{floor:{a:'3slab',b:'3ash',m:6.6,amt:.17,bump:.53,calm:.56},side:{a:'3slag',m:5,bump:1.1}},form:'shore',mist:'ember',top:0x121d28,mid:0x3b3235,bot:0x74332c,fog:0x393744,sun:0xffe3c9,si:2.8,hs:0x9acbff,hg:0xff4322,hi:2.2,near:16,far:38,lamp:13}},
+ heap,gateMake,free,land(){return this.filings},
  tick(W,dt){
   const fog=W.top.fog,u=-(X.me?.pos.z||0);
   const open=G.zone>3||G.zone==3&&G.phase!='fight'||u>144;
