@@ -19,17 +19,20 @@ export class Body {
     else if (s.stand) this.stand(dt, end);
     else if (s.act) { if (!this.D.busy()) end(); }
     else if (s.wait) { if (this.sT > s.wait && (!s.both || this.sT > 12 || this.all.every(o => o.step?.both || o.step?.go && o.plan.every(q => !q.both)))) end(); }
+    else if ('box' in s && this.A.mind.nohand) { this.box = false; end(); }   // 상자는 손 있는 이만 나른다
     else if ('box' in s) { if (!s.did) { s.did = 1; this.D.now(s.box ? 'lift' : 'put'); } if (s.box && this.D.t > .6) this.box = true; if (!s.box && this.D.t > .7) this.box = false; if (!this.D.busy()) { this.box = s.box; end(); } }
     else end();
   }
   /* 앉기: 의자를 등지고 → 몸을 낮춰 힘을 모으고 → 살짝 뛰어 엉덩이부터 올라앉아 → 출렁임이 잦아든다 */
   /* 눕기와 일어나기: 이불 위를 밟지 않게 침대 앞에 섰다가, 자리를 바꾸고 앞 모습과 0.22초 겹쳐 넘긴다(stage.js가 fade를 보고 그림) */
   swap(at, base, yaw, o) { const A = this.A; [this.x, this.y] = at; this.vx = this.vy = 0; this.pose = ''; this.sitting = !!o.sit; A.base = o.base || 0; A.x = at[0]; A.y = at[1]; A.vx = A.vy = A.ax = A.ay = 0; A.yaw = this.yaw = this.want = yaw; this.D.now(); this.D.set(base, null); for (let i = 0; i < 36; i++) { this.D.tick(1 / 30, o); A.step(1 / 30); } this.fade = .22; }
+  /* 앉는 높이. 키가 작은 이(닷, 버드)는 책상 너머로 얼굴이 보이게, 침대에서는 이불 밖으로 나오게 조금 올린다 */
+  high() { const S = this.seat; return -(S.lift || 0) / HPX + (S.kind === '침대' || S.id.startsWith('dev') && S.face === 'F' ? min(this.A.mind.perch || 0, S.kind === '침대' ? .12 : 1) : 0); }
   sit(dt, s, end) {
-    if (this.seat.kind === '침대') { this.want = 0; if (abs(wrapA(this.yaw)) > .25 || (s.t = (s.t || 0) + dt) < .35) return; this.swap(this.seat.foot, 'lie', 0, { sit: true, base: -(this.seat.lift || 0) / HPX }); end(); return; }
+    if (this.seat.kind === '침대') { this.want = 0; if (abs(wrapA(this.yaw)) > .25 || (s.t = (s.t || 0) + dt) < .35) return; this.swap(this.seat.foot, 'lie', 0, { sit: true, base: this.high() }); end(); return; }
     const S = this.seat, A = this.A, yaw = YAW[S.face] ?? 0; this.want = yaw; if (!s.p) { if (abs(wrapA(this.yaw - yaw)) > .25) return; s.p = 1; s.t = 0; s.from = [this.x, this.y]; this.D.now(); }
     s.t += dt; const t = s.t, T0 = .28, L = .36; if (t < T0) { this.pose = 'crouch'; return; }
-    const u = clamp((t - T0) / L, 0, 1), h = -(S.lift || 0) / HPX; this.x = s.from[0] + (S.foot[0] - s.from[0]) * u; this.y = s.from[1] + (S.foot[1] - s.from[1]) * u; this.pose = u < .55 ? 'hop' : ''; A.base = h * u + .13 * 4 * u * (1 - u); if (u > .35) this.sitting = true;
+    const u = clamp((t - T0) / L, 0, 1), h = this.high(); this.x = s.from[0] + (S.foot[0] - s.from[0]) * u; this.y = s.from[1] + (S.foot[1] - s.from[1]) * u; this.pose = u < .55 ? 'hop' : ''; A.base = h * u + .13 * 4 * u * (1 - u); if (u > .35) this.sitting = true;
     if (u >= 1) { A.base = h; A.v.s -= 1.5; A.v.hy -= .5; this.pose = ''; end(); }
   }
   stand(dt, end) {

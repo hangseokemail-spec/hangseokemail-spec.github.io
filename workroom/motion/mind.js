@@ -94,8 +94,8 @@ export const MINDS = {
   new_mint: { say: '헤드셋 소리에 맞춰 몸을 흔들어요', emo: 'b', stride: .21, bob: .024, sway: .024, roll: .1, arm: .05, walk: 44, snap: 1.12, jump: 1.15, joy: 'dance', greet: 'wave', w: { think: 2, write: 3, lean: 2 }, i: { dance: 4, shake: 1, look: 2, sip: 2 }, s: { scratch: 3, tremble: 2, think: 1 } },
   new_peach: { say: '느긋하게 뒤뚱거리다 자꾸 하품을 해요', emo: 'a', stride: .22, bob: .012, sway: .032, roll: .15, arm: .03, walk: 36, snap: .85, jump: .95, joy: 'flap', greet: 'bow', w: { lean: 3, sip: 2, look: 1 }, i: { yawn: 4, stretch: 2, lean: 2, sip: 2 }, s: { sigh: 3, lean: 3 } },
   /* 닷과 버드는 날지 않는다. 걸음 모양은 gait가 정한다: roll은 굴러가기(팔다리 없음), hop은 두 발로 콩콩 */
-  dot: { say: '바닥을 데굴데굴 굴러다니며 눈으로 말해요', gait: 'roll', emo: 'a', stride: .3, walk: 46, snap: 1.1, jump: 1.1, joy: 'jump', greet: 'nod', w: { look: 3, lean: 3 }, i: { look: 3, lean: 2, boing: 1 }, s: { lean: 3, tremble: 2 } },
-  bird: { say: '두 발로 콩콩 뛰고 고개를 갸웃해요', gait: 'hop', emo: 'b', stride: .22, lift: .075, walk: 40, snap: 1.2, jump: 1.25, joy: 'flap', greet: 'nod', w: { lean: 3, look: 3 }, i: { flap: 2, look: 3, shake: 2 }, s: { lean: 3, tremble: 2 } },
+  dot: { say: '바닥을 데굴데굴 굴러다니며 눈으로 말해요', gait: 'roll', perch: .19, nohand: 1, emo: 'a', stride: .3, walk: 46, snap: 1.1, jump: 1.1, joy: 'jump', greet: 'nod', w: { look: 3, lean: 3 }, i: { look: 3, lean: 2, boing: 1 }, s: { lean: 3, tremble: 2 } },
+  bird: { say: '두 발로 콩콩 뛰고 고개를 갸웃해요', gait: 'hop', perch: .17, nohand: 1, emo: 'b', stride: .22, lift: .075, walk: 40, snap: 1.2, jump: 1.25, joy: 'flap', greet: 'nod', w: { lean: 3, look: 3 }, i: { flap: 2, look: 3, shake: 2 }, s: { lean: 3, tremble: 2 } },
   courier: { say: '총총 걷고 몸을 흔들어 가시를 털어요', emo: 'b', stride: .24, bob: .022, sway: .02, roll: .1, arm: .07, walk: 52, snap: 1.2, jump: 1.2, joy: 'hopflap', greet: 'bow', w: { look: 2, write: 2, stretch: 2 }, i: { shake: 4, tiptoe: 2, look: 2, sip: 1 }, s: { scratch: 2, tremble: 2, sigh: 1 } },
 };
 const POOLI = ['look', 'stretch', 'yawn', 'tiptoe', 'dance', 'flap', 'shake', 'sip', 'tailchase'], POOLW = ['think', 'stretch', 'sip', 'write', 'look'], POOLS = ['scratch', 'sigh', 'fume', 'think', 'lean', 'tremble'];
@@ -105,7 +105,8 @@ export function mindOf(id) {
   const emo = Object.fromEntries(Object.keys(EMO).map(k => [k, r() < .5 ? 'a' : 'b']));
   return { emo, stride: .24 + r() * .1, bob: .01 + r() * .008, sway: .012 + r() * .02, roll: .04 + r() * .11, arm: .04 + r() * .06, walk: 38 + r() * 12, snap: .9 + r() * .3, jump: 1 + r() * .35, joy: ['jump', 'flap', 'dance'][r() * 3 | 0], greet: r() < .5 ? 'nod' : 'wave', w: bag(POOLW), i: bag(POOLI), s: bag(POOLS) };
 }
-const draw = (bag, last) => { const L = Object.entries(bag).filter(([k]) => !last.includes(k)), S = L.reduce((a, x) => a + x[1], 0); let r = Math.random() * S; for (const [k, w] of L) if ((r -= w) <= 0) return k; return L[0][0]; };
+const NOHAND = { sip: 'look', write: 'lean', read: 'look', hold: 'stand', specs: 'look', scratch: 'lean' };   // 손이 없는 몸(닷, 버드)은 물건 드는 짓을 하지 않는다
+const draw = (bag, last) => { let L = Object.entries(bag).filter(([k]) => !last.includes(k)); if (!L.length) L = Object.entries(bag).filter(([k]) => k !== last[0]); const S = L.reduce((a, x) => a + x[1], 0); let r = Math.random() * S; for (const [k, w] of L) if ((r -= w) <= 0) return k; return L[0][0]; };
 
 /* 이 캐릭터가 이 감정을 드러내는 법 */
 export const feel = (M, k) => EMO[k][1][typeof M.emo === 'object' ? M.emo[k] : M.emo || 'a'];
@@ -120,10 +121,10 @@ export class Doer {
     const A = this.A, T = Object.assign(A.T, A.rest); A.eyeKind = 'open'; A.round = false; A.expr = 'calm'; A.boxOn = false; A.specY = 0;
     if (!this.cur && this.q.length) { this.cur = this.q.shift(); this.t = 0; this.past = [this.cur, ...this.past].slice(0, 2); A.actN++; }
     if (!this.cur && !o.walk && !o.box && this.mode && (this.gap -= dt) < 0) { this.gap = (o.low ? 10 : 6) + Math.random() * 9; this.q.push(o.low && Math.random() < .5 ? 'yawn' : draw(A.mind[this.mode], this.past)); }
-    let name = this.cur || (o.walk ? null : A.mind.swap?.[this.base] || this.base), X = ACT[name], done = false;
+    let name = this.cur || (o.walk ? null : A.mind.swap?.[this.base] || this.base); if (A.mind.nohand) name = NOHAND[name] || name; let X = ACT[name], done = false;
     if (X) { X.f(A, this.cur ? this.t : this.bt, T); } if (this.cur) { this.t += dt; if (this.t >= (X.d || 3)) { done = true; this.cur = null; this.bt = 0; } } else this.bt += dt;
     if (o.walk && !this.cur) { if (o.low) { ACT.droop.f(A, A.t, T); } else if (o.mood === 's') { wear(A, T, 'worry'); T.nrx = .12; T.ear = .6; } else if (o.mood === 'j') wear(A, T, 'happy'); if (o.look) T.nry = o.look; }
-    if (o.box && !X?.box) hold(A, A.t, T);
+    if (o.box && !X?.box && !A.mind.nohand) hold(A, A.t, T);
     if (o.low && !o.walk && !this.cur) { T.crx += .08; T.nrx += .08; T.eye = min(T.eye, .5); T.s -= .03; T.ear = .6; T.tail = -.5; }
     if (o.sit) { T.hy -= .085; T.flz = T.frz = .17; T.fl = .035 + .02 * sin(A.t * 2.6 + 1); T.fr = .035 + .02 * sin(A.t * 2.6 + 4); T.ftl = T.ftr = .6; if (A.B.model) { T.fl -= .04; T.fr -= .04; T.flz = T.frz = .15; T.hy -= .015; T.ftl = T.ftr = .8; A.air = A.airV = 0; } T.hrz *= .4; T.hx *= .3; }
     A.wagF = A.expr === 'happy' || A.expr === 'joy' ? 5 : A.expr === 'stuck' || A.expr === 'focus' ? 2.6 : 1.4; A.wag = (A.expr === 'joy' ? .5 : A.mind.wag ?? .24) * (o.low ? .3 : 1); A.antDroop = o.low || A.expr === 'sad' ? .5 : 0;
