@@ -1,22 +1,112 @@
 {
- "at": "2026-12-30T10:20+09:00",
+ "at": "2026-12-30T10:34+09:00",
  "state": "고장",
  "warn_min": 30,
  "alarm_min": 45,
- "waiting": 31,
+ "waiting": 26,
  "late": [
   {
    "job": "results-media",
    "why": "queue",
    "since": "2026-12-30T09:25+09:00",
-   "min": 55
+   "min": 69
   },
   {
-   "job": "cover-watch",
+   "job": "notify-relay",
    "why": "cron",
-   "since": "2026-12-30T09:30+09:00",
-   "min": 50
+   "since": "2026-12-30T09:50+09:00",
+   "min": 44
+  },
+  {
+   "job": "macro-event-odds",
+   "why": "queue",
+   "since": "2026-12-30T09:54+09:00",
+   "min": 40
+  },
+  {
+   "job": "analyst-score",
+   "why": "queue",
+   "since": "2026-12-30T09:54+09:00",
+   "min": 40
+  },
+  {
+   "job": "datagokr-more-daily",
+   "why": "queue",
+   "since": "2026-12-30T09:54+09:00",
+   "min": 40
+  },
+  {
+   "job": "etf-us-changes",
+   "why": "queue",
+   "since": "2026-12-30T09:54+09:00",
+   "min": 40
+  },
+  {
+   "job": "macro-cmdty",
+   "why": "queue",
+   "since": "2026-12-30T09:54+09:00",
+   "min": 40
+  },
+  {
+   "job": "macro-ecos",
+   "why": "queue",
+   "since": "2026-12-30T09:54+09:00",
+   "min": 40
+  },
+  {
+   "job": "macro-more-short",
+   "why": "queue",
+   "since": "2026-12-30T09:54+09:00",
+   "min": 40
+  },
+  {
+   "job": "macro-more-weekly",
+   "why": "queue",
+   "since": "2026-12-30T09:54+09:00",
+   "min": 40
+  },
+  {
+   "job": "macro-us",
+   "why": "queue",
+   "since": "2026-12-30T09:54+09:00",
+   "min": 40
+  },
+  {
+   "job": "prices-doctor",
+   "why": "queue",
+   "since": "2026-12-30T09:54+09:00",
+   "min": 40
+  },
+  {
+   "job": "prices-kr",
+   "why": "queue",
+   "since": "2026-12-30T09:54+09:00",
+   "min": 40
+  },
+  {
+   "job": "sec-boards",
+   "why": "queue",
+   "since": "2026-12-30T09:54+09:00",
+   "min": 40
+  },
+  {
+   "job": "sec-small",
+   "why": "queue",
+   "since": "2026-12-30T09:54+09:00",
+   "min": 40
+  },
+  {
+   "job": "toss-master",
+   "why": "queue",
+   "since": "2026-12-30T09:54+09:00",
+   "min": 40
+  },
+  {
+   "job": "yf-est-sp500",
+   "why": "queue",
+   "since": "2026-12-30T09:54+09:00",
+   "min": 40
   }
  ],
- "letter_at": "2026-12-30T08:30+09:00"
+ "letter_at": "2026-12-30T10:34+09:00"
 }
