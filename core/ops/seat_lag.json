@@ -1,27 +1,21 @@
 {
- "at": "2026-12-30T14:37+09:00",
+ "at": "2026-12-30T14:40+09:00",
  "state": "고장",
  "warn_min": 30,
  "alarm_min": 45,
- "waiting": 3,
+ "waiting": 2,
  "late": [
-  {
-   "job": "kick-weave",
-   "why": "after",
-   "since": "2026-12-30T11:17+09:00",
-   "min": 199
-  },
   {
    "job": "agy-usage",
    "why": "cron",
    "since": "2026-12-30T13:17+09:00",
-   "min": 80
+   "min": 83
   },
   {
    "job": "report-global",
    "why": "cron",
    "since": "2026-12-30T13:20+09:00",
-   "min": 77
+   "min": 80
   }
  ],
  "letter_at": "2026-12-30T12:41+09:00"
