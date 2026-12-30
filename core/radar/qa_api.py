@@ -1520,6 +1520,14 @@ def serve(store, port, allow_origin, gate=None, vault=None):
                 if 'only=health' in (u.query or ''):   # 열어 둔 화면이 1분마다 부른다
                     return self._send(200, {'ok': True, 'built': out.get('built'), 'health': health})
                 return self._send(200, {'ok': True, 'map': out, 'health': health})
+            if path.endswith('/radar/org'):   # 조직도(/org/). 본문은 비공개 장부 org/index.html, 서버 작업 org-put이 놓는다
+                if gate is None or not self._authed():
+                    return self._send(401, {'ok': False, 'error': '이 기기는 아직 잠금이 안 풀렸어요'})
+                try:
+                    with open(os.path.join(store.L, 'org', 'index.html'), 'rb') as f:
+                        return self._raw(200, f.read(), 'text/html; charset=utf-8')
+                except OSError:
+                    return self._send(503, {'ok': False, 'error': '조직도가 아직 없음'})
             if path.endswith('/radar/dangol'):
                 if gate is None or not self._authed():
                     return self._send(401, {'ok': False, 'error': '이 기기는 아직 잠금이 안 풀렸어요'})
