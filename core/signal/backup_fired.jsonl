@@ -454,3 +454,4 @@
 {"rel": "core/signal/hq/inbox/20261228-1920-자리밀림.md", "at": "2026-12-28T22:52:19+09:00", "app": "hq", "status": "fired", "http": 200}
 {"rel": "core/signal/hq/inbox/20261228-1931-gemchat-결과.md", "at": "2026-12-28T22:52:19+09:00", "app": "hq", "status": "fired", "http": 200}
 {"rel": "core/signal/hq/inbox/20261228-2013-지휘우편함-깨우기실패.md", "at": "2026-12-28T22:52:19+09:00", "app": "hq", "status": "fired", "http": 200}
+{"rel": "core/signal/hq/inbox/20261230-1407-배포-레이더API-JSON아님.md", "at": "2026-12-30T14:21:34+09:00", "app": "hq", "status": "fired", "http": 200}
