@@ -17,9 +17,10 @@ main{min-height:0;padding:calc(24px*var(--u)) 0 calc(72px*var(--u))}
 p,li{font-size:calc(18px*var(--u));line-height:1.68}
 h1,h2,h3{letter-spacing:-.025em;text-wrap:balance}
 .kick{font-size:calc(17px*var(--u));font-weight:600;color:var(--primary);line-height:1.5}
-.big{font-weight:800;letter-spacing:-.04em;line-height:1.12;white-space:nowrap}
+.big{font-variant-numeric:proportional-nums;font-weight:800;letter-spacing:-.04em;line-height:1.12;white-space:nowrap}
 .big small{font-size:.5em;font-weight:700;letter-spacing:-.01em;margin-left:.08em}
-.cap{font-size:max(14px,calc(15px*var(--u)));line-height:1.5;color:var(--mute)}
+.cap{font-size:max(14px,calc(16px*var(--u)));line-height:1.5;color:var(--mute)}
+.pic+.cap{margin-top:calc(8px*var(--u))}
 .up{color:var(--up)}.down{color:var(--down)}
 svg.fig{display:block;width:100%;height:100%;overflow:visible}
 svg text{font-family:var(--font-sans);fill:var(--mute);font-weight:500}
@@ -28,12 +29,12 @@ svg .base{stroke:var(--line);stroke-width:1}svg .dot{fill:var(--primary)}svg .en
 svg .bar{fill:#b9cbc7}svg .bar.on{fill:var(--primary)}
 
 /* 첫 화면: 두 편 */
-.front{height:100%;display:grid;grid-template-columns:1fr 1fr;gap:0}
+.front{height:100%;display:grid;grid-template-columns:1fr 1fr;grid-template-rows:auto auto auto auto minmax(calc(110px*var(--u)),1fr) auto;gap:0}
 .front.one{grid-template-columns:1fr}
-.lead{display:grid;grid-template-rows:auto auto auto auto minmax(calc(110px*var(--u)),1fr) auto;min-width:0;min-height:0}
+.lead{display:grid;grid-row:1/7;grid-template-rows:subgrid;min-width:0;min-height:0}
 .lead:first-child:not(:only-child){padding-right:var(--gap);border-right:1px solid var(--line)}
 .lead+.lead{padding-left:var(--gap)}
-.lead h2{font-size:calc(39px*var(--u));line-height:1.26;font-weight:800;margin-top:calc(6px*var(--u));min-height:2.52em}
+.lead h2{max-width:16em;font-size:calc(39px*var(--u));line-height:1.26;font-weight:800;margin-top:calc(6px*var(--u))}
 .lead .dek{margin-top:calc(12px*var(--u));font-size:calc(19px*var(--u));color:var(--ink-2)}
 .key{display:flex;align-items:flex-end;gap:calc(16px*var(--u));margin-top:calc(18px*var(--u));padding-top:calc(14px*var(--u));border-top:1px solid var(--line)}
 .key .big{font-size:calc(64px*var(--u))}
@@ -49,8 +50,9 @@ svg .bar{fill:#b9cbc7}svg .bar.on{fill:var(--primary)}
 .ans{margin-top:calc(14px*var(--u));font-size:calc(19px*var(--u));font-weight:600;line-height:1.62}
 .art .r{min-height:0;display:grid;grid-template-rows:minmax(0,1fr) auto}
 .text{min-height:0;overflow-y:auto;display:grid;grid-template-columns:1fr 1fr;gap:var(--gap);align-content:start;scrollbar-width:thin}
-.text p{font-size:calc(17px*var(--u))}
-.text.long{-webkit-mask:linear-gradient(#000 calc(100% - 56px),transparent);mask:linear-gradient(#000 calc(100% - 56px),transparent);padding-bottom:40px}
+/* --t: 글이 제 칸에 꼭 차게 고르는 글자 배율(app.js의 fill) */
+.text p{font-size:calc(17px*var(--u)*var(--t,1))}.res .l>p:not(.kick,.cap){font-size:calc(18px*var(--u)*var(--t,1))}.res .r p{font-size:calc(17px*var(--u)*var(--t,1))}
+.long{-webkit-mask:linear-gradient(#000 calc(100% - 56px),transparent);mask:linear-gradient(#000 calc(100% - 56px),transparent);padding-bottom:40px}
 .text h3{font-size:calc(21px*var(--u));line-height:1.4;font-weight:700;margin-bottom:calc(6px*var(--u))}
 .text section+section{margin-top:calc(18px*var(--u))}
 .text p+p{margin-top:calc(8px*var(--u))}
@@ -76,6 +78,8 @@ svg .bar{fill:#b9cbc7}svg .bar.on{fill:var(--primary)}
 .card .big{font-size:calc(48px*var(--u));margin-top:calc(4px*var(--u))}
 .card .chg{font-size:max(14px,calc(16px*var(--u)));line-height:1.5;font-weight:600}
 .card .pic{margin:calc(12px*var(--u)) 0}
+.old{color:var(--accent-text)}
+svg .rule{stroke:var(--soft);stroke-width:1;stroke-dasharray:4 4}
 .card p{font-size:max(14px,calc(16px*var(--u)));line-height:1.55}
 .card>p:last-child{min-height:4.65em}
 .rows{display:grid;grid-template-columns:minmax(0,38fr) minmax(0,62fr);gap:var(--gap)}
@@ -89,7 +93,7 @@ svg .bar{fill:#b9cbc7}svg .bar.on{fill:var(--primary)}
 .res h1{font-size:calc(40px*var(--u));line-height:1.26;font-weight:800;margin:calc(6px*var(--u)) 0 calc(16px*var(--u))}
 .res .l p+p{margin-top:calc(10px*var(--u))}
 .res .key{margin-bottom:calc(16px*var(--u))}
-.res .l .pic{flex:1 1 calc(120px*var(--u));min-height:calc(120px*var(--u));margin-top:calc(20px*var(--u))}
+.res .l .pic{flex:1 1 calc(96px*var(--u));min-height:calc(96px*var(--u));margin-top:calc(20px*var(--u))}
 .res .r{min-height:0;overflow-y:auto;scrollbar-width:thin;display:flex;flex-direction:column}
 .res h2{font-size:calc(21px*var(--u));font-weight:700;line-height:1.4}
 .split .in{padding-bottom:0}
@@ -118,14 +122,15 @@ svg .bar{fill:#b9cbc7}svg .bar.on{fill:var(--primary)}
   nav{width:100%;margin:0;gap:24px}
   nav a{font-size:18px}
   main{padding-bottom:88px}
+  .front,.art .l{grid-template-rows:none}.lead{grid-row:auto}
   .front,.art,.res,.ind,.sum,.rows,.foot,.text{height:auto;grid-template-columns:minmax(0,1fr)}
   .front,.res,.art{gap:32px}
   .text,.res .l,.res .r{overflow:visible}
-  .text.long{-webkit-mask:none;mask:none;padding:0}
+  .long{-webkit-mask:none;mask:none;padding:0}
   .hop{position:static}
   .lead,.art .l{grid-template-rows:none;padding:0!important;border:0!important}
   .lead+.lead{border-top:1px solid var(--line)!important;padding-top:28px!important}
-  .lead h2{font-size:28px;min-height:0}.art h1,.res h1,.sum h1{font-size:28px}
+  .lead h2{font-size:28px}.art h1,.res h1,.sum h1{font-size:28px}
   .key{flex-wrap:wrap;gap:4px 14px}
   .key .big{font-size:52px}
   .pic{height:190px}.res .l .pic{flex:none}
