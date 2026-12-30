@@ -103,7 +103,7 @@ def build(items, pair, A, B, F, ed):
     hot = []
     for o in order:
         x = items[pair[o['id']]['i']]
-        e = B['edit'][o['id']]
+        e = {**{k: x.get(k) for k in ('title', 'what', 'why', 'watch', 'body', 'big', 'fig')}, **(B.get('edit') or {}).get(o['id'], {})}   # 오퍼스는 바꾼 칸만 적는다(12/30부터 문장은 아스트라가 교열)
         new = nums(e['body']) - nums(json.dumps(x, ensure_ascii=False))
         if new:
             stop.append(f"[{o['id']}] 윤문에서 새로 생긴 숫자 {sorted(new)}")
