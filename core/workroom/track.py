@@ -474,6 +474,8 @@ def from_loose(F, beats):
     """지시 번호 없는 한 줄 — 빠뜨리지 않고 보이되 빨간 표시는 하지 않는다. 하루 안 것만."""
     for b in beats:
         t = ts(b.get('at'))
+        if re.match(r'\s*(<[a-zA-Z/]|요청 처리\s*$|\[Request |Caveat:)', str(b.get('task') or '')):
+            continue   # AI끼리 주고받은 속 글과 이름 없는 줄은 지시가 아니다(12/30)
         if not t or b.get('oid') or F.now - t > dt.timedelta(hours=KEEP_H):
             continue
         k = 'x-' + '|'.join(str(b.get(x) or '') for x in ('who', 'project', 'sid')) + ('' if b.get('project') or b.get('sid') else str(b.get('task'))[:30])

@@ -193,6 +193,20 @@ _grow = {}   # 파일 -> [크기, 마지막으로 자란 때, 일하기 시작�
 _once = set()   # 한 번 부르는 실행(codex exec, claude -p)이 남긴 기록. 실행이 끝난 뒤 '열어 둔 대화'로 세지 않는다
 
 
+_say = {}   # 대화 파일마다 마지막으로 적힌 모델
+
+
+def spoke(f):
+    """그 대화가 실제로 쓰는 클로드 모델. 기록 끝에서 모델 이름만 읽고 글은 보내지 않는다. 못 읽으면 빈 글(화면은 '클로드')."""
+    try:
+        with open(f, 'rb') as h:
+            h.seek(max(0, os.path.getsize(f) - 200000))
+            m = re.findall(rb'"model"\s*:\s*"(claude-[a-z0-9.-]+)"', h.read())
+    except OSError:
+        return ''
+    return m[-1].decode() if m else ''
+
+
 def open_talks(home=None, now=None):
     """앱이나 터미널에 열어 둔 대화 가운데 지금 쓰는 것: [(AI, 열쇠, 시작, 파일이 생긴 때)]. 윈도우에서는 파일 시각이 멈춰 있을 때가 있어 크기도 본다."""
     home, now, out = home or os.path.expanduser('~'), now or time.time(), []
@@ -216,7 +230,9 @@ def open_talks(home=None, now=None):
                     g[1] = hit
                 g[0] = st.st_size
             if now - g[1] < OPEN_S:
-                out.append((who, hashlib.sha1(os.path.basename(f).encode()).hexdigest()[:8], g[2], getattr(st, 'st_birthtime', None) or g[3]))
+                k = hashlib.sha1(os.path.basename(f).encode()).hexdigest()[:8]
+                _say[k] = spoke(f) if who == 'ca' else ''
+                out.append((who, k, g[2], getattr(st, 'st_birthtime', None) or g[3]))
     return out
 
 
@@ -254,7 +270,7 @@ def scan(ps=None, hub=None, talks=None, now=None):
         seen[who] = seen.get(who, 0) + 1
         if who not in live or seen[who] <= len(left.get(who, [])):   # 제 기록을 못 찾은 실행의 수만큼은 뺀다
             continue
-        run.append({'who': who, 'task': '열어 둔 대화에서 일하는 중', 'since': iso(t0), 'model': NAME[who], 'key': key, 'open': 1})
+        run.append({'who': who, 'task': '열어 둔 대화에서 일하는 중', 'since': iso(t0), 'model': _say.get(key) or NAME[who], 'key': key, 'open': 1})
     return sorted(run, key=lambda r: (r['since'], r['key']))[:40]
 
 
@@ -288,7 +304,7 @@ class Cloud:
         self.last = n
         if now - self.hit > 300:
             return []
-        return [{'who': 'ca', 'task': '스레드에서 일하는 중', 'since': iso(self.t0), 'model': '', 'key': cloud_id()[-8:]}]
+        return [{'who': 'ca', 'task': '스레드에서 일하는 중', 'since': iso(self.t0), 'model': spoke(max(glob.glob(os.path.expanduser('~/.claude/projects/*/*.jsonl')), key=os.path.getmtime, default='')), 'key': cloud_id()[-8:]}]
 
 
 # ───────────── 보내기 ─────────────

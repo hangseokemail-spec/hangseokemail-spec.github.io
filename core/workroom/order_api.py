@@ -1365,6 +1365,8 @@ def handle(L, method, path, raw):
                 return 200, set_lead(L, body)
             if p.endswith('/workroom/answer'):
                 return 200, answer(L, body)
+            if p.endswith('/workroom/todo'):
+                return 200, _board('extra').todo_done(L, body)
             if p.endswith('/workroom/push/subscribe'):
                 return 200, push_sub(L, raw)
             if p.endswith('/workroom/push/unsubscribe'):

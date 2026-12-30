@@ -412,6 +412,7 @@ button,input,select{font:inherit;color:inherit}
 .ch .tag{background:#fffdf8f5;color:#3b3128}
 /* 12/19 석스님 "캐릭터 위에 누군지 표시" — 이름표는 늘 보임(머리 위) */
 .ch .tag{display:block!important;bottom:auto;top:-15px;transform:translateX(-50%) scale(var(--zs,1)) translate(var(--tx,0px),var(--ty,0px));transform-origin:50% 100%;font-size:10.5px;line-height:1.35;padding:0 5px;border-bottom-width:2px}
+.ch.dying .tag,.ch.dying .hand{display:none!important}
 .ch .hand{top:-30px}
 .ch .tag{top:6px;transform:translate(-50%,-100%) translateY(var(--nb,0px)) scale(var(--zs,1)) translate(var(--tx,0px),var(--ty,0px))}
 /* 지금 목표 줄(12/19 석스님) — 끝나면 ✓ 반짝이고 접혀 사라짐 */
