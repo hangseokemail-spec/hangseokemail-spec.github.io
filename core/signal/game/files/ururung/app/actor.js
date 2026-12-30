@@ -18,7 +18,7 @@ export class Actor{
    for(const k in this.act){const b=this.act[k],w=b.getEffectiveWeight(),t=k===this.cur?1:0;const n=w+Math.sign(t-w)*Math.min(Math.abs(t-w),dt/this.fade);b.enabled=n>0;b.setEffectiveWeight(n)}
    this.mix.update(0)}
   let d=((this.tyaw-this.yaw+Math.PI)%(2*Math.PI)+2*Math.PI)%(2*Math.PI)-Math.PI;this.yaw+=d*Math.min(1,dt*(this.turn||18));this.g.rotation.y=this.yaw;
-  this.sqv+=(-this.sq*420-this.sqv*20)*rdt;this.sq+=this.sqv*rdt;const s=Math.max(-.4,Math.min(.4,this.sq));this.body.scale.set(1-s*.5,1+s,1-s*.5);
+  this.sqv+=(-this.sq*420-this.sqv*20)*rdt;this.sq+=this.sqv*rdt;const s=Math.max(-.4,Math.min(.4,this.sq));this.body.scale.set(1-s*.5,1+s,1-s*.5).multiplyScalar(this.big||1);
   this.shake=Math.max(0,this.shake-rdt*2.2);this.body.position.x=Math.sin(performance.now()*.09)*this.shake*.22;this.body.position.y=this.y;
   this.flash=Math.max(0,this.flash-rdt*9);for(const m of this.mats)m.userData.u.fl.value=this.flash;this.ext?.(rdt)}
  bone(n,v){(this.bones[n]||this.g).getWorldPosition(v);return v}

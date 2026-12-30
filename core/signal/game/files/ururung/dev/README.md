@@ -4,3 +4,4 @@
 - `ST=4 node dev/see.js woong 45 out.jpg 1` 45미터 자리에서 1초 뒤 사진, 45 대신 boss 면 보스방
 - `VP=956x440 LOOK=1 TRACE=t.json SEED=7` 가로에서 영웅 키와 수정 위끝, 단추와 겹침을 재고 장면마다 적습니다. SEED 는 난수를 고정합니다.
 - `GD=폴더` 로 볼 앱 폴더를 바꿉니다. playwright 와 크로미움이 있어야 합니다.
+- `cover.js <이름>`: 보스 몸이 영웅을 얼마나 가리는지 34번 재서 보이는 몫을 적는다. `ST=6 LV=15 SEED=7 GD=<앱 폴더>`

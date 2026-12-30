@@ -131,7 +131,9 @@ export function step(rdt){if(G.pause)return;if(G.mode=='charm'){camera(rdt);retu
   else m.v.multiplyScalar(.9);
   m.pos.addScaledVector(m.v,dt);lim(m.pos,.45);if(m.hurtT>.05)m.flash=Math.max(m.flash,.25+.25*Math.sin(G.t*22));
   if(X.boss?.floor)X.boss.floor(dt);else if(m.st!='skill'&&m.st!='ult')m.y*=Math.exp(-14*dt)}
- for(const k in heroes){const h=heroes[k];if(!h.g.visible&&h!==m)continue;if(!m&&h.to)h.pos.lerp(h.to,1-Math.exp(-9*rdt));if(!m&&h.boom&&(h.boom-=dt)<=0){h.boom=0;titleSlam(h)}if(!m&&h.showing&&h.done){h.showing=0;h.cycle('idle',1,.2)}
+ // 가로 보스방에서는 영웅의 겉모습만 키운다. 맞는 넓이와 걸음은 그대로다
+ const grown=X.wide&&X.boss&&(G.mode=='fight'||G.mode=='intro')?1.12:1;
+ for(const k in heroes){const h=heroes[k];h.big=(h.big||1)+((h===m?grown:1)-(h.big||1))*(1-Math.exp(-rdt*5));if(!h.g.visible&&h!==m)continue;if(!m&&h.to)h.pos.lerp(h.to,1-Math.exp(-9*rdt));if(!m&&h.boom&&(h.boom-=dt)<=0){h.boom=0;titleSlam(h)}if(!m&&h.showing&&h.done){h.showing=0;h.cycle('idle',1,.2)}
   // 초롱은 대기 동작 중 등을 돌린다. 첫 화면에서만 정면을 보는 구간을 오간다.
   if(!m&&G.mode=='title'&&k=='cho'){
    const idle=h.cur=='idle';
@@ -229,10 +231,10 @@ let orb=0,introTime=0;function camera(dt,snap=false){G.shake=Math.max(0,G.shake-
    }
    // 막대 아래로 조금 비운다. 때리는 순간 화면이 조여드는 만큼도 미리 뺀다
    const size=X.W+'x'+X.H+document.body.className,q=barFor===size?null:$('#dod').getBoundingClientRect(),low=q&&$('#cr').getBoundingClientRect().bottom;
-   if(low&&q.width){barFor=size;barLow=low;padLeft=(q.left-X.W*.045)/X.W*2-1}
+   if(low&&q.width){barFor=size;barLow=low;padLeft=(q.left-X.H*.13)/X.W*2-1}
    const open=1-2*(barLow+6)/X.H,roof=Math.atan(open*LENS/lens*.975);
    // 보스가 카메라 쪽으로 넘어오면 보스 발보다 영웅을 먼저 지킨다
-   const front=clamp(dz+.8,1.6,2.3),slope=.32,near=6*k,side=(Math.abs(dx)*.45+1.1)/(LENS*cam.aspect*.76);
+   const front=clamp(dz+.8,.55,2.3),slope=.32,near=6*k,side=(Math.abs(dx)*.45+1.1)/(LENS*cam.aspect*.76);
    // 화면이 낮으면 막대가 차지하는 몫이 커서 조금 더 물러날 수 있게 한다
    const most=11.4*Math.max(1,k)*clamp(.74/open,1,1.13);let z=near,hi=most;
    const fits=z=>{

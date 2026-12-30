@@ -1,6 +1,6 @@
 // 보스의 바탕. 스테이지의 보스는 Guard 를 이어받아 공격과 움직임만 더한다(쓰는 법 STAGES.md)
 import * as THREE from 'three';import {shardGeo} from './fx.js';
-import {G,X,DIFF,V,rnd,clamp,dirTo,fwd,angd,later,cutHaz} from './state.js';import {S} from './sound.js';import {Actor} from './actor.js';import {BC,BR,ST} from './level.js';
+import {G,X,DIFF,V,rnd,clamp,dirTo,fwd,angd,later,cutHaz} from './state.js';import {S} from './sound.js';import {Actor} from './actor.js';import {BC,BR,ST,veil} from './level.js';
 import {num,stop,shake,flash,boom,hurt,say,slowmo} from './combat.js';import {crystal,Mob} from './mobs.js';import {ui} from './ui.js';
 export const HP=980;
 // 상대가 낸 예약. 상대만 느려지는 기술을 함께 받고, 수정이 깨지면 함께 거둔다
@@ -12,8 +12,8 @@ export function keep(p,m){const d=off(p);if(d>BR-m){p.x=BC.x+(p.x-BC.x)/d*(BR-m)
 export function saved(t){num(V(X.me.pos.x,2.6,X.me.pos.z),t,'#ffe36b',1.35);S.perfect();X.fx.ring(X.me.pos,2.6,'#ffe36b',.35);G.answers++}
 export class Guard extends Actor{
  // {model 3D, clips 동작들, h 키, r 몸 반지름, turn 도는 빠르기, parts 수정 [{n 이름, ang 몸 앞에서 몇 라디안 쪽, at [옆,위,앞] 자리}], hp, size 수정 크기}
- constructor({model,clips=[],h=5.4,r=1.75,turn=2.8,parts=[],hp=HP,size=1.05,pats=[],hard,easy}){hp*=DIFF[G.df].hp*(ST.bal?.boss||1);super(model,Object.fromEntries(clips.map(c=>[c.name,c])),h);this.turn=turn;this.v=V();this.on=true;this.r=r;this.y=0;this.pos.set(BC.x,0,BC.z-3.2);this.pat=pats.slice();this.i=0;this.hardK=G.df==2&&hard;this.easyK=G.df==0&&easy;this.nn=0;this.t=2.3;this.st='intro';this.fresh=null;X.scene.add(this.g);
-  this.cr=parts.map(c=>{const m=crystal(size),q=new THREE.Group();q.add(m);X.scene.add(q);return{ang:0,...c,m:q,hp,max:hp,on:true}})}
+ constructor({model,clips=[],h=5.4,r=1.75,turn=2.8,parts=[],hp=HP,size=1.05,pats=[],hard,easy}){hp*=DIFF[G.df].hp*(ST.bal?.boss||1);super(model,Object.fromEntries(clips.map(c=>[c.name,c])),h);this.mats.forEach(veil);this.turn=turn;this.v=V();this.on=true;this.r=r;this.y=0;this.pos.set(BC.x,0,BC.z-3.2);this.pat=pats.slice();this.i=0;this.hardK=G.df==2&&hard;this.easyK=G.df==0&&easy;this.nn=0;this.t=2.3;this.st='intro';this.fresh=null;X.scene.add(this.g);
+  this.cr=parts.map(c=>{const m=crystal(size),q=new THREE.Group();q.add(m);m.traverse(o=>o.isMesh&&veil(o.material));X.scene.add(q);return{ang:0,...c,m:q,hp,max:hp,on:true}})}
  // 수정을 몸의 제자리에 붙인다. 뼈를 따라가게 하려면 다시 쓴다
  pts(){const f=fwd(this.yaw),s=V(f.z,0,-f.x);for(const c of this.cr)if(c.on){c.m.position.copy(this.pos).addScaledVector(s,c.at[0]).addScaledVector(f,c.at[2]);c.m.position.y=this.y+c.at[1];this.gem(c)}}
  gem(c,tilt=0){const t=this.aim===c&&this.on,k=c.m.children[0];c.m.rotation.set(0,this.yaw,0);k.scale.set(1,.72,1).multiplyScalar(1.05*(1+(t?Math.sin(G.t*9)*.09:0))*(.65+.35*c.hp/c.max));k.rotation.z=tilt;k.userData.m.emissiveIntensity=(t?1.2:.6)+this.flash}
