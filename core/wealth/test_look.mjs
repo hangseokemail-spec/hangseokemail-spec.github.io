@@ -1,7 +1,7 @@
 /* 자산관리사 다섯 화면의 셈과 자료 모으기 — node core/wealth/test_look.mjs. 종목은 지어낸 이름만 쓴다 */
 import fs from 'fs';
 import { series, onto, table, run, inside, plan } from '../../wealth/look/calc.js';
-import { famOf, sameHeld, collect, retOf } from '../../wealth/look/data.js';
+import { famOf, sameHeld, collect, retOf, perfOf } from '../../wealth/look/data.js';
 let n = 0, bad = 0; const ok = (t, c) => { n++; if (!c) { bad++; console.log('틀림:', t); } }, near = (a, b, e = 1e-6) => Math.abs(a - b) < e;
 
 const F = (d0, c, dv = []) => ({ d0, dd: c.slice(1).map(() => 1), c, dv });
@@ -36,6 +36,12 @@ ok('보유가 바뀌면 그 계좌의 글을 내림', !D.A[0].title && D.A[0].st
 D = collect(ctx(3), book('2026-12-18T09:00+09:00'), null, null, now);
 ok('오래된 글은 내림', !D.A[0].title && D.old && !D.now.length && !D.hold.length);
 ok('글이 없어도 숫자는 나옴', collect(ctx(3), {}, null, null, now).A[0].won === 100);
+
+/* 12/30: 국내 종가가 멈춘 계좌의 빈 날을 0%로 이어 '공격형보다 더 벌었다'고 적었다 */
+{ const acc = (n) => ({ id: 'x1', base: Array(n).fill(100), flow: Array(n).fill(0), pnl: Array(n).fill(1), lo: Array(n).fill(0), hi: Array(n).fill(0), by: {} });
+  const doc = (n) => ({ days: ['d0', 'd1', 'd2', 'd3', 'd4'], acc: [acc(n)], ports: [], bench: [{ id: 'SPY', name: 'S', i0: 0, v: [100, 101, 102, 103, 50] }] }), a = perfOf(doc(2), [{ id: 'x1', name: '가' }]), b = perfOf(doc(4), [{ id: 'x1', name: '가' }]);
+  ok('늦은 계좌가 있으면 모두 그날까지만', a.days.length === 3 && a.late && a.l.every((l) => l.line.length === 3) && near(a.l.at(-1).pct, 2, 1e-6));
+  ok('다 있으면 끝까지', b.days.length === 5 && !b.late); }
 
 /* 12/30 고장: 서버가 은퇴 총액을 못 셈해 {reason}만 보내자 오늘·추천·목표·성적 화면이 통째로 비었다 */
 const sg = [{ pension: 0 }, { pension: 1 }, { pension: 2 }], W = [{ id: 'x1', won: 3e6 }, { id: 'x2', won: 1e6 }];
