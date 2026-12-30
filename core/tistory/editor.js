@@ -1,6 +1,6 @@
 // 티스토리 글쓰기 화면(/manage/newpost/)에 글 한 편을 넣는다. 크롬의 javascript 도구로 이 글을 통째로 돌린다. 12/29에 다섯 편을 이대로 올렸다.
 // 1) 아래 BASE의 커밋과 날짜를 채워 돌린 뒤 __load(순위)를 부르고 10초 기다린다. 2) __st가 'done'이면 __put()을 부른다(그림 수, 글자 수, 제목을 돌려준다).
-// 3) 분류 '매일 공부', 첫 그림 '대표', 태그는 화면에서 누른다. 미리보기를 본 뒤 완료, 주소 칸을 짧게, 공개 발행.
+// 3) 분류 '오늘의 미국 주식', 첫 그림 '대표', 태그는 화면에서 누른다. 미리보기를 본 뒤 완료, 주소 칸을 짧게, 공개 발행.
 // __fig의 내용을 그대로 돌려받으려 하면 도구가 막는다. 개수만 본다.
 window.BASE = 'https://raw.githubusercontent.com/hangseokemail-spec/hangseokemail-spec.github.io/<커밋>/core/tistory/out/<날짜>/post/';
 window.__load = async (n) => {
