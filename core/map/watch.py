@@ -23,7 +23,7 @@ DAYS, HAND, GRACE, STOP, TELL, REVIEW = 3, 12, 30, 35, 45, 30   # 며칠치, 건
 START = '2026-12-24T07:00+09:00'   # 노선도가 바뀐 것을 모으기 시작한 때. 그 앞은 세지 않는다
 BOXES = ('finance', 'finance-apps', 'hq')
 # 폴더로 가리는 금융 앱. 앞에 적힌 것이 먼저다
-WHERE = [('ports', r'core/wealth/ports|core/wealth/break_rules'), ('alert', r'core/wealth/(trigger|cond|alert)'), ('acct', r'(core/)?wealth/'), ('pb', r'(core/)?pb/'), ('fund', r'(core/)?fund/'), ('ta', r'ta/'), ('chart', r'chart/|core/model/'),
+WHERE = [('ports', r'core/wealth/ports|core/wealth/break_rules'), ('alert', r'core/wealth/(trigger|cond|alert)'), ('acct', r'core/wealth/acct'), ('tech', r'tech/'), ('wealth', r'(core/)?wealth/(?!bigview)'), ('pb', r'(core/)?pb/'), ('fund', r'(core/)?fund/'), ('ta', r'ta/'), ('chart', r'chart/|core/model/'),
          ('radar', r'(core/)?radar/'), ('research', r'core/reports/|reports/|research/'), ('regime', r'(core/)?regime/'), ('stance', r'core/stance/|council/'), ('criteria', r'core/criteria/'), ('etf', r'core/etf/'),
          ('future', r'(core/)?future/|wealth/bigview/'), ('brief', r'(core/)?brief/'), ('seoko', r'(core/)?seokonomy/'), ('mem', r'(core/)?thesis/|frames/'), ('evo', r'core/(evo|contest)/'), ('s_earn', r'core/earnings/'),
          ('s_px', r'core/(data|series)/'), ('server', r'core/fresh/|core/ops/fresh_map'), ('map', r'map/|core/map/|finance-map/'), ('금융팀', r'core/share/|share/|interp/|stock/')]

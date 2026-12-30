@@ -383,7 +383,7 @@ def build(hub, ledger, repos, now=None):
     m = load(os.path.join(base, 'map.json'))
     if not m:
         raise SystemExit('finance-map/map.json을 읽지 못함')
-    src = Src(dict(repos, hub=hub))
+    src = Src(dict(repos, hub=hub, ledger=ledger))
     st = load(os.path.join(base, 'state.json'), {}) or {}
     pr, hist = st.setdefault('prints', {}), st.setdefault('history', [])
     names = {n['id']: n['name'] for n in m['nodes']}

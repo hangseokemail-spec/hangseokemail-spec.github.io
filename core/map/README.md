@@ -15,7 +15,7 @@
 - `at`은 일어난 때(한국 시간). 비우면 알림이 닿은 때로 적힌다.
 - 석스님이 읽으시는 글이다. 처음 보는 사람도 알게 두 문장 안으로 쓴다.
 - 매크로 뷰의 바뀜은 장부 `wealth/bigview/view_log.jsonl`, 계좌별 추천은 장부 `wealth/acct/log.jsonl`에서 저절로 읽으니 따로 알리지 않아도 된다.
-- `app`은 앱 이름표: radar research chart ta fund top100 etf guru future brief seoko regime wind criteria stance pb ports acct alert. 새 앱이면 새 이름을 적는다. pb는 석스 콜이다. 자산관리사의 계좌별 추천(`core/wealth/acct*.py`, `wealth/pb.js`)은 acct, 추천 포트 넷은 ports로 적는다.
+- `app`은 앱 이름표: radar research chart ta fund top100 tech wealth etf guru future brief seoko regime wind criteria stance pb ports acct alert. 새 앱이면 새 이름을 적는다. pb는 석스 콜이다. 자산관리사의 계좌별 추천(`core/wealth/acct*.py`, `wealth/pb.js`)은 acct, 추천 포트 넷은 ports로 적는다.
 - 이 폴더는 공개다. 계좌, 보유, 가족, 연금 같은 개인 사정은 적지 않는다.
 - 여러 건이면 `[{…}, {…}]`로 한 파일에 담는다. `app`에 앱 이름을 한글로 적어도 된다.
 - `live`는 지금 켜졌으면 true, 만들기만 했으면 false.
@@ -32,7 +32,7 @@
 - 점검의 결과는 `map-watch` 갈래의 `watch.json` 하나이고 화면이 바로 읽는다. 공개이므로 장부의 것은 건수만 적는다.
 - 시험은 `python3 core/map/test_watch.py`. 편지를 지우고, 잘못 거르고, 만들기를 멈춰 보아 잡히는지 본다. 새 금융 폴더가 생기면 `watch.py`의 `WHERE`에 더한다.
 
-## 첫 화면의 틀(네 앱과 재료)
+## 첫 화면의 틀(켜진 앱과 재료)
 장부 `finance-map/map.json`의 `frame`이 첫 화면에 나올 앱(`apps`), 재료(`mats`), 아직 잇지 않은 길(`next`)을 정한다. 재료에서 앱으로 가는 길은 `edges`에서 저절로 뽑는다. 지난 호에만 남았거나 화면에서 숨긴 연결에는 `aside`를 적어 길로 그리지 않는다. 나머지 칸은 지우지 않고 '옛 앱' 안에 접히고, 접힌 칸의 밀린 설명은 `todo.json`의 `later`에 남는다. 옛 화면으로 되돌리려면 `frame.on`을 false로 바꾼다. 자료를 모으는 규칙은 재료 칸의 `rule`과 `rule1`(첫 화면에 나오는 한 줄)에 적는다.
 
 ## 바뀐 것이 화면에 닿는 길
