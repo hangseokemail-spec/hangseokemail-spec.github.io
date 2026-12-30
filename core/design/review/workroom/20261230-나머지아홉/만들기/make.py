@@ -7,7 +7,7 @@ ss=lambda a,b,x:(lambda t:t*t*(3-2*t))(np.clip((x-a)/(b-a),0,1))
 m=trimesh.load('tsr.ply',process=False);col=np.asarray(m.visual.vertex_colors)[:,:3].astype(float);src=np.array(m.vertices)
 m=max(m.split(only_watertight=False),key=lambda x:len(x.faces));m=trimesh.Trimesh(m.vertices,m.faces[:,::-1],process=True)
 col=col[cKDTree(src).query(m.vertices)[1]]
-v0=np.array(m.vertices);m.vertices=C.shape(v0.copy()) if hasattr(C,'shape') else v0
+v0=np.array(m.vertices);v0=C.pre(v0) if hasattr(C,'pre') else v0;m.vertices=C.shape(v0.copy()) if hasattr(C,'shape') else v0
 def adj(F,n):
     e=np.vstack([F[:,[0,1]],F[:,[1,2]],F[:,[2,0]]]);A=sp.coo_matrix((np.ones(len(e)),(e[:,0],e[:,1])),(n,n)).tocsr();A=((A+A.T)>0).astype(float);return A,np.maximum(np.asarray(A.sum(1)).ravel()[:,None],1)
 ext=C.extra(trimesh) if hasattr(C,'extra') else None   # 뽑히지 않은 꼬리 같은 것을 더함
@@ -21,7 +21,7 @@ V,F=fs.simplify(v.astype(np.float32),np.array(m.faces,dtype=np.int32),target_cou
 near=cKDTree(v).query(V,k=4)[1];cv_=col[near].mean(1);n0=v0[near[:,0]]   # 그림 자리는 옮기기 전 모양에서
 q=np.load('fit.npy')
 def P(v): s,k,ox,oy,a=q;t=s/(1-k*v[:,0]);return np.stack([ox+v[:,1]*t*a,oy-v[:,2]*t],1)
-M=trimesh.Trimesh(V,F,process=False);N=np.array(M.vertex_normals)
+M=trimesh.Trimesh(V,F,process=False);N=np.array(M.vertex_normals);N=C.fixn(V,N) if hasattr(C,'fixn') else N
 # 앞 그림: 바탕 쪽으로 색을 번지게
 a=cv2.imread('bare.png');w=(cv2.imread('src.png').min(2)>243).astype(np.uint8);ff=np.zeros((1602,1602),np.uint8);im=w.copy();ff[1:-1,1:-1]=1-w;cv2.floodFill(im,ff,(0,0),2);k=cv2.erode((im!=2).astype(np.uint8),np.ones((9,9)))
 i=E(k==0,return_indices=True)[1];b=a[i[0],i[1]];front=np.where(k[...,None]>0,b,cv2.GaussianBlur(b,(0,0),5));S=1024
@@ -32,7 +32,7 @@ for _ in range(8): sn=.4*sn+.6*(A@sn/D)
 sn/=np.linalg.norm(sn,axis=1,keepdims=True)+1e-9
 fb=ss(*getattr(C,'fb',(.12,.62)),sn[:,0])
 if hasattr(C,'nofront'): fb=np.where(C.nofront(*V.T),0,fb)
-bb=ss(.10,.55,-sn[:,0]);HB=os.path.exists('back.webp')
+bb=ss(.10,.55,-sn[:,0])*(np.where(C.noback(*V.T),0,1) if hasattr(C,'noback') else 1);HB=os.path.exists('back.webp')
 # 옆과 뒤의 색: 모양을 뽑을 때 나온 점 색을, 앞에서 바로 보이는 자리의 그림 색에 맞춤
 px=front[np.clip(pf[:,1].astype(int),0,1599),np.clip(pf[:,0].astype(int),0,1599)][:,::-1].astype(float);g=(sn[:,0]>.75)
 cv_*=np.median(px[g].sum(1)/np.maximum(cv_[g].sum(1),1));lab=lambda c:cv2.cvtColor((np.clip(c,0,255)/255).astype(np.float32)[None],cv2.COLOR_RGB2LAB)[0]
@@ -43,7 +43,7 @@ nl=(w[...,None]*pal).sum(1);nl[:,0]=nl[:,0]*.8+np.clip(vl[:,0],0,100)*.2;nl[:,0]
 cv_=cv2.cvtColor(nl[None].astype(np.float32),cv2.COLOR_LAB2RGB)[0]*255
 if hasattr(C,'paint'): cv_=C.paint(V,N,cv_,*([P(V)] if getattr(C,'proj',0) else []))
 if hasattr(C,'dark'):   # 옆과 뒤의 점 색에도 같은 그늘: 뒤는 relief 그림에서, 옆은 방향으로
-    S=np.load('relief.npy').astype(float)[np.clip(pf[:,1].astype(int),0,1599),np.clip(pf[:,0].astype(int),0,1599)];sv=.84+.17*sn[:,2]+.12*np.abs(sn[:,0]);k_=ss(-.12,-.6,sn[:,0]);sv=np.clip(sv*(1-k_)+S*k_,.4,1.06)[:,None];dk_=np.array([C.dark(np.array([[x]]),np.array([[y]]))[0,0] for x,y in pf]);cv_=np.where(sv<1,cv_*sv+dk_*(1-sv),cv_*sv)
+    S=np.load('relief.npy').astype(float)[np.clip(pf[:,1].astype(int),0,1599),np.clip(pf[:,0].astype(int),0,1599)];sv=.84+.17*sn[:,2]+.12*np.abs(sn[:,0]);k_=ss(-.12,-.6,sn[:,0])*(np.where(C.noback(*V.T),0,1) if hasattr(C,'noback') else 1);sv=np.clip(sv*(1-k_)+S*k_,.4,1.06)[:,None];dk_=np.array([C.dark(np.array([[x]]),np.array([[y]]))[0,0] for x,y in pf]);cv_=np.where(sv<1,cv_*sv+dk_*(1-sv),cv_*sv)
 lin=lambda x:np.where(x<=.04045,x/12.92,((x+.055)/1.055)**2.4)
 # 뼈와 무게
 J=C.J;names=list(J);I={n:i for i,n in enumerate(names)};W=np.zeros((len(V),len(names)));X,Y,Z=V.T

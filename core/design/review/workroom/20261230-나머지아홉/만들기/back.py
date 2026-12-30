@@ -17,7 +17,7 @@ def relief():   # 뒤에서 본 모양의 방향과 깊이로 그늘을 셈: 둥
     import trimesh
     m=max(trimesh.load('tsr.ply',process=False).split(only_watertight=False),key=lambda x:len(x.faces));v=np.array(m.vertices);v=C.shape(v) if hasattr(C,'shape') else v
     m=trimesh.Trimesh(v,m.faces[:,::-1],process=False)
-    if hasattr(C,'extra'): m=trimesh.util.concatenate([m,C.extra(trimesh)[0]])
+    if hasattr(C,'extra') and not hasattr(C,'free'): m=trimesh.util.concatenate([m,C.extra(trimesh)[0]])
     trimesh.smoothing.filter_taubin(m,.5,.52,12);v=np.array(m.vertices);n=np.array(m.vertex_normals);f=np.array(m.faces);s,k,ox,oy,q=np.load('fit.npy');t=s/(1-k*v[:,0]);p=np.stack([ox+v[:,1]*t*q,oy-v[:,2]*t],1)/2
     R=np.zeros((800,800,4),np.float32);fn=n[f].mean(1);fv=v[f].mean(1);
     for i in np.argsort(-fv[:,0]):

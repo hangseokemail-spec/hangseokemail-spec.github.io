@@ -35,3 +35,7 @@ def chop(v,z0,z1,r,out=.0):   # 엉덩이에서 막대처럼 잘못 뻗은 것�
     X,Y,Z=v.T.copy();zs=np.linspace(z0,z1,14);R=(np.abs(Y)>r)&(np.abs(Y)<r*1.35);e=[]
     for z in zs: s=R&(np.abs(Z-z)<.012);e.append(np.percentile(X[s],3))
     e=np.poly1d(np.polyfit(zs,e,3));w=(np.abs(Y)<r*1.15)&(Z>z0)&(Z<z1);b=e(Z)-(.012+out)*np.sqrt((1-(Y/(r*1.15))**2).clip(0));v[w,0]=np.maximum(X,b)[w];return v
+def dent(v,y0,z0,r,k=4):   # 앞면의 밝은 빛을 움푹한 자리로 잘못 읽은 곳을 둘레 면까지 메움 (가운데 y0, z0, 반지름 r)
+    X,Y,Z=v.T;q=np.hypot(Y-y0,Z-z0)/r;s=(X>.1)&(q<1.35);u=lambda Y,Z:np.stack([((Y-y0)/r)**i*((Z-z0)/r)**j for i in range(k+1) for j in range(k+1-i)],1);A=u(Y[s],Z[s]);x=X[s];g=q[s]>.95
+    for _ in range(12): c=np.linalg.lstsq(A[g],x[g],rcond=None)[0];e=x-A@c;g=(q[s]>.95)&(e>-1.5*np.abs(e[g]).mean()-.002)
+    w=ss(1.05,.85,q[s])*(e<.004);v[s,0]=x+w*(A@c-x);return v
