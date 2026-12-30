@@ -1,7 +1,0 @@
-{
- "job": "numcheck-daily",
- "why": "cron",
- "slot": "07:10",
- "changed": [],
- "at": "2026-12-27T08:00:09+09:00"
-}

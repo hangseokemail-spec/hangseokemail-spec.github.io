@@ -1,9 +1,0 @@
-{
- "job": "numcheck-daily",
- "why": "after",
- "slot": "",
- "changed": [
-  "seokonomy-release"
- ],
- "at": "2026-12-27T06:57:43+09:00"
-}

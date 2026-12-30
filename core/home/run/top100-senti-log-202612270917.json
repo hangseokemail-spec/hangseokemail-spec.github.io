@@ -1,9 +1,0 @@
-{
- "job": "top100-senti-log",
- "why": "watch",
- "slot": "",
- "changed": [
-  "hangseokemail-spec.github.io@main:core/brief/editions/20*.json"
- ],
- "at": "2026-12-27T09:18:12+09:00"
-}
