@@ -1,13 +1,7 @@
 {
  "about": "신호줄 감시(서버 signal-watch) 편지 상태 — core/signal/README.md",
- "updated": "2026-12-30T22:47:03+09:00",
+ "updated": "2026-12-30T22:57:04+09:00",
  "letters": {
-  "core/b/inbox/20261227-0910-A한도-fin-cards.md": {
-   "app": "b",
-   "status": "fired",
-   "at": "2026-12-27T09:58:32+09:00",
-   "url": "https://claude.ai/code/cse_01AmPJk99652eFuXJvsDMSSn"
-  },
   "core/b/inbox/20261227-1000-해석실-eval-20261227.md": {
    "app": "b",
    "status": "deferred",
@@ -501,6 +495,13 @@
    "app": "b",
    "status": "deferred",
    "at": "2026-12-30T20:57:37+09:00",
+   "not_before": "2026-12-31T07:00:00+09:00",
+   "note": "계정 B 쉼 창"
+  },
+  "core/b/inbox/20261230-2305-듀엣루틴-일시정지-확인.md": {
+   "app": "b",
+   "status": "deferred",
+   "at": "2026-12-30T22:57:04+09:00",
    "not_before": "2026-12-31T07:00:00+09:00",
    "note": "계정 B 쉼 창"
   }
