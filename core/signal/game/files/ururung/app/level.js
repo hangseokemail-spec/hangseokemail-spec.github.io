@@ -9,7 +9,25 @@ export const balance=()=>{const b=BAL[ST.no];ST.bal=G.df==2?{...b,...b.hi}:b};
 export function useStage(s){ST=s;balance();ZONES=s.zones;DOOR=s.door;BU=DOOR+11.5;END=BU+BR;SPRING=s.spring;MID=s.mid??999;BC.set(0,0,-BU)}
 export const cx=z=>{const u=-z;return smooth(4,14,u)*(1-smooth(DOOR-17.5,DOOR-3.5,u))*ST.curve(u)};
 // 보스방에서 벽이 영웅을 가리면 영웅 둘레만 둥글게 비친다
-const see={value:new THREE.Vector4()},pk=new THREE.Vector3();export const peek=(m,near=0)=>{const pb=m.onBeforeCompile,pk0=m.customProgramCacheKey();m.customProgramCacheKey=()=>'peek'+near+pk0;m.onBeforeCompile=s=>{pb.call(m,s);s.uniforms.see=see;s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\nvarying vec3 cpv;').replace('#include <project_vertex>','#include <project_vertex>\ncpv=gl_Position.xyw;');s.fragmentShader=s.fragmentShader.replace('#include <common>','#include <common>\nvarying vec3 cpv;uniform vec4 see;').replace('void main() {','void main() {\n'+(near?`if(1.-smoothstep(${near.toFixed(2)}*see.z-1.2,${near.toFixed(2)}*see.z,cpv.z)>fract(dot(floor(gl_FragCoord.xy),vec2(.5,.25)))+.05)discard;`:'')+'if(cpv.z<see.z-.7){vec2 q=cpv.xy/cpv.z*vec2(see.w,1.)-see.xy;float k=1.-smoothstep(.34,.5,length(q));if(k>fract(dot(floor(gl_FragCoord.xy),vec2(.5,.25)))+.05)discard;}')};return m};
+const see={value:new THREE.Vector4()},pk=new THREE.Vector3();// 가로에서는 눈길이 걸을 수 있는 길에 닿는 곳, 곧 영웅과 예고를 가리는 잎만 비친다. 길 밖의 잎은 그대로 둔다
+const LANE=10,eyeRay={value:new THREE.Matrix4()},farZ={value:1},lane={value:Array.from({length:LANE},()=>new THREE.Vector3())};
+const HIDES=`uniform mat4 eyeRay;uniform float farZ;uniform vec3 lane[${LANE}];
+bool inLane(vec3 d,float y){
+ float t=(y-cameraPosition.y)/d.y;
+ if(d.y>-.001||t*farZ<cpv.z)return false;
+ vec2 g=cameraPosition.xz+d.xz*t;
+ float f=clamp((lane[0].z-g.y)/2.,0.,${LANE-1}.),i=min(floor(f),${LANE-2}.);
+ vec3 r=mix(lane[int(i)],lane[int(i)+1],f-i);
+ return abs(g.x-r.x)<r.y;
+}
+bool hides(){
+ if(lane[0].y<0.)return true;
+ vec4 q=eyeRay*vec4(cpv.xy/cpv.z,1.,1.);
+ vec3 d=q.xyz/q.w-cameraPosition;
+ return inLane(d,0.)||inLane(d,.9);
+}
+`;
+export const peek=(m,near=0)=>{const pb=m.onBeforeCompile,pk0=m.customProgramCacheKey();m.customProgramCacheKey=()=>'peek'+near+pk0;m.onBeforeCompile=s=>{pb.call(m,s);s.uniforms.see=see;s.uniforms.eyeRay=eyeRay;s.uniforms.farZ=farZ;s.uniforms.lane=lane;s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\nvarying vec3 cpv;').replace('#include <project_vertex>','#include <project_vertex>\ncpv=gl_Position.xyw;');s.fragmentShader=s.fragmentShader.replace('#include <common>','#include <common>\nvarying vec3 cpv;uniform vec4 see;'+(near?HIDES:'')).replace('void main() {','void main() {\n'+(near?`if(1.-smoothstep(${near.toFixed(2)}*see.z-1.2,${near.toFixed(2)}*see.z,cpv.z)>fract(dot(floor(gl_FragCoord.xy),vec2(.5,.25)))+.05&&hides())discard;`:'')+'if(cpv.z<see.z-.7){vec2 q=cpv.xy/cpv.z*vec2(see.w,1.)-see.xy;float k=1.-smoothstep(.34,.5,length(q));if(k>fract(dot(floor(gl_FragCoord.xy),vec2(.5,.25)))+.05)discard;}')};return m};
 export const hw=z=>{const u=-z;let w=2.5;for(const q of ZONES)w=Math.max(w,2.5+(q.w-2.5)*smooth(q.a-5,q.a+1,u)*(1-smooth(q.b-1,q.b+4,u)));if(u>DOOR-.9){const d=u-BU,c=Math.sqrt(Math.max(0,BR*BR-d*d));w=u<DOOR+1.5?Math.max(2.5,c):c}return w};
 export const BC=V();
 // 걸을 수 있는 곳 안으로. 넘으면 참
@@ -66,6 +84,12 @@ export class World{
  fence(u){const z=-u,w=hw(z)+.9,m=new THREE.Mesh(new THREE.PlaneGeometry(w*2,1.9,1,1),new THREE.ShaderMaterial({transparent:true,depthWrite:false,side:THREE.DoubleSide,blending:THREE.AdditiveBlending,uniforms:{t:{value:0},b:{value:0},o:{value:0},w:{value:w*2}},vertexShader:'varying vec2 v;void main(){v=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',fragmentShader:'uniform float t,b,o,w;varying vec2 v;float h(float n){return fract(sin(n*91.7)*4375.5);}void main(){float x=v.x*w,c=floor(x*2.4),f=fract(x*2.4)-.5,r=h(c),k=.45+.55*r;float ray=exp(-f*f*26.)*smoothstep(k,k*.15,v.y)*(.6+.4*sin(t*2.+r*20.));float y=fract(v.y*1.3-t*(.18+.2*r)+r*7.);vec2 q=vec2(f+(r-.5)*.5,(y-.5)*2.6);float mote=smoothstep(.10,.02,length(q))*(1.-v.y);float a=pow(1.-v.y,3.)*.5+ray*.55+mote*.9;a*=smoothstep(0.,.22,v.y)*smoothstep(0.,.06,v.x)*smoothstep(1.,.94,v.x);gl_FragColor=vec4(mix(vec3(1.,.72,.25),vec3(1.,.93,.6),max(b,mote)),a*o*(.45+.3*b));}'}));m.position.set(cx(z),.95,z);m.renderOrder=5;this.s.add(m);const f={m,u,on:1,o:0};this.fences.push(f);return f}
  openFence(f){f.on=0}
  mist(){const N=90,g=new THREE.BufferGeometry(),p=new Float32Array(N*3),c=new Float32Array(N*3);this.mp=Array.from({length:N},(_,i)=>({x:rnd(-7,7),y:rnd(.3,7),z:rnd(-14,8),v:rnd(.4,1.2),s:rnd(0,6)}));g.setAttribute('position',new THREE.BufferAttribute(p,3));g.setAttribute('color',new THREE.BufferAttribute(c,3));this.mo=new THREE.Points(g,new THREE.PointsMaterial({map:T.dot,size:.24,vertexColors:true,transparent:true,depthWrite:false}));this.mo.frustumCulled=false;this.s.add(this.mo)}
+ lanes(z){
+  if(!X.wide){lane.value[0].y=-1;return}
+  eyeRay.value.copy(X.cam.matrixWorld).multiply(X.cam.projectionMatrixInverse);
+  farZ.value=X.cam.far;
+  lane.value.forEach((v,i)=>{const q=z+6-2*i;v.set(cx(q),hw(q)+.1,q)})
+ }
  // 햇빛도 넓은 양옆을 따라간다. 얼음 호수는 원래 범위를 쓴다
  frameLight(){
   const c=this.sun.shadow.camera;
@@ -74,7 +98,7 @@ export class World{
   if(c.right===w)return;
   c.left=c.bottom=-w;c.right=c.top=w;c.updateProjectionMatrix()
  }
- update(dt,t){this.frameLight();natureTick(dt);const p=X.me?X.me.pos:V(),u=-p.z;if((G.phase=='boss'||ST.look.a.earth)&&G.mode=='fight'&&X.cam){pk.set(p.x,1,p.z).applyMatrix4(X.cam.matrixWorldInverse);const d=-pk.z;pk.applyMatrix4(X.cam.projectionMatrix);see.value.set(pk.x*X.cam.aspect,pk.y,d,X.cam.aspect)}else see.value.z=0;const tk=smooth(MID-7,MID+5,u);this.k+=(tk-this.k)*Math.min(1,dt*3);const k=this.k,F=this.A,D=this.B,un=this.sky.material.uniforms,dm=1-.72*G.dk;
+ update(dt,t){this.frameLight();natureTick(dt);const p=X.me?X.me.pos:V(),u=-p.z;if((G.phase=='boss'||ST.look.a.earth)&&G.mode=='fight'&&X.cam){pk.set(p.x,1,p.z).applyMatrix4(X.cam.matrixWorldInverse);const d=-pk.z;pk.applyMatrix4(X.cam.projectionMatrix);see.value.set(pk.x*X.cam.aspect,pk.y,d,X.cam.aspect);this.lanes(p.z)}else see.value.z=0;const tk=smooth(MID-7,MID+5,u);this.k+=(tk-this.k)*Math.min(1,dt*3);const k=this.k,F=this.A,D=this.B,un=this.sky.material.uniforms,dm=1-.72*G.dk;
   un.a.value.lerpColors(F.top,D.top,k).multiplyScalar(dm);un.b.value.lerpColors(F.mid,D.mid,k).multiplyScalar(dm);un.c.value.lerpColors(F.bot,D.bot,k).multiplyScalar(dm);const f=this.top.fog;f.color.lerpColors(F.fog,D.fog,k).multiplyScalar(dm);const boss=X.boss?8:0;f.near=F.near+(D.near-F.near)*k+boss;f.far=F.far+(D.far-F.far)*k+boss*1.6;this.sun.color.lerpColors(F.sun,D.sun,k);this.sun.intensity=(F.si+(D.si-F.si)*k)*(1-.75*G.dk);this.hem.color.lerpColors(F.hs,D.hs,k);this.hem.groundColor.lerpColors(F.hg,D.hg,k);this.hem.intensity=(F.hi+(D.hi-F.hi)*k)*(1-.62*G.dk);
   this.lamp.position.set(p.x,3.6,p.z+.2);this.lamp.intensity=((ST.look.a.lamp||0)*(1-k)+(ST.look.b?.lamp??ST.look.a.lamp??0)*k)*(1-G.dk);this.sun.target.position.set(p.x,0,p.z);this.sun.position.set(p.x-8,17,p.z+7);this.sky.position.set(p.x,0,p.z);
   for(const c of this.chunks)c.g.visible=c.u<u+(X.boss?40:44)&&c.u+12>u-(X.boss?30:15);

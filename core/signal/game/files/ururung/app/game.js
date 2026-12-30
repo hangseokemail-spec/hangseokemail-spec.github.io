@@ -90,11 +90,11 @@ function smile(b){
  const [x,y,z,w,h,fur,lid]=eyes,mat=b.mats[0],shade=mat.onBeforeCompile,key=mat.customProgramCacheKey();
  mat.onBeforeCompile=s=>{
   shade(s);
-  Object.assign(s.uniforms,{happy:{get value(){return X.wide?1:0}},eyeAt:{value:V(x,y,z)},eyeSize:{value:new THREE.Vector2(w,h)},fur:{value:new THREE.Color(fur)},lid:{value:new THREE.Color(lid)}});
+  Object.assign(s.uniforms,{eyeAt:{value:V(x,y,z)},eyeSize:{value:new THREE.Vector2(w,h)},fur:{value:new THREE.Color(fur)},lid:{value:new THREE.Color(lid)}});
   s.vertexShader='varying vec3 faceAt;\n'+s.vertexShader.replace('#include <project_vertex>','faceAt=position;\n#include <project_vertex>');
-  s.fragmentShader='varying vec3 faceAt;uniform float happy;uniform vec3 eyeAt,fur,lid;uniform vec2 eyeSize;\n'+s.fragmentShader.replace('#include <opaque_fragment>',`
+  s.fragmentShader='varying vec3 faceAt;uniform vec3 eyeAt,fur,lid;uniform vec2 eyeSize;\n'+s.fragmentShader.replace('#include <opaque_fragment>',`
    vec3 e=faceAt-eyeAt;
-   if(happy>.5 && abs(e.z)<eyeSize.x*1.8){
+   if(abs(e.z)<eyeSize.x*1.8){
     vec2 q=vec2(abs(faceAt.x)-eyeAt.x,e.y)/eyeSize;
     float a=1.-smoothstep(.78,1.18,length(q));
     float line=length(vec2(max(0.,abs(q.x)-.56),q.y-.12+.93*q.x*q.x));
@@ -187,6 +187,12 @@ scene.onBeforeRender=()=>{
  const fade=m?m.mask.draw(rn,scene,cam,warmingMask,G.mode=='demo'):0;
  ghostRing.visible=fade>0;ghostRing.material.uniforms.fade.value=fade;
 };
+// 가로 카메라: 땅의 floor 자리를 화면 아래 92%에 맞춰 내려다본다
+const box=new THREE.Box3(),LENS=Math.tan(23*Math.PI/180),LOW=Math.atan(.84*LENS);
+function aim(x,h,z,floor){
+ const tilt=Math.atan2(h,z-floor)-LOW;
+ want.set(x,h,z);wl.set(x,h-11*Math.sin(tilt),z-11*Math.cos(tilt))
+}
 let orb=0,introTime=0;function camera(dt,snap=false){G.shake=Math.max(0,G.shake-dt*2.6);G.zoom=Math.max(0,G.zoom-dt*2);const b=X.boss,m=X.me;let kp=7,kl=9;
  introTime=G.mode=='intro'?introTime+dt:0;
  if(!m){orb+=dt*.12;const a=.12+Math.sin(orb)*.16;want.set(Math.sin(a)*6.4,1.5,Math.cos(a)*6.4);wl.set(0,.12,-.4);kp=6;$('#title').classList.toggle('slam',G.low>.35);if(G.low>0){G.low-=dt;want.set(Math.sin(a)*8.8,2.9,Math.cos(a)*8.8);wl.set(0,-1.62,-.4);kl=6}}
@@ -196,11 +202,13 @@ let orb=0,introTime=0;function camera(dt,snap=false){G.shake=Math.max(0,G.shake-
  else{const p=m.pos;let bx=(cx(p.z-2)-p.x)*.3,bz=0,d=12.9;if(b){ta.copy(b.pos).sub(p);bx=clamp(ta.x*.36,-2.6,2.6);bz=clamp(ta.z*.36,-2.6,2);d+=clamp(Math.abs(ta.x)-2.5,0,6)*.75+clamp(ta.length()*.16,0,1.6)+3.4}else if(G.phase=='fight'){let n=0;ta.set(0,0,0);for(const f of X.foes)if(f.on){ta.add(f.pos);n++}if(n){ta.divideScalar(n).sub(p);bx=clamp(ta.x*.3,-1.6,1.6);bz=clamp(ta.z*.3,-2,1.6)}d+=.7;if(X.foes.some(f=>f.big&&f.on))d+=1.1}
   d+=G.zoom*1.3;if(m.st=='ult')d+=1.6;G.lw=(G.lw??0)+((G.phase=='fight'?1:0)-(G.lw??0))*Math.min(1,dt*2.5);const q=G.lw,lo=b?.62:.56+.12*q,bk=b?.95:.96-.07*q,ah=b?0:-1.7+1.3*q;want.set(p.x+bx,d*lo,p.z+bz+ah+d*bk);wl.set(p.x+bx,b?1.5:.7+m.y*.25,p.z+bz+ah+(b?1.1:.7))}
  // 가로에서는 옆을 넓게 쓰고 길은 영웅 너머까지 본다
- let shift=0,followZ=0,lens=1;
+ let shift=0,drop=0,followZ=0,lens=1;
  if(X.wide){
   if(!m){
    const a=.12+Math.sin(orb)*.16,d=G.low>0?7.4:5.65;
-   want.set(Math.sin(a-.21)*d,1.85,Math.cos(a-.21)*d);wl.set(0,1.45,-.4);shift=.25
+   want.set(Math.sin(a-.21)*d,1.85,Math.cos(a-.21)*d);wl.set(0,1.45,-.4);shift=.25;
+   // 앱 단추 아래에 제목이 놓이는 만큼 영웅 셋을 내린다
+   if(document.body.classList.contains('bar'))drop=.055
   }else if(G.mode=='demo'){
    want.set(m.pos.x*.6,6.4,m.pos.z*.7+6.6);wl.set(m.pos.x*.6,.6,m.pos.z*.7-1.6);shift=.27
   }else if(G.mode=='tame'||G.mode=='end'){
@@ -208,20 +216,23 @@ let orb=0,introTime=0;function camera(dt,snap=false){G.shake=Math.max(0,G.shake-
    want.set(p.x+(e?0:1),e?5.3:2.45,p.z+(e?12.8:11.2));wl.set(p.x,e?2.05:2.55,p.z);
    if(e)shift=.23
   }else if(b){
-   // 발밑 2.2미터 원의 아래끝을 화면 높이 84~85%에 둔다
+   // 영웅은 아래쪽에 크게 두고, 수정 위끝이 막대 아래로 들어올 만큼만 물러난다
    const p=m.pos,dx=b.pos.x-p.x,dz=b.pos.z-p.z,k=m.h/1.66;
-   const back=Math.max(0,dz),far=clamp((-dz-4)/9,0,1);
-   // 이마가 높은 보스는 시선을 낮춰 수정 위를 비운다
-   const crown=ST.no===2||ST.no===6,high=ST.no===1||ST.no===3||ST.no===5||ST.no===7;
-   const h=(crown?3.5*k:(high?4.22:4.9)*k-.4*far)+back*.48;
-   followZ=crown?Math.max(10.47,10.94*k):high?Math.max(10.25,10.6*k):10.2*k;
-   const z=followZ+back*.7+Math.max(0,Math.abs(dx)/cam.aspect-7)*.65+G.zoom*1.3+(m.st=='ult'?1.6:0);
-   const tilt=Math.atan2(h,z-2.2)-Math.atan((crown?.7:.68)*Math.tan(23*Math.PI/180));
-   want.set(p.x+dx*.45,h,p.z+z);
-   wl.set(want.x,h-11*Math.sin(tilt),want.z-11*Math.cos(tilt));
-   kp=kl=10;
    // 먼 먹실은 영웅의 크기를 지키면서 망원으로 당긴다
-   if(ST.no===6)lens+=clamp((-dz-4)/(m.k==='woong'?5.15:7),0,2.65)*(G.mode=='intro'?clamp((introTime-1.45)/.8,0,1):1)
+   if(ST.no===6)lens+=clamp((-dz-6)/9,0,1)*(G.mode=='intro'?clamp((introTime-1.45)/.8,0,1):1)*.35;
+   b.tip??=Math.max(...b.cr.map(c=>box.setFromObject(c.m).max.y-c.m.getWorldPosition(ta).y));
+   let top=0;for(const c of b.cr)top=Math.max(top,c.m.getWorldPosition(ta).y);
+   top+=b.tip;b.top=snap||!b.top?top:b.top+(top-b.top)*(1-Math.exp(-dt*(top>b.top?5:.5)));
+   const front=Math.max(1.6,dz+.8),slope=.32,near=6*k,side=(Math.abs(dx)*.45+1.1)/(LENS*cam.aspect*.76);
+   let z=near,hi=16;
+   const fits=z=>{
+    const h=slope*z,tilt=Math.atan2(h,z-front)-LOW,pull=(lens-1)*Math.hypot(z,h);
+    return Math.atan2(b.top-h-pull*Math.sin(tilt),z-dz+pull*Math.cos(tilt))+tilt<Math.atan(.74*LENS/lens)
+   };
+   if(!fits(z)){for(let i=0;i<12;i++){const mid=(z+hi)/2;if(fits(mid))hi=mid;else z=mid}z=hi}
+   z=Math.max(z,side,front+2.6)+G.zoom*1.3+(m.st=='ult'?1.6:0);followZ=z;
+   aim(p.x+dx*.45,slope*z,p.z+z,p.z+front);
+   kp=kl=10;
    // 등장 연출이 끝나기 전에 싸울 자리로 물러난다
    if(G.mode=='intro'){
     const u=clamp((introTime-1.1)/.95,0,1),a=1-u*u*(3-2*u);
@@ -231,11 +242,10 @@ let orb=0,introTime=0;function camera(dt,snap=false){G.shake=Math.max(0,G.shake-
    }
   }else{
    const p=m.pos,q=G.lw;
-   let x=p.x+(wl.x-p.x)*.7,z=p.z-1.95+q*1.25+clamp((wl.z-p.z+1-1.3*q)*.5,-.85,.85);
-   // 키가 큰 웅이도 화면의 다섯 분의 한쯤에 맞춘다
-   let d=(11.35-.55*q)*m.h/1.66,up=.65+m.y*.25,tilt=.54+.12*q;
-   d+=G.zoom*1.3+(m.st=='ult'?1.6:0);
-   wl.set(x,up,z);want.set(x,up+d*Math.sin(tilt),z+d*Math.cos(tilt))
+   const x=p.x+(wl.x-p.x)*.7,k=m.h/1.66,far=G.zoom*1.3+(m.st=='ult'?1.6:0);
+   // 뒤에서 오는 적이 많으면 발 아래를 더 보여 준다
+   const front=1.4+clamp((wl.z-p.z+1-1.3*q)*.8,0,1.2),slope=.7+.1*q,z=(5.65-.2*q)*k+far+(front-1.4)*.55;
+   aim(x,slope*z+m.y*.25,p.z+z,p.z+front)
   }
  }
  // 화면을 돌릴 때는 이전 구도에서 날아오지 않는다
@@ -247,7 +257,7 @@ let orb=0,introTime=0;function camera(dt,snap=false){G.shake=Math.max(0,G.shake-
   camP.z+=follow;look.z+=follow
  }
  if(shift){
-  if(!cam.view?.enabled||cam.view.fullWidth!==X.W||cam.view.offsetX!==X.W*shift||cam.view.fullHeight!==X.H)cam.setViewOffset(X.W,X.H,X.W*shift,0,X.W,X.H)
+  if(!cam.view?.enabled||cam.view.fullWidth!==X.W||cam.view.offsetX!==X.W*shift||cam.view.offsetY!==-X.H*drop||cam.view.fullHeight!==X.H)cam.setViewOffset(X.W,X.H,X.W*shift,-X.H*drop,X.W,X.H)
  }
  else if(cam.view?.enabled)cam.clearViewOffset();
  G.fk=Math.max(0,G.fk-dt*5);const fv=46*(1-.07*G.fk*G.fk);if(Math.abs(cam.fov-fv)>.02){cam.fov=fv;cam.updateProjectionMatrix()}
@@ -255,7 +265,7 @@ let orb=0,introTime=0;function camera(dt,snap=false){G.shake=Math.max(0,G.shake-
  if(cam.zoom!==1||lens!==1){
   const zoom=snap||!X.wide||!b?lens:cam.zoom+(lens-cam.zoom)*(1-Math.exp(-6*dt));
   cam.zoom=Math.abs(zoom-lens)<.001?lens:zoom;
-  const pull=(cam.zoom-1)*11.05*(m?.h||1.66)/1.66;
+  const pull=(cam.zoom-1)*(m?ta.copy(camP).sub(m.pos).length():11.05);
   cam.position.addScaledVector(ta.copy(camP).sub(look).normalize(),pull);
   cam.near=.1+pull;cam.updateProjectionMatrix()
  }

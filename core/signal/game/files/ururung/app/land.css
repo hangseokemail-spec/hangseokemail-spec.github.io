@@ -8,19 +8,19 @@ body.land #hp i{height:14px;width:14px}
 body.land #pz{right:var(--right);top:var(--top);width:46px;height:46px}
 body.land #snd3{left:auto;top:var(--top);right:calc(var(--right) + 57px);height:46px}
 body.land #time{right:calc(var(--right) + 125px);top:var(--top);font-size:21px}
-body.land #road,body.land #boss{left:calc(var(--left) + 153px);right:calc(var(--right) + 180px)}
-body.land #road{top:calc(var(--top) + 19px)}
+body.land #road,body.land #boss{left:calc(var(--left) + 164px);right:calc(var(--right) + 180px)}
+body.land #road{top:calc(var(--top) + 19px);left:calc(var(--left) + 176px)}
 body.land #road i.bs{background:#ffd84d}
 body.land #boss{top:calc(var(--top) + 9px)}
 body.land #cr{gap:5px}
 body.land #cr b{font-size:clamp(11px,1.6vw,15px);letter-spacing:-.035em;white-space:nowrap}
 /* 엄지를 중심으로 부채꼴 */
-body.land .rb{--s:calc(56 * var(--unit));right:calc(var(--r) + var(--x)*var(--unit) - var(--s)/2);bottom:calc(var(--b) + var(--y)*var(--unit) - var(--s)/2);border-width:3px}
-body.land #atk{--x:74;--y:68;--s:calc(90 * var(--unit));font-size:calc(23 * var(--unit))}
-body.land #dod{--x:167;--y:41;--s:calc(56 * var(--unit));font-size:calc(14 * var(--unit))}
-body.land #s1{--x:176;--y:117}
-body.land #s2{--x:108;--y:175}
-body.land #ult{--x:37;--y:166;--s:calc(58 * var(--unit))}
+body.land .rb{--s:calc(65 * var(--unit));right:calc(var(--r) + var(--x)*var(--unit) - var(--s)/2);bottom:calc(var(--b) + var(--y)*var(--unit) - var(--s)/2);border-width:3px}
+body.land #atk{--x:80;--y:72;--s:calc(103 * var(--unit));font-size:calc(26 * var(--unit))}
+body.land #dod{--x:171;--y:44;--s:calc(65 * var(--unit));font-size:calc(16 * var(--unit))}
+body.land #s1{--x:170;--y:130}
+body.land #s2{--x:118;--y:187}
+body.land #ult{--x:41;--y:173;--s:calc(67 * var(--unit))}
 body.land .sk em{bottom:-8px;gap:2px}
 body.land .sk em i{width:11px;height:11px;border-width:2px}
 body.land .sk.go2,body.land .sk.now,body.land #ult.rdy{animation:p .36s infinite alternate;transform:none;box-shadow:0 0 0 4px #fff,0 0 16px 5px #ffd84d}
@@ -43,7 +43,9 @@ body.land #cut img{left:-6%;height:162%}
 body.land #cut b{right:5%;top:28%;font-size:clamp(22px,6vh,44px);-webkit-text-stroke-width:6px}
 body.land .ver{bottom:calc(var(--b) + 3px);font-size:11px}
 body.land #ui:not([hidden])~#pause[hidden]~.ver{display:none}
-body.land #stick:not(.on){left:calc(var(--l) + 108px)!important;top:calc(var(--h) - var(--b) - 83px)!important}
+body.land #stick{width:120px;height:120px;margin:-60px}
+body.land #stick i{width:53px;height:53px}
+body.land #stick:not(.on){left:calc(var(--l) + 112px)!important;top:calc(var(--h) - var(--b) - 86px)!important}
 body.land #ui:not(.cine):has(#boss[hidden]) #stick.new:not(.on){opacity:.76}
 body.land #stick.new:not(.on)::after{content:'여기를 밀어 움직여요';position:absolute;bottom:calc(100% + 6px);padding:5px 10px;background:#201829ed;color:white;border-radius:12px;font-size:14px;white-space:nowrap}
 body.land #stick.new:not(.on) i{animation:push 1.8s ease-in-out infinite}
@@ -176,7 +178,6 @@ body.land #box .nsk b{font-size:23px}
 /* 앱 단추 사이에는 길 막대나 수정만 둔다 */
 body.land.bar #app{--top:max(67px,calc(var(--t) + 8px))}
 body.land.bar #title .tops{top:max(var(--top),calc(22px + clamp(45px,11vh,82px)))}
-body.land.bar #title h1{margin-top:max(0px,calc(11vh - 45px))}
 body.land.bar #boss,body.land.bar #road{left:calc(var(--l) + 133px);right:calc(var(--r) + 133px)}
 body.land.bar #boss{top:14px}
 body.land.bar #road{top:25px}
@@ -192,7 +193,17 @@ body.land.bar #end #lup b{font-size:17px}
 body.land.bar #end:not([hidden])~.ver{left:var(--left);transform:none}
 body.land.bar #title #pick{position:absolute;top:13px;left:calc(var(--l) + 62px);right:calc(var(--r) + 132px);max-width:var(--pane);margin:auto}
 body.land.bar #title #pick button{height:clamp(45px,11vh,82px)}
-body.land.bar #title h1{top:calc(var(--top) + 54px)}
+/* 제목은 순위와 소리 단추 오른쪽에 둔다. 좁거나 이름 단추까지 있으면 그 아래 한 줄로 내린다 */
+body.land.bar #title{--row:max(var(--top),calc(22px + clamp(45px,11vh,82px)))}
+body.land.bar #title h1{top:var(--row);left:calc(var(--left) + 122px);width:auto;height:46px;display:flex;align-items:center;font-size:min(11.5vh,56px,calc((var(--w) - var(--pane) - var(--left) - var(--right) - 136px)/5.7))}
+body.land.bar #title:has(#acct:not([hidden])) h1{top:calc(var(--row) + 49px);left:var(--left);height:34px;font-size:clamp(28px,8.6vh,36px)}
+@media(max-width:760px){body.land.bar #title h1{top:calc(var(--row) + 49px);left:var(--left);height:34px;font-size:clamp(28px,8.6vh,36px)}}
+@media(max-height:400px){body.land #title:not([hidden])~.ver{left:var(--left);transform:none}}
+@media(max-height:350px){
+ body.land #app{--gap:5px;--foot:calc(var(--b) + 8px)}
+ body.land #stages button,body.land #title #go,body.land #dif button{height:44px}
+ body.land #stg{gap:2px}
+}
 body.land.bar #title #snd :is(span,u){display:none}
 body.land.bar #title #snd{width:48px}
 body.land.bar #title #go{height:46px}
