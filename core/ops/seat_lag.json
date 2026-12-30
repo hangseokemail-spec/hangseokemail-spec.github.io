@@ -1,57 +1,63 @@
 {
- "at": "2026-12-30T11:18+09:00",
+ "at": "2026-12-30T11:32+09:00",
  "state": "고장",
  "warn_min": 30,
  "alarm_min": 45,
- "waiting": 15,
+ "waiting": 13,
  "late": [
   {
    "job": "analyst-score",
    "why": "queue",
    "since": "2026-12-30T09:54+09:00",
-   "min": 83
+   "min": 97
   },
   {
    "job": "datagokr-more-daily",
    "why": "queue",
    "since": "2026-12-30T09:54+09:00",
-   "min": 83
+   "min": 97
   },
   {
    "job": "etf-us-changes",
    "why": "queue",
    "since": "2026-12-30T09:54+09:00",
-   "min": 83
+   "min": 97
   },
   {
    "job": "prices-kr",
    "why": "queue",
    "since": "2026-12-30T09:54+09:00",
-   "min": 83
+   "min": 97
   },
   {
    "job": "sec-small",
    "why": "queue",
    "since": "2026-12-30T09:54+09:00",
-   "min": 83
+   "min": 97
   },
   {
    "job": "yf-est-sp500",
    "why": "queue",
    "since": "2026-12-30T09:54+09:00",
-   "min": 83
+   "min": 97
   },
   {
    "job": "top100-call-key",
    "why": "after",
    "since": "2026-12-30T10:23+09:00",
-   "min": 54
+   "min": 68
   },
   {
    "job": "radar-ko",
    "why": "after",
    "since": "2026-12-30T10:23+09:00",
-   "min": 54
+   "min": 68
+  },
+  {
+   "job": "radar-rebuild",
+   "why": "after",
+   "since": "2026-12-30T10:52+09:00",
+   "min": 39
   }
  ],
  "letter_at": "2026-12-30T10:34+09:00"
