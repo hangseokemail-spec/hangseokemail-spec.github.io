@@ -39,7 +39,7 @@
 | 모은 글 읽기(같은 말씀) | 달마다 오는 크레딧으로 하루 한 번 | fin-read(1월 1일부터, 한 달 40달러에서 멈춤) |
 | 회사 설명과 새 회사(같은 말씀) | TOP100 회사 설명, 새로 더한 회사의 콜 | firm-story(크레딧, 1월 1일부터), firm-fill(아스트라, 1월 1일부터), radar-new-calls(AI 안 부름), radar-onepage(TOP100 화면 재기, AI 안 부름), radar-ko(새 콜의 문답 풀이, 네온, 12/29 19:59 석스님), top100-call-key(새 콜이 있는 회사만, 아스트라) |
 | 회사 기록(같은 말씀) | 계획서의 부품 둘 | firm-promises(약속과 결과), firm-strength(이익의 튼튼함), firm-think(회사 기록), firm-front(첫 화면 자료), firm-about(회사 설명). 새 발표나 공시가 있을 때만 AI를 부름 |
-| 금융 노선도(12/30 18:45 "다시 켜자.") | 설명을 지금 코드와 맞추고, 코드가 바뀌면 저절로 따라가기 | finance-map(10분마다 다시 만듦), finance-map-put(화면 자료 놓기) |
+| 금융 노선도(12/30 18:45 "다시 켜자.") | 설명을 지금 코드와 맞추고, 코드가 바뀌면 저절로 따라가기 | finance-map(10분마다 다시 만듦), finance-map-put(화면 자료 놓기), fresh-map(자료 기준일 점검) |
 | 자산관리사(12/30 05:29 "이제 자산관리사 쪽도 업데이트 할거 하자") | 장부, 비중, 성적만. **계좌별 추천, 매매 알림, 협의체, AI 글은 계속 끔** | wealth-book(화면 입력을 장부로), wealth-port-sync(보유가 바뀌면 아래를 깨움), wealth-daily(하루 한 장), wealth-etf-look(ETF 속 구성), wealth-perf(성적과 목표 셈), wealth-duel(지수와 비교), prices-daily(위 셋이 읽는 미국 종가). AI 안 부름 |
 
 지금 켜 둔 것과 tech-build는 radar-api-card, report-pick, firm-promises, firm-strength, firm-think, firm-about을 빼고 AI를 부르지 않는다. 작업을 더 켤 때는 이 표와 `core/tools/fin_stop.py`의 KEEP에 이름을 더한다. KEEP에 없으면 `off`를 다시 돌릴 때 함께 꺼진다.
