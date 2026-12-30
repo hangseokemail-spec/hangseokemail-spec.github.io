@@ -1,9 +1,9 @@
 #!/bin/bash
-# 우르릉 사냥단 v0.9.1: 시험용 주소만. 서버 프로그램(127.0.0.1:18411), 화면, 주소. root로 한 번 돌린다. 다시 돌려도 된다(기록은 그대로)
+# 우르릉 사냥단 v0.9.2: 시험용 주소만. 서버 프로그램(127.0.0.1:18411), 화면, 주소. root로 한 번 돌린다. 다시 돌려도 된다(기록은 그대로)
 # 본 게임(ururung)의 폴더, 기록, 서비스는 건드리지 않는다. 걷어내기는 server/SERVER.md 「시험용 주소」
 set -euo pipefail
-H=6bf10bc005b4843c27675b849c90ec9b30457d74
-A=e3e4fb58b1ba67db59c7edf32a2e3b9268576b1f0fb0528e2fcfef604803c04a
+H=7fbc60afbc66574919fb6d9c1b2cbc54691c87b9
+A=c9a7f2f35e03ae4e8ff503e0cb78770ddb4496bfa671e8dd47a2f5ca05697d53
 N=294
 SERVER_FILES='6df482c34f37f1f361ad67a6cac5bc5daad112877287694b7d8061672a89b5b8  server/SERVER.md
 71d698fa341e03e04dff692386dd430d4c23a6143864181d447b1ae3eb716c40  server/admin.js
