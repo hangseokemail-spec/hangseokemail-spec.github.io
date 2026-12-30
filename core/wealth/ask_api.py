@@ -10,9 +10,10 @@
   ① 질문 → 자료 폴더 거울 wealth/book.json의 qa 맨 앞 + 작업 줄 {op:'qa'}(wealth-book이 장부 wealth/qa/<id>.json으로)
   ② 재료(서버가 계산, 모델은 계산하지 않음): 그 범위 보유와 비중, 최신 판단, 질문 종목과 보유 종목의 숫자
   ③ 길 고르기: 석스님 컴퓨터가 켜져 있으면 구독(core/desk/desk.py, via 'sub'), 아니면 API(via 'api'), 그것도 안 되면 '대기'.
-     '대기'는 컴퓨터가 켜지는 순간 스스로 이어서 답한다(resume). 서비스가 다시 켜져 끊긴 질문도 같은 길로 잇는다.
+     '대기'는 컴퓨터가 켜지는 순간, 또는 서버의 AI가 풀리면 스스로 이어서 답한다(resume). 서비스가 다시 켜져 끊긴 질문도 같은 길로 잇는다.
   ④ 구독: one은 남은 연산이 많은 AI 하나, council은 오퍼스, 아스트라, 네온이 서로 안 보고 답한 뒤 누구 의견인지 가리고 하나로 모은다.
-     한 AI가 막히면 다른 AI가 그 자리를 대신 본다. API: one은 오퍼스 하나, council은 오퍼스 둘과 합치기.
+     한 AI가 막히면 다른 AI가 그 자리를 대신 본다. API: one은 하나, council은 둘과 합치기. 서버 AI 통로(core/ai_gate, 앱 이름 wealth)의
+     아스트라가 먼저, 막혔으면 오퍼스가 답한다(12/31 석스님 "이유가 뭐야? 고쳐": 집 PC가 꺼지고 클로드 키도 한도에 막혀 멈춤).
   ⑤ 답 → 거울 qa 항목 + 작업 줄 {op:'qa_upd'} → wealth-book이 장부 qa 파일에
 질문·종목·보유는 공개 허브 어디에도 쓰지 않는다(이 파일은 코드만). 표준 라이브러리만.
 
@@ -55,9 +56,13 @@ MERGE_TOK = 4000      # 12/12 07:41 실측에서 합치기가 2000에서 끊김(
 MERGE_S = 30          # 합치기 상한(초)
 SUB_S, SUB_MERGE_S = 170, 110   # 구독 CLI로 답할 때 한 사람, 합치기 상한(초)
 WAIT_DAYS = 3         # 컴퓨터가 켜지기를 기다리는 날
-WAIT_NOTE = '서버에서도 답을 받지 못했어요. 컴퓨터가 켜지면 다시 답해 드려요'
+WAIT_NOTE = '컴퓨터가 꺼졌고 서버의 AI도 막혀 있어요. 풀리는 대로 이어서 답해 드려요'
 MODES = ('one', 'council')
-TRIES = 5             # 못 답한 질문을 스스로 다시 해 보는 횟수
+TRIES = 5             # 못 답한 질문을 스스로 다시 해 보는 횟수(컴퓨터가 켜져 있을 때)
+SRV_TRIES = 8         # 컴퓨터가 꺼진 채 서버에서만 다시 해 보는 횟수. 넘으면 컴퓨터가 켜지기를 기다림
+ROUTES = 2            # 서버 길의 판. 길이 늘면 올린다: 옛 길에서 막힌 질문을 새 길로 바로 한 번 더 해 본다
+ASTRA_S = 150         # 아스트라 한 번의 상한(초). 생각하는 시간이 들어 오퍼스보다 김
+GATE = os.environ.get('SEOKS_AI_GATE', 'http://127.0.0.1:8860').rstrip('/')
 QID_RE = re.compile(r'^\d{8}-\d{6}-[0-9a-f]{4}$')
 SCOPE_RE = re.compile(r'^(all|a\d{1,4})$')
 PRICE = {'claude-fable-5-2': (10.0, 50.0), 'claude-opus-5-6': (4.0, 20.0), 'claude-opus-5-5': (4.0, 20.0), 'claude-sonnet-5-6': (2.0, 10.0), 'claude-sonnet-5-5': (2.0, 10.0), 'claude-haiku-5-5': (0.1, 0.5)}
@@ -504,6 +509,37 @@ def call(key, model, system, user, max_tokens, timeout):
     return _shape(txt, res.get('stop_reason')), res.get('usage') or {}
 
 
+def astra(system, user, max_tokens, timeout):
+    """서버 AI 통로의 아스트라. (JSON, usage). 키는 통로만 갖고, 통로가 저장 끔(store: false)과 한도를 맡는다."""
+    c = jl(os.path.join(HUB, 'core', 'ai_gate', 'apps.json'), {}) or {}
+    model = c['engines']['openai']['model']
+    body = {'model': model, 'instructions': system, 'input': user, 'reasoning': {'effort': 'medium'}, 'max_output_tokens': max_tokens + 8000}
+    req = urllib.request.Request(GATE + '/openai/v1/responses', data=json.dumps(body).encode(),
+                                 headers={'content-type': 'application/json', 'x-seoks-app': 'wealth'})
+    with urllib.request.urlopen(req, timeout=timeout) as r:
+        d = json.loads(r.read().decode())
+    txt = ''.join(p.get('text', '') for o in d.get('output') or [] if o.get('type') == 'message' for p in o.get('content') or [] if p.get('type') == 'output_text')
+    u, p = d.get('usage') or {}, (c.get('prices') or {}).get(model) or {'in': 0, 'out': 0}
+    i, o = u.get('input_tokens') or 0, u.get('output_tokens') or 0
+    return _shape(txt, None if d.get('status') == 'completed' else 'max_tokens'), {
+        'input_tokens': i, 'output_tokens': o, 'model': model, 'usd': round((i * p['in'] + o * p['out']) / 1e6, 4)}
+
+
+def claude_blocked(hub=HUB):
+    """열쇠 확인(core/ops/keyhealth.json)에서 클로드 서버 키가 모두 막혔다고 하면 True. 풀리는 시각이 지났거나 기록이 없으면 False."""
+    k = (jl(os.path.join(hub, 'core', 'ops', 'keyhealth.json'), {}) or {}).get('keys') or {}
+
+    def bad(r):
+        if (r or {}).get('status') not in ('bad', 'blocked'):
+            return False
+        try:
+            return not r.get('until') or dt.datetime.fromisoformat(r['until']) > now()
+        except ValueError:
+            return False
+    names = [e for _, e in CA.KEYS] if CA is not None else ['ANTHROPIC_API_KEY']
+    return bool(names) and all(bad(k.get(n)) for n in names)
+
+
 def why(e):
     """오류 → 한 줄 까닭(HTTP 코드 + 응답 본문 앞 300자 / 모양 실패면 받은 글 앞 300자). 키 값은 지움."""
     if isinstance(e, urllib.error.HTTPError):
@@ -624,6 +660,7 @@ class Asker:
         self.dir = os.path.join(data, 'wealth', 'ask')
         self.lock = threading.Lock()
         self.live = {}   # id → 진행 상태(메모리)
+        self.rest = {}   # 서버 길에서 막힌 AI → 다시 볼 시각
 
     # 파일
     def _p(self, qid):
@@ -669,18 +706,19 @@ class Asker:
             st = dict(self.live.pop(qid, None) or jl(self._p(qid), {}) or {'id': qid})
             if st.get('status') == '답함':
                 return
-            st.update({'status': '대기', 'note': note, 'wait': 'pc', 'tries': int(st.get('tries') or 0) + 1})
+            k = 'tries' if self.desk is not None and self.desk.ais() else 'srv_tries'      # 컴퓨터가 꺼진 동안 헛돈 것은 따로 셈
+            st.update({'status': '대기', 'note': note, 'wait': 'pc', 'routes': ROUTES, k: int(st.get(k) or 0) + 1})
             if err:
                 st['err'] = err
-            st['next'] = time.time() + 600 * 3 ** st['tries']      # 30분, 1시간 반, 4시간 반… 뒤에 다시
-            if st['tries'] >= TRIES:
+            st['next'] = time.time() + 600 * 3 ** min(st[k], 4)      # 30분, 1시간 반, 4시간 반… 뒤에 다시
+            if int(st.get('tries') or 0) >= TRIES:
                 note = st['note'] = '여러 번 해 봤어요. 한 번 더 물어봐 주세요'
             self._save(st)
         self._mirror(qid, {'status': '대기', 'note': note})
 
     def resume(self, due=False):
         """컴퓨터가 막 켜졌을 때(desk.wake): 기다리던 질문과 서비스가 다시 켜지며 끊긴 질문을 오래된 것부터 잇는다. 몇 개를 이었는지 돌려줌.
-        due면(5분마다, 화면이 물을 때) 끊긴 것과 다시 해 볼 때가 된 것만."""
+        due면(5분마다, 화면이 물을 때) 끊긴 것과 다시 해 볼 때가 된 것만. 컴퓨터가 꺼져 있어도 서버 길로 다시 해 본다."""
         on = self.desk is not None and bool(self.desk.ais())
         n = 0
         with self.lock:
@@ -691,7 +729,8 @@ class Asker:
                 st = jl(self._p(qid), {}) or {}
                 old = (now() - dt.datetime.fromisoformat(st['at'])).days >= WAIT_DAYS if st.get('at') else True
                 cut = st.get('status') == '생각 중' and qid not in self.live
-                idle = st.get('wait') == 'pc' and st.get('status') == '대기' and on and (not due or time.time() >= (st.get('next') or 0))
+                idle = st.get('wait') == 'pc' and st.get('status') == '대기' and (
+                    int(st.get('routes') or 1) < ROUTES or (on and not due) or (time.time() >= (st.get('next') or 0) and (on or int(st.get('srv_tries') or 0) < SRV_TRIES)))
                 if old or not st.get('q') or not (cut or idle) or int(st.get('tries') or 0) >= TRIES:
                     continue
                 st.update({'status': '생각 중', 't0': time.time(), 'note': None, 'wait': None, 'seats': []})
@@ -877,43 +916,59 @@ class Asker:
                     self._seat(qid, 'merge', s='fail')
         return ms, fin, {}, 0.0
 
-    # ── API(컴퓨터가 꺼졌을 때)
+    # ── API(컴퓨터가 모두 꺼졌을 때): 아스트라 먼저(1/22에 사라지는 크레딧), 막혔으면 오퍼스
+    def _rested(self, ai):
+        return self.rest.get(ai, 0) < time.time() and not (ai == 'claude' and claude_blocked(self.hub))
+
+    def server_ai(self):
+        """컴퓨터가 꺼졌을 때 답할 AI 이름(화면의 한 줄). 둘 다 막혔으면 빈 글."""
+        return next((AI_NAME[a] for a in ('astra', 'claude') if self._rested(a)), '')
+
     def _api(self, qid, q, user, kind, mode, errs):
         model, key = judge_model(), self.key_fn() if self.key_fn else ''
         fact, use, cost = kind == 'fact', {'input_tokens': 0, 'output_tokens': 0}, [0.0]
         seats = {'m1': ('사실' if fact else '한 번에 보기', ONE_LENS)} if fact or mode == 'one' else LENS
-        got = {}
+        got, lock = {}, threading.Lock()
 
-        def go(k, sysm, text, tok, limit):
-            v, err = timed(lambda: call(key, model, sysm, text, tok, limit), limit)
-            if v and _ok_member(v[0], fact):
-                for x in use:
-                    use[x] += v[1].get(x) or 0
-                cost[0] += usd(model, v[1])
-                return v[0]
-            errs[k + '-api'] = err or '칸이 틀림'
+        def go(k, lens, sysm, text, tok, limit):
+            """(답, AI, 모델). 막힌 AI는 뒤로 미루고, 앞의 AI가 못 답하면 다음 AI가 같은 자리를 본다."""
+            order = sorted(('astra', 'claude'), key=lambda a: not self._rested(a))
+            for ai in order:
+                self._seat(qid, k, ai=AI_NAME[ai], lens=lens, s='wait' if ai == order[0] else 'swap', own=AI_NAME[order[0]])
+                if ai == 'claude':
+                    v, err = timed(lambda: call(key, model, sysm, text, tok, limit), limit)
+                else:
+                    v, err = timed(lambda: astra(sysm, text, tok, ASTRA_S), ASTRA_S)
+                if v and _ok_member(v[0], fact):
+                    with lock:
+                        for x in use:
+                            use[x] += v[1].get(x) or 0
+                        cost[0] += usd(model, v[1])
+                    self._seat(qid, k, s='done')
+                    return v[0], ai, v[1].get('model') or model
+                errs[f'{k}-api-{ai}'] = err or '칸이 틀림'
+                if err and not err.startswith(('ShapeError', '시간 넘김')):      # 키나 한도에 막힘: 한 시간은 다른 AI를 먼저
+                    self.rest[ai] = time.time() + 3600
+            self._seat(qid, k, s='fail')
+            return None, None, None
 
         def member(k, lens, focus):
-            self._seat(qid, k, ai='오퍼스', lens=lens, s='wait')
-            o = go(k, self._member(kind, lens, focus), user, MEMBER_TOK, MEMBER_S)
+            o, ai, mo = go(k, lens, self._member(kind, lens, focus), user, MEMBER_TOK, MEMBER_S)
             if o:
-                got[k] = {'seat': k, 'ai': 'claude', 'who': '오퍼스', 'model': model, 'lens': lens, 'out': o}
-            self._seat(qid, k, s='done' if o else 'fail')
+                got[k] = {'seat': k, 'ai': ai, 'who': AI_NAME[ai], 'model': mo, 'lens': lens, 'out': o}
         ths = [threading.Thread(target=member, args=(k, *v), daemon=True) for k, v in seats.items()]
         for th in ths:
             th.start()
         for th in ths:
-            th.join(MEMBER_S + 5)
+            th.join(MEMBER_S + ASTRA_S + 10)
         ms, fin = [got[k] for k in sorted(got)], None
         if not ms:
             return None
         if len(ms) > 1:
-            self._seat(qid, 'merge', ai='오퍼스', lens='하나로 모으기', s='wait')
             mu = '[질문]\n' + q + '\n\n[위원 의견]\n' + json.dumps([{'위원': m['lens'], **m['out']} for m in ms], ensure_ascii=False)
-            fin = go('merge', MERGE_SYS + motto_guide('wealth'), mu, MERGE_TOK, MERGE_S)
+            fin, ai, _ = go('merge', '하나로 모으기', MERGE_SYS + motto_guide('wealth'), mu, MERGE_TOK, MERGE_S)
             if fin:
-                fin['merged_by'] = '오퍼스'
-            self._seat(qid, 'merge', s='done' if fin else 'fail')
+                fin['merged_by'] = AI_NAME[ai]
         return ms, fin, use, cost[0]
 
     def _finish(self, qid, t0, via, mode, kind, ms, fin, use, cost, errs):
@@ -952,8 +1007,10 @@ def selftest():
     m = material(d, HUB, 'QQQ 더 사도 될까?', 'a1')
     assert m['asked'] == ['QQQ'] and m['holdings'][0]['w'] == 100.0, m
     # 가짜 모델로 협의체 한 바퀴
-    global call
-    real = call
+    global call, astra, claude_blocked
+    real = call, astra, claude_blocked
+    claude_blocked = lambda hub=HUB: False
+    astra = lambda *a: (_ for _ in ()).throw(RuntimeError('통로 없음'))
     calls = []
 
     def fake(key, model, system, user, mt, to):
@@ -1014,6 +1071,34 @@ def selftest():
         r2 = A.start('얼마야 QQQ', 'all')
         g2 = wait(A, r2)
         assert g2['status'] == '대기' and g2['note'] == WAIT_NOTE and 'RuntimeError x' in json.dumps(g2['err'], ensure_ascii=False), g2
+        assert A.server_ai() == '', A.rest      # 둘 다 막힘
+        assert A.resume() == 0 and A.resume(due=True) == 0      # 컴퓨터가 꺼져 있고 아직 때가 아님
+        # 클로드 키가 막혀도 서버의 아스트라가 답함. 옛 판에서 멈춘 질문도 스스로 이어짐(12/31)
+        seen = []
+
+        def fake_astra(system, user, mt, to):
+            seen.append(system[:10])
+            o, u = fake('', '', system, user, mt, to)
+            return o, {**u, 'model': 'gpt-astra', 'usd': 0.1}
+        old = jl(A._p(r2['id']))
+        old.pop('routes'), old.pop('srv_tries')
+        A._save({**old, 'tries': 1, 'mode': 'council', 'kind': 'judge'})
+        assert g['answer']['by'] == '오퍼스, API', g      # 아스트라가 막혔을 때는 오퍼스가 대신했음
+        astra, A.rest = fake_astra, {}
+        assert A.resume(due=True) == 1
+        g3 = wait(A, r2)
+        assert g3['status'] == '답함' and g3['via'] == 'api' and g3['answer']['by'] == '아스트라, API' and len(g3['answer']['council']) == 2 and len(seen) == 3, g3
+        assert A.server_ai() == '아스트라'
+        g4 = wait(A, A.start('QQQ 더 사도 될까?', 'a1', 'one'))
+        assert g4['answer']['by'] == '아스트라, API' and g4['answer']['council'] == [] and not g4['err'], g4
+        astra = lambda *a: (_ for _ in ()).throw(RuntimeError('y'))
+        r2 = A.start('얼마야 QQQ', 'all')
+        wait(A, r2)
+        st = jl(A._p(r2['id']))
+        assert st['srv_tries'] == 1 and not st.get('tries'), st
+        A._save({**st, 'next': 0, 'srv_tries': SRV_TRIES})
+        assert A.resume(due=True) == 0      # 서버에서만 끝없이 돌지 않음
+        A._save(st)
         D.on, D.bad = ('claude',), ()
         assert A.resume(due=True) == 0      # 아직 다시 해 볼 때가 아님
         assert A.resume() == 1 and wait(A, r2)['via'] == 'sub' and A.resume() == 0
@@ -1027,7 +1112,7 @@ def selftest():
         assert _shape('```json\n{"a":1}\n```') == {'a': 1}
         assert 'sk-ant-…' in why(RuntimeError('sk-' + 'ant-' + 'z9' * 4 + ' 거절'))
     finally:
-        call = real
+        call, astra, claude_blocked = real
     print(f'ask_api selftest 통과(재료 종목 {len(m["numbers"])}·가짜 호출 {len(calls)})')
     return 0
 

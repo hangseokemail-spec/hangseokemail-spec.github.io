@@ -10,6 +10,7 @@
   "gyeol":     {"on": true, "users": ["www-data"], "engines": ["claude"], "month_usd": 30, "day_calls": 400},
   "screen":    {"on": true, "users": ["seoks-radar"], "default": true, "engines": ["claude"], "month_usd": 30, "day_calls": 700},
   "pb":        {"on": true, "users": ["seoks"], "engines": ["claude"], "month_usd": 20, "day_calls": 200},
+  "wealth":    {"on": true, "users": ["seoks-radar"], "engines": ["openai"], "month_usd": 20, "day_usd": 4, "day_calls": 80, "allowed_models_by_path": {"/openai/v1/responses": ["gpt-6.3-astra"]}, "why": "자산관리사 질문. 집 컴퓨터와 노트북이 모두 못 답할 때만 아스트라가 답함(12/31). 석스님 본인만 씀. 부를 때 x-seoks-app: wealth"},
   "travel":    {"on": true, "users": ["seoks-travel"], "engines": ["claude"], "month_usd": 10, "day_calls": 60},
   "cards":     {"on": true, "users": ["seoks"], "engines": ["openai"], "month_usd": 60, "day_usd": 8, "day_calls": 1500, "why": "공개 자료를 많이 읽고 간추리는 일(12/30 07:20 본 계정 연산 줄이기). 부를 때 x-seoks-app: cards"},
   "search":    {"on": true, "users": ["seoks"], "engines": ["openai"], "month_usd": 5, "day_usd": 1, "day_calls": 1000,

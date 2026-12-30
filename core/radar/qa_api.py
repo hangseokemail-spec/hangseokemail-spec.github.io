@@ -1090,8 +1090,10 @@ def serve(store, port, allow_origin, gate=None, vault=None):
         asker = ASK.Asker(store.L, BOOK, ask_key, desk=DESK)
 
         def again():     # 다시 켜지며 끊긴 질문과 막혔던 질문을 스스로 이음
+            pause = 20      # 새 코드로 막 켜졌으면 바로 한 번
             while True:
-                time.sleep(300)
+                time.sleep(pause)
+                pause = 300
                 try:
                     asker.resume(due=True)
                 except Exception as e:  # noqa: BLE001
@@ -1615,7 +1617,7 @@ def serve(store, port, allow_origin, gate=None, vault=None):
             if path.endswith('/wealth/desk/state'):     # 지금 어느 길로 답하나(화면의 한 줄)
                 if gate is None or not self._authed():
                     return self._send(401, {'ok': False, 'error': '이 기기는 아직 잠금이 안 풀렸어요'})
-                return self._send(200, {'ok': True, **(DESK.state() if DESK else {'online': False, 'where': [], 'ais': []})})
+                return self._send(200, {'ok': True, **(DESK.state() if DESK else {'online': False, 'where': [], 'ais': []}), 'server': asker.server_ai() if asker else ''})
             if path.endswith('/wealth/push/key'):   # 웹 푸시 공개 키(VAPID public — 비밀 아님, push.py가 서버에서 만듦)
                 k = WPUSH.public_key(store.L) if WPUSH else None
                 return self._send(200 if k else 503, {'ok': bool(k), 'key': k} if k else {'ok': False, 'error': '알림 키가 아직 없음'})

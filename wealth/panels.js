@@ -661,7 +661,7 @@ export function answerCard(q) {
   const a = q.answer;
   if (!a && q.status === '생각 중' && (q.engine === 'api-2' || mins(q.at) < 10)) { /* 초 단위 시계와 AI마다 진행(app.js가 1초마다 시계만 고침) */
     const SAY = { wait: '보는 중', swap: '보는 중', done: '끝', fail: '답하지 못함' };
-    return `<p class="status"><b>${q.mode === 'one' ? '답을 쓰고 있어요' : '의논하고 있어요'}</b> <span class="num" data-askclock="${esc(q.at)}">0:00</span></p><ul class="td-seat">${arr(q.seats).map((x) => `<li><span class="td-tagc">${esc(x.ai || '')}</span><span>${esc(x.lens || '')}</span><span class="td-s${x.s === 'done' ? ' td-ok' : ''}">${x.s === 'swap' && x.own ? `${esc(x.own)} 대신 ` : ''}${SAY[x.s] || ''}</span></li>`).join('')}</ul>${q.via === 'api' ? '<p class="cap">컴퓨터가 꺼져 서버의 오퍼스가 답하고 있어요.</p>' : ''}`;
+    return `<p class="status"><b>${q.mode === 'one' ? '답을 쓰고 있어요' : '의논하고 있어요'}</b> <span class="num" data-askclock="${esc(q.at)}">0:00</span></p><ul class="td-seat">${arr(q.seats).map((x) => `<li><span class="td-tagc">${esc(x.ai || '')}</span><span>${esc(x.lens || '')}</span><span class="td-s${x.s === 'done' ? ' td-ok' : ''}">${x.s === 'swap' && x.own ? `${esc(x.own)} 대신 ` : ''}${SAY[x.s] || ''}</span></li>`).join('')}</ul>${q.via === 'api' && arr(q.seats).length ? `<p class="cap">서버의 ${esc([...new Set(arr(q.seats).map((x) => x.ai))].join(', '))}가 답하고 있어요.</p>` : ''}`;
   }
   if (!a) {
     const n = mins(q.at);
