@@ -2,20 +2,20 @@
 # 우르릉 사냥단 v0.9.0: 서버 프로그램(127.0.0.1:18410), 화면, 주소, 드라이브 기록 타이머. root로 한 번 돌린다. 다시 돌려도 된다(기록은 그대로)
 # 되돌리기는 server/SERVER.md 맨 아래
 set -euo pipefail
-H=677db43f409cb9350e66ca4501932a060f7219d3
-A=3d57fa66a5f2258ababa68dbcf39ac5f9169fa49ac8be985f9b339bb8894e9dd
+H=1c9b0a2a6befbda9dfeae8c37a6bc66ef0d47fa2
+A=8ab61eeba33e43d67c641ccb8db298b0c5e1df27961ef1a88fba2ee2eed32258
 N=294
-SERVER_FILES='ee84f4c1df70f1f24c751975540080170c901325f3a2a32d958a90d4c6f71584  server/SERVER.md
-4b878553f7ca075d5515acf4fbf55f41dda94cc76c77cd921e1e744715974476  server/admin.js
-4c8eb6fb9731fd62862bd7afdbadf267698338fdfd5362cb23164d9fed5ebb48  server/deploy/caddy-block.txt
-34c634650b95f4074d138aac539df8a6690e7b50c9ff0276425a267c66d77226  server/deploy/ururung-drive.service
-60f77c33c8faf24bcb511b6d4cb6f69287c5a9fdc34b6809544b1a0a606a2e8a  server/deploy/ururung-drive.sh
-7a799bc601947c7d69dd08e24747aa49a9228e6368b810b2f2e07337742d5229  server/deploy/ururung-drive.timer
-10ee3211884dc406f6f17866d4775559dfd7e5992bfc5166bb053c61c12a2c0d  server/deploy/ururung.service
-e6b94cabbf7a8809a0dc0f1e3e970cd691c97c11f3a59a445678c1be2e1f2e44  server/export.js
-9ff0be4e7e63adfb66ed1635794a700f5cdffe580f59fdd5ef0218956e127a2a  server/run.js
-c6a76b0aec2600e779c5a58848f8e8b4360f7ffa84330622c7aeab979063543d  server/server.js
-803b4eafb386e46f40c279b8ca05d236f76ae27f26948c8ebdd1637a04eba62c  server/test.js'
+SERVER_FILES='b49feed4f6afc00fef741a79e7a5e94b43dd3d77cac13073a9f4ca37611ef32c  server/SERVER.md
+71d698fa341e03e04dff692386dd430d4c23a6143864181d447b1ae3eb716c40  server/admin.js
+8609d284a8ece6ae0b56b28be293dce78aa871c6aefc71f18a7fbf93871c140f  server/deploy/caddy-block.txt
+064c82641342c94d8054e48416c15da144e30181773d8f5bcfcf6c001cc33089  server/deploy/ururung-drive.service
+7e9cdaa2783648db51b4ef9bf090a998c34027d8218ac3fc8d6470c311f13950  server/deploy/ururung-drive.sh
+c41d65694ebf6ddb15a197c95b94b721b35f63969166f3b1a9d86a21043e7cba  server/deploy/ururung-drive.timer
+e7647250b82721683e34b16581efd20ae74b252a064dcd2a97fe05ff258bb465  server/deploy/ururung.service
+6389042e32baff7097585a5be0db20771dd78b3c19b53a474344caee17c10c7d  server/export.js
+720e5dd7a4f7acaae73803fe5e733dd624af908371d7518d53329dce759e0daa  server/run.js
+41a5cb2d1e654d531a5029ceb1ecd65fa5ca54c9e392afbf70a95d8644073fd9  server/server.js
+87f77d3a8dc9169bdc147be416d32763f9e461322b70ad612c047c055db03447  server/test.js'
 U=https://raw.githubusercontent.com/hangseokemail-spec/hangseokemail-spec.github.io/$H/core/signal/game/files/ururung
 K=/opt/game/ururung; C=/etc/caddy/Caddyfile; TMPH=ururung.3-34-169-45.sslip.io; REAL=ururung.seoks.app
 [ "$(id -u)" = 0 ] || { echo NEED_ROOT; exit 1; }
