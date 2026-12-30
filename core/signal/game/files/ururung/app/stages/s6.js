@@ -1,6 +1,6 @@
 // 6번 스테이지 「먹빛 서고」: 책장 사이 한지 길 → 등잔 켜진 깊은 서고 → 먹실의 방. 바닥에 그어진 먹선을 쳐서 적 쪽으로 뒤집는다
 import * as THREE from 'three';import {tile} from '../ground.js';import {coverHero} from '../fx.js';
-import {G,X,DIFF,V,rnd,clamp,dirTo,fwd,angd,smooth} from '../state.js';import {S} from '../sound.js';import {ST,cx,hw,lim} from '../level.js';import {say,shout,num,boom,hurt,shake,hit,near} from '../combat.js';import {reg,aiming} from '../mobs.js';import {dash,leap} from '../brains.js';
+import {G,X,DIFF,V,rnd,clamp,dirTo,fwd,angd,smooth} from '../state.js';import {S} from '../sound.js';import {ST,cx,hw,lim} from '../level.js';import {say,shout,num,boom,hurt,shake,hit,near} from '../combat.js';import {reg,aiming,KIND} from '../mobs.js';import {dash,leap} from '../brains.js';
 import {zoned,breath} from './zones.js';import {more} from './more.js';import {library,inkShadows,land,heap,gateMake,free,earth,tome,roll,mouth,inkpot,sliding,stackM,lampM,flame} from '../nature6.js';import {edge} from './props.js';import {Boss} from './s6boss.js';
 // ---------- 도우미 ----------
 // [모양, 빛깔] 여럿을 한 덩어리로
@@ -33,8 +33,54 @@ const pounce=dash({reach:6,len:6,w:1.6,T:.8,sp:16,rest:1.25,open:.7});
 reg('cat',{m:'cat',hp:38,tint:'#ffffff',cr:[.22,0,.6,-.3],init(m){m.hd=1;for(const q of m.mts){const f=q.onBeforeCompile;q.transparent=true;Object.assign(q,coverHero);q.userData.hd={value:1};q.onBeforeCompile=s=>{f(s);s.uniforms.hd=q.userData.hd;s.fragmentShader=s.fragmentShader.replace('#include <common>','#include <common>\nuniform float hd;').replace('#include <map_fragment>','#include <map_fragment>\ndiffuseColor.a=mix(hd,1.,smoothstep(.16,.4,max(diffuseColor.r,diffuseColor.g)));')};q.customProgramCacheKey=()=>'inkcat'}},
  think(m,dt,d,a){pounce(m,dt,d,a);if(m.st=='go'&&d>2.2)m.v.lerp(fwd(a+Math.sin(G.t*1.1+m.ph)*1.5,3.4),Math.min(1,dt*4))},
  tick(m,dt){const lit=lampT>0,h=!m.on||lit||m.st!='go'||m.open>0||m.flash>.1?1:.16;m.hd+=(h-m.hd)*Math.min(1,dt*(h==1?16:3));for(const q of m.mts){q.userData.hd.value=m.hd;q.userData.u.rim.value.copy(lit?CREAM:COOL)}if(m.hd<.5&&Math.random()<.08)X.fx.p(m.pos.x+rnd(-.4,.4),rnd(.1,.7),m.pos.z+rnd(-.4,.4),0,.6,0,.6,.45,'#2a2f52',0)}});
+// 머리부터 발까지, 몸 앞을 가린 종이만 점으로 남긴다
+const paperBones=['Head','neck','Hips','LeftFoot','RightFoot'],paperSee={value:paperBones.map(()=>V())};
+const paperBox={value:new THREE.Vector4()};
+let paperFrame=-1;
+function paperView(rn,scene,cam){
+ if(paperFrame===rn.info.render.frame)return;
+ paperFrame=rn.info.render.frame;
+ const me=X.me,box=paperBox.value;
+ if(!me?.g.visible||G.mode!='fight'){box.z=0;return}
+ // 한 화면에 한 번만 뼈를 비춰 보고, 먼 종이는 바로 거른다
+ box.set(Infinity,-Infinity,0,me.h);
+ for(let i=0;i<paperBones.length;i++){
+  const p=paperSee.value[i].setFromMatrixPosition(me.bones[paperBones[i]].matrixWorld).applyMatrix4(cam.matrixWorldInverse).negate();
+  if(!i)p.y-=me.h*.11;
+  p.x/=p.z;p.y/=p.z;
+  const r=me.h*.21/p.z;
+  box.x=Math.min(box.x,p.x-r);box.y=Math.max(box.y,p.x+r);box.z=Math.max(box.z,p.z)
+ }
+}
+function paper(m){
+ m.b.traverse(o=>{
+  if(!o.isMesh||!m.mts.includes(o.material))return;
+  o.onBeforeRender=paperView;
+  const q=o.material;
+  const skin=q.onBeforeCompile,key=q.customProgramCacheKey();
+  q.customProgramCacheKey=()=>'paper'+key;
+  q.onBeforeCompile=s=>{skin(s);s.uniforms.paperSee=paperSee;s.uniforms.paperBox=paperBox;
+   s.fragmentShader=s.fragmentShader.replace('void main() {',`
+    uniform vec3 paperSee[5];
+    uniform vec4 paperBox;
+    float cover(vec3 a,vec3 b,float ra,float rb){
+     vec2 p=vViewPosition.xy/vViewPosition.z-a.xy,d=b.xy-a.xy;
+     float t=clamp(dot(p,d)/max(dot(d,d),1e-7),0.,1.),z=mix(a.z,b.z,t);
+     float r=length(p-d*t)*z/(paperBox.w*mix(ra,rb,t));
+     return (1.-smoothstep(.68,1.,r))*smoothstep(0.,.18,z-vViewPosition.z);
+    }
+    void main() {
+    float x=vViewPosition.x/vViewPosition.z;
+    if(vViewPosition.z<paperBox.z&&x>paperBox.x&&x<paperBox.y){
+     float k=max(cover(paperSee[0],paperSee[1],.2,.12),cover(paperSee[1],paperSee[2],.12,.15));
+     k=max(k,max(cover(paperSee[2],paperSee[3],.13,.085),cover(paperSee[2],paperSee[4],.13,.085)));
+     if(.75*k>fract(dot(floor(gl_FragCoord.xy),vec2(.5,.25)))+.05)discard;
+    }`)
+  }
+ })
+}
 // 종이학: 내리꽂다가 한 번 꺾는다. 꺾을 자리와 길도 함께 보인다
-reg('crane',{m:'crane',hp:27,tint:'#d63a45',fly:1.2,cr:[.22,0,.62,-.16],
+reg('crane',{m:'crane',hp:27,tint:'#d63a45',fly:1.2,cr:[.22,0,.62,-.16],init:paper,
  think(m,dt,d,a){if(m.st=='go'){m.yaw+=angd(a,m.yaw)*Math.min(1,dt*7);const q=d>5.4?4.6:d<3.2?-3.2:1.2;m.v.lerp(fwd(a+Math.sin(G.t*.9+m.ph)*1.3,q),Math.min(1,dt*3));if(m.t<=0)if(d<7.5&&aiming()<Math.min(4,ST.cap)){const k=Math.random()<.5?1:-1;m.st='aim';m.t=.85;m.d1=a+k*.42;const p1=m.pos.clone().add(fwd(m.d1,4));p1.y=0;lim(p1,.4);m.d2=dirTo(p1,X.me.pos);if(p1.distanceTo(X.me.pos)<1)m.d2=m.d1-k*1.1;m.w=[...X.fx.warn('line',m.pos.clone(),m.d1,1.8,4,.85),...X.fx.warn('line',p1,m.d2,1.8,4,1.15),...X.fx.warn('circle',p1,0,.9,0,.95)];S.flap()}else m.t=.35}
   else if(m.st=='aim'){m.yaw=m.d1;m.pitch=-.35;m.v.multiplyScalar(.82);m.dive=1.2;if(m.t<=0){m.st='rush';m.leg=0;m.t=.25;S.dodge()}}
   else{const y=m.leg?m.d2:m.d1;m.yaw=y;m.pitch=.35;m.dive=.45;m.v.copy(fwd(y,16));if(Math.random()<.6)X.fx.p(m.pos.x,m.y+.3,m.pos.z,0,0,0,.3,.4,'#fff1d4');if(d<1.15)hurt(m.pos);if(m.t<=0){if(!m.leg){m.leg=1;m.t=.25;S.dodge();X.fx.ring(m.pos,1.2,'#fff1d4',.25,.6)}else{m.w=null;m.st='go';m.t=1.5*rnd(.85,1.15);m.open=.6;m.pitch=0;m.dive=1;m.v.multiplyScalar(.2)}}}},
@@ -53,6 +99,7 @@ reg('brush',{m:'brush',hp:85,tint:'#ffffff',heavy:1,cr:[.24,.24,.62,-.2],
 const SH=[63.5,67.5,71.5,75.5,79.5,83.5],BK=[109.5,113.5,117.5,121.5];
 let cd=0,lampSay=0;
 more(6);
+KIND.cfan.init=paper;
 export default zoned({no:6,name:'먹빛 서고',bgm:'bgm6',files:['cat','crane','worm','brush','snake','snakeb','rock','jar','gate'],par:300,cap:4,
  curve:u=>2.5*Math.sin(u/15+3.4)+.8*Math.sin(u/6.8),door:155.5,spring:149,mid:88,springColor:0xffd98a,
  zones:[
