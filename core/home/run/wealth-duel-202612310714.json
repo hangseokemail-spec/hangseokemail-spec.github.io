@@ -1,0 +1,10 @@
+{
+ "job": "wealth-duel",
+ "why": "watch",
+ "slot": "",
+ "slot_date": "",
+ "changed": [
+  "hangseokemail-spec.github.io@main:core/wealth/duel.py"
+ ],
+ "at": "2026-12-31T07:15:36+09:00"
+}
