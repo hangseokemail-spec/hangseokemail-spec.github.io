@@ -474,6 +474,7 @@ dialog,#main{word-break:keep-all}
 .edit-open,.edit-actions button{margin-left:12px}
 .edit-actions .remove{color:var(--sell);margin-left:0}
 .edit-actions td,.edit-grid .edit-add{padding:5px 0}
+.edit-add:has(>[data-add]:not([hidden])){position:sticky;bottom:0;background:#fff}
 .edit-fields{display:flex;align-items:center;gap:8px;margin:5px 0}
 .edit-options button{display:block;width:100%;border-top:1px solid var(--hair);text-decoration:none}
 @media(min-width:1100px){
