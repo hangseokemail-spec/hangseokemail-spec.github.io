@@ -88,11 +88,29 @@ def run_us_close(k, o):
     print('신고가·신저가', summary, '못 받음', len(f))
 
 
+def news_pages(k, n=3):
+    """해외 뉴스 제목. 이 API만 목록이 output2가 아니라 outblock1에 온다(한투 공식 예제 news_title.py).
+    12/30까지 output2를 읽어 한 달 내내 0건이었다. 이어 받기는 같은 물음에 tr_cont='N'."""
+    rows, seen, cont = [], set(), ''
+    p = {'INFO_GB': '', 'CLASS_CD': '', 'NATION_CD': '', 'EXCHANGE_CD': '', 'SYMB': '', 'DATA_DT': '', 'DATA_TM': '', 'CTS': ''}
+    for _ in range(n):
+        j = k.get('HHPSTH60100C1', p, tr_cont=cont)
+        for r in j.get('outblock1') or []:
+            key = r.get('news_key') or (r.get('data_dt'), r.get('data_tm'), r.get('title'))
+            if key not in seen:
+                seen.add(key)
+                rows.append(r)
+        if j.get('_next') not in ('M', 'F'):
+            break
+        cont = 'N'
+    return rows
+
+
 def run_us_news(k, o):
     f = []
-    r = safe(lambda: pages(k, 'HHPSTH60100C1', {'INFO_GB': '', 'CLASS_CD': '', 'NATION_CD': '', 'EXCHANGE_CD': '', 'SYMB': '',
-                                                 'DATA_DT': '', 'DATA_TM': '', 'CTS': ''}, 3), f, 'news')
-    rows = r[1] if r else []
+    rows = safe(lambda: news_pages(k), f, 'news') or []
+    if not rows and not f:
+        f.append('news 0건(답은 왔는데 비었음)')   # 빈 값을 '못 받음 없음'으로 적지 않는다
     o.put('us_news', today(), rows, failed=f)
     print('해외 뉴스 제목', len(rows))
 
