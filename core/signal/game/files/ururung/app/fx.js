@@ -1,6 +1,6 @@
 // 이펙트: 입자, 베기 궤적, 고리, 돌조각, 위험 표시
 import * as THREE from 'three';
-import {Stones,stoneColors} from './stone.js';import {quake} from './quake.js';
+import {X} from './state.js';import {Stones,stoneColors} from './stone.js';import {quake} from './quake.js';
 const tex=(w,h,f)=>{const c=document.createElement('canvas');c.width=w;c.height=h;f(c.getContext('2d'),w,h);const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;return t};
 // 붓 자국, 갈라진 흙, 빛기둥 그림(만드는 코드 art/fxtex.py). 읽기 전에는 빈 그림이라 아무것도 그리지 않는다
 const pic=(n,rep)=>{const t=new THREE.TextureLoader().load('assets/'+n+'.webp',t=>{t.needsUpdate=true});t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=4;if(rep)t.wrapS=THREE.RepeatWrapping;return t};
