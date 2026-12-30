@@ -1,6 +1,6 @@
 {
  "v": 1,
- "made": "2026-12-30T21:52+09:00",
+ "made": "2026-12-31T05:58+09:00",
  "_설명": "지수 편입·편출·정기 변경 발표(최근 4일) — core/data/index_watch.py(서버 index-watch). 브리프는 그 판 기준 36시간 안 발표를 핫이슈에 반드시 싣는다(RUN-front 맨 위 상자·checks.py index_check). tickers는 (Nasdaq: X)·(NYSE: X) 꼴만.",
  "items": [
   {
@@ -64,6 +64,22 @@
    "pub_seen": "2026-12-30T04:00+09:00"
   },
   {
+   "id": "ix:e56c0f237e78",
+   "index": "S&P 500",
+   "indexes": [
+    "S&P 500"
+   ],
+   "tier": "major",
+   "kind": "편입",
+   "title": "Why Is Flex (NASDAQ:FLEX) Spinoff Axiom Joining the S&P 500 on January 4?",
+   "link": "https://news.google.com/rss/articles/CBMiqAFBVV95cUxQSVo1cWJhdERBTnVKWUJxbFF3Z3lJcTF1Y3lRTEZvRDFGTHBBcXAwSXRJOTZBc1dzYjR0aVdiLTFmNzU5ekZlSG9XQkdvRWoyZVZOVDNLN0Fja1BfZjhiQXhFSGlGX1lnNmdiV3JuYW9lY2s5ZTc4NlVQcmZzQ0I3cXBfMlFSYXJrdzJTMjNJd0hfajFNV3E2eFEtbUxKb1VMRUdsR19sTkU?oc=5",
+   "src": "kalkine.com",
+   "pub": "2026-12-30T01:54+09:00",
+   "tickers": [
+    "FLEX"
+   ]
+  },
+  {
    "id": "ix:0315534039e3",
    "index": "S&P 500",
    "indexes": [
@@ -89,6 +105,34 @@
    "link": "https://news.google.com/rss/articles/CBMinwFBVV95cUxQdTJjWS1RMDJHR1RlZHdRcm5xWlluYUt5Z1JTeGI0MW1PSnRvRWRRZTdDRkVWTVZwWU5laUJJRXpNSl8za1NybE1vQmdmQmUwaG5rbTdGaGZoaVcydkgzNkg3OU9YZWNHZGFvbU5BVVMtdjNEUTYxUXNVRDFqUnNhbUo0TlN1Z0hFajZXVjdDUUNNY0NGc3lGaU80OW5MbVU?oc=5",
    "src": "Nacionale",
    "pub": "2026-12-30T01:29+09:00",
+   "tickers": []
+  },
+  {
+   "id": "ix:86215de52806",
+   "index": "Russell",
+   "indexes": [
+    "Russell"
+   ],
+   "tier": "minor",
+   "kind": "편입",
+   "title": "Relmada Therapeutics joins Russell 2000 and 3000 Indexes",
+   "link": "https://news.google.com/rss/articles/CBMiugFBVV95cUxNZ0lydktPVWJDWXdULV9veXB4QmhKSm9JWlhRMXVqbzVFbXUtQm5mS3JhWTBtWFEzUkM0RHVaR0FDQXRLWl9HRkc1MnVNMnEtTWhGU3FhYkZRby10aEI3elRCNzd3YnhRR0l4eVYzTFd0Qk5pZkYyclpadnd6RXRBckFDejZ4dzE1VnM0ekg4ZHN3dEp0ZmVVc1A1RFZLTWdScXM4djJCTDUzZDFRenBocHpSdTVUVGlwdnc?oc=5",
+   "src": "scanx.trade",
+   "pub": "2026-12-30T00:15+09:00",
+   "tickers": []
+  },
+  {
+   "id": "ix:77eb02795619",
+   "index": "S&P 500",
+   "indexes": [
+    "S&P 500"
+   ],
+   "tier": "major",
+   "kind": "편입",
+   "title": "Axiom Joins S&P 500 as IonQ Enters MidCap 400",
+   "link": "https://news.google.com/rss/articles/CBMijwFBVV95cUxOdW5nT1huODJhU0IzMEZiMjRKVGpQamFoRnpXS1dXNmFhdmhRX29Oek5lOGRGNE1SWTk3c2VSb09FR0NZVUZ2N3RadGJQdTUxQWREYnNnTjZ4N0dkNG1Vcl8wN0dEdGlucmdmeFU0S0lQRU9ZV0djUHhnUXkzdUVJN05NX0ZWdmVYc2MteFo5VQ?oc=5",
+   "src": "grafa.com",
+   "pub": "2026-12-29T22:08+09:00",
    "tickers": []
   },
   {
@@ -147,20 +191,6 @@
    "link": "https://news.google.com/rss/articles/CBMinAFBVV95cUxOUF9hVENFTHdaamxXcnVnSmhrcG9UWDh2X1dNV2hFVVl3MTgyejkxYU94RHY5UFdjNkJSVEFOSkl3a0ZONExQMjZrYktxbDZWV0JhYXJIUVlTbW1xcGk5NUh0SHJ0cGJRcG0wbGpXUU8ycHJUWDRtWk83TVRuR09Sd0JNcGJ2bkRwQ1U2Q2pSVjNORGVsXzMzYU05Z0I?oc=5",
    "src": "AskTraders.com",
    "pub": "2026-12-29T17:37+09:00",
-   "tickers": []
-  },
-  {
-   "id": "ix:77eb02795619",
-   "index": "S&P 500",
-   "indexes": [
-    "S&P 500"
-   ],
-   "tier": "major",
-   "kind": "편입",
-   "title": "Axiom Joins S&P 500 as IonQ Enters MidCap 400",
-   "link": "https://news.google.com/rss/articles/CBMijwFBVV95cUxOdW5nT1huODJhU0IzMEZiMjRKVGpQamFoRnpXS1dXNmFhdmhRX29Oek5lOGRGNE1SWTk3c2VSb09FR0NZVUZ2N3RadGJQdTUxQWREYnNnTjZ4N0dkNG1Vcl8wN0dEdGlucmdmeFU0S0lQRU9ZV0djUHhnUXkzdUVJN05NX0ZWdmVYc2MteFo5VQ?oc=5",
-   "src": "grafa.com",
-   "pub": "2026-12-29T17:13+09:00",
    "tickers": []
   },
   {
@@ -316,8 +346,8 @@
    "tier": "major",
    "kind": "정기 변경",
    "title": "Axiom Solutions to join S&P 500 as IonQ enters MidCap 400 in index reshuffle",
-   "link": "https://news.google.com/rss/articles/CBMilgFBVV95cUxOUVl2OW80dDlOS0VfX2VEUUdKY1VENG1JQ093VmktNjQxUGx0Y1czU2YwSzFfdDA3TTVWcWNwLXliY3RhV2VOUGNYQTU0TUVLdTNXbW9raWFpNGNmT1Z5dEQwY09weFZBczZfZVM4ekFWdHdIZ0poc2p1WlhRMVZsUjRBY2NvTGcwc2pCd2F4cy14aTB0U2c?oc=5",
-   "src": "Yahoo Finance",
+   "link": "https://news.google.com/rss/articles/CBMizAFBVV95cUxQMmxTY3lKa09aaXZlenpieDNwSW1YRDJ1WkNCbTBzRUZIamhIZmpaMGNpd1djTlBGSU5iUkNRV0x0bEE0WDJZZ2NYQVJLYkxFWUFYbFVTVDRIU0I0dzEzcjZtZHBBVHZGRDhPR3ZRTm51MTFPem1mOXFKcDI4SWwzSHAyTVJDM183eXRZUkZ6N015c3hKUGY1THY2a2NRME9rV29NLXB0bmtQakZCa2ZzRzBRcGhLcnVyTWdRT0psWTFnYlBMZWdGck0tcXM?oc=5",
+   "src": "Investing.com",
    "pub": "2026-12-29T07:51+09:00",
    "tickers": []
   },
@@ -351,54 +381,6 @@
    "src": "marketscreener.com",
    "pub": "2026-12-29T07:31+09:00",
    "tickers": []
-  },
-  {
-   "id": "ix:aca23acad27c",
-   "index": "S&P 500",
-   "indexes": [
-    "S&P 500"
-   ],
-   "tier": "major",
-   "kind": "편입",
-   "title": "SpaceX, worth about $2 trillion, cannot join the S&P 500 before June 12, 2027",
-   "link": "https://news.google.com/rss/articles/CBMioAFBVV95cUxOSUVnSWpTWGhHMGJDLXpENU5KSjdIX3BBeWQ2VUFCMUZLODV4R2JzNzZXOE52aGpVbGk5VnI5RVU2M0lVSDVLMXV4SDN2aDZXRU9zVE1nVnZwemFfdDQ5bmhEVUJubUVUeEY2dHJfUms5M1NnTXpmWVBpdG1obF94STgxRlpudTNycjVyVlk2ZWNhN1pZeVhodWliUDQ1Q3B4?oc=5",
-   "src": "PrimeXBT",
-   "pub": "2026-12-19T05:08+09:00",
-   "tickers": [],
-   "rerun_of": "ix:3e9c132e4743",
-   "pub_seen": "2026-12-27T05:02+09:00"
-  },
-  {
-   "id": "ix:df72805e9b51",
-   "index": "Nasdaq-100",
-   "indexes": [
-    "Nasdaq-100"
-   ],
-   "tier": "major",
-   "kind": "편입·편출",
-   "title": "Anthropic Joins Nasdaq 100 as CoreWeave Exits Index",
-   "link": "https://news.google.com/rss/articles/CBMickFVX3lxTE1mdEFVNktNRGwtX1Fod09KYk02UlA5SVBfVlBqeXNkeW93aW1tMF9weG1Wa0NwWmhPcWstRVFXdjFNLTZsZDl3bkJoM2liSUpyeFRFSUg4M3F2Z0Rkd3RZZV80MFZCLVRPU0hRUXZ2Y093dw?oc=5",
-   "src": "BeritaJejaring.co.id",
-   "pub": "2026-12-16T21:46+09:00",
-   "tickers": [],
-   "rerun_of": "ix:4235cda01f10",
-   "pub_seen": "2026-12-26T23:54+09:00"
-  },
-  {
-   "id": "ix:9160fa4ba93e",
-   "index": "Nasdaq-100",
-   "indexes": [
-    "Nasdaq-100"
-   ],
-   "tier": "major",
-   "kind": "편입·편출",
-   "title": "Anthropic Enters Nasdaq-100 as CoreWeave Exits",
-   "link": "https://news.google.com/rss/articles/CBMiZ0FVX3lxTFBWTndEcm8zSkpSWUVFY3l0bHNzZXlWckhpbVhnbzhoMXA1dmFWcTVqWUc0Rnh2YW0xUTFsZkRHX0UyOFNPVDN2RXFrZXFDeVFVbkE4bEszSGtzU1o5TDZJSm1GaDMzSTQ?oc=5",
-   "src": "Peradaban.id",
-   "pub": "2026-12-16T21:46+09:00",
-   "tickers": [],
-   "rerun_of": "ix:4235cda01f10",
-   "pub_seen": "2026-12-26T23:47+09:00"
   }
  ],
  "seen": [
@@ -1818,28 +1800,50 @@
     "jumps"
    ],
    "pub": "2026-12-30T11:42+09:00"
+  },
+  {
+   "id": "ix:86215de52806",
+   "index": "Russell",
+   "sig": [
+    "relmada",
+    "therapeutics"
+   ],
+   "pub": "2026-12-30T00:15+09:00"
+  },
+  {
+   "id": "ix:e56c0f237e78",
+   "index": "S&P 500",
+   "sig": [
+    "$FLEX",
+    "axiom",
+    "flex",
+    "january",
+    "spinoff",
+    "why"
+   ],
+   "pub": "2026-12-30T01:54+09:00"
   }
  ],
  "status": {
-  "at": "2026-12-30T21:52+09:00",
+  "at": "2026-12-31T05:58+09:00",
   "ok": true,
-  "raw": 274,
+  "raw": 272,
   "calls": {
    "google": 11,
    "PR Newswire": 1,
    "GlobeNewswire": 1
   },
   "src": {
-   "gn:\"set to join S&P 500\"": 17,
-   "gn:\"S&P 500\" index changes": 31,
-   "gn:\"join the S&P 500\"": 23,
+   "gn:\"set to join S&P 500\"": 15,
+   "gn:\"S&P 500\" index changes": 34,
+   "gn:\"join the S&P 500\"": 22,
    "gn:\"Nasdaq-100\" annual reconstitution": 5,
-   "gn:\"added to the Nasdaq-100\"": 8,
+   "gn:\"added to the Nasdaq-100\"": 6,
    "gn:\"join the Nasdaq-100\"": 10,
    "gn:\"Dow Jones Industrial Average\" change join replace": 4,
-   "gn:Russell reconstitution": 8,
+   "gn:Russell reconstitution": 9,
    "gn:\"S&P MidCap 400\" \"S&P SmallCap 600\" join": 23,
-   "gn:\"S&P Dow Jones Indices\" site:prnewswire.com": 5,
+   "gn:\"S&P Dow Jones Indices\" site:prnewswire.com": 4,
    "gn:Nasdaq-100 site:globenewswire.com": 100,
    "PR Newswire": 20,
    "GlobeNewswire": 20
