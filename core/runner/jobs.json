@@ -9658,7 +9658,9 @@
    ],
    "late_why": "12/22 A 신선도: late_ok 5라 07:25(agent-tasks 큰 자리 9분)·07:45(prices-daily 9분) 칸이 사라지고 08:05에야 돎 — 12분(다음 칸 전)",
    "own_clone": "watch",
-   "own_clone_why": "12/23 금융 신선도: 07:37~08:19 허브 저장소 잠금을 ta-build(10분 초과)·prices-daily(15분)·chart-daily(15분 초과)가 잇달아 쥐어 precheck 07:45·08:05·08:12 칸이 사라지고 fresh-gate 08:15 칸이 08:19에 돎. 따로 한 벌(watch, signal-watch·workroom-state와 같은 짧은 작업 몫)로 긴 허브 작업을 기다리지 않게. 올림은 theirs라 겹쳐도 안전."
+   "own_clone_why": "12/23 금융 신선도: 07:37~08:19 허브 저장소 잠금을 ta-build(10분 초과)·prices-daily(15분)·chart-daily(15분 초과)가 잇달아 쥐어 precheck 07:45·08:05·08:12 칸이 사라지고 fresh-gate 08:15 칸이 08:19에 돎. 따로 한 벌(watch, signal-watch·workroom-state와 같은 짧은 작업 몫)로 긴 허브 작업을 기다리지 않게. 올림은 theirs라 겹쳐도 안전.",
+   "enabled": false,
+   "fin_stop": "2026-12-30T22:55+09:00"
   },
   {
    "name": "newhigh-keep",
@@ -9755,7 +9757,9 @@
    "skip_if": "test -f \"core/brief/locked/$(TZ=Asia/Seoul date +%F).json\" || test -f \"core/brief/editions/$(TZ=Asia/Seoul date +%F).json\"",
    "skip_on": [
     "cron"
-   ]
+   ],
+   "enabled": false,
+   "fin_stop": "2026-12-30T22:55+09:00"
   },
   {
    "name": "brief-lock-deadline",
@@ -9946,7 +9950,9 @@
       "core/publish/ok/brief-*.json"
      ]
     }
-   ]
+   ],
+   "enabled": false,
+   "fin_stop": "2026-12-30T22:55+09:00"
   },
   {
    "name": "brief-live-check",
@@ -9973,7 +9979,9 @@
    "where_why": "브리프 공개 작업과 같은 줄에서 바로 뒤에 봄. 코드만(토큰 0)",
    "mem_mb": 30,
    "mem_src": "추정(표준 라이브러리)",
-   "note": "12/29 fresh-map을 끈 동안 브리프가 08:27에 나갔는지 한 번 보고, 안 나갔을 때만 텔레그램으로 알림"
+   "note": "12/29 fresh-map을 끈 동안 브리프가 08:27에 나갔는지 한 번 보고, 안 나갔을 때만 텔레그램으로 알림",
+   "enabled": false,
+   "fin_stop": "2026-12-30T22:55+09:00"
   },
   {
    "name": "brief-late-audit",

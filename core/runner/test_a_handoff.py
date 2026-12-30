@@ -14,6 +14,7 @@ def hub(until, twin=False):
     os.makedirs(os.path.join(d, 'core', 'a'))
     os.makedirs(os.path.join(d, 'core', 'b', 'inbox', 'done'))
     real = json.load(open(REAL, encoding='utf-8'))
+    real['jobs'] += real.pop('brief_stopped', [])   # 12/30 밤 브리프를 멈춤. 다시 켤 때도 이 규칙이 맞는지 계속 본다
     real['jobs'] += real.pop('fin_stopped', [])   # 금융 멈춤(core/tools/fin_stop.py) 중에도 장치는 전체 표로 시험
     if not twin:   # 이어받기 몫(12/29)은 13)에서 따로 본다
         real['jobs'] = [j for j in real['jobs'] if j.get('if') != 'a_low']
@@ -303,7 +304,7 @@ use(d, 60, '2027-01-02T08:00:00')
 assert mine('2027-01-03T10:30') == []; ok += 1      # 정해진 일요일 넘김만으로는 A 스레드 일을 또 하지 않음
 H.write_limit(d, None, None, '손으로 끔', '전략실', t('2027-01-03T11:00')); use(d, 1, '2027-01-03T11:30:00')
 assert H.usage_check(d, H.watch_conf(d), json.load(open(os.path.join(d, 'core', 'a', 'LIMIT.json'))), False, t('2027-01-03T11:35')) is None; ok += 1
-J = [j for j in H.expand(json.load(open(REAL, encoding='utf-8'))['jobs']) if j['id'] in NEW]
+J = [j for j in H.expand((lambda h: h['jobs'] + h.get('brief_stopped', []))(json.load(open(REAL, encoding='utf-8')))) if j['id'] in NEW]
 b = H.body(J[0], t('2026-12-31T07:20'), t('2026-12-31T07:20'), t('2027-01-04T20:00'))
 assert len(J) == 10 and '- 실행: B만' in b and 'command/twin/이어받기.md' in b; ok += 1
 # 14) A에 연산이 남아 있어도 B가 하던 일을 잇는 때(12/30)

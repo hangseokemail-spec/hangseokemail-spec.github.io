@@ -2,6 +2,11 @@
 
 석스님 말씀: "모든 금융과 관련된 앱 다 멈춰. 다시 시작하는거야", "금융과 관련된 모든 일을 멈추고 전면 재검토해서 다시 가자". 화면, 자료, 기록, 코드는 그대로 두고 저절로 도는 것만 껐다.
 
+## 브리프 멈춤 (2026-12-30 22:48, 이 절이 아래보다 먼저)
+석스님 "브리프를 가판대에서 내리고 내일 해야 할것들 다 멈춰.. 이거 틀을 좀 다시 짜야겠다", "금융데이터 수집을 코드로 하는건 그대로 유지하고". 지난 호와 주소, 자료 받기는 그대로 둔다. 새 말씀이 있을 때만 되살린다.
+- 멈춘 것: 서버 작업 brief-precheck, brief-lock, brief-release, brief-live-check. 넘김표의 brief-daily, brief-study(`brief_stopped`로 옮김). 깃허브 작업 brief-safari.yml. 공개는 core/publish/stop/brief.json이 막는다. 가판대 카드는 projects.json의 `hidden`.
+- 되살리기: `fin_stop.py on --names brief-precheck,brief-lock,brief-release,brief-live-check`, HANDOFF.json의 `brief_stopped`를 `jobs`로, stop/brief.json 지우기, `hidden` 지우기, `gh api -X PUT repos/<저장소>/actions/workflows/brief-safari.yml/enable`.
+
 ## 자료 받기는 끄지 않는다 (2026-12-30 09:34 석스님 "정보 막으면 다 받아 이제", 이 절이 아래보다 먼저)
 앱을 멈출 때 자료 받기까지 꺼서 12/30 브리프가 옛 시세로 막혔다. 그래서 자료를 받기만 하는 작업은 앱이 멈춰도 계속 돈다.
 - 목록과 '비면 막히는 것'은 `feeds.json` 한 곳. `fin_stop.py off`는 이것을 끄지 않고, 서버 작업 watchdog이 30분마다 꺼진 것을 찾아 편지와 텔레그램으로 알린다.
