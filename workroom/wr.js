@@ -1193,7 +1193,7 @@ if (SR && !MONITOR_ONLY) {
 async function getJSON(u) { const r = await fetch(u + (u.includes('?') ? '&' : '?') + 't=' + Date.now(), { cache: 'no-store' }); if (!r.ok) throw new Error(r.status); return r.json(); }
 async function loadState() {
   try { const d = await getJSON(STATE_URLS[LOCAL ? 1 : 0]); if (d && d.members) { srcErr = ''; return d; } srcErr = '상태가 비어 있음'; }
-  catch (e) { srcErr = e.message === '401' ? '잠금이 풀림 — 새로 고쳐 비밀번호를 넣어 주세요' : '서버 답 없음'; }
+  catch (e) { srcErr = e.message === '401' ? '로그인이 풀림' : '서버가 바쁨'; if (e.message === '401' && !LOCAL) door('lock'); }
   return null;
 }
 /* 끝났거나 소식이 끊긴 친구는 곧장 휴게실로(12/18 석스님 "끝나고 거기 남으면 안 됨").
@@ -1593,23 +1593,30 @@ async function start() {
 }
 
 /* ---------- 잠금(실적 레이더와 같은 비밀번호·쿠키) ---------- */
-async function gate() {
-  if (LOCAL) return start();
-  let ok = false;
-  try { const r = await fetch('/api/radar/me', { credentials: 'same-origin', cache: 'no-store' }); ok = r.ok && (await r.json()).unlocked; } catch (e) { $('#lockmsg').textContent = '잠금 서버에 연결하지 못했어요 — 잠시 뒤 다시 열어 주세요'; }
-  if (ok) return start();
-  $('#lock').hidden = false; setTimeout(() => $('#pw').focus(), 80);
+const Door = window.SeoksDoor;
+let opened = false, retry = null, held = '';   // held: 서버가 바빠 확인하지 못한 비밀번호(이 화면을 닫으면 사라짐)
+function door(s, say) {
+  const busy = s === 'busy' || s === 'net', L = $('#lock');
+  if (s === 'open') { held = ''; $('#pw').value = ''; L.hidden = true; if (opened) poll(false); else { opened = true; start(); } return; }
+  const was = L.hidden || L.classList.contains('busy');
+  L.hidden = false; L.classList.toggle('busy', busy);
+  $('#lockp').textContent = busy ? Door.SAY[s] : opened ? '로그인이 풀렸습니다.\n비밀번호를 한 번 다시 넣어 주세요.' : '실적 레이더, 자산관리사와 같은 비밀번호입니다.\n한 번 열면 이 기기는 1년 동안 묻지 않습니다.';
+  $('#lockb').textContent = busy ? '지금 다시 열기' : '들어가기'; $('#lockmsg').textContent = say || '';
+  if (busy) retry ??= Door.again(async r => { if (r === 'busy' || r === 'net') return door(r); retry = null; if (r === 'lock' && held) return knock(held); door(r); });
+  else if (was) setTimeout(() => $('#pw').focus(), 80);
 }
+async function knock(pw) {
+  const r = await Door.enter(pw);
+  held = r.s === 'busy' || r.s === 'net' ? pw : '';
+  door(r.s === 'open' || held ? r.s : 'lock', held ? '' : r.t);
+}
+async function gate() { if (LOCAL) return start(); door(await Door.look()); }
 $('#lockf').addEventListener('submit', async e => {
-  e.preventDefault();
-  const pw = $('#pw').value; if (!pw) return;
-  $('#lockmsg').textContent = '확인 중';
-  try {
-    const r = await fetch('/api/radar/login', { method: 'POST', credentials: 'same-origin', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ pw }) });
-    const j = await r.json().catch(() => ({}));
-    if (r.ok && j.ok) { $('#pw').value = ''; $('#lock').hidden = true; start(); }
-    else $('#lockmsg').textContent = j.error || '비밀번호가 달라요';
-  } catch (err) { $('#lockmsg').textContent = '잠금 서버에 연결하지 못했어요'; }
+  e.preventDefault(); const b = $('#lockb'), busy = $('#lock').classList.contains('busy'), pw = $('#pw').value;
+  if (!busy && !pw) return;
+  b.disabled = true; $('#lockmsg').textContent = '확인 중';
+  if (busy) await retry?.(); else await knock(pw);
+  b.disabled = false; if ($('#lockmsg').textContent === '확인 중') $('#lockmsg').textContent = '';
 });
 gate();
 

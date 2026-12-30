@@ -19,6 +19,8 @@ input{border:1px solid var(--line);background:var(--sf);color:var(--ink);padding
 button{border:0;background:var(--pri);color:#fff;font-weight:700;cursor:pointer}
 button:disabled{opacity:.6}
 input:focus-visible,button:focus-visible{outline:3px solid light-dark(#1f6f6a,#7fcac3);outline-offset:2px}
+#gate.busy #pw{display:none}
+#how{white-space:pre-line}
 #msg{color:var(--err)}
 #msg:empty{display:none}
 input::placeholder{color:var(--mute);opacity:1}
@@ -27,27 +29,39 @@ a{color:inherit;justify-self:start;min-height:44px;display:inline-flex;align-ite
 <form id="gate" hidden>
   <svg viewBox="0 0 340 262" aria-hidden="true"><path d="M170 0V62M78 71Q176 53 274 71M78 71V132M28 139Q81 125 134 139M28 139V176M134 139V200M274 71V112M222 167Q269 153 316 167M222 167V214M316 167V186" fill="none" stroke="var(--ink)" stroke-width="3" stroke-linecap="round"/><g fill="#e2553d"><circle cx="28" cy="200" r="25"/><path d="M298 184h36v62h-36z"/></g><path d="M134 198l34 60h-68z" fill="#f2b632"/><path d="M244 110h60v46h-60z" fill="#1f6f6a"/><path d="M192 212h60a30 30 0 0 1-60 0z" fill="#2f5fb3"/></svg>
   <h1>조직도</h1>
-  <p>실적 레이더, 자산관리사와 같은 비밀번호입니다.<br>한 번 열면 이 기기는 1년 동안 묻지 않습니다.</p>
+  <p id="how">실적 레이더, 자산관리사와 같은 비밀번호입니다.
+한 번 열면 이 기기는 1년 동안 묻지 않습니다.</p>
   <input id="pw" type="password" autocomplete="current-password" aria-label="비밀번호" placeholder="비밀번호" required>
-  <button>열기</button>
+  <button id="go">열기</button>
   <p id="msg" role="alert"></p>
   <a href="/">‹ 가판대</a>
 </form>
+<script src="/core/ui/door.js?v=1"></script>
 <script>
 (() => {
-const $ = (s) => document.querySelector(s), ask = (t) => { $('#gate').hidden = false; $('#msg').textContent = t || ''; };
+const $ = (s) => document.querySelector(s), D = window.SeoksDoor, HOW = $('#how').innerHTML;
+let retry = null, held = '';   // held: 서버가 바빠 확인하지 못한 비밀번호(화면을 닫으면 사라짐)
+function door(s, say) {
+  const busy = s === 'busy' || s === 'net';
+  $('#gate').hidden = false; $('#gate').classList.toggle('busy', busy); $('#pw').required = !busy;
+  if (busy) $('#how').textContent = D.SAY[s]; else $('#how').innerHTML = HOW;
+  $('#go').textContent = busy ? '지금 다시 열기' : '열기'; $('#msg').textContent = say || '';
+  if (busy) retry ??= D.again(async (r) => { if (r === 'busy' || r === 'net') return door(r); retry = null; if (r === 'open') return load(); if (held) return knock(held); door('lock'); });
+}
 async function load() {
-  let r; try { r = await fetch('/api/radar/org', { cache: 'no-store' }); } catch { return ask('인터넷 연결을 확인하고 다시 열어 주세요.'); }
-  if (r.status === 401) return ask();
-  if (!r.ok) return ask('조직도를 받지 못했습니다. 잠시 뒤 다시 열어 주세요.');
+  let r; try { r = await fetch('/api/radar/org', { cache: 'no-store', signal: AbortSignal.timeout(12000) }); } catch { return door(navigator.onLine === false ? 'net' : 'busy'); }
+  if (r.status === 401) return door('lock');
+  if (!r.ok) return door('busy');
   const t = await r.text(); document.open(); document.write(t); document.close();
 }
+async function knock(pw) {
+  const r = await D.enter(pw); held = r.s === 'busy' || r.s === 'net' ? pw : '';
+  if (r.s === 'open') return load();
+  door(held ? r.s : 'lock', held ? '' : r.t);
+}
 $('#gate').addEventListener('submit', async (e) => {
-  e.preventDefault(); const b = $('#gate button'); b.disabled = true;
-  try {
-    const r = await fetch('/api/radar/login', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ pw: $('#pw').value }) }), j = await r.json().catch(() => ({}));
-    if (r.ok) await load(); else $('#msg').textContent = r.status === 401 || r.status === 403 ? '비밀번호가 다릅니다.' : j.error || '열지 못했습니다. 잠시 뒤 다시 눌러 주세요.';
-  } catch { $('#msg').textContent = '인터넷 연결을 확인하고 다시 눌러 주세요.'; }
+  e.preventDefault(); const b = $('#go'); b.disabled = true;
+  if ($('#gate').classList.contains('busy')) await retry?.(); else await knock($('#pw').value);
   b.disabled = false;
 });
 load();

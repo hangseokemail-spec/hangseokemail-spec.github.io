@@ -13,7 +13,7 @@ import { valuate, mergeByKey, riskCheck, toBacktestAssets, ensureKrAll, matchNam
 import { dayToYmd } from '../stock/js/core/dates.js';
 import { fmtMoney, fmtPrice, fmtPct, esc } from '../stock/js/ui/format.js';
 import { roles, callClaude, escalate, tech, fundamentals, sentiment, twins } from './brain.js?v=20261230m';
-import { BOOK, getBook, warmBook, postBook, flushOutbox, accountsFromBook, topLines, judgeCard, bindJudgeCard, historyHtml, renderBacktestIn, enablePush, pushState, alertsHtml, fmtWhen, markSeenJ, askHtml, sendAsk, getAsk } from './book.js?v=20261225b';
+import { BOOK, getBook, warmBook, postBook, flushOutbox, accountsFromBook, topLines, judgeCard, bindJudgeCard, historyHtml, renderBacktestIn, enablePush, pushState, alertsHtml, fmtWhen, markSeenJ, askHtml, sendAsk, getAsk } from './book.js?v=20261230p';
 import { dividendForecast } from '../stock/js/core/holdings.js';
 import { judgmentFor, judgeTab, bindJudgeTab, pickTab, bindBt, actTab, bindActTab, mixHtml, overlapLine, weeklyCheck, divBars, donutHtml, divPanel, refreshAct, refreshPick, stanceBand } from './panels.js?v=20261230m';
 import { duelScreen, VIEWS } from './duel.js?v=20261224f';
@@ -631,16 +631,18 @@ function markBook() {
   el.title = BOOK.on ? '서버 장부와 맞춰져 있어요' : `서버 장부에 연결하지 못했어요(${BOOK.err || ''}) — 눌러서 연결`;
   if (!BOOK.on && BOOK.err === '잠금' && (tab === 'account' || FRONT.includes(tab)) && !$('#unlockF')) unlockBox();
 }
-const UNLOCK_HTML = '<b>서버 장부 연결 — 비밀번호 한 번</b><p class="cap" style="margin:4px 0 8px">실적 레이더 해석과 같은 비밀번호예요. 이 기기는 1년 동안 기억해요. 연결되면 이 기기에만 있던 입력을 바로 장부로 보내요.</p><div class="row"><input type="password" name="pw" autocomplete="current-password" aria-label="장부 비밀번호" style="flex:1"><button class="btn gold" type="submit">연결</button></div><p class="cap" id="unErr"></p>';
+const DOOR_CSS = '<style>.door.door{box-sizing:border-box;width:100%;max-width:400px;margin:clamp(24px,12vh,120px) auto 24px;padding:20px;border:1px solid #17181c;border-radius:10px;background:#fff;box-shadow:none;display:grid;gap:16px;word-break:keep-all}.door h2{margin:0;font-size:22px;line-height:1.3}.door p{margin:0;font-size:16px;line-height:1.6;color:#52626c}.door input,.door button{box-sizing:border-box;width:100%;height:48px;margin:0;border-radius:8px;font-size:16px}.door button{border:0;background:#17181c;color:#fff;font-weight:700}.door button:disabled{opacity:.6}.door #unErr{color:#b3261e}.door #unErr.dim{color:#52626c}.door #unErr:empty{display:none}</style>';
+const UNLOCK_HTML = `${DOOR_CSS}<h2>비밀번호를 넣어 주세요</h2><p>실적 레이더, 상황실과 같은 비밀번호입니다. 한 번 열면 이 기기는 1년 동안 묻지 않습니다.</p><input type="password" name="pw" autocomplete="current-password" aria-label="비밀번호" placeholder="비밀번호" required><button class="btn gold" type="submit">열기</button><p id="unErr" role="alert"></p>`;
 function unlockBox() {
   if ($('#unlockF')) return;
-  const f = document.createElement('form'); f.id = 'unlockF'; f.className = 'card note'; f.innerHTML = UNLOCK_HTML;
+  const f = document.createElement('form'); f.id = 'unlockF'; f.className = 'card note door'; f.innerHTML = UNLOCK_HTML;
   main.prepend(f); bindUnlock(f);
 }
 function bindUnlock(f) {
   f.onsubmit = async (e) => { e.preventDefault(); const b = f.querySelector('button'); b.disabled = true;
-    try { const r = await fetch('/api/radar/login', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ pw: f.pw.value }) }); const j = await r.json().catch(() => ({})); if (!r.ok) { $('#unErr').textContent = j.error || `안 됐어요(${r.status})`; b.disabled = false; return; } }
-    catch { $('#unErr').textContent = '서버에 닿지 못했어요'; b.disabled = false; return; }
+    const r = await window.SeoksDoor.enter(f.pw.value);
+    if (r.s !== 'open') { $('#unErr').textContent = r.s === 'busy' || r.s === 'net' ? '서버가 잠깐 바쁩니다. 답이 오면 넣으신 비밀번호로 스스로 다시 확인합니다.' : r.t; b.disabled = false; $('#unErr').classList.toggle('dim', r.s === 'busy' || r.s === 'net');
+      if (r.s === 'busy' || r.s === 'net') window.SeoksDoor.again((x) => { if (x !== 'busy' && x !== 'net' && f.isConnected) f.requestSubmit(); }); return; }
     f.remove(); await flushOutbox(D, saveD).catch(() => 0); await syncBook(); show(tab); toast('장부에 연결했어요'); };
 }
 async function sendBook(body) {
@@ -659,7 +661,7 @@ async function sendBook(body) {
 /* 장부에 못 보낸 것·이 기기에만 있던 계좌 — 계좌 탭 맨 위 한 줄 */
 function pendingNote() {
   const n = (D.outbox || []).length, old = D.accounts.filter((x) => !x.server && hasAny(x));
-  return `${!BOOK.on && BOOK.err === '잠금' ? `<form id="unlockF" class="card note">${UNLOCK_HTML}</form>` : ''}${n ? `<p class="note warn">장부에 못 보낸 것 ${n}건 <button type="button" class="btn small" id="resend">다시 보내기</button></p>` : ''}${!D.migratedAt && old.length && !BOOK.on ? `<p class="note">이 기기 계좌 ${old.length}개는 장부에 연결되면 저절로 옮겨요(한 번만).</p>` : ''}`;
+  return `${!BOOK.on && BOOK.err === '잠금' ? `<form id="unlockF" class="card note door">${UNLOCK_HTML}</form>` : ''}${n ? `<p class="note warn">장부에 못 보낸 것 ${n}건 <button type="button" class="btn small" id="resend">다시 보내기</button></p>` : ''}${!D.migratedAt && old.length && !BOOK.on ? `<p class="note">이 기기 계좌 ${old.length}개는 장부에 연결되면 저절로 옮겨요(한 번만).</p>` : ''}`;
 }
 function bindPending() {
   if ($('#unlockF')) bindUnlock($('#unlockF'));
@@ -962,8 +964,12 @@ function renderFour() {
   if (f) { f.className = `fresh${bad ? ' bad' : ''}`; f.innerHTML = bad ? (off ? '장부 멈춤' : '확인 중') : off ? '' : d ? `${+d.slice(8)}일 종가<i>까지 반영</i>` : ''; }
   if (!BOOK.data) {
     fourTab = null;
-    main.innerHTML = BOOK.err ? `<div>${pendingNote()}<p>장부에 연결하지 못했습니다. ${BOOK.err === '잠금' ? '비밀번호로 이 기기의 잠금을 풀어 주세요.' : '잠시 뒤 다시 열어 주세요.'}</p></div>` : '<p class="loading">장부를 여는 중입니다.</p>';
-    bindPending(); if (BOOK.err === '잠금') unlockBox(); return;
+    const shut = BOOK.err === '잠금';
+    main.innerHTML = shut ? `<div>${pendingNote()}</div>` : BOOK.err ? `<div><div class="door">${DOOR_CSS}<h2>서버가 잠깐 바쁩니다</h2><p>비밀번호 문제는 아닙니다. 답이 오면 스스로 엽니다.</p><button type="button" class="btn gold" id="doorGo">지금 다시 열기</button></div></div>` : '<p class="loading">장부를 여는 중입니다.</p>';
+    bindPending(); if (BOOK.err === '잠금') unlockBox(); else if (BOOK.err) {
+      const go1 = window.SeoksDoor.again((x) => { if (x === 'busy' || x === 'net' || BOOK.data) return; syncBook().catch(() => 0).then(() => { if (BOOK.data) show(tab); else if (PB.includes(tab)) renderFour(); }); });
+      $('#doorGo').onclick = async (e) => { e.target.disabled = true; await go1(); e.target.disabled = false; };
+    } return;
   }
   const fresh = fourTab !== tab; fourTab = tab;
   if (DEEP[tab]) {
@@ -1053,7 +1059,7 @@ async function boot() {
   window.onhashchange = () => show(location.hash.slice(1));
   await show(location.hash.slice(1) || 'today');
   /* 2판: 장부 먼저(못 보낸 것 보내고 → 받아서 다시 그림), 그다음 시세 */
-  (async () => { await flushOutbox(D, saveD).catch(() => 0); if (await syncBook().catch(() => false)) { applyLive(); await show(tab); tickPrices().catch(() => {}); } })();   /* 12/15 장부가 오면 트리거·추천 종목 지금 값도 바로 */
+  (async () => { await flushOutbox(D, saveD).catch(() => 0); if (await syncBook().catch(() => false)) { applyLive(); await show(tab); tickPrices().catch(() => {}); } else if (!BOOK.data && PB.includes(tab)) renderFour(); /* 못 받은 까닭(잠금, 서버 바쁨)을 바로 */ })();   /* 12/15 장부가 오면 트리거·추천 종목 지금 값도 바로 */
   refreshPrices().catch(() => {}).then(() => serverLink()).catch(() => {});
   /* 시세: 장중이면 5초, 환율만 움직이면 1분, 모두 쉬는 주말이면 5분마다(total.js every). 화면 표시용이고 매수·매도 판단은 서버가 확정 종가로 한다 */
   let lastTick = Date.now();
