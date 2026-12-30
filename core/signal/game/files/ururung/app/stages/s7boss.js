@@ -1,5 +1,6 @@
 // 보스 마루: 세 막. 1막 번개를 끌어다 맞힌다, 2막 돌진을 세 번 넘기고 등에 올라탄다, 3막 친구가 된 보스들과 함께 마무리한다
 import * as THREE from 'three';
+import {legs,tail} from '../nature7.js';
 import {G,X,V,rnd,clamp,dirTo,fwd,angd,fit,haz,lasting} from '../state.js';import {S} from '../sound.js';import {BC,BR} from '../level.js';import {shake,boom,hurt,say,num,flash,shout} from '../combat.js';
 import {Guard,late,lateRun,keep,off} from '../boss.js';import {shoot} from '../mobs.js';import {skin} from '../actor.js';import {blastSoon,lineSoon} from '../brains.js';import {fall,safe} from '../hazards.js';import {chase,paint} from './s7.js';
 // 하늘에서 떨어지는 여의주
@@ -9,9 +10,6 @@ const PARTS=[{n:'이마 구슬',ang:0,at:[0,2.85,.12]},{n:'등 비늘',ang:0,at:
 const HIGH=1.75,NECK=[[.1,-.25,0],[-.75,-.8,.25],[-1.85,-.75,.7]];
 const N=9,GAP=1.28;let bG,bM;
 const segMesh=()=>{if(bG?.src!==X.M.dragonb){let o;X.M.dragonb.scene.updateMatrixWorld(true);X.M.dragonb.scene.traverse(q=>{if(q.isMesh)o=q});const src=o.geometry,p=new Float32Array(src.attributes.position.count*3),n=new Float32Array(p.length),v=V(),nm=new THREE.Matrix3().getNormalMatrix(o.matrixWorld);for(let i=0;i<src.attributes.position.count;i++){v.fromBufferAttribute(src.attributes.position,i).applyMatrix4(o.matrixWorld).toArray(p,i*3);v.fromBufferAttribute(src.attributes.normal,i).applyMatrix3(nm).normalize().toArray(n,i*3)}const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(p,3));g.setAttribute('normal',new THREE.BufferAttribute(n,3));g.setAttribute('uv',src.attributes.uv);g.setIndex(src.index);g.center();g.rotateY(Math.PI/2);bG=g;bG.src=X.M.dragonb;bM=o.material}return bG};
-// 다리와 꼬리 끝은 코드로
-const legs=()=>{const l=[];for(const s of[-1,1]){l.push([new THREE.SphereGeometry(.26,8,6).scale(.8,1.2,1).translate(s*.5,-.15,0),'#2f6a56'],[new THREE.CylinderGeometry(.13,.19,.6,7).rotateX(.5).translate(s*.56,-.5,.16),'#3f8a6c'],[new THREE.SphereGeometry(.17,7,5).translate(s*.56,-.78,.34),'#ffcf5a']);for(const a of[-.5,0,.5])l.push([new THREE.ConeGeometry(.055,.3,5).rotateX(1.9).rotateY(a).translate(s*.56+Math.sin(a)*.2,-.86,.52),'#fff4d8'])}return paint(l)};
-const tail=()=>{const l=[];for(let i=0;i<9;i++){const a=i/9*6.283,r=i%3?.34:.12;l.push([new THREE.ConeGeometry(.2,1.3+(i%3)*.35,6).translate(0,.65,0).rotateX(-Math.PI/2+Math.sin(a)*r).rotateY(Math.PI*0+Math.cos(a)*r),i%2?'#fff4dc':'#e8d8b4'])}l.push([new THREE.TorusGeometry(.3,.1,6,12),'#ffcf5a']);return paint(l)};
 // 합동 공격에 쓰는 것
 const clubG=()=>{const l=[[new THREE.LatheGeometry([[0,0],[.1,0],[.12,.06],[.07,.12],[.08,.45],[.2,.75],[.3,1.12],[.27,1.38],[.12,1.5],[0,1.52]].map(q=>new THREE.Vector2(...q)),10),'#b9702f']];for(let i=0;i<11;i++){const a=i*2.4,r=[.2,.28,.27][i%3];l.push([new THREE.SphereGeometry(.075,6,5).translate(Math.cos(a)*r,.72+(i%3)*.27,Math.sin(a)*r),'#ffd45a'])}return paint(l,{emissive:0x4a2a08})};
 const armG=()=>{const g=new THREE.CylinderGeometry(.1,.62,7,9,14).translate(0,3.5,0),l=[[g,'#2f8a96']];for(let i=0;i<8;i++)for(const s of[-1,1])l.push([new THREE.SphereGeometry(.2-.016*i,7,5).scale(1,1,.5).translate(s*.2*(1-i*.07),.7+i*.75,.55-.06*i),'#ffeed4']);const m=paint(l),p=m.geometry.attributes.position;for(let i=0;i<p.count;i++){const y=p.getY(i)/7;p.setZ(i,p.getZ(i)+y*y*2.2);p.setX(i,p.getX(i)+Math.sin(y*5)*.3*y)}m.geometry.computeVertexNormals();return m};

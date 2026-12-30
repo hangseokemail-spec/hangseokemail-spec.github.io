@@ -1,15 +1,25 @@
 // 2번 스테이지의 얼음: 미끄러지는 몬스터가 다른 몬스터를 쓰러뜨리는 규칙과, 쳐서 보내는 얼음덩이
 import * as THREE from 'three';
 import {G,X,V,rnd,dirTo,fwd} from '../state.js';import {S} from '../sound.js';import {lim} from '../level.js';import {hit,num,shake,boom} from '../combat.js';
+import {snowball,icePiece} from '../nature2.js';
 const iceM=new THREE.MeshStandardMaterial({color:0x9fdcff,emissive:0x2a7fb8,emissiveIntensity:.45,roughness:.15,flatShading:true});
 export const merge=l=>{const p=[];for(const g of l){const q=g.index?g.toNonIndexed():g;p.push(...q.attributes.position.array)}const o=new THREE.BufferGeometry();o.setAttribute('position',new THREE.Float32BufferAttribute(p,3));o.computeVertexNormals();return o};
-const blockG=merge([[0,0,1,0],[.42,.25,.62,.4],[-.4,-.2,.7,-.35]].map(([x,z,s,a])=>new THREE.IcosahedronGeometry(.62*s,0).scale(1,1.35,1).rotateY(a*3).translate(x,.6*s,z)));
-const shardG=merge([[0,0,2.3,0],[.45,.1,1.5,-.3],[-.42,.15,1.35,.34],[.1,-.42,1.1,.1]].map(([x,z,h,a])=>new THREE.CylinderGeometry(.03,.3,h,5).translate(0,h/2,0).rotateZ(a).translate(x,0,z)));
-export const shards=()=>new THREE.Mesh(shardG,iceM),bladeG=new THREE.OctahedronGeometry(.42,0).scale(.45,.3,1.5);
+export const shards=()=>icePiece(true);
+// 가운데에 등줄기가 솟고 끝으로 갈수록 휘어지는 얼음 깃
+export function quill(){
+ const g=new THREE.BufferGeometry,p=[],ix=[];
+ for(const [z,w,x] of [[-1,.02,0],[-.62,.45,-.09],[-.39,.88,-.1],[-.34,.68,-.1],[-.1,1,0],[.21,.91,.07],[.26,.69,.08],[.34,.86,.11],[.67,.58,.18],[1,0,0]]){
+  const k=p.length/3;
+  p.push(x-.94*w,0,z,x,.99*w,z,x+.94*w,0,z,x,-.99*w,z);
+  if(k)for(let i=0;i<4;i++){const a=k+i,b=k+(i+1)%4;ix.push(a-4,a,b,b,b-4,a-4)}
+ }
+ g.setAttribute('position',new THREE.Float32BufferAttribute(p,3));g.setIndex(ix);g.computeVertexNormals();return g
+}
+export const bladeG=quill().scale(.189,.126,.63);
+export function freeIce(){bladeG.dispose();iceM.dispose()}
 export const blade=()=>new THREE.Mesh(bladeG,iceM);
-const snowG=new THREE.IcosahedronGeometry(1,2),snowM=new THREE.MeshLambertMaterial({color:0xf4f8ff,emissive:0x5f79b8,emissiveIntensity:.28,flatShading:true});
-export const ball=r=>()=>{const m=new THREE.Mesh(snowG,snowM);m.scale.setScalar(r);return m};
-export const icicle=()=>{const m=new THREE.Mesh(shardG,iceM);m.scale.set(.9,-.9,.9);return m};
+export const ball=r=>()=>{const m=snowball();m.scale.setScalar(r);return m};
+export const icicle=()=>{const m=shards();m.scale.set(.9,-.9,.9);return m};
 // 맞아서 날아간 몬스터는 0.55초 동안 볼링공이다
 export const slid=(m,dmg,yaw,kb,up)=>{if(kb>2.6||up>3||dmg>7){m.slT=.55;m.slN=0;m.slH=new Set([m])}return dmg};
 let pins=0,pinT=-9;
@@ -20,7 +30,7 @@ export function iceUpd(dt){
   if(m.slN<3)for(const f of X.foes)if(f!==m&&f!==X.boss&&f.on&&!m.slH.has(f)&&f.y<1.6&&Math.hypot(f.pos.x-m.pos.x,f.pos.z-m.pos.z)<m.r+f.r+.28){m.slH.add(f);m.slN++;f.slH=new Set([f,m]);S.jar();strike(f,m.pos.clone(),14);m.v.multiplyScalar(.75);if(m.slN>=3)break}}
  for(const o of[...X.props])o.upd?.(dt)}
 // 얼음덩이: 치면 그쪽으로 미끄러져 가며 몬스터를 쓰러뜨린다. 보스에게 닿으면 onBoss
-export function chunk(p,{s=1,onBoss,grow=true}={}){const m=new THREE.Mesh(blockG,iceM);m.castShadow=true;m.position.copy(p);m.scale.setScalar(.01);X.scene.add(m);const o={p:m.position,r:.75*s,m,on:true,t:0,go:null,hs:new Set,
+export function chunk(p,{s=1,onBoss,grow=true}={}){const m=icePiece(false);m.castShadow=true;m.position.copy(p);m.scale.setScalar(.01);X.scene.add(m);const o={p:m.position,r:.75*s,m,on:true,t:0,go:null,hs:new Set,
  strike(from){if(o.go)return;const b=onBoss&&X.boss?.on?X.boss:null,near=X.foes.filter(f=>f.on&&f!==X.boss&&f.pos.distanceTo(o.p)<9).sort((a,c)=>a.pos.distanceTo(o.p)-c.pos.distanceTo(o.p))[0],a=b?dirTo(o.p,b.pos):near?dirTo(o.p,near.pos):dirTo(from,o.p);o.go=fwd(a,19);o.gt=1.1;S.jar();S.whoosh();shake(.2);num(V(o.p.x,2,o.p.z),'슈웅!','#9fe6ff',1.25);X.fx.star(V(o.p.x,.8,o.p.z),2.4,'#bfe9ff',.16);X.fx.rocks(o.p,6,'#cfeeff',5,.18)},
  end(){o.on=false;X.scene.remove(m);const i=X.props.indexOf(o);if(i>=0)X.props.splice(i,1);X.fx.rocks(o.p,16,'#bfe9ff',8,.26);X.fx.ring(o.p,3,'#bfe9ff',.35);S.crack()},
  upd(dt){o.t+=dt;if(!o.go){const u=Math.min(1,o.t*4);m.scale.setScalar(s*u*(1+.04*Math.sin(G.t*5+p.x)));m.rotation.y=p.x;return}

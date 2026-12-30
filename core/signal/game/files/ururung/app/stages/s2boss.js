@@ -1,11 +1,12 @@
 // 보스 하얀깃: 날아올라 내리꽂는다. 내리꽂은 자리에 남은 얼음덩이를 쳐서 보내면 어질어질
 import * as THREE from 'three';
 import {G,X,V,rnd,clamp,dirTo,fwd,angd,fit,later} from '../state.js';import {S} from '../sound.js';import {BC,BR} from '../level.js';import {shake,boom,hurt,say,num} from '../combat.js';
-import {Guard,late,lateRun,keep,off,rockFall} from '../boss.js';import {shoot} from '../mobs.js';import {blastSoon} from '../brains.js';import {chunk,blade,icicle,merge} from './s2ice.js';
+import {Guard,late,lateRun,keep,off,rockFall} from '../boss.js';import {shoot} from '../mobs.js';import {blastSoon} from '../brains.js';import {chunk,blade,icicle,merge,quill} from './s2ice.js';
 // 자리 o 에서 yaw 쪽으로 방 벽까지 몇 미터
 const wall=(o,yaw,m=1)=>{const f=fwd(yaw),x=o.x-BC.x,z=o.z-BC.z,b=x*f.x+z*f.z,R=BR-m;return Math.max(1,-b+Math.sqrt(Math.max(0,b*b-x*x-z*z+R*R)))};
 // 되돌아오는 얼음 깃: 날 셋이 도는 바람개비
-const ftG=merge([0,1,2].map(i=>new THREE.OctahedronGeometry(.5,0).scale(.72,.36,2).rotateY(.5).translate(.12,0,.62).rotateY(i*2.0944))),ftM=new THREE.MeshStandardMaterial({color:0xbfeaff,emissive:0x2a8fd0,emissiveIntensity:.5,roughness:.15,flatShading:true}),feather=()=>new THREE.Mesh(ftG,ftM),WARM=feather();WARM.visible=false;
+const ftG=merge([0,1,2].map(i=>quill().scale(.36,.18,1).rotateY(.5).translate(.12,0,.62).rotateY(i*2.0944))),ftM=new THREE.MeshStandardMaterial({color:0xbfeaff,emissive:0x2a8fd0,emissiveIntensity:.5,roughness:.15,flatShading:true}),feather=()=>new THREE.Mesh(ftG,ftM),WARM=feather();WARM.visible=false;
+export function freeFeather(){ftG.dispose();ftM.dispose()}
 const PARTS=[{n:'왼 날개',ang:1.25,at:[1.2,3.5,-.15],lean:-.5,add:'gust'},{n:'오른 날개',ang:-1.25,at:[-1.2,3.5,-.15],lean:.5,add:'hail'},{n:'얼음 왕관',ang:0,at:[0,3.9,.3],lean:0,add:'twin'}];
 export class Boss extends Guard{
  constructor(){const g=X.M.owl.scene;if(!g.userData.fit){fit(g,4.6);g.userData.fit=1}super({model:g,h:4.6,r:1.6,turn:3.2,parts:PARTS,hp:820,size:1,pats:['blades','dive','blades','dive'],hard:'back',easy:'hail'});this.g.add(WARM);this.go=5;this.sp=2.8;this.fl=0;this.alt=.35;this.w1=.5;

@@ -1,6 +1,6 @@
 // 이펙트: 입자, 베기 궤적, 고리, 돌조각, 위험 표시
 import * as THREE from 'three';
-import {Stones,stoneColors} from './stone.js';import {quake} from './quake.js';
+import {X} from './state.js';import {Stones,stoneColors} from './stone.js';import {quake} from './quake.js';
 const tex=(w,h,f)=>{const c=document.createElement('canvas');c.width=w;c.height=h;f(c.getContext('2d'),w,h);const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;return t};
 // 붓 자국, 갈라진 흙, 빛기둥 그림(만드는 코드 art/fxtex.py). 읽기 전에는 빈 그림이라 아무것도 그리지 않는다
 const pic=(n,rep)=>{const t=new THREE.TextureLoader().load('assets/'+n+'.webp',t=>{t.needsUpdate=true});t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=4;if(rep)t.wrapS=THREE.RepeatWrapping;return t};
@@ -341,10 +341,10 @@ export class FX{
  ball(pos,r,color,life=.3){const l=this.pool.ball||(this.pool.ball=[]);let m=l.pop();if(!m){m=new THREE.Sprite(new THREE.SpriteMaterial({...add,map:T.rim,depthTest:false}));m.renderOrder=6}m.userData.k='ball';m.material.color.set(color);bl(m.material,color);m.position.copy(pos);this.s.add(m);m.visible=true;const e={m,t:0,life,upd:(m,t)=>{m.scale.setScalar(2*r*(.35+.65*(1-(1-t)**4)));m.material.opacity=(1-t)**1.4*.9}};e.upd(m,0);this.live.push(e)}
  // 위험 표시: 원, 부채, 길. 차오르는 안쪽이 다 차면 터진다
  warn(kind,pos,yaw,a,b,life,color='#ff7a1e',landing=false){
-  // 졸개가 떨어질 자리: 짙어지는 그림자와 모여드는 낙엽(다른 곳은 흙먼지). 다치지 않는 자리라 예고색을 쓰지 않는다
-  if(landing){const G=()=>new THREE.PlaneGeometry(2,2).rotateX(-Math.PI/2),o={blending:THREE.NormalBlending,depthTest:true},y=rnd(0,6),lf=this.leafy;
-   const e1=this.mesh('landS',G,T.dot,'#140c08',life,(m,t)=>{m.position.set(pos.x,.04,pos.z);m.scale.setScalar(a*(1.5-.45*t));m.material.opacity=.2+.55*t},o);
-   const e2=this.mesh(lf?'landL':'landD',G,lf?T.leaf:T.dust,lf?'#ffffff':color,life,(m,t)=>{m.position.set(pos.x,.06+.25*t*(1-t),pos.z);m.rotation.y=y+t*2.4;m.scale.setScalar(a*(1.95-.75*t));m.material.blending=THREE.NormalBlending;m.material.opacity=Math.min(1,t*5)*(lf?1:.8)},o);
+  // 졸개가 떨어질 자리: 짙어지는 그림자와 모여드는 낙엽(다른 곳은 흙먼지). 다치지 않는 자리라 예고색을 쓰지 않는다. 스테이지가 land(u) 로 {shade 그늘색, dark 그늘 짙기, map 모여드는 재료 그림, color, op} 를 주면 그것을 쓴다
+  if(landing){const G=()=>new THREE.PlaneGeometry(2,2).rotateX(-Math.PI/2),o={blending:THREE.NormalBlending,depthTest:true},y=rnd(0,6),L=X.world?.stage?.land?.(-pos.z),lf=!L&&this.leafy;
+   const e1=this.mesh('landS',G,T.dot,L?.shade||'#140c08',life,(m,t)=>{m.position.set(pos.x,.04,pos.z);m.scale.setScalar(a*(1.5-.45*t));m.material.opacity=(.2+.55*t)*(L?.dark??1)},o);
+   const e2=this.mesh(L?.map?'land'+L.map.uuid:lf?'landL':'landD',G,L?.map||(lf?T.leaf:T.dust),L?.color||(lf?'#ffffff':color),life,(m,t)=>{m.position.set(pos.x,.06+.25*t*(1-t),pos.z);m.rotation.y=y+t*2.4;m.scale.setScalar(a*(1.95-.75*t));m.material.blending=THREE.NormalBlending;m.material.opacity=Math.min(1,t*5)*(L?.op??(lf?1:.8))},o);
    e1.sim=e2.sim=e1.foe=e2.foe=true;e1.wk={kind,pos,yaw,a,b};return[e1,e2]}
   const G={circle:()=>new THREE.CircleGeometry(1,40).rotateX(-Math.PI/2),fan:()=>new THREE.CircleGeometry(1,30,Math.PI/2-1.05,2.1).rotateX(-Math.PI/2).rotateY(Math.PI),line:()=>new THREE.PlaneGeometry(1,1).rotateX(-Math.PI/2).translate(0,0,.5)}[kind];
   const sc=(m,k)=>kind=='line'?m.scale.set(a,1,b*k):m.scale.setScalar(a*k);const o={blending:THREE.NormalBlending,depthTest:true},pts=shape[kind](a,b);

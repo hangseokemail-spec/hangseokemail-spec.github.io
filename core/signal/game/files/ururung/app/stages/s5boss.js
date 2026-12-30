@@ -1,10 +1,9 @@
 // 보스 뚝딱이: 방망이로 세 번 내려친다. 세 번째에 놓친 방망이를 주우면 저절로 되갚아 준다
-import * as THREE from 'three';
+import * as THREE from 'three';import {candy as bar} from '../nature5.js';
 import {G,X,V,rnd,clamp,dirTo,fwd,angd,fit,later} from '../state.js';import {S} from '../sound.js';import {MOVES} from '../moves.js';import {BR} from '../level.js';
 import {shake,boom,hurt,say,num,flash} from '../combat.js';import {Guard,late,lateRun,keep,off,rockFall} from '../boss.js';import {Mob,mkDrop} from '../mobs.js';import {blastSoon} from '../brains.js';import {club,wisp,tidy} from './s5.js';import {safe} from '../hazards.js';
 const B=MOVES.boss,CR=[{k:'L',n:'왼 어깨',ang:1.25,add:'leap'},{k:'R',n:'오른 어깨',ang:-1.25,add:'whirl'},{k:'H',n:'머리',ang:0,add:'yeot'}];
 const HIT=[[0,.55,.2,'o'],[.55,1.5,.5],[1.5,1.78,.1,'i'],[1.78,1.95,.1]];
-const bar=()=>{const g=new THREE.Group();for(let i=0;i<3;i++){const m=new THREE.Mesh(new THREE.CapsuleGeometry(.2,1.1,3,7),new THREE.MeshLambertMaterial({color:[0xfff1d4,0xf2b25a,0xffe0e0][i]}));m.position.set((i-1)*.36,0,(i%2)*.2);m.rotation.z=(i-1)*.2;g.add(m)}return g};
 const jarOut=c=>{const src=X.M.jar.scene;if(!src.userData.fit){fit(src,1);src.userData.fit=1}const g=new THREE.Group();g.add(src.clone(true));g.position.copy(c);g.scale.setScalar(1.05);X.scene.add(g);X.jars.push({g,p:g.position})};
 export class Boss extends Guard{
  constructor(){const g=X.M.chief;if(!g.fit){fit(g.scene,5.2);g.fit=1}super({model:g.scene,clips:g.animations,h:5.2,r:1.75,parts:CR,hp:1100,pats:['slam','wisp','slam','gold'],hard:'sprout',easy:'whirl'});this.go=4.2;tidy();this.play('roar',B.roar);

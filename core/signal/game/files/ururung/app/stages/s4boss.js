@@ -1,9 +1,23 @@
 // 보스 여덟발이: 몸은 뒤쪽 물에 잠겨 있고 다리로 싸운다. 바닥에 박힌 다리 둘을 잇따라 치면 엉켜서 넘어진다
+import {pool} from '../nature4.js';
 import * as THREE from 'three';
 import {G,X,V,rnd,clamp,dirTo,fwd,angd,fit,later} from '../state.js';import {S} from '../sound.js';import {BC,BR} from '../level.js';import {shake,boom,hurt,say,num,hit} from '../combat.js';
 import {Guard,late,lateRun,keep,off} from '../boss.js';import {skin} from '../actor.js';import {blastSoon,lineSoon} from '../brains.js';import {spit} from './s4.js';import {ooze,safe} from '../hazards.js';
 const PARTS=[{n:'왼쪽 이마',ang:.8,at:[1.02,2.8,1],add:'star'},{n:'오른쪽 이마',ang:-.8,at:[-1.02,2.8,1],add:'wave'},{n:'맨 위',ang:0,at:[0,4.05,-.05],add:'gush'}];
 const LEN=8.2;let tentG,tentMap,tentOf;
+// 달 쪽을 향한 머리와 다리의 젖은 가장자리
+function moonRim(m){
+ const shade=m.onBeforeCompile,key=m.customProgramCacheKey();
+ m.customProgramCacheKey=()=>key+'octoMoon';
+ m.onBeforeCompile=s=>{
+  shade.call(m,s);
+  s.fragmentShader=s.fragmentShader.replace('#include <opaque_fragment>',`
+   float silverEdge=1.-abs(dot(normal,normalize(vViewPosition)));
+   float topLight=smoothstep(-.67,.56,normal.y);
+   outgoingLight+=vec3(.56,.91,1.24)*smoothstep(.49,.91,silverEdge)*(.46+.77*topLight);
+   #include <opaque_fragment>`)
+ }
+}
 // 다리 3D를 길이 1, 바닥 0으로 구워 둔다
 function bake(){const src=X.M.tent;if(tentOf===src)return;tentOf=src;src.scene.updateMatrixWorld(true);src.scene.traverse(o=>{if(!o.isMesh)return;const a=o.geometry.attributes.position,n=o.geometry.attributes.normal,p=new Float32Array(a.count*3),q=new Float32Array(a.count*3),v=V(),nm=new THREE.Matrix3().getNormalMatrix(o.matrixWorld);for(let i=0;i<a.count;i++){v.fromBufferAttribute(a,i).applyMatrix4(o.matrixWorld).toArray(p,i*3);v.fromBufferAttribute(n,i).applyMatrix3(nm).normalize().toArray(q,i*3)}
   const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(p,3));g.setAttribute('normal',new THREE.BufferAttribute(q,3));g.setAttribute('uv',o.geometry.attributes.uv);g.setIndex(o.geometry.index);g.computeBoundingBox();const b=g.boundingBox,h=b.max.y-b.min.y;g.translate(0,-b.min.y,0);g.scale(1/h,1/h,1/h);tentG=g;tentMap=o.material})}
@@ -20,8 +34,10 @@ class Leg{constructor(i){this.i=i;this.u={th:{value:.1},cu:{value:.4},wv:{value:
 const drip=(p,n=12,s=1)=>{X.fx.ring(p,2.2*s,'#bff4ff',.4);for(let i=0;i<n;i++){const a=rnd(0,6.28),q=rnd(1,4)*s;X.fx.p(p.x+Math.cos(a)*.6,.2,p.z+Math.sin(a)*.6,Math.cos(a)*q,rnd(4,9)*s,Math.sin(a)*q,rnd(.4,.8),rnd(.3,.6)*s,i%3?'#7fdcee':'#f2fdff',14)}};
 export class Boss extends Guard{
  constructor(){const g=X.M.octo.scene;if(!g.userData.fit){fit(g,5.6);g.userData.fit=1}bake();super({model:g,h:5,r:2.5,turn:1.6,parts:PARTS,hp:1050,size:1,pats:['slam','ink','gush','slam','star'],hard:'bog',easy:'wave'});if(G.zone==9)ooze(V(0,0,-5),{T:.02});this.free=1;this.go=99;this.home=BC.z-6.6;this.pos.set(BC.x,0,this.home);this.bk=5;this.lean=0;this.legs=[...Array(8)].map((_,i)=>new Leg(i));this.hitN=0;this.set0();
+  for(const m of this.mats)moonRim(m);
+  for(const l of this.legs)moonRim(l.m.material);
   // 몸이 잠긴 물웅덩이
-  this.pool=new THREE.Mesh(new THREE.CircleGeometry(5.2,48).rotateX(-Math.PI/2),new THREE.ShaderMaterial({transparent:true,depthWrite:false,fog:false,uniforms:{t:{value:0}},vertexShader:'varying vec2 v;void main(){v=position.xz;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',fragmentShader:'uniform float t;varying vec2 v;void main(){float r=length(v);float a=smoothstep(5.2,4.6+.2*sin(atan(v.y,v.x)*7.+t),r);float w=smoothstep(.8,1.,sin(r*3.2-t*2.4)*.5+.5);vec3 c=mix(vec3(.02,.2,.3),vec3(.35,.85,.9),w*.45+smoothstep(4.,5.,r)*.55);gl_FragColor=vec4(c,a*.9);\n#include <colorspace_fragment>\n}'}));this.pool.position.set(BC.x,.045,this.home);this.pool.renderOrder=1;X.scene.add(this.pool)}
+  this.pool=pool();this.pool.position.set(BC.x,.045,this.home);this.pool.renderOrder=1;X.scene.add(this.pool)}
  // 다리가 쉬는 자리: 몸을 둘러싸고 부채처럼 선다
  spot(i){const k=(i-3.5)/3.5,big=G.mode!='fight'&&G.mode!='load';return{x:this.pos.x+k*(big?3.9:5.8),z:this.home-1.6+Math.abs(k)*(big?1.2:3.3),yaw:k*.9,L:big?7.4-Math.abs(k)*2.2:5.6-Math.abs(k)*.6}}
  set0(){for(const l of this.legs){const s=this.spot(l.i);l.p.x=s.x;l.p.z=s.z;l.yaw=s.yaw}}
@@ -31,7 +47,7 @@ export class Boss extends Guard{
  calmDown(){super.calmDown();for(const l of this.legs)if(l.st!='home')this.back(l);X.props=X.props.filter(o=>!o.leg);this.hitN=0;this.stir=0}
  back(l){l.set('sink',.35);X.props=X.props.filter(o=>o.leg!==l)}
  joy(){this.fall=0;this.glad=1}
- gone(){super.gone();for(const l of this.legs)l.gone();X.scene.remove(this.pool);X.props=X.props.filter(o=>!o.leg)}
+ gone(){super.gone();for(const l of this.legs)l.gone();X.scene.remove(this.pool);this.pool.material.dispose();this.pool.geometry.dispose();X.props=X.props.filter(o=>!o.leg)}
  broken(c,left){this.pat=left==2?['slam',c.add,'ink',c.add=='gush'?'star':'gush']:[c.add,'slam',this.add1,'ink','star'];this.add1=c.add;this.fresh=c.add;this.i=0;this.call(left==2?[['crab',3,.95],['jelly',1,.95]]:[['jelly',2,.95],['inky',2,1]]);if(c.add!=this.easyK)say({star:'다리 넷이 한꺼번에 와요! 사이로 들어가요',wave:'큰 물결이 와요! 빈 줄로 뛰어요',gush:'발밑에서 물이 솟아요! 계속 움직여요'}[c.add],2.8)}
  // 몸은 물에 잠겨 흔들리고, 넘어지면 앞으로 철퍼덕
  pose(dt,rdt){const st=this.st,down=st=='down',show=G.mode!='fight';if(!down)this.fall=0;this.pool.material.uniforms.t.value=G.t;
