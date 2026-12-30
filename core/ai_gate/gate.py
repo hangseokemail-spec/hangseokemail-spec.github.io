@@ -29,7 +29,8 @@ MAX_BODY = 16_000_000
 DEAD_SEC = 600          # 거절된 키는 10분 동안 건너뛴다
 SEARCH_USD = 0.01       # 클로드 웹 검색 한 번
 LOCK = threading.RLock()
-DEAD = {}               # (키 이름, 끝 4자리 해시) → 다시 볼 시각
+DEAD = {}               # (키 이름, 값의 해시) → 다시 볼 시각
+NO = {}                 # 같은 열쇠 → (회사가 거절한 까닭, 이 시각이 지나면 잊음). 그 키로 답을 받으면 지운다
 
 
 class Stop(Exception):
@@ -163,6 +164,21 @@ def next_key(code, body):
     return code in (401, 402, 403) or CA._credit_error(code, body) or (code == 429 and 'quota' in (body or '').lower())
 
 
+def refused(code, body):
+    """회사가 거절한 까닭(사람 말)과 그 말을 믿을 끝 시각. 달 한도는 다음 달 1일, 그 밖은 하루."""
+    t, low = CA.now(), (body or '').lower()
+    if code == 401:
+        why = '키가 무효라고 함'
+    elif 'spending cap' in low or 'usage limit' in low:
+        nxt = (t.replace(day=1) + dt.timedelta(days=32)).replace(day=1, hour=0, minute=0, second=0, microsecond=0)
+        return '회사에 걸어 둔 이달 한도를 다 썼다고 함', nxt.timestamp()
+    elif 'credit' in low or 'quota' in low or code == 402:
+        why = '크레딧이나 할당량이 모자란다고 함'
+    else:
+        why = f'회사가 거절함({code})'
+    return why, time.time() + 86400
+
+
 def price(engine, model, u, c):
     p = CA.PRICES.get(model) if engine == 'claude' else c['prices'].get(model)
     if engine == 'claude':
@@ -198,13 +214,16 @@ def open_up(engine, path, body, headers, c):
         else:
             h.update({'authorization': 'Bearer ' + val} if engine == 'openai' else {'x-goog-api-key': val})
         try:
-            return urllib.request.urlopen(urllib.request.Request(UP[engine] + path, data=json.dumps(body).encode(), headers=h, method='POST'), timeout=300), name
+            r = urllib.request.urlopen(urllib.request.Request(UP[engine] + path, data=json.dumps(body).encode(), headers=h, method='POST'), timeout=300)
+            NO.pop((name, hash(val)), None)
+            return r, name
         except urllib.error.HTTPError as e:
             msg = e.read(4000).decode('utf-8', 'replace')
             last = (e.code, msg)
             if not next_key(e.code, msg):
                 raise Stop(e.code, 'api_error', re.sub(r'(sk-|AIza)[\w-]+', '키', msg)[:400])
             DEAD[(name, hash(val))] = time.time() + DEAD_SEC
+            NO[(name, hash(val))] = refused(e.code, msg)
             print(f'{engine} 키 {name} 거절 {e.code}', file=sys.stderr, flush=True)
         except OSError as e:
             raise Stop(504, 'api_error', f'{engine}에 닿지 못함({type(e).__name__})')
@@ -272,7 +291,8 @@ def status():
             left = None if gone else round(left - take, 2)   # 사라진 뒤에는 새로 받은 값을 적기 전까지 모른다
         elif left is not None and dt.datetime.fromisoformat(g['seen_at']).date() != t.date():
             left = None
-        why = '서버에 키가 없음' if not have.get(env) else health(env) or ('' if engine_keys(eng, c) else '통로 한도에 닿음')
+        no = NO.get((g['key'], hash(have.get(env))), ('', 0))
+        why = '서버에 키가 없음' if not have.get(env) else (no[0] if no[1] > time.time() else '') or health(env) or ('' if engine_keys(eng, c) else '통로 한도에 닿음')
         items.append({'id': g['id'], 'name': g['name'], 'cur': g['cur'], 'left': left, 'given': g.get('given'), 'used_month': round(month * rate, 2),
                       'expires': g.get('expires'), 'how': '계산값', 'at': t.isoformat(timespec='seconds'), 'free': g['free'], 'usable': not why, 'note': why})
     R = rows(t.strftime('%Y-%m'))
