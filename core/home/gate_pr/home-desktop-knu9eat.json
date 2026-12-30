@@ -1,26 +1,13 @@
 {
- "at": "2026-12-30T20:29:54+09:00",
+ "at": "2026-12-30T20:36:53+09:00",
  "by": "home-desktop-knu9eat",
- "pr": 845,
- "sha": "f71f4763e438",
+ "pr": 841,
+ "sha": "d33c5bb66ca9",
  "state": "success",
- "why": "통과: brief",
+ "why": "통과: map",
  "lines": [
-  "20:30 CPU 16.4% · 남은 메모리 13.3GB · 그래픽 0% · 그 밖 18% · chrome 0%",
-  "brief chromium 1/6: 끝 코드 0 · 71초",
-  "brief chromium 3/6: 끝 코드 0 · 73초",
-  "brief chromium 2/6: 끝 코드 0 · 78초",
-  "20:32 CPU 99.0% · 남은 메모리 9.8GB · 그래픽 1% · chrome 85% · 그 밖 17% · claude 12% · node 0%",
-  "brief chromium 4/6: 끝 코드 0 · 70초",
-  "brief chromium 5/6: 끝 코드 0 · 70초",
-  "brief chromium 6/6: 끝 코드 0 · 72초",
-  "20:34 CPU 99.2% · 남은 메모리 12.6GB · 그래픽 0% · webkit 60% · 그 밖 17% · playwright 4% · node 3% · chrome 1%",
-  "brief webkit 3/6: 끝 코드 0 · 106초",
-  "brief webkit 1/6: 끝 코드 0 · 123초",
-  "brief webkit 2/6: 끝 코드 0 · 123초",
-  "brief webkit 4/6: 끝 코드 0 · 93초",
-  "20:36 CPU 96.6% · 남은 메모리 13.2GB · 그래픽 0% · 그 밖 19% · webkit 10% · playwright 4% · node 4% · claude 2%",
-  "brief webkit 5/6: 끝 코드 0 · 98초",
-  "brief webkit 6/6: 끝 코드 0 · 102초"
+  "20:37 CPU 10.9% · 남은 메모리 15.0GB · 그래픽 0% · 그 밖 13% · python 0%",
+  "map webkit: 끝 코드 0 · 12초",
+  "map chromium: 끝 코드 0 · 13초"
  ]
 }
