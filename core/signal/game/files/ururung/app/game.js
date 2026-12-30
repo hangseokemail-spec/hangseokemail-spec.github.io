@@ -2,6 +2,7 @@
 import * as THREE from 'three';
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';import {MeshoptDecoder} from 'three/addons/libs/meshopt_decoder.module.js';
 import {$,V,dirTo as gdir,rnd,clamp,calm,fresh,G,X,DIFF,ENV,inp,later,runLater,clearLater,runHaz,cutHaz,fit} from './state.js';
+import {LS} from './net.js';
 import {FX,Trail,heroMask} from './fx.js';import {S} from './sound.js';import {Actor,skin,dress} from './actor.js';import {World,ST,useStage,cx,lim} from './level.js';
 import {HERO,WEAPON,GEAR} from './moves.js';import {ATK,bigHammer,ballsUpd,initSkills,skill,skillUpd,slotsUpd,dodge,endLan} from './heroes.js';import {shotsUpd,Mob} from './mobs.js';import {heal,say,shake,thud,dropCombo,resetCombat,resizeText,arrangeText,clearPraise} from './combat.js';
 import {ui,uiTick,buildHud,heroHud} from './ui.js';import {stageUpd,resetStage,pick,bossIn} from './stage.js';import {showEnd,showTitle,initMenu} from './menu.js';import {view} from './view.js';import './paths.js';import './skills2.js';import {ic} from './moves.js';import {growTick} from './grow.js';import {palsClear,palsUpd,palIn,yard} from './pals.js';import {cleared} from './grow.js';import {hazWarm} from './hazards.js';
@@ -26,7 +27,8 @@ function mkHero(k){const g=X.M[k],h=HERO[k],m=g.scene;fit(m,h.h);const a=new Act
 // 화면에 떠 있던 숫자와 기술 이름을 거둔다
 const noText=()=>{resetCombat();for(const q of['#cut','#praise'])$(q).classList.remove('fly')};
 export function clearAll(){restoreView();palsClear();fx.stones.clear();for(const q in trails)trails[q].clear();for(const f of X.foes)if(f.g)scene.remove(f.g);for(const s of X.seeds)scene.remove(s.m);for(const s of X.shots)scene.remove(s.m);for(const s of X.drops)scene.remove(s.m);for(const j of X.jars)scene.remove(j.g);X.boss?.gone();if(X.me)endLan(false);X.foes=[];X.seeds=[];for(const o of X.props)if(o.m)scene.remove(o.m);X.props=[];X.shots=[];X.drops=[];X.jars=[];X.balls=[];cutHaz(true);X.boss=null;clearLater();for(const e of fx.live)e.t=1;world?.reset();dropCombo();noText();document.body.classList.remove('dark')}
-export function begin(k){clearAll();inp.atk=false;inp.atkT=-9;Object.assign(G,fresh(),{lw:0,stars:0,links:0});X.grow?.(k);sel=k;for(const q in heroes)heroes[q].g.visible=q==k;const m=X.me=heroes[k];X.trail=trails[k];Object.assign(m,{hp:5,st:'idle',hurtT:0,dcd:0,inv:0,y:0,lastSlot:-1,lastT:-9,pf:1,rdy:0});initSkills(m);m.v.set(0,0,0);m.pos.set(0,0,1);m.yaw=m.tyaw=Math.PI;m.cycle('idle',1,.1);G.mode='fight';G.hi=4;resetStage();if(G.seen)palIn(0,false);S.heat(1);camP.set(0,8,11);look.set(0,1,-1);$('#ui').hidden=false;$('#ui').classList.remove('cine');foot.material.color.set(m.H.g||m.H.c);heroHud();ui();uiTick();say('길을 따라 앞으로 가요',2.4);later(1,()=>G.zone<0&&$('#fwd').classList.add('on'))}
+export function begin(k){clearAll();inp.atk=false;inp.atkT=-9;Object.assign(G,fresh(),{lw:0,stars:0,links:0});X.grow?.(k);sel=k;for(const q in heroes)heroes[q].g.visible=q==k;const m=X.me=heroes[k];X.trail=trails[k];Object.assign(m,{hp:5,st:'idle',hurtT:0,dcd:0,inv:0,y:0,lastSlot:-1,lastT:-9,pf:1,rdy:0});initSkills(m);m.v.set(0,0,0);m.pos.set(0,0,1);m.yaw=m.tyaw=Math.PI;m.cycle('idle',1,.1);G.mode='fight';G.hi=4;resetStage();if(G.seen)palIn(0,false);S.heat(1);camP.set(0,8,11);look.set(0,1,-1);$('#ui').hidden=false;$('#ui').classList.remove('cine');foot.material.color.set(m.H.g||m.H.c);heroHud();ui();uiTick();
+ stick.classList.toggle('new',!G.seen&&!LS.get('walked',false));say('길을 따라 앞으로 가요',2.4);later(1,()=>G.zone<0&&$('#fwd').classList.add('on'))}
 export function title(k=sel){clearAll();fx.wipe();sel=k;X.me=null;Object.assign(G,fresh());G.mode='title';S.heat(0);$('#ui').hidden=true;$('#fwd').classList.remove('on');for(const q in heroes)heroes[q].y=0;world.reset();yard(!hot0&&cleared(ST.no));choose(k,true);showTitle(k)}
 // 스킬 고르는 화면에서 영웅이 스킬을 직접 보여 준다. 서 있기만 하는 졸개 넷을 상대로 세 단계를 이어 쓰고 되풀이한다
 let dmo=null;export function demo(k,id){clearAll();fx.wipe();Object.assign(G,fresh());X.grow?.(k);G.mode='demo';sel=k;world.reset();for(const q in heroes)heroes[q].g.visible=q==k;const m=X.me=heroes[k];X.trail=trails[k];Object.assign(m,{hp:5,st:'idle',hurtT:0,dcd:0,inv:0,y:0,showing:0,lastSlot:-1,lastT:-9});initSkills(m);m.sl[0]={id,i:0,win:0,cd:0};m.v.set(0,0,0);foot.material.color.set(m.H.g||m.H.c);S.heat(0);dmo={n:0,w:.35};dmSet();camP.set(0,9,9.5);look.set(0,-1,-1)}
@@ -74,7 +76,36 @@ function clearView(b){
  }
  for(const root of roots){root.updateWorldMatrix(true,true);root.traverseVisible(check)}
 }
-X.onWin=()=>{G.mode='end';const m=X.me,b=X.boss;clearView(b);$('#say').classList.remove('on');b.yaw=b.tyaw=0;m.pos.set(b.pos.x-1.9,0,b.pos.z+3.4);m.yaw=m.tyaw=.5;m.y=0;m.v.set(0,0,0);m.st='idle';m.cycle('joy',1,.1);$('#ui').hidden=true;showEnd()};
+// 모형의 눈 자리에 웃는 눈꺼풀을 그린다. 고개를 움직여도 따라간다
+function smile(b){
+ const eyes={
+  1:[.082,.534,.295,.058,.05,0x35242e,0xffde93],
+  2:[.091,.336,.06,.076,.075,0xfff8e4,0x352437],
+  3:[.087,.563,.225,.067,.054,0x6b4435,0x241622],
+  4:[.241,-.405,.434,.134,.105,0x355365,0xffedbd],
+  6:[.365,.013,.509,.199,.15,0x25263b,0xffdf90],
+  7:[.199,.076,.474,.133,.109,0x40604e,0xffe8af]
+ }[ST.no];
+ if(!eyes)return;
+ const [x,y,z,w,h,fur,lid]=eyes,mat=b.mats[0],shade=mat.onBeforeCompile,key=mat.customProgramCacheKey();
+ mat.onBeforeCompile=s=>{
+  shade(s);
+  Object.assign(s.uniforms,{happy:{get value(){return X.wide?1:0}},eyeAt:{value:V(x,y,z)},eyeSize:{value:new THREE.Vector2(w,h)},fur:{value:new THREE.Color(fur)},lid:{value:new THREE.Color(lid)}});
+  s.vertexShader='varying vec3 faceAt;\n'+s.vertexShader.replace('#include <project_vertex>','faceAt=position;\n#include <project_vertex>');
+  s.fragmentShader='varying vec3 faceAt;uniform float happy;uniform vec3 eyeAt,fur,lid;uniform vec2 eyeSize;\n'+s.fragmentShader.replace('#include <opaque_fragment>',`
+   vec3 e=faceAt-eyeAt;
+   if(happy>.5 && abs(e.z)<eyeSize.x*1.8){
+    vec2 q=vec2(abs(faceAt.x)-eyeAt.x,e.y)/eyeSize;
+    float a=1.-smoothstep(.78,1.18,length(q));
+    float line=length(vec2(max(0.,abs(q.x)-.56),q.y-.12+.93*q.x*q.x));
+    vec3 shade=fur*(1.+.23*q.y);
+    outgoingLight=mix(outgoingLight,mix(shade,lid,1.-smoothstep(.10,.24,line)),a);
+   }
+   #include <opaque_fragment>`)
+ };
+ mat.customProgramCacheKey=()=>key+'smile';mat.needsUpdate=true
+}
+X.onWin=()=>{G.mode='end';const m=X.me,b=X.boss;clearView(b);smile(b);$('#say').classList.remove('on');b.yaw=b.tyaw=0;m.pos.set(b.pos.x-1.9,0,b.pos.z+3.4);m.yaw=m.tyaw=.5;m.y=0;m.v.set(0,0,0);m.st='idle';m.cycle('joy',1,.1);$('#ui').hidden=true;showEnd()};
 X.onUlt=(m,n)=>{const c=$('#cut');c.innerHTML=`<img src="assets/${m.k}.webp" alt=""><b>${n}</b>`;c.classList.remove('fly');
  fitCut();clearPraise();c.classList.add('fly');document.body.classList.add('dark');later(m.sk.def.T-.4,()=>document.body.classList.remove('dark'))};
 function fitCut(){
@@ -143,7 +174,11 @@ const ghostRing=new THREE.Mesh(foot.geometry,new THREE.ShaderMaterial({
 }));
 ghostRing.renderOrder=13;ghostRing.visible=false;foot.add(ghostRing);
 let masked=null,warmingMask=false;
+// 망원으로 뒤로 물러난 만큼 안개의 시작과 끝도 옮긴다
+let fogStep=0;
+scene.onAfterRender=()=>{if(fogStep){scene.fog.near-=fogStep;scene.fog.far-=fogStep;fogStep=0}};
 scene.onBeforeRender=()=>{
+ if(cam.zoom>1){fogStep=cam.near-.1;scene.fog.near+=fogStep;scene.fog.far+=fogStep}
  const m=G.mode=='fight'||G.mode=='demo'?X.me:null;
  if(masked!==m){
   masked?.mask.set(false);m?.mask.set(true);masked=m;foot.visible=!!m;
@@ -161,7 +196,7 @@ let orb=0,introTime=0;function camera(dt,snap=false){G.shake=Math.max(0,G.shake-
  else{const p=m.pos;let bx=(cx(p.z-2)-p.x)*.3,bz=0,d=12.9;if(b){ta.copy(b.pos).sub(p);bx=clamp(ta.x*.36,-2.6,2.6);bz=clamp(ta.z*.36,-2.6,2);d+=clamp(Math.abs(ta.x)-2.5,0,6)*.75+clamp(ta.length()*.16,0,1.6)+3.4}else if(G.phase=='fight'){let n=0;ta.set(0,0,0);for(const f of X.foes)if(f.on){ta.add(f.pos);n++}if(n){ta.divideScalar(n).sub(p);bx=clamp(ta.x*.3,-1.6,1.6);bz=clamp(ta.z*.3,-2,1.6)}d+=.7;if(X.foes.some(f=>f.big&&f.on))d+=1.1}
   d+=G.zoom*1.3;if(m.st=='ult')d+=1.6;G.lw=(G.lw??0)+((G.phase=='fight'?1:0)-(G.lw??0))*Math.min(1,dt*2.5);const q=G.lw,lo=b?.62:.56+.12*q,bk=b?.95:.96-.07*q,ah=b?0:-1.7+1.3*q;want.set(p.x+bx,d*lo,p.z+bz+ah+d*bk);wl.set(p.x+bx,b?1.5:.7+m.y*.25,p.z+bz+ah+(b?1.1:.7))}
  // 가로에서는 옆을 넓게 쓰고 길은 영웅 너머까지 본다
- let shift=0,followZ=0;
+ let shift=0,followZ=0,lens=1;
  if(X.wide){
   if(!m){
    const a=.12+Math.sin(orb)*.16,d=G.low>0?7.4:5.65;
@@ -185,6 +220,8 @@ let orb=0,introTime=0;function camera(dt,snap=false){G.shake=Math.max(0,G.shake-
    want.set(p.x+dx*.45,h,p.z+z);
    wl.set(want.x,h-11*Math.sin(tilt),want.z-11*Math.cos(tilt));
    kp=kl=10;
+   // 먼 먹실은 영웅의 크기를 지키면서 망원으로 당긴다
+   if(ST.no===6)lens+=clamp((-dz-4)/(m.k==='woong'?5.15:7),0,2.65)*(G.mode=='intro'?clamp((introTime-1.45)/.8,0,1):1)
    // 등장 연출이 끝나기 전에 싸울 자리로 물러난다
    if(G.mode=='intro'){
     const u=clamp((introTime-1.1)/.95,0,1),a=1-u*u*(3-2*u);
@@ -215,6 +252,13 @@ let orb=0,introTime=0;function camera(dt,snap=false){G.shake=Math.max(0,G.shake-
  else if(cam.view?.enabled)cam.clearViewOffset();
  G.fk=Math.max(0,G.fk-dt*5);const fv=46*(1-.07*G.fk*G.fk);if(Math.abs(cam.fov-fv)>.02){cam.fov=fv;cam.updateProjectionMatrix()}
  const s=calm.on?0:G.shake*G.shake*.4,t=G.t*47;cam.position.copy(camP);cam.position.x+=Math.sin(t)*s;cam.position.y+=Math.sin(t*1.3+1)*s;if(G.thud){G.thT+=dt;cam.position.y-=G.thud*.34*Math.exp(-G.thT*8)*Math.sin(Math.min(G.thT*26,60));if(G.thT>.7)G.thud=0}cam.lookAt(look);cam.rotation.z+=Math.sin(t*.9)*s*.05;
+ if(cam.zoom!==1||lens!==1){
+  const zoom=snap||!X.wide||!b?lens:cam.zoom+(lens-cam.zoom)*(1-Math.exp(-6*dt));
+  cam.zoom=Math.abs(zoom-lens)<.001?lens:zoom;
+  const pull=(cam.zoom-1)*11.05*(m?.h||1.66)/1.66;
+  cam.position.addScaledVector(ta.copy(camP).sub(look).normalize(),pull);
+  cam.near=.1+pull;cam.updateProjectionMatrix()
+ }
  fx.cam=cam.position;if(!snap)fx.stones.update(dt,cam,m,b)}
 let last=performance.now(),slowN=0,frames=0;
 function frame(n){requestAnimationFrame(frame);if(window.__hold||G.mode=='load')return;const r=(n-last)/1000;last=n;step(Math.min(.04,r));arrangeText();rn.render(scene,cam);if(r>.024&&r<.2)slowN++;if(++frames>50){if(slowN>18){if(PR>1.3){PR=Math.max(1.3,PR-.35);rn.setPixelRatio(PR);size()}else if(world.sun.castShadow)world.sun.castShadow=false;else if(PR>1){PR=1;rn.setPixelRatio(1);size()}}slowN=frames=0}}
@@ -233,7 +277,8 @@ const press=(el,d,u)=>{
 press($('#atk'),()=>{inp.atk=true;inp.atkT=G.t},()=>{inp.atk=false});press($('#dod'),dodge);press($('#s1'),()=>skill(0));press($('#s2'),()=>skill(1));press($('#ult'),()=>skill(2));
 const pad=$('#pad'),stick=$('#stick');let pid=null,ox=0,oy=0;const loc=e=>X.pt(e.clientX,e.clientY);
 pad.addEventListener('pointerdown',e=>{if(pid!==null)return;pid=e.pointerId;pad.setPointerCapture(pid);[ox,oy]=loc(e);stick.style.left=ox+'px';stick.style.top=oy+'px';stick.classList.add('on')});
-pad.addEventListener('pointermove',e=>{if(e.pointerId!==pid)return;const[a,b]=loc(e);let x=(a-ox)/46,y=(b-oy)/46;const l=Math.hypot(x,y);if(l>1){x/=l;y/=l;if(l>1.6){ox=a-x*46*1.6;oy=b-y*46*1.6;stick.style.left=ox+'px';stick.style.top=oy+'px'}}inp.x=x;inp.y=y;stick.firstElementChild.style.transform=`translate(${x*34}px,${y*34}px)`});
+pad.addEventListener('pointermove',e=>{if(e.pointerId!==pid)return;const[a,b]=loc(e);let x=(a-ox)/46,y=(b-oy)/46;const l=Math.hypot(x,y);if(l>.15&&stick.classList.contains('new')){stick.classList.remove('new');LS.set('walked',true)}
+ if(l>1){x/=l;y/=l;if(l>1.6){ox=a-x*46*1.6;oy=b-y*46*1.6;stick.style.left=ox+'px';stick.style.top=oy+'px'}}inp.x=x;inp.y=y;stick.firstElementChild.style.transform=`translate(${x*34}px,${y*34}px)`});
 const off=()=>{pid=null;inp.x=inp.y=0;stick.classList.remove('on');stick.firstElementChild.style.transform=''};for(const n of['pointerup','pointercancel','lostpointercapture'])pad.addEventListener(n,e=>{if(e.pointerId===pid)off()});
 function release(){
  if(pid!==null&&pad.hasPointerCapture(pid))pad.releasePointerCapture(pid);

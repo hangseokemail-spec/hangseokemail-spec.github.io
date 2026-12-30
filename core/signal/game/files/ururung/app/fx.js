@@ -440,6 +440,88 @@ class WarnFloor extends THREE.Object3D{
   super.updateMatrixWorld(force);
  }
 }
+// 마루의 번개. 한 묶음에 흰 심, 잔가지, 불꽃과 그을음을 함께 그린다
+function boltMesh(){
+ const g=new THREE.BufferGeometry();
+ for(const k of ['position','strand'])g.setAttribute(k,new THREE.BufferAttribute(new Float32Array(64*6*3),3).setUsage(THREE.DynamicDrawUsage));
+ const face=new THREE.Vector4(),v=new THREE.Vector3();
+ const m=new THREE.Mesh(g,new THREE.ShaderMaterial({...add,blending:THREE.NormalBlending,
+  uniforms:{age:{value:0},fade:{value:1},face:{value:face}},
+  vertexShader:`
+  attribute vec3 strand;varying vec3 q;varying vec4 clipPos;uniform float age;
+  void main(){
+   vec3 p=position;q=strand;
+   if(q.z>2.5){p*=.32+age*4.;p.y-=age*age*8.;}
+   gl_Position=projectionMatrix*modelViewMatrix*vec4(p,1.);clipPos=gl_Position;
+  }`,
+  fragmentShader:`
+  varying vec3 q;varying vec4 clipPos;uniform vec4 face;uniform float age,fade;
+  void main(){
+   if(q.z<.5){
+    float r=length(q.xy),a=atan(q.y,q.x);
+    float soot=1.-smoothstep(.22,.88,r+.12*sin(a*9.)+.07*cos(a*17.));
+    gl_FragColor=vec4(.15,.085,.06,soot*.82*fade);return;
+   }
+   float d=abs(q.x),core=1.-smoothstep(.061,.13,d);
+   float room=smoothstep(.9,1.3,length((clipPos.xy/clipPos.w-face.xy)*face.zw));
+   float halo=exp(-3.8*d)*(1.-smoothstep(.58,1.,d))*room;
+   float spark=step(2.5,q.z);
+   if(spark>.5){core=1.-smoothstep(.05,.42,d);halo*=1.-smoothstep(.12,.32,age);}
+   float strength=q.z>1.5?room:1.;
+   vec3 col=mix(vec3(1.,.58,.035),vec3(1.,.94,.35),exp(-6.*d));
+   gl_FragColor=vec4(mix(col,vec3(1.),core),max(core,halo)*strength*fade);
+  }`}));
+ m.renderOrder=9;m.frustumCulled=false;m.userData.k='maru';
+ m.onBeforeRender=(_,s,c)=>{
+  const b=X.boss;
+  if(!b){face.set(4,4,1,1);return}
+  b.body.localToWorld(v.set(0,2.12,.5));v.applyMatrix4(c.matrixWorldInverse);
+  const scale=-v.z/c.projectionMatrix.elements[5];
+  v.applyMatrix4(c.projectionMatrix);face.set(v.x,v.y,scale*c.aspect/1.6,scale/1.42)
+ };
+ return m
+}
+function strike(fx,p,h,life,pair){
+ const l=fx.pool.maru||(fx.pool.maru=[]),m=l.pop()||boltMesh(),g=m.geometry,{position:a,strand:b}=g.attributes,u=m.material.uniforms;
+ // 모양을 바꿀 때 싸움에서 쓸 난수를 더 뽑지 않는다
+ const seed=Array.from({length:pair?24:12},()=>Math.random());
+ let frame=-1;
+ function draw(k){
+  let i=0,n=0;
+  const rand=()=>{const v=seed[n++%seed.length]*437.37+k*.713+n*.317;return v-Math.floor(v)};
+  const pt=(x,y,z,t,w,kind)=>{a.setXYZ(i,x,y,z);b.setXYZ(i++,t,w,kind)};
+  const line=(A,B,kind)=>{
+   for(const [q,t] of [[A,-1],[A,1],[B,-1],[B,-1],[A,1],[B,1]])pt(q[0]+t*q[3],q[1],q[2],t,0,kind)
+  };
+  for(const [x,z] of [[-1,-1],[1,-1],[-1,1],[-1,1],[1,-1],[1,1]])pt(x*1.14,.062,z*1.14,x,z,0);
+  const trunk=[[0,.03,0,.34]];
+  for(let j=1;j<=18;j++){
+   const prev=trunk[j-1],y=h*(j+rand()*.54)/18;
+   const q=[prev[0]*.68+(rand()-.5)*1.6,y,(rand()-.5)*.46,.29+rand()*.34];
+   line(prev,q,1);trunk.push(q)
+  }
+  for(let j=0;j<3;j++){
+   const s=(j+k)%2?1:-1;
+   let q=trunk[3+3*j+Math.floor(rand()*2)].slice();q[3]=.21;
+   for(let r=0;r<5;r++){
+    const next=[q[0]+s*(rand()-.18)*.86,q[1]-.23-rand()*.28,q[2]+(rand()-.5)*.34,(5-r)*.035];
+    line(q,next,2);q=next
+   }
+  }
+  for(let j=0;j<14;j++){
+   const t=j*2.4,x=Math.cos(t)*(.3+rand()),z=Math.sin(t)*1.1,y=.97+rand()*1.4;
+   line([x*.76,y*.76,z*.76,.095],[x,y,z,.018],3)
+  }
+  a.needsUpdate=b.needsUpdate=true;g.setDrawRange(0,i)
+ }
+ m.position.set(p.x,0,p.z);m.visible=true;fx.s.add(m);
+ const upd=(_,t)=>{
+  const age=u.age.value=t*life,k=Math.floor(age*10+1e-6);
+  if(k!==frame){draw(k);frame=k}
+  u.fade.value=1-Math.pow(t,3)
+ };
+ upd(m,0);fx.live.push({m,t:0,life,upd})
+}
 export class FX{
  constructor(scene){this.s=scene;this.live=[];this.pool={};
   this.warnings=new WarnFloor(this.live);scene.add(this.warnings);
@@ -499,7 +581,10 @@ export class FX{
   m.userData.k=key;this.s.add(m);this.stones.track(m,geo,new THREE.Color(color));
   const e={m,t:0,life,upd,sim:true};this.live.push(e);upd(m,0);return e
  }
- bolt(p,h,color,life=.22){const l=this.pool.bolt||(this.pool.bolt=[]);let m=l.pop();if(!m){m=new THREE.Mesh(new THREE.BufferGeometry(),new THREE.MeshBasicMaterial({...add}));m.frustumCulled=false;m.renderOrder=9}const v=[],n=9;let x=rnd(-1,1),z=0;const pts=[];for(let i=0;i<=n;i++){pts.push([i==n?0:x,h*(1-i/n),z]);x+=rnd(-.8,.8);x*=.8}for(let i=0;i<n;i++){const[a,b]=[pts[i],pts[i+1]],w=.09+.1*(1-i/n);v.push(a[0]-w,a[1],0,a[0]+w,a[1],0,b[0]-w,b[1],0,b[0]-w,b[1],0,a[0]+w,a[1],0,b[0]+w,b[1],0)}m.geometry.setAttribute('position',new THREE.Float32BufferAttribute(v,3));m.userData.k='bolt';m.material.color.set(color);bl(m.material,color);m.position.set(p.x,0,p.z);this.s.add(m);m.visible=true;const e={m,t:0,life,upd:(m,t)=>{m.material.opacity=t<.3||t>.45?1-t:.2}};e.upd(m,0);this.live.push(e);this.star(new THREE.Vector3(p.x,.5,p.z),3,color,.2)}
+ bolt(p,h,color,life=.22,pair=false){
+  if(X.boss&&X.world.stage.no===7&&color==='#fff27a'&&h>=10)return strike(this,p,h,life,pair);
+  if(pair){this.bolt(p,h,color,life);this.bolt(p,h,'#ffffff',.22);return}
+  const l=this.pool.bolt||(this.pool.bolt=[]);let m=l.pop();if(!m){m=new THREE.Mesh(new THREE.BufferGeometry(),new THREE.MeshBasicMaterial({...add}));m.frustumCulled=false;m.renderOrder=9}const v=[],n=9;let x=rnd(-1,1),z=0;const pts=[];for(let i=0;i<=n;i++){pts.push([i==n?0:x,h*(1-i/n),z]);x+=rnd(-.8,.8);x*=.8}for(let i=0;i<n;i++){const[a,b]=[pts[i],pts[i+1]],w=.09+.1*(1-i/n);v.push(a[0]-w,a[1],0,a[0]+w,a[1],0,b[0]-w,b[1],0,b[0]-w,b[1],0,a[0]+w,a[1],0,b[0]+w,b[1],0)}m.geometry.setAttribute('position',new THREE.Float32BufferAttribute(v,3));m.userData.k='bolt';m.material.color.set(color);bl(m.material,color);m.position.set(p.x,0,p.z);this.s.add(m);m.visible=true;const e={m,t:0,life,upd:(m,t)=>{m.material.opacity=t<.3||t>.45?1-t:.2}};e.upd(m,0);this.live.push(e);this.star(new THREE.Vector3(p.x,.5,p.z),3,color,.2)}
  // 터지는 순간의 빛 테두리: 가운데가 비어 있어 영웅과 몬스터를 가리지 않는다
  ball(pos,r,color,life=.3){const l=this.pool.ball||(this.pool.ball=[]);let m=l.pop();if(!m){m=new THREE.Sprite(new THREE.SpriteMaterial({...add,map:T.rim,depthTest:false}));m.renderOrder=6}m.userData.k='ball';m.material.color.set(color);bl(m.material,color);m.position.copy(pos);this.s.add(m);m.visible=true;const e={m,t:0,life,upd:(m,t)=>{m.scale.setScalar(2*r*(.35+.65*(1-(1-t)**4)));m.material.opacity=(1-t)**1.4*.9}};e.upd(m,0);this.live.push(e)}
  // 위험 표시: 원, 부채, 길. 차오르는 안쪽이 다 차면 터진다

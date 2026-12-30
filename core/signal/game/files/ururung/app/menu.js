@@ -46,7 +46,19 @@ function install(){const ios=/iPhone|iPad|Macintosh/.test(navigator.userAgent);o
 function form(m,msg=''){open(`<form id="f" data-m="${m}"><p>${m=='join'?'한 번만 만들면 여기에 남아요. 진짜 이름 말고 별명을 써요.':'전에 만든 아이디와 비밀번호를 적어요.'}</p><label>아이디<input name="id" maxlength="10" autocomplete="username" autocapitalize="off" required></label><label>비밀번호<input name="pw" type="password" minlength="4" maxlength="40" autocomplete="${m=='join'?'new-password':'current-password'}" required></label><p class="er" role="alert">${esc(msg)}</p><button class="go h">${m=='join'?'만들기':'들어가기'}</button></form><button class="lnk" data-a="${m=='join'?'login':'join'}">${m=='join'?'이미 아이디가 있어요':'새로 만들래요'}</button><button class="lnk" data-a="shut">나중에 할래요</button>`,m=='join'?'아이디 만들기':'들어가기')}
 function who(){open(`<div class="who">${Net.users.map(u=>`<button class="go h" data-u="${u.uid}" ${u.uid==Net.cur?.uid?'aria-pressed="true"':''}>${esc(u.name)}</button>`).join('')}</div><button class="lnk" data-a="join">새 아이디 만들기</button><button class="lnk" data-a="login">다른 아이디로 들어가기</button>${Net.cur?`<button class="lnk" data-a="out">여기서 ${esc(Net.cur.name)} 내보내기</button>`:''}<button class="lnk" data-a="shut">닫기</button>`,'누가 할까요?')}
 const DT=['점수는 조금 덜, 몬스터가 느려요','점수는 그대로, 몬스터도 보통이에요','점수는 조금 더, 새 공격이 와요'];
-export function initMenu(a){A=a;const d=LS.get('df',1);G.df=[0,1,2].includes(d)?d:1;initSk(a,k=>{sel=k;A.title(k)});$('#sks').onclick=()=>{S.start();S.ui();openSk(sel)};
+export function initMenu(a){A=a;
+ // 초상화 바깥의 회색만 걷어 내 칸 색이 비치게 한다
+ for(const img of document.querySelectorAll('#pick img'))img.decode().then(()=>{
+  const c=document.createElement('canvas'),g=c.getContext('2d');
+  c.width=img.naturalWidth;c.height=img.naturalHeight;g.drawImage(img,0,0);
+  const data=g.getImageData(0,0,c.width,c.height),p=data.data;
+  for(let i=0;i<p.length;i+=4){
+   const r=p[i],b=p[i+2],v=p[i+1],grey=Math.max(Math.abs(r-v),Math.abs(b-v-6));
+   p[i+3]=255*Math.max(0,Math.min(1,Math.max((grey-10)/12,(164-v)/22,(v-221)/14)))
+  }
+  g.putImageData(data,0,0);img.style.setProperty('--face','url('+c.toDataURL()+')')
+ }).catch(()=>{});
+ const d=LS.get('df',1);G.df=[0,1,2].includes(d)?d:1;initSk(a,k=>{sel=k;A.title(k)});$('#sks').onclick=()=>{S.start();S.ui();openSk(sel)};
  $('#dif').onclick=e=>{const b=e.target.closest('button');if(!b)return;S.start();S.ui();G.df=+b.dataset.d;LS.set('df',G.df);paint()};
  $('#pick').onclick=e=>{const b=e.target.closest('button');if(!b)return;S.start();S.ui();sel=b.dataset.k;A.choose(sel);paint()};
  $('#go').onclick=()=>{S.start();if(!trial&&!opened(ST.no)){S.ui();return tell(`${ST.no-1}번을 깨면 열려요`)}S.open();$('#title').hidden=true;A.begin(sel)};$('#again').onclick=()=>{S.ui();tk++;$('#end').hidden=true;A.begin(X.me.k)};$('#home').onclick=()=>{S.ui();tk++;A.title(X.me?.k||sel)};

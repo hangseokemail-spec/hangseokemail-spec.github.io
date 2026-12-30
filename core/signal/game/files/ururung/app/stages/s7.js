@@ -11,7 +11,7 @@ const mark=r=>{if(!aimG){const sh=new THREE.RingGeometry(.86,1,40).rotateX(-Math
 export function chase({T:TT=1.25,r=1.9,foes=45,lead=0,onLand}={}){const me=X.me,m=mark(r),c=me.pos.clone().addScaledVector(me.v,lead);c.y=0;X.scene.add(m);let t=0,w=null;S.charge(0);const end=()=>{X.scene.remove(m);for(const e of w||[])e.kill=1};
  X.haz.push({t:9,foe:1,run(dt){if(G.phase!='fight'&&!X.boss){end();return true}t+=dt;if(t<TT-LOCK){const q=me.pos.clone().addScaledVector(me.v,lead);q.y=0;c.lerp(q,1-Math.exp(-11*dt));lim(c,.2,true);m.position.set(c.x,.07,c.z);m.rotation.y+=dt*5;m.scale.setScalar(r*(1+.16*Math.sin(t*20)));if(Math.random()<.5)X.fx.p(c.x+rnd(-1,1)*r*.7,rnd(1.5,4),c.z+rnd(-1,1)*r*.7,0,-5,0,.35,.3,'#c8f6ff');return false}
   if(!w){m.visible=false;w=X.fx.warn('circle',c.clone(),0,r,0,TT-t);S.warn();X.fx.ring(c,r*1.5,'#ffffff',.2)}
-  if(t<TT)return false;X.scene.remove(m);X.fx.bolt(c,13,'#fff27a',.3);X.fx.bolt(c,13,'#ffffff',.22);S.slam(2);S.crack();shake(.4);X.fx.crack(c,r*1.3,'#fff27a',1);X.fx.burst(V(c.x,.5,c.z),18,['#fff27a','#ffffff','#7fe6ff'],{sp:9});
+  if(t<TT)return false;X.scene.remove(m);X.fx.bolt(c,13,'#fff27a',.3,true);S.slam(2);S.crack();shake(.4);X.fx.crack(c,r*1.3,'#fff27a',1);X.fx.burst(V(c.x,.5,c.z),18,['#fff27a','#ffffff','#7fe6ff'],{sp:9});
   if(me.pos.distanceTo(c)<r+.1&&(me.y||0)<1.6)hurt(c);const n=blast(c,r+.35,foes,{up:9,kb:3,color:'#fff27a',fx:false});jarHit(c,r);if(n>=2&&foes)num(V(c.x,2.8,c.z),n+'마리 찌릿!','#fff27a',1.5);onLand?.(c);return true},kill:end})}
 // ---------- 졸개 ----------
 // 내리꽂기는 한 번에 둘까지. 번개 자리가 함께 보이게

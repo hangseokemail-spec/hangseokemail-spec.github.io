@@ -86,13 +86,14 @@ vec3 sun6(vec2 p){
  return vec3(.86,.89,.94)+vec3(.55,.42,.24)*light;
 }
 `;
-function skin(page=false){
+const dim={get value(){return X.wide&&X.boss?1:0}};
+function skin(page=false,shelves=false){
  const m=new T.MeshLambertMaterial({map:tile('6silk'),vertexColors:true,flatShading:true,side:T.DoubleSide,transparent:page,depthWrite:!page});
  m.forceSinglePass=true;
  m.onBeforeCompile=s=>{
-  s.uniforms.time6=wind;s.uniforms.reader6=foot;
+  s.uniforms.time6=wind;s.uniforms.reader6=foot;s.uniforms.dim6=shelves?dim:{value:0};
   s.vertexShader='attribute float lit;varying float glow6;varying vec3 at6;\n'+s.vertexShader.replace('#include <project_vertex>','#include <project_vertex>\nglow6=lit;at6=(modelMatrix*vec4(transformed,1.)).xyz;');
-  s.fragmentShader='uniform vec4 reader6;varying float glow6;varying vec3 at6;uniform float time6;\n'+sun+s.fragmentShader.replace('#include <opaque_fragment>',page?`
+  s.fragmentShader='uniform float dim6;uniform vec4 reader6;varying float glow6;varying vec3 at6;uniform float time6;\n'+sun+s.fragmentShader.replace('#include <opaque_fragment>',page?`
    outgoingLight*=sun6(at6.xz);
    outgoingLight*=mix(vec3(1.04,1.,.96),vec3(1.29,1.19,1.04),smoothstep(81.,99.,-at6.z));
    #include <opaque_fragment>`:`
@@ -100,6 +101,11 @@ function skin(page=false){
    outgoingLight*=mix(vec3(1.),vec3(.46,.55,.63),smoothstep(155.,165.,-at6.z));
    outgoingLight*=.58+.42*smoothstep(-.1,1.23,at6.y);
    outgoingLight+=glow6*diffuseColor.rgb*(1.52+.1*sin(time6*4.+at6.z));
+   // 먹실 뒤 책장은 빛을 낮추고 카메라 앞 책장은 걷는다
+   if(dim6>.5&&-at6.z>135.){
+    if(at6.z>reader6.y+2.)discard;
+    outgoingLight*=vec3(.38,.44,.54);
+   }
    float seat=smoothstep(84.,85.6,-at6.z)*(1.-smoothstep(86.7,87.4,-at6.z));
    outgoingLight*=mix(vec3(1.),mix(vec3(.48,.47,.51),vec3(1.28,1.14,.97),smoothstep(80.,83.7,-reader6.y)),seat);
    #include <opaque_fragment>`)
@@ -471,7 +477,7 @@ export function library(W,lamps){
  X.fx.leafy=false;tile('6land');W.furniture=[];const leaves=[];
  const pages=new Batch;paperPath(pages);
  const paper=new T.Mesh(pages.geo(),skin(true));paper.receiveShadow=true;paper.renderOrder=-2;W.s.add(paper);
- const mat=peek(skin(),.74),rays=[];
+ const mat=peek(skin(false,true),.74),rays=[];
  const shade=new Batch;
  const glow=[];
  for(const sd of [-1,1])glow.push([cx(-85)+sd*2.29-.61,1.71,-85.32]);

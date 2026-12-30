@@ -1,6 +1,6 @@
 /* 바깥 여백은 그림 위에 얹는다 */
-body.land{--left:calc(var(--l) + 18px);--right:calc(var(--r) + 18px);--top:calc(var(--t) + 15px);--unit:clamp(.92px, .25vh, 1.4px);padding:0!important;margin:0!important}
-body.land #app{inset:0;position:fixed;padding:0;margin:0}
+body.land{--unit:clamp(.92px, .25vh, 1.4px);margin:0!important}
+body.land #app{inset:0;position:fixed;padding:0;margin:0;--left:calc(var(--l) + 18px);--right:calc(var(--r) + 18px);--top:calc(var(--t) + 15px)}
 body.land #pad{inset:calc(var(--top) + 51px) 50% var(--b) var(--l)}
 body.land #ui::before{height:88px}
 body.land #me{left:var(--left);top:var(--top);gap:6px;padding:0 8px}
@@ -8,7 +8,7 @@ body.land #hp i{height:14px;width:14px}
 body.land #pz{right:var(--right);top:var(--top);width:46px;height:46px}
 body.land #snd3{left:auto;top:var(--top);right:calc(var(--right) + 57px);height:46px}
 body.land #time{right:calc(var(--right) + 125px);top:var(--top);font-size:21px}
-body.land #road,body.land #boss{left:calc(var(--left) + 160px);right:calc(var(--right) + 196px)}
+body.land #road,body.land #boss{left:calc(var(--left) + 153px);right:calc(var(--right) + 180px)}
 body.land #road{top:calc(var(--top) + 19px)}
 body.land #road i.bs{background:#ffd84d}
 body.land #boss{top:calc(var(--top) + 9px)}
@@ -42,9 +42,15 @@ body.land #cut.fly{visibility:visible;animation:pr 1.05s}
 body.land #cut img{left:-6%;height:162%}
 body.land #cut b{right:5%;top:28%;font-size:clamp(22px,6vh,44px);-webkit-text-stroke-width:6px}
 body.land .ver{bottom:calc(var(--b) + 3px);font-size:11px}
+body.land #ui:not([hidden])~#pause[hidden]~.ver{display:none}
+body.land #stick:not(.on){left:calc(var(--l) + 108px)!important;top:calc(var(--h) - var(--b) - 83px)!important}
+body.land #ui:not(.cine):has(#boss[hidden]) #stick.new:not(.on){opacity:.76}
+body.land #stick.new:not(.on)::after{content:'여기를 밀어 움직여요';position:absolute;bottom:calc(100% + 6px);padding:5px 10px;background:#201829ed;color:white;border-radius:12px;font-size:14px;white-space:nowrap}
+body.land #stick.new:not(.on) i{animation:push 1.8s ease-in-out infinite}
+@keyframes push{0%,20%,100%{transform:none}55%,72%{transform:translate(27px,-9px)}}
 
 /* 왼쪽은 사냥단, 오른쪽은 출발 준비 */
-body.land{--pane:min(550px,max(278px,calc((var(--w) - var(--l) - var(--r))*.49)));--foot:calc(var(--b) + 23px);--gap:clamp(9px,2.35vh,16px)}
+body.land #app{--pane:min(550px,max(278px,calc((var(--w) - var(--l) - var(--r))*.49)));--foot:calc(var(--b) + 23px);--gap:clamp(9px,2.35vh,16px)}
 body.land :is(#title,#skp,#end){padding:var(--top) var(--right) var(--foot) var(--left);align-items:flex-end;justify-content:center;background:linear-gradient(90deg,transparent 29%,#21192624 44%,#211926b8)}
 body.land .tops{position:absolute;left:var(--left);top:var(--top);width:calc(100% - var(--pane) - var(--left) - var(--right) - 22px);gap:10px;pointer-events:none}
 body.land .tops button{pointer-events:auto;height:46px;padding:0 10px}
@@ -57,7 +63,7 @@ body.land #title h1 em{display:inline-block;margin:0 0 0 .12em;font-size:.82em}
 body.land .bot{width:var(--pane);max-width:none;margin:0;gap:var(--gap);grid-template-columns:minmax(0,1fr)}
 body.land #pick{grid-row:1;gap:10px}
 body.land #pick button{height:clamp(47px,calc(24vh - 37.5px),112px);border-radius:14px;display:grid;grid-template-columns:minmax(0,1fr) 31%;align-items:center}
-body.land #pick img{object-fit:contain;object-position:center;background:#c6c5ca;min-height:0;min-width:0}
+body.land #pick img{object-fit:contain;object-position:center;min-height:0;min-width:0;content:var(--face,normal)}
 body.land #pick u{position:static;justify-self:center;min-width:24px;height:24px;line-height:20px;padding:0 2px}
 body.land #pick [aria-pressed=true]{outline:3px solid #fff;transform:none;box-shadow:0 0 0 5px var(--k)}
 body.land #info{grid-row:2;display:grid;grid-template-columns:1fr auto;gap:10px;padding:0;border:0;background:none}
@@ -166,3 +172,31 @@ body.land #box:has(.nsk)>:is(h2,.nsk){grid-column:1/-1}
 body.land #box .nsk{gap:3px}
 body.land #box .nsk p{text-align:center}
 body.land #box .nsk b{font-size:23px}
+
+/* 앱 단추 사이에는 길 막대나 수정만 둔다 */
+body.land.bar #app{--top:max(67px,calc(var(--t) + 8px))}
+body.land.bar #title .tops{top:max(var(--top),calc(22px + clamp(45px,11vh,82px)))}
+body.land.bar #title h1{margin-top:max(0px,calc(11vh - 45px))}
+body.land.bar #boss,body.land.bar #road{left:calc(var(--l) + 133px);right:calc(var(--r) + 133px)}
+body.land.bar #boss{top:14px}
+body.land.bar #road{top:25px}
+body.land.bar #say,body.land.bar #say.maru{top:calc(var(--top) + 52px)}
+body.land.bar #title .bot{position:static}
+body.land.bar #title #info{grid-row:1}
+body.land.bar #end>div{padding:7px 10px 10px}
+body.land.bar #end:has(#lup:not([hidden])) #lup{position:absolute;right:calc(100% + 14px);bottom:0;width:calc(var(--w) - var(--pane) - var(--left) - var(--right) - 22px);max-width:270px}
+body.land.bar #end #grade{font-size:44px}
+body.land.bar #end #score{font-size:28px}
+body.land.bar #end #lup{padding:1px 5px}
+body.land.bar #end #lup b{font-size:17px}
+body.land.bar #end:not([hidden])~.ver{left:var(--left);transform:none}
+body.land.bar #title #pick{position:absolute;top:13px;left:calc(var(--l) + 62px);right:calc(var(--r) + 132px);max-width:var(--pane);margin:auto}
+body.land.bar #title #pick button{height:clamp(45px,11vh,82px)}
+body.land.bar #title h1{top:calc(var(--top) + 54px)}
+body.land.bar #title #snd :is(span,u){display:none}
+body.land.bar #title #snd{width:48px}
+body.land.bar #title #go{height:46px}
+body.land.bar #title #grow,body.land.bar #title #sks{height:clamp(46px,12vh,76px)}
+body.land.bar #title #stg{gap:4px}
+body.land.bar #combo{top:calc(var(--top) + 54px)}
+body.land.bar #praise{top:calc(var(--top) + 92px)}
