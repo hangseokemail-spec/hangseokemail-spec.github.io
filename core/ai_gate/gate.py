@@ -371,13 +371,16 @@ class H(BaseHTTPRequestHandler):
         g = re.fullmatch(r'/google(/v1beta/models/([\w.-]+):generateContent)', self.path)
         check_app(app, a)
         embed = self.path == '/openai/v1/embeddings'
-        if embed != a.get('embeddings_only', False):
+        allowed = a.get('allowed_models_by_path')
+        if (allowed is None and embed) or (allowed is not None and self.path not in allowed):
             raise Stop(403, 'permission_error', f'앱 {app}이 쓸 수 없는 길')
         if not isinstance(body, dict):
             raise Stop(400, 'invalid_request_error', '보낸 모양이 틀림')
         model = g[2] if g else body.get('model')
         if embed != (model == EMBED):
             raise Stop(400, 'invalid_request_error', '길과 모델이 맞지 않음')
+        if allowed is not None and model not in allowed[self.path]:
+            raise Stop(403, 'permission_error', f'앱 {app}이 이 길에서 쓸 수 없는 모델')
         if self.path == '/v1/messages':
             return self.messages(c, app, a, body)
         if embed:

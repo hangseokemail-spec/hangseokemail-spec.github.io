@@ -117,12 +117,28 @@ class T(unittest.TestCase):
         self.assertNotIn('비밀검색', str(r))
         SEEN.clear()
         self.assertEqual(self.post(b, 'nova', path)[0], 403)
-        self.assertEqual(self.post(self.M, 'search')[0], 403)
-        self.assertEqual(self.post({'model': 'gpt-6.3-astra'}, 'search', '/openai/v1/responses')[0], 403)
         self.assertEqual(self.post({'model': 'gpt-6.3-astra'}, 'search', path)[0], 400)
+        self.assertEqual(self.post(b, 'search', '/openai/v1/responses')[0], 400)
         self.assertEqual(self.post(b, 'nova', '/openai/v1/responses')[0], 400)
         self.assertEqual(self.post({**self.M, 'model': b['model']}, 'nova')[0], 400)
         self.assertEqual(self.post({}, 'goo', '/google/v1beta/models/text-embedding-3-small:generateContent')[0], 400)
+        self.assertFalse(SEEN)
+
+    def test_search_responses(self):
+        path = '/openai/v1/responses'
+        b = {'model': 'gpt-6.3-astra', 'input': '비밀선택', 'store': True}
+        code, d = self.post(b, 'search', path)
+        self.assertEqual((code, d['model']), (200, b['model']))
+        self.assertEqual(SEEN[-1][:3], ('/v1/responses', 'goodO', {**b, 'store': False}))
+        r = self.led()[-1]
+        self.assertEqual((r['app'], r['model'], r['usd']), ('search', b['model'], 0.00896))
+        self.assertNotIn('비밀선택', str(r))
+        other = {**b, 'model': 'gpt-6.2-sol'}
+        self.assertEqual(self.post(other, 'nova', path)[0], 200)
+        SEEN.clear()
+        self.assertEqual(self.post(other, 'search', path)[0], 403)
+        self.assertEqual(self.post(self.M, 'search')[0], 403)
+        self.assertEqual(self.post({'contents': []}, 'search', '/google/v1beta/models/gem:generateContent')[0], 403)
         self.assertFalse(SEEN)
 
     def test_google(self):
