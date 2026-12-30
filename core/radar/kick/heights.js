@@ -1,0 +1,11 @@
+// kick 탭의 줄 높이와 칸 자리를 화면 크기마다 잰다. 쓰는 법: node core/radar/kick/heights.js 1376x948,390x700 (그림은 임시 폴더의 k-크기-번호.png)
+const {chromium}=require('playwright'),fs=require('fs'),path=require('path');const H=path.resolve(__dirname,'../../..');
+(async()=>{const b=await chromium.launch();const kick=fs.readFileSync(H+'/core/radar/kick/tab.html','utf8');
+const live=fs.readFileSync(H+'/radar/v3/index.html','utf8');const m=live.match(/const F=(\{.*?\});\nconst \$/s);
+const html=fs.readFileSync(H+'/core/radar/v3/front.html','utf8').replace('<!--__KICK__-->',()=>kick).replace('/*__F__*/{}',()=>m[1]);
+
+const S=(process.argv[2]||'1366x900').split(',');for(const s of S){const [w,h]=s.split('x').map(Number);const p=await b.newPage({viewport:{width:w,height:h},deviceScaleFactor:+(process.argv[3]||1)});p.on('pageerror',e=>console.log('ERR',e.message));
+await p.route('**/*',r=>{const u=new URL(r.request().url());if(u.host!=='seoks.app')return r.continue();if(u.pathname==='/radar/v3/')return r.fulfill({body:html,contentType:'text/html'});const f=H+u.pathname;return fs.existsSync(f)&&fs.statSync(f).isFile()?r.fulfill({body:fs.readFileSync(f),contentType:f.endsWith('js')?'text/javascript':f.endsWith('json')?'application/json':'text/plain'}):r.fulfill({status:404,body:''})});
+await p.goto('https://seoks.app/radar/v3/#f5');await p.waitForSelector('.kl button');await p.waitForTimeout(500);
+const n=await p.locator('.kl button').count();for(let i=0;i<n;i++){await p.locator('.kl button').nth(i).click();await p.waitForTimeout(60);const o=await p.evaluate(()=>{const f=document.querySelector('#f5'),R=f.getBoundingClientRect();return '줄높이 '+[...f.querySelectorAll('.kr:not(.hd)')].filter(x=>x.offsetHeight).map(x=>x.offsetHeight).join(',')+' 자리 '+['.kh','.kt','.kx','.ka'].map(s=>{const q=f.querySelector(s).getBoundingClientRect();return s+Math.round(q.top+scrollY)+'~'+Math.round(q.bottom+scrollY)}).join(' ')+' 탭줄'+document.querySelector('.tabs').scrollWidth+'/'+document.querySelector('.tabs').clientWidth+' sw'+(document.documentElement.scrollWidth-innerWidth)+' '+f.className+' 넘침'+(f.scrollHeight-f.clientHeight)});console.log(s,i,o);await p.screenshot({path:path.join(require('os').tmpdir(),`k-${s}-${i}.png`),fullPage:w<900})}await p.close()}
+await b.close()})()
