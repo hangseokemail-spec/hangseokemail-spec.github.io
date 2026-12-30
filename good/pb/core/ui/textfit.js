@@ -291,7 +291,7 @@
     const t0 = performance.now(), P = [];
     const wide = new Set(list); for (const el of list) if (el.isConnected && el.offsetWidth && el.children.length) inner(el, wide);
     for (const el of wide) watch(el, true);
-    const todo = [...wide].filter(el => { if (!el.isConnected || !el.offsetWidth) return false; const st = done.get(el); return !(st && st.sig === sigOf(el) && (!st.wraps.length || el.contains(st.wraps[0]) && el.contains(st.wraps[st.wraps.length - 1]))); });
+    const todo = [...wide].filter(el => { if (!el.isConnected || !el.offsetWidth || !done.has(el) && el.closest('[data-textfit="off"]')) return false; const st = done.get(el); return !(st && st.sig === sigOf(el) && (!st.wraps.length || el.contains(st.wraps[0]) && el.contains(st.wraps[st.wraps.length - 1]))); });
     for (const el of todo) reset(el);
     const short = [], few = el => D.chars && el.matches(D.chars) ? 20 : MINCH;
     for (const el of todo) { const n = (el.textContent || '').trim().length; if (n < few(el)) { if (n > 8 && !el.closest(SKIP)) { const c = getComputedStyle(el); if (c.textAlign === 'justify' && el.offsetHeight > num(c.fontSize) * 2.6) short.push(el); } done.set(el, {sig: sigOf(el), wraps: [], own: keep(el)}); continue; } const p = probe(el); if (p) P.push(p); else done.set(el, {sig: sigOf(el), wraps: []}); }
