@@ -1,6 +1,6 @@
 {
  "v": 1,
- "built": "2026-12-30T16:23+09:00",
+ "built": "2026-12-30T18:43+09:00",
  "days": 400,
  "n": 146,
  "about": "실적 레이더 어닝콜 묶음(core/radar/events.py, 레이더가 새로 그릴 때마다). 인용 원문 없음 — 요지·숫자만. 브리프 Front earn·cal_look, TOP100, 석코노미가 녹취를 다시 열지 않고 이것을 읽는다.",
@@ -11110,12 +11110,7 @@
     "period_end": "2026-09-30"
    },
    "reaction": {
-    "d1": -5.8,
-    "d1_excess": -6.3,
-    "d5": -0.7,
-    "base_date": "2026-10-26",
-    "d1_date": "2026-10-27",
-    "session": "amc"
+    "base_date": "2026-10-26"
    },
    "links": [],
    "tenq": null,
@@ -14352,7 +14347,7 @@
     }
    ],
    "tenq": null,
-   "next_date": null,
+   "next_date": "2027-01-13",
    "api": true,
    "made_at": "2026-12-11T02:53:43+09:00",
    "url": "https://seoks.app/radar/v3/c/BLK.html"
