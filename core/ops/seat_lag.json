@@ -1,27 +1,15 @@
 {
- "at": "2026-12-31T08:43+09:00",
+ "at": "2026-12-31T08:46+09:00",
  "state": "고장",
  "warn_min": 30,
  "alarm_min": 45,
- "waiting": 14,
+ "waiting": 6,
  "late": [
   {
    "job": "wealth-duel",
    "why": "cron",
    "since": "2026-12-31T07:28+09:00",
-   "min": 74
-  },
-  {
-   "job": "wealth-etf-look",
-   "why": "cron",
-   "since": "2026-12-31T07:55+09:00",
-   "min": 48
-  },
-  {
-   "job": "now",
-   "why": "cron",
-   "since": "2026-12-31T08:10+09:00",
-   "min": 33
+   "min": 77
   }
  ],
  "letter_at": "2026-12-31T07:25+09:00"
