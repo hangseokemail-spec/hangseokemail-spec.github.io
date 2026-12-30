@@ -138,6 +138,8 @@ def check_app(name, a):
     mine = [r for r in rows(t.strftime('%Y-%m')) if r.get('app') == name]
     if sum(r.get('usd') or 0 for r in mine) >= a['month_usd']:
         raise Stop(402, 'billing_error', f'usage limit: 앱 {name}의 이달 몫을 다 씀')
+    if a.get('day_usd') and sum(r.get('usd') or 0 for r in mine if r['at'][:10] == t.strftime('%Y-%m-%d')) >= a['day_usd']:
+        raise Stop(402, 'billing_error', f'usage limit: 앱 {name}의 오늘 돈을 다 씀')
     if sum(1 for r in mine if r['at'][:10] == t.strftime('%Y-%m-%d')) >= a['day_calls']:
         raise Stop(402, 'billing_error', f'usage limit: 앱 {name}의 오늘 횟수를 다 씀')
 

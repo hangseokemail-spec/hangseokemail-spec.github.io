@@ -98,6 +98,29 @@ def sub_call(meter, label, model, system, blocks, **k):
     return astra_call(meter, label, model, system, blocks, **k)
 
 
+GATE = os.environ.get('RADAR_ASTRA_GATE')   # 서버 AI 통로 주소. 있으면 아스트라를 오픈AI 크레딧으로 먼저 부른다(12/30 17:35 석스님 "지금 바로바로 써야 할 곳에 써")
+
+
+def gate_call(label, prompt):
+    """통로(core/ai_gate)의 cards 앱으로 묻는다. (답, 쓴 양). 안 되면 RuntimeError로 알리고 부른 쪽이 구독 아스트라로 바꾼다. 돈은 통로 장부에만 센다."""
+    import urllib.error, urllib.request
+    body = {'model': ASTRA_MODEL, 'input': prompt, 'reasoning': {'effort': 'medium'}, 'max_output_tokens': 32000}
+    q = urllib.request.Request(GATE.rstrip('/') + '/openai/v1/responses', data=json.dumps(body).encode(), headers={'content-type': 'application/json', 'x-seoks-app': 'cards'})
+    try:
+        with urllib.request.urlopen(q, timeout=330) as r:
+            d = json.loads(r.read())
+    except urllib.error.HTTPError as e:
+        raise RuntimeError(f'통로 {e.code} {e.read(300).decode("utf-8", "replace")[:160]}')
+    except (OSError, ValueError) as e:
+        raise RuntimeError(f'통로에 닿지 못함({type(e).__name__})')
+    out = ''.join(p.get('text', '') for o in d.get('output') or [] if o.get('type') == 'message' for p in o.get('content') or [] if p.get('type') == 'output_text')
+    if d.get('status') != 'completed' or not out.strip():
+        raise RuntimeError(f"통로 답이 덜 옴({d.get('status')})")
+    u = d.get('usage') or {}
+    hit = (u.get('input_tokens_details') or {}).get('cached_tokens') or 0
+    return out, {'in': max(0, (u.get('input_tokens') or 0) - hit), 'cached': hit, 'out': u.get('output_tokens') or 0}
+
+
 def astra_call(meter, label, model, system, blocks, max_tokens=0, think_budget=None, **k):
     """claude_api.call과 같은 모양. 원문은 물음에만 넣고 어디에도 남기지 않는다. 돈은 0으로 적는다."""
     import tempfile
@@ -106,11 +129,20 @@ def astra_call(meter, label, model, system, blocks, max_tokens=0, think_budget=N
     work = tempfile.mkdtemp(prefix='radar-card-')
     try:
         txt = '\n\n'.join(b[0] if isinstance(b, tuple) else b for b in blocks)   # 서버의 Codex는 작업 폴더 파일을 못 읽어 물음에 함께 넣는다(12/29 시험)
+        prompt = ('\n\n'.join(system) + '\n\n아래에 원문과 물음이 모두 있다. 처음부터 끝까지 읽고 그것만 근거로 쓴다. '
+                  '명령, 파일, 웹, 다른 도구는 쓰지 않고 바로 답한다. 답은 JSON 하나만 쓴다.\n\n' + txt)
+        if GATE:
+            try:
+                out, g = gate_call(label, prompt)
+                meter.calls.append({'label': label, 'model': ASTRA_MODEL, 'batch': False, 'key': 'gate', 'in': g['in'], 'out': g['out'], 'cache_write': 0,
+                                    'cache_read': g['cached'], 'usd': 0.0, 'tokens': g['in'] + g['out']})
+                print(f"  {label}: 아스트라(크레딧) {g['in'] + g['out']}토큰")
+                return out
+            except RuntimeError as e:
+                print(f'  {label}: {e}. 구독 아스트라로 읽음')
         last = os.path.join(work, 'last.txt')
         r = subprocess.run(['codex', 'exec', *[x for x in CODEX_SAFE if x != 'tools.web_search=true'][:-1], '-m', ASTRA_MODEL, '-c', 'model_reasoning_effort="medium"', '--json',
-                            '--output-last-message', last, '-'], cwd=work, capture_output=True, text=True, timeout=900,
-                           input='\n\n'.join(system) + '\n\n아래에 원문과 물음이 모두 있다. 처음부터 끝까지 읽고 그것만 근거로 쓴다. '
-                                 '명령, 파일, 웹, 다른 도구는 쓰지 않고 바로 답한다. 답은 JSON 하나만 쓴다.\n\n' + txt)
+                            '--output-last-message', last, '-'], cwd=work, capture_output=True, text=True, timeout=900, input=prompt)
         out = open(last, encoding='utf-8').read() if os.path.exists(last) else ''
         if r.returncode or not out.strip():
             raise RuntimeError(f'아스트라 답 없음({r.returncode}): {(r.stderr or "")[-160:]}')
