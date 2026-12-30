@@ -2,7 +2,7 @@
 """상황실 「석스님이 하실 일」에 한 줄 더하고 지우기(12/30). 서버는 프로젝트 스레드가 석스님을 기다리는지 볼 수 없어, 기다리는 스레드가 스스로 적는다.
 
   python3 core/workroom/todo.py add <번호> "석스님이 하실 일 한 줄" [--url https://... 또는 --where "어디서 하는지"] [--check key:openai]
-                                             부탁드린 바로 뒤. 같은 번호면 고쳐 쓴다. 줄을 누르면 주소로 간다
+                                             같은 번호면 고쳐 쓴다. --keep-at을 붙이면 처음 적은 시각을 지킨다.
   python3 core/workroom/todo.py done <번호>     석스님이 하셨거나 필요 없어졌을 때
   python3 core/workroom/todo.py list
 
@@ -21,12 +21,15 @@ REPO, F = 'hangseokemail-spec/seoks-ledger', 'command/workroom/todo.json'
 ABOUT = '상황실 「석스님이 하실 일」. 허브 core/workroom/todo.py로 고친다'
 
 
-def edit(items, cmd, i, t=None, url=None, at='', where=None, check=None):
+def edit(items, cmd, i, t=None, url=None, at='', where=None, check=None, keep_at=False):
     """목록에서 번호 i를 더하거나(고쳐 쓰거나) 지운 새 목록. 고쳐 써도 자리는 그대로."""
     if cmd == 'done':
         return [x for x in items if x.get('id') != i]
+    old = next((x for x in items if x.get('id') == i), None)
+    if keep_at and old and old.get('at'):
+        at = old['at']
     new = {'id': i, 't': t, **({'url': url} if url else {}), **({'where': where} if where else {}), **({'check': check} if check else {}), 'at': at}
-    return [new if x.get('id') == i else x for x in items] if any(x.get('id') == i for x in items) else items + [new]
+    return [new if x.get('id') == i else x for x in items] if old else items + [new]
 
 
 def run(*a, cwd=None):
@@ -44,9 +47,9 @@ def once(a, d):
         old = json.load(f).get('items') or []
     if a.cmd == 'list':
         return '\n'.join(f"{x['id']}  {x['t']}  ({x['at'][5:16]})" for x in old) or '없음'
-    new = edit(old, a.cmd, a.id, a.text, a.url, dt.datetime.now(dt.timezone(dt.timedelta(hours=9))).isoformat(timespec='seconds'), a.where, a.check)
+    new = edit(old, a.cmd, a.id, a.text, a.url, dt.datetime.now(dt.timezone(dt.timedelta(hours=9))).isoformat(timespec='seconds'), a.where, a.check, a.keep_at)
     if new == old:
-        return '바뀐 것 없음(그 번호가 없음)'
+        return '바뀐 것 없음'
     with open(p, 'w', encoding='utf-8') as f:
         f.write(json.dumps({'about': ABOUT, 'items': new}, ensure_ascii=False, indent=1) + '\n')
     msg, br = f'상황실 하실 일 {"지움" if a.cmd == "done" else "적음"}: {a.id}', 'claude/todo-' + secrets.token_hex(4)
@@ -60,9 +63,13 @@ def once(a, d):
 def main():
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     p.add_argument('cmd', choices=['add', 'done', 'list', 'selftest']); p.add_argument('id', nargs='?'); p.add_argument('text', nargs='?'); p.add_argument('--url'); p.add_argument('--where'); p.add_argument('--check')
+    p.add_argument('--keep-at', action='store_true', help='같은 번호를 고쳐 쓸 때 처음 적은 시각 유지')
     a = p.parse_args()
     if a.cmd == 'selftest':
         L = edit(edit([], 'add', 'a', '가', at='1'), 'add', 'b', '나', 'https://x', '2')
+        assert edit(L, 'add', 'a', '다', at='3', keep_at=True) == [dict(L[0], t='다'), L[1]]
+        assert edit(L, 'add', 'a', '다', at='3')[0]['at'] == '3'
+        assert edit(L, 'add', 'c', '다', at='3', keep_at=True)[-1]['at'] == '3'
         assert [x['t'] for x in edit(L, 'add', 'a', '다', at='3')] == ['다', '나'] and edit(L, 'done', 'a') == L[1:] and edit(L, 'done', '없음') == L
         return print('통과')
     if a.cmd == 'add' and not (a.id and a.text and len(a.text) <= 80 and re.search('[가-힣]', a.text)) or a.cmd == 'done' and not a.id:

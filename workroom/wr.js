@@ -862,23 +862,71 @@ function fitCards() {
     if (m2 && over(rc)) { rc.querySelector('.rmore').textContent = `+${extra}가지 일 ›`; m2.remove(); for (const fs of [11.5, 11, 10.5, 10, 9.5, 9]) { rc.style.setProperty('--fs', fs + 'px'); if (!over(rc)) break; } }
   }
 }
-const TODONE = new Set();   // 석스님이 방금 누른 줄: 서버 답을 기다리지 않고 바로 뺀다
-async function todoDone(i) { const x = (data?.todo || []).find(x => x.id === i); if (!x) return; const k = x.id + x.at; TODONE.add(k); renderCards();
-  try { if (!demo) { const r = await fetch('/api/workroom/todo', { method: 'POST', credentials: 'same-origin', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ id: x.id }) }), j = await r.json(); if (!r.ok || !j.ok) throw new Error(j.error || r.status); } toast('하신 일에서 뺐어요'); } catch (e) { TODONE.delete(k); renderCards(); toast('지우지 못했어요. 잠시 뒤 다시 눌러 주세요'); } }
+// 누른 줄은 조회가 중간에 끼어도 원래 자리로 돌아오게 보관한다. 같은 번호는 누른 순서대로 저장한다.
+const todoEdits = new Map();
+function visibleTodos() {
+  const rows = [...(data?.todo || [])];
+  for (const { x, index, hidden, example } of todoEdits.values()) {
+    if (example !== demo) continue;
+    const i = rows.findIndex(t => t.id === x.id);
+    if (hidden && i >= 0 && rows[i].at === x.at) rows.splice(i, 1);
+    if (!hidden && i < 0) rows.splice(index, 0, x);
+  }
+  return rows;
+}
+async function saveTodo(body) {
+  const r = await fetch('/api/workroom/todo', { method: 'POST', credentials: 'same-origin', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) });
+  const j = await r.json();
+  if (!r.ok || !j.ok) throw new Error(j.error || r.status);
+  return j.stamp;
+}
+function todoDone(id) {
+  const rows = visibleTodos(), index = rows.findIndex(t => t.id === id), x = rows[index];
+  if (!x) return;
+  const prev = todoEdits.get(id), edit = { x, index, hidden: true, example: demo };
+  prev?.bar.remove();
+  todoEdits.set(id, edit);
+  const bar = edit.bar = document.createElement('div');
+  bar.innerHTML = `<span>'<span class="undo-name">${esc(x.t)}</span><span class="undo-end">' 끝냈습니다</span></span><button type="button">되돌리기</button>`;
+  $('#todoUndo').append(bar);
+  const timer = setTimeout(() => bar.remove(), 6000);
+  renderCards();
+  edit.pending = (async () => {
+    if (prev) await prev.pending;
+    try { if (!edit.example) edit.stamp = await saveTodo({ id }); }
+    catch {
+      edit.failed = true;
+      if (edit.undo) return;
+      edit.hidden = false; bar.remove(); renderCards();
+      toast('완료로 표시하지 못했어요');
+    } finally { if (!edit.undo) edit.saved = pollSeq; }
+  })();
+  bar.querySelector('button').onclick = () => {
+    clearTimeout(timer); bar.remove(); edit.undo = true; edit.hidden = false; delete edit.saved; renderCards();
+    edit.pending = edit.pending.then(async () => {
+      try { if (!edit.example && !edit.failed) await saveTodo({ id, undo: true, stamp: edit.stamp }); }
+      catch { edit.hidden = true; renderCards(); toast('되돌리지 못했어요. 다시 확인해 주세요'); }
+    }).finally(() => { edit.saved = pollSeq; });
+  };
+}
+const working = () => Object.values(chars).filter(c => !c.dying && c.st.state === 'work');
 function renderCards() {
-  { const all = REAL(), jobs = Object.values(chars).filter(c => !c.dying && (c.st.state === 'work' || c.st.state === 'meet')), P = (data?.projects || []).flatMap(p => p.steps.map(x => ({ ...x, pj: p.name })));
-    $('#colL').innerHTML = WRMe.html({ data: { ...data, todo: (data?.todo || []).filter(x => !TODONE.has(x.id + x.at)) }, all, jobs, stuck: blockRows(all, P), av, NM, nmOf, esc, dur, answered: ANSWERED, goalOf: id => BOARD.of[id] }); WRMe.fit(); }
+  { const all = REAL(), jobs = working(), P = (data?.projects || []).flatMap(p => p.steps.map(x => ({ ...x, pj: p.name })));
+    $('#colL').innerHTML = WRMe.html({ data: { ...data, todo: visibleTodos() }, all, jobs, stuck: blockRows(all, P), av, NM, nmOf, esc, dur, answered: ANSWERED, goalOf: id => BOARD.of[id] }); WRMe.fit(); }
   // 12/19 석스님 20:47 "방에 들어가면 방 불이 켜지고.. 거실엔 은은한 조명.. 밤에만.. 낮에는 빛이 들어오니까" — 전등은 lampTick이 실제 선 자리로(일몰~일출, 빈 방 0·재실 55%, 거실 18%·45%)
   for (const r of ROOMS) { r.el.classList.toggle('hot', tab !== 'all' && inRoom(r.id).some(c => !dimmed(c))); r.el.classList.toggle('dimr', tab !== 'all' && !r.el.classList.contains('hot')); r.el.classList.toggle('alarm', inRoom(r.id).some(c => waitLv(c.st) === 3)); }
   renderSide();
 }
-/* 막힘 띠(12/18 협의체 — 오르카 stuck 감지): 답 기다림 캐릭터 + 사람이 wait 아닌 막힘 일감. 숫자 카드 '막힘·대기'도 이 줄 수에서만 센다 */
+// 단순 대기와 석스님께 드린 물음은 막힌 것에서 뺀다.
+const blockedWait = c => c.st.state === 'wait' && !needsMe(c) &&
+  ['막힘', '멈춤 의심', '통로 멈춤', '끊김', '무소식', '연결 실패', '안 옴'].includes(c.st.why);
 function blockRows(all, steps) {
   const ago = t => { const m = Math.max(0, (Date.now() - new Date(t)) / 60000); return !t ? '' : m < 60 ? Math.round(m) + '분째' : Math.floor(m / 60) + '시간째'; };
-  const rows = all.filter(c => c.st.state === 'wait').map(c => ({ who: c.m.id, name: nmOf(c), me: needsMe(c), why: c.st.why || (needsMe(c) ? '석스님 손' : '답 기다림'), task: c.st.task || '', note: c.st.waiting_on || '', t: c.st.since || c.st.last }));
+  const rows = all.filter(c => needsMe(c) || blockedWait(c)).map(c => ({ who: c.m.id, name: nmOf(c), me: needsMe(c), why: c.st.why || '석스님 손', task: c.st.task || '', note: c.st.waiting_on || '', t: c.st.since || c.st.last }));
   // 12/20 석스님 "일을 받았고 작업을 하고 있으면 다 잡혀야": 받고 30분 넘게 새 보고가 없는 '작업 중' AI도 같은 빨간 띠로(서버 stale = 분)
   for (const c of all.filter(c => c.st.state === 'work' && +c.st.stale > 0)) rows.push({ who: c.m.id, name: nmOf(c), me: false, why: '보고 끊김', task: String(c.st.task || '').replace(/^보고 \d+분 없음 — /, ''), note: c.st.stale + '분째 새 보고 없음 — 받은 일이 있어 하는 중으로 표시', t: c.st.since || c.st.last });
-  for (const x of steps.filter(x => x.s === 'stuck' && !(x.who && chars[x.who] && chars[x.who].st.state === 'wait'))) rows.push({ who: x.who, name: x.who ? NM(x.who) : '?', me: false, why: '멈춤 의심', task: x.t, note: x.pj, t: x.at });
+  const reported = new Set(rows.map(r => r.who));
+  for (const x of steps.filter(x => x.s === 'stuck' && !reported.has(x.who))) rows.push({ who: x.who, name: x.who ? NM(x.who) : '?', me: false, why: '멈춤 의심', task: x.t, note: x.pj, t: x.at });
   // 12/19 석스님 "안 멈췄는데 왜 멈췄다고" — 서버 일감 통로가 통째로 멈춘 것은 AI마다 경고하지 않고 한 줄로(누구 잘못인지 분명히)
   const pr = rows.filter(r => r.why === '통로 멈춤');
   if (pr.length) {
@@ -923,14 +971,13 @@ function renderSide() {
   const P = (data?.projects || []).filter(p => tab === 'all' || p.id === tab);
   const steps = P.flatMap(p => p.steps.map(x => ({ ...x, pj: p.name })));
   const done = steps.filter(x => x.s === 'done').length;
-  const stuck = steps.filter(x => x.s === 'stuck' && !(x.who && chars[x.who] && chars[x.who].st.state === 'wait')).length;   // 사람이 이미 wait이면 두 번 세지 않음(12/18 협의체)
-  const longW = Math.max(0, ...all.map(c => waitMin(c.st)));
-  const band = blockRows(all, steps);
+  const longW = Math.max(0, ...all.filter(blockedWait).map(c => waitMin(c.st)));
+  const band = blockRows(all, steps).filter(r => !r.me);
   $('#nums').innerHTML = [
-    ['w', Object.values(chars).filter(c => c.st.state === 'work' && !c.dying).length, '일하는 자리'],   // 12/19 점검 ② ⑥: 지도에서 일하는 캐릭터 수(분신 포함) — 오른쪽 '진행 일감'(프로젝트 단계 수)과 다른 것
+    ['w', working().length, '일하는 중'],
     ['m', cnt(c => c.st.state === 'meet'), '회의 중'],
     ['r', cnt(c => ['rest', 'sleep'].includes(c.st.state)), '휴게실'],
-    ['x', band.length, band.length && band.every(r => r.who === 'pipe') ? '통로 대기' : longW > 0 ? `막힘 ${longW < 60 ? Math.round(longW) + '분' : Math.floor(longW / 60) + '시간'}` : '막힘·대기'],
+    ['x', band.length, '막힘'],
     ['d', done, '끝난 일'],
   ].map(([k, n, t]) => `<div class="num ${k}${String(n).length > 3 ? ' long' : ''}${k === 'x' && longW >= 20 ? ' alarm' : ''}"><b>${n}</b><span>${t}</span></div>`).join('');
   const colOf = x => x.s === 'done' ? 3 : (x.s === 'doing' || x.s === 'stuck') ? 2 : x.who ? 1 : 0;
@@ -945,7 +992,7 @@ function renderSide() {
   $('#kan').innerHTML = (slim ? '<div class="kslim">접수 0 · 배정 0 — 새로 들어온 일 없음</div>' : kc(0) + kc(1)) + kc(2) + kc(3);
   const mbx = $('#mbox'); if (mbx) { mbx.hidden = !ME.length; mbx.querySelector('b').textContent = ME.length || ''; }
   // 12/20 지시 흐름(flow.js) — 자료가 있으면 '진행·끝' 두 칸 자리를 지시 → 실행 → 결과 판으로
-  const fw = window.WRFlow && !demo ? WRFlow.side({ data, av, NM, esc, chars }) : '';
+  const fw = window.WRFlow && !demo ? WRFlow.side({ data, av, NM, esc, chars, working: new Set(working().map(c => c.m.base || c.m.id)) }) : '';
   if (fw) { $('#kan').className = 'kan hasflow' + (slim ? ' slim' : ''); $('#kan').innerHTML = (slim ? '' : kc(0) + kc(1)) + fw; }
   fitKan(); if (fw) WRFlow.fit();
   const ev = mergedEvents().slice(0, 30), off = all.filter(c => (c.st.state || 'off') === 'off');
@@ -1212,6 +1259,9 @@ function unbreak(o) {
   return o;
 }
 function fresh(st) {
+  if (st.state === 'work' && st.work_until) {
+    return Date.parse(st.work_until) > Date.now() ? st : { ...st, state: 'rest', kind: 'rest', task: '받은 일감의 시한이 지남' };
+  }
   // 12/19 점검 ③ 네온: 일감 통로(req/) 일은 서버가 시한(limit)+10분을 넘기면 '멈춤 의심'으로 바꿔 주므로, 화면은 그 시한까지 일로 둔다(옛: 30분 뒤 거실로)
   const lim = st.state === 'work' && /^일감 통로 req\//.test(st.src || '') ? Math.max(STALE.work, (+st.limit || 0) + 15)
     : st.state === 'work' && st.live && /^실행기/.test(st.src || '') ? 240
@@ -1279,7 +1329,10 @@ async function poll(first) {
   if (seq !== pollSeq) return;   // 늦게 온 옛 응답이 새 상태를 덮지 않게(8초 주기·화면 복귀 조회 겹침)
   if (d && autoDemo) { autoDemo = false; demo = false; clearInterval(demoT); $('#demo').setAttribute('aria-pressed', false); toast('실제 상태가 들어와 시연을 껐어요'); }
   const still = first || document.hidden;   // 가려진 화면은 움직임이 멈추므로 걷기 없이 바로 제자리에
-  if (d) { lastReal = d; applyData(d, still); }
+  if (d) {
+    for (const [id, edit] of todoEdits) if (edit.saved < seq && !edit.bar.isConnected) todoEdits.delete(id);
+    lastReal = d; applyData(d, still);
+  }
   else if (lastReal) applyData(lastReal, still);   // 상태 길이 끊겨도 무소식 만료는 계속 계산
   else if (first && LOCAL) { setDemo(true, '실제 상태 파일을 아직 못 읽어 시연으로 보여 줍니다'); autoDemo = true; }
   renderSrc();
@@ -1459,7 +1512,7 @@ function untangleTags() {
     const t = c.el.querySelector('.tag');
     c.el.classList.toggle('mini', (innerWidth < 641 || !WRMe.named(data, c.m.base || c.m.id)) && !c.st.asking && c.st.state !== 'wait' && !!BOARD.of[c.m.id] && (innerWidth < 901 || innerHeight > innerWidth || Object.values(chars).some(o => o !== c && !o.el.hidden && o.room === c.room && o.st.state === 'work')));
     c.el.classList.toggle('tiny', c.room === 'dev' && c.el.classList.contains('mini') && (innerWidth < 641 || Object.values(chars).filter(o => !o.el.hidden && o.room === 'dev').length > 3));   // 개발실이 붐비면 일 표시를 줄여 서로 겹치지 않게
-    c.el.classList.toggle('dense', innerWidth < 641 && ['dev', 'lounge', 'waitroom', 'media'].includes(c.room) && !c.st.asking || c.room === 'waitroom' && waitN > 4);   // 휴대폰 전체 지도에서는 표식이 얼굴을 덮으므로 방 이름의 사람 수만 둠. 방을 누르면 보임. 대기실은 다섯 명부터 어느 화면에서나(이름표가 옆 친구 것으로 읽힘, 디자인팀 12/30)
+    c.el.classList.toggle('dense', innerWidth < 641 && !!c.room && !c.st.asking || c.room === 'waitroom' && waitN > 4);   // 휴대폰 전체 지도에서는 표식이 얼굴을 덮으므로 방 이름의 사람 수만 둠. 방을 누르면 보임. 대기실은 다섯 명부터 어느 화면에서나(이름표가 옆 친구 것으로 읽힘, 디자인팀 12/30)
     c.el.classList.toggle('goal2', innerWidth < 641 && c.el.classList.contains('mini') && WRMe.named(data, c.m.base || c.m.id));
     if (!t || !t.offsetWidth) continue;   // display:none(쉬는 중 이름표 숨김)은 빼고
     if (c.el.classList.contains('mini') && !c.el.classList.contains('sel')) { t.style.setProperty('--ty', '0px'); t.style.setProperty('--tx', '0px'); t.dataset.tx = 0; const q = t.getBoundingClientRect(); const e = c.el.getBoundingClientRect(); minis.push({ t, foot: e.bottom, head: { x0: e.left + e.width * .15, x1: e.right - e.width * .15, y0: e.top + e.height * .1, y1: e.top + e.height * .6 }, x0: q.left, x1: q.right, y0: q.top, y1: q.bottom }); continue; }   // 표식만 있는 이름표는 제 머리 위에 둔다
@@ -1621,18 +1674,22 @@ gate();
 /* ---------- 아래 상태 줄: 지금 대장 · 계정별 일 · 원주 날씨와 빛 ---------- */
 function renderBar() {
   const all = REAL(), L = all.find(c => c.m.leader);
-  $('#blead').innerHTML = L ? `${av(L.m)}<b>${esc(NM(L.m.id))}</b><i class="${L.st.asking ? 'c-wait' : COL[L.st.state || 'off']}">${L.st.asking ? '석스님 답 기다림' : SNAME[L.st.state || 'off']}</i>` : '정하지 않음';
+  const status = L && (L.st.asking ? '석스님 답 기다림' : SNAME[L.st.state || 'off']);
   const W = all.filter(c => c.st.state === 'work' && c.st.kind), F = W.filter(isFit);
   const SP = all.filter(hasSpare);
   $('#bfit').innerHTML = (W.length ? `<b>✦ 주특기 맞춤</b> ${F.length}/${W.length}` : '') + (SP.length ? `${W.length ? ' · ' : ''}<b class="sp">⚡ 여유 연산</b> ${SP.map(c => esc(nmOf(c))).join('·')}` : '');
   $('#bfit').title = W.length ? W.map(c => `${nmOf(c)}: ${KNAME[c.st.kind] || c.st.kind}${isFit(c) ? ' ✦' : ' (주특기 ' + (c.m.goodT || '모름') + ')'}`).join('\n') : '';
-  const fuel = window.WRFuel?.strip({ usage: data?.usage, credits: data?.credits, example: data?.usage_example, all, av, NM });   // 남은 사용량이 오면 팀별 점 대신 계기판
-  if (fuel) { $('#bteams').innerHTML = fuel; WRFuel.fit(); return; }
+  const fuel = window.WRFuel?.strip({ usage: data?.usage, credits: data?.credits, example: data?.usage_example, all, av, NM, leader: L?.m.id, status });
+  if (fuel) $('#bteams').innerHTML = fuel;
+  const merged = !!fuel && !!$('#fuel [data-leader]');
+  $('#bar .bk').hidden = $('#blead').hidden = merged;
+  $('#blead').innerHTML = merged ? '' : L ? `${av(L.m)}<b>${esc(NM(L.m.id))}</b><i class="${L.st.asking ? 'c-wait' : COL[L.st.state || 'off']}">${status}</i>` : '정하지 않음';
+  if (fuel) { WRFuel.fit(); return; }
   const T = [['A', '계정 A'], ['B', '계정 B'], ['구독', '구독 AI'], ['바깥', '바깥 동료']];
   $('#bteams').innerHTML = T.map(([k, n]) => {
     const g = all.filter(c => c.m.team === k); if (!g.length) return '';
-    const w = g.filter(c => ['work', 'meet', 'deliver'].includes(c.st.state)).length, x = g.filter(c => c.st.state === 'wait' && !pipeW(c.st)).length, pw = g.filter(c => pipeW(c.st)).length;
-    return `<span class="bt"><b>${n}</b> ${g.map(c => `<span class="bdot ${c.st.asking ? 'c-wait' : COL[c.st.state || 'off']}" title="${esc(nmOf(c))} — ${SNAME[c.st.state || 'off']}"></span>`).join('')} 일 ${w}${x ? ` · 막힘 ${x}` : ''}${pw ? ` · 통로 대기 ${pw}` : ''}</span>`;
+    const w = g.filter(c => ['work', 'meet', 'deliver'].includes(c.st.state)).length, x = g.filter(blockedWait).length, pw = g.filter(c => c.st.state === 'wait').length - x;
+    return `<span class="bt"><b>${n}</b> ${g.map(c => `<span class="bdot ${c.st.asking ? 'c-wait' : COL[c.st.state || 'off']}" title="${esc(nmOf(c))} — ${SNAME[c.st.state || 'off']}"></span>`).join('')} 일 ${w}${x ? ` · 막힘 ${x}` : ''}${pw ? ` · 대기 ${pw}` : ''}</span>`;
   }).join('');
 }
 // 원주(37.34, 127.92) 날씨·해 뜨고 지는 시각 → 지도 빛(밤엔 일하는 방만 불이 켜짐), 비·눈 내림

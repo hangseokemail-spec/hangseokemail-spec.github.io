@@ -26,6 +26,13 @@ const SIZES = [['넓은 PC', 1920, 911], ['아이패드', 1366, 1024], ['낮은 
 const see = () => {
   const bad = [], vis = e => e.checkVisibility({ visibilityProperty: true, opacityProperty: true }) && e.getBoundingClientRect().width > 0, t = e => e.innerText.replace(/\s+/g, ' ').slice(0, 30), g = document.createRange();
   if (document.documentElement.scrollWidth > innerWidth + 1) bad.push(`옆으로 넘침 ${document.documentElement.scrollWidth - innerWidth}px`);
+  const active = document.querySelectorAll('.map .ch.k-work:not(.dying)').length;
+  if (Number(document.querySelector('.mgoing > h3 em')?.textContent) !== active) bad.push('하는 일과 지도 수가 다름');
+  if (document.querySelector('#fuel [data-leader]') && vis(document.querySelector('#blead'))) bad.push('대장 칸이 두 개');
+  for (const id of ['w1', 'w2', 'w4']) {
+    const who = { w1: '그록', w2: '뮤즈', w4: '아스트라' }[id];
+    if (document.querySelector(`#flow [data-id="${id}"] .fr.w`) && ![...document.querySelectorAll('.map .ch.k-work .tag')].some(t => t.textContent.startsWith(who))) bad.push(who + '의 지시 흐름과 지도가 다름');
+  }
   for (const box of document.querySelectorAll('.mc,#fuel,#lowp,#fuelm:not([hidden]) .mcard2')) { if (!vis(box)) continue; const B = box.getBoundingClientRect(); if (B.right > innerWidth + 1 || B.left < -1) bad.push('화면 밖 ' + t(box));
     const scroll = e => { for (; e && e !== box.parentElement; e = e.parentElement) if (/auto|scroll/.test(getComputedStyle(e).overflowY)) return true; return false; };
     const w = document.createTreeWalker(box, NodeFilter.SHOW_TEXT); while (w.nextNode()) { const e = w.currentNode.parentElement; if (!w.currentNode.data.trim() || !vis(e)) continue; const cs = getComputedStyle(e), dots = cs.textOverflow === 'ellipsis' || cs.webkitLineClamp !== 'none' && cs.webkitLineClamp; if (dots) continue; g.selectNodeContents(w.currentNode);

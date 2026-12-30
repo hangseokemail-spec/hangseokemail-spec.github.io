@@ -28,7 +28,11 @@ window.WRFuel = (() => {
   /* 곧 새로 차는데 많이 남은 AI: 밀린 일을 몰아 줄 자리(석스님 12/30). 주간이나 이달 한도가 하루 안에 새로 차고 30% 넘게 남았으며, 5시간 한도에 막히지 않은 것. 자기 재는 주기(저절로 30분, 뮤즈와 피클과 제미나이 채팅 1시간)를 넘긴 옛 값에는 붙이지 않는다 */
   const HURRY = 24, MUCH = 30, hurry = u => { const w = u.wk || (u.mo?.reset && u.who !== 'api' ? u.mo : null), h = w?.reset ? (Date.parse(w.reset) - Date.now()) / 36e5 : 0; return w && h > 0 && h <= HURRY && num(w) >= MUCH && !off(u) && !isLow(u) && !stale(u) && Date.now() - Date.parse(u.at) < (HAND.has(u.who) ? 75 : 45) * 6e4 ? Math.max(1, Math.floor(h)) : 0; };
   const say = u => `${name(u)} ${off(u) ? u.note || '지금은 쓸 수 없습니다' : num(min(u)) + '% 남음'}${u.at && !off(u) ? `(${past(u.at)} 확인)` : ''}`;
-  const one = u => `<span class="fu${isLow(u) ? ' low' : ''}${off(u) ? ' no' : ''}${hurry(u) ? ' soon' : ''}" title="${esc(say(u))}">${face(u)}${slot(u)}</span>`;
+  const one = u => {
+    const lead = C.leader && u.who === C.leader;
+    const badge = lead ? `<span class="lead-status"><b>대장</b>${esc((C.status || '').replace(/^석스님 /, ''))}</span>` : '';
+    return `<span class="fu${isLow(u) ? ' low' : ''}${off(u) ? ' no' : ''}${hurry(u) ? ' soon' : ''}"${lead ? ' data-leader' : ''} title="${esc(say(u))}">${face(u)}${slot(u)}${badge}</span>`;
+  };
   const pair = ({ g, k, go }) => { const st = C.all.find(c => c.m.id === 'gem')?.st || {}, here = go || st.via === 'chat' ? 'k' : 'g', on = st.state === 'work' ? '<i class="now">일하는 중</i>' : go ? '<i class="now rest">이어 감</i>' : '';
     return `<span class="fu duo${go ? ' go' : ''}" title="${esc('네온: ' + say(g) + (k ? ', ' + say(k) : ''))}">${face(g)}${slot(g, here === 'g' ? on : '', go)}${k ? slot(k, here === 'k' ? on : '') : `<span class="slot"><b>제미나이 채팅${on}</b></span>`}</span>`; };
   /* API 크레딧(석스님 12/30 "api 남은양을 볼 수 있으면"): 구독 한도와 달리 돈이라 %가 아니라 금액으로 적고, 동전 그림으로 가른다. 자료는 state.credits: {at, old, items:[{name, cur, left, given, expires, free, usable, note}]}. 회사마다 묶고, 남은 돈을 모르는 회사는 자세히 보기에서만 '모름'이라고 적는다 */
@@ -50,8 +54,23 @@ window.WRFuel = (() => {
     return `<button type="button" id="fuel" aria-label="AI별 남은 사용량 자세히 보기"><b>남은 사용량</b>${ctx.example ? '<small>예시</small>' : ''}${D && hold(D.g) ? pair(D) : ''}${U.filter(u => !hold(u)).sort((a, b) => rank(a) - rank(b)).map(one).join('')}${purse(ctx.credits)}</button>`;
   }
   /* 한 줄에 다 들어갈 때까지 덜 중요한 것부터 한 단계씩 뺀다(fuel.css의 data-lv). 두 줄로 쌓는 세로 화면과 휴대폰은 빼지 않는다 */
-  function fit() { const bar = document.querySelector('#bar'), f = bar?.querySelector('#fuel'); if (!f) return; const over = () => f.scrollWidth > f.clientWidth + 1 || f.getBoundingClientRect().right > f.parentElement.getBoundingClientRect().right + 1 || bar.scrollWidth > bar.clientWidth + 1; bar.dataset.lv = 0; if (getComputedStyle(bar).flexWrap === 'wrap') return; for (let n = 1; n <= 7 && over(); n++) bar.dataset.lv = n; }
+  function fit() {
+    const bar = document.querySelector('#bar'), f = bar?.querySelector('#fuel');
+    if (!f) return;
+    bar.dataset.lv = 0;
+    if (getComputedStyle(bar).flexWrap === 'wrap') return;
+    const over = () => {
+      const right = f.getBoundingClientRect().right;
+      return f.scrollWidth > f.clientWidth || right > f.parentElement.getBoundingClientRect().right || bar.scrollWidth > bar.clientWidth
+        || [...f.children].some(item => item.getBoundingClientRect().right > right);
+    };
+    for (let n = 1; n <= 7 && over(); n++) bar.dataset.lv = n;
+  }
+  // 날씨가 나중에 들어오면 창 너비가 그대로여도 사용량 자리가 좁아진다.
+  const teams = document.querySelector('#bteams');
+  if (teams) new ResizeObserver(() => requestAnimationFrame(fit)).observe(teams);
   addEventListener('resize', fit); document.fonts?.ready.then(fit);
+  document.fonts?.addEventListener('loadingdone', fit);
   function open() {
     let d = document.querySelector('#fuelm'); if (!d) { d = document.createElement('div'); d.id = 'fuelm'; d.className = 'mon'; document.body.append(d); d.addEventListener('click', e => { if (e.target === d || e.target.closest('.mx')) d.hidden = true; }); addEventListener('keydown', e => { if (e.key === 'Escape') d.hidden = true; }); }
     const row = (x, t, no, k = '') => { const v = num(x); return v == null ? '' : `<div class="fg ${k}"><span>${t}<b>${v}%</b></span><i class="${no ? 'na' : v < LOW ? 'low' : ''}"><u style="width:${no ? 0 : v}%"></u></i>${x.reset ? `<small${v < LOW ? ' class="lo"' : ''}>${esc(at(x.reset).replace(/ 오전 12시$/, ''))}에 ${t === '이달 예산' ? '새로 시작' : '다시 참'}</small>` : ''}</div>`; };

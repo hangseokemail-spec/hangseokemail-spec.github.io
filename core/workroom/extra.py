@@ -18,6 +18,7 @@ import json
 import os
 import re
 import sys
+import threading
 import time
 
 KST = dt.timezone(dt.timedelta(hours=9))
@@ -119,22 +120,30 @@ def credits(d, now):
 
 
 TODO_DONE = 'todo-done.json'   # 석스님이 화면에서 누른 줄 {번호: 누른 시각}. 자료 폴더에만 둔다
+_todo_lock = threading.Lock()
 
 
 def todo_done(L, body):
-    """화면의 동그라미: 그 줄을 바로 숨긴다. 같은 번호를 나중에 다시 적으면(at이 더 새것) 다시 보인다."""
+    """완료 시각을 기록한다. 되돌릴 때는 같은 번호의 더 새 완료 기록을 지우지 않는다."""
     i = str((body or {}).get('id') or '')[:60]
     if not i:
         return {'ok': False, 'error': '번호가 없음'}
     p = os.path.join(L, 'workroom-beats', TODO_DONE)
-    d = load(p, {}) or {}
-    d[i] = dt.datetime.now(KST).isoformat(timespec='seconds')
-    tmp = p + '.tmp'
-    with open(tmp, 'w', encoding='utf-8') as f:
-        json.dump(dict(sorted(d.items(), key=lambda x: x[1])[-100:]), f, ensure_ascii=False)
-    os.replace(tmp, p)
-    _cache['t'] = 0
-    return {'ok': True, 'id': i}
+    with _todo_lock:
+        os.makedirs(os.path.dirname(p), exist_ok=True)
+        d = load(p, {}) or {}
+        if body.get('undo') is True:
+            if i in d and body.get('stamp') and body['stamp'] != d[i]:
+                return {'ok': False, 'error': '다른 완료 기록이 있음'}
+            d.pop(i, None)
+        else:
+            d[i] = dt.datetime.now(KST).isoformat(timespec='microseconds')
+        tmp = p + '.tmp'
+        with open(tmp, 'w', encoding='utf-8') as f:
+            json.dump(dict(sorted(d.items(), key=lambda x: x[1])[-100:]), f, ensure_ascii=False)
+        os.replace(tmp, p)
+        _cache['t'] = 0
+        return {'ok': True, 'id': i, 'stamp': d.get(i)}
 
 
 def did(x, L, gate):
@@ -351,6 +360,12 @@ def selftest():
         json.dump({'mode': 'one', 'status': '답함', 'at': '2026-12-29T01:30:00+09:00'}, open(os.path.join(L, 'wealth', 'ask', '20261229-013000-aa.json'), 'w'))
         assert n(W(check='wealth')) == 0 and n(W(check='wealth:one,council')) == 1 == n(W(check='wealth', at='2026-12-29T01:40:00+09:00'))
         assert todo_done(L, {'id': 'a'})['ok'] and n(W()) == 0 and n(W(at='2099-01-01T00:00:00+09:00')) == 0 and not todo_done(L, {})['ok']
+        todo_done(L, {'id': 'b'})
+        stamp = todo_done(L, {'id': 'a'})['stamp']
+        assert not todo_done(L, {'id': 'a', 'undo': True, 'stamp': 'old'})['ok'] and n(W()) == 0
+        assert todo_done(L, {'id': 'a', 'undo': True, 'stamp': stamp})['ok'] and n(W()) == 1
+        assert set(load(os.path.join(L, 'workroom-beats', TODO_DONE))) == {'b'}
+        assert todo_done(L, {'id': 'a', 'undo': True})['ok'] and n(W(check='wealth')) == 0
 
     c = credits({'at': '2026-12-29T01:58:00+09:00', 'items': [{'id': 'o', 'name': '오픈AI', 'cur': 'USD', 'left': 5, 'given': 10, 'usable': True}, {'id': 'c', 'name': '클로드 A', 'cur': 'USD', 'left': None, 'usable': False, 'note': '한도'}]}, now)
     assert not c['old'] and c['items'][0]['left'] == 5 and c['items'][1]['left'] is None and credits(None, now) is None and credits({'at': 'x'}, now) is None

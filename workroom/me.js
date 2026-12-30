@@ -16,13 +16,29 @@ window.WRMe = (() => {
     const hand = stuck.filter(r => r.me && !A.some(a => String(r.task).includes(a.q))), bad = stuck.filter(r => !r.me);
     const go = jobs, idle = all.filter(c => ['rest', 'sleep'].includes(c.st.state)), T = data?.todo || [], n = A.length + hand.length + T.length;
     const nx = (data?.next || []).filter(x => Date.parse(x.at) > Date.now()).slice(0, 3);
-    const R = (data?.relay || []).map(fold).filter(x => x.steps?.length > 1), open = R.filter(x => x.steps.some(s => !s.to)), fin = R.filter(x => x.steps.every(s => s.to)).slice(0, 3);
-    const inR = new Set(open.flatMap(x => x.steps.filter(s => s.from && !s.to && !s.as).map(s => s.who))), solo = go.filter(c => !inR.has(c.m.id));
+    // 함께 살핀 사람을 묶기 전에 지금 맡은 사람만 가린다. 디자인팀의 대표 얼굴은 작업 기록이 아니다.
+    const open = [], waiting = [], fin = [], solo = [...jobs];
+    for (const x of data?.relay || []) {
+      if (!x.steps?.length) continue;
+      const row = fold(x);
+      if (x.steps.every(s => s.to)) { if (fin.length < 3) fin.push(row); continue; }
+      const owners = new Set(x.steps.filter(s => s.from && !s.to && !s.as).map(s => s.who));
+      if (!jobs.some(c => owners.has(c.m.base || c.m.id))) { waiting.push(row); continue; }
+      open.push(row);
+      for (const id of owners) {
+        const i = solo.findIndex(c => (c.m.base || c.m.id) === id);
+        if (i >= 0) solo.splice(i, 1);
+      }
+    }
     const face = (id, k = '') => { const c = all.find(c => c.m.id === id); return c ? av(c.m, 'mav ' + k) : ''; };
     const nm = s => s.as || NM(s.who), who = s => s.team?.length ? `<span class="mteam">${s.team.slice(0, 3).map(id => face(id)).join('')}</span>` : face(s.who);   // as: '디자인팀'처럼 보일 이름, team: 함께 맡은 얼굴들
     const mk = x => { const s = x.steps.find(s => s.from && !s.to), g = s && goalOf(s.who); return g ? `<i class="gm" style="color:${esc(g.color)}">${esc(g.mark)}</i>` : ''; };
     const relay = (x, end) => { const at = x.steps.findIndex(s => s.from && !s.to), w = x.steps[at];
       return `<div class="mr${end ? ' end' : ''}" ${end ? '' : ` data-relay="${esc(x.id)}" role="button" tabindex="0" aria-pressed="${x.id === cur(data)}"`}><p class="mt">${mk(x)}${esc(x.title)}</p><ol class="ol">${x.steps.map((s, i) => `<li class="${s.to ? 'ok' : i === at ? 'now' : 'yet'}">${who(s)}<b>${esc(nm(s))}</b><i>${esc(s.do)}${i === at ? ' ' + esc(dur(s.from).replace('째', '')) : ''}</i></li>`).join('')}</ol>${w ? `<small class="mw"><b>${esc(nm(w))}</b> ${esc(w.do)} ${esc(dur(w.from).replace('째', ''))}</small>` : ''}</div>`; };
+    const wait = waiting.length ? `<div class="mwaiting"><h3>기다리는 일<em>${waiting.length}</em></h3>${waiting.map(x => {
+      const s = x.steps.find(s => s.from && !s.to) || x.steps.find(s => !s.to);
+      return `<button type="button" data-relay="${esc(x.id)}"><b>${esc(x.title)}</b> · ${esc(nm(s))} ${esc(s.do)}</button>`;
+    }).join('')}</div>` : '';
     const ok = x => `<button type="button" class="mok" data-todone="${esc(x.id)}" aria-label="${esc(x.t)}, 했음으로 표시"></button>`;
     const td = (x, big) => { const t = x.url ? 'a' : 'div', w = x.where && !x.url ? `<small>${esc(x.where)}</small>` : ''; return `<div class="mtr${big ? ' big' : ''}">${ok(x)}<${t}${x.url ? ` href="${esc(x.url)}" target="_blank" rel="noopener"` : ''} class="${big ? 'mq' : 'mq2'} mtd">${big ? `<p>${esc(x.t)}${w}</p>${face('ca', 'l')}` : `<b>${esc(x.t)}${w}</b>`}${x.url ? '<i class="mgt" aria-hidden="true">›</i>' : ''}</${t}></div>`; };   // 동그라미를 누르면 했음으로 빠지고, 글을 누르면 그 일을 하는 곳으로, 갈 주소가 없으면 어디서 하는지
     const q = (A.length + hand.length ? '' : T.slice(0, 1).map(x => td(x, 1)).join('')) + A.map((a, i) => i ? `<button type="button" class="mq2" data-ask="${esc(a.id)}">${face(a.who, 's')}<b>${esc(a.q)}</b></button>`
@@ -31,7 +47,7 @@ window.WRMe = (() => {
       + (T.length > (A.length + hand.length ? 0 : 1) ? `<div class="mtl">${T.slice(A.length + hand.length ? 0 : 1, 3).map(x => td(x)).join('')}${T.length > 3 ? `<small class="mmore">그 밖에 ${T.length - 3}가지</small>` : ''}</div>` : '');
     return `<section class="mc mdo${n ? ' on' : ''}" data-n="${n}"><h3>석스님이 하실 일${n ? `<em>${n}</em>` : ''}</h3>${n ? q : `<div class="mq"><p>지금은 없습니다</p>${face((idle[0] || go[0])?.m.id, 'l hi')}</div>`}</section>`
       + (bad.length ? `<section class="mc mbad"><h3>막힌 것<em>${bad.length}</em></h3>${bad.slice(0, 2).map(r => `<div class="ml" data-who="${esc(r.who || '')}">${face(r.who)}<p><b>${esc(r.task)}</b><small>${esc([['줄 서는 중', '끊김'].includes(r.why) ? r.why : '', r.note || r.why, r.t ? dur(r.t) : ''].filter(Boolean).join(', '))}</small></p></div>`).join('')}</section>` : '')
-      + `<section class="mc mgoing"><h3>하는 일<em>${open.length + solo.length}</em></h3><div class="mls">${open.map(x => relay(x)).join('')}${solo.map(c => `<div class="ml" data-who="${esc(c.m.id)}" role="button" tabindex="0">${av(c.m, 'mav')}<p><b>${esc(c.st.task)}</b><small>${esc([nmOf(c) + ' 혼자', dur(c.st.since)].filter(Boolean).join(', '))}</small></p></div>`).join('')}${open.length + solo.length ? '' : '<p class="mno">지금 도는 일이 없습니다</p>'}</div>${fin.length && open.length < 3 ? `<div class="mfin"><h3>함께 끝낸 일</h3>${fin.map(x => relay(x, 1)).join('')}</div>` : ''}${idle.length ? `<div class="mrest"><span>${idle.slice(0, idle.length > 6 ? 5 : 6).map(c => av(c.m, 'mav')).join('')}${idle.length > 6 ? `<u>+${idle.length - 5}</u>` : ''}</span><small>쉬는 동료 ${idle.length}명</small></div>` : ''}</section>`
+      + `<section class="mc mgoing"><h3>하는 일<em>${jobs.length}</em></h3><div class="mls">${open.map(x => relay(x)).join('')}${solo.map(c => `<div class="ml" data-who="${esc(c.m.id)}" role="button" tabindex="0">${av(c.m, 'mav')}<p><b>${esc(c.st.task)}</b><small>${esc([nmOf(c) + ' 혼자', dur(c.st.since)].filter(Boolean).join(', '))}</small></p></div>`).join('')}${jobs.length ? '' : '<p class="mno">지금 도는 일이 없습니다</p>'}</div>${wait}${fin.length && open.length < 3 ? `<div class="mfin"><h3>함께 끝낸 일</h3>${fin.map(x => relay(x, 1)).join('')}</div>` : ''}${idle.length ? `<div class="mrest"><span>${idle.slice(0, idle.length > 6 ? 5 : 6).map(c => av(c.m, 'mav')).join('')}${idle.length > 6 ? `<u>+${idle.length - 5}</u>` : ''}</span><small>쉬는 동료 ${idle.length}명</small></div>` : ''}</section>`
       + (nx.length ? `<section class="mc mnext"><h3>다음 일정${nx.length > 2 ? `<span class="n2">그 밖에 ${nx.length - 2}건</span>` : ''}${nx.length > 1 ? `<span class="n1">그 밖에 ${nx.length - 1}건</span>` : ''}</h3>${nx.map(x => { const [d, h] = when(x.at); return `<div class="mn"><time><b>${d}</b>${h}</time><p>${esc(x.t)}</p></div>`; }).join('')}</section>` : '');
   }
   function fit() { const L = document.querySelector('.mls'); if (!L) return; let n = 0, m; const s = L.closest('.mc'), D = s.querySelector('.mfin'), Z = s.querySelector('.mrest');

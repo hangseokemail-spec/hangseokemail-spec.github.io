@@ -346,11 +346,11 @@ def overlay(L, st):
         if not m.get('last') and m.get('since'):
             m['last'] = m['since']
     ev.sort(key=lambda e: e.get('at', ''), reverse=True)
+    st['flows'] = _true_flows(flows(L), mem, nowt)
     st['connected'] = sorted(mem.keys())
     st['base_updated'] = st.get('updated')
     st['updated'] = nowt.isoformat(timespec='seconds')
     st['live'] = True
-    st['flows'] = _true_flows(flows(L), mem)
     if live:
         live.plain_all(st)
     return st
@@ -952,14 +952,42 @@ def flows(L):
     return _flow['v'] or {'rows': [], 'n': {}}
 
 
-def _true_flows(fl, mem):
-    """보내 놓기만 한 일을 '일하는 중'이라 하지 않는다: 그 AI가 실제로 돌고 있지 않으면 '보냄'(12/29)."""
-    if not live or not fl.get('rows'):
+def _true_flows(fl, mem, now=None):
+    """감시 대상은 실제 실행이 먼저다. 그록·뮤즈는 기한 안에 답을 기다리는 일감으로 지도도 채운다."""
+    if not fl.get('rows'):
         return fl
+    now = now or datetime.now(KST)
     fl = dict(fl, rows=[dict(o, runs=[dict(r) for r in o.get('runs') or []]) for o in fl['rows']])
+    received = {}
     for o in fl['rows']:
         for r in o['runs']:
-            if r.get('state') == 'work' and r.get('who') in (*live.AIS, 'muse', 'grok') and (mem.get(r['who']) or {}).get('state') != 'work':
+            if r.get('state') != 'work':
+                continue
+            who, at, until = r.get('who'), _ts(r.get('at')), _ts(r.get('until'))
+            if o.get('closed') or o.get('state') == 'done' or r.get('late') or r.get('end') or not at or at > now or not until or until <= now:
+                r['state'] = 'quiet'
+            elif who in ('grok', 'muse') and r.get('received'):
+                if who not in received or at > received[who][0]:
+                    received[who] = (at, r, o)
+    for who, (at, r, o) in received.items():
+        m = mem.get(who) or {}
+        last = _ts(m.get('last') or m.get('since'))
+        if m.get('state') in ('sleep', 'meet') or (m.get('state') == 'wait' and (not last or last >= at)):
+            continue
+        if m.get('state') == 'rest' and last and last >= at and (m.get('result') or '끝냄' in str(m.get('task'))):
+            continue
+        if m.get('state') == 'work' and last and last >= at and now - last < dt.timedelta(minutes=m.get('hold_min') or 30):
+            continue
+        mem[who] = {'state': 'work', 'kind': 'research' if who == 'grok' else 'write',
+                    'task': r.get('task') or o['title'], 'project': o.get('project') or '',
+                    'since': r['at'], 'last': r['at'], 'work_until': r['until'],
+                    'src': '받은 일감 기록 · ' + str(o.get('src') or ''), 'also': m.get('also') or []}
+    for o in fl['rows']:
+        for r in o['runs']:
+            if r.get('state') != 'work':
+                continue
+            m = mem.get(r.get('who')) or {}
+            if not any(x.get('state') == 'work' for x in [m] + (m.get('also') or [])):
                 r['state'] = 'sent'
         if o.get('state') == 'work' and o['runs'] and not any(r.get('state') == 'work' for r in o['runs']):
             o['state'] = 'wait'
@@ -1063,6 +1091,9 @@ def _beats_into(L, st, nowt):
         st_now = b['state']   # 12/19 석스님 "오늘 끝·입구 창구는 뺌" — 끝내면 창구(90초) 없이 바로 거실(작업실 점검 ② ⑤)
         m.update({'state': st_now, 'kind': _bk(b), 'task': ('방금 끝냄 — ' if b['state'] == 'rest' else '') + b['task'],
                   'since': b['at'], 'last': b['at'], 'src': '세션이 바로 보낸 한 줄', 'live': b['state'] == 'work'})
+        if b.get('step') == 'wait':
+            m['why'] = '막힘'
+            m.pop('waiting_on', None)
         if b.get('project'):
             m['project'] = b['project']
         if b.get('hold') and b['state'] == 'work':   # 받은 일(지휘 편지·B 일감) — 받은 쪽이 따로 안 남겨도 ttl 동안 '작업 중', 30분 넘게 새 줄 없으면 경고
