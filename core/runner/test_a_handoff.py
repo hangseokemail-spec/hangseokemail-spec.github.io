@@ -292,7 +292,7 @@ x = json.load(open(os.path.join(d, 'core', 'a', 'LIMIT.json')))
 assert r[0] == 'set' and x['set_by'] == 'usage' and x['until'] == '2027-01-04T20:00+09:00' and H.auto_check(d, t('2026-12-30T22:10')) is None; ok += 1
 x['b_hold'] = {'since': '2026-12-25T22:15+09:00', 'until': '2026-12-31T07:00+09:00'}
 json.dump(x, open(os.path.join(d, 'core', 'a', 'LIMIT.json'), 'w'))
-assert mine('2026-12-31T06:30') == [] and mine('2026-12-31T07:30') == ['20261231-0720-A한도-twin.md', '20261231-0705-A한도-brief-daily.md']; ok += 1      # B가 쉬는 05:41은 안 쓰고 07:05부터
+assert mine('2026-12-31T06:30') == [] and mine('2026-12-31T07:30') == ['20261231-0703-A한도-twin.md', '20261231-0705-A한도-brief-daily.md']; ok += 1      # B가 쉬는 05:41은 안 쓰고 07:05부터
 x['since'] = '2026-12-31T07:17+09:00'; json.dump(x, open(os.path.join(d, 'core', 'a', 'LIMIT.json'), 'w'))
 assert len(mine('2026-12-31T07:30')) == 2 and mine('2026-12-31T12:00') == ['20261231-1020-A한도-twin.md']; ok += 1      # 늦게 켜져도 직전 회차는 씀
 assert '20270103-0511-A한도-brief-study.md' in mine('2027-01-03T05:30') and mine('2027-01-04T20:30') == []; ok += 1      # A가 새로 차면 멈춤
@@ -306,4 +306,15 @@ assert H.usage_check(d, H.watch_conf(d), json.load(open(os.path.join(d, 'core', 
 J = [j for j in H.expand(json.load(open(REAL, encoding='utf-8'))['jobs']) if j['id'] in NEW]
 b = H.body(J[0], t('2026-12-31T07:20'), t('2026-12-31T07:20'), t('2027-01-04T20:00'))
 assert len(J) == 10 and '- 실행: B만' in b and 'command/twin/이어받기.md' in b; ok += 1
+# 14) A에 연산이 남아 있어도 B가 하던 일을 잇는 때(12/30)
+d = hub('', twin=True)
+shutil.copyfile(REAL, os.path.join(d, 'core', 'a', 'HANDOFF.json'))
+use(d, 14, '2026-12-31T06:50:00')
+json.dump({'b_hold': {'since': '2026-12-25T22:15+09:00', 'until': '2026-12-31T07:00+09:00'}}, open(os.path.join(d, 'core', 'a', 'LIMIT.json'), 'w'))
+assert mine('2026-12-31T06:59') == [] and mine('2026-12-31T07:04') == ['20261231-0703-A한도-twin.md']; ok += 1      # 브리프는 A가 하니 안 씀
+assert mine('2027-01-04T16:30')[-1] == '20270104-1620-A한도-twin.md' and '20270104-2220-A한도-twin.md' not in mine('2027-01-04T22:30') and mine('2027-01-05T10:30') == []; ok += 1
+assert H.twin_until(d, t('2026-12-31T06:59')) is None and H.twin_until(d, t('2026-12-31T07:04')) == t('2027-01-04T20:00') and H.twin_until(d, t('2027-01-04T20:00')) is None; ok += 1
+H.run(d, t('2026-12-31T07:04'), say=q)
+txt = open(os.path.join(d, 'core', 'b', 'inbox', '20261231-0703-A한도-twin.md'), encoding='utf-8').read()
+assert '- 실행: B만' in txt and '바로 잇는 때' in txt and mine('2026-12-31T07:30') == []; ok += 1
 print(f'a_handoff 시험 {ok}/{ok} 통과')
