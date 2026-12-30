@@ -5,26 +5,29 @@ import {tile} from './ground.js';
 import {wind} from './nature.js';
 import {X} from './state.js';
 
-// 등잔마다 길 안쪽으로 비치는 자리. 한 미터마다 가까운 등 넷만 담는다
+// 한 미터마다 바닥에 닿는 등불만 모아 둔다
 function lampMap(points){
- const lamps=[],data=new Float32Array(224*4*4);
+ const lamps=[],rows=Array.from({length:224},()=>[]);
  for(const [p,,c] of points){
-  const u=-p.z,dx=p.x-cx(p.z),s=Math.sign(dx),width=hw(p.z);
-  if(u<34||u>155||c.r<.5||Math.abs(dx)<width*.5)continue;
-  const x=cx(p.z)+s*Math.min(width*.76,u>88&&u<108?2.49:3.58);
-  if(lamps.some(l=>Math.hypot(l.x-x,l.z-p.z)<3.62))continue;
-  lamps.push({x,z:p.z,r:1.41+.10*width+.18*H(u),k:(u>62&&u<86?.12:u>90&&u<108?.75:u>87&&u<125?.62:.44)*(.88+.24*H(u+s))})
+  const u=-p.z,x=p.x,off=Math.abs(x-cx(p.z)),width=hw(p.z);
+  if(c.r<.5)continue;
+  // 한가운데 매단 등은 갓만 밝힌다
+  if(u<155&&(off<width*.49||off>width+.45))continue;
+  if(lamps.some(l=>Math.hypot(l.x-x,l.z-p.z)<2.32))continue;
+  lamps.push({x,z:p.z,r:1.29+.21*p.y+.35*H(u),k:.93+.31*H(x+u)})
  }
- for(let j=0;j<224;j++){
-  const z=15.5-j;
-  let i=0;
-  for(const l of lamps)if(Math.abs(z-l.z)<l.r+.5&&i<4)data.set([l.x,l.z,1/(l.r*l.r),l.k],16*j+4*i++)
- }
- const map=new T.DataTexture(data,4,224,T.RGBAFormat,T.FloatType);
+ for(const {x,z,r,k} of lamps)rows.forEach((row,j)=>{
+  if(Math.abs(15.5-j-z)<r+.5)row.push(x,z,1/(r*r),k)
+ });
+ const w=Math.max(...rows.map(q=>q.length))/4,data=new Float32Array(224*w*4);
+ rows.forEach((row,j)=>data.set(row,j*w*4));
+ const map=new T.DataTexture(data,w,224,T.RGBAFormat,T.FloatType);
  map.needsUpdate=true;return map
 }
 export function market(W){
  X.fx.leafy=false;bazaar(W);
+ // 함께 쓰는 타일처럼 나갈 때 freeTiles에서 비운다
+ W.dust={map:tile('5land'),shade:'#365b85',dark:.54,op:1};
  for(const k of ['a','b']){
   const m=W.mt[k].floor,base=m.onBeforeCompile;
   m.customProgramCacheKey=()=>'road5'+k;
@@ -57,18 +60,18 @@ export function market(W){
     float r=edge;
     float lane=smoothstep(86.,94.,u)*(1.-smoothstep(118.,125.,u));
     float court=smoothstep(125.,128.,u)*(1.-smoothstep(142.,146.,u));
-    float boss=smoothstep(154.,158.,u);
+    float boss=step(151.,u);
     float grit=zn(gw*19.);
     float shade=zf(gw*.63+vec2(8.,.2))+.12*grit;
     float lit=smoothstep(.34,.74,shade+.24*cos(gw.x*1.9+u*.58+sin(u*1.4)));
-    // 길 가운데는 회갈색, 고개와 골목은 푸른 그늘
+    // 남색 밤그늘. 고갯마루에는 도깨비불이 비친다
     float pass=smoothstep(61.,72.,u)*(1.-smoothstep(84.,91.,u));
     float l=dot(outgoingLight,vec3(.24,.62,.14));
-    float value=l*.84/(1.+l*1.07);
-    vec3 soil=mix(vec3(1.10,1.,.93)*value,outgoingLight*.58,.16);
-    soil=mix(soil,vec3(.59,.70,.9)*value/(1.+1.63*l),pass);
-    soil=mix(soil,vec3(.58,.79,1.08)*value,lane);
-    soil=mix(soil,vec3(.13,.64,.68)*l,dusk);
+    float value=l*.89/(1.+l*1.07);
+    vec3 soil=vec3(.32,.62,1.34)*value;
+    soil=mix(soil,vec3(.28,.59,1.37)*value/(1.+1.63*l),pass);
+    soil=mix(soil,vec3(.27,.62,1.51)*value,lane);
+    soil=mix(soil,vec3(.085,.45,.82)*l,dusk);
     float moss=4.*gm*(1.-gm)*smoothstep(.22,.76,r+.8*n)*smoothstep(.34,.67,shade);
     soil*=mix(vec3(1.),vec3(.72,1.09,.65),moss);
     outgoingLight=soil*mix(vec3(.62,.68,.79),vec3(1.14,1.08,1.),lit);
@@ -76,14 +79,13 @@ export function market(W){
     // 좌판 앞의 멍석
     float fair=smoothstep(42.,46.,u)*(1.-smoothstep(61.,64.,u));
     if(fair>.01){
-     vec2 p=gw*mat2(.995,.1,-.1,.995);
-     float side=abs(p.x+6.86);
-     vec2 w=vec2((side-2.43)*.52,fract(p.y*.193+.31));
+     float side=r*5.8+.04*sin(u*1.3);
+     vec2 w=vec2((side-1.98)*.465,fract(u*.207+.14*sign(gw.x+2.)));
      float hem=smoothstep(-.024,.01,w.x)*(1.-smoothstep(.94,.985,w.x))*smoothstep(.01,.04,w.y)*(1.-smoothstep(.96,.99,w.y));
-     vec3 matColor=texture2D(weave,(vec2(.02,1.02)+clamp(w,0.,1.)*.96)*.25).rgb*vec3(.46,.36,.23);
+     vec3 matColor=texture2D(weave,(vec2(.02,1.02)+clamp(w,0.,1.)*.96)*.25).rgb*vec3(.67,.47,.22);
      if(w.x<.105||w.x>.851)matColor*=vec3(.27,.64,.72);
      if(w.x<.033||abs(w.x-.125)<.012)matColor=vec3(.54,.15,.064);
-     outgoingLight=mix(outgoingLight,matColor*(.55+.58*lit),fair*hem*.8);
+     outgoingLight=mix(outgoingLight,matColor*(.75+.5*lit),fair*hem*.94);
     }
     // 씨름판의 짚을 둥글게 엮고 남색과 다홍색 천으로 테를 두른다
     if(court+boss>.01){
@@ -92,6 +94,22 @@ export function market(W){
      float radius=length(p)+.029*(grit-.5)+.078*n;
      float size=mix(4.48,8.86,boss);
      float d=radius-size;
+     // 모래 알갱이와 씨름꾼이 쓸고 간 발자국
+     float grain=zn(gw*51.)-.5;
+     float sweep=zn(vec2(p.x*2.5,radius*6.3+3.*n))-.5;
+     float light=l/max(.03,dot(diffuseColor.rgb,vec3(.24,.62,.14)));
+     float dust=.755+.4*n+.155*sweep+.31*grain+.16*(grit-.5)+.13*(lit-.5);
+     // 판을 따라 발을 끈 자국과 그 앞에 쌓인 모래
+     float track=a*mix(20.,46.,boss),stride=floor(track);
+     float drag=zh(vec2(stride,4.));
+     vec2 foot=vec2(fract(track)-.5,d+1.62+.37*mod(stride,2.)+.61*(drag-.5));
+     foot.y+=foot.x*(.63*drag-.34)+.041*grain;
+     float printD=length(foot*vec2(3.9,7.1+3.4*foot.x));
+     float scuff=sin(26.*d+8.*n+1.7*sweep);
+     dust+=smoothstep(-3.1,-1.25,d)*(.047*scuff+.06*sweep);
+     dust+=smoothstep(.08,.52,drag)*(.16*(1.-smoothstep(.03,.36,abs(printD-1.)))-.17*(1.-smoothstep(.42,1.,printD)));
+     vec3 sand=vec3(.515,.409,.188)*dust*clamp(.37+.46*light,.42,1.29);
+     outgoingLight=mix(outgoingLight,sand,(court+boss)*(1.-smoothstep(-1.,-.65,d)));
      float weaveMask=(court+boss)*smoothstep(-1.09,-.85,d)*(1.-smoothstep(.5,.59,d));
      vec2 uv=vec2(fract(a*mix(18.,36.,boss)),clamp((d+1.)/1.57,0.,1.));
      vec3 rope=texture2D(weave,(vec2(.02,1.02)+uv*.96)/4.).rgb;
@@ -104,13 +122,17 @@ export function market(W){
     }
     // 등잔에서 멀어질수록 둥글게 흐려진다
     float pool=0.;
-    for(int i=0;i<4;i++){
+    for(int i=0;i<${W.pools.image.width};i++){
      vec4 lamp=texelFetch(pools,ivec2(i,int(u+16.)),0);
+     if(lamp.w==0.)break;
      vec2 d=gw-lamp.xy;
      float falloff=max(0.,1.-dot(d,d)*lamp.z);
      pool=max(pool,lamp.w*falloff*falloff*falloff);
     }
-    outgoingLight+=pool*vec3(1.,.93,.42)*smoothstep(.31-.094*lane,.56-.15*lane,r)*(.55+1.3*diffuseColor.g);
+    pool*=mix(smoothstep(.38+.18*pass,.58+.17*pass,r),smoothstep(9.1,10.2,length(gw+vec2(0.,167.))),boss);
+    pool*=mix(1.,smoothstep(3.65,4.48,length(gw+vec2(1.56,135.))),court);
+    outgoingLight*=1.-min(.85,pool)*vec3(.04,.36,.86);
+    outgoingLight+=pool*vec3(1.,.584,.046)*(.24+2.36*diffuseColor.g)*(.92+.19*lit)*(1.-.23*fair);
     #include <opaque_fragment>`);
   }
  }
@@ -209,7 +231,9 @@ export function tick(W){
  for(const {g,u:z} of this.lp)g.visible=z+u> -1.52;
  for(const [m,z] of W.market)m.visible=Math.abs(z+u)<(X.boss?42:31)
 }
+export function land(){return X.world.dust}
 export function free(W){
+ W.dust=null;
  W.pools.dispose();
  for(const [key,m] of parts)if(key!='post'&&key!='plank'){m.material.dispose();m.geometry.dispose()}
  parts.clear();
@@ -230,7 +254,10 @@ export function heap(side){
   });
   else b.at(x,y,z,a,.11,q=>q.lat(0,0,0,1,.8,round,i%2?0xffecbb:0xe6a444,15,6,.72),.8)
  }
- return {geo:b.geo(),mat:surface(),colors:[red,gold,cream,teal,blue].map(c=>'#'+c.toString(16))}
+ // 더미가 가장 커도 예고 면 아래에 둔다
+ const geo=b.geo(),p=geo.attributes.position;
+ for(let i=0;i<p.count;i++)p.setY(i,.026+.009*T.MathUtils.clamp(p.getY(i)*4,0,1));
+ return {geo,mat:surface(),colors:[red,gold,cream,teal,blue].map(c=>'#'+c.toString(16))}
 }
 // 두 겹 가죽에 박은 못과 양쪽을 당기는 줄
 function drum(b,n=20){
@@ -489,10 +516,16 @@ function stand(b){
  b.at(0,1.49,0,0,.95,q=>drum(q,16),1.21)
 }
 // 줄 양끝은 묶고 가운데를 늘어뜨린다
-function line(b,w,h,n,glow){
+function line(b,w,h,n,glow,bunting){
  for(const s of sides)b.rod([s*w*.5,-.19,0],[s*w*.5,h+.14,0],.091,wood,0,.059);
  const at=t=>[(t-.5)*w,h-1.07*sin(t*PI),.36*cos(t*PI)];
  for(let j=0;j<18;j++)b.rod(at(j/18),at((j+1)/18),.029,0xca9a58,1,.029,4);
+ if(bunting)for(let i=1;i<n;i++){
+  const [x,y,z]=at(i/n);
+  b.grid(4,3,2,[red,gold,teal,cream,blue][i%5],(t,v)=>[
+   x+(t-.5)*.71*v,y-.64*(1-v),z+.16*sin(4*v+3*t),.87+.29*sin(t*7+v)
+  ],.57)
+ }
  for(let i=0;i<n;i++){
   const [x,y,z]=at((i+.5)/n);
   lamp(b,x,y-.48,z,.78,true,i%3==1);
@@ -545,7 +578,7 @@ function bazaar(W){
   });
   edge(61.8,s,.52,.66,.83,b=>wares(b,s>0?1:0),.12);
   // 등불 골목의 낮은 진열대와 떡 광주리
-  edge(107.9,s,.62,.5,.92,b=>{
+  edge(108.56,s,.39,.86,.92,b=>{
    b.plank(0,.18,0,2.46,.38,1.38,brown);
    mat(b,0,.39,0,2.48,1.38);
    for(let i=0;i<3;i++){
@@ -558,6 +591,30 @@ function bazaar(W){
    lamp(b,.08,1.73,-.54,.88,true,true);glow(b,.08,1.73,-.54,2.43,gold)
   },.036)
  }
+ // 길이 좁아지는 모퉁이의 좌판은 마당 쪽으로 돌린다
+ for(const [u,c] of [[64.3,red],[110.1,teal],[146.5,blue]])for(const s of sides){
+  edge(u,s,u>140?1.67:1.59,.76,u>140?.88:.77,b=>{
+   for(const x of [-1,0,1])b.panel(1.31*x,1.54,-.55,1.27,2.5,white,4,1.57);
+   canopy(b,s<0?c:0xe34b35);
+   b.at(0,0,.75,0,1,q=>wares(q,s<0?0:1));
+   lamp(b,-s*1.43,1.92,1.54,.84,true,true);
+   glow(b,-s*1.43,1.92,1.54,3.21,0xffce47);
+   if(u<65){
+    lamp(b,s*1.43,1.92,1.54,.89,true,false);
+    glow(b,s*1.43,1.92,1.54,3.48,0xffde66)
+   }
+  },.08)
+ }
+ for(const [u,s] of [[94.6,-1],[96.7,1],[131,-1],[139.8,-1],[141.2,1]]){
+  edge(u,s,.17,1.48,.91,b=>{
+   const arm=u<110?3.04:2.06;
+   b.rod([0,0,0],[0,2.56,0],.082,wood);
+   b.rod([0,2.52,0],[0,2.48,arm+.18],.062,brown);
+   b.rod([0,1.52,0],[0,2.48,arm*.57],.051,wood);
+   lamp(b,0,1.97,arm,.87,true,true);
+   glow(b,0,1.97,arm,2.63,gold)
+  })
+ }
  // 각 점포 앞에 내민 좌판
  const shops=[[-3,1,1,2],[3,1,0,1],[10,-1,1,0],[34.5,1,2,1],[39,-1,1,0],[42,1,0,2],[48,-1,2,1],[51,1,1,0],[55,-1,0,2],[59,1,2,2],[64,-1,0,1],[68,1,1,0],[73,-1,2,2],[76.6,1,0,1],[81,-1,1,0],[89.7,1,0,0],[92,-1,1,2],[96.5,1,2,0],[99,-1,0,0],[104,1,1,2],[109.4,-1,0,0],[112,1,2,1],[117,-1,1,0],[120,1,0,2],[125,-1,2,1],[129,1,0,0],[135,-1,1,2],[141,1,2,2],[147,-1,0,1],[151,1,1,0]];
  shops.forEach(([u,s,k,t],i)=>{
@@ -567,7 +624,7 @@ function bazaar(W){
   },.39)
  });
  for(const [u,s] of [[2,-1],[38,1],[57,-1],[63.9,1],[71,-1],[92,1],[105.7,-1],[115,1],[137,1],[149,1]])edge(u,s,1.79,.64,.9,cart,.18);
- for(const [u,s,k] of [[44,-1,1],[54,1,0],[66,-1,1],[77.4,1,2],[96,-1,0],[110.4,1,2],[122,-1,1],[132,1,0],[144,-1,2]])edge(u,s,1.21,.85,.86,b=>wares(b,k),.07);
+ for(const [u,s,k] of [[44,-1,1],[54,1,0],[66,-1,1],[77.4,1,2],[96,-1,0],[110.4,1,2],[122,-1,1],[132,1,0],[141.8,-1,2]])edge(u,s,u==77.4?2.14:1.21,.85,.86,b=>wares(b,k),.07);
  // 쉼터에서 식는 차
  edge(84.89,-1,1.19,.42,.93,b=>{
   b.plank(0,.32,0,1.94,.64,1.06,brown);
@@ -583,33 +640,47 @@ function bazaar(W){
   b.rod([-.91,0,-.43],[-.91,2.69,-.43],.069,wood);
   lamp(b,-.91,1.99,-.43,.91,true,true);glow(b,-.91,1.99,-.43,2.67,gold)
  },.04);
- for(const [u,w,h,n] of [[6,7,5.14,5],[42,8.8,4.53,6],[61.8,12.7,3.64,7],[92.3,13,4.73,9],[95,13.5,4.96,9],[106.7,12.6,4.31,9],[110.3,8.9,4.58,7],[123,8,4.63,6],[148,8.3,4.1,6]]){
-  set(cx(-u),u,.076,0,1,b=>line(b,w,h,n,glow))
+ for(const [u,w,h,n] of [[6,7,5.14,5],[42,8.8,4.53,6],[57.5,12.7,3.77,9],[62.4,11,3.94,8],[92.3,13,4.73,9],[95,13.5,4.96,9],[104.3,12.6,4.01,9],[108.1,10.8,4.14,8],[123,8,4.63,6],[140.55,12.9,3.84,9]]){
+  set(cx(-u),u,.076,0,1,b=>line(b,w,h,n,glow,u>55&&u<63))
  }
- for(const u of [36,45,51,58,70,75,89,94,101,104,111,119,126,130,136,150]){
-  for(const s of sides)if(H(u+s)>.23)edge(u+s*.48,s,.59,1.24,.95,b=>{
+ for(const u of [16,26,36,45,52,58,70,75,89,94,101,104,111,119,126,130,136,150]){
+  for(const s of sides)if(H(u+s)>.23)edge(u+s*.48,s,.59,1.47,.95,b=>{
+   const arm=1.03+Math.max(0,hw(-u)-2.5)*(u>125?.43:.81);
    b.rod([0,0,0],[0,3.43,0],.093,wood,0,.063);
-   b.rod([0,3.38,0],[0,3.32,1.01],.062,wood);
-   lamp(b,0,2.77,.88,.89,true,u%2==0);
-   glow(b,0,2.77,.88,2.46,0xffda53)
+   b.rod([0,3.38,0],[0,3.32,arm+.16],.062,wood);
+   b.rod([0,2.34,0],[0,3.34,arm*.62],.055,brown);
+   lamp(b,0,2.77,arm,.89,true,u%2==0);
+   glow(b,0,2.77,arm,2.46,0xffda53)
   })
  }
+ // 멍석 끝에 흐트러진 볏짚
+ W.rows(46,61,.71,(i,u,s,a,d)=>{
+  edge(u,s,1.88+.37*a-hw(-u),0,1,b=>{
+   for(let j=0;j<8;j++){
+    const f=i*17+j;
+    if(H(f+3)<.32||a<.24)continue;
+    b.at(.79*(H(f)-.5),.03,.69*(H(f+5)-.5),j*1.78+d,.56+H(f+2),q=>{
+     q.grid(2,1,8,j%2?0xe4b55b:0x976c32,(v,t)=>[(v-.5)*.257,.009*sin(v*PI),t*.026+.04*v*v],.11)
+    })
+   }
+  })
+ });
  // 등불 아래 남은 꽃잎
  W.rows(92,107,1.21,(i,u,s,a,d)=>{
   const w=hw(-u);
-  edge(u,s,-w*(.25+a*.19),0,1,b=>{
-   for(let j=0;j<5;j++)b.at(.7*cos(j*2.4)*a,.042,.48*sin(j*2.4),j,1,q=>{
-    q.grid(2,1,2,[0xffb075,0xffcf8b,0xba5740][j%3],(v,t)=>[(v-.5)*.19,.018*cos(6*v),.08*t*(.18+sin(v*PI))],.22)
+  edge(u,s,-w*(.36+a*.26),d*4,1,b=>{
+   for(let j=0;j<5;j++)b.at(.87*cos(j*2.4)*a,.033,.64*sin(j*2.4),j,.59+.46*H(i+j),q=>{
+    q.grid(5,1,2,[0xffba75,0xffdf8b,0xe45b51][j%3],(v,t)=>[(v-.5)*.18,.009*cos(6*v),.11*(t-.5)*sin(v*PI)**.62+.051*v*v],.16)
    })
   })
  });
  W.rows(-9,155,.74,(i,u,s,a,d)=>{
   if(a<.23)return;
-  edge(u+.48*d,s,.09+a*.58,0,.64+d*.6,b=>{
+  edge(u+.48*d,s,(u>62&&u<86?.48:.09)+a*.58,0,.64+d*.6,b=>{
    for(let j=0;j<3;j++)b.at(j*.12,-.13,.04,j*1.11,1,q=>q.panel(0,.39,0,1.21,1.17,u<37?0x99dfce:0xffe996,12,.12))
   },a*.14)
  });
- for(const [u,s] of [[128,-1],[134,1],[140,-1],[145.8,1],[146.35,-1],[153,-1]]){
+ for(const [u,s] of [[128,-1],[134,1],[140,-1],[144.25,1],[144.7,-1],[153,-1]]){
   edge(u,s,.97,.49,1.05,stand,.1);
   edge(u+.5,s,1.8,.3,1.24,b=>pole(b,s<0?red:blue),.24)
  }
@@ -622,10 +693,11 @@ function bazaar(W){
    mat(b,0,.035,.94,3.95,1.43);
    if(j%2==0){
     canopy(b,s,4.6);b.panel(0,1.49,-1.24,4.41,3.59,s,2);
-    swag(b,0,1.98,-.53,4.03,.82,j?red:gold);b.panel(0,1.29,-.91,3.8,2.57,white,4,.54)
+    swag(b,0,1.98,-.53,4.03,.82,j?red:gold);b.panel(0,1.29,-.91,3.8,2.57,white,4,j?.64:1.92)
    }else b.at(0,.1,0,0,1,stand);
-   lamp(b,-1.39,2.02,1.41,.86,true,j%2==0);
-   glow(b,-1.39,2.02,1.41,2.7,0xffcc48)
+   b.rod([-1.39,2.74,1.32],[-1.39,2.66,3.14],.06,wood);
+   lamp(b,-1.39,2.08,3.04,.86,true,j%2==0);
+   glow(b,-1.39,2.08,3.04,2.7,0xffcc48)
   });
   if(j%2==0)set(17*x,BU+17*z,-a,.36,1.26,b=>{
    b.plank(0,1.25,-1,8.3,4.8,2.34,brown);
@@ -648,15 +720,16 @@ function bazaar(W){
  }
  // 장승과 수레 발치의 그늘
  const shadows=new Parts;
- for(const [u,s,r] of [[29,-1,1.8],[30.8,1,1.7],[38,1,2.4],[63.9,1,2.1],[71,-1,1.8],[84.89,-1,1.7],[107.9,1,1.6],[107.9,-1,1.6],[115,1,1.8],[145.8,1,2.2],[145.3,-1,2.2]]){
+ for(const [u,s,r] of [[29,-1,1.8],[30.8,1,1.7],[38,1,2.4],[63.9,1,2.1],[71,-1,1.8],[84.89,-1,1.7],[108.56,1,1.6],[108.56,-1,1.6],[115,1,1.8],[144.25,1,2.2],[144.7,-1,2.2]]){
   shadows.grid(1,1,0,ink,(x,z)=>[cx(-u)+s*(hw(-u)+.45)+(x-.5)*r*2.6,.038,-u+(z-.5)*r*1.74])
  }
  const contact=new T.Mesh(shadows.geo(),new T.ShaderMaterial({transparent:true,depthWrite:false,side:T.DoubleSide,
   vertexShader:'varying vec2 v;varying float fade;void main(){v=uv*4.-vec2(.5,3.5);gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);fade=1.-smoothstep(13.,27.,gl_Position.w);}',
   fragmentShader:'varying vec2 v;varying float fade;void main(){gl_FragColor=vec4(.065,.045,.09,.55*fade*(1.-smoothstep(.11,.49,length(v))));}'}));
  contact.renderOrder=.1;W.s.add(contact);
+ // 보스 문 앞에서는 지나온 좌판을 일찍 걷는다
  for(const [u,b] of chunks){
-  const m=new T.Mesh(b.geo(),matl);
+  const m=new T.Mesh(b.geo(),u==144?surface(.94):matl);
   m.receiveShadow=true;W.add(Math.min(u+3,BU+23),m);(W.market||=[]).push([m,u+3])
  }
  W.pools=lampMap(points);

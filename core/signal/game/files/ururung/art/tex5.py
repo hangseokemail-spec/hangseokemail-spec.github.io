@@ -104,10 +104,6 @@ def stones():
     dy,dx=np.gradient(h)
     c*=((.52+.48*sm((d+.01)/.05))*np.clip(1-2.2*(dx+dy),.65,1.32))[...,None]
     save('stone',c,h,1.65)
-if __name__=='__main__' and 'skin' not in sys.argv:
-    ground()
-    ground(True)
-    stones()
 # 네 칸씩. 나무, 짚, 천, 기와 / 창호, 구름, 귀면, 초롱 / 멍석, 유약, 이엉, 단청 / 풀, 종이꽃, 불꽃, 가죽
 def skin():
     global R,rand
@@ -287,4 +283,68 @@ def skin():
     put(14,im)
     put(15,paper(.9+lines(18,17)*.1+sc*.2-.2*np.hypot(x-.5,y-.5)**2))
     atlas.save(out/'t_5skin.webp',quality=90,method=6)
-if __name__=='__main__':skin()
+# 발치로 모이는 흙먼지와 부스러진 짚
+def landing():
+    rng=np.random.default_rng(518)
+    pick=rng.uniform
+    im=Image.new('RGBA',(1024,1024))
+    d=ImageDraw.Draw(im)
+    def pt(a,r):
+        return 512+2*r*np.cos(a),512+2*r*np.sin(a)
+    def arc(a,r,length,width,color):
+        t=np.linspace(0,1,30)
+        def xy(v,s):
+            return pt(a+length*v,r+11*v+s*width*np.sin(np.pi*v)**.64)
+        d.polygon([xy(v,1) for v in t]+[xy(v,-1) for v in t[::-1]],color)
+    # 덩이마다 바깥쪽으로 흙먼지를 길게 뺀다
+    groups=[((i+pick(-.24,.24))*np.pi/3,pick(150,193)) for i in range(6)]
+    for a,r in groups:
+        for i in range(18):
+            t=pick(0,.66)
+            x,y=pt(a+t,r+pick(-27,24)+37*t)
+            h=pick(18,68)*(1-.94*t)
+            d.ellipse((x-h,y-h,x+h,y+h),(169,158,136,int(132-120*t)))
+    im=im.filter(ImageFilter.GaussianBlur(13))
+    d=ImageDraw.Draw(im)
+    for a,r in groups:
+        arc(a-.08,r-15,pick(.26,.52),8,(55,95,122,166))
+        arc(a+.04,r-17,pick(.13,.37),4,(165,218,218,208))
+        arc(a+.2,r+17,pick(.27,.49),3,(241,229,189,153))
+    for i in range(196):
+        a=pick(0,6.283)
+        r=pick(133,229)
+        x,y=pt(a,r)
+        h=pick(1.2,3.6)
+        d.ellipse((x-h,y-h,x+h,y+h),(235,230,174,181))
+    for i in range(45):
+        a,r=groups[i%6]
+        a+=pick(-.07,.6)
+        r+=pick(-23,25)
+        x,y=pt(a,r)
+        w=pick(6,21)
+        p=[pt(a+np.cos(t)*w/r,r+np.sin(t)*w*pick(.46,1.05)) for t in np.arange(0,6.2,1.05)]
+        d.polygon(p,(63,70,87,237))
+        d.polygon([p[0],p[1],p[2],p[3],(x,y)],(159,142,111,255))
+        d.polygon([p[0],(x,y),p[4],p[5]],(219,207,164,255))
+        d.line([p[4],p[5],p[0]],(255,249,212,216),3)
+    for i in range(19):
+        a,r=groups[i%6]
+        a+=pick(.12,.79)
+        r+=pick(-19,32)
+        b=a+pick(.08,.26)
+        e=r+pick(-37,29)
+        p=[pt(a,r),pt((a+b)/2,(r+e)/2+3),pt(b,e)]
+        d.line(p,(102,93,69,220),16)
+        d.line(p,(240,219,130,255),10)
+        d.line(p[:2],(255,250,205,255),4)
+    im=im.resize((512,512),Image.Resampling.BICUBIC)
+    im.putalpha(im.getchannel('A').point(lambda a:round(a/17)*17))
+    im.save(out/'t_5land.webp',quality=82,method=5)
+if __name__=='__main__':
+    if 'land' not in sys.argv:
+        if 'skin' not in sys.argv:
+            ground()
+            ground(True)
+            stones()
+        skin()
+    if 'skin' not in sys.argv:landing()

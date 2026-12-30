@@ -69,7 +69,7 @@ export default zoned({no:5,name:'도깨비 장터',bgm:'bgm5',files:['gob','hat'
  jars:[[8,-1],[32,1],[37,-1],[42,1],[66,1],[78,-1],[88.5,1],[111,1],[120,-1],[146,1],[146.7,1],[152,-1]],
  look:{a:{earth:{floor:{a:'5road',b:'5stone',m:6.4,bump:.77,calm:.48},side:{a:'5edge',m:5.2,bump:.85}},form:'hill',mist:'spark',top:0x07172f,mid:0x143963,bot:0x468493,fog:0x173958,sun:0xd7eaff,si:2.45,hs:0x94bdf5,hg:0x725149,hi:1.9,near:13,far:34,lamp:13},
   b:{earth:{floor:{a:'5road',b:'5stone',m:6.4,bump:.77,calm:.48},side:{a:'5edge',m:5.2,bump:.85}},form:'hill',mist:'fire',top:0x060f2f,mid:0x14345a,bot:0x4382a6,fog:0x163559,sun:0xffedcb,si:2.5,hs:0x95c7ff,hg:0x84584a,hi:2,near:13,far:32,lamp:14}},
- heap:Market.heap,gateMake:Market.gateMake,free:Market.free,tick:Market.tick,
+ heap:Market.heap,land:Market.land,gateMake:Market.gateMake,free:Market.free,tick:Market.tick,
  dress(W){Market.market(W);
   // 길에서 켜는 등 여섯: 꺼져 있다가 도깨비불을 되돌리면 켜진다
   this.lp=[...Array(6)].map((_,i)=>{const u=LAMP[0]+2+i*3.6,sd=i%2?1:-1,g=new THREE.Group(),q=Market.post(),l=Market.lantern();q.rotation.y=sd>0?Math.PI:0;l.material.color.set(0x39405e);l.scale.setScalar(1.35);l.position.set(-sd*.85,1.9,0);g.add(q,l);g.position.set(cx(-u)+sd*(hw(-u)+.5),0,-u);W.add(u,g);return{g,l,u,on:0,p:V(g.position.x-sd*.85,2.6,-u)}});
