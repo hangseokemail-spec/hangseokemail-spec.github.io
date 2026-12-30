@@ -17,7 +17,7 @@
 - 비용: 사고판 금액의 COST를 양쪽 똑같이 뺀다(추천 포트는 처음 사는 값까지). 세금은 양쪽 모두 셈에 넣지 않는다. 캡처에 없는 현금은 안 들어간다.
 fills.jsonl 한 줄: {"account":"a1","ticker":"XXX","side":"sell","qty":10,"price":123.4,"capture":"<그 매매를 담은 changes.jsonl 줄의 ts>"}
 """
-import argparse, datetime as dt, glob, math, os, sys
+import argparse, datetime as dt, glob, math, os, re, sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
@@ -39,6 +39,9 @@ def ts_of(s):
     return t if t.tzinfo else t.replace(tzinfo=B.KST)
 
 
+KR6 = re.compile(r'[0-9][0-9A-Z]{5}')
+
+
 def is_kr(t):
     return t[:1].isdigit()
 
@@ -47,7 +50,15 @@ def is_kr(t):
 def load_bars(hub, tickers, since, fetch=True):
     """{티커: {날짜: {c 종가, a 배당 재투자 종가, lo, hi, o}}} — 공동 풀 먼저, 없는 날은 허브 stock/data/px로 이어 붙임."""
     out = {}
-    got = PR.get_daily(sorted(tickers), since=since, app='wealth-duel', allow_fetch=fetch)
+    # 공동 풀은 국내 종목을 .KS·.KQ로 적는다. 여섯 자리 그대로 물으면 늘 비어 stock/data/px로만 갔고, 그 파일이 멈추자 연금·ISA 계좌가 12/24에서 멈췄다(12/30)
+    def ask(end, only):
+        if not only:
+            return {}
+        res = PR.get_daily(sorted(t + end for t in only), since=since, app='wealth-duel', allow_fetch=fetch)
+        return {t: res[t + end] for t in only if res.get(t + end)}
+    kr = {t for t in tickers if KR6.fullmatch(t)}
+    got = {**ask('', set(tickers) - kr), **ask('.KS', kr)}
+    got.update(ask('.KQ', kr - set(got)))
     for t in tickers:
         s = {}
         for b in got.get(t) or []:
