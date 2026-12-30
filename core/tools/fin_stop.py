@@ -28,7 +28,7 @@ WHY2 = '석스님 12/29 08:53 "음.. 석스 브리프 보니까 금융과 관련
 
 # 금융이 아니거나, 금융과 다른 일을 함께 맡아 남기는 서버 작업
 KEEP = set('''
-dangol-put media-tmdb media-kobis
+dangol-put org-put media-tmdb media-kobis
 deploy-site deploy-kick deploy-watch hq-approver publish-down card-sync card-check cover-watch
 signal-watch a-late a-copy-check mailbox-bridge drive-inbox agent-post-sync hq-letter-api api-exec core-orders core-decisions now
 agent-tasks gemchat-push gemchat-pull gemchat-debug gem-model-trial gemini-report routing-review role-trial agents-sync
