@@ -1,39 +1,27 @@
 {
- "at": "2026-12-30T14:32+09:00",
+ "at": "2026-12-30T14:37+09:00",
  "state": "고장",
  "warn_min": 30,
  "alarm_min": 45,
- "waiting": 11,
+ "waiting": 3,
  "late": [
-  {
-   "job": "top100-call-key",
-   "why": "after",
-   "since": "2026-12-30T10:23+09:00",
-   "min": 248
-  },
-  {
-   "job": "firm-strength",
-   "why": "after",
-   "since": "2026-12-30T11:06+09:00",
-   "min": 206
-  },
   {
    "job": "kick-weave",
    "why": "after",
    "since": "2026-12-30T11:17+09:00",
-   "min": 194
+   "min": 199
   },
   {
    "job": "agy-usage",
    "why": "cron",
    "since": "2026-12-30T13:17+09:00",
-   "min": 75
+   "min": 80
   },
   {
    "job": "report-global",
    "why": "cron",
    "since": "2026-12-30T13:20+09:00",
-   "min": 72
+   "min": 77
   }
  ],
  "letter_at": "2026-12-30T12:41+09:00"
