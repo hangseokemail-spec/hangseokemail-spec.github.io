@@ -1,0 +1,180 @@
+{
+ "at": "2026-12-30 09:06",
+ "dry": false,
+ "deleted": 791,
+ "planned": 791,
+ "before": 934,
+ "repos": [
+  {
+   "repo": "agent-post",
+   "err": "HTTPError: HTTP Error 403: Forbidden"
+  },
+  {
+   "repo": "ai-manual",
+   "before": 4,
+   "planned": 2,
+   "why": {
+    "합쳐짐": 2,
+    "키로 보이는 것이 듦": 1,
+    "이름을 부르는 가지": 1
+   },
+   "deleted": 2,
+   "moved": 0,
+   "bundle_mb": 0.0,
+   "after": 2
+  },
+  {
+   "repo": "art",
+   "err": "HTTPError: HTTP Error 403: Forbidden"
+  },
+  {
+   "repo": "beat",
+   "err": "HTTPError: HTTP Error 403: Forbidden"
+  },
+  {
+   "repo": "bioinfo-manual",
+   "before": 4,
+   "planned": 3,
+   "why": {
+    "합쳐짐": 3,
+    "이름을 부르는 가지": 1
+   },
+   "deleted": 3,
+   "moved": 0,
+   "bundle_mb": 0.0,
+   "after": 1
+  },
+  {
+   "repo": "blockpang",
+   "err": "HTTPError: HTTP Error 403: Forbidden"
+  },
+  {
+   "repo": "chilgyo",
+   "err": "HTTPError: HTTP Error 403: Forbidden"
+  },
+  {
+   "repo": "deskmascot",
+   "err": "HTTPError: HTTP Error 403: Forbidden"
+  },
+  {
+   "repo": "etf-tracker",
+   "before": 3,
+   "planned": 1,
+   "why": {
+    "합쳐짐": 1,
+    "합친 지 얼마 안 됨": 1,
+    "이름을 부르는 가지": 1
+   },
+   "deleted": 1,
+   "moved": 0,
+   "bundle_mb": 0,
+   "after": 2
+  },
+  {
+   "repo": "gugu81",
+   "err": "HTTPError: HTTP Error 403: Forbidden"
+  },
+  {
+   "repo": "gugutop",
+   "err": "HTTPError: HTTP Error 403: Forbidden"
+  },
+  {
+   "repo": "guru13f",
+   "before": 5,
+   "planned": 3,
+   "why": {
+    "열린 PR": 1,
+    "합쳐짐": 3,
+    "이름을 부르는 가지": 1
+   },
+   "deleted": 3,
+   "moved": 0,
+   "bundle_mb": 0.0,
+   "after": 2
+  },
+  {
+   "repo": "gyeol",
+   "before": 8,
+   "planned": 6,
+   "why": {
+    "안 합쳐짐, 백업 뒤 지움": 1,
+    "합쳐짐": 5,
+    "합친 지 얼마 안 됨": 1,
+    "이름을 부르는 가지": 1
+   },
+   "deleted": 6,
+   "moved": 0,
+   "bundle_mb": 0.0,
+   "after": 2
+  },
+  {
+   "repo": "hangseokemail-spec.github.io",
+   "before": 902,
+   "planned": 773,
+   "why": {
+    "합쳐짐": 539,
+    "아직 쓰는 중일 수 있음": 25,
+    "열린 PR": 56,
+    "키로 보이는 것이 듦": 2,
+    "안 합쳐짐, 백업 뒤 지움": 234,
+    "합친 지 얼마 안 됨": 34,
+    "이름을 부르는 가지": 9,
+    "main과 뿌리가 다름": 3
+   },
+   "deleted": 773,
+   "moved": 0,
+   "bundle_mb": 45.4,
+   "after": 129
+  },
+  {
+   "repo": "mongle",
+   "err": "HTTPError: HTTP Error 403: Forbidden"
+  },
+  {
+   "repo": "news-data",
+   "err": "HTTPError: HTTP Error 403: Forbidden"
+  },
+  {
+   "repo": "nova",
+   "before": 6,
+   "planned": 3,
+   "why": {
+    "합쳐짐": 3,
+    "이름을 부르는 가지": 2,
+    "합친 지 얼마 안 됨": 1
+   },
+   "deleted": 3,
+   "moved": 0,
+   "bundle_mb": 0.0,
+   "after": 3
+  },
+  {
+   "repo": "omok",
+   "err": "RuntimeError: 묶음에 빠진 것이 있음"
+  },
+  {
+   "repo": "paldo",
+   "err": "HTTPError: HTTP Error 403: Forbidden"
+  },
+  {
+   "repo": "science-inquiry-manager",
+   "err": "HTTPError: HTTP Error 403: Forbidden"
+  },
+  {
+   "repo": "seoks",
+   "err": "RuntimeError: 묶음에 빠진 것이 있음"
+  },
+  {
+   "repo": "seoks-ledger",
+   "err": "HTTPError: HTTP Error 403: Forbidden"
+  },
+  {
+   "repo": "top100",
+   "err": "RuntimeError: 묶음에 빠진 것이 있음"
+  },
+  {
+   "repo": "top100-work",
+   "err": "HTTPError: HTTP Error 403: Forbidden"
+  }
+ ]
+}
