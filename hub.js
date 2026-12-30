@@ -348,6 +348,21 @@
       const mx = Math.max(...A), P = (Q) => Q.map((v, i) => [scale(i, 0, n - 1, 0, w - 26), scale(v, 0, mx, b, b - H)]), pa = P(A), pb = P(B), ea = pa[n - 1], eb = pb[n - 1], f = Math.min(17, w * 0.055);
       return `<path class="fadein" d="${lineOf(pa)}L${ea[0]} ${h}L0 ${h}Z" fill="#0f8f7d" opacity=".16"/><g class="wipe"><path d="${lineOf(pb)}" fill="none" stroke="#7d8f8c" stroke-width="3" stroke-dasharray="2 7" stroke-linecap="round"/><path d="${lineOf(pa)}" fill="none" stroke="#0b7f6e" stroke-width="${w > 420 ? 6 : 4.5}" stroke-linejoin="round" stroke-linecap="round"/></g><circle class="pop" style="--i:12" cx="${R1(ea[0])}" cy="${R1(ea[1])}" r="8" fill="#0b7f6e" stroke="#fff" stroke-width="3"/><text x="${R1(ea[0] - 6)}" y="${R1(ea[1] - 15)}" text-anchor="end" font-size="${f}" font-weight="800" fill="#075e51">${w < 200 ? '' : '내 전략'}</text><text x="${w - 14}" y="${R1(Math.min(h - 10, eb[1] + 30))}" text-anchor="end" font-size="${f * 0.9}" font-weight="700" fill="#5d6f6c">${w < 200 ? '' : '지수'}</text>`;
     },
+    soje(w, h, t) {
+      // 상자는 같은 비율로 두고, 남는 쪽으로 쪽지를 늘어놓는다.
+      const u = Math.min(w / 112, (h - t) / 100), side = (w / u / 2 - 56) * 0.94, above = ((h - t) / u - 100) * 0.9;
+      const nx = Math.min(5, Math.round(side / 52)), ny = Math.min(10, Math.round(above / 80));
+      const note = (x, y, a, k, i) => `<g transform="translate(${R1(x)} ${R1(y)}) rotate(${a}) scale(${k})"><g class="grow" style="--i:${i}"><path d="M-18-23H7L18-12V23H-18Z" fill="#fff4d6" stroke="#1f6f6a" stroke-width="2" stroke-linejoin="round"/><path d="M7-23V-12H18Z" fill="#e9bd75"/></g></g>`;
+      let s = '<path class="fadein" d="M-46 57L-37 40H37L46 57V71H-46Z" fill="#104844"/>';
+      for (let i = 0; i < ny; i++) s += note(i % 2 ? -15 : 15, (i + 0.5) * above / ny - above + 6, i % 2 ? -16 : 14, 0.8, i);
+      for (let i = 0; i < nx; i++) {
+        const x = 46 + (i + 0.5) * side / nx;
+        for (const d of [-1, 1]) s += note(d * x, 51 - 22 * (i + 0.5) / nx + d * 5, d * (i % 2 ? -12 : 21), 0.72, nx - i);
+      }
+      s += note(-20, 48, -19, 1, 3) + note(20, 46, 17, 1, 4) + note(0, 35, -5, 1.08, 5);
+      const y = ny ? h - 100 * u : (h + t) / 2 - 50 * u;
+      return `<g transform="translate(${w / 2} ${y}) scale(${u})">${s}<g class="fadein"><path d="M-46 57H46L42 88Q42 92 37 92H-37Q-42 92-42 88Z" fill="#82cbbb"/><rect x="-47" y="55" width="94" height="7" rx="2" fill="#b5e4cd"/><rect x="-13" y="72" width="26" height="6" rx="3" fill="#104844"/></g></g>`;
+    },
     wealth(w, h, t) { // 값은 싣지 않는다. 똑같이 넷으로 나눈 그림일 뿐이다
       const H = h - t - 14, side = w > H * 1.75, R = Math.min(H / 2 - 4, w * (side ? 0.24 : 0.36)), sw = R * 0.42, cx = side ? w * 0.3 : w / 2, cy = t + 2 + H / 2, C = ['#e6c15a', '#8fd0b0', '#f0efe4', '#6fb7d8'], r = R - sw / 2, L = 2 * Math.PI * r; let s = '';
       if (h - t < 120) return C.map((c, i) => `<rect class="growx" style="--i:${i * 2}" x="${R1(10 + i * (w - 16) / 4)}" y="${R1(t + (h - t) * 0.2)}" width="${R1((w - 16) / 4 - 6)}" height="${R1((h - t) * 0.6)}" fill="${c}"/>`).join('');
