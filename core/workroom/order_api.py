@@ -22,6 +22,8 @@ import os
 import re
 import secrets
 import sys
+import threading
+import time
 
 try:   # 지시 흐름(지시 → 실행 → 결과, 12/20 track.py). 깨져도 나머지 화면은 그대로
     import importlib.util as _ilu
@@ -503,9 +505,38 @@ def scan_in(L, body, ip=''):
         raise Reject(str(e)[:80])
 
 
+class Busy(Exception):
+    """상태를 짓는 데 너무 오래 걸려 보여 줄 새 값이 없음 → 503(화면이 스스로 다시 묻는다)."""
+
+
+_once, _once_lock = {}, threading.Lock()
+
+
+def once(k, make, ttl=4, old=90, wait=20):
+    """무거운 상태는 한 번에 하나만 짓고, 그동안 온 요청은 방금 지은 것을 같이 쓴다.
+    12/30 13:12 로그인이 막힌 원인: 요청마다 상태를 따로 지어 640개가 쌓이며 서비스 메모리 한도를 넘김."""
+    c = _once.get(k)
+    age = time.monotonic() - c[0] if c else None
+    if c and age < ttl:
+        return c[1]
+    if not _once_lock.acquire(timeout=0.01 if c and age < old else wait):
+        if c and age < old:
+            return c[1]
+        raise Busy()
+    try:
+        c = _once.get(k)
+        if c and time.monotonic() - c[0] < ttl:
+            return c[1]
+        v = make()
+        _once[k] = (time.monotonic(), v)
+        return v
+    finally:
+        _once_lock.release()
+
+
 def live_check(L):
     """잠금 없는 확인: 화면이 말하는 상태와 실제로 도는 것이 같은가(일 이름 없음)."""
-    return live.check(L, overlay(L, _state(L)))
+    return once('check', lambda: live.check(L, overlay(L, _state(L))), ttl=10)
 
 
 def beat_check(L):
@@ -1294,21 +1325,28 @@ def _board(name):
     return c['m']
 
 
+def _full(L):
+    st = overlay(L, _state(L))
+    try:
+        st['asks'] = asks_list(L)   # 승인실 서류(질문 글은 잠금 뒤에서만)
+    except Exception:  # noqa: BLE001
+        st['asks'] = []
+    x = _board('extra')   # 남은 사용량, 노선도, 넘기는 흐름, 다음 일정(12/28, extra.py)
+    if x:
+        st.update(x.get(L, _Self()))
+    return st
+
+
 def handle(L, method, path, raw):
     """qa_api에서 부르는 한 길. (code, obj)"""
     p = path.rstrip('/')
     if method == 'GET' and p.endswith('/workroom/orders'):
         return 200, listing(L)
     if method == 'GET' and p.endswith('/workroom/state'):   # 실행기 workroom-state가 2분마다 만든 상태(잠금 뒤에서만)
-        st = overlay(L, _state(L))
         try:
-            st['asks'] = asks_list(L)   # 승인실 서류(질문 글은 잠금 뒤에서만)
-        except Exception:  # noqa: BLE001
-            st['asks'] = []
-        x = _board('extra')   # 남은 사용량, 노선도, 넘기는 흐름, 다음 일정(12/28, extra.py)
-        if x:
-            st.update(x.get(L, _Self()))
-        return 200, st
+            return 200, once('state', lambda: _full(L))
+        except Busy:
+            return 503, {'ok': False, 'retry': True, 'error': '서버가 바빠 잠시 뒤 다시 읽음'}
     if method == 'GET' and p.endswith('/workroom/push/key'):
         k = _wpush().public_key(L)
         return (200, {'ok': True, 'key': k}) if k else (503, {'ok': False, 'error': '알림 키가 아직 없음'})
@@ -1319,6 +1357,7 @@ def handle(L, method, path, raw):
             body = json.loads(raw or '{}') or {}
         except ValueError:
             return 400, {'ok': False, 'error': '보낸 형식이 틀림'}
+        _once.pop('state', None)   # 답하거나 맡긴 것이 다음 화면에 바로 보이게
         try:
             if p.endswith('/workroom/order'):
                 return 200, post(L, body)
