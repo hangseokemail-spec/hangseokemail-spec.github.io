@@ -1,13 +1,11 @@
 {
  "device": "home-desktop-knu9eat",
- "at": "2026-12-30T15:18:35+09:00",
+ "at": "2026-12-30T15:24:58+09:00",
  "kind": "집 PC",
  "rank": 1,
  "public_only": false,
  "slots": 8,
- "busy": [
-  "a-copy-check"
- ],
+ "busy": [],
  "paused": false,
  "secrets": [
   "CLOUDFLARE_ACCOUNT_ID",
@@ -16,8 +14,8 @@
  "cpu": 12,
  "ram_gb": 31.6,
  "runner": true,
- "hub": "5f35ca64c",
- "hub_at": "2026-12-30T15:16:43+09:00",
+ "hub": "da16eee06",
+ "hub_at": "2026-12-30T06:23:48Z",
  "pool_ok": true,
  "pool_at": "2026-12-30T15:12:18+09:00",
  "pool_why": ""
