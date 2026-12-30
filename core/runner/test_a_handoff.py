@@ -325,4 +325,6 @@ assert H.brief_turn(d, t('2027-01-01T05:41')) == 'B' and '20270101-0541-A한도-
 assert '20270103-0511-A한도-brief-study.md' in mine('2027-01-03T05:12') and H.brief_turn(d, t('2027-01-05T05:41')) == 'A' and mine('2027-01-05T05:45') == []; ok += 1      # 새로 차면 A
 use(d, 40, '2027-01-01T05:20:00')
 assert H.brief_turn(d, t('2027-01-01T05:41')) == 'A' and not any('brief' in n for n in mine('2027-01-01T05:42')); ok += 1
+use(d, 15, '2026-12-31T05:20:00')
+assert H.brief_turn(d, t('2026-12-31T10:00')) == 'A' and H.brief_turn(d, t('2027-01-01T05:41')) == 'B'; ok += 1      # 하루 가까이 못 쟀으면 넉넉히 본다
 print(f'a_handoff 시험 {ok}/{ok} 통과')

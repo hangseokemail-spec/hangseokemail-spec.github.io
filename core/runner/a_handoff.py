@@ -121,9 +121,12 @@ def a_low(hub, now):
 
 
 def a_short(hub, job, now):
-    """한 번에 연산을 많이 쓰는 몫(job의 a_need, %)을 A가 끝까지 못 할 만큼 남았나. 초기화 전에는 줄기만 하니 묵은 값도 믿는다."""
+    """한 번에 연산을 많이 쓰는 몫(job의 a_need, %)을 A가 끝까지 못 할 만큼 남았나. 초기화 전에는 줄기만 하니 묵은 값도 믿고,
+    여섯 시간 넘게 못 쟀으면(집 PC가 꺼짐) 그 사이 한 번 더 썼다고 보고 두 배를 요구한다."""
     u = a_usage(hub, now)
-    return bool(job.get('a_need') and u and u[0] < float(job['a_need']) and not b_hold(hub, now))
+    if not job.get('a_need') or not u or b_hold(hub, now):
+        return False
+    return u[0] < float(job['a_need']) * (2 if now - u[1] > dt.timedelta(hours=6) else 1)
 
 
 def brief_turn(hub, now):
