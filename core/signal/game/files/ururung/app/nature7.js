@@ -2,17 +2,28 @@
 import * as T from 'three';
 import {cx,hw,BU,peek} from './level.js';
 import {wind,shafts} from './nature.js';
+import {behindHero} from './fx.js';
 import {X} from './state.js';
-import {tile,NOISE} from './ground.js';
+import {tile} from './ground.js';
 const {PI,cos,sin}=Math,tau=2*PI,H=n=>{const x=sin(12.91*n+17.3)*43758.12;return x-Math.floor(x)};
 const V=(...a)=>new T.Vector3(...a),C=c=>new T.Color(c);
 const jade=0x80b7a6,ivory=0xe0edd1,teal=0x245658,gold=0xffce65,brass=0x995329,red=0xbf3628,wood=0x582b25,blue=0x233951;
-let skin,cloud,tuft;
+let skin,cloud,tuft,swirl,shade;
+// 떠 있는 졸개의 발밑은 옥빛 그늘
+export function shadows(){
+ for(const m of X.foes){
+  if(!m.bl?.isMesh||m.bl.material===shade)continue;
+  if(!shade){shade=m.bl.material.clone();shade.color.set(0x105869);shade.opacity=.52}
+  m.bl.material=shade
+ }
+}
+export function land(){return{map:swirl||=pic('wind'),shade:'#08677a',dark:.54,op:.99}}
+export const cloudMap=()=>cloud||=pic('mist');
 export const front={value:0};
 const cache=new Map;
 function pic(name){const m=new T.TextureLoader().load('assets/n_7'+name+'.webp');m.colorSpace=T.SRGBColorSpace;m.anisotropy=4;return m}
 export function free(){
- skin?.dispose();cloud?.dispose();tuft?.dispose();skin=cloud=tuft=null;
+ shade?.dispose();shade=null;skin?.dispose();cloud?.dispose();tuft?.dispose();swirl?.dispose();skin=cloud=tuft=swirl=null;
  for(const m of cache.values()){m.geometry.dispose();m.material.dispose()}cache.clear();
  this.sea=this.cv=this.sl=this.pd=null;for(const z of this.zones)z.mouths=null
 }
@@ -170,13 +181,22 @@ export function gateMake(){
   bell(B,1.78*s,4.31,.58,1.13);silks(B,x,4.34,.82,.62,s)
  }
  B.block(0,4.58,0,8.6,.7,1.8,teal);band(B,0,4.58,.92,4.23,.31);
- roof(B,4.63,1.85,5.12,1.38);disc(B,0,4.97,1.91,.6);
+ roof(B,4.63,1.85,5.12,1.38);disc(B,0,4.69,2.16,.53);
  return mesh(B)
 }
 function pine(B,x,y,z,r,sd){
  const stem=[[0,0,.3],[.34,.9,.24],[.19,1.5,.205],[.84,2.16,.16],[.91,2.65,.11],[1.38,3.17,.046]];
  const P=([a,b])=>[x+sd*r*a,y+b*r,z+r*.19*sin(a*6)];
- for(let i=1;i<stem.length;i++)B.beam(P(stem[i-1]),P(stem[i]),stem[i-1][2]*r,stem[i][2]*r*1.22,0x432d28,7,0x805235);
+ const trunk=new T.CatmullRomCurve3(stem.map(v=>V(...P(v))));
+ for(let i=0;i<=15;i++){
+  const p=trunk.getPoint(i/15),t=trunk.getTangent(i/15),v=V(0,0,1).cross(t).normalize(),w=t.clone().cross(v),o=B.w.length;
+  for(let j=0;j<8;j++){
+   const a=j*PI/4,h=r*(.31-.0173*i)*(1+.13*sin(a*3+i*.75)),q=p.clone().addScaledVector(v,h*cos(a)).addScaledVector(w,h*sin(a));
+   const f=B.pt(q.x,q.y,q.z,j%2?0x523321:0x895836,.68+.36*i/15),k=o+(j+1)%8;
+   if(i)B.quad(f-8,k-8,k,f)
+  }
+ }
+ for(let i=0;i<4;i++)B.beam([x,y+.32*r,z],[x+.63*r*sin(i*1.57),y-.06,z+.63*r*cos(i*1.57)],.143*r,.026*r,0x4a3024);
  for(const [j,a,b,s] of [[2,-1,1.95,.95],[3,2.27,2.52,1],[4,.05,2.94,.8],[5,1.43,3.48,1.1]]){
   const p=P(stem[j]),q=P([a,b]);
   B.beam(p,[(p[0]+q[0])*.5,q[1]-.32*r,z],.095*r,.07*r,wood);
@@ -189,11 +209,15 @@ function pine(B,x,y,z,r,sd){
  }
 }
 function rock(B,x,y,z,r,h){
- B.turn(x,y,z,[[-h,.26*r,0x26354b],[-.65*h,.63*r,0x304a61],[-.26*h,.92*r,0x567478],[-.11*h,r,0x6e8279],[-.03*h,.89*r,0x536947],[0,.67*r,0x829557],[.01*h,0,0x9ba767]],9,.22,.91)
+ B.turn(x,y,z,[[-h,.26*r,0x26354b],[-.65*h,.63*r,0x304a61],[-.26*h,.92*r,0x567478],[-.11*h,r,0x607f80],[-.057*h,.84*r,0x526e59],[-.023*h,.76*r,0x688145],[0,.43*r,0x8d9d52],[.01*h,0,0x9ba767]],9,.22,.91)
 }
 function tower(B,x,y,z,s,sd){
  const A=new Work;
- A.turn(0,0,0,[[-.58,.61,blue],[.18,.56,teal],[.31,.49,jade],[.44,.36,gold],[.57,.32,blue],[3.43,.26,0x76a69d],[3.54,.37,gold],[3.74,.43,red],[3.92,.51,teal],[4.03,.46,gold],[4.07,.0,ivory]],10);
+ A.turn(0,0,0,[[-.58,.61,blue],[.18,.56,teal],[.31,.49,jade],[.44,.36,gold],[.57,.32,blue],[.86,.32,0x408477],[.92,.33,gold],[.98,.31,teal],[3.12,.26,0x76a69d],[3.18,.28,gold],[3.21,.28,teal],[3.43,.26,0x76a69d],[3.54,.37,gold],[3.74,.43,red],[3.92,.51,teal],[4.03,.46,gold],[4.07,.0,ivory]],10);
+ for(let j=0;j<6;j++){
+  const a=j*PI/3;
+  A.beam([.312*sin(a),1.01,.312*cos(a)],[.267*sin(a),3.11,.267*cos(a)],.017,.012,0xc6ddaf,4)
+ }
  bud(A,0,4.04,0,.41);A.beam([-.95,3.38,0],[.95,3.38,0],.073,.073,brass);
  for(const d of [-1,1])bell(A,.83*d,3.37,0,1.14);
  silks(A,0,3.35,0,1,sd);B.copy(A,x,y,z,s,-sd*.27)
@@ -215,6 +239,7 @@ export function heap(side){
  const prev=m.onBeforeCompile;m.customProgramCacheKey=()=>'cloudHeap7';
  m.onBeforeCompile=s=>{prev(s);s.uniforms.tuft={value:tuft||=pic('tuft')};s.uniforms.front=front;
   s.vertexShader=s.vertexShader.replace('#include <project_vertex>',`float d=-instanceMatrix[3].z;
+  transformed.y=.032+max(transformed.y-.03,0.)*.047;
   if(d>54.&&d<89.&&d<front+.4)transformed.y-=2.;
   #include <project_vertex>`).replace('uniform float wt;','uniform float wt,front;');
   s.fragmentShader='uniform sampler2D tuft;\n'+s.fragmentShader.replace('#include <map_fragment>',`diffuseColor*=vMapUv.x>=1.?texture2D(tuft,vMapUv-vec2(1.,0.)):texture2D(map,vMapUv);`)};
@@ -225,13 +250,22 @@ export function slab(i){
  B.block(0,-.046,0,1.32,.145,1.12,teal,.154);B.block(0,.028,0,1.25,.125,1.05,i%2?0xd6ffff:ivory,.14);
  const g=B.geo(),p=g.attributes.position,uv=g.attributes.uv;
  for(let j=0;j<p.count;j++)uv.setXY(j,.486+p.getX(j)*.17,.417+p.getZ(j)*.163);
- const m=new T.Mesh(g,new T.MeshLambertMaterial({map:tile('7jade'),vertexColors:true,emissive:0x102829}));
- return m
+ const m=new T.Mesh(g,new T.MeshLambertMaterial({...behindHero,transparent:true,map:tile('7jade'),vertexColors:true,emissive:0x102829}));
+ m.material.onBeforeCompile=s=>{
+  s.vertexShader='varying vec3 carving;\n'+s.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\ncarving=position;');
+  s.fragmentShader='varying vec3 carving;\n'+s.fragmentShader.replace('#include <color_fragment>',`#include <color_fragment>
+   vec2 v=abs(carving.xz);
+   float inset=abs(max(v.x-.493,v.y-.394));
+   float r=length(v);
+   float curl=abs(r-.21-.064*cos(6.*atan(carving.x,carving.z)));
+   float l=min(curl,inset);
+   diffuseColor.rgb+=vec3(.21,.38,.32)*(1.-smoothstep(.008,.025,l))*step(.078,carving.y);`)};
+ m.renderOrder=2.1;m.material=peek(m.material,.66);return m
 }
 export function pad(){
  const B=new Work;
  B.turn(0,0,0,[[0,.01,blue],[0,1.25,teal],[.16,1.47,jade],[.18,1.54,brass],[.26,1.59,gold],[.35,1.54,ivory],[.35,1.41,gold],[.29,1.36,teal],[.295,.02,jade]],32);
- disc(B,0,.31,0,1.08,true);
+ disc(B,0,.31,0,.69,true);
  for(let j=0;j<16;j++){
   const a=j*PI/8;
   B.beam([1.15*cos(a),.316,1.15*sin(a)],[1.33*cos(a),.32,1.33*sin(a)],.073,.026,ivory,5)
@@ -274,73 +308,166 @@ export function dragon(){
  }
  return mesh(B,peek(mat(),.68))
 }
-// 돌판은 줄눈이 이어지게 두고, 돌빛과 이끼만 멀리서 섞는다
+// 앞은 옥판 사이로 구름이 비치고 뒤는 젖은 돌 위로 하늘이 비친다
 function paving(W){
- for(const [i,L] of [W.mt.a,W.mt.b].entries()){
+ const inlay=tile('7silver',false),vein=tile('7vein',false),boards=tile('7wood');
+ for(const L of [W.mt.a,W.mt.b]){
   const m=L.floor,old=m.onBeforeCompile;
-  m.customProgramCacheKey=()=> 'jade7'+i;
+  m.customProgramCacheKey=()=> 'jade7';
   m.onBeforeCompile=s=>{
-   old(s);
-   s.fragmentShader=s.fragmentShader.replace('gv=GR*gu*.83+.37;','gv=gu;')
-    .replace('gt=mix(gt,q,gm);',`gm=smoothstep(80.,93.,-gw.y+5.*(zf(gw*.52)-.5));gt=mix(gt,q,gm);`)
-    .replace('diffuseColor.rgb*=.80+.40*zf(gw*.17+3.);',`
+   old(s);Object.assign(s.uniforms,{wt7:wind,inlay7:{value:inlay},grain7:{value:boards},vein7:{value:vein},sky7:{value:cloudMap()}});
+   s.fragmentShader='uniform sampler2D inlay7,grain7,vein7,sky7;uniform float wt7;\n'+s.fragmentShader;
+   s.fragmentShader=s.fragmentShader.replace(/gu=gw[\s\S]*?diffuseColor\.rgb\*=\.80\+\.40\*zf\(gw\*\.17\+3\.\);/,`
+     float u=-gw.y,margin=(1.-vColor.r)/.16;
+     float shore=smoothstep(.55,1.,margin);
+     float bridge=smoothstep(5.,13.,u)*(1.-smoothstep(28.,37.,u));
+     float plaza=smoothstep(39.,46.,u)*(1.-smoothstep(61.,68.,u));
+     float hall=smoothstep(87.,92.,u)*(1.-smoothstep(108.,112.,u));
+     float storm=smoothstep(120.,127.,u)*(1.-smoothstep(143.,151.,u));
+     float boss=smoothstep(153.,158.,u);
+     gu=gw/8.8;gv=gu;gk=0.;gm=smoothstep(107.,121.,u)*(1.-boss);
+     vec2 wet=gu*1.07+.21;
+     vec4 gt=mix(texture2D(map,gu),texture2D(mB,wet),gm);
+     vec2 p=gw*.133+vec2(-wt7*.031,wt7*.006);
      float sky=zf(gw*.18+3.);
-     float shore=smoothstep(.085,.164,1.-vColor.r);
-     float u=-gw.y;
-     diffuseColor.rgb*=.72+.53*sky;
-     diffuseColor.rgb*=mix(vec3(1.),vec3(.54,.73,.74),shore);
-     float garden=smoothstep(39.,47.,u)*(1.-smoothstep(61.,68.,u));
-     float storm=smoothstep(121.,132.,u)*(1.-smoothstep(143.,151.,u));
-     float boss=smoothstep(153.,159.,u);
-     diffuseColor.rgb*=mix(vec3(1.),vec3(.76,1.02,1.03),garden);
-     diffuseColor.rgb*=mix(vec3(1.),vec3(1.03,1.15,1.08),storm);
-     diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.77,.93,1.13)*dot(diffuseColor.rgb,vec3(.3,.52,.18)),boss);
-     vec2 bc=gw+vec2(0.,167.);
-     float r=length(bc),a=atan(bc.y,bc.x);
-     vec2 court=gw+vec2(2.29,51.);
-     float cr=length(court),ca=atan(court.y,court.x);
-     float rim=min(abs(cr-4.16),abs(cr-4.31));
-     float petals=abs(cr-3.45-.52*cos(10.*ca));
-     float inlay=1.-smoothstep(.021,.057,min(petals,rim));
-     diffuseColor.rgb*=1.-.23*garden*(1.-smoothstep(.02,.08,min(abs(petals-.097),abs(rim-.064))));
-     diffuseColor.rgb+=vec3(.17,.139,.068)*garden*inlay;
-     float lotus=abs(r-8.3-1.32*cos(12.*a));
-     float border=abs(r-9.97);
-     diffuseColor.rgb+=vec3(.07,.115,.14)*boss*(1.-smoothstep(.032,.084,min(lotus,border)));
-    `)
+     vec3 lines=texture2D(vein7,gu).rgb;
+     float gap=bridge*smoothstep(.52,.8,lines.r)*(1.-shore);
+     float depth=bridge*smoothstep(.13,.39,lines.r)*(1.-shore);
+     vec3 underside=vec3(0.);
+     vec3 tint=gt.rgb;
+     tint*=.83+.34*sky;
+     tint=mix(tint,vec3(.106,.235,.052),lines.g*shore*.83*(1.-gm));
+     tint*=mix(vec3(1.),vec3(.54,.78,.79),shore);
+     if(bridge>0.){
+      vec4 drift=texture2D(sky7,vec2(fract(p.x*.79),.501+.498*fract(p.y*1.76)));
+      tint*=mix(vec3(1.),vec3(.86,1.01,1.33),bridge);
+      tint=mix(tint,drift.rgb*vec3(.68,.83,.98),drift.a*(.29+.24*shore)*bridge);
+      vec4 sea=texture2D(sky7,vec2(fract(gw.x*.123-wt7*.049),.501+.498*fract(gw.y*.208-wt7*.027)));
+      underside=mix(vec3(.056,.30,.65),sea.rgb*vec3(.65,.86,.97),sea.a);
+      tint+=vec3(.058,.126,.105)*bridge*smoothstep(.02,.29,lines.r);
+      tint=mix(tint,vec3(.034,.138,.164)+vec3(.03,.08,.13)*sky,depth*.84);
+     }
+     if(plaza>0.){
+      tint=mix(tint,tint*vec3(1.16,1.04,.86)+vec3(.035,.04,.013),plaza);
+      vec2 uv=(gw+vec2(2.29,50.45))/10.6;
+      vec3 line=texture2D(inlay7,(clamp(uv+.5,.005,.995)+vec2(0.,1.))*.5).rgb;
+      tint=tint*(1.-plaza*.42*line.g)+plaza*(vec3(.35,.38,.24)*line.r+vec3(.021,.029,.015)*line.b);
+     }
+     if(hall>0.){
+      vec3 wood=texture2D(grain7,gw/6.65).rgb*vec3(.99,1.21,1.39);
+      vec2 q=gw-vec2(3.091,-100.);
+      vec3 cut=texture2D(inlay7,.5+.5*clamp(q/11.2+.5,.005,.995)).rgb;
+      float worn=dot(cut,vec3(1.,-.53,.18));
+      wood*=.8+.4*sky;
+      float shade=smoothstep(.14,.78,zf(gw*.24+vec2(wt7*.036,0.)));
+      wood*=mix(vec3(.81,.85,.98),vec3(1.18,1.13,1.05),shade);
+      float edge=abs(length(q)-4.96);
+      float rim=smoothstep(3.89,4.04,length(q))*(1.-smoothstep(4.75,4.88,length(q)));
+      wood=mix(wood,vec3(.031,.192,.181)+wood*.16,.85*rim);
+      wood=mix(wood,vec3(.048,.212,.211),.74*(1.-smoothstep(.086,.108,edge)));
+      wood+=vec3(.25,.26,.15)*(1.-smoothstep(.012,.037,abs(edge-.113)));
+      wood+=mix(vec3(.23,.235,.17),vec3(.38,.32,.147),rim)*worn;
+      wood=mix(wood,wood*vec3(.29,.71,.72),shore*.92);
+      tint=mix(tint,wood,hall);
+     }
+     if(storm>0.){
+      float pulse=sin(gw.x*.92+gw.y*.61-wt7*1.48+sky*3.);
+      float bolt=texture2D(vein7,wet).b;
+      vec2 ref=vec2(gw.x*.089-wt7*.009,gw.y*.146+.065*sky+.014*sin(8.*gw.y+wt7));
+      vec4 reflection=texture2D(sky7,vec2(fract(ref.x),.5+.5*fract(ref.y)));
+      vec3 rain=tint*vec3(.61,.79,.91)+vec3(.029,.048,.075)*(1.-shore);
+      vec2 drops=gw*vec2(1.09,1.44);
+      float seed=zh(floor(drops));
+      float age=fract(wt7*.68+seed*15.);
+      float wave=length(fract(drops)-.5)-age*.41;
+      rain+=vec3(.065,.136,.158)*(1.-smoothstep(.008,.035,abs(wave)))*step(.79,seed)*sin(age*3.14159)*(.19+.81*smoothstep(.18,.62,margin));
+      rain+=reflection.rgb*reflection.a*vec3(.048,.091,.133)*(1.-.61*shore);
+      rain+=vec3(.008,.019,.043)*smoothstep(.24,.74,sky);
+      rain+=bolt*vec3(.35,.71,.94)*(.35+1.15*smoothstep(.54,1.,pulse));
+      tint=mix(tint,rain,storm);
+     }
+     if(boss>0.){
+      vec2 q=gw+vec2(0.,167.);
+      float r=length(q);
+      vec3 cut=texture2D(inlay7,vec2(.5,0.)+.5*clamp(q/23.+.5,.005,.995)).rgb;
+      vec3 courtyard=vec3(.41,1.,1.22)*dot(tint,vec3(.29,.52,.19));
+      courtyard*=1.-.67*smoothstep(6.,11.1,r);
+      courtyard+=vec3(.12,.31,.34)*dot(cut,vec3(.92,-.65,.19));
+      tint=mix(tint,courtyard,boss);
+     }
+     diffuseColor.rgb*=max(tint,vec3(.005));`)
+    .replace('#include <opaque_fragment>',`outgoingLight=mix(outgoingLight,underside,gap);diffuseColor.a*=1.-gap*.31;
+    #include <opaque_fragment>`)
+    .replace('mapN.xy *= normalScale;', 'mapN.xy *= normalScale*(1.-hall);')
   }
  }
 }
 export function puff(){
  const g=new T.PlaneGeometry(5.3,2.3).rotateX(-.79),uv=g.attributes.uv;
  for(let i=0;i<uv.count;i++)uv.setY(i,.5+uv.getY(i)*.5);
- return new T.Mesh(g,new T.MeshBasicMaterial({map:cloud||=pic('mist'),transparent:true,depthWrite:false}))
+ return new T.Mesh(g,new T.MeshBasicMaterial({map:cloudMap(),transparent:true,depthWrite:false}))
 }
 function mist(W){
- const M=new T.MeshBasicMaterial({map:cloud||=pic('mist'),transparent:true,depthWrite:false,vertexColors:true,side:T.DoubleSide});
+ const M=new T.MeshBasicMaterial({map:cloudMap(),transparent:true,depthWrite:false,vertexColors:true,side:T.DoubleSide});
  M.forceSinglePass=true;
- M.onBeforeCompile=s=>{s.uniforms.wt=wind;s.vertexShader='uniform float wt;attribute float wave;\n'+s.vertexShader.replace('#include <begin_vertex>',`#include <begin_vertex>
+ M.onBeforeCompile=s=>{s.uniforms.wt=wind;s.vertexShader='uniform float wt;attribute float wave;attribute vec2 limit;varying float outside;\n'+s.vertexShader.replace('#include <begin_vertex>',`#include <begin_vertex>
  transformed.x+=1.16*sin(wt*.24+wave);
- transformed.y+=.18*sin(wt*.55+wave+position.x*.61);`)};
+ transformed.y+=.18*sin(wt*.55+wave+position.x*.61);
+ outside=(transformed.x-limit.y)*limit.x;
+ if(position.z< -180.)outside=3.;`);
+ s.fragmentShader='varying float outside;\n'+s.fragmentShader.replace('#include <map_fragment>','#include <map_fragment>\n diffuseColor.a*=smoothstep(-.08,1.25,outside);')};
  for(const c of W.chunks){
-  const B=new Work;
+  const B=new Work,limits=[];
   function add(x,y,u,w,h,i){
-   const v=i%2?.25:.75,l=u>90?0xb3c9e8:0xffffff,k=B.w.length;
-   for(const [p,q] of [[-1,-1],[1,-1],[1,1],[-1,1]])B.pt(x+p*w,y+q*h,-u-q*h*.81,l,q>0?1:.67,.5+p*.497,v+q*.248,i);
+   const v=i%2?.25:.75,l=u>124&&u<151?0x405f8a:u>171?(y<2.8?0x9ec8e9:0xfffbef):0xe6f7ff,k=B.w.length;
+   for(const [p,q] of [[-1,-1],[1,-1],[1,1],[-1,1]]){
+    const z=-u-q*h*.81,d=x<cx(z)?-1:1;
+    limits.push(d,cx(z)+d*(hw(z)+.24));B.pt(x+p*w,y+q*h,z,l,q>0?1:.67,.5+p*.497,v+q*.248,i)
+   }
    B.quad(k,k+1,k+2,k+3)
   }
   for(let i=0;i<6;i++){
    const u=c.u+i*2,sd=i%2?1:-1,q=H(u),x=cx(-u)+sd*(hw(-u)+3.8+q*3);
-   add(x,-1.86+q*1.74,u,4+q*2.7,1.66+H(3*u),i+u);
+   add(x,-1.36+q*1.9,u,4+q*2.7,1.89+H(3*u),i+u);
    if(i<2)add(x+sd*4,-1.6,u+3,7,3.5,3+i)
   }
   if(c.u>167)for(let j=0;j<4;j++)add(10*j-15,-1+H(j)*2,c.u+j*2,8,3,j);
-  const m=mesh(B,M);m.renderOrder=-2;m.receiveShadow=false;c.g.add(m)
+  if(c.u===56)for(const d of [-1,1])add(cx(-65)+d*5,1.55,65.4,4.1,1.89,8);
+  if(c.u===20)for(const d of [-1,1]){
+   add(cx(-31)+d*4.85,1.27,31,4.08,1.77,12);
+   add(cx(-33)+d*5.1,1.9,33,4,1.95,16)
+  }
+  if(c.u===20||c.u===56||c.u===80||c.u===140)for(const d of [-1,1]){
+   const u=c.u+10,x=cx(-u)+d*(hw(-u)+1.43);
+   add(x+d*.7,-.12,u,3.45,1.31,6);add(x+d*1.9,.15,u-1.8,2.86,1.29,9)
+  }
+  if(c.u===80)for(const d of [-1,1])add(cx(-94)+d*6.48,1.05,94,4.5,2.24,12);
+  if(c.u===104)for(const d of [-1,1])add(cx(-112)+d*5.3,.7,112,3.72,1.62,8);
+  if(c.u===140)for(const d of [-1,1]){
+   add(d*4.12,1.87,147,5.03,2.51,6);add(d*5.4,2.38,148,5.1,2.6,9)
+  }
+  if(c.u===176){
+   for(let j=0;j<5;j++)add(6*j-12,.94+H(j)*1.79,185+j,7.8,3.58,j);
+   add(0,4.51,183,7.41,3.73,2)
+  }
+  if(c.u===188)for(let j=0;j<6;j++)add(5*j-12,4+H(j)*3.55,192+j,6.9,3.48,j);
+  const m=mesh(B,M);m.geometry.setAttribute('limit',new T.Float32BufferAttribute(limits,2));m.renderOrder=-2;m.receiveShadow=false;c.g.add(m)
  }
 }
 // 옥빛 난간 안쪽을 따라 구름이 흘러간다
 export function skyway(W){
- X.fx.leafy=false;paving(W);mist(W);
+ X.fx.leafy=false;land();paving(W);mist(W);
+ // 바람에 밀려 길을 건너는 구름 자락
+ const wisps=new T.MeshBasicMaterial({map:cloudMap(),transparent:true,opacity:.42,depthWrite:false});
+ wisps.onBeforeCompile=s=>{s.uniforms.wt7=wind;
+  s.vertexShader='uniform float wt7;\n'+s.vertexShader.replace('#include <begin_vertex>',`#include <begin_vertex>
+   transformed.x+=sin(wt7*.28+position.z*.31)*2.32;`)};
+ for(const [u,x,w,h] of [[14,-2.6,8,2.7],[18.4,3.8,7.5,1.78],[23.3,-2.46,9,2.18],[27,2.75,10,3.2]]){
+  const g=new T.PlaneGeometry(w,h,1,5).rotateX(-PI/2).rotateY(.32).translate(cx(-u)+x,.034,-u);
+  const uv=g.attributes.uv;
+  for(let j=0;j<uv.count;j++)uv.setY(j,uv.getY(j)*.5+.5);
+  const q=new T.Mesh(g,wisps);q.renderOrder=.4;W.add(u,q)
+ }
  const M=peek(mat(),.72),groups=W.chunks.map(c=>({c,B:new Work})),at=u=>(groups.find(({c})=>u>=c.u&&u<c.u+12)||groups.at(-1)).B;
  const edge=(u,d,o=0)=>cx(-u)+d*(hw(-u)+o);
  const hallB=hall(),D=stand();
@@ -349,7 +476,7 @@ export function skyway(W){
   while(u<154.3){
    const v=Math.min(154.7,u+2.06+H(u)*.92),x=edge(u,sd,.083),q=edge(v,sd,.083),B=at(u);
    post(B,x,0,-u);
-   if((u<62||u>85||H(u)>.6)&&Math.abs(q-x)<3.4){
+   if((u<62||u>85||H(u)>.6)&&Math.abs(q-x)<3.4&&!(u>143.8&&u<148)){
     for(const [h,r,c] of [[.66,.094,ivory],[.3,.066,jade]])B.beam([x,h,-u],[q,h,-v],r,r,c,6);
     for(const t of [.32,.68]){const z=u+(v-u)*t;B.beam([x+(q-x)*t,.26,-z],[x+(q-x)*t,.71,-z],.058,.048,teal,5)}
    }
@@ -360,18 +487,18 @@ export function skyway(W){
   const x=edge(u,d,off),B=at(u);
   rock(B,x,y,-u,r,2.5+r*1.47);
   for(let i=0;i<3;i++)rock(B,x+cos(i*2.1)*r*.8,y-(i+1)*.54,-u+sin(i*2.1)*r*.81,r*.49,r*2);
-  if(tree)pine(B,x,y,-u,.72+r*.21,-d);return x
+  if(tree)pine(B,x,y,-u,.56+r*.16,-d);return x
  }
- W.rows(-10,154,8.7,(i,u,d,a,b)=>{u+=a*5;island(u,d,7+a*8,b*5-2,1.8+2*b,i%3!=1)});
- for(const [u,d,o,y,r] of [[5,1,2,0,2.4],[9,-1,2,0,2],[26,1,2.2,-.47,2.45],[31,-1,2.4,-1.7,2.7],[39,1,2.3,.25,2.6],[46,-1,2.7,-.5,3],[58,-1,2.3,-.1,2.3],[62,1,1.8,0,2.2],[73,-1,2.4,-.4,2.6],[79,1,3,.2,2.6],[90,-1,3,-.1,2.5],[111,1,3.8,0,3.1],[117,-1,2.6,-.22,2.7],[128,1,2.5,-1,2.5],[141,-1,2.8,.3,2.7],[149,1,2.9,-.13,2.7]])island(u,d,o,y,r);
- for(const [u,d,o,s] of [[12,1,4.56,.91],[36,1,5.7,.98],[69,-1,5.4,.97],[88.5,1,3.1,.93],[99,-1,3.7,1.02],[109.8,1,2.94,1.05],[111.1,-1,3.15,1.16],[124,1,6.8,.95],[150,-1,5.8,.84]]){
-  const y=u>=97&&u<114?-3.98:-1.55,x=island(u,d,o,y,s*3.2,false);at(u).copy(hallB,x,y+.08,-u,s,-d*.39)
+ W.rows(-10,154,8.7,(i,u,d,a,b)=>{u+=a*5;island(u,d,9+a*8,b*4-2,1.6+1.8*b,i%3===1)});
+ for(const [u,d,o,y,r] of [[5,1,3.2,0,1.9],[9,-1,2.63,0,1.83],[39,1,2.8,.15,2.21],[46,-1,2.7,-.5,3],[73,-1,2.4,-.4,2.6],[79,1,3,.2,2.6],[90,-1,3,-.1,2.5],[117,-1,2.6,-.22,2.7],[128,1,2.5,-1,2.5],[149,1,4.37,-.77,2.28]])island(u,d,o,y,r);
+ for(const [u,d,o,s] of [[12,1,4.56,.91],[36,1,5.7,.98],[69,-1,5.4,.97],[88.5,1,3.1,.93],[99,-1,3.7,1.02],[112.5,1,3.35,1.07],[112.1,-1,3.64,1.07],[124,1,6.8,.95],[150,-1,5.8,.84]]){
+  const y=u>=97&&u<114?-3.13:u==88.5?-2.23:-1.55,x=island(u,d,o,y,s*3.2,false);at(u).copy(hallB,x,y+.08,-u,s,-d*.39)
  }
- for(const [u,d] of [[10,-1],[29,-1],[42,1],[56,1],[63,-1],[84,-1],[87,1],[91,-1],[105,-1],[107,1],[119,1],[127,-1],[138,-1],[142,1],[146,-1],[152,1]]){
+ for(const [u,d] of [[10,-1],[29,-1],[42,1],[56,1],[63,-1],[84,-1],[105,-1],[107,1],[119,1],[127,-1],[138,-1],[142,1],[152,1]]){
   const x=edge(u,d,.66),B=at(u);rock(B,x,-.18,-u,1.03,3.3);tower(B,x,0,-u,.84+H(u)*.36,d)
  }
- for(const [u,d] of [[145.8,1],[146.8,-1],[53,-1],[60,1],[94,1],[131,1],[140,1], [149,-1]]){
-  const x=edge(u,d,1.23),B=at(u);rock(B,x,-.1,-u,1.73,4);B.copy(D,x,u>143?-1.14:0,-u,1.12,-d*.4)
+ for(const [u,d] of [[146.23,1],[53,-1],[60,1],[94,1],[131,1],[140,1]]){
+  const x=edge(u,d,1.23),B=at(u);rock(B,x,-.1,-u,1.73,4);B.copy(D,x,u>143?-.05:0,-u,u>=149?.89:.62,-d*.4)
  }
  // 마루의 마당은 구름 위에 뜬 둥근 돌대
  const A=at(BU);
@@ -384,13 +511,72 @@ export function skyway(W){
   else if(j%2) tower(A,x*1.03,-.25,-BU-12.57*cos(a),.98+H(j)*.36,Math.sign(j))
  }
  for(const d of [-1,1])for(let i=0;i<6;i++){
-  const x=d*(3+H(i+d)*10),z=-BU-18-i*2,y=.24+H(i+d*51)*7;rock(A,x,y,z,1.24+H(i*4)*1.26,13);if(i%2)pine(A,x,y,z,1.45,d)
+  const x=d*(9.1+H(i+d)*10),z=-BU-18-i*2,y=.24+H(i+d*51)*7;
+  for(let k=0;k<4;k++)rock(A,x+sin(k*1.9)*2.21,y-k*1.72,z+cos(k*1.9),1.46+H(i*4+k)*.92,13);pine(A,x,y,z,1.15,-d)
  }
  for(const d of [-1,1]){
+  const far=at(104);
+  for(let i=0;i<4;i++){
+   const z=-112-3*i,x=cx(z)+d*(7.4+i*.93),y=1+i*1.28+2.9*H(i+3*d);
+   rock(far,x,y,z,1.31+.96*H(i+d),13);pine(far,x,y,z,.78,d)
+  }
   const u=64.65,x=edge(u,d,.5),B=at(u);
-  rock(B,x,-.18,-u,1.37,5);tower(B,x,-.28,-u,.74,-d);
-  const F=at(30);silks(F,edge(30,d,.28),1.41,-30,.91,d);bell(F,edge(30,d,.28),1.34,-30,1.1)
+  rock(B,x,-.18,-u,1.37,5);tower(B,x,-.28,-u,.74,-d);post(B,x-d*.35,0,-u+.49);
+  const F=at(30),l=edge(30,d,.28);
+  F.turn(l,0,-30,[[-.31,.41,teal],[.24,.32,jade],[.36,.24,gold],[1.5,.21,teal],[1.59,.31,ivory],[1.68,.28,gold]],9);
+  bud(F,l,1.68,-30,.29);silks(F,l,1.53,-30,1.04,d);bell(F,l-d*.25,1.47,-30,1.1);
+  const P=at(89),x0=edge(89,d,.46);rock(P,x0,-.15,-89,1.35,4.3);
+  tower(P,x0,-.15,-89,.92,-d)
  }
+ // 돌틈에 모여 난 잔솔과 마른 솔잎
+ W.rows(-10,153,1.76,(i,u,d,a,b)=>{
+  if(a<.32||u>64&&u<85)return;
+  u+=b*.96;const B=at(u),x=edge(u,d,-.19);
+  for(let j=0;j<7;j++){
+   const t=2.4*j,r=.34*H(i+j),l=.21+.44*H(i*9+j),p=x+r*cos(t),z=-u+r*sin(t);
+   B.beam([p,-.013,z],[p+l*.56*cos(t),l*.65,z+l*.75*sin(t)],.044,.003,0x365438,4,0xb6c45a)
+  }
+  for(let j=0;j<8;j++){
+   const h=H(u*j),p=x-d*h*.6,z=-u+H(i*17+j)-.63;
+   B.beam([p,.036,z],[p+.17*cos(j),.034,z+.24*sin(j)],.018,.003,j%2?0x606432:0xae9348,3)
+  }
+ });
+ // 구름 속 실번개
+ const bolt=new Work;
+ const jag=(x,h,steps,w)=>{
+  for(let i=0;i<steps;i++){
+   const xx=x+(H(i+h)-.57)*1.64,yy=h-.74-H(i+h)*.54;
+   bolt.beam([x,h,0],[xx,yy,0],w,w*.75,0xe0faff,3);x=xx;h=yy
+  }
+ };
+ jag(0,8.2,11,.046);jag(.03,6.1,5,.023);
+ W.distant=mesh(bolt,new T.MeshBasicMaterial({color:0xc4edff,transparent:true,opacity:0,blending:T.AdditiveBlending,depthWrite:false,fog:false}));
+ W.distant.visible=false;W.s.add(W.distant);
  for(const {B,c} of groups)if(B.w.length){const m=mesh(B,M);m.castShadow=true;c.g.add(m)}
  shafts(W,Array.from({length:21},(_,i)=>({u:i*4+H(i),x:cx(-i*4)+H(i*17)*8-4,y:-.5,s:10,w:.86+.93*H(i+3)})),0xcfcc9c)
 }
+
+// 마루의 발목 금구와 흰 갈기
+export const legs=()=>prop('legs',B=>{
+ for(const d of [-1,1]){
+  const x=.56*d;
+  B.turn(x,0,0,[[-.78,.116,teal,0,.34],[-.69,.164,jade,0,.27],[-.62,.178,brass,0,.24],[-.58,.196,gold,0,.21],[-.52,.17,teal,0,.18],[-.33,.19,0x42886a,0,.06],[-.14,.25,0x347353,-d*.066],[.11,.15,teal,-d*.075],[.15,0,teal]],10);
+  for(const s of [-1,0,1]){
+   const u=x+s*.127;
+   B.turn(u,-.8,.36,[[-.103,.042,brass],[0,.117,gold],[.088,.09,0xffe294],[.11,0,teal]],7,0,1.36);
+   B.beam([u,-.82,.45],[u+s*.037,-.84,.56],.068,.048,ivory,7);B.beam([u+s*.037,-.84,.56],[u+s*.086,-.95,.66],.049,.004,0xfff5d2);
+   B.beam([x+d*.112,-.31+s*.098,.11],[x+d*.235,-.23+s*.099,-.15],.086,.007,jade,6,ivory)
+  }
+ }
+});
+export const tail=()=>prop('tail',B=>{
+ for(let i=0;i<11;i++){
+  const a=i*2.4,w=.14+H(i)*.36,l=1.23+.77*H(i+12);
+  const p=t=>[cos(a)*w*t+sin(t*4)*.106,sin(a)*w*t+.38*t*t,-t*l];
+  for(let j=0;j<6;j++){
+   const r=t=>.173*(1-t*t);
+   B.beam(p(j/6),p((j+1)/6),r(j/6),r((j+1)/6)*1.12,j<2?0xd1ae69:i%2?0xfff0cc:0xeee1bb,7,0xfffbde)
+  }
+ }
+ for(let i=0;i<18;i++){const q=a=>[.283*cos(a),.283*sin(a),-.12];B.beam(q(i*tau/18),q((i+1)*tau/18),.082,.082,gold,6)}
+});

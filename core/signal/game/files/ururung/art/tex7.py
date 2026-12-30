@@ -37,6 +37,7 @@ def arabesque(d,cx,cy,s,w,col,flip=1):
     draw(-63+144*t,6+22*np.sin(np.pi*t**.55)+13*t)
     draw(-46+108*t,25+18*np.sin(np.pi*t**.62)+11*t)
     draw(9+69*t,47+10*np.sin(np.pi*t)-4*t)
+joints=[]
 def paving(storm):
     a=fb(5)
     fine=fb(65)
@@ -79,14 +80,35 @@ def paving(storm):
     line=mask(emb,1.1)*smooth(7,19,gap)
     crack=mask(fiss,.58)
     k=.46*a+.28*b+.26*vein+.15*tone
-    c=mix([59,92,106] if storm else [49,105,104],[146,165,177] if storm else [152,179,155],smooth(.12,.92,k))
+    c=mix([29,55,96] if storm else [39,134,120],[115,150,186] if storm else [158,217,181],smooth(.12,.92,k))
     seam=smooth(.25,6,gap)
     bevel=smooth(0,10,gap)
     c+=((fine-.5)*19+14*np.exp(-((gap-6)/2.1)**2)-40*(1-seam)-10*(1-bevel))[...,None]
     c+=((15 if storm else 10)*np.exp(-((a+.28*vein-.59)/.025)**2)*b)[...,None]
     c+=(line*(-24 if not storm else 18)+np.roll(line,3,0)*12-crack*53+np.roll(crack,2,1)*(64 if storm else 22))[...,None]
     moss=smooth(.54,.73,fb(7)*.56+fine*.24+noise(320)*.1+.25*np.exp(-np.maximum(gap,0)/19))
-    c=mix(c,mix([38,68,51],[129,150,73],fine),moss*(.28 if storm else .94))
+    if storm:
+        # 옥판 틈으로 드러난 하늘과 젖은 돌의 실금
+        spark=Image.new('L',(N,N))
+        brush=ImageDraw.Draw(spark)
+        rr=np.random.default_rng(715)
+        def bolt(p,angle,n,w):
+            for j in range(n):
+                ang=angle+rr.uniform(-.91,.91)
+                q=p+np.array([np.cos(ang),np.sin(ang)])*rr.uniform(10,43)
+                for i in (-N,0,N):
+                    for l in (-N,0,N):
+                        brush.line((p[0]+i,p[1]+l,q[0]+i,q[1]+l),int(rr.uniform(125,255)),w)
+                if w==3 and j%5==3: bolt(q,angle+rr.choice([-1,1])*1.1,5,1)
+                p=q
+        for j in range(7): bolt(rr.uniform(0,N,2),rr.uniform(0,6.28),rr.integers(9,21),3)
+        flash=np.maximum(mask(spark,.67),crack*.59)
+        put('t_7vein',np.dstack([*joints,flash])*255,94)
+        c+=flash[...,None]*[11,24,36]
+    else:
+        joints[:]=[smooth(13,0,gap),moss]
+        c+=((smooth(.54,.67,vein)-.3)*14+(b-.5)*13)[...,None]
+    moss*=.28
     h=.49*bevel+.19*seam-.115*line-.16*crack+.12*b+.08*fine+.15*moss
     dx,dy=[(np.roll(h,1,k)-np.roll(h,-1,k))*1.76 for k in [1,0]]
     n=np.dstack([dx,-dy,np.ones_like(h)])
@@ -184,8 +206,133 @@ def objects():
         u,v=256+np.sin(a)*r,256+np.cos(a)*r
         d.line((u,v,u+68*np.sin(a*12),v+68*np.cos(a*12)),rng.choice(['#536841','#374d3b','#b2a04f','#927442']),5)
     put('n_7tuft',mat,90)
+# 네 마당의 가운데를 비우고 둘레에만 박은 은실
+def engraving():
+    im=Image.new('L',(2048,2048))
+    d=ImageDraw.Draw(im)
+    def rosette(cx,cy,steps,points,w,light=210):
+        for i in range(steps):
+            p=[]
+            for a,r in points:
+                b=(a+i)*np.pi*2/steps
+                p.append((cx+r*np.cos(b),cy+r*np.sin(b)))
+            d.line(p,light,w,joint='curve')
+    # 너른터 한복판의 구름 한 송이. 고리 안에서 두 갈래로 풀린다
+    for r,w in [(440,5),(426,10),(415,3)]:
+        d.ellipse((512-r,512-r,512+r,512+r),outline=171,width=w)
+    def curl(p,curves,w=10,col=228):
+        dots=[]
+        for b,c,dest in curves:
+            t=np.linspace(0,1,49)[:,None]
+            q=(1-t)**3*p+3*(1-t)**2*t*b+3*(1-t)*t**2*c+t**3*dest
+            dots.extend(map(tuple,q))
+            p=dest
+        d.line(dots,col,w,joint='curve')
+    curl((328,495),[
+        ((350,452),(270,440),(262,495)),((247,585),(397,573),(384,473)),
+        ((365,311),(145,392),(177,528)),((206,641),(383,569),(425,668)),
+        ((450,731),(345,755),(341,695)),((336,657),(379,649),(392,678))])
+    curl((277,388),[
+        ((296,316),(347,305),(389,316)),((427,166),(680,209),(642,374)),
+        ((611,508),(404,449),(456,345)),((488,279),(583,332),(537,373)),
+        ((521,387),(495,371),(508,355))],13)
+    curl((627,299),[
+        ((693,258),(752,319),(744,381)),((880,379),(857,608),(726,598)),
+        ((584,586),(603,399),(729,453)),((800,483),(735,573),(691,525)),
+        ((666,493),(704,479),(708,499))],12)
+    curl((204,575),[
+        ((300,648),(420,572),(496,625)),((601,696),(656,721),(769,643)),
+        ((635,820),(503,649),(447,757)),((396,854),(264,775),(233,680)),
+        ((268,705),(283,710),(299,706))],10)
+    curl((414,519),[((472,548),(506,467),(589,491)),((544,487),(496,586),(405,562))],7,196)
+    curl((559,568),[((626,629),(695,637),(765,610))],6,174)
+    for r in [310,369,426,443]:
+        d.ellipse((1536-r,512-r,1536+r,512+r),outline=183,width=5)
+    rosette(1536,512,16,[(0,300),(.18,347),(.5,363),(.82,347),(1,300)],6)
+    rosette(1536,512,16,[(0,405),(.22,405),(.22,383),(.52,383),(.52,405),(.78,405),(.78,383),(1,383)],5)
+    # 마루 둘레의 단청 꽃심
+    for i in range(12):
+        a=i*np.pi/6
+        u,v=1536+404*np.cos(a),512+404*np.sin(a)
+        for r,c in [(23,207),(17,0),(10,220)]:
+            d.ellipse((u-r,v-r,u+r,v+r),c)
+    for r in [410,420,452]:
+        d.ellipse((512-r,1536-r,512+r,1536+r),outline=190,width=4)
+    rosette(512,1536,12,[(0,409),(.12,371),(.42,371),(.21,314),(.72,364),(.5,364),(.7,409)],8)
+    rosette(512,1536,12,[(0,402),(.1,390),(.23,390),(.33,402)],6,141)
+    for r in [226,303,314,451]:
+        d.ellipse((1536-r,1536-r,1536+r,1536+r),outline=149,width=3)
+    for j in range(3):
+        rosette(1536,1536,16,[(t,350+j*19+48*np.cos(t*6.283)) for t in np.linspace(0,1,48)],5)
+    rosette(1536,1536,16,[(0,227),(.25,257),(.5,289),(.75,257),(1,227)],4)
+    e=mask(im,1.9)
+    c=np.dstack([e,np.roll(e,5,0),mask(im,7)])
+    put('t_7silver',c*255,91)
+# 누각 마루. 널마다 결이 다르고 못자국 둘레가 살짝 파였다
+def floorboards():
+    p=np.random.default_rng(700)
+    grain=noise(9,301)*.5+noise(28,472)*.24+noise(4,83)*.26
+    warp=fb(8)
+    row=np.floor(y/128).astype(int)
+    t=(x+p.integers(0,512,8)[row])%512
+    v=y%128
+    f=(v+warp*18+4*noise(3,31))*.45
+    # 옹이를 돌아 흐르는 나뭇결
+    dx=t-p.uniform(88,426,8)[row]
+    dy=v-p.uniform(32,96,8)[row]
+    r=np.hypot(dx*.36,dy)
+    flow=np.exp(-(r/24)**2)
+    ring=np.cos(f+2*grain+flow*dy*.64)
+    ring+=flow*(np.sin(.84*r)*2.3-5*smooth(7,1,r))
+    seam=np.minimum(np.minimum(t,512-t),np.minimum(v,128-v))
+    k=p.uniform(-1,1,8)[row]*.77
+    c=mix([125,84,79],[195,150,133],.58+.28*k+.35*(warp-.5))
+    peg=np.hypot(np.minimum(t,512-t)-15,np.minimum(v,128-v)-18)
+    h=smooth(.3,4.7,seam)
+    c+=((grain-.5)*28+ring*3.4-53*(1-h)+13*np.exp(-((seam-5)/1.9)**2)-47*smooth(4,2,peg))[...,None]
+    put('t_7wood',c,92)
+
+# 착지할 때 둥글게 모여드는 구름과 옥편
+def landing():
+    r=np.random.default_rng(57)
+    im=Image.new('RGBA',(512,512))
+    d=ImageDraw.Draw(im)
+    for i in range(9):
+        a=i*2*np.pi/9
+        for j in range(12):
+            b=a+j*.045
+            l=155+23*np.sin(j*.36)+r.uniform(-9,9)
+            u,v=256+np.cos(b)*l,256+np.sin(b)*l
+            w=r.uniform(24,45)*(1-.44*j/12)
+            d.ellipse((u-w,v-w,u+w,v+w),(74,160,191,200))
+            d.ellipse((u-w*.91,v-w,u+w*.87,v+w*.68),(231,255,255,235))
+    im=im.filter(ImageFilter.GaussianBlur(6))
+    d=ImageDraw.Draw(im)
+    for i in range(8):
+        a=i*np.pi/4
+        t=np.linspace(0,7.85,55)
+        w=(1-t/8)*36
+        p=256+162*np.cos(a)+w*np.cos(a+t)
+        q=256+162*np.sin(a)+w*np.sin(a+t)
+        d.line(list(zip(p,q)),(255,255,250,222),7)
+    for i in range(26):
+        a=i*2.4
+        l=r.uniform(107,213)
+        u,v=256+np.cos(a)*l,256+np.sin(a)*l
+        h=r.uniform(7,17)
+        d.polygon([(u-h,v),(u,v-h),(u+h,v),(u,v+h)],'#187e89')
+        d.polygon([(u-h,v),(u,v-h),(u+h,v),(u,v+h*.23)],'#b5fff3')
+    put('n_7wind',im,87)
 if __name__=='__main__':
+    landing()
+    import sys
+    if 'wind' in sys.argv: sys.exit()
+    engraving()
+    if 'silver' in sys.argv: sys.exit()
     paving(False)
     paving(True)
-    clouds()
-    objects()
+    if 'floor' not in sys.argv:
+        clouds()
+        objects()
+    rng=np.random.default_rng(701)
+    floorboards()
