@@ -22,7 +22,7 @@ import a_handoff as H  # noqa: E402
 PAGE, DONE = 'command/twin/이어받기.md', 'command/twin/B가-한-일.md'
 PARTS = ('## 석스님 말씀', '## 시각이 정해진 일', '## 지금 하는 일', '## 하면 안 되는 것', '## 석스님 답을 기다리는 것', '## A가 돌아오면')
 COPY = {'brief/daily': ('.md', '.txt'), 'brief/daily/tools': ('.py',), 'brief/과거사': ('.md',), 'tistory': ('.md',)}   # 공용 폴더에서 B에게도 있어야 하는 것(바로 아래 파일만)
-KEYS = re.compile(r'sk-[A-Za-z0-9_-]{12,}|gh[pousr]_[A-Za-z0-9]{16,}|github_pat_\w{16,}|AKIA[0-9A-Z]{12,}|AIza[\w-]{20,}|xox[bp]-[\w-]{10,}|-----BEGIN')
+KEYS = re.compile(r'(?<![A-Za-z])sk-[A-Za-z0-9_-]{12,}|gh[pousr]_[A-Za-z0-9]{16,}|github_pat_\w{16,}|AKIA[0-9A-Z]{12,}|AIza[\w-]{20,}|xox[bp]-[\w-]{10,}|-----BEGIN')
 
 
 def written(ledger):

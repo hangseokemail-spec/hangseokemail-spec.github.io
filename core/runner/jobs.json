@@ -7391,8 +7391,8 @@
    "repo": "hangseokemail-spec.github.io",
    "where": "server",
    "where_why": "가벼움(표준 라이브러리) · 서버 풀 자리에 씀",
-   "mem_mb": 1020,
-   "mem_src": "실측 최고(runner_log 12/12~22, 12/22 오퍼스 5.6 점검 — 옛 추정이 실제의 1/4 아래)",
+   "mem_mb": 150,
+   "mem_src": "실측 used_mb 85(12/30 16:51, 1,372종목 전체, PR 823 뒤). 여유를 더함",
    "name": "prices-kr",
    "cron": [
     "40 16 * * 1-5",

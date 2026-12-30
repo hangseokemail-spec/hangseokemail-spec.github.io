@@ -312,7 +312,7 @@ shutil.copyfile(REAL, os.path.join(d, 'core', 'a', 'HANDOFF.json'))
 use(d, 14, '2026-12-31T06:50:00')
 json.dump({'b_hold': {'since': '2026-12-25T22:15+09:00', 'until': '2026-12-31T07:00+09:00'}}, open(os.path.join(d, 'core', 'a', 'LIMIT.json'), 'w'))
 assert mine('2026-12-31T06:59') == [] and mine('2026-12-31T07:04') == ['20261231-0703-A한도-twin.md']; ok += 1      # 브리프는 A가 하니 안 씀
-assert mine('2027-01-04T16:30')[-1] == '20270104-1620-A한도-twin.md' and '20270104-2220-A한도-twin.md' not in mine('2027-01-04T22:30') and mine('2027-01-05T10:30') == []; ok += 1
+assert '20270104-1620-A한도-twin.md' in mine('2027-01-04T16:30') and '20270104-2220-A한도-twin.md' not in mine('2027-01-04T22:30') and mine('2027-01-05T10:30') == []; ok += 1
 assert H.twin_until(d, t('2026-12-31T06:59')) is None and H.twin_until(d, t('2026-12-31T07:04')) == t('2027-01-04T20:00') and H.twin_until(d, t('2027-01-04T20:00')) is None; ok += 1
 H.run(d, t('2026-12-31T07:04'), say=q)
 txt = open(os.path.join(d, 'core', 'b', 'inbox', '20261231-0703-A한도-twin.md'), encoding='utf-8').read()
@@ -324,7 +324,9 @@ use(d, 5, '2026-12-31T22:00:00')
 assert H.brief_turn(d, t('2027-01-01T05:41')) == 'B' and '20270101-0541-A한도-brief-daily.md' in mine('2027-01-01T05:42'); ok += 1      # 묵은 값이어도
 assert '20270103-0511-A한도-brief-study.md' in mine('2027-01-03T05:12') and H.brief_turn(d, t('2027-01-05T05:41')) == 'A' and mine('2027-01-05T05:45') == []; ok += 1      # 새로 차면 A
 use(d, 40, '2027-01-01T05:20:00')
-assert H.brief_turn(d, t('2027-01-01T05:41')) == 'A' and not any('brief' in n for n in mine('2027-01-01T05:42')); ok += 1
+assert H.brief_turn(d, t('2027-01-01T05:41')) == 'B' and '20270101-0541-A한도-brief-daily.md' in mine('2027-01-01T05:42'); ok += 1      # 1/1~1/4는 A에 남아 있어도 B(12/30 17:36 석스님)
+use(d, 40, '2027-01-05T05:20:00', '2027-01-11T20:00:00+09:00')
+assert H.brief_turn(d, t('2027-01-05T05:41')) == 'A' and mine('2027-01-05T05:45') == []; ok += 1
 use(d, 15, '2026-12-31T05:20:00')
 assert H.brief_turn(d, t('2026-12-31T10:00')) == 'A' and H.brief_turn(d, t('2027-01-01T05:41')) == 'B'; ok += 1      # 하루 가까이 못 쟀으면 넉넉히 본다
 print(f'a_handoff 시험 {ok}/{ok} 통과')
