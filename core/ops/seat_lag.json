@@ -1,9 +1,46 @@
 {
- "at": "2026-12-30T09:35+09:00",
- "state": "정상",
+ "at": "2026-12-30T10:05+09:00",
+ "state": "고장",
  "warn_min": 30,
  "alarm_min": 45,
- "waiting": 5,
- "late": [],
+ "waiting": 39,
+ "late": [
+  {
+   "job": "tr-event",
+   "why": "cron",
+   "since": "2026-12-30T07:55+09:00",
+   "min": 130
+  },
+  {
+   "job": "report-univ",
+   "why": "cron",
+   "since": "2026-12-30T09:20+09:00",
+   "min": 45
+  },
+  {
+   "job": "radar-rebuild",
+   "why": "after",
+   "since": "2026-12-30T09:22+09:00",
+   "min": 43
+  },
+  {
+   "job": "results-media",
+   "why": "queue",
+   "since": "2026-12-30T09:25+09:00",
+   "min": 40
+  },
+  {
+   "job": "deploy-kick",
+   "why": "watch",
+   "since": "2026-12-30T09:26+09:00",
+   "min": 39
+  },
+  {
+   "job": "cover-watch",
+   "why": "cron",
+   "since": "2026-12-30T09:30+09:00",
+   "min": 35
+  }
+ ],
  "letter_at": "2026-12-30T08:30+09:00"
 }

@@ -1,5 +1,5 @@
 {
- "at": "2026-12-30T08:55+09:00",
+ "at": "2026-12-30T10:09+09:00",
  "companies": {
   "AAPL": {
    "ok": true
@@ -942,16 +942,16 @@
    "ok": true
   },
   "ASTS": {
-   "missing": [
+   "missing": [],
+   "filled": [
+    "eps",
     "gm",
-    "op_margin",
-    "eps"
+    "op_margin"
    ],
-   "filled": [],
    "na": [],
    "src": "SEC XBRL",
-   "yf": false,
-   "reason": "Yahoo 재무 아직 안 받음"
+   "yf": true,
+   "reason": ""
   },
   "CGNX": {
    "ok": true
@@ -963,7 +963,24 @@
    "ok": true
   }
  },
- "diffs": [],
+ "diffs": [
+  {
+   "t": "MRNA",
+   "k": "capex",
+   "ours": 47.0,
+   "yahoo": 121.0,
+   "src": "SEC XBRL",
+   "end": "2026-09-30"
+  },
+  {
+   "t": "TWST",
+   "k": "capex",
+   "ours": 20.0,
+   "yahoo": 26.8,
+   "src": "SEC XBRL",
+   "end": "2026-09-30"
+  }
+ ],
  "sanity": [
   {
    "t": "MUFG",
@@ -1107,12 +1124,12 @@
   }
  ],
  "counts": {
-  "filled": 93,
-  "missing": 23,
+  "filled": 96,
+  "missing": 20,
   "na": 113,
-  "diff": 0,
+  "diff": 2,
   "sanity": 3,
-  "checked": 123,
+  "checked": 133,
   "known": 15
  }
 }
