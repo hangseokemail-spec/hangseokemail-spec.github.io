@@ -768,6 +768,15 @@ COOKIE_DAYS = 365   # 석스님 08:49 '기기 기억하게' — 기기마다 1�
 FAIL_MAX, FAIL_WIN, BLOCK_S, FAIL_ALL = 5, 600, 600, 30   # 10분 안 한 사람 5번(전체 30번) 틀리면 10분 막음
 
 
+def org_mark(L):
+    import hashlib
+    try:
+        with open(os.path.join(L, 'org', 'index.html'), 'rb') as f:
+            return hashlib.sha256(f.read()).hexdigest()[:12]
+    except OSError:
+        return None
+
+
 class Gate:
     def __init__(self, state):
         import hashlib, hmac, secrets
@@ -1494,6 +1503,7 @@ def serve(store, port, allow_origin, gate=None, vault=None):
                 return self._workroom(path, 'GET')
             if path.endswith('/radar/qa/health') or path.endswith('/radar/health'):
                 return self._send(200, {'ok': True, 'today': f'{now():%Y-%m-%d}', 'used': store.used(), 'cap': store.cap, 'model': model_name(), 'passwd': 2, 'link': bool(gate and gate.has_setup()), 'dangol': dangol.get() is not None,   # passwd: 비밀번호 창 길이 켜진 판인지 밖에서 알게
+                                        'org': org_mark(store.L),   # 놓인 조직도의 지문(내용 아님) — 장부의 판과 같은지 밖에서 알게(12/30)
                                         'keys': [n for n, _ in server_keys()]})   # 이름(A·B)만 — 예비 키를 못 읽는 설치를 밖에서 알게(12/23)
             if path.endswith('/radar/me'):
                 # 12/8까지 받은 쿠키는 Path=/api/radar — 여기 오면 같은 값을 /api 전체로 다시 심어 /api/wealth에도 닿게(새 토큰 아님)
