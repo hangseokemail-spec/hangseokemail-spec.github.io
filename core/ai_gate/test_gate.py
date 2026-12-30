@@ -19,6 +19,8 @@ class Up(http.server.BaseHTTPRequestHandler):
         code, ct = 200, 'application/json'
         if key == 'bad':
             code, out = 401, b'{"error":{"message":"invalid"}}'
+        elif key == 'capped':
+            code, out = 429, b'{"error":{"message":"Your project has exceeded its monthly spending cap. quota"}}'
         elif b.get('stream'):
             ct = 'text/event-stream'
             out = (b'event: message_start\ndata: {"type":"message_start","message":{"usage":{"input_tokens":1000,"output_tokens":1}}}\n\n'
@@ -46,7 +48,8 @@ class T(unittest.TestCase):
         cls.apps = os.path.join(cls.d, 'apps.json'); json.dump(c, open(cls.apps, 'w'))
         cls.keys = os.path.join(cls.d, 'k'); cls.setkeys()
         json.dump([{'id': 'openai', 'name': '오픈AI', 'engine': 'openai', 'key': 'OPENAI_API_KEY', 'cur': 'USD', 'given': 90, 'left': 80, 'seen_at': '2026-01-01T00:00:00+09:00', 'expires': None, 'free': True},
-                   {'id': 'claude-a', 'name': '클로드 A', 'engine': 'claude', 'key': 'A', 'cur': 'USD', 'given': 200, 'left': None, 'seen_at': None, 'expires': None, 'free': True}], open(os.path.join(cls.d, 'credits.json'), 'w'))
+                   {'id': 'claude-a', 'name': '클로드 A', 'engine': 'claude', 'key': 'A', 'cur': 'USD', 'given': 200, 'left': None, 'seen_at': None, 'expires': None, 'free': True},
+                   {'id': 'google', 'name': '구글', 'engine': 'google', 'key': 'GEMINI_API_KEY', 'cur': 'USD', 'given': 10, 'left': None, 'seen_at': None, 'expires': None, 'free': True}], open(os.path.join(cls.d, 'credits.json'), 'w'))
         u = f'http://127.0.0.1:{up}'
         cls.p = subprocess.Popen([sys.executable, '-c', 'import sys,runpy;sys.path.insert(0,sys.argv[1]);import claude_api as C;C.LEDGER=sys.argv[2];runpy.run_path(sys.argv[3],run_name="__main__")',
                                   os.path.join(HERE, '..', 'tools'), cls.d + '/none', os.path.join(HERE, 'gate.py')], env={**os.environ, 'GATE_PORT': str(cls.port), 'GATE_STATE': cls.d, 'GATE_KEYS': cls.keys,
@@ -102,6 +105,16 @@ class T(unittest.TestCase):
 
     def test_google(self):
         self.assertEqual(self.post({'contents': []}, 'goo', '/google/v1beta/models/gem:generateContent')[0], 200); self.assertEqual(SEEN[-1][1], 'goodG')
+
+    def test_refusal_reason_in_status(self):
+        go = lambda: self.post({'contents': []}, 'goo', '/google/v1beta/models/gem:generateContent')[0]
+        see = lambda: [x for x in json.loads(urllib.request.urlopen(f'http://127.0.0.1:{self.port}/status').read())['items'] if x['id'] == 'google'][0]
+        try:
+            self.setkeys(GEMINI_RESEARCH_KEY='', GEMINI_API_KEY='capped'); self.assertEqual(go(), 402)
+            self.assertFalse(see()['usable']); self.assertIn('이달 한도', see()['note'])
+            self.setkeys(GEMINI_RESEARCH_KEY='', GEMINI_API_KEY='goodG2'); self.assertEqual(go(), 200); self.assertTrue(see()['usable'])
+        finally:
+            self.setkeys()
 
     def test_status(self):
         s = json.loads(urllib.request.urlopen(f'http://127.0.0.1:{self.port}/status').read()); t = json.dumps(s)

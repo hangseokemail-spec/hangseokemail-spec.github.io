@@ -244,7 +244,7 @@ assert H.unfinished(d, t('2026-12-25T16:00')) == []; ok += 1
 d = hub('')
 hp = os.path.join(d, 'core', 'a', 'HANDOFF.json')
 h = json.load(open(REAL, encoding='utf-8'))
-h['jobs'] = [j for j in h['jobs'] if j.get('if') != 'a_low'] + h.pop('fin_stopped', [])      # 실제 넘김표가 바뀌어도(금융 멈춤·A 복귀) 시험은 12/25 모양으로
+h['jobs'] = [j for j in h['jobs'] if j.get('if') != 'a_low'] + h.pop('fin_stopped', []) + h.pop('to_server', [])      # 실제 넘김표가 바뀌어도(금융 멈춤·A 복귀) 시험은 12/25 모양으로
 for j in h['jobs']:
     if j['id'] in ('newmodel', 'gmail-daily', 'command-pickup'):
         j['share_from'] = '2026-12-25T11:40+09:00'

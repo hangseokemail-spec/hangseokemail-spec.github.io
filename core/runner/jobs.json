@@ -15866,6 +15866,70 @@
    "fin_stop": "2026-12-28T20:07+09:00"
   },
   {
+   "name": "github-tidy",
+   "label": "깃허브 옛 가지 청소",
+   "lane": "signal",
+   "repo": "hangseokemail-spec.github.io",
+   "checkouts": [
+    {
+     "repo": "seoks-ledger",
+     "link": "{tmp}/ledger",
+     "own": "late"
+    }
+   ],
+   "cron": [
+    "40 11 * * 0"
+   ],
+   "late_ok_min": 600,
+   "daily": true,
+   "not_during": [
+    [
+     "03:00",
+     "09:00"
+    ]
+   ],
+   "watch": [
+    {
+     "repo": "hangseokemail-spec.github.io",
+     "paths": [
+      "core/runner/kick/github-tidy.txt"
+     ]
+    }
+   ],
+   "env_opt": [
+    "GITHUB_TOKEN"
+   ],
+   "cmd": [
+    "M=$(grep -v '^#' \"$RUNNER_HUB/core/runner/kick/github-tidy.txt\" | tail -1); [ \"$M\" = dry ] && D=--dry || D=; python3 core/storage/branch_tidy.py run --hub . --book \"$RUNNER_TMP/ledger/ops/github_tidy\" $D"
+   ],
+   "timeout_min": 55,
+   "nice": 15,
+   "commit": [
+    {
+     "paths": [
+      "core/ops/github_tidy.json"
+     ],
+     "message": "깃허브 청소 {kst_date} {kst_hm}(서버 github-tidy)",
+     "always": true
+    },
+    {
+     "checkout": "{tmp}/ledger",
+     "paths": [
+      "ops/github_tidy"
+     ],
+     "message": "지운 가지 장부 {kst_date}(서버 github-tidy)",
+     "always": true
+    }
+   ],
+   "where": "server",
+   "where_why": "rclone 원격 seoks-drive:와 저장소 거울이 서버에만 있음",
+   "mem_mb": 350,
+   "mem_src": "추정(git 묶음 창 64MB, 가지 868개 시험)",
+   "need_1201": "아니오",
+   "note": "12/30 06:02 석스님 \"깃허브 옛날 버전 것들은 다 지우고 필요해 보이는건 구글 드라이브 백업\", 06:03 \"깃허브 청소도 주기적으로 해..예약 걸어 이거\": 매주 일 11:40. 합쳐진 지 3일 지난 가지와 7일 넘게 안 쓴 가지를 지움. main에 없는 커밋은 먼저 드라이브 AI/Seoks App/백업/깃허브 옛 가지에 올려 md5를 맞춘 뒤에만. 되살리기 branch_tidy.py restore, 장부 seoks-ledger ops/github_tidy. 손으로 깨우기 core/runner/kick/github-tidy.txt(끝줄이 dry면 세기만)",
+   "own_clone": "late"
+  },
+  {
    "name": "hub-archive",
    "lane": "signal",
    "repo": "hangseokemail-spec.github.io",
@@ -15904,13 +15968,14 @@
    ],
    "daily": true,
    "cmd": [
-    "python3 core/storage/results_media.py run --hub ."
+    "python3 core/storage/results_media.py run --hub . && python3 core/storage/results_media.py prune --hub . --days 7"
    ],
    "timeout_min": 40,
    "nice": 15,
    "commit": {
     "paths": [
-     "core/storage/results_media.json"
+     "core/storage/results_media.json",
+     "core/b/results"
     ],
     "message": "결과 그림 드라이브 목록 {kst_date}(서버 results-media)"
    },
@@ -15927,7 +15992,7 @@
    "mem_mb": 80,
    "mem_src": "추정(rclone)",
    "need_1201": "아니오",
-   "note": "12/23 전략실 편지 1007-2: core/b/results의 그림·영상을 드라이브 AI/원장 보관/허브/결과 그림에 올리고 md5가 맞은 것만 core/storage/results_media.json에 적음. 지우지 않음(석스님·전략실이 정한 뒤). 새것 없으면 할 일 없음"
+   "note": "12/23 전략실 편지 1007-2: core/b/results의 그림·영상을 드라이브 AI/원장 보관/허브/결과 그림에 올리고 md5가 맞은 것만 core/storage/results_media.json에 적음. 12/30 06:02 석스님 말씀으로 7일 지난 것은 드라이브 md5를 다시 맞춘 뒤 저장소에서 지움(코드가 부르는 것은 남김)"
   },
   {
    "lane": "quick",

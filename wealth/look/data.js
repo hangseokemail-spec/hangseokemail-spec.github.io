@@ -53,8 +53,10 @@ export function tableOf(px, ids) { const k = [...ids].sort().join(), m = (px.mem
 
 /** 성적: 추천 포트 비교 자료(wealth-duel)를 그대로 쓴다. 내 계좌 합과 계좌마다, 모델 포트 넷, 지수 */
 export function perfOf(doc, A) {
-  const n = arr(doc?.days).length; if (n < 2) return null; const acc = arr(doc.acc).filter((a) => arr(a.pnl).length), one = (s) => { const r = runPf(s, 0, n - 1); return { pct: r.pct, dd: r.dd, line: r.line }; }, nm = (id) => A.find((a) => a.id === id)?.name || id;
-  return { days: doc.days, n: acc.length, out: A.filter((a) => !acc.some((x) => x.id === a.id)).length, l: [{ id: 'all', n: '내 계좌', k: 'me', ...one(merge(acc)) }, ...acc.map((a) => ({ id: a.id, n: nm(a.id), k: 'acc', ...one(merge([a])) })), ...arr(doc.ports).map((p) => ({ id: p.id === 'all' ? 'alr' : p.id, n: `${p.name}형 포트`.replace('올라운드형', '올라운드'), k: 'port', ...one(steps(p)) })), ...arr(doc.bench).map((p) => ({ id: p.id, n: `${p.name} (${p.id})`, k: 'bench', ...one(steps(p)) }))] };
+  const acc = arr(doc?.acc).filter((a) => arr(a.pnl).length), all = arr(doc?.days).length;
+  /* 종가가 늦은 계좌가 있으면 모두 그날까지만 견준다. 빈 날을 0%로 이으면 멈춘 계좌가 안 떨어진 것처럼 보인다 */
+  const n = Math.min(all, ...acc.map((a) => a.pnl.length + 1), ...[...arr(doc?.ports), ...arr(doc?.bench)].map((p) => p.i0 + p.v.length)); if (n < 2) return null; const one = (s) => { const r = runPf(s, 0, n - 1); return { pct: r.pct, dd: r.dd, line: r.line }; }, nm = (id) => A.find((a) => a.id === id)?.name || id;
+  return { days: doc.days.slice(0, n), late: all - n > 1, n: acc.length, out: A.filter((a) => !acc.some((x) => x.id === a.id)).length, l: [{ id: 'all', n: '내 계좌', k: 'me', ...one(merge(acc)) }, ...acc.map((a) => ({ id: a.id, n: nm(a.id), k: 'acc', ...one(merge([a])) })), ...arr(doc.ports).map((p) => ({ id: p.id === 'all' ? 'alr' : p.id, n: `${p.name}형 포트`.replace('올라운드형', '올라운드'), k: 'port', ...one(steps(p)) })), ...arr(doc.bench).map((p) => ({ id: p.id, n: `${p.name} (${p.id})`, k: 'bench', ...one(steps(p)) }))] };
 }
 const PORT = { atk: '공격', def: '방어', ret: '노후', alr: '올라운드' };
 /* 비교 자료에서 올라운드의 이름표는 'all'이라 내 계좌 전체와 겹친다. perfOf에서 'alr'로 바꾼다 */
