@@ -27,6 +27,8 @@ class Up(http.server.BaseHTTPRequestHandler):
                    b'event: message_delta\ndata: {"type":"message_delta","delta":{"stop_reason":"end_turn"},"usage":{"output_tokens":100}}\n\n')
         elif self.path == '/v1/messages':
             out = json.dumps({'content': [{'type': 'text', 'text': '클로드'}], 'usage': {'input_tokens': 1000, 'output_tokens': 100}}).encode()
+        elif self.path == '/v1/embeddings':
+            out = b'{"data":[{"index":0,"embedding":[1,0]}],"usage":{"prompt_tokens":1,"total_tokens":1}}'
         elif self.path == '/v1/responses':
             out = json.dumps({'id': 'r', 'model': b['model'], 'status': 'completed', 'output': [{'type': 'reasoning'}, {'type': 'message', 'content': [{'type': 'output_text', 'text': '오픈'}]}],
                               'usage': {'input_tokens': 1000, 'output_tokens': 100, 'input_tokens_details': {'cached_tokens': 400}}}).encode()
@@ -43,7 +45,8 @@ class T(unittest.TestCase):
         me = getpass.getuser(); app = lambda e, **k: {'on': True, 'users': [me], 'engines': e, 'month_usd': 5, 'day_calls': 50, **k}
         c = json.load(open(os.path.join(HERE, 'apps.json'), encoding='utf-8'))
         c['prices']['gem'] = {'in': 1, 'out': 1, 'cr': 0, 'cw': 0}
-        c['apps'] = {'main': app(['claude'], default=True), 'nova': app(['openai', 'claude']), 'off': app(['claude'], on=False),
+        c['apps'] = {'search': {**c['apps']['search'], 'users': [me]},
+                     'main': app(['claude'], default=True), 'nova': app(['openai', 'claude']), 'off': app(['claude'], on=False),
                      'one': app(['claude'], day_calls=1), 'goo': app(['google']), 'other': {**app(['claude']), 'users': ['nobody']}}
         cls.apps = os.path.join(cls.d, 'apps.json'); json.dump(c, open(cls.apps, 'w'))
         cls.keys = os.path.join(cls.d, 'k'); cls.setkeys()
@@ -102,6 +105,25 @@ class T(unittest.TestCase):
         self.assertEqual(self.post(self.M, 'one')[0], 200); c, d = self.post(self.M, 'one'); self.assertEqual(c, 402); self.assertIn('usage limit', d['error']['message'])
         self.assertEqual(self.post({'model': 'gpt-6.3-astra'}, 'main', '/openai/v1/responses')[0], 403)
         self.assertEqual(self.post({**self.M, 'model': 'claude-none'})[0], 400)
+
+    def test_embeddings(self):
+        path = '/openai/v1/embeddings'
+        b = {'model': 'text-embedding-3-small', 'input': ['비밀검색']}
+        code, d = self.post(b, 'search', path)
+        self.assertEqual((code, d['data'][0]['embedding']), (200, [1, 0]))
+        self.assertEqual(SEEN[-1][:3], ('/v1/embeddings', 'goodO', b))
+        r = self.led()[-1]
+        self.assertEqual((r['app'], r['in'], r['out'], r['usd']), ('search', 1, 0, 0.00000002))
+        self.assertNotIn('비밀검색', str(r))
+        SEEN.clear()
+        self.assertEqual(self.post(b, 'nova', path)[0], 403)
+        self.assertEqual(self.post(self.M, 'search')[0], 403)
+        self.assertEqual(self.post({'model': 'gpt-6.3-astra'}, 'search', '/openai/v1/responses')[0], 403)
+        self.assertEqual(self.post({'model': 'gpt-6.3-astra'}, 'search', path)[0], 400)
+        self.assertEqual(self.post(b, 'nova', '/openai/v1/responses')[0], 400)
+        self.assertEqual(self.post({**self.M, 'model': b['model']}, 'nova')[0], 400)
+        self.assertEqual(self.post({}, 'goo', '/google/v1beta/models/text-embedding-3-small:generateContent')[0], 400)
+        self.assertFalse(SEEN)
 
     def test_google(self):
         self.assertEqual(self.post({'contents': []}, 'goo', '/google/v1beta/models/gem:generateContent')[0], 200); self.assertEqual(SEEN[-1][1], 'goodG')

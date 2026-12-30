@@ -12,9 +12,11 @@
   "pb":        {"on": true, "users": ["seoks"], "engines": ["claude"], "month_usd": 20, "day_calls": 200},
   "travel":    {"on": true, "users": ["seoks-travel"], "engines": ["claude"], "month_usd": 10, "day_calls": 60},
   "cards":     {"on": true, "users": ["seoks"], "engines": ["openai"], "month_usd": 60, "day_usd": 8, "day_calls": 1500, "why": "공개 자료를 많이 읽고 간추리는 일(12/30 07:20 본 계정 연산 줄이기). 부를 때 x-seoks-app: cards"},
+  "search":    {"on": true, "users": ["seoks"], "engines": ["openai"], "embeddings_only": true, "month_usd": 5, "day_usd": 1, "day_calls": 1000},
   "hq":        {"on": true, "users": ["seoks", "root"], "default": true, "engines": ["claude", "openai", "google"], "month_usd": 10, "day_calls": 100}
  },
  "prices": {
+  "text-embedding-3-small": {"in": 0.02, "out": 0, "cr": 0, "cw": 0},
   "gpt-6.3-astra": {"in": 8.0, "out": 40.0, "cr": 0.4, "cw": 10.0},
   "gpt-6.2-sol": {"in": 2.0, "out": 10.0, "cr": 0.1, "cw": 2.5},
   "gpt-6.1-terra": {"in": 1.0, "out": 5.0, "cr": 0.05, "cw": 1.25},
