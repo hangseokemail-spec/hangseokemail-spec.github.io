@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>책과 일상 · 미주동석스</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;500;600;700&amp;family=Nanum+Pen+Script&amp;display=swap">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body class="list">
+<header class="wrap mast">
+  <div class="brand">
+    <a class="logo" href="home.html">미주동석스</a>
+    <a href="#search" class="find"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg>찾기</a>
+  </div>
+  <nav aria-label="메뉴">
+    <a href="list.html"><span>오늘의 미국 주식</span><small>91</small></a>
+    <a href="list-company.html"><span>기업 이야기</span><small>97</small></a>
+    <a href="list-series.html"><span>기획 연재</span><small>133</small></a>
+    <a href="list-basics.html"><span>주식 기초</span><small>40</small></a>
+    <a href="list-books.html" aria-current="page"><span>책과 일상</span><small>56</small></a>
+  </nav>
+</header>
+<main class="wrap">
+  <header class="intro">
+    <h1>책과 일상 <small>56편</small></h1>
+  </header>
+  <section class="issue">
+    <h2><time datetime="2024-10-27">2024년 10월 27일</time></h2>
+    <div class="rows">
+      <a href="https://zzipzukk.tistory.com/entry/일인-군단이-된-천재-신궁평점-85점-신"><img src="../../실제글/35.jpg" alt="" decoding="async"><div><strong>일인 군단이 된 천재 신궁</strong><span class="by">신율 · 8.5점</span><p class="excerpt">중세 군대의 리얼리티와 주인공의 천재적인 궁술로 대륙 정복을 향해 나아가는 전형적인 성장물, 다만 팀원 간의 감정선이 조금 더 깊이 있었으면 좋았을 작품</p></div></a>
+      <a href="https://zzipzukk.tistory.com/entry/나는-이렇게-재벌이-되었다평점-9점-푸달"><img src="../../실제글/36.jpg" alt="" decoding="async"><div><strong>나는 이렇게 재벌이 되었다</strong><span class="by">푸달 · 9점</span><p class="excerpt">중공업 분야에서 기초부터 성공을 이뤄가는 회귀물로, 묵직한 산업과 정치적 갈등 속에서의 성장을 다룬 차별화된 재벌 소설</p></div></a>
+    </div>
+  </section>
+  <section class="issue" id="past">
+    <h2><time datetime="2024-10-23">2024년 10월 23일</time></h2>
+    <div class="rows">
+      <a href="https://zzipzukk.tistory.com/entry/레벨업-하는-한의사평점-85점-글러브"><img src="../../실제글/37.jpg" alt="" decoding="async"><div><strong>레벨업 하는 한의사</strong><span class="by">글러브 · 8.5점</span><p class="excerpt">게임처럼 퀘스트를 깨고 레벨업을 하는 한의사라는 신선한 설정이 매력적이었지만, 반복되는 치료 과정이 다소 아쉬움을 남기는 작품</p></div></a>
+    </div>
+  </section>
+  <section class="issue">
+    <h2><time datetime="2024-10-01">2024년 10월 1일</time></h2>
+    <div class="rows">
+      <a href="https://zzipzukk.tistory.com/entry/지금-출세하러-갑니다평점-9점-서인하"><img src="../../실제글/38.jpg" alt="" decoding="async"><div><strong>지금 출세하러 갑니다</strong><span class="by">서인하 · 9점</span><p class="excerpt">현실적인 회귀물로, 호텔리어로서 경력과 출세를 쌓아가는 과정이 치밀하게 그려진 흥미로운 이야기</p></div></a>
+      <a href="https://zzipzukk.tistory.com/entry/치타는-웃고-있다평점-9점-서인하"><img src="../../실제글/39.jpg" alt="" decoding="async"><div><strong>치타는 웃고 있다</strong><span class="by">서인하 · 9점</span><p class="excerpt">익숙한 회귀와 복수의 클리셰 속에서도 카지노라는 독특한 소재와 현실에 기반한 구체적인 인물들의 상황 묘사가 돋보이는 현대 판타지</p></div></a>
+    </div>
+  </section>
+</main>
+<footer class="wrap">
+  <a class="past" href="https://zzipzukk.tistory.com/category?page=2">지난 글 <span aria-hidden="true">→</span></a>
+  <form role="search" action="https://zzipzukk.tistory.com/search" onsubmit="const q=this.elements.q.value.trim();if(q)location.href=this.action+'/'+encodeURIComponent(q);return false">
+    <input type="search" name="q" id="search" aria-label="검색어" placeholder="찾기" required>
+    <button>검색</button>
+  </form>
+  <div class="space" aria-hidden="true"></div>
+</footer>
+<script>
+document.querySelectorAll('main strong').forEach(el => {
+  el.replaceChildren(...el.textContent.split(/(\s+)/).map(word => {
+    if (!word.trim()) return word;
+    const span = document.createElement('span');
+    span.className = 'w';
+    span.textContent = word;
+    return span;
+  }));
+});
+</script>
+</body>
+</html>
