@@ -44,7 +44,7 @@ def ledger(steps=(), now=None, first=None, cur=None, fills=(), judg=None):
     for ts, a, mv, avg in steps:
         for t, (_, n) in mv.items():
             H[a][t] = (n, avg.get(t, H[a].get(t, (0, 0))[1]))
-        lines.append(json.dumps({'ts': ts, 'account': a, 'fp_after': 'x', 'diff': [{'ticker': t, 'before': o, 'after': n} for t, (o, n) in mv.items()]}))
+        lines.append(json.dumps({'ts': ts, 'account': a, 'fp_after': 'x' if any(q for q, _ in H[a].values()) else '', 'diff': [{'ticker': t, 'before': o, 'after': n} for t, (o, n) in mv.items()]}))
         wr(f'db/daily/{ts[:10]}.json', {'date': ts[:10], 'accounts': book()})
     wr('db/changes.jsonl', '\n'.join(lines))
     wr('db/holdings.json', {'accounts': cur or book()})
@@ -141,6 +141,16 @@ def test_new_account():
     d = run(L)
     a = acc(d, 'a2')
     assert not d['bad'] and a['base'] == [0, 0, 600000] and a['flow'] == [0, 600000, 0], a   # 나중에 생긴 계좌는 산 날부터
+
+
+def test_sold_all_then_bought_again():
+    # 진짜 장부처럼 다 판 줄의 지문은 빈 글자. 다 팔아도 기록은 이어지고, 빈 날의 손익은 0
+    out = ('2026-12-15T05:00:00+09:00', 'a1', {'AAA': (100, 0)}, {})
+    d = run(ledger([out]))
+    assert not d['bad'] and acc(d)['pnl'][2] == 0, d['bad']
+    d = run(ledger([out, ('2026-12-16T05:00:00+09:00', 'a1', {'BBB': (0, 5)}, {'BBB': 105})]))
+    a = acc(d)
+    assert not d['bad'] and len(a['pnl']) == 3 and a['base'][1] == 0 and a['base'][2] > 0, a
 
 
 def test_no_high_low_is_wide():
