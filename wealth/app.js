@@ -1107,18 +1107,20 @@ async function boot() {
     } catch { /* 다음 차례에 */ } finally { looking = false; }
   };
   /* 켜 둔 앱은 새 판이 나와도 옛 화면으로 남는다(12/31 석스님이 새 단추를 못 보심). 돌아올 때 새 판이면 한 번 새로 연다. 쓰는 중이면 다음에 */
-  const MINE = new URL(import.meta.url).searchParams.get('v'); let freshAt = 0;
+  const MINE = new URL(import.meta.url).searchParams.get('v'); let freshAt = 0, seen = ['', 0];
   const renew = async () => {
     if (!MINE || Date.now() - freshAt < 6e4) return; freshAt = Date.now();
     try {
       const v = (await (await fetch('/wealth/', { cache: 'no-store', signal: AbortSignal.timeout(8000) })).text()).match(/<script[^>]*src="app\.js\?v=([\w.-]+)"/)?.[1];
-      if (!v || v === MINE || sessionStorage.getItem('wealth.renew') === v || document.hidden) return;
+      if (!v || v === MINE) return;
+      if (seen[0] !== v) seen = [v, Date.now()]; /* 배포가 번지는 동안에는 옛 파일이 섞인다. 새 판을 처음 본 지 3분이 지나야 연다 */
+      if (Date.now() - seen[1] < 18e4 || sessionStorage.getItem('wealth.renew') === v || document.hidden) return;
       const at = document.activeElement?.shadowRoot?.activeElement || document.activeElement;
       if (editing() || draft || !PB.includes(tab) || document.querySelector('dialog[open]') || /INPUT|TEXTAREA|SELECT/.test(at?.tagName)) return;
       sessionStorage.setItem('wealth.renew', v); location.reload();
     } catch { /* 다음에 돌아올 때 */ }
   };
-  setInterval(lookRec, 6e4);
+  setInterval(() => { if (!document.hidden && !seen[0]) renew(); lookRec(); }, 6e4);
   document.addEventListener('visibilitychange', () => { if (!document.hidden) { renew(); lookRec(); tickPrices().catch(() => {}); flushOutbox(D, saveD).catch(() => {}); } });
 }
 // 시세 목록·축 파일은 첫 줄에서 바로 받기 시작(세션 복구·로그인과 나란히) — 12/8 16:31 석스님 "처음 로그인 화면 뜨기까지 왜 이리 시간이"
