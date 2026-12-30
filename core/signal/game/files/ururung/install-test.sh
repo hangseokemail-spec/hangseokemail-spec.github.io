@@ -2,8 +2,8 @@
 # 우르릉 사냥단 v0.9.2: 시험용 주소만. 서버 프로그램(127.0.0.1:18411), 화면, 주소. root로 한 번 돌린다. 다시 돌려도 된다(기록은 그대로)
 # 본 게임(ururung)의 폴더, 기록, 서비스는 건드리지 않는다. 걷어내기는 server/SERVER.md 「시험용 주소」
 set -euo pipefail
-H=7fbc60afbc66574919fb6d9c1b2cbc54691c87b9
-A=c9a7f2f35e03ae4e8ff503e0cb78770ddb4496bfa671e8dd47a2f5ca05697d53
+H=e4442c6b4791112fe066faccbe44e68c9afae2ac
+A=71e04f0ac236e45a23c22c52f44c705d2a42c40408793c1326d409ce258ae9c2
 N=294
 SERVER_FILES='6df482c34f37f1f361ad67a6cac5bc5daad112877287694b7d8061672a89b5b8  server/SERVER.md
 71d698fa341e03e04dff692386dd430d4c23a6143864181d447b1ae3eb716c40  server/admin.js
