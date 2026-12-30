@@ -31,3 +31,8 @@ v0.6 서버로 되돌릴 때는 자료도 함께 되돌린다. 옛 서버는 칸
 - 옮기기 전으로 돌아가려면 `backup/before-v0.7.db`를 `ururung.db` 자리에 놓는다. 그 뒤의 기록은 없어진다.
 
 모두 끄려면 `systemctl disable --now ururung ururung-drive.timer`.
+
+## 시험용 주소 (12/31, 석스님 "ㅇㅇ그래 시험용 서버에 올려봐")
+- https://ururung-test.seoks.app (임시 https://ururung-test.3-34-169-45.sslip.io). 폴더 `/opt/game/ururung-test`, 사용자와 서비스 `ururung-test`, 127.0.0.1:18411. 기록은 따로 쌓이고 드라이브에 적지 않는다. 쿠키와 브라우저 저장은 주소가 달라 섞이지 않는다. 열 스테이지가 모두 열려 있다.
+- 설치와 새 판: `install-test.sh` 하나(root). 만드는 법 `bash dev/mktest.sh <커밋> > install-test.sh`.
+- 걷어내기: `systemctl disable --now ururung-test`, Caddyfile에서 `ururung-test.` 묶음을 지우고 `systemctl reload caddy`.

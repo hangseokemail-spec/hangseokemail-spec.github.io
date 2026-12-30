@@ -10,7 +10,7 @@ const open=(h,t='')=>{box.innerHTML=(t?`<h2 class="h">${t}</h2>`:'')+h;// 닫기
  sheet.hidden=false;box.scrollTop=0},shut=()=>{sheet.hidden=true};
 let tT;const tell=t=>{const e=$('#sname');e.innerHTML=`<b>${t}</b>`;clearTimeout(tT);tT=setTimeout(paint,1800)};
 export function showTitle(k){sel=k;$('#title').hidden=false;$('#end').hidden=true;paint()}
-const trial=!document.querySelector('link[rel=manifest]'),stg=n=>STAGES.find(s=>s.no==n);
+const trial=!document.querySelector('link[rel=manifest]')||/^ururung-test\./.test(location.hostname),stg=n=>STAGES.find(s=>s.no==n);
 // 지금 고른 갈래까지 넣은 기술 이름
 const skName=(h,i,l,p)=>{if(i>1&&i<6)return info(h,i)[0];if(i=='u')i=2;const b=[4,8,16][i],c=l>=b&&p[b];return c?PATHS[h][b][c][0]:SK[h][i][0]};
 function paint(){if(!ST)return;const h=HERO[sel],s=state(),L=lvOf(sel,s),p=picks(sel),b=s.clr[sel][ST?.no||1],nx=Object.keys(GIFT).map(Number).find(n=>n>L.lv);
