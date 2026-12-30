@@ -199,14 +199,22 @@ def one(yf, t):
 
 
 def pool_px(tickers):
-    """현재가는 공동 시세 풀 마지막 종가(야후에 또 묻지 않음)."""
+    """현재가는 공동 시세 풀 마지막 종가(야후에 또 묻지 않음).
+    한 종목씩 읽고 마지막 줄만 남긴다. 370종목의 전체 기록을 한꺼번에 들면 1.1GB를 넘어 실행기가 끊는다(12/31 새벽 두 번)."""
+    out = {}
     try:
         sys.path.insert(0, HERE)
         import prices
-        got = prices.get_daily(tickers, allow_fetch=False)
-        return {t: (b[-1]['close'], b[-1]['date']) for t, b in got.items() if b}
     except Exception:  # noqa: BLE001
-        return {}
+        return out
+    for t in tickers:
+        try:
+            b = prices.get_daily([t], allow_fetch=False).get(t)
+            if b:
+                out[t] = (b[-1]['close'], b[-1]['date'])
+        except Exception:  # noqa: BLE001 — 파일 하나가 깨져도 나머지는 쓴다
+            continue
+    return out
 
 
 HIST = {'eps1y': ('달러/주', '+1y 평균 EPS 추정(없으면 eps_trend current)'),
