@@ -41,6 +41,7 @@ SER_RE = re.compile(r'\{\{\s*series:([^{}]{1,160}?)\s*\}\}')
 # 표시 자리 한 칸 — "허용 오차: 반올림 자리"(일감 4). 같은 풀·같은 기준일이면 0이어야 하고, 풀이 고쳐져 반올림이 한 칸 넘어가는 것까지만 봐준다.
 TOL = {'pct1': 0.1, 'pct2': 0.01, 'num0': 1, 'num1': 0.1, 'num2': 0.01, 'usd': 0.01, 'krw': 0.1, 'bp': 1}
 HARD_PATHS = re.compile(r'(^|\.)(fact|numrow)(\[|\.|$)')     # 사실 칸 — 손 숫자 하나면 실패(CONTRACT 6절)
+SRC_PATHS = re.compile(r'(^|\.)main\.fact$')   # 출처 한 줄 요약 — 계약의 사실 칸(hot[].fact·numrow)이 아님. 경고만(12/30)
 ALLOW_PATHS = re.compile(r'(^|\.)(ifthen\[\d+\]\.value|check\.value)$')  # 손 숫자 허용 칸(조건판·예측 문턱)
 APP_FILES = {  # 앱 → 오늘 판 경로(날짜 틀). 없는 앱은 --file로.
     'brief': ['core/brief/locked/{d}.json', 'core/brief/editions/{d}.json'],
@@ -183,7 +184,7 @@ def check_doc(doc, app='brief', asof=None, cards=None):
             continue
         b = numfill.bare_numbers(s)
         if b:
-            bare.append({'path': path, 'nums': b[:6], 'hard': bool(HARD_PATHS.search(path))})
+            bare.append({'path': path, 'nums': b[:6], 'hard': bool(HARD_PATHS.search(path)) and not SRC_PATHS.search(path)})
     cnt = {}
     for r in rows:
         cnt[r['verdict']] = cnt.get(r['verdict'], 0) + 1
