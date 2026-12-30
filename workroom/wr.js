@@ -1627,7 +1627,7 @@ function renderBar() {
   const SP = all.filter(hasSpare);
   $('#bfit').innerHTML = (W.length ? `<b>✦ 주특기 맞춤</b> ${F.length}/${W.length}` : '') + (SP.length ? `${W.length ? ' · ' : ''}<b class="sp">⚡ 여유 연산</b> ${SP.map(c => esc(nmOf(c))).join('·')}` : '');
   $('#bfit').title = W.length ? W.map(c => `${nmOf(c)}: ${KNAME[c.st.kind] || c.st.kind}${isFit(c) ? ' ✦' : ' (주특기 ' + (c.m.goodT || '모름') + ')'}`).join('\n') : '';
-  const fuel = window.WRFuel?.strip({ usage: data?.usage, example: data?.usage_example, all, av, NM });   // 남은 사용량이 오면 팀별 점 대신 계기판
+  const fuel = window.WRFuel?.strip({ usage: data?.usage, credits: data?.credits, example: data?.usage_example, all, av, NM });   // 남은 사용량이 오면 팀별 점 대신 계기판
   if (fuel) { $('#bteams').innerHTML = fuel; WRFuel.fit(); return; }
   const T = [['A', '계정 A'], ['B', '계정 B'], ['구독', '구독 AI'], ['바깥', '바깥 동료']];
   $('#bteams').innerHTML = T.map(([k, n]) => {

@@ -105,6 +105,19 @@ def usage(files, now):
     return out
 
 
+GATE = os.environ.get('SEOKS_AI_GATE_STATUS', '/srv/seoks/state/ai-gate/status.json')
+
+
+def credits(d, now):
+    """API 크레딧(서버 AI 통로가 5분마다 쓰는 status.json). 금액이라 잠긴 화면의 상태에만 싣는다. 모르는 값은 None으로 둔다(0이 아님)."""
+    at, num = ts((d or {}).get('at')), lambda x: x if isinstance(x, (int, float)) and not isinstance(x, bool) else None  # noqa: E731
+    if not at:
+        return None
+    items = [{**{k: x.get(k) for k in ('id', 'name', 'cur', 'expires', 'free', 'note')}, **{k: num(x.get(k)) for k in ('left', 'given', 'used_month')}, 'usable': x.get('usable') is True}
+             for x in (d.get('items') or [])[:12] if x.get('name')]
+    return {'at': d['at'], 'old': (now - at).total_seconds() > 30 * 60, 'items': items} if items else None
+
+
 def running(folder, now):
     out = []
     for p in glob.glob(os.path.join(folder, '*.json')):
@@ -260,6 +273,10 @@ def get(L, api):
             out[k] = f()
         except Exception as e:  # noqa: BLE001
             print('작업실 칸', k, type(e).__name__, e, file=sys.stderr, flush=True)
+    c = credits(load(GATE), now)
+    if c:   # 크레딧 칸이 오면 우리가 정한 예산만 보이던 옛 '서버 API' 칸을 대신한다
+        out['credits'] = c
+        out['usage'] = [u for u in out.get('usage') or [] if u['who'] != 'api']
     _cache.update(t=time.time(), v=out)
     return out
 
@@ -277,6 +294,9 @@ def selftest():
     assert u[0]['wk']['left'] == 68.9 and 'h5' not in u[0] and 'old' not in u[0], u   # 새 값, 이미 풀린 5시간 0%는 뺌
     assert u[1]['mo']['left'] == 41.2 and u[1]['usable'] is False and u[1]['note'], u
     assert usage(U[:1], now + dt.timedelta(hours=3))[0]['old']
+
+    c = credits({'at': '2026-12-29T01:58:00+09:00', 'items': [{'id': 'o', 'name': '오픈AI', 'cur': 'USD', 'left': 5, 'given': 10, 'usable': True}, {'id': 'c', 'name': '클로드 A', 'cur': 'USD', 'left': None, 'usable': False, 'note': '한도'}]}, now)
+    assert not c['old'] and c['items'][0]['left'] == 5 and c['items'][1]['left'] is None and credits(None, now) is None and credits({'at': 'x'}, now) is None
 
     assert short('구구탑 2층부터 5층까지 만든 3D 원본을 저장소에 올리기') == '구구탑 2층부터 5층까지 만든 3D 원본을 저장소에…' and short('짧은 글') == '짧은 글'
     zero = [{'who': 'gem', 'at': 'x', 'h5': {'left': 0.0, 'reset': '2026-12-29T03:00:00+09:00'}, 'wk': {'left': 69, 'reset': None}}, {'who': 'astra', 'at': 'x', 'wk': {'left': 93, 'reset': None}},

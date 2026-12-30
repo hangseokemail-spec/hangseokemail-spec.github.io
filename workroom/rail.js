@@ -44,8 +44,14 @@ window.WRRail = (() => {
     const s = M.stops.find(x => x.id === id); if (!s) return; const act = s.apps.filter(a => a.s !== 'off'), off = s.apps.filter(a => a.s === 'off'), row = a => `<li class="${a.s}"><i class="${a.s}"></i><b>${esc(a.name)}</b><em>${W[a.s]}</em><span>${a.last ? `마지막 ${when(a.last).replace(/^오늘 /, '')}` : '기록 없음'}</span><span>${Date.parse(a.next) > Date.now() ? `다음 ${when(a.next).replace(/^오늘 /, '')}` : ''}</span></li>`; let d = $('#stopm');
     if (!d) { d = document.createElement('div'); d.id = 'stopm'; d.className = 'mon'; document.body.append(d); d.addEventListener('click', e => { if (e.target === d || e.target.closest('.mx')) d.hidden = true; }); addEventListener('keydown', e => { if (e.key === 'Escape') d.hidden = true; }); }
     d.innerHTML = `<div class="mcard2 stopc" role="dialog" aria-modal="true" aria-labelledby="stoph"><div class="mhead"><div class="monpic" style="background-image:url(img/top/${esc(s.pic)}.webp?v=3)"></div><div class="mht"><h2 id="stoph">${esc(s.name)}</h2><p class="msub">${M.links.some(l => l[1] === id && l[2] === 'bad') ? '영향 받음, ' : ''}${esc(line(s) || W[stateOf(s)])}</p></div>${s.url ? `<a class="go" href="${esc(s.url)}">앱 열기</a>` : ''}<button type="button" class="mx">닫기</button></div>
-      ${act.length ? `<ul>${act.map(row).join('')}</ul>` : ''}${off.length && !say(s) ? `<details${act.length ? '' : ' open'}><summary>쉬는 앱 ${off.length}개</summary><p>${off.map(a => esc(a.name) + (a.say ? ` (${esc(a.say)})` : '')).join(', ')}</p></details>` : ''}</div>`;
+      ${act.length ? `<ul>${act.map(row).join('')}</ul><p class="dn" hidden>아래로 더 보기</p>` : ''}${off.length && !say(s) ? `<details${act.length ? '' : ' open'}><summary>쉬는 앱 ${off.length}개</summary><p>${off.map(a => esc(a.name) + (a.say ? ` (${esc(a.say)})` : '')).join(', ')}</p></details>` : ''}</div>`;
     d.hidden = false; d.querySelector('.mx').focus();
+    const ul = d.querySelector('ul'), dn = d.querySelector('.dn');   // 긴 목록은 줄이 온전히 끝나는 높이에서 멈추고, 아래에 더 있음을 알린다
+    if (ul && ul.scrollHeight > ul.clientHeight + 2) {
+      dn.hidden = false; const top = ul.getBoundingClientRect().top, room = ul.clientHeight, ends = [...ul.children].map(x => x.getBoundingClientRect().bottom - top).filter(y => y <= room + 1);
+      if (ends.length) ul.style.height = Math.floor(ends.pop()) + 'px';
+      ul.onscroll = () => { dn.style.visibility = ul.scrollTop + ul.clientHeight >= ul.scrollHeight - 4 ? 'hidden' : ''; };
+    }
   }
   function show(v) { on = v; document.body.classList.toggle('rail', v); document.querySelectorAll('#seg button').forEach(b => b.setAttribute('aria-pressed', (b.dataset.v === 'rail') === v)); if (v) draw(); }
   function set(m) { if (m) { M = m; if (on) draw(); } }
