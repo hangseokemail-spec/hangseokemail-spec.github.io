@@ -1,0 +1,10 @@
+{
+ "job": "silicon-index",
+ "why": "watch",
+ "slot": "",
+ "slot_date": "",
+ "changed": [
+  "hangseokemail-spec.github.io@main:core/runner/kick/silicon-index.txt"
+ ],
+ "at": "2026-12-30T09:53:56+09:00"
+}
