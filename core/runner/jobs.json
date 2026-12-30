@@ -463,6 +463,34 @@
    "fin_stop": "2026-12-29T08:57+09:00"
   },
   {
+   "name": "org-put",
+   "lane": "quick",
+   "priority": 8,
+   "repo": "seoks-ledger",
+   "where": "server",
+   "stay_server": "서버 자료 폴더(/srv/seoks/state/radar-data)에 조직도를 놓음",
+   "cmd": [
+    "D=/srv/seoks/state/radar-data/org; mkdir -p $D && grep -q '</html>' org/index.html && cp org/index.html $D/index.html.tmp && mv $D/index.html.tmp $D/index.html && echo 놓음"
+   ],
+   "watch": [
+    {
+     "repo": "seoks-ledger",
+     "paths": [
+      "org/index.html"
+     ]
+    }
+   ],
+   "cron": [
+    "26 * * * *"
+   ],
+   "mem_mb": 30,
+   "timeout_min": 2,
+   "late_ok_min": 60,
+   "note": "12/30 10:58 석스님 \"조직도는 나만보는 걸로\" \"그래도 어디 가판대에 올려는 두고.. 비번 걸자\": 비공개 장부 org/index.html을 잠금 서버(qa_api /radar/org) 자료 폴더에 놓기만. AI 안 부름",
+   "own_clone": "map",
+   "own_why": "dangol-put과 같은 까닭(공용 사본 잠금을 기다리지 않게)"
+  },
+  {
    "name": "dangol-put",
    "lane": "quick",
    "priority": 8,
