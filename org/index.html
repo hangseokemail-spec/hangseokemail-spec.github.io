@@ -39,31 +39,19 @@ a{color:inherit;justify-self:start;min-height:44px;display:inline-flex;align-ite
 <script src="/core/ui/door.js?v=1"></script>
 <script>
 (() => {
-const $ = (s) => document.querySelector(s), D = window.SeoksDoor, HOW = $('#how').innerHTML;
-let retry = null, held = '';   // held: 서버가 바빠 확인하지 못한 비밀번호(화면을 닫으면 사라짐)
-function door(s, say) {
-  const busy = s === 'busy' || s === 'net';
-  $('#gate').hidden = false; $('#gate').classList.toggle('busy', busy); $('#pw').required = !busy;
-  if (busy) $('#how').textContent = D.SAY[s]; else $('#how').innerHTML = HOW;
-  $('#go').textContent = busy ? '지금 다시 열기' : '열기'; $('#msg').textContent = say || '';
-  if (busy) retry ??= D.again(async (r) => { if (r === 'busy' || r === 'net') return door(r); retry = null; if (r === 'open') return load(); if (held) return knock(held); door('lock'); });
-}
+const $ = (s) => document.querySelector(s), HOW = $('#how').textContent;
+const door = window.SeoksDoor.keep({ open: () => load(), paint(s, say, busy) {
+  $('#gate').hidden = false; $('#gate').classList.toggle('busy', !!busy); $('#pw').required = !busy;
+  if (busy) $('#how').innerHTML = busy; else $('#how').textContent = HOW;
+  $('#go').textContent = busy ? '지금 다시 열기' : '열기'; $('#msg').textContent = say;
+} });
 async function load() {
-  let r; try { r = await fetch('/api/radar/org', { cache: 'no-store', signal: AbortSignal.timeout(12000) }); } catch { return door(navigator.onLine === false ? 'net' : 'busy'); }
-  if (r.status === 401) return door('lock');
-  if (!r.ok) return door('busy');
+  let r; try { r = await fetch('/api/radar/org', { cache: 'no-store', signal: AbortSignal.timeout(12000) }); } catch { return door.at(navigator.onLine === false ? 'net' : 'busy'); }
+  if (r.status === 401) return door.at('lock');
+  if (!r.ok) return door.at('busy');
   const t = await r.text(); document.open(); document.write(t); document.close();
 }
-async function knock(pw) {
-  const r = await D.enter(pw); held = r.s === 'busy' || r.s === 'net' ? pw : '';
-  if (r.s === 'open') return load();
-  door(held ? r.s : 'lock', held ? '' : r.t);
-}
-$('#gate').addEventListener('submit', async (e) => {
-  e.preventDefault(); const b = $('#go'); b.disabled = true;
-  if ($('#gate').classList.contains('busy')) await retry?.(); else await knock($('#pw').value);
-  b.disabled = false;
-});
+$('#gate').addEventListener('submit', async (e) => { e.preventDefault(); const b = $('#go'); b.disabled = true; await door.push($('#pw').value); b.disabled = false; });
 load();
 })();
 </script>

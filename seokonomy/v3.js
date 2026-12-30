@@ -151,8 +151,9 @@ window.SKV3 = (() => {
     const lg = await api('login', {pw}).catch(() => null);
     if (lg && lg.status === 429) throw new Error('여러 번 틀려 10분 동안 막혔습니다. 잠시 뒤 다시 넣어 주십시오.');
     if (lg && lg.ok) { const u = await unlockServer().catch(() => null); if (u) return u; }
+    const down = !lg || lg.status >= 500;
     const seed = await seedFrom(pw), raw = btoa(String.fromCharCode(...seed));
-    try { await openWith(seed); } catch (e) { throw new Error(lg && lg.ok ? '비밀번호는 맞습니다. 원문을 열어 본 적이 있는 기기에서 석코노미를 한 번 열어 두면 이 기기에서도 열립니다.' : '비밀번호가 맞지 않습니다.'); }
+    try { await openWith(seed); } catch (e) { throw new Error(lg && lg.ok ? '비밀번호는 맞습니다. 원문을 열어 본 적이 있는 기기에서 석코노미를 한 번 열어 두면 이 기기에서도 열립니다.' : down ? '서버가 잠깐 바빠 비밀번호를 확인하지 못했습니다. 잠시 뒤 다시 눌러 주십시오.' : '비밀번호가 맞지 않습니다.'); }
     saveSeed(raw); shareSeed(raw);
     return URLS;
   }

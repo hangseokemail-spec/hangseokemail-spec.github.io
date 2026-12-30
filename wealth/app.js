@@ -631,8 +631,8 @@ function markBook() {
   el.title = BOOK.on ? '서버 장부와 맞춰져 있어요' : `서버 장부에 연결하지 못했어요(${BOOK.err || ''}) — 눌러서 연결`;
   if (!BOOK.on && BOOK.err === '잠금' && (tab === 'account' || FRONT.includes(tab)) && !$('#unlockF')) unlockBox();
 }
-const DOOR_CSS = '<style>.door.door{box-sizing:border-box;width:100%;max-width:400px;margin:clamp(24px,12vh,120px) auto 24px;padding:20px;border:1px solid #17181c;border-radius:10px;background:#fff;box-shadow:none;display:grid;gap:16px;word-break:keep-all}.door h2{margin:0;font-size:22px;line-height:1.3}.door p{margin:0;font-size:16px;line-height:1.6;color:#52626c}.door input,.door button{box-sizing:border-box;width:100%;height:48px;margin:0;border-radius:8px;font-size:16px}.door button{border:0;background:#17181c;color:#fff;font-weight:700}.door button:disabled{opacity:.6}.door #unErr{color:#b3261e}.door #unErr.dim{color:#52626c}.door #unErr:empty{display:none}</style>';
-const UNLOCK_HTML = `${DOOR_CSS}<h2>비밀번호를 넣어 주세요</h2><p>실적 레이더, 상황실과 같은 비밀번호입니다. 한 번 열면 이 기기는 1년 동안 묻지 않습니다.</p><input type="password" name="pw" autocomplete="current-password" aria-label="비밀번호" placeholder="비밀번호" required><button class="btn gold" type="submit">열기</button><p id="unErr" role="alert"></p>`;
+const DOOR_CSS = '<style>.door.door{box-sizing:border-box;width:100%;max-width:400px;margin:clamp(24px,12vh,120px) auto 24px;padding:20px;border:1px solid #17181c;border-radius:10px;background:#fff;box-shadow:none;display:grid;gap:16px;word-break:keep-all}.door h2{margin:0;font-size:22px;line-height:1.3}.door p{white-space:pre-line;text-align:left;margin:0;font-size:16px;line-height:1.6;color:#52626c}.door input,.door button{box-sizing:border-box;width:100%;height:48px;margin:0;border-radius:8px;font-size:16px}.door button{border:0;background:#17181c;color:#fff;font-weight:700}.door button:disabled{opacity:.6}.door #unErr{color:#b3261e}.door #unErr.dim{color:#52626c}.door #unErr:empty{display:none}</style>';
+const UNLOCK_HTML = `${DOOR_CSS}<h2>비밀번호를 넣어 주세요</h2><p>실적 레이더, 상황실과 같은 비밀번호입니다.<br>한 번 열면 이 기기는 1년 동안 묻지 않습니다.</p><input type="password" name="pw" autocomplete="current-password" aria-label="비밀번호" placeholder="비밀번호" required><button class="btn gold" type="submit">열기</button><p id="unErr" role="alert"></p>`;
 function unlockBox() {
   if ($('#unlockF')) return;
   const f = document.createElement('form'); f.id = 'unlockF'; f.className = 'card note door'; f.innerHTML = UNLOCK_HTML;
@@ -641,7 +641,7 @@ function unlockBox() {
 function bindUnlock(f) {
   f.onsubmit = async (e) => { e.preventDefault(); const b = f.querySelector('button'); b.disabled = true;
     const r = await window.SeoksDoor.enter(f.pw.value);
-    if (r.s !== 'open') { $('#unErr').textContent = r.s === 'busy' || r.s === 'net' ? '서버가 잠깐 바쁩니다. 답이 오면 넣으신 비밀번호로 스스로 다시 확인합니다.' : r.t; b.disabled = false; $('#unErr').classList.toggle('dim', r.s === 'busy' || r.s === 'net');
+    if (r.s !== 'open') { $('#unErr').textContent = r.s === 'busy' || r.s === 'net' ? '서버가 잠깐 바쁩니다.\n풀리면 넣으신 비밀번호로 저절로 열립니다.' : r.t; b.disabled = false; $('#unErr').classList.toggle('dim', r.s === 'busy' || r.s === 'net');
       if (r.s === 'busy' || r.s === 'net') window.SeoksDoor.again((x) => { if (x !== 'busy' && x !== 'net' && f.isConnected) f.requestSubmit(); }); return; }
     f.remove(); await flushOutbox(D, saveD).catch(() => 0); await syncBook(); show(tab); toast('장부에 연결했어요'); };
 }
@@ -965,9 +965,9 @@ function renderFour() {
   if (!BOOK.data) {
     fourTab = null;
     const shut = BOOK.err === '잠금';
-    main.innerHTML = shut ? `<div>${pendingNote()}</div>` : BOOK.err ? `<div><div class="door">${DOOR_CSS}<h2>서버가 잠깐 바쁩니다</h2><p>비밀번호 문제는 아닙니다. 답이 오면 스스로 엽니다.</p><button type="button" class="btn gold" id="doorGo">지금 다시 열기</button></div></div>` : '<p class="loading">장부를 여는 중입니다.</p>';
+    main.innerHTML = shut ? `<div>${pendingNote()}</div>` : BOOK.err ? `<div><div class="door">${DOOR_CSS}<p>${window.SeoksDoor.html('busy')}</p><button type="button" class="btn gold" id="doorGo">지금 다시 열기</button></div></div>` : '<p class="loading">장부를 여는 중입니다.</p>';
     bindPending(); if (BOOK.err === '잠금') unlockBox(); else if (BOOK.err) {
-      const go1 = window.SeoksDoor.again((x) => { if (x === 'busy' || x === 'net' || BOOK.data) return; syncBook().catch(() => 0).then(() => { if (BOOK.data) show(tab); else if (PB.includes(tab)) renderFour(); }); });
+      const go1 = window.SeoksDoor.again((x) => { if (BOOK.data) return; if (x === 'busy' || x === 'net') { const t = $('.door p'); if (t && $('#doorGo')) t.innerHTML = window.SeoksDoor.html(x); return; } syncBook().catch(() => 0).then(() => { if (BOOK.data) show(tab); else if (PB.includes(tab)) renderFour(); }); });
       $('#doorGo').onclick = async (e) => { e.target.disabled = true; await go1(); e.target.disabled = false; };
     } return;
   }
