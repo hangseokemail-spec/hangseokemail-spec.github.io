@@ -7399,6 +7399,8 @@
     "20 17 * * 1-5"
    ],
    "late_ok_min": 30,
+   "starve_min": 1200,
+   "starve_why": "12/30: 큰 자리(1020MB)라 다시 켠 날 작은 작업들에 105분 넘게 밀림. 밀리면 정시 칸도 30분 뒤 사라져 국내 종가가 하루 비게 됨",
    "cmd": [
     "python3 core/data/pool.py daily --group kr --only-stale",
     "python3 core/data/pool.py status --hub ."
