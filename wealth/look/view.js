@@ -32,7 +32,7 @@ const mini=(a,s)=>{let o=0;const p=Round.paint(a.s);return `<svg class="mini" wi
 const rail=()=>`<nav class="rail" aria-label="계좌">${D.A.map(a=>`<button data-a="${a.id}"${a.id===st.a?' aria-current="true"':''}>${mini(a,34)}<span><b>${a.name}</b><small>${won(a.won)}</small></span></button>`).join('')}</nav>`;
 const bars=(co,max)=>{const m=Math.max(...co.map(c=>c.w));return `<div class="co">${co.slice(0,max).map(c=>`<p>${coA(c.t,c.n)}<span>${c.d>.05?`<i style="width:${c.d/m*100}%"></i>`:''}${c.w-c.d>.05?`<i class="e" style="width:${(c.w-c.d)/m*100}%"></i>`:''}</span><b>${n1(c.w)}%</b></p>`).join('')}</div>`};
 const key='<p class="key"><i></i>직접 산 주식<span><i></i>ETF 속에 든 주식</span></p>';
-const look=(t,editable=false)=>`<div class="sw"><button data-look="0" aria-pressed="${!st.look}">${t}</button><button data-look="1" aria-pressed="${st.look===1}">ETF 안의 회사까지</button>${editable?`<button data-look="2" aria-pressed="${st.look===2}">수량과 평단가</button>`:''}</div>`;
+const look=(t,editable=false)=>`<div class="sw"><button data-look="0" aria-pressed="${!st.look}">${t}</button><button data-look="1" aria-pressed="${st.look===1}">ETF 안의 회사까지</button>${editable?`<button data-look="2" aria-pressed="${st.look===2}">고치기</button>`:''}</div>`;
 const keys=(S,on,n=0)=>`<div class="keys">${Round.paint(S).map(s=>`<button data-id="${s.id}" class="${on?.length&&!on.includes(s.id)?'dim':''}"><i style="background:${s.c}"></i><b>${n1(s.w)}%</b><span>${s.nm}</span></button>`).join('')}${'<button tabindex="-1" aria-hidden="true" style="visibility:hidden"></button>'.repeat(Math.max(0,n-S.length))}</div>`;
 const man=v=>(Math.round(v)).toLocaleString()+'만 원',eok=v=>(v/1e4).toFixed(1)+'억 원',md=n=>`${Math.floor(n/100)%100}월 ${n%100}일`.replace(' ','\u00a0'),nmOf=a=>Object.fromEntries(a.s.map(s=>[s.id,s.nm]));
 /* 계산은 모두 지금 보유에서 나온다. 보유가 바뀌면 열쇠가 바뀌어 다시 셈한다 */
@@ -123,7 +123,7 @@ const cosDlg=c=>{const A=D.A.map(a=>({a,w:a.co.find(x=>x.t===c.t)?.w||0})).filte
 const daysDlg=()=>`<small>발표 날짜는 ${mdD(String(D.watch.at.cal))}에 받았습니다. 회사 사정으로 바뀔 수 있습니다.</small><h3>담은 회사의 다음 실적 발표</h3><div class="lst cl">${D.watch.up.map(c=>`<button data-cos="${c.t}"><b>${c.n}</b><span>${c.next.when}</span><i>${c.w.toFixed(1)}%</i></button>`).join('')}</div>`;
 const cosAll=()=>{const L=D.watch.all;return `<small>전체 돈에서 차지하는 비율. ETF 속은 구성이 공개된 만큼만 더했습니다.</small><h3>담은 회사</h3><div class="lst cl">${L.map(c=>`<button data-cos="${c.t}"><b>${c.n}</b><span>${c.state||'주가 자료 없음'}</span><i>${c.w.toFixed(1)}%</i></button>`).join('')}</div>`};
 /* 편집을 시작한 시점의 수량과 평단가를 보낸다. 시세 갱신 중에도 이 값은 바뀌지 않는다. */
-let draft=null,saving=false,notice=null;
+let draft=null,saving=false,notice=null,next=null;
 const locked=()=>!!draft||saving;
 const escEdit=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');
 const numEdit=n=>Number(n).toLocaleString('ko-KR',{maximumFractionDigits:12});
@@ -135,10 +135,12 @@ const decimal=s=>{
  const n=Number(x.replaceAll(',',''));
  return n<=1e13?n:null;
 };
+const shown=(n,c)=>amount(n==null?n:c==='KRW'&&n>=100?Math.round(n):n>=1?Math.round(n*100)/100:n,c);
 const position=h=>({qty:h.qty,avg:h.avg??null});
 const holdingEdit=(h,was,now)=>({ticker:h.key,name:h.name||h.key,cur:h.cur,was,now});
+const nameOf=(t,n)=>escEdit(D.L.names?.[t]||n||t);
 function editSummary(e){
- const {before:b,after:a,ticker:t,cash:c,cur}=e;
+ const {before:b,after:a,cash:c,cur}=e,t=nameOf(e.ticker,e.name);
  if(c)return hid?'현금을 고쳤습니다.':`현금을 ${amount(b??0,c)}에서 ${changedAmount(a,c)} 고쳤습니다.`;
  if(!b)return `${t} 종목을 더했습니다.`;
  if(!a)return `${t} 종목을 뺐습니다.`;
@@ -151,16 +153,16 @@ function editTable(a){
  const button=(k,label,text)=>`<button data-cell="${k}" aria-label="${escEdit(label)}">${text}</button>`;
  const rows=a.raw.holdings.map(h=>{
   const t=h.key,v=values.get(t);
-  return `<tr data-symbol="${escEdit(t)}"><td>${escEdit(D.L.names?.[t]||h.name||t)}<small>${escEdit(t)}</small></td>
+  return `<tr data-symbol="${escEdit(t)}"><td>${nameOf(t,h.name)}<small>${escEdit(t)}</small></td>
    <td>${button('qty',t+' 수량',hid?'•••':numEdit(h.qty))}</td>
-   <td>${button('avg',t+' 평단가',amount(h.avg,h.cur))}</td>
-   <td>${hid?'•••':v>0?amount(Math.round(v),'KRW'):'—'}</td></tr>`;
+   <td>${button('avg',t+' 평단가',shown(h.avg,h.cur))}</td>
+   <td>${hid?'•••':v>0?amount(Math.round(v),'KRW'):'<small>시세 없음<br>합계에서 뺌</small>'}</td></tr>`;
  }).join('');
  const money=['KRW','USD'].map(c=>{
   const title=c==='KRW'?'현금(원)':'현금(달러)';
   return `<tr data-currency="${c}"><td colspan="2">${title}</td><td colspan="2">${button('cash',title,hid?'•••':amount(a.raw.cash?.[c]??0,c))}</td></tr>`;
  }).join('');
- return `<p class="edit-msg" role="status">${message?escEdit(message):last?`<span>${escEdit(editSummary(last.edit))}</span><button data-undo="${escEdit(last.eid)}">되돌리기</button>`:''}</p>
+ return `<p class="edit-msg" role="status">${message?escEdit(message):last?`<span>${editSummary(last.edit)}</span><button data-undo="${escEdit(last.eid)}">되돌리기</button>`:''}</p>
   <div class="edit-scroll"><table class="edit-grid"><thead><tr><th>종목</th><th>수량</th><th>평단가</th><th>평가액</th></tr></thead>
   <tbody>${rows}${money}<tr><td colspan="4" class="edit-add"><button data-add>종목 더하기</button></td></tr></tbody></table></div>`;
 }
@@ -168,7 +170,7 @@ function editPanel(a,on){
  return `<section class="lf ru${st.look===2?' editing':''}"><div class="hd"><h2>지금 담은 것</h2>${look('종목별',a.raw.server)}</div>
  ${st.look===2?editTable(a):`<div class="fig" id="fig">${st.look?bars(a.co,10):''}</div><div>${st.look?key:keys(a.s,on)}</div>${past(a)}`}</section>`;
 }
-const cashEntry=a=>st.tab==='account'&&a.raw.server?'<button class="edit-open" data-look="2">수량과 평단가</button>':'';
+const cashEntry=a=>st.tab==='account'&&a.raw.server?'<button class="edit-open" data-look="2">고치기</button>':'';
 function emptyAccount(a){
  if(st.look!==2)return engine(a)||wait(a);
  return [`<div class="pg wr has-edit">${rail()}<div class="acc an"><header class="say"><div><small>${a.name}, ${won(a.won)}${eye()}</small><h1>계좌 보유 내역</h1></div></header>
@@ -186,6 +188,7 @@ async function sendEdit(body,button){
  saving=true;
  closeDraft();
  button.setAttribute('aria-busy','true');
+ button.textContent='저장 중';
  notice=null;
  try{
   await env.edit({account:id,kind:'edit',...body});
@@ -194,19 +197,29 @@ async function sendEdit(body,button){
   notice={id,text:e instanceof TypeError||!e.message?'저장을 확인하지 못했습니다. 연결을 확인해 주세요.':e.message};
  }finally{
   saving=false;
-  if(st.tab==='account'&&st.a===id&&root.host.isConnected)render();
+  if(st.tab==='account'&&st.a===id&&root.host.isConnected){
+   render();
+   openNext();
+  }
  }
 }
+const cellKey=b=>{const d=b.closest('tr').dataset;return (d.symbol||d.currency)+' '+b.dataset.cell};
+/* 고치던 칸이 닫히면 줄이 움직여 다음 칸의 누름이 사라진다. 손이 닿은 칸을 기억해 두었다가 연다 */
+const openNext=()=>{const k=next;next=null;if(k)setTimeout(()=>{if(st.look===2)startCell($$('[data-cell]').find(b=>cellKey(b)===k))},60)};
+root.addEventListener('pointerdown',e=>{if(!locked())return;const c=e.target.closest('[data-cell]');next=c?cellKey(c):null},true);
 function startCell(button){
- if(locked()||!button)return;
- const row=button.closest('tr'),field=button.dataset.cell,raw=by[st.a].raw,cur=row.dataset.currency;
+ if(!button)return;
+ if(locked())return;
+ const id=st.a,row=button.closest('tr'),field=button.dataset.cell,raw=by[id].raw,cur=row.dataset.currency;
  const h=cur?null:raw.holdings.find(x=>x.key===row.dataset.symbol);
  if(!h&&!cur)return;
- const was=h?position(h):raw.cash?.[cur]??null,old=h?was[field]:was;
+ const was=h?position(h):raw.cash?.[cur]??null,old=h?was[field]:was??0;
+ const say=n=>field==='qty'?numEdit(n)+'주':amount(n,cur||h.cur);
+ const to=n=>field==='qty'?say(n)+'로':changedAmount(n,cur||h.cur);
  const input=document.createElement('input');
  input.inputMode='decimal';
  input.autocomplete='off';
- input.value=old??(cur?0:'');
+ input.value=old??'';
  input.setAttribute('aria-label',button.getAttribute('aria-label'));
  button.hidden=true;
  button.after(input);
@@ -214,12 +227,14 @@ function startCell(button){
  extra.className='edit-actions';
  const td=extra.insertCell();
  td.colSpan=4;
- if(h){
-  td.innerHTML='<button class="remove">이 종목 빼기</button>';
-  const remove=td.firstChild;
-  remove.onpointerdown=e=>e.preventDefault();
-  remove.onclick=()=>sendEdit(holdingEdit(h,was,null),button);
-  row.after(extra);
+ td.innerHTML=`<p>${old==null?'':`지금 ${say(old)}. `}바깥을 누르면 저장됩니다.</p>${h?'<button class="remove">이 종목 빼기</button>':''}<button>취소</button>`;
+ row.after(extra);
+ /* 손가락이 이 단추에 닿으면 칸에서 벗어나도 저장하지 않는다 */
+ let held=false;
+ for(const b of $$('button',td)){
+  b.onpointerdown=b.onmousedown=e=>{e.preventDefault();held=true};
+  b.onpointercancel=b.onpointerleave=()=>{held=false};
+  b.onclick=b.className==='remove'?()=>sendEdit(holdingEdit(h,was,null),button):closeDraft;
  }
  draft={close(){input.onblur=null;input.remove();extra.remove();button.hidden=false}};
  input.onkeydown=e=>{
@@ -228,14 +243,18 @@ function startCell(button){
   if(e.key==='Enter'){e.preventDefault();input.blur()}
  };
  input.onblur=()=>{
-  const n=decimal(input.value);
-  if(n==null||(!cur&&n<=0)||n===(old??(cur?0:null)))return closeDraft();
+  if(held)return;
+  const text=input.value.trim(),n=decimal(text);
+  if(n===old||(old==null&&!text)){closeDraft();return openNext()}
+  if(n==null||(!cur&&n<=0)){
+   closeDraft();next=null;
+   notice={id,text:cur?'0이나 0보다 큰 숫자를 넣어 주세요. 고치지 않았습니다.':'0보다 큰 숫자를 넣어 주세요. 고치지 않았습니다.'};
+   return render();
+  }
   const body=cur?{cash:{cur,was,now:n}}:holdingEdit(h,was,{...was,[field]:n});
-  if(h&&old>0&&(n>old*10||n<old/10)){
-   input.remove();button.hidden=false;
-   const question=field==='avg'?`평단가를 ${amount(old,h.cur)}에서 ${changedAmount(n,h.cur)} 바꿀까요?`
-    :hid?'수량을 크게 바꿀까요?':`${numEdit(old)}주를 ${numEdit(n)}주로 바꿀까요?`;
-   td.innerHTML=`<span>${question}</span><button>바꾸기</button><button>그대로 두기</button>`;
+  if(old>0&&(n>=old*9.9||n<=old/9.9)){
+   input.remove();button.hidden=false;next=null;
+   td.innerHTML=`<p>${say(old)}${field==='qty'?'를':cur==='KRW'||h?.cur==='KRW'?'을':'를'} ${to(n)} 바꿀까요?</p><button>바꾸기</button><button>그대로 두기</button>`;
    const [yes,no]=$$('button',td);
    yes.onclick=()=>sendEdit(body,button);
    no.onclick=closeDraft;
@@ -243,6 +262,7 @@ function startCell(button){
   }else sendEdit(body,button);
  };
  focusEdit(input);
+ extra.scrollIntoView({block:'nearest'});
 }
 function startAdd(button){
  if(locked())return;
@@ -261,7 +281,7 @@ function startAdd(button){
    return startCell($$('[data-symbol]').find(r=>r.dataset.symbol===existing.key)?.querySelector('[data-cell="qty"]'));
   }
   const h={key:x.k,name:x.n||x.k,cur:x.cur};
-  form.innerHTML=`<b>${escEdit(h.name)} · ${escEdit(h.key)}</b><div class="edit-fields"><input inputmode="decimal" placeholder="수량" aria-label="수량"><input inputmode="decimal" placeholder="평단가${h.cur==='USD'?'($)':'(원)'}" aria-label="평단가"><button>넣기</button><button>취소</button></div>`;
+  form.innerHTML=`<b>${escEdit(h.name)} · ${escEdit(h.key)}</b><div class="edit-fields"><label>수량(주)<input inputmode="decimal"></label><label>평단가${h.cur==='USD'?'($)':'(원)'}<input inputmode="decimal"></label><button>넣기</button><button>취소</button></div>`;
   const [q,p]=$$('input',form),[add,cancel]=$$('button',form);
   cancel.onclick=closeDraft;
   add.onclick=()=>{
