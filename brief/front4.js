@@ -109,7 +109,7 @@
       ${S ? `<div class="pgb" aria-hidden="true">${H.map((_, k) => `<i${k <= i ? ' class="on"' : ''}></i>`).join('')}</div>` : ''}
       <header class="ah4" data-textfit="off"><h1>${esc(h.title)}</h1><p>${esc(h.what || h.line)}</p>${S ? '' : by(h)}</header>
       <div class="mn4"><div class="tx4">${(h.text || []).map(p => `<tx-p role="paragraph">${brk(esc(p))}</tx-p>`).join('')}</div>${side ? `<div class="sd" style="--f:${((h.fig || {}).rows || []).length}">${side}</div>` : ''}</div>
-      ${end ? '' : `<div class="bn4" data-textfit="off">${band.map(([t, p, q]) => `<section><h2>${t}</h2><p>${esc(dot(p))}</p>${q ? `<small>${esc(q)}</small>` : ''}</section>`).join('')}</div>`}
+      ${end ? '' : `<div class="bn4" data-textfit="off">${band.map(([t, p, q]) => `<section><h2>${t}</h2><p data-textfit="off">${esc(dot(p))}</p>${q ? `<small data-textfit="off">${esc(q)}</small>` : ''}</section>`).join('')}</div>`}
       ${foot4(go(i - 1, H[i - 1] ? `‹ 앞 ${W}` : '‹ 처음'), h, go(i + 1, H[i + 1] ? `다음 ${W} ›` : '모두 읽음'))}
     </article>`;
   }
@@ -139,7 +139,7 @@
     const b = document.querySelector('.pg4'); if (!b) return;
     const key = [innerWidth, innerHeight, hd()].join(); if (ev && ev.type === 'resize' && key === paged && b.dataset.ok) return; paged = key; b.dataset.ok = 1;
     const T = b.querySelector('.tx4'), D = b.querySelector('.sd'), P = [...T.children], E = window.EvenFit, N = b.querySelector('.bn4'), set = (k, v) => b.style.setProperty(k, v);
-    [...P, ...b.querySelectorAll('.jp,.bn4 p,.bn4 small')].forEach(p => { if (E) E.undo(p); p.style.marginTop = ''; }); T.style.height = ''; b.classList.remove('free', 'few', 'low'); if (N) b.insertBefore(N, b.querySelector('.ft4')); ['--k', '--lh', '--s', '--pm'].forEach(k => b.style.removeProperty(k));
+    [...P, ...b.querySelectorAll('.jp,.bn4 p,.bn4 small')].forEach(p => { if (E) E.undo(p); p.classList.remove('jb'); p.style.marginTop = ''; }); T.style.height = ''; b.classList.remove('free', 'few', 'low', 'gl'); if (N) b.insertBefore(N, b.querySelector('.ft4')); ['--k', '--lh', '--s', '--pm'].forEach(k => b.style.removeProperty(k));
     if (innerWidth < 800) return;
     // 문단의 네모가 아니라 글자의 네모로 잰다: 사파리는 두 단에 걸친 문단의 네모를 하나로 합쳐 준다
     const rg = document.createRange(), inT = () => { rg.selectNodeContents(P[P.length - 1]); const B = T.getBoundingClientRect(), L = rg.getClientRects(), z = L[L.length - 1], h = (parseFloat(getComputedStyle(P[0]).lineHeight) - z.height) / 2; return z.left < B.right && z.bottom + h + give * z.height <= B.bottom + 1; }, inD = () => !D || D.scrollHeight <= D.clientHeight + 1;
@@ -150,11 +150,13 @@
       return {G, n, left: B.bottom - hl - bot - 1}; };
     const left4 = () => Array.from({length: cols()}, (_, c) => end4(c).left);
     const most = (lo, hi, put, ok) => { put(lo); if (!ok()) return null; while (lo < hi) { const m = (lo + hi + 1) >> 1; put(m); if (ok()) lo = m; else hi = m - 1; } put(lo); return lo; };
-    const K = x => set('--k', x / 100), LH = x => set('--lh', x / 100), Z = x => set('--s', x / 100), M = x => set('--pm', x / 100), S = [], clear = () => P.forEach(p => { if (E) E.undo(p); p.style.marginTop = ''; });
-    // 짧은 글에서 긴 낱말이 밀려 낱말 사이가 크게 벌어질 줄이 있으면 신문처럼 글자 단위로 줄을 바꾼다
-    const holed = p => { p.style.wordBreak = ''; p.style.setProperty('text-align', 'left', 'important'); const r = document.createRange(), L = {}; r.selectNodeContents(p); for (const c of r.getClientRects()) { const y = Math.round((c.top + c.height / 2) / 8), k = y in L ? y : y - 1 in L ? y - 1 : y + 1 in L ? y + 1 : y; L[k] = Math.max(L[k] || 0, c.right); }
-      p.style.removeProperty('text-align'); const R = p.getBoundingClientRect(), v = Object.keys(L).map(Number).sort((x, y) => x - y).slice(0, -1); return v.some(k => R.right - L[k] > R.width * .1); };
-    const side = () => { S.length = 0; if (D) S.push(...D.querySelectorAll('.jp,.bn4 p,.bn4 small')); if (E) S.forEach(p => { E.undo(p); p.style.wordBreak = holed(p) ? 'normal' : ''; E.fit(p); }); if (D && !inD()) S.forEach(p => { if (E) E.undo(p); }); };   // 옆 칸 글도 본문과 같은 양쪽 맞춤(12/30 20:14 석스님 "오른쪽 아래 글자 정렬 상태")
+    const K = x => set('--k', x / 100), LH = x => set('--lh', x / 100), Z = x => set('--s', x / 100), M = x => set('--pm', x / 100), S = [], clear = () => P.forEach(p => { if (E) E.undo(p); p.classList.remove('jb'); p.style.marginTop = ''; });
+    // 줄을 맞춘 뒤에도 낱말 사이가 반 글자 넘게 벌어진 글은 신문처럼 글자 단위로 줄을 바꾼다(12/30 디자인팀 "옆 줄의 1.5배")
+    const wide = p => { const fs = parseFloat(getComputedStyle(p).fontSize), w = document.createTreeWalker(p, 4), g = document.createRange(); let m = 0; while (w.nextNode()) { const n = w.currentNode, t = n.data; for (let i = 1; i < t.length - 1; i++) if (t[i] === ' ') { g.setStart(n, i); g.setEnd(n, i + 1); m = Math.max(m, g.getBoundingClientRect().width / fs); } } return m; };
+    const even = p => { const way = [() => E.fit(p), () => { E.fit(p); E.fit(p, 'tight'); }, () => p.classList.add('jb')]; let m = 9, at = 0;
+      const go = n => { E.undo(p); p.classList.remove('jb'); return way[n](); };
+      for (let n = 0; n < 3; n++) { const q = go(n), a = wide(p); if (a < m - .02) { m = a; at = n; } if (n === at && m <= .5 && !(q && q.gp > .18)) return; if (n === 1 && m <= .5) break; } go(at); };
+    const side = () => { S.length = 0; if (D) S.push(...D.querySelectorAll('.jp,.bn4 p,.bn4 small')); if (!E) return; let z = parseFloat(b.style.getPropertyValue('--s')) * 100 || 100; S.forEach(even); while (D && !inD() && z > 92) { Z(z -= 2); S.forEach(even); } if (D && !inD()) S.forEach(p => { E.undo(p); p.classList.remove('jb'); }); };   // 옆 칸 글도 본문과 같은 양쪽 맞춤(12/30 20:14 석스님 "오른쪽 아래 글자 정렬 상태")
     // 글이 짧으면 옆 칸을 넓히고, 옆 칸에 든 것이 적으면(그림 하나, 회사 한 곳) 아래 띠를 옆 칸으로 옮겨 채운다
     const tall = D && getComputedStyle(D).display === 'grid', few = D && T.textContent.length < 850; let top = 125;
     if (few) b.classList.add('few');
@@ -165,11 +167,19 @@
     if (k == null || most(90, Math.max(100, Math.min(top, k)), Z, inD) == null) {   // 창이 아주 낮다: 글자는 그대로 두고 두 단이 끝까지 차는 가장 낮은 높이로 푼다
       b.classList.add('free'); K(100); LH(165); Z(100); const H = x => { T.style.height = `${2800 - x * 4}px`; }; H(700); const h = D && getComputedStyle(D).display === 'flex' ? D.offsetHeight : 0; most(0, Math.floor((2800 - h) / 4), H, inT); C.push([0, 100, 165, 70]); open = true;
     }
+    // 문단 사이를 빈 줄 하나로 두어 두 단의 줄이 나란히 간다(12/30 디자인팀). 글자와 줄 간격만 고르고, 단 끝은 한 줄 차이까지 둔다
+    const grid = () => { b.classList.add('gl'); const G = [];
+      for (const w of [0, 1]) { b.classList.toggle('ow', !!w); for (let j = 0; j < 10; j++) { const x = Math.min(k, 145) - j * 3; if (x < 94) break; K(x); const l = most(150, 190, LH, inT); if (l != null) G.push([Math.max(...left4()) + j * 2 + w * 6 + (l < 160 ? 12 : 0), x, l, w]); } }
+      G.sort((x, y) => x[0] - y[0]); let best = null;
+      const put = ([, x, l, w]) => { b.classList.toggle('ow', !!w); clear(); K(x); LH(l); if (E) P.forEach(even); while (!inT() && l > 148) LH(--l); if (!inT()) return 999; while (l < 190) { LH(l + 1); if (!inT()) { LH(l); break; } l++; } return Math.max(...left4()) / parseFloat(getComputedStyle(P[0]).lineHeight); };
+      for (const c of G.slice(0, 6)) { const f = put(c); if (!best || f < best[0]) best = [f, c]; if (f < .5) break; }
+      if (best && best[0] < 1.3) { put(best[1]); side(); return true; } b.classList.remove('gl', 'ow'); clear(); return false; };
+    if (!open && grid()) return;
     const seek = () => { C.length = 0; for (let j = 0; j < 7 && k - j >= 94; j += 2) {   // 두 단은 글자, 줄 간격, 문단 사이가 모두 같다. 문단 사이를 키울 수 있는 만큼 키운 뒤 두 단 끝에 남는 높이가 가장 작은 벌부터 써 본다
       K(k - j); M(m0); const l1 = most(lo, 190, LH, inT); for (let l = l1; l != null && l >= Math.max(lo, l1 - 10); l -= 2) { LH(l); const m = most(m0, 130, M, inT); if (m == null) continue; C.push([Math.max(...left4()) + j * 2, k - j, l, m]); M(m0); } }
       C.sort((x, y) => x[0] - y[0]); C.length = Math.min(C.length, 9); for (let j = 0; j < 8; j++) C.push([999, k - j, lo, m0]); };   // 끝의 여덟은 줄 맞춤 뒤 모두 넘칠 때 글자를 한 단계씩 줄이는 길
     const lay = (c, cap = .45) => { clear(); K(c[1]); LH(c[2]); M(c[3]);
-      if (E) P.forEach(p => { const q = E.fit(p); if (q && q.gp > .18) E.fit(p, 'tight'); });
+      if (E) P.forEach(even);
       if (most(m0, 135, M, inT) == null) { M(m0); for (let l = c[2]; !inT() && l > 146; l--) LH(l - 1); }   // 줄 맞춤 뒤 한두 줄이 밀렸으면 문단 사이와 줄 간격을 조금 되돌린다
       if (!inT()) return 999;
       const fs = parseFloat(getComputedStyle(P[0]).fontSize);

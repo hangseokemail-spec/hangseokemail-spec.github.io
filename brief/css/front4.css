@@ -90,7 +90,7 @@
   .s4.day4 .dl{display:flex;min-height:44px;padding:0}.s4.day4 .cnt{border:0;margin:0}.s4.day4 .cnt .tr{flex:none}.s4.day4 .cnt i{flex:none;height:44px}.s4.day4 .cnt i::before{inset:6px 7px}
   .day4.rich .g4>li:not(.r1)>a,.day4.rich .bd4{gap:8px}
   .day4.rich .ex2{display:grid;grid-template-columns:auto 1fr auto;gap:6px 10px;align-items:center;font-size:14px;margin-top:auto;border-top:1px solid var(--rule);padding-top:10px}
-  .ex2 small{grid-column:1/-1}.ex2 em{font-style:normal;min-width:0}.ex2 .t{height:24px}.ex2 i{display:block;height:100%;background:var(--sand)}.ex2 .on{background:var(--green)}
+  .ex2 small{grid-column:1/-1}.ex2 em{font-style:normal;min-width:0}.ex2 .t{height:24px}.ex2 i{display:block;height:100%;background:var(--sand)}.ex2 .on{background:var(--green)}.day4 .ex2:not(.kx) b{text-align:right}
   .day4 .g4>.r1>a{display:grid;grid-template-columns:1.25fr 1fr;grid-template-rows:auto 1fr;gap:6px 36px}.day4 .r1 .ex{grid-column:2;grid-row:1/3;align-self:stretch;display:flex}.day4 .r1 .fig{flex:1;display:flex;flex-direction:column}
   .day4 .r1 .fig small{display:inline}.day4 .r1 .sk{grid-template-columns:auto 1fr auto;gap:0 14px;margin-top:8px;flex:1;max-height:104px}.day4 .r1 .sk>span,.day4 .r1 .sk b,.day4 .r1 .sk .t{grid-row:1;grid-column:auto}.day4 .r1 .sk .t{height:100%;min-height:38px}.day4 .r1 .gap{flex:1}
 }
@@ -120,8 +120,8 @@ tx-p{display:block}.pg4{--k:1;--lh:1.65;--s:1}
 .ah4{border-bottom:2px solid var(--ink);padding-bottom:10px}.s3 .ah4 h1{font:900 36px/1.26 var(--serif);letter-spacing:-.03em;text-wrap:balance}
 .ah4>p{font-size:17px;line-height:1.5;font-weight:600;color:var(--green)}
 .by4{display:flex;flex-wrap:wrap;gap:2px 16px;font-size:15px;line-height:1.5;color:var(--mute)}.by4 b{color:var(--ink);font-weight:700}
-.pg4 .tx4 tx-p{font-size:calc(16px*var(--k));line-height:var(--lh);text-align:left;text-wrap:wrap;orphans:2;widows:2}.pg4 .tx4 tx-p+tx-p{margin-top:calc(var(--pm,.7)*1em)}
-.pg4.ow .tx4 tx-p{orphans:1;widows:1}.pg4 .tx4 strong{font-weight:760}.pg4 .tx4 .n{font-weight:700}
+.pg4 .tx4 tx-p{font-size:calc(16px*var(--k));line-height:var(--lh);text-align:left;text-wrap:wrap;orphans:2;widows:2}.pg4 .tx4 tx-p+tx-p{margin-top:calc(var(--pm,.7)*1em)}.pg4.gl .tx4 tx-p{line-height:calc(16px*var(--k)*var(--lh))}.pg4.gl .tx4 tx-p+tx-p{margin-top:calc(16px*var(--k)*var(--lh))}
+.pg4 .jb.jb{word-break:normal;text-align:justify!important;text-align-last:left!important}.pg4.ow .tx4 tx-p{orphans:1;widows:1}.pg4 .tx4 strong{font-weight:760}.pg4 .tx4 .n{font-weight:700}
 .pg4 .sd h2,.bn4 h2{font-size:calc(15px*var(--s));line-height:1.45;font-weight:700;color:var(--green)}
 .pg4 .fig{border-top:2px solid var(--ink);padding-top:10px}.pg4 .fig h3{font-size:calc(18px*var(--s));line-height:1.36}.pg4 .fig small{font-size:14px}
 .pg4 .fig .gap{margin-top:10px;gap:10px 12px;font-size:calc(15px*var(--s))}.pg4 .fig .gap .t{height:auto;min-height:24px;align-self:stretch}.pg4 .fig .gap b{text-align:right}
@@ -147,9 +147,9 @@ tx-p{display:block}.pg4{--k:1;--lh:1.65;--s:1}
   .pg4>*{flex:none}.pg4>.mn4{flex:1 1 0;min-height:0;display:grid;grid-template-columns:2.2fr 1fr;grid-template-rows:minmax(0,1fr);gap:0 36px;padding:14px 0}.pg4.solo>.mn4{grid-template-columns:1fr}
   .pg4 .tx4{columns:2;column-gap:36px;column-rule:1px solid var(--rule);column-fill:auto;height:100%;min-width:0}.es4 .tx4{column-gap:48px}
   .pg4 .sd{display:flex;flex-direction:column;gap:12px;min-height:0;min-width:0}
-  .pg4 .sd>*{flex:1 1 auto;display:flex;flex-direction:column}.pg4 .sd>.fig{max-height:calc(var(--f)*84px + 90px)}.pg4 .fig .gap{flex:1;grid-auto-rows:minmax(24px,1fr)}.pg4 .fig .sk{flex:1;max-height:96px}.pg4 .fig .sk .t{height:100%;min-height:40px}
+  .pg4 .sd>*{flex:1 1 auto;display:flex;flex-direction:column}.pg4 .sd>.fig{max-height:calc(var(--f)*84px + 90px)}.pg4 .fig .gap{flex:1;grid-auto-rows:minmax(24px,1fr)}.pg4 .fig .gap .t{height:100%;max-height:72px;align-self:center}.pg4 .fig .sk{flex:1;max-height:72px}.pg4 .fig .sk .t{height:100%;min-height:40px}
   .pg4.few>.mn4{grid-template-columns:1.35fr 1fr}.pg4 .sd{justify-content:space-between}.pg4 .sd>:is(.bn4,.us4:has(li:only-child)){flex:none}/* 옆 칸의 묶음은 모두 같은 모양: 굵은 선, 10px 뒤 이름, 6px 뒤 글, 묶음 사이 14px */.pg4 .sd{gap:14px}.pg4 .sd>.bn4{display:flex;flex-direction:column;gap:14px;border-top:0}.pg4 .sd>.bn4 section,.pg4 .sd>.bn4 section+section{padding:10px 0 0;border-left:0;border-top:2px solid var(--ink)}.pg4 .sd .bn4 p{font-size:calc(15px*var(--s));margin-top:6px}.pg4 .sd .us4 li:first-child{padding-top:6px}
-  .pg4 .sd:has(.bn4)>.fig{max-height:calc(var(--f)*150px + 90px)}.pg4 .sd:has(.bn4):has(>.fig)>.us4{flex:none}.pg4 .sd:has(.bn4)>.us4 li+li{margin-top:8px}.pg4 .sd:has(.bn4)>.fig .sk{max-height:130px}.pg4.low>.mn4{padding:8px 0;column-gap:28px;grid-template-columns:2.7fr 1fr}.pg4.solo.low>.mn4{grid-template-columns:1fr}.pg4.low .tx4{column-gap:28px}
+  .pg4 .sd:has(.bn4)>.fig{max-height:calc(var(--f)*150px + 90px)}.pg4 .sd:has(.bn4):has(>.fig)>.us4{flex:none}.pg4 .sd:has(.bn4)>.us4 li+li{margin-top:8px}.pg4.low>.mn4{padding:8px 0;column-gap:28px;grid-template-columns:2.7fr 1fr}.pg4.solo.low>.mn4{grid-template-columns:1fr}.pg4.low .tx4{column-gap:28px}
   .pg4 .sd :is(ul,ol){flex:1;display:flex;flex-direction:column;justify-content:space-between}
   .pg4.free .mn4{flex:none;grid-template-rows:auto}
 }

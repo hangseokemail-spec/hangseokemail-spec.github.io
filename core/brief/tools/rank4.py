@@ -64,6 +64,8 @@ def merge(pair, j, top=8, drop=()):
     score = {k: a.index(k) + b.index(k) + 2 for k in ids}
     best = {k: min(a.index(k), b.index(k)) for k in ids}
     also = {k: 1 for k in ids}
+    if not ids:
+        raise SystemExit('실을 글이 하나도 남지 않음(모두 cut이나 late). 날마다.md 「넷이 안 될 때」대로 채운다')
     first = min(ids, key=lambda k: (score[k], best[k], k))
     for g in j.get('same') or []:
         g = sorted((k for k in g if k in score), key=lambda k: (score[k], best[k], k))
@@ -109,7 +111,7 @@ def build(items, pair, A, B, F, ed):
             stop.append(f"[{o['id']}] 윤문에서 새로 생긴 숫자 {sorted(new)}")
         e = put(o['id'], e)
         h = {'rank': o['rank'], **{k: e[k] for k in ('title', 'what', 'why', 'watch')}, 'text': [t.strip() for t in e['body'].split('\n\n') if t.strip()], 'writer': o['writer'], 'also': o['also'],
-             'main': put(o['id'], x['main']), 'src': (F.get('src') or {}).get(o['id']) or x['src'], 'checked': {'at': ed, 'by': '아스트라', 'bad': 0}, 'big': e['big']}
+             'main': put(o['id'], x['main']), 'src': (F.get('src') or {}).get(o['id']) or x['src'], 'checked': {'at': ed, 'by': A.get('by') or '아스트라', 'bad': 0}, 'big': e['big']}
         h['beat'] = S4.byline(x.get('desk') or f"{o['writer']}1", x.get('beat') or '')['beat']   # 기자 이름은 글.json과 장부에만 둔다
         for q in ('when', 'us', 'keys', 'guess'):
             v = e.get(q) or put(o['id'], x.get(q))
@@ -154,6 +156,11 @@ def selftest():
             raise AssertionError
         except SystemExit:
             pass
+    try:
+        build(its, p, dict(A, wrong=[], cut={'가': 'x', '나': 'x'}), {'rank': ['가', '나']}, {}, '2026-12-29')
+        raise AssertionError
+    except SystemExit as x:
+        assert '남지 않음' in str(x)
     print('rank4 시험 통과')
     return 0
 
@@ -171,7 +178,14 @@ def main():
     if c[:1] == ['front'] and len(c) == 4:
         q = lambda n: rd(os.path.join(c[1], n))  # noqa: E731
         fix = q('고침.json') if os.path.exists(os.path.join(c[1], '고침.json')) else {}
-        f, order = build(q('글.json'), q('짝.json'), q('아스트라.json'), q('오퍼스.json'), fix, c[2])
+        has = lambda n: os.path.exists(os.path.join(c[1], n))  # noqa: E731
+        if not has('아스트라.json'):
+            raise SystemExit('아스트라.json이 없음. 숫자 대조 없이는 내지 않는다. 다른 AI(네온, 듀엣 B)에게 같은 물음을 주고 답에 "by":"네온"을 더해 이 이름으로 둔다')
+        A = q('아스트라.json')
+        B = q('오퍼스.json') if has('오퍼스.json') else {'rank': A['rank']}   # 듀엣 B가 늦으면 아스트라 심사 하나로 낸다. 문장은 어차피 아스트라가 교열한다
+        if not has('오퍼스.json'):
+            print('오퍼스.json이 없어 아스트라 심사 하나로 냄')
+        f, order = build(q('글.json'), q('짝.json'), A, B, fix, c[2])
         json.dump({'layout': 4, 'edition': c[2], 'front': f}, open(c[3], 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
         for o in order:
             print(o['rank'], f"[{o['id']}]", o['writer'], o['title'], f"점수 {o['score']}", f"함께 고른 AI {o['also']}")
