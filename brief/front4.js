@@ -150,8 +150,11 @@
       return {G, n, left: B.bottom - hl - bot - 1}; };
     const left4 = () => Array.from({length: cols()}, (_, c) => end4(c).left);
     const most = (lo, hi, put, ok) => { put(lo); if (!ok()) return null; while (lo < hi) { const m = (lo + hi + 1) >> 1; put(m); if (ok()) lo = m; else hi = m - 1; } put(lo); return lo; };
-    const K = x => set('--k', x / 100), LH = x => set('--lh', x / 100), Z = x => set('--s', x / 100), M = x => set('--pm', x / 100), S = D ? [...D.querySelectorAll('.jp,.bn4 p,.bn4 small')] : [], clear = () => P.forEach(p => { if (E) E.undo(p); p.style.marginTop = ''; });
-    const side = () => { if (E) S.forEach(p => { E.undo(p); E.fit(p); }); if (D && !inD()) S.forEach(p => { if (E) E.undo(p); }); };   // 옆 칸 글도 본문과 같은 양쪽 맞춤(12/30 20:14 석스님 "오른쪽 아래 글자 정렬 상태")
+    const K = x => set('--k', x / 100), LH = x => set('--lh', x / 100), Z = x => set('--s', x / 100), M = x => set('--pm', x / 100), S = [], clear = () => P.forEach(p => { if (E) E.undo(p); p.style.marginTop = ''; });
+    // 짧은 글에서 긴 낱말이 밀려 낱말 사이가 크게 벌어질 줄이 있으면 신문처럼 글자 단위로 줄을 바꾼다
+    const holed = p => { p.style.wordBreak = ''; p.style.setProperty('text-align', 'left', 'important'); const r = document.createRange(), L = {}; r.selectNodeContents(p); for (const c of r.getClientRects()) { const y = Math.round((c.top + c.height / 2) / 8), k = y in L ? y : y - 1 in L ? y - 1 : y + 1 in L ? y + 1 : y; L[k] = Math.max(L[k] || 0, c.right); }
+      p.style.removeProperty('text-align'); const R = p.getBoundingClientRect(), v = Object.keys(L).map(Number).sort((x, y) => x - y).slice(0, -1); return v.some(k => R.right - L[k] > R.width * .1); };
+    const side = () => { S.length = 0; if (D) S.push(...D.querySelectorAll('.jp,.bn4 p,.bn4 small')); if (E) S.forEach(p => { E.undo(p); p.style.wordBreak = holed(p) ? 'normal' : ''; E.fit(p); }); if (D && !inD()) S.forEach(p => { if (E) E.undo(p); }); };   // 옆 칸 글도 본문과 같은 양쪽 맞춤(12/30 20:14 석스님 "오른쪽 아래 글자 정렬 상태")
     // 글이 짧으면 옆 칸을 넓히고, 옆 칸에 든 것이 적으면(그림 하나, 회사 한 곳) 아래 띠를 옆 칸으로 옮겨 채운다
     const tall = D && getComputedStyle(D).display === 'grid', few = D && T.textContent.length < 850; let top = 125;
     if (few) b.classList.add('few');

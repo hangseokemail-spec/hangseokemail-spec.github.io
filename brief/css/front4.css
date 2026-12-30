@@ -149,7 +149,7 @@ tx-p{display:block}.pg4{--k:1;--lh:1.65;--s:1}
   .pg4 .sd{display:flex;flex-direction:column;gap:12px;min-height:0;min-width:0}
   .pg4 .sd>*{flex:1 1 auto;display:flex;flex-direction:column}.pg4 .sd>.fig{max-height:calc(var(--f)*84px + 90px)}.pg4 .fig .gap{flex:1;grid-auto-rows:minmax(24px,1fr)}.pg4 .fig .sk{flex:1;max-height:96px}.pg4 .fig .sk .t{height:100%;min-height:40px}
   .pg4.few>.mn4{grid-template-columns:1.35fr 1fr}.pg4 .sd{justify-content:space-between}.pg4 .sd>:is(.bn4,.us4:has(li:only-child)){flex:none}/* 옆 칸의 묶음은 모두 같은 모양: 굵은 선, 10px 뒤 이름, 6px 뒤 글, 묶음 사이 14px */.pg4 .sd{gap:14px}.pg4 .sd>.bn4{display:flex;flex-direction:column;gap:14px;border-top:0}.pg4 .sd>.bn4 section,.pg4 .sd>.bn4 section+section{padding:10px 0 0;border-left:0;border-top:2px solid var(--ink)}.pg4 .sd .bn4 p{font-size:calc(15px*var(--s));margin-top:6px}.pg4 .sd .us4 li:first-child{padding-top:6px}
-  .pg4 .sd:has(.bn4)>.fig{max-height:calc(var(--f)*130px + 90px)}.pg4.low>.mn4{padding:8px 0;column-gap:28px;grid-template-columns:2.7fr 1fr}.pg4.solo.low>.mn4{grid-template-columns:1fr}.pg4.low .tx4{column-gap:28px}
+  .pg4 .sd:has(.bn4)>.fig{max-height:calc(var(--f)*150px + 90px)}.pg4 .sd:has(.bn4):has(>.fig)>.us4{flex:none}.pg4 .sd:has(.bn4)>.us4 li+li{margin-top:8px}.pg4 .sd:has(.bn4)>.fig .sk{max-height:130px}.pg4.low>.mn4{padding:8px 0;column-gap:28px;grid-template-columns:2.7fr 1fr}.pg4.solo.low>.mn4{grid-template-columns:1fr}.pg4.low .tx4{column-gap:28px}
   .pg4 .sd :is(ul,ol){flex:1;display:flex;flex-direction:column;justify-content:space-between}
   .pg4.free .mn4{flex:none;grid-template-rows:auto}
 }
