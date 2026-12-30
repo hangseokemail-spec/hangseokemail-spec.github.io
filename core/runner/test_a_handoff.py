@@ -309,7 +309,7 @@ b = H.body(J[0], t('2026-12-31T07:20'), t('2026-12-31T07:20'), t('2027-01-04T20:
 assert len(J) == 10 and '- 실행: B만' in b and 'command/twin/이어받기.md' in b; ok += 1
 # 14) A에 연산이 남아 있어도 B가 하던 일을 잇는 때(12/30)
 d = hub('', twin=True)
-shutil.copyfile(REAL, os.path.join(d, 'core', 'a', 'HANDOFF.json'))
+_h = json.load(open(REAL, encoding='utf-8')); _h['jobs'] += _h.pop('brief_stopped', []); json.dump(_h, open(os.path.join(d, 'core', 'a', 'HANDOFF.json'), 'w', encoding='utf-8'), ensure_ascii=False)   # 멈춘 브리프 몫도 넣어 시험
 use(d, 14, '2026-12-31T06:50:00')
 json.dump({'b_hold': {'since': '2026-12-25T22:15+09:00', 'until': '2026-12-31T07:00+09:00'}}, open(os.path.join(d, 'core', 'a', 'LIMIT.json'), 'w'))
 assert mine('2026-12-31T06:59') == [] and mine('2026-12-31T07:04') == ['20261231-0703-A한도-twin.md']; ok += 1      # 브리프는 A가 하니 안 씀
