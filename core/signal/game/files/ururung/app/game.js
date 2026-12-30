@@ -188,7 +188,7 @@ scene.onBeforeRender=()=>{
  ghostRing.visible=fade>0;ghostRing.material.uniforms.fade.value=fade;
 };
 // 가로 카메라: 땅의 floor 자리를 화면 아래 92%에 맞춰 내려다본다
-const box=new THREE.Box3(),LENS=Math.tan(23*Math.PI/180),LOW=Math.atan(.84*LENS);
+const box=new THREE.Box3(),LENS=Math.tan(23*Math.PI/180),LOW=Math.atan(.84*LENS);let barFor='',barLow=57,padLeft=.42;
 function aim(x,h,z,floor){
  const tilt=Math.atan2(h,z-floor)-LOW;
  want.set(x,h,z);wl.set(x,h-11*Math.sin(tilt),z-11*Math.cos(tilt))
@@ -220,19 +220,33 @@ let orb=0,introTime=0;function camera(dt,snap=false){G.shake=Math.max(0,G.shake-
    const p=m.pos,dx=b.pos.x-p.x,dz=b.pos.z-p.z,k=m.h/1.66;
    // 먼 먹실은 영웅의 크기를 지키면서 망원으로 당긴다
    if(ST.no===6)lens+=clamp((-dz-6)/9,0,1)*(G.mode=='intro'?clamp((introTime-1.45)/.8,0,1):1)*.35;
-   b.tip??=Math.max(...b.cr.map(c=>box.setFromObject(c.m).max.y-c.m.getWorldPosition(ta).y));
-   let top=0;for(const c of b.cr)top=Math.max(top,c.m.getWorldPosition(ta).y);
-   top+=b.tip;b.top=snap||!b.top?top:b.top+(top-b.top)*(1-Math.exp(-dt*(top>b.top?5:.5)));
-   const front=Math.max(1.6,dz+.8),slope=.32,near=6*k,side=(Math.abs(dx)*.45+1.1)/(LENS*cam.aspect*.76);
-   let z=near,hi=16;
+   // 남은 수정의 위끝과 보스 이마를 하나씩 넣어 본다. 몸 앞쪽 수정은 카메라에 가까워 더 높이 보인다
+   // 카메라 바로 앞까지 넘어온 것은 어떻게 해도 못 담으니 뺀다
+   const pts=[[b.y+b.h*.86,dz]];
+   for(const c of b.cr)if(c.on){
+    c.tip??=(box.setFromObject(c.m,true).max.y-c.m.getWorldPosition(ta).y)*1.05;
+    c.m.getWorldPosition(ta);pts.push([ta.y+c.tip*(.68+.35*c.hp/c.max),ta.z-p.z])
+   }
+   // 막대 아래로 조금 비운다. 때리는 순간 화면이 조여드는 만큼도 미리 뺀다
+   const size=X.W+'x'+X.H+document.body.className,q=barFor===size?null:$('#dod').getBoundingClientRect(),low=q&&$('#cr').getBoundingClientRect().bottom;
+   if(low&&q.width){barFor=size;barLow=low;padLeft=(q.left-X.W*.045)/X.W*2-1}
+   const open=1-2*(barLow+6)/X.H,roof=Math.atan(open*LENS/lens*.975);
+   // 보스가 카메라 쪽으로 넘어오면 보스 발보다 영웅을 먼저 지킨다
+   const front=clamp(dz+.8,1.6,2.3),slope=.32,near=6*k,side=(Math.abs(dx)*.45+1.1)/(LENS*cam.aspect*.76);
+   // 화면이 낮으면 막대가 차지하는 몫이 커서 조금 더 물러날 수 있게 한다
+   const most=11.4*Math.max(1,k)*clamp(.74/open,1,1.13);let z=near,hi=most;
    const fits=z=>{
     const h=slope*z,tilt=Math.atan2(h,z-front)-LOW,pull=(lens-1)*Math.hypot(z,h);
-    return Math.atan2(b.top-h-pull*Math.sin(tilt),z-dz+pull*Math.cos(tilt))+tilt<Math.atan(.74*LENS/lens)
+    return pts.every(([y,at])=>at>most-3||z-at>2&&Math.atan2(y-h-pull*Math.sin(tilt),z-at+pull*Math.cos(tilt))+tilt<roof)
    };
    if(!fits(z)){for(let i=0;i<12;i++){const mid=(z+hi)/2;if(fits(mid))hi=mid;else z=mid}z=hi}
-   z=Math.max(z,side,front+2.6)+G.zoom*1.3+(m.st=='ult'?1.6:0);followZ=z;
-   aim(p.x+dx*.45,slope*z,p.z+z,p.z+front);
-   kp=kl=10;
+   z=Math.max(z,Math.min(side,13*k),front+2.6);
+   // 물러날 때는 바로, 다가갈 때는 천천히
+   b.far=snap||!b.far?z:b.far+(z-b.far)*(1-Math.exp(-dt*(z>b.far?26:.9)));
+   z=b.far+G.zoom*1.3+(m.st=='ult'?1.6:0);followZ=z;
+   // 보스가 왼쪽에 있어도 영웅이 오른손 단추 밑으로 밀려가지 않게 한다
+   aim(p.x+Math.max(dx*.45,-padLeft*z*LENS*cam.aspect),slope*z,p.z+z,p.z+front);
+   kp=kl=z>camP.z-p.z+.15?18:10;
    // 등장 연출이 끝나기 전에 싸울 자리로 물러난다
    if(G.mode=='intro'){
     const u=clamp((introTime-1.1)/.95,0,1),a=1-u*u*(3-2*u);
