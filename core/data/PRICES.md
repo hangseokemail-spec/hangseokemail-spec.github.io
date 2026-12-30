@@ -11,7 +11,7 @@
 | Picker | chart-daily 06:35·07:45, chart-api-weekly | 야후 v8 chart query1, 1종목씩 6병렬, 2005~ 증분 | 544 | `$RUNNER_CACHE/chart_px/*.csv` OHLCV+adjclose |
 | Picker 장중 | chart-live 30분마다 | 야후 chart 5m meta, 1종목씩 | 약 100 | `chart/data/live.json` |
 | Picker·Stock 화면 | picker_api `/quote`(1분, 화면이 부를 때만) | 야후 spark 20개 묶음 | 화면 요청 | 메모리 60초 |
-| Stock | stock-data 06:40·16:50·일 07:10 | 야후 v8 query2(+네이버 국내 대체) | 889(미국 246·국내 634·지수 9) | `stock/data/px/*.json` 종가+배당 |
+| Stock | stock-data 06:40·16:50·일 07:10 | 야후 v8 query2(+네이버 국내 대체) | 889(미국 246·국내 634·지수 9) | `stock/data/px/*.json` 종가+배당. 12/28부터 stock-data가 쉬어 prices-kr이 풀에서 잇는다(`stock/tools/from_pool.py`) |
 | TOP100 | top100-daily 06:52, top100-quotes 30분마다 | yfinance(6년치 매번), 토스 보충 | 126+ETF 26 | data 갈래 `hist/*.json`·`quotes.json` |
 | Bridge 모델 | bridge-model 07:25·09:15 | 야후 v8 chart, 1종목씩 차례로 | 수십 | 메모리 |
 | Paper | nd-close(collect_markets) | 야후 v8 range 10d·6mo | 지표 25 | `data/raw/<날짜>/markets.json` |

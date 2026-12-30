@@ -7397,18 +7397,21 @@
    "late_ok_min": 30,
    "cmd": [
     "python3 core/data/pool.py daily --group kr --only-stale",
-    "python3 core/data/pool.py status --hub ."
+    "python3 core/data/pool.py status --hub .",
+    "python3 stock/tools/from_pool.py || echo 'px 잇기 못 함 — 앞 값 그대로'"
    ],
    "timeout_min": 40,
    "commit": {
     "paths": [
      "core/data/prices",
-     "core/data/kiwoom"
+     "core/data/kiwoom",
+     "stock/data/px",
+     "stock/data/universe.json"
     ],
     "message": "공동 시세 풀: {kst_date} {kst_hm} 요약(서버)",
     "theirs": true
    },
-   "note": "O-hq-공동시세풀(12/1): 시세를 한 곳에서 한 번만 — core/data/PRICES.md. 서버 /srv/seoks/data/prices에만 쓰고 허브에는 작은 요약(core/data/prices/status.json)만 — 국내 일봉(Stock 16:50 앞) · O-hq-키움풀(12/3): 국내 일봉에 키움 ka10081(수정주가)을 그림자 원천으로 — 같은 날 종가를 풀과 대조(0.2%), core/data/kiwoom/kr_shadow.json·status.json '키움 일치율'. 키 없거나 실패해도 풀 회차는 그대로(|| echo). 636종목 × 1호출(초당 5건 안) 약 4분 → 한도 40분",
+   "note": "12/31: 받은 풀로 stock/data/px 꼬리를 이음(stock-data가 쉬는 동안 자산관리사 과거 성과가 12/24에 멈춰서, 새로 받는 것 없음) · O-hq-공동시세풀(12/1): 시세를 한 곳에서 한 번만 — core/data/PRICES.md. 서버 /srv/seoks/data/prices에만 쓰고 허브에는 작은 요약(core/data/prices/status.json)만 — 국내 일봉(Stock 16:50 앞) · O-hq-키움풀(12/3): 국내 일봉에 키움 ka10081(수정주가)을 그림자 원천으로 — 같은 날 종가를 풀과 대조(0.2%), core/data/kiwoom/kr_shadow.json·status.json '키움 일치율'. 키 없거나 실패해도 풀 회차는 그대로(|| echo). 636종목 × 1호출(초당 5건 안) 약 4분 → 한도 40분",
    "env_opt": [
     "KIWOOM_APP_KEY",
     "KIWOOM_APP_SECRET"
