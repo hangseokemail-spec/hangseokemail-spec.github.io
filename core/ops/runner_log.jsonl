@@ -27614,3 +27614,15 @@
 {"job": "report-feeds", "asked": "2026-12-30T09:57:13.242211+09:00", "took_back": "2026-12-30T10:01:13+09:00", "why": "home_done"}
 {"job": "seoks-fg", "asked": "2026-12-30T09:57:13.242211+09:00", "took_back": "2026-12-30T10:01:13+09:00", "why": "home_done"}
 {"job": "future-public", "asked": "2026-12-30T09:57:13.242211+09:00", "took_back": "2026-12-30T10:01:13+09:00", "why": "home_done"}
+{"job": "runner-log", "lane": "signal", "why": "queue", "slot": null, "start": "2026-12-30T10:03:32+09:00", "end": "2026-12-30T10:05:28+09:00", "sec": 115, "status": "ok", "pushed": true, "seat": "light2", "rss_mb": 50, "cpu_s": 0.5, "cg_mb": 185}
+{"job": "kis-us-close", "lane": "signal", "why": "queue", "slot": null, "start": "2026-12-30T10:04:10+09:00", "end": "2026-12-30T10:05:34+09:00", "sec": 83, "status": "ok", "pushed": true, "seat": "big", "rss_mb": 44, "cpu_s": 0.4, "cg_mb": 195}
+{"job": "radar-yf", "lane": "signal", "why": "queue", "slot": null, "start": "2026-12-30T09:58:12+09:00", "end": "2026-12-30T10:04:51+09:00", "sec": 399, "status": "ok", "pushed": true, "seat": "home-desktop-knu9eat"}
+{"job": "brief-lock", "lane": "signal", "why": "cron", "slot": "10:05", "start": "2026-12-30T10:05:34+09:00", "end": "2026-12-30T10:05:44+09:00", "sec": 10, "status": "skip", "pushed": false, "seat": "light2", "note": "이미 됨"}
+{"job": "api-exec", "lane": "codex", "why": "cron", "slot": "10:00", "start": "2026-12-30T10:05:37+09:00", "end": "2026-12-30T10:06:02+09:00", "sec": 25, "status": "skip", "pushed": false, "seat": "big", "note": "이미 됨"}
+{"job": "grok-main-pull", "lane": "signal", "why": "cron", "slot": "05:40", "start": "2026-12-30T10:03:27+09:00", "end": "2026-12-30T10:06:15+09:00", "sec": 168, "status": "ok", "pushed": true, "seat": "light", "rss_mb": 43, "cpu_s": 0.2, "cg_mb": 55}
+{"job": "nd-collect", "lane": "paper", "why": "cron", "slot": "04:40", "start": "2026-12-30T10:06:15+09:00", "end": "2026-12-30T10:06:16+09:00", "sec": 1, "status": "skip", "pushed": false, "seat": "big", "note": "이미 됨"}
+{"job": "wealth-book", "lane": "quick", "why": "cron", "slot": "10:05", "start": "2026-12-30T10:06:17+09:00", "end": "2026-12-30T10:06:26+09:00", "sec": 8, "status": "ok", "pushed": false, "seat": "light", "rss_mb": 31, "cpu_s": 0.5, "cg_mb": 208}
+{"job": "seat-lag", "lane": "quick", "why": "cron", "slot": "10:05", "start": "2026-12-30T10:05:45+09:00", "end": "2026-12-30T10:06:34+09:00", "sec": 49, "status": "ok", "pushed": true, "seat": "light2", "rss_mb": 30, "cpu_s": 0.1, "cg_mb": 151}
+{"job": "brief-release", "lane": "signal", "why": "after", "slot": null, "start": "2026-12-30T10:06:37+09:00", "end": "2026-12-30T10:06:42+09:00", "sec": 5, "status": "ok", "pushed": false, "seat": "light2", "rss_mb": 46, "cpu_s": 0.1, "cg_mb": 178}
+{"job": "cover-watch", "asked": "2026-12-30T10:02:55.321955+09:00", "took_back": "2026-12-30T10:05:32+09:00", "why": "no_claim"}
+{"job": "radar-yf", "asked": "2026-12-30T09:57:37.386034+09:00", "took_back": "2026-12-30T10:05:36+09:00", "why": "home_done"}
