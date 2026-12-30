@@ -1,10 +1,16 @@
 #!/usr/bin/env python3
 """상황실 「석스님이 하실 일」에 한 줄 더하고 지우기(12/30). 서버는 프로젝트 스레드가 석스님을 기다리는지 볼 수 없어, 기다리는 스레드가 스스로 적는다.
 
-  python3 core/workroom/todo.py add <번호> "석스님이 하실 일 한 줄" [--url https://... 또는 --where "어디서 하는지"]
+  python3 core/workroom/todo.py add <번호> "석스님이 하실 일 한 줄" [--url https://... 또는 --where "어디서 하는지"] [--check key:openai]
                                              부탁드린 바로 뒤. 같은 번호면 고쳐 쓴다. 줄을 누르면 주소로 간다
   python3 core/workroom/todo.py done <번호>     석스님이 하셨거나 필요 없어졌을 때
   python3 core/workroom/todo.py list
+
+하셨는지 서버가 알 수 있는 일에는 --check를 꼭 붙인다. 1분 안에 저절로 빠진다(core/workroom/extra.py did()).
+  key:<AI 통로의 번호>          그 키로 답이 오면 (openai, google, claude-a)
+  wealth, wealth:one,council    자산관리사에 물어 답을 받으면(one 빠른 답, council 여럿이 의논)
+  ask:<카드 번호>               상황실 카드에 답하시면
+그 밖의 일은 석스님이 화면의 동그라미를 누르면 바로 빠진다. 그래도 하신 것을 알면 done을 부른다.
 
 비공개 장부 seoks-ledger의 command/workroom/todo.json을 갈래와 PR로 고치고 바로 합친다(받아 둔 장부가 없어도 됨. 저장소가 안 열리면 add_repo로 붙인다).
 끝난 일은 done을 부르는 즉시 빠진다. 사흘 동안 다시 적지 않은 줄은 화면에서 숨는다. 비밀값, 종목, 금액, 가족, 건강, 학생 이야기는 제목에 쓰지 않고 '자산관리사에서 확인할 것 하나'처럼 적는다.
@@ -15,11 +21,11 @@ REPO, F = 'hangseokemail-spec/seoks-ledger', 'command/workroom/todo.json'
 ABOUT = '상황실 「석스님이 하실 일」. 허브 core/workroom/todo.py로 고친다'
 
 
-def edit(items, cmd, i, t=None, url=None, at='', where=None):
+def edit(items, cmd, i, t=None, url=None, at='', where=None, check=None):
     """목록에서 번호 i를 더하거나(고쳐 쓰거나) 지운 새 목록. 고쳐 써도 자리는 그대로."""
     if cmd == 'done':
         return [x for x in items if x.get('id') != i]
-    new = {'id': i, 't': t, **({'url': url} if url else {}), **({'where': where} if where else {}), 'at': at}
+    new = {'id': i, 't': t, **({'url': url} if url else {}), **({'where': where} if where else {}), **({'check': check} if check else {}), 'at': at}
     return [new if x.get('id') == i else x for x in items] if any(x.get('id') == i for x in items) else items + [new]
 
 
@@ -38,7 +44,7 @@ def once(a, d):
         old = json.load(f).get('items') or []
     if a.cmd == 'list':
         return '\n'.join(f"{x['id']}  {x['t']}  ({x['at'][5:16]})" for x in old) or '없음'
-    new = edit(old, a.cmd, a.id, a.text, a.url, dt.datetime.now(dt.timezone(dt.timedelta(hours=9))).isoformat(timespec='seconds'), a.where)
+    new = edit(old, a.cmd, a.id, a.text, a.url, dt.datetime.now(dt.timezone(dt.timedelta(hours=9))).isoformat(timespec='seconds'), a.where, a.check)
     if new == old:
         return '바뀐 것 없음(그 번호가 없음)'
     with open(p, 'w', encoding='utf-8') as f:
@@ -53,7 +59,7 @@ def once(a, d):
 
 def main():
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    p.add_argument('cmd', choices=['add', 'done', 'list', 'selftest']); p.add_argument('id', nargs='?'); p.add_argument('text', nargs='?'); p.add_argument('--url'); p.add_argument('--where')
+    p.add_argument('cmd', choices=['add', 'done', 'list', 'selftest']); p.add_argument('id', nargs='?'); p.add_argument('text', nargs='?'); p.add_argument('--url'); p.add_argument('--where'); p.add_argument('--check')
     a = p.parse_args()
     if a.cmd == 'selftest':
         L = edit(edit([], 'add', 'a', '가', at='1'), 'add', 'b', '나', 'https://x', '2')
@@ -61,6 +67,8 @@ def main():
         return print('통과')
     if a.cmd == 'add' and not (a.id and a.text and len(a.text) <= 80 and re.search('[가-힣]', a.text)) or a.cmd == 'done' and not a.id:
         p.error('add는 번호와 80자 안의 우리말 한 줄, done은 번호가 필요합니다')
+    if a.check and not re.fullmatch(r'key:[\w-]+|wealth(:[a-z,]+)?|ask:[\w-]+', a.check):
+        p.error('check는 key:<번호>, wealth, wealth:one,council, ask:<번호> 가운데 하나')
     if a.url and not a.url.startswith('https://'):
         p.error('주소는 https로')
     for k in range(3):   # 여러 스레드가 함께 고쳐 겹치면 새로 읽고 다시 한다

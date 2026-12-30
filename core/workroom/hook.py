@@ -137,7 +137,7 @@ def main():
     now = time.time()
     body = None
     if ev == 'UserPromptSubmit':
-        first = next((ln.strip() for ln in str(h.get('prompt') or '').splitlines() if ln.strip()), '') or '요청 처리'
+        first = next((ln.strip() for ln in str(h.get('prompt') or '').splitlines() if ln.strip() and not ln.strip().startswith('<')), '') or '요청 처리'
         s['text'] = s.get('short') if not s.get('seen') and s.get('short') else first[:80]
         body = {'phase': 'start' if not s.get('seen') else 'doing', 'text': s['text']}
         s['seen'] = 1

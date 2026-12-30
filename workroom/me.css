@@ -103,7 +103,7 @@
 @media (max-width:640px){.src .cn{display:none}}
 /* 이름표가 몰리는 곳에서는 지금 보이는 길의 둘만 이름을 쓰고 나머지는 목표 표식만. 누르면 이름이 나온다 */
 .map:not(.zoom) .ch.mini:not(.sel):not(:hover) .tag{font-size:0!important;padding:2px 5px!important}.map:not(.zoom) .ch.mini:not(.sel):not(:hover) .tag>*{display:none}
-.map:not(.zoom) .ch.mini:not(.sel):not(:hover) .tag::before{font-size:13px;margin:0}.map:not(.zoom) .ch.mini:not(.sel):not(:hover) .tag[data-low]::after{font-size:11px}
+.map:not(.zoom) .ch.mini:not(.sel):not(:hover) .tag::before{font-size:13px;margin:0}
 .map:not(.zoom) .ch.mini.tiny:not(.sel):not(:hover) .tag{padding:0 3px!important;border-radius:5px}.map:not(.zoom) .ch.mini.tiny:not(.sel):not(:hover) .tag::before{font-size:10px}
 /* 낮은 창에서도 넘기는 화살표가 보이게 */
 @media (max-height:860px) and (min-width:901px){.mr:not(.end) li+li{padding-left:19px!important}.mr:not(.end) li+li::before{width:13px!important;left:1px!important}.mr:not(.end) li+li::after{display:block!important;right:auto!important;left:12px!important;top:8.5px!important}}
@@ -140,3 +140,7 @@
 .mr .mav{background-clip:padding-box}
 .mtl{display:flex;flex-direction:column;margin-bottom:-8px}.mtd{color:inherit;text-decoration:none}.mtd :is(b,p){flex:1}.mtd small{display:block;font-size:13px;font-weight:500;letter-spacing:0;line-height:1.35;color:#75685d}.mtd .mgt{font:700 22px/1 var(--F);color:#b8482c}.mtl .mmore{padding:6px 0 8px;border-top:1px solid var(--line);font-size:14px;color:#75685d}
 @media (max-width:900px),(max-aspect-ratio:1/1){.mdo.on{position:relative}.mdo.on::after{content:attr(data-n);position:absolute;top:8px;right:14px;font:800 24px/1.2 var(--F);color:var(--acc)}.mdo.on .mtl{grid-column:1/-1}.mdo.on .mq.mtd{grid-column:1/-1}.mdo.on .mq .mgt{order:-1;align-self:flex-end;margin-bottom:6px}}
+/* 하신 일은 동그라미를 눌러 바로 뺀다(12/30 석스님 "이미 한건 빠르게 사라져야") */
+.mtr{display:flex;align-items:center;min-width:0}.mtr>.mtd{flex:1;min-width:0}.mtl .mtr{border-top:1px solid var(--line)}.mtl .mtr .mq2{border-top:0}
+.mok{flex:none;width:44px;height:44px;margin:0 -2px 0 -11px;padding:0;border:0;background:none;cursor:pointer;display:grid;place-items:center}.mok::before{content:"";width:20px;height:20px;border:2px solid #b8482c;border-radius:50%;box-sizing:border-box;font:800 13px/16px var(--F);text-align:center;color:#fff}.mok:is(:hover,:focus-visible,:active)::before{content:"✓";background:#b8482c}
+@media (max-width:900px),(max-aspect-ratio:1/1){.mdo.on .mtr{grid-column:1/-1}}
