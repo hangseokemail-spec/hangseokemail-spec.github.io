@@ -6,5 +6,9 @@
  "changed": [
   "hangseokemail-spec.github.io@main:core/runner/kick/results-media.txt"
  ],
- "at": "2026-12-30T08:57:08+09:00"
+ "at": "2026-12-30T08:57:08+09:00",
+ "home_failed": "RuntimeError: 끝 코드 1 | 결과 그림·영상 464개 · 새로 올릴 것 0개(0.0MB)\n드라이브 목록을 못 읽음, 지우지 않음",
+ "where": "home-desktop-knu9eat",
+ "start": "2026-12-30T08:57:38+09:00",
+ "sec": 1520
 }
