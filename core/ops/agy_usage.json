@@ -1,17 +1,17 @@
 {
- "at": "2026-12-30T18:18:48+09:00",
+ "at": "2026-12-30T19:34:48+09:00",
  "rows": [
   {
    "group": "Gemini Models",
    "window": "Weekly Limit Remaining",
-   "left_pct": 28.0,
+   "left_pct": 29.0,
    "reset_utc": "2027-01-02T23:29:11Z"
   },
   {
    "group": "Gemini Models",
    "window": "Five Hour Limit Remaining",
-   "left_pct": 60.0,
-   "reset_utc": "2026-12-30T10:15:38Z"
+   "left_pct": 100.0,
+   "reset_utc": "2026-12-30T15:15:38Z"
   },
   {
    "group": "Claude and GPT models",
