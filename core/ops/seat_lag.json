@@ -1,5 +1,5 @@
 {
- "at": "2026-12-30T14:47+09:00",
+ "at": "2026-12-30T14:51+09:00",
  "state": "고장",
  "warn_min": 30,
  "alarm_min": 45,
@@ -9,19 +9,13 @@
    "job": "agy-usage",
    "why": "cron",
    "since": "2026-12-30T13:17+09:00",
-   "min": 90
+   "min": 94
   },
   {
    "job": "report-global",
    "why": "cron",
    "since": "2026-12-30T13:20+09:00",
-   "min": 87
-  },
-  {
-   "job": "filings-pull",
-   "why": "cron",
-   "since": "2026-12-30T14:15+09:00",
-   "min": 32
+   "min": 91
   }
  ],
  "letter_at": "2026-12-30T14:47+09:00"
