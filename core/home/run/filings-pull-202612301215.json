@@ -4,5 +4,9 @@
  "slot": "12:15",
  "slot_date": "2026-12-30",
  "changed": [],
- "at": "2026-12-30T12:16:58+09:00"
+ "at": "2026-12-30T12:16:58+09:00",
+ "home_failed": "RuntimeError: git reset: an editor opened by 'git commit'. Please make sure all processes\nare terminated then try again. If it still fails, a git process\nmay have crashed in this repository earlier:\nremove the file manually to continue.",
+ "where": "home-desktop-knu9eat",
+ "start": "2026-12-30T12:17:23+09:00",
+ "sec": 6
 }
