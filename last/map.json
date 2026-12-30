@@ -1,11 +1,11 @@
 {
- "at": "2026-12-30T15:10:59+09:00",
+ "at": "2026-12-30T20:40:02+09:00",
  "main": true,
- "commit": "9aa5023b3025",
- "hash": "d498720aa917600a",
+ "commit": "0373e1295cfb",
+ "hash": "5135b72e3c10eeb7",
  "ok": true,
- "parts": 6,
+ "parts": 2,
  "ended": true,
- "where": "actions",
+ "where": "home",
  "list": []
 }
