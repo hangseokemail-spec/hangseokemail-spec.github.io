@@ -27,6 +27,96 @@ def post(D, body):
     return B.apply_post(D, B.check_post(json.dumps(body).encode()))
 
 
+def t_edit(tmp):
+    D, L = (os.path.join(tmp, k) for k in ('edit-data', 'edit-ledger'))
+    post(D, {'op': 'account', 'name': 'AAA'})
+    post(D, {'op': 'account', 'name': 'BBB'})
+    base = {'account': 'a1', 'kind': 'edit'}
+    row = {'ticker': 'AAA', 'name': 'AAA', 'cur': 'USD'}
+    v, w = {'qty': 2, 'avg': None}, {'qty': 3, 'avg': 1.23456}
+    add = {**row, 'was': None, 'now': v}
+    cash = {'cur': 'KRW', 'was': 0, 'now': 5}
+    paths = B._paths(D)
+
+    def edit(**kw):
+        return post(D, {**base, **kw})['change']
+
+    def reject(body, conflict=False):
+        before = B._load(paths['mirror']), B._jsonl(paths['ops'])
+        try:
+            edit(**body)
+        except B.Reject as e:
+            ok(not conflict or str(e) == '다른 곳에서 먼저 바뀌었습니다. 새 값을 보고 다시 고쳐 주세요.', '충돌 안내')
+            ok(before == (B._load(paths['mirror']), B._jsonl(paths['ops'])), '거절하면 거울과 작업 줄 불변')
+            return
+        ok(False, '잘못된 편집 거절')
+
+    for bad in ({}, {**add, 'undo': 'a'}, {**add, 'cash': cash}, {**add, 'now': None},
+                {**add, 'cur': 'EUR'}, {**add, 'eid': 'a'}, {**add, 'op': 'ack', 'id': 'a'},
+                *({**add, 'now': x} for x in ({'qty': 1}, {**v, 'avg': 0}, {**v, 'qty': 0},
+                                              {**v, 'qty': True}, {**v, 'avg': '2'}, {**v, 'qty': 1e-9})),
+                *({'cash': {**cash, 'now': x}} for x in (None, -1, float('nan'), False))):
+        reject(bad)
+    first = edit(**add, source='capture')
+    ok(first['source'] == 'edit' and first['edit']['after'] == v, '더하기와 출처')
+    reject(add, True)
+    edit(**{**add, 'ticker': 'BBB', 'name': 'BBB'})
+    qty = edit(**row, was=v, now=w)
+    ok(qty['diff'] == [{'ticker': 'AAA', 'before': 2, 'after': 3}], '수량 고침')
+    reject({'undo': first['eid']}, True)
+    reject({**row, 'was': v, 'now': None}, True)
+    reject({**row, 'cur': 'KRW', 'was': w, 'now': None}, True)
+    avg = edit(**{**row, 'name': 'BBB'}, was=w, now={**w, 'avg': 2})
+    ok(not avg['diff'] and avg['edit']['before']['avg'] == 1.2346 and avg['edit']['name'] == 'AAA', '평단가 네 자리 비교와 이름 보존')
+    reject({'undo': avg['eid'], 'account': 'a2'})
+    undo = edit(undo=avg['eid'])
+    ok(undo['undo_of'] == avg['eid'] and undo['edit']['after'] == avg['edit']['before'], '평단가 복원')
+    reject({'undo': undo['eid']})
+    reject({'undo': avg['eid']})
+    removed = edit(**row, was=w, now=None)
+    ok(removed['diff'][0]['after'] == 0, '빼기')
+    edit(undo=removed['eid'])
+    c = edit(cash=cash)
+    ok(c['edit'] == {'cash': 'KRW', 'before': None, 'after': 5} and not c['diff'], '현금 없음과 0 비교')
+    reject({'cash': cash}, True)
+    edit(cash={'cur': 'USD', 'was': None, 'now': 4})
+    edit(undo=c['eid'])
+    mirror = B._load(paths['mirror'])
+    a = mirror['holdings']['accounts']['a1']
+    ok([r['ticker'] for r in a['holdings']] == ['AAA', 'BBB'] and a['cash'] == {'USD': 4}, '순서와 다른 통화 보존')
+    ops = B._jsonl(paths['ops'])
+    replay = B._empty_book()
+    B._replay(replay, ops)
+    ok(replay['holdings'] == mirror['holdings'] and replay['changes'] == mirror['changes'], '거울 다시 적용')
+    B._replay(replay, ops[2:])
+    ok(replay['holdings'] == mirror['holdings'] and replay['changes'] == mirror['changes'], '편집 일지 중복 재생')
+    old = {**first, 'ts': (B.now() - dt.timedelta(days=8)).isoformat()}
+    recent = B._recent_changes([{'kind': 'replace'}] * 61 + [undo, avg, old])
+    ok(len(recent) == 63 and recent[-2:] == [undo, avg], '최근 60건 뒤에도 일주일 동안 편집과 되돌리기 유지')
+    for op in ops:
+        if op.get('kind') == 'edit':
+            h = {}
+            B.apply_op(h, op, op['at'])
+            prev = json.dumps(h)
+            B.apply_op(h, op, op['at'])
+            ok(prev == json.dumps(h) and 'undo' not in op, '절대값 재적용')
+    ok(B.sync(L, D)[0] == len(ops), '편집 동기화')
+    db = B._db(L)
+    ok(B._load(os.path.join(db, 'holdings.json')) == mirror['holdings'] and
+       B._jsonl(os.path.join(db, 'changes.jsonl'))[::-1] == mirror['changes'], '장부와 거울 일치')
+    day = B._load(B.daily(L, tmp)[0])['accounts']['a1']
+    ok(day['cash_at'] == day['updated'] == ops[-1]['at'], '하루 한 장 현금 확인 시각')
+    for side in ('buy', 'sell'):
+        post(D, {'account': 'a1', 'kind': 'delta', 'trades': [{**row, 'side': side, 'qty': 1}]})
+    reject({'undo': qty['eid']}, True)
+    for kind in ('replace', 'delta'):
+        h = {}
+        op = {'account': 'a1', 'kind': kind, 'source': 'capture', 'rows': [], 'trades': []}
+        B.apply_op(h, {**op, 'cash': {'USD': 4}}, '2026-12-01')
+        B.apply_op(h, op, '2026-12-02')
+        ok(h['accounts']['a1']['cash_at'] == '2026-12-01', '현금 없는 작업은 확인 시각 유지')
+
+
 def t_rules(tmp):
     D = os.path.join(tmp, 'data')
     os.makedirs(D)
@@ -444,6 +534,7 @@ def t_money_exact():
 
 def main():
     with tempfile.TemporaryDirectory() as tmp:
+        t_edit(tmp)
         t_import(tmp)
         t_qa(tmp)
         D = t_rules(tmp)

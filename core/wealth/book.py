@@ -43,7 +43,7 @@ MAX_BODY = 64_000
 MAX_ROWS = 60
 MAX_PER_ACCOUNT = 8          # 석스님 원칙 — 9종목째부터 경고
 DEBOUNCE_MIN = 10            # 10분 안 여러 번 바뀌면 판단 요청 한 번
-SOURCES = ('capture', 'trades', 'message', 'chat', 'app-vault')
+SOURCES = ('capture', 'trades', 'message', 'chat', 'app-vault', 'edit')
 TICKER_RE = re.compile(r'^[A-Za-z0-9가-힣][A-Za-z0-9가-힣._:\-]{0,23}$')
 ACC_RE = re.compile(r'^a\d{1,4}$')
 CUR = ('KRW', 'USD')
@@ -206,6 +206,49 @@ def _line(v):
     return re.sub(r'\s+', ' ', re.sub(r'[\x00-\x1f<>]', ' ', str(v or ''))).strip()
 
 
+def _edit_number(v, digits=None):
+    if type(v) not in (int, float):
+        raise Reject('숫자를 확인해 주세요.')
+    x = _num(v, '편집')
+    if digits is None:
+        return x
+    if round(x, digits) <= 0:
+        raise Reject('수량과 평단가는 0보다 커야 합니다.')
+    return x
+
+
+def _position(v):
+    if v is None:
+        return None
+    if not isinstance(v, dict) or set(v) != {'qty', 'avg'}:
+        raise Reject('수량과 평단가를 확인해 주세요.')
+    return {'qty': _edit_number(v['qty'], 6),
+            'avg': None if v['avg'] is None else round(_edit_number(v['avg'], 4), 4)}
+
+
+def _check_edit(body):
+    acc = body.get('account')
+    if not isinstance(acc, str) or not ACC_RE.fullmatch(acc):
+        raise Reject('계좌를 확인해 주세요.')
+    op = {'op': 'apply', 'account': acc, 'kind': 'edit', 'source': 'edit'}
+    keys = set(body) - {'account', 'kind', 'source'}
+    if keys == {'undo'}:
+        eid = body['undo']
+        if isinstance(eid, str) and re.fullmatch('[0-9a-f]{32}', eid):
+            return {**op, 'undo': eid}
+    elif keys == {'cash'}:
+        c = body['cash']
+        if isinstance(c, dict) and set(c) == {'cur', 'was', 'now'} and c['cur'] in CUR:
+            return {**op, 'cash': {'cur': c['cur'], 'was': None if c['was'] is None else _edit_number(c['was']),
+                                   'now': _edit_number(c['now'])}}
+    elif keys == {'ticker', 'name', 'cur', 'was', 'now'}:
+        if (isinstance(body['ticker'], str) and isinstance(body['name'], str) and body['cur'] in CUR
+                and (body['was'] is not None or body['now'] is not None)):
+            return {**op, 'ticker': _ticker(body['ticker'], '편집'), 'name': _name(_line(body['name'])), 'cur': body['cur'],
+                    'was': _position(body['was']), 'now': _position(body['now'])}
+    raise Reject('고칠 내용을 확인해 주세요.')
+
+
 def check_post(raw):
     """POST /api/wealth/book 본문 검사 → 정리한 작업(op). 틀리면 Reject."""
     try:
@@ -214,6 +257,8 @@ def check_post(raw):
         raise Reject('보낸 모양이 JSON이 아님')
     if not isinstance(body, dict):
         raise Reject('보낸 모양이 틀림')
+    if body.get('kind') == 'edit':
+        return _check_edit(body)
     if body.get('op') == 'ack':   # JUDGE 9절 — 발동한 트리거·알림을 석스님이 '봤음'(하루 한 번 다시 알림을 멈춤)
         rid = str(body.get('id') or '')
         if not re.match(r'^[A-Za-z0-9가-힣._:/\-]{1,96}$', rid):
@@ -273,7 +318,7 @@ def check_post(raw):
     kind = body.get('kind')
     if kind not in ('replace', 'delta'):
         raise Reject('kind는 replace 또는 delta')
-    src = body.get('source') if body.get('source') in SOURCES else ('capture' if kind == 'replace' else 'trades')
+    src = body.get('source') if body.get('source') in SOURCES and body['source'] != 'edit' else ('capture' if kind == 'replace' else 'trades')
     op = {'op': 'apply', 'account': acc, 'kind': kind, 'source': src, 'note': _name(body.get('note'))[:200]}
     if kind == 'replace':
         rows = body.get('rows')
@@ -318,6 +363,83 @@ def _qty_map(rows):
     return {r['ticker']: r['qty'] for r in rows or []}
 
 
+def _resolve_edit(b, op):
+    """거울 잠금 안에서만 이전 값을 견준다. 일지에는 되돌리기도 절대값으로 남긴다."""
+    acc = op['account']
+    a = b['holdings']['accounts'].get(acc) or {}
+    conflict = '다른 곳에서 먼저 바뀌었습니다. 새 값을 보고 다시 고쳐 주세요.'
+    if 'undo' in op:
+        eid = op['undo']
+        changes = [c for c in b.get('changes') or [] if c.get('account') == acc]
+        ch = next((c for c in changes if c.get('eid') == eid and c.get('kind') == 'edit'), None)
+        if not ch or ch.get('undo_of') or any(c.get('undo_of') == eid for c in changes):
+            raise Reject('이 변경은 되돌릴 수 없습니다.')
+        e = ch['edit']
+        op = {**op, 'undo_of': eid}
+        del op['undo']
+        if 'cash' in e:
+            op['cash'] = {'cur': e['cash'], 'was': e['after'], 'now': e['before']}
+        else:
+            # 수량이 우연히 되돌아와도 사이의 매매는 남는다. 양 끝만 빼면 매매 전후 수량이 이어지지 않는다.
+            if ch.get('diff'):
+                later = changes[:changes.index(ch)]
+                undone = {c['undo_of'] for c in later if c.get('undo_of')}
+                if any(d['ticker'] == e['ticker'] for c in later if not c.get('undo_of') and c.get('eid') not in undone
+                       for d in c.get('diff') or []):
+                    raise Reject(conflict)
+            op.update(ticker=e['ticker'], name=e['name'], cur=e['cur'], was=e['after'], now=e['before'])
+            if 'removed' in ch:
+                op['restore'] = ch['removed']
+
+    if 'cash' in op:
+        c = op['cash']
+        current = (a.get('cash') or {}).get(c['cur'])
+        if (current or 0) != (c['was'] or 0):
+            raise Reject(conflict)
+        edit = {'cash': c['cur'], 'before': current, 'after': c['now']}
+    else:
+        rows = a.get('holdings') or []
+        matches = [(i, r) for i, r in enumerate(rows) if r['ticker'].upper() == op['ticker'].upper()]
+        if len(matches) > 1:
+            raise Reject(conflict)
+        row = matches[0][1] if matches else None
+        current = _position({'qty': row['qty'], 'avg': row.get('avg')}) if row else None
+        if current != op['was'] or (row and row['cur'] != op['cur']):
+            raise Reject(conflict)
+        after = op['now']
+        if after is not None and (not current or after['qty'] != current['qty']):
+            after = {**after, 'qty': round(after['qty'], 6)}
+        meta = row or op
+        edit = {'ticker': meta['ticker'], 'name': meta.get('name', ''), 'cur': meta['cur'],
+                'before': current, 'after': after}
+        if row and after is None:
+            op = {**op, 'removed': {'index': matches[0][0], 'row': row}}
+    return {k: op[k] for k in ('op', 'account', 'kind', 'source', 'undo_of', 'removed', 'restore') if k in op} | {
+        'eid': os.urandom(16).hex(), 'edit': edit}
+
+
+def _apply_edit(a, rows, op):
+    e = op['edit']
+    if 'cash' in e:
+        cash = dict(a.get('cash') or {})
+        if e['after'] is None:
+            cash.pop(e['cash'], None)
+        else:
+            cash[e['cash']] = e['after']
+        a['cash'] = cash
+        return
+    i = next((i for i, r in enumerate(rows) if r['ticker'] == e['ticker']), None)
+    if e['after'] is None:
+        if i is not None:
+            rows.pop(i)
+    elif i is not None:
+        rows[i].update(e['after'])
+    elif 'restore' in op:
+        rows.insert(op['restore']['index'], dict(op['restore']['row']))
+    else:
+        rows.append({'ticker': e['ticker'], 'name': e['name'], 'cur': e['cur'], **e['after']})
+
+
 def apply_op(holdings, op, when=None):
     """holdings.json 문서(제자리 고침)에 작업 하나 → (change 한 줄, 경고 목록, 지문 전, 지문 후)."""
     when = when or stamp()
@@ -326,7 +448,10 @@ def apply_op(holdings, op, when=None):
     before = [dict(r) for r in a.get('holdings') or []]
     fp0 = fp_of(before)
     warn = []
-    if op['kind'] == 'replace':
+    if op['kind'] == 'edit':
+        rows = [dict(r) for r in before]
+        _apply_edit(a, rows, op)
+    elif op['kind'] == 'replace':
         merged = {}
         for r in op['rows']:
             t = r['ticker']
@@ -367,10 +492,13 @@ def apply_op(holdings, op, when=None):
         rows = [r for r in rows if float(r.get('qty') or 0) > 1e-9]
         if 'cash' in op:   # 메시지에 예수금이 함께 왔으면 그 값으로
             a['cash'] = {**(a.get('cash') or {}), **op['cash']}
-    for r in rows:
-        r['qty'] = int(r['qty']) if float(r['qty']).is_integer() else round(float(r['qty']), 6)
-        if r.get('avg') is not None:
-            r['avg'] = round(float(r['avg']), 4)
+    if op['kind'] == 'edit' or 'cash' in op:
+        a['cash_at'] = when
+    if op['kind'] != 'edit':
+        for r in rows:
+            r['qty'] = int(r['qty']) if float(r['qty']).is_integer() else round(float(r['qty']), 6)
+            if r.get('avg') is not None:
+                r['avg'] = round(float(r['avg']), 4)
     a['holdings'] = rows
     a['fp'] = fp_of(rows)
     a['updated'] = when
@@ -383,6 +511,8 @@ def apply_op(holdings, op, when=None):
     diff = [{'ticker': t, 'before': q0.get(t, 0), 'after': q1.get(t, 0)} for t in sorted(set(q0) | set(q1)) if q0.get(t, 0) != q1.get(t, 0)]
     change = {'ts': when, 'account': op['account'], 'source': op['source'], 'kind': op['kind'], 'note': op.get('note') or '',
               'diff': diff, 'fp_before': fp0, 'fp_after': a['fp']}
+    if op['kind'] == 'edit':
+        change.update({k: op[k] for k in ('eid', 'edit', 'undo_of', 'removed') if k in op})
     return change, warn, fp0, a['fp']
 
 
@@ -468,6 +598,17 @@ def _empty_book():
             'changes': [], 'judgments': {}, 'alerts': [], 'scoreboard': None, 'synced_at': None}
 
 
+def _recent_changes(newest_first):
+    """최근 60건과 일주일 안의 편집부터 지금까지 사이의 매매를 거울에 남긴다."""
+    cutoff = (now() - dt.timedelta(days=7)).timestamp()
+    changes = list(newest_first)
+    for i in range(len(changes) - 1, 59, -1):
+        c = changes[i]
+        if c.get('kind') == 'edit' and _secs(c.get('ts')) >= cutoff:
+            return changes[:i + 1]
+    return changes[:60]
+
+
 def read_book(data):
     """GET /api/wealth/book — 거울을 그대로(없으면 빈 장부)."""
     b = _load(_paths(data)['mirror'])
@@ -531,7 +672,7 @@ def apply_post(data, op):
             fp0 = ''
             acc, how, ch = import_op(b, op, t)
             fp0 = ch['fp_before']
-            b['changes'] = ([ch] + list(b.get('changes') or []))[:60]
+            b['changes'] = _recent_changes([ch, *(b.get('changes') or [])])
             _append(P['ops'], {**op, 'at': t})
             _write(P['mirror'], b)
             if fp0 != ch['fp_after']:
@@ -547,8 +688,10 @@ def apply_post(data, op):
             return {'ok': True, 'account': a, 'new': new}
         if not any(x.get('id') == op['account'] for x in b['accounts'].get('accounts') or []):
             raise Reject('장부에 없는 계좌 — 계좌를 먼저 더해 주세요')
+        if op['kind'] == 'edit':
+            op = _resolve_edit(b, op)
         change, warn, fp0, fp1 = apply_op(b['holdings'], op, t)
-        b['changes'] = ([change] + list(b.get('changes') or []))[:60]
+        b['changes'] = _recent_changes([change, *(b.get('changes') or [])])
         _append(P['ops'], {**op, 'at': t})
         _write(P['mirror'], b)
         if fp0 != fp1:
@@ -617,7 +760,7 @@ def build_mirror(L):
     db = _db(L)
     return {'v': 1, 'accounts': _load(os.path.join(db, 'accounts.json'), {'v': 1, 'accounts': []}),
             'holdings': _load(os.path.join(db, 'holdings.json'), _empty_book()['holdings']),
-            'changes': list(reversed(_jsonl(os.path.join(db, 'changes.jsonl'), tail=60))),
+            'changes': _recent_changes(reversed(_jsonl(os.path.join(db, 'changes.jsonl')))),
             'judgments': _judgments(L), 'alerts': list(reversed(_jsonl(os.path.join(L, 'wealth', 'alerts.jsonl'), tail=30))),
             'scoreboard': _scoreboard(L), 'triggers': _triggers(L), 'acks': _acks(L), 'qa': _qa(L),
             'actions': list(reversed(_jsonl(os.path.join(L, 'wealth', 'actions.jsonl'), tail=50))), 'perf': _perf(L), 'cal': _load(os.path.join(L, 'wealth', 'cal.json')), 'etf_look': _etf_look(L), 'ma_levels': _ma_levels(L), 'screen': _screen(L), 'look': _look(L), 'port_split': _port_split(),
@@ -762,8 +905,10 @@ def _replay(doc, ops):
             elif op.get('op') == 'account':
                 add_account(doc['accounts'], op)
             elif op.get('op') == 'apply':
+                if op.get('eid') and any(c.get('eid') == op['eid'] for c in doc['changes']):
+                    continue
                 ch, _, _, _ = apply_op(doc['holdings'], op, op.get('at'))
-                doc['changes'] = ([ch] + doc['changes'])[:60]
+                doc['changes'] = _recent_changes([ch, *doc['changes']])
             elif op.get('op') == 'ack':
                 doc.setdefault('acks', {})[op['id']] = op.get('at')
             elif op.get('op') == 'action':
@@ -778,7 +923,7 @@ def _replay(doc, ops):
                         q.update({k: v for k, v in op['set'].items() if k in QA_UPD_KEYS})
             elif op.get('op') == 'import':
                 _, _, ch = import_op(doc, op, op.get('at'))
-                doc['changes'] = ([ch] + doc['changes'])[:60]
+                doc['changes'] = _recent_changes([ch, *doc['changes']])
         except Exception:
             pass
 
@@ -1261,7 +1406,8 @@ def daily(L, hub, date=None):
             else:
                 miss += 1
             rows.append(r)
-        out['accounts'][acc] = {'fp': a.get('fp'), 'holdings': rows, 'cash': a.get('cash') or {}, 'value_by_cur': val, **({'updated': a['updated']} if a.get('updated') else {})}   # 현금을 알려 주신 때 — 없으면 acct.cash_said가 아침 9시로 봐서, 산 뒤에 알려 주신 현금을 옛것으로 버림
+        out['accounts'][acc] = {'fp': a.get('fp'), 'holdings': rows, 'cash': a.get('cash') or {}, 'value_by_cur': val,
+                                **{k: a[k] for k in ('updated', 'cash_at') if a.get(k)}}
     p = os.path.join(_db(L), 'daily', f'{date}.json')
     os.makedirs(os.path.dirname(p), exist_ok=True)
     with open(p, 'w', encoding='utf-8') as f:

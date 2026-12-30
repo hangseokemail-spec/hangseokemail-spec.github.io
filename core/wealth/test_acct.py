@@ -21,6 +21,41 @@ def ok(name, cond, got=''):
         raise SystemExit(f'실패: {name} {got}')
 
 
+def test_edit_cash():
+    with tempfile.TemporaryDirectory() as L:
+        db = A.BK._db(L)
+        h = {}
+        t0, t1 = '2026-12-12T10:00+09:00', '2026-12-13T10:00+09:00'
+        row = {'ticker': 'AAA', 'name': 'AAA', 'cur': 'USD'}
+        v = {'qty': 1, 'avg': None}
+        A.BK.apply_op(h, {'account': 'a1', 'kind': 'replace', 'source': 'capture',
+                          'rows': [{**row, **v}], 'cash': {'USD': 3}}, t0)
+        path = os.path.join(db, 'holdings.json')
+        A.BK._write(path, h)
+        A.BK.daily(L, L, t0[:10])
+        op = A.BK.check_post(json.dumps(dict(row, account='a1', kind='edit', was=v, now={**v, 'qty': 2})))
+        ch = A.BK.apply_op(h, A.BK._resolve_edit({'holdings': h}, op), t1)[0]
+        A.BK._write(path, h)
+        A.BK.daily(L, L, t1[:10])
+        said = A.cash_said(L, 'a1')
+        ok('현금을 다시 확인한 때마다 한 번만', [t for t, c in said] == [A.D.ts_of(t0), A.D.ts_of(t1)] and not A.cash_said(L, 'a1', True))
+        day = t1[:10]
+        ctx = {'cells': {'US': [(day, day)], 'KR': [(day, day)]}, 'fxs': {day: 2}, 'now': NOW,
+               'bars': {'AAA': {day: {'c': 4}}}, 'books': {'a1': {'steps': [(A.D.ts_of(t1),)]}}}
+        ok('수량 편집 뒤 현금을 포함한 총액', A.worth(L, 'a1', ctx) == 22)
+        with open(os.path.join(db, 'changes.jsonl'), 'w', encoding='utf-8') as f:
+            for c in (ch, {**ch, 'eid': 'b', 'undo_of': ch['eid']}):
+                print(json.dumps(c), file=f)
+        ok('되돌린 두 줄은 보유 이력에서 제외', A.last_held(L, 'a1') is None and not A.had_since(L, 'a1', t0, 'AAA'))
+        for p in (path, os.path.join(db, 'daily', day + '.json')):
+            h['accounts']['a1'].pop('cash_at', None)
+            A.BK._write(p, h)
+        ok('확인 시각 없는 옛 기록은 되풀이', len(A.cash_said(L, 'a1', True)) == 2 and A.worth(L, 'a1', ctx) is None)
+
+
+test_edit_cash()
+
+
 def us_days(a, n):
     d, out = dt.date.fromisoformat(a), []
     while len(out) < n:

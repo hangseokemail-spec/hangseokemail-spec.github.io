@@ -13,17 +13,17 @@ import { valuate, mergeByKey, riskCheck, toBacktestAssets, ensureKrAll, matchNam
 import { dayToYmd } from '../stock/js/core/dates.js';
 import { fmtMoney, fmtPrice, fmtPct, esc } from '../stock/js/ui/format.js';
 import { roles, callClaude, escalate, tech, fundamentals, sentiment, twins } from './brain.js?v=20261230m';
-import { BOOK, getBook, warmBook, postBook, flushOutbox, accountsFromBook, topLines, judgeCard, bindJudgeCard, historyHtml, renderBacktestIn, enablePush, pushState, alertsHtml, fmtWhen, markSeenJ, askHtml, sendAsk, getAsk } from './book.js?v=20261230p';
+import { BOOK, getBook, warmBook, postBook, flushOutbox, accountsFromBook, topLines, judgeCard, bindJudgeCard, historyHtml, renderBacktestIn, enablePush, pushState, alertsHtml, fmtWhen, markSeenJ, askHtml, sendAsk, getAsk } from './book.js?v=20261231e';
 import { dividendForecast } from '../stock/js/core/holdings.js';
-import { judgmentFor, judgeTab, bindJudgeTab, pickTab, bindBt, actTab, bindActTab, mixHtml, overlapLine, weeklyCheck, divBars, donutHtml, divPanel, refreshAct, refreshPick, stanceBand } from './panels.js?v=20261231a';
+import { judgmentFor, judgeTab, bindJudgeTab, pickTab, bindBt, actTab, bindActTab, mixHtml, overlapLine, weeklyCheck, divBars, donutHtml, divPanel, refreshAct, refreshPick, stanceBand } from './panels.js?v=20261231e';
 import { duelScreen, VIEWS } from './duel.js?v=20261224f';
-import { askMode, askScreen, bindAsk, showAsk } from './today.js?v=20261231a';
-import { renderPb, gateOf, pbState } from './pb.js?v=20261225g';
-import { renderLook } from './look.js?v=20';
+import { askMode, askScreen, bindAsk, showAsk } from './today.js?v=20261231e';
+import { renderPb, gateOf, pbState } from './pb.js?v=20261231e';
+import { renderLook } from './look.js?v=20261231e';
 import { pull as pullLive, live, ysym } from './live.js?v=20261225b';
 import { mkOf, isOpen, every, goodFx, prevDay, closeOn, assetOf, stampOf } from './total.js?v=20261225b';
 import { watchCos } from './colink.js?v=20261211b';
-import { perfStrip, bindPerf, calStrip, bindCal, bindCheck, bindCrisis } from './extra.js?v=20261225b';
+import { perfStrip, bindPerf, calStrip, bindCal, bindCheck, bindCrisis } from './extra.js?v=20261231e';
 
 const WKEY = 'ss.wealth';
 PERSONAL.add(WKEY);
@@ -943,11 +943,36 @@ const nameOfK = (k) => D.accounts.flatMap((x) => x.holdings || []).find((h) => h
 const noBook = () => `<p class="note warn">장부에 연결하지 못했어요${BOOK.err ? `(${esc(BOOK.err)})` : ''} — 계좌 탭에서 장부를 먼저 연결해 주세요.</p>`;
 const EARN = {};
 function earnOfSync(k) { if (!(k in EARN)) { EARN[k] = ''; earnDate(k).then((d) => { EARN[k] = d ? d.replace('(미국 날짜)', '').trim() : ''; const el = $(`tr.jrow[data-k="${CSS.escape(k)}"] td[data-l="다음 확인"]`); if (el && el.textContent === '–' && EARN[k]) el.textContent = `실적 ${EARN[k]}`; }).catch(() => {}); } return EARN[k] ? `실적 ${EARN[k]}` : ''; }
-/* 모두 팔아 비어 있어도 정리에 살 종목(plan)이 있거나 추천이 있으면 빼지 않는다(12/24) */
-const frontAccs = () => D.accounts.filter((a) => hasAny(a) || !!BOOK.data?.screen?.accounts?.[a.id]?.plan || arr(BOOK.data?.perf?.acct?.accounts?.[a.id]?.rec?.rows).length > 0);
+/* 마지막 종목을 뺀 계좌에서도 되돌리기와 더하기를 쓸 수 있다. */
+const frontAccs = () => D.accounts.filter((a) => a.server || hasAny(a) || !!BOOK.data?.screen?.accounts?.[a.id]?.plan || arr(BOOK.data?.perf?.acct?.accounts?.[a.id]?.rec?.rows).length > 0);
+let editingBook = false;
+async function editBook(body) {
+  if (editingBook) throw new Error('저장 중입니다. 잠시만 기다려 주세요.');
+  editingBook = true;
+  try {
+    const result = await postBook(body);
+    if (!await syncBook()) {
+      /* 저장은 끝났으므로 다시 보내지 않는다. 방금 받은 계좌만 갱신한다. */
+      const b = BOOK.data;
+      if (!b || !result.holdings || !result.change) throw new Error('저장했습니다. 장부를 다시 열어 확인해 주세요.');
+      b.holdings.accounts[body.account] = result.holdings;
+      b.changes = [result.change, ...(b.changes || []).filter(c => c.eid !== result.change.eid)];
+      const a = accOf(body.account), saved = accountsFromBook(b).find(x => x.id === body.account);
+      if (a && saved) { Object.assign(a, saved, { cur: a.cur }); saveD(); }
+    }
+    return result;
+  } catch (e) {
+    if (e.status) await syncBook().catch(() => {});
+    throw e;
+  } finally {
+    editingBook = false;
+    if (LOOK.includes(tab)) renderFour();
+  }
+}
 /* 금액은 만 원까지. 만 원 아래는 원 단위로 */
 const wonTxt = (v) => { const m = Math.round(Math.abs(v) / 1e4), s = v < 0 ? '−' : '', n = (x) => x.toLocaleString('ko-KR'); return Math.abs(v) < 1e4 ? `${s}${n(Math.round(Math.abs(v)))}원` : m >= 1e4 ? `${s}${n(Math.floor(m / 1e4))}억${m % 1e4 ? ` ${n(m % 1e4)}만` : ''} 원` : `${s}${n(m)}만 원`; };
 const fourCtx = () => ({
+  edit: editBook, search: q => searchAssets(q, 5),
   accounts: frontAccs(), rowsOf: (id) => view(id).rows, totals, won: wonTxt, nameK: duelName, stance: STANCE, toast, fp: fpOf,
   asset, divs: divFc, perfs: async (id) => ({ me: await periodPerf(view(id).rows, [1, 3, 5]), spy: await benchPerf('SPY', [1, 3, 5]) }),
   post: async (body) => { const r = await postBook(body), B = BOOK.data; if (B && r.answers) B.answers = r.answers; if (B && r.fills) B.fills = r.fills; if (body.kind) { await syncBook().catch(() => {}); D = loadD(); } },
