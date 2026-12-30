@@ -45,7 +45,7 @@ class T(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         global COOKIE
-        env = {k: v for k, v in os.environ.items() if not k.startswith('ANTHROPIC')} | {'ANTHROPIC_BASE_URL': 'http://127.0.0.1:9'}
+        env = {k: v for k, v in os.environ.items() if not k.startswith('ANTHROPIC')} | {'ANTHROPIC_BASE_URL': 'http://127.0.0.1:9', 'SEOKS_AI_GATE': 'http://127.0.0.1:9'}
         cls.log = open(os.path.join(D, 'log'), 'w')
         os.makedirs(os.path.join(D, 'led'))
         cls.srv = subprocess.Popen([sys.executable, '-I', os.path.join(HUB, 'core', 'radar', 'qa_api.py'), '--ledger', os.path.join(D, 'led'),
@@ -92,13 +92,13 @@ class T(unittest.TestCase):
         # 컴퓨터가 꺼져 있고 API도 안 됨: 질문을 잃지 않고 기다림
         q = call('/wealth/ask', {'q': 'QQQ 더 살까?', 'mode': 'council'})[1]
         g = self.wait(q['id'])
-        self.assertEqual((g['status'], g['note']), ('대기', '서버에서도 답을 받지 못했어요. 컴퓨터가 켜지면 다시 답해 드려요'))
+        self.assertEqual((g['status'], g['note']), ('대기', '컴퓨터가 꺼졌고 서버의 AI도 막혀 있어요. 풀리는 대로 이어서 답해 드려요'))
         self.assertEqual(call('/wealth/desk/ask', {'prompt': 'x'}, self.relay)[0], 503)
         # 컴퓨터가 켜지면 스스로 이어서 셋이 답함
         threading.Thread(target=W.loop, args=('집 PC',), daemon=True).start()
         time.sleep(1.5)
         self.assertTrue(W.alive())
-        self.assertEqual(call('/wealth/desk/state')[1], {'ok': True, 'online': True, 'where': ['집 PC'], 'ais': ['오퍼스', '아스트라', '네온']})
+        self.assertEqual(call('/wealth/desk/state')[1], {'ok': True, 'online': True, 'where': ['집 PC'], 'ais': ['오퍼스', '아스트라', '네온'], 'server': ''})
         g = self.wait(q['id'])
         self.assertEqual((g['status'], g['via'], [c['model'] for c in g['answer']['council']]), ('답함', 'sub', ['오퍼스', '아스트라', '네온']))
         # 빠른 답은 하나만
@@ -127,6 +127,37 @@ class T(unittest.TestCase):
         log = open(os.path.join(D, 'log'), encoding='utf-8').read()
         self.assertNotIn('QQQ 더', log)
         self.assertNotIn(self.key, log)
+
+    def test_two(self):
+        """집이 먼저, 못 답하거나 꺼지면 노트북. 늦게 온 집의 답은 버림."""
+        import desk as DK
+        d = tempfile.mkdtemp()
+        json.dump({'집': {'role': 'work'}, '노트북': {'role': 'work', 'rank': 2}}, open(os.path.join(d, 'desk_keys.json'), 'w'))
+        K, on, res = DK.Desk(d), {'ais': {'astra': {'ok': True, 'score': 1}}}, {}
+        K.take('집', on, 0), K.take('노트북', on, 0)
+        go = lambda k: (threading.Thread(target=lambda: res.update({k: K.ask('astra', 's', 'p', timeout=60)}), daemon=True).start(), time.sleep(0.2))
+        ok = lambda j, t: {'id': j['id'], 'ok': True, 'text': t}
+        go('a')
+        self.assertIsNone(K.take('노트북', on, 0.3))       # 집에 양보
+        j = K.take('집', on, 1)
+        self.assertIsNone(K.take('노트북', on, 0.2))       # 두 곳이 겹치지 않음
+        K.done('집', {'id': j['id'], 'ok': False, 'error': '한도'})
+        time.sleep(0.2)
+        self.assertIsNone(K.take('집', on, 0.2))
+        j2 = K.take('노트북', on, 1)
+        self.assertFalse(K.done('집', ok(j, '늦은 답')))
+        self.assertTrue(K.done('노트북', ok(j2, '노트북 답')))
+        time.sleep(0.2)
+        self.assertEqual((res['a'][0], res['a'][1]['device']), ('노트북 답', '노트북'))
+        go('b')
+        j = K.take('집', on, 1)
+        K.seen['집']['t'] -= 99                            # 답하던 집이 꺼짐
+        time.sleep(1.3)
+        j2 = K.take('노트북', on, 1)
+        self.assertFalse(K.done('집', ok(j, '늦은 답')))
+        K.done('노트북', ok(j2, '이어 받음'))
+        time.sleep(0.2)
+        self.assertEqual(res['b'][0], '이어 받음')
 
     def test_forget(self):
         cid, home = '85d8a950-2ffd-4f4b-b0a9-719e1da45b29', tempfile.mkdtemp()

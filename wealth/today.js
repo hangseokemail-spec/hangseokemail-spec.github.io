@@ -4,7 +4,7 @@
    줄 중간 주석은 쓰지 않는다(블록 주석만). */
 import { esc } from '../stock/js/ui/format.js';
 import { BOOK, splitsOf, splitHtml } from './book.js?v=20261230p';
-import { answerCard } from './panels.js?v=20261230m';
+import { answerCard } from './panels.js?v=20261231a';
 
 const $ = (s, r = document) => r.querySelector(s);
 const arr = (x) => (Array.isArray(x) ? x : x ? [x] : []);
@@ -143,9 +143,9 @@ function ansHtml(q) {
 /* 12/30 07:10 석스님 "질문에 내가 선택하게 해줘. 단일, 협의체 뭐 이런 류의 버튼" — 고른 것은 다음에도 그대로 */
 const MODES = [['one', '빠른 답'], ['council', '여럿이 의논']];
 export const askMode = () => { try { return localStorage.getItem('wealth.askMode') === 'one' ? 'one' : 'council'; } catch { return 'council'; } };
-let DESK = null; /* {online, ais} 지금 답할 수 있는 길(서버 /api/wealth/desk/state) */
+let DESK = null; /* {online, server} 지금 답할 길과 컴퓨터가 꺼졌을 때 답할 AI(서버 /api/wealth/desk/state) */
 const modeSay = () => { const one = askMode() === 'one';
-  if (DESK && !DESK.online) return `컴퓨터가 꺼져 서버의 오퍼스${one ? '가' : ' 둘이'} 답합니다.`;
+  if (DESK && !DESK.online) return DESK.server ? `컴퓨터가 꺼져 서버의 ${DESK.server}${one ? '가' : ' 둘이'} 답합니다.` : '컴퓨터가 꺼졌고 서버의 AI도 막혀 있습니다. 물어보시면 풀리는 대로 답합니다.';
   return one ? 'AI 하나가 답해 더 빨리 끝납니다.' : '오퍼스, 아스트라, 네온이 따로 보고 하나로 모읍니다. 더 오래 걸립니다.'; };
 const modeHtml = () => `<div class="td-mode" id="tdM" role="group" aria-label="답하는 방식">${MODES.map(([k, n]) => `<button type="button" data-m="${k}" aria-pressed="${k === askMode()}">${n}</button>`).join('')}</div><p class="td-cap" id="tdMs" aria-live="polite">${modeSay()}</p>`;
 export function askScreen(qa) {
@@ -166,6 +166,6 @@ export function bindAsk(box, qa) {
     else if (d.q) { A.sel = d.q; const y = $('#tdQ', box).scrollTop; list(); $('#tdQ', box).scrollTop = y; ans(); $('#tdA', box).scrollTop = 0; if (innerWidth <= 900) $('#tdA', box).scrollIntoView({ behavior: 'smooth' }); }
   });
   if (!DESK || Date.now() - DESK.t > 6e4) { DESK = { ...(DESK || { online: true }), t: Date.now() };
-    fetch('/api/wealth/desk/state', { cache: 'no-store' }).then((r) => (r.ok ? r.json() : null)).then((j) => { if (!j) return; DESK = { online: !!j.online, t: Date.now() }; const el = $('#tdMs'); if (el) el.textContent = modeSay(); }).catch(() => {}); }
+    fetch('/api/wealth/desk/state', { cache: 'no-store' }).then((r) => (r.ok ? r.json() : null)).then((j) => { if (!j) return; DESK = { online: !!j.online, server: j.server || '', t: Date.now() }; const el = $('#tdMs'); if (el) el.textContent = modeSay(); }).catch(() => {}); }
   $('#tdF', box).oninput = (e) => { A.find = e.target.value; redo(); };
 }

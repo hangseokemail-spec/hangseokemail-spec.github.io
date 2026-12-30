@@ -8,12 +8,14 @@ qa_api.py(127.0.0.1:8830)가 불러 쓴다. 표준 라이브러리만, 키 없�
   POST /api/wealth/desk/ask   {system, prompt}     서버 안의 다른 프로그램(결)이 석스님 몫을 부탁. 클로드만
   GET  /api/wealth/desk/state                      화면용(잠금 쿠키): 지금 어느 길로 답하나
 앞의 셋은 Authorization: Bearer <열쇠>. 서버에는 열쇠의 sha256만 둔다(<자료 폴더>/.state/desk_keys.json, 이름마다 role work|ask).
+컴퓨터가 여럿이면 rank가 작은 쪽이 먼저 집고(없으면 1), 꺼지거나 못 답하면 다음 컴퓨터가 잇는다(12/31 석스님 "노트북에서도 답하게 해줘", 순위를 정해 되는 곳이 답하게).
 """
 import datetime as dt, hashlib, hmac, json, os, secrets, threading, time
 
 KST = dt.timezone(dt.timedelta(hours=9))
 HOLD_S = 20          # 일이 없을 때 물고 있는 시간
 ALIVE_S = 35         # 이 안에 소식이 있으면 켜진 컴퓨터
+YIELD_S = 4          # 순위가 낮은 컴퓨터가 윗 순위에게 양보하는 시간
 PICK_S = 25          # 아무도 안 집으면 포기하는 시간(집은 뒤에는 timeout을 따른다)
 AIS = ('claude', 'astra', 'neon')
 NAME = {'claude': '오퍼스', 'astra': '아스트라', 'neon': '네온'}
@@ -47,6 +49,13 @@ class Desk:
                 hit = name
         return hit
 
+    def rank(self, name):
+        try:
+            with open(self.p, encoding='utf-8') as f:
+                return int(json.load(f)[name].get('rank') or 1)
+        except (OSError, ValueError, KeyError, TypeError):
+            return 9
+
     # ── 켜진 컴퓨터와 남은 연산
     def _live(self):
         t = time.time()
@@ -61,6 +70,10 @@ class Desk:
                     if x.get('ok'):
                         out[a] = max(out.get(a, 0), float(x.get('score') or 0))
             return out
+
+    def _can(self, j, ai):
+        """그 일을 맡을 수 있는 켜진 컴퓨터(이미 못 답한 곳은 뺌)."""
+        return {d: v for d, v in self._live().items() if d not in j['no'] and v['ais'].get(ai, {}).get('ok')}
 
     def order(self, skip=()):
         a = self.ais()
@@ -78,48 +91,60 @@ class Desk:
         if ai not in self.ais():
             raise DeskError(f'{NAME.get(ai, ai)}를 부를 수 있는 컴퓨터가 없음')
         jid = secrets.token_hex(8)
-        j = {'id': jid, 'ai': ai, 'system': system, 'prompt': prompt, 'timeout': int(timeout), 'images': images or [], 'dev': None, 'res': None}
+        j = {'id': jid, 'ai': ai, 'system': system, 'prompt': prompt, 'timeout': int(timeout), 'images': images or [], 'dev': None, 'res': None,
+             'no': set(), 'at': time.time()}
         t0 = time.time()
         with self.cv:
             self.jobs[jid] = j
             self.cv.notify_all()
             try:
-                while j['res'] is None:
-                    t = time.time() - t0
-                    if j['dev'] is None and t > PICK_S:
+                while True:
+                    r, dev, t = j['res'], j['dev'], time.time() - j['at']
+                    if r and r.get('ok') and str(r.get('text') or '').strip():
+                        break
+                    if r:
+                        bad = f"{NAME[ai]}: {str(r.get('error') or '빈 답')[:200]}"
+                    elif dev is None and t > PICK_S:
                         raise DeskError('컴퓨터가 일을 집지 않음')
-                    if t > timeout + PICK_S:
+                    elif t > timeout + PICK_S:
                         raise DeskError('시간 넘김')
-                    if j['dev'] and j['dev'] not in self._live():
-                        raise DeskError('답하던 컴퓨터가 꺼짐')
-                    self.cv.wait(1)
+                    elif dev and dev not in self._live():
+                        bad = '답하던 컴퓨터가 꺼짐'
+                    else:
+                        self.cv.wait(1)
+                        continue
+                    j['no'].add(dev)         # 다음 순위 컴퓨터에 넘김. 앞 컴퓨터가 뒤늦게 답해도 받지 않아 답은 하나뿐
+                    if not self._can(j, ai) or time.time() - t0 > timeout * 0.6:
+                        raise DeskError(bad)
+                    j.update(dev=None, res=None, at=time.time())
+                    self.cv.notify_all()
             finally:
                 self.jobs.pop(jid, None)
-        r = j['res']
-        if not r.get('ok') or not str(r.get('text') or '').strip():
-            raise DeskError(f"{NAME[ai]}: {str(r.get('error') or '빈 답')[:200]}")
         return r['text'], {'ai': ai, 'model': str(r.get('model') or '')[:60], 'sec': round(time.time() - t0, 1), 'device': j['dev']}
 
     def take(self, dev, body, hold=HOLD_S):
+        rank = self.rank(dev)
         ais = {a: x for a, x in (body.get('ais') or {}).items() if a in AIS and isinstance(x, dict)}
         busy = body.get('busy') is True          # 자리가 다 찼다는 살아 있음 알림
         with self.cv:
             fresh = dev not in self._live()
-            self.seen[dev] = {'t': time.time(), 'ais': ais, 'kind': str(body.get('kind') or '컴퓨터')[:20]}
+            self.seen[dev] = {'t': time.time(), 'ais': ais, 'rank': rank, 'kind': str(body.get('kind') or '컴퓨터')[:20]}
         if fresh and self.wake:
             threading.Thread(target=self.wake, daemon=True).start()
         end = time.time() + (0 if busy else hold)
         with self.cv:
             while not busy:
                 for j in self.jobs.values():
-                    if j['dev'] is None and ais.get(j['ai'], {}).get('ok'):
+                    if j['dev'] is None and dev not in j['no'] and ais.get(j['ai'], {}).get('ok'):
+                        if time.time() - j['at'] < YIELD_S and any(v['rank'] < rank for v in self._can(j, j['ai']).values()):
+                            continue
                         j['dev'] = dev
                         self.seen[dev]['t'] = time.time()
                         return {k: j[k] for k in ('id', 'ai', 'system', 'prompt', 'timeout', 'images')}
                 left = end - time.time()
                 if left <= 0:
                     break
-                self.cv.wait(min(left, 5))
+                self.cv.wait(min(left, 1 if any(j['dev'] is None for j in self.jobs.values()) else 5))
                 self.seen[dev]['t'] = time.time()
         return None
 
