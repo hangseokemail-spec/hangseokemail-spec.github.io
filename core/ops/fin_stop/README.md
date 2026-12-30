@@ -15,7 +15,6 @@
 | fv-insider | 임원 매매는 fh-weekly가 받음 |
 | earnings-watch | 공시는 filings-pull이 받음 |
 | feed-reports, core-reports, tg-getfeed | 리포트는 report-pick이 하루 5~7편 고름 |
-| macro-eia | 미국 에너지정보청이 서버를 막음(403) |
 | etf-funetf-rise | 그쪽이 자동 수집을 막음. RISE 보유는 rise-relay와 ETFro로 받음 |
 | kr-stocks-daily | 국내 전 종목. 쓰는 앱이 없음 |
 | prices-live, alpaca-live, toss-us-live 등 장중 시세 | 켜 둔 앱 가운데 읽는 곳이 없음 |

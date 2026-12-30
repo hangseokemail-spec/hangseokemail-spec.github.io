@@ -28,7 +28,10 @@ E.time.sleep = lambda s: None
 _cur, E.current = E.current, (lambda *a, **k: False)   # 아래 시험은 받기 결과만 봄
 
 
-def run(env, get=None, leaf_fail=()):
+_hub = E.hub_rows
+
+
+def run(env, get=None, leaf_fail=(), hub=None):
     for n in E.NAMES:
         os.environ.pop(n, None)
     os.environ.update(env)
@@ -37,9 +40,9 @@ def run(env, get=None, leaf_fail=()):
         if sid in leaf_fail:
             raise TimeoutError()
         return E.join_public({'2026-12-11': vals[sid], '2026-12-18': vals[sid]}, old, 'EIA 화면')
-    def fred(sid, old):
+    def blocked(sid, old):
         raise RuntimeError('HTTP Error 404')
-    E.leaf_rows, E.fred_rows = leaf, fred
+    E.leaf_rows, E.hub_rows = leaf, hub or blocked   # hub를 안 주면 막힌 것으로 보고 다음 예비를 시험
     if get:
         E.get = get
     with tempfile.TemporaryDirectory() as d:
@@ -58,6 +61,21 @@ def run(env, get=None, leaf_fail=()):
 
 rc, r, _ = run({})
 assert rc == 0 and r['last_week'] == '2026-12-18' and len(r['status']['leaf']) == 6, r['status']
+rc, r, _ = run({}, hub=lambda sid, old: E.join_public({'2026-12-11': vals[sid], '2026-12-18': vals[sid]}, old, 'Agent Data Hub'))
+assert rc == 0 and len(r['status']['hub']) == 6 and 'leaf' not in r['status'], r['status']   # 첫 예비가 되면 막힌 EIA 화면은 두드리지 않음
+class _Page(io.BytesIO):
+    pass
+_open, body = E.urllib.request.urlopen, ['t,value\n2026-12-11,100\n2026-12-18,101\n']
+E.urllib.request.urlopen = lambda *a, **k: _Page(body[0].encode())
+assert _hub('WCESTUS1', {'2026-12-11': 100.0})[-1] == ('2026-12-18', 101.0)
+for bad, old in (('date,v\n2026-12-18,101\n', {'2026-12-11': 100.0}), (body[0], {'2026-12-11': 150.0})):   # 칸이 바뀌거나 지난 값과 다르면 쓰지 않음
+    body[0] = bad
+    try:
+        _hub('WCESTUS1', old)
+        raise SystemExit('막아야 할 값을 받음')
+    except RuntimeError:
+        pass
+E.urllib.request.urlopen = _open
 n = [0]
 def denied(*a, **k):
     n[0] += 1
@@ -68,7 +86,7 @@ rc, r, _ = run({}, leaf_fail=('WPULEUS3',))
 assert rc == 1 and 'WPULEUS3' in r['status']['fail'] and r['series']['WPULEUS3']['last_week'] == '2026-12-11', r['status']
 rc, r, _ = run({}, leaf_fail=[s[0] for s in E.SERIES])
 assert rc == 1 and r['made'] == src['made'] and not r['status']['ok']
-E.leaf_rows = E.fred_rows = None
+E.leaf_rows = None
 with tempfile.TemporaryDirectory() as d:   # --add: 맞는 값은 붙이고, 지난 주가 다르면 막음
     os.makedirs(os.path.join(d, 'core', 'series')); p = os.path.join(d, 'core', 'series', 'us_eia.json')
     json.dump(src, open(p, 'w', encoding='utf-8'), ensure_ascii=False)
