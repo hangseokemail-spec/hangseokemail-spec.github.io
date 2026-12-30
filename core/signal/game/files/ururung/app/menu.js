@@ -1,7 +1,13 @@
 // 첫 화면, 결과, 멈춤, 순위, 아이디, 홈 화면에 추가하는 안내
-import {G,X,$,calm,DIFF} from './state.js';import {initSound,soundTap} from './soundui.js';import {S} from './sound.js';import {HERO,ic} from './moves.js';import {SK,info,openSk,initSk} from './skillui.js';import {LEARN,knows,pts,PT} from './xp.js';import {tally} from './score.js';import {tm} from './ui.js';import {ST} from './level.js';import {Net,LS,boot,join,login,swap,leave,record,rank} from './net.js';import {lockUp} from './view.js';import {shout} from './combat.js';import {state,lvOf,opened,cleared,picks,choose,BR,COL,FOOT,GIFT,TEAM,eqOf} from './grow.js';import {PATHS} from './paths.js';import {STAGES,TOTAL} from './stages/index.js';
+import {G,X,$,calm,DIFF} from './state.js';import {initSound,soundTap} from './soundui.js';import {S} from './sound.js';import {HERO,ic} from './moves.js';import {SK,info,openSk,initSk} from './skillui.js';import {LEARN,knows,pts,PT} from './xp.js';import {tally} from './score.js';import {tm} from './ui.js';import {ST} from './level.js';import {Net,LS,boot,join,login,swap,leave,record,rank} from './net.js';import {shout} from './combat.js';import {state,lvOf,opened,cleared,picks,choose,BR,COL,FOOT,GIFT,TEAM,eqOf} from './grow.js';import {PATHS} from './paths.js';import {STAGES,TOTAL} from './stages/index.js';
 let A,sel='gaon';const sheet=$('#sheet'),box=$('#box'),esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-const open=(h,t='')=>{box.innerHTML=(t?`<h2 class="h">${t}</h2>`:'')+h;sheet.hidden=false;box.scrollTop=0},shut=()=>{sheet.hidden=true};
+const open=(h,t='')=>{box.innerHTML=(t?`<h2 class="h">${t}</h2>`:'')+h;// 닫기 단추를 남겨 두고 긴 목록만 넘긴다
+ if(box.querySelector('.gf,#meter,.who')){
+  const pages=document.createElement('div');pages.className='pages';pages.style.display='contents';
+  while(box.children.length>2)pages.append(box.children[1]);
+  box.lastElementChild.before(pages)
+ }
+ sheet.hidden=false;box.scrollTop=0},shut=()=>{sheet.hidden=true};
 let tT;const tell=t=>{const e=$('#sname');e.innerHTML=`<b>${t}</b>`;clearTimeout(tT);tT=setTimeout(paint,1800)};
 export function showTitle(k){sel=k;$('#title').hidden=false;$('#end').hidden=true;paint()}
 const trial=!document.querySelector('link[rel=manifest]'),stg=n=>STAGES.find(s=>s.no==n);
@@ -43,7 +49,7 @@ const DT=['점수는 조금 덜, 몬스터가 느려요','점수는 그대로, �
 export function initMenu(a){A=a;const d=LS.get('df',1);G.df=[0,1,2].includes(d)?d:1;initSk(a,k=>{sel=k;A.title(k)});$('#sks').onclick=()=>{S.start();S.ui();openSk(sel)};
  $('#dif').onclick=e=>{const b=e.target.closest('button');if(!b)return;S.start();S.ui();G.df=+b.dataset.d;LS.set('df',G.df);paint()};
  $('#pick').onclick=e=>{const b=e.target.closest('button');if(!b)return;S.start();S.ui();sel=b.dataset.k;A.choose(sel);paint()};
- $('#go').onclick=()=>{S.start();if(!trial&&!opened(ST.no)){S.ui();return tell(`${ST.no-1}번을 깨면 열려요`)}S.open();lockUp();$('#title').hidden=true;A.begin(sel)};$('#again').onclick=()=>{S.ui();tk++;$('#end').hidden=true;A.begin(X.me.k)};$('#home').onclick=()=>{S.ui();tk++;A.title(X.me?.k||sel)};
+ $('#go').onclick=()=>{S.start();if(!trial&&!opened(ST.no)){S.ui();return tell(`${ST.no-1}번을 깨면 열려요`)}S.open();$('#title').hidden=true;A.begin(sel)};$('#again').onclick=()=>{S.ui();tk++;$('#end').hidden=true;A.begin(X.me.k)};$('#home').onclick=()=>{S.ui();tk++;A.title(X.me?.k||sel)};
  $('#rank').onclick=$('#rank2').onclick=()=>{S.start();S.ui();rk.h=X.me?.k||sel;rk.s=ST.no;showRank()};$('#acct').onclick=()=>{S.ui();acct()};
  $('#pz').onclick=()=>A.pause(true);$('#cont').onclick=()=>{S.ui();A.pause(false)};$('#quit').onclick=()=>{const z=G.phase=='boss'?4:G.phase=='fight'?G.zone:G.zone+1;if(z>0)record({k:(Date.now().toString(36)+Math.random().toString(36).slice(2,10)).slice(0,18),hero:X.me.k,stage:ST.no,grade:'Q',df:G.df,zones:z,score:0,time:Math.round(G.time*10)/10,ts:Date.now()});A.pause(false);A.title(X.me.k)};
  // 스테이지 고르기. 앞 스테이지를 깨면 열린다. 비공개 시험판에서는 잠긴 곳도 먼저 해 볼 수 있다

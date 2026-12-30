@@ -45,7 +45,7 @@ export function bossFace(){
  const mat=root.matrixWorld,cam=X.cam;
  front.setFromMatrixColumn(mat,2);
  fp.set(0,y,z).applyMatrix4(mat).sub(cam.position);
- if(front.lengthSq()<.00001||front.normalize().dot(fp.normalize())>.2)return null;
+ if(front.lengthSq()<.00001||!X.wide&&front.normalize().dot(fp.normalize())>.2)return null;
  let l=Infinity,r=-Infinity,t=Infinity,u=-Infinity;
  for(let i=0;i<8;i++){
   fp.set(i&1?w:-w,y+(i&2?h:-h),z+(i&4?d:-d)).applyMatrix4(mat).project(cam);
@@ -143,12 +143,13 @@ export function num(p,t,c,s=1){
  // 한꺼번에 22칸이 차도 방금 만든 수를 첫 화면 전에 덮어쓰지 않는다.
  d??=(spots.find(q=>q.seen)||spots[0]).el;
  const large=s>1.3,ms=large?850:560;
+ if(X.wide&&say)s=Math.min(s,X.H/340);
  const limit=X.W/2-6,half=say?wordWidth(t,s)/2:String(t).length*6*s;
  // 긴 말도 첫 박자에 최소 15%는 튀게 한다. 한 줄이 넘치면 가운데에 고정한다.
  if(say&&half+5>limit/1.15)s*=Math.max(1,limit/1.15-5)/half;
  const w=say?Math.min(half+5,limit/1.15):half+5,h=11*s+3;
- const edge=half+5>limit?X.W/2:w+6,peak=Math.min(large?2.3:1.7,limit/w);
- const top=X.W<700?200:130,bottom=X.H-Math.max(60,h*peak+6);
+ const edge=half+5>limit?X.W/2:w+6,peak=Math.min(X.wide&&say?1.3:large?2.3:1.7,limit/w);
+ const top=X.wide?80:X.W<700?200:130,bottom=X.H-Math.max(60,h*peak+6);
  const px=(pv.x*.5+.5)*X.W,py=(.5-pv.y*.5)*X.H;
  const x0=clamp(px+rnd(-26,26),edge,X.W-edge),y0=clamp(py+rnd(-20,12)-(say?46:0),top,bottom);
  for(let i=spots.length-1;i>=0;i--)if(spots[i].el===d||!playing(spots[i].el.anim))spots.splice(i,1);
@@ -208,7 +209,7 @@ export function num(p,t,c,s=1){
   const q=spots[i];if(Math.abs(q.x-x0)>stepX*3||Math.abs(q.y-y0)>h*10)continue;
   tryAt(q.x-q.w-w-1,q.y);tryAt(q.x+q.w+w+1,q.y);tryAt(q.x,q.y+q.h+h+1)
  }
- spots.push({x,y,w,h,say,nearby,px,py,fade:ms*(say?(large?.7:.65):.84),el:d,
+ spots.push({point:p.clone(),x,y,w,h,say,nearby,px,py,fade:ms*(say?(large?.7:.65):.84),el:d,
   born:G.t,value:+t,color:c,scale:s,large,seen:false});
  d.merged=0;
  d.classList.toggle('word',say);
@@ -320,23 +321,43 @@ function placeLink(r,lines,used,buttons,head,hero,gems){
  if(move)linkSide=move.side;
  return move
 }
+// 돌린 뒤에는 같은 타점을 새 카메라로 다시 잰다
+export function resizeText(){
+ hudT=faceT=-9;layoutDirty=true;cut.style.marginTop='';hudL=[];widths.clear();
+ for(const e of [msg,combo,link,praise])unshiftText(e);
+ if(link.children.length>1){link.lastElementChild.style.translate='';link.lastElementChild.lift=0}
+ for(const q of spots){
+  pv.copy(q.point).project(X.cam);
+  const x=(1+pv.x)*X.W/2,y=(1-pv.y)*X.H/2;
+  q.x=clamp(q.x+x-q.px,q.w+6,X.W-q.w-6);q.px=x;
+  q.y=clamp(q.y+y-q.py,X.wide?80:130,X.H-q.h-6);q.py=y;
+  q.el.style.left=q.x+'px';q.el.style.top=q.y+'px'
+ }
+}
+const controls=['#snd3','#pz','#ult','#s2','#s1','#dod','#atk'].map(id=>$(id));
 export function arrangeText(){
  const flying=playing(shoutAnim),pr=praise.classList.contains('fly')&&praise.getAnimations()[0];
  const banner=cutActive()&&cut.getAnimations().length;
  for(let i=spots.length-1;i>=0;i--)if(!playing(spots[i].el.anim))spots.splice(i,1);
- if(!layoutDirty&&!spots.length&&!flying&&!pr&&!banner&&!playing(comboAnim)&&!combo.style.visibility&&!msg.style.visibility)return;
+ const moving=X.wide&&X.boss&&(msg.classList.contains('on')||combo.classList.contains('on'));
+ if(!moving&&!layoutDirty&&!spots.length&&!flying&&!pr&&!banner&&!playing(comboAnim)&&!combo.style.visibility&&!msg.style.visibility)return;
  layoutDirty=false;
  if(!combo.classList.contains('on')&&combo.style.visibility&&!combo.getAnimations().length)unshiftText(combo);
  if(!msg.classList.contains('on')&&msg.style.visibility&&!msg.getAnimations().length)unshiftText(msg);
  const items=[],used=[],blocked=[];let extra=0,lines,buttons;
  // 같은 외침의 두 줄, 연속 수와 단위는 각각 함께 움직인다.
  if(banner)used.push(bounds(cut));
+ if(X.wide&&!$('#ui').hidden){
+  const pad=bounds($('#pad')),right=bounds($('#pz')).r+18;
+  used.push({l:0,r:X.W,t:0,b:pad.t-6},{l:0,r:pad.l,t:0,b:X.H},{l:right,r:X.W,t:0,b:X.H},{l:0,r:X.W,t:pad.b,b:X.H});
+  for(const e of controls)used.push(bounds(e))
+ }
  if(msg.classList.contains('on')||msg.getAnimations().length){
   const r=bounds(msg);r.b+=6;items.push([msg,r])
  }
  if(combo.classList.contains('on')||combo.getAnimations().length)items.push([combo,union(bounds(combo),bounds(combo.firstElementChild,true))]);
  if(flying){
-  buttons=$('#ui').hidden?[]:linkButtons.map(e=>bounds(e));
+  buttons=X.wide||$('#ui').hidden?[]:linkButtons.map(e=>bounds(e));
   const r=bounds(link.firstElementChild,true);
   if(link.children.length>1){
    const sub=link.lastElementChild,line=bounds(sub);
@@ -359,10 +380,21 @@ export function arrangeText(){
   sub.style.translate='0 '+sub.lift+'px'
  }
  const boss=X.boss?.on&&X.boss;
- if(flying){X.cam.updateMatrixWorld();faceT=-9}
- const hero=flying&&heroBox(X.me),gems=flying&&boss?crystalBoxes(boss):[];
- const face=boss&&(flying||spots.length||pr)&&bossFace();
+ if(flying||X.wide){X.cam.updateMatrixWorld();faceT=-9}
+ const hero=(flying||X.wide)&&heroBox(X.me),gems=(flying||X.wide)&&boss?crystalBoxes(boss):[];
+ const face=boss&&(X.wide||flying||spots.length||pr)&&bossFace();
  const head=face&&{l:face.x-face.w,r:face.x+face.w,t:face.y-face.h,b:face.y+face.h};
+ if(X.wide){
+  if(hero)used.push(hero);
+  if(head)used.push({l:head.l-8,r:head.r+8,t:head.t-8,b:head.b+8});
+  used.push(...gems);
+  // 멀리 벌어진 보스와 영웅이 그림띠에 닿으면 아래로 내린다
+  if(banner){
+   const r=used[0],dy=parseFloat(cut.style.marginTop)||0;
+   const next=[hero,head].some(a=>a&&collide(r,a,0,-dy))?Math.round(X.H*.34):0;
+   if(next!==dy){cut.style.marginTop=next+'px';r.t+=next-dy;r.b+=next-dy}
+  }
+ }
  for(const [e,r,q] of items){
   if(r.r<=r.l){e.style.visibility='';continue}
   let dx=0,dy=0;
@@ -389,7 +421,7 @@ export function arrangeText(){
    let best=Infinity;
    function test(x,y){
     let cost=x*x+y*y;if(cost>=best||r.l+x<0||r.r+x>X.W||r.t+y<0||r.b+y>X.H)return;
-    if(q&&(q.x+x<q.w+6||q.x+x>X.W-q.w-6||q.y+y<130||q.y+y>X.H-q.h-6))return;
+    if(q&&(q.x+x<q.w+6||q.x+x>X.W-q.w-6||q.y+y<(X.wide?72:130)||q.y+y>X.H-q.h-6))return;
     if(q?.nearby&&((q.x+x-q.px)**2+(q.y+y-q.py)**2>4900))return;
     if(avoid&&collide(r,avoid,x,y))return;
     if(used.some(a=>collide(r,a,x,y)))return;
@@ -397,7 +429,7 @@ export function arrangeText(){
    }
    function edges(a){
     test(0,Math.ceil(a.b-r.t+5));
-    if(q&&a.t-(r.b-r.t)>135)test(0,Math.floor(a.t-r.b-5));
+    if(X.wide||q&&a.t-(r.b-r.t)>135)test(0,Math.floor(a.t-r.b-5));
     if(q){
      test(Math.floor(a.l-r.r-5),0);test(Math.ceil(a.r-r.l+5),0)
     }
@@ -490,9 +522,9 @@ export function shout(t,c='#ffd84d',sub=''){
  unshiftText(link);const e=link,fs=Math.min(1,7/[...t].length);e.innerHTML=`<b>${t}</b>${sub?`<span>${sub}</span>`:''}`;e.style.setProperty('--k',c);e.style.setProperty('--fs',fs);hudT=-9;
  fwdAnim?.cancel();fwdAnim=$('#fwd').animate([{opacity:0},{opacity:0}],{duration:1000});
  // 첫 장면의 기울기(7도)와 테두리를 포함해 긴 외침도 화면 안에서 커진다.
- const font=(X.W>=700?92:X.W*.1)*fs;
+ const font=(X.wide?clamp(X.H*.078,26,48):X.W>=700?92:X.W*.1)*fs;
  const width=Math.max(wordWidth(t,font/18)+8,sub?[...sub].length*15+28:0);
- const peak=Math.min(2.1,(X.W-12)/(width+.13*(font+(sub?(X.W>=700?70:44):0))));
+ const peak=Math.min(X.wide?1.25:2.1,(X.W-12)/(width+.13*(font+(sub?(X.W>=700?70:44):0))));
  shoutAnim?.cancel();shoutAnim=e.animate([
   {opacity:0,transform:`scale(${peak}) rotate(-7deg)`,easing:'ease'},
   {opacity:1,transform:'scale(1) rotate(-4deg)',offset:.14,easing:'ease'},

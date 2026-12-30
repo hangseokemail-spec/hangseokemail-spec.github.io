@@ -66,7 +66,15 @@ export class World{
  fence(u){const z=-u,w=hw(z)+.9,m=new THREE.Mesh(new THREE.PlaneGeometry(w*2,1.9,1,1),new THREE.ShaderMaterial({transparent:true,depthWrite:false,side:THREE.DoubleSide,blending:THREE.AdditiveBlending,uniforms:{t:{value:0},b:{value:0},o:{value:0},w:{value:w*2}},vertexShader:'varying vec2 v;void main(){v=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',fragmentShader:'uniform float t,b,o,w;varying vec2 v;float h(float n){return fract(sin(n*91.7)*4375.5);}void main(){float x=v.x*w,c=floor(x*2.4),f=fract(x*2.4)-.5,r=h(c),k=.45+.55*r;float ray=exp(-f*f*26.)*smoothstep(k,k*.15,v.y)*(.6+.4*sin(t*2.+r*20.));float y=fract(v.y*1.3-t*(.18+.2*r)+r*7.);vec2 q=vec2(f+(r-.5)*.5,(y-.5)*2.6);float mote=smoothstep(.10,.02,length(q))*(1.-v.y);float a=pow(1.-v.y,3.)*.5+ray*.55+mote*.9;a*=smoothstep(0.,.22,v.y)*smoothstep(0.,.06,v.x)*smoothstep(1.,.94,v.x);gl_FragColor=vec4(mix(vec3(1.,.72,.25),vec3(1.,.93,.6),max(b,mote)),a*o*(.45+.3*b));}'}));m.position.set(cx(z),.95,z);m.renderOrder=5;this.s.add(m);const f={m,u,on:1,o:0};this.fences.push(f);return f}
  openFence(f){f.on=0}
  mist(){const N=90,g=new THREE.BufferGeometry(),p=new Float32Array(N*3),c=new Float32Array(N*3);this.mp=Array.from({length:N},(_,i)=>({x:rnd(-7,7),y:rnd(.3,7),z:rnd(-14,8),v:rnd(.4,1.2),s:rnd(0,6)}));g.setAttribute('position',new THREE.BufferAttribute(p,3));g.setAttribute('color',new THREE.BufferAttribute(c,3));this.mo=new THREE.Points(g,new THREE.PointsMaterial({map:T.dot,size:.24,vertexColors:true,transparent:true,depthWrite:false}));this.mo.frustumCulled=false;this.s.add(this.mo)}
- update(dt,t){natureTick(dt);const p=X.me?X.me.pos:V(),u=-p.z;if((G.phase=='boss'||ST.look.a.earth)&&G.mode=='fight'&&X.cam){pk.set(p.x,1,p.z).applyMatrix4(X.cam.matrixWorldInverse);const d=-pk.z;pk.applyMatrix4(X.cam.projectionMatrix);see.value.set(pk.x*X.cam.aspect,pk.y,d,X.cam.aspect)}else see.value.z=0;const tk=smooth(MID-7,MID+5,u);this.k+=(tk-this.k)*Math.min(1,dt*3);const k=this.k,F=this.A,D=this.B,un=this.sky.material.uniforms,dm=1-.72*G.dk;
+ // 햇빛도 넓은 양옆을 따라간다. 얼음 호수는 원래 범위를 쓴다
+ frameLight(){
+  const c=this.sun.shadow.camera;
+  this.span??=c.right;
+  const w=X.wide?Math.max(16,this.span):this.span;
+  if(c.right===w)return;
+  c.left=c.bottom=-w;c.right=c.top=w;c.updateProjectionMatrix()
+ }
+ update(dt,t){this.frameLight();natureTick(dt);const p=X.me?X.me.pos:V(),u=-p.z;if((G.phase=='boss'||ST.look.a.earth)&&G.mode=='fight'&&X.cam){pk.set(p.x,1,p.z).applyMatrix4(X.cam.matrixWorldInverse);const d=-pk.z;pk.applyMatrix4(X.cam.projectionMatrix);see.value.set(pk.x*X.cam.aspect,pk.y,d,X.cam.aspect)}else see.value.z=0;const tk=smooth(MID-7,MID+5,u);this.k+=(tk-this.k)*Math.min(1,dt*3);const k=this.k,F=this.A,D=this.B,un=this.sky.material.uniforms,dm=1-.72*G.dk;
   un.a.value.lerpColors(F.top,D.top,k).multiplyScalar(dm);un.b.value.lerpColors(F.mid,D.mid,k).multiplyScalar(dm);un.c.value.lerpColors(F.bot,D.bot,k).multiplyScalar(dm);const f=this.top.fog;f.color.lerpColors(F.fog,D.fog,k).multiplyScalar(dm);const boss=X.boss?8:0;f.near=F.near+(D.near-F.near)*k+boss;f.far=F.far+(D.far-F.far)*k+boss*1.6;this.sun.color.lerpColors(F.sun,D.sun,k);this.sun.intensity=(F.si+(D.si-F.si)*k)*(1-.75*G.dk);this.hem.color.lerpColors(F.hs,D.hs,k);this.hem.groundColor.lerpColors(F.hg,D.hg,k);this.hem.intensity=(F.hi+(D.hi-F.hi)*k)*(1-.62*G.dk);
   this.lamp.position.set(p.x,3.6,p.z+.2);this.lamp.intensity=((ST.look.a.lamp||0)*(1-k)+(ST.look.b?.lamp??ST.look.a.lamp??0)*k)*(1-G.dk);this.sun.target.position.set(p.x,0,p.z);this.sun.position.set(p.x-8,17,p.z+7);this.sky.position.set(p.x,0,p.z);
   for(const c of this.chunks)c.g.visible=c.u<u+(X.boss?40:44)&&c.u+12>u-(X.boss?30:15);
@@ -76,7 +84,12 @@ export class World{
   if(this.gates)for(const q of this.gates){const a=u>q.u-.6?0:u>q.u-5?.45:1;const mats=q.mats||[q.m.material],v=mats[0].opacity+(a-mats[0].opacity)*Math.min(1,dt*7);q.m.visible=v>.03&&Math.abs(u-q.u)<44;for(const m of mats){m.opacity=v;m.stencilWrite=m.depthWrite=v>.9}}
   if(this.spring)this.spring.material.opacity=this.spring.used?.15:.5+.3*pu;
   // 떠다니는 것: leaf 낙엽, spark 빛가루, snow 눈, ember 불티, fire 반딧불, foam 물방울
-  const P=this.mo.geometry.attributes.position,Q=this.mo.geometry.attributes.color,kd=MIST[(k<.5?ST.look.a:ST.look.b||ST.look.a).mist||'leaf'];this.mp.forEach((m,i)=>{m.y+=m.v*dt*kd.y;m.x+=Math.sin(t*kd.w+m.s)*dt*kd.x;if(m.y<0||m.y>7){m.y=kd.y<0?7:.2;m.x=rnd(-7,7);m.z=rnd(-14,8)}const wz=((m.z-p.z)%22+22)%22;P.setXYZ(i,p.x+m.x,m.y,p.z+8-wz);const tw=kd.tw?.6+.4*Math.sin(t*3+m.s):1,c=kd.c[i%kd.c.length];Q.setXYZ(i,c[0]*tw,c[1]*tw,c[2]*tw)});P.needsUpdate=Q.needsUpdate=true;ST.tick?.(this,dt,t,pu)}
+  const P=this.mo.geometry.attributes.position,Q=this.mo.geometry.attributes.color,kd=MIST[(k<.5?ST.look.a:ST.look.b||ST.look.a).mist||'leaf'];this.mp.forEach((m,i)=>{m.y+=m.v*dt*kd.y;m.x+=Math.sin(t*kd.w+m.s)*dt*kd.x;if(m.y<0||m.y>7){m.y=kd.y<0?7:.2;m.x=rnd(-7,7);m.z=rnd(-14,8)}const wz=((m.z-p.z)%22+22)%22;P.setXYZ(i,p.x+m.x,m.y,p.z+8-wz);const tw=kd.tw?.6+.4*Math.sin(t*3+m.s):1,c=kd.c[i%kd.c.length];Q.setXYZ(i,c[0]*tw,c[1]*tw,c[2]*tw)});P.needsUpdate=Q.needsUpdate=true;ST.tick?.(this,dt,t,pu);
+  if(X.wide&&(G.mode=='title'||G.mode=='end')){
+   // 길 끝이 하늘과 맞닿기 전에 안개에 잠긴다
+   f.near=G.mode=='title'?10:17;f.far=G.mode=='title'?27:32;f.color.copy(un.c.value)
+  }
+ }
  // 스테이지를 바꿀 때 이 세상을 통째로 치운다
  dispose(){this.top.remove(this.s);const G=new Set;this.s.traverse(o=>{if(o.isInstancedMesh)G.add(o);if(o.geometry)G.add(o.geometry);for(const m of[].concat(o.material||[]))G.add(m)});for(const L of[this.mt.a,this.mt.b])for(const m of[L.floor,L.side]){m.map.dispose();G.add(m)}for(const g of G)g.dispose();this.sun.shadow.map?.dispose();freeTiles();freeNature();this.stage.free?.(this)}
  reset(){for(const f of this.fences)this.s.remove(f.m);this.fences=[];this.k=0;if(this.spring)this.spring.used=false}

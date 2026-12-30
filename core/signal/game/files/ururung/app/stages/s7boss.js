@@ -32,7 +32,7 @@ export class Boss extends Guard{
  pts(){super.pts();this.g.updateMatrixWorld(true);for(const i of[0,2]){const c=this.cr[i];if(c.on){c.m.position.copy(this.body.localToWorld(V(...c.at)));this.body.getWorldQuaternion(c.m.quaternion)}}const c=this.cr[1];if(c.on){const g=this.seg[this.ride?2:4];c.m.position.copy(g.p);c.m.position.y+=.72}const a=this.pick();for(const c of this.cr)c.m.visible=c===a}
  pose(dt,rdt){const st=this.st,down=st=='down'&&!this.ride,sh=G.mode!='fight';this.show=sh;const y=sh?(this.glad?1.75+Math.sin(G.t*3)*.3:1.6):down?.02:this.ride?1.35:this.alt;this.y+=(y+(down?0:Math.sin(G.t*2.1)*.12)-this.y)*Math.min(1,dt*(this.fast||5));const lean=down?.32:this.jaw;this.body.rotation.x+=(lean-this.body.rotation.x)*Math.min(1,dt*10);this.body.rotation.z=down?Math.sin(G.t*2.6)*.12:Math.sin(G.t*1.6)*.06;
   // 멀리 선 마루는 수정이 위쪽 막대 밑으로 오도록 고개만 낮춘다
-  const room=clamp((960-X.H)/320,0,.7);
+  const room=clamp((960-Math.max(X.W,X.H))/320,0,.7);
   const bow=sh||!this.cr[0].on?0:clamp((X.me.pos.z-this.pos.z-7)*(.23+.16*room),0,1.95);
   this.bow+=(bow-this.bow)*Math.min(1,dt*15);
   this.body.position.y=Math.max(0,this.body.position.y-this.bow);
