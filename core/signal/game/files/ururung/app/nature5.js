@@ -76,6 +76,17 @@ export function market(W){
     soil*=mix(vec3(1.),vec3(.72,1.09,.65),moss);
     outgoingLight=soil*mix(vec3(.62,.68,.79),vec3(1.14,1.08,1.),lit);
     outgoingLight*=mix(vec3(1.),vec3(.42,.65,.81),smoothstep(.55,.98,r+.24*n));
+    // 고개와 골목 가운데에만 드는 달빛
+    float hill=smoothstep(9.,14.,u)*(1.-smoothstep(28.,33.,u));
+    float street=smoothstep(88.,93.,u)*(1.-smoothstep(106.,109.,u));
+    float moon=1.-smoothstep(.23,.73,r+.1*n);
+    outgoingLight+=hill*moon*vec3(.062,.131,.206)*(.51+2.4*l);
+    if(street>0.){
+     // 박석의 결은 남기고 돌마다 다른 바탕색을 살린다
+     float slab=texture2D(mB,gu*1.07+.21,2.7).g;
+     float reflectance=smoothstep(.11,.34,slab);
+     outgoingLight+=street*moon*vec3(.074,.117,.194)*(.42+.75*reflectance+1.8*value);
+    }
     // 좌판 앞의 멍석
     float fair=smoothstep(42.,46.,u)*(1.-smoothstep(61.,64.,u));
     if(fair>.01){
@@ -108,7 +119,7 @@ export function market(W){
      float scuff=sin(26.*d+8.*n+1.7*sweep);
      dust+=smoothstep(-3.1,-1.25,d)*(.047*scuff+.06*sweep);
      dust+=smoothstep(.08,.52,drag)*(.16*(1.-smoothstep(.03,.36,abs(printD-1.)))-.17*(1.-smoothstep(.42,1.,printD)));
-     vec3 sand=vec3(.515,.409,.188)*dust*clamp(.37+.46*light,.42,1.29);
+     vec3 sand=mix(vec3(.868,.634,.254),vec3(.856,.653,.281),boss)*dust*clamp(.37+.46*light,.42,1.29);
      outgoingLight=mix(outgoingLight,sand,(court+boss)*(1.-smoothstep(-1.,-.65,d)));
      float weaveMask=(court+boss)*smoothstep(-1.09,-.85,d)*(1.-smoothstep(.5,.59,d));
      vec2 uv=vec2(fract(a*mix(18.,36.,boss)),clamp((d+1.)/1.57,0.,1.));
