@@ -1,42 +1,7 @@
 {
  "about": "신호줄 감시(서버 signal-watch) 편지 상태 — core/signal/README.md",
- "updated": "2026-12-30T08:45:20+09:00",
+ "updated": "2026-12-30T14:03:56+09:00",
  "letters": {
-  "core/b/inbox/20261226-1535-대세-반영-2026-12-24.md": {
-   "app": "b",
-   "status": "deferred",
-   "at": "2026-12-26T15:36:48+09:00",
-   "not_before": "2026-12-28T20:00:00+09:00",
-   "note": "계정 B 쉼 창"
-  },
-  "core/b/inbox/20261226-1716-글로벌리포트-깊이읽기.md": {
-   "app": "b",
-   "status": "deferred",
-   "at": "2026-12-26T17:18:04+09:00",
-   "not_before": "2026-12-28T20:00:00+09:00",
-   "note": "계정 B 쉼 창"
-  },
-  "core/b/inbox/20261226-1810-wealth-협의체확인-2026-12-26-797404.md": {
-   "app": "b",
-   "status": "deferred",
-   "at": "2026-12-26T18:11:50+09:00",
-   "not_before": "2026-12-28T20:00:00+09:00",
-   "note": "계정 B 쉼 창"
-  },
-  "core/b/inbox/20261226-1818-추천-포트-협의체-반영-2026-W52-2회차.md": {
-   "app": "b",
-   "status": "deferred",
-   "at": "2026-12-26T18:20:20+09:00",
-   "not_before": "2026-12-28T20:00:00+09:00",
-   "note": "계정 B 쉼 창"
-  },
-  "core/signal/hq/inbox/20261226-2015-b-석코노미-공개막힘.md": {
-   "app": "hq",
-   "status": "deferred",
-   "at": "2026-12-26T20:12:59+09:00",
-   "not_before": "2026-12-28T20:00:00+09:00",
-   "note": "계정 B 쉼 창"
-  },
   "core/signal/a-takeover/inbox/20261226-2030-석코노미-일요공개-전에-읽기.md": {
    "app": "a-takeover",
    "status": "no-route",
@@ -511,11 +476,41 @@
    "at": "2026-12-30T00:17:14+09:00",
    "url": "https://claude.ai/code/cse_01VsSCNutV8aXN2VqjzbS2xM"
   },
+  "core/signal/hq/inbox/20261230-0830-자리밀림.md": {
+   "app": "hq",
+   "status": "fired",
+   "at": "2026-12-30T08:30:39+09:00",
+   "again": "2026-12-30T14:03:56+09:00"
+  },
   "core/signal/hq/inbox/20261230-0844-numcheck-brief.md": {
    "app": "hq",
    "status": "fired",
    "at": "2026-12-30T08:45:20+09:00",
    "url": "https://claude.ai/code/cse_01VsSCNvTVkniCAMWdYFZsSG"
+  },
+  "core/signal/hq/inbox/20261230-0852-numcheck-brief-회신.md": {
+   "app": "hq",
+   "status": "fired",
+   "at": "2026-12-30T08:48:13+09:00",
+   "again": "2026-12-30T14:03:56+09:00"
+  },
+  "core/signal/hq/inbox/20261230-1009-radar-rebuild-기본지표.md": {
+   "app": "hq",
+   "status": "fired",
+   "at": "2026-12-30T10:14:53+09:00",
+   "again": "2026-12-30T14:03:56+09:00"
+  },
+  "core/signal/hq/inbox/20261230-1018-감시-오래-성공없음.md": {
+   "app": "hq",
+   "status": "fired",
+   "at": "2026-12-30T10:28:52+09:00",
+   "again": "2026-12-30T14:03:56+09:00"
+  },
+  "core/signal/hq/inbox/20261230-1034-자리밀림.md": {
+   "app": "hq",
+   "status": "fired",
+   "at": "2026-12-30T10:37:28+09:00",
+   "again": "2026-12-30T14:03:56+09:00"
   }
  }
 }
