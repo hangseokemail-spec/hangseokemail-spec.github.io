@@ -495,6 +495,7 @@ dialog,#main{word-break:keep-all}
 }
 @media(max-width:640px){
  #pb .an .hd .edit-btn{order:0}
+ #pb .has-edit .say h1,#pb .has-edit .say .lead{display:none}
  #pb .an .sw{order:1;width:100%;justify-content:space-between}
  #pb .an .sw button{padding-inline:3px}
  #pb .edit-grid td{font-size:14px!important;padding-inline:2px}

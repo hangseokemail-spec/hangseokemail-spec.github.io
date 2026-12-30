@@ -348,7 +348,7 @@ function drawLive() {
   const noPx = v.rows.filter((r) => !r.isCash && !r.price).length;
   const fxd = fxNow().date;
   box.innerHTML = `<section class="sumline">
-    <div class="spread"><div class="sub">${isAll ? `모든 계좌 합계(${D.accounts.length}개)` : esc(a.name)}</div><div class="row">${(a || D.accounts[0])?.server ? '<button type="button" class="btn small" id="toEdit">계좌 고치기</button>' : ''}${menu}</div></div>
+    <div class="spread"><div class="sub">${isAll ? `모든 계좌 합계(${D.accounts.length}개)` : esc(a.name)}</div><div class="row">${(a || D.accounts[0])?.server ? '<button type="button" class="btn small" style="border-color:#15171a;font-weight:700" id="toEdit">계좌 고치기</button>' : ''}${menu}</div></div>
     <div class="row sumrow"><b class="big">${money(T.total, cur, fx)}</b><span class="num ${dcls(T.day)}">오늘 ${T.dayPct == null ? '–' : chg(T.dayPct, 2)} ${money(T.day, cur, fx, true)}</span><span class="cap">환율 ${fx.toFixed(1)}원${fxTxt(fxd) ? `(${esc(fxTxt(fxd))} 기준)` : ''} · 시세 ${asof || '–'}${pricedAt ? ` · ${esc(fmtAt(pricedAt, 11))} 확인` : ''}</span></div></section>
   ${noPx ? `<p class="note">시세를 못 찾은 종목 ${noPx}개는 캡처에 있던 평가액 그대로예요.</p>` : ''}
   <section class="card"><div class="spread"><h2>자산 구성</h2><div class="row" role="tablist"><button type="button" class="chip" data-donut="asset" aria-pressed="${donutMode === 'asset'}">자산</button><button type="button" class="chip" data-donut="div" aria-pressed="${donutMode === 'div'}">배당</button></div></div><div id="donutBox">${donutMode === 'asset' ? donutHtml(rows, { mode: 'asset', center: money(T.total, cur, fx) }) : '<p class="cap">배당 기록을 모으는 중…</p>'}</div>

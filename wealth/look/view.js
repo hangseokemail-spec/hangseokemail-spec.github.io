@@ -34,7 +34,7 @@ const bars=(co,max)=>{const m=Math.max(...co.map(c=>c.w));return `<div class="co
 const key='<p class="key"><i></i>직접 산 주식<span><i></i>ETF 속에 든 주식</span></p>';
 const look=t=>`<div class="sw"><button data-look="0" aria-pressed="${!st.look}">${t}</button><button data-look="1" aria-pressed="${st.look===1}">ETF 안의 회사까지</button></div>`;
 /* 고치기는 보기 탭이 아니라 단추로 둔다. 12/31 석스님이 회색 탭으로 있던 고치기를 못 찾으셨다 */
-const editBtn=a=>a.raw.server&&st.tab==='account'?`<button class="edit-btn" data-look="${st.look===2?0:2}">${st.look===2?'다 고쳤습니다':'계좌 고치기'}</button>`:'';
+const editBtn=a=>a.raw.server&&st.tab==='account'?`<button class="edit-btn" data-look="${st.look===2?0:2}">${st.look===2?'고치기 끝내기':'계좌 고치기'}</button>`:'';
 const keys=(S,on,n=0)=>`<div class="keys">${Round.paint(S).map(s=>`<button data-id="${s.id}" class="${on?.length&&!on.includes(s.id)?'dim':''}"><i style="background:${s.c}"></i><b>${n1(s.w)}%</b><span>${s.nm}</span></button>`).join('')}${'<button tabindex="-1" aria-hidden="true" style="visibility:hidden"></button>'.repeat(Math.max(0,n-S.length))}</div>`;
 const man=v=>(Math.round(v)).toLocaleString()+'만 원',eok=v=>(v/1e4).toFixed(1)+'억 원',md=n=>`${Math.floor(n/100)%100}월 ${n%100}일`.replace(' ','\u00a0'),nmOf=a=>Object.fromEntries(a.s.map(s=>[s.id,s.nm]));
 /* 계산은 모두 지금 보유에서 나온다. 보유가 바뀌면 열쇠가 바뀌어 다시 셈한다 */
@@ -196,7 +196,8 @@ async function sendEdit(body,button){
   await env.edit({account:id,kind:'edit',...body});
   if(body.undo)notice={id,text:'되돌렸습니다.'};
  }catch(e){
-  notice={id,text:e instanceof TypeError||!e.message?'저장을 확인하지 못했습니다. 연결을 확인해 주세요.':e.message};
+  if(st.a===id&&st.tab==='account')st.look=2;
+  notice={id,text:e instanceof TypeError||!e.message||e.status>=500?'저장을 확인하지 못했습니다. 연결을 확인해 주세요.':e.message};
  }finally{
   saving=false;
   if(st.tab==='account'&&st.a===id&&root.host.isConnected){
@@ -260,7 +261,7 @@ function startCell(button){
    const [yes,no]=$$('button',td);
    yes.onclick=()=>sendEdit(body,button);
    no.onclick=closeDraft;
-   td.scrollIntoView({block:'nearest'});
+   draft.ask=td;td.scrollIntoView({block:'nearest'});
   }else sendEdit(body,button);
  };
  focusEdit(input);
@@ -481,6 +482,7 @@ function show(tab,a){
 const open=(h,w)=>{const g=$('#src');g.innerHTML=h;g.className=w||'';veil(g);if(!g.open)g.showModal();g.scrollTop=0;g.tabIndex=-1;g.focus()};
 root.addEventListener('click',e=>{const g=$('#src');if(e.target===g)return g.close();const r=e.target.closest('[data-past]');if(r)return open(pastDlg(by[st.a],r.dataset.past),'wide');if(e.target.closest('[data-fall]'))return open(fallDlg(),'wide');
  const b=e.target.closest('button,path[data-id]');if(!b)return;const d=b.dataset;
+ if(d.look==='0'&&draft?.ask)return draft.ask.scrollIntoView({block:'center'});
  if(d.cell)return startCell(b);
  if('add' in d)return startAdd(b);
  if(d.undo){if(!locked())sendEdit({undo:d.undo},b);return}
