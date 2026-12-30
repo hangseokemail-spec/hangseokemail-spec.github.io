@@ -1,0 +1,2 @@
+process.env.PG='db.html';const N=['앞','비스듬히','옆','뒤','다닐 때','기쁨','고민','졸림','막힘','앉기'];const mk=(j,t)=>[{},{yaw:.8},{yaw:1.57},{yaw:3.14},{yaw:.8,v:44,t:1.06},{one:j,yaw:.2,t},{one:'lean',yaw:.2,t:1.2},{one:'nodoff',yaw:.2,t:.5},{one:'tremble',yaw:.2,t:1},{sit:1,yaw:.2}];
+require('./run.js')(async(p,W)=>{W('big.png',await p.evaluate(([r,S])=>go(r,S),[[['dot',mk('jump',.42)],['bird',mk('hopflap',.3)]],520]));W('small.png',await p.evaluate(([r,S])=>go(r,S),[[['chick',mk('jump',.42)],['dot',mk('jump',.42)],['bird',mk('hopflap',.3)]],150]))})
