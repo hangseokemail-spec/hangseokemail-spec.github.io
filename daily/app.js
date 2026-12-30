@@ -16,7 +16,10 @@ function draw(box) {
   const f = box._f, W = box.clientWidth, H = box.clientHeight; if (!f || W < 40 || H < 30) return;
   const P = f.pts, v = P.map(p => p[1]), mini = f.mini, fs = mini ? 0 : Math.max(14, Math.min(20, H / 14)), top = mini ? 24 : fs * 1.7, bot = mini ? 26 : f.kind === 'bar' ? Math.max(38, fs * 1.9) : fs * 1.9;
   const u = f.unit || '', say = x => (f.dp != null ? x.toFixed(f.dp) : String(x)) + u;
-  let lo = Math.min(...v), hi = Math.max(...v); if (f.kind === 'bar') { lo = Math.min(0, lo); hi = Math.max(0, hi); } if (hi === lo) hi = lo + 1;
+  let lo = Math.min(...v), hi = Math.max(...v); if (f.kind === 'bar') { lo = Math.min(0, lo); hi = Math.max(0, hi); } const low = lo;
+  // 큰 선 그림에서 가장 낮은 값이 가장 높은 값의 절반보다 작으면 바닥을 0으로 둔다(차이가 부풀어 보이지 않게)
+  if (f.kind !== 'bar' && !mini && lo > 0 && lo < hi / 2) lo = 0;
+  if (f.dom) [lo, hi] = f.dom; if (hi === lo) hi = lo + 1;
   const y = x => top + (hi - x) / (hi - lo) * (H - top - bot);
   let s = '';
   if (f.kind === 'bar') {
@@ -29,15 +32,16 @@ function draw(box) {
     s = `<line class="base" x1="0" x2="${W}" y1="${y(0)}" y2="${y(0)}"/>` + s;
   } else {
     // 끝 숫자는 점 오른쪽 빈 자리에 쓴다. 선이 글자를 지나지 않는다
-    const r = mini ? 4 : 6, n = P.length - 1, tw = (t, z) => [...t].reduce((a, c) => a + (/[.,\s]/.test(c) ? .3 : c > '~' ? .92 : .64), 0) * z, R = f.rule && f.rule.v > lo && f.rule.v < hi && f.rule, room = mini ? (R ? tw(R.t, 14) + r + 6 : r * 2) : Math.max(tw(say(v[n]), fs), R ? tw(R.t, fs) : 0) + r * 2 + 6, x = i => r + i / n * (W - r - room), z = mini ? 14 : fs;
+    const r = mini ? 4 : 6, n = P.length - 1, tw = (t, z) => [...t].reduce((a, c) => a + (/[.,\s]/.test(c) ? .3 : c > '~' ? .92 : .64), 0) * z, Rs = [f.rule || []].flat().filter(q => q.v > lo && q.v < hi), R = Rs[0], room = mini ? (R ? tw(R.t, 14) + r + 6 : r * 2) : Math.max(tw(say(v[n]), fs), R ? tw(R.t, fs) : 0) + r * 2 + 6, x = i => r + i / n * (W - r - room), z = mini ? 14 : fs;
     const rs = mini ? 14 : fs;
     s = `<line class="base" x1="0" x2="${W}" y1="${H - bot + 4}" y2="${H - bot + 4}"/>`;
-    if (R) { const ry = y(R.v), ey = y(v[n]), gap = !mini && Math.abs(ry - ey) < fs * 1.2 ? (ry <= ey ? ey - fs * 1.2 : ey + fs * 1.2) : ry; s += `<line class="rule" x1="0" x2="${W - room}" y1="${ry}" y2="${ry}"/><text x="${W - room + r + 6}" y="${gap + rs * .36}" font-size="${rs}">${e(R.t)}</text>`; }
+    for (const R of Rs) { const ry = y(R.v), ey = y(v[n]), gap = !mini && Math.abs(ry - ey) < fs * 1.2 ? (ry <= ey ? ey - fs * 1.2 : ey + fs * 1.2) : ry; s += `<line class="rule" x1="0" x2="${W - room}" y1="${ry}" y2="${ry}"/><text x="${W - room + r + 6}" y="${gap + rs * .36}" font-size="${rs}">${e(R.t)}</text>`; }
     s += `<path class="ln" stroke-width="${mini ? 2 : 3}" d="M${P.map((p, i) => x(i).toFixed(1) + ' ' + y(p[1]).toFixed(1)).join('L')}"/><circle class="dot" cx="${x(n)}" cy="${y(v[n])}" r="${r}"/>`;
     const at = (i, t, yy) => { const w = tw(t, z), q = Math.max(0, Math.min(W - w, x(i) - w / 2)); return `<text x="${q}" y="${yy}" font-size="${z}">${e(t)}</text>`; };
-    if (mini) s += at(v.indexOf(hi), '최고 ' + say(hi), z * .9) + at(v.indexOf(lo), '최저 ' + say(lo), H - 4);
+    if (mini) s += at(v.indexOf(Math.max(...v)), '최고 ' + say(Math.max(...v)), z * .9) + at(v.indexOf(low), '최저 ' + say(low), H - 4);
     else {
       if (n - v.indexOf(hi) > n * .08) s += at(v.indexOf(hi), say(hi), Math.max(fs, y(hi) - fs * .6));
+      s += lo ? `<text x="${W / 2}" y="${H - fs * .2}" font-size="${fs}" text-anchor="middle">${e('최저 ' + say(low))}</text>` : '';   // 바닥이 0이 아님을 알린다
       s += `<text class="end" x="${x(n) + r + 6}" y="${y(v[n]) + fs * .36}" font-size="${fs}">${e(say(v[n]))}</text><text x="0" y="${H - fs * .2}" font-size="${fs}">${e(P[0][0])}</text><text x="${x(n) + r}" y="${H - fs * .2}" font-size="${fs}" text-anchor="end">${e(P[n][0])}</text>`;
     }
   }
@@ -63,9 +67,9 @@ const V = {
     <div class="hop"><a class="more" href="#front">두 편 모두 보기</a>${o == null ? '' : `<a class="more" href="#a${o + 1}">다른 기사 읽기</a>`}</div></div></div></article>`;
   },
   ind() {
-    const x = D.ind, last = x.cards.map(c => c.date).sort().at(-1), late = c => (new Date(last) - new Date(c.date)) / 864e5 > 3, d = c => c.chg == null ? '' : `<span class="${c.chg > 0 ? 'up' : c.chg < 0 ? 'down' : ''}">${c.chg > 0 ? '▲ +' : c.chg < 0 ? '▼ −' : ''}${Math.abs(c.chg).toFixed(c.dp ?? 2)}${e(c.cu || '')}</span>`;
+    const x = D.ind, last = x.cards.map(c => c.date).sort().at(-1), weeks = c => Math.round((new Date(c.hist.at(-1)[0]) - new Date(c.hist[0][0])) / 6048e5), late = c => (new Date(last) - new Date(c.date)) / 864e5 > 3, d = c => c.chg == null ? '' : `<span class="${c.chg > 0 ? 'up' : c.chg < 0 ? 'down' : ''}">${c.chg > 0 ? '▲ +' : c.chg < 0 ? '▼ −' : ''}${Math.abs(c.chg).toFixed(c.dp ?? 2)}${e(c.cu || '')}</span>`;
     return `<div class="ind"><div class="sum"><h1>${e(x.h)}</h1><p>${e(x.sum)}</p></div>
-    <div class="cards">${x.cards.map(c => `<div class="card"><h2>${e(c.n)}</h2><div>${big(c)}</div><p class="chg" data-textfit="off">${d(c)} <span class="cap${late(c) ? ' old' : ''}">${e(md(c.date))}${late(c) ? '이 마지막' : ''}</span></p>${pic({ pts: c.hist, mini: 1, rule: { vix: { v: 20, t: '20' }, fg: { v: 25, t: '25' } }[c.id], dp: c.dp, t: `${c.n}, ${md(c.hist[0]?.[0] || c.date)}부터` })}<p class="cap from" data-textfit="off">${c.hist.length > 1 ? `${e(md(c.hist[0][0]))}부터` : ''}</p><p>${e(c.why)}</p></div>`).join('')}</div>
+    <div class="cards">${x.cards.map(c => `<div class="card"><h2>${e(c.n)}</h2><div>${big(c)}</div><p class="chg" data-textfit="off">${d(c)} <span class="cap${late(c) ? ' old' : ''}">${e(md(c.date))}${late(c) ? '이 마지막' : ''}</span></p>${pic({ pts: c.hist, mini: 1, rule: { vix: { v: 20, t: '20' }, fg: [{ v: 25, t: '25' }, { v: 75, t: '75' }] }[c.id], dom: c.id === 'fg' ? [0, 100] : null, dp: c.dp, t: `${c.n}, ${md(c.hist[0]?.[0] || c.date)}부터` })}<p class="cap from" data-textfit="off">${c.hist.length > 1 ? `${e(md(c.hist[0][0]))}부터${weeks(c) < 16 ? `<b class="old"> ${weeks(c)}주만</b>` : ''}` : ''}</p><p>${e(c.why)}</p></div>`).join('')}</div>
     <div class="rows"><div><h2>방금 나온 숫자</h2>${x.out.length ? `<ul class="days">${x.out.map(o => `<li><b>${e(md(o.d))}</b><span>${e(o.t)}</span></li>`).join('')}</ul>` : `<p>${e(x.none || '오늘은 새로 나온 큰 지표가 없습니다.')}</p>`}</div><div><h2>곧 나올 숫자</h2><ul class="days two">${x.ahead.map(o => `<li><b>${e(md(o.d))}</b><span>${e(o.t)}</span></li>`).join('')}</ul></div></div></div>`;
   },
   res() {
