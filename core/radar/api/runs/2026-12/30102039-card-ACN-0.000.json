@@ -1,0 +1,40 @@
+{
+ "at": "2026-12-30T10:20:39+09:00",
+ "app": "radar",
+ "service": "claude_api",
+ "job": "api-card",
+ "target": "2026-12-17-ACN",
+ "usd": 0.0,
+ "sec": 106.5,
+ "tokens_in": 37424,
+ "tokens_out": 2668,
+ "tokens": {
+  "in": 21040,
+  "out": 2668,
+  "cache_write": 0,
+  "cache_read": 16384
+ },
+ "models": [
+  "gpt-6.3-astra"
+ ],
+ "calls": [
+  {
+   "label": "ACN 추출",
+   "model": "gpt-6.3-astra",
+   "in": 15358,
+   "out": 2183,
+   "cache_write": 0,
+   "cache_read": 8192,
+   "usd": 0.0
+  },
+  {
+   "label": "ACN 병목 판정",
+   "model": "gpt-6.3-astra",
+   "in": 5682,
+   "out": 485,
+   "cache_write": 0,
+   "cache_read": 8192,
+   "usd": 0.0
+  }
+ ]
+}
