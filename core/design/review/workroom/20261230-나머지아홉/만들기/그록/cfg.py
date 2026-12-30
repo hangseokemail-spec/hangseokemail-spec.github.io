@@ -1,5 +1,5 @@
 from gen import *
-tris=14000;pal=8;cx=796;proj=1;fb=(.2,.65)
+tris=8000;pal=8;cx=796;proj=1;fb=(.2,.65)
 neck=(-2,-1.9);line=lambda X:.125-.38*(X+.1);headx=lambda X,Y,Z:ss(-.015,.05,Z-line(X))   # 뒤로 갈수록 높아지는 후드 목선
 arm=((.235,-.078),(.42,-.125));armt=(-.06,.28);armr=.10;foret=(.30,.62);handt=(.70,.88);hipz=(-.20,-.33);earside=False
 def legs(X,Y,Z,c): return ss(-.345,-.40,Z)*ss(.0,.05,np.abs(Y)),ss(-.42,-.465,Z)

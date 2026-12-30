@@ -3,7 +3,7 @@ def shape(v):   # 뒤통수에 비친 눈 자국을 둥글게 펴고, 뾰족한 
     v=polish(v,-.01,.27,.04);X,Y,Z=v.T
     X=v[:,0];q=1-(Y/.27)**2-((Z+.23)/.27)**2;e=.10-.195*np.sqrt(q.clip(0));w=(Z<-.05)*ss(.0,-.04,X)*ss(.1,.3,q);v[:,0]=X+w*np.maximum(e-X,0)
     return v
-tris=14000;pal=8;cx=796;proj=1;fb=(.25,.7)
+tris=8000;pal=8;cx=796;proj=1;fb=(.25,.7)
 neck=(-2,-1.9);headx=lambda X,Y,Z:ss(-.045,.02,Z)
 arm=((.235,-.065),(.42,-.112));armt=(-.08,.28);armr=.10;foret=(.30,.62);handt=(.70,.88);hipz=(-.24,-.38);earside=False
 def legs(X,Y,Z,c): return ss(-.385,-.43,Z)*ss(.0,.05,np.abs(Y)),ss(-.44,-.475,Z)

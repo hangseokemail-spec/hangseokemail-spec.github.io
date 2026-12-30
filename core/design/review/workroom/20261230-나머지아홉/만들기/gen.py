@@ -31,3 +31,7 @@ def simple(w,BK,RD,TG,lw=12,h0=30,nose=None):   # 한 줄 웃음, 크게, 하품
 def polish(v,z0,z1,x1,k=5):   # 뒤통수의 눈 자국처럼 잔 굴곡을 다항식 면으로 폄 (z0~z1 높이, x1보다 뒤)
     X,Y,Z=v.T;s=(X<x1+.02)&(Z>z0)&(Z<z1);u=lambda Y,Z:np.stack([(Y/.25)**i*((Z-(z0+z1)/2)/.2)**j for i in range(k+1) for j in range(k+1-i)],1)
     c=np.linalg.lstsq(u(Y[s],Z[s]),X[s],rcond=None)[0];r=u(Y[s],Z[s])@c;w=ss(x1,x1-.06,X[s])*ss(z0,z0+.04,Z[s])*ss(z1,z1-.04,Z[s]);v[s,0]=X[s]+w*(r-X[s]);return v
+def chop(v,z0,z1,r,out=.0):   # 엉덩이에서 막대처럼 잘못 뻗은 것을 둘레 등선까지 누름
+    X,Y,Z=v.T.copy();zs=np.linspace(z0,z1,14);R=(np.abs(Y)>r)&(np.abs(Y)<r*1.35);e=[]
+    for z in zs: s=R&(np.abs(Z-z)<.012);e.append(np.percentile(X[s],3))
+    e=np.poly1d(np.polyfit(zs,e,3));w=(np.abs(Y)<r*1.15)&(Z>z0)&(Z<z1);b=e(Z)-(.012+out)*np.sqrt((1-(Y/(r*1.15))**2).clip(0));v[w,0]=np.maximum(X,b)[w];return v

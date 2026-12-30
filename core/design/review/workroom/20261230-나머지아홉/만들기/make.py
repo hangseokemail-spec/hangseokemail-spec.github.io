@@ -71,7 +71,14 @@ def add(a,ct,ty,tgt=None,mm=False,norm=False):
     if mm:x.update(min=a.min(0).tolist(),max=a.max(0).tolist())
     acc.append(x);return len(acc)-1
 cl=np.c_[lin(np.clip(cv_/255,0,1)),.5+.5*fb-.5*bb]
-at=dict(POSITION=add(pos.astype('<f4'),5126,'VEC3',34962,True),NORMAL=add(nr.astype('<f4'),5126,'VEC3',34962),TEXCOORD_0=add(uf.astype('<f4'),5126,'VEC2',34962),_COL=add((cl*65535).round().astype('<u2'),5123,'VEC4',34962,norm=True),JOINTS_0=add(o.astype('u1'),5121,'VEC4',34962),WEIGHTS_0=add(w4.astype('<f4'),5126,'VEC4',34962))
+# 파일을 줄임: 자리는 16비트, 방향과 무게는 8비트로(KHR_mesh_quantization, 겉모습 차이 없음)
+pq=np.round(np.clip(pos,-1,1)*32767).astype('<i2');nq=np.round(nr/np.maximum(np.linalg.norm(nr,axis=1,keepdims=True),1e-9)*127).astype('i1');wq=np.floor(w4*255).astype(int);wq[:,0]+=255-wq.sum(1);pad=lambda a:np.c_[a,np.zeros((len(a),1),a.dtype)]
+def add4(a,ct,ty,mm=False):   # 셋짜리 값은 넷 자리로 맞춰 넣음
+    i=add(pad(a),ct,ty,34962,False,True);views[-1]['byteStride']=4*a.dtype.itemsize
+    if mm: acc[i].update(min=a.min(0).tolist(),max=a.max(0).tolist())
+    return i
+big=np.abs(pos).max()>1   # 키가 1을 넘으면 자리만 실수로
+at=dict(POSITION=add(pos.astype('<f4'),5126,'VEC3',34962,True) if big else add4(pq,5122,'VEC3',True),NORMAL=add4(nq,5120,'VEC3'),TEXCOORD_0=add(np.round(np.clip(uf,0,1)*65535).astype('<u2'),5123,'VEC2',34962,norm=True),_COL=add((cl*65535).round().astype('<u2'),5123,'VEC4',34962,norm=True),JOINTS_0=add(o.astype('u1'),5121,'VEC4',34962),WEIGHTS_0=add(wq.astype('u1'),5121,'VEC4',34962,norm=True))
 idx=add(F.astype('<u2').ravel(),5123,'SCALAR',34963);jp={n:G(np.array(J[n][1],float))+off for n in names};ibm=[]
 for n in names: a=np.eye(4);a[:3,3]=-jp[n];ibm.append(a.T.ravel())
 ib=add(np.array(ibm,'<f4'),5126,'MAT4')
@@ -82,7 +89,7 @@ nodes.append(dict(name=nm,mesh=0,skin=0));nodes.append(dict(name='root',children
 ims=[]
 for f in('front.webp','parts.webp')+(('back.webp',) if HB else ()): b=open(f,'rb').read();bins+=b'\0'*(-len(bins)%4);views.append(dict(buffer=0,byteOffset=len(bins),byteLength=len(b)));bins+=b;ims.append(dict(bufferView=len(views)-1,mimeType='image/webp'))
 bins+=b'\0'*(-len(bins)%4)
-g=dict(asset=dict(version='2.0'),extensionsUsed=['EXT_texture_webp'],scene=0,scenes=[dict(nodes=[len(nodes)-1])],nodes=nodes,meshes=[dict(primitives=[dict(attributes=at,indices=idx,material=0)])],skins=[dict(joints=list(range(len(names))),inverseBindMatrices=ib)],
+g=dict(asset=dict(version='2.0'),extensionsUsed=['EXT_texture_webp','KHR_mesh_quantization'],extensionsRequired=['KHR_mesh_quantization'],scene=0,scenes=[dict(nodes=[len(nodes)-1])],nodes=nodes,meshes=[dict(primitives=[dict(attributes=at,indices=idx,material=0)])],skins=[dict(joints=list(range(len(names))),inverseBindMatrices=ib)],
  materials=[dict(name=nm,extras=dict(face=json.load(open('face.json'))),pbrMetallicRoughness=dict(baseColorTexture=dict(index=0),metallicFactor=0,roughnessFactor=1),emissiveTexture=dict(index=1),**(dict(occlusionTexture=dict(index=2)) if HB else {}))],textures=[dict(extensions=dict(EXT_texture_webp=dict(source=i))) for i in range(len(ims))],images=ims,accessors=acc,bufferViews=views,buffers=[dict(byteLength=len(bins))])
 js=json.dumps(g).encode();js+=b' '*(-len(js)%4)
 open(f'../web/{nm}.glb','wb').write(struct.pack('<III',0x46546C67,2,28+len(js)+len(bins))+struct.pack('<II',len(js),0x4E4F534A)+js+struct.pack('<II',len(bins),0x004E4942)+bins);print(nm,'점',len(V),'삼각형',len(F),len(bins)//1024,'KB')
