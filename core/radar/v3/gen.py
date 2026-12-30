@@ -1597,7 +1597,7 @@ def main():
         print('1년 주가 못 넣음:', type(e).__name__, e, file=sys.stderr)
     set_trend(F, TR)
     F['edges'] = edges_of(ALLD)
-    ftpl = open(os.path.join(HERE, 'front.html'), encoding='utf-8').read()
+    ftpl = open(os.path.join(HERE, 'front.html'), encoding='utf-8').read().replace('<!--__KICK__-->', open(os.path.join(HERE, '../kick/tab.html'), encoding='utf-8').read())
     open(os.path.join(a.out, 'index.html'), 'w', encoding='utf-8').write(ftpl.replace('/*__F__*/{}', json.dumps(F, ensure_ascii=False, separators=(',', ':')).replace('</', '<\\/')))
     if not a.private:  # 다른 앱(브리프·TOP100·석코노미)이 새 틀 주소를 찾는 목록 — 숫자 없이 주소·분기만
         pg = {'v': 1, 'about': '실적 레이더 새 형식(회사 9탭) 주소 — 티커 → 페이지. 탭: #p1 한눈에 · #p4 경영진 발언 · #p6 공급사·고객사 · #p7 산업 연결도',

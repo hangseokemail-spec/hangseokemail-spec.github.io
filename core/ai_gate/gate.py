@@ -169,8 +169,10 @@ def refused(code, body):
     t, low = CA.now(), (body or '').lower()
     if code == 401:
         why = '키가 무효라고 함'
-    elif 'spending cap' in low or 'usage limit' in low:
-        nxt = (t.replace(day=1) + dt.timedelta(days=32)).replace(day=1, hour=0, minute=0, second=0, microsecond=0)
+    elif 'spending cap' in low or 'usage limit' in low:   # 클로드는 세계 표준시 1일 0시(한국 9시)에 풀림. 답 글에 날짜가 있으면 그날
+        m = re.search(r'regain access on (\d{4}-\d\d-\d\d)', low)
+        nxt = dt.datetime.fromisoformat(m[1]) if m else (t.astimezone(dt.timezone.utc).replace(day=1) + dt.timedelta(days=32)).replace(day=1)
+        nxt = nxt.replace(hour=0, minute=0, second=0, microsecond=0, tzinfo=dt.timezone.utc)
         return '회사에 걸어 둔 이달 한도를 다 썼다고 함', nxt.timestamp()
     elif 'credit' in low or 'quota' in low or code == 402:
         why = '크레딧이나 할당량이 모자란다고 함'
@@ -256,15 +258,15 @@ def from_openai(r):
 
 
 def health(env):
-    """열쇠 확인(core/ops/keyhealth.json)이 막혔다고 한 까닭. 괜찮거나 기록이 없으면 ''."""
+    """열쇠 확인(core/ops/keyhealth.json)이 막혔다고 한 (까닭, 풀리는 날 또는 None). 괜찮거나 기록이 없으면 ('', None)."""
     try:
         with open(os.path.join(CA.HUB, 'core', 'ops', 'keyhealth.json'), encoding='utf-8') as f:
             r = json.load(f)['keys'].get(env) or {}
     except (OSError, ValueError, KeyError):
-        return ''
+        return '', None
     if r.get('status') not in ('bad', 'blocked') or (r.get('until') and dt.datetime.fromisoformat(r['until']) <= CA.now()):
-        return ''
-    return r.get('why') or '막힘'
+        return '', None
+    return r.get('why') or '막힘', (r.get('until') or '')[:10] or None
 
 
 def status():
@@ -292,9 +294,18 @@ def status():
         elif left is not None and dt.datetime.fromisoformat(g['seen_at']).date() != t.date():
             left = None
         no = NO.get((g['key'], hash(have.get(env))), ('', 0))
-        why = '서버에 키가 없음' if not have.get(env) else (no[0] if no[1] > time.time() else '') or health(env) or ('' if engine_keys(eng, c) else '통로 한도에 닿음')
+        # resets: 다시 쓸 수 있게 되는 날(한국 날짜). 모르거나 사람이 키를 고쳐야 풀리면 null
+        resets = None
+        if not have.get(env):
+            why = '서버에 키가 없음'
+        elif no[1] > time.time():
+            why = no[0]
+            resets = dt.datetime.fromtimestamp(no[1], t.tzinfo).date().isoformat() if '이달 한도' in why else None
+        else:
+            why, resets = health(env)
+            why = why or ('' if engine_keys(eng, c) else '통로 한도에 닿음')
         items.append({'id': g['id'], 'name': g['name'], 'cur': g['cur'], 'left': left, 'given': g.get('given'), 'used_month': round(month * rate, 2),
-                      'expires': g.get('expires'), 'how': '계산값', 'at': t.isoformat(timespec='seconds'), 'free': g['free'], 'usable': not why, 'note': why})
+                      'expires': g.get('expires'), 'how': '계산값', 'at': t.isoformat(timespec='seconds'), 'free': g['free'], 'usable': not why, 'note': why, 'resets': resets})
     R = rows(t.strftime('%Y-%m'))
     return {'at': t.isoformat(timespec='seconds'), 'items': items, 'by_app': [
         {'app': n, 'used_month': round(sum(r['usd'] for r in R if r['app'] == n), 4), 'limit_month': a['month_usd'], 'on': a['on']} for n, a in c['apps'].items()]}

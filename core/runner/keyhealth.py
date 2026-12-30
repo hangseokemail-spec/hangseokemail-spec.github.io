@@ -452,8 +452,9 @@ def month_cap(code, low):
 
 
 def next_month(t=None):
-    t = t or now()
-    return dt.datetime(t.year + (t.month == 12), t.month % 12 + 1, 1, tzinfo=KST).isoformat(timespec='minutes')
+    # 클로드 한도는 세계 표준시 1일 0시(한국 9시)에 풀린다. 거절 글이 "regain access on <1일> at 00:00 UTC"
+    t = (t or now()).astimezone(dt.timezone.utc)
+    return dt.datetime(t.year + (t.month == 12), t.month % 12 + 1, 1, tzinfo=dt.timezone.utc).astimezone(KST).isoformat(timespec='minutes')
 
 
 def apply_expiry(res):

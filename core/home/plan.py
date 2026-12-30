@@ -178,6 +178,8 @@ def decide(job, morning=()):
         return False, HOLD[n]
     if job.get('stay_server'):
         return False, str(job['stay_server'])
+    if 'seoks-drive' in ' '.join([*(job.get('cmd') or []), str(job.get('where_why') or '')]):   # 12/30 결과 그림 정리가 집 PC로 넘어가 40분 매달림
+        return False, '드라이브 연결(rclone seoks-drive:)이 서버에만 있음'
     if job.get('home_first') is False:
         return False, job.get('home_why') or '작업표에서 서버로 정함'
     explicit = job.get('home_first') is True
