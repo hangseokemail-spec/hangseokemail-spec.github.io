@@ -11,14 +11,22 @@
   const ribbon = s => { let o = '', i = 0; while (i < s.length) { let j = i; while (s[j] === s[i]) j++; if (s[i] !== '-') o += `<rect x="${i}" width="${j - i + .05}" height="8" fill="var(--s${s[i]})"/>`; i = j } return `<svg class="rib" viewBox="${s.length - 42} 0 42 8" preserveAspectRatio="none" aria-hidden="true">${o}</svg>` };
   // [코드, 이름, 설명, 색]. 아래 차트는 한 번에 둘까지다.
   const IND = [['m', '20일선', '최근 20일 종가의 평균', '#8a5f10'], ['a', '50일선', '최근 50일 종가의 평균', 'var(--mute)'], ['e', '150일선', '최근 150일 종가의 평균', '#1f5c4a'], ['b', '200일선', '최근 200일 종가의 평균', 'var(--ink)'], ['u', '볼린저밴드', '최근 20일에 주로 움직인 폭', '#6f6755'], ['y', '1년 최고와 최저', '최근 1년 종가 기준', 'var(--ink-2)'], ['w', '거래량 평균', '최근 50일 하루 평균 거래량', 'var(--ink-2)']];
-  const LOW = [['r', 'RSI', '오른 힘과 내린 힘의 비교, 50이면 같음'], ['q', 'MACD', '12일 평균과 26일 평균의 차이'], ['x', 'S&P 500과 견준 세기', '오를수록 강함'], ['n', 'ATR', '최근 14일 하루 움직인 폭']];
-  IND.push(['ichi','일목균형표','전환선과 기준선, 구름','#8a5f10'], ['trend','슈퍼트렌드','변동 폭을 따라가는 선','#1f5c4a'],
+  const LOW = [['r', 'RSI', '오른 힘과 내린 힘의 비교'], ['q', 'MACD', '12일 평균과 26일 평균의 차이'], ['x', 'S&P 500과 견준 세기', '시장보다 잘 오르는지 비교'], ['n', 'ATR', '하루에 보통 움직이는 폭']];
+  IND.push(['ichi','일목균형표','과거 가격으로 그린 띠와 주가 비교','#8a5f10'], ['trend','슈퍼트렌드','오르내리는 흐름을 보여 주는 선','#1f5c4a'],
     ['sar','파라볼릭 SAR','주가를 따라가는 점','#6b544d'], ['kc','켈트너 채널','평균 변동 폭으로 그린 띠','#4f5f78'],
     ['dc','돈치안 채널','20일 고가와 저가','#a8473a'], ['vwap','20일 VWAP','거래량을 반영한 평균가','#2456c8']);
-  LOW.push(['stoch','스토캐스틱','고저 사이의 종가'], ['srsi','스토캐스틱 RSI','최근 RSI의 위치'],
+  LOW.push(['stoch','스토캐스틱','최고가와 최저가 사이의 종가 위치'], ['srsi','스토캐스틱 RSI','최근 RSI의 위치'],
     ['adx','ADX와 DI','추세의 힘과 방향'], ['obv','OBV','오른 날과 내린 날의 누적 거래량 차이'],
     ['mfi','MFI','거래대금이 몰린 쪽'], ['cci','CCI','평균에서 벗어난 정도'], ['wr','윌리엄스 %R','최고가에서 떨어진 정도'], ['cmf','CMF','거래량을 반영한 종가 위치']);
   const catalog = new Map([...IND, ...LOW].map(row => [row[0], row]));
+  const first = ['a', 'b', 'w', 'r', 'x'];
+  const tabs = [
+    ['추세', ['m', 'e', 'ichi', 'trend', 'sar', 'q', 'adx']],
+    ['움직이는 폭', ['u', 'kc', 'dc', 'y', 'n']],
+    ['힘과 거래량', ['vwap', 'obv', 'mfi', 'cmf', 'stoch', 'srsi', 'cci', 'wr']]
+  ];
+  const bands = new Set(['u', 'ichi', 'kc', 'dc']);
+  const over = new Set(IND.map(row => row[0]));
   const title = document.title;
   $('h1').textContent = title;
   // 시험을 통과한 규칙이 없을 때 '홀딩'이라고 쓰면 들고 있으라는 말로 읽힌다.
@@ -31,7 +39,16 @@
     for (const key of Object.keys(TECH_GUIDES)) part.i[key] ??= Array(part.t.length).fill(null);
     delete part.delta;
   }
-  let ind = new Set((keep('ind') ?? 'a,b').split(',').filter(k => [...IND, ...LOW].some(x => x[0] === k)));
+  // 저장해 둔 목록도 켰던 순서대로 읽어 같은 한도를 적용한다.
+  function enable(selected, k) {
+    if (!catalog.has(k) || selected.has(k)) return;
+    if (bands.has(k)) for (const id of bands) selected.delete(id);
+    const group = [...selected].filter(id => over.has(id) === over.has(k));
+    if (group.length >= (over.has(k) ? 3 : 2)) selected.delete(group[0]);
+    selected.add(k);
+  }
+  let ind = new Set();
+  for (const k of (keep('ind') ?? 'a,b').split(',')) enable(ind, k);
   const lows = () => [...ind].filter(k => LOW.some(x => x[0] === k) && (k !== 'x' || !cur || cur.t !== 'SPY'));
   const LIST = { 'BRK-A': '버크셔' };
   const choose = on => { document.body.classList.toggle('choose', on); $('#open').textContent = document.body.classList.contains('choose') ? '닫기' : '회사 고르기' };
@@ -81,7 +98,8 @@
     $('#main').innerHTML = `<div class="top"><div><div class="who">${esc(o.n)}${o.n === o.t ? '' : `<small>${esc(o.t)}</small>`}</div><h2 class="now">${HOLD}</h2></div><div class="px"><b>${usd(o.px)}</b><span class="${cl(o.chg)}">${ar(o.chg)}</span></div></div>
 <p class="turn">${esc(o.say)}</p><p class="say">시험을 통과한 매수, 매도 규칙이 아직 없습니다</p>
 <div class="bar"><div class="seg" id="span">${Object.keys(SPAN).map(k => `<button type="button" aria-pressed="${k === span}">${k}</button>`).join('')}</div><div class="seg" id="kind"><button type="button" aria-pressed="${!candle}">선</button><button type="button" aria-pressed="${candle}">봉</button></div><button type="button" id="ind">보조지표</button><div class="read" aria-live="off"></div></div>
-<ul id="notes"></ul><div id="chart"></div><div class="tiles">${tiles(o)}</div>
+<ul id="notes"></ul><button type="button" id="more-notes" aria-controls="notes" aria-expanded="false" hidden>더 보기</button>
+<div id="chart"></div><div class="tiles">${tiles(o)}</div>
 <div class="foot">${o.rel && o.t !== 'QQQ' && IX.radar?.includes(o.t) ? `<a href="/radar/#${esc(o.t)}">이번 실적 보기</a>` : ''}${more.has(o.t) ? `<a href="/top100/c/${esc(o.t)}.html">쌓인 기록 보기</a>` : ''}<button type="button" id="how">차트 읽는 법</button><p>미국 ${day(o.asof)} 종가 기준${o.partial ? ' · 일부 지표는 최근 일봉만 반영' : ''}</p></div>`;
     draw(); read(); watch.disconnect(); watch.observe($('#chart'));
   }
@@ -95,28 +113,55 @@
 
   function cond() {
     const d = $('#help');
-    d.innerHTML = `<h2>${esc(cur.n)}의 미너비니 조건</h2><p>마크 미너비니의 여덟 조건입니다.</p><table>${cur.tt.map(x => `<tr><td>${esc(x[0])}</td><th class="${x[1] ? '' : 'no'}">${x[1] == null ? '자료가 짧음' : x[1] ? '맞음' : '안 맞음'}</th></tr>`).join('')}</table><button type="button" id="shut">닫기</button>`;
+    d.innerHTML = `<h2>${esc(cur.n)}의 미너비니 조건</h2><p>오르는 힘이 센 회사를 고르는 여덟 조건</p><table>${cur.tt.map(x => `<tr><td>${esc(x[0])}</td><th class="${x[1] ? '' : 'no'}">${x[1] == null ? '자료가 짧음' : x[1] ? '맞음' : '안 맞음'}</th></tr>`).join('')}</table><button type="button" id="shut">닫기</button>`;
     d.showModal();
   }
 
+  let activeTab = 0;
+  function selectTab(index) {
+    activeTab = index;
+    tabs.forEach((_, i) => {
+      const tab = $('#tab-' + i);
+      tab.setAttribute('aria-selected', i === index);
+      tab.tabIndex = i === index ? 0 : -1;
+      $('#panel-' + i).hidden = i !== index;
+    });
+    $('#tab-' + index).focus();
+  }
   function pick(focus) {
-    const d = $('#help'), row = ([k, n, t, c]) => `<div class="opt"><button type="button" class="toggle" data-i="${k}" aria-label="${esc(n)} 표시" aria-pressed="${ind.has(k)}"><i${c ? ` style="--c:${c}"` : ''}></i></button><button type="button" class="info" data-guide="${k}"><b>${esc(n)}</b><span>${esc(t)}</span></button></div>`;
-    d.innerHTML = `<div class="pick-head"><h2>보조지표</h2><button type="button" id="shut">닫기</button></div><div class="options"><p>네모를 누르면 선이 보입니다. 이름을 누르면 뜻을 볼 수 있습니다.</p><h3>차트에 겹쳐 보기</h3>${IND.map(row).join('')}<h3>아래 칸에 따로 보기</h3><p>셋째를 켜면 먼저 켠 것이 꺼집니다.</p>${LOW.filter(x => x[0] !== 'x' || cur.t !== 'SPY').map(row).join('')}</div>`;
+    const d = $('#help');
+    if (!focus) activeTab = 0;
+    const row = k => {
+      const [, n, t, c] = catalog.get(k);
+      if (k === 'x' && cur.t === 'SPY') return '<p class="self">S&amp;P 500은 자기 자신과 비교하지 않습니다.</p>';
+      const place = bands.has(k) ? '겹침 · 띠' : over.has(k) ? '겹침' : '아래 칸';
+      return `<div class="opt"><button type="button" class="toggle" data-i="${k}" aria-label="${esc(n)} 표시" aria-pressed="${ind.has(k)}"><i${c ? ` style="--c:${c}"` : ''}></i></button><button type="button" class="info" data-guide="${k}"><b>${esc(n)}</b><span>${place}</span><span>${esc(t)}</span></button></div>`;
+    };
+    d.innerHTML = `<div class="pick-head"><h2>보조지표</h2><button type="button" id="shut">닫기</button></div>
+      <div class="options"><p>네모를 눌러 켜고 끕니다. 이름을 누르면 설명이 나옵니다.</p>
+      <h3>먼저 볼 다섯</h3>${first.map(row).join('')}
+      <p class="limits">차트에 겹치는 지표는 셋까지, 아래 칸은 둘까지입니다. 더 켜면 먼저 켠 지표가 꺼집니다. 띠는 하나만 켤 수 있어 새 띠가 이전 띠를 대신합니다.</p>
+      <div class="tabs" role="tablist" aria-label="다른 보조지표">${tabs.map(([label], i) =>
+        `<button type="button" role="tab" id="tab-${i}" data-tab="${i}" aria-controls="panel-${i}" aria-selected="${i === activeTab}" tabindex="${i === activeTab ? 0 : -1}">${label}</button>`).join('')}</div>
+      ${tabs.map(([, keys], i) => `<div role="tabpanel" id="panel-${i}" aria-labelledby="tab-${i}"${i === activeTab ? '' : ' hidden'}>${keys.map(row).join('')}</div>`).join('')}</div>`;
     d.className = 'pick'; if (!d.open) d.showModal();
     if (focus) d.querySelector(`[data-guide="${focus}"]`).focus();
     else d.scrollTop = 0;
   }
   function guide(k, back) {
     const d = $('#help'), [name, value] = note(k, G.N - 1);
-    const lines = [...TECH_GUIDES[k], `${esc(cur.n)} · ${day(cur.asof)}<br>${name}　${value}`];
+    const [question, reading, caution, formula] = TECH_GUIDES[k];
+    const lines = [`${esc(cur.n)} · ${day(cur.asof)}<br><b>${name}</b><br>${value}`, question, reading, caution];
     d.className = 'guide';
-    d.innerHTML = `<h2>${esc(catalog.get(k)[1])}</h2><dl>${lines.map((line,i) => `<div><dt>${['무엇을 재나','어떻게 보나','언제 속나','지금은'][i]}</dt><dd>${line}</dd></div>`).join('')}</dl>
+    d.innerHTML = `<h2>${esc(catalog.get(k)[1])}</h2><dl>${lines.map((line,i) => `<div><dt>${['지금은','무엇을 재나','어떻게 보나','언제 속나'][i]}</dt><dd>${line}</dd></div>`).join('')}</dl>
+      <small class="formula"><b>셈법</b> ${formula}</small>
       <button type="button" id="shut">닫기</button>${back ? `<button type="button" data-back="${k}">목록으로</button>` : ''}`;
     if (!d.open) d.showModal();
     d.scrollTop = 0; $('#shut').focus({preventScroll:true});
   }
   function flip(k) {
-    if (ind.has(k)) ind.delete(k); else { ind.add(k); const L = [...ind].filter(id => LOW.some(x => x[0] === id)); if (L.length > 2 && LOW.some(x => x[0] === k)) ind.delete(L[0]) }
+    if (ind.has(k)) ind.delete(k);
+    else enable(ind, k);
     keep('ind', [...ind].join(',')); document.querySelectorAll('.toggle').forEach(b => b.setAttribute('aria-pressed', ind.has(b.dataset.i))); draw(); read();
   }
 
@@ -159,11 +204,19 @@
     const z = k === 'wr' ? v + 100 : v, d = k === 'stoch' ? I.slow[i] : I.signal[i];
     return [k === 'wr' ? `${N} ${v}` : `${N} %K ${v}${d == null ? '' : ' · %D ' + d}`, `${k === 'srsi' ? 'RSI가' : '종가가'} 최근 범위의 ${z >= 80 ? '위쪽' : z <= 20 ? '아래쪽' : '가운데'}에 가깝습니다`];
   }
+  function expandNotes(open) {
+    const button = $('#more-notes');
+    $('#notes').className = open ? 'expanded' : '';
+    button.setAttribute('aria-expanded', open);
+    button.textContent = open ? '접기' : '더 보기';
+  }
   function notes() {
     const L = [...ind].filter(k => k !== 'x' || cur.t !== 'SPY'), i = at ?? G.N - 1;
     const target = $('#notes');
     if (target.dataset.keys !== L.join(',')) {
       target.dataset.keys = L.join(',');
+      $('#more-notes').hidden = L.length <= 3;
+      expandNotes(false);
       target.innerHTML = L.map(k => `<li><button type="button" data-guide="${k}"><b></b> <span></span></button></li>`).join('');
     }
     L.forEach((k,j) => {
@@ -283,12 +336,22 @@
     g.innerHTML = `<path d="M${G.X(i).toFixed(1)} ${G.PT}V${G.H - 20}" stroke="var(--ink)" opacity=".5"/><circle cx="${G.X(i).toFixed(1)}" cy="${G.Y(G.c[i]).toFixed(1)}" r="4.5" fill="var(--bg)" stroke="var(--ink)" stroke-width="2"/>`;
   }
 
+  document.addEventListener('keydown', e => {
+    if (e.target.getAttribute?.('role') !== 'tab' || !e.target.closest('#help')) return;
+    const n = tabs.length;
+    const next = {ArrowLeft:(activeTab + n - 1) % n, ArrowRight:(activeTab + 1) % n, Home:0, End:n - 1}[e.key];
+    if (next == null) return;
+    e.preventDefault();
+    selectTab(next);
+  });
   document.addEventListener('click', e => {
     if (e.target.closest('.band')) return how();
     const b = e.target.closest('button'); if (!b) return;
     if (b.id === 'how') return how();
     if (b.id === 'cond') return cond();
     if (b.id === 'ind') return pick();
+    if (b.id === 'more-notes') return expandNotes(b.getAttribute('aria-expanded') !== 'true');
+    if (b.dataset.tab != null) return selectTab(+b.dataset.tab);
     if (b.dataset.guide) return guide(b.dataset.guide, b.closest('.opt'));
     if (b.dataset.back) return pick(b.dataset.back);
     if (b.dataset.i) return flip(b.dataset.i);
