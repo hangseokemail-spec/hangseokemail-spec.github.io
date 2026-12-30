@@ -1,9 +1,9 @@
 {
- "at": "2026-12-30T21:37+09:00",
+ "at": "2026-12-30T23:00+09:00",
  "prints_at": "2026-12-30T21:14+09:00",
  "prints_fresh": true,
- "jobs": 12,
- "bad": 4,
+ "jobs": 10,
+ "bad": 0,
  "warn": 3,
  "items": [
   {
@@ -20,13 +20,11 @@
   },
   {
    "job": "command-pickup",
-   "state": "고장",
+   "state": "정상",
    "copies": [
     "command-pickup"
    ],
-   "problems": [
-    "원본이 사본보다 새것(command-pickup: 원본 12/30 12:05 > 사본 12/28 20:35)"
-   ],
+   "problems": [],
    "warns": [],
    "notes": [
     "command-pickup: 원본 꺼짐 — 사본이 원본 몫"
@@ -60,13 +58,11 @@
   },
   {
    "job": "gmail-daily",
-   "state": "고장",
+   "state": "정상",
    "copies": [
     "gmail-daily"
    ],
-   "problems": [
-    "원본이 사본보다 새것(gmail-daily: 원본 12/30 09:14 > 사본 12/28 20:30)"
-   ],
+   "problems": [],
    "warns": [],
    "notes": [
     "gmail-daily: 원본 꺼짐 — 사본이 원본 몫"
@@ -74,13 +70,11 @@
   },
   {
    "job": "nova-plan",
-   "state": "고장",
+   "state": "정상",
    "copies": [
     "nova-plan"
    ],
-   "problems": [
-    "원본이 사본보다 새것(nova-plan: 원본 12/30 09:15 > 사본 12/28 20:30)"
-   ],
+   "problems": [],
    "warns": [],
    "notes": [
     "nova-plan: 원본 꺼짐 — 사본이 원본 몫"
@@ -88,13 +82,11 @@
   },
   {
    "job": "nova-make",
-   "state": "고장",
+   "state": "정상",
    "copies": [
     "nova-make"
    ],
-   "problems": [
-    "원본이 사본보다 새것(nova-make: 원본 12/30 09:15 > 사본 12/28 20:30)"
-   ],
+   "problems": [],
    "warns": [],
    "notes": [
     "nova-make: 원본 꺼짐 — 사본이 원본 몫"
@@ -129,22 +121,6 @@
   },
   {
    "job": "twin",
-   "state": "정상",
-   "copies": [],
-   "problems": [],
-   "warns": [],
-   "notes": []
-  },
-  {
-   "job": "brief-daily",
-   "state": "정상",
-   "copies": [],
-   "problems": [],
-   "warns": [],
-   "notes": []
-  },
-  {
-   "job": "brief-study",
    "state": "정상",
    "copies": [],
    "problems": [],
