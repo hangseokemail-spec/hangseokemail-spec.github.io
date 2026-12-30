@@ -1,7 +1,7 @@
 // 6번 스테이지 「먹빛 서고」: 책장 사이 한지 길 → 등잔 켜진 깊은 서고 → 먹실의 방. 바닥에 그어진 먹선을 쳐서 적 쪽으로 뒤집는다
 import * as THREE from 'three';import {tile} from '../ground.js';import {coverHero} from '../fx.js';
 import {G,X,DIFF,V,rnd,clamp,dirTo,fwd,angd,smooth} from '../state.js';import {S} from '../sound.js';import {ST,cx,hw,lim} from '../level.js';import {say,shout,num,boom,hurt,shake,hit,near} from '../combat.js';import {reg,aiming} from '../mobs.js';import {dash,leap} from '../brains.js';
-import {zoned,breath} from './zones.js';import {more} from './more.js';import {library,heap,gateMake,free,earth,tome,roll,mouth,inkpot,sliding,stackM,lampM,flame} from '../nature6.js';import {edge} from './props.js';import {Boss} from './s6boss.js';
+import {zoned,breath} from './zones.js';import {more} from './more.js';import {library,inkShadows,land,heap,gateMake,free,earth,tome,roll,mouth,inkpot,sliding,stackM,lampM,flame} from '../nature6.js';import {edge} from './props.js';import {Boss} from './s6boss.js';
 // ---------- 도우미 ----------
 // [모양, 빛깔] 여럿을 한 덩어리로
 const paint=(l,o)=>{const p=[],n=[],c=[],k=new THREE.Color;for(const[g,col]of l){const q=g.index?g.toNonIndexed():g;p.push(...q.attributes.position.array);n.push(...q.attributes.normal.array);k.set(col);for(let i=0;i<q.attributes.position.count;i++)c.push(k.r,k.g,k.b)}const g=new THREE.BufferGeometry();for(const[a,v]of[['position',p],['normal',n],['color',c]])g.setAttribute(a,new THREE.Float32BufferAttribute(v,3));return new THREE.Mesh(g,new THREE.MeshLambertMaterial({vertexColors:true,...o}))};
@@ -60,11 +60,11 @@ export default zoned({no:6,name:'먹빛 서고',bgm:'bgm6',files:['cat','crane',
   md:{sun:0xfff6e6,si:2.65,fog:0x6b6260},waves:[[['brush',1,1.45,'back'],['cat',4,1.15,'front']],[['cat',5,1.15,'blob'],['brush',1,1.45,'back']],[['brush',2,1.45,'sides'],['cat',4,1.15,'ring']]],
   haz:[['fall',{gap:5.5,look:tome,r:1.3,T:1.2,col:'#fff1d4'}]]},
  {a:46,b:61,w:5.8,n:'두루마리 마당',
-  md:{sun:0xfff0d5,hs:0xffece1,si:2.5,fog:0x574d47},waves:[[['crane',6,1,'ring'],['worm',2,1.2,'front']],[['worm',4,1.2,'ring'],['crane',3,1,'back']],[['inkcat',3,1.15,'front'],['worm',2,1.2,'sides'],['crane',3,1,'back']]],
+  md:{sun:0xfff9ee,hs:0xeaf1ff,si:2.54,fog:0x574d47},waves:[[['crane',6,1,'ring'],['worm',2,1.2,'front']],[['worm',4,1.2,'ring'],['crane',3,1,'back']],[['inkcat',3,1.15,'front'],['worm',2,1.2,'sides'],['crane',3,1,'back']]],
   hard:[[['crane',5,1,'ring'],['cfan',3,1,'back']],[['cat',6,1.15,'front'],['brush',2,1.45,'back']],[['worm',4,1.2,'ring'],['cat',4,1.15,'back']]],
   haz:[['roll',{gap:5.5,look:roll,w:1.8,sp:8.5,T:1.15,from:'side',col:'#fff1d4'}]],gift:1},
  {a:92,b:106,w:5.9,n:'등잔 서고',
-  md:{sun:0xffe5c1,si:2.25,hs:0xe5e4fc,fog:0x37282b},waves:[[['cfan',4,1,'back'],['cat',4,1.15,'front']],[['inkcat',4,1.15,'ring'],['brush',1,1.45,'back']],[['cfan',4,1,'sides'],['inkcat',3,1.15,'front'],['brush',1,1.45,'back']]],
+  md:{sun:0xfff5ea,si:2.39,hs:0xe0eeff,fog:0x37282b},waves:[[['cfan',4,1,'back'],['cat',4,1.15,'front']],[['inkcat',4,1.15,'ring'],['brush',1,1.45,'back']],[['cfan',4,1,'sides'],['inkcat',3,1.15,'front'],['brush',1,1.45,'back']]],
   hard:[[['cfan',5,1,'ring'],['cat',4,1.15,'front']],[['inkcat',5,1.15,'ring'],['brush',2,1.45,'back']],[['cfan',4,1,'back'],['worm',2,1.2,'sides'],['inkcat',3,1.15,'front']]],
   haz:[[breath({mouth,mode:'twice',w:1.8,len:7.5}),{gap:5}]]},
  {a:127,b:143,w:6.1,n:'먹물 못가',
@@ -72,12 +72,12 @@ export default zoned({no:6,name:'먹빛 서고',bgm:'bgm6',files:['cat','crane',
   hard:[[['worm',3,1.2,'back'],['cfan',4,1,'sides']],[['brush',3,1.45,'back'],['inkcat',4,1.15,'front']],[['brush',2,1.45,'sides'],['worm',3,1.2,'front'],['cfan',3,1,'back'],['inkcat',2,1.15,'ring']]],
   haz:[['ooze',{gap:5.5,n:2,r:1.65,T:1.25,life:4}],['fall',{gap:7,look:tome,r:1.3,T:1.2,col:'#fff1d4'}]],deco:edge(inkpot,1.7,4.4,{off:.35}),gift:1}],
  jars:[[8,1],[32,-1],[36,1],[42,-1],[59,1],[87,-1],[90,1],[108,-1],[125,1],[146,-1],[152,1],[152.6,1]],
- look:{a:{earth,form:'shore',mist:'spark',top:0x1d2832,mid:0x544437,bot:0x87705a,fog:0x574e49,sun:0xffefdc,si:2.6,hs:0xe4ecff,hg:0xb48972,hi:1.9,near:21,far:42,lamp:4},
-  b:{earth,form:'shore',mist:'spark',top:0x091a27,mid:0x172e39,bot:0x363c42,fog:0x182b39,sun:0xe4efff,si:2.4,hs:0xc7dcf1,hg:0x9d7462,hi:1.92,near:20,far:42,lamp:9}},
- heap,gateMake,free,
- dress(W){library(W);
+ look:{a:{earth,form:'shore',mist:'spark',top:0x1d2832,mid:0x544437,bot:0x87705a,fog:0x574e49,sun:0xffefdc,si:2.6,hs:0xe4ecff,hg:0xb48972,hi:1.9,near:21,far:42,lamp:0},
+  b:{earth,form:'shore',mist:'spark',top:0x091a27,mid:0x172e39,bot:0x363c42,fog:0x182b39,sun:0xe4efff,si:2.4,hs:0xc7dcf1,hg:0x9d7462,hi:1.92,near:20,far:42,lamp:0}},
+ land,heap,gateMake,free,
+ dress(W){const lamps=[16,25,49,58,68,95,103,130,140];library(W,lamps);
   // 등잔: 싸움터마다 둘. 치면 밝아져 고양이가 드러난다
-  this.lp=[16,25,49,58,68,95,103,130,140].map((u,i)=>{const sd=i%2?1:-1,g=new THREE.Group(),f=flame(),h=new THREE.Sprite(new THREE.SpriteMaterial({map:W.gl0||(W.gl0=glowT()),color:0xffa040,transparent:true,opacity:.5,depthWrite:false,blending:THREE.AdditiveBlending}));f.position.y=1.43;h.position.y=1.7;h.scale.setScalar(2.6);g.add(lampM(),f,h);g.scale.setScalar(1.15);g.position.set(cx(-u)+sd*(hw(-u)-.75),0,-u);W.add(u,g);return{g,f,h,p:g.position,on:0}});
+  this.lp=lamps.map((u,i)=>{const sd=i%2?1:-1,g=new THREE.Group(),f=flame(),h=new THREE.Sprite(new THREE.SpriteMaterial({map:W.gl0||(W.gl0=glowT()),color:0xffa040,transparent:true,opacity:.5,depthWrite:false,blending:THREE.AdditiveBlending}));f.position.y=1.43;h.position.y=1.7;h.scale.setScalar(2.6);g.add(lampM(),f,h);g.scale.setScalar(1.15);g.position.set(cx(-u)+sd*(hw(-u)-.75),0,-u);W.add(u,g);return{g,f,h,p:g.position,on:0}});
   // 번갈아 밀려 나오는 책장
   this.sh=SH.map((u,i)=>{const sd=i%2?1:-1,m=sliding(i),g=new THREE.Group();g.add(m);g.position.set(cx(-u)+sd*(hw(-u)+1.8),0,-u);W.add(u,g);return{g,u,sd,k:0}});
   // 넘어지는 책 더미
@@ -87,7 +87,8 @@ export default zoned({no:6,name:'먹빛 서고',bgm:'bgm6',files:['cat','crane',
   const uv=pg.attributes.uv;
   for(let i=0;i<uv.count;i++)uv.setXY(i,.27+uv.getX(i)*.2,.269+uv.getY(i)*.206);
   for(let i=0;i<pp.count;i++)pp.setZ(i,Math.sin(pp.getY(i)*4)*.07);pg.computeVertexNormals();this.pn=22;this.pp=Array.from({length:this.pn},(_,i)=>({x:rnd(-7,7),y:rnd(.8,4),z:rnd(-16,5),s:rnd(0,6),v:rnd(.3,.8)}));this.pm=new THREE.InstancedMesh(pg,new THREE.MeshLambertMaterial({map:tile('6silk'),color:0xfff8e1,side:THREE.DoubleSide,emissive:0x282420}),this.pn);this.pm.frustumCulled=false;W.s.add(this.pm);this.ob=new THREE.Object3D},
- tick(W,dt,t){for(const [m,u] of W.furniture)m.visible=!X.me||u+X.me.pos.z<26||!!X.boss;
+ tick(W,dt,t){inkShadows(W);
+  for(const [m,u] of W.furniture)m.visible=!X.me||u+X.me.pos.z<26||!!X.boss;
   const dust=W.mo.geometry.attributes.color;
   for(let i=0;i<dust.count;i++){const k=dust.getY(i);dust.setXYZ(i,k,k*.86,k*.57)}
   const p=X.me?X.me.pos:V(),o=this.ob;this.pp.forEach((q,i)=>{q.y+=Math.sin(t*.7+q.s)*dt*.35;q.x+=Math.sin(t*.4+q.s*2)*dt*q.v;let x=((q.x-p.x+8)%16+16)%16-8,z=((q.z-p.z+17)%23+23)%23-17;o.position.set(p.x+x,q.y,Math.abs(x)<3&&z>-6||X.me&&G.mode!='fight'?p.z-19:p.z+z);o.rotation.set(t*q.v+q.s,t*.5*q.v+q.s,Math.sin(t+q.s)*.6);o.updateMatrix();this.pm.setMatrixAt(i,o.matrix)});this.pm.instanceMatrix.needsUpdate=true;

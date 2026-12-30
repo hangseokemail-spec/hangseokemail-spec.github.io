@@ -2,7 +2,7 @@
 import * as T from 'three';
 import {cx,hw,BU,peek} from './level.js';
 import {tile} from './ground.js';
-import {wind,shafts} from './nature.js';
+import {wind,foot,shafts} from './nature.js';
 import {X} from './state.js';
 const {sin,cos,PI}=Math,half=PI/2,tau=PI*2,hash=n=>{const v=sin(n*35.782+7.1)*48935;return v-Math.floor(v)};
 const tea=0x874735,oak=0xb06a44,ebony=0x432c2d,red=0xbd3c2d,gold=0xffcd73,bronze=0xcc8845,jade=0x338983,ink=0x233346,ivory=0xfff1ce;
@@ -13,7 +13,7 @@ class Batch{
  pt(x,y,z,u,v,c,l,id){
   this.p.push(x,y,z);C.set(c);this.c.push(C.r*l,C.g*l,C.b*l);
   const n=Math.abs(id);
-  this.uv.push(((n%4)+.009+.982*u)/4,(3-(n>>2)+.009+.982*v)/4);this.k.push(id<0?1:0)
+  this.uv.push(((n%4)+.009+.982*u)/4,(3-(n>>2)+.009+.982*v)/4);this.k.push(id<0?n<7?.58:1:0)
  }
  at(x,y,z,ry,s,fn,rz=0,rx=0){
   const j=this.p.length;fn();
@@ -29,7 +29,7 @@ class Batch{
    for(let j=0;j<=3;j++)for(let i=0;i<=3;i++){
     const a=i/3,v=j/3,d=Math.abs(a-.5)*2,t=Math.abs(v-.5)*2;
     const fold=Math.pow(d*t,2)*(.52+.48*sin(k+i+j));
-    this.pt(x+(a-.5)*w,y+fold*.14,z-(v-.5)*h,a,v,c,l*(.99+.36*fold),id);
+    this.pt(x+(a-.5)*w,y+fold*.008,z-(v-.5)*h,a,v,c,l*(.99+.36*fold),id);
     if(i&&j){const p=k+j*4+i;this.i.push(p-5,p-4,p,p-5,p,p-1)}
    }
    return
@@ -90,16 +90,18 @@ function skin(page=false){
  const m=new T.MeshLambertMaterial({map:tile('6silk'),vertexColors:true,flatShading:true,side:T.DoubleSide,transparent:page,depthWrite:!page});
  m.forceSinglePass=true;
  m.onBeforeCompile=s=>{
-  s.uniforms.time6=wind;
+  s.uniforms.time6=wind;s.uniforms.reader6=foot;
   s.vertexShader='attribute float lit;varying float glow6;varying vec3 at6;\n'+s.vertexShader.replace('#include <project_vertex>','#include <project_vertex>\nglow6=lit;at6=(modelMatrix*vec4(transformed,1.)).xyz;');
-  s.fragmentShader='varying float glow6;varying vec3 at6;uniform float time6;\n'+sun+s.fragmentShader.replace('#include <opaque_fragment>',page?`
+  s.fragmentShader='uniform vec4 reader6;varying float glow6;varying vec3 at6;uniform float time6;\n'+sun+s.fragmentShader.replace('#include <opaque_fragment>',page?`
    outgoingLight*=sun6(at6.xz);
-   outgoingLight*=mix(vec3(1.),vec3(.98,.94,.88),1.-smoothstep(25.,38.,-at6.z));
+   outgoingLight*=mix(vec3(1.04,1.,.96),vec3(1.29,1.19,1.04),smoothstep(81.,99.,-at6.z));
    #include <opaque_fragment>`:`
    outgoingLight+=diffuseColor.rgb*(.11+.13*smoothstep(.0,2.,at6.y));
    outgoingLight*=mix(vec3(1.),vec3(.46,.55,.63),smoothstep(155.,165.,-at6.z));
    outgoingLight*=.58+.42*smoothstep(-.1,1.23,at6.y);
    outgoingLight+=glow6*diffuseColor.rgb*(1.52+.1*sin(time6*4.+at6.z));
+   float seat=smoothstep(84.,85.6,-at6.z)*(1.-smoothstep(86.7,87.4,-at6.z));
+   outgoingLight*=mix(vec3(1.),mix(vec3(.48,.47,.51),vec3(1.28,1.14,.97),smoothstep(80.,83.7,-reader6.y)),seat);
    #include <opaque_fragment>`)
  };
  m.customProgramCacheKey=()=>'ink6'+page;return m
@@ -109,7 +111,24 @@ function make(fn,cast=false,hide=false){
 }
 // 판재는 한 방향으로 잇고, 문살 너머로 볕이 든다
 export const earth={floor:{a:'6oak',m:10.5,bump:.66},side:{a:'6oak',m:10.5}};
+// 연잎 바로 아래는 마루가 비치지 않도록 잎마다 수면까지의 거리를 잰다
+function pool(leaves){
+ const w=256,h=320,a=new Uint8Array(w*h).fill(255);
+ for(const [x,u,r] of leaves){
+  const px=(x+12)*w/24,py=(u-120)*h/30;
+  for(let j=Math.max(0,Math.floor(py)-24);j<=Math.min(h-1,py+24);j++){
+   for(let i=Math.max(0,Math.floor(px)-24);i<=Math.min(w-1,px+24);i++){
+    const d=Math.hypot(i+.5-px,j+.5-py)*24/w-r;
+    a[j*w+i]=Math.max(0,Math.min(a[j*w+i],d*142))
+   }
+  }
+ }
+ const tex=new T.DataTexture(a,w,h,T.RedFormat);
+ tex.minFilter=tex.magFilter=T.LinearFilter;tex.needsUpdate=true;return tex
+}
 function floor(W){
+ const land=tile('6silkRoad');
+ // 길의 안쪽 다섯 줄은 그대로 두고 바깥 두 줄만 책장 밑까지 잇는다
  for(const {g} of W.chunks){
   const [q,a,b]=g.children;a.visible=b.visible=false;
   const {position:p,color:c}=q.geometry.attributes;
@@ -123,12 +142,12 @@ function floor(W){
   m.transparent=false;m.depthWrite=true;
   const orig=m.onBeforeCompile;
   m.onBeforeCompile=s=>{
-   orig(s);s.uniforms.time6=wind;s.uniforms.land6={value:tile('6silkRoad')};
-   s.fragmentShader='uniform sampler2D land6; uniform float time6;\n'+sun+s.fragmentShader.replace('gv=GR*gu*.83+.37','gv=gu')
+   orig(s);s.uniforms.time6=wind;s.uniforms.reader6=foot;s.uniforms.pool6={value:W.pool6};s.uniforms.land6={value:land};
+   s.fragmentShader='uniform vec4 reader6; uniform sampler2D land6,pool6; uniform float time6;\n'+sun+s.fragmentShader.replace('gv=GR*gu*.83+.37','gv=gu')
    .replace('diffuseColor*=gt;',`
     float u=-gw.y;
     float side6=(1.-vColor.r)*6.25;
-    float deep=smoothstep(83.,94.,u);
+    float deep=smoothstep(88.,96.,u);
     float rest6=smoothstep(81.9,83.7,u)*(1.-smoothstep(88.,90.,u));
     float lamp6=smoothstep(86.,94.,u)*(1.-smoothstep(108.,115.,u));
     float pond=smoothstep(120.,129.,u)*(1.-smoothstep(142.,150.,u));
@@ -138,54 +157,69 @@ function floor(W){
     vec2 v=gw;
     v.x-=${cx(-100).toFixed(3)};
     float shine=zf(gw*.46);
-    gt.rgb*=mix(vec3(1.),vec3(.67,.8,.96),deep);
+    float gloss6=smoothstep(.55,.85,shine)*(.45+.55*gt.g);
+    gt.rgb+=vec3(.024,.023,.022)*gloss6;
+    gt.rgb*=mix(vec3(1.08,1.,.94),vec3(.43,.91,1.47),deep);
     if(lamp6>0.){
-    vec2 grid=abs(fract(v/vec2(4.8,5.)+.5)-.5);
-    float band=abs(max(grid.x,grid.y)-.465);
-    float rim=1.-smoothstep(.002,.007,abs(band-.016));
-    gt.rgb*=mix(vec3(1.),vec3(.85,.54,.42),lamp6);
-    gt.rgb+=lamp6*(vec3(.32,.18,.046)*rim*.66+vec3(.21,.071,.008)*pow(1.-length(grid),4.));
-    vec2 lampPos=vec2(abs(v.x)-2.78,mod(u-1.3,5.25)-2.625);
-    float flame6=exp(-dot(lampPos,lampPos)*.57)*(.95+.05*sin(time6*4.+u));
-    v.y+=100.;
-    float medallion=length(v);
-    float theta=atan(v.y,v.x);
-    float scroll6=abs(medallion-1.77-.37*cos(theta*8.));
-    float petals6=1.-smoothstep(.012,.04,min(abs(scroll6-.126),abs(medallion-2.375)));
-    float lattice=abs(sin(theta*16.));
-    petals6+=.7*step(.94,lattice)*smoothstep(1.78,2.2,medallion)*(1.-smoothstep(2.3,2.33,medallion));
-    gt.rgb*=mix(vec3(1.),vec3(.65,.67,.73),lamp6);
-    gt.rgb+=lamp6*(vec3(.42,.195,.041)*flame6+vec3(.27,.205,.093)*petals6*.54);
+     vec2 grid=abs(fract(v/vec2(4.8,5.)+.5)-.5);
+     float band=abs(max(grid.x,grid.y)-.465);
+     float rim=1.-smoothstep(.002,.007,abs(band-.016));
+     vec3 walnut=gt.rgb*vec3(1.32,.692,.43);
+     float line6=max(grid.x,grid.y);
+     float corners=smoothstep(.305,.4,min(grid.x,grid.y));
+     float braid=abs(fract((grid.x-grid.y)*30.)-.5);
+     walnut*=1.-.24*rim-.12*corners*step(.36,braid);
+     walnut*=1.-.17*smoothstep(.35,.49,line6);
+     walnut*=.88+.21*smoothstep(.23,.76,shine);
+     walnut+=vec3(.023,.022,.018)*(1.-smoothstep(.15,.47,line6));
+     gt.rgb=mix(gt.rgb,walnut,lamp6);
+     vec2 d=vec2(abs(gw.x-(${cx(-106.68).toFixed(3)}))-3.02,u-106.68);
+     gt.rgb+=vec3(.29,.214,.081)*exp(-dot(d,d)*2.06)*(.94+.06*sin(time6*4.));
     }
     if(pond>0.){
-    float ripple=zf(gw*vec2(.83,2.4)+time6*.08);
-    float spill=smoothstep(.25,.47,side6+.39*(shine-.5)+.27*(ripple-.5))*pond;
-    gt.rgb=mix(gt.rgb*mix(vec3(1.),vec3(.54,.87,1.06),pond),vec3(.024,.087,.13)*(.48+ripple)+smoothstep(.68,.78,ripple)*vec3(.09,.16,.15),spill);
-    vec2 water=gw-vec2(0.,-135.);
-    float rip=length(water-vec2(1.9,-2.));
-    float eddy=abs(fract(rip*2.1+.2*ripple-time6*.12)-.5);
-    gt.rgb+=spill*(vec3(.028,.083,.087)*(1.-smoothstep(.0,.06,eddy))+.095*pow(ripple,3.));
+     float ripple=zf(gw*vec2(.83,2.4)+time6*.08);
+     float distance6=texture2D(pool6,vec2((gw.x+12.)/24.,(u-120.)/30.)).r;
+     float wave6=smoothstep(.18,.52,distance6+.13*(ripple-.5));
+     float spill=max(1.-wave6,smoothstep(.27,.43,side6+.32*(shine-.5)+.27*(ripple-.5))*pond);
+     gt.rgb=mix(gt.rgb*mix(vec3(1.),vec3(.88,.78,.69),pond),vec3(.014,.065,.11)*(.48+ripple)+smoothstep(.68,.78,ripple)*vec3(.09,.16,.15),spill);
+     float ripples=abs(fract(distance6*5.+.23*ripple-time6*.17)-.5);
+     gt.rgb+=vec3(.048,.112,.126)*(1.-smoothstep(.015,.113,ripples))*(1.-smoothstep(.06,.53,distance6))*smoothstep(.012,.056,distance6);
+     vec2 water=gw-vec2(0.,-135.);
+     float rip=length(water-vec2(1.9,-2.));
+     float eddy=abs(fract(rip*2.1+.2*ripple-time6*.12)-.5);
+     gt.rgb+=spill*(vec3(.028,.083,.087)*(1.-smoothstep(.0,.06,eddy))+.095*pow(ripple,3.));
     }
     if(u>44.&&u<62.){
-    vec2 sc=vec2((gw.x-${cx(-53).toFixed(3)})/8.55,(u-53.)/16.2)+.5;
-    float hem=max(abs(sc.x-.5),abs(sc.y-.5));
-    vec3 silk=texture2D(land6,clamp(sc,.001,.999)).rgb;
-    gt.rgb*=.54+.46*smoothstep(.5,.519,hem);
-    gt.rgb=mix(gt.rgb,silk*.81,1.-smoothstep(.498,.5,hem));
+     vec2 sc=vec2((gw.x-${cx(-53).toFixed(3)})/8.55,(u-53.)/16.2)+.5;
+     float hem=max(abs(sc.x-.5),abs(sc.y-.5));
+     vec3 silk=texture2D(land6,clamp(sc,.001,.999)).rgb;
+     gt.rgb*=.54+.46*smoothstep(.5,.519,hem);
+     gt.rgb=mix(gt.rgb,silk*vec3(.875,.821,.73),1.-smoothstep(.498,.5,hem));
     }
     if(boss6>0.){
-    float ring6=abs(rad-6.7);
-    float brass=1.-smoothstep(.018,.048,min(abs(ring6-.29),abs(ring6-.4)));
-    float angle=atan(local.y,local.x);
-    float petals=abs(ring6-.2*abs(sin(angle*24.)));
-    brass=max(brass,.66*(1.-smoothstep(.02,.05,petals)));
-    float leaf6=abs(rad-3.48-.52*cos(angle*8.));
-    brass+=.34*(1.-smoothstep(.022,.058,min(leaf6,abs(leaf6-.14))));
-    gt.rgb=mix(gt.rgb,gt.rgb*vec3(.34,.68,.88)+vec3(.02,.035,.045)+vec3(.43,.26,.072)*brass,boss6);
+     float ring6=abs(rad-6.7);
+     float brass=1.-smoothstep(.018,.048,min(abs(ring6-.29),abs(ring6-.4)));
+     float angle=atan(local.y,local.x);
+     float petals=abs(ring6-.2*abs(sin(angle*24.)));
+     brass=max(brass,.66*(1.-smoothstep(.02,.05,petals)));
+     float leaf6=abs(rad-3.48-.52*cos(angle*8.));
+     brass+=.34*(1.-smoothstep(.022,.058,min(leaf6,abs(leaf6-.14))));
+     float grain6=zf(gw*1.47);
+     float bleed6=zf(gw*vec2(3.1,4.5));
+     float rim6=smoothstep(5.3,11.6,rad);
+     float wash6=smoothstep(7.45,9.1,rad+(shine-.5)*4.4+(grain6-.5)*1.85+(bleed6-.5)*1.55);
+     float bloom6=smoothstep(.37,.68,.66*shine+.34*grain6);
+     vec3 boards=gt.rgb*vec3(.66,.62,.68)+vec3(.04,.052,.059);
+     boards*=1.10-.52*rim6+.37*(shine-.5);
+     boards=mix(boards,vec3(.011,.035,.057),wash6*(.29+.65*bloom6));
+     boards*=1.-.32*rim6*smoothstep(.61,.69,grain6*.56+bleed6*.44);
+     boards+=vec3(.27,.19,.08)*brass;
+     gt.rgb=mix(gt.rgb,boards,boss6);
     }
     vec2 restPos=vec2(abs(gw.x-${cx(-85).toFixed(3)})-1.92,u-85.8);
-    float teaGlow=exp(-dot(restPos,restPos)*.48);
-    gt.rgb=mix(gt.rgb,gt.rgb*vec3(.89,.59,.52)+vec3(.46,.195,.046)*teaGlow,rest6);
+    float teaGlow=exp(-dot(restPos,restPos)*1.86);
+    float welcome=smoothstep(80.,83.5,-reader6.y);
+    gt.rgb=mix(gt.rgb,gt.rgb*mix(vec3(.76,.67,.59),vec3(1.03,.83,.76),welcome)+vec3(.32,.18,.068)*teaGlow*welcome,rest6);
     gt.rgb*=sun6(gw)*(1.-smoothstep(.67,1.27,side6)*.69);
     diffuseColor*=gt;`)
   };
@@ -200,14 +234,14 @@ function book(b,w,h,d,c,top=true){
  for(const z of [-.32,.32])b.box(-w*.469,h*.5,d*z,w*.09,h+.014,.033,ivory,0)
 }
 function scroll(b,h,r,band=red,n=10){
- const t=h*.5;
- b.turn(0,0,0,[[-t,r*.88,.85],[-t+.03,r,1.15],[-h*.09,r,1.03],[-h*.088,r*1.04,1,band],[h*.088,r*1.04,1,band],[h*.09,r,1],[t-.03,r,1.14],[t,r*.89,1.25]],ivory,n);
+ const t=h*.5,cord=Math.min(.92,r*1.04);
+ b.turn(0,0,0,[[-t,r*.88,.85],[-t+.03,r,1.15],[-h*.09,r,1.03],[-h*.088,cord,1,band],[h*.088,cord,1,band],[h*.09,r,1],[t-.03,r,1.14],[t,r*.89,1.25]],ivory,n);
  for(const sd of [-1,1]){
   b.rod(0,sd*t-.018,0,r*.59,.036,bronze,n);
   b.rod(0,sd*t-.023,0,r*.47,.046,ivory,n);
   b.rod(0,sd*t-r*.28,0,r*.23,r*.56,ebony,n)
  }
- b.rod(0,-.029,0,r*1.07,.058,gold,n)
+ b.rod(0,-.029,0,Math.min(.93,r*1.07),.058,gold,n)
 }
 function brush(b,h,c=oak){
  b.turn(0,0,0,[[0,.007,.61,ink],[.14,.071,.9,ink],[.22,.087,1.13,0x58616b],[.26,.092,1.22,ivory],[.32,.067,.84,ivory],[.33,.073,.75,ebony],[.375,.072,1.19,red],[.39,.065,1.4,gold],[.4,.046,.77,c],[.86,.043,1.3,c],[.87,.05,1.25,gold],[.89,.05,1,red],[.97,.048,1,ink],[1,.015,1.42,gold]].map(([y,r,l,a])=>[y*h,r*h,l,a]),c,9)
@@ -233,15 +267,27 @@ function prop(key,f,group=true){
 export const tome=()=>prop('book',b=>b.at(0,-.24,0,0,1,()=>book(b,1.2,.48,.9,red)));
 export const roll=()=>prop('scroll',b=>b.at(0,0,0,0,1,()=>{
  scroll(b,1.7,.9,red,20);
- for(const s of [-1,1])b.rod(0,s*1.28-.11,0,.23,.22,bronze,12)
+ for(const s of [-1,1])b.at(0,s*1.05,0,0,1,()=>{
+  b.turn(0,0,0,[[-.2,.16,.7],[.11,.16,1.2],[.14,.21,1.24,bronze],[.24,.24,1.43,gold],[.36,.21,1.18,bronze],[.49,.03,1.3,gold]],ebony,12)
+ },s<0?PI:0)
 },half));
+// 내려앉을 곳에 먹과 닥종이가 감긴다. 그림은 공통 타일과 함께 비운다
+export function land(u){
+ return {map:tile('6land'),shade:'#264b5b',dark:u<86?.39:.32,color:'#ffffff',op:.97}
+}
 export function heap(side){
  const b=new Batch;
  for(let i=0;i<6;i++)b.at(.24*sin(i*8),.032+i*.013,.21*cos(i*8),i*2.4,1,()=>b.face(0,0,0,.55,.77,8+i%4,0xffffff,1,true));
  b.at(-.08,.176,0,.31,1,()=>scroll(b,.79,.113,side=='a'?red:jade,8),half);
  b.at(.39,.196,-.23,.54,1,()=>brush(b,1.01),half-.085);
  if(side=='b')b.at(-.31,.144,-.37,-.78,1,()=>brush(b,.91,red),-half+.19);
- return {geo:b.geo(),mat:Object.assign(skin(),{alphaTest:.55}),colors:['#f2e6c6','#fffbeb','#cdad83','#425262']}
+ // 크기가 달라져도 마루와 착지 그늘 사이에 놓인다
+ const geo=b.geo(),p=geo.attributes.position;
+ geo.computeBoundingBox();
+ const {min,max}=geo.boundingBox;
+ for(let i=0;i<p.count;i++)p.setY(i,.025+.007*(p.getY(i)-min.y)/(max.y-min.y));
+ geo.computeBoundingBox();
+ return {geo,mat:Object.assign(skin(),{alphaTest:.55}),colors:['#f2e6c6','#fffbeb','#cdad83','#425262']}
 }
 
 // 책등은 들쭉날쭉하게, 빈 칸엔 묶은 책을 눕혀 둔다
@@ -317,10 +363,10 @@ function pot(b,k,brushes=false){
  },.04+i*.102)
 }
 export const inkpot=()=>make(b=>pot(b,2,true),false,true);
-function screen(b){
+function screen(b,bright=false){
  for(let i=-1;i<2;i++)b.at(i*1.69,0,-Math.abs(i)*.08,i*.24,1,()=>{
   b.box(0,2.38,0,1.76,4.6,.14,ebony);
-  b.face(0,2.42,.075,1.66,3.78,i+5,0xffffff,1.37);
+  b.face(0,2.42,.075,1.66,3.78,bright?-(i+5):i+5,0xffffff,bright?1.03:1.37);
   for(const s of [-1,1]){
    b.box(s*.85,2.35,.08,.046,4.65,.033,gold,.01);
    b.box(0,2.42+s*1.94,.077,1.7,.09,.033,bronze,.015);
@@ -410,31 +456,29 @@ export function gateMake(u,boss){
 function paperPath(b){
  let n=24;const r=()=>hash(++n);
  for(let u=-10;u<154;u+=.74+r()*.94){
-  const w=hw(-u),first=u<34,count=first?5:2;
+  const w=hw(-u),first=u<34;
   if(u>44&&u<62||u>126&&u<144||u>82.7&&u<89)continue;
-  for(let i=0;i<count;i++){
-   const sd=i%2?1:-1,off=first?(r()-.5)*w*1.95:sd*w*(.51+r()*.52),p=cx(-u)+off;
+  for(const sd of [-1,1]){
+   const off=sd*w*(first?r()*.9+.09:.51+r()*.52),p=cx(-u)+off;
    if((!first&&r()<.38)||u>92&&u<108&&r()<.52)continue;
-   b.at(p,.026,-u+r()*.74,(r()-.5)*1.85,.65+r()*.8,()=>{
-    b.face(0,0,0,1.57+hash(n)*.57,1.88+hash(n*33)*1.16,Math.abs(off)>w*.4?9+Math.floor(r()*3):8,0xf7f4ea,.77+r()*.12,true)
+   b.at(p,.026,-u+r()*.74,(r()-.5)*(first?1.21:1.85),first?.88+r()*.33:.65+r()*.8,()=>{
+    b.face(0,0,0,1.57+hash(n)*.57,1.88+hash(n*33)*1.16,Math.abs(off)>w*.4?9+Math.floor(r()*3):8,0xfffcf6,.78+r()*.085,true)
    })
   }
  }
-
 }
-export function library(W){
- X.fx.leafy=false;floor(W);W.furniture=[];
+export function library(W,lamps){
+ X.fx.leafy=false;tile('6land');W.furniture=[];const leaves=[];
  const pages=new Batch;paperPath(pages);
  const paper=new T.Mesh(pages.geo(),skin(true));paper.receiveShadow=true;paper.renderOrder=-2;W.s.add(paper);
  const mat=peek(skin(),.74),rays=[];
  const shade=new Batch;
  const glow=[];
  for(const sd of [-1,1])glow.push([cx(-85)+sd*2.29-.61,1.71,-85.32]);
- for(const u of [94,99,104,108.9])for(const sd of [-1,1]){
-  if(u==108.9){for(let i=0;i<3;i++)glow.push([cx(-109)+sd*(1.09+i*1.19),3.13+i*.48,-108.5])}
-  else glow.push([cx(-u)+sd*4.56,1.72,-u])
+ for(const sd of [-1,1]){
+  for(let i=0;i<3;i++)glow.push([cx(-109)+sd*(1.09+i*1.19),3.13+i*.48,-108.5])
  }
- W.glow(glow,0xffb844);
+
  for(const {u:start,g} of W.chunks){
   const b=new Batch;
   const put=(u,x,a,s,fn,y=0)=>b.at(x,y,-u,a,s,fn);
@@ -455,6 +499,7 @@ export function library(W){
     else side(1.18,1+r*.12,()=>shelf(b,q,false,3+Math.floor(3*r)));
     side(3.72,1.45,()=>window6(b),0,1.65);
     if(lit||i%4==1&&Math.abs(u-86)>4)side(.42,.81+r*.38,()=>lantern(b),sd*.92,lit?1.53:1.05);
+    if(lit)glow.push([x+sd*.42,1.53+1.17*(.81+r*.38),-u-sd*.92]);
     if(u>83&&u<89)continue;
     if(pond)side(.56,1.15,()=>rack(b));
     else if(court)side(.31,1.38,()=>pot(b,q));
@@ -465,11 +510,15 @@ export function library(W){
     side(.15,.46,()=>stack(b,i+2,2+i%3),1.42)
    }
   }
-  W.round(24,(i,u,x,r)=>{
+  W.round(24,(i,u,x)=>{
    if(u<start||u>=start+12)return;
    const a=-i*tau/24;
    shade.face(x,.029,-u,5.6,5.6,15,0xffffff,1,true);
-   put(u,x,a,i%3==0?1.36:1.04,()=>i%3==0?screen(b):shelf(b,i,false,5));
+   if(i==0)put(u-.78,x,a,1.38,()=>screen(b,true));
+   else {
+    const back=i==1||i==23?1.06:0;
+    put(u+cos(a)*back,x-sin(a)*back,a,i%3==0?1.36:1.04,()=>i%3==0?screen(b,true):shelf(b,i,false,5))
+   }
    put(u+cos(a)*2.2,x-sin(a)*2.2,a,1.3,()=>window6(b),3.7);
    put(u,x,a,1,()=>b.box(0,6.26,0,4.16,.37,.85,red));
    if(i%3)put(u-cos(a)*.88,x+sin(a)*.88,a,.9,()=>lantern(b),3.9);
@@ -483,20 +532,31 @@ export function library(W){
     shade.face(x,.031,-u,3.35,2.49,15,0xffffff,1,true)
    }
   }
-  if(start<=62&&start+12>62){
-   for(const sd of [-1,1])put(61.4,cx(-61.4)+sd*3.05,0,1.06,()=>scrollStand(b))
+  if(start<=62.35&&start+12>62.35){
+   for(const sd of [-1,1]){
+    const x=cx(-62.35)+sd*3.21;
+    put(62.35,x,0,1.06,()=>scrollStand(b));
+    shade.face(x,.031,-62.35,2.55,1.94,15,0xffffff,1,true)
+   }
   }
   if(start<=53&&start+12>53){
    for(const z of [44.9,61.1]){
+    const first=b.p.length;
     put(z,cx(-53),0,1,()=>{
-
      b.at(0,.094,0,0,1,()=>b.rod(0,-4.27,0,.12,8.54,ivory,12),half);
      for(const d of [-1,1])b.at(d*4.29,.094,0,0,1,()=>b.turn(0,0,0,[[-.36,.09,.59,ebony],[-.3,.17,1.2,gold],[-.23,.15,1,red],[.22,.15,1,red],[.32,.13,1.5,gold]],red),half)
     })
+    for(let j=first+1;j<b.p.length;j+=3)b.p[j]=.029+b.p[j]*.035
    }
   }
-  if(start<=108&&start+12>108){
-   put(106.35,cx(-106.35),0,1,()=>courtLights(b));
+  if(start<=106.68&&start+12>106.68){
+   const center=cx(-106.68);
+   put(106.68,center,0,1,()=>courtLights(b));
+   for(const sd of [-1,1])for(let j=0;j<3;j++){
+    const x=center+sd*(2.48+j*.56);
+    glow.push([x,1.42+j*.78,-106.38]);
+    shade.face(x,.033,-106.68,1.37,1.24,15,0xffffff,1,true)
+   }
    put(109,cx(-109),0,1,()=>{
     for(const sd of [-1,1]){
      b.box(sd*3.72,2.6,0,.33,5.2,.33,red);
@@ -511,23 +571,45 @@ export function library(W){
    if(u<start||u>=start+12||hash(i+sd*83)<.24)continue;
    const x=cx(-u)+sd*(2.33+1.09*hash(i+sd*78));
    for(let j=0;j<4;j++){
-    const k=i*31+sd*9+j;
-    put(u+sin(j*2.4)*.79,x+sd*j*.49,k,.56+.5*hash(k),()=>lotus(b,k,j==1||j==3&&i%2==0))
+    const k=i*31+sd*9+j,px=x+sd*j*.49,pu=u+sin(j*2.4)*.79,size=.65+.39*hash(k);
+    leaves.push([px,pu,(.4+hash(k)*.29)*size]);
+    put(pu,px,k,size,()=>lotus(b,k,j==1||j==3&&i%2==0))
    }
   }
   if(b.i.length){const m=new T.Mesh(b.geo(),mat);m.receiveShadow=true;g.add(m);W.furniture.push([m,start])}
  }
- for(const u of [16,25,49,58,68,95,103,130,140]){
-  const sd=[16,49,68,103,140].includes(u)?-1:1;
+ for(const [i,u] of lamps.entries()){
+  const sd=i%2?1:-1;
   shade.face(cx(-u)+sd*(hw(-u)-.75),.031,-u,1.78,1.64,15,0xffffff,1,true)
  }
+ W.glow(glow,0xffda85);
+ W.pool6=pool(leaves);floor(W);
  const ao=new T.Mesh(shade.geo(),skin(true));ao.renderOrder=-1;W.s.add(ao);
  for(const u of [21.4,28,51.2,80.1])rays.push({x:cx(-u)+.23,u,y:-1.35,s:11,w:2.4});
  shafts(W,rays,0xffedbf);
  W.mo.material.size=.087
 }
+// 낙하 표시 안에 겹치는 발밑 그늘도 옅은 먹빛으로 맞춘다
+export function inkShadows(W){
+ for(const m of X.foes)if(m.bl){
+  if(!W.dropInk){
+   W.dropInk=m.bl.material.clone();
+   W.dropInk.color.set(0x274958);W.dropInk.opacity=.22;
+   W.footInk=W.dropInk.clone();
+   W.footInk.color.set(0x1b3343);W.footInk.opacity=.55
+  }
+  m.bl.material=m.y>.3&&!m.fly?W.dropInk:W.footInk
+ }
+ for(const {g} of X.jars)if(!g.userData.underInk){
+  g.userData.underInk=true;
+  g.traverse(o=>{
+   if(o.isMesh){o.material.transparent=true;o.material.depthWrite=false;o.renderOrder=-.5}
+  })
+ }
+}
 export function free(W){
- W.gl0?.dispose();
+ W.dropInk?.dispose();W.footInk?.dispose();
+ W.gl0?.dispose();W.pool6.dispose();
  for(const m of props.values()){m.geometry.dispose();m.material.dispose()}
  props.clear();this.lp=this.bk=this.sh=this.pm=this.pp=this.ob=null
 }

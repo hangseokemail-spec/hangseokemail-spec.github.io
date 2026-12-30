@@ -84,7 +84,7 @@ def seal(d,x,y,r):
         a=x+rand(-.8,.8)*r
         d.line((a,y-r*.78,a,y+r*.8,a+rand(-.5,.5)*r,y+r*.8),c,2)
 def sheet(i):
-    m=paper(base=[(190,192,184),(220,216,199),(207,209,198),(208,199,182)][i])
+    m=paper(base=[(237,229,210),(242,233,216),(233,224,201),(236,227,206)][i])
     d=ImageDraw.Draw(m,'RGBA')
     if i!=0:
         for j in range(2 if i==1 else 5):
@@ -192,12 +192,12 @@ def atlas():
     save(m,'silk',86)
 def scroll():
     # 들뜬 양 끝의 그늘과 비단 테
-    base=paper(1024,1024,(185,176,151))
+    base=paper(1024,1024,(228,224,215))
     p=np.asarray(land().resize((928,655),1)).astype(float)
     y,x=np.mgrid[:655,:928]
-    k=(.67-.4*np.exp(-((x-464)/290)**2-((y-414)/271)**2))[...,None]
+    k=(.62-.36*np.exp(-((x-464)/290)**2-((y-414)/271)**2))[...,None]
     pl=np.asarray(base)[170:825,48:976].astype(float)
-    base.paste(rgb(pl*(1-k)+(p*.84+12)*k),(48,170))
+    base.paste(rgb(pl*(1-k)+(p*[.84,.93,1.06]+14)*k),(48,170))
     d=ImageDraw.Draw(base,'RGBA')
     for i in [0,1]:
         d.rectangle((0,0 if i==0 else 907,1024,117 if i==0 else 1024),(49,87,92))
@@ -220,7 +220,47 @@ def scroll():
     light=1-.43*np.exp(-r/22)+.1*np.exp(-((r-42)/12)**2)
     save(rgb(np.asarray(base)*light[...,None]),'silkRoad',87)
 
+def landing():
+    # 먹이 마른 붓자국과 그 위로 감겨 드는 한지 조각
+    rng=np.random.default_rng(609)
+    r=rng.uniform
+    a=Image.new('RGBA',(1024,1024))
+    d=ImageDraw.Draw(a)
+    def p(t,dist):
+        return (512+dist*math.cos(t),512+dist*math.sin(t))
+    for j in range(5):
+        t=j*math.tau/5+r(-.13,.13)
+        for i in range(44):
+            radius=r(278,345)
+            length=r(.46,1.25)
+            v=r(-.07,.19)
+            q=[p(t+v+length*f,radius+43*f+6*math.sin(5*f+i)) for f in np.linspace(0,1,30)]
+            d.line(q,(25,57,73,int(r(77,207))),int(r(2,10)))
+    for j in range(145):
+        theta=r(0,math.tau)
+        x,y=p(theta,r(213,465))
+        size=3+17*r(0,1)**4
+        d.ellipse((x-size,y-size,x+size,y+size),(27,56,68,int(r(120,248))))
+    for j in range(12):
+        t=math.tau*j/12+r(-.155,.155)
+        x,y=p(t,r(285,390))
+        angle=t+r(-1.06,.75)
+        w=r(24,44)
+        h=r(42,85)
+        def q(u,v):
+            return (x+u*w*math.cos(angle)-v*h*math.sin(angle),y+u*w*math.sin(angle)+v*h*math.cos(angle))
+        shape=[q(-.86,-1),q(.49,-.87),q(1,-.54),q(.69,.19),q(.88,.93),q(-.6,.88),q(-1,.48),q(-.7,-.19)]
+        d.polygon([(u+6,v+10) for u,v in shape],(12,36,50,153))
+        d.polygon(shape,(249,242,209,255),outline=(33,65,76,235),width=5)
+        d.polygon([shape[0],shape[1],shape[3],shape[7]],(192,191,162,250))
+        d.line([q(-.35,-.56),q(.02,-.23),q(-.38,.03),q(-.28,.35)],(29,59,70,220),9)
+        d.line([q(.21,.1),q(.31,.52)],(48,71,79,216),6)
+    a=a.resize((512,512),Image.Resampling.LANCZOS)
+    a.putalpha(a.getchannel('A').point(lambda v:round(v/17)*17))
+    save(a,'land',78)
+
 if __name__=='__main__':
     floor()
     atlas()
     scroll()
+    landing()
