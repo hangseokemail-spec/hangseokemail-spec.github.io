@@ -1,8 +1,8 @@
 {
- "at": "2026-12-29T23:25+09:00",
- "prints_at": "2026-12-28T20:36+09:00",
+ "at": "2026-12-30T09:30+09:00",
+ "prints_at": "2026-12-30T08:59+09:00",
  "prints_fresh": true,
- "jobs": 13,
+ "jobs": 12,
  "bad": 0,
  "warn": 1,
  "items": [
@@ -105,16 +105,6 @@
     "허브 문서 없음: core/a/duet_pulse.json",
     "허브 문서 없음: core/a/pulse.json"
    ],
-   "notes": []
-  },
-  {
-   "job": "newmodel",
-   "state": "정상",
-   "copies": [
-    "newmodel"
-   ],
-   "problems": [],
-   "warns": [],
    "notes": []
   },
   {
