@@ -90,7 +90,13 @@ def now_text(ledger, now):
     if u and now - u[1] >= H.USAGE_FRESH:
         out.append('위 값은 세 시간 넘게 묵었음. 저절로 넘기지 않음')
     out.append(f'B 쉼: {f(hold[1])}까지' if hold else 'B 쉼 없음')
-    out.append(f'넘김 표시 켜짐: {f(lim)}까지 B가 함' if lim else '넘김 표시 꺼짐: A가 함')
+    tw = H.twin_until(HUB, now)
+    if lim:
+        out.append(f'넘김 표시 켜짐: {f(lim)}까지 B가 모두 함')
+    elif tw:
+        out.append(f'B가 이음: {f(tw)}까지 「지금 하는 일」 가운데 맡은 이가 B인 것은 B가 함. 시각이 정해진 일은 A 예약이 함')
+    else:
+        out.append('넘김 표시 꺼짐: A가 함')
     if H.a_low(HUB, now):
         out.append('A는 시각이 정해진 일과 석스님 말씀만 한다' + ('. B가 쉬는 동안 남은 양은 아침 브리프 몫' if hold else ''))
     w = written(ledger)

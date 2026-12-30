@@ -35,6 +35,7 @@ until = 창 끝(월 20:00), since = 마지막 맥박, set_by = auto 로 채운�
 LIMIT.json을 until = A 초기화 시각, set_by = usage로 켠다. 마지막 값이 10% 이하인 채 세 시간 넘게 새로 재지 못해도 켠다. 10% 넘는 묵은 값으로는 켜지 않는다. 다시 10% 넘게 재지면 스스로 끈다.
 job의 "if": "a_low" = A가 10% 이하일 때만 쓰는 몫(일요일 정해진 넘김만으로는 쓰지 않음, A가 하고 있는 일을 B가 또 하지 않게). "run" = 실행 칸을 그대로 정함.
 이어받을 글은 비공개 장부 command/twin/이어받기.md, 갱신과 확인은 core/a/twin.py.
+job의 share_from과 share_until을 함께 두면 그 사이에는 A에 연산이 남아 있어도 B가 한다(12/30 15:11 석스님 "내일 아침에 b계정이 깨어나면 지금 하는일들 바로 이어서").
 
 규칙:
   · until 이 비었거나 지났으면 아무것도 안 함.
@@ -216,9 +217,17 @@ def expand(jobs):
 
 
 def shared(job, at):
-    """A 한도와 상관없이 B가 늘 하는 몫인가 — share_from 뒤 회차."""
-    f = parse_t(job.get('share_from'))
-    return bool(f and at >= f)
+    """A 한도와 상관없이 B가 하는 몫인가 — share_from 뒤 회차(share_until이 있으면 그 앞까지만)."""
+    f, u = parse_t(job.get('share_from')), parse_t(job.get('share_until'))
+    return bool(f and at >= f and not (u and at >= u))
+
+
+def twin_until(hub, now):
+    """A에 연산이 남아 있어도 B가 하던 일을 잇는 때(12/30 15:11 석스님)면 그 끝 시각, 아니면 None."""
+    for job in _load(os.path.join(hub, 'core', 'a', 'HANDOFF.json'), {}).get('jobs', []):
+        if job.get('id') == 'twin' and job.get('share_until') and shared(job, now):
+            return parse_t(job['share_until'])
+    return None
 
 
 def plan(hub, now):
@@ -248,7 +257,7 @@ def plan(hub, now):
             continue
         if job.get('if') == 'duet_down' and not duet_down(hub, now):   # 12/24 듀엣 A 몫은 듀엣 A가 멈췄을 때만
             continue
-        if low and not a_low(hub, now):   # 12/29 이어받기 몫은 A가 정말 바닥일 때만
+        if low and not shared(job, at) and not a_low(hub, now):   # 12/29 이어받기 몫은 A가 정말 바닥일 때만
             continue
         name = fname(day, job)
         if not jid or exists(hub, name):
@@ -281,6 +290,7 @@ def body(job, at, now, lim, late=()):
     hm = at.strftime('%H%M')   # <시각> — 하루 여러 번 도는 몫의 회차별 결과 파일(두 번째 시각 8)
     todo = '\n'.join(f'  {i}. {t.replace("<날짜>", day).replace("<날짜-iso>", at.date().isoformat()).replace("<시각>", hm)}' for i, t in enumerate(job.get('todo', []), 1))
     why = (f'core/a/LIMIT.json 계정 A 한도 표시(until {lim:%m/%d %H:%M}) — 원래 A 예약 {job["at"]} 몫. ' if lim else
+           f'{job["why"]} — {job["at"]} 회차. ' if job.get('why') else
            f'늘 계정 B가 하는 몫(HANDOFF.json share_from, 12/24 석스님 "b와 잘 나눠서") — {job["at"]} 회차, A 예약은 꺼 둠. ')
     return (f'# A한도 넘김 — {job.get("name", job["id"])} ({at:%m/%d})\n'
             f'- 보낸 곳: hq(서버 signal-watch · a_handoff.py)\n'
