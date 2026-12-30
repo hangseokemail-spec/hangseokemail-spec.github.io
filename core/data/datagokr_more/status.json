@@ -1,10 +1,10 @@
 {
- "at": "2026-12-28T15:20+09:00",
+ "at": "2026-12-30T13:06+09:00",
  "ok": true,
- "calls": 367,
+ "calls": 352,
  "parts": {
   "index": {
-   "rows_added": 5,
+   "rows_added": 10,
    "series": [
     "k200",
     "kosdaq",
@@ -23,28 +23,28 @@
    }
   },
   "deriv": {
-   "days": 1,
-   "opt_days": 1,
+   "days": 2,
+   "opt_days": 2,
    "fut_ok": true,
    "opt_ok": true,
    "oi_key": "opnint",
    "incomplete_days": 0,
-   "opt_bf_end": "2026-01-01",
-   "opt_bf_rows": 19,
+   "opt_bf_end": "2025-12-04",
+   "opt_bf_rows": 17,
    "opt_bf_done": false,
    "opt_bf_stopped": false,
-   "rows_added": 22
+   "rows_added": 23
   },
   "div": {
-   "new_rows": 71683,
+   "new_rows": 71684,
    "codes": 2510,
    "amt_key": "stckGenrDvdnAmt",
    "day_key": "dvdnBasDt",
-   "raw_total": 71682,
-   "api_total": 71682,
+   "raw_total": 71683,
+   "api_total": 71683,
    "fetched": true,
    "incomplete": 0,
-   "rows_added": 2
+   "rows_added": 1
   }
  },
  "errors": [],
