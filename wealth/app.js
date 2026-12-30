@@ -13,17 +13,17 @@ import { valuate, mergeByKey, riskCheck, toBacktestAssets, ensureKrAll, matchNam
 import { dayToYmd } from '../stock/js/core/dates.js';
 import { fmtMoney, fmtPrice, fmtPct, esc } from '../stock/js/ui/format.js';
 import { roles, callClaude, escalate, tech, fundamentals, sentiment, twins } from './brain.js?v=20261230m';
-import { BOOK, getBook, warmBook, postBook, flushOutbox, accountsFromBook, topLines, judgeCard, bindJudgeCard, historyHtml, renderBacktestIn, enablePush, pushState, alertsHtml, fmtWhen, markSeenJ, askHtml, sendAsk, getAsk } from './book.js?v=20261231e';
+import { BOOK, getBook, warmBook, postBook, flushOutbox, accountsFromBook, topLines, judgeCard, bindJudgeCard, historyHtml, renderBacktestIn, enablePush, pushState, alertsHtml, fmtWhen, markSeenJ, askHtml, sendAsk, getAsk } from './book.js?v=20261231f';
 import { dividendForecast } from '../stock/js/core/holdings.js';
-import { judgmentFor, judgeTab, bindJudgeTab, pickTab, bindBt, actTab, bindActTab, mixHtml, overlapLine, weeklyCheck, divBars, donutHtml, divPanel, refreshAct, refreshPick, stanceBand } from './panels.js?v=20261231e';
+import { judgmentFor, judgeTab, bindJudgeTab, pickTab, bindBt, actTab, bindActTab, mixHtml, overlapLine, weeklyCheck, divBars, donutHtml, divPanel, refreshAct, refreshPick, stanceBand } from './panels.js?v=20261231f';
 import { duelScreen, VIEWS } from './duel.js?v=20261224f';
-import { askMode, askScreen, bindAsk, showAsk } from './today.js?v=20261231e';
-import { renderPb, gateOf, pbState } from './pb.js?v=20261231e';
-import { renderLook } from './look.js?v=20261231e';
+import { askMode, askScreen, bindAsk, showAsk } from './today.js?v=20261231f';
+import { renderPb, gateOf, pbState } from './pb.js?v=20261231f';
+import { renderLook, openEdit, editing } from './look.js?v=20261231f';
 import { pull as pullLive, live, ysym } from './live.js?v=20261225b';
 import { mkOf, isOpen, every, goodFx, prevDay, closeOn, assetOf, stampOf } from './total.js?v=20261225b';
 import { watchCos } from './colink.js?v=20261211b';
-import { perfStrip, bindPerf, calStrip, bindCal, bindCheck, bindCrisis } from './extra.js?v=20261231e';
+import { perfStrip, bindPerf, calStrip, bindCal, bindCheck, bindCrisis } from './extra.js?v=20261231f';
 
 const WKEY = 'ss.wealth';
 PERSONAL.add(WKEY);
@@ -348,7 +348,7 @@ function drawLive() {
   const noPx = v.rows.filter((r) => !r.isCash && !r.price).length;
   const fxd = fxNow().date;
   box.innerHTML = `<section class="sumline">
-    <div class="spread"><div class="sub">${isAll ? `모든 계좌 합계(${D.accounts.length}개)` : esc(a.name)}</div>${menu}</div>
+    <div class="spread"><div class="sub">${isAll ? `모든 계좌 합계(${D.accounts.length}개)` : esc(a.name)}</div><div class="row">${(a || D.accounts[0])?.server ? '<button type="button" class="btn small" style="border-color:#15171a;font-weight:700" id="toEdit">계좌 고치기</button>' : ''}${menu}</div></div>
     <div class="row sumrow"><b class="big">${money(T.total, cur, fx)}</b><span class="num ${dcls(T.day)}">오늘 ${T.dayPct == null ? '–' : chg(T.dayPct, 2)} ${money(T.day, cur, fx, true)}</span><span class="cap">환율 ${fx.toFixed(1)}원${fxTxt(fxd) ? `(${esc(fxTxt(fxd))} 기준)` : ''} · 시세 ${asof || '–'}${pricedAt ? ` · ${esc(fmtAt(pricedAt, 11))} 확인` : ''}</span></div></section>
   ${noPx ? `<p class="note">시세를 못 찾은 종목 ${noPx}개는 캡처에 있던 평가액 그대로예요.</p>` : ''}
   <section class="card"><div class="spread"><h2>자산 구성</h2><div class="row" role="tablist"><button type="button" class="chip" data-donut="asset" aria-pressed="${donutMode === 'asset'}">자산</button><button type="button" class="chip" data-donut="div" aria-pressed="${donutMode === 'div'}">배당</button></div></div><div id="donutBox">${donutMode === 'asset' ? donutHtml(rows, { mode: 'asset', center: money(T.total, cur, fx) }) : '<p class="cap">배당 기록을 모으는 중…</p>'}</div>
@@ -385,6 +385,7 @@ function drawLive() {
   });
 }
 function bindAccTools(a) {
+  if ($('#toEdit')) $('#toEdit').onclick = () => editAcc(a?.id);
   if (!a) return;
   $$('#toUp').forEach((b) => b.onclick = () => { upTo = a.id; go('upload'); });
   if ($('#curAcc')) $('#curAcc').onclick = () => { D = loadD(); const x = accOf(a.id); if (!x) return; x.cur = x.cur === 'USD' ? 'KRW' : 'USD'; saveD(); renderAccount(); };
@@ -983,6 +984,8 @@ const fourCtx = () => ({
 /* 12/24 화면 안에서 누른 이동: 주문·이유 사이는 그 안에서, 나머지는 새 화면으로 */
 const oldCtx = () => ({ ...fourCtx(), go: (t) => go({ acc: 'order', why: 'reason' }[t] || t) });
 let fourTab = null;
+let wantEdit = null; /* 계좌 고치기로 바로 들어갈 계좌(true면 보던 계좌) */
+const editAcc = (id) => { wantEdit = id || true; go('acc'); };
 function renderFour() {
   const f = $('#fresh'), P = BOOK.data?.perf?.acct, g = BOOK.data ? gateOf(P) : null, off = g?.k === 'stale' && Date.now() - Date.parse(P?.made || '') > 12 * 36e5, /* 추천 엔진이 쉬는 동안은 장부가 옮겨지는지를 본다 */ bad = off ? !(Date.now() - Date.parse(BOOK.data.synced_at || '') < 36e5) : g?.k === 'stale' || g?.k === 'broken';
   const d = Object.values(P?.accounts || {}).map((x) => String(x?.gap?.asof || '')).filter((x) => /^\d{4}-\d{2}-\d{2}$/.test(x)).sort().pop();
@@ -1000,7 +1003,7 @@ function renderFour() {
   if (DEEP[tab]) {
     if (fresh) main.innerHTML = '<div class="pbk"><button type="button">‹ 추천으로</button></div><div id="pbHost"></div>';
     $('.pbk button', main).onclick = () => go('why'); renderPb($('#pbHost'), DEEP[tab], oldCtx(), fresh);
-  } else renderLook(main, tab, fourCtx(), fresh);
+  } else { renderLook(main, tab, fourCtx(), fresh); if (wantEdit && tab === 'acc') { const id = wantEdit; wantEdit = null; openEdit(id === true ? null : id); } }
   drawnPx = pxSig();
 }
 /* 성적 › 모델 포트 넷 — 추천과 비교 · 차이 난 이유 · 바뀐 추천(12/23 석스님, 그리기는 duel.js) */
@@ -1076,6 +1079,7 @@ async function boot() {
   const u = currentUser();
   $('#userBtn').textContent = u ? u.name : '로그인';
   $('#userBtn').onclick = () => { if (!u) { location.reload(); return; } if ($('#userBtn').dataset.sure) logout(true); else { $('#userBtn').dataset.sure = '1'; $('#userBtn').textContent = '한 번 더 누르면 로그아웃'; setTimeout(() => { delete $('#userBtn').dataset.sure; $('#userBtn').textContent = u.name; }, 3000); } };
+  $('#editMenu').onclick = () => editAcc();
   $('#hideBtn').onclick = () => { saveSettings({ hideAmounts: !settings().hideAmounts }); applyMask(); if (LOOK.includes(tab)) renderFour(); };
   $$('.tabs button, .askb, #moreMenu [data-tab]').forEach((b) => b.onclick = () => go(b.dataset.tab));
   if ($('#upBtn')) $('#upBtn').onclick = () => { upTo = accOf(scope)?.id || null; go('upload'); };
@@ -1102,8 +1106,20 @@ async function boot() {
       const y = scrollY; await show(tab); scrollTo(0, y); drawn = recSig();   /* 글을 쓰는 중이라 못 그렸으면 다음 차례에 다시 봄 */
     } catch { /* 다음 차례에 */ } finally { looking = false; }
   };
+  /* 켜 둔 앱은 새 판이 나와도 옛 화면으로 남는다(12/31 석스님이 새 단추를 못 보심). 돌아올 때 새 판이면 한 번 새로 연다. 쓰는 중이면 다음에 */
+  const MINE = new URL(import.meta.url).searchParams.get('v'); let freshAt = 0;
+  const renew = async () => {
+    if (!MINE || Date.now() - freshAt < 6e4) return; freshAt = Date.now();
+    try {
+      const v = (await (await fetch('/wealth/', { cache: 'no-store', signal: AbortSignal.timeout(8000) })).text()).match(/<script[^>]*src="app\.js\?v=([\w.-]+)"/)?.[1];
+      if (!v || v === MINE || sessionStorage.getItem('wealth.renew') === v || document.hidden) return;
+      const at = document.activeElement?.shadowRoot?.activeElement || document.activeElement;
+      if (editing() || draft || !PB.includes(tab) || document.querySelector('dialog[open]') || /INPUT|TEXTAREA|SELECT/.test(at?.tagName)) return;
+      sessionStorage.setItem('wealth.renew', v); location.reload();
+    } catch { /* 다음에 돌아올 때 */ }
+  };
   setInterval(lookRec, 6e4);
-  document.addEventListener('visibilitychange', () => { if (!document.hidden) { lookRec(); tickPrices().catch(() => {}); flushOutbox(D, saveD).catch(() => {}); } });
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) { renew(); lookRec(); tickPrices().catch(() => {}); flushOutbox(D, saveD).catch(() => {}); } });
 }
 // 시세 목록·축 파일은 첫 줄에서 바로 받기 시작(세션 복구·로그인과 나란히) — 12/8 16:31 석스님 "처음 로그인 화면 뜨기까지 왜 이리 시간이"
 const PRE = {
