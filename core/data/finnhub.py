@@ -189,6 +189,17 @@ def do_earnings_season(hub, k, cols, keep, syms):
     print(f'시즌 실적 누적 {len(out_rows)}건')
 
 
+def last_hours(hub):
+    """회사마다 가장 최근에 실제로 발표한 때(bmo, amc, dmh). 앞날 일정표는 장 전 회사를 amc로 적는 일이 많아(12/30 JPM, GE) 이것과 맞춰 본다."""
+    try:
+        with open(os.path.join(hub, 'core', 'data', 'earnings_season.json'), encoding='utf-8') as fh:
+            c = json.load(fh)
+        i = {k: n for n, k in enumerate(c['cols'])}
+        return {r[i['symbol']]: r[i['hour']] for r in sorted(c['rows'], key=lambda r: r[i['date']]) if r[i['hour']]}
+    except (OSError, ValueError, KeyError):
+        return {}
+
+
 def do_earnings_ahead(hub, k, d1, syms):
     """2주 뒤부터 다음 달 말까지 — 실적 레이더 첫 화면 '실적 발표 달력'(이번 달·다음 달, 12/11 석스님 "2달정도.. 12월 1월")용.
     큰 응답을 피해 14일씩 나눠 받고, TOP100 + 레이더 명부(core/radar/universe.json)만 남긴다. → core/data/earnings_cal_ahead.json"""
@@ -204,6 +215,7 @@ def do_earnings_ahead(hub, k, d1, syms):
         y2, m2 = (y2 + 1, 1) if m2 == 12 else (y2, m2 + 1)
     end = (dt.date(y2 + (m2 == 12), (m2 % 12) + 1, 1) - dt.timedelta(days=1))
     cols = ['date', 'symbol', 'hour', 'epsEstimate', 'revenueEstimate', 'quarter', 'year']
+    was = last_hours(hub)
     keep, a, calls = [], d1 + dt.timedelta(days=1), 0
     while a <= end:
         b = min(a + dt.timedelta(days=13), end)
@@ -213,14 +225,15 @@ def do_earnings_ahead(hub, k, d1, syms):
             print('앞날 일정 일부 실패:', a, b, err)
         for r in (j or {}).get('earningsCalendar') or []:
             if r.get('symbol') in uni:
-                keep.append([r.get(c) for c in cols])
+                raw = r.get('hour') or ''
+                keep.append([r.get(c) if c != 'hour' else (raw if was.get(r['symbol']) == raw else '') for c in cols] + [raw])
         a = b + dt.timedelta(days=1)
         time.sleep(1.2)
     keep.sort(key=lambda x: (x[0] or '', x[1] or ''))
     out = head('earnings_calendar_ahead', {'from': (d1 + dt.timedelta(days=1)).isoformat(), 'to': end.isoformat(), 'calls': calls,
                                            'kept': len(keep), 'hour_codes': {'bmo': '장 전', 'amc': '장 뒤', 'dmh': '장중', '': '미정'},
-                                           'about': 'TOP100 + 실적 레이더 명부만. 실적 레이더 첫 화면 발표 달력이 읽음(earnings_cal.json 뒤 기간)',
-                                           'cols': cols, 'rows': keep})
+                                           'about': 'TOP100 + 실적 레이더 명부만. 실적 레이더 첫 화면 발표 달력이 읽음(earnings_cal.json 뒤 기간). hour는 그 회사가 지난번 실제로 발표한 때와 같을 때만 적고, 받은 그대로는 hourRaw(짐작값이 섞임)',
+                                           'cols': cols + ['hourRaw'], 'rows': keep})
     jsave(os.path.join(hub, 'core', 'data', 'earnings_cal_ahead.json'), out)
     print(f'앞날 실적 일정 {len(keep)}건 저장({out["from"]}~{out["to"]})')
 
