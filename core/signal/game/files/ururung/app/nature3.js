@@ -607,7 +607,7 @@ function banks(W){
 // 깨진 판석 위로 얇게 덧댄 쇠판. 예고 아래에 묻는다
 function repairs(W){
  const m=skin();
- for(const [u,dx,angle,w,n] of [[9,.95,.18,1.5,2],[21.8,-1.88,.12,1.35,2],[35,-1.25,-.23,1.44,1],[46,-1.84,.28,1.45,1],[53,1.23,-.41,1.71,3],[61,-.97,.02,1.1,1],[97,1.34,.51,1.85,2],[103.6,-1.16,-.2,2.08,3],[125,2.12,.31,1.16,1],[132,-1.88,-.34,1.91,2],[140.7,3.35,.22,1.46,1],[174.7,-1.58,.38,1.53,3]]){
+ for(const [u,dx,angle,w,n] of [[9,.95,.18,1.5,2],[21.8,-1.88,.12,1.35,2],[35,-1.25,-.23,1.44,1],[46,-1.84,.28,1.45,1],[53,1.23,-.41,1.71,3],[61,-.97,.02,1.1,1],[125,2.12,.31,1.16,1],[132,-1.88,-.34,1.91,2],[140.7,3.35,.22,1.46,1],[174.7,-1.58,.38,1.53,3]]){
   const B=new Batch;
   for(let i=0;i<n;i++){
    const z=(i-(n-1)*.5)*.58,h=w*(1-.13*hash(i+u));
@@ -650,6 +650,39 @@ function heatMap(spots){
  const map=new T.DataTexture(data,w,h,T.RedFormat);
  map.magFilter=map.minFilter=T.LinearFilter;map.needsUpdate=true;return map
 }
+// 같은 간격으로 깎은 이와 여섯 갈래 바퀴살
+const gears=`
+vec3 wheel3(vec3 floor3,vec2 q,float teeth,float phase,float patina,float tip){
+ if(tip>.28)return floor3;
+ float pitch=teeth*.114;
+ float d=tip+pitch;
+ float a=atan(q.y,q.x)-phase;
+ float t=abs(fract(a*teeth/6.2831853+.5)-.5)*.716;
+ float profile=min(tip+.169,max(tip-.143,t-.156+.27*tip));
+ float s=abs(fract(a*.95493+.5)-.5)*1.0472;
+ float slot=min(min(d-.32*pitch,.68*pitch-d),sin(s)*d-.085*pitch);
+ float face=max(profile,slot);
+ float polish=.86+.14*cos(2.*a+.6)+.065*sin(4.*a);
+ vec3 metal=vec3(.126,.167,.204)*polish*patina;
+ float bevel=1.-smoothstep(.013,.054,abs(face+.048));
+ metal+=vec3(.072,.084,.089)*bevel*(.65-.53*sin(a+phase+.54));
+ metal*=.43+.57*smoothstep(.0,.041,-face);
+ metal*=1.-.31*(1.-smoothstep(.0,.028,abs(d-.728*pitch)));
+ metal+=vec3(.033,.042,.05)*(1.-smoothstep(.0,.024,abs(d-.75*pitch)));
+ float hex=d*cos(mod(a+.524,1.0472)-.524);
+ metal*=.44+.56*smoothstep(.024,.064,abs(d-.263*pitch));
+ metal=mix(metal,vec3(.18,.19,.196)*patina*(.93-.25*sin(a)),1.-smoothstep(.162,.178,hex/pitch));
+ metal*=.3+.7*smoothstep(.07,.09,hex/pitch);
+ float pin=length(vec2(d-.783*pitch,s*d));
+ metal*=.54+.46*smoothstep(.064,.092,pin);
+ metal+=vec3(.114,.108,.086)*(1.-smoothstep(.034,.057,pin));
+ // 바퀴살 아래 쇠 두께와 드리운 그늘
+ float tilt=sin(a+phase);
+ float drop=mix(tilt,sign(.5*pitch-d)*tilt,step(profile,slot));
+ float side=(1.-smoothstep(.0,.086,face))*max(.0,drop);
+ floor3=mix(floor3,vec3(.056,.079,.103)*patina,side);
+ return mix(floor3,metal,1.-smoothstep(-.012,.013,face));
+}`;
 // 천창으로 비치는 빛과 화덕 앞의 달궈진 돌
 function light(W,spots){
  const heat=W.forgeHeat=heatMap(spots);
@@ -691,7 +724,7 @@ function light(W,spots){
      gt=mix(gt,q,gm);
      gt.rgb*=1.-(.34-.25*quiet)*(1.-smoothstep(.23,.38,drift3+.14*(patch3-.5)));
     `);
-   s.fragmentShader='uniform sampler2D truss,heat3,sweep3,seals;uniform float fireTime,draft;uniform sampler2D ties;uniform vec2 stamps3[4];\n'+s.fragmentShader.replace('diffuseColor*=gt;',`
+   s.fragmentShader=gears+'uniform sampler2D truss,heat3,sweep3,seals;uniform float fireTime,draft;uniform sampler2D ties;uniform vec2 stamps3[4];\n'+s.fragmentShader.replace('diffuseColor*=gt;',`
     vec2 sl=mat2(.55,-.84,.84,.55)*gw;
     float shade=texture2D(truss,sl/14.).r;
     float soot=zf(gw*.39+vec2(7.,.1));
@@ -830,6 +863,46 @@ function light(W,spots){
      sheet+=vec3(.18,.15,.1)*(1.-smoothstep(.012,.039,length(nail-.026*sign(p))));
      outgoingLight=mix(outgoingLight,sheet,hill*(1.-iron3)*(.94-.08*soot));
     }
+    // 도깨비 대장간의 쇠 격자. 틈 안쪽은 식은 숯빛
+    if(u>91.&&u<109.25){
+     // 양 끝 들보의 바깥 모서리에서 돌길로 잇는다
+     float deck=smoothstep(91.041,91.075,u)*(1.-smoothstep(109.175,109.209,u));
+     vec2 cell=vec2(.54,.89);
+     vec2 p=(fract(gw/cell+.5)-.5)*cell;
+     vec2 gap=abs(p)-vec2(.122,.261);
+     float edge=max(max(gap.x,gap.y),.707*(gap.x+gap.y+.039));
+     float grain=texture2D(ties,gw/2.68,1.).r;
+     float patina=(.77+.23*shade)*(.53+.46*grain+.35*patch3+.19*(ash-.5));
+     vec3 grid=vec3(.081,.112,.151)*patina;
+     grid+=vec3(.033,.044,.054)*(1.-smoothstep(.0,.037,abs(edge-.031)))*(.61+.39*sign(p.x+p.y));
+     vec3 pit=vec3(.039,.052,.069)*(.82+.38*soot);
+     pit+=vec3(.023,.034,.047)*smoothstep(.131,.18,p.y);
+     pit*=.72+.28*smoothstep(.0,.06,-edge);
+     grid=mix(pit,grid,smoothstep(-.017,.015,edge));
+     float beam=abs(mod(gw.y,3.56)-1.335);
+     float rib=abs(mod(gw.x+1.35,3.24)-1.62);
+     grid*=1.-.23*(1.-smoothstep(.064,.112,rib));
+     grid+=vec3(.021,.032,.045)*(1.-smoothstep(.0,.024,abs(rib-.088)));
+     float stud=length(vec2(mod(gw.x+.27,1.08)-.54,beam));
+     grid=mix(grid,vec3(.072,.105,.143)*patina,1.-smoothstep(.128,.159,beam));
+     grid*=1.-.61*(1.-smoothstep(.009,.035,abs(beam-.157)));
+     grid+=vec3(.036,.044,.06)*(1.-smoothstep(.0,.028,abs(beam-.105)));
+     grid*=.52+.48*smoothstep(.059,.086,stud);
+     grid+=vec3(.10,.107,.115)*(1.-smoothstep(.041,.059,stud));
+     vec2 large=gw-vec2(-.89,-105.19);
+     vec2 small=gw-vec2(1.54,-103.13);
+     vec2 tip=vec2(length(large),length(small))-vec2(16.,12.)*.114;
+     float socket=min(tip.x,tip.y);
+     vec3 collar=vec3(.058,.078,.109)*patina;
+     grid=mix(grid,collar,1.-smoothstep(.342,.38,socket));
+     grid=mix(grid,vec3(.025,.037,.054)*patina,1.-smoothstep(.19,.23,socket));
+     // 축을 잇는 선에서 작은 바퀴를 반 이만큼 돌린다
+     grid=wheel3(grid,large,16.,.703,patina,tip.x);
+     grid=wheel3(grid,small,12.,.703+.2618,patina,tip.y);
+     grid*=.84+.31*smoothstep(.22,.82,soot+.33*ash-.14);
+     outgoingLight=mix(outgoingLight,grid*(1.-.28*verge),deck);
+     pool3*=1.-deck;
+    }
     // 큰 화덕 앞 빗자루가 밀어낸 잿빛 둔덕
     if(furnace>.0){
      vec2 dustUV=mat2(.89,.46,-.46,.89)*gw/15.7;
@@ -891,6 +964,11 @@ function light(W,spots){
      outgoingLight*=1.-.43*scale3*charred;
      outgoingLight+=vec3(.095,.156,.216)*baked*(.79*rim3+.14*iron3);
     }
+    // 모루 터와 싸움터 가장자리에 쌓인 그을음
+    float dirt3=.58*soot+.25*ash+.17*patch3;
+    float lipAsh=smoothstep(.56,.94,max(side3,abs(u-135.)/8.15)+.37*(dirt3-.5))*furnace;
+    float rimAsh=smoothstep(6.34,9.1,r+1.9*(dirt3-.5))*room;
+    outgoingLight*=1.-max(lipAsh,rimAsh)*(.31+.44*dirt3);
     float front=144.9-u;
     float across=abs(gw.x - ${cx(-145).toFixed(3)});
     float cone=(1.-smoothstep(1.6,3.36,across-.33*front+.47*(ash-.5)))*smoothstep(-.4,.6,front)*(1.-smoothstep(.2,8.9,front));
