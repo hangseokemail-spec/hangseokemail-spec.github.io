@@ -41,34 +41,11 @@ window.WRMe = (() => {
     while (D && s.scrollHeight > s.clientHeight + 1 && D.querySelector('.ml,.mr')) { [...D.querySelectorAll('.ml,.mr')].pop().remove(); if (!D.querySelector('.ml,.mr')) D.remove(); }
    
     while (s.scrollHeight > s.clientHeight + 1 && L.querySelectorAll('.ml,.mr').length > 1) { [...L.querySelectorAll('.ml,.mr')].pop().remove(); n++; if (!m) { m = document.createElement('small'); m.className = 'mmore'; L.append(m); } m.textContent = `그 밖에 ${n}가지`; } }
-  // 지도에 한 번에 한 길만: 누른 일, 누르지 않았으면 가장 최근에 넘어간 일
+  // 지도에서 이름을 크게 보일 일 하나: 누른 일, 누르지 않았으면 가장 최근에 넘어간 일
   let picked = null;
   const cur = data => { const L = (data?.relay || []).filter(x => x.steps.some(s => s.from && !s.to)); if (L.some(x => x.id === picked)) return picked;
     const at = x => { const i = x.steps.findIndex(s => s.from && !s.to); return i > 0 ? Date.parse(x.steps[i].from) : 0; }; return L.filter(at).sort((a, b) => at(b) - at(a))[0]?.id; };
   const pick = id => { picked = id; };
   const named = (data, id) => { const x = (data?.relay || []).find(x => x.id === cur(data)); if (!x) return false; const i = x.steps.findIndex(s => s.from && !s.to); return [x.steps[i - 1]?.who, x.steps[i]?.who].includes(id); };
-  /* 지도: 일을 넘긴 동료에게서 받은 동료에게로 점선과 화살촉을 잇는다(움직이지 않음) */
-  let svg, key = '', aroundK, aroundD;
-  /* 개발실 책상의 컴퓨터를 점선이 가리지 않게: 길이 컴퓨터에 닿으면 넘긴 동료와 받는 동료의 머리 위나 옆을 잇는 길 가운데 가장 짧은 것을 고른다. pad는 점선 굵기의 반과 화면 2px */
-  function around(x, y, X, Y, sa, sb, pad) {
-    const k = [x, y, X, Y, pad].map(Math.round).join(); if (k !== aroundK) { aroundK = k; aroundD = find(x, y, X, Y, sa, sb, pad); } return aroundD;
-  }
-  function find(x, y, X, Y, sa, sb, pad) {
-    const R = window.WRPcs?.at() || [], P = (a, b, c, t) => (1 - t) * (1 - t) * a + 2 * t * (1 - t) * b + t * t * c;
-    const hit = (x, y, cx, cy, ex, ey) => { for (let t = 0; t <= 1; t += .02) { const px = P(x, cx, ex, t), py = P(y, cy, ey, t); if (R.some(r => px > r[0] - pad && px < r[2] + pad && py > r[1] - pad && py < r[3] + pad)) return true; } return false; };
-    const h = Math.min(120, 30 + Math.hypot(X - x, Y - y) * .22); if (!hit(x, y, (x + X) / 2, Math.min(y, Y) - h, X, Y)) return '';
-    let best = '', len = 1e9;
-    for (const [sx, sy] of [[x, y], [x + 30, sa], [x - 30, sa]]) for (const [ex, ey] of [[X, Y], [X + 30, sb], [X - 30, sb]]) for (let cx = 40; cx <= 1120; cx += 30) for (let cy = 200; cy <= 800; cy += 30) { const l = Math.hypot(cx - sx, cy - sy) + Math.hypot(ex - cx, ey - cy); if (l < len && !hit(sx, sy, cx, cy, ex, ey)) { len = l; best = `M${sx | 0} ${sy | 0}Q${cx} ${cy} ${ex | 0} ${ey | 0}`; } }
-    return best;
-  }
-  function lines(map, chars, data, goalOf) {
-    const small = innerWidth < 641;
-    const L = (data?.relay || []).filter(x => x.id === cur(data)).map(x => { const i = x.steps.findIndex(s => s.from && !s.to); return i > 0 ? [x.steps[i - 1].who, x.steps[i].who] : 0; }).filter(Boolean);
-    if (!svg) { svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg'); svg.setAttribute('class', 'mpass'); map.append(svg); }
-    const G = []; const D = L.map(([a, b]) => {  const body = id => chars[id] && !chars[id].el.hidden ? chars[id] : Object.values(chars).find(c => c.m.base === id && !c.el.hidden), A = body(a), B = body(b); if (!A || !B) return ''; const x = A.x, y = A.y - 40, X = B.x, Y = B.y - 62, h = Math.min(120, 30 + Math.hypot(X - x, Y - y) * .22); if (Math.hypot(X - x, Y - y) < 110) return ''; G.push(goalOf(b)); const by = around(x, y, X, Y, A.y - 24, B.y - 24, 6 + 2 * (+getComputedStyle(map).getPropertyValue('--zs') || 1)); if (by) return by; return `M${x | 0} ${y | 0}Q${(x + X) / 2 | 0} ${Math.min(y, Y) - h | 0} ${X | 0} ${Y | 0}`; }).filter(Boolean);
-    if (D.join() === key) return; key = D.join();
-    svg.innerHTML = '<defs><marker id="mpA" viewBox="0 0 12 12" refX="7" refY="6" markerWidth="17" markerHeight="17" markerUnits="userSpaceOnUse" orient="auto"><path d="M2 1.5 11 6 2 10.5Z" class="ah"/></marker></defs>'
-      + D.map((d, i) => `<path class="u" d="${d}"/><path class="d" d="${d}"/><path class="h" d="${d}" marker-end="url(#mpA)"/>`).join('');
-  }
-  return { html, fit, lines, pick, named };
+  return { html, fit, pick, named };
 })();

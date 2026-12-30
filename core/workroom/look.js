@@ -10,7 +10,7 @@ const usage = [pct('ca', 64), pct('cb', 0, null, { old: true, how: '계산값' }
 const day = n => new Date(now + 9 * H + n * 24 * H).toISOString().slice(0, 10), cr = (name, cur, left, given, expires, usable, note = '', resets = null) => ({ id: name, name, cur, left, given, expires, usable, note, resets });   // 지어낸 금액
 const credits = { at: at(0), old: false, items: [cr('오픈AI 받은 크레딧', 'USD', 60.5, 100, day(5), true), cr('오픈AI 충전', 'USD', 20, 20, day(300), true), cr('구글 AI 프로 크레딧', 'KRW', 25000, 40000, day(200), false, '이달 지출 한도를 넘음'), cr('클로드 A', 'USD', null, 200, null, false, '이달 한도를 다 씀', day(2))] };
 const next = [{ at: at(46), t: '클로드 B가 쉬는 시간 끝' }, { at: at(51), t: '구구탑 2층부터 5층까지 만든 3D 원본을 저장소에…' }];
-const relay = [{ id: 'a', title: '명화탐정', steps: [step('ca', '만들기', -11, -11), step('ca', '살피기', -11, -10.8), step('ca', '고치기', -10.8)] }, { id: 'b', title: '비트팡팡 외 6개', steps: [step('ca', '만들기', -11, -11), step('ca', '살피기', -11, -10.8), step('ca', '확인', -10.8, null, '디자인팀')] },
+const relay = [{ id: 'a', title: '명화탐정', steps: [step('ca', '만들기', -11, -11), step('astra', '살피기', -11, -10.7), step('ca', '고치기', -10.7)] }, { id: 'b', title: '비트팡팡 외 6개', steps: [step('ca', '만들기', -11, -11), step('ca', '살피기', -11, -10.8), step('ca', '확인', -10.8, null, '디자인팀')] },
   { id: 'c', title: '새 브리프 첫 호', steps: [step('ca', '고치기', -11, -10.9), step('astra', '살피기', -10.9, -10.9), step('ca', '확인', -10.8, -9.8, '디자인팀')] }];
 const fr = (id, title, who, state, h) => ({ id, title, by: '서버', at: at(h), src: '서버', state, last: at(h), runs: who ? [{ who, state: state === 'done' ? 'done' : 'work', at: at(h) }] : [], lines: [{ at: at(h), who: 'ca', text: title }], ...(state === 'done' ? { result: { text: '끝냄', at: at(h + .2) } } : who ? {} : { note: 'B 쉼, 12/31 07:00 뒤' }) });
 const flows = { n: { flag: 0, work: 4, done: 23 }, rows: [fr('w1', '바깥 사례와 연락 체계 점검', 'grok', 'work', -.1), fr('w2', '주간 피드백', 'muse', 'work', -.2), fr('w3', '밀린 편지 대신 줍기', null, 'wait', -2), fr('w4', '성장 앨범 표지 기획', 'astra', 'work', -1), ...[1, 2, 3, 4, 5, 6].map(i => fr('d' + i, `점검 ${i}`, 'gem', 'done', -i))] };   // 실제 자료에 늘 있는 「지시 흐름」
@@ -30,6 +30,8 @@ const see = () => {
     const w = document.createTreeWalker(box, NodeFilter.SHOW_TEXT); while (w.nextNode()) { const e = w.currentNode.parentElement; if (!w.currentNode.data.trim() || !vis(e)) continue; const cs = getComputedStyle(e), dots = cs.textOverflow === 'ellipsis' || cs.webkitLineClamp !== 'none' && cs.webkitLineClamp; if (dots) continue; g.selectNodeContents(w.currentNode);
       for (const r of g.getClientRects()) if (r.width > 1 && (r.left < B.left - 1 || r.right > B.right + 1 || !scroll(e) && r.bottom > B.bottom + 1)) { bad.push(`칸 밖 글 ${w.currentNode.data.trim().slice(0, 26)}`); break; } } }
   const F = document.querySelector('#flow .flist'); if (!F) bad.push('지시 흐름이 없음'); else if (vis(F.closest('#flow'))) { const L = F.getBoundingClientRect(), n = [...F.children].filter(e => { const r = e.getBoundingClientRect(); return r.height > 0 && r.top >= L.top - 1 && r.bottom <= L.bottom + 1; }).length; if (n < 2) bad.push(`지시 흐름에 온전히 보이는 줄 ${n}`); }
+  /* 지도를 가로지르는 선과 화살표는 없다(12/30 석스님 "이런 이상한 화살표 같은거 생기지 않게 해"). 해와 달 그림만 빼고, 지도 위에 그린 선을 모두 본다 */
+  for (const e of document.querySelectorAll('#map svg :is(path,line,polyline,polygon)')) { if (e.closest('.orb,defs,mask') || !vis(e.ownerSVGElement)) continue; const r = e.getBoundingClientRect(); if (Math.hypot(r.width, r.height) > 60) bad.push('지도 위에 선이나 화살표'); }
   return [...new Set(bad)];
 };
 (async () => {

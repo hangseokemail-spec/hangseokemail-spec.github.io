@@ -272,11 +272,6 @@ button,input,select{font:inherit;color:inherit}
 .faces .fav{width:22px;height:22px;flex:0 0 22px;background-repeat:no-repeat;background-size:264px 22px;background-position:-132px 0}
 .faces span{font-size:11px;color:var(--mute);margin-left:5px;white-space:nowrap}
 /* 일감이 날아들고 결과가 나감 */
-.fly{position:absolute;width:30px;height:30px;margin:-15px 0 0 -15px;z-index:3000;pointer-events:none;font-size:24px;line-height:30px;text-align:center;transition:left 1.4s cubic-bezier(.35,0,.25,1),top 1.4s cubic-bezier(.2,-.6,.4,1),transform 1.4s;filter:drop-shadow(0 4px 4px #0003)}
-.fly.doc::before{content:"📄"}
-.fly.box::before{content:"📦"}
-.fly.go{transform:scale(1.25) rotate(-8deg)}
-.fly.land{transform:scale(.2);opacity:0;transition:transform .5s,opacity .5s}
 /* 방 불 켜짐 — 일하는 방 */
 /* 원주 시각·날씨에 맞춘 빛 */
 .mapbox.ph-night{background:#3b4560}
