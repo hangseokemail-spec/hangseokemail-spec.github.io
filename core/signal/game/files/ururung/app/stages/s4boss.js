@@ -22,12 +22,25 @@ function moonRim(m){
 function bake(){const src=X.M.tent;if(tentOf===src)return;tentOf=src;src.scene.updateMatrixWorld(true);src.scene.traverse(o=>{if(!o.isMesh)return;const a=o.geometry.attributes.position,n=o.geometry.attributes.normal,p=new Float32Array(a.count*3),q=new Float32Array(a.count*3),v=V(),nm=new THREE.Matrix3().getNormalMatrix(o.matrixWorld);for(let i=0;i<a.count;i++){v.fromBufferAttribute(a,i).applyMatrix4(o.matrixWorld).toArray(p,i*3);v.fromBufferAttribute(n,i).applyMatrix3(nm).normalize().toArray(q,i*3)}
   const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(p,3));g.setAttribute('normal',new THREE.BufferAttribute(q,3));g.setAttribute('uv',o.geometry.attributes.uv);g.setIndex(o.geometry.index);g.computeBoundingBox();const b=g.boundingBox,h=b.max.y-b.min.y;g.translate(0,-b.min.y,0);g.scale(1/h,1/h,1/h);tentG=g;tentMap=o.material})}
 // 휘는 다리 하나. th 전체가 앞으로 눕는 각, cu 끝이 말리는 정도, wv 흔들림
-class Leg{constructor(i){this.i=i;this.u={th:{value:.1},cu:{value:.4},wv:{value:.2},tm:{value:i*1.7}};const m=skin(tentMap),f=m.onBeforeCompile;m.onBeforeCompile=s=>{f(s);for(const k in this.u)s.uniforms['l_'+k]=this.u[k];
+class Leg{constructor(i){this.i=i;this.u={th:{value:.1},cu:{value:.4},wv:{value:.2},tm:{value:i*1.7},see:{value:new THREE.Vector4()}};const m=skin(tentMap),f=m.onBeforeCompile;m.onBeforeCompile=s=>{f(s);for(const k in this.u)s.uniforms['l_'+k]=this.u[k];
    s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\nuniform float l_th,l_cu,l_wv,l_tm;vec4 bend(vec3 p){float n=max(0.,p.y)/12.,y=0.,z=0.,x=0.,a=0.;for(int i=0;i<12;i++){float s=(float(i)+.5)/12.*max(0.,p.y);a=l_th*smoothstep(0.,.2,s)+l_cu*s*s+l_wv*s*sin(s*5.-l_tm*2.6);y+=cos(a)*n;z+=sin(a)*n;x+=sin(s*4.-l_tm*1.9)*l_wv*.5*n*s*2.;}return vec4(x,y+min(0.,p.y),z,a);}')
     .replace('#include <beginnormal_vertex>','vec3 objectNormal=normal;vec4 bq=bend(position);objectNormal=vec3(normal.x,normal.y*cos(bq.w)-normal.z*sin(bq.w),normal.z*cos(bq.w)+normal.y*sin(bq.w));')
     .replace('#include <begin_vertex>','vec3 transformed=vec3(position.x+bq.x,bq.y-position.z*sin(bq.w),bq.z+position.z*cos(bq.w));');s.fragmentShader=s.fragmentShader.replace('#include <opaque_fragment>','#include <opaque_fragment>\nif(vViewPosition.z<9.5&&mod(floor(gl_FragCoord.x)+floor(gl_FragCoord.y),2.)<smoothstep(9.5,8.,vViewPosition.z)*2.-.5)discard;') // 카메라 바로 앞의 다리는 비쳐 보이게
+   // 휜 다리에서 영웅을 가리는 타원 안만 비친다
+   s.fragmentShader=s.fragmentShader.replace('#include <common>','#include <common>\nuniform vec4 l_see;').replace('void main() {',`void main() {
+    if(vViewPosition.z<l_see.z){
+     vec2 q=(vViewPosition.xy*(l_see.z/vViewPosition.z)-l_see.xy)/(l_see.w*vec2(.54,.78));
+     float k=(1.-smoothstep(.63,1.,length(q)))*smoothstep(0.,.22,l_see.z-vViewPosition.z);
+     if(k>fract(dot(floor(gl_FragCoord.xy),vec2(.5,.25)))+.05)discard;
+    }`)
   };m.customProgramCacheKey=()=>'tentleg';
-  this.m=new THREE.Mesh(tentG,m);this.m.frustumCulled=false;this.g=new THREE.Group();this.g.add(this.m);X.scene.add(this.g);this.p=this.g.position;this.yaw=0;this.st='home';this.t=0;this.y=0;this.ty=0;this.th=.1;this.cu=.4;this.wv=.22;this.flash=0;this.len=5.4;this.gr=1.15;this.L=5.4}
+  this.m=new THREE.Mesh(tentG,m);this.m.frustumCulled=false;
+  this.m.onBeforeRender=(rn,scene,cam)=>{
+   const me=X.me,v=this.u.see.value;
+   if(!me||G.mode!='fight'||G.phase!='boss'||(this.st!='stuck'&&this.st!='rise')){v.z=0;return}
+   v.set(0,me.h*.5,0,1).applyMatrix4(me.body.matrixWorld).applyMatrix4(cam.matrixWorldInverse).negate();v.w=me.h
+  };
+  this.g=new THREE.Group();this.g.add(this.m);X.scene.add(this.g);this.p=this.g.position;this.yaw=0;this.st='home';this.t=0;this.y=0;this.ty=0;this.th=.1;this.cu=.4;this.wv=.22;this.flash=0;this.len=5.4;this.gr=1.15;this.L=5.4}
  set(st,t=9){this.st=st;this.t=t}
  upd(dt,rdt,k=9){const u=this.u;u.tm.value+=dt*(this.fast||1);for(const n of['th','cu','wv'])u[n].value+=(this[n]-u[n].value)*Math.min(1,dt*(this.sp||k));this.y+=(this.ty-this.y)*Math.min(1,dt*9);this.len+=(this.L-this.len)*Math.min(1,dt*8);this.p.y=this.y;this.g.rotation.y=this.yaw;this.gr+=((this.st=='stuck'||this.st=='rise'?.62:1.15)-this.gr)*Math.min(1,dt*9);this.m.scale.set(this.len*this.gr,this.len,this.len*this.gr);this.flash=Math.max(0,this.flash-rdt*7);this.m.material.userData.u.fl.value=this.flash;this.t-=dt}
  gone(){X.scene.remove(this.g);this.m.material.dispose()}}
