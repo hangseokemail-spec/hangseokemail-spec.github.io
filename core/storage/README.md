@@ -15,7 +15,7 @@
 - 백업: 서버 `/srv/seoks/backup`은 거울 + 최근 1벌(backup-repos `BACKUP_KEEP_DAYS=1`), 긴 보관은 드라이브(backup-drive 주 1회).
 - 임시 파일: 실행기가 작업마다 `TMPDIR=/srv/seoks/tmp/<작업>-<시각>/`을 주고 끝나면 비운다(runner.py). 스스로 `tempfile.mkdtemp`를 쓰는 코드는 끝날 때 `try/finally`로 지운다(12/3 deploy_cf.py가 배포마다 /tmp에 258MB를 남겨 38GB·디스크 90%). /tmp·/srv/seoks/tmp 3일 지난 파일은 systemd-tmpfiles가 지운다(root 설정).
 - journal 상한 200M(journald `SystemMaxUse`), apt·npm 캐시 주 1회 비움(root 설정).
-- **기준(12/24 20:33 석스님 "70%를 넘어가면 정리시작해.. 만에 하나 90%에 도달하면 당장 필요하지 않은 것들 빠르게 옮겨서 50% 아래로 내려가게 정리해")**: 서버 작업 `disk-watch`(매시, `core/runner/disk.py watch`)가 스스로 지킨다.
+- **기준(12/24 20:33 석스님 "70%를 넘어가면 정리시작해.. 만에 하나 90%에 도달하면 당장 필요하지 않은 것들 빠르게 옮겨서 50% 아래로 내려가게 정리해")**: 서버 작업 `disk-watch`(매시, `core/runner/disk.py watch`)가 스스로 지킨다. 하루 한 번 하는 일은 하기 전에 했다고 적고, 25분이 지나면 스스로 멈춘다(12/31 새벽: 조사가 45분 한도에 끊겨 일곱 번 되풀이됨). 시험 `core/runner/test_disk_watch.py`.
   | 사용률 | 하는 일 |
   |---|---|
   | 늘(매시, 85% 아래면 05~08시는 쉼) | 아래 '원인마다 정한 규칙' |

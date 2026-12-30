@@ -37,10 +37,21 @@ def df(path='/'):
             'pct': round(u.used / u.total * 100, 1)}
 
 
+DEADLINE = [None]   # watch가 정한 끝낼 시각(time.time). 실행기 한도(45분)에 끊기면 '오늘 했음'과 기록이 통째로 사라지므로 그 전에 스스로 멈춘다(12/31)
+WATCH_S = 25 * 60
+
+
+def left():
+    """watch가 더 쓸 수 있는 초. 손으로 부른 명령은 한도가 없다."""
+    return 1e9 if DEADLINE[0] is None else DEADLINE[0] - time.time()
+
+
 def du_k(path, depth=1):
-    """du -x -k -d N → [(크기KB, 경로)] (못 읽는 곳은 건너뜀)"""
+    """du -x -k -d N → [(크기KB, 경로)] (못 읽는 곳은 건너뜀, 시간이 모자라면 빈 목록)"""
+    if left() <= 0:
+        return []
     try:
-        r = subprocess.run(['du', '-x', '-k', '-d', str(depth), path], capture_output=True, text=True, timeout=600)
+        r = subprocess.run(['du', '-x', '-k', '-d', str(depth), path], capture_output=True, text=True, timeout=min(600, left()))
     except Exception:
         return []
     out = []
@@ -49,6 +60,22 @@ def du_k(path, depth=1):
         if len(p) == 2 and p[0].isdigit():
             out.append((int(p[0]), p[1]))
     return out
+
+
+TREE = {}
+
+
+def tree():
+    """디스크 전체를 한 번만 재서 나눠 쓴다(깊이 6 = <뿌리> 아래 4). 12/31: 편지와 조사가 전체를 세 번 따로 재서 느린 밤에 45분을 넘겼다."""
+    if 'all' not in TREE:
+        TREE['all'] = du_k('/', 6)
+    return TREE['all']
+
+
+def under(base, depth):
+    """tree()에서 base 아래 depth 깊이까지. 못 쟀으면 빈 목록."""
+    pre = base.rstrip('/') + '/'
+    return [(k, p) for k, p in tree() if p.startswith(pre) and p != '/' and p[len(pre):].count('/') < depth]
 
 
 def owner(path):
@@ -133,17 +160,20 @@ def survey(a):
             c[1] += k
     rep['tmp_groups'] = sorted(({'dir': b, 'name': mask(n), 'owner': o, 'count': c, 'gb': round(kb / 1024 / 1024, 2)}
                                 for (b, n, o), (c, kb) in groups.items()), key=lambda x: -x['gb'])[:20]
-    srv = [(k, p) for k, p in du_k(ROOT, 4) if p != ROOT]   # 깊이 4 — 저장소 사본·집 폴더 어느 것이 큰지까지(12/23)
+    srv = under(ROOT, 4)   # 깊이 4 — 저장소 사본·집 폴더 어느 것이 큰지까지(12/23)
     srv.sort(reverse=True)
     rep['srv_top'] = [{'gb': round(k / 1024 / 1024, 2), 'path': mask(p)} for k, p in srv[:60]]
     # 디스크 전체에서 큰 것(12/22 — 82%인데 /srv/seoks·/tmp를 다 더해도 절반이 안 됐음). 못 읽는 폴더는 빠지니 합이 used_gb보다 작다
-    whole = sorted(((k, p) for k, p in du_k('/', 3) if p != '/' and k > 300 * 1024), reverse=True)
+    whole = sorted(((k, p) for k, p in under('/', 3) if k > 300 * 1024), reverse=True)
     rep['root_top'] = [{'gb': round(k / 1024 / 1024, 2), 'path': mask(p)} for k, p in whole[:40]]
     rep['root_files'] = [{'gb': round(os.lstat(p).st_size / GB, 2), 'path': p} for p in (os.path.join('/', n) for n in os.listdir('/'))
                          if os.path.isfile(p) and not os.path.islink(p) and os.lstat(p).st_size > GB // 4]
+    size = {p: k for k, p in tree()}
     for p in ('/var/log/journal', '/var/cache', '/home/seoks-agent'):
-        t = du_k(p, 0)
-        rep['other'][p] = round(t[-1][0] / 1024 / 1024, 2) if t else '못 읽음'
+        rep['other'][p] = round(size[p] / 1024 / 1024, 2) if p in size else '못 읽음'
+    if not size:
+        print('디스크 전체를 시간 안에 못 잼 — 지난 조사 파일을 그대로 둠')
+        return
     write(a.out, rep)
     print(f"디스크 {rep['df']['pct']}% · /tmp 큰 것 {len(rep['tmp_top'])}개 기록 → {a.out}")
 
@@ -439,7 +469,10 @@ def growth(conf, out):
         days = {}
     d, row = df('/'), {}
     for c in conf['causes']:
-        row[c['name']] = round(sum(sum(k for k, _ in du_k(os.path.join(ROOT, p), 0)[-1:]) for p in c['paths']) / 1024 / 1024, 2)
+        got = [(q, du_k(q, 0)) for q in (os.path.join(ROOT, p) for p in c['paths'])]
+        if any(not x and os.path.isdir(q) for q, x in got):   # 시간 안에 못 잼 — 0으로 적으면 줄어든 것처럼 보인다
+            continue
+        row[c['name']] = round(sum(k for _, x in got for k, _ in x[-1:]) / 1024 / 1024, 2)
     row['전체'] = d['used_gb']
     days[f'{now():%Y-%m-%d}'] = row
     days = dict(sorted(days.items())[-60:])
@@ -451,7 +484,7 @@ def growth(conf, out):
     rec = {'at': now().strftime('%Y-%m-%d %H:%M'), 'per_day_gb': per, 'days_to_start': max(0, round(room / all_)) if all_ > 0.01 else None, 'days': days}
     write(out, rec)
     lim = {c['name']: c for c in conf['causes']}
-    return [f"{k} {row[k]}GB(하루 {per.get(k, 0):+}GB, 한도 {lim[k]['limit_gb']}GB) — {lim[k]['rule']}" for k in lim if row[k] > lim[k]['limit_gb']]
+    return [f"{k} {row[k]}GB(하루 {per.get(k, 0):+}GB, 한도 {lim[k]['limit_gb']}GB) — {lim[k]['rule']}" for k in lim if row.get(k, 0) > lim[k]['limit_gb']]
 
 
 def share_objects(min_mb=60, dry=False, budget=None):
@@ -750,7 +783,7 @@ def write(path, obj):
 
 
 def stuck_letter(t, moved, d):
-    big = sorted(((k, p) for k, p in du_k(ROOT, 2) if p != ROOT and p.count('/') - ROOT.count('/') == 2), reverse=True)[:8]
+    big = sorted(((k, p) for k, p in under(ROOT, 2) if p.count('/') - ROOT.count('/') == 2), reverse=True)[:8]
     lines = '\n'.join(f'  - {mask(p)} {round(k / 1024 / 1024, 1)}GB' for k, p in big)
     goal = '50% 아래' if moved['urgent'] else '70% 아래'
     text = f"서버 디스크 {moved['pct']}% — 정해 둔 것을 드라이브로 옮긴 뒤 {d['pct']}%({goal} 목표). 더 비울 곳을 전략실이 봅니다"
@@ -765,6 +798,7 @@ def stuck_letter(t, moved, d):
 
 def watch(a):
     t = now()
+    DEADLINE[0] = time.time() + WATCH_S
     gb = dead_bundles()
     clones = clean_clones()
     conf = load_conf()
@@ -772,7 +806,8 @@ def watch(a):
     linked, shared, rested = {'gb': 0}, {'gb': 0, 'bad': []}, {'n': 0}
     if not 5 <= t.hour < 9 or df('/')['pct'] >= 85:   # 아침 발행 때는 작은 자리를 오래 쥐지 않는다(급할 때만)
         refresh_mirrors(conf['mirror_hourly'])
-        linked = dedupe_clones()
+        if t.hour in (10, 16, 22) or df('/')['pct'] >= 85:   # 모든 사본의 객체를 다 읽는데 한 번에 0.01~0.1GB뿐(12/30 기록) — 하루 세 번만
+            linked = dedupe_clones()
         shared = share_objects(budget=300)
         rested = rest_clones(conf)
     if t.hour in (1, 2) and cpu_steal() < 20:   # 03시 백업 바로 앞. 갈아 끼우면 옛 팩이 다음 백업까지 날짜 스냅숏에 남아 두 벌이 된다(12/29 18:13에 해서 밤새 2.4GB가 겹침)
@@ -787,6 +822,7 @@ def watch(a):
     today = t.strftime('%Y-%m-%d')
     routine = state.get('routine') != today   # 하루 한 번은 덜 찼어도 날짜 지난 것을 옮긴다
     state['routine'] = today
+    write(state_p, state)   # 하기 전에 적는다. 끝나고 적으면 중간에 끊긴 날 매시간 처음부터 되풀이한다(12/31 00:13~06:24 일곱 번)
     moved = offload(routine=routine) if routine or df('/')['pct'] >= conf['start_pct'] else None
     d = df('/')
     rec = {'at': t.strftime('%Y-%m-%d %H:%M'), **d, 'level': 'ok'}
@@ -807,6 +843,7 @@ def watch(a):
         if (moved['urgent'] and d['pct'] >= 50 or d['pct'] >= 70) and state.get('offload_stuck') != today:
             # 목록만으로 못 내려감 — 억지로 지우지 않고 무엇이 큰지 알린다(하루 한 번)
             state['offload_stuck'] = today
+            write(state_p, state)
             stuck_letter(t, moved, d)
     if routine:
         over = growth(conf, os.path.join(HUB, 'core', 'ops', 'disk_growth.json'))
@@ -857,6 +894,7 @@ def watch(a):
         # 12/17 20:28 석스님 "필요없는건 바로바로 정리 … 50% 넘으면" — 하루 한 번: 48시간 지난 임시 파일 정리 + 무엇이 큰지 조사 +
         # 드라이브 백업(backup-drive) 깨우기. 남는 게 50% 넘으면 조사 결과를 보고 원인 작업을 전략실이 고친다(편지 없음 — disk.json·disk_survey.json으로).
         state['over50'] = today
+        write(state_p, state)
         if rec['level'] == 'ok':
             rec['level'] = 'over50'
         if rec['level'] != 'high':   # 90%를 넘은 회차는 위에서 이미 정리함 — 조사는 급할 때도 한다

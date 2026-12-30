@@ -1,34 +1,7 @@
 {
  "about": "신호줄 감시(서버 signal-watch) 편지 상태 — core/signal/README.md",
- "updated": "2026-12-31T07:07:36+09:00",
+ "updated": "2026-12-31T08:06:29+09:00",
  "letters": {
-  "core/b/inbox/20261227-0811-wealth-협의체확인-2026-12-27-5496d2.md": {
-   "app": "b",
-   "status": "deferred",
-   "at": "2026-12-27T08:13:49+09:00",
-   "not_before": "2026-12-28T20:00:00+09:00",
-   "note": "계정 B 쉼 창"
-  },
-  "core/signal/hq/inbox/20261227-0905-자리밀림.md": {
-   "app": "hq",
-   "status": "deferred",
-   "at": "2026-12-27T09:09:17+09:00",
-   "not_before": "2026-12-28T20:00:00+09:00",
-   "note": "계정 B 쉼 창"
-  },
-  "core/b/inbox/20261227-0910-A한도-fin-cards.md": {
-   "app": "b",
-   "status": "fired",
-   "at": "2026-12-27T09:58:32+09:00",
-   "url": "https://claude.ai/code/cse_01AmPJk99652eFuXJvsDMSSn"
-  },
-  "core/b/inbox/20261227-1000-해석실-eval-20261227.md": {
-   "app": "b",
-   "status": "deferred",
-   "at": "2026-12-27T10:02:45+09:00",
-   "not_before": "2026-12-28T20:00:00+09:00",
-   "note": "계정 B 쉼 창"
-  },
   "core/signal/hq/inbox/20261227-1011-gemchat-결과.md": {
    "app": "hq",
    "status": "deferred",
@@ -502,6 +475,34 @@
    "at": "2026-12-31T07:07:36+09:00",
    "not_before": "2026-12-31T07:08:36+09:00",
    "note": "1분 간격"
+  },
+  "core/signal/hq/inbox/20261231-0713-b-결과.md": {
+   "app": "hq",
+   "status": "deferred",
+   "at": "2026-12-31T07:21:05+09:00",
+   "not_before": "2026-12-31T08:45:00+09:00",
+   "note": "발행 창"
+  },
+  "core/signal/hq/inbox/20261231-0719-b-결과.md": {
+   "app": "hq",
+   "status": "deferred",
+   "at": "2026-12-31T07:21:05+09:00",
+   "not_before": "2026-12-31T08:45:00+09:00",
+   "note": "발행 창"
+  },
+  "core/signal/hq/inbox/20261231-0722-b-결과.md": {
+   "app": "hq",
+   "status": "deferred",
+   "at": "2026-12-31T07:21:05+09:00",
+   "not_before": "2026-12-31T08:45:00+09:00",
+   "note": "발행 창"
+  },
+  "core/signal/hq/inbox/20261231-0732-서버-보관-75.md": {
+   "app": "hq",
+   "status": "deferred",
+   "at": "2026-12-31T08:06:29+09:00",
+   "not_before": "2026-12-31T08:45:00+09:00",
+   "note": "발행 창"
   }
  }
 }
