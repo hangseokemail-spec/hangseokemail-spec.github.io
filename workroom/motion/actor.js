@@ -157,7 +157,7 @@ export class Actor {
       if (kind === 'bang') { m = new THREE.Group(); const c = std('#e0453b', { roughness: .35 }), a = new THREE.Mesh(new THREE.CylinderGeometry(.021, .011, .085, 12), c), b = ball(.014, c); a.position.y = .035; b.position.y = -.03; m.add(a, b); o = { life: 1.1, g: 0, vy: .05, x: .33, y: 1, pop: 1 }; }
       if (kind === 'z') { const c = std('#7d8fc4', { roughness: .5 }); m = tube([[-.025, .03, 0], [.025, .03, 0], [.024, .028, 0], [-.024, -.028, 0], [-.025, -.03, 0], [.025, -.03, 0]], .008, c, 30); o = { life: 2.4, g: 0, vy: .13, vx: .06, x: .2, y: .85 }; }
       if (kind === 'sigh' || kind === 'steam') { m = ball(.026, new THREE.MeshBasicMaterial({ color: '#fff', transparent: true, opacity: .75, depthWrite: false })); o = kind === 'sigh' ? { life: .9, g: 0, vy: -.02, vz: .3, vx: .16, x: .07, y: .58, z: .3, grow: 1.6, fade: .75 } : { life: 1.2, g: 0, vy: .2, vx: .02, x: this.steam?.x ?? .1, y: this.steam?.y ?? .5, z: this.steam?.z ?? .3, grow: 1, fade: .5 }; }
-      m.position.set(o.x || 0, o.y || .9, o.z ?? .12); this.root.add(m); m.scale.multiplyScalar(.01); this.fx.push({ m, o, t: -(i * (kind === 'conf' ? .015 : .16)), s: m.scale.clone().multiplyScalar(100) });
+      m.position.set(o.x || 0, (o.y || .9) * (this.mind.size || 1), o.z ?? .12); this.root.add(m); m.scale.multiplyScalar(.01); this.fx.push({ m, o, t: -(i * (kind === 'conf' ? .015 : .16)), s: m.scale.clone().multiplyScalar(100) });
     }
   }
   tickFx(dt) {
@@ -181,14 +181,14 @@ export class Actor {
     const c2 = cos(4 * PI * (ph - .06)), sw = sin(2 * PI * (ph + .2)), G = this.gait = {   // 몸통의 흔들림: 디딘 발 쪽으로 무게가 실린다
       hy: w * ((M.bob || .016) * (c2 * -1) - .006) + run * w * .025 * abs(sin(2 * PI * ph)), hx: w * -sw * (M.sway || .02), hrz: w * sw * (M.roll || .07), hry: w * sw * .12, cry: w * -sw * .2, crz: w * -sw * (M.roll || .07) * .7, hrx: run * .22 * w + clamp(af * .05, -.2, .2) + sp / 62 * .05, nrz: w * -sw * (M.roll || .07) * -.2, arm: w * sw * (M.arm ?? .085) * lerp(1, 1.5, run), crz2: clamp(-al * .035, -.15, .15) };
     if (M.gait === 'hop' || M.gait === 'roll') { for (const q of ['hx', 'hrz', 'hry', 'cry', 'crz', 'nrz', 'arm']) G[q] = 0; G.hy = this.hopY; }
-    if (M.gait === 'roll') { G.hrx = 0; const R = this.B.radius || .3, Q = this.ballQ ||= new THREE.Quaternion(), q = new THREE.Quaternion();   // 굴러가기: 간 거리만큼만 구르고(미끄러지지 않음), 멈추면 바로 선다
+    if (M.gait === 'roll') { G.hrx = 0; const R = (this.B.radius || .3) * (M.size || 1), Q = this.ballQ ||= new THREE.Quaternion(), q = new THREE.Quaternion();   // 굴러가기: 간 거리만큼만 구르고(미끄러지지 않음), 멈추면 바로 선다
       if (sp > 1) Q.premultiply(q.setFromAxisAngle(V(d[1], 0, -d[0]), spH * dt / R)).normalize(); else Q.slerp(q.identity(), min(1, dt * 7)); }
     const NS = Math.ceil(dt / .009); for (const K of KEYS) { const [f, z] = SPR[K], q = 2 * PI * f * (M.snap || 1); let n = NS, h = dt / n; while (n--) { this.v[K] = (this.v[K] + q * q * h * (T[K] - this.p[K])) / (1 + 2 * z * q * h + q * q * h * h); this.p[K] += this.v[K] * h; } /* 음해 적분: 화면이 느려도 튀지 않는다 */ }
     if (this.air > 0 || this.airV > 0) { this.airV -= 5.2 * dt; this.air += this.airV * dt; if (this.air <= 0) { this.v.s -= min(3.2, abs(this.airV) * 1.6); this.air = 0; this.airV = 0; this.onLand?.(); } }
     const p = this.p, b = this.bone, br = sin(this.t * (M.breath || 1.9)) * .006;
     // 눌림과 늘어남: 부피는 그대로. 공중에서는 빠를수록 길어진다
     const sq = clamp(p.s + clamp(abs(this.airV) * .07, 0, .1) * (this.air > 0 ? 1 : 0), .72, 1.25), sx = 1 / sqrt(sq);
-    this.sq.scale.set(sx, sq, sx); this.root.rotation.y = yaw - (this.B.turn || .3) * sin(yaw) * (this.flat ? 0 : 1); this.root.position.y = this.air + (this.base || 0); this.root.rotation.x = -.87 * p.lie;   // 눕기: 머리가 지도의 위쪽으로 가고 얼굴은 보인다
+    const Z = M.size || 1; this.sq.scale.set(sx * Z, sq * Z, sx * Z); this.root.rotation.y = yaw - (this.B.turn || .3) * sin(yaw) * (this.flat ? 0 : 1); this.root.position.y = this.air + (this.base || 0); this.root.rotation.x = -.87 * p.lie;   // 눕기: 머리가 지도의 위쪽으로 가고 얼굴은 보인다
     const J = this.B.joint, H = b.hips; H.position.set(J.hips[0] + p.hx + G.hx, J.hips[1] + p.hy + G.hy, J.hips[2] + p.hz); H.rotation.set(p.hrx + G.hrx, p.hry + G.hry, p.hrz + G.hrz);
     b.chest.rotation.set(p.crx - br * 2, p.cry + G.cry, p.crz + G.crz + G.crz2); b.chest.scale.setScalar(1 + br);
     b.head.rotation.set(-.03 + p.nrx - (p.hrx + G.hrx) * .55 - p.crx * .3, p.nry - (G.hry + G.cry) * .8, p.nrz + G.nrz - G.crz2);

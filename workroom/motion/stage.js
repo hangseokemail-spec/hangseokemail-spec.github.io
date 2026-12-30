@@ -14,17 +14,19 @@ export class Stage {
   /* 그림자: 발밑의 짙은 자국(뜨면 옅고 작아짐) + 몸 모양 그대로 누운 옅은 그림자. under면 몸 뒤에 거꾸로 깔므로 짙은 것부터 */
   shade(X, Z, C, at, px, b, sx, sy, S, under) {
     const q = max(.25, 1 - (b.A.air + (b.A.base || 0)) * 2.2); Z.globalCompositeOperation = 'copy'; Z.drawImage(C, at[0], at[1], px, px, 0, 0, 72, 72); Z.globalCompositeOperation = 'source-in'; Z.fillStyle = '#3a2417'; Z.fillRect(0, 0, 72, 72);
-    const foot = () => { X.save(); X.translate(sx, sy - 1); X.scale(1, .42); const g = X.createRadialGradient(0, 0, 1, 0, 0, 13 * (.6 + .4 * q)); g.addColorStop(0, `rgba(42,26,16,${.5 * q})`); g.addColorStop(1, 'rgba(42,26,16,0)'); X.fillStyle = g; X.beginPath(); X.arc(0, 0, 14, 0, TAU); X.fill(); X.restore(); };
+    const foot = () => { X.save(); X.translate(sx, sy - 1); const z = b.A.mind.size || 1; X.scale(z, .42 * z); const g = X.createRadialGradient(0, 0, 1, 0, 0, 13 * (.6 + .4 * q)); g.addColorStop(0, `rgba(42,26,16,${.5 * q})`); g.addColorStop(1, 'rgba(42,26,16,0)'); X.fillStyle = g; X.beginPath(); X.arc(0, 0, 14, 0, TAU); X.fill(); X.restore(); };
     if (under) foot(); X.save(); X.translate(sx, sy); X.transform(1, 0, -.42, -.3, 0, 0); X.globalAlpha = .2; X.beginPath(); X.rect(-S, -S * FOOT, 2 * S, S * FOOT + 1); X.clip(); X.drawImage(this.sil, -S / 2, -S * FOOT, S, S); X.restore(); if (!under) foot();
   }
   draw(L, now = performance.now()) {
     const { x, cv, view: v, P } = this; x.setTransform(1, 0, 0, 1, 0, 0); x.clearRect(0, 0, cv.width, cv.height); x.setTransform(v.k, 0, 0, v.k, -v.x * v.k, -v.y * v.k); this.doors();
-    const S = TILE * HPX, px = min(512, max(64, round(S * v.k))), T = now / 1000, Z = this.sil.getContext('2d'), k = px / S, ME = this.cache ||= new WeakMap(), V = [], NEW = [];
+    const S = TILE * HPX, px = min(512, max(64, round(S * v.k))), T = now / 1000, Z = this.sil.getContext('2d'), k = px / S, ME = this.cache ||= new WeakMap(), V = [], NEW = [], SAT = [];
     for (const b of L.slice().sort((a, c) => a.y - c.y)) {
       const [sx, sy] = this.HE.proj(b.x, b.y, 0); if ((sx - v.x) * v.k < -S * v.k || (sx - v.x) * v.k > cv.width + S * v.k || (sy - v.y) * v.k < -9 || (sy - v.y - S) * v.k > cv.height) continue;
       let c = ME.get(b); if (!c) { c = { c: document.createElement('canvas'), due: 0 }; ME.set(b, c); } const e = this.every(b), key = sx.toFixed(1) + ',' + sy.toFixed(1) + (b.sitting ? 's' : ''); V.push([b, c, sx, sy]);
-      if (c.c.width !== px || c.key !== key || !e || T >= c.due - .004 || c.due - T > 1) { if (c.c.width !== px) c.c.width = c.c.height = px; if (e) c.due = c.key === key && T - c.due < e ? c.due + e : T + e * (.5 + Math.random() * .5); c.key = key; NEW.push([b, c]); }
+      if (c.c.width !== px || c.key !== key || !e || c.due - T > 1) { if (c.c.width !== px) c.c.width = c.c.height = px; if (e) c.due = T + e * (.5 + Math.random() * .5); c.key = key; NEW.push([b, c]); }
+      else if (T >= c.due - .004) SAT.push([b, c, e]);
     }
+    for (const [b, c, e] of SAT.sort((p, q) => p[1].due - q[1].due).slice(0, max(3, 8 - NEW.length))) { c.due = T - c.due < e ? c.due + e : T + e; NEW.push([b, c]); }   // 앉은 이는 한 번에 여덟까지만 새로 그리고, 오래 기다린 이부터. 열여섯이 모두 앉아도 느려지지 않는다
     let SH = null; if (NEW.length) { P.look(0); SH = P.sheet(NEW.map(q => q[0].A), px, (A, on) => { if (on) A.quality(px > 230 ? 'hi' : 'lo'); A.mat?.color?.setScalar(on ? .88 : 1); }); NEW.forEach((q, i) => { q[1].at = SH.at[i]; }); }   /* 집 안은 바깥보다 조금 어둡다 */
     const fresh = new Set(NEW.map(q => q[1]));
     for (const [b, C, sx, sy] of V) {
@@ -52,6 +54,6 @@ export class Closeup {
   follow(b, dt) { const r = b.A.root.rotation.y, t = r - Math.sin(r * .5 + .3) * .3 - .12; let e = t - this.yaw; e = ((e + PI) % TAU + TAU) % TAU - PI; this.yaw += e * min(1, dt * 2.2); }
   draw(P, b, dt) { this.follow(b, dt); let A = b.A; if (A.p.lie > .3) { if (!this.nap) { const N = new Actor(A.B, A.mind); N.yaw = 0; this.nap = new Doer(N); this.nap.set('sleep', null); for (let i = 0; i < 40; i++) { this.nap.tick(1 / 30, { sit: true }); N.step(1 / 30); } } this.yaw = 0; A = this.nap.A; this.nap.tick(dt, { sit: true }); A.step(dt); }   // 침대에 누우면 여기서는 앉아 조는 모습
     const { x, cv } = this, w = cv.width, h = cv.height; const s = min(w * (b.id === 'claude_a' ? 1.9 : 2.35), h * 1.24), px = min(900, round(s)); P.size(px); A.quality('hi'); P.look(this.yaw, .16); const base = A.base; A.root.position.y -= base || 0; P.draw(A); A.root.position.y += base || 0;
-    x.clearRect(0, 0, w, h); const fy = min(h * .93, h / 2 + s * .4); x.save(); x.translate(w / 2, fy); x.scale(1, .24); const q = max(.3, 1 - A.air * 1.6), g = x.createRadialGradient(0, 0, 4, 0, 0, s * .2); g.addColorStop(0, `rgba(80,48,28,${.42 * q})`); g.addColorStop(1, 'rgba(80,48,28,0)'); x.fillStyle = g; x.beginPath(); x.arc(0, 0, s * .2, 0, TAU); x.fill(); x.restore(); x.drawImage(P.canvas, w / 2 - s / 2, fy - s * FOOT, s, s); P.look(0);
+    x.clearRect(0, 0, w, h); const fy = min(h * .93, h / 2 + s * .4); x.save(); x.translate(w / 2, fy); const z = b.A.mind.size || 1; x.scale(z, .24 * z); const q = max(.3, 1 - A.air * 1.6), g = x.createRadialGradient(0, 0, 4, 0, 0, s * .2); g.addColorStop(0, `rgba(80,48,28,${.42 * q})`); g.addColorStop(1, 'rgba(80,48,28,0)'); x.fillStyle = g; x.beginPath(); x.arc(0, 0, s * .2, 0, TAU); x.fill(); x.restore(); x.drawImage(P.canvas, w / 2 - s / 2, fy - s * FOOT, s, s); P.look(0);
    }
 }
