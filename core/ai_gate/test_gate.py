@@ -111,8 +111,8 @@ class T(unittest.TestCase):
         see = lambda: [x for x in json.loads(urllib.request.urlopen(f'http://127.0.0.1:{self.port}/status').read())['items'] if x['id'] == 'google'][0]
         try:
             self.setkeys(GEMINI_RESEARCH_KEY='', GEMINI_API_KEY='capped'); self.assertEqual(go(), 402)
-            self.assertFalse(see()['usable']); self.assertIn('이달 한도', see()['note'])
-            self.setkeys(GEMINI_RESEARCH_KEY='', GEMINI_API_KEY='goodG2'); self.assertEqual(go(), 200); self.assertTrue(see()['usable'])
+            self.assertFalse(see()['usable']); self.assertIn('이달 한도', see()['note']); self.assertTrue(see()['resets'].endswith('-01'))
+            self.setkeys(GEMINI_RESEARCH_KEY='', GEMINI_API_KEY='goodG2'); self.assertEqual(go(), 200); self.assertTrue(see()['usable']); self.assertIsNone(see()['resets'])
         finally:
             self.setkeys()
 
