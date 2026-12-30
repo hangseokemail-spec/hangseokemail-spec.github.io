@@ -5,8 +5,8 @@
 import { fmtMoney, fmtPrice, fmtPct, esc } from '../stock/js/ui/format.js';
 import { loadPx, assetInfo } from '../stock/js/core/data.js';
 import { infoOf } from '../stock/js/core/holdings.js';
-import { BOOK, postBook, fmtFull, isNewJ, markSeenJ, maNote, splitHtml } from './book.js?v=20261231e';
-import { pickPerf, portPerf, chkBtn, lookThrough, tickOf as tickK } from './extra.js?v=20261231e';
+import { BOOK, postBook, fmtFull, isNewJ, markSeenJ, maNote, splitHtml } from './book.js?v=20261231f';
+import { pickPerf, portPerf, chkBtn, lookThrough, tickOf as tickK } from './extra.js?v=20261231f';
 import { compareHtml, compareState, bindCompare, itemRet, table as cmpTable } from './compare.js?v=20261223q';
 import { live, liveMeasure, stageOf, sayOf, STAGE_KO, liveDoc, hm } from './live.js?v=20261225b';
 

@@ -32,7 +32,9 @@ const mini=(a,s)=>{let o=0;const p=Round.paint(a.s);return `<svg class="mini" wi
 const rail=()=>`<nav class="rail" aria-label="계좌">${D.A.map(a=>`<button data-a="${a.id}"${a.id===st.a?' aria-current="true"':''}>${mini(a,34)}<span><b>${a.name}</b><small>${won(a.won)}</small></span></button>`).join('')}</nav>`;
 const bars=(co,max)=>{const m=Math.max(...co.map(c=>c.w));return `<div class="co">${co.slice(0,max).map(c=>`<p>${coA(c.t,c.n)}<span>${c.d>.05?`<i style="width:${c.d/m*100}%"></i>`:''}${c.w-c.d>.05?`<i class="e" style="width:${(c.w-c.d)/m*100}%"></i>`:''}</span><b>${n1(c.w)}%</b></p>`).join('')}</div>`};
 const key='<p class="key"><i></i>직접 산 주식<span><i></i>ETF 속에 든 주식</span></p>';
-const look=(t,editable=false)=>`<div class="sw"><button data-look="0" aria-pressed="${!st.look}">${t}</button><button data-look="1" aria-pressed="${st.look===1}">ETF 안의 회사까지</button>${editable?`<button data-look="2" aria-pressed="${st.look===2}">고치기</button>`:''}</div>`;
+const look=t=>`<div class="sw"><button data-look="0" aria-pressed="${!st.look}">${t}</button><button data-look="1" aria-pressed="${st.look===1}">ETF 안의 회사까지</button></div>`;
+/* 고치기는 보기 탭이 아니라 단추로 둔다. 12/31 석스님이 회색 탭으로 있던 고치기를 못 찾으셨다 */
+const editBtn=a=>a.raw.server&&st.tab==='account'?`<button class="edit-btn" data-look="${st.look===2?0:2}">${st.look===2?'다 고쳤습니다':'계좌 고치기'}</button>`:'';
 const keys=(S,on,n=0)=>`<div class="keys">${Round.paint(S).map(s=>`<button data-id="${s.id}" class="${on?.length&&!on.includes(s.id)?'dim':''}"><i style="background:${s.c}"></i><b>${n1(s.w)}%</b><span>${s.nm}</span></button>`).join('')}${'<button tabindex="-1" aria-hidden="true" style="visibility:hidden"></button>'.repeat(Math.max(0,n-S.length))}</div>`;
 const man=v=>(Math.round(v)).toLocaleString()+'만 원',eok=v=>(v/1e4).toFixed(1)+'억 원',md=n=>`${Math.floor(n/100)%100}월 ${n%100}일`.replace(' ','\u00a0'),nmOf=a=>Object.fromEntries(a.s.map(s=>[s.id,s.nm]));
 /* 계산은 모두 지금 보유에서 나온다. 보유가 바뀌면 열쇠가 바뀌어 다시 셈한다 */
@@ -167,10 +169,10 @@ function editTable(a){
   <tbody>${rows}${money}<tr><td colspan="4" class="edit-add"><button data-add>종목 더하기</button></td></tr></tbody></table></div>`;
 }
 function editPanel(a,on){
- return `<section class="lf ru${st.look===2?' editing':''}"><div class="hd"><h2>지금 담은 것</h2>${look('종목별',a.raw.server)}</div>
+ return `<section class="lf ru${st.look===2?' editing':''}"><div class="hd"><h2>지금 담은 것</h2>${editBtn(a)}${st.look===2?'':look('종목별')}</div>
  ${st.look===2?editTable(a):`<div class="fig" id="fig">${st.look?bars(a.co,10):''}</div><div>${st.look?key:keys(a.s,on)}</div>${past(a)}`}</section>`;
 }
-const cashEntry=a=>st.tab==='account'&&a.raw.server?'<button class="edit-open" data-look="2">고치기</button>':'';
+const cashEntry=editBtn;
 function emptyAccount(a){
  if(st.look!==2)return engine(a)||wait(a);
  return [`<div class="pg wr has-edit">${rail()}<div class="acc an"><header class="say"><div><small>${a.name}, ${won(a.won)}${eye()}</small><h1>계좌 보유 내역</h1></div></header>
@@ -519,5 +521,7 @@ const LOOKS=['today','goal','score','account','advice'];
 /* 모양 파일이 온 뒤에 한 번, 창 크기와 글꼴이 바뀔 때마다 */
 const fit=()=>{ready=true;scale();render();even();drawn=shape()};
 let evT;addEventListener('resize',()=>{clearTimeout(evT);evT=setTimeout(()=>{if(ready&&root.host.isConnected)fit()},150)});document.fonts?.ready.then(()=>{if(ready)fit()});
-return {take,show,tick,render,fit,st};
+/* 메뉴와 옛 계좌 화면에서 바로 고치기로 */
+const edit=id=>{if(id&&by[id])st.a=id;if(!by[st.a]?.raw.server)return;closeDraft();notice=null;st.look=2;render();drawn=shape();M0().scrollTop=0;if(phone())root.host.scrollTop=0};
+return {take,show,tick,render,fit,st,edit,busy:locked};
 }
