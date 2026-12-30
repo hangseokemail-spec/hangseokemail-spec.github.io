@@ -11,6 +11,7 @@
 남기는 것
 - 기본 가지, 작업표와 깃허브 작업이 이름을 부르는 가지, KEEP 목록, 지침과 코드가 이름을 부르는 가지, 열린 PR의 가지(머리와 바탕)
 - main과 뿌리가 다른 가지(자료 가지일 수 있음), 키로 보이는 것이 든 가지, 청소하는 사이 움직인 가지
+- PR 목록을 못 읽는 저장소(서버 열쇠에 PR 읽기 권한이 없는 비공개 저장소)에서는 PR이 가리키는 커밋과 그 아래에 놓인, main에 없는 가지
 지우기 전에 늘: main에 없는 커밋이 하나라도 있는 가지는 묶음(git bundle)으로 만들어 다시 풀어 보고, 드라이브에 올려 md5가 같은 것을 확인한다.
 무엇을 지울지 적은 장부도 먼저 드라이브에 둔다. 하나라도 어긋나면 그 저장소는 이번에 지우지 않는다.
 """
@@ -25,6 +26,7 @@ import shutil
 import subprocess
 import sys
 import tempfile
+import urllib.error
 import urllib.parse
 import urllib.request
 
@@ -96,7 +98,14 @@ def mentioned(d, ref, names):
     return set(names) & words
 
 
-def decide(refs, default, merged, prs, keep, rooted, now):
+def maybe_open(d, default):
+    """PR 목록을 못 읽을 때: 열린 PR의 머리나 바탕일 수 있는 가지. PR의 머리는 늘 refs/pull/<번호>/head와 같은 커밋이라, 여기 없으면 열린 PR의 머리가 아니다."""
+    tips = git(d, 'for-each-ref', 'refs/pull/*/head', f'--no-merged=refs/heads/{default}', '--format=%(objectname)').stdout.split()
+    under = set(git(d, 'rev-list', '--stdin', data='\n'.join([*tips, f'^refs/heads/{default}']) + '\n').stdout.split()) if tips else set()
+    return {n for sha, n in (x.split(' ', 1) for x in git(d, 'for-each-ref', 'refs/heads', '--format=%(objectname) %(refname:lstrip=2)').stdout.splitlines()) if sha in under}
+
+
+def decide(refs, default, merged, prs, keep, rooted, now, unsure=()):
     """refs {가지: (sha, 마지막 커밋 때)} → {가지: (지움?, 까닭)}. 깃과 네트워크를 안 쓰는 판단만."""
     by, busy = collections.defaultdict(list), set()
     for p in prs:
@@ -117,6 +126,8 @@ def decide(refs, default, merged, prs, keep, rooted, now):
             out[n] = (False, '이름을 부르는 가지')
         elif n in busy:
             out[n] = (False, '열린 PR')
+        elif n in unsure:
+            out[n] = (False, 'PR이 열렸는지 못 읽음')
         elif landed:
             out[n] = (quiet >= MERGED_DAYS, '합쳐짐' if quiet >= MERGED_DAYS else '합친 지 얼마 안 됨')
         elif n not in rooted:
@@ -196,7 +207,9 @@ def bundle(d, names, refs, default, path):
             if n.endswith('.idx'):
                 with open(os.path.join(t, 'objects', 'pack', n), 'rb') as f:
                     have |= {x.split()[1] for x in git(t, 'show-index', data=f.read()).stdout.decode().splitlines()}
-        if {x.split(' ', 1)[0] for x in want.splitlines()} - have:
+        lack = {x.split(' ', 1)[0] for x in want.splitlines()} - have
+        # 거울이 비트맵과 함께 다시 묶인 저장소에서는 git이 main의 옛 기록에 있는 것까지 찾아 묶음에서 뺀다(12/30 첫 회차 omok, seoks, top100). main에서 닿는 것만 없어도 된다
+        if lack and lack - {x.split(' ', 1)[0] for x in git(d, 'rev-list', '--objects', f'refs/heads/{default}').stdout.splitlines()}:
             raise RuntimeError('묶음에 빠진 것이 있음')
     finally:
         shutil.rmtree(t, ignore_errors=True)
@@ -214,7 +227,7 @@ def tidy(repo, d, url, prs, default, keep, book, remote, dry=False, now=None):
     rooted = set(refs)   # main에 없는 뿌리 커밋을 품은 가지는 자료 가지일 수 있어 뺀다
     for x in git(d, 'rev-list', '--max-parents=0', '--branches', '--not', f'refs/heads/{default}').stdout.split():
         rooted -= set(git(d, 'for-each-ref', 'refs/heads', f'--contains={x}', '--format=%(refname:lstrip=2)').stdout.splitlines())
-    plan = decide(refs, default, merged, prs, keep, rooted, now)
+    plan = decide(refs, default, merged, prs or [], keep, rooted, now, maybe_open(d, default) if prs is None else ())
     called = mentioned(d, f'refs/heads/{default}', [n for n, (go, _) in plan.items() if go])
     for n in called:
         plan[n] = (False, '이름을 부르는 가지')
@@ -274,7 +287,12 @@ def run(a):
             git(d, 'remote', 'update', '--prune')
             if not git(d, 'for-each-ref', '--count=1', 'refs/heads').stdout:
                 continue
-            prs = api(f'repos/{OWNER}/{urllib.parse.quote(name)}/pulls?state=all', token)
+            try:
+                prs = api(f'repos/{OWNER}/{urllib.parse.quote(name)}/pulls?state=all', token)
+            except urllib.error.HTTPError as e:
+                if e.code != 403:
+                    raise
+                prs = None   # 열쇠에 이 저장소의 PR 읽기 권한이 없음. 열렸을 수 있는 것은 모두 남긴다(maybe_open)
             rep = tidy(name, d, f'https://github.com/{OWNER}/{name}.git', prs, r['default_branch'], jobs[name] | jobs['*'], a.book, a.remote, a.dry)
         except (OSError, ValueError, RuntimeError, subprocess.SubprocessError) as e:
             bad += 1
