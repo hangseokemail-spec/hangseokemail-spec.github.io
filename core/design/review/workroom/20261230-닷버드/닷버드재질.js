@@ -16,12 +16,11 @@ const has = (f, k) => f.e === k ? 1 : 0, sadOf = f => f.e === 'frown' || f.m ===
 
 /* ---- 닷 ---- */
 const DH = `uniform vec2 look;uniform float sz,open,happy,shut,glow;
-float arcD(vec2 p,vec2 c,float r,float w,float s){p-=c;float a=abs(length(p)-r)-w;p.x=abs(p.x);vec2 e=vec2(r*.92,r*.39*s);a=max(a,(e.y-p.y)*s);return min(a,length(p-e)-w);}
 vec3 lens(vec2 q){float r=length(q);vec3 c=mix(vec3(.05,.14,.165),vec3(.012,.035,.045),smoothstep(.1,1.,r)),cy=vec3(.13,.88,.95),wh=vec3(.66,1.,1.);vec2 p=q-look*vec2(.27,.25);float o=clamp(open,0.,1.),d=length(p)-.45*sz;
-float cut=smoothstep(.04,-.04,p.y-mix(-.45,1.05,o)*.47*sz),op=(1.-happy)*(1.-shut),i=(1.-smoothstep(-.03,.03,d))*cut*op;
-float h=arcD(p,vec2(0.,-.26),.44,.115,1.),z=arcD(p,vec2(0.,.26),.42,.05,-1.),hh=(1.-smoothstep(-.025,.025,h))*happy,zz=(1.-smoothstep(-.02,.02,z))*shut*.85;
+float cut=smoothstep(.04,-.04,p.y-mix(-.45,.52,o)*sz),op=(1.-happy)*(1.-shut),i=(1.-smoothstep(-.03,.03,d))*cut*op;
+vec2 k=p+vec2(0.,.24);float h=max(length(k)-.585,-k.y),z=length(vec2(max(abs(p.x)-.40,0.),p.y+.12))-.04,hh=(1.-smoothstep(-.025,.025,h))*happy,zz=(1.-smoothstep(-.02,.02,z))*shut*.85;
 c+=cy*glow*(exp(-max(d,0.)*6.)*op*(.15+.85*o)*.42+exp(-max(h,0.)*7.)*happy*.38+exp(-max(z,0.)*9.)*shut*.16);
-c=mix(c,mix(cy,wh,smoothstep(0.,-.36,d)*.8*i+.3*hh)*(.22+.78*glow),max(i,max(hh,zz)));
+c=mix(c,vec3(.10,.27,.31),(1.-smoothstep(-.03,.03,d))*(1.-cut)*op*.85);c=mix(c,mix(cy,wh,smoothstep(0.,-.36,d)*.8*i+smoothstep(0.,-.26,h)*.75*hh)*(.22+.78*glow),max(i,max(hh,zz)));
 c+=smoothstep(.10,0.,abs(length(q-vec2(0.,-.12))-.82)-.035)*smoothstep(.25,.75,q.y)*.16*vec3(.75,.9,1.);c+=.5*smoothstep(.10,.03,length((q-vec2(-.42,.54))*vec2(1.,1.5)));return pow(clamp(c,0.,1.),vec3(2.2));}`;
 const DC = `if(vK<.5){vec3 d=normalize(vD-vec3(0.,.355,0.));float s=.866,l=abs(d.y);l=min(l,abs(s*d.x+.5*d.y));l=min(l,abs(s*d.x-.5*d.y));l=min(l,abs(d.z));float aa=fwidth(l),ln=1.-smoothstep(.015-aa*.5,.015+aa,l),hi=(1.-smoothstep(.014,.034,l))*(1.-ln);
 float pa=step(0.,d.z)*step(0.,d.y)*step(0.,s*d.x-.5*d.y)+step(d.z,0.)*step(d.y,0.)*step(s*d.x-.5*d.y,0.),bo=9.;for(int i=0;i<6;i++){float a=float(i)*1.0472+.5236;vec3 c=vec3(cos(a)*.62,sin(a)*.62,.785);bo=min(bo,min(length(d-c),length(d+c)));}
@@ -31,7 +30,7 @@ export function dotSkin(mesh) {
   const U = { look: { value: new T.Vector2() }, sz: { value: 1 }, open: { value: 1 }, happy: { value: 0 }, shut: { value: 0 }, glow: { value: 1 } };
   const mat = base(DH, DC, 'if(vK>2.5)outgoingLight=lens((vD.xy-vec2(0.,.355))/.182)*diffuse;', U);
   return driver(mat, U, (f, n) => { const bad = sadOf(f), L = lookOf(f), half = has(f, 'half'), shut = has(f, 'shut'); if (f.e === 'frown') { L[0] = sin(n * .3) * .8; L[1] = 0; }   // 막힘: 눈이 작아지고 좌우로 흔들림
-    return { look: L, sz: bad ? .58 : f.m === 'big' && f.e === 'open' ? 1.12 : 1, open: half ? .34 : 1, happy: has(f, 'smile'), shut, glow: half ? .5 : shut ? cl(.38 + (f.c || 0) * 1.3) : 1 }; });
+    return { look: L, sz: bad ? .58 : f.m === 'big' && f.e === 'open' ? 1.12 : 1, open: half ? .25 : 1, happy: has(f, 'smile'), shut, glow: half ? .5 : shut ? .45 : 1 }; });
 }
 
 /* ---- 버드 ---- */
