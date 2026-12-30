@@ -133,7 +133,8 @@
     const T = b.querySelector('.tx4'), D = b.querySelector('.sd'), B = T.getBoundingClientRect(), r = document.createRange(), H = document.documentElement;
     r.selectNodeContents(T); return H.scrollHeight > innerHeight + 1 || (D && D.scrollHeight > D.clientHeight + 2) || [...r.getClientRects()].some(q => q.width > 1 && (q.left > B.right + 3 || q.bottom > B.bottom + 3));
   }
-  const again = () => { paged = ''; sized = ''; page(); fit(); }, sure = () => { while (give < 3 && cut()) { give++; paged = ''; page(); } };
+  const stub = p => { const r = document.createRange(), w = document.createTreeWalker(p, 4), C = []; while (w.nextNode()) for (let i = 0; i < w.currentNode.data.length; i++) if (w.currentNode.data[i].trim()) C.push([w.currentNode, i]); const Y = C.slice(-4).map(([n, i]) => { r.setStart(n, i); r.setEnd(n, i + 1); const q = r.getBoundingClientRect(); return q.top + q.height / 2; }); return Math.max(...Y) - Math.min(...Y) > parseFloat(getComputedStyle(p).fontSize) * .6; };   // 글자 단위로 꺾어 끝줄에 '다.'만 남는 것은 쓰지 않는다
+  const again = () => { paged = ''; sized = ''; page(); fit(); }, sure = () => { document.querySelectorAll('.pg4 .jb').forEach(p => { if (stub(p)) { p.classList.remove('jb'); if (window.EvenFit) EvenFit.fit(p); } }); while (give < 3 && cut()) { give++; paged = ''; page(); } };
   let late; const recheck = () => { clearTimeout(late); late = setTimeout(sure, 60); };
   function page(ev) {
     const b = document.querySelector('.pg4'); if (!b) return;
@@ -155,7 +156,7 @@
     const wide = p => { const fs = parseFloat(getComputedStyle(p).fontSize), w = document.createTreeWalker(p, 4), g = document.createRange(); let m = 0; while (w.nextNode()) { const n = w.currentNode, t = n.data; for (let i = 1; i < t.length - 1; i++) if (t[i] === ' ') { g.setStart(n, i); g.setEnd(n, i + 1); m = Math.max(m, g.getBoundingClientRect().width / fs); } } return m; };
     const even = p => { const way = [() => E.fit(p), () => { E.fit(p); E.fit(p, 'tight'); }, () => p.classList.add('jb')]; let m = 9, at = 0;
       const go = n => { E.undo(p); p.classList.remove('jb'); return way[n](); };
-      for (let n = 0; n < 3; n++) { const q = go(n), a = wide(p); if (a < m - .02) { m = a; at = n; } if (n === at && m <= .5 && !(q && q.gp > .18)) return; if (n === 1 && m <= .5) break; } go(at); };
+      for (let n = 0; n < 3; n++) { const q = go(n), a = n === 2 && stub(p) ? 9 : wide(p); if (a < m - .02) { m = a; at = n; } if (n === at && m <= .5 && !(q && q.gp > .18)) return; if (n === 1 && m <= .5) break; } go(at); };
     const side = () => { S.length = 0; if (D) S.push(...D.querySelectorAll('.jp,.bn4 p,.bn4 small')); if (!E) return; let z = parseFloat(b.style.getPropertyValue('--s')) * 100 || 100; S.forEach(even); while (D && !inD() && z > 92) { Z(z -= 2); S.forEach(even); } if (D && !inD()) S.forEach(p => { E.undo(p); p.classList.remove('jb'); }); };   // 옆 칸 글도 본문과 같은 양쪽 맞춤(12/30 20:14 석스님 "오른쪽 아래 글자 정렬 상태")
     // 글이 짧으면 옆 칸을 넓히고, 옆 칸에 든 것이 적으면(그림 하나, 회사 한 곳) 아래 띠를 옆 칸으로 옮겨 채운다
     const tall = D && getComputedStyle(D).display === 'grid', few = D && T.textContent.length < 850; let top = 125;
