@@ -132,7 +132,7 @@ def a_short(hub, job, now):
 def brief_turn(hub, now):
     """오늘 아침 브리프를 누가 내나(12/30). 'A' 또는 'B'. A 회차와 B 일감이 같은 값을 보고 가른다."""
     job = next((j for j in _load(os.path.join(hub, 'core', 'a', 'HANDOFF.json'), {}).get('jobs', []) if j.get('id') == 'brief-daily'), {})
-    return 'B' if (limit_until(hub, now) and a_low(hub, now) and not b_hold(hub, now)) or a_short(hub, job, now) else 'A'
+    return 'B' if (limit_until(hub, now) and a_low(hub, now) and not b_hold(hub, now)) or a_short(hub, job, now) or shared(job, now) else 'A'
 
 
 def usage_check(hub, conf, lim, active, now):
