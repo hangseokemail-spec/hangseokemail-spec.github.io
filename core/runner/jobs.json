@@ -456,9 +456,7 @@
    "late_ok_min": 30,
    "note": "12/25 노선도 스레드: finance-map이 어디서 만들든(집 PC·서버·스레드) 장부 finance-map/out.json이 바뀌면 서버 자료 폴더에 놓기만",
    "own_clone": "map",
-   "own_why": "12/25 16:25 노선도 스레드 부탁(신선도 B가 넣음): 큰 자리 긴 작업(pb-board 등)이 seoks-ledger·seoks·top100·guru13f 공용 사본 잠금을 쥐면 노선도가 멈춤 — 제 사본으로",
-   "enabled": false,
-   "fin_stop": "2026-12-29T08:57+09:00"
+   "own_why": "12/25 16:25 노선도 스레드 부탁(신선도 B가 넣음): 큰 자리 긴 작업(pb-board 등)이 seoks-ledger·seoks·top100·guru13f 공용 사본 잠금을 쥐면 노선도가 멈춤 — 제 사본으로"
   },
   {
    "name": "org-put",
