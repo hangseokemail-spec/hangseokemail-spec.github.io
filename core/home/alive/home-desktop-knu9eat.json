@@ -1,6 +1,6 @@
 {
  "device": "home-desktop-knu9eat",
- "at": "2026-12-30T14:09:44+09:00",
+ "at": "2026-12-30T14:16:02+09:00",
  "kind": "집 PC",
  "rank": 1,
  "public_only": false,
@@ -14,8 +14,8 @@
  "cpu": 12,
  "ram_gb": 31.6,
  "runner": true,
- "hub": "7972dabe0",
- "hub_at": "2026-12-30T05:09:04Z",
+ "hub": "64da50c79",
+ "hub_at": "2026-12-30T14:13:46+09:00",
  "pool_ok": true,
  "pool_at": "2026-12-30T13:54:38+09:00",
  "pool_why": ""
