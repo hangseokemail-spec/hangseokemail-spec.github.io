@@ -1,0 +1,8 @@
+{
+ "job": "macro-event-odds",
+ "why": "cron",
+ "slot": "18:45",
+ "slot_date": "2026-12-30",
+ "changed": [],
+ "at": "2026-12-30T19:02:04+09:00"
+}
