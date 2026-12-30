@@ -48,6 +48,7 @@ firm-promises firm-strength firm-think firm-front firm-about fin-read firm-story
 wealth-book wealth-port-sync wealth-daily wealth-etf-look wealth-perf wealth-duel
 finance-map
 finance-map-put
+fresh-map
 '''.split())
 with open(os.path.join(HUB, 'core', 'ops', 'fin_stop', 'feeds.json'), encoding='utf-8') as _f:
     KEEP |= set(json.load(_f)['jobs'])   # 자료 받기는 앱을 멈춰도 끄지 않는다(12/30 "정보 막으면 다 받아 이제"). off --all도 같다

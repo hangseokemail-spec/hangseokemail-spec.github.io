@@ -1,39 +1,21 @@
 {
- "at": "2026-12-31T08:22+09:00",
+ "at": "2026-12-31T08:52+09:00",
  "state": "고장",
  "warn_min": 30,
  "alarm_min": 45,
- "waiting": 7,
+ "waiting": 5,
  "late": [
-  {
-   "job": "agy-usage",
-   "why": "cron",
-   "since": "2026-12-31T07:17+09:00",
-   "min": 65
-  },
   {
    "job": "wealth-duel",
    "why": "cron",
    "since": "2026-12-31T07:28+09:00",
-   "min": 53
+   "min": 83
   },
   {
-   "job": "cover-watch",
+   "job": "wealth-perf",
    "why": "cron",
-   "since": "2026-12-31T07:30+09:00",
-   "min": 52
-  },
-  {
-   "job": "filings-pull",
-   "why": "cron",
-   "since": "2026-12-31T07:40+09:00",
-   "min": 42
-  },
-  {
-   "job": "deploy-kick",
-   "why": "watch",
-   "since": "2026-12-31T07:51+09:00",
-   "min": 30
+   "since": "2026-12-31T08:16+09:00",
+   "min": 35
   }
  ],
  "letter_at": "2026-12-31T07:25+09:00"

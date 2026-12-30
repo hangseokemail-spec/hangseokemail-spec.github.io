@@ -1,14 +1,14 @@
 {
- "at": "2026-12-31 07:32",
+ "at": "2026-12-31 08:34",
  "total_gb": 57.1,
- "used_gb": 42.9,
- "free_gb": 14.2,
- "pct": 75.2,
- "level": "over50",
+ "used_gb": 43.1,
+ "free_gb": 14.0,
+ "pct": 75.5,
+ "level": "ok",
  "offload": {
-  "pct": 75.2,
+  "pct": 75.6,
   "urgent": false,
-  "moved": 1,
+  "moved": 0,
   "gb": 0.0,
   "kept_secret": 103,
   "unverified": 0,
@@ -30,9 +30,8 @@
    },
    {
     "path": "home/.codex/sessions",
-    "files": 1,
-    "gb": 0.0,
-    "moved": 1
+    "files": 0,
+    "gb": 0.0
    },
    {
     "path": "home/.claude/projects",
@@ -45,25 +44,10 @@
     "gb": 0.0
    }
   ],
-  "after": 75.2
- },
- "clean": {
-  "n": 0,
-  "gb": 0.0,
-  "skipped_open": 0
- },
- "after": {
-  "total_gb": 57.1,
-  "used_gb": 42.9,
-  "free_gb": 14.1,
-  "pct": 75.2
+  "after": 75.5
  },
  "goal": "50% 아래(12/17 석스님)",
  "hist": [
-  {
-   "at": "2026-12-23 12:08",
-   "pct": 89.4
-  },
   {
    "at": "2026-12-23 13:59",
    "pct": 89.9
@@ -251,6 +235,10 @@
   {
    "at": "2026-12-31 07:32",
    "pct": 75.2
+  },
+  {
+   "at": "2026-12-31 08:34",
+   "pct": 75.5
   }
  ]
 }

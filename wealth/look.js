@@ -1,10 +1,10 @@
 /* 자산관리사 다섯 화면의 문 — app.js가 부르는 곳은 renderLook 하나다. 그리기 look/view.js, 자료 look/data.js, 셈 look/calc.js, 모양 look/look.css.
    그림자 뿌리에 그려 앱의 다른 모양과 섞이지 않는다. 사라는 안내를 낼지는 pb.js의 orderOf·sayToday·splitsFrom이 정한다. */
-import { BOOK, latestEdit } from './book.js?v=20261231e';
-import { orderOf, sayToday, splitsFrom } from './pb.js?v=20261231e';
+import { BOOK, latestEdit } from './book.js?v=20261231f';
+import { orderOf, sayToday, splitsFrom } from './pb.js?v=20261231f';
 import { loadCos } from './colink.js?v=20261211b';
 import { collect, loadPx, loadPorts, loadCosSrc } from './look/data.js?v=7';
-import { screen } from './look/view.js?v=20261231e';
+import { screen } from './look/view.js?v=20261231f';
 
 const TAB = { today: 'today', acc: 'account', why: 'advice', goal: 'goal', perf: 'score' }, BACK = Object.fromEntries(Object.entries(TAB).map(([a, b]) => [b, a]));
 let host = null, S = null, C = null, px = null, ports = null, cos = null, src = null, want = '', at = null; /* at = 보던 계좌. 주문 순서를 보고 돌아와도 그 계좌 그대로 */
@@ -24,7 +24,7 @@ export function renderLook(main, tab, ctx, fresh) {
   C = ctx;
   if (!host || !main.contains(host)) {
     main.textContent = ''; host = document.createElement('div'); host.id = 'look'; host.dataset.textfit = 'off'; main.append(host);
-    const r = host.attachShadow({ mode: 'open' }), l = css('look/look.css?v=20261231e'), w = document.createElement('div');
+    const r = host.attachShadow({ mode: 'open' }), l = css('look/look.css?v=20261231f'), w = document.createElement('div');
     w.className = 'app'; w.id = 'pb'; w.innerHTML = '<main id="main"></main>'; const d = document.createElement('dialog'); d.id = 'src'; r.append(l, w, d);
     S = screen(r, { edit: body => C.edit(body), latestEdit, search: q => C.search(q), rowsOf: id => C.rowsOf(id),
       go: (t) => C.go(BACK[t]), order: (id) => { at = id || S.st.a; C.old('order', id); }, reason: (id) => { at = id; C.old('reason', id); }, orderOf: (a) => orderOf(a, BOOK.data, Date.now()), say: () => sayToday(C.accounts, BOOK.data, Date.now()),
@@ -34,3 +34,6 @@ export function renderLook(main, tab, ctx, fresh) {
   } else { feed(); if (fresh) S.show(TAB[tab]); else S.tick(); }
   fetchMore();
 }
+/* 고치기를 바로 연다. id가 없으면 보던 계좌 */
+export function openEdit(id) { S?.edit(id); }
+export const editing = () => !!S?.busy();
