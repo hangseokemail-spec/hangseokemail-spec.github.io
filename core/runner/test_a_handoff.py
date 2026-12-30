@@ -316,7 +316,7 @@ assert '20270104-1620-A한도-twin.md' in mine('2027-01-04T16:30') and '20270104
 assert H.twin_until(d, t('2026-12-31T06:59')) is None and H.twin_until(d, t('2026-12-31T07:04')) == t('2027-01-04T20:00') and H.twin_until(d, t('2027-01-04T20:00')) is None; ok += 1
 H.run(d, t('2026-12-31T07:04'), say=q)
 txt = open(os.path.join(d, 'core', 'b', 'inbox', '20261231-0703-A한도-twin.md'), encoding='utf-8').read()
-assert '- 실행: B만' in txt and '바로 잇는 때' in txt and mine('2026-12-31T07:30') == []; ok += 1
+assert '- 실행: B만' in txt and '바로 잇는 때' in txt and mine('2026-12-31T07:30') == ['20261231-0705-A한도-brief-daily.md']; ok += 1      # 12/31 07:05부터 듀엣이 멈춘 브리프를 B가 이음(12/30 21:01 석스님)
 # 15) 브리프는 A가 끝까지 낼 연산이 없으면 시작 전에 B로(12/30)
 use(d, 11, '2026-12-31T05:20:00')
 assert H.brief_turn(d, t('2026-12-31T05:41')) == 'A' and '20261231-0541-A한도-brief-daily.md' not in mine('2026-12-31T05:45'); ok += 1      # B가 쉬면 A
@@ -328,5 +328,5 @@ assert H.brief_turn(d, t('2027-01-01T05:41')) == 'B' and '20270101-0541-A한도-
 use(d, 40, '2027-01-05T05:20:00', '2027-01-11T20:00:00+09:00')
 assert H.brief_turn(d, t('2027-01-05T05:41')) == 'A' and mine('2027-01-05T05:45') == []; ok += 1
 use(d, 15, '2026-12-31T05:20:00')
-assert H.brief_turn(d, t('2026-12-31T10:00')) == 'A' and H.brief_turn(d, t('2027-01-01T05:41')) == 'B'; ok += 1      # 하루 가까이 못 쟀으면 넉넉히 본다
+assert H.brief_turn(d, t('2026-12-31T06:30')) == 'A' and H.brief_turn(d, t('2026-12-31T07:06')) == 'B' and H.brief_turn(d, t('2027-01-01T05:41')) == 'B'; ok += 1      # 하루 가까이 못 쟀으면 넉넉히 본다
 print(f'a_handoff 시험 {ok}/{ok} 통과')
