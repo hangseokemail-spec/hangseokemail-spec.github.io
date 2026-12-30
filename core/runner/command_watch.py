@@ -71,10 +71,36 @@ def _book(state):
     return os.path.join(state, 'command_fired.json')
 
 
+def _open_job(hub, now):
+    """아직 아무도 안 잡은 듀엣 대신줍기 일감(처리 줄 없음, 살아 있는 선점 없음)의 이름, 없으면 ''.
+
+    일감은 '그때 새편지인 것 전부'를 하라는 뜻이라 안 잡힌 한 장이면 넉넉하다. 이미 잡힌 일감은 편지함을 벌써 읽었을 수
+    있어 치지 않는다(새 편지가 빠지지 않게)."""
+    for p in sorted(glob.glob(os.path.join(hub, 'core', 'b', 'inbox', '*-b듀엣편지-대신줍기.md')), reverse=True):
+        try:
+            text = open(p, encoding='utf-8').read()
+        except OSError:
+            continue
+        if re.search(r'^\s*(?:[-*>]\s*)?\**처리\**\s*:', text, re.M):
+            continue
+        name = os.path.basename(p)[:-3]
+        c = _jload(os.path.join(hub, 'core', 'claims', f'b-{name}.json'), {}) or {}
+        try:
+            if dt.datetime.fromisoformat(c['until']) > now:
+                continue
+        except (KeyError, TypeError, ValueError):
+            pass
+        return name
+    return ''
+
+
 def _handoff(hub, now, n, why, say):
     """b-duet 루틴을 못 깨울 때 B 즉시 일감으로 넘김(공개 허브 — 편지 이름·내용 없이 장 수·까닭만)."""
     if not hub:
         return False
+    if _open_job(hub, now):   # 12/31 편지마다 한 장씩 생겨 즉시 회차 셋이 같은 편지함을 열었다
+        say(f'지휘 우편함: b-duet 못 깨움({why}) — 안 잡힌 일감이 이미 있어 새로 만들지 않음({n}장도 그 일감이 함께)')
+        return True
     p = os.path.join(hub, 'core', 'b', 'inbox', f'{now:%Y%m%d-%H%M}-b듀엣편지-대신줍기.md')
     if os.path.exists(p):
         return True
