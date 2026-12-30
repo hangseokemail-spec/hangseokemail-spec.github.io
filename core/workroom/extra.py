@@ -113,7 +113,7 @@ def credits(d, now):
     at, num = ts((d or {}).get('at')), lambda x: x if isinstance(x, (int, float)) and not isinstance(x, bool) else None  # noqa: E731
     if not at:
         return None
-    items = [{**{k: x.get(k) for k in ('id', 'name', 'cur', 'expires', 'free', 'note')}, **{k: num(x.get(k)) for k in ('left', 'given', 'used_month')}, 'usable': x.get('usable') is True}
+    items = [{**{k: x.get(k) for k in ('id', 'name', 'cur', 'expires', 'resets', 'free', 'note')}, **{k: num(x.get(k)) for k in ('left', 'given', 'used_month')}, 'usable': x.get('usable') is True}
              for x in (d.get('items') or [])[:12] if x.get('name')]
     return {'at': d['at'], 'old': (now - at).total_seconds() > 30 * 60, 'items': items} if items else None
 
