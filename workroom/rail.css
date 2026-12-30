@@ -61,3 +61,4 @@ body.rail .mapbox #rail.five .stn{height:26%}#rail.five .stn .ap{bottom:22px}
 @media (max-width:640px){#rail.six .s-rest .nm em{display:none}#rail.six .s-rest .nm{padding-right:9px}}
 @media (max-width:640px){.wkey{left:8px;transform:none}}
 /* 되풀이해 움직이는 것은 두지 않는다(12/29 석스님 "작업실에서 뭐가 날라다니는데 그건 별로"). 흐르는 길은 초록 줄로만 */
+.dn{margin:0;text-align:center;font-size:14px;font-weight:700;color:#75685d}.dn[hidden]{display:none}
