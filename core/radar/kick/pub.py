@@ -70,6 +70,10 @@ def main():
     D = json.load(open(os.path.join(a.ledger, 'future/kick/changes.json'), encoding='utf-8'))
     N = {**names(), **D.get('names', {})}
     H = SH.load(a.ledger)
+    try:   # 회사가 콜에서 말한 이번 분기 전체 매출 증가율. 다섯 분기 숫자가 없을 때만 쓴다
+        G = json.load(open(os.path.join(a.ledger, 'future/kick/sales.json'), encoding='utf-8'))
+    except (OSError, ValueError):
+        G = {}
     ch, by = [], {}
 
     def put(t, c, as_, x):
@@ -81,7 +85,7 @@ def main():
                 weigh(x, H)
         co = lambda x: {'t': x.get('t', ''), 'name': N.get(x.get('t')) or x.get('name') or x.get('t'), 'why': x['why'], 'when': x.get('when', ''),
                         'amt': x.get('amt_ko') or ' '.join(q for q in ('약' if x.get('about') == '약' else '', won(x.get('amt')), '넘게' if x.get('about') == '넘게' else '') if q and won(x.get('amt'))), 'per': x.get('per', ''), 'of': x.get('of', ''), 'pct': x.get('pct'), 'mean': x.get('mean') or x.get('share') or x.get('note') or '',
-                        'acq': x.get('acq', ''), 'way': way(H.get(x.get('t')))}
+                        'acq': x.get('acq', ''), 'way': way(H.get(x.get('t'))), 'yoy': (G.get(x.get('t')) or {}).get('yoy')}
         p = {k: c.get(k) for k in ('id', 'tag', 'title', 'so', 'before', 'now', 'stage', 'against', 'date')}
         p['tag'] = c.get('tag') or c['title'][:8]
         p['say'] = sorted({re.sub(r'\d+$', '', i) for i in c['ids']})

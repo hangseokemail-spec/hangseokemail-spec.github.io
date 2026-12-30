@@ -116,6 +116,9 @@ def extract(K, meter, t):
     js(os.path.join(K.R, 'sig', t + '.json'), S)
     K.sig[t] = S
     K.st['since'].append(t)
+    if S.get('sales'):   # SEC 숫자가 없는 회사의 화면에 쓴다
+        p = os.path.join(K.R, 'sales.json')
+        js(p, {**(jl(p) or {}), t: S['sales']})
 
 
 def grade(K, meter, t, rows):

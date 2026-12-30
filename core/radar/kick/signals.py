@@ -31,9 +31,10 @@ ASK = """너는 미국 기업의 어닝콜 전문을 읽고 '세상에서 실제
 - quote: 근거 원문 그대로 이어진 한 곳, 영어 8~45낱말. 고치거나 줄이지 않는다.
 - names: 이 말로 덕을 보거나 손해 볼 다른 회사나 산업. 콜에 나온 이름만. 없으면 []
 신호는 6~10개, 다른 산업에 미치는 영향이 큰 차례. 나빠지는 것을 적어도 하나 넣는다.
+- sales: 이번 분기 회사 전체 매출이 1년 전 같은 분기보다 몇 % 늘거나 줄었나. {"yoy":숫자,"quote":"그 숫자가 든 원문 6낱말 이상"}. 달러 기준과 환율을 뺀 기준이 둘 다 있으면 달러 기준. 사업부, 구독, 전망 숫자는 쓰지 않는다. 콜에 없으면 null
 - unknown: 회사가 모른다거나 답하지 않은 것 0~3개. {"x":"무엇을 모른다고 했나 한국어 60자 이하","quote":"원문"}
 
-답: {"t":"티커","signals":[{"topic":"","what":"","why":"","money":"","real":true,"way":"","side":"","stage":"","num":"","when":"","was":"","quote":"","names":[]}],"unknown":[{"x":"","quote":""}]}
+답: {"t":"티커","signals":[{"topic":"","what":"","why":"","money":"","real":true,"way":"","side":"","stage":"","num":"","when":"","was":"","quote":"","names":[]}],"sales":null,"unknown":[{"x":"","quote":""}]}
 """
 
 
@@ -104,7 +105,12 @@ def check(a):
                 g['id'] = f'{t}{len(keep) + 1}'
                 keep.append(g)
         unk = [u for u in r.get('unknown', []) if NORM(u.get('quote', '')) in raw]
-        out.append({'t': t, 'date': d, 'signals': keep, 'unknown': unk})
+        S = r.get('sales') or {}
+        try:   # 회사 전체 매출 증가율: 원문에 있는 인용이고 그 안에 그 숫자가 있을 때만
+            ok = NORM(S['quote']) in raw and len(S['quote'].split()) >= 5 and f"{abs(float(S['yoy'])):g}" in S['quote']
+        except (KeyError, TypeError, ValueError):
+            ok = False
+        out.append({'t': t, 'date': d, 'signals': keep, 'unknown': unk, 'sales': {'date': d, 'yoy': float(S['yoy']), 'quote': S['quote']} if ok else None})
     json.dump(out, open(a.out, 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
     print('회사', len(out), '신호', sum(len(x['signals']) for x in out), '버림', len(bad))
     for b in bad:
