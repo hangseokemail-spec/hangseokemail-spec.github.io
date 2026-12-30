@@ -28,6 +28,7 @@
 - `track.py`(표준 라이브러리, 모델 0) — 석스님 명령(orders)·지시 번호(oid) 달린 한 줄·일감 통로 req/out·B 일감함과 선점·제미나이 채팅·뮤즈를 번호로 묶어 `state.flows {rows, n}`을 만든다. `order_api.flows()`가 15초 캐시로 얹고 **잠금 뒤 `/api/workroom/state`로만** 나간다.
 - 빨강 셋: `norun` 지시 뒤 30분 실행 없음 · `late` 시한(req timeout_min·beat 2시간·B 선점 끝·채팅 2시간)+10분 넘김 · `nores` 끝났는데 결과 없음/못 함. 석스님 지시와 B 일감은 48시간, 동료 한 건은 6시간 뒤 '못 끝냄'(회색)으로 닫음. 지시 번호 없는 줄은 보이기만.
 - 화면 `workroom/flow.js`·`flow.css`(오른쪽 판 + 크게 보기). wr.js `renderSide`가 부른다.
+- 아스트라와 네온은 감시기가 확인한 실행을 먼저 본다. 그록과 뮤즈는 답이 오지 않은 일감의 시한까지 지도와 지시 흐름에 함께 표시한다. 시한이 지나면 경고가 뜨기 전이라도 일하는 중에서 뺀다.
 - 보기 `python3 core/workroom/track.py`, 시험 `python3 core/workroom/track.py selftest`. 자료 폴더 장부 `workroom-beats/flow-<날짜>.jsonl`, 허브 장부 `flow/<날짜>.jsonl`(merge=union).
 - **멈춤 스스로 풀기** `stall.py`(서버 `workroom-stall`, 10분마다, 모델 0): 일감 통로 60분 무결과 → 깨우기 파일, 30분 뒤에도 그대로면 일감 셋까지 API 실행기로(`req.sub`가 있는 동안 run.py·집 PC가 건너뜀 — 겹침 막기. 협의체·검토·교차·비교는 다른 회사 눈이 목적이라 안 넘김) · '결과 못 올림' 줄은 드라이브 지시함 [보고] 문서가 확인되면 끝으로, 없으면 전략실 편지. 시험 `stall.py selftest`.
 
@@ -38,6 +39,7 @@
 ## 작업실에 얹는 자료(12/28 석스님 "작업실에 다 붙이자", "금융노선도도 이 앱에 붙이고")
 - 잠금 뒤 `/api/workroom/state`에 다섯 칸이 더 실린다. `usage` AI마다 남은 사용량, `map` 노선도, `relay` 만들고 살피는 흐름, `next` 다음 일정, `alarm` 먼저 볼 것(답 기다림, 전달 안 된 답, 정기 업무 누락, 막힘)과 이어받을 글. 만드는 곳은 `extra.py`(10초 묵힘, 한 칸이 깨져도 나머지는 나감). 모양은 디자인팀 몫이고 여기서는 자료만 싣는다.
 - **석스님이 하실 일**(`todo`, 12/30): 프로젝트 스레드가 석스님을 기다리는지는 서버가 볼 수 없어, 기다리는 스레드가 스스로 적는다. 부탁드린 뒤 `python3 core/workroom/todo.py add <번호> "한 줄" [--url 주소 또는 --where "어디서"]`, 하셨으면(그 즉시 빠짐) `done <번호>`. 비공개 장부 `command/workroom/todo.json`에 들어가고 잠금 안쪽에만 보인다. 사흘 동안 다시 적지 않은 줄은 숨긴다.
+- 같은 번호를 고쳐 쓸 때 `add`에 `--keep-at`을 붙이면 처음 적은 시각을 유지한다. 사흘 기한과 자동 확인 기준도 그대로다. 화면에서 동그라미를 누른 뒤 6초 안에 되돌리면 잠금 뒤 `POST /api/workroom/todo`가 해당 완료 기록만 지운다.
 - 지도를 가로지르는 선, 화살표, 날아가는 물건은 그리지 않는다(12/20, 12/30 석스님). `look.js`가 본다.
 - 사용량은 `core/runner/ai_usage.py`가 잰다. 집 컴퓨터가 30분마다(`core/home/worker.py`), 서버가 agy-usage 작업에서 잰다. 모델은 부르지 않고, 못 재면 앞의 값과 잰 시각, 까닭을 남긴다. 0으로 적지 않는다.
 - 다음 일정은 `core/ops/fin_stop/plan.json`과 `board.py`에서 온다. 사람이 고칠 것은 plan.json뿐이다.

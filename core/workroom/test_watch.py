@@ -142,6 +142,22 @@ def test_four_states():
     shutil.rmtree(L)
 
 
+def test_received_flows():
+    """감시기는 실행 기록을, 그록과 뮤즈는 기한 안의 일감을 본다. 이전 조회를 고치지 않는다."""
+    import order_api
+    at = lambda m: (NOW + dt.timedelta(minutes=m)).isoformat()  # noqa: E731
+    members = {who: {'state': 'rest'} for who in ('astra', 'gem', 'grok', 'muse', 'ca')}
+    members['ca']['also'] = [{'state': 'work', 'last': at(-1)}]
+    runs = [dict(who=w, state='work', received=True, at=at(-5), until=at(5)) for w in members]
+    runs.append(dict(runs[2], until=at(-1)))
+    fl = {'rows': [{'state': 'work', 'title': '그림 확인', 'runs': runs}]}
+    row = order_api._true_flows(fl, members, NOW)['rows'][0]
+    assert [r['state'] for r in row['runs']] == ['sent', 'sent', 'work', 'work', 'work', 'quiet']
+    assert all(members[w]['state'] == 'work' and members[w]['last'] == at(-5) for w in ('grok', 'muse'))
+    assert all(r['state'] == 'work' for r in runs)
+    assert order_api._true_flows(fl, {}, NOW + dt.timedelta(minutes=6))['rows'][0]['state'] == 'wait'
+
+
 def test_cloud_and_claude():
     L = box()
     live.save_scan(L, {'device': 'cloud-01abcxyz12345', 'sid': '01ABCxyz12345', 'run': [{'who': 'ca', 'task': '스레드에서 일하는 중', 'since': NOW.isoformat(), 'key': 'xyz12345'}]})

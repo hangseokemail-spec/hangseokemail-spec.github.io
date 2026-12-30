@@ -53,6 +53,16 @@
   function side(api) {
     A = api; F = api.data?.flows || { rows: [], n: {} };
     if (!F.rows?.length) return '';
+    // 서버 응답을 다시 쓰는 동안에도 지도의 시한과 분신까지 반영한다. 원본은 다음 조회를 위해 남긴다.
+    F = { ...F, rows: F.rows.map(o => {
+      const runs = (o.runs || []).map(r => {
+        if (r.state !== 'work') return r;
+        const until = r.until ? Date.parse(r.until) : Date.parse(r.at) + (r.limit || 30) * 60000;
+        if (r.late || r.end || o.closed || o.state === 'done' || !(until > Date.now()) || Date.parse(r.at) > Date.now()) return { ...r, state: 'quiet' };
+        return A.working.has(r.who) ? r : { ...r, state: 'sent' };
+      });
+      return { ...o, runs, state: o.state === 'work' && !runs.some(r => r.state === 'work') ? 'wait' : o.state };
+    }) };
     const bad = pick('flag'), go = pick('work'), fin = pick('done');
     const order = [...bad, ...go, ...fin];   // 빠진 줄이 늘 맨 앞(아스트라 12/20 — 넷째부터 하는 중에 밀려 안 보이던 것)
     const n = { flag: F.n?.flag ?? bad.length, work: F.n?.work ?? go.length, done: F.n?.done ?? fin.length };
@@ -108,7 +118,7 @@
     T.scrollTop = y;
     const o = rows.find(o => o.id === sel);
     const why = o?.flag && { norun: '지시는 있는데 아무도 맡지 않았습니다.', late: '맡겼는데 정해진 시간이 지나도록 답이 없습니다.', nores: '끝났다고 했는데 결과가 남지 않았습니다.', low: '결과는 왔는데 검수 점수가 기준(3점)에 못 미쳤습니다. 다시 시키거나 다음 순위 동료에게 넘길 차례입니다.', fail: '맡은 동료가 못 했다고 답했습니다. 다른 동료에게 넘길 차례입니다.' }[o.flag.k];
-    det.innerHTML = !o ? '' : `<h3>${A.esc(o.title)}</h3><p class="fmeta">${A.esc([o.project, o.src, o.by].filter(Boolean).join(' · '))}</p>${why ? `<p class="fwhy">${why}${o.note ? ' ' + A.esc(o.note) + '입니다.' : ''}</p>` : o.closed ? `<p class="fmeta">${A.esc(o.closed)} (6시간이 지나 닫음)</p>` : ''}${o.goal ? `<p class="fgoal"><b>목표</b> ${A.esc(o.goal.text)}${o.goal.due ? ` <small>마감 ${when(o.goal.due)}</small>` : ''} <span>→</span> <b>지금</b> ${o.result ? A.esc(o.result.text) : o.flag ? A.esc(o.flag.text) : o.state === 'done' ? '끝' : '하는 중'}</p>` : ''}<div class="f3 fstep" data-textfit="off"><span><i>지시</i>${byHtml(o)}</span><span><i>실행</i>${runsHtml(o, true)}</span><span><i>결과</i>${resHtml(o)}</span></div>
+    det.innerHTML = !o ? '' : `<h3>${A.esc(o.title)}</h3><p class="fmeta">${A.esc([o.project, o.src, o.by].filter(Boolean).join(' · '))}</p>${why ? `<p class="fwhy">${why}${o.note ? ' ' + A.esc(o.note) + '입니다.' : ''}</p>` : o.closed ? `<p class="fmeta">${A.esc(o.closed)} (6시간이 지나 닫음)</p>` : ''}${o.goal ? `<p class="fgoal"><b>목표</b> ${A.esc(o.goal.text)}${o.goal.due ? ` <small>마감 ${when(o.goal.due)}</small>` : ''} <span>→</span> <b>지금</b> ${o.result ? A.esc(o.result.text) : o.flag ? A.esc(o.flag.text) : o.state === 'done' ? '끝' : o.state === 'wait' ? '기다림' : '하는 중'}</p>` : ''}<div class="f3 fstep" data-textfit="off"><span><i>지시</i>${byHtml(o)}</span><span><i>실행</i>${runsHtml(o, true)}</span><span><i>결과</i>${resHtml(o)}</span></div>
       ${o.result ? `<div class="fres"><b>결과</b> ${A.esc(o.result.text)}${o.result.path ? `<code>${A.esc(o.result.path)}</code>` : ''}</div>` : ''}
       ${o.group ? `<ul class="fgrp">${o.group.map(g => `<li>${A.esc(g.title)}</li>`).join('')}</ul>` : `<ol class="ftl">${(o.lines || []).map(l => `<li class="${l.who === 'me' ? 'me' : ''}"><time>${when(l.at)}</time><span><b>${l.who === 'me' ? '석스님' : A.esc(A.NM(l.who))}</b> ${A.esc(l.text)}</span></li>`).join('')}</ol>`}<p class="fid">지시 번호 ${o.loose ? '없음' : A.esc(o.id)}</p>`;
   }

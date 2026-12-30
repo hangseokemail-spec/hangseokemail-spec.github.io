@@ -342,14 +342,6 @@ def main():
         if t and t >= since:
             events.append({'at': t.isoformat(timespec='minutes'), 'who': 'gem', 'text': '채팅 통로로 받음 — ' + (v.get('title') or k)})
 
-    def gtime(path):   # 그 파일이 마지막으로 바뀐 커밋 시각 — 매번 NOW로 새로 고치면 무소식이 영영 안 걸린다(12/18 아스트라 검토)
-        try:
-            import subprocess
-            t = subprocess.run(['git', '-C', hub, 'log', '-1', '--format=%cI', '--', path], capture_output=True, text=True, timeout=5).stdout.strip()
-            return datetime.fromisoformat(t).astimezone(NOW.tzinfo) if t else NOW
-        except Exception:  # noqa: BLE001
-            return NOW
-
     # 3) 그록봇 판 — '열린 질문' 칸에 남은 것
     bd = os.path.join(hub, 'core', 'agents', 'grokchat', 'board.md')
     try:
@@ -359,7 +351,9 @@ def main():
         live = [q for q in qs if '답 받음' not in q[2]]
         if live:
             q = live[-1]
-            qd = date_of_id(q[0][2:]) or gtime(bd)   # 물은 날. 파일이 바뀐 때로 재면 서버가 판을 만질 때마다 새로 일하는 것처럼 보였다(12/29)
+            qd = date_of_id(q[0][2:])   # 판을 고친 시각은 일감을 받은 시각이 아니다
+            if not qd or qd > NOW:
+                raise StopIteration
             late = NOW - qd > timedelta(hours=24)
             if late:   # 그록봇은 아침 정해진 시각에만 답한다 — 늦은 건 막힘이 아니라 차례 기다림(12/19 석스님 '10시간째' 경고 정리)
                 busy('grok', {'state': 'rest', 'kind': 'rest', 'task': '아침 정해진 시각에 답할 예정 — ' + q[1].strip(), 'project': proj_of(q[1]),
@@ -374,16 +368,15 @@ def main():
     # 4) 뮤즈
     ms = load(os.path.join(hub, 'core', 'agents', 'muse', 'state.json'), {}) or {}
     sent, got = ms.get('sent') or {}, ms.get('got') or {}
-    pend = [k for k in sent if k not in got]
+    pend = sorted((t, k) for k, v in sent.items() if k not in got and k not in (ms.get('sub') or {})
+                  and (t := parse_t(v)) and timedelta() <= NOW - t < timedelta(hours=STUCK_DROP_H))
     if pend:
-        mt = parse_t(sent[pend[-1]]) or NOW - timedelta(days=9)   # 보낸 때(파일이 바뀐 때가 아님, 12/29)
-        late = NOW - mt > timedelta(hours=SLOW_CHANNEL_H)
-        if NOW - mt > timedelta(hours=STUCK_DROP_H):   # 오래 묵은 무소식은 경고에서 내림
-            pend = []
-    if pend:
-        mtask = muse_title(hub, pend[-1])
+        mt, rid = pend[-1]
+        late = NOW - mt >= timedelta(hours=SLOW_CHANNEL_H)
+        mtask = muse_title(hub, rid)
         busy('muse', {'state': 'wait' if late else 'work', **({'why': '무소식', 'waiting_on': f'보낸 뒤 {SLOW_CHANNEL_H}시간 넘게 답 없음'} if late else {}),
-                      'kind': 'write', 'task': mtask + (' 외 %d건' % (len(pend) - 1) if len(pend) > 1 else ''), 'project': proj_of(pend[-1] + ' ' + mtask),
+                      'kind': 'write', 'task': mtask + (' 외 %d건' % (len(pend) - 1) if len(pend) > 1 else ''), 'project': proj_of(rid + ' ' + mtask),
+                      'hold_min': SLOW_CHANNEL_H * 60,
                       'since': mt.isoformat(timespec='minutes'), 'src': '뮤즈 통로 — 보낸 일', '_t': mt})
 
     # 5) 각자 남기는 한 줄(선택) — core/workroom/live/<id>.json
