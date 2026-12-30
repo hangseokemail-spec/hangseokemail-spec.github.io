@@ -1,4 +1,8 @@
 import * as THREE from 'three';
+import {X} from './state.js';
+
+// 동작이 끝나도 그때 솟은 돌은 가라앉을 때까지 같은 방식으로 비친다.
+const ultStone=()=>X.me?.k=='woong'&&X.me.st=='ult'?1:0;
 
 // 웅이의 돌 색만 골라 같은 묶음에 섞인 수정, 얼음, 불씨는 그대로 둔다.
 export const stoneColors=new Set(['#8d8a82','#b7a895','#94877a','#c3b8aa','#a99e93','#b8aea2','#a08c76','#b9aa98','#a5958a','#c9c0b6','#aea292']);
@@ -87,25 +91,45 @@ function blueRanks(){
 const dots=`
 uniform sampler2D stoneRanks;
 uniform float stoneSamples;
-void stoneCut(float amount,inout float alpha){
- if(amount<=0.0)return;
- float samples=(1.0-(42.0/64.0)*smoothstep(0.0,1.0,amount))*stoneSamples;
+void stoneCut(float amount,float peek,inout float alpha){
+ float cut=max(peek,(42.0/64.0)*smoothstep(0.0,1.0,amount));
+ if(cut<=0.0)return;
+ float samples=(1.0-cut)*stoneSamples;
  ivec2 pixel=ivec2(gl_FragCoord.xy)&ivec2(63);
  float threshold=(texelFetch(stoneRanks,pixel,0).r*255.0+.5)/256.0;
  float keep=floor(samples)+step(threshold,fract(samples));
  if(keep<.5)discard;
  alpha=keep/stoneSamples;
 }`;
+// 필살기 때는 돌의 겉면과 몸, 머리, 손망치의 깊이를 화소마다 견준다.
+const peek=`
+varying vec2 stoneCover;
+uniform vec4 stoneBody,stoneHead,stoneTool,stoneGrip;
+float oval(vec3 p,vec4 target,vec2 scale){
+ vec2 q=(p.xy-target.xy)*target.w*scale;
+ return (1.-smoothstep(.42,1.,dot(q,q)))*smoothstep(0.,.18,target.z-p.z);
+}
+float stonePeek(vec3 view){
+ if(stoneCover.y<.5||stoneBody.z<=0.)return 0.;
+ vec3 p=vec3(-view.xy/view.z,view.z);
+ float body=oval(p,stoneBody,vec2(1.,.62));
+ float head=oval(p,stoneHead,vec2(1.));
+ float tool=oval(p,stoneTool,vec2(1.));
+ float grip=oval(p,stoneGrip,vec2(1.));
+ return .96*max(max(body,head),max(tool,grip));
+}`;
 function cutShader(s,pattern,uniform){
  Object.assign(s.uniforms,pattern);
  if(uniform)s.uniforms.stoneCover=uniform;
- else s.vertexShader='attribute float stoneFade; varying float stoneCover;\n'+s.vertexShader
+ else s.vertexShader='attribute vec2 stoneFade; varying vec2 stoneCover;\n'+s.vertexShader
   .replace('#include <begin_vertex>','#include <begin_vertex>\nstoneCover=stoneFade;');
- s.fragmentShader=(uniform?'uniform':'varying')+' float stoneCover;\n'+dots+'\n'+s.fragmentShader
-  .replace('#include <alphatest_fragment>','#include <alphatest_fragment>\nstoneCut(stoneCover,diffuseColor.a);');
+ const args=uniform?'stoneCover,0.':'stoneCover.x,stonePeek(vViewPosition)';
+ s.fragmentShader=(uniform?'uniform float stoneCover;':peek)+'\n'+dots+'\n'+s.fragmentShader
+  .replace('#include <alphatest_fragment>',`#include <alphatest_fragment>\nstoneCut(${args},diffuseColor.a);`);
 }
+// 첫 칸은 돌 전체의 비침, 둘째 칸은 웅이 필살기 돌 표시.
 function fadeBuffer(mesh){
- const a=new THREE.InstancedBufferAttribute(new Float32Array(mesh.instanceMatrix.count),1);
+ const a=new THREE.InstancedBufferAttribute(new Float32Array(mesh.instanceMatrix.count*2),2);
  mesh.geometry.setAttribute('stoneFade',a.setUsage(THREE.DynamicDrawUsage));
  return a;
 }
@@ -135,6 +159,12 @@ class Sight{
  constructor(){
   this.targets=Array.from({length:3},()=>({a:new THREE.Vector3(),b:new THREE.Vector3()}));
   this.p=new THREE.Vector3();this.mv=new THREE.Matrix4();
+  this.bodyAim=new THREE.Vector4();this.headAim=new THREE.Vector4();
+  this.toolAim=new THREE.Vector4();this.gripAim=new THREE.Vector4();
+ }
+ aim(out,root,y,r){
+  const p=this.p.set(0,y,0).applyMatrix4(root.matrixWorld).applyMatrix4(this.view),d=-p.z;
+  out.set(p.x/d,p.y/d,d,d/r);
  }
  body(root,h,r){
   if(!root?.visible)return;
@@ -150,6 +180,12 @@ class Sight{
   cam.updateMatrixWorld();
   this.view=cam.matrixWorldInverse;this.step=dt/.12;this.count=0;
   if(hero?.g.visible)this.body(hero.body,hero.h,hero.h*.26);
+  if(this.count&&hero.k=='woong'){
+   this.aim(this.bodyAim,hero.bones.Hips,0,.72);
+   this.aim(this.headAim,hero.bones.Head,0,.69);
+   this.aim(this.toolAim,hero.tipB.parent,1.12,.77);
+   this.aim(this.gripAim,hero.tipB.parent,.46,.41);
+  }else this.bodyAim.z=0;
   if(boss?.g.visible){
    // 10번의 두 번째 모습은 마당의 꼬리와 돌문 뒤의 몸이 따로 움직인다.
    if(boss.bigG&&boss.model.parent===boss.bigG){
@@ -157,8 +193,8 @@ class Sight{
    }else this.body(boss.body,boss.h,Math.min(boss.r,boss.h*.5));
   }
  }
- overlaps(p,r){
-  for(let i=0;i<this.count;i++){
+ overlaps(p,r,first){
+  for(let i=first;i<this.count;i++){
    const t=this.targets[i],a=t.a,b=t.b,x=b.x-a.x,y=b.y-a.y;
    const u=THREE.MathUtils.clamp(((p.x-a.x)*x+(p.y-a.y)*y)/(x*x+y*y||1),0,1);
    const depth=a.z+(b.z-a.z)*u;
@@ -166,11 +202,14 @@ class Sight{
   }
   return false;
  }
- fade(old,m,points){
+ fade(old,m,points,ult=0){
+  // 필살기 돌은 보스만 통째로 보고, 웅이는 셰이더에서 본다.
+  const first=this.bodyAim.z>0?ult:0;
+  if(first===this.count)return Math.max(0,old-this.step);
   const mv=this.mv.multiplyMatrices(this.view,m),e=mv.elements,scale=Math.hypot(e[0],e[1],e[2]);
   for(const q of points){
    const p=project(this.p.copy(q),mv);
-   if(p.z>0&&this.overlaps(p,q.w*scale))return Math.min(1,old+this.step);
+   if(p.z>0&&this.overlaps(p,q.w*scale,first))return Math.min(1,old+this.step);
   }
   return Math.max(0,old-this.step);
  }
@@ -193,7 +232,9 @@ export class Stones{
   const ranks=new THREE.DataTexture(blueRanks(),64,64,THREE.RedFormat);
   ranks.needsUpdate=true;
   renderer.initTexture(ranks);
-  this.pattern={stoneRanks:{value:ranks},stoneSamples:{value:samples}};
+  this.pattern={stoneRanks:{value:ranks},stoneSamples:{value:samples},
+   stoneBody:{value:this.sight.bodyAim},stoneHead:{value:this.sight.headAim},
+   stoneTool:{value:this.sight.toolAim},stoneGrip:{value:this.sight.gripAim}};
   mat.alphaToCoverage=samples>1;
   if(rockPic.image)renderer.initTexture(rockPic);
   mat.onBeforeCompile=s=>{
@@ -225,7 +266,8 @@ normal=normalize(abs(det)*normal-sign(det)*(hx*r1+hy*r2)*2.2*vGrain);}`);
  // 같은 칸에 적의 파편이 들어와도 앞 돌의 값이 남지 않게 한다.
  chip(i,mine){
   this.mine[i]=mine;
-  if(this.chipFade.getX(i))this.chipFade.setX(i,0).needsUpdate=true;
+  const ult=mine?ultStone():0;
+  if(this.chipFade.getX(i)||this.chipFade.getY(i)!==ult)this.chipFade.setXY(i,0,ult).needsUpdate=true;
  }
  setHammer(g){
   this.hammer=g;
@@ -243,16 +285,17 @@ normal=normalize(abs(det)*normal-sign(det)*(hx*r1+hy*r2)*2.2*vGrain);}`);
    geo.setAttribute('stoneGrain',new THREE.Float32BufferAttribute(new Float32Array(geo.attributes.position.count).fill(1),1));
    b={geo,shadow,roots:new Set(),points:profile(geo)};this.batches.set(geo,b);
   }
-  root.userData.cover=0;
+  root.userData.cover=0;root.userData.ultStone=ultStone();
   for(const part of root.children)part.userData.cover=0;
   root.visible=false;root.userData.tint=color;b.roots.add(root);
   return root;
  }
- put(b,part,tint){
+ put(b,part,tint,ult){
   const mesh=b.mesh,i=mesh.count++;
   mesh.setColorAt(i,tint);mesh.setMatrixAt(i,part.matrixWorld);
   // 묶음에서 앞 돌이 빠지면 번호가 바뀐다. 진행도는 각 돌에 보관한다.
-  b.fade.setX(i,part.userData.cover=Math.min(part.userData.see??1,this.sight.fade(part.userData.cover,part.matrixWorld,b.points)));   // see: 비치는 정도의 한도
+  part.userData.cover=Math.min(part.userData.see??1,this.sight.fade(part.userData.cover,part.matrixWorld,b.points,ult));
+  b.fade.setXY(i,part.userData.cover,ult);
  }
  update(dt,cam,hero,boss){
   if(!this.hammer?.parent&&!this.mine.includes(1)){
@@ -266,7 +309,7 @@ normal=normalize(abs(det)*normal-sign(det)*(hx*r1+hy*r2)*2.2*vGrain);}`);
    this.rock.getMatrixAt(i,this.chipMatrix);
    const e=this.chipMatrix.elements;
    if(!e[0]&&!e[1]&&!e[2]){this.chip(i,false);continue}
-   const old=this.chipFade.getX(i),v=sight.fade(old,this.chipMatrix,this.chipShape);
+   const old=this.chipFade.getX(i),v=sight.fade(old,this.chipMatrix,this.chipShape,this.chipFade.getY(i));
    if(v!==old)this.chipFade.setX(i,v).needsUpdate=true;
   }
   if(this.hammer?.parent){
@@ -293,9 +336,10 @@ normal=normalize(abs(det)*normal-sign(det)*(hx*r1+hy*r2)*2.2*vGrain);}`);
    mesh.visible=true;mesh.count=0;
    for(const root of b.roots){
     root.updateMatrixWorld();
+    const {tint,ultStone}=root.userData;
     if(root.children.length){
-     for(const part of root.children)this.put(b,part,root.userData.tint);
-    }else this.put(b,root,root.userData.tint);
+     for(const part of root.children)this.put(b,part,tint,ultStone);
+    }else this.put(b,root,tint,ultStone);
    }
    mesh.computeBoundingSphere();
    b.fade.needsUpdate=mesh.instanceMatrix.needsUpdate=mesh.instanceColor.needsUpdate=true;
