@@ -1,21 +1,21 @@
 {
- "at": "2026-12-30T14:55+09:00",
+ "at": "2026-12-30T15:01+09:00",
  "state": "고장",
  "warn_min": 30,
  "alarm_min": 45,
- "waiting": 5,
+ "waiting": 7,
  "late": [
-  {
-   "job": "agy-usage",
-   "why": "cron",
-   "since": "2026-12-30T13:17+09:00",
-   "min": 98
-  },
   {
    "job": "report-global",
    "why": "cron",
    "since": "2026-12-30T13:20+09:00",
-   "min": 95
+   "min": 101
+  },
+  {
+   "job": "album-ps-1223",
+   "why": "cron",
+   "since": "2026-12-30T14:26+09:00",
+   "min": 35
   }
  ],
  "letter_at": "2026-12-30T14:47+09:00"
