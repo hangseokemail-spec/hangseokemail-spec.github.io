@@ -281,7 +281,7 @@ mine = lambda s: [n for n, j, _ in H.plan(d, t(s)) if j['id'] in NEW]
 use(d, 43, '2026-12-31T07:00:00')
 assert H.auto_check(d, t('2026-12-31T07:30')) is None and not H.a_low(d, t('2026-12-31T07:30')) and mine('2026-12-31T07:30') == []; ok += 1
 use(d, 8, '2026-12-31T07:00:00')
-assert H.auto_check(d, t('2026-12-31T07:30')) is None and H.a_low(d, t('2026-12-31T07:30')) and mine('2026-12-31T07:30') == []; ok += 1      # 10% 아래는 준비만, 넘기지는 않음
+assert H.auto_check(d, t('2026-12-31T07:30')) is None and H.a_low(d, t('2026-12-31T07:30')) and mine('2026-12-31T07:30') == ['20261231-0541-A한도-brief-daily.md', '20261231-0705-A한도-brief-daily.md']; ok += 1      # 10% 아래는 준비만, 넘기지는 않음(브리프만 a_need로 먼저 가름)
 use(d, 43, '2026-12-31T04:00:00')
 assert H.auto_check(d, t('2026-12-31T07:30')) is None; ok += 1      # 넉넉하던 묵은 값으로는 안 켬
 use(d, 8, '2026-12-31T04:00:00')
@@ -317,4 +317,12 @@ assert H.twin_until(d, t('2026-12-31T06:59')) is None and H.twin_until(d, t('202
 H.run(d, t('2026-12-31T07:04'), say=q)
 txt = open(os.path.join(d, 'core', 'b', 'inbox', '20261231-0703-A한도-twin.md'), encoding='utf-8').read()
 assert '- 실행: B만' in txt and '바로 잇는 때' in txt and mine('2026-12-31T07:30') == []; ok += 1
+# 15) 브리프는 A가 끝까지 낼 연산이 없으면 시작 전에 B로(12/30)
+use(d, 11, '2026-12-31T05:20:00')
+assert H.brief_turn(d, t('2026-12-31T05:41')) == 'A' and '20261231-0541-A한도-brief-daily.md' not in mine('2026-12-31T05:45'); ok += 1      # B가 쉬면 A
+use(d, 5, '2026-12-31T22:00:00')
+assert H.brief_turn(d, t('2027-01-01T05:41')) == 'B' and '20270101-0541-A한도-brief-daily.md' in mine('2027-01-01T05:42'); ok += 1      # 묵은 값이어도
+assert '20270103-0511-A한도-brief-study.md' in mine('2027-01-03T05:12') and H.brief_turn(d, t('2027-01-05T05:41')) == 'A' and mine('2027-01-05T05:45') == []; ok += 1      # 새로 차면 A
+use(d, 40, '2027-01-01T05:20:00')
+assert H.brief_turn(d, t('2027-01-01T05:41')) == 'A' and not any('brief' in n for n in mine('2027-01-01T05:42')); ok += 1
 print(f'a_handoff 시험 {ok}/{ok} 통과')

@@ -37,6 +37,8 @@ job의 "if": "a_low" = A가 10% 이하일 때만 쓰는 몫(일요일 정해진 
 이어받을 글은 비공개 장부 command/twin/이어받기.md, 갱신과 확인은 core/a/twin.py.
 job의 share_from과 share_until을 함께 두면 그 사이에는 A에 연산이 남아 있어도 B가 한다(12/30 15:11 석스님 "내일 아침에 b계정이 깨어나면 지금 하는일들 바로 이어서").
 
+job의 "a_need"(%) = A 남은 양이 이보다 적으면 넘김 표시가 없어도 B가 한다(브리프는 한 호에 약 10%를 써서, 중간에 멈추지 않게 시작 전에 가른다. twin.py brief로 확인).
+
 규칙:
   · until 이 비었거나 지났으면 아무것도 안 함.
   · 오늘(KST) 그 job 시각이 지났고(at ≤ 지금) until 보다 앞이며 days 에 오늘이 들면 대상 — 아직 안 온 몫은 그 시각이 되어야 쓴다
@@ -116,6 +118,18 @@ def a_low(hub, now):
         return False
     d = _load(os.path.join(hub, 'core', 'a', 'LIMIT.json'), {})
     return bool(limit_until(hub, now)) and d.get('set_by') != 'weekly'
+
+
+def a_short(hub, job, now):
+    """한 번에 연산을 많이 쓰는 몫(job의 a_need, %)을 A가 끝까지 못 할 만큼 남았나. 초기화 전에는 줄기만 하니 묵은 값도 믿는다."""
+    u = a_usage(hub, now)
+    return bool(job.get('a_need') and u and u[0] < float(job['a_need']) and not b_hold(hub, now))
+
+
+def brief_turn(hub, now):
+    """오늘 아침 브리프를 누가 내나(12/30). 'A' 또는 'B'. A 회차와 B 일감이 같은 값을 보고 가른다."""
+    job = next((j for j in _load(os.path.join(hub, 'core', 'a', 'HANDOFF.json'), {}).get('jobs', []) if j.get('id') == 'brief-daily'), {})
+    return 'B' if (limit_until(hub, now) and a_low(hub, now) and not b_hold(hub, now)) or a_short(hub, job, now) else 'A'
 
 
 def usage_check(hub, conf, lim, active, now):
@@ -253,11 +267,12 @@ def plan(hub, now):
         if hold and hold[0] <= at < hold[1] and job.get('hold') != 'run':   # B 쉼 창의 회차 — 창이 끝나면 catch_up이 한 장으로
             continue
         low = job.get('if') == 'a_low'   # 이어받기 몫은 A가 멈추기 조금 전 회차도 쓴다(07:17에 켜져도 07:05 브리프가 빠지지 않게). 끝난 일이면 B가 보고 닫는다
-        if not shared(job, at) and (not until or at >= until or (since and at < since and not low) or (low and now - at > USAGE_FRESH)):
+        short = a_short(hub, job, now) and now - at <= USAGE_FRESH
+        if not shared(job, at) and not short and (not until or at >= until or (since and at < since and not low) or (low and now - at > USAGE_FRESH)):
             continue
         if job.get('if') == 'duet_down' and not duet_down(hub, now):   # 12/24 듀엣 A 몫은 듀엣 A가 멈췄을 때만
             continue
-        if low and not shared(job, at) and not a_low(hub, now):   # 12/29 이어받기 몫은 A가 정말 바닥일 때만
+        if low and not shared(job, at) and not short and not a_low(hub, now):   # 12/29 이어받기 몫은 A가 정말 바닥일 때만
             continue
         name = fname(day, job)
         if not jid or exists(hub, name):
