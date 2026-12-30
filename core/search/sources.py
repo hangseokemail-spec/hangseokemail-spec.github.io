@@ -1,16 +1,13 @@
 """발행한 판과 장부 카드에서 읽을 칸만 고른다. 다른 칸은 따라 들어가지 않는다."""
-import json
 import re
-from pathlib import Path
+from datetime import date
+from typing import NamedTuple
 
-CORE = Path(__file__).resolve().parents[1]
+from filters import CORE, NAMES, calendar_q, companies, company, read
+
 EDITIONS = CORE / 'brief' / 'editions'
 PRIVATE = re.compile(r'보유|내\s*(종목|계좌|포트|비중)|포트폴리오|우리\s*집|가족|자녀|학생|개인|사생활|'
                      r'holdings?|portfolio|personal|family|student|private|vault|transcript|quote', re.I)
-
-
-def read(path):
-    return json.loads(path.read_text(encoding='utf-8'))
 
 
 def fields(row, *keys):
@@ -34,25 +31,26 @@ def briefs(d):
     lines += fields(m.get('axes'), 'ai', 'semi', 'cyber')
     lines += fields(m.get('fork'), 'text') + fields(f.get('contra'), 'text')
     lines += fields(e, 'text', 'essay')
-    yield 'front', e.get('title') or '브리프 총평', lines
+    yield 'front', e.get('title') or '브리프 총평', lines, set()
     for item in f.get('hot', []):
         # 12/29부터 바뀐 판과 그 전 판
         lines = fields(item, 'what', 'why', 'text', 'watch', 'fact', 'meaning', 'link', 'wrong_if')
         if lines:
-            yield str(item['rank']), item['title'], lines
+            tags = {item.get('lead')} | {r.get('t') for r in item.get('us') or [] if isinstance(r, dict)}
+            yield str(item['rank']), item['title'], lines, tags & NAMES.keys()
     debate = f.get('debate', {})
     if debate:
         lines = []
         for side in debate.get('sides', []):
             lines += fields(side, 'who', 'claim')
         lines += fields(debate, 'known', 'unknown', 'verdict')
-        yield 'debate', debate['q'], lines
+        yield 'debate', debate['q'], lines, set()
     lines = fields(b.get('regime'), 'name', 'why')
     lines += fields(f.get('desk_reads'), 'us10y', 'dxy', 'spx', 'ndx', 'kospi', 'wti', 'gold', 'copper', 'odds')
     for key in ('signals', 'noise', 'ifthen'):
         for item in b.get(key, []):
             lines += fields(item, 'what', 'why', 'if', 'then')
-    yield 'brief', '브리프 시장 판단', lines
+    yield 'brief', '브리프 시장 판단', lines, set()
 
 
 def card(d):
@@ -66,7 +64,7 @@ def card(d):
     return list(dict.fromkeys(filter(None, lines)))
 
 
-def documents(ledger):
+def documents(ledger, rejected):
     cards = ledger / 'radar' / 'cards_api'
     # 장부 경로를 잘못 준 것을 글이 다 지워졌다고 보지 않는다.
     if not cards.is_dir() or not EDITIONS.is_dir():
@@ -82,25 +80,28 @@ def documents(ledger):
         def fill(s):
             return re.sub(r'\{\{(n\d+)\}\}', lambda m: str(nums.get(m[1], {}).get('d', m[0])), s)
 
-        for key, title, lines in briefs(d):
+        for key, title, lines, tags in briefs(d):
             if lines and not PRIVATE.search(title):
-                yield f'brief:{p.stem}:{key}', p.stem, fill(title), f'core/brief/editions/{p.name}', fill('\n'.join(lines))
+                title, body = fill(title), fill('\n'.join(lines))
+                tickers = sorted(tags | companies(title + '\n' + body))
+                yield (f'brief:{p.stem}:{key}', p.stem, title, f'core/brief/editions/{p.name}',
+                       body, tickers, calendar_q(date.fromisoformat(p.stem)))
 
-    names = read(CORE / 'radar' / 'chains.json')['names']
     for p in sorted(cards.iterdir()):
         if p.is_symlink() or not p.is_file() or p.suffix != '.json':
             continue
         d = read(p)
+        if not isinstance(d.get('check'), dict) or d['check'].get('ok') is not True:
+            rejected.add(f'card:{p.stem}')
+            continue
         lines = card(d)
         if lines:
-            t = d['ticker']
-            name = names.get(t)
-            company = f'{name} {t}' if name and name != t else t
-            title = f"{company} {d['fiscal_q']} 어닝콜"
-            yield f'card:{p.stem}', d['call_date'], title, f'radar/cards_api/{p.name}', '\n'.join(lines)
+            t, q = d['ticker'], d['fiscal_q']
+            yield (f'card:{p.stem}', d['call_date'], f'{company(t)} {q} 어닝콜',
+                   f'radar/cards_api/{p.name}', '\n'.join(lines), [t], q)
 
 
-def chunks(body, size=760):
+def chunks(body, size=320):
     """문단이나 문장이 끝나는 자리에서 자른다. 긴 한 줄도 상한을 지킨다."""
     while len(body) > size:
         cut = max(body.rfind('\n', 0, size), body.rfind('. ', 0, size) + 1)
@@ -110,3 +111,27 @@ def chunks(body, size=760):
         body = body[cut:].lstrip()
     if body:
         yield body
+
+
+class Piece(NamedTuple):
+    doc: str
+    part: int
+    day: str
+    title: str
+    source: str
+    tickers: str
+    quarter: str
+    heading: str
+    body: str
+
+    def text(self):
+        return self.heading + '\n' + self.body
+
+
+def pieces(ledger, rejected):
+    for doc, day, title, source, body, tickers, q in documents(ledger, rejected):
+        heading = f'{day} {title}'
+        if doc.startswith('brief:'):
+            heading += ' ' + ' '.join([q, *map(company, tickers)])
+        for part, piece in enumerate(chunks(body)):
+            yield Piece(doc, part, day, title, source, ' '.join(tickers), q, heading, piece)
