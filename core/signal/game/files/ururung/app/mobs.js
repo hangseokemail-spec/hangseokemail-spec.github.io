@@ -1,27 +1,103 @@
 // 졸개들. 크기와 움직임이 서로 달라 때리는 맛도 다르다
 // 도톨이(폴짝), 구르는 도톨이, 밤톨이(가시 쏘기), 박쥐(내리꽂기), 두꺼비바위(앞이 단단함), 왕도톨이
 import * as THREE from 'three';import {shine,GOLD} from './stone.js';
-import {G,X,ENV,DIFF,V,rnd,clamp,dirTo,fwd,angd,fit,later,S16} from './state.js';import {S} from './sound.js';import {skin} from './actor.js';import {ST,lim,cx,hw} from './level.js';import {num,stop,shake,boom,hurt,say,slowmo,hit} from './combat.js';import {T} from './fx.js';
+import {G,X,ENV,DIFF,V,rnd,clamp,dirTo,fwd,angd,fit,later,S16} from './state.js';import {S} from './sound.js';import {skin} from './actor.js';import {ST,lim,cx,hw} from './level.js';import {num,stop,shake,boom,hurt,say,slowmo,hit} from './combat.js';
 // 수정 끝은 연한 보라로 밝다. 둘레와 밝기가 같은 곳에서도 보이게
 const tipGlow=s=>{s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\nvarying float vTip;').replace('#include <begin_vertex>','#include <begin_vertex>\nvTip=uv.y;');s.fragmentShader=s.fragmentShader.replace('#include <common>','#include <common>\nvarying float vTip;').replace('#include <opaque_fragment>','outgoingLight=mix(outgoingLight,vec3(.72,.55,1.),smoothstep(.55,.8,vTip)*.9);\n#include <opaque_fragment>')};
 // 다섯 조각을 한 덩어리로 묶어 한 번에 그린다
 let crG;const cryG=()=>{if(crG)return crG;const P=[],U=[];for(const[x,z,h,a]of[[0,0,1.5,0],[.32,.1,1,-.45],[-.3,.14,.95,.5],[.05,-.3,.85,0],[.1,.34,.7,0]]){const c=new THREE.Object3D;c.position.set(x*.6,0,z*.6);c.rotation.set(z*1.2,0,a);c.updateMatrix();const g=new THREE.CylinderGeometry(.02,.2,h,5).translate(0,h/2,0).applyMatrix4(c.matrix).toNonIndexed();P.push(...g.attributes.position.array);U.push(...g.attributes.uv.array)}crG=new THREE.BufferGeometry;crG.setAttribute('position',new THREE.Float32BufferAttribute(P,3));crG.setAttribute('uv',new THREE.Float32BufferAttribute(U,2));crG.computeVertexNormals();return crG};
-export function crystal(s){const g=new THREE.Group(),m=new THREE.MeshStandardMaterial({color:0x7a35ff,emissive:0x6a1cff,emissiveIntensity:.75,roughness:.2,flatShading:true,
+function gemMat(){const m=new THREE.MeshStandardMaterial({color:0x7a35ff,emissive:0x6a1cff,emissiveIntensity:.75,roughness:.2,flatShading:true,
  stencilWrite:true,stencilRef:4,stencilWriteMask:4,stencilZPass:THREE.ReplaceStencilOp});
- // 다른 불투명 물체 다음, 영웅(10) 직전에 그려 깊이를 통과한 수정만 표시한다.
- m.onBeforeCompile=tipGlow;const mesh=new THREE.Mesh(cryG(),m);mesh.renderOrder=9;g.add(mesh);g.scale.setScalar(s);g.userData.m=m;return g}
+ m.onBeforeCompile=tipGlow;return m}
+const gemRoot=s=>{const g=new THREE.Group();g.scale.setScalar(s);return g};
+// 보스 수정은 따로 빛나고 깨진다
+export function crystal(s){const g=gemRoot(s),m=gemMat(),mesh=new THREE.Mesh(cryG(),m);mesh.renderOrder=9;g.add(mesh);g.userData.m=m;return g}
 export const KIND={mob:{m:'mob',hp:32,tint:'#c4a8a0'},roll:{m:'mob',hp:36,tint:'#e0a58a'},run:{m:'mob',hp:9,tint:'#e0a58a'},king:{m:'mob',hp:540,tint:'#d8b0a0',big:1,drop:15},burr:{m:'burr',hp:42,tint:'#e8e2d8'},bat:{m:'bat',hp:25,tint:'#ffffff',fly:1.35},toad:{m:'toad',hp:170,tint:'#f2efe8',heavy:1}};
 // 스테이지마다 새 졸개를 더한다. 쓰는 법은 STAGES.md
 export const reg=(k,d)=>{KIND[k]=d};
-const blobG=new THREE.CircleGeometry(1,20).rotateX(-Math.PI/2);let blobM;
+// 판마다 고른 그늘빛은 각자 두고, 발밑 타원은 한 번에 그린다
+const blobG=new THREE.PlaneGeometry(2,2).rotateX(-Math.PI/2),blobM=new THREE.MeshBasicMaterial({color:0x14191b,opacity:.83});
+let batch;
+const capacity=64;
+class MobBatch extends THREE.Object3D{
+ constructor(){
+  super();this.mx=new THREE.Matrix4();this.land=[];this.falling=[];
+  const mat=new THREE.MeshBasicMaterial({transparent:true,depthWrite:false});
+  mat.onBeforeCompile=s=>{
+   s.vertexShader='varying vec2 foot;\n'+s.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nfoot=position.xz;');
+   s.fragmentShader='varying vec2 foot;\n'+s.fragmentShader.replace('#include <color_fragment>','#include <color_fragment>\ndiffuseColor.a*=1.-smoothstep(.08,1.,dot(foot,foot));')
+  };
+  this.feet=this.batch(mat,1);
+  // 영웅(10) 직전에 깊이를 통과한 수정만 표시한다
+  this.gems=new THREE.InstancedMesh(cryG(),gemMat(),capacity);
+  this.gems.instanceMatrix.setUsage(THREE.DynamicDrawUsage);this.gems.renderOrder=9;this.gems.count=0;this.add(this.gems)
+ }
+ batch(mat,order){
+  const n=capacity,g=blobG.clone(),ink=new THREE.InstancedBufferAttribute(new Float32Array(n*4),4);
+  g.setAttribute('color',ink.setUsage(THREE.DynamicDrawUsage));mat.vertexColors=true;
+  const b=new THREE.InstancedMesh(g,mat,n);b.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
+  b.renderOrder=order;b.count=0;this.add(b);return b
+ }
+ put(b,mx,mat,k=1){
+  const i=b.count++,c=mat.color;
+  b.setMatrixAt(i,mx);b.geometry.attributes.color.setXYZW(i,c.r,c.g,c.b,mat.opacity*k)
+ }
+ // 숲 입구에 아홉이 함께 떨어진다. 낙엽과 그늘은 원래 시간표대로 모은다
+ drop(marks){
+  for(const [i,e] of marks.entries()){
+   const m=e.m;
+   if(!this.land[i]){
+    const mat=m.material.clone();mat.color.set(0xffffff);mat.opacity=1;
+    this.land[i]=this.batch(mat,m.renderOrder)
+   }
+   m.visible=false;this.falling.push({e,b:this.land[i]})
+  }
+ }
+ // 모두 움직인 뒤에 모아야 밀려난 자리와 사라진 자리도 맞는다
+ updateMatrixWorld(force){
+  for(const b of this.children)b.count=0;
+  for(const m of X.foes){
+   if(!m.bl||!m.g.visible||!m.g.parent)continue;
+   if(m.cr?.parent&&m.cr.visible){
+    m.cr.updateWorldMatrix(true,false);this.gems.setMatrixAt(this.gems.count++,m.cr.matrixWorld)
+   }
+   if(!m.bl.visible)continue;
+   const k=1/(1+Math.max(0,m.b.position.y)*.8),r=m.bl.scale.x*(.6+.4*k);
+   this.mx.makeScale(r,1,r*.8).setPosition(m.pos.x,m.pos.y+.05,m.pos.z);
+   this.put(this.feet,this.mx,m.bl.material,k)
+  }
+  for(let i=this.falling.length-1;i>=0;i--){
+   const {e,b}=this.falling[i];
+   if(e.kill||e.t>=1||!e.m.parent){this.falling.splice(i,1);continue}
+   e.m.updateMatrix();this.put(b,e.m.matrix,e.m.material)
+  }
+  for(const b of this.children){
+   b.visible=b.count>0;
+   if(!b.visible)continue;
+   b.instanceMatrix.needsUpdate=true;b.computeBoundingSphere();
+   if(b!==this.gems)b.geometry.attributes.color.needsUpdate=true
+  }
+  super.updateMatrixWorld(force)
+ }
+}
 // 지금 겨누는 상대 수. balance.js 의 calm 만큼 더해 한꺼번에 덤비는 수를 줄인다
 export const aiming=()=>X.foes.filter(o=>o.st=='aim').length+(ST.bal?.calm||0);
 export class Mob{
- constructor(x,z,kind,sz=1,drop=0){const K=this.K=KIND[kind],src=X.M[K.m]?.scene||(K.src||=K.mk());if(!src.userData.fit){fit(src,1);src.userData.fit=1}const m=src.clone(true);this.mts=[];this.g=new THREE.Group();this.b=new THREE.Group();this.g.add(this.b);this.b.add(m);m.traverse(o=>{if(o.isMesh){o.material=skin(o.material,{edge:X.fx.leafy});this.mts.push(o.material);if(K.tint)o.material.color.set(K.tint)}});
-  if(K.cr){this.cr=crystal(K.cr[0]);this.cr.position.set(K.cr[1],K.cr[2],K.cr[3]);this.b.add(this.cr)}else if(kind!='run'&&K.cr!==0){this.cr=crystal(kind=='toad'?.36:.28);this.cr.position.set(kind=='bat'?0:.26,kind=='bat'?.86:.72,kind=='bat'?-.05:.05);this.cr.rotation.z=kind=='bat'?0:-.5;this.b.add(this.cr)}
-  blobM||=new THREE.MeshBasicMaterial({map:T.dot,color:0x120a1a,transparent:true,opacity:.82,depthWrite:false});this.bl=new THREE.Mesh(blobG,blobM);this.bl.position.y=.05;this.bl.renderOrder=1;this.g.add(this.bl);
+ constructor(x,z,kind,sz=1,drop=0){const K=this.K=KIND[kind],src=X.M[K.m]?.scene||(K.src||=K.mk());
+  if(!src.userData.fit){
+   const size=fit(src,1).getSize(V());src.userData.fit=1;
+   // 긴 귀와 펼친 날개 때문에 그늘이 너무 작거나 커지지 않게
+   src.userData.foot=clamp(.96*size.x/size.y,.5,.98)
+  }
+  const m=src.clone(true);this.mts=[];this.g=new THREE.Group();this.b=new THREE.Group();this.g.add(this.b);this.b.add(m);m.traverse(o=>{if(o.isMesh){o.material=skin(o.material,{edge:X.fx.leafy?1.12:1});this.mts.push(o.material);if(K.tint)o.material.color.set(K.tint)}});
+  if(K.cr){this.cr=gemRoot(K.cr[0]);this.cr.position.set(K.cr[1],K.cr[2],K.cr[3]);this.b.add(this.cr)}else if(kind!='run'&&K.cr!==0){this.cr=gemRoot(kind=='toad'?.36:.28);this.cr.position.set(kind=='bat'?0:.26,kind=='bat'?.86:.72,kind=='bat'?-.05:.05);this.cr.rotation.z=kind=='bat'?0:-.5;this.b.add(this.cr)}
+  if(!batch)X.scene.add(batch=new MobBatch());
+  this.bl=new THREE.Mesh(blobG,blobM);this.bl.scale.setScalar((src.userData.foot??.74)*sz);
   this.pos=this.g.position;this.pos.set(x,0,z);this.kind=kind;this.sz=sz;this.h=sz;this.r=(K.r||(kind=='bat'?.5:.52))*sz;this.big=!!K.big;this.hvy=!!K.heavy;this.hp=K.hp*(kind=='mob'&&sz<.9?.38:1)*DIFF[G.df].hp*(ST.bal?.mob||1);this.max=this.hp;this.v=V();this.vy=0;this.fly=K.fly||0;this.y=drop||this.fly;this.on=true;this.t=rnd(.7,1.9);this.st='go';this.ph=rnd(0,6);this.sq=this.sqv=this.flash=this.shake=this.roll=this.yaw=this.pitch=this.spin=0;this.g.scale.setScalar(sz);X.scene.add(this.g);K.init?.(this);
-  if(drop)X.fx.warn('circle',this.pos.clone(),0,this.r+.5,0,Math.sqrt(drop/10),'#bfeaff',true);else X.fx.dust(this.pos,6,.4)}
+  if(drop){
+   const marks=X.fx.warn('circle',this.pos.clone(),0,this.r+.5,0,Math.sqrt(drop/10),'#bfeaff',true);
+   if(ST.no===1)batch.drop(marks)
+  }else X.fx.dust(this.pos,6,.4)}
  punch(v){this.sqv+=v*1.6}
  guard(from,big,up){return this.K.guard?this.K.guard(this,from,big,up):this.kind=='toad'&&this.st!='rest'&&!this.flip&&!big&&up<7&&Math.abs(angd(dirTo(this.pos,from),this.yaw))<1.15}
  take(dmg,yaw,kb,up,auto){if(this.K.take&&(dmg=this.K.take(this,dmg,yaw,kb,up))===false)return;this.hp-=dmg;const w=ENV.kb*(this.big?.2:this.hvy?.35:this.sz<.9?1.35:1);this.v.set(Math.sin(yaw)*kb*w,0,Math.cos(yaw)*kb*w);if(up)this.vy=Math.max(this.vy,up*(this.big?.3:this.hvy?.6:this.sz<.9?1.15:1));if(up||kb>3||dmg>6){if(!this.big&&!this.hvy&&this.st=='aim'){this.st='go';this.t=rnd(.6,1.2);this.unwarn()}this.dz=Math.max(this.dz||0,.35)}
@@ -51,7 +127,7 @@ export class Mob{
   if(this.on&&!air&&!this.dz&&this.st=='go'&&G.phase=='fight'&&me.pos.distanceTo(this.pos)>10)this.v.lerp(V(me.pos.x-this.pos.x,0,me.pos.z-this.pos.z).setLength(3),Math.min(1,dt*5));
   if(this.on&&this.kind!='run'&&this.st!='roll')lim(this.pos,this.r);
   if(this.on)for(const o of X.foes)if(o!==this&&o.on&&o.sz&&!!o.fly==!!this.fly){const dx=this.pos.x-o.pos.x,dz=this.pos.z-o.pos.z,l2=Math.hypot(dx,dz),m=this.r+o.r;if(l2<m&&l2>.01){const k=(m-l2)*.3*(o.big||o.hvy?1:.5);this.pos.x+=dx/l2*k;this.pos.z+=dz/l2*k}}
-  this.sqv+=(-this.sq*300-this.sqv*13)*rdt;this.sq=clamp(this.sq+this.sqv*rdt,-.45,.5);this.b.scale.set(1-this.sq*.55,1+this.sq,1-this.sq*.55);this.b.position.set(Math.sin(performance.now()*.1)*this.shake*.2,this.y/this.sz,0);this.bl.scale.setScalar(Math.max(.25,.72-this.y*.06));
+  this.sqv+=(-this.sq*300-this.sqv*13)*rdt;this.sq=clamp(this.sq+this.sqv*rdt,-.45,.5);this.b.scale.set(1-this.sq*.55,1+this.sq,1-this.sq*.55);this.b.position.set(Math.sin(performance.now()*.1)*this.shake*.2,this.y/this.sz,0);
   const sp=this.st=='roll'?30:this.st=='aim'&&this.kind!='toad'&&this.kind!='burr'&&this.kind!='bat'?14:0;this.spin+=(sp-this.spin)*Math.min(1,dt*6);this.sa=(this.sa||0)+this.spin*dt;if(this.spin<1)this.sa*=Math.exp(-dt*9);this.g.rotation.y=this.yaw+this.sa%6.283;
   const wb=this.st=='calm'?0:this.st=='roll'?.32:this.hvy?.03:.1;this.b.rotation.order='YXZ';this.b.rotation.x=(this.st=='calm'||this.kind=='run'?this.roll:air&&!this.big&&!this.hvy?this.roll+=dt*9:(this.roll=0))+this.pitch+Math.sin(G.t*5+this.ph)*wb;this.b.rotation.z=(this.flip?Math.PI*Math.min(1,(2.6-this.flip)*7,this.flip*6)+Math.sin(G.t*20)*.08:0)+Math.cos(G.t*4.3+this.ph)*wb;if(this.flip)this.b.position.y+=.75*Math.min(1,(2.6-this.flip)*7,this.flip*6);
   if(this.fly&&this.on){const f=Math.sin(G.t*17+this.ph);this.b.scale.x*=1+f*.13;this.b.scale.y*=1-f*.07;this.b.position.y+=f*.08}if(this.jy&&this.st=='jump')this.b.position.y+=this.jy;this.K.tick?.(this,dt,rdt)}

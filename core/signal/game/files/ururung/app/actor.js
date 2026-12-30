@@ -35,9 +35,14 @@ export function skin(old,{rim=0xbfe6ff,glow=0,edge=0}={}){const nk=old.userData?
 ${nk?`{float lit=saturate(dot(reflectedLight.directDiffuse,vec3(.33))/max(.02,dot(diffuseColor.rgb,vec3(.33)))*1.1);float nh=saturate(dot(normal,normalize(directionalLights[0].direction+vw)));
 float sp=pow(nh,mix(7.,46.,gls));sp=mix(sp,smoothstep(.25,.6,sp),.45);outgoingLight+=directionalLights[0].color*sp*gls*(.05+.20*gls)*lit;}`:''}
 #endif
-${edge?`{float eg=1.-saturate(dot(vw,normal));outgoingLight=outgoingLight*1.12+vec3(.62,.86,1.)*smoothstep(.52,.86,eg)*.62;}`:''}
+${edge?`// 졸개는 털결을 빼고 몸의 기울기로만 둘레를 잡는다
+{float face=abs(dot(vw,nonPerturbedNormal));
+float w=clamp(fwidth(face),.001,.115);
+float line=(1.-smoothstep(2.*w,4.*w,face))*smoothstep(.003,.035,w);
+outgoingLight*=${edge.toFixed(2)};
+outgoingLight=mix(outgoingLight,max(outgoingLight,vec3(1.,.88,.61)),line*.96);}`:''}
 {float f=min(fl,1.);outgoingLight=outgoingLight*(1.+.95*f)+fc*vec3(1.,.72,.40)*.10*f;}   // 맞으면 제 색이 밝게 번쩍인다
-#include <opaque_fragment>`)};m.customProgramCacheKey=()=>'skin'+!!nk+!!edge;return m}
+#include <opaque_fragment>`)};m.customProgramCacheKey=()=>'skin'+!!nk+edge;return m}
 const ramp=l=>{const t=new THREE.DataTexture(new Uint8Array(l),l.length,1,THREE.RedFormat);t.minFilter=t.magFilter=THREE.LinearFilter;t.needsUpdate=true;return t};let G,G2;const grad=()=>G||=ramp([120,150,215,255]),grad2=()=>G2||=ramp([70,86,118,190,236,255]);
 // 모형 안의 작은 그림 대신 크게 새로 칠한 겉면을 입힌다
 const TL=new THREE.TextureLoader;export async function dress(k,scene){const[a,b]=await Promise.all(['','_n'].map(q=>TL.loadAsync('assets/sk_'+k+q+'.webp')));a.colorSpace=THREE.SRGBColorSpace;for(const t of[a,b]){t.flipY=false;t.anisotropy=4}scene.traverse(o=>{if(o.isMesh){o.material.map?.dispose();o.material.map=a;o.material.userData.nk=b}})}
