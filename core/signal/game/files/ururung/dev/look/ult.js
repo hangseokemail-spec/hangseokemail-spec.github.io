@@ -1,0 +1,3 @@
+// 필살기, 별과 하트, 빛기둥
+const [,,out,k]=process.argv;require('./play.js')({width:440,height:956},async({p})=>{const er=[];p.on('console',m=>/error|warn/i.test(m.type())&&er.push(m.text().slice(0,300)));await p.evaluate(()=>{for(const q of document.querySelectorAll('#title,#menu'))q.hidden=true});await p.evaluate(k=>{const g=__g;g.begin(k);g.G.pre=0;g.me.pos.z=-20;for(let i=0;i<110;i++){g.me.inv=1;g.step(1/60)}g.me.inv=9;g.G.ult=1;g.skill(2)},k);
+for(let i=0;i<8;i++){await p.evaluate(()=>{for(let i=0;i<20;i++){__g.me.inv=1;__g.step(1/60)}__g.render()});await p.screenshot({path:`${out}${i}.jpg`,type:'jpeg',quality:90})}console.log(k,er.slice(0,5).join('\n'))})
