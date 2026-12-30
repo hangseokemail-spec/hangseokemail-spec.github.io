@@ -8,7 +8,7 @@ from pathlib import Path
 from time import perf_counter
 
 import gateway
-from filters import CORE, read
+from filters import CORE, matches, read
 from measure import QUESTIONS, Result, evaluate
 from retrieval import TOP, Corpus, merge
 from sources import Piece, pieces
@@ -84,25 +84,27 @@ def index(db, ledger, dry):
         print('주의: 자기 검사에서 빠진 정답 글 ' + ', '.join(sorted(lost)))
 
 
-def find(db, corpus, question, today=None):
+def find(db, corpus, question, today=None, *, pick=False):
     start = perf_counter()
-    allowed, preferred = corpus.scope(question, today)
-    filtered = perf_counter()
-    lexical = corpus.bm25(question, allowed, preferred)
+    hints = matches(corpus.docs, question, today)
+    prepared = perf_counter()
+    lexical = corpus.bm25(question, hints)
     words = perf_counter()
     results = {'낱말': Result(lexical, words-start, gateway.Usage())}
     if db is None:
-        return results, allowed
+        return results
     usage = gateway.Usage()
     try:
         query = gateway.embed([question], usage)[0]
     except gateway.ERRORS:
         print('뜻 찾기 실패로 낱말 순위만 표시합니다.')
-        return results, allowed
-    semantic = corpus.nearest(db, query, allowed, preferred)
-    results['뜻'] = Result(semantic, perf_counter()-words + filtered-start, usage)
+        return results
+    semantic = corpus.nearest(db, query, hints)
+    results['뜻'] = Result(semantic, perf_counter()-words + prepared-start, usage)
     candidates = merge(semantic, lexical)
     results['섞기'] = Result(candidates, perf_counter()-start, usage)
+    if not pick:
+        return results
     total = gateway.Usage(usage.tokens, usage.usd, usage.unknown)
     try:
         chosen = gateway.choose(question, candidates, total)
@@ -112,12 +114,12 @@ def find(db, corpus, question, today=None):
         total.unknown = total.tokens == usage.tokens or total.unknown
         print('고르기 실패로 뜻과 낱말을 섞은 순위를 표시합니다.')
     results['고르기'] = Result(chosen, perf_counter()-start, total, fallback)
-    return results, allowed
+    return results
 
 
-def ask(db, corpus, question):
-    results, _ = find(db, corpus, question)
-    best = results.get('고르기', results['낱말'])
+def ask(db, corpus, question, pick=False):
+    results = find(db, corpus, question, pick=pick)
+    best = results.get('고르기') or results.get('섞기') or results['낱말']
     for n, row in enumerate(best.rows[:TOP], 1):
         print(f'{n}. {row.day} · {row.title}  [{row.doc}]\n{row.source}\n{row.body}\n')
 
@@ -129,10 +131,14 @@ def main():
     ix = sub.add_parser('index')
     ix.add_argument('--ledger', type=Path, required=True)
     ix.add_argument('--dry-run', action='store_true')
-    sub.add_parser('ask').add_argument('question')
+    query = sub.add_parser('ask')
+    query.add_argument('question')
     ev = sub.add_parser('eval')
     ev.add_argument('--questions', type=Path, default=QUESTIONS)
-    ev.add_argument('--words-ledger', type=Path, help='색인과 통로 없이 장부에서 낱말만 재기')
+    mode = ev.add_mutually_exclusive_group()
+    mode.add_argument('--words-ledger', type=Path, help='색인과 통로 없이 장부에서 낱말만 재기')
+    for parser in (query, mode):
+        parser.add_argument('--pick', action='store_true', help='섞은 후보에서 아스트라로 5편 고르기')
     a = ap.parse_args()
     if a.cmd == 'eval' and a.words_ledger:
         corpus = Corpus(pieces(a.words_ledger, set()))
@@ -147,9 +153,9 @@ def main():
         if not corpus.docs:
             raise ValueError('빈 색인입니다')
         if a.cmd == 'ask':
-            ask(db, corpus, a.question)
+            ask(db, corpus, a.question, a.pick)
         else:
-            evaluate(a.questions, corpus, find, db)
+            evaluate(a.questions, corpus, find, db, a.pick)
     finally:
         if db is not None:
             db.close()

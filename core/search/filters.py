@@ -1,10 +1,11 @@
 """물음과 발행 글에 같은 회사 이름표를 쓴다."""
 import json
 import re
-from datetime import datetime, timedelta, timezone
+from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
 
 CORE = Path(__file__).resolve().parents[1]
+LAST_Q = re.compile(r'(?:지난|직전|전)\s*분기')
 
 
 def read(path):
@@ -67,9 +68,13 @@ def calendar_q(day):
     return f'FY{day.year}Q{(day.month - 1) // 3 + 1}'
 
 
+def today_kst():
+    return datetime.now(timezone(timedelta(hours=9))).date()
+
+
 def period(text, today=None):
     """(발행일 접두어, 회계분기). 연도 없는 월은 최근에 시작한 달, 지난 N분기는 직전 완료분."""
-    today = today or datetime.now(timezone(timedelta(hours=9))).date()
+    today = today or today_kst()
     full = re.search(r'(?<!\d)(20\d\d)[./-](\d{1,2})(?:[./-](\d{1,2}))?(?!\d)', text)
     if full:
         y, m, d = full.groups()
@@ -88,7 +93,7 @@ def period(text, today=None):
         if y is None and re.search(r'지난\s*$', text[:q.start()]):
             y = today.year - (n >= current)
         quarter = f'FY{y}Q{n}' if y else f'Q{n}'
-    elif re.search(r'(?:지난|직전|전)\s*분기', text):
+    elif LAST_Q.search(text):
         quarter = calendar_q(today.replace(month=current * 3 - 2, day=1) - timedelta(days=1))
     elif re.search(r'이번\s*분기', text):
         quarter = calendar_q(today)
@@ -106,18 +111,21 @@ def period(text, today=None):
     return (str(y) if y and not quarter else ''), quarter
 
 
-def select(docs, parts, question, today=None):
+def matches(docs, question, today=None):
+    """글마다 회사와 때가 맞는 수(각 1점)."""
+    today = today or today_kst()
     tickers = companies(question)
     day, quarter = period(question, today)
     if not (tickers or day or quarter):
-        return None
-    # 정식 이름 앞부분인 약칭으로 물으면 같은 이름으로 시작하는 계열사 기사도 남긴다.
-    # 이때 기사에 다른 회사의 티커를 붙이지 않는다.
-    related = set()
-    for match in COMPANY.finditer(question):
-        name = match[0]
-        if re.fullmatch('[가-힣]{2,}', name) and any(NAMES[t].startswith(name) and NAMES[t] != name for t in tickers):
-            prefix = re.compile(r'(?<!\w)' + name)
-            related.update(p.doc for p in parts if p.doc.startswith('brief:') and prefix.search(p.text()))
-    return {doc for doc, row in docs.items() if row.day.startswith(day) and row.quarter.endswith(quarter)
-            and (not tickers or doc in related or tickers.intersection(row.tickers.split()))}
+        return {}
+    last_q = quarter and LAST_Q.search(question) and 'FY' not in question.upper()
+    result = {}
+    for doc, row in docs.items():
+        who = not tickers.isdisjoint(row.tickers.split())
+        when = bool(day and row.day.startswith(day) or quarter and row.quarter.endswith(quarter))
+        # 회계연도가 다를 수 있어 지난 분기 실적은 분기 번호와 발표 시점으로 본다.
+        if last_q and doc.startswith('card:') and row.quarter.endswith(quarter[-2:]):
+            when = calendar_q(date.fromisoformat(row.day)) in (quarter, calendar_q(today))
+        if who or when:
+            result[doc] = who + when
+    return result

@@ -4,10 +4,11 @@ import math
 import re
 from collections import Counter, defaultdict
 
-from filters import select
-
 LIMIT = 25
 TOP = 5
+# 단서 하나는 드문 낱말 하나보다 작게, 코사인에서는 비슷한 글의 순서를 바꿀 만큼만 더한다.
+WORD_BONUS = 4.0
+COSINE_BONUS = 0.06
 PARTICLE = re.compile(r'(?<=[가-힣]{2})(?:에서|으로|까지|부터|보다|에게|처럼|이라|[은는이가을를의에과와도로만])$')
 
 
@@ -58,25 +59,16 @@ class Corpus:
         row = self.db.execute('SELECT hits FROM words WHERE word=?', (word,)).fetchone()
         return json.loads(row[0]) if row else ()
 
-    def scope(self, question, today=None):
-        matches = select(self.docs, self.parts.values(), question, today)
-        if matches is None:
-            return self.docs.keys(), set()
-        # 다섯 글이 안 되면 일치하는 글을 먼저 두고 나머지 자리를 연다.
-        if len(matches) < TOP:
-            return self.docs.keys(), matches
-        return matches, set()
-
-    def best(self, scores, preferred):
+    def best(self, scores, matches, bonus):
         winners = {}
         for key, score in scores:
             doc = key[0]
             if doc not in winners or score > winners[doc][0]:
                 winners[doc] = (score, key)
-        order = sorted(winners, key=lambda d: (d in preferred, winners[d][0], d), reverse=True)
+        order = sorted(winners, key=lambda d: (winners[d][0] + bonus * matches.get(d, 0), d), reverse=True)
         return [self.parts[winners[d][1]] for d in order[:LIMIT]]
 
-    def bm25(self, question, allowed, preferred):
+    def bm25(self, question, matches):
         scores = defaultdict(float)
         for word in sorted(set(terms(question))):
             hits = self.lookup(word)
@@ -85,22 +77,20 @@ class Corpus:
                 idf *= 0.5
             for i, freq in hits:
                 key = self.keys[i]
-                if key[0] in allowed:
-                    scores[key] += idf * freq * 2.2 / (freq + self.norm[i])
+                scores[key] += idf * freq * 2.2 / (freq + self.norm[i])
         # '지난 분기'처럼 본문에 물음의 낱말이 없어도 일치한 메타데이터는 남긴다.
-        for doc in (allowed if len(allowed) < len(self.docs) else preferred):
+        for doc in matches:
             scores.setdefault((doc, 0), 0)
-        return self.best(scores.items(), preferred)
+        return self.best(scores.items(), matches, WORD_BONUS)
 
-    def nearest(self, db, query, allowed, preferred):
+    def nearest(self, db, query, matches):
         def scores():
             for doc, part, blob in db.execute('SELECT doc,part,vec FROM pieces'):
-                if doc in allowed:
-                    v = memoryview(blob).cast('f')
-                    if len(v) != len(query):
-                        raise ValueError('색인과 물음의 벡터 길이가 다름')
-                    yield (doc, part), sum(a*b for a, b in zip(query, v))
-        return self.best(scores(), preferred)
+                v = memoryview(blob).cast('f')
+                if len(v) != len(query):
+                    raise ValueError('색인과 물음의 벡터 길이가 다름')
+                yield (doc, part), sum(a*b for a, b in zip(query, v))
+        return self.best(scores(), matches, COSINE_BONUS)
 
 
 def merge(semantic, lexical):

@@ -23,7 +23,7 @@ def rank(rows, answers):
     return next((i for i, row in enumerate(rows, 1) if row.doc in answers), None)
 
 
-def evaluate(path, corpus, find, db):
+def evaluate(path, corpus, find, db, pick=False):
     qa = read(path)
     if not isinstance(qa, dict) or not qa or any(
             not isinstance(a, list) or not a or not all(isinstance(d, str) for d in a) for a in qa.values()):
@@ -31,13 +31,16 @@ def evaluate(path, corpus, find, db):
     missing = {doc for answers in qa.values() for doc in answers} - corpus.docs.keys()
     if missing:
         print('주의: 색인에 없는 정답 글 ' + ', '.join(sorted(missing)))
-    modes = ['낱말'] if db is None else ['뜻', '낱말', '섞기', '고르기']
+    modes = ['낱말'] if db is None else ['뜻', '낱말', '섞기']
+    pool_mode = modes[-1]
+    if pick:
+        modes.append('고르기')
     runs, hits, misses = defaultdict(list), Counter(), Counter()
     pool_hits = fallback = skipped = 0
     print('  '.join(modes) + '  후보  실패  물음')
     for q, ids in qa.items():
         answers = set(ids)
-        results, allowed = find(db, corpus, q)
+        results = find(db, corpus, q, pick=pick)
         ranks = []
         for name in modes:
             pos = None
@@ -52,16 +55,11 @@ def evaluate(path, corpus, find, db):
             skipped += 1
             print('  '.join(ranks), '  -  미측정 ', q)
             continue
-        pool = results['낱말' if db is None else '섞기'].rows
-        position = rank(pool, answers)
+        position = rank(results[pool_mode].rows, answers)
         pool_hits += bool(position)
         reason = '-'
         if not pos:
-            indexed = answers - missing
-            if indexed and indexed.isdisjoint(allowed):
-                reason = '다'
-            else:
-                reason = '나' if position else '가'
+            reason = '나' if position else '가'
             misses[reason] += 1
         print('  '.join(ranks), f'  {position or "-"}  {reason} ', q)
     print('상위 5개 글 적중 · 물음당 시간과 사용량 (공통 준비 제외)')
@@ -80,6 +78,7 @@ def evaluate(path, corpus, find, db):
               f'합계 {tokens}토큰 {usd:.8f}달러'
               + (f' (사용량 누락 {unknown}건, 확인분만)' if unknown else ''))
     n = len(qa) - skipped
-    print(f'후보 안 정답 {pool_hits}/{n} (방식별 최대 {LIMIT}개 글), 고르기 대체 {fallback}건, 미측정 {skipped}건')
-    label = '상위 5개 밖' if db is None else '고르기 놓침'
-    print(f'오답 (가) 후보에 없음 {misses["가"]}  (나) {label} {misses["나"]}  (다) 거르기로 제외 {misses["다"]}')
+    extra = f', 고르기 대체 {fallback}건' if pick else ''
+    print(f'후보 안 정답 {pool_hits}/{n} (방식별 최대 {LIMIT}개 글){extra}, 미측정 {skipped}건')
+    label = '고르기 놓침' if pick else '상위 5개 밖'
+    print(f'오답 (가) 후보에 없음 {misses["가"]}  (나) {label} {misses["나"]}')
