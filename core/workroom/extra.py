@@ -119,13 +119,13 @@ def credits(d, now):
 
 
 def todo(d, now):
-    """석스님이 하실 일: 프로젝트 스레드에서 기다리는 것. 비공개 장부 command/workroom/todo.json {"items": [{id, t, url, at}]}.
+    """석스님이 하실 일: 프로젝트 스레드에서 기다리는 것. 비공개 장부 command/workroom/todo.json {"items": [{id, t, url, where, at}]}.
     끝난 것은 목록에서 지운다. 사흘 동안 아무도 다시 적지 않은 것(at)은 이미 끝났을 수 있어 보이지 않는다."""
     out = []
     for x in (d or {}).get('items') or []:
         at = ts(x.get('at'))
         if x.get('t') and at and 0 <= (now - at).total_seconds() + 300 < 3 * 86400:
-            out.append({'id': str(x.get('id') or x['t']), 't': str(x['t'])[:80], 'at': x['at'], **({'url': x['url']} if str(x.get('url') or '').startswith('https://') else {})})
+            out.append({'id': str(x.get('id') or x['t']), 't': str(x['t'])[:80], 'at': x['at'], **({'url': x['url']} if str(x.get('url') or '').startswith('https://') else {}), **({'where': str(x['where'])[:40]} if x.get('where') else {})})
     return out[:8]
 
 
