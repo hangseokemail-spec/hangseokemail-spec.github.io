@@ -406,6 +406,7 @@ body.co-on{overflow:hidden}
 .sy-q{width:56px;height:56px;border-radius:50%;margin:0 auto;background:linear-gradient(135deg,#e03131,#f76707);color:#fff;font-size:32px;font-weight:900;display:flex;align-items:center;justify-content:center}
 @media(max-width:900px){
   .t10-row{grid-template-columns:28px 1fr auto;grid-template-areas:"no tk v" "no ph rsi" "no px px"}
+  .t10-row>.t10-tier{grid-column:2/-1;justify-self:start}
   .t10-no{grid-area:no;align-self:start}.t10-tk{grid-area:tk}.t10-v{grid-area:v;justify-self:end}.t10-ph{grid-area:ph}.t10-rsi{grid-area:rsi;justify-self:end}.t10-px{grid-area:px}.t10-btns{grid-area:btn;justify-content:flex-start}
   .sy-cols,.sy-cols.three{grid-template-columns:1fr}
 }
