@@ -1,14 +1,10 @@
-"""python3 tech/tests/test_engine.py  시세를 받지 않고 지어낸 값으로 자리와 바뀌는 값을 확인한다."""
+"""일봉 지표, 종가 대조, 화면 자료를 오프라인에서 확인한다."""
 import os
 import random
 import sys
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..'))
 import engine as E
 
-# 세 물음의 여덟 답이 여섯 자리로 빠짐없이 간다
-assert [E.state_of(r, a, b) for r in (1, 0) for a in (1, 0) for b in (1, 0)] == [0, 1, 2, 2, 5, 5, 4, 3]
-# 선에 걸친 1% 안에서는 앞의 답을 지키고, 넘으면 바뀐다
-assert E.side(True, 99.5, 100) is True and E.side(True, 98.9, 100) is False and E.side(False, 100.5, 100) is False
 assert E.sma([1, 2, 3, 4], 2) == [None, 1.5, 2.5, 3.5]
 
 # 보조지표. RSI는 스톡차트 해설서가 싣는 QQQQ 예제의 값과 맞는지 본다
@@ -25,31 +21,62 @@ assert abs(E.atr([x + 1 for x in L], [x - 1 for x in L], L)[-1] - 2) < 1e-9
 # 1부터 20까지의 평균은 10.5, 표준편차는 5.7663
 assert abs(E.bands([float(i) for i in range(1, 21)])[-1] - (10.5 + 2 * 5.766281)) < 1e-5
 
+# Tulip Indicators, 2005년 11월 1일부터 21일. 공개 표의 5일 예제.
+# https://tulipindicators.org/mfi 에 있는 고가, 저가, 종가와 거래량.
+h = [82.15,81.89,83.03,83.30,83.85,83.90,83.33,84.30,84.84,85,85.90,86.58,86.98,88,87.87]
+l = [81.29,80.64,81.31,82.65,83.07,83.11,82.49,82.30,84.15,84.11,84.03,85.39,85.76,87.17,87.01]
+c = [81.59,81.06,82.87,83,83.61,83.15,82.84,83.99,84.55,84.36,85.53,86.54,86.89,87.77,87.29]
+v = [5653100,6447400,7690900,3831400,4455100,3798000,3936200,4732000,4841300,3915300,6830800,6694100,5293600,7985800,4807900]
+k, d, raw = E.stochastic(h, l, c, 5)
+a, plus, minus = E.directional(h, l, c, 5)
+f = E.flows(h, l, c, v, 5, 5)
+r = E.rsi(c, 5)
+sr = E.stochastic(r, r, r, 5, 1, 1)[0]
+# stochrsi 표의 11월 14일 값은 0~1 눈금이다. 11월 21일 표의 음수는 범위 밖이다.
+for actual, expected in [(k[-1], 91.09), (d[-1], 94.36), (raw[-1]-100, -17.88),
+                         (sr[9]/100, .66), (a[-1], 67.36), (plus[-1], 42.98), (minus[-1], 5.97),
+                         (f['obv'][-1], 29450200), (f['mfi'][-1], 84.65), (f['cci'][-1], 71.93),
+                         (E.parabolic(h, l, .2, 2)[-1], 85.76)]:
+    assert abs(actual - expected) <= .0051, (actual, expected)
+assert all(0 <= x <= 100 for x in sr if x is not None)
+
+# 매일 1달러 오르고 고저 차는 2달러. 79일째까지의 구름은 26일 전 값이다.
+b = dict(c=L, l=[p-1 for p in L], h=[p+1 for p in L], v=[100]*80)
+i = E.indicators(b)
+for key, expected in dict(ichi=175, base=166.5, cloudA=144.75, cloudB=127.5,
+                          kc=173.5, kcLow=165.5, dc=180, dcLow=159,
+                          trend=173, vwap=169.5, cmf=0).items():
+    assert abs(i[key][-1] - expected) < 1e-8, (key, i[key][-1])
+assert i['cloudB'][76] is None and i['cloudB'][77] == 125.5
+flow = E.flows([12,14], [8,10], [11,12], [100,300], 2, 1)
+assert flow['cmf'][-1] == .125 and abs(flow['vwap'][-1] - (31/3 + 36)/4) < 1e-9
+flat = E.indicators(dict(c=[10]*100, h=[10]*100, l=[10]*100, v=[0]*100))
+assert all(flat[k][-1] is None for k in ('cci','wr','stoch','srsi','vwap','cmf','mfi'))
+assert flat['adx'][-1] == 0 and flat['obv'][-1] == 0
+assert '걸쳐' in E.say(100,100,99.5,0) and '200일치' in E.say(100,90,None,None)
+
 random.seed(7)
-seen = set()
-for _ in range(60):
-    c, p, drift = [], 100.0, random.uniform(-.004, .004)
-    for i in range(420):
-        if i % 140 == 0:
-            drift = random.uniform(-.004, .004)
-        p *= 1 + drift + random.gauss(0, .018)
-        c.append(p)
-    m50, m200 = E.sma(c, 50), E.sma(c, 200)
-    st, rise, a, b = E.walk(c, m50, m200)
-    seen |= set(st[219:])
-    # 앞날을 보지 않는다: 뒤를 잘라도 그날의 자리는 같다
-    assert E.walk(c[:300], m50[:300], m200[:300])[0] == st[:300]
-    # 적어 둔 값을 조금 넘기면 정말 그 자리가 되고, 못 미치면 그대로다
-    for k, x in E.turns(c[-1], m50[-1], m200[-1], rise, a, b).items():
-        f = 1 if k == 'up' else -1
-        at = lambda q: E.state_of(rise, E.side(a, q, m200[-1]), E.side(b, q, m50[-1]))
-        assert at(x['p'] + f * .02) == x['to'] and at(x['p'] - f * .02) == st[-1], (k, x)
-        assert (x['pct'] >= 0) == (k == 'up')
-    # 문장이 값과 어긋나지 않는다
-    s = E.say(c[-1], m50[-1], m200[-1], m200[-1] / m200[-21] - 1)
-    if '200일선과 50일선 위' in s:
-        assert c[-1] > m200[-1] and c[-1] > m50[-1]
-assert seen == {0, 1, 2, 3, 4, 5}
+c = [100 + random.random()*20 for _ in range(330)]
+b = dict(t=[(E.dt.date(2024,1,1)+E.dt.timedelta(days=j)).isoformat() for j in range(len(c))],
+         c=c, o=c, h=[p+1 for p in c], l=[p-1 for p in c], v=[random.randrange(10000) for _ in c])
+i = E.indicators(b)
+assert E.indicators({k: x[:280] for k, x in b.items()}) == {k: x[:280] for k, x in i.items()}
+o = E.one('TEST', '시험', b, b, None)
+assert o['action'] == '홀딩' and 'turn' not in o
+for part in (o['d'], o['w']):
+    for key, packed in part['delta'].items():
+        scale, *diff = packed
+        assert len(diff) == len(part['t'])
+        value = 0
+        for day, dx in zip(part['t'], diff):
+            actual = i[key][b['t'].index(day)]
+            if actual is None:
+                assert dx is None
+            else:
+                value += dx
+                assert abs(actual - value/scale) <= .500001/scale
+import sp500
+assert sp500.members()[0] <= E.roster().keys()
 
 # 종가 대조. 같으면 통과, 하루만 다르면 멈춤, 분할처럼 앞날까지 같은 배율이면 통과, 값이 없으면 모름
 D = ['2026-12-22', '2026-12-23', '2026-12-24', '2026-12-28']
@@ -73,6 +100,13 @@ assert list(two['hold']) == ['BB'] and two['fail'].startswith('대조 못 함') 
 E.second = lambda ts, day: {'AA': of(1), 'BB': of(1)}
 assert E.compare(F, D[-1], two)['hold'] == {}
 E.second = real
-os.environ.pop('ALPACA_API_KEY_ID', None)
-assert E.second(['AA'], D[-1]) == '알파카 키가 없음'
+from unittest.mock import Mock, patch
+client = Mock()
+client.Client.return_value.has_keys.return_value = False
+with patch.dict(sys.modules, {'alpaca': client}):
+    assert E.second(['AA'], D[-1]) == '알파카 키가 없음'
+    client.Client.return_value.has_keys.return_value = True
+    client.to_alp.side_effect = lambda t: t
+    client.bars.return_value = (200, {'P': [{'t': D[-1], 'c': 104.0}]})
+    assert E.second(['P', 'PSTG'], D[-1]) == {t: {D[-1]: 104.0} for t in ('P', 'PSTG')}
 print('통과')
