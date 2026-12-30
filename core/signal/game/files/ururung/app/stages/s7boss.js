@@ -26,8 +26,8 @@ export class Boss extends Guard{
   // 마디는 앞뒤 마디를 잇는 쪽을 본다. 꺾인 자리의 끝이 튀어나오지 않는다
   for(let i=1;i<N-1;i++){const a=this.seg[i-1].p,b=this.seg[i+1].p,x=a.x-b.x,y=a.y-b.y,z=a.z-b.z,r=this.seg[i].g.rotation;r.x=-Math.atan2(y,Math.hypot(x,z));r.y=Math.atan2(x,z)}
   this.sm.userData.u.fl.value=this.flash}
- // 첫 마디는 언제나 잘린 목 바로 아래에 붙인다. 머리가 바닥에 가까우면 뒤로 눕힌다
- neck(g){const y=Math.max(0,this.y-this.bow),k=clamp(y-.35,0,1),f=fwd(this.yaw);g.p.copy(this.pos).addScaledVector(f,-.95+.75*k).setY(y+.75-.87*k);g.g.rotation.set(-.35-.8*k,this.yaw,this.body.rotation.z)}
+ // 첫 마디는 언제나 잘린 목 바로 아래에 붙인다. 머리가 바닥에 가깝거나 고개를 숙이면 뒤로 눕혀, 목 끝이 바닥에 박히지 않게 한다
+ neck(g){const y=Math.max(0,this.y-this.bow),k=clamp(y-.35,0,1)*(1-clamp(this.bow/.7,0,1)),f=fwd(this.yaw);g.p.copy(this.pos).addScaledVector(f,-.95+.75*k).setY(y+.75-.87*k);g.g.rotation.set(-.35-.8*k,this.yaw,this.body.rotation.z)}
  pick(){return this.cr.find(c=>c.on)||null}
  pts(){super.pts();this.g.updateMatrixWorld(true);for(const i of[0,2]){const c=this.cr[i];if(c.on){c.m.position.copy(this.body.localToWorld(V(...c.at)));this.body.getWorldQuaternion(c.m.quaternion)}}const c=this.cr[1];if(c.on){const g=this.seg[this.ride?2:4];c.m.position.copy(g.p);c.m.position.y+=.72}const a=this.pick();for(const c of this.cr)c.m.visible=c===a}
  pose(dt,rdt){const st=this.st,down=st=='down'&&!this.ride,sh=G.mode!='fight';this.show=sh;const y=sh?(this.glad?1.75+Math.sin(G.t*3)*.3:1.6):down?.02:this.ride?1.35:this.alt;this.y+=(y+(down?0:Math.sin(G.t*2.1)*.12)-this.y)*Math.min(1,dt*(this.fast||5));const lean=down?.32:this.jaw;this.body.rotation.x+=(lean-this.body.rotation.x)*Math.min(1,dt*10);this.body.rotation.z=down?Math.sin(G.t*2.6)*.12:Math.sin(G.t*1.6)*.06;
