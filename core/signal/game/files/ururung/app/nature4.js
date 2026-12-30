@@ -7,11 +7,34 @@ import {wind,foot} from './nature.js';
 import {behindHero} from './fx.js';
 const {sin,cos,PI}=Math,TAU=PI*2,H=n=>{const f=sin(17.91*n+2.09)*32768.7;return f-Math.floor(f)};
 const store=new Map;
+let landing;
+export function land(u){
+ if(!landing){
+  const map=new T.TextureLoader().load('assets/t_4land.webp');
+  map.colorSpace=T.SRGBColorSpace;
+  landing={map,shade:'#175677',dark:.46,color:'#edfcff',op:.94}
+ }
+ return landing
+}
 function model(name,make){
  if(!store.has(name))store.set(name,make());
  return store.get(name).clone()
 }
-export function free(){
+export function free(W){
+ W.dropShade?.dispose();
+ W.mobShade?.dispose();
+ if(landing){
+  const key='land'+landing.map.uuid;
+  const pool=X.fx.pool[key]||[];
+  for(let i=X.fx.live.length-1;i>=0;i--){
+   const m=X.fx.live[i].m;
+   if(m?.userData?.k!==key)continue;
+   X.fx.live.splice(i,1);m.removeFromParent();pool.push(m)
+  }
+  for(const m of pool){m.geometry.dispose();m.material.dispose()}
+  delete X.fx.pool[key];
+  landing.map.dispose();landing=null
+ }
  for(const m of store.values()){m.geometry.dispose();m.material.dispose()}
  store.clear()
 }
@@ -127,7 +150,7 @@ function shore(W){
    gt=mix(gt,q,gm);
    float runnel=smoothstep(.53,.77,zf(gw*vec2(.46,.75)+vec2(gw.y*.33,0.)));
    gt.rgb+=vec3(.061,.045,.026)*mud*(1.-edge);
-   gt.rgb=mix(gt.rgb,gt.rgb*vec3(.53,.66,.78)+vec3(.005,.029,.054),mud*runnel*.91);
+   gt.rgb=mix(gt.rgb,gt.rgb*vec3(.78,.87,.94)+vec3(.005,.029,.054),mud*runnel*.54);
    float bar=flood(gw);
    float cove=smoothstep(.18,.69,zf(gw*.27+2.)+.61*(1.-smoothstep(.89,.982,vColor.r)));
    float sandbar=smoothstep(-.62,.53,sin(gw.x*1.9+gw.y*1.47+2.4*zf(gw*.56)));
@@ -138,13 +161,12 @@ function shore(W){
     gt.a=1.;
     gt.rgb=mix(gt.rgb,slab(gw).rgb,caveAt(gw));
     gt.rgb*=1.-.29*smoothstep(154.,161.,-gw.y);
-    gt.rgb*=mix(vec3(1.07,1.04,1.),vec3(.33,.49,.78),bankShade(gw));
-    gt.rgb*=1.+.14*(1.-smoothstep(.65,2.,distance(gw,foot.xy)));
+    gt.rgb*=mix(vec3(1.07,1.04,1.),vec3(.21,.36,.65),bankShade(gw));
+    gt.rgb*=1.+(.212+.11*caveAt(gw))*(1.-smoothstep(.76,2.15,distance(gw,foot.xy)));
     diffuseColor*=gt;
    `).replace('#include <opaque_fragment>',`
-    vec3 n=current(gw);
-    float gleam=smoothstep(.55,.66,n.r+.12*normal.x);
-    outgoingLight+=vec3(.48,.72,1.)*channel*(.066+gleam*.68);
+    float gleam=smoothstep(.56,.682,texture2D(wash,gw*.16+vec2(t*.013,t*.026)).r+.09*normal.x);
+    outgoingLight+=vec3(.58,.82,1.)*channel*(.043+gleam*.31)*(1.-.69*smoothstep(66.,78.,-gw.y));
     #include <opaque_fragment>
    `)
   }
@@ -174,7 +196,14 @@ function shore(W){
   float a=max(v+surge-1.16+l*1.25,mix(min(.4,pd*.5),groove-.48,cave)*step(v,1.));
   a=mix(a,max(.21,a),lagoon);
   a+=.15*(n.g-.5)+.047*(n.b-.5);
-  float deep=smoothstep(.71,1.46,v+.44*(n.g-.5));
+  float bank=bankShade(w),water=lagoon+room;
+  float farBank=smoothstep(3.7,10.,-w.y-mix(135.,160.,room));
+  float bar=smoothstep(-.68,.62,sin(w.x*1.43+w.y*1.18+3.12*n.g));
+  float deep=smoothstep(.63,1.27,v+.44*(n.g-.5));
+  float sandTongue=sin(w.x*1.79+w.y*.86+1.38*sin(w.y*1.81)+5.*n.g);
+  float rimDepth=max(.41*bank+.27*smoothstep(.19,.55,v),.69*smoothstep(7.,11.6,length(w+vec2(0.,167.)))*room);
+  float depth=smoothstep(.16,1.03,rimDepth+.51*farBank+.25*(1.-bar)+.36*(n.g-.5)+.146*sandTongue);
+  deep=max(deep,depth*water);
   float shoal=smoothstep(86.,103.,-w.y);
   float film=smoothstep(-.072,.034,a);
   float foam=(1.-smoothstep(.0,.038,abs(a)))*smoothstep(.43,.64,n.b)*mix(.52,.94,l);
@@ -183,44 +212,55 @@ function shore(W){
   q.y+=.77*(n.g-.5);
   float disk=1.-smoothstep(1.04,1.36,length(q*vec2(1.,.62)));
   float path=exp(-q.x*q.x*1.46)*exp(-.009*q.y*q.y);
-  float glint=shine(n.r+.064*path)*mix(.53,1.,max(deep,path));
-  float silver=path*(.16+glint*1.15)+disk*(.47+n.r*.44);
-  vec3 c=mix(vec3(.11,.28,.45),vec3(.012,.065,.19),deep);
-  c=mix(c,vec3(.023,.15,.26),cave*groove);
-  c+=vec3(.16,.31,.44)*(n.g-.36)+vec3(.26,.36,.48)*(n.r-.44)*mix(.58,1.,deep);
-  c+=vec3(.64,.81,1.)*(foam+glint*.41);
-  c=mix(c,vec3(1.,.95,.81),min(1.,silver));
+  float ripple=sin(w.y*15.7+1.65*sin(w.x*1.77+w.y+t*.64)+n.g*7.+t*2.);
+  float crest=smoothstep(.952,.998,ripple)*smoothstep(.48,.61,n.r);
+  float glint=smoothstep(.627,.691,n.r+.053*path);
+  float silver=path*(.122+glint*1.71+crest*1.16)+disk*(.073+n.r*.2);
+  vec3 c=mix(vec3(.043,.193,.34),vec3(.003,.024,.113),deep);
+  c+=vec3(.062,.18,.33)*(n.g-.49)+vec3(.07,.13,.22)*(n.r-.48);
+  c=mix(c,vec3(.005,.068,.144)+vec3(.014,.106,.138)*n.r,cave*groove);
   float rim=(1.-smoothstep(.012,.078,abs(a+.045)))*step(.001,v);
   c=mix(c,vec3(.039,.075,.11),.57*rim*(1.-foam)*(1.-l));
-  float o=max(deep,.39*film+.1*shoal+.161*l+foam*.61+glint*.15+.12*rim);
-  float ripple=sin(w.y*9.+2.4*sin(w.x*1.7+w.y+t*.64)+n.g*6.+t*2.);
-  float crest=smoothstep(.83,1.,ripple)*smoothstep(.36,.62,n.r);
-  vec3 veil=vec3(.025,.227,.429)+vec3(.55,.75,.94)*(crest*.4+glint*.59+n.r*.32-.17);
-  c=mix(c,veil,lagoon*(1.-deep)*.87*(1.-min(1.,silver)));
-  float bar=smoothstep(-.62,.53,sin(w.x*1.9+w.y*1.47+2.4*n.g));
-  o=mix(o,.5+.17*l+.24*crest-.23*bar,lagoon*(1.-deep));
-  c*=1.-room*.39;
-  o=max(o,.77*silver);
-  gl_FragColor=vec4(mix(c*d,f,smoothstep(21.,43.,z)),min(1.,o));
+  float o=max(deep,.38*film+.059*shoal+.16*l+foam*.61+.12*rim+.23*cave*groove);
+  vec3 shallow=vec3(.009,.327,.404)+vec3(.064,.276,.31)*(n.g-.48)+vec3(.076,.17,.19)*(n.r-.5);
+  vec3 bay=mix(shallow,vec3(.002,.024,.098),sqrt(deep));
+  c=mix(c,bay,water);
+  o=mix(o,mix(.56-.25*bar+.095*l,.99,deep),water);
+  c*=mix(vec3(1.),vec3(.32,.56,.92),room);
+  float steps=1.-smoothstep(.6,1.95,distance(w,foot.xy));
+  c+=vec3(.034,.142,.117)*steps*room;
+  float caustic=sin(w.y*5.1+w.x*1.5+4.6*n.g+t*.84)+.61*sin(w.x*6.2-w.y*2.13+t*.76+3.6*n.r);
+  c+=vec3(.082,.19,.20)*water*(1.-deep)*smoothstep(1.29,1.59,caustic);
+  float spark=(crest*.67+glint*.33)*max(water,max(deep,film*(.42+cave*groove)));
+  float lip=1.-smoothstep(.018,.126,abs(groove-.56));
+  spark+=cave*(groove*(.83*glint+.56*crest)+lip*smoothstep(.47,.62,n.r)*.56);
+  c+=vec3(.58,.84,1.)*(spark+foam*(1.-water));
+  // 옆파도가 치는 길은 물마루와 달빛이 겹치지 않게 한다
+  float crossing=smoothstep(65.,74.,-w.y)*(1.-smoothstep(85.,90.,-w.y));
+  silver*=1.-.64*room-.77*crossing;
+  c*=1.-.23*crossing;
+  c=mix(c,vec3(1.,.978,.841),min(1.,silver));
+  o=max(o,max(.86*silver,.81*spark));
+  gl_FragColor=vec4(mix(max(vec3(.001),c)*d,f,smoothstep(26.,49.,z)),min(1.,o));
   #include <colorspace_fragment>
  }`});
  const sea=W.sea=new T.Mesh(g,m);sea.renderOrder=-2;W.s.add(sea)
 }
 // 물안개 너머의 섬과 등대. 먼 수평선만 남겨 가까운 물건 뒤로 보낸다
 function sky(W){
- const m=new T.ShaderMaterial({transparent:true,depthWrite:false,uniforms:{...wet(),dark:{value:1},rise:{value:0},inlet:{value:new T.Vector3}},
+ const m=new T.ShaderMaterial({transparent:true,depthWrite:false,uniforms:{...wet(),dark:{value:1},rise:{value:0},inlet:{value:new T.Vector3},crown:{value:new T.Vector2}},
  vertexShader:`uniform float rise;varying vec2 w;void main(){
-  vec2 p=vec2(position.x,position.y*.32+.68);
+  vec2 p=vec2(position.x,position.y*.48+.52);
   w=p/vec2(projectionMatrix[0][0],projectionMatrix[1][1]);
   gl_Position=projectionMatrix*vec4(w*60.,-60.,1.);
   w.y-=rise;
  }`,
  fragmentShader:ripples+NOISE+`
- uniform float dark;uniform vec3 inlet;
+ uniform float dark;uniform vec3 inlet;uniform vec2 crown;
  varying vec2 w;
  float cut(float x){return 1.-smoothstep(-.0006,.0006,x);}
  void main(){
-  vec2 r=w-vec2(.06+inlet.x-.089*inlet.y,.322-.018*inlet.y);
+  vec2 r=w-mix(vec2(.06+inlet.x-.089*inlet.y,.322-.018*inlet.y),crown,inlet.z);
   float skyY=w.y+min(0.,w.y-.329)*.57;
   float inletFog=inlet.y,night=inlet.z;
   float coast=w.x-inlet.x*.7;
@@ -228,10 +268,10 @@ function sky(W){
   float pin=smoothstep(.954,.998,stars)*(.7+.3*sin(t*1.4+w.x*310.));
   float rad=length(r);
   float haze=zf(w*vec2(16.,83.)+t*.02);
-  vec3 k=mix(vec3(.036,.119,.32),vec3(.001,.004,.024),smoothstep(.229,.421,w.y));
+  vec3 k=mix(vec3(.019,.085,.255),vec3(.001,.004,.024),smoothstep(.229,.421,w.y));
   k+=vec3(.86,.91,1.)*pin;
-  k+=vec3(.53,.68,.92)*exp(-rad*25.)+vec3(.032,.065,.13)*smoothstep(.53,.78,haze);
-  k=mix(k,vec3(1.,.96,.8)*(.86+.29*zf(r*99.)),cut(rad-.046));
+  k+=vec3(.51,.67,.95)*exp(-rad*29.)+vec3(.025,.051,.114)*smoothstep(.53,.78,haze);
+  k=mix(k,vec3(1.,.96,.8)*(.86+.29*zf(r*99.)),cut(rad-.046)*(1.-night));
   k=mix(k,vec3(.27,.41,.64),smoothstep(.62,.77,haze)*.18);
   vec2 q=vec2(coast,skyY)-vec2(-.116,.283);
   float x=abs(q.x),y=q.y;
@@ -253,7 +293,7 @@ function sky(W){
   k=mix(k,island,cut(skyY-h));
   float trees=zf(vec2(coast*57.,17.));
   float cliff=.192+.043*trees+.23*smoothstep(.027,.19,abs(coast+.013));
-  k=mix(k,vec3(.012,.031,.063)+trees*.032+crag*.061,cut(skyY-cliff)*inletFog);
+  k=mix(k,vec3(.004,.014,.047)+vec3(.014,.024,.042)*(trees+crag),cut(skyY-cliff)*inletFog);
   float huts=zn(vec2(coast*186.,33.));
   k+=vec3(.96,.58,.19)*smoothstep(.72,.91,huts)*exp(-340.*abs(skyY-.241-huts*.004))*cut(skyY-h);
   k*=1.-inletFog*.34;
@@ -262,8 +302,16 @@ function sky(W){
   vec3 sea=vec3(.006,.024,.081)+n.r*vec3(.017,.052,.094)+vec3(.79,.86,.92)*l*(.16+shine(n.r));
   k=mix(k,sea,cut(skyY-.237));
   k=mix(k,k*vec3(.33,.44,.57),night);
-  k=mix(k,vec3(.009,.034,.092),night*(1.-smoothstep(.178,.327,w.y))*.87);
-  gl_FragColor=vec4(k*dark,smoothstep(.127,.25,skyY));
+  k=mix(k,vec3(.004,.018,.067),night*(1.-smoothstep(.178,.327,w.y))*.87);
+  float halo=night*exp(-abs(rad-.091)*26.);
+  float face=night*cut(rad-.091);
+  k+=vec3(.15,.39,.79)*halo;
+  if(face>0.){
+   float mare=smoothstep(.31,.78,zf(r*39.+4.)+.29*zf(r*113.));
+   vec3 glow=mix(vec3(1.56,1.69,1.79),vec3(.78,1.17,1.49),.68*mare);
+   k=mix(k,glow+vec3(.34,.36,.29)*smoothstep(.081,.091,rad),face);
+  }
+  gl_FragColor=vec4(k*dark,max(smoothstep(.127,.25,skyY),max(face,halo)));
   #include <colorspace_fragment>
  }`});
  const view=W.horizon=new T.Mesh(new T.PlaneGeometry(2,2),m);
@@ -271,6 +319,7 @@ function sky(W){
 }
 export function coast(W){
  X.fx.leafy=false;
+ land(0);
  W.mo.geometry.setDrawRange(0,45);
  shore(W);sky(W);banks(W);
 }
@@ -282,8 +331,22 @@ export function tideTick(W,lv){
   for(const q of W.rings||[])q.renderOrder=-1.2
  }
  for(const [m,start] of W.banks)m.visible=start+p.z<(X.boss?33:23);
+ // 발밑 그림자도 물빛으로. 다른 판과 함께 쓰는 재질은 그대로 둔다
+ for(const m of X.foes)if(m.bl){
+  if(!W.dropShade){
+   W.dropShade=m.bl.material.clone();W.dropShade.color.set(0x164a70);W.dropShade.opacity=.28;
+   W.mobShade=W.dropShade.clone();W.mobShade.color.set(0x102f50);W.mobShade.opacity=.64
+  }
+  m.bl.material=m.y>.35&&!m.fly?W.dropShade:W.mobShade
+ }
  // 수평선 밖의 항아리는 안개에 숨는다
  for(const j of X.jars){
+  if(!j.g.userData.underWarn){
+   j.g.userData.underWarn=true;
+   j.g.traverse(o=>{
+    if(o.isMesh){o.material.transparent=true;o.material.depthWrite=false;o.renderOrder=-.48}
+   })
+  }
   const q=marker.copy(j.p).applyMatrix4(X.cam.matrixWorldInverse);
   j.g.visible=q.y<-.203*q.z
  }
@@ -291,7 +354,13 @@ export function tideTick(W,lv){
  W.horizon.material.uniforms.inlet.value.set(dx,cave,X.boss?1:0);
  W.horizon.visible=G.mode!='title'&&G.mode!='demo';
  W.horizon.material.uniforms.rise.value=X.boss?-.003:.019*(G.lw||0);
- if(X.boss){W.top.fog.near+=6;W.top.fog.far+=9}
+ if(X.boss){
+  W.top.fog.near+=6;W.top.fog.far+=9;
+  const q=marker.copy(X.boss.pos);
+  q.y=4.54;q.z+=X.boss.body.position.z;
+  q.applyMatrix4(X.cam.matrixWorldInverse);
+  W.horizon.material.uniforms.crown.value.set(q.x/Math.max(1,-q.z),T.MathUtils.clamp(q.y/Math.max(1,-q.z),.13,.236))
+ }
  W.horizon.material.uniforms.dark.value=(1-.71*G.dk)*(X.boss?.61:1);
  u.l.value=lv;u.d.value=1-.62*G.dk;u.moon.value.set(p.x+1.35+dx*16-1.42*cave,p.z-7.5)
 }
@@ -415,6 +484,11 @@ function solid(bank=false,near=false,low=false){
     vec4 base=viewMatrix*vec4(position.x,0.,anchor,1.);
     bankP=vec2(base.y/-base.z,position.y);
     transformed.y-=smoothstep(.217,.267,bankP.x)*max(.0,position.y+.85);
+    // 굴을 지난 뒤 가까운 굴 벽이 파도 예고를 덮지 않게 한다
+    if(uv.x>=0.&&anchor< -97.&&anchor> -112.){
+     float sink=7.*smoothstep(.55,2.88,anchor-foot.y);
+     transformed.y-=sink;bankP.y-=sink;
+    }
    `);
    s.fragmentShader='varying vec2 bankP;\n'+s.fragmentShader.replace('#include <color_fragment>',`#include <color_fragment>
     if(bankP.y<.031||bankP.x>.245||vViewPosition.z>40.)discard;
@@ -494,15 +568,18 @@ function reef(B,x,y,z,r,h,sd,rich=true){
 }
 export function heap(side){
  const b=new Bank;
- b.shade(.04,-.035,.78,.64,.68);
- b.lump(0,0,0,.55,.195,[[-.51,1,0x665947],[.36,.85,0xd4bd97],[.86,.51,0xd1ac83],[1,0,cream]],11,.15);
+ b.shade(.04,-.035,.74,.63,.39);
+ b.lump(0,0,0,.48,.195,[[-.51,1,0x978674],[.36,.85,0xd4bd97],[.86,.51,0xd1ac83],[1,0,cream]],11,.15);
  for(let i=0;i<5;i++)shell(b,.29*sin(i*2.4),.145,.31*cos(i*2.4),.17+.095*H(i),i*2.4,-.13,i%2?0xf7b793:cream,10);
  kelp(b,0,.206,0,.51,1,0,7);
  shell(b,0,.31,0,.27,.2,.12,side=='b'?0xf5bf9f:pearl,12);
  if(side=='b')star(b,-.19,.293,.13,.16,.75);
  for(let i=0;i<12;i++)b.lump(.45*cos(i*2.4),.102,.38*sin(i*2.4),.042+H(i)*.047,.094,[[0,1,0xa5c7cd],[.71,.8,pearl],[1,0,0xffffff]],5);
- const mat=solid(false,true);mat.transparent=true;mat.forceSinglePass=true;
- return {geo:b.finish(),mat,colors:['#98b66c','#fff4dc','#e7b694','#dcf4ff']}
+ // 발에 흩어지는 범위는 그대로 두고 예고보다 낮게 깐다
+ const mat=solid(false,true);mat.transparent=true;mat.forceSinglePass=true;mat.depthWrite=false;
+ const geo=b.finish(),p=geo.attributes.position;
+ for(let i=0;i<p.count;i++)p.setY(i,.029+.012*p.getY(i));
+ return {geo,mat,colors:['#98b66c','#fff4dc','#e7b694','#dcf4ff']}
 }
 export function boulder(){
  return model('stone',()=>{
@@ -659,16 +736,13 @@ function banks(W){
    L.anchor=-u;
    kelp(L,cx(-u)+d,.095,-u,s*1.24,a,2,6)
   }
-  if(L.p.length){
-   const m=new T.Mesh(L.finish(true),low);m.receiveShadow=true;m.renderOrder=-.74;c.g.add(m);W.banks.push([m,c.u])
-  }
   W.rows(-11,154,3.32,(i,u,sd,a,b)=>{
    u+=a*2+(sd>0?1.26:0);
    if(!here(u)||Math.abs(u-87)<1.45||u>153)return;
    B.anchor=-u;
    const w=hw(-u),x=cx(-u)+sd*w;
    const high=u>89&&u<126;
-   if(b<.79||high)reef(B,x+sd*(1.03+a*.57),-.29,-u,.94+a*.81,(high?1.76:.72)+b*(high?3.24:1.74),sd);
+   if(b<.79||high)reef(B,x+sd*((u>106&&u<126?2.13:1.03)+a*.57),-.29,-u,.94+a*.81,(high?1.76:.72)+b*(high?3.24:1.74),sd);
    if(a>.29)reef(B,x+sd*(3.62+b*2),-.32,-u-1,1.87+a,1.18+3*b,sd,false);
    if(i%4==(sd>0?2:0))fishing(B,x+sd*.44,-u,sd,1.62+.84*b)
   });
@@ -678,23 +752,16 @@ function banks(W){
    B.anchor=-u;
    const w=hw(-u),x=cx(-u)+sd*(w-.16-a*.32);
    if(a<.49)kelp(B,x+sd*.52,.015,-u,.5+a*.83,b*6,0,7);
-   if(a<.61||b<.34)B.shade(x,-u+.21,.61,.66,.37);
-   if(b<.34)star(B,x,.042,-u,.23+a*.16,a*6);
-   for(let j=0;j<3;j++)shell(B,x+sd*(H(j+i)*.52-.24),.052,-u+.28*j,.1+.17*H(i*j+u),i+j*4,.03,j%2?0xe79977:cream,10)
+   if(b>.22)return;
+   L.anchor=-u;gathering(L,x+sd*.49,-u,sd,a+.72,i)
   });
-  // 물이 물러가며 남긴 낮은 조개 띠
-  W.rows(12,146,2.67,(i,u,sd,a,b)=>{
-   u+=a*1.82+sd*.56;
-   if(!here(u)||hw(-u)<4.7||b<.22)return;
-   const x=cx(-u)+sd*(2.18+b*.88);
-   B.anchor=-u;B.shade(x,-u,.57,.46,.32);
-   if(i%3==1)star(B,x,.046,-u,.18+.14*a,6*b);
-   if(a>.56)kelp(B,x+sd*.27,.045,-u,.29+a*.25,1.38*sd,0,5);
-   for(let j=0;j<5;j++){
-    const t=H(j*13+i)*TAU,f=.25+H(i+j*3)*.41;
-    shell(B,x+sin(t)*f,.041,-u+cos(t)*f,.066+.13*H(i+j),t,.05,j%3?cream:0xe6a47d,8)
-   }
-  });
+  for(const [u,sd,s] of [[16.6,-1,.96],[22.4,1,1.17],[27,-1,.77],[46.3,1,.96],[52.5,-1,1.23],[59.4,1,.89],[98,-1,.7],[103.3,1,.86],[133.1,1,.78],[140.1,-1,.9]]){
+   if(!here(u))continue;
+   L.anchor=-u;gathering(L,cx(-u)+sd*(hw(-u)-.19),-u,sd,s,u)
+  }
+  if(L.p.length){
+   const m=new T.Mesh(L.finish(true),low);m.receiveShadow=true;m.renderOrder=-.74;c.g.add(m);W.banks.push([m,c.u])
+  }
   for(const [u,sd,a,s] of [[6,-1,.87,.91],[29.8,1,.66,1.13],[36,-1,-1.3,.85],[62.9,-1,-.94,1.2],[74,1,1.1,1.02],[91,-1,-.8,1],[116,1,1.21,.94],[123,-1,1.38,1],[145,1,.74,1.26],[150,-1,-1.24,.93]]){
    B.anchor=-u+3.57;if(here(u))skiff(B,cx(-u)+sd*(hw(-u)+1.18),-.22,-u,a,s,u>90)
   }
@@ -702,7 +769,7 @@ function banks(W){
   for(const [u,sd,r,h] of [[107.9,-1,2.46,4.5],[110.4,-1,1.91,3.71],[108.6,1,1.97,3.21],[102.5,1,2.55,2.3],[97.2,-1,2.72,3.92],[142.7,-1,1.72,1.58],[67,1,1.85,1.75]]){
    if(!here(u))continue;
    B.anchor=-u+3.22;
-   reef(B,cx(-u)+sd*(hw(-u)+r*.71),-.21,-u,r,h,sd)
+   reef(B,cx(-u)+sd*(hw(-u)+r*(u>106&&u<126?1.13:.71)),-.21,-u,r,h,sd)
   }
   if(here(60)){
    B.anchor=-56;
@@ -710,8 +777,8 @@ function banks(W){
   }
   if(here(110.7)){
    B.anchor=-107;
-   reef(B,cx(-110.7)-3.82,-.18,-110.7,1.74,3.2,-1);
-   fishing(B,cx(-110.7)-2.82,-110.7,-1,1.73)
+   reef(B,cx(-110.7)-4.73,-.18,-110.7,1.74,3.2,-1);
+   fishing(B,cx(-110.7)-3.59,-110.7,-1,1.73)
   }
   if(here(145.8)){
    B.anchor=-140.9;
@@ -730,6 +797,17 @@ function banks(W){
  }
 }
 
+// 한 번에 밀려와 쌓인 자개와 불가사리
+function gathering(B,x,z,sd,s,seed){
+ B.shade(x,z,s*.58,s*.72,.49);
+ const a=H(seed+3)*TAU;
+ if(H(seed)>.29)star(B,x-sd*.24*s,.049,z+.21*s,.23*s,a);
+ if(H(seed+7)>.48)kelp(B,x+sd*.31*s,.042,z-.24*s,.53*s,sd*1.15,0,5);
+ for(let j=0;j<9;j++){
+  const t=j*2.4+a,f=s*(.18+j*.049),r=s*(.233-j*.019);
+  shell(B,x+sd*f*sin(t)*.65,.053+.018*(j%2),z+f*cos(t),r,t,.15*H(j+seed),j%3?cream:0xe79b76,10)
+ }
+}
 // 들머리엔 부표와 조개를 꿴 그물, 안쪽엔 뒤집힌 배의 늑골
 export function gateMake(u,boss){
  const b=new Bank;

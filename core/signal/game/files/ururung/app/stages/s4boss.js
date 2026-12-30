@@ -5,6 +5,19 @@ import {G,X,V,rnd,clamp,dirTo,fwd,angd,fit,later} from '../state.js';import {S} 
 import {Guard,late,lateRun,keep,off} from '../boss.js';import {skin} from '../actor.js';import {blastSoon,lineSoon} from '../brains.js';import {spit} from './s4.js';import {ooze,safe} from '../hazards.js';
 const PARTS=[{n:'왼쪽 이마',ang:.8,at:[1.02,2.8,1],add:'star'},{n:'오른쪽 이마',ang:-.8,at:[-1.02,2.8,1],add:'wave'},{n:'맨 위',ang:0,at:[0,4.05,-.05],add:'gush'}];
 const LEN=8.2;let tentG,tentMap,tentOf;
+// 달 쪽을 향한 머리와 다리의 젖은 가장자리
+function moonRim(m){
+ const shade=m.onBeforeCompile,key=m.customProgramCacheKey();
+ m.customProgramCacheKey=()=>key+'octoMoon';
+ m.onBeforeCompile=s=>{
+  shade.call(m,s);
+  s.fragmentShader=s.fragmentShader.replace('#include <opaque_fragment>',`
+   float silverEdge=1.-abs(dot(normal,normalize(vViewPosition)));
+   float topLight=smoothstep(-.67,.56,normal.y);
+   outgoingLight+=vec3(.56,.91,1.24)*smoothstep(.49,.91,silverEdge)*(.46+.77*topLight);
+   #include <opaque_fragment>`)
+ }
+}
 // 다리 3D를 길이 1, 바닥 0으로 구워 둔다
 function bake(){const src=X.M.tent;if(tentOf===src)return;tentOf=src;src.scene.updateMatrixWorld(true);src.scene.traverse(o=>{if(!o.isMesh)return;const a=o.geometry.attributes.position,n=o.geometry.attributes.normal,p=new Float32Array(a.count*3),q=new Float32Array(a.count*3),v=V(),nm=new THREE.Matrix3().getNormalMatrix(o.matrixWorld);for(let i=0;i<a.count;i++){v.fromBufferAttribute(a,i).applyMatrix4(o.matrixWorld).toArray(p,i*3);v.fromBufferAttribute(n,i).applyMatrix3(nm).normalize().toArray(q,i*3)}
   const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(p,3));g.setAttribute('normal',new THREE.BufferAttribute(q,3));g.setAttribute('uv',o.geometry.attributes.uv);g.setIndex(o.geometry.index);g.computeBoundingBox();const b=g.boundingBox,h=b.max.y-b.min.y;g.translate(0,-b.min.y,0);g.scale(1/h,1/h,1/h);tentG=g;tentMap=o.material})}
@@ -21,6 +34,8 @@ class Leg{constructor(i){this.i=i;this.u={th:{value:.1},cu:{value:.4},wv:{value:
 const drip=(p,n=12,s=1)=>{X.fx.ring(p,2.2*s,'#bff4ff',.4);for(let i=0;i<n;i++){const a=rnd(0,6.28),q=rnd(1,4)*s;X.fx.p(p.x+Math.cos(a)*.6,.2,p.z+Math.sin(a)*.6,Math.cos(a)*q,rnd(4,9)*s,Math.sin(a)*q,rnd(.4,.8),rnd(.3,.6)*s,i%3?'#7fdcee':'#f2fdff',14)}};
 export class Boss extends Guard{
  constructor(){const g=X.M.octo.scene;if(!g.userData.fit){fit(g,5.6);g.userData.fit=1}bake();super({model:g,h:5,r:2.5,turn:1.6,parts:PARTS,hp:1050,size:1,pats:['slam','ink','gush','slam','star'],hard:'bog',easy:'wave'});if(G.zone==9)ooze(V(0,0,-5),{T:.02});this.free=1;this.go=99;this.home=BC.z-6.6;this.pos.set(BC.x,0,this.home);this.bk=5;this.lean=0;this.legs=[...Array(8)].map((_,i)=>new Leg(i));this.hitN=0;this.set0();
+  for(const m of this.mats)moonRim(m);
+  for(const l of this.legs)moonRim(l.m.material);
   // 몸이 잠긴 물웅덩이
   this.pool=pool();this.pool.position.set(BC.x,.045,this.home);this.pool.renderOrder=1;X.scene.add(this.pool)}
  // 다리가 쉬는 자리: 몸을 둘러싸고 부채처럼 선다

@@ -1,6 +1,6 @@
 // 4번 스테이지 「달빛 갯벌」: 달이 뜬 모래톱 → 갯바위 굴 → 여덟발이의 물웅덩이. 6초마다 드는 밀물에 맞춰 높이 띄운다
 import * as THREE from 'three';
-import {G,X,V,rnd,clamp,dirTo,fwd,angd} from '../state.js';import {S} from '../sound.js';import {ST,cx,hw} from '../level.js';import {say,shout,num,boom,hurt} from '../combat.js';import {Mob,reg,aiming,shoot} from '../mobs.js';import {swipe} from '../brains.js';import {lateRun} from '../boss.js';import {coast,tideTick,crest,free,boulder,conch,heap,gateMake} from '../nature4.js';
+import {G,X,V,rnd,clamp,dirTo,fwd,angd} from '../state.js';import {S} from '../sound.js';import {ST,cx,hw} from '../level.js';import {say,shout,num,boom,hurt} from '../combat.js';import {Mob,reg,aiming,shoot} from '../mobs.js';import {swipe} from '../brains.js';import {lateRun} from '../boss.js';import {coast,tideTick,crest,free,boulder,conch,heap,land,gateMake} from '../nature4.js';
 import {zoned,geyser} from './zones.js';import {more} from './more.js';import {Boss} from './s4boss.js';
 // ---------- 밀물 ----------
 const CYC=6,HIGH=2.4;let tc=0,lv=0,seen=0,last=0; // tc 밀물 시계, lv 물이 찬 정도 0~1
@@ -73,7 +73,7 @@ export default zoned({no:4,name:'달빛 갯벌',bgm:'bgm4',files:['crab','jelly'
  jars:[[8,1],[32,-1],[34,1],[40,1],[66,-1],[80,1],[89,1],[110,-1],[118,1],[146,-1],[152,1],[152.6,-1]],
  look:{a:{earth:{floor:{a:'4sand',b:'4mud',m:6.1,bump:1.12,calm:.29,amt:-.38},side:{a:'4mud',m:5.7,bump:.8}},form:'shore',mist:'foam',top:0x06112f,mid:0x193564,bot:0x385984,fog:0x182f58,sun:0xffefdf,si:2.99,hs:0x85b2f7,hg:0x484365,hi:1.45,near:18,far:43},
   b:{earth:{floor:{a:'4shoal',b:'4mud',m:6.1,bump:.86,calm:.39,amt:-.43},side:{a:'4mud',m:5.7,bump:.8}},form:'shore',mist:'foam',top:0x061337,mid:0x18386b,bot:0x385e83,fog:0x162d55,sun:0xf7f4f2,si:2.99,hs:0x80adf2,hg:0x403e60,hi:1.48,near:17,far:42}},
- dress:coast,free,heap,gateMake,tick(W){tideTick(W,lv)},
+ dress:coast,free,heap,land,gateMake,tick(W){tideTick(W,lv)},
  kinds:['crab','jelly','inky','clam','bub','jpair'],
  boss:()=>new Boss,bossName:['물웅덩이에 갇힌 큰 문어','여덟발이'],wonSay:'여덟발이가 친구가 됐어요',bossSay:'바닥에 박힌 두 다리를 차례로 쳐서 꼬이게 해요',
  reset(){tc=HIGH+.4;lv=0;seen=0;last=-9;wT=.3;sT=.5},

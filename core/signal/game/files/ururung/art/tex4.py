@@ -1,7 +1,7 @@
 # 달빛 갯벌. 모래 주름과 갯지렁이 자국, 게가 밀어낸 모래알
 from pathlib import Path
 import numpy as np
-from PIL import Image
+from PIL import Image, ImageDraw
 
 out=Path(__file__).resolve().parents[1]/'app/assets'
 N=1024
@@ -37,25 +37,30 @@ def beach(name,lo,hi):
     grit=noise(561)
     fine=cloud(51)
     wet=cloud(4,6)
-    v=y+.085*swell+.009*cloud(13)+.029*np.sin(12.56637*x)
-    q=(v*7+x*2)*np.pi*2
+    sand=name!='shoal'
+    bend=cloud(13)
+    v=y+.085*swell+.009*bend+.029*np.sin(12.56637*x)
+    if sand:
+        v=y+.026*swell+.002*bend+.012*np.sin(12.56637*x)
+    q=(v*(16 if sand else 7)+x*2)*np.pi*2
     strength=.3+.7*ramp(.21,.73,cloud(6))
     rim=np.cos(q-.56*np.sin(q))*strength
     # 모래 주름 한쪽은 은빛, 반대쪽은 물이 밴 그늘
     lip=(ramp(.84,1.,-np.cos(q+.54))-.79*ramp(.72,1.,-np.cos(q-.18)))*strength
     stripe=cloud(5,24,x,v)
     a=.45*swell+.41*wet+.14*stripe
-    c=mix(np.array(lo),hi,ramp(.24,.75,a))
-    c+=((grit-.5)*9+(fine-.5)*14+rim*(13 if mud else 22)+(stripe-.5)*12)[...,None]
-    c+=lip[...,None]*[23,25,28]
-    h=a*.55+fine*.046+grit*.006+rim*.32+stripe*.14+.13*lip
-    # 물골의 깊이. 마른 등은 따뜻하게 남긴다
-    sand=name!='shoal'
     if sand:
-        channel=ramp(-.12,-.8,rim+.26*(wet-.5)+.14*(stripe-.5))
-        c+=ramp(-.1,.7,rim)[...,None]*[13,5,-4]
-        c=mix(c,c*[.55,.78,.98]+[1,6,10],channel)
-        h+=.064*rim+.042*lip
+        # 낮은 모래 등 사이의 가는 은빛 물금
+        channel=ramp(.52,.99,-np.cos(q+.12))*(.44+.56*strength)
+        c=mix(np.array(lo),hi,ramp(.21,.77,a))
+        c+=((grit-.5)*8+(fine-.5)*13+(stripe-.5)*10)[...,None]
+        c+=rim[...,None]*[10,7,4]+channel[...,None]*[2,12,23]
+        h=a*.53+fine*.042+grit*.005+rim*.089+stripe*.1+.022*lip
+    else:
+        c=mix(np.array(lo),hi,ramp(.24,.75,a))
+        c+=((grit-.5)*9+(fine-.5)*14+rim*22+(stripe-.5)*12)[...,None]
+        c+=lip[...,None]*[23,25,28]
+        h=a*.55+fine*.046+grit*.006+rim*.32+stripe*.14+.13*lip
     # 물이 고인 홈의 밝은 한쪽 테
     edge=ramp(.45,.51,wet)*ramp(.54,.51,wet)
     c+=edge[...,None]*np.array([9,11,13])
@@ -171,6 +176,37 @@ def ledge():
             trough[ix]*=ramp(.79,1.31,d)
     # 완전히 투명하면 압축할 때 바위 빛깔도 사라진다
     put('ledge',np.dstack([c,15+16*np.round(15*trough)]),89)
+def landing():
+    # 튀어 오른 물방울과 부서진 은빛 잔물결
+    rng=np.random.default_rng(444)
+    canvas=Image.new('RGBA',(1024,1024))
+    draw=ImageDraw.Draw(canvas)
+    def point(a,d):
+        return (512+d*np.cos(a),512+d*np.sin(a))
+    def arc(a,b,d,w,col):
+        t=np.linspace(0,1,60)
+        edge=w*np.sin(t*np.pi)**.55
+        mid=d+np.sin(t*7+a)*5+np.sin(t*16)*3+22*(t-.5)
+        draw.polygon([point(a+b*u,v) for u,v in zip(t,mid+edge)]+
+                     [point(a+b*u,v) for u,v in zip(t[::-1],(mid-edge)[::-1])],fill=col)
+    for j in range(7):
+        a=j*2*np.pi/7
+        d=rng.uniform(319,339)
+        b=rng.uniform(.58,.86)
+        arc(a,b,d,23,(28,103,148,180))
+        arc(a,b*.93,d+6,16,(108,211,242,231))
+        arc(a+.03,b*.78,d+13,9,(249,255,255,255))
+        arc(a-.11,.45,d-44,6,(195,241,255,193))
+        arc(a+.47,.37,d+54,6,(186,238,255,206))
+        for k in range(7):
+            t=a+rng.uniform(.42,.92)
+            m=rng.uniform(356,446)
+            w=rng.uniform(6,18)
+            if k<3:m=d+rng.uniform(0,13)
+            u,v=point(t,m)
+            for dx,dy,f,col in [(0,.38,1.12,(26,98,136,182)),(0,0,1,(123,217,246,239)),(-.24,-.28,.61,(254,255,255,255))]:
+                draw.ellipse((u+(dx-f)*w,v+(dy-f)*w,u+(dx+f)*w,v+(dy+f)*w),fill=col)
+    canvas.resize((512,512),Image.Resampling.LANCZOS).save(out/'t_4land.webp',quality=78,method=6)
 if __name__=='__main__':
     beach('sand',[137,111,87],[210,184,149])
     beach('mud',[85,76,72],[175,145,113])
@@ -182,3 +218,4 @@ if __name__=='__main__':
     rand=r.uniform
     grain()
     ledge()
+    landing()
