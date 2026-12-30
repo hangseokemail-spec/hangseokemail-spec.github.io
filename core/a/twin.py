@@ -8,6 +8,7 @@
 
   python3 core/a/twin.py now   --ledger <장부>                 남은 양, 지금 누가 하나, 글을 쓴 뒤 바뀐 것
   python3 core/a/twin.py need  --ledger <장부>                 새로 쓸 때인가(끝 코드 0 = 씀, 3 = 안 씀). 예약이 맨 먼저 부른다
+  python3 core/a/twin.py brief --ledger <장부>                 오늘 아침 브리프를 누가 내나(끝 코드 0 = A, 3 = B). A 예약이 맨 먼저 부른다
   python3 core/a/twin.py copy  --ledger <장부> --from <폴더>   지침 사본 맞추기
   python3 core/a/twin.py check --ledger <장부>                 칸이 다 있나, 키처럼 보이는 글이 없나
 모델을 부르지 않는다. 넘기는 스위치는 core/runner/a_handoff.py.
@@ -20,7 +21,7 @@ import a_handoff as H  # noqa: E402
 
 PAGE, DONE = 'command/twin/이어받기.md', 'command/twin/B가-한-일.md'
 PARTS = ('## 석스님 말씀', '## 시각이 정해진 일', '## 지금 하는 일', '## 하면 안 되는 것', '## 석스님 답을 기다리는 것', '## A가 돌아오면')
-COPY = ('brief/daily',)   # 공용 폴더에서 B에게도 있어야 하는 것(바로 아래 .md만)
+COPY = {'brief/daily': ('.md', '.txt'), 'brief/daily/tools': ('.py',), 'brief/과거사': ('.md',), 'tistory': ('.md',)}   # 공용 폴더에서 B에게도 있어야 하는 것(바로 아래 파일만)
 KEYS = re.compile(r'sk-[A-Za-z0-9_-]{12,}|gh[pousr]_[A-Za-z0-9]{16,}|github_pat_\w{16,}|AKIA[0-9A-Z]{12,}|AIza[\w-]{20,}|xox[bp]-[\w-]{10,}|-----BEGIN')
 
 
@@ -68,16 +69,16 @@ def bad(ledger):
 
 def copy(ledger, src):
     n = 0
-    for rel in COPY:
+    for rel, ends in COPY.items():
         a, b = os.path.join(src, rel), os.path.join(ledger, 'command/twin/files', rel)
-        names = [x for x in os.listdir(a) if x.endswith('.md')]   # 폴더를 못 열면 여기서 멈춘다. 있던 사본은 그대로
+        names = [x for x in os.listdir(a) if x.endswith(ends)]   # 폴더를 못 열면 여기서 멈춘다. 있던 사본은 그대로
         if not names:
             raise SystemExit(f'{a}에 글이 없음. 사본을 그대로 둠')
         os.makedirs(b, exist_ok=True)
         for x in names:
             shutil.copyfile(os.path.join(a, x), os.path.join(b, x))
             n += 1
-        for x in set(os.listdir(b)) - set(names):
+        for x in {y for y in os.listdir(b) if os.path.isfile(os.path.join(b, y))} - set(names):
             os.remove(os.path.join(b, x))
     return n
 
@@ -94,7 +95,7 @@ def now_text(ledger, now):
     if lim:
         out.append(f'넘김 표시 켜짐: {f(lim)}까지 B가 모두 함')
     elif tw:
-        out.append(f'B가 이음: {f(tw)}까지 「지금 하는 일」 가운데 맡은 이가 B인 것은 B가 함. 시각이 정해진 일은 A 예약이 함')
+        out.append(f'B가 이음: {f(tw)}까지 「지금 하는 일」 가운데 맡은 이가 B인 것은 B가 함. 시각이 정해진 일은 A 예약이 함(브리프는 twin.py brief)')
     else:
         out.append('넘김 표시 꺼짐: A가 함')
     if H.a_low(HUB, now):
@@ -112,7 +113,7 @@ def now_text(ledger, now):
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument('cmd', choices=('now', 'need', 'copy', 'check'))
+    ap.add_argument('cmd', choices=('now', 'need', 'brief', 'copy', 'check'))
     ap.add_argument('--ledger', required=True)
     ap.add_argument('--from', dest='src', default='/mnt/project-files')
     a = ap.parse_args()
@@ -124,6 +125,10 @@ def main():
         yes, why = need(u[0] if u else None, (t - w).total_seconds() / 3600 if w else None)
         print('씀' if yes else '안 씀', '-', why)
         sys.exit(0 if yes else 3)
+    elif a.cmd == 'brief':
+        who = H.brief_turn(HUB, t)
+        print(f'오늘 브리프: {who}')
+        sys.exit(3 if who == 'B' else 0)
     elif a.cmd == 'copy':
         print('사본', copy(a.ledger, a.src))
     else:
