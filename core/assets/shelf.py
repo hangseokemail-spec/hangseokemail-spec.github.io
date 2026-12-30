@@ -44,7 +44,7 @@ SHEET = '1ID8gp-UO8RkPzj2PT2TNksG3lPCBx4DLswQPFoY5sUk'
 ROOT_ID = '1f-FdVSNoL_HEDMih6ESdZNPUZ9dltk_y'          # 드라이브 AI/공용 자료실
 HOST = 'd8j0ntlcm91z4.cloudfront.net'                  # 힉스필드 원본 주소. 다른 주소는 받지 않는다
 COLS = ('no', 'kind', 'tool', 'model', 'date', 'app', 'title', 'prompt', 'url', 'place', 'used', 'public', 'memo', 'use', 'tags', 'spec')
-MAX_MB, DISK_MAX, DRIVE_MIN_GB, TRIES, LATE_H = 300, 68, 20, 3, 36
+MAX_MB, DISK_MAX, DRIVE_MIN_GB, TRIES, LATE_H = 300, 90, 20, 3, 36
 TRIAL = 5                                              # 맨 처음 회차는 몇 개만 하고 멈춘다. 다음 회차부터 나머지
 
 # 프롬프트 맨 앞에 [앱 이름]이 없을 때 짐작하는 낱말
@@ -285,30 +285,22 @@ def drive_free_gb():
     return None if free is None else free / 1e9
 
 
-def fetch(url, path):
+def send(url, dest):
+    """원본을 서버 디스크에 내려놓지 않고 주소에서 드라이브로 바로 흘려보낸 뒤, 드라이브에서 크기를 다시 본다. 바이트 수를 돌려준다."""
     if urllib.parse.urlparse(url).netloc != HOST:
         raise ValueError('모르는 주소')
-    n = 0
-    with urllib.request.urlopen(urllib.request.Request(url, headers={'User-Agent': 'asset-shelf'}), timeout=60) as r, open(path, 'wb') as f:
+    with urllib.request.urlopen(urllib.request.Request(url, method='HEAD', headers={'User-Agent': 'asset-shelf'}), timeout=60) as r:
         want = int(r.headers.get('Content-Length') or 0)
-        for b in iter(lambda: r.read(1 << 18), b''):
-            n += len(b)
-            if n > MAX_MB << 20:
-                raise ValueError(f'{MAX_MB}MB 넘음')
-            f.write(b)
-    if not n or (want and n != want):
-        raise ValueError('덜 받음')
-    return n
-
-
-def put(path, dest):
+    if not 0 < want <= MAX_MB << 20:
+        raise ValueError(f'크기를 모르거나 {MAX_MB}MB 넘음')
     D.BOX_ID = ROOT_ID
-    r = D.rclone(['copyto', path, '@R:' + dest], timeout=600)     # rclone이 올린 뒤 해시를 맞춰 본다
+    r = D.rclone(['copyurl', url, '@R:' + dest], timeout=600)
     if r.returncode != 0:
         raise RuntimeError(D.err(r))
-    got = D.rclone(['size', '@R:' + dest, '--json'], timeout=120)  # 드라이브에 정말 있는지 다시 본 뒤에만 서버 것을 치운다
-    if got.returncode != 0 or json.loads(got.stdout or '{}').get('bytes') != os.path.getsize(path):
+    got = D.rclone(['size', '@R:' + dest, '--json'], timeout=120)
+    if got.returncode != 0 or json.loads(got.stdout or '{}').get('bytes') != want:
         raise RuntimeError('드라이브에서 크기가 다름')
+    return want
 
 
 def hours(at):
@@ -337,7 +329,7 @@ def cmd_idle(a):
     base = os.path.join(a.ledger, 'assets')
     cur, st = load(os.path.join(base, 'cursor.json'), {}), load(os.path.join(base, 'state.json'), {})
     new = {os.path.basename(p) for p in glob.glob(os.path.join(base, 'in', '*.json'))} - set(st.get('done', []))
-    busy = new or st.get('error') or not st.get('trial_at') or (st.get('left') and not st.get('stop')) or hours(st.get('at')) > 12
+    busy = new or st.get('error') or not st.get('trial_at') or st.get('left') or hours(st.get('at')) > 12
     late = hours(cur.get('seen_at')) > LATE_H and st.get('late_letter') != f'{now():%Y-%m-%d}'
     sys.exit(1 if busy or late else 0)
 
@@ -363,26 +355,21 @@ def cmd_run(a):
         free, stop, ups, size = drive_free_gb() if todo else None, '', set(), 0
         if free is not None and free < DRIVE_MIN_GB:
             stop = f'드라이브 남은 자리 {free:.0f}GB'
-        with tempfile.TemporaryDirectory() as tmp:
-            for r in todo:
-                if stop or time.time() > end or (trial and len(ups) >= TRIAL):
-                    break
-                if disk_pct() >= DISK_MAX:
-                    stop = f'서버 디스크 {DISK_MAX}%'
-                    break
-                path, dest = os.path.join(tmp, 'one'), target(r)
-                try:
-                    size += fetch(r[8], path)
-                    put(path, dest)
-                    placed[r[0]] = dest
-                    ups.add(r[0])
-                    st['fail'].pop(r[0], None)
-                except Exception as e:                   # 하나가 안 되면 적어 두고 다음 것
-                    f = st['fail'].setdefault(r[0], {'n': 0})
-                    f.update(n=f['n'] + 1, why=str(e)[:160])
-                finally:
-                    if os.path.exists(path):
-                        os.remove(path)
+        for r in todo:
+            if stop or time.time() > end or (trial and len(ups) >= TRIAL):
+                break
+            if disk_pct() >= DISK_MAX:                   # 파일을 디스크에 두지 않으니 서버가 꽉 찼을 때만 멈춘다
+                stop = f'서버 디스크 {DISK_MAX}%'
+                break
+            dest = target(r)
+            try:
+                size += send(r[8], dest)
+                placed[r[0]] = dest
+                ups.add(r[0])
+                st['fail'].pop(r[0], None)
+            except Exception as e:                       # 하나가 안 되면 적어 두고 다음 것
+                f = st['fail'].setdefault(r[0], {'n': 0})
+                f.update(n=f['n'] + 1, why=str(e)[:160])
         for no, r in new.items():
             r[9] = placed.get(no, '')
         # A~P = 목록에 더할 줄, R·S = 이미 있는 줄의 번호와 '드라이브 위치' 칸에 적을 글

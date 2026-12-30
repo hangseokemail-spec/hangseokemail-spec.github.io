@@ -318,3 +318,6 @@
 {"key": "OKTA:2026-12-01", "by": "server:radar-api-card", "at": "2026-12-29T20:56+09:00"}
 {"key": "TER:2026-10-28", "by": "server:radar-api-card", "at": "2026-12-29T20:59+09:00"}
 {"key": "ASTS:2026-11-09", "by": "server:radar-api-card", "at": "2026-12-29T21:02+09:00"}
+{"key": "LEN:2026-12-17", "by": "server:radar-api-card", "at": "2026-12-30T10:19+09:00"}
+{"key": "FCEL:2026-12-17", "by": "server:radar-api-card", "at": "2026-12-30T10:20+09:00"}
+{"key": "ACN:2026-12-17", "by": "server:radar-api-card", "at": "2026-12-30T10:22+09:00"}
