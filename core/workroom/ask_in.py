@@ -2,6 +2,7 @@
 """승인실 질문 받기 — seoks.app에 못 닿는 세션(claude.ai 클라우드 스레드·예약)의 질문을 장부로 받아 승인실에 올린다 (2026-12-22).
 
 석스님 12/22 "승인 받을 것들이 텔레그램에 떠야 하는데 안뜨는데? 전략실 시각화에도 뜨는지 확실하게 체크" · "그게 되야 더 빠르게 내가 승인이 가능함".
+**모든 세션이 이 길로 묻는다**(1/1): 이 길로 온 질문만 알림이 가고 답이 전달된다. POST로 올리면 「확인 안 됨」으로만 보인다.
 까닭: 클라우드 세션은 프록시가 seoks.app을 막아(403) POST /api/workroom/ask를 못 한다 → 12/21~22 승인실 질문이 시험 2건뿐.
 
   세션 쪽:  python3 core/workroom/ask_in.py put --ledger <seoks-ledger> --who ca --q "물을 말" \
@@ -109,7 +110,7 @@ def cmd_run(a):
             os.replace(f, os.path.join(done_dir, name))
             continue
         try:
-            r = M.ask(a.data, body, 'ledger')
+            r = M.ask(a.data, body, 'ledger', verified=True)
             body.update({'ask_id': r['id'], 'posted_at': now().isoformat(timespec='seconds')})
             status['put'].append({'file': name, 'id': r['id']})
         except Exception as e:  # noqa: BLE001
