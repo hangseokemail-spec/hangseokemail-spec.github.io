@@ -1,44 +1,7 @@
 {
  "about": "신호줄 감시(서버 signal-watch) 편지 상태 — core/signal/README.md",
- "updated": "2026-12-31T14:07:52+09:00",
+ "updated": "2026-12-31T14:50:21+09:00",
  "letters": {
-  "core/signal/hq/inbox/20261228-1656-muse-막힘.md": {
-   "app": "hq",
-   "status": "fired",
-   "at": "2026-12-28T20:03:43+09:00",
-   "again": "2026-12-28T22:52:21+09:00"
-  },
-  "core/signal/hq/inbox/20261228-1720-자리밀림.md": {
-   "app": "hq",
-   "status": "fired",
-   "at": "2026-12-28T20:03:43+09:00",
-   "again": "2026-12-28T22:52:21+09:00"
-  },
-  "core/signal/hq/inbox/20261228-1734-wealth-이평선-점검-2026-12-28-pm.md": {
-   "app": "hq",
-   "status": "fired",
-   "at": "2026-12-28T20:03:43+09:00",
-   "again": "2026-12-28T22:52:21+09:00"
-  },
-  "core/b/inbox/20261228-1805-글로벌리포트-깊이읽기.md": {
-   "app": "b",
-   "status": "deferred",
-   "at": "2026-12-28T20:03:43+09:00",
-   "not_before": "2026-12-28T20:04:43+09:00",
-   "note": "1분 간격"
-  },
-  "core/signal/hq/inbox/20261228-1920-자리밀림.md": {
-   "app": "hq",
-   "status": "fired",
-   "at": "2026-12-28T20:03:43+09:00",
-   "again": "2026-12-28T22:52:21+09:00"
-  },
-  "core/signal/hq/inbox/20261228-1931-gemchat-결과.md": {
-   "app": "hq",
-   "status": "fired",
-   "at": "2026-12-28T20:03:43+09:00",
-   "again": "2026-12-28T22:52:21+09:00"
-  },
   "core/signal/hq/inbox/20261228-1849-감시-소화카드.md": {
    "app": "hq",
    "status": "fired",
@@ -315,6 +278,12 @@
    "at": "2026-12-30T20:38:38+09:00",
    "again": "2026-12-30T22:47:03+09:00"
   },
+  "core/signal/hq/inbox/20261231-0549-감시-오래-성공없음.md": {
+   "app": "hq",
+   "status": "fired",
+   "at": "2026-12-31T05:53:16+09:00",
+   "again": "2026-12-31T14:50:21+09:00"
+  },
   "core/b/inbox/20261228-2048-b듀엣편지-대신줍기.md": {
    "app": "b",
    "status": "fired",
@@ -355,6 +324,36 @@
    "at": "2026-12-31T07:07:36+09:00",
    "not_before": "2026-12-31T07:08:36+09:00",
    "note": "1분 간격"
+  },
+  "core/signal/hq/inbox/20261231-0710-a-takeover-채팅시작-적음.md": {
+   "app": "hq",
+   "status": "fired",
+   "at": "2026-12-31T07:07:36+09:00",
+   "again": "2026-12-31T14:50:21+09:00"
+  },
+  "core/signal/hq/inbox/20261231-0712-a-takeover-정정-통합전략팀이-이어받음.md": {
+   "app": "hq",
+   "status": "fired",
+   "at": "2026-12-31T07:21:05+09:00",
+   "again": "2026-12-31T14:50:21+09:00"
+  },
+  "core/signal/hq/inbox/20261231-0720-a-takeover-두번읽기-마침.md": {
+   "app": "hq",
+   "status": "fired",
+   "at": "2026-12-31T07:21:05+09:00",
+   "again": "2026-12-31T14:50:21+09:00"
+  },
+  "core/signal/hq/inbox/20261231-0730-a-takeover-앞으로-통합전략팀으로.md": {
+   "app": "hq",
+   "status": "fired",
+   "at": "2026-12-31T07:21:05+09:00",
+   "again": "2026-12-31T14:50:21+09:00"
+  },
+  "core/signal/hq/inbox/20261231-0725-자리밀림.md": {
+   "app": "hq",
+   "status": "fired",
+   "at": "2026-12-31T07:27:56+09:00",
+   "again": "2026-12-31T14:50:21+09:00"
   },
   "core/signal/hq/inbox/20261231-0713-b-결과.md": {
    "app": "hq",
