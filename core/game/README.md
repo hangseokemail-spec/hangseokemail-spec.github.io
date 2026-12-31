@@ -46,7 +46,7 @@
 |---|---|---|---|---|---|
 | 구구탑 | gugutop | https://gugutop.seoks.app/ (입장 암호) | gugutop(비공개) · 서버 /opt/gugutop | B 「구구탑」 | 0.29.0 |
 | 블록팡 | blockpang | https://blockpang.seoks.app/ | blockpang(비공개) · 서버 /opt/blockpang | B 「블록팡」 | v2.5.2 |
-| 오목 별빛 대모험 | omok | https://seoks.app/omok/ | omok(공개) | B, 프로젝트 이름 **확인 필요** | 1.12.1 |
+| 오목 별빛 대모험 | omok | https://seoks.app/omok/ | omok(공개) | B, 프로젝트 이름 **확인 필요** | 1.13.0 (12/31 22:53, 두 주소 모두) |
 | 칠교 놀이 섬 | chilgyo | https://chilgyo.seoks.app/ | chilgyo(비공개) · 서버 /opt/chilgyo | B 「칠교 놀이」 | v3.3 |
 | 팔도유람 마블 | paldo | https://paldomarble.seoks.app/ | paldo(비공개) · 서버 /opt/paldo | B, 프로젝트 이름 **확인 필요** | v1.5.0 |
 | 명화 탐정 | art | https://art.seoks.app/ | art(비공개) · 서버 /opt/art/app | B, 프로젝트 이름 **확인 필요** | v2.1.0 |
