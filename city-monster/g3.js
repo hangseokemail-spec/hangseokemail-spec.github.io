@@ -50,7 +50,7 @@ void main(){float n=texture2D(uN,vec2(u.x*.5+uP,u.y*.35-uT*.16)).r,n2=texture2D(
 function tuft(x){const g=new T.Group();for(let i=0;i<5;i++){const c=new T.Mesh(new T.ConeGeometry(.42,1.5,9).translate(0,.55,0),new T.MeshStandardMaterial({color:i%2?x.c2:x.c,roughness:.5,emissive:x.c,emissiveIntensity:.25}));c.position.set((i-2)*.24,0,-.1*Math.abs(i-2));c.rotation.set(-.35,0,(2-i)*.28+.25);c.scale.setScalar(.8+.25*(2-Math.abs(i-2))*.6);g.add(c)}g.scale.setScalar(x.s);return g}
 // ---------- 모형 읽기 ----------
 // 블렌더에서 빚은 모형: 번호 -> [파일, 게임 안 키, 화산 연기 크기]
-export const GLB={18:['m18.glb',.92],31:['m31.glb',1.04,.22],27:['m27.glb',1],19:['m19.glb',1.04],7:['m7.glb',1,.42],110:['m110.glb',1.12,.5]};
+export const GLB={18:['m18.glb',.92],31:['m31.glb',1.04,.22],27:['m27.glb',1],19:['m19.glb',1.04],7:['m7.glb',1,.42],28:['m28.glb',.98],110:['m110.glb',1.12,.5]};
 // 젖은 눈과 돌 모서리에 비칠 둘레 빛: 위는 노을 하늘, 옆은 용암, 앞은 밝은 창
 let around=null;function bakeAround(R){const S=new T.Scene(),p=new T.PMREMGenerator(R);S.add(new T.Mesh(new T.SphereGeometry(20,24,16),new T.ShaderMaterial({side:T.BackSide,vertexShader:'varying vec3 d;void main(){d=normalize(position);gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',fragmentShader:'varying vec3 d;void main(){vec3 n=normalize(d);vec3 c=mix(vec3(.55,.16,.05),vec3(.34,.27,.42),smoothstep(-.25,.35,n.y));c=mix(c,vec3(.5,.52,.72),smoothstep(.4,1.,n.y));c+=vec3(1.5,.5,.12)*(1.-smoothstep(0.,.22,abs(n.y+.04)))*(1.-smoothstep(-.6,.2,n.z))*.8;c+=vec3(5.,4.6,4.)*smoothstep(.93,.98,dot(n,normalize(vec3(-.45,.55,.7))));gl_FragColor=vec4(c,1.);}'})));const t=p.fromScene(S,.02).texture;p.dispose();return t}
 const cache={};function loadGlb(id){return new GLTFLoader().loadAsync(new URL('m3d/'+GLB[id][0],import.meta.url).href).then(g=>{
@@ -290,7 +290,7 @@ const emG=new T.OctahedronGeometry(1,0);function embers(){const g=new T.Group(),
  g.userData.tick=t=>L.forEach(o=>{const[x,y,z,i]=o.userData;o.position.set(x,y+Math.sin(t*1.7+i*1.9)*.05,z);o.rotation.set(t*.5+i,t*.8+i*2,0)});return g}
 // 뿔 밑동의 한가운데
 function hornBase(g){const p=g.attributes.position,q=g.attributes.uv,c=new T.Vector3();let n=0;for(let i=0;i<p.count;i++){const x=q.getX(i),y=q.getY(i);if(x>.755&&x<.995&&y>.475&&y<.715&&p.getY(i)>1.4&&p.getY(i)<1.6){c.x+=p.getX(i);c.z+=p.getZ(i);n++}}return c.multiplyScalar(1/Math.max(1,n)).setY(1.44)}
-const STEP={18:.48,31:.59,27:.9,19:.28,7:.48,110:.36};
+const STEP={18:.48,31:.59,27:.9,19:.28,7:.48,28:.3,110:.36};
 // 조각한 불(재질 이름 fire, UV v=밑동 0 ~ 끝 1): 끝으로 갈수록 흔들리고 결이 위로 흐른다
 function fireMat(u,A){const m=new T.ShaderMaterial({side:T.DoubleSide,uniforms:{uT,uN:uNoise,uD:u.uD,uI:u.uI,uF:u.uF,uA:{value:A}},vertexShader:`varying float h;varying vec3 vp,vn,ve;uniform float uT,uD,uA;
 #include <common>
@@ -308,7 +308,7 @@ vn=normalize(transformedNormal);ve=-mvPosition.xyz;}`,fragmentShader:`varying fl
 void main(){float a=texture2D(uN,vec2(vp.x*.45+vp.z*.3,vp.y*.22-uT*.5)).r,b=texture2D(uN,vec2(vp.x*1.1-vp.z*.7,vp.y*.4-uT*1.)).g,rim=pow(1.-abs(dot(normalize(vn),normalize(ve))),1.6);float f=h*1.05-.13+(a-.5)*1.1+(b-.5)*.6+rim*.42;if(h>.62&&b<(h-.62)*1.15)discard;
 vec3 k=mix(vec3(1.,.88,.30),vec3(1.,.56,.05),smoothstep(.12,.55,f));k=mix(k,vec3(.97,.30,.03),smoothstep(.55,1.,f));k=mix(k,vec3(.80,.14,.03),smoothstep(1.05,1.5,f));k=mix(k,vec3(.30,.13,.12)+k*.18,uD);k=mix(k*(1.02+.05*sin(uT*13.)),vec3(.30,.66,1.)*(.6+.5*rim),uI);gl_FragColor=vec4(k+uF*.4,1.);}`});m.skinning=true;return m}
 export class GMon{
- constructor(d,id){this.id=id;const k=GLB[id][1]/(d.box.max.y-d.box.min.y);this.root=new T.Group();this.pose=new T.Group();this.root.add(this.pose);this.sh=shadow();
+ constructor(d,id){this.id=id;const k=GLB[id][1]/(d.box.max.y-d.box.min.y);this.k=k;this.root=new T.Group();this.pose=new T.Group();this.root.add(this.pose);this.sh=shadow();
   const m=this.model=cloneRig(d.glb.scene);m.scale.multiplyScalar(k);this.pose.add(m);this.u={uF:{value:0},uI:{value:0},uD:{value:0}};this.mats=[];const seen=new Map();
   m.traverse(o=>{if(!o.isMesh)return;o.frustumCulled=false;if(o.material.name==='fire'){o.geometry.computeBoundingBox();const b=o.geometry.boundingBox,q=fireMat(this.u,Math.max(.05,b.max.y-b.min.y));this.mats.push(q);o.material=q;return}let q=seen.get(o.material);if(!q){q=o.material.clone();if(q.isMeshStandardMaterial){q.envMap=around;q.envMapIntensity=.9;if(id===18)q.normalScale.setScalar(.55)}q.onBeforeCompile=h=>{h.uniforms.uF=this.u.uF;h.uniforms.uI=this.u.uI;if(id===110){h.uniforms.uT=uT;h.uniforms.uN=uNoise;h.uniforms.uD=this.u.uD;h.uniforms.uHB={value:hornBase(o.geometry)};h.vertexShader=h.vertexShader.replace('#include <common>','#include <common>\nuniform float uT,uD;varying float hornK,hornH;varying vec3 vPosH;').replace('#include <begin_vertex>','#include <begin_vertex>\nvPosH=position;'+HORN_V)}h.fragmentShader=(id===110?h.fragmentShader.replace('#include <colorspace_fragment>','#include <colorspace_fragment>\n'+HORN_F):h.fragmentShader).replace('#include <common>','#include <common>\nuniform float uF,uI;'+(id===110?'uniform float uT,uD;uniform vec3 uHB;uniform sampler2D uN;varying float hornK,hornH;varying vec3 vPosH;':'')).replace('#include <emissivemap_fragment>','#include <emissivemap_fragment>\n{float e=max(totalEmissiveRadiance.r,max(totalEmissiveRadiance.g,totalEmissiveRadiance.b));diffuseColor.rgb*=1.-.92*smoothstep(.04,.45,e);totalEmissiveRadiance=vec3(e,pow(totalEmissiveRadiance.g/max(e,.001),1.5)*e,pow(totalEmissiveRadiance.b/max(e,.001),2.2)*e)*.95;'+(id===18?'float sa=(max(diffuseColor.r,max(diffuseColor.g,diffuseColor.b))-min(diffuseColor.r,min(diffuseColor.g,diffuseColor.b)))/max(.001,max(diffuseColor.r,max(diffuseColor.g,diffuseColor.b)));diffuseColor.rgb=mix(diffuseColor.rgb*vec3(.50,.52,.60),diffuseColor.rgb*vec3(1.1,1.06,.9),smoothstep(.45,.8,sa));totalEmissiveRadiance*=1.35;':id===110?'float mx=max(diffuseColor.r,max(diffuseColor.g,diffuseColor.b)),sa=(mx-min(diffuseColor.r,min(diffuseColor.g,diffuseColor.b)))/max(.001,mx);diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.30,.215,.155)*(mx/.62),smoothstep(.28,.45,mx)*(1.-smoothstep(.62,.8,sa))*(1.-hornK));float hg=smoothstep(.42,.0,distance(vPosH.xz,uHB.xz))*smoothstep(.34,.0,abs(vPosH.y-uHB.y))*(1.-hornK);totalEmissiveRadiance+=vec3(1.,.30,.03)*hg*(.55+.12*sin(uT*9.))*(1.-uD)*(1.-uI);':'')+'}\ndiffuseColor.rgb=mix(diffuseColor.rgb,vec3(.42,.78,1.),uI*.55);totalEmissiveRadiance=mix(totalEmissiveRadiance,vec3(.05,.16,.24),uI)+vec3(1.,.9,.75)*uF*.8;')};seen.set(o.material,q);this.mats.push(q)}o.material=q});
   this.b={};m.traverse(o=>{if(o.isBone)this.b[o.name]=o});this.head=this.b.head||this.b.Head;this.neck=this.b.neck||this.b.Neck;this.b.body=this.b.pelvis||this.b.hips||this.b.spine||m;
@@ -334,6 +334,8 @@ export class GMon{
   else if(!this.busy)this.to(st.sleep?'sleep':st.walk>.25?'walk':'idle',.18);
   this.was=st.atk;this.st=ch!=null?ch>=.75:false;this.hu=st.hurt;this.up=st.up;this.rg=st.rage;
   this.mx.timeScale=this.cur==='walk'?Math.min(2.4,Math.max(.55,(st.spd||0)/(STEP[this.id]||.6))):(st.slow?.5:1)*(st.rage&&!this.busy?1.25:1);this.mx.update(Math.min(.1,dt));
+  // 땅속으로 들어가도 흙더미는 땅 위에 남는다
+  if(this.b.mound){const o=this.b.mound,y=o.position.y===this.mdW?this.mdB:o.position.y;this.mdB=y;o.position.y=this.mdW=y+(st.sink||0)/this.k;const w=1-.22*Math.min(1,(st.dn||0));o.scale.set(w,1-.45*(st.dn||0),w)}
   // 몸은 비스듬해도 얼굴은 아이 쪽을 본다
   if(this.id===18&&this.b.cheekL&&!st.sleep){const w=this.cur==='idle'||this.cur==='walk'?1:0;this.sm=(this.sm||0)+(w-(this.sm||0))*Math.min(1,dt*8);const c=this.b.cheekL.position,y=c.y===this.smW?this.smB:c.y;this.smB=y;c.y=this.smW=y+.05*this.sm;}
   this.model.position.x=ch!=null&&ch>.2&&ch<.62?Math.sin(ch*52)*.016*Math.min(1,(ch-.2)*5):0;
@@ -429,7 +431,7 @@ export function battle(cv){const st=stage(cv),{S,C,R,rig}=st;let W=1,H=1,f=1,vf=
     a.atk=!e.wind&&(e.face==='atk'||!!e.lunge);a.hurt=e.face==='hurt';
     a.hit=!!m.hx;a.dir=m.hx||e.hitDir||1;m.hx=0;
     a.walk=dt>0?ease(.06,.46,m.mv/dt):a.walk||0;a.spd=dt>0?mix(a.spd||0,m.mv/dt/(m.s||1),.15):a.spd||0;a.up=e.boss?e.face==='sk1':e.up;
-    a.frozen=fz;a.slow=e.slow>now;a.flash=m.fl*m.fl;
+    a.dn=m.dn;a.sink=e.m.act==='burrow'?-m.p.y/(m.s||1):0;a.frozen=fz;a.slow=e.slow>now;a.flash=m.fl*m.fl;
     a.rage=e.raged||(e.boss&&e.hp<e.max*.5);a.sleep=e.sleep||e.stun>now;
     {const g=POSE[e.m.id]||[0,0],q=e.wind||e.lunge||e.face==='atk'?0:1;a.look=mix(a.look||0,-g[0]*q*.62,1-Math.exp(-9*dt));a.up3=g[1]}
     o.update(a);
