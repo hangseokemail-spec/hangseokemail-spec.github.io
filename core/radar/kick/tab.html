@@ -61,10 +61,23 @@
  #f5 .kr{grid-template-columns:140px minmax(0,1fr) 170px 190px}
  #f5 .kr .nm b{word-break:keep-all;overflow-wrap:normal}
 }
+/* 예상과 주가: 이익 예상과 주가가 엇갈린 회사(core/data/gap.json, core/radar/gap.py) */
+#f5.gp.on{display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:max-content max-content minmax(0,1fr) max-content}
+.gg{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:0 40px;min-height:0;overflow:hidden}.gg h2{padding-bottom:7px;border-bottom:1px solid #111827}.gg h2 small{font-size:14px;font-weight:400;color:#566176;margin-left:6px}
+/* 점 둘과 선 하나. 선이 길수록 많이 벌어진 회사다(디자인팀 12/31) */
+.db,.dh{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.9fr) 50px;gap:0 12px;border-bottom:1px solid #e3e8f0;font-variant-numeric:tabular-nums}.db{align-items:center;height:44px;color:inherit}.dh{font-size:14px;color:#566176;padding:8px 0 6px}
+.db .nm{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.db .nm b{font-size:17px}.db .nm small,.db>small{font-size:14px;color:#566176}.db .nm small{margin-left:6px}.db>small,.dh span:last-child{text-align:right;white-space:nowrap}
+.db .x{position:relative;height:44px}.db .x i{position:absolute;top:21px;height:3px;background:#c9d1de}.db .x u{position:absolute;top:0;height:44px;width:1px;background:#aab4c5}.db .x s{position:absolute;top:16px;width:12px;height:12px;border-radius:50%;margin-left:-6px;background:#111827}.db .x s.o{background:#fff;border:3px solid #111827;box-sizing:border-box}.db .x b{position:absolute;top:11px;font-size:16px;line-height:22px;white-space:nowrap}.db .u{color:var(--up)}.db .d{color:var(--dn)}
+.dh span:nth-child(2){display:flex;justify-content:center;gap:16px;white-space:nowrap}.dh em{font-style:normal}.dh em:before{content:'';display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:5px;background:#111827}.dh em.o:before{background:#fff;border:3px solid #111827;box-sizing:border-box}
+.mo{display:block;width:100%;height:44px;border:0;background:none;font:600 16px/44px inherit;font-family:inherit;color:#111827;text-align:left;text-decoration:underline;text-underline-offset:4px;padding:0;cursor:pointer}.so .nob{font-weight:600;color:#111827}
+.kb.wk{grid-template-columns:max-content minmax(0,1fr);gap:0 14px;align-items:center}.kb.wk span{color:inherit;font-weight:400}
+.gn{display:grid;grid-template-columns:repeat(var(--n,3),minmax(0,1fr));gap:0 36px;border-top:1px solid #111827;padding-top:10px}.gn p{font-size:15.5px;line-height:1.5}.gn b{display:block}
+.kb .gq{color:inherit;text-decoration:underline;text-underline-offset:4px;text-decoration-thickness:1px;display:inline-block;padding:11px 9px;margin:-11px -9px}
+@media (max-width:900px),(max-height:560px){#f5.gp.on{display:flex}.gg,.gn{grid-template-columns:minmax(0,1fr);gap:18px 0;overflow:visible}.db,.dh{grid-template-columns:84px minmax(0,1fr) 40px;gap:0 6px}.db .nm small{display:none}.db .nm b{font-size:16px;letter-spacing:-.03em}.db .x b{font-size:14px}.dh{font-size:12px}.dh span:nth-child(2){gap:6px;letter-spacing:-.04em}.db>small{font-size:13px}}
 </style>
 <script>
 /* kick: 변화 하나로 여러 회사를 엮어 본다 */
-let KK=null,KI=0,KG=0;
+let KK=null,KI=window.KGAP?'g':0,KG=0,GP=null,GO={};   /* seoks.app/radar/v3/#f5-gap이면 「예상과 주가」부터 */
 /* 회사 전체 매출이 1년 전 같은 분기보다 얼마나 늘었나. 크기는 숫자로 읽고, 선은 그 회사 안에서 빨라지는지 느려지는지만 보인다 */
 const kp=x=>(x>0?'+':x<0?'−':'')+Math.abs(Math.round(x))+'%';
 /* 선이 내려가도 매출이 준 것이 아닐 수 있다. 늘고 있으면 늘고 있다고 적는다. 좁은 화면은 짧은 말 */
@@ -76,11 +89,28 @@ const krow=(x,bad)=>{const w=x.way&&x.way.rev,ok=w&&(w.yoy||[]).filter(v=>v!=nul
  return `<a class="kr ${bad?'lo':'wi'}" ${A}><span class="nm"><b>${esc(x.name)}</b><small>${esc(x.t)}</small><em>${bad?'부담':'덕'}</em></span><span class="w">${esc(x.why)}${x.when?` <small class="nb">${esc(x.when)}</small>`:''}</span>
 <span class="z">${x.amt?`<b>${kamt(x.amt)}</b>${p?`<u class="two2"><i class="al"></i><em>1년 매출</em><i style="width:${Math.min(100,p)}%"></i></u>`:x.part?`<u><i style="width:${x.part}%"></i></u>`:''}<small>${sub}</small>`:'<small>크기는 밝히지 않음</small>'}</span>
 ${ok?`<span class="g"><span><b>${kp(w.yoy[w.yoy.length-1])}</b><small>${kph(w.ph||'')}</small></span>${kline(w.yoy)}</span>`:x.yoy!=null?`<span class="g"><span><b>${kp(x.yoy)}</b><small>흐름 자료 없음</small></span></span>`:'<span class="g"><small>분기 숫자 없음</small></span>'}</a>`};
-function drawKick(){const el=$('#f5');if(!el)return;el.classList.remove('two','p1','tight','rb');if(!KK||!KK.changes.length){el.innerHTML=`<p class="em">${KK===0?'자료를 불러오지 못했다. 잠시 뒤 다시 연다.':'여러 회사가 함께 말한 변화를 모으는 중이다.'}</p>`;return}
+function drawKick(){const el=$('#f5');if(!el)return;el.classList.remove('two','p1','tight','rb','gp');if(KI==='g'&&GP&&KK&&KK.changes.length){el.style.gridTemplateRows=el.style.zoom=el.style.height='';el.classList.add('gp');el.innerHTML=ghtml();gfit();return}if(!KK||!KK.changes.length){el.innerHTML=`<p class="em">${KK===0?'자료를 불러오지 못했다. 잠시 뒤 다시 연다.':'여러 회사가 함께 말한 변화를 모으는 중이다.'}</p>`;return}
+ if(KI==='g'&&GP===null){el.innerHTML='<p class="em">이익 예상과 주가를 불러오는 중이다.</p>';return}
  if(!KK.changes[KI])KI=0;
  el.innerHTML=khtml(KK.changes[KI]);kfit()}
+const ktabs=on=>KK.changes.map((x,i)=>`<button data-ki="${i}" class="${i===on?'on':''}">${esc(x.tag)}</button>`).join('')+(GP&&GP.up.length?`<button data-ki="g" class="${on==='g'?'on':''}">예상과 주가</button>`:'');
+/* 이익 예상은 90일, 주가는 석 달 동안 S&P 500과 견준 차이. 많이 벌어진 회사부터. 두 표가 같은 눈금을 쓴다 */
+const gfar=x=>Math.abs(x.eps-x.rel),gmon=x=>x.next?+x.next.slice(5,7)+'/'+ +x.next.slice(8):x.about?x.about+'월쯤':'미정',gnum=(v,u)=>(v>0?'+':v<0?'−':'')+Math.round(Math.abs(v))+u,ghref=t=>KO[t]?`c/${esc(t)}.html`:`/tech/#${esc(t)}`;
+const gtab=(k,h,L,P)=>{const lab=(v,o,u)=>`<b class="${v>0?'u':'d'}" style="${v<o?`right:${100-P(v)}%;margin-right:11px`:`left:${P(v)}%;margin-left:11px`}">${gnum(v,u)}</b>`;
+ return `<section data-gs="${k}"><h2>${h}<small>${L.length}곳, 석 달 동안 많이 벌어진 순</small></h2><div class="dh"><span>기업</span><span><em>내년 이익 예상 변화</em><em class="o">주가, S&amp;P 500 대비</em></span><span>발표</span></div>${L.map(x=>{const a=P(Math.min(x.eps,x.rel)),z=P(Math.max(x.eps,x.rel));
+ return `<a class="db" href="${ghref(x.t)}"><span class="nm"><b>${esc(x.n)}</b><small>${x.n===x.t?'':esc(x.t)}</small></span><span class="x"><u style="left:${P(0)}%"></u><i style="left:${a}%;width:${z-a}%"></i><s style="left:${P(x.eps)}%"></s><s class="o" style="left:${P(x.rel)}%"></s>${lab(x.eps,x.rel,'%')}${lab(x.rel,x.eps,'%p')}</span><small>${gmon(x)}</small></a>`}).join('')}<button class="mo" data-gm="${k}"></button></section>`};
+function ghtml(){const n=GP.up.length,it=GP.up.filter(x=>x.it).length,w=GP.week,S=GP.score.up,V=[...GP.up,...GP.down].flatMap(x=>[x.eps,x.rel]),lo=Math.min(0,...V),hi=Math.max(0,...V),[m0,m1]=wideV()?[16,68]:[23,52],P=v=>m0+(v-lo)/(hi-lo||1)*m1,so=L=>L.slice().sort((a,b)=>gfar(b)-gfar(a));
+ return `<div class="kl">${ktabs('g')}<p>${esc(md(GP.asof))} 종가, ${GP.of}곳을 견줌</p></div>
+<div class="kh"><div><h1>이익 예상은 올랐는데 주가는 뒤처진 ${n}곳</h1><p class="so">${it*2>n?`${n}곳 가운데 ${it}곳이 기술 기업이라, 회사보다 업종 탓일 수 있다.`:'업종이 고르게 섞여 있어 회사마다 이유를 따로 봐야 한다.'} <span class="nob">사라는 신호는 아니다.</span></p></div>${w?`<div class="kb wk"><b>이번 주 살필 회사</b><span><a class="gq" href="${ghref(w.t)}"><b>${esc(w.n)}</b></a>, 예상 ${gnum(w.eps,'%')}인데 주가 ${gnum(w.rel,'%p')}</span></div>`:''}</div>
+<div class="gg">${gtab('up','예상은 올랐는데 주가는 뒤처짐',so(GP.up),P)}${GP.down.length?gtab('down','예상은 낮아졌는데 주가는 앞섬',so(GP.down),P):''}</div>
+<div class="gn" style="--n:${GP.down.length?4:3}"><p><b>발표 뒤 예상이 더 오르면</b>시장의 걱정이 지나쳤을 수 있다.</p><p><b>발표 뒤 예상이 꺾이면</b>주가가 먼저 알아챘을 수 있다.</p>${GP.down.length?'<p><b>예상이 낮아졌는데 주가가 앞서면</b>시장이 내년 뒤를 먼저 보고 있을 수 있다.</p>':''}<p><b>${S.show?`지난 ${S.n}번 가운데 ${S.beat}번 S&amp;P 500을 앞섰다`:'맞는지는 이제부터 센다'}</b>${S.show?`60거래일 뒤 평균 ${S.avg>0?'+':'−'}${Math.abs(S.avg)}%p였다.`:'60거래일 뒤 S&amp;P 500을 앞섰는지 적는다.'}</p></div>`}
+/* 넓은 화면은 들어가는 만큼 한 쪽씩, 휴대폰은 여덟 곳만 먼저 보인다. 나머지는 단추로 연다 */
+function gfit(){const g=$('#f5 .gg');if(!g)return;const wide=wideV();if(wide&&!g.clientHeight)return;
+ g.querySelectorAll('[data-gs]').forEach(s=>{const k=s.dataset.gs,R=[...s.querySelectorAll('.db')],b=s.querySelector('.mo'),head=s.querySelector('h2').offsetHeight+s.querySelector('.dh').offsetHeight,room=wide?Math.max(3,Math.floor((g.clientHeight-head)/44)):8,all=R.length<=room,n=wide&&!all?room-1:room;
+  let p=GO[k]||0;if(p*n>=R.length)p=GO[k]=0;const a=wide?p*n:0,z=all?R.length:wide?a+n:p?R.length:n;
+  R.forEach((x,i)=>x.style.display=i>=a&&i<z?'':'none');b.style.display=all?'none':'';b.textContent=z<R.length?`나머지 ${R.length-z}곳 보기`:wide?'처음부터 보기':'접기'})}
 function khtml(c){const L=KK.changes,nm=t=>(t.name||t.t);
- return `<div class="kl">${L.map((x,i)=>`<button data-ki="${i}" class="${x===c?'on':''}">${esc(x.tag)}</button>`).join('')}<p>${esc(md(KK.from))}~${esc(md(KK.to))} 실적 발표 ${KK.n}곳</p></div>
+ return `<div class="kl">${ktabs(L.indexOf(c))}<p>${esc(md(KK.from))}~${esc(md(KK.to))} 실적 발표 ${KK.n}곳</p></div>
 <div class="kh"><div><h1>${esc(c.title)}</h1><p class="so">${esc(c.so)}</p></div><div class="kb"><span>전에</span><span>${esc(c.before)}</span><b>지금</b><b>${esc(c.now)}</b></div></div>
 <div class="kg"><button data-kg="0">덕 보는 곳과 부담 지는 곳</button><button data-kg="1">근거와 다음에 볼 것</button></div>
 <div class="kt"><div class="kr hd"><span>덕 보는 곳${c.lose.length?'과<br>부담 지는 곳':''}</span><span></span><span>핵심 숫자</span><span class="hg">회사 전체 매출 증가율<i>(1년 전보다)</i><br>선은 다섯 분기 증가율, <i>눈금은 회사마다 다름</i></span><p class="hm">왼쪽은 핵심 숫자, 오른쪽은 회사 전체 매출이 1년 전보다 늘어난 비율. 선은 다섯 분기의 증가율이고 눈금은 회사마다 다르다.</p></div>${c.win.map(x=>krow(x)).join('')}${c.lose.map(x=>krow(x,1)).join('')}</div>
@@ -91,6 +121,7 @@ function khtml(c){const L=KK.changes,nm=t=>(t.name||t.t);
 /* 모든 변화를 함께 재서 공통 틀을 정한다. 두 쪽이면 양쪽 모두 들어가야 한다. */
 function kfit(){
  const f=$('#f5');if(!f||!f.querySelector('.kl')||!f.clientHeight)return;
+ if(KI==='g'){gfit();return}
  f.style.gridTemplateRows='';f.style.zoom='';f.style.height='';f.style.removeProperty('--kick-reserve');
  f.classList.remove('tight','two','p1','rb','small-rows');f.style.removeProperty('--kick-detail');
  if(!wideV()){KG=0;return}
@@ -142,6 +173,7 @@ let kickFrame=0;
 function scheduleKickFit(){cancelAnimationFrame(kickFrame);kickFrame=requestAnimationFrame(kfit)}
 addEventListener('resize',scheduleKickFit);$('#tabs').addEventListener('click',scheduleKickFit);
 if(document.fonts){document.fonts.ready.then(scheduleKickFit);document.fonts.addEventListener('loadingdone',scheduleKickFit)}
-document.addEventListener('click',e=>{const g=e.target.closest('[data-kg]');if(g){KG=+g.dataset.kg;kfit();return}const b=e.target.closest('[data-ki]');if(b){KI=+b.dataset.ki;KG=0;drawKick()}});
+document.addEventListener('click',e=>{const m=e.target.closest('[data-gm]');if(m){const k=m.dataset.gm;GO[k]=/^나머지/.test(m.textContent)?(GO[k]||0)+1:0;gfit();return}const g=e.target.closest('[data-kg]');if(g){KG=+g.dataset.kg;kfit();return}const b=e.target.closest('[data-ki]');if(b){KI=b.dataset.ki==='g'?'g':+b.dataset.ki;KG=0;drawKick()}});
+fetch('/core/data/gap.json',{cache:'no-cache'}).then(r=>r.ok?r.json():null).then(j=>{if(j&&j.up){GP=j;if(KK)drawKick()}else{GP=0;if(KK)drawKick()}}).catch(()=>{GP=0;if(KK)drawKick()});
 fetch('../kick.json',{cache:'no-cache'}).then(r=>r.json()).then(j=>{KK=j;drawKick()}).catch(()=>{KK=0;drawKick()});
 </script>
