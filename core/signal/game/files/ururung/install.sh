@@ -2,8 +2,8 @@
 # 우르릉 사냥단 v0.9.2: 서버 프로그램(127.0.0.1:18410), 화면, 주소, 드라이브 기록 타이머. root로 한 번 돌린다. 다시 돌려도 된다(기록은 그대로)
 # 되돌리기는 server/SERVER.md 맨 아래
 set -euo pipefail
-H=e4442c6b4791112fe066faccbe44e68c9afae2ac
-A=71e04f0ac236e45a23c22c52f44c705d2a42c40408793c1326d409ce258ae9c2
+H=e695d908a6e556220f43bef7cfffa6d967d823d5
+A=710ece0f7809a5ec7a134b8062bf0557b3ccc7521638cf9574633da35544c3c7
 N=294
 SERVER_FILES='6df482c34f37f1f361ad67a6cac5bc5daad112877287694b7d8061672a89b5b8  server/SERVER.md
 71d698fa341e03e04dff692386dd430d4c23a6143864181d447b1ae3eb716c40  server/admin.js
