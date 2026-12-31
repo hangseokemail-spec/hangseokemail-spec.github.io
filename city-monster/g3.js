@@ -54,7 +54,7 @@ export const GLB={18:['m18.glb',.92],31:['m31.glb',1.04,.22],27:['m27.glb',1],19
  11:['m11.glb',1.04],8:['m8.glb',.92],22:['m22.glb',.92],21:['m21.glb',.86],30:['m30.glb',.98],106:['m106.glb',1.14,.13],107:['m107.glb',1.14,.13],1:['m1.glb',.88],20:['m20.glb',.98],23:['m23.glb',1.04],16:['m16.glb',1],9:['m9.glb',.98],25:['m25.glb',1.06],24:['m24.glb',1.02],29:['m29.glb',.98]};
 // 젖은 눈과 돌 모서리에 비칠 둘레 빛: 위는 노을 하늘, 옆은 용암, 앞은 밝은 창
 // 전장마다 몬스터 둘레 빛: [바닥, 중간, 하늘, 지평선 빛, 해]
-const AIR={volcano:[[.55,.16,.05],[.34,.27,.42],[.5,.52,.72],[1.2,.4,.096],[5,4.6,4]],castle:[[.36,.29,.27],[.58,.46,.47],[.44,.5,.76],[1.25,.72,.3],[5,4.5,3.7]],forest:[[.12,.2,.2],[.22,.36,.46],[.34,.46,.82],[.3,.75,.62],[3.6,4,5]]};
+const AIR={volcano:[[.55,.16,.05],[.34,.27,.42],[.5,.52,.72],[1.2,.4,.096],[5,4.6,4]],castle:[[.36,.29,.27],[.58,.46,.47],[.44,.5,.76],[1.25,.72,.3],[5,4.5,3.7]],forest:[[.12,.2,.2],[.22,.36,.46],[.34,.46,.82],[.3,.75,.62],[3.6,4,5]],space:[[.24,.24,.36],[.3,.36,.56],[.3,.26,.6],[.25,.8,1.05],[4.4,4.6,5]]};
 const v3g=a=>'vec3('+a.map(x=>x.toFixed(3)).join(',')+')';
 let around=null;const airs={};function bakeAround(R,n){n=AIR[n]?n:'volcano';if(airs[n])return airs[n];const A=AIR[n].map(v3g),S=new T.Scene(),p=new T.PMREMGenerator(R);S.add(new T.Mesh(new T.SphereGeometry(20,24,16),new T.ShaderMaterial({side:T.BackSide,vertexShader:'varying vec3 d;void main(){d=normalize(position);gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',fragmentShader:'varying vec3 d;void main(){vec3 n=normalize(d);vec3 c=mix('+A[0]+','+A[1]+',smoothstep(-.25,.35,n.y));c=mix(c,'+A[2]+',smoothstep(.4,1.,n.y));c+='+A[3]+'*(1.-smoothstep(0.,.22,abs(n.y+.04)))*(1.-smoothstep(-.6,.2,n.z));c+='+A[4]+'*smoothstep(.93,.98,dot(n,normalize(vec3(-.45,.55,.7))));gl_FragColor=vec4(c,1.);}'})));const t=p.fromScene(S,.02).texture;p.dispose();return airs[n]=t}
 // 휴대폰 망이 잠깐 끊겨도 3D가 통째로 꺼지지 않게 두 번까지 다시 받는다
@@ -368,21 +368,21 @@ function turnY(b,a){b.parent.getWorldQuaternion(_p);_q.setFromAxisAngle(_y.set(0
 export const make=(d,id)=>d.glb?new GMon(d,id):new Mon(d,id);
 // ---------- 무대 ----------
 // ---------- 성벽 전장(블렌더로 만든 무대 m3d/castle.glb. 빛은 색에 구워져 있다) ----------
-const RIMC={volcano:[1.5,.62,.22],castle:[1.35,.92,.5],forest:[.62,.95,1.45]},STAGE={castle:'castle.glb',forest:'forest.glb'},stg={};
+const RIMC={volcano:[1.5,.62,.22],castle:[1.35,.92,.5],forest:[.62,.95,1.45],space:[.55,1.1,1.6]},STAGE={castle:'castle.glb',forest:'forest.glb',space:'space.glb'},stg={};
 export const loadStage=n=>!STAGE[n]?Promise.resolve():stg[n]||(stg[n]=getGlb(STAGE[n]).catch(e=>{delete stg[n];throw e}));
 const WAVE=(b,a,v='')=>m=>{m.onBeforeCompile=h=>{h.uniforms.uT=uT;h.vertexShader=h.vertexShader.replace('#include <common>','#include <common>\nuniform float uT;'+v+(v?'attribute vec2 uvR;':'')).replace('#include <begin_vertex>','#include <begin_vertex>\n'+b);if(a)h.fragmentShader=h.fragmentShader.replace('#include <common>','#include <common>\nuniform float uT;'+v).replace('#include <map_fragment>',a)};return m};
 const sun=(g,c,k,x,y,z)=>{const l=new T.DirectionalLight(c,k);l.position.set(x,y,z);l.userData.follow=1;g.add(l)};
 // 세 점짜리 외톨이 불티는 불길과 함께 늘어나 종잇조각처럼 보인다. 걷어 낸다
 function loose(g){const I=g.index;if(!I||g.userData.loose)return;g.userData.loose=1;const n=new Map(),a=I.array,P=g.attributes.position,K=i=>P.getX(i).toFixed(3)+P.getY(i).toFixed(3)+P.getZ(i).toFixed(3);for(const i of a)n.set(K(i),(n.get(K(i))||0)+1);const o=[];for(let i=0;i<a.length;i+=3)if(!(n.get(K(a[i]))===1&&n.get(K(a[i+1]))===1&&n.get(K(a[i+2]))===1))o.push(a[i],a[i+1],a[i+2]);g.setIndex(o)}
 // 블렌더 무대를 놓고 이름과 재질을 보고 움직인다: fire 불, flag_ 깃발, water 물, sway_ 흔들리는 풀잎, glow_ 숨 쉬는 빛, cloud_ 흐르는 구름
-function putStage(g,name,wc){loadStage(name).then(d=>{if(g.userData.gone||!d)return;const s=d.scene.clone(true),cl=[],gl=[];s.traverse(o=>{if(!o.isMesh)return;o.frustumCulled=false;const n=o.name+' '+(o.parent?.name||''),mn=o.material.name;if((mn==='fire'||/flag_/.test(n))&&!o.geometry.attributes.normal)o.geometry.computeVertexNormals();
+function putStage(g,name,wc){loadStage(name).then(d=>{if(g.userData.gone||!d)return;const s=d.scene.clone(true),cl=[],gl=[],sp=[];s.traverse(o=>{if(!o.isMesh)return;o.frustumCulled=false;const n=o.name+' '+(o.parent?.name||''),mn=o.material.name;if((mn==='fire'||/flag_/.test(n))&&!o.geometry.attributes.normal)o.geometry.computeVertexNormals();
   if(mn==='fire'){loose(o.geometry);o.geometry.computeBoundingBox();const b=o.geometry.boundingBox;o.material=fireMat({uF:{value:0},uI:{value:0},uD:{value:0}},Math.max(.05,b.max.y-b.min.y));return}
   o.material=o.material.clone();o.material.fog=false;const uv2=()=>o.geometry.setAttribute('uvR',o.geometry.attributes.uv1||o.geometry.attributes.uv);
   if(/flag_/.test(n)){o.material.side=T.DoubleSide;WAVE('{float k=uv.x,w=uT*3.4+position.x*1.3+position.z*1.7;transformed+=normal*(sin(k*7.-w)*.16+sin(k*13.-w*1.7)*.05)*k;transformed.y+=(sin(k*5.-w*.8)*.05-.05*k)*k;}')(o.material)}
   else if(mn==='water'){uv2();WAVE('vRv=uvR;',wc,'varying vec2 vRv;')(o.material)}
   else if(/sway_/.test(n)){uv2();WAVE('{float k=uvR.y*uvR.y,w=uT*1.5+position.x*.8+position.z*.6;transformed.x+=(sin(w)*.05+sin(w*2.3+1.)*.02)*k;transformed.z+=cos(w*.8)*.035*k;}',null,' ')(o.material)}
   if(/glow_/.test(n))gl.push([o.material,o.material.color.clone(),gl.length*1.7]);
-  if(/cloud_/.test(n))cl.push(o)});g.add(s);g.userData.stage=t=>{for(const o of cl)o.rotation.y=t*.0016;for(const[m,c,a]of gl)m.color.copy(c).multiplyScalar(1+.16*Math.sin(t*1.3+a))}}).catch(e=>console.warn('무대를 못 받음',e))}
+  if(/cloud_/.test(n))cl.push(o);if(/spin_/.test(n))sp.push([o,/Orbits/.test(n)?-.26:.13])});g.add(s);g.userData.stage=t=>{for(const[o,k]of sp)o.rotation.y=t*k;for(const o of cl)o.rotation.y=t*.0016;for(const[m,c,a]of gl)m.color.copy(c).multiplyScalar(1+.16*Math.sin(t*1.3+a))}}).catch(e=>console.warn('무대를 못 받음',e))}
 ENV.castle=S=>{const g=new T.Group();S.fog=null;uRim.value.setRGB(1,.72,.42);g.add(new T.HemisphereLight(0xcfd2f2,0x9a7a66,1.7));sun(g,0xfff0d8,2.6,-4,8,7);sun(g,0xffa552,1.6,3,2.4,-8);
  putStage(g,'castle','#include <map_fragment>\n{float a=sin(vRv.x*26.+sin(vRv.y*31.-uT*.9)*1.6)*sin(vRv.y*150.-uT*2.6);diffuseColor.rgb+=vec3(.34,.24,.13)*smoothstep(.45,.95,a);}');
  g.userData.tick=t=>g.userData.stage?.(t);return g};
@@ -394,6 +394,9 @@ ENV.forest=S=>{const g=new T.Group();S.fog=null;uRim.value.setRGB(.4,.75,1);g.ad
  const q=new T.BufferGeometry();q.setAttribute('position',new T.BufferAttribute(P,3));q.setAttribute('a',new T.BufferAttribute(A,1));
  const f=new T.Points(q,new T.ShaderMaterial({transparent:true,depthWrite:false,blending:T.AdditiveBlending,uniforms:{uT},vertexShader:'attribute float a;uniform float uT;varying float o;void main(){vec3 p=position+vec3(sin(uT*.35+a*3.)*.9,sin(uT*.6+a*5.)*.4,cos(uT*.3+a*2.)*.9);o=smoothstep(-.2,.9,sin(uT*1.5+a*7.));vec4 m=modelViewMatrix*vec4(p,1.);gl_PointSize=clamp(190./-m.z,5.,44.);gl_Position=projectionMatrix*m;}',fragmentShader:'varying float o;void main(){float d=length(gl_PointCoord-.5)*2.;float c=smoothstep(.22,.05,d),h=pow(max(0.,1.-d),2.6);gl_FragColor=vec4(mix(vec3(.75,1.,.35),vec3(1.,1.,.8),c)*(c+h*.55)*o,1.);}'}));f.frustumCulled=false;f.renderOrder=3;g.add(f);
  g.userData.tick=t=>g.userData.stage?.(t);return g};
+// ---------- 우주 기지(위의 흰 등, 앞 왼쪽 하늘빛, 뒤 오른쪽 분홍 성운) ----------
+ENV.space=S=>{const g=new T.Group();S.fog=null;uRim.value.setRGB(.35,.85,1);g.add(new T.HemisphereLight(0xd6dcff,0x6a6394,1.75));sun(g,0xf4f2ff,2.4,-3,8,6);sun(g,0xff8ad8,1.5,4,3,-8);
+ putStage(g,'space','');g.userData.tick=t=>g.userData.stage?.(t);return g};
 export function stage(cv){const R=new T.WebGLRenderer({canvas:cv,antialias:true,powerPreference:'high-performance'});R.toneMapping=T.NeutralToneMapping;R.toneMappingExposure=1.08;const S=new T.Scene(),C=new T.PerspectiveCamera(60,1,.05,400);uNoise.value=bakeTex(R,512,F_NOISE);uCell.value=bakeTex(R,1024,F_CELL);around=bakeAround(R,'volcano');let env=null,name='';const rig=new T.Group();S.add(rig);
  const o={R,S,C,T,rig,load,Mon,make,dpr:Math.min(devicePixelRatio||1,2),size(w,h){R.setPixelRatio(o.dpr);R.setSize(w,h,false);C.aspect=w/h;C.updateProjectionMatrix()},
   env(n){if(n===name)return;if(env){env.traverse(x=>{x.geometry&&x.geometry.dispose();x.material&&x.material.dispose&&x.material.dispose()});env.removeFromParent();env.userData.gone=1}name=n;around=bakeAround(R,n);RIM.value.setRGB(...(RIMC[n]||RIMC.volcano));env=ENV[n]?ENV[n](S,R):null;if(env)S.add(env)},has:n=>!!ENV[n],
