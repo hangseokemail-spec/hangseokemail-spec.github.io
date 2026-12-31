@@ -568,3 +568,4 @@ hunter-m22	붉은눈박쥐	헌터 필드	몬스터	성벽	쓰는 중	3D	idle wal
 hunter-m21	밤톨박쥐	헌터 필드	몬스터	성벽	쓰는 중	3D	idle walk windup attack hit death sleep	20261231_헌터필드_3D-성벽-3.zip	1HVGwLbAq5pel37CZoZgPg7C7toe8fw9T	hangseokemail-spec.github.io@eb877ff2:city-monster/m3d/m21.glb	직접 만듦			원래 색에 0.62, 0.57, 0.62를 곱해 낮춤. 게임 안 키 0.86
 hunter-m30	가시두더지	헌터 필드	몬스터	성벽	쓰는 중	3D	idle walk windup attack hit death sleep	20261231_헌터필드_3D-성벽-4.zip	1infAzM7kBk2sURKqIUFb8jLfH0-ULFvU	hangseokemail-spec.github.io@eb877ff2:city-monster/m3d/m30.glb	직접 만듦			
 hunter-castle	성벽 무대	헌터 필드	장비와 소품	성벽	쓰는 중	3D		20261231_헌터필드_3D-성벽-5.zip	11K01fVoV3rH1bNduRp4TSeML4iAcgSih	hangseokemail-spec.github.io@6555b19a:city-monster/m3d/castle.glb	직접 만듦			
+gugu-ssukssak-moves	쓱싹 새 동작	구구탑	동작	5층 학교	쓰는 중	3D	walk taunt joy down	20261231_구구탑_3D-5층대장동작-2.zip	1bPjCowWNM5ZBSeEftYuELd0kqrHFpMmh	gugutop@7a62103:next3d/assets/f5m/ssukssak.js	직접 만듦		gugu-ssukssak	
