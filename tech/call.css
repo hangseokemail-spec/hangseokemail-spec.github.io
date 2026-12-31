@@ -17,7 +17,14 @@ aside table{width:100%;border-collapse:collapse;font-size:14px;margin-bottom:var
 #gate{margin:auto;width:min(320px,calc(100vw - 32px));display:grid;gap:var(--space-3)}#gate[hidden],main[hidden],#gate [hidden]{display:none}#gate p{margin:0;color:var(--mute);font-size:14px}
 #gate input,#gate button{height:48px;border-radius:var(--radius-control);font:inherit}#gate input{border:1px solid var(--line);padding:0 14px;background:var(--card)}#gate button{background:var(--ink);color:var(--card);font-weight:600;text-align:center}
 @media(max-width:999px){body{height:auto;min-height:100dvh}.two{grid-template-columns:1fr}.grid{grid-auto-rows:210px;grid-template-rows:none}aside{display:grid;grid-template-columns:1fr 1fr;overflow:visible}aside section:first-child{grid-row:span 2}.bar{flex-wrap:wrap}}
-@media(max-width:600px){.c.call .d s{display:none}.grid{grid-auto-rows:170px}aside{display:flex}.stamp{width:100%;order:5;white-space:normal}nav a{min-width:40px}.c.call .d{font-size:13px;letter-spacing:-.03em}.bar .r{margin-left:auto}}
-@media(max-width:600px){.grid{grid-auto-rows:196px}.c.call .t{flex-wrap:wrap;row-gap:4px}.c.call .t b{flex:1 0 100%}.c.call .t .tag{margin-left:0}}
+@media(max-width:600px){.grid{grid-auto-rows:170px}aside{display:flex}.stamp{width:100%;order:5;white-space:normal}nav a{min-width:40px}.c.call .d{font-size:13px;letter-spacing:-.03em}.bar .r{margin-left:auto}}
+@media(max-width:600px){.grid{grid-auto-rows:212px}}
 @media(max-width:359px){.grid{grid-template-columns:1fr}}
 .c.call .t b.ln{letter-spacing:-.01em}
+:root{--near-c:#6d675b}
+.odds{flex:none;margin:0 0 var(--space-3);font-size:15px;color:var(--mute)}.odds b{color:var(--ink)}
+.c.not{background:transparent;border-style:dashed}
+.few{display:flex;flex-direction:column;gap:var(--space-3);min-height:0}.few h2{font-size:20px;margin-top:var(--space-2)}
+@media(max-width:600px),(min-width:1000px) and (max-width:1199px){.c.call .v{display:grid;grid-template-columns:1fr;gap:0}.c.call .v span{display:flex;justify-content:space-between}}
+@media(max-width:600px){.c.not .t:has(.ln){flex-wrap:wrap}.c.not .t .ln{flex:1 0 100%}.few .grid{flex:none}.c.call .t b{font-size:15px}}
+@media(max-width:600px){.c.call .tag s{display:none}.c.call .t b.ln{font-size:14px;letter-spacing:-.03em;word-spacing:.06em}}

@@ -104,14 +104,15 @@
   const pct = v => sg(Math.round(v * 1000) / 10), dirc = v => cl(Math.round(v * 1000));
   function callNow(c) {
     const q = c.ret == null && TechLive.get(c.t), p = q ? q.p : cur.px;
+    if (c.ret == null && !c.buy) return `${day(cur.asof)} 종가 ${usd(cur.px)}, 매수선은 다음 장 시가로 정합니다`;
     return c.ret != null ? `${day(c.sell)} 종가로 채점, <b class="${dirc(c.ret)}">${pct(c.ret)}</b> ${c.win ? '맞음' : '틀림'}` : `${q ? `지금 ${usd(p)}` : `${day(cur.asof)} 종가 ${usd(p)}`}, 매수선보다 <b class="${dirc(p / c.line - 1)}">${pct(p / c.line - 1)}</b>${q ? `<small>${TechLive.when(q.at)} 시세(토스증권, 야후)</small>` : ''}`;
   }
-  const callBox = c => `<div class="callbox"><p class="turn">${day(c.d)} 종가에 나온 콜. ${c.ret == null ? (c.left ? c.left + '거래일 뒤 채점' : '채점 중') : '채점 끝'}<span id="callnow">${callNow(c)}</span></p><ul>${c.why.map(w => `<li>${esc(w)}</li>`).join('')}<li>지난 시험에서는 이런 날 산 회사의 ${c.prob}%가 한 달 뒤 비용을 빼고도 올랐습니다.</li></ul><a href="call.html">다른 콜 보기</a></div>`;
+  const callBox = c => `<div class="callbox"><p class="turn">${day(c.d)} 종가에 나온 콜. ${c.ret == null ? (c.left ? c.left + '거래일 뒤 채점' : '채점 중') : '채점 끝'}<span id="callnow">${callNow(c)}</span></p><ul>${c.why.map(w => `<li>${esc(w)}</li>`).join('')}<li>지난 시험에서는 이런 날 산 회사의 ${c.prob}%가 한 달 뒤 올랐고, 같은 날 아무 회사나 샀어도 ${calls.same}%가 올랐습니다.</li></ul><a href="call.html">다른 콜 보기</a></div>`;
 
   const gap = (v, u) => '<span class="nb">' + (v > 0 ? '+' : v < 0 ? '−' : '') + Math.round(Math.abs(v)) + u + '</span>';   // 이익 예상은 90일, 주가는 석 달 동안 S&P 500과 견준 차이(core/radar/gap.py)
   function page() {
     const o = cur, C = callOf(o); G = null;
-    $('#main').innerHTML = `<div class="top"><div><div class="who">${esc(o.n)}${o.n === o.t ? '' : `<small>${esc(o.t)}</small>`}</div><h2 class="now">${C ? `연습 매수 콜<em>과거 ${C.prob}%${calls.sample ? ', 견본' : ', 시험 중'}</em>` : HOLD}</h2></div><div class="px"><b>${usd(o.px)}</b><span class="${cl(o.chg)}">${ar(o.chg)}</span></div></div>
+    $('#main').innerHTML = `<div class="top"><div><div class="who">${esc(o.n)}${o.n === o.t ? '' : `<small>${esc(o.t)}</small>`}</div><h2 class="now">${C ? `연습 매수 콜<em>${calls.sample ? '견본' : '시험 중'}</em>` : HOLD}</h2></div><div class="px"><b>${usd(o.px)}</b><span class="${cl(o.chg)}">${ar(o.chg)}</span></div></div>
 ${C ? callBox(C) : `<p class="turn">${esc(o.say)}</p>`}<p class="say"${C ? ' hidden' : ''}>시험을 통과한 매수, 매도 규칙이 아직 없습니다${week ? week.t === o.t ? `<a class="wk" href="/radar/v3/#f5-gap">이익 예상 ${gap(week.eps, '%')}인데 주가 ${gap(week.rel, '%p')}</a>` : `<a class="wk" href="#${esc(week.t)}">이번 주 살필 회사 ${esc(week.n)}, 예상 ${gap(week.eps, '%')}인데 주가 ${gap(week.rel, '%p')}</a>` : ''}</p>
 <div class="bar"><div class="seg" id="span">${Object.keys(SPAN).map(k => `<button type="button" aria-pressed="${k === span}">${k}</button>`).join('')}</div><div class="seg" id="kind"><button type="button" aria-pressed="${!candle}">선</button><button type="button" aria-pressed="${candle}">봉</button></div><button type="button" id="ind">보조지표</button><div class="read" aria-live="off"></div></div>
 <ul id="notes"></ul><button type="button" id="more-notes" aria-controls="notes" aria-expanded="false" hidden>더 보기</button>
@@ -278,9 +279,9 @@ ${C ? callBox(C) : `<p class="turn">${esc(o.say)}</p>`}<p class="say"${C ? ' hid
     EX.forEach(x => { s += `<path d="M0 ${Y(x[1]).toFixed(1)}H${X1}" stroke="${tone('y')}" stroke-dasharray="1 4"/>` });
     // 매수선: 콜 다음 날 시가. 산 날부터 색을 깔고 세로줄을 긋는다
     if (CL) {
-      const y = Y(CL.line).toFixed(1); let i = CL.buy ? t.findIndex(d => d >= CL.buy) : N - 1;
+      const y = Y(CL.line).toFixed(1); const i = CL.buy ? t.findIndex(d => d >= CL.buy) : -1;
       if (i >= 0) { const e = CL.sell ? t.findIndex(d => d >= CL.sell) : N - 1, x = (i * w).toFixed(1); s += `<rect x="${x}" y="${PT}" width="${((e < 0 ? N : e + 1) * w - i * w).toFixed(1)}" height="${PB - PT}" fill="var(--s0)" opacity=".08"/><path d="M${x} ${PT}V${PB}" stroke="var(--s0)"/>` }
-      s += `<path id="buyline" d="M0 ${y}H${X1}" stroke="var(--s0)" stroke-width="2"/>`;
+      const x0 = (Math.max(0, i) * w).toFixed(1); if (CL.buy) s += `<path d="M0 ${y}H${x0}" stroke="var(--s0)" stroke-width="1.5" opacity=".8"/><path id="buyline" d="M${x0} ${y}H${X1}" stroke="var(--s0)" stroke-width="4"/>`;
     }
     if (ind.has('m')) s += line(I.m, tone('m')); if (ind.has('e')) s += line(I.e, tone('e'));
     if (ind.has('b')) s += `<g opacity=".75">${line(B, tone('b'), 1.6)}</g>`; if (ind.has('a')) s += line(A, tone('a'), 1.4, '5 4');
@@ -322,7 +323,7 @@ ${C ? callBox(C) : `<p class="turn">${esc(o.say)}</p>`}<p class="say"${C ? ' hid
     // 오른쪽 이름표. 겹치면 아래위로 벌린다
     const z = N - 1, on = (k, v, w) => ind.has(k) && v ? [[v, w + short(v), tone(k), '']] : [];
     // 자리가 모자라면 뒤의 것부터 뺀다. 뺀 값도 위의 글에는 있다
-    const tg = [[o.px, usd(o.px), 'var(--ink)', 'tag'], ...(CL ? [[CL.line, '매수선 ' + short(CL.line), 'var(--s0)', '']] : []), ...on('b', B[z], '200일선 '), ...on('a', A[z], '50일선 '), ...on('m', I.m[z], '20일선 '), ...on('e', I.e[z], '150일선 '), ...on('u', I.u[z], '밴드 위 '), ...on('u', I.u[z] && 2 * I.m[z] - I.u[z], '밴드 아래 '), ...EX.map(x => [x[1], x[0] + short(x[1]), tone('y'), ''])].filter(x => x[0]).slice(0, Math.max(3, Math.floor((PB - PT) / 17))).map(x => ({ y: Y(x[0]), at: Y(x[0]), s: x[1], c: x[2], k: x[3] })).sort((a, b) => a.y - b.y);
+    const tg = [[o.px, usd(o.px), 'var(--ink)', 'tag'], ...(CL?.buy ? [[CL.line, '매수선 ' + short(CL.line), 'var(--s0)', '']] : []), ...on('b', B[z], '200일선 '), ...on('a', A[z], '50일선 '), ...on('m', I.m[z], '20일선 '), ...on('e', I.e[z], '150일선 '), ...on('u', I.u[z], '밴드 위 '), ...on('u', I.u[z] && 2 * I.m[z] - I.u[z], '밴드 아래 '), ...EX.map(x => [x[1], x[0] + short(x[1]), tone('y'), ''])].filter(x => x[0]).slice(0, Math.max(3, Math.floor((PB - PT) / 17))).map(x => ({ y: Y(x[0]), at: Y(x[0]), s: x[1], c: x[2], k: x[3] })).sort((a, b) => a.y - b.y);
     const gap = 17; for (let r = 0; r < 60; r++) for (let j = 1; j < tg.length; j++) { const e = gap - (tg[j].y - tg[j - 1].y); if (e > .1) { tg[j].y += e / 2; tg[j - 1].y -= e / 2 } }
     tg.forEach((q, j) => { q.y = Math.max(q.y, j ? tg[j - 1].y + gap : PT + 6) }); for (let j = tg.length - 1; j >= 0; j--) tg[j].y = Math.min(tg[j].y, j < tg.length - 1 ? tg[j + 1].y - gap : PB - 2);
     // 이름표가 제 값에서 밀려나면 가는 선으로 잇는다
@@ -396,7 +397,7 @@ ${C ? callBox(C) : `<p class="turn">${esc(o.say)}</p>`}<p class="say"${C ? ' hid
     if (keep('call') !== '1') return;
     fetch('/api/radar/tech', { cache: 'no-store' }).then(r => r.ok ? r.json() : null).then(j => {
       if (!j?.tech) return;
-      calls = j.tech.calls; calls.sample = j.tech.sample; if (cur && callOf(cur)) page();
+      calls = j.tech.calls; calls.sample = j.tech.sample; calls.same = j.tech.rules.D2.same[2]; if (cur && callOf(cur)) page();
       TechLive.watch([...new Set(calls.filter(c => c.ret == null).map(c => c.t))], () => { const c = cur && callOf(cur), e = $('#callnow'); if (c && e) e.innerHTML = callNow(c) });
     }).catch(() => {});
   }
