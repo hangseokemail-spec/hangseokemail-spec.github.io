@@ -6,14 +6,6 @@
  "state": "pending",
  "why": "",
  "lines": [
-  "19:56 CPU 100.0% · 남은 메모리 9.1GB · 그래픽 0% · 그 밖 51% · chrome 17% · blender 12% · webkit 3% · claude 1%",
-  "daily webkit: 끝 코드 0 · 53초",
-  "19:58 CPU 100.0% · 남은 메모리 8.2GB · 그래픽 0% · 그 밖 46% · blender 17% · chrome 12% · node 10% · python 6%",
-  "20:00 CPU 100.0% · 남은 메모리 8.1GB · 그래픽 0% · 그 밖 45% · chrome 25% · node 11% · webkit 6% · claude 0%",
-  "20:02 CPU 100.0% · 남은 메모리 8.5GB · 그래픽 8% · 그 밖 26% · chrome 25% · webkit 23% · blender 16% · git 1%",
-  "20:04 CPU 99.5% · 남은 메모리 9.3GB · 그래픽 0% · chrome 27% · 그 밖 25% · webkit 14% · codex 0%",
-  "fund chromium 1/2: 끝 코드 0 · 564초",
-  "20:07 CPU 96.7% · 남은 메모리 7.7GB · 그래픽 5% · 그 밖 31% · chrome 26% · blender 10% · codex 8% · webkit 8%",
   "tech chromium: 끝 코드 0 · 876초",
   "20:09 CPU 100.0% · 남은 메모리 7.9GB · 그래픽 11% · 그 밖 34% · chrome 14% · webkit 14% · blender 12% · python 7%",
   "20:11 CPU 100.0% · 남은 메모리 9.1GB · 그래픽 2% · 그 밖 34% · webkit 17% · chrome 15% · python 7% · claude 6%",
@@ -65,6 +57,14 @@
   "pb webkit 3/4: 끝 코드 0 · 738초",
   "brief chromium 2/6: 끝 코드 0 · 130초",
   "brief chromium 4/6: 끝 코드 0 · 111초",
-  "brief chromium 3/6: 끝 코드 0 · 126초"
+  "brief chromium 3/6: 끝 코드 0 · 126초",
+  "21:03 CPU 100.0% · 남은 메모리 7.8GB · 그래픽 10% · 그 밖 42% · webkit 19% · blender 11% · chrome 8% · git 4%",
+  "brief chromium 6/6: 끝 코드 0 · 87초",
+  "brief chromium 5/6: 끝 코드 0 · 105초",
+  "21:05 CPU 100.0% · 남은 메모리 9.4GB · 그래픽 4% · webkit 33% · 그 밖 22% · blender 19% · python 8% · claude 3%",
+  "pb webkit 4/4: 끝 코드 0 · 702초",
+  "21:07 CPU 99.5% · 남은 메모리 10.2GB · 그래픽 12% · webkit 46% · 그 밖 23% · python 8% · blender 8% · codex 3%",
+  "brief webkit 2/6: 끝 코드 0 · 186초",
+  "brief webkit 1/6: 끝 코드 0 · 207초"
  ]
 }
