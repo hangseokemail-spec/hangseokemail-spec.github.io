@@ -198,6 +198,41 @@ def one(yf, t):
     return r
 
 
+CHUNK = 100      # S&P 500 나머지는 100종목마다 받는 프로세스를 새로 띄운다. 한 프로세스로 370종목을 받으면 메모리가 1100MB를 넘어 끊긴다(12/31)
+ONE_SEC = 120    # 한 종목이 이 시간 안에 안 오면 그 프로세스를 버리고 다음 종목으로
+
+
+def _one_child(t):
+    import yfinance as yf
+    try:
+        return one(yf, t), None, None
+    except Exception as e:  # noqa: BLE001 — 예외 객체는 프로세스 사이로 못 넘길 수 있어 글로 넘긴다
+        return None, f'{type(e).__name__}: {str(e)[:80]}', safe_fail(e)
+
+
+class Chunked:
+    """받기를 딴 프로세스에 맡기고 size종목마다 새로 띄운다(쌓인 메모리를 돌려받음)."""
+
+    def __init__(self, size=CHUNK, wait=ONE_SEC, fn=_one_child):
+        self.size, self.wait, self.fn, self.pool = size, wait, fn, None
+
+    def get(self, t):
+        import multiprocessing as mp
+        if self.pool is None:
+            self.pool = mp.get_context('spawn').Pool(1, maxtasksperchild=self.size)
+        try:
+            return self.pool.apply_async(self.fn, (t,)).get(self.wait)
+        except mp.TimeoutError:
+            self.close()
+            return None, f'TimeoutError: {self.wait}초', f'TimeoutError: {self.wait}초'
+
+    def close(self):
+        if self.pool is not None:
+            self.pool.terminate()
+            self.pool.join()
+            self.pool = None
+
+
 def pool_px(tickers):
     """현재가는 공동 시세 풀 마지막 종가(야후에 또 묻지 않음).
     한 종목씩 읽고 마지막 줄만 남긴다. 370종목의 전체 기록을 한꺼번에 들면 1.1GB를 넘어 실행기가 끊는다(12/31 새벽 두 번)."""
@@ -295,6 +330,10 @@ def run(hub, mx=140, gap=3.0, tickers=None, which='main', max_sec=None):
         return 0
     px = pool_px(syms)
     data, fail, streak = {}, [], 0
+    child = Chunked() if which == 'sp500' else None
+    if child:   # 중간에 멈춰도 다음 회차에 이어지게 받은 지 오래된(또는 없는) 종목부터
+        had = old_rows(hub, which)
+        syms = sorted(syms, key=lambda t: str((had.get(t) or {}).get('got') or ''))
     for i, t in enumerate(syms):
         if max_sec and time.time() - t0 > max_sec:   # 실행기 제한 전에 받은 것까지 쓰고 끝냄
             print(f'시간 상한 {max_sec}초 — {i}/{len(syms)}에서 멈추고 받은 것만 씀')
@@ -302,7 +341,17 @@ def run(hub, mx=140, gap=3.0, tickers=None, which='main', max_sec=None):
         if i:
             time.sleep(gap)
         try:
-            r = one(yf, TWIN.get(t, t))
+            if child:
+                r, err, safe = child.get(TWIN.get(t, t))
+                if err:
+                    fail.append([t, safe])
+                    streak = streak + 1 if ('RateLimit' in err or '429' in err or 'Too Many' in err) else 0
+                    if streak >= 3:
+                        print('야후 429가 3번 이어짐 — 그날은 여기서 멈춤')
+                        break
+                    continue
+            else:
+                r = one(yf, TWIN.get(t, t))
             if t in TWIN:
                 r['price_targets'], r['twin'] = {}, TWIN[t]
             if not any(r[k] for k in ('eps_trend', 'eps_revisions', 'earnings_estimate')):
@@ -321,6 +370,8 @@ def run(hub, mx=140, gap=3.0, tickers=None, which='main', max_sec=None):
             if streak >= 3:
                 print('야후 429가 3번 이어짐 — 그날은 여기서 멈춤')
                 break
+    if child:
+        child.close()
     today = now_kst().strftime('%Y-%m-%d')
     old = old_rows(hub, which)
     skip = {'OPENAI', 'XAI'}      # 비상장이라 추정치가 없다

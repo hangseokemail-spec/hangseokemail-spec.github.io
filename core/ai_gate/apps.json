@@ -18,6 +18,7 @@
                  "/openai/v1/embeddings": ["text-embedding-3-small"],
                  "/openai/v1/responses": ["gpt-6.3-astra"]
                 }},
+  "credit":    {"on": true, "users": ["seoks"], "engines": ["claude", "openai"], "month_usd": 480, "day_usd": 120, "day_calls": 900, "allowed_models_by_path": {"/openai/v1/responses": ["gpt-6.3-astra"], "/v1/messages": ["judge"]}, "why": "곧 사라질 크레딧을 두고두고 남는 일에(12/31 20:45 석스님). 하루 몫은 core/agents/ask_credit.py가 정하고 여기는 넘침 막기. 부를 때 x-seoks-app: credit"},
   "hq":        {"on": true, "users": ["seoks", "root"], "default": true, "engines": ["claude", "openai", "google"], "month_usd": 10, "day_calls": 100}
  },
  "prices": {
