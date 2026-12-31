@@ -2,7 +2,7 @@ name: 다른 AI 검토 문
 # 로그인, 개인 기록, 자료 구조, 돈을 건드리는 PR은 만든 AI가 아닌 다른 AI가 본 뒤에 합친다(1/1 석스님 "가져오면 좋을것은 반영하자").
 # 걸리지 않는 PR은 몇 초 만에 「해당 없음」으로 끝난다. 검토는 서버 작업 pair-review가 한다. 규칙과 급할 때 여는 법은 core/review/README.md
 on:
-  pull_request_target:
+  pull_request:      # pull_request_target은 2026-12-02부터 깃허브가 공개 저장소에서 막는다
     types: [opened, reopened, synchronize, ready_for_review, edited]
 permissions:
   contents: write        # 초안으로 돌리기에 필요
@@ -16,8 +16,9 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 3
     steps:
-      - uses: actions/checkout@v4      # main의 코드만 돌린다. PR의 코드는 받지 않는다
+      - uses: actions/checkout@v4      # 고르는 규칙은 main의 것만 쓴다
         with:
+          ref: main
           sparse-checkout: core/review
       - env:
           GITHUB_TOKEN: ${{ github.token }}
