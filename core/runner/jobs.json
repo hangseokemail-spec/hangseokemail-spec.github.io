@@ -2254,7 +2254,7 @@
    "name": "credit-work",
    "lane": "seoks",
    "repo": "seoks-ledger",
-   "own_clone": "scredit",
+   "own_clone": "sask",
    "own_why": "물음이 공용 사본 잠금을 쥐지 않게",
    "where": "server",
    "where_why": "서버 AI 통로(127.0.0.1:8860)가 서버에만",
