@@ -1,33 +1,7 @@
 {
  "about": "신호줄 감시(서버 signal-watch) 편지 상태 — core/signal/README.md",
- "updated": "2026-12-31T09:02:05+09:00",
+ "updated": "2026-12-31T09:06:58+09:00",
  "letters": {
-  "core/signal/hq/inbox/20261227-1011-gemchat-결과.md": {
-   "app": "hq",
-   "status": "deferred",
-   "at": "2026-12-27T10:13:29+09:00",
-   "not_before": "2026-12-28T20:00:00+09:00",
-   "note": "계정 B 쉼 창"
-  },
-  "core/b/inbox/20261227-1012-깊이읽기-되짚기-2026-W52.md": {
-   "app": "b",
-   "status": "deferred",
-   "at": "2026-12-27T10:13:29+09:00",
-   "not_before": "2026-12-28T20:00:00+09:00",
-   "note": "계정 B 쉼 창"
-  },
-  "core/signal/finance/inbox/20261227-1032-gpt-bb-risk-review.md": {
-   "app": "finance",
-   "status": "no-route",
-   "at": "2026-12-27T10:34:39+09:00"
-  },
-  "core/signal/hq/inbox/20261227-1034-받는길없음.md": {
-   "app": "hq",
-   "status": "deferred",
-   "at": "2026-12-27T10:36:42+09:00",
-   "not_before": "2026-12-28T20:00:00+09:00",
-   "note": "계정 B 쉼 창"
-  },
   "core/signal/hq/inbox/20261227-1105-자리밀림.md": {
    "app": "hq",
    "status": "deferred",
@@ -503,6 +477,32 @@
    "again": "2026-12-31T09:02:05+09:00",
    "not_before": "2026-12-31T09:02:30+09:00",
    "note": "5분 간격"
+  },
+  "core/signal/finance/inbox/20261231-0903-노선도-점검-빠짐.md": {
+   "app": "finance",
+   "status": "no-route",
+   "at": "2026-12-31T09:06:58+09:00"
+  },
+  "core/signal/hq/inbox/20261231-0903-노선도-점검-빠짐.md": {
+   "app": "hq",
+   "status": "deferred",
+   "at": "2026-12-31T09:06:58+09:00",
+   "not_before": "2026-12-31T09:07:05+09:00",
+   "note": "5분 간격"
+  },
+  "core/signal/hq/inbox/20261231-0904-b-결과.md": {
+   "app": "hq",
+   "status": "deferred",
+   "at": "2026-12-31T09:06:58+09:00",
+   "not_before": "2026-12-31T09:07:05+09:00",
+   "note": "5분 간격"
+  },
+  "core/b/inbox/20261231-1205-B예약-금융멈춤-확인.md": {
+   "app": "b",
+   "status": "deferred",
+   "at": "2026-12-31T09:06:58+09:00",
+   "not_before": "2026-12-31T12:05:00+09:00",
+   "note": "일감 '할 때'"
   }
  }
 }
