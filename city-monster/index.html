@@ -605,8 +605,9 @@ body:has(#pause[style*="flex"]) #toast{visibility:hidden}
 #game.ink #hand i+i{background-image:url(img/ink/hand2.webp);opacity:0}#game.ink #hand.fire i{opacity:0}#game.ink #hand.fire i+i{opacity:1}
 #game.ink.dead #hand{display:none}
 #game.ink .mon[data-st=wet] .stl{border-radius:0;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 200'%3E%3Cpath d='M40 40q9 13 9 19a9 9 0 0 1-18 0q0-6 9-19z' fill='%2352c4ec' stroke='%23120f14' stroke-width='3'/%3E%3Cpath d='M36 58q0 5 4 6' stroke='%23fff' stroke-width='3' fill='none'/%3E%3Cpath d='M150 28q9 13 9 19a9 9 0 0 1-18 0q0-6 9-19z' fill='%2352c4ec' stroke='%23120f14' stroke-width='3'/%3E%3Cpath d='M146 46q0 5 4 6' stroke='%23fff' stroke-width='3' fill='none'/%3E%3Cpath d='M92 84q9 13 9 19a9 9 0 0 1-18 0q0-6 9-19z' fill='%2352c4ec' stroke='%23120f14' stroke-width='3'/%3E%3Cpath d='M88 102q0 5 4 6' stroke='%23fff' stroke-width='3' fill='none'/%3E%3Cpath d='M28 112q9 13 9 19a9 9 0 0 1-18 0q0-6 9-19z' fill='%2352c4ec' stroke='%23120f14' stroke-width='3'/%3E%3Cpath d='M24 130q0 5 4 6' stroke='%23fff' stroke-width='3' fill='none'/%3E%3Cpath d='M168 104q9 13 9 19a9 9 0 0 1-18 0q0-6 9-19z' fill='%2352c4ec' stroke='%23120f14' stroke-width='3'/%3E%3Cpath d='M164 122q0 5 4 6' stroke='%23fff' stroke-width='3' fill='none'/%3E%3C/svg%3E") center/100% 100% no-repeat}
-#bArt{display:none}#bIntro.inkI #bVid{display:none}#bIntro.inkI #bArt{display:block;position:absolute;inset:0;background:#0d1a24 36% 50%/cover no-repeat;transform-origin:36% 50%;animation:inkIn 3.6s cubic-bezier(.12,.8,.3,1) both}@keyframes inkIn{0%{transform:scale(1.5)}14%{transform:scale(1.02)}17%{transform:scale(1.05) translateY(1%)}20%{transform:scale(1.02)}100%{transform:scale(1.09)}}
+#bArt{display:none}#bIntro.inkI #bVid{display:none}#bIntro.inkI #bArt{display:block;position:absolute;inset:0;background:#0d1a24 47% 50%/cover no-repeat;transform-origin:47% 50%;animation:inkIn 3.6s cubic-bezier(.12,.8,.3,1) both}@keyframes inkIn{0%{transform:scale(1.5)}14%{transform:scale(1.02)}17%{transform:scale(1.05) translateY(1%)}20%{transform:scale(1.02)}100%{transform:scale(1.09)}}
 #bIntro.inkI .bCap{background:#2b2530;border:3px solid #120f14;box-shadow:0 0 0 2px #fff1d0,0 5px 0 2px rgba(10,6,12,.6);border-radius:9px 14px 8px 15px}#bIntro.inkI .bCap b{color:#ffb84a}#bIntro.inkI .bWarn{animation:none;color:#fff1d0;text-shadow:none;paint-order:stroke;-webkit-text-stroke:7px #120f14}
+@media(max-height:500px) and (orientation:landscape){#bIntro.inkI #bArt{background-position:50% 22%}#bIntro.inkI .bCap{left:12px;right:auto;bottom:12px;width:44%;max-width:44%;padding:8px 14px}}
 @media(prefers-reduced-motion:reduce){#bIntro.inkI #bArt{animation:none}}
 #game.ink .w,#game.ink .sk{background:none!important;border:0;box-shadow:none;overflow:visible;filter:drop-shadow(0 4px 0 rgba(10,6,12,.55))}
 #game.ink .w>svg,#game.ink .sk>svg{display:none}#game.ink .w .ic,#game.ink .sk .ic{display:block;position:absolute;inset:-6%;width:112%;height:112%;max-width:none;object-fit:contain}
@@ -1279,6 +1280,7 @@ function place(e){const W=innerWidth,H=innerHeight,a=e.anc;let x,y,size;
  size*=e.appr*(e.m.act==='sniper'&&a.kind!=='f3d'?.7:1)*(e.mini?.6:1)*(e.adv??1);if(a.kind!=='f3d'){x+=e.ox;y+=e.oy;
   if(e.kx||e.ky){const edge=Math.min(size*.38,W*.4),dx=e.kx||0,dy=e.ky||0;
    x+=clamp(dx,Math.min(0,edge-x),Math.max(0,W-edge-x));y+=Math.max(dy,Math.min(0,edge-y))}}
+ if(e.boss&&a.kind==='dir'&&H<=500){size=Math.min(size,H*.56);y=Math.max(y,119+size*.2)} // 누운 휴대폰: 보스 얼굴이 체력 막대에 가리지 않게
  return{x,y,size}}
 
 // --- 행동 패턴 ---
@@ -1880,8 +1882,8 @@ function drawRadar(){const R=$('radar');let h='';for(const e of mons){if(e.dying
  h+=`<i class="${(e.adv??0)>1.5?'near':''}" style="left:${42+Math.sin(a)*r}px;top:${42-Math.cos(a)*r}px${e.boss?';background:#ffd23f;width:14px;height:14px':''}"></i>`}R.innerHTML=h}
 function moveScars(){const n0=gnow();scars=scars.filter(q=>q.t>n0);for(const q of scars){q.el.style.left=innerWidth/2+ang(q.az,camH())/FX*innerWidth+'px';q.el.style.top=innerHeight/2-(q.e-(beta-90))/FY*innerHeight+'px'}}
 function drawPano(){const W=innerWidth,H=innerHeight,pw=W*360/FX,ph=H*180/FY,p=$('pano');
- // 새 그림 배경: 창 모양에 맞는 한 바퀴 그림을 고르고, 지평선(그림의 51.5%)을 화면 41%에 두어 몬스터 발이 땅에 닿게
- if(INK.field[G.field]){const tall=pw/H<4,h=Math.max(H*(tall?1.85:1.7),pw/(tall?2:4)),y=clamp(H*.41-h*.515+(beta-90)/FY*H,H-h,0),u=`url(img/ink/pano_${G.field}${tall?'_p':''}.webp)`;
+ // 새 그림 배경: 창 모양에 맞는 한 바퀴 그림을 고르고, 지평선(그림의 52%쯤)을 화면 41%에 두어 몬스터 발이 땅에 닿게
+ if(INK.field[G.field]){const tall=pw/H<4,h=Math.max(H*(tall?1.85:1.7),Math.min(pw/(tall?2:4),H*2.1)),y=clamp(H*.41-h*(tall?.515:.522)+(beta-90)/FY*H,H-h,0),u=`url(img/ink/pano_${G.field}${tall?'_p':''}.webp)`;
   if(p.dataset.u!==u){p.dataset.u=u;p.style.backgroundImage=u}p.style.backgroundSize=`${pw}px ${h}px`;p.style.backgroundPosition=`${W/2-(camH()/360)*pw}px ${y}px`;return}
  p.dataset.u='';
  p.style.backgroundSize=`${pw}px ${ph}px`;p.style.backgroundPosition=`${W/2-(camH()/360)*pw}px ${H/2-ph/2+(beta-90)/FY*H}px`}
