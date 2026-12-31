@@ -45,6 +45,70 @@ def tail(p, n):
         return [f'(못 읽음: {e.__class__.__name__})']
 
 
+def cpu_look(sec=15):
+    """누가 CPU를 쓰나, 구름 쪽이 얼마나 빼앗나(12/31 — 12/30 09:30부터 5초짜리 작업이 80초씩 걸려 줄이 밀림).
+    steal이 크면 버스트 몫(크레딧)이 바닥난 것. 프로그램 이름과 스크립트 파일 이름만 적고 인자는 적지 않는다."""
+    import time
+    tick = os.sysconf('SC_CLK_TCK')
+
+    def snap():
+        tot = list(map(int, open('/proc/stat').readline().split()[1:9]))
+        ps = {}
+        for d in glob.glob('/proc/[0-9]*'):
+            try:
+                raw = open(d + '/stat').read()
+                f = raw[raw.rindex(')') + 2:].split()
+                ps[d[6:]] = (raw[raw.index('(') + 1:raw.rindex(')')], int(f[11]) + int(f[12]))
+            except (OSError, ValueError, IndexError):
+                pass
+        return tot, ps
+
+    def script(pid):
+        try:
+            for a in open(f'/proc/{pid}/cmdline', 'rb').read().decode('utf-8', 'replace').split('\0')[1:4]:
+                if re.fullmatch(r'[\w./-]+\.(py|js|mjs|sh)', a):
+                    return ' ' + os.path.basename(a)
+        except OSError:
+            pass
+        return ''
+
+    out = [f'## 서버가 눌린 정도({sec}초 재기)']
+    try:
+        a, pa = snap()
+        time.sleep(sec)
+        b, pb = snap()
+        d = [y - x for x, y in zip(a, b)]
+        n = sum(d) or 1
+        out.append('- CPU %: ' + ' · '.join(f'{k} {100 * v / n:.1f}' for k, v in zip(('일반', '낮은순위', '시스템', '쉼', '디스크기다림', '인터럽트', '소프트', '빼앗김(steal)'), d)))
+        t0 = list(map(int, open('/proc/stat').readline().split()[1:9]))
+        out.append(f'- 켜진 뒤 모두: 빼앗김 {100 * t0[7] / (sum(t0) or 1):.1f}% · 쉼 {100 * t0[3] / (sum(t0) or 1):.1f}% · 켜진 지 {float(open("/proc/uptime").read().split()[0]) / 86400:.1f}일')
+        out.append('- 부하 ' + open('/proc/loadavg').read().strip() + f' · CPU {os.cpu_count()}개')
+        top = sorted(((v[1] - pa.get(p, (v[0], 0 if p not in pa else v[1]))[1], p, v[0]) for p, v in pb.items()), reverse=True)[:12]
+        out += [f'- {100 * t / tick / sec:.1f}% {name}{script(p)}' for t, p, name in top if t > 0]
+        old = sorted(((v[1], p, v[0]) for p, v in pb.items()), reverse=True)[:12]
+        out += ['- 켜진 뒤 가장 많이 쓴 프로그램(초): ' + ' · '.join(f'{name}{script(p)} {t // tick}' for t, p, name in old)]
+    except (OSError, ValueError, IndexError) as e:
+        out.append(f'- (못 읽음: {e.__class__.__name__})')
+    for k in ('cpu', 'io', 'memory'):
+        try:
+            out.append(f'- 막힘 {k}: ' + ' / '.join(x.strip() for x in open(f'/proc/pressure/{k}')))
+        except OSError:
+            pass
+    try:
+        mem = dict(re.findall(r'(MemTotal|MemAvailable|SwapTotal|SwapFree):\s+(\d+)', open('/proc/meminfo').read()))
+        out.append('- 메모리(MB): ' + ' · '.join(f'{k} {int(v) // 1024}' for k, v in mem.items()))
+    except OSError:
+        pass
+    use = []
+    for f in glob.glob('/sys/fs/cgroup/*/cpu.stat') + glob.glob('/sys/fs/cgroup/*/*/cpu.stat'):
+        try:
+            use.append((int(re.search(r'usage_usec (\d+)', open(f).read())[1]) // 1000000, f.split('/')[-2]))
+        except (OSError, TypeError):
+            pass
+    out += ['- 서비스별 켜진 뒤 CPU 초: ' + ' · '.join(f'{n} {t}' for t, n in sorted(use, reverse=True)[:20]), '']
+    return out
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('--root', default='/srv/seoks')
@@ -58,6 +122,7 @@ def main():
     for f in sorted(glob.glob(os.path.join(A.root, 'state', 'state-*.json'))):
         out.append(f'- {os.path.basename(f)}: {mtime(f)}')
     out.append('')
+    out += cpu_look()
     # 작업실·레이더 API가 새 코드로 다시 켜졌나(12/22 B — 잠금 밖에서 볼 길이 없어서). 시각만, 내용은 안 읽는다
     # 지금 도는 작업 전부(12/23 금융 신선도 — 목록 밖 작업이 허브 잠금을 쥐어 ta-build·regime-daily가 밀린 것을 보려고)
     run = []

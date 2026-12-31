@@ -512,7 +512,7 @@
   {
    "name": "daily-soje",
    "lane": "quick",
-   "priority": 7,
+   "priority": 10,
    "repo": "seoks-ledger",
    "where": "server",
    "stay_server": "소재함이 내보낸 폴더(/var/lib/soje-daily)를 서버에서만 읽음",
@@ -533,12 +533,14 @@
    "timeout_min": 3,
    "own_clone": "map",
    "own_why": "공용 사본 잠금을 기다리지 않게(daily-put과 같음)",
-   "note": "12/31 08:14 석스님 \"매일 이 루틴으로 가자\": 소재함 내보내기(21:00:05)를 비공개 장부 daily/inbox/<날짜>/로 옮기기만. 21:03, 21:06, 21:12 세 번 보고 이미 있으면 바뀐 것이 없어 끝. AI 안 부름"
+   "note": "12/31 08:14 석스님 \"매일 이 루틴으로 가자\": 소재함 내보내기(21:00:05)를 비공개 장부 daily/inbox/<날짜>/로 옮기기만. 21:03, 21:06, 21:12 세 번 보고 이미 있으면 바뀐 것이 없어 끝. AI 안 부름",
+   "starve_min": 10,
+   "starve_why": "12/31: 줄이 90분 밀린 날에도 Seoks Daily의 소재 옮기기(21:03), 물음, 판 놓기(07:00 전)는 맨 앞에서"
   },
   {
    "name": "daily-ask",
    "lane": "codex",
-   "priority": 7,
+   "priority": 10,
    "nice": 15,
    "repo": "seoks-ledger",
    "own_clone": "dask",
@@ -600,12 +602,14 @@
     "TG_API_ID",
     "TG_API_HASH"
    ],
-   "note": "12/31 08:14 석스님 \"매일 이 루틴으로 가자\": 글을 쓰지 않은 AI가 대조하고 교열하는 몫. 비공개 장부 daily/ask/에 물음이 올라오면 답을 옆에 남긴다. 하루 두세 번, 없으면 AI를 부르지 않는다"
+   "note": "12/31 08:14 석스님 \"매일 이 루틴으로 가자\": 글을 쓰지 않은 AI가 대조하고 교열하는 몫. 비공개 장부 daily/ask/에 물음이 올라오면 답을 옆에 남긴다. 하루 두세 번, 없으면 AI를 부르지 않는다",
+   "starve_min": 10,
+   "starve_why": "12/31: 줄이 90분 밀린 날에도 Seoks Daily의 소재 옮기기(21:03), 물음, 판 놓기(07:00 전)는 맨 앞에서"
   },
   {
    "name": "daily-put",
    "lane": "quick",
-   "priority": 8,
+   "priority": 10,
    "repo": "seoks-ledger",
    "where": "server",
    "stay_server": "서버 자료 폴더(/srv/seoks/state/radar-data)에 Seoks Daily 판을 놓음",
@@ -625,7 +629,9 @@
    "late_ok_min": 30,
    "note": "12/31 07:10 석스님 \"내일 창간호를 내줘\": 비공개 장부 daily/latest.json이 바뀌면 잠금 서버(qa_api /radar/daily) 자료 폴더에 놓기만. 시각 예약 없음, AI 안 부름",
    "own_clone": "map",
-   "own_why": "공용 사본 잠금을 기다리지 않게(org-put과 같음)"
+   "own_why": "공용 사본 잠금을 기다리지 않게(org-put과 같음)",
+   "starve_min": 10,
+   "starve_why": "12/31: 줄이 90분 밀린 날에도 Seoks Daily의 소재 옮기기(21:03), 물음, 판 놓기(07:00 전)는 맨 앞에서"
   },
   {
    "name": "dangol-put",
@@ -9115,6 +9121,14 @@
     [
      "02:45",
      "03:30"
+    ],
+    [
+     "05:35",
+     "07:05"
+    ],
+    [
+     "20:40",
+     "21:20"
     ]
    ],
    "not_during_why": "12/31: 03:00 백업이 큰 자리를 못 잡고 09시 뒤로 밀림. 백업이 먼저",
@@ -21262,6 +21276,9 @@
    "from": "05:55",
    "to": "08:45",
    "order": [
+    "daily-put",
+    "daily-soje",
+    "daily-ask",
     "seokonomy-refs",
     "seokonomy-lock",
     "seokonomy-release",
@@ -21422,7 +21439,8 @@
     "prices-daily"
    ],
    "about": "12/10 B 실행기(일감 20261210-0840): 08:20·08:23·08:26 brief-lock이 허브 저장소 잠금을 못 잡아(같은 때 yf-est 등 긴 작업이 허브를 붙듦) 08:30 손 잠금. 화~토, 예상 시간(est_min, 없으면 min(timeout_min, 15분))이 08:20 전에 못 끝날 작업은 그때부터 08:35까지 시작하지 않음(runner.py brief_hold). 브리프 원천·배포·짧은 작업은 allow·4분 이하라 그대로 · 동료 검토(GPT 12/10) 받음: 허브 저장소를 쓰는 작업만, 예상 시간 상한 25분, 08:35에 오늘 판(core/brief/locked/<날짜>.json)이 아직 없으면 09:30까지 3분씩 더 미룸. 원인은 커밋 시각 기준 [추정] · 12/22 A 신선도: 허브를 안 쓰는 작업도 큰 자리면 같은 창에 시작 안 함(seat_hold, false면 예전대로) — etf-us-changes-kick 08:15~08:23이 brief-lock을 3분 밀었음",
-   "max_to": "09:30"
+   "max_to": "09:30",
+   "needs_job": "brief-lock"
   },
   "game_hours_why": "12/11 19:38 석스님 \"아이들 게임은 주말에만 1~2시간 밖에 안해.. 그 정도 메모리를 묶어놓을 이유가 없어\" — 13~21시 700M 묶음을 끔(00:00~00:00 = 게임 시간 없음, 늘 night 한도 1400M). 게임·Caddy·Nova는 seoks-memmode의 oom_score -500 보호로 메모리가 모자라면 본부 작업이 먼저 죽음. 되살리려면 이 칸을 [\"13:00\",\"21:00\"]로",
   "hold_windows": [
@@ -21458,7 +21476,8 @@
     ],
     "locked": "core/seokonomy/locked/{date}.json",
     "locked_days_back": 1,
-    "about": "12/13 W50(일감 20261213-1040): 석코노미 일 06:50 잠금·06:57 공개 앞에 긴 작업이 허브 저장소를 붙들어 12/13 잠금이 18분 밀림 — brief_window와 같은 규칙을 일 06:50 기준으로(예상 시간이 06:50 전에 못 끝날 작업은 07:00까지 안 시작, 07:00에 그 주 판 core/seokonomy/locked/<토>.json이 없으면 07:25까지 3분씩 더). runner.py _window_hold"
+    "about": "12/13 W50(일감 20261213-1040): 석코노미 일 06:50 잠금·06:57 공개 앞에 긴 작업이 허브 저장소를 붙들어 12/13 잠금이 18분 밀림 — brief_window와 같은 규칙을 일 06:50 기준으로(예상 시간이 06:50 전에 못 끝날 작업은 07:00까지 안 시작, 07:00에 그 주 판 core/seokonomy/locked/<토>.json이 없으면 07:25까지 3분씩 더). runner.py _window_hold",
+    "needs_job": "seokonomy-lock"
    }
   ],
   "cron_age_boost": {
@@ -21468,6 +21487,9 @@
    "about": "12/20 a-takeover 금융 연계 점검: 정시 칸이 late_ok_min의 절반(10~240분) 넘게 밀리면 감시·줄세움과 같은 차례(0, 그다음 priority)(runner.py cron_aged) — 12/17~19 2일 37곳 놓침(cron은 감시·뒤잇기 뒤라 자리가 늘 차면 칸이 사라짐). 끄려면 off: true",
    "front_min": 90,
    "front_yield": [
+    "daily-put",
+    "daily-soje",
+    "daily-ask",
     "fresh-gate-brief",
     "brief-precheck",
     "brief-lock",
