@@ -134,8 +134,8 @@ svg .rule{stroke:var(--soft);stroke-width:1;stroke-dasharray:4 4}
   header{flex-wrap:wrap;gap:0 14px;padding-top:max(12px,env(safe-area-inset-top))}
   .long header{position:static}
   .name{font-size:30px}
-  header nav{width:100%;margin:0;gap:24px}
-  header nav a{font-size:18px}
+  header nav{width:100%;margin:0;gap:8px;justify-content:space-between}
+  header nav a{font-size:clamp(14px,4vw,18px);letter-spacing:-.03em}   /* 탭 넷이 320px에서도 한 줄에 */
   main{padding-bottom:88px}
   .front{display:block;height:auto}
   .lead{display:block}

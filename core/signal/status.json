@@ -1,20 +1,7 @@
 {
  "about": "신호줄 감시(서버 signal-watch) 편지 상태 — core/signal/README.md",
- "updated": "2026-12-31T10:51:56+09:00",
+ "updated": "2026-12-31T11:59:07+09:00",
  "letters": {
-  "core/signal/hq/inbox/20261227-1940-노선도-점검-설명밀림.md": {
-   "app": "hq",
-   "status": "deferred",
-   "at": "2026-12-27T19:43:32+09:00",
-   "not_before": "2026-12-28T20:00:00+09:00",
-   "note": "계정 B 쉼 창"
-  },
-  "core/b/inbox/20261228-0910-A한도-fin-cards.md": {
-   "app": "b",
-   "status": "fired",
-   "at": "2026-12-28T09:26:48+09:00",
-   "url": "https://claude.ai/code/cse_01AmPJk5272KN5gHD3FqTFLf"
-  },
   "core/signal/hq/inbox/20261225-2054-b-결과.md": {
    "app": "hq",
    "status": "fired",
@@ -496,6 +483,18 @@
    "at": "2026-12-31T10:51:56+09:00",
    "not_before": "2026-12-31T10:54:56+09:00",
    "note": "수신기 3분 간격"
+  },
+  "core/signal/hq/inbox/20261231-1120-자료실-줍기-멈춤.md": {
+   "app": "hq",
+   "status": "fired",
+   "at": "2026-12-31T11:31:48+09:00",
+   "note": "Actions 예비 신호선이 먼저 깨움"
+  },
+  "core/b/inbox/20261231-1137-A한도-command-pickup.md": {
+   "app": "b",
+   "status": "fired",
+   "at": "2026-12-31T11:59:07+09:00",
+   "note": "Actions 예비 신호선이 먼저 깨움"
   }
  }
 }

@@ -314,9 +314,9 @@
    "where": "server",
    "where_why": "Codex CLI 로그인이 서버에만(evo-find와 같음), 집 PC 꺼짐 — 노선도 스레드가 서버 첫 시험을 부탁",
    "mem_mb": 350,
-   "timeout_min": 100,
+   "timeout_min": 80,
    "cron": [
-    "30 10,14,18,22 * * *"
+    "30 10,14,18 * * *"
    ],
    "cron_why": "12/31 09:56 석스님 '우리가 뭔가를 바꾸면 로직도 알아서 바뀌어서 들어가게' — 하루를 기다리지 않고, finance-map이 새로 볼 것을 due.json에 적으면 바로. 정시는 놓친 것을 줍는 예비",
    "watch": [
@@ -328,10 +328,12 @@
     }
    ],
    "min_gap_min": 40,
+   "starve_min": 120,
+   "starve_why": "12/31 급한 줄이 차 있으면 뒤로만 밀림(10:07에 볼 것이 생겼는데 11:32까지 못 돎). 밤 21:30부터는 Seoks Daily 글쓰기에 아스트라 줄을 비움",
    "max_per_day": 10,
    "not_during": [
     [
-     "04:20",
+     "21:30",
      "08:45"
     ]
    ],
@@ -368,7 +370,7 @@
    "cmd": [
     "mkdir -p ~/.codex && printf 'cli_auth_credentials_store = \"file\"\\n' > ~/.codex/config.toml",
     "python3 \"$RUNNER_TMP/nd/tools/codex_auth.py\" load || echo \"Codex 인증 못 불러옴 — 고침은 다음 회차에\"",
-    "python3 \"$RUNNER_HUB/core/map/daily.py\" run --hub \"$RUNNER_HUB\" --ledger . --repo seoks=\"$RUNNER_TMP/seoks\" --repo top100=\"$RUNNER_TMP/top100\" --repo guru13f=\"$RUNNER_TMP/guru13f\" --minutes 50"
+    "python3 \"$RUNNER_HUB/core/map/daily.py\" run --hub \"$RUNNER_HUB\" --ledger . --repo seoks=\"$RUNNER_TMP/seoks\" --repo top100=\"$RUNNER_TMP/top100\" --repo guru13f=\"$RUNNER_TMP/guru13f\" --minutes 30"
    ],
    "finally": [
     "python3 \"$RUNNER_TMP/nd/tools/codex_auth.py\" save"
@@ -614,7 +616,7 @@
    "where": "server",
    "where_why": "키 없는 공개 원천(FRED, 야후)과 허브 자료만 읽음",
    "cron": [
-    "52 6 * * *",
+    "34 6 * * *",
     "14 8 * * 2-6"
    ],
    "late_ok_min": 60,
@@ -632,7 +634,7 @@
    "timeout_min": 5,
    "own_clone": "map",
    "own_why": "공용 사본 잠금을 기다리지 않게(daily-put과 같음)",
-   "note": "12/31 10:31 석스님 \"유동성과 심리를 확인할 수 있는 정량 데이터들을 잘 엮고 분석해서 한 탭으로 변화를 확인할 수 있게\": 판의 flow 칸을 코드로 계산해 비공개 장부 daily/flow.json에 둔다. 06:52는 미국 마감 자료(macro-us 06:42, macro-more 06:36) 뒤, 08:14는 늦게 온 값을 줍는 회차. 바뀌면 daily-put이 판에 끼운다. AI 안 부름"
+   "note": "12/31 10:31 석스님 \"유동성과 심리를 확인할 수 있는 정량 데이터들을 잘 엮고 분석해서 한 탭으로 변화를 확인할 수 있게\": 판의 flow 칸을 코드로 계산해 비공개 장부 daily/flow.json에 둔다. 06:34(미국 마감 뒤 값이 나오는 때부터 07:00까지 여유)는 미국 마감 자료(macro-us 06:42, macro-more 06:36) 뒤, 08:14는 늦게 온 값을 줍는 회차. 바뀌면 daily-put이 판에 끼운다. AI 안 부름"
   },
   {
    "name": "daily-put",

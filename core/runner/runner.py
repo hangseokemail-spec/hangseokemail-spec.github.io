@@ -828,9 +828,16 @@ def ensure_repo(lane, repo, branch='main', fresh=True, own=None, timeout=1800, k
                 raise RuntimeError(f'{repo}: 못 올린 기록이 원격과 부딪힘 — 사본을 그대로 둠(버리지 않음)')
             say(f'{repo}: 못 올린 커밋 {ahead(d)}개를 원격 위에 다시 얹음')
             return d
-        git(['reset', '-q', '--hard', 'FETCH_HEAD'], cwd=d)
+        to_fetched(d, branch)
         git(['clean', '-qfd'], cwd=d)
     return d
+
+
+def to_fetched(d, branch):
+    """사본을 막 받은 판(FETCH_HEAD)으로. reset --hard와 결과는 같은데, reset은 파일 목록을 통째로 다시 읽어(허브 한 번에 64MB) 디스크를 막는다.
+    checkout은 바뀐 폴더만 읽는다(27MB, 12/31에 잼). 안 되면 예전대로 reset."""
+    if git(['checkout', '-q', '-f', '--no-track', '-B', branch, 'FETCH_HEAD'], cwd=d, check=False, timeout=1800).returncode:
+        git(['reset', '-q', '--hard', 'FETCH_HEAD'], cwd=d)
 
 
 def keep_rebase(d, repo):
@@ -1986,7 +1993,7 @@ def pull_control(force=False):
         h = root('hub')
         drop_stale_locks(h)
         git(['fetch', '-q', '--depth', '1', 'origin', 'main'], cwd=h, timeout=240)
-        git(['reset', '-q', '--hard', 'FETCH_HEAD'], cwd=h)
+        to_fetched(h, 'main')
         open(stamp, 'w').write(now_kst().isoformat())
         sync_requirements(h)
     except Exception as e:
@@ -2817,6 +2824,11 @@ def main():
     ap.add_argument('--jobs', help='작업표 파일(기본: 이 폴더의 jobs.json)')
     ap.add_argument('--now', help='시험용 지금 시각(ISO, 예 2026-12-01T06:35+09:00)')
     A = ap.parse_args()
+    # 사본들이 백업 거울의 객체를 빌려 쓰는데(disk.py share_objects), git이 받을 때마다 거울의 갈래와 PR 천여 개(12/31 허브 1,094개)를 하나씩 디스크에서 읽는다.
+    # 우리 사본은 제 갈래만 보면 되므로 그 훑기를 끈다. 빌린 객체는 그대로 쓴다.
+    os.environ.setdefault('GIT_CONFIG_COUNT', '1')
+    os.environ.setdefault('GIT_CONFIG_KEY_0', 'core.alternateRefsCommand')
+    os.environ.setdefault('GIT_CONFIG_VALUE_0', 'true')
     os.makedirs(root('state'), exist_ok=True)
     if A.dry:
         return cmd_dry()
