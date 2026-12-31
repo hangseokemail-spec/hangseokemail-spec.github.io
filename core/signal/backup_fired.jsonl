@@ -488,3 +488,4 @@
 {"rel": "core/b/inbox/20261231-1320-A한도-twin.md", "at": "2026-12-31T15:07:52+09:00", "app": "b", "status": "fired", "http": 200}
 {"rel": "core/signal/hq/inbox/20261231-1137-안끝남-command-pickup.md", "at": "2026-12-31T15:15:09+09:00", "app": "hq", "status": "fired", "http": 200}
 {"rel": "core/b/inbox/20261231-1507-a-takeover-안전망.md", "at": "2026-12-31T16:15:28+09:00", "app": "b", "status": "fired", "http": 200}
+{"rel": "core/b/inbox/20261231-1537-A한도-command-pickup.md", "at": "2026-12-31T17:21:55+09:00", "app": "b", "status": "fired", "http": 200}
