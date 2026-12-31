@@ -118,7 +118,7 @@ def check_quote(src, card, item):
 
 
 # ---------- 시세 ----------
-def load_px(hub, tk):
+def _px_kept(hub, tk):
     p = os.path.join(hub, 'chart', 'data', 't', f'{tk}.json')
     if os.path.exists(p):
         c = json.load(open(p))['chart']
@@ -133,6 +133,24 @@ def load_px(hub, tk):
             ds.append(x)
         return list(zip(ds, d['c'])), 'Stock 일봉(stock/data/px)'
     return [], None
+
+
+def load_px(hub, tk):
+    """종가. 앞 자료가 멈춘 뒤의 날은 기술적 분석이 매일 셈하는 종가(tech/data/t)로 잇는다(chart-daily가 12/28부터 멈춰 회사 화면이 12/24에 머무름).
+    마지막 날의 값이 두 곳에서 0.5% 넘게 다르면(액면 분할 등) 잇지 않는다."""
+    px, src = _px_kept(hub, tk)
+    p = os.path.join(hub, 'tech', 'data', 't', f'{tk}.json')
+    if not os.path.exists(p):
+        return px, src
+    with open(p, encoding='utf-8') as f:
+        d = json.load(f)['d']
+    new = [(D.date.fromisoformat(t), v) for t, v in zip(d['t'], d['c']) if v]
+    if not px:
+        return new, '기술적 분석 일봉(tech/data/t)'
+    last, v = px[-1]
+    if not v or abs(dict(new).get(last, 0) / v - 1) > .005:
+        return px, src
+    return px + [x for x in new if x[0] > last], src
 
 
 _CAL_HOUR = {}
