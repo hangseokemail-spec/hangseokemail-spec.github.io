@@ -1,33 +1,45 @@
 {
- "at": "2026-12-31T22:50+09:00",
+ "at": "2026-12-31T22:55+09:00",
  "state": "고장",
  "warn_min": 30,
  "alarm_min": 45,
- "waiting": 6,
+ "waiting": 8,
  "late": [
   {
    "job": "finance-map-daily",
    "why": "watch",
    "since": "2026-12-31T18:53+09:00",
-   "min": 236
+   "min": 241
+  },
+  {
+   "job": "report-global",
+   "why": "cron",
+   "since": "2026-12-31T21:20+09:00",
+   "min": 95
   },
   {
    "job": "etf-us-changes",
    "why": "cron",
    "since": "2026-12-31T21:20+09:00",
-   "min": 90
+   "min": 95
   },
   {
    "job": "radar-ko",
    "why": "cron",
    "since": "2026-12-31T21:20+09:00",
-   "min": 90
+   "min": 95
+  },
+  {
+   "job": "polish-daily",
+   "why": "cron",
+   "since": "2026-12-31T21:50+09:00",
+   "min": 65
   },
   {
    "job": "bank-save",
    "why": "queue",
    "since": "2026-12-31T22:20+09:00",
-   "min": 30
+   "min": 34
   }
  ],
  "letter_at": "2026-12-31T21:52+09:00"
