@@ -11,7 +11,7 @@
 .isnow .tile .strip{height:48px;width:100%;margin:4px 0}
 .strip text{font-size:12px;font-weight:600;fill:var(--ink-2)}
 .goal{margin:4px 0;height:48px;display:grid;align-content:center;font-size:14px;line-height:1.5}.goal div{display:flex;justify-content:space-between;gap:var(--space-2)}.goal dt{color:var(--mute)}.goal dd{margin:0;font-weight:600}
-.read .k{display:inline-block;width:14px;height:3px;border-radius:2px;margin:0 5px 0 10px;vertical-align:4px;background:var(--s0)}.read .k.b{background:var(--s3)}
+.read .k{display:inline-block;width:14px;height:3px;border-radius:2px;margin:0 5px 0 10px;vertical-align:4px;background:var(--s0)}.read .k.kb{background:var(--s3)}
 #help table.nt .hd th{color:var(--mute);font-weight:500;border-top:0}
 #help table.nt td,#help table.nt .hd th:not(:first-child){text-align:right;padding-right:0;padding-left:var(--space-2)}
 #help table.nt tr>th:first-child{white-space:normal}
@@ -29,6 +29,7 @@
 @media(max-width:480px){.isnow .tiles{grid-template-columns:1fr 1fr}.isnow .tile:nth-child(2){border-top:0;margin-top:0;border-left:1px solid var(--hair);padding-left:var(--space-3)}.isnow .tile:first-child{padding-right:var(--space-3)}.isnow .tile .strip.dot{display:none}.isnow .tile:nth-child(-n+2) h2{gap:2px}.isnow .tile p{margin-top:0}}
 @media(max-width:374px){.isnow .tile:nth-child(-n+2) h2{flex-wrap:wrap}}
 .isnow .tile .nb{white-space:nowrap}
-/* 계획 화면에서 바로 여는 단추 */
-#plan .ev [data-year]{min-height:44px;margin:-11px 0;font-weight:700;color:var(--ink);text-decoration:underline;text-underline-offset:4px}
+/* 계획 화면 안 */
+.nowlinks{display:flex;flex-wrap:wrap;gap:0 24px}#plan .nowlinks button{min-height:44px;font-size:14px;font-weight:600;text-decoration:underline;text-underline-offset:4px}
 @media(min-width:1000px) and (max-width:1240px){.isnow #chart{min-height:240px}.isnow .bar{row-gap:0}}
+#plan .big:has(.nowlinks) #chart{min-height:180px}@media(max-width:900px){#plan .big:has(.nowlinks) #chart{height:320px}}#plan .big .read .k{display:inline-block}

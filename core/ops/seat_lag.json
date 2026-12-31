@@ -1,22 +1,22 @@
 {
- "at": "2026-12-31T23:14+09:00",
+ "at": "2027-01-01T00:00+09:00",
  "state": "고장",
  "warn_min": 30,
  "alarm_min": 45,
- "waiting": 3,
+ "waiting": 6,
  "late": [
   {
    "job": "finance-map-daily",
    "why": "watch",
    "since": "2026-12-31T18:53+09:00",
-   "min": 261
+   "min": 307
   },
   {
-   "job": "polish-daily",
+   "job": "a-copy-check",
    "why": "cron",
-   "since": "2026-12-31T21:50+09:00",
-   "min": 84
+   "since": "2026-12-31T23:25+09:00",
+   "min": 35
   }
  ],
- "letter_at": "2026-12-31T21:52+09:00"
+ "letter_at": "2026-12-31T23:55+09:00"
 }
