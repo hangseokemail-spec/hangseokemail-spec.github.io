@@ -55,6 +55,8 @@ main{display:flex;flex-direction:column;min-height:0;min-width:0;padding:var(--s
 #chart text{font-size:12px;fill:var(--mute)}
 #cur{pointer-events:none}#chart .band{cursor:pointer}#chart .band text{text-decoration:underline;text-underline-offset:3px}
 #chart text.tag{font-weight:600;font-size:14px}
+.say .wk{color:var(--ink);font-weight:600;text-decoration:underline;text-underline-offset:4px;margin-left:var(--space-4);display:inline-block}.tile p .go{display:block;font-size:14px;line-height:1.45}
+#help .er th{text-align:right;font-variant-numeric:tabular-nums}
 .tiles{display:grid;grid-template-columns:1fr 1fr;margin-top:var(--space-3);border-top:2px solid var(--ink)}
 .tile{padding:var(--space-3) var(--space-6) 0;border-left:1px solid var(--hair);min-width:0;display:grid;grid-template-columns:auto minmax(0,1fr);gap:var(--space-6);align-items:center}
 .tile:first-child{border-left:0;padding-left:0}.tile:last-child{padding-right:0}
@@ -69,7 +71,7 @@ main{display:flex;flex-direction:column;min-height:0;min-width:0;padding:var(--s
 .foot{display:flex;gap:var(--space-6);margin-top:var(--space-3);font-size:14px;color:var(--mute);align-items:center}
 .foot a{color:var(--ink);font-weight:600;text-decoration:underline;text-underline-offset:4px;line-height:44px;white-space:nowrap}
 .foot p{margin:0 0 0 auto;text-align:right}
-#how{color:var(--ink);line-height:44px;font-weight:600;text-decoration:underline;text-underline-offset:4px;white-space:nowrap}
+#how,.foot #cond{color:var(--ink);line-height:44px;font-weight:600;text-decoration:underline;text-underline-offset:4px;white-space:nowrap}
 #help{border:0;border-radius:var(--radius-control);padding:var(--space-6);width:min(560px,calc(100vw - 32px));max-height:calc(100dvh - 32px);color:var(--ink);background:var(--bg)}
 #help::backdrop{background:rgba(0,0,0,.35)}
 #help h3{font-size:16px;font-weight:700;margin:var(--space-3) 0 var(--space-1)}
@@ -128,6 +130,7 @@ main{display:flex;flex-direction:column;min-height:0;min-width:0;padding:var(--s
  .bar{flex-wrap:wrap;gap:0 var(--space-4)}.read{margin-left:0;white-space:normal;min-height:44px;line-height:22px}
  .foot{flex-wrap:wrap;gap:0 var(--space-4)}.foot p{margin:0;text-align:left}
 }
+@media(max-width:480px){.say .wk{margin-left:0;display:table}}
 @media(max-width:480px){.tiles{grid-template-columns:1fr}.tile,.tile:nth-child(n){border-left:0;padding-left:0;padding-right:0}.tile:nth-child(2){border-top:1px solid var(--hair);margin-top:var(--space-3)}}
 
 @media(max-width:600px){
