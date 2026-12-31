@@ -1,6 +1,6 @@
 {
  "about": "신호줄 감시(서버 signal-watch) 편지 상태 — core/signal/README.md",
- "updated": "2026-12-31T15:51:23+09:00",
+ "updated": "2026-12-31T15:55:26+09:00",
  "letters": {
   "core/signal/hq/inbox/20261228-2156-muse-막힘.md": {
    "app": "hq",
@@ -469,6 +469,7 @@
    "app": "hq",
    "status": "fired",
    "at": "2026-12-31T14:56:27+09:00",
+   "again": "2026-12-31T15:55:26+09:00",
    "url": "https://claude.ai/code/cse_01AmPJk9HvdRCxWnYV1K4xC4"
   },
   "core/b/inbox/20261231-1507-a-takeover-안전망.md": {
