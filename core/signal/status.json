@@ -1,13 +1,7 @@
 {
  "about": "신호줄 감시(서버 signal-watch) 편지 상태 — core/signal/README.md",
- "updated": "2026-12-31T22:11:14+09:00",
+ "updated": "2026-12-31T22:25:56+09:00",
  "letters": {
-  "core/signal/hq/inbox/20261230-1458-TOP100-한화면.md": {
-   "app": "hq",
-   "status": "fired",
-   "at": "2026-12-30T15:03:04+09:00",
-   "again": "2026-12-30T22:47:03+09:00"
-  },
   "core/signal/design/inbox/20261230-1600-hq-탐구매니저-2판화면-검수.md": {
    "app": "design",
    "status": "fired",
@@ -529,6 +523,13 @@
    "app": "hq",
    "status": "deferred",
    "at": "2026-12-31T22:11:14+09:00",
+   "not_before": "2027-01-01T00:05:00+09:00",
+   "note": "하루 상한 40"
+  },
+  "core/b/inbox/20261231-2220-A한도-twin.md": {
+   "app": "b",
+   "status": "deferred",
+   "at": "2026-12-31T22:25:56+09:00",
    "not_before": "2027-01-01T00:05:00+09:00",
    "note": "하루 상한 40"
   }
