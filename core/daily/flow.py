@@ -6,7 +6,7 @@
 
 석스님 12/31 10:31 "다양한 지표들을 바탕으로 유동성과 심리를 확인할 수 있는 정량 데이터들을 잘 엮고 분석해서 한 탭으로 변화를 확인할 수 있게".
 지도의 가로는 은행 지급준비금(주간 평균)의 13주 변화율, 세로는 VIX÷석 달 VIX(닷새 평균). 둘 다 지난 3년 가운데 몇 번째인지(0~100)로 둔다.
-칸마다 적는 지난 기록은 돌릴 때마다 2010년부터 다시 센다. 그래서 새 주가 지나면 저절로 채점에 들어간다. 고른 이유과 시험은 FLOW.md.
+칸마다 적는 지난 기록은 돌릴 때마다 다시 센다(앞의 두 해는 자리를 재는 데 쓰여 첫 주는 2012년 1월, cells.all.since). 그래서 새 주가 지나면 저절로 채점에 들어간다. 고른 이유와 시험은 FLOW.md.
 합친 점수는 만들지 않는다. 못 받은 값은 빼고 bad에 적는다. 하이일드 스프레드가 들어 있어 결과는 비공개 장부에만 둔다.
 """
 import argparse
@@ -145,7 +145,13 @@ def record(days, xs, ys, spx):
         new = [q for q in L if q[0] >= LIVE]
         if new:
             out[c]['live'] = sums(None, new)
+    if 'all' in out:
+        out['all']['since'] = got['all'][0][0]
     return out
+
+
+# 막대는 은행 돈에 보탠 몫(+)과 뺀 몫(-)이다. 통장이나 현금이 준 것은 보탠 몫이라, 이름이 방향을 말해야 거꾸로 읽히지 않는다. (잔액이 줄었을 때, 늘었을 때)
+NAMES = {'tga': ('재무부가 통장에서 푼 돈', '재무부가 통장에 쌓은 돈'), 'cash': ('시중 현금에서 돌아온 돈', '시중 현금으로 나간 돈'), 'abroad': ('해외 중앙은행이 찾아간 돈', '해외 중앙은행이 더 맡긴 돈')}
 
 
 def why(folder):
@@ -154,13 +160,13 @@ def why(folder):
     to = max(set.intersection(*(set(v) for v in s.values())))
     fr = add(to, -91)
     c = {k: round((v[to] - v[fr]) / 100) for k, v in s.items()}
-    parts = [{'id': 'tga', 'n': '재무부 통장', 'v': -c['tga']}, {'id': 'cash', 'n': '시중 현금', 'v': -c['cash']}, {'id': 'abroad', 'n': '해외 중앙은행 예치', 'v': -c['abroad']}]
+    parts = [{'id': i, 'n': NAMES[i][c[i] > 0], 'v': -c[i]} for i in ('tga', 'cash', 'abroad')]
     parts.append({'id': 'fed', 'n': '연준 자산과 그 밖', 'v': c['res'] - sum(p['v'] for p in parts)})
     return {'from': fr, 'to': to, 'level': round(s['res'][to] / 100), 'sum': c['res'], 'm4': round((s['res'][to] - s['res'][add(to, -28)]) / 100), 'parts': parts}
 
 
 def row(i, n, what, line, unit, dp, f=None, up=1, gap=28, show=None, every='날마다', est=None):
-    """한 줄: 한 달 전 자리와 지금 자리. up=1이면 값이 클수록 오른쪽(풀림, 욕심)."""
+    """한 줄: 한 달 전 자리와 지금 자리. up=1이면 값이 클수록 오른쪽(풀림, 탐욕)."""
     f = f or line.at
     d = line.d[-1]
     m = add(d, -gap)
@@ -183,45 +189,97 @@ def won(v):
     return (f'{v // 10000}조' + (f' {v % 10000:,}억' if v % 10000 else '') if v >= 10000 else f'{v:,}억') + ' 달러'
 
 
-def josa(w, a, b):
-    c = ord(w[-1]) - 0xac00
-    return w + (a if 0 <= c < 11172 and c % 28 else b)
+MOVE = 10   # 자리가 한 달 새 이만큼 넘게 움직여야 달라졌다고 말한다. 화면의 이름표(flow.js)도 같은 값
+TURN = {'options': ('VIX가 석 달 VIX보다 더 ', '내려가고', '내려가야', '내려가면'), 'credit': ('하이일드 스프레드가 ', '내려오고', '내려와야', '내려오면'),
+        'survey': ('설문의 낙관이 ', '늘고', '늘어야', '늘면'), 'breadth': ('오름세 종목이 다시 ', '늘고', '늘어야', '늘면')}   # 겁이 걷혔다고 말하려면 더 있어야 할 것
+
+
+def day(d):
+    return f'{int(d[5:7])}월 {int(d[8:10])}일'
+
+
+def mind(o):
+    """네 심리를 같은 자로: pos는 0 공포, 100 탐욕. d는 한 달 새 겁이 줄어든 만큼."""
+    a, b = o['map']['now'], o['map']['month']
+    L = [{'id': 'options', 'n': '옵션 시장', 'pos': 100 - a['y'], 'pwas': 100 - b['y']}] + o['mood']
+    return [dict(r, d=r['pos'] - r['pwas']) for r in L]
+
+
+def mood_head(L):
+    """제목의 겁은 네 심리 가운데 몇이 줄고 몇이 커졌는지로만 정한다."""
+    n, less, more = len(L), sum(r['d'] >= MOVE for r in L), sum(r['d'] <= -MOVE for r in L)
+    if more and more == less:
+        return '심리는 엇갈린다'
+    if more > less:
+        return '겁은 다시 커졌다' if more * 2 >= n else '겁이 조금 커졌다'
+    if less == n:
+        return '겁은 걷혔다'
+    if less * 2 > n:
+        return '겁은 거의 걷혔다'
+    if less * 2 == n:
+        return '겁은 반만 걷혔다'
+    return '시장은 태연하다' if sum(r['pos'] >= 50 for r in L) * 2 > n else '겁은 아직 남았다'
 
 
 def words(o):
-    """화면에 나갈 글. 값이 바뀌면 글도 바뀐다. 사람이나 AI가 쓴 글(say)이 같은 key로 판에 있으면 그것이 앞선다."""
-    m, now, mon, w = o['map'], o['map']['now'], o['map']['month'], o['why']
-    x, y, dy = now['x'], now['y'], now['y'] - mon['y']
+    """화면에 나갈 글(p는 돈, 심리, 그래서). 값이 바뀌면 글도 바뀐다. 사람이나 AI가 쓴 글(say)이 같은 key로 판에 있으면 그것이 앞선다."""
+    m, now, w = o['map'], o['map']['now'], o['why']
+    x, y, up, L = now['x'], now['y'], w['sum'] > 0, mind(o)
     big = max((p for p in w['parts'] if p['v'] * w['sum'] > 0), key=lambda p: abs(p['v']), default=None)
-    up = w['sum'] > 0
-    head = '돈은 빠르게 늘고, ' if x >= 75 and up else '돈은 조금 늘고, ' if x >= 50 and up else '돈은 더디게 늘고, ' if up else '돈은 줄고, '
-    head += '겁은 한 달 새 걷혔다' if dy <= -25 else '겁은 한 달 새 커졌다' if dy >= 25 else '시장은 태연하다' if y < 50 else '겁은 아직 남았다'
-    p = [f"은행에 남은 돈(지준)이 13주 동안 {won(w['sum'])} {'늘었습니다' if up else '줄었습니다'}."]
+    o['h'] = ('돈은 빠르게 늘고, ' if x >= 75 and up else '돈은 조금 늘고, ' if x >= 50 and up else '돈은 더디게 늘고, ' if up else '돈은 줄고, ') + mood_head(L)
+    o['here'] = ('돈은 늘고 ' if up and x >= 50 else '돈은 더디고 ' if up else '돈은 줄고 ') + ('겁은 크다' if y >= 50 else '태연하다')
+    # 돈
+    money = f"은행들이 연준에 맡겨 둔 돈(지준)이 13주 동안 {won(w['sum'])} {'늘었습니다' if up else '줄었습니다'}."
     if big:
-        t = big['v']
-        p[0] += {'tga': f" 연준이 아니라 재무부가 통장에서 {won(t)}를 꺼내 쓴 덕입니다." if t > 0 else f" 재무부가 통장에 {won(t)}를 쌓은 몫이 가장 큽니다.",
-                 'fed': f" 연준 자산 쪽에서 {won(t)}가 {'나왔습니다' if t > 0 else '빠졌습니다'}.",
-                 'cash': f" 시중 현금이 {won(t)} {'줄어' if t > 0 else '늘어'} 생긴 변화가 가장 큽니다.",
-                 'abroad': f" 해외 중앙은행이 연준에 맡긴 돈이 {won(t)} {'줄어든' if t > 0 else '늘어난'} 몫이 가장 큽니다."}[big['id']]
+        t = big['v'] > 0
+        money += {'tga': f" 재무부가 통장에{'서' if t else ''} {won(big['v'])}를 {'푼' if t else '쌓은'} 몫이 가장 큽니다.",
+                  'fed': f" 연준 자산과 그 밖에서 {won(big['v'])}가 {'들어온' if t else '빠진'} 몫이 가장 큽니다.",
+                  'cash': f" 시중 현금{'에서' if t else '으로'} {won(big['v'])}가 {'돌아온' if t else '나간'} 몫이 가장 큽니다.",
+                  'abroad': f" 해외 중앙은행이 {won(big['v'])}를 {'찾아간' if t else '더 맡긴'} 몫이 가장 큽니다."}[big['id']]
     if w['m4'] * w['sum'] < 0:
-        p[0] += f" 최근 4주만 보면 {won(w['m4'])} {'늘었습니다' if w['m4'] > 0 else '줄었습니다'}."
-    move = '크게 내려왔습니다' if dy <= -25 else '크게 올랐습니다' if dy >= 25 else '조금 내려왔습니다' if dy < -5 else '조금 올랐습니다' if dy > 5 else '거의 그대로입니다'
-    p.append(f"옵션 시장의 겁은 한 달 새 100 가운데 {mon['y']}에서 {y}{'으로' if str(y)[-1] in '036' else '로'} {move}.")
-    # 심리끼리 엇갈리는지: 지도와 반대편에 있는 줄
-    calm = y < 50
-    odd = [r['n'] for r in o['mood'] if (r['pos'] < 40 if calm else r['pos'] > 60)]
-    if odd:
-        p[1] += f" 그런데 {josa('과 '.join(odd) if josa(odd[0], '과', '와')[-1] == '과' else '와 '.join(odd), '은', '는')} 아직 {'조심하는' if calm else '욕심내는'} 쪽입니다."
-    c, b = m['cells'][cell(x, y)], m['cells']['all']
-    other = m['cells'][cell(x, 100 - y if y != 50 else 0)]
-    gap = c['avg'] - b['avg']
-    num = lambda q: f'{q}%'.replace('-', '−')  # noqa: E731
-    p.append(f"지난 16년에 지금 같은 칸이던 {c['n']}주는 13주 뒤 S&P 500이 평균 {num(abs(c['avg']))} {'올랐습니다' if c['avg'] >= 0 else '내렸습니다'}. " + (f"아무 때의 {num(b['avg'])}와 비슷하고, " if abs(gap) < 1 else f"아무 때의 {num(b['avg'])}보다 {'높고' if gap > 0 else '낮고'}, ")
-             + f"돈 사정이 같으면서 {'겁이 클' if calm else '태연할'} 때는 {num(other['avg'])}였습니다.")
-    o['h'], o['p'] = head, p
+        money += f" 다만 최근 4주는 {won(w['m4'])} {'늘었습니다' if w['m4'] > 0 else '줄었습니다'}."
+    # 심리: 지도의 겁이 언제 움직였는지, 나머지는 어느 쪽인지
+    T, dy = [q for q in m['trail'] if q['d'] >= m['month']['d']], y - m['month']['y']
+    step = max(zip(T, T[1:]), key=lambda q: (q[0]['y'] - q[1]['y']) * (1 if dy < 0 else -1), default=None)
+    if abs(dy) < MOVE:
+        mood = "VIX로 잰 겁은 한 달 전과 거의 같습니다."
+    elif step and abs(step[0]['y'] - step[1]['y']) >= .7 * abs(dy):
+        mood = f"VIX로 잰 겁은 {day(step[0]['d'])} 뒤 한 주 사이에 크게 {'줄었습니다' if dy < 0 else '커졌습니다'}."
+    else:
+        mood = f"VIX로 잰 겁은 한 달 동안 {'줄었습니다' if dy < 0 else '커졌습니다'}."
+    say = []
+    for q in L[1:]:
+        same = abs(q['d']) < MOVE
+        if q['id'] == 'breadth':
+            say.append(f"50일 평균 위에 있는 종목은 {q['was']}%에서 {q['v']}%로 {'늘' if float(q['v']) > float(q['was']) else '줄'}었" if q['v'] != q['was'] else f"50일 평균 위에 있는 종목은 {q['v']}% 그대로였")
+        elif q['id'] == 'credit':
+            say.append('회사채 투자자는 ' + (('한 달 전처럼 조심하고 있' if q['pos'] < 40 else '한 달 전처럼 태연했' if q['pos'] > 60 else '한 달 전과 비슷했') if same else '마음을 놓았' if q['d'] > 0 else '더 조심하게 됐'))
+        elif not same and (q['d'] > 0) != (dy < 0):   # 설문은 지도와 엇갈릴 때만 적는다. 같은 쪽이면 이름표로 넉넉하다
+            say.append(f"개인 투자자 설문은 {'낙관' if q['d'] > 0 else '비관'}으로 기울었")
+    if say:
+        mood += ' ' + '고, '.join(say) + '습니다.'
+    # 그래서
+    num, C = (lambda q: f'{q}%'.replace('-', '−')), m['cells']
+    less, more = [r for r in L if r['d'] >= MOVE], [r for r in L if r['d'] <= -MOVE]
+    wait = [TURN[r['id']] for r in L if r['pos'] < 50 or r['d'] <= -MOVE]
+
+    def need(k):   # k는 마지막 말끝: 2 해야, 3 하면
+        return ' '.join(t[0] + t[k if t is wait[-1] else 1] for t in wait)
+    if not wait:
+        a, b = C['more-calm' if x >= 50 else 'less-calm']['avg'], C['more-fear' if x >= 50 else 'less-fear']['avg']
+        so = '네 심리가 모두 태연한 쪽입니다.' if len(L) == 4 else '심리가 모두 태연한 쪽입니다.'
+        so += f" 돈 사정이 비슷할 때 13주 뒤 S&P 500은 이렇게 태연할 때({num(a)})보다 겁이 클 때({num(b)}) 더 올랐습니다. 태연하다는 것이 더 오른다는 신호는 아니었습니다." if b > a else ' 하나라도 먼저 겁으로 돌아서는지 봅니다.'
+    elif less and len(less) >= len(more):
+        so = f"겁이 줄었다는 신호는 아직 {'반쪽입니다' if len(less) * 2 <= len(L) else '다가 아닙니다'}. {need(2)} 시장 전체가 마음을 놓은 것입니다."
+    elif more:
+        a, b = C['more-fear']['avg'], C['less-fear']['avg']
+        so = '겁이 커지는 쪽입니다.' + (f" 지난 기록에서 겁이 클 때의 13주 뒤 S&P 500은 은행 돈이 빨리 늘 때({num(a)})가 더딜 때({num(b)})보다 나았습니다. 지금 돈은 {'빨리 느는' if x >= 50 and up else '더딘' if up else '줄어드는'} 쪽입니다." if a > b else f' {need(2)} 겁이 걷힌 것입니다.')
+    else:
+        so = f'한 달 새 크게 달라진 심리가 없습니다. {need(3)} 겁이 걷히는 첫 신호입니다.'
+    o['p'] = [money, mood, so]
     n = o.get('next')
-    if n:
-        o['watch'] = f"{int(n['from'][5:7])}월 {int(n['from'][8:])}일 뒤 재무부 통장이 {won(n['v'])} {'다시 찼습니다' if n['v'] > 0 else '더 비었습니다'}. 그만큼 다음 발표에서 은행에 남은 돈은 {'줄어드는' if n['v'] > 0 else '늘어나는'} 쪽입니다."
+    if n and n['v']:
+        o['watch'] = f"{day(n['from'])} 뒤 재무부 통장에{'' if n['v'] > 0 else '서'} {won(n['v'])}가 {'다시 쌓였습니다' if n['v'] > 0 else '더 풀렸습니다'}. 그만큼 다음 발표에서 은행들의 돈은 {'줄기' if n['v'] > 0 else '늘기'} 쉽습니다."
     return o
 
 
@@ -278,10 +336,10 @@ def build(a):
     z = tryit('개인 설문', lambda: Line([(q, r['aaii']['bull'] - r['aaii']['bear']) for q, r in hub(a.hub, 'us_sentiment.json')['data'].items() if r.get('aaii')]))
     if z:
         k = hub(a.hub, 'sent_mix.json')['z']
-        put('mood', 'survey', '개인 투자자 설문', '낙관 빼기 비관', z, '%p', 1, est=(k['aa_mu'], k['aa_sd']), every='매주', show=lambda q: f'{q:+.1f}'.replace('-', '−'))
+        put('mood', 'survey', '개인 투자자 설문', '낙관 빼기 비관(AAII)', z, '%p', 1, est=(k['aa_mu'], k['aa_sd']), every='매주', show=lambda q: f'{q:+.1f}'.replace('-', '−'))
     b = tryit('오르는 종목', lambda: Line([(q, r['spx']['a50']) for q, r in hub(a.hub, 'us_breadth.json')['data'].items() if (r.get('spx') or {}).get('a50') is not None]))
     if b:
-        put('mood', 'breadth', '오름세 종목', '50일 평균 위 비율', b, '%', 0)
+        put('mood', 'breadth', '오름세 종목 수', '50일 평균 위 비율', b, '%', 0)
 
     def tga():
         r = Line([tuple(q) for q in hub(a.hub, 'tga_daily.json')['rows']])
