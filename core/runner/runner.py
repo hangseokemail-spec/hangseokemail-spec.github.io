@@ -540,6 +540,9 @@ def brief_hold(job, now):
 def _window_hold(job, now, bw):
     if not bw or now.weekday() not in bw.get('weekdays', [1, 2, 3, 4, 5]):
         return None
+    nj = JOBS.get(bw.get('needs_job') or '')
+    if nj is not None and not nj.get('enabled', True):   # 12/31: 지키려는 발행 작업이 꺼져 있으면 창도 쉼 — 멈춘 브리프의 판을 09:30까지 기다리느라 스무 개가 한꺼번에 밀렸다
+        return None
     name = job['name']
     if name in bw.get('allow', []) or any(name.startswith(p) for p in bw.get('exempt_prefix', ['brief-'])):
         return None
@@ -813,6 +816,7 @@ def ensure_repo(lane, repo, branch='main', fresh=True, own=None, timeout=1800, k
             own_sparse(d, repo, own)
     elif fresh:
         drop_stale_locks(d)
+        still = take_still(d)
         git(['rebase', '--abort'], cwd=d, check=False)
         if own:
             own_sparse(d, repo, own)
@@ -825,9 +829,52 @@ def ensure_repo(lane, repo, branch='main', fresh=True, own=None, timeout=1800, k
                 raise RuntimeError(f'{repo}: 못 올린 기록이 원격과 부딪힘 — 사본을 그대로 둠(버리지 않음)')
             say(f'{repo}: 못 올린 커밋 {ahead(d)}개를 원격 위에 다시 얹음')
             return d
-        git(['reset', '-q', '--hard', 'FETCH_HEAD'], cwd=d)
-        git(['clean', '-qfd'], cwd=d)
+        if still and at_fetched(d, branch, still):
+            return d
+        to_fetched(d, branch)
+        if not still:
+            git(['clean', '-qfd'], cwd=d)
     return d
+
+
+STILL_MIN = 20
+
+
+def mark_still(d):
+    """방금 맞춘 사본에서 할 일이 없어 그냥 끝났다는 표시(작업표 skip_clean 작업만). 다음 회차가 폴더 천여 개를 다시 훑는 clean을 거른다.
+    12/31: 2분마다 도는 살펴보기가 회차마다 사본 둘을 통째로 다시 읽어(허브 약 2,800번, 장부 4,200번) 디스크를 가장 많이 붙잡았다."""
+    try:
+        head = git(['rev-parse', 'HEAD'], cwd=d, check=False).stdout.strip()
+        if head:
+            with open(os.path.join(d, '.git', 'seoks-still'), 'w', encoding='utf-8') as f:
+                f.write(head)
+    except OSError:
+        pass
+
+
+def take_still(d):
+    """표시를 읽고 바로 지운다(이번 작업이 사본을 어지럽힐 수 있으니). 20분 넘은 것은 안 믿는다(쉬는 사본은 disk.py가 비운다)."""
+    p = os.path.join(d, '.git', 'seoks-still')
+    try:
+        with open(p, encoding='utf-8') as f:
+            head = f.read().strip()
+        fit = 0 <= time.time() - os.path.getmtime(p) < STILL_MIN * 60
+        os.remove(p)
+        return head if fit else ''
+    except OSError:
+        return ''
+
+
+def at_fetched(d, branch, head):
+    r = git(['rev-parse', 'HEAD', 'FETCH_HEAD', '--symbolic-full-name', 'HEAD'], cwd=d, check=False)
+    return not r.returncode and r.stdout.split() == [head, head, f'refs/heads/{branch}']
+
+
+def to_fetched(d, branch):
+    """사본을 막 받은 판(FETCH_HEAD)으로. reset --hard와 결과는 같은데, reset은 파일 목록을 통째로 다시 읽어(허브 한 번에 64MB) 디스크를 막는다.
+    checkout은 바뀐 폴더만 읽는다(27MB, 12/31에 잼). 안 되면 예전대로 reset."""
+    if git(['checkout', '-q', '-f', '--no-track', '-B', branch, 'FETCH_HEAD'], cwd=d, check=False, timeout=1800).returncode:
+        git(['reset', '-q', '--hard', 'FETCH_HEAD'], cwd=d)
 
 
 def keep_rebase(d, repo):
@@ -1516,12 +1563,13 @@ def commit_push(d, specs, ctx, author, push_branch, no_push, logf):
         logf.write(git(['log', '--stat', '--format=%s', f'-{len(specs)}'], cwd=d).stdout[:3000])
         return False, '커밋만(--no-push)'
     if push_branch:  # 시험용: 다른 갈래로만
-        git(['push', '-q', '-f', 'origin', f'HEAD:refs/heads/{push_branch}'], cwd=d)
+        git(['push', '-q', '--no-thin', '-f', 'origin', f'HEAD:refs/heads/{push_branch}'], cwd=d)
         return True, f'{push_branch} 갈래로 올림'
     for i in range(5):
         pull = ['pull', '-q', '--rebase', '--autostash'] + (['-X', 'theirs'] if spec.get('theirs') else []) + ['origin', branch]
         r1 = git(pull, cwd=d, check=False)
-        r2 = git(['push', '-q', 'origin', f'HEAD:{branch}'], cwd=d, check=False) if r1.returncode == 0 else None
+        # --no-thin(12/31): 얕은 사본은 올릴 때 원격의 갈래와 PR 천여 개의 파일 목록을 거울에서 다 읽었다(한 번 316MB, 53초 → 24MB)
+        r2 = git(['push', '-q', '--no-thin', 'origin', f'HEAD:{branch}'], cwd=d, check=False) if r1.returncode == 0 else None
         if r2 is not None and r2.returncode == 0:
             for c in [c for x in specs for c in x.get('post', [])]:
                 subprocess.run(['bash', '-c', fill(c, ctx)], cwd=d, env=env, stdout=logf, stderr=subprocess.STDOUT)
@@ -1617,6 +1665,9 @@ def run_job(lane, job, why, slot, changed, no_push=False, push_branch=None):
                 rc_s = skip_check(job, cwd, env, logf)
                 if rc_s == 0:
                     logf.write('건너뜀(skip_if — 이미 됨)\n')
+                    if job.get('skip_clean') and all(os.path.isabs(fill(k, {'tmp': tmp})) for k in links):   # 사본 안에 이음줄을 만든 작업은 빼고
+                        for x in [d] + [v[0] for v in links.values()]:
+                            mark_still(x)
                     return {'ok': True, 'status': 'skip', 'note': '이미 됨', 'pushed': False}
                 if rc_s is None:   # 엄격 잡(skip_if_strict): 검사 오류·시간 초과는 본 작업으로 읽지 않고 실패(Astra 검토 ⑤)
                     logf.write('skip_if 검사 오류·시간 초과 — 엄격 잡이라 본 작업을 돌리지 않고 실패로 남김\n')
@@ -1983,7 +2034,7 @@ def pull_control(force=False):
         h = root('hub')
         drop_stale_locks(h)
         git(['fetch', '-q', '--depth', '1', 'origin', 'main'], cwd=h, timeout=240)
-        git(['reset', '-q', '--hard', 'FETCH_HEAD'], cwd=h)
+        to_fetched(h, 'main')
         open(stamp, 'w').write(now_kst().isoformat())
         sync_requirements(h)
     except Exception as e:
@@ -2814,6 +2865,11 @@ def main():
     ap.add_argument('--jobs', help='작업표 파일(기본: 이 폴더의 jobs.json)')
     ap.add_argument('--now', help='시험용 지금 시각(ISO, 예 2026-12-01T06:35+09:00)')
     A = ap.parse_args()
+    # 사본들이 백업 거울의 객체를 빌려 쓰는데(disk.py share_objects), git이 받을 때마다 거울의 갈래와 PR 천여 개(12/31 허브 1,094개)를 하나씩 디스크에서 읽는다.
+    # 우리 사본은 제 갈래만 보면 되므로 그 훑기를 끈다. 빌린 객체는 그대로 쓴다.
+    os.environ.setdefault('GIT_CONFIG_COUNT', '1')
+    os.environ.setdefault('GIT_CONFIG_KEY_0', 'core.alternateRefsCommand')
+    os.environ.setdefault('GIT_CONFIG_VALUE_0', 'true')
     os.makedirs(root('state'), exist_ok=True)
     if A.dry:
         return cmd_dry()

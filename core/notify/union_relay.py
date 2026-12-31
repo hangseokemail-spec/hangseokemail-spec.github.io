@@ -48,6 +48,10 @@ def now():
 
 # ── 텔레그램 Bot API (sendMessage·getMe·getChat·getChatMember만 — getUpdates 안 씀) ──
 def bot(method, **params):
+    if method in ('sendMessage', 'editMessageText'):   # 12/31 석스님 "텔레그램은 이것만 보내줘": 나가는 글은 gate.py 하나로. 세 종류가 아니면 상황실에만
+        import gate
+        r = gate.deliver(clean(params.get('text'), MAX_MSG))
+        return {'ok': not r.startswith('실패'), 'result': {'message_id': 0}, 'description': r}
     tok = (os.environ.get('TELEGRAM_BOT_TOKEN') or '').strip().strip('"\'')
     if not tok:
         raise RuntimeError('비밀값 TELEGRAM_BOT_TOKEN 없음')
@@ -280,15 +284,13 @@ def row_item(r):
 
 
 def tell(st, items, urgent=False):
-    """소식들을 풀어 써서 한 통으로 보낸다. 실패면 이유, 다 보냈으면 ''."""
+    """12/31부터 텔레그램으로 보내지 않고 상황실 대화에 정해진 틀로 한 줄씩 남긴다(AI를 부르지 않음). 지시 흐름은 상황실에 이미 보여 뺀다."""
+    import gate
     S = say()
-    items = S.merge([x if isinstance(x, dict) else {'kind': 'raw', 'text': x} for x in items])   # 글로 쌓여 있던 옛 묶음도 받음
-    says = S.write(items, clean, st)
-    parts = [clean(p, 1500) for p in S.render(says, [i.get('link') for i in items])]
-    for msg in chunks(S.title(urgent), parts):
-        res = send(st['chat_id'], msg, st)
-        if not res.get('ok'):
-            return mask(res.get('description', '')) or '보내기 실패'
+    for i in S.merge([x if isinstance(x, dict) else {'kind': 'raw', 'text': x} for x in items]):   # 글로 쌓여 있던 옛 묶음도 받음
+        if i.get('kind') not in ('flag', 'done', 'ok', 'drop'):
+            f = S.fallback(i)
+            gate.note(clean(' '.join(filter(None, [f.get('head'), f.get('body')]))))
     return ''
 
 
@@ -473,16 +475,8 @@ def watch_look(a, st):
 
 
 # ── 승인실 질문 → 텔레그램(12/21 석스님 "작업실에 승인 받으러 오는 애들 … 텔레그램에도 동일한 메세지 … 거기서 선택하면 너한테 전달") ──
-# 질문 파일은 qa_api 자료 폴더 radar-data/workroom-asks/<번호>.json(읽기만). 보기 단추는 주소 단추 → seoks.app/workroom/?ask=<번호>&pick=<A~D>
-# (잠금 쿠키가 있는 석스님 기기에서만 답이 들어감, getUpdates·콜백 안 씀 — 서버 봇과 안 부딪힘). 답은 앱이든 텔레그램이든 같은 /api/workroom/answer
-# 한 곳으로 가고 이미 답한 건은 그 답을 돌려주므로 두 번 처리되지 않음. 답이 생기면 텔레그램 글의 단추를 지우고 '고름' 줄로 바꿈.
-# 12/21 석스님 "텔레그램에서 선택하면 바로 적용되야지..링크를 다시 띄울 이유가 없지" → 주소 단추를 버리고 '답 단추'(reply keyboard)로.
-# 누르면 석스님 계정의 글 'A. 보기 · 승인ab12cd'가 방에 올라가고, union-listen(석스님 세션으로 읽음, 2분)이 그 글을 보고
-# order_api.answer()로 바로 적용·'✓ 적용' 한 줄. 이 글에 답장으로 A~D만 써도 되고, 열린 질문이 하나면 A~D 한 글자도 됨.
-# 콜백 단추는 getUpdates가 필요해 서버 봇(seoks-agent)과 부딪히므로 쓰지 않는다.
-ASK_URL = 'https://seoks.app/workroom/'
-
-
+# 질문 파일은 qa_api 자료 폴더 radar-data/workroom-asks/<번호>.json(읽기만). 12/31부터 알리기만 하고 텔레그램에서 답을 받지 않는다.
+# 답은 상황실 승인실 한 곳(/api/workroom/answer).
 def _asks(sd):
     d = os.path.join(sd, 'radar-data', 'workroom-asks')
     out = []
@@ -498,52 +492,16 @@ def _asks(sd):
     return out
 
 
-def _ask_text(r, done=False, kb=True):
+def ask_card(r):
+    """승인실 질문 → gate.py 승인 칸. 고르시는 곳은 상황실이나 클로드 채팅이다(12/31 석스님 "텔레그램에 질문을 하지 않는걸로")."""
     S = say()
     who = S.who(r.get('who')) or 'AI'
-    lines = ['[승인실] ' + ('답을 받았어요' if done else '석스님이 골라 주실 일이 있어요'),
-             f"{S.josa(who, '이', '가')} {('「' + r['project'] + '」 ') if r.get('project') else ''}일을 하다가 {'여쭤본' if done else '여쭤보는'} 내용이에요.", '', clean(r.get('q') or '')]
-    if r.get('why'):
-        lines.append('이유: ' + clean(r['why']))
-    lines.append('')
-    for o in r.get('options') or []:
-        lines.append(f"{o['k']}. {o['t']}" + (' (추천)' if o.get('rec') else ''))
-    if done:
-        pick = (r.get('choice') or '') + ('. ' + r['choice_text'] if r.get('choice_text') else '')
-        lines.append(f"✓ 석스님 선택: {pick or '직접 적음'}" + (f" / 메모: {clean(r['note'])}" if r.get('note') else '') + f'\n{who}에게 전했어요.')
-    elif r.get('state') == 'stale':
-        lines.append('사흘 넘게 답이 없어 이 질문은 닫았어요.')
-    else:
-        lines.append('아래 단추를 누르시면 2분 안에 적용돼요. 이 글에 답장으로 A, B처럼 한 글자만 쓰셔도 돼요.' if kb else
-                     f'이 글에 답장으로 A, B처럼 한 글자만 쓰시면 2분 안에 적용돼요. 답장이 아닌 새 글로 쓰실 때는 "A 승인 {ask_short(r.get("id"))}"라고 써 주세요.')
-    t = '\n'.join(lines)
-    for p in SECRET_PATS[:6]:   # mask()는 300자에서 잘라 보기가 빠졌음(12/24) — 키 꼴만 가림
-        t = re.sub(p, '[가림]', t)
-    return t[:MAX_MSG]
-
-
-def ask_short(aid):
-    return str(aid or '')[-6:]
-
-
-def _ask_kb(r):
-    """답 단추(reply keyboard) — 누르면 석스님 글로 방에 올라가 union-listen이 바로 적용. 주소·콜백 없음."""
-    rows = [[{'text': f"{o['k']}. {clean(o['t'])[:40]}" + (' ★' if o.get('rec') else '') + f" · 승인{ask_short(r['id'])}"}]
-            for o in r.get('options') or []]
-    return json.dumps({'keyboard': rows, 'one_time_keyboard': True, 'resize_keyboard': True,
-                       'input_field_placeholder': '승인 보기를 누르세요'}, ensure_ascii=False)
-
-
-def _send_ask(st, text, r):
-    """답 단추로 보내고, 방이 채널이라 답 단추를 못 받으면(12/22 'inline keyboard expected') 단추 없이 다시 보낸다.
-    채널에서는 이 글에 답장으로 A~D만 쓰면 union-listen이 바로 적용한다."""
-    if not st.get('no_kb'):
-        res = bot('sendMessage', chat_id=st['chat_id'], text=text, reply_markup=_ask_kb(r), disable_web_page_preview='true')
-        if res.get('ok') or 'inline keyboard expected' not in str(res.get('description', '')):
-            return res
-        st['no_kb'] = now().isoformat(timespec='minutes')
-        text = _ask_text(r, kb=False)
-    return bot('sendMessage', chat_id=st['chat_id'], text=text, disable_web_page_preview='true')
+    opts = r.get('options') or []
+    rec = next((o for o in opts if o.get('rec')), None)
+    return {'무엇': clean(r.get('q') or ''), '왜': clean(r.get('why') or f"{S.josa(who, '이', '가')} {('「' + r['project'] + '」 ') if r.get('project') else ''}일을 하다가 석스님이 정하셔야 하는 것을 만났습니다."),
+            '승인하면': clean(r.get('then') or f"고르신 대로 {S.josa(who, '이', '가')} 바로 이어서 합니다."),
+            '추천': f"{rec['k']}. {clean(rec['t'])}" if rec else '없음', '보기': '\n'.join(f"{o['k']}. {clean(o['t'])}" for o in opts),
+            '하는 곳': f"상황실 「승인실」에서 고르시면 바로 이어집니다. https://seoks.app/workroom/?ask={r.get('id')}"}
 
 
 def asks_todo(sd, st):
@@ -571,38 +529,18 @@ def asks_tick(sd, st):
     if not st.get('asks_primed'):   # 처음 켤 때 이미 답한·오래된 질문은 본 것으로(열린 것만 보냄)
         st['asks'] = {r['id']: {'closed': True} for r in _asks(sd) if r.get('id') and r.get('state') != 'open'}
         st['asks_primed'] = now().isoformat(timespec='minutes')
+    import gate
     new, fix = asks_todo(sd, st)
     seen, sent, errs = st.setdefault('asks', {}), 0, []
     for r in new:
-        res = _send_ask(st, _ask_text(r, kb=not st.get('no_kb')), r)
-        if res.get('ok'):
-            seen[r['id']] = {'msg': res['result']['message_id'], 'at': r.get('at'), 'sent_at': now().isoformat(timespec='seconds')}
+        res = gate.post('승인', 'ask-' + r['id'], ask_card(r))
+        if res.startswith('실패'):
+            errs.append(mask(res))
+        else:
+            seen[r['id']] = {'msg': 1, 'at': r.get('at'), 'sent_at': now().isoformat(timespec='seconds')}
             sent += 1
-        else:
-            errs.append(mask(res.get('description', '')))
     for r, m in fix:
-        res = bot('editMessageText', chat_id=st['chat_id'], message_id=m['msg'], text=_ask_text(r, r.get('state') == 'answered'),
-                  disable_web_page_preview='true')   # reply_markup 없이 고치면 단추가 사라짐
-        if res.get('ok') or 'not modified' in str(res.get('description', '')) or 'not found' in str(res.get('description', '')):
-            m['closed'] = True
-        else:
-            errs.append(mask(res.get('description', '')))
-    if new:
-        st['kb_for'] = new[-1]['id']
-    elif fix and st.get('kb_for') and (seen.get(st['kb_for']) or {}).get('closed'):
-        # 단추가 걸린 질문이 끝났는데 다른 열린 질문이 남았으면 그 질문 단추를 다시 띄움(답 단추는 방에 하나만 걸림)
-        left = [r for r in _asks(sd) if r.get('state') == 'open' and (seen.get(r.get('id')) or {}).get('msg')
-                and not (seen.get(r['id']) or {}).get('closed')]
-        st['kb_for'] = None
-        if left:
-            r = left[0]
-            res = ({'ok': False, 'description': ''} if st.get('no_kb') else
-                   bot('sendMessage', chat_id=st['chat_id'], text=f"남은 승인 {len(left)}건이 있어요. 먼저 골라 주실 것: " + clean(r.get('q') or '')[:300],
-                       reply_markup=_ask_kb(r), reply_to_message_id=seen[r['id']]['msg'], disable_web_page_preview='true'))
-            if res.get('ok'):
-                st['kb_for'] = r['id']
-            else:
-                errs.append(mask(res.get('description', '')))
+        m['closed'] = True
     if len(seen) > 400:
         for k in sorted(seen)[:-400]:
             seen.pop(k, None)
@@ -844,7 +782,7 @@ def cmd_room(a):
                 else:
                     pre = f'[{rk} 방 답 — 그 방을 못 찾아 여기로]\n'
         raw = WHEN_PAT.sub('', raw, count=1).lstrip('\n')
-        txt = room_msg(raw)
+        txt = room_msg(raw)   # '종류: 승인'처럼 칸을 갖춘 글만 텔레그램으로, 나머지 답은 상황실 대화에(gate.py)
         parts = [txt[i:i + MAX_MSG] for i in range(0, len(txt), MAX_MSG)] or ['(빈 답)']
         ok = True
         for n, part in enumerate(parts):

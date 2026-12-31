@@ -1,131 +1,131 @@
 {
- "at": "2026-12-30 00:15",
+ "at": "2026-12-31 16:14",
  "df": {
   "total_gb": 57.1,
-  "used_gb": 42.5,
-  "free_gb": 14.5,
-  "pct": 74.5
+  "used_gb": 41.7,
+  "free_gb": 15.4,
+  "pct": 73.0
  },
  "tmp_top": [
   {
    "gb": 0.0,
    "path": "/tmp/node-compile-cache",
    "owner": "gugutop",
-   "age_h": 121.1
+   "age_h": 161.1
   },
   {
    "gb": 0.0,
    "path": "/tmp/node-compile-cache/v24.22.3-x64-964aae3f-999",
    "owner": "gugutop",
-   "age_h": 121.1
+   "age_h": 161.1
+  },
+  {
+   "gb": 0.0,
+   "path": "/tmp/soje-up",
+   "owner": "ubuntu",
+   "age_h": 9.4
   },
   {
    "gb": 0.0,
    "path": "/tmp/__pycache__",
    "owner": "ubuntu",
-   "age_h": 135.8
+   "age_h": 175.8
   },
   {
    "gb": 0.0,
    "path": "/tmp/nt",
    "owner": "ubuntu",
-   "age_h": 121.9
+   "age_h": 161.9
   },
   {
    "gb": 0.0,
    "path": "/tmp/nt/core",
    "owner": "ubuntu",
-   "age_h": 121.9
+   "age_h": 161.9
   },
   {
    "gb": 0.0,
    "path": "/tmp/grok-file-lock-995",
    "owner": "seoks",
-   "age_h": 1.0
+   "age_h": 0.4
   },
   {
    "gb": 0.0,
    "path": "/tmp/sessions",
    "owner": "seoks",
-   "age_h": 1.1
+   "age_h": 1.2
+  },
+  {
+   "gb": 0.0,
+   "path": "/tmp/tmpwdg17oyz",
+   "owner": "seoks",
+   "age_h": 22.3
+  },
+  {
+   "gb": 0.0,
+   "path": "/tmp/tmp0b6q77be",
+   "owner": "seoks",
+   "age_h": 22.1
+  },
+  {
+   "gb": 0.0,
+   "path": "/tmp/tmpwdg17oyz/ledger",
+   "owner": "seoks",
+   "age_h": 22.3
+  },
+  {
+   "gb": 0.0,
+   "path": "/tmp/tmp0b6q77be/ledger",
+   "owner": "seoks",
+   "age_h": 22.1
+  },
+  {
+   "gb": 0.0,
+   "path": "/tmp/ururung-inst.R0zAtV",
+   "owner": "ubuntu",
+   "age_h": 10.0
   },
   {
    "gb": 0.0,
    "path": "/tmp/tmux-1001",
    "owner": "seoks-agent",
-   "age_h": 90.0
+   "age_h": 130.0
   },
   {
    "gb": 0.0,
    "path": "/tmp/tmp.VO3p5eMrSb",
    "owner": "ubuntu",
-   "age_h": 105.5
+   "age_h": 145.5
   },
   {
    "gb": 0.0,
    "path": "/tmp/[가림].service-azTO7k",
    "owner": "root",
-   "age_h": 90.0
+   "age_h": 130.0
+  },
+  {
+   "gb": 0.0,
+   "path": "/tmp/[가림].service-7jeZ7q",
+   "owner": "root",
+   "age_h": 10.0
   },
   {
    "gb": 0.0,
    "path": "/tmp/[가림].service-iVbCvm",
    "owner": "root",
-   "age_h": 90.0
+   "age_h": 130.0
   },
   {
    "gb": 0.0,
    "path": "/tmp/[가림].service-l4kwQ4",
    "owner": "root",
-   "age_h": 253.9
+   "age_h": 293.8
   },
   {
    "gb": 0.0,
-   "path": "/tmp/[가림].service-4p73Fc",
+   "path": "/tmp/[가림].service-hoK6PQ",
    "owner": "root",
-   "age_h": 5.8
-  },
-  {
-   "gb": 0.0,
-   "path": "/tmp/[가림].service-zG9NTX",
-   "owner": "root",
-   "age_h": 5.8
-  },
-  {
-   "gb": 0.0,
-   "path": "/tmp/[가림].service-HSre7g",
-   "owner": "root",
-   "age_h": 89.8
-  },
-  {
-   "gb": 0.0,
-   "path": "/tmp/[가림].service-nLK8lj",
-   "owner": "root",
-   "age_h": 89.8
-  },
-  {
-   "gb": 0.0,
-   "path": "/tmp/[가림].service-HuWOJ6",
-   "owner": "root",
-   "age_h": 90.0
-  },
-  {
-   "gb": 0.0,
-   "path": "/tmp/[가림].service-ed0w0e",
-   "owner": "root",
-   "age_h": 89.8
-  },
-  {
-   "gb": 0.0,
-   "path": "/tmp/[가림].service-5QF5P2",
-   "owner": "root",
-   "age_h": 90.0
-  },
-  {
-   "gb": 0.0,
-   "path": "/tmp/[가림].service-h79ftU",
-   "owner": "root",
-   "age_h": 90.0
+   "age_h": 9.4
   }
  ],
  "tmp_groups": [
@@ -180,9 +180,9 @@
   },
   {
    "dir": "/tmp",
-   "name": "[가림].service-*",
-   "owner": "root",
-   "count": 1,
+   "name": "*",
+   "owner": "seoks",
+   "count": 3,
    "gb": 0.0
   },
   {
@@ -229,13 +229,6 @@
   },
   {
    "dir": "/tmp",
-   "name": "codex-daemon-#",
-   "owner": "seoks",
-   "count": 1,
-   "gb": 0.0
-  },
-  {
-   "dir": "/tmp",
    "name": ".X#-unix",
    "owner": "root",
    "count": 1,
@@ -250,15 +243,8 @@
   },
   {
    "dir": "/tmp",
-   "name": "[가림].service-*",
-   "owner": "root",
-   "count": 1,
-   "gb": 0.0
-  },
-  {
-   "dir": "/tmp",
-   "name": "[가림].service-*",
-   "owner": "root",
+   "name": "soje-*",
+   "owner": "ubuntu",
    "count": 1,
    "gb": 0.0
   },
@@ -268,64 +254,78 @@
    "owner": "ubuntu",
    "count": 1,
    "gb": 0.0
+  },
+  {
+   "dir": "/tmp",
+   "name": "[가림].service-*",
+   "owner": "root",
+   "count": 1,
+   "gb": 0.0
+  },
+  {
+   "dir": "/tmp",
+   "name": "[가림].service-*",
+   "owner": "root",
+   "count": 1,
+   "gb": 0.0
   }
  ],
  "srv_top": [
   {
-   "gb": 13.49,
+   "gb": 14.0,
    "path": "/srv/seoks/repos"
   },
   {
-   "gb": 13.39,
+   "gb": 13.89,
    "path": "/srv/seoks/repos/all"
   },
   {
-   "gb": 5.52,
+   "gb": 5.87,
    "path": "/srv/seoks/backup"
   },
   {
-   "gb": 4.73,
-   "path": "/srv/seoks/backup/2026-12-29"
+   "gb": 5.78,
+   "path": "/srv/seoks/backup/2026-12-31"
   },
   {
-   "gb": 2.4,
+   "gb": 2.83,
    "path": "/srv/seoks/hub"
   },
   {
-   "gb": 2.3,
-   "path": "/srv/seoks/home"
-  },
-  {
-   "gb": 1.73,
+   "gb": 2.2,
    "path": "/srv/seoks/hub/.git"
   },
   {
-   "gb": 1.72,
+   "gb": 2.19,
    "path": "/srv/seoks/hub/.git/objects"
   },
   {
-   "gb": 1.7,
+   "gb": 2.16,
    "path": "/srv/seoks/hub/.git/objects/pack"
   },
   {
-   "gb": 1.65,
-   "path": "/srv/seoks/backup/2026-12-29/hangseokemail-spec.github.io.git"
+   "gb": 2.13,
+   "path": "/srv/seoks/backup/2026-12-31/hangseokemail-spec.github.io.git"
   },
   {
-   "gb": 1.64,
-   "path": "/srv/seoks/backup/2026-12-29/hangseokemail-spec.github.io.git/objects"
+   "gb": 2.12,
+   "path": "/srv/seoks/backup/2026-12-31/hangseokemail-spec.github.io.git/objects"
   },
   {
-   "gb": 1.25,
+   "gb": 1.9,
+   "path": "/srv/seoks/home"
+  },
+  {
+   "gb": 1.38,
    "path": "/srv/seoks/repos/all/seoks-ledger@main"
   },
   {
-   "gb": 1.13,
-   "path": "/srv/seoks/backup/2026-12-29/seoks-ledger.git"
+   "gb": 1.37,
+   "path": "/srv/seoks/backup/2026-12-31/seoks-ledger.git"
   },
   {
-   "gb": 1.13,
-   "path": "/srv/seoks/backup/2026-12-29/seoks-ledger.git/objects"
+   "gb": 1.37,
+   "path": "/srv/seoks/backup/2026-12-31/seoks-ledger.git/objects"
   },
   {
    "gb": 0.85,
@@ -344,12 +344,16 @@
    "path": "/srv/seoks/venv/lib/python3.12/site-packages"
   },
   {
-   "gb": 0.8,
-   "path": "/srv/seoks/repos/all/hangseokemail-spec.github.io@main"
+   "gb": 0.77,
+   "path": "/srv/seoks/backup/2026-12-31/gugutop.git"
   },
   {
-   "gb": 0.8,
-   "path": "/srv/seoks/backup/mirror"
+   "gb": 0.77,
+   "path": "/srv/seoks/backup/2026-12-31/gugutop.git/objects"
+  },
+  {
+   "gb": 0.76,
+   "path": "/srv/seoks/repos/all/hangseokemail-spec.github.io@main"
   },
   {
    "gb": 0.75,
@@ -360,48 +364,8 @@
    "path": "/srv/seoks/node"
   },
   {
-   "gb": 0.69,
-   "path": "/srv/seoks/repos/all/seoks-ledger@main+watch"
-  },
-  {
-   "gb": 0.68,
-   "path": "/srv/seoks/repos/all/seoks-ledger@main+duel"
-  },
-  {
-   "gb": 0.67,
-   "path": "/srv/seoks/repos/all/seoks-ledger@main+long"
-  },
-  {
-   "gb": 0.66,
-   "path": "/srv/seoks/home/.grok"
-  },
-  {
-   "gb": 0.64,
-   "path": "/srv/seoks/repos/all/seoks-ledger@main+hint"
-  },
-  {
-   "gb": 0.64,
-   "path": "/srv/seoks/home/.grok/downloads"
-  },
-  {
-   "gb": 0.64,
-   "path": "/srv/seoks/repos/all/seoks-ledger@main+map"
-  },
-  {
-   "gb": 0.64,
-   "path": "/srv/seoks/repos/all/seoks-ledger@main+relay"
-  },
-  {
-   "gb": 0.63,
-   "path": "/srv/seoks/repos/all/seoks-ledger@main+evo"
-  },
-  {
-   "gb": 0.62,
+   "gb": 0.7,
    "path": "/srv/seoks/repos/all/hangseokemail-spec.github.io@main+deploy"
-  },
-  {
-   "gb": 0.62,
-   "path": "/srv/seoks/repos/all/seoks-ledger@main+firm"
   },
   {
    "gb": 0.61,
@@ -420,12 +384,12 @@
    "path": "/srv/seoks/home/.cache"
   },
   {
-   "gb": 0.58,
-   "path": "/srv/seoks/data"
+   "gb": 0.59,
+   "path": "/srv/seoks/repos/all/hangseokemail-spec.github.io@main+ops"
   },
   {
-   "gb": 0.54,
-   "path": "/srv/seoks/repos/all/hangseokemail-spec.github.io@main+ops"
+   "gb": 0.58,
+   "path": "/srv/seoks/data"
   },
   {
    "gb": 0.54,
@@ -433,51 +397,95 @@
   },
   {
    "gb": 0.54,
-   "path": "/srv/seoks/repos/all/hangseokemail-spec.github.io@main+fund"
-  },
-  {
-   "gb": 0.54,
    "path": "/srv/seoks/home/.cache/ms-playwright/chromium-1140"
   },
   {
-   "gb": 0.5,
-   "path": "/srv/seoks/repos/all/hangseokemail-spec.github.io@main+ta"
+   "gb": 0.52,
+   "path": "/srv/seoks/repos/all/hangseokemail-spec.github.io@main+yf"
+  },
+  {
+   "gb": 0.52,
+   "path": "/srv/seoks/repos/all/hangseokemail-spec.github.io@main+evo"
+  },
+  {
+   "gb": 0.51,
+   "path": "/srv/seoks/repos/all/seoks-ledger@main+duel"
   },
   {
    "gb": 0.5,
-   "path": "/srv/seoks/backup/2026-12-29/gugutop.git"
+   "path": "/srv/seoks/repos/all/seoks-ledger@main+dask"
   },
   {
-   "gb": 0.5,
-   "path": "/srv/seoks/backup/2026-12-29/gugutop.git/objects"
+   "gb": 0.49,
+   "path": "/srv/seoks/repos/all/seoks-ledger@main+hint"
+  },
+  {
+   "gb": 0.49,
+   "path": "/srv/seoks/repos/all/seoks-ledger@main+watch"
+  },
+  {
+   "gb": 0.49,
+   "path": "/srv/seoks/repos/all/seoks-ledger@main+late"
+  },
+  {
+   "gb": 0.48,
+   "path": "/srv/seoks/repos/all/seoks-ledger@main+evo"
+  },
+  {
+   "gb": 0.48,
+   "path": "/srv/seoks/repos/all/seoks-ledger@main+long"
+  },
+  {
+   "gb": 0.48,
+   "path": "/srv/seoks/repos/all/hangseokemail-spec.github.io@main+watch"
   },
   {
    "gb": 0.47,
-   "path": "/srv/seoks/repos/all/hangseokemail-spec.github.io@main+watch"
+   "path": "/srv/seoks/repos/all/news-data@main"
+  },
+  {
+   "gb": 0.47,
+   "path": "/srv/seoks/repos/all/seoks-ledger@main+map"
   },
   {
    "gb": 0.47,
    "path": "/srv/seoks/home/.local"
   },
   {
-   "gb": 0.45,
-   "path": "/srv/seoks/backup/2026-12-29/nova.git"
+   "gb": 0.47,
+   "path": "/srv/seoks/repos/all/hangseokemail-spec.github.io@main+long"
+  },
+  {
+   "gb": 0.47,
+   "path": "/srv/seoks/repos/all/seoks-ledger@main+mapd"
+  },
+  {
+   "gb": 0.47,
+   "path": "/srv/seoks/repos/all/hangseokemail-spec.github.io@main+tech"
+  },
+  {
+   "gb": 0.47,
+   "path": "/srv/seoks/repos/all/seoks-ledger@main+relay"
   },
   {
    "gb": 0.45,
-   "path": "/srv/seoks/backup/2026-12-29/nova.git/objects"
+   "path": "/srv/seoks/backup/2026-12-31/nova.git"
   },
   {
    "gb": 0.45,
-   "path": "/srv/seoks/backup/mirror/seoks-ledger.git"
-  },
-  {
-   "gb": 0.45,
-   "path": "/srv/seoks/backup/mirror/seoks-ledger.git/objects"
+   "path": "/srv/seoks/backup/2026-12-31/nova.git/objects"
   },
   {
    "gb": 0.45,
    "path": "/srv/seoks/data/prices"
+  },
+  {
+   "gb": 0.45,
+   "path": "/srv/seoks/repos/all/seoks-ledger@main+firm"
+  },
+  {
+   "gb": 0.44,
+   "path": "/srv/seoks/repos/all/news-data@main+hint"
   },
   {
    "gb": 0.44,
@@ -488,70 +496,62 @@
    "path": "/srv/seoks/data/prices/bars"
   },
   {
-   "gb": 0.43,
-   "path": "/srv/seoks/repos/all/news-data@main"
-  },
-  {
-   "gb": 0.43,
-   "path": "/srv/seoks/repos/all/hangseokemail-spec.github.io@main+long"
-  },
-  {
-   "gb": 0.42,
-   "path": "/srv/seoks/repos/all/hangseokemail-spec.github.io@main+tech"
-  },
-  {
-   "gb": 0.42,
-   "path": "/srv/seoks/repos/all/hangseokemail-spec.github.io@main+evo"
+   "gb": 0.4,
+   "path": "/srv/seoks/share"
   },
   {
    "gb": 0.4,
-   "path": "/srv/seoks/repos/all/news-data@main+hint"
+   "path": "/srv/seoks/repos/all/nova@main/편집실"
   },
   {
    "gb": 0.4,
-   "path": "/srv/seoks/repos/all/hangseokemail-spec.github.io@main/core"
+   "path": "/srv/seoks/share/reports"
+  },
+  {
+   "gb": 0.39,
+   "path": "/srv/seoks/repos/all/hangseokemail-spec.github.io@main+deploy/core"
   }
  ],
  "other": {
   "/var/log/journal": 0.19,
   "/var/cache": 0.16,
-  "/home/seoks-agent": 0.0
+  "/home/seoks-agent": "못 읽음"
  },
  "root_top": [
   {
-   "gb": 32.68,
+   "gb": 33.6,
    "path": "/srv"
   },
   {
-   "gb": 27.1,
+   "gb": 28.04,
    "path": "/srv/seoks"
   },
   {
-   "gb": 13.49,
+   "gb": 14.0,
    "path": "/srv/seoks/repos"
   },
   {
-   "gb": 5.58,
-   "path": "/srv/album"
-  },
-  {
-   "gb": 5.52,
+   "gb": 5.87,
    "path": "/srv/seoks/backup"
   },
   {
-   "gb": 3.11,
+   "gb": 5.56,
+   "path": "/srv/album"
+  },
+  {
+   "gb": 3.13,
    "path": "/usr"
+  },
+  {
+   "gb": 2.83,
+   "path": "/srv/seoks/hub"
   },
   {
    "gb": 2.75,
    "path": "/srv/album/out"
   },
   {
-   "gb": 2.4,
-   "path": "/srv/seoks/hub"
-  },
-  {
-   "gb": 2.3,
+   "gb": 1.9,
    "path": "/srv/seoks/home"
   },
   {
@@ -559,11 +559,11 @@
    "path": "/usr/lib"
   },
   {
-   "gb": 1.38,
+   "gb": 1.44,
    "path": "/var"
   },
   {
-   "gb": 1.08,
+   "gb": 1.33,
    "path": "/opt"
   },
   {
@@ -591,12 +591,12 @@
    "path": "/srv/seoks/node"
   },
   {
-   "gb": 0.63,
-   "path": "/srv/album/film"
+   "gb": 0.64,
+   "path": "/usr/share"
   },
   {
-   "gb": 0.62,
-   "path": "/usr/share"
+   "gb": 0.63,
+   "path": "/srv/album/film"
   },
   {
    "gb": 0.58,
@@ -612,14 +612,14 @@
   },
   {
    "gb": 0.4,
-   "path": "/srv/album/venv"
-  },
-  {
-   "gb": 0.39,
    "path": "/srv/seoks/share"
   },
   {
-   "gb": 0.36,
+   "gb": 0.4,
+   "path": "/srv/album/venv"
+  },
+  {
+   "gb": 0.4,
    "path": "/var/log"
   },
   {

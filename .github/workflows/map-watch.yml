@@ -70,7 +70,7 @@ jobs:
         id: l
         run: |
           cd ledger
-          git add finance-map/late.json finance-map/out.json finance-map/state.json finance-map/todo.json finance-map/apps 2>/dev/null || true
+          git add finance-map/late.json finance-map/out.json finance-map/state.json finance-map/todo.json finance-map/due.json finance-map/apps 2>/dev/null || true
           git diff --cached --quiet && exit 0
           cp finance-map/late.json ../late.json 2>/dev/null || true
           git commit -qm "금융 앱 노선도 점검 $(TZ=Asia/Seoul date '+%F %H:%M')(깃허브 map-watch)"

@@ -9,11 +9,11 @@
   python3 core/a/twin.py now   --ledger <장부>                 남은 양, 지금 누가 하나, 글을 쓴 뒤 바뀐 것
   python3 core/a/twin.py need  --ledger <장부>                 새로 쓸 때인가(끝 코드 0 = 씀, 3 = 안 씀). 예약이 맨 먼저 부른다
   python3 core/a/twin.py brief --ledger <장부>                 오늘 아침 브리프를 누가 내나(끝 코드 0 = A, 3 = B). A 예약이 맨 먼저 부른다
-  python3 core/a/twin.py copy  --ledger <장부> --from <폴더>   지침 사본 맞추기
+  python3 core/a/twin.py copy  --ledger <장부> --from <폴더>   공용 폴더의 글을 합치며 맞추기(memory_sync.py files)
   python3 core/a/twin.py check --ledger <장부>                 칸이 다 있나, 키처럼 보이는 글이 없나
 모델을 부르지 않는다. 넘기는 스위치는 core/runner/a_handoff.py.
 """
-import argparse, datetime as dt, os, re, shutil, subprocess, sys
+import argparse, datetime as dt, os, re, subprocess, sys
 
 HUB = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 sys.path.insert(0, os.path.join(HUB, 'core', 'runner'))
@@ -21,7 +21,6 @@ import a_handoff as H  # noqa: E402
 
 PAGE, DONE = 'command/twin/이어받기.md', 'command/twin/B가-한-일.md'
 PARTS = ('## 석스님 말씀', '## 시각이 정해진 일', '## 지금 하는 일', '## 하면 안 되는 것', '## 석스님 답을 기다리는 것', '## A가 돌아오면')
-COPY = {'brief/daily': ('.md', '.txt', '.json'), 'brief/daily/tools': ('.py',), 'brief/과거사': ('.md',), 'tistory': ('.md',)}   # 공용 폴더에서 B에게도 있어야 하는 것(바로 아래 파일만)
 KEYS = re.compile(r'(?<![A-Za-z])sk-[A-Za-z0-9_-]{12,}|gh[pousr]_[A-Za-z0-9]{16,}|github_pat_\w{16,}|AKIA[0-9A-Z]{12,}|AIza[\w-]{20,}|xox[bp]-[\w-]{10,}|-----BEGIN')
 
 
@@ -68,19 +67,12 @@ def bad(ledger):
 
 
 def copy(ledger, src):
-    n = 0
-    for rel, ends in COPY.items():
-        a, b = os.path.join(src, rel), os.path.join(ledger, 'command/twin/files', rel)
-        names = [x for x in os.listdir(a) if x.endswith(ends)]   # 폴더를 못 열면 여기서 멈춘다. 있던 사본은 그대로
-        if not names:
-            raise SystemExit(f'{a}에 글이 없음. 사본을 그대로 둠')
-        os.makedirs(b, exist_ok=True)
-        for x in names:
-            shutil.copyfile(os.path.join(a, x), os.path.join(b, x))
-            n += 1
-        for x in {y for y in os.listdir(b) if os.path.isfile(os.path.join(b, y))} - set(names):
-            os.remove(os.path.join(b, x))
-    return n
+    """12/31부터 양쪽 계정이 함께 고치므로 덮어쓰지 않고 합친다(memory_sync.py files). 이 명령은 A의 옛 회차가 부른다."""
+    import memory_sync as M
+    box = M.Box(ledger, 'A')
+    rows = M.files(box, src.rstrip('/') + '/')
+    box.save()
+    return len(rows)
 
 
 def now_text(ledger, now):

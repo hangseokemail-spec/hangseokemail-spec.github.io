@@ -83,6 +83,15 @@ except Exception as _e:  # 없으면 /api/wealth/ask만 503(화면은 예전 길
     print(f'[qa_api] 자산관리사 물어보기 모듈 못 읽음: {type(_e).__name__} {_e}', file=sys.stderr)
     ASK = None
 
+# Seoks Daily 글마다 석스님의 답(12/31 17:02 "각 글별로"): POST /api/radar/daily/say, 같은 쿠키
+try:
+    _sp6 = _ilu.spec_from_file_location('daily_say', os.path.join(HUB, 'core', 'daily', 'say.py'))
+    SAY = _ilu.module_from_spec(_sp6)
+    _sp6.loader.exec_module(SAY)
+except Exception as _e:  # 없으면 답 칸만 503, 신문은 그대로 열린다
+    print(f'[qa_api] Daily 답 모듈 못 읽음: {type(_e).__name__} {_e}', file=sys.stderr)
+    SAY = None
+
 # AI 작업실 명령 받기(12/18 06:27 석스님 "거기 글로 치면 바로 연락이 닿아야지") — /api/workroom/*, 같은 잠금 쿠키
 try:
     _sp5 = _ilu.spec_from_file_location('workroom_order', os.path.join(HUB, 'core', 'workroom', 'order_api.py'))
@@ -1528,6 +1537,20 @@ def serve(store, port, allow_origin, gate=None, vault=None):
                     k = None
                 ok = bool(k) and ref_key(store.state, k)
                 return self._send(200 if ok else 400, {'ok': bool(ok)})
+            if u.path.rstrip('/').endswith('/radar/daily/say'):
+                if gate is None or not self._authed():
+                    return self._send(401, {'ok': False, 'error': '이 기기는 아직 잠금이 안 풀렸어요'})
+                if SAY is None:
+                    return self._send(503, {'ok': False, 'error': '답 받는 코드가 아직 없음'})
+                try:
+                    body = json.loads(self.rfile.read(min(int(self.headers.get('Content-Length') or 0), 20000)).decode('utf-8') or '{}')
+                    return self._send(200, SAY.save(store.L, body if isinstance(body, dict) else {}))
+                except SAY.Reject as e:
+                    return self._send(400, {'ok': False, 'error': str(e)})
+                except ValueError:
+                    return self._send(400, {'ok': False, 'error': '보낸 모양이 틀림'})
+                except OSError:
+                    return self._send(503, {'ok': False, 'error': '저장하지 못함'})
             if u.path.rstrip('/').endswith('/radar/dangol/sync'):
                 if gate is None or not self._authed():
                     return self._send(401, {'ok': False, 'error': '이 기기는 아직 잠금이 안 풀렸어요'})
@@ -1605,6 +1628,21 @@ def serve(store, port, allow_origin, gate=None, vault=None):
                         return self._raw(200, f.read(), 'text/html; charset=utf-8')
                 except OSError:
                     return self._send(503, {'ok': False, 'error': '조직도가 아직 없음'})
+            if path.endswith('/radar/daily'):   # Seoks Daily(/daily/). 판은 비공개 장부 daily/latest.json, 서버 작업 daily-put이 놓는다
+                if gate is None or not self._authed():
+                    return self._send(401, {'ok': False, 'error': '이 기기는 아직 잠금이 안 풀렸어요'})
+                try:
+                    with open(os.path.join(store.L, 'daily', 'latest.json'), encoding='utf-8') as f:
+                        ed = json.load(f)
+                    try:
+                        said = SAY.read(store.L, ed.get('date')) if SAY is not None else None
+                    except Exception:  # noqa: BLE001  답을 못 읽어도 신문은 연다
+                        said = None
+                    return self._send(200, {'ok': True, 'daily': ed, 'say': said})
+                except FileNotFoundError:   # 첫 호를 내기 전
+                    return self._send(200, {'ok': True, 'soon': True})
+                except (OSError, ValueError):
+                    return self._send(503, {'ok': False, 'error': '오늘 판을 읽지 못함'})
             if path.endswith('/radar/dangol'):
                 if gate is None or not self._authed():
                     return self._send(401, {'ok': False, 'error': '이 기기는 아직 잠금이 안 풀렸어요'})
@@ -1778,6 +1816,7 @@ def main():
     # 12/12: 자산관리사 물어보기(core/wealth/ask_api.py)를 고쳐도 다시 켜지게 — 둘 다 지켜봄
     mine = [me, os.path.join(os.path.dirname(os.path.dirname(me)), 'wealth', 'ask_api.py'),
             os.path.join(os.path.dirname(os.path.dirname(me)), 'desk', 'desk.py'),
+            os.path.join(os.path.dirname(os.path.dirname(me)), 'daily', 'say.py'),   # 12/31 Seoks Daily 답
             *(os.path.join(os.path.dirname(os.path.dirname(me)), 'wealth', f) for f in ('book.py', 'diary.py')),   # 12/22 장부 길과 매매 일기도
             os.path.join(os.path.dirname(os.path.dirname(me)), 'workroom', 'order_api.py'),   # 12/18 AI 작업실 길도
             *(os.path.join(os.path.dirname(os.path.dirname(me)), 'workroom', f) for f in ('live.py', 'watch.py')),   # 12/29 지금 도는 것
