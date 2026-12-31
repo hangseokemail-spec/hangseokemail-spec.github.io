@@ -156,19 +156,18 @@
               </a>
             </s_article_next>
           </section>
-          <div class="ad">
-<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-2450494635574498"
-     crossorigin="anonymous"></script>
-<ins class="adsbygoogle"
-     style="display:block; text-align:center;"
-     data-ad-layout="in-article"
-     data-ad-format="fluid"
-     data-ad-client="ca-pub-2450494635574498"
-     data-ad-slot="8192089289"></ins>
-<script>
-     (adsbygoogle = window.adsbygoogle || []).push({});
-</script>
-          </div>
+          <div class="ad"><script>
+(() => { // 글 안에 data-ad="off"가 있으면(석스님이 아직 읽지 않으신 글) 우리 광고를 넣지 않는다
+  const box = document.currentScript.parentNode;
+  if (document.querySelector('.prose [data-ad="off"]')) return box.remove();
+  const code = document.createElement('script');
+  code.async = true; code.crossOrigin = 'anonymous';
+  code.src = 'https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-2450494635574498';
+  box.insertAdjacentHTML('beforeend', '<ins class="adsbygoogle" style="display:block; text-align:center;" data-ad-layout="in-article" data-ad-format="fluid" data-ad-client="ca-pub-2450494635574498" data-ad-slot="8192089289"></ins>');
+  box.append(code);
+  (window.adsbygoogle = window.adsbygoogle || []).push({});
+})();
+</script></div>
           <s_rp><div class="comments">[##_comment_group_##]</div></s_rp>
         </div>
       </s_permalink_article_rep>
