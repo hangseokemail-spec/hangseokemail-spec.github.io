@@ -9,6 +9,9 @@ const big = n => `<span class="big">${e(n.v)}${n.u ? `<small>${e(n.u)}</small>` 
 let D = null, SAY = null;
 /* 글자와 간격의 배율. 넓은 화면은 창에 맞춰 함께 커지고, 내려 읽는 좁은 화면은 1이다(daily.css의 갈림과 같은 조건) */
 const fit = () => { const w = innerWidth, h = innerHeight; document.documentElement.style.setProperty('--u', w <= 800 ? 1 : Math.max(.84, Math.min(1.7, w / 1366, h / 905)).toFixed(3)); };
+/* 앱이 글자를 키운 아이패드에서 지표가 한 화면을 조금 넘치면 배율을 8%까지만 낮춘다 */
+const snug = () => { fit(); if (innerWidth < 1001 || !$('.ind')) return; const r = document.documentElement, u = +r.style.getPropertyValue('--u'), over = () => r.scrollHeight > innerHeight; if (!over()) return;
+  for (let k = .985; k > .915; k -= .015) { r.style.setProperty('--u', (u * k).toFixed(3)); if (!over()) return; } fit(); };
 fit(); addEventListener('resize', fit);
 new ResizeObserver(([h]) => document.documentElement.style.setProperty('--head', h.target.offsetHeight + 'px')).observe($('header'));
 
@@ -114,6 +117,7 @@ function go() {
   const h = location.hash.slice(1), L = h[0] === 'r' ? D.res || [] : D.articles, i = /^[ar][1-9]$/.test(h) && L[h[1] - 1] ? h[1] - 1 : -1, t = h === 'flow' && D.flow && window.DailyFlow ? 'flow' : h === 'ind' && D.ind ? 'ind' : D.res?.length && (h === 'res' || i >= 0 && h[0] === 'r') ? 'res' : 'front';
   figs = []; seen.disconnect(); document.documentElement.classList.toggle('long', i >= 0);   // 긴 글은 화면 전체를 내려 읽는다
   $('#page').innerHTML = i >= 0 ? V.read(L, i, h[0]) : V[t]();
+  snug();
   document.querySelectorAll('.pic[data-f]').forEach(b => { b._f = figs[+b.dataset.f]; draw(b); seen.observe(b); });
   document.querySelectorAll('#tabs a').forEach(a => a.setAttribute('aria-selected', a.hash === '#' + t));
   if (at !== h) scrollTo(0, 0); at = h; mark();
