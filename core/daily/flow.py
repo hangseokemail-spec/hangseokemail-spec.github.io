@@ -235,24 +235,24 @@ def words(o):
     o['h'] = ('돈은 빠르게 늘고, ' if x >= 75 and up else '돈은 조금 늘고, ' if x >= 50 and up else '돈은 더디게 늘고, ' if up else '돈은 줄고, ') + mood_head(L)
     o['here'] = ('돈은 늘고 ' if up and x >= 50 else '돈은 더디고 ' if up else '돈은 줄고 ') + ('겁은 크다' if y >= 50 else '태연하다')
     # 돈
-    money = f"은행들이 연준에 맡겨 둔 돈(지준)이 13주 동안 {won(w['sum'])} {'늘었습니다' if up else '줄었습니다'}."
+    money = f"은행들이 연준에 맡겨 둔 돈(지준)이 13주 동안 {won(w['sum'])} {'늘었다' if up else '줄었다'}."
     if big:
         t = big['v'] > 0
-        money += {'tga': f" 재무부가 통장에{'서' if t else ''} {won(big['v'])}를 {'푼' if t else '쌓은'} 몫이 가장 큽니다.",
-                  'fed': f" 연준 자산과 그 밖에서 {won(big['v'])}가 {'들어온' if t else '빠진'} 몫이 가장 큽니다.",
-                  'cash': f" 시중 현금{'에서' if t else '으로'} {won(big['v'])}가 {'돌아온' if t else '나간'} 몫이 가장 큽니다.",
-                  'abroad': f" 해외 중앙은행이 {won(big['v'])}를 {'찾아간' if t else '더 맡긴'} 몫이 가장 큽니다."}[big['id']]
+        money += {'tga': f" 재무부가 통장에{'서' if t else ''} {won(big['v'])}를 {'푼' if t else '쌓은'} 몫이 가장 크다.",
+                  'fed': f" 연준 자산과 그 밖에서 {won(big['v'])}가 {'들어온' if t else '빠진'} 몫이 가장 크다.",
+                  'cash': f" 시중 현금{'에서' if t else '으로'} {won(big['v'])}가 {'돌아온' if t else '나간'} 몫이 가장 크다.",
+                  'abroad': f" 해외 중앙은행이 {won(big['v'])}를 {'찾아간' if t else '더 맡긴'} 몫이 가장 크다."}[big['id']]
     if w['m4'] * w['sum'] < 0:
-        money += f" 다만 최근 4주는 {won(w['m4'])} {'늘었습니다' if w['m4'] > 0 else '줄었습니다'}."
+        money += f" 다만 최근 4주는 {won(w['m4'])} {'늘었다' if w['m4'] > 0 else '줄었다'}."
     # 심리: 지도의 겁이 언제 움직였는지, 나머지는 어느 쪽인지
     T, dy = [q for q in m['trail'] if q['d'] >= m['month']['d']], y - m['month']['y']
     step = max(zip(T, T[1:]), key=lambda q: (q[0]['y'] - q[1]['y']) * (1 if dy < 0 else -1), default=None)
     if abs(dy) < MOVE:
-        mood = "VIX로 잰 겁은 한 달 전과 거의 같습니다."
+        mood = "VIX로 잰 겁은 한 달 전과 거의 같다."
     elif step and abs(step[0]['y'] - step[1]['y']) >= .7 * abs(dy):
-        mood = f"VIX로 잰 겁은 {day(step[0]['d'])} 뒤 한 주 사이에 크게 {'줄었습니다' if dy < 0 else '커졌습니다'}."
+        mood = f"VIX로 잰 겁은 {day(step[0]['d'])} 뒤 한 주 사이에 크게 {'줄었다' if dy < 0 else '커졌다'}."
     else:
-        mood = f"VIX로 잰 겁은 한 달 동안 {'줄었습니다' if dy < 0 else '커졌습니다'}."
+        mood = f"VIX로 잰 겁은 한 달 동안 {'줄었다' if dy < 0 else '커졌다'}."
     say = []
     for q in L[1:]:
         same = abs(q['d']) < MOVE
@@ -263,7 +263,7 @@ def words(o):
         elif not same and (q['d'] > 0) != (dy < 0):   # 설문은 지도와 엇갈릴 때만 적는다. 같은 쪽이면 이름표로 넉넉하다
             say.append(f"개인 투자자 설문은 {'낙관' if q['d'] > 0 else '비관'}으로 기울었")
     if say:
-        mood += ' ' + '고, '.join(say) + '습니다.'
+        mood += ' ' + '고, '.join(say) + '다.'
     # 그래서
     num, C = (lambda q: f'{q}%'.replace('-', '−')), m['cells']
     less, more = [r for r in L if r['d'] >= MOVE], [r for r in L if r['d'] <= -MOVE]
@@ -273,23 +273,23 @@ def words(o):
         return ' '.join(t[0] + t[k if t is wait[-1] else 1] for t in wait)
     if not wait:
         a, b = C['more-calm' if x >= 50 else 'less-calm']['avg'], C['more-fear' if x >= 50 else 'less-fear']['avg']
-        so = '네 심리가 모두 태연한 쪽입니다.' if len(L) == 4 else '심리가 모두 태연한 쪽입니다.'
-        so += f" 돈 사정이 비슷할 때 13주 뒤 S&P 500은 이렇게 태연할 때({num(a)})보다 겁이 클 때({num(b)}) 더 올랐습니다. 태연하다는 것이 더 오른다는 신호는 아니었습니다." if b > a else ' 하나라도 먼저 겁으로 돌아서는지 봅니다.'
+        so = '네 심리가 모두 태연한 쪽이다.' if len(L) == 4 else '심리가 모두 태연한 쪽이다.'
+        so += f" 돈 사정이 비슷할 때 13주 뒤 S&P 500은 이렇게 태연할 때({num(a)})보다 겁이 클 때({num(b)}) 더 올랐다. 태연하다는 것이 더 오른다는 신호는 아니었다." if b > a else ' 하나라도 먼저 겁으로 돌아서는지 본다.'
     elif less and len(less) >= len(more):
-        so = f"겁이 줄었다는 신호는 아직 {'반쪽입니다' if len(less) * 2 <= len(L) else '다가 아닙니다'}. {need(2)} 시장 전체가 마음을 놓은 것입니다."
+        so = f"겁이 줄었다는 신호는 아직 {'반쪽이다' if len(less) * 2 <= len(L) else '다가 아니다'}. {need(2)} 시장 전체가 마음을 놓은 것이다."
     elif more:
         a, b = C['more-fear']['avg'], C['less-fear']['avg']
-        so = '겁이 커지는 쪽입니다.' + (f" 지난 기록에서 겁이 클 때의 13주 뒤 S&P 500은 은행 돈이 빨리 늘 때({num(a)})가 더딜 때({num(b)})보다 나았습니다. 지금 돈은 {'빨리 느는' if x >= 50 and up else '더딘' if up else '줄어드는'} 쪽입니다." if a > b and y >= 50 else f' {need(2)} 겁이 걷힌 것입니다.')
+        so = '겁이 커지는 쪽이다.' + (f" 지난 기록에서 겁이 클 때의 13주 뒤 S&P 500은 은행 돈이 빨리 늘 때({num(a)})가 더딜 때({num(b)})보다 나았다. 지금 돈은 {'빨리 느는' if x >= 50 and up else '더딘' if up else '줄어드는'} 쪽이다." if a > b and y >= 50 else f' {need(2)} 겁이 걷힌 것이다.')
     else:
-        so = f'한 달 새 크게 달라진 심리가 없습니다. {need(3)} 겁이 걷히는 첫 신호입니다.'
+        so = f'한 달 새 크게 달라진 심리가 없다. {need(3)} 겁이 걷히는 첫 신호다.'
     o['p'] = [money, mood, so]
     n = o.get('next')
     if n and abs(n['v']) >= 50:
         fill = n['v'] > 0
-        o['watch'] = f"재무부 통장은 {day(n['to'])} {won(n['level'])}로 {day(n['from'])}보다 {won(n['v'])} {'늘었습니다' if fill else '줄었습니다'}. "
+        o['watch'] = f"재무부 통장은 {day(n['to'])} {won(n['level'])}로 {day(n['from'])}보다 {won(n['v'])} {'늘었다' if fill else '줄었다'}. "
         # 하루 잔액이 움직여도 주 평균은 늦게 따라온다. 다음 평균까지 같은 쪽일 때만 다음 발표를 말한다
         soon = n['week'] * n['v'] > 0 and abs(n['week']) >= 100
-        o['watch'] += (f"다음 발표에서 은행들의 돈을 {'누르는' if fill else '늘리는'} 쪽입니다." if soon else f"다음 발표에는 덜 보여도, 이 수준이 이어지면 그다음부터 은행들의 돈을 {'누를' if fill else '늘릴'} 수 있습니다.")
+        o['watch'] += (f"다음 발표에서 은행들의 돈을 {'누르는' if fill else '늘리는'} 쪽이다." if soon else f"다음 발표에는 덜 보여도, 이 수준이 이어지면 그다음부터 은행들의 돈을 {'누를' if fill else '늘릴'} 수 있다.")
     return o
 
 
