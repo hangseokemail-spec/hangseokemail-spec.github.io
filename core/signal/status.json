@@ -1,6 +1,6 @@
 {
  "about": "신호줄 감시(서버 signal-watch) 편지 상태 — core/signal/README.md",
- "updated": "2027-01-01T01:28:31+09:00",
+ "updated": "2027-01-01T02:05:21+09:00",
  "letters": {
   "core/signal/hq/inbox/20261231-0710-a-takeover-채팅시작-적음.md": {
    "app": "hq",
@@ -516,6 +516,7 @@
    "app": "hq",
    "status": "fired",
    "at": "2027-01-01T01:01:49+09:00",
+   "again": "2027-01-01T02:05:21+09:00",
    "url": "https://claude.ai/code/cse_01AmPJk5UM65EMk5A8X4LjHC"
   },
   "core/b/inbox/20270101-0108-수신기판정-20261231-1825.md": {
