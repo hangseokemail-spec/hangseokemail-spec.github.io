@@ -42,8 +42,7 @@ svg .bar{fill:var(--bar)}svg .bar.on{fill:var(--primary)}
 @media (max-width:800px),(min-width:1001px){.lead .key{display:block}.lead .key .cap{padding:calc(6px*var(--u)) 0 0}}
 .key .cap{padding-bottom:calc(6px*var(--u));color:var(--ink-2)}
 .pic{min-height:0;margin-top:calc(14px*var(--u))}
-.more{display:flex;align-items:flex-end;justify-content:space-between;min-height:44px;font-size:calc(17px*var(--u));font-weight:700;color:var(--primary);margin-top:calc(6px*var(--u))}
-.more i{font-style:normal;font-weight:500;color:var(--mute)}
+.more{display:flex;align-items:flex-end;justify-content:flex-end;gap:16px;min-height:44px;font-size:calc(17px*var(--u));font-weight:700;color:var(--primary);margin-top:calc(6px*var(--u))}
 .lead:hover h2{text-decoration:underline;text-decoration-thickness:3px;text-underline-offset:.16em;text-decoration-color:var(--primary)}
 
 /* 긴 글: 머리와 왼쪽 단은 제자리에 있고 글만 내려간다 */
@@ -189,3 +188,14 @@ svg .rule{stroke:var(--soft);stroke-width:1;stroke-dasharray:4 4}
   .ind .card h3{grid-column:3;grid-row:1;font-size:16px}.ind .card>p:last-child{grid-column:3;grid-row:2/5;min-height:0;font-size:15px}
 }
 .card .chg .cap{white-space:nowrap}
+/* 글마다 답: 올리기와 고칠 곳 */
+.say{border-top:1px solid var(--line);margin-top:calc(32px*var(--u));padding-top:calc(24px*var(--u))}
+.more i{font-style:normal;margin-right:auto;color:var(--ink)}.hop .kick i{font-style:normal;float:right;font-weight:700}
+.say[data-ok]{border-top:0;background:var(--tint);padding:calc(20px*var(--u)) calc(24px*var(--u)) calc(24px*var(--u))}.say .how{margin-top:calc(4px*var(--u))}.say form{scroll-margin-top:calc(var(--head,80px) + 20px)}.say .bad{font-weight:700;color:#a3121b}
+.say .do{display:flex;flex-wrap:wrap;gap:12px;margin-top:calc(16px*var(--u))}
+.say button{min-height:48px;padding:0 24px;border:1px solid var(--ink);border-radius:var(--radius-mini);background:#fff;color:var(--ink);font:inherit;font-size:max(16px,calc(17px*var(--u)));font-weight:700;cursor:pointer}
+.say .go{border-color:var(--primary);background:var(--primary);color:var(--on-primary)}.say button:disabled{opacity:.5;cursor:default}
+.say ul{padding-left:1.1em;margin-top:calc(8px*var(--u))}.say li{white-space:pre-line}.say li+li{margin-top:8px}
+.say form:not([hidden]){display:grid;gap:12px;margin-top:16px}.say form button{justify-self:start}.say label{font-weight:700;font-size:16px}
+.say textarea{width:100%;box-sizing:border-box;padding:12px 14px;border:1px solid var(--mute);border-radius:var(--radius-mini);background:#fff;color:var(--ink);font:inherit;font-size:max(16px,calc(18px*var(--u)));line-height:1.6;resize:vertical}
+.say textarea:focus-visible{outline:3px solid var(--focus);outline-offset:2px}.say .told:not(:empty){margin-top:12px;font-size:16px}
