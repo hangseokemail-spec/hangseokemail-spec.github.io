@@ -8,7 +8,6 @@ import glob
 import json
 import os
 import re
-import shutil
 import sys
 import threading
 
@@ -74,12 +73,19 @@ def move(data, ledger, todo):
     n = 0
     for p in glob.glob(os.path.join(data, 'daily-say', '*.jsonl')):
         to = os.path.join(ledger, 'daily', '답', os.path.basename(p))
-        if os.path.exists(to) and os.path.getsize(to) >= os.path.getsize(p):
+        had = ''
+        if os.path.exists(to):
+            with open(to, encoding='utf-8') as f:
+                had = f.read()
+        with open(p, encoding='utf-8') as f:
+            new = [x for x in f.read().splitlines() if x.strip() and x not in had.splitlines()]
+        if not new:
             continue
-        n += 1
-        if not todo:
+        n += len(new)
+        if not todo:   # 장부에는 채팅으로 하신 말씀과 fixed 줄도 있으니 덮지 않고 없는 줄만 더한다
             os.makedirs(os.path.dirname(to), exist_ok=True)
-            shutil.copyfile(p, to)
+            with open(to, 'a', encoding='utf-8') as f:
+                f.write(('\n' if had and not had.endswith('\n') else '') + '\n'.join(new) + '\n')
     print('옮길 것' if todo else '옮김', n)
     return n
 
