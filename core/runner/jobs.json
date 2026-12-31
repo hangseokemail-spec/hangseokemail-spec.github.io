@@ -2312,6 +2312,112 @@
    "note": "12/31 20:45 석스님 \"리셋전에 다써\", \"마감시한 다가오면 우선적으로 먼저 빠르게 해야 하는 일들에 써\", \"낭비해서 의미없는 곳에 쓰진 말고\", 20:46 \"두고두고 써먹을 수 있는 뭔가 남는일\". 장부 command/credit/일감.json의 켠 일감만, 하루 몫 을 바탕으로 급한 일은 앞당겨(20:54 \"적극적으로 써.. gpt 크레딧도 그렇고\"), 클로드와 오픈AI가 나란히. 일감이 없으면 AI를 부르지 않고 끝난다. 끄기는 일감의 on이나 core/ai_gate/apps.json의 credit"
   },
   {
+   "name": "pair-review",
+   "label": "올리기 전 다른 AI 검토",
+   "lane": "seoks",
+   "repo": "seoks-ledger",
+   "where": "server",
+   "env": [
+    "GITHUB_TOKEN"
+   ],
+   "skip_on": [
+    "cron",
+    "watch"
+   ],
+   "commit": [
+    {
+     "paths": [
+      "command/review"
+     ],
+     "message": "다른 AI 검토 {kst_date} {kst_hm}(서버 pair-review)"
+    }
+   ],
+   "settle": {
+    "skip": "PR 검토, 굳는 시각 점검 밖"
+   },
+   "own_clone": "spair",
+   "own_why": "답을 기다리는 동안 공용 사본을 쥐지 않게",
+   "where_why": "서버 AI 통로(127.0.0.1:8860)가 서버에만",
+   "cron": [
+    "*/3 * * * *"
+   ],
+   "late_ok_min": 5,
+   "priority": 12,
+   "nice": 15,
+   "mem_mb": 60,
+   "mem_src": "추정(표준 라이브러리로 답만 기다림, credit-work와 같은 꼴)",
+   "timeout_min": 22,
+   "est_min": 4,
+   "watch": [
+    {
+     "repo": "hangseokemail-spec.github.io",
+     "paths": [
+      "core/runner/kick/pair-review.txt"
+     ]
+    }
+   ],
+   "skip_if": "python3 \"$RUNNER_HUB/core/review/pair.py\" todo .",
+   "log_skip": false,
+   "cmd": [
+    "python3 \"$RUNNER_HUB/core/review/pair.py\" run ."
+   ],
+   "note": "1/1 03:45 석스님 \"가져오면 좋을것은 반영하자\": 로그인, 개인 기록, 자료 구조, 돈을 건드리는 PR만 만든 AI가 아닌 다른 회사 AI가 본다. 걸리는 PR이 없으면 AI를 부르지 않고 끝난다. 끄기는 core/review/rules.json의 on"
+  },
+  {
+   "name": "pair-review-cli",
+   "label": "올리기 전 다른 AI 검토(구독)",
+   "lane": "signal",
+   "repo": "seoks-ledger",
+   "where": "server",
+   "env": [
+    "GITHUB_TOKEN"
+   ],
+   "skip_on": [
+    "cron",
+    "watch"
+   ],
+   "commit": [
+    {
+     "paths": [
+      "command/review"
+     ],
+     "message": "다른 AI 검토 {kst_date} {kst_hm}(서버 pair-review)"
+    }
+   ],
+   "settle": {
+    "skip": "PR 검토, 굳는 시각 점검 밖"
+   },
+   "own_clone": "spair2",
+   "own_why": "답을 기다리는 동안 공용 사본을 쥐지 않게",
+   "where_why": "아스트라와 네온의 로그인이 서버에 있음",
+   "cron": [
+    "12,42 * * * *"
+   ],
+   "late_ok_min": 10,
+   "not_during": [
+    [
+     "03:30",
+     "08:45"
+    ],
+    [
+     "20:45",
+     "21:35"
+    ]
+   ],
+   "priority": 11,
+   "nice": 15,
+   "mem_mb": 350,
+   "mem_src": "signal-ask와 같은 codex 하나",
+   "timeout_min": 25,
+   "est_min": 8,
+   "skip_if": "python3 \"$RUNNER_HUB/core/review/pair.py\" todo . --cli",
+   "log_skip": false,
+   "cmd": [
+    "python3 \"$RUNNER_HUB/core/review/pair.py\" run . --cli"
+   ],
+   "note": "크레딧이 막혀 6분 넘게 못 본 것만 구독 AI가 본다. 기다리는 것이 없으면 바로 끝난다"
+  },
+  {
    "name": "signal-ask",
    "lane": "signal",
    "repo": "seoks-ledger",
