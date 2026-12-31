@@ -1,45 +1,63 @@
 {
- "at": "2026-12-31T10:37+09:00",
+ "at": "2026-12-31T10:53+09:00",
  "state": "고장",
  "warn_min": 30,
  "alarm_min": 45,
- "waiting": 9,
+ "waiting": 15,
  "late": [
   {
    "job": "peer-model-watch",
    "why": "cron",
    "since": "2026-12-31T09:30+09:00",
-   "min": 67
-  },
-  {
-   "job": "search-index",
-   "why": "cron",
-   "since": "2026-12-31T09:30+09:00",
-   "min": 67
+   "min": 83
   },
   {
    "job": "yf-est",
    "why": "cron",
    "since": "2026-12-31T09:30+09:00",
-   "min": 67
+   "min": 83
+  },
+  {
+   "job": "radar-yf",
+   "why": "cron",
+   "since": "2026-12-31T09:30+09:00",
+   "min": 83
   },
   {
    "job": "fin-read",
    "why": "cron",
    "since": "2026-12-31T09:30+09:00",
-   "min": 67
+   "min": 83
   },
   {
    "job": "firm-story",
    "why": "cron",
    "since": "2026-12-31T09:30+09:00",
-   "min": 67
+   "min": 83
   },
   {
    "job": "hq-letter-api",
    "why": "watch",
    "since": "2026-12-31T09:53+09:00",
-   "min": 44
+   "min": 60
+  },
+  {
+   "job": "filings-pull",
+   "why": "cron",
+   "since": "2026-12-31T10:15+09:00",
+   "min": 38
+  },
+  {
+   "job": "radar-consensus",
+   "why": "cron",
+   "since": "2026-12-31T10:20+09:00",
+   "min": 33
+  },
+  {
+   "job": "silicon-index",
+   "why": "cron",
+   "since": "2026-12-31T10:20+09:00",
+   "min": 33
   }
  ],
  "letter_at": "2026-12-31T09:40+09:00"
