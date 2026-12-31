@@ -166,8 +166,27 @@ def walk(p):
     return [os.path.join(d, f) for d, _, fs in os.walk(p) for f in fs]
 
 
+def fresh_ledger(a):
+    """목록은 깃허브에서 새로 읽는다(옛 사본을 보고 없다고 하지 않게). 못 읽으면 가진 사본."""
+    if a.ledger:
+        return find_ledger(a)
+    t = os.path.join(tempfile.gettempdir(), 'bank-list')
+    os.makedirs(os.path.join(t, 'bank'), exist_ok=True)
+    try:
+        for n in ('목록.jsonl', '자리.json', '상태.json'):
+            r = subprocess.run(['gh', 'api', '-H', 'Accept: application/vnd.github.raw+json', f'repos/{REPO}/contents/bank/' + urllib.parse.quote(n)], capture_output=True, timeout=60)
+            if r.returncode and n == '목록.jsonl':
+                raise OSError('목록을 못 받음')
+            if not r.returncode:
+                with open(os.path.join(t, 'bank', n), 'wb') as f:
+                    f.write(r.stdout)
+        return t
+    except (OSError, subprocess.SubprocessError):
+        return find_ledger(a)
+
+
 def cmd_find(a):
-    led, words = find_ledger(a), [w.lower() for w in a.words]
+    led, words = fresh_ledger(a), [w.lower() for w in a.words]
     hit = [r for r in rows(led) + feeds(led) if all(w in json.dumps(r, ensure_ascii=False).lower() for w in words)]
     for r in hit[:a.max]:
         print(f"[{r['번호']}] {r['이름']} ({r['종류']}, {r.get('만든날') or r.get('마지막', '')})\n  무엇: {r['무엇']}\n  쓸 곳: {r['쓸곳']}\n  자리: {r['자리']}" + (f"\n  쓴 곳: {', '.join(r['쓴곳'])}" if r.get('쓴곳') else ''))
@@ -221,18 +240,24 @@ def cmd_left(a):
 def changed(base, led, src):
     old = load(os.path.join(led, f'bank/올림/{src}.json'), {})
     new, held = {}, []
+    cp = os.path.join(tempfile.gettempdir(), 'bank-md5.json')      # 네트워크 폴더를 회차마다 다시 읽지 않게
+    memo = load(cp, {})
     for rel, f in sorted(scan(base).items()):
         st = os.stat(f)
         o = old.get(rel)
         if o and o['크기'] == st.st_size and o.get('고친때') == int(st.st_mtime):
             continue
-        if secret(f):
+        k = f'{f}|{st.st_size}|{int(st.st_mtime)}'
+        if k not in memo:
+            memo[k] = '' if secret(f) else md5(f)
+        m = memo[k]
+        if not m:
             held.append(rel)
             continue
-        m = md5(f)
         if o and o['md5'] == m:
             continue
         new[rel] = {'크기': st.st_size, 'md5': m, '고친때': int(st.st_mtime)}
+    save(cp, memo)
     return new, held
 
 
@@ -257,8 +282,9 @@ def cmd_send(a):
     if not pick and not notes:
         print('새것 없음')
         return 0
-    if subprocess.run(['git', '-C', led, 'ls-remote', '--exit-code', '--heads', 'origin', a.branch], capture_output=True).returncode == 0:
-        print('앞에 넘긴 가지를 서버가 아직 가져가지 않았습니다:', a.branch)
+    was = subprocess.run(['git', '-C', led, 'ls-remote', '--heads', 'origin', a.branch], capture_output=True, text=True).stdout.split('\t')[0]
+    if was and was != a.over:
+        print('앞에 넘긴 가지를 서버가 아직 가져가지 않았습니다. 이미 합친 가지라면 --over', was)
         return 4
     with tempfile.TemporaryDirectory() as t:
         d = os.path.join(t, 'bank-in')
@@ -281,7 +307,7 @@ def cmd_send(a):
         subprocess.run(['git', 'init', '-q', '-b', 'x', t], check=True)
         subprocess.run(g + ['add', '-A'], check=True)
         subprocess.run(g + ['commit', '-qm', f'석스뱅크로 넘기는 것 {len(pick)}개(서버가 넣고 지움)'], check=True)
-        subprocess.run(g + ['push', '-q', url, f'x:refs/heads/{a.branch}'], check=True)
+        subprocess.run(g + ['push', '-q', f'--force-with-lease=refs/heads/{a.branch}:{was}', url, f'x:refs/heads/{a.branch}'], check=True)
     print(f'넘김: 파일 {len(pick)}개 {size / 1e6:.1f}MB, 설명 {len(notes)}개, 남은 파일 {len(new) - len(pick)}개')
     return 3 if len(new) > len(pick) else 0
 
@@ -789,7 +815,7 @@ def main():
     p = s.add_parser('find'); p.add_argument('words', nargs='+'); p.add_argument('--max', type=int, default=15); p.add_argument('--ledger')
     p = s.add_parser('used'); p.add_argument('id'); p.add_argument('where'); p.add_argument('--ledger')
     p = s.add_parser('left'); p.add_argument('--box', default=BOX); p.add_argument('--ledger')
-    p = s.add_parser('send'); p.add_argument('--box', default=BOX); p.add_argument('--ledger', required=True); p.add_argument('--branch', required=True); p.add_argument('--source', required=True); p.add_argument('--mb', type=int, default=110)
+    p = s.add_parser('send'); p.add_argument('--box', default=BOX); p.add_argument('--ledger', required=True); p.add_argument('--branch', required=True); p.add_argument('--source', required=True); p.add_argument('--mb', type=int, default=110); p.add_argument('--over', default='')
     for k in ('idle', 'take', 'save', 'survey', 'board'):
         p = s.add_parser(k); p.add_argument('--ledger', required=True)
         if k == 'board':
