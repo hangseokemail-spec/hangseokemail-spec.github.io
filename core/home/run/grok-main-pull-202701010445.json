@@ -1,0 +1,8 @@
+{
+ "job": "grok-main-pull",
+ "why": "cron",
+ "slot": "04:45",
+ "slot_date": "2027-01-01",
+ "changed": [],
+ "at": "2027-01-01T04:45:08+09:00"
+}
