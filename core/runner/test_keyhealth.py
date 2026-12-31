@@ -39,7 +39,7 @@ def test_map():
 def test_gate():
     no = lambda w, r=None: [{'id': 'google', 'usable': False, 'note': w, 'resets': r}]  # noqa: E731
     assert K.gate_says(200, '', no('x'))['status'] == 'ok'
-    r = K.gate_says(402, '', no('회사에 걸어 둔 이달 한도를 다 썼다고 함', '2027-01-01'))
+    r = K.gate_says(402, b'{}', no('회사에 걸어 둔 이달 한도를 다 썼다고 함', '2027-01-01'))
     assert (r['status'], r['until']) == ('blocked', '2027-01-01T09:00+09:00')
     assert K.gate_says(402, '', no('키가 무효라고 함'))['status'] == 'bad' and K.gate_says(402, '', no('통로 한도에 닿음'))['status'] == 'err' and K.gate_says(504, '', [])['status'] == 'err'
 

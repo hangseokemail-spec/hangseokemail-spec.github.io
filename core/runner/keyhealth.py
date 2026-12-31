@@ -225,11 +225,12 @@ def by_gate():
 
 
 def gate_says(code, txt, items):
+    txt = txt.decode('utf-8', 'replace') if isinstance(txt, bytes) else txt or ''
     if code == 200:
         return {'status': 'ok', 'expires': None}
     x = next((x for x in items if x.get('usable') is False), {})
     why = x.get('note') or ''
-    if not why or '통로 한도' in why or '통로에서 꺼 둠' in (txt or '') or '몫을 다 씀' in (txt or ''):
+    if not why or '통로 한도' in why or '통로에서 꺼 둠' in txt or '몫을 다 씀' in txt:
         return {'status': 'err', 'expires': None, 'why': f'통로가 답하지 않음({code})' if not why else why}
     out = {'status': 'blocked' if '한도' in why else 'bad', 'expires': None, 'why': why}
     if out['status'] == 'blocked' and x.get('resets'):
@@ -423,6 +424,7 @@ def run_checks():
         out.update(by_gate())
     except Exception as e:  # noqa — 통로가 멈춘 것은 outage의 몫
         print('통로 확인 못 함', type(e).__name__)
+        out['OPENAI_API_KEY'] = out['GEMINI_API_KEY'] = {'status': 'err', 'expires': None, 'why': f'통로 확인 못 함({type(e).__name__})'}
     if env.get('TOSS_CLIENT_ID') and env.get('TOSS_CLIENT_SECRET'):
         try:
             out['TOSS'] = dict(zip(('status', 'expires'), c_toss()))
