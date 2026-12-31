@@ -1,21 +1,21 @@
 {
- "at": "2026-12-31T14:22+09:00",
+ "at": "2026-12-31T14:26+09:00",
  "state": "고장",
  "warn_min": 30,
  "alarm_min": 45,
- "waiting": 4,
+ "waiting": 5,
  "late": [
   {
    "job": "top100-daily",
    "why": "cron",
    "since": "2026-12-31T12:24+09:00",
-   "min": 118
+   "min": 121
   },
   {
    "job": "agy-usage",
    "why": "cron",
    "since": "2026-12-31T12:47+09:00",
-   "min": 95
+   "min": 99
   }
  ],
  "letter_at": "2026-12-31T13:52+09:00"
