@@ -1,11 +1,47 @@
 {
- "at": "2026-12-31T03:44:09+09:00",
+ "at": "2026-12-31T11:03:21+09:00",
  "main": true,
- "commit": "e3b496b69110",
- "hash": "170d26f516924ece",
- "ok": true,
- "parts": 6,
+ "commit": "1f0be56be624",
+ "hash": "03fddd92b322d9f7",
+ "ok": false,
+ "parts": 2,
  "ended": true,
- "where": "actions",
- "list": []
+ "where": "home",
+ "list": [
+  {
+   "engine": "webkit",
+   "lv": "막음",
+   "k": "낱말 가운데서 줄이 갈라짐",
+   "a": "p.say>a.wk",
+   "b": "",
+   "n": 15,
+   "known": false,
+   "sizes": {
+    "아이폰-320": 15
+   },
+   "ex": [
+    {
+     "size": "아이폰-320",
+     "url": "/tech/",
+     "trail": "",
+     "live": false,
+     "t": "인데 주가 −38% / p",
+     "t2": "",
+     "px": 0,
+     "box": [
+      12,
+      199,
+      296,
+      36
+     ],
+     "off": [
+      0,
+      0
+     ],
+     "shot": "tech-webkit-아이폰-320-0086.jpg",
+     "frame": ""
+    }
+   ]
+  }
+ ]
 }
