@@ -88,4 +88,10 @@ F.rest_since = lambda hub, j: None
 r10 = F.sweep(ROOT, None, '', now10, {'s_rep': F.SPEC['s_rep']})[0]
 F.job_state, F.rest_since = keep
 assert r10['state'] in ('늦음', '고장') and r10['ran'] == (now10 - dt.timedelta(hours=40)).isoformat(timespec='minutes'), r10
+# 11. 저절로 생긴 노선도 칸은 손으로 적지 않아도 만드는 작업을 본다. 모르는 작업 이름은 지어내지 않는다
+import tempfile
+L = tempfile.mkdtemp(); os.makedirs(L + '/finance-map')
+json.dump({'nodes': [dict(id='n1', name='새 앱', by='auto', run=[['prices-daily', '받기'], ['없는작업', '']]), dict(id='brief', name='브리프', by='auto', run=[])]}, open(L + '/finance-map/map.json', 'w'))
+g = F.grown(L, ROOT)
+assert list(g) == ['n1'] and [c['j'] for c in g['n1']] == ['prices-daily'] and F.grown(None, ROOT) == {}, g
 print('통과')

@@ -277,7 +277,7 @@ def lastruns(V, ledger, now):
     return dict(runs=runs, end=e and {k: e.get(k) for k in ('day', 'at', 'by')})
 
 
-def framed(m):
+def framed(m, down=()):
     """새 틀(원본 map.json의 frame)이 켜져 있으면 첫 화면이 그릴 앱과 재료, 둘을 잇는 길. 지난 호에만 남았거나 숨긴 연결(aside)은 길로 그리지 않는다. 나머지 칸은 지우지 않고 fold로 접는다.
     끄려면 원본의 frame.on을 false로 바꾼다. 모양이 틀리면 옛 화면 그대로 두고 이유를 돌려준다"""
     f, ids = m.get('frame') or {}, {n['id']: n for n in m['nodes']}
@@ -289,11 +289,12 @@ def framed(m):
     bad = [a.get('id') for a in apps if not a.get('name') or not a.get('step') or a.get('id') not in ids and not a.get('new')] + [x for x in mats if (ids.get(x) or {}).get('kind') != 'mat']
     if not apps or not mats or bad:
         return None, '새 틀의 칸이 틀림: %s' % ', '.join(map(str, bad or ['비어 있음']))
+    apps = [a for a in apps if a['id'] not in down]   # 가판대에서 내린 앱은 원본에 둔 채 접는다
     on = {a['id'] for a in apps} | set(mats)
     for n in m['nodes']:
         if n['id'] not in on:
             n['fold'] = True
-    return dict(f, ways=[dict(f=e['f'], t=e['t'], r=e['r'], st=e['st'], w=e.get('w')) for e in m['edges'] if e['f'] in mats and e['t'] in on and e['r'] != '끊김' and not e.get('aside')], fold=[n['id'] for n in m['nodes'] if n.get('fold')]), None
+    return dict(f, apps=apps, next=[x for x in f.get('next') or [] if on >= set(x)], ways=[dict(f=e['f'], t=e['t'], r=e['r'], st=e['st'], w=e.get('w')) for e in m['edges'] if e['f'] in mats and e['t'] in on and e['r'] != '끊김' and not e.get('aside')], fold=[n['id'] for n in m['nodes'] if n.get('fold')]), None
 
 
 BEAT = 15   # 바뀐 것이 없어도 이만큼(분) 지나면 만든 때를 새로 적는다
@@ -417,19 +418,25 @@ def build(hub, ledger, repos, now=None):
     jobs = (load(os.path.join(hub, 'core/runner/jobs.json'), {}) or {}).get('jobs') or []
     cron = {x['name']: x.get('cron') or [] for x in jobs}
     sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+    import auto as A
     import proof as P
     proof = load(os.path.join(base, 'proof.json'), {}) or {}
+    projects = (load(os.path.join(hub, 'projects.json'), {}) or {}).get('projects') or []
+    more = A.grown(m, jobs, src)   # 손으로 적은 목록 밖에서 찾은 코드. 여기 있는 것이 바뀌어도 설명을 다시 본다
+    folded = A.hidden(m, projects)
     for n in m['nodes']:
-        cur = {p: src.print(p) for p in n.get('code') or []}
+        codes = list(n.get('code') or []) + more[n['id']]
+        cur = {p: src.print(p) for p in codes}
         k = 'n:' + n['id']
         ok, rd = pr.get(k), n.pop('read', None) or {}
         if ok is None or n.get('checked') and n['checked'] != seen.get(n['id']):
-            pr[k] = ok = {p: (rd['p'] if rd.get('at') == n.get('checked') else {}).get(p, h) for p, h in cur.items() if h}   # read는 설명을 맞출 때 실제로 읽은 판(daily.py)
+            pr[k] = ok = {p: ((rd.get('p') or {}) if rd.get('at') == n.get('checked') else {}).get(p, h) for p, h in cur.items() if h}   # read는 설명을 맞출 때 실제로 읽은 판(daily.py)
             if n.get('checked'):
                 seen[n['id']] = n['checked']
             st.setdefault('pending', {}).pop(n['id'], None)
+        first = {p for p in more[n['id']] if p not in ok}   # 설명을 쓸 때 보지 않은 코드. 한 번은 견줘 본다
         for p, h in cur.items():
-            if h and p not in ok:
+            if h and p not in ok and p not in first:
                 ok[p] = h
         # 시각과 기준 숫자는 코드에서 다시 뽑는다
         n['cron'] = [dict(job=j, t=c) for j in n.get('jobs') or [] for c in when(cron.get(j))]
@@ -442,14 +449,12 @@ def build(hub, ledger, repos, now=None):
                 hist.append(dict(at=at, kind='기준', id=n['id'], what='%s: %s → %s' % (name, old, val)))
             pr[key] = val if val is not None else old
         # 다른 앱의 결과를 새로 읽기 시작하면 새 연결로 본다
-        text = '\n'.join(src.text(p) or '' for p in n.get('code') or [])
-        for o in m['nodes']:
-            if o['id'] != n['id'] and o.get('out') and re.search(r'(?<![A-Za-z0-9_])' + re.escape(o['out']), text) and not any(e['f'] == o['id'] and e['t'] == n['id'] for e in m['edges']) and [o['id'], n['id']] not in (m.get('nolink') or []):
-                key = 'n>%s>%s' % (o['id'], n['id'])
-                if key not in pr:
-                    pr[key] = 1
-                    hist.append(dict(at=at, kind='연결', id=o['id'], to=n['id'], what='%s의 결과를 %s의 코드가 읽음. 노선도에 없던 연결' % (names[o['id']], names[n['id']])))
-                todo.append(dict(id=o['id'], to=n['id'], why='노선도에 없는 연결로 보임', files=[o['out']]))
+        for o, _ in A.fresh(m, n, src, codes):
+            key = 'n>%s>%s' % (o, n['id'])
+            if key not in pr:
+                pr[key] = 1
+                hist.append(dict(at=at, kind='연결', id=o, to=n['id'], what='%s의 결과를 %s의 코드가 읽음. 노선도에 없던 연결' % (names[o], names[n['id']])))
+            todo.append(dict(id=o, to=n['id'], why='노선도에 없는 연결로 보임', files=[next(x['out'] for x in m['nodes'] if x['id'] == o)]))
         n['runs'] = P.runs(n, jobs)   # 켜짐과 쉼은 글로 적지 않고 작업표에서 읽는다
         lost = P.gone(n, proof, src)   # 설명이 기대던 코드 글이 사라진 줄. 지문 목록에 없는 파일이어도 잡힌다
         ch = [p for p, h in cur.items() if h and ok.get(p) != h]
@@ -464,6 +469,8 @@ def build(hub, ledger, repos, now=None):
             for p in ch:
                 if q['files'].get(p) != cur[p]:
                     q['files'][p] = cur[p]
+                    if p in first:   # 바뀐 것이 아니라 처음 보는 코드라 '바뀐 것'에는 싣지 않는다
+                        continue
                     c = src.last(p, keep) or {}
                     hist.append(dict(at=at, kind='코드', id=n['id'], what=c.get('what') or '근거 코드가 바뀜', file=p, commit=c.get('at')))
             todo.append(dict(id=n['id'], why='근거 코드가 바뀜' + (', 근거가 사라진 줄 %d개' % len(lost) if lost else ''), files=ch))
@@ -498,14 +505,16 @@ def build(hub, ledger, repos, now=None):
     todo += notes
 
     # 가판대 금융 탭에 새로 생긴 앱
-    known = set(m.get('outside') or []) | {n['id'] for n in m['nodes']} | {n.get('card') for n in m['nodes']}
     met = st.setdefault('cards', [])
-    for p in (load(os.path.join(hub, 'projects.json'), {}) or {}).get('projects') or []:
-        if p.get('tab') == 'market' and p['id'] not in known:
-            todo.append(dict(id=p['id'], why='가판대에 있는데 노선도에 없는 앱', files=['projects.json']))
-            if p['id'] not in met:
-                met.append(p['id'])
-                hist.append(dict(at=at, kind='새 앱', id=p['id'], what='%s: 노선도에 아직 없음' % p.get('name')))
+    for p in A.cards(m, projects):
+        todo.append(dict(id=p['id'], why='가판대에 있는데 노선도에 없는 앱', files=['projects.json']))
+        if p['id'] not in met:
+            met.append(p['id'])
+            hist.append(dict(at=at, kind='새 앱', id=p['id'], what='%s: 노선도에 아직 없음' % p.get('name')))
+    lone = [j['name'] for j in A.homeless(m, jobs)] if 'nojob' in m else []   # 처음 자리를 정하기 전에는 옛 작업까지 모두 걸리므로 세지 않는다
+    if lone:
+        todo.append(dict(id='map', why='노선도에 자리가 없는 새 작업', files=lone))
+    m['due'] = dict(cells={k: v['fp'] for k, v in A.want(m, st, proof, src, jobs, check, at, folded).items()}, cards=[p['id'] for p in A.cards(m, projects)], jobs=[j['name'] for j in A.homeless(m, jobs)])
 
     # 4 지금의 답, 5 무게
     ans = answers(hub, repos)
@@ -540,7 +549,7 @@ def build(hub, ledger, repos, now=None):
     import feed as F9
     for t in F9.toolong(os.path.join(hub, 'core/map/inbox'), os.path.join(base, 'inbox')):
         todo.append(dict(id='map', why='첫 화면에 나올 한 줄이 없거나 깁니다', files=[t]))
-    m['frame'], bad = framed(m)
+    m['frame'], bad = framed(m, folded)
     if bad:
         todo.append(dict(id='map', why=bad, files=['finance-map/map.json']))
     fold = set((m['frame'] or {}).get('fold') or [])   # 접어 둔 칸의 설명은 그 앱을 다시 켤 때 맞춘다. 버리지 않고 later에 남긴다
@@ -574,6 +583,7 @@ def main():
     a = a.parse_args()
     repos = dict(x.split('=', 1) for x in a.repo)
     m, st, todo = build(a.hub, a.ledger, repos)
+    due = m.pop('due')
     print(json.dumps(m['sum'], ensure_ascii=False))
     for t in todo:
         print(' 고칠 곳', json.dumps(t, ensure_ascii=False))
@@ -587,6 +597,8 @@ def main():
     late = str(old.get('built') or '') < (dt.datetime.fromisoformat(m['built']) - dt.timedelta(minutes=BEAT)).isoformat(timespec='minutes')
     if same(old) != same(m) or late:   # 바뀐 것이 있거나 앞서 쓴 지 오래됐을 때. 만든 때가 멈추면 작업이 멈춘 것이다(watch.py)
         save(os.path.join(b, 'out.json'), m); save(os.path.join(b, 'state.json'), st); save(os.path.join(b, 'todo.json'), dict(at=m['built'], todo=todo, later=m['later']))
+    if load(os.path.join(b, 'due.json')) != due:   # 볼 것이 달라졌을 때만 쓴다. 이 파일이 바뀌면 설명 맞추기(daily.py)가 바로 돈다
+        save(os.path.join(b, 'due.json'), due)
     os.makedirs(os.path.join(b, 'apps'), exist_ok=True)
     for n in m['nodes']:
         f, t = os.path.join(b, 'apps', n['id'] + '.md'), sheet(m, n)

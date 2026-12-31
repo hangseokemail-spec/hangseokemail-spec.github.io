@@ -421,6 +421,18 @@ def check_one(c, hub, ledger, root, now):
     return dict(r, state=age_state(a, c['age_h']), why=f"{c['n']}: {fmt_age(max(a, 0))} 전(한도 {fmt_age(c['age_h'])})")
 
 
+def grown(ledger, hub):
+    """저절로 생긴 노선도 칸(core/map/auto.py가 만든 새 앱)의 점검. 손으로 적은 SPEC에 없으면 그 칸을 만드는 작업이 제때 성공했는지를 본다."""
+    out = {}
+    for n in (jload(os.path.join(ledger, 'finance-map', 'map.json'), {}) or {}).get('nodes') or [] if ledger else []:
+        if n.get('by') != 'auto' or n['id'] in SPEC:
+            continue
+        J = [r[0] for r in n.get('run') or [] if jobs_of(hub).get(r[0], {}).get('enabled', True) and r[0] in jobs_of(hub)]
+        J = [j for j in J if jobs_of(hub)[j].get('cron')] or J     # 정해진 때가 없는 작업은 잇단 실패만 잡힌다
+        out[n['id']] = [dict(n=f"{n['name']} 만들기", j=j, age_h=30 if jobs_of(hub)[j].get('cron') else 366 * 24) for j in J[:3]]
+    return out
+
+
 def sweep(hub, ledger, root, now, spec=SPEC):
     sys.path.insert(0, os.path.join(hub, 'core', 'data'))
     out = []
@@ -620,7 +632,7 @@ def main():
     ledger = opt('--ledger') or os.environ.get('LEDGER_DIR')
     root = opt('--root', os.environ.get('RUNNER_ROOT', ''))
     now = dt.datetime.fromisoformat(opt('--now')).astimezone(KST) if opt('--now') else dt.datetime.now(KST)
-    items = sweep(hub, ledger, root, now)
+    items = sweep(hub, ledger, root, now, {**SPEC, **grown(ledger, hub)})
     at = now.isoformat(timespec='minutes')
     n = {s: sum(1 for x in items if x['state'] == s) for s in RANK}
     if mode == 'run':
