@@ -255,6 +255,9 @@ def words(o):
         mood = f"VIX로 잰 겁은 {day(step[0]['d'])} 뒤 한 주 사이에 크게 {'줄었다' if dy < 0 else '커졌다'}."
     else:
         mood = f"VIX로 잰 겁은 한 달 동안 {'줄었다' if dy < 0 else '커졌다'}."
+    wk = y - m['week']['y']   # 한 달은 줄었어도 이번 주에 다시 커졌으면 말한다(1/1: VIX가 12/31 하루에 16.8에서 18.0으로)
+    if abs(wk) >= MOVE and (abs(dy) < MOVE or wk * dy < 0):
+        mood += f" 다만 최근 한 주는 {'커졌다' if abs(dy) < MOVE and wk > 0 else '줄었다' if abs(dy) < MOVE else '다시 커졌다' if wk > 0 else '다시 줄었다'}."
     say = []
     for q in L[1:]:
         same = abs(q['d']) < MOVE
