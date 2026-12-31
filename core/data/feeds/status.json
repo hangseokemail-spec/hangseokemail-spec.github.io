@@ -117,7 +117,7 @@
   ]
  },
  "feed-blogs": {
-  "at": "2026-12-31T18:10:38+09:00",
+  "at": "2026-12-31T22:11:22+09:00",
   "blogs": {
    "doctordk": {
     "bodies": 0,
@@ -183,7 +183,7 @@
   "blogs_ok": 6,
   "events_added": 0,
   "fail_streak": 0,
-  "last_ok": "2026-12-31T18:10:38+09:00",
+  "last_ok": "2026-12-31T22:11:22+09:00",
   "ok": true,
   "tier": "neighbor_blog",
   "total": 6,

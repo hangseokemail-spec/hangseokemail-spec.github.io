@@ -37,8 +37,8 @@ def look(t):
 def edition(d):
     """판의 짜임에서 보이는 것"""
     out, L = [], d.get('articles') or []
-    if len(L) != 3:
-        out.append((0, 1, f'심층 기사 {len(L)}편', '세 편이어야 한다'))
+    if len(L) not in (3, 4):
+        out.append((0, 1, f'심층 기사 {len(L)}편', '세 편이나 네 편이어야 한다'))
     if d.get('sample') or '견본' in json.dumps(d, ensure_ascii=False):
         out.append((0, 1, '견본 표시가 남음', '실제 글로 바꾼다'))
     for a in L:

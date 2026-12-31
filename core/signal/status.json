@@ -1,37 +1,7 @@
 {
  "about": "신호줄 감시(서버 signal-watch) 편지 상태 — core/signal/README.md",
- "updated": "2026-12-31T21:18:09+09:00",
+ "updated": "2026-12-31T22:11:14+09:00",
  "letters": {
-  "core/signal/hq/inbox/20261230-1018-감시-오래-성공없음.md": {
-   "app": "hq",
-   "status": "fired",
-   "at": "2026-12-30T10:28:52+09:00",
-   "again": "2026-12-30T14:03:56+09:00"
-  },
-  "core/signal/hq/inbox/20261230-1034-자리밀림.md": {
-   "app": "hq",
-   "status": "fired",
-   "at": "2026-12-30T10:37:28+09:00",
-   "again": "2026-12-30T14:03:56+09:00"
-  },
-  "core/signal/hq/inbox/20261230-1241-자리밀림.md": {
-   "app": "hq",
-   "status": "fired",
-   "at": "2026-12-30T12:45:39+09:00",
-   "again": "2026-12-30T22:47:03+09:00"
-  },
-  "core/signal/hq/inbox/20261230-1407-배포-레이더API-JSON아님.md": {
-   "app": "hq",
-   "status": "fired",
-   "at": "2026-12-30T14:24:05+09:00",
-   "note": "Actions 예비 신호선이 먼저 깨움"
-  },
-  "core/signal/hq/inbox/20261230-1447-자리밀림.md": {
-   "app": "hq",
-   "status": "fired",
-   "at": "2026-12-30T14:50:57+09:00",
-   "again": "2026-12-30T22:47:03+09:00"
-  },
   "core/signal/hq/inbox/20261230-1458-TOP100-한화면.md": {
    "app": "hq",
    "status": "fired",
@@ -524,6 +494,41 @@
    "app": "b",
    "status": "deferred",
    "at": "2026-12-31T21:18:09+09:00",
+   "not_before": "2027-01-01T00:05:00+09:00",
+   "note": "하루 상한 40"
+  },
+  "core/signal/hq/inbox/20261231-1920-안끝남-twin.md": {
+   "app": "hq",
+   "status": "deferred",
+   "at": "2026-12-31T21:53:10+09:00",
+   "not_before": "2027-01-01T00:05:00+09:00",
+   "note": "하루 상한 40"
+  },
+  "core/b/inbox/20261231-2141-A한도-gmail-daily.md": {
+   "app": "b",
+   "status": "deferred",
+   "at": "2026-12-31T21:53:10+09:00",
+   "not_before": "2027-01-01T00:05:00+09:00",
+   "note": "하루 상한 40"
+  },
+  "core/b/inbox/20261231-2157-A한도-command-pickup.md": {
+   "app": "b",
+   "status": "deferred",
+   "at": "2026-12-31T21:58:57+09:00",
+   "not_before": "2027-01-01T00:05:00+09:00",
+   "note": "하루 상한 40"
+  },
+  "core/signal/hq/inbox/20261231-1937-안끝남-command-pickup.md": {
+   "app": "hq",
+   "status": "deferred",
+   "at": "2026-12-31T22:11:14+09:00",
+   "not_before": "2027-01-01T00:05:00+09:00",
+   "note": "하루 상한 40"
+  },
+  "core/signal/hq/inbox/20261231-1937-안끝남-nova-plan.md": {
+   "app": "hq",
+   "status": "deferred",
+   "at": "2026-12-31T22:11:14+09:00",
    "not_before": "2027-01-01T00:05:00+09:00",
    "note": "하루 상한 40"
   }

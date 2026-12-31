@@ -173,3 +173,4 @@
 @media(max-width:600px){#plan .home2{padding:10px 10px 14px}#plan section h2,#plan section.sell h2{flex-direction:column;align-items:flex-start;gap:0;padding:7px 10px;font-size:24px;min-height:82px}#plan section h2 span,#plan section.sell h2 span{font-size:13px;line-height:1.35}#plan .cd svg{flex:none;height:44px;min-height:0}}
 @media(min-width:380px) and (max-width:600px){#plan header:not(:has([data-home])) i{display:block;font-size:12px;margin:0}}
 @media(max-width:600px){#plan .cd .h b{overflow-wrap:anywhere;font-size:17px}#plan .cds{grid-auto-rows:auto;align-content:start}#plan section h2,#plan section.sell h2{min-height:80px}}
+@media(max-width:600px){header:has(#toplan:not([hidden])) .sec{display:none}#toplan{padding:0 8px;font-size:14px}}

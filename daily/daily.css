@@ -2,7 +2,7 @@
    --u는 화면이 커지면 글자와 간격이 함께 커지는 배율이다(app.js가 잰다). 넓은 화면은 한 화면에 다 담고, 좁은 화면은 내려 읽는다. */
 /* 색은 여기에서만 바꾼다 */
 :root{--paper:#fff;--ink:#17181c;--ink-2:#2b2d33;--body:#222;--soft:#6a6d75;--line:#dcdde2;--primary:#17181c;--accent-text:#7a4300;--focus:#17181c;--bar:#d5d7dd}
-.c1{--tint:#ffc48f}.c2{--tint:#cfc0ff}.c3{--tint:#a6e8d6}.cr{--tint:#b5d9ff}.sum{--tint:#ffe066}
+.c1{--tint:#ffc48f}.c2{--tint:#cfc0ff}.c3{--tint:#a6e8d6}.c4{--tint:#ffbdd0}.cr{--tint:#b5d9ff}.sum{--tint:#ffe066}
 .lead,.story .l,.sum,.hop a{background:var(--tint);--mute:#33353c;--line:rgba(23,24,28,.24);--bar:#fff;padding:calc(20px*var(--u)) calc(24px*var(--u))}
 :root{--u:1;--pad:calc(36px*var(--u));--gap:calc(32px*var(--u));--mute:#4d5058}
 *{box-sizing:border-box;margin:0}
@@ -44,6 +44,9 @@ svg .bar{fill:var(--bar)}svg .bar.on{fill:var(--primary)}
 .pic{min-height:0;margin-top:calc(14px*var(--u))}
 .more{display:flex;align-items:flex-end;justify-content:flex-end;gap:16px;min-height:44px;font-size:calc(17px*var(--u));font-weight:700;color:var(--primary);margin-top:calc(6px*var(--u))}
 .lead:hover h2{text-decoration:underline;text-decoration-thickness:3px;text-underline-offset:.16em;text-decoration-color:var(--primary)}
+
+/* 그림이 무엇을 재는지 그림 바로 위에 적는다 */
+.gf{display:grid;grid-template-rows:auto minmax(0,1fr);min-width:0;min-height:0;margin-top:calc(14px*var(--u))}.gf .pic{grid-row:2;margin-top:calc(6px*var(--u))}.ft{font-size:max(14px,calc(15px*var(--u)));line-height:1.4;color:var(--ink-2)}
 
 /* 긴 글: 머리와 왼쪽 단은 제자리에 있고 글만 내려간다 */
 .long #app{height:auto;min-height:100dvh}
@@ -123,9 +126,11 @@ svg .rule{stroke:var(--soft);stroke-width:1;stroke-dasharray:4 4}
   .ans,.text p:not(.cap),.text li,.text .days li,.checks li{font-size:18px}.text h2{font-size:24px}
   :root{--pad:28px;--gap:22px}.card{padding-left:12px;padding-right:12px}.card .big{font-size:36px}
   /* 세로로 든 아이패드: 세 편을 위아래로, 그림은 오른쪽에 */
-  .front{grid-template-columns:minmax(0,1fr);grid-template-rows:repeat(var(--n),minmax(0,1fr));gap:8px 0}.lead{padding:12px 20px 6px}.lead h2{font-size:25px;margin-top:2px}.lead .dek{font-size:16px;line-height:1.55;margin-top:5px}.lead .key{margin-top:8px;padding-top:6px}.lead .key .big{font-size:42px}.lead .more{margin-top:0;min-height:26px}
+  .front{grid-template-columns:minmax(0,1fr);grid-template-rows:repeat(var(--n),minmax(min-content,1fr));gap:8px 0}.lead{padding:10px 20px 5px}.lead h2{font-size:25px;margin-top:2px}.lead .dek{font-size:16px;line-height:1.55;margin-top:3px}.lead .key{margin-top:6px;padding-top:5px}.lead .key .big{font-size:38px}.lead .more{margin-top:0;min-height:24px}
   .lead{grid-row:auto;grid-template:repeat(4,auto) 1fr/minmax(0,56fr) minmax(0,44fr);column-gap:var(--gap)}
-  .lead>*{grid-column:1}.lead .pic{grid-column:2;grid-row:1/6;margin:0;min-height:0}
+  .lead>*{grid-column:1}.lead .gf{grid-column:2;grid-row:1/6;margin:0}.lead .more{grid-row:5;align-self:end}
+  /* 네 편인 날: 줄이 낮아지니 큰 숫자는 글 안에서만 보인다 */
+  .front:has(>:nth-child(4)) .key{display:none}
 }
 @media (max-width:800px){
   :root{--pad:20px;--gap:28px}
@@ -165,6 +170,9 @@ svg .rule{stroke:var(--soft);stroke-width:1;stroke-dasharray:4 4}
 .tag .bad span{background:var(--ink);color:#fff}
 .sum dl>div{grid-template-columns:calc(84px*var(--u)) minmax(0,1fr)}
 @media (max-width:800px){.sum{gap:18px}.sum dl>div{grid-template-columns:minmax(0,1fr)}.sum dd p,.sum dt{line-height:1.6}.tag b{width:92px}.sum .tag{margin-top:14px}}
+@media (min-width:1001px){.lead .gf{grid-row:5}.lead .more{grid-row:6}.front.low .key{display:none}}
+/* 네 편인 날의 넓은 화면: 칸이 좁아지니 제목과 요지를 한 단계 줄여 한 화면에 담는다 */
+@media (min-width:1001px){.front:has(>:nth-child(4)) .lead{padding:calc(16px*var(--u)) calc(20px*var(--u))}.front:has(>:nth-child(4)) h2{font-size:calc(28px*var(--u))}.front:has(>:nth-child(4)) .dek{font-size:calc(17px*var(--u))}}
 /* 글이 긴 날: 겹치지 않고 화면이 아래로 늘어난다. 짧은 날은 지금처럼 한 화면 */
 @media (min-width:801px){#app:has(.ind){height:auto;min-height:max(100dvh,690px);grid-template-rows:auto 1fr}#app:has(.ind) main{display:grid}.ind{height:auto;grid-template-rows:auto 1fr auto}.ind .cards,.ind .card{min-height:min-content}.ind .card .pic{overflow:hidden;height:0;min-height:100%}}
 /* 글 줄 수가 달라도 다섯 그림의 높이와 바닥을 맞춘다 */
