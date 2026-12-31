@@ -31,6 +31,13 @@
   "20:20 CPU 100.0% · 남은 메모리 10.0GB · 그래픽 0% · chrome 35% · webkit 29% · 그 밖 24% · blender 10% · python 7%",
   "regime chromium 1/2: 끝 코드 0 · 94초",
   "regime chromium 2/2: 끝 코드 0 · 88초",
-  "20:22 CPU 99.5% · 남은 메모리 10.5GB · 그래픽 1% · webkit 44% · 그 밖 24% · python 16% · codex 8% · node 2%"
+  "20:22 CPU 99.5% · 남은 메모리 10.5GB · 그래픽 1% · webkit 44% · 그 밖 24% · python 16% · codex 8% · node 2%",
+  "fund webkit 2/2: 끝 코드 0 · 564초",
+  "regime webkit 1/2: 끝 코드 0 · 124초",
+  "20:24 CPU 100.0% · 남은 메모리 10.7GB · 그래픽 24% · webkit 33% · chrome 32% · 그 밖 20% · node 8% · blender 7%",
+  "regime webkit 2/2: 끝 코드 0 · 139초",
+  "20:26 CPU 100.0% · 남은 메모리 9.0GB · 그래픽 1% · chrome 36% · 그 밖 24% · webkit 22% · blender 12% · node 2%",
+  "ta chromium 1/3: 끝 코드 0 · 172초",
+  "20:28 CPU 100.0% · 남은 메모리 7.0GB · 그래픽 4% · chrome 52% · 그 밖 22% · webkit 20% · git 4% · node 2%"
  ]
 }
