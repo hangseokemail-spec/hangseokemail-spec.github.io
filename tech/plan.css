@@ -160,3 +160,4 @@
 @media(max-width:900px){#plan .cols{grid-template-columns:minmax(0,1fr)}#plan .home2{padding:14px 12px}#plan header{padding:0 12px;gap:12px}#plan header i{display:none}#plan header h1{font-size:20px;margin-right:auto}#plan nav{border:0;overflow:visible}#plan nav>*:not(.pick){display:none}#plan nav.open{height:70vh}#plan nav.open>.tp{display:block}#plan nav.open>.ls{display:block}#plan .top small{display:none}}
 @media(max-width:600px){#plan .cd .w{min-height:0;font-size:13px}#plan .cds{gap:10px}#plan .cd{padding:10px}#plan .cd .f i+i{display:none}#plan .cd .h{flex-direction:column;gap:0}#plan .cd strong{font-size:17px}}
 @media(max-width:600px){#plan .card>h3{flex-wrap:wrap;gap:0 8px}}
+#toplan{white-space:nowrap}@media(max-width:360px){#plan .cd .h b{font-size:16px;letter-spacing:-.04em}#plan .cd{padding:10px 8px}}
