@@ -1,0 +1,10 @@
+{
+ "job": "wealth-etf-look",
+ "why": "after",
+ "slot": "",
+ "slot_date": "",
+ "changed": [
+  "wealth-port-sync"
+ ],
+ "at": "2026-12-31T22:10:33+09:00"
+}
