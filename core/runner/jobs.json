@@ -607,6 +607,34 @@
    "starve_why": "12/31: 줄이 90분 밀린 날에도 Seoks Daily의 소재 옮기기(21:03), 물음, 판 놓기(07:00 전)는 맨 앞에서"
   },
   {
+   "name": "daily-flow",
+   "lane": "quick",
+   "priority": 8,
+   "repo": "seoks-ledger",
+   "where": "server",
+   "where_why": "키 없는 공개 원천(FRED, 야후)과 허브 자료만 읽음",
+   "cron": [
+    "52 6 * * *",
+    "14 8 * * 2-6"
+   ],
+   "late_ok_min": 60,
+   "cmd": [
+    "python3 \"$RUNNER_HUB/core/daily/flow.py\" --hub \"$RUNNER_HUB\" --out daily/flow.json"
+   ],
+   "commit": {
+    "paths": [
+     "daily/flow.json"
+    ],
+    "message": "Seoks Daily 유동성과 심리 {kst_date} {kst_hm}(서버 daily-flow)"
+   },
+   "mem_mb": 60,
+   "mem_src": "추정(표준 라이브러리, 요청 12번)",
+   "timeout_min": 5,
+   "own_clone": "map",
+   "own_why": "공용 사본 잠금을 기다리지 않게(daily-put과 같음)",
+   "note": "12/31 10:31 석스님 \"유동성과 심리를 확인할 수 있는 정량 데이터들을 잘 엮고 분석해서 한 탭으로 변화를 확인할 수 있게\": 판의 flow 칸을 코드로 계산해 비공개 장부 daily/flow.json에 둔다. 06:52는 미국 마감 자료(macro-us 06:42, macro-more 06:36) 뒤, 08:14는 늦게 온 값을 줍는 회차. 바뀌면 daily-put이 판에 끼운다. AI 안 부름"
+  },
+  {
    "name": "daily-put",
    "lane": "quick",
    "priority": 10,
@@ -614,13 +642,14 @@
    "where": "server",
    "stay_server": "서버 자료 폴더(/srv/seoks/state/radar-data)에 Seoks Daily 판을 놓음",
    "cmd": [
-    "D=/srv/seoks/state/radar-data/daily; mkdir -p $D && python3 -m json.tool daily/latest.json /dev/null && cp daily/latest.json $D/latest.json.tmp && mv $D/latest.json.tmp $D/latest.json && echo 놓음"
+    "D=/srv/seoks/state/radar-data/daily; [ -f daily/latest.json ] || { echo 판이 아직 없음; exit 0; }; mkdir -p $D && python3 -m json.tool daily/latest.json /dev/null && { python3 \"$RUNNER_HUB/core/daily/flow.py\" --merge daily/latest.json --flow daily/flow.json --out $D/latest.json.tmp || cp daily/latest.json $D/latest.json.tmp; } && mv $D/latest.json.tmp $D/latest.json && echo 놓음"
    ],
    "watch": [
     {
      "repo": "seoks-ledger",
      "paths": [
-      "daily/latest.json"
+      "daily/latest.json",
+      "daily/flow.json"
      ]
     }
    ],
