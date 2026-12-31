@@ -48,6 +48,7 @@ tech-build
 nd-telegram feed-blogs report-pick feed-industry index-watch customs10 fh-weekly
 firm-promises firm-strength firm-think firm-front firm-about fin-read firm-story firm-fill radar-new-calls radar-onepage radar-ko top100-call-key
 wealth-book wealth-port-sync wealth-daily wealth-etf-look wealth-perf wealth-duel
+fusion-score frame-score report-card
 finance-map
 finance-map-put
 fresh-map
