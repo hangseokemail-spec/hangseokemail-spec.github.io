@@ -998,7 +998,7 @@ let hmF='';const HMM={forest:[23,9,24,16,29,1]};
 const hmBoss=f=>byId(f==='home'?ROOMS[nextRoom()].boss:FIELDS[f].boss);
 function openHome(){setTimeout(warm3,900);hmF=FIELDS[ld('hf-last','')]?ld('hf-last',''):'forest';flushRankQ();
  $('hmR').innerHTML=['forest','castle','space','sky','volcano','cave','snow','home'].map(f=>`<button class="f" data-f="${f}" style="background-image:${FIELDS[f].pano?`url(img/thumb_${FIELDS[f].pano}.webp)`:'linear-gradient(135deg,#5a3f9b,#24506e)'}"><img src="${img(hmBoss(f),'idle')}" alt=""><div><b>${FIELDS[f].name}</b><span>${hmBoss(f).name}</span></div></button>`).join('')+'<button id="hmGo">사냥 시작</button>';
- $('hmR').querySelectorAll('.f').forEach(b=>b.onclick=()=>{if(hmF===b.dataset.f)return;hmF=b.dataset.f;sv('hf-last',hmF);sndReady();tone(520,780,.09,.06,'triangle');drawHome()});
+ $('hmR').querySelectorAll('.f').forEach(b=>b.onclick=()=>{if(hmF===b.dataset.f)return;hmF=b.dataset.f;sv('hf-last',hmF);warm3();sndReady();tone(520,780,.09,.06,'triangle');drawHome()});
  $('hmGo').onclick=()=>{sv('hf-last',hmF);hmF==='home'?play('home',nextRoom()):play(hmF)};drawHome();show('home')}
 function drawHome(){const F=FIELDS[hmF],b=hmBoss(hmF),P=hmF==='home'?ROOMS[nextRoom()].pool:F.pool,L=HMM[hmF]||[0,1,2,3,4,5].map(i=>P[i%P.length]),d=diffOf(hmF);
  $('hmBg').style.backgroundImage=F.pano?`url(img/pano_${F.pano}.webp)`:'linear-gradient(135deg,#5a3f9b,#24506e)';$('hmBg').style.backgroundSize=F.pano?'':'100% 100%';
@@ -1237,7 +1237,8 @@ let D3=window.D3=null,D3P=null;const ON3={volcano:[31,18,7,27,19,28,110]};
 function load3(){return D3P||(D3P=import('./g3.js').then(m=>{D3=window.D3=m.battle($('gl3'));D3.wc=k=>(WEP[k]&&WEP[k].col)||['#ffd24a','#ffffff'];return D3}).catch(e=>{D3P=null;console.warn('3D 못 켬',e);return null}))}
 // 싸우는 도중에 그림이 바뀌지 않게: 전장 고르는 화면에서 미리 받고, 덜 받았으면 최대 8초 기다린다. 넘으면 그 판은 끝까지 옛 그림
 function ready3(f){return load3().then(d=>d?Promise.all(ON3[f].map(i=>d.ready(i))).then(()=>true):false).catch(()=>false)}
-function warm3(){for(const f in ON3)ready3(f)}
+// 고른 전장 것만 미리 받는다(전장마다 몇 MB라 한꺼번에 받지 않음)
+function warm3(){if(ON3[hmF])ready3(hmF)}
 async function wait3(f){if(!ON3[f])return false;let ok=null;const p=ready3(f).then(v=>ok=v);await Promise.race([p,new Promise(r=>setTimeout(r,60))]);if(ok!==null)return ok;
  const o=document.createElement('div');o.id='go3';o.setAttribute('role','status');o.innerHTML='<i></i><b></b>';o.lastChild.textContent=FIELDS[f].name+'에 가는 중';document.body.append(o);await Promise.race([p,new Promise(r=>setTimeout(r,8000))]);o.remove();return !!ok}
 function start3(field,ok){if(!ok){stop3();return}try{D3.start(field);D3.calm=CALM;$('game').classList.add('g3');fitU()}catch(e){console.warn(e);stop3()}}
