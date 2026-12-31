@@ -1,8 +1,23 @@
 {
  "v": 1,
- "made": "2026-12-31T09:44+09:00",
+ "made": "2026-12-31T13:10+09:00",
  "_설명": "지수 편입·편출·정기 변경 발표(최근 4일) — core/data/index_watch.py(서버 index-watch). 브리프는 그 판 기준 36시간 안 발표를 핫이슈에 반드시 싣는다(RUN-front 맨 위 상자·checks.py index_check). tickers는 (Nasdaq: X)·(NYSE: X) 꼴만.",
  "items": [
+  {
+   "id": "ix:554d8240ecd8",
+   "index": "S&P 500",
+   "indexes": [
+    "S&P 500",
+    "S&P SmallCap 600"
+   ],
+   "tier": "major",
+   "kind": "편출",
+   "title": "Aptiv stock to leave S&P 500 for S&P SmallCap 600",
+   "link": "https://news.google.com/rss/articles/CBMitwFBVV95cUxNMHk4UktWMExQd1dHUjVneVJCbDIycTg2YTVJbWc5MTlpRkw1T0t1NnVsVXhZSHpxd281dlRpbnFERm9DaUlfcHJod1RtWGpRV2lzTU93RTdBRG5hWEhTanVEXy1kTldLMlZjbGlabDVfYXRSXzZWdjNtbGpNb01zbXNDMHo2TnlqUUdtcnJDSHI0aE9Mc3ZicFpWZjdtUVdpSHVlOXBHYU5xeE1KNmhiSzdib3djUk0?oc=5",
+   "src": "AD HOC NEWS",
+   "pub": "2026-12-31T10:19+09:00",
+   "tickers": []
+  },
   {
    "id": "ix:21e69913eb0a",
    "index": "S&P SmallCap 600",
@@ -220,7 +235,7 @@
    "tier": "major",
    "kind": "편입",
    "title": "Axiom Joins S&P 500 as IonQ Enters MidCap 400",
-   "link": "https://news.google.com/rss/articles/CBMi3AFBVV95cUxPMnRqRlYzQm9UbmNPV3Q3Wlo2dzBEbXFHN09ERmt1LXhlM3MxRVAyalpxcXBKaG1EU2lDbU1Cd19ZWlkxRWUyTkFpSXVzcGdGbUJiYXg2QmJSMHlLcTd3SjFjODhZamtaWUhRYmk1NEdjZ1Jjb3RJUGVvNUUyVy1fZURoZDdnZzZ2WWpvV3h2QzZXWjM4a0pQZ0oyN21zUG45WDBsejFfNG9YTmV1ZER3eF9sMFFBbDBtLUZwTDlhcEczTDFWS0NZalVlbldRWlN2LWYxUFJtZ084ajY0?oc=5",
+   "link": "https://news.google.com/rss/articles/CBMijwFBVV95cUxOdW5nT1huODJhU0IzMEZiMjRKVGpQamFoRnpXS1dXNmFhdmhRX29Oek5lOGRGNE1SWTk3c2VSb09FR0NZVUZ2N3RadGJQdTUxQWREYnNnTjZ4N0dkNG1Vcl8wN0dEdGlucmdmeFU0S0lQRU9ZV0djUHhnUXkzdUVJN05NX0ZWdmVYc2MteFo5VQ?oc=5",
    "src": "grafa.com",
    "pub": "2026-12-29T17:13+09:00",
    "tickers": []
@@ -279,6 +294,20 @@
    "link": "https://news.google.com/rss/articles/CBMiiwFBVV95cUxNWXVZUE9fN25ORnk5ajNPSGRERnBBcXBpV2VMUG9FNWVvQnk1LXdnYjdMNGJ5Z1lKTllqZ0JtbkRNRHBEOW9MZGhwYXpPdWJpOUdaYVdkc0VSdURVRlB1OUJabFdHb2N4YWZEaGxBOFJxVG0wVDRBbExBamp1REJWc29YOTZpWER5dzNz?oc=5",
    "src": "Gotrade",
    "pub": "2026-12-29T14:00+09:00",
+   "tickers": []
+  },
+  {
+   "id": "ix:f62a5dd8ad35",
+   "index": "Nasdaq-100",
+   "indexes": [
+    "Nasdaq-100"
+   ],
+   "tier": "major",
+   "kind": "전망",
+   "title": "Is Kimberly Clark (KMB) A Bargain After Joining The NASDAQ 100?",
+   "link": "https://news.google.com/rss/articles/CBMioAFBVV95cUxNd3d1RzAwMm9UWFVvTFk2VndVSmRiazZzaUs1OHg1eU85UXdTdGlNdXZXTmVEZmxQdlFGTUlUWF80bHFtaW9DS3hlVlEyYlBhdVpzWWpnTEI3bXBMcVVza0M0alF1eGNHMGNndE1ucmdLY25fMjFTcnREWklfVjExX3g5RlFVYWlfV3NJdFlBTERQa1BBOG5qejYzbF9rTFJV?oc=5",
+   "src": "Yahoo Finance",
+   "pub": "2026-12-29T13:36+09:00",
    "tickers": []
   },
   {
@@ -1866,26 +1895,34 @@
     "trinzic"
    ],
    "pub": "2026-12-31T07:57+09:00"
+  },
+  {
+   "id": "ix:554d8240ecd8",
+   "index": "S&P 500",
+   "sig": [
+    "aptiv"
+   ],
+   "pub": "2026-12-31T10:19+09:00"
   }
  ],
  "status": {
-  "at": "2026-12-31T09:44+09:00",
+  "at": "2026-12-31T13:10+09:00",
   "ok": true,
-  "raw": 281,
+  "raw": 284,
   "calls": {
    "google": 11,
    "PR Newswire": 1,
    "GlobeNewswire": 1
   },
   "src": {
-   "gn:\"set to join S&P 500\"": 18,
-   "gn:\"S&P 500\" index changes": 38,
+   "gn:\"set to join S&P 500\"": 17,
+   "gn:\"S&P 500\" index changes": 37,
    "gn:\"join the S&P 500\"": 21,
-   "gn:\"Nasdaq-100\" annual reconstitution": 5,
-   "gn:\"added to the Nasdaq-100\"": 6,
+   "gn:\"Nasdaq-100\" annual reconstitution": 6,
+   "gn:\"added to the Nasdaq-100\"": 8,
    "gn:\"join the Nasdaq-100\"": 10,
-   "gn:\"Dow Jones Industrial Average\" change join replace": 5,
-   "gn:Russell reconstitution": 9,
+   "gn:\"Dow Jones Industrial Average\" change join replace": 6,
+   "gn:Russell reconstitution": 10,
    "gn:\"S&P MidCap 400\" \"S&P SmallCap 600\" join": 25,
    "gn:\"S&P Dow Jones Indices\" site:prnewswire.com": 4,
    "gn:Nasdaq-100 site:globenewswire.com": 100,
