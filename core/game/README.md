@@ -44,7 +44,7 @@
 
 | 게임 | id | 주소 | 저장소(원본) | 맡은 곳 | 지금 버전 |
 |---|---|---|---|---|---|
-| 구구탑 | gugutop | https://gugutop.seoks.app/ (입장 암호) | gugutop(비공개) · 서버 /opt/gugutop | B 「구구탑」 | 0.29.0 |
+| 구구탑 | gugutop | https://gugutop.seoks.app/ (입장 암호) | gugutop(비공개) · 서버 /opt/gugutop | B 「게임 개발팀」 | 0.91.0 (1/1 03:27) |
 | 블록팡 | blockpang | https://blockpang.seoks.app/ | blockpang(비공개) · 서버 /opt/blockpang | B 「블록팡」 | v2.5.2 |
 | 오목 별빛 대모험 | omok | https://seoks.app/omok/ | omok(공개) | B, 프로젝트 이름 **확인 필요** | 1.12.1 |
 | 칠교 놀이 섬 | chilgyo | https://chilgyo.seoks.app/ | chilgyo(비공개) · 서버 /opt/chilgyo | B 「칠교 놀이」 | v3.3 |
