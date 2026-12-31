@@ -3,8 +3,8 @@
 import { BOOK, latestEdit } from './book.js?v=20261231f';
 import { orderOf, sayToday, splitsFrom } from './pb.js?v=20261231f';
 import { loadCos } from './colink.js?v=20261211b';
-import { collect, loadPx, loadPorts, loadCosSrc } from './look/data.js?v=7';
-import { screen } from './look/view.js?v=20261231f';
+import { collect, loadPx, loadPorts, loadCosSrc } from './look/data.js?v=8';
+import { screen } from './look/view.js?v=20270101a';
 
 const TAB = { today: 'today', acc: 'account', why: 'advice', goal: 'goal', perf: 'score' }, BACK = Object.fromEntries(Object.entries(TAB).map(([a, b]) => [b, a]));
 let host = null, S = null, C = null, px = null, ports = null, cos = null, src = null, want = '', at = null; /* at = 보던 계좌. 주문 순서를 보고 돌아와도 그 계좌 그대로 */
