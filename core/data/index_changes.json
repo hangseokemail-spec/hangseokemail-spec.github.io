@@ -1,6 +1,6 @@
 {
  "v": 1,
- "made": "2027-01-01T05:21+09:00",
+ "made": "2027-01-01T06:21+09:00",
  "_설명": "지수 편입·편출·정기 변경 발표(최근 4일) — core/data/index_watch.py(서버 index-watch). 브리프는 그 판 기준 36시간 안 발표를 핫이슈에 반드시 싣는다(RUN-front 맨 위 상자·checks.py index_check). tickers는 (Nasdaq: X)·(NYSE: X) 꼴만.",
  "items": [
   {
@@ -407,8 +407,8 @@
    "tier": "major",
    "kind": "편입",
    "title": "Flex Set to Join S&P 500; IonQ to Join S&P MidCap 400; Others to Join S&P SmallCap 600",
-   "link": "https://news.google.com/rss/articles/CBMiigFBVV95cUxPU29JY2c3VWg4WWRTZm5MUW1mUGcyeEdsUUE1ZHVVWEREYVNRaHUzd0xTNlVQXzlzeDZSQWZtU0FOWnNscDI0RDIwcWh0al9kRGpyMmgwV3MxenE1MDNxalNFdzVlOW1VTDFXeXZrWUhqU1Y1c1Vsbl9oUkFfWThET2Q3QUJZQjB2Y2c?oc=5",
-   "src": "Quantisnow",
+   "link": "https://news.google.com/rss/articles/CBMi3gFBVV95cUxOYVowekNSU1ZVaWY1ejlhSGN6QWhhVHFyME55WGRCd2t1aVRPVTE4cEdDU0ExalNxdFZMZjZpWV8tUEFjZzdWTEkzSHVVSTd4RmlJdmJ0WGRrQ2JMbHNLeUFCWURSVkkxeEZzNnJhNG44NXlzblRjbXpRNWpYWEl5MHRWS3ROZ05ITGhfdjVoX0JaN0RQNXJVTlhJM0E5aUhPMF9jVmVCbnk0QXVBYWk2bjBKdEtFWmxkM3pQekg0NlVMd2JYcWlibU1Fd2VBOE9lZERCZ01RSVZOd05ValE?oc=5",
+   "src": "TradingView",
    "pub": "2026-12-29T07:54+09:00",
    "tickers": []
   },
@@ -1968,24 +1968,24 @@
   }
  ],
  "status": {
-  "at": "2027-01-01T05:21+09:00",
+  "at": "2027-01-01T06:21+09:00",
   "ok": true,
-  "raw": 288,
+  "raw": 290,
   "calls": {
-   "google": 12,
+   "google": 13,
    "PR Newswire": 1,
    "GlobeNewswire": 1
   },
   "src": {
-   "gn:\"set to join S&P 500\"": 16,
-   "gn:\"S&P 500\" index changes": 43,
+   "gn:\"set to join S&P 500\"": 17,
+   "gn:\"S&P 500\" index changes": 42,
    "gn:\"join the S&P 500\"": 22,
-   "gn:\"Nasdaq-100\" annual reconstitution": 7,
+   "gn:\"Nasdaq-100\" annual reconstitution": 9,
    "gn:\"added to the Nasdaq-100\"": 7,
    "gn:\"join the Nasdaq-100\"": 10,
-   "gn:\"Dow Jones Industrial Average\" change join replace": 3,
+   "gn:\"Dow Jones Industrial Average\" change join replace": 4,
    "gn:Russell reconstitution": 10,
-   "gn:\"S&P MidCap 400\" \"S&P SmallCap 600\" join": 26,
+   "gn:\"S&P MidCap 400\" \"S&P SmallCap 600\" join": 25,
    "gn:\"S&P Dow Jones Indices\" site:prnewswire.com": 4,
    "gn:Nasdaq-100 site:globenewswire.com": 100,
    "PR Newswire": 20,
