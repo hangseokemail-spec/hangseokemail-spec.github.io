@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """python3 core/review/test_pair.py: 고르기, 판정, 급한 고침, 두 번 고침 뒤 멈춤, 가리기, 차례(가짜 깃허브와 가짜 AI, 돈 0)"""
-import json, os, sys, tempfile
+import json, os, re, sys, tempfile
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 os.environ['RUNNER_CACHE'] = tempfile.mkdtemp()
 import pair as P  # noqa: E402
@@ -50,15 +50,17 @@ pr = {'number': 7, 'state': 'open', 'draft': False, 'node_id': 'N', 'title': '�
 FS = [F('app/js/save.js', '+a')]
 def gh(path, method='GET', body=None, raw=False):  # noqa: E302
     if method == 'POST':
-        calls.append((path.split('/')[-2] if 'statuses' in path else path.split('/')[-1], body.get('state')))
+        calls.append((path.split('/')[-2] if 'statuses' in path else re.search(r'(convert|mark)', body['query'])[1] if path == 'graphql' else path.split('/')[-1], body.get('state')))
+        if path == 'graphql':
+            pr['draft'] = 'convert' in body['query']
         return {}
-    return [pr] if 'pulls?' in path else FS if '/files' in path else [] if '/commits?' in path else {'statuses': []} if path.endswith('/status') else 'x'
+    return [dict(pr)] if 'pulls?' in path else dict(pr) if path.endswith('/pulls/7') else [] if '/events' in path else FS if '/files' in path else [] if '/commits?' in path else {'statuses': []} if path.endswith('/status') else 'x'
 P.gh = gh
 def go(a, body='{"summary":"s","items":[],"ask":null}'):  # noqa: E302
     P.credit = lambda led: [('openai', '아스트라', lambda t: asked.append(t) or body, 5)]
     calls.clear()
     return P.main([a, L])
-assert go('todo') == 1 and calls == [('statuses', 'pending'), ('graphql', None)], calls
+assert go('todo') == 1 and calls == [('statuses', 'pending'), ('convert', None)], calls
 bad_ans = json.dumps({'summary': 's', 'items': [hi], 'ask': None})
 go('run', bad_ans)
 assert calls[-1] == ('statuses', 'failure') and ('comments', None) in calls
@@ -66,7 +68,7 @@ assert go('todo') == 0 and len(asked) == 1, '같은 내용은 다시 묻지 않�
 FS[:] = [F('app/js/save.js', '+b')]
 pr['head']['sha'] = 's2'
 go('run')
-assert calls[-1] == ('statuses', 'success') and len(asked) == 2 and '앞 검토에서 나온 지적' in asked[1]
+assert calls[-2:] == [('statuses', 'success'), ('mark', None)] and not pr['draft'] and len(asked) == 2 and '앞 검토에서 나온 지적' in asked[1]
 pr.update(state='closed', merged_at=now, number=8, body='급한 고침: 앱이 안 열림')
 assert go('todo') == 1 and not calls, '이미 올린 것은 표시하지 않고 뒤에 검토'
 print('통과')
