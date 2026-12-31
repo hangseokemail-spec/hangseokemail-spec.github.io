@@ -1,9 +1,16 @@
 {
- "at": "2027-01-01T01:05+09:00",
- "state": "정상",
+ "at": "2027-01-01T01:16+09:00",
+ "state": "늦음",
  "warn_min": 30,
  "alarm_min": 45,
- "waiting": 1,
- "late": [],
+ "waiting": 3,
+ "late": [
+  {
+   "job": "tech-watch",
+   "why": "watch",
+   "since": "2027-01-01T00:46+09:00",
+   "min": 30
+  }
+ ],
  "letter_at": "2026-12-31T23:55+09:00"
 }
