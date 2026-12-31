@@ -1,6 +1,6 @@
 {
  "about": "신호줄 감시(서버 signal-watch) 편지 상태 — core/signal/README.md",
- "updated": "2027-01-01T03:13:30+09:00",
+ "updated": "2027-01-01T03:19:03+09:00",
  "letters": {
   "core/signal/finance/inbox/20261231-0903-노선도-점검-빠짐.md": {
    "app": "finance",
@@ -485,53 +485,47 @@
    "status": "no-route",
    "at": "2027-01-01T03:05:07+09:00"
   },
-  "core/signal/hq/inbox/20270101-0304-노선도-점검-빠짐.md": {
-   "app": "hq",
-   "status": "deferred",
-   "at": "2027-01-01T03:13:30+09:00",
-   "not_before": "2027-01-01T03:18:30+09:00",
-   "note": "5분 간격"
-  },
   "core/signal/hq/inbox/20261231-1352-b-결과.md": {
    "app": "hq",
    "status": "fired",
    "at": "2027-01-01T03:13:30+09:00",
    "url": "https://claude.ai/code/cse_01AmPJk8RABkhLeZDZF46xUC"
   },
+  "core/signal/hq/inbox/20270101-0304-노선도-점검-빠짐.md": {
+   "app": "hq",
+   "status": "fired",
+   "at": "2027-01-01T03:19:03+09:00",
+   "note": "Actions 예비 신호선이 먼저 깨움"
+  },
   "core/signal/hq/inbox/20261231-1924-b-결과.md": {
    "app": "hq",
-   "status": "deferred",
-   "at": "2027-01-01T03:13:30+09:00",
-   "not_before": "2027-01-01T03:18:30+09:00",
-   "note": "5분 간격"
+   "status": "fired",
+   "at": "2027-01-01T03:19:03+09:00",
+   "note": "Actions 예비 신호선이 먼저 깨움"
   },
   "core/signal/hq/inbox/20261231-2023-b-결과.md": {
    "app": "hq",
-   "status": "deferred",
-   "at": "2027-01-01T03:13:30+09:00",
-   "not_before": "2027-01-01T03:18:30+09:00",
-   "note": "5분 간격"
+   "status": "fired",
+   "at": "2027-01-01T03:19:03+09:00",
+   "note": "Actions 예비 신호선이 먼저 깨움"
   },
   "core/signal/hq/inbox/20261231-2205-b-결과.md": {
    "app": "hq",
-   "status": "deferred",
-   "at": "2027-01-01T03:13:30+09:00",
-   "not_before": "2027-01-01T03:18:30+09:00",
-   "note": "5분 간격"
+   "status": "fired",
+   "at": "2027-01-01T03:19:03+09:00",
+   "note": "Actions 예비 신호선이 먼저 깨움"
   },
   "core/signal/hq/inbox/20261231-2234-b-결과.md": {
    "app": "hq",
-   "status": "deferred",
-   "at": "2027-01-01T03:13:30+09:00",
-   "not_before": "2027-01-01T03:18:30+09:00",
-   "note": "5분 간격"
+   "status": "fired",
+   "at": "2027-01-01T03:19:03+09:00",
+   "note": "Actions 예비 신호선이 먼저 깨움"
   },
   "core/signal/hq/inbox/20270101-0110-b-결과.md": {
    "app": "hq",
-   "status": "deferred",
-   "at": "2027-01-01T03:13:30+09:00",
-   "not_before": "2027-01-01T03:18:30+09:00",
-   "note": "5분 간격"
+   "status": "fired",
+   "at": "2027-01-01T03:19:03+09:00",
+   "note": "Actions 예비 신호선이 먼저 깨움"
   }
  }
 }
