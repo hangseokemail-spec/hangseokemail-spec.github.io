@@ -13,7 +13,7 @@
 
 자리: 비공개 장부 bank/ 에 목록.jsonl(하나에 한 줄), 자리.json(날마다 쌓이는 자료의 갈래), 올림/<프로젝트>.json(드라이브에 넣은 파일), 상태.json(마지막으로 잰 것).
 드라이브의 것은 지우지 않는다. 같은 이름이 바뀌면 옛것은 「지난판」 폴더로 간다. 키로 보이는 파일은 넣지 않는다."""
-import argparse, datetime as dt, glob, gzip, hashlib, html, io, json, os, re, shutil, subprocess, sys, tarfile, tempfile, time, urllib.error, urllib.request, zipfile
+import argparse, collections, datetime as dt, glob, gzip, hashlib, html, io, json, os, re, shutil, subprocess, sys, tarfile, tempfile, time, urllib.error, urllib.request, zipfile
 
 HUB = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 sys.path[:0] = [os.path.join(HUB, 'core/runner'), os.path.join(HUB, 'core/reports')]
@@ -502,6 +502,8 @@ def feeds(led):
     for g in load(os.path.join(led, 'bank/자리.json'), {}).get('갈래', []):
         m = st.get(g['번호'], {})
         out.append({**{k: g.get(k, '') for k in ('번호', '이름', '무엇', '쓸곳', '자리')}, '종류': '모으는 것', '쓴곳': g.get('쓴곳', []), '마지막': m.get('마지막', ''), '상태': m.get('상태', '')})
+    for d, w in load(os.path.join(led, 'bank/자리.json'), {}).get('자료실폴더', {}).items():
+        out.append({'번호': 'shelf/' + d, '종류': '그림, 소리, 영상', '이름': d, '무엇': w, '쓸곳': '앱이나 글에 넣을 그림, 소리가 필요할 때', '자리': '드라이브 AI/공용 자료실/' + d, '쓴곳': []})
     for i in load(os.path.join(HUB, 'core/data/catalog.json'), {}).get('items', []):
         out.append({'번호': i['id'], '종류': '모으는 것', '이름': i['name'], '무엇': ' '.join(x for x in (i.get('cat'), i.get('source'), i.get('note')) if x), '쓸곳': i.get('read', ''),
                     '쓴곳': [x['name'] for x in i.get('apps', [])], '자리': i.get('where', ''), '마지막': i.get('last', ''), '상태': '멈춤' if i.get('fresh') == '쉼' else i.get('status', '')})
@@ -531,9 +533,15 @@ def drive_tree(depth=4):
     return tree_sum(items, depth), items
 
 
-def disk_tree(base, depth=3):
+def disk_sum(base):
+    """폴더 하나를 통째로. 폴더 바로 아래 파일도 센다(사건 장부가 비었다고 나왔던 까닭, 1/1)."""
+    t = disk_tree(os.path.dirname(base.rstrip('/')) or '/', 1, os.path.basename(base.rstrip('/')))
+    return t
+
+
+def disk_tree(base, depth=3, only=''):
     items = []
-    for f in walk(base):
+    for f in walk(os.path.join(base, only) if only else base):
         try:
             s = os.stat(f)
             items.append((os.path.relpath(f, base), s.st_size, f'{dt.datetime.fromtimestamp(s.st_mtime, KST):%Y-%m-%d %H:%M}'))
@@ -633,7 +641,7 @@ def measure(led, tree, jobs, runs, st):
                 d = re.findall(r'(20\d\d)-?([01]\d)-?([0-3]\d)', os.path.relpath(f, b) if f != b else os.path.basename(f))
                 last += ['-'.join(x) for x in d if '-'.join(x) <= f'{now():%Y-%m-%d}']
         for p in g.get('서버', []):
-            t = disk_tree(p, 1) if os.path.isdir(p) else {}
+            t = disk_sum(p) if os.path.isdir(p) else {}
             m['개수'] += sum(v['개수'] for v in t.values())
             m['크기'] += sum(v['크기'] for v in t.values())
             last += [v['마지막'] for v in t.values()]
@@ -663,13 +671,20 @@ def unknown(led, tree):
     return ['드라이브 AI/' + p for p in sorted(d)] + ['장부 ' + p for p in l]
 
 
-def shelf_missing(items):
-    """공용 자료실에 파일은 있는데 목록 시트에 줄이 없는 것."""
+def peek(items, folder):
+    """설명을 적을 사람이 드라이브를 다시 뒤지지 않게 개수와 파일 이름 몇 개."""
+    fs = [p for p, _, _ in items if p.startswith(folder + '/')]
+    return {'개수': len(fs), '보기': [p[len(folder) + 1:] for p in fs[::max(1, len(fs) // 6)][:6]]}
+
+
+def shelf_missing(items, said=()):
+    """공용 자료실에 파일은 있는데 목록 시트에 줄이 없는 것. 장부 자리.json의 「자료실폴더」에 폴더째 적은 것은 뺀다."""
     sys.path.insert(0, os.path.join(HUB, 'core/assets'))
     import shelf
     text = '\n'.join(' '.join(r) for r in shelf.read_list())
     fs = [p for p, _, _ in items if p.startswith('공용 자료실/') and not re.search(r'미리보기|지난 모음|00 넣는 곳', p)]
-    return [p for p in fs if os.path.basename(p) not in text and os.path.dirname(p)[len('공용 자료실/'):] + '/' not in text], len(fs)
+    ok = tuple('공용 자료실/' + d + '/' for d in said)
+    return [p for p in fs if not p.startswith(ok or ('\0',)) and os.path.basename(p) not in text and os.path.dirname(p)[len('공용 자료실/'):] + '/' not in text], len(fs)
 
 
 def book(sheets):
@@ -745,7 +760,7 @@ def sheets(led, st):
            [('굵게', '빠진 것'), ('굵게', '몇 개'), ('굵게', '무엇')],
            ['들어오지 않거나 늦은 자료', len(late), ('빨강', say(late)) if late else '없음'],
            ['드라이브에 아직 없는 자료', len(nod), ('빨강', say(nod)) if nod else '없음'],
-           ['설명 없이 들어온 파일', empty, '다음 회차가 채웁니다' if empty else '없음'],
+           ['설명 없이 들어온 파일', empty, '무엇인지 한 줄을 적어야 합니다' if empty else '없음'],
            ['목록에 없는 새 폴더', len(st.get('모름', [])), ', '.join(st.get('모름', [])) or '없음'],
            ['일부러 멈춘 자료', len(stop), say(stop)], [],
            [('굵게', h) for h in ('자료', '상태', '무엇이 있나', '언제 꺼내 쓰나', '마지막으로 들어온 때', '드라이브에 넣은 때', '개수', '크기', '여는 곳')]]
@@ -805,10 +820,11 @@ def cmd_board(a):
     st['백업'] = (runs.get('backup-drive', {}).get('last_ok') or st.get('백업', ''))[:16]
     st['갈래'] = measure(led, tree, jobs, runs, st)
     st['모름'] = unknown(led, tree)
+    st['모름살핌'] = {p: peek(items, p[len('드라이브 AI/'):]) for p in st['모름'] if p.startswith('드라이브 AI/')}
     try:
-        miss, n = shelf_missing(items)
+        miss, n = shelf_missing(items, load(os.path.join(led, 'bank/자리.json'), {}).get('자료실폴더', {}))
         st['자료실설명없음'], st['자료실파일'] = len(miss), n
-        st['자료실설명없는것'] = miss[:80]
+        st['자료실설명없는것'] = {d: peek(items, d) | {'빠짐': k} for d, k in sorted(collections.Counter(os.path.dirname(p) for p in miss).items())}
     except Exception as e:
         print('자료실 목록을 못 읽음:', type(e).__name__, str(e)[:120])
     st['잰때'] = stamp()

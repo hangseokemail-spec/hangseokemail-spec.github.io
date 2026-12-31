@@ -712,6 +712,55 @@
    "starve_why": "12/31: 줄이 90분 밀린 날에도 Seoks Daily의 소재 옮기기(21:03), 물음, 판 놓기(07:00 전)는 맨 앞에서"
   },
   {
+   "name": "edgar-ask",
+   "lane": "signal",
+   "priority": 8,
+   "nice": 15,
+   "repo": "seoks-ledger",
+   "own_clone": "firm",
+   "own_why": "filings-pull과 같은 사본. 공시 폴더만 쓴다",
+   "where": "server",
+   "where_why": "SEC가 요구하는 연락처(SEC_UA)가 서버에만 있음",
+   "mem_mb": 450,
+   "mem_src": "추정(pandas와 pyarrow를 함께 불러옴, 첫 실행 뒤 고침)",
+   "timeout_min": 25,
+   "watch": [
+    {
+     "repo": "seoks-ledger",
+     "paths": [
+      "filings/ask"
+     ]
+    }
+   ],
+   "not_during": [
+    [
+     "00:15",
+     "01:10"
+    ],
+    [
+     "03:30",
+     "08:45"
+    ]
+   ],
+   "skip_if": "python3 \"$RUNNER_HUB/core/filings/edgar_ask.py\" . todo",
+   "skip_on": [
+    "watch"
+   ],
+   "cmd": [
+    "python3 \"$RUNNER_HUB/core/filings/edgar_ask.py\" ."
+   ],
+   "commit": {
+    "paths": [
+     "filings/ask"
+    ],
+    "message": "공시 물음의 답 {kst_date} {kst_hm}(서버 edgar-ask)"
+   },
+   "env": [
+    "SEC_UA"
+   ],
+   "note": "12/31 23:13 석스님 \"1,2번 가져오고\": 바깥 도구 EdgarTools(MIT)로 임원 매매, 큰손 보유 변화, 주석, 위험 문단 변화, 낱말 찾기를 어느 계정이든 글 한 장으로 묻는다. AI와 새 열쇠를 쓰지 않는다. 물음이 없으면 돌지 않는다"
+  },
+  {
    "name": "daily-ask",
    "lane": "codex",
    "priority": 10,
@@ -2274,7 +2323,8 @@
    "mem_src": "daily-ask가 하나에 350(여유를 둔 값), 셋을 나란히 부르되 대부분 답을 기다리는 시간",
    "timeout_min": 20,
    "cron": [
-    "8,38 * * * *"
+    "8,38 * * * *",
+    "18,28,48,58 1-2,22,23 * * *"
    ],
    "late_ok_min": 10,
    "not_during": [
@@ -2373,6 +2423,53 @@
     "skip": "장중·발표형·파생 — 굳는 시각 점검 밖(core/data/SETTLE.md 2절)"
    },
    "note": "12/31 18:24 석스님 \"그게 있다면 그 기업이 그 패턴에 딱 오면 매수 사인, 매도 사인 내고 이유 적어주면\". 시총 열 곳의 고정한 사인 120개를 종가마다 적고 정한 날 뒤 채점한다. 합친 점수와 회사별 수첩도 함께 적음. earn-days 뒤에 돎. 한 날은 한 번만 적혀 예비 회차가 겹쳐도 늘지 않음. AI 안 부름. 규칙은 장부 future/signal/watch/README.md. 이어서 「지금 사?」(/tech/)의 회사별 계획 100곳을 셈해 plan-list.json과 plan-firm.json을 놓는다(장부 future/signal/plan, 메모리 200MB). 손 실행 core/runner/kick/tech-watch.txt"
+  },
+  {
+   "name": "form4-hist",
+   "repo": "seoks-ledger",
+   "lane": "signal",
+   "where": "server",
+   "where_why": "www.sec.gov가 클라우드에서 막히고 SEC_UA가 서버에만 있음",
+   "nice": 15,
+   "priority": 6,
+   "own_clone": "map",
+   "not_during": [
+    [
+     "00:10",
+     "01:15"
+    ],
+    [
+     "03:30",
+     "08:45"
+    ]
+   ],
+   "env": [
+    "SEC_UA"
+   ],
+   "once": "2026-12-31T23:35",
+   "once_until": "2027-01-01T03:20",
+   "watch": [
+    {
+     "repo": "hangseokemail-spec.github.io",
+     "paths": [
+      "core/runner/kick/form4-hist.txt"
+     ]
+    }
+   ],
+   "cmd": [
+    "python3 -B future/signal/past/code/form4.py --out future/signal/past/form4 --cache \"$RUNNER_ROOT/cache/form4\""
+   ],
+   "timeout_min": 28,
+   "mem_mb": 300,
+   "mem_src": "추정(분기 묶음 하나씩, 압축 10MB 안팎을 메모리에)",
+   "commit": {
+    "paths": [
+     "future/signal/past/form4"
+    ],
+    "message": "임원 매매 과거 자료 {kst_date} {kst_hm}(서버 form4-hist)",
+    "always": true
+   },
+   "note": "12/31 23:09 석스님 물음에서 나온 임원 매매 시험. 한 번만 돌고 정시 없음. 더 받을 때 손 실행 core/runner/kick/form4-hist.txt. 최근 60일은 fv-insider가 맡음"
   },
   {
    "name": "earn-days",

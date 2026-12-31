@@ -1820,7 +1820,8 @@ def main():
     # 코드가 바뀌면 스스로 끝내 systemd(Restart=always)가 새 코드로 다시 켜게 — 12/10(전에는 6시간 기다림)
     me = os.path.abspath(__file__)
     # 12/12: 자산관리사 물어보기(core/wealth/ask_api.py)를 고쳐도 다시 켜지게 — 둘 다 지켜봄
-    mine = [me, os.path.join(os.path.dirname(os.path.dirname(me)), 'wealth', 'ask_api.py'),
+    mine = [me, os.path.join(os.path.dirname(me), 'plan_pub.py'),   # 1/1 「지금 사?」 내보내는 칸(빠져 있어 새 칸이 안 나갔음)
+            os.path.join(os.path.dirname(os.path.dirname(me)), 'wealth', 'ask_api.py'),
             os.path.join(os.path.dirname(os.path.dirname(me)), 'desk', 'desk.py'),
             os.path.join(os.path.dirname(os.path.dirname(me)), 'daily', 'say.py'),   # 12/31 Seoks Daily 답
             *(os.path.join(os.path.dirname(os.path.dirname(me)), 'wealth', f) for f in ('book.py', 'diary.py')),   # 12/22 장부 길과 매매 일기도
