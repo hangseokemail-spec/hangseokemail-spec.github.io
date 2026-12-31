@@ -2030,6 +2030,67 @@
    "note": "기술적 분석(tech/) 매일 갱신. 석스님 12/29 09:04 \"기술적 분석도 만들어줘\". 실적 레이더와 TOP100 명단 137곳과 지수 둘만 셈함. prices-daily가 꺼져 있어도 돈다. 이미 셈한 날의 예비 회차는 바로 끝남. 마지막 종가를 알파카와 견주어 0.3% 넘게 다른 회사는 앞 값을 두고 tech/data/index.json의 check에 까닭을 적음(12/29). 손 실행 core/runner/kick/tech-build.txt"
   },
   {
+   "name": "credit-work",
+   "lane": "seoks",
+   "repo": "seoks-ledger",
+   "own_clone": "scredit",
+   "own_why": "물음이 공용 사본 잠금을 쥐지 않게",
+   "where": "server",
+   "where_why": "서버 AI 통로(127.0.0.1:8860)가 서버에만",
+   "mem_mb": 60,
+   "mem_src": "추정(표준 라이브러리로 답만 기다림. 12/31 첫 회차가 큰 자리를 13분 쥐어 작은 자리로)",
+   "timeout_min": 28,
+   "est_min": 18,
+   "nice": 15,
+   "priority": 10,
+   "watch": [
+    {
+     "repo": "seoks-ledger",
+     "paths": [
+      "command/credit/일감.json"
+     ]
+    },
+    {
+     "repo": "hangseokemail-spec.github.io",
+     "paths": [
+      "core/runner/kick/credit-work.txt"
+     ]
+    }
+   ],
+   "cron": [
+    "*/10 * * * *"
+   ],
+   "late_ok_min": 10,
+   "not_during": [
+    [
+     "05:30",
+     "08:45"
+    ]
+   ],
+   "skip_if": "python3 \"$RUNNER_HUB/core/agents/ask_credit.py\" . todo",
+   "skip_on": [
+    "cron",
+    "watch"
+   ],
+   "cmd": [
+    "python3 \"$RUNNER_HUB/core/agents/ask_credit.py\" ."
+   ],
+   "commit": [
+    {
+     "paths": [
+      "future/signal/ask",
+      "command/credit"
+     ],
+     "message": "크레딧으로 남는 일 하기 {kst_date} {kst_hm}(서버 credit-work)",
+     "always": true
+    }
+   ],
+   "settle": {
+    "skip": "AI에게 묻는 작업, 굳는 시각 점검 밖"
+   },
+   "note": "12/31 20:45 석스님 \"리셋전에 다써\", \"마감시한 다가오면 우선적으로 먼저 빠르게 해야 하는 일들에 써\", \"낭비해서 의미없는 곳에 쓰진 말고\", 20:46 \"두고두고 써먹을 수 있는 뭔가 남는일\". 장부 command/credit/일감.json의 켠 일감만, 하루 몫 을 바탕으로 급한 일은 앞당겨(20:54 \"적극적으로 써.. gpt 크레딧도 그렇고\"), 클로드와 오픈AI가 나란히. 일감이 없으면 AI를 부르지 않고 끝난다. 끄기는 일감의 on이나 core/ai_gate/apps.json의 credit"
+  },
+  {
    "name": "signal-ask",
    "lane": "signal",
    "repo": "seoks-ledger",
@@ -7029,7 +7090,8 @@
    ],
    "cron": [
     "5 19 * * *",
-    "50 7 * * *"
+    "50 7 * * *",
+    "12 9 1 * *"
    ],
    "late_ok_min": 120,
    "env_opt": [
@@ -21794,7 +21856,9 @@
      "now",
      "hq-approver",
      "log-tail",
-     "runner-log"
+     "runner-log",
+     "key-health",
+     "credit-work"
     ],
     "about": "12/31 통합전략팀(B): Seoks Daily 소재를 서버로 보내고(20:50) 옮기는(21:03, 21:06, 21:12) 때에 긴 작업이 자리와 디스크를 쥐지 않게, 20:45 전에 못 끝날 작업은 21:20에 시작. 끄지 않고 미루기만 함. 12/31 낮에 대기열이 두 시간 밀려 넣음"
    }

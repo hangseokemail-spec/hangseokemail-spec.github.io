@@ -15,15 +15,18 @@ STOPS = [
     ('data', '재료', 'archive', '받는 중', '', True, [
         ('텔레그램과 블로그', 'nd-telegram feed-blogs'), ('증권사 리포트', 'report-pick'), ('공시', 'filings-pull'), ('실적 발표와 어닝콜', 'fh-earnings radar-call-chase radar-new-calls'),
         ('시장 예상', 'yf-est radar-consensus'), ('산업과 수출 숫자', 'feed-industry customs10'), ('지수 편입과 임원 매매', 'index-watch fh-weekly'), ('모은 글 읽기', 'fin-read')]),
-    ('brief', '브리프', 'write', '내는 중', '/brief/', True, [('내기 전 점검', 'brief-precheck'), ('판 잠그기', 'brief-lock'), ('공개', 'brief-release'), ('공개 확인', 'brief-live-check')]),
+    ('daily', 'Seoks Daily', 'write', '내는 중', '/daily/', True, [   # 화면 자리는 여섯. 멈춘 브리프 작업은 따로 칸을 두지 않고 여기에 두며, 켜면 '브리프' 줄로 나타난다
+        ('소재 받기', 'daily-soje'), ('대조와 교열', 'daily-ask'), ('유동성과 심리', 'daily-flow'), ('판 놓기', 'daily-put'), ('올리기와 답', 'daily-say'),
+        ('브리프', 'brief-precheck brief-lock brief-release brief-live-check')]),
     ('radar', '실적 레이더', 'research', '계산 중', '/radar/', True, [('새 실적 읽기', 'radar-api-card'), ('문답 풀이', 'radar-ko'), ('분기 숫자', 'radar-numbers'), ('화면 만들기', 'radar-rebuild')]),
-    ('tech', '기술적 분석', 'chart', '계산 중', '/tech/', True, [('주가 흐름 계산', 'tech-build')]),
+    ('tech', '기술적 분석', 'chart', '계산 중', '/tech/', True, [('주가 흐름 계산', 'tech-build'), ('지난 실적 발표일', 'earn-days')]),
     ('top100', '기업 TOP100', 'desk', '계산 중', '/top100/', True, [
-        ('회사 설명', 'firm-story firm-fill firm-about'), ('약속과 결과', 'firm-promises'), ('이익의 튼튼함', 'firm-strength'), ('회사 기록', 'firm-think firm-front'), ('최근 어닝콜', 'top100-call-key'), ('화면 재기', 'radar-onepage')]),
+        ('회사 설명', 'firm-story firm-fill firm-about'), ('약속과 결과', 'firm-promises'), ('이익의 튼튼함', 'firm-strength'), ('회사 기록', 'firm-think firm-front'), ('최근 어닝콜', 'top100-call-key'), ('화면 재기', 'radar-onepage'), ('회사별 지표 묻기', 'signal-ask')]),
     ('wealth', '자산관리', 'broadcast', '계산 중', '', False, []),   # 작업이 하나라도 켜지면 저절로 나타난다
 ]
-OWN = [('brief-', 'brief'), ('radar-', 'radar'), ('tech-', 'tech'), ('top100-', 'top100'), ('firm-', 'top100'), ('wealth-', 'wealth'), ('pb-', 'wealth')]
-READS = [('data', 'brief')]   # 작업표에 없는 길. 브리프 기자 둘이 텔레그램 글에서 고른다(12/29 석스님). 나머지 길은 작업의 after에서 저절로 읽는다
+OWN = [('daily-', 'daily'), ('brief-', 'daily'), ('radar-', 'radar'), ('tech-', 'tech'), ('top100-', 'top100'), ('firm-', 'top100'), ('wealth-', 'wealth'), ('pb-', 'wealth')]
+READS = [('data', 'daily'), ('data', 'wealth')]   # 작업표의 after에 없는 길. Daily는 소재와 지표를, 자산관리는 시세와 재료를 읽는다. 나머지 길은 after에서 저절로 읽는다
+BACKUP = {'top100-daily-late': 'top100-daily'}   # 예비 작업: 놓친 차례 뒤에 본 작업이 성공했으면 늦음으로 세지 않는다
 
 
 def home(name, fin=()):
@@ -52,7 +55,10 @@ def build(jl, rs, run, now, missed, times, fin=()):
     jl = [j for j in jl if j.get('enabled', True) and (j.get('cron') or j.get('after') or j.get('watch'))]   # once만 있는 한 번짜리 작업은 뺀다
     at = {j['name']: h for j in jl if (h := home(j['name'], fin))}
     seen = [{k: v for k, v in j.items() if k not in ('skip_if', 'skip_if_pre', 'once')} for j in jl]   # 할 일이 없어 건너뛴 차례도 기록에 남으므로(12/30 작업 19개로 확인) 건너뛰는 작업의 늦음도 본다
-    late, run, status = {m['name'] for m in missed(seen, rs.get('jobs') or {}, checked)}, set(run), rs.get('jobs') or {}
+    run, status = set(run), rs.get('jobs') or {}
+    done = lambda n: (status.get(n) or {}).get('last_ok')  # noqa: E731
+    late = {m['name'] for m in missed(seen, status, checked)
+            if not (m['name'] in BACKUP and done(BACKUP[m['name']]) and D.datetime.fromisoformat(done(BACKUP[m['name']])) > m['slot'])}
     stops = []
     for sid, name, pic, ing, url, always, apps in STOPS:
         order, A = [a for a, _ in apps] + ['그 밖의 일', '그 밖의 자료'], []

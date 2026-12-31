@@ -1,31 +1,9 @@
 {
- "at": "2026-12-31T19:51:20+09:00",
+ "at": "2026-12-31T21:12:05+09:00",
  "by": "home-desktop-knu9eat",
  "pr": 948,
- "sha": "ac6a4e4c2a22",
- "state": "pending",
- "why": "",
- "lines": [
-  "19:52 CPU 75.5% · 남은 메모리 11.0GB · 그래픽 0% · 그 밖 47% · chrome 31% · codex 2% · claude 2% · node 2%",
-  "19:54 CPU 100.0% · 남은 메모리 12.3GB · 그래픽 3% · 그 밖 35% · chrome 34% · webkit 3% · playwright 1% · node 1%",
-  "map chromium: 끝 코드 0 · 37초",
-  "map webkit: 끝 코드 0 · 38초",
-  "daily chromium: 끝 코드 0 · 31초",
-  "19:56 CPU 100.0% · 남은 메모리 9.1GB · 그래픽 0% · 그 밖 51% · chrome 17% · blender 12% · webkit 3% · claude 1%",
-  "daily webkit: 끝 코드 0 · 53초",
-  "19:58 CPU 100.0% · 남은 메모리 8.2GB · 그래픽 0% · 그 밖 46% · blender 17% · chrome 12% · node 10% · python 6%",
-  "20:00 CPU 100.0% · 남은 메모리 8.1GB · 그래픽 0% · 그 밖 45% · chrome 25% · node 11% · webkit 6% · claude 0%",
-  "20:02 CPU 100.0% · 남은 메모리 8.5GB · 그래픽 8% · 그 밖 26% · chrome 25% · webkit 23% · blender 16% · git 1%",
-  "20:04 CPU 99.5% · 남은 메모리 9.3GB · 그래픽 0% · chrome 27% · 그 밖 25% · webkit 14% · codex 0%",
-  "fund chromium 1/2: 끝 코드 0 · 564초",
-  "20:07 CPU 96.7% · 남은 메모리 7.7GB · 그래픽 5% · 그 밖 31% · chrome 26% · blender 10% · codex 8% · webkit 8%",
-  "tech chromium: 끝 코드 0 · 876초",
-  "20:09 CPU 100.0% · 남은 메모리 7.9GB · 그래픽 11% · 그 밖 34% · chrome 14% · webkit 14% · blender 12% · python 7%",
-  "20:11 CPU 100.0% · 남은 메모리 9.1GB · 그래픽 2% · 그 밖 34% · webkit 17% · chrome 15% · python 7% · claude 6%",
-  "20:13 CPU 99.7% · 남은 메모리 10.7GB · 그래픽 8% · webkit 33% · 그 밖 20% · chrome 12% · git 5% · codex 3%",
-  "tech webkit: 1200초 넘어 끊음 — 한 번 더",
-  "fund chromium 2/2: 끝 코드 0 · 510초",
-  "20:15 CPU 99.7% · 남은 메모리 10.6GB · 그래픽 5% · webkit 40% · 그 밖 24% · chrome 10% · python 8% · git 3%",
-  "20:18 CPU 100.0% · 남은 메모리 8.7GB · 그래픽 1% · webkit 43% · 그 밖 27% · blender 8% · claude 7% · chrome 5%"
- ]
+ "sha": "a203cb098fa7",
+ "state": "success",
+ "why": "바뀐 화면 없음(모두 통과한 판)",
+ "lines": []
 }
