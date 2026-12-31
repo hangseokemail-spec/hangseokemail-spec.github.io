@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""미국 회사 공시를 바로 읽는다. EdgarTools(MIT, github.com/dgunning/edgartools)를 우리 물음 다섯 가지에 맞춰 감쌌다. 열쇠와 AI를 쓰지 않는다.
+"""미국 회사 공시를 바로 읽는다. EdgarTools(MIT, github.com/dgunning/edgartools)를 우리 물음 여섯 가지에 맞춰 감쌌다. 열쇠와 AI를 쓰지 않는다.
 
   서버에서만 돈다(SEC가 연락처를 요구하고 그 값 SEC_UA는 서버에만 있다). 물음은 edgar_ask.py로 보낸다.
   임원 COHR --건 40                                                   임원이 시장에서 산 것과 판 것, 미리 정한 계획인지
@@ -7,6 +7,7 @@
   … 주석 COHR --낱말 debt                                             최근 10-Q의 주석(--양식 10-K 로 연차)
   … 위험 COHR                                                         올해 연차보고서의 위험 항목에 새로 생기고 사라진 문단
   … 찾기 COHR --낱말 "material weakness" --양식 10-K                   공시 본문에서 낱말 둘레
+  … 까닭 COHR --날 2026-12-07                                          그날 앞뒤로 회사가 낸 8-K와 무엇에 관한 것인지
 
 연락처는 환경값 SEC_UA만 쓴다. 없으면 멈춘다. 지어낸 메일이나 새 메일을 적지 않는다.
 한 번에 한 회사씩 부른다. SEC는 1초 10번까지만 받고, 막히면(429) 10분 쉰다.
@@ -144,14 +145,38 @@ def show_find(a):
             print('-', t[max(0, i - 200):i + 300]); last = i; a.건 -= 1
 
 
+ITEMS = {'1.01': '중요한 계약', '1.02': '계약 끝남', '1.05': '해킹 사고', '2.01': '인수나 매각을 마침', '2.02': '실적 발표', '2.03': '빚을 짐',
+         '2.05': '구조조정', '2.06': '자산 가치 깎음', '3.01': '상장 요건', '3.02': '새 주식을 팖', '4.01': '회계법인 바꿈', '4.02': '앞 재무제표를 믿지 말 것',
+         '5.02': '임원이나 이사 바뀜', '5.07': '주주총회 결과', '7.01': '투자자에게 알림', '8.01': '그 밖의 일'}
+
+
+def show_why(a):
+    """그날에서 사흘 앞부터 이틀 뒤까지의 8-K. 같은 때 나왔다는 것이지 주가가 그것 때문에 움직였다는 뜻은 아니다."""
+    import datetime as dt
+    from edgar import Company
+    d = dt.date.fromisoformat(a.날)
+    fs = Company(a.누구).get_filings(form='8-K', filing_date=f'{d - dt.timedelta(3)}:{d + dt.timedelta(2)}')
+    print(f'{a.누구} {a.날} 앞뒤 8-K {len(fs) if fs else 0}건. 때가 겹친다는 것뿐이고 까닭이라는 증거는 아니다.')
+    for f in list(fs or [])[:6]:
+        o = f.obj()
+        its = [re.sub(r'[^0-9.]', '', str(i)) for i in (o.items or [])]
+        print(f'\n- {f.filing_date} | {", ".join(i + " " + ITEMS.get(i, "") for i in its if i != "9.01")} | {f.homepage_url}')
+        for i in its:
+            if i != '9.01':
+                print(' ', re.sub(r'\s+', ' ', str(o['Item ' + i] or ''))[:a.길이])
+
+
 if __name__ == '__main__':
     p = argparse.ArgumentParser()
-    p.add_argument('무엇', choices=['임원', '큰손', '주석', '위험', '찾기'])
+    p.add_argument('무엇', choices=['임원', '큰손', '주석', '위험', '찾기', '까닭'])
     p.add_argument('누구'); p.add_argument('--낱말', default=''); p.add_argument('--양식', default='10-Q')
+    p.add_argument('--날', default='')
     p.add_argument('--건', type=int, default=20); p.add_argument('--길이', type=int, default=700)
     a = p.parse_args()
     if not os.environ['EDGAR_IDENTITY']:
         sys.exit('SEC_UA가 없다. 서버에서 돌린다: 비공개 장부 filings/ask/에 물음을 올린다(edgar_ask.py)')
+    if a.무엇 == '까닭' and not re.fullmatch(r'\d{4}-\d\d-\d\d', a.날):
+        p.error('까닭에는 --날 2026-12-07 처럼 날짜가 있어야 한다')
     if a.무엇 == '찾기' and not a.낱말:
         p.error('찾기에는 --낱말이 있어야 한다')
-    {'임원': show_insiders, '큰손': show_big, '주석': show_note, '위험': show_risk, '찾기': show_find}[a.무엇](a)
+    {'임원': show_insiders, '큰손': show_big, '주석': show_note, '위험': show_risk, '찾기': show_find, '까닭': show_why}[a.무엇](a)
