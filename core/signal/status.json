@@ -1,6 +1,6 @@
 {
  "about": "신호줄 감시(서버 signal-watch) 편지 상태 — core/signal/README.md",
- "updated": "2026-12-31T18:16:51+09:00",
+ "updated": "2026-12-31T18:20:23+09:00",
  "letters": {
   "core/signal/hq/inbox/20261229-1740-지휘결과줍기-번호꼴-답장8건.md": {
    "app": "hq",
@@ -428,78 +428,89 @@
   },
   "core/signal/hq/inbox/20261231-1235-b-결과.md": {
    "app": "hq",
-   "status": "deferred",
+   "status": "fired",
    "at": "2026-12-31T18:16:51+09:00",
+   "again": "2026-12-31T18:20:23+09:00",
    "not_before": "2026-12-31T18:21:51+09:00",
    "note": "5분 간격"
   },
   "core/signal/hq/inbox/20261231-1351-b-결과.md": {
    "app": "hq",
-   "status": "deferred",
+   "status": "fired",
    "at": "2026-12-31T18:16:51+09:00",
+   "again": "2026-12-31T18:20:23+09:00",
    "not_before": "2026-12-31T18:21:51+09:00",
    "note": "5분 간격"
   },
   "core/signal/hq/inbox/20261231-1409-b-결과.md": {
    "app": "hq",
-   "status": "deferred",
+   "status": "fired",
    "at": "2026-12-31T18:16:51+09:00",
+   "again": "2026-12-31T18:20:23+09:00",
    "not_before": "2026-12-31T18:21:51+09:00",
    "note": "5분 간격"
   },
   "core/signal/hq/inbox/20261231-1457-b-결과.md": {
    "app": "hq",
-   "status": "deferred",
+   "status": "fired",
    "at": "2026-12-31T18:16:51+09:00",
+   "again": "2026-12-31T18:20:23+09:00",
    "not_before": "2026-12-31T18:21:51+09:00",
    "note": "5분 간격"
   },
   "core/signal/hq/inbox/20261231-1511-b-결과.md": {
    "app": "hq",
-   "status": "deferred",
+   "status": "fired",
    "at": "2026-12-31T18:16:51+09:00",
+   "again": "2026-12-31T18:20:23+09:00",
    "not_before": "2026-12-31T18:21:51+09:00",
    "note": "5분 간격"
   },
   "core/signal/hq/inbox/20261231-1518-b-결과.md": {
    "app": "hq",
-   "status": "deferred",
+   "status": "fired",
    "at": "2026-12-31T18:16:51+09:00",
+   "again": "2026-12-31T18:20:23+09:00",
    "not_before": "2026-12-31T18:21:51+09:00",
    "note": "5분 간격"
   },
   "core/signal/hq/inbox/20261231-1544-b-결과.md": {
    "app": "hq",
-   "status": "deferred",
+   "status": "fired",
    "at": "2026-12-31T18:16:51+09:00",
+   "again": "2026-12-31T18:20:23+09:00",
    "not_before": "2026-12-31T18:21:51+09:00",
    "note": "5분 간격"
   },
   "core/signal/hq/inbox/20261231-1554-b-결과.md": {
    "app": "hq",
-   "status": "deferred",
+   "status": "fired",
    "at": "2026-12-31T18:16:51+09:00",
+   "again": "2026-12-31T18:20:23+09:00",
    "not_before": "2026-12-31T18:21:51+09:00",
    "note": "5분 간격"
   },
   "core/signal/hq/inbox/20261231-1612-b-결과.md": {
    "app": "hq",
-   "status": "deferred",
+   "status": "fired",
    "at": "2026-12-31T18:16:51+09:00",
+   "again": "2026-12-31T18:20:23+09:00",
    "not_before": "2026-12-31T18:21:51+09:00",
    "note": "5분 간격"
   },
   "core/signal/hq/inbox/20261231-1623-b-결과.md": {
    "app": "hq",
-   "status": "deferred",
+   "status": "fired",
    "at": "2026-12-31T18:16:51+09:00",
+   "again": "2026-12-31T18:20:23+09:00",
    "not_before": "2026-12-31T18:21:51+09:00",
    "note": "5분 간격"
   },
   "core/signal/hq/inbox/20261231-1722-b-결과.md": {
    "app": "hq",
-   "status": "deferred",
+   "status": "fired",
    "at": "2026-12-31T18:16:51+09:00",
+   "again": "2026-12-31T18:20:23+09:00",
    "not_before": "2026-12-31T18:21:51+09:00",
    "note": "5분 간격"
   },
