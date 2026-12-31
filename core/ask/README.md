@@ -16,7 +16,7 @@
    승인하면: …
    추천: …
    ```
-   이 폴더(`core/ask/`)에만 쓰면 서버의 옛 감시 `seoks-ask-watch`가 5~10분 뒤 파일마다 한 번 보낸다. 코드는 서버 `/usr/local/bin/seoks-ask-watch`에만 있고, 보내기가 실패해도 보낸 것으로 적으니 이것만 믿지 않는다.
+   이 폴더(`core/ask/`)에만 쓰면 텔레그램에 가지 않는다. 여기를 보던 서버의 옛 감시 `seoks-ask-watch`는 12/31 14:35 석스님 결정(「둘 다 멈추기」)으로 멈췄다. 답하지 못하던 `seoks-telegram`도 함께 멈췄다. 되살리기: `sudo systemctl enable --now seoks-ask-watch.timer seoks-telegram.service`
 5. 공개 저장소다. 키·비밀번호·보유 종목·계좌·아이 이름은 쓰지 않는다.
 
 답: (안내 문서 — 알림 대상 아님)
