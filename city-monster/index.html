@@ -769,9 +769,9 @@ const FIELDS={
  space:{name:'우주 기지',pano:'space',pool:[15,26,10,3,6,27,12],boss:108,goal:20,desc:'창밖 우주에서 몰려오는 침입자를 막아라'},
  sky:{name:'하늘 비행',pano:'sky',flight:1,pool:[21,22,23,24,25,26,27,4,12,15,6],boss:109,goal:16,desc:'폰을 기울여 조종! 고리를 통과하며 하늘 몬스터 격추'},
  // ── v4.0 도전 전장(중급): 몬스터가 더 단단하고, 천천히 날아오는 '안 부서지는 탄'은 몸을 돌려 피해야 해요 ──
- volcano:{name:'용암 화산',pano:'volcano',mid:1,pool:[31,18,7,27,19,28],boss:110,goal:14,music:'castle',desc:'용암 덩이를 피하고, 용암 파도가 오면 폰을 위로 들어 뛰어올라요',combo:'물대포 → 얼음 = 급랭! 용암 갑옷이 깨져요',rec:['water','ice','fire'],recS:['sword','slowmo','shield']},
- cave:{name:'거미 동굴',pano:'cave',mid:1,pool:[32,8,16,22,21,26,30],boss:111,goal:14,music:'space',desc:'거미줄이 화면을 덮으면 폰을 흔들어 털어내요. 투명해진 적은 빛으로!',combo:'빛 구슬로 찾아내고, 물대포 → 연쇄 번개 = 감전 폭발(아기 거미 떼에 딱!)',rec:['flare','water','chain'],recS:['sword','shield','heal']},
- snow:{name:'눈보라 설산',pano:'snow',mid:1,pool:[33,6,12,4,24,20,25],boss:112,goal:16,music:'forest',desc:'얼음 눈빛엔 꼼짝 마! 고드름 칼날엔 폰을 아래로 숙여요',combo:'끈끈이 → 불덩이 = 대폭발 · 반사 거울로 눈덩이 되돌리기',rec:['goo','fire','arrow'],recS:['mirror','shield','heal']}};
+ volcano:{name:'용암 화산',pano:'volcano',mid:1,pool:[31,18,7,27,19,28],boss:110,goal:14,desc:'용암 덩이를 피하고, 용암 파도가 오면 폰을 위로 들어 뛰어올라요',combo:'물대포 → 얼음 = 급랭! 용암 갑옷이 깨져요',rec:['water','ice','fire'],recS:['sword','slowmo','shield']},
+ cave:{name:'거미 동굴',pano:'cave',mid:1,pool:[32,8,16,22,21,26,30],boss:111,goal:14,desc:'거미줄이 화면을 덮으면 폰을 흔들어 털어내요. 투명해진 적은 빛으로!',combo:'빛 구슬로 찾아내고, 물대포 → 연쇄 번개 = 감전 폭발(아기 거미 떼에 딱!)',rec:['flare','water','chain'],recS:['sword','shield','heal']},
+ snow:{name:'눈보라 설산',pano:'snow',mid:1,pool:[33,6,12,4,24,20,25],boss:112,goal:16,desc:'얼음 눈빛엔 꼼짝 마! 고드름 칼날엔 폰을 아래로 숙여요',combo:'끈끈이 → 불덩이 = 대폭발 · 반사 거울로 눈덩이 되돌리기',rec:['goo','fire','arrow'],recS:['mirror','shield','heal']}};
 const ORDER=['home','castle','forest','space','sky','volcano','cave','snow'];
 function habitats(m){const h=[];for(const k of ROOM_ORDER){const r=ROOMS[k];if(r.pool.includes(m.id)||r.boss===m.id)h.push('우리 집 '+r.name)}
  for(const k of ORDER.slice(1)){const f=FIELDS[k];if(f.pool.includes(m.id)||f.boss===m.id)h.push(f.name)}return h}
@@ -1005,7 +1005,7 @@ function drawHome(){const F=FIELDS[hmF],b=hmBoss(hmF),P=hmF==='home'?ROOMS[nextR
  $('hmBg').style.backgroundImage=F.pano?`url(img/pano_${F.pano}.webp)`:'linear-gradient(135deg,#5a3f9b,#24506e)';$('hmBg').style.backgroundSize=F.pano?'':'100% 100%';
  $('hmSt').innerHTML=L.map((id,i)=>`<img class="m s${i}" src="${img(byId(id),i%5?'atk':'idle')}" alt="" style="animation-delay:${-i*.7}s">`).join('')+`<img class="m" id="hmB" src="${img(b,'atk')}" alt=""><div class="aim"></div><div id="hmHp">${b.name}${d!=='easy'?' '+dpill(d):''}<i></i></div>`;
  $('hmB').onpointerdown=()=>{sndReady();const e=$('hmB');e.src=img(b,'hurt');clearTimeout(e._t);e._t=setTimeout(()=>e.src=img(b,'atk'),320);hitSnd('sword');if(e.animate&&!CALM)e.animate([{transform:'none'},{transform:'scale(1.08,.92)',offset:.2},{transform:'scale(1.08,.92)',offset:.5},{transform:'none'}],{duration:220})};
- $('hmR').querySelectorAll('.f').forEach(x=>x.classList.toggle('on',x.dataset.f===hmF));$('hmSnd').textContent=sndOn?'소리 켬':'소리 끔';bgmPlay(hmF)}
+ $('hmR').querySelectorAll('.f').forEach(x=>x.classList.toggle('on',x.dataset.f===hmF));$('hmSnd').textContent=sndOn?'소리 켬':'소리 끔';bgmPlay('title')}
 $('hmSnd').onclick=()=>{setSnd(!sndOn);$('hmSnd').textContent=sndOn?'소리 켬':'소리 끔';sndReady();if(sndOn)tone(660,880,.1,.06,'triangle')};
 $('hmMore').onclick=()=>openLobby();$('toHome').onclick=()=>openHome();
 $('nameIn').addEventListener('keydown',e=>{if(e.key==='Enter')$('enter').click()});
@@ -1045,13 +1045,15 @@ function openLobby(){$('me').textContent=prof===TMP?'이름 정하기':`${prof} 
 let ac=null,sndOn=ld('hf-snd',true)!==false,musOn=sndOn,musHold=false,musN=0;
 // 배경음악(공용 자료실 곡 — music/*.m4a). 아이폰은 첫 터치 때 한 번 풀어 둬야 나중에 재생된다
 let bgm=null,bgmCur='';
+// 석스님이 12/31에 고르신 곡. 첫 화면은 고른 전장과 상관없이 제 곡을 튼다
+const BGM={title:'x-scout1',home:'market',castle:'moon',forest:'firefly',space:'pixel',sky:'plane',volcano:'bulgama',cave:'x-scout2',snow:'clock',boss:'x-boss2'};
 function bgmEl(){if(!bgm){bgm=new Audio();bgm.loop=true;bgm.preload='auto';bgm.volume=.42}return bgm}
 // 아이폰은 audio.volume을 못 바꿔서, 소리 장치가 깨어난 뒤 한 번 GainNode로 잇는다. 못 이으면 전처럼 튼다
 let bgmG=null;function bgmLink(){if(bgmG||!bgm||!ac||ac.state!=='running'||!ac.createMediaElementSource)return;try{const s=ac.createMediaElementSource(bgm);bgmG=ac.createGain();bgmG.gain.value=.42;s.connect(bgmG).connect(ac.destination);bgm.volume=1}catch(e){}}
 function wakeSnd(){if(ac&&ac.state!=='running')ac.resume().then(bgmLink).catch(()=>{});else bgmLink()}
 document.addEventListener('pointerup',wakeSnd,true);document.addEventListener('visibilitychange',()=>{if(!document.hidden)wakeSnd()});
-document.addEventListener('pointerdown',()=>{const a=bgmEl();if(a.src)return;a.src='music/home.m4a';a.muted=true;a.play().then(()=>{a.muted=false;if(musOn&&bgmCur&&!musHold)bgmPlay();else a.pause()}).catch(()=>{a.muted=false})},{once:true,capture:true});
-function bgmPlay(k){const a=bgmEl();if(k)bgmCur=k;musHold=false;if(!musOn||!bgmCur||document.hidden){a.pause();return}const src='music/'+((FIELDS[bgmCur]&&FIELDS[bgmCur].music)||bgmCur)+'.m4a';if(!a.src.endsWith(src)){a.src=src;a.currentTime=0}a.muted=false;a.play().catch(()=>{})}
+document.addEventListener('pointerdown',()=>{const a=bgmEl();if(a.src)return;a.src='music/'+BGM.title+'.m4a';a.muted=true;a.play().then(()=>{a.muted=false;if(musOn&&bgmCur&&!musHold)bgmPlay();else a.pause()}).catch(()=>{a.muted=false})},{once:true,capture:true});
+function bgmPlay(k){const a=bgmEl();if(k)bgmCur=k;musHold=false;if(!musOn||!bgmCur||document.hidden){a.pause();return}const src='music/'+(BGM[bgmCur]||BGM.title)+'.m4a';if(!a.src.endsWith(src)){a.src=src;a.currentTime=0}a.muted=false;a.play().catch(()=>{})}
 function bgmPause(){musHold=true;if(bgm)bgm.pause()}
 document.addEventListener('visibilitychange',()=>{if(document.hidden){if(bgm)bgm.pause()}else if(!G&&bgmCur)bgmPlay()});
 // 브라우저가 막아 둔 음악은 첫 손짓에 이어서 켠다

@@ -385,7 +385,7 @@ ENV.castle=S=>{const g=new T.Group();S.fog=null;uRim.value.setRGB(1,.72,.42);g.a
  g.userData.tick=t=>g.userData.stage?.(t);return g};
 // ---------- 마법 숲(달밤. 앞 왼쪽은 따뜻한 등불, 뒤 오른쪽은 보랏빛) ----------
 ENV.forest=S=>{const g=new T.Group();S.fog=null;uRim.value.setRGB(.4,.75,1);g.add(new T.HemisphereLight(0xb4d2ff,0x3c5a4c,1.7));sun(g,0xffe6c0,2.4,-4,6,7);sun(g,0xb58cff,1.6,4,3,-8);
- putStage(g,'forest','#include <map_fragment>\n{float a=sin(vRv.x*34.+sin(vRv.y*9.+uT*1.4)*1.2)*sin(vRv.y*26.+uT*5.);diffuseColor.rgb+=vec3(.16,.3,.36)*smoothstep(.35,.95,a);}');
+ putStage(g,'forest','#include <map_fragment>\n{float x=vRv.x*46.,c=floor(x),r=fract(sin(c*12.98)*43758.5),e=1.-abs(fract(x)-.5)*2.,f=fract(vRv.y*(.9+r*.8)-uT*(.55+r*.4)+r*7.);diffuseColor.rgb+=vec3(.2,.34,.4)*smoothstep(.1,.9,e)*smoothstep(0.,.55,f)*smoothstep(1.,.7,f)*step(.3,r);}');
  // 반딧불: 둘레를 떠다니며 켜졌다 꺼진다
  const N=70,P=new Float32Array(N*3),A=new Float32Array(N);for(let i=0;i<N;i++){const a=Math.random()*6.283,d=5+Math.random()*13;P[i*3]=Math.sin(a)*d;P[i*3+1]=.3+Math.random()*3.6;P[i*3+2]=Math.cos(a)*d;A[i]=Math.random()*6.283}
  const q=new T.BufferGeometry();q.setAttribute('position',new T.BufferAttribute(P,3));q.setAttribute('a',new T.BufferAttribute(A,1));
