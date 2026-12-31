@@ -1,6 +1,6 @@
 {
  "about": "신호줄 감시(서버 signal-watch) 편지 상태 — core/signal/README.md",
- "updated": "2026-12-31T18:20:23+09:00",
+ "updated": "2026-12-31T18:25:16+09:00",
  "letters": {
   "core/signal/hq/inbox/20261229-1740-지휘결과줍기-번호꼴-답장8건.md": {
    "app": "hq",
@@ -517,8 +517,8 @@
   "core/signal/hq/inbox/20261231-1825-b-결과.md": {
    "app": "hq",
    "status": "deferred",
-   "at": "2026-12-31T18:16:51+09:00",
-   "not_before": "2026-12-31T18:21:51+09:00",
+   "at": "2026-12-31T18:25:16+09:00",
+   "not_before": "2026-12-31T18:25:23+09:00",
    "note": "5분 간격"
   }
  }
