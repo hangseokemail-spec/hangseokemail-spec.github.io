@@ -60,17 +60,7 @@ h1,h2,h3,.btn{font-family:"Jua",system-ui,sans-serif;font-weight:400}
 #home .m{position:absolute;filter:drop-shadow(0 12px 8px #0009);animation:hmf 2.4s ease-in-out infinite alternate}@keyframes hmf{to{translate:0 -6px}}
 #home h1{position:absolute;left:18px;top:calc(20px + env(safe-area-inset-top));margin:0;font-size:50px;line-height:1;text-shadow:0 4px 0 #1d1140;pointer-events:none}
 #home button{border:0;color:#fff;font-family:inherit;cursor:pointer}
-#hmA{position:absolute;z-index:6;right:14px;top:calc(18px + env(safe-area-inset-top));display:flex;flex-direction:column;align-items:flex-end;gap:6px}
-#hmSnd{height:44px;min-width:64px;padding:0 14px;border-radius:22px;background:#0009;font-size:15px}
-/* 음악 단추: 켜짐은 연두 바탕에 뛰는 막대, 꺼짐은 어두운 바탕에 빗금 친 음표, 막혀서 안 나면 노란 테두리로 눌러 달라고 한다 */
-.mus{position:relative;display:flex;align-items:center;justify-content:center;gap:6px;height:48px;min-width:104px;padding:0 14px 0 10px;border:0;border-radius:24px;background:#14121fcc;color:#cfc8e0;font:16px Jua;cursor:pointer;white-space:nowrap;touch-action:manipulation}
-.mus svg{width:24px;height:24px;flex:none;fill:currentColor}.mus svg .x{stroke:#ff6b5e;stroke-width:3;stroke-linecap:round;fill:none}
-.mus i{display:none;gap:2px;align-items:flex-end;height:18px}.mus i b{width:4px;height:100%;border-radius:2px;background:#3f6b12;transform-origin:50% 100%;transform:scaleY(.25)}
-#home .mus[data-s=on],.mus[data-s=on]{background:#c8f169;color:#22330a}.mus[data-s=on] .x{display:none}.mus[data-s=on] i{display:flex}
-.mus[data-s=on] i b{animation:musB .5s ease-in-out infinite alternate}.mus[data-s=on] i b:nth-child(2){animation-duration:.36s}.mus[data-s=on] i b:nth-child(3){animation-duration:.62s}@keyframes musB{to{transform:scaleY(1)}}
-#home .mus[data-s=wait],.mus[data-s=wait]{color:#ffe28a;box-shadow:inset 0 0 0 2px #ffc94a}.mus[data-s=wait] .x{display:none}
-#hud .mus{flex-direction:column;gap:0;width:48px;min-width:48px;height:48px;padding:0;border-radius:14px;font-size:13px;line-height:1}#hud .mus svg{width:20px;height:20px}#hud .mus i{position:absolute;right:5px;top:8px;height:14px}#hud .mus i b{width:3px}#hud .mus[data-s=on] svg{margin-right:14px}
-@media(prefers-reduced-motion:reduce){.mus[data-s=on] i b{animation:none;transform:scaleY(.8)}.mus[data-s=on] i b:nth-child(2){transform:scaleY(.5)}}
+#hmSnd{position:absolute;right:14px;top:calc(22px + env(safe-area-inset-top));height:44px;min-width:64px;padding:0 14px;border-radius:22px;background:#0009;font-size:15px}
 #hmSt{position:absolute;left:50%;width:min(100%,560px);transform:translateX(-50%);top:calc(92px + env(safe-area-inset-top));bottom:380px}
 #hmHp{position:absolute;left:0;right:0;top:0;margin:auto;width:220px;text-align:center;font-size:19px;text-shadow:0 2px 4px #000}#hmHp i{display:block;height:13px;margin-top:4px;border:2px solid #fff;border-radius:8px;background:linear-gradient(90deg,#ff3b30,#ffd23f 78%,#0008 78%)}
 #hmB{--w:min(320px,calc((100vh - 472px)*.86));left:calc(50% - var(--w)/2);top:11%;width:var(--w);z-index:1}
@@ -86,7 +76,7 @@ h1,h2,h3,.btn{font-family:"Jua",system-ui,sans-serif;font-weight:400}
 /* 넓은 화면: 승인 시안(1376×1000)을 화면 크기에 맞춰 그대로 */
 @media(min-width:1000px) and (min-aspect-ratio:1/1){#home{--k:min(calc(100vw/1376),calc(100vh/1000))}
  #hmBg{background-size:auto 124%;background-position:34% 50%}#hmBg::after{background:linear-gradient(90deg,#0a122800 58%,#0a1228c8 74%),linear-gradient(#0a1228a0,#0a122800 24%)}
- #home h1{left:calc(36*var(--k));top:calc(26*var(--k));font-size:calc(92*var(--k));text-shadow:0 5px 0 #1d1140,0 0 30px #0008}#hmA{left:calc(520*var(--k));right:auto;top:calc(44*var(--k));flex-direction:row;align-items:center;gap:8px}
+ #home h1{left:calc(36*var(--k));top:calc(26*var(--k));font-size:calc(92*var(--k));text-shadow:0 5px 0 #1d1140,0 0 30px #0008}#hmSnd{left:calc(520*var(--k));right:auto;top:calc(44*var(--k))}
  #hmSt{left:0;transform:none;width:calc(950*var(--k));top:0;bottom:0}#home .m{filter:drop-shadow(0 18px 12px #0009)}
  #hmHp{left:calc(330*var(--k));right:auto;margin:0;top:calc(184*var(--k));width:calc(350*var(--k));font-size:calc(24*var(--k))}#hmHp i{height:18px;margin-top:6px;border-width:3px;border-radius:10px}
  #hmB{left:calc(225*var(--k));top:calc(235*var(--k));width:calc(560*var(--k))}#home .aim{left:calc(452*var(--k));top:calc(462*var(--k));width:calc(112*var(--k));height:calc(112*var(--k));border-width:5px;background:linear-gradient(#c8f169,#c8f169) 50% 0/4px 17% no-repeat,linear-gradient(#c8f169,#c8f169) 50% 100%/4px 17% no-repeat,linear-gradient(#c8f169,#c8f169) 0 50%/17% 4px no-repeat,linear-gradient(#c8f169,#c8f169) 100% 50%/17% 4px no-repeat}
@@ -98,10 +88,10 @@ h1,h2,h3,.btn{font-family:"Jua",system-ui,sans-serif;font-weight:400}
  #hmMore{left:190px;right:auto;width:170px;bottom:32px;background:#0a122899}}
 /* 가로로 든 폰 */
 @media(max-width:999px) and (min-aspect-ratio:1/1){#hmBg{background-size:cover;background-position:30% 40%}#hmR{left:auto;transform:none;right:12px;top:12px;bottom:24px;width:54%;grid-template-rows:1fr 1fr 58px;grid-auto-rows:auto}#hmGo{height:58px;margin:0}#hmSt{left:0;transform:none;width:44%;top:64px;bottom:84px}#hmHp{display:none}
- #hmB{--w:min(calc(100vh - 150px),38vw);top:0}#home .aim{top:calc(min(100vh - 150px,38vw)*.5 - 39px)}#home .s1,#home .s2,#home .s3,#home .s4{width:22vh}#home h1{font-size:36px;top:14px}#hmA{right:calc(54% + 20px);top:8px}#hmA .mus{min-width:88px;padding:0 8px 0 6px;font-size:14px}#hmSnd{padding:0 8px;font-size:13px}#hmMore{left:182px;right:auto;width:auto;padding:0 12px;max-width:calc(46% - 200px);min-width:150px}}
+ #hmB{--w:min(calc(100vh - 150px),38vw);top:0}#home .aim{top:calc(min(100vh - 150px,38vw)*.5 - 39px)}#home .s1,#home .s2,#home .s3,#home .s4{width:22vh}#home h1{font-size:36px;top:14px}#hmSnd{right:calc(54% + 24px);top:10px}#hmMore{left:182px;right:auto;width:auto;padding:0 12px;max-width:calc(46% - 200px);min-width:150px}}
 @media(max-width:780px) and (max-height:500px) and (min-aspect-ratio:1/1){#hmMore{min-width:0;max-width:none;width:calc(46% - 206px);padding:0;font-size:13px}}
 </style>
-<section id="home" class="screen"><div id="hmBg"></div><div id="hmSt"></div><h1>헌터 필드</h1><div id="hmA"><button class="mus"></button><button id="hmSnd"></button></div><div id="hmR"></div><button id="hmMore">무기·도감·랭킹</button></section>
+<section id="home" class="screen"><div id="hmBg"></div><div id="hmSt"></div><h1>헌터 필드</h1><button id="hmSnd"></button><div id="hmR"></div><button id="hmMore">무기·도감·랭킹</button></section>
 
 <!-- 전장 고르기 -->
 <style>
@@ -216,7 +206,7 @@ h1,h2,h3,.btn{font-family:"Jua",system-ui,sans-serif;font-weight:400}
 .ind{position:absolute;z-index:6;font:30px Jua;color:#fff;text-shadow:0 2px 6px #000;transform:translate(-50%,-50%);pointer-events:none}
 </style>
 <style>
-#hud{position:absolute;left:0;right:0;top:0;padding:calc(10px + env(safe-area-inset-top)) 10px 0;display:grid;grid-template-columns:auto auto 1fr auto;gap:8px;align-items:start;z-index:10}
+#hud{position:absolute;left:0;right:0;top:0;padding:calc(10px + env(safe-area-inset-top)) 10px 0;display:grid;grid-template-columns:auto 1fr auto;gap:8px;align-items:start;z-index:10}
 #hud .btn{min-height:44px;padding:6px 12px;font-size:15px}
 #meBox b{display:flex;justify-content:space-between;color:#fff;font:14px Jua;text-shadow:0 1px 3px #000}
 #meBar{height:14px;border-radius:8px;background:rgba(0,0,0,.5);border:2px solid #fff;overflow:hidden}
@@ -621,7 +611,7 @@ body:has(#pause[style*="flex"]) #toast{visibility:hidden}
   <svg id="cross" viewBox="0 0 66 66"><circle cx="33" cy="33" r="21" fill="none" stroke="#fff" stroke-width="3"/><path d="M33 2v15M33 49v15M2 33h15M49 33h15" stroke="#fff" stroke-width="3"/><circle cx="33" cy="33" r="3" fill="#fff"/></svg>
   <div id="lavaFx"></div><div id="bladeFx"></div><div id="frostFx"></div><div id="gazeFx"></div><div id="webFx"></div><div id="mirrorFx"></div><div id="slowFx"></div><div id="dangerFx"></div><div id="lastH">다음에 맞으면 끝!</div><div id="praise"></div><div class="dodgeA" id="dodgeL">❮❮</div><div class="dodgeA" id="dodgeR">❯❯</div><div id="tut"><div class="phone"></div><b></b></div><div id="hz"><span class="prac" id="hzP" style="display:none">연습 — 천천히!</span><div id="hzIc"><div class="phone" id="hzPh"></div><i id="hzA"></i></div><b id="hzT"></b><div id="hzBar"><i id="hzI"></i></div><button id="hzB"></button></div>
   <div id="flash"></div><div id="shieldFx"></div><div id="boltFx"></div><div id="gest"></div><div id="joy"></div>
-  <div id="hud"><button class="btn ghost" id="pauseB">멈춤</button><button class="mus"></button>
+  <div id="hud"><button class="btn ghost" id="pauseB">멈춤</button>
     <div id="meBox"><b><span id="meT">체력 100</span><span id="scT">0점</span></b><div id="meBar"><i id="meF"></i></div></div>
     <div id="waveC"><span id="waveL">웨이브</span><br><span id="waveT">3:00</span><small id="killT">0마리</small></div></div>
   <div id="goal"></div>
@@ -633,7 +623,7 @@ body:has(#pause[style*="flex"]) #toast{visibility:hidden}
   <div id="hint"></div><div id="trkW">위치를 다시 찾는 중… 바닥을 천천히 비춰 주세요</div><div id="edgeW"><div>선 밖으로 나왔어요!<br>안쪽으로 돌아오세요</div><button id="edgeHere">여기를 가운데로</button></div>
   <div id="skills"></div>
   <div id="arms"></div>
-  <div class="over" id="pause"><div class="card"><h2>잠깐 멈춤</h2><p id="pauseP"></p><div class="row"><button class="btn" id="resume">계속하기</button><button class="btn ghost" id="quit">그만하기</button></div><p style="font-size:14px;margin:12px 0 0"><label><input type="checkbox" id="snd" checked> 효과음</label></p></div></div>
+  <div class="over" id="pause"><div class="card"><h2>잠깐 멈춤</h2><p id="pauseP"></p><div class="row"><button class="btn" id="resume">계속하기</button><button class="btn ghost" id="quit">그만하기</button></div><p style="font-size:14px;margin:12px 0 0"><label><input type="checkbox" id="snd" checked> 소리</label></p></div></div>
   <div class="over" id="over"><div class="card"><h2 id="ovH">쓰러졌어요…</h2><div id="ovSc">0점</div><div class="mulx" id="ovMul"></div><div class="wrank" id="ovW"></div><p id="ovP" style="margin:0"></p><div class="did">이번에 해냈어요</div><div id="ovDid"></div><p class="nextG" id="ovN"></p><div class="nmAsk" id="nmA"><b>헌터 이름을 지어 볼까요?</b><div class="r"><input maxlength="10" placeholder="별명" autocomplete="off"><button class="btn">정하기</button></div><small></small></div><div class="nmAsk" id="shA"><b>모두의 점수판에도 올릴까요?</b><small>「<u></u>」 별명과 점수를 다른 헌터들도 볼 수 있어요. 랭킹에서 언제든 끌 수 있어요.</small><div class="r"><button class="btn">올리기</button><button class="btn ghost">나만 볼래요</button></div></div>
     <div class="row"><button class="btn" id="again">다시 시작</button><button class="btn ghost" id="toLobby">첫 화면</button></div></div></div>
   <div id="clear"><div class="card"><h2>전장 클리어!</h2><div class="st" id="clSt">★★★</div><div id="clSc" style="font:36px Jua"></div><div class="mulx" id="clMul"></div><div class="wrank" id="clW"></div><p id="clP" style="margin:4px 0"></p><div id="clM"></div><p class="nextG" id="clN"></p><div class="nmAsk" id="nmB"><b>헌터 이름을 지어 볼까요?</b><div class="r"><input maxlength="10" placeholder="별명" autocomplete="off"><button class="btn">정하기</button></div><small></small></div><div class="nmAsk" id="shB"><b>모두의 점수판에도 올릴까요?</b><small>「<u></u>」 별명과 점수를 다른 헌터들도 볼 수 있어요. 랭킹에서 언제든 끌 수 있어요.</small><div class="r"><button class="btn">올리기</button><button class="btn ghost">나만 볼래요</button></div></div>
@@ -1014,8 +1004,8 @@ function drawHome(){const F=FIELDS[hmF],b=hmBoss(hmF),P=hmF==='home'?ROOMS[nextR
  $('hmBg').style.backgroundImage=F.pano?`url(img/pano_${F.pano}.webp)`:'linear-gradient(135deg,#5a3f9b,#24506e)';$('hmBg').style.backgroundSize=F.pano?'':'100% 100%';
  $('hmSt').innerHTML=L.map((id,i)=>`<img class="m s${i}" src="${img(byId(id),i%5?'atk':'idle')}" alt="" style="animation-delay:${-i*.7}s">`).join('')+`<img class="m" id="hmB" src="${img(b,'atk')}" alt=""><div class="aim"></div><div id="hmHp">${b.name}${d!=='easy'?' '+dpill(d):''}<i></i></div>`;
  $('hmB').onpointerdown=()=>{sndReady();const e=$('hmB');e.src=img(b,'hurt');clearTimeout(e._t);e._t=setTimeout(()=>e.src=img(b,'atk'),320);hitSnd('sword');if(e.animate&&!CALM)e.animate([{transform:'none'},{transform:'scale(1.08,.92)',offset:.2},{transform:'scale(1.08,.92)',offset:.5},{transform:'none'}],{duration:220})};
- $('hmR').querySelectorAll('.f').forEach(x=>x.classList.toggle('on',x.dataset.f===hmF));$('hmSnd').textContent=sndOn?'효과음 켬':'효과음 끔';bgmPlay(hmF)}
-$('hmSnd').onclick=()=>{setSnd(!sndOn);$('hmSnd').textContent=sndOn?'효과음 켬':'효과음 끔';sndReady();if(sndOn)tone(660,880,.1,.06,'triangle')};
+ $('hmR').querySelectorAll('.f').forEach(x=>x.classList.toggle('on',x.dataset.f===hmF));$('hmSnd').textContent=sndOn?'소리 켬':'소리 끔'}
+$('hmSnd').onclick=()=>{setSnd(!sndOn);$('hmSnd').textContent=sndOn?'소리 켬':'소리 끔';sndReady();if(sndOn)tone(660,880,.1,.06,'triangle')};
 $('hmMore').onclick=()=>openLobby();$('toHome').onclick=()=>openHome();
 $('nameIn').addEventListener('keydown',e=>{if(e.key==='Enter')$('enter').click()});
 $('me').onclick=()=>{claimAsk='';drawLogin();$('nameIn').value='';show('login')};
@@ -1051,7 +1041,7 @@ function openLobby(){$('me').textContent=prof===TMP?'이름 정하기':`${prof} 
  show('lobby')}
 
 // ===== 소리 =====
-let ac=null,sndOn=ld('hf-snd',true)!==false,musOn=ld('hf-mus',true)!==false,musHold=false,musN=0;
+let ac=null,sndOn=true;
 // 배경음악(공용 자료실 곡 — music/*.m4a). 아이폰은 첫 터치 때 한 번 풀어 둬야 나중에 재생된다
 let bgm=null,bgmCur='';
 function bgmEl(){if(!bgm){bgm=new Audio();bgm.loop=true;bgm.preload='auto';bgm.volume=.42}return bgm}
@@ -1059,21 +1049,9 @@ function bgmEl(){if(!bgm){bgm=new Audio();bgm.loop=true;bgm.preload='auto';bgm.v
 let bgmG=null;function bgmLink(){if(bgmG||!bgm||!ac||ac.state!=='running'||!ac.createMediaElementSource)return;try{const s=ac.createMediaElementSource(bgm);bgmG=ac.createGain();bgmG.gain.value=.42;s.connect(bgmG).connect(ac.destination);bgm.volume=1}catch(e){}}
 function wakeSnd(){if(ac&&ac.state!=='running')ac.resume().then(bgmLink).catch(()=>{});else bgmLink()}
 document.addEventListener('pointerup',wakeSnd,true);document.addEventListener('visibilitychange',()=>{if(!document.hidden)wakeSnd()});
-document.addEventListener('pointerdown',()=>{const a=bgmEl();if(a.src)return;a.src='music/home.m4a';a.muted=true;a.play().then(()=>{a.muted=false;if(musOn&&bgmCur&&!musHold)bgmPlay();else a.pause()}).catch(()=>{a.muted=false})},{once:true,capture:true});
-function bgmPlay(k){const a=bgmEl();if(k)bgmCur=k;musHold=false;if(!musOn||!bgmCur||document.hidden){a.pause();return}const src='music/'+((FIELDS[bgmCur]&&FIELDS[bgmCur].music)||bgmCur)+'.m4a';if(!a.src.endsWith(src)){a.src=src;a.currentTime=0}a.muted=false;a.play().catch(()=>{})}
-function bgmPause(){musHold=true;if(bgm)bgm.pause()}
-// 음악 단추. 실제로 곡이 흐를 때만 '켬'으로 보인다. 멈춤이나 보스 등장으로 잠깐 쉴 때는 앞 모습을 그대로 둔다
-const MUS_H='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4.2 20 2v13.2a3.3 3.3 0 1 1-2.4-3.2V6.8L11.4 8v9.8A3.3 3.3 0 1 1 9 14.6z"/><path class="x" d="M3.5 3.5 20.5 20.5"/></svg><i aria-hidden="true"><b></b><b></b><b></b></i><span></span>';
-let musT=-1,musAt=0;
-function musState(){if(!musOn)return'off';if(musHold||!bgmCur)return'hold';const a=bgm,n=performance.now();if(!a||a.paused||a.muted||(bgmG&&ac.state!=='running'))return'wait';if(a.currentTime!==musT){musT=a.currentTime;musAt=n}return n-musAt<1500?'on':'wait'}
-function paintMus(){const v=musState();if(v==='hold')return;for(const b of document.querySelectorAll('.mus')){if(!b.firstChild)b.innerHTML=MUS_H;if(b.dataset.s===v)continue;b.dataset.s=v;const sm=b.closest('#hud'),t={on:'켬',off:'끔',wait:'켜기'}[v];b.querySelector('span').textContent=sm?t:'음악 '+t;b.setAttribute('aria-label',{on:'음악 켜짐. 누르면 꺼요',off:'음악 꺼짐. 누르면 켜요',wait:'눌러서 음악 켜기'}[v]);b.setAttribute('aria-pressed',v==='on')}}
-function setMus(v){musOn=v;sv('hf-mus',v);sndReady();if(v){if(!musHold)bgmPlay()}else if(bgm)bgm.pause();paintMus()}
-setInterval(()=>{if(!document.hidden)paintMus()},250);
-document.addEventListener('visibilitychange',()=>{if(document.hidden){if(bgm)bgm.pause()}else if(!G&&bgmCur)bgmPlay()});
-// 브라우저가 막아 둔 음악은 첫 손짓에 이어서 켠다(음악 단추를 누른 때는 단추가 정한다)
-document.addEventListener('click',e=>{if(e.target.closest('.mus'))return;if(musOn&&!musHold&&bgmCur&&bgm&&bgm.paused){sndReady();bgmPlay()}},true);
-for(const b of document.querySelectorAll('.mus')){b.innerHTML=MUS_H;b.onclick=e=>{e.stopPropagation();setMus(musState()==='wait'||!musOn)}}
-function bgmStop(){bgmCur='';musHold=false;if(bgm)bgm.pause()}
+document.addEventListener('pointerdown',()=>{const a=bgmEl();if(a.src)return;a.src='music/home.m4a';a.muted=true;a.play().then(()=>{a.pause();a.muted=false}).catch(()=>{a.muted=false})},{once:true,capture:true});
+function bgmPlay(k){const a=bgmEl();if(k)bgmCur=k;if(!sndOn||!bgmCur){a.pause();return}const src='music/'+((FIELDS[bgmCur]&&FIELDS[bgmCur].music)||bgmCur)+'.m4a';if(!a.src.endsWith(src)){a.src=src;a.currentTime=0}a.muted=false;a.play().catch(()=>{})}
+function bgmStop(){bgmCur='';if(bgm)bgm.pause()}
 // 모든 소리는 한 줄로 모아 눌러 준다(여럿 겹쳐도 찢어지지 않게)
 let mix=null,nzB=null,hits=[];
 function out(){if(!mix){mix=ac.createDynamicsCompressor();mix.threshold.value=-16;mix.ratio.value=5;const g=ac.createGain();g.gain.value=.85;mix.connect(g).connect(ac.destination);
@@ -1267,7 +1245,7 @@ document.addEventListener('pointerdown',()=>{const v=bVid();if(v.dataset.ok)retu
 function bossId(){return G.field==='home'?ROOMS[G.room].boss:FIELDS[G.field].boss}
 function prepBossVid(){try{const v=bVid(),n=bossId()-100,src='video/boss'+n+'.mp4';v.poster='img/bintro'+n+'.webp';if(!v.src.endsWith(src)){v.src=src;v.load()}}catch(e){}}
 function bossSting(){beep(70,.7,'sawtooth',.09,-30);setTimeout(()=>beep(55,.9,'square',.07,-20),250);setTimeout(()=>{beep(880,.15,'square',.04);setTimeout(()=>beep(660,.15,'square',.04),180)},500)}
-function bossIntro(){if(G.introOn||G.boss||G.bossDone)return;G.introOn=1;const b=byId(bossId()),box=$('bIntro'),v=bVid();setPz('i',true);bgmPause();
+function bossIntro(){if(G.introOn||G.boss||G.bossDone)return;G.introOn=1;const b=byId(bossId()),box=$('bIntro'),v=bVid();setPz('i',true);if(bgm)bgm.pause();
  $('bName').textContent=b.name;$('bSkill').textContent=b.desc;box.classList.add('on');if(sndOn)bossSting();
  let done=false;const end=()=>{if(done)return;done=true;clearTimeout(tm);v.pause();box.classList.remove('on');if(!G||G.dead){setPz('i',false);return}if(document.hidden)$('pauseB').onclick();setPz('i',false);G.introOn=0;spawnBoss(true)};
  let tm=setTimeout(end,7500);v.onended=end;v.onerror=()=>{clearTimeout(tm);tm=setTimeout(end,3000)};$('bSkip').onclick=end;
@@ -2295,12 +2273,11 @@ let playN=0;async function play(field,room){const n=++playN;sndReady();bgmPlay(f
   if(Fd.flight){F3.gb=gamma;F3.bb=beta}}
  setTimeout(()=>{if(G===g&&!G.dead)toast(`${G.D.name} · ${G.D.tag}${(c=>c?`\n콤보: ${c.r} = ${c.n}!`:'')(Fd.combo&&(field==='volcano'&&myCombo(1)||myCombo()))}`,3400)},900);
  if(!sensorOK)setTimeout(()=>{if(G===g&&!G.dead&&!sensorOK)toast('동작 센서가 꺼져 있어요. 화면을 끌어서 하세요',2600)},2500)}
-$('pauseB').onclick=()=>{if(!G||G.dead)return;setPz('u',true);$('pauseP').textContent=`${stageName()} · ${G.score.toLocaleString()}점 · ${G.kills}마리`;$('pause').style.display='flex';bgmPause()};
+$('pauseB').onclick=()=>{if(!G||G.dead)return;setPz('u',true);$('pauseP').textContent=`${stageName()} · ${G.score.toLocaleString()}점 · ${G.kills}마리`;$('pause').style.display='flex';if(bgm)bgm.pause()};
 $('edgeHere').onclick=()=>{if(G&&G.world)recenterHere('여기가 새 가운데예요')};
 $('resume').onclick=()=>{$('pause').style.display='none';setPz('u',false);bgmPlay()};
 $('quit').onclick=()=>{$('pause').style.display='none';setPz('u',false);if(G&&G.bossDone&&!G.dead)stageClear();else if(G&&G.score>0&&!G.dead)die(1);else endGame()};
-function setSnd(v){sndOn=v;sv('hf-snd',v);$('snd').checked=v}
-$('snd').checked=sndOn;
+function setSnd(v){sndOn=v;$('snd').checked=v;if(!v&&bgm)bgm.pause()}
 function sndReady(){try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch(e){}try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();sndLoad();ac.resume().then(bgmLink).catch(()=>{})}catch(e){}}
 $('snd').onchange=e=>setSnd(e.target.checked);
 $('hzB').addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();if(G&&G.hz)G.hz.btn=1});
