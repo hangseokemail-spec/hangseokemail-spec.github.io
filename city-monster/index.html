@@ -770,7 +770,7 @@ const MOODC={귀여움:'#ff8fb1',무서움:'#5a3b7a',웃김:'#f0a020',재밌음:
 const SPOT={tv:'TV',laptop:'노트북',remote:'리모컨',keyboard:'키보드','cell phone':'휴대폰','potted plant':'화분',vase:'꽃병',refrigerator:'냉장고',sink:'싱크대',bottle:'병',cup:'컵',bowl:'그릇',
  microwave:'전자레인지',oven:'오븐',toaster:'토스터',clock:'시계',couch:'소파',bed:'침대','teddy bear':'인형',chair:'의자','dining table':'식탁',book:'책',backpack:'가방',suitcase:'여행가방',handbag:'손가방',toilet:'변기',bench:'벤치'};
 // 「굵은 붓」 그림체(석스님 12/29 고르심). 먼저 화산 보스전만 이 그림으로 바꿈. 다른 전장은 줄을 더하면 됨
-const INK={field:{volcano:'volcano'},mon:{110:1,7:1,18:1,19:1,27:1,28:1,31:1},w:['fire','ice','water','arrow','goo','flare','star'],sk:['sword','shield','bolt','heal']};
+const INK={field:{volcano:1,snow:1,castle:1,cave:1,forest:1,space:1,sky:1},mon:{110:1,7:1,18:1,19:1,27:1,28:1,31:1,33:1,11:1,8:1,30:1,22:1,21:1},w:['fire','ice','water','arrow','goo','flare','star'],sk:['sword','shield','bolt','heal']};
 const panoUrl=n=>`url(img/${INK.field[n]?'ink/':''}pano_${n}.webp)`;
 const img=(m,f)=>(INK.mon[m.id]?'img/ink/':'img/')+((!m.faces&&!['idle','atk','hurt'].includes(f)&&(f=f==='dead'?'hurt':'idle'),0)||m.boss?`b${m.id-100}_${f}.webp`:`m${String(m.id).padStart(2,'0')}_${f}.webp`);
 const MELEE=new Set(['dash','tank','mimic','swoop']),MELEE_ATK=new Set(['punch','chomp','claw']);
@@ -1204,7 +1204,7 @@ function newGame(field,room){laterQ=[];for(const k in cool)delete cool[k];clearI
  mons.forEach(m=>m.el.remove());mons=[];clearShots();deco.forEach(d=>d.el.remove());deco=[];
  document.querySelectorAll('.peek,.bubble').forEach(e=>e.remove());hzClear();$('lastH').style.display='none';$('praise').classList.remove('on');$('game').classList.remove('dead','quit');$('game').classList.toggle('nocam',!Fd.cam);$('game').classList.toggle('ink',!!INK.field[field]);$('hand').className='';$('over').style.display='none';scars=[];$('clear').style.display='none';$('bossBar').style.display='none';
  const pano=Fd.pano&&!Fd.flight;$('pano').style.display=pano?'block':'none';if(pano)$('pano').style.backgroundImage=panoUrl(Fd.pano);
- $('sky3d').style.display=Fd.flight?'block':'none';if(Fd.flight){$('sky3d').style.backgroundImage=`url(img/pano_flight.webp)`;Object.assign(F3,{px:0,py:0,gb:gamma,bb:beta,ringT:now+2500,cloudT:now})}
+ $('sky3d').style.display=Fd.flight?'block':'none';if(Fd.flight){$('sky3d').style.backgroundImage=`url(img/ink/pano_sky.webp)`;Object.assign(F3,{px:0,py:0,gb:gamma,bb:beta,ringT:now+2500,cloudT:now})}
  $('cam').style.display=Fd.cam?'block':'none';$('dark').style.display=field==='home'&&ROOMS[room].mech==='dark'?'block':'none';
  $('radar').style.display=!Fd.cam&&!Fd.flight?'block':'none';$('found').style.display=Fd.cam?'flex':'none';$('boxes').innerHTML='';boxEls=[];
  delete $('game').dataset.act;$('waveL').textContent=Fd.cam?'웨이브':'잡은 몬스터';drawHUD()}
@@ -1883,7 +1883,7 @@ function drawRadar(){const R=$('radar');let h='';for(const e of mons){if(e.dying
 function moveScars(){const n0=gnow();scars=scars.filter(q=>q.t>n0);for(const q of scars){q.el.style.left=innerWidth/2+ang(q.az,camH())/FX*innerWidth+'px';q.el.style.top=innerHeight/2-(q.e-(beta-90))/FY*innerHeight+'px'}}
 function drawPano(){const W=innerWidth,H=innerHeight,pw=W*360/FX,ph=H*180/FY,p=$('pano');
  // 새 그림 배경: 창 모양에 맞는 한 바퀴 그림을 고르고, 지평선(그림의 52%쯤)을 화면 41%에 두어 몬스터 발이 땅에 닿게
- if(INK.field[G.field]){const tall=pw/H<4,h=Math.max(H*(tall?1.85:1.7),Math.min(pw/(tall?2:4),H*2.1)),y=clamp(H*.41-h*(tall?.515:.522)+(beta-90)/FY*H,H-h,0),u=`url(img/ink/pano_${G.field}${tall?'_p':''}.webp)`;
+ if(INK.field[G.field]){const tall=pw/H<4,h=Math.max(H*(tall?1.85:1.7),Math.min(pw/(tall?2:4),H*2.1)),y=clamp(H*.41-h*.522+(beta-90)/FY*H,H-h,0),u=`url(img/ink/pano_${G.field}${tall?'_p':''}.webp)`;
   if(p.dataset.u!==u){p.dataset.u=u;p.style.backgroundImage=u}p.style.backgroundSize=`${pw}px ${h}px`;p.style.backgroundPosition=`${W/2-(camH()/360)*pw}px ${y}px`;return}
  p.dataset.u='';
  p.style.backgroundSize=`${pw}px ${ph}px`;p.style.backgroundPosition=`${W/2-(camH()/360)*pw}px ${H/2-ph/2+(beta-90)/FY*H}px`}
