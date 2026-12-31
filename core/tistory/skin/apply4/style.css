@@ -1455,5 +1455,6 @@ main:has(> .post .next) > .pagination {
 /* 글 아래 이름 카드의 긴 소개말이 휴대폰에서 화면 밖으로 나가지 않게 한다. */
 .tt_box_namecard .tt_cont { min-width: 0; overflow-wrap: anywhere; }
 
-/* 맨 위 광고가 넓은 화면에서 끝까지 퍼지지 않고 본문 폭에 맞게 한다. */
-body > ins.adsbygoogle { max-width: 1170px; margin-inline: auto; }
+/* 광고는 글 화면 맨 끝에 하나만 둔다. 늦게 떠도 아래 글이 밀리지 않게 자리를 잡아 두고, 채울 광고가 없으면 자리를 없앤다. */
+.post .ad { min-height: 280px; }
+.post .ad:has(ins[data-ad-status="unfilled"]) { display: none; }
