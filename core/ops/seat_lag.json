@@ -1,51 +1,45 @@
 {
- "at": "2026-12-31T22:34+09:00",
+ "at": "2026-12-31T22:36+09:00",
  "state": "고장",
  "warn_min": 30,
  "alarm_min": 45,
- "waiting": 14,
+ "waiting": 10,
  "late": [
   {
    "job": "finance-map-daily",
    "why": "watch",
    "since": "2026-12-31T18:53+09:00",
-   "min": 220
+   "min": 223
   },
   {
    "job": "agy-usage",
    "why": "cron",
    "since": "2026-12-31T21:17+09:00",
-   "min": 77
+   "min": 79
   },
   {
    "job": "report-global",
    "why": "cron",
    "since": "2026-12-31T21:20+09:00",
-   "min": 74
+   "min": 76
   },
   {
    "job": "radar-yf",
    "why": "cron",
    "since": "2026-12-31T21:20+09:00",
-   "min": 74
+   "min": 76
   },
   {
    "job": "etf-us-changes",
    "why": "cron",
    "since": "2026-12-31T21:20+09:00",
-   "min": 74
+   "min": 76
   },
   {
    "job": "radar-ko",
    "why": "cron",
    "since": "2026-12-31T21:20+09:00",
-   "min": 74
-  },
-  {
-   "job": "tech-watch",
-   "why": "queue",
-   "since": "2026-12-31T21:38+09:00",
-   "min": 55
+   "min": 76
   }
  ],
  "letter_at": "2026-12-31T21:52+09:00"
