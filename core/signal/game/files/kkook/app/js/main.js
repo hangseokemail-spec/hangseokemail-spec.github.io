@@ -1,7 +1,7 @@
 (function () {
   'use strict';
   const { Game, SHAPES, W, H, TOP, R, masks } = KK, $ = s => document.querySelector(s), app = $('#app'), cv = $('#cv'), g2 = cv.getContext('2d');
-  const VER = 'v1.1.2', FAB = 'img/fabric.jpg';
+  const VER = 'v1.1.3', FAB = 'img/fabric.jpg';
   const HERO = { sheep: { n: '솜이', d: '꼬옥 타임에 빈칸 넷을 솜으로 메워요', f: 9 }, heron: { n: '싹둑이', d: '꼬옥 타임에 막힌 곳을 잘라 줘요', f: 5 }, dragon: { n: '뜨끈이', d: '꼬옥 타임에 세 줄기를 꾹 눌러요', f: 2 }, cat: { n: '실뭉이', d: '꼬옥 타임에 한 칸 실뭉치를 셋 줘요', f: 6 } };
   const blank = { at: 0, stars: {}, hero: 'sheep', best: 0, quilts: [], learn: {}, sfx: true, music: true, calm: false, day: {}, race: null, tech: {} };
   // 이름표: 아이마다 진행을 따로 둔다. 첫 이름표는 예전부터 쓰던 칸(kkook2)을 그대로 쓰고, 이름은 이 기기 밖으로 나가지 않는다
@@ -31,6 +31,9 @@
     const stg = tab ? Math.min(210, vh * .15) : Math.max(78, Math.min(150, vh * .125)), room = vh - 46 - stg - (tab ? 210 : vh < 720 ? 138 : 150);
     cell = Math.floor(Math.min((cw - 26) / W, room / H, 96)); cell = Math.max(24, cell);
     const st = document.documentElement.style; st.setProperty('--cell', cell + 'px'); st.setProperty('--stg', stg + 'px');
+    // 음악 단추: 멈춤 왼쪽이 비면 거기, 아니면 멈춤 오른쪽(하트 앞). 좁으면 폭을 44로
+    const gap = (cw - 8 * cell) / 2, tight = cell * 4 < 131, mw = tab ? 64 : gap >= 56 || !tight ? 52 : 44;
+    st.setProperty('--musw', mw + 'px'); st.setProperty('--mus', (gap >= mw + 4 ? gap - mw - (tab ? 16 : 2) : gap + 46) + 'px');
     cv.width = vw * dpr; cv.height = vh * dpr; if (sheet) Art.setup(Math.round(cell * dpr), sheet);
     Hill.size(cw, vh);
     const b = $('#board').getBoundingClientRect(); bx = b.left; by = b.top; if (g) { drawSide(); drawQuilt(true); }

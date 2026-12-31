@@ -29,7 +29,7 @@ const UI = (() => {
     if (Net.on && Net.cur) Net.rank(-1, 'all').then(j => G.flags = j.list.filter(x => !x.mine && x.dist > 400).slice(0, 5).sort((a, b) => a.dist - b.dist).map((x, i) => [x.dist, x.name, ['#ff8a1f', '#12b886', '#ffd21f'][i % 3]])).catch(() => {});
   }
   const start = (lv, d = Game.save.d) => { full(); paused = false; show('', ''); Game.play(lv, d) };
-  function pause() { if (paused || view) return; paused = true; Game.hold(true); Snd.play(0); show('dlg', `<div class="card"><h2>잠깐 쉬는 중</h2><button data-a="back" class="go">이어서 날기</button><button data-a="again" class="go alt">처음부터 다시</button><button data-a="home" class="go sub">판 고르기</button>${sounds()}<small class="ver">종이비행단 v1.0.1</small></div>`) }
+  function pause() { if (paused || view) return; paused = true; Game.hold(true); Snd.play(0); show('dlg', `<div class="card"><h2>잠깐 쉬는 중</h2><button data-a="back" class="go">이어서 날기</button><button data-a="again" class="go alt">처음부터 다시</button><button data-a="home" class="go sub">판 고르기</button>${sounds()}<small class="ver">종이비행단 v1.0.2</small></div>`) }
   function resume() { paused = false; show('', ''); Game.hold(false); Snd.play(Game.S.boss ? 2 : 1); if (turned()) lay() }
   // 점수가 어디서 나왔는지 한 줄씩 보여 준다
   const li = (ok, name, how, n) => `<li class="${ok === null ? 'no' : ok ? 'ok' : ''}">${name}<i>${how}</i><b>${num(n)}</b></li>`;

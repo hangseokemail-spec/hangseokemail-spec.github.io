@@ -1,10 +1,43 @@
 // 소리: 파일이 있으면 파일, 없으면 코드로 만든 소리. 둘을 겹쳐 두툼하게.
+// 새로 만든 효과음을 트는 상자. 표(set)에서 한 줄을 지우면 그 순간은 전 소리로 돌아간다.
+// f 파일 이름(여럿이면 앞과 다른 것을 골라 튼다), v 크기, jit 높낮이 흔들기(없으면 3%). 아직 못 받았으면 play가 false라 전 소리가 난다
+function makeSfxBank(base, set) {
+  const buf = {}, last = {}; let busy = null;
+  return {
+    set, on: true,
+    load(ac) {
+      if (busy || !ac) return busy;
+      return busy = Promise.all([...new Set(Object.values(set).flatMap(x => x.f))].map(n => fetch(base + n + '.mp3')
+        .then(r => { if (!r.ok) throw new Error(n); return r.arrayBuffer(); }).then(b => new Promise((ok, no) => ac.decodeAudioData(b, ok, no)))
+        .then(b => { // 파일 앞의 빈 곳은 건너뛰어 누르자마자 나게
+          const d = b.getChannelData(0); let top = 0, i = 0; for (let k = 0; k < d.length; k++) top = Math.max(top, Math.abs(d[k]));
+          while (i < d.length && Math.abs(d[i]) < top * 0.02) i++; buf[n] = [b, Math.max(0, i / b.sampleRate - 0.002)]; }).catch(() => {})));
+    },
+    get(n) { return buf[n]; },
+    play(ac, out, k, { vol = 1, rate = 1, at = 0, i = null } = {}) {
+      const s = this.on && set[k]; if (!s || !ac) return false;
+      let q = i == null ? Math.random() * s.f.length | 0 : Math.min(i, s.f.length - 1);
+      if (i == null && s.f.length > 1 && q === last[k]) q = (q + 1) % s.f.length;
+      const b = buf[s.f[q]]; if (!b) return false; last[k] = q;
+      const n = ac.createBufferSource(), g = ac.createGain(), j = s.jit ?? 0.03; n.buffer = b[0]; n.playbackRate.value = rate * (1 - j + Math.random() * j * 2); g.gain.value = (s.v ?? 1) * vol;
+      n.connect(g); g.connect(out); n.start(ac.currentTime + at, b[1]); return n;
+    },
+  };
+}
 (function (root) {
+  // 새 효과음(12/31). 한 줄을 지우면 그 순간은 전 소리로
+  const NEW = makeSfxBank('snd/new/', {
+    snip: { f: ['snip-1', 'snip-2', 'snip-3', 'snip-4'], v: 1.8 }, // 두루미 가위
+    button: { f: ['button-1', 'button-2', 'button-3'], v: 1 },   // 단추 달기
+    pat: { f: ['pat-1'], v: 1 },                                 // 솜이 내려앉아 톡
+    pat3: { f: ['pat-2'], v: 1 },                                // 이불로 감싸 토닥토닥
+  });
+  const fresh = (k, o) => !!ac && on.sfx && NEW.play(ac, sfxG, k, o);
   let ac, sfxG, musG, comp, buf = {}, cur = null, want = null, on = { sfx: true, music: true }; const V = root.KKSND || {};
   const FILES = { land: 1, slam: 1, flick: 1, squeeze: 1, burst: 1, stitch: 1, snip: 1, steam: 1, ice: 1, tap: 1, yarn: 1, wind: 1 };
   function init() {
     if (ac) { if (ac.state !== 'running') ac.resume(); return; } const C = root.AudioContext || root.webkitAudioContext; if (!C) return; ac = new C(); comp = ac.createDynamicsCompressor(); comp.threshold.value = -12; comp.ratio.value = 5; comp.connect(ac.destination); sfxG = ac.createGain(); musG = ac.createGain(); sfxG.connect(comp); musG.connect(comp); apply(); ac.resume();
-    for (const n in FILES) load('s_' + n); if (want) music(want);
+    for (const n in FILES) load('s_' + n); NEW.load(ac); if (want) music(want);
   }
   function apply() { if (!ac) return; sfxG.gain.value = on.sfx ? .9 : 0; musG.gain.setTargetAtTime(on.music ? .5 : 0, ac.currentTime, .05); }
   const wait = {}; function load(n) { return wait[n] || (wait[n] = fetch('snd/' + n + '.mp3').then(r => { if (!r.ok) throw 0; return r.arrayBuffer(); }).then(b => new Promise((ok, no) => ac.decodeAudioData(b, ok, no))).then(b => buf[n] = b).catch(() => null)); }
@@ -24,16 +57,16 @@
     // 줄 터지기: 칸마다 한 음씩 오르고, 줄이 많을수록 낮은 울림과 화음이 붙는다
     pop(i, k = 0) { tone(note(Math.min(22, i + k)), { d: .13, vol: .15 }); noise({ d: .05, vol: .16, f: 1500 + i * 130, q: 1.2 }); }, clear(n, combo) { play('burst', { rate: 1.2 - Math.min(.4, n * .08), vol: .6 + Math.min(.4, n * .1) }); tone(130 - n * 12, { type: 'sine', d: .14 + n * .06, vol: .3 + Math.min(4, n) * .09, to: 40 }); const c = Math.min(8, combo - 1); [0, 2, 4, 7].slice(0, n).forEach((k, i) => bell(k + c, .1 + i * .035, .2)); if (n > 3) { play('slam', { rate: .62, vol: 1, at: .12 }); tone(58, { type: 'sine', d: .7, vol: .8, to: 26, at: .12 }); [0, 2, 4, 5, 7, 9].forEach((k, i) => bell(k + 3, .3 + i * .05, .2)); } },
     blast(k) { if (k === 'b') { play('burst', { rate: .8, vol: .9 }); tone(90, { type: 'sine', d: .3, vol: .6, to: 32 }); } else if (k === 'r') { tone(240, { type: 'sawtooth', d: .3, vol: .1, to: 1900 }); noise({ d: .34, vol: .25, f: 600, to: 5200, q: .7 }); } else for (let i = 0; i < 9; i++) bell(2 + i, i * .035, .15); },
-    wrap() { bell(5, 0, .14); bell(8, .07, .14); }, fever() { play('steam', { vol: .5, rate: 1.5 }); for (let i = 0; i < 8; i++) bell(i, i * .045, .2); tone(80, { type: 'sine', d: .6, vol: .6, to: 160 }); }, count(n) { bell(Math.min(16, n + 2), 0, .24); },
+    wrap() { fresh('pat3'); bell(5, 0, .14); bell(8, .07, .14); }, fever() { play('steam', { vol: .5, rate: 1.5 }); for (let i = 0; i < 8; i++) bell(i, i * .045, .2); tone(80, { type: 'sine', d: .6, vol: .6, to: 160 }); }, count(n) { bell(Math.min(16, n + 2), 0, .24); },
     press() { hum = play('squeeze', { vol: .8 }); },
     hush() { if (hum) { hum.stop(); hum = null; } }, release(n, perfect, chain) { if (hum) { hum.stop(); hum = null; } play('burst', { rate: 1.12 - Math.min(.32, n * .06), vol: 1 }); play('slam', { rate: .8, vol: .8 }); tone(95, { type: 'sine', d: .32, vol: .6, to: 34 }); noise({ d: .35 + n * .05, vol: .2 + n * .03, f: 700, to: 3800, q: .5 }); if (n > 2) { tone(62, { type: 'sine', d: .55, vol: .7, to: 28 }); play('burst', { rate: .7, vol: .8, at: .05 }); [0, 2, 4, 7].forEach((k, i) => bell(k + n, .2 + i * .05, .2)); } for (let i = 0; i < n + 1; i++) bell(i + (chain - 1) * 2, .05 + i * .07, .22); if (perfect) for (let i = 0; i < 6; i++) bell(5 + i, .16 + i * .045, .13); },
-    btn() { play('tap', { rate: 1.2, vol: .6 }); bell(6); bell(8, .08); }, ice() { play('ice', { vol: .75 }); }, nest() { [4, 6, 8, 9].forEach((n, i) => bell(n, i * .09, .18)); },
+    btn() { if (!fresh('button')) play('tap', { rate: 1.2, vol: .6 }); bell(6); bell(8, .08); }, ice() { play('ice', { vol: .75 }); }, nest() { [4, 6, 8, 9].forEach((n, i) => bell(n, i * .09, .18)); },
     ready() { [2, 4, 7].forEach((n, i) => bell(n, i * .08, .18)); }, hold() { play('flick', { rate: .72, vol: .5 }); tone(620, { type: 'sine', d: .1, vol: .1, to: 340 }); },
     no() { tone(190, { type: 'square', d: .07, vol: .05 }); tone(150, { type: 'square', d: .09, vol: .05, at: .08 }); },
-    skill(h) { play({ sheep: 'land', heron: 'snip', dragon: 'steam', cat: 'yarn' }[h], { vol: 1, rate: h === 'sheep' ? .7 : 1 }); if (h === 'sheep') [0, 2, 4, 5].forEach((n, i) => bell(n, i * .06, .16)); if (h === 'dragon') tone(80, { type: 'sine', d: .4, vol: .6, to: 32 }); },
+    skill(h) { if (h === 'heron' && fresh('snip', { i: 0 })) { [.13, .27, .4].forEach((at, i) => fresh('snip', { at, i: i + 1 })); return; } play({ sheep: 'land', heron: 'snip', dragon: 'steam', cat: 'yarn' }[h], { vol: 1, rate: h === 'sheep' ? .7 : 1 }); if (h === 'sheep') [0, 2, 4, 5].forEach((n, i) => bell(n, i * .06, .16)); if (h === 'dragon') tone(80, { type: 'sine', d: .4, vol: .6, to: 32 }); },
     attack() { play('wind', { vol: .85 }); tone(330, { type: 'sawtooth', d: .4, vol: .05, to: 120 }); }, wind() { play('wind', { vol: .4, rate: 1.3 }); }, hurt(n) { tone(520, { type: 'square', d: .22, vol: .07, to: 190 }); tone(700, { type: 'triangle', d: .3, vol: .16, to: 240, at: .03 }); },
-    cotton() { play('yarn', { rate: 1.25, vol: .7 }); noise({ d: .22, vol: .16, f: 600, to: 2600, q: .6 }); }, puff(i) { play('land', { rate: 1.25 + i * .06, vol: .5 }); bell(3 + i, 0, .22); play('stitch', { rate: 1.5, vol: .25, at: .06 }); },
-    ding() { bell(7, 0, .2); }, tapSoft() { play('land', { rate: 1.35, vol: .4 }); }, yawn() { tone(430, { type: 'sine', d: .8, vol: .13, to: 210, a: .15 }); tone(436, { type: 'triangle', d: .8, vol: .05, to: 214, a: .15 }); },
+    cotton() { play('yarn', { rate: 1.25, vol: .7 }); noise({ d: .22, vol: .16, f: 600, to: 2600, q: .6 }); }, puff(i) { if (!fresh('pat', { rate: 1 + i * .04 })) play('land', { rate: 1.25 + i * .06, vol: .5 }); bell(3 + i, 0, .22); play('stitch', { rate: 1.5, vol: .25, at: .06 }); },
+    ding() { bell(7, 0, .2); }, tapSoft() { if (!fresh('pat', { vol: .8 })) play('land', { rate: 1.35, vol: .4 }); }, yawn() { tone(430, { type: 'sine', d: .8, vol: .13, to: 210, a: .15 }); tone(436, { type: 'triangle', d: .8, vol: .05, to: 214, a: .15 }); },
     tap() { play('tap', { vol: .55 }); tone(560, { type: 'sine', d: .06, vol: .12, to: 700 }); }, star(i) { bell(4 + i * 2, 0, .3); bell(6 + i * 2, .08, .2); play('land', { rate: 1.3, vol: .5 }); }, rescue() { play('steam', { vol: .6, rate: 1.4 }); [0, 1, 2, 4, 5].forEach((n, i) => bell(n, i * .06)); },
     over() { [4, 3, 1, 0].forEach((n, i) => tone(note(n, 262), { d: .5, vol: .2, at: i * .16 })); },
     win() { if (buf.m_win) { const s = ac.createBufferSource(); s.buffer = buf.m_win; s.connect(sfxG); s.start(); } else [0, 2, 4, 5, 7, 9].forEach((n, i) => bell(n, i * .1, .26)); }
