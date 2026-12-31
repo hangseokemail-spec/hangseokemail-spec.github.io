@@ -16,7 +16,7 @@
 <div class="spread">
   <header>
     <div class="logo"><a href="[##_blog_link_##]">[##_title_##]</a></div>
-    <p>[##_desc_##]</p>
+    <p>미국 주식을 쉽게 풀어 쓰는 사람의 공부 장부</p>
   </header>
   <aside>
     <time class="stamp" hidden><span></span><b></b><b class="spot"></b></time>
@@ -286,6 +286,13 @@
   const stamp = aside.querySelector('.stamp');
   const today = new Date(Date.now() + 9 * 3600000).toISOString().slice(0, 10);
   stamp.dateTime = today;
+  // 날짜 꼴을 「2026. 12. 30」 하나로 맞추고, 오늘 글이 「13:05」처럼 시각으로 나와도 오늘 날짜로 읽는다.
+  main.querySelectorAll('.home time, .kicker time').forEach(el => {
+    const text = el.textContent.trim();
+    const day = /^\d{1,2}:\d{2}$/.test(text) ? today : text;
+    const m = day.match(/^(\d{4})\D+(\d{1,2})\D+(\d{1,2})\D*$/);
+    if (m) el.textContent = m[1] + '. ' + m[2].padStart(2, '0') + '. ' + m[3].padStart(2, '0');
+  });
   today.split('-').forEach((part, index) => { stamp.children[index].textContent = part; });
   stamp.hidden = false;
 
@@ -394,6 +401,37 @@
   main.querySelectorAll('.pagination a').forEach(link => {
     if (link.querySelector('.selected')) link.setAttribute('aria-current', 'page');
     else if (!link.hasAttribute('href')) link.setAttribute('aria-disabled', 'true');
+  });
+
+  // 책 요약이 바로 위의 평점을 되풀이하지 않게 평만 남긴다.
+  main.querySelectorAll('.row .by ~ .summary').forEach(el => {
+    el.textContent = el.textContent.trim().replace(/^(?:개인적\s*(?:인\s*)?)?평점\s*(?:\(\s*10점\s*\))?\s*[:\-]?\s*\d+(?:\.\d+)?\s*점?\s*/, '').replace(/^한\s*줄\s*평\s*[:\-]?\s*/, '');
+  });
+  // 태그 화면은 60개까지 먼저 보인다.
+  const tagList = main.querySelector('.list > .tags');
+  const hiddenTags = tagList ? Array.from(tagList.querySelectorAll('a')).slice(60) : [];
+  if (hiddenTags.length) {
+    hiddenTags.forEach(el => { el.hidden = true; });
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.className = 'more-tags';
+    button.textContent = '태그 더 보기';
+    button.addEventListener('click', () => { hiddenTags.forEach(el => { el.hidden = false; }); button.remove(); });
+    tagList.after(button);
+  }
+
+  // 「2025-4Q」처럼 이어진 말이 줄 끝에서 갈리지 않게 묶는다.
+  document.querySelectorAll('.home h3, .row h3, .turn h3, article > h1').forEach(el => {
+    const walk = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
+    const nodes = []; while (walk.nextNode()) nodes.push(walk.currentNode);
+    nodes.forEach(node => {
+      const parts = node.textContent.split(/([A-Za-z0-9]+(?:-[A-Za-z0-9]+)+)/);
+      if (parts.length < 2) return;
+      node.replaceWith(...parts.map((t, i) => {
+        if (i % 2 === 0) return document.createTextNode(t);
+        const s = document.createElement('span'); s.className = 'nb'; s.textContent = t; return s;
+      }));
+    });
   });
 })();
 </script>

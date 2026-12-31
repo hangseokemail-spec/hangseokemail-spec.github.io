@@ -1458,3 +1458,38 @@ main:has(> .post .next) > .pagination {
 /* 광고는 글 화면 맨 끝에 하나만 둔다. 늦게 떠도 아래 글이 밀리지 않게 자리를 잡아 두고, 채울 광고가 없으면 자리를 없앤다. */
 .post .ad { min-height: 280px; }
 .post .ad:has(ins[data-ad-status="unfilled"]) { display: none; }
+
+/* 1. 옛 글 소제목을 굵게, 글꼴 하나로 */
+.prose :is(h2, h3, h4):not(.another_category h4) { font-family: var(--serif) !important; font-weight: 800 !important; letter-spacing: -.045em; line-height: 1.45; word-break: keep-all; }
+.prose h2 { font-size: 26px !important; }
+.prose h3 { font-size: 22px !important; }
+.prose h4:not(.another_category h4) { font-size: 19px !important; }
+/* 2. 제목 속 2025-4Q, All-Hands 를 한 덩어리로 */
+.nb { white-space: nowrap; }
+/* 3. 태그 사이 쉼표 */
+.tags { font-size: 0; }
+.tags a { font-size: 16px; }
+/* 4. 「카테고리의 다른 글」을 스킨 글자로 */
+.prose .another_category { border: 0 !important; padding: 0 !important; margin: 44px 0 0 !important; }
+.prose .another_category h4 { font: 800 21px/1.4 var(--serif) !important; color: var(--ink) !important; border: 0 !important; margin: 0 0 8px !important; padding: 0 !important; }
+.prose .another_category h4 a { color: inherit !important; text-decoration: none; }
+.prose .another_category table, .prose .another_category tbody { display: block; width: 100%; }
+.prose .another_category tr { display: flex; align-items: center; gap: 16px; min-height: 44px; }
+.prose .another_category th { flex: 1; min-width: 0; width: auto !important; padding: 8px 0 !important; text-align: left; font-size: 16px !important; line-height: 1.45 !important; white-space: normal !important; text-wrap: balance; }
+.prose .another_category th a { color: var(--ink) !important; font-size: 16px !important; font-weight: 600 !important; text-decoration: none; white-space: normal !important; word-break: keep-all; }
+.prose .another_category th span { display: none; }
+.prose .another_category td { flex: none; width: auto !important; padding: 0 !important; color: var(--muted) !important; font-size: 14px !important; }
+/* 5. 이름 카드: 본문 폭에 맞추고 위아래를 띄운다 */
+.tt_box_namecard { width: min(100%, 720px) !important; max-width: 720px !important; margin: 48px auto 0 !important; box-sizing: border-box !important; }
+/* 카드 속 긴 소개말과 구글 문서 주소는 감춘다. 카드는 늦게 그려져 스크립트로는 놓칠 때가 있다 */
+.tt_box_namecard .tt_desc { display: none !important; }
+.tt_box_namecard { padding-block: 22px !important; min-height: 0 !important; height: auto !important; }
+/* 6. 화살표 사이, 방명록 줄 맞춤 */
+.home h2 a svg { margin-left: 14px; }
+.list .comments { margin-inline: 0; }
+/* 7. 태그 더 보기, 아이패드 세로의 함께 읽는 글 두 줄 */
+.more-tags { display: block; min-height: 44px; margin-top: 20px; padding: 0 18px; border: 0; background: var(--field); color: var(--ink); font: 700 16px var(--sans); }
+@media (min-width: 901px) and (max-width: 1100px) {
+  .also { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 28px; }
+  .also .spot-label { grid-column: 1 / -1; }
+}
