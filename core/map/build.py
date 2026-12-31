@@ -512,6 +512,12 @@ def build(hub, ledger, repos, now=None):
         if p['id'] not in met:
             met.append(p['id'])
             hist.append(dict(at=at, kind='새 앱', id=p['id'], what='%s: 노선도에 아직 없음' % p.get('name')))
+    for h in [h for h in hist if str(h.get('what') or '').endswith(': 노선도에 아직 없음')]:   # 자리가 정해지면 옛말이 남지 않게
+        if h.get('id') in names or h.get('id') in (m.get('outside') or []):
+            hist.remove(h)
+            if h['id'] in names:
+                hist.append(dict(at=at, kind='새 앱', id=h['id'], what='%s: 노선도에 칸이 생김' % h['what'].rsplit(':', 1)[0]))
+    st['feed'] = [h for h in st.get('feed') or [] if not (str(h.get('what') or '').endswith(': 노선도에 아직 없음') and (h.get('id') in names or h.get('id') in (m.get('outside') or [])))]
     lone = [j['name'] for j in A.homeless(m, jobs)] if 'nojob' in m else []   # 처음 자리를 정하기 전에는 옛 작업까지 모두 걸리므로 세지 않는다
     if lone:
         todo.append(dict(id='map', why='노선도에 자리가 없는 새 작업', files=lone))
