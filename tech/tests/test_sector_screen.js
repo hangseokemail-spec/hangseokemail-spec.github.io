@@ -13,9 +13,9 @@ srv.listen(0, async () => {
       const first = await p.locator('.c b').first().textContent(); await p.click('#next'); await p.waitForFunction(t => document.querySelector('.c b').textContent !== t, first); assert.match(await p.locator('.pg').textContent(), /^2 /);
       await p.selectOption('#sort', 'lo'); await p.waitForFunction(() => document.querySelector('.pg').textContent.startsWith('1 ')); assert.ok(await p.locator('.c.down').count());
       await p.click('#how'); assert.match(await p.locator('#help').textContent(), /사라는 뜻이 아니고/); await p.click('#shut');
-      await p.selectOption('#pick', 'big'); await p.waitForFunction(() => document.querySelector('#pick').value === 'big' && document.body.textContent.includes('앤트로픽')); await fit('빅테크');
-      await p.locator('.c').last().scrollIntoViewIfNeeded(); await p.click('a[href="./#AAPL"]').catch(() => 0); await p.waitForFunction(() => location.hash === '#AAPL' && document.body.textContent.includes('$')); await p.goBack(); await p.waitForSelector('#pick'); await p.close();
+      await p.selectOption('#pick', 'big'); await p.waitForFunction(() => document.title.startsWith('빅테크') && document.querySelector('#pick').value === 'big'); await fit('빅테크');
+      await p.locator('.c').last().scrollIntoViewIfNeeded(); if (w > 320) assert.equal(await p.locator('.c').count(), 9); const t = await p.locator('.c').first().getAttribute('href'); await p.locator('.c').first().click(); await p.waitForFunction(t => location.hash === t.slice(2) && !document.querySelector('#pick') && document.body.textContent.includes('$'), t); await p.goBack(); await p.waitForSelector('#pick'); await p.close();
     }
     assert.deepEqual(bad, []); console.log('통과');
-  } catch (e) { console.log(e.message); process.exitCode = 1 } finally { await b.close(); srv.close() }
+  } catch (e) { console.log(e.stack); process.exitCode = 1 } finally { await b.close(); srv.close() }
 });

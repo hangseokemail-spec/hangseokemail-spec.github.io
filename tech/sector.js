@@ -11,6 +11,7 @@
     const w = innerWidth, h = innerHeight - 60;
     let x = w < 600 ? 2 : w < 1000 ? 3 : 4, y = Math.max(1, Math.min(w < 1000 ? 5 : 3, Math.floor((h - 90) / (w < 600 ? 168 : 200))));
     if (n <= 9 && w >= 600 && y >= 3) { x = 3; y = 3 }
+    if (w < 600 && h > 700 && n > x * y && n <= 10) y = 5;   // 빅테크 아홉 곳은 휴대폰에서도 한 쪽에
     if (n && n < x * y) y = Math.ceil(n / x);
     return [x, Math.max(1, y)];
   }
@@ -40,7 +41,7 @@
     const [x] = shape(0), all = IX.rows.slice(1), rows = [IX.rows[0], ...all.sort((a, b) => b.on / b.have - a.on / a.have)];
     const on = all.reduce((s, r) => s + r.on, 0), have = all.reduce((s, r) => s + r.have, 0), move = r => r.was == null ? '' : r.on === r.was ? '지난주와 같음' : `지난주보다 ${Math.abs(r.on - r.was)}곳 ${r.on > r.was ? '늘어남' : '줄어듦'}`;
     main.innerHTML = `<div class="bar"><h2>${have}곳 중 ${on}곳이 200일선 위</h2><p>선은 1년 동안 그 비율이 변한 모습, 가운데 줄이 절반</p><div class="r"><button type="button" class="q" id="how">읽는 법</button></div></div>
-<div class="grid" style="--x:${x};--y:${12 / x}">${rows.map(r => `<a class="c" href="#${r.k}"><div class="t"><b>${r.n}</b><em>${Math.round(100 * r.on / r.have)}%</em></div><div class="d"><span>${r.have}곳 중 <b>${r.on}곳</b></span><span>${move(r).replace('지난주보다 ', innerWidth < 800 ? '' : '지난주보다 ')}</span></div>${breadth(r)}</a>`).join('')}</div>`;
+<div class="grid" style="--x:${x};--y:${12 / x}">${rows.map(r => `<a class="c" href="#${r.k}"><div class="t"><b>${r.n}</b><em>${Math.round(100 * r.on / r.have)}%</em></div><div class="d"><span>${r.have}곳 중 <b>${r.on}곳</b></span><span>${move(r).replace('지난주보다 ', innerWidth < 800 ? '' : '지난주보다 ').replace('지난주와 ', innerWidth < 360 ? '' : '지난주와 ')}</span></div>${breadth(r)}</a>`).join('')}</div>`;
     document.title = '섹터별 추세';
   }
   async function firms(k, page) {
