@@ -41,34 +41,77 @@ assert '지워짐' not in P.note(rec, rec['rounds'][0], False) and '지워짐' i
 assert P.key([F('a.py', '@@ -1,2 +1,2 @@\n+x')], '') == P.key([F('a.py', '@@ -9,2 +9,2 @@\n+x')], '글만 고침') != P.key([F('a.py', '@@ -1 +1 @@\n+x')], '검토 답: 아님')
 assert '\n바뀐줄' in '\n' + P.near('\n'.join(['a'] * 300 + ['바뀐줄'] + ['b'] * 300), '@@ -301,1 +301,1 @@') and len(P.near('\n'.join('x' * 9 for _ in range(999)), '@@ -5 +5 @@').splitlines()) < 100
 
-# 한 바퀴: 열린 PR은 표시와 초안, 통과하면 초록, 두 번째 회차는 다시 묻지 않음
+# 한 바퀴: 깃허브 작업이 막고, 서버가 결과를 올리고, 깃허브 작업이 표시한다. 같은 내용은 다시 묻지 않음
+import base64, urllib.error  # noqa: E401, E402
 calls, asked = [], []
-L = tempfile.mkdtemp()
-P.RULES.update(repos=['hub'], since='2026-01-01T00:00:00+09:00')
+L, P.HUB, P.HUBNAME = tempfile.mkdtemp(), tempfile.mkdtemp(), 'hub'
+os.makedirs(os.path.join(P.HUB, P.DONE))
+P.RULES.update(repos=['비공개', 'hub'], since='2026-01-01T00:00:00+09:00')
 now = P.now().astimezone(P.dt.timezone.utc).strftime('%Y-%m-%dT%H:%M:%SZ')
 pr = {'number': 7, 'state': 'open', 'draft': False, 'node_id': 'N', 'title': '저장 고침', 'body': '', 'updated_at': now, 'merged_at': None, 'head': {'sha': 's1'}, 'base': {'repo': {'private': False}}}
-FS = [F('app/js/save.js', '+a')]
+FS, server, who_drafted = [F('app/js/save.js', '+a')], [False], ['github-actions[bot]']
+no = lambda c: urllib.error.HTTPError('u', c, 'x', {}, None)  # noqa: E731
 def gh(path, method='GET', body=None, raw=False):  # noqa: E302
+    if '비공개' in path or server[0] and method == 'POST':
+        raise no(403)      # 서버 열쇠는 비공개 PR 읽기와 표시, 글, 초안을 못 한다
+    if method == 'PUT':
+        f = os.path.join(P.HUB, path.split('/contents/')[1])
+        os.makedirs(os.path.dirname(f), exist_ok=True)
+        open(f, 'wb').write(base64.b64decode(body['content']))
+        return calls.append(('put', path.split('/')[-1]))
     if method == 'POST':
         calls.append((path.split('/')[-2] if 'statuses' in path else re.search(r'(convert|mark)', body['query'])[1] if path == 'graphql' else path.split('/')[-1], body.get('state')))
         if path == 'graphql':
             pr['draft'] = 'convert' in body['query']
         return {}
-    return [dict(pr)] if 'pulls?' in path else dict(pr) if path.endswith('/pulls/7') else [] if '/events' in path else FS if '/files' in path else [] if '/commits?' in path else {'statuses': []} if path.endswith('/status') else 'x'
+    if '/contents/core/review/' in path:
+        f = os.path.join(P.HUB, path.split('/contents/')[1])
+        if not os.path.exists(f):
+            raise no(404)
+        return {'sha': 'o', 'content': base64.b64encode(open(f, 'rb').read()).decode()}
+    return [dict(pr)] if 'pulls?' in path else dict(pr) if re.search(r'/pulls/\d+$', path) else [{'event': 'convert_to_draft', 'actor': {'login': who_drafted[0]}}] if '/events' in path else FS if '/files' in path else [] if '/commits?' in path else {'statuses': []} if path.endswith('/status') else 'x'
 P.gh = gh
 def go(a, body='{"summary":"s","items":[],"ask":null}'):  # noqa: E302
     P.credit = lambda led: [('openai', '아스트라', lambda t: asked.append(t) or body, 5)]
     calls.clear()
-    return P.main([a, L])
-assert go('todo') == 1 and calls == [('statuses', 'pending'), ('convert', None)], calls
-bad_ans = json.dumps({'summary': 's', 'items': [hi], 'ask': None})
-go('run', bad_ans)
-assert calls[-1] == ('statuses', 'failure') and ('comments', None) in calls
-assert go('todo') == 0 and len(asked) == 1, '같은 내용은 다시 묻지 않음'
+    server[0] = True
+    try:
+        return P.main([a, L])
+    finally:
+        server[0] = False
+def act(ev):  # noqa: E302
+    calls.clear()
+    f = os.path.join(L, 'ev.json')
+    json.dump(ev, open(f, 'w'))
+    os.environ['GITHUB_EVENT_PATH'] = f
+    P.main(['gate'])
+    return list(calls)
+PR, PUSH = {'pull_request': {'number': 7}}, {'commits': [{'added': [], 'modified': [P.DONE + '/7.json', 'core/review/README.md']}]}
+assert act(PR) == [('statuses', 'pending'), ('convert', None)] and pr['draft'], calls
+assert go('todo') == 1 and not calls
+go('run', json.dumps({'summary': 's', 'items': [hi], 'ask': None}))
+assert calls == [('put', '7.json')] and '지워짐' not in open(os.path.join(P.HUB, P.DONE, '7.json'), encoding='utf-8').read(), calls
+assert act(PUSH) == [('comments', None), ('statuses', 'failure')] and pr['draft'], calls
+assert go('todo') == 0 and len(asked) == 1 and not calls, '같은 내용은 다시 묻지도 올리지도 않음'
 FS[:] = [F('app/js/save.js', '+b')]
 pr['head']['sha'] = 's2'
+assert act(PR) == [('statuses', 'pending')], '고친 뒤에는 다시 노랑'
 go('run')
-assert calls[-2:] == [('statuses', 'success'), ('mark', None)] and not pr['draft'] and len(asked) == 2 and '앞 검토에서 나온 지적' in asked[1]
-pr.update(state='closed', merged_at=now, number=8, body='급한 고침: 앱이 안 열림')
+assert act(PUSH) == [('comments', None), ('statuses', 'success'), ('mark', None)] and not pr['draft'] and len(asked) == 2 and '앞 검토에서 나온 지적' in asked[1]
+FS[:] = [F('app/js/save.js', '+c')]
+act(PR)
+pr['body'] = '급한 고침: 앱이 안 열림'
+assert act(PR) == [('statuses', 'success'), ('mark', None)] and not pr['draft'], calls
+pr['body'] = ''
+act(PR)
+who_drafted[0] = '사람'
+FS[:] = [F('README.md', '+c')]
+assert act(PR) == [] and pr['draft'], '스스로 둔 초안은 풀지 않음'
+who_drafted[0] = 'github-actions[bot]'
+assert act(PR) == [('mark', None)], '걸리던 줄을 빼면 풀림'
+FS[:] = [F('app/js/save.js', '+d')]
+pr.update(state='closed', merged_at=now, number=8)
 assert go('todo') == 1 and not calls, '이미 올린 것은 표시하지 않고 뒤에 검토'
+go('run', json.dumps({'summary': 's', 'items': [hi], 'ask': None}))
+assert len(calls) == 1 and '-review-hub-8.md' in calls[0][1], calls
 print('통과')

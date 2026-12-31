@@ -4,12 +4,15 @@ name: 다른 AI 검토 문
 on:
   pull_request:      # pull_request_target은 2026-12-02부터 깃허브가 공개 저장소에서 막는다
     types: [opened, reopened, synchronize, ready_for_review, edited]
+  push:              # 서버가 검토 결과를 올렸을 때
+    branches: [main]
+    paths: ['core/review/done/**']
 permissions:
   contents: write        # 초안으로 돌리기에 필요
   pull-requests: write
   statuses: write
 concurrency:
-  group: pair-review-${{ github.event.pull_request.number }}
+  group: pair-review-${{ github.event.pull_request.number || github.sha }}
   cancel-in-progress: false
 jobs:
   gate:
