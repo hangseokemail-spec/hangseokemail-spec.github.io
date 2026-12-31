@@ -2279,7 +2279,7 @@
     }
    ],
    "cron": [
-    "*/10 * * * *"
+    "7 9-23 * * *"
    ],
    "late_ok_min": 10,
    "not_during": [
@@ -2423,6 +2423,54 @@
     "skip": "장중·발표형·파생 — 굳는 시각 점검 밖(core/data/SETTLE.md 2절)"
    },
    "note": "12/31 18:24 석스님 \"그게 있다면 그 기업이 그 패턴에 딱 오면 매수 사인, 매도 사인 내고 이유 적어주면\". 시총 열 곳의 고정한 사인 120개를 종가마다 적고 정한 날 뒤 채점한다. 합친 점수와 회사별 수첩도 함께 적음. earn-days 뒤에 돎. 한 날은 한 번만 적혀 예비 회차가 겹쳐도 늘지 않음. AI 안 부름. 규칙은 장부 future/signal/watch/README.md. 이어서 「지금 사?」(/tech/)의 회사별 계획 100곳을 셈해 plan-list.json과 plan-firm.json을 놓는다(장부 future/signal/plan, 메모리 200MB). 손 실행 core/runner/kick/tech-watch.txt"
+  },
+  {
+   "name": "insider-buy",
+   "repo": "seoks-ledger",
+   "lane": "signal",
+   "where": "server",
+   "where_why": "비공개 장부에 적음",
+   "nice": 15,
+   "priority": 8,
+   "own_clone": "map",
+   "cron": [
+    "50 10 * * 2-6"
+   ],
+   "late_ok_min": 600,
+   "not_during": [
+    [
+     "00:10",
+     "01:15"
+    ],
+    [
+     "03:30",
+     "08:45"
+    ]
+   ],
+   "settle": {
+    "skip": "임원 공시와 지난 종가만 읽어 채점함"
+   },
+   "watch": [
+    {
+     "repo": "hangseokemail-spec.github.io",
+     "paths": [
+      "core/runner/kick/insider-buy.txt"
+     ]
+    }
+   ],
+   "cmd": [
+    "python3 -B future/signal/past/code/임원매수채점.py --hub \"$RUNNER_HUB\""
+   ],
+   "timeout_min": 5,
+   "mem_mb": 60,
+   "mem_src": "추정(표준 라이브러리, 회사 몇 곳의 시세)",
+   "commit": {
+    "paths": [
+     "future/signal/past/임원매수-채점.jsonl"
+    ],
+    "message": "임원 매수 채점 {kst_date}(서버 insider-buy)"
+   },
+   "note": "1/1 03:16 석스님 \"매수만 집중해서 봐봐..\". S&P 500 최고경영자와 재무책임자의 10만 달러 넘는 매수를 적고 1, 3, 63일 뒤를 채점. fv-insider가 받은 자료만 읽음, AI와 키 없음. 규칙은 장부 future/signal/past/README.md 14절"
   },
   {
    "name": "form4-hist",
