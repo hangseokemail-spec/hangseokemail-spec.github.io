@@ -1,6 +1,6 @@
 {
  "about": "신호줄 감시(서버 signal-watch) 편지 상태 — core/signal/README.md",
- "updated": "2026-12-31T19:21:12+09:00",
+ "updated": "2026-12-31T19:25:22+09:00",
  "letters": {
   "core/signal/hq/inbox/20261230-0013-서버-보관-74.md": {
    "app": "hq",
@@ -518,9 +518,9 @@
   "core/b/inbox/20261231-1920-A한도-twin.md": {
    "app": "b",
    "status": "deferred",
-   "at": "2026-12-31T19:21:12+09:00",
-   "not_before": "2026-12-31T19:23:21+09:00",
-   "note": "수신기 3분 간격"
+   "at": "2026-12-31T19:25:22+09:00",
+   "not_before": "2027-01-01T00:05:00+09:00",
+   "note": "하루 상한 40"
   }
  }
 }
