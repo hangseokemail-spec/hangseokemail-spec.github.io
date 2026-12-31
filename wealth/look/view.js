@@ -147,6 +147,7 @@ function editSummary(e){
  if(!b)return `${t} 종목을 더했습니다.`;
  if(!a)return `${t} 종목을 뺐습니다.`;
  if(a.qty!==b.qty)return hid?`${t} 수량을 고쳤습니다.`:`${t} 수량을 ${numEdit(b.qty)}주에서 ${numEdit(a.qty)}주로 고쳤습니다.`;
+ if(hid)return `${t} 평단가를 고쳤습니다.`;
  return `${t} 평단가를 ${b.avg==null?'':amount(b.avg,cur)+'에서 '}${changedAmount(a.avg,cur)} 고쳤습니다.`;
 }
 function editTable(a){
@@ -157,7 +158,7 @@ function editTable(a){
   const t=h.key,v=values.get(t);
   return `<tr data-symbol="${escEdit(t)}"><td>${nameOf(t,h.name)}<small>${escEdit(t)}</small></td>
    <td>${button('qty',t+' 수량',hid?'•••':numEdit(h.qty))}</td>
-   <td>${button('avg',t+' 평단가',shown(h.avg,h.cur))}</td>
+   <td>${button('avg',t+' 평단가',hid?'•••':shown(h.avg,h.cur))}</td>
    <td>${hid?'•••':v>0?amount(Math.round(v),'KRW'):'<small>시세 없음<br>합계에서 뺌</small>'}</td></tr>`;
  }).join('');
  const money=['KRW','USD'].map(c=>{
@@ -213,6 +214,8 @@ root.addEventListener('pointerdown',e=>{if(!locked())return;const c=e.target.clo
 function startCell(button){
  if(!button)return;
  if(locked())return;
+ /* 가린 동안에는 입력칸에 실제 숫자가 나오므로 열지 않는다 */
+ if(hid){notice={id:st.a,text:'금액을 가린 동안에는 고칠 수 없습니다. 위의 눈 단추를 눌러 금액이 보이게 한 뒤 고쳐 주세요.'};return render()}
  const id=st.a,row=button.closest('tr'),field=button.dataset.cell,raw=by[id].raw,cur=row.dataset.currency;
  const h=cur?null:raw.holdings.find(x=>x.key===row.dataset.symbol);
  if(!h&&!cur)return;
@@ -248,14 +251,15 @@ function startCell(button){
  input.onblur=()=>{
   if(held)return;
   const text=input.value.trim(),n=decimal(text);
-  if(n===old||(old==null&&!text)){closeDraft();return openNext()}
+  if((n!=null&&n===old)||(old==null&&!text)){closeDraft();return openNext()}
   if(n==null||(!cur&&n<=0)){
    closeDraft();next=null;
    notice={id,text:cur?'0이나 0보다 큰 숫자를 넣어 주세요. 고치지 않았습니다.':'0보다 큰 숫자를 넣어 주세요. 고치지 않았습니다.'};
    return render();
   }
   const body=cur?{cash:{cur,was,now:n}}:holdingEdit(h,was,{...was,[field]:n});
-  if(old>0&&(n>=old*9.9||n<=old/9.9)){
+  const big=cur&&!old&&n>=(cur==='USD'?1e5:1e8);      /* 앞 금액이 없으면 견줄 것이 없으니 큰돈일 때만 묻는다 */
+  if(big||(old>0&&(n>=old*9.9||n<=old/9.9))){
    input.remove();button.hidden=false;next=null;
    td.innerHTML=`<p>${say(old)}${field==='qty'?'를':cur==='KRW'||h?.cur==='KRW'?'을':'를'} ${to(n)} 바꿀까요?</p><button>바꾸기</button><button>그대로 두기</button>`;
    const [yes,no]=$$('button',td);
