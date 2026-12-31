@@ -51,13 +51,15 @@ function tuft(x){const g=new T.Group();for(let i=0;i<5;i++){const c=new T.Mesh(n
 // ---------- 모형 읽기 ----------
 // 블렌더에서 빚은 모형: 번호 -> [파일, 게임 안 키, 화산 연기 크기]
 export const GLB={18:['m18.glb',.92],31:['m31.glb',1.04,.22],27:['m27.glb',1],19:['m19.glb',1.04],7:['m7.glb',1,.42],28:['m28.glb',.98],110:['m110.glb',1.12,.5],
- 11:['m11.glb',1.04],8:['m8.glb',.92],22:['m22.glb',.92],106:['m106.glb',1.14,.13]};
+ 11:['m11.glb',1.04],8:['m8.glb',.92],22:['m22.glb',.92],21:['m21.glb',.86],30:['m30.glb',.98],106:['m106.glb',1.14,.13]};
 // 젖은 눈과 돌 모서리에 비칠 둘레 빛: 위는 노을 하늘, 옆은 용암, 앞은 밝은 창
 // 전장마다 몬스터 둘레 빛: [바닥, 중간, 하늘, 지평선 빛, 해]
 const AIR={volcano:[[.55,.16,.05],[.34,.27,.42],[.5,.52,.72],[1.2,.4,.096],[5,4.6,4]],castle:[[.36,.29,.27],[.58,.46,.47],[.44,.5,.76],[1.25,.72,.3],[5,4.5,3.7]]};
 const v3g=a=>'vec3('+a.map(x=>x.toFixed(3)).join(',')+')';
 let around=null;const airs={};function bakeAround(R,n){n=AIR[n]?n:'volcano';if(airs[n])return airs[n];const A=AIR[n].map(v3g),S=new T.Scene(),p=new T.PMREMGenerator(R);S.add(new T.Mesh(new T.SphereGeometry(20,24,16),new T.ShaderMaterial({side:T.BackSide,vertexShader:'varying vec3 d;void main(){d=normalize(position);gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',fragmentShader:'varying vec3 d;void main(){vec3 n=normalize(d);vec3 c=mix('+A[0]+','+A[1]+',smoothstep(-.25,.35,n.y));c=mix(c,'+A[2]+',smoothstep(.4,1.,n.y));c+='+A[3]+'*(1.-smoothstep(0.,.22,abs(n.y+.04)))*(1.-smoothstep(-.6,.2,n.z));c+='+A[4]+'*smoothstep(.93,.98,dot(n,normalize(vec3(-.45,.55,.7))));gl_FragColor=vec4(c,1.);}'})));const t=p.fromScene(S,.02).texture;p.dispose();return airs[n]=t}
-const cache={};function loadGlb(id){return new GLTFLoader().loadAsync(new URL('m3d/'+GLB[id][0],import.meta.url).href).then(g=>{
+// 휴대폰 망이 잠깐 끊겨도 3D가 통째로 꺼지지 않게 두 번까지 다시 받는다
+const getGlb=(f,n=2)=>new GLTFLoader().loadAsync(new URL('m3d/'+f,import.meta.url).href).catch(e=>{if(!n)throw e;return new Promise(k=>setTimeout(k,n>1?500:1500)).then(()=>getGlb(f,n-1))});
+const cache={};function loadGlb(id){return getGlb(GLB[id][0]).then(g=>{
  // 재질은 모형마다 하나씩만 두고, 맞은 번쩍임과 얼음빛은 복제본마다 따로 준다
  g.scene.updateMatrixWorld(true);const box=new T.Box3().setFromObject(g.scene);return{glb:g,box}})}
 export function load(id){if(GLB[id])return cache[id]||(cache[id]=loadGlb(id).catch(e=>{delete cache[id];throw e}));return cache[id]||(cache[id]=fetch(new URL(`m3d/m${id}.bin`,import.meta.url)).then(r=>{if(!r.ok)throw Error('모형 없음 '+id);return r.arrayBuffer()}).then(parse).catch(e=>{delete cache[id];throw e}))}
@@ -294,7 +296,7 @@ const emG=new T.OctahedronGeometry(1,0);function embers(){const g=new T.Group(),
  g.userData.tick=t=>L.forEach(o=>{const[x,y,z,i]=o.userData;o.position.set(x,y+Math.sin(t*1.7+i*1.9)*.05,z);o.rotation.set(t*.5+i,t*.8+i*2,0)});return g}
 // 뿔 밑동의 한가운데
 function hornBase(g){const p=g.attributes.position,q=g.attributes.uv,c=new T.Vector3();let n=0;for(let i=0;i<p.count;i++){const x=q.getX(i),y=q.getY(i);if(x>.755&&x<.995&&y>.475&&y<.715&&p.getY(i)>1.4&&p.getY(i)<1.6){c.x+=p.getX(i);c.z+=p.getZ(i);n++}}return c.multiplyScalar(1/Math.max(1,n)).setY(1.44)}
-const STEP={18:.48,31:.59,27:.9,19:.28,7:.48,28:.3,110:.36,11:.31,8:.53,22:1.1,106:.34};
+const STEP={18:.48,31:.59,27:.9,19:.28,7:.48,28:.3,110:.36,11:.31,8:.53,22:1.1,21:.9,30:.34,106:.34};
 // 조각한 불(재질 이름 fire, UV v=밑동 0 ~ 끝 1): 끝으로 갈수록 흔들리고 결이 위로 흐른다
 function fireMat(u,A){const m=new T.ShaderMaterial({side:T.DoubleSide,uniforms:{uT,uN:uNoise,uD:u.uD,uI:u.uI,uF:u.uF,uA:{value:A}},vertexShader:`varying float h;varying vec3 vp,vn,ve;uniform float uT,uD,uA;
 #include <common>
@@ -335,9 +337,10 @@ export class GMon{
  // 앞 동작에서 부드럽게 넘어감
  to(n,f=.12,re){const a=this.a[n];if(!a||this.cur===n&&!re)return;const o=this.a[this.cur];a.reset();a.setEffectiveWeight(1);a.setEffectiveTimeScale(1);a.play();if(o&&o!==a)f>0?a.crossFadeFrom(o,f,false):o.stop();this.cur=n}
  once(n,f,extra=0){const a=this.a[n];if(!a)return;this.to(n,f,1);this.busy=a.getClip().duration+extra}
+ ground(st){if(this.b.mound){const o=this.b.mound,y=o.position.y===this.mdW?this.mdB:o.position.y;this.mdB=y;o.position.y=this.mdW=y+(st.sink||0)/this.k;const w=1-.22*Math.min(1,(st.dn||0));o.scale.set(w,1-.45*(st.dn||0),w)}}
  update(st){const{dt}=st;this.u.uF.value=(st.flash||0)*.42;this.u.uI.value+=((st.frozen?1:0)-this.u.uI.value)*(1-Math.exp(-12*dt));for(const f of this.fx){f.visible=!st.frozen&&!(st.dead&&st.death>.6);f.userData.tick&&f.userData.tick(uT.value)}
   if(st.frozen)return;
-  if(st.dead){this.u.uD.value=T.MathUtils.smoothstep(st.death||0,.3,.6);const a=this.a.death;if(a){if(this.cur!=='death')this.to('death',.06);a.paused=true;a.time=Math.min(1,(st.death||0)/.86)*a.getClip().duration*.999}this.mx.update(a?dt*.0001+dt:dt);if(a)a.time=Math.min(1,(st.death||0)/.86)*a.getClip().duration*.999;return}
+  if(st.dead){this.u.uD.value=T.MathUtils.smoothstep(st.death||0,.3,.6);const a=this.a.death;if(a){if(this.cur!=='death')this.to('death',.06);a.paused=true;a.time=Math.min(1,(st.death||0)/.86)*a.getClip().duration*.999}this.mx.update(a?dt*.0001+dt:dt);if(a)a.time=Math.min(1,(st.death||0)/.86)*a.getClip().duration*.999;this.ground(st);return}
   this.busy=Math.max(0,this.busy-dt);
   const ch=st.charge,sl=this.cur==='slam'&&this.busy>.1&&ch==null,strike=ch!=null?ch>=.75:st.atk&&!this.was&&!sl;
   if(st.hit||st.hurt&&!this.hu){if(this.cur!=='attack'||this.busy<.35)this.once('hit',.035)}
@@ -349,7 +352,7 @@ export class GMon{
   this.was=st.atk;this.met=1;this.st=ch!=null?ch>=.75:false;this.hu=st.hurt;this.up=st.up;this.rg=st.rage;
   this.mx.timeScale=this.cur==='walk'?Math.min(2.4,Math.max(.55,(st.spd||0)/(STEP[this.id]||.6))):(st.slow?.5:1)*(st.rage&&!this.busy?1.25:1);this.mx.update(Math.min(.1,dt));
   // 땅속으로 들어가도 흙더미는 땅 위에 남는다
-  if(this.b.mound){const o=this.b.mound,y=o.position.y===this.mdW?this.mdB:o.position.y;this.mdB=y;o.position.y=this.mdW=y+(st.sink||0)/this.k;const w=1-.22*Math.min(1,(st.dn||0));o.scale.set(w,1-.45*(st.dn||0),w)}
+  this.ground(st);
   // 몸은 비스듬해도 얼굴은 아이 쪽을 본다
   if(this.id===18&&this.b.cheekL&&!st.sleep){const w=this.cur==='idle'||this.cur==='walk'?1:0;this.sm=(this.sm||0)+(w-(this.sm||0))*Math.min(1,dt*8);const c=this.b.cheekL.position,y=c.y===this.smW?this.smB:c.y;this.smB=y;c.y=this.smW=y+.05*this.sm;}
   this.model.position.x=ch!=null&&ch>.2&&ch<.62?Math.sin(ch*52)*.016*Math.min(1,(ch-.2)*5):0;
@@ -363,7 +366,7 @@ export const make=(d,id)=>d.glb?new GMon(d,id):new Mon(d,id);
 // ---------- 무대 ----------
 // ---------- 성벽 전장(블렌더로 만든 무대 m3d/castle.glb. 빛은 색에 구워져 있다) ----------
 const STAGE={castle:'castle.glb'},stg={};
-export const loadStage=n=>!STAGE[n]?Promise.resolve():stg[n]||(stg[n]=new GLTFLoader().loadAsync(new URL('m3d/'+STAGE[n],import.meta.url).href).catch(e=>{delete stg[n];throw e}));
+export const loadStage=n=>!STAGE[n]?Promise.resolve():stg[n]||(stg[n]=getGlb(STAGE[n]).catch(e=>{delete stg[n];throw e}));
 const WAVE=(b,a,v='')=>m=>{m.onBeforeCompile=h=>{h.uniforms.uT=uT;h.vertexShader=h.vertexShader.replace('#include <common>','#include <common>\nuniform float uT;'+v+(v?'attribute vec2 uvR;':'')).replace('#include <begin_vertex>','#include <begin_vertex>\n'+b);if(a)h.fragmentShader=h.fragmentShader.replace('#include <common>','#include <common>\nuniform float uT;'+v).replace('#include <map_fragment>',a)};return m};
 ENV.castle=S=>{const g=new T.Group();S.fog=null;uRim.value.setRGB(1,.72,.42);
  g.add(new T.HemisphereLight(0xcfd2f2,0x9a7a66,1.7));const key=new T.DirectionalLight(0xfff0d8,2.6);key.position.set(-4,8,7);key.userData.follow=1;g.add(key);const back=new T.DirectionalLight(0xffa552,1.6);back.position.set(3,2.4,-8);back.userData.follow=1;g.add(back);
@@ -381,11 +384,11 @@ export function stage(cv){const R=new T.WebGLRenderer({canvas:cv,antialias:true,
 // ---------- 싸움판: 게임 규칙은 index.html이, 자리와 그림은 여기서 ----------
 const D2=PI/180,wrap=a=>((a+540)%360)-180,rnd=(a,b)=>a+Math.random()*(b-a);
 // 예전 그림처럼 비스듬히 선 자세 [몸을 돌림, 머리를 듦] 라디안. 공격할 때는 정면
-export const POSE={31:[.3,-.08],18:[.6,-.26],7:[.18,0],27:[.32,-.1],19:[.45,-.2],28:[.1,-.06],110:[-.6,-.2],11:[.22,-.06],8:[.2,-.1],22:[.16,-.06],106:[-.28,-.08]};
+export const POSE={31:[.3,-.08],18:[.6,-.26],7:[.18,0],27:[.32,-.1],19:[.45,-.2],28:[.1,-.06],110:[-.6,-.2],11:[.22,-.06],8:[.2,-.1],22:[.16,-.06],106:[-.28,-.08],21:[.12,-.04],30:[.12,-.06]};
 // 얼굴이 낮은 몹은 덮칠 때 더 높이 뜬다(단추 뒤로 얼굴이 내려가지 않게)
-const NEAR={18:2.45,27:2.15,31:2.25,7:2.5,11:2.4,8:2.3,22:2.2};
+const NEAR={18:2.45,27:2.15,31:2.25,7:2.5,11:2.4,8:2.3,22:2.2,21:2.1};
 const LOW={19:1.7,7:1.35,31:1.25,8:1.5};
-const FLY=new Set([27,22]),COL={불:['#ff7a1e','#ffcf4a','#4a3a3f'],돌:['#8d9094','#5f646b','#b8b4ac'],흙:['#7a4a33','#a8734f','#4a2c1e'],잎:['#74c234','#a7e05a','#4c7f1c'],물:['#5ec3ff','#c9efff','#2a8fd4'],얼음:['#bfeaff','#ffffff','#6fc3f0'],털:['#8a5be0','#c9a6ff','#4b2a8a'],솜:['#ffffff','#e8dcc8','#c9b8a0'],빛:['#fff3a0','#ffd23f','#ffffff'],천:['#e06a6a','#ffe0c0','#7a4ab8'],종이:['#ffffff','#f3e6c4','#8fd0ff'],깃:['#d8a05a','#fff0d0','#7a4a28'],젤리:['#ff7fb0','#ffc0d8','#e23a7a'],연기:['#5a4a7a','#8a78b0','#2a2040'],눈:['#ffffff','#cfe8ff','#9fc8f0']};
+const FLY=new Set([27,22,21]),COL={불:['#ff7a1e','#ffcf4a','#4a3a3f'],돌:['#8d9094','#5f646b','#b8b4ac'],흙:['#7a4a33','#a8734f','#4a2c1e'],잎:['#74c234','#a7e05a','#4c7f1c'],물:['#5ec3ff','#c9efff','#2a8fd4'],얼음:['#bfeaff','#ffffff','#6fc3f0'],털:['#8a5be0','#c9a6ff','#4b2a8a'],솜:['#ffffff','#e8dcc8','#c9b8a0'],빛:['#fff3a0','#ffd23f','#ffffff'],천:['#e06a6a','#ffe0c0','#7a4ab8'],종이:['#ffffff','#f3e6c4','#8fd0ff'],깃:['#d8a05a','#fff0d0','#7a4a28'],젤리:['#ff7fb0','#ffc0d8','#e23a7a'],연기:['#5a4a7a','#8a78b0','#2a2040'],눈:['#ffffff','#cfe8ff','#9fc8f0']};
 export function battle(cv){const st=stage(cv),{S,C,R,rig}=st;let W=1,H=1,f=1,vf=60,hf=60,on=false,L=new Map(),dead=[],shots=new Map(),fly=[],shake=0,tN=0,dir=new V(),v=new V(),v2=new V();
  S.add(C);
  // 조각과 불똥 한 덩이로
@@ -415,7 +418,7 @@ export function battle(cv){const st=stage(cv),{S,C,R,rig}=st;let W=1,H=1,f=1,vf=
    const gl=!!GLB[e.m.id]&&!b3&&e.lunge,lc=gl?tN-e.lunge/1e3:0,lp=gl?ease(.62,.9,lc)*(1-ease(1.0,1.4,lc)):0;if(gl)D=mix(3.5,NEAR[e.m.id]||2.95,lp);m.D+=(D-m.D)*(gl?(lc<.6?.09:.45):.25);D=m.D;
    const k=mpp(D),fl=FLY.has(e.m.id)||e.m.fly,kx=(e.kx||0)*k*1.25,ky=Math.max(0,-(e.ky||0))*k*1.5,back=Math.min(2.6,Math.hypot(e.kx||0,e.ky||0)*k*1.3),r=D+back,az=a.az*D2,ox=clamp(e.ox*k*.8,-r*.75,r*.75)+kx,sx=Math.sin(az),cx=-Math.cos(az),hh=(m.o?m.o.H:1)*s;
    let y=fl?Math.max(.35,1.62+Math.sin(tN*1.7+e.phase)*.16-hh*.5+D*Math.tan(clamp(a.el||0,-10,16)*.4*D2)-e.oy*k*.7):(e.m.act==='bounce'?Math.max(0,-e.oy*k):0);if(e.hop&&!fl&&!b3&&e.adv!=null&&!GLB[e.m.id])y+=Math.abs(Math.sin(e.hop))*.1*(m.mv>.006&&!(e.frozen>tN*1e3)?1:0);y+=ky;if(gl&&fl)y=mix(y,.42,lp);if(!fl&&!b3&&e.m.act!=='burrow')y+=(GLB[e.m.id]?ease(.64,.84,lc)*(1-ease(1.05,1.3,lc)):ease(1,2,lg))*Math.max(0,(LOW[e.m.id]||1.12)-hh*.62);
-   const dw=e.el.classList.contains('down')?1:0;m.dn+=(dw-m.dn)*.2;if(e.m.act==='burrow')y=-m.dn*hh*1.05;
+   const dw=e.el.classList.contains('down')?1:0;m.dn+=(dw-m.dn)*.2;if(e.m.act==='burrow')y=-m.dn*hh*1.05+(gl?lp*.5:0);
    const px=m.p.x,pz=m.p.z;m.p.set(sx*r-cx*ox,y,cx*r+sx*ox);m.s=s;m.vx+=(((m.p.x-px)*-cx+(m.p.z-pz)*sx)-m.vx)*.2;m.mv=Math.hypot(m.p.x-px,m.p.z-pz);
    const c=proj(v.set(m.p.x,y+hh*.52,m.p.z).clone(),{}),d=wrap(Math.atan2(m.p.x,-m.p.z)/D2-h);if(Math.abs(d)>80){c.x=d<0?-400:W+400;c.y=H/2;c.d=D}
    m.sz=Math.max(hh,(m.o?m.o.W:1)*s*.82)*f/Math.max(.6,c.d)*1.04;return{x:c.x,y:c.y,size:m.sz}},
@@ -495,7 +498,7 @@ export function battle(cv){const st=stage(cv),{S,C,R,rig}=st;let W=1,H=1,f=1,vf=
     o.pose.rotation.set(rx,0,rz);
     o.pose.position.set(d*amp*(.09*pop+.13*ease(0,.5,u)),Math.abs(Math.sin(rx))*.22+Math.abs(Math.sin(rz))*.3+Math.max(0,-Math.cos(rx))*o.H*.9,0);
     o.root.scale.setScalar(Math.max(.001,s*sc));o.pose.scale.set(1,sy,1);
-    const a=o.frame;a.t=t;a.dt=dt;a.dead=true;a.death=u;a.look=a.up3=0;a.hurt=true;a.dir=d;
+    const a=o.frame;a.t=t;a.dt=dt;a.dead=true;a.dn=0;a.sink=q.e.m.act==='burrow'?-(o.root.position.y+o.pose.position.y*s)/(s||1):0;a.death=u;a.look=a.up3=0;a.hurt=true;a.dir=d;
     a.hit=!q.started;q.started=true;a.frozen=a.sleep=a.wind=a.atk=a.fly=a.slow=a.rage=false;
     a.charge=null;a.walk=0;a.flash=u<.07?.4:0;a.calm=api.calm;o.update(a);
     (o.b.body||o.root).getWorldPosition(v);o.sh.position.set(v.x,.02,v.z);o.sh.scale.setScalar(s*o.W*1.15*Math.max(.001,sc));o.sh.material.opacity=.9*(1-ease(.8,1,u));

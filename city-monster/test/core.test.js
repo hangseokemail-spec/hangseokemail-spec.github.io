@@ -87,7 +87,7 @@ for(const m of ALL){
 // 재질음까지 더한 초기 게인, 겹침 제한, 음소거. 스피커 없이 Web Audio 호출만 기록한다.
 const sound=new Function(core+`
  let time=1000,sndOn=true,hits=[],ac={},G={},calls=[];
- const performance={now:()=>time},rnd=()=>1,tone=(...a)=>calls.push(a[3]),noise=tone;
+ const performance={now:()=>time},ld=()=>false,rnd=()=>1,tone=(...a)=>calls.push(a[3]),noise=tone;
  const setTimeout=f=>f(),SFX={win:()=>calls.push('win')};
  `+cut('const MAT={','function beep(')+`
  return {calls,hitSnd,winSnd,MAT,BODY_SND,reset(){hits=[];calls.length=0},
