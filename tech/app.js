@@ -322,10 +322,12 @@ const bar = `<div class="bar"><div class="seg" id="span">${Object.keys(SPAN).map
   // 「지금 사?」의 같은 자리들. 초록 점은 산 날, 굵은 띠는 판 날까지, 숫자는 그 결과(빨강은 번 때, 파랑은 잃은 때)
   function marks(M, { X, Y, N, X1, PT, PB, c, t, mi }) {
     let s = '', T = '', done = [];
-    const say = (x, y, w, txt, k, end, big) => { const l = end ? x - w : x, hit = v => done.some(q => Math.abs(q[0] - l) < Math.max(q[2], w) && Math.abs(q[1] - v) < 17); let z = Math.max(PT + 12, Math.min(PB - 4, y)); for (let i = 0; hit(z) && i < 14; i++) z = z < PT + 30 || i > 6 ? z + 17 : z - 17; if (z > PB - 2) return; done.push([l, z, w]); T += `<text x="${x.toFixed(1)}" y="${z.toFixed(1)}"${end ? ' text-anchor="end"' : ''} style="font-size:${big ? 14 : 13}px;font-weight:700;paint-order:stroke;stroke:#fff;stroke-width:5px;fill:${k}">${txt}</text>` };
+    // 글자가 주가 선과 점을 가리지 않게, 가까운 빈자리를 찾는다
+    const wall = c.map((p, i) => [X(i), Y(p), 1]); M.cases.forEach(z => { if (z.d >= t[0]) { const a = mi(z.d); if (a >= 0) wall.push([X(a), Y(c[a]), 4]) } });
+    const say = (x, y, w, txt, k, end, big) => { const l = end ? x - w : x, hit = v => done.some(q => Math.abs(q[0] - l) < Math.max(q[2], w) && Math.abs(q[1] - v) < 17), on = v => wall.reduce((n, q) => n + (q[0] > l - 4 && q[0] < l + w + 2 && q[1] > v - 15 && q[1] < v + 5 ? q[2] : 0), 0); const y0 = Math.max(PT + 12, Math.min(PB - 4, y)); let z = null, best = 1e9; for (let i = 0; i <= 80; i += 4) for (const v of [y0 - i, y0 + i]) { if (v < PT + 12 || v > PB - 4 || hit(v)) continue; const e = on(v) * 12 + i; if (e < best) { best = e; z = v } } if (z == null) return; done.push([l, z, w]); T += `<text x="${x.toFixed(1)}" y="${z.toFixed(1)}"${end ? ' text-anchor="end"' : ''} style="font-size:${big ? 14 : 13}px;font-weight:700;paint-order:stroke;stroke:#fff;stroke-width:5px;fill:${k}">${txt}</text>` };
     for (const q of M.lines) if (Math.abs(q[0] / c[N - 1] - 1) < .3) s += `<path d="M0 ${Y(q[0]).toFixed(1)}H${X1}" stroke="${q[2]}" stroke-width="1.6" stroke-dasharray="6 4"/>`;
-    const L = M.cases.filter(z => z.d >= t[0]), F = L.find(z => z.d === M.focus), five = span === '5년';
-    if (M.now) { const i = N - 1; say(X(i) - 12, Y(c[i]) + (M.now[1] ? 24 : -14), 62, M.now[0], 'var(--buy)', 1, 1); s += `<circle cx="${X(i).toFixed(1)}" cy="${Y(c[i]).toFixed(1)}" r="11" fill="none" stroke="var(--buy)" stroke-width="3"/>` }
+    const L = M.cases.filter(z => z.d >= t[0] && (!M.quiet || z.d === M.focus)), F = L.find(z => z.d === M.focus), five = span === '5년';
+    if (M.now) { const i = N - 1; if (M.now[0]) say(X(i) + 12, Y(c[i]) + 30, 62, M.now[0], 'var(--buy)', 1, 1); s += `<circle cx="${X(i).toFixed(1)}" cy="${Y(c[i]).toFixed(1)}" r="11" fill="none" stroke="${M.now[2] || 'var(--buy)'}" stroke-width="3"/>` }
     if (M.own && M.own >= t[0]) { const a = mi(M.own); s += `<circle cx="${X(a)}" cy="${Y(c[a])}" r="8" fill="var(--buy)" stroke="#fff" stroke-width="2"/>`; say(X(a) - 11, Y(c[a]) + 22, 48, '이번', 'var(--buy)', X(a) > 60, 1) }
     for (const z of [...L].sort((p, q) => (q === F) - (p === F))) {
       const a = mi(z.d), b = mi(z.e), on = z === F, k = `var(--${z.r > 0 ? 'up' : 'dn'})`; if (a < 0 || b < 0) continue;

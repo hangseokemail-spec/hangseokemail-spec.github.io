@@ -178,7 +178,7 @@
 #plan .low .card>h3{flex-wrap:wrap;gap:0 8px}#plan .sg.off>span{color:var(--sub)}
 @media(min-width:901px) and (max-width:1300px){#plan .low .sg{font-size:13px;grid-template-columns:minmax(0,1fr) 72px;letter-spacing:-.02em}#plan .low .cs svg{height:auto;flex:1}}
 /* 12/31 22:59 석스님: 누르면 큰 차트, 그 자리에서 보조지표, 왜 지금인가 */
-#plan .cf{display:inline-flex;gap:2px;vertical-align:-1px;margin-left:2px}#plan .cf u{width:13px;height:11px;border-radius:2px;background:#fff;box-shadow:inset 0 0 0 1.5px #8A99A3}#plan .cf u.k,#plan .ev .cf u.k{background:var(--ink);box-shadow:none}#plan .ev .cf u{width:15px;height:12px;background:#fff}
+#plan .cf{display:inline-flex;gap:2px;vertical-align:-1px;margin-left:2px}#plan .cf u{width:13px;height:11px;border-radius:2px;background:#fff;box-shadow:inset 0 0 0 1.5px #8A99A3}#plan .cf u.k,#plan .ev .cf u.k{background:var(--ink);box-shadow:none}#plan .ev .cf u{width:15px;height:12px;background:#fff}#plan .cf u.z{box-shadow:none!important;border:1.5px dashed #8A99A3;box-sizing:border-box}#plan .wy i{color:var(--sub);font-style:normal;white-space:nowrap}@media(max-width:1300px){#plan .ev .zz{display:none}}#plan .ev>span[hidden]{display:none}
 #plan .tl{color:var(--ink);font-weight:700;text-decoration:underline;text-underline-offset:4px;line-height:44px;margin:-11px 0}
 #plan .big{display:flex;flex-direction:column;padding:4px 14px 6px;min-height:0}#plan .big .bar{margin:0;gap:4px 14px}#plan .big .seg button{text-align:center;color:var(--sub);min-width:44px;height:44px;padding:0 10px;font-size:14px}#plan .big .seg button[aria-pressed=true]{color:var(--ink);font-weight:700;box-shadow:inset 0 -2px var(--ink)}#plan .big #ind{height:36px;padding:0 14px;border:1px solid var(--ink);border-radius:8px;font-size:14px;font-weight:700;position:relative}#plan .big #ind:after{content:"";position:absolute;inset:-5px 0}#plan .big .read{color:var(--sub);font-size:13px}#plan .big #chart{margin:0;min-height:calc(230px + var(--n,0)*50px)}#plan .big #chart text{fill:var(--sub)}
 #plan main{grid-template-rows:auto minmax(320px,1fr) auto auto!important}#plan .low{grid-template-columns:1.12fr 1.12fr 1fr}
@@ -196,3 +196,4 @@
 body.planned #help{--bg:#fff;--bg-on:#EDF1F4;--line:#D5DDE3;--hair:#E6ECF0;--ink:#12222C;--ink-2:#33505F;--mute:#526370;--soft:#8A99A3}body.planned #help h2{font-family:inherit;font-weight:800}
 @media(min-width:1000px){body.planned #help.pick{margin-top:56px;height:calc(100dvh - 56px)}}
 @media(max-width:600px){#plan .low{display:contents}#plan .why{order:1}#plan .plan{order:2}#plan .past{order:3}#plan .low .card:last-child{order:4}}
+#plan .cx{margin-top:7px;font-size:13px;font-weight:700;line-height:1.4}
