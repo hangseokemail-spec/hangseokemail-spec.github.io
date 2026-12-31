@@ -3,14 +3,9 @@
  "by": "home-desktop-knu9eat",
  "pr": 948,
  "sha": "ac6a4e4c2a22",
- "state": "pending",
- "why": "",
+ "state": "success",
+ "why": "통과: pb, ta, tech, fund, regime, brief, map, daily",
  "lines": [
-  "tech chromium: 끝 코드 0 · 876초",
-  "20:09 CPU 100.0% · 남은 메모리 7.9GB · 그래픽 11% · 그 밖 34% · chrome 14% · webkit 14% · blender 12% · python 7%",
-  "20:11 CPU 100.0% · 남은 메모리 9.1GB · 그래픽 2% · 그 밖 34% · webkit 17% · chrome 15% · python 7% · claude 6%",
-  "20:13 CPU 99.7% · 남은 메모리 10.7GB · 그래픽 8% · webkit 33% · 그 밖 20% · chrome 12% · git 5% · codex 3%",
-  "tech webkit: 1200초 넘어 끊음 — 한 번 더",
   "fund chromium 2/2: 끝 코드 0 · 510초",
   "20:15 CPU 99.7% · 남은 메모리 10.6GB · 그래픽 5% · webkit 40% · 그 밖 24% · chrome 10% · python 8% · git 3%",
   "20:18 CPU 100.0% · 남은 메모리 8.7GB · 그래픽 1% · webkit 43% · 그 밖 27% · blender 8% · claude 7% · chrome 5%",
@@ -65,6 +60,11 @@
   "pb webkit 4/4: 끝 코드 0 · 702초",
   "21:07 CPU 99.5% · 남은 메모리 10.2GB · 그래픽 12% · webkit 46% · 그 밖 23% · python 8% · blender 8% · codex 3%",
   "brief webkit 2/6: 끝 코드 0 · 186초",
-  "brief webkit 1/6: 끝 코드 0 · 207초"
+  "brief webkit 1/6: 끝 코드 0 · 207초",
+  "brief webkit 3/6: 끝 코드 0 · 147초",
+  "21:09 CPU 97.9% · 남은 메모리 10.6GB · 그래픽 19% · webkit 43% · 그 밖 34% · blender 11% · codex 8% · playwright 5%",
+  "brief webkit 4/6: 끝 코드 0 · 147초",
+  "brief webkit 5/6: 끝 코드 0 · 159초",
+  "brief webkit 6/6: 끝 코드 0 · 105초"
  ]
 }
