@@ -104,5 +104,5 @@ if __name__ == '__main__':
             old = json.load(open(sys.argv[2], encoding='utf-8'))
         except OSError:
             old = {}
-        old.update(out)                    # 실적 칸(firm)과 큰 회사 견줌(big)은 다른 셈이 넣는다
+        old.update(out)                    # 실적 칸(firm)과 반도체 견줌(peers)은 다른 셈이 넣는다
         json.dump(old, open(sys.argv[2], 'w', encoding='utf-8'), ensure_ascii=False, separators=(',', ':'))
