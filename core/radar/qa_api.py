@@ -1629,16 +1629,18 @@ def serve(store, port, allow_origin, gate=None, vault=None):
                         return self._raw(200, f.read(), 'text/html; charset=utf-8')
                 except OSError:
                     return self._send(503, {'ok': False, 'error': '조직도가 아직 없음'})
-            if path.endswith('/radar/daily'):   # Seoks Daily(/daily/). 판은 비공개 장부 daily/latest.json, 서버 작업 daily-put이 놓는다
-                if gate is None or not self._authed():
-                    return self._send(401, {'ok': False, 'error': '이 기기는 아직 잠금이 안 풀렸어요'})
+            if path.endswith('/radar/daily'):   # Seoks Daily(/daily/). 판은 비공개 장부 daily/latest.json, 서버 작업 daily-put이 놓는다. 읽기는 잠금 없음(1/1 07:16 석스님 "공개해"), 글마다의 답은 잠금이 풀린 기기에만
+                mine = gate is not None and self._authed()
                 try:
                     with open(os.path.join(store.L, 'daily', 'latest.json'), encoding='utf-8') as f:
                         ed = json.load(f)
                     try:
-                        said = SAY.read(store.L, ed.get('date')) if SAY is not None else None
+                        said = SAY.read(store.L, ed.get('date')) if mine and SAY is not None else None
                     except Exception:  # noqa: BLE001  답을 못 읽어도 신문은 연다
                         said = None
+                    if not mine:   # 화면에 쓰지 않는 셈 자료는 내보내지 않는다
+                        for c in (ed.get('ind') or {}).get('cards') or []:
+                            c.pop('stat', None)
                     return self._send(200, {'ok': True, 'daily': ed, 'say': said})
                 except FileNotFoundError:   # 첫 호를 내기 전
                     return self._send(200, {'ok': True, 'soon': True})

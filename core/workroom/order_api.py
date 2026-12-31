@@ -1129,7 +1129,8 @@ def _beats_into(L, st, nowt):
 
 
 # ---- 승인실(12/21 석스님 "너가 나한테 묻는걸 알려주는 곳 … A.00(추천), B.00 … 서류판을 들고 승인실로 오면 클릭하면 내용 보이고 선택하면 반영") ----
-# 묻기: 잠금 없이 POST /api/workroom/ask (세션은 쿠키가 없음) — 이름표·글자 수·키 모양·IP당 횟수를 거름. 질문 글은 잠금 뒤 화면에만 나감.
+# 묻기: 비공개 장부 길(ask_in.py put --push)로 온 질문만 '확인됨'(verified) — 휴대폰·텔레그램 알림이 가고, 고르신 답이 물은 곳에 전달된다.
+#       POST /api/workroom/ask로 온 질문은 「확인 안 됨」으로 화면에만 보인다. 알림도 전달도 없다. 새 열쇠는 두지 않는다(장부에 올릴 수 있는 것이 곧 열쇠).
 # 답 확인: 잠금 없는 GET /api/workroom/ask?id=<번호>는 상태와 고른 보기(choice·text)만 공개. 글로만 답하면 has_note만 표시하고 메모 본문은 잠금 뒤 /api/workroom/asks에서 확인.
 # 고르기: 잠금 뒤 POST /api/workroom/answer — 고른 답은 명령 길(orders/in → 지시서·신호 수신기)로도 보내 물은 세션이 끝났어도 반영되게.
 ASK_ID = re.compile(r'^[0-9]{8}-[0-9]{6}-[0-9a-f]{6}$')
@@ -1148,7 +1149,13 @@ def _adir(L):
     return d
 
 
-def ask(L, body, ip=''):
+UNSURE = '확인 안 됨: '
+UNSURE_WHY = '우리 AI가 올렸는지 확인되지 않은 질문입니다. 고르셔도 AI에게 전해지지 않습니다. '
+UNSURE_DAY = 20   # 확인 안 된 질문은 하루 20건까지(진짜 질문이 목록에서 밀려나지 않게)
+
+
+def ask(L, body, ip='', verified=False):
+    """verified는 부르는 코드만 정한다(보낸 글 속 값은 보지 않음). 장부 길 ask_in.py만 True."""
     now = datetime.now(KST)
     k = (ip or '-', 'ask' + now.strftime('%Y%m%d%H'))
     _hits[k] = _hits.get(k, 0) + 1
@@ -1183,10 +1190,18 @@ def ask(L, body, ip=''):
     sid = re.sub(r'[^0-9A-Za-z_-]', '', str(body.get('sid') or ''))[-8:]
     aid = f'{now:%Y%m%d-%H%M%S}-{secrets.token_hex(3)}'
     rec = {'id': aid, 'at': now.isoformat(timespec='seconds'), 'who': who, 'sid': sid, 'project': proj, 'q': q, 'why': why, 'then': _clean(body.get('then'), 300),
-           'options': opts, 'thread': thread, 'model': _model(body.get('model')), 'state': 'open'}
+           'options': opts, 'thread': thread, 'model': _model(body.get('model')), 'state': 'open', 'verified': verified is True}
+    if not rec['verified']:
+        day = glob.glob(os.path.join(_adir(L), now.strftime('%Y%m%d') + '-*.json'))   # 파일로 센다. 메모리 셈은 서버가 다시 켜지면 0이 됨
+        if sum((_load(f, None) or {}).get('verified') is not True for f in day) >= UNSURE_DAY:
+            raise Reject('확인 안 된 질문이 오늘 너무 많음. 장부 길(core/workroom/ask_in.py put --push)로 올릴 것')
     _save(os.path.join(_adir(L), aid + '.json'), rec)
-    push_ask(L, rec)
-    return {'ok': True, 'id': aid, 'check': '/api/workroom/ask?id=' + aid}
+    out = {'ok': True, 'id': aid, 'check': '/api/workroom/ask?id=' + aid, 'verified': rec['verified']}
+    if rec['verified']:
+        push_ask(L, rec)
+    else:
+        out['note'] = '「확인 안 됨」으로만 보이고 알림과 답 전달은 없음. 장부 길(core/workroom/ask_in.py put --push)로 올릴 것'
+    return out
 
 
 # ───── 승인실 앱 알림(12/21 석스님 "나한테 해야 할 연락은 이 앱의 알림기능으로도 하고 텔레그램도") ─────
@@ -1291,7 +1306,7 @@ def ask_get(L, aid):
 def asks_list(L, hours=24):
     now = datetime.now(KST)
     out = []
-    for f in sorted(glob.glob(os.path.join(_adir(L), '*.json')))[-80:]:
+    for f in sorted(glob.glob(os.path.join(_adir(L), '*.json')))[-200:]:   # 사흘 치 확인 안 된 질문(많아야 60건)이 진짜 질문을 밀어내지 않게 넉넉히
         r = _load(f, None)
         t = _ts((r or {}).get('at'))
         if not r or not t:
@@ -1300,6 +1315,8 @@ def asks_list(L, hours=24):
             r['state'] = 'stale'   # 사흘 넘게 답이 없으면 내림(파일은 남김)
             _save(f, r)
         if r.get('state') == 'open' or (now - t).total_seconds() < hours * 3600:
+            if r.get('verified') is not True:   # 파일은 그대로 두고 보이는 글에만 표시. 바깥 주소로 가는 링크도 내지 않음
+                r = {**r, 'verified': False, 'q': UNSURE + str(r.get('q') or ''), 'why': UNSURE_WHY + str(r.get('why') or ''), 'thread': ''}
             out.append(r)
     return out
 
@@ -1313,9 +1330,9 @@ def answer(L, body):
     if not r:
         raise Reject('없는 번호')
     if r.get('state') == 'answered':
-        if r.get('relayed') is False:   # 앞서 답은 적었는데 전달이 실패한 것 — 다시 누르면 전달만 다시
+        if r.get('relayed') is False and r.get('verified') is True:   # 앞서 답은 적었는데 전달이 실패한 것 — 다시 누르면 전달만 다시
             _relay_answer(L, f, r)
-        return {'ok': True, 'id': aid, 'state': 'answered', 'choice': r.get('choice'), 'again': True}
+        return {'ok': True, 'id': aid, 'state': 'answered', 'choice': r.get('choice'), 'again': True, 'verified': r.get('verified') is True}
     ch = str(body.get('choice') or '').strip().upper()[:1]
     o = next((x for x in r.get('options') or [] if x['k'] == ch), None)
     note = _clean(body.get('note'), 300)
@@ -1323,13 +1340,15 @@ def answer(L, body):
         raise Reject('보기를 고르거나 한 줄 적어 주세요')
     now = datetime.now(KST)
     r.update({'state': 'answered', 'choice': o['k'] if o else '', 'choice_text': o['t'] if o else '', 'note': note,
-              'answered_at': now.isoformat(timespec='seconds'), 'relayed': False})
+              'answered_at': now.isoformat(timespec='seconds'), 'relayed': False if r.get('verified') is True else None})   # None: 전달하지 않기로 한 것
     _save(f, r)
     _relay_answer(L, f, r)
-    return {'ok': True, 'id': aid, 'state': 'answered', 'choice': r['choice']}
+    return {'ok': True, 'id': aid, 'state': 'answered', 'choice': r['choice'], 'verified': r.get('verified') is True}
 
 
 def _relay_answer(L, f, r):
+    if r.get('verified') is not True:
+        return
     aid, note = r['id'], r.get('note') or ''
     try:   # 물은 세션이 끝났어도 반영되게 명령 길로도 — 지시서는 비공개 장부, 공개 허브에는 안 씀
         pick = (r['choice'] + '. ' + r['choice_text']) if r.get('choice') else '직접 적음'

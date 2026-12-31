@@ -44,7 +44,7 @@
 | 회사 기록(같은 말씀) | 계획서의 부품 둘 | firm-promises(약속과 결과), firm-strength(이익의 튼튼함), firm-think(회사 기록), firm-front(첫 화면 자료), firm-about(회사 설명). 새 발표나 공시가 있을 때만 AI를 부름 |
 | 멈춰 둔 이음 셋(12/31 17:00 카드에서 「셋 모두 켜기」) | 16:54 석스님 "이제 새로운 뭔가를 하기보다 날카롭게 있는걸 다듬어야 할듯" | fusion-score와 frame-score(옛 판단 채점, AI 안 부름), report-card(report-pick이 고른 5~7편을 아스트라가 끝까지 읽음. 유료 API와 클로드는 쓰지 않게 `CARD_PAID=0`. 밤 신문의 대조를 막지 않게 낮과 초저녁에만 시작) |
 | 금융 노선도(12/30 18:45 "다시 켜자.") | 설명을 지금 코드와 맞추고, 코드가 바뀌면 저절로 따라가기 | finance-map(10분마다 다시 만듦), finance-map-put(화면 자료 놓기), fresh-map(자료 기준일 점검), finance-map-daily(코드나 연결, 앱, 작업이 바뀌면 40분 안쪽 간격으로 아스트라가 맞춤, 볼 것이 없으면 돌지 않음) |
-| 자산관리사(12/30 05:29 "이제 자산관리사 쪽도 업데이트 할거 하자") | 장부, 비중, 성적만. **계좌별 추천, 매매 알림, 협의체, AI 글은 계속 끔** | wealth-book(화면 입력을 장부로), wealth-port-sync(보유가 바뀌면 아래를 깨움), wealth-daily(하루 한 장), wealth-etf-look(ETF 속 구성), wealth-perf(성적과 목표 셈), wealth-duel(지수와 비교), prices-daily(위 셋이 읽는 미국 종가). AI 안 부름 |
+| 자산관리사(12/30 05:29 "이제 자산관리사 쪽도 업데이트 할거 하자") | 장부, 비중, 성적만. **계좌별 추천, 매매 알림, 협의체, AI 글은 계속 끔** | wealth-book(화면 입력을 장부로), wealth-port-sync(보유가 바뀌면 아래를 깨움), wealth-daily(하루 한 장), wealth-etf-look(ETF 속 구성), wealth-perf(성적과 목표 셈), wealth-duel(지수와 비교), wealth-trades(매매기록과 달마다 셈, 1/1 석스님 "내 매매기록 알아서 잘 만들어서 한달마다 피드백 줘"), prices-daily(위 셋이 읽는 미국 종가). AI 안 부름 |
 
 지금 켜 둔 것과 tech-build는 radar-api-card, report-pick, firm-promises, firm-strength, firm-think, firm-about, report-card를 빼고 AI를 부르지 않는다. 작업을 더 켤 때는 이 표와 `core/tools/fin_stop.py`의 KEEP에 이름을 더한다. KEEP에 없으면 `off`를 다시 돌릴 때 함께 꺼진다.
 

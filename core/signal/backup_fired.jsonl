@@ -555,3 +555,4 @@
 {"rel": "core/signal/hq/inbox/20261231-2234-b-결과.md", "at": "2027-01-01T03:13:45+09:00", "app": "hq", "status": "fired", "http": 200}
 {"rel": "core/signal/hq/inbox/20270101-0110-b-결과.md", "at": "2027-01-01T03:13:45+09:00", "app": "hq", "status": "fired", "http": 200}
 {"rel": "core/signal/hq/inbox/20270101-0304-노선도-점검-빠짐.md", "at": "2027-01-01T03:13:45+09:00", "app": "hq", "status": "fired", "http": 200}
+{"rel": "core/b/inbox/20270101-0324-수신기판정-20261231-2205.md", "at": "2027-01-01T07:10:01+09:00", "app": "b", "status": "fired", "http": 200}

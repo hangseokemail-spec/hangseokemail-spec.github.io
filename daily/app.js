@@ -1,4 +1,4 @@
-/* Seoks Daily. 잠긴 판을 받아 그린다. 글과 숫자는 이 저장소에 없고, 로그인 뒤 /api/radar/daily가 준다. */
+/* Seoks Daily. 글과 숫자는 이 저장소에 없고 /api/radar/daily가 준다. 읽기는 누구나(1/1 07:16 석스님 "공개해"), 글마다의 답 칸은 비밀번호를 넣은 기기에만 온다. */
 (() => {
 const $ = s => document.querySelector(s);
 const e = s => String(s ?? '').replace(/%(?=[가-힣])/g, '%\u2060').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
@@ -71,7 +71,7 @@ const story = (a, c, id) => `<article class="story ${c}"><div class="l"><p class
     <div class="text">${a.fig ? `<figure class="lede">${pic(a.fig)}${cap(a.fig)}</figure>` : ''}${a.body.map((s, i) => `<section id="s${i}"><h2>${e(s.h)}</h2>${ps(s.p)}${s.fig ? pic(s.fig) + cap(s.fig) : ''}</section>`).join('')}
     ${a.checks?.length ? `<section class="checks"><h2>숫자와 주장을 따로 확인했습니다</h2>${[['ok', '확인됨'], ['mix', '엇갈림'], ['no', '확인 못 함']].map(([k, t]) => { const L = a.checks.filter(c => c.k === k); return L.length ? `<div class="${k}"><h3>${t}</h3><ul>${L.map(c => `<li>${e(c.t)}</li>`).join('')}</ul></div>` : ''; }).join('')}</section>` : ''}
     ${a.con ? `<section class="con"><h2>이 답이 틀릴 수 있는 이유</h2>${ps([a.con].flat())}</section>` : ''}
-    ${a.next?.length ? `<section><h2>다음에 볼 날</h2><ul class="days">${a.next.map(x => `<li><b>${e(md(x.d))}</b><span>${e(x.t)}</span></li>`).join('')}</ul></section>` : ''}${srcs(a.src)}${SAY ? `<section class="say" data-id="${id}"${SAY[id]?.ok ? ' data-ok' : ''}>${said(id)}</section>` : ''}</div></article>`;
+    ${a.next?.length ? `<section><h2>다음에 볼 날</h2><ul class="days">${a.next.map(x => `<li><b>${e(md(x.d))}</b><span>${e(x.t)}</span></li>`).join('')}</ul></section>` : ''}${srcs(a.src)}${SAY ? `<section class="say" data-id="${id}"${SAY[id]?.ok ? ' data-ok' : ''}>${said(id)}</section>` : was() ? '<section class="say"><p class="how"><a href="#login">비밀번호를 넣으면 「올리기」와 「고칠 곳」이 나옵니다</a></p></section>' : ''}</div></article>`;
 
 /* 글마다 석스님의 답(12/31 "내가 오케이 할 때 등록하면 됨.. 각 글별로"). 기사는 올리기와 고칠 곳, 리서치는 고칠 곳만 */
 // 적던 글은 보낼 때까지 이 기기에 둔다. 다른 글에 다녀오거나 다시 열어도 남는다
@@ -106,7 +106,7 @@ const V = {
     // 이름표: 나누는 기준은 core/daily/indic.py의 side()에 있다
     const tag = [['부담', '주식에 부담', 'bad'], ['가운데', '가운데', ''], ['안심', '한숨 돌림', '']].map(([k, t, c]) => { const L = x.cards.filter(v => v.side === k); return L.length ? `<div class="${c}"><b>${t}</b><p>${L.map(v => `<span>${e(v.n)}</span>`).join('')}</p></div>` : ''; }).join('');
     return `<div class="ind"><div class="sum"><div><h1>${e(x.h)}</h1><div class="tag">${tag}</div></div><dl>${x.sum.map(o => `<div><dt>${e(o.k)}</dt><dd><p>${e(o.t)}</p></dd></div>`).join('')}</dl></div>
-    <div class="cards">${x.cards.map(c => `<div class="card"><h2>${e(c.n)}</h2><div>${big(c)}</div><p class="chg" data-textfit="off">${d(c)} <span class="cap${late(c) ? ' old' : ''}">${e(md(c.date))}${late(c) ? ' 기준' : ''}</span></p>${pic({ pts: c.hist, mini: 1, rule: { vix: { v: 20, t: '20' }, fg: [{ v: 25, t: '25' }, { v: 75, t: '75' }] }[c.id], dom: c.id === 'fg' ? [0, 100] : null, dp: c.dp, t: `${c.n}, ${md(c.hist[0]?.[0] || c.date)}부터` })}<p class="cap from" data-textfit="off">${c.hist.length > 1 ? `${e(md(c.hist[0][0]))}부터${weeks(c) < 16 ? `<b class="old"> ${weeks(c)}주치</b>` : ''}` : ''}</p>${c.now ? `<h3>${e(c.now)}</h3>` : ''}<p>${e(c.why)}</p></div>`).join('')}</div>
+    <div class="cards">${x.cards.map(c => `<div class="card"><h2>${e(c.n)}</h2><div>${big(c)}</div><p class="chg" data-textfit="off">${d(c)} <span class="cap${late(c) ? ' old' : ''}">${e(md(c.date))}${late(c) ? ' 기준' : ''}</span></p>${pic({ pts: c.hist, mini: 1, rule: { vix: { v: 20, t: '20' }, fg: [{ v: 25, t: '25' }, { v: 75, t: '75' }] }[c.id], dom: c.id === 'fg' ? [0, 100] : null, dp: c.dp, t: `${c.n}, ${md(c.hist[0]?.[0] || c.date)}부터` })}<p class="cap from" data-textfit="off">${c.hist.length > 1 ? `${e(md(c.hist[0][0]))}부터${{ hy: ', ICE BofA, FRED', usd: ', ICE', fg: ', CNN', vix: ', Cboe' }[c.id] || ''}${weeks(c) < 16 ? `<b class="old"> ${weeks(c)}주치</b>` : ''}` : ''}</p>${c.now ? `<h3>${e(c.now)}</h3>` : ''}<p>${e(c.why)}</p></div>`).join('')}</div>
     <div class="rows"><div><h2>방금 나온 숫자</h2>${x.out.length ? `<ul class="days">${x.out.map(o => `<li><b>${e(md(o.d))}</b><span>${e(o.t)}</span></li>`).join('')}</ul>` : `<p>${e(x.none || '오늘은 새로 나온 큰 지표가 없다.')}</p>`}</div><div><h2>곧 나올 숫자</h2><ul class="days two">${x.ahead.map(o => `<li><b>${e(md(o.d))}</b><span>${e(o.t)}</span></li>`).join('')}</ul></div></div></div>`;
   },
 };
@@ -137,18 +137,22 @@ const door = window.SeoksDoor.keep({ open: () => load(), paint(s, say, busy) {
   $('#how').innerHTML = busy; $('#how').hidden = !busy; $('#gate button').textContent = busy ? '지금 다시 열기' : '열기'; $('#gmsg').textContent = say;
   if (s === 'soon') { $('#gate label').hidden = $('#pw').hidden = $('#gate button').hidden = true; $('#how').hidden = false; $('#how').textContent = '첫 호를 만들고 있습니다. 1월 1일 아침 7시에 열립니다.'; }
 } });
+// 답 칸을 쓰던 기기에서 잠금이 풀리면, 그 기기에만 다시 들어가는 길을 보인다
+const MINE = 'seoks-daily-mine', was = () => { try { return localStorage.getItem(MINE) === '1'; } catch { return false; } };
+function mine() { if (SAY) try { localStorage.setItem(MINE, '1'); } catch { /* 저장이 막힌 기기 */ } }
 async function load() {
   if (window.DAILY) { SAY = {}; return show(window.DAILY); }
   let r; try { r = await fetch('/api/radar/daily', { cache: 'no-store', signal: AbortSignal.timeout(20000) }); } catch { return door.at(navigator.onLine === false ? 'net' : 'busy'); }
-  if (r.status === 401) return door.at('lock');
+  if (r.status === 401) return door.at('lock');   // 서버가 옛 코드일 때
   const j = await r.json().catch(() => null);
   if (j?.soon) return door.at('soon');
   if (!r.ok || !j?.daily) return door.at('busy');
-  $('#pw').value = ''; SAY = j.say || null; show(j.daily);
+  $('#pw').value = ''; SAY = j.say || null; mine(); show(j.daily);
+  if (location.hash === '#login' && !SAY) door.at('lock');
 }
 $('#gate').addEventListener('submit', async x => { x.preventDefault(); const b = $('#gate button'); b.disabled = true; await door.push($('#pw').value); b.disabled = false; });
-addEventListener('hashchange', go);
+addEventListener('hashchange', () => location.hash === '#login' && !SAY && D ? door.at('lock') : ($('#app').hidden && D && ($('#gate').hidden = true, $('#app').hidden = false), go()));
 load();
 /* 열어 둔 채 다음 날이 되면 새 판을 저절로 받는다 */
-document.addEventListener('visibilitychange', async () => { if (document.hidden || !D || window.DAILY || $('.say textarea')?.value) return; try { const r = await fetch('/api/radar/daily', { cache: 'no-store' }); if (r.status === 401) return door.at('lock'); const j = r.ok && await r.json(); if (j?.daily && JSON.stringify([j.daily, j.say || null]) !== JSON.stringify([D, SAY])) { SAY = j.say || null; show(j.daily); } } catch { /* 다음에 볼 때 다시 */ } });
+document.addEventListener('visibilitychange', async () => { if (document.hidden || !D || window.DAILY || $('.say textarea')?.value) return; try { const r = await fetch('/api/radar/daily', { cache: 'no-store' }); if (r.status === 401 || !$('#gate').hidden) return; const j = r.ok && await r.json(); if (j?.daily && JSON.stringify([j.daily, j.say || null]) !== JSON.stringify([D, SAY])) { SAY = j.say || null; show(j.daily); } } catch { /* 다음에 볼 때 다시 */ } });
 })();

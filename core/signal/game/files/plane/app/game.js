@@ -259,7 +259,7 @@ function think(b, dt) {
   }
 }
 function tick(dt) {
-  S.t += dt; S.sway += dt; if (S.mode === 'play' && !S.win && !S.bossDone) S.clk += dt; { const n = points(); S.pt = n - S.pt < 2 ? n : S.pt + (n - S.pt) * Math.min(1, dt * 9) }
+  S.t += dt; S.sway += dt; if (S.mode === 'play' && !S.win && !(S.lv >= 0 && S.bossDone)) S.clk += dt; { const n = points(); S.pt = n - S.pt < 2 ? n : S.pt + (n - S.pt) * Math.min(1, dt * 9) }
   if (S.stop > 0) { S.stop -= dt; S.shake = Math.max(0, S.shake - dt * 1.5); return }
   let k = S.slow > 0 ? .35 : 1; S.slow = Math.max(0, S.slow - dt); const real = dt; dt *= k;
   S.shake = Math.max(0, S.shake - real * 2.6); S.flash = Math.max(0, S.flash - real * 3); S.sq += (1 - S.sq) * Math.min(1, real * 9); S.zoom = Math.max(0, S.zoom - real * 4.5); for (const q of S.sparks) q.t += real; S.sparks = S.sparks.filter(q => q.t < .11).slice(-7);
