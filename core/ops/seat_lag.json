@@ -1,62 +1,68 @@
 {
- "at": "2026-12-31T10:01+09:00",
+ "at": "2026-12-31T10:11+09:00",
  "state": "고장",
  "warn_min": 30,
  "alarm_min": 45,
- "waiting": 11,
+ "waiting": 14,
  "late": [
   {
    "job": "agy-usage",
    "why": "cron",
    "since": "2026-12-31T08:47+09:00",
-   "min": 74
+   "min": 84
   },
   {
    "job": "agent-tasks",
    "why": "cron",
    "since": "2026-12-31T09:30+09:00",
-   "min": 31
+   "min": 41
   },
   {
    "job": "peer-model-watch",
    "why": "cron",
    "since": "2026-12-31T09:30+09:00",
-   "min": 31
+   "min": 41
   },
   {
    "job": "search-index",
    "why": "cron",
    "since": "2026-12-31T09:30+09:00",
-   "min": 31
+   "min": 41
   },
   {
    "job": "yf-est",
    "why": "cron",
    "since": "2026-12-31T09:30+09:00",
-   "min": 31
+   "min": 41
   },
   {
    "job": "radar-yf",
    "why": "cron",
    "since": "2026-12-31T09:30+09:00",
-   "min": 31
+   "min": 41
   },
   {
    "job": "fin-read",
    "why": "cron",
    "since": "2026-12-31T09:30+09:00",
-   "min": 31
+   "min": 41
   },
   {
    "job": "firm-story",
    "why": "cron",
    "since": "2026-12-31T09:30+09:00",
-   "min": 31
+   "min": 41
   },
   {
    "job": "backup-repos",
    "why": "cron",
    "since": "2026-12-31T09:30+09:00",
+   "min": 41
+  },
+  {
+   "job": "rise-relay",
+   "why": "cron",
+   "since": "2026-12-31T09:40+09:00",
    "min": 31
   }
  ],
