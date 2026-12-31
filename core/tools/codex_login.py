@@ -144,8 +144,8 @@ def login(acc):
         p.kill()
         tg(f'GPT 계정 {acc.upper()} 로그인 주소를 못 받았어요 — Codex CLI가 --device-auth를 지원하는지 확인 필요(막힘).', False)
         return False
-    tg(f'GPT 계정 {acc.upper()} 연결: {url} 을 새 GPT 계정으로 로그인한 브라우저에서 열고' + (f' 코드 {code} 입력' if code else ' 승인') +
-       ' — 15분 안에. 끝나면 A 사용량이 떨어질 때 B가 바로 이어서 해요.', True)
+    tg(f'종류: 승인\n열쇠: gpt-login-{acc}-{now():%m%d%H%M}\n무엇: GPT 계정 {acc.upper()}에 로그인하기(15분 안에)\n왜: 서버가 이 GPT 계정을 쓰려면 로그인이 한 번 필요합니다.\n승인하면: 한 계정의 사용량이 떨어져도 다른 계정이 이어서 합니다.\n'
+       f'추천: 하시기. 시간이 지나면 이 코드는 쓸 수 없게 됩니다.\n하는 곳: 그 GPT 계정으로 로그인한 브라우저에서 {url} 을 열고 ' + (f'코드 {code} 를 넣어 주세요.' if code else '승인을 눌러 주세요.'), True)
     try:
         p.wait(timeout=WAIT_S)
     except subprocess.TimeoutExpired:

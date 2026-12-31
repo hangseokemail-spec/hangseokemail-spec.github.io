@@ -1,13 +1,13 @@
 {
  "key": "gate-home-home-desktop-knu9eat-fast",
  "by": "home-desktop-knu9eat",
- "at": "2026-12-31T11:06:13+09:00",
- "until": "2026-12-31T11:56:13+09:00",
+ "at": "2026-12-31T15:50:45+09:00",
+ "until": "2026-12-31T16:40:45+09:00",
  "lane": "fast",
- "run": "d76bd987-1798682769",
- "sha": "d76bd987da71",
- "ct": 1798682750,
+ "run": "0be73e72-1798699838",
+ "sha": "0be73e72e12f",
+ "ct": 1798699828,
  "apps": {
-  "tech": "92b4bbadac5e0f09"
+  "tech": "8cc3b759f151624d"
  }
 }

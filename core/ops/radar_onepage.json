@@ -1,5 +1,5 @@
 {
- "at": "2026-12-30T14:58+09:00",
+ "at": "2026-12-31T15:03+09:00",
  "companies": [
   "ALNY",
   "CAT",
@@ -13,21 +13,38 @@
   "SHOP"
  ],
  "companies_100": [
-  "AAPL",
   "ABBV",
-  "ABT",
-  "ADI"
+  "AMAT",
+  "AMD",
+  "AMGN"
  ],
- "pages": 544,
+ "pages": 590,
  "last": "SHOP",
- "last_co": "ADI",
+ "last_co": "AMGN",
  "bad": [
   {
-   "t": "ABBV",
-   "co": 1,
-   "size": "노트북 1366×650",
-   "at": "",
-   "what": "열지 못함 TimeoutError"
+   "t": "CGNX",
+   "size": "PC 1366×650",
+   "at": "p3",
+   "what": "칸 안 스크롤 c 26"
+  },
+  {
+   "t": "GEV",
+   "size": "PC 1366×650",
+   "at": "p3",
+   "what": "칸 안 스크롤 c 26"
+  },
+  {
+   "t": "NOW",
+   "size": "PC 1366×650",
+   "at": "p3",
+   "what": "칸 안 스크롤 c 26"
+  },
+  {
+   "t": "SHOP",
+   "size": "PC 1366×650",
+   "at": "p3",
+   "what": "칸 안 스크롤 c 25"
   }
  ]
 }

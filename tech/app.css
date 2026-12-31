@@ -12,6 +12,7 @@ header{display:flex;align-items:center;gap:var(--space-4);height:60px;padding:0 
 header h1{font-size:22px;letter-spacing:-.02em;margin:0;white-space:nowrap}
 .home{color:var(--mute);text-decoration:none;font-size:14px;white-space:nowrap}
 #asof{margin-left:auto;color:var(--mute);font-size:14px;white-space:nowrap}
+.sec{color:var(--ink);font-size:15px;font-weight:600;line-height:44px;padding:0 var(--space-2);white-space:nowrap;text-underline-offset:5px}
 #open{display:none}
 #app{display:grid;grid-template-columns:336px minmax(0,1fr);height:calc(100dvh - 60px);min-height:640px}
 #side{display:flex;flex-direction:column;min-height:0;border-right:1px solid var(--line);padding:var(--space-4) 0 0}
@@ -177,7 +178,9 @@ main{min-height:0;min-width:0;overflow-y:auto;padding:var(--space-4) var(--space
  #notes button{font-size:14px}
 }
 @media(max-width:380px){
- header{padding:0 8px;gap:6px}header h1{font-size:18px}#open{padding:0 7px}
+ header{padding:0 8px;gap:6px}header h1{font-size:18px}#open{padding:0 7px}.sec{font-size:14px;padding:0 2px}
  .seg{gap:0}.seg button{padding:0 3px}#ind{padding:0 4px}.bar{gap:0 2px}
  main{padding:12px}
 }
+/* 섹터에서 들어오면 「이전」 단추가 붙어 휴대폰 머리줄이 넘친다 */
+@media(max-width:600px){header:has(.sk-prev[href]) h1{display:none}#open{margin-left:auto}}

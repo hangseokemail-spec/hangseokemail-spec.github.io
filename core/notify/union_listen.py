@@ -281,12 +281,12 @@ def do_picks(a, chat_id, picks):
         try:
             r = apply_pick(a, aid, k)
             if r.get('again'):
-                line = f"✓ 승인 {R.ask_short(aid)} · 이미 {r.get('choice') or '답'}(으)로 정해져 있어 그대로 둡니다"
+                line = f"✓ 승인 {aid[-6:]} · 이미 {r.get('choice') or '답'}(으)로 정해져 있어 그대로 둡니다"
             else:
-                line = f"✓ 승인 {R.ask_short(aid)} · {k} 적용했어요. 여쭤본 AI에게도 전했어요"
+                line = f"✓ 승인 {aid[-6:]} · {k} 적용했어요. 여쭤본 AI에게도 전했어요"
             done.append({'id': aid, 'k': k, 'ok': True})
         except Exception as e:  # noqa: BLE001
-            line = f"승인 적용 못 함({R.ask_short(aid)} {k}): {R.mask(str(e))[:120]} — 다시 눌러 주시면 한 번 더 해 볼게요"
+            line = f"승인 적용 못 함({aid[-6:]} {k}): {R.mask(str(e))[:120]} — 다시 눌러 주시면 한 번 더 해 볼게요"
             done.append({'id': aid, 'k': k, 'ok': False, 'err': R.mask(str(e))[:160]})
         if not a.dry:
             R.bot('sendMessage', chat_id=chat_id, text=line, reply_to_message_id=m['id'], disable_web_page_preview='true')

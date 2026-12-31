@@ -15,6 +15,7 @@
     },
     "fred.stlouisfed.org/graph/fredgraph.csv": {
       "core/data/macro_us.py": "feed-macro가 받지 않는 계열. 역레포는 장부에서 읽음",
+      "core/daily/flow.py": "Seoks Daily 유동성 탭. 2009년부터의 지준과 허브에 없는 SOFR, IORB, 현금, 해외 예치를 그때만 읽음. daily-put은 끼우기만 하고 부르지 않음",
       "core/tools/late_fill.py": "예비. 늦게 올라온 값을 장부에 메움",
       "core/brief/tools/numfill.py": "시험 자료를 만들 때만",
       "stock/tools/fetch_data.py": "환율의 옛 기록을 처음 채울 때만"
