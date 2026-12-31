@@ -62,14 +62,16 @@ window.WRFuel = (() => {
   function fit() {
     const bar = document.querySelector('#bar'), f = bar?.querySelector('#fuel');
     if (!f) return;
-    bar.dataset.lv = 0;
+    bar.dataset.lv = bar.dataset.api = 0;
     if (getComputedStyle(bar).flexWrap === 'wrap') return;
     const over = () => {
       const right = f.getBoundingClientRect().right;
       return f.scrollWidth > f.clientWidth || right > f.parentElement.getBoundingClientRect().right || bar.scrollWidth > bar.clientWidth
         || [...f.children].some(item => item.getBoundingClientRect().right > right);
     };
-    for (let n = 1; n <= 7 && over(); n++) bar.dataset.lv = n;
+    const shrink = () => { for (let n = 0; n <= 7; n++) { bar.dataset.lv = n; if (!over()) return true; } };
+    // 그래도 모자라면 API 칸에 먼저 쓸 키 하나만 두고(1), 그다음 API 글자와 칸 사이를 줄인다(2). 나머지 키는 누르면 자세히 보기에 있다
+    for (let n = 0; n <= 2 && !shrink(); n++) if (n < 2) bar.dataset.api = n + 1;
   }
   // 날씨가 나중에 들어오면 창 너비가 그대로여도 사용량 자리가 좁아진다.
   const teams = document.querySelector('#bteams');
