@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 """상황실 「석스님이 하실 일」에 한 줄 더하고 지우기(12/30). 서버는 프로젝트 스레드가 석스님을 기다리는지 볼 수 없어, 기다리는 스레드가 스스로 적는다.
 
-  python3 core/workroom/todo.py add <번호> "석스님이 하실 일 한 줄" [--url https://... 또는 --where "어디서 하는지"] [--check key:openai]
+  python3 core/workroom/todo.py add <번호> "석스님이 하실 일 한 줄" --why "왜 필요한지" --then "하시면 달라지는 것" --rec "우리 추천" [--url https://... 또는 --where "어디서 하는지"] [--check key:openai]
+                                             새 번호면 석스님 텔레그램에도 이 내용이 바로 간다(core/notify/gate.py, 12/31). 그래서 셋을 꼭 적는다.
                                              같은 번호면 고쳐 쓴다. --keep-at을 붙이면 처음 적은 시각을 지킨다.
   python3 core/workroom/todo.py done <번호>     석스님이 하셨거나 필요 없어졌을 때
   python3 core/workroom/todo.py list
@@ -21,14 +22,14 @@ REPO, F = 'hangseokemail-spec/seoks-ledger', 'command/workroom/todo.json'
 ABOUT = '상황실 「석스님이 하실 일」. 허브 core/workroom/todo.py로 고친다'
 
 
-def edit(items, cmd, i, t=None, url=None, at='', where=None, check=None, keep_at=False):
+def edit(items, cmd, i, t=None, url=None, at='', where=None, check=None, keep_at=False, more=None):
     """목록에서 번호 i를 더하거나(고쳐 쓰거나) 지운 새 목록. 고쳐 써도 자리는 그대로."""
     if cmd == 'done':
         return [x for x in items if x.get('id') != i]
     old = next((x for x in items if x.get('id') == i), None)
     if keep_at and old and old.get('at'):
         at = old['at']
-    new = {'id': i, 't': t, **({'url': url} if url else {}), **({'where': where} if where else {}), **({'check': check} if check else {}), 'at': at}
+    new = {'id': i, 't': t, **({'url': url} if url else {}), **({'where': where} if where else {}), **({'check': check} if check else {}), **(more or {}), 'at': at}
     return [new if x.get('id') == i else x for x in items] if old else items + [new]
 
 
@@ -47,7 +48,7 @@ def once(a, d):
         old = json.load(f).get('items') or []
     if a.cmd == 'list':
         return '\n'.join(f"{x['id']}  {x['t']}  ({x['at'][5:16]})" for x in old) or '없음'
-    new = edit(old, a.cmd, a.id, a.text, a.url, dt.datetime.now(dt.timezone(dt.timedelta(hours=9))).isoformat(timespec='seconds'), a.where, a.check, a.keep_at)
+    new = edit(old, a.cmd, a.id, a.text, a.url, dt.datetime.now(dt.timezone(dt.timedelta(hours=9))).isoformat(timespec='seconds'), a.where, a.check, a.keep_at, {k: v for k, v in (('why', a.why), ('then', a.then), ('rec', a.rec)) if v})
     if new == old:
         return '바뀐 것 없음'
     with open(p, 'w', encoding='utf-8') as f:
@@ -63,6 +64,7 @@ def once(a, d):
 def main():
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     p.add_argument('cmd', choices=['add', 'done', 'list', 'selftest']); p.add_argument('id', nargs='?'); p.add_argument('text', nargs='?'); p.add_argument('--url'); p.add_argument('--where'); p.add_argument('--check')
+    p.add_argument('--why'); p.add_argument('--then'); p.add_argument('--rec')
     p.add_argument('--keep-at', action='store_true', help='같은 번호를 고쳐 쓸 때 처음 적은 시각 유지')
     a = p.parse_args()
     if a.cmd == 'selftest':
@@ -74,6 +76,8 @@ def main():
         return print('통과')
     if a.cmd == 'add' and not (a.id and a.text and len(a.text) <= 80 and re.search('[가-힣]', a.text)) or a.cmd == 'done' and not a.id:
         p.error('add는 번호와 80자 안의 우리말 한 줄, done은 번호가 필요합니다')
+    if a.cmd == 'add' and not (a.why and a.then and a.rec):
+        p.error('add에는 --why, --then, --rec이 필요합니다. 석스님 텔레그램에 그대로 가는 글입니다(12/31 "링크만 보내지 말고 내용을 알려줘")')
     if a.check and not re.fullmatch(r'key:[\w-]+|wealth(:[a-z,]+)?|ask:[\w-]+', a.check):
         p.error('check는 key:<번호>, wealth, wealth:one,council, ask:<번호> 가운데 하나')
     if a.url and not a.url.startswith('https://'):

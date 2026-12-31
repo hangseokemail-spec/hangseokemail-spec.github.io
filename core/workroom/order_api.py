@@ -221,6 +221,21 @@ def _ts(x):
         return None
 
 
+def _notes(L, nowt):
+    """텔레그램에 보내지 않는 알림(core/notify/gate.py note, 12/31). 하루 안의 것을 상황실 대화 줄에 섞는다."""
+    out = []
+    try:
+        with open(os.path.join(_dir(L), 'notes.jsonl'), encoding='utf-8') as f:
+            for r in f.read().splitlines()[-60:]:
+                r = json.loads(r)
+                t = _ts(r.get('at'))
+                if t and r.get('text') and 0 <= (nowt - t).total_seconds() + 60 < 86400:
+                    out.append({'at': t.isoformat(timespec='minutes'), 'who': '알림', 'text': str(r['text'])[:600]})
+    except (OSError, ValueError):
+        pass
+    return out
+
+
 def overlay(L, st):
     nowt = datetime.now(KST)
     jm = _jobmap()
@@ -329,6 +344,7 @@ def overlay(L, st):
         c_ = mem.get('ca')
         if not c_ or (c_.get('state') not in ('work', 'meet') and L_.get('state') in ('work', 'meet')):
             mem['ca'] = dict(L_, src='대장(A 듀엣) — ' + str(L_.get('src') or ''))
+    ev += _notes(L, nowt)
     for e in ev:
         if e.get('who') == 'lead':
             e['who'] = 'ca'
@@ -1166,7 +1182,7 @@ def ask(L, body, ip=''):
         raise Reject('키·비밀번호로 보이는 글은 받지 않음')
     sid = re.sub(r'[^0-9A-Za-z_-]', '', str(body.get('sid') or ''))[-8:]
     aid = f'{now:%Y%m%d-%H%M%S}-{secrets.token_hex(3)}'
-    rec = {'id': aid, 'at': now.isoformat(timespec='seconds'), 'who': who, 'sid': sid, 'project': proj, 'q': q, 'why': why,
+    rec = {'id': aid, 'at': now.isoformat(timespec='seconds'), 'who': who, 'sid': sid, 'project': proj, 'q': q, 'why': why, 'then': _clean(body.get('then'), 300),
            'options': opts, 'thread': thread, 'model': _model(body.get('model')), 'state': 'open'}
     _save(os.path.join(_adir(L), aid + '.json'), rec)
     push_ask(L, rec)

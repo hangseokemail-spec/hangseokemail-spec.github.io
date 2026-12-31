@@ -1,4 +1,4 @@
-# 기술적 분석
+# 지금 사?
 
 화면 이름은 `index.html`의 `<title>` 한 곳에서 바꾼다. 회사 주소는 `/tech/#NVDA`처럼 쓴다.
 
@@ -19,9 +19,15 @@
 
 `engine.py`에서 모든 지표를 계산한다. `d`는 최근 252거래일, `w`는 260주다. 기존 지표는 `i`, 새 지표는 `delta`에 있다. 첫 수는 배율이다. 뒤의 정수를 차례로 더해 배율로 나눈다. 빈 날은 합계를 바꾸지 않는다.
 
+`er`은 실적 발표다. `p`는 지난 여덟 번의 발표일, 처음 반응한 거래일, 그날 시가와 종가가 전날 종가에서 움직인 %다. 발표일은 `core/data/earn_days.json`(SEC 접수 시각), 다음 예정일은 `core/data/earnings_cal*.json`에서 읽는다. 네 번이 안 되는 회사와 6-K를 내는 외국 회사는 그 자리에 미너비니 조건을 그대로 둔다. 이번 주 볼 회사는 `core/data/gap.json`의 `week`를 레이더와 함께 읽는다.
+
 ## 시험
 
 * `python3 tech/tests/test_engine.py`로 공식과 공개 예제, 앞뒤 날짜, 종가 대조를 확인한다.
 * `python3 tech/tests/test_examples.py Default.csv`로 [추가 예제](https://github.com/facioquo/stock-indicators-python/tree/main/tests)와 [공개 일봉](https://raw.githubusercontent.com/facioquo/stock-indicators-python/main/test_data/quotes/Default.csv)을 대조한다. VWAP은 [분봉](https://raw.githubusercontent.com/facioquo/stock-indicators-python/main/test_data/quotes/Intraday.csv) 첫 두 줄을 쓴다.
 * `node tech/tests/test_screen.js`로 차트와 설명을 확인한다. 실제 화면 배치는 `node core/ui/gate/gate.js tech --max 14 --part 1/4`부터 `4/4`까지 따로 본다.
 * 스타일이나 스크립트가 바뀌면 `index.html`의 버전도 올린다.
+
+## 사고팔 계획(12/31)
+비밀번호 없이(12/31 22:56 석스님) `plan.js`와 `plan.css`가 계획 화면을 먼저 보인다. 첫 화면은 「사」 여섯, 「말아」 여섯 카드와 더 보기, 카드를 누르면 회사 화면(`#MSFT`)이다. 값은 `/api/radar/plan`에서만 오고 서버 작업 tech-watch가 놓는다. 셈과 근거는 비공개 장부 `future/signal/plan/README.md`. 회사별 값과 조건은 이 저장소에 적지 않는다. 내보낼 칸은 `core/radar/plan_pub.py`가 이름으로 고르고, 적지 않은 칸은 나가지 않는다. 자료를 못 받으면 지금까지의 차트가 뜬다. 석스님 말씀이 있을 때까지 검색에는 걸리지 않게 둔다(noindex).
+색의 뜻은 하나씩: 초록은 사는 값, 빨강은 번 때, 파랑은 잃은 때, 남색은 팔 때, 회색은 참고.

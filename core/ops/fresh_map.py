@@ -284,6 +284,19 @@ def job_state(root, hub, name):
     return best, streak
 
 
+def job_failed(root, hub, name):
+    """마지막 회차가 실패였나. 앞 회차가 빈손으로 성공해 둔 시각이 있어도 가려지지 않게(작업표 fail_is_late)."""
+    got = []
+    for p in glob.glob(os.path.join(root, 'state', 'state-*.json')) if root else []:
+        js = (((jload(p, {}) or {}).get('jobs') or {}).get(name)) or {}
+        if js.get('last_end'):
+            got.append((ts(js['last_end']), js.get('last_status')))
+    if not got:
+        js = (((jload(os.path.join(hub, 'core', 'ops', 'runner_status.json'), {}) or {}).get('jobs') or {}).get(name)) or {}
+        got = [(None, js.get('last_status'))]
+    return max(got, key=lambda g: g[0])[1] in ('fail', 'oom')
+
+
 def pool_last(name):
     try:
         import ledger  # noqa — core/data
@@ -348,6 +361,8 @@ def check_one(c, hub, ledger, root, now):
             r.update(state='고장', why=f"{c['n']}: 작업 {c['j']}가 {streak}번 잇달아 실패")
         elif not last:
             r.update(state='모름', why=f"{c['n']}: 작업 {c['j']} 성공 기록을 못 찾음")
+        elif (jobs_of(hub).get(c['j']) or {}).get('fail_is_late') and job_failed(root, hub, c['j']):
+            r.update(state='늦음', why=f"{c['n']}: 작업 {c['j']}의 마지막 회차가 실패(빈손)", plain=f"{c['n']}{josa(c['n'], '이', '가')} 마지막 회차에서 실패했습니다.")
         else:
             a = (now - last).total_seconds() / 3600
             r.update(state=age_state(a, c['age_h']), why=f"{c['n']}: 마지막 성공 {fmt_age(a)} 전(한도 {fmt_age(c['age_h'])})")
@@ -419,6 +434,18 @@ def check_one(c, hub, ledger, root, now):
     if a > c['age_h'] and c.get('jb') and resting(jobs_of(hub).get(c['jb']), t, now):   # 12/27: 주말에 돌 차례가 없는 판을 늦었다고 하던 것
         return dict(r, state='정상', why=f"{c['n']}: {fmt_age(a)} 전, 그 뒤로 돌 차례가 없었음(작업표 요일)")
     return dict(r, state=age_state(a, c['age_h']), why=f"{c['n']}: {fmt_age(max(a, 0))} 전(한도 {fmt_age(c['age_h'])})")
+
+
+def grown(ledger, hub):
+    """저절로 생긴 노선도 칸(core/map/auto.py가 만든 새 앱)의 점검. 손으로 적은 SPEC에 없으면 그 칸을 만드는 작업이 제때 성공했는지를 본다."""
+    out = {}
+    for n in (jload(os.path.join(ledger, 'finance-map', 'map.json'), {}) or {}).get('nodes') or [] if ledger else []:
+        if n.get('by') != 'auto' or n['id'] in SPEC:
+            continue
+        J = [r[0] for r in n.get('run') or [] if jobs_of(hub).get(r[0], {}).get('enabled', True) and r[0] in jobs_of(hub)]
+        J = [j for j in J if jobs_of(hub)[j].get('cron')] or J     # 정해진 때가 없는 작업은 잇단 실패만 잡힌다
+        out[n['id']] = [dict(n=f"{n['name']} 만들기", j=j, age_h=30 if jobs_of(hub)[j].get('cron') else 366 * 24) for j in J[:3]]
+    return out
 
 
 def sweep(hub, ledger, root, now, spec=SPEC):
@@ -620,7 +647,7 @@ def main():
     ledger = opt('--ledger') or os.environ.get('LEDGER_DIR')
     root = opt('--root', os.environ.get('RUNNER_ROOT', ''))
     now = dt.datetime.fromisoformat(opt('--now')).astimezone(KST) if opt('--now') else dt.datetime.now(KST)
-    items = sweep(hub, ledger, root, now)
+    items = sweep(hub, ledger, root, now, {**SPEC, **grown(ledger, hub)})
     at = now.isoformat(timespec='minutes')
     n = {s: sum(1 for x in items if x['state'] == s) for s in RANK}
     if mode == 'run':

@@ -452,6 +452,8 @@ dialog,#main{word-break:keep-all}
 #pb .an .sw{max-width:100%;flex-wrap:wrap}
 #pb .an .sw button{padding:0 7px;margin-top:0}
 #pb .an .lf.editing{grid-template-columns:minmax(0,1fr);grid-template-rows:auto auto minmax(0,1fr)!important;align-content:start}
+.edit-btn{flex:none;display:inline-flex;align-items:center;min-height:44px;padding:0 16px;border:1px solid var(--ink);border-radius:8px;background:#fff;color:var(--ink);font-size:calc(16px*var(--z));font-weight:700;white-space:nowrap}
+#pb .an .hd .edit-btn{margin-left:auto}#pb .say small .edit-btn{margin-left:12px}#pb .an .hd{align-items:center}
 .edit-scroll{min-height:0;overflow:auto;overscroll-behavior:contain;scroll-padding-top:38px}
 .edit-grid{table-layout:fixed;border-collapse:separate;border-spacing:0}
 .edit-grid th,.edit-grid td{padding:3px 4px;text-align:right;border-bottom:1px solid var(--hair);white-space:normal;overflow-wrap:anywhere}
@@ -462,7 +464,7 @@ dialog,#main{word-break:keep-all}
 .edit-grid th:last-child{width:28%}
 .edit-grid td:last-child{padding-right:0}
 .edit-grid small{display:block;font-weight:400}
-.edit-grid button,.edit-msg button,.edit-open{min-height:44px;min-width:44px;font-weight:600}
+.edit-grid button,.edit-msg button{min-height:44px;min-width:44px;font-weight:600}
 .edit-grid [data-cell]{width:100%;text-align:right;overflow-wrap:anywhere;text-decoration:underline;text-decoration-color:#bdb8b0;text-decoration-thickness:1px;text-underline-offset:5px}
 .edit-grid [data-cell]:hover,.edit-grid tr:focus-within td{background:#f5f3ef}
 .edit-grid [aria-busy],.edit-msg [aria-busy]{opacity:.4}
@@ -470,8 +472,8 @@ dialog,#main{word-break:keep-all}
 #pb .edit-grid input[type=search]{text-align:left}
 .edit-msg{display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:calc(15px*var(--z));overflow-wrap:anywhere}
 .edit-msg:not(:empty){min-height:44px;border-bottom:1px solid var(--hair)}
-.edit-msg button,.edit-open,.edit-actions button,.edit-add button{flex:none;text-decoration:underline;text-underline-offset:4px}
-.edit-open,.edit-actions button{margin-left:12px}
+.edit-msg button,.edit-actions button,.edit-add button{flex:none;text-decoration:underline;text-underline-offset:4px}
+.edit-actions button{margin-left:12px}
 .edit-actions .remove{color:var(--sell)}
 .edit-actions button:first-of-type{margin-left:0}
 .edit-actions td,.edit-grid .edit-add{padding:5px 0}
@@ -492,7 +494,9 @@ dialog,#main{word-break:keep-all}
  .edit-scroll{max-height:65dvh}
 }
 @media(max-width:640px){
- #pb .an .sw{width:100%;justify-content:space-between}
+ #pb .an .hd .edit-btn{order:0}
+ #pb .has-edit .say h1,#pb .has-edit .say .lead{display:none}
+ #pb .an .sw{order:1;width:100%;justify-content:space-between}
  #pb .an .sw button{padding-inline:3px}
  #pb .edit-grid td{font-size:14px!important;padding-inline:2px}
  #pb .edit-grid small{font-size:12px!important}

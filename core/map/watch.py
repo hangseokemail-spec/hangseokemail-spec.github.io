@@ -27,7 +27,8 @@ WHERE = [('ports', r'core/wealth/ports|core/wealth/break_rules'), ('alert', r'co
          ('radar', r'(core/)?radar/'), ('research', r'core/reports/|reports/|research/'), ('regime', r'(core/)?regime/'), ('stance', r'core/stance/|council/'), ('criteria', r'core/criteria/'), ('etf', r'core/etf/'),
          ('future', r'(core/)?future/|wealth/bigview/'), ('brief', r'(core/)?brief/'), ('seoko', r'(core/)?seokonomy/'), ('mem', r'(core/)?thesis/|frames/'), ('evo', r'core/(evo|contest)/'), ('s_earn', r'core/earnings/'),
          ('s_px', r'core/(data|series)/'), ('server', r'core/fresh/|core/ops/fresh_map'), ('map', r'map/|core/map/|finance-map/'), ('금융팀', r'core/share/|share/|interp/|stock/')]
-OWN = re.compile(r'^(core/map/inbox/|core/signal/|core/share/lane/|finance-map/(out|state|todo|late)\.json|finance-map/apps/|core/runner/kick/)')   # 알림과 편지는 따로 세고, 만들어진 결과는 세지 않는다
+OWN = re.compile(r'^(core/map/inbox/|core/signal/|core/share/lane/|finance-map/(out|state|todo|late|due)\.json|finance-map/apps/|core/runner/kick/)')   # 알림과 편지는 따로 세고, 만들어진 결과는 세지 않는다
+MORE = []   # 저절로 생긴 칸(core/map/auto.py)의 폴더. count가 장부의 원본에서 채운다
 CODE = re.compile(r'\.(py|js|mjs|css|html|yml)$')
 WORDS = re.compile('자산관리사|계좌|추천 ?포트|석스 ?콜|저울|시장 ?국면|리포트|레이더|TOP ?100|구루|석코노미|타점|차트|ETF|풍향계|대세|협의체|브리프|장기기억|매크로|노선도|시세|주가|금융|어닝')
 # 비공개 장부에서 온 제목은 이 거름을 지나야 한다. 걸리면 내용 없이 '올렸다'는 사실만 싣고 '가림'으로 센다
@@ -78,7 +79,7 @@ def log(root, since, *more):
 def place(files):
     """건드린 파일 가운데 금융 폴더가 있으면 앱 이름표"""
     fs = [f for _, f in files if not OWN.match(f)]
-    return next((i for i, r in WHERE for f in fs if re.match(r, f)), None)
+    return next((i for i, r in WHERE + MORE for f in fs if re.match(r, f)), None)
 
 
 def letters(hub, since):
@@ -91,6 +92,7 @@ def letters(hub, since):
 def count(hub, ledger, now):
     """있어야 할 것 모두. [열쇠, main에 닿은 때, 갈래, 공개로 보일 글, 건네줄 줄, 영수증 확인]"""
     since, st = max(now - dt.timedelta(days=DAYS), when(START)), load(os.path.join(ledger, 'finance-map/state.json'), {}) or {}
+    MORE[:] = [(n['id'], r'(core/)?%s/' % re.escape(str(n.get('url') or '').strip('/'))) for n in (load(os.path.join(ledger, 'finance-map/map.json'), {}) or {}).get('nodes') or [] if n.get('by') == 'auto' and re.fullmatch(r'/[\w-]+/', str(n.get('url') or ''))]
     seen, off, notes = set(st.get('feed_seen') or []), st.get('passed') or {}, set(st.get('notes') or [])
     L, names = [], set()
 
@@ -192,7 +194,7 @@ def main():
     day = 'review-' + now.strftime('%m%d')
     told = {k: v for k, v in told.items() if not k.startswith('review-') or k == day}
     if slow:
-        tell(day, True, '코드가 바뀐 뒤 노선도 설명을 다시 보지 않은 칸 %d개' % len(slow), '\n'.join('- %s: %s부터' % (x['name'], when(x['pending']).strftime('%m/%d %H:%M')) for x in slow) + '\n\n설명은 하루 한 번 10:30에 core/map/daily.py가 맞춥니다. 할 일: 장부 finance-map/daily.json에서 이 칸이 막힌 이유를 보고, 막힌 줄을 map.json에서 고친 뒤 checked에 때를 찍기.', '오늘 안')
+        tell(day, True, '코드가 바뀐 뒤 노선도 설명을 다시 보지 않은 칸 %d개' % len(slow), '\n'.join('- %s: %s부터' % (x['name'], when(x['pending']).strftime('%m/%d %H:%M')) for x in slow) + '\n\n설명은 바뀔 때마다 core/map/daily.py가 맞춥니다. 할 일: 장부 finance-map/daily.json에서 이 칸이 막힌 이유를 보고, 막힌 줄을 map.json에서 고친 뒤 checked에 때를 찍기.', '오늘 안')
 
     res = dict(at=stamp(now), built=out.get('built'), server=stamp(srv) if srv else None, stop=stop or None, off=off or None, n={k: dict(all=v[0], ok=v[1]) for k, v in n.items()},
                miss=[dict(at=stamp(x['at']), src=x['src'], what=x['what'][:140]) for x in miss[-60:]], missing=len(miss), veil=sum(x['veil'] for x in L), hand=len(hand), review=review, told=told)

@@ -217,6 +217,11 @@ def do_earnings_ahead(hub, k, d1, syms):
     cols = ['date', 'symbol', 'hour', 'epsEstimate', 'revenueEstimate', 'quarter', 'year']
     was = last_hours(hub)
     keep, a, calls = [], d1 + dt.timedelta(days=1), 0
+    sp, more = set(), []      # S&P 500의 나머지는 날짜만(기술적 분석의 '다음 실적'). 레이더 달력이 읽는 rows와 섞지 않는다
+    try:
+        sp = {t.replace('-', '.') for t in json.load(open(os.path.join(hub, 'core', 'data', 'index_members.json'), encoding='utf-8'))['sp500']}
+    except Exception:  # noqa: BLE001
+        pass
     while a <= end:
         b = min(a + dt.timedelta(days=13), end)
         j, err = call('/calendar/earnings', {'from': a.isoformat(), 'to': b.isoformat()}, k)
@@ -227,13 +232,15 @@ def do_earnings_ahead(hub, k, d1, syms):
             if r.get('symbol') in uni:
                 raw = r.get('hour') or ''
                 keep.append([r.get(c) if c != 'hour' else (raw if was.get(r['symbol']) == raw else '') for c in cols] + [raw])
+            elif r.get('symbol') in sp and r.get('date'):
+                more.append([r['date'], r['symbol']])
         a = b + dt.timedelta(days=1)
         time.sleep(1.2)
     keep.sort(key=lambda x: (x[0] or '', x[1] or ''))
     out = head('earnings_calendar_ahead', {'from': (d1 + dt.timedelta(days=1)).isoformat(), 'to': end.isoformat(), 'calls': calls,
                                            'kept': len(keep), 'hour_codes': {'bmo': '장 전', 'amc': '장 뒤', 'dmh': '장중', '': '미정'},
                                            'about': 'TOP100 + 실적 레이더 명부만. 실적 레이더 첫 화면 발표 달력이 읽음(earnings_cal.json 뒤 기간). hour는 그 회사가 지난번 실제로 발표한 때와 같을 때만 적고, 받은 그대로는 hourRaw(짐작값이 섞임)',
-                                           'cols': cols + ['hourRaw'], 'rows': keep})
+                                           'cols': cols + ['hourRaw'], 'rows': keep, 'more': sorted(more)})
     jsave(os.path.join(hub, 'core', 'data', 'earnings_cal_ahead.json'), out)
     print(f'앞날 실적 일정 {len(keep)}건 저장({out["from"]}~{out["to"]})')
 

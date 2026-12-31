@@ -162,4 +162,18 @@ ck('기다린 시간이 줄지 않음', (a, b), (49.0, 50.0))
 R.SERVER['cron_age_boost']['front_min'] = 90
 ck('밤 예약이 있어도 정시는 창의 8할', R.front_due(J('a', late_ok_min=60), {'pending': {'why': 'watch', 'night': True}}, CR(48), NOW), 48.0)
 ck('시간대 없는 성공 기록', R.slot_day_ok(cd, {'last_ok': '2026-12-25T08:00:00'}, NOW))
+# 12/31: 지키려는 발행 작업이 꺼져 있으면 그 창도 쉰다(멈춘 브리프의 판을 09:30까지 기다리지 않음)
+R.SERVER['brief_window'] = dict(R.SERVER['brief_window'], needs_job='brief-lock')
+R.SERVER['hold_windows'], big, at = [], J('긴작업', timeout_min=30, repo=R.HUB_REPO), dt.datetime(2027, 1, 1, 8, 40, tzinfo=K)
+R.JOBS['brief-lock'] = {'name': 'brief-lock', 'enabled': False}
+ck('꺼진 브리프는 기다리지 않음', R.brief_hold(big, at), None)
+R.JOBS['brief-lock'] = {'name': 'brief-lock'}
+ck('켜지면 다시 기다림', R.brief_hold(big, at), at + dt.timedelta(minutes=3))
+# 12/31: Seoks Daily 저녁 창(실제 작업표): 긴 작업은 21:20으로, daily-와 짧은 작업, 배포는 그대로
+R.SERVER['hold_windows'], ev = [w for w in json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'jobs.json'), encoding='utf-8'))['server']['hold_windows'] if w.get('needs_job') == 'daily-soje'], lambda h, m: dt.datetime(2026, 12, 31, h, m, tzinfo=K)
+ck('저녁 창: 긴 작업은 21:20에', R.brief_hold(big, ev(20, 50)), ev(21, 20))
+ck('저녁 창: 20:45 전에 끝날 때는 그대로', R.brief_hold(big, ev(20, 10)), None)
+ck('저녁 창: 21:20부터 풀림', R.brief_hold(big, ev(21, 20)), None)
+ck('저녁 창: daily-는 그대로', R.brief_hold(J('daily-soje', timeout_min=30, repo=R.HUB_REPO), ev(21, 3)), None)
+ck('저녁 창: 짧은 작업은 그대로', R.brief_hold(J('짧은작업', timeout_min=3, repo=R.HUB_REPO), ev(21, 3)), None)
 print(f'앞줄 시험 통과 {n}')

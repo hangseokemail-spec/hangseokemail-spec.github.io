@@ -39,6 +39,7 @@ TODAY = NOW.strftime('%Y-%m-%d')
 STORE = os.path.join(os.environ.get('RUNNER_ROOT', '/srv/seoks'), 'share', 'reports')
 RUNS = os.path.join(HUB, 'core', 'reports', 'api', 'runs')
 DAY_CAP, MONTH_CAP = 10.0, 200.0   # 12/9 19:42 석스님 "카드로 만드는데 api를 어느정도 써도 될것 같고" (옛 6·120)
+PAID = os.environ.get('CARD_PAID', '1') == '1'   # 0(12/31): 유료 API와 계정 B에 넘기지 않음. 못 읽은 편은 다음 회차에 다시
 CLAUDE_N = int(os.environ.get('CARD_CLAUDE_N', '0'))   # 5판: 처음 읽기는 모두 제미나이(0), Opus는 opus.need일 때만
 MAX_CHARS = 140000      # 원문 글 상한(약 100쪽) — 넘으면 앞 70%·뒤 30%를 남김(결론·전망이 뒤에 있어서)
 
@@ -289,7 +290,7 @@ def make_card(meta, txt, reader):
         c, who = gemini_read(meta, txt)
     if c:
         op = c.get('opus') if isinstance(c.get('opus'), dict) else {}
-        if op.get('need') and os.environ.get('CARD_OPUS', '1') == '1':
+        if op.get('need') and PAID and os.environ.get('CARD_OPUS', '1') == '1':
             if budget_ok(1.5):
                 try:
                     c2, who2 = claude_read(meta, txt, 'judge', first=c)
@@ -302,7 +303,7 @@ def make_card(meta, txt, reader):
             else:
                 print(f"  {meta['id']}: Opus 표시됐지만 리포트 API 몫 상한 — 먼저 읽은 카드로")
         return c, who
-    if budget_ok(0.5):
+    if PAID and budget_ok(0.5):
         try:
             return claude_read(meta, txt, 'work')
         except Exception as e:  # noqa: BLE001
@@ -503,6 +504,9 @@ def cmd_daily(a):
             txt = open(tp, encoding='utf-8', errors='replace').read()
             reader = 'claude' if i < CLAUDE_N else 'gemini'
             card, who = make_card(meta, txt, reader)
+            if not card and not PAID:
+                print(f"  {meta['id']}: 카드 실패 — {who} → 다음 회차에 다시")
+                continue
             if not card:
                 print(f"  {meta['id']}: 카드 실패 — {who} → 계정 B 몫으로 넘김")
                 hand_b(a.ledger, meta, txt, who, handed)
