@@ -1,4 +1,4 @@
-/* 「지금 사?」 계획 화면(12/31 석스님: 카드로 사 여섯, 말아 여섯, 더 보기). 셈은 비공개 장부 future/signal/plan이 끝냈고 잠금이 풀린 기기에만 /api/radar/plan이 준다. 이 저장소에는 회사별 값이 없다. */
+/* 「지금 사?」 계획 화면(12/31 석스님: 카드로 사 여섯, 말아 여섯, 더 보기). 셈은 비공개 장부 future/signal/plan이 끝냈고 /api/radar/plan이 내보낼 칸만 골라 준다(12/31 22:56 석스님 말씀으로 비밀번호 없음). 이 저장소에는 회사별 값이 없다. */
 (() => {
   const root = document.querySelector('#plan'), $ = s => root.querySelector(s), esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
   const usd = v => '$' + (v >= 1000 ? Math.round(v).toLocaleString('en-US') : v.toFixed(2)), pc = v => Math.round(v * 100) + '%', ab = v => Math.abs(v * 100).toFixed(1) + '%', sg = v => (Math.abs(v) < .0005 ? '' : v > 0 ? '+' : '−') + ab(v);
@@ -8,10 +8,12 @@
   const api = t => fetch('/api/radar/plan' + (t ? '?t=' + encodeURIComponent(t) : ''), { cache: 'no-store' }).then(r => r.ok ? r.json() : null).catch(() => null);
   let D, by, side = 'buy', open = { buy: false, sell: false }, seq = 0, now = null;
 
-  // 사: 근거가 있는 회사 가운데 켜진 곳, 그다음 점수가 높은 차례로, 그 아래 근거 부족, 맨 아래 시험을 통과하지 못한 회사
-  const buys = () => D.list.filter(x => !held(x) && !(x.hot.on && x.hot.ok)).sort((a, b) => (b.trust > 0 || !!quick(b)) - (a.trust > 0 || !!quick(a)) || (b.trust > 0 && b.state === 'buy' || !!quick(b)) - (a.trust > 0 && a.state === 'buy' || !!quick(a)) || (b.passed > 0) - (a.passed > 0) || b.score - a.score || b.trust - a.trust || b.gap - a.gap);
-  // 말아: 다음 날 파는 곳, 팔 값까지 3% 안(시험을 통과한 규칙), 급하게 튀어 오른 곳, 통과하지 못한 규칙으로 3% 안, 팔 값이 먼 곳
-  const sells = () => { const k = x => x.state === 'sell' ? 0 : !held(x) ? 2 : x.outgap > .03 ? 4 : x.passed ? 1 : 3; return D.list.filter(x => held(x) || x.hot.on && x.hot.ok).sort((a, b) => k(a) - k(b) || (k(a) === 2 ? (b.hot.wk || 0) - (a.hot.wk || 0) || a.hot.avg - a.hot.any - b.hot.avg + b.hot.any : a.outgap - b.outgap)) };
+  // 12/31 23:00 석스님: 확신이 큰 것부터. 확신은 두 기간 시험을 통과한 규칙 수와 최근 성적으로 매긴 trust, 그다음 passed. 사: 지금 켜진 곳이 먼저, 그 안과 그 아래 모두 확신 차례
+  const sure = x => Math.max(x.trust, quick(x) ? 1 : 0), lit = x => sure(x) > 0 && (x.state === 'buy' || !!quick(x));
+  const buys = () => D.list.filter(x => !held(x) && !(x.hot.on && x.hot.ok)).sort((a, b) => lit(b) - lit(a) || sure(b) - sure(a) || b.passed - a.passed || b.score - a.score || b.gap - a.gap);
+  // 말아: 지금 말하는 곳(다음 날 파는 곳, 팔 값까지 3% 안, 새로 사지 말 때)이 먼저, 그 안은 확신 차례. 주봉 과열은 처음 본 회사에서도 이어져 이틀 급등보다 위
+  const stop = x => held(x) ? x.trust + (x.state === 'sell') * .7 : x.hot.wk ? 1.5 : 1, near = x => !held(x) || x.state === 'sell' || x.outgap <= .03 && x.trust > 0;
+  const sells = () => D.list.filter(x => held(x) || x.hot.on && x.hot.ok).sort((a, b) => near(b) - near(a) || stop(b) - stop(a) || (held(b) - held(a)) || (held(a) ? a.outgap - b.outgap : (b.hot.wk || 0) - (a.hot.wk || 0) || (a.hot.avg - a.hot.any) - (b.hot.avg - b.hot.any)));
   const say = x => quick(x) ? ['buy', '지금 살펴볼 때'] : x.state === 'buy' ? x.trust ? ['buy', x.trust > 1 ? '지금 살 때' : '지금 살펴볼 때'] : ['ref', '켜졌지만 근거 부족'] : x.state === 'sell' ? ['out', '다음 날 아침에 팜'] : held(x) ? [x.open.r < -.1 ? 'out bad' : 'out', `팔 값까지 ${ab(x.outgap)}`] : x.hot.on && x.hot.ok ? ['out', '새로 사지 말 때'] : [x.trust ? 'near' : 'ref', `${x.trust > 1 ? '살 값' : x.trust ? '살필 값' : '참고 값'}까지 ${ab(x.gap)}`];
   const why = x => quick(x) ? `${MO[quick(x).k][0]}. ${MO[quick(x).k][1]}.` : x.state === 'buy' ? `${NAME[x.rule].replace('빠졌을 때', '빠져서')} 사는 사인이 켜졌습니다. ${x.off < -.05 ? `1년 고점보다 ${pc(-x.off)} 낮습니다.` : ''}`
     : x.state === 'sell' ? `${md(x.open.d)}에 샀다면 ${sg(x.open.r)}입니다. 기다리던 되돌림이 왔습니다.`
@@ -26,7 +28,7 @@
   function home() {
     now = null; document.title = '지금 사?';
     const B = buys(), S = sells(), col = (k, n, L, t) => `<section class="${k}"><h2>${n}<span>${t}</span></h2><div class="cds">${L.slice(0, open[k] ? 99 : 6).map(card).join('')}</div>${L.length > 6 ? `<button type="button" class="more" data-more="${k}">${open[k] ? '여섯 곳만 보기' : `${L.length - 6}곳 더 보기`}</button>` : ''}</section>`;
-    root.innerHTML = head() + `<div class="home2"><div class="cols">${col('buy', '사', B, '새로 살 자리에 가까운 차례')}${col('sell', '말아', S, '새로 사지 말 곳, 사인대로 산 것은 팔 때')}</div><p class="note">「살 때」는 근거 보통, 「살펴볼 때」는 근거 약함입니다. 「팔 값」은 여기 사인대로 산 것의 이야기이고, 「말아」는 팔 때가 가까운 곳, 급하게 오른 곳 차례입니다. 그림은 60거래일 주가, 점선은 살 값이나 팔 값입니다. 결정은 직접 하셔야 합니다.</p></div>`;
+    root.innerHTML = head() + `<div class="home2"><div class="cols">${col('buy', '사', B, '지금 켜진 곳부터, 확신이 큰 차례')}${col('sell', '말아', S, '새로 사지 말 곳과 팔 때, 확신이 큰 차례')}</div><p class="note">「살 때」는 근거 보통, 「살펴볼 때」는 근거 약함입니다. 「팔 값」은 여기 사인대로 산 것의 이야기이고, 확신은 두 기간의 시험을 모두 통과했는지와 최근 성적으로 매깁니다. 그림은 60거래일 주가, 점선은 살 값이나 팔 값입니다. 결정은 직접 하셔야 합니다.</p></div>`;
   }
 
   const row = x => { const [k, s] = say(x); return `<button type="button" class="r${x.t === now ? ' on' : ''}" data-t="${esc(x.t)}"><p><b>${esc(x.ko)}</b><span class="a ${k}">${s}</span></p><p class="s"><span>${esc(x.does)}</span>${x.rec ? `<i aria-label="최근 ${x.rec[0]}번 중 ${x.rec[1]}번 오름">${[...Array(x.rec[0])].map((_, i) => `<u class="${i < x.rec[1] ? 'f' : ''}"></u>`).join('')}</i>` : ''}</p></button>` };

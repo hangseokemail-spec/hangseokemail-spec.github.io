@@ -591,10 +591,12 @@
       },
       "tile": {
         "line": "살 때와 사지 말 때",
-        "draw": "tech",
-        "bg": "#f8ebc4",
-        "tone": "dark",
-        "find": "차트 주가 이동평균선 추세 타점 기술적 분석",
+        "img": "/icons/tile/jigeumsa.webp",
+        "wide": "/icons/tile/jigeumsa-w.webp",
+        "bg": "#2a1a1a",
+        "tone": "light",
+        "pos": "50% 60%",
+        "find": "차트 주가 이동평균선 추세 타점 매수 매도 기술적 분석",
         "face": "black",
         "about": "살 때인지\n아닌지"
       }
