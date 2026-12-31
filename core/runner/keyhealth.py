@@ -205,30 +205,36 @@ def c_fred(v):
     return by_status(code), None
 
 
-def c_gemini(v):
-    """목록 조회는 월 지출 한도를 안 본다(12/30에 목록은 되는데 답은 429). 가장 짧은 물음 한 번까지 본다."""
-    base = 'https://generativelanguage.googleapis.com/v1beta/models'
-    code, _, _ = http(base + '?pageSize=1&key=' + urllib.parse.quote(v))
-    if code != 200:
-        st = by_status(code)
-        return st, f'키 거부({code})' if st == 'bad' else None
-    req = json.dumps({'contents': [{'parts': [{'text': '.'}]}], 'generationConfig': {'maxOutputTokens': 1}}).encode()
-    c2, _, body = http(base + '/gemini-4-hydrogen:generateContent?key=' + urllib.parse.quote(v), {'content-type': 'application/json'}, data=req)
-    return after_ask(c2, body)
+GATE = os.environ.get('SEOKS_AI_GATE', 'http://127.0.0.1:8860')
 
 
-def after_ask(code, body):
-    """목록은 되는 키로 짧게 물은 결과 → (상태, 까닭). 답 글 원문은 남기지 않는다."""
-    low = (body or '').lower()
+def by_gate():
+    """오픈AI와 구글 키는 서버 AI 통로(core/ai_gate)만 갖고 있다. 통로에 가장 짧은 물음 한 번씩 보내고(둘 합쳐 0.001달러도 안 됨), 통로가 아는 까닭과 풀리는 날을 적는다. 금액은 적지 않는다."""
+    ask = {'OPENAI_API_KEY': ('openai', '/openai/v1/embeddings', 'search', {'model': 'text-embedding-3-small', 'input': '.'}),
+           'GEMINI_API_KEY': ('google', '/google/v1beta/models/gemini-4-hydrogen:generateContent', 'hq', {'contents': [{'role': 'user', 'parts': [{'text': '.'}]}], 'generationConfig': {'maxOutputTokens': 1}})}
+    got = {}
+    for k, (eng, path, app, body) in ask.items():
+        code, _, txt = http(GATE + path, {'content-type': 'application/json', 'x-seoks-app': app}, data=json.dumps(body).encode(), timeout=60)
+        got[k] = (eng, code, txt)
+    _, _, txt = http(GATE + '/status')
+    try:
+        items = json.loads(txt)['items']
+    except (TypeError, ValueError, KeyError):
+        items = []
+    return {k: gate_says(code, txt, [x for x in items if str(x.get('id') or '').startswith(eng)]) for k, (eng, code, txt) in got.items()}
+
+
+def gate_says(code, txt, items):
     if code == 200:
-        return 'ok', None
-    if 'spending cap' in low or 'spend limit' in low or 'usage limit' in low:
-        return 'blocked', '이번 달 지출 한도에 닿음'
-    if code == 402 or 'insufficient_quota' in low or 'credit' in low:
-        return 'bad', '크레딧이나 잔액이 모자람'
-    if code in (401, 403):
-        return 'bad', f'물음 거부({code})'
-    return ('ok', '목록은 됨, 짧은 물음은 모델 이름이 안 맞음') if code in (400, 404) else ('err', f'물음에 답이 없음({code})')
+        return {'status': 'ok', 'expires': None}
+    x = next((x for x in items if x.get('usable') is False), {})
+    why = x.get('note') or ''
+    if not why or '통로 한도' in why or '통로에서 꺼 둠' in (txt or '') or '몫을 다 씀' in (txt or ''):
+        return {'status': 'err', 'expires': None, 'why': f'통로가 답하지 않음({code})' if not why else why}
+    out = {'status': 'blocked' if '한도' in why else 'bad', 'expires': None, 'why': why}
+    if out['status'] == 'blocked' and x.get('resets'):
+        out['until'] = x['resets'] + 'T09:00+09:00'
+    return out
 
 
 def c_youtube(v):
@@ -242,17 +248,6 @@ def _anth_err(body):
         return str(e.get('type') or ''), str(e.get('message') or '')
     except (TypeError, ValueError, AttributeError):
         return '', ''
-
-
-def c_openai(v):
-    """목록 조회는 잔액을 안 본다. 가장 싼 벡터 한 번(1토큰)까지 본다."""
-    h = {'Authorization': 'Bearer ' + v}
-    code, _, _ = http('https://api.openai.com/v1/models', h)
-    if code != 200:
-        st = by_status(code, bad_codes=(401, 403))
-        return st, f'키 거부({code})' if st == 'bad' else None
-    c2, _, body = http('https://api.openai.com/v1/embeddings', dict(h, **{'content-type': 'application/json'}), data=json.dumps({'model': 'text-embedding-3-small', 'input': '.'}).encode())
-    return after_ask(c2, body)
 
 
 def c_anthropic(v):
@@ -395,11 +390,10 @@ def run_checks():
     used = used_keys()
     plan = [('GITHUB_TOKEN', c_github), ('CLOUDFLARE_API_TOKEN', c_cloudflare), ('FINVIZ_API_KEY', c_finviz),
             ('FINVIZ_AUTH', c_finviz), ('FINVIZ_KEY', c_finviz), ('FRED_KEY', c_fred),
-            ('YOUTUBE_API_KEY', c_youtube), ('ANTHROPIC_API_KEY', c_anthropic), ('ANTHROPIC_API_KEY_B', c_anthropic), ('OPENAI_API_KEY', c_openai),
-            ('GEMINI_RESEARCH_KEY', c_gemini), ('GEMINI_API_KEY', c_gemini),
+            ('YOUTUBE_API_KEY', c_youtube), ('ANTHROPIC_API_KEY', c_anthropic), ('ANTHROPIC_API_KEY_B', c_anthropic),
             ('DART_API_KEY', c_dart), ('DATA_GO_KR_KEY', c_datagokr), ('ALPHAVANTAGE_KEY', c_alphav), ('EQUIBLES_KEY', c_equibles), ('ROIC_KEY', c_roic), ('SEC_UA', c_secua),
             ('TMDB_API_KEY', c_tmdb), ('KOBIS_API_KEY', c_kobis)]
-    ALWAYS = {'ANTHROPIC_API_KEY', 'ANTHROPIC_API_KEY_B', 'OPENAI_API_KEY', 'GEMINI_RESEARCH_KEY', 'GEMINI_API_KEY', 'DATA_GO_KR_KEY', 'ALPHAVANTAGE_KEY', 'SEC_UA', 'EQUIBLES_KEY', 'ROIC_KEY'}  # 12/2 새로 받은 키 — 쓰는 작업이 붙기 전에도 확인
+    ALWAYS = {'ANTHROPIC_API_KEY', 'ANTHROPIC_API_KEY_B', 'DATA_GO_KR_KEY', 'ALPHAVANTAGE_KEY', 'SEC_UA', 'EQUIBLES_KEY', 'ROIC_KEY'}  # 12/2 새로 받은 키 — 쓰는 작업이 붙기 전에도 확인
     for name, fn in plan:
         v = (env.get(name) or '').strip()
         if not v or (used is not None and name not in used and name not in ALWAYS):
@@ -425,6 +419,10 @@ def run_checks():
             out[name]['until'] = next_month()
         seen_vals[v] = name
         time.sleep(0.3)
+    try:
+        out.update(by_gate())
+    except Exception as e:  # noqa — 통로가 멈춘 것은 outage의 몫
+        print('통로 확인 못 함', type(e).__name__)
     if env.get('TOSS_CLIENT_ID') and env.get('TOSS_CLIENT_SECRET'):
         try:
             out['TOSS'] = dict(zip(('status', 'expires'), c_toss()))
