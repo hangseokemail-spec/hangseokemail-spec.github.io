@@ -45,20 +45,21 @@
 | 게임 | id | 주소 | 저장소(원본) | 맡은 곳 | 지금 버전 |
 |---|---|---|---|---|---|
 | 구구탑 | gugutop | https://gugutop.seoks.app/ (입장 암호) | gugutop(비공개) · 서버 /opt/gugutop | B 「구구탑」 | 0.29.0 |
-| 블록팡 | blockpang | https://blockpang.seoks.app/ | blockpang(비공개) · 서버 /opt/blockpang | B 「블록팡」 | v2.5.2 |
-| 오목 별빛 대모험 | omok | https://seoks.app/omok/ | omok(공개) | B, 프로젝트 이름 **확인 필요** | 1.12.1 |
-| 칠교 놀이 섬 | chilgyo | https://chilgyo.seoks.app/ | chilgyo(비공개) · 서버 /opt/chilgyo | B 「칠교 놀이」 | v3.3 |
-| 팔도유람 마블 | paldo | https://paldomarble.seoks.app/ | paldo(비공개) · 서버 /opt/paldo | B, 프로젝트 이름 **확인 필요** | v1.5.0 |
-| 명화 탐정 | art | https://art.seoks.app/ | art(비공개) · 서버 /opt/art/app | B, 프로젝트 이름 **확인 필요** | v2.1.0 |
-| 몽글시티 | mongle | https://mongle.seoks.app/ | mongle(비공개) · 서버 /opt/mongle/app | B 「힐링 게임」(12/4 편지에는 「몽글 시티」) | v0.1.8.7 |
+| 블록팡 | blockpang | https://blockpang.seoks.app/ | blockpang(비공개) · 서버 /opt/blockpang | B 「블록팡」 | v2.5.6(1/1 03시 올림) |
+| 오목 별빛 대모험 | omok | https://seoks.app/omok/ | omok(공개) | B, 프로젝트 이름 **확인 필요** | 1.13.3(1/1 03시 올림) |
+| 칠교 놀이 섬 | chilgyo | https://chilgyo.seoks.app/ | chilgyo(비공개) · 서버 /opt/chilgyo | B 「칠교 놀이」 | v3.7(1/1 03시 올림) |
+| 팔도유람 마블 | paldo | https://paldomarble.seoks.app/ | paldo(비공개) · 서버 /opt/paldo | B, 프로젝트 이름 **확인 필요** | v1.5.5(1/1 03시 올림) |
+| 명화 탐정 | art | https://art.seoks.app/ | art(비공개) · 서버 /opt/art/app | B, 프로젝트 이름 **확인 필요** | v2.1.4(1/1 03시 올림) |
+| 몽글시티 | mongle | https://mongle.seoks.app/ | mongle(비공개) · 서버 /opt/mongle/app | B 「힐링 게임」(12/4 편지에는 「몽글 시티」) | v0.1.8.11(1/1 03시 올림) |
 | 헌터 필드 | city-monster (가판대 id hunter) | https://hunter.seoks.app/ | 허브 `city-monster/` | B 「헌터」 | v4.7.2 |
-| 비트 팡팡 | beat | https://beat.seoks.app/ | beat(비공개) · 서버 /opt/beat/www | B 「리듬게임」 | v2.4.0 |
+| 비트 팡팡 | beat | https://beat.seoks.app/ | beat(비공개) · 서버 /opt/beat/www | B 「리듬게임」 | v2.4.4(1/1 03시 올림) |
+| 꼬옥! 이불공방 | kkook | https://kkook.seoks.app/ | 허브 `core/signal/game/files/kkook/` · 서버 /opt/game/kkook | 게임 개발팀 | v1.1.4(1/1 03시 올림) |
+| 종이비행단 | plane | https://plane.seoks.app/ | 허브 `core/signal/game/files/plane/` · 서버 /opt/game/plane | 게임 개발팀 | v1.0.3(1/1 03시 올림) |
 | 구구단 미니게임(풍선 퐁당과 여덟 가지) | gugudan | https://gugudan.seoks.app/ | gugu81(비공개) `dist/nine/` | 계획과 디자인은 아이 앱 개발팀·디자인팀, 만들기는 계정 B | 0.5(커밋 76cfa4d, 12/26 06:24 올림) |
 
 ### 아직 공개 전
 | 게임 | id | 상태 | 맡은 곳 |
 |---|---|---|---|
-| 꼬옥(가칭, 어린이 블록 게임) | kkook | 12/22 휴대폰 세로 첫 판 v0.1, 비공개. 저장소·서버·주소 없음. 이름은 석스님 확정 전 | B 「테트리스」 |
 | 몬스터 사냥 | monster-hunt | 12/3 타격감 시험판 v0.1, 비공개. 석스님이 방향을 정하시기 전. 그 뒤 소식 없음 | B 「몬스터 사냥」 |
 
 ### 게임인지 애매한 것
