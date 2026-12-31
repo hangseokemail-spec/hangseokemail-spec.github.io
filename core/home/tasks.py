@@ -160,7 +160,31 @@ def codex_usage(out, had=None):
 
 
 def gpt(run, req, timeout):
-    """run.py run_gpt와 같은 모델 차례(직접 지정 → 난이도 자동 → Codex 기본), 지시문만 표준 입력으로."""
+    """계정 차례는 seoks_codex.py와 같다(12/31 18:42 석스님 "아스트라2는 한달만 쓰는 계정이라 일단 갸부터 써야해").
+    부르기가 막히면(한도, 로그인, 계정 끝남) 그 자리에서 다음 계정으로. 답이 왔는데 꼴이 틀린 것은 계정 탓이 아니라 넘기지 않는다.
+    Seoks Daily(daily-ask)와 CODEX_HOME을 정해 부른 곳은 스스로 계정을 고르므로 그대로 둔다."""
+    SC = run.SC
+    if os.environ.get('CODEX_HOME') or req.get('job') == 'daily-ask' or len(SC.accounts()) < 2:
+        return gpt_one(run, req, timeout)
+    end, st, bad = time.time() + timeout, SC.load_state(), []
+    for name, home in SC.order(SC.accounts(), st):
+        if bad and end - time.time() < 60:
+            break
+        r = gpt_one(run, req, end - time.time(), home)
+        err = r.get('error')
+        if not err:
+            return dict(r, account=name, note=' / '.join([*bad, *([r['note']] if r.get('note') else [])]) or None)
+        bad.append(f'계정 {name.upper()}: {err}')
+        if SC.LIMIT_RE.search(err):
+            st[name] = {'until': SC.rest_until(err).isoformat(timespec='minutes'), 'at': SC._now().isoformat(timespec='minutes'), 'why': '사용량 한도'}
+            SC.save_state(st)
+        elif not re.search(r'실패\(rc=(?!0\))', err):
+            break
+    return {'error': ' / '.join(bad)}
+
+
+def gpt_one(run, req, timeout, home=None):
+    """계정 하나로. run.py run_gpt와 같은 모델 차례(직접 지정 → 난이도 자동 → Codex 기본), 지시문만 표준 입력으로."""
     import cli
     exe = cli.codex_exe()
     if not exe:
@@ -182,7 +206,7 @@ def gpt(run, req, timeout):
             left = end - time.time()
             if left < 30:
                 return {'error': ' / '.join(notes) + ' / 남은 시간 없음'}
-            rc, o, e = call([exe, 'exec', *cli.CODEX_SAFE, *(['-m', m] if m else []), *effort(m), *(['--json'] if req.get('count') else []), '--output-last-message', last, '-'], work, cli_env(run), left, prompt)
+            rc, o, e = call([exe, 'exec', *cli.CODEX_SAFE, *(['-m', m] if m else []), *effort(m), *(['--json'] if req.get('count') else []), '--output-last-message', last, '-'], work, {**cli_env(run), **({'CODEX_HOME': home} if home else {})}, left, prompt)
             if req.get('count'):
                 used, o = codex_usage(o, used), ''
             txt = open(last, encoding='utf-8', errors='replace').read().strip() if os.path.exists(last) else ''
