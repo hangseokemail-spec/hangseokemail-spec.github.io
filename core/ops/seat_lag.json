@@ -1,15 +1,15 @@
 {
- "at": "2027-01-01T02:10+09:00",
+ "at": "2027-01-01T02:16+09:00",
  "state": "고장",
  "warn_min": 30,
  "alarm_min": 45,
- "waiting": 1,
+ "waiting": 2,
  "late": [
   {
    "job": "agy-usage",
    "why": "cron",
    "since": "2027-01-01T01:17+09:00",
-   "min": 53
+   "min": 59
   }
  ],
  "letter_at": "2027-01-01T02:05+09:00"
