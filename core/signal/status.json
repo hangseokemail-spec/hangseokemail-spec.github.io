@@ -1,13 +1,7 @@
 {
  "about": "신호줄 감시(서버 signal-watch) 편지 상태 — core/signal/README.md",
- "updated": "2026-12-31T21:53:10+09:00",
+ "updated": "2026-12-31T21:58:57+09:00",
  "letters": {
-  "core/signal/hq/inbox/20261230-1241-자리밀림.md": {
-   "app": "hq",
-   "status": "fired",
-   "at": "2026-12-30T12:45:39+09:00",
-   "again": "2026-12-30T22:47:03+09:00"
-  },
   "core/signal/hq/inbox/20261230-1407-배포-레이더API-JSON아님.md": {
    "app": "hq",
    "status": "fired",
@@ -526,6 +520,13 @@
    "app": "b",
    "status": "deferred",
    "at": "2026-12-31T21:53:10+09:00",
+   "not_before": "2027-01-01T00:05:00+09:00",
+   "note": "하루 상한 40"
+  },
+  "core/b/inbox/20261231-2157-A한도-command-pickup.md": {
+   "app": "b",
+   "status": "deferred",
+   "at": "2026-12-31T21:58:57+09:00",
    "not_before": "2027-01-01T00:05:00+09:00",
    "note": "하루 상한 40"
   }
