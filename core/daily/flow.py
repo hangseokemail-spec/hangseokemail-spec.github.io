@@ -209,10 +209,15 @@ def mind(o):
 def mood_head(L):
     """제목의 겁은 네 심리 가운데 몇이 줄고 몇이 커졌는지로만 정한다."""
     n, less, more = len(L), sum(r['d'] >= MOVE for r in L), sum(r['d'] <= -MOVE for r in L)
+    calm = sum(r['pos'] >= 50 for r in L)   # 지금 태연한 쪽에 있는 수. 줄었어도 아직 공포 쪽이면 걷혔다고 하지 않는다
     if more and more == less:
         return '심리는 엇갈린다'
+    if more > less and calm * 2 > n:
+        return '겁이 커지기 시작했다'
     if more > less:
         return '겁은 다시 커졌다' if more * 2 >= n else '겁이 조금 커졌다'
+    if less > more and any(r['d'] >= MOVE and r['pos'] < 50 for r in L):
+        return '겁은 줄어드는 중이다'
     if less == n:
         return '겁은 걷혔다'
     if less * 2 > n:
@@ -254,7 +259,7 @@ def words(o):
         if q['id'] == 'breadth':
             say.append(f"50일 평균 위에 있는 종목은 {q['was']}%에서 {q['v']}%로 {'늘' if float(q['v']) > float(q['was']) else '줄'}었" if q['v'] != q['was'] else f"50일 평균 위에 있는 종목은 {q['v']}% 그대로였")
         elif q['id'] == 'credit':
-            say.append('회사채 투자자는 ' + (('한 달 전처럼 조심하고 있' if q['pos'] < 40 else '한 달 전처럼 태연했' if q['pos'] > 60 else '한 달 전과 비슷했') if same else '마음을 놓았' if q['d'] > 0 else '더 조심하게 됐'))
+            say.append('회사채 투자자는 ' + (('한 달 전처럼 조심하고 있' if q['pos'] < 40 else '한 달 전처럼 태연했' if q['pos'] > 60 else '한 달 전과 비슷했') if same else ('마음을 놓았' if q['pos'] >= 50 else '한 달 전보다 덜 조심하고 있') if q['d'] > 0 else '더 조심하게 됐'))
         elif not same and (q['d'] > 0) != (dy < 0):   # 설문은 지도와 엇갈릴 때만 적는다. 같은 쪽이면 이름표로 넉넉하다
             say.append(f"개인 투자자 설문은 {'낙관' if q['d'] > 0 else '비관'}으로 기울었")
     if say:
@@ -274,7 +279,7 @@ def words(o):
         so = f"겁이 줄었다는 신호는 아직 {'반쪽입니다' if len(less) * 2 <= len(L) else '다가 아닙니다'}. {need(2)} 시장 전체가 마음을 놓은 것입니다."
     elif more:
         a, b = C['more-fear']['avg'], C['less-fear']['avg']
-        so = '겁이 커지는 쪽입니다.' + (f" 지난 기록에서 겁이 클 때의 13주 뒤 S&P 500은 은행 돈이 빨리 늘 때({num(a)})가 더딜 때({num(b)})보다 나았습니다. 지금 돈은 {'빨리 느는' if x >= 50 and up else '더딘' if up else '줄어드는'} 쪽입니다." if a > b else f' {need(2)} 겁이 걷힌 것입니다.')
+        so = '겁이 커지는 쪽입니다.' + (f" 지난 기록에서 겁이 클 때의 13주 뒤 S&P 500은 은행 돈이 빨리 늘 때({num(a)})가 더딜 때({num(b)})보다 나았습니다. 지금 돈은 {'빨리 느는' if x >= 50 and up else '더딘' if up else '줄어드는'} 쪽입니다." if a > b and y >= 50 else f' {need(2)} 겁이 걷힌 것입니다.')
     else:
         so = f'한 달 새 크게 달라진 심리가 없습니다. {need(3)} 겁이 걷히는 첫 신호입니다.'
     o['p'] = [money, mood, so]

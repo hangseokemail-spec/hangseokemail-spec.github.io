@@ -32,7 +32,9 @@ for x, y, my, s, big, nxt in itertools.product((10, 60, 90), (5, 50, 95), (5, 95
         L = F.mind(o)
         less, more = sum(r['d'] >= F.MOVE for r in L), sum(r['d'] <= -F.MOVE for r in L)
         # 제목은 몇이 움직였는지를 넘어서 말하지 않는다
-        assert ('반만' in o['h']) == (less == 2 and more < 2) and ('겁은 걷혔다' in o['h']) == (less == 4) and ('겁은 다시 커졌다' in o['h']) == (more >= 2 and more > less), (o['h'], less, more)
+        part, calm = any(r['d'] >= F.MOVE and r['pos'] < 50 for r in L), sum(r['pos'] >= 50 for r in L)
+        assert not ('걷혔다' in o['h'] and part) and not ('겁은 걷혔다' in o['h'] and calm < 4) and not ('마음을 놓았고' in o['p'][1] and L[1]['pos'] < 50), o
+        assert ('반만' in o['h']) == (less == 2 and more < 2 and not part) and ('겁은 걷혔다' in o['h']) == (less == 4 and not part) and ('겁은 다시 커졌다' in o['h']) == (more >= 2 and more > less and calm <= 2), (o['h'], less, more)
         seen.update(o['p'][1:])
         n += 1
 o = day(60, 11, 78, 202, -133, 'tga', ((10, 10), (64, 27), (18, 66)), 414)
