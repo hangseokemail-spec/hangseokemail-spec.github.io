@@ -5,7 +5,7 @@
   const usd = v => v == null ? '' : '$' + v.toLocaleString('en-US', v >= 10000 ? { maximumFractionDigits: 0 } : { minimumFractionDigits: 2, maximumFractionDigits: 2 });
   const sg = v => (v > 0 ? '+' : v < 0 ? '−' : '') + Math.abs(v).toFixed(1) + '%', cl = v => v > 0 ? 'up' : v < 0 ? 'down' : '', ar = v => (v > 0 ? '▲ ' : v < 0 ? '▼ ' : '') + sg(v);
   const SPAN = { '3개월': ['d', 63], '1년': ['d', 252], '5년': ['w', 260] };
-  let IX, rows, cur, span = '1년', candle = false, flt = null, word = '', at = null, seq = 0, more = new Set(), week = null;
+  let IX, rows, cur, span = '1년', candle = false, flt = null, word = '', at = null, seq = 0, more = new Set(), week = null, calls = [];
   const keep = (k, v) => { try { if (v === undefined) return localStorage.getItem('tech.' + k); localStorage.setItem('tech.' + k, v) } catch { return null } };
 
   const ribbon = s => { let o = '', i = 0; while (i < s.length) { let j = i; while (s[j] === s[i]) j++; if (s[i] !== '-') o += `<rect x="${i}" width="${j - i + .05}" height="8" fill="var(--s${s[i]})"/>`; i = j } return `<svg class="rib" viewBox="${s.length - 42} 0 42 8" preserveAspectRatio="none" aria-hidden="true">${o}</svg>` };
@@ -98,11 +98,21 @@
     return T.join('');
   }
 
+  // 콜은 로그인한 기기에만 온다(call.js가 연 적이 있을 때만 물어본다). 주소에 적힌 콜, 없으면 이 회사의 가장 새 콜
+  const callId = () => new URLSearchParams(location.search).get('call');
+  const callOf = o => calls.find(c => c.id === callId() && c.t === o.t) || calls.find(c => c.t === o.t && c.ret == null);
+  const pct = v => sg(Math.round(v * 1000) / 10), dirc = v => cl(Math.round(v * 1000));
+  function callNow(c) {
+    const q = c.ret == null && TechLive.get(c.t), p = q ? q.p : cur.px;
+    return c.ret != null ? `${day(c.sell)} 종가로 채점, <b class="${dirc(c.ret)}">${pct(c.ret)}</b> ${c.win ? '맞음' : '틀림'}` : `${q ? `지금 ${usd(p)}` : `${day(cur.asof)} 종가 ${usd(p)}`}, 매수선보다 <b class="${dirc(p / c.line - 1)}">${pct(p / c.line - 1)}</b>${q ? `<small>${TechLive.when(q.at)} 시세(토스증권, 야후)</small>` : ''}`;
+  }
+  const callBox = c => `<div class="callbox"><p class="turn">${day(c.d)} 종가에 나온 콜. ${c.ret == null ? (c.left ? c.left + '거래일 뒤 채점' : '채점 중') : '채점 끝'}<span id="callnow">${callNow(c)}</span></p><ul>${c.why.map(w => `<li>${esc(w)}</li>`).join('')}<li>지난 시험에서는 이런 날 산 회사의 ${c.prob}%가 한 달 뒤 비용을 빼고도 올랐습니다.</li></ul><a href="call.html">다른 콜 보기</a></div>`;
+
   const gap = (v, u) => '<span class="nb">' + (v > 0 ? '+' : v < 0 ? '−' : '') + Math.round(Math.abs(v)) + u + '</span>';   // 이익 예상은 90일, 주가는 석 달 동안 S&P 500과 견준 차이(core/radar/gap.py)
   function page() {
-    const o = cur; G = null;
-    $('#main').innerHTML = `<div class="top"><div><div class="who">${esc(o.n)}${o.n === o.t ? '' : `<small>${esc(o.t)}</small>`}</div><h2 class="now">${HOLD}</h2></div><div class="px"><b>${usd(o.px)}</b><span class="${cl(o.chg)}">${ar(o.chg)}</span></div></div>
-<p class="turn">${esc(o.say)}</p><p class="say">시험을 통과한 매수, 매도 규칙이 아직 없습니다${week ? week.t === o.t ? `<a class="wk" href="/radar/v3/#f5-gap">이익 예상 ${gap(week.eps, '%')}인데 주가 ${gap(week.rel, '%p')}</a>` : `<a class="wk" href="#${esc(week.t)}">이번 주 살필 회사 ${esc(week.n)}, 예상 ${gap(week.eps, '%')}인데 주가 ${gap(week.rel, '%p')}</a>` : ''}</p>
+    const o = cur, C = callOf(o); G = null;
+    $('#main').innerHTML = `<div class="top"><div><div class="who">${esc(o.n)}${o.n === o.t ? '' : `<small>${esc(o.t)}</small>`}</div><h2 class="now">${C ? `매수 콜<em>과거 ${C.prob}%${calls.sample ? ', 견본' : ', 시험 중'}</em>` : HOLD}</h2></div><div class="px"><b>${usd(o.px)}</b><span class="${cl(o.chg)}">${ar(o.chg)}</span></div></div>
+${C ? callBox(C) : `<p class="turn">${esc(o.say)}</p>`}<p class="say"${C ? ' hidden' : ''}>시험을 통과한 매수, 매도 규칙이 아직 없습니다${week ? week.t === o.t ? `<a class="wk" href="/radar/v3/#f5-gap">이익 예상 ${gap(week.eps, '%')}인데 주가 ${gap(week.rel, '%p')}</a>` : `<a class="wk" href="#${esc(week.t)}">이번 주 살필 회사 ${esc(week.n)}, 예상 ${gap(week.eps, '%')}인데 주가 ${gap(week.rel, '%p')}</a>` : ''}</p>
 <div class="bar"><div class="seg" id="span">${Object.keys(SPAN).map(k => `<button type="button" aria-pressed="${k === span}">${k}</button>`).join('')}</div><div class="seg" id="kind"><button type="button" aria-pressed="${!candle}">선</button><button type="button" aria-pressed="${candle}">봉</button></div><button type="button" id="ind">보조지표</button><div class="read" aria-live="off"></div></div>
 <ul id="notes"></ul><button type="button" id="more-notes" aria-controls="notes" aria-expanded="false" hidden>더 보기</button>
 <div id="chart"></div><div class="tiles">${tiles(o)}</div>
@@ -254,7 +264,7 @@
     overlay('trend',['trend']); overlay('sar',['sar']); overlay('vwap',['vwap']);
     overlay('kc',['kc','kcLow']); overlay('dc',['dc','dcLow']);
     const R = Math.max(W < 560 ? 101 : 112, 67 + 7.2 * Math.max(...[o.ma200, o.ma50, o.px].map(x => short(x).length))), X1 = W - R, PH = P.length ? Math.max(56, Math.min(104, Math.round(H * .165))) : 0, LB = H - 22 - P.length * PH, VH = Math.round((LB + 22) * .13), RB = 12, PB = LB - VH - RB - 18, PT = 10;
-    const all = [...overlays.flatMap(x => x[0]), ...(candle ? h : c), ...(candle ? l : c), ...(ind.has('a') ? A : []), ...(ind.has('b') ? B : []), ...(ind.has('m') ? I.m : []), ...(ind.has('e') ? I.e : []), ...(ind.has('u') ? I.u.flatMap((x, i) => x == null ? [] : [x, 2 * I.m[i] - x]) : [])].filter(x => x);
+    const CL = callOf(o), all = [...(CL ? [CL.line] : []), ...overlays.flatMap(x => x[0]), ...(candle ? h : c), ...(candle ? l : c), ...(ind.has('a') ? A : []), ...(ind.has('b') ? B : []), ...(ind.has('m') ? I.m : []), ...(ind.has('e') ? I.e : []), ...(ind.has('u') ? I.u.flatMap((x, i) => x == null ? [] : [x, 2 * I.m[i] - x]) : [])].filter(x => x);
     let lo = Math.min(...all), hi = Math.max(...all);
     // 1년 최고와 최저는 그림을 너무 누르지 않을 때만 선으로 넣는다. 값은 글로 늘 보인다
     const EX = ind.has('y') ? [['1년 최고 ', o.hi], ['1년 최저 ', o.lo]].filter(x => x[1] > lo - (hi - lo) * .25 && x[1] < hi + (hi - lo) * .25) : []; EX.forEach(x => { lo = Math.min(lo, x[1]); hi = Math.max(hi, x[1]) });
@@ -266,6 +276,12 @@
     const path = (q, y = Y) => { let on = 0, z = ''; q.forEach((p, i) => { if (p == null) { on = 0; return } z += (on ? 'L' : 'M') + X(i).toFixed(1) + ' ' + y(p).toFixed(1); on = 1 }); return z }, line = (q, c, w = 1.4, d = '', y) => `<path d="${path(q, y)}" fill="none" stroke="${c}" stroke-width="${w}"${d && ` stroke-dasharray="${d}"`}/>`;
     if (ind.has('u')) { const q = I.u.map((x, i) => x == null ? null : 2 * I.m[i] - x), i = q.findIndex(x => x != null); if (i >= 0) s += `<path d="${path(I.u)}L${q.map((p, j) => [j, p]).slice(i).reverse().map(([j, p]) => X(j).toFixed(1) + ' ' + Y(p).toFixed(1)).join('L')}Z" fill="var(--track)" opacity=".5"/>` + line(I.u, tone('u'), 1) + line(q, tone('u'), 1) }
     EX.forEach(x => { s += `<path d="M0 ${Y(x[1]).toFixed(1)}H${X1}" stroke="${tone('y')}" stroke-dasharray="1 4"/>` });
+    // 매수선: 콜 다음 날 시가. 산 날부터 색을 깔고 세로줄을 긋는다
+    if (CL) {
+      const y = Y(CL.line).toFixed(1); let i = CL.buy ? t.findIndex(d => d >= CL.buy) : N - 1;
+      if (i >= 0) { const e = CL.sell ? t.findIndex(d => d >= CL.sell) : N - 1, x = (i * w).toFixed(1); s += `<rect x="${x}" y="${PT}" width="${((e < 0 ? N : e + 1) * w - i * w).toFixed(1)}" height="${PB - PT}" fill="var(--s0)" opacity=".08"/><path d="M${x} ${PT}V${PB}" stroke="var(--s0)"/>` }
+      s += `<path id="buyline" d="M0 ${y}H${X1}" stroke="var(--s0)" stroke-width="2"/>`;
+    }
     if (ind.has('m')) s += line(I.m, tone('m')); if (ind.has('e')) s += line(I.e, tone('e'));
     if (ind.has('b')) s += `<g opacity=".75">${line(B, tone('b'), 1.6)}</g>`; if (ind.has('a')) s += line(A, tone('a'), 1.4, '5 4');
     if (ind.has('ichi') && I.cloudB) {
@@ -306,13 +322,13 @@
     // 오른쪽 이름표. 겹치면 아래위로 벌린다
     const z = N - 1, on = (k, v, w) => ind.has(k) && v ? [[v, w + short(v), tone(k), '']] : [];
     // 자리가 모자라면 뒤의 것부터 뺀다. 뺀 값도 위의 글에는 있다
-    const tg = [[o.px, usd(o.px), 'var(--ink)', 'tag'], ...on('b', B[z], '200일선 '), ...on('a', A[z], '50일선 '), ...on('m', I.m[z], '20일선 '), ...on('e', I.e[z], '150일선 '), ...on('u', I.u[z], '밴드 위 '), ...on('u', I.u[z] && 2 * I.m[z] - I.u[z], '밴드 아래 '), ...EX.map(x => [x[1], x[0] + short(x[1]), tone('y'), ''])].filter(x => x[0]).slice(0, Math.max(3, Math.floor((PB - PT) / 17))).map(x => ({ y: Y(x[0]), at: Y(x[0]), s: x[1], c: x[2], k: x[3] })).sort((a, b) => a.y - b.y);
+    const tg = [[o.px, usd(o.px), 'var(--ink)', 'tag'], ...(CL ? [[CL.line, '매수선 ' + short(CL.line), 'var(--s0)', '']] : []), ...on('b', B[z], '200일선 '), ...on('a', A[z], '50일선 '), ...on('m', I.m[z], '20일선 '), ...on('e', I.e[z], '150일선 '), ...on('u', I.u[z], '밴드 위 '), ...on('u', I.u[z] && 2 * I.m[z] - I.u[z], '밴드 아래 '), ...EX.map(x => [x[1], x[0] + short(x[1]), tone('y'), ''])].filter(x => x[0]).slice(0, Math.max(3, Math.floor((PB - PT) / 17))).map(x => ({ y: Y(x[0]), at: Y(x[0]), s: x[1], c: x[2], k: x[3] })).sort((a, b) => a.y - b.y);
     const gap = 17; for (let r = 0; r < 60; r++) for (let j = 1; j < tg.length; j++) { const e = gap - (tg[j].y - tg[j - 1].y); if (e > .1) { tg[j].y += e / 2; tg[j - 1].y -= e / 2 } }
     tg.forEach((q, j) => { q.y = Math.max(q.y, j ? tg[j - 1].y + gap : PT + 6) }); for (let j = tg.length - 1; j >= 0; j--) tg[j].y = Math.min(tg[j].y, j < tg.length - 1 ? tg[j + 1].y - gap : PB - 2);
     // 이름표가 제 값에서 밀려나면 가는 선으로 잇는다
     tg.forEach(q => { s += `<path d="M${q.k ? X(N - 1).toFixed(1) : X1} ${q.at.toFixed(1)}L${X1 + 11} ${q.y.toFixed(1)}" stroke="${q.c}" opacity=".6"/><text class="${q.k}" x="${X1 + 14}" y="${(q.y + 4).toFixed(1)}" style="fill:${q.c}">${q.s}</text>` });
     s += `<g id="cur"></g>`;
-    box.innerHTML = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(o.n)} ${span} 주가. ${HOLD}">${s}</svg>`;
+    box.innerHTML = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(o.n)} ${span} 주가. ${CL ? '매수 콜' : HOLD}">${s}</svg>`;
     Object.assign(G, { w, X, Y, PT, X1 });
   }
   // 아래 칸 하나. 이름과 지금 값은 오른쪽, 기준이 되는 값은 가는 선
@@ -375,6 +391,15 @@
     else if (b.closest('#span')) { span = b.textContent; at = null; seg(b); draw(); read() }
     else if (b.closest('#kind')) { candle = b.textContent === '봉'; seg(b); draw(); read() }
   });
+  // 콜 화면을 열어 본 기기에서만 묻는다. 잠겨 있거나 없으면 아무 일도 하지 않는다
+  function more_calls() {
+    if (keep('call') !== '1') return;
+    fetch('/api/radar/tech', { cache: 'no-store' }).then(r => r.ok ? r.json() : null).then(j => {
+      if (!j?.tech) return;
+      calls = j.tech.calls; calls.sample = j.tech.sample; if (cur && callOf(cur)) page();
+      TechLive.watch([...new Set(calls.filter(c => c.ret == null).map(c => c.t))], () => { const c = cur && callOf(cur), e = $('#callnow'); if (c && e) e.innerHTML = callNow(c) });
+    }).catch(() => {});
+  }
   const seg = b => [...b.parentNode.children].forEach(x => x.setAttribute('aria-pressed', x === b));
   const move = e => { const c = e.target.closest && e.target.closest('#chart'); if (!c || !G) { if (e.type === 'pointermove' && e.pointerType === 'mouse' && at != null) { at = null; read() } return } const x = e.clientX - c.getBoundingClientRect().left; at = Math.max(0, Math.min(G.N - 1, Math.floor(x / G.w))); read() };
   document.addEventListener('pointermove', move); document.addEventListener('pointerdown', move);
@@ -386,7 +411,7 @@
   function go() { let t = ''; try { t = decodeURIComponent(location.hash.slice(1)).toUpperCase() } catch { } t = IX.aliases?.[t] || t; if (!rows.some(r => r.t === t)) { t = keep('last'); t = IX.aliases?.[t] || t; if (!rows.some(r => r.t === t)) t = rows.some(r => r.t === 'NVDA') ? 'NVDA' : rows[0].t } show(t) }
   fetch('data/index.json', { cache: 'no-cache' }).then(r => { if (!r.ok) throw 0; return r.json() }).then(d => {
     IX = d; rows = d.rows.map(r => { const o = Object.fromEntries(d.cols.map((c, i) => [c, r[i]])); o.idx = +(o.t === 'SPY' || o.t === 'QQQ'); o.alias = Object.entries(d.aliases || {}).filter(([,to]) => to === o.t).map(([from]) => (from + ' ' + (d.rows.find(r => r[0] === from)?.[1] || '')).toLowerCase()).join(' '); return o }).filter(o => !d.aliases?.[o.t]);
-    $('#asof').textContent = `미국 ${day(d.asof)} 종가`; side(); go();
+    $('#asof').textContent = `미국 ${day(d.asof)} 종가`; side(); go(); more_calls();
     // 기업 TOP100에 쌓인 기록이 있는 회사만 잇는다. 아직 없으면 조용히 넘어간다
     fetch('/core/data/gap.json', { cache: 'no-cache' }).then(r => r.ok ? r.json() : null).then(x => { week = x?.week; if (cur && week) page() }).catch(() => {});
     fetch('/top100/c/list.json').then(r => r.json()).then(x => { more = new Set((Array.isArray(x) ? x : x.list || x.companies || []).map(v => v.t || v)); if (cur && more.has(cur.t)) page() }).catch(() => {});

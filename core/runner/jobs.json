@@ -2030,6 +2030,55 @@
    "note": "기술적 분석(tech/) 매일 갱신. 석스님 12/29 09:04 \"기술적 분석도 만들어줘\". 실적 레이더와 TOP100 명단 137곳과 지수 둘만 셈함. prices-daily가 꺼져 있어도 돈다. 이미 셈한 날의 예비 회차는 바로 끝남. 마지막 종가를 알파카와 견주어 0.3% 넘게 다른 회사는 앞 값을 두고 tech/data/index.json의 check에 까닭을 적음(12/29). 손 실행 core/runner/kick/tech-build.txt"
   },
   {
+   "name": "tech-call",
+   "lane": "main",
+   "repo": "seoks-ledger",
+   "own_clone": "map",
+   "own_why": "공용 사본 잠금을 기다리지 않게(daily-put과 같음)",
+   "where": "server",
+   "where_why": "공동 시세 풀과 비공개 장부를 읽고, 잠금 서버 자료 폴더(/srv/seoks/state/radar-data)에 놓음",
+   "env_opt": [
+    "SEC_UA"
+   ],
+   "cron": [
+    "40 6 * * 2-6",
+    "15 7 * * 2-6",
+    "20 9 * * 2-6"
+   ],
+   "watch": [
+    {
+     "repo": "seoks-ledger",
+     "paths": [
+      "future/signal/call/start.json"
+     ]
+    }
+   ],
+   "late_ok_min": 600,
+   "timeout_min": 8,
+   "cmd": [
+    "mkdir -p /srv/seoks/state/radar-data/tech /srv/seoks/state/tech-private",
+    "python3 -B future/signal/call/call.py --hub \"$RUNNER_HUB\" --out /srv/seoks/state/radar-data/tech/calls.json --state /srv/seoks/state/tech-private"
+   ],
+   "commit": {
+    "paths": [
+     "future/signal/call/book.jsonl",
+     "future/signal/call/funda.json"
+    ],
+    "message": "매수 콜 장부 {kst_date}(서버 tech-call)"
+   },
+   "mem_mb": 120,
+   "mem_src": "추정(표준 라이브러리, 회사 503곳의 일봉 520줄. 클라우드 2초)",
+   "est_min": 1,
+   "priority": 7,
+   "nice": 10,
+   "settle": {
+    "reads": [
+     "us_equity"
+    ]
+   },
+   "note": "12/31 16:56 석스님 \"확률이 60%, 70%가 되는 순간이 있을거잖아. 그럴때만 매수 매도 콜을 주고.. 그걸 일정 시기가 지나서 채점을 하는 거지\". 콜, 21거래일 뒤 채점, 화면 자료를 한 번에. AI 안 부름. 장부의 future/signal/call/start.json이 없으면 '꺼짐'만 찍고 끝난다. 출력에는 수만 나온다. 규칙은 장부 future/signal/call/README.md"
+  },
+  {
    "name": "earn-days",
    "repo": "hangseokemail-spec.github.io",
    "lane": "signal",
