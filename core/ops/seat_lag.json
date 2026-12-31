@@ -1,21 +1,15 @@
 {
- "at": "2026-12-31T09:40+09:00",
+ "at": "2026-12-31T09:47+09:00",
  "state": "고장",
  "warn_min": 30,
  "alarm_min": 45,
- "waiting": 25,
+ "waiting": 15,
  "late": [
   {
    "job": "agy-usage",
    "why": "cron",
    "since": "2026-12-31T08:47+09:00",
-   "min": 53
-  },
-  {
-   "job": "deploy-kick",
-   "why": "watch",
-   "since": "2026-12-31T09:04+09:00",
-   "min": 35
+   "min": 60
   }
  ],
  "letter_at": "2026-12-31T09:40+09:00"
