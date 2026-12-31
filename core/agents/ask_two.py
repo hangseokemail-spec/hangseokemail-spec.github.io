@@ -2,13 +2,14 @@
 """아스트라 1과 2에게 나란히 묻기. 물음과 답은 비공개 장부에만 있다(12/31 19:20 석스님 "지금 아스트라 1,2 시켜서 100개 기업 다 찾아봐").
   python3 ask_two.py <장부 폴더> [todo]
 물음 future/signal/ask/<이름>.md, 답 <이름>.답.md. 이름이 'A-'로 시작하면 아스트라 1, 'B-'면 아스트라 2가 답한다.
-계정마다 한 번에 하나, 두 계정은 동시에. 시작한 지 MINUTES가 지나면 새로 부르지 않고 끝내 서버 자리를 비운다(다음 회차가 이어서 함).
+계정마다 WIDE개씩, 두 계정은 동시에. 시작한 지 MINUTES가 지나면 새로 부르지 않고 끝내 서버 자리를 비운다(다음 회차가 이어서 함).
 주간 남은 양이 STOP 아래로 내려가면 그 계정은 멈춘다. 실패는 두 번까지, 까닭은 <이름>.못함.txt."""
 import glob, os, re, sys, threading, time
 
 HUB = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 sys.path[:0] = [os.path.join(HUB, 'core/daily'), os.path.join(HUB, 'core/runner'), os.path.join(HUB, 'core/home')]
-FOLDER, MINUTES, STOP = 'future/signal/ask', 14, {'A': 25, 'B': 15}
+FOLDER, MINUTES, STOP = 'future/signal/ask', 14, {'A': 5, 'B': 2}
+WIDE = {'A': 1, 'B': 2}   # 12/31 19:31 석스님 "내일 아침에 이벤트로 리셋해준다는 정보가 있으니 걍 질러". 남은 양이 많은 2를 둘씩
 HOME = {'A': os.path.expanduser('~/.codex'), 'B': os.path.expanduser('~/.codex-b')}
 
 
@@ -38,15 +39,15 @@ def ask(b, who, minutes=12):
     R = tasks.R()
     known = open(os.path.join(HUB, 'core/models/peers_known.json'), encoding='utf-8').read()
     astra = max(re.findall(r'gpt-[\d.]+-astra\b', known), key=lambda s: [int(x) for x in re.findall(r'\d+', s)])
-    r = tasks.gpt_one(R, {'id': 'sig-' + who, 'to': ['gpt'], 'rules': 'work', 'want': 'md', 'title': '회사별 지표', 'model': astra,
+    r = tasks.gpt_one(R, {'id': 'sig-' + who + '-' + re.sub(r'\W', '', os.path.basename(b)), 'to': ['gpt'], 'rules': 'work', 'want': 'md', 'title': '회사별 지표', 'model': astra,
                           'prompt': open(b + '.md', encoding='utf-8').read(), 'job': 'signal-ask'}, minutes * 60, HOME[who])
     if r.get('error') or not (r.get('text') or '').strip():
         raise RuntimeError(str(r.get('error') or '빈 답')[:200])
     return r['text']
 
 
-def lane(led, who, end, ask=ask, left=left):
-    for b in waiting(led, who):
+def lane(led, who, end, ask=ask, left=left, part=0, wide=1):
+    for b in waiting(led, who)[part::wide]:
         if time.time() > end:
             return print(who, '시간이 되어 다음 회차로')
         n = left(who)
@@ -69,7 +70,7 @@ def main(led, todo=False):
     if todo:
         return 1 if waiting(led, 'A') or waiting(led, 'B') else 0
     end = time.time() + MINUTES * 60
-    th = [threading.Thread(target=lane, args=(led, w, end)) for w in 'AB']
+    th = [threading.Thread(target=lane, args=(led, w, end), kwargs={'part': k, 'wide': WIDE[w]}) for w in 'AB' for k in range(WIDE[w])]
     [t.start() for t in th]
     [t.join() for t in th]
     return 0
