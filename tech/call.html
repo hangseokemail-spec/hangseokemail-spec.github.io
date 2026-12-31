@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>매수 콜</title>
+<meta name="robots" content="noindex">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@900&display=swap">
+<link rel="stylesheet" href="/core/ui/tokens.css">
+<link rel="stylesheet" href="sector.css?v=1">
+<link rel="stylesheet" href="call.css?v=1">
+</head>
+<body>
+<header>
+  <a class="home" href="/" aria-label="가판대로">가판대</a>
+  <h1>기술적 분석</h1>
+  <nav aria-label="보는 방법"><a href="./">회사</a><a href="sector.html">섹터</a><a href="call.html" aria-current="page">콜</a></nav>
+  <span id="asof"></span>
+</header>
+<!-- 이전·가판대 단추 — 공용 home.js 머리줄 모드, 지우지 마세요 -->
+<script src="/home.js?v=1222a" data-head="header .home"></script>
+<form id="gate" hidden><h2>매수 콜</h2><p id="how"></p><label for="pw">비밀번호</label><input id="pw" type="password" autocomplete="current-password" required><button>열기</button><p id="gmsg" role="alert"></p></form>
+<main id="main"><p class="load">자료를 불러오는 중입니다.</p></main>
+<dialog id="help" aria-label="읽는 법"></dialog>
+<script src="/core/ui/door.js?v=1"></script>
+<script src="live.js?v=1"></script>
+<script src="call.js?v=1"></script>
+</body>
+</html>
