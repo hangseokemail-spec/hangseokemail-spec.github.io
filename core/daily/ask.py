@@ -39,13 +39,31 @@ def ask(b, minutes=25):
         return t
 
 
+def first(b, ask=ask):
+    """둘째 계정부터, 안 되면 바로 첫째 계정으로(12/31 18:42 석스님 "아스트라2는 한달만 쓰는 계정이라 일단 갸부터 써야해")."""
+    two = os.path.expanduser('~/.codex-b')
+    # 만든 쪽이 심사하지 않게, 이름이 'A-'로 시작하는 물음은 첫째 계정만 답한다
+    if os.path.isfile(os.path.join(two, 'auth.json')) and not os.path.basename(b).startswith('A-'):
+        old = os.environ.get('CODEX_HOME')
+        os.environ['CODEX_HOME'] = two
+        try:
+            t = ask(b)
+            print('둘째 계정으로 함')
+            return '<!-- 답한 계정: 아스트라2 -->\n' + t
+        except Exception as e:  # 한도, 로그인 풀림, 계정 끝남
+            print('둘째 계정이 안 되어 첫째로:', re.sub(r'\s+', ' ', str(e))[:120])
+        finally:
+            os.environ.pop('CODEX_HOME') if old is None else os.environ.update(CODEX_HOME=old)
+    return '<!-- 답한 계정: 아스트라 A -->\n' + ask(b)
+
+
 def main(led, todo=False):
     w = waiting(led)
     if todo:
         return 1 if w else 0
     for b in w:
         try:
-            t = ask(b)
+            t = first(b)
         except Exception as e:  # 하나가 막혀도 다음 물음은 묻는다
             with open(b + '.못함.txt', 'a', encoding='utf-8') as f:
                 f.write(re.sub(r'\s+', ' ', f'{type(e).__name__}: {e}') + '\n')

@@ -41,7 +41,7 @@
 | 편지 받고 처리하기, 가판대 카드 자동 올리기 | `core/signal/README.md` |
 | 공개 허락, 멈춤, 내리기 | `core/publish/README.md` |
 | 주문 내기와 회신 | `core/orders/README.md`. 정상으로 끝난 일은 `core/tools/replylog.py` 한 줄, 파일은 막힘과 정할 것이 있을 때만 |
-| 석스님 손이 필요한 일 | `core/ask/` |
+| 석스님 손이 필요한 일 | `core/workroom/todo.py add`(상황실과 텔레그램에 바로). 저장소 글로만 쓸 수 있으면 `core/notify/out/`에 "종류: 승인"(`core/notify/README.md`) |
 | 프로젝트 명부, 예약, 앱 구조, 연락 길 | `core/WIKI.md` |
 | 새 프로젝트 열기 | 명부에 `준비` 줄 → 받는 길(`core/signal/<이름>/inbox/`, `routes.json`) → 네 칸짜리 지침 → 석스님은 프로젝트 만들기와 지침 붙여 넣기만 |
 | 일 맡기는 글 | `core/agents/맡기는-글.md` |

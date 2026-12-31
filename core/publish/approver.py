@@ -100,7 +100,8 @@ def report(r, why, tag='공개보류'):
                 f'- 까닭: {why}\n- 판: {r.get("path")} — {r.get("title") or ""}\n'
                 f'- 이대로 내도 되면 `core/publish/ok/{app}-{k}.json`에 `{{"ok": true, "by": "전략실 채팅", "at": "<시각>", "sha": "{r.get("sha")}", "note": ""}}`(올라가면 서버가 바로 냄)\n'
                 f'- 고칠 것이면 그 앱에 넘김 — 고친 뒤 `python3 core/tools/publish.py ask {app} --push`로 다시 요청하면 승인기가 새로 봄\n')
-    G.tell(HUB, n[:-3], f'{APP[app]} {k} 공개 {"보류" if tag == "공개보류" else "못 함 — 승인기가 답을 못 받음"}: {why[:200]}')
+    G.tell(HUB, n[:-3], (f'종류: 승인\n무엇: {APP[app]} {k} 판을 이대로 낼지 정하기\n왜: 내기 전 검사에서 걸렸습니다. {why[:300]}\n승인하면: 이 판이 그대로 나갑니다.\n추천: 고친 뒤 내기. 걸린 것을 고쳐 다시 검사하면 저절로 나갑니다.\n하는 곳: 통합 전략팀 채팅에 "이대로 내" 또는 "고쳐서 내"라고 써 주세요.' if tag == '공개보류' else
+                         f'종류: 고장\n무엇: {APP[app]} {k} 판이 나가지 못하고 있습니다\n영향: 지금은 지난 판이 보입니다.\n하는 중: 검사하는 AI가 답하지 않아 다시 묻고 있습니다. {why[:200]}\n하실 일: 급하시면 통합 전략팀 채팅에 "{APP[app]} 내기 확인해"라고 써 주세요.'))
     return True
 
 
