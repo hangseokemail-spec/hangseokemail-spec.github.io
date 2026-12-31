@@ -1,19 +1,7 @@
 {
  "about": "신호줄 감시(서버 signal-watch) 편지 상태 — core/signal/README.md",
- "updated": "2027-01-01T03:04:40+09:00",
+ "updated": "2027-01-01T03:05:07+09:00",
  "letters": {
-  "core/signal/hq/inbox/20261231-0712-a-takeover-정정-통합전략팀이-이어받음.md": {
-   "app": "hq",
-   "status": "fired",
-   "at": "2026-12-31T07:21:05+09:00",
-   "again": "2026-12-31T15:26:59+09:00"
-  },
-  "core/signal/hq/inbox/20261231-0720-a-takeover-두번읽기-마침.md": {
-   "app": "hq",
-   "status": "fired",
-   "at": "2026-12-31T07:21:05+09:00",
-   "again": "2026-12-31T15:26:59+09:00"
-  },
   "core/signal/hq/inbox/20261231-0730-a-takeover-앞으로-통합전략팀으로.md": {
    "app": "hq",
    "status": "fired",
@@ -531,6 +519,18 @@
    "status": "fired",
    "at": "2027-01-01T03:04:40+09:00",
    "url": "https://claude.ai/code/cse_01AmPJk8scQEgirqgYBpQTiS"
+  },
+  "core/signal/finance/inbox/20270101-0304-노선도-점검-빠짐.md": {
+   "app": "finance",
+   "status": "no-route",
+   "at": "2027-01-01T03:05:07+09:00"
+  },
+  "core/signal/hq/inbox/20270101-0304-노선도-점검-빠짐.md": {
+   "app": "hq",
+   "status": "deferred",
+   "at": "2027-01-01T03:05:07+09:00",
+   "not_before": "2027-01-01T03:09:40+09:00",
+   "note": "5분 간격"
   }
  }
 }
