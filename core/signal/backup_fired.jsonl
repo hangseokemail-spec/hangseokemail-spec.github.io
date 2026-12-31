@@ -489,3 +489,14 @@
 {"rel": "core/signal/hq/inbox/20261231-1137-안끝남-command-pickup.md", "at": "2026-12-31T15:15:09+09:00", "app": "hq", "status": "fired", "http": 200}
 {"rel": "core/b/inbox/20261231-1507-a-takeover-안전망.md", "at": "2026-12-31T16:15:28+09:00", "app": "b", "status": "fired", "http": 200}
 {"rel": "core/b/inbox/20261231-1537-A한도-command-pickup.md", "at": "2026-12-31T17:21:55+09:00", "app": "b", "status": "fired", "http": 200}
+{"rel": "core/signal/hq/inbox/20261231-1235-b-결과.md", "at": "2026-12-31T18:20:42+09:00", "app": "hq", "status": "fired", "http": 200}
+{"rel": "core/signal/hq/inbox/20261231-1351-b-결과.md", "at": "2026-12-31T18:20:42+09:00", "app": "hq", "status": "fired", "http": 200}
+{"rel": "core/signal/hq/inbox/20261231-1409-b-결과.md", "at": "2026-12-31T18:20:42+09:00", "app": "hq", "status": "fired", "http": 200}
+{"rel": "core/signal/hq/inbox/20261231-1457-b-결과.md", "at": "2026-12-31T18:20:42+09:00", "app": "hq", "status": "fired", "http": 200}
+{"rel": "core/signal/hq/inbox/20261231-1511-b-결과.md", "at": "2026-12-31T18:20:42+09:00", "app": "hq", "status": "fired", "http": 200}
+{"rel": "core/signal/hq/inbox/20261231-1518-b-결과.md", "at": "2026-12-31T18:20:42+09:00", "app": "hq", "status": "fired", "http": 200}
+{"rel": "core/signal/hq/inbox/20261231-1544-b-결과.md", "at": "2026-12-31T18:20:42+09:00", "app": "hq", "status": "fired", "http": 200}
+{"rel": "core/signal/hq/inbox/20261231-1554-b-결과.md", "at": "2026-12-31T18:20:42+09:00", "app": "hq", "status": "fired", "http": 200}
+{"rel": "core/signal/hq/inbox/20261231-1612-b-결과.md", "at": "2026-12-31T18:20:42+09:00", "app": "hq", "status": "fired", "http": 200}
+{"rel": "core/signal/hq/inbox/20261231-1623-b-결과.md", "at": "2026-12-31T18:20:42+09:00", "app": "hq", "status": "fired", "http": 200}
+{"rel": "core/signal/hq/inbox/20261231-1722-b-결과.md", "at": "2026-12-31T18:20:42+09:00", "app": "hq", "status": "fired", "http": 200}
