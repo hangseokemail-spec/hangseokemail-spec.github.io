@@ -11,7 +11,7 @@ def ns(**k):
 
 
 with tempfile.TemporaryDirectory() as t:
-    box, led, bare = (os.path.join(t, x) for x in ('box', 'led', 'bare.git'))
+    box, led, bare = (os.path.join(t, x) for x in ('box', 'led', 'hangseokemail-spec/seoks-ledger.git'))
     os.makedirs(box + '/tech'); os.makedirs(led + '/bank')
     subprocess.run(['git', 'init', '-q', '--bare', bare], check=True)
     subprocess.run(['git', 'init', '-q', led], check=True)
@@ -26,6 +26,17 @@ with tempfile.TemporaryDirectory() as t:
     assert bank.cmd_add(ns(path=box + '/tech', kind='시험 결과', name='가 시험', what='무엇이 들었는지 길게 적음 열두 자', use='다음 시험 전', **add)) == 0
     assert bank.bare(sorted(bank.scan(box)), bank.notes_in(box)) == ['남.txt', '열쇠.txt'], '폴더 설명은 아래에 걸림'
     s = ns(box=box, ledger=led, branch='claude/x-bank', source='시험', mb=50, over='')
+    # 공개 저장소로는 절대 넘기지 않음(임시 폴더의 가짜 저장소로만 본다)
+    pub, open_ = os.path.join(t, 'hangseokemail-spec/공개.git'), os.path.join(t, 'open')
+    subprocess.run(['git', 'init', '-q', '--bare', pub], check=True)
+    subprocess.run(['git', 'init', '-q', open_], check=True)
+    subprocess.run(['git', '-C', open_, 'remote', 'add', 'origin', pub], check=True)
+    try:
+        bank.cmd_send(ns(**dict(vars(s), ledger=open_)))
+        raise AssertionError('공개 저장소로 넘김')
+    except SystemExit as e:
+        assert '멈춤' in str(e)
+    assert not subprocess.run(['git', '-C', pub, 'for-each-ref'], capture_output=True, text=True).stdout
     assert bank.cmd_send(s) == 0 and bank.cmd_send(s) == 4, '서버가 가져가기 전에는 덮어쓰지 않음'
     show = lambda p: subprocess.run(['git', '-C', bare, 'show', 'claude/x-bank:' + p], capture_output=True, check=True).stdout
     assert show('').decode().split()[-1] == 'bank-in/'

@@ -86,6 +86,14 @@ def secret(p):
     return looks_secret(p)
 
 
+def only_private(led):
+    """넘기는 곳은 비공개 장부 하나뿐이다. 공개 저장소 사본을 주면 멈춘다."""
+    u = subprocess.run(['git', '-C', led, 'remote', 'get-url', '--push', 'origin'], capture_output=True, text=True).stdout.strip()
+    if not re.search(r'[/:]' + re.escape(REPO) + r'(\.git)?/?$', u):
+        sys.exit(f'멈춤: 비공개 장부 {REPO}의 사본이 아닙니다. 다른 저장소로는 넘기지 않습니다.')
+    return u
+
+
 def find_ledger(a):
     for p in (getattr(a, 'ledger', None), os.environ.get('SEOKS_LEDGER'), os.path.join(HUB, '../seoks-ledger'), '/home/user/seoks-ledger', 'C:/Claude/seoks-ledger'):
         if p and os.path.isdir(os.path.join(p, 'bank')):
@@ -144,6 +152,7 @@ def cmd_add(a):
         if size > 5 << 20:
             print('이 컴퓨터에는 넣는 곳이 없고 5MB가 넘습니다. 드라이브 「AI/공용 자료실/00 넣는 곳」에 두고 전략실에 이 설명을 보내 주세요.')
             return 2
+        only_private(led)
         base = os.path.join(led, 'bank/넣는곳')
         os.makedirs(base, exist_ok=True)
     rel = os.path.relpath(p, base)
@@ -264,6 +273,7 @@ def changed(base, led, src):
 def cmd_send(a):
     """바뀐 파일을 묶어 장부의 한 가지에 올린다. 뿌리가 없는 커밋이라 가지를 지우면 저장소에 남지 않는다. 한 번에 --mb까지, 남으면 3으로 끝난다."""
     led, base = os.path.abspath(a.ledger), a.box
+    url = only_private(led)
     if not a.branch.startswith('claude/'):
         sys.exit('가지 이름은 claude/로 시작해야 합니다')
     new, held = changed(base, led, a.source)
@@ -303,7 +313,6 @@ def cmd_send(a):
             cur.close()
         save(os.path.join(d, 'manifest.json'), {'프로젝트': a.source, 'files': pick, 'notes': notes, 'parts': parts, '남음': len(new) - len(pick), '설명없음': bare(sorted(scan(base)), notes_in(base)), '때': stamp()})
         g = ['git', '-C', t, '-c', 'user.name=hangseokemail-spec', '-c', 'user.email=hangseokemail-spec@users.noreply.github.com', '-c', 'commit.gpgsign=false', '-c', 'core.bigFileThreshold=1m']
-        url = subprocess.run(['git', '-C', led, 'remote', 'get-url', 'origin'], capture_output=True, text=True, check=True).stdout.strip()
         subprocess.run(['git', 'init', '-q', '-b', 'x', t], check=True)
         subprocess.run(g + ['add', '-A'], check=True)
         subprocess.run(g + ['commit', '-qm', f'석스뱅크로 넘기는 것 {len(pick)}개(서버가 넣고 지움)'], check=True)
