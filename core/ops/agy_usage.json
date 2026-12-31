@@ -1,5 +1,5 @@
 {
- "at": "2026-12-31T16:17:33+09:00",
+ "at": "2026-12-31T16:19:11+09:00",
  "rows": [
   {
    "group": "Gemini Models",
@@ -10,7 +10,7 @@
   {
    "group": "Gemini Models",
    "window": "Five Hour Limit Remaining",
-   "left_pct": 97.0,
+   "left_pct": 96.0,
    "reset_utc": "2026-12-31T11:15:38Z"
   },
   {
