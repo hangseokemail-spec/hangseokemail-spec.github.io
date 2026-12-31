@@ -7,11 +7,6 @@ window.NOW = (() => {
   const won = r => { const v = sum * r; return (v >= 100 ? Math.round(v) : Math.round(v)).toLocaleString('ko-KR') + '만' };
   const live = n => n && n.cases?.length >= 5;
 
-  // 한 줄 답. 이긴 비율이 아무 날과 10%p 안쪽인데 더 깊이 물렸고 번 크기도 컸으면 '크게 벌거나 크게 물린 자리'
-  function head() {
-    const g = N.same.up - N.every.up;
-    return g >= 10 ? `예전 이런 자리에서는 아무 날보다 자주 올랐습니다` : g <= -10 ? `예전 이런 자리에서는 아무 날보다 자주 잃었습니다` : N.same.low <= N.every.low - 5 && N.same.mid >= N.every.mid ? `크게 벌거나 크게 물리던 자리입니다` : `많이 빠졌다는 것만으로는 살 까닭이 못 됩니다`;
-  }
   function turn() {
     const f = N.firm;
     return f ? (f.cm ? `${day(f.next)} 실적 발표에서 부품을 미리 사기로 한 약속이 또 느는지 보세요. 1년 새 ${f.cmago}에서 ${f.cm} 달러로 늘었습니다.` : `${day(f.next)} 실적 발표에서 재고가 매출보다 빨리 느는지 보세요.`) : '';
@@ -73,5 +68,5 @@ window.NOW = (() => {
     const sp = v => v < 0 ? '−' + -v : v;
     return `<h2>${day(f.next)}에 볼 것</h2><table class="nt">${headrow(['숫자', '회사가 미리 말한 것', '지난 분기'])}${row(['매출', f.rev + ' 달러', f.revlast + ' 달러'])}${row(['매출총이익률', f.gm, f.gmlast])}</table>${f.watch ? `<p>${f.watch}</p>` : ''}${f.cm ? `<h3>미리 사기로 한 약속</h3><p>엔비디아가 부품과 생산 자리를 사기로 약속한 금액은 ${f.cm} 달러입니다. 지난 분기 매출을 1년으로 늘린 것의 ${f.cmx}%입니다. 예전 ${ko(n)} 번은 ${f.cmpast[0]}~${f.cmpast[1]}%였습니다. 주문이 이어지면 물건을 먼저 확보한 것이고, 꺾이면 짐이 됩니다. 일부는 미루거나 취소할 수 있습니다. 예전 ${ko(n)} 번에는 없던 크기라 지난 기록만으로 답할 수 없습니다.</p>` : ''}<h3>재고를 보는 까닭</h3><p>매출이 8% 넘게 늘던 반도체 회사가 1년 뒤 매출이 줄어든 비율입니다. 2010년부터 셌습니다. 지난 분기에는 앞 분기보다 재고가 ${f.invq}%, 매출이 ${f.revq}% 늘어 재고가 조금 더 빨랐습니다.</p><table class="nt">${headrow(['실적 발표 날', '횟수', '1년 뒤 매출 줄어듦'])}${[['재고가 매출보다 10%p 넘게 빨리 늘 때', 'inv'], ['그렇지 않을 때', 'noinv'], ['주가가 1년 최고가에서 40% 넘게 빠졌을 때', 'deep'], ['10% 안쪽일 때', 'near']].map(([t, k]) => row([t, B.cut[k][0], B.cut[k][1] + '%'])).join('')}</table><p>40% 넘게 빠진 자리에서 산 뒤 매출이 계속 는 ${B.later.up[0]}번은 ${B.later.up[1]}%가 이익이었고, 매출이 줄어든 ${B.later.down[0]}번은 ${B.later.down[1]}%만 이익이었습니다.</p><h3>지금 값에 필요한 성장</h3><p>지금 주가가 맞으려면 앞으로 5년 동안 매출이 해마다 얼마나 늘어야 하는지 거꾸로 셈했습니다. 이익률이 줄면 훨씬 빨리 커야 합니다.</p><table class="nt">${headrow(['영업이익률', '해마다 필요한 성장', '바라는 수익을 바꾸면'])}${row([`${f.margin}% (지금)`, f.keep + '%', `${sp(f.keepr[0])}~${f.keepr[1]}%`])}${row([`${f.halfm}% (절반)`, f.half + '%', `${f.halfr[0]}~${f.halfr[1]}%`])}</table><p>해마다 9%의 수익을 바란다고 놓았고, 오른쪽은 8%와 10%로 바꾼 값입니다. 필요한 성장이 낮다고 싼 것은 아닙니다. 시장이 지금의 이익을 오래 못 갈 것으로 본다는 뜻일 수 있습니다.</p><p>한 달 기다린다고 더 싸게 산 것은 아닙니다. ${n}번 중 ${N.cases.filter(c => c.cheaper).length}번만 더 쌌고, 아무 날에 산 때와 비슷했습니다.</p>${shut}`;
   }
-  return { live, set(n) { N = n; on = null }, head, turn, say, ok, tiles, draw, read, more, get sum() { return sum }, set sum(v) { sum = v }, pick(x, y) { const k = hit(x, y); if (k === on) return false; on = k; return true }, clear() { if (on == null) return false; on = null; return true } };
+  return { live, has: t => t === 'NVDA', set(n) { N = n; on = null }, turn, say, ok, tiles, draw, read, more, get sum() { return sum }, set sum(v) { sum = v }, pick(x, y) { const k = hit(x, y); if (k === on) return false; on = k; return true }, clear() { if (on == null) return false; on = null; return true } };
 })();

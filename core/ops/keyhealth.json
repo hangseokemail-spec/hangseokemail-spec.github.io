@@ -1,18 +1,15 @@
 {
- "checked_at": "2026-12-31T07:52:25+09:00",
+ "checked_at": "2026-12-31T21:20:26+09:00",
  "about": "core/runner/keyhealth.py — 키 이름·상태·만료일만(값 없음)",
  "keys": {
   "ALPHAVANTAGE_KEY": {
    "status": "ok"
   },
   "ANTHROPIC_API_KEY": {
-   "status": "blocked",
-   "why": "이번 달 사용 한도 도달 — 다음 달 1일 풀림",
-   "until": "2027-01-01T09:00+09:00"
+   "status": "ok"
   },
   "ANTHROPIC_API_KEY_B": {
-   "status": "bad",
-   "why": "키 무효·폐기(401) authentication_error"
+   "status": "ok"
   },
   "CLOUDFLARE_API_TOKEN": {
    "status": "ok"
@@ -34,6 +31,11 @@
   "FRED_KEY": {
    "status": "ok"
   },
+  "GEMINI_API_KEY": {
+   "status": "blocked",
+   "why": "회사에 걸어 둔 이달 한도를 다 썼다고 함",
+   "until": "2027-01-01T09:00+09:00"
+  },
   "GITHUB_TOKEN": {
    "status": "ok"
   },
@@ -48,7 +50,10 @@
   },
   "NAVER": {
    "status": "skip",
-   "why": "하루 1번(저녁 회차)만 확인"
+   "why": "네이버 검색 상한·예산 — keyhealth 하루 예산 2"
+  },
+  "OPENAI_API_KEY": {
+   "status": "ok"
   },
   "SEC_UA": {
    "status": "ok"

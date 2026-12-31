@@ -5,7 +5,7 @@
   const usd = v => v == null ? '' : '$' + v.toLocaleString('en-US', v >= 10000 ? { maximumFractionDigits: 0 } : { minimumFractionDigits: 2, maximumFractionDigits: 2 });
   const sg = v => (v > 0 ? '+' : v < 0 ? '−' : '') + Math.abs(v).toFixed(1) + '%', cl = v => v > 0 ? 'up' : v < 0 ? 'down' : '', ar = v => (v > 0 ? '▲ ' : v < 0 ? '▼ ' : '') + sg(v);
   const SPAN = { '3개월': ['d', 63], '1년': ['d', 252], '5년': ['w', 260] };
-  let IX, rows, cur, span = '1년', candle = false, now = null, nowOn = true, flt = null, word = '', at = null, seq = 0, more = new Set(), week = null;
+  let IX, rows, cur, span = '1년', candle = false, now = null, nowOn = false, flt = null, word = '', at = null, seq = 0, more = new Set(), week = null;
   const keep = (k, v) => { try { if (v === undefined) return localStorage.getItem('tech.' + k); localStorage.setItem('tech.' + k, v) } catch { return null } };
 
   const ribbon = s => { let o = '', i = 0; while (i < s.length) { let j = i; while (s[j] === s[i]) j++; if (s[i] !== '-') o += `<rect x="${i}" width="${j - i + .05}" height="8" fill="var(--s${s[i]})"/>`; i = j } return `<svg class="rib" viewBox="${s.length - 42} 0 42 8" preserveAspectRatio="none" aria-hidden="true">${o}</svg>` };
@@ -71,7 +71,7 @@
     let o;
     try { const r = await fetch(`data/t/${encodeURIComponent(t)}.json?v=${encodeURIComponent(IX.made)}`); if (!r.ok) throw 0; o = await r.json() }
     catch { if (me === seq) $('#main').innerHTML = '<p class="load">이 회사의 자료를 받지 못했습니다. 잠시 뒤 다시 눌러 주세요.</p>'; return }
-    let nw = null; if (IX.now ? IX.now.includes(t) : t === 'NVDA') try { const r = await fetch(`data/now/${encodeURIComponent(t)}.json?v=${encodeURIComponent(IX.made)}`); if (r.ok) nw = await r.json() } catch { }
+    let nw = null; if (NOW.has(t)) try { const r = await fetch(`data/now/${encodeURIComponent(t)}.json?v=${encodeURIComponent(IX.made)}`); if (r.ok) nw = await r.json() } catch { }
     if (me !== seq) return;
     now = NOW.live(nw) && nw.asof === o.asof ? nw : null; if (now) NOW.set(now);
     unpack(o.d); unpack(o.w); cur = o; at = null; keep('last', t); choose(false);
@@ -102,12 +102,12 @@
 
   const gap = (v, u) => '<span class="nb">' + (v > 0 ? '+' : v < 0 ? '−' : '') + Math.round(Math.abs(v)) + u + '</span>';   // 이익 예상은 90일, 주가는 석 달 동안 S&P 500과 견준 차이(core/radar/gap.py)
   const links = o => `${o.rel && o.t !== 'QQQ' && IX.radar?.includes(o.t) ? `<a href="/radar/#${esc(o.t)}">이번 실적 보기</a>` : ''}${more.has(o.t) ? `<a href="/top100/c/${esc(o.t)}.html">쌓인 기록 보기</a>` : ''}`;
-  const spans = () => `${now ? `<button type="button" aria-pressed="${!!showing()}">지금 사면</button>` : ''}${Object.keys(SPAN).map(k => `<button type="button" aria-pressed="${!showing() && k === span}">${k}</button>`).join('')}`;
+  const spans = () => `${Object.keys(SPAN).map(k => `<button type="button" aria-pressed="${!showing() && k === span}">${k}</button>`).join('')}${now ? `<button type="button" id="year" aria-pressed="${!!showing()}">1년 들고 있으면</button>` : ''}`;
   const showing = () => now && nowOn;
   function page() {
     const o = cur; G = null; $('#main').className = showing() ? 'isnow' : '';
     if (showing()) {
-      $('#main').innerHTML = `<div class="top"><div><div class="who">${esc(o.n)}<small>${esc(o.t)}</small><span class="ok">${NOW.ok()}</span></div><h2 class="now">${NOW.head()}</h2></div><div class="px"><b>${usd(o.px)}</b><span class="${cl(o.chg)}">${ar(o.chg)}</span><div class="slot" data-slot="score" hidden></div></div></div>
+      $('#main').innerHTML = `<div class="top"><div><div class="who">${esc(o.n)}<small>${esc(o.t)}</small><span class="ok">${NOW.ok()}</span></div></div><div class="px"><b>${usd(o.px)}</b><span class="${cl(o.chg)}">${ar(o.chg)}</span></div></div>
 <p class="turn">${NOW.turn()}</p><p class="say">${NOW.say()}</p>
 <div class="bar"><div class="seg" id="span">${spans()}</div><div class="seg" id="sum" aria-label="산 돈">${[100, 500, 1000].map(v => `<button type="button" data-sum="${v}" aria-pressed="${v === NOW.sum}">${v.toLocaleString()}만 원</button>`).join('')}</div><div class="read" aria-live="off">${NOW.read()}</div></div>
 <div id="chart"></div><div class="tiles">${NOW.tiles()}</div>
@@ -387,7 +387,7 @@
     if (b.id === 'open') { choose(); if (document.body.classList.contains('choose')) $('#q').focus(); return }
     if (b.dataset.k) { const k = b.dataset.k; flt = flt === k ? null : k; word = $('#q').value = ''; side(); $('#list').scrollTop = 0 }
     else if (b.dataset.t) { if (location.hash.slice(1) === b.dataset.t) choose(false); else location.hash = b.dataset.t }
-    else if (b.closest('#span')) { const was = showing(); nowOn = b.textContent === '지금 사면'; at = null; if (!nowOn) span = b.textContent; if (was || nowOn) page(); else { seg(b); draw(); read() } }
+    else if (b.closest('#span')) { const was = showing(); nowOn = b.id === 'year'; at = null; if (!nowOn) span = b.textContent; if (was || nowOn) page(); else { seg(b); draw(); read() } }
     else if (b.closest('#kind')) { candle = b.textContent === '봉'; seg(b); draw(); read() }
   });
   const seg = b => [...b.parentNode.children].forEach(x => x.setAttribute('aria-pressed', x === b));
@@ -397,7 +397,8 @@
   $('#q').addEventListener('keydown', e => { if (e.key === 'Enter') { const b = $('#list button'); if (b) b.click() } });
   $('#help').addEventListener('close', e => { e.target.className = '' });
   addEventListener('hashchange', go);
-  let rz; addEventListener('resize', () => { clearTimeout(rz); rz = setTimeout(() => { if (cur && showing()) NOW.draw($('#chart')); else if (cur) { draw(); read() } }, 80) });
+  addEventListener('year', () => { nowOn = true; at = null; if (cur) page() });
+  let rz; addEventListener('resize', () => { clearTimeout(rz); rz = setTimeout(() => { if (cur && showing()) NOW.draw($('#chart')); else if (cur) { draw(); if (G) read() } }, 80) });
   function go() { let t = ''; try { t = decodeURIComponent(location.hash.slice(1)).toUpperCase() } catch { } t = IX.aliases?.[t] || t; if (!rows.some(r => r.t === t)) { t = keep('last'); t = IX.aliases?.[t] || t; if (!rows.some(r => r.t === t)) t = rows.some(r => r.t === 'NVDA') ? 'NVDA' : rows[0].t } show(t) }
   fetch('data/index.json', { cache: 'no-cache' }).then(r => { if (!r.ok) throw 0; return r.json() }).then(d => {
     IX = d; rows = d.rows.map(r => { const o = Object.fromEntries(d.cols.map((c, i) => [c, r[i]])); o.idx = +(o.t === 'SPY' || o.t === 'QQQ'); o.alias = Object.entries(d.aliases || {}).filter(([,to]) => to === o.t).map(([from]) => (from + ' ' + (d.rows.find(r => r[0] === from)?.[1] || '')).toLowerCase()).join(' '); return o }).filter(o => !d.aliases?.[o.t]);

@@ -1,4 +1,4 @@
-# 기술적 분석
+# 지금 사?
 
 화면 이름은 `index.html`의 `<title>` 한 곳에서 바꾼다. 회사 주소는 `/tech/#NVDA`처럼 쓴다.
 
@@ -9,11 +9,10 @@
 * 네모로 지표를 켜고 이름을 눌러 뜻과 최신 값을 본다. 아래 차트는 두 개까지다. 5년 차트의 지표는 매주 마지막 거래일의 일봉 값이다.
 * 후보 칸은 숨겼다. `data/signals.json`은 버전, 사용 여부, 기준일과 빈 표를 둔다. 행 순서는 티커, 판단, 조합 이름, 기준일이다. 지금은 화면에서 읽지 않는다.
 
-## 「지금 사면」(견본, 엔비디아만)
+## 「1년 들고 있으면」 탭(견본, 엔비디아만)
 
-* 회사를 찾으면 첫 탭으로 바로 뜬다. `data/now/<티커>.json`이 있고 기준일이 차트와 같은 회사만 나오고, 없으면 예전 화면이다. 그림과 글 고르기는 `now.js`, 셈은 `now.py`(정의는 그 파일 맨 위). AI를 부르지 않는다.
+* 회사 화면의 마지막 탭이다. 제목은 회사 화면의 것 하나만 쓰고 이 탭은 제목을 따로 내지 않는다(12/31 디자인팀). 계획 화면의 성적 줄에서도 바로 열린다. 보일 회사는 `now.js`의 `has`. `data/now/<티커>.json`이 있고 기준일이 차트와 같은 회사만 나오고, 없으면 예전 화면이다. 그림과 글 고르기는 `now.js`, 셈은 `now.py`(정의는 그 파일 맨 위). AI를 부르지 않는다.
 * `cases`, `same`, `every`는 `now.py`가 만든다. `peers`(AI 칩 아홉 곳과 반도체 견줌)는 장부 `future/signal/semi/`, `firm`(회사가 미리 말한 숫자와 필요한 성장)은 장부 `future/firm/expect/engine.py`의 셈을 옮겨 적은 것이다. 모든 회사로 넓힐 때 이 둘을 잇는다.
-* 확신 점수 자리는 주가 아래 `data-slot="score"`이고 지금은 숨겨 두었다.
 
 ## 자료
 
@@ -33,3 +32,7 @@
 * `python3 tech/tests/test_examples.py Default.csv`로 [추가 예제](https://github.com/facioquo/stock-indicators-python/tree/main/tests)와 [공개 일봉](https://raw.githubusercontent.com/facioquo/stock-indicators-python/main/test_data/quotes/Default.csv)을 대조한다. VWAP은 [분봉](https://raw.githubusercontent.com/facioquo/stock-indicators-python/main/test_data/quotes/Intraday.csv) 첫 두 줄을 쓴다.
 * `node tech/tests/test_screen.js`로 차트와 설명을 확인한다. 실제 화면 배치는 `node core/ui/gate/gate.js tech --max 14 --part 1/4`부터 `4/4`까지 따로 본다.
 * 스타일이나 스크립트가 바뀌면 `index.html`의 버전도 올린다.
+
+## 사고팔 계획(12/31)
+잠금이 풀린 기기에서는 `plan.js`와 `plan.css`가 계획 화면을 먼저 보인다. 첫 화면은 「사」 여섯, 「말아」 여섯 카드와 더 보기, 카드를 누르면 회사 화면(`#MSFT`)이다. 값은 `/api/radar/plan`에서만 오고 서버 작업 tech-watch가 놓는다. 셈과 근거는 비공개 장부 `future/signal/plan/README.md`. 회사별 값과 조건은 이 저장소에 적지 않는다. 잠긴 기기는 지금까지의 차트만 본다.
+색의 뜻은 하나씩: 초록은 사는 값, 빨강은 번 때, 파랑은 잃은 때, 남색은 팔 때, 회색은 참고.
