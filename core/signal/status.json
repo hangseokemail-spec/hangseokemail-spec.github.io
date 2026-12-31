@@ -1,13 +1,7 @@
 {
  "about": "신호줄 감시(서버 signal-watch) 편지 상태 — core/signal/README.md",
- "updated": "2026-12-31T19:41:57+09:00",
+ "updated": "2026-12-31T20:08:10+09:00",
  "letters": {
-  "core/signal/hq/inbox/20261230-0844-numcheck-brief.md": {
-   "app": "hq",
-   "status": "fired",
-   "at": "2026-12-30T08:45:20+09:00",
-   "url": "https://claude.ai/code/cse_01VsSCNvTVkniCAMWdYFZsSG"
-  },
   "core/signal/hq/inbox/20261230-0852-numcheck-brief-회신.md": {
    "app": "hq",
    "status": "fired",
@@ -521,6 +515,13 @@
    "app": "b",
    "status": "deferred",
    "at": "2026-12-31T19:41:57+09:00",
+   "not_before": "2027-01-01T00:05:00+09:00",
+   "note": "하루 상한 40"
+  },
+  "core/b/inbox/20261231-2007-a-takeover-안전망.md": {
+   "app": "b",
+   "status": "deferred",
+   "at": "2026-12-31T20:08:10+09:00",
    "not_before": "2027-01-01T00:05:00+09:00",
    "note": "하루 상한 40"
   }
