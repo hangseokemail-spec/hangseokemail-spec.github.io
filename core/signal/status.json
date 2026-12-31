@@ -1,25 +1,7 @@
 {
  "about": "신호줄 감시(서버 signal-watch) 편지 상태 — core/signal/README.md",
- "updated": "2026-12-31T14:56:27+09:00",
+ "updated": "2026-12-31T15:00:38+09:00",
  "letters": {
-  "core/b/inbox/20261227-2141-A한도-gmail-daily.md": {
-   "app": "b",
-   "status": "fired",
-   "at": "2026-12-28T20:12:33+09:00",
-   "note": "Actions 예비 신호선이 먼저 깨움"
-  },
-  "core/b/inbox/20261228-1217-A한도-order-exec.md": {
-   "app": "b",
-   "status": "fired",
-   "at": "2026-12-28T20:12:33+09:00",
-   "note": "Actions 예비 신호선이 먼저 깨움"
-  },
-  "core/b/inbox/20261228-1937-A한도-command-pickup.md": {
-   "app": "b",
-   "status": "fired",
-   "at": "2026-12-28T20:12:33+09:00",
-   "note": "Actions 예비 신호선이 먼저 깨움"
-  },
   "core/signal/hq/inbox/20261228-2013-지휘우편함-깨우기실패.md": {
    "app": "hq",
    "status": "fired",
@@ -402,6 +384,18 @@
    "not_before": "2026-12-31T09:13:45+09:00",
    "note": "5분 간격"
   },
+  "core/signal/hq/inbox/20261231-0906-받는길없음.md": {
+   "app": "hq",
+   "status": "fired",
+   "at": "2026-12-31T09:08:45+09:00",
+   "again": "2026-12-31T15:00:38+09:00"
+  },
+  "core/signal/hq/inbox/20261231-0940-자리밀림.md": {
+   "app": "hq",
+   "status": "fired",
+   "at": "2026-12-31T09:41:47+09:00",
+   "again": "2026-12-31T15:00:38+09:00"
+  },
   "core/b/inbox/20261231-0937-A한도-command-pickup.md": {
    "app": "b",
    "status": "fired",
@@ -451,6 +445,12 @@
    "at": "2026-12-31T11:31:48+09:00",
    "again": "2026-12-31T12:27:30+09:00",
    "note": "Actions 예비 신호선이 먼저 깨움"
+  },
+  "core/signal/hq/inbox/20261231-1144-자리밀림.md": {
+   "app": "hq",
+   "status": "fired",
+   "at": "2026-12-31T11:45:16+09:00",
+   "again": "2026-12-31T15:00:38+09:00"
   },
   "core/b/inbox/20261231-1137-A한도-command-pickup.md": {
    "app": "b",
