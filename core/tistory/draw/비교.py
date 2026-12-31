@@ -3,7 +3,7 @@
 값.json: {"이름","종이","제목":[[글,색]..두 줄],"작은말","사진","사진자리":[x,y,너비],"왼쪽","막대":[{"밑","칸":[[값,말,색]..0에서 가까운 것부터],"합","합색","동그라미"}]}
 색은 빨강 파랑 먹 보라 연보라 주황. 막대 높이는 값에서 셈하고, 손실(음수)은 0 아래로 그린다.
 글자가 들어가지 않거나 이 틀로 그리면 안 되는 값이면 그리지 않고 까닭과 고칠 길을 알린다."""
-import json, sys
+import json, re, sys
 from pathlib import Path
 from fontTools.ttLib import TTFont
 sys.path.insert(0, sys.argv[1])
@@ -29,6 +29,18 @@ def _font(kind):
     return _f[kind]
 def width(s, size, kind='h'): return sum(_font(kind).get(ord(ch), 1) for ch in s) * size
 
+def check(t, n, where):
+    """말에 적은 숫자가 값과 같은지. 조와 억이 있으면 값은 억으로 적은 것으로 본다."""
+    q = t.replace(',', '').replace('−', '-'); d = r'(\d+(?:\.(\d+))?)'
+    m = re.search(d + r'\s*조(?:\s*' + d + r'\s*억)?', q)
+    if m: got = float(m[1]) * 1e4 + float(m[3] or 0); near = .5 if m[3] else .5e4 / 10 ** len(m[2] or '')
+    else:
+        m = re.search(d, q)
+        if not m: return
+        got = float(m[1]); near = .5 / 10 ** len(m[2] or '')
+    if '-' in q[:m.start() + 1] or re.search('손실|적자', q): got = -got
+    if abs(got - n) > near + 1e-6: stop(f'{where}: 적은 말 「{t}」과 값 {n}이 다르다. 같은 단위로 맞춘다')
+
 bars = v['막대']
 if not 2 <= len(bars) <= 3: stop(f'막대는 둘이나 셋이어야 한다. 지금 {len(bars)}개')
 if sum(bool(b.get('동그라미')) for b in bars) > 1: stop('빨간 동그라미는 한 그림에 하나만')
@@ -42,6 +54,7 @@ tot = [sum(c[0] for c in b['칸']) for b in bars]
 big = max(map(abs, tot))
 if not big: stop('값이 모두 0이다')
 for b, t in zip(bars, tot):
+    check(b['합'], t, b['밑'])
     if abs(t) < big * .04: stop(f'「{b["밑"]}」이 가장 큰 막대의 {abs(t) / big:.1%}뿐이라 보이지 않는다. 작은 쪽을 확대하는 그림(코스트코 글)으로 그린다')
 
 left, right, gap = v.get('왼쪽', 560 if v.get('사진') else 260), 1500, 60
