@@ -1,13 +1,7 @@
 {
  "about": "신호줄 감시(서버 signal-watch) 편지 상태 — core/signal/README.md",
- "updated": "2027-01-01T00:28:04+09:00",
+ "updated": "2027-01-01T00:29:42+09:00",
  "letters": {
-  "core/signal/hq/inbox/20261230-2005-자리밀림.md": {
-   "app": "hq",
-   "status": "fired",
-   "at": "2026-12-30T20:07:45+09:00",
-   "again": "2026-12-30T22:47:03+09:00"
-  },
   "core/signal/hq/inbox/20261230-2031-radar-rebuild-기본지표.md": {
    "app": "hq",
    "status": "fired",
@@ -527,6 +521,13 @@
    "status": "fired",
    "at": "2027-01-01T00:28:04+09:00",
    "url": "https://claude.ai/code/cse_01AmPJk5UhfNtNc9ssxznozN"
+  },
+  "core/signal/hq/inbox/20261231-2157-안끝남-command-pickup.md": {
+   "app": "hq",
+   "status": "deferred",
+   "at": "2027-01-01T00:29:42+09:00",
+   "not_before": "2027-01-01T00:33:04+09:00",
+   "note": "5분 간격"
   }
  }
 }
