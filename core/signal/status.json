@@ -1,6 +1,6 @@
 {
  "about": "신호줄 감시(서버 signal-watch) 편지 상태 — core/signal/README.md",
- "updated": "2027-01-01T01:10:04+09:00",
+ "updated": "2027-01-01T01:20:50+09:00",
  "letters": {
   "core/signal/hq/inbox/20261231-0710-a-takeover-채팅시작-적음.md": {
    "app": "hq",
@@ -187,7 +187,7 @@
    "app": "hq",
    "status": "fired",
    "at": "2026-12-31T13:58:28+09:00",
-   "again": "2027-01-01T00:39:50+09:00"
+   "again": "2027-01-01T01:20:50+09:00"
   },
   "core/signal/hq/inbox/20261231-1137-안끝남-command-pickup.md": {
    "app": "hq",
@@ -200,7 +200,7 @@
    "app": "hq",
    "status": "fired",
    "at": "2026-12-31T14:31:11+09:00",
-   "again": "2027-01-01T00:39:50+09:00"
+   "again": "2027-01-01T01:20:50+09:00"
   },
   "core/signal/hq/inbox/20261231-1217-안끝남-order-exec.md": {
    "app": "hq",
@@ -213,7 +213,7 @@
    "app": "hq",
    "status": "fired",
    "at": "2026-12-31T15:04:14+09:00",
-   "again": "2027-01-01T00:39:50+09:00"
+   "again": "2027-01-01T01:20:50+09:00"
   },
   "core/b/inbox/20261231-1507-a-takeover-안전망.md": {
    "app": "b",
@@ -390,7 +390,7 @@
    "app": "hq",
    "status": "fired",
    "at": "2026-12-31T19:41:39+09:00",
-   "again": "2027-01-01T00:39:50+09:00"
+   "again": "2027-01-01T01:20:50+09:00"
   },
   "core/b/inbox/20261231-2007-a-takeover-안전망.md": {
    "app": "b",
@@ -403,7 +403,7 @@
    "app": "hq",
    "status": "fired",
    "at": "2026-12-31T20:34:14+09:00",
-   "again": "2027-01-01T00:39:50+09:00"
+   "again": "2027-01-01T01:20:50+09:00"
   },
   "core/signal/hq/inbox/20261231-1920-안끝남-twin.md": {
    "app": "hq",
@@ -495,6 +495,7 @@
    "app": "hq",
    "status": "fired",
    "at": "2027-01-01T00:18:50+09:00",
+   "again": "2027-01-01T01:20:50+09:00",
    "url": "https://claude.ai/code/cse_01AmPJk6aRjdinFetVeVn4oS"
   },
   "core/signal/hq/inbox/20270101-0019-서버-보관-78.md": {
@@ -507,6 +508,7 @@
    "app": "hq",
    "status": "fired",
    "at": "2027-01-01T00:39:50+09:00",
+   "again": "2027-01-01T01:20:50+09:00",
    "note": "Actions 예비 신호선이 먼저 깨움"
   },
   "core/signal/hq/inbox/20261231-2220-안끝남-twin.md": {
@@ -523,10 +525,9 @@
   },
   "core/signal/hq/inbox/20270101-0109-자료실-줍기-멈춤.md": {
    "app": "hq",
-   "status": "deferred",
-   "at": "2027-01-01T01:10:04+09:00",
-   "not_before": "2027-01-01T01:11:43+09:00",
-   "note": "수신기 3분 간격"
+   "status": "fired",
+   "at": "2027-01-01T01:20:50+09:00",
+   "note": "Actions 예비 신호선이 먼저 깨움"
   }
  }
 }
