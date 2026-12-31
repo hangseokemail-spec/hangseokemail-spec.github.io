@@ -19,7 +19,7 @@ import argparse, datetime as dt, glob, hashlib, json, os, re, subprocess, sys, t
 KST = dt.timezone(dt.timedelta(hours=9))
 KEYS = re.compile(r'(?<![A-Za-z])sk-[A-Za-z0-9_-]{12,}|gh[pousr]_[A-Za-z0-9]{16,}|github_pat_\w{16,}|AKIA[0-9A-Z]{12,}|AIza[\w-]{20,}|xox[bp]-[\w-]{10,}|\d{8,10}:AA[\w-]{30,}|-----BEGIN [A-Z ]*PRIVATE')
 TEXT, BIG = ('.md', '.txt', '.json', '.py', '.csv'), 200_000
-SKIP = ('uploads/',)
+SKIP = ('uploads/', 'wealth-review/')   # 올리신 파일, 그리고 장부의 제자리에 이미 있는 비공개 글
 REPO = 'hangseokemail-spec/seoks-ledger'
 
 
