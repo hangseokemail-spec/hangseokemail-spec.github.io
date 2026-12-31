@@ -150,5 +150,5 @@ main{display:flex;flex-direction:column;min-height:0;min-width:0;padding:var(--s
 
 /* 매수 콜이 난 회사 */
 .callbox{display:flex;flex-wrap:wrap;align-items:baseline;gap:0 var(--space-4)}.callbox .turn{width:100%;display:flex;flex-wrap:wrap;gap:0 var(--space-6)}.callbox .turn small{font-size:14px;font-weight:400;color:var(--mute);margin-left:8px}
-.callbox ul{margin:2px 0 0;padding:0;list-style:none;font-size:14px;line-height:1.55;color:var(--ink-2);display:flex;flex-wrap:wrap;gap:0 var(--space-4)}.callbox a{color:var(--ink);font-size:14px;font-weight:600;text-decoration:underline;text-underline-offset:4px;padding-block:10px;margin-block:-10px}
+.callbox ul{margin:2px 0 0;padding:0;list-style:none;font-size:14px;line-height:1.55;color:var(--ink-2);display:flex;flex-wrap:wrap;gap:0 var(--space-4)}.callbox a{color:var(--ink);font-size:14px;font-weight:600;text-decoration:underline;text-underline-offset:4px;padding-block:12px;margin-block:-12px}
 .sec i{font-style:normal}@media(max-width:600px){.sec i{display:none}.sec{padding:0 6px}}
