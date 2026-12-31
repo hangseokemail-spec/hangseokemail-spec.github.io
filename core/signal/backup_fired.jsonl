@@ -507,3 +507,5 @@
 {"rel": "core/b/inbox/20261231-2007-a-takeover-안전망.md", "at": "2026-12-31T20:12:50+09:00", "app": "b", "status": "fired", "http": 200}
 {"rel": "core/b/inbox/20261231-1920-A한도-twin.md", "at": "2026-12-31T20:37:38+09:00", "app": "b", "status": "fired", "http": 200}
 {"rel": "core/b/inbox/20261231-2117-A한도-order-exec.md", "at": "2026-12-31T21:23:31+09:00", "app": "b", "status": "fired", "http": 200}
+{"rel": "core/signal/hq/inbox/20261231-2122-b-결과.md", "at": "2026-12-31T21:49:29+09:00", "app": "hq", "status": "fired", "http": 200}
+{"rel": "core/b/inbox/20261231-1920-A한도-twin.md", "at": "2026-12-31T21:49:29+09:00", "app": "b", "status": "fired", "http": 200}
