@@ -816,6 +816,7 @@ def ensure_repo(lane, repo, branch='main', fresh=True, own=None, timeout=1800, k
             own_sparse(d, repo, own)
     elif fresh:
         drop_stale_locks(d)
+        still = take_still(d)
         git(['rebase', '--abort'], cwd=d, check=False)
         if own:
             own_sparse(d, repo, own)
@@ -828,9 +829,45 @@ def ensure_repo(lane, repo, branch='main', fresh=True, own=None, timeout=1800, k
                 raise RuntimeError(f'{repo}: 못 올린 기록이 원격과 부딪힘 — 사본을 그대로 둠(버리지 않음)')
             say(f'{repo}: 못 올린 커밋 {ahead(d)}개를 원격 위에 다시 얹음')
             return d
+        if still and at_fetched(d, branch, still):
+            return d
         to_fetched(d, branch)
-        git(['clean', '-qfd'], cwd=d)
+        if not still:
+            git(['clean', '-qfd'], cwd=d)
     return d
+
+
+STILL_MIN = 20
+
+
+def mark_still(d):
+    """방금 맞춘 사본에서 할 일이 없어 그냥 끝났다는 표시(작업표 skip_clean 작업만). 다음 회차가 폴더 천여 개를 다시 훑는 clean을 거른다.
+    12/31: 2분마다 도는 살펴보기가 회차마다 사본 둘을 통째로 다시 읽어(허브 약 2,800번, 장부 4,200번) 디스크를 가장 많이 붙잡았다."""
+    try:
+        head = git(['rev-parse', 'HEAD'], cwd=d, check=False).stdout.strip()
+        if head:
+            with open(os.path.join(d, '.git', 'seoks-still'), 'w', encoding='utf-8') as f:
+                f.write(head)
+    except OSError:
+        pass
+
+
+def take_still(d):
+    """표시를 읽고 바로 지운다(이번 작업이 사본을 어지럽힐 수 있으니). 20분 넘은 것은 안 믿는다(쉬는 사본은 disk.py가 비운다)."""
+    p = os.path.join(d, '.git', 'seoks-still')
+    try:
+        with open(p, encoding='utf-8') as f:
+            head = f.read().strip()
+        fit = 0 <= time.time() - os.path.getmtime(p) < STILL_MIN * 60
+        os.remove(p)
+        return head if fit else ''
+    except OSError:
+        return ''
+
+
+def at_fetched(d, branch, head):
+    r = git(['rev-parse', 'HEAD', 'FETCH_HEAD', '--symbolic-full-name', 'HEAD'], cwd=d, check=False)
+    return not r.returncode and r.stdout.split() == [head, head, f'refs/heads/{branch}']
 
 
 def to_fetched(d, branch):
@@ -1628,6 +1665,9 @@ def run_job(lane, job, why, slot, changed, no_push=False, push_branch=None):
                 rc_s = skip_check(job, cwd, env, logf)
                 if rc_s == 0:
                     logf.write('건너뜀(skip_if — 이미 됨)\n')
+                    if job.get('skip_clean') and all(os.path.isabs(fill(k, {'tmp': tmp})) for k in links):   # 사본 안에 이음줄을 만든 작업은 빼고
+                        for x in [d] + [v[0] for v in links.values()]:
+                            mark_still(x)
                     return {'ok': True, 'status': 'skip', 'note': '이미 됨', 'pushed': False}
                 if rc_s is None:   # 엄격 잡(skip_if_strict): 검사 오류·시간 초과는 본 작업으로 읽지 않고 실패(Astra 검토 ⑤)
                     logf.write('skip_if 검사 오류·시간 초과 — 엄격 잡이라 본 작업을 돌리지 않고 실패로 남김\n')
