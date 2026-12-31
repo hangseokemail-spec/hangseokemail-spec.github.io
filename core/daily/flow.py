@@ -155,14 +155,15 @@ NAMES = {'tga': ('재무부가 통장에서 푼 돈', '재무부가 통장에 �
 
 
 def why(folder):
-    """지준이 13주 동안 왜 움직였나. 모두 같은 표(H.4.1)의 주간 평균이라 더하면 꼭 맞는다. 단위 억 달러."""
+    """지준이 13주 동안 왜 움직였나. 모두 같은 표(H.4.1)의 주간 평균이다. 단위 억 달러."""
     s = {k: dict(fred(i, folder, '2026-01-01')) for k, i in (('res', 'WRESBAL'), ('tga', 'WTREGEN'), ('cash', 'WCURCIR'), ('abroad', 'WREPOFOR'))}
     to = max(set.intersection(*(set(v) for v in s.values())))
     fr = add(to, -91)
-    c = {k: round((v[to] - v[fr]) / 100) for k, v in s.items()}
+    raw = {k: (v[to] - v[fr]) / 100 for k, v in s.items()}
+    c = {k: round(v) for k, v in raw.items()}
     parts = [{'id': i, 'n': NAMES[i][c[i] > 0], 'v': -c[i]} for i in ('tga', 'cash', 'abroad')]
-    parts.append({'id': 'fed', 'n': '연준 자산과 그 밖', 'v': c['res'] - sum(p['v'] for p in parts)})
-    return {'from': fr, 'to': to, 'level': round(s['res'][to] / 100), 'sum': c['res'], 'm4': round((s['res'][to] - s['res'][add(to, -28)]) / 100), 'parts': parts}
+    parts.append({'id': 'fed', 'n': '연준 자산과 그 밖', 'v': round(raw['res'] + raw['tga'] + raw['cash'] + raw['abroad'])})   # 반올림 전 값으로 뺀다. 그래서 막대의 합이 1억쯤 다를 수 있다
+    return {'from': fr, 'to': to, 'tga': round(s['tga'][to] / 100), 'level': round(s['res'][to] / 100), 'sum': c['res'], 'm4': round((s['res'][to] - s['res'][add(to, -28)]) / 100), 'parts': parts}
 
 
 def row(i, n, what, line, unit, dp, f=None, up=1, gap=28, show=None, every='날마다', est=None):
@@ -278,8 +279,12 @@ def words(o):
         so = f'한 달 새 크게 달라진 심리가 없습니다. {need(3)} 겁이 걷히는 첫 신호입니다.'
     o['p'] = [money, mood, so]
     n = o.get('next')
-    if n and n['v']:
-        o['watch'] = f"{day(n['from'])} 뒤 재무부 통장에{'' if n['v'] > 0 else '서'} {won(n['v'])}가 {'다시 쌓였습니다' if n['v'] > 0 else '더 풀렸습니다'}. 그만큼 다음 발표에서 은행들의 돈은 {'줄기' if n['v'] > 0 else '늘기'} 쉽습니다."
+    if n and abs(n['v']) >= 50:
+        fill = n['v'] > 0
+        o['watch'] = f"재무부 통장은 {day(n['to'])} {won(n['level'])}로 {day(n['from'])}보다 {won(n['v'])} {'늘었습니다' if fill else '줄었습니다'}. "
+        # 하루 잔액이 움직여도 주 평균은 늦게 따라온다. 다음 평균까지 같은 쪽일 때만 다음 발표를 말한다
+        soon = n['week'] * n['v'] > 0 and abs(n['week']) >= 100
+        o['watch'] += (f"다음 발표에서 은행들의 돈을 {'누르는' if fill else '늘리는'} 쪽입니다." if soon else f"다음 발표에는 덜 보여도, 이 수준이 이어지면 그다음부터 은행들의 돈을 {'누를' if fill else '늘릴'} 수 있습니다.")
     return o
 
 
@@ -344,7 +349,11 @@ def build(a):
     def tga():
         r = Line([tuple(q) for q in hub(a.hub, 'tga_daily.json')['rows']])
         fr = res[-1][0]
-        return {'from': r.day(fr), 'to': r.d[-1], 'v': round(10 * (r.v[-1] - r.at(fr)))} if r.d[-1] > fr else None
+        if r.d[-1] <= fr:
+            return None
+        # 지준은 목요일부터 수요일까지의 평균으로 발표된다. 남은 날은 마지막 잔액이 이어진다고 보고 다음 평균을 미리 셈한다
+        week = 10 * sum(r.at(add(fr, k)) for k in range(1, 8)) / 7
+        return {'from': r.day(fr), 'to': r.d[-1], 'level': round(10 * r.v[-1]), 'v': round(10 * (r.v[-1] - r.at(fr))), 'week': round(week - o['why']['tga'])}
     o['next'] = tryit('재무부 통장', tga)
     o['key'] = f"{cell(P[-1]['x'], P[-1]['y'])}|{o['asof']['money']}|{last}"
     o['bad'] = bad

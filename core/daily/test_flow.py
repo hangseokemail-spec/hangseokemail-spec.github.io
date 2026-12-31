@@ -13,11 +13,11 @@ import flow as F  # noqa: E402
 C = {c: {'n': 100, 'runs': 9, 'avg': v, 'up': 70, 'dip': 20} for c, v in (('more-fear', 6.8), ('more-calm', 3.4), ('less-fear', 2.6), ('less-calm', -0.7), ('all', 3.1))}
 
 
-def day(x, y, my, s, m4, big, moves, nxt):
+def day(x, y, my, s, m4, big, moves, nxt, wk=-25):
     parts = [{'id': i, 'n': i, 'v': (900 if i == big else 0) * (1 if s > 0 else -1)} for i in ('tga', 'cash', 'abroad', 'fed')]
     mood = [{'id': i, 'n': n, 'pos': p, 'pwas': w, 'v': str(p), 'was': str(w)} for (i, n), (p, w) in zip((('credit', '회사채 투자자'), ('survey', '개인 투자자 설문'), ('breadth', '오름세 종목 수')), moves)]
     trail = [{'d': '2026-12-04', 'x': 50, 'y': my}, {'d': '2026-12-18', 'x': 50, 'y': my}, {'d': '2026-12-25', 'x': x, 'y': y}]
-    return F.words({'map': {'trail': trail, 'now': trail[-1], 'month': trail[0], 'cells': C}, 'why': {'sum': s, 'm4': m4, 'parts': parts}, 'mood': mood, 'next': {'from': '2026-12-23', 'v': nxt}})
+    return F.words({'map': {'trail': trail, 'now': trail[-1], 'month': trail[0], 'cells': C}, 'why': {'sum': s, 'm4': m4, 'parts': parts}, 'mood': mood, 'next': {'from': '2026-12-23', 'to': '2026-12-29', 'level': 9139, 'v': nxt, 'week': wk}})
 
 
 n = 0
@@ -37,6 +37,8 @@ for x, y, my, s, big, nxt in itertools.product((10, 60, 90), (5, 50, 95), (5, 95
         n += 1
 o = day(60, 11, 78, 202, -133, 'tga', ((10, 10), (64, 27), (18, 66)), 414)
 assert o['h'] == '돈은 조금 늘고, 겁은 반만 걷혔다' and '12월 18일 뒤 한 주' in o['p'][1] and '하이일드 스프레드가 내려오고 오름세 종목이 다시 늘어야' in o['p'][2], o
+# 통장이 늘어도 다음 주 평균이 아직 낮으면 다음 발표를 말하지 않는다
+assert '이어지면 그다음부터' in o['watch'] and '다음 발표에서 은행' in day(60, 11, 78, 202, -133, 'tga', ((10, 10), (64, 27), (18, 66)), 414, 300)['watch'], o['watch']
 # 막대 이름이 부호와 같은 쪽을 말한다: 통장이나 현금이 늘면 은행 돈에서 빠진다
 with tempfile.TemporaryDirectory() as t:
     for i, (a, b) in {'WRESBAL': (100, 90), 'WTREGEN': (50, 70), 'WCURCIR': (30, 25), 'WREPOFOR': (9, 9)}.items():
