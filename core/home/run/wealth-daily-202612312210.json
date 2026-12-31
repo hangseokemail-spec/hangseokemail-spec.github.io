@@ -1,0 +1,10 @@
+{
+ "job": "wealth-daily",
+ "why": "after",
+ "slot": "",
+ "slot_date": "",
+ "changed": [
+  "wealth-port-sync"
+ ],
+ "at": "2026-12-31T22:10:30+09:00"
+}
