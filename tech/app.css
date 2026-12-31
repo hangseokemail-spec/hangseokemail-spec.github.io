@@ -55,7 +55,7 @@ main{display:flex;flex-direction:column;min-height:0;min-width:0;padding:var(--s
 #chart text{font-size:12px;fill:var(--mute)}
 #cur{pointer-events:none}#chart .band{cursor:pointer}#chart .band text{text-decoration:underline;text-underline-offset:3px}
 #chart text.tag{font-weight:600;font-size:14px}
-.say .wk{color:var(--ink);font-weight:600;text-decoration:underline;text-underline-offset:4px;margin-left:var(--space-4);display:inline-block;padding-block:12px;margin-block:-12px}.tile p .go{display:block;font-size:14px;line-height:1.45}
+.say .wk{color:var(--ink);font-weight:600;text-decoration:underline;text-underline-offset:4px;margin-left:var(--space-4);display:inline-block;padding-block:12px;margin-block:-12px}.tile p .go{display:block;font-size:14px;line-height:1.45}.say .nb{white-space:nowrap}
 #help .er th{text-align:right;font-variant-numeric:tabular-nums}
 .tiles{display:grid;grid-template-columns:1fr 1fr;margin-top:var(--space-3);border-top:2px solid var(--ink)}
 .tile{padding:var(--space-3) var(--space-6) 0;border-left:1px solid var(--hair);min-width:0;display:grid;grid-template-columns:auto minmax(0,1fr);gap:var(--space-6);align-items:center}
