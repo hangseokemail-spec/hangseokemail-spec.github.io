@@ -1526,12 +1526,13 @@ def commit_push(d, specs, ctx, author, push_branch, no_push, logf):
         logf.write(git(['log', '--stat', '--format=%s', f'-{len(specs)}'], cwd=d).stdout[:3000])
         return False, '커밋만(--no-push)'
     if push_branch:  # 시험용: 다른 갈래로만
-        git(['push', '-q', '-f', 'origin', f'HEAD:refs/heads/{push_branch}'], cwd=d)
+        git(['push', '-q', '--no-thin', '-f', 'origin', f'HEAD:refs/heads/{push_branch}'], cwd=d)
         return True, f'{push_branch} 갈래로 올림'
     for i in range(5):
         pull = ['pull', '-q', '--rebase', '--autostash'] + (['-X', 'theirs'] if spec.get('theirs') else []) + ['origin', branch]
         r1 = git(pull, cwd=d, check=False)
-        r2 = git(['push', '-q', 'origin', f'HEAD:{branch}'], cwd=d, check=False) if r1.returncode == 0 else None
+        # --no-thin(12/31): 얕은 사본은 올릴 때 원격의 갈래와 PR 천여 개의 파일 목록을 거울에서 다 읽었다(한 번 316MB, 53초 → 24MB)
+        r2 = git(['push', '-q', '--no-thin', 'origin', f'HEAD:{branch}'], cwd=d, check=False) if r1.returncode == 0 else None
         if r2 is not None and r2.returncode == 0:
             for c in [c for x in specs for c in x.get('post', [])]:
                 subprocess.run(['bash', '-c', fill(c, ctx)], cwd=d, env=env, stdout=logf, stderr=subprocess.STDOUT)
