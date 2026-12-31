@@ -15,7 +15,18 @@ for f in ('home.js', 'core/ui/tokens.css', 'core/ui/door.js', 'core/ui/evenfit.j
     os.makedirs(os.path.dirname(to), exist_ok=True)
     shutil.copy(os.path.join(HUB, f), to)
 with open(src, encoding='utf-8') as f:
-    d = json.dumps(json.load(f), ensure_ascii=False).replace('</', '<\\/')
+    ed = json.load(f)
+# 지표는 숫자만 내지 않는다(12/31 석스님 "그 의미가 잘 전달되게"). 뜻이 빈 카드나 맞물림이 빠진 정리는 여기서 막는다
+ind = ed.get('ind')
+if ind:
+    bad = [c['n'] for c in ind['cards'] if not c.get('now') or not c.get('side') or len(c.get('why') or '') < 40]
+    if not isinstance(ind.get('sum'), list) or [o.get('k') for o in ind['sum']] != ['지금', '이어 보면', '그래서']:
+        bad.append('정리 글(지금, 이어 보면, 그래서)')
+    if bad:
+        sys.exit('지표의 뜻이 빠졌다: ' + ', '.join(bad))
+    for c in ind['cards']:
+        c.pop('stat', None)
+d = json.dumps(ed, ensure_ascii=False).replace('</', '<\\/')
 with open(os.path.join(HUB, 'daily/index.html'), encoding='utf-8') as f:
     h = f.read()
 with open(os.path.join(out, 'index.html'), 'w', encoding='utf-8') as f:
