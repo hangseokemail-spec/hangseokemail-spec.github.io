@@ -37,6 +37,7 @@ window.WRRail = (() => {
       + M.links.map(([a, b, , both]) => { const [x, y] = AT[a], [X, Y] = AT[b]; return `<i class="way ${way(a, b)}${both ? ' both' : ''}" style="left:${(x + X) / 2}%;top:${(y + Y) / 2}%;rotate:${Math.round(Math.atan2((Y - y) * bh, (X - x) * bw) * 180 / Math.PI)}deg"></i>`; }).join('')
       + M.stops.map(s => { const st = stateOf(s), [x, y] = AT[s.id], h = hit(s.id), ln = h && (tight || st === 'bad' || st === 'late') ? '' : line(s, tight); return `<button type="button" class="stn s-${st}${h ? ' hit' : ''}" data-stop="${esc(s.id)}" style="left:${x}%;top:${y}%"><span class="pic" style="background-image:url(img/top/${esc(s.pic)}.webp?v=3)"></span><span class="nm">${esc(s.name)}${say(s) ? '' : `<em>${part(s) ? '일부 ' : ''}${W[st]}</em>`}</span>${ln || h ? `<span class="ln">${h ? `<b>영향 받음</b>${ln ? ', ' : ''}` : ''}${esc(ln)}</span>` : ''}</button>`; }).join('')
       + `<p class="wkey" data-textfit="off" aria-label="길의 뜻">${Object.keys(KEY).filter(k => has.includes(k)).map(k => `<span><i class="${k}"></i>${KEY[k]}</span>`).join('')}</p>`;
+    { const R = box.getBoundingClientRect(), T = [...box.querySelectorAll('.stn .nm,.stn .ln')].map(e => [e, e.getBoundingClientRect()]); for (const [e, r] of T) { const d = Math.max(R.left + 6 - r.left, 0) - Math.max(r.right - R.right + 6, 0); if (d) e.style.translate = `${Math.round(d)}px`; } }   // 이름이 길어도 이름표는 지도 안에. 방 자리는 그대로 두고 이름표만 안으로 민다
     const dead = !M.live || (!window.WR_FIXED && Date.now() - Date.parse(M.built) > 90 * 6e4);   // 자료가 한 시간 반 넘게 안 오면 브라우저가 스스로 멈춤을 알린다
     $('#stale').className = dead ? 'dead' : ''; $('#stale').innerHTML = `${dead ? '<b>갱신 멈춤</b>' : ''}${M.map_last ? `${when(M.map_last, innerWidth <= 640)} ${dead ? '상태' : '갱신'}` : ''}`;
   }
@@ -55,6 +56,7 @@ window.WRRail = (() => {
     box.insertAdjacentHTML('beforeend', '<div id="rail" aria-label="금융 노선도"></div><p id="stale" role="status"></p><div id="seg" role="group" aria-label="지도 고르기"><button type="button" data-v="home" aria-pressed="true">상황실</button><button type="button" data-v="rail" aria-pressed="false">금융 노선도</button></div>');
     $('#seg').addEventListener('click', e => { const b = e.target.closest('button'); if (b) show(b.dataset.v === 'rail'); });
     $('#rail').addEventListener('click', e => { const b = e.target.closest('[data-stop]'); if (b) open(b.dataset.stop); });
+    document.fonts?.ready.then(() => { sig = ''; });   // 글꼴이 오면 글자 폭이 달라져 이름표 자리를 다시 잰다
     setInterval(() => { if (on) draw(); }, 500);
     if (/[?&#]rail/.test(location.href)) show(true);
   });
