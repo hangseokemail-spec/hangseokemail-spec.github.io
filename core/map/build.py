@@ -14,6 +14,7 @@
 """
 import argparse, datetime as dt, glob, hashlib, json, os, re, subprocess, sys, time, urllib.parse, urllib.request
 
+SELF = ('노선도', '금융 앱 노선도', 'map')   # 노선도 자신의 알림은 맞출 칸이 없다
 KST = dt.timezone(dt.timedelta(hours=9))
 LIVE = ('답', '문', '회의')   # 판단에 닿는 연결
 GOAL = 'acct'
@@ -494,14 +495,14 @@ def build(hub, ledger, repos, now=None):
         for y in x if isinstance(x, list) else [x]:
             i = alias.get(y.get('app'), y.get('app'))
             hist.append(dict(at=at, kind='알림', id=i, what=y.get('what'), why=y.get('why'), file=y.get('file'), by=y.get('by'), live=y.get('live'), sort=y.get('kind'), res=y.get('res'), when=y['at'] if re.match(r'\d{4}-\d\d-\d\dT\d\d:\d\d\+09:00$', str(y.get('at'))) and y['at'] <= at else None))
-            if i is None or i in (m.get('outside') or []):   # 노선도 자신, 화면 검사, 서버처럼 금융 앱이 아닌 것. 맞출 설명이 없다
+            if i is None or i in SELF or i in (m.get('outside') or []):   # 노선도 자신, 화면 검사, 서버처럼 금융 앱이 아닌 것. 맞출 설명이 없다
                 continue
             if y.get('kind') in ('점검', '고장', '감시', '추천', '결정', '뷰'):   # 기록만 하면 되는 일. 원본을 고칠 것이 없다
                 continue
             notes.append(dict(id=i, at=at, why=('바꿨다는 알림' if i in names else '노선도에 없는 앱') + ('' if y.get('live') else '. 아직 켜지 않음'), what=y.get('what'), files=[b]))
     # 원본의 그 칸에 새 checked가 찍히면 반영한 것으로 본다
     done = {n['id']: str(n.get('checked') or '') for n in m['nodes']}
-    st['asks'] = notes = [x for x in notes if x['id'] and x['id'] not in (m.get('outside') or []) and done.get(x['id'], '') < x['at']]
+    st['asks'] = notes = [x for x in notes if x['id'] and x['id'] not in SELF and x['id'] not in (m.get('outside') or []) and done.get(x['id'], '') < x['at']]
     todo += notes
 
     # 가판대 금융 탭에 새로 생긴 앱

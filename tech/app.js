@@ -107,7 +107,7 @@
     return T.join('');
   }
 
-  const gap = (v, u) => (v > 0 ? '+' : v < 0 ? '−' : '') + Math.round(Math.abs(v)) + u;   // 이익 예상은 90일, 주가는 석 달 동안 S&P 500과 견준 차이(core/radar/gap.py)
+  const gap = (v, u) => '<span class="nb">' + (v > 0 ? '+' : v < 0 ? '−' : '') + Math.round(Math.abs(v)) + u + '</span>';   // 이익 예상은 90일, 주가는 석 달 동안 S&P 500과 견준 차이(core/radar/gap.py)
   function page() {
     const o = cur; G = null;
     $('#main').innerHTML = `<div class="top"><div><div class="who">${esc(o.n)}${o.n === o.t ? '' : `<small>${esc(o.t)}</small>`}</div><h2 class="now">${HOLD}</h2></div><div class="px"><b>${usd(o.px)}</b><span class="${cl(o.chg)}">${ar(o.chg)}</span></div></div>

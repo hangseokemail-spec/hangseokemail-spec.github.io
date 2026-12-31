@@ -1,7 +1,7 @@
 {
- "at": "2026-12-30T20:38:55+09:00",
- "run": "0373e129-1798630735",
- "sha": "0373e1295cfb",
+ "at": "2026-12-31T10:53:54+09:00",
+ "run": "1f0be56b-1798682034",
+ "sha": "1f0be56be624",
  "by": "home-desktop-knu9eat",
  "lane": "fast",
  "lane_apps": [
@@ -10,28 +10,33 @@
   "tech",
   "fund",
   "regime",
-  "map"
+  "map",
+  "daily"
  ],
  "apps": [
-  "map"
+  "tech"
  ],
  "done": [
-  "map"
+  "tech"
  ],
  "rcs": {
-  "map": [
+  "tech": [
    0,
-   0
+   1
   ]
  },
  "claimed": true,
  "ok": true,
  "end": true,
- "sec": 78,
+ "sec": 570,
  "lines": [
-  "20:39 CPU 96.5% · 남은 메모리 9.8GB · 그래픽 0% · chrome 134% · 그 밖 31% · claude 1% · node 1% · codex 0%",
-  "map webkit: 끝 코드 0 · 20초",
-  "map chromium: 끝 코드 0 · 20초",
-  "map 적음: map 통과\nmap 새 판을 통과한 판으로 삼음"
+  "10:54 CPU 32.6% · 남은 메모리 15.8GB · 그래픽 0% · 그 밖 22% · git 6%",
+  "10:56 CPU 80.7% · 남은 메모리 12.4GB · 그래픽 0% · chrome 35% · webkit 30% · 그 밖 16% · playwright 0% · claude 0%",
+  "10:58 CPU 81.5% · 남은 메모리 13.1GB · 그래픽 0% · 그 밖 23% · chrome 15% · webkit 11% · playwright 2% · node 1%",
+  "11:00 CPU 69.4% · 남은 메모리 13.1GB · 그래픽 0% · chrome 46% · webkit 33% · 그 밖 13% · playwright 0% · claude 0%",
+  "tech chromium: 끝 코드 0 · 423초",
+  "11:02 CPU 48.4% · 남은 메모리 13.6GB · 그래픽 0% · 그 밖 19% · webkit 15% · playwright 1% · node 1%",
+  "tech webkit: 끝 코드 1 · 558초",
+  "tech 적음: tech 통과 못 함(조각 2/2)"
  ]
 }
