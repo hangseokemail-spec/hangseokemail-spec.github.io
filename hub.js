@@ -371,11 +371,6 @@
       if (side) C.forEach((c, i) => { const y = cy + (i - 1.5) * R * 0.48, u = Math.max(3, R * 0.075); s += `<g class="slide" style="--i:${i * 2}"><circle cx="${R1(w * 0.6)}" cy="${R1(y)}" r="${R1(u * 1.7)}" fill="${c}"/>${[0, 1, 2, 3, 4].map((k) => `<circle cx="${R1(w * 0.68 + k * u * 3)}" cy="${R1(y)}" r="${R1(u)}" fill="#fff" opacity=".85"/>`).join('')}</g>`; });
       return s;
     },
-    buy(w,h,t){ // 「지금 사?」: 주가가 오르내리다 물음표가 된다. 어느 회사의 값도 아닌 그림일 뿐이다
-      const H=h-t,s=Math.min(H*.8,w*.78),y=t+(H-s)/2,x=w*.69,k=s*.115,q=(u,v)=>R1(x+u*s)+' '+R1(y+v*s);
-      const z=[[-.27,.3],[-.35,.8],[-.46,.52],[-.56,.68],[-.68,.36],[-.8,.62],[-.9,.5],[-1.04,.86],[-1.16,.7],[-1.3,.92],[-1.46,.6],[-1.6,.76],[-1.9,.4],[-2.2,.7]];
-      return `<g class="wipe"><path d="M${z.slice(1).reverse().map((p)=>q(...p)).join('L')}L${q(-.2567,.2188)}A${R1(.26*s)} ${R1(.26*s)} 0 1 1 ${q(.184,.444)}C${q(.09,.54)} ${q(0,.57)} ${q(0,.7)}" fill="none" stroke="#17181c" stroke-width="${R1(k)}" stroke-linejoin="miter" stroke-miterlimit="6"/></g><circle class="pop" cx="${R1(x)}" cy="${R1(y+.9*s)}" r="${R1(s*.1)}" fill="#fff"/>`;
-    },
     tech(w, h, t) { // 봉 차트와 이동평균선 두 줄. 어느 종목의 값도 아닌 그림일 뿐이다
       const n = Math.max(12, Math.min(26, Math.floor(w / 13))), H = h - t, V = (x) => 0.3 + 0.62 * Math.sin(Math.min(1, x * 1.18) * 2.05) - 0.24 * x + 0.085 * Math.sin(x * 23) + 0.03 * Math.sin(x * 61), K = [];
       for (let i = 0; i < n; i++) { const o = V((i - 0.5) / n), c = V((i + 0.5) / n), m = 0.022 + 0.02 * Math.abs(Math.sin(i * 2.7)); K.push([o, Math.max(o, c) + m, Math.min(o, c) - m, c]); }
