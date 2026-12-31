@@ -1,57 +1,39 @@
 {
- "at": "2026-12-31T12:10+09:00",
+ "at": "2026-12-31T12:24+09:00",
  "state": "고장",
  "warn_min": 30,
  "alarm_min": 45,
- "waiting": 10,
+ "waiting": 8,
  "late": [
   {
    "job": "tech-build",
    "why": "queue",
    "since": "2026-12-31T10:56+09:00",
-   "min": 74
-  },
-  {
-   "job": "cover-watch",
-   "why": "cron",
-   "since": "2026-12-31T11:00+09:00",
-   "min": 70
-  },
-  {
-   "job": "now",
-   "why": "cron",
-   "since": "2026-12-31T11:10+09:00",
-   "min": 60
-  },
-  {
-   "job": "filings-pull",
-   "why": "cron",
-   "since": "2026-12-31T11:15+09:00",
-   "min": 55
+   "min": 87
   },
   {
    "job": "kick-weave",
    "why": "after",
    "since": "2026-12-31T11:22+09:00",
-   "min": 48
+   "min": 61
   },
   {
    "job": "card-sync",
    "why": "watch",
    "since": "2026-12-31T11:23+09:00",
-   "min": 47
+   "min": 60
   },
   {
    "job": "radar-rebuild",
    "why": "after",
    "since": "2026-12-31T11:29+09:00",
-   "min": 41
+   "min": 54
   },
   {
    "job": "radar-gap",
    "why": "queue",
    "since": "2026-12-31T11:40+09:00",
-   "min": 30
+   "min": 43
   }
  ],
  "letter_at": "2026-12-31T11:44+09:00"
