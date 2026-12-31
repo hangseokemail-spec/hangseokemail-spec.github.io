@@ -218,11 +218,28 @@ def cmd_used(a):
 
 
 # ── 프로젝트 폴더 → 가지 ─────────────────────────────────────────────────────
+def stays(base):
+    """여기에만 두고 넘기지 않는 파일(계좌 화면 등)과 까닭."""
+    return load(os.path.join(base, '석스뱅크/안넘김.json'), {})
+
+
+def cmd_stay(a):
+    rel = os.path.relpath(os.path.abspath(a.path), os.path.abspath(a.box)).replace(os.sep, '/')
+    if rel.startswith('..') or not os.path.exists(a.path) or len(a.why.strip()) < 4:
+        print('폴더 안에 있는 파일과 까닭을 적어 주세요')
+        return 2
+    d = stays(a.box)
+    d[rel] = a.why.strip()
+    save(os.path.join(a.box, '석스뱅크/안넘김.json'), d)
+    print('넘기지 않고 여기에만 둠:', rel)
+    return 0
+
+
 def scan(base):
-    out = {}
+    out, stay = {}, stays(base)
     for f in walk(base):
         rel = os.path.relpath(f, base).replace(os.sep, '/')
-        if not SKIP.search(rel) and os.path.getsize(f):
+        if not SKIP.search(rel) and rel not in stay and os.path.getsize(f):
             out[rel] = f
     return out
 
@@ -277,6 +294,12 @@ def cmd_send(a):
     if not a.branch.startswith('claude/'):
         sys.exit('가지 이름은 claude/로 시작해야 합니다')
     new, held = changed(base, led, a.source)
+    # 석스님이 채팅에 올리신 것은 계좌 화면일 수 있어, 열어 보고 적기 전에는 넘기지 않는다(12/31)
+    wait = [p for p in bare(sorted(new), notes_in(base)) if p.startswith('uploads/')]
+    for p in wait:
+        del new[p]
+    if wait:
+        print('열어 보고 add나 stay로 적어야 넘어감:', ', '.join(wait))
     pick, size = {}, 0
     for rel, v in sorted(new.items(), key=lambda x: (x[1]['크기'], x[0])):
         if v['크기'] > 95 << 20:
@@ -823,6 +846,7 @@ def main():
     p.add_argument('--from', dest='src', default=''); p.add_argument('--box'); p.add_argument('--ledger')
     p = s.add_parser('find'); p.add_argument('words', nargs='+'); p.add_argument('--max', type=int, default=15); p.add_argument('--ledger')
     p = s.add_parser('used'); p.add_argument('id'); p.add_argument('where'); p.add_argument('--ledger')
+    p = s.add_parser('stay'); p.add_argument('path'); p.add_argument('--why', required=True); p.add_argument('--box', default=BOX)
     p = s.add_parser('left'); p.add_argument('--box', default=BOX); p.add_argument('--ledger')
     p = s.add_parser('send'); p.add_argument('--box', default=BOX); p.add_argument('--ledger', required=True); p.add_argument('--branch', required=True); p.add_argument('--source', required=True); p.add_argument('--mb', type=int, default=110); p.add_argument('--over', default='')
     for k in ('idle', 'take', 'save', 'survey', 'board'):

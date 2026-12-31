@@ -37,6 +37,8 @@ with tempfile.TemporaryDirectory() as t:
     except SystemExit as e:
         assert '멈춤' in str(e)
     assert not subprocess.run(['git', '-C', pub, 'for-each-ref'], capture_output=True, text=True).stdout
+    os.makedirs(box + '/uploads'); open(box + '/uploads/안본것', 'w').write('화면'); open(box + '/uploads/계좌', 'w').write('화면')
+    assert bank.cmd_stay(ns(path=box + '/uploads/계좌', why='계좌 화면', box=box)) == 0 and 'uploads/계좌' not in bank.scan(box)
     assert bank.cmd_send(s) == 0 and bank.cmd_send(s) == 4, '서버가 가져가기 전에는 덮어쓰지 않음'
     show = lambda p: subprocess.run(['git', '-C', bare, 'show', 'claude/x-bank:' + p], capture_output=True, check=True).stdout
     assert show('').decode().split()[-1] == 'bank-in/'
@@ -47,6 +49,7 @@ with tempfile.TemporaryDirectory() as t:
     up = {k: dict(v, id='D1') for k, v in m['files'].items()}
     bank.save(led + '/bank/올림/시험.json', up)
     bank.merge_notes(led, '시험', m['notes'], up)
+    assert set(bank.changed(box, led, '시험')[0]) == {'uploads/안본것'}; os.remove(box + '/uploads/안본것')
     assert bank.changed(box, led, '시험')[0] == {}, '넣은 것은 다시 넘기지 않음'
     r = bank.rows(led)[0]
     assert r['개수'] == 1 and r['자리'].endswith('시험/tech')
