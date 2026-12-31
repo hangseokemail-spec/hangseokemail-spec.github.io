@@ -1,9 +1,17 @@
 {
- "at": "2026-12-31T11:03:44+09:00",
+ "at": "2026-12-31T19:51:20+09:00",
  "by": "home-desktop-knu9eat",
- "pr": 881,
- "sha": "3857fea6dfa0",
- "state": "success",
- "why": "바뀐 화면 없음(모두 통과한 판)",
- "lines": []
+ "pr": 948,
+ "sha": "ac6a4e4c2a22",
+ "state": "pending",
+ "why": "",
+ "lines": [
+  "19:52 CPU 75.5% · 남은 메모리 11.0GB · 그래픽 0% · 그 밖 47% · chrome 31% · codex 2% · claude 2% · node 2%",
+  "19:54 CPU 100.0% · 남은 메모리 12.3GB · 그래픽 3% · 그 밖 35% · chrome 34% · webkit 3% · playwright 1% · node 1%",
+  "map chromium: 끝 코드 0 · 37초",
+  "map webkit: 끝 코드 0 · 38초",
+  "daily chromium: 끝 코드 0 · 31초",
+  "19:56 CPU 100.0% · 남은 메모리 9.1GB · 그래픽 0% · 그 밖 51% · chrome 17% · blender 12% · webkit 3% · claude 1%",
+  "daily webkit: 끝 코드 0 · 53초"
+ ]
 }
