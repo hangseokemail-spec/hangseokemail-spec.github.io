@@ -39,4 +39,12 @@ assert sync('B') == {'t/a.md': '새로 넣음'} and sync('A') == {'t/a.md': '받
 M.wr(P['A'] + 't/a.md', b'1A\n2\n3\n4\n5\n'); M.wr(P['B'] + 't/a.md', b'1\n2\n3\n4\n5B\n')
 assert sync('A') == {'t/a.md': '넣음'} and sync('B') == {'t/a.md': '합침'} and sync('A') == {'t/a.md': '상대만 고침'}
 assert M.rd(P['A'] + 't/a.md') == M.rd(P['B'] + 't/a.md') == b'1A\n2\n3\n4\n5B\n' and sync('A') == sync('B') == {}
+# 두 계정이 똑같이 갖는 스킬
+H, W = f'{d}/hub', f'{d}/home'; N = M.SKILLS[0]; mine = f'{W}/.claude/skills/synced/x/{N}/SKILL.md'
+M.wr(f'{H}/core/skills/{N}/SKILL.md', '---\nname: a\n---\n\n글 2판\n'.encode())
+b = box('A'); assert M.skills(b, H, W)[0][2] == '없음'
+M.wr(mine, '---\nname: b\n---\n글 1판'.encode()); assert M.skills(b, H, W)[0][2] == '다름'
+M.wr(mine, '---\nname: b\n---\n글 2판'.encode()); assert M.skills(b, H, W) == []
+M.wr(mine, '글 1판'.encode()); assert M.skills(b, H, W, [N]) == [] and M.skills(b, H, W) == []
+M.wr(f'{H}/core/skills/{N}/SKILL.md', '글 3판'.encode()); assert M.skills(b, H, W)[0][2] == '다름'
 print('모두 통과')
