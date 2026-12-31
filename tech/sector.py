@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """섹터별 한눈 화면(tech/sector.html)의 자료. 이미 셈한 data/t/*.json만 읽는다. engine.py build가 끝에 부른다.
   python3 tech/sector.py      data/s/index.json(섹터 견줌)과 data/s/<섹터>.json(회사 칸)을 다시 쓴다
-신호등은 지금 종가가 200일선에서 얼마나 떨어졌는지만 말한다. 5년 자료로 세어 보니 앞을 맞히는 힘이 없어(past) 화면에 그대로 적는다."""
+위, 근처, 아래는 지금 종가가 200일선에서 얼마나 떨어졌는지만 말한다. 5년 자료로 세어 보니 앞을 맞히는 힘이 없어(past) 화면에 그대로 적는다."""
 import csv
 import json
 import os

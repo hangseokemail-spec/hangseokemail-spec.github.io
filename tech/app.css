@@ -145,3 +145,5 @@ main{display:flex;flex-direction:column;min-height:0;min-width:0;padding:var(--s
  .seg{gap:0}.seg button{padding:0 3px}#ind{padding:0 4px}.bar{gap:0 2px}
  main{padding:12px}
 }
+/* 섹터에서 들어오면 「이전」 단추가 붙어 휴대폰 머리줄이 넘친다 */
+@media(max-width:600px){header:has(.sk-prev[href]) h1{display:none}#open{margin-left:auto}}
