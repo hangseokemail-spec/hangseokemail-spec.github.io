@@ -41,6 +41,7 @@ import argparse, datetime as dt, http.server, json, os, re, subprocess, sys, thr
 HERE = os.path.dirname(os.path.abspath(__file__))
 HUB = os.path.abspath(os.path.join(HERE, '..', '..'))
 sys.path.insert(0, HERE)
+import plan_pub  # 「지금 사?」에 내보낼 칸
 from qa_check import quote_check, turn_index, num_check  # 인용·숫자 대조는 미리 만든 풀이와 같은 코드
 sys.path.insert(0, os.path.join(HUB, 'core', 'tools'))
 try:
@@ -1643,19 +1644,11 @@ def serve(store, port, allow_origin, gate=None, vault=None):
                     return self._send(200, {'ok': True, 'soon': True})
                 except (OSError, ValueError):
                     return self._send(503, {'ok': False, 'error': '오늘 판을 읽지 못함'})
-            if path.endswith('/radar/plan'):   # 「지금 사?」(/tech/)의 회사별 계획. 자료는 서버 작업 tech-watch가 놓는다(장부 future/signal/plan). ?t=가 없으면 목록
-                if gate is None or not self._authed():
-                    return self._send(401, {'ok': False, 'error': '이 기기는 아직 잠금이 안 풀렸어요'})
-                t = (urllib.parse.parse_qs(urllib.parse.urlparse(self.path).query).get('t') or [''])[0].upper().replace('.', '-')
-                t = 'BRK-B' if t == 'BRK-A' else t
+            if path.endswith('/radar/plan'):   # 「지금 사?」(/tech/)의 회사별 계획. 잠금 없음(12/31 22:56 석스님), 내보낼 칸은 plan_pub.py가 고른다. ?t=가 없으면 목록
                 try:
-                    with open(os.path.join(store.L, 'tech', 'plan-firm.json' if t else 'plan-list.json'), encoding='utf-8') as f:
-                        w = json.load(f)
-                except FileNotFoundError:
-                    return self._send(200, {'ok': True})
+                    return self._raw(200, plan_pub.get(os.path.join(store.L, 'tech'), (urllib.parse.parse_qs(urllib.parse.urlparse(self.path).query).get('t') or [''])[0]), 'application/json; charset=utf-8')
                 except (OSError, ValueError):
                     return self._send(503, {'ok': False, 'error': '계획을 읽지 못함'})
-                return self._send(200, {'ok': True, 'firm': w.get('co', {}).get(t)} if t else dict(w, ok=True))
             if path.endswith('/radar/dangol'):
                 if gate is None or not self._authed():
                     return self._send(401, {'ok': False, 'error': '이 기기는 아직 잠금이 안 풀렸어요'})
@@ -1827,7 +1820,8 @@ def main():
     # 코드가 바뀌면 스스로 끝내 systemd(Restart=always)가 새 코드로 다시 켜게 — 12/10(전에는 6시간 기다림)
     me = os.path.abspath(__file__)
     # 12/12: 자산관리사 물어보기(core/wealth/ask_api.py)를 고쳐도 다시 켜지게 — 둘 다 지켜봄
-    mine = [me, os.path.join(os.path.dirname(os.path.dirname(me)), 'wealth', 'ask_api.py'),
+    mine = [me, os.path.join(os.path.dirname(me), 'plan_pub.py'),   # 1/1 「지금 사?」 내보내는 칸(빠져 있어 새 칸이 안 나갔음)
+            os.path.join(os.path.dirname(os.path.dirname(me)), 'wealth', 'ask_api.py'),
             os.path.join(os.path.dirname(os.path.dirname(me)), 'desk', 'desk.py'),
             os.path.join(os.path.dirname(os.path.dirname(me)), 'daily', 'say.py'),   # 12/31 Seoks Daily 답
             *(os.path.join(os.path.dirname(os.path.dirname(me)), 'wealth', f) for f in ('book.py', 'diary.py')),   # 12/22 장부 길과 매매 일기도

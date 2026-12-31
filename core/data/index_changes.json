@@ -1,8 +1,38 @@
 {
  "v": 1,
- "made": "2026-12-31T13:10+09:00",
+ "made": "2026-12-31T22:05+09:00",
  "_설명": "지수 편입·편출·정기 변경 발표(최근 4일) — core/data/index_watch.py(서버 index-watch). 브리프는 그 판 기준 36시간 안 발표를 핫이슈에 반드시 싣는다(RUN-front 맨 위 상자·checks.py index_check). tickers는 (Nasdaq: X)·(NYSE: X) 꼴만.",
  "items": [
+  {
+   "id": "ix:41c0af4507c5",
+   "index": "Nasdaq-100",
+   "indexes": [
+    "Nasdaq-100"
+   ],
+   "tier": "major",
+   "kind": "편입",
+   "title": "Anthropic Jumped 13% Before Joining the Nasdaq-100, Then Fell 4.2% on Day One",
+   "link": "https://news.google.com/rss/articles/CBMioAFBVV95cUxQWUN0Tjg4TC0yVE1UbHduelBqRDVjSnFBd1hhZ1FPSk43b3NRM2ZkWUswbWo4b21KX3dhcVpUaDZCYk1TUncxZDJveS10RlFiX003bnp2WmVUNjBlSi15Yjg3LVJ4Qnk2WV9iMXROeEMtenhvVHZ3QmpBVXR2aFVLNzZRaDUxaDQ1Qk81M0lrSlBWbWp4SnVsMUZXOEZLZG9B?oc=5",
+   "src": "Yahoo Finance",
+   "pub": "2026-12-17T20:32+09:00",
+   "tickers": [],
+   "rerun_of": "ix:160176ada371",
+   "pub_seen": "2026-12-31T15:50+09:00"
+  },
+  {
+   "id": "ix:364e5b0528c2",
+   "index": "S&P SmallCap 600",
+   "indexes": [
+    "S&P SmallCap 600"
+   ],
+   "tier": "minor",
+   "kind": "편출",
+   "title": "QuidelOrtho stock leaves S&P SmallCap 600 on December 21, 2026",
+   "link": "https://news.google.com/rss/articles/CBMiwgFBVV95cUxQT3pwVmY2ektXQkYyVm1PenJNdWhqcWFueDBVa3Ewb2RGOFBXXzZLYkR0eTRhOVJ0Qm9yZ3YtOFBxRmlWV1VJRDhqYVlncV9HZ3gxRVA4VW1jOGt3bDg2amwybVZSdlUza3dpWDJpaFFoWE91dG5PVVhlT0VFLXRtN3RzSzB3Q2ZWNjAzaXFBWW9kTVljd1V4TGZMVDVvQkFzUS1yck02SkY3eTdBUlRMb3VaczdmajdRLVFOVmJMM25qUQ?oc=5",
+   "src": "AD HOC NEWS",
+   "pub": "2026-12-31T12:33+09:00",
+   "tickers": []
+  },
   {
    "id": "ix:554d8240ecd8",
    "index": "S&P 500",
@@ -1903,28 +1933,37 @@
     "aptiv"
    ],
    "pub": "2026-12-31T10:19+09:00"
+  },
+  {
+   "id": "ix:364e5b0528c2",
+   "index": "S&P SmallCap 600",
+   "sig": [
+    "december",
+    "quidelortho"
+   ],
+   "pub": "2026-12-31T12:33+09:00"
   }
  ],
  "status": {
-  "at": "2026-12-31T13:10+09:00",
+  "at": "2026-12-31T22:05+09:00",
   "ok": true,
-  "raw": 284,
+  "raw": 285,
   "calls": {
    "google": 11,
    "PR Newswire": 1,
    "GlobeNewswire": 1
   },
   "src": {
-   "gn:\"set to join S&P 500\"": 17,
+   "gn:\"set to join S&P 500\"": 15,
    "gn:\"S&P 500\" index changes": 37,
-   "gn:\"join the S&P 500\"": 21,
-   "gn:\"Nasdaq-100\" annual reconstitution": 6,
+   "gn:\"join the S&P 500\"": 22,
+   "gn:\"Nasdaq-100\" annual reconstitution": 8,
    "gn:\"added to the Nasdaq-100\"": 8,
    "gn:\"join the Nasdaq-100\"": 10,
-   "gn:\"Dow Jones Industrial Average\" change join replace": 6,
-   "gn:Russell reconstitution": 10,
-   "gn:\"S&P MidCap 400\" \"S&P SmallCap 600\" join": 25,
-   "gn:\"S&P Dow Jones Indices\" site:prnewswire.com": 4,
+   "gn:\"Dow Jones Industrial Average\" change join replace": 5,
+   "gn:Russell reconstitution": 9,
+   "gn:\"S&P MidCap 400\" \"S&P SmallCap 600\" join": 26,
+   "gn:\"S&P Dow Jones Indices\" site:prnewswire.com": 5,
    "gn:Nasdaq-100 site:globenewswire.com": 100,
    "PR Newswire": 20,
    "GlobeNewswire": 20

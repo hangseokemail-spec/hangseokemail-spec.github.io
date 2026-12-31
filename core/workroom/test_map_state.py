@@ -48,6 +48,8 @@ assert ('top100', 'wealth') in way(go(turn(['wealth-co-need'], True))) and ('top
 assert one(go(turn(['prices-daily'], True)), 'data')['그 밖의 자료'] == 'rest'                     # 적어 두지 않은 금융 작업도 빠지지 않는다
 bad = go(st={'filings-pull': {'last_status': 'fail'}})
 assert one(bad, 'data')['공시'] == 'bad' and way(bad)['data', 'top100'] == 'bad' and way(bad)['data', 'radar'] == 'on', way(bad)   # 그 자료를 기다리는 앱의 길만 막힌다
+oom = go(st={'filings-pull': {'last_status': 'oom'}})
+assert one(oom, 'data')['공시'] == 'bad' and way(oom)['data', 'top100'] == 'bad', way(oom)   # 메모리 부족으로 끊겨도 고장
 assert one(go(run=['radar-api-card']), 'radar')['새 실적 읽기'] == 'run'
 lateT = go(st={'yf-est': {'last_status': 'ok', 'last_ok': '2026-12-25T09:00:00+09:00', 'last_end': '2026-12-25T09:00:00+09:00'}})
 assert one(lateT, 'data')['시장 예상'] == 'late', one(lateT, 'data')

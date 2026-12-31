@@ -1337,6 +1337,26 @@ def _px(hub, ticker):
     return a
 
 
+def _px_far(hub, ticker):
+    """px 파일에도 공동 풀에도 없는 종목(목록 밖 ETF)의 마지막 종가 → (날짜, 종가) 또는 None. 바로 받아 비공개 하루 한 장에만 적고, 공개 풀이나 '빠진 종목' 기록에는 남기지 않는다(12/31)."""
+    t = str(ticker or '').strip().upper()
+    if not re.fullmatch(r'[A-Z]{1,5}([.-][A-Z])?', t):
+        return None
+    try:
+        import sys
+        p = os.path.join(hub, 'core', 'data')
+        if p not in sys.path:
+            sys.path.insert(0, p)
+        import prices as P
+        n = P.now_kst()
+        rows, _ = P.yahoo_daily(t.replace('.', '-'), n.date() - dt.timedelta(days=12))
+        end = P.last_us_session(n).isoformat()      # 장중의 덜 끝난 값은 쓰지 않음
+        r = [x for x in rows or [] if x.get('close') and x['date'] <= end]
+        return (r[-1]['date'], float(r[-1]['close'])) if r else None
+    except Exception:  # noqa: BLE001  못 받으면 예전처럼 비움
+        return None
+
+
 def _px_stale(d, cur):
     """종가 날짜가 마지막 거래일보다 앞이면 True(국내는 전 거래일까지 봐줌)."""
     try:
@@ -1403,6 +1423,10 @@ def daily(L, hub, date=None):
                 if _px_stale(p[0], h.get('cur')):
                     r['stale'] = True
                 val[h.get('cur') or 'KRW'] = round(val.get(h.get('cur') or 'KRW', 0) + r['value'], 2)
+            elif (f := _px_far(hub, h.get('ticker'))):      # 배당은 모르므로 적지 않음
+                c = h.get('cur') or 'USD'
+                r.update({'px_date': f[0], 'close': f[1], 'value': round(f[1] * float(h.get('qty') or 0), 2)})
+                val[c] = round(val.get(c, 0) + r['value'], 2)
             else:
                 miss += 1
             rows.append(r)

@@ -94,4 +94,10 @@ L = tempfile.mkdtemp(); os.makedirs(L + '/finance-map')
 json.dump({'nodes': [dict(id='n1', name='새 앱', by='auto', run=[['prices-daily', '받기'], ['없는작업', '']]), dict(id='brief', name='브리프', by='auto', run=[])]}, open(L + '/finance-map/map.json', 'w'))
 g = F.grown(L, ROOT)
 assert list(g) == ['n1'] and [c['j'] for c in g['n1']] == ['prices-daily'] and F.grown(None, ROOT) == {}, g
+# 12. 앞 회차가 빈손 성공이어도 마지막 회차가 실패면 정상이 아니다(fail_is_late, daily-soje)
+R = tempfile.mkdtemp(); os.makedirs(R + '/state')
+def soje(status):
+    json.dump({'jobs': {'daily-soje': {'last_status': status, 'last_ok': '2026-12-31T21:06:00+09:00', 'last_end': '2026-12-31T21:12:00+09:00', 'fail_streak': int(status != 'ok')}}}, open(R + '/state/state-quick.json', 'w'))
+    return F.check_one(dict(n='Daily', j='daily-soje', age_h=30), ROOT, None, R, dt.datetime(2026, 12, 31, 21, 30, tzinfo=F.KST))['state']
+assert (soje('ok'), soje('fail')) == ('정상', '늦음')
 print('통과')

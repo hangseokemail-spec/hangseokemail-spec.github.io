@@ -31,6 +31,7 @@ const src = read('app.js').split("  fetch('data/index.json'")[0] + `
     return {keys:[...catalog.keys()],note,side,pick,flip,low:lows,n:G.N,guide,cond};
   };
 })();`;
+sandbox.window ||= {};
 vm.runInNewContext(read('guides.js') + '\n' + src,sandbox);
 function render(t, keys, period='1년', bars=false, explain, width=1000, height=420) {
   Object.assign(get('#chart'),{clientWidth:width,clientHeight:height});
@@ -39,8 +40,8 @@ function render(t, keys, period='1년', bars=false, explain, width=1000, height=
   for (const key of keys) {
     for (const i of [0,api.n-1]) assert.doesNotMatch(api.note(key,i).join(' '),/NaN|Infinity|undefined/);
   }
-  assert.match(get('#main').innerHTML,/<h2 class="now">신호 없음<\/h2>/);
-  assert.equal(get('#main').innerHTML.match(/시험을 통과한 매수, 매도 규칙이 아직 없습니다/g)?.length,1);
+  assert.ok(get('#main').innerHTML.includes('<h2 class="now">'+data.say+'</h2>'));
+  assert.equal(get('#main').innerHTML.match(/사고팔 값은 「지금 사\?」 첫 화면에서 봅니다/g)?.length,1);
   assert.doesNotMatch(get('#chart').innerHTML,/NaN|Infinity|undefined/);
   if (explain) {
     const help = get('#help').innerHTML;

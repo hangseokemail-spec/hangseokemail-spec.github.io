@@ -48,6 +48,8 @@
 | glassdoor · reddit · jamanetwork · consensus · onesignal · alpaca 광고 · googlecloud/googledev 마케팅 · youtube · maily 뉴스레터 · Google Play 안내 | 소식·광고 | 보관·읽음 |
 | Google 서치콘솔 월간 실적(sc-noreply@google.com) · alpaca 점검·API 안내 | 서비스 알림 | 보관·읽음 |
 | 닌텐도 계정 비밀번호 변경 안내(ccg.nintendo.com) 등 게임 계정 보안 | 확인 필요 | 가장 최근 1통만 받은편지함 |
+| 인스타그램·스레드·메타 계정(mail.instagram.com·mail.threads.net·account.meta.com) 새 로그인·사용자 이름 변경·프로필 추가 (12/31 추가) | 확인 필요 | 종류마다 가장 최근 1통만 받은편지함, 이미 쓴 가입 확인 번호는 서비스 알림으로 보관 |
+| Bing 웹마스터 도구(microsoft.com 가운데 이 도구 안내만)·구글 서치콘솔 시작 안내 (12/31 추가) | 서비스 알림 | 보관·읽음 |
 | 광고 탭(프로모션) 일반 | 소식·광고 | 보관·읽음 |
 | linkedin 인맥 알림 · email.claude.com 마케팅 뉴스레터 · m.higgsfield.ai 마케팅 · 국내 투자 서비스 광고(스탁이지 등) (12/10 추가) | 소식·광고(linkedin·오래된 것은 라벨 없이도 됨) | 보관·읽음 |
 | 서비스 지원 답신(higgsfield support 환불 등 사람이 답한 지원 메일) (12/10 추가) | 확인 필요(+결제·영수증) | 받은편지함 |
