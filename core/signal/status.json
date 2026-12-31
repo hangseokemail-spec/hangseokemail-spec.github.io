@@ -1,6 +1,6 @@
 {
  "about": "신호줄 감시(서버 signal-watch) 편지 상태 — core/signal/README.md",
- "updated": "2026-12-31T16:55:21+09:00",
+ "updated": "2026-12-31T17:17:21+09:00",
  "letters": {
   "core/signal/hq/inbox/20261228-2332-game-디스크-연구-돌려드림.md": {
    "app": "hq",
@@ -490,6 +490,7 @@
    "app": "hq",
    "status": "fired",
    "at": "2026-12-31T16:11:08+09:00",
+   "again": "2026-12-31T17:17:21+09:00",
    "url": "https://claude.ai/code/cse_01AmPJk6s8pbCUHnqZ5s8mEw"
   },
   "core/b/inbox/20261231-1620-A한도-twin.md": {
