@@ -7029,7 +7029,8 @@
    ],
    "cron": [
     "5 19 * * *",
-    "50 7 * * *"
+    "50 7 * * *",
+    "12 9 1 * *"
    ],
    "late_ok_min": 120,
    "env_opt": [
@@ -7062,6 +7063,7 @@
     "EQUIBLES_KEY",
     "ROIC_KEY",
     "ANTHROPIC_API_KEY_B",
+    "OPENAI_API_KEY",
     "TELEGRAM_BOT_TOKEN",
     "TELEGRAM_HQ",
     "TIPRANKS_API_KEY",
