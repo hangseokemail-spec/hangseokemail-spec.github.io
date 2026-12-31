@@ -3,7 +3,7 @@
    그림자 뿌리 안에 그리므로 $·클릭은 모두 root에서 찾는다. 줄 중간 // 주석 금지 */
 import * as Calc from './calc.js?v=2';
 import { Round } from './round.js?v=4';
-import { tableOf, mdOf } from './data.js?v=7';
+import { tableOf, mdOf } from './data.js?v=8';
 import { usd, md as mdD, KIND } from './cos.js?v=3';
 
 /** root = 그림자 뿌리(안에 #main, dialog#src). env = {go, order, reason, orderOf, say, now} */
