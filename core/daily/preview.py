@@ -10,7 +10,7 @@ HUB = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))
 src, out = sys.argv[1:3]
 if os.path.abspath(out).startswith(HUB + os.sep):
     sys.exit('판의 글은 공개 저장소 안에 둘 수 없다. 허브 바깥 폴더를 고른다')
-for f in ('home.js', 'core/ui/tokens.css', 'core/ui/door.js', 'core/ui/evenfit.js', 'core/ui/textfit.js', 'daily/daily.css', 'daily/app.js'):
+for f in ('home.js', 'core/ui/tokens.css', 'core/ui/door.js', 'core/ui/evenfit.js', 'core/ui/textfit.js', 'daily/daily.css', 'daily/app.js', 'daily/flow.css', 'daily/flow.js'):
     to = os.path.join(out, os.path.basename(f) if f.startswith('daily/') else f)
     os.makedirs(os.path.dirname(to), exist_ok=True)
     shutil.copy(os.path.join(HUB, f), to)

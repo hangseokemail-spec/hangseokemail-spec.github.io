@@ -78,6 +78,7 @@ const V = {
     const o = L.map((a, n) => n === i ? '' : `<a class="${tint(k, n)}" href="#${k}${n + 1}"><span class="kick" data-textfit="off">${e(a.kick)}</span><b>${e(a.h)}</b></a>`).join('');
     return story(L[i], tint(k, i)) + (o ? `<div class="hop">${o}</div>` : '');
   },
+  flow: () => window.DailyFlow(D.flow),
   ind() {
     const x = D.ind, last = x.cards.map(c => c.date).sort().at(-1), weeks = c => Math.round((new Date(c.hist.at(-1)[0]) - new Date(c.hist[0][0])) / 6048e5), late = c => (new Date(last) - new Date(c.date)) / 864e5 > 3, d = c => c.chg == null ? '' : `<span class="${c.chg > 0 ? 'up' : c.chg < 0 ? 'down' : ''}">${c.chg > 0 ? '▲ +' : c.chg < 0 ? '▼ −' : ''}${Math.abs(c.chg).toFixed(c.dp ?? 2)}${e(c.cu || '')}</span>`;
     // 이름표: 나누는 기준은 core/daily/indic.py의 side()에 있다
@@ -95,7 +96,7 @@ let at = null, wait = 0; const again = () => { clearTimeout(wait); wait = setTim
 addEventListener('resize', again); document.fonts?.addEventListener('loadingdone', again);   // 글꼴이 늦게 오면 줄 수가 달라진다
 function go() {
   if (!D) return;
-  const h = location.hash.slice(1), L = h[0] === 'r' ? D.res || [] : D.articles, i = /^[ar][1-9]$/.test(h) && L[h[1] - 1] ? h[1] - 1 : -1, t = h === 'ind' && D.ind ? 'ind' : D.res?.length && (h === 'res' || i >= 0 && h[0] === 'r') ? 'res' : 'front';
+  const h = location.hash.slice(1), L = h[0] === 'r' ? D.res || [] : D.articles, i = /^[ar][1-9]$/.test(h) && L[h[1] - 1] ? h[1] - 1 : -1, t = h === 'flow' && D.flow && window.DailyFlow ? 'flow' : h === 'ind' && D.ind ? 'ind' : D.res?.length && (h === 'res' || i >= 0 && h[0] === 'r') ? 'res' : 'front';
   figs = []; seen.disconnect(); document.documentElement.classList.toggle('long', i >= 0);   // 긴 글은 화면 전체를 내려 읽는다
   $('#page').innerHTML = i >= 0 ? V.read(L, i, h[0]) : V[t]();
   document.querySelectorAll('.pic[data-f]').forEach(b => { b._f = figs[+b.dataset.f]; draw(b); seen.observe(b); });
@@ -103,7 +104,7 @@ function go() {
   if (at !== h) scrollTo(0, 0); at = h; mark();
 }
 function show(o) { D = o; $('#gate').hidden = true; $('#app').hidden = false; $('#date').textContent = day(o.date) + (o.sample ? ', 견본' : ''); $('#date').dateTime = o.date;
-  $('#tabs a[href="#ind"]').hidden = !o.ind; $('#tabs a[href="#res"]').hidden = !o.res?.length; go(); }
+  $('#tabs a[href="#ind"]').hidden = !o.ind; $('#tabs a[href="#flow"]').hidden = !o.flow; $('#tabs a[href="#res"]').hidden = !o.res?.length; go(); }
 const door = window.SeoksDoor.keep({ open: () => load(), paint(s, say, busy) {
   $('#app').hidden = true; $('#gate').hidden = false; $('#gate label').hidden = $('#pw').hidden = !!busy; $('#pw').required = !busy;
   $('#how').innerHTML = busy; $('#how').hidden = !busy; $('#gate button').textContent = busy ? '지금 다시 열기' : '열기'; $('#gmsg').textContent = say;
