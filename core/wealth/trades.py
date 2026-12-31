@@ -176,11 +176,11 @@ def build(L, hub, bars=None, fetch=True):
                  'status': '바로잡음' if fix else nt.get('status') or ('사라짐' if a == 0 and c.get('source') != 'edit' else '화면'),
                  **({'said': nt['said']} if nt.get('said') else {}), 'via': c.get('source')}
             o = old.get(r['id'])
-            if o and o.get('price_kind') != '맞춤' and RANK.get(o.get('price_kind'), -1) > RANK.get(r['price_kind'], -1):     # 하루 한 장 사이의 평균단가는 지나면 다시 못 셈
+            if o and o.get('price') and p is None:      # 시세가 끊긴 날에도 앞서 센 값과 폭을 잃지 않게
+                r.update({k: o[k] for k in ('price', 'price_kind', 'lo', 'hi') if k in o})
+            elif o and o.get('price_kind') != '맞춤' and RANK.get(o.get('price_kind'), -1) > RANK.get(r['price_kind'], -1):     # 하루 한 장 사이의 평균단가는 지나면 다시 못 셈
                 r.update({k: o[k] for k in ('price', 'price_kind')})
                 r.pop('lo', None), r.pop('hi', None)
-            elif o and o.get('price') and not w and kind == '어림':      # 시세가 끊긴 날에도 앞서 센 값과 폭을 잃지 않게
-                r.update({k: o[k] for k in ('price', 'price_kind', 'lo', 'hi') if k in o})
             r['apps'] = o['apps'] if o and 'apps' in o else said_apps(L, hub, acc, t, names.get(t, ''), ts, ports)
             out.append(r)
         cash = next((n['proceeds'] for n in notes if n.get('capture') == key and n.get('account') == acc and n.get('proceeds')), None)
