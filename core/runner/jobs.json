@@ -2361,7 +2361,9 @@
    "cmd": [
     "python3 \"$RUNNER_HUB/core/review/pair.py\" run ."
    ],
-   "note": "1/1 03:45 석스님 \"가져오면 좋을것은 반영하자\": 로그인, 개인 기록, 자료 구조, 돈을 건드리는 PR만 만든 AI가 아닌 다른 회사 AI가 본다. 걸리는 PR이 없으면 AI를 부르지 않고 끝난다. 끄기는 core/review/rules.json의 on"
+   "note": "1/1 03:45 석스님 \"가져오면 좋을것은 반영하자\": 로그인, 개인 기록, 자료 구조, 돈을 건드리는 PR만 만든 AI가 아닌 다른 회사 AI가 본다. 걸리는 PR이 없으면 AI를 부르지 않고 끝난다. 끄기는 core/review/rules.json의 on",
+   "starve_min": 9,
+   "starve_why": "합치기를 막고 기다리게 하는 작업이라 줄이 밀려도 먼저"
   },
   {
    "name": "pair-review-cli",
@@ -22114,6 +22116,7 @@
     "union-relay",
     "union-listen",
     "union-room-out",
+    "pair-review",
     "grok-ask",
     "grok-long",
     "research-sync",
