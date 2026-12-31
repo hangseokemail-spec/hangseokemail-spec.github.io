@@ -67,3 +67,11 @@ with tempfile.TemporaryDirectory() as d:                          # 서명이 �
     json.dump({'checked_by': [{'call': '2026-08-01'}], 'calls': ['2026-08-01', '2026-11-01'], 'promises': []}, open(os.path.join(d, 'future/firm/promises/X.json'), 'w'))
     assert load_firm(d, 'X', old={'pr': ['앞판']}) == {'pr': ['앞판']}   # 새 콜의 약속이 확인 전이면 공개된 앞판을 둔다
 print('약속 그림과 서명 문 통과')
+
+# 현금 칸: 켜진 회사만 화면 자료에 세 문장이 들어가고, 화면은 그 자료가 있을 때만 그린다
+import cash_gap
+yq = lambda y, ni, cf: [{'end': f'{y}-{m}', 'net_income': ni, 'op_cash': cf} for m in ('03-31', '06-30', '09-30', '12-31')]
+assert cash_gap.say(cash_gap.gap(yq(2024, 10e8, 10e8) + yq(2025, 12e8, 10e8), 'X')) and not cash_gap.say(cash_gap.gap(yq(2024, 10e8, 10e8) + yq(2025, 12e8, 12e8), 'X'))
+tp = open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'company.html'), encoding='utf-8').read()
+assert tp.count('D.cash_gap?') == 1 and tp.index('<h3>현금흐름') < tp.index('D.cash_gap?')
+print('현금 칸 통과')
