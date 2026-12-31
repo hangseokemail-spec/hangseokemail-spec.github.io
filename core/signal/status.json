@@ -1,6 +1,6 @@
 {
  "about": "신호줄 감시(서버 signal-watch) 편지 상태 — core/signal/README.md",
- "updated": "2026-12-31T16:11:08+09:00",
+ "updated": "2026-12-31T16:20:37+09:00",
  "letters": {
   "core/signal/design/inbox/20261228-2247-game-게임-여덟-올리기-전-화면-검수.md": {
    "app": "design",
@@ -476,6 +476,7 @@
    "app": "hq",
    "status": "fired",
    "at": "2026-12-31T15:16:07+09:00",
+   "again": "2026-12-31T16:20:37+09:00",
    "url": "https://claude.ai/code/cse_01AmPJk7z92aNZEyE2TpYmRh"
   },
   "core/b/inbox/20261231-1537-A한도-command-pickup.md": {
