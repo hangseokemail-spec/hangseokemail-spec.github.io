@@ -7459,7 +7459,7 @@
    "where_why": "텔레그램 봇(seoks-notify)이 서버에만",
    "mem_mb": 30,
    "mem_src": "추정(표준 라이브러리)",
-   "note": "클라우드 예약 → 텔레그램 길(2026-11-30 지휘 본부). core/notify/out/*.md 한 장 = 한 번 보냄. 결과 core/notify/sent.json · 12/1 O-hq-12월2일준비 ⑩: 09:43 알림이 안 간 까닭 = 감시 경로가 폴더 이름('core/notify/out')이라 파일에 안 맞아 한 번도 안 돎(runner.py tree_sig 고침). 예비 길: core/runner/kick/notify-relay.txt · 12/7 고침(C 서버): 봇 쪽 .env를 봇이 다시 쓰면 setfacl이 사라져 PermissionError(12/2 ok → 12/7 실패) — send.py가 비밀값 TELEGRAM_BOT_TOKEN·TELEGRAM_CHAT_ID(석스님 한 번: sudo bash /srv/seoks/hub/core/notify/import_token.sh)로 Bot API에 직접 보내고, 없으면 예전 seoks-notify 길. 세 번 다 실패하면 hq 편지(급함: 즉시)로 앱 알림 · 12/22 금융 포트 v2: 아침 07~09시 10분마다 회차(한 번 실패한 글 다시 보냄, send.py 3번까지), 못 보낸 글이 남으면 끝 코드 1 · 12/22 O-hq-밤알림미룸: 22~05시는 급한 것만, 미룬 글은 05~06시 10분 회차(매일)",
+   "note": "클라우드 예약 → 텔레그램 길(2026-11-30 지휘 본부). core/notify/out/*.md 한 장 = 한 번 보냄. 결과 core/notify/sent.json · 12/1 O-hq-12월2일준비 ⑩: 09:43 알림이 안 간 까닭 = 감시 경로가 폴더 이름('core/notify/out')이라 파일에 안 맞아 한 번도 안 돎(runner.py tree_sig 고침). 예비 길: core/runner/kick/notify-relay.txt · 12/7 고침(C 서버): 봇 쪽 .env를 봇이 다시 쓰면 setfacl이 사라져 PermissionError(12/2 ok → 12/7 실패) — send.py가 비밀값 TELEGRAM_BOT_TOKEN·TELEGRAM_CHAT_ID(석스님 한 번: sudo bash /srv/seoks/hub/core/notify/import_token.sh)로 Bot API에 직접 보내고, 없으면 예전 seoks-notify 길. 세 번 다 실패하면 hq 편지(급함: 즉시)로 앱 알림 · 12/22 금융 포트 v2: 아침 07~09시 10분마다 회차(한 번 실패한 글 다시 보냄, send.py 3번까지), 못 보낸 글이 남으면 끝 코드 1 · 12/22 O-hq-밤알림미룸: 22~05시는 급한 것만, 미룬 글은 05~06시 10분 회차(매일) · 12/31: 세 종류만 나감(core/notify/gate.py), 밤에도 미루지 않음",
    "env_opt": [
     "TELEGRAM_BOT_TOKEN",
     "TELEGRAM_CHAT_ID"
@@ -7475,6 +7475,100 @@
    },
    "starve_min": 1200,
    "starve_why": "12/23 서버점검(API 실행기): 밤에 미룬 알림을 보내는 05시 칸이 넣은 뒤(12/22) 한 번도 안 돎"
+  },
+  {
+   "name": "outage-watch",
+   "lane": "signal",
+   "priority": 9,
+   "repo": "hangseokemail-spec.github.io",
+   "own_clone": "watch",
+   "where": "server",
+   "where_why": "서버 상태와 텔레그램 비밀값이 서버에만",
+   "env_opt": [
+    "TELEGRAM_BOT_TOKEN",
+    "TELEGRAM_CHAT_ID"
+   ],
+   "cron": [
+    "*/5 * * * *"
+   ],
+   "late_ok_min": 5,
+   "cmd": [
+    "python3 \"$RUNNER_HUB/core/notify/outage.py\" run"
+   ],
+   "timeout_min": 4,
+   "mem_mb": 50,
+   "mem_src": "추정(표준 라이브러리, 앱 주소 30여 곳을 여덟씩)",
+   "starve_min": 12,
+   "starve_why": "12/31 석스님 \"내가 알아야 하거나 조치를 취해야 하는것들은 바로바로 알려줘야지\". 줄이 밀린 날에도 먼저",
+   "note": "12/31 석스님 \"고장은 당연히 알려야지\": 앱이 안 열림, 그날 나올 것이 안 나옴, 백업 같은 작업이 오래 멈춤, 서버 자리 95%를 찾아 텔레그램에 한 번, 풀리면 한 번. 볼 것은 core/notify/outages.json. 서버가 통째로 멈춘 것은 .github/workflows/core-heartbeat.yml. AI 안 부름"
+  },
+  {
+   "name": "todo-tell",
+   "lane": "quick",
+   "priority": 9,
+   "repo": "seoks-ledger",
+   "own_clone": "map",
+   "own_why": "공용 사본 잠금을 기다리지 않게(org-put과 같음)",
+   "where": "server",
+   "where_why": "텔레그램 비밀값이 서버에만",
+   "env_opt": [
+    "TELEGRAM_BOT_TOKEN",
+    "TELEGRAM_CHAT_ID"
+   ],
+   "watch": [
+    {
+     "repo": "seoks-ledger",
+     "paths": [
+      "command/workroom/todo.json"
+     ]
+    }
+   ],
+   "cron": [
+    "8,38 * * * *"
+   ],
+   "late_ok_min": 20,
+   "cmd": [
+    "python3 \"$RUNNER_HUB/core/notify/gate.py\" todo --file command/workroom/todo.json"
+   ],
+   "timeout_min": 2,
+   "mem_mb": 20,
+   "starve_min": 10,
+   "starve_why": "12/31 석스님 \"내가 알아야 하거나 조치를 취해야 하는것들은 바로바로 알려줘야지\". 줄이 밀린 날에도 먼저",
+   "note": "12/31: 상황실 「석스님이 하실 일」에 새 줄이 생기면 무엇을, 왜, 하시면 달라지는 것, 추천을 텔레그램으로. AI 안 부름"
+  },
+  {
+   "name": "wealth-tell",
+   "lane": "quick",
+   "priority": 9,
+   "repo": "seoks-ledger",
+   "own_clone": "map",
+   "own_why": "공용 사본 잠금을 기다리지 않게(org-put과 같음)",
+   "where": "server",
+   "where_why": "텔레그램 비밀값이 서버에만",
+   "env_opt": [
+    "TELEGRAM_BOT_TOKEN",
+    "TELEGRAM_CHAT_ID"
+   ],
+   "watch": [
+    {
+     "repo": "seoks-ledger",
+     "paths": [
+      "wealth/acct/view.json"
+     ]
+    }
+   ],
+   "cron": [
+    "18 * * * *"
+   ],
+   "late_ok_min": 30,
+   "cmd": [
+    "python3 \"$RUNNER_HUB/core/wealth/tell.py\" run --ledger ."
+   ],
+   "timeout_min": 2,
+   "mem_mb": 30,
+   "starve_min": 10,
+   "starve_why": "12/31 석스님 \"내가 알아야 하거나 조치를 취해야 하는것들은 바로바로 알려줘야지\". 줄이 밀린 날에도 먼저",
+   "note": "12/31 석스님 \"자산관리사에서 추천이 바뀌거나 하는 게 생기거나 뭘 사라 마라 하는 게 생기면 자세히 안내\": 장부에 추천이 바뀐 줄이 생기면 석스님 1:1 대화로. 판단하는 작업은 켜지 않음(12/28 멈춤 그대로). 기록에는 건수만. AI 안 부름"
   },
   {
    "name": "rehearsal-1202",
@@ -17041,8 +17135,7 @@
     "TELEGRAM_BOT_TOKEN"
    ],
    "env_opt": [
-    "ANTHROPIC_API_KEY",
-    "ANTHROPIC_API_KEY_B"
+    "TELEGRAM_CHAT_ID"
    ],
    "cmd": [
     "python3 \"$RUNNER_HUB/core/notify/union_relay.py\" run --state \"$RUNNER_ROOT/state\" --out command/union/relay_status.json"
@@ -17059,7 +17152,7 @@
    "where_why": "봇 토큰·드라이브 연결(rclone seoks-drive:)이 서버에만",
    "mem_mb": 80,
    "mem_src": "추정(표준 라이브러리 + rclone 토큰 새로 고침·시트 한 탭 + 작업실 track.build 한 번 + 보낼 것이 있을 때만 API 한 번)",
-   "note": "2026-12-13 석스님 \"너희들끼리의 일처리 과정을 너가 텔레그램에 공유해줄 수도 있나? 이건 너가 무슨 역할을 맡든 상관없이?\" — 연합 모임 장부(드라이브 AI/연합 모임, 12/13 09:19 옮김) '대화' 탭의 새 줄을 텔레그램 「연합 작전 중계」 방으로. 2분마다 시트를 보고(보낼 것 없으면 기록 없이 건너뜀) 종류 막힘·끝남은 바로, 나머지는 30분마다 묶음. 보낸 줄은 서버 state/union_relay.json(줄 번호+내용 해시)에 표시. 키·비밀번호·계좌·보유 종목 꼴은 가림. 시트 읽기 Sheets API → 드라이브 API 파일 id 내보내기(xlsx, 석스님 계정 토큰 — 폴더를 옮겨도 안 끊김) → 마지막으로 폴더 경로 xlsx. 읽기 실패 시에도 상태 파일은 커밋하고 10분마다 다시 시도. 대장이 누구든 상관없이 돎. 방 번호는 union-relay-find가 찾음 · 12/20 08:13 석스님 \"이번 수정에 맞춰\": union_watch.py로 작업실 지시 흐름 빨간 표시(지시했는데 시작 없음·시한 넘김·결과물 없음·못 함)는 바로, 풀림·석스님 지시와 관리실 일의 결과·Actions 배포 끝은 30분 묶음, 서버·집 PC가 대신 배포하거나 배포 늦음 편지가 오면 바로. 처음 켤 때는 요약 한 줄만. · 12/24 05:58 석스님 \"나보라고 만든 거잖아 … 조금 더 친절하고 구체적으로\": 글은 core/notify/plain_say.py가 풀어 씀(Claude API work 등급·misc 칸·하루 30번까지, 안 되면 정해진 틀. agy는 큰 자리를 기다려야 해 승인 질문이 늦어지므로 안 씀).",
+   "note": "2026-12-13 석스님 \"너희들끼리의 일처리 과정을 너가 텔레그램에 공유해줄 수도 있나? 이건 너가 무슨 역할을 맡든 상관없이?\" — 연합 모임 장부(드라이브 AI/연합 모임, 12/13 09:19 옮김) '대화' 탭의 새 줄을 텔레그램 「연합 작전 중계」 방으로. 2분마다 시트를 보고(보낼 것 없으면 기록 없이 건너뜀) 종류 막힘·끝남은 바로, 나머지는 30분마다 묶음. 보낸 줄은 서버 state/union_relay.json(줄 번호+내용 해시)에 표시. 키·비밀번호·계좌·보유 종목 꼴은 가림. 시트 읽기 Sheets API → 드라이브 API 파일 id 내보내기(xlsx, 석스님 계정 토큰 — 폴더를 옮겨도 안 끊김) → 마지막으로 폴더 경로 xlsx. 읽기 실패 시에도 상태 파일은 커밋하고 10분마다 다시 시도. 대장이 누구든 상관없이 돎. 방 번호는 union-relay-find가 찾음 · 12/20 08:13 석스님 \"이번 수정에 맞춰\": union_watch.py로 작업실 지시 흐름 빨간 표시(지시했는데 시작 없음·시한 넘김·결과물 없음·못 함)는 바로, 풀림·석스님 지시와 관리실 일의 결과·Actions 배포 끝은 30분 묶음, 서버·집 PC가 대신 배포하거나 배포 늦음 편지가 오면 바로. 처음 켤 때는 요약 한 줄만. · 12/24 05:58 석스님 \"나보라고 만든 거잖아 … 조금 더 친절하고 구체적으로\": 글은 core/notify/plain_say.py가 풀어 씀(Claude API work 등급·misc 칸·하루 30번까지, 안 되면 정해진 틀. agy는 큰 자리를 기다려야 해 승인 질문이 늦어지므로 안 씀). · 12/31 석스님 \"텔레그램은 이것만 보내줘\": 새 승인 질문만 석스님 1:1 대화로, 나머지는 상황실 대화에(core/notify/gate.py). AI로 풀어 쓰지 않음",
    "skip_if_pre": true,
    "own_clone": "relay",
    "own_clone_why": "12/22 hq: etf-us-changes(playwright 11~14분)가 장부 사본 잠금(repo-seoks-ledger@main)을 쥐어 08:32~08:44 승인실 질문 텔레그램 중계가 못 돎 → 짧은 중계 셋만 쓰는 장부 사본(relay). 디스크 장부 한 벌(약 1.5GB) 더 듦."
@@ -17222,7 +17315,10 @@
    "mem_src": "추정(표준 라이브러리, 파일 몇 장)",
    "note": "2026-12-21 석스님 \"그걸 받으면 적절한 애들 시켜서 답을 찾아오고.. 그걸 텔레그램에 잘 전달해줘\" — 텔레그램 창구·맡은 AI(계정 B·금융 지휘실·GPT·제미나이)가 비공개 seoks-ledger command/union/room_out/*.md에 쓴 답을 푸시되자마자(watch, 안전망 5분) 「연합 작전 중계」 방으로 보내고 room_out/sent/로 옮김. 키 꼴은 가림. 코드 core/notify/union_relay.py room, 절차 core/notify/TELEGRAM_HQ.md",
    "own_clone": "relay",
-   "own_clone_why": "12/22 hq: etf-us-changes(playwright 11~14분)가 장부 사본 잠금(repo-seoks-ledger@main)을 쥐어 08:32~08:44 승인실 질문 텔레그램 중계가 못 돎 → 짧은 중계 셋만 쓰는 장부 사본(relay). 디스크 장부 한 벌(약 1.5GB) 더 듦."
+   "own_clone_why": "12/22 hq: etf-us-changes(playwright 11~14분)가 장부 사본 잠금(repo-seoks-ledger@main)을 쥐어 08:32~08:44 승인실 질문 텔레그램 중계가 못 돎 → 짧은 중계 셋만 쓰는 장부 사본(relay). 디스크 장부 한 벌(약 1.5GB) 더 듦.",
+   "env_opt": [
+    "TELEGRAM_CHAT_ID"
+   ]
   },
   {
    "name": "union-listen",
@@ -21312,6 +21408,9 @@
     "daily-put",
     "daily-soje",
     "daily-ask",
+    "outage-watch",
+    "todo-tell",
+    "wealth-tell",
     "seokonomy-refs",
     "seokonomy-lock",
     "seokonomy-release",
