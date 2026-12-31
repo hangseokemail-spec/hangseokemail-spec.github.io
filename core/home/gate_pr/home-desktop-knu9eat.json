@@ -12,6 +12,8 @@
   "map webkit: 끝 코드 0 · 38초",
   "daily chromium: 끝 코드 0 · 31초",
   "19:56 CPU 100.0% · 남은 메모리 9.1GB · 그래픽 0% · 그 밖 51% · chrome 17% · blender 12% · webkit 3% · claude 1%",
-  "daily webkit: 끝 코드 0 · 53초"
+  "daily webkit: 끝 코드 0 · 53초",
+  "19:58 CPU 100.0% · 남은 메모리 8.2GB · 그래픽 0% · 그 밖 46% · blender 17% · chrome 12% · node 10% · python 6%",
+  "20:00 CPU 100.0% · 남은 메모리 8.1GB · 그래픽 0% · 그 밖 45% · chrome 25% · node 11% · webkit 6% · claude 0%"
  ]
 }
