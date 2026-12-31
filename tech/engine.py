@@ -19,7 +19,7 @@ SLOPE = 0.002               # 200일선이 20거래일 동안 0.2% 넘게 움직
 YEAR = 252
 RENAMED = {'PSTG': 'P'}     # 명단은 옛 티커, 시세는 새 티커(core/data/yf_est.py와 같음)
 INDEX = ['SPY', 'QQQ']
-NAMES = {'SPY': 'S&P 500', 'QQQ': '나스닥 100', 'BRK-A': '버크셔 해서웨이', 'GOOGL': '알파벳', 'FOX': '폭스', 'NWS': '뉴스코프'}
+NAMES = {'SPY': 'S&P 500', 'QQQ': '나스닥 100', 'BRK-A': '버크셔 해서웨이', 'GOOGL': '알파벳', 'FOX': '폭스', 'NWS': '뉴스코프', 'ANT': '앤트로픽'}
 
 HOLD = '홀딩'
 
@@ -377,7 +377,7 @@ def roster():
     ko = {x['t']: x['ko'] for x in read('radar/latest.json')['items'] if x.get('ko')}
     names = read('fund/engine/names.json')['name']
     profile = {r[0]: r[2] or r[1] for r in read('core/data/companies/us_profile.json')['rows']}
-    firms = set(read('radar/coverage.json')['companies']) | set(ko) | sp500.members()[0]
+    firms = set(read('radar/coverage.json')['companies']) | set(ko) | sp500.members()[0] | {'ANT'}   # 빅테크 칸에 든 새 상장 회사
     return {t: NAMES.get(t) or ko.get(t) or names.get(t) or profile.get(t) or t for t in INDEX + sorted(firms)}
 
 
@@ -501,7 +501,11 @@ def done(names):
         i = json.load(open(os.path.join(OUT, 'index.json'), encoding='utf-8'))
     except (OSError, ValueError):
         return False
-    return 'er' in i and i['asof'] >= prices.expected_date('SPY').isoformat() and not i['late'] and 'fail' not in i.get('check', {'fail': 1}) and {r[0] for r in i['rows']} == set(names)
+    try:
+        s = json.load(open(os.path.join(OUT, 's', 'index.json'), encoding='utf-8'))
+    except (OSError, ValueError):
+        return False
+    return s['asof'] == i['asof'] and 'er' in i and i['asof'] >= prices.expected_date('SPY').isoformat() and not i['late'] and 'fail' not in i.get('check', {'fail': 1}) and {r[0] for r in i['rows']} == set(names)
 
 
 def build(only=None, force=False, offline=False):
@@ -573,6 +577,9 @@ def build(only=None, force=False, offline=False):
             if f.endswith('.json') and f[:-5] not in names:
                 os.remove(os.path.join(OUT, 't', f))
     print(asof, '회사', len(rows), '늦은 곳', late)
+    if not only:
+        import sector
+        sector.build()
 
 
 if __name__ == '__main__':
