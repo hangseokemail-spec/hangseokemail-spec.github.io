@@ -27,3 +27,7 @@
 * `python3 tech/tests/test_examples.py Default.csv`로 [추가 예제](https://github.com/facioquo/stock-indicators-python/tree/main/tests)와 [공개 일봉](https://raw.githubusercontent.com/facioquo/stock-indicators-python/main/test_data/quotes/Default.csv)을 대조한다. VWAP은 [분봉](https://raw.githubusercontent.com/facioquo/stock-indicators-python/main/test_data/quotes/Intraday.csv) 첫 두 줄을 쓴다.
 * `node tech/tests/test_screen.js`로 차트와 설명을 확인한다. 실제 화면 배치는 `node core/ui/gate/gate.js tech --max 14 --part 1/4`부터 `4/4`까지 따로 본다.
 * 스타일이나 스크립트가 바뀌면 `index.html`의 버전도 올린다.
+
+## 사고팔 계획(12/31)
+잠금이 풀린 기기에서는 `plan.js`와 `plan.css`가 계획 화면을 먼저 보인다. 첫 화면은 「사」 여섯, 「말아」 여섯 카드와 더 보기, 카드를 누르면 회사 화면(`#MSFT`)이다. 값은 `/api/radar/plan`에서만 오고 서버 작업 tech-watch가 놓는다. 셈과 근거는 비공개 장부 `future/signal/plan/README.md`. 회사별 값과 조건은 이 저장소에 적지 않는다. 잠긴 기기는 지금까지의 차트만 본다.
+색의 뜻은 하나씩: 초록은 사는 값, 빨강은 번 때, 파랑은 잃은 때, 남색은 팔 때, 회색은 참고.

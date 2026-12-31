@@ -1643,22 +1643,19 @@ def serve(store, port, allow_origin, gate=None, vault=None):
                     return self._send(200, {'ok': True, 'soon': True})
                 except (OSError, ValueError):
                     return self._send(503, {'ok': False, 'error': '오늘 판을 읽지 못함'})
-            if path.endswith('/radar/watch'):   # 회사마다 살 때, 새로 사지 말 때(/tech/). 자료는 서버 작업 tech-watch가 놓는다(장부 future/signal/watch)
+            if path.endswith('/radar/plan'):   # 「지금 사?」(/tech/)의 회사별 계획. 자료는 서버 작업 tech-watch가 놓는다(장부 future/signal/plan). ?t=가 없으면 목록
                 if gate is None or not self._authed():
                     return self._send(401, {'ok': False, 'error': '이 기기는 아직 잠금이 안 풀렸어요'})
+                t = (urllib.parse.parse_qs(urllib.parse.urlparse(self.path).query).get('t') or [''])[0].upper().replace('.', '-')
+                t = 'BRK-B' if t == 'BRK-A' else t
                 try:
-                    with open(os.path.join(store.L, 'tech', 'watch.json'), encoding='utf-8') as f:
+                    with open(os.path.join(store.L, 'tech', 'plan-firm.json' if t else 'plan-list.json'), encoding='utf-8') as f:
                         w = json.load(f)
                 except FileNotFoundError:
                     return self._send(200, {'ok': True})
                 except (OSError, ValueError):
-                    return self._send(503, {'ok': False, 'error': '사인을 읽지 못함'})
-                t = (urllib.parse.parse_qs(urllib.parse.urlparse(self.path).query).get('t') or [''])[0].upper().replace('.', '-')
-                t = 'BRK-B' if t == 'BRK-A' else t
-                if not t:   # 순위: 살 때 쪽이 센 차례
-                    S = w.get('say', {})
-                    return self._send(200, {'ok': True, 'board': [[k, S[k]['word'], S[k]['level']] for k in sorted(S, key=lambda k: -S[k]['s'])]})
-                return self._send(200, {'ok': True, 'watch': {'t': t, 'asof': w.get('asof'), 'from': w.get('from'), 'say': w.get('say', {}).get(t)}})
+                    return self._send(503, {'ok': False, 'error': '계획을 읽지 못함'})
+                return self._send(200, {'ok': True, 'firm': w.get('co', {}).get(t)} if t else dict(w, ok=True))
             if path.endswith('/radar/dangol'):
                 if gate is None or not self._authed():
                     return self._send(401, {'ok': False, 'error': '이 기기는 아직 잠금이 안 풀렸어요'})

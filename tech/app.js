@@ -5,7 +5,7 @@
   const usd = v => v == null ? '' : '$' + v.toLocaleString('en-US', v >= 10000 ? { maximumFractionDigits: 0 } : { minimumFractionDigits: 2, maximumFractionDigits: 2 });
   const sg = v => (v > 0 ? '+' : v < 0 ? '−' : '') + Math.abs(v).toFixed(1) + '%', cl = v => v > 0 ? 'up' : v < 0 ? 'down' : '', ar = v => (v > 0 ? '▲ ' : v < 0 ? '▼ ' : '') + sg(v);
   const SPAN = { '3개월': ['d', 63], '1년': ['d', 252], '5년': ['w', 260] };
-  let IX, rows, cur, span = '1년', candle = false, flt = null, word = '', at = null, seq = 0, more = new Set(), week = null, sign = null, says = null;
+  let IX, rows, cur, span = '1년', candle = false, flt = null, word = '', at = null, seq = 0, more = new Set(), week = null;
   const keep = (k, v) => { try { if (v === undefined) return localStorage.getItem('tech.' + k); localStorage.setItem('tech.' + k, v) } catch { return null } };
 
   const ribbon = s => { let o = '', i = 0; while (i < s.length) { let j = i; while (s[j] === s[i]) j++; if (s[i] !== '-') o += `<rect x="${i}" width="${j - i + .05}" height="8" fill="var(--s${s[i]})"/>`; i = j } return `<svg class="rib" viewBox="${s.length - 42} 0 42 8" preserveAspectRatio="none" aria-hidden="true">${o}</svg>` };
@@ -30,7 +30,7 @@
   const title = document.title;
   $('h1').textContent = title;
   // 시험을 통과한 규칙이 없을 때 '홀딩'이라고 쓰면 들고 있으라는 말로 읽힌다.
-  const HOLD = '아직 모름', SIDE = {0: '200일선 위', 3: '200일선 아래', 2: '200일선과 같음', '-': '200일선 없음'};
+  const HOLD = '신호 없음', SIDE = {0: '200일선 위', 3: '200일선 아래', 2: '200일선과 같음', '-': '200일선 없음'};
   function unpack(part) {
     for (const [k, [scale, ...series]] of Object.entries(part.delta || {})) {
       let total = 0;
@@ -51,7 +51,7 @@
   for (const k of (keep('ind') ?? 'a,b').split(',')) enable(ind, k);
   const lows = () => [...ind].filter(k => LOW.some(x => x[0] === k) && (k !== 'x' || !cur || cur.t !== 'SPY'));
   const LIST = { 'BRK-A': '버크셔' };
-  const choose = on => { document.body.classList.toggle('choose', on); $('#open').textContent = document.body.classList.contains('choose') ? '닫기' : '회사 고르기'; if (on) $('#q').focus() };
+  const choose = on => { document.body.classList.toggle('choose', on); $('#open').textContent = document.body.classList.contains('choose') ? '닫기' : '회사 고르기' };
   function side() {
     const firms = rows.filter(r => !r.idx);
     $('#dh').textContent = `전체 ${firms.length}종목`;
@@ -62,9 +62,8 @@
       return n ? `<button type="button" data-k="${k}" aria-pressed="${flt === k}" style="--c:var(--s${k === '-' ? 5 : k})"><span>${label}</span><i style="width:${Math.max(2, n / firms.length * 100)}%"></i><b>${n}개</b></button>` : '';
     }).join('');
     const w = word.trim().toLowerCase(), hit = rows.filter(r => w ? r.t.toLowerCase().startsWith(w) || r.n.toLowerCase().includes(w) || r.alias.includes(w) : flt == null || !r.idx && r.rib.endsWith(flt));
-    const rank = r => says?.has(r.t) ? TechWatch.RANK[says.get(r.t)] : 4;
-    hit.sort((a, b) => rank(a) - rank(b) || b.idx - a.idx || (a.idx ? 0 : a.n.localeCompare(b.n, 'ko')));
-    $('#list').innerHTML = hit.map(r => `<li><button type="button" data-t="${esc(r.t)}" aria-current="${cur?.t === r.t}"><span class="n">${esc(LIST[r.t] || r.n)}${r.n === r.t ? '' : `<small>${esc(r.t)}</small>`}</span><span class="p">${usd(r.px)} <span class="${cl(r.chg)}">${sg(r.chg)}</span></span><span class="s${rank(r) < 3 ? ' on' : ''}">${says?.has(r.t) ? TechWatch.WORD[says.get(r.t)] : SIDE[r.rib.slice(-1)] || ''}${r.asof === IX.asof ? '' : ' · ' + day(r.asof)}</span>${ribbon(r.rib)}</button></li>`).join('') || '<li class="none">이름이나 티커를 다시 확인해 주세요.</li>';
+    hit.sort((a, b) => b.idx - a.idx || (a.idx ? 0 : a.n.localeCompare(b.n, 'ko')));
+    $('#list').innerHTML = hit.map(r => `<li><button type="button" data-t="${esc(r.t)}" aria-current="${cur?.t === r.t}"><span class="n">${esc(LIST[r.t] || r.n)}${r.n === r.t ? '' : `<small>${esc(r.t)}</small>`}</span><span class="p">${usd(r.px)} <span class="${cl(r.chg)}">${sg(r.chg)}</span></span><span class="s">${SIDE[r.rib.slice(-1)] || ''}${r.asof === IX.asof ? '' : ' · ' + day(r.asof)}</span>${ribbon(r.rib)}</button></li>`).join('') || '<li class="none">이름이나 티커를 다시 확인해 주세요.</li>';
   }
 
   async function show(t) {
@@ -73,8 +72,7 @@
     try { const r = await fetch(`data/t/${encodeURIComponent(t)}.json?v=${encodeURIComponent(IX.made)}`); if (!r.ok) throw 0; o = await r.json() }
     catch { if (me === seq) $('#main').innerHTML = '<p class="load">이 회사의 자료를 받지 못했습니다. 잠시 뒤 다시 눌러 주세요.</p>'; return }
     if (me !== seq) return;
-    unpack(o.d); unpack(o.w); cur = o; at = null; sign = null;
-    TechWatch.get(t).then(w => { if (w && me === seq) { sign = w; page() } }); keep('last', t); choose(false);
+    unpack(o.d); unpack(o.w); cur = o; at = null; keep('last', t); choose(false);
     document.title = o.n + ' ' + title;
     page(); side();
     const on = $('#list [aria-current=true]'); if (on && on.offsetParent) { const L = $('#list'), y = on.offsetTop - L.offsetTop; if (y < L.scrollTop || y + on.offsetHeight > L.scrollTop + L.clientHeight) { const b = on.parentNode.previousElementSibling; L.scrollTop = b ? b.offsetTop - L.offsetTop : 0 } }
@@ -103,11 +101,11 @@
   const gap = (v, u) => '<span class="nb">' + (v > 0 ? '+' : v < 0 ? '−' : '') + Math.round(Math.abs(v)) + u + '</span>';   // 이익 예상은 90일, 주가는 석 달 동안 S&P 500과 견준 차이(core/radar/gap.py)
   function page() {
     const o = cur; G = null;
-    $('#main').innerHTML = `<div class="top"><div><div class="who">${esc(o.n)}${o.n === o.t ? '' : `<small>${esc(o.t)}</small>`}</div><h2 class="now">${sign ? TechWatch.head(sign) : HOLD}</h2></div><div class="px"><b>${usd(o.px)}</b><span class="${cl(o.chg)}">${ar(o.chg)}</span></div></div>
-${sign ? `<p class="turn">${TechWatch.past(sign)}</p><p class="say hold"><span>${TechWatch.hold(sign)}</span>${week?.t === o.t ? `<a class="wk" href="/radar/v3/#f5-gap">이익 예상 ${gap(week.eps, '%')}인데 주가 ${gap(week.rel, '%p')}</a>` : ''}` : `<p class="turn">${esc(o.say)}</p><p class="say"><span>회사마다 살 때를 시험하는 중입니다</span>${week?.t === o.t ? `<a class="wk" href="/radar/v3/#f5-gap">이익 예상 ${gap(week.eps, '%')}인데 주가 ${gap(week.rel, '%p')}</a>` : ''}`}</p>
+    $('#main').innerHTML = `<div class="top"><div><div class="who">${esc(o.n)}${o.n === o.t ? '' : `<small>${esc(o.t)}</small>`}</div><h2 class="now">${HOLD}</h2></div><div class="px"><b>${usd(o.px)}</b><span class="${cl(o.chg)}">${ar(o.chg)}</span></div></div>
+<p class="turn">${esc(o.say)}</p><p class="say">시험을 통과한 매수, 매도 규칙이 아직 없습니다${week ? week.t === o.t ? `<a class="wk" href="/radar/v3/#f5-gap">이익 예상 ${gap(week.eps, '%')}인데 주가 ${gap(week.rel, '%p')}</a>` : `<a class="wk" href="#${esc(week.t)}">이번 주 살필 회사 ${esc(week.n)}, 예상 ${gap(week.eps, '%')}인데 주가 ${gap(week.rel, '%p')}</a>` : ''}</p>
 <div class="bar"><div class="seg" id="span">${Object.keys(SPAN).map(k => `<button type="button" aria-pressed="${k === span}">${k}</button>`).join('')}</div><div class="seg" id="kind"><button type="button" aria-pressed="${!candle}">선</button><button type="button" aria-pressed="${candle}">봉</button></div><button type="button" id="ind">보조지표</button><div class="read" aria-live="off"></div></div>
 <ul id="notes"></ul><button type="button" id="more-notes" aria-controls="notes" aria-expanded="false" hidden>더 보기</button>
-<div id="chart"></div><div class="tiles">${sign ? TechWatch.tiles(sign) : ''}${tiles(o)}</div>
+<div id="chart"></div><div class="tiles">${tiles(o)}</div>
 <div class="foot">${o.rel && o.t !== 'QQQ' && IX.radar?.includes(o.t) ? `<a href="/radar/#${esc(o.t)}">이번 실적 보기</a>` : ''}${more.has(o.t) ? `<a href="/top100/c/${esc(o.t)}.html">쌓인 기록 보기</a>` : ''}${o.er?.p.length >= 4 && o.tt ? `<button type="button" id="cond">미너비니 조건 ${o.tt.length}개 중 ${o.tt.filter(x => x[1]).length}개</button>` : ''}<button type="button" id="how">차트 읽는 법</button><p>미국 ${day(o.asof)} 종가 기준${o.partial ? ' · 일부 지표는 최근 일봉만 반영' : ''}</p></div>`;
     draw(); read(); watch.disconnect(); watch.observe($('#chart'));
   }
@@ -226,8 +224,7 @@ ${sign ? `<p class="turn">${TechWatch.past(sign)}</p><p class="say hold"><span>$
   }
   function notes() {
     const L = [...ind].filter(k => k !== 'x' || cur.t !== 'SPY'), i = at ?? G.N - 1;
-    const target = $('#notes'), plain = !!sign && L.every(k => k === 'a' || k === 'b');   // 사인이 있는 화면의 50일선, 200일선 값은 차트 오른쪽에 이미 있다
-    target.hidden = plain;
+    const target = $('#notes');
     if (target.dataset.keys !== L.join(',')) {
       target.dataset.keys = L.join(',');
       $('#more-notes').hidden = L.length <= 3;
@@ -314,7 +311,6 @@ ${sign ? `<p class="turn">${TechWatch.past(sign)}</p><p class="say hold"><span>$
     tg.forEach((q, j) => { q.y = Math.max(q.y, j ? tg[j - 1].y + gap : PT + 6) }); for (let j = tg.length - 1; j >= 0; j--) tg[j].y = Math.min(tg[j].y, j < tg.length - 1 ? tg[j + 1].y - gap : PB - 2);
     // 이름표가 제 값에서 밀려나면 가는 선으로 잇는다
     tg.forEach(q => { s += `<path d="M${q.k ? X(N - 1).toFixed(1) : X1} ${q.at.toFixed(1)}L${X1 + 11} ${q.y.toFixed(1)}" stroke="${q.c}" opacity=".6"/><text class="${q.k}" x="${X1 + 14}" y="${(q.y + 4).toFixed(1)}" style="fill:${q.c}">${q.s}</text>` });
-    if (sign) s += TechWatch.dots(sign, t, X, Y, c);
     s += `<g id="cur"></g>`;
     box.innerHTML = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(o.n)} ${span} 주가. ${HOLD}">${s}</svg>`;
     Object.assign(G, { w, X, Y, PT, X1 });
@@ -347,8 +343,7 @@ ${sign ? `<p class="turn">${TechWatch.past(sign)}</p><p class="say hold"><span>$
   function read() {
     const e = $('.read'); if (!e || !G) return;
     const g = $('#cur'); notes();
-    
-    if (at == null) { e.innerHTML = sign ? TechWatch.legend(sign) : '그림을 누르면 그날의 값이 나옵니다'; if (g) g.innerHTML = ''; return }
+    if (at == null) { e.innerHTML = '그림을 누르면 그날의 값이 나옵니다'; if (g) g.innerHTML = ''; return }
     const i = at; e.innerHTML = `${D(G.t[i]).y}년 ${day(G.t[i])} <b>${usd(G.c[i])}</b>`;
     g.innerHTML = `<path d="M${G.X(i).toFixed(1)} ${G.PT}V${G.H - 20}" stroke="var(--ink)" opacity=".5"/><circle cx="${G.X(i).toFixed(1)}" cy="${G.Y(G.c[i]).toFixed(1)}" r="4.5" fill="var(--bg)" stroke="var(--ink)" stroke-width="2"/>`;
   }
@@ -367,8 +362,6 @@ ${sign ? `<p class="turn">${TechWatch.past(sign)}</p><p class="say hold"><span>$
     if (b.id === 'how') return how();
     if (b.id === 'cond') return cond();
     if (b.id === 'earn') return earn();
-    if (b.dataset.watch) { const d = $('#help'); d.className = 'watchlist'; d.innerHTML = TechWatch.sheet(sign, b.dataset.watch, cur.n); d.showModal(); d.scrollTop = 0; return }
-    if (b.id === 'unmark') { TechWatch.flip(); draw(); return read() }
     if (b.id === 'ind') return pick();
     if (b.id === 'more-notes') return expandNotes(b.getAttribute('aria-expanded') !== 'true');
     if (b.dataset.tab != null) return selectTab(+b.dataset.tab);
@@ -393,7 +386,6 @@ ${sign ? `<p class="turn">${TechWatch.past(sign)}</p><p class="say hold"><span>$
   function go() { let t = ''; try { t = decodeURIComponent(location.hash.slice(1)).toUpperCase() } catch { } t = IX.aliases?.[t] || t; if (!rows.some(r => r.t === t)) { t = keep('last'); t = IX.aliases?.[t] || t; if (!rows.some(r => r.t === t)) t = rows.some(r => r.t === 'NVDA') ? 'NVDA' : rows[0].t } show(t) }
   fetch('data/index.json', { cache: 'no-cache' }).then(r => { if (!r.ok) throw 0; return r.json() }).then(d => {
     IX = d; rows = d.rows.map(r => { const o = Object.fromEntries(d.cols.map((c, i) => [c, r[i]])); o.idx = +(o.t === 'SPY' || o.t === 'QQQ'); o.alias = Object.entries(d.aliases || {}).filter(([,to]) => to === o.t).map(([from]) => (from + ' ' + (d.rows.find(r => r[0] === from)?.[1] || '')).toLowerCase()).join(' '); return o }).filter(o => !d.aliases?.[o.t]);
-    TechWatch.board().then(B => { if (B.length) { says = new Map(B.map(([t, k]) => [t, k])); document.body.classList.add('isq'); $('#lh').firstElementChild.textContent = '사인이 난 회사부터'; side() } });
     $('#asof').textContent = `미국 ${day(d.asof)} 종가`; side(); go();
     // 기업 TOP100에 쌓인 기록이 있는 회사만 잇는다. 아직 없으면 조용히 넘어간다
     fetch('/core/data/gap.json', { cache: 'no-cache' }).then(r => r.ok ? r.json() : null).then(x => { week = x?.week; if (cur && week) page() }).catch(() => {});
