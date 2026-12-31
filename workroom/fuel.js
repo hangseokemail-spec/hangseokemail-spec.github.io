@@ -36,16 +36,20 @@ window.WRFuel = (() => {
   const pair = ({ g, k, go }) => { const st = C.all.find(c => c.m.id === 'gem')?.st || {}, here = go || st.via === 'chat' ? 'k' : 'g', on = st.state === 'work' ? '<i class="now">일하는 중</i>' : go ? '<i class="now rest">이어 감</i>' : '';
     return `<span class="fu duo${go ? ' go' : ''}" title="${esc('네온: ' + say(g) + (k ? ', ' + say(k) : ''))}">${face(g)}${slot(g, here === 'g' ? on : '', go)}${k ? slot(k, here === 'k' ? on : '') : `<span class="slot"><b>제미나이 채팅${on}</b></span>`}</span>`; };
   /* API 크레딧은 상태에서 키마다 한 줄로 온다. 오늘 쓴 돈은 통로 장부의 달러, 남은 돈은 각 크레딧의 통화다. */
-  const money = (v, cur) => !Number.isFinite(v) ? '모름' : cur === 'KRW' ? Math.floor(v).toLocaleString('ko-KR') + '원' : v > 0 && v < .01 ? '&lt;$0.01' : '$' + v.toFixed(2).replace(/\.00$/, '');
+  const money = (v, cur) => !Number.isFinite(v) ? '모름' : cur === 'KRW' ? Math.floor(v).toLocaleString('ko-KR') + '원' : v > 0 && v < .01 ? '&lt;$0.01' : '$' + v.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }).replace(/\.00$/, '');
   const kst = new Intl.DateTimeFormat('sv-SE', { timeZone: 'Asia/Seoul' });
   const date = x => x && Number.isFinite(Date.parse(x)) ? kst.format(new Date(x)) : '';
   const days = x => date(x) ? Math.round((Date.parse(date(x)) - Date.parse(kst.format(Date.now()))) / 864e5) : null;
   const SOON = 7, coins = '<span class="mav s fcoin" aria-hidden="true"></span>';
-  const due = x => { const n = days(x.expires); return x.usable && x.left > 0 && n != null && n >= 0 && n <= SOON; };
-  const purse = cr => { if (!cr?.items?.length) return '';
-    return `<span class="fu api${cr.items.some(due) ? ' hot' : ''}">${coins}${cr.items.map(x => {
-      const n = due(x) ? days(x.expires) : null, pct = x.given > 0 && Number.isFinite(x.left) ? Math.min(100, Math.round(x.left / x.given * 100)) : null;
-      return `<span class="slot${cr.old || x.usable === false ? ' old' : ''}${n != null ? ' first' : ''}"><b>${esc(x.name)} API</b><span>${pct == null ? '' : cell(pct)}<em class="funum">${money(x.left, x.cur)}</em>${n == null ? '' : `<small class="re">${n ? n + '일' : '오늘'} 안에 ${x.first ? '일부 ' : ''}쓰기</small>`}</span></span>`; }).join('')}</span>`; };
+  const due = x => { const n = days(x.expires); return n != null && n >= 0 && n <= SOON; };
+  /* 무엇부터 쓸지: 지금 쓸 수 있고 돈이 남은 키 가운데 가장 먼저 사라지는 하나를 맨 앞에 둔다. 나머지도 사라지는 차례, 그다음 날을 모르는 것, 다 쓴 것 */
+  const live = x => x.usable !== false && x.left > 0 && days(x.expires) >= 0 && date(x.expires) !== '';
+  const line = I => { const k = x => (live(x) ? '0' : x.left > 0 ? '1' : x.left === 0 ? '3' : '2') + (date(x.expires) || '9'), L = [...I].sort((a, b) => k(a).localeCompare(k(b))); return { L, top: L[0] && live(L[0]) ? L[0] : null }; };
+  const till = n => n === 0 ? '오늘 안에' : n === 1 ? '내일까지' : n + '일 안에', md = d => `${+d.slice(0, 4) !== +kst.format(Date.now()).slice(0, 4) && days(d) > 90 ? +d.slice(0, 4) + '년 ' : ''}${+d.slice(5, 7)}월 ${+d.slice(8, 10)}일`;
+  const part = x => x.given > 0 && Number.isFinite(x.left) ? Math.max(0, Math.min(100, Math.round(x.left / x.given * 100))) : null;
+  const purse = cr => { const { L, top } = line((cr?.items || []).filter(x => Number.isFinite(x.left))); if (!L.length) return cr?.items?.length ? `<span class="fu api">${coins}<span class="slot old"><b>API</b><span><em class="funum">모름</em></span></span></span>` : '';   // 남은 돈을 모르는 키는 자세히 보기에서만 '모름', 모두 모르면 한 칸으로
+    return `<span class="fu api${top && due(top) ? ' hot' : ''}">${coins}<b class="apl">API</b>${L.map(x => { const pct = part(x);
+      return `<span class="slot${cr.old || x.usable === false ? ' old' : ''}${x === top ? ' first' : ''}"><b>${esc(x.name)}</b><span>${pct == null ? '' : cell(pct)}<em class="funum">${money(x.left >= 100 ? Math.floor(x.left) : x.left, x.cur)}</em>${x === top ? `<small class="re">${till(days(x.expires))} ${x.first ? '일부 ' : ''}먼저 쓰기</small>` : ''}</span></span>`; }).join('')}</span>`; };
   function strip(ctx) {
     C = ctx = { ...ctx, usage: two(ctx.usage) }; const U = usable(ctx.usage); if (!U.length && !ctx.credits?.items?.length) return '';
     const D = duo(ctx.usage), hold = u => D && (u === D.g || u === D.k) && (D.go || !isLow(D.g) && !isLow(D.k));   // 한 얼굴에 묶어 보이는 둘
@@ -72,7 +76,7 @@ window.WRFuel = (() => {
   if (teams) new ResizeObserver(() => requestAnimationFrame(fit)).observe(teams);
   addEventListener('resize', fit); document.fonts?.ready.then(fit);
   document.fonts?.addEventListener('loadingdone', fit);
-  function open() {
+  function open(api) {
     let d = document.querySelector('#fuelm'); if (!d) { d = document.createElement('div'); d.id = 'fuelm'; d.className = 'mon'; document.body.append(d); d.addEventListener('click', e => { if (e.target === d || e.target.closest('.mx')) d.hidden = true; }); addEventListener('keydown', e => { if (e.key === 'Escape') d.hidden = true; }); }
     const row = (x, t, no, k = '') => { const v = num(x); return v == null ? '' : `<div class="fg ${k}"><span>${t}<b>${v}%</b></span><i class="${no ? 'na' : v < LOW ? 'low' : ''}"><u style="width:${no ? 0 : v}%"></u></i>${x.reset ? `<small${v < LOW ? ' class="lo"' : ''}>${esc(at(x.reset).replace(/ 오전 12시$/, ''))}에 ${t === '이달 예산' ? '새로 시작' : '다시 참'}</small>` : ''}</div>`; };
     const note = u => u.note ? `<div class="fg note" data-textfit="off">${u.note.split(/(?<=[.다]) (?=지금)/).sort((a, b) => /^지금/.test(b) - /^지금/.test(a)).map(x => /^지금/.test(x) ? `<b>${esc(x)}</b>` : `<small>${esc(x)}</small>`).join('')}</div>` : off(u) ? '<div class="fg note">지금은 쓸 수 없습니다</div>' : '';
@@ -80,15 +84,17 @@ window.WRFuel = (() => {
     d.innerHTML = `<div class="mcard2 fuelc${C.credits ? ' two' : ''}" role="dialog" aria-modal="true" aria-labelledby="fuelh"><div class="mhead"><div class="mht"><h2 id="fuelh">AI별 남은 사용량</h2><p class="msub" data-textfit="off">${C.example ? '모두 예시 숫자입니다. ' : ''}가장 적게 남은 한도 순서입니다</p></div><button type="button" class="mx">닫기</button></div><ul>${U.map(u => `<li>${face(u)}<p><b>${esc(name(u))}</b><small>${esc(u.how || '')}${u.at ? `<br> ${esc(at(u.at))}${u.old ? '<br> 마지막 값' : ''}` : ''}</small></p>${note(u)}${off(u) && num(min(u)) === 0 ? '' : row(u.h5, '5시간', off(u), 'l') + row(u.day, '오늘', off(u), u.h5 ? '' : 'l') + row(u.wk, '이번 주', off(u)) + row(u.mo, '이달 예산', off(u))}</li>`).join('')}${C.credits ? `<li class="fwal">${wallet(C.credits)}</li>` : ''}</ul><p class="dn" hidden>아래로 더 보기</p></div>`;
     d.hidden = false; d.querySelector('.mx').focus();
     WRends(d, 'li:not(.fwal), .fcr');
+    const ul = d.querySelector('ul'), w = api && d.querySelector('.fwal'); if (w) ul.scrollTop += w.getBoundingClientRect().top - ul.getBoundingClientRect().top;   // API 칸을 눌렀으면 API 줄부터 보인다
   }
   /* 자세히 보기와 표본 화면이 같은 칸을 쓴다. 본 날과 장부를 더한 시각은 따로 적는다. */
   function wallet(cr) { if (!cr?.items?.length) return '';
     const stamp = date(cr.at) ? at(cr.at) + ' 계산' : '계산 시각 모름';
-    return `<h3 class="fch">API 크레딧<small>${cr.old ? '마지막 값, ' : ''}${esc(stamp)}</small></h3>${cr.items.map(x => {
-      const seen = date(x.seen), end = date(x.expires), reset = date(x.resets);
-      return `<div class="fcr${due(x) ? ' due' : ''}">${coins}<p><b>${esc(x.name)}</b><small>${seen ? seen + ' 확인' : '본 날 모름'}${x.renewed ? ' · 갱신 추정' : ''}</small></p>
-        <div><span><small>남은 돈</small><b>${money(x.left, x.cur)}</b></span><span class="end"><small>${x.first && end ? '먼저 ' : ''}사라지는 날</small><b>${end || '모름'}</b></span><span><small>오늘 쓴 돈</small><b>${money(x.today, 'USD')}</b></span></div>
-        ${x.usable === false ? `<small class="why">${esc(x.note || '지금은 쓸 수 없음')}${reset ? ', ' + reset + '에 다시 쓸 수 있음' : ''}</small>` : ''}</div>`; }).join('')}`; }
-  document.addEventListener('click', e => { if (e.target.closest('#fuel,#lowp')) open(); });
+    const { L, top } = line(cr.items);
+    return `<h3 class="fch">API 크레딧<small>${cr.old ? '마지막 값, ' : ''}${esc(stamp)}</small></h3>${L.map(x => {
+      const seen = date(x.seen), end = date(x.expires), reset = date(x.resets), n = days(x.expires), pct = part(x), first = x === top;
+      return `<div class="fcr${first ? ' due' : ''}${x.usable === false ? ' off' : ''}">${coins}<p><b>${esc(x.name)}${first ? '<em>먼저 쓰기</em>' : ''}</b><small>${seen ? md(seen) + ' 확인' : '본 날 모름'}${x.renewed ? ', 갱신 추정' : ''}</small></p>
+        <div><span><small>남은 돈</small><b>${money(x.left, x.cur)}</b></span><span class="end"><small>${x.first && end ? '먼저 ' : ''}사라지는 날</small><b>${end ? md(end) : '모름'}</b></span><span><small>오늘 쓴 돈</small><b>${money(x.today, 'USD')}</b></span></div>
+        ${pct == null ? '' : `<i class="fcb"><u style="width:${pct}%"></u></i>`}${first ? `<small class="why">${n === 0 ? '오늘 안에 다 써야 함' : `${n === 1 ? '내일' : md(end)}까지 다 쓰려면 하루 ${money(x.left / (n + 1), x.cur)}씩`}</small>` : x.usable === false ? `<small class="why">${esc(x.note || '지금은 쓸 수 없음')}${reset ? ', ' + md(reset) + '에 다시 쓸 수 있음' : ''}</small>` : ''}</div>`; }).join('')}`; }
+  document.addEventListener('click', e => { if (e.target.closest('#fuel,#lowp')) open(e.target.closest('.fu.api')); });
   return { strip, fit, wallet };
 })();

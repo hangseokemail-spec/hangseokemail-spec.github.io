@@ -116,13 +116,17 @@ def amount(v):
     return v if type(v) in (int, float) and math.isfinite(v) and v >= 0 else None
 
 
+def credit_label(s):
+    return re.sub(r'[ _-]', '', str(s)).lower()
+
+
 def purse(x):
     eng = x.get('engine')
     if eng == 'claude' and x.get('key') in ('A', 'B'):
         return 'claude-' + x['key'].lower()
     if eng in ('openai', 'google'):
         return eng
-    label = re.sub(r'[ _-]', '', str(x.get('id')) + ' ' + str(x.get('name'))).lower()
+    label = credit_label(x.get('id')) + credit_label(x.get('name'))
     for i, pattern in (('claude-a', '클로드a|claudea'), ('claude-b', '클로드b|claudeb'),
                        ('openai', '오픈ai|openai|gpt'), ('google', '구글|google|gemini|제미나이')):
         if re.search(pattern, label):
@@ -180,17 +184,43 @@ def credit_spent(now, since, keys, folders):
     return today, after
 
 
+def credit_pairs(plans, status):
+    def same(i, p, x):
+        # 통로는 회사와 장부 구분 이름을 따로 보내지 않는다. 회사만 같으면 충전금일 수도 있다.
+        slot = purse(x)
+        if slot and slot != i:
+            return False
+        if slot == i and i.startswith('claude-'):   # 클로드는 이름에 A/B가 있다
+            return True
+        return credit_label(p['id']) == credit_label(x['id']) or bool(p.get('name') and p['name'] == x.get('name'))
+
+    # gate.status는 번호와 이름을 보낸다. ask_credit.purses처럼 번호가 같은 짝부터 떼어 둔다.
+    rest = {k: x for k, x in status.items() if k not in plans}
+    companies = {p.get('engine') for p in plans.values()}
+    for k, p in plans.items():
+        x = status.get(k, {})
+        i = purse(p) or purse(x)
+        if not i:
+            continue
+        companies.add(i.split('-')[0])
+        if not x:
+            matches = [j for j, r in rest.items() if same(i, p, r)]
+            if len(matches) == 1:
+                x = rest.pop(matches[0])
+        yield i, p, x
+    for x in rest.values():
+        i = purse(x)
+        if i and i.split('-')[0] not in companies:
+            yield i, {}, x
+
+
 def credits(d, now, plan=(), folders=()):
     """잠긴 상태에만 싣는다. 통로가 모르는 잔액은 일감 장부에서 마지막으로 본 값으로 보충한다."""
     at = ts(d.get('at')) if isinstance(d, dict) else None
     status = {x['id']: x for x in (d.get('items') or []) if isinstance(x, dict) and isinstance(x.get('id'), str)} if at else {}
     plans = {p['id']: p for p in plan if isinstance(p, dict) and isinstance(p.get('id'), str)}
     grants, since, keys = {i: [] for i in PURSES}, {}, {}
-    for ident in {**plans, **status}:
-        p, x = plans.get(ident, {}), status.get(ident, {})
-        i = purse(p) or purse(x)
-        if not i:
-            continue
+    for i, p, x in credit_pairs(plans, status):
         if p.get('key'):
             keys[i] = p['key']
         end, seen = ts(x.get('expires')) or ts(p.get('end')), ts(p.get('seen'))
@@ -211,7 +241,7 @@ def credits(d, now, plan=(), folders=()):
         if i.startswith('claude-') and left is not None and observed and cur == 'USD':
             since[i] = observed.astimezone(KST)
         grants[i].append(dict(left=left, cur=cur, seen=seen or (None if renewed else observed), end=end, renewed=renewed, usable=x.get('usable', p.get('ok')),
-                              note=x.get('note'), resets=x.get('resets'), given=amount(x.get('given'))))
+                              note=x.get('note'), resets=x.get('resets'), given=amount(x.get('given')) or amount(p.get('renew'))))
     if not any(grants.values()) and not folders:
         return None
     today, after = credit_spent(now, since, keys, folders)
@@ -225,8 +255,10 @@ def credits(d, now, plan=(), folders=()):
         end = min((r['end'] for r in rows if r['end'] and r['left'] != 0), default=g.get('end'))
         seen = min((r['seen'] for r in rows if r['seen']), default=None)
         usable = [r['usable'] for r in rows if r['usable'] is not None]
+        # 끝 시각부터는 못 쓴다. 화면에는 마지막으로 쓸 수 있는 한국 날짜를 보인다.
+        expires = (end.astimezone(KST) - dt.timedelta(seconds=1)).date().isoformat() if end else None
         items.append(dict(id=i, name=name, cur=g.get('cur', 'USD'), left=left, today=today.get(i),
-                          expires=end.astimezone(KST).date().isoformat() if end else None, seen=seen.isoformat() if seen else None,
+                          expires=expires, seen=seen.isoformat() if seen else None,
                           first=len(rows) > 1, renewed=any(r['renewed'] for r in rows), given=g.get('given') if len(rows) == 1 else None,
                           usable=any(usable) if usable else None, note=g.get('note'), resets=g.get('resets')))
     return {'at': now.isoformat(timespec='seconds'), 'old': not at or (now - at).total_seconds() > 30 * 60, 'items': items}
@@ -503,9 +535,9 @@ def selftest():
         write_rows(folders[1], [{'key': 'A', 'usd': .5}, {'key': '-', 'usd': 0}])
         a, b, o, g = credits(gate, now, plan, folders)['items']
         assert [x['name'] for x in (a, b, o, g)] == list(PURSES.values())
-        assert (a['left'], a['today'], a['expires'], a['usable']) == (11.5, .5, '2027-01-07', False)
-        assert a['seen'].startswith('2026-12-28') and b['renewed'] and (b['left'], b['today'], b['expires']) == (9, 3, '2027-01-29')
-        assert (o['left'], o['today'], o['expires']) == (5, .25, '2027-02-01') and (g['left'], g['today']) == (None, 0)
+        assert (a['left'], a['today'], a['expires'], a['usable']) == (11.5, .5, '2027-01-06', False)
+        assert a['seen'].startswith('2026-12-28') and b['renewed'] and (b['left'], b['today'], b['expires']) == (9, 3, '2027-01-28')
+        assert (o['left'], o['today'], o['expires']) == (5, .25, '2027-01-31') and (g['left'], g['today']) == (None, 0)
         assert all('key' not in x and 'how' not in x for x in (a, b, o, g))
         write_rows(L, [{'engine': 'google', 'usd': False}])
         assert credits(None, now, plan, folders)['items'][3]['today'] is None
@@ -513,8 +545,31 @@ def selftest():
         a, b, o, g = credits(None, now, plan, folders)['items']
         assert a['today'] is b['today'] is None and o['today'] == g['today'] == 0
         more = {'id': 'openai-top', 'cur': 'USD', 'left': 3, 'expires': '2027-02-07'}
-        o = credits({**gate, 'items': gate['items'] + [more]}, now, plan)['items'][2]
-        assert o['left'] == 8 and o['first'] and o['expires'] == '2027-02-01'
+        both = {**gate, 'items': gate['items'] + [more]}
+        o = credits(both, now, plan)['items'][2]
+        assert (o['left'], o['first'], o['expires'], o['given']) == (5, False, '2027-01-31', 10)
+        o = credits(both, now, plan[:2])['items'][2]   # 일감에 회사가 없으면 통로의 둘 다
+        assert (o['left'], o['first'], o['expires']) == (8, True, '2027-02-06')
+        assert credits(both, now, plan + [{'id': more['id'], 'engine': 'openai'}])['items'][2]['left'] == 8
+        other = {**gate, 'items': [{'id': '다른 번호', 'name': '클로드 A', 'usable': False}, {'id': 'claude-b', 'left': 7}]}
+        a, b = credits(other, now, plan[:1])['items'][:2]
+        assert a['usable'] is False and not a['first'] and b['left'] is None
+        alias = {**plan[2], 'id': '다른 번호', 'name': '오픈AI'}
+        assert credits(both, now, [alias])['items'][2]['left'] == 5
+        assert credits({**gate, 'items': [more]}, now, [alias])['items'][2]['left'] == 17
+        sub = {**gate['items'][0], 'id': 'openai-sub'}
+        d = {**gate, 'items': [more, sub]}
+        assert credits(d, now, [{**plan[2], 'id': 'OpenAI_Sub'}])['items'][2]['left'] == 5
+        assert credits({**gate, 'items': [sub, gate['items'][0]]}, now, [alias])['items'][2]['left'] == 17   # 이름만으로 둘 중 하나를 고르지 않는다
+
+        # 한국 자정 직전까지 잔액은 그대로, 자정부터 만료. 낮에 끝나면 그날까지다.
+        midnight = ts('2027-01-01')
+        for end in ('2027-01-01', '2027-01-01T00:00:00+09:00', '2026-12-31T15:00:00+00:00'):
+            d = {**gate, 'items': [{**gate['items'][0], 'expires': end}]}
+            o = credits(d, midnight - dt.timedelta(seconds=1))['items'][2]
+            assert (o['left'], o['expires']) == (5, '2026-12-31')
+            assert credits(d, midnight)['items'][2]['left'] is None
+        assert credits(gate, now, [{**plan[2], 'end': '2027-01-01T12:00:00+09:00'}])['items'][2]['expires'] == '2027-01-01'
 
     assert short('구구탑 2층부터 5층까지 만든 3D 원본을 저장소에 올리기') == '구구탑 2층부터 5층까지 만든 3D 원본을 저장소에…' and short('짧은 글') == '짧은 글'
     zero = [{'who': 'gem', 'at': 'x', 'h5': {'left': 0.0, 'reset': '2026-12-29T03:00:00+09:00'}, 'wk': {'left': 69, 'reset': None}}, {'who': 'astra', 'at': 'x', 'wk': {'left': 93, 'reset': None}},
