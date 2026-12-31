@@ -48,4 +48,5 @@ assert {x[0] for x in SEEN} == {'/v1/messages', '/openai/v1/responses'} and len(
 os.remove(q + '/A-1.답.md')
 S.do_POST = lambda self: (self.rfile.read(int(self.headers['content-length'])), self.out(402, {'error': 'usage limit'}))
 A.main(led); assert not os.path.exists(q + '/A-1.답.md') and not os.path.exists(q + '/A-1.크레딧못함.txt') and A.main(led, True) == 1   # 돈이 막히면 멈추고 다음에 이어서
+assert A.ordered(['x/B-2', 'x/B-1', 'x/A-2'], {'order': ['A-2', 'B-2'], 'only': {'openai': ['A-2', 'B-2']}}, 'openai') == ['x/A-2', 'x/B-2']
 print('통과')
