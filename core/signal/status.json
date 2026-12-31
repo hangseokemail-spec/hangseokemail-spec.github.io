@@ -1,13 +1,7 @@
 {
  "about": "신호줄 감시(서버 signal-watch) 편지 상태 — core/signal/README.md",
- "updated": "2026-12-31T12:27:30+09:00",
+ "updated": "2026-12-31T12:33:24+09:00",
  "letters": {
-  "core/b/inbox/20261228-0120-a-takeover-금융순환-남은빈곳.md": {
-   "app": "b",
-   "status": "fired",
-   "at": "2026-12-28T20:03:43+09:00",
-   "url": "https://claude.ai/code/cse_01AmPJk8R7hQucZP8d6EQjA1"
-  },
   "core/b/inbox/20261228-0810-wealth-다시판단-2026-53주.md": {
    "app": "b",
    "status": "deferred",
@@ -496,6 +490,12 @@
    "status": "fired",
    "at": "2026-12-31T12:15:51+09:00",
    "url": "https://claude.ai/code/cse_01AmPJk6H5hBBNvDP6Gwu6yf"
+  },
+  "core/b/inbox/20261231-1217-A한도-order-exec.md": {
+   "app": "b",
+   "status": "fired",
+   "at": "2026-12-31T12:33:24+09:00",
+   "url": "https://claude.ai/code/cse_01AmPJk9JeYJMNHmiLr1NbkN"
   }
  }
 }
