@@ -384,7 +384,7 @@
     if (b.dataset.back) return pick(b.dataset.back);
     if (b.dataset.i) return flip(b.dataset.i);
     if (b.id === 'shut') return $('#help').close();
-    if (b.id === 'open') return choose()
+    if (b.id === 'open') { choose(); if (document.body.classList.contains('choose')) $('#q').focus(); return }
     if (b.dataset.k) { const k = b.dataset.k; flt = flt === k ? null : k; word = $('#q').value = ''; side(); $('#list').scrollTop = 0 }
     else if (b.dataset.t) { if (location.hash.slice(1) === b.dataset.t) choose(false); else location.hash = b.dataset.t }
     else if (b.closest('#span')) { const was = showing(); nowOn = b.textContent === '지금 사면'; at = null; if (!nowOn) span = b.textContent; if (was || nowOn) page(); else { seg(b); draw(); read() } }

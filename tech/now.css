@@ -3,7 +3,7 @@
 .isnow .top{align-items:flex-start}
 .isnow .now{text-wrap:balance}
 .isnow #chart{min-height:300px}
-.isnow .tiles{grid-template-columns:repeat(4,minmax(0,1fr))}
+.isnow .tiles{grid-template-columns:repeat(3,minmax(0,1fr))}
 .isnow .tile{display:flex;flex-direction:column;align-items:stretch;gap:2px;padding:var(--space-3) var(--space-4) 0;text-align:left}
 .isnow .tile:first-child{padding-left:0}.isnow .tile:last-child{padding-right:0}
 .isnow .tile h2{display:flex;justify-content:space-between;gap:8px;white-space:nowrap}.tile h2 u{color:var(--ink);font-weight:600;text-underline-offset:4px}
@@ -21,3 +21,13 @@
 @media(max-width:999px){.isnow .tile:nth-child(even){padding-right:0}.isnow .tiles{grid-template-columns:1fr 1fr}.isnow .tile:nth-child(odd){border-left:0;padding-left:0}.isnow .tile:nth-child(n+3){border-top:1px solid var(--hair);margin-top:var(--space-3)}.isnow #chart{height:360px;flex:none}}
 @media(max-width:600px){.ok{display:block;margin:0}.isnow #chart{height:320px}}
 @media(max-width:480px){.isnow .tiles{grid-template-columns:1fr}.isnow .tile:nth-child(n+2){border-top:1px solid var(--hair);margin-top:var(--space-3)}.isnow .tile{padding-right:0;padding-left:0;border-left:0}}
+.isnow .tile .strip.dot{height:64px}
+@media(max-width:999px){.isnow .tile:nth-child(3){grid-column:1/-1}}
+.isnow #span button:nth-child(2)::before{content:"주가 "}
+.read .tip{margin-right:var(--space-4)}
+@media(min-width:1000px) and (max-width:1240px){.read .tip{display:none}}
+@media(max-width:600px){.read .tip,#sum{display:none}.isnow #chart{height:300px}}
+/* 휴대폰: 앞의 둘은 큰 그림과 겹치므로 숫자만 나란히 둔다 */
+@media(max-width:480px){.isnow .tiles{grid-template-columns:1fr 1fr}.isnow .tile:nth-child(2){border-top:0;margin-top:0;border-left:1px solid var(--hair);padding-left:var(--space-3)}.isnow .tile:first-child{padding-right:var(--space-3)}.isnow .tile .strip.dot{display:none}.isnow .tile:nth-child(-n+2) h2{gap:2px}.isnow .tile p{margin-top:0}}
+@media(max-width:374px){.isnow .tile:nth-child(-n+2) h2{flex-wrap:wrap}}
+.isnow .tile .nb{white-space:nowrap}

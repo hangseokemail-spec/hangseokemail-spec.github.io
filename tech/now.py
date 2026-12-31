@@ -75,7 +75,7 @@ def build(rows):
             continue
         res.append(x)
         b = O[i + 1]
-        cases.append({'d': d[i], 'dd': round(100 * D[i]), 'low': round(100 * x['low']), 'end': round(100 * x['end']), 'back': x['back'],
+        cases.append({'d': d[i], 'dd': round(100 * D[i]), 'low': round(100 * x['low']), 'end': round(100 * x['end']), 'back': x['back'], 'cheaper': x['cheaper'],
                       'f': [1] + [round(C[j] / b, 3) for j in range(i + 3, i + YEAR + 1, 3)]})
     every = [x for x in (buy(O, C, i) for i in range(HI, len(C))) if x]
     still = [x for x, c in zip(res, cases) if c['dd'] <= 100 * DROP]

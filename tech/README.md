@@ -12,7 +12,7 @@
 ## 「지금 사면」(견본, 엔비디아만)
 
 * 회사를 찾으면 첫 탭으로 바로 뜬다. `data/now/<티커>.json`이 있고 기준일이 차트와 같은 회사만 나오고, 없으면 예전 화면이다. 그림과 글 고르기는 `now.js`, 셈은 `now.py`(정의는 그 파일 맨 위). AI를 부르지 않는다.
-* `cases`, `same`, `every`는 `now.py`가 만든다. `big`(큰 회사 견줌)은 장부 `future/signal/r5/nv.py`, `firm`(필요한 성장)은 장부 `future/firm/expect/engine.py`의 셈을 옮겨 적은 것이다. 모든 회사로 넓힐 때 이 둘을 잇는다.
+* `cases`, `same`, `every`는 `now.py`가 만든다. `big`(큰 회사 견줌)은 장부 `future/signal/r5/nv.py`, `firm`(회사가 미리 말한 숫자와 필요한 성장)은 장부 `future/firm/expect/engine.py`의 셈을 옮겨 적은 것이다. 모든 회사로 넓힐 때 이 둘을 잇는다.
 * 확신 점수 자리는 주가 아래 `data-slot="score"`이고 지금은 숨겨 두었다.
 
 ## 자료
