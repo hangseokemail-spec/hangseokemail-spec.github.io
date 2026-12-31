@@ -541,3 +541,4 @@
 {"rel": "core/signal/hq/inbox/20261231-2157-안끝남-command-pickup.md", "at": "2027-01-01T00:32:15+09:00", "app": "hq", "status": "fired", "http": 200}
 {"rel": "core/signal/hq/inbox/20261231-2314-b-결과.md", "at": "2027-01-01T00:32:15+09:00", "app": "hq", "status": "fired", "http": 200}
 {"rel": "core/signal/hq/inbox/20270101-0109-자료실-줍기-멈춤.md", "at": "2027-01-01T01:17:31+09:00", "app": "hq", "status": "fired", "http": 200}
+{"rel": "core/signal/hq/inbox/20261231-2157-안끝남-command-pickup.md", "at": "2027-01-01T01:37:26+09:00", "app": "hq", "status": "fired", "http": 200}
