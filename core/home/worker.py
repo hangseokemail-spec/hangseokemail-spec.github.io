@@ -355,6 +355,19 @@ def pickle(cfg, st):
                          cwd=BASE, stdin=subprocess.DEVNULL, stdout=log, stderr=subprocess.DEVNULL, close_fds=True, creationflags=0x08000000)
 
 
+def neon(cfg, st):
+    """네온 그림 마저 확인하기: 30분마다. 드라이브에 다 올라간 것을 보고, 앱에 쓴 그림만 원본을 휴지통으로(core/assets/neon_put.py sweep).
+    12/31 석스님 "적용했으면 구글 드라이브에 업로드 하고 로컬 컴에서는 지워". 올릴 것이 등록된 PC에서만 돈다."""
+    if not cfg.get('neon', True) or os.name != 'nt' or not os.path.exists(os.path.join(BASE, 'neon-images.json')):
+        return
+    p = os.path.join(BASE, 'neon.stamp')
+    if os.path.exists(p) and time.time() - os.path.getmtime(p) < 1800:
+        return
+    open(p, 'w').close()
+    rc, out = sh([PY, os.path.join(HUB, 'core', 'assets', 'neon_put.py'), 'sweep'], timeout=60, env=dict(os.environ, PYTHONUTF8='1'))
+    st['neon'] = (out.strip().splitlines() or ['답 없음'])[-1][:120] if rc == 0 else f'실패 {out.strip()[-120:]}'
+
+
 def save(st):
     st['at'] = now().isoformat(timespec='seconds')
     json.dump(st, open(os.path.join(BASE, 'status.json'), 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
@@ -416,6 +429,10 @@ def main():
             pickle(cfg, st)
         except Exception as e:  # noqa: BLE001
             st['pickle'] = f'{type(e).__name__}: {str(e)[:200]}'
+        try:
+            neon(cfg, st)
+        except Exception as e:  # noqa: BLE001
+            st['neon'] = f'{type(e).__name__}: {str(e)[:200]}'
         try:
             pool(cfg, st)
         except Exception as e:  # noqa: BLE001

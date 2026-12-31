@@ -44,9 +44,9 @@
   {
    "name": "seoks-cli-agents",
    "src": "core/skills/seoks-cli-agents/SKILL.md",
-   "pan": "2026-12-29",
-   "sha": "2b87a657deb2",
-   "bytes": 5298,
+   "pan": "2026-12-31",
+   "sha": "522a6844d81c",
+   "bytes": 5493,
    "accounts": "AB"
   },
   {
@@ -148,9 +148,9 @@
   {
    "name": "shared-asset-library",
    "src": "core/skills/shared-asset-library/SKILL.md",
-   "pan": "2026-12-25",
-   "sha": "e49a5a72a22b",
-   "bytes": 3181,
+   "pan": "2026-12-31",
+   "sha": "9aad7f675170",
+   "bytes": 3677,
    "accounts": "B"
   },
   {
@@ -159,7 +159,7 @@
    "pan": "2026-12-22",
    "sha": "621d27455bdc",
    "bytes": 3616,
-   "accounts": "A"
+   "accounts": ""
   },
   {
    "name": "seoks-character-sheet",
@@ -167,7 +167,7 @@
    "pan": "2026-12-22",
    "sha": "cbb43d5fc5d5",
    "bytes": 5402,
-   "accounts": "AB"
+   "accounts": ""
   },
   {
    "name": "seoks-handover",
@@ -175,7 +175,7 @@
    "pan": "2026-12-22",
    "sha": "4e495d95b8aa",
    "bytes": 6061,
-   "accounts": "B"
+   "accounts": ""
   }
  ]
 }

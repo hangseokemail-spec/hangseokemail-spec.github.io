@@ -5,7 +5,7 @@ description: "석스님의 어느 계정·프로젝트·예약에서든 GPT(아�
 
 # 아스트라와 네온 부르기
 
-> 판 2026-12-29 · 원본: 허브 `core/skills/seoks-cli-agents/SKILL.md`. 열 수 있으면 https://seoks.app/core/skills/seoks-cli-agents/SKILL.md 의 새 판이 앞선다.
+> 판 2026-12-31 · 원본: 허브 `core/skills/seoks-cli-agents/SKILL.md`. 열 수 있으면 https://seoks.app/core/skills/seoks-cli-agents/SKILL.md 의 새 판이 앞선다.
 
 ## 목표
 우리가 못 본 것을 다른 회사의 가장 좋은 AI가 보게 한다. 석스님께 "붙여 넣어 주세요", "어느 쪽으로 보낼까요"를 묻지 않는다.
@@ -31,6 +31,7 @@ description: "석스님의 어느 계정·프로젝트·예약에서든 GPT(아�
   - 허브 폴더에서 한꺼번에: `python3 core/agents/cli_now.py ask --to gpt,gemini --id <YYYYMMDD-이름> --prompt-file <파일> --model gpt-6.3-astra --gmodel neon --timeout 15`
   - 아스트라만: `codex exec --skip-git-repo-check -s read-only -m gpt-6.3-astra -c model_reasoning_effort="high" "<물음>"`, 그림은 `-i 캡처.png`
   - 네온만: `agy --model gemini-4-neon-high -p "<물음>"`, 그림은 `--add-dir "<폴더>"`. 남은 양은 `agy usage --json`, 허브에서는 `python3 core/agents/cli_now.py left`(끝 코드 3이면 막힘). `cli_now.py ask`가 막히면 채팅창에 붙일 글의 위치를 알려 준다
+- 네온에게 그림을 그리게 했으면, 앱에 넣은 뒤 `core/assets/neon_put.py`로 드라이브에 올리고 컴퓨터에서는 치운다(12/31 석스님, `core/assets/README.md` 6절)
 - 뮤즈와 피클은 석스님 본인 주소에서 본인 주소로 `[지휘:muse] <번호> 제목`, `[지휘:pickle] <번호> 제목` 메일을 보내면 같은 메일에 답이 온다. 보통 15분 안팎이고, 둘 다 메일은 07:00부터 23:00까지만 본다. 그 밖의 시각이나 30분 넘게 답이 없을 때는 뮤즈는 석스님 크롬의 muse.ai, 피클은 노트북의 「피클」 앱에 바로 쓴다.
 
 ## 조심할 것 (해 보고 배운 것)
