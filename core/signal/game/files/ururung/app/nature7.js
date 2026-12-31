@@ -3,7 +3,7 @@ import * as T from 'three';
 import {cx,hw,BU,peek} from './level.js';
 import {wind,shafts} from './nature.js';
 import {behindHero} from './fx.js';
-import {X} from './state.js';
+import {X,G} from './state.js';
 import {tile} from './ground.js';
 const {PI,cos,sin}=Math,tau=2*PI,H=n=>{const x=sin(12.91*n+17.3)*43758.12;return x-Math.floor(x)};
 const V=(...a)=>new T.Vector3(...a),C=c=>new T.Color(c);
@@ -424,12 +424,13 @@ export function puff(){
 function mist(W){
  const M=new T.MeshBasicMaterial({map:cloudMap(),transparent:true,depthWrite:false,vertexColors:true,side:T.DoubleSide});
  M.forceSinglePass=true;
- M.onBeforeCompile=s=>{s.uniforms.wt=wind;s.vertexShader='uniform float wt;attribute float wave;attribute vec2 limit;varying float outside;\n'+s.vertexShader.replace('#include <begin_vertex>',`#include <begin_vertex>
+ // 가로 보스방에서는 카메라가 안개 판 속으로 물러나므로 코앞의 안개를 옅게 한다
+ M.onBeforeCompile=s=>{s.uniforms.wt=wind;s.uniforms.nearFade={get value(){return X.wide&&G.phase=='boss'?1:0}};s.vertexShader='uniform float wt;attribute float wave;attribute vec2 limit;varying float outside;\n'+s.vertexShader.replace('#include <begin_vertex>',`#include <begin_vertex>
  transformed.x+=1.16*sin(wt*.24+wave);
  transformed.y+=.18*sin(wt*.55+wave+position.x*.61);
  outside=(transformed.x-limit.y)*limit.x;
  if(position.z< -180.)outside=3.;`);
- s.fragmentShader='varying float outside;\n'+s.fragmentShader.replace('#include <map_fragment>','#include <map_fragment>\n diffuseColor.a*=smoothstep(-.08,1.25,outside);')};
+ s.fragmentShader='varying float outside;uniform float nearFade;\n'+s.fragmentShader.replace('#include <map_fragment>','#include <map_fragment>\n diffuseColor.a*=smoothstep(-.08,1.25,outside);if(nearFade>0.)diffuseColor.a*=smoothstep(7.,12.,vFogDepth);')};
  for(const c of W.chunks){
   const B=new Work,limits=[];
   function add(x,y,u,w,h,i){
