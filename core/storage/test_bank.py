@@ -62,6 +62,10 @@ with tempfile.TemporaryDirectory() as t:
     tree = bank.tree_sum([('리포트/a.pdf', 5, '2026-01-01 00:00'), ('모르는/b', 1, '2026-01-01 00:00')], 4)
     g = bank.measure(led, tree, {'j': {'name': 'j', 'enabled': False}}, {}, {})
     assert [g[k]['상태'] for k in 'abc'] == ['늦음', '비었음', '멈춤'], g
+    os.makedirs(t + '/사건/안'); [open(t + '/사건/' + n, 'w').write('x') for n in ('1.jsonl', '2.jsonl', '안/3')]
+    assert bank.disk_sum(t + '/사건')['사건']['개수'] == 3, '폴더 바로 아래 파일도 셈'
+    its = [('공용 자료실/성/a.png', 1, ''), ('공용 자료실/성/b.png', 1, '')]
+    assert bank.peek(its, '공용 자료실/성') == {'개수': 2, '보기': ['a.png', 'b.png']}
     assert bank.unknown(led, tree) == ['드라이브 AI/모르는', '장부 새폴더']
     z = zipfile.ZipFile(io.BytesIO(bank.book(bank.sheets(led, {'갈래': g, '모름': ['가'], '잰때': '2026-12-31T21:00'}))))
     for n in z.namelist():

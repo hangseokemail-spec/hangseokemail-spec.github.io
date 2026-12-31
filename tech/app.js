@@ -411,7 +411,7 @@ const bar = `<div class="bar"><div class="seg" id="span">${Object.keys(SPAN).map
   window.TECH = {
     mount(el, t, m) { host = { el, t, m, wide: host?.wide }; if (IX) show(code(t)) },
     focus(d) { if (!host?.m || !cur) return; const m = host.m; m.focus = m.focus === d ? null : d; if (m.focus) span = d >= cur.d.t[Math.max(0, cur.d.t.length - 252)] ? '1년' : '5년'; page() },
-    off() { const was = host; host = null; if (IX && (was || !cur)) go() }
+    off() { const was = host; host = null; if (was) was.el.innerHTML = ''; if (IX && (was || !cur)) go() }
   };
   let rz; addEventListener('resize', () => { clearTimeout(rz); rz = setTimeout(() => { if (cur) { draw(); if (G) read() } }, 80) });
   function go() { let t = ''; try { t = decodeURIComponent(location.hash.slice(1)).toUpperCase() } catch { } t = IX.aliases?.[t] || t; if (!rows.some(r => r.t === t)) { t = keep('last'); t = IX.aliases?.[t] || t; if (!rows.some(r => r.t === t)) t = rows.some(r => r.t === 'NVDA') ? 'NVDA' : rows[0].t } show(t) }
