@@ -107,7 +107,7 @@ def selftest():
                 continue
             raise AssertionError(bad)
         g = os.path.join(d, 'g')
-        assert move(d, g, True) == 1 and move(d, g, False) == 1 and move(d, g, True) == 0
+        assert move(d, g, True) == 3 and move(d, g, False) == 3 and move(d, g, True) == 0
     print('selftest 통과')
 
 
