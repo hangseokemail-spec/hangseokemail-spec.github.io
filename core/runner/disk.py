@@ -888,15 +888,30 @@ def growth_letter(conf, state, t):
                     + ''.join(f'  - {x}\n' for x in over) + '- 읽을 파일: core/ops/disk_growth.json, core/storage/README.md 1-1절\n- 마감: 없음\n- 회신 받을 곳: core/orders/replies/\n')
 
 
+def io_full(path='/proc/pressure/io'):
+    """최근 5분 동안 모든 일이 디스크만 기다린 시간의 비율(%). 못 읽으면 0."""
+    try:
+        for x in open(path):
+            if x.startswith('full '):
+                return float(x.split('avg300=')[1].split()[0])
+    except (OSError, IndexError, ValueError):
+        pass
+    return 0.0
+
+
 def watch(a):
     t = now()
     DEADLINE[0] = time.time() + WATCH_S
+    # 디스크가 막혀 다른 작업이 밀릴 때는 급하지 않은 훑기(같은 객체 합치기, 전체 조사)를 다음 회차로(12/31 11:25 디스크 기다림 82%, 줄 19건)
+    busy = io_full() >= 50 and df('/')['pct'] < 80
+    if busy:
+        print(f'디스크가 막혀 있어(최근 5분 {io_full():.0f}%) 합치기와 전체 조사는 다음 회차에')
     gb = dead_bundles()
     clones = clean_clones()
     conf = load_conf()
     old = old_versions(conf)
     linked, shared, rested = {'gb': 0}, {'gb': 0, 'bad': []}, {'n': 0}
-    if not 5 <= t.hour < 9 or df('/')['pct'] >= 85:   # 아침 발행 때는 작은 자리를 오래 쥐지 않는다(급할 때만)
+    if not busy and not 5 <= t.hour < 9 or df('/')['pct'] >= 85:   # 아침 발행 때는 작은 자리를 오래 쥐지 않는다(급할 때만)
         refresh_mirrors(conf['mirror_hourly'])
         if t.hour in (10, 16, 22) or df('/')['pct'] >= 85:   # 모든 사본의 객체를 다 읽는데 한 번에 0.01~0.1GB뿐(12/30 기록) — 하루 세 번만
             linked = dedupe_clones()
@@ -988,7 +1003,7 @@ def watch(a):
                 open(k, 'w', encoding='utf-8').write(f"{rec['at']} 디스크 {d['pct']}% — 50% 넘어 드라이브 백업(disk-watch)\n")
         except Exception:
             pass
-    if not 5 <= t.hour < 9:   # 무엇이 큰지 하루 한 번 — 회차마다 5분씩 나눠 재고 다 되면 표를 쓴다(아침 발행 때는 쉼)
+    if not busy and not 5 <= t.hour < 9:   # 무엇이 큰지 하루 한 번 — 회차마다 5분씩 나눠 재고 다 되면 표를 쓴다(아침 발행 때는 쉼)
         try:
             if sweep(300):
                 growth_letter(conf, state, t)
