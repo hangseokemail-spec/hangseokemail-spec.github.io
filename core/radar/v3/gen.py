@@ -1399,10 +1399,12 @@ def load_firm(led, t, draft=False, old=None):
             continue
         out[k] = x
     if 'rec' in out:   # 공개 화면에는 장부 안의 자리 이름을 싣지 않는다
-        r = out['rec']
+        r, p = out['rec'], os.path.join(led, 'future', 'firm', 'due.json')      # 지난 발표에서 그 선에 닿았는지(장부 future/firm/due.py)
+        st = {x['metric']: {'state': x['state'], 'on': x['used'][-1][0] if x['used'] else None}
+              for x in ((json.load(open(p, encoding='utf-8'))['firms'].get(t) or {}).get('breaks') or [])} if os.path.exists(p) else {}
         out['rec'] = {'change': {k: r['change'].get(k) for k in ('name', 'fact', 'tie', 'tie_why')},
                       'keep': r['why_money_stays']['keep'], 'against': r['against'],
-                      'breaks': [{k: b.get(k) for k in ('metric', 'now', 'line', 'when', 'why')} | {'g': gauge(b['now'], b['line'])} for b in r['breaks_if']]}
+                      'breaks': [{k: b.get(k) for k in ('metric', 'now', 'line', 'when', 'why')} | {'g': gauge(b['now'], b['line'])} | st.get(b['metric'], {}) for b in r['breaks_if']]}
     if 'st' in out:   # 화면이 쓰는 비율만. 모름은 까닭과 함께 넘긴다
         m = out['st']['ttm']
         ob = max((m.get('one_off_below') or {}, m.get('one_off_tax') or {}), key=lambda x: abs(x.get('value') or 0))   # 세전 손익과 세금은 더하지 않고 큰 쪽 하나만
