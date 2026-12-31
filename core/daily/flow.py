@@ -6,7 +6,7 @@
 
 석스님 12/31 10:31 "다양한 지표들을 바탕으로 유동성과 심리를 확인할 수 있는 정량 데이터들을 잘 엮고 분석해서 한 탭으로 변화를 확인할 수 있게".
 지도의 가로는 은행 지급준비금(주간 평균)의 13주 변화율, 세로는 VIX÷석 달 VIX(닷새 평균). 둘 다 지난 3년 가운데 몇 번째인지(0~100)로 둔다.
-칸마다 적는 지난 기록은 돌릴 때마다 2010년부터 다시 센다. 그래서 새 주가 지나면 저절로 채점에 들어간다. 고른 까닭과 시험은 FLOW.md.
+칸마다 적는 지난 기록은 돌릴 때마다 2010년부터 다시 센다. 그래서 새 주가 지나면 저절로 채점에 들어간다. 고른 이유과 시험은 FLOW.md.
 합친 점수는 만들지 않는다. 못 받은 값은 빼고 bad에 적는다. 하이일드 스프레드가 들어 있어 결과는 비공개 장부에만 둔다.
 """
 import argparse
@@ -278,7 +278,7 @@ def build(a):
     z = tryit('개인 설문', lambda: Line([(q, r['aaii']['bull'] - r['aaii']['bear']) for q, r in hub(a.hub, 'us_sentiment.json')['data'].items() if r.get('aaii')]))
     if z:
         k = hub(a.hub, 'sent_mix.json')['z']
-        put('mood', 'survey', '개인 투자자 설문', '낙관 빼기 비관(AAII)', z, '%p', 1, est=(k['aa_mu'], k['aa_sd']), every='매주', show=lambda q: f'{q:+.1f}'.replace('-', '−'))
+        put('mood', 'survey', '개인 투자자 설문', '낙관 빼기 비관', z, '%p', 1, est=(k['aa_mu'], k['aa_sd']), every='매주', show=lambda q: f'{q:+.1f}'.replace('-', '−'))
     b = tryit('오르는 종목', lambda: Line([(q, r['spx']['a50']) for q, r in hub(a.hub, 'us_breadth.json')['data'].items() if (r.get('spx') or {}).get('a50') is not None]))
     if b:
         put('mood', 'breadth', '오름세 종목', '50일 평균 위 비율', b, '%', 0)
