@@ -10,6 +10,12 @@ assert.equal(unitOf(393,852),393);assert.equal(monOf(393),1);assert.ok(monOf(uni
 // 초당 50을 주는 아이도, 12를 주는 아이도 다음 막은 14초쯤
 for(const d of[12,30,50]){const tough=actTough(d*10,10000,330,14);assert.ok(Math.abs(330*tough/d-14)<.01,d)}
 assert.equal(actTough(0,1,330,14),.2);
+const hitFlash=new Function(core+';return hitFlash')(),target={},other={};
+assert.ok(hitFlash(target,'water',0)&&hitFlash(other,'fire',0));
+for(const t of [140,280,420,560,700,840,980,1380])assert.ok(!hitFlash(target,'water',t));
+assert.ok(hitFlash(target,'water',1781));
+assert.ok(!hitFlash(other,'sword',399)&&hitFlash(other,'ice',400));
+assert.ok(!hitFlash(other,'water',600)&&!hitFlash(other,'water',900)&&hitFlash(other,'water',1301));
 console.log('핵심 계산 시험 통과');
 // 실제 명단과 각 방·전장(보스 포함)을 읽는다.
 const cut=(a,b)=>src.slice(src.indexOf(a),src.indexOf(b,src.indexOf(a)));

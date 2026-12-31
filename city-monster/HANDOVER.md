@@ -3,6 +3,7 @@
 마지막으로 읽은 본부 편지: core/signal/city-monster/inbox/20261203-1745-hq-회신-v1설계.md
 
 ## v4.7.7 (2026-12-31)
+- `hitFlash`는 몬스터마다 모든 무기의 번쩍임 시작 간격을 최소 0.4초로 제한한다. 물대포는 첫 발만 번쩍이며, 마지막 물대포 피격 후 0.4초가 넘어야 다시 첫 발로 친다.
 - `damage → kick → moveKick`에서 밀림을 시간으로 적분한다. 2D는 `place`에서만 더해 복귀하고, w3·f3d는 매 프레임 이동분만 반영한다. `feel/poseStep`은 연타 자세와 멈춤을 잇고 `fall/chips`가 퇴장과 재질 조각을 맡는다.
 - `index.html`의 `REACTS[id]` 한 줄은 [맞기, 밀림%, 뜨는 높이%, 조각, 퇴장, 마무리, 소리] 순서. `IMPACTS/FLECKS/EXITS`에서 동작과 조각을, `finishChips`에서 터짐·착지·흩날림·흡수를, `BODY_SND`에서 재질음을 고른다. 같은 방·전장의 퇴장은 겹치지 않게 하고 `node city-monster/test/core.test.js`로 확인한다.
 - `fall`은 마지막 자세를 80ms(보스 100ms) 보여 준 뒤 `.dead.fallen`에서만 흐린다. 요소 제거는 730/1200ms. `hitSnd`는 무기 음량을 나눠 쓰고 `winSnd`는 승리음 직전에 재질음을 낸다. `play → warmFaces`에서 방 보스까지 hurt·dead를 미리 디코딩하고 전장 교체·종료 때 참조를 놓는다.

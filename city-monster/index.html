@@ -890,7 +890,7 @@ const EXITS={
  콩튀기:[[18,-38,35,85,113],[36,8,80,110,70],[55,-14,132,34,38]],
  물보라:[[0,24,0,145,52],[0,39,0,179,18],[0,33,0,196,4]],
  떡늘림:[[0,14,0,125,72],[8,-20,6,52,152],[20,-39,24,12,44]],
- 흩날림:[[9,-9,10,112,114],[21,-16,-9,129,123],[44,-30,20,158,150]],
+ 흩날림:[[9,-9,10,112,114],[21,-16,-9,92,88],[44,-30,20,34,32]],
  접혀날기:[[2,13,38,99,42],[28,-10,96,72,29],[83,-35,158,36,13]],
  승천:[[10,-16,9,92,104],[-6,-40,-7,82,115],[13,-84,6,55,130]],
  바삭꺾임:[[4,-5,-12,96,100],[23,10,54,98,71],[38,41,99,72,17]],
@@ -918,8 +918,8 @@ const EXITS={
  두번쏙:[[0,0,0,108,63],[0,0,0,99,90],[0,0,0,97,5]],
  비틀쏙:[[0,0,-14,85,94],[0,0,10,74,59],[0,0,0,39,3]],
  불씨튀기:[[6,-31,11,85,119],[18,12,30,97,55],[23,31,55,35,24]],
- 공중뒤집기:[[4,-34,-97,84,91],[9,-16,-189,81,81],[14,49,-178,54,40]],
- 미끄럼:[[16,10,24,105,90],[43,28,75,86,96],[98,33,93,61,78]],
+ 공중뒤집기:[[4,-34,-140,84,91],[9,-16,-300,81,81],[14,49,-360,62,56]],
+ 미끄럼:[[16,6,4,108,94],[50,12,-4,110,92],[95,14,2,104,86]],
  압축소멸:[[-3,0,-7,97,100],[4,0,6,112,28],[0,0,0,6,4]],
  팬뒤집기:[[-4,-12,-22,99,97],[10,-9,97,99,84],[21,33,188,78,64]],
  이불개기:[[6,-9,9,118,78],[-7,8,-11,49,71],[14,30,18,43,14]],
@@ -929,8 +929,8 @@ const EXITS={
  쓰러짐:[[0,0,-8,100,100],[0,0,26,98,100],[0,0,87,99,97]],
  소용돌이:[[-6,-5,-27,89,103],[5,2,66,54,77],[0,0,214,4,8]],
  번개상승:[[6,8,14,108,86],[-10,-19,-18,75,121],[13,-83,11,23,141]],
- 무릎꺾임:[[3,5,8,104,91],[9,17,23,112,68],[21,30,38,118,43]],
- 거미줄추락:[[0,-13,-8,90,109],[2,3,161,93,99],[4,70,186,63,85]],
+ 무릎꺾임:[[3,3,2,104,94],[6,9,3,110,82],[9,16,5,114,62]],
+ 거미줄추락:[[0,-13,-8,90,109],[2,6,10,95,98],[4,48,-5,82,74]],
  녹아내림:[[0,7,-4,108,85],[2,25,5,126,49],[0,46,0,153,6]],
 };
 // v(t)=v0(1-t/T)²의 정적분. 남은 거리를 다음 충격에 합치고 끝에서는 속도 0.
@@ -940,6 +940,10 @@ function kickStep(k,dt){
  k.x+=k.dx*u;k.y+=k.dy*u;
  return b===1}
 function homeGain(t){const a=8*t;return (1+a)*Math.exp(-a)}
+function hitFlash(e,k,now){
+ if(k==='water'){const last=e.waterHitAt;e.waterHitAt=now;if(last!=null&&now-last<=400)return false}
+ if(e.flashAt!=null&&now-e.flashAt<400)return false;
+ e.flashAt=now;return true}
 /*END CORE*/
 const clk=makeClock(()=>performance.now()),gnow=()=>clk.now();
 let paused=false,waterT=0,pzU=false,pzI=false,laterQ=[];
@@ -1567,7 +1571,7 @@ function damage(e,k,d,part=1,hx=e.sx,hy=e.sy){if(e.dying||!G||G.dead)return;cons
  if(e.shield&&(k==='fire'||k==='bomb')){mul*=2;e.shield=0;e.nextShield=now+6000;e.el.classList.remove('shielded');say(e.sx,e.sy-e.size*.6,'껍질 깨짐!','big')}
  const dm=Math.max(1,Math.round(rnd(w.dmg[0],w.dmg[1])*mul));loseHp(e,dm);const lv=cb?3:crit||HEAVY.has(k)?2:part<1||k==='water'?0:1,dir=Math.abs(e.sx-innerWidth/2)<e.size*.08?(Math.random()<.5?-1:1):e.sx<innerWidth/2?-1:1;e.hitDir=dir;hitSnd(k,crit,m);feel(e,lv,dir,now,fx==='freeze');if(crit)put('dia',innerWidth/2,innerHeight/2,'',420);if(cb)comboHit(e,cb,now,just);
  if(part===1){G.combo++;say(e.sx+rnd(-20,20),e.sy-e.size*.45,(crit?'챙! ':cb?'':mul>1.25?'잘 통해요! ':mul<.8?'잘 안 통해요… ':'')+dm,crit?'big':'',true)}
- setFace(e,'hurt',380);e.el.classList.add('hurt');clearTimeout(e.flashT);e.flashT=setTimeout(()=>e.el.classList.remove('hurt'),CALM?42:64);
+ setFace(e,'hurt',380);if(hitFlash(e,k,now)){e.el.classList.add('hurt');clearTimeout(e.flashT);e.flashT=setTimeout(()=>e.el.classList.remove('hurt'),CALM?42:64)}
  kick(e,lv,dir,fx,now);e.splash=part<1||!!w.aoe||['sword','quake','bolt','laser'].includes(k);
  if(e.hp>0)chips(e,REACTS[m.id][3],false,hx,hy);
  if(!e.boss){e.wind=0;e.el.classList.remove('wind')}
