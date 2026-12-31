@@ -25,7 +25,7 @@ curl -fsS --retry 3 --create-dirs --parallel --parallel-max 8 -K list
 sha256sum -c --quiet server.sha256; (cd app; sha256sum -c --quiet ../app.sha256; [ "$(find . -type f | wc -l)" = "$N" ])
 chown -R root:root app server; find app server -type d -exec chmod 755 {} +; find app server -type f -exec chmod 644 {} +
 id plane >/dev/null 2>&1 || useradd -r -M -d /nonexistent -s /usr/sbin/nologin plane
-echo "TEST $(cd "$T/server" && sudo -u plane node --no-warnings test.js 2>&1 | tail -1)" | tee result; grep -q '40개 가운데 40개' result
+echo "TEST $(cd "$T/server" && sudo -u plane node --no-warnings test.js 2>&1 | tail -1)" | tee result; grep -q '42개 가운데 42개' result
 B=$(date +%m%d-%H%M%S); mkdir -p $K/data; chown -R plane:plane $K/data; chmod 700 $K/data
 if [ -d $K/server ]; then mv $K/server $K/server.bak.$B; fi; mv server $K/server
 cp $K/server/deploy/plane.service $K/server/deploy/plane-drive.service $K/server/deploy/plane-drive.timer /etc/systemd/system/
