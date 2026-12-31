@@ -8,7 +8,7 @@ import glob, os, re, sys, threading, time
 
 HUB = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 sys.path[:0] = [os.path.join(HUB, 'core/daily'), os.path.join(HUB, 'core/runner'), os.path.join(HUB, 'core/home')]
-FOLDER, MINUTES, STOP = 'future/signal/ask', 14, {'A': 5, 'B': 2}
+FOLDER, MINUTES, STOP = 'future/signal/ask', 2, {'A': 5, 'B': 2}
 WIDE = {'A': 1, 'B': 2}   # 12/31 19:31 석스님 "내일 아침에 이벤트로 리셋해준다는 정보가 있으니 걍 질러". 남은 양이 많은 2를 둘씩
 HOME = {'A': os.path.expanduser('~/.codex'), 'B': os.path.expanduser('~/.codex-b')}
 
