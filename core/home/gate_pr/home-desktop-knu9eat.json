@@ -1,13 +1,9 @@
 {
- "at": "2026-12-31T10:52:31+09:00",
+ "at": "2026-12-31T11:03:44+09:00",
  "by": "home-desktop-knu9eat",
  "pr": 881,
- "sha": "a4bfb118906c",
+ "sha": "3857fea6dfa0",
  "state": "success",
- "why": "통과: daily",
- "lines": [
-  "10:52 CPU 25.6% · 남은 메모리 15.8GB · 그래픽 0% · 그 밖 27% · python 0%",
-  "daily chromium: 끝 코드 0 · 15초",
-  "daily webkit: 끝 코드 0 · 15초"
- ]
+ "why": "바뀐 화면 없음(모두 통과한 판)",
+ "lines": []
 }
