@@ -19,13 +19,14 @@ STOPS = [
         ('소재 받기', 'daily-soje'), ('대조와 교열', 'daily-ask'), ('유동성과 심리', 'daily-flow'), ('판 놓기', 'daily-put'), ('올리기와 답', 'daily-say'),
         ('브리프', 'brief-precheck brief-lock brief-release brief-live-check')]),
     ('radar', '실적 레이더', 'research', '계산 중', '/radar/', True, [('새 실적 읽기', 'radar-api-card'), ('문답 풀이', 'radar-ko'), ('분기 숫자', 'radar-numbers'), ('화면 만들기', 'radar-rebuild')]),
-    ('tech', '기술적 분석', 'chart', '계산 중', '/tech/', True, [('주가 흐름 계산', 'tech-build'), ('지난 실적 발표일', 'earn-days')]),
+    ('tech', '지금 사?', 'chart', '계산 중', '/tech/', True, [('주가 흐름 계산', 'tech-build'), ('지난 실적 발표일', 'earn-days'), ('사고파는 계획', 'tech-watch')]),
     ('top100', '기업 TOP100', 'desk', '계산 중', '/top100/', True, [
         ('회사 설명', 'firm-story firm-fill firm-about'), ('약속과 결과', 'firm-promises'), ('이익의 튼튼함', 'firm-strength'), ('회사 기록', 'firm-think firm-front'), ('최근 어닝콜', 'top100-call-key'), ('화면 재기', 'radar-onepage'), ('회사별 지표 묻기', 'signal-ask')]),
     ('wealth', '자산관리', 'broadcast', '계산 중', '', False, []),   # 작업이 하나라도 켜지면 저절로 나타난다
 ]
 OWN = [('daily-', 'daily'), ('brief-', 'daily'), ('radar-', 'radar'), ('tech-', 'tech'), ('top100-', 'top100'), ('firm-', 'top100'), ('wealth-', 'wealth'), ('pb-', 'wealth')]
 READS = [('data', 'daily'), ('data', 'wealth')]   # 작업표의 after에 없는 길. Daily는 소재와 지표를, 자산관리는 시세와 재료를 읽는다. 나머지 길은 after에서 저절로 읽는다
+BROKEN = ('fail', 'oom')   # oom = 메모리 부족으로 끊김. 고장으로 센다
 BACKUP = {'top100-daily-late': 'top100-daily'}   # 예비 작업: 놓친 차례 뒤에 본 작업이 성공했으면 늦음으로 세지 않는다
 
 
@@ -44,7 +45,7 @@ def home(name, fin=()):
 def app(name, jobs, status, late, run, now, times):
     S = [status.get(j['name']) or {} for j in jobs]
     names = {j['name'] for j in jobs}
-    st = 'run' if names & run else 'bad' if any(s.get('last_status') == 'fail' for s in S) else 'late' if names & late else 'rest'
+    st = 'run' if names & run else 'bad' if any(s.get('last_status') in BROKEN for s in S) else 'late' if names & late else 'rest'
     last = max((s['last_ok'] for s in S if s.get('last_ok')), default=None)
     nx = min((t for j in jobs for e in j.get('cron') or [] for t in times(e, now, now + D.timedelta(days=8)) if t > now), default=None)
     return {'name': name, 's': st, 'last': last, 'next': nx.isoformat(timespec='minutes') if nx else None}
@@ -78,7 +79,7 @@ def build(jl, rs, run, now, missed, times, fin=()):
             ways.add(('top100', 'wealth'))   # 자산관리 작업이 TOP100 자료를 받아 쓸 때(wealth-co-need). 꺼져 있으면 길도 없다
     ids = [s['id'] for s in stops]
     ways = sorted((w for w in ways if w[0] in ids and w[1] in ids and 'off' not in have[w[0]] | have[w[1]]), key=lambda w: (ids.index(w[0]), ids.index(w[1])))
-    links, bad = [], {a: {n for n, h in at.items() if h[0] == a and (status.get(n) or {}).get('last_status') == 'fail'} for a in ids}
+    links, bad = [], {a: {n for n, h in at.items() if h[0] == a and (status.get(n) or {}).get('last_status') in BROKEN} for a in ids}
     for a, b in ways:
         if (b, a) in ways and ids.index(a) > ids.index(b):
             continue   # 오가는 길은 한 줄로
