@@ -1,0 +1,31 @@
+{
+ "at": "2026-12-29T20:15:42+09:00",
+ "app": "radar",
+ "service": "claude_api",
+ "job": "api-card",
+ "target": "2026-11-06-MRNA",
+ "usd": 0.0,
+ "sec": 98.0,
+ "tokens_in": 12987,
+ "tokens_out": 213,
+ "tokens": {
+  "in": 4795,
+  "out": 213,
+  "cache_write": 0,
+  "cache_read": 8192
+ },
+ "models": [
+  "gpt-6.3-astra"
+ ],
+ "calls": [
+  {
+   "label": "MRNA 병목 판정",
+   "model": "gpt-6.3-astra",
+   "in": 4795,
+   "out": 213,
+   "cache_write": 0,
+   "cache_read": 8192,
+   "usd": 0.0
+  }
+ ]
+}

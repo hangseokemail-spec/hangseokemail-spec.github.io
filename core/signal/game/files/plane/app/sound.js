@@ -11,6 +11,38 @@ const SONGS = [
   { loop: 78.85717, key: 6 },   // 7 우주정거장: Space Adventure (CC0)
   { loop: 63.265, key: 5 }      // 8 먼 우주: 왕의 대결
 ];
+// 새로 만든 효과음을 트는 상자. 표(set)에서 한 줄을 지우면 그 순간은 전 소리로 돌아간다.
+// f 파일 이름(여럿이면 앞과 다른 것을 골라 튼다), v 크기, jit 높낮이 흔들기(없으면 3%). 아직 못 받았으면 play가 false라 전 소리가 난다
+function makeSfxBank(base, set) {
+  const buf = {}, last = {}; let busy = null;
+  return {
+    set, on: true,
+    load(ac) {
+      if (busy || !ac) return busy;
+      return busy = Promise.all([...new Set(Object.values(set).flatMap(x => x.f))].map(n => fetch(base + n + '.mp3')
+        .then(r => { if (!r.ok) throw new Error(n); return r.arrayBuffer(); }).then(b => new Promise((ok, no) => ac.decodeAudioData(b, ok, no)))
+        .then(b => { // 파일 앞의 빈 곳은 건너뛰어 누르자마자 나게
+          const d = b.getChannelData(0); let top = 0, i = 0; for (let k = 0; k < d.length; k++) top = Math.max(top, Math.abs(d[k]));
+          while (i < d.length && Math.abs(d[i]) < top * 0.02) i++; buf[n] = [b, Math.max(0, i / b.sampleRate - 0.002)]; }).catch(() => {})));
+    },
+    get(n) { return buf[n]; },
+    play(ac, out, k, { vol = 1, rate = 1, at = 0, i = null } = {}) {
+      const s = this.on && set[k]; if (!s || !ac) return false;
+      let q = i == null ? Math.random() * s.f.length | 0 : Math.min(i, s.f.length - 1);
+      if (i == null && s.f.length > 1 && q === last[k]) q = (q + 1) % s.f.length;
+      const b = buf[s.f[q]]; if (!b) return false; last[k] = q;
+      const n = ac.createBufferSource(), g = ac.createGain(), j = s.jit ?? 0.03; n.buffer = b[0]; n.playbackRate.value = rate * (1 - j + Math.random() * j * 2); g.gain.value = (s.v ?? 1) * vol;
+      n.connect(g); g.connect(out); n.start(ac.currentTime + at, b[1]); return n;
+    },
+  };
+}
+// 새 효과음(12/31). 한 줄을 지우면 그 순간은 전 소리로
+const NEW = makeSfxBank('snd/new/', {
+  fold: { f: ['fold-1', 'fold-2', 'fold-3', 'fold-4'], v: 0.45 }, // 단추 누름: 종이 접기
+  graze: { f: ['swing-1'], v: 0.75 },   // 아슬아슬하게 비킴
+  flutter: { f: ['flutter'], v: 1.3 }, // 방패가 막아 줌: 종이 날개가 파르르
+  fly: { f: ['fly'], v: 1 }          // 바람 타고 돌진
+});
 const Snd = {
   ac: null, sfx: true, bgm: true, buf: {}, rips: [], last: {}, song: {}, cur: null, ti: 0, want: 0, key: 0, PRE: .2,
   start() {
@@ -25,7 +57,7 @@ const Snd = {
     // 종이 찢어지는 소리: 알갱이가 고르지 않은 잡음을 네 벌 만들어 번갈아 쓴다
     this.rips = [.006, .009, .004, .012].map(p => { const r = ac.createBuffer(1, n * .5 | 0, n), e = r.getChannelData(0); let g = 0; for (let i = 0; i < e.length; i++) { if (Math.random() < p) g = .4 + Math.random() * .6; g *= .994; e[i] = (Math.random() * 2 - 1) * g } return r }); this.rip = this.rips[0];
     for (const k of ['boom', 'bolt', 'slam', 'charge', 'swing', 'arrow', 'heal']) fetch('snd/' + k + '.mp3').then(r => r.arrayBuffer()).then(a => new Promise((ok, no) => ac.decodeAudioData(a, ok, no))).then(x => { this.buf[k] = x }).catch(() => {});
-    this.wake(); this.play(this.want);
+    NEW.load(ac); this.wake(); this.play(this.want);
   },
   // 아이폰은 전화나 다른 앱 뒤에 소리가 멈춘 채로 남는다. 돌아올 때와 누를 때마다 깨운다
   wake() { const ac = this.ac; if (ac && ac.state !== 'running' && !document.hidden) { const p = ac.resume(); if (p) p.catch(() => {}) } },
@@ -95,17 +127,17 @@ const Snd = {
   boss() { if (this.want) this.play(2); this.rec('charge', .6, .8); for (let i = 0; i < 3; i++) { this.tone(294, .26, .28, 'sawtooth', 280, i * .38); this.tone(415, .26, .22, 'square', 392, i * .38 + .16) } this.hiss(.8, .5, 300, 1400, .7) },
   // 나에게 생긴 일
   tear() { this.dip(.3, .45); this.hiss(.5, 1, 1800, 500, .4, this.rips[0], .7); this.hiss(.2, .6, 3600, 700, .6, this.rips[3], 1); this.tone(330, .45, .4, 'sawtooth', 70); this.rec('slam', .8) },
-  guard() { this.tone(1175, .5, .22, 'sine'); this.tone(1760, .4, .12, 'sine'); this.tone(240, .2, .4, 'sine', 90); this.hiss(.2, .3, 3000, 6000, 1.5) },
-  graze() { if (this.ok('graze', .1)) { this.hiss(.2, .3, 1200, 6500, 1.4); this.tone(1175, .12, .12, 'sine', 1760) } },
+  guard() { NEW.play(this.ac, this.out, 'flutter', { at: .06 }); this.tone(1175, .5, .22, 'sine'); this.tone(1760, .4, .12, 'sine'); this.tone(240, .2, .4, 'sine', 90); this.hiss(.2, .3, 3000, 6000, 1.5) },
+  graze() { if (this.ok('graze', .1)) { if (!NEW.play(this.ac, this.out, 'graze')) this.hiss(.2, .3, 1200, 6500, 1.4); this.tone(1175, .12, .12, 'sine', 1760) } },
   // 장치마다 다른 세 음
   item(i) { const m = [[0, 2, 4], [4, 0, 5], [7, 9, 7], [2, 5, 2], [0, 5, 10], [9, 7, 5], [5, 7, 10], [4, 7, 4], [1, 3, 6], [5, 9, 12], [10, 7, 10]][i] || [0, 2, 4]; this.run(m.map(n => n + 3), .2, .22, 'triangle', .075); this.run(m.map(n => n + 8), .16, .08, 'sine', .075); this.hiss(.25, .2, 2200, 5200, 1) },
   bell() { for (const [f, g] of [[784, .4], [1568, .2], [2093, .14], [3136, .08]]) this.tone(f, 1.1, g, 'sine'); this.dip(.5, .3) },
   pick(i) { if (!this.ok('pick', .04)) return; const t = this.ac.currentTime; this.pn = t - (this.pt || 0) < 1 ? Math.min(8, (this.pn || 0) + 1) : 0; this.pt = t; this.tone(this.note(6 + this.pn), .07, .09, 'sine') },
   gate() { this.run([3, 5, 7, 10], .18, .16, 'triangle', .055); this.hiss(.3, .3, 1800, 4200, .8, this.rips[1], 1.3) },
-  dash() { this.rec('arrow', .5, .7); this.hiss(.9, .6, 500, 5200, .7); this.tone(98, .9, .28, 'sawtooth', 392); this.tone(200, .4, .4, 'sine', 70) },
+  dash() { this.rec('arrow', .5, .7); if (!NEW.play(this.ac, this.out, 'fly')) this.hiss(.9, .6, 500, 5200, .7); this.tone(98, .9, .28, 'sawtooth', 392); this.tone(200, .4, .4, 'sine', 70) },
   over() { this.play(0); this.run([7, 4, 2, 0], .4, .18, 'triangle', .16) },
   stage() { this.run([0, 4, 7, 10], .3, .14, 'triangle', .08) },
   win() { this.play(1); this.load(this.ti + 1); this.run([0, 2, 4, 5, 7, 9, 10], .26, .2, 'triangle', .1); this.run([5, 7, 10], .9, .13, 'sine', 0); this.rec('heal', .5, 1, .3) },
   star(i) { this.run([5 + i * 2, 10 + i * 2], .3, .22, 'triangle', .07); this.hiss(.12, .25, 5200, 7000, 2) },
-  tap() { this.start(); this.hiss(.05, .3, 2600, 1300, .8, this.rips[1], 1.5); this.tone(520, .06, .1, 'triangle', 700) }
+  tap() { this.start(); if (NEW.play(this.ac, this.out, 'fold')) return; this.hiss(.05, .3, 2600, 1300, .8, this.rips[1], 1.5); this.tone(520, .06, .1, 'triangle', 700) }
 };

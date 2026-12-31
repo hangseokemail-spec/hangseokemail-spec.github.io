@@ -1,0 +1,45 @@
+diff --git a/core/signal/game/files/ururung/app/stages/s4boss.js b/core/signal/game/files/ururung/app/stages/s4boss.js
+index 74bac86445..5358a21112 100644
+--- a/core/signal/game/files/ururung/app/stages/s4boss.js
++++ b/core/signal/game/files/ururung/app/stages/s4boss.js
+@@ -53,7 +53,7 @@ export class Boss extends Guard{
+    if(stay>1)for(const r of[1.6,3.6,5.6,7.2])X.props.push({p:p.clone().add(fwd(yaw,r)),r:1.05,leg:l,strike:from=>this.bump(l,from)})}})}
+  // 박힌 다리를 쳤다. 다친 만큼은 가까운 수정으로 간다
+  bump(l,from){if(l.st!='stuck'||G.t-(l.hT??-9)<.24)return;l.hT=G.t;l.flash=1;S.hit(3);const q=l.p.clone().add(fwd(l.yaw,clamp(l.p.distanceTo(from),1,7)));X.fx.star(V(q.x,.9,q.z),2.4,'#bff4ff',.16);drip(q,5,.7);if(this.on&&this.st!='tame')this.hit(5,from,false);if(!this.on||l.st!='stuck')return;
+-  if(!l.hot){l.hot=1;l.t=Math.max(l.t,1.7);const n=this.legs.filter(o=>o.st=='stuck'&&o.hot).length;if(n>=2){for(const o of this.legs)o.hot=0;const t=V(this.pos.x,1,this.pos.z+3);X.fx.ball(t,4,'#8ff2ff',.4);this.calmDown();drip(V(this.pos.x,0,this.pos.z+3.4),26,1.7);this.hit(110,from,true);if(this.st!='down')this.stun('다리가 꼬였다! 철퍼덕',3)}else num(V(q.x,2.2,q.z),'하나 더!','#9ff2ff',1.4)}}
++  if(!l.hot){l.hot=1;l.t=Math.max(l.t,1.7);const n=this.legs.filter(o=>o.st=='stuck'&&o.hot).length;if(n>=2){for(const o of this.legs)o.hot=0;const t=V(this.pos.x,1,this.pos.z+3);X.fx.ball(t,4,'#8ff2ff',.4);this.calmDown();drip(V(this.pos.x,0,this.pos.z+3.4),26,1.7);this.hit(110,from,true);if(this.on&&this.st!='down'&&this.st!='tame')this.stun('다리가 꼬였다! 철퍼덕',3)}else num(V(q.x,2.2,q.z),'하나 더!','#9ff2ff',1.4)}}
+  free2(n){return this.legs.filter(l=>l.st=='home').sort(()=>Math.random()-.5).slice(0,n)}
+  // 영웅에게서 d 미터 떨어진 자리(방 안)와 그쪽을 보는 방향
+  from(a,d,o=0){const m=X.me.pos,p=m.clone().add(fwd(a,d));p.y=0;keep(p,.6);if(p.distanceTo(m)<2){p.copy(m).add(fwd(a+Math.PI,d));keep(p,.6)}return[p,dirTo(p,m)+o]}
+diff --git a/core/signal/game/files/ururung/app/stages/s6.js b/core/signal/game/files/ururung/app/stages/s6.js
+index 9d6af371ef..c38347fa0a 100644
+--- a/core/signal/game/files/ururung/app/stages/s6.js
++++ b/core/signal/game/files/ururung/app/stages/s6.js
+@@ -42,8 +42,10 @@ reg('crane',{m:'crane',hp:27,tint:'#d63a45',fly:1.2,cr:[.22,0,.62,-.16],
+  // 나는 중에 맞으면 길이 어긋나므로 남은 예고를 거두고 그만둔다
+  tick(m){if(m.on&&m.st=='rush'&&m.dz>0){m.unwarn();m.st='go';m.t=1.2;m.pitch=0;m.dive=1}}});
+ // 책벌레: 책 등딱지로 몸을 말아 데굴데굴 굴러와 찍는다. 뛰는 높이는 그림에만 준다(몸의 높이를 올리면 바탕이 공중으로 보고 움직임을 멈춘다)
++// 뛰다가 맞거나 떠오르면 그만두고 예고도 거둔다. 그대로 두면 풀리는 순간 도착점으로 건너뛴다
++const halt=m=>{if(m.w)m.w0=m.w;if(m.on&&m.st=='jump'&&(m.dz>0||m.y>.05)){for(const e of m.w0||[])e.kill=1;m.w0=null;m.st='go';m.t=.8}};
+ reg('worm',{m:'worm',hp:72,tint:'#ffffff',cr:[.24,0,.66,.12],think:leap({far:5.5,T:1,air:.55,h:0,r:2,rest:1.4,on:m=>X.fx.burst(V(m.pos.x,.5,m.pos.z),10,['#fff1d4','#d8c49a'],{sp:6})}),
+- tick(m,dt){if(m.on&&(m.st=='jump'||m.st=='aim')){m.rl=(m.rl||0)+dt*(m.st=='jump'?24:10);m.b.rotation.x=m.rl%6.283;m.b.position.y+=.12+(m.st=='jump'?Math.sin(clamp(1-m.t/.55,0,1)*Math.PI)*.7:0)}else m.rl=0;if(m.on&&m.st=='go')m.b.scale.z*=1+Math.sin(G.t*8+m.ph)*.1}});
++ tick(m,dt){halt(m);if(m.on&&(m.st=='jump'||m.st=='aim')){m.rl=(m.rl||0)+dt*(m.st=='jump'?24:10);m.b.rotation.x=m.rl%6.283;m.b.position.y+=.12+(m.st=='jump'?Math.sin(clamp(1-m.t/.55,0,1)*Math.PI)*.7:0)}else m.rl=0;if(m.on&&m.st=='go')m.b.scale.z*=1+Math.sin(G.t*8+m.ph)*.1}});
+ // 먹붓: 몸으로 먹선을 긋는다. 끊지 못해도 그은 선을 치면 되돌릴 수 있다
+ reg('brush',{m:'brush',hp:85,tint:'#ffffff',heavy:1,cr:[.24,.24,.62,-.2],
+  think(m,dt,d,a){if(m.st=='go'){m.yaw+=angd(a,m.yaw)*Math.min(1,dt*5);if(d>5)m.v.lerp(fwd(a,2.6),Math.min(1,dt*5));else if(d<2.6)m.v.lerp(fwd(a+Math.PI,1.8),Math.min(1,dt*5));if(m.t<=0&&d<8.5&&aiming()<4){m.st='aim';m.t=1.1;m.dir=a;m.w=inkLine(m.pos.clone().add(fwd(a,.5)),a,8,1.8,1.1)}}
+diff --git a/core/signal/game/files/ururung/app/stages/s7.js b/core/signal/game/files/ururung/app/stages/s7.js
+index c18ea959ab..415109fe94 100644
+--- a/core/signal/game/files/ururung/app/stages/s7.js
++++ b/core/signal/game/files/ururung/app/stages/s7.js
+@@ -31,8 +31,10 @@ reg('monkey',{m:'monkey',hp:58,tint:'#ffffff',cr:[.26,-.2,.86,-.16],
+  tick(m,dt){if(!m.on)return;m.dt_=(m.dt_||0)-dt;if(m.dt_<=0){m.dt_=.408;m.sqv-=m.st=='aim'?6:3;if(m.pos.distanceTo(X.me.pos)<12){X.fx.ring(m.pos,m.st=='aim'?3:1.6,'#ffe36b',.35)}}
+   for(const f of X.foes)if(f!==m&&f.on&&f.K&&f.kind!='monkey'&&f.st=='go'&&!f.dz&&f.pos.distanceTo(m.pos)<6.5&&f.hT!==G.t){f.hT=G.t;f.t-=dt*.2;f.pos.addScaledVector(f.v,dt*.2);if(Math.random()<.06)X.fx.p(f.pos.x,f.y+f.sz*1.1,f.pos.z,0,1.6,0,.5,.35,'#ffe36b',-1)}}});
+ // 천둥 두꺼비: 뛰어 찍은 자리에 번개가 한 번 더 떨어진다. 맞느라 예고가 늦으면 거두고 다시 한다. 뛰는 높이는 그림에만 준다(몸을 띄우면 움직임이 멈춘다)
++// 뛰다가 맞거나 떠오르면 그만두고 예고도 거둔다. 그대로 두면 풀리는 순간 도착점으로 건너뛴다
++const halt=m=>{if(m.w)m.w0=m.w;if(m.on&&m.st=='jump'&&(m.dz>0||m.y>.05)){for(const e of m.w0||[])e.kill=1;m.w0=null;m.st='go';m.t=.8}};
+ const toadLeap=leap({far:6,T:1.2,air:.45,h:0,r:2.6,rest:1.5,on(m){const c=m.pos.clone();c.y=0;blastSoon(c,2.2,1,{foes:0,k:.3,on:()=>{X.fx.bolt(c,12,'#fff27a',.3);S.crack();for(const f of X.foes)if(f.on&&f!==m&&f!==X.boss&&f.pos.distanceTo(c)<2.3+f.r)f.take(45,dirTo(c,f.pos),3,9)}})}});
+-reg('ttoad',{m:'toad',hp:135,tint:new THREE.Color(1.9,1.45,.45),heavy:1,cr:[.34,.26,.72,.05],think(m,dt,d,q){if(m.st=='aim'&&m.t<-.1){m.unwarn();m.st='go';m.t=.4;return}toadLeap(m,dt,d,q)},tick(m){if(m.on&&m.st=='jump')m.b.position.y+=Math.sin(clamp(1-m.t/.45,0,1)*Math.PI)*3/m.sz}});
++reg('ttoad',{m:'toad',hp:135,tint:new THREE.Color(1.9,1.45,.45),heavy:1,cr:[.34,.26,.72,.05],think(m,dt,d,q){if(m.st=='aim'&&m.t<-.1){m.unwarn();m.st='go';m.t=.4;return}toadLeap(m,dt,d,q)},tick(m){halt(m);if(m.on&&m.st=='jump')m.b.position.y+=Math.sin(clamp(1-m.t/.45,0,1)*Math.PI)*3/m.sz}});
+ // ---------- 장소 ----------
+ const FALL=[63,86],PAD=[[108.5,115],[116.5,123]];let sT=0,edge=0,pushT=0,ride=null,flT=3;
+ const JD='#a9e6cf',JW='#e9fbf0',GD='#ffcf5a',RD='#c8473a',GR='#2f7a64';

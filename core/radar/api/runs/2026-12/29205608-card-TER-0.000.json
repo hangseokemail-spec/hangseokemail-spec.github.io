@@ -1,0 +1,31 @@
+{
+ "at": "2026-12-29T20:56:08+09:00",
+ "app": "radar",
+ "service": "claude_api",
+ "job": "api-card",
+ "target": "2026-10-28-TER",
+ "usd": 0.0,
+ "sec": 176.4,
+ "tokens_in": 13007,
+ "tokens_out": 142,
+ "tokens": {
+  "in": 4815,
+  "out": 142,
+  "cache_write": 0,
+  "cache_read": 8192
+ },
+ "models": [
+  "gpt-6.3-astra"
+ ],
+ "calls": [
+  {
+   "label": "TER 병목 판정",
+   "model": "gpt-6.3-astra",
+   "in": 4815,
+   "out": 142,
+   "cache_write": 0,
+   "cache_read": 8192,
+   "usd": 0.0
+  }
+ ]
+}

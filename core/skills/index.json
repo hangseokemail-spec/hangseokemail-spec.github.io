@@ -29,40 +29,40 @@
    "name": "seoks-app-upload",
    "src": "core/skills/seoks-app-upload/SKILL.md",
    "pan": "2026-12-22",
-   "sha": "aebfd74aa462",
-   "bytes": 17398,
+   "sha": "bf7de8ed0975",
+   "bytes": 17625,
    "accounts": "B"
   },
   {
    "name": "seoks-aws-server",
    "src": "core/skills/seoks-aws-server/SKILL.md",
-   "pan": "2026-12-22",
-   "sha": "820fe5821451",
-   "bytes": 15045,
+   "pan": "2026-12-28",
+   "sha": "feb3b3c50051",
+   "bytes": 15674,
    "accounts": "AB"
   },
   {
    "name": "seoks-cli-agents",
    "src": "core/skills/seoks-cli-agents/SKILL.md",
-   "pan": "2026-12-22",
-   "sha": "367063ed411a",
-   "bytes": 4607,
+   "pan": "2026-12-29",
+   "sha": "2b87a657deb2",
+   "bytes": 5298,
    "accounts": "AB"
   },
   {
    "name": "seoks-compute",
    "src": "core/skills/seoks-compute/SKILL.md",
-   "pan": "2026-12-22",
-   "sha": "aebc73d25fc7",
-   "bytes": 4879,
+   "pan": "2026-12-30",
+   "sha": "ffc2b7e89c85",
+   "bytes": 2317,
    "accounts": "AB"
   },
   {
    "name": "seoks-design",
    "src": "core/skills/seoks-design/SKILL.md",
-   "pan": "2026-12-22",
-   "sha": "4210282e327a",
-   "bytes": 12725,
+   "pan": "2026-12-31",
+   "sha": "6be8d74797a9",
+   "bytes": 27450,
    "accounts": "AB"
   },
   {
@@ -74,12 +74,12 @@
    "accounts": "A"
   },
   {
-   "name": "seoks-finance-system-first",
-   "src": "core/skills/seoks-finance-system-first/SKILL.md",
-   "pan": "2026-12-22",
-   "sha": "a72b3f7e7195",
-   "bytes": 2067,
-   "accounts": "AB"
+   "name": "seoks-filings",
+   "src": "core/skills/seoks-filings/SKILL.md",
+   "pan": "2026-12-31",
+   "sha": "cc482d5f595a",
+   "bytes": 5698,
+   "accounts": ""
   },
   {
    "name": "seoks-growth-log",
@@ -92,17 +92,17 @@
   {
    "name": "seoks-hq-contact",
    "src": "core/skills/seoks-hq-contact/SKILL.md",
-   "pan": "2026-12-22",
-   "sha": "d525ae733e9c",
-   "bytes": 7986,
+   "pan": "2026-12-29",
+   "sha": "0f587872a391",
+   "bytes": 3913,
    "accounts": "AB"
   },
   {
    "name": "seoks-hub-register",
    "src": "core/skills/seoks-hub-register/SKILL.md",
    "pan": "2026-12-22",
-   "sha": "d99d25b5ec22",
-   "bytes": 8934,
+   "sha": "7b7c914b042e",
+   "bytes": 8975,
    "accounts": "AB"
   },
   {
@@ -116,17 +116,17 @@
   {
    "name": "seoks-start",
    "src": "core/skills/seoks-start/SKILL.md",
-   "pan": "2026-12-22",
-   "sha": "04c58f0e8e80",
-   "bytes": 9950,
+   "pan": "2026-12-29",
+   "sha": "49a70d6ec766",
+   "bytes": 5349,
    "accounts": "AB"
   },
   {
    "name": "seoks-storage",
    "src": "core/skills/seoks-storage/SKILL.md",
-   "pan": "2026-12-22",
-   "sha": "9b03d29d74eb",
-   "bytes": 4391,
+   "pan": "2026-12-31",
+   "sha": "d08cc8c00f8a",
+   "bytes": 7006,
    "accounts": "AB"
   },
   {
@@ -140,9 +140,9 @@
   {
    "name": "seoks-workroom-beat",
    "src": "core/skills/seoks-workroom-beat/SKILL.md",
-   "pan": "2026-12-22",
-   "sha": "e7e01238e5f6",
-   "bytes": 4140,
+   "pan": "2026-12-29",
+   "sha": "1b6e737665bc",
+   "bytes": 4506,
    "accounts": "AB"
   },
   {
@@ -156,9 +156,9 @@
   {
    "name": "shared-asset-library",
    "src": "core/skills/shared-asset-library/SKILL.md",
-   "pan": "2026-12-22",
-   "sha": "d35f4f786725",
-   "bytes": 2140,
+   "pan": "2026-12-25",
+   "sha": "e49a5a72a22b",
+   "bytes": 3181,
    "accounts": "B"
   },
   {
@@ -173,8 +173,8 @@
    "name": "seoks-character-sheet",
    "src": "core/b/skills/seoks-character-sheet/SKILL.md",
    "pan": "2026-12-22",
-   "sha": "221a7e1b11f7",
-   "bytes": 5608,
+   "sha": "cbb43d5fc5d5",
+   "bytes": 5402,
    "accounts": "AB"
   },
   {

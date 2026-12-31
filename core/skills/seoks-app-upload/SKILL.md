@@ -24,7 +24,7 @@ description: "만든 앱·게임을 출시하거나 업데이트할 때 사용 �
 
 ## 2. 서버에 올리기
 - 서버: AWS Lightsail 서울 `Ubuntu-2gb`(2026-11-29 2GB로 올리며 이름 바뀜, 옛 이름 `gugutop-aws`), 고정 IP **3.34.169.45**, Ubuntu 24.04(Node 24, python3). 열린 포트 22·80(구구탑)·443(Caddy https). **새 포트를 방화벽에 열지 않는다** — 모두 Caddy(443) 뒤에 둔다.
-- 들어가는 법: 작업 공간 셸은 서버에 바로 닿지 않는다. **크롬(Claude in Chrome)으로 Lightsail 웹 터미널** `https://ap-northeast-2.console.aws.amazon.com/lightsail/remote/ap-northeast-2/instances/Ubuntu-2gb/terminal`. 로그인·2단계 인증은 선생님이 한다(풀려 있으면 부탁하고 기다림). "The requested connection doesn't exist(RESOURCE_NOT_FOUND)"가 뜨면 서버 이름이 또 바뀐 것 — Lightsail 첫 화면(`https://ap-northeast-2.console.aws.amazon.com/lightsail/webapp/home/instances`)에서 3.34.169.45인 서버 이름을 확인해 주소를 고친다.
+- 들어가는 법: 작업 공간 셸은 서버에 바로 닿지 않는다. 먼저 집 PC(DESKTOP-KNU9EAT)나 노트북(DESKTOP-LC8O38I)의 원격 조종 세션에서 `ssh seoks-server`를 쓴다(AWS 로그인 필요 없음, 열쇠 파일은 열거나 옮기지 않는다). 둘 다 꺼져 있을 때만 **크롬(Claude in Chrome)으로 Lightsail 웹 터미널** `https://ap-northeast-2.console.aws.amazon.com/lightsail/remote/ap-northeast-2/instances/Ubuntu-2gb/terminal`. 로그인·2단계 인증은 선생님이 한다(풀려 있으면 부탁하고 기다림). "The requested connection doesn't exist(RESOURCE_NOT_FOUND)"가 뜨면 서버 이름이 또 바뀐 것 — Lightsail 첫 화면(`https://ap-northeast-2.console.aws.amazon.com/lightsail/webapp/home/instances`)에서 3.34.169.45인 서버 이름을 확인해 주소를 고친다.
 - 터미널 요령: 명령은 영어로만(한글 입력 안 됨). 한글이 든 파일·스크립트는 작업 공간에서 만들고 `gzip|base64`로 바꿔 `echo … | base64 -d | gunzip | sudo tee 파일`로 넣은 뒤 `sha256sum`으로 같은지 확인. 출력이 길면 `| head`, `| cut -c1-120`. 명령마다 절대 경로.
 - 작업 전 실제 상태 확인: `sudo cat /etc/caddy/Caddyfile`, `sudo ss -ltnpH`, `ls /opt`. **남의 앱 폴더·포트·서비스·Caddy 블록은 건드리지 않는다.**
 

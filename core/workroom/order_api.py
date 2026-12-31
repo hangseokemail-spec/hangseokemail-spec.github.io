@@ -22,6 +22,8 @@ import os
 import re
 import secrets
 import sys
+import threading
+import time
 
 try:   # 지시 흐름(지시 → 실행 → 결과, 12/20 track.py). 깨져도 나머지 화면은 그대로
     import importlib.util as _ilu
@@ -30,6 +32,13 @@ try:   # 지시 흐름(지시 → 실행 → 결과, 12/20 track.py). 깨져도 
     _sp.loader.exec_module(track)
 except Exception:  # noqa: BLE001
     track = None
+
+try:   # 지금 실제로 도는 것(프로세스)을 얹는 부품. 고장 나도 옛 화면은 뜬다
+    _sp2 = _ilu.spec_from_file_location('workroom_live', os.path.join(os.path.dirname(os.path.abspath(__file__)), 'live.py'))
+    live = _ilu.module_from_spec(_sp2)
+    _sp2.loader.exec_module(live)
+except Exception:  # noqa: BLE001
+    live = None
 
 KST = dt.timezone(dt.timedelta(hours=9))
 ID_RE = re.compile(r'^[a-z][a-z0-9_]{0,23}$')
@@ -55,7 +64,8 @@ def _bdir(L):
 
 def _load(p, d):
     try:
-        return json.load(open(p, encoding='utf-8'))
+        with open(p, encoding='utf-8') as f:
+            return json.load(f)
     except (OSError, ValueError):
         return d
 
@@ -161,12 +171,17 @@ _JOBS = {'t': 0, 'map': {}}
 RULES = [('workroom-order', 'lead'), ('codex', 'astra'), ('gpt', 'astra'), ('agy', 'gem'), ('gemchat', 'gem'),
          ('gemini', 'gem'), ('grok', 'grok'), ('muse', 'muse'), ('agent-post', 'muse')]
 NOW_SKIP = {'workroom-state'}
-LABEL = {'agent-tasks': '일감 통로 — 맡긴 일 처리', 'radar-ko': '실적 레이더 한글 풀이', 'gemchat-push': '제미나이 채팅으로 일 보내기',
+LABEL = {'radar-api-card': '실적 레이더 카드 쓰기', 'firm-fill': 'TOP100 회사 설명 채우기', 'firm-about': 'TOP100 회사 설명 쓰기', 'firm-think': 'TOP100 회사 생각 다시 쓰기',
+         'firm-strength': '이익의 튼튼함 확인하기', 'firm-promises': '회사가 한 약속 뽑기', 'report-pick': '증권사 리포트 고르기',
+         'agent-tasks': '일감 통로 — 맡긴 일 처리', 'radar-ko': '실적 레이더 한글 풀이', 'gemchat-push': '제미나이 채팅으로 일 보내기',
          'gemchat-pull': '제미나이 채팅 답 받기', 'gemchat-daily-late': '제미나이 아침 일 챙기기', 'wealth-council-gemini': '자산관리사 협의체 자리',
          'agent-post-sync': '뮤즈 통로 주고받기', 'grok-x-pull': 'X 글 읽어 오기', 'grok-main-pull': '그록 아침 수집',
          'grok-close-digest': '그록 마감 요약', 'role-trial': '역할 시험', 'peer-model-watch': '새 모델 살피기',
          'gem-model-trial': '모델 시험 채점', 'report-gpt-fetch': '증권사 리포트 받기', 'report-gpt-ask': '증권사 리포트 찾기 부탁',
          'workroom-order': '석스님 명령을 대장에게 전달', 'agy-usage': '제미나이 사용량 재기', 'seokonomy-agents': '석코노미 동료 검토'}
+
+
+_WHAT = {}
 
 
 def _jobmap():
@@ -179,6 +194,8 @@ def _jobmap():
             name = j.get('name') or ''
             txt = (name + ' ' + json.dumps(j.get('cmd') or j.get('run') or '', ensure_ascii=False)).lower()
             who = next((w for k, w in RULES if k in txt), None)
+            if j.get('title'):
+                _WHAT[name] = j['title']
             if who:
                 m[name] = {'who': who, 'note': LABEL.get(name, '')}
     except Exception:
@@ -187,12 +204,36 @@ def _jobmap():
     return m
 
 
+def _label(j):
+    """작업의 쉬운 이름: 적어 둔 이름, 없으면 그 작업이 부르는 코드의 첫 설명 줄. 새 작업도 저절로 이름이 붙는다."""
+    if j not in _WHAT and live:
+        c = [x for x in re.findall(r'core/[\w/.-]+\.py', live.cmds().get(j, '')) if 'codex_auth' not in x]
+        t = live.watch.label('/' + c[0], _HUB) if c else ''
+        _WHAT[j] = t if re.search('[가-힣]', t) else j
+    return LABEL.get(j) or _WHAT.get(j) or j
+
+
 def _ts(x):
     try:
         t = datetime.fromisoformat(str(x))
         return t if t.tzinfo else t.replace(tzinfo=KST)
     except Exception:
         return None
+
+
+def _notes(L, nowt):
+    """텔레그램에 보내지 않는 알림(core/notify/gate.py note, 12/31). 하루 안의 것을 상황실 대화 줄에 섞는다."""
+    out = []
+    try:
+        with open(os.path.join(_dir(L), 'notes.jsonl'), encoding='utf-8') as f:
+            for r in f.read().splitlines()[-60:]:
+                r = json.loads(r)
+                t = _ts(r.get('at'))
+                if t and r.get('text') and 0 <= (nowt - t).total_seconds() + 60 < 86400:
+                    out.append({'at': t.isoformat(timespec='minutes'), 'who': '알림', 'text': str(r['text'])[:600]})
+    except (OSError, ValueError):
+        pass
+    return out
 
 
 def overlay(L, st):
@@ -293,11 +334,17 @@ def overlay(L, st):
         for k in ('ask', 'asker', 'result'):
             m.pop(k, None)
     _beats_into(L, st, nowt)
+    if live:   # 12/29 석스님 "상황실에는 안움직이고 있는데?": 적어 준 신호보다 지금 도는 프로그램이 먼저
+        try:
+            live.apply(L, st, jm, _label, lambda t: next((k for pat, k in BEAT_GUESS if re.search(pat, t, re.I)), 'code'), nowt)
+        except Exception as e:  # noqa: BLE001
+            st['live_error'] = type(e).__name__
     if 'lead' in mem:   # 대장 듀엣 = 클로드 A — 한 캐릭터로
         L_ = mem.pop('lead')
         c_ = mem.get('ca')
         if not c_ or (c_.get('state') not in ('work', 'meet') and L_.get('state') in ('work', 'meet')):
             mem['ca'] = dict(L_, src='대장(A 듀엣) — ' + str(L_.get('src') or ''))
+    ev += _notes(L, nowt)
     for e in ev:
         if e.get('who') == 'lead':
             e['who'] = 'ca'
@@ -306,7 +353,7 @@ def overlay(L, st):
         ca = mem.setdefault('ca', {})
         for k in ('also', 'live', 'stale', 'hold_min', 'ask', 'asker', 'doing', 'result', 'goal', 'project', 'repo', 'files', 'why'):
             ca.pop(k, None)
-        ca.update({'state': 'sleep', 'kind': 'rest', 'limit': lim[1].isoformat(timespec='minutes'),   # 12/20 10:19 석스님 "한도 채워지면 수면실 들어가서 자는 걸로"
+        ca.update({'state': 'sleep', 'kind': 'rest', 'limit': lim[1].isoformat(timespec='minutes'),   # 12/20 10:19 석스님 "한도 채워지면 수면실 들어가서 자는 걸로"(12/30부터 대기실 침대)
                    'task': '사용량 한도로 자는 중 — %s에 깸, 그동안 계정 B가 대행' % lim[1].strftime('%m/%d %H:%M'),
                    'since': lim[0].isoformat(timespec='seconds') if lim[0] else nowt.isoformat(timespec='seconds'),
                    'src': '허브 core/a/LIMIT.json'})
@@ -315,11 +362,13 @@ def overlay(L, st):
         if not m.get('last') and m.get('since'):
             m['last'] = m['since']
     ev.sort(key=lambda e: e.get('at', ''), reverse=True)
+    st['flows'] = _true_flows(flows(L), mem, nowt)
     st['connected'] = sorted(mem.keys())
     st['base_updated'] = st.get('updated')
     st['updated'] = nowt.isoformat(timespec='seconds')
     st['live'] = True
-    st['flows'] = flows(L)
+    if live:
+        live.plain_all(st)
     return st
 
 
@@ -371,7 +420,7 @@ def beat(L, body, ip=''):
     k = (ip or '-', now.strftime('%Y%m%d%H'))
     _hits[k] = _hits.get(k, 0) + 1
     if len(_hits) > 500:   # 지난 시간 것만 지움(지금 칸은 남김)
-        for kk in [x for x in _hits if x[1] != k[1]]:
+        for kk in [x for x in _hits if x[-1] != k[1]]:
             _hits.pop(kk, None)
     if _hits[k] > 900:   # 계정 A 세션들은 같은 바깥 IP로 나올 수 있어 넉넉히(자동 고리 포함)
         raise Reject('한 시간에 너무 많이 보냄')
@@ -461,6 +510,52 @@ def beat(L, body, ip=''):
     return {'ok': True, 'who': who, 'project': proj or None, 'at': rec['at'], **({'oid': oid} if oid else {})}
 
 
+def scan_in(L, body, ip=''):
+    """잠금 없이 받는 '지금 도는 것' 한 장(watch.py). 이름표, 모양, 횟수를 거른다."""
+    k = ('scan', ip or '-', datetime.now(KST).strftime('%Y%m%d%H'))
+    _hits[k] = _hits.get(k, 0) + 1
+    if _hits[k] > 6000:
+        raise Reject('한 시간에 너무 많이 보냄')
+    try:
+        return live.save_scan(L, body)
+    except (ValueError, TypeError, AttributeError) as e:
+        raise Reject(str(e)[:80])
+
+
+class Busy(Exception):
+    """상태를 짓는 데 너무 오래 걸려 보여 줄 새 값이 없음 → 503(화면이 스스로 다시 묻는다)."""
+
+
+_once, _once_lock = {}, threading.Lock()
+
+
+def once(k, make, ttl=4, old=90, wait=20):
+    """무거운 상태는 한 번에 하나만 짓고, 그동안 온 요청은 방금 지은 것을 같이 쓴다.
+    12/30 13:12 로그인이 막힌 원인: 요청마다 상태를 따로 지어 640개가 쌓이며 서비스 메모리 한도를 넘김."""
+    c = _once.get(k)
+    age = time.monotonic() - c[0] if c else None
+    if c and age < ttl:
+        return c[1]
+    if not _once_lock.acquire(timeout=0.01 if c and age < old else wait):
+        if c and age < old:
+            return c[1]
+        raise Busy()
+    try:
+        c = _once.get(k)
+        if c and time.monotonic() - c[0] < ttl:
+            return c[1]
+        v = make()
+        _once[k] = (time.monotonic(), v)
+        return v
+    finally:
+        _once_lock.release()
+
+
+def live_check(L):
+    """잠금 없는 확인: 화면이 말하는 상태와 실제로 도는 것이 같은가(일 이름 없음)."""
+    return once('check', lambda: live.check(L, overlay(L, _state(L))), ttl=10)
+
+
 def beat_check(L):
     """잠금 없는 확인: 최근 24시간 한 줄 보고가 왔는지 — 이름표·프로젝트·단계·시각만(할 일 글은 안 보임)."""
     out = []
@@ -489,7 +584,7 @@ def room_check(L):
 
     def room(x):
         if x.get('state') == 'sleep':
-            return '수면실'
+            return '대기실'
         if x.get('state') == 'wait':
             return '대기실'
         if x.get('state') in lounge or not x.get('state'):
@@ -622,7 +717,7 @@ def _commit_beats(nowt):
         t = datetime.fromtimestamp(int(f[0]), KST)
         mm = re.search(r'Co-Authored-By:\s*Claude\s+(\w+)\s+([\d.]+)', f[2])
         rows.append({'who': who, 'step': 'doing', 'state': 'work', 'task': subj[:80], 'project': proj, 'sid': sid, 'model': _model(' '.join(mm.groups())) if mm else '',
-                     'at': t.isoformat(timespec='seconds'), 'ttl_h': 25 / 60, 'auto': True, 'src': '커밋으로 본 일',
+                     'at': t.isoformat(timespec='seconds'), 'ttl_h': 25 / 60, 'auto': True, 'src': '커밋에서 확인한 일',
                      'kind': next((k for pat, k in BEAT_GUESS if re.search(pat, subj, re.I)), 'code')})
     # 12/19 석스님 "클로드 B 지금 열일하는데 왜 거실" — 계정 B 실행기는 Claude-Session 꼬리 없이 커밋한다.
     # '선점: b-<일감> (B 실행기…' = 그 일감을 잡음(90분 안, '선점 풀기'가 오면 끝), 'B 실행기: <일>' = 진행(25분). '회차: 잡을 일감 없음'은 쉼.
@@ -675,7 +770,7 @@ def _commit_beats(nowt):
         brow = {'task': txt[:80], 'project': txt.split('—')[0].strip()[:40] or 'B 실행기', 't': _BLAST['t'], 'ttl': 25}
     if brow and not any(r['who'] == 'cb' for r in rows):
         rows.append({'who': 'cb', 'step': 'doing', 'state': 'work', 'task': brow['task'], 'project': brow['project'], 'sid': 'brunner', 'model': '',
-                     'at': brow['t'].isoformat(timespec='seconds'), 'ttl_h': brow['ttl'] / 60, 'auto': True, 'src': '계정 B 실행기 커밋으로 본 일',
+                     'at': brow['t'].isoformat(timespec='seconds'), 'ttl_h': brow['ttl'] / 60, 'auto': True, 'src': '계정 B 실행기 커밋에서 확인한 일',
                      'kind': next((k for pat, k in BEAT_GUESS if re.search(pat, brow['task'], re.I)), 'code')})
     _cm_cache.update(t=time.time(), rows=rows)
     return rows
@@ -787,7 +882,7 @@ def _b_inbox_beats():
     seen = {}
     try:
         r = subprocess.run(['git', '-c', 'safe.directory=*', '-C', _HUB, 'log', '--since=26 hours ago', '--format=@%ct', '--name-only',
-                            '--diff-filter=A', '--', 'core/b/inbox'], capture_output=True, text=True, timeout=8)
+                            '--no-renames', '--diff-filter=A', '--', 'core/b/inbox'], capture_output=True, text=True, timeout=8)
         ct = 0
         for ln in (r.stdout or '').splitlines():
             if ln.startswith('@'):
@@ -802,7 +897,9 @@ def _b_inbox_beats():
             name = os.path.basename(f)
             rel = 'core/b/inbox/' + (box + '/' if box else '') + name
             try:
-                t = datetime.fromtimestamp(seen.get(rel) or os.path.getmtime(f), KST)
+                if rel not in seen:   # 커밋된 지 하루가 넘은 것. 파일 시각은 저장소를 새로 받은 때라, 그걸 쓰면 12/21 일이 오늘 소식처럼 나온다(12/30)
+                    continue
+                t = datetime.fromtimestamp(seen[rel], KST)
                 head = open(f, encoding='utf-8').read(3000)
             except OSError:
                 continue
@@ -869,6 +966,48 @@ def flows(L):
         except Exception as e:  # noqa: BLE001
             _flow['v'] = {'rows': [], 'n': {}, 'error': type(e).__name__}
     return _flow['v'] or {'rows': [], 'n': {}}
+
+
+def _true_flows(fl, mem, now=None):
+    """감시 대상은 실제 실행이 먼저다. 그록·뮤즈는 기한 안에 답을 기다리는 일감으로 지도도 채운다."""
+    if not fl.get('rows'):
+        return fl
+    now = now or datetime.now(KST)
+    fl = dict(fl, rows=[dict(o, runs=[dict(r) for r in o.get('runs') or []]) for o in fl['rows']])
+    received = {}
+    for o in fl['rows']:
+        for r in o['runs']:
+            if r.get('state') != 'work':
+                continue
+            who, at, until = r.get('who'), _ts(r.get('at')), _ts(r.get('until'))
+            if o.get('closed') or o.get('state') == 'done' or r.get('late') or r.get('end') or not at or at > now or not until or until <= now:
+                r['state'] = 'quiet'
+            elif who in ('grok', 'muse') and r.get('received'):
+                if who not in received or at > received[who][0]:
+                    received[who] = (at, r, o)
+    for who, (at, r, o) in received.items():
+        m = mem.get(who) or {}
+        last = _ts(m.get('last') or m.get('since'))
+        if m.get('state') in ('sleep', 'meet') or (m.get('state') == 'wait' and (not last or last >= at)):
+            continue
+        if m.get('state') == 'rest' and last and last >= at and (m.get('result') or '끝냄' in str(m.get('task'))):
+            continue
+        if m.get('state') == 'work' and last and last >= at and now - last < dt.timedelta(minutes=m.get('hold_min') or 30):
+            continue
+        mem[who] = {'state': 'work', 'kind': 'research' if who == 'grok' else 'write',
+                    'task': r.get('task') or o['title'], 'project': o.get('project') or '',
+                    'since': r['at'], 'last': r['at'], 'work_until': r['until'],
+                    'src': '받은 일감 기록 · ' + str(o.get('src') or ''), 'also': m.get('also') or []}
+    for o in fl['rows']:
+        for r in o['runs']:
+            if r.get('state') != 'work':
+                continue
+            m = mem.get(r.get('who')) or {}
+            if not any(x.get('state') == 'work' for x in [m] + (m.get('also') or [])):
+                r['state'] = 'sent'
+        if o.get('state') == 'work' and o['runs'] and not any(r.get('state') == 'work' for r in o['runs']):
+            o['state'] = 'wait'
+    return fl
 
 
 def _beats_into(L, st, nowt):
@@ -968,6 +1107,9 @@ def _beats_into(L, st, nowt):
         st_now = b['state']   # 12/19 석스님 "오늘 끝·입구 창구는 뺌" — 끝내면 창구(90초) 없이 바로 거실(작업실 점검 ② ⑤)
         m.update({'state': st_now, 'kind': _bk(b), 'task': ('방금 끝냄 — ' if b['state'] == 'rest' else '') + b['task'],
                   'since': b['at'], 'last': b['at'], 'src': '세션이 바로 보낸 한 줄', 'live': b['state'] == 'work'})
+        if b.get('step') == 'wait':
+            m['why'] = '막힘'
+            m.pop('waiting_on', None)
         if b.get('project'):
             m['project'] = b['project']
         if b.get('hold') and b['state'] == 'work':   # 받은 일(지휘 편지·B 일감) — 받은 쪽이 따로 안 남겨도 ttl 동안 '작업 중', 30분 넘게 새 줄 없으면 경고
@@ -986,10 +1128,9 @@ def _beats_into(L, st, nowt):
             m['result'] = b['result']
 
 
-
 # ---- 승인실(12/21 석스님 "너가 나한테 묻는걸 알려주는 곳 … A.00(추천), B.00 … 서류판을 들고 승인실로 오면 클릭하면 내용 보이고 선택하면 반영") ----
 # 묻기: 잠금 없이 POST /api/workroom/ask (세션은 쿠키가 없음) — 이름표·글자 수·키 모양·IP당 횟수를 거름. 질문 글은 잠금 뒤 화면에만 나감.
-# 답 확인: 잠금 없이 GET /api/workroom/ask?id=<번호>(번호는 추측 못 하는 무작위) — 고른 보기만 돌려줌.
+# 답 확인: 잠금 없는 GET /api/workroom/ask?id=<번호>는 상태와 고른 보기(choice·text)만 공개. 글로만 답하면 has_note만 표시하고 메모 본문은 잠금 뒤 /api/workroom/asks에서 확인.
 # 고르기: 잠금 뒤 POST /api/workroom/answer — 고른 답은 명령 길(orders/in → 지시서·신호 수신기)로도 보내 물은 세션이 끝났어도 반영되게.
 ASK_ID = re.compile(r'^[0-9]{8}-[0-9]{6}-[0-9a-f]{6}$')
 
@@ -1012,7 +1153,7 @@ def ask(L, body, ip=''):
     k = (ip or '-', 'ask' + now.strftime('%Y%m%d%H'))
     _hits[k] = _hits.get(k, 0) + 1
     if _hits[k] > 60:
-        raise Reject('한 시간에 너무 많이 물음')
+        raise Reject('한 시간에 질문을 너무 많이 보냄')
     who = str(body.get('who') or '').strip().lower()
     who = {'lead': 'ca', 'a': 'ca', 'b': 'cb', 'claude': 'ca'}.get(who, who)
     if who not in BEAT_IDS:
@@ -1041,7 +1182,7 @@ def ask(L, body, ip=''):
         raise Reject('키·비밀번호로 보이는 글은 받지 않음')
     sid = re.sub(r'[^0-9A-Za-z_-]', '', str(body.get('sid') or ''))[-8:]
     aid = f'{now:%Y%m%d-%H%M%S}-{secrets.token_hex(3)}'
-    rec = {'id': aid, 'at': now.isoformat(timespec='seconds'), 'who': who, 'sid': sid, 'project': proj, 'q': q, 'why': why,
+    rec = {'id': aid, 'at': now.isoformat(timespec='seconds'), 'who': who, 'sid': sid, 'project': proj, 'q': q, 'why': why, 'then': _clean(body.get('then'), 300),
            'options': opts, 'thread': thread, 'model': _model(body.get('model')), 'state': 'open'}
     _save(os.path.join(_adir(L), aid + '.json'), rec)
     push_ask(L, rec)
@@ -1140,7 +1281,10 @@ def ask_get(L, aid):
         raise Reject('없는 번호')
     out = {'ok': True, 'id': aid, 'state': r.get('state')}
     if r.get('state') == 'answered':
-        out.update({'choice': r.get('choice'), 'text': r.get('choice_text'), 'note': r.get('note', ''), 'answered_at': r.get('answered_at')})
+        if r.get('choice'):
+            out.update({'choice': r['choice'], 'text': r.get('choice_text')})
+        elif r.get('note'):
+            out['has_note'] = True
     return out
 
 
@@ -1201,18 +1345,58 @@ def _relay_answer(L, f, r):
     _save(f, r)
 
 
+_BOARD = {}
+
+
+class _Self:
+    """board.py에 이 파일의 함수들을 넘기는 손잡이. qa_api가 이 파일을 sys.modules에 올리지 않고 읽어서 이름으로 찾을 수 없다."""
+
+    def __getattr__(self, k):
+        try:
+            return globals()[k]
+        except KeyError:
+            raise AttributeError(k) from None
+
+
+def _board(name):
+    """board.py와 extra.py를 고치면 서버를 다시 켜지 않고도 새것을 쓴다. 새것이 깨졌으면 앞의 것을 그대로 쓴다."""
+    f = os.path.join(os.path.dirname(os.path.abspath(__file__)), name + '.py')
+    c = _BOARD.setdefault(name, {'mt': 0, 'm': None})
+    try:
+        mt = os.path.getmtime(f)
+        if mt != c['mt']:
+            c['mt'] = mt
+            sp = _ilu.spec_from_file_location('workroom_' + name, f)
+            m = _ilu.module_from_spec(sp)
+            sp.loader.exec_module(m)
+            c['m'] = m
+    except Exception as e:  # noqa: BLE001
+        print('작업실 자료 읽기 실패', name, type(e).__name__, e, flush=True)
+    return c['m']
+
+
+def _full(L):
+    st = overlay(L, _state(L))
+    try:
+        st['asks'] = asks_list(L)   # 승인실 서류(질문 글은 잠금 뒤에서만)
+    except Exception:  # noqa: BLE001
+        st['asks'] = []
+    x = _board('extra')   # 남은 사용량, 노선도, 넘기는 흐름, 다음 일정(12/28, extra.py)
+    if x:
+        st.update(x.get(L, _Self()))
+    return st
+
+
 def handle(L, method, path, raw):
     """qa_api에서 부르는 한 길. (code, obj)"""
     p = path.rstrip('/')
     if method == 'GET' and p.endswith('/workroom/orders'):
         return 200, listing(L)
     if method == 'GET' and p.endswith('/workroom/state'):   # 실행기 workroom-state가 2분마다 만든 상태(잠금 뒤에서만)
-        st = overlay(L, _state(L))
         try:
-            st['asks'] = asks_list(L)   # 승인실 서류(질문 글은 잠금 뒤에서만)
-        except Exception:  # noqa: BLE001
-            st['asks'] = []
-        return 200, st
+            return 200, once('state', lambda: _full(L))
+        except Busy:
+            return 503, {'ok': False, 'retry': True, 'error': '서버가 바빠 잠시 뒤 다시 읽음'}
     if method == 'GET' and p.endswith('/workroom/push/key'):
         k = _wpush().public_key(L)
         return (200, {'ok': True, 'key': k}) if k else (503, {'ok': False, 'error': '알림 키가 아직 없음'})
@@ -1222,7 +1406,8 @@ def handle(L, method, path, raw):
         try:
             body = json.loads(raw or '{}') or {}
         except ValueError:
-            return 400, {'ok': False, 'error': '보낸 모양이 틀림'}
+            return 400, {'ok': False, 'error': '보낸 형식이 틀림'}
+        _once.pop('state', None)   # 답하거나 맡긴 것이 다음 화면에 바로 보이게
         try:
             if p.endswith('/workroom/order'):
                 return 200, post(L, body)
@@ -1230,6 +1415,8 @@ def handle(L, method, path, raw):
                 return 200, set_lead(L, body)
             if p.endswith('/workroom/answer'):
                 return 200, answer(L, body)
+            if p.endswith('/workroom/todo'):
+                return 200, _board('extra').todo_done(L, body)
             if p.endswith('/workroom/push/subscribe'):
                 return 200, push_sub(L, raw)
             if p.endswith('/workroom/push/unsubscribe'):

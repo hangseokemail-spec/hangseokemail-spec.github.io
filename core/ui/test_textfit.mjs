@@ -49,6 +49,8 @@ if (want.includes('fixture')) {   // 동작 시험: 글이 안 바뀌나·숨은
   await pg.evaluate(() => { document.getElementById('a').innerHTML = '새로 그린 글도 바로 다듬어져야 한다. 앱이 같은 자리에 다른 글을 넣으면 앞에 감싼 것은 사라지고 새 글이 들어온다. 그때 폭은 그대로여도 글이 바뀌었으니 다시 재어 글자 사이를 나눈다. 한 줄로 끝나지 않게 조금 더 길게 적는다.'; }); await pg.waitForTimeout(500); t.push(['다시 그린 글', await n('a') > 0]);
   const runs = await pg.evaluate(() => TextFit.stats.paras); await pg.evaluate(() => TextFit.run()); t.push(['안 바뀌면 다시 안 함', await pg.evaluate(() => TextFit.stats.paras) === runs]);
   await pg.setViewportSize({width: 500, height: 900}); await pg.waitForTimeout(700); t.push(['폭 바뀌면 한 줄 안', await pg.evaluate(() => [...document.querySelectorAll('tf-l')].every(b => b.getClientRects().length < 2))]);
+  await pg.evaluate(() => document.body.insertAdjacentHTML('beforeend', '<table style="width:120px"><tr><td id="nw" style="white-space:nowrap">12-24</td><td>이중 바닥에서 되돌리는 신호가 나온 자리</td></tr></table>')); await pg.waitForTimeout(500);
+  await pg.evaluate(() => document.fonts.dispatchEvent(new Event('loadingdone'))); await pg.waitForTimeout(700); t.push(['글꼴이 뜬 뒤 다시 맞춰도 앱이 적은 nowrap은 남음', await pg.evaluate(() => getComputedStyle(document.getElementById('nw')).whiteSpace) === 'nowrap']);
   for (const [k, ok] of t) { if (!ok) bad++; console.log((ok ? '좋음 ' : '문제 ') + k); } await pg.close();
 }
 for (const name of want) for (const s of sizes) {

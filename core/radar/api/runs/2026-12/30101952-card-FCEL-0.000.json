@@ -1,0 +1,40 @@
+{
+ "at": "2026-12-30T10:19:52+09:00",
+ "app": "radar",
+ "service": "claude_api",
+ "job": "api-card",
+ "target": "2026-12-17-FCEL",
+ "usd": 0.0,
+ "sec": 47.0,
+ "tokens_in": 35729,
+ "tokens_out": 1747,
+ "tokens": {
+  "in": 19345,
+  "out": 1747,
+  "cache_write": 0,
+  "cache_read": 16384
+ },
+ "models": [
+  "gpt-6.3-astra"
+ ],
+ "calls": [
+  {
+   "label": "FCEL 추출",
+   "model": "gpt-6.3-astra",
+   "in": 14578,
+   "out": 1464,
+   "cache_write": 0,
+   "cache_read": 8192,
+   "usd": 0.0
+  },
+  {
+   "label": "FCEL 병목 판정",
+   "model": "gpt-6.3-astra",
+   "in": 4767,
+   "out": 283,
+   "cache_write": 0,
+   "cache_read": 8192,
+   "usd": 0.0
+  }
+ ]
+}

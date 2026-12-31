@@ -1,0 +1,22 @@
+{
+ "id": "20261224-1246-chart-sell-bt4",
+ "name": "chart-sell-bt",
+ "by": "브리프 발간 스레드 — rrb1 더함",
+ "where": "actions",
+ "start": "2026-12-24T12:46:36+09:00",
+ "ok": true,
+ "code": 0,
+ "sec": 400,
+ "tail": [
+  "2026 23402 260s",
+  "신호 계산 끝 5453472 330s",
+  "고른 규칙 rr1 신호 94866 336s"
+ ],
+ "paths": [
+  "chart/db/sell_bt"
+ ],
+ "files": [
+  "chart/db/sell_bt/result.json"
+ ],
+ "end": "2026-12-24T12:53:16+09:00"
+}

@@ -14,6 +14,8 @@
   python3 core/reports/telegram.py --pdf    # 새 글 + 그 안의 네이버 리서치 원문(크롬 필요)
 """
 import datetime as dt, html, json, os, re, sys, time, urllib.request
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import naver_pdf  # noqa: E402
 
 KST = dt.timezone(dt.timedelta(hours=9))
 OUT = os.environ.get('REPORT_PDF_DIR', '/tmp/reports')
@@ -268,7 +270,7 @@ def save_pdfs(links, limit=int(os.environ.get("TG_PDF_LIMIT", "40"))):
                     title = (await pg.title()).split(' - ')[0].split(' : ')[0].strip()
                 except Exception:
                     title = ''
-                pdf = next((u for u in urls if u.endswith('.pdf')), None)
+                pdf = await naver_pdf.pdf_of(pg, urls)
                 await pg.close()
                 v['title'] = title or v.get('title', '')
                 if not pdf:

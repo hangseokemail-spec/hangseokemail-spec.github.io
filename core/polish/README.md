@@ -12,13 +12,17 @@
 | `corpus/` | 고친 문장 목록(고치기 전, 고친 뒤, 앱, 무엇이 어색했나). 비공개 앱은 수만 |
 | `polish_edits.py` | 이미 있는 글을 다듬을 때: 글 뽑기·코드 대조·되돌리기 |
 | `extract.mjs`·`extract_py.py` | 화면 코드에서 글만 뽑고 다시 넣기 |
+| **`BOOK.md`**·`book.json` | **윤문 기록장**. 지금까지 고친 문장에서 되풀이된 실수를 세어 고친 예와 함께 모은 것. `learn.py book`이 매일 다시 쓰고, 위에서 여섯은 글 쓰는 지시문에 저절로 붙는다 |
+| `voice.py` | 내보내기 전에 **막는** 말투 검사: 100자 넘는 문장, 자기 글을 고친다는 말, 되풀이된 실수가 정해진 횟수를 넘음 |
 | `DAILY.md`·`plan.json` | 12/23~1/5 매일 윤문 순서와 앱 나누기 |
 | `layout.jsonl` | 윤문하다 본 화면 문제(줄바꿈·빽빽함·정렬) |
 
 ## 어디에 이어져 있나
 - 서버 API로 쓰는 글: `core/tools/claude_api.py`가 지시문 끝에 기준을 붙이고, 답에 '막음'이 있으면 같은 모델이 그 문장만 고친다(급한 일과 비공개 앱 제외). 끄기 `PLAIN_OFF=1`.
 - GPT·제미나이에게 맡긴 글: `core/agents/tasks/run.py`가 같은 기준을 붙인다.
-- 브리프: 기자가 쓰기 전에 STYLE.md를 읽고, `lock.py --pre`가 걸린 문장을 보여 준다. 08:20 잠금은 막지 않는다.
+- 브리프: 기자가 쓰기 전에 STYLE.md를 읽고, 선정 자료(slate.json `_writing`)에 되풀이된 실수가 저절로 붙는다. `numfill.py lint`·`polish.py finish`·`lock.py --pre`는 `voice.py`에 걸리면 끝 코드 1, 08:20·08:23 잠금도 막는다(08:26부터는 마감이 먼저, 남은 것은 나간 판을 고침).
+- 석코노미: 재료 묶음(`week_pack.py`)의 `writing`에 같은 것이 붙고, `lock.py --pre --weekly`가 막는다.
+- 윤문 한 바퀴: `core/brief/tools/polish_round.py`. 서버가 원고를 `read/`에 열고 제미나이·뮤즈·피클이 나란히 읽는다. 늦은 답은 나간 판을 고친다.
 - 앱 화면 글: 올리기 전 `python3 core/polish/plain.py --diff`.
 - 검사가 고장 나도 글은 나간다(모두 예외를 삼킨다).
 

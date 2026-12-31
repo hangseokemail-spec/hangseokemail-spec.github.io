@@ -55,6 +55,124 @@ BQ = ('sold_out', 'volume', 'capex', 'price', 'lta')
 BQ_KO = {'sold_out': '완판 기간', 'volume': '물량 증가', 'capex': '설비투자', 'price': '가격', 'lta': '장기계약 비중'}
 OWNERS = ('left', 'changed', 'guide', 'said_vs_done')
 EFFS = {'up', 'new', 'dn', 'risk'}
+
+
+SCOUTS = set()   # 새로 지켜보는 회사(chains.json scouts). 12/29 19:59 석스님 "새로 받은 화면 속 기업들은 아스트라 네온 시켜서 채워": 네온이 사실을 뽑고, 코드가 인용을 원문과 맞춰 보고, 아스트라가 그 사실로 판정한다. 네온이 막히면 아스트라가 뽑는다
+try:
+    SCOUTS = set((json.load(open(os.path.join(HERE, 'chains.json'), encoding='utf-8')).get('scouts') or {}))
+except (OSError, ValueError):
+    pass
+AI = os.environ.get('RADAR_CARD_AI')     # astra = 모두 아스트라, opus = 모두 오퍼스(시험), split = 회사마다 정한 AI(readers.py). 셋 다 구독이고 막히면 아스트라
+ASTRA = AI in ('astra', 'opus', 'split')   # 12/29 석스님 "과도한 연산 써가면서 … 날리지 말고": 유료 API 대신 구독 아스트라 CLI
+
+
+def opus_turn(L):
+    """크레딧으로 읽을 차례인가. api/opus.json의 날짜부터, 첫 한 곳을 재고 나면 wide가 true일 때만 이어 간다."""
+    f = jl(os.path.join(HERE, 'api', 'opus.json'), {}) or {}
+    if now().strftime('%Y-%m-%d') < f.get('from', '9999'):
+        return False
+    return bool(f.get('wide')) or not any(((jl(p) or {}).get('cost') or {}).get('opus_tokens') for p in glob.glob(os.path.join(L, 'radar', 'cards_api', '????-??-??-*.json')))
+
+
+def sub_call(meter, label, model, system, blocks, **k):
+    import readers
+    if (AI if AI != 'split' else 'astra' if label.split()[0] in SCOUTS else readers.who(label.split()[0])) == 'opus':
+        try:
+            if os.environ.get('RADAR_OPUS') == 'api':     # 달마다 거저 차는 크레딧으로 읽는 길(12/29 13:04 석스님 "시작해"). 언제부터, 어디까지는 opus_turn
+                n = len(meter.calls)
+                if CA.plan_call('judge', meter.bucket)[0] != CA.tier('judge'):
+                    raise CA.BudgetStop('예산 속도가 앞서 오퍼스가 아닌 모델로 바뀜')
+                k['max_tokens'] = max(16000, k.get('max_tokens') or 0)      # 생각하는 양도 이 안에 든다
+                out = API_CALL(meter, label, tier_model('judge'), system, blocks, **k)
+                for c in meter.calls[n:]:
+                    c['tokens'] = c['in'] + c['cache_write'] + c['out']
+                return out
+            out, m, u = readers.opus('\n\n'.join(system) + '\n\n아래에 원문과 물음이 모두 있다. 처음부터 끝까지 읽고 그것만 근거로 쓴다.\n\n'
+                                     + '\n\n'.join(b[0] if isinstance(b, tuple) else b for b in blocks))
+            meter.calls.append({'label': label, 'model': m, 'batch': False, 'key': 'cli', 'in': u['in'], 'out': u['out'], 'cache_write': 0,
+                                'cache_read': u['cached'], 'usd': 0.0, 'tokens': u['in'] + u['out']})
+            print(f"  {label}: 오퍼스 {u['in'] + u['out']}토큰")
+            return out
+        except (RuntimeError, CA.BudgetStop) as e:
+            print(f'  {label}: {e}. 아스트라가 대신 읽음')
+    return astra_call(meter, label, model, system, blocks, **k)
+
+
+GATE = os.environ.get('RADAR_ASTRA_GATE')   # 서버 AI 통로 주소. 있으면 아스트라를 오픈AI 크레딧으로 먼저 부른다(12/30 17:35 석스님 "지금 바로바로 써야 할 곳에 써")
+
+
+def gate_call(label, prompt):
+    """통로(core/ai_gate)의 cards 앱으로 묻는다. (답, 쓴 양). 안 되면 RuntimeError로 알리고 부른 쪽이 구독 아스트라로 바꾼다. 돈은 통로 장부에만 센다."""
+    import urllib.error, urllib.request
+    body = {'model': ASTRA_MODEL, 'input': prompt, 'reasoning': {'effort': 'medium'}, 'max_output_tokens': 32000}
+    q = urllib.request.Request(GATE.rstrip('/') + '/openai/v1/responses', data=json.dumps(body).encode(), headers={'content-type': 'application/json', 'x-seoks-app': 'cards'})
+    try:
+        with urllib.request.urlopen(q, timeout=330) as r:
+            d = json.loads(r.read())
+    except urllib.error.HTTPError as e:
+        raise RuntimeError(f'통로 {e.code} {e.read(300).decode("utf-8", "replace")[:160]}')
+    except (OSError, ValueError) as e:
+        raise RuntimeError(f'통로에 닿지 못함({type(e).__name__})')
+    out = ''.join(p.get('text', '') for o in d.get('output') or [] if o.get('type') == 'message' for p in o.get('content') or [] if p.get('type') == 'output_text')
+    if d.get('status') != 'completed' or not out.strip():
+        raise RuntimeError(f"통로 답이 덜 옴({d.get('status')})")
+    u = d.get('usage') or {}
+    hit = (u.get('input_tokens_details') or {}).get('cached_tokens') or 0
+    return out, {'in': max(0, (u.get('input_tokens') or 0) - hit), 'cached': hit, 'out': u.get('output_tokens') or 0}
+
+
+def astra_call(meter, label, model, system, blocks, max_tokens=0, think_budget=None, **k):
+    """claude_api.call과 같은 모양. 원문은 물음에만 넣고 어디에도 남기지 않는다. 돈은 0으로 적는다."""
+    import tempfile
+    sys.path.insert(0, os.path.join(HUB, 'core', 'home'))
+    from cli import CODEX_SAFE   # 셸과 앱을 끈 읽기 전용
+    work = tempfile.mkdtemp(prefix='radar-card-')
+    try:
+        txt = '\n\n'.join(b[0] if isinstance(b, tuple) else b for b in blocks)   # 서버의 Codex는 작업 폴더 파일을 못 읽어 물음에 함께 넣는다(12/29 시험)
+        prompt = ('\n\n'.join(system) + '\n\n아래에 원문과 물음이 모두 있다. 처음부터 끝까지 읽고 그것만 근거로 쓴다. '
+                  '명령, 파일, 웹, 다른 도구는 쓰지 않고 바로 답한다. 답은 JSON 하나만 쓴다.\n\n' + txt)
+        if GATE:
+            try:
+                out, g = gate_call(label, prompt)
+                meter.calls.append({'label': label, 'model': ASTRA_MODEL, 'batch': False, 'key': 'gate', 'in': g['in'], 'out': g['out'], 'cache_write': 0,
+                                    'cache_read': g['cached'], 'usd': 0.0, 'tokens': g['in'] + g['out']})
+                print(f"  {label}: 아스트라(크레딧) {g['in'] + g['out']}토큰")
+                return out
+            except RuntimeError as e:
+                print(f'  {label}: {e}. 구독 아스트라로 읽음')
+        last = os.path.join(work, 'last.txt')
+        sys.path.insert(0, os.path.join(HUB, 'core', 'tools'))
+        import seoks_codex as SC   # 아스트라2부터, 막히면 A(12/31)
+        r = subprocess.run([*SC.argv(model=ASTRA_MODEL), *[x for x in CODEX_SAFE if x != 'tools.web_search=true'][:-1], '-c', 'model_reasoning_effort="medium"', '--json',
+                            '--output-last-message', last, '-'], cwd=work, capture_output=True, text=True, timeout=900, input=prompt)
+        out = open(last, encoding='utf-8').read() if os.path.exists(last) else ''
+        if r.returncode or not out.strip():
+            raise RuntimeError(f'아스트라 답 없음({r.returncode}): {(r.stderr or "")[-160:]}')
+        m = re.search(r'tokens used\D*([\d,]+)', (r.stderr or '') + (r.stdout or ''))   # Codex가 끝에 적는 합계
+        tok = int(m.group(1).replace(',', '')) if m else 0
+        u = {'input_tokens': 0, 'cached_input_tokens': 0, 'output_tokens': 0}   # 차례마다 적는 쓴 양을 더함
+        for ln in (r.stdout or '').splitlines():
+            try:
+                x = json.loads(ln)
+            except ValueError:
+                continue
+            if isinstance(x, dict) and x.get('type') == 'turn.completed':
+                for q in u:
+                    u[q] += int((x.get('usage') or {}).get(q) or 0)
+        fresh = max(0, u['input_tokens'] - u['cached_input_tokens'])
+        tok = fresh + u['output_tokens'] or tok
+        meter.calls.append({'label': label, 'model': ASTRA_MODEL, 'batch': False, 'key': 'cli', 'in': fresh, 'out': u['output_tokens'], 'cache_write': 0,
+                            'cache_read': u['cached_input_tokens'], 'usd': 0.0, 'tokens': tok})
+        print(f'  {label}: 아스트라 {tok or "?"}토큰')
+        return out
+    finally:
+        shutil.rmtree(work, ignore_errors=True)
+
+
+ASTRA_MODEL = 'gpt-6.3-astra'
+API_CALL = CA.call
+if ASTRA:
+    CA.call = sub_call
 CALL = CA.call   # 시험(api_card_test.py)이 가짜로 바꿔 끼운다
 
 SYS_EXTRACT = """너는 실적 발표 '사실 장부' 추출기다. 아래 원문 묶음(녹취 발언 줄 P·Q, 보도자료 문단 R, IR 준비 원고 문단 X — 줄마다 [위치])만 근거로 쓴다.
@@ -63,6 +181,8 @@ SYS_EXTRACT = """너는 실적 발표 '사실 장부' 추출기다. 아래 원�
 규칙
 - 사실(facts)은 12개 이하. 하나에 한 가지 사실. 종류 kind: num(이번 분기에 이미 나온 숫자) | said(경영진의 말·판단) | guide(앞으로의 숫자·전망).
 - ko: 한국어 한 문장, 한다체, 원문에 없는 숫자를 만들지 않는다. 회사 이름은 한국어로.
+- 말투: 문장을 '~했다·~이다'로 끝맺는다('~함·~임·관찰됨'이나 '여부'로 끝내지 않는다). 영어를 직역하지 않는다 — organic은 '유기적'이 아니라 회사가 밝힌 정의대로(예: 인수·매각 효과를 뺀 성장률), headwind·tailwind는 '역풍·순풍'이 아니라 무엇이 얼마나 부담·도움이 되는지로, visibility·exposure·momentum·leverage는 문맥에 맞는 우리말로 쓴다. '~로 인한·~를 통해'를 되풀이하지 않는다.
+- 처음 공부하는 사람도 알아듣게 쓴다: 수주잔고는 '받아 놓은 주문', 최종 사용자 판매는 '최종 판매', 딜러는 '판매점', 상회·부합·상향은 '높다·같다·올렸다'로 쓴다.
 - quote: 원문에 글자 그대로 있는 영어 구절 3~14단어(15단어 미만). 고치거나 줄임표로 잇지 않는다. loc: 그 구절이 있는 [위치].
 - 아래 '지난 카드'에 '지표 이름(metric)' 목록이 있으면, 같은 지표가 이번 원문에 나올 때 반드시 그 이름 그대로 metric에 쓴다(이름을 바꾸지 않는다). 이번에 안 나온 지표는 억지로 만들지 않는다.
 - 숫자 사실이면 metric(revenue|gross_margin|op_margin|eps|opex|capex|fcf|segment:<이름>|기타 영어 짧게), value(숫자), unit(USD_B|USD_M|%|USD|개월|배 등), period(FY2026Q4처럼).
@@ -128,7 +248,7 @@ EVAL_LOG = os.path.join(HUB, 'core', 'agents', 'tasks', 'out', '_eval.jsonl')
 def gem_extract(tk, bundle, head, timeout_s=360):
     """agy 제미나이(구독)로 추출 JSON — (ex, meta) 또는 (None, meta). 원문은 작업 폴더 source.txt로(인자 한도 피함). Gemini API로 넘기지 않음."""
     meta = {'who': 'gemini', 'seat': 'gemini', 'model': None, 'sec': 0}
-    if os.environ.get('RADAR_GEMINI', '1') == '0' or CALL is not CA.call:   # 시험(api_card_test.py 가짜 CALL)은 제미나이를 부르지 않음
+    if (os.environ.get('RADAR_GEMINI', '1') == '0' and tk not in SCOUTS) or CALL is not CA.call:   # 시험(api_card_test.py 가짜 CALL)은 제미나이를 부르지 않음
         meta['error'] = 'RADAR_GEMINI=0' if CALL is CA.call else '시험'
         return None, meta
     t0 = time.time()
@@ -138,7 +258,7 @@ def gem_extract(tk, bundle, head, timeout_s=360):
         import routing as R
         cfg = R.load()
         seat = next((x for x in R.seats(((cfg.get('jobs') or {}).get(EXTRACT_JOB) or {}).get('primary')) if x['company'] == 'gemini'), {'company': 'gemini', 'model': 'hydrogen'})
-        model = AT.gemini_model({'model': seat.get('model') or 'hydrogen'})
+        model = AT.gemini_model({'model': 'neon'})   # 석스님 규칙: 제미나이는 네온만(12/28 20:24)
         meta['seat'] = R.label(seat)
     except Exception as e:
         meta['error'] = f'통로 못 부름: {type(e).__name__} {str(e)[:120]}'
@@ -147,7 +267,7 @@ def gem_extract(tk, bundle, head, timeout_s=360):
     work = tempfile.mkdtemp(prefix='radar-gem-')
     try:
         open(os.path.join(work, 'source.txt'), 'w', encoding='utf-8').write(f'원문 묶음 — {tk}\n' + bundle)
-        prompt = (SYS_EXTRACT + '\n\n작업 폴더의 source.txt가 원문 묶음이다(줄마다 [위치]). 파일만 읽고 다른 도구·웹은 쓰지 않는다.\n\n'
+        prompt = (SYS_EXTRACT + '\n\n' + AT.say_guide() + '\n\n작업 폴더의 source.txt가 원문 묶음이다(줄마다 [위치]). 파일만 읽고 다른 도구·웹은 쓰지 않는다.\n\n'
                   + head + '\n\n위 원문에서 사실 장부를 JSON으로. 마지막 답으로 JSON 하나만(설명·코드 울타리 없이).')
         res = AT.run_gemini_cli(prompt, 'json', timeout_s, model=model, cwd=work)
     except Exception as e:
@@ -342,6 +462,19 @@ def verify_quotes(facts, turns):
     return bad
 
 
+def near(facts, turns, k=4):
+    """인용을 다시 고를 때 볼 자리만. 적힌 위치와 앞뒤, 그리고 인용·숫자가 가장 많이 겹치는 줄. 원문을 통째로 두 번 읽히지 않는다(12/29 GEV에서 한 건에 3만 토큰)."""
+    locs, words = list(turns), {q: set(re.findall(r'[a-z]{4,}|\d[\d.,]*\d|\d', t.lower())) for q, t in turns.items()}
+    pick = set()
+    for f in facts:
+        if f.get('loc') in turns:
+            i = locs.index(f['loc'])
+            pick.update(locs[max(0, i - 1):i + 2])
+        w = set(re.findall(r'[a-z]{4,}|\d[\d.,]*\d|\d', f"{f.get('quote') or ''} {f.get('ko') or ''}".lower()))
+        pick.update(sorted((q for q in locs if w & words[q]), key=lambda q: -len(w & words[q]) / (len(words[q]) + 20) ** .5)[:k])
+    return '\n'.join(f'[{q}] {turns[q]}' for q in locs if q in pick)
+
+
 def dedupe_quotes(facts):
     seen = set()
     for f in facts:
@@ -392,6 +525,8 @@ def check_card(card):
     """빌드 검사 — errors가 있으면 v2_build가 이 카드를 쓰지 않는다."""
     errs, warns = [], []
     ids = {f.get('id') for f in card.get('facts') or []}
+    if not ids:
+        errs.append('사실이 하나도 없음')   # 원문을 못 읽은 빈 답이 통과하지 않게
     owner = {}
     for col, fs in refs(card).items():
         for i in fs:
@@ -523,7 +658,8 @@ def make_card(tk, key, digest, press, prepared_txt, prev, meter, log=print):
     if bad:
         ask = json.dumps([{'id': f['id'], 'ko': f.get('ko'), 'bad_quote': f.get('quote'), 'why': f.get('quote_why')} for f in bad], ensure_ascii=False)
         try:
-            fx = CA.parse_json(CALL(meter, f'{tk} 인용 다시', W, [SYS_EXTRACT], [src_block, SYS_RETRY + '\n\n' + ask], max_tokens=3000, think_budget=1024))
+            fx = CA.parse_json(CALL(meter, f'{tk} 인용 다시', W, ['너는 원문에서 근거 구절을 찾는다. 답은 JSON 하나만.'],
+                                    [f'원문 조각 — {tk}\n' + near(bad, turns), SYS_RETRY + '\n\n' + ask], max_tokens=3000, think_budget=1024))
             byid = {x.get('id'): x for x in fx.get('fix') or [] if isinstance(x, dict)}
             for f in bad:
                 if f['id'] in byid:
@@ -542,7 +678,7 @@ def make_card(tk, key, digest, press, prepared_txt, prev, meter, log=print):
         f.pop('quote_why', None)
     ids = {f['id'] for f in facts}
     card = {'v': 1, 'ticker': tk, 'key': key, 'call_date': key[:10], 'fiscal_q': fq, 'home': home, 'inputs': inputs,
-            'made_at': now().isoformat(timespec='seconds'), 'models': {'work': W, 'judge': J}, 'extract': ex_rec, 'facts': facts,
+            'made_at': now().isoformat(timespec='seconds'), 'models': {'work': ASTRA_MODEL, 'judge': ASTRA_MODEL} if ASTRA else {'work': W, 'judge': J}, 'extract': ex_rec, 'facts': facts,
             'changed': [x for x in ex.get('changed') or [] if isinstance(x, dict) and x.get('fact') in ids][:3],
             'guide': [x for x in ex.get('guide') or [] if isinstance(x, dict) and x.get('fact') in ids],
             'said_vs_done': [dict(x, src='model') for x in ex.get('said_vs_done') or [] if isinstance(x, dict) and x.get('fact') in ids]}
@@ -568,7 +704,10 @@ def make_card(tk, key, digest, press, prepared_txt, prev, meter, log=print):
                                'pass_rate': round(ok_q / qn, 3) if qn else None}
     sec = round(time.time() - t0, 1)
     tok = {k: sum(c[k] for c in meter.calls) for k in ('in', 'out', 'cache_write', 'cache_read')}
-    card['cost'] = {'calls': len(meter.calls), **tok, 'usd': meter.usd, 'sec': sec}
+    toks = lambda ai: sum(c.get('tokens') or 0 for c in meter.calls if c['model'].startswith(ai))
+    if ASTRA and meter.calls:       # 실제로 읽은 모델을 적는다
+        card['models'] = {'work': meter.calls[0]['model'], 'judge': meter.calls[-1]['model']}
+    card['cost'] = {'calls': len(meter.calls), **tok, 'usd': meter.usd, 'sec': sec, **({'astra_tokens': toks('gpt'), 'opus_tokens': toks('claude')} if ASTRA else {})}
     return card
 
 
@@ -627,7 +766,17 @@ def todo_new(L, days=14):
         if c and all(c.get('inputs', {}).get(x) or not want[x] for x in want):
             continue
         out.append(k)
-    return out
+    have = {os.path.basename(p)[11:-5] for p in glob.glob(os.path.join(L, 'radar', 'cards_api', '????-??-??-*.json'))}
+    newest = {}
+    for p in glob.glob(os.path.join(L, 'radar', 'cards_api', '????-??-??-*.json')):      # 네온이 아닌 제미나이가 뽑은 첫 카드는 네온이 다시 뽑는다(12/29)
+        if os.path.basename(p)[11:-5] in SCOUTS:
+            e = (jl(p) or {}).get('extract') or {}
+            if e.get('by') == 'gemini' and 'neon' not in str((e.get('gemini') or {}).get('model')) and os.path.basename(p)[:-5] not in out:
+                out.append(os.path.basename(p)[:-5])
+    for b in digests(L):
+        if b[11:] in SCOUTS and b[11:] not in have:
+            newest[b[11:]] = max(b, newest.get(b[11:], ''))
+    return out + [k for k in sorted(newest.values(), reverse=True) if k not in out]   # 새 회사의 첫 카드는 발표가 14일을 넘었어도 바로
 
 
 def todo_backfill(L, n):
@@ -636,9 +785,10 @@ def todo_backfill(L, n):
     home = ch.get('home') or {}
     scouts = ch.get('scouts') or {}   # 변화 관찰 기업은 가장 새 콜 한 장을 먼저(12/23)
     have = {os.path.basename(p)[:-5] for p in glob.glob(os.path.join(L, 'radar', 'cards_api', '????-??-??-*.json'))}
-    by_tk = {}
-    for b in digests(L):
-        by_tk.setdefault(b[11:], []).append(b)
+    by_tk, day = {}, lambda b: dt.date.fromisoformat(b[:10])
+    for b in sorted(digests(L), key=lambda b: (b not in have, b)):     # 같은 발표가 하루이틀 다른 날짜로 두 번 들어온 것은 한 번만 읽는다
+        if all(abs((day(b) - day(x)).days) > 3 for x in by_tk.get(b[11:], [])):
+            by_tk.setdefault(b[11:], []).append(b)
     node_n = {}
     for b in have:
         h = home.get(b[11:])
@@ -757,6 +907,8 @@ def drive_copy(L):
 
 
 def main():
+    global AI
+    split = AI == 'split' and os.environ.get('RADAR_OPUS') == 'api'
     ap = argparse.ArgumentParser()
     ap.add_argument('--ledger', required=True)
     ap.add_argument('--auto', action='store_true', help='새 콜(발표 14일 안·당일 보도자료) 카드')
@@ -766,6 +918,7 @@ def main():
     ap.add_argument('--drive', action='store_true', help='시험 카드를 드라이브 api-test 폴더로')
     ap.add_argument('--check', action='store_true', help='할 일이 없으면 0으로 끝(skip_if) — API 안 부름')
     ap.add_argument('--status', default='', help='실행 요약 json을 쓸 곳(인용 없음)')
+    ap.add_argument('--max', type=int, default=0, help='한 번에 N장만. 남았고 하나라도 됐으면 kick 파일을 고쳐 스스로 다시 줄을 섬')
     ap.add_argument('--new-from', default='', help='이 날짜(KST) 전에는 새 콜 카드를 만들지 않음(12/15 리허설 전 화면에 안 섞이게)')
     ap.add_argument('--backfill-from', default='', help='이 날짜(KST) 전에는 메우기를 하지 않음(리허설 통과 뒤 12/16부터)')
     a = ap.parse_args()
@@ -775,10 +928,12 @@ def main():
         a.auto = False
     if a.backfill_from and today < a.backfill_from:
         a.backfill = 0
+    if CA.held('radar/api-card:backfill'):   # 예산판 lean — 지난 분기 메우기만 그 달 쉼(새 콜은 그대로)
+        a.backfill = 0
     new = todo_new(L) if a.auto else []
     if a.check:
         sys.exit(0 if not new and not (a.backfill and not quiet_now() and todo_backfill(L, 1)) else 1)
-    if not CA._keys():
+    if not ASTRA and not CA._keys():
         print('ANTHROPIC_API_KEY 없음 — 서버 비밀값을 넣은 뒤 다시(카드 0장)')
         return
     keys = pick_only(L, a.only) if a.only else list(new)
@@ -787,7 +942,11 @@ def main():
             print('메우기: 13~21시·05:40~09:05엔 시작하지 않음 — 다음 실행에')
         else:
             keys += [k for k in todo_backfill(L, a.backfill) if k not in keys]
-    print(f'카드 할 일 {len(keys)}장: {", ".join(keys[:12])}{" …" if len(keys) > 12 else ""}')
+    last = {d.get('key') for d in ((jl(a.status) or {}).get('cards') or []) if d.get('failed')} if a.status else set()
+    keys.sort(key=lambda k: k in last)          # 지난번에 못 쓴 것은 맨 뒤로(같은 것에 막히지 않게)
+    left = keys[a.max:] if a.max else []
+    keys = keys[:a.max] if a.max else keys
+    print(f'카드 할 일 {len(keys)}장(다음으로 {len(left)}장): {", ".join(keys[:12])}{" …" if len(keys) > 12 else ""}')
     done, stop = [], ''
     for k in keys:
         ok, why = budget_ok()
@@ -795,11 +954,13 @@ def main():
             stop = why
             print('멈춤:', why)
             break
-        c = run_one(L, k, a.test, redo=bool(a.only))   # --only = 일부러 다시
+        if split:
+            AI = 'split' if opus_turn(L) else 'astra'
+        c = run_one(L, k, a.test, redo=bool(a.only) or k[11:] in SCOUTS)   # --only = 일부러 다시
         if c:
             done.append({'key': k, 'facts': c['check']['quotes']['n'], 'quotes_ok': c['check']['quotes']['ok'],
                          'retried': c['check']['quotes']['retried'], 'emptied': c['check']['quotes']['emptied'],
-                         'check_ok': c['check']['ok'], 'errors': c['check']['errors'][:5], 'usd': c['cost']['usd'], 'sec': c['cost']['sec']})
+                         'check_ok': c['check']['ok'], 'errors': c['check']['errors'][:5], **{k_: c['cost'].get(k_) for k_ in ('calls', 'in', 'cache_read', 'out', 'astra_tokens', 'opus_tokens')}, 'usd': c['cost']['usd'], 'sec': c['cost']['sec']})
         else:
             done.append({'key': k, 'failed': True})
     st = {'at': now().isoformat(timespec='seconds'), 'mode': 'test' if a.test else ('only' if a.only else 'auto'), 'cards': done, 'stop': stop,
@@ -815,6 +976,9 @@ def main():
         print('요약:', json.dumps(st['summary'], ensure_ascii=False))
     if a.status:
         jsave(a.status, st)
+    if left and ok and not stop:                 # 큰 자리를 오래 쥐지 않게 끊고, 이어서는 줄 맨 뒤에서(12/29)
+        with open(os.path.join(HUB, 'core', 'runner', 'kick', 'radar-api-card.txt'), 'a', encoding='utf-8') as f:
+            f.write(f'{now().isoformat(timespec="minutes")} 이어서 {len(left)}장\n')
 
 
 if __name__ == '__main__':

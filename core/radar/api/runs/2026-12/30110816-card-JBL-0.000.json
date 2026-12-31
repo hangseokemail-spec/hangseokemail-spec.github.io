@@ -1,0 +1,49 @@
+{
+ "at": "2026-12-30T11:08:16+09:00",
+ "app": "radar",
+ "service": "claude_api",
+ "job": "api-card",
+ "target": "2026-12-16-JBL",
+ "usd": 0.0,
+ "sec": 305.0,
+ "tokens_in": 52125,
+ "tokens_out": 2436,
+ "tokens": {
+  "in": 43933,
+  "out": 2436,
+  "cache_write": 0,
+  "cache_read": 8192
+ },
+ "models": [
+  "gpt-6.3-astra"
+ ],
+ "calls": [
+  {
+   "label": "JBL 추출",
+   "model": "gpt-6.3-astra",
+   "in": 22606,
+   "out": 2132,
+   "cache_write": 0,
+   "cache_read": 0,
+   "usd": 0.0
+  },
+  {
+   "label": "JBL 인용 다시",
+   "model": "gpt-6.3-astra",
+   "in": 8300,
+   "out": 71,
+   "cache_write": 0,
+   "cache_read": 8192,
+   "usd": 0.0
+  },
+  {
+   "label": "JBL 병목 판정",
+   "model": "gpt-6.3-astra",
+   "in": 13027,
+   "out": 233,
+   "cache_write": 0,
+   "cache_read": 0,
+   "usd": 0.0
+  }
+ ]
+}

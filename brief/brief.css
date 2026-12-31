@@ -1108,6 +1108,8 @@ i.k{font-style:normal;font-weight:800;padding:0 5px;border-radius:4px}i.k.b{back
 .ch-bar{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin:14px 0 0}
 .ch-bar .ch-find{margin:0;padding:8px 12px;flex:0 1 420px}
 .ch-bar .ch-date{margin:0;font-size:13px;color:var(--mute)}
+.ch-mean{flex:none;margin:0 0 8px;font-size:14px;line-height:1.5;color:var(--mute)}
+@media (max-width:760px){.ch-mean{margin-top:10px}}
 .ch-two{gap:18px}.ch-two h2.sec{margin:16px 0 8px}
 .ch-two .ch-cards{grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-rows:84px;gap:8px}
 .ch-two .ch-card{height:84px;padding:6px 9px 4px;border-left-width:4px;overflow:hidden}

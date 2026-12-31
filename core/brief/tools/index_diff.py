@@ -135,7 +135,7 @@ def scope_items(ed, doc=None, locked_dir=LOCKED, upper=None):
         if pub is None:
             bad.append(x.get('id'))
             continue
-        if not x.get('id') or x['id'] in seen or pub > top:
+        if not x.get('id') or x['id'] in seen or pub > top or ix().NOISE.search(str(x.get('title') or '')):   # 거르는 말이 늘기 전에 담긴 것도 뺀다
             continue
         why = None
         if pub >= lo:

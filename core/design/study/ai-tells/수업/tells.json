@@ -1,0 +1,156 @@
+{
+ "date": "2026-12-24",
+ "how": "만든 곳을 가린 두 자리가 모두 걸었다고 본 것만 셈. 사람 그림 18장(한국어 7, 영어 11)",
+ "tells": [
+  {
+   "id": "title-sentence",
+   "name": "문장으로 끝나는 제목",
+   "ours": "14/18",
+   "human": "0/18",
+   "split": 1,
+   "verdict": "빼기",
+   "ours_after": "0/18"
+  },
+  {
+   "id": "title-twist",
+   "name": "뜻밖을 노린 제목",
+   "ours": "4/18",
+   "human": "0/18",
+   "split": 2,
+   "verdict": "모른다",
+   "ours_after": "0/18"
+  },
+  {
+   "id": "title-two-line",
+   "name": "두 줄로 끊은 굵은 제목",
+   "ours": "13/18",
+   "human": "0/18",
+   "split": 1,
+   "verdict": "빼기",
+   "ours_after": "0/18"
+  },
+  {
+   "id": "title-left",
+   "name": "제목이 왼쪽 가장자리",
+   "ours": "10/18",
+   "human": "7/18",
+   "split": 0,
+   "verdict": "줄이기",
+   "ours_after": "9/18"
+  },
+  {
+   "id": "one-sans",
+   "name": "고딕 하나로 끝",
+   "ours": "18/18",
+   "human": "9/18",
+   "split": 3,
+   "verdict": "경계",
+   "ours_after": "5/18"
+  },
+  {
+   "id": "sub-under",
+   "name": "제목 밑 한두 줄 풀이",
+   "ours": "15/18",
+   "human": "0/18",
+   "split": 3,
+   "verdict": "빼기",
+   "ours_after": "6/18"
+  },
+  {
+   "id": "accent-word",
+   "name": "제목 안 한 낱말만 색",
+   "ours": "3/18",
+   "human": "0/18",
+   "split": 1,
+   "verdict": "모른다",
+   "ours_after": "0/18"
+  },
+  {
+   "id": "flat-ground",
+   "name": "한 색으로 칠한 바탕",
+   "ours": "17/18",
+   "human": "7/18",
+   "split": 4,
+   "verdict": "줄이기",
+   "ours_after": "15/18"
+  },
+  {
+   "id": "red-yellow-navy",
+   "name": "빨강, 노랑, 짙은 남색",
+   "ours": "5/18",
+   "human": "1/18",
+   "split": 5,
+   "verdict": "모른다",
+   "ours_after": "7/18"
+  },
+  {
+   "id": "foot-source",
+   "name": "맨 아래 작은 출처 줄",
+   "ours": "5/18",
+   "human": "0/18",
+   "split": 3,
+   "verdict": "모른다",
+   "ours_after": "13/18"
+  },
+  {
+   "id": "num-hero",
+   "name": "큰 숫자가 주인공",
+   "ours": "4/18",
+   "human": "0/18",
+   "split": 0,
+   "verdict": "모른다",
+   "ours_after": "5/18"
+  },
+  {
+   "id": "one-dot-one",
+   "name": "한 알이 하나",
+   "ours": "11/18",
+   "human": "1/18",
+   "split": 1,
+   "verdict": "빼기",
+   "ours_after": "10/18"
+  },
+  {
+   "id": "caveat-line",
+   "name": "스스로 단서를 다는 글",
+   "ours": "11/18",
+   "human": "0/18",
+   "split": 0,
+   "verdict": "빼기",
+   "ours_after": "5/18"
+  },
+  {
+   "id": "short-da",
+   "name": "짧은 '-다' 문장의 연속",
+   "ours": "9/18",
+   "human": "0/18",
+   "split": 1,
+   "verdict": "모른다",
+   "ours_after": "3/18"
+  },
+  {
+   "id": "no-hand",
+   "name": "손 자취 없음",
+   "ours": "17/18",
+   "human": "6/18",
+   "split": 1,
+   "verdict": "줄이기",
+   "ours_after": "7/18"
+  },
+  {
+   "id": "full-even",
+   "name": "빈틈없이 고른 화면",
+   "ours": "17/18",
+   "human": "8/18",
+   "split": 6,
+   "verdict": "줄이기",
+   "ours_after": "16/18"
+  }
+ ],
+ "after": "고친 판은 한 자리가 셈(처음은 두 자리가 함께 건 것만)",
+ "new_habits": [
+  "짧은 이름표 제목 18/18",
+  "-음·아님으로 끊는 풀이 약 11/18",
+  "옛 도판이나 사진 한 점 9/18"
+ ]
+}

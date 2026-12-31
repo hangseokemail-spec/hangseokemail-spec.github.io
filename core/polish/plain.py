@@ -112,6 +112,24 @@ GOOD = [
 ]
 
 
+def habits():
+    try:
+        return [(re.compile(h['rx']), h) for h in json.load(open(os.path.join(HERE, 'plain.json'), encoding='utf-8')).get('habits', [])]
+    except (OSError, ValueError, KeyError, re.error):
+        return []
+
+
+def repeated(most=6):
+    """되풀이된 실수와 고친 예 — learn.py book이 고친 기록에서 세어 book.json에 적은 것. 12/27 석스님 "윤문 보고 수정한 기록 다 모아 남겨놓고 같은 실수 하지 않게 글 쓸때 그거 보게해"."""
+    try:
+        rows = json.load(open(os.path.join(HERE, 'book.json'), encoding='utf-8'))['rows']
+        rows = rows[:most] + [r for r in rows[most:] if r.get('cap') == 0]     # 한 번도 안 되는 것은 늘 보인다
+    except (OSError, ValueError, KeyError):
+        return ''
+    return ('[되풀이된 실수] 지금까지 윤문이 가장 많이 고친 것이다. 쓰면서 피하고, 다 쓴 뒤 하나씩 찾아 고친다. 정해진 횟수를 넘으면 내보내지 못한다.\n'
+            + '\n'.join(f"{i}. {r['name']}({r['n']}번 고침) — {r['tip']}\n   전: {r['ex'][0]}\n   후: {r['ex'][1]}" for i, r in enumerate(rows, 1))) if rows else ''
+
+
 def guide():
     """글 쓰는 지시문 끝에 붙이는 기준 — 짧게."""
     ban = ' · '.join(f"{r['bad']}→{r['good']}" for _, r in RX if r['lv'] == '막음' and r.get('guide'))
@@ -122,7 +140,8 @@ def guide():
             '- 단추·이름표·안내는 짧고 쉬운 말로. 화면이 쓰던 말높이를 지킨다.\n'
             '- 한자어를 피하려고 낯선 고유어를 만들지 않는다. 영어를 직역한 말투, 시장을 사람처럼 움직이게 하는 문장, 비유, 뜻 모를 줄임말, 잇달아 끊는 짧은 문장을 쓰지 않는다.\n'
             '- 다 쓰면 답하기 전에 다시 읽고 어색한 문장을 고친다. 사실·숫자·판단은 바꾸지 않는다.\n'
-            f'쓰지 않는 말: {ban}\n{ex}')
+            '- AI 티(core/design/study/ai-tells): 콜론으로 여는 문장, 화살표, 셋씩 늘어놓기, 길이가 다 비슷한 문장, 물음을 던지고 스스로 답하기, 끝의 교훈 한 줄을 쓰지 않는다.\n'
+            f'쓰지 않는 말: {ban}\n{ex}' + ('\n' + repeated() if repeated() else ''))
 
 
 # ───────── API 통로가 부르는 자리(core/tools/claude_api.py) ─────────

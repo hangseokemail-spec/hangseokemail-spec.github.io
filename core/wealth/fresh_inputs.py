@@ -107,7 +107,9 @@ def check(L, hub, t=None):
         elif p.get('fp') != port_sync.snapshot(L)[0] or sorted(p.get('tickers') or []) != port_sync.snapshot(L)[2]:
             bad.append(('wealth/db/port.json', None, 0, 'wealth-port-sync(포트 원본과 파생본이 다름 — 연동 작업이 옛 포트를 봄)'))
     except Exception as e:
-        bad.append(('wealth/db/port.json', None, 0, f'포트 지문 못 봄 {type(e).__name__}'))
+        # 12/26: 집 PC(윈도우)엔 fcntl이 없어 port_sync를 못 부름 — 자료가 늦은 것이 아니므로 빈 곳으로 세지 않음(서버 회차가 견줌)
+        if getattr(e, 'name', None) != 'fcntl':
+            bad.append(('wealth/db/port.json', None, 0, f'포트 지문 못 봄 {type(e).__name__}'))
     return bad
 
 

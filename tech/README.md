@@ -1,0 +1,33 @@
+# 지금 사?
+
+화면 이름은 `index.html`의 `<title>` 한 곳에서 바꾼다. 회사 주소는 `/tech/#NVDA`처럼 쓴다.
+
+## 화면
+
+* 자료의 action은 모두 홀딩이지만 화면에는 '신호 없음'으로 쓴다. 통과한 규칙이 생기면 매수, 매도, 홀딩을 쓴다. 50일선과 200일선은 종가의 단순평균이다. 주가와 선의 차이가 1% 이내면 걸쳐 있다고 쓴다. 200일선은 20거래일 전과 비교한다.
+* 색 띠는 종가가 200일선 위면 빨강, 아래면 파랑이다. 회사 수는 지수 둘과 옛 티커를 빼고 센다. `PSTG`를 찾거나 옛 주소를 열면 `P`로 간다.
+* 네모로 지표를 켜고 이름을 눌러 뜻과 최신 값을 본다. 아래 차트는 두 개까지다. 5년 차트의 지표는 매주 마지막 거래일의 일봉 값이다.
+* 후보 칸은 숨겼다. `data/signals.json`은 버전, 사용 여부, 기준일과 빈 표를 둔다. 행 순서는 티커, 판단, 조합 이름, 기준일이다. 지금은 화면에서 읽지 않는다.
+
+## 자료
+
+`core/pb/sp500.py`의 명단에 레이더와 기존 회사를 합친다. 일봉은 공동 시세에서 읽는다. 날짜를 공유하고 가격과 거래량은 숫자 배열로 둔다. 서버에서는 묵거나 빠진 종목만 다시 받는다.
+
+`python3 tech/engine.py build --force`로 다시 만든다. `--offline`을 붙이면 외부 요청과 종가 대조를 생략한다. 이때 풀이 비면 앞 자료의 날짜와 가격을 유지한다. 새 지표가 없었다면 공개 일봉으로 채우고 `partial`로 표시한다. 앞선 주봉만으로 일봉 지표를 만들지 않는다.
+
+서버에서는 알파카 통합 종가와 0.3% 넘게 다르면 해당 회사의 앞 자료를 유지한다. 앞 사흘도 같은 비율로 다르면 통과한다. SPY가 다르거나 기준일 자료가 명단의 90%에 못 미치면 갱신을 멈춘다. 대조 기록은 `data/index.json`의 `check`에 둔다.
+
+`engine.py`에서 모든 지표를 계산한다. `d`는 최근 252거래일, `w`는 260주다. 기존 지표는 `i`, 새 지표는 `delta`에 있다. 첫 수는 배율이다. 뒤의 정수를 차례로 더해 배율로 나눈다. 빈 날은 합계를 바꾸지 않는다.
+
+`er`은 실적 발표다. `p`는 지난 여덟 번의 발표일, 처음 반응한 거래일, 그날 시가와 종가가 전날 종가에서 움직인 %다. 발표일은 `core/data/earn_days.json`(SEC 접수 시각), 다음 예정일은 `core/data/earnings_cal*.json`에서 읽는다. 네 번이 안 되는 회사와 6-K를 내는 외국 회사는 그 자리에 미너비니 조건을 그대로 둔다. 이번 주 볼 회사는 `core/data/gap.json`의 `week`를 레이더와 함께 읽는다.
+
+## 시험
+
+* `python3 tech/tests/test_engine.py`로 공식과 공개 예제, 앞뒤 날짜, 종가 대조를 확인한다.
+* `python3 tech/tests/test_examples.py Default.csv`로 [추가 예제](https://github.com/facioquo/stock-indicators-python/tree/main/tests)와 [공개 일봉](https://raw.githubusercontent.com/facioquo/stock-indicators-python/main/test_data/quotes/Default.csv)을 대조한다. VWAP은 [분봉](https://raw.githubusercontent.com/facioquo/stock-indicators-python/main/test_data/quotes/Intraday.csv) 첫 두 줄을 쓴다.
+* `node tech/tests/test_screen.js`로 차트와 설명을 확인한다. 실제 화면 배치는 `node core/ui/gate/gate.js tech --max 14 --part 1/4`부터 `4/4`까지 따로 본다.
+* 스타일이나 스크립트가 바뀌면 `index.html`의 버전도 올린다.
+
+## 사고팔 계획(12/31)
+비밀번호 없이(12/31 22:56 석스님) `plan.js`와 `plan.css`가 계획 화면을 먼저 보인다. 첫 화면은 「사」 여섯, 「말아」 여섯 카드와 더 보기, 카드를 누르면 회사 화면(`#MSFT`)이다. 값은 `/api/radar/plan`에서만 오고 서버 작업 tech-watch가 놓는다. 셈과 근거는 비공개 장부 `future/signal/plan/README.md`. 회사별 값과 조건은 이 저장소에 적지 않는다. 내보낼 칸은 `core/radar/plan_pub.py`가 이름으로 고르고, 적지 않은 칸은 나가지 않는다. 자료를 못 받으면 지금까지의 차트가 뜬다. 석스님 말씀이 있을 때까지 검색에는 걸리지 않게 둔다(noindex).
+색의 뜻은 하나씩: 초록은 사는 값, 빨강은 번 때, 파랑은 잃은 때, 남색은 팔 때, 회색은 참고.

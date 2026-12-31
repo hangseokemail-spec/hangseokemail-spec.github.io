@@ -1,0 +1,44 @@
+{
+ "made": "2026-12-27T09:54:09+09:00",
+ "ok": false,
+ "tried": 106,
+ "untested": [],
+ "lost": [],
+ "bad": [
+  {
+   "kind": "비공개 점검",
+   "app": "board",
+   "product": "비공개",
+   "why": "비공개 앱의 점검에서 문제 13개. 장부 share/status.json을 볼 것"
+  }
+ ],
+ "queued": {},
+ "cleared": [],
+ "unlisted": [
+  "cpi:2027-01-13",
+  "jobs:2027-01-08"
+ ],
+ "lag": {
+  "close": {
+   "seokonomy": {
+    "mid": 12.8,
+    "max": 12.8,
+    "n": 2
+   },
+   "stance": {
+    "mid": 25.7,
+    "max": 25.7,
+    "n": 2
+   },
+   "regime": {
+    "mid": 0,
+    "max": 0,
+    "n": 1
+   }
+  }
+ },
+ "waiting": {},
+ "closes": 1329,
+ "off": 0,
+ "differs": []
+}

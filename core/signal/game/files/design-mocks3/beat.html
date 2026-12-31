@@ -1,0 +1,106 @@
+<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>비트 팡팡 새 첫 화면</title>
+<style>
+@font-face{font-family:Paperlogy;font-weight:800;src:url(img/Paperlogy-8ExtraBold.woff2)}
+@font-face{font-family:Paperlogy;font-weight:900;src:url(img/Paperlogy-9Black.woff2)}
+@font-face{font-family:PT;font-weight:100 900;src:url(img/Pretendard.woff2)}
+:root{--ink:#1B1530;--cream:#FFF6EA;--pink:#FF4F9A;--teal:#16C7D9;--orange:#FF8A2A;--yellow:#FFD23F}
+*{box-sizing:border-box;margin:0}
+html,body{height:100%;overflow:hidden;background:var(--ink);color:var(--ink);font-family:PT,sans-serif;-webkit-user-select:none;user-select:none;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+button{font:inherit;color:inherit;border:0;background:none;padding:0;cursor:pointer}
+#app{position:fixed;inset:0;overflow:hidden}
+#bg,#bg2{position:absolute;inset:0;background:center bottom/cover no-repeat;transition:opacity .36s}
+header{position:absolute;left:28px;right:28px;top:20px;display:flex;justify-content:space-between;align-items:center;z-index:4}
+.logo{font:900 46px/1 Paperlogy;color:#fff;transform:skewX(-8deg);-webkit-text-stroke:9px var(--ink);paint-order:stroke fill;filter:drop-shadow(4px 4px 0 var(--pink));padding:4px 6px}
+.chips{display:flex;gap:10px}
+.chip{font:800 17px/1 Paperlogy;background:#fff;border:3px solid var(--ink);border-radius:99px;box-shadow:3px 3px 0 var(--ink);height:48px;padding:0 18px;white-space:nowrap}
+.chip b{color:#c98a00}
+button:active{transform:translate(2px,2px)}
+/* 곡 카드 */
+#deck{position:absolute;left:0;right:0;top:92px;height:436px;z-index:3}
+.card{position:absolute;left:50%;top:0;width:880px;height:436px;margin-left:-440px;background:var(--cream);border:4px solid var(--ink);border-radius:26px;box-shadow:9px 9px 0 var(--ink);display:flex;overflow:visible}
+#cover{width:428px;height:428px;flex:none;border-radius:21px 0 0 21px;border-right:4px solid var(--ink);background:center/cover;transition:transform .16s}
+.bdg{position:absolute;left:-16px;top:-14px;font:900 20px/1 Paperlogy;color:#fff;background:var(--pink);border:3px solid var(--ink);border-radius:99px;padding:8px 16px;transform:rotate(-6deg)}
+.side{flex:1;padding:24px 28px 26px;display:flex;flex-direction:column;justify-content:space-between}
+h1{font:900 50px/1.1 Paperlogy;letter-spacing:-.02em;word-break:keep-all}
+.meta{display:flex;align-items:center;justify-content:space-between;font-weight:700;font-size:19px;margin-top:10px}
+.stars{font-size:30px;letter-spacing:2px;color:transparent;-webkit-text-stroke:1.8px var(--ink);line-height:1}
+.lv{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+.lv button{height:108px;border:3px solid var(--ink);border-radius:16px;background:#fff;font:800 17px/1 Paperlogy;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:9px}
+.lv b{font:900 38px/1 Paperlogy}
+.lv .on{background:var(--yellow);box-shadow:0 0 0 3px var(--ink)}
+#go{height:92px;border:4px solid var(--ink);border-radius:20px;background:var(--pink);box-shadow:5px 5px 0 var(--ink);color:#fff;font:900 42px/1 Paperlogy;-webkit-text-stroke:7px var(--ink);paint-order:stroke fill}
+.nb{position:absolute;top:96px;width:196px;text-align:center;color:#fff;font:800 18px/1.2 Paperlogy;-webkit-text-stroke:5px var(--ink);paint-order:stroke fill}
+.nb i{display:block;width:196px;height:196px;border:5px solid #fff;outline:4px solid var(--ink);border-radius:14px;box-shadow:7px 7px 0 4px var(--ink);background:center/cover;margin-bottom:18px}
+#pv{left:26px;transform:rotate(-4deg)}#nx{right:26px;transform:rotate(4deg)}
+/* 밴드: 친구 넷이 곧 단추 */
+#band{position:absolute;left:0;right:0;bottom:0;height:476px;z-index:4;display:grid;grid-template-columns:repeat(4,1fr);padding:0 44px;pointer-events:none}
+.pal{position:relative;pointer-events:auto;height:100%;transform:none!important}
+.pad{position:absolute;left:50%;bottom:30px;width:292px;height:92px;margin-left:-146px;border-radius:50%;background:var(--c);border:4px solid var(--ink);box-shadow:0 10px 0 var(--ink)}
+.pad::after{content:'';position:absolute;inset:12px 34px;border-radius:50%;border:4px solid rgba(255,255,255,.75)}
+.pal img{position:absolute;left:50%;bottom:72px;height:384px;transform:translateX(-50%);transform-origin:50% 100%;filter:drop-shadow(0 0 0 #fff)}
+.pal.b img{animation:bob .488s ease-in-out infinite alternate}
+.pal:nth-child(even) img{animation-delay:-.244s}
+@keyframes bob{to{transform:translateX(-50%) scaleY(.975)}}
+.pal.hit .pad{transform:translateY(8px);box-shadow:0 2px 0 var(--ink)}
+.pal.hit img{animation:hit .3s cubic-bezier(.2,1.6,.4,1)}
+@keyframes hit{0%{transform:translateX(-50%) scale(1.06,.92)}40%{transform:translate(-50%,-26px) scale(.98,1.05)}100%{transform:translateX(-50%)}}
+.name{position:absolute;left:50%;bottom:46px;transform:translateX(-50%);z-index:2;font:900 22px/1 Paperlogy;color:#fff;-webkit-text-stroke:6px var(--ink);paint-order:stroke fill;white-space:nowrap}
+.fly{position:absolute;z-index:6;font:900 60px/1 Paperlogy;-webkit-text-stroke:8px var(--ink);paint-order:stroke fill;pointer-events:none}
+#hint{position:absolute;z-index:6;right:32px;bottom:452px;background:#fff;border:3px solid var(--ink);border-radius:18px;padding:12px 18px;font:800 19px/1.2 Paperlogy;box-shadow:4px 4px 0 var(--ink)}
+#hint::after{content:'';position:absolute;left:34px;bottom:-14px;width:20px;height:20px;background:#fff;border:solid var(--ink);border-width:0 3px 3px 0;transform:rotate(45deg) skew(12deg,12deg)}
+#ver{position:absolute;right:14px;bottom:8px;font-size:13px;color:#fff;opacity:.85;z-index:5}
+.row{display:none}
+@media (max-width:999px){
+ header{left:16px;right:16px;top:12px}.logo{font-size:27px;-webkit-text-stroke-width:7px}.chips{gap:6px}.chip{font-size:14px;height:44px;padding:0 11px}.wide{display:none}
+ #deck{top:68px;height:480px}
+ .card{width:auto;left:16px;right:16px;margin:0;height:auto;display:block;background:none;border:0;box-shadow:none}
+ #cover{width:244px;height:244px;margin:0 auto;border:4px solid var(--ink);outline:5px solid #fff;outline-offset:-9px;border-radius:18px;box-shadow:6px 6px 0 var(--ink)}
+ .bdg{left:62px;top:-8px;font-size:16px;padding:6px 12px}
+ .side{padding:12px 0 0;display:block}
+ h1{font-size:30px;color:#fff;text-align:center;-webkit-text-stroke:7px var(--ink);paint-order:stroke fill}
+ .meta{color:var(--ink);background:#fff;border:3px solid var(--ink);border-radius:99px;width:max-content;font-size:15px;margin:6px auto 12px;padding:5px 14px;justify-content:center;gap:12px}.stars{font-size:19px;-webkit-text-stroke-width:1.4px}
+ .lv{gap:8px}.lv button{height:56px;flex-direction:row;gap:6px;font-size:15px;border-radius:14px}.lv b{font-size:20px}
+ #go{width:100%;height:66px;font-size:32px;margin-top:10px}
+ .row{display:none}
+ .nb{top:62px;width:132px;font-size:0}.nb i{width:132px;height:132px;border-width:4px;outline-width:3px;box-shadow:5px 5px 0 3px var(--ink)}
+ #pv{left:-62px}#nx{right:-62px}
+ #band{height:242px;bottom:58px;padding:0 6px}
+ .pad{width:104px;height:42px;margin-left:-52px;bottom:26px;border-width:3px;box-shadow:0 6px 0 var(--ink)}.pad::after{inset:5px 12px;border-width:3px}
+ .pal img{height:214px;bottom:46px;pointer-events:none}.name{bottom:36px;font-size:16px;-webkit-text-stroke-width:5px}
+ .fly{font-size:38px}
+ #hint{display:none}#ver{right:8px;bottom:4px}
+}
+@media (prefers-reduced-motion:reduce){*{animation:none!important}}
+</style></head><body><div id="app"><div id="bg"></div>
+<header><div class="logo">비트 팡팡</div><div class="chips"><button class="chip" id="today">오늘의 곡</button><button class="chip" id="rnd">뽑기</button><button class="chip" aria-label="별 선물길"><b>★</b> 0</button><button class="chip wide">둘이서</button><button class="chip">설정</button></div></header>
+<section id="deck"><button class="nb" id="pv"><i></i><span></span></button><button class="nb" id="nx"><i></i><span></span></button>
+<div class="card"><div id="cover"></div><span class="bdg">오늘</span><div class="side"><div><h1></h1><div class="meta"><span id="kind"></span><span class="stars">★★★</span></div></div><div class="lv" id="lv"></div><button id="go">시작!</button></div></div></section>
+<div id="hint">우리를 톡톡 쳐 봐!</div>
+<section id="band"></section><div id="ver">비트 팡팡 v2.3 시안</div></div>
+<script>
+const SONGS=[{"id": "twinkle", "title": "반짝반짝 작은 별", "kind": "동요", "speed": "느긋", "stage": "night", "levels": {"kid": 1, "easy": 4, "normal": 6, "hard": 8}, "chord": [523.3, 659.3, 784.0, 1046.5], "cover": "img/cover_twinkle.jpg"}, {"id": "bubble", "title": "뽀글뽀글 바닷속 파티", "kind": "바닷속 동요", "speed": "신나", "stage": "sea", "levels": {"kid": 1, "easy": 4, "normal": 6, "hard": 8}, "chord": [261.6, 329.6, 392.0, 523.3], "cover": "img/cover_bubble.jpg"}, {"id": "ode", "title": "환희의 송가", "kind": "클래식", "speed": "신나", "stage": "march", "levels": {"kid": 1, "easy": 4, "normal": 6, "hard": 8}, "chord": [293.7, 370.0, 440.0, 587.3], "cover": "img/cover_ode.jpg"}, {"id": "star", "title": "별빛 오르골", "kind": "오르골 캐롤", "speed": "느긋", "stage": "night", "levels": {"kid": 1, "easy": 4, "normal": 6, "hard": 8}, "chord": [392.0, 493.9, 587.3, 784.0], "cover": "img/cover_star.jpg"}, {"id": "dino", "title": "쿵쿵 다이노 댄스", "kind": "공룡 댄스", "speed": "신나", "stage": "explore", "levels": {"kid": 2, "easy": 4, "normal": 6, "hard": 8}, "chord": [392.0, 493.9, 587.3, 784.0], "cover": "img/cover_dino.jpg"}, {"id": "cowbell", "title": "징글 카우벨", "kind": "타악기 캐롤", "speed": "느긋", "stage": "snow", "levels": {"kid": 2, "easy": 4, "normal": 6, "hard": 8}, "chord": [261.6, 329.6, 392.0, 523.3], "cover": "img/cover_cowbell.jpg"}, {"id": "funky", "title": "펑키 임금님", "kind": "펑키 캐롤", "speed": "느긋", "stage": "santa", "levels": {"kid": 2, "easy": 5, "normal": 7, "hard": 8}, "chord": [392.0, 493.9, 587.3, 784.0], "cover": "img/cover_funky.jpg"}, {"id": "jungle", "title": "정글 퍼레이드", "kind": "라틴 퍼레이드", "speed": "신나", "stage": "explore", "levels": {"kid": 2, "easy": 5, "normal": 7, "hard": 9}, "chord": [349.2, 440.0, 523.3, 698.5], "cover": "img/cover_jungle.jpg"}, {"id": "sled", "title": "눈썰매 특급", "kind": "썰매 캐롤", "speed": "빨라", "stage": "snow", "levels": {"kid": 2, "easy": 5, "normal": 7, "hard": 9}, "chord": [523.3, 659.3, 784.0, 1046.5], "cover": "img/cover_sled.jpg"}, {"id": "housetop", "title": "지붕 위 산타", "kind": "록 캐롤", "speed": "신나", "stage": "santa", "levels": {"kid": 2, "easy": 5, "normal": 7, "hard": 9}, "chord": [311.1, 392.0, 466.2, 622.3], "cover": "img/cover_housetop.jpg"}, {"id": "mountain", "title": "산속 임금님의 궁전", "kind": "클래식", "speed": "느긋", "stage": "march", "levels": {"kid": 2, "easy": 5, "normal": 7, "hard": 10}, "chord": [440.0, 523.3, 659.3, 880.0], "cover": "img/cover_mountain.jpg"}, {"id": "alice", "title": "도시의 앨리스", "kind": "클럽 댄스", "speed": "신나", "stage": "city", "levels": {"kid": 3, "easy": 5, "normal": 7, "hard": 9}, "chord": [440.0, 523.3, 659.3, 880.0], "cover": "img/cover_alice.jpg"}, {"id": "neon", "title": "네온 대시", "kind": "전자 댄스", "speed": "신나", "stage": "city", "levels": {"kid": 3, "easy": 6, "normal": 8, "hard": 9}, "chord": [392.0, 493.9, 587.3, 784.0], "cover": "img/cover_neon.jpg"}, {"id": "pixel", "title": "픽셀 로켓", "kind": "게임기 록", "speed": "빨라", "stage": "space", "levels": {"kid": 3, "easy": 6, "normal": 8, "hard": 10}, "chord": [440.0, 523.3, 659.3, 880.0], "cover": "img/cover_pixel.jpg"}, {"id": "jingle", "title": "징글벨", "kind": "밴드 캐롤", "speed": "빨라", "stage": "snow", "levels": {"kid": 3, "easy": 6, "normal": 8, "hard": 10}, "chord": [261.6, 329.6, 392.0, 523.3], "cover": "img/cover_jingle.jpg"}];
+const PALS=[['rumi','루미','#FF4F9A'],['koda','코다','#16C7D9'],['tamtam','탐탐','#FF8A2A'],['pico','삐코','#FFD23F']];
+const $=q=>document.querySelector(q);let cur=SONGS.findIndex(s=>s.id==(new URLSearchParams(location.search).get('s')||'alice')),lv='보통',ac;
+const wide=()=>innerWidth>999;
+function draw(){const n=SONGS.length,s=SONGS[cur],p=SONGS[(cur+n-1)%n],x=SONGS[(cur+1)%n];
+ $('#cover').style.backgroundImage=`url(${s.cover})`;$('h1').textContent=s.title;$('#kind').textContent=s.kind+', '+({느긋:'느긋한 빠르기',신나:'신나는 빠르기',빨라:'아주 빨라요'}[s.speed]);
+ $('.bdg').style.display=s.id=='alice'?'':'none';
+ $('#pv i').style.backgroundImage=`url(${p.cover})`;$('#pv span').textContent=p.title;$('#nx i').style.backgroundImage=`url(${x.cover})`;$('#nx span').textContent=x.title;
+ const st=['night','santa','snow'].includes(s.stage)?'night':'city';$('#bg').style.backgroundImage=`url(img/${wide()?'wide':'stage'}_${st}.jpg)`;
+ $('#lv').innerHTML=[['쉬움','kid'],['보통','easy'],['어려움','normal'],['지옥','hard']].map(([k,i])=>`<button class="${k==lv?'on':''}" data-l="${k}">${k}<b>${s.levels[i]}</b></button>`).join('')}
+function tone(f,t=0){ac=ac||new (window.AudioContext||webkitAudioContext)();ac.resume();const o=ac.createOscillator(),g=ac.createGain(),n=ac.currentTime+t;o.type='triangle';o.frequency.value=f;g.gain.setValueAtTime(.28,n);g.gain.exponentialRampToValueAtTime(.001,n+.45);o.connect(g).connect(ac.destination);o.start(n);o.stop(n+.5)}
+$('#band').innerHTML=PALS.map(([k,n,c])=>`<button class="pal b" data-k="${k}" style="--c:${c}" aria-label="${n}, 톡 치면 소리가 나요"><span class="pad"></span><img src="img/${k}_idle.webp" alt=""><span class="name">${n}</span></button>`).join('');
+PALS.forEach(([k])=>['play'].forEach(p=>{new Image().src=`img/${k}_${p}.webp`}));
+const met=new Set;
+document.querySelectorAll('.pal').forEach((el,i)=>el.addEventListener('pointerdown',()=>{const k=PALS[i][0],im=el.querySelector('img');tone((SONGS[cur].chord||[523,659,784,1046])[i]);
+ el.classList.remove('hit');void el.offsetWidth;el.classList.add('hit');im.src=`img/${k}_play.webp`;clearTimeout(el.t);el.t=setTimeout(()=>{el.classList.remove('hit');im.src=`img/${k}_idle.webp`},420);
+ const a=el.getBoundingClientRect(),b=$('#cover').getBoundingClientRect(),f=document.createElement('div');f.className='fly';f.textContent='♪';f.style.color=PALS[i][2];f.style.left=a.left+a.width/2-20+'px';f.style.top=a.top+'px';$('#app').append(f);
+ f.animate([{transform:'none'},{transform:`translate(${b.left+b.width/2-a.left-a.width/2}px,${b.top+b.height/2-a.top}px) scale(.6)`,opacity:.9}],{duration:360,easing:'cubic-bezier(.3,0,.6,1)'}).onfinish=()=>{f.remove();$('#cover').animate([{transform:'scale(1.03)'},{transform:'none'}],{duration:160})};
+ met.add(i);$('#hint').textContent=met.size<4?'좋아, 옆 친구도!':'이제 진짜 한 곡 쳐 볼까?'}));
+$('#lv').onclick=e=>{const b=e.target.closest('button');if(b){lv=b.dataset.l;draw()}};
+const mv=d=>{cur=(cur+d+SONGS.length)%SONGS.length;draw();$('#cover').animate([{transform:`translateX(${d*40}px)`,opacity:.3},{transform:'none',opacity:1}],{duration:240,easing:'ease-out'})};
+$('#pv').onclick=()=>mv(-1);$('#nx').onclick=()=>mv(1);let sx;$('.card').onpointerdown=e=>sx=e.clientX;$('.card').onpointerup=e=>{const d=e.clientX-sx;if(Math.abs(d)>50)mv(d<0?1:-1)};
+$('#rnd').onclick=()=>mv(1+Math.floor(Math.random()*(SONGS.length-1)));$('#today').onclick=()=>{cur=SONGS.findIndex(s=>s.id=='alice');draw()};
+$('#go').onclick=()=>[0,1,2,3].forEach(i=>setTimeout(()=>document.querySelectorAll('.pal')[i].dispatchEvent(new Event('pointerdown')),i*130));
+addEventListener('resize',draw);draw();
+</script></body></html>

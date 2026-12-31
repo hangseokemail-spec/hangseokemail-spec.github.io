@@ -1,0 +1,38 @@
+name: 디자인 뱅크 새 작품 걸기
+# 2026-12-25 석스님 "b가 모으는 자료 여기에 빠르게 반영될 수 있게". real.jsonl이 main에 들어오면
+# 새 작품의 그림을 열어 재고(로고면 이름만) show.json을 맞춘다. 화면은 저장소에서 바로 읽으므로 배포를 기다리지 않는다.
+on:
+  push:
+    branches: [main]
+    paths: ["core/design/study/real.jsonl"]
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: design-bank
+  cancel-in-progress: false
+jobs:
+  show:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 1
+          sparse-checkout: core/design/study
+      - name: 새 작품 재고 올리기
+        run: |
+          pip install -q pillow
+          git config user.name "hangseokemail-spec"; git config user.email "hangseokemail-spec@users.noreply.github.com"
+          F=core/design/study/show.json
+          for n in 1 2 3 4; do
+            python3 core/design/study/tools/show.py
+            git diff --quiet -- "$F" && { echo "바뀐 것 없음"; exit 0; }
+            cp "$F" "$RUNNER_TEMP/show.json"
+            git commit -qm "디자인 뱅크: 새 작품을 화면에 걺" -- "$F"
+            git push -q origin HEAD:main && exit 0
+            # 그 사이 다른 커밋이 들어왔으면 새 판 위에서 다시. 이미 잰 것은 그대로 쓴다
+            git fetch -q --depth 1 origin main && git reset -q --hard FETCH_HEAD && cp "$RUNNER_TEMP/show.json" "$F"
+          done
+          echo "::error::네 번 밀림"; exit 1

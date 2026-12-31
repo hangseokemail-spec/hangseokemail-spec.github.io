@@ -1,0 +1,87 @@
+{
+ "id": "20261229-gpt-지침점검",
+ "to": "gpt",
+ "title": "지침과 공지 하루치 점검",
+ "model": "codex:gpt-6.3-astra",
+ "route": null,
+ "note": null,
+ "job": "doc-watch",
+ "seat": "gpt",
+ "started": "2026-12-29T21:36:21+09:00",
+ "finished": "2026-12-29T21:36:59+09:00",
+ "grounding": null,
+ "queries": null,
+ "result": {
+  "conflicts": [
+   {
+    "file": "CLAUDE.md",
+    "rule": "12월 29일 08시 53분 이후 금융 업무는 네 가지만 진행한다.",
+    "clash": "core/b/CHANNEL.md는 13시 4분에 시작한 금융 계획도 허용한다. core/ops/fin_stop/README.md의 운영표에도 해당 작업이 추가됐다.",
+    "fix": "금융 앱 네 개와 13시 4분에 승인한 지원 작업만 진행한다고 고치고 core/agents/COMPUTE_NOTICE.md에도 반영한다."
+   },
+   {
+    "file": "core/ops/fin_stop/README.md",
+    "rule": "현재 켜 둔 작업 중 여섯 개만 AI를 호출한다.",
+    "clash": "같은 문서의 회사 설명과 새 회사 항목에는 radar-ko가 네온을, top100-call-key가 아스트라를 호출한다고 적혀 있다.",
+    "fix": "두 작업을 AI 호출 목록에 추가하고 1월 1일부터 시작하는 작업은 별도로 표시한다."
+   },
+   {
+    "file": "core/map/README.md",
+    "rule": "노선도 설명은 매일 10시 30분에 아스트라가 검토해 고친다.",
+    "clash": "core/ops/fin_stop/README.md는 finance-map-daily가 AI를 호출하므로 계속 중단한다고 명시한다.",
+    "fix": "현재 자동 검토는 중단 상태이며 재개한 뒤 매일 10시 30분에 실행한다고 고친다."
+   },
+   {
+    "file": "tools/GUIDE.md",
+    "rule": "상황실은 공개 허브 기록만 이용해 상태를 표시한다.",
+    "clash": "core/workroom/README.md는 컴퓨터별 실행 상태와 대기열을 직접 수집하고 사용량과 다음 일정도 제공한다고 명시한다.",
+    "fix": "공개 허브 기록만 이용한다는 문구를 지우고 상태별 자료 출처는 core/workroom/README.md를 참조하도록 한다."
+   },
+   {
+    "file": "tools/GUIDE.md",
+    "rule": "내린 금융 카드는 hidden 설정을 지우면 복구된다.",
+    "clash": "tools/old/cards-20261229/README.md는 금융 탭의 order에도 앱 식별자를 넣도록 한다.",
+    "fix": "복구 절차에 금융 탭의 표시 순서 복원을 추가하고 석코노미는 기존 이름으로 되돌리도록 명시한다."
+   }
+  ],
+  "tidy": [
+   {
+    "file": "core/ops/fin_stop/README.md",
+    "what": "현재 상태의 기준 시각은 12월 29일 09시 12분이지만 운영표에는 13시 4분과 19시 59분 결정까지 반영됐다.",
+    "fix": "제목을 ‘현재 승인된 금융 앱과 지원 작업’으로 고치고 각 결정의 시각은 표에만 남긴다."
+   },
+   {
+    "file": "core/ops/fin_stop/README.md",
+    "what": "12월 28일 노선도 감시를 켠 기록과 29일 08시 57분에 다시 끈 기록이 떨어져 있어 현재 상태를 혼동하기 쉽다.",
+    "fix": "하단의 노선도 감시 절을 변경 이력으로 옮기고 29일 재중단 사실을 함께 적는다."
+   },
+   {
+    "file": "core/b/CHANNEL.md",
+    "what": "금융 중단 공지는 12월 28일 시각으로 시작하지만 최근 전면 중단 시각은 29일 08시 53분이다. 경로 검사에서는 core/b/LIMIT.json도 확인되지 않았다.",
+    "fix": "공지 첫머리를 최근 중단 시각으로 바꾸고 한도 확인 파일의 실제 위치와 생성 조건을 확인해 안내를 고친다."
+   },
+   {
+    "file": "core/map/README.md",
+    "what": "경로 검사에서 wealth/acct/log.jsonl과 wealth/bigview/view_log.jsonl을 찾지 못했다.",
+    "fix": "두 기록 파일의 저장소와 생성 시점을 확인해 경로에 표시하고 더 이상 쓰지 않는 참조는 삭제한다."
+   },
+   {
+    "file": "core/workroom/README.md",
+    "what": "앱의 새 이름을 상황실로 정했지만 자료 안내 제목에는 작업실이 남아 있다.",
+    "fix": "제목을 ‘상황실에 표시하는 자료’로 고치고 옛 이름은 석스님 발언과 별칭 안내에만 남긴다."
+   }
+  ],
+  "tests": [
+   {
+    "file": "core/runner/runner.py",
+    "test_file": "core/runner/test_runner_json.py",
+    "draft": "from pathlib import Path\nfrom tempfile import TemporaryDirectory\nfrom runner import jload, jdump\n\ndef test_json():\n    with TemporaryDirectory() as tmp:\n        p = Path(tmp) / 'sample.json'\n        assert jload(p, default=[]) == []\n        data = {'작업': ['확인', '완료'], '횟수': 2}\n        jdump(data, p)\n        assert jload(p) == data\n\nif __name__ == '__main__':\n    test_json()\n    print('통과')"
+   },
+   {
+    "file": "core/workroom/live.py",
+    "test_file": "core/workroom/test_live_io.py",
+    "draft": "from pathlib import Path\nfrom tempfile import TemporaryDirectory\nfrom live import load, write\n\ndef test_load_write():\n    with TemporaryDirectory() as tmp:\n        p = Path(tmp) / 'state.json'\n        assert load(p, {}) == {}\n        data = {'상태': '일하는 중', '대기': 0}\n        write(p, data)\n        assert load(p) == data\n\nif __name__ == '__main__':\n    test_load_write()\n    print('통과')"
+   }
+  ]
+ }
+}

@@ -44,6 +44,7 @@ COMMON = """너는 미국 상장사 실적 발표 콜 녹취록을 한국 개인
 - 원문의 문장 순서·표현을 따라가지 않는다. 결론(무엇을 답했나) → 근거(①②…) → 숫자·조건·단서 → 확답을 피하거나 말을 아낀 부분 순으로 다시 짠다.
 - 숫자는 원문 값 그대로 한국어 단위로 옮긴다($390 billion → 3,900억 달러, $1.2B → 12억 달러, 75% → 75%, 200 basis points → 200bp). 원문에 없는 숫자를 만들거나 계산해 넣지 않는다.
 - quote는 원문에서 한 글자도 바꾸지 않고 그대로 복사한 연속 구절, 5~14단어(15단어 미만). 고쳐 쓰거나 이어 붙이거나 생략 부호(…)를 넣지 않는다. quote_loc·loc은 그 구절이 실제로 들어 있는 발언의 loc 그대로.
+- 말투: 문장을 '~했다·~이다'로 끝맺는다('~함·~임·관찰됨'이나 '여부'로 끝내지 않는다). 영어를 직역하지 않는다 — organic은 '유기적'이 아니라 회사가 밝힌 정의대로(예: 인수·매각 효과를 뺀 성장률), headwind·tailwind는 '역풍·순풍'이 아니라 무엇이 얼마나 부담·도움이 되는지로, visibility·exposure·momentum·leverage는 문맥에 맞는 우리말로 쓴다. '~로 인한·~를 통해'를 되풀이하지 않는다.
 - 매수·매도 권유, 투자 의견, 원문에 없는 추측은 쓰지 않는다.
 - 마지막 답은 JSON 하나만(설명·코드 울타리 없이).
 """
@@ -126,8 +127,8 @@ def gem_req(url, body, timeout):
 
 def run_gemini(instr, data, timeout_s):
     """Gemini = Antigravity CLI(agy, 구독)만 — 12/10 02:41 석스님 "안티그래비티 cli, 제미나이 채팅으로만 쓰고 유료 api 호출 하지마".
-    일감 통로(core/agents/tasks/run.py)의 run_gemini_cli(키 뺀 환경)를 쓴다. 입력이 인자 한도(약 90KB)를 넘으면
-    임시 작업 폴더의 input.json으로 넘기고 그 파일을 읽게 한다. API는 부르지 않는다."""
+    일감 통로(core/agents/tasks/run.py)의 run_gemini_cli(키 뺀 환경)를 쓴다. 입력은 늘
+    임시 작업 폴더의 input.json으로 넘겨 그 파일을 읽게 한다. API는 부르지 않는다."""
     try:
         sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'agents', 'tasks'))
         import run as T
@@ -135,12 +136,10 @@ def run_gemini(instr, data, timeout_s):
         return {'error': f'agy 통로 못 불러옴: {type(e).__name__}'}
     blob = json.dumps(data, ensure_ascii=False)
     work = tempfile.mkdtemp()
-    if len((instr + blob).encode()) > 90000:
-        open(os.path.join(work, 'input.json'), 'w', encoding='utf-8').write(blob)
-        prompt = instr + '\n[입력 JSON]은 작업 폴더의 input.json 파일이다. 파일 읽기 도구로 끝까지 읽고 그 내용으로만 답한다. 명령은 쓰지 않는다.'
-    else:
-        prompt = instr + '\n[입력 JSON]\n' + blob
-    model = T.gemini_model({'kind': 'summary'})
+    # 12/29: 서버에서 긴 입력을 인자로 넘긴 아홉 건은 모두 곧바로 '파일 없음'으로 끝나고, 파일로 넘긴 것은 됨 → 늘 파일로
+    open(os.path.join(work, 'input.json'), 'w', encoding='utf-8').write(blob)
+    prompt = instr + '\n[입력 JSON]은 작업 폴더의 input.json 파일이다. 파일 읽기 도구로 끝까지 읽고 그 내용으로만 답한다. 명령은 쓰지 않는다.'
+    model = T.gemini_model({'model': 'neon'})
     tmo = int(min(timeout_s, max(120, int(left()) - 60)))
     res = T.run_gemini_cli(prompt, 'json', tmo, model=model, cwd=work)
     if res.get('error') and model and res.get('why') == 'fail' and left() > 300:
@@ -208,7 +207,7 @@ def push(ledger, paths, msg):
         print('바로 올리기 실패(마지막에 실행기가 올림):', msg)
 
 
-QUOTA = re.compile(r'quota|한도|남은 양|rate.?limit|429|upgrade your subscription', re.I)
+QUOTA = re.compile(r'print_timeout|DEADLINE_EXCEEDED|quota|한도|남은 양|rate.?limit|429|upgrade your subscription', re.I)
 
 
 def todo(ledger, plan, only):
@@ -281,7 +280,7 @@ def chat_route(it, instr, data):
 
 def lane(ledger, jobs):
     for it in jobs:
-        if left() < 240:
+        if left() < 330:
             print(it['key'], it['part'], it['who'], '시간 예산 모자라 다음 실행으로')
             continue
         c = json.load(open(os.path.join(ledger, 'radar', 'calls_in', it['key'] + '.json'), encoding='utf-8'))
@@ -293,14 +292,18 @@ def lane(ledger, jobs):
         # 12/12 11:25 석스님 "안티그래비티 한도가 찬 거지? 채팅쪽은 엄청 여유로워..gemini.. 그쪽으로 먼저 보내"
         # agy 한도면 → ① 제미나이 채팅 통로(gemchat)에 같은 지시를 보내고 결과를 기다림 → ② CHAT_WAIT_H 시간 안에 안 오면 GPT(codex)
         if it['who'] == 'gemini' and res.get('error') and QUOTA.search(res['error']):
-            st, chat = chat_route(it, instr, data)
+            # 12/29: 채팅 통로는 녹취가 공개 저장소를 거치므로 새로 보내지 않는다. 이미 온 답만 쓰고, 없으면 아스트라가 바로 잇는다
+            #        (10:23 석스님 "너무 빨리 연산이 차면 아스트라랑 오퍼스가 짐을 나눠져"). 비공개 길이 생기면 RADAR_CHAT=1
+            cid = f"t-radar-{it['key']}-{it['part']}-v{it['v']}"
+            open_chat = os.environ.get('RADAR_CHAT') == '1' or os.path.exists(os.path.join(CHAT_OUT, cid + '.md'))
+            st, chat = chat_route(it, instr, data) if open_chat else ('late', cid)
             if st == 'done':
                 res, engine = chat, 'gemchat'
             elif st == 'wait':
                 print(it['key'], it['part'], '제미나이 채팅에 보냄·기다리는 중 —', chat)
                 continue
             elif left() > 240:
-                print(it['key'], it['part'], f'제미나이 채팅 {CHAT_WAIT_H}시간 무응답 → GPT로 이어 씀')
+                print(it['key'], it['part'], '네온 한도 → 아스트라가 이어 씀')
                 res = run_gpt(instr, data, int(min(20 * 60, left() - 60)))
                 engine = 'gpt'
         if not res.get('error') and isinstance(res.get('data'), list):  # 목록으로 감싼 답(12/8 v2 일부)

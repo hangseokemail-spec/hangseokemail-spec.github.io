@@ -1,0 +1,43 @@
+{
+ "_": "보고서 원본에서 cover.py가 잘못 읽었거나 읽지 못한 평균 주식 수를 공시 주석의 값으로 바로잡은 목록(2026-12-25, 사람이 원문 주소를 확인). 그 보고서(filed)에서 읽은 값에만 덮어쓴다. 다음 보고서부터는 cover.py가 새로 읽는다.",
+ "AJG": {
+  "filed": "2026-11-05",
+  "basic": 256700000,
+  "dil": 259400000,
+  "src": "주당순이익 주석 WeightedAverageNumberOfSharesOutstandingBasic / WeightedAverageNumberOfCommonAndCommonEquivalentSharesOutstanding | https://www.sec.gov/Archives/edgar/data/354190/000162828026070650/ajg-20260930.htm | 희석 평균을 다른 항목 이름으로 적어 cover.py가 읽지 못함"
+ },
+ "AMCR": {
+  "filed": "2026-11-05",
+  "basic": 461900000,
+  "dil": 464600000,
+  "src": "주당순이익 주석 WeightedAverageNumberOfSharesOutstandingBasic / WeightedAverageNumberOfDilutedSharesOutstanding | https://www.sec.gov/Archives/edgar/data/1748790/000174879026000031/amcr-20260930.htm | 기본 평균에 회사가 만든 갈래(자기 주식 선도계약 제외)가 붙어 cover.py가 버림"
+ },
+ "CI": {
+  "filed": "2026-11-05",
+  "basic": 262790000,
+  "dil": 263788000,
+  "src": "주당순이익 주석 WeightedAverageNumberOfSharesIssuedBasic / WeightedAverageNumberOfDilutedSharesOutstanding | https://www.sec.gov/Archives/edgar/data/1739940/000173994026000071/ci-20260930.htm | 기본 평균을 다른 항목 이름으로 적어 cover.py가 읽지 못함"
+ },
+ "EL": {
+  "filed": "2026-11-02",
+  "bal": 362330460,
+  "src": "회사 발표의 기본 평균 주식 수 3억 6,330만 주(자기 주식을 뺀 수) | https://www.elcompanies.com/en/news-and-media/newsroom/press-releases/2026/11-02-2026-110046663 | 재무상태표에서 두 종류 가운데 한 종류만 읽어(1억 1,451만 주), 나머지 종류가 우연히 자기 주식 수와 비슷해 섞인 것으로 잘못 봄. 첫 장의 수 3억 6,233만 주는 평균과 0.3% 차이라 맞음"
+ },
+ "SJM": {
+  "filed": "2026-11-24",
+  "basic": 106900000,
+  "dil": 107300000,
+  "src": "주당순이익 주석 WeightedAverageNumberOfSharesOutstandingBasic / WeightedAverageNumberOfDilutedSharesOutstanding | https://www.sec.gov/Archives/edgar/data/91419/000009141926000111/sjm-20261031.htm | 두 평균에 계산 방식 갈래(TreasuryStockMethodMember)가 붙어 cover.py가 버림"
+ },
+ "XOM": {
+  "filed": "2026-11-02",
+  "basic": 4140000000,
+  "dil": 4140000000,
+  "src": "주당순이익 주석 WeightedAverageNumberOfSharesOutstandingBasic | https://www.sec.gov/Archives/edgar/data/2115436/000211543626000020/xom-20260930.htm | 평균 주식 수는 하나만 적고, 주석에 기본과 희석 주당순이익이 모든 기간에서 같다고 밝힘. 희석분이 없다고 봄"
+ },
+ "BLK": {
+  "filed": "2026-11-04",
+  "out": 154423421,
+  "src": "공시 첫 장 보통주 발행 주식 수 EntityCommonStockSharesOutstanding(CommonStockMember) | https://www.sec.gov/Archives/edgar/data/2012383/000119312526447043/blk-20260930.htm | 첫 장에 보통주 154,423,421주, 바꿀 수 있는 자회사 지분 7,606,927주, 둘을 더한 162,030,348주가 함께 적혀 있는데 cover.py가 셋을 모두 더해 324,060,696주로 읽음"
+ }
+}

@@ -11,7 +11,7 @@
   3) **3일 넘게 이어질 때만**(선생님 11/29 18:03 "한 3일정도 연속으로 정보가 안오면 얘기해") — 거부가 3일째이거나, 키를 쓰는 작업이 3일 넘게 성공이 없으면 허브 core/signal/hq/inbox/에 '급함: 즉시' 편지 → 서버 감시가 신호 수신기를 깨우고,
      수신기가 휴대폰에 한 줄 알림(core/signal/README.md 8절). 공개 요약 core/ops/keyhealth.json(이름·상태·만료일만).
 """
-import datetime as dt, json, os, sys, time, urllib.error, urllib.parse, urllib.request
+import datetime as dt, json, os, re, sys, time, urllib.error, urllib.parse, urllib.request
 from zoneinfo import ZoneInfo
 
 KST = ZoneInfo('Asia/Seoul')
@@ -37,6 +37,7 @@ INFO = {
     'YOUTUBE_API_KEY': ('YouTube Data API 키', 'sudo seoks-secret YOUTUBE_API_KEY', 'console.cloud.google.com > 사용자 인증 정보'),
     'ANTHROPIC_API_KEY': ('Claude API 키', 'sudo seoks-secret ANTHROPIC_API_KEY', 'console.anthropic.com > API Keys'),
     'ANTHROPIC_API_KEY_B': ('Claude API 키(둘째 울트라 계정 — 월 크레딧, 12/8)', 'sudo seoks-secret ANTHROPIC_API_KEY_B', '둘째 계정 claude.ai 설정 > 결제 > API 크레딧에 연결한 Console 조직 > API Keys'),
+    'OPENAI_API_KEY': ('오픈AI API 키', 'sudo seoks-secret OPENAI_API_KEY', 'platform.openai.com/api-keys'),
     'DART_API_KEY': ('DART 오픈API 키', 'sudo seoks-secret DART_API_KEY', 'opendart.fss.or.kr > 인증키 신청·관리'),
     'TOSS': ('토스증권 Open API', 'sudo seoks-secret TOSS_CLIENT_ID · TOSS_CLIENT_SECRET', '토스증권 WTS > 설정 > Open API(허용 IP 3.34.169.45 확인)'),
     'KIWOOM': ('키움증권 REST API(조회 전용)', 'sudo seoks-secret KIWOOM_APP_KEY · KIWOOM_APP_SECRET', 'openapi.kiwoom.com > 앱키 관리(허용 IP 3.34.169.45 확인, 실전)'),
@@ -51,6 +52,9 @@ INFO = {
     'NAVER': ('네이버 검색 API(뉴스·블로그, 앱 「Seoks App」)', 'sudo seoks-secret NAVER_CLIENT_ID · NAVER_CLIENT_SECRET', 'NAVER API HUB(네이버 클라우드 플랫폼 콘솔) > 인증 키 — ID 10자·Secret 40자'),
     'TMDB_API_KEY': ('TMDB API 키(v3, 단골 책방 영상)', 'sudo seoks-secret TMDB_API_KEY', 'themoviedb.org > 설정 > API > API 키(짧은 v3 키)'),
     'KOBIS_API_KEY': ('KOBIS 오픈API 키(영화진흥위원회, 단골 책방 영상)', 'sudo seoks-secret KOBIS_API_KEY', 'kobis.or.kr/kobisopenapi > 키 발급/조회'),
+    'TELEGRAM_BOT_TOKEN': ('텔레그램 봇 토큰(알림·카드)', 'sudo seoks-secret TELEGRAM_BOT_TOKEN', '텔레그램 @BotFather > /mybots > API Token'),
+    'TELEGRAM_HQ': ('텔레그램 봇 토큰(전략실)', 'sudo seoks-secret TELEGRAM_HQ', '텔레그램 @BotFather > /mybots > API Token'),
+    'TIPRANKS_API_KEY': ('TipRanks API 키', 'sudo seoks-secret TIPRANKS_API_KEY', 'TipRanks 계정 > API'),
     'TG': ('텔레그램 세션(Paper 수집)', 'Paper 편집국에 다시 로그인 요청', 'news-data config/tg_session.enc'),
 }
 # 키를 쓰는 서버 작업(연속 실패를 키 문제 후보로 볼 때)
@@ -201,9 +205,37 @@ def c_fred(v):
     return by_status(code), None
 
 
-def c_gemini(v):
-    code, _, _ = http('https://generativelanguage.googleapis.com/v1beta/models?pageSize=1&key=' + urllib.parse.quote(v))
-    return by_status(code), None
+GATE = os.environ.get('SEOKS_AI_GATE', 'http://127.0.0.1:8860')
+
+
+def by_gate():
+    """오픈AI와 구글 키는 서버 AI 통로(core/ai_gate)만 갖고 있다. 통로에 가장 짧은 물음 한 번씩 보내고(둘 합쳐 0.001달러도 안 됨), 통로가 아는 까닭과 풀리는 날을 적는다. 금액은 적지 않는다."""
+    ask = {'OPENAI_API_KEY': ('openai', '/openai/v1/embeddings', 'search', {'model': 'text-embedding-3-small', 'input': '.'}),
+           'GEMINI_API_KEY': ('google', '/google/v1beta/models/gemini-4-hydrogen:generateContent', 'hq', {'contents': [{'role': 'user', 'parts': [{'text': '.'}]}], 'generationConfig': {'maxOutputTokens': 1}})}
+    got = {}
+    for k, (eng, path, app, body) in ask.items():
+        code, _, txt = http(GATE + path, {'content-type': 'application/json', 'x-seoks-app': app}, data=json.dumps(body).encode(), timeout=60)
+        got[k] = (eng, code, txt)
+    _, _, txt = http(GATE + '/status')
+    try:
+        items = json.loads(txt)['items']
+    except (TypeError, ValueError, KeyError):
+        items = []
+    return {k: gate_says(code, txt, [x for x in items if str(x.get('id') or '').startswith(eng)]) for k, (eng, code, txt) in got.items()}
+
+
+def gate_says(code, txt, items):
+    txt = txt.decode('utf-8', 'replace') if isinstance(txt, bytes) else txt or ''
+    if code == 200:
+        return {'status': 'ok', 'expires': None}
+    x = next((x for x in items if x.get('usable') is False), {})
+    why = x.get('note') or ''
+    if not why or '통로 한도' in why or '통로에서 꺼 둠' in txt or '몫을 다 씀' in txt:
+        return {'status': 'err', 'expires': None, 'why': f'통로가 답하지 않음({code})' if not why else why}
+    out = {'status': 'blocked' if '한도' in why else 'bad', 'expires': None, 'why': why}
+    if out['status'] == 'blocked' and x.get('resets'):
+        out['until'] = x['resets'] + 'T09:00+09:00'
+    return out
 
 
 def c_youtube(v):
@@ -237,9 +269,10 @@ def c_anthropic(v):
     low = msg.lower()
     if c2 == 400 and ('credit balance' in low or 'billing' in low):
         return 'bad', '잔액 부족(400 credit)'
-    if c2 == 400 and 'usage limit' in low:
-        # 키는 살아 있고 콘솔 월 상한(석스님이 정한 값)만 찬 것 — 거부가 아님. 공용 통로가 B로 넘기고 다음 달 1일 풀림(12/22)
-        return 'ok', '이번 달 사용 한도 도달 — B 키가 받음(다음 달 풀림)'
+    if month_cap(c2, low):
+        # 키는 살아 있고 콘솔 월 상한(석스님이 정한 값)만 찬 것 — 다시 발급할 일은 아님. 그래도 이 키로는 호출이 안 되니 'blocked'(다음 달 1일까지)로 적는다.
+        # 12/22엔 'ok'로 적어서 12/25 A·B가 둘 다 막혔는데도 keyhealth.json이 둘 다 ok로 보였다(12/25 계정 A 편지 1925)
+        return 'blocked', '이번 달 사용 한도 도달 — 다음 달 1일 풀림'
     if c2 in (401, 403):
         return 'bad', f'보내기 거부({c2}) {typ}'.strip()
     return 'ok', None
@@ -278,6 +311,16 @@ def c_dart(v):
     except ValueError:
         return by_status(code), f'답이 JSON 아님(HTTP {code}) · {shape}'
     return ('ok' if s in ('000', '013', '020') else 'bad' if s in ('010', '011', '012', '901') else 'err'), f'DART 상태 {s} · {shape}'
+
+
+def c_telegram(v):  # 12/24 금융 신선도: 매일 열쇠 확인에 텔레그램이 빠져 있던 것 — getMe 한 번(보내는 것 없음)
+    if not re.match(r'^\d+:[\w-]{30,}$', v):
+        return 'skip', '봇 토큰 모양이 아님(채팅 번호 등) — 확인 안 함'
+    try:
+        code, _h, _b = http(f"https://api.telegram.org/bot{v}/getMe")
+    except Exception:  # noqa
+        return 'err', None
+    return by_status(code, bad_codes=(401, 404)), None
 
 
 def c_toss():
@@ -351,7 +394,7 @@ def run_checks():
             ('YOUTUBE_API_KEY', c_youtube), ('ANTHROPIC_API_KEY', c_anthropic), ('ANTHROPIC_API_KEY_B', c_anthropic),
             ('DART_API_KEY', c_dart), ('DATA_GO_KR_KEY', c_datagokr), ('ALPHAVANTAGE_KEY', c_alphav), ('EQUIBLES_KEY', c_equibles), ('ROIC_KEY', c_roic), ('SEC_UA', c_secua),
             ('TMDB_API_KEY', c_tmdb), ('KOBIS_API_KEY', c_kobis)]
-    ALWAYS = {'ANTHROPIC_API_KEY_B', 'DATA_GO_KR_KEY', 'ALPHAVANTAGE_KEY', 'SEC_UA', 'EQUIBLES_KEY', 'ROIC_KEY'}  # 12/2 새로 받은 키 — 쓰는 작업이 붙기 전에도 확인
+    ALWAYS = {'ANTHROPIC_API_KEY', 'ANTHROPIC_API_KEY_B', 'DATA_GO_KR_KEY', 'ALPHAVANTAGE_KEY', 'SEC_UA', 'EQUIBLES_KEY', 'ROIC_KEY'}  # 12/2 새로 받은 키 — 쓰는 작업이 붙기 전에도 확인
     for name, fn in plan:
         v = (env.get(name) or '').strip()
         if not v or (used is not None and name not in used and name not in ALWAYS):
@@ -373,8 +416,15 @@ def run_checks():
             out[name] = {'status': st, 'expires': None, 'why': exp}
         else:
             out[name] = {'status': st, 'expires': exp}
+        if st == 'blocked':
+            out[name]['until'] = next_month()
         seen_vals[v] = name
         time.sleep(0.3)
+    try:
+        out.update(by_gate())
+    except Exception as e:  # noqa — 통로가 멈춘 것은 outage의 몫
+        print('통로 확인 못 함', type(e).__name__)
+        out['OPENAI_API_KEY'] = out['GEMINI_API_KEY'] = {'status': 'err', 'expires': None, 'why': f'통로 확인 못 함({type(e).__name__})'}
     if env.get('TOSS_CLIENT_ID') and env.get('TOSS_CLIENT_SECRET'):
         try:
             out['TOSS'] = dict(zip(('status', 'expires'), c_toss()))
@@ -406,9 +456,33 @@ def run_checks():
                 out['NAVER'] = {'status': st, 'expires': None, **({'why': why} if why else {})}
             except Exception as e:  # noqa
                 out['NAVER'] = {'status': 'err', 'expires': None, 'why': type(e).__name__}
+    for name in ('TELEGRAM_BOT_TOKEN', 'TELEGRAM_HQ'):
+        v = (env.get(name) or '').strip()
+        if v and v not in seen_vals:
+            try:
+                st, why = c_telegram(v)
+            except Exception as e:  # noqa
+                st, why = 'err', type(e).__name__
+            out[name] = {'status': st, 'expires': None, **({'why': why} if why else {})}
+            seen_vals[v] = name
+    for name in ('TIPRANKS_API_KEY', 'TIPRANKS_KEY'):
+        if (env.get(name) or '').strip():
+            out[name] = {'status': 'skip', 'expires': None, 'why': '공개된 확인 주소가 없어 값이 있는지만 봄 — TipRanks 자료가 비면 확인'}
+            break
     if env.get('ONESIGNAL_KEY') and (used is None or 'ONESIGNAL_KEY' in used):
         out['ONESIGNAL_KEY'] = {'status': 'skip', 'expires': None, 'why': '앱 아이디 없이 확인 길 없음 — 풍향계 알림이 안 오면 확인'}
     return out
+
+
+def month_cap(code, low):
+    """콘솔 월 상한 오류인가. 공용 통로(core/tools/claude_api.py)가 키 소진으로 보는 것과 같은 문구"""
+    return (code == 400 and ('usage limit' in low or 'usage limits' in low)) or (code == 429 and 'spend' in low)
+
+
+def next_month(t=None):
+    # 클로드 한도는 세계 표준시 1일 0시(한국 9시)에 풀린다. 거절 글이 "regain access on <1일> at 00:00 UTC"
+    t = (t or now()).astimezone(dt.timezone.utc)
+    return dt.datetime(t.year + (t.month == 12), t.month % 12 + 1, 1, tzinfo=dt.timezone.utc).astimezone(KST).isoformat(timespec='minutes')
 
 
 def apply_expiry(res):
@@ -469,7 +543,7 @@ def main():
             res[k]['status'] = 'suspect'
     stamp = now()
     pub = {'checked_at': stamp.isoformat(timespec='seconds'), 'about': 'core/runner/keyhealth.py — 키 이름·상태·만료일만(값 없음)',
-           'keys': {k: {x: r[x] for x in ('status', 'expires_kst', 'days_left', 'same_as', 'job_fail', 'why') if r.get(x) is not None}
+           'keys': {k: {x: r[x] for x in ('status', 'expires_kst', 'days_left', 'same_as', 'job_fail', 'why', 'until') if r.get(x) is not None}
                     for k, r in sorted(res.items())}}
     for k, r in sorted(res.items()):
         print(f"{k:22} {r['status']:7} {r.get('expires_kst') or ''} {r.get('days_left', '')} {'; '.join(r.get('job_fail') or [])}")

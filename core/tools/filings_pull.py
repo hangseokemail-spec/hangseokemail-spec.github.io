@@ -28,6 +28,8 @@ import urllib.request
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 HUB = os.path.abspath(os.path.join(HERE, '..', '..'))
+sys.path.insert(0, os.path.join(HUB, 'core', 'data'))
+import once  # noqa: E402
 UNIVERSE = os.path.join(HUB, 'core', 'radar', 'universe.json')
 UA = os.environ.get('SEC_UA') or 'SeoksResearch filings-pull hangseokemail-spec@users.noreply.github.com'
 KST = dt.timezone(dt.timedelta(hours=9))
@@ -44,6 +46,15 @@ def get(url, raw=False):
         b = r.read()
     time.sleep(SLEEP)
     return b if raw else json.loads(b)
+
+
+def shared(url, max_age):
+    """max_age초 안에 feed-sec·earnings-collect가 받은 같은 목록이 있으면 그것을 쓴다."""
+    def direct():
+        b = get(url, raw=True)
+        json.loads(b)
+        return b
+    return json.loads(once.fetch(url, direct, max_age))
 
 
 def to_text(b):
@@ -85,7 +96,7 @@ def _cik_map(cache):
             return json.load(open(cache))
     except OSError:
         pass
-    d = get('https://www.sec.gov/files/company_tickers.json')
+    d = shared('https://www.sec.gov/files/company_tickers.json', 86400)
     m = {v['ticker'].upper(): str(v['cik_str']).zfill(10) for v in d.values()}
     os.makedirs(os.path.dirname(cache), exist_ok=True)
     json.dump(m, open(cache, 'w'))
@@ -105,10 +116,12 @@ def wanted(form, items, tk=None):
     return (form == '8-K' and any(i in (items or '') for i in ITEMS_8K)) or form in FORMS or form in EXTRA_FORMS.get(tk, ())
 
 
-def pull_one(tk, cik, out, since, have, cap):
-    """한 회사 새 공시 받기 → [새 항목]"""
-    sub = get(f'https://data.sec.gov/submissions/CIK{cik}.json')
+def pull_one(tk, cik, out, since, have, cap, times=None):
+    """한 회사 새 공시 받기 → [새 항목]. times를 주면 {접수번호: SEC 접수 시각(UTC)}을 채운다(발표가 장 전인지 뒤인지 가리는 근거, 12/29)"""
+    sub = shared(f'https://data.sec.gov/submissions/CIK{cik}.json', 600)
     r = sub.get('filings', {}).get('recent', {})
+    if times is not None:
+        times.update({a: t for a, t in zip(r.get('accessionNumber', []), r.get('acceptanceDateTime', [])) if t})
     rows = zip(r.get('form', []), r.get('filingDate', []), r.get('accessionNumber', []),
                r.get('items', [''] * len(r.get('form', []))), r.get('primaryDocument', []))
     new = []
@@ -181,9 +194,9 @@ def run(out, since, only=None, cap_total=300, cap_one=6):
         if not cik:
             miss.append(tk)
             continue
-        have = {x['accn'] for x in index.get(tk, [])}
+        have, times = {x['accn'] for x in index.get(tk, [])}, {}
         try:
-            new = pull_one(tk, cik, out, since, have, min(cap_one, cap_total - total))
+            new = pull_one(tk, cik, out, since, have, min(cap_one, cap_total - total), times)
         except Exception as e:  # noqa: BLE001 — 한 회사가 막혀도 나머지는 받는다
             print(f'{tk} 실패 {type(e).__name__}: {e}'[:160])
             continue
@@ -191,6 +204,9 @@ def run(out, since, only=None, cap_total=300, cap_one=6):
             index[tk] = sorted(index.get(tk, []) + new, key=lambda x: x['filed'], reverse=True)
             got += [(tk, x['form'], x['filed']) for x in new]
             total += len(new)
+        for x in index.get(tk, []):
+            if not x.get('accepted') and times.get(x['accn']):
+                x['accepted'] = times[x['accn']]
         if total >= cap_total:
             print(f'이번 회차 상한 {cap_total}건 — 나머지는 다음 회차')
             break

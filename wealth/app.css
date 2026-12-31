@@ -230,6 +230,8 @@ details.dim>summary{color:var(--sub)}details.dim li{opacity:.75}
 .rt tr{break-inside:avoid}
 .rstk{border-top:1px solid var(--line);padding:8px 0;break-inside:avoid}
 .rfoot{margin-top:24px;border-top:1px solid var(--line);padding-top:10px;font-size:11px;color:var(--sub)}
+.report,.report *{word-break:keep-all}.report .rt :is(td,th,td *){overflow-wrap:break-word}.report .rt th{white-space:nowrap}
+@media screen and (max-width:900px){.report .rsec{overflow-x:auto}.report .rt.zebra{min-width:640px}}
 @media(max-width:600px){.report .rt{font-size:12px}.report .rt th,.report .rt td{padding:4px 4px}}
 @page{size:A4 portrait;margin:16mm 13mm 16mm;@bottom-center{content:counter(page) " / " counter(pages);font-size:9pt;color:#777}}
 @media print{

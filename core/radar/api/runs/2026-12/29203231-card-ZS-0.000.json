@@ -1,0 +1,31 @@
+{
+ "at": "2026-12-29T20:32:31+09:00",
+ "app": "radar",
+ "service": "claude_api",
+ "job": "api-card",
+ "target": "2026-09-03-ZS",
+ "usd": 0.0,
+ "sec": 190.6,
+ "tokens_in": 13079,
+ "tokens_out": 218,
+ "tokens": {
+  "in": 4887,
+  "out": 218,
+  "cache_write": 0,
+  "cache_read": 8192
+ },
+ "models": [
+  "gpt-6.3-astra"
+ ],
+ "calls": [
+  {
+   "label": "ZS 병목 판정",
+   "model": "gpt-6.3-astra",
+   "in": 4887,
+   "out": 218,
+   "cache_write": 0,
+   "cache_read": 8192,
+   "usd": 0.0
+  }
+ ]
+}

@@ -2,6 +2,7 @@
 """선점(claim) — 같은 일을 두 세션이 겹쳐 돌지 않게 (O-hq-군살빼기 ③, 2026-12-03).
 
   python3 core/tools/claim.py take <작업키> --by "<누가>" [--ttl 60]   # 0 = 내 차례(선점 푸시함), 1 = 남이 잡고 있음(건너뜀), 5 = 푸시 실패(남이 잡은 것 아님 — 다시 take)
+                                                                        # 6 = 작업 갈래에서 돌림(main에 없는 커밋이 함께 올라가므로 멈춤 — main만 받은 깨끗한 사본에서 다시)
   python3 core/tools/claim.py release <작업키> --by "<누가>" [--force]
   python3 core/tools/claim.py mine <작업키> --by "<누가>"                 # 일하는 도중: 0 = 아직 내 것, 3 = 남이 이어받음(멈춤), 4 = 비었음
   python3 core/tools/claim.py check <작업키>                           # 0 = 비었음(또는 만료), 1 = 잡혀 있음
@@ -123,8 +124,40 @@ def sweep(k, days=2, most=50):
     return out
 
 
+def side_branch():
+    """main이 아닌 갈래에 main에 없는 커밋이 있으면 멈춘다 — 선점은 HEAD를 main으로 올리므로 그 커밋까지 함께 올라간다
+    (12/24 검토 전인 코드가 이렇게 main에 올라감). main이나 origin/main을 따라가는 갈래는 원래 main에 올리는 자리라 그대로 둔다."""
+    if git("symbolic-ref", "-q", "--short", "HEAD", check=False).stdout.strip() == "main":
+        return False
+    if git("rev-parse", "--abbrev-ref", "@{u}", check=False).stdout.strip() == "origin/main":
+        return False
+    git("fetch", "-q", "origin", "main", check=False)
+    n = git("rev-list", "--count", "origin/main..HEAD", check=False).stdout.strip()
+    if n in ("", "0"):
+        return False
+    print(f"멈춤: 이 갈래에 main에 없는 커밋이 {n}개 있어 선점과 함께 main에 올라간다. main만 받은 깨끗한 사본에서 다시:\n"
+          "  git worktree add --detach /tmp/claim origin/main && cd /tmp/claim && python3 core/tools/claim.py …")
+    return True
+
+
+DAILY = re.compile(r"^b-\d{8}-\d{4}-A한도-")
+DAILY_TTL = 90
+
+
+def cap_ttl(k, ttl):
+    """매일 도는 몫(A한도 일감)은 선점을 90분으로 자른다 — 12/25 그록 일감에 23시간이 걸려
+    끊긴 회차인지 하는 중인지 아무도 알 수 없었다. 살아 있는 세션은 30분마다 같은 이름으로 다시 불러 늘린다."""
+    if DAILY.match(safe_key(k)) and ttl > DAILY_TTL:
+        print(f"선점 시간을 {ttl}분에서 {DAILY_TTL}분으로 줄임(매일 도는 몫) — 더 걸리면 30분마다 다시 take")
+        return DAILY_TTL
+    return ttl
+
+
 def take(k, me, ttl, nogit):
+    ttl = cap_ttl(k, ttl)
     if not nogit:
+        if side_branch():
+            return 6
         git("pull", "-q", "--rebase", "origin", "main", check=False)
     c = load(k)
     legacy = os.path.join(DIR, safe_key(k) + ".md.json")   # 옛 '.md' 붙은 선점도 본다
@@ -167,6 +200,8 @@ def take(k, me, ttl, nogit):
 
 def release(k, me, force, nogit):
     if not nogit:
+        if side_branch():
+            return 6
         git("pull", "-q", "--rebase", "origin", "main", check=False)
     c = load(k)
     if not c:

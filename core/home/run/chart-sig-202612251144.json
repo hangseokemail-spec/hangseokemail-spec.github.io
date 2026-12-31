@@ -1,0 +1,9 @@
+{
+ "job": "chart-sig",
+ "why": "after",
+ "slot": "",
+ "changed": [
+  "prices-daily"
+ ],
+ "at": "2026-12-25T11:44:42+09:00"
+}

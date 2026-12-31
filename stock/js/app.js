@@ -2,14 +2,19 @@
 import { $, $$, sheet, settings, saveSettings, applyTheme, toast, store } from './ui/dom.js';
 import { loadUniverse, loadMeta, prefetch } from './core/data.js';
 import { initBacktest } from './views/backtest.js';
+import { initLabFinder } from './views/labfind.js';
+import { initLabBacktest } from './views/labbt.js';
 import { initPlan } from './views/plan.js';
 import { initGoal } from './views/goal.js';
 import { initReport } from './views/report.js';
+import { initRetirePlan } from './views/retireplan.js';
+import { initRetireGoal } from './views/retiregoal.js';
+import { initRetireReport } from './views/retirereport.js';
 import { initAssets } from './views/assets.js';
 import { initFinder } from './views/finder.js';
 import { esc } from './ui/format.js';
 import { APP_VERSION, APP_BUILT, APP_NOTE } from './version.js';
-import { login, signup, backend, setBackendOverride, pingBackend, restoreSession, logout, currentUser, exportVault, importVault, changeCredentials } from './core/auth.js';
+import { login, signup, backend, setBackendOverride, pingBackend, restoreSession, logout, currentUser, exportVault, importVault, changeCredentials, wasMoved } from './core/auth.js';
 
 const TABS = ['assets', 'backtest', 'finder', 'goal', 'plan', 'report'];
 const PRIVATE_TABS = new Set(['assets', 'goal', 'plan', 'report']);
@@ -33,12 +38,12 @@ function show(tab) {
   if (!inited[tab]) {
     inited[tab] = true;
     const el = $(`#view-${tab}`);
-    if (tab === 'backtest') initBacktest(el);
-    if (tab === 'goal') initGoal(el);
-    if (tab === 'plan') initPlan(el);
-    if (tab === 'report') initReport(el);
+    if (tab === 'backtest') (ONLY === 'lab' ? initLabBacktest : initBacktest)(el);
+    if (tab === 'goal') (RETIRE ? initRetireGoal : initGoal)(el);
+    if (tab === 'plan') (RETIRE ? initRetirePlan : initPlan)(el);
+    if (tab === 'report') (RETIRE ? initRetireReport : initReport)(el);
     if (tab === 'assets') initAssets(el);
-    if (tab === 'finder') initFinder(el);
+    if (tab === 'finder') (ONLY === 'lab' ? initLabFinder : initFinder)(el);
   }
   window.dispatchEvent(new CustomEvent('tabshown', { detail: tab }));
   window.scrollTo({ top: 0 });
@@ -110,14 +115,6 @@ function renderAccount() {
       <p class="cap">목표·노후 계획, 내 자산, 백테스트 기록은 이 계정 키로 암호화돼 이 기기에만 저장돼요. 다른 기기로 옮길 때는 설정의 ‘암호화 백업’을 쓰세요.</p>
       <div class="actions"><button class="btn" type="button" data-close>닫기</button><button class="btn primary" type="button" id="lo">로그아웃</button></div>`);
     $('[data-close]', s.root).onclick = s.close;
-  $('#s_cgo', s.root)?.addEventListener('click', async (e) => {
-    const o = $('#s_cr', s.root); e.target.disabled = true; o.textContent = '바꾸는 중…(몇 초 걸려요)';
-    const r = await changeCredentials({ id: $('#s_nid', s.root).value, pw: $('#s_npw', s.root).value, pw2: $('#s_npw2', s.root).value });
-    e.target.disabled = false;
-    if (!r.ok) { o.textContent = r.error; return; }
-    $('#s_npw', s.root).value = $('#s_npw2', s.root).value = '';
-    o.textContent = '✓ 바꿨어요. 다음부터 새 아이디·비밀번호로 로그인하세요.';
-  });
     $('#lo', s.root).onclick = () => logout(true);
   };
 }
@@ -125,6 +122,7 @@ function renderAccount() {
 async function main() {
   const u = await restoreSession();
   if (!u) document.body.classList.add('guest');
+  if (wasMoved()) toast('비밀번호가 바뀌었어요. 새 비밀번호로 다시 로그인해 주세요.');
   if (LAB) { document.body.classList.add('lab'); document.title = '전략 실험실 — 백테스트 · 전략 찾기'; const br = $('.brand'); if (br) br.textContent = '전략 실험실'; }
   if (EMBED) document.body.classList.add('embed');
   if (RETIRE) { document.body.classList.add('retire'); document.title = '노후 설계 — 목표 · 노후 · 리포트'; const br = $('.brand'); if (br) br.textContent = '노후 설계'; }
@@ -187,7 +185,7 @@ function openSettings() {
     <div class="field">기능마다 쓸 모델 <span class="cap" style="display:block;font-weight:400">해석은 빠르고 싼 Sonnet, 결과를 풀어 쓰는 일은 더 깊이 생각하는 Opus가 좋아요</span>
       <div class="grid3 model-grid">${[['parse', '문장 해석·캡처 인식'], ['explain', '백테스트 결과 해석'], ['report', '리포트 요약']].map(([k, l]) => `<label class="field"><span class="cap">${l}</span><select class="input" data-model="${k}">${[['claude-sonnet-5-6', 'Sonnet 5.6 (빠름)'], ['claude-opus-5-6', 'Opus 5.6 (깊음)'], ['claude-haiku-5-5', 'Haiku 5.5 (가벼움)']].map(([m, n]) => `<option value="${m}" ${st.models[k] === m ? 'selected' : ''}>${n}</option>`).join('')}</select></label>`).join('')}</div></div>
     ${currentUser()?.role === 'master' ? `<label class="field">계정 저장소 주소(구글 Apps Script 웹 앱 URL)<input class="input" id="s_backend" placeholder="https://script.google.com/macros/s/…/exec" value="${esc(localStorage.getItem('ss.backendUrl') || '')}"></label><div class="row"><button class="btn small" type="button" id="s_ping">연결 확인</button><span class="cap" id="s_pingr"></span></div><p class="cap">이 주소가 있으면 가입한 계정과 암호화된 개인 데이터를 운영자 구글 드라이브에 저장해, 어느 기기에서든 같은 아이디로 로그인할 수 있어요. 여기 넣은 주소는 이 기기에서만 쓰여요. 모든 기기에 적용하려면 Claude에게 주소를 알려 주세요(저장소에 반영).</p>` : ''}
-    ${currentUser() ? `<details class="field" id="s_cred"><summary>아이디·비밀번호 바꾸기</summary>
+    ${currentUser() ? `<p class="cap"><a href="/password/">비밀번호만 바꾸기</a> — 아이디는 그대로 두고 금융 앱 비밀번호를 한 번에 바꿔요.</p><details class="field" id="s_cred"><summary>아이디·비밀번호 바꾸기</summary>
       <label class="field">새 아이디<input class="input" id="s_nid" autocomplete="username" autocapitalize="none" spellcheck="false" placeholder="영문·숫자 3~20자(소문자로 저장)"></label>
       <label class="field">새 비밀번호<input class="input" id="s_npw" type="password" autocomplete="new-password" placeholder="6자 이상"></label>
       <label class="field">새 비밀번호 확인<input class="input" id="s_npw2" type="password" autocomplete="new-password"></label>
@@ -198,6 +196,14 @@ function openSettings() {
   $$('.seg button', s.root).forEach((b) => b.addEventListener('click', () => { $$('button', b.parentElement).forEach((x) => x.setAttribute('aria-pressed', String(x === b))); }));
   const pressed = (id) => $(`#${id} button[aria-pressed="true"]`, s.root)?.dataset.v;
   $('[data-close]', s.root).onclick = s.close;
+  $('#s_cgo', s.root)?.addEventListener('click', async (e) => {
+    const o = $('#s_cr', s.root); e.target.disabled = true; o.textContent = '바꾸는 중…(몇 초 걸려요)';
+    const r = await changeCredentials({ id: $('#s_nid', s.root).value, pw: $('#s_npw', s.root).value, pw2: $('#s_npw2', s.root).value });
+    e.target.disabled = false;
+    if (!r.ok) { o.textContent = r.error; return; }
+    $('#s_npw', s.root).value = $('#s_npw2', s.root).value = '';
+    o.textContent = '✓ 바꿨어요. 다음부터 새 아이디·비밀번호로 로그인하세요.';
+  });
   $('#s_ping', s.root)?.addEventListener('click', async () => { const u = $('#s_backend', s.root).value.trim(); const o = $('#s_pingr', s.root); o.textContent = '확인 중…'; try { o.textContent = (await pingBackend(u)) ? '✓ 연결됐어요' : '응답이 올바르지 않아요(배포 설정 확인)'; } catch (e) { o.textContent = `연결 실패: ${e.message}`; } });
   $('[data-ok]', s.root).onclick = () => {
     if ($('#s_backend', s.root)) setBackendOverride($('#s_backend', s.root).value.trim());

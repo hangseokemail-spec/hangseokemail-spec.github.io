@@ -1,0 +1,13 @@
+{
+ "job": "pb-live",
+ "why": "cron",
+ "slot": "10:15",
+ "changed": [],
+ "at": "2026-12-25T10:54:27+09:00",
+ "done": "2026-12-25T10:56:00+09:00",
+ "status": "ok",
+ "pushed": true,
+ "where": "home-desktop-knu9eat",
+ "start": "2026-12-25T10:55:53+09:00",
+ "sec": 7
+}

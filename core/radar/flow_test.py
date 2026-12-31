@@ -192,19 +192,28 @@ class Reaction(unittest.TestCase):
 
     def test_bmo_uses_prev_close(self):
         hub = self.hub()
-        amc = build.reaction(hub, 'CVS', '2026-11-04', {})
+        amc = build.reaction(hub, 'CVS', '2026-11-04', {}, 'amc')
         bmo = build.reaction(hub, 'CVS', '2026-11-04', {}, 'bmo')
         self.assertEqual(amc['base_date'], '2026-11-04'); self.assertEqual(amc['d1'], 2.3)
         self.assertEqual(bmo['base_date'], '2026-11-03'); self.assertEqual(bmo['d1'], -12.0); self.assertEqual(bmo['d1_date'], '2026-11-04')
         self.assertEqual(bmo['session'], 'bmo')
+        self.assertNotIn('d1', build.reaction(hub, 'CVS', '2026-11-04', {}))   # 발표 시각을 모르면 반응을 쓰지 않는다
 
     def test_holiday_and_edges(self):
         hub = self.hub()
         r = build.reaction(hub, 'CVS', '2026-11-08', {}, 'bmo')          # 주말 발표 — 발표일 봉이 없으면 직전 종가 그대로
         self.assertEqual(r['base_date'], '2026-11-06')
         self.assertIsNone(build.reaction(hub, 'CVS', '2026-10-01', {}))   # 주가 자료 시작 전
-        last = build.reaction(hub, 'CVS', '2026-11-10', {})
+        last = build.reaction(hub, 'CVS', '2026-11-10', {}, 'amc')
         self.assertTrue(last['d5_partial']); self.assertEqual(last['d1'], last['d5'])
+
+    def test_sec_time(self):
+        d = tempfile.mkdtemp(); led = os.path.join(d, 'l'); os.makedirs(os.path.join(led, 'filings')); os.makedirs(os.path.join(led, 'digest', 'calls'))
+        F = lambda t, filed='2026-10-28': [{'form': '8-K', 'items': '2.02,9.01', 'filed': filed, 'accepted': t}]
+        json.dump({'AA': F('2026-10-28T10:31:05.000Z'), 'BB': F('2026-10-28T20:05:00.000Z'), 'CC': F('2026-10-27T22:10:00.000Z'), 'DD': F('2026-10-28T15:00:00.000Z'), 'EE': F('2026-10-28T20:05:00.000Z')},
+                  open(os.path.join(led, 'filings', 'index.json'), 'w'))
+        json.dump({'sections': 'Good morning'}, open(os.path.join(led, 'digest', 'calls', '2026-10-28-EE.json'), 'w'))
+        self.assertEqual([build.session_of(d, led, t, '2026-10-28')[0] for t in ('AA', 'BB', 'CC', 'DD', 'EE', 'FF')], ['bmo', 'amc', 'bmo', None, None, None])
 
     def test_session_of(self):
         hub, led = tempfile.mkdtemp(), tempfile.mkdtemp()

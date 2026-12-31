@@ -285,7 +285,9 @@ def daily(group='us', only_stale=False, max_new=150, deadline=None, workers=6, o
             P.write_bars(path, merged)
             got = {r['date'] for r in new}
             kept = [r['date'] for r in merged if r['date'] > new[0]['date'] and r['date'] not in got]
-            return s, (merged, changed, full or not old, kept), None, calls
+            was_full = full or not old
+            # 줄 전체를 돌려주면 종목 수만큼 메모리에 쌓여 1.3GB까지 감(12/30 서버가 멈춤) → 뒤에서 쓰는 것만
+            return s, (merged[0]['date'], merged[-1]['date'], len(merged), len(changed), merged[-1:] if was_full else changed[-5:], was_full, kept), None, calls
         except Exception as e:
             return s, None, str(e)[:120], calls
 
@@ -299,15 +301,15 @@ def daily(group='us', only_stale=False, max_new=150, deadline=None, workers=6, o
                     stats['fail'].append(s)
                     e = idx.setdefault(s, {}); e['fail'] = e.get('fail', 0) + 1; e['err'] = err
                 continue
-            merged, changed, was_full, kept = res
+            first, last, rows_n, new_rows, tail, was_full, kept = res
             if kept:
                 stats['kept'][s] = kept
-            stats['ok'] += 1; stats['full'] += int(was_full); stats['rows_new'] += len(changed)
+            stats['ok'] += 1; stats['full'] += int(was_full); stats['rows_new'] += new_rows
             ff = (idx.get(s) or {}).get('full_from')
             if was_full:
                 ff = min(ff or '9999', (u.get(s) or {}).get('from', '2020-01-01'))
-            idx[s] = {'first': merged[0]['date'], 'last': merged[-1]['date'], 'rows': len(merged), 'fetched': stamp, 'src': 'yahoo', 'fail': 0, 'full_from': ff}
-            for r in changed[-5:] if not was_full else merged[-1:]:
+            idx[s] = {'first': first, 'last': last, 'rows': rows_n, 'fetched': stamp, 'src': 'yahoo', 'fail': 0, 'full_from': ff}
+            for r in tail:
                 jw.writerow([s, r['date']] + [r.get(k) if r.get(k) is not None else '' for k in P.COLS[1:]] + ['yahoo', stamp])
     jf.close()
     jsave(idx_p, idx)
@@ -341,11 +343,18 @@ def live(force=False, hub=None, every=30):
         print('장 밖 — 건너뜀'); return None
     u, _ = universe(pool, save=False)
     syms = sorted(s for s, v in u.items() if v.get('live'))
-    got = P.yahoo_spark(syms)
+    got = P.yahoo_spark(syms) if syms else {}
     qp = os.path.join(pool, 'quote.json')
     old = (jload(qp, {}) or {}).get('q', {})
-    q = dict(old); q.update(got)
     stamp = now.isoformat(timespec='seconds')
+    if not got:   # 하나도 못 받았으면 앞 값과 앞 시각을 그대로 둔다(묵은 값에 새 시각이 찍혀 새것처럼 보이던 것 — 편지 20261225-1938)
+        man_p = os.path.join(pool, 'manifest.json')
+        man = jload(man_p, {}) or {}
+        man['live'] = {**(man.get('live') or {}), 'tried': stamp, 'asked': len(syms), 'got': 0}
+        jsave(man_p, man, indent=1)
+        print(f'장중: 0/{len(syms)}종목 — 받은 것이 없어 앞 값과 시각을 그대로 둠')
+        return man['live']
+    q = dict(old); q.update(got)
     jsave(qp, {'at': stamp, 'n': len(got), 'asked': len(syms), 'q': q})
     ch = {s: v for s, v in got.items() if old.get(s, [None])[0] != v[0]}
     if ch:

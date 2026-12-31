@@ -143,7 +143,7 @@ def decide(sig, L, th, today):
               and cm * sg > 0 and abs(cm) >= me / 2 and t * sg >= th['promote_t'])
         if ok:
             return 'ready', f'올림 조건 충족(사건 {n}, 섹터 조정 {cm}%p, t {t}) — GPT·Fable 검토 기록 뒤 표시'
-        if months_between(s0, today) >= 18 and n >= th['shadow_min_events']:
+        if months_between(s0, today) >= 18:                          # 사건이 300건에 못 미쳐도 내린다(XSIG.md 5절 C5)
             return 'retired', f'그림자 18개월에도 올림 조건 미달(사건 {n}, t {t})'
     return None, ''
 

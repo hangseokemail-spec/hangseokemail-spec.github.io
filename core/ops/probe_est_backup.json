@@ -1,0 +1,39 @@
+{
+ "what": "추정치 다음 길 시험",
+ "av": {
+  "n": 1,
+  "err": null,
+  "periods": [
+   "+1q",
+   "+1y",
+   "0q",
+   "0y"
+  ]
+ },
+ "finviz": {
+  "n": 4,
+  "err": null,
+  "cols": {
+   "BRK.B": [
+    "egt",
+    "fpe",
+    "tgt"
+   ],
+   "FOX": [
+    "egt",
+    "fpe",
+    "tgt"
+   ],
+   "MSFT": [
+    "egt",
+    "fpe",
+    "tgt"
+   ],
+   "NVDA": [
+    "egt",
+    "fpe",
+    "tgt"
+   ]
+  }
+ }
+}

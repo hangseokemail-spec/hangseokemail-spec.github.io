@@ -1,7 +1,7 @@
 {
- "name": "AI 연합 작업실",
- "short_name": "작업실",
- "description": "석스님과 AI 동료들의 대화·일을 보는 작업실",
+ "name": "상황실",
+ "short_name": "상황실",
+ "description": "석스님과 AI 동료들의 대화·일을 보는 상황실",
  "start_url": "/workroom/",
  "scope": "/workroom/",
  "display": "standalone",

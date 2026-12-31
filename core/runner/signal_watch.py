@@ -91,6 +91,14 @@ def parse(hub, rel):
         f['_app'] = 'b'
         f['_urgent'] = True
         f['_api'] = bool(re.search(r'^\s*[-*]\s*실행\s*:\s*API', txt, re.M))   # 서버 API 실행기 몫 — B를 헛깨우지 않음(12/19)
+        try:   # 서버 키가 모두 막힌 동안(api_budget.json api_down)은 API 일감도 B가 잡는다. SEC·Finviz가 필요한 것은 집 PC 길(12/25 계정 A 편지 1925)
+            sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'agents'))
+            import api_down
+            f['_down'] = api_down.route(os.path.basename(rel), txt, path=os.path.join(hub, 'core', 'agents', 'api_budget.json')) if f['_api'] else None
+        except Exception:  # noqa: BLE001
+            f['_down'] = None
+        if f['_down'] == 'B':
+            f['_api'] = False
         try:   # 계정 A가 보낸 일감은 「계정 A 업무 이어받기」로 넘김(core/b/a_forward.py, 12/20 10:03 석스님) — B를 깨우지 않음
             sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'b'))
             import a_forward
@@ -219,7 +227,7 @@ def token_val(app, rt):
     return n, None
 
 
-def hq_route(hub, apps, now):
+def hq_route(hub, apps, now, rel=''):
     """hq 편지를 받을 루틴. 계정 A 한도 표시(core/a/LIMIT.json) 중이면 A 신호 수신기 대신 계정 B 실행기(즉시)로 —
     12/20 석스님 "계정 a가 했던 일도 여기서(계정 B 「계정 A 업무 이어받기」) 해야해.. 제한 걸리기 직전이라".
     A 수신기는 한도에 걸리면 깨워도 일을 못 하므로 편지가 묵는다. B 루틴 id가 없거나 한도 표시가 꺼졌으면 원래 길."""
@@ -228,12 +236,25 @@ def hq_route(hub, apps, now):
     try:
         import a_handoff
         on = a_handoff.limit_until(hub, now)
+        if not on and '-안끝남-' not in rel and not a_handoff.b_hold(hub, now):   # B가 못 끝낸 일을 알리는 편지는 A가 본다(초안 PR 합치기)
+            on = a_handoff.letters_until(hub, now)
     except Exception:  # noqa: BLE001
         on = None
     if on and b.get('routine_id'):
         return dict(rt, routine_id=b['routine_id'], token_secret=b.get('token_secret') or 'SIG_TOKEN_b',
                     name='B 실행기(A 한도 대행)', a_limit=True)
     return rt
+
+
+def b_held(hub, now, rel, f=None):
+    """계정 B 쉼 창(core/a/LIMIT.json b_hold, 12/25 석스님) 안이라 미룰 hq·b 편지면 창 끝, 아니면 None. 석스님 편지와 '-안끝남-'은 A가 받는다."""
+    try:
+        import a_handoff
+        f = f or parse(hub, rel)
+        with open(os.path.join(hub, rel), encoding='utf-8') as fh:
+            return a_handoff.hold_letter(hub, now, rel, fh.read(), f.get('급함', ''))
+    except Exception:  # noqa: BLE001 — 판단이 깨지면 원래 길
+        return None
 
 
 # ───────── 부르기 ─────────
@@ -307,6 +328,8 @@ def overdue(hub, now, wakes, late_min=LATE_MIN, apps=None):
         except (OSError, UnicodeDecodeError):
             continue
         w = wakes.get(rel) or {}
+        if box == 'hq' and b_held(hub, now, rel, f):
+            continue
         if f['_handled'] or w.get('n', 0) >= MAX_WAKE or claimed(hub, 'signal-' + os.path.basename(rel), now):
             continue
         if w.get('at') and now - dt.datetime.fromisoformat(w['at']) < dt.timedelta(minutes=AGAIN_MIN if w.get('n', 0) > 1 else late_min):
@@ -485,6 +508,9 @@ def _run(dry, hub, state):
         elif f.get('_fwd'):
             rec.update(status='next-regular', note='A 일감 — 「계정 A 업무 이어받기」로 넘김')
             say('  → 계정 A 일감 — a-takeover로 넘어감, B를 깨우지 않음')
+        elif f.get('_api') and f.get('_down') == '집 PC':
+            rec.update(status='next-regular', note='서버 키 막힘 — SEC·Finviz가 필요해 집 PC Remote Control 길(키 없음)')
+            say('  → 서버 키 막힘·SEC·Finviz 필요 — 집 PC 길, B를 깨우지 않음')
         elif f.get('_api'):
             rec.update(status='next-regular', note="'실행: API' — 서버 API 실행기 몫")
             say("  → '실행: API' 일감 — B를 깨우지 않음")
@@ -507,11 +533,14 @@ def _run(dry, hub, state):
             # 핑퐁 막기(O-hq-18 겹침 규칙 ③): 회신 편지는 '즉시'라 적혀 있어도 다음 정기로(선생님 결정이 든 회신은 급함 칸에 '즉시(선생님)'로)
             rec.update(status='next-regular', note='회신은 다음 정기')
             say("  → 회신 편지라 '다음 정기'로(핑퐁 막기) — 부르지 않음")
+        elif app in ('hq', 'b') and (nb := b_held(hub, now, rel, f)):
+            rec.update(status='deferred', not_before=nb.isoformat(timespec='seconds'), note='계정 B 쉼 창')
+            say(f'  → 계정 B 쉼 창 — {nb:%m-%d %H:%M} 뒤로 미룸')
         elif not f['_urgent']:
             rec['status'] = 'next-regular'
             say('  → 즉시가 아님: 부르지 않고 그 앱 다음 정기 실행이 읽음')
         else:
-            rt = hq_route(hub, apps, now) if app == 'hq' else apps.get(app)
+            rt = hq_route(hub, apps, now, rel) if app == 'hq' else apps.get(app)
             rid = (rt or {}).get('routine_id')
             if not rid and app == 'b':
                 # B 루틴은 석스님이 만들면 id가 채워진다 — 그 전 일감도 나중에 부를 수 있게 끝냄 처리하지 않고 미룸
@@ -644,7 +673,7 @@ def idle():
         sys.exit(1)
     try:
         import a_handoff
-        if a_handoff.plan(hub, now) or a_handoff.auto_check(hub, now) or a_handoff.close_due(hub, now):  # 12/24 창 끝 마무리도 깨움  # 12/20 자동 표시(A 맥박 끊김·다시 옴)도 깨움
+        if a_handoff.plan(hub, now) or a_handoff.auto_check(hub, now) or a_handoff.close_due(hub, now) or a_handoff.unfinished(hub, now):  # 12/24 창 끝 마무리도 깨움  # 12/20 자동 표시(A 맥박 끊김·다시 옴)도 깨움
             sys.exit(1)
     except SystemExit:
         raise

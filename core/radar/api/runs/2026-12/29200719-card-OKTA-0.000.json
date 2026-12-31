@@ -1,0 +1,31 @@
+{
+ "at": "2026-12-29T20:07:19+09:00",
+ "app": "radar",
+ "service": "claude_api",
+ "job": "api-card",
+ "target": "2026-12-01-OKTA",
+ "usd": 0.0,
+ "sec": 123.6,
+ "tokens_in": 12891,
+ "tokens_out": 441,
+ "tokens": {
+  "in": 4699,
+  "out": 441,
+  "cache_write": 0,
+  "cache_read": 8192
+ },
+ "models": [
+  "gpt-6.3-astra"
+ ],
+ "calls": [
+  {
+   "label": "OKTA 병목 판정",
+   "model": "gpt-6.3-astra",
+   "in": 4699,
+   "out": 441,
+   "cache_write": 0,
+   "cache_read": 8192,
+   "usd": 0.0
+  }
+ ]
+}

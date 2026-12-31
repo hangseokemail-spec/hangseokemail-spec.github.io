@@ -54,7 +54,8 @@ class Prompts(unittest.TestCase):
         # 자체 시험이 가짜 AI로 위원 둘과 의장을 부른다 — 부를 때마다 모토를 읽어야 한다
         with mock.patch.object(A, 'motto_guide', side_effect=motto.guide) as g, contextlib.redirect_stdout(io.StringIO()):
             A.selftest()
-        self.assertEqual([c.args for c in g.call_args_list], [('wealth',)] * 3)
+        self.assertGreaterEqual(len(g.call_args_list), 7)      # 구독 셋과 의장, API 둘과 의장
+        self.assertEqual({c.args for c in g.call_args_list}, {('wealth',)})
         src = text('core/wealth/ask_api.py')
         self.assertIn("\" + motto_guide('wealth') + '\\n\\n' + MEMBER_OUT", src)
         self.assertIn("MERGE_SYS + motto_guide('wealth')", src)

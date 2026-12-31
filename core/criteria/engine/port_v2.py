@@ -26,6 +26,7 @@ BEAR_IN, BEAR_OUT = -0.20, -0.10   # final.md 0절 3번 — SPY 총수익 252일
 LIVE_START = '2026-12-21'          # v2 첫 체결일(12/18 판정) — 이날 종가를 1로 두고 그 뒤 수익만 셈
 NEAR = 0.02                        # 배당 확인이 보는 경계 폭(2%p)
 DD_NORMAL, DD_BEAR = -0.30, -0.40  # 헌장 0절 낙폭 한도(평시·대세 하락)
+EPS = 1e-9                         # 경계값 허용 오차 — 78/100−1이 −0.22보다 조금 커 −22% 진입을 놓치던 것(아스트라 12/24 2차)
 
 
 def load(t, px=PX):
@@ -93,6 +94,57 @@ def pick_rotation(held, ranked, up, K, keep_rank):
     return keep
 
 
+def stage_flags(tr, stages, win=252):
+    """v2.1 단계(0~len(stages)): 날마다 그날 종가로 SPY 총수익 ÷ 오늘 포함 252개 고점 − 1. 단계마다 [켜는 값, 끄는 값] 따로 켜고 끔(EPS 허용 오차).
+    research 엔진 core/council/2026-12-24-port-v2-stock100/astra-fix/eng2.py flag()와 같음."""
+    N = len(tr)
+    K = np.zeros(N, int)
+    DDv = np.full(N, np.nan)
+    on = [False] * len(stages)
+    for i in range(N):
+        w = tr[max(0, i - win + 1):i + 1]
+        w = w[~np.isnan(w)]
+        if not len(w) or np.isnan(tr[i]):
+            K[i] = sum(on)
+            continue
+        dd = tr[i] / w.max() - 1
+        DDv[i] = dd
+        for j, (a, b) in enumerate(stages):
+            if not on[j] and dd <= a + EPS:
+                on[j] = True
+            elif on[j] and dd > b + EPS:
+                on[j] = False
+        K[i] = sum(on)
+    return K, DDv
+
+
+def stage_on(tr, stages, i, win=252):
+    """i일 끝에 단계마다 켜져 있나(stage_flags와 같은 길) → [bool]."""
+    on = [False] * len(stages)
+    for j in range(i + 1):
+        w = tr[max(0, j - win + 1):j + 1]
+        w = w[~np.isnan(w)]
+        if not len(w) or np.isnan(tr[j]):
+            continue
+        dd = tr[j] / w.max() - 1
+        for q, (a, b) in enumerate(stages):
+            if not on[q] and dd <= a + EPS:
+                on[q] = True
+            elif on[q] and dd > b + EPS:
+                on[q] = False
+    return on
+
+
+def blend(e, d, f):
+    """(1 − f) × 주식판 + f × 방어판 → 몫 dict(1e-12 아래는 버림)."""
+    out = {}
+    for t, w in e.items():
+        out[t] = out.get(t, 0) + (1 - f) * w
+    for t, w in d.items():
+        out[t] = out.get(t, 0) + f * w
+    return {t: w for t, w in out.items() if w > 1e-12}
+
+
 class Model:
     def __init__(self, cfg, asof=None, px=PX, closed=()):
         pv = cfg
@@ -109,6 +161,12 @@ class Model:
             dates = [d for d in dates if d <= dt.date.fromisoformat(asof)]
         self.D = dates
         N = self.N = len(dates)
+        v21 = pv.get('v21')
+        self.v21 = v21 if (v21 and dates and dates[-1] >= dt.date.fromisoformat(v21['on_from'])) else None
+        if self.v21:   # 평소 주식판 + 하락 단계마다 방어판 1/3(석스님 12/24 카드 두 번, 협의체 12/24~25)
+            gone = set(v21['removed']) | set(v21['defense'])
+            self.EQ = [t for t in self.rot if t not in gone]
+            self.DEF = self.EQ + [t for t in v21['defense']]
         ix = {d: i for i, d in enumerate(dates)}
         self.P, self.R, self.TR, self.missing = {}, {}, {}, []
         self.DIV = {}      # 배당 확인 때 넣어 볼 배당 크기 = 최근 5번 중 가장 큰 배당 ÷ 그날 종가 × 1.5, 적어도 2%
@@ -164,13 +222,13 @@ class Model:
         o[n:] = a[n:] / a[:-n] - 1
         return o
 
-    def check(self, i, held):
-        """점검일 i 종가까지로 → (축 단계, 순위표, 200일선 위 집합, 새 회전 자리, 새 목표 몫)."""
+    def check(self, i, held, rot=None, filler='BIL'):
+        """점검일 i 종가까지로 → (축 단계, 순위표, 200일선 위 집합, 새 회전 자리, 새 목표 몫). rot·filler는 v2.1 두 판용(주식판은 빈자리를 SPY로)."""
         bil12 = self.M[252]['BIL'][i]
         bil12 = 0.0 if np.isnan(bil12) else bil12
         ax = {t: axis_level(self.TR[t][i], self.A200[t][i], self.M[252][t][i], bil12) for t in self.axis}
         elig = []
-        for t in self.rot:
+        for t in (rot if rot is not None else self.rot):
             m3, m6, m12, a = self.M[63][t][i], self.M[126][t][i], self.M[252][t][i], self.A200[t][i]
             if np.isnan(m12) or np.isnan(a) or np.isnan(m3) or np.isnan(m6):
                 continue
@@ -188,10 +246,78 @@ class Model:
         for t in keep:
             new[t] = new.get(t, 0) + slot
         if len(keep) < self.K:
-            new['BIL'] = new.get('BIL', 0) + slot * (self.K - len(keep))
+            new[filler] = new.get(filler, 0) + slot * (self.K - len(keep))
         return ax, elig, up, keep, new, bil12
 
     def run(self, cost=0.0005):
+        if self.v21:
+            return self.run21(cost)
+        return self.run2(cost)
+
+    def run21(self, cost=0.0005):
+        """v2.1 — 두 판(주식판·방어판)을 각자 자리 기억으로 매주 짜고, 단계 k는 날마다 확정 종가로 봄.
+        목표 = (1 − k/n) × 주식판 + (k/n) × 방어판. 점검일(주 마지막 거래일)이나 단계가 바뀐 날 목표가 바뀌면 다음 거래일 종가에 맞춤.
+        단계만 바뀐 날은 두 판을 다시 짜지 않고 지난 점검일 판으로 섞음. 비용은 그날 수익 뒤 자산에 매김(아스트라 12/24 2차)."""
+        N, D = self.N, self.D
+        st = self.v21['stages']
+        n = len(st)
+        self.STAGE, self.SDD = stage_flags(self.TR['SPY'], st)
+        self.CHK = np.zeros(N, bool)
+        i0 = next(i for i, d in enumerate(D) if d >= dt.date.fromisoformat(START))
+        tgt = {'BIL': 1.0}
+        cur = dict(tgt)
+        hE, hD, W, pend = [], [], {}, None
+        rets = np.zeros(N)
+        n_chg = np.zeros(N)
+        self.events, self.boards, self.last = [], {}, None
+        E = Dd = None
+        k_last = None
+        fill = self.v21.get('equity_filler', 'SPY')
+        for i in range(i0, N):
+            rr = sum(w * self.R[t][i] for t, w in cur.items())
+            rets[i] = rr
+            if rr > -1:
+                cur = {t: w * (1 + self.R[t][i]) / (1 + rr) for t, w in cur.items()}
+            if pend is not None:
+                new, k = pend
+                turn = sum(abs(new.get(t, 0) - cur.get(t, 0)) for t in set(new) | set(cur))
+                rets[i] = (1 + rr) * (1 - turn * cost) - 1
+                cur = dict(new)
+                n_chg[i] = k
+                pend = None
+            wk = bool(self.FRI[i])
+            ks = int(self.STAGE[i])
+            sday = (not wk) and E is not None and ks != k_last
+            if not (wk or sday):
+                continue
+            prevE, prevD = list(hE), list(hD)
+            if wk:
+                E = self.check(i, hE, self.EQ, fill)
+                Dd = self.check(i, hD, self.DEF, 'BIL')
+            ax, elig, up, keepE, newE, bil12 = E
+            _, eligD, upD, keepD, newD, _ = Dd
+            new = blend(newE, newD, ks / n)
+            ch = any(abs(new.get(t, 0) - tgt.get(t, 0)) > 1e-9 for t in set(new) | set(tgt))
+            k = max(sum(1 for t in set(new) | set(tgt) if new.get(t, 0) > tgt.get(t, 0) + 1e-9),
+                    sum(1 for t in set(new) | set(tgt) if new.get(t, 0) < tgt.get(t, 0) - 1e-9))   # 권고 수 = 늘리는 자산·줄이는 자산 중 많은 쪽(v2 자리 바꿈 세기와 맞춤)
+            self.CHK[i] = True
+            self.last = dict(i=i, ax=ax, ax_prev=dict(W), elig=elig, eligD=eligD, up=up, upD=upD, held_prev=prevE, held_prev_d=prevD,
+                             keep=list(keepE), keep_d=list(keepD), new=new, newE=dict(newE), newD=dict(newD), stage=ks, stage_prev=k_last,
+                             week=wk, tgt_prev=dict(tgt), cur_before=dict(cur), changed=ch, bil12=bil12)
+            W = dict(ax)
+            self.boards[self.D[i].isoformat()] = {'held': list(keepE), 'held_d': list(keepD), 'ax': {t: ax[t] for t in self.axis}, 'stage': ks}
+            if wk:
+                hE, hD = list(keepE), list(keepD)
+            k_last = ks
+            if ch:
+                pend = (new, k)
+                tgt = new
+                self.events.append((i, k))
+        self.rets, self.n_chg, self.cur, self.tgt, self.held, self.held_d, self.W = rets, n_chg, cur, tgt, hE, hD, W
+        self.FRI_RAW = self.FRI
+        return self
+
+    def run2(self, cost=0.0005):
         """chair_verify.run(K, hold_rank, axw=.8, drift=True, fri=True, only_change=True) 그대로 + 권고 기록."""
         N, D = self.N, self.D
         i0 = next(i for i, d in enumerate(D) if d >= dt.date.fromisoformat(START))
@@ -303,10 +429,20 @@ def state(cfg, asof=None, px=PX, closed=()):
     m = Model(cfg, asof, px, closed).run()
     i = m.N - 1
     day = m.D[i]
-    week_last = m.FRI[i]
+    v21 = m.v21
+    week_last = bool(m.CHK[i]) if v21 else m.FRI[i]   # v2.1: 주 마지막 거래일이거나 단계가 바뀐 날
     L = m.last   # 마지막 점검(오늘이 점검일이면 오늘)
     # 오늘 종가 기준 판(점검일이 아니어도 참고로 계산 — 주문은 점검일에만)
-    ax, elig, up, keep, new, bil12 = m.check(i, m.held if not week_last else L['held_prev'])
+    if v21:
+        nst = len(v21['stages'])
+        ks = int(m.STAGE[i])
+        hE0 = L['held_prev'] if (week_last and L) else m.held
+        hD0 = L['held_prev_d'] if (week_last and L) else m.held_d
+        ax, elig, up, keep, newE, bil12 = m.check(i, hE0, m.EQ, v21.get('equity_filler', 'SPY'))
+        _, eligD, upD, keepD, newD, _ = m.check(i, hD0, m.DEF, 'BIL')
+        new = blend(newE, newD, ks / nst)
+    else:
+        ax, elig, up, keep, new, bil12 = m.check(i, m.held if not week_last else L['held_prev'])
     rank = {t: k + 1 for k, (_, t) in enumerate(elig)}
     score = {t: s for s, t in elig}
     axis = {}
@@ -341,7 +477,17 @@ def state(cfg, asof=None, px=PX, closed=()):
                       '점수 %': round(score[t] * 100, 1) if t in score else None, '순위': rank.get(t),
                       '200일선까지 %': round((m.TR[t][i] / a - 1) * 100, 1) if not np.isnan(a) else None,
                       '200일선(가격 환산)': round(m.price_line(t, i, a), 2) if not np.isnan(a) else None,
-                      '상태': '유지' if (t in keep) else '교체 임박'})
+                      '상태': '유지' if (t in keep) else '교체 임박', **({'판': '주식판'} if v21 else {})})
+    if v21:
+        rankD = {t: k + 1 for k, (_, t) in enumerate(eligD)}
+        scoreD = {t: s_ for s_, t in eligD}
+        for n_, t in enumerate(m.held_d, 1):
+            a = m.A200[t][i]
+            slots.append({'자리': n_, '자산': t, '판': '방어판', '규칙 몫': round(m.tgt.get(t, 0), 4), '흘러간 몫': round(m.cur.get(t, 0), 4),
+                          '점수 %': round(scoreD[t] * 100, 1) if t in scoreD else None, '순위': rankD.get(t),
+                          '200일선까지 %': round((m.TR[t][i] / a - 1) * 100, 1) if not np.isnan(a) else None,
+                          '200일선(가격 환산)': round(m.price_line(t, i, a), 2) if not np.isnan(a) else None,
+                          '상태': '유지' if (t in keepD) else '교체 임박'})
     wait = [{'자산': t, '점수 %': round(s * 100, 1), '순위': rank[t], '200일선 위': t in up,
              '까닭': '자리가 차 있음(유지 순위 버팀)' if t in up else '200일선 아래'} for s, t in elig if t not in m.held][:4]
     # 배당 확인이 볼 순위 경계(점수 %): 유지 = 6·7위 사이, 신규 = 유지 확정을 뺀 자격 후보의 빈자리 수째와 그다음 사이(12/22 B8 — 전엔 늘 3·4위)
@@ -356,9 +502,44 @@ def state(cfg, asof=None, px=PX, closed=()):
     for t, k in div_moves({t: (m.TR[t][i], m.A200[t][i], m.M[252][t][i], bil12) for t in m.axis}, elig,
                           {t: m.TR[t][i] / m.A200[t][i] - 1 for _, t in elig}, prev_held, m.K, m.keep_rank, m.DIV).items():
         look[t] = look.get(t, []) + k
+    if v21:   # 방어판 경계(단계 0이어도 자리 기억이 이어지므로 봄)와 단계 경계(SPY 배당이 단계를 바꿀 수 있음)
+        prev_d = L['held_prev_d'] if (week_last and L) else m.held_d
+        keptD = [t for t in prev_d if t in upD and rankD[t] <= m.keep_rank]
+        freeD = m.K - len(keptD)
+        candsD = [t for _, t in eligD if t in upD and t not in keptD]
+        for t, k in near_assets({}, eligD, keptD, candsD, freeD, m.keep_rank).items():
+            look[t] = look.get(t, []) + [x.replace('경계', '경계(방어판)') for x in k]
+        for t, k in div_moves({}, eligD, {t: m.TR[t][i] / m.A200[t][i] - 1 for _, t in eligD}, prev_d, m.K, m.keep_rank, m.DIV).items():
+            look[t] = look.get(t, []) + [x + '(방어판)' for x in k]
+        sdd = float(m.SDD[i])
+        on_now = stage_on(m.TR['SPY'], v21['stages'], i)
+        on_prev = stage_on(m.TR['SPY'], v21['stages'], i - 1) if i > 0 else [False] * len(v21['stages'])
+        # 켜진 단계는 끄는 값, 꺼진 단계는 켜는 값 — 오늘 판정 앞(어제 끝) 상태와 오늘 상태 둘 다로 봄: 배당이 빠져 막 넘은 선도 잡게(아스트라 12/25 ④)
+        if any(abs(sdd - (b if on else a)) < NEAR for on_x in (on_prev, on_now) for (a, b), on in zip(v21['stages'], on_x)):
+            look['SPY'] = look.get('SPY', []) + ['단계 경계']
     edge['가까운 자산'] = look
     orders = []
-    if week_last and L and L['changed']:
+    if v21 and week_last and L and L['changed']:
+        rk = {t: k + 1 for k, (_, t) in enumerate(L['elig'])}
+        rkD = {t: k + 1 for k, (_, t) in enumerate(L['eligD'])}
+        sp = L['stage_prev']
+        for t in sorted(set(L['tgt_prev']) | set(L['new'])):
+            a0, a1 = L['tgt_prev'].get(t, 0.0), L['new'].get(t, 0.0)
+            if abs(a1 - a0) <= 1e-9:
+                continue
+            why = []
+            if sp is not None and sp != L['stage']:
+                why.append(f"단계 {sp}→{L['stage']}(SPY 252일 고점 대비 {m.SDD[L['i']] * 100:.1f}%)")
+            if t in m.axis:
+                why.append({1.0: '총수익 종가 > 200일선', 0.5: '200일선 아래 · 12개월 총수익 > 단기채', 0.0: '200일선 아래 · 12개월 총수익 ≤ 단기채'}[L['ax'][t]])
+            else:
+                why.append(f"주식판 순위 {rk.get(t, '밖')} · 방어판 순위 {rkD.get(t, '밖')}")
+            orders.append({'prio': 1 if a1 < a0 else 2, 'kind': '몫', 'asset': t, 'act': '덜기' if a1 < a0 else '들기',
+                           'from_w': round(a0, 4), 'to_w': round(a1, 4), 'size': round(abs(a1 - a0) / a0, 2) if a1 < a0 and a0 else round(a1 - a0, 4),
+                           'why': ' · '.join(why)})
+        orders.append({'prio': 3, 'kind': '맞춤', 'asset': '나머지 자리', 'act': '규칙 몫으로 맞춤', 'size': 1.0,
+                       'why': 'v2.1 — 두 판을 단계 몫으로 섞은 한 장 주문표'})
+    if (not v21) and week_last and L and L['changed']:
         prev, new_t = L['held_prev'], L['keep']
         outs = [t for t in prev if t not in new_t]
         ins = [t for t in new_t if t not in prev]
@@ -389,6 +570,7 @@ def state(cfg, asof=None, px=PX, closed=()):
         '① 대세 하락 아닌데 −30% 이하': bool(m._reached(dd1, DD_NORMAL) and not bear_on),
         '② 12개월이 SPY보다 10%p 넘게 뒤짐': bool(m12 is not None and m12 - spy12 < -0.10),
         '③ 1년 권고 40번 초과': bool(n1y is not None and n1y > 40),
+        '④ 대세 하락 중 −40% 이하': bool(m._reached(dd1, DD_BEAR) and bear_on),   # 헌장 대세 하락 한도(12/25 석스님 카드 '−40%로 두기') — 전엔 이력에만 적고 알리지 않음
     }
     p1 = lambda x: None if x is None else round(x * 100, 1)   # noqa: E731
     return {
@@ -399,20 +581,30 @@ def state(cfg, asof=None, px=PX, closed=()):
         '회전': slots,
         '대기 후보': wait,
         '순위표': [{'순위': k + 1, '자산': t, '점수 %': round(s * 100, 1), '200일선 위': t in up} for k, (s, t) in enumerate(elig[:10])],
+        **({'방어판 순위표': [{'순위': k + 1, '자산': t, '점수 %': round(s * 100, 1), '200일선 위': t in upD} for k, (s, t) in enumerate(eligD[:10])]} if v21 else {}),
         '모델 몫': {'규칙': {t: round(w, 4) for t, w in m.tgt.items()}, '흘러간': {t: round(w, 4) for t, w in m.cur.items()},
                   '오늘 종가로 다시 재면': {t: round(w, 4) for t, w in new.items()},
                   '뜻': '규칙 = 마지막 권고 때 맞춘 몫 · 흘러간 = 그 뒤 값이 움직여 바뀐 몫 · 오늘 종가로 다시 재면 = 지금이 점검일이라면(참고, 주문 아님). 보유 아님'},
-        '국면': {'대세 하락(사전 정의)': bear_on, 'SPY 252일 고점 대비 %': round(spy_dd * 100, 1), '낙폭 한도': '−40%' if bear_on else '−30%'},
+        '국면': {'대세 하락(사전 정의)': bear_on, 'SPY 252일 고점 대비 %': round(spy_dd * 100, 1), '낙폭 한도': '−40%' if bear_on else '−30%',
+               **({'단계': ks, '단계 수': nst, '방어판 몫 %': round(ks / nst * 100, 1),
+                   '단계 기준 %': [round(a * 100) for a, _ in v21['stages']], '해제 기준 %': [round(b * 100) for _, b in v21['stages']],
+                   '단계 재는 값 %': round(float(m.SDD[i]) * 100, 1),
+                   '비주식 몫 %': round(sum(w for t, w in m.tgt.items() if t in set(v21['defense']) | {'BIL'}) * 100, 1)} if v21 else {})},
+        '규칙': 'v2.1' if v21 else 'v2',
         '틀릴 조건': {**trip, '실전 시작': LIVE_START, '실전 시작 뒤 모델 낙폭 %': p1(lv['낙폭']), '실전 시작 뒤 고점일': lv['고점일'], '한도 도달 이력': lv['이력'], **({'실전 시작 결측': lv['결측']} if lv.get('결측') else {}),
                   '모델 고점 대비 %': p1(dd), '모델 12개월 %': p1(m12), 'SPY 12개월 %': p1(spy12), '1년 권고 수': n1y,
                   '① 재는 기준': ('실전 시작 뒤 모델 고점(12/24 석스님)' if lv['낙폭'] is not None else '모델 전체 고점(실전 시작 뒤 값이 없어 대신 씀)') + ' — 모델 값, 실제 계좌 아님. 전체 고점 대비는 참고로 함께 실음'},
         '경계': edge,
         '주문': orders,
-        '_sig': {'held': m.held, 'ax': {t: m.W.get(t) for t in m.axis}, 'tgt': {t: round(w, 4) for t, w in m.tgt.items()}},
+        '_sig': {'held': m.held, 'ax': {t: m.W.get(t) for t in m.axis}, 'tgt': {t: round(w, 4) for t, w in m.tgt.items()},
+                 **({'held_d': m.held_d, 'stage': int(m.STAGE[L['i']]) if L else None} if v21 else {})},
         # 판 앞 = 오늘 판정 전 모델 판(점검일이면 지난 점검 뒤 판) — 지난 회차가 알린 '판'과 같아야 함(과거 자료가 바뀌면 길이 달라짐)
         '판 앞': {'held': list(L['held_prev']) if (week_last and L) else list(m.held),
-                 'ax': {t: (L['ax_prev'] if (week_last and L) else m.W).get(t) for t in m.axis}},
-        '판': {'held': list(m.held), 'ax': {t: m.W.get(t) for t in m.axis}},
+                 'ax': {t: (L['ax_prev'] if (week_last and L) else m.W).get(t) for t in m.axis},
+                 **({'held_d': list(L['held_prev_d']) if (week_last and L) else list(m.held_d),
+                     'stage': (L['stage_prev'] if (week_last and L) else (L['stage'] if L else None))} if v21 else {})},
+        '판': {'held': list(m.held), 'ax': {t: m.W.get(t) for t in m.axis},
+               **({'held_d': list(m.held_d), 'stage': L['stage'] if L else None} if v21 else {})},
         '점검일 판': m.boards,
     }
 
@@ -445,18 +637,43 @@ def bil_line(v):
     return f"단기채 {pct(w)}%는 v2 규칙이 낸 몫 — 헌장의 단기채 상한(20·30%)은 적용하지 않음(12/24 석스님)" if w > 0.20 + 1e-9 else ''
 
 
-def order_sheet(s, transition=False):
+def stage_line(v):
+    """v2.1 단계 한 줄 — 단계·방어판 몫·SPY 거리·다음 단계까지(규칙 v2면 빈 줄)."""
+    g = v.get('국면') or {}
+    if v.get('규칙') != 'v2.1' or '단계' not in g:
+        return ''
+    k, n, dd = g['단계'], g['단계 수'], g['단계 재는 값 %']
+    nxt = g['단계 기준 %'][k] if k < n else None
+    tail = f" · 다음 단계 {nxt}%까지 {dd - nxt:.1f}%p" if nxt is not None else ''
+    off = f" · {g['해제 기준 %'][k - 1]}% 위로 오르면 {k}단계 풀림" if k > 0 else ''
+    return f"[단계] {k}/{n} — 방어판 몫 {g['방어판 몫 %']:.0f}% · SPY 252일 고점 대비 {dd}%{tail}{off} · 비주식 {g['비주식 몫 %']:.0f}%"
+
+
+def basis_line(v):
+    if v.get('규칙') == 'v2.1':
+        return '이 표는 확정 종가로 계산(주 마지막 거래일, 또는 단계가 바뀐 날) — 장중·주중 알림과 다를 수 있음.'
+    return '이 표는 주간 규칙(주 마지막 거래일 종가)만으로 계산 — 이번 주에 받은 주중 알림과 다를 수 있음.'
+
+
+def order_sheet(s, mode='일반'):
     """final.md 4절 — 권고 있는 주에만 한 장, 없는 주는 [유지] 한 줄. 전환 주는 권고가 없어도 맞출 몫 표를 냄."""
     v = s['v2']
-    head = f"[포트 v2] {v['asof']} 종가 판정 → {s.get('체결일', '다음 장')} 종가 체결"
-    if transition and not v['주문']:
-        L = [head, '[전환] 이번 주 규칙 변화는 없음 — 계좌를 아래 규칙 몫으로 한 번에 맞춤(v1에서 옮겨 오는 한 번)', '맞출 몫(규칙 값, 매매 권유 아님):']
+    name = '포트 v2.1' if v.get('규칙') == 'v2.1' else '포트 v2'
+    head = f"[{name}] {v['asof']} 종가 판정 → {s.get('체결일', '다음 장')} 종가 체결"
+    if stage_line(v):
+        head += '\n' + stage_line(v)
+    if mode is True:
+        mode = '전환'
+    if mode in ('전환', '맞춤'):
+        # 전환·맞춤 주는 늘 맞출 몫 표 한 장 — 새 규칙으로 다시 돌린 '지난 몫'은 사람이 받은 옛 목표가 아니라 증감이 거꾸로일 수 있어 내지 않음(아스트라 12/25 ⑤)
+        L = [head, '계좌를 아래 규칙 몫으로 한 번에 맞춤 — 표에 없는 규칙 자산(옛 후보 포함)은 0',
+             '맞출 몫(규칙 값, 매매 권유 아님):']
         L += [f"  {t} {pct(w)}" for t, w in sorted(v['모델 몫']['규칙'].items(), key=lambda x: (-x[1], x[0]))]
         if trip_line(v):
             L.append(trip_line(v))
         if bil_line(v):
             L.append(bil_line(v))
-        L.append('이 표는 주간 규칙(주 마지막 거래일 종가)만으로 계산 — 이번 주에 받은 주중 알림과 다를 수 있음.')
+        L.append(basis_line(v))
         L.append('계좌별 수량은 비공개 장부 쪽에서(규칙 밖 종목은 석스님 판단). 과거 시험 숫자는 보장 아님.')
         return '\n'.join(L)
     if not v['주문']:
@@ -469,6 +686,8 @@ def order_sheet(s, transition=False):
             L.append(f"[바꿈] 빈자리(BIL) → {o['asset']} | {o['why']}")
         elif o['kind'] == '축':
             L.append(f"[축] {o['asset']} {o['from_level']} → {o['to_level']} | {o['why']}")
+        elif o['kind'] == '몫':
+            L.append(f"[{o['act']}] {o['asset']} {pct(o['from_w'])} → {pct(o['to_w'])} | {o['why']}")
     L.append('맞춘 뒤 몫(규칙 값, 매매 권유 아님):')
     for t, w in sorted(v['모델 몫']['규칙'].items(), key=lambda x: (-x[1], x[0])):
         L.append(f"  {t} {pct(w)}")
@@ -476,7 +695,7 @@ def order_sheet(s, transition=False):
         L.append(trip_line(v))
     if bil_line(v):
         L.append(bil_line(v))
-    L.append('이 표는 주간 규칙(주 마지막 거래일 종가)만으로 계산 — 이번 주에 받은 주중 알림과 다를 수 있음.')
+    L.append(basis_line(v))
     L.append('계좌별 수량은 비공개 장부 쪽에서. 과거 시험 숫자는 보장 아님.')
     return '\n'.join(L)
 
@@ -558,6 +777,38 @@ def div_moves(axis, elig, over, held, K, keep_rank, size):
     return out
 
 
+def trading_days_between(since, until, closed):
+    """since 다음 날부터 until까지 거래일(주말·휴장 뺌)."""
+    out, d = [], since + dt.timedelta(days=1)
+    while d <= until:
+        if d.weekday() < 5 and d.isoformat() not in closed:
+            out.append(d)
+        d += dt.timedelta(days=1)
+    return out
+
+
+def good_px(p):
+    return isinstance(p, (int, float)) and np.isfinite(p) and p > 0
+
+
+def hole_text(since, holes):
+    return f"{since} 뒤 거래일 종가가 빠진 자산 {len(holes)}개: " + ' · '.join(holes[:5])
+
+
+def holes(cfg, since, until, closed, px=PX):
+    """지난 기준 판 뒤 until까지 거래일마다 원본 종가가 있나(앞 종가로 채운 값 말고) — v2.1은 날마다 봄(아스트라 12/25 ③).
+    → 빠진 자산 목록(빈 목록이면 온전). until 날 자체가 아직 없는 것(늦음)은 따로 셈하지 않음."""
+    names = sorted(set(cfg['rotation']['universe'] + cfg['core']['assets'] + ['BIL', 'SPY']))
+    req = [d for d in trading_days_between(since, until, closed) if d < until]
+    out = []
+    for t in names:
+        m, _ = load(t, px)
+        gone = [d for d in req if not good_px((m or {}).get(d))]
+        if gone:
+            out.append(f"{t} {', '.join(str(x) for x in gone[:3])}")
+    return out
+
+
 def verify(cfg, s_v2, now_utc, closed, px=PX, cross=None, jump=0.20, tol=0.005, since=None):
     """주문표를 내보내도 되나 → (통과, 확인 목록, 막은 까닭 목록). 모르면 막는다.
     cross: {티커: {'d': 'YYYY-MM-DD', 'c': 종가}} 다른 원천(토스 일봉) — 같은 날짜가 있으면 0.5% 안이어야 함.
@@ -582,11 +833,16 @@ def verify(cfg, s_v2, now_utc, closed, px=PX, cross=None, jump=0.20, tol=0.005, 
     if not isinstance(jok, dict):
         jok = {}
     since = dt.date.fromisoformat(since) if isinstance(since, str) else since
+    req = trading_days_between(since, asof, closed) if since else []
+    holes = []
     for t in names:
         m, _ = load(t, px)
         if not m or asof not in m or not m[asof]:
             miss.append(t)
             continue
+        gone = [d for d in req if not good_px(m.get(d))]
+        if gone:
+            holes.append(f"{t} {', '.join(str(x) for x in gone[:3])}")
         prev = [d for d in m if d < asof]
         if prev:
             p0 = m[max(prev)]
@@ -621,6 +877,10 @@ def verify(cfg, s_v2, now_utc, closed, px=PX, cross=None, jump=0.20, tol=0.005, 
         bad.append(f"{asof} 종가 없는 자산 {len(miss)}개: {' '.join(miss[:8])}")
     else:
         ok.append(f"자산 {len(names)}개 모두 {asof} 종가 있음")
+    if holes:
+        bad.append(hole_text(since, holes))
+    elif req:
+        ok.append(f"{since} 뒤 거래일 {len(req)}일 모두 종가 있음")
     if jumps:
         bad.append('하루 20% 넘게 움직인 값(자료 오류 의심): ' + ' · '.join(jumps[:5]))
     if early:
@@ -686,7 +946,7 @@ def div_check(cfg, s_v2, asof, px=PX):
     return bad, note
 
 
-def hold_sheet(asof, bad, nxt):
-    return (f"[포트 v2] {asof} 종가 판정 확인 중 — 아직 사고팔지 마세요\n"
+def hold_sheet(asof, bad, nxt, name='포트 v2'):
+    return (f"[{name}] {asof} 종가 판정 확인 중 — 아직 사고팔지 마세요\n"
             + '\n'.join(f"· {b}" for b in bad)
-            + f"\n확인이 끝나면 주문표를 다시 보냅니다(체결 예정 {nxt} 종가).")
+            + "\n확인이 끝나면 앞서 보낸 주문표가 아직 유효한지와 다음에 할 일을 다시 알립니다.")   # 지키지 못할 체결일 약속은 쓰지 않음(아스트라 4차 2-5)

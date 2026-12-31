@@ -1,0 +1,20 @@
+{
+ "id": "20261226-1345-spx-breadth-cmp",
+ "name": "spx-breadth-cmp",
+ "by": "듀엣 A 편지함 대신(20261225-1140)",
+ "where": "home-desktop-knu9eat",
+ "start": "2026-12-26T13:19:30+09:00",
+ "ok": true,
+ "code": 0,
+ "sec": 65,
+ "tail": [
+  "{\"a50>50\": {\"days\": 999, \"flip_n\": 8, \"flip_2026\": 1, \"mean_gap\": -0.0, \"max_gap\": 2.220000000000006}, \"a50>20\": {\"days\": 999, \"flip_n\": 2, \"flip_2026\": 1, \"mean_gap\": -0.0, \"max_gap\": 2.220000000000006}, \"a50>30\": {\"days\": 999, \"flip_n\": 3, \"flip_2026\": 2, \"mean_gap\": -0.0, \"max_gap\": 2.220000000000006}, \"a200>60\": {\"days\": 999, \"flip_n\": 16, \"flip_2026\": 1, \"mean_gap\": -0.1, \"max_gap\": 1.7600000000000051}, \"m10>0\": {\"days\": 939, \"flip_n\": 14, \"flip_2026\": 4, \"mean_gap\": 0.08, \"max_gap\": 2.5100000000000002}}"
+ ],
+ "paths": [
+  "core/data/audit/spx_breadth_cmp.json"
+ ],
+ "files": [
+  "core\\data\\audit\\spx_breadth_cmp.json"
+ ],
+ "end": "2026-12-26T13:20:35+09:00"
+}

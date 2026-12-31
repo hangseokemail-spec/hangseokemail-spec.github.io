@@ -14,8 +14,24 @@ from pool import pool_root, jload, jsave, _repo_file  # noqa: E402
 TOL = 0.0005
 
 
+_ONE, _TAIL = {}, {}     # 방금 읽은 한 종목의 줄 · 종목마다 끝 열 줄
+
+
+def pool_rows(pool, s):
+    """풀 한 종목의 봉. 같은 종목을 잇달아 두 번 읽지 않는다(12/22 조정가 대조를 붙인 뒤 1분 → 10분, 12/26 시간 초과). 메모리를 아껴 한 종목만 들고 있는다."""
+    if (pool, s) not in _ONE:
+        rows = P.read_bars(os.path.join(pool, 'bars', P.fname(s) + '.csv'))
+        _ONE.clear()
+        _ONE[pool, s] = rows
+        _TAIL[pool, s] = rows[-10:]
+    return _ONE[pool, s]
+
+
 def pool_last(pool, s):
-    rows = P.read_bars(os.path.join(pool, 'bars', P.fname(s) + '.csv'))
+    """(마지막 날, 종가, 끝 열 줄) — 여러 앱이 같은 종목을 보므로 끝 열 줄은 적어 둔다."""
+    if (pool, s) not in _TAIL:
+        pool_rows(pool, s)
+    rows = _TAIL[pool, s]
     return (rows[-1]['date'], rows[-1]['close'], rows) if rows else (None, None, [])
 
 
@@ -41,7 +57,7 @@ def cmp_one(pool, s, app_date, app_close, out):
 
 def cmp_adj(pool, s, app_adj, out):
     """조정가(배당·분할 반영) 대조 — 마지막 날은 늘 종가와 같으므로 60·250·500거래일 앞을 본다(12/22, 판정이 조정가를 씀)."""
-    rows = pool_last(pool, s)[2]
+    rows = pool_rows(pool, s)
     same = [r for r in rows[-520:] if r.get('adjclose') and app_adj.get(r['date'])]
     if len(same) < 61:
         return

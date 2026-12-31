@@ -1,9 +1,0 @@
-{"id": "a-clap", "name": "박수", "cat": "인사·말", "loop": true, "dur": 0.6, "travel": 0, "prop": null, "fx": [{"t": 0, "kind": "spark", "at": "handF"}], "timing": "한 번 0.6초인 큰 박수. 맞닿아 멈춤 0.07초, 벌리기 0.26초, 모으기 0.27초", "point": "맞닿은 자세를 1~2프레임 붙들어야 소리가 들리는 듯하다", "wrong": "손이 닿는 순간이 한 장도 없는 것. 두 손이 스쳐 지나간다", "vary": "열광은 0.3초에 머리 위에서, 예의는 0.7초에 배 앞에서 작게", "seen": "지식", "src": [],
- "keys":[
-  {"t": 0, "n": "맞닿음", "hip": [0, 0.945], "lean": 2, "chest": 0, "head": 2, "armF": [4, 99], "armB": [4, 99], "footF": [0.07, 0, 0], "footB": [-0.09, 0, 0], "sq": 1, "rot": 0, "face": "joy", "ease": "hold"},
-  {"t": 0.12, "n": "붙어 있음", "hip": [0, 0.945], "lean": 2, "chest": 0, "head": 3, "armF": [4, 99], "armB": [4, 99], "footF": [0.07, 0, 0], "footB": [-0.09, 0, 0], "sq": 1, "rot": 0, "face": "joy", "ease": "out"},
-  {"t": 0.34, "n": "벌림", "hip": [0, 0.96], "lean": 0, "chest": 0, "head": -3, "armF": [15, 108], "armB": [7, 73], "footF": [0.07, 0, 0], "footB": [-0.09, 0, 0], "sq": 1, "rot": 0, "face": "joy", "ease": "io"},
-  {"t": 0.55, "n": "가장 넓게", "hip": [0, 0.965], "lean": -1, "chest": 0, "head": -4, "armF": [21, 108], "armB": [11, 58], "footF": [0.07, 0, 0], "footB": [-0.09, 0, 0], "sq": 1, "rot": 0, "face": "joy", "ease": "in"},
-  {"t": 0.85, "n": "모으기", "hip": [0, 0.953], "lean": 2, "chest": 0, "head": 0, "armF": [8, 107], "armB": [3, 89], "footF": [0.07, 0, 0], "footB": [-0.09, 0, 0], "sq": 1, "rot": 0, "face": "joy", "ease": "in"},
-  {"t": 1, "n": "처음으로", "hip": [0, 0.945], "lean": 2, "chest": 0, "head": 2, "armF": [4, 99], "armB": [4, 99], "footF": [0.07, 0, 0], "footB": [-0.09, 0, 0], "sq": 1, "rot": 0, "face": "joy", "ease": "hold"}
- ]}

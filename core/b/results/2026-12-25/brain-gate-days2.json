@@ -1,0 +1,102 @@
+{
+ "cfg": "days2",
+ "label": "날 2",
+ "since": "2025-06-01",
+ "until": "2026-03-22",
+ "step": 6,
+ "sec": 601,
+ "tests": [
+  {
+   "day": "2025-07-07",
+   "key": "dram:ddr5_16gb_spot~px:MU",
+   "srcs": [
+    "comove"
+   ],
+   "basket": false
+  },
+  {
+   "day": "2025-09-11",
+   "key": "dram:ddr5_16gb_spot~px:MU",
+   "srcs": [
+    "comove"
+   ],
+   "basket": false
+  },
+  {
+   "day": "2025-10-05",
+   "key": "dram:ddr5_16gb_spot>px:MU",
+   "srcs": [
+    "surprise"
+   ],
+   "basket": false
+  },
+  {
+   "day": "2025-10-05",
+   "key": "px:MU>dram:ddr5_16gb_spot",
+   "srcs": [
+    "surprise"
+   ],
+   "basket": false
+  },
+  {
+   "day": "2025-10-11",
+   "key": "dram:ddr5_16gb_spot>px:TSM",
+   "srcs": [
+    "surprise"
+   ],
+   "basket": false
+  },
+  {
+   "day": "2025-11-04",
+   "key": "dram:ddr5_16gb_spot>px:MU",
+   "srcs": [
+    "surprise"
+   ],
+   "basket": false
+  },
+  {
+   "day": "2025-11-10",
+   "key": "px:MU>dram:ddr5_16gb_spot",
+   "srcs": [
+    "surprise"
+   ],
+   "basket": false
+  },
+  {
+   "day": "2025-11-22",
+   "key": "px:NVDA~px:TSM",
+   "srcs": [
+    "comove"
+   ],
+   "basket": false
+  },
+  {
+   "day": "2025-11-28",
+   "key": "px:SMH~px:TSM",
+   "srcs": [
+    "comove"
+   ],
+   "basket": true
+  },
+  {
+   "day": "2026-02-08",
+   "key": "px:MU>px:TSM",
+   "srcs": [
+    "surprise"
+   ],
+   "basket": false
+  },
+  {
+   "day": "2026-02-08",
+   "key": "px:MU>px:NVDA",
+   "srcs": [
+    "surprise"
+   ],
+   "basket": false
+  }
+ ],
+ "passed": [],
+ "errors": [],
+ "n_errors": 0,
+ "partial": true
+}

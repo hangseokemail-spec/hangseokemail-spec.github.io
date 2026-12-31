@@ -1,0 +1,129 @@
+# gate 2026-12-25 15:20:41
+
+## chrome 1 rc=0 5.5초
+[out]
+chrome 창 1개 모두 4.9초
+  브라우저 켜기: 1번 · 평균 611 · 최대 611
+  창 만들기: 1번 · 평균 18 · 최대 18
+  허브 파일 KB: 63번 · 평균 67 · 최대 1371
+  글꼴 있던 것: 38번 · 평균 0 · 최대 0
+  열기: 1번 · 평균 435 · 최대 435
+  가라앉기: 1번 · 평균 1486 · 최대 1486
+  아무것도 안 묻기: 1번 · 평균 15 · 최대 15
+  훑기: 3번 · 평균 48 · 최대 53
+  사진: 3번 · 평균 64 · 최대 97
+  탭 누르기: 3번 · 평균 9 · 최대 18
+  누른 뒤 가라앉기: 3번 · 평균 411 · 최대 476
+  닫기: 1번 · 평균 20 · 최대 20
+
+[err]
+
+
+## chrome 4 rc=0 5.9초
+[out]
+chrome 창 4개 모두 5.5초
+  브라우저 켜기: 1번 · 평균 423 · 최대 423
+  창 만들기: 4번 · 평균 79 · 최대 79
+  허브 파일 KB: 229번 · 평균 55 · 최대 1371
+  글꼴 있던 것: 151번 · 평균 0 · 최대 0
+  열기: 4번 · 평균 759 · 최대 837
+  가라앉기: 4번 · 평균 573 · 최대 1279
+  아무것도 안 묻기: 4번 · 평균 17 · 최대 53
+  훑기: 12번 · 평균 70 · 최대 187
+  사진: 12번 · 평균 94 · 최대 241
+  탭 누르기: 12번 · 평균 16 · 최대 32
+  누른 뒤 가라앉기: 12번 · 평균 488 · 최대 858
+  닫기: 4번 · 평균 17 · 최대 26
+
+[err]
+
+
+## chrome-nogpu 4 rc=0 5.2초
+[out]
+chrome-nogpu 창 4개 모두 4.9초
+  브라우저 켜기: 1번 · 평균 351 · 최대 351
+  창 만들기: 4번 · 평균 49 · 최대 49
+  허브 파일 KB: 229번 · 평균 55 · 최대 1371
+  글꼴 있던 것: 151번 · 평균 0 · 최대 0
+  열기: 4번 · 평균 545 · 최대 626
+  가라앉기: 4번 · 평균 563 · 최대 1119
+  아무것도 안 묻기: 4번 · 평균 37 · 최대 140
+  훑기: 12번 · 평균 64 · 최대 186
+  사진: 12번 · 평균 65 · 최대 117
+  탭 누르기: 12번 · 평균 10 · 최대 27
+  누른 뒤 가라앉기: 12번 · 평균 524 · 최대 748
+  닫기: 4번 · 평균 14 · 최대 25
+
+[err]
+
+
+## webkit 4 rc=0 7.5초
+[out]
+webkit 창 4개 모두 7.2초
+  브라우저 켜기: 1번 · 평균 368 · 최대 368
+  창 만들기: 4번 · 평균 44 · 최대 44
+  허브 파일 KB: 229번 · 평균 55 · 최대 1371
+  글꼴 있던 것: 151번 · 평균 0 · 최대 0
+  열기: 4번 · 평균 371 · 최대 429
+  가라앉기: 4번 · 평균 997 · 최대 2047
+  아무것도 안 묻기: 4번 · 평균 3 · 최대 6
+  훑기: 12번 · 평균 295 · 최대 911
+  사진: 12번 · 평균 223 · 최대 838
+  탭 누르기: 12번 · 평균 12 · 최대 28
+  누른 뒤 가라앉기: 12번 · 평균 738 · 최대 1509
+  닫기: 4번 · 평균 8 · 최대 10
+
+[err]
+
+out-fast\map\map-chromium.log 14:46:18 # 화면 검사 크롬 · 39번 열어 화면 19장 · 286초
+
+## 금융 앱 노선도 (map) 통과, 화면 19장
+
+
+## 탭마다의 세로 길이(px)
+휴대폰은 길이를 견주지 않고 탭 줄의 자리와 빈칸만 본다. 괄호는 가장 큰 빈칸이 화면 한 장에서 차지하는 몫.
+
+통과
+그림 모음을 못 만듦 page.goto: net::ERR_INVALID_URL at file://C:%5CUsers%5Cuser%5Cseoks-hq%5Cgate%5Cout-fast%5Cmap%5Cmap
+
+out-fast\map\map-webkit.log 14:48:12 # 화면 검사 사파리 엔진 · 39번 열어 화면 19장 · 386초
+
+## 금융 앱 노선도 (map) 통과, 화면 19장
+
+
+## 탭마다의 세로 길이(px)
+휴대폰은 길이를 견주지 않고 탭 줄의 자리와 빈칸만 본다. 괄호는 가장 큰 빈칸이 화면 한 장에서 차지하는 몫.
+
+통과
+그림 모음을 못 만듦 page.goto: Protocol error (Playwright.navigate): Cannot navigate to invalid URL
+Call log:
+[2m  - na
+
+out-pr\brief\brief-chromium-1.log 15:18:03 도우-2540 2540×910: Front 894(8%) · 핫이슈 894(2%) · Brief 894 · Desk 894 · 실적 894 · Active ETF 894 · Chart 888(23%) · Model Port 894
+
+없는 파일: /chart/data/t/BORR.json, /ta/data/t/BORR.json
+
+통과
+그림 모음을 못 만듦 page.goto: net::ERR_INVALID_URL at file://C:%5CUsers%5Cuser%5Cseoks-hq%5Cgate%5Cout-pr%5Cbrief%5Cbri
+
+out-pr\brief\brief-chromium-2.log 15:17:33 %) · Model Port 3071
+- 석스 브리프 윈도우-2560 2560×1300: Front 1284(9%) · 핫이슈 1284(11%) · Brief 1284 · Desk 1284(22%) · 실적 1284(11%) · Active ETF 111(95%) · Chart 111(95%) · Model Port 1284
+
+통과
+그림 모음을 못 만듦 page.goto: net::ERR_INVALID_URL at file://C:%5CUsers%5Cuser%5Cseoks-hq%5Cgate%5Cout-pr%5Cbrief%5Cbri
+
+out-pr\brief\brief-chromium-3.log 15:17:58 ctive ETF 2159 · Chart 164(90%) · Model Port 3223
+- 석스 브리프 윈도우-낮음 1536×700: Front 684 · 핫이슈 814(3%) · Brief 814 · Desk 814 · 실적 814 · Active ETF 814 · Chart 111(90%) · Model Port 814
+
+통과
+그림 모음을 못 만듦 page.goto: net::ERR_INVALID_URL at file://C:%5CUsers%5Cuser%5Cseoks-hq%5Cgate%5Cout-pr%5Cbrief%5Cbri
+
+out-pr\brief\brief-chromium-4.log 15:21:00  · Active ETF 2131 · Chart 2990 · Model Port 3001
+- 석스 브리프 윈도우-작음 1366×620: Front 604(11%) · 핫이슈 814(3%) · Brief 814 · Desk 814 · 실적 814 · Active ETF 814 · Chart 808 · Model Port 814
+
+통과
+그림 모음을 못 만듦 page.goto: net::ERR_INVALID_URL at file://C:%5CUsers%5Cuser%5Cseoks-hq%5Cgate%5Cout-pr%5Cbrief%5Cbri
+
+out-pr\brief\brief-chromium-5.log 15:17:58 
+out-pr\brief\brief-chromium-6.log 15:18:03 
+out-pr\brief\brief-webkit-1.log 15:21:02 

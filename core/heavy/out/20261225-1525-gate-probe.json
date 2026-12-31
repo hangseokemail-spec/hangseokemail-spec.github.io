@@ -1,0 +1,20 @@
+{
+ "id": "20261225-1525-gate-probe",
+ "name": "home_probe",
+ "by": "a-takeover",
+ "where": "home-desktop-knu9eat",
+ "start": "2026-12-25T15:20:40+09:00",
+ "ok": true,
+ "code": 0,
+ "sec": 25,
+ "tail": [
+  "probe 끝 20261225-1525-gate-probe"
+ ],
+ "paths": [
+  "core/home/probe_out"
+ ],
+ "files": [
+  "core\\home\\probe_out\\20261225-1525-gate-probe.txt"
+ ],
+ "end": "2026-12-25T15:21:05+09:00"
+}

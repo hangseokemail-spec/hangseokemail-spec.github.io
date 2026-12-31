@@ -1,0 +1,40 @@
+{
+ "at": "2026-12-30T10:16:08+09:00",
+ "app": "radar",
+ "service": "claude_api",
+ "job": "api-card",
+ "target": "2026-12-17-LEN",
+ "usd": 0.0,
+ "sec": 222.3,
+ "tokens_in": 35904,
+ "tokens_out": 2554,
+ "tokens": {
+  "in": 27712,
+  "out": 2554,
+  "cache_write": 0,
+  "cache_read": 8192
+ },
+ "models": [
+  "gpt-6.3-astra"
+ ],
+ "calls": [
+  {
+   "label": "LEN 추출",
+   "model": "gpt-6.3-astra",
+   "in": 14704,
+   "out": 2394,
+   "cache_write": 0,
+   "cache_read": 8192,
+   "usd": 0.0
+  },
+  {
+   "label": "LEN 병목 판정",
+   "model": "gpt-6.3-astra",
+   "in": 13008,
+   "out": 160,
+   "cache_write": 0,
+   "cache_read": 0,
+   "usd": 0.0
+  }
+ ]
+}

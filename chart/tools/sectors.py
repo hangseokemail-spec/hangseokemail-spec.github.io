@@ -14,7 +14,7 @@ def load_px(px_dir, t):
     p = os.path.join(px_dir, t.replace("^", "") + ".csv")
     if not os.path.exists(p): return None
     try:
-        df = pd.read_csv(p)
+        df = pd.read_csv(p, usecols=lambda c: c in ("ts", "adjclose"))   # 쓰는 칸만 읽는다(12/24)
     except Exception:
         return None
     if "ts" not in df or "adjclose" not in df: return None
@@ -74,13 +74,25 @@ def hilo(px_dir):
     return {"asof": str(asof.date()) if asof is not None else None, "list": out}
 
 
+def put(name, d):
+    """지금 파일보다 옛 기준일이면 쓰지 않는다(12/26 — 옛 시세 캐시를 가진 PC가 돌아 12/24 자료를 12/23으로 되돌림)."""
+    p = os.path.join(ROOT, "data", name)
+    try:
+        cur = json.load(open(p)).get("asof") or ""
+    except (OSError, ValueError):
+        cur = ""
+    if (d["asof"] or "") < cur:
+        print(name, "그대로 둠 — 받은 시세가 더 옛것:", d["asof"], "<", cur)
+        return False
+    json.dump(d, open(p, "w"), ensure_ascii=False, separators=(",", ":"))
+    return True
+
+
 def build(px_dir):
     S = sectors(px_dir)
-    if len(S["list"]) > 5:
-        json.dump(S, open(os.path.join(ROOT, "data", "sectors.json"), "w"), ensure_ascii=False, separators=(",", ":"))
+    if len(S["list"]) > 5: put("sectors.json", S)
     H = hilo(px_dir)
-    if len(H["list"]) > 100:
-        json.dump(H, open(os.path.join(ROOT, "data", "hilo.json"), "w"), ensure_ascii=False, separators=(",", ":"))
+    if len(H["list"]) > 100: put("hilo.json", H)
     print("섹터", len(S["list"]), "· 52주 고저", len(H["list"]), "·", S["asof"])
     return S, H
 

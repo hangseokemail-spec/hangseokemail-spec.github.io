@@ -1,0 +1,40 @@
+{
+ "changed": [
+  {
+   "card": "cl:2026-12-25:memory-lta-break-point",
+   "title": "2027년 D램 공급 과잉 전망…계약 파기보다 납기 연기 위험이 먼저",
+   "was_rank": 1,
+   "now_rank": 1,
+   "changes": [
+    "결론 바뀜 — meaning 결론 문단"
+   ],
+   "sentences": []
+  },
+  {
+   "card": "cl:2026-12-25:us-close-1224-seven-week-high",
+   "title": "",
+   "changes": [
+    "기댄 근거 id가 합본에도 없음 — 근거 id 또는 그 문장 확인"
+   ],
+   "sentences": []
+  },
+  {
+   "card": "cl:2026-12-25:gdpnow-halved-078",
+   "title": "",
+   "changes": [
+    "기댄 근거 id가 합본에도 없음 — 근거 id 또는 그 문장 확인"
+   ],
+   "sentences": []
+  },
+  {
+   "card": "cl:2026-12-25:double-tightening-debate",
+   "title": "",
+   "changes": [
+    "기댄 근거 id가 합본에도 없음 — 근거 id 또는 그 문장 확인"
+   ],
+   "sentences": []
+  }
+ ],
+ "n": 4,
+ "_설명": "바뀐 것만 편집장이 07:50 안에 그 문장(sentences i — meaning.why를 문장으로 나눈 번호)만 고침. 발행 08:30 그대로"
+}

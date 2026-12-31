@@ -133,6 +133,29 @@ def main():
         doc['yahoo_kr_late_sec'] = {k: round(now - v['timestamp'][-1]) for k, v in d.items() if v.get('timestamp')}
     except Exception as e:  # noqa
         doc['yahoo_kr_late_sec'] = f'{type(e).__name__} {e}'[:160]
+    try:                                   # 종목 60개짜리 화면을 처음 열 때 창구가 답하는 시간 — 묶음을 차례로 받던 옛 방식과 나란히 받는 지금 방식(12/25), 환율이 몇 초 전 값인지
+        sys.path.append(os.path.join(HERE, '..', 'runner'))
+        import picker_api as P
+        syms = [x.replace('.', '-') for x in uni[:59]] + ['KRW=X']
+        q, b = P.Quotes(), time.time()
+        for i in range(0, 60, 20):
+            q._spark(syms[i:i + 20])
+        one, b = round(time.time() - b, 2), time.time()
+        got = P.Quotes().get(syms)
+        two, b = round(time.time() - b, 2), time.time()
+        g1 = get('http://127.0.0.1:8795/quote?t=' + ','.join(syms))['q']
+        first, b = round(time.time() - b, 2), time.time()
+        get('http://127.0.0.1:8795/quote?t=' + ','.join(syms))
+        doc['speed'] = {'n': len(syms), 'got': len(got), 'in_turn': one, 'together': two, 'gate_first': first, 'gate_again': round(time.time() - b, 2),
+                        'fx': g1.get('KRW=X'), 'fx_age': round(time.time() - g1['KRW=X'][2]) if g1.get('KRW=X') else None}
+    except Exception as e:  # noqa
+        doc['speed'] = f'{type(e).__name__} {e}'[:160]
+    try:                                   # 데몬이 장중 5분마다 스스로 잰 지연 — 이 작업이 장이 끝난 뒤 돌아도 남는다
+        with open(os.path.join(live, 'lag.jsonl'), encoding='utf-8') as f:
+            lag = [json.loads(x) for x in f.read().splitlines() if x]
+        doc['lag'] = {m: [x for x in lag if x.get('mk') == m][-30:] for m in ('us', 'kr')}
+    except (OSError, ValueError) as e:
+        doc['lag'] = type(e).__name__
     json.dump(doc, open(A.out, 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
     print(json.dumps(doc, ensure_ascii=False)[:1500])
 

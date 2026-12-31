@@ -1,0 +1,44 @@
+{
+ "at": "2026-12-29T09:02+09:00",
+ "date": "2026-12-29",
+ "what": "brief",
+ "ok": true,
+ "hard": [],
+ "soft": [],
+ "new_soft": [],
+ "tabs": {
+  "front": {
+   "len": 1708,
+   "scroll": [],
+   "spill": 0,
+   "clip": 0
+  },
+  "art1": {
+   "len": 1509,
+   "scroll": [],
+   "spill": 0,
+   "clip": 0
+  },
+  "art2": {
+   "len": 1403,
+   "scroll": [],
+   "spill": 0,
+   "clip": 0
+  },
+  "art3": {
+   "len": 1366,
+   "scroll": [],
+   "spill": 0,
+   "clip": 0
+  },
+  "art4": {
+   "len": 1214,
+   "scroll": [],
+   "spill": 0,
+   "clip": 0
+  }
+ },
+ "shots": [
+  "2026-12-29-brief-front.jpg"
+ ]
+}

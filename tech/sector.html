@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>섹터별 추세</title>
+<meta name="description" content="섹터마다 200일선 위에 있는 회사가 몇 곳인지, 회사들의 1년 주가를 한 화면에서 봅니다.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@900&display=swap">
+<link rel="stylesheet" href="/core/ui/tokens.css">
+<link rel="stylesheet" href="sector.css?v=1">
+</head>
+<body>
+<header>
+  <a class="home" href="/" aria-label="가판대로">가판대</a>
+  <h1>지금 사?</h1>
+  <nav aria-label="보는 방법"><a href="./">회사</a><a href="sector.html" aria-current="page">섹터</a></nav>
+  <span id="asof"></span>
+</header>
+<!-- 이전·가판대 단추 — 공용 home.js 머리줄 모드, 지우지 마세요 -->
+<script src="/home.js?v=1222a" data-head="header .home"></script>
+<main id="main"><p class="load">자료를 불러오는 중입니다.</p></main>
+<dialog id="help" aria-label="읽는 법"></dialog>
+<script src="sector.js?v=1"></script>
+</body>
+</html>

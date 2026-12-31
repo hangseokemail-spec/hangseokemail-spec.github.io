@@ -168,7 +168,8 @@ def main():
     t('bneck 없는 사실은 버림', card['bneck']['capex'] is None and card['bneck']['sold_out']['fact'] == 'f2' and set(card['bneck']) == set(AC.BQ), card['bneck'])
     t('빌드 검사 통과', card['check']['ok'], card['check'])
     t('모델 등급(work·judge)', SEEN[0][1] == AC.tier_model('work') and SEEN[-1][1] == AC.tier_model('judge'), [s[1] for s in SEEN])
-    t('캐시 표시: 원문 묶음 블록', SEEN[0][2][0] == ('<원문>', True) and SEEN[1][2][0] == ('<원문>', True))
+    t('캐시 표시: 원문 묶음 블록', SEEN[0][2][0] == ('<원문>', True))
+    t('인용 다시 물을 때는 원문 조각만', isinstance(SEEN[1][2][0], str) and SEEN[1][2][0].startswith('원문 조각'))
     c = card['cost']
     t('cost 칸(3콜·캐시 읽기·달러)', c['calls'] == 3 and c['cache_read'] == 5000 and c['usd'] > 0, c)
     runs = glob.glob(os.path.join(AC.RUNS, '*', '*.json'))

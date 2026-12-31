@@ -26,7 +26,7 @@ STUCK_PAT = re.compile(r'로그인|login|auth|401|403|permission|권한|rclone|q
 ME_PAT = re.compile(r'로그인|login|not authenticated|401|비밀번호|승인', re.I)   # 그중 석스님 손이 필요한 것만(나머지는 서버가 다시 시도)
 READY_WHO = {'grok_': 'grok', 'x_hk': 'grok'}   # 아침 준비 점검 칸 → 구성원
 PROJ = [  # 제목·id 낱말 → 프로젝트(탭) 이름. 위에서부터 먼저 맞는 것
-    (r'작업실|workroom', 'AI 작업실'), (r'레이더|radar|어닝|earn', '실적 레이더'), (r'석코노미|seokonomy|잡지검토', '석코노미'),
+    (r'상황실|작업실|workroom', '상황실'), (r'레이더|radar|어닝|earn', '실적 레이더'), (r'석코노미|seokonomy|잡지검토', '석코노미'),
     (r'브리프|brief|풍향|wind|turnpts', '석스 브리프'), (r'nova|노바', 'Nova'), (r'점선면', '점선면 개편'),
     (r'13f|guru|구루', '구루들의 생각'), (r'wealth|자산|포트|port', '자산관리사'), (r'rival|council|협의체|brain', '협의체'),
 ]
@@ -309,7 +309,7 @@ def main():
         ws.sort(key=lambda w: w['t'])
         w0 = ws[-1]
         rec = {'state': 'wait', 'kind': w0['kind'], 'task': w0['task'] + (' 외 %d건' % (len(ws) - 1) if len(ws) > 1 else ''), 'project': w0['project'],
-               'why': '통로 멈춤', 'waiting_on': '서버 일감 통로가 %s 뒤로 결과를 하나도 못 냄 — 이 AI 잘못 아님, 통로가 살아나면 받은 %d건이 바로 돎' % (last_out.strftime('%m/%d %H:%M'), len(ws)),
+               'why': '통로 멈춤', 'waiting_on': '서버 일감 통로가 %s 이후로 결과를 하나도 못 냄 — 이 AI 문제가 아님, 통로가 살아나면 받은 %d건을 바로 처리' % (last_out.strftime('%m/%d %H:%M'), len(ws)),
                'since': ws[0]['t'].isoformat(timespec='minutes'), 'src': '일감 통로 — 서버 쪽 멈춤', 'rid': w0['rid'], '_t': NOW, 'model': w0['model'],
                'also': [{'state': 'wait', 'kind': w['kind'], 'task': w['task'], 'project': w['project'], 'since': w['t'].isoformat(timespec='minutes'), 'model': w['model'], 'why': '통로 멈춤'} for w in ws[:-1]][-5:]}
         members[mid] = rec
@@ -342,14 +342,6 @@ def main():
         if t and t >= since:
             events.append({'at': t.isoformat(timespec='minutes'), 'who': 'gem', 'text': '채팅 통로로 받음 — ' + (v.get('title') or k)})
 
-    def gtime(path):   # 그 파일이 마지막으로 바뀐 커밋 시각 — 매번 NOW로 새로 고치면 무소식이 영영 안 걸린다(12/18 아스트라 검토)
-        try:
-            import subprocess
-            t = subprocess.run(['git', '-C', hub, 'log', '-1', '--format=%cI', '--', path], capture_output=True, text=True, timeout=5).stdout.strip()
-            return datetime.fromisoformat(t).astimezone(NOW.tzinfo) if t else NOW
-        except Exception:  # noqa: BLE001
-            return NOW
-
     # 3) 그록봇 판 — '열린 질문' 칸에 남은 것
     bd = os.path.join(hub, 'core', 'agents', 'grokchat', 'board.md')
     try:
@@ -359,13 +351,16 @@ def main():
         live = [q for q in qs if '답 받음' not in q[2]]
         if live:
             q = live[-1]
-            late = NOW - gtime(bd) > timedelta(hours=SLOW_CHANNEL_H)
+            qd = date_of_id(q[0][2:])   # 판을 고친 시각은 일감을 받은 시각이 아니다
+            if not qd or qd > NOW:
+                raise StopIteration
+            late = NOW - qd > timedelta(hours=24)
             if late:   # 그록봇은 아침 정해진 시각에만 답한다 — 늦은 건 막힘이 아니라 차례 기다림(12/19 석스님 '10시간째' 경고 정리)
-                busy('grok', {'state': 'rest', 'kind': 'rest', 'task': '아침 정해진 시각에 답할 차례 — ' + q[1].strip(), 'project': proj_of(q[1]),
-                              'since': gtime(bd).isoformat(timespec='minutes'), 'src': '그록봇 판 ' + q[0], '_t': gtime(bd)})
+                busy('grok', {'state': 'rest', 'kind': 'rest', 'task': '아침 정해진 시각에 답할 예정 — ' + q[1].strip(), 'project': proj_of(q[1]),
+                              'since': qd.isoformat(timespec='minutes'), 'src': '그록봇 판 ' + q[0], '_t': qd})
                 raise StopIteration
             busy('grok', {'state': 'wait' if late else 'work', **({'why': '무소식', 'waiting_on': f'판에 올린 뒤 {SLOW_CHANNEL_H}시간 넘게 답 없음'} if late else {}), 'kind': 'research', 'task': q[1].strip(), 'project': proj_of(q[1]),
-                          'since': gtime(bd).isoformat(timespec='minutes'), 'src': '그록봇 판 ' + q[0], '_t': gtime(bd),
+                          'since': qd.isoformat(timespec='minutes'), 'src': '그록봇 판 ' + q[0], '_t': qd,
                           'ask': (re.search(r'^### ' + re.escape(q[0]) + r'.*?\n(.*?)(?=^### |\Z)', openq, re.M | re.S) or [None, ''])[1].strip()[:2000]})
     except (Exception, StopIteration):
         pass
@@ -373,16 +368,15 @@ def main():
     # 4) 뮤즈
     ms = load(os.path.join(hub, 'core', 'agents', 'muse', 'state.json'), {}) or {}
     sent, got = ms.get('sent') or {}, ms.get('got') or {}
-    pend = [k for k in sent if k not in got]
+    pend = sorted((t, k) for k, v in sent.items() if k not in got and k not in (ms.get('sub') or {})
+                  and (t := parse_t(v)) and timedelta() <= NOW - t < timedelta(hours=STUCK_DROP_H))
     if pend:
-        mt = gtime(os.path.join(hub, 'core', 'agents', 'muse', 'state.json'))
-        late = NOW - mt > timedelta(hours=SLOW_CHANNEL_H)
-        if NOW - mt > timedelta(hours=STUCK_DROP_H):   # 오래 묵은 무소식은 경고에서 내림
-            pend = []
-    if pend:
-        mtask = muse_title(hub, pend[-1])
+        mt, rid = pend[-1]
+        late = NOW - mt >= timedelta(hours=SLOW_CHANNEL_H)
+        mtask = muse_title(hub, rid)
         busy('muse', {'state': 'wait' if late else 'work', **({'why': '무소식', 'waiting_on': f'보낸 뒤 {SLOW_CHANNEL_H}시간 넘게 답 없음'} if late else {}),
-                      'kind': 'write', 'task': mtask + (' 외 %d건' % (len(pend) - 1) if len(pend) > 1 else ''), 'project': proj_of(pend[-1] + ' ' + mtask),
+                      'kind': 'write', 'task': mtask + (' 외 %d건' % (len(pend) - 1) if len(pend) > 1 else ''), 'project': proj_of(rid + ' ' + mtask),
+                      'hold_min': SLOW_CHANNEL_H * 60,
                       'since': mt.isoformat(timespec='minutes'), 'src': '뮤즈 통로 — 보낸 일', '_t': mt})
 
     # 5) 각자 남기는 한 줄(선택) — core/workroom/live/<id>.json
@@ -400,7 +394,7 @@ def main():
         if isinstance(rec.get('files'), list):
             rec['files'] = [str(x)[:80] for x in rec['files'][:6]]
         if not rec.get('task'):   # 12/20 석스님 "정확하게 뭐하는지 써" — 'doing'만 온 줄(beat.py doing을 start 없이)은 그 글이 할 일, 둘 다 없으면 비었다고 드러냄
-            rec['task'] = str(rec.get('doing') or '').strip()[:200] or '일 내용 없음 — 보고 줄에 할 일이 비어 옴'
+            rec['task'] = str(rec.get('doing') or '').strip()[:200] or '일 내용 없음 — 보고에 할 일이 비어 있음'
         rec.update({'since': t.isoformat(timespec='minutes'), 'src': '직접 남긴 한 줄 live/' + base, '_t': t})
         if d.get('sid') or fsid:
             rec['sid'] = str(d.get('sid') or fsid)[-8:]
@@ -457,7 +451,7 @@ def main():
     for m in (ros.get('members') or []) + join:
         mid = m.get('id')
         if mid and mid not in members and m.get('wake'):
-            members[mid] = {'state': 'rest', 'kind': 'rest', 'task': '대기 — 부르면 바로 옵니다', 'src': '깨우는 길: ' + m['wake']}
+            members[mid] = {'state': 'rest', 'kind': 'rest', 'task': '대기 — 부르면 바로 옵니다', 'src': '깨우는 방법: ' + m['wake']}
 
     plist = []
     for p in projects.values():
@@ -476,9 +470,10 @@ def main():
     if a.detail:
         add_orders(os.path.dirname(out), members)
     events.sort(key=lambda e: e['at'], reverse=True)
-    # 막힘 띠 — 지도·숫자 카드가 같은 원천을 쓰도록 사람 기준 한 줄씩(한 건을 두 번 세지 않음)
-    blocked = sorted(({'who': mid, 'task': m.get('task', ''), 'why': m.get('why') or ('석스님 손' if ME_PAT.search(str(m.get('waiting_on', ''))) else '답 기다림'),
-                       'waiting_on': m.get('waiting_on', ''), 'since': m.get('since', '')} for mid, m in members.items() if m.get('state') == 'wait'),
+    # 자료를 만들 때 확인한 AI별 막힘. 줄 서기와 로그인 요청은 따로 둔다.
+    blocked = sorted(({'who': mid, 'task': m.get('task', ''), 'why': m['why'],
+                       'waiting_on': m.get('waiting_on', ''), 'since': m.get('since', '')} for mid, m in members.items()
+                      if m.get('state') == 'wait' and m.get('why') in ('막힘', '멈춤 의심', '통로 멈춤', '끊김', '무소식', '연결 실패', '안 옴')),
                      key=lambda b: b['since'] or '')
     # 8) 쉬는 동료 → 맡길 만한 일(12/19 석스님 20:28 "놀고 있는 동료들 … 적극적으로 활용") — 보기만, 배분은 A·코디네이터
     try:

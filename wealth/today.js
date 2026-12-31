@@ -3,8 +3,8 @@
    안전 규칙: 정리한 뒤 새 판단이 나왔거나(newer) 보유가 바뀌었거나(moved) 정리의 기한이 지났으면(late) '할 일 없음'이라고 말하지 않는다.
    줄 중간 주석은 쓰지 않는다(블록 주석만). */
 import { esc } from '../stock/js/ui/format.js';
-import { BOOK, splitsOf, splitHtml } from './book.js?v=20261223q';
-import { answerCard } from './panels.js?v=20261223q';
+import { BOOK, splitsOf, splitHtml } from './book.js?v=20261231f';
+import { answerCard } from './panels.js?v=20261231f';
 
 const $ = (s, r = document) => r.querySelector(s);
 const arr = (x) => (Array.isArray(x) ? x : x ? [x] : []);
@@ -88,6 +88,15 @@ export function planHtml(p, S) {
     ${p.add ? `<p class="td-left" ${OFF}><span>모두 산 뒤</span><span>${esc(p.add)}</span></p>` : ''}<p class="td-left" ${OFF}><span>${esc(p.leftLabel || '사고 남는 돈')}</span><b class="money">${num(Math.round(p.left))}달러</b></p>${cap(esc(p.note))}</div>
     <div class="td-box"><h2>${esc(p.stepTitle)}</h2><ol class="td-steps" ${OFF}>${arr(p.steps).map(([t, x]) => `<li><b>${esc(t)}</b><span>${esc(x)}</span></li>`).join('')}</ol>`;
 }
+/** 살 종목마다 사는 이유 — 장부 screen.json의 why(28일에 살 종목이 있는 계좌에서만). 네 칸 등급 → 변화·해자·지금·비중 → 반대와 답 → 파는 때 */
+export function whyHtml(p, Y, S) {
+  const anti = (L) => `<ul class="td-anti">${arr(L).map((x) => `<li><b>${esc(x.q)}</b><em class="${/약함/.test(x.ok) ? 'td-w' : ''}" ${OFF}>${esc(x.ok)}</em><span>${esc(x.a)}</span></li>`).join('')}</ul>`;
+  const one = (r) => { const w = Y.tickers?.[r.t]; if (!w) return '';
+    return `<section class="td-why"><h3 ${OFF}><span>${esc(S.names?.[r.t] || r.t)}</span><b>${esc(w.w)}%</b></h3><p class="td-grade" ${OFF}>${Object.entries(w.grade).map(([k, v]) => `<span class="td-g${{ 강함: 3, 보통: 2 }[v] || 1}">${esc(k)} <b>${esc(v)}</b></span>`).join('')}</p>
+      <dl>${[['어떤 변화인가', w.change], ['왜 이 회사인가', w.moat], ['왜 지금인가', w.now], [`왜 ${w.w}%인가`, w.size]].map(([a, b]) => `<dt>${esc(a)}</dt><dd>${esc(b)}</dd>`).join('')}</dl>
+      <h4>반대 의견과 답</h4>${anti(w.anti)}<dl><dt>파는 때</dt><dd>${esc(w.sell)}</dd></dl></section>`; };
+  return `<div class="td-whys">${p.rows.map(one).join('')}<section class="td-why"><h3><span>계좌 전체에 대한 반대</span></h3>${anti(Y.all)}</section></div>`;
+}
 let cur = null;
 export const pickAcc = (id) => { cur = id; };
 /** 계좌별 판단 — 틀(고르는 줄, 결론, 상자 둘)과 세로 길이는 duel.js의 비교 화면들과 같다. id를 주면 고른 계좌를 바꾸지 않고 그 계좌를 그린다(길이 재기용) */
@@ -106,7 +115,7 @@ export function mineScreen({ accounts, rowsOf }, id = null) {
     <div class="td-box"><h2>나눠 담은 곳</h2><div class="td-mix" ${OFF}>${bar(S, m)}<ul>${m.map((v, i) => [v, i]).filter(([v]) => v >= 0.05).sort((x, y) => y[0] - x[0]).map(([v, i]) => `<li style="--c:var(--x${i})"><span>${esc(axName(S, i))}</span><b class="td-r">${v.toFixed(1)}%</b></li>`).join('')}</ul></div>`}
     <div class="td-do" ${plan ? OFF : ''}><div><h3>다음에 할 일</h3>${todo(s.next)}</div><div><h3>하지 않을 일</h3>${todo(s.no)}</div></div>
     ${plan ? '' : cap('다음에 할 일은 조건이 채워지고 확인이 끝난 뒤에 따로 말씀드립니다. 지금 사고팔라는 뜻이 아닙니다.')}</div></div>
-    <div class="td-box du-foot${sp.length ? '' : ' du-one'}">${sp.length ? `<details name="du-foot"><summary>의견이 갈린 곳 ${sp.length}건 · ${esc([...new Set(sp.map((x) => x.who))].join(', '))}</summary><ul class="sps" ${OFF}>${splitHtml(sp)}</ul></details>` : ''}<button type="button" class="td-more" data-full="${esc(a.id)}">금액과 판단 전문 보기</button></div></div></div>`;
+    <div class="td-box du-foot${sp.length ? '' : ' du-one'}">${plan && S.why?.tickers ? `<details name="du-foot"><summary>왜 이 종목을 사나 · 이유와 반대, 파는 때</summary>${whyHtml(plan, S.why, S)}</details>` : ''}${sp.length ? `<details name="du-foot"><summary>의견이 갈린 곳 ${sp.length}건 · ${esc([...new Set(sp.map((x) => x.who))].join(', '))}</summary><ul class="sps" ${OFF}>${splitHtml(sp)}</ul></details>` : ''}<button type="button" class="td-more" data-full="${esc(a.id)}">금액과 판단 전문 보기</button></div></div></div>`;
 }
 
 /* ------------------------------------------------------------------ 물어보기 */
@@ -117,7 +126,7 @@ export function askItems(qa, S = BOOK.data?.screen) {
   const known = new Set(arr(S?.qa).flatMap((q) => q.ids || []));
   const t = (x) => { const v = +new Date(x.at); return isNaN(v) ? 0 : v; };
   const fresh = arr(qa).filter((q) => !known.has(q.id)).sort((a, b) => t(b) - t(a)).map((q) => ({
-    id: q.id, raw: q, q: q.q || '', a: q.answer ? q.answer.line || q.answer.conclusion || '' : '답을 준비하고 있습니다.', d: t(q) ? kst(t(q)).slice(5).replace('-', '/') : '',
+    id: q.id, raw: q, q: q.q || '', a: q.answer ? q.answer.line || q.answer.conclusion || '' : q.status === '대기' ? '답할 차례를 기다리고 있습니다.' : '답을 준비하고 있습니다.', d: t(q) ? kst(t(q)).slice(5).replace('-', '/') : '',
     g: /증시|시장|지수|금리|물가|매크로|환율|데드캣|반등/.test(q.q) ? 1 : /규칙|계좌|포트|비중 조정|기준/.test(q.q) ? 3 : 2, s: [4], fresh: true }));
   return [...fresh, ...arr(S?.qa).map((q) => ({ ...q, id: q.ids?.[0], raws: arr(q.ids).map((i) => arr(qa).find((x) => x.id === i)).filter(Boolean) }))];
 }
@@ -131,10 +140,18 @@ function ansHtml(q) {
   if (q.fresh) return `${tags}<h2>${esc(q.q)}</h2><div class="td-raw">${answerCard(q.raw)}</div>`;
   return `${tags}<h2>${esc(q.q)}</h2>${cap(`${q.d.replace('/', '월 ')}일에 드린 답입니다.`)}${q.old ? `<p class="td-band">지난 답입니다. ${esc(q.old)}</p>` : ''}<p class="td-verd" ${OFF}>${esc(q.a)}</p><h3>이유</h3><ul class="td-dot">${arr(q.r).map((x) => `<li>${esc(x)}</li>`).join('')}</ul><h3>${q.old ? '지금은' : '답이 바뀌는 때'}</h3><p>${esc(q.n)}</p>${q.th ? `<h3>이어서 물으신 것</h3>${q.th.map(([x, y]) => `<details class="td-th"><summary>${esc(x)}</summary><p>${esc(y)}</p></details>`).join('')}` : ''}${q.raws.length ? `<details class="td-th"><summary>그때 답 전부 보기</summary><div class="td-raw">${q.raws.map((r) => `<p><b>${esc(r.q)}</b></p>${answerCard(r)}`).join('')}</div></details>` : ''}${cap('지금 할 일은 추천 화면이 기준입니다.')}`;
 }
+/* 12/30 07:10 석스님 "질문에 내가 선택하게 해줘. 단일, 협의체 뭐 이런 류의 버튼" — 고른 것은 다음에도 그대로 */
+const MODES = [['one', '빠른 답'], ['council', '여럿이 의논']];
+export const askMode = () => { try { return localStorage.getItem('wealth.askMode') === 'one' ? 'one' : 'council'; } catch { return 'council'; } };
+let DESK = null; /* {online, server} 지금 답할 길과 컴퓨터가 꺼졌을 때 답할 AI(서버 /api/wealth/desk/state) */
+const modeSay = () => { const one = askMode() === 'one';
+  if (DESK && !DESK.online) return DESK.server ? `컴퓨터가 꺼져 서버의 ${DESK.server}${one ? '가' : ' 둘이'} 답합니다.` : '컴퓨터가 꺼졌고 서버의 AI도 막혀 있습니다. 물어보시면 풀리는 대로 답합니다.';
+  return one ? 'AI 하나가 답해 더 빨리 끝납니다.' : '오퍼스, 아스트라, 네온이 따로 보고 하나로 모읍니다. 더 오래 걸립니다.'; };
+const modeHtml = () => `<div class="td-mode" id="tdM" role="group" aria-label="답하는 방식">${MODES.map(([k, n]) => `<button type="button" data-m="${k}" aria-pressed="${k === askMode()}">${n}</button>`).join('')}</div><p class="td-cap" id="tdMs" aria-live="polite">${modeSay()}</p>`;
 export function askScreen(qa) {
   const Q = askItems(qa), wide = innerWidth > 900;
   if (!Q.some((q) => q.id === A.sel)) A.sel = wide || Q[0]?.fresh ? Q[0]?.id ?? null : null;
-  return `<div class="td"><div class="td-qa"><div class="td-box"><form class="td-ask" id="askF"><input name="t" maxlength="2000" autocomplete="off" aria-label="질문" placeholder="예: 이 종목 지금 더 사도 될까?"><button class="td-go" type="submit">묻기</button></form>${cap('사고파는 질문과 시장 질문은 협의체가 답합니다.')}<div class="td-tabs3" id="tdG" ${OFF}>${barHtml(Q)}</div><div class="td-chips" id="tdS" ${OFF}${A.g === 2 ? '' : ' hidden'}>${chipHtml(Q)}</div><input class="td-find" id="tdF" type="search" value="${esc(A.find)}" aria-label="지난 질문 찾기" placeholder="지난 질문 찾기 (종목이나 낱말)"><ul class="td-list" id="tdQ">${listHtml(Q)}</ul></div><article class="td-box td-ans" id="tdA" aria-live="polite">${ansHtml(Q.find((q) => q.id === A.sel))}</article></div></div>`;
+  return `<div class="td"><div class="td-qa"><div class="td-box"><form class="td-ask" id="askF"><input name="t" maxlength="2000" autocomplete="off" aria-label="질문" placeholder="예: 이 종목 지금 더 사도 될까?"><button class="td-go" type="submit">묻기</button></form>${modeHtml()}<div class="td-tabs3" id="tdG" ${OFF}>${barHtml(Q)}</div><div class="td-chips" id="tdS" ${OFF}${A.g === 2 ? '' : ' hidden'}>${chipHtml(Q)}</div><input class="td-find" id="tdF" type="search" value="${esc(A.find)}" aria-label="지난 질문 찾기" placeholder="지난 질문 찾기 (종목이나 낱말)"><ul class="td-list" id="tdQ">${listHtml(Q)}</ul></div><article class="td-box td-ans" id="tdA" aria-live="polite">${ansHtml(Q.find((q) => q.id === A.sel))}</article></div></div>`;
 }
 export const showAsk = (id) => { A.sel = id; A.g = 0; A.s = -1; A.find = ''; };
 export function bindAsk(box, qa) {
@@ -144,8 +161,11 @@ export function bindAsk(box, qa) {
   const redo = () => { $('#tdG', box).innerHTML = barHtml(Q); $('#tdS', box).hidden = A.g !== 2; $('#tdS', box).innerHTML = chipHtml(Q); const L = hit(Q); if (innerWidth > 900 && L.length && !L.some((q) => q.id === A.sel)) { A.sel = L[0].id; ans(); } list(); };
   $('.td-qa', box).addEventListener('click', (e) => {
     const b = e.target.closest('button'); if (!b) return; const d = b.dataset;
-    if (d.g) { A.g = +d.g; A.s = -1; redo(); } else if (d.s) { A.s = +d.s; redo(); }
+    if (d.m) { try { localStorage.setItem('wealth.askMode', d.m); } catch { /* 저장이 막힌 창 */ } for (const x of box.querySelectorAll('#tdM button')) x.setAttribute('aria-pressed', x.dataset.m === d.m); $('#tdMs', box).textContent = modeSay(); }
+    else if (d.g) { A.g = +d.g; A.s = -1; redo(); } else if (d.s) { A.s = +d.s; redo(); }
     else if (d.q) { A.sel = d.q; const y = $('#tdQ', box).scrollTop; list(); $('#tdQ', box).scrollTop = y; ans(); $('#tdA', box).scrollTop = 0; if (innerWidth <= 900) $('#tdA', box).scrollIntoView({ behavior: 'smooth' }); }
   });
+  if (!DESK || Date.now() - DESK.t > 6e4) { DESK = { ...(DESK || { online: true }), t: Date.now() };
+    fetch('/api/wealth/desk/state', { cache: 'no-store' }).then((r) => (r.ok ? r.json() : null)).then((j) => { if (!j) return; DESK = { online: !!j.online, server: j.server || '', t: Date.now() }; const el = $('#tdMs'); if (el) el.textContent = modeSay(); }).catch(() => {}); }
   $('#tdF', box).oninput = (e) => { A.find = e.target.value; redo(); };
 }

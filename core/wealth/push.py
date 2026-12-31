@@ -288,12 +288,19 @@ def tg_parts(text, sender=None):
     return ' · '.join(str(r) for _, r in rs) or '보낼 글 없음', len(bad) < len(rs), bad
 
 
-def tg_send(text):
+def tg_send(text, grp=()):
+    """12/31부터 텔레그램은 gate.py 한 길. 걸어 둔 선에 닿아 사거나 팔 때가 된 것만 '추천'으로 보내고, 나머지 소식은 앱에만(판단이 바뀐 알림은 tell.py)."""
     try:
         sys.path.insert(0, os.path.join(B.HUB, 'core', 'notify'))
-        import send as N  # noqa
-        r = N.send_direct(text)
-        return r or '없음(비밀값 TELEGRAM_BOT_TOKEN·TELEGRAM_CHAT_ID)'
+        import gate as N  # noqa
+        if not grp or any(a.get('kind') != 'trigger' or a.get('note') for a in grp):
+            return N.HELD
+        a = grp[0]
+        import hashlib
+        return N.post('추천', f"push-{a.get('id')}-{hashlib.sha1(text.encode()).hexdigest()[:8]}", {
+            '종목': a.get('title'), '앞 판단': '정해 둔 선에 닿으면 움직이기로 하고 기다리던 것', '새 판단': a.get('push') or a.get('title'), '이유': text,
+            '숫자': '닿은 선과 지금 값은 위 이유에 함께 적었습니다.', '반대': '이 알림은 미리 정한 선을 잰 것이라 반대 의견은 담겨 있지 않습니다. 정할 때의 반대 의견은 자산관리사의 그 계좌에 있습니다.',
+            '다시 볼 때': '다음 종가가 나온 뒤 같은 선을 다시 잽니다.'}).replace('이미 보냄', 'ok (이미 보냄)')
     except Exception as e:  # noqa: BLE001
         return f'실패 {type(e).__name__}'
 
@@ -549,7 +556,7 @@ def _send(L, data, dry, opener, tg, t, hub, live):
         if text and valid:
             for a in grp:
                 note_try(a, False)
-        r, went, left = ('건너뜀(시험)', False, []) if dry else ('앱만', False, []) if not text else ('그사이 조건이 바뀜', False, []) if not valid else tg_parts(text, tg)
+        r, went, left = ('건너뜀(시험)', False, []) if dry else ('앱만', False, []) if not text else ('그사이 조건이 바뀜', False, []) if not valid else tg_parts(text, tg or (lambda c, g=grp: tg_send(c, g)))
         told.append(r)
         if dry:
             continue

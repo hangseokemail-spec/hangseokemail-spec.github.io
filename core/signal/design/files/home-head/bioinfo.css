@@ -1,0 +1,35 @@
+.eyebrow{display:flex!important;align-items:center;gap:8px;height:18px;margin-left:-6px!important}
+html body a.sk-nav.sk-home{min-height:34px!important;margin:-8px 0!important}
+.masthead h1{margin:6px 0 8px!important;font-size:44px!important;line-height:1.2!important}
+.lede{line-height:1.5!important}
+.ribbon{margin-top:12px!important;padding:8px 0 0!important}
+.home-top{margin-bottom:12px!important;align-items:start}
+.tabs{margin-bottom:14px!important;align-items:center}
+.ask-fab{position:static!important;margin-left:auto!important;height:42px!important;box-shadow:none!important}
+#cards{grid-template-columns:repeat(5,1fr)!important;grid-template-rows:1fr 1fr;gap:12px!important;height:var(--h)}
+.card{padding:14px 15px 13px!important;min-height:0}
+.card:first-child{grid-column:span 2}
+.card h3{font-size:17px!important}
+.card dt{font-size:13px!important}
+.card dd{line-height:1.45!important}
+.card:first-child h3{font-size:22px!important}
+.card:first-child dl{grid-template-columns:1fr 1fr!important;gap:20px!important}
+.card:first-child dd{font-size:15px!important}
+.card dl{gap:4px}
+.chips{gap:4px!important}
+.chip{padding:3px 6px!important}
+.card:first-child .steps-in{display:grid!important;grid-template-rows:repeat(3,auto);grid-auto-flow:column;grid-auto-columns:1fr;column-gap:20px;margin:8px 0 0!important;padding:8px 0 0 18px!important;border-top:1px solid #dfe7e4;row-gap:1px;font-size:14px;line-height:1.45;font-weight:400;text-align:left}
+.card:first-child .steps-in li{padding-left:2px}
+#cards:not(:has(.card:nth-child(7))){grid-template-columns:repeat(3,1fr)!important}
+#cards:not(:has(.card:nth-child(7))) .card:first-child{grid-column:auto}
+#cards:not(:has(.card:nth-child(4))){grid-template-rows:1fr!important}
+#cards:not(:has(.card:nth-child(3))){grid-template-columns:repeat(2,1fr)!important}
+#cards:not(:has(.card:nth-child(4))) .card{padding:26px 26px 24px!important}
+#cards:not(:has(.card:nth-child(4))) .card h3{font-size:26px!important}
+#cards:not(:has(.card:nth-child(4))) .card dd{font-size:18px!important}
+#cards:not(:has(.card:nth-child(4))) .card dl{grid-template-columns:1fr!important;gap:14px!important;margin-top:8px!important}
+#cards:not(:has(.card:nth-child(4))) .steps-in{display:grid!important;grid-auto-flow:row;grid-template-rows:none;margin:20px 0 0!important;padding:20px 0 0 22px!important;border-top:1px solid #dfe7e4;row-gap:9px;font-size:17px!important;font-weight:400;line-height:1.45;text-align:left}
+#cards:not(:has(.card:nth-child(7))):has(.card:nth-child(4)) .steps-in{display:none!important}
+#cards:not(:has(.card:nth-child(7))):has(.card:nth-child(4)) .card dl{grid-template-columns:1fr!important;gap:8px!important}
+#cards:not(:has(.card:nth-child(7))):has(.card:nth-child(4)) .card h3{font-size:20px!important}
+#cards:not(:has(.card:nth-child(7))):has(.card:nth-child(4)) .card dd{font-size:16px!important}

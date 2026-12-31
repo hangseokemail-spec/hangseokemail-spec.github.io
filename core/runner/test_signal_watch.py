@@ -90,6 +90,12 @@ def main():
     hq, bb = calls[n:]
     ok(d in hq and e in hq and '회신' not in hq and '1450' not in hq, '한글 이름 편지 둘을 한 번에 묶어 깨움')
     ok(g in bb and 'api일감' not in bb and '앞날' not in bb, 'B 일감은 할 때가 된 것만(API 몫·앞날 뺌)')
+    os.makedirs(os.path.join(hub, 'core/agents'), exist_ok=True)      # 서버 키가 모두 막힌 동안(api_down)은 API 일감도 B 몫, SEC·Finviz 필요한 것은 집 PC 길
+    json.dump({'api_down': {'until': '2099-01-01T00:00+09:00'}}, open(os.path.join(hub, 'core/agents/api_budget.json'), 'w'))
+    put('20261221-1508-TOP100-ZZZ-새보고서.md', '즉시', '- 실행: API\n', d=os.path.join(hub, 'core/b/inbox'))
+    fa, fs = W.parse(hub, 'core/b/inbox/20261221-1506-api일감.md'), W.parse(hub, 'core/b/inbox/20261221-1508-TOP100-ZZZ-새보고서.md')
+    ok(not fa['_api'] and fa['_down'] == 'B' and fs['_api'] and fs['_down'] == '집 PC', '키 막힘 동안 API 일감은 B가, SEC 일감은 집 PC 길')
+    os.remove(os.path.join(hub, 'core/agents/api_budget.json'))
     n = len(calls)
     B.main(hub, at('2026-12-21T15:32'), W.fire)
     ok(len(calls) == n, '60분 안에는 다시 안 깨움')

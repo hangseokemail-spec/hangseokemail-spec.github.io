@@ -5,10 +5,10 @@
 import { fmtMoney, fmtPrice, fmtPct, esc } from '../stock/js/ui/format.js';
 import { loadPx, assetInfo } from '../stock/js/core/data.js';
 import { infoOf } from '../stock/js/core/holdings.js';
-import { BOOK, postBook, fmtFull, isNewJ, markSeenJ, maNote, splitHtml } from './book.js?v=20261223q';
-import { pickPerf, portPerf, chkBtn, lookThrough, tickOf as tickK } from './extra.js?v=20261223q';
+import { BOOK, postBook, fmtFull, isNewJ, markSeenJ, maNote, splitHtml } from './book.js?v=20261231f';
+import { pickPerf, portPerf, chkBtn, lookThrough, tickOf as tickK } from './extra.js?v=20261231f';
 import { compareHtml, compareState, bindCompare, itemRet, table as cmpTable } from './compare.js?v=20261223q';
-import { live, liveMeasure, stageOf, sayOf, STAGE_KO, liveDoc, hm } from './live.js?v=20261223q';
+import { live, liveMeasure, stageOf, sayOf, STAGE_KO, liveDoc, hm } from './live.js?v=20261225b';
 
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
@@ -363,7 +363,7 @@ function liveStockPerf(tk, L = CMP()) {
   const r = cmpTable(L, [tk], 'since')[0];
   return r && r.pct != null ? `<p class="cap perfpick">이 추천 뒤 <b data-pp="${esc(tk)}">${sgn(r.pct)}</b> (S&P ${sgn(r.spy)}) · ${esc(it.start)} 종가부터${it.live ? ' · 지금 값' : ''}</p>` : pickPerf(tk);
 }
-const NINE = [['flow', '시대 흐름'], ['growth', '성장(실적)'], ['est', '추정치 변화'], ['val', '밸류(선행 PER·PEG)'], ['trend', '추세'], ['money', '자금흐름'], ['fit', '목적 잣대'], ['counter', '반론'], ['break', '깨지는 조건']];
+const NINE = [['flow', '시대 흐름'], ['growth', '성장(실적)'], ['est', '추정치 변화'], ['val', '밸류(선행 PER·PEG)'], ['trend', '추세'], ['money', '자금흐름'], ['fit', '목적 달성'], ['counter', '반론'], ['break', '깨지는 조건']];
 const ORDER = ['flow', 'growth', 'est', 'val', 'trend', 'money', 'fit', 'counter', 'break'];
 const LV = (v) => (v?.level === 'g' || v?.level === 'ok' ? 'ok' : v?.level === 'r' || v?.level === 'warn' ? 'warn' : v?.level === 'y' || v?.level === 'mid' ? 'mid' : 'none');
 function picksOf(j) {
@@ -459,7 +459,7 @@ export function pickTab() {
 }
 /* 바뀐 기록(12/11 20:29 석스님 — 빼고 넣은 까닭을 자세히, JUDGE 13절 '포트 운용') */
 /* 12/16 석스님 01:53 — 주마다 '협의체 결정' 줄(유지여도), 자리별 한 줄 요지는 접기(JUDGE 14절 port_councils[]) */
-const SEAT_NAME = { muse: '뮤즈 · 심리', gemini: '제미나이 · 매크로', gpt: '아스트라 · 반론' };
+const SEAT_NAME = { fable: '페이블 · 처음 의견', gpt: '아스트라 · 반론', gemini: '네온 · 매크로', muse: '뮤즈 · 심리', grok: '그록 · X 반응', pickle: '피클 · 해외 리포트' };
 function councilRow(c) {
   const L = arr(c.lines);
   const head = L.map((x) => `${x.port} ${x.stance}`).join(' · ');
@@ -659,17 +659,16 @@ const mins = (a, b = Date.now()) => Math.max(0, Math.round((b - new Date(a)) / 6
 const tickersIn = (q) => [...new Set((String(q || '').match(/\b[A-Za-z]{2,5}\b/g) || []).map((x) => x.toUpperCase()).filter(hasT))];
 export function answerCard(q) {
   const a = q.answer;
-  if (!a && q.status === '생각 중' && mins(q.at) < 10) { /* 12/11 물어보기 API 협의체 — 초 단위 시계·위원 진행(app.js가 1초마다 시계만 고침) */
-    const P = q.progress || {}, mark = (v) => (v === 'done' ? '끝' : v === 'fail' ? '못 옴' : v === 'run' ? '합치는 중' : v === 'code' ? '코드로 합침' : v === 'skip' ? '' : '생각 중');
-    const seats = [['m1', q.kind === 'fact' ? '답하는 위원' : '위원 1 실적·밸류'], ['m2', '위원 2 추세·위험·반론'], ['merge', '합치기']].filter(([k]) => P[k] && P[k] !== 'skip');
-    return `<p class="status"><b>협의체 생각 중</b> · <span class="num" data-askclock="${esc(q.at)}">0:00</span> <span class="cap">— 보통 2분 안</span></p>${seats.length ? `<ul class="list">${seats.map(([k, n]) => `<li>${esc(n)} — <b>${esc(mark(P[k]))}</b></li>`).join('')}</ul>` : ''}`;
+  if (!a && q.status === '생각 중' && (q.engine === 'api-2' || mins(q.at) < 10)) { /* 초 단위 시계와 AI마다 진행(app.js가 1초마다 시계만 고침) */
+    const SAY = { wait: '보는 중', swap: '보는 중', done: '끝', fail: '답하지 못함' };
+    return `<p class="status"><b>${q.mode === 'one' ? '답을 쓰고 있어요' : '의논하고 있어요'}</b> <span class="num" data-askclock="${esc(q.at)}">0:00</span></p><ul class="td-seat">${arr(q.seats).map((x) => `<li><span class="td-tagc">${esc(x.ai || '')}</span><span>${esc(x.lens || '')}</span><span class="td-s${x.s === 'done' ? ' td-ok' : ''}">${x.s === 'swap' && x.own ? `${esc(x.own)} 대신 ` : ''}${SAY[x.s] || ''}</span></li>`).join('')}</ul>${q.via === 'api' && arr(q.seats).length ? `<p class="cap">서버의 ${esc([...new Set(arr(q.seats).map((x) => x.ai))].join(', '))}가 답하고 있어요.</p>` : ''}`;
   }
   if (!a) {
     const n = mins(q.at);
-    if (q.note) return `<p class="status">${esc(q.note)} — 보낸 지 ${n}분</p>`;
+    if (q.note) return `<p class="status"><b>${/한 번 더 물어봐/.test(q.note) ? '답을 만들지 못했어요' : '기다리는 중'}</b></p><p class="td-nt">${esc(q.note)}.</p><p class="cap">물어보신 지 ${n < 60 ? `${n}분` : n < 1440 ? `${Math.floor(n / 60)}시간` : `${Math.floor(n / 1440)}일`} 지났어요. 화면을 닫아도 질문은 그대로 있어요.</p>`;
     return `<p class="status">${n < 20 ? `보낸 지 ${n}분 — 보통 20분 안에 와요` : n < 25 ? `보낸 지 ${n}분 — 조금 늦어지고 있어요` : `보낸 지 ${n}분 — 늦어지고 있어요. 곧 와요`}</p>${q.partial ? `<p class="cap">중간 답</p>${answerBody(q.partial)}` : ''}`;
   }
-  return `${answerBody(a)}<p class="cap">${esc(fmtFull(q.answered_at || '').slice(0, 16))}${q.answered_at ? ` · ${mins(q.at, new Date(q.answered_at))}분 걸림` : ''}${a.by ? ` · ${esc(a.by)}` : ''}</p>`;
+  return `${answerBody(a)}<p class="cap">${esc(fmtFull(q.answered_at || '').slice(0, 16))}${q.sec ? ` · ${q.sec < 60 ? `${Math.round(q.sec)}초` : `${Math.floor(q.sec / 60)}분 ${Math.round(q.sec % 60)}초`} 걸림` : q.answered_at ? ` · ${mins(q.at, new Date(q.answered_at))}분 걸림` : ''}${a.by ? ` · ${esc(a.by)}` : ''}</p>`;
 }
 function answerBody(a) {
   const R = arr(a.reasons), T = arr(a.triggers), C = arr(a.council);

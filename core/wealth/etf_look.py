@@ -210,6 +210,9 @@ def held_etfs(ledger):
             t = str(x.get('ticker') or '')
             if t in SRC:
                 have[t] = x.get('name') or t
+            elif re.match(r'^[A-Z][A-Z.\-]{0,5}$', t) and re.search(r'ETF', str(x.get('name') or ''), re.I):  # 표에 없는 미국 ETF는 저절로 같은 원천에서
+                SRC[t] = {'kind': 'us', 'sym': t.lower().replace('.', '-')}
+                have[t] = x.get('name') or t
             elif re.search(r'ETF|TIGER|KODEX|KoAct|ACE|SOL|RISE|PLUS|HANARO|KIWOOM|iShares|SPDR|Vanguard|반에크|인베스코', str(x.get('name') or ''), re.I):
                 unknown[t] = x.get('name') or t
     return have, unknown

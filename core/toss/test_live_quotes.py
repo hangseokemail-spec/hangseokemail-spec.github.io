@@ -147,6 +147,16 @@ ok('토스 → 한투 → 토스', log == ['toss', 'kis', 'toss'] and w.q['00593
 ok('한투는 주문 주소가 없다', not any(d in p for p in K.TR.values() for d in K.DENY))
 
 
+# 3-4. 스스로 재는 지연
+g = S.Lag(HUB, os.path.join(tmp, 'live'))
+g.ask = lambda syms: {s: [1, 0, clk[0] - 3] for s in syms}
+S.time.time, S.time.sleep = lambda: clk[0], lambda x: None
+try:
+    r = g.once('us')
+finally:
+    S.time.time, S.time.sleep = rt, rs
+ok('지연 재기', r['mk'] == 'us' and r['watching'] == {'n': 10, 'mid': 3, 'max': 3}, r)
+
 # 4. 창구가 합치는 규칙
 q = P.Quotes()
 T = ts(2026, 12, 22, 11, 0, NY)

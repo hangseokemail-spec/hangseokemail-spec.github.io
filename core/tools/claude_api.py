@@ -23,6 +23,7 @@
   claude_api 등급으로 부르고 장부에 rjob·slot을 남긴다(성적표 core/tools/routing_review.py가 job×자리로 묶음).
 쓰는 법(명령):
   python3 core/tools/claude_api.py status        # 이번 달 키별·오늘 합계, 다음 호출이 쓸 키
+  python3 core/tools/claude_api.py held <앱/일>   # 이번 달 쉬는 일이면 끝 코드 0(서버 skip_if에 쓴다)
   python3 core/tools/claude_api.py ping [등급]    # 아주 짧은 시험 호출(기본 fast, 1센트 안)
 """
 import datetime as dt, glob, http.client, json, os, random, re, ssl, sys, time, urllib.error, urllib.request
@@ -34,6 +35,9 @@ VER = '2023-06-01'
 KST = dt.timezone(dt.timedelta(hours=9))
 LEDGER = os.path.join(HUB, 'core', 'ops', 'ask', 'ledger')
 INBOX = os.path.join(HUB, 'core', 'signal', 'hq', 'inbox')
+# 서버 AI 통로(core/ai_gate). ANTHROPIC_BASE_URL이 통로면 키 고르기와 장부는 통로가 맡는다. 통로 장부의 클로드 몫은 여기 합계에 더한다
+GATED = API.startswith('http://127.0.0.1:')
+GATE_LEDGER = os.path.join(os.environ.get('GATE_STATE') or '/srv/seoks/state/ai-gate', 'ledger')
 
 # 키 나눔(12/8 21:54 석스님 — 두 키 각 200달러, 월 400달러)
 KEYS = (('A', 'ANTHROPIC_API_KEY'), ('B', 'ANTHROPIC_API_KEY_B'))
@@ -71,14 +75,57 @@ def budget():
         for n, _, c in ks:
             KEY_CAP[n] = c
             KEY_HARD.setdefault(n, 200.0)
+        for n, c in (lean(b).get('key_cap_usd') or {}).items():   # 그 달만 다른 몫 — 나머지는 꼭 필요한 일(essential)에 남김
+            if n in KEY_CAP:
+                KEY_CAP[n] = float(c)
     MONTH_TOTAL = float(b.get('month_usd') or MONTH_TOTAL)
     al = b.get('alarm') or {}
     DAY_ALERT, MONTH_ALERT = float(al.get('day_usd') or DAY_ALERT), float(al.get('month_usd') or MONTH_ALERT)
     return b
 
 
+def lean(b=None):
+    """예산판 lean 칸 — 그 달에만 걸리는 아끼기 규칙({'2026-12': {...}}). 달이 바뀌면 저절로 풀린다. 없으면 {}."""
+    b = budget() if b is None else b
+    return (b.get('lean') or {}).get(now().strftime('%Y-%m')) or {}
+
+
+def held(name, b=None):
+    """이번 달 쉬는 일인가 — name은 '앱/일'(예 'hq/role-trial', 메우기는 'radar/qa-deep:backlog')."""
+    return name in (lean(b).get('hold') or {})
+
+
 def bucket_spent(bucket, month=None):
     return round(sum(float(r.get('usd') or 0) for r in rows(month) if r.get('bucket') == bucket), 4)
+
+
+def live_keys():
+    """지금 쓸 수 있는 키 수 — 열쇠 확인(core/ops/keyhealth.json)에서 'ok'이거나 막힘이 풀릴 때(until)가 지난 것. 기록이 없으면 1."""
+    try:
+        k = json.load(open(os.path.join(HUB, 'core', 'ops', 'keyhealth.json'), encoding='utf-8'))['keys']
+    except Exception:
+        return 1
+    n = 0
+    for _, env in KEYS:
+        r = k.get(env) or {}
+        until = r.get('until')
+        if r.get('status') == 'ok' or (r.get('status') == 'blocked' and until and dt.datetime.fromisoformat(until) <= now()):
+            n += 1
+    return n
+
+
+def group_stop(b, bk):
+    """묶음(groups_usd) 상한과 min_keys. 멈춰야 하면 까닭, 아니면 None."""
+    if bk.get('min_keys') and live_keys() < bk['min_keys']:
+        return f"살아 있는 키가 {bk['min_keys']}개가 아님"
+    g = (b.get('groups_usd') or {}).get(bk.get('group'))
+    if not g:
+        return None
+    caps = g['cap_by_keys']
+    cap = float(caps['2' if live_keys() >= 2 else '1'])
+    names = {n for n, v in b['buckets_usd'].items() if v.get('group') == bk['group']}
+    used = sum(float(r.get('usd') or 0) for r in rows() if r.get('bucket') in names)
+    return f"묶음 {bk['group']} 상한 ${cap:.0f}에 닿음(${used:.2f})" if used >= cap else None
 
 
 def _pace_over(b, s):
@@ -101,6 +148,11 @@ def plan_call(model, bucket):
     note = ''
     day = now().strftime('%Y-%m-%d')
     if bk:
+        why = group_stop(b, bk)
+        if why:
+            if bk.get('min_keys') is None:
+                _letter(f"묶음상한-{bk['group']}", [why + ' — 이 묶음만 다음 달까지 멈춤'], f"group:{bk['group']}:{day}")
+            raise BudgetStop(f'칸 {bucket}: {why}')
         used, cap = bucket_spent(bucket), float(bk.get('cap') or 0)
         if cap and used >= cap:
             if bucket == 'ask':
@@ -110,7 +162,7 @@ def plan_call(model, bucket):
                 _letter(f'칸상한-{bucket}', [f'칸 {bucket}({bk.get("what", "")}) 이번 달 ${used:.2f} ≥ 상한 ${cap:.0f} — 이 칸만 멈춤',
                                           '다른 칸에서 끌어 쓰지 않음 — 옮기려면 core/agents/api_budget.json'], f'bucket:{bucket}:{day}')
                 raise BudgetStop(f'칸 {bucket} 상한 ${cap:.0f}에 닿음(${used:.2f})')
-    if b and tier(model) == tier('judge'):
+    if b and tier(model) == tier('judge') and not (bk or {}).get('keep_tier'):
         over, plan = _pace_over(b, spent())
         if over:
             model, note = 'work', '날짜 비례 예산 20% 넘게 앞섬 — judge를 work로'
@@ -157,13 +209,17 @@ def _ledger_path(month=None):
 
 def rows(month=None):
     out = []
-    p = _ledger_path(month)
-    if os.path.exists(p):
+    month = month or now().strftime('%Y-%m')
+    for p in (_ledger_path(month), os.path.join(GATE_LEDGER, month + '.jsonl')):
+        if not os.path.exists(p):
+            continue
         for ln in open(p, encoding='utf-8'):
             try:
-                out.append(json.loads(ln))
+                r = json.loads(ln)
             except ValueError:
-                pass
+                continue
+            if r.get('engine', 'claude') == 'claude':   # 오픈AI와 구글은 통로가 따로 센다
+                out.append(r)
     return out
 
 
@@ -264,6 +320,8 @@ def _check_alerts():
 
 # ───────────────────────── 키 고르기 ─────────────────────────
 def _env_keys():
+    if GATED:
+        return {'A': 'gate'}   # 진짜 키는 통로만 안다
     return {n: os.environ.get(v, '').strip() for n, v in KEYS if os.environ.get(v, '').strip()}
 
 
@@ -278,6 +336,8 @@ def pick_key(urgent=False, skip=(), notify=True):
     ks = _env_keys()
     if not ks:
         raise BudgetStop('ANTHROPIC_API_KEY·ANTHROPIC_API_KEY_B 둘 다 없음 — 서버 비밀값을 넣어 주세요')
+    if GATED and 'A' not in skip:
+        return 'A', ks['A']
     s = spent()
     for n, _ in KEYS:
         if n in ks and n not in skip and s[n] < KEY_CAP[n]:
@@ -306,6 +366,7 @@ class Meter:
 
     def __init__(self, app, job, target='', ledger=True, alerts=True, bucket=None):
         self.alerts, self.bucket = alerts, bucket
+        ledger = ledger and not GATED
         self.app, self.job, self.target, self.ledger = app, job, target, ledger
         self.route = None   # 배치표 기록 {'rjob': routing job, 'slot': primary|alt|fixed} — call(job=…)·일감 통로가 채움
         self.calls, self.notes = [], []
@@ -592,6 +653,9 @@ def _call(meter, label, model, system, blocks, max_tokens, tries, think_budget, 
         model = None
     if bucket:
         meter.bucket = bucket
+    if held(f'{meter.app}/{meter.job}'):
+        raise BudgetStop(f'{meter.app}/{meter.job} — 이번 달은 쉼(예산판 lean.hold)')
+    must = urgent or meter.bucket in (lean().get('essential_buckets') or [])   # 사람이 기다리는 일은 마지막 몫까지
     model, note = plan_call(model, meter.bucket)
     if note:
         meter.notes.append(note)
@@ -603,7 +667,7 @@ def _call(meter, label, model, system, blocks, max_tokens, tries, think_budget, 
             b['thinking'] = th
         i = 0
         while i < tries:
-            kname, kval = pick_key(urgent, skip)
+            kname, kval = pick_key(must, skip)
             try:
                 with _req('/v1/messages', b, kval, timeout=timeout) as r:
                     text, usage, stop = _read_stream(r)
@@ -688,7 +752,27 @@ def batch(meter, items, poll=60, max_wait=5 * 3600, urgent=False, bucket=None, j
     return _batch(meter, items, poll, max_wait, urgent, bucket)
 
 
-def _batch(meter, items, poll=60, max_wait=5 * 3600, urgent=False, bucket=None):
+def batch_submit(meter, items, path, bucket=None):
+    """묶음을 보내기만 하고 받을 표를 path에 적는다(서버 자리를 쥐고 기다리지 않게). 받는 것은 batch_collect. 보냈으면 True."""
+    _batch(meter, items, bucket=bucket, ticket=path)
+    return os.path.exists(path)
+
+
+def batch_collect(meter, path):
+    """batch_submit이 적은 표로 결과를 받는다. 아직 안 끝났으면 None, 끝났으면 {custom_id: 글 또는 None}. 표는 부른 쪽이 결과를 저장한 뒤 지운다."""
+    t = json.load(open(path, encoding='utf-8'))
+    kval = _env_keys().get(t['key'])
+    if not kval:
+        raise BudgetStop(f"묶음을 보낸 키 {t['key']}가 지금 없음")
+    meter.bucket = t['bucket']
+    with _req(f"/v1/messages/batches/{t['id']}", None, kval, timeout=60) as r:
+        B = json.loads(r.read())
+    if B.get('processing_status') != 'ended':
+        return None
+    return _batch_take(meter, B, t['labels'], t['models'], t['safe'], t['key'], kval, t['t0'])
+
+
+def _batch(meter, items, poll=60, max_wait=5 * 3600, urgent=False, bucket=None, ticket=None):
     if not items:
         return {}
     if bucket:
@@ -736,6 +820,10 @@ def _batch(meter, items, poll=60, max_wait=5 * 3600, urgent=False, bucket=None):
         return {cid: None for cid in labels}
     bid, t0 = B['id'], time.time()
     print(f'배치 {bid} — {len(reqs)}건(반값, 키 {kname})')
+    if ticket:
+        with open(ticket, 'w', encoding='utf-8') as f:
+            json.dump({'id': bid, 'key': kname, 't0': t0, 'bucket': meter.bucket, 'labels': labels, 'models': models, 'safe': safe}, f, ensure_ascii=False)
+        return {}
     while True:
         time.sleep(poll)
         try:
@@ -756,6 +844,10 @@ def _batch(meter, items, poll=60, max_wait=5 * 3600, urgent=False, bucket=None):
             except Exception:
                 pass
             return {cid: None for cid in labels}
+    return _batch_take(meter, B, labels, models, safe, kname, kval, t0)
+
+
+def _batch_take(meter, B, labels, models, safe, kname, kval, t0):
     out = {cid: None for cid in labels}
     if not B.get('results_url'):
         meter.notes.append('배치 결과 주소 없음')
@@ -855,6 +947,8 @@ def _main(argv):
         for k, v in (b.get('buckets_usd') or {}).items():
             print(f"  칸 {k}: ${bucket_spent(k):.2f}/{v.get('cap')} ({v.get('tier')}{'·batch' if v.get('batch') else ''})")
         return 0
+    if cmd == 'held':
+        return 0 if len(argv) > 2 and held(argv[2]) else 1
     if cmd == 'ping':
         t = argv[2] if len(argv) > 2 else 'fast'
         m = Meter('hq', 'ping')

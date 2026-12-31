@@ -134,6 +134,30 @@ def diag():
     return d
 
 
+def fix_eol(st):
+    """허브 사본의 줄바꿈을 저장소 그대로(LF)로 — 처음 받을 때 autocrlf가 켜져 있으면 CRLF로 바뀐 파일이 남아
+    무거운 계산이 깨진다(12/24 20:55·21:33 차트 모델 파일 LightGBM 'Model format error'). 하루 한 번, 바뀐 파일만 다시 받음."""
+    mark = os.path.join(BASE, 'eol.stamp')
+    if os.path.exists(mark) and time.time() - os.path.getmtime(mark) < 86400:
+        return
+    git('config', 'core.autocrlf', 'false')
+    rc, out = git('ls-files', '--eol', timeout=600)
+    if rc != 0:
+        return
+    bad = [ln.split('\t', 1)[1] for ln in out.splitlines() if '\t' in ln and ln.split()[0] == 'i/lf' and ln.split()[1] == 'w/crlf']
+    for i in range(0, len(bad), 200):
+        part = bad[i:i + 200]
+        for f in part:
+            try:
+                os.remove(os.path.join(HUB, f))
+            except OSError:
+                pass
+        git('checkout', '-q', '--', *part)
+    open(mark, 'w').close()
+    if bad:
+        st['eol'] = f'CRLF로 바뀐 파일 {len(bad)}개를 저장소 그대로 다시 받음'
+
+
 def heavy(cfg, st):
     H = os.path.join(HUB, 'core', 'heavy')
     allow = json.load(open(os.path.join(H, 'allow.json'), encoding='utf-8'))['items']
@@ -181,18 +205,154 @@ def heavy(cfg, st):
         return   # 한 바퀴에 한 건 — 다음 바퀴에 허브를 새로 받고 이어 감
 
 
-def beat(st):
-    """작업실 화면에 '집 PC 켜짐' — 5분에 한 번만, 실패해도 그만(서버는 이 값을 판단에 쓰지 않음)."""
-    p = os.path.join(BASE, 'beat.stamp')
-    if os.path.exists(p) and time.time() - os.path.getmtime(p) < 300:
+def unlock(st, lock=None, running=None):
+    """갑자기 꺼지면 남는 git 잠금 파일을 치운다. 12/28 21:01에 이것이 남아 세 시간 동안 새 코드와 일감을 못 받았는데 '켜짐'으로만 보였다.
+    5분 넘게 묵었고 도는 git이 하나도 없을 때만, 지우지 않고 seoks-hq로 옮긴다. 다음 바퀴에 launch.py가 최신으로 맞춘다."""
+    lock = lock or os.path.join(HUB, '.git', 'index.lock')
+    if not os.path.exists(lock) or time.time() - os.path.getmtime(lock) < 300:
+        return False
+    if running is None:
+        rc, out = sh(['tasklist', '/FI', 'IMAGENAME eq git.exe', '/NH'] if os.name == 'nt' else ['pgrep', '-x', 'git'], timeout=30)
+        running = 'git.exe' in out.lower() if os.name == 'nt' else rc == 0
+        if os.name == 'nt' and rc != 0:   # 확인하지 못했으면 건드리지 않는다
+            running = True
+    if running:
+        st['lock'] = '묵은 git 잠금 파일이 있으나 도는 git이 있어 기다림'
+        return False
+    os.replace(lock, os.path.join(BASE, f'index.lock.{now():%Y%m%d-%H%M%S}'))
+    st['lock'] = f'묵은 git 잠금 파일을 치움 {now():%m/%d %H:%M}'
+    return True
+
+
+def watch(cfg, st):
+    """상황실 감시기(core/workroom/watch.py)가 늘 떠 있게 한다. 이 PC에서 도는 codex, agy, claude를 스스로 읽어 보낸다."""
+    sys.path.insert(0, os.path.join(HUB, 'core', 'workroom'))
+    import plan as HP
+    import watch as W
+    if W.alive():
+        st['watch'] = '도는 중'
+        return
+    kind = HP.dev_cfg(cfg, ME).get('kind', '컴퓨터')
+    subprocess.Popen([PY, os.path.join(HUB, 'core', 'workroom', 'watch.py'), 'loop', '--hub', HUB, '--kind', kind], cwd=BASE, stdin=subprocess.DEVNULL,
+                     stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, close_fds=True, env=dict(os.environ, PYTHONUTF8='1'),
+                     **({'creationflags': 0x08000000 | 0x200 | 0x4000} if os.name == 'nt' else {'start_new_session': True}))
+    st['watch'] = '새로 띄움'
+
+
+def desk(cfg, st):
+    """구독 창구(core/desk/work.py)가 늘 떠 있게 한다. 비밀번호가 걸린 앱의 질문을 이 PC의 공식 CLI로 답한다. 열쇠를 등록한 PC에서만."""
+    if not cfg.get('desk', True):
+        st['desk'] = '꺼짐'
+        return
+    sys.path.insert(0, os.path.join(HUB, 'core', 'desk'))
+    import plan as HP
+    import work as D
+    if not D.ready():
+        st['desk'] = '열쇠 없음'
+        return
+    if D.alive():
+        st['desk'] = '도는 중'
+        return
+    kind = HP.dev_cfg(cfg, ME).get('kind', '컴퓨터')
+    subprocess.Popen([PY, os.path.join(HUB, 'core', 'desk', 'work.py'), 'loop', kind], cwd=BASE, stdin=subprocess.DEVNULL,
+                     stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, close_fds=True, env=dict(os.environ, PYTHONUTF8='1', SEOKS_HQ=BASE),
+                     **({'creationflags': 0x08000000 | 0x200} if os.name == 'nt' else {'start_new_session': True}))
+    st['desk'] = '새로 띄움'
+
+
+POOL_DEST = os.path.join(BASE, 'runner', 'root', 'data')   # runjobs RUNNER_ROOT/data — 서버 풀과 같은 자리
+
+
+def pool(cfg, st):
+    """자료 풀 사본 받기 — 10분마다 뒤에서(core/home/pool_sync.py pull). 공개 자료 전용 PC는 안 받음(풀에 비공개 사건이 섞임)."""
+    import plan as HP
+    dev = HP.dev_cfg(cfg, ME)
+    if dev.get('public_only') or not cfg.get('runner'):
+        st['pool'] = '안 받음(공개 전용 PC)' if dev.get('public_only') else '꺼짐'
+        return
+    p = os.path.join(BASE, 'pool.stamp')
+    if os.path.exists(p) and time.time() - os.path.getmtime(p) < 600:
         return
     open(p, 'w').close()
-    busy = [x for x in (st.get('tasks', ''), st.get('runner', '')) if x and '없음' not in x and '도는 중 0' not in x]
+    subprocess.Popen([PY, os.path.join(os.path.dirname(os.path.abspath(__file__)), 'pool_sync.py'), 'pull', '--dest', POOL_DEST], cwd=HUB, stdin=subprocess.DEVNULL,
+                     stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, close_fds=True, env=dict(os.environ, PYTHONUTF8='1'),
+                     **({'creationflags': 0x08000000 | 0x200 | 0x4000} if os.name == 'nt' else {'start_new_session': True}))
+    st['pool'] = '받는 중'
+
+
+def pool_state():
     try:
-        body = json.dumps({'who': 'home', 'phase': 'doing', 'project': '집 PC 일꾼', 'text': '일하는 중' if busy else '대기'}).encode()
-        urllib.request.urlopen(urllib.request.Request('https://seoks.app/api/workroom/beat', body, {'content-type': 'application/json'}), timeout=8).read()
-    except Exception:  # noqa: BLE001
-        pass
+        import pool_sync
+        return pool_sync.state(POOL_DEST)
+    except Exception as e:  # noqa: BLE001
+        return {'ok': False, 'why': str(e)[:100]}
+
+
+def alive(cfg, st):
+    """켜짐 기록 core/home/alive/<기기>.json — 6분마다(서버 runner.py home_alive가 14분 안의 것만 켜진 PC로 봄, 노선도도 읽음).
+    비밀값은 이름만 적는다(값은 안 씀). 노트북이 전원에 안 꽂혔으면 paused."""
+    p = os.path.join(BASE, 'alive.stamp')
+    if os.path.exists(p) and time.time() - os.path.getmtime(p) < 360:
+        return
+    open(p, 'w').close()
+    try:
+        import plan as HP
+        import runjobs as RJ
+        dev = HP.dev_cfg(cfg, ME)
+        run = RJ.actives()
+        body = {'device': ME, 'at': now().isoformat(timespec='seconds'), 'kind': dev.get('kind', '이름 모르는 PC'), 'rank': dev.get('rank'),
+                'public_only': bool(dev.get('public_only')), 'slots': RJ.slots({**cfg, **dev}), 'busy': sorted({a.get('job', '') for a in run.values()}),
+                'paused': bool(dev.get('ac_only') and RJ.on_battery()), 'secrets': sorted(RJ.secret_names()),
+                'cpu': os.cpu_count(), 'ram_gb': (st.get('diag') or {}).get('ram_gb'), 'runner': bool(cfg.get('runner'))}
+        rc, head = git('log', '-1', '--format=%h %cI')   # 켜져 있어도 허브 사본이 멈춰 있으면 새 일을 못 받는다(작업실이 막힘으로 보임)
+        if rc == 0 and len(head.split()) == 2:
+            body['hub'], body['hub_at'] = head.split()
+        ps = pool_state()
+        body.update(pool_ok=bool(ps.get('ok')), pool_at=ps.get('index_at'), pool_why=ps.get('why', ''))
+        import tasks
+        st['alive'] = tasks.push_files({f'core/home/alive/{ME}.json': json.dumps(body, ensure_ascii=False, indent=1).encode()}, f'PC 켜짐 {ME} {now():%H:%M}', tries=3)
+    except Exception as e:  # noqa: BLE001
+        st['alive'] = f'{type(e).__name__}: {str(e)[:200]}'
+
+
+def usage_old(path=None, limit=4200):
+    try:
+        d = json.load(open(path or os.path.join(HUB, 'core', 'ops', 'ai_usage_pc.json'), encoding='utf-8'))
+        return (now() - dt.datetime.fromisoformat(d['at'])).total_seconds() > limit
+    except (OSError, ValueError, KeyError, TypeError):
+        return True
+
+
+def usage(cfg, st):
+    """AI마다 남은 사용량 — 30분마다 뒤에서(core/runner/ai_usage.py home). 모델을 부르지 않는다. 1순위 PC가 재고, 꺼져서 70분 넘게 묵으면 켜져 있는 다른 PC가 이어서 잰다."""
+    t = now()
+    if not cfg.get('usage', True) or (st.get('rank') != 1 and not usage_old()) or 620 <= t.hour * 100 + t.minute < 810:   # 아침 발행 확인 시간에는 codex를 건드리지 않음
+        return
+    p = os.path.join(BASE, 'usage.stamp')
+    if os.path.exists(p) and time.time() - os.path.getmtime(p) < 1800:
+        return
+    open(p, 'w').close()
+    with open(os.path.join(BASE, 'usage.log'), 'w', encoding='utf-8') as log:
+        subprocess.Popen([PY, os.path.join(HUB, 'core', 'runner', 'ai_usage.py'), 'home', '--out', os.path.join(BASE, 'ai_usage.json')], cwd=HUB,
+                         stdin=subprocess.DEVNULL, stdout=log, stderr=log, close_fds=True, env=dict(os.environ, PYTHONUTF8='1'),
+                         **({'creationflags': 0x08000000 | 0x200 | 0x4000} if os.name == 'nt' else {'start_new_session': True}))
+    st['usage'] = '재는 중'
+
+
+def pickle(cfg, st):
+    """피클이 하루에 쓴 양: 윈도우 PC에서 켜 둔 피클 앱의 「나의 피클」 숫자 한 줄만 읽어 상황실로 보낸다(core/workroom/pickle_usage.ps1).
+    잰 뒤에는 50분 쉬고, 앱이 꺼졌거나 석스님이 쓰시는 중이라 못 쟀으면 5분 뒤에 다시 본다. 12/30 석스님이 카드에서 '오늘부터 바로 재기'를 고르심."""
+    if not cfg.get('pickle') or os.name != 'nt':
+        return
+    p = os.path.join(BASE, 'pickle.log')
+    if os.path.exists(p):
+        last = (open(p, encoding='utf-8-sig', errors='replace').read().strip().splitlines() or [''])[-1]
+        st['pickle'] = '보냄' if last.startswith('보냄') else last[:60]   # 숫자는 공개 상태 파일에 싣지 않음
+        if time.time() - os.path.getmtime(p) < (3000 if last.startswith('보냄') else 300):
+            return
+    with open(p, 'w', encoding='utf-8') as log:
+        subprocess.Popen(['powershell.exe', '-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', os.path.join(HUB, 'core', 'workroom', 'pickle_usage.ps1')],
+                         cwd=BASE, stdin=subprocess.DEVNULL, stdout=log, stderr=subprocess.DEVNULL, close_fds=True, creationflags=0x08000000)
 
 
 def save(st):
@@ -210,6 +370,18 @@ def main():
         if hasattr(f, 'reconfigure'):
             f.reconfigure(encoding='utf-8', errors='replace')
     try:
+        unlock(st)
+    except Exception as e:  # noqa: BLE001
+        st['lock'] = f'{type(e).__name__}: {str(e)[:200]}'
+    try:
+        try:
+            watch(cfg, st)
+        except Exception as e:  # noqa: BLE001
+            st['watch'] = f'{type(e).__name__}: {str(e)[:200]}'
+        try:
+            desk(cfg, st)
+        except Exception as e:  # noqa: BLE001
+            st['desk'] = f'{type(e).__name__}: {str(e)[:200]}'
         st['diag'] = diag()
         if cfg.get('tasks'):     # 2단계 — 뒤에서 돌리고 바로 돌아옴(무거운 계산보다 먼저)
             try:
@@ -223,14 +395,33 @@ def main():
                 runjobs.start(cfg, st, ME)
             except Exception as e:  # noqa: BLE001
                 st['runner'] = f'{type(e).__name__}: {str(e)[:300]}'
+        if cfg.get('gate', True) and st.get('rank') == 1:   # 6단계 — 화면 문 검사·배포를 집 PC가 먼저(12/25 석스님 "빠르게 해야 하는것들 이 자체 컴에서 먼저")
+            try:
+                import gate_home
+                gate_home.start(cfg, st, ME)
+            except Exception as e:  # noqa: BLE001
+                st['gate'] = f'{type(e).__name__}: {str(e)[:300]}'
         if cfg.get('deploy'):    # 5단계 — seoks.app 배포 3순위(Actions·서버가 deploy_grace_min분 넘게 못 내보낼 때만)
             try:
                 import deploy
                 deploy.start(cfg, st, ME)
             except Exception as e:  # noqa: BLE001
                 st['deploy'] = f'{type(e).__name__}: {str(e)[:300]}'
-        beat(st)
+        alive(cfg, st)
+        try:
+            usage(cfg, st)
+        except Exception as e:  # noqa: BLE001
+            st['usage'] = f'{type(e).__name__}: {str(e)[:200]}'
+        try:
+            pickle(cfg, st)
+        except Exception as e:  # noqa: BLE001
+            st['pickle'] = f'{type(e).__name__}: {str(e)[:200]}'
+        try:
+            pool(cfg, st)
+        except Exception as e:  # noqa: BLE001
+            st['pool'] = f'{type(e).__name__}: {str(e)[:200]}'
         if cfg.get('heavy'):
+            fix_eol(st)
             heavy(cfg, st)
         st.setdefault('heavy', '할 일 없음' if cfg.get('heavy') else '꺼짐')
     except Exception as e:  # noqa: BLE001

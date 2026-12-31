@@ -1,6 +1,6 @@
 {
  "v": 1,
- "about": "실적 레이더 새 형식(회사 7탭) 주소 — 티커 → 페이지. 탭: #p1 실적 · #p4 어닝콜 · #p6 선 · #p7 면",
+ "about": "실적 레이더 새 형식(회사 9탭) 주소 — 티커 → 페이지. 탭: #p1 한눈에 · #p4 경영진 발언 · #p6 공급사·고객사 · #p7 산업 연결도",
  "pages": {
   "005930.KS": {
    "url": "/radar/v3/c/005930.KS.html",
@@ -91,6 +91,16 @@
    "url": "/radar/v3/c/ASML.html",
    "fq": "FY2026Q3",
    "call_date": "2026-10-14"
+  },
+  "ASTS": {
+   "url": "/radar/v3/c/ASTS.html",
+   "fq": "FY2026Q3",
+   "call_date": "2026-11-09"
+  },
+  "AUR": {
+   "url": "/radar/v3/c/AUR.html",
+   "fq": "FY2026Q3",
+   "call_date": "2026-10-28"
   },
   "AVGO": {
    "url": "/radar/v3/c/AVGO.html",
@@ -272,6 +282,11 @@
    "fq": "FY2026Q3",
    "call_date": "2026-10-28"
   },
+  "GH": {
+   "url": "/radar/v3/c/GH.html",
+   "fq": "FY2026Q3",
+   "call_date": "2026-11-05"
+  },
   "GILD": {
    "url": "/radar/v3/c/GILD.html",
    "fq": "FY2026Q3",
@@ -354,8 +369,8 @@
   },
   "LITE": {
    "url": "/radar/v3/c/LITE.html",
-   "fq": "FY2026Q4",
-   "call_date": "2026-08-11"
+   "fq": "FY2027Q1",
+   "call_date": "2026-11-02"
   },
   "LLY": {
    "url": "/radar/v3/c/LLY.html",
@@ -396,6 +411,11 @@
    "url": "/radar/v3/c/MRK.html",
    "fq": "FY2026Q3",
    "call_date": "2026-10-29"
+  },
+  "MRNA": {
+   "url": "/radar/v3/c/MRNA.html",
+   "fq": "FY2026Q3",
+   "call_date": "2026-11-06"
   },
   "MRVL": {
    "url": "/radar/v3/c/MRVL.html",
@@ -467,6 +487,11 @@
    "fq": "FY2026Q3",
    "call_date": "2026-10-27"
   },
+  "OKTA": {
+   "url": "/radar/v3/c/OKTA.html",
+   "fq": "FY2027Q3",
+   "call_date": "2026-12-01"
+  },
   "ORCL": {
    "url": "/radar/v3/c/ORCL.html",
    "fq": "FY2027Q2",
@@ -497,6 +522,11 @@
    "fq": "FY2026Q3",
    "call_date": "2026-10-14"
   },
+  "PL": {
+   "url": "/radar/v3/c/PL.html",
+   "fq": "FY2027Q3",
+   "call_date": "2026-12-10"
+  },
   "PLTR": {
    "url": "/radar/v3/c/PLTR.html",
    "fq": "FY2026Q3",
@@ -521,6 +551,11 @@
    "url": "/radar/v3/c/QCOM.html",
    "fq": "FY2026Q4",
    "call_date": "2026-11-04"
+  },
+  "RKLB": {
+   "url": "/radar/v3/c/RKLB.html",
+   "fq": "FY2026Q3",
+   "call_date": "2026-11-09"
   },
   "RTX": {
    "url": "/radar/v3/c/RTX.html",
@@ -602,6 +637,11 @@
    "fq": "FY2026Q4",
    "call_date": "2026-12-03"
   },
+  "TER": {
+   "url": "/radar/v3/c/TER.html",
+   "fq": "FY2026Q3",
+   "call_date": "2026-10-28"
+  },
   "TJX": {
    "url": "/radar/v3/c/TJX.html",
    "fq": "FY2027Q3",
@@ -636,6 +676,11 @@
    "url": "/radar/v3/c/TTE.html",
    "fq": "FY2026Q3",
    "call_date": "2026-10-29"
+  },
+  "TWST": {
+   "url": "/radar/v3/c/TWST.html",
+   "fq": "FY2026Q4",
+   "call_date": "2026-11-12"
   },
   "TXN": {
    "url": "/radar/v3/c/TXN.html",
@@ -701,6 +746,11 @@
    "url": "/radar/v3/c/XOM.html",
    "fq": "FY2026Q3",
    "call_date": "2026-10-30"
+  },
+  "ZS": {
+   "url": "/radar/v3/c/ZS.html",
+   "fq": "FY2027Q1",
+   "call_date": "2026-11-23"
   }
  }
 }

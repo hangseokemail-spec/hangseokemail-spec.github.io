@@ -1109,7 +1109,7 @@ def run(L, hub, data, dry=False, t=None, q=None, F=None):
             line, line_s = check(x.get('cond'), x.get('target'), q)   # 화면용 선 — 알림을 정하지 않음
             now_s = now_s or line_s
             hit = v['ok'] is True or (v['ok'] is None and (bool(line) or closes_met(x, v)))
-            if v['ok'] is None and not v.get('late') and not hit and x.get('verify') and not any(r['ok'] is False for r in v['rows']):
+            if v['ok'] is None and not v.get('late') and not hit and x.get('verify') and not any(r['ok'] is False for r in v['rows']) and not CC.only_first_wait(v['rows']):
                 blind.append(tid)
             m = measure(x.get('cond'), x.get('target'), q)
             x['measure'] = m

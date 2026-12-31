@@ -55,7 +55,7 @@ export const HELP = {
   final: ['최종 금액', '시작 금액(과 적립·인출)을 반영한 마지막 평가액이에요.', ''],
   excess: ['벤치마크 대비', '연환산 수익률의 차이예요. 플러스면 벤치마크보다 더 벌었어요.', ''],
   rolling: ['롤링 수익률', '시작일을 한 달씩 옮겨 가며 "그때 샀다면 N년 뒤 몇 %였나"를 이은 선이에요. 운 좋은 시작일에 속지 않게 해 줘요.', ''],
-  timing: ['매수·매도 타이밍', '정한 신호(이동평균선, 낙폭, RSI 등)가 나오면 팔고 단기채 같은 피신처로 옮겼다가, 다시 사는 신호에 돌아오는 규칙이에요. 조건이 되는 순간 리밸런싱만 하게 할 수도 있어요.', '그날 종가로 판단하고 다음 거래일 종가에 거래해요(미래 정보 차단). 피신처 상장 전 기간은 수익 0%로 계산.'],
+  timing: ['매수·매도 타이밍', '정한 신호(이동평균선, 낙폭, RSI 등)가 나오면 팔고 단기채 같은 대피 자산으로 옮겼다가, 다시 사는 신호에 돌아오는 규칙이에요. 조건이 되는 순간 리밸런싱만 하게 할 수도 있어요.', '그날 종가로 판단하고 다음 거래일 종가에 거래해요(미래 정보 차단). 대피 자산 상장 전 기간은 수익 0%로 계산.'],
   band: ['밴드 리밸런싱', '날짜가 아니라 비중이 목표에서 정한 폭(예: ±3%p) 넘게 벗어났을 때만 되돌리는 방식이에요. 매일 종가로 점검해요.', ''],
 };
 
@@ -66,6 +66,21 @@ let stale = false;
 let root = null;
 let logScale = false;
 let subtab = 'summary';
+
+// 전략 실험실 새 화면(views/labbt.js)이 이 파일을 입력·계산 엔진으로 쓴다: 갈고리가 있으면 결과를 바로 그리지 않고 알려 주기만 한다
+let lab = null;
+export function useLab(hooks) { lab = hooks; }
+/** 새 화면의 서랍에서는 같은 칸을 쉬운 말로 부른다(원래 화면의 말은 그대로) */
+const LAB_WORDS = [[/\+ 매수·매도 타이밍 \/ 조건부 리밸런싱/g, '+ 사고파는 때 정하기'], [/매수·매도 타이밍 · 조건부 리밸런싱|매수·매도 타이밍/g, '사고파는 때'], [/매도·매수 타이밍/g, '신호에 팔고 사기'], [/타이밍 끄기/g, '쓰지 않기'], [/밴드 리밸런싱/g, '벗어나면 맞추기'], [/(>)밴드(<)/g, '$1벗어나면 맞추기$2'], [/리밸런싱을/g, '비중 맞추기를'], [/리밸런싱이/g, '비중 맞추기가'], [/리밸런싱하면/g, '비중을 맞추면'], [/리밸런싱/g, '비중 맞추기'], [/타이밍을/g, '사고파는 때를'], [/타이밍이/g, '사고파는 때가'], [/타이밍/g, '사고파는 때']];
+const word = (h) => (lab ? LAB_WORDS.reduce((t, [a, b]) => t.replace(a, b), h) : h);
+export const btState = () => ({ st, last, stale });
+export const btSay = { pf: pfText, period: periodText, reb: rebText, flow: flowText, bench: benchName, short: (k) => short(k), num: (n) => trimNum(n) };
+export const btHistory = histList;
+export function btLoadHistory(id) { const h = histList().find((x) => x.id === id); if (!h) return; st = { ...defaultBtState(), ...structuredClone(h.st), meta: { said: ['assets', 'period', 'rebalance'], defaulted: [] } }; active = 0; save(); renderSentence(); renderInput(); return run(); }
+export function btCompareHistory(id) { const l = benchList(), k = `hist:${id}`; if (l.includes(k)) return; if (l.length >= MAX_COMPARE) { toast('비교 대상은 6개까지예요.'); return; } l.push(k); setBenchList(l); renderSentence(); renderInput(); return run(); }
+export const btRun = () => run();
+/** 자세한 성적: 서랍을 열 때 한 번 그린다 */
+export function btDetail() { if (last && !last._drawn) { last._drawn = true; renderResults(); } else if (last) window.dispatchEvent(new Event('resize')); }
 
 window.addEventListener('bt:pending', () => { if (root) consumePending(); });
 function consumePending() {
@@ -95,10 +110,10 @@ export function initBacktest(container) {
     <div class="ask">
       <h1 class="ask-title">무엇을 시험해 볼까요?</h1>
       <div class="ask-box">
-        <textarea id="askInput" class="input" rows="1" placeholder="예: 최근 3년간 시총 1~3위 미국 주식을 매달 말일 리밸런싱하면?" aria-label="조건을 말로 쓰기"></textarea>
+        <textarea id="askInput" class="input" rows="1" placeholder="${word('예: 최근 3년간 시총 1~3위 미국 주식을 매달 말일 리밸런싱하면?')}" aria-label="조건을 말로 쓰기"></textarea>
         <button class="btn primary" id="askBtn" type="button">해석하기</button>
       </div>
-      <div class="chips scroll" id="askChips">${EXAMPLES.map((e) => `<button class="chip" type="button" data-ex="${esc(e)}">${esc(e.length > 26 ? e.slice(0, 25) + '…' : e)}</button>`).join('')}</div>
+      <div class="chips scroll" id="askChips">${EXAMPLES.map((e) => `<button class="chip" type="button" data-ex="${esc(e)}">${esc(lab ? word(e) : e.length > 26 ? e.slice(0, 25) + '…' : e)}</button>`).join('')}</div>
       <div class="sentence" id="sentence"></div>
       <div id="sentenceNotes"></div>
     </div>
@@ -106,6 +121,7 @@ export function initBacktest(container) {
       <aside class="surface bt-input" id="btInput" aria-label="포트폴리오와 조건"></aside>
       <div class="surface result" id="btResult"></div>
     </div>`;
+  if (lab?.root) root = lab.root; // 새 화면은 조건과 결과를 다른 서랍에 나눠 둔다
   const ta = $('#askInput', root);
   ta.addEventListener('input', () => { ta.style.height = 'auto'; ta.style.height = `${Math.min(120, ta.scrollHeight)}px`; });
   ta.addEventListener('keydown', (e) => { if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) { e.preventDefault(); interpret(ta.value); } });
@@ -114,7 +130,7 @@ export function initBacktest(container) {
   renderSentence();
   renderInput();
   renderEmpty();
-  if (!consumePending() && shared) run();
+  if (!consumePending() && (shared || lab)) run();
 }
 
 /** 화면 기본값(엔진 기본값과 다름): 거래비용 0.1%, 밴드 월말 점검 — 설정에서 바꿀 수 있음 */
@@ -304,7 +320,7 @@ function renderSentence() {
   const reb = pfs.length > 1 && new Set(pfs.map((p) => p.rebalance)).size > 1 ? '포트폴리오별로' : rebText(pf0);
   const tmPf = pfs.find((p) => p.timing?.kind);
   const bl = benchList();
-  box.innerHTML = `${slot('period', periodText())} 동안 ${pfPart}${weighting} ${reb === '안 함' ? `${slot('rebalance', '리밸런싱 없이')} 두기` : `${slot('rebalance', reb)} 리밸런싱`}${tmPf ? ` · ${slot('timing', timingText(tmPf.timing))}` : ''} · 시작 ${slot('initial', fmtMoney(st.initial, st.currency))}${st.currency === 'USD' ? ` <span class="kr-read">${esc(krRead(st.initial, 'USD'))}</span>` : ''} · ${slot('currency', st.currency === 'KRW' ? '원화 기준' : '달러 기준')} · ${slot('flow', flowText())} · 거래비용 ${slot('fee', st.feeBp ? `${(st.feeBp / 100).toFixed(2).replace(/0$/, '')}%` : '없음')} · 비교 ${slot('benchmark', bl.length ? bl.map(benchName).join(', ') : '없음')}${st.portfolios.some((p) => p.kind === 'rank') ? ' <span class="status-pill caution" title="과거 시가총액·후보 목록이 추정이에요">추정</span>' : ''}`;
+  box.innerHTML = `${slot('period', periodText())} 동안 ${pfPart}${weighting} ${reb === '안 함' ? `${slot('rebalance', word('리밸런싱 없이'))} 두기` : `${slot('rebalance', word(reb))} ${word('리밸런싱')}`}${tmPf ? ` · ${slot('timing', word(timingText(tmPf.timing)))}` : ''} · 시작 ${slot('initial', fmtMoney(st.initial, st.currency))}${st.currency === 'USD' ? ` <span class="kr-read">${esc(krRead(st.initial, 'USD'))}</span>` : ''} · ${slot('currency', st.currency === 'KRW' ? '원화 기준' : '달러 기준')} · ${slot('flow', flowText())} · 거래비용 ${slot('fee', st.feeBp ? `${(st.feeBp / 100).toFixed(2).replace(/0$/, '')}%` : '없음')} · 비교 ${slot('benchmark', bl.length ? bl.map(benchName).join(', ') : '없음')}${st.portfolios.some((p) => p.kind === 'rank') ? ' <span class="status-pill caution" title="과거 시가총액·후보 목록이 추정이에요">추정</span>' : ''}`;
   $$('.slot', box).forEach((b) => { b.onclick = () => editSlot(b.dataset.slot, b); });
 }
 export function timingText(tm) {
@@ -316,7 +332,7 @@ export function timingText(tm) {
   if (tm.kind === 'trigger') return `${subj} ${condText(tm.rule)} 리밸런싱(${when})`;
   if (tm.kind === 'scale') return `변동성 연 ${tm.targetVol}%에 맞춰 비중 조절(나머지 ${to})`;
   const buy = tm.buy || defaultBuy(tm.sell);
-  return `${subj} ${condText(tm.sell)} ${josa(to, '으로/로')} 피신${buy ? `, ${condText(buy)} 복귀` : ''}(${when})`;
+  return `${subj} ${condText(tm.sell)} ${josa(to, '으로/로')} 대피${buy ? `, ${condText(buy)} 복귀` : ''}(${when})`;
 }
 function rebText(pf) { return pf.rebalance === 'band' ? `비중이 ±${pf.band.abs || pf.band.rel}${pf.band.abs ? '%p' : '%'} 벗어날 때` : REB[pf.rebalance] + (pf.rebMonth && pf.rebalance === 'A' ? `(${pf.rebMonth}월)` : ''); }
 const benchLabel = (k) => (BENCH_PRESETS.find((b) => b[0] === k)?.[1] || `${assetInfo(k)?.n || k}`);
@@ -375,13 +391,13 @@ function benchForm() {
 }
 function rebControls(pf, scope) {
   const b = pf.band || { abs: 5, rel: 0 };
-  return `<div class="seg" data-reb="${scope}">${Object.entries(REB).filter(([k]) => pf.kind !== 'rank' || (k !== 'band' && k !== 'none')).map(([k, l]) => `<button type="button" data-v="${k}" aria-pressed="${pf.rebalance === k}">${l.replace(' 말', '')}</button>`).join('')}</div>
+  return word(`<div class="seg" data-reb="${scope}">${Object.entries(REB).filter(([k]) => pf.kind !== 'rank' || (k !== 'band' && k !== 'none')).map(([k, l]) => `<button type="button" data-v="${k}" aria-pressed="${pf.rebalance === k}">${l.replace(' 말', '')}</button>`).join('')}</div>
     <div class="grid3 band-fields" ${pf.rebalance === 'band' ? '' : 'hidden'} style="margin-top:8px">
       <label class="field">절대 폭<div class="input-unit"><input class="input num" data-band="abs" inputmode="decimal" value="${b.abs || ''}"><span>%p</span></div></label>
       <label class="field">상대 폭<div class="input-unit"><input class="input num" data-band="rel" inputmode="decimal" value="${b.rel || ''}"><span>%</span></div></label>
       <label class="field">상한<div class="input-unit"><input class="input num" data-band="cap" inputmode="decimal" value="${b.cap || ''}"><span>%</span></div></label>
       <label class="toggle" style="grid-column:1/-1"><input type="checkbox" data-band-daily ${b.daily ? 'checked' : ''}> 매일 종가로 점검(끄면 월말에만 점검)</label>
-    </div>`;
+    </div>`);
 }
 function wireForms(r) {
   const ft = $('#f_ftype', r); if (ft) ft.addEventListener('change', () => { const m = ft.closest('label').nextElementSibling; if (m?.classList.contains('flow-more')) m.hidden = ft.value === 'none'; });
@@ -504,23 +520,23 @@ function openTiming(pi = active) {
   const isKR = pf.kind === 'rank' ? pf.rank.group.startsWith('KR') : pf.assets.length && pf.assets.every((a) => assetInfo(a.key)?.m === 'KR');
   const sigOpts = [['SPY', 'S&P 500(SPY)'], ['QQQ', '나스닥100(QQQ)'], ['069500', '코스피200'], ['self', '포트폴리오 자신'], ['each', '종목마다 따로'], ...pf.assets.filter((a) => !['SPY', 'QQQ', '069500'].includes(a.key)).map((a) => [a.key, assetInfo(a.key)?.n || a.key])];
   const toOpts = isKR ? [['153130', 'KODEX 단기채권'], ['148070', '국고채10년 ETF'], ['CASH', '현금(0%)']] : [['BIL', '미국 초단기채(BIL)'], ['SHY', '미국 단기채(SHY)'], ['IEF', '미국 7~10년 국채(IEF)'], ['TLT', '미국 장기채(TLT)'], ['CASH', '현금(0%)']];
-  const sh = sheet(`<h3>매수·매도 타이밍 · 조건부 리밸런싱</h3>
+  const sh = sheet(word(`<h3>매수·매도 타이밍 · 조건부 리밸런싱</h3>
     <p class="cap">${esc(pf.name)}에 적용해요. 신호는 그날 종가로 판단하고 <b>다음 거래일 종가</b>에 사고팔아요(미래 정보를 쓰지 않게).</p>
     <div class="section-title" style="margin-top:8px">많이 쓰는 규칙</div>
     <div class="preset-grid">${TIMING_PRESETS.map((p) => `<button class="preset-card" type="button" data-preset="${p.id}"><b>${esc(p.title)}</b><span>${esc(p.desc)}</span></button>`).join('')}</div>
     <div class="section-title" style="margin-top:16px">직접 정하기</div>
     <div class="seg" id="tmKind"><button type="button" data-v="switch">매도·매수 타이밍</button><button type="button" data-v="trigger">조건이면 리밸런싱</button><button type="button" data-v="scale">변동성 맞추기</button></div>
     <div id="tmBody" class="stack" style="margin-top:12px"></div>
-    <div class="actions"><button class="btn ghost" type="button" id="tmOff">타이밍 끄기</button><span style="flex:1"></span><button class="btn" type="button" data-close>취소</button><button class="btn primary" type="button" data-ok>적용</button></div>`, { wide: true });
+    <div class="actions"><button class="btn ghost" type="button" id="tmOff">타이밍 끄기</button><span style="flex:1"></span><button class="btn" type="button" data-close>취소</button><button class="btn primary" type="button" data-ok>적용</button></div>`), { wide: true });
   const body = () => {
     $$('#tmKind button', sh.root).forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.v === tm.kind)));
     const sel = (id, opts, v) => `<select class="input" id="${id}">${opts.map(([k, l]) => `<option value="${k}" ${v === k ? 'selected' : ''}>${esc(l)}</option>`).join('')}</select>`;
     const common = `<div class="grid2"><label class="field">신호를 볼 대상${sel('tmSig', sigOpts, tm.signal)}</label><label class="field">판단 시점${sel('tmCheck', [['M', '월말에만'], ['D', '매일 종가']], tm.check || 'M')}</label></div>`;
     let h = '';
-    if (tm.kind === 'switch') h = `${common}<div class="field">이럴 때 팔고 피신${ruleForm('sell', tm.sell)}</div><div class="field">이럴 때 다시 사기${ruleForm('buy', tm.buy, true)}</div><div class="grid2"><label class="field">피신할 곳${sel('tmTo', toOpts, tm.to)}</label><label class="field">처음 상태${sel('tmStart', [['in', '투자하고 시작'], ['out', '현금으로 기다리다 매수 신호에 사기']], tm.startIn === false ? 'out' : 'in')}</label></div>`;
+    if (tm.kind === 'switch') h = `${common}<div class="field">이럴 때 팔고 대피${ruleForm('sell', tm.sell)}</div><div class="field">이럴 때 다시 사기${ruleForm('buy', tm.buy, true)}</div><div class="grid2"><label class="field">대피 자산${sel('tmTo', toOpts, tm.to)}</label><label class="field">처음 상태${sel('tmStart', [['in', '투자하고 시작'], ['out', '현금으로 기다리다 매수 신호에 사기']], tm.startIn === false ? 'out' : 'in')}</label></div>`;
     else if (tm.kind === 'trigger') h = `${common}<div class="field">이 조건이 되는 순간 목표 비중으로 리밸런싱${ruleForm('rule', tm.rule || { type: 'dd', th: -15, op: 'below' })}</div><label class="field">한 번 하고 나서 쉬는 기간<div class="input-unit" style="width:140px"><input class="input num" id="tmCool" value="${tm.cooldown ?? 20}"><span>거래일</span></div></label><p class="cap">정기 리밸런싱(매월·분기 등)과 함께 쓸 수 있어요. 조건이 풀렸다가 다시 참이 되면 또 리밸런싱해요.</p>`;
-    else h = `<div class="grid2"><label class="field">목표 변동성(연)<div class="input-unit"><input class="input num" id="tmVol" value="${tm.targetVol ?? 15}"><span>%</span></div></label><label class="field">나머지 둘 곳${sel('tmTo', toOpts, tm.to)}</label></div><p class="cap">최근 3개월 흔들림(일간 수익률의 표준편차 × √252)이 목표보다 크면 그 비율만큼만 담고 나머지는 피신처에 둬요. 월말마다 조정.</p>`;
-    $('#tmBody', sh.root).innerHTML = h;
+    else h = `<div class="grid2"><label class="field">목표 변동성(연)<div class="input-unit"><input class="input num" id="tmVol" value="${tm.targetVol ?? 15}"><span>%</span></div></label><label class="field">나머지 둘 곳${sel('tmTo', toOpts, tm.to)}</label></div><p class="cap">최근 3개월 변동성(일간 수익률의 표준편차 × √252)이 목표보다 크면 그 비율만큼만 담고 나머지는 대피 자산에 둬요. 월말마다 조정.</p>`;
+    $('#tmBody', sh.root).innerHTML = word(h);
     $$('[data-f="type"]', sh.root).forEach((x) => { x.onchange = () => { read(); const id = x.dataset.r; tm[id] = x.value ? { type: x.value } : null; body(); }; });
   };
   const read = () => {
@@ -546,7 +562,7 @@ function openTiming(pi = active) {
 function renderInput() {
   const box = $('#btInput', root);
   const pf = st.portfolios[active] || st.portfolios[0];
-  const wide = matchMedia('(min-width:1024px)').matches;
+  const wide = !lab && matchMedia('(min-width:1024px)').matches;
   const bl = benchList();
   const cond = `<div class="cond">
         ${periodForm()}
@@ -559,12 +575,12 @@ function renderInput() {
       </div>`;
   const cmp = `<div class="field"><span class="row" style="justify-content:space-between">비교 대상 <span class="cap">${bl.length}/${MAX_COMPARE}</span></span>
       <div class="cmp-sel">${st.portfolios.length > 1 ? st.portfolios.map((p, i) => (p.off ? '' : `<span class="cmp-chip pf"><i style="background:${seriesColor(i)}"></i>P${i + 1}</span>`)).join('') : ''}${bl.map((b, i) => `<span class="cmp-chip"><i style="background:${compareColor(i)}"></i>${esc(benchName(b))}<button type="button" data-rmb="${i}" aria-label="빼기">×</button></span>`).join('')}<button class="chip" type="button" id="addCmp">+ 포트폴리오·지수·종목·지난 실행</button></div></div>`;
-  const rebSec = () => `<section class="${wide ? '' : 'bt-col '}col-reb">
+  const rebSec = () => word(`<section class="${wide ? '' : 'bt-col '}col-reb">
         <div class="col-title">언제 사고팔까</div>
         <div class="field"><span class="row" style="justify-content:space-between">리밸런싱 <button class="help" type="button" data-help="band">?</button></span>${rebControls(pf, 'pf')}</div>
         <div class="field tm-field">타이밍 <button class="help" type="button" data-help="timing">?</button>${tmBox}</div>
-      </section>`;
-  const tmBox = pf.timing?.kind ?`<div class="tm-chip"><span class="tm-ic" aria-hidden="true">⏱</span><span>${esc(timingText(pf.timing))}</span><button class="btn small ghost" type="button" id="editTm">바꾸기</button><button class="x-btn" type="button" id="rmTm" aria-label="타이밍 끄기">×</button></div>` : `<button class="btn small" type="button" id="editTm">+ 매수·매도 타이밍 / 조건부 리밸런싱</button>`;
+      </section>`);
+  const tmBox = pf.timing?.kind ?`<div class="tm-chip"><span class="tm-ic" aria-hidden="true">⏱</span><span>${esc(word(timingText(pf.timing)))}</span><button class="btn small ghost" type="button" id="editTm">바꾸기</button><button class="x-btn" type="button" id="rmTm" aria-label="타이밍 끄기">×</button></div>` : `<button class="btn small" type="button" id="editTm">+ 매수·매도 타이밍 / 조건부 리밸런싱</button>`;
   box.innerHTML = `
     <div class="bt-grid">
       <section class="bt-col col-pf">
@@ -582,10 +598,10 @@ function renderInput() {
       ${wide
         ? `<div class="bt-col col-side">${rebSec()}<section class="col-cmp"><div class="col-title">무엇과 비교할까</div>${cmp}</section></div>
            <section class="bt-col col-cond"><div class="col-title">기간과 돈</div>${cond}</section>`
-        : `${rebSec()}<details class="more bt-col"><summary>기간·금액·적립·비용</summary>${cond}</details>
+        : `${rebSec()}${lab ? `<section class="bt-col"><div class="col-title">기간과 돈</div>${cond}</section>` : `<details class="more bt-col"><summary>기간·금액·적립·비용</summary>${cond}</details>`}
            <section class="bt-col col-cmp"><div class="col-title">무엇과 비교할까</div>${cmp}</section>`}
     </div>
-    <div class="run-bar"><button class="btn primary big" type="button" id="runBtn">백테스트 실행</button><div class="progress" hidden><i></i></div></div>`;
+    <div class="run-bar"><button class="btn primary big" type="button" id="runBtn">${lab ? '이 조건으로 계산하기' : '백테스트 실행'}</button><div class="progress" hidden><i></i></div></div>`;
   $('#addCmp', box).onclick = openCompare;
   $$('[data-rmb]', box).forEach((b) => { b.onclick = () => { const l = benchList(); l.splice(+b.dataset.rmb, 1); setBenchList(l); renderSentence(); renderInput(); markStale(); }; });
   $('#editTm', box).onclick = () => openTiming(active);
@@ -617,7 +633,7 @@ function renderInput() {
   $$('.cond button', box).forEach((x) => x.addEventListener('click', () => setTimeout(sync, 0)));
   renderEditor(pf);
   $('#runBtn', box).onclick = run;
-  if (isMobile()) mobileCards(box, pf, bl);
+  if (isMobile() && !lab) mobileCards(box, pf, bl);
 }
 /** 휴대폰: 조건 네 묶음을 한 줄 요약 카드로 접고, 누른 카드만 펼침(Fable 보류 §4) */
 let mOpen = null;
@@ -765,7 +781,7 @@ export function requestTicker(t) {
 
 export function helpPop(anchor, key) {
   const h = HELP[key]; if (!h) return;
-  popover(anchor, `<b>${esc(h[0])}</b><p style="margin:6px 0">${esc(h[1])}</p>${h[2] ? `<p class="cap" style="margin:0">어떻게 계산했나: ${esc(h[2])}</p>` : ''}`);
+  popover(anchor, word(`<b>${esc(h[0])}</b><p style="margin:6px 0">${esc(h[1])}</p>${h[2] ? `<p class="cap" style="margin:0">어떻게 계산했나: ${esc(h[2])}</p>` : ''}`));
 }
 
 // ------------------------------------------------------------------ 실행
@@ -799,6 +815,7 @@ async function run() {
     const missing = pf.kind === 'static' ? pf.assets.filter((a) => !assetInfo(a.key)) : [];
     if (missing.length) { toast(`${missing.map((a) => a.key).join(', ')}은 아직 DB에 없어요. 검색창에서 추가 요청할 수 있어요.`); return; }
   }
+  lab?.start();
   btn.disabled = true; prog.hidden = false;
   const setP = (d, t, label) => { btn.textContent = `시세 받는 중 ${d}/${t}${label ? ` · ${label}` : ''}`; prog.firstChild.style.width = `${(d / Math.max(1, t)) * 100}%`; };
   try {
@@ -837,14 +854,15 @@ async function run() {
     last = { runs, bench, benches: okB, skipped: benches.filter((x) => x.skipped).map((x) => x.skipped), st: structuredClone(st) };
     stale = false;
     pushHistory(runs[0]);
-    renderResults();
+    if (lab) lab.done(); else renderResults();
     announce(`백테스트 완료. 연 ${fmtPct(runs[0].m.cagr)}, 최대 낙폭 ${fmtPct(runs[0].m.mdd)}`);
-    if (isMobile()) { mOpen = new Set(); renderInput(); $('#btResult', root).scrollIntoView({ behavior: 'smooth' }); }
+    if (isMobile() && !lab) { mOpen = new Set(); renderInput(); $('#btResult', root).scrollIntoView({ behavior: 'smooth' }); }
   } catch (e) {
     console.error(e);
     toast(e.message || '계산하지 못했어요.');
+    lab?.fail(e.message || '계산하지 못했어요.');
   } finally {
-    btn.disabled = false; btn.textContent = '다시 실행'; prog.hidden = true;
+    btn.disabled = false; btn.textContent = lab ? '이 조건으로 계산하기' : '다시 실행'; prog.hidden = true;
   }
 }
 function shortTitle(state = st) {
@@ -979,7 +997,7 @@ function drawGrowth() {
   const ddSeries = list.map((s2, i) => (hidden.has(i) ? null : { name: `${s2.name} 낙폭`, color: s2.color, area: !s2.bm, areaOpacity: 0.12, width: s2.bm ? 1 : 1.5, data: (() => { const dd = drawdown(Array.from(s2.res.twr)).dd; return Array.from(s2.res.days, (d, j) => [d * 864e5, dd[j]]); })() })).filter(Boolean);
   lineChart($('#ddBand', root), { series: ddSeries, yFmt: (v, ax) => fmtPct(v, 0), yMax: 0, grid: { top: 4, bottom: 4, right: !isMobile() ? 132 : 16 } });
   const tmR = list.find((x) => !x.bm && x.res.timing);
-  $('#tmLegend', root).innerHTML = tmR ? `<span class="tm-key"><i></i>쉬는 중(${esc(tmR.res.timing.defLabel || '피신처')}) · 매도 ${tmR.res.timing.nSell}번${tmR.res.timing.nReb ? ` · 조건 리밸런싱 ${tmR.res.timing.nReb}번` : ''} · 투자 비율 ${fmtPct(tmR.res.timing.inRatio, 0)}</span>` : '';
+  $('#tmLegend', root).innerHTML = tmR ? `<span class="tm-key"><i></i>쉬는 중(${esc(tmR.res.timing.defLabel || '대피 자산')}) · 매도 ${tmR.res.timing.nSell}번${tmR.res.timing.nReb ? ` · 조건 리밸런싱 ${tmR.res.timing.nReb}번` : ''} · 투자 비율 ${fmtPct(tmR.res.timing.inRatio, 0)}</span>` : '';
 }
 /** 타이밍으로 쉬는 구간 → markArea */
 function timingAreas(res, color) {
@@ -1150,7 +1168,7 @@ function holdMap(r) {
     const as = r.strat.assets, tot = as.reduce((t, a) => t + +a.w, 0) || 1;
     cols = res.monthly.slice(1).map((m) => ({ ym: m.ym, w: new Map(as.map((a, j) => [a.key, (+a.w / tot) * expoAt(m.i, j)])) }));
   }
-  const DEF = tm?.defKey ? `피신처 · ${tm.defLabel || tm.defKey}` : null;
+  const DEF = tm?.defKey ? `대피 자산 · ${tm.defLabel || tm.defKey}` : null;
   cols.forEach((c) => { const used = [...c.w.values()].reduce((t, x) => t + x, 0); if (DEF && used < 0.999) c.w.set('__def', 1 - used); });
   const score = new Map(), first = new Map();
   cols.forEach((c, ci) => c.w.forEach((w, k) => { score.set(k, (score.get(k) || 0) + w); if (!first.has(k)) first.set(k, ci); }));
@@ -1169,7 +1187,7 @@ function holdMap(r) {
     return `<i class="on${k === '__def' ? ' def' : ''}${isNew ? ' new' : ''}" style="--w:${Math.round(25 + w * 75)}%" title="${fmtYm(c.ym)} · ${esc(k === '__def' ? DEF : label(k))} ${fmtPct(w, 0)}"></i>`;
   };
   return `<div class="section-title" style="margin:0 0 4px">${esc(r.strat.name)} — 무엇을 언제 들고 있었나</div>
-    <p class="cap" style="margin:0 0 10px">칸 하나가 ${h.length ? '다시 고른 때' : '한 달'}예요. 진할수록 비중이 크고, <span class="hm-key new"></span> 테두리는 새로 들어온 때${DEF ? ', 맨 아래 회색 줄은 피신해 있던 때' : ''}예요. 칸에 손을 올리면 날짜와 비중이 보여요.</p>
+    <p class="cap" style="margin:0 0 10px">칸 하나가 ${h.length ? '다시 고른 때' : '한 달'}예요. 진할수록 비중이 크고, <span class="hm-key new"></span> 테두리는 새로 들어온 때${DEF ? ', 맨 아래 회색 줄은 대피해 있던 때' : ''}예요. 칸에 손을 올리면 날짜와 비중이 보여요.</p>
     <div class="hm-wrap"><div class="hm" style="--cw:${cw}px;--n:${cols.length}">
       <div class="hm-lb hm-yr"></div><div class="hm-years">${years.map((y, i) => (y != null && (i === 0 || y % yrStep === 0) ? `<span style="left:${i * cw}px">${y}</span>` : '')).join('')}</div>
       ${rows.map((k) => `<div class="hm-lb${k === '__def' ? ' def' : ''}" title="${esc(k === '__def' ? DEF : `${label(k)} (${k})`)}">${esc(k === '__def' ? DEF : label(k))}</div><div class="hm-row">${cols.map((c, ci) => cell(c, ci, k)).join('')}</div>`).join('')}
@@ -1195,7 +1213,7 @@ function renderMonteCarlo(P) {
         <div class="fact"><div class="lb">가운데 경우 ${mcYears}년 뒤</div><div class="v">${money(R.final[2])}</div><div class="cap">연 ${pa(R.cagr[2])}</div></div>
         <div class="fact"><div class="lb">나쁜 쪽(10%) · 좋은 쪽(10%)</div><div class="v">${fmtMoneyShort(R.final[0], last.st.currency)} ~ ${fmtMoneyShort(R.final[4], last.st.currency)}</div><div class="cap">10번 중 8번은 이 사이</div></div>
         <div class="fact"><div class="lb">넣은 돈보다 적을 확률</div><div class="v ${R.pLoss >= 0.2 ? 'down' : ''}">${fmtPct(R.pLoss, 0)}</div><div class="cap">넣은 돈 ${esc(fmtMoneyShort(R.paid, last.st.currency))}</div></div>
-        <div class="fact"><div class="lb">중간에 −30%보다 깊게 빠질 확률</div><div class="v">${fmtPct(R.pDeep, 0)}</div><div class="cap">최대 낙폭 가운데값 ${fmtPct(R.mdd[2])}</div></div>
+        <div class="fact"><div class="lb">중간에 −30%보다 깊게 빠질 확률</div><div class="v">${fmtPct(R.pDeep, 0)}</div><div class="cap">최대 낙폭 중간값 ${fmtPct(R.mdd[2])}</div></div>
       </div>
       <div class="chart-tools"><div class="legend" id="mcLegend"></div></div><div class="readout" id="mcReadout"></div><div class="chart short" id="mcChart" role="img" aria-label="미래 경로 분포"></div>
       <div class="tbl-wrap" style="margin-top:12px"><table class="tbl"><thead><tr><th></th><th class="num">${mcYears}년 뒤 금액</th><th class="num">연환산(시간가중)</th><th class="num">그동안 최대 낙폭</th></tr></thead><tbody>
@@ -1250,7 +1268,7 @@ function renderHoldingsCards(P, r = last.runs.find((x) => x.res.rankHistory || x
     const list = cards.filter((c) => showSame || c.kind !== 'same').reverse();
     const nChange = cards.filter((c) => c.kind === 'change').length, nSame = cards.filter((c) => c.kind === 'same').length;
     const chip = (p, c) => `<span class="hc-chip${c.inn?.has(p.key) ? ' new' : ''}">${c.inn?.has(p.key) ? '<em>새로</em>' : ''}${esc(label(p.key))}<small>${fmtPct(p.w, 0)}</small></span>`;
-    const def = res.timing?.defLabel || '피신처';
+    const def = res.timing?.defLabel || '대피 자산';
     P.innerHTML = `<div class="row" style="justify-content:space-between;margin-bottom:12px"><div><div class="section-title" style="margin:0">${esc(r.strat.name)} — 언제 무엇이 바뀌었나</div><p class="cap" style="margin:4px 0 0">${h.length ? `종목 교체 ${nChange}번 · 그대로 ${nSame}번` : ''}${tmEv.length ? `${h.length ? ' · ' : ''}쉬었다 돌아온 구간 ${cards.filter((c) => c.kind === 'pair').length}번${cards.some((c) => c.kind === 'reb') ? ` · 조건 리밸런싱 ${cards.filter((c) => c.kind === 'reb').length}번` : ''}` : ''}</p></div>
       <div class="hc-legend"><span class="hc-chip new"><em>새로</em>들어온 종목</span><span class="hc-chip out">빠짐</span>${nSame ? `<label class="toggle"><input type="checkbox" id="hcSame" ${showSame ? 'checked' : ''}> 그대로인 달도</label>` : ''}</div></div>
       <div class="hc-list">${list.slice(0, limit).map((c) => {
@@ -1259,7 +1277,7 @@ function renderHoldingsCards(P, r = last.runs.find((x) => x.res.rankHistory || x
         if (c.kind === 'pair') {
           const span = c.from && c.to ? Math.round((c.to - c.from) / 30.4) : null;
           const head = c.from && c.to ? `${dstr(c.from)} ~ ${dstr(c.to).slice(5)}` : c.from ? `${dstr(c.from)}부터` : `~ ${dstr(c.to)}`;
-          const body = c.from && c.to ? `${span >= 1 ? `${span}개월` : `${c.to - c.from}일`} 쉼 · <span class="sell">팔고</span> ${esc(def)}로 옮겼다가 <span class="buy">다시 삼</span>` : c.from ? `<span class="sell">팔고</span> ${esc(def)}에서 쉬는 중` : '<span class="buy">다시 삼</span>';
+          const body = c.from && c.to ? `${span >= 1 ? `${span}개월` : `${c.to - c.from}일`} 쉼 · <span class="sell">팔고</span> ${esc(def)}로 옮겼다가 <span class="buy">재매수</span>` : c.from ? `<span class="sell">팔고</span> ${esc(def)}에서 쉬는 중` : '<span class="buy">재매수</span>';
           return `<div class="hc-card tm pair${c.to ? '' : ' open'}"><div class="hc-date">${head}</div><div class="hc-body"><b>${body}</b>${c.asset ? `<span class="cap"> · ${esc(label(c.asset))}</span>` : ''}</div></div>`;
         }
         return `<div class="hc-card ${c.kind}"><div class="hc-date">${fmtYm(c.ym)}${c.kind === 'start' ? ' <span class="status-pill">시작</span>' : c.kind === 'change' ? ` <span class="hc-delta">+${c.inn.size} −${c.out.length}</span>` : ''}</div><div class="hc-body">${c.picks.map((p) => chip(p, c)).join('')}${c.out.map((k) => `<span class="hc-chip out">${esc(label(k))}</span>`).join('')}</div></div>`;

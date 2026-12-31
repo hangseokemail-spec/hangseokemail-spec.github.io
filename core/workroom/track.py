@@ -226,7 +226,7 @@ def from_req(F, hub):
             k = (m.group(1), m.group(2))
             if k not in outs or outs[k][1]:
                 outs[k] = (p, bool(m.group(3)))
-    rel = lambda p: os.path.relpath(p, hub)   # noqa: E731
+    rel = lambda p: os.path.relpath(p, hub).replace(os.sep, '/')   # git log는 윈도에서도 /를 쓴다
     for p in glob.glob(os.path.join(T, 'req', '*.json')):
         base = os.path.basename(p)[:-5]
         m = re.match(r'20\d{6}', base)
@@ -241,7 +241,7 @@ def from_req(F, hub):
         o = F.get(parent or rid, title=str(r.get('title') or rid).strip(), by=r.get('from') or r.get('by'), at=iso(t), src='일감 통로')
         o.setdefault('goal', {'text': str(r.get('goal') or r.get('title') or rid).strip()[:120]})
         F.line(o, t, 'ca', '맡김 — ' + str(r.get('title') or rid))
-        lim = int(r.get('timeout_min') or 30)
+        lim = int(r.get('timeout_min') or 20)   # tasks/run.py의 기본 시한
         hold = ts(r.get('not_before'))
         for to in (r['to'] if isinstance(r.get('to'), list) else [r.get('to')]):
             who = WHO_TO.get(str(to), str(to or '?'))
@@ -264,7 +264,9 @@ def from_req(F, hub):
             elif hold and hold > F.now:
                 run.update(state='hold', hold=iso(hold))
             elif r.get('sub'):
-                run.update(note='클로드 API로 넘김')
+                run.update(state='sent', note='클로드 API로 넘김')
+            else:
+                run['received'] = True
 
 
 def b_when(txt, name):
@@ -328,9 +330,60 @@ def b_result(hub, txt, stem, letters):
     return ''
 
 
+class _Done:
+    """'처리:' 줄 풀이 — group(1) 날짜 YYYY-MM-DD, (2) 시각 HH:MM, (3) 누가(앞 이름 포함), (4) 설명."""
+    def __init__(self, g):
+        self.g = g
+
+    def group(self, i):
+        return self.g[i]
+
+
+DONE_LINE = re.compile(r'^(?:-\s*)?\**처리:\**[ \t]*(.+)$', re.M)
+
+
+def parse_done(txt, stem):
+    """B 일감의 '처리:' 줄(12/28 매일 점검 — 여러 꼴을 다 읽음): '2026-12-28 20:36 B 실행기 — …', '듀엣 A 12-26 10:08 …',
+    '듀엣 B가 12/26 저녁에 …', '끝남 — 2026-12-27 16:02 듀엣 B …', '2026-12-25 해석실(B) …'. 줄 맨 앞의 처리만 센다 —
+    지시문 속 인용('… '처리: A가 이미 함'으로 닫는다')은 줄 가운데라 안 셈. 날짜가 없으면 처리로 안 봄."""
+    t0 = id_time(stem)
+    for m in DONE_LINE.finditer(txt[:20000]):
+        body = m.group(1).strip()
+        body = re.sub(r'^(끝남|끝냄|끝)\s*[—–-]\s*', '', body)
+        d = re.search(r'(?<![\w.])(?:(20\d\d)-)?(\d{1,2})[-/](\d{1,2})(?![\d.])(?:일)?(?:[ T]+(\d{1,2}):(\d\d))?', body)
+        if not d:
+            continue
+        y = int(d.group(1)) if d.group(1) else (t0.year if t0 else dt.datetime.now(KST).year)
+        mo, dd = int(d.group(2)), int(d.group(3))
+        if not d.group(1) and t0 and mo < t0.month:
+            y += 1
+        if not (1 <= mo <= 12 and 1 <= dd <= 31):
+            continue
+        hh, mi = (int(d.group(4)), int(d.group(5))) if d.group(4) else ((t0.hour, t0.minute) if t0 and (t0.month, t0.day) == (mo, dd) else (12, 0))
+        if hh > 23:
+            continue
+        pre, post = body[:d.start()].strip(' ,—-'), body[d.end():].strip()
+        post = re.sub(r'^(KST)?[ \t,]*', '', post)
+        who, _, desc = post.partition('—')
+        if not desc.strip():   # 줄표 없는 설명 — 누가(앞 이름)만 따로, 나머지는 설명
+            who, desc = pre, post
+        else:
+            who = (pre + ' ' + who).strip()
+        return _Done((None, f'{y:04d}-{mo:02d}-{dd:02d}', f'{hh:02d}:{mi:02d}', who.strip(), desc.strip()))
+    return None
+
+
+def b_hold(hub, now):
+    """계정 B 쉼 창(core/a/LIMIT.json b_hold) — 지금 안이면 끝 시각, 아니면 None."""
+    h = (load(os.path.join(hub, 'core', 'a', 'LIMIT.json'), {}) or {}).get('b_hold') or {}
+    a, u = ts(h.get('since')), ts(h.get('until'))
+    return u if a and u and a <= now < u else None
+
+
 def from_b(F, hub):
     """계정 B 일감함 — 올라옴 · 잡음(선점) · 처리 · 결과 편지."""
     B, add = os.path.join(hub, 'core', 'b', 'inbox'), git_added(hub)
+    hold = b_hold(hub, F.now)
     letters = None
     for p in glob.glob(os.path.join(B, '*.md')) + glob.glob(os.path.join(B, 'done', '*.md')):
         stem, fin = os.path.basename(p)[:-3], os.sep + 'done' + os.sep in p
@@ -345,7 +398,7 @@ def from_b(F, hub):
         title = (re.search(r'^#\s+(.+)$', txt, re.M) or [0, stem])[1].strip()
         by = re.sub(r'\s*\(.*', '', (re.search(r'보낸 곳:\s*([^\n·]+)', txt) or [0, ''])[1]).strip() or 'hq'
         api = bool(re.search(r'실행:\s*API', txt[:3000]))
-        dm = re.search(r'^(?:-\s*)?\**처리:\**\s*(20\d\d-\d\d-\d\d)[ T](\d\d:\d\d)(?:[ \t]*KST)?[ \t]*([^—\n]*)—?[ \t]*(.*)$', txt, re.M)
+        dm = parse_done(txt, stem)
         cl = load(os.path.join(hub, 'core', 'claims', 'b-' + stem + '.json'))
         if not fin and not dm and when and when > F.now + dt.timedelta(minutes=1) and not cl:
             continue   # 앞날 일감은 아직 지시가 아님(때가 되면 보임)
@@ -382,6 +435,9 @@ def from_b(F, hub):
             F.line(o, a, who, '잡음(선점)')
         elif api:
             o['note'] = '서버 API 실행기 차례'
+        elif hold and not fin:   # 12/28 매일 점검 — B가 쉬는 동안은 '실행 없음' 빨강 대신 쉼 표시
+            o['note'] = f'B 쉼, {hold:%m/%d %H:%M} 뒤'
+            o['b_hold'] = iso(hold)
 
 
 def from_chat(F, hub):
@@ -405,12 +461,20 @@ def from_chat(F, hub):
     ms = load(os.path.join(hub, 'core', 'agents', 'muse', 'state.json'), {}) or {}
     got = ms.get('got') or {}
     for k, v in (ms.get('sent') or {}).items():
-        m = re.search(r'(20\d{6})', k)
         t = ts(v)
-        if not t or not m or F.now - dt.datetime.strptime(m.group(1), '%Y%m%d').replace(tzinfo=KST) > dt.timedelta(hours=KEEP_FLAG_H):
+        if not t or F.now - t > dt.timedelta(hours=KEEP_FLAG_H):
             continue
-        o = F.get(k[2:] if k.startswith('m-') and k[2:] in F.f else k, title=re.sub(r'^(m-)?20\d{6}-(\d{4}-)?', '', k).replace('-', ' '), at=iso(t), src='뮤즈 통로')
-        F.run(o, 'muse', who='muse', at=iso(t), state='done' if k in got else 'work', end=iso(ts(got.get(k))) if k in got else None, limit=MUSE_LIMIT)
+        rid = k[2:] if k.startswith('m-') and k[2:] in F.f else k
+        req = next((r for r in F.f.get(rid, {}).get('runs', []) if r['key'] == rid + '|muse'), None)
+        if k in (ms.get('sub') or {}) and k not in got:
+            if req and req['state'] == 'work':
+                req.update(state='sent', note='다른 동료에게 넘김')
+            continue   # 다른 동료에게 넘어간 일
+        o = F.get(rid, title=re.sub(r'^(m-)?20\d{6}-(\d{4}-)?', '', k).replace('-', ' '), at=iso(t), src='뮤즈 통로')
+        if req and req['state'] in ('done', 'fail', 'sent'):
+            continue  # 같은 일감의 결과가 이미 있으면 보낸 기록으로 되살리지 않는다
+        F.run(o, req['key'] if req else 'muse', who='muse', at=iso(t), state='done' if k in got else 'work',
+              end=iso(ts(got.get(k))) if k in got else None, limit=MUSE_LIMIT, received=True)
         F.line(o, t, 'muse', '보냄')
         if k in got:
             o['result'] = {'at': iso(ts(got[k])), 'text': '답 받음'}
@@ -420,6 +484,8 @@ def from_loose(F, beats):
     """지시 번호 없는 한 줄 — 빠뜨리지 않고 보이되 빨간 표시는 하지 않는다. 하루 안 것만."""
     for b in beats:
         t = ts(b.get('at'))
+        if re.match(r'\s*(<[a-zA-Z/]|요청 처리\s*$|\[Request |Caveat:)', str(b.get('task') or '')):
+            continue   # AI끼리 주고받은 속 글과 이름 없는 줄은 지시가 아니다(12/30)
         if not t or b.get('oid') or F.now - t > dt.timedelta(hours=KEEP_H):
             continue
         k = 'x-' + '|'.join(str(b.get(x) or '') for x in ('who', 'project', 'sid')) + ('' if b.get('project') or b.get('sid') else str(b.get('task'))[:30])
@@ -437,7 +503,18 @@ def judge(o, now):
     """흐름 하나의 상태·빨간 표시."""
     R, at = o['runs'], ts(o.get('at')) or now
     mins = lambda a: (now - a).total_seconds() / 60   # noqa: E731
-    live = [r for r in R if r['state'] in ('work', 'wait', 'hold')]
+    live = [r for r in R if r['state'] in ('work', 'wait', 'hold', 'sent')]
+    # 시한 뒤 경고를 띄우는 여유 시간은 작업 시간이 아니다. 한 줄 보고는 지도와 같이 30분.
+    for r in live:
+        if r['state'] != 'work':
+            continue
+        base = ts(r.get('last') or r.get('at'))
+        limit = min(float(r.get('limit') or 30), 30 if r.get('last') and r.get('key') != 'b' else DROP_H * 60)
+        until = base + dt.timedelta(minutes=limit) if base else None
+        if not base or not base <= now < until or r.get('end'):
+            r['state'] = 'quiet'
+        else:
+            r['until'] = iso(until)
     o.pop('flag', None)
     if o.get('loose'):
         o['state'] = 'work' if any(r['state'] == 'work' for r in R) else 'wait' if live else 'done'
@@ -454,13 +531,13 @@ def judge(o, now):
             late.append((base + dt.timedelta(minutes=float(r.get('limit') or 120)), r))
             r['late'] = True
     if not R:
-        if mins(at) > NORUN_MIN:
+        bh = ts(o.get('b_hold'))
+        if mins(at) > NORUN_MIN and not (bh and now < bh):
             o['flag'] = {'k': 'norun', 'text': '실행 없음', 'since': iso(at)}
         o['state'] = 'wait'
-    elif late:
-        o['flag'] = {'k': 'late', 'text': '시한 넘김', 'since': iso(min(x[0] for x in late))}
-        o['state'] = 'work'
     elif live:
+        if late:
+            o['flag'] = {'k': 'late', 'text': '시한 넘김', 'since': iso(min(x[0] for x in late))}
         o['state'] = 'work' if any(r['state'] == 'work' for r in live) else 'wait'
     else:
         end = max((ts(r.get('end')) for r in R if r.get('end')), default=at)
@@ -568,6 +645,10 @@ def selftest():
     w(H, 'core/agents/tasks/req/20261220-0700-gpt-a.json', {'id': '20261220-0700-gpt-a', 'to': 'gpt', 'title': '늦은 일', 'timeout_min': 20})
     w(H, 'core/agents/tasks/req/20261220-0850-gem-b.json', {'id': '20261220-0850-gem-b', 'to': ['gemini', 'gpt'], 'title': '두 팀', 'timeout_min': 20, 'oid': 'T1'})
     w(H, 'core/agents/tasks/out/20261220-0850-gem-b.gemini.json', {'finished': at(5), 'answer': 'x'})
+    w(H, 'core/agents/tasks/req/20261220-0855-grok.json', {'to': 'grok', 'title': '그림 확인', 'timeout_min': 10})
+    w(H, 'core/agents/tasks/req/20261220-0849-grok.json', {'to': 'grok', 'title': '시한 지난 확인', 'timeout_min': 10})
+    w(H, 'core/agents/tasks/req/20261220-0905-grok.json', {'to': 'grok', 'title': '나중에 할 일'})
+    w(H, 'core/agents/muse/state.json', {'sent': {'m-20261220-a': at(40), 'm-20261220-b': at(3), 'm-20261220-c': at(280)}, 'got': {'m-20261220-b': at(1)}})
     w(H, 'core/agents/tasks/req/20261220-0600-gpt-c.json', {'id': '20261220-0600-gpt-c', 'to': 'gpt', 'title': '실패한 일'})
     w(H, 'core/agents/tasks/out/20261220-0600-gpt-c.gpt.err.json', {'finished': at(90), 'error': '한도'})
     w(H, 'core/b/inbox/20261220-0800-가.md', '# 가 일\n- 보낸 곳: hq(전략실)\n- 할 때: 바로\n')
@@ -577,12 +658,23 @@ def selftest():
     w(H, 'core/b/inbox/done/20261220-0700-라.md', '처리: 2026-12-20 08:10 B 실행기\n소모: 07:30~08:10\n\n# 라 일\n- 결과 둘 곳: core/b/results/라.md\n')
     w(H, 'core/b/inbox/done/20261220-0701-마.md', '처리: 2026-12-20 08:10 B 실행기 — 다 함\n\n# 마 일\n- 결과 둘 곳: core/b/results/마.md\n')
     w(H, 'core/b/results/마.md', 'ok')
+    w(H, 'core/b/inbox/done/20261220-0702-바.md', '처리: 듀엣 A 12-20 08:30 장부 두 곳 고치고 확인함\n\n# 바 일\n')
+    w(H, 'core/b/inbox/done/20261220-0703-사.md', '처리: 끝남 — 2026-12-20 08:20 듀엣 B — 결과 편지까지 보냄\n\n# 사 일\n')
+    w(H, 'core/b/inbox/done/20261220-0704-아.md', "# 아 일\n1. 이미 했으면 '처리: A가 이미 함'으로 닫는다\n")
+    w(H, 'core/b/inbox/done/20261220-0705-자.md', '처리: 듀엣 B가 12/20 아침에 뮤즈 답 셋을 장부로 옮김\n\n# 자 일\n')
+    w(H, 'core/b/inbox/done/20261220-0706-차.md', '처리: 듀엣 A v1.5 판으로 두 곳 고침\n\n# 차 일\n')
     r = build(H, L, [{'who': 'ca', 'step': 'start', 'task': '번호 없는 일', 'project': 'P', 'at': at(90)}], now)
     g = {o['id']: o for o in r['rows']}
     fl = lambda k: (g[k].get('flag') or {}).get('k')   # noqa: E731
     want = {'20261220-080000-aa': 'norun', '20261220-085000-bb': None, 'T1': None, 'T2': 'late', 'T3': 'nores', 'T4': None, '20261220-0700-gpt-a': 'late',
-            '20261220-0600-gpt-c': 'fail', '20261220-0800-가': 'norun', '20261220-0802-다': None, '20261220-0700-라': 'nores', '20261220-0701-마': None, 'x-ca|P|': None}
+            '20261220-0600-gpt-c': 'fail', '20261220-0800-가': 'norun', '20261220-0802-다': None, '20261220-0700-라': 'nores', '20261220-0701-마': None, 'x-ca|P|': None,
+            '20261220-0702-바': None, '20261220-0703-사': None, '20261220-0704-아': 'nores', '20261220-0705-자': None, '20261220-0706-차': 'nores'}
     bad = [(k, v, k in g and fl(k)) for k, v in want.items() if k not in g or fl(k) != v]
+    for k, state in [('20261220-0855-grok', 'work'), ('20261220-0849-grok', 'quiet'), ('20261220-0905-grok', 'quiet'),
+                     ('m-20261220-a', 'work'), ('m-20261220-b', 'done'), ('m-20261220-c', 'quiet'), ('T2', 'quiet')]:
+        run = g[k]['runs'][0]
+        if run['state'] != state or state == 'work' and not (run.get('received') and ts(run['until']) > now):
+            bad.append((k, run))
     if '20261220-0801-나' in g:
         bad.append('앞날 일감이 보임')
     if len(g['T1']['runs']) != 3 or g['T1']['by'] != '석스님' or g['T1']['state'] != 'work':
@@ -591,9 +683,13 @@ def selftest():
         bad.append('석스님 지시 빨강이 맨 앞이 아님')
     if any(o['title'] in ('표지 바꿔', '글자 크게') for o in build(H, None, (), now)['rows']):
         bad.append('자료 폴더 없이 명령 글이 보임')
+    w(H, 'core/a/LIMIT.json', {'b_hold': {'since': at(600), 'until': iso(now + dt.timedelta(days=1))}})
+    g2 = {o['id']: o for o in build(H, L, (), now)['rows']}
+    if (g2['20261220-0800-가'].get('flag') or {}).get('k') or 'B 쉼' not in str(g2['20261220-0800-가'].get('note')):
+        bad.append(('B 쉼 표시', g2['20261220-0800-가']))
     shutil.rmtree(H)
     shutil.rmtree(L)
-    print('통과 %d' % (len(want) + 4) if not bad else ('틀림', bad))
+    print('통과 %d' % (len(want) + 12) if not bad else ('틀림', bad))
     return 1 if bad else 0
 
 

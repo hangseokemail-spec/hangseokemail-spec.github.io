@@ -13,7 +13,9 @@ def hub():
     d = tempfile.mkdtemp()
     for x in ('core/a', 'core/b/inbox/done', 'core/ops/ui_probe', 'core/b/results/20261223'):
         os.makedirs(os.path.join(d, x))
-    shutil.copy(os.path.join(HERE, '..', 'a', 'HANDOFF.json'), os.path.join(d, 'core', 'a', 'HANDOFF.json'))
+    real = json.load(open(os.path.join(HERE, '..', 'a', 'HANDOFF.json'), encoding='utf-8'))
+    real['jobs'] += real.pop('fin_stopped', [])   # 금융 멈춤(core/tools/fin_stop.py) 중에도 장치는 전체 표로 시험
+    json.dump(real, open(os.path.join(d, 'core', 'a', 'HANDOFF.json'), 'w', encoding='utf-8'), ensure_ascii=False)
     json.dump({'usMarketClosed': ['2026-12-25']}, open(os.path.join(d, 'projects.json'), 'w'))
     return d
 

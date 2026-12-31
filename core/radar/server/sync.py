@@ -6,7 +6,7 @@
   python3 core/radar/server/sync.py --ledger <seoks-ledger> --data /srv/seoks/state/radar-data
 바뀐 파일만 복사. 원문·풀이 글은 출력하지 않는다(개수만).
 """
-import argparse, filecmp, glob, os, shutil
+import argparse, datetime, filecmp, glob, json, os, shutil
 
 
 def copy_new(src_glob, src_root, dst_root, mode=0o660):
@@ -27,6 +27,23 @@ def copy_new(src_glob, src_root, dst_root, mode=0o660):
     return n
 
 
+def gate_time(p):
+    try:
+        t = datetime.datetime.fromisoformat(json.load(open(p, encoding='utf-8')).get('set') or '')
+        return t.timestamp() if t.tzinfo else 0
+    except Exception:  # noqa: BLE001
+        return 0
+
+
+def sync_gate(L, Dd):
+    """비밀번호 해시(평문 없음): 정한 때(set)가 늦은 쪽으로 맞춘다 — 비밀번호 창(/password/)은 자료 폴더에 먼저 쓴다(12/24)."""
+    a, b = os.path.join(L, 'radar', 'gate.json'), os.path.join(Dd, 'radar', 'gate.json')
+    if gate_time(b) > gate_time(a):
+        copy_new(b, Dd, L, 0o644)
+    else:
+        copy_new(a, L, Dd, 0o640)
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('--ledger', required=True)
@@ -38,7 +55,7 @@ def main():
         return
     n1 = copy_new(os.path.join(L, 'radar', 'calls_in', '*.json'), L, Dd)
     n2 = copy_new(os.path.join(L, 'radar', 'calls_ko', '*.json'), L, Dd)
-    copy_new(os.path.join(L, 'radar', 'gate.json'), L, Dd, 0o640)  # 12/10 비밀번호 해시(평문 없음) — qa_api가 매번 읽음
+    sync_gate(L, Dd)  # qa_api가 매번 읽음
     n3 = copy_new(os.path.join(Dd, 'radar', 'qa_cache', '**', '*.json'), Dd, L, 0o644)
     print(f'장부→서비스: 문답 덩어리 {n1} · 미리 만든 요지 {n2} / 서비스→장부: 누른 풀이 {n3}')
 

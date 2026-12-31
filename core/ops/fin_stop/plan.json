@@ -1,0 +1,158 @@
+{
+ "about": "계속 가는 금융과 멈춘 금융을 작업실 화면(core/workroom/extra.py의 next 칸)이 읽는 모양으로 적은 것. 근거는 README.md 맨 위(12/29 08:53, 08:56, 09:03, 09:04 석스님 말씀). 켜짐과 멈춤은 여기 적지 않는다. 화면이 core/runner/jobs.json에서 직접 센다. 공개 파일이라 보유 종목과 계좌는 적지 않는다.",
+ "updated": "2026-12-29T09:12+09:00",
+ "stages": [
+  {
+   "id": "brief",
+   "at": "2026-12-30T08:30+09:00",
+   "label": "새 방식 브리프 공개 예정",
+   "jobs": [
+    "brief-release"
+   ],
+   "fixed": true
+  }
+ ],
+ "apps": [
+  {
+   "id": "brief",
+   "name": "브리프",
+   "jobs": [
+    "brief-release",
+    "brief-lock",
+    "brief-precheck"
+   ],
+   "stage": "brief",
+   "url": "/brief/"
+  },
+  {
+   "id": "radar",
+   "name": "실적 레이더",
+   "jobs": [
+    "filings-pull",
+    "radar-call-chase",
+    "radar-consensus"
+   ],
+   "url": "/radar/v3/",
+   "later": "다시 만드는 중"
+  },
+  {
+   "id": "top100",
+   "name": "기업 TOP100",
+   "jobs": [
+    "yf-est",
+    "radar-numbers"
+   ],
+   "later": "다시 만드는 중"
+  },
+  {
+   "id": "regime",
+   "name": "시장국면",
+   "jobs": [
+    "regime-daily"
+   ],
+   "url": "/regime/",
+   "later": "멈춤"
+  },
+  {
+   "id": "fund",
+   "name": "펀더멘털 저울",
+   "jobs": [
+    "fund-daily"
+   ],
+   "url": "/fund/",
+   "later": "멈춤"
+  },
+  {
+   "id": "ta",
+   "name": "기술적 분석",
+   "jobs": [
+    "ta-build"
+   ],
+   "later": "다시 만드는 중"
+  },
+  {
+   "id": "stance",
+   "name": "대세 협의체",
+   "jobs": [
+    "stance-check",
+    "stance-decide"
+   ],
+   "later": "멈춤"
+  },
+  {
+   "id": "criteria",
+   "name": "판단 기준",
+   "jobs": [
+    "criteria-judge"
+   ],
+   "later": "멈춤"
+  },
+  {
+   "id": "pb",
+   "name": "석스 콜",
+   "jobs": [
+    "pb-board"
+   ],
+   "url": "/pb/",
+   "later": "멈춤"
+  },
+  {
+   "id": "ports",
+   "name": "추천 포트",
+   "jobs": [
+    "wealth-ports-daily"
+   ],
+   "later": "멈춤"
+  },
+  {
+   "id": "etf",
+   "name": "액티브 ETF",
+   "jobs": [
+    "etf-board"
+   ],
+   "later": "멈춤"
+  },
+  {
+   "id": "guru",
+   "name": "구루",
+   "jobs": [
+    "gaps-fill-13f"
+   ],
+   "later": "멈춤"
+  },
+  {
+   "id": "chart",
+   "name": "차트 시그널",
+   "jobs": [
+    "chart-daily"
+   ],
+   "later": "멈춤",
+   "url": "/chart/"
+  },
+  {
+   "id": "acct",
+   "name": "계좌별 추천",
+   "jobs": [
+    "wealth-acct"
+   ],
+   "later": "멈춤"
+  },
+  {
+   "id": "alert",
+   "name": "매매 알림",
+   "jobs": [
+    "wealth-trigger-watch"
+   ],
+   "later": "멈춤"
+  },
+  {
+   "id": "map",
+   "name": "노선도 자동 점검",
+   "jobs": [
+    "finance-map"
+   ],
+   "later": "멈춤",
+   "url": "/map/"
+  }
+ ]
+}

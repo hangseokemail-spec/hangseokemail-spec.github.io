@@ -175,8 +175,14 @@ def mem_public(errs):
     if not any(hist.values()):
         errs.append('mem_public: 장부에 DDR5 16Gb 현물 값 없음')
         return 0
+    upd = feed.now().strftime('%Y-%m-%d %H:%M KST')
+    if any(str(e).startswith('dram') for e in errs):   # 12/25: 이번에 현물 표를 못 받았으면 장부 옛 값에 새 시각을 붙이지 않는다
+        try:
+            upd = _json.load(open(MEM_OUT, encoding='utf-8')).get('updated')
+        except (OSError, ValueError):
+            upd = None
     out = {'about': '메모리 현물가 — DRAMeXchange 첫 화면 현물 평균(Session Average, 대만 장 기준일). 석스 브리프 Desk 칸(12/15 석스님). 원값 서버 장부, 이 한 품목만 공개 — core/data/feed_industry.py mem_public',
-           'src': 'DRAMeXchange (dramexchange.com)', 'updated': feed.now().strftime('%Y-%m-%d %H:%M KST'), 'board': board, 'hist': hist}
+           'src': 'DRAMeXchange (dramexchange.com)', 'updated': upd, 'board': board, 'hist': hist}
     tmp = MEM_OUT + '.tmp'
     with open(tmp, 'w', encoding='utf-8') as fh:
         _json.dump(out, fh, ensure_ascii=False, separators=(',', ':'))
@@ -218,6 +224,35 @@ def tw_mem_backfill(errs):
             n += ledger.put_series(sid, pts)
             ledger.register(sid, src='twse', unit='천 대만달러', freq='월', axis=['semi'], history='2014~(12/20 FinMind로 채움, 그 뒤 TWSE 한 달씩)',
                             note=f'{TW_MEM[code]} 월매출')
+    return n
+
+
+ODM_BACK = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'series', 'backfill', 'tw_odm_rev.json')
+
+
+def tw_odm_backfill(errs):
+    """12/25 장기기억 고리 L-ai-1 — 서버 조립사(폭스콘·콴타·위스트론·위윈) 월매출 지난 값. TWSE 공개 창구는 최신 한 달뿐이라
+    대만 공시(MOPS 월매출 표)에서 받아 둔 파일로 장부 첫 달 앞을 한 번 채운다. 장부에 이미 있는 달은 건드리지 않는다."""
+    import json as _json
+    try:
+        back = _json.load(open(ODM_BACK, encoding='utf-8'))
+    except (OSError, ValueError) as e:
+        errs.append(f'tw_odm_backfill: {e}'[:120])
+        return 0
+    n = 0
+    for code, hist in back['rev'].items():
+        sid = f'twse:rev_{code}'
+        have = {r['date'] for r in ledger.get_series([sid]).get(sid, [])}
+        pts = []
+        for d, v in hist:
+            if d in have:
+                continue
+            nx = (dt.date.fromisoformat(d) + dt.timedelta(days=32)).replace(day=10)   # 공시 기한 = 다음 달 10일
+            pts.append({'date': d, 'value': float(v), 'known_at': nx.isoformat()})
+        if pts:
+            n += ledger.put_series(sid, pts)
+        ledger.register(sid, src='twse', unit='천 대만달러', freq='월', axis=['semi'], history=f'{hist[0][0][:7]}~(12/25 MOPS 월매출 표로 채움, 그 뒤 TWSE 한 달씩)',
+                        note=f'{TW_WATCH[code]} 월매출')
     return n
 
 
@@ -504,12 +539,17 @@ def main():
     except Exception as e:  # noqa: BLE001
         errs.append(f'tw_mem_backfill: {e}'[:120])
     try:
+        odm = tw_odm_backfill(errs)
+    except Exception as e:  # noqa: BLE001
+        odm = 0
+        errs.append(f'tw_odm_backfill: {e}'[:120])
+    try:
         ml = mem_lead(errs)
     except Exception as e:  # noqa: BLE001
         ml = 0
         errs.append(f'mem_lead: {e}'[:120])
     ok = not any(e.startswith('taiwan') for e in errs)
-    feed.report('feed-industry', ok, taiwan_rows_added=tw, dram_rows_added=dr, mem_public_points=mp, mem_spot=MEM_LAST or None, mem_cn=MEMCN or None, mem_lead_points=ml, customs_rows_added=cu, customs=cu_state, customs_nation_rows_added=cn, customs_nation=cn_state, vast_rows_added=va,
+    feed.report('feed-industry', ok, taiwan_rows_added=tw, tw_odm_filled=odm, dram_rows_added=dr, mem_public_points=mp, mem_spot=MEM_LAST or None, mem_cn=MEMCN or None, mem_lead_points=ml, customs_rows_added=cu, customs=cu_state, customs_nation_rows_added=cn, customs_nation=cn_state, vast_rows_added=va,
                 errors=len(errs), error_sample=errs[:5])
     return 0 if ok else 1
 

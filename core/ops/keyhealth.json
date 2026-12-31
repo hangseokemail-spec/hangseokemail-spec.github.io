@@ -1,13 +1,12 @@
 {
- "checked_at": "2026-12-24T07:57:43+09:00",
+ "checked_at": "2026-12-31T21:20:26+09:00",
  "about": "core/runner/keyhealth.py — 키 이름·상태·만료일만(값 없음)",
  "keys": {
   "ALPHAVANTAGE_KEY": {
    "status": "ok"
   },
   "ANTHROPIC_API_KEY": {
-   "status": "ok",
-   "why": "이번 달 사용 한도 도달 — B 키가 받음(다음 달 풀림)"
+   "status": "ok"
   },
   "ANTHROPIC_API_KEY_B": {
    "status": "ok"
@@ -26,19 +25,16 @@
   "EQUIBLES_KEY": {
    "status": "ok"
   },
-  "FINVIZ_API_KEY": {
-   "status": "ok"
-  },
   "FINVIZ_AUTH": {
-   "status": "ok",
-   "same_as": "FINVIZ_API_KEY"
-  },
-  "FINVIZ_KEY": {
-   "status": "ok",
-   "same_as": "FINVIZ_API_KEY"
+   "status": "ok"
   },
   "FRED_KEY": {
    "status": "ok"
+  },
+  "GEMINI_API_KEY": {
+   "status": "blocked",
+   "why": "회사에 걸어 둔 이달 한도를 다 썼다고 함",
+   "until": "2027-01-01T09:00+09:00"
   },
   "GITHUB_TOKEN": {
    "status": "ok"
@@ -54,14 +50,20 @@
   },
   "NAVER": {
    "status": "skip",
-   "why": "하루 1번(저녁 회차)만 확인"
+   "why": "네이버 검색 상한·예산 — keyhealth 하루 예산 2"
   },
-  "ONESIGNAL_KEY": {
-   "status": "skip",
-   "why": "앱 아이디 없이 확인 길 없음 — 풍향계 알림이 안 오면 확인"
+  "OPENAI_API_KEY": {
+   "status": "ok"
   },
   "SEC_UA": {
    "status": "ok"
+  },
+  "TELEGRAM_BOT_TOKEN": {
+   "status": "ok"
+  },
+  "TIPRANKS_API_KEY": {
+   "status": "skip",
+   "why": "공개된 확인 주소가 없어 값이 있는지만 봄 — TipRanks 자료가 비면 확인"
   },
   "TMDB_API_KEY": {
    "status": "ok"

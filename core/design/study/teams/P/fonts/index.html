@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>글꼴 고르기</title>
+<meta name="claude:search" content="한글 글꼴 견본, 쓰는 곳, 함께 쓸 짝, 허락 범위, 글 앉히는 법">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/static/pretendard-dynamic-subset.css">
+<style>
+:root{--bg:#fff;--fg:#161616;--sub:#5d5d5d;--line:#dedede;--soft:#f3f3f3;--on:#161616;--onfg:#fff;--ok:#0b6b3c;--no:#b3261e;--mid:#8a5a00;color-scheme:light}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#141414;--fg:#f0f0f0;--sub:#a8a8a8;--line:#343434;--soft:#212121;--on:#f0f0f0;--onfg:#141414;--ok:#6fcf97;--no:#ff8a80;--mid:#e6b450;color-scheme:dark}}
+:root[data-theme=dark]{--bg:#141414;--fg:#f0f0f0;--sub:#a8a8a8;--line:#343434;--soft:#212121;--on:#f0f0f0;--onfg:#141414;--ok:#6fcf97;--no:#ff8a80;--mid:#e6b450;color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.6 Pretendard,"Apple SD Gothic Neo","Noto Sans KR",sans-serif;word-break:keep-all;overflow-wrap:anywhere}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer;background:none;border:0;padding:0}
+:focus-visible{outline:3px solid #3b82f6;outline-offset:2px}
+.wrap{max-width:1320px;margin:0 auto;padding:0 24px}
+header{padding:28px 0 12px;display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 20px}
+h1{font-size:30px;line-height:1.2;margin:0}
+header p{margin:0;color:var(--sub)}
+nav{display:flex;gap:24px;border-bottom:1px solid var(--line)}
+nav button{min-height:48px;font-size:18px;color:var(--sub);border-bottom:3px solid transparent}
+nav button[aria-selected=true]{color:var(--fg);font-weight:700;border-color:var(--fg)}
+.bar{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line);padding:10px 0}
+.uses{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;margin:0 -24px;padding:3px 24px}
+.uses button{flex:none;min-height:44px;padding:0 16px;border:1px solid var(--line);border-radius:4px}
+.uses button[aria-pressed=true]{background:var(--on);color:var(--onfg);border-color:var(--on);font-weight:700}
+.ctl{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;margin-top:8px}
+.ctl input[type=text]{flex:1 1 260px;min-width:0;min-height:44px;padding:0 12px;border:1px solid var(--line);border-radius:4px;background:var(--bg)}
+.ctl select{min-height:44px;padding:0 8px;border:1px solid var(--line);border-radius:4px;background:var(--bg)}
+.ctl label{display:flex;align-items:center;gap:8px;min-height:44px;white-space:nowrap}
+input[type=range]{width:130px;height:44px;accent-color:var(--fg)}
+input[type=checkbox]{width:20px;height:20px;accent-color:var(--fg)}
+h2{font-size:20px;margin:28px 0 8px;line-height:1.35}
+.top{display:grid;grid-template-columns:repeat(3,1fr);gap:0 28px}
+.top button{text-align:left;border-top:3px solid var(--fg);padding:14px 0 18px;min-width:0;display:flex;flex-direction:column;gap:8px}
+.top .sp{min-height:82px;display:flex;align-items:center;max-width:100%}
+.top b{font-size:17px}.top small{font-size:15px;color:var(--sub);display:block}
+.row{border-top:1px solid var(--line);padding:18px 0}
+.row:last-child{border-bottom:1px solid var(--line)}
+.hd{display:flex;align-items:center;gap:4px 14px;flex-wrap:wrap;font-size:15px;color:var(--sub)}
+.hd b{color:var(--fg);font-size:17px}
+.hd .r{margin-left:auto;display:flex;gap:8px}
+.hd .r button{min-height:44px;padding:0 14px;border:1px solid var(--line);border-radius:4px;color:var(--fg)}
+.hd .r button[aria-pressed=true]{background:var(--on);color:var(--onfg)}
+.sp{overflow:hidden;line-height:1.35;color:var(--fg)}
+.sp.para{line-height:1.85;max-width:34em}
+.pic{display:block;max-width:100%;background:currentColor;-webkit-mask:var(--m) center/100% 100% no-repeat;mask:var(--m) center/100% 100% no-repeat}
+.ok{color:var(--ok)}.no{color:var(--no)}.mid{color:var(--mid)}
+#list.two{display:grid;grid-template-columns:1fr 1fr;gap:0 48px}
+#list.two .open{grid-column:1/-1}
+.more{display:grid;grid-template-columns:1.25fr 1fr;gap:8px 48px;padding-top:16px}
+.more h3{font-size:15px;color:var(--sub);margin:12px 0 6px;font-weight:400}
+.mixbox{background:var(--soft);padding:26px 28px;border-radius:4px}
+.mixbox .t{margin-bottom:14px}
+.big{display:flex;flex-wrap:wrap;gap:4px 24px;align-items:baseline}
+table{border-collapse:collapse;width:100%;font-size:16px}
+th,td{text-align:left;padding:8px 12px 8px 0;border-top:1px solid var(--line);vertical-align:top;font-weight:400}
+thead th{color:var(--sub);font-size:15px}
+a{color:inherit;text-underline-offset:3px}
+.note{color:var(--sub);font-size:15px;margin:6px 0}
+#cmp{position:fixed;left:0;right:0;bottom:0;background:var(--on);color:var(--onfg);z-index:8;padding:8px 0}
+#cmp .wrap{display:flex;align-items:center;gap:12px}
+#cmp button{min-height:44px;padding:0 16px;border:1px solid currentColor;border-radius:4px}
+#cmp .go{background:var(--bg);color:var(--fg);font-weight:700;margin-left:auto}
+dialog{border:0;padding:0;margin:0;width:100vw;height:100dvh;max-width:none;max-height:none;background:var(--bg);color:var(--fg)}
+.cg{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:0 36px}
+.cg>div{border-top:3px solid var(--fg);padding:14px 0 28px;min-width:0}
+.close{min-height:44px;padding:0 18px;border:1px solid var(--line);border-radius:4px}
+.set{display:grid;grid-template-columns:320px 1fr;gap:20px 48px;align-items:start}
+.set .k label{display:grid;grid-template-columns:auto 1fr;align-items:center;gap:0 12px;min-height:48px}
+.set .k output{text-align:right;font-variant-numeric:tabular-nums}
+.set .k input[type=range]{grid-column:1/-1;width:100%}
+.set .k select{width:100%;min-height:44px;grid-column:1/-1;border:1px solid var(--line);border-radius:4px;background:var(--bg);padding:0 8px}
+.pre{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}
+.pre button{min-height:44px;padding:0 14px;border:1px solid var(--line);border-radius:4px}
+.pre button[aria-pressed=true]{background:var(--on);color:var(--onfg)}
+.sheet{border:1px solid var(--line);padding:36px;overflow:auto;min-width:0}
+.sheet h4{margin:0 0 .7em;line-height:1.25;font-weight:400}.sheet p{margin:0}
+.lam{display:grid;grid-template-columns:1fr 1fr;gap:0 48px}
+.lam .row{min-width:0}
+.scroll{overflow-x:auto}
+[hidden]{display:none!important}
+.scroll table{min-width:640px}
+@media(max-width:900px){.top,.more,.set,.lam,#list.two{grid-template-columns:minmax(0,1fr)}.top .sp{min-height:0}}
+@media(max-width:600px){.wrap{padding:0 16px}.uses{margin:0 -16px;padding:3px 16px}nav{gap:18px}nav button{font-size:16px}.bar{position:static}.sheet{padding:20px}.mixbox{padding:18px}.hd .r{margin-left:0;width:100%}.hd .r button{flex:1}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header><h1>글꼴 고르기</h1><p id="lead"></p></header>
+<nav role="tablist"><button role="tab" data-t="pick" aria-selected="true">글꼴</button><button role="tab" data-t="sit" aria-selected="false">글 앉히는 법</button><button role="tab" data-t="mix" aria-selected="false">한글과 영문 짝</button></nav>
+
+<section id="pick">
+<div class="bar">
+<div class="uses" id="uses"></div>
+<div class="ctl">
+<input type="text" id="say" maxlength="60" aria-label="보기 글" placeholder="보고 싶은 글을 직접 쳐 보세요">
+<label>크기 <input type="range" id="size" min="18" max="84"></label>
+<select id="skin" aria-label="생김새"><option value="">생김새 모두</option><option>명조</option><option>고딕</option><option>둥근</option><option>손글씨</option><option>장식</option><option>도트</option></select>
+<label><input type="checkbox" id="app"> 앱에 넣어도 되는 것만</label>
+</div></div>
+<h2 id="toph"></h2><div class="top" id="top"></div>
+<h2 id="cnt"></h2>
+<p class="note" id="typed" hidden></p>
+<div id="list"></div>
+<h2>돈을 내고 쓰는 글꼴</h2>
+<p class="note">견본을 여기에 실을 수 없어 이름과 값만 적었다. 이름을 누르면 만든 곳의 견본이 열린다.</p>
+<div class="scroll"><table id="paid"></table></div>
+</section>
+
+<section id="sit" hidden>
+<h2>글을 앉혀 보기</h2>
+<div class="set"><div class="k">
+<div class="pre" id="pre"></div>
+<label>제목 글꼴<select id="ft"></select></label>
+<label>본문 글꼴<select id="fb"></select></label>
+<label>본문 크기<output id="o1"></output><input type="range" id="r1" min="13" max="40"></label>
+<label>제목은 본문의<output id="o2"></output><input type="range" id="r2" min="1" max="4" step="0.1"></label>
+<label>줄 간격<output id="o3"></output><input type="range" id="r3" min="1.2" max="2.4" step="0.02"></label>
+<label>한 줄 글자 수<output id="o4"></output><input type="range" id="r4" min="12" max="46"></label>
+<label>새 문단<output></output><select id="r5"><option value="in">첫 줄 들여쓰기</option><option value="gap">한 줄 띄우기</option></select></label>
+</div><div><div class="sheet" id="sheet" data-textfit="off"></div><p class="note" id="why"></p></div></div>
+<h2>쓰는 곳마다 시작 값</h2>
+<div class="scroll"><table><thead><tr><th>쓰는 곳</th><th>본문 크기</th><th>제목</th><th>줄 간격</th><th>한 줄</th><th>문단</th></tr></thead><tbody id="sits"></tbody></table></div>
+<h2>지키면 좋은 것</h2>
+<table><tbody id="rules"></tbody></table>
+</section>
+
+<section id="mix" hidden>
+<h2>한글과 영문을 섞을 때</h2>
+<p class="note">두 글꼴의 대문자와 한글 키를 재서 영문을 몇 퍼센트로 키우거나 줄여야 나란한지 적었다.</p>
+<div class="lam" id="lam"></div>
+</section>
+<div style="height:96px"></div>
+</div>
+<div id="cmp" hidden><div class="wrap"><span id="cn"></span><button class="go">나란히 견주기</button><button class="clr">비우기</button></div></div>
+<dialog id="dlg"><div class="wrap"><header><h1>나란히 견주기</h1><button class="close" style="margin-left:auto">닫기</button></header><div class="cg" id="cg"></div></div></dialog>
+<script src="pack.js"></script>
+<script src="data.js"></script>
+<script>
+const D=window.FONTS,$=q=>document.querySelector(q),by=Object.fromEntries(D.fonts.map(f=>[f.id,f])),USES=Object.keys(D.top);
+const keys=Object.keys(D.say),esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+let S={use:'긴 글',size:{},skin:'',app:false,say:'',open:'',star:[]};
+try{S.star=(JSON.parse(localStorage.getItem('font-star'))||[]).filter(i=>by[i])}catch(e){}
+const SIZE={'긴 글':19,'제목':46,'발표':44,'앱':28,'게임':44,'수업':36,'영상':42,'숫자':38};
+const pic=n=>'data:image/webp;base64,'+PACK.pic[n];
+/* 글자 키를 같게: 한글 '밤'의 키를 프리텐다드에 맞춘다 */
+const fit=(f,px)=>px*857/f.h;
+function spec(f,u,px,w,own){
+  const long=u==='긴 글',say=own??D.say[u];w=w||(long||u==='앱'?f.w[0]:f.w[f.w.length-1]);
+  if(f.pic){ if(own!=null)return `<div class="sp note">이 글꼴은 고칠 수 없어 그림으로만 보여 준다.</div>`+spec(f,u,px,w);
+    const k=keys.indexOf(u),[a,b]=f.pic[k],s=px/(long?40:96);
+    return `<div class="sp"><span class="pic" role="img" aria-label="${esc(D.say[u])}" style="--m:url(${pic(f.id+'-'+k)});width:${(a*s).toFixed(0)}px;aspect-ratio:${a}/${b}"></span></div>`}
+  return `<div class="sp${long&&own==null?' para':''}" data-textfit="off" data-f="${f.id}" data-w="${w}" style="font-family:'${own!=null?'full-'+f.id+"','":''}c-${f.id}',Pretendard,sans-serif;font-weight:${w};font-size:${fit(f,px).toFixed(1)}px">${esc(say)}</div>`}
+const can=l=>l.app===true?'<span class="ok">앱에 넣어도 됨</span>':l.app==='조건'?'<span class="mid">조건 지키면 앱에 넣음</span>':l.app===false?'<span class="no">앱에 넣지 못함</span>':'<span class="mid">앱에 넣어도 되는지 모름</span>';
+const yn=v=>v===true?'<span class="ok">된다</span>':v===false?'<span class="no">안 된다</span>':v==='조건'?'<span class="mid">조건이 있다</span>':'<span class="mid">모른다</span>';
+const from={'원문':'만든 곳 원문을 읽었다','글꼴 파일':'글꼴 파일 안의 허락 글을 읽었다','옮긴 글':'옮겨 적은 글만 보았다. 팔 물건에 쓰기 전에는 원문을 봐야 한다'};
+function pairBox(f){const p=by[f.pair],t=f.body?p:f,b=f.body?f:p;
+  return `<h3>제목 ${esc(t.name)}, 본문 ${esc(b.name)}</h3><div class="mixbox"><div class="t">${spec(t,'제목',34)}</div>${spec(b,'긴 글',17)}</div>`}
+function more(f){const l=f.lic;return `<div class="more"><div>${pairBox(f)}${f.w.length>1?`<h3>굵기</h3><div class="big">${f.w.map(w=>spec(f,'제목',30,w)).join('')}</div>`:''}</div><div>
+<h3>써도 되는 범위</h3><table><tbody>${[['인쇄물',l.print],['누리집',l.web],['앱과 게임에 넣기',l.app],['영상',l.video],['글꼴 고쳐 쓰기',l.modify],['글꼴 파일 다시 나누기',l.share]].map(([a,b])=>`<tr><th>${a}</th><td>${yn(b)}</td></tr>`).join('')}</tbody></table>
+<p class="note">${esc(l.name)}. ${esc(l.note)}</p><p class="note">${from[l.proof]}.${l.url?` <a href="${esc(l.url)}" target="_blank" rel="noopener">허락 글 보기</a>`:''}</p>
+<h3>알아 둘 것</h3><p style="margin:0">피할 때: ${esc(f.avoid)}</p><p class="note">굵기 ${esc(f.wt)}. 한글 ${f.n.toLocaleString()}자. ${f.body?`프리텐다드 17px과 같은 키로 보이려면 ${fit(f,17).toFixed(1)}px.`:''} 만든 곳 ${esc(f.maker)}.</p>
+<p><a href="${esc(f.get)}" target="_blank" rel="noopener">받는 곳 열기</a></p></div></div>`}
+function row(f){const o=S.open===f.id,s=S.star.includes(f.id);return `<article class="row${o?' open':''}" id="f-${f.id}">
+${spec(f,S.use,S.size[S.use]||SIZE[S.use],0,S.say||null)}
+<div class="hd" style="margin-top:8px"><b>${esc(f.name)}</b><span>${esc(f.mood)}</span>${can(f.lic)}${f.lic.proof==='옮긴 글'?'<span class="mid">원문 못 봄</span>':''}<span class="r"><button data-star="${f.id}" aria-pressed="${s}">${s?'견줄 것에 담음':'견주기'}</button><button data-open="${f.id}" aria-expanded="${o}">${o?'접기':'짝과 허락'}</button></span></div>${o?more(f):''}</article>`}
+function draw(){
+  $('#uses').innerHTML=USES.map(u=>`<button data-use="${u}" aria-pressed="${u===S.use}">${u}</button>`).join('');
+  $('#size').value=S.size[S.use]||SIZE[S.use];
+  $('#toph').textContent=S.use+'에 먼저 써 볼 셋';
+  $('#top').innerHTML=D.top[S.use].map(([i,w])=>`<button data-open="${i}" data-jump="1"><span class="sp" style="width:100%">${spec(by[i],S.use==='긴 글'?'제목':S.use,S.use==='긴 글'?32:30)}</span><span><b>${esc(by[i].name)}</b><small>${esc(w)}</small></span></button>`).join('');
+  const L=D.fonts.filter(f=>f.use.includes(S.use)&&(!S.skin||f.skin===S.skin)&&(!S.app||f.lic.app===true)).sort((a,b)=>a.use.indexOf(S.use)<0?1:0);
+  const ord=D.top[S.use].map(x=>x[0]);L.sort((a,b)=>(ord.includes(b.id)-ord.includes(a.id)));
+  $('#cnt').textContent=`${S.use} 글꼴 ${L.length}종`;
+  $('#list').className=S.use==='긴 글'&&!S.say?'two':'';
+  $('#list').innerHTML=L.map(row).join('')||'<p>고른 조건에 맞는 글꼴이 없다. 생김새를 「모두」로 바꾸면 다시 나온다.</p>';
+  $('#cmp').hidden=!S.star.length;$('#cn').textContent=S.star.map(i=>by[i].name).join(', ');
+  $('#typed').hidden=!S.say;if(S.say)watch()}
+/* 직접 친 글: 견본 조각에 없는 글자가 있으므로 온전한 글꼴을 그때그때 불러온다 */
+const full={};let miss=0;
+function urls(f){const g=f.get.match(/specimen\/([^?]+)$/)||(f.css||'').match(/family=([^:&]+)/);if(g)return{css:`https://fonts.googleapis.com/css2?family=${g[1]}&display=swap`,fam:decodeURIComponent(g[1].replace(/\+/g,' '))};return null}
+const NPM={pretendard:'https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/static/woff2/Pretendard-Regular.woff2',galmuri:'https://cdn.jsdelivr.net/npm/galmuri/dist/Galmuri11.woff2'};
+async function whole(f){if(full[f.id])return full[f.id];return full[f.id]=(async()=>{try{
+  const g=urls(f);let src=NPM[f.id]||(/\.woff2?$/.test(f.css)?f.css:'')||(D.cdn||{})[f.id];
+  if(g&&!NPM[f.id]){const l=document.createElement('link');l.rel='stylesheet';l.href=g.css;await new Promise((a,b)=>{l.onload=a;l.onerror=b;document.head.append(l)});const r=await document.fonts.load(`20px "${g.fam}"`,S.say);if(!r.length)throw 0;return g.fam}
+  if(!src)throw 0;const x=new FontFace('full-'+f.id,`url("${encodeURI(decodeURI(src))}")`);await x.load();document.fonts.add(x);return 'full-'+f.id}catch(e){return ''}})()}
+let io;function watch(){io&&io.disconnect();$('#typed').textContent='친 글은 글꼴을 통째로 불러와 보여 준다. 불러오지 못한 글꼴은 흐리게 둔다.';
+  io=new IntersectionObserver(es=>es.forEach(async e=>{if(!e.isIntersecting)return;io.unobserve(e.target);const el=e.target,n=await whole(by[el.dataset.f]);if(n){el.style.fontFamily=`"${n}",Pretendard,sans-serif`;el.style.fontWeight=400}else el.style.opacity=.3}),{rootMargin:'300px'});
+  document.querySelectorAll('#list .sp[data-f]').forEach(e=>io.observe(e))}
+document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
+  if(d.t){document.querySelectorAll('nav button').forEach(x=>x.setAttribute('aria-selected',x===b));['pick','sit','mix'].forEach(i=>$('#'+i).hidden=i!==d.t)}
+  else if(d.use){S.use=d.use;S.open='';draw()}
+  else if(d.open){const y=scrollY;S.open=!d.jump&&S.open===d.open?'':d.open;draw();if(d.jump){const r=$('#f-'+d.open);if(!r){S.skin='';S.app=false;$('#skin').value='';$('#app').checked=false;draw()}scrollTo({top:$('#f-'+d.open).getBoundingClientRect().top+scrollY-($('.bar').offsetHeight+8)})}else scrollTo(0,y)}
+  else if(d.star){S.star=S.star.includes(d.star)?S.star.filter(x=>x!==d.star):[...S.star,d.star].slice(-4);try{localStorage.setItem('font-star',JSON.stringify(S.star))}catch(e){}draw()}
+  else if(d.pre){preset(d.pre)}
+  else if(b.classList.contains('clr')){S.star=[];try{localStorage.removeItem('font-star')}catch(e){}draw()}
+  else if(b.classList.contains('go')){$('#cg').innerHTML=S.star.map(i=>{const f=by[i];return `<div><div class="hd"><b>${esc(f.name)}</b>${can(f.lic)}</div>${['제목','발표','숫자'].map(u=>`<div style="margin:16px 0">${spec(f,u,28)}</div>`).join('')}${spec(f,'긴 글',17)}<p class="note">${esc(f.mood)}. 피할 때: ${esc(f.avoid)}</p></div>`}).join('');$('#dlg').showModal()}
+  else if(b.classList.contains('close'))$('#dlg').close()});
+let tm;$('#say').oninput=e=>{clearTimeout(tm);tm=setTimeout(()=>{S.say=e.target.value.trim();draw()},300)};
+$('#size').oninput=e=>{S.size[S.use]=+e.target.value;draw()};$('#skin').onchange=e=>{S.skin=e.target.value;draw()};$('#app').onchange=e=>{S.app=e.target.checked;draw()};
+
+/* 글 앉히는 법 */
+const PRE={
+'책처럼 긴 글':['damso','maru-buri',18,1.9,1.88,26,'in','한국 책 쉰다섯 권의 속쪽을 재니 줄 간격은 1.88, 한 줄은 26자가 가운데였다.'],
+'앱에서 읽는 글':['pretendard','pretendard',17,1.4,1.7,30,'gap','아이패드와 휴대폰에서 읽는 설명글의 값이다. 휴대폰에서는 한 줄이 20자쯤으로 줄어든다.'],
+'발표 한 장':['paperlogy','pretendard',26,1.8,1.5,24,'gap','뒤에서도 읽히게 크게, 한 장에 두세 문장만 둔다.'],
+'활동지':['keris-sowooju','gowun-dodum',18,1.4,1.8,32,'gap','학생이 줄을 놓치지 않게 줄 간격을 넉넉히 둔다.'],
+'게임 대사':['bagel-fat-one','galmuri',20,1.5,1.6,20,'gap','짧게 끊고 한 번에 두 줄만 보여 준다. 도트 글꼴은 12의 배수 크기가 가장 또렷하다.']};
+const cutf=D.fonts.filter(f=>!f.pic);
+$('#ft').innerHTML=cutf.map(f=>`<option value="${f.id}">${esc(f.name)}</option>`).join('');
+$('#fb').innerHTML=cutf.filter(f=>f.body||['pretendard','wanted-sans','line-seed','galmuri','damso','hahmlet','heejoy','myeongwon'].includes(f.id)).map(f=>`<option value="${f.id}">${esc(f.name)}</option>`).join('');
+function sheet(){const t=by[$('#ft').value],b=by[$('#fb').value],z=+$('#r1').value,k=+$('#r2').value,h=+$('#r3').value,n=+$('#r4').value,gap=$('#r5').value==='gap';
+  $('#o1').textContent=z+'px';$('#o2').textContent=k.toFixed(1)+'배';$('#o3').textContent=h.toFixed(2);$('#o4').textContent=n+'자';
+  const px=fit(b,z),p=D.say['긴 글'],parts=[p.slice(0,p.indexOf('밖에는')).trim(),p.slice(p.indexOf('밖에는')).trim()];
+  $('#sheet').innerHTML=`<div style="max-width:${(px*b.adv/1000*n).toFixed(0)}px"><h4 style="font-family:'c-${t.id}';font-weight:${t.w[t.w.length-1]};font-size:${fit(t,z*k).toFixed(1)}px">${D.say['제목']}</h4><div style="font:${b.w[0]} ${px.toFixed(1)}px/${(z*h).toFixed(1)}px 'c-${b.id}';text-align:justify;word-break:normal;line-break:strict">${[...parts,...parts].map((x,i)=>`<p style="${gap?(i?`margin-top:${(z*h*.7).toFixed(0)}px`:''):(i?'text-indent:1em':'')}">${x}</p>`).join('')}</div></div>`}
+function preset(n){const [t,b,z,k,h,c,g,w]=PRE[n];$('#ft').value=t;$('#fb').value=b;$('#r1').value=z;$('#r2').value=k;$('#r3').value=h;$('#r4').value=c;$('#r5').value=g;$('#why').textContent=w;
+  $('#pre').innerHTML=Object.keys(PRE).map(x=>`<button data-pre="${x}" aria-pressed="${x===n}">${x}</button>`).join('');sheet()}
+document.querySelectorAll('.set input,.set select').forEach(e=>e.oninput=sheet);
+$('#sits').innerHTML=[['책처럼 긴 글','18~20px','본문의 1.9배','1.8~1.96','26자 안팎','첫 줄 한 글자 들여쓰기'],['앱에서 읽는 글','17~18px','1.3~1.5배','1.6~1.8','30~45자, 휴대폰은 20자쯤','한 줄 띄우기'],['발표','20pt부터, 출처만 11pt','1.6~2배','1.4~1.5','24자 안쪽','한 장에 두세 문장'],['활동지','11~12pt','1.4배','1.7~1.8','30자 안팎','한 줄 띄우기'],['게임 대사','18~24px','1.5배','1.5~1.6','20자 안쪽','한 번에 두 줄'],['영상 자막','화면 높이의 5퍼센트쯤','한 크기로','1.3~1.4','16자 안쪽','두 줄까지']].map(r=>`<tr>${r.map((c,i)=>i?`<td>${c}</td>`:`<th><b>${c}</b></th>`).join('')}</tr>`).join('');
+$('#rules').innerHTML=[['줄 간격','1.6은 한국 책에 견주면 빽빽하다. 오래 읽을 글은 1.8에서 시작한다.'],['새 문단 표시','들여쓰기와 줄 띄우기 가운데 하나만 쓴다. 둘을 겹치면 글이 토막 나 보인다.'],['제목과 본문','제목이 명조면 본문은 고딕, 또는 그 반대로 한다. 같은 갈래로 갈 때는 크기를 1.8배 넘게 벌린다.'],['글꼴 수','한 화면에 둘까지. 셋째가 필요하면 굵기를 바꿔 본다.'],['글자 키','같은 17px이라도 글꼴마다 키가 다르다. 이 화면의 견본은 모두 글자 키를 맞춰 놓았다.'],['문단 끝','마지막 줄에 「다.」만 남으면 자간을 만지지 말고 글을 고친다.'],['세로로 긴 휴대폰','한 줄이 16자보다 짧아지면 양쪽 정렬을 풀고 왼쪽으로 맞춘다.']].map(([a,b])=>`<tr><th style="white-space:nowrap"><b>${a}</b></th><td>${b}</td></tr>`).join('');
+
+/* 짝 */
+const g=new Set();D.mix.forEach(m=>{m.la&&g.add(m.la+':wght@'+m.lw)});let mixed=false;
+const koId=n=>({'Noto Serif KR':'noto-serif-kr','Noto Sans KR':'noto-sans-kr','Gowun Batang':'gowun-batang','Gowun Dodum':'gowun-dodum','Song Myung':'song-myung','Nanum Myeongjo':'nanum-myeongjo','Nanum Gothic':'nanum-gothic','Hahmlet':'hahmlet','Pretendard':'pretendard','IBM Plex Sans KR':'plex-kr','Gothic A1':'gothic-a1','Black Han Sans':'black-han-sans','Do Hyeon':'do-hyeon','Jua':'jua','Bagel Fat One':'bagel-fat-one','Orbit':'orbit','Diphylleia':'diphylleia','Asta Sans':'asta-sans'}[n]);
+function mixDraw(){if(mixed)return;mixed=true;g.forEach(x=>{const l=document.createElement('link');l.rel='stylesheet';l.href='https://fonts.googleapis.com/css2?family='+x.replace(/ /g,'+')+'&display=swap';document.head.append(l)});
+ $('#lam').innerHTML=D.mix.map(m=>{const f=by[koId(m.ko)],s=36,w=f?f.w.reduce((a,b)=>Math.abs(b-m.kw)<Math.abs(a-m.kw)?b:a):m.kw;return `<div class="row"><div class="sp" data-textfit="off" style="font-size:${s}px;font-family:${f?`'c-${f.id}'`:`'${m.ko}'`};font-weight:${w}">겨울 <span style="font-family:'${m.la}',serif;font-weight:${m.lw};font-size:${(m.s*100).toFixed(1)}%;line-height:0">Winter 2026</span> 편지</div><div class="hd"><b>${esc(f?f.name:m.ko)} + ${esc(m.la)}</b><span>영문 ${(m.s*100).toFixed(0)}퍼센트, ${esc(m.for)}</span></div><p class="note">${esc(m.use)}</p></div>`}).join('')}
+document.querySelector('[data-t=mix]').addEventListener('click',mixDraw);
+
+const n=D.fonts.length,r=D.fonts.filter(f=>f.lic.proof!=='옮긴 글').length;
+$('#lead').textContent=`무료 글꼴 ${n}종을 실제 글자로 견준다. 허락 글을 직접 읽은 것은 ${r}종이다.`;
+$('#paid').innerHTML='<thead><tr><th>이름</th><th>느낌</th><th>값</th></tr></thead><tbody>'+D.paid.map(p=>`<tr><td><a href="${esc(p.get)}" target="_blank" rel="noopener">${esc(p.name)}</a></td><td>${esc(p.mood)}</td><td>${esc(p.price)}</td></tr>`).join('')+'</tbody>';
+preset('책처럼 긴 글');draw();
+</script>
+<!-- 글자 맞춤(양쪽 정렬 + 줄마다 글자 사이 고르게) — 공용 core/ui/textfit.js, 지우지 마세요 -->
+<script src="/core/ui/textfit.js?v=5" data-all data-skip=".sp,.hd,button,select,#sheet" defer></script>
+</body>
+</html>
