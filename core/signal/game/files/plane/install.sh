@@ -1,11 +1,11 @@
 #!/bin/bash
-# 종이비행단 v1.0.1: 서버 프로그램(127.0.0.1:18420), 화면, 주소, 드라이브 기록 타이머. root로 한 번 돌린다. 다시 돌려도 된다(기록은 그대로)
+# 종이비행단 v1.0.2: 서버 프로그램(127.0.0.1:18420), 화면, 주소, 드라이브 기록 타이머. root로 한 번 돌린다. 다시 돌려도 된다(기록은 그대로)
 # 되돌리기는 server/SERVER.md 맨 아래
 set -euo pipefail
-H=284a6ff8797b3ec08aaea4be8e0193cb0bc28583
-A=e42d8dd828789809083f9e1643976ae4026c5d7f9be4b37dde5d1e13419bc5c8
-N=76
-SERVER_FILES='6ef3e761b85a3eac6bb801f12d8a3286331b7bf8583cdc66cbc877c9b3040f8b  server/SERVER.md
+H=34b807afbf67f26deada8e5c7adc93d5d44808ec
+A=69ac8cbac581ccd94f8f4e0b5a342fcf763217082b64ab4d74597281b2dbc4d6
+N=83
+SERVER_FILES='404861a576b9f00c56d6f79604a2f0d3f1d84ca4aca02724b4be3fd874916f6e  server/SERVER.md
 9a7f3cca0286f98df8947e7dd370121640ac8e8fd33c85884f51a7d71390c963  server/admin.js
 8c3c279c9ba35b78729ab461e4dae0a306ea60e7710b9bd22b8a656ab072a228  server/deploy/caddy-block.txt
 d281fbd7316e445211a78f9637a1ff8163c7199ab6765a9246e057232f7ede91  server/deploy/plane-drive.service
