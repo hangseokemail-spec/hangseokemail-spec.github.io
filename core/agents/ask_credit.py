@@ -120,6 +120,14 @@ def questions(led, it):
     return out
 
 
+def ordered(qs, it, engine):
+    """일감의 order(파일 이름 앞글자 묶음, 급한 것부터)와 only(그 회사가 맡는 묶음)를 지킨다."""
+    who, order = (it.get('only') or {}).get(engine), it.get('order') or []
+    name = os.path.basename
+    qs = [b for b in qs if not who or name(b).startswith(tuple(who))]
+    return sorted(qs, key=lambda b: next((i for i, x in enumerate(order) if name(b).startswith(x)), len(order)))
+
+
 def split(text):
     """회사 여럿을 한 물음에 담은 것은 회사마다 나눠 묻는다. 한 번이 짧아 끊기지 않고 답도 깊다."""
     m = re.search(r'(## 회사\n)((?:- .+\n)+)', text)
@@ -208,7 +216,7 @@ def main(led, todo=False):
                 if can < it.get('about_usd', 1):
                     return print(engine, '오늘 쓸 몫이 없음', can)
                 with lock:
-                    b = next((b for b in questions(led, it) if b not in taken), None)
+                    b = next((b for b in ordered(questions(led, it), it, engine) if b not in taken), None)
                     taken.add(b)
                 if not b:
                     break
