@@ -1,13 +1,7 @@
 {
  "about": "신호줄 감시(서버 signal-watch) 편지 상태 — core/signal/README.md",
- "updated": "2026-12-31T17:24:15+09:00",
+ "updated": "2026-12-31T18:11:07+09:00",
  "letters": {
-  "core/signal/hq/inbox/20261229-0840-늦은재료감사.md": {
-   "app": "hq",
-   "status": "fired",
-   "at": "2026-12-29T08:27:43+09:00",
-   "again": "2026-12-29T13:50:21+09:00"
-  },
   "core/signal/hq/inbox/20261229-0839-금융-화면-브리프-2026-12-29.md": {
    "app": "hq",
    "status": "fired",
@@ -498,6 +492,12 @@
    "status": "fired",
    "at": "2026-12-31T17:24:15+09:00",
    "url": "https://claude.ai/code/cse_01AmPJk5DKi7hwLMkuBGPjtx"
+  },
+  "core/signal/hq/inbox/20261231-1537-안끝남-command-pickup.md": {
+   "app": "hq",
+   "status": "fired",
+   "at": "2026-12-31T18:11:07+09:00",
+   "url": "https://claude.ai/code/cse_01AmPJk7cPKzkt2RD4Wb5Xsx"
   }
  }
 }
