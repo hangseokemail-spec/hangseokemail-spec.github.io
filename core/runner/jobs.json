@@ -5750,6 +5750,9 @@
     "bash core/runner/backup.sh daily \"$RUNNER_ROOT/backup\""
    ],
    "timeout_min": 30,
+   "est_min": 4,
+   "est_why": "12/31: 최근 아홉 번 0.5~6.5분. 없으면 25분으로 보아, 브리프 판이 없는 날 09:30까지 3분씩 밀렸다",
+   "priority": 8,
    "nice": 19,
    "note": "O-hq-14(11/29): 저장소 전부 git 거울(/srv/seoks/backup/mirror, 처음만 전체·그 뒤 이어 받기) → /srv/seoks/backup/<날짜>/ 하드링크 스냅숏 7일. 커밋 없음(결과는 backup/last.json·실행 기록). 03:35를 넘겨 늦게 깨면 아침(텔레그램 03:40~)을 막지 않게 09:00 뒤로 · 12/3 O-hq-서버공간(선생님 \"급하게 쓸거 아니면 구글 드라이브에\"): 서버 스냅숏은 최근 1벌만(BACKUP_KEEP_DAYS=1) — 긴 보관은 backup-drive(드라이브 주 1회 4벌)",
    "need_1201": "아니오",
@@ -9005,6 +9008,13 @@
     "python3 core/runner/disk.py watch --out core/ops/disk.json"
    ],
    "timeout_min": 45,
+   "not_during": [
+    [
+     "02:45",
+     "03:30"
+    ]
+   ],
+   "not_during_why": "12/31: 03:00 백업이 큰 자리를 못 잡고 09시 뒤로 밀림. 백업이 먼저",
    "nice": 15,
    "commit": {
     "paths": [
