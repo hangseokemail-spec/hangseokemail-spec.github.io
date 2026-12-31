@@ -54,7 +54,7 @@
 | 헌터 필드 | city-monster (가판대 id hunter) | https://hunter.seoks.app/ | 허브 `city-monster/` | B 「헌터」 | v4.7.2 |
 | 비트 팡팡 | beat | https://beat.seoks.app/ | beat(비공개) · 서버 /opt/beat/www | B 「리듬게임」 | v2.4.4(1/1 03시 올림) |
 | 꼬옥! 이불공방 | kkook | https://kkook.seoks.app/ | 허브 `core/signal/game/files/kkook/` · 서버 /opt/game/kkook | 게임 개발팀 | v1.1.4(1/1 03시 올림) |
-| 종이비행단 | plane | https://plane.seoks.app/ | 허브 `core/signal/game/files/plane/` · 서버 /opt/game/plane | 게임 개발팀 | v1.0.3(1/1 03시 올림) |
+| 종이비행단 | plane | https://plane.seoks.app/ | 허브 `core/signal/game/files/plane/` · 서버 /opt/game/plane | 게임 개발팀 | v1.0.4(1/1 07:16 올림) |
 | 구구단 미니게임(풍선 퐁당과 여덟 가지) | gugudan | https://gugudan.seoks.app/ | gugu81(비공개) `dist/nine/` | 계획과 디자인은 아이 앱 개발팀·디자인팀, 만들기는 계정 B | 0.5(커밋 76cfa4d, 12/26 06:24 올림) |
 
 ### 아직 공개 전
