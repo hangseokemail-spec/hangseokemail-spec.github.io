@@ -74,6 +74,14 @@
    "accounts": "A"
   },
   {
+   "name": "seoks-filings",
+   "src": "core/skills/seoks-filings/SKILL.md",
+   "pan": "2026-12-31",
+   "sha": "cc482d5f595a",
+   "bytes": 5698,
+   "accounts": ""
+  },
+  {
    "name": "seoks-growth-log",
    "src": "core/skills/seoks-growth-log/SKILL.md",
    "pan": "2026-12-22",
@@ -109,16 +117,16 @@
    "name": "seoks-start",
    "src": "core/skills/seoks-start/SKILL.md",
    "pan": "2026-12-29",
-   "sha": "fd3e13573905",
-   "bytes": 5416,
+   "sha": "49a70d6ec766",
+   "bytes": 5349,
    "accounts": "AB"
   },
   {
    "name": "seoks-storage",
    "src": "core/skills/seoks-storage/SKILL.md",
-   "pan": "2026-12-24",
-   "sha": "aa4a8203a1cd",
-   "bytes": 4454,
+   "pan": "2026-12-31",
+   "sha": "d08cc8c00f8a",
+   "bytes": 7006,
    "accounts": "AB"
   },
   {
