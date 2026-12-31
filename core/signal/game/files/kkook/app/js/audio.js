@@ -76,5 +76,5 @@ function makeSfxBank(base, set) {
   function tempo(r) { if (cur && ac) cur.s.playbackRate.setTargetAtTime(r, ac.currentTime, .3); }
   function duck(v) { if (musG && on.music) musG.gain.setTargetAtTime(.5 * v, ac.currentTime, .06); }
   document.addEventListener('visibilitychange', () => { if (!ac) return; document.hidden ? ac.suspend() : ac.resume(); });
-  root.Snd = { init, S, music, tempo, duck, on, apply, loadWin: () => load('m_win'), live: () => !!cur && !!ac && ac.state === 'running' };
+  root.Snd = { init, S, music, tempo, duck, on, apply, loadWin: () => load('m_win') };
 })(window);

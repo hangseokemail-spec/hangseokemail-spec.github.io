@@ -1,25 +1,26 @@
 'use strict';
 // 메뉴와 결과 창. 화면은 세로만 쓴다
 const UI = (() => {
-  const $ = s => document.querySelector(s), box = $('#ui'), pz = $('#pz'), mz = $('#mz'), turn = $('#turn');
+  const $ = s => document.querySelector(s), box = $('#ui'), pz = $('#pz'), turn = $('#turn');
   const phone = matchMedia('(pointer:coarse)').matches, ART = { cloud: 'bossC', pin: 'bossP', dragon: 'boss', whale: 'bossW' };
   let paused = false, view = '', askAgain = 0;
-  const show = (name, html) => { view = name; box.className = name; box.innerHTML = html; box.hidden = !name; pz.hidden = mz.hidden = !!name };
+  const show = (name, html) => { view = name; box.className = name; box.innerHTML = html; box.hidden = !name; pz.hidden = !!name };
   const stars = (n, big) => `<span class="st${big ? ' big' : ''}">${[0, 1, 2].map(i => `<img src="art/it_star.webp" alt="" class="${i < n ? 'on' : ''}" style="--i:${i}">`).join('')}</span>`;
   const diffs = () => `<div class="df" role="radiogroup" aria-label="난이도">${Game.DIFF.map((d, i) => `<button data-d="${i}" class="${i === Game.save.d ? 'on' : ''}" role="radio" aria-checked="${i === Game.save.d}">${d.name}</button>`).join('')}</div>`;
-  // 소리 단추: 음악은 musicbtn.js, 스피커는 효과음, 별은 번쩍임. 끄면 그림이 흐려지고 빗금이 그어진다
+  // 소리 단추: 음표는 음악, 스피커는 효과음, 별은 번쩍임. 끄면 그림이 흐려지고 빗금이 그어진다
   const ICON = {
+    mus: ['음악', '<path d="M9 24V7.4L25 4v16.6M9 12.4 25 9"/><ellipse class="n" cx="5.9" cy="24.4" rx="4.1" ry="3.3"/><ellipse class="n" cx="21.9" cy="21" rx="4.1" ry="3.3"/>'],
     sfx: ['소리', '<path class="n" d="M3 11.5h5.6L16.5 5v22l-7.9-6.5H3z"/><path class="w" d="M20.5 11.3a6.6 6.6 0 0 1 0 9.4M24.4 7.3a12.3 12.3 0 0 1 0 17.4"/>'],
     fx: ['번쩍임', '<path class="n" d="M13.5 5l2.7 7.800L24 15.5l-7.800 2.7L13.5 26l-2.7-7.800L3 15.5l7.800-2.7z"/><path class="n" d="M25 3.5l1.200 3.3 3.3 1.200-3.3 1.200L25 12.5l-1.200-3.3L20.5 8l3.3-1.200zM25 20l1 2.800 2.800 1-2.800 1-1 2.800-1-2.800-2.800-1 2.800-1z"/>']
   };
   const icon = a => `<svg viewBox="0 0 32 32" aria-hidden="true">${ICON[a][1]}<path class="x0" d="M4 4l24 24"/><path class="x" d="M4 4l24 24"/></svg><span>${ICON[a][0]}</span>`;
   const mark = (b, a) => { const on = !!Game.save[a]; b.classList.toggle('on', on); b.setAttribute('aria-checked', on); b.setAttribute('aria-label', ICON[a][0] + (on ? ' 켜짐' : ' 꺼짐')) };
-  const sounds = () => `<div class="so">${MusicBtn.html('col')}${Object.keys(ICON).map(a => { const on = !!Game.save[a]; return `<button data-a="${a}" role="switch" aria-checked="${on}" aria-label="${ICON[a][0]} ${on ? '켜짐' : '꺼짐'}" class="${on ? 'on' : ''}">${icon(a)}</button>` }).join('')}</div>`;
+  const sounds = () => `<div class="so">${Object.keys(ICON).map(a => { const on = !!Game.save[a]; return `<button data-a="${a}" role="switch" aria-checked="${on}" aria-label="${ICON[a][0]} ${on ? '켜짐' : '꺼짐'}" class="${on ? 'on' : ''}">${icon(a)}</button>` }).join('')}</div>`;
   const esc = t => String(t).replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';'), num = n => Math.round(n).toLocaleString(), mmss = t => Math.floor(t / 60) + ':' + String(Math.floor(t % 60)).padStart(2, '0');
   const FACE = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="7.5" r="4.5"/><path d="M3 22c0-5.5 4-8.5 9-8.5s9 3 9 8.5z"/></svg>', CUP = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 2h12v2h4v3c0 3.3-2 5.3-4.9 5.7A6 6 0 0 1 13.5 15v3H17v4H7v-4h3.5v-3a6 6 0 0 1-3.6-2.3C4 12.3 2 10.3 2 7V4h4zm0 4.5H4.400c0 1.7.7 2.800 1.9 3.3zm12 0-.3 3.3c1.200-.5 1.9-1.6 1.9-3.3z"/></svg>';
   const NOTE = ['적이 약하고 느려요. 세 번 다시 펴요', '두 번 다시 펴요', '빠르고 단단해요. 한 번만 다시 펴요'];
   // 첫 장면: 표지. 여기를 누르는 순간 소리도 켜진다
-  function cover() { Game.menu(); const two = /cover=2/.test(location.search); show('cover' + (two ? ' two' : ''), `<div class="pic" style="background-image:url(art/${two ? 'cover2' : 'cover'}.webp)"></div><h1>종이<br><span>비행단</span></h1><button data-a="home" class="go">날아오르기</button>${MusicBtn.html('cv')}`) }
+  function cover() { Game.menu(); const two = /cover=2/.test(location.search); show('cover' + (two ? ' two' : ''), `<div class="pic" style="background-image:url(art/${two ? 'cover2' : 'cover'}.webp)"></div><h1>종이<br><span>비행단</span></h1><button data-a="home" class="go">날아오르기</button>`) }
   const best = i => Math.max(0, ...(Game.save.pt[i] || [0]));
   function home() {
     paused = false; Game.menu(); Snd.play(0, 0); const G = Game, d = G.save.d, b = G.save.best[d];
@@ -29,7 +30,7 @@ const UI = (() => {
     if (Net.on && Net.cur) Net.rank(-1, 'all').then(j => G.flags = j.list.filter(x => !x.mine && x.dist > 400).slice(0, 5).sort((a, b) => a.dist - b.dist).map((x, i) => [x.dist, x.name, ['#ff8a1f', '#12b886', '#ffd21f'][i % 3]])).catch(() => {});
   }
   const start = (lv, d = Game.save.d) => { full(); paused = false; show('', ''); Game.play(lv, d) };
-  function pause() { if (paused || view) return; paused = true; Game.hold(true); Snd.play(0); show('dlg', `<div class="card"><h2>잠깐 쉬는 중</h2><button data-a="back" class="go">이어서 날기</button><button data-a="again" class="go alt">처음부터 다시</button><button data-a="home" class="go sub">판 고르기</button>${sounds()}<small class="ver">종이비행단 v1.0.2</small></div>`) }
+  function pause() { if (paused || view) return; paused = true; Game.hold(true); Snd.play(0); show('dlg', `<div class="card"><h2>잠깐 쉬는 중</h2><button data-a="back" class="go">이어서 날기</button><button data-a="again" class="go alt">처음부터 다시</button><button data-a="home" class="go sub">판 고르기</button>${sounds()}<small class="ver">종이비행단 v1.0.3</small></div>`) }
   function resume() { paused = false; show('', ''); Game.hold(false); Snd.play(Game.S.boss ? 2 : 1); if (turned()) lay() }
   // 점수가 어디서 나왔는지 한 줄씩 보여 준다
   const li = (ok, name, how, n) => `<li class="${ok === null ? 'no' : ok ? 'ok' : ''}">${name}<i>${how}</i><b>${num(n)}</b></li>`;
@@ -75,7 +76,7 @@ const UI = (() => {
     const b = e.target.closest('button'); if (!b || b.disabled || b.type === 'submit' && b.form) return; Snd.tap(); const S = Game.S, a = b.dataset.a;
     if (b.dataset.d) { Game.save.d = +b.dataset.d; Game.keep(); return home() }
     if (b.dataset.lv) return start(+b.dataset.lv);
-    if (a === 'sfx' || a === 'fx') { Game.save[a] = Game.save[a] ? 0 : 1; Game.keep(); Snd.set(Game.save.sfx, Game.save.mus); mark(b, a); if (a === 'sfx' && Game.save.sfx) Snd.run([2, 5], .2, .3, 'triangle', .09); return }
+    if (a === 'mus' || a === 'sfx' || a === 'fx') { Game.save[a] = Game.save[a] ? 0 : 1; Game.keep(); Snd.set(Game.save.sfx, Game.save.mus); mark(b, a); if (a === 'sfx' && Game.save.sfx) Snd.run([2, 5], .2, .3, 'triangle', .09); return }
     if (a === 'back') return resume(); if (a === 'again') return start(S.lv, S.d); if (a === 'next') return start(S.lv + 1, S.d); if (a === 'easy') return start(S.lv, S.d - 1); if (a === 'home') return a === 'home' && view === 'cover' && Net.on && !Net.cur ? (back = home, whoami()) : home();
     if (a === 'who') { from(); return whoami() } if (a === 'rank') { from(); return Net.cur ? rank(b.dataset.k ? +b.dataset.k : undefined) : whoami() } if (b.dataset.rk) { const [k, v] = b.dataset.rk.split(':'); rk[k] = k === 'lv' && v !== 'sum' ? +v : v; return rank() }
     if (a === 'join' || a === 'login') return form(a); if (a === 'shut') return shut();
@@ -91,8 +92,7 @@ const UI = (() => {
   const turned = () => phone && innerWidth > innerHeight && !(document.activeElement && document.activeElement.tagName === 'INPUT'); // 글자판이 올라온 것은 눕힌 것이 아니다
   function lay() { if (!window.Game) return; const t = turned(); turn.hidden = !t; if (t && Game.S.mode === 'play' && !paused) pause(); if (!t) Game.fit() }
   addEventListener('resize', () => { lay(); setTimeout(lay, 250) }); addEventListener('orientationchange', () => setTimeout(lay, 350));
-  mz.innerHTML = MusicBtn.html('mini');
-  function boot() { MusicBtn.init({ on: () => !!Game.save.mus, live: () => Snd.live(), set: v => { Snd.start(); Game.save.mus = v ? 1 : 0; Game.keep(); Snd.set(Game.save.sfx, Game.save.mus) } }); Snd.sfx = !!Game.save.sfx; Snd.bgm = !!Game.save.mus; cover(); lay(); Net.boot().then(() => { if (view === 'home' && Net.on) { if (Net.cur) home(); else { back = home; whoami() } } }) }
+  function boot() { Snd.sfx = !!Game.save.sfx; Snd.bgm = !!Game.save.mus; cover(); lay(); Net.boot().then(() => { if (view === 'home' && Net.on) { if (Net.cur) home(); else { back = home; whoami() } } }) }
   // 소리는 손이 닿은 다음에만 켤 수 있다. 아이폰은 손을 뗄 때 허락하므로 누를 때와 뗄 때 모두 깨운다
   for (const k of ['pointerdown', 'pointerup', 'touchend', 'click', 'keydown']) addEventListener(k, () => Snd.start(), { capture: true, passive: true });
   for (const k of ['pageshow', 'focus']) addEventListener(k, () => Snd.wake());

@@ -1,4 +1,4 @@
-# 종이비행단 v1.0.2 서버 설치
+# 종이비행단 v1.0.3 서버 설치
 
 주소 https://plane.seoks.app (DNS는 석스님이 넣으신 뒤), 그 전에는 임시 주소 https://plane.3-34-169-45.sslip.io. 우르릉 사냥단 서버를 가져다 고쳤고 딸린 꾸러미가 없다(Node 22 이상, node:sqlite).
 

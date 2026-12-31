@@ -85,7 +85,6 @@ const Snd = {
       .then(x => { this.busy[i] = 0; this.song[i] = x; if (this.ti === i) this.play(this.want) }).catch(() => { this.busy[i] = 0; if (again < 3) setTimeout(() => this.load(i, again + 1), 1500 * (again + 1)) });
   },
   dip(g = .32, d = .4) { const ac = this.ac; if (!ac) return; const t = ac.currentTime, p = this.duck.gain; p.cancelScheduledValues(t); p.setTargetAtTime(g, t, .012); p.setTargetAtTime(this.want ? 1 : .75, t + d, .12) },
-  live() { return !!this.cur && !!this.ac && this.ac.state === 'running' },
   // 너무 자주 나는 소리는 줄인다
   ok(k, gap) { if (!this.ac) return false; const t = this.ac.currentTime; if (t - (this.last[k] ?? -9) < gap) return false; this.last[k] = t; return true },
   rec(k, g, rate = 1, at = 0) { const ac = this.ac, b = this.buf[k]; if (!ac || !b) return; const s = ac.createBufferSource(), a = ac.createGain(); s.buffer = b; s.playbackRate.value = rate; a.gain.value = g; s.connect(a).connect(this.out); s.start(ac.currentTime + at) },

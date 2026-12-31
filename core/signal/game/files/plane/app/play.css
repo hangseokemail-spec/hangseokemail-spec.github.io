@@ -67,9 +67,3 @@ h2{font:400 clamp(28px,4.4vh,38px)/1.15 var(--f)}
 .rank .card li.mine{background:#ffd21f;color:#3b2417}.rank .mine em,.rank .mine small,.rank .card .mine b{color:#3b2417}.rank .card li.em{justify-content:center;color:#dfe6ff;padding:24px 10px}
 .id label{display:block;text-align:left;font-weight:800;font-size:15px}.id input{display:block;width:100%;height:50px;margin-top:4px;padding:0 14px;border:0;border-radius:0;background:#fff6df;color:#0a1550;font:800 20px/1 "Gothic A1",sans-serif;-webkit-user-select:text;user-select:text;touch-action:manipulation}.id .er{color:#ffe14a;font-weight:800;min-height:1.3em}.id .card{overflow:auto;touch-action:pan-y}
 @media (max-height:600px){.me{height:36px}.win .big img{width:44px}.win .big img:nth-child(2){transform:none}.win .go{min-height:46px;font-size:21px}.win h2{font-size:25px}.win .card li{font-size:15px}.so button{flex-direction:row;gap:6px;height:46px;font-size:14px}.so svg{width:30px;height:30px}.tile b{left:34px;top:9px;bottom:auto;font-size:15px}.tile>img{height:66%;top:62%}}
-
-/* 음악 단추(musicbtn.js) */
-.mb{--mb:#fff;--mbi:#0a1550;--mbb:#ff5a36;--mb0:#0a1550;--mb0i:#c3ccf5;--mbw:#ffd21f;--mbwi:#3b2417;--mbx:#ff5a36;border-radius:0;font-family:"Gothic A1",sans-serif;clip-path:polygon(0 0,100% 0,100% calc(100% - 12px),calc(100% - 12px) 100%,0 100%)}
-#mz{position:fixed;left:max(6px,calc(50vw - 39vh + 6px));top:calc(env(safe-area-inset-top) + max(92px,11.2vh))}#mz[hidden]{display:none}
-.cover .cv{position:absolute;left:max(6vw,calc(50vw - 36vh));top:calc(env(safe-area-inset-top) + 4.5vh + min(22vw,13vh)*2 + 6px)}
-.so .mb.col{flex:0 1 112px;padding:0;gap:4px;flex-flow:row wrap;align-content:center}.so .mb.col[data-s=on]{background:var(--mb);color:var(--mbi)}.so .mb.col span{flex:0 0 100%}
