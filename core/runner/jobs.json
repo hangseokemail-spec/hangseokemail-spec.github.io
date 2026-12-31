@@ -357,9 +357,7 @@
     ],
     "message": "노선도 설명 하루 모아 고침 {kst_date} {kst_hm}(서버 finance-map-daily)",
     "always": true
-   },
-   "enabled": false,
-   "fin_stop": "2026-12-28T20:07+09:00"
+   }
   },
   {
    "name": "firm-promises",
