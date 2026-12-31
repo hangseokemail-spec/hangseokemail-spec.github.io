@@ -1,11 +1,117 @@
 {
- "at": "2026-12-31T08:01:59+09:00",
+ "at": "2026-12-31T11:07:57+09:00",
  "main": false,
- "commit": "05b0ac84bcba",
- "hash": "9ccb753907fa378d",
- "ok": true,
+ "commit": "4d3370b267f2",
+ "hash": "03fddd92b322d9f7",
+ "ok": false,
  "parts": 6,
  "ended": true,
  "where": "actions",
- "list": []
+ "list": [
+  {
+   "engine": "webkit",
+   "lv": "막음",
+   "k": "낱말 가운데서 줄이 갈라짐",
+   "a": "p.say>a.wk",
+   "b": "",
+   "n": 3,
+   "known": false,
+   "sizes": {
+    "아이폰-320": 3
+   },
+   "ex": [
+    {
+     "size": "아이폰-320",
+     "url": "/tech/#PEG",
+     "trail": "",
+     "live": false,
+     "t": "인데 주가 −38% / p",
+     "t2": "",
+     "px": 0,
+     "box": [
+      12,
+      222,
+      296,
+      36
+     ],
+     "off": [
+      0,
+      0
+     ],
+     "shot": "tech-webkit-아이폰-320-0239.jpg",
+     "frame": ""
+    }
+   ]
+  },
+  {
+   "engine": "webkit",
+   "lv": "막음",
+   "k": "낱말 가운데서 줄이 갈라짐",
+   "a": "p.say>a.wk",
+   "b": "",
+   "n": 4,
+   "known": false,
+   "sizes": {
+    "아이폰-320": 4
+   },
+   "ex": [
+    {
+     "size": "아이폰-320",
+     "url": "/tech/#SPY",
+     "trail": "",
+     "live": false,
+     "t": "인데 주가 −38% / p",
+     "t2": "",
+     "px": 0,
+     "box": [
+      12,
+      222,
+      296,
+      36
+     ],
+     "off": [
+      0,
+      0
+     ],
+     "shot": "tech-webkit-아이폰-320-0129.jpg",
+     "frame": ""
+    }
+   ]
+  },
+  {
+   "engine": "webkit",
+   "lv": "막음",
+   "k": "낱말 가운데서 줄이 갈라짐",
+   "a": "p.say>a.wk",
+   "b": "",
+   "n": 8,
+   "known": false,
+   "sizes": {
+    "아이폰-320": 8
+   },
+   "ex": [
+    {
+     "size": "아이폰-320",
+     "url": "/tech/",
+     "trail": "",
+     "live": false,
+     "t": "인데 주가 −38% / p",
+     "t2": "",
+     "px": 0,
+     "box": [
+      12,
+      199,
+      296,
+      36
+     ],
+     "off": [
+      0,
+      0
+     ],
+     "shot": "tech-webkit-아이폰-320-0002.jpg",
+     "frame": ""
+    }
+   ]
+  }
+ ]
 }
