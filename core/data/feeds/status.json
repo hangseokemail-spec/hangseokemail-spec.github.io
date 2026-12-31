@@ -102,14 +102,14 @@
   "ok": true
  },
  "feed-alpaca-news": {
-  "at": "2026-12-31T09:08:19+09:00",
-  "calls": 2,
+  "at": "2027-01-01T00:34:51+09:00",
+  "calls": 1,
   "error_sample": [],
   "errors": 0,
-  "events_added": 97,
+  "events_added": 1,
   "fail_streak": 0,
-  "got": 98,
-  "last_ok": "2026-12-31T09:08:19+09:00",
+  "got": 3,
+  "last_ok": "2027-01-01T00:34:51+09:00",
   "note": "알파카 뉴스 그림자(O-hq-알파카) — 사건 장부 kind alpaca_news(비공개), 지금 앱·화면에 안 씀",
   "ok": true,
   "sources": [
@@ -117,7 +117,7 @@
   ]
  },
  "feed-blogs": {
-  "at": "2026-12-31T18:10:38+09:00",
+  "at": "2026-12-31T22:11:22+09:00",
   "blogs": {
    "doctordk": {
     "bodies": 0,
@@ -183,14 +183,14 @@
   "blogs_ok": 6,
   "events_added": 0,
   "fail_streak": 0,
-  "last_ok": "2026-12-31T18:10:38+09:00",
+  "last_ok": "2026-12-31T22:11:22+09:00",
   "ok": true,
   "tier": "neighbor_blog",
   "total": 6,
   "weight": 1.2
  },
  "feed-industry": {
-  "at": "2026-12-30T23:13:36+09:00",
+  "at": "2026-12-31T23:36:12+09:00",
   "customs": "ok",
   "customs_nation": "오늘 받음",
   "customs_nation_rows_added": 0,
@@ -203,7 +203,7 @@
   ],
   "errors": 3,
   "fail_streak": 0,
-  "last_ok": "2026-12-30T23:13:36+09:00",
+  "last_ok": "2026-12-31T23:36:12+09:00",
   "mem_cn": {
    "cfm_date": "2026-12-29",
    "cxmt": [
@@ -220,10 +220,10 @@
      8.98
     ]
    ],
-   "date": "2026-12-30",
-   "ddr5_16g_7d": -0.56,
+   "date": "2026-12-31",
+   "ddr5_16g_7d": -0.58,
    "filled": 0,
-   "items": 273,
+   "items": 274,
    "rows_added": 0
   },
   "mem_lead_points": 426,
@@ -233,21 +233,17 @@
     "ddr5": {
      "back_src": "TrendForce(신한투자증권 리포트 그림에서 읽은 값, ±0.2달러)",
      "back_to": "2026-11-27",
-     "date": "2026-12-30",
+     "date": "2026-12-31",
      "from": "2026-12-02",
      "id": "dram:ddr5_16gb_2gx8_4800_5600",
-     "n": 18,
+     "n": 19,
      "name": "DDR5 16Gb(2Gx8) 4800/5600 현물 평균",
      "unit": "달러",
-     "value": 48.398
+     "value": 47.729
     }
    },
    "hist": {
     "ddr5": [
-     [
-      "2023-10-23",
-      4.18
-     ],
      [
       "2023-10-24",
       4.18
@@ -3443,6 +3439,10 @@
      [
       "2026-12-30",
       48.398
+     ],
+     [
+      "2026-12-31",
+      47.729
      ]
     ]
    }
@@ -3478,15 +3478,15 @@
   "with_symbols": 4
  },
  "feed-sec": {
-  "at": "2026-12-31T09:44:56+09:00",
+  "at": "2026-12-31T22:32:26+09:00",
   "cik_added": 0,
   "error_sample": [],
   "errors": 0,
-  "events_added": 23,
+  "events_added": 2,
   "facts_refetched": 0,
   "facts_ver": 3,
   "fail_streak": 0,
-  "last_ok": "2026-12-31T09:44:56+09:00",
+  "last_ok": "2026-12-31T22:32:26+09:00",
   "ok": true,
   "q4_fixed": 0,
   "series_rows_added": 0

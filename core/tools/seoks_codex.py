@@ -142,15 +142,19 @@ def left(path=USAGE):
     return out
 
 
-def order(accs, st, pct=None):
-    """쉬지 않는 계정을 주간 연산이 많이 남은 쪽부터(12/30 05:30 석스님 "연산량 많이 남은것부터 시켜").
-    모두 재어진 값이 있고 차이가 10%p 이상일 때만 바꾸고, 아니면 예전처럼 A부터."""
+FIRST = "b"  # 12/31 18:42 석스님 "아스트라2는 한달만 쓰는 계정이라 일단 갸부터 써야해". 계정이 끝나면 None으로
+
+
+def order(accs, st, pct=None, first=FIRST):
+    """쉬지 않는 계정 가운데 first부터, 그다음은 주간 연산이 많이 남은 쪽부터(12/30 05:30 석스님 "연산량 많이 남은것부터 시켜").
+    모두 재어진 값이 있고 차이가 10%p 이상일 때만 바꾸고, 아니면 예전처럼 A부터. first가 한도나 로그인으로 막히면 다음 계정이 잇는다."""
     fresh = [a for a in accs if not resting(st, a[0])]
     pct = left() if pct is None else pct
     if len(fresh) > 1 and all(a[0] in pct for a in fresh):
         v = [pct[a[0]] for a in fresh]
         if max(v) - min(v) >= 10:
             fresh = sorted(fresh, key=lambda a: -pct[a[0]])
+    fresh = sorted(fresh, key=lambda a: a[0] != first)
     return fresh or sorted(accs, key=lambda a: (st.get(a[0]) or {}).get("until") or "")
 
 

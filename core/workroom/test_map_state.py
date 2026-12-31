@@ -37,18 +37,26 @@ if sys.argv[1:2] == ['show']:   # look.js가 쓰는 보기 자료: 0 평소와 �
     print(json.dumps([lambda: go(run=['nd-telegram', 'brief-lock']), lambda: go(st={'filings-pull': {'last_status': 'fail', 'last_ok': old['last_ok']}, 'yf-est': old, 'tech-build': old}),
                       lambda: go(turn(['wealth-daily', 'wealth-co-need'], True))][int(sys.argv[2])](), ensure_ascii=False)); sys.exit()
 m = go()
-assert [s['id'] for s in m['stops']] == ['data', 'brief', 'radar', 'tech', 'top100'] and m['live'], m['stops']
-assert set(way(m).values()) == {'on'} and {('data', 'brief'), ('data', 'radar'), ('data', 'top100'), ('radar', 'top100')} == set(way(m)), way(m)
-off = go(turn([n for n in mine if n.startswith('brief-')], False))
-assert one(off, 'brief') == {'브리프': 'off'} and ('data', 'brief') not in way(off)            # 끄면 쉼이 되고 길이 사라진다
+assert [s['id'] for s in m['stops']] == ['data', 'daily', 'radar', 'tech', 'top100'] and m['live'], m['stops']
+assert set(way(m).values()) == {'on'} and {('data', 'daily'), ('data', 'radar'), ('data', 'top100'), ('radar', 'top100')} == set(way(m)), way(m)
+off = go(turn([n for n in mine if n.startswith(('brief-', 'daily-'))], False))
+assert one(off, 'daily') == {'Seoks Daily': 'off'} and ('data', 'daily') not in way(off)       # 끄면 쉼이 되고 길이 사라진다
+assert '브리프' not in one(go(turn([n for n in mine if n.startswith('brief-')], False)), 'daily')  # 멈춘 브리프는 보이지 않는다
+assert ('data', 'wealth') in way(go(turn(['wealth-daily'], True))) and len(go(turn(['wealth-daily'], True))['stops']) <= 6   # 화면 자리는 여섯
 assert 'wealth' in [s['id'] for s in go(turn(['wealth-daily'], True))['stops']]                  # 켜면 정거장이 생긴다
 assert ('top100', 'wealth') in way(go(turn(['wealth-co-need'], True))) and ('top100', 'wealth') not in way(go(turn(['wealth-daily'], True)))   # TOP100 자료를 받아 쓰는 작업이 켜질 때만 길이 생긴다
 assert one(go(turn(['prices-daily'], True)), 'data')['그 밖의 자료'] == 'rest'                     # 적어 두지 않은 금융 작업도 빠지지 않는다
 bad = go(st={'filings-pull': {'last_status': 'fail'}})
 assert one(bad, 'data')['공시'] == 'bad' and way(bad)['data', 'top100'] == 'bad' and way(bad)['data', 'radar'] == 'on', way(bad)   # 그 자료를 기다리는 앱의 길만 막힌다
+oom = go(st={'filings-pull': {'last_status': 'oom'}})
+assert one(oom, 'data')['공시'] == 'bad' and way(oom)['data', 'top100'] == 'bad', way(oom)   # 메모리 부족으로 끊겨도 고장
 assert one(go(run=['radar-api-card']), 'radar')['새 실적 읽기'] == 'run'
 lateT = go(st={'yf-est': {'last_status': 'ok', 'last_ok': '2026-12-25T09:00:00+09:00', 'last_end': '2026-12-25T09:00:00+09:00'}})
 assert one(lateT, 'data')['시장 예상'] == 'late', one(lateT, 'data')
+old = {'last_status': 'ok', 'last_ok': '2026-12-25T09:00:00+09:00', 'last_end': '2026-12-25T09:00:00+09:00'}
+fine = {'last_status': 'ok', 'last_ok': (now - D.timedelta(minutes=5)).isoformat()}
+back = lambda p: one(go(turn(['top100-daily', 'top100-daily-late'], True), st={'top100-daily-late': old, 'top100-daily': p}), 'top100')['그 밖의 일']  # noqa: E731
+assert back(fine) != 'late' and back(old) == 'late', (back(fine), back(old))              # 본 작업이 그 뒤 성공했으면 예비는 늦음이 아니다
 assert not go(hours=3)['live']                                                                # 서버 기록이 끊기면 정상이라고 하지 않는다
 real = M.build(JL, read('ops', 'runner_status.json'), set(), D.datetime.now(X.KST), X.missed, X.cron_times, FIN)
 print('통과. 지금:', ', '.join(f"{s['name']} {len(s['apps'])}" for s in real['stops']), '| 길', real['links'])
