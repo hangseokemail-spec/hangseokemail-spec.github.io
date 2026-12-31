@@ -4789,7 +4789,8 @@
      "repo": "seoks-ledger",
      "link": "{tmp}/ledger"
     }
-   ]
+   ],
+   "skip_clean": true
   },
   {
    "name": "ui-probe-brief",
@@ -4991,7 +4992,8 @@
    "where_why": "서버 폴더가 우편함(계정 B 앱은 서버 터미널만 씀)",
    "mem_mb": 30,
    "mem_src": "추정(표준 라이브러리, 이 세션 시험 수 MB)",
-   "tested": "작업공간 가짜 우편함으로 들어옴·나감·개인 정보·키 보류·원장 답장 시험(11/29)"
+   "tested": "작업공간 가짜 우편함으로 들어옴·나감·개인 정보·키 보류·원장 답장 시험(11/29)",
+   "skip_clean": true
   },
   {
    "name": "card-sync",
@@ -5159,7 +5161,8 @@
    "where_why": "드라이브 연결(rclone seoks-drive:)과 수신기 토큰이 서버에만",
    "mem_mb": 60,
    "mem_src": "추정(rclone 목록·받기 30~60MB, 파이썬 표준 라이브러리)",
-   "tested": "12/1 작업공간 가짜 rclone·가짜 장부로 옮김·전달됨·회신 올림·장부 시험"
+   "tested": "12/1 작업공간 가짜 rclone·가짜 장부로 옮김·전달됨·회신 올림·장부 시험",
+   "skip_clean": true
   },
   {
    "name": "agent-post-sync",
@@ -16146,7 +16149,9 @@
     "ANTHROPIC_API_KEY_B",
     "DART_API_KEY",
     "SIG_TOKEN_hq",
-    "SIG_TOKEN_b", "TELEGRAM_BOT_TOKEN", "TELEGRAM_CHAT_ID"
+    "SIG_TOKEN_b",
+    "TELEGRAM_BOT_TOKEN",
+    "TELEGRAM_CHAT_ID"
    ],
    "commit": {
     "paths": [
@@ -17236,7 +17241,8 @@
    "need_1201": "아니오",
    "own_clone": "map",
    "own_clone_why": "그록이 답을 쓰는 몇 분 동안 텔레그램 중계(relay 사본)를 막지 않게",
-   "note": "2026-12-29 23:00 석스님 \"텔레그램 통해서 그록도 직접 연락되는거야?\" 텔레그램에 '그록한테 물어봐 …'라고 쓰시면 union-listen이 비공개 장부 command/grok/ask/에 물음을 두고, 이 작업이 그록 공식 CLI에 한 번 물어 답을 command/union/room_out/에 씀(union-room-out이 같은 방으로 보냄). 하루 30번까지. 코드 core/agents/grok_ask.py"
+   "note": "2026-12-29 23:00 석스님 \"텔레그램 통해서 그록도 직접 연락되는거야?\" 텔레그램에 '그록한테 물어봐 …'라고 쓰시면 union-listen이 비공개 장부 command/grok/ask/에 물음을 두고, 이 작업이 그록 공식 CLI에 한 번 물어 답을 command/union/room_out/에 씀(union-room-out이 같은 방으로 보냄). 하루 30번까지. 코드 core/agents/grok_ask.py",
+   "skip_clean": true
   },
   {
    "name": "grok-long",
@@ -17275,7 +17281,8 @@
    "need_1201": "아니오",
    "own_clone": "duel",
    "own_clone_why": "10분까지 걸리는 물음이 텔레그램 중계(relay)와 짧은 물음(map)을 막지 않게, 쉬는 사본을 씀",
-   "note": "2026-12-29 23:06 브리프 스레드 부탁: 아침 그록봇 글이 06:30까지 안 오면 서버의 그록에게 같은 물음을 보내 받음. 물음은 비공개 장부 command/grok/long/<이름>.json, 답은 command/grok/out/<이름>.md, 못 하면 .err.md. 하루 5번. 코드 core/agents/grok_ask.py --long"
+   "note": "2026-12-29 23:06 브리프 스레드 부탁: 아침 그록봇 글이 06:30까지 안 오면 서버의 그록에게 같은 물음을 보내 받음. 물음은 비공개 장부 command/grok/long/<이름>.json, 답은 command/grok/out/<이름>.md, 못 하면 .err.md. 하루 5번. 코드 core/agents/grok_ask.py --long",
+   "skip_clean": true
   },
   {
    "name": "union-room-out",
@@ -17318,7 +17325,8 @@
    "own_clone_why": "12/22 hq: etf-us-changes(playwright 11~14분)가 장부 사본 잠금(repo-seoks-ledger@main)을 쥐어 08:32~08:44 승인실 질문 텔레그램 중계가 못 돎 → 짧은 중계 셋만 쓰는 장부 사본(relay). 디스크 장부 한 벌(약 1.5GB) 더 듦.",
    "env_opt": [
     "TELEGRAM_CHAT_ID"
-   ]
+   ],
+   "skip_clean": true
   },
   {
    "name": "union-listen",
@@ -17376,7 +17384,8 @@
    "mem_src": "추정(Telethon 60MB + 한 방 글 40개)",
    "note": "2026-12-13 09:21 석스님 \"연합 작전 중계 텔레그램 방에 … 내가 하는 얘기가 이 채팅방 아니여도 다른 에이전트 들에게도 바로 전달될 수 있게\" — 2분마다 석스님 텔레그램 세션(읽기만)으로 「연합 작전 중계」 방의 새 글을 보고, 석스님 본인 계정이 쓴 글(세션의 보낸 글, 전달·봇 글 아님)만 비공개 seoks-ledger dispatch/hq/<시각>-telegram-연합방-<글번호>.md 지시서로 올린 뒤 신호 수신기(A 듀엣 = 연합 기본 대장)를 SIG_TOKEN_hq로 깨움 → 수신기가 장부 대화 탭에 '석스님' 줄(링크 칸 '텔레그램 #번호')을 덧붙이고 받는이를 초인종으로 깨움. 방에 봇으로 '받음' 한 줄. 깨우기는 이 작업만 하루 15번·3분 간격(그 사이 글은 묶음)·화~토 04:20~08:45 미룸. 남의 글은 세기만. 같은 paper 줄이라 세션을 쓰는 nd-telegram·nd-collect와 겹치지 않고, 그 시간대(03:35~05:10)는 아예 쉼. 상태 장부 command/union/listen_status.json, 서버 state/union_listen.json. 코드 core/notify/union_listen.py · 12/21 석스님 \"내가 텔레그램에 뭐라고 말하면 너가 받을 수 있게\": routes.json telegram_hq(SIG_TOKEN_tg)가 있으면 수신기 대신 「텔레그램 → 통합 전략팀 창구」를 깨움(발행 창에도 바로, 하루 40번·1분 간격), 답은 union-room-out이 방으로. 절차 core/notify/TELEGRAM_HQ.md",
    "own_clone": "relay",
-   "own_clone_why": "12/22 hq: etf-us-changes(playwright 11~14분)가 장부 사본 잠금(repo-seoks-ledger@main)을 쥐어 08:32~08:44 승인실 질문 텔레그램 중계가 못 돎 → 짧은 중계 셋만 쓰는 장부 사본(relay). 디스크 장부 한 벌(약 1.5GB) 더 듦."
+   "own_clone_why": "12/22 hq: etf-us-changes(playwright 11~14분)가 장부 사본 잠금(repo-seoks-ledger@main)을 쥐어 08:32~08:44 승인실 질문 텔레그램 중계가 못 돎 → 짧은 중계 셋만 쓰는 장부 사본(relay). 디스크 장부 한 벌(약 1.5GB) 더 듦.",
+   "skip_clean": true
   },
   {
    "name": "workroom-order",
@@ -17457,7 +17466,8 @@
    "mem_src": "추정(JSON 몇 개)",
    "note": "2026-12-22 석스님 \"승인 받을 것들이 텔레그램에 떠야 하는데 안뜨는데? 전략실 시각화에도 뜨는지 확실하게 체크\" · \"그게 되야 더 빠르게 내가 승인이 가능함\" — claude.ai 클라우드 세션은 seoks.app이 막혀(프록시 403) 승인실에 질문을 못 올렸다(12/21~22 질문 2건뿐, 둘 다 시험). 세션이 비공개 seoks-ledger command/workroom/asks_in/*.json(core/workroom/ask_in.py put --push)을 올리면 푸시 즉시 order_api.ask()로 승인실에 올림 → 작업실 서류판·앱 알림·텔레그램 답 단추(union-relay 2분). 답이 나면 command/workroom/asks_out/<id>.json으로 돌려줌.",
    "own_clone": "relay",
-   "own_clone_why": "12/22 hq: etf-us-changes(playwright 11~14분)가 장부 사본 잠금(repo-seoks-ledger@main)을 쥐어 08:32~08:44 승인실 질문 텔레그램 중계가 못 돎 → 짧은 중계 셋만 쓰는 장부 사본(relay). 디스크 장부 한 벌(약 1.5GB) 더 듦."
+   "own_clone_why": "12/22 hq: etf-us-changes(playwright 11~14분)가 장부 사본 잠금(repo-seoks-ledger@main)을 쥐어 08:32~08:44 승인실 질문 텔레그램 중계가 못 돎 → 짧은 중계 셋만 쓰는 장부 사본(relay). 디스크 장부 한 벌(약 1.5GB) 더 듦.",
+   "skip_clean": true
   },
   {
    "name": "workroom-assign",
