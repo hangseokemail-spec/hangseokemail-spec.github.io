@@ -1,6 +1,6 @@
 {
  "v": 1,
- "built": "2026-12-31T11:10+09:00",
+ "built": "2026-12-31T12:44+09:00",
  "days": 400,
  "n": 146,
  "about": "실적 레이더 어닝콜 묶음(core/radar/events.py, 레이더가 새로 그릴 때마다). 인용 원문 없음 — 요지·숫자만. 브리프 Front earn·cal_look, TOP100, 석코노미가 녹취를 다시 열지 않고 이것을 읽는다.",
@@ -477,7 +477,14 @@
     "eps": -0.05,
     "period_end": "2026-10-31"
    },
-   "reaction": {},
+   "reaction": {
+    "d1": -4.1,
+    "d1_excess": -4.4,
+    "d5": -0.6,
+    "base_date": "2026-12-10",
+    "d1_date": "2026-12-11",
+    "session": "amc"
+   },
    "links": [],
    "tenq": null,
    "next_date": null,
@@ -3037,7 +3044,14 @@
     "eps": 0.29,
     "period_end": "2026-11-01"
    },
-   "reaction": {},
+   "reaction": {
+    "d1": 4.7,
+    "d1_excess": 6.7,
+    "d5": -6.0,
+    "base_date": "2026-11-18",
+    "d1_date": "2026-11-19",
+    "session": "amc"
+   },
    "links": [
     {
      "ticker": "MSFT",
@@ -3747,7 +3761,14 @@
     "gm": 77.6,
     "op_margin": 5.1
    },
-   "reaction": {},
+   "reaction": {
+    "d1": -16.8,
+    "d1_excess": -16.5,
+    "d5": -30.9,
+    "base_date": "2026-11-11",
+    "d1_date": "2026-11-12",
+    "session": "bmo"
+   },
    "links": [
     {
      "ticker": "NVDA",
@@ -3869,7 +3890,14 @@
     "eps": -0.13,
     "period_end": "2026-09-30"
    },
-   "reaction": {},
+   "reaction": {
+    "d1": -19.1,
+    "d1_excess": -18.8,
+    "d5": -25.5,
+    "base_date": "2026-11-12",
+    "d1_date": "2026-11-13",
+    "session": "amc"
+   },
    "links": [
     {
      "ticker": "AMGN",
@@ -3973,7 +4001,14 @@
     "eps": -0.32,
     "period_end": "2026-09-30"
    },
-   "reaction": {},
+   "reaction": {
+    "d1": -6.8,
+    "d1_excess": -6.5,
+    "d5": -5.1,
+    "base_date": "2026-11-11",
+    "d1_date": "2026-11-12",
+    "session": "bmo"
+   },
    "links": [],
    "tenq": null,
    "next_date": null,
@@ -4059,7 +4094,14 @@
     "eps": -1.27,
     "period_end": "2026-09-30"
    },
-   "reaction": {},
+   "reaction": {
+    "d1": 24.7,
+    "d1_excess": 23.4,
+    "d5": 2.4,
+    "base_date": "2026-11-10",
+    "d1_date": "2026-11-11",
+    "session": "amc"
+   },
    "links": [
     {
      "ticker": "NVDA",
@@ -5186,7 +5228,14 @@
     "eps": -0.93,
     "period_end": "2026-09-30"
    },
-   "reaction": {},
+   "reaction": {
+    "d1": -1.7,
+    "d1_excess": -2.0,
+    "d5": 0.9,
+    "base_date": "2026-11-05",
+    "d1_date": "2026-11-06",
+    "session": "amc"
+   },
    "links": [],
    "tenq": null,
    "next_date": null,
@@ -6099,7 +6148,14 @@
     "eps": 0.5,
     "period_end": "2026-10-04"
    },
-   "reaction": {},
+   "reaction": {
+    "d1": -10.5,
+    "d1_excess": -6.1,
+    "d5": -2.5,
+    "base_date": "2026-11-04",
+    "d1_date": "2026-11-05",
+    "session": "amc"
+   },
    "links": [],
    "tenq": null,
    "next_date": null,
@@ -7475,7 +7531,14 @@
     "eps": 2.86,
     "period_end": "2026-09-25"
    },
-   "reaction": {},
+   "reaction": {
+    "d1": 15.5,
+    "d1_excess": 15.2,
+    "d5": 16.3,
+    "base_date": "2026-11-02",
+    "d1_date": "2026-11-03",
+    "session": "amc"
+   },
    "links": [
     {
      "ticker": "NVDA",
@@ -10376,7 +10439,14 @@
     "eps": -0.12,
     "period_end": "2026-09-30"
    },
-   "reaction": {},
+   "reaction": {
+    "d1": -13.4,
+    "d1_excess": -13.0,
+    "d5": -19.8,
+    "base_date": "2026-10-28",
+    "d1_date": "2026-10-29",
+    "session": "amc"
+   },
    "links": [],
    "tenq": null,
    "next_date": null,
@@ -11195,7 +11265,14 @@
     "eps": 0.76,
     "period_end": "2026-09-30"
    },
-   "reaction": {},
+   "reaction": {
+    "d1": 8.5,
+    "d1_excess": 7.9,
+    "d5": 0.4,
+    "base_date": "2026-10-26",
+    "d1_date": "2026-10-27",
+    "session": "amc"
+   },
    "links": [
     {
      "ticker": "NVDA",
