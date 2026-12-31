@@ -2069,7 +2069,9 @@
    "commit": {
     "paths": [
      "future/signal/watch/book.jsonl",
-     "future/signal/watch/latest.json"
+     "future/signal/watch/latest.json",
+     "future/signal/watch/score.jsonl",
+     "future/signal/firm"
     ],
     "message": "지켜보는 사인 장부 {kst_date}(서버 tech-watch)"
    },
@@ -2082,7 +2084,7 @@
    "settle": {
     "skip": "장중·발표형·파생 — 굳는 시각 점검 밖(core/data/SETTLE.md 2절)"
    },
-   "note": "12/31 18:24 석스님 \"그게 있다면 그 기업이 그 패턴에 딱 오면 매수 사인, 매도 사인 내고 이유 적어주면\". 시총 열 곳의 고정한 사인 120개를 종가마다 적고 정한 날 뒤 채점한다. 아직 확인된 사인이 아니라 화면에 내지 않음. earn-days 뒤에 돎. 한 날은 한 번만 적혀 예비 회차가 겹쳐도 늘지 않음. AI 안 부름. 규칙은 장부 future/signal/watch/README.md. 손 실행 core/runner/kick/tech-watch.txt"
+   "note": "12/31 18:24 석스님 \"그게 있다면 그 기업이 그 패턴에 딱 오면 매수 사인, 매도 사인 내고 이유 적어주면\". 시총 열 곳의 고정한 사인 120개를 종가마다 적고 정한 날 뒤 채점한다. 합친 점수와 회사별 수첩도 함께 적음. earn-days 뒤에 돎. 한 날은 한 번만 적혀 예비 회차가 겹쳐도 늘지 않음. AI 안 부름. 규칙은 장부 future/signal/watch/README.md. 손 실행 core/runner/kick/tech-watch.txt"
   },
   {
    "name": "earn-days",
