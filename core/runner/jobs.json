@@ -21511,6 +21511,40 @@
     "locked_days_back": 1,
     "about": "12/13 W50(일감 20261213-1040): 석코노미 일 06:50 잠금·06:57 공개 앞에 긴 작업이 허브 저장소를 붙들어 12/13 잠금이 18분 밀림 — brief_window와 같은 규칙을 일 06:50 기준으로(예상 시간이 06:50 전에 못 끝날 작업은 07:00까지 안 시작, 07:00에 그 주 판 core/seokonomy/locked/<토>.json이 없으면 07:25까지 3분씩 더). runner.py _window_hold",
     "needs_job": "seokonomy-lock"
+   },
+   {
+    "weekdays": [
+     0,
+     1,
+     2,
+     3,
+     4,
+     5,
+     6
+    ],
+    "lock": "20:45",
+    "to": "21:20",
+    "max_to": "21:20",
+    "est_cap": 40,
+    "short_min": 4,
+    "exempt_prefix": [
+     "daily-"
+    ],
+    "needs_job": "daily-soje",
+    "allow": [
+     "deploy-site",
+     "deploy-kick",
+     "drive-inbox",
+     "card-sync",
+     "signal-watch",
+     "mailbox-bridge",
+     "core-orders",
+     "now",
+     "hq-approver",
+     "log-tail",
+     "runner-log"
+    ],
+    "about": "12/31 통합전략팀(B): Seoks Daily 소재를 서버로 보내고(20:50) 옮기는(21:03, 21:06, 21:12) 때에 긴 작업이 자리와 디스크를 쥐지 않게, 20:45 전에 못 끝날 작업은 21:20에 시작. 끄지 않고 미루기만 함. 12/31 낮에 대기열이 두 시간 밀려 넣음"
    }
   ],
   "cron_age_boost": {
