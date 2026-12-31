@@ -25,7 +25,7 @@ with tempfile.TemporaryDirectory() as t:
     assert bank.cmd_add(ns(path=box + '/열쇠.txt', kind='글', name='열쇠 글', what='무엇이 들었는지 길게 적음 열두 자', use='다음 시험 전', **add)) == 2, '키는 안 받음'
     assert bank.cmd_add(ns(path=box + '/tech', kind='시험 결과', name='가 시험', what='무엇이 들었는지 길게 적음 열두 자', use='다음 시험 전', **add)) == 0
     assert bank.bare(sorted(bank.scan(box)), bank.notes_in(box)) == ['남.txt', '열쇠.txt'], '폴더 설명은 아래에 걸림'
-    s = ns(box=box, ledger=led, branch='claude/x-bank', source='시험', mb=50)
+    s = ns(box=box, ledger=led, branch='claude/x-bank', source='시험', mb=50, over='')
     assert bank.cmd_send(s) == 0 and bank.cmd_send(s) == 4, '서버가 가져가기 전에는 덮어쓰지 않음'
     show = lambda p: subprocess.run(['git', '-C', bare, 'show', 'claude/x-bank:' + p], capture_output=True, check=True).stdout
     assert show('').decode().split()[-1] == 'bank-in/'
