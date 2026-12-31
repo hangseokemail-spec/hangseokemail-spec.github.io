@@ -10,7 +10,9 @@ let D = null, SAY = null;
 /* 글자와 간격의 배율. 넓은 화면은 창에 맞춰 함께 커지고, 내려 읽는 좁은 화면은 1이다(daily.css의 갈림과 같은 조건) */
 const fit = () => { const w = innerWidth, h = innerHeight; document.documentElement.style.setProperty('--u', w <= 800 ? 1 : Math.max(.84, Math.min(1.7, w / 1366, h / 905)).toFixed(3)); };
 /* 앱이 글자를 키운 아이패드에서 지표가 한 화면을 조금 넘치면 배율을 8%까지만 낮춘다 */
-const snug = () => { fit(); if (innerWidth < 1001 || !$('.ind')) return; const r = document.documentElement, u = +r.style.getPropertyValue('--u'), over = () => r.scrollHeight > innerHeight; if (!over()) return;
+// 네 편인 날 창이 낮으면 그림이 눌린다. 그때는 큰 숫자를 글 안에서만 보인다
+const room = () => { const f = $('.front'); if (!f) return; f.classList.remove('low'); if (innerWidth > 1000 && f.children.length > 3 && f.querySelector('.pic').clientHeight < 140) f.classList.add('low'); };
+const snug = () => { fit(); room(); if (innerWidth < 1001 || !$('.ind')) return; const r = document.documentElement, u = +r.style.getPropertyValue('--u'), over = () => r.scrollHeight > innerHeight; if (!over()) return;
   for (let k = .985; k > .915; k -= .015) { r.style.setProperty('--u', (u * k).toFixed(3)); if (!over()) return; } fit(); };
 fit(); addEventListener('resize', fit);
 new ResizeObserver(([h]) => document.documentElement.style.setProperty('--head', h.target.offsetHeight + 'px')).observe($('header'));
@@ -30,10 +32,12 @@ function draw(box) {
     const w = W / P.length, wide = t => [...t].reduce((n, c) => n + (c > '~' ? .92 : c === ' ' ? .28 : .62), 0), one = (w - 6) / Math.max(...P.map(p => wide(p[0]))), b = Math.min(w * .62, 90);
     // 이름이 한 줄에 안 들면 띄어쓰기에서 두 줄로 나눈다
     const two = one < 16, ls = two ? Math.max(12, Math.min(14, (w - 4) / Math.max(...P.flatMap(p => p[0].split(' ').map(wide))))) : Math.min(fs, one), txt = (t, x, y) => `<text x="${x}" y="${y}" font-size="${ls}" text-anchor="middle">${e(t)}</text>`;
+    // 가장 작은 글자로도 이웃한 이름이 닿으면 하나 걸러 한 줄 올린다
+    const near = two && Math.max(...P.flatMap(p => p[0].split(' ').map(wide))) * ls > w - 3;
     const vs = Math.min(fs, (w - 2) / Math.max(...v.map(x => wide(say(x)))));
-    const name = (l, x) => two ? l.split(' ').map((t, k) => txt(t, x, H - 4 - (l.split(' ').length - 1 - k) * ls * 1.2)).join('') : txt(l, x, H - fs * .3);
+    const name = (l, x, i) => near && i % 2 && !l.includes(' ') ? txt(l, x, H - 4 - ls * 1.2) : two ? l.split(' ').map((t, k) => txt(t, x, H - 4 - (l.split(' ').length - 1 - k) * ls * 1.2)).join('') : txt(l, x, H - fs * .3);
     P.forEach(([l, x], i) => { const cx = w * (i + .5), on = i === (f.on ?? P.length - 1), y0 = y(Math.max(0, x)), h = Math.max(2, Math.abs(y(0) - y(x)));
-      s += `<rect class="bar${on ? ' on' : ''}" x="${cx - b / 2}" y="${y0}" width="${b}" height="${h}"/><text class="${on ? 'end' : ''}" x="${cx}" y="${x < 0 ? y0 + h + fs * 1.05 : y0 - fs * .45}" font-size="${vs}" text-anchor="middle">${e(say(x))}</text>${name(l, cx)}`; });
+      s += `<rect class="bar${on ? ' on' : ''}" x="${cx - b / 2}" y="${y0}" width="${b}" height="${h}"/><text class="${on ? 'end' : ''}" x="${cx}" y="${x < 0 ? y0 + h + fs * 1.05 : y0 - fs * .45}" font-size="${vs}" text-anchor="middle">${e(say(x))}</text>${name(l, cx, i)}`; });
     s = `<line class="base" x1="0" x2="${W}" y1="${y(0)}" y2="${y(0)}"/>` + s;
   } else {
     // 끝 숫자는 점 오른쪽 빈 자리에 쓴다. 선이 글자를 지나지 않는다
@@ -87,7 +91,7 @@ async function tell(box, op, text) {
 
 /* 글마다 제 색: 기사 c1~c3, 리서치 cr */
 const tint = (k, i) => k === 'r' ? 'cr' : 'c' + (i + 1);
-const leads = (L, k) => `<div class="front" style="--n:${L.length}">${L.map((a, i) => `<a class="lead ${tint(k, i)}" href="#${k}${i + 1}"><p class="kick" data-textfit="off">${e(a.kick)}</p><h2>${e(a.h)}</h2><p class="dek">${e(a.dek)}</p>${key(a.num)}${pic(a.fig)}<span class="more">${state(k + (i + 1)) ? `<i>${state(k + (i + 1))}</i>` : ''}이어서 읽기 →</span></a>`).join('')}</div>`;
+const leads = (L, k) => `<div class="front" style="--n:${L.length}">${L.map((a, i) => `<a class="lead ${tint(k, i)}" href="#${k}${i + 1}"><p class="kick" data-textfit="off">${e(a.kick)}</p><h2>${e(a.h)}</h2><p class="dek">${e(a.dek)}</p>${key(a.num)}<div class="gf">${a.fig?.t ? `<p class="ft">${e(a.fig.t)}</p>` : ''}${pic(a.fig)}</div><span class="more">${state(k + (i + 1)) ? `<i>${state(k + (i + 1))}</i>` : ''}이어서 읽기 →</span></a>`).join('')}</div>`;
 
 const V = {
   front: () => leads(D.articles, 'a'),
@@ -103,7 +107,7 @@ const V = {
     const tag = [['부담', '주식에 부담', 'bad'], ['가운데', '가운데', ''], ['안심', '한숨 돌림', '']].map(([k, t, c]) => { const L = x.cards.filter(v => v.side === k); return L.length ? `<div class="${c}"><b>${t}</b><p>${L.map(v => `<span>${e(v.n)}</span>`).join('')}</p></div>` : ''; }).join('');
     return `<div class="ind"><div class="sum"><div><h1>${e(x.h)}</h1><div class="tag">${tag}</div></div><dl>${x.sum.map(o => `<div><dt>${e(o.k)}</dt><dd><p>${e(o.t)}</p></dd></div>`).join('')}</dl></div>
     <div class="cards">${x.cards.map(c => `<div class="card"><h2>${e(c.n)}</h2><div>${big(c)}</div><p class="chg" data-textfit="off">${d(c)} <span class="cap${late(c) ? ' old' : ''}">${e(md(c.date))}${late(c) ? ' 기준' : ''}</span></p>${pic({ pts: c.hist, mini: 1, rule: { vix: { v: 20, t: '20' }, fg: [{ v: 25, t: '25' }, { v: 75, t: '75' }] }[c.id], dom: c.id === 'fg' ? [0, 100] : null, dp: c.dp, t: `${c.n}, ${md(c.hist[0]?.[0] || c.date)}부터` })}<p class="cap from" data-textfit="off">${c.hist.length > 1 ? `${e(md(c.hist[0][0]))}부터${weeks(c) < 16 ? `<b class="old"> ${weeks(c)}주치</b>` : ''}` : ''}</p>${c.now ? `<h3>${e(c.now)}</h3>` : ''}<p>${e(c.why)}</p></div>`).join('')}</div>
-    <div class="rows"><div><h2>방금 나온 숫자</h2>${x.out.length ? `<ul class="days">${x.out.map(o => `<li><b>${e(md(o.d))}</b><span>${e(o.t)}</span></li>`).join('')}</ul>` : `<p>${e(x.none || '오늘은 새로 나온 큰 지표가 없습니다.')}</p>`}</div><div><h2>곧 나올 숫자</h2><ul class="days two">${x.ahead.map(o => `<li><b>${e(md(o.d))}</b><span>${e(o.t)}</span></li>`).join('')}</ul></div></div></div>`;
+    <div class="rows"><div><h2>방금 나온 숫자</h2>${x.out.length ? `<ul class="days">${x.out.map(o => `<li><b>${e(md(o.d))}</b><span>${e(o.t)}</span></li>`).join('')}</ul>` : `<p>${e(x.none || '오늘은 새로 나온 큰 지표가 없다.')}</p>`}</div><div><h2>곧 나올 숫자</h2><ul class="days two">${x.ahead.map(o => `<li><b>${e(md(o.d))}</b><span>${e(o.t)}</span></li>`).join('')}</ul></div></div></div>`;
   },
 };
 // 차례를 누르면 그 소제목으로 가고, 읽고 있는 소제목을 짙게 한다
