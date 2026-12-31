@@ -1,0 +1,535 @@
+{
+ "_설명": "core/tools/numcheck.py — 발행 전·뒤 화면 숫자 ↔ 공동 풀 대조. rows는 어긋남·출처 없음·풀에 없음·확인 중만.",
+ "date": "2026-12-30",
+ "runs": {
+  "brief:2026-12-30.json": {
+   "app": "brief",
+   "asof": "2026-12-29",
+   "at": "2026-12-30T08:44+09:00",
+   "total": 4,
+   "count": {
+    "맞음": 4
+   },
+   "bad": 0,
+   "bare": 60,
+   "bare_hard": 2,
+   "ok": false,
+   "rows": [],
+   "bare_rows": [
+    {
+     "path": "front.editorial.essay[2]",
+     "nums": [
+      "8%",
+      "8%",
+      "11.0%",
+      "2.1%"
+     ],
+     "hard": false
+    },
+    {
+     "path": "front.editorial.essay[3]",
+     "nums": [
+      "49%",
+      "0.1%",
+      "2.1%",
+      "605"
+     ],
+     "hard": false
+    },
+    {
+     "path": "front.editorial.essay[4]",
+     "nums": [
+      "80.5%",
+      "5.0%"
+     ],
+     "hard": false
+    },
+    {
+     "path": "front.editorial.essay[5]",
+     "nums": [
+      "1.0%",
+      "75%"
+     ],
+     "hard": false
+    },
+    {
+     "path": "front.hot[0].text[1]",
+     "nums": [
+      "500",
+      "375"
+     ],
+     "hard": false
+    },
+    {
+     "path": "front.hot[0].text[3]",
+     "nums": [
+      "75%",
+      "7,000억",
+      "880만",
+      "1,000만",
+      "880만"
+     ],
+     "hard": false
+    },
+    {
+     "path": "front.hot[1].what",
+     "nums": [
+      "317억"
+     ],
+     "hard": false
+    },
+    {
+     "path": "front.hot[1].text[0]",
+     "nums": [
+      "317억",
+      "49%"
+     ],
+     "hard": false
+    },
+    {
+     "path": "front.hot[1].text[1]",
+     "nums": [
+      "34.6%",
+      "37.9%"
+     ],
+     "hard": false
+    },
+    {
+     "path": "front.hot[1].text[3]",
+     "nums": [
+      "8억",
+      "3000만",
+      "86억",
+      "10%",
+      "40%",
+      "138.08달러"
+     ],
+     "hard": false
+    },
+    {
+     "path": "front.hot[1].text[4]",
+     "nums": [
+      "9억",
+      "7700만",
+      "9%",
+      "26%"
+     ],
+     "hard": false
+    },
+    {
+     "path": "front.hot[1].big.show",
+     "nums": [
+      "49%"
+     ],
+     "hard": false
+    },
+    {
+     "path": "front.hot[1].us[0].why",
+     "nums": [
+      "49%"
+     ],
+     "hard": false
+    },
+    {
+     "path": "front.hot[1].keys[1].at",
+     "nums": [
+      "2028.12"
+     ],
+     "hard": false
+    },
+    {
+     "path": "front.hot[1].fig.title",
+     "nums": [
+      "10%"
+     ],
+     "hard": false
+    },
+    {
+     "path": "front.hot[1].fig.rows[0].show",
+     "nums": [
+      "86억 달러"
+     ],
+     "hard": false
+    },
+    {
+     "path": "front.hot[1].fig.rows[1].show",
+     "nums": [
+      "8.3억 달러"
+     ],
+     "hard": false
+    },
+    {
+     "path": "front.hot[2].what",
+     "nums": [
+      "2.1%",
+      "134.95달러"
+     ],
+     "hard": false
+    },
+    {
+     "path": "front.hot[2].watch",
+     "nums": [
+      "129.01달러"
+     ],
+     "hard": false
+    },
+    {
+     "path": "front.hot[2].text[0]",
+     "nums": [
+      "134.95달러",
+      "2.1%",
+      "0.3%"
+     ],
+     "hard": false
+    },
+    {
+     "path": "front.hot[2].text[1]",
+     "nums": [
+      "185억 달러",
+      "60%",
+      "11%",
+      "43%",
+      "7%"
+     ],
+     "hard": false
+    },
+    {
+     "path": "front.hot[2].text[2]",
+     "nums": [
+      "101.44달러",
+      "33%",
+      "0.4%",
+      "108.66달러",
+      "24%",
+      "107.21달러"
+     ],
+     "hard": false
+    },
+    {
+     "path": "front.hot[2].text[3]",
+     "nums": [
+      "129.01달러",
+      "129.01달러",
+      "133.97달러",
+      "129.01달러",
+      "4.4%",
+      "0.64배"
+     ],
+     "hard": false
+    },
+    {
+     "path": "front.hot[2].text[4]",
+     "nums": [
+      "75억",
+      "90억",
+      "63.7%",
+      "1.8%",
+      "180억",
+      "182억"
+     ],
+     "hard": false
+    },
+    {
+     "path": "front.hot[2].main.fact",
+     "nums": [
+      "134.95달러",
+      "2.1%"
+     ],
+     "hard": true
+    },
+    {
+     "path": "front.hot[2].big.show",
+     "nums": [
+      "134.95달러"
+     ],
+     "hard": false
+    },
+    {
+     "path": "front.hot[2].us[0].why",
+     "nums": [
+      "60%",
+      "43%"
+     ],
+     "hard": false
+    },
+    {
+     "path": "front.hot[2].keys[0].v",
+     "nums": [
+      "134.95달러"
+     ],
+     "hard": false
+    },
+    {
+     "path": "front.hot[2].keys[1].v",
+     "nums": [
+      "129.01달러"
+     ],
+     "hard": false
+    },
+    {
+     "path": "front.hot[2].keys[2].v",
+     "nums": [
+      "90억 달러"
+     ],
+     "hard": false
+    },
+    {
+     "path": "front.hot[2].fig.rows[0].show",
+     "nums": [
+      "60.1%"
+     ],
+     "hard": false
+    },
+    {
+     "path": "front.hot[2].fig.rows[1].show",
+     "nums": [
+      "11.4%"
+     ],
+     "hard": false
+    },
+    {
+     "path": "front.hot[3].text[1]",
+     "nums": [
+      "1,275억",
+      "7,700만 달러",
+      "307억",
+      "900만",
+      "24.1%",
+      "93억"
+     ],
+     "hard": false
+    },
+    {
+     "path": "front.hot[3].text[2]",
+     "nums": [
+      "100만",
+      "4달러",
+      "100만",
+      "20달러"
+     ],
+     "hard": false
+    },
+    {
+     "path": "front.hot[3].big.show",
+     "nums": [
+      "80.5%"
+     ],
+     "hard": false
+    },
+    {
+     "path": "front.hot[3].fig.title",
+     "nums": [
+      "80.5%"
+     ],
+     "hard": false
+    },
+    {
+     "path": "front.hot[3].fig.rows[0].show",
+     "nums": [
+      "75.27억 달러"
+     ],
+     "hard": false
+    },
+    {
+     "path": "front.hot[3].fig.rows[1].show",
+     "nums": [
+      "18.21억 달러"
+     ],
+     "hard": false
+    },
+    {
+     "path": "front.hot[4].what",
+     "nums": [
+      "605"
+     ],
+     "hard": false
+    },
+    {
+     "path": "front.hot[4].text[0]",
+     "nums": [
+      "159.05달러",
+      "154.50달러",
+      "605",
+      "288",
+      "317"
+     ],
+     "hard": false
+    },
+    {
+     "path": "front.hot[4].text[1]",
+     "nums": [
+      "10.05달러",
+      "2.1%",
+      "9.32달러"
+     ],
+     "hard": false
+    },
+    {
+     "path": "front.hot[4].text[2]",
+     "nums": [
+      "48억",
+      "2,000만",
+      "1억",
+      "5,000만",
+      "9억",
+      "2,000만"
+     ],
+     "hard": false
+    },
+    {
+     "path": "front.hot[4].text[4]",
+     "nums": [
+      "146억 달러",
+      "52억",
+      "36%",
+      "28억 달러",
+      "24억",
+      "2.5"
+     ],
+     "hard": false
+    },
+    {
+     "path": "front.hot[4].main.fact",
+     "nums": [
+      "605",
+      "12.28",
+      "00510"
+     ],
+     "hard": true
+    },
+    {
+     "path": "front.hot[4].big.show",
+     "nums": [
+      "605"
+     ],
+     "hard": false
+    },
+    {
+     "path": "front.hot[4].keys[0].at",
+     "nums": [
+      "2027.04"
+     ],
+     "hard": false
+    },
+    {
+     "path": "front.hot[4].fig.title",
+     "nums": [
+      "121배"
+     ],
+     "hard": false
+    },
+    {
+     "path": "front.hot[4].fig.rows[0].show",
+     "nums": [
+      "605"
+     ],
+     "hard": false
+    },
+    {
+     "path": "front.hot[5].what",
+     "nums": [
+      "990"
+     ],
+     "hard": false
+    },
+    {
+     "path": "front.hot[5].text[2]",
+     "nums": [
+      "25%",
+      "990",
+      "792",
+      "9,504"
+     ],
+     "hard": false
+    },
+    {
+     "path": "front.hot[5].text[3]",
+     "nums": [
+      "200억",
+      "9,400만",
+      "280억",
+      "4,600만",
+      "71.6%"
+     ],
+     "hard": false
+    },
+    {
+     "path": "front.hot[5].text[4]",
+     "nums": [
+      "104만",
+      "174만",
+      "990"
+     ],
+     "hard": false
+    },
+    {
+     "path": "front.hot[5].main.at",
+     "nums": [
+      "21"
+     ],
+     "hard": false
+    },
+    {
+     "path": "front.hot[5].big.show",
+     "nums": [
+      "792"
+     ],
+     "hard": false
+    },
+    {
+     "path": "front.hot[5].keys[0].v",
+     "nums": [
+      "990"
+     ],
+     "hard": false
+    },
+    {
+     "path": "front.hot[5].keys[1].v",
+     "nums": [
+      "174만"
+     ],
+     "hard": false
+    },
+    {
+     "path": "front.hot[5].fig.title",
+     "nums": [
+      "67%"
+     ],
+     "hard": false
+    },
+    {
+     "path": "front.hot[5].fig.rows[0].show",
+     "nums": [
+      "104만"
+     ],
+     "hard": false
+    },
+    {
+     "path": "front.hot[5].fig.rows[1].show",
+     "nums": [
+      "174만"
+     ],
+     "hard": false
+    },
+    {
+     "path": "snap.turn.exposure_note",
+     "nums": [
+      "100%",
+      "80"
+     ],
+     "hard": false
+    }
+   ],
+   "file": "core/brief/locked/2026-12-30.json"
+  }
+ },
+ "summary": {
+  "brief:2026-12-30.json": {
+   "total": 4,
+   "bad": 0,
+   "bare_hard": 2,
+   "ok": false,
+   "at": "2026-12-30T08:44+09:00"
+  }
+ }
+}

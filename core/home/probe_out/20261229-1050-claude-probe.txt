@@ -1,0 +1,22 @@
+# claude 2026-12-29 10:40:09
+실행 파일: True | 키 설정이 있었나: False
+로그인: True | 방식: claude.ai | 구독: max
+claude-opus-5-6 rc 0 2초 | 답 {"ok": true, "word": "한글확인"} | 답한 모델 ['claude-opus-5-6'] | 읽음 2 저장 699 저장분 0 씀 19
+opus rc 0 2초 | 답 {"ok": true, "word": "한글확인"} | 답한 모델 ['claude-opus-5-6'] | 읽음 2 저장 700 저장분 0 씀 19
+한도: You are currently using your subscription to power your Claude Code usage
+
+Current week (all models): 45% used · day 1 of 7 · resets Jan 4, 2027, 8pm (Asia/Seoul)
+Current week (Fable): 1% used · resets Jan 4, 2027, 8pm (Asia/Seoul)
+
+What's contributing to your usage?
+Approximate · sessions on this machine only · shares overlap
+
+Last 24h · 3174 requests · 182 sessions
+  91%  Start fresh when you switch tasks · run /clear
+  68%  Run fewer sessions at once · up to 55 at once
+(지운 줄)
+  33%  Review sessions active over many hours · whole sessions with requests in 8 or more separate hours
+  12%  Turn off claude-in-chrome when you don't need it
+  Top skills: /anthropic-skills:chrome-browser 4%, /seoks-cli-agents:seoks-cli-agents 2%
+  Top plugins: anthropic-skills 4%, seoks-cli-agents 2%
+  Top MCP servers: claude-in-chrome 12%, claude-co

@@ -454,7 +454,7 @@ export async function riskCheck(view, cfg) {
   if (usd > 0.85) {
     const loss = usd * 0.1 * view.total;
     const target = 0.7;
-    cards.push({ id: 'R5', level: 'info', title: `달러 노출이 ${(usd * 100).toFixed(0)}%예요`, why: `원/달러 환율이 10% 내리면 원화 평가액이 약 ${Math.round(loss / 1e4).toLocaleString('ko-KR')}만원 줄어요(주가 변화 없을 때).`, altLabel: `달러 노출 일부(${((usd - target) * 100).toFixed(0)}%p)를 환헤지(H) ETF나 국내 자산으로 바꾸면 같은 상황에서 ${Math.round((target * 0.1 * view.total) / 1e4).toLocaleString('ko-KR')}만원 감소`, fxOnly: { before: usd, after: target } });
+    cards.push({ id: 'R5', level: 'info', title: `달러 노출이 ${(usd * 100).toFixed(0)}%예요`, why: `원/달러 환율이 10% 내리면 원화 평가액이 약 ${Math.round(loss / 1e4).toLocaleString('ko-KR')}만원 줄어요(주가 변화 없을 때).`, altLabel: `달러 노출 일부(${((usd - target) * 100).toFixed(0)}%p)를 환헤지(H) ETF나 국내 자산으로 바꾸면 같은 상황의 평가액 감소가 ${Math.round((target * 0.1 * view.total) / 1e4).toLocaleString('ko-KR')}만원에 그쳐요`, fxOnly: { before: usd, after: target } });
   }
   // R6 스트레스
   const st = await stressTest(W);

@@ -1,5 +1,5 @@
 /* 자산관리사 지금 값 시험(12/15) — wealth/live.js의 단계·말이 서버 trigger_watch.py와 같은지, liveDoc이 오늘 점을 바르게 얹는지.
-   돌리기: node core/wealth/test_live.mjs  (python3가 있으면 서버 쪽 답을 바로 뽑아 대조) */
+   돌리기: node --experimental-default-type=module core/wealth/test_live.mjs (서버 Node 20)  (python3가 있으면 서버 쪽 답을 바로 뽑아 대조) */
 import { execFileSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import path from 'node:path';

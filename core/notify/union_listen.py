@@ -27,7 +27,7 @@
     토큰이 없거나 부르기가 실패하면 예전처럼 수신기로.
   · 출력·기록에 토큰·세션 값은 쓰지 않는다. 석스님 말은 비공개 장부와 수신기에게만(공개 허브·커밋 메시지에는 안 씀).
 """
-import argparse, datetime as dt, json, os, re, subprocess, sys, time, urllib.parse, urllib.request
+import hashlib, argparse, datetime as dt, json, os, re, subprocess, sys, time, urllib.parse, urllib.request
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 KST = dt.timezone(dt.timedelta(hours=9))
@@ -281,12 +281,12 @@ def do_picks(a, chat_id, picks):
         try:
             r = apply_pick(a, aid, k)
             if r.get('again'):
-                line = f"✓ 승인 {R.ask_short(aid)} · 이미 {r.get('choice') or '답'}(으)로 정해져 있어 그대로 둡니다"
+                line = f"✓ 승인 {aid[-6:]} · 이미 {r.get('choice') or '답'}(으)로 정해져 있어 그대로 둡니다"
             else:
-                line = f"✓ 승인 {R.ask_short(aid)} · {k} 적용했어요. 여쭤본 AI에게도 전했어요"
+                line = f"✓ 승인 {aid[-6:]} · {k} 적용했어요. 여쭤본 AI에게도 전했어요"
             done.append({'id': aid, 'k': k, 'ok': True})
         except Exception as e:  # noqa: BLE001
-            line = f"승인 적용 못 함({R.ask_short(aid)} {k}): {R.mask(str(e))[:120]} — 다시 눌러 주시면 한 번 더 해 볼게요"
+            line = f"승인 적용 못 함({aid[-6:]} {k}): {R.mask(str(e))[:120]} — 다시 눌러 주시면 한 번 더 해 볼게요"
             done.append({'id': aid, 'k': k, 'ok': False, 'err': R.mask(str(e))[:160]})
         if not a.dry:
             R.bot('sendMessage', chat_id=chat_id, text=line, reply_to_message_id=m['id'], disable_web_page_preview='true')
@@ -431,6 +431,71 @@ def fire_tg(a, st, pend, D, t):
     return None
 
 
+TG_PROBE_MIN = 10   # 열쇠가 거절된 동안 10분마다 시험(401은 값싸고, 맞으면 한 번 열리고 멈춤)
+
+
+def tg_probe(a, st):
+    """(12/29) 창구 열쇠가 거절(401 등)된 채로 남아 있으면, 석스님이 새로 넣었는지 알 수 있게 10분마다 빈 깨우기로 시험.
+    성공하면(빈 창구 스레드 하나가 열리고 할 일 없이 끝남) 그 뒤로는 시험하지 않는다."""
+    if a.dry or st.get('tg') in (None, 200, 201, 'no-route'):
+        return
+    t = now()
+    try:
+        if st.get('tg_probe_at') and (t - dt.datetime.fromisoformat(st['tg_probe_at'])).total_seconds() < TG_PROBE_MIN * 60:
+            return
+    except ValueError:
+        pass
+    st['tg_probe_at'] = t.isoformat(timespec='seconds')
+    sys.path.insert(0, os.path.join(a.hub, 'core', 'dispatch'))
+    import dispatch as D
+    rid, tname = tg_route(a.hub)
+    tok = D.token(tname)
+    if not tok:
+        st['tg'] = 'no-token'
+        return
+    shape = tok_shape(tok)
+    if shape:   # 줄어든 표시('...')·너무 짧음·빈칸 — 시험할 것도 없이 다시 복사해야 함. 값마다 한 번만 방에 알림
+        st['tg'], st['tg_err'] = 'bad-shape', shape
+        h = hashlib.sha256(tok.encode('utf-8')).hexdigest()[:12]
+        hc = home_chat(a, st)
+        if st.get('tg_shape_told') != h and hc:
+            r = relay().send(hc, f'석스님, 서버에 넣으신 창구 열쇠에 문제가 있어요({shape}). 예약 화면에서 토큰을 다시 만들고, '
+                                            '옆의 복사 단추로 긴 전체 값을 복사해 넣는 창에 다시 붙여 주세요.')
+            if r.get('ok'):
+                st['tg_shape_told'] = h
+        return
+    code, d = fire_bare(D, rid, tok)
+    st['tg'] = code
+    if 200 <= code < 300:
+        st.pop('tg_err', None)
+        hc = home_chat(a, st)
+        if hc and not st.get('tg_ok_told'):
+            r = relay().send(hc, '창구 열쇠가 맞아요 — 이제 이 방 글은 받는 즉시 통합 전략팀 창구가 깨어나 답해요.')
+            if r.get('ok'):
+                st['tg_ok_told'] = t.isoformat(timespec='minutes')
+    else:
+        st['tg_err'] = relay().mask(json.dumps(d, ensure_ascii=False))[:200]
+        st.pop('tg_ok_told', None)
+
+
+def home_chat(a, st):
+    """석스님 알림을 보낼 방: 「석스 전략실」(12/22 "이방에서 그냥 얘기 주고 받지 뭐"), 없으면 연합 작전 중계 방."""
+    return ((st.get('rooms') or {}).get('hq') or {}).get('chat_id') or load(os.path.join(a.state, 'union_relay.json')).get('chat_id')
+
+
+def tok_shape(tok):
+    """값은 드러내지 않고 모양만: 문제가 없으면 ''."""
+    if '...' in tok or '…' in tok:
+        return "가운데가 '...'으로 줄어든 표시"
+    if tok != tok.strip() or any(c in tok for c in ' \t\r\n\'"'):
+        return '앞뒤나 가운데에 빈칸·따옴표가 붙은 값'
+    if not tok.startswith('sk-ant-'):
+        return "'sk-ant-'로 시작하지 않는 값"
+    if len(tok) < 80:
+        return f'너무 짧은 값({len(tok)}자)'
+    return ''
+
+
 RECHECK_MIN = 20     # 깨운 뒤 이만큼 지나도 지시서가 dispatch/hq/에 그대로면(처리 안 됨) 다시 깨움
 RECHECK_MAX = 2
 
@@ -453,6 +518,7 @@ def recheck(a, st):
                 wait.pop(rel, None)
                 st.setdefault('dropped', []).append(rel)
                 st['dropped'] = st['dropped'][-20:]
+                st.setdefault('stall_notes', []).append(rel)   # (12/29) 예비 길이 멈췄으면 방에 알림(cmd_run 끝에서 보냄)
                 continue
             w['n'], w['at'] = w.get('n', 0) + 1, t.isoformat(timespec='seconds')
             back.append(rel)
@@ -475,6 +541,7 @@ def try_fire(a, st, new_rels, metas):
             pend.append(r)
     st.setdefault('metas', {}).update(metas)
     if not pend:
+        tg_probe(a, st)
         return 'none'
     sys.path.insert(0, os.path.join(a.hub, 'core', 'dispatch'))
     import dispatch as D
@@ -516,9 +583,18 @@ def try_fire(a, st, new_rels, metas):
     return 'failed'
 
 
+def grok_q(m):
+    """'그록한테 물어봐 …'면 그 물음(비밀값 꼴은 가림). 그록 로그인이 안 됐거나 사진이 있으면 None이라 전처럼 클로드가 받는다."""
+    sys.path.insert(0, os.path.join(HERE, '..', 'agents'))
+    import grok_ask as K
+    q = None if m['media'] else K.question(m['text'])
+    return scrub(q) if q and K.ready() else None
+
+
 def ack(chat_id, ms, how, pre=''):
     R = relay()
-    when = {'fired-tg': '전략실의 클로드에게 바로 전했어요. 답을 찾는 대로 이 방에 보내 드릴게요.',
+    when = {'grok': '그록에게 바로 물었어요. 답이 오면 이 방에 보내 드릴게요. 보통 5분 안에 와요.',
+            'fired-tg': '전략실의 클로드에게 바로 전했어요. 답을 찾는 대로 이 방에 보내 드릴게요.',
             'fired': '전략실의 클로드에게 전했어요. 내용을 보고 맡을 AI에게 넘길 거예요.',
             'gap': '조금 전에 보내신 말씀과 묶어 몇 분 안에 전할게요.',
             'deferred': '지금은 아침 신문을 만드는 시간(화~토 04:20~08:45)이라 08:45가 지나면 전할게요.',
@@ -535,6 +611,12 @@ def cmd_idle(a):
     st = load(os.path.join(a.state, 'union_listen.json'))
     if st.get('pending') and st.get('tries', 0) < MAX_FIRE_TRY:
         return 1
+    if st.get('tg') not in (None, 200, 201, 'no-route', 'no-token'):   # 열쇠 시험할 때가 됐으면 본 작업으로
+        try:
+            if not st.get('tg_probe_at') or (now() - dt.datetime.fromisoformat(st['tg_probe_at'])).total_seconds() >= TG_PROBE_MIN * 60:
+                return 1
+        except ValueError:
+            return 1
     for w in (st.get('await') or {}).values():   # 깨운 지시서가 20분 넘게 처리 안 됐는지 보러 본 작업으로
         try:
             if (now() - dt.datetime.fromisoformat(w['at'])).total_seconds() >= RECHECK_MIN * 60:
@@ -628,21 +710,35 @@ def cmd_run(a):
             xr[key] = '오류: ' + rst['err']
     if xr:
         status['rooms'] = xr
-    new_rels, metas = [], {}
+    new_rels, metas, grok_rels, grok_ids = [], {}, [], set()
     if groups:
         os.makedirs(os.path.join(a.ledger, 'dispatch', 'hq'), exist_ok=True)
         for key, cid, ttl, tag, ms in groups:
             for m in ms:
                 name, txt, meta = letter(m, ttl, tag, key)
                 rel = f'dispatch/hq/{name}'
+                gq = grok_q(m)
+                if gq:                         # 그록에게 묻는 말: 클로드를 깨우지 않고 서버 grok-ask가 바로 묻는다
+                    import grok_ask as K
+                    g = K.put(a.ledger, name[:-3], gq, key)
+                    if g:
+                        grok_rels.append(g)
+                    grok_ids.add((key, m['id']))
+                    continue
                 if os.path.exists(os.path.join(a.ledger, rel)) or os.path.exists(os.path.join(a.ledger, 'dispatch', 'hq', 'done', name)):
                     continue
                 open(os.path.join(a.ledger, rel), 'w', encoding='utf-8').write(txt)
                 new_rels.append(rel)
                 metas[rel] = meta
+        if grok_rels and not a.dry:
+            push(a.ledger, ['command/grok'], f'텔레그램에서 그록에게 묻기 {len(grok_rels)}건 {now():%Y-%m-%d %H:%M}(서버)')
         if new_rels and not a.dry:
             push(a.ledger, ['dispatch/hq'], f'텔레그램 석스님 말 {len(new_rels)}건 {now():%Y-%m-%d %H:%M}(서버)')
     how = try_fire(a, st, new_rels, metas)
+    notes = st.pop('stall_notes', None)
+    if notes and home_chat(a, st) and not a.dry:
+        relay().send(home_chat(a, st), f'석스님, 텔레그램 글 {len(notes)}건이 두 번 넘겨도 처리되지 않았어요. 창구와 예비 수신기가 다 멈춘 것 같아요 — '
+                                    '통합 전략팀에 알려 주세요. (지시서는 장부 dispatch/hq/에 그대로 있어요)')
     status['fire'] = how
     if st.get('await'):
         status['await'] = len(st['await'])
@@ -650,18 +746,23 @@ def cmd_run(a):
         status['dropped'] = st['dropped'][-5:]
     if st.get('tg') is not None:
         status['tg'] = st['tg']
+        if st.get('tg_probe_at'):
+            status['tg_checked'] = st['tg_probe_at'][:16]
         if st.get('tg_err') and st['tg'] not in (200, 201, 'no-token', 'no-route'):
             status['tg_err'] = st['tg_err']   # 창구 길: no-token(서버 SIG_TOKEN_tg 없음)·no-route·HTTP 코드
     if groups and not a.dry:
         acks = []
-        for key, cid, ttl, tag, ms in groups:
-            ok = ack(cid, ms, how)
+        for key, cid, ttl, tag, ms, h in [(k, c, t, g, part, h) for k, c, t, g, ms in groups for h, part in
+                                          (('grok', [m for m in ms if (k, m['id']) in grok_ids]), (how, [m for m in ms if (k, m['id']) not in grok_ids])) if part]:
+            ok = ack(cid, ms, h)
             if not ok and key != 'union':   # 봇이 그 방에 없으면 연합 방에 대신 알림
-                ok = ack(chat_id, ms, how, f'「{ttl}」 글 ')
+                ok = ack(chat_id, ms, h, f'「{ttl}」 글 ')
             acks.append(f"{key}:{'ok' if ok else '실패'}")
         status['ack'] = ' '.join(acks)
     take = [m for g in groups for m in g[4]]
     status['taken'] = len(new_rels)
+    if grok_rels:
+        status['grok'] = len(grok_rels)
     status['pending'] = len(st.get('pending', []))
     status['result'] = 'ok' if how in ('fired', 'fired-tg', 'none', 'gap', 'deferred', 'dry') else how
     st['last_run'] = status['at']

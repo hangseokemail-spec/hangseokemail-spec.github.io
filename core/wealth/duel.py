@@ -17,7 +17,7 @@
 - 비용: 사고판 금액의 COST를 양쪽 똑같이 뺀다(추천 포트는 처음 사는 값까지). 세금은 양쪽 모두 셈에 넣지 않는다. 캡처에 없는 현금은 안 들어간다.
 fills.jsonl 한 줄: {"account":"a1","ticker":"XXX","side":"sell","qty":10,"price":123.4,"capture":"<그 매매를 담은 changes.jsonl 줄의 ts>"}
 """
-import argparse, datetime as dt, glob, math, os, sys
+import argparse, datetime as dt, glob, math, os, re, sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
@@ -39,6 +39,9 @@ def ts_of(s):
     return t if t.tzinfo else t.replace(tzinfo=B.KST)
 
 
+KR6 = re.compile(r'[0-9][0-9A-Z]{5}')
+
+
 def is_kr(t):
     return t[:1].isdigit()
 
@@ -47,7 +50,15 @@ def is_kr(t):
 def load_bars(hub, tickers, since, fetch=True):
     """{티커: {날짜: {c 종가, a 배당 재투자 종가, lo, hi, o}}} — 공동 풀 먼저, 없는 날은 허브 stock/data/px로 이어 붙임."""
     out = {}
-    got = PR.get_daily(sorted(tickers), since=since, app='wealth-duel', allow_fetch=fetch)
+    # 공동 풀은 국내 종목을 .KS·.KQ로 적는다. 여섯 자리 그대로 물으면 늘 비어 stock/data/px로만 갔고, 그 파일이 멈추자 연금·ISA 계좌가 12/24에서 멈췄다(12/30)
+    def ask(end, only):
+        if not only:
+            return {}
+        res = PR.get_daily(sorted(t + end for t in only), since=since, app='wealth-duel', allow_fetch=fetch)
+        return {t: res[t + end] for t in only if res.get(t + end)}
+    kr = {t for t in tickers if KR6.fullmatch(t)}
+    got = {**ask('', set(tickers) - kr), **ask('.KS', kr)}
+    got.update(ask('.KQ', kr - set(got)))
     for t in tickers:
         s = {}
         for b in got.get(t) or []:
@@ -107,16 +118,25 @@ def ahead(last, n):
     return out
 
 
+def active_changes(changes):
+    """되돌린 두 줄은 보유 이력과 매매에서 함께 뺀다."""
+    undone = {(c.get('account'), c['undo_of']) for c in changes if c.get('undo_of')}
+    return [c for c in changes if not c.get('undo_of') and (c.get('account'), c.get('eid')) not in undone]
+
+
 def load_books(L):
     """→ {계좌: {'first': (시각, {티커: 수량}), 'steps': [(시각, 앞 확인 시각, {티커: (전, 후)}, 줄 ts)]}}, 맞지 않는 계좌 목록.
-    첫 장부(db/daily 첫 장)에서 changes.jsonl을 차례로 더해 지금 holdings.json과 같아야 쓴다."""
+    첫 장부(db/daily 첫 장)에서 changes.jsonl을 차례로 더해 지금 holdings.json과 같아야 쓴다.
+    모두 판 줄(지문이 빈 줄)도 늘 읽는다 — 건너뛰면 다 팔았다가 다시 산 계좌가 '기록 안 맞음'으로 영영 빠지고,
+    옮긴 돈의 손익도 반쪽만 남는다(12/30)."""
     ids = [a['id'] for a in (B.load(os.path.join(L, 'wealth', 'db', 'accounts.json'), {}) or {}).get('accounts') or []]
     snaps = PF.snapshots(L)
     if not snaps:
         return {}, ids
     day0, s0 = snaps[0]
     t0 = dt.datetime.fromisoformat(day0 + 'T09:00').replace(tzinfo=B.KST)
-    ch = [c for c in B.read_jsonl(os.path.join(L, 'wealth', 'db', 'changes.jsonl')) if c.get('fp_after')]
+    ch = active_changes(B.read_jsonl(os.path.join(L, 'wealth', 'db', 'changes.jsonl')))
+    ch = [c for c in ch if c.get('fp_after') is not None]
     now_h = {k: {t: float(r.get('qty') or 0) for t, r in v.items()} for k, v in B.holdings(L).items()}
     out, bad = {}, []
     for a in ids:
@@ -156,14 +176,14 @@ def load_avgs(L):
 
 
 def buy_price(avgs, t, old, new):
-    """수량이 old → new로 는 자리의 앞뒤 평균단가로 산 가격 하나."""
-    prev = None
+    """수량이 old → new로 는 자리의 앞뒤 평균단가로 산 가격 하나. 같은 수량 변화가 여러 번이고 값이 서로 다르면 어느 것인지 몰라 None."""
+    prev, got = None, set()
     for s in avgs:
         q, a = s.get(t, (0.0, 0.0))
         if q == new and prev and prev[0] == old and a > 0:
-            return (new * a - old * prev[1]) / (new - old)
+            got.add(round((new * a - old * prev[1]) / (new - old), 6))
         prev = (q, a)
-    return None
+    return got.pop() if len(got) == 1 else None
 
 
 def window(bars, t, seen, ts):
@@ -187,8 +207,9 @@ def window(bars, t, seen, ts):
     return (mid, min(lo), max(hi)) if lo else None
 
 
-def account_rows(book, avgs, fills, bars, clk, fxs):
-    """계좌 하나 → {base 들고 있던 값, flow 그날 산 돈 − 판 돈, pnl 번 돈, lo·hi 폭}(원화, clk[1:]와 같은 칸), 판 가격을 모르는 매매 목록. 시세가 빠진 첫 칸에서 끊는다."""
+def account_rows(book, avgs, fills, bars, clk, fxs, raw=False):
+    """계좌 하나 → {base 들고 있던 값, flow 그날 산 돈 − 판 돈, pnl 번 돈, lo·hi 폭}(원화, clk[1:]와 같은 칸), 판 가격을 모르는 매매 목록. 시세가 빠진 첫 칸에서 끊는다.
+    raw: 들고 있던 값을 실제 종가로 세고 번 돈만 배당을 다시 넣은 비율로 센다(현금과 함께 셀 때 비중이 어긋나지 않게 — acct.py가 씀)."""
     q = dict(book['first'][1])
     steps = list(book['steps'])
 
@@ -201,7 +222,7 @@ def account_rows(book, avgs, fills, bars, clk, fxs):
     at = [dt.datetime.fromisoformat(k + 'T15:30').replace(tzinfo=B.KST) for k, _, _ in clk]
     for st in apply_until(at[0]):
         q.update({t: n for t, (_, n) in st[2].items()})
-    out, unknown, by = {'base': [], 'flow': [], 'pnl': [], 'lo': [], 'hi': []}, [], {}
+    out, unknown, by = {'base': [], 'flow': [], 'pnl': [], 'lo': [], 'hi': [], 'edge': [], 'usd': [], 'blind': []}, [], {}   # blind = 산 값도 가격 범위도 모르는 매매가 있는 칸 · edge = 실제로 사고판 값과 그날 종가의 차이(값을 아는 매매만) · usd = 달러로 산 돈 − 판 돈
 
     def val(t, i, f='a'):
         k, u, settled = clk[i]
@@ -216,9 +237,11 @@ def account_rows(book, avgs, fills, bars, clk, fxs):
         need = [t for t, n in q0.items() if n > 0] + [t for m in moves for t in m[2]]
         if any(val(t, i) is None or val(t, i - 1) is None for t in need):
             break
-        base = sum(n * val(t, i - 1) for t, n in q0.items() if n > 0)
-        got = {t: n * (val(t, i) - val(t, i - 1)) for t, n in q0.items() if n > 0}
-        lo = hi = flow = 0.0
+        start = {t: n * val(t, i - 1, 'c' if raw else 'a') for t, n in q0.items() if n > 0}
+        base = sum(start.values())
+        got = {t: x * (val(t, i) / val(t, i - 1) - 1) for t, x in start.items()}
+        lo = hi = flow = edge = usd = 0.0
+        blind = False
         for ts, seen, mv, key in moves:
             for t, (old, new) in mv.items():
                 k = 1 if is_kr(t) else fxs[clk[i][1]]
@@ -233,17 +256,23 @@ def account_rows(book, avgs, fills, bars, clk, fxs):
                     known = bool(p and w and w[1] * 0.98 <= p <= w[2] * 1.02)
                 if not known:
                     p = w[0] if w else end / k
+                    blind |= not w
                     if w:
                         a, b = sorted((dq * (w[0] - w[1]) * k, dq * (w[0] - w[2]) * k))
                         lo += a
                         hi += b
                     unknown.append({'account': book['id'], 'ticker': t, 'side': 'sell' if dq < 0 else 'buy', 'qty': abs(dq), 'from': seen.isoformat()[:10], 'to': ts.isoformat()[:10], 'capture': key})
                 got[t] = got.get(t, 0) + dq * (end - p * k)
+                edge += dq * (end - p * k) if known else 0
                 got['비용'] = got.get('비용', 0) - abs(dq) * p * k * COST
                 flow += dq * p * k
+                usd += 0 if is_kr(t) else dq * p
                 q[t] = new
         out['base'].append(round(base))
         out['flow'].append(round(flow))
+        out['edge'].append(round(edge))
+        out['usd'].append(round(usd, 2))
+        out['blind'].append(blind)
         out['pnl'].append(round(sum(got.values())))
         for t, x in got.items():
             by.setdefault(t, {})[i - 1] = round(x)
@@ -412,6 +441,7 @@ def build(L, hub, now=None, fetch=True, bars=None):
     for a, b in books.items():
         r, un = account_rows(b, avgs.get(a) or [], fills, bars, clk, fxs)
         ask += un
+        r.pop('edge'), r.pop('usd'), r.pop('blind')      # 계좌별 추천(acct.py)만 씀
         acc.append({'id': a, **r})
     us_days = sorted(d for d in bars.get('SPY') or {} if min(starts) <= d <= clk[-1][1])
 

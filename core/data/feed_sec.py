@@ -25,6 +25,7 @@ import time
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import feed  # noqa: E402
 import ledger  # noqa: E402
+import once  # noqa: E402
 
 UA = os.environ.get('SEC_UA', '').strip()
 GAP = 0.12
@@ -53,9 +54,14 @@ LATEST = {'eps_dil', 'shares_dil'}  # 같은 기간이면 가장 나중 제출 �
 FORMS = {'8-K', '10-Q', '10-K', '4', '10-Q/A', '10-K/A'}
 
 
-def sec(url):
-    time.sleep(GAP)
-    return feed.get(url, headers={'User-Agent': UA, 'Accept-Encoding': 'identity'})
+def sec(url, max_age=0):
+    """max_age초 안에 filings-pull·earnings-collect가 받은 같은 원문이 있으면 그것을 쓴다(0이면 새로 받음)."""
+    def direct():
+        time.sleep(GAP)
+        b = feed.get(url, headers={'User-Agent': UA, 'Accept-Encoding': 'identity'}, raw=True)
+        json.loads(b)   # 깨진 응답은 함께 쓰는 자리에 두지 않는다
+        return b
+    return json.loads(once.fetch(url, direct, max_age) if max_age else direct())
 
 
 def state_path():
@@ -77,7 +83,7 @@ def save_state(st):
 
 
 def fill_cik(rows):
-    tick = sec('https://www.sec.gov/files/company_tickers.json')
+    tick = sec('https://www.sec.gov/files/company_tickers.json', 86400)
     m = {v['ticker'].upper().replace('-', '.'): str(v['cik_str']).zfill(10) for v in tick.values()}
     n = 0
     for s in rows:
@@ -104,7 +110,7 @@ def acc_iso(s):
 
 def filings(s, st, since):
     """새 공시 사건 목록과 지표를 다시 받을지."""
-    d = sec(f'https://data.sec.gov/submissions/CIK{s["cik"]}.json')
+    d = sec(f'https://data.sec.gov/submissions/CIK{s["cik"]}.json', 600)
     r = d.get('filings', {}).get('recent', {})
     seen = set(st['seen'].get(s['sym'], []))
     out, refetch = [], False

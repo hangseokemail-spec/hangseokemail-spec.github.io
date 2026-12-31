@@ -2,6 +2,7 @@
   python3 monthly.py <시세 폴더> <작업 폴더>
 채택 규칙(과최적화 방지): 새 모델의 걷어가기 검증이 기존 모델 기록보다
   전체 AUC가 0.003 넘게 낮거나, 최근 3년 AUC가 0.005 넘게 낮으면 바꾸지 않는다. 바꾸면 이전 모델 정보는 db/model_history/에 남긴다.
+  AUC는 단계 경계를 보지 못하므로 band_change도 통과해야 한다(12/24 core/council/2026-12-24-chart-bands). 못 넘으면 지금 모델과 경계를 함께 둔다.
 판정자 가중치: 20일 채점 60건 이상일 때만, w = 1 + (적중률−50)/100 × 2 × n/(n+120), 0.7~1.3로 제한.
 시총 순위: 나스닥 전 종목 목록으로 미국 상장(ADR 포함) 시총 상위 100을 다시 뽑는다(2026-11-25 선생님 결정: 한 달마다 확인, 바뀌면 맞춰 바꿈).
   들어온·나간 종목은 db/universe_changes.json과 <작업 폴더>/universe_changes.json에 남고, 구성이 바뀌었거나 모델이 바뀌었으면 끝에 전 종목을 다시 계산한다.
@@ -13,6 +14,17 @@ import universe, fetch, features as F, model as M, grade, papers, ic
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.join(HERE, "..")
 DB = os.path.join(ROOT, "db")
+
+
+def band_change(P, old_cuts, new_cuts, since="2023-01-01", drop=0.10, shift=20):
+    """같은 점수에 지금 경계와 새 경계를 대어, 판단 수익(날짜 고르게)이 10% 넘게 줄거나 매수 쪽·매도의 비율이 20%p 넘게 달라지면 막는다."""
+    g = P[P.date >= since]; down = ((g.r12_1.fillna(0) < 0) & (g.r21.fillna(0) < 0)).values; edge, share = [], []
+    for c in (old_cuts, new_cuts):
+        v = pd.Series(M.verdict_from(M.np.searchsorted(c, g.p_up20.values, side="right") + 1, down), index=g.index)
+        edge.append(float((v.map(grade.DIR).astype(float) * g.ex20).groupby(g.date).mean().mean()) * 100)
+        share.append([float((v == "매도").mean()) * 100, float(v.isin(["매수", "분할매수"]).mean()) * 100])
+    ok = edge[1] >= edge[0] - drop * abs(edge[0]) and all(abs(a - b) <= shift for a, b in zip(*share))     # 값이 비면(NaN) 거짓이라 막힘
+    return {"ok": bool(ok), "edge_old": round(edge[0], 4), "edge_new": round(edge[1], 4), "sell_buy_old": [round(x, 1) for x in share[0]], "sell_buy_new": [round(x, 1) for x in share[1]]}
 
 
 def run(px, work):
@@ -39,8 +51,9 @@ def run(px, work):
     rep = M.report(P); cal = M.calibrate(P)
     o_all = old["validation"]["전체"]["다각도 모델"]["auc"]; n_all = rep["전체"]["다각도 모델"]["auc"]
     o_3y = old["validation"]["최근3년"]["다각도 모델"]["auc"]; n_3y = rep["최근3년"]["다각도 모델"]["auc"]
-    adopt = (n_all >= o_all - 0.003) and (n_3y >= o_3y - 0.005)
-    decision = {"date": str(dt.date.today()), "old": old["version"], "old_auc": o_all, "new_auc": n_all, "old_auc_3y": o_3y, "new_auc_3y": n_3y, "adopted": adopt}
+    bands = band_change(P, old["calibration"]["up20"]["cuts"], cal["up20"]["cuts"])
+    adopt = (n_all >= o_all - 0.003) and (n_3y >= o_3y - 0.005) and bands["ok"]
+    decision = {"date": str(dt.date.today()), "old": old["version"], "old_auc": o_all, "new_auc": n_all, "old_auc_3y": o_3y, "new_auc_3y": n_3y, "bands": bands, "adopted": adopt}
     if adopt:
         os.makedirs(os.path.join(DB, "model_history"), exist_ok=True)
         shutil.copy(os.path.join(ROOT, "data", "model", "meta.json"), os.path.join(DB, "model_history", f"meta-{old['version']}.json"))

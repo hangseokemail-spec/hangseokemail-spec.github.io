@@ -18,7 +18,7 @@
   · 계정 A = 기본 ~/.codex(지금처럼 codex_auth.py load가 채움). 계정 B·C… = ~/.codex-b, ~/.codex-c …(각각 CODEX_HOME,
     로그인은 core/tools/codex_login.py --account b — 기기 코드 한 번).
   · 로그인된 계정이 하나뿐이면 예전과 똑같이 os.execv(바뀐 것 없음).
-  · 둘 이상이면 하위 프로세스로 A부터 부르고, 사용량 한도 오류(usage limit·rate limit·429 등)면 그 계정을 '다시 쓸 시각'까지
+  · 둘 이상이면 하위 프로세스로 주간 연산이 많이 남은 계정부터(12/31, 차이가 10%p 미만이거나 못 쟀으면 A부터) 부르고, 사용량 한도 오류(usage limit·rate limit·429 등)면 그 계정을 '다시 쓸 시각'까지
     쉬게 적고(~/.seoks_codex_state.json) 같은 인수·같은 입력으로 다음 계정이 바로 이어 한다. 쉬는 계정은 시각이 지나면 다시 맨 앞.
     부르는 쪽 timeout이 이 프로세스를 죽이면 codex도 같이 죽는다(PR_SET_PDEATHSIG).
   · python3 seoks_codex.py --accounts : 계정별 로그인·쉬는 시각만 출력(키·토큰 없음).
@@ -75,6 +75,8 @@ def pick(task):
 
 
 STATE = os.environ.get("SEOKS_CODEX_STATE") or os.path.expanduser("~/.seoks_codex_state.json")
+USAGE = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "ops", "ai_usage.json")
+LOGIN_RE = re.compile(r"\b401\b|unauthorized|not logged in|login required|refresh token|please (?:log|sign) in", re.I)
 LIMIT_RE = re.compile(r"usage.?limit|rate.?limit|quota|too many requests|\b429\b|hit your limit|limit reached", re.I)
 
 
@@ -126,8 +128,33 @@ def rest_until(text):
     return _now() + dt.timedelta(minutes=max(15, min(mins or 60, 8 * 1440)))
 
 
-def order(accs, st):
+def left(path=USAGE):
+    """{'a': 주간 남은 %, 'b': …} — 상황실이 잰 값(core/ops/ai_usage.json). 12시간 넘게 묵었거나 못 읽으면 비움."""
+    out = {}
+    try:
+        for x in json.load(open(path, encoding="utf-8")).get("ais") or []:
+            m = re.fullmatch(r"astra(?:-([b-z]))?", str(x.get("id")))
+            week = [w["left_pct"] for w in x.get("windows") or [] if w.get("name") == "주간"]
+            if m and week and x.get("at") and _now() - dt.datetime.fromisoformat(x["at"]) < dt.timedelta(hours=12):
+                out[m[1] or "a"] = float(week[0])
+    except Exception:
+        return {}
+    return out
+
+
+FIRST = "b"  # 12/31 18:42 석스님 "아스트라2는 한달만 쓰는 계정이라 일단 갸부터 써야해". 계정이 끝나면 None으로
+
+
+def order(accs, st, pct=None, first=FIRST):
+    """쉬지 않는 계정 가운데 first부터, 그다음은 주간 연산이 많이 남은 쪽부터(12/30 05:30 석스님 "연산량 많이 남은것부터 시켜").
+    모두 재어진 값이 있고 차이가 10%p 이상일 때만 바꾸고, 아니면 예전처럼 A부터. first가 한도나 로그인으로 막히면 다음 계정이 잇는다."""
     fresh = [a for a in accs if not resting(st, a[0])]
+    pct = left() if pct is None else pct
+    if len(fresh) > 1 and all(a[0] in pct for a in fresh):
+        v = [pct[a[0]] for a in fresh]
+        if max(v) - min(v) >= 10:
+            fresh = sorted(fresh, key=lambda a: -pct[a[0]])
+    fresh = sorted(fresh, key=lambda a: a[0] != first)
     return fresh or sorted(accs, key=lambda a: (st.get(a[0]) or {}).get("until") or "")
 
 
@@ -142,7 +169,8 @@ def _die_with_parent():
 def run_failover(argv_, data, accs):
     st = load_state()
     last = None
-    for name, home in order(accs, st):
+    todo = order(accs, st)
+    for i, (name, home) in enumerate(todo):
         env = dict(os.environ)
         if home:
             env["CODEX_HOME"] = home
@@ -156,6 +184,9 @@ def run_failover(argv_, data, accs):
             st[name] = {"until": until.isoformat(timespec="minutes"), "at": _now().isoformat(timespec="minutes"), "why": "사용량 한도"}
             save_state(st)
             print(f"seoks_codex: 계정 {name.upper()} 사용량 한도 — {until:%m/%d %H:%M}까지 쉼, 다음 계정으로 이어서", file=sys.stderr, flush=True)
+            continue
+        if p.returncode != 0 and i + 1 < len(todo) and LOGIN_RE.search(txt):
+            print(f"seoks_codex: 계정 {name.upper()} 로그인이 안 됨, 다음 계정으로 이어서", file=sys.stderr, flush=True)
             continue
         if p.returncode == 0 and (st.get(name) or {}).get("until"):
             st.pop(name, None)

@@ -1,0 +1,414 @@
+{
+ "date": "2026-12-24",
+ "nh_total": 110,
+ "sectors": [
+  {
+   "name": "기술",
+   "count": 13,
+   "pct": 32.5
+  },
+  {
+   "name": "헬스케어",
+   "count": 7,
+   "pct": 17.5
+  },
+  {
+   "name": "커뮤니케이션",
+   "count": 6,
+   "pct": 15.0
+  },
+  {
+   "name": "부동산",
+   "count": 4,
+   "pct": 10.0
+  },
+  {
+   "name": "에너지",
+   "count": 3,
+   "pct": 7.5
+  },
+  {
+   "name": "산업재",
+   "count": 3,
+   "pct": 7.5
+  },
+  {
+   "name": "금융",
+   "count": 2,
+   "pct": 5.0
+  },
+  {
+   "name": "유틸리티",
+   "count": 1,
+   "pct": 2.5
+  },
+  {
+   "name": "경기소비재",
+   "count": 1,
+   "pct": 2.5
+  }
+ ],
+ "top40": [
+  {
+   "t": "ANT",
+   "name": "Anthropic PBC",
+   "sector": "기술",
+   "ind": "Software - Application",
+   "mcap": 2099231.21,
+   "chg": 2.71,
+   "desc": "AI 모델 개발 (클로드)"
+  },
+  {
+   "t": "V",
+   "name": "Visa Inc",
+   "sector": "금융",
+   "ind": "Credit Services",
+   "mcap": 828999.93,
+   "chg": 1.51,
+   "desc": null
+  },
+  {
+   "t": "MA",
+   "name": "Mastercard Incorporated",
+   "sector": "금융",
+   "ind": "Credit Services",
+   "mcap": 597182.5,
+   "chg": 1.8,
+   "desc": "카드 결제 네트워크"
+  },
+  {
+   "t": "CSCO",
+   "name": "Cisco Systems Inc",
+   "sector": "기술",
+   "ind": "Communication Equipment",
+   "mcap": 525252.37,
+   "chg": 1.63,
+   "desc": "네트워크 장비"
+  },
+  {
+   "t": "PANW",
+   "name": "Palo Alto Networks Inc",
+   "sector": "기술",
+   "ind": "Software - Infrastructure",
+   "mcap": 411279.97,
+   "chg": 0.88,
+   "desc": "사이버보안 (방화벽·클라우드)"
+  },
+  {
+   "t": "ANET",
+   "name": "Arista Networks Inc",
+   "sector": "기술",
+   "ind": "Computer Hardware",
+   "mcap": 296318.38,
+   "chg": 1.17,
+   "desc": "데이터센터 네트워크 장비 (아리스타)"
+  },
+  {
+   "t": "TMO",
+   "name": "Thermo Fisher Scientific Inc",
+   "sector": "헬스케어",
+   "ind": "Diagnostics & Research",
+   "mcap": 269835.6,
+   "chg": 1.18,
+   "desc": null
+  },
+  {
+   "t": "DIS",
+   "name": "Walt Disney Co",
+   "sector": "커뮤니케이션",
+   "ind": "Entertainment",
+   "mcap": 232753.21,
+   "chg": 0.99,
+   "desc": "테마파크·영화·스트리밍"
+  },
+  {
+   "t": "SHOP",
+   "name": "Shopify Inc",
+   "sector": "기술",
+   "ind": "Software - Application",
+   "mcap": 231638.14,
+   "chg": 0.85,
+   "desc": null
+  },
+  {
+   "t": "WELL",
+   "name": "Welltower Inc",
+   "sector": "부동산",
+   "ind": "REIT - Healthcare Facilities",
+   "mcap": 195734.45,
+   "chg": 1.52,
+   "desc": "노인 주거·의료 시설 리츠"
+  },
+  {
+   "t": "FTNT",
+   "name": "Fortinet Inc",
+   "sector": "기술",
+   "ind": "Software - Infrastructure",
+   "mcap": 148514.23,
+   "chg": 1.37,
+   "desc": "사이버보안 (방화벽 장비)"
+  },
+  {
+   "t": "NET",
+   "name": "Cloudflare Inc",
+   "sector": "기술",
+   "ind": "Software - Infrastructure",
+   "mcap": 141270.49,
+   "chg": 0.39,
+   "desc": "웹 보안·콘텐츠 전송망"
+  },
+  {
+   "t": "AMT",
+   "name": "American Tower Corp",
+   "sector": "부동산",
+   "ind": "REIT - Specialty",
+   "mcap": 94742.25,
+   "chg": 1.55,
+   "desc": null
+  },
+  {
+   "t": "TRGP",
+   "name": "Targa Resources Corp",
+   "sector": "에너지",
+   "ind": "Oil & Gas Midstream",
+   "mcap": 67882.27,
+   "chg": 1.72,
+   "desc": "천연가스 수송·가공"
+  },
+  {
+   "t": "LYV",
+   "name": "Live Nation Entertainment Inc",
+   "sector": "커뮤니케이션",
+   "ind": "Entertainment",
+   "mcap": 46537.69,
+   "chg": 0.82,
+   "desc": "공연 기획·티켓 판매 (티켓마스터)"
+  },
+  {
+   "t": "TKO",
+   "name": "TKO Group Holdings Inc",
+   "sector": "커뮤니케이션",
+   "ind": "Entertainment",
+   "mcap": 42821.37,
+   "chg": 1.42,
+   "desc": "UFC·WWE 운영사"
+  },
+  {
+   "t": "BIP",
+   "name": "Brookfield Infrastructure Partners Inc",
+   "sector": "유틸리티",
+   "ind": "Utilities - Diversified",
+   "mcap": 40216.12,
+   "chg": 1.11,
+   "desc": "유틸리티·운송 등 인프라 자산 보유"
+  },
+  {
+   "t": "PBA",
+   "name": "Pembina Pipeline Corp",
+   "sector": "에너지",
+   "ind": "Oil & Gas Midstream",
+   "mcap": 30556.74,
+   "chg": 1.0,
+   "desc": "캐나다 송유관·가스 수송"
+  },
+  {
+   "t": "RBRK",
+   "name": "Rubrik Inc",
+   "sector": "기술",
+   "ind": "Software - Infrastructure",
+   "mcap": 29879.8,
+   "chg": 1.11,
+   "desc": "데이터 백업·보안 소프트웨어"
+  },
+  {
+   "t": "GKOS",
+   "name": "Glaukos Corp",
+   "sector": "헬스케어",
+   "ind": "Medical Devices",
+   "mcap": 16528.95,
+   "chg": -0.08,
+   "desc": "녹내장 치료 의료기기"
+  },
+  {
+   "t": "AHR",
+   "name": "American Healthcare REIT Inc",
+   "sector": "부동산",
+   "ind": "REIT - Healthcare Facilities",
+   "mcap": 15516.87,
+   "chg": 1.95,
+   "desc": "미국 헬스케어 리츠"
+  },
+  {
+   "t": "CR",
+   "name": "Crane Co",
+   "sector": "산업재",
+   "ind": "Specialty Industrial Machinery",
+   "mcap": 13462.98,
+   "chg": 0.56,
+   "desc": "항공 부품·산업용 밸브"
+  },
+  {
+   "t": "JAN",
+   "name": "Janus Living Inc",
+   "sector": "부동산",
+   "ind": "REIT - Residential",
+   "mcap": 12337.58,
+   "chg": 0.99,
+   "desc": "미국 주거 리츠"
+  },
+  {
+   "t": "S",
+   "name": "SentinelOne Inc",
+   "sector": "기술",
+   "ind": "Software - Infrastructure",
+   "mcap": 11992.91,
+   "chg": 0.73,
+   "desc": "사이버보안 (AI 단말 보호)"
+  },
+  {
+   "t": "GSAT",
+   "name": "Globalstar Inc",
+   "sector": "커뮤니케이션",
+   "ind": "Telecom Services",
+   "mcap": 11376.69,
+   "chg": 0.15,
+   "desc": "위성 통신 서비스"
+  },
+  {
+   "t": "LLYVA",
+   "name": "Liberty Live Holdings Inc",
+   "sector": "커뮤니케이션",
+   "ind": "Entertainment",
+   "mcap": 10681.76,
+   "chg": 1.56,
+   "desc": "라이브네이션 지분 보유 회사"
+  },
+  {
+   "t": "HNGE",
+   "name": "Hinge Health Inc",
+   "sector": "헬스케어",
+   "ind": "Health Information Services",
+   "mcap": 10667.67,
+   "chg": 0.09,
+   "desc": "디지털 근골격 치료 앱 (힌지 헬스)"
+  },
+  {
+   "t": "MAAS",
+   "name": "Maase Inc",
+   "sector": "기술",
+   "ind": "Information Technology Services",
+   "mcap": 10583.86,
+   "chg": 18.94,
+   "desc": null
+  },
+  {
+   "t": "RAL",
+   "name": "Ralliant Corp",
+   "sector": "기술",
+   "ind": "Electronic Components",
+   "mcap": 8936.95,
+   "chg": 0.06,
+   "desc": "미국 전자부품·계측 장비"
+  },
+  {
+   "t": "MSGK",
+   "name": "MSG Knickerbockers Corp",
+   "sector": "커뮤니케이션",
+   "ind": "Entertainment",
+   "mcap": 8172.9,
+   "chg": 0.68,
+   "desc": "미국 엔터테인먼트"
+  },
+  {
+   "t": "ANF",
+   "name": "Abercrombie & Fitch Co",
+   "sector": "경기소비재",
+   "ind": "Apparel Retail",
+   "mcap": 7776.17,
+   "chg": -1.08,
+   "desc": "의류 소매 (아베크롬비·홀리스터)"
+  },
+  {
+   "t": "CVLT",
+   "name": "Commvault Systems Inc",
+   "sector": "기술",
+   "ind": "Software - Application",
+   "mcap": 7560.24,
+   "chg": 1.5,
+   "desc": "기업 데이터 백업 소프트웨어"
+  },
+  {
+   "t": "ADT",
+   "name": "ADT Inc",
+   "sector": "산업재",
+   "ind": "Security & Protection Services",
+   "mcap": 7314.55,
+   "chg": 0.2,
+   "desc": null
+  },
+  {
+   "t": "SUPN",
+   "name": "Supernus Inc",
+   "sector": "헬스케어",
+   "ind": "Drug Manufacturers - Specialty & Generic",
+   "mcap": 7060.54,
+   "chg": 1.19,
+   "desc": "중추신경계 질환 치료제"
+  },
+  {
+   "t": "CPA",
+   "name": "Copa Holdings SA",
+   "sector": "산업재",
+   "ind": "Airlines",
+   "mcap": 6542.94,
+   "chg": 0.48,
+   "desc": "파나마 항공사 (코파항공)"
+  },
+  {
+   "t": "CMBT",
+   "name": "CMB.Tech NV",
+   "sector": "에너지",
+   "ind": "Oil & Gas Midstream",
+   "mcap": 5960.09,
+   "chg": 0.15,
+   "desc": "벨기에 해운사 (옛 유로나브)"
+  },
+  {
+   "t": "RELY",
+   "name": "Remitly Global Inc",
+   "sector": "기술",
+   "ind": "Software - Infrastructure",
+   "mcap": 5861.8,
+   "chg": 0.0,
+   "desc": null
+  },
+  {
+   "t": "CON",
+   "name": "Concentra Group Holdings Parent Inc",
+   "sector": "헬스케어",
+   "ind": "Medical Care Facilities",
+   "mcap": 5770.47,
+   "chg": 0.26,
+   "desc": "미국 산업보건 클리닉 운영"
+  },
+  {
+   "t": "RLAY",
+   "name": "Relay Therapeutics Inc",
+   "sector": "헬스케어",
+   "ind": "Biotechnology",
+   "mcap": 5687.5,
+   "chg": -0.81,
+   "desc": "정밀 표적 항암제 개발 바이오"
+  },
+  {
+   "t": "VRDN",
+   "name": "Viridian Therapeutics Inc",
+   "sector": "헬스케어",
+   "ind": "Biotechnology",
+   "mcap": 4621.83,
+   "chg": -0.76,
+   "desc": "갑상선 안병증 치료제 바이오"
+  }
+ ],
+ "_설명": "신고가 업종 칩 보관(그날 풍향계 숫자판 sectors·top40) — core/data/t40_ret.py newhigh. 브리프 지난 호가 숫자판이 없을 때 읽음."
+}

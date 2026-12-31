@@ -8,7 +8,7 @@
   python3 core/storage/hub_archive.py selftest
 
 대상(다 끝난 것만): core/signal/*/inbox/done/** · core/b/inbox/done/** · core/b/results/<YYYYMMDD>/** · core/orders/replies/*.md
-· core/agents/tasks/req/** · core/agents/tasks/out/** — 날짜는 파일·폴더 이름의 YYYYMMDD 또는 YYYY-MM-DD(없으면 건너뜀).
+· core/agents/tasks/req/** · core/agents/tasks/out/** · tools/old/<이름>-<YYYYMMDD>/**(옛 화면) — 날짜는 파일·폴더 이름의 YYYYMMDD 또는 YYYY-MM-DD(없으면 건너뜀).
 LAST_READ·log.jsonl·README처럼 날짜 없는 파일은 손대지 않는다. 출력에는 개수만.
 """
 import datetime as dt
@@ -24,7 +24,7 @@ import tempfile
 
 KST = dt.timezone(dt.timedelta(hours=9))
 PATTERNS = ['core/signal/*/inbox/done/**/*', 'core/b/inbox/done/**/*', 'core/b/results/*/**/*',
-            'core/orders/replies/*.md', 'core/agents/tasks/req/**/*', 'core/agents/tasks/out/**/*']
+            'core/orders/replies/*.md', 'core/agents/tasks/req/**/*', 'core/agents/tasks/out/**/*', 'tools/old/*/**/*']
 DATE = re.compile(r'(20\d{2})-?([01]\d)-?([0-3]\d)')
 LOG = 'core/storage/hub_archive.jsonl'
 

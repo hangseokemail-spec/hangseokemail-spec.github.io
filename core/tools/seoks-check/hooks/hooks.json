@@ -1,0 +1,66 @@
+{
+ "description": "윈도우는 powershell.exe, 맥과 리눅스는 python3가 본다. 그 컴퓨터에 없는 쪽은 실패해도 글을 막지 않는다.",
+ "hooks": {
+  "PreToolUse": [
+   {
+    "matcher": "^mcp__hearthbot__(post_message|edit_message|request_decision)$",
+    "hooks": [
+     {
+      "type": "command",
+      "command": "powershell.exe",
+      "args": [
+       "-NoProfile",
+       "-NonInteractive",
+       "-ExecutionPolicy",
+       "Bypass",
+       "-File",
+       "${CLAUDE_PLUGIN_ROOT}/scripts/tried.ps1"
+      ],
+      "timeout": 20,
+      "onFailure": "continue"
+     },
+     {
+      "type": "command",
+      "command": "python3",
+      "args": [
+       "${CLAUDE_PLUGIN_ROOT}/scripts/tried.py",
+       "hook"
+      ],
+      "timeout": 10,
+      "onFailure": "continue"
+     }
+    ]
+   }
+  ],
+  "Stop": [
+   {
+    "hooks": [
+     {
+      "type": "command",
+      "command": "powershell.exe",
+      "args": [
+       "-NoProfile",
+       "-NonInteractive",
+       "-ExecutionPolicy",
+       "Bypass",
+       "-File",
+       "${CLAUDE_PLUGIN_ROOT}/scripts/tried.ps1"
+      ],
+      "timeout": 20,
+      "onFailure": "continue"
+     },
+     {
+      "type": "command",
+      "command": "python3",
+      "args": [
+       "${CLAUDE_PLUGIN_ROOT}/scripts/tried.py",
+       "hook"
+      ],
+      "timeout": 10,
+      "onFailure": "continue"
+     }
+    ]
+   }
+  ]
+ }
+}

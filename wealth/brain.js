@@ -34,7 +34,11 @@ async function viaServer(body, tries) {
     let r;
     try { r = await fetch('/api/wealth/claude', { method: 'POST', credentials: 'include', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) }); }
     catch (e) { if (n < tries) { await sleep(2500 * n); continue; } throw new Error('Claude에 연결하지 못했어요(인터넷·화면 꺼짐). 다시 눌러 주세요'); }
-    if (r.ok) return r.json();
+    if (r.ok) { /* 12/30 석스님 컴퓨터(구독)가 답하는 동안 서버가 200을 먼저 보내 둔다. 실패는 몸통의 ok로 온다 */
+      const j = await r.json().catch(() => ({ ok: false, error: '답이 중간에 끊겼어요' }));
+      if (j.ok !== false) return j;
+      throw new Error(`${j.error || '답을 받지 못했어요'} (컴퓨터를 켜면 구독으로 답해요)`);
+    }
     const j = await r.json().catch(() => ({}));
     if (r.status === 401 || r.status === 404 || (r.status === 503 && /공용 키|코드/.test(j.error || ''))) return null; /* 이 길을 못 씀 → 기기 키 */
     if ([429, 500, 502, 503, 504, 529].includes(r.status) && n < tries) { await sleep(4000 * n); continue; }

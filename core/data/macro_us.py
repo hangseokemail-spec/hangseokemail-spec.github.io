@@ -26,6 +26,9 @@ import urllib.parse
 import urllib.request
 
 HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, HERE)
+import ledger  # noqa: E402
+import once  # noqa: E402
 KST = dt.timezone(dt.timedelta(hours=9))
 UA = 'Mozilla/5.0'
 CALLS = {}
@@ -70,6 +73,8 @@ def get(url, src, timeout=40, tries=3, ua=UA):
 
 
 def gj(url, src, **kw):
+    if src in ('kalshi', 'polymarket'):   # 몇 분 뒤에 도는 macro-event-odds와 같은 원문을 함께 쓴다
+        return json.loads(once.fetch(url, lambda: get(url, src, **kw), 1200))
     return json.loads(get(url, src, **kw))
 
 
@@ -90,6 +95,14 @@ def fred(sid, since):
         if v is not None:
             out.append((row[0], v))
     return out
+
+
+def fred_pool(sid, since):
+    """feed-macro가 장부에 넣은 FRED 값을 먼저 쓰고, 장부가 짧거나 닷새 넘게 묵었으면 직접 받는다."""
+    rows = [(r['date'], r['value']) for r in ledger.get_series([f'fred:{sid}'], since=since)[f'fred:{sid}'] if fnum(r['value']) is not None]
+    near = (dt.date.fromisoformat(since) + dt.timedelta(days=10)).isoformat()
+    fresh = (now_kst().date() - dt.timedelta(days=5)).isoformat()
+    return rows if rows and rows[0][0] <= near and rows[-1][0] >= fresh else fred(sid, since)
 
 
 def yahoo(sym, rng='5y'):
@@ -305,7 +318,7 @@ def b_cot(since):
 
 def b_liq(since):
     res = fred('WRESBAL', since)              # 백만 달러, 수요일
-    rrp = fred('RRPONTSYD', since)            # 10억 달러, 일별
+    rrp = fred_pool('RRPONTSYD', since)       # 10억 달러, 일별(feed-macro가 받은 것)
     ecb = fred('ECBASSETSW', since)           # 백만 유로, 주간
     eur = fred('DEXUSEU', since)
     boj = fred('JPNASSETS', since)            # 억 엔, 월간
@@ -395,8 +408,10 @@ def series(hub):
             cards.append(dict(c, id=f'{b}.{k}'))
     cm = jload(os.path.join(hub, 'core', 'series', 'us_cmdty.json')) or {}
     tga = jload(os.path.join(hub, 'core', 'series', 'tga_daily.json')) or {}
+    t = now_kst().strftime('%Y-%m-%d %H:%M KST')
     board = {'about': '매크로 보조판 — Wind 유동성 탭·Bridge·brief.py가 읽음. 모두 풍향계 점수 밖(점수 반영은 시뮬레이션 통과분만, core/factors/macro_trial_2026-12-03.md)',
-             'updated': now_kst().strftime('%Y-%m-%d %H:%M KST'), 'cards': cards,
+             # 12/25: 묶음이 하나도 안 되면 새 시각을 찍지 않는다(노선도·전파가 이 칸의 나이만 봄) — 해 본 시각은 tried
+             'updated': t if st['ok'] else (jload(os.path.join(hub, 'core', 'series', 'us_macro_board.json')) or {}).get('updated'), 'tried': t, 'cards': cards,
              'more': {'원자재': 'core/series/us_cmdty.json board', 'TGA 일별': 'core/series/tga_daily.json', '사건 확률판': 'core/data/odds.json'},
              'cmdty_brief': {k: {kk: v.get(kk) for kk in ('name', 'value', 'unit', 'chg_1w_pct', 'pos_3y', 'date')} for k, v in (cm.get('board') or {}).items() if k in ('wti', 'brent', 'gold', 'copper', 'natgas')},
              'tga_last': (tga.get('rows') or tga.get('data') or [None])[-1] if isinstance(tga.get('rows') or tga.get('data'), list) else None,
@@ -524,6 +539,7 @@ def p_find(prefix, tag=None, active=True):
         q['tag_slug'] = tag
     for e in gj(f'{POLY}/events?' + urllib.parse.urlencode(q), 'polymarket'):
         if e.get('slug', '').startswith(prefix):
+            once.put(f"{POLY}/events?slug={e['slug']}", json.dumps([e]).encode())
             return e
     return None
 
@@ -769,6 +785,9 @@ def odds(hub):
         if kn is not None and pn is not None and q['unit'] == '확률':
             q['gap_pp'] = round((kn - pn) * 100, 1)
         keep.append(q)
+    if not keep and old.get('questions'):   # 12/25: 한 질문도 못 받으면 지난 판을 빈 판으로 덮지 않고 실패만 적는다
+        jsave(p, {**old, 'errors': errs, 'tried': t0.strftime('%Y-%m-%d %H:%M KST')})
+        return {'n': 0, 'dropped': len(dropped), 'errors': errs, 'kept_old': True}
     out = {'about': '사건 확률판 — 시장이 매기는 확률(Kalshi·Polymarket 공개 읽기 API, 거래·지갑·계정 없음). 24시간 거래대금 2만 달러 미만 질문은 뺌. '
                     '연준·물가·고용·경기는 Kalshi가 주, 지정학·유가는 Polymarket이 주. 둘 다 있으면 나란히. 점수에 안 씀(12/3 시험: 침체 확률·인하 기대 5일 변화는 앞날 관계 0 근처)',
            'updated': t0.strftime('%Y-%m-%d %H:%M KST'), 'floor_24h_usd': FLOOR_24H, 'questions': keep, 'dropped_low_volume': dropped,

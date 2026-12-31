@@ -28,6 +28,8 @@ KST = dt.timezone(dt.timedelta(hours=9))
 HERE = os.path.dirname(os.path.abspath(__file__))
 HUB = os.path.abspath(os.path.join(HERE, '..', '..', '..'))
 REHEARSAL_ON = os.path.join(HUB, 'core', 'brief', 'rehearsal', 'ON')
+WRITER = os.path.join(HUB, 'core', 'brief', 'WRITER.json')   # 글쓰는 자리를 하나로 묶는 표(12/28 금융 멈춤)
+WRITE_SLOTS = ('digest', 'front', 'judge', 'weekly')
 HARD_STOP = dt.time(3, 45)
 
 
@@ -66,6 +68,19 @@ def last_us_before(d):
 def is_publish(d):
     """KST 날짜 d가 브리프 발행일인가 — 화(1)~토(5) 그리고 전날 미국장이 열림."""
     return d.weekday() in (1, 2, 3, 4, 5) and us_open(d - dt.timedelta(days=1))
+
+
+STUDY_FROM = dt.date(2027, 1, 2)   # 12/29 09:34 석스님 "장이 안열리는 다음날은 공부할 거리는 제공해주고.. 깊이 있게"
+
+
+def kind(d):
+    """그날 아침에 내는 것: 'rank'(미국 장이 열린 다음 날, 순위판) · 'study'(쉰 다음 날, 공부거리 한 편) · None"""
+    return 'rank' if is_publish(d) else 'study' if d >= STUDY_FROM else None
+
+
+def study_by(d):
+    """공부거리를 쓰는 쪽. 일요일 오퍼스 둘, 월요일 아스트라 둘(12/29 석스님). 휴장 때문에 생긴 토요일은 아스트라, 그 밖의 평일은 오퍼스로 앞 편과 번갈아 간다"""
+    return '아스트라' if d.weekday() in (0, 5) else '오퍼스'
 
 
 def next_publish(d, include=True):
@@ -152,6 +167,11 @@ def judge(now, date_arg=None, slot=None):
     do = pub
     if slot in (None, 'brief', 'front', 'judge', 'lock', 'release'):
         out['slot'] = slot or 'brief'
+        if slot:   # 칸을 밝힌 쪽(잠금·공개·확인)만 공부거리까지 발행일로 본다
+            out['kind'] = kind(d)
+            if out['kind'] == 'study':
+                out.update({'publish': True, 'study_by': study_by(d), 'why': '공부거리: ' + out['why']})
+                do = True
     elif slot == 'digest':
         out['slot'] = 'digest'
         if now.hour < 12:
@@ -208,12 +228,30 @@ def digest_due_between(lo, hi):
     return got
 
 
+def writer_block(slot):
+    """WRITER.json이 있으면 글 쓰는 칸은 그 자리(환경 변수 SEOKS_BRIEF_WRITER)만 연다. 막히면 까닭, 아니면 None."""
+    if slot not in WRITE_SLOTS or not os.path.exists(WRITER):
+        return None
+    try:
+        with open(WRITER, encoding='utf-8') as f:
+            only = json.load(f)['only']
+    except (OSError, ValueError, KeyError, TypeError):
+        only = None   # 표가 깨졌으면 아무도 덮어쓰지 못하게 막는다
+    if only and os.environ.get('SEOKS_BRIEF_WRITER') == only:
+        return None
+    return '금융 멈춤(12/28 석스님) — 새 브리프 스레드만 씀. 아무것도 쓰지 말고 끝낸다(core/brief/WRITER.json)'
+
+
 def main():
     ap = argparse.ArgumentParser(description='석스 브리프 발행일 판정')
     ap.add_argument('--date', help='KST 날짜 YYYY-MM-DD(시험 모드 무시)')
     ap.add_argument('--now', help='KST 시각 YYYY-MM-DDTHH:MM(시험용)')
     ap.add_argument('--slot', choices=['brief', 'digest', 'front', 'judge', 'lock', 'release', 'weekly'])
     a = ap.parse_args()
+    why = writer_block(a.slot)
+    if why:
+        print(json.dumps({'publish': False, 'slot': a.slot, 'why': why}, ensure_ascii=False))
+        return 3
     try:
         now = parse_dt(a.now) if a.now else dt.datetime.now(KST)
         d = dt.date.fromisoformat(a.date) if a.date else None

@@ -40,6 +40,8 @@ def js_fixed1(v):
 def f0(v):
     if v is None:
         return ''
+    if 0 < abs(v) < 1:
+        return f'{v:.2f}'
     if abs(v) < 100 and js_round(v) != v:
         return js_fixed1(v)
     return f'{js_round(v):,}'

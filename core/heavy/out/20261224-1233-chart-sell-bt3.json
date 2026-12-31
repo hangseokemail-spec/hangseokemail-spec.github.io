@@ -1,0 +1,22 @@
+{
+ "id": "20261224-1233-chart-sell-bt3",
+ "name": "chart-sell-bt",
+ "by": "브리프 발간 스레드 — 집 PC가 느려 깃허브에서도",
+ "where": "actions",
+ "start": "2026-12-24T12:34:24+09:00",
+ "ok": true,
+ "code": 0,
+ "sec": 439,
+ "tail": [
+  "2026 23402 297s",
+  "신호 계산 끝 5110005 385s",
+  "고른 규칙 rr1 신호 94790 392s"
+ ],
+ "paths": [
+  "chart/db/sell_bt"
+ ],
+ "files": [
+  "chart/db/sell_bt/result.json"
+ ],
+ "end": "2026-12-24T12:41:42+09:00"
+}

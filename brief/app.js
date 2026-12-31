@@ -7,7 +7,7 @@ const VAULT_DIR = '../core/brief/vault/';
 const AX = {ai: 'AI', semi: '반도체', cyber: '보안'};
 const WIN = {macro: '거시', policy: '정책', geo: '지정학', energy: '에너지', consumer: '소비', bio: '바이오', china: '중국', eujp: '유럽·일본'};
 const VIEWS = ['front', 'hot', 'brief', 'desk', 'earn', 'etf', 'lens', 'flow', 'chart', 'port'];  // 12/12 14:18·14:50 석스님 단순화: 탭마다 한 쪽, 핫이슈·실적·ETF 탭 독립(계획서 core/council/2026-12-12-brief-simplify/final.md)  // 12/11 17:42 석스님: 자산관리사 추천 포트를 Port 탭으로(잠김 — 장부 API)  // 12/9 석스님 25번: Desk를 Brief 옆으로  // 12/8 19:05 석스님 "멋진 말로 탭하나" — Lens(리포트로 세상을 보는 눈)  // 12/8 구성 개편: Models 탭 → Desk, 12:43 석스님 A안: Wind 탭을 풀어 Brief(풍향계)·Flow(심리·유동성)·Desk(미국 증시 현황)·Chart(산업 풍향계)로
-const boards = () => need('desk.js?v=53').then(() => window.BRIEF_BOARDS ? window.BRIEF_BOARDS.load().then(() => window.BRIEF_BOARDS) : null).catch(() => null);
+const boards = () => need('desk.js?v=62').then(() => window.BRIEF_BOARDS ? window.BRIEF_BOARDS.load().then(() => window.BRIEF_BOARDS) : null).catch(() => null);
 function validDay(s) {
   if (typeof s !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(s)) return false;
   const d = new Date(s + 'T00:00:00Z');
@@ -149,9 +149,27 @@ function forkIft(fork, fpred, rows) {
   const words = r => String((r && r.if) || '').split(/[\s·,()]+/).map(w => w.replace(/(이|가|은|는|을|를|의|에|로|와|과|이나|부터|까지|에서)$/, '')).filter(w => w.length >= 3 && !STOP.test(w) && !/^\d/.test(w));
   return rows.findIndex(r => words(r).some(w => ftx.includes(w)));
 }
-async function showFront(date, active) {
+async function showFront(date, active, art) {
   const el = $('#v-front');
   let e; try { e = await loadEd(date); } catch (err) { if (active()) el.innerHTML = readFail(date); return; }
+  if (e.layout === 3) {   // 12/29 판부터 새 첫 장: 총평과 기사만(front3.js)
+    await need('front3.js?v=3');
+    if (!active()) return;
+    D.cur = dayOf(edDate(e)); archFill(D.cur);
+    head(e);   // 신문 이름 옆 호수
+    window.BRIEF_SHEET3.show(el, e, {art});
+    mvBind(el, e.nums || {}, e.asof);
+    return;
+  }
+  if (e.layout === 4) {   // 12/30 판부터 순위판(front4.js)
+    await need('front4.js?v=9');
+    if (!active()) return;
+    D.cur = dayOf(edDate(e)); archFill(D.cur);
+    head(e);
+    window.BRIEF_SHEET4.show(el, e, {art});
+    return;
+  }
+  delete el.dataset.s3;
   const F = e.front || {}, N = e.nums || {}, M = F.meaning || {}, H = F.hot || [];
   const fork = M.fork, BB = await boards();
   if (!active()) return;
@@ -168,7 +186,7 @@ async function showFront(date, active) {
   // 12/22 19:06 석스님: 새 첫 장(front.js) — 차트와 답이 바뀌는 선, 번호로 이은 일정, 총평 핵심 셋(전문은 겹창), 살 만한 회사.
   // 12/13 GPT 검토 14번(탭 잇기)은 그대로 — 총평 문단 → 근거 핫이슈(닫으면 읽던 자리로), 내일 갈림길 → Brief 조건판의 같은 조건
   const ev = evOf(M, H), ift = forkIft(fork, fpred, (e.brief || {}).ifthen);
-  await need('front.js?v=13');
+  await need('front.js?v=25');
   if (!active()) return;
   if (!window.BRIEF_FRONT) { el.innerHTML = failBox('첫 화면을 불러오지 못했습니다. 잠시 뒤 다시 열어 주세요.'); return; }
   await window.BRIEF_FRONT.show(el, e, {date, active, head: head(e), ev, ift, fby, earnN, BB: cal ? BB : null});
@@ -208,9 +226,9 @@ async function showBrief(date, sub, active) {
   let e; try { e = await loadEd(date); } catch (err) { if (active()) el.innerHTML = readFail(date); return; }
   if (!active()) return;
   const asof = dayOf(e.asof);
-  if (date && !validDay(asof)) { el.innerHTML = failBox('이 판에는 미국 종가 기준일이 없습니다.'); return; }
+  if (date && !validDay(asof)) { el.innerHTML = failBox('이 판에는 미국 종가 기준일이 없다.'); return; }
   try {
-    await need('w1.js?v=19');
+    await need('w1.js?v=24');
     if (!active()) return;
       if (window.BRIEF_W1 && window.BRIEF_W1.brief) { const done = await window.BRIEF_W1.brief(el, date, sub); if (done !== false) return; }
   } catch (err) { console.warn('[브리프] w1 brief', err); }
@@ -286,7 +304,7 @@ async function windIn(slot, t, g) {
   if (windHost.parentNode !== slot) slot.appendChild(windHost);
   if (!windReady) windReady = (async () => {
     await windFact();
-    await need('wind.js?v=15');
+    await need('wind.js?v=17');
     if (!window.WIND) throw new Error('wind');
     await WIND.mount(windHost.querySelector('#wind-app'));
     for (let i = 0; i < 80 && !windHost.querySelector('.wtab.on'); i++) await new Promise(r => setTimeout(r, 100));
@@ -304,7 +322,7 @@ window.windIn = windIn;
 async function showFlow(date, active) {
   const el = $('#v-flow');
   // 12/12 단순화: 심리·유동성 한 쪽(w1.js). 실패하면 옛 화면.
-  try { await need('w1.js?v=19'); if (!active()) return; if (window.BRIEF_W1 && window.BRIEF_W1.flow) { const done = await window.BRIEF_W1.flow(el, date); if (done !== false) return; } } catch (err) { console.warn('[브리프] w1 flow', err); }
+  try { await need('w1.js?v=24'); if (!active()) return; if (window.BRIEF_W1 && window.BRIEF_W1.flow) { const done = await window.BRIEF_W1.flow(el, date); if (done !== false) return; } } catch (err) { console.warn('[브리프] w1 flow', err); }
   if (!active()) return;
   if (date) { el.innerHTML = failBox('이 판의 심리·유동성 화면을 불러오지 못했습니다.'); return; }
   if (!el.querySelector('#slot-flow')) {
@@ -313,13 +331,13 @@ async function showFlow(date, active) {
   windIn($('#slot-flow'), cur && ['tc', 'lq'].includes(cur.dataset.t) ? cur.dataset.t : 'tc', 'flow');
 }
 async function showChart(t, active) {
-  await need('chart.js?v=39');
+  await need('chart.js?v=44');
   if (!active()) return;
   if (window.BRIEF_CHART) return window.BRIEF_CHART.show($('#v-chart'), t);
   $('#v-chart').innerHTML = failBox('차트 화면을 불러오지 못했습니다.');
 }
 async function showLens(date, active) {
-  await need('lens.js?v=17');
+  await need('lens.js?v=18');
   const I = await loadIndex();
   if (!active()) return;
   archFill(date || I?.latest);
@@ -327,7 +345,7 @@ async function showLens(date, active) {
   $('#v-lens').innerHTML = failBox('Lens 화면을 불러오지 못했습니다.');
 }
 async function showPort(active) {
-  await need('port.js?v=19');
+  await need('port.js?v=26');
   if (!active()) return;
   if (window.BRIEF_PORT) return window.BRIEF_PORT.show($('#v-port'));
   $('#v-port').innerHTML = failBox('Model Port 화면을 불러오지 못했습니다.');
@@ -336,7 +354,7 @@ async function showHot(date, active) {
   const el = $('#v-hot');
   let e; try { e = await loadEd(date); } catch (err) { if (active()) el.innerHTML = readFail(date); return; }
   if (!active()) return;
-  await need('hot.js?v=10').then(() => need('front.js?v=13'));
+  await need('hot.js?v=13').then(() => need('front.js?v=25'));
   if (!active()) return;
   D.cur = dayOf(edDate(e)); archFill(D.cur);
   if (window.BRIEF_HOT) { window.BRIEF_HOT.show(el, e, head(e)); gloss(el); mvBind(el, e.nums || {}, e.asof);
@@ -348,8 +366,8 @@ async function showEarn(date, active) {
   let e = null; try { e = await loadEd(date); } catch (err) { if (date) { if (active()) el.innerHTML = readFail(date); return; } }   // 지난 호를 못 읽으면 지금 자료로 대신하지 않음
   if (!active()) return;
   const asof = dayOf(e && e.asof);
-  if (date && !validDay(asof)) { el.innerHTML = failBox('이 판에는 미국 종가 기준일이 없습니다.'); return; }
-  const [BB] = await Promise.all([boards(), need('front.js?v=13')]);
+  if (date && !validDay(asof)) { el.innerHTML = failBox('이 판에는 미국 종가 기준일이 없다.'); return; }
+  const [BB] = await Promise.all([boards(), need('front.js?v=25')]);
   if (!active()) return;
   if (!BB || !BB.earnPage || !window.BRIEF_FRONT) { el.innerHTML = failBox('실적 화면을 불러오지 못했습니다.'); return; }
   if (e) { D.cur = dayOf(edDate(e)); archFill(D.cur); }
@@ -357,9 +375,9 @@ async function showEarn(date, active) {
   await BB.earnPage(el, e, active);
 }
 async function showEtfTab(active) {
-  await need('models.js?v=19');
+  await need('models.js?v=22');
   if (!active()) return;
-  await need('front.js?v=13');
+  await need('front.js?v=25');
   if (!active()) return;
   if (window.BRIEF_MODELS) return window.BRIEF_MODELS.etf();
   $('#v-etf').innerHTML = failBox('Active ETF 화면을 불러오지 못했습니다.');
@@ -369,7 +387,7 @@ async function showDesk(date, sub, active) {
   let e = null; try { e = await loadEd(date); } catch (err) { if (date) { if (active()) el.innerHTML = readFail(date); return; } }   // 지난 호를 못 읽으면 지금 자료로 대신하지 않음
   if (!active()) return;
   const asof = dayOf(e && e.asof);
-  if (date && !validDay(asof)) { el.innerHTML = failBox('이 판에는 미국 종가 기준일이 없습니다.'); return; }
+  if (date && !validDay(asof)) { el.innerHTML = failBox('이 판에는 미국 종가 기준일이 없다.'); return; }
   const BB = await boards();
   if (!active()) return;
   if (!BB) { el.innerHTML = failBox('숫자판을 불러오지 못했습니다. 잠시 뒤 다시 열어 주세요.'); return; }
@@ -388,10 +406,19 @@ async function route() {
   const number = ++routeNumber, hash = location.hash;
   const active = () => number === routeNumber && hash === location.hash;
   pop.classList.remove('on');
-  const [v0, a] = location.hash.replace(/^#/, '').split('/');
+  const [v0, a, art] = location.hash.replace(/^#/, '').split('/');
   // 옛 주소: #models·#model → Desk, #wind → Brief, #desk/etf → ETF 탭, #desk/sector → 실적 탭(12/12 단순화)
   const v = ['model', 'models', 'flow'].includes(v0) ? 'desk' : v0 === 'wind' ? 'brief' : v0 === 'desk' && a === 'etf' ? 'etf' : v0 === 'desk' && a === 'sector' ? 'earn' : v0;
-  const view = VIEWS.includes(v) ? v : 'front';
+  let view = VIEWS.includes(v) ? v : 'front';
+  { // 새 첫 장(layout 3)은 탭이 없다. 멈춘 앱의 지난 숫자를 보이지 않게 다른 탭 주소도 첫 장으로 보낸다. 지난 호는 그때 화면 그대로
+    const day = /^\d{4}-\d{2}-\d{2}$/.test(a || '') ? a : undefined, cur = await loadEd(day).catch(() => null), last = day ? await loadEd().catch(() => null) : cur;
+    if (!active()) return;
+    const l3 = !cur || cur.layout >= 3;   // 못 읽었을 때도 옛 탭을 꺼내지 않는다
+    if (l3) view = 'front';
+    document.body.classList.toggle('l3', l3);
+    document.body.classList.toggle('past2', !l3 && !!last && last.layout >= 3);
+    hdSet();
+  }
   document.querySelectorAll('.tab').forEach(b => b.setAttribute('aria-selected', b.dataset.v === view));
   { const on = document.querySelector('.tab[aria-selected=true]'), tb = on && on.parentNode; if (tb && tb.scrollWidth > tb.clientWidth) tb.scrollLeft = on.offsetLeft - tb.offsetLeft - (tb.clientWidth - on.offsetWidth) / 2; }   // 고른 탭 이름이 가려지지 않게
   document.querySelectorAll('.view').forEach(s => s.classList.toggle('on', s.id === 'v-' + view));
@@ -400,12 +427,12 @@ async function route() {
   if (window.__hxOpenAfter && window.__hxOpenAfter.hash !== hash) window.__hxOpenAfter = null;
   if (window.__bfFocus && window.__bfFocus.hash !== hash) window.__bfFocus = null;
   const target = view === 'desk' ? $('#v-desk-in') : $('#v-' + view);
-  D.cur = date;
+  D.cur = date; D.edDay = date;
   archFill(date || D.bidx?.latest);
   if (window.BRIEF_BOARDS) { window.BRIEF_BOARDS.cut = ''; window.BRIEF_BOARDS.snapTurn = null; }
   if (date && view !== 'chart' && !validDay(date)) { target.innerHTML = failBox('주소의 판 날짜가 올바르지 않습니다.'); return; }
   try {
-    if (view === 'front') await showFront(date, active);
+    if (view === 'front') await showFront(date, active, art);
     if (view === 'brief') await showBrief(date, date ? undefined : a, active);
     if (view === 'lens') await showLens(date, active);
     if (view === 'flow') await showFlow(date, active);
@@ -421,8 +448,29 @@ async function route() {
     target.innerHTML = failBox('화면을 불러오지 못했습니다. 잠시 뒤 다시 열어 주세요.');
   }
 }
-document.querySelectorAll('.tab').forEach(b => b.onclick = () => { location.hash = b.dataset.v; scrollTo(0, 0); });
+document.querySelectorAll('.tab').forEach(b => b.onclick = () => { location.hash = b.dataset.v + (document.body.classList.contains('past2') && D.edDay ? '/' + D.edDay : ''); scrollTo(0, 0); });
 addEventListener('hashchange', route);
+
+/* 열어 둔 채로 두었다가 다시 볼 때도 지금 판만(12/29 석스님 "예전 화면 안나오게"): 10분 넘게 안 보던 화면이면 본문을 가리고 새 호나 새 화면 코드가 나왔는지 본 뒤 연다.
+   지난 호를 골라 보던 중이면 그대로 둔다 */
+{ const AWAY = 6e5, code = (document.querySelector('script[src*="app.js?v="]') || {}).src || '', wait = on => document.body.classList.toggle('wait', on);
+  let seen = Date.now(), cover = 0, busy = false;
+  const day = () => (location.hash.split('/')[1] || '').match(/^\d{4}-\d{2}-\d{2}$/)?.[0], past = () => !!(day() && D.bidx && day() !== D.bidx.latest);
+  const check = async () => {
+    if (busy || !D.bidx || Q.get('file') || past()) return wait(false);
+    busy = true; const stop = setTimeout(() => { busy = false; wait(false); }, 4000);
+    try {
+      const old = D.bidx, [x, html] = await Promise.all([get(ED_DIR + 'index.json'), get(location.pathname, true)]), I = normIndex(x), v = (html.match(/app\.js\?v=\d+/) || [])[0];
+      if (I?.latest && (I.latest !== old.latest || JSON.stringify(I.list[0]) !== JSON.stringify(old.list[0]) || (v && !code.endsWith(v)))) {
+        if (I.latest !== old.latest) history.replaceState(null, '', location.pathname + location.search + '#front');
+        clearTimeout(stop); wait(true); location.reload(); return;
+      }
+    } catch (err) { console.warn('[브리프] 새 호가 나왔는지 보지 못했습니다.', err); }
+    busy = false; clearTimeout(stop); wait(false);
+  };
+  const beat = () => { const now = Date.now(); if (document.hidden) return; clearTimeout(cover); if (now - seen > AWAY) { if (!past()) wait(true); check(); } else wait(false); seen = now; };
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) return beat(); seen = Date.now(); cover = setTimeout(() => { if (!past() && D.bidx && !Q.get('file')) wait(true); }, AWAY); });
+  ['pageshow', 'focus'].forEach(k => addEventListener(k, beat)); setInterval(beat, 6e4); }
 let rt, lastW = innerWidth;
 addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(() => { if (Math.abs(innerWidth - lastW) < 40) return; lastW = innerWidth; /* 모델 화면 없음(12/8) */ }, 250); });
 const hdSet = () => { const h = document.querySelector('header.top'); if (h) document.documentElement.style.setProperty('--hd', h.offsetHeight + 'px'); };

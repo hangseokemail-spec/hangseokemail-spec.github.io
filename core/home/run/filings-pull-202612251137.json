@@ -1,0 +1,13 @@
+{
+ "job": "filings-pull",
+ "why": "cron",
+ "slot": "11:15",
+ "changed": [],
+ "at": "2026-12-25T11:38:53+09:00",
+ "done": "2026-12-25T11:41:20+09:00",
+ "status": "ok",
+ "pushed": false,
+ "where": "home-desktop-knu9eat",
+ "start": "2026-12-25T11:40:58+09:00",
+ "sec": 23
+}

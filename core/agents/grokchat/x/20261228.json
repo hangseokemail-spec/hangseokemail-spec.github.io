@@ -1,0 +1,20 @@
+{
+ "day": "20261228",
+ "got": true,
+ "use": false,
+ "why": "게시물 주소 0개(2개 미만)",
+ "handoff": {
+  "gpt": "grok-x-20261228-gpt",
+  "gpt_at": "2026-12-28T06:52:44+09:00",
+  "log": [
+   "넘김: grok→gpt 까닭 없음"
+  ],
+  "final": true,
+  "done_by": "gpt"
+ },
+ "source": "gpt",
+ "items_with_url": 0,
+ "temperature": "시장 온도는 **판정 보류**다. 근거 게시물 2건을 확인하지 못해 환희·낙관·중립·불안·공포 중 하나로 분류할 수 없다.",
+ "on_time": true,
+ "checked": []
+}

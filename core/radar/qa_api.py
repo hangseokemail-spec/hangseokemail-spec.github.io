@@ -9,6 +9,7 @@
   GET /radar/qa/tr?call=<id>&n=<번호>   → (잠금) '번역 보기' 한국어 번역 {turns:[{loc,ko}]} — 서버 키 금고 길, qa_cache/<id>/<n>.tr.json에 저장
   GET /radar/call/full?call=<id>     → (잠금) 어닝콜 전문 {turns:[{i,sec:'prepared'|'qa',qn?,speaker,role,loc,en,ko?,part,cont?,closing?}], parts, tr_cached:[k…]} — 12/15 전문 팝업
   GET /radar/call/tr?call=<id>&part=<k> → (잠금) 전문 k번째 조각(약 6,000자) 한국어 {part, turns:[{i,ko}]} — qa_cache/<id>/full.<k>.tr.json에 저장
+  GET /radar/dangol → (잠금) 단골집 서가 자료 · POST /radar/dangol/sync {endpoint, token} → (잠금) 시트 연결 정보 맡기기(12/25)
   GET /radar/qa/health                                         → {ok, today, used, cap}
   GET /radar/prepared?call=<id>   → 준비 발언 주제별 요지(미리 만든 곳만) · GET /radar/me → {unlocked}
   POST /radar/login {"pw": …}     → 맞으면 서명 쿠키 1년(Path=/api — 12/9부터, HttpOnly·Secure) — 기기마다 기억
@@ -40,6 +41,7 @@ import argparse, datetime as dt, http.server, json, os, re, subprocess, sys, thr
 HERE = os.path.dirname(os.path.abspath(__file__))
 HUB = os.path.abspath(os.path.join(HERE, '..', '..'))
 sys.path.insert(0, HERE)
+import plan_pub  # 「지금 사?」에 내보낼 칸
 from qa_check import quote_check, turn_index, num_check  # 인용·숫자 대조는 미리 만든 풀이와 같은 코드
 sys.path.insert(0, os.path.join(HUB, 'core', 'tools'))
 try:
@@ -82,6 +84,15 @@ except Exception as _e:  # 없으면 /api/wealth/ask만 503(화면은 예전 길
     print(f'[qa_api] 자산관리사 물어보기 모듈 못 읽음: {type(_e).__name__} {_e}', file=sys.stderr)
     ASK = None
 
+# Seoks Daily 글마다 석스님의 답(12/31 17:02 "각 글별로"): POST /api/radar/daily/say, 같은 쿠키
+try:
+    _sp6 = _ilu.spec_from_file_location('daily_say', os.path.join(HUB, 'core', 'daily', 'say.py'))
+    SAY = _ilu.module_from_spec(_sp6)
+    _sp6.loader.exec_module(SAY)
+except Exception as _e:  # 없으면 답 칸만 503, 신문은 그대로 열린다
+    print(f'[qa_api] Daily 답 모듈 못 읽음: {type(_e).__name__} {_e}', file=sys.stderr)
+    SAY = None
+
 # AI 작업실 명령 받기(12/18 06:27 석스님 "거기 글로 치면 바로 연락이 닿아야지") — /api/workroom/*, 같은 잠금 쿠키
 try:
     _sp5 = _ilu.spec_from_file_location('workroom_order', os.path.join(HUB, 'core', 'workroom', 'order_api.py'))
@@ -90,6 +101,37 @@ try:
 except Exception as _e:  # 없으면 /api/workroom만 503
     print(f'[qa_api] 작업실 명령 모듈 못 읽음: {type(_e).__name__} {_e}', file=sys.stderr)
     WORKROOM = None
+
+# 구독 창구(12/30 07:09 석스님 "비번 걸려 있는 곳은 내 구독으로") — 잠금 뒤 질문은 석스님 컴퓨터의 CLI가 먼저, 안 되면 API. core/desk/README.md
+try:
+    _sp6 = _ilu.spec_from_file_location('seoks_desk', os.path.join(HUB, 'core', 'desk', 'desk.py'))
+    DESKMOD = _ilu.module_from_spec(_sp6)
+    _sp6.loader.exec_module(DESKMOD)
+except Exception as _e:  # 없으면 예전처럼 API만
+    print(f'[qa_api] 구독 창구 모듈 못 읽음: {type(_e).__name__} {_e}', file=sys.stderr)
+    DESKMOD = None
+DESK = None              # serve()가 만든다
+ONLY_JSON = '\n\n다른 말과 코드 울타리 없이 위에서 말한 JSON 객체 하나만 답한다. answer 도구는 없다.'
+
+
+def desk_text(system, user, timeout, images=None):
+    """구독으로 답을 받으면 (글, 모델), 아무도 못 하면 None. 잠금 뒤 길에서만 부른다. 질문과 답은 찍지 않음."""
+    if DESK is None:
+        return None
+    end, order = time.time() + timeout, DESK.order()
+    if images:
+        order = [a for a in ('claude', 'astra') if a in order]
+    for a in order[:2]:
+        left = end - time.time()
+        if left < 20:
+            break
+        try:
+            t, m = DESK.ask(a, system, user, timeout=left, images=images)
+            return t, m['model']
+        except DESKMOD.DeskError as e:
+            print(f'[desk] {e}', file=sys.stderr)
+    return None
+
 
 KST = dt.timezone(dt.timedelta(hours=9))
 KEY_RE = re.compile(r'^[A-Z][A-Z0-9.\-]{0,9}-FY20\d\dQ[1-4]$')
@@ -322,6 +364,15 @@ class OpenMeter:
 def claude(block, model, timeout=90, ukey=None, system=None, max_tokens=4500):
     system = system or SYSTEM
     user = '[문답 덩어리 JSON]\n' + json.dumps(block, ensure_ascii=False)
+    if not ukey and not KEY_FILE:   # 구독 먼저. 답이 JSON이 아니면 API로
+        t0 = time.time()
+        got = desk_text(system + ONLY_JSON, user, min(timeout, 70))
+        if got:
+            try:
+                return jfrom(got[0]), {'input_tokens': 0, 'output_tokens': 0, 'model': got[1]}
+            except ValueError:
+                pass
+        timeout = max(20, timeout - int(time.time() - t0))
     if not ukey and not KEY_FILE:   # 서버 키 — 공용 통로(O-hq-API이관 12/8: 키 나눔·장부·경보)
         if CA is None or not CA._keys():
             raise RuntimeError('ANTHROPIC_API_KEY 없음')
@@ -386,6 +437,7 @@ def explain(store, key, n, model=None, ukey=None):
             out, usage = claude(block, model, ukey=ukey)
             if not isinstance(out, dict) or not out.get('a_ko'):  # 잘리거나 모양이 틀리면 한 번 더(12/8 시험 KO n=2)
                 out, usage = claude(block, model, ukey=ukey)
+            model = usage.get('model') or model
         except urllib.error.HTTPError as e:
             if not ukey: store.give_back()
             return 502, {'ok': False, 'error': f'모델 호출 실패 HTTP {e.code}'}
@@ -492,7 +544,9 @@ def qa_translate(store, key, n, model=None, ukey=None):
             if not ok(out) and time.time() - t0 < 40:   # 모양이 틀리면 시간이 남을 때만 한 번 더
                 u0 = usage
                 out, usage = claude(block, model, timeout=55, ukey=ukey, system=TR_SYSTEM, max_tokens=mt)
-                usage = {k: (u0.get(k) or 0) + (usage.get(k) or 0) for k in ('input_tokens', 'output_tokens')}
+                last = usage.get('model')
+                usage = {k: (u0.get(k) or 0) + (usage.get(k) or 0) for k in ('input_tokens', 'output_tokens')} | {'model': last}
+            model = usage.get('model') or model
         except urllib.error.HTTPError as e:
             if not ukey: store.give_back()
             return 502, {'ok': False, 'error': f'모델 호출 실패 HTTP {e.code}'}
@@ -685,7 +739,9 @@ def call_full_translate(store, key, k, model=None, ukey=None):
             if not ok(out) and time.time() - t0 < 30:   # 모양이 틀리면 시간이 남을 때만 한 번 더
                 u0 = usage
                 out, usage = claude(block, model, timeout=55, ukey=ukey, system=FULL_TR_SYSTEM, max_tokens=mt)
-                usage = {x: (u0.get(x) or 0) + (usage.get(x) or 0) for x in ('input_tokens', 'output_tokens')}
+                last = usage.get('model')
+                usage = {x: (u0.get(x) or 0) + (usage.get(x) or 0) for x in ('input_tokens', 'output_tokens')} | {'model': last}
+            model = usage.get('model') or model
         except urllib.error.HTTPError as e:
             if not ukey: store.give_back()
             return 502, {'ok': False, 'error': f'모델 호출 실패 HTTP {e.code}'}
@@ -722,6 +778,15 @@ COOKIE_DAYS = 365   # 석스님 08:49 '기기 기억하게' — 기기마다 1�
 FAIL_MAX, FAIL_WIN, BLOCK_S, FAIL_ALL = 5, 600, 600, 30   # 10분 안 한 사람 5번(전체 30번) 틀리면 10분 막음
 
 
+def org_mark(L):
+    import hashlib
+    try:
+        with open(os.path.join(L, 'org', 'index.html'), 'rb') as f:
+            return hashlib.sha256(f.read()).hexdigest()[:12]
+    except OSError:
+        return None
+
+
 class Gate:
     def __init__(self, state):
         import hashlib, hmac, secrets
@@ -736,6 +801,13 @@ class Gate:
         self.lock = threading.Lock()
 
     def check_pw(self, pw):
+        """넣은 그대로, 아니면 앞뒤 빈칸을 떼고 전각 글자를 바꿔 한 번 더(12/24 — 아이패드 입력에서 빈칸이 붙는 일)."""
+        import unicodedata
+        pw = pw if isinstance(pw, str) else ''
+        clean = unicodedata.normalize('NFKC', pw).strip()
+        return self._check(pw) or (bool(clean) and clean != pw and self._check(clean))
+
+    def _check(self, pw):
         # 12/10 석스님 비밀번호 바꿈 — 비공개 장부 radar/gate.json(소금+PBKDF2 해시, 평문 없음)이 있으면 그것, 없으면 옛 해시.
         # 서버 radar-sync가 장부 → 자료 폴더(<ledger>)로 복사. 매번 읽으니 파일만 바뀌면 다시 켤 필요 없음.
         g = None
@@ -747,6 +819,35 @@ class Gate:
             d = self.h.pbkdf2_hmac('sha256', (pw or '').encode('utf-8'), bytes.fromhex(g['salt']), int(g.get('iter') or 200000)).hex()
             return self.hmac.compare_digest(d, g['hash'])
         return bool(PW_SHA256) and self.hmac.compare_digest(self.h.sha256((pw or '').encode('utf-8')).hexdigest(), PW_SHA256)
+
+    def setup_ok(self, k):
+        """비밀번호를 잊었을 때의 1회용 링크 — gate.json setup {sha256, until}. 새 비밀번호를 정하면 set_pw가 지운다."""
+        try:
+            s = json.load(open(os.path.join(GATE_DIR, 'radar', 'gate.json'), encoding='utf-8')).get('setup') or {}
+            return (isinstance(k, str) and len(k) >= 40 and dt.datetime.fromisoformat(s['until']) > now()
+                    and self.hmac.compare_digest(self.h.sha256(k.encode()).hexdigest(), s['sha256']))
+        except Exception:  # noqa: BLE001
+            return False
+
+    def has_setup(self):
+        try:
+            return bool(json.load(open(os.path.join(GATE_DIR, 'radar', 'gate.json'), encoding='utf-8')).get('setup'))
+        except Exception:  # noqa: BLE001
+            return False
+
+    def set_pw(self, pw):
+        """새 비밀번호의 소금+해시만 자료 폴더 radar/gate.json에(평문 없음). 서버 작업 radar-sync가 비공개 장부로 옮겨 보관한다."""
+        salt = self.secrets.token_bytes(16)
+        d = {'algo': 'pbkdf2_sha256', 'iter': 310000, 'salt': salt.hex(),
+             'hash': self.h.pbkdf2_hmac('sha256', pw.encode('utf-8'), salt, 310000).hex(),
+             'set': now().isoformat(timespec='seconds'), 'by': 'window', 'note': '금융 앱 비밀번호 창에서 바꿈 — 평문은 어디에도 없음'}
+        p = os.path.join(GATE_DIR, 'radar', 'gate.json')
+        os.makedirs(os.path.dirname(p), exist_ok=True)
+        fd = os.open(p + '.new', os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o640)
+        with os.fdopen(fd, 'w', encoding='utf-8') as f:
+            json.dump(d, f, ensure_ascii=False)
+        os.chmod(p + '.new', 0o640)
+        os.replace(p + '.new', p)
 
     def make(self):
         exp = str(int(time.time()) + COOKIE_DAYS * 86400)
@@ -780,6 +881,27 @@ class Gate:
     def fail(self, ip):
         with self.lock:
             self.fails.setdefault(ip, []).append(time.time())
+
+
+AUTH_URL = os.environ.get('SEOKS_AUTH_URL', 'http://127.0.0.1:8840/check')
+
+
+def research_opens(pw, ip):
+    """글로벌 리서치 문(seoks-auth)에 새 비밀번호를 실제로 넣어 본다 → 'ok' | 'wrong' | 'unknown'."""
+    import base64
+    req = urllib.request.Request(AUTH_URL, headers={'Host': 'research.seoks.app', 'X-Forwarded-Uri': '/', 'X-Forwarded-For': ip or '127.0.0.1',
+                                                    'Authorization': 'SeoksLogin ' + base64.b64encode(pw.encode('utf-8')).decode()})
+    try:
+        with urllib.request.urlopen(req, timeout=12) as r:
+            j = json.loads(r.read() or b'{}')
+    except urllib.error.HTTPError as e:   # 로그인 성공도 401 + {"ok": true}로 옴(forward_auth)
+        try:
+            j = json.loads(e.read() or b'{}')
+        except ValueError:
+            j = {}
+    except Exception:  # noqa: BLE001
+        j = {}
+    return 'ok' if j.get('ok') else 'wrong' if j.get('wrong') else 'unknown'
 
 
 def cookie_hdr(v):
@@ -845,10 +967,129 @@ class Vault:
         return {'ok': True, 'key_set': bool(k), 'key_tail': k[-4:] if k else '', 'model': (CA.tier(d['model']) if CA is not None and d.get('model') else d.get('model')) or model_name()}
 
 
+def ref_key(state, new=None):
+    """석코노미 원문 링크 열쇠(32바이트 base64) — 12/24 석스님 "비번 하나로": 잠금이 풀린 기기만 넣고 꺼낸다. <state>/seokonomy_refkey(0600), 값은 찍지 않음."""
+    p = os.path.join(state, 'seokonomy_refkey')
+    if new is not None:
+        if not re.fullmatch(r'[A-Za-z0-9+/]{43}=', str(new)):
+            return False
+        old = os.umask(0o077)
+        try:
+            with open(p + '.tmp', 'w') as f:
+                f.write(new)
+            os.replace(p + '.tmp', p)
+        finally:
+            os.umask(old)
+        return True
+    try:
+        return open(p).read().strip() or None
+    except OSError:
+        return None
+
+
+class Dangol:
+    """단골집 서가(12/25 석스님 "로그인해야 열리게"). 자료는 비공개 장부 docs/dangol/에만 있고, 서버 작업 dangol-put이 <자료>/dangol/에 놓는다.
+    sync(시트 연결 정보)는 로그인한 기기가 한 번 풀어 맡기면 <state>/dangol_sync.json(0600)에 두고 로그인한 기기에만 돌려준다. 값은 찍지 않음."""
+    EP_RE = re.compile(r'https://script\.google\.com/macros/s/[A-Za-z0-9_-]{20,200}/exec')
+
+    def __init__(self, data, state):
+        self.dir, self.p = os.path.join(data, 'dangol'), os.path.join(state, 'dangol_sync.json')
+
+    def _read(self, p):
+        try:
+            with open(p, encoding='utf-8') as f:
+                t = f.read()
+            return t if isinstance(json.loads(t), dict) else None
+        except (OSError, ValueError):
+            return None
+
+    def get(self):
+        shelf = self._read(os.path.join(self.dir, 'shelf.json'))
+        if shelf is None:
+            return None
+        return '{"ok":true,"shelf":%s,"vault":%s,"sync":%s}' % (shelf, self._read(os.path.join(self.dir, 'vault.json')) or 'null', self._read(self.p) or 'null')
+
+    def put_sync(self, d):
+        ep, tok = (d.get('endpoint'), d.get('token')) if isinstance(d, dict) else (None, None)
+        if not (isinstance(ep, str) and self.EP_RE.fullmatch(ep) and isinstance(tok, str) and re.fullmatch(r'[A-Za-z0-9_-]{16,128}', tok)):
+            return False
+        fd = os.open(self.p + '.new', os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600)
+        with os.fdopen(fd, 'w', encoding='utf-8') as f:
+            json.dump({'endpoint': ep, 'token': tok}, f)
+        os.replace(self.p + '.new', self.p)
+        return True
+
+
+# 12/30 13:12 석스님 "상황실 로그인이 잘 안되고 있음": 느린 요청이 640개 쌓여 로그인까지 답을 못 했다.
+# 로그인 길은 늘 자리를 두고, 나머지는 한꺼번에 MAX_BUSY까지만 받고 넘치면 바로 503(화면이 스스로 다시 묻는다)
+MAX_BUSY, MAX_ALL = 24, 80
+DOOR = ('/radar/login', '/radar/me', '/radar/passwd', '/radar/health')
+
+
+class Server(http.server.ThreadingHTTPServer):
+    daemon_threads = True
+    request_queue_size = 64
+
+    def __init__(self, *a):
+        self.room = threading.BoundedSemaphore(MAX_ALL)
+        super().__init__(*a)
+
+    def process_request(self, request, client_address):
+        if not self.room.acquire(blocking=False):
+            return self.shutdown_request(request)
+        try:
+            super().process_request(request, client_address)
+        except BaseException:
+            self.room.release()
+            raise
+
+    def process_request_thread(self, request, client_address):
+        try:
+            super().process_request_thread(request, client_address)
+        finally:
+            self.room.release()
+
+
+def guarded(H):
+    busy = threading.BoundedSemaphore(MAX_BUSY)
+
+    class G(H):
+        timeout = 30   # 끊긴 상대를 붙들고 있지 않게(소켓 읽고 쓰기에만)
+
+        def _in(self, go):
+            if self.path.split('?')[0].rstrip('/').endswith(DOOR):
+                return go()
+            if not busy.acquire(blocking=False):
+                return self._send(503, {'ok': False, 'retry': True, 'error': '서버가 바빠 잠시 뒤 다시 시도'}, {'Retry-After': '10'})
+            try:
+                return go()
+            finally:
+                busy.release()
+
+        def do_GET(self):
+            return self._in(super().do_GET)
+
+        def do_POST(self):
+            return self._in(super().do_POST)
+    return G
+
+
+def few_arenas():
+    """스레드마다 메모리 창고를 따로 두지 않게(glibc). 작은 서비스 한도 안에서 덜 부풀게 한다."""
+    try:
+        import ctypes
+        ctypes.CDLL(None).mallopt(-8, 2)
+    except Exception:  # noqa: BLE001
+        pass
+
+
 def serve(store, port, allow_origin, gate=None, vault=None):
     vault = vault or Vault(store.state)
     open_meter = OpenMeter(store.state)
+    dangol = Dangol(store.L, store.state)
     asker = None
+    global DESK
+    DESK = DESKMOD.Desk(store.state) if DESKMOD is not None and gate is not None else None
     if ASK is not None and BOOK is not None:
         def ask_key():   # 서버 금고 키 먼저, 없으면 설정 금고(석스님이 넣은 키) — 값은 어디에도 찍지 않음
             k = api_key()
@@ -856,7 +1097,18 @@ def serve(store, port, allow_origin, gate=None, vault=None):
                 v = vault.get().get('key') or ''
                 k = v if UKEY_RE.match(v) else ''
             return k
-        asker = ASK.Asker(store.L, BOOK, ask_key)
+        asker = ASK.Asker(store.L, BOOK, ask_key, desk=DESK)
+
+        def again():     # 다시 켜지며 끊긴 질문과 막혔던 질문을 스스로 이음
+            pause = 20      # 새 코드로 막 켜졌으면 바로 한 번
+            while True:
+                time.sleep(pause)
+                pause = 300
+                try:
+                    asker.resume(due=True)
+                except Exception as e:  # noqa: BLE001
+                    print(f'[ask] 이어 하기 실패 {type(e).__name__}', file=sys.stderr)
+        threading.Thread(target=again, daemon=True).start()
     class H(http.server.BaseHTTPRequestHandler):
         def _ip(self):
             return (self.headers.get('X-Radar-Client-IP') or self.headers.get('X-Real-IP') or self.client_address[0]).strip()
@@ -885,6 +1137,18 @@ def serve(store, port, allow_origin, gate=None, vault=None):
             """/api/workroom/* — AI 작업실 명령 칸(core/workroom/order_api.py). 잠금 풀린 기기만, 자료 폴더에만 씀."""
             if method == 'GET' and path.rstrip('/').endswith('/workroom/beat-check') and WORKROOM is not None:
                 return self._send(200, WORKROOM.beat_check(store.L))
+            if WORKROOM is not None and getattr(WORKROOM, 'live', None) and path.rstrip('/').endswith(('/workroom/scan', '/workroom/live-check')):
+                # 12/29 지금 도는 것(core/workroom/watch.py): 받기(POST scan)와 화면과 맞는지 확인(GET live-check). 일 이름은 잠금 뒤에서만
+                try:
+                    if method == 'GET':
+                        return self._send(200, WORKROOM.live_check(store.L))
+                    n = min(int(self.headers.get('Content-Length') or 0), 20000)
+                    body = json.loads(self.rfile.read(n).decode('utf-8', 'replace') or '{}') or {}
+                    return self._send(200, WORKROOM.scan_in(store.L, body, self.headers.get('X-Radar-Client-IP') or self.client_address[0]))
+                except WORKROOM.Busy:
+                    return self._send(503, {'ok': False, 'retry': True, 'error': '서버가 바빠 잠시 뒤 다시 시도'})
+                except Exception as e:  # noqa: BLE001
+                    return self._send(400, {'ok': False, 'error': str(e)[:80] if isinstance(e, WORKROOM.Reject) else f'받지 못함({type(e).__name__})'})
             if method == 'POST' and path.rstrip('/').endswith('/workroom/beat') and WORKROOM is not None:
                 # 잠금 없는 한 줄 보고(모든 계정·세션) — order_api.beat가 이름표·글자 수·키 모양·IP당 횟수를 거른다
                 n = min(int(self.headers.get('Content-Length') or 0), 2000)
@@ -896,7 +1160,7 @@ def serve(store, port, allow_origin, gate=None, vault=None):
                 except Exception as e:  # noqa: BLE001
                     return self._send(400, {'ok': False, 'error': f'받지 못함({type(e).__name__})'})
             if WORKROOM is not None and hasattr(WORKROOM, 'ask') and path.split('?')[0].rstrip('/').endswith('/workroom/ask'):
-                # 12/21 승인실 — 잠금 없이 묻기(POST)·답 확인(GET ?id=). 질문 글은 잠금 뒤 상태에만 나감
+                # 잠금 없이 묻기(POST)·답 확인(GET ?id=). 메모 본문은 아래 잠금 검사를 거친 /asks·/state에서 읽는다.
                 try:
                     if method == 'POST':
                         n = min(int(self.headers.get('Content-Length') or 0), 4000)
@@ -1061,7 +1325,7 @@ def serve(store, port, allow_origin, gate=None, vault=None):
             if not isinstance(q, str) or not isinstance(body.get('scope', 'all'), (str, type(None))):
                 return self._send(400, {'ok': False, 'error': '보낸 모양이 틀림'})
             try:
-                return self._send(200, asker.start(q, body.get('scope')))
+                return self._send(200, asker.start(q, body.get('scope'), body.get('mode')))
             except ValueError as e:
                 return self._send(400, {'ok': False, 'error': str(e) or '보낸 모양이 틀림'})
 
@@ -1098,6 +1362,12 @@ def serve(store, port, allow_origin, gate=None, vault=None):
                     why = open_meter.take(app, self._ip())
                     if why:
                         return self._send(429, {'ok': False, 'error': why, 'fallback': True})
+            waited = False
+            if open_app is None:
+                waited, done = self._claude_desk(body)
+                if done:
+                    return None
+            out = self._tail if waited else self._send      # 기다리는 동안 이미 200을 보냈으면 몸통만
             allowed = set()
             try:
                 t = json.load(open(os.path.join(HUB, 'core', 'models', 'roles.json')))['tiers']
@@ -1115,7 +1385,7 @@ def serve(store, port, allow_origin, gate=None, vault=None):
                 try:
                     model, note = CA.plan_call(model, 'ask')   # 예산판 — top은 judge로, ask 칸 상한이면 work로
                 except Exception as e:
-                    return self._send(503, {'ok': False, 'error': f'이번 달 API 몫이 찼어요 — {str(e)[:80]}', 'fallback': True})
+                    return out(503, {'ok': False, 'error': f'이번 달 API 몫이 찼어요 — {str(e)[:80]}', 'fallback': True})
             keep = ('system', 'messages', 'tools', 'tool_choice', 'thinking', 'temperature') if authed else ('system', 'messages', 'temperature')
             b = {k: body[k] for k in keep if k in body}
             b['model'] = model
@@ -1123,12 +1393,12 @@ def serve(store, port, allow_origin, gate=None, vault=None):
             try:
                 res, kname = post_messages(b, timeout=300)
             except NoKey:
-                return self._send(503, {'ok': False, 'error': '서버 공용 키가 아직 없음', 'fallback': True})
+                return out(503, {'ok': False, 'error': '서버 공용 키가 아직 없음', 'fallback': True})
             except urllib.error.HTTPError as e:
-                return self._send(e.code if e.code in (400, 429, 500, 502, 503, 529) else 502,
+                return out(e.code if e.code in (400, 429, 500, 502, 503, 529) else 502,
                                   {'ok': False, 'error': f'Claude 오류 {e.code}', 'detail': getattr(e, 'msg_body', '')[:300], 'fallback': True})
             except Exception as e:
-                return self._send(504, {'ok': False, 'error': f'Claude에 닿지 못함({type(e).__name__})', 'fallback': True})
+                return out(504, {'ok': False, 'error': f'Claude에 닿지 못함({type(e).__name__})', 'fallback': True})
             if CA is not None:
                 try:
                     m = CA.Meter(app, 'screen', bucket='ask')
@@ -1138,12 +1408,95 @@ def serve(store, port, allow_origin, gate=None, vault=None):
             res['_via'] = 'server'
             if note:
                 res['_note'] = note
-            return self._send(200, res)
+            return out(200, res)
+
+        def _claude_desk(self, body):
+            """구독으로 먼저 답한다. (이미 머리글을 보냈나, 끝났나). 앞단이 100초면 끊으므로 기다리는 동안 빈칸을 흘려 이어 둔다(JSON 앞 빈칸은 무시됨)."""
+            if DESK is None or not DESK.ais():
+                return False, False
+            text, images = [], []
+            for m in body['messages']:
+                c = m.get('content') if isinstance(m, dict) else None
+                for x in ([{'type': 'text', 'text': c}] if isinstance(c, str) else c or []):
+                    if x.get('type') == 'text':
+                        text.append(str(x.get('text') or ''))
+                    elif x.get('type') == 'image' and (x.get('source') or {}).get('type') == 'base64':
+                        images.append({'type': 'image', 'source': {k: x['source'].get(k) for k in ('type', 'media_type', 'data')}})
+                    else:
+                        return False, False       # 글과 그림만 넘긴다
+            sysm = body.get('system') or ''
+            if isinstance(sysm, list):
+                sysm = '\n\n'.join(str(x.get('text') or '') for x in sysm if isinstance(x, dict))
+            box = {}
+            th = threading.Thread(target=lambda: box.update(r=desk_text(sysm + (ONLY_JSON if body.get('tools') else ''), '\n\n'.join(text), 240, images)), daemon=True)
+            th.start()
+            self.send_response(200)
+            for k, v in (('Content-Type', 'application/json; charset=utf-8'), ('Cache-Control', 'no-store'), ('X-Robots-Tag', 'noindex'), ('Connection', 'close')):
+                self.send_header(k, v)
+            self.end_headers()
+            self.close_connection = True
+            while th.is_alive():
+                th.join(10)
+                self.wfile.write(b' ')
+                self.wfile.flush()
+            if not box.get('r'):
+                return True, False
+            t, model = box['r']
+            self._tail(200, {'content': [{'type': 'text', 'text': t}], 'stop_reason': 'end_turn', 'model': model, '_via': 'sub'})
+            return True, True
+
+        def _tail(self, code, obj, extra=None):
+            self.wfile.write(json.dumps(obj, ensure_ascii=False).encode('utf-8'))
+
+        def _desk_post(self, path):
+            """석스님 컴퓨터와 결이 부르는 길(열쇠). 모르는 열쇠는 몸통을 읽기 전에 돌려보낸다."""
+            if DESK is None:
+                return self._send(503, {'ok': False, 'error': '구독 창구가 아직 없음'})
+            head = self.headers.get('Authorization')
+            if not (DESK.who(head, 'work') or DESK.who(head, 'ask')):
+                return self._send(401, {'ok': False, 'error': '등록된 열쇠가 아님'})
+            try:
+                n = int(self.headers.get('Content-Length') or 0)
+                assert 0 < n <= 400_000
+                body = json.loads(self.rfile.read(n).decode('utf-8'))
+                assert isinstance(body, dict)
+            except (ValueError, AssertionError):
+                return self._send(400, {'ok': False, 'error': '보낸 모양이 틀림'})
+            return self._send(*DESKMOD.http(DESK, path, head, body))
+
+        def _passwd_post(self):
+            """POST /api/radar/passwd {pw, cur?} — 금융 앱 비밀번호 창(/password/, 12/24 석스님). 새 값이 지금 값과 같으면 그대로 통과,
+            다르면 1회용 링크 값(k) · 잠금이 풀린 기기(쿠키) · 지금 비밀번호(cur) 가운데 하나가 맞아야 바꾼다(12/24 19:58 석스님 "지금 비번 무시하고"). 틀린 시도는 로그인과 같은 몫으로 센다. 받은 값은 어디에도 찍지 않음."""
+            ip = self._ip()
+            try:
+                b = json.loads(self.rfile.read(min(int(self.headers.get('Content-Length') or 0), 2000)).decode('utf-8')) or {}
+                pw, cur = b.get('pw') or '', b.get('cur') or ''
+                assert isinstance(pw, str) and isinstance(cur, str) and 4 <= len(pw) <= 100
+            except Exception:  # noqa: BLE001
+                return self._send(400, {'ok': False, 'error': '새 비밀번호를 확인해 주세요'})
+            trusted = gate.setup_ok(b.get('k')) or self._authed()
+            if not trusted and gate.blocked(ip):
+                return self._send(429, {'ok': False, 'error': '여러 번 틀려서 10분 동안 막혔어요'})
+            same = gate.check_pw(pw)
+            if same and gate.setup_ok(b.get('k')):   # 링크는 한 번 쓰면 끝
+                gate.set_pw(pw)
+            if not same:
+                if not trusted and not gate.check_pw(cur):
+                    gate.fail(ip)
+                    return self._send(401, {'ok': False, 'need': 'cur', 'error': '지금 비밀번호가 달라요' if cur else '지금 비밀번호가 필요해요'})
+                try:
+                    gate.set_pw(pw)
+                    assert gate.check_pw(pw)
+                except Exception as e:  # noqa: BLE001
+                    return self._send(500, {'ok': False, 'error': f'서버에 저장하지 못했어요({type(e).__name__})'})
+            return self._send(200, {'ok': True, 'already': same, 'research': research_opens(pw, ip)}, {'Set-Cookie': cookie_hdr(gate.make())})
 
         def do_POST(self):
             u = urllib.parse.urlparse(self.path)
             if '/workroom/' in u.path:
                 return self._workroom(u.path, 'POST')
+            if '/wealth/desk/' in u.path:
+                return self._desk_post(u.path)
             if u.path.rstrip('/').endswith('/wealth/claude'):
                 return self._claude_post()
             if u.path.rstrip('/').endswith('/ai/claude'):
@@ -1176,6 +1529,39 @@ def serve(store, port, allow_origin, gate=None, vault=None):
                 return self._send(200, out)
             if u.path.rstrip('/').endswith('/radar/opt'):
                 return self._opt_post()
+            if u.path.rstrip('/').endswith('/radar/refkey'):
+                if gate is None or not self._authed():
+                    return self._send(401, {'ok': False, 'error': '이 기기는 아직 잠금이 안 풀렸어요'})
+                try:
+                    k = (json.loads(self.rfile.read(min(int(self.headers.get('Content-Length') or 0), 500)).decode('utf-8') or '{}') or {}).get('k')
+                except Exception:  # noqa: BLE001
+                    k = None
+                ok = bool(k) and ref_key(store.state, k)
+                return self._send(200 if ok else 400, {'ok': bool(ok)})
+            if u.path.rstrip('/').endswith('/radar/daily/say'):
+                if gate is None or not self._authed():
+                    return self._send(401, {'ok': False, 'error': '이 기기는 아직 잠금이 안 풀렸어요'})
+                if SAY is None:
+                    return self._send(503, {'ok': False, 'error': '답 받는 코드가 아직 없음'})
+                try:
+                    body = json.loads(self.rfile.read(min(int(self.headers.get('Content-Length') or 0), 20000)).decode('utf-8') or '{}')
+                    return self._send(200, SAY.save(store.L, body if isinstance(body, dict) else {}))
+                except SAY.Reject as e:
+                    return self._send(400, {'ok': False, 'error': str(e)})
+                except ValueError:
+                    return self._send(400, {'ok': False, 'error': '보낸 모양이 틀림'})
+                except OSError:
+                    return self._send(503, {'ok': False, 'error': '저장하지 못함'})
+            if u.path.rstrip('/').endswith('/radar/dangol/sync'):
+                if gate is None or not self._authed():
+                    return self._send(401, {'ok': False, 'error': '이 기기는 아직 잠금이 안 풀렸어요'})
+                try:
+                    ok = dangol.put_sync(json.loads(self.rfile.read(min(int(self.headers.get('Content-Length') or 0), 1000)).decode('utf-8')))
+                except (ValueError, OSError):
+                    ok = False
+                return self._send(200 if ok else 400, {'ok': ok})
+            if gate is not None and u.path.rstrip('/').endswith('/radar/passwd'):
+                return self._passwd_post()
             if gate is None or not u.path.rstrip('/').endswith('/radar/login'):
                 return self._send(404, {'ok': False, 'error': '없는 길'})
             ip = self._ip()
@@ -1207,16 +1593,75 @@ def serve(store, port, allow_origin, gate=None, vault=None):
             if '/workroom/' in path + '/':
                 return self._workroom(path, 'GET')
             if path.endswith('/radar/qa/health') or path.endswith('/radar/health'):
-                return self._send(200, {'ok': True, 'today': f'{now():%Y-%m-%d}', 'used': store.used(), 'cap': store.cap, 'model': model_name(),
+                return self._send(200, {'ok': True, 'today': f'{now():%Y-%m-%d}', 'used': store.used(), 'cap': store.cap, 'model': model_name(), 'passwd': 2, 'link': bool(gate and gate.has_setup()), 'dangol': dangol.get() is not None,   # passwd: 비밀번호 창 길이 켜진 판인지 밖에서 알게
+                                        'org': org_mark(store.L),   # 놓인 조직도의 지문(내용 아님) — 장부의 판과 같은지 밖에서 알게(12/30)
                                         'keys': [n for n, _ in server_keys()]})   # 이름(A·B)만 — 예비 키를 못 읽는 설치를 밖에서 알게(12/23)
             if path.endswith('/radar/me'):
                 # 12/8까지 받은 쿠키는 Path=/api/radar — 여기 오면 같은 값을 /api 전체로 다시 심어 /api/wealth에도 닿게(새 토큰 아님)
                 v = gate.valid(self.headers.get('Cookie')) if gate else None
                 return self._send(200, {'ok': True, 'unlocked': self._authed()}, {'Set-Cookie': cookie_hdr(v)} if v else None)
+            if path.endswith('/radar/refkey'):
+                if gate is None or not self._authed():
+                    return self._send(401, {'ok': False, 'error': '이 기기는 아직 잠금이 안 풀렸어요'})
+                k = ref_key(store.state)
+                return self._send(200 if k else 404, {'ok': True, 'k': k} if k else {'ok': False, 'error': '원문 열쇠가 아직 없음'})
+            if path.endswith('/radar/map'):   # 금융 앱 노선도(/map/). 자료는 서버 작업 finance-map이 놓는다(core/map/build.py --copy)
+                if gate is None or not self._authed():
+                    return self._send(401, {'ok': False, 'error': '이 기기는 아직 잠금이 안 풀렸어요'})
+                try:
+                    with open(os.path.join(store.L, 'finance-map', 'out.json'), encoding='utf-8') as f:
+                        out = json.load(f)
+                except (OSError, ValueError):
+                    return self._send(503, {'ok': False, 'error': '노선도 자료가 아직 없음'})
+                try:   # 고장 감시 상태. 없으면 화면이 '받지 못함'으로 보인다
+                    with open(os.path.join(store.L, 'finance-map', 'health.json'), encoding='utf-8') as f:
+                        health = json.load(f)
+                except (OSError, ValueError):
+                    health = None
+                if 'only=health' in (u.query or ''):   # 열어 둔 화면이 1분마다 부른다
+                    return self._send(200, {'ok': True, 'built': out.get('built'), 'health': health})
+                return self._send(200, {'ok': True, 'map': out, 'health': health})
+            if path.endswith('/radar/org'):   # 조직도(/org/). 본문은 비공개 장부 org/index.html, 서버 작업 org-put이 놓는다
+                if gate is None or not self._authed():
+                    return self._send(401, {'ok': False, 'error': '이 기기는 아직 잠금이 안 풀렸어요'})
+                try:
+                    with open(os.path.join(store.L, 'org', 'index.html'), 'rb') as f:
+                        return self._raw(200, f.read(), 'text/html; charset=utf-8')
+                except OSError:
+                    return self._send(503, {'ok': False, 'error': '조직도가 아직 없음'})
+            if path.endswith('/radar/daily'):   # Seoks Daily(/daily/). 판은 비공개 장부 daily/latest.json, 서버 작업 daily-put이 놓는다
+                if gate is None or not self._authed():
+                    return self._send(401, {'ok': False, 'error': '이 기기는 아직 잠금이 안 풀렸어요'})
+                try:
+                    with open(os.path.join(store.L, 'daily', 'latest.json'), encoding='utf-8') as f:
+                        ed = json.load(f)
+                    try:
+                        said = SAY.read(store.L, ed.get('date')) if SAY is not None else None
+                    except Exception:  # noqa: BLE001  답을 못 읽어도 신문은 연다
+                        said = None
+                    return self._send(200, {'ok': True, 'daily': ed, 'say': said})
+                except FileNotFoundError:   # 첫 호를 내기 전
+                    return self._send(200, {'ok': True, 'soon': True})
+                except (OSError, ValueError):
+                    return self._send(503, {'ok': False, 'error': '오늘 판을 읽지 못함'})
+            if path.endswith('/radar/plan'):   # 「지금 사?」(/tech/)의 회사별 계획. 잠금 없음(12/31 22:56 석스님), 내보낼 칸은 plan_pub.py가 고른다. ?t=가 없으면 목록
+                try:
+                    return self._raw(200, plan_pub.get(os.path.join(store.L, 'tech'), (urllib.parse.parse_qs(urllib.parse.urlparse(self.path).query).get('t') or [''])[0]), 'application/json; charset=utf-8')
+                except (OSError, ValueError):
+                    return self._send(503, {'ok': False, 'error': '계획을 읽지 못함'})
+            if path.endswith('/radar/dangol'):
+                if gate is None or not self._authed():
+                    return self._send(401, {'ok': False, 'error': '이 기기는 아직 잠금이 안 풀렸어요'})
+                out = dangol.get()
+                return self._raw(200, out, 'application/json; charset=utf-8') if out else self._send(503, {'ok': False, 'error': '서가 자료가 아직 없음'})
             if path.endswith('/radar/opt'):
                 if gate is None or not self._authed():
                     return self._send(401, {'ok': False, 'error': '이 기기는 아직 잠금이 안 풀렸어요 — 비밀번호를 먼저'})
                 return self._send(200, vault.view())
+            if path.endswith('/wealth/desk/state'):     # 지금 어느 길로 답하나(화면의 한 줄)
+                if gate is None or not self._authed():
+                    return self._send(401, {'ok': False, 'error': '이 기기는 아직 잠금이 안 풀렸어요'})
+                return self._send(200, {'ok': True, **(DESK.state() if DESK else {'online': False, 'where': [], 'ais': []}), 'server': asker.server_ai() if asker else ''})
             if path.endswith('/wealth/push/key'):   # 웹 푸시 공개 키(VAPID public — 비밀 아님, push.py가 서버에서 만듦)
                 k = WPUSH.public_key(store.L) if WPUSH else None
                 return self._send(200 if k else 503, {'ok': bool(k), 'key': k} if k else {'ok': False, 'error': '알림 키가 아직 없음'})
@@ -1335,7 +1780,7 @@ def serve(store, port, allow_origin, gate=None, vault=None):
         def log_message(self, fmt, *args):  # 요청 기록은 짧게(키·원문·비밀번호 없음)
             sys.stderr.write(f'{now():%H:%M:%S} {fmt % args}\n')
 
-    srv = http.server.ThreadingHTTPServer(('127.0.0.1', port), H)
+    srv = Server(('127.0.0.1', port), guarded(H))
     if store.push:
         def loop():
             while True:
@@ -1363,6 +1808,7 @@ def main():
     a = ap.parse_args()
     global KEY_FILE
     KEY_FILE = a.key_file
+    few_arenas()
     store = Store(a.ledger, a.state, a.cap, a.push)
     if a.once:
         code, obj = explain(store, a.once[0], int(a.once[1]))
@@ -1374,9 +1820,13 @@ def main():
     # 코드가 바뀌면 스스로 끝내 systemd(Restart=always)가 새 코드로 다시 켜게 — 12/10(전에는 6시간 기다림)
     me = os.path.abspath(__file__)
     # 12/12: 자산관리사 물어보기(core/wealth/ask_api.py)를 고쳐도 다시 켜지게 — 둘 다 지켜봄
-    mine = [me, os.path.join(os.path.dirname(os.path.dirname(me)), 'wealth', 'ask_api.py'),
+    mine = [me, os.path.join(os.path.dirname(me), 'plan_pub.py'),   # 1/1 「지금 사?」 내보내는 칸(빠져 있어 새 칸이 안 나갔음)
+            os.path.join(os.path.dirname(os.path.dirname(me)), 'wealth', 'ask_api.py'),
+            os.path.join(os.path.dirname(os.path.dirname(me)), 'desk', 'desk.py'),
+            os.path.join(os.path.dirname(os.path.dirname(me)), 'daily', 'say.py'),   # 12/31 Seoks Daily 답
             *(os.path.join(os.path.dirname(os.path.dirname(me)), 'wealth', f) for f in ('book.py', 'diary.py')),   # 12/22 장부 길과 매매 일기도
             os.path.join(os.path.dirname(os.path.dirname(me)), 'workroom', 'order_api.py'),   # 12/18 AI 작업실 길도
+            *(os.path.join(os.path.dirname(os.path.dirname(me)), 'workroom', f) for f in ('live.py', 'watch.py')),   # 12/29 지금 도는 것
             os.path.join(os.path.dirname(os.path.dirname(me)), 'workroom', 'track.py')]   # 12/20 지시 흐름
     try:
         m0 = [os.path.getmtime(f) if os.path.exists(f) else 0 for f in mine]

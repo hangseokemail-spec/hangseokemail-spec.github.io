@@ -13,7 +13,7 @@ cd chart/tools && python3 monthly.py /tmp/chart_px /tmp/chart_month
 ```
 1. **시총 순위 확인**(2026-11-25 선생님 결정: 한 달마다 확인하고 바뀌면 맞춰 바꿈): 나스닥 전 종목 목록으로 미국 상장 시총 상위 100을 다시 뽑는다(ADR 모두 포함, 같은 회사 여러 주식은 하나로, 하루 거래대금 1천만 달러 미만만 제외). 들어온·나간 종목과 순위는 `db/universe_changes.json`(누적)과 `/tmp/chart_month/universe_changes.json`. 빠지고 S&P 500·요청 종목도 아닌 종목은 data/t·data/h 파일을 지운다. 나스닥 목록을 못 받으면 지난 목록 그대로 두고 보고에 적는다.
    그다음 시세 갱신, 20년 다각도 특징값 데이터셋 다시 만들기
-2. 걷어가기 검증(해마다 과거로만 학습 → 다음 해 시험)으로 새 모델 성적 계산 → **채택 규칙**: 기존보다 전체 AUC가 0.003 넘게, 최근 3년 AUC가 0.005 넘게 낮지 않을 때만 교체. 결정은 `db/model_decisions.json`, 이전 모델 정보는 `db/model_history/`
+2. 걷어가기 검증(해마다 과거로만 학습 → 다음 해 시험)으로 새 모델 성적 계산 → **채택 규칙**: 기존보다 전체 AUC가 0.003 넘게, 최근 3년 AUC가 0.005 넘게 낮지 않고, 새 단계 경계로 2023년 이후 판단 수익이 10% 넘게 줄거나 매수 쪽·매도의 비율이 20%p 넘게 달라지지 않을 때만 교체(`monthly.band_change`, 12/24). 못 넘으면 지금 모델과 경계를 함께 두고 이유를 보고서에 적는다. 결정은 `db/model_decisions.json`, 이전 모델 정보는 `db/model_history/`
 3. alphalens로 지표별 예측력(IC) 전체·최근 12개월 → `db/indicator_ic.json` ('요즘 잘 맞는 지표')
 4. 채점 결과로 판정자 A·B·C 가중치 조정(20일 채점 60건 이상일 때만, 0.7~1.3) → `db/weights.json`
 5. OpenAlex에서 지난 확인일 이후 논문 후보 → `/tmp/chart_month/papers_new.json`

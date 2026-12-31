@@ -1,0 +1,54 @@
+{
+ "key": "LEN",
+ "name": "레나",
+ "items": [
+  {
+   "id": "LEN.fy26q4.gm",
+   "v": 12.2,
+   "unit": "%",
+   "asof": "2026-11-30",
+   "pub": "2026-12-16",
+   "label": "레나 주택 매출총이익률, 2026 회계연도 4분기",
+   "kind": "press",
+   "src": {
+    "name": "레나",
+    "doc": "2026 회계연도 4분기 실적 발표",
+    "url": "https://investors.lennar.com/press-releases/2026/12-16-2026-213047809"
+   },
+   "quote": "Gross margins on home sales were $892 million, or 12.2%, in the fourth quarter of 2026",
+   "at": "2026-12-26T20:54+09:00"
+  },
+  {
+   "id": "LEN.fy25q4.gm",
+   "v": 17,
+   "unit": "%",
+   "asof": "2025-11-30",
+   "pub": "2026-12-16",
+   "label": "레나 주택 매출총이익률, 한 해 전 같은 분기",
+   "kind": "press",
+   "src": {
+    "name": "레나",
+    "doc": "2026 회계연도 4분기 실적 발표",
+    "url": "https://investors.lennar.com/press-releases/2026/12-16-2026-213047809"
+   },
+   "quote": "compared to $1.5 billion, or 17.0%, in the fourth quarter of 2025.",
+   "at": "2026-12-26T20:54+09:00"
+  },
+  {
+   "id": "LEN.fy26q4.orders_drop",
+   "v": 20,
+   "unit": "%",
+   "asof": "2026-11-30",
+   "pub": "2026-12-16",
+   "label": "레나 새 주문이 한 해 전보다 준 폭",
+   "kind": "press",
+   "src": {
+    "name": "레나",
+    "doc": "2026 회계연도 4분기 실적 발표",
+    "url": "https://investors.lennar.com/press-releases/2026/12-16-2026-213047809"
+   },
+   "quote": "New orders decreased 20% year over year to 15,954 homes",
+   "at": "2026-12-26T20:54+09:00"
+  }
+ ]
+}

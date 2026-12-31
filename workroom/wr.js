@@ -23,7 +23,7 @@ let VIEW = VIEW0;
 const TOP = 180;
 const Yp = (y, z) => 432 + 0.85 * (y - 432) - Math.sqrt(1 - 0.85 * 0.85) * (z || 0);
 const GATE = { x: 1002, y: Yp(362) };   // 현관 안쪽(새 계정이 나타나는 자리)
-const ROOMS = [['lead', '수면실'], ['meet', '회의실'], ['post', '우편함'], ['research', '리서치실'], ['dev', '개발실'], ['lounge', '거실'], ['waitroom', '대기실'], ['art', '승인실'], ['media', '창작실']].map(([id, name]) => ({ id, name, box: [0, 0, 1, 1], seats: [] }));
+const ROOMS = [['meet', '회의실'], ['post', '우편함'], ['research', '리서치실'], ['dev', '개발실'], ['lounge', '거실'], ['waitroom', '대기실'], ['art', '승인실'], ['media', '창작실']].map(([id, name]) => ({ id, name, box: [0, 0, 1, 1], seats: [] }));
 const RM = Object.fromEntries(ROOMS.map(r => [r.id, r]));
 let HE = null, BLK = [];   // 집 엔진 · 앞을 가리는 가구(화면 상자)
 const FRONT = {};   // 12/21 자리 id → 앉은 친구 앞에 오는 조각(원화 등받이·쿠션 외곽선, house.json front · 지도 화면 px)
@@ -43,7 +43,7 @@ const DECK = [[658, 734], [620, 724], [540, 722]];   // 거실 자리가 다 차
 async function loadHouse() {
   let m = null;
   for (let i = 0; !m; i++) {   // 도면 없이는 걷지 않는다(명세: 직선 점프 금지) — 받을 때까지 다시
-    try { const r = await fetch('house1/house.json?v=7'); if (r.ok) m = await r.json(); } catch (e) { /* 다시 */ }
+    try { const r = await fetch('house1/house.json?v=8'); if (r.ok) m = await r.json(); } catch (e) { /* 다시 */ }
     if (!m) { if (i === 2) toast('집 도면을 다시 받는 중입니다'); await new Promise(f => setTimeout(f, Math.min(8000, 800 * (i + 1)))); }
   }
   HE = HOUSE1.create(m, { top: TOP, garden: window.GARDEN ? GARDEN.footprints() : [] });   // 정원 칸은 걷기 도면에서 막힘
@@ -51,19 +51,20 @@ async function loadHouse() {
   for (const r of ROOMS) {
     const [x0, y0, x1, y1] = m.rooms[r.id].rect;
     r.north = y0 === 176; r.box = [x0, Yp(y0, r.north ? m.wallHeight : 0), x1, Yp(y1)];
+    r.auto = m.seats.filter(q => q.room === r.id).map(q => q.auto || '');   // 저절로 나오는 의자(seats.js)
     r.seats = m.seats.filter(q => q.room === r.id).map(q => { const [fx, fy] = toS(...q.foot), [ax, ay] = toS(...q.approach);
       return [fx, fy, q.face, SPOT[q.id] || q.kind, q.face !== 'S' ? undefined : /서/.test(q.look) ? -1 : /동/.test(q.look) ? 1 : undefined, q.cut, q.face === 'S' ? undefined : [ax - fx, ay - fy], q.lift, q.id]; });   // 7 = 자리별 높이 맞춤(house.json lift, 12/20 떠 있음 3) · 8 = 자리 id
   }
   for (const f of DECK) RM.lounge.seats.push([...toS(...f), 'S', 'deck', 1]);
   for (const q of m.seats) if (q.front) FRONT[q.id] = q.front.flatMap(frontCols);
-  BLK = HE.blocks.map(b => ({ x0: b.rect[0], x1: b.rect[2], y0: Yp(b.rect[1], b.h), y1: Yp(b.rect[3]), chair: b.chair, r: b.rect }));
+  BLK = HE.blocks.map(b => ({ x0: b.rect[0], x1: b.rect[2], y0: Yp(b.rect[1], b.h), y1: Yp(b.rect[3]), chair: b.chair, r: b.rect, id: b.id }));
 }
 const KROOM = { code: 'dev', research: 'research', write: 'dev', art: 'media', archive: 'research', meet: 'meet', deliver: 'lounge', lead: 'meet', school: 'dev', media: 'media', post: 'post', broadcast: 'post' };   // 12/19 방송실 → 우편함(옛 보고 broadcast도 우편함)
 const KNAME = { code: '코드', research: '조사', write: '글', art: '그림', archive: '자료', meet: '회의', deliver: '배달', lead: '나누기', school: '학교', media: '음악·영상', ask: '석스님께 물음', post: '편지·전달', broadcast: '편지·전달' };
 const SNAME = { sleep: '자는 중', work: '일하는 중', meet: '회의 중', rest: '쉬는 중', wait: '답 기다림', deliver: '배달 중', off: '연결 전' };
 const COL = { sleep: 'c-sleep', work: 'c-work', meet: 'c-meet', rest: 'c-rest', wait: 'c-wait', deliver: 'c-deliver', off: 'c-off' };
 const LAMP = {}; let OCC = {};   // 방마다 지금 전등 밝기(0~1) · 실제 선 자리로 센 재실(문·전등이 씀)
-const ORDER_L = ['lead', 'meet', 'research', 'dev', 'lounge', 'waitroom', 'art', 'post', 'media'];
+const ORDER_L = ['meet', 'research', 'dev', 'lounge', 'waitroom', 'art', 'post', 'media'];
 const MCOL = ['#e8775a', '#d9a035', '#7a6ee0', '#3a9bd1', '#4fae7b', '#5b7bd9', '#c85fa0', '#2fa59a', '#8a7c70', '#b5644a', '#6a9a3a', '#d65a5a', '#9a6ad6', '#3a8a9b'];
 const mcol = id => { const i = roster.findIndex(m => m.id === id); return id === 'me' ? '#f2c14e' : MCOL[(i < 0 ? 0 : i) % MCOL.length]; };
 
@@ -95,7 +96,7 @@ function buildMap() {
     const d = el('div', 'tile', { left: x0 + 'px', top: y0 + 'px', width: (x1 - x0) + 'px', height: (y1 - y0) + 'px' });
     d.dataset.room = r.id;
     // 12/19 석스님 "글자는 빛 작용에 영향 받지 않아도 됨" — 방 이름은 빛·어둠 층 위 따로 한 층에 또렷하게
-    const tl = el('div', 'tl', { left: (x0 + (x1 - x0) * ({ dev: .82, art: .82, media: .8, waitroom: .18 }[r.id] || .5)) + 'px', top: (y0 + (r.north ? 1 : 5)) + 'px' }, esc(r.name) + '<em></em>'); tl.dataset.room = r.id; r.tl = tl; map.append(tl);
+    const tl = el('div', 'tl', { left: (x0 + (x1 - x0) * ({ dev: .82, art: .82, media: .8, waitroom: .18 }[r.id] || .5)) + 'px', top: (y0 + (r.north ? 1 : 5)) + 'px' }, esc(r.name) + '<em></em>'); tl.dataset.room = r.id; r.tl = tl; map.append(tl); tl.addEventListener('click', e => { e.stopPropagation(); zoomTo(r.id); });
     d.addEventListener('click', e => { e.stopPropagation(); zoomed === r.id ? openMon(r.id) : zoomTo(r.id); });
     d.addEventListener('mouseenter', () => hov(r.id, true)); d.addEventListener('mouseleave', () => hov(r.id, false));
     r.el = d; map.append(d);
@@ -109,7 +110,7 @@ function buildMap() {
 let zoomed = null;
 function zoomTo(id) {
   if (id && zoomed === id) return;
-  zoomed = id; map.classList.toggle('zoom', !!id);
+  zoomed = id; map.classList.toggle('zoom', !!id); map.dataset.zoom = id || '';
   if (id) {
     const [x0, y0, x1, y1] = RM[id].box, w = x1 - x0, h = y1 - y0, cw = Math.max(w * 1.25, 300), ch = Math.max(h * 1.25, 220);
     VIEW = { x: (x0 + x1) / 2 - cw / 2, y: (y0 + y1) / 2 - ch / 2, w: cw, h: ch };
@@ -272,6 +273,7 @@ function hide(c, x, y, bob, flip) {
   // 12/20 석스님 "의자 위에 둥둥 … 침대 위에도 떠 있고 … 딱 앉아 있게": 자리에 닿아 있을 때 그 자리의 등받이·이불 높이(house.json cut)만큼 아래를 비워 바닥 그림의 등받이·이불이 몸 앞에 오게
   if (c.cut && !c.path.length && c.room && (seated(c) || c.pose === 'sleep') && !(c.sitT > 0)) H.push([-10, SZ - c.cut, SZ + 10, SZ + 20]);
   for (const b of BLK) {
+    if (WRSeats.hid(b.id)) continue;
     if (b.y1 <= y + 1 || b.x1 <= L + 6 || b.x0 >= L + SZ - 6 || b.y0 >= T + SZ) continue;
     if (b.chair && Math.abs(x - (b.x0 + b.x1) / 2) < 21 && Math.abs(y - (b.y1 - 6.8)) < 18 && (c.face && c.face !== 'S' || c.dest?.face !== 'S')) continue;
     H.push([b.x0 - L, b.y0 - T, b.x1 - L, b.y1 - T]);
@@ -315,14 +317,14 @@ function draw(c) {
     : (pose === 'carry' || pose === 'papers') ? -Math.abs(Math.sin(c.t * 9)) * 4 : (pose === 'teach' || pose === 'grade' || pose === 'stretch') ? Math.sin(c.t * 2.4) * 1.5 : 0;
   if (c.m.sprite === 'bird' && c.pose !== 'sleep') {   // 12/21 버드(네이버 AI 에이전트) — 젤리 날개라 늘 떠서 살랑, 몸이 말랑하게 숨 쉼
     const t = c.t, hop = pose === 'walk' || pose === 'run';
-    bob = (hop ? bob * .5 : 0) - 14 + Math.sin(t * 1.8) * 6;
+    bob = hop ? bob * .5 : 0;
     c.hov = bob;
     const sq = 1 + Math.sin(t * 3.6) * 0.05, tilt = Math.sin(t * 1.1) * 5 + (hop ? (pose === 'run' ? -8 : -4) : 0);
     c.sp.style.transform = (flip ? 'scaleX(-1) ' : '') + `rotate(${tilt.toFixed(1)}deg) scale(${(2 - sq).toFixed(3)},${sq.toFixed(3)})`;
   }
   if (c.m.sprite === 'dot' && c.pose !== 'sleep') {   // 12/19 석스님 "dot는 별로 움직임이 없는데" — 로봇은 떠서 둥실·빙글·고개 갸웃
     const t = c.t, hop = pose === 'walk' || pose === 'run';
-    bob = (hop ? bob : 0) - 10 + Math.sin(t * 2.2) * 7 + Math.sin(t * 5.3) * 1.5;   // 늘 바닥에서 떠 있고 크게 오르내림
+    bob = hop ? bob : 0;   // 늘 바닥에서 떠 있고 크게 오르내림
     c.hov = bob;
     const spin = Math.sin(t * 0.9) * 9 + (hop ? (pose === 'run' ? 10 : 5) : 0) + (Math.sin(t * 0.37) > 0.93 ? Math.sin(t * 9) * 14 : 0);   // 가끔 고개를 갸웃
     const sq = 1 + Math.sin(t * 4.4) * 0.04;
@@ -375,7 +377,7 @@ function envTick(dt) {
   for (const c of L) { if (c.el.hidden) { c.zone = null; continue; } const f = toF(c.x, c.y); c.zone = HE.zoneAt(...f); occ[c.zone] = (occ[c.zone] || 0) + 1;
     for (const k of HE.DK) if (HE.inR(HE.m.doors[k].rect, ...f)) on[k] = (on[k] || 0) + 1; }
   OCC = occ; HE.doorTick(dt, occ, on); paintDoors(); lampTick(dt);
-  if ((envT += dt) > .2) { envT = 0; for (const c of L) if (c.zone) { const f = toF(c.x, c.y); c.el.classList.toggle('sunny', OUT.has(c.zone) || POOL.has(HE.key(...f))); c.el.classList.toggle('litch', (LAMP[c.zone] || 0) > .3); } }
+  if ((envT += dt) > .2) { envT = 0; WRSeats.sync(RM, seatUse, $('#ground')); for (const c of L) if (c.zone) { const f = toF(c.x, c.y); c.el.classList.toggle('sunny', OUT.has(c.zone) || POOL.has(HE.key(...f))); c.el.classList.toggle('litch', (LAMP[c.zone] || 0) > .3); } }
 }
 const OUT = new Set(['deck', 'northPath', 'eastPath', 'out']);
 /* 문짝 11장(벽 속으로 미는 미닫이) — 방문은 낮게 자른 벽 높이, 우편함 북문은 벽 높이 그대로 */
@@ -396,7 +398,6 @@ function paintDoors() {
 }
 function tickChar(c, dt) {
   c.t += dt; c.blink -= dt; if (c.blink < -0.1) c.blink = 2.5 + Math.random() * 4;
-  if (c.say > 0 && (c.say -= dt) <= 0) c.bub.textContent = '';
   if (c.wave > 0) { c.wave -= dt; c.pose = 'wave'; draw(c); return; }
   if (c.callT > 0) { c.callT -= dt; c.pose = 'talk'; draw(c); return; }   // 대장 통화 중 — 그 자리에서(걷던 길은 통화 뒤 이어감)
   if (c.ringT > 0) { c.ringT -= dt; draw(c); return; }   // 전화 받는 중 — 울림이 끝나면 일어나 정해진 길로
@@ -452,38 +453,13 @@ function go(c, d) {
   c.el.hidden = false; c.path = pts; if (wasHidden) draw(c);
   c.run = !!d.run && c.room !== d.room; c.room = null; if (!c.standing) c.face = null;
 }
-function seatIn(room, id, want) {
-  const r = RM[room];
-  const pos = i => ({ k: room + ':' + i, x: r.seats[i][0], y: r.seats[i][1], face: r.seats[i][2] || 'S', kind: r.seats[i][3] || '', dir: r.seats[i][4], cut: r.seats[i][5], pull: r.seats[i][6], lift: r.seats[i][7], sid: r.seats[i][8] });
-  if (want) {   // 일에 맞는 자리(피아노·편집 책상·카메라 앞·마이크)가 비어 있으면 그 자리로 옮김
-    const ok = i => r.seats[i][3] === want && (!seatUse[room + ':' + i] || seatUse[room + ':' + i] === id);
-    const i = r.seats.findIndex((x, j) => ok(j) && seatUse[room + ':' + j] === id) >= 0 ? r.seats.findIndex((x, j) => ok(j) && seatUse[room + ':' + j] === id) : r.seats.findIndex((x, j) => ok(j));   // 같은 종류 자리가 여럿이면(승인실 선 자리) 빈 곳 아무 데나
-    if (i >= 0) { for (const k in seatUse) if (seatUse[k] === id) delete seatUse[k]; seatUse[room + ':' + i] = id; return pos(i); }
-  }
-  for (let i = 0; i < r.seats.length; i++) if (seatUse[room + ':' + i] === id) return pos(i);
-  // 12/21 리서치실 넷이 나란한 의자 둘씩에 앉아 뒤 친구가 앞 친구·이름표에 가려 안 보임 → 빈 자리 중 이미 앉은 친구와 가장 먼 자리부터(셋까지는 겹치지 않음)
-  if (room !== 'lounge') { const used = [], free = [];
-    for (let i = 0; i < r.seats.length; i++) (seatUse[room + ':' + i] ? used : free).push(i);
-    if (free.length) {
-      const far = i => used.length ? Math.min(...used.map(j => Math.hypot(r.seats[i][0] - r.seats[j][0], r.seats[i][1] - r.seats[j][1]))) : 0;
-      let b = free[0]; for (const i of free) if (far(i) > far(b) + 0.5) b = i;
-      seatUse[room + ':' + b] = id; return pos(b);
-    } }
-  for (let i = 0; i < r.seats.length; i++) if (!seatUse[room + ':' + i]) { seatUse[room + ':' + i] = id; return pos(i); }   // 거실은 예전처럼 순서대로(소파에 모여 앉음)
-  // 12/19 석스님 "우편함에 있는 애들이 공중에 둥둥" — 자리가 다 차면 상자 아무 데나(책상·벽 위)가 아니라 그림에서 잰 빈 바닥 칸(floor)에만 섬
-  const fs = floorSlots(room);
-  for (let i = 0; i < fs.length; i++) if (seatUse[room + ':f' + i] === id) return { k: room + ':f' + i, x: fs[i][0], y: fs[i][1], face: 'S' };
-  for (let i = 0; i < fs.length; i++) if (!seatUse[room + ':f' + i]) { seatUse[room + ':f' + i] = id; return { k: room + ':f' + i, x: fs[i][0], y: fs[i][1], face: 'S' }; }
-  const q = queueSlots(room), n = Object.keys(seatUse).filter(k => k.startsWith(room + ':q')).length, j = Math.min(n, q.length - 1);   // 그래도 꽉 차면 문 밖 복도에 줄을 섬
-  if (!seatUse[room + ':q' + j]) seatUse[room + ':q' + j] = id;
-  return { k: room + ':q' + j, x: q[j][0], y: q[j][1], face: 'S' };
-}
+function seatIn(room, id, want, not) { return WRSeats.pick({ RM, HE, seatUse, floorSlots, queueSlots }, room, id, want, not); }   // 한 자리에 하나, 넘치면 가구가 나오거나 거실로(seats.js)
 const _fs = {};
 function floorSlots(room) {   // 자리가 다 차면 서는 빈 바닥 칸(걷기 도면에서) — 자리·접근점·문 앞·편지 받는 곳과 떨어지게
   if (_fs[room]) return _fs[room];
   const m = HE.m, [x0, y0, x1, y1] = m.rooms[room].rect, out = [];
   const keep = [...m.seats.filter(s => s.room === room).flatMap(s => [s.foot, s.approach]), ...Object.values(m.doors).flatMap(d => [d.inside, d.outside]), ...(room === 'post' ? [...m.pickup, ...m.routes.courier] : [])];
-  for (let y = y1 - 10; y > y0; y -= 22) for (let x = x0 + 10; x < x1; x += 22)
+  for (let y = y1 - 10; y > y0; y -= 42) for (let x = x0 + 14; x < x1; x += 38)   // 몸 너비보다 넓게
     if (HE.MASK.person[HE.key(x, y)] && !keep.some(q => Math.hypot(q[0] - x, q[1] - y) < 22)) out.push(toS(x, y));
   return (_fs[room] = out);
 }
@@ -494,15 +470,8 @@ function queueSlots(room) {   // 그래도 꽉 차면 문 밖 복도에 한 줄(
 }
 const roomMid = id => { const b = RM[id].box; return [(b[0] + b[2]) / 2, (b[1] + b[3]) / 2]; };
 // 12/19 석스님 "여러 명일 거면 회의실로, 대장실은 혼자 뭔가 결정할 때만" — 대장실 일인데 분신이 있거나(동시 세션) 분신 자신이면 회의실
-/* 12/20 10:19 석스님 "대장실 대신 수면실 … 계정 한도 채워지면 수면실 들어가서 자는 걸로 … 대장이 뭔가 정할 일이 있다면 회의실에서" —
-   방 id 'lead'는 그대로 두고(도면·카드·그림 이름만 수면실) 자는 중(sleep)만 들어감. 대장의 결정 일(kind lead)은 회의실 */
-function roomOf(c, st) {
-  const r = roomOf0(c, st);
-  if (r !== 'lead' || (st.state || '') === 'sleep') return r;
-  const many = c.m.clone || (st.also || []).some(a => a.why !== '통로 멈춤' && a.state !== 'rest')
-    || (st.state === 'work' && Object.values(chars).some(o => o !== c && o.dest?.room === 'lead' && o.st.state === 'work'));   // 이미 누가 대장실에서 결정 중이면 회의실로
-  return many ? 'meet' : r;
-}
+/* 12/30 07:19 석스님 "수면실을 없애고 대기실을 수면실 역할까지", "대기실에 연산 제한 걸리면 누워있게.. 그게 아니면 의자에 앉아 있게" */
+const roomOf = (c, st) => roomOf0(c, st);
 const GATHER = /결과 ?(줍|모으|모음|모아|취합|수합)|줍기|취합|수합|동료 ?결과|결과 ?종합|교차 ?확인/;
 function roomOf0(c, st) {
   const s = st.state || 'off';
@@ -513,8 +482,8 @@ function roomOf0(c, st) {
   if (s === 'work' && GATHER.test((st.task || '') + ' ' + (st.project || ''))) return 'meet';   // 동료 결과 모으기(줍기·취합)는 여럿 일 — 회의실(12/19 점검 ② ④)
   if (s === 'work' && /협의체/.test((st.task || '') + ' ' + (st.project || ''))) return 'meet';   // 12/19 점검 ④: 일하는 중이라도 협의체는 회의실
   if (s === 'work' && /찾기|리포트 ?읽|조사/.test(st.task || '')) return 'research';   // 찾기·리포트 읽기·조사는 리서치실
-  if (s === 'work') return st.kind === 'lead' ? 'meet' : (KROOM[st.kind] || (c.m.home === 'lead' ? 'meet' : c.m.home) || 'dev');
-  if (s === 'sleep') return 'lead';   // 수면실 — 사용량 한도로 자는 계정(서버가 state sleep으로 줌)
+  if (s === 'work') return st.kind === 'lead' ? 'meet' : (KROOM[st.kind] || (RM[c.m.home] ? c.m.home : 'meet') || 'dev');
+  if (limSleep(st)) return 'waitroom';   // 연산 제한에 걸린 AI는 대기실 침대. 제한인지 모르면 눕히지 않음
   if (s === 'meet') return 'meet';
   if (s === 'wait') return 'waitroom';   // 12/19 석스님 — 답 기다림은 대기실
   if (s === 'deliver') return 'lounge';   // 12/19 석스님 '입구·창구 빼고' — 배달(끝낸 뒤)은 휴게실로
@@ -534,7 +503,7 @@ function fx(c, prev, st, room) {
     else { courierBring(c); c.viaPost = true; }   // 대장 아닌 동료끼리·바깥 편지는 배달원이 종이 편지로 우편실 북쪽 문(12/19) — 선 없음
     c.carry = 'papers';
   }
-  if (doneW && c.room && RM[c.room] && st.state !== 'off') burst(...roomMid(c.room), 14);
+  if (doneW && c.room && RM[c.room] && st.state !== 'off') roomDone(c.room);
   if (startW && prev.state === 'wait') emote(c, 'phew'); else if (startW) c.cheer = true;   // 화이팅은 자리에 앉은 뒤
   if (st.state === 'wait' && prev.state && prev.state !== 'wait') emote(c, 'stuck');
   if (doneW && st.state !== 'off') { const t = performance.now() / 1000; c.dones = (c.dones || []).filter(x => t - x < 7200).concat(t); emote(c, c.dones.length >= 3 ? 'party' : 'proud'); }
@@ -548,7 +517,7 @@ function fx(c, prev, st, room) {
 const EMO = {
   proud: { seq: [['check', .5], ['joy', 1.3]], ic: '✨', c: '#D97706', fx: 'hop1', why: '일을 잘 끝냄 — 뿌듯' },
   party: { seq: [['joy', .8], ['dance', 1.2], ['wave', .6]], ic: '🎉', c: '#DB2777', fx: 'hop2', why: '연달아 끝냄 — 신바람', burst: 8 },
-  cheer: { seq: [['stretch', .6], ['point', .8]], ic: '💪', c: '#EA580C', fx: 'pump', why: '일 시작 — 으쌰 화이팅' },
+  cheer: { seq: [['stretch', .6], ['point', .8]], ic: '💪', c: '#EA580C', fx: 'pump', why: '일 시작 — 으쌰 파이팅' },
   stuck: { seq: [['think', 1.8]], ic: '💦', c: '#0284C7', fx: 'tilt', why: '막힘 — 끙끙' },
   phew:  { seq: [['think', .4], ['stretch', .6], ['nod', .6]], ic: '😮‍💨', c: '#059669', fx: 'hop1', why: '막힘 풀림 — 휴우' },
   night: { seq: [['yawn', .9], ['cocoa', 1.3]], ic: '☕', c: '#7C3AED', fx: '', why: '늦은 밤 일 — 졸려도 집중' },
@@ -571,7 +540,7 @@ function emote(c, kind, force) {
   const e = el('div', 'emo e-' + kind, null, E.ic); e.style.setProperty('--ec', E.c); e.style.setProperty('--el', L + 's'); e.dataset.textfit = 'off'; e.title = E.why;
   c.el.append(e); c.el.classList.add('emo-' + kind);
   setTimeout(() => { e.remove(); c.el.classList.remove('emo-' + kind); }, L * 1000);
-  if (E.burst) setTimeout(() => { if (!c.el.hidden) burst(c.x, c.y - SZ * .6, E.burst); }, 350);
+  
 }
 function emoPose(c) {   // 지금 보여 줄 동작(차례 중 어디인지)
   const E = EMO[c.emo]; let t = c.emoL - c.emoT;
@@ -615,13 +584,7 @@ function phIcon(c, kind, s) {
   const e = el('div', 'ph ' + kind, null, kind === 'call' ? '📱' : '📞'); e.dataset.textfit = 'off';
   c.el.append(e); setTimeout(() => e.remove(), s * 1000);
 }
-function fly(kind, x0, y0, x1, y1) {
-  const f = el('div', 'fly ' + kind, { left: x0 + 'px', top: y0 + 'px' });
-  map.append(f);
-  requestAnimationFrame(() => requestAnimationFrame(() => { f.style.left = x1 + 'px'; f.style.top = y1 + 'px'; f.classList.add('go'); }));
-  setTimeout(() => { f.classList.add('land'); }, 1500);
-  setTimeout(() => f.remove(), 2300);
-}
+/* 지도를 가로지르는 선, 화살표, 날아가는 물건은 그리지 않는다(12/20 "이상한 화살표", 12/30 "이런 이상한 화살표 같은거 생기지 않게 해"). 누가 누구에게 맡겼는지는 왼쪽 「하는 일」과 말풍선이 말한다. look.js가 본다 */
 /* 12/19 석스님 20:44 "1층 주택 … 우편함 북쪽으로 문을 하나 내서 배달원이 편지 가지고 들어와" — 배달원은 북쪽 마당길 끝에서 걸어와 북문으로만 드나든다.
    바깥 편지(시킨 동료가 없는 일감)를 분류대 서쪽에 놓고 → 받을 친구가 우편함에 들러 받아 자기 방으로 간다. 문·길은 house1 엔진(배달원 칸은 북쪽 길·북문·우편함 안만). */
 let courier = null, cq = 0, pickN = 0;
@@ -676,7 +639,7 @@ function paperTick(dt) {
     if (p.st === 'gone') { p.el.classList.add('out'); if ((p.gt = (p.gt || 0) + dt) > .5) { p.el.remove(); PAPERS.splice(i, 1); } continue; }
     const T = paperTarget(p); if (!T) continue;
     const dx = T[0] - p.x, dy = T[1] - p.y, d = Math.hypot(dx, dy), v = (p.st === 'desk' ? 110 : 260) * dt;   // 손에서 책상 묶음으로 놓을 때는 천천히(배달원 손 바로 앞이라 짧게 내려놓음)
-    if (d > .2) paperAt(p, ...(d <= v || ((p.st === 'hand' || p.st === 'bag') && d < 12) ? [T[0], T[1]] : [p.x + dx / d * v, p.y + dy / d * v]));   // 손에 든 종이는 손에 붙어 다님(뛰며 오르내려도 안 처짐)
+    if (d > .2) paperAt(p, ...[T[0], T[1]]);   // 손에 든 종이는 손에 붙어 다님(뛰며 오르내려도 안 처짐)
     p.el.style.zIndex = T[2]; p.el.classList.toggle('held', p.st === 'hand' || p.st === 'bag');
     if (p.st === 'file' && d < .5 && !p.fold) { p.fold = 1; p.el.classList.add('fold'); setTimeout(() => { p.el.remove(); const k = PAPERS.indexOf(p); if (k >= 0) PAPERS.splice(k, 1); FILED[p.room] = (FILED[p.room] || 0) + 1; }, 700); }
   }
@@ -715,8 +678,8 @@ function viaPost(c, d) {
 /* 12/18 아이디어 모음(깃허브 officepals·cubicle·pixtuoid + GPT·네온·그록 협의):
    ① 석스님 손이 필요한 막힘만 오래될수록 크게 — 5분 안 ✋, 20분 안 💧, 그 뒤 💢(방도 붉게 숨 쉼), 보통 답 기다림은 ⏳
    ② 주특기 맞춤 — 그 동료가 잘하는 종류의 일을 하면 이름표에 ✦ (석스님 "각 계정이 잘하는 걸 활용하는 게 포인트") */
-const pipeW = st => st.state === 'wait' && st.why === '통로 멈춤';   // 서버 일감 통로 멈춤 — AI 잘못 아님, 경고 색 안 씀(12/19)
-const sn = st => pipeW(st) ? '통로 대기' : SNAME[st.state || 'off'];
+const pipeW = st => st.state === 'wait' && ['통로 멈춤', '줄 서는 중', '끊김'].includes(st.why);   // 서버 일감 통로 멈춤 — AI 잘못 아님, 경고 색 안 씀(12/19)
+const sn = st => pipeW(st) ? (st.why === '통로 멈춤' ? '통로 대기' : st.why) : SNAME[st.state || 'off'];
 const sc = st => pipeW(st) ? 'c-rest' : COL[st.state || 'off'];
 const waitMin = st => st.state === 'wait' && !pipeW(st) ? Math.max(0, (Date.now() - new Date(st.since || st.last || Date.now())) / 60000) : -1;
 /* 12/19 석스님 "대기실 아스트라·네온은 왜 빡침?" — 답 기다림은 대기실의 보통 상태라 늘 차분한 ⏳(단계 1).
@@ -746,26 +709,27 @@ function apply(id, st, instant) {
   const prev = c.st; c.st = st;
   if (!instant && prev?.state === 'work' && st.state === 'work' && jobKey(prev) === jobKey(st)) { const h = (new Date().getUTCHours() + 9) % 24; if ((h >= 23 || h < 5) && performance.now() / 1000 - (c.nightAt || -9999) > 2700) { c.nightAt = performance.now() / 1000; emote(c, 'night'); } }   // 원주 23~05시 일하는 친구 — 45분에 한 번 하품·코코아
   const room = roomOf(c, st);
-  const spot = mediaSpot(st);
-  const pose = spot ? SPOT_POSE[spot] : poseOf(c, st);
+  const spot = WRSeats.spot(st, limSleep(st)) || mediaSpot(st);
+  const pose = spot && SPOT_POSE[spot] || (st.state === 'sleep' && !limSleep(st) ? 'idle' : poseOf(c, st));   // 눕는 것은 연산 제한뿐
   const wl = waitLv(st);
-  c.el.className = 'ch k-' + (st.state || 'off') + (c.m.clone ? ' clone' : '') + (sel === id ? ' sel' : '') + (dimmed(c) ? ' dim' : '') + (isFit(c) ? ' fit' : '') + (wl ? ' w' + wl : '');
+  c.el.className = 'ch k-' + (st.state || 'off') + (c.m.clone ? ' clone' : '') + (sel === id ? ' sel' : '') + (dimmed(c) ? ' dim' : '') + (isFit(c) ? ' fit' : '') + (wl ? ' w' + wl : '') + ['mini', 'tiny', 'dense', 'goal2'].filter(k => c.el.classList.contains(k)).map(k => ' ' + k).join('');   // 상태를 새로 받을 때 이름이 0.3초쯤 모두 펼쳐졌다 접히지 않게
   c.hand.textContent = handOf(st);
   if (needsMe(c)) c.el.classList.add('me'); if (hasSpare(c)) c.el.classList.add('spare');
-  if (prev && c.dest && c.dest.room === room && c.pending) {   // 12/19 점검 ④: A로 가다 B로 바뀌었다가 다시 A — 남은 B(pending)를 버리고 A 자리를 다시 잡음
+  const at = c.dest && (c.dest.want || c.dest.room);   // 자리가 넘쳐 다른 방에 앉았어도 원래 갈 방으로 견줌
+  if (prev && c.dest && at === room && c.pending) {   // 12/19 점검 ④: A로 가다 B로 바뀌었다가 다시 A — 남은 B(pending)를 버리고 A 자리를 다시 잡음
     c.pending = null;
     if (c.seat && c.seat !== c.dest.k) delete seatUse[c.seat];
     if (c.dest.k && (!seatUse[c.dest.k] || seatUse[c.dest.k] === id)) { seatUse[c.dest.k] = id; c.seat = c.dest.k; } else if (c.dest.k) { go(c, { ...c.dest }); }
     c.spot = spot;
   }
-  if (prev && c.dest && c.dest.room === room && (c.spot || null) === spot) { if (!instant && st.state === 'work' && jobKey(prev) !== jobKey(st)) fx(c, prev, st, room); c.dest.pose = pose; if (!c.path.length) c.pose = pose; if (c.viaPost) { c.viaPost = false; if (!c.path.length) viaPost(c, { ...c.dest }); } return; }
-  if (prev && !instant && c.dest?.pickup && c.dest.after?.room === room && !c.pending && (c.spot || null) === spot) { c.dest.after.pose = pose; return; }   // 편지 받으러 들른 중 — 갈 방이 그대로면 길을 다시 잡지 않음
+  if (prev && c.dest && at === room && (c.spot || null) === spot) { if (!instant && st.state === 'work' && jobKey(prev) !== jobKey(st)) fx(c, prev, st, room); c.dest.pose = pose; if (!c.path.length) c.pose = pose; if (c.viaPost) { c.viaPost = false; if (!c.path.length) viaPost(c, { ...c.dest }); } return; }
+  if (prev && !instant && c.dest?.pickup && (c.dest.after?.want || c.dest.after?.room) === room && !c.pending && (c.spot || null) === spot) { c.dest.after.pose = pose; return; }   // 편지 받으러 들른 중 — 갈 방이 그대로면 길을 다시 잡지 않음
   if (instant) { doorClear(c); c.pending = null; c.sitT = c.holdT = c.mailT = c.retryT = 0; c.standing = false; }
   if (c.seat && (!room || !c.seat.startsWith(room + ':'))) { delete seatUse[c.seat]; c.seat = null; }
   if (!room) { if (instant) { c.path = []; c.el.hidden = true; c.room = null; c.dest = { room: null }; } else go(c, { room: null, x: GATE.x, y: GATE.y }); return; }
   if (!instant && prev) fx(c, prev, st, room);
   const s = seatIn(room === 'desk' ? 'lounge' : room, id, spot); c.seat = s.k; c.spot = spot;
-  const d = { k: s.k, room: room === 'desk' ? 'lounge' : room, x: s.x, y: s.y, face: s.face, cut: s.cut, pull: s.pull, lift: s.lift, sid: s.sid, pose, run: st.state === 'meet' || st.state === 'deliver', dir: s.dir || (s.x > (RM[room]?.box ? (RM[room].box[0] + RM[room].box[2]) / 2 : 0) ? -1 : 1) };
+  const d = { k: s.k, room: s.room, want: room, x: s.x, y: s.y, face: s.face, cut: s.cut, pull: s.pull, lift: s.lift, sid: s.sid, pose, run: st.state === 'meet' || st.state === 'deliver', dir: s.dir || (s.x > (RM[room]?.box ? (RM[room].box[0] + RM[room].box[2]) / 2 : 0) ? -1 : 1) };
   if (instant) { c.path = []; c.dest = d; c.room = d.room; c.x = d.x; c.y = d.y; c.pose = pose; c.dir = d.dir; c.face = d.face; c.pull = d.pull || null; c.lift = d.lift; c.cut = d.cut || 0; c.sid = d.sid; c.el.hidden = false; draw(c); return; }
   if (c.viaPost) { c.viaPost = false; viaPost(c, d); return; }
   go(c, d);
@@ -781,13 +745,14 @@ const NM = id => { const c = chars[id]; if (!c) return id || '?'; return ACC[c.m
 const MK = { opus: '오퍼스', fable: '페이블', sonnet: '소넷', haiku: '하이쿠' };
 const modelKo = v => { const f = String(v || '').toLowerCase().match(/opus|fable|sonnet|haiku/); return f ? MK[f[0]] : ''; };
 /* 12/19 작업실 점검 ② ① 모델을 모르는 줄: 이 기기가 마지막으로 본 그 계정 모델 → 명부 기본 모델(roster model) → '클로드'(거의 안 나옴) */
-const LMK = 'wr-lastmodel-v1', LM = (() => { try { return JSON.parse(localStorage.getItem(LMK) || '{}'); } catch (e) { return {}; } })();
-function noteModel(id, model) { const k = modelKo(model); if (!k || LM[id] === k) return; LM[id] = k; try { localStorage.setItem(LMK, JSON.stringify(LM)); } catch (e) { /* 기억 못 해도 화면은 돎 */ } }
 function labelOf(m, model, i, n) {
   const base = m.base || m.id;
-  if (ACC[base]) return (modelKo(model) || LM[base] || modelKo(chars[base]?.m.model || m.model) || '클로드') + ' ' + ACC[base] + (n > 1 ? i : '');
+  if (ACC[base]) return (modelKo(model) || '클로드') + ' ' + ACC[base] + (n > 1 ? i : '');
   return (chars[base]?.m.name || m.name) + (n > 1 ? ' ' + i : '');
 }
+/* 끝난 분신 지우기: 걸어 나가는 그림은 화면이 보일 때만 돌므로, 지우는 일을 그림에 맡기지 않는다(12/30 석스님 "지금 이만큼이 일하는거 맞아?", 가려진 화면에 139명이 쌓였다) */
+const LEAVE_MS = 20000;
+function dropChar(id) { const k = chars[id]; if (!k) return; if (k.seat) delete seatUse[k.seat]; doorClear(k); k.el.remove(); delete chars[id]; }
 function syncClones(instant) {
   const want = {};
   for (const c of REAL()) {
@@ -815,8 +780,7 @@ function syncClones(instant) {
       k = makeChar({ ...c.m, id: cid, clone: true, base: c.m.id, leader: false });
       if (!instant) { const P = seated(c) ? (c.pull || PULL[c.face] || [0, 0]) : [0, 0]; k.x = c.x + P[0]; k.y = c.y + P[1]; k.room = c.room; }   // 본체 자리에서 갈라져 나감(본체 방 문으로 나가야 벽을 안 뚫음)   // 본체 자리에서 갈라져 나감
     }
-    if (k.dying) { const tg = k.el.querySelector('.tag'); if (tg) tg.style.display = ''; }
-    k.dying = false;
+    k.dying = 0; k.el.classList.remove('dying');
     apply(cid, st, instant);
   }
   // 이름표: 본체가 1번, 분신이 2번부터(한 명뿐이면 번호 없음)
@@ -830,21 +794,23 @@ function syncClones(instant) {
   }
   for (const id of Object.keys(chars)) {
     const k = chars[id];
-    if (!k.m.clone || want[id] || k.dying) continue;
-    k.dying = true;
-    { const tg = k.el.querySelector('.tag'); if (tg) tg.style.display = 'none'; }   // 12/20 석스님 캡처 '오퍼스 B2·B4가 두 번씩': 합치러 걸어가는 분신이 옛 번호를 단 채 새 분신과 겹쳤다 — 떠나는 분신은 이름표 숨김
-    if (instant) { if (k.seat) delete seatUse[k.seat]; doorClear(k); k.el.remove(); delete chars[id]; continue; }
+    if (!k.m.clone || want[id]) continue;
+    if (instant || k.dying && Date.now() - k.dying > LEAVE_MS) { dropChar(id); continue; }   // 걸어 나가다 막혔거나 화면이 멈춰 있던 분신은 시간이 지나면 지운다
+    if (k.dying) continue;
+    k.dying = Date.now();
     // 12/19 석스님 "b3가 문을 통과해서 사라졌어 … 이런 액션 없애고": 그 자리·문에서 지우지 않고 본체 곁까지 걸어가 합쳐짐(본체가 안 보이면 현관 문턱으로 나감)
     const base = chars[k.m.base];
     if (k.seat) { delete seatUse[k.seat]; k.seat = null; }
-    k.st = { state: 'off' }; k.el.className = 'ch k-off clone';
+    k.st = { state: 'off' }; k.el.className = 'ch k-off clone dying';   // 떠나는 분신은 이름표를 숨긴다(wr.css .dying). 옛 번호를 단 채 새 분신과 겹쳐 보이던 것(12/20)
     if (base && !base.el.hidden && !OUT.has(base.zone)) { const P = seated(base) ? (base.pull || PULL[base.face] || [0, 0]) : [0, 0], q = HE.near(toF(base.x + P[0] + 14, base.y + P[1] + 4)); const [x, y] = toS(...(q || HE.m.doors.gate.inside)); go(k, { room: null, merge: true, x, y }); }
     else go(k, { room: null, x: GATE.x, y: GATE.y });
   }
 }
 const dimmed = c => tab !== 'all' && (c.st.project || '') !== tabName();
 const tabName = () => (data?.projects || []).find(p => p.id === tab)?.name;
-const inRoom = id => Object.values(chars).filter(c => c.dest?.room === id);
+/* 방 이름 옆 사람 수는 그 방에 들어온 사람만(가는 중인 친구는 아직 세지 않는다, 디자인팀 12/30). 닿고 떠날 때 바로 바뀌게 프레임마다 보고, 달라질 때만 쓴다 */
+function roomCount() { const n = {}; for (const c of Object.values(chars)) if (c.room && !c.el.hidden && !c.dying) n[c.room] = (n[c.room] || 0) + 1; for (const r of ROOMS) { const t = n[r.id] ? n[r.id] + '명' : ''; if (r.cnt !== t) r.tl.querySelector('em').textContent = r.cnt = t; } }
+const inRoom = id => Object.values(chars).filter(c => c.dest?.room === id && !c.dying);
 
 /* ---------- 방 카드(지도 둘레) ---------- */
 function stLine(c, rich) {
@@ -896,26 +862,77 @@ function fitCards() {
     if (m2 && over(rc)) { rc.querySelector('.rmore').textContent = `+${extra}가지 일 ›`; m2.remove(); for (const fs of [11.5, 11, 10.5, 10, 9.5, 9]) { rc.style.setProperty('--fs', fs + 'px'); if (!over(rc)) break; } }
   }
 }
+// 누른 줄은 조회가 중간에 끼어도 원래 자리로 돌아오게 보관한다. 같은 번호는 누른 순서대로 저장한다.
+const todoEdits = new Map();
+function visibleTodos() {
+  const rows = [...(data?.todo || [])];
+  for (const { x, index, hidden, example } of todoEdits.values()) {
+    if (example !== demo) continue;
+    const i = rows.findIndex(t => t.id === x.id);
+    if (hidden && i >= 0 && rows[i].at === x.at) rows.splice(i, 1);
+    if (!hidden && i < 0) rows.splice(index, 0, x);
+  }
+  return rows;
+}
+async function saveTodo(body) {
+  const r = await fetch('/api/workroom/todo', { method: 'POST', credentials: 'same-origin', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) });
+  const j = await r.json();
+  if (!r.ok || !j.ok) throw new Error(j.error || r.status);
+  return j.stamp;
+}
+function todoDone(id) {
+  const rows = visibleTodos(), index = rows.findIndex(t => t.id === id), x = rows[index];
+  if (!x) return;
+  const prev = todoEdits.get(id), edit = { x, index, hidden: true, example: demo };
+  prev?.bar.remove();
+  todoEdits.set(id, edit);
+  const bar = edit.bar = document.createElement('div');
+  bar.innerHTML = `<span>'<span class="undo-name">${esc(x.t)}</span><span class="undo-end">' 끝냈습니다</span></span><button type="button">되돌리기</button>`;
+  $('#todoUndo').append(bar);
+  const timer = setTimeout(() => bar.remove(), 6000);
+  renderCards();
+  edit.pending = (async () => {
+    if (prev) await prev.pending;
+    try { if (!edit.example) edit.stamp = await saveTodo({ id }); }
+    catch {
+      edit.failed = true;
+      if (edit.undo) return;
+      edit.hidden = false; bar.remove(); renderCards();
+      toast('완료로 표시하지 못했어요');
+    } finally { if (!edit.undo) edit.saved = pollSeq; }
+  })();
+  bar.querySelector('button').onclick = () => {
+    clearTimeout(timer); bar.remove(); edit.undo = true; edit.hidden = false; delete edit.saved; renderCards();
+    edit.pending = edit.pending.then(async () => {
+      try { if (!edit.example && !edit.failed) await saveTodo({ id, undo: true, stamp: edit.stamp }); }
+      catch { edit.hidden = true; renderCards(); toast('되돌리지 못했어요. 다시 확인해 주세요'); }
+    }).finally(() => { edit.saved = pollSeq; });
+  };
+}
+const working = () => Object.values(chars).filter(c => !c.dying && c.st.state === 'work');
 function renderCards() {
-  $('#colL').innerHTML = ORDER_L.map(card).join('');
-  fitCards();
+  { const all = REAL(), jobs = working(), P = (data?.projects || []).flatMap(p => p.steps.map(x => ({ ...x, pj: p.name })));
+    $('#colL').innerHTML = WRMe.html({ data: { ...data, todo: visibleTodos() }, all, jobs, stuck: blockRows(all, P), av, NM, nmOf, esc, dur, answered: ANSWERED, goalOf: id => BOARD.of[id] }); WRMe.fit(); }
   // 12/19 석스님 20:47 "방에 들어가면 방 불이 켜지고.. 거실엔 은은한 조명.. 밤에만.. 낮에는 빛이 들어오니까" — 전등은 lampTick이 실제 선 자리로(일몰~일출, 빈 방 0·재실 55%, 거실 18%·45%)
-  for (const r of ROOMS) { const n = inRoom(r.id).length; r.tl.querySelector('em').textContent = n ? n + '명' : ''; r.el.classList.toggle('hot', tab !== 'all' && inRoom(r.id).some(c => !dimmed(c))); r.el.classList.toggle('dimr', tab !== 'all' && !r.el.classList.contains('hot')); r.el.classList.toggle('alarm', inRoom(r.id).some(c => waitLv(c.st) === 3)); }
+  for (const r of ROOMS) { r.el.classList.toggle('hot', tab !== 'all' && inRoom(r.id).some(c => !dimmed(c))); r.el.classList.toggle('dimr', tab !== 'all' && !r.el.classList.contains('hot')); r.el.classList.toggle('alarm', inRoom(r.id).some(c => waitLv(c.st) === 3)); }
   renderSide();
 }
-/* 막힘 띠(12/18 협의체 — 오르카 stuck 감지): 답 기다림 캐릭터 + 사람이 wait 아닌 막힘 일감. 숫자 카드 '막힘·대기'도 이 줄 수에서만 센다 */
+// 단순 대기와 석스님께 드린 물음은 막힌 것에서 뺀다.
+const blockedWait = c => c.st.state === 'wait' && !needsMe(c) &&
+  ['막힘', '멈춤 의심', '통로 멈춤', '끊김', '무소식', '연결 실패', '안 옴'].includes(c.st.why);
 function blockRows(all, steps) {
   const ago = t => { const m = Math.max(0, (Date.now() - new Date(t)) / 60000); return !t ? '' : m < 60 ? Math.round(m) + '분째' : Math.floor(m / 60) + '시간째'; };
-  const rows = all.filter(c => c.st.state === 'wait').map(c => ({ who: c.m.id, name: nmOf(c), me: needsMe(c), why: c.st.why || (needsMe(c) ? '석스님 손' : '답 기다림'), task: c.st.task || '', note: c.st.waiting_on || '', t: c.st.since || c.st.last }));
+  const rows = all.filter(c => needsMe(c) || blockedWait(c)).map(c => ({ who: c.m.id, name: nmOf(c), me: needsMe(c), why: c.st.why || '석스님 손', task: c.st.task || '', note: c.st.waiting_on || '', t: c.st.since || c.st.last }));
   // 12/20 석스님 "일을 받았고 작업을 하고 있으면 다 잡혀야": 받고 30분 넘게 새 보고가 없는 '작업 중' AI도 같은 빨간 띠로(서버 stale = 분)
-  for (const c of all.filter(c => c.st.state === 'work' && +c.st.stale > 0)) rows.push({ who: c.m.id, name: nmOf(c), me: false, why: '보고 끊김', task: String(c.st.task || '').replace(/^보고 \d+분 없음 — /, ''), note: c.st.stale + '분째 새 보고 없음 — 받은 일이라 하는 중으로 둠', t: c.st.since || c.st.last });
-  for (const x of steps.filter(x => x.s === 'stuck' && !(x.who && chars[x.who] && chars[x.who].st.state === 'wait'))) rows.push({ who: x.who, name: x.who ? NM(x.who) : '?', me: false, why: '멈춤 의심', task: x.t, note: x.pj, t: x.at });
+  for (const c of all.filter(c => c.st.state === 'work' && +c.st.stale > 0)) rows.push({ who: c.m.id, name: nmOf(c), me: false, why: '보고 끊김', task: String(c.st.task || '').replace(/^보고 \d+분 없음 — /, ''), note: c.st.stale + '분째 새 보고 없음 — 받은 일이 있어 하는 중으로 표시', t: c.st.since || c.st.last });
+  const reported = new Set(rows.map(r => r.who));
+  for (const x of steps.filter(x => x.s === 'stuck' && !reported.has(x.who))) rows.push({ who: x.who, name: x.who ? NM(x.who) : '?', me: false, why: '멈춤 의심', task: x.t, note: x.pj, t: x.at });
   // 12/19 석스님 "안 멈췄는데 왜 멈췄다고" — 서버 일감 통로가 통째로 멈춘 것은 AI마다 경고하지 않고 한 줄로(누구 잘못인지 분명히)
   const pr = rows.filter(r => r.why === '통로 멈춤');
   if (pr.length) {
     const lo = data?.pipe?.last_out, lod = lo ? new Date(lo) : null, hm = lod && !isNaN(lod) ? new Intl.DateTimeFormat('ko-KR', { timeZone: 'Asia/Seoul', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', hour12: false }).format(lod) : '';   // 12/19 점검 ④: UTC 문자열도 서울 시각으로
     const n = data?.pipe?.waiting || pr.length;
-    rows.splice(0, rows.length, ...rows.filter(r => r.why !== '통로 멈춤'), { who: 'pipe', name: pr.map(r => r.name).join('·'), me: false, why: '일감 통로 멈춤', task: 'AI 잘못 아님 — 서버 쪽 멈춤', note: `받은 일 ${n}건 대기${hm ? ' · ' + hm + ' 뒤로 결과 없음' : ''} · 살아나면 바로 돎`, t: pr.map(r => r.t).sort()[0] });
+    rows.splice(0, rows.length, ...rows.filter(r => r.why !== '통로 멈춤'), { who: 'pipe', name: pr.map(r => r.name).join('·'), me: false, why: '일감 통로 멈춤', task: 'AI 문제가 아니라 서버가 멈춤', note: `받은 일 ${n}건 대기${hm ? ' · ' + hm + ' 이후로 결과 없음' : ''} · 살아나면 바로 처리`, t: pr.map(r => r.t).sort()[0] });
   }
   rows.sort((a, b) => (b.me - a.me) || String(a.t).localeCompare(String(b.t)));
   const el = $('#blockband');
@@ -923,7 +940,7 @@ function blockRows(all, steps) {
     const hid = bandHidden(), show = rows.filter(r => !hid[bandKey(r)]);
     el.classList.toggle('ok', !show.length);
     el.innerHTML = !show.length ? (rows.length || hid.ok ? '' : '<span class="bdot"></span><b>막힌 것 없음</b>') : show.slice(0, 3).map(r => `<div class="brow${r.me ? ' me' : ''}" data-k="${esc(bandKey(r))}" title="누르면 닫힘"><span class="bdot"></span><b>${esc(r.name)}</b><em>${esc(r.why)}</em><span class="btask">${esc(r.task)}${r.note ? ' · ' + esc(r.note) : ''}</span><time>${esc(ago(r.t))}</time><span class="bx" aria-hidden="true">✕</span></div>`).join('') + (show.length > 3 ? `<div class="bmore" data-k="*">외 ${show.length - 3}건 · 모두 닫기</div>` : '');
-    el.hidden = !el.innerHTML;
+    el.hidden = true;   // 막힌 것은 왼쪽 석스님 자리에 한 번만
     el.dataset.keys = show.map(bandKey).join('\n');
   }
   return rows;
@@ -954,16 +971,15 @@ function renderSide() {
   const P = (data?.projects || []).filter(p => tab === 'all' || p.id === tab);
   const steps = P.flatMap(p => p.steps.map(x => ({ ...x, pj: p.name })));
   const done = steps.filter(x => x.s === 'done').length;
-  const stuck = steps.filter(x => x.s === 'stuck' && !(x.who && chars[x.who] && chars[x.who].st.state === 'wait')).length;   // 사람이 이미 wait이면 두 번 세지 않음(12/18 협의체)
-  const longW = Math.max(0, ...all.map(c => waitMin(c.st)));
-  const band = blockRows(all, steps);
+  const longW = Math.max(0, ...all.filter(blockedWait).map(c => waitMin(c.st)));
+  const band = blockRows(all, steps).filter(r => !r.me);
   $('#nums').innerHTML = [
-    ['w', Object.values(chars).filter(c => c.st.state === 'work' && !c.dying).length, '일하는 자리'],   // 12/19 점검 ② ⑥: 지도에서 일하는 캐릭터 수(분신 포함) — 오른쪽 '진행 일감'(프로젝트 단계 수)과 다른 것
+    ['w', working().length, '일하는 중'],
     ['m', cnt(c => c.st.state === 'meet'), '회의 중'],
     ['r', cnt(c => ['rest', 'sleep'].includes(c.st.state)), '휴게실'],
-    ['x', band.length, band.length && band.every(r => r.who === 'pipe') ? '통로 대기' : longW > 0 ? `막힘 ${longW < 60 ? Math.round(longW) + '분' : Math.floor(longW / 60) + '시간'}` : '막힘·대기'],
-    ['d', `${done}/${steps.length}`, tab === 'all' ? '일감 끝' : '끝'],
-  ].map(([k, n, t]) => `<div class="num ${k}${String(n).length > 4 ? ' long' : ''}${k === 'x' && longW >= 20 ? ' alarm' : ''}"><b>${n}</b><span>${t}</span></div>`).join('');
+    ['x', band.length, '막힘'],
+    ['d', done, '끝난 일'],
+  ].map(([k, n, t]) => `<div class="num ${k}${String(n).length > 3 ? ' long' : ''}${k === 'x' && longW >= 20 ? ' alarm' : ''}"><b>${n}</b><span>${t}</span></div>`).join('');
   const colOf = x => x.s === 'done' ? 3 : (x.s === 'doing' || x.s === 'stuck') ? 2 : x.who ? 1 : 0;
   const K = [[], [], [], []]; steps.forEach(x => K[colOf(x)].push(x));
   K[3].reverse();
@@ -973,17 +989,17 @@ function renderSide() {
   const meBox = `<div class="kme${ME.length ? ' on' : ''}"><h4>${ME.length ? `석스님 손 필요 <span>${ME.length}</span>` : '석스님 손 필요한 일 없음'}</h4>${ME.slice(0, 3).map(c => `<p>${av(c.m)}<b>${esc(nmOf(c))}</b> ${esc(c.st.waiting_on || c.st.task || '')}<s>${dur(c.st.since || c.st.last)}</s></p>`).join('')}</div>`;
   const slim = !K[0].length && !K[1].length;   // GPT: 접수·배정이 0이면 접어서 자리를 비움
   $('#kan').className = 'kan' + (slim ? ' slim' : '');
-  $('#kan').innerHTML = meBox + (slim ? '<div class="kslim">접수 0 · 배정 0 — 새로 들어온 일 없음</div>' : kc(0) + kc(1)) + kc(2) + kc(3);
+  $('#kan').innerHTML = (slim ? '<div class="kslim">접수 0 · 배정 0 — 새로 들어온 일 없음</div>' : kc(0) + kc(1)) + kc(2) + kc(3);
   const mbx = $('#mbox'); if (mbx) { mbx.hidden = !ME.length; mbx.querySelector('b').textContent = ME.length || ''; }
   // 12/20 지시 흐름(flow.js) — 자료가 있으면 '진행·끝' 두 칸 자리를 지시 → 실행 → 결과 판으로
-  const fw = window.WRFlow && !demo ? WRFlow.side({ data, av, NM, esc, chars }) : '';
-  if (fw) { $('#kan').className = 'kan hasflow' + (slim ? ' slim' : ''); $('#kan').innerHTML = meBox + (slim ? '' : kc(0) + kc(1)) + fw; }
+  const fw = window.WRFlow && !demo ? WRFlow.side({ data, av, NM, esc, chars, working: new Set(working().map(c => c.m.base || c.m.id)) }) : '';
+  if (fw) { $('#kan').className = 'kan hasflow' + (slim ? ' slim' : ''); $('#kan').innerHTML = (slim ? '' : kc(0) + kc(1)) + fw; }
   fitKan(); if (fw) WRFlow.fit();
   const ev = mergedEvents().slice(0, 30), off = all.filter(c => (c.st.state || 'off') === 'off');
   $('#tcnt').innerHTML = `${ev.length}줄${off.length ? ` · <a href="#" id="offl">연결 전 ${off.length}명</a>` : ''}`;
   const hm = iso => new Intl.DateTimeFormat('ko-KR', { timeZone: 'Asia/Seoul', hour: '2-digit', minute: '2-digit', hour12: false }).format(new Date(iso));
   renderIdle();
-  $('#talk').innerHTML = ev.length ? ev.map(e => `<div class="tr${e.who === 'me' ? ' me' : e.who === 'lead' ? ' lead' : ''}"><s>${hm(e.at)}</s><span class="dt" style="background:${mcol(e.who)}"></span><span><b>${e.who === 'me' ? '석스님' : esc(NM(e.who))}</b>${esc(e.text)}</span></div>`).join('') : '<div class="rempty">아직 대화가 없습니다</div>';
+  $('#talk').innerHTML = ev.length ? ev.map(e => `<div class="tr${e.who === 'me' ? ' me' : e.who === 'lead' ? ' lead' : ''}"><s>${new Date(e.at).toDateString() === new Date().toDateString() ? hm(e.at) : new Date(e.at).toLocaleDateString('en-US', { month: '2-digit', day: '2-digit', timeZone: 'Asia/Seoul' })}</s><span class="dt" style="background:${mcol(e.who)}"></span><span><b>${e.who === 'me' ? '석스님' : esc(NM(e.who))}</b>${esc(e.text)}</span></div>`).join('') : '<div class="rempty">아직 대화가 없습니다</div>';
   fitTalk();
 }
 function fitTalk() {   // 칸 아래에 줄이 반만 걸리지 않게 온전한 줄까지만 높이를 잡는다(나머지는 밀어서 봄)
@@ -997,15 +1013,18 @@ $('#tcnt').addEventListener('click', e => { if (e.target.id !== 'offl') return; 
 for (const col of ['#colL']) {
   const e = $(col);
   e.addEventListener('click', ev => {
-    const rc = ev.target.closest('.rc'); if (rc && rc.dataset.room) openMon(rc.dataset.room);
+    const k = ev.target.closest('[data-ask]'); if (k) { const a = (data?.asks || []).find(x => x.id === k.dataset.ask); if (a) openAsk(a); return; }
+    const td = ev.target.closest('[data-todone]'); if (td) { ev.preventDefault(); todoDone(td.dataset.todone); return; }
+    const re = ev.target.closest('[data-relay]'); if (re) { WRMe.pick(re.dataset.relay); renderCards(); return; }
+    const rc = ev.target.closest('[data-who]'), c = rc && chars[rc.dataset.who]; if (c && c.room) openMon(c.room, c.m.id);
   });
-  e.addEventListener('mouseover', ev => { const rc = ev.target.closest('.rc'); ROOMS.forEach(r => r.el.classList.toggle('hov', rc?.dataset.room === r.id)); });
+  e.addEventListener('mouseover', ev => { const rc = ev.target.closest('[data-who]'), rm = rc && chars[rc.dataset.who]?.room; ROOMS.forEach(r => r.el.classList.toggle('hov', rm === r.id)); });
   e.addEventListener('mouseleave', () => ROOMS.forEach(r => r.el.classList.remove('hov')));
 }
 
 /* ---------- 방 모니터 ---------- */
 function useBar(st) {
-  const u = st.use; if (!u || u.pct == null) return '사용량 모름 — 계정이 아직 남기지 않음';
+  const u = st.use; if (!u || u.pct == null) return '사용량 모름 — 계정에 아직 기록이 없음';
   return `${Math.round(u.pct)}% 씀${u.label ? ' · ' + esc(u.label) : ''}<div class="ub"><i style="width:${Math.min(100, u.pct)}%"></i></div>`;
 }
 function openMon(id, focus) {
@@ -1016,7 +1035,7 @@ function detail(st) {
   if (st.orders?.length) h += `<details class="dt" open><summary>석스님 명령 ${st.orders.length}건</summary>${st.orders.map(o => `<div class="od"><s>${ago(o.at)}${o.project ? ' · ' + esc(o.project) : ''}${o.state ? ' · ' + esc(o.state) : ''}</s>${esc(o.text)}</div>`).join('')}</details>`;
   if (st.ask) h += `<details class="dt"${st.state === 'work' || st.state === 'wait' ? ' open' : ''}><summary>받은 지시${st.asker ? ' — ' + esc(st.asker) + '에게서' : ''}</summary><div class="tx">${esc(st.ask)}</div></details>`;
   if (st.doing) h += `<details class="dt" open><summary>지금 하는 중</summary><div class="tx">${esc(st.doing)}</div></details>`;
-  if (st.result) h += `<details class="dt"><summary>내놓은 결과 앞부분</summary><div class="tx">${esc(st.result)}</div></details>`;
+  if (st.result) h += `<details class="dt"><summary>결과 앞부분</summary><div class="tx">${esc(st.result)}</div></details>`;
   return h;
 }
 function renderMon() {
@@ -1025,7 +1044,7 @@ function renderMon() {
   $('#monpic').style.backgroundImage = `url(img/top/${r.id}.webp?v=3)`;
   $('#monh').textContent = r.name;
   const w = occ.filter(c => c.st.state === 'work').length;
-  $('#monsub').textContent = occ.length ? `${occ.length}명 · 일하는 ${w}명${occ.some(c => c.path.length) ? ' · 오는 중 있음' : ''}` : '지금 비어 있습니다';
+  $('#monsub').textContent = occ.length ? `${occ.length}명 · 일하는 ${w}명${occ.some(c => c.path.length) ? ' · 오는 동료 있음' : ''}` : '지금 비어 있습니다';
   $('#mstage').style.backgroundImage = `url(img/room/${r.id}.webp?v=3)`;
   $('#mstage').innerHTML = occ.map((c, i) => {
     const p = poseOf(c, c.st);
@@ -1050,7 +1069,7 @@ function renderMon() {
         ${st.today ? `<dt>오늘</dt><dd>보고 ${st.today.n}줄 · 끝낸 일 ${st.today.done}건</dd>` : ''}
         <dt>연산</dt><dd>${useBar(st)}</dd>
         <dt>근거</dt><dd>${esc(st.src || '시연')}</dd>
-        <dt>깨우는 길</dt><dd>${esc(c.m.wake || '')}</dd>
+        <dt>깨우는 방법</dt><dd>${esc(c.m.wake || '')}</dd>
       </dl>
       ${detail(st)}
       ${steps ? `<div class="stp">${steps}</div>` : ''}
@@ -1117,7 +1136,7 @@ function renderSrc() {
   if (demo) { e.className = 'src demo'; e.textContent = '시연 화면'; return; }
   if (!data) { e.className = 'src'; e.textContent = srcErr ? srcErr + ' · 다시 읽는 중' : '상태 읽는 중'; return; }
   if (srcErr) { e.className = 'src'; e.textContent = `${srcErr} · 마지막 상태 ${ago(data.updated)}`; return; }
-  e.className = 'src real'; e.textContent = `${data.live ? '실시간' : '기록'} · ${ago(data.updated)} · 기록 연결 ${(data.connected || []).length}/${roster.length}`;
+  e.className = 'src real'; e.innerHTML = `${data.live ? '실시간' : '기록'} · ${esc(ago(data.updated))}<span class="cn"> · 기록 연결 ${roster.filter(m => (data.connected || []).includes(m.id)).length}/${roster.length}</span>`;
 }
 
 /* ---------- 명령 칸 — 프로젝트마다 대장(석스님 12/18 06:27) ---------- */
@@ -1131,7 +1150,7 @@ let srvOrders = null;          // 서버가 아는 명령(상태 포함)
 let leadMap = jget(LK);        // 프로젝트 이름 → 대장 id
 function mergedEvents() {
   const mine = (srvOrders || orders()).slice(-6).map(x => ({ at: x.at, who: 'me', text: `명령${x.project ? ' [' + x.project + ']' : ''} → ${chars[x.lead]?.m.name || x.lead_name || '대장'} — ${x.text} (${x.state || (x.via === 'queued' ? '보내는 중' : '접수')})` }));
-  const q = jget(OB).map(x => ({ at: x.at, who: 'me', text: `명령 → ${chars[x.lead]?.m.name || '대장'} — ${x.text} (서버 길 기다리는 중, 자동으로 보냄)` }));
+  const q = jget(OB).map(x => ({ at: x.at, who: 'me', text: `명령 → ${chars[x.lead]?.m.name || '대장'} — ${x.text} (서버 연결을 기다리는 중, 연결되면 자동으로 보냄)` }));
   return [...mine, ...q, ...(data?.events || [])].sort((a, b) => new Date(b.at) - new Date(a.at));
 }
 const projNames = () => (data?.projects || []).map(p => p.name);
@@ -1146,7 +1165,7 @@ function fillTo() {
 }
 function renderLast() {
   const L = srvOrders || orders(), o = L.at(-1), q = jget(OB);
-  if (q.length) { $('#clast').innerHTML = `<b style="color:var(--work)">보내는 중 ${q.length}</b> 서버 길이 켜지면 자동으로`; return; }
+  if (q.length) { $('#clast').innerHTML = `<b style="color:var(--work)">보내는 중 ${q.length}</b> 서버가 연결되면 자동으로`; return; }
   $('#clast').innerHTML = o ? `<b>${esc(o.state || '접수')}</b> ${ago(o.at)} · ${esc(o.text)}` : '';
 }
 async function api(path, body) {
@@ -1199,7 +1218,7 @@ $('#cmd').addEventListener('submit', async e => {
       setTimeout(pullOrders, 70000);
     } catch (err) {
       const q = jget(OB); q.push(body); jset(OB, q);
-      toast('서버 길이 잠깐 안 닿아 이 기기에 담아 뒀어요 — 닿는 대로 자동으로 보냅니다');
+      toast('서버에 잠깐 연결되지 않아 이 기기에 저장해 뒀어요 — 연결되는 대로 자동으로 보냅니다');
     }
   }
   pullOrders(); renderLast(); renderCards();
@@ -1225,10 +1244,9 @@ if (SR && !MONITOR_ONLY) {
 async function getJSON(u) { const r = await fetch(u + (u.includes('?') ? '&' : '?') + 't=' + Date.now(), { cache: 'no-store' }); if (!r.ok) throw new Error(r.status); return r.json(); }
 async function loadState() {
   try { const d = await getJSON(STATE_URLS[LOCAL ? 1 : 0]); if (d && d.members) { srcErr = ''; return d; } srcErr = '상태가 비어 있음'; }
-  catch (e) { srcErr = e.message === '401' ? '잠금이 풀림 — 새로 고쳐 비밀번호를 넣어 주세요' : '서버 답 없음'; }
+  catch (e) { srcErr = e.message === '401' ? '로그인이 풀림' : '서버가 바쁨'; if (e.message === '401' && !LOCAL) door.at('lock'); }
   return null;
 }
-let seenEv = null;
 /* 끝났거나 소식이 끊긴 친구는 곧장 휴게실로(12/18 석스님 "끝나고 거기 남으면 안 됨").
    마지막 소식에서 일 30분(실행기가 지금 돌린다고 한 일은 4시간)·회의 30분·배달 10분·답 기다림 60분이 지나면 쉬는 중. */
 const STALE = { work: 30, meet: 30, deliver: 10, wait: 60 };
@@ -1241,6 +1259,9 @@ function unbreak(o) {
   return o;
 }
 function fresh(st) {
+  if (st.state === 'work' && st.work_until) {
+    return Date.parse(st.work_until) > Date.now() ? st : { ...st, state: 'rest', kind: 'rest', task: '받은 일감의 시한이 지남' };
+  }
   // 12/19 점검 ③ 네온: 일감 통로(req/) 일은 서버가 시한(limit)+10분을 넘기면 '멈춤 의심'으로 바꿔 주므로, 화면은 그 시한까지 일로 둔다(옛: 30분 뒤 거실로)
   const lim = st.state === 'work' && /^일감 통로 req\//.test(st.src || '') ? Math.max(STALE.work, (+st.limit || 0) + 15)
     : st.state === 'work' && st.live && /^실행기/.test(st.src || '') ? 240
@@ -1272,7 +1293,7 @@ function awayIdle(S) {
     const st = S[id];
     if (!st || !(IDLE.includes(st.state) || (st.state === 'off' && liveList(st).length)) || limSleep(st) || !busy.has(POOLOF(id))) continue;   // 본체가 off여도 동시 일이 살아 있으면 분신은 그림
     const who = Object.keys(S).filter(o => o !== id && POOLOF(o) === POOLOF(id) && (BUSY.includes(S[o].state) || liveList(S[o]).length)).map(o => chars[o]?.m.name).filter(Boolean);
-    S[id] = { ...st, state: 'off', away: true, task: '같은 계정' + (who.length ? '(' + who.join('·') + ')' : '') + '이 다른 방에서 일하는 중 — 쉬는 자리에서 빠짐', src: (st.src ? st.src + ' · ' : '') + '같은 계정 묶음 규칙' };
+    S[id] = { ...st, state: 'off', away: true, task: '같은 계정' + (who.length ? '(' + who.join('·') + ')' : '') + '이 다른 방에서 일하는 중 — 휴게실에는 표시하지 않음', src: (st.src ? st.src + ' · ' : '') + '같은 계정 묶음 규칙' };
   }
 }
 function applyData(d, instant) {
@@ -1284,23 +1305,22 @@ function applyData(d, instant) {
   for (const e of d.events || []) if (e.who === 'lead') e.who = 'ca';
   unbreak(d);
   data = d;
-  const evs = d.events || [], key = e => e.at + e.who + e.text;
-  if (seenEv && !instant) evs.filter(e => !seenEv.has(key(e))).slice(0, 3).forEach(e => { const c = chars[e.who]; if (c) { c.bub.textContent = e.text; c.say = 6; } });
-  seenEv = new Set(evs.map(key));
   for (const a of Array.isArray(d.asks) ? d.asks : []) {   // 다른 기기·텔레그램에서 고른 승인도 물은 친구가 반응(방금 2분 안 답만, 처음 열 때는 표시만)
     if (a?.state !== 'answered' || EMO_ASK.has(a.id)) continue;
     if (instant || !a.answered_at || Date.now() - new Date(a.answered_at) > 120000) { EMO_ASK.add(a.id); continue; }
     askEmote(a, a.choice);
   }
   for (const j of d.join || []) addMember(j, false);
-  for (const id in ACC) { const M = d.members?.[id]; noteModel(id, M?.model); for (const a of M?.also || []) noteModel(id, a.model); }
   const S = {};
-  for (const id in chars) if (!chars[id].m.clone) S[id] = d.members?.[id] ? fresh(d.members[id]) : (chars[id].m.wake ? { state: 'rest', task: '대기 — 부르면 바로 옵니다', src: '깨우는 길: ' + chars[id].m.wake } : { state: 'off' });
+  for (const id in chars) if (!chars[id].m.clone) S[id] = d.members?.[id] ? fresh(d.members[id]) : (chars[id].m.wake ? { state: 'rest', task: '대기 — 부르면 바로 옵니다', src: '깨우는 방법: ' + chars[id].m.wake } : { state: 'off' });
   awayIdle(S);
+  for (const a of d.asks || []) if (a.state === 'open' && !ANSWERED.has(a.id) && S[a.who] && IDLE.includes(S[a.who].state)) S[a.who] = { ...S[a.who], state: 'off', away: true, asking: true };   // 쉬는 친구가 물으러 왔으면 몸은 승인실 하나만
+  WRSeats.limits(S, d.usage, liveList);   // 잰 사용량이 0%이고 다시 차는 때가 남은 AI만 제한으로 봄
   for (const id in S) { try { apply(id, S[id], instant); } catch (e) { wrErr(e, id); } }   // 12/21 한 캐릭터 오류가 화면 전체를 멈추지 않게
   try { syncClones(instant); } catch (e) { wrErr(e, '분신'); }
   if (tab !== 'all' && !(d.projects || []).some(p => p.id === tab)) tab = 'all';
-  renderTabs(); renderCards(); renderSrc(); fillTo(); renderBar(); if (monRoom) renderMon();
+  window.WRRail?.set(data?.map);
+  renderTabs(); renderCards(); renderSrc(); window.WRPcs?.render({ links: data?.links, members: data?.members, all: REAL(), av, NM, esc }); fillTo(); renderBar(); if (monRoom) renderMon();
 }
 async function poll(first) {
   if (demo && !autoDemo) return;   // 12/19 점검 ④: 손으로 켠 시연만 조회를 쉼 — 자동 시연(첫 조회 실패) 중에도 실제 자료를 계속 찾음
@@ -1308,8 +1328,12 @@ async function poll(first) {
   const d = await loadState();
   if (seq !== pollSeq) return;   // 늦게 온 옛 응답이 새 상태를 덮지 않게(8초 주기·화면 복귀 조회 겹침)
   if (d && autoDemo) { autoDemo = false; demo = false; clearInterval(demoT); $('#demo').setAttribute('aria-pressed', false); toast('실제 상태가 들어와 시연을 껐어요'); }
-  if (d) { lastReal = d; applyData(d, first); }
-  else if (lastReal) applyData(lastReal, false);   // 상태 길이 끊겨도 무소식 만료는 계속 계산
+  const still = first || document.hidden;   // 가려진 화면은 움직임이 멈추므로 걷기 없이 바로 제자리에
+  if (d) {
+    for (const [id, edit] of todoEdits) if (edit.saved < seq && !edit.bar.isConnected) todoEdits.delete(id);
+    lastReal = d; applyData(d, still);
+  }
+  else if (lastReal) applyData(lastReal, still);   // 상태 길이 끊겨도 무소식 만료는 계속 계산
   else if (first && LOCAL) { setDemo(true, '실제 상태 파일을 아직 못 읽어 시연으로 보여 줍니다'); autoDemo = true; }
   renderSrc();
 }
@@ -1317,8 +1341,8 @@ async function poll(first) {
 /* ---------- 시연 엔진 ---------- */
 const DEMO_P = [
   { id: 'd1', name: '석코노미 12/19호', steps: ['증권가 리포트 모으기', '산업 구조 초안', '인뎁스 초안', '숫자 대조', '윤문', '검수', '표지', '발행 잠금'] },
-  { id: 'd2', name: '실적 레이더 갱신', steps: ['새 어닝콜 받기', '문답 나누기', '한국어 풀이', '카드 다시 짓기', '화면 반영'] },
-  { id: 'd3', name: 'AI 작업실 1주차', steps: ['이름표 5개', '상태 장부', '배정 코드', '구독 전용 막기', '화면 잇기', '시험'] },
+  { id: 'd2', name: '실적 레이더 갱신', steps: ['새 어닝콜 받기', '문답 나누기', '한국어 풀이', '카드 다시 만들기', '화면 반영'] },
+  { id: 'd3', name: 'AI 작업실 1주차', steps: ['이름표 5개', '상태 장부', '배정 코드', '구독 전용 막기', '화면 연결', '시험'] },
 ];
 const DK = { d1: ['research', 'write', 'write', 'archive', 'write', 'code', 'art', 'deliver'], d2: ['archive', 'code', 'write', 'code', 'code'], d3: ['code', 'archive', 'code', 'code', 'code', 'research'] };
 const DREPO = { code: [['hangseokemail-spec.github.io', 'core/workroom/dispatch.py'], ['hangseokemail-spec.github.io', 'radar/v2/render.py'], ['seoks-ledger', 'workroom/book.json'], ['hangseokemail-spec.github.io', 'workroom/wr.js']] };
@@ -1404,11 +1428,12 @@ function addMember(j, arrive) {
   const c = makeChar(m);
   if (arrive) {
     c.el.hidden = false; c.x = GATE.x; c.y = GATE.y; c.wave = 1.4; c.room = null;
-    burst(GATE.x, GATE.y - 50);
+    
     setTimeout(() => apply(m.id, { state: 'rest', task: '방금 도착 — 휴게실에서 첫 일 기다림', since: new Date().toISOString(), src: '새 계정 연결' }, false), 50);
   }
   return c;
 }
+function roomDone(id) { const t = RM[id]?.tl; if (!t) return; t.classList.add('did'); clearTimeout(t.did); t.did = setTimeout(() => t.classList.remove('did'), 6000); }
 function burst(x, y, n = 26) {
   const C = ['#e8775a', '#f2c14e', '#4fae7b', '#7a6ee0', '#3a9bd1'];
   for (let i = 0; i < n; i++) {
@@ -1471,7 +1496,7 @@ $('#joinf').addEventListener('submit', e => {
   const kst = new Date(Date.now() + 9 * 3600e3).toISOString().slice(0, 10).replace(/-/g, '');
   const path = `core/workroom/join/${kst}-${id}.json`;
   $('#jgh').href = `https://github.com/hangseokemail-spec/hangseokemail-spec.github.io/new/main?filename=${encodeURIComponent(path)}&value=${encodeURIComponent(JSON.stringify(j, null, 1) + '\n')}`;
-  $('#j2msg').textContent = `${name}가 이 기기에서는 바로 들어왔습니다. 다른 기기와 서버 배정에도 올리려면 아래 단추로 깃허브 새 파일 화면을 열고 'Commit changes'를 한 번 누르세요. 그 뒤 서버가 2분 안에 상태 파일에 넣고, ${$('#jwake').value} 길로 깨웁니다.`;
+  $('#j2msg').textContent = `${name}가 이 기기에서는 바로 들어왔습니다. 다른 기기와 서버 배정에도 반영하려면 아래 단추로 깃허브 새 파일 화면을 열고 'Commit changes'를 한 번 누르세요. 그 뒤 서버가 2분 안에 상태 파일에 넣고, ${$('#jwake').value} 길로 깨웁니다.`;
   setTimeout(() => { $('#modal').hidden = false; $('#step1').hidden = true; $('#step2').hidden = false; }, 2600);
 });
 
@@ -1480,30 +1505,49 @@ function clock() { $('#clock').textContent = new Intl.DateTimeFormat('ko-KR', { 
 let last = performance.now(), cardT = 0, tagT = 0, moving = false;
 /* 12/19 작업실 점검 ② ②: 거실 소파처럼 붙어 앉으면 이름표가 겹쳐 '아스트라 ᄏ로' 네온'처럼 읽힘 — 보이는 이름표끼리 겹치면 위아래로 비켜 놓음(충돌 검사) */
 function untangleTags() {
-  const T = [], R = ROOMS.map(r => r.el?.getBoundingClientRect()).filter(b => b && b.width);
+  const T = [], minis = [], R = ROOMS.map(r => r.el?.getBoundingClientRect()).filter(b => b && b.width);
+  const waitN = Object.values(chars).filter(o => !o.el.hidden && o.room === 'waitroom').length;
   for (const c of Object.values(chars)) {
     if (c.el.hidden) continue;
     const t = c.el.querySelector('.tag');
+    c.el.classList.toggle('mini', (innerWidth < 641 || !WRMe.named(data, c.m.base || c.m.id)) && !c.st.asking && c.st.state !== 'wait' && !!BOARD.of[c.m.id] && (innerWidth < 901 || innerHeight > innerWidth || Object.values(chars).some(o => o !== c && !o.el.hidden && o.room === c.room && o.st.state === 'work')));
+    c.el.classList.toggle('tiny', c.room === 'dev' && c.el.classList.contains('mini') && (innerWidth < 641 || Object.values(chars).filter(o => !o.el.hidden && o.room === 'dev').length > 3));   // 개발실이 붐비면 일 표시를 줄여 서로 겹치지 않게
+    c.el.classList.toggle('dense', innerWidth < 641 && !!c.room && !c.st.asking || c.room === 'waitroom' && waitN > 4);   // 휴대폰 전체 지도에서는 표식이 얼굴을 덮으므로 방 이름의 사람 수만 둠. 방을 누르면 보임. 대기실은 다섯 명부터 어느 화면에서나(이름표가 옆 친구 것으로 읽힘, 디자인팀 12/30)
+    c.el.classList.toggle('goal2', innerWidth < 641 && c.el.classList.contains('mini') && WRMe.named(data, c.m.base || c.m.id));
     if (!t || !t.offsetWidth) continue;   // display:none(쉬는 중 이름표 숨김)은 빼고
+    if (c.el.classList.contains('mini') && !c.el.classList.contains('sel')) { t.style.setProperty('--ty', '0px'); t.style.setProperty('--tx', '0px'); t.dataset.tx = 0; const q = t.getBoundingClientRect(); const e = c.el.getBoundingClientRect(); minis.push({ t, foot: e.bottom, head: { x0: e.left + e.width * .15, x1: e.right - e.width * .15, y0: e.top + e.height * .1, y1: e.top + e.height * .6 }, x0: q.left, x1: q.right, y0: q.top, y1: q.bottom }); continue; }   // 표식만 있는 이름표는 제 머리 위에 둔다
     const r = t.getBoundingClientRect(), k = r.width / t.offsetWidth || 1, ty = parseFloat(t.style.getPropertyValue('--ty')) || 0, tx = parseFloat(t.dataset.tx) || 0, b = c.el.getBoundingClientRect();
     const fx = r.left - tx * k + r.width / 2, fy = b.bottom - b.height * .12;   // 발 자리 → 지금 선 방
-    T.push({ t, k, x0: r.left - tx * k, x1: r.right - tx * k, y0: r.top - ty * k, y1: r.bottom - ty * k, room: R.find(q => fx > q.left && fx < q.right && fy > q.top && fy < q.bottom) });
+    T.push({ t, k, foot: c.path.length ? 0 : b.bottom, x0: r.left - tx * k, x1: r.right - tx * k, y0: r.top - ty * k, y1: r.bottom - ty * k, room: R.find(q => fx > q.left && fx < q.right && fy > q.top && fy < q.bottom) || (!c.path.length && ROOMS.find(q => q.id === (c.room || c.dest?.room))?.el?.getBoundingClientRect()) || undefined });   // 등받이 높은 자리에 앉으면 발이 방 위로 재어져 이름표가 방 밖으로 나가던 것(12/29)
   }
+  { const z = map.getBoundingClientRect().width / map.offsetWidth || 1, ph = innerWidth < 641; for (const r of ROOMS) { const l = r.tl, b = l?.getBoundingClientRect(), q = r.el?.getBoundingClientRect(); if (!b?.width || !q?.width) continue;
+    const m = parseFloat(l.style.marginLeft) || 0, x = r.id === 'media' ? Math.min(0, q.right - (b.right - m * z)) / z : r.id === 'waitroom' ? -(ph ? 17 : 9) / z : r.id === 'lounge' ? -13 : 0, y = r.id === 'dev' ? -(zoomed && ph ? 36 / z : Math.max(9 / z, 10)) : r.id === 'waitroom' ? (ph && !zoomed ? -9 / z : -35) : r.id === 'media' && ph && !zoomed ? (q.bottom + 1 - b.top) / z + (parseFloat(l.style.marginTop) || 0) : r.id === 'lounge' ? -44 : 0;   // 대기실 이름은 침대 위 복도로(자는 얼굴을 덮지 않게), 휴대폰의 창작실 이름은 방 아래 바깥벽으로(앉은 발과 피아노 앞 얼굴을 덮지 않게, 디자인팀 12/30), 거실 이름은 복도와 위쪽 방 사이 벽 위로(걷는 친구 얼굴을 덮지 않게)
+   
+    if (Math.abs(x - m) > .5) l.style.marginLeft = x + 'px'; if (Math.abs(y - (parseFloat(l.style.marginTop) || 0)) > .5) l.style.marginTop = y + 'px'; } }   // 방 이름이 바깥벽에 걸리지 않게, 소파와 책상에 앉은 친구 얼굴을 덮지 않게
   T.sort((a, b) => a.y0 - b.y0 || a.x0 - b.x0);
-  const put = ROOMS.map(r => r.tl?.getBoundingClientRect()).filter(b => b && b.width).map(b => ({ x0: b.left, x1: b.right, y0: b.top, y1: b.bottom })), hit = (a, d, e) => put.some(b => a.x0 + e < b.x1 - 1 && a.x1 + e > b.x0 + 1 && a.y0 + d < b.y1 - 1 && a.y1 + d > b.y0 + 1);
+  const PCS = window.WRPcs?.boxes() || [], lap = (a, b) => a.x0 < b.x1 + 1 && a.x1 > b.x0 - 1 && a.y0 < b.y1 + 1 && a.y1 > b.y0 - 1;
+  /* 컴퓨터 화면의 불을 가리는 일 표시는(켜짐과 꺼짐이 안 보임, 석스님 12/30) 머리 위에서 내려 의자 발치나 옆에 둔다. 화면은 절대 덮지 않고, 얼굴과 다른 표시는 가장 덜 덮는 자리로 */
+  const area = (a, b) => Math.max(0, Math.min(a.x1, b.x1) - Math.max(a.x0, b.x0)) * Math.max(0, Math.min(a.y1, b.y1) - Math.max(a.y0, b.y0)), bad = m => PCS.some(b => lap(m, b));
+  if (minis.some(bad)) { const done = minis.filter(m => !bad(m)), heads = minis.map(m => m.head).concat(ROOMS.map(r => r.tl?.getBoundingClientRect()).filter(b => b?.width).map(b => ({ x0: b.left, x1: b.right, y0: b.top, y1: b.bottom })));
+    for (const m of minis.filter(bad).sort((a, b) => a.x0 - b.x0)) { const h = m.y1 - m.y0, w = m.x1 - m.x0, k = w / m.t.offsetWidth || 1, to = ([x, y]) => ({ x0: m.x0 + x, x1: m.x1 + x, y0: m.y0 + y, y1: m.y1 + y });
+      const cost = v => { const q = to(v); return bad(q) ? 1e9 : heads.concat(done).reduce((n, b) => n + area(q, b) * (b === m.head ? 1 : 3), 0) + (Math.abs(v[0]) * 3 + Math.abs(v[1])) * w * .15; };
+      const v = [m.foot + h * .1, m.foot - h * .2, m.foot - h * .6].flatMap(y => [0, .35, -.35, .7, -.7].map(x => [x * w, y - m.y0])).reduce((a, b) => cost(b) < cost(a) - .5 ? b : a);
+      Object.assign(m, to(v)); done.push(m); m.t.dataset.tx = Math.round(v[0] / k); m.t.style.setProperty('--tx', m.t.dataset.tx + 'px'); m.t.style.setProperty('--ty', Math.round(v[1] / k) + 'px'); } }
+  const put = ROOMS.map(r => r.tl?.getBoundingClientRect()).filter(b => b && b.width).map(b => ({ x0: b.left, x1: b.right, y0: b.top, y1: b.bottom })).concat(minis, PCS), hit = (a, d, e) => put.some(b => a.x0 + e < b.x1 - 1 && a.x1 + e > b.x0 + 1 && a.y0 + d < b.y1 - 1 && a.y1 + d > b.y0 + (b.who === a.t ? b.top : 1));   // 제 머리 위에는 살짝 걸쳐도 된다. 막으면 옆 친구에게 가서 붙었다(12/29)
   // 12/20 dot 검토: 음악·영상실 뮤즈 이름표가 위 대기실에 걸려 그 방 사람처럼 보임 → 이름표는 선 방 안에서만 비켜 남(옆 → 아래 순서), 자리가 없을 때만 예전처럼 위로
   // 12/21 리서치실: 앞 친구 이름표가 뒤 친구 얼굴을 덮어 그 친구가 안 보임 → 다른 친구들 머리(몸 위쪽 55%)도 피할 자리로 넣음
-  for (const c of Object.values(chars)) { if (c.el.hidden || c.path.length || !c.dest || c.dest.room === 'lounge') continue; const b = c.el.getBoundingClientRect(), o = (c.nb || 0) * b.height / SZ; if (b.width) put.push({ x0: b.left + b.width * .15, x1: b.right - b.width * .15, y0: b.top + o, y1: b.top + o + b.height * .55 }); }   // 튀는 몸짓을 뺀 제자리 머리
+  for (const c of Object.values(chars)) { if (c.el.hidden || c.path.length || !c.dest || c.dest.room === 'lounge') continue; const b = c.el.getBoundingClientRect(), o = (c.nb || 0) * b.height / SZ; if (b.width) put.push({ who: c.el.querySelector('.tag'), top: b.height * .14, x0: b.left + b.width * .15, x1: b.right - b.width * .15, y0: b.top + o, y1: b.top + o + b.height * .55 }); }   // 튀는 몸짓을 뺀 제자리 머리
   const inR = (a, d, e) => !a.room || (a.y0 + d > a.room.top - 2 && a.x0 + e > a.room.left - 4 && a.x1 + e < a.room.right + 4);
+  const under = a => { if (!a.foot || !a.room || a.y0 > a.room.top - 2) return null; const w = a.x1 - a.x0, x = Math.max(a.room.left + 2, Math.min(a.x0, a.room.right - w - 2)), v = [a.foot - a.y0, x - a.x0]; return a.foot + a.y1 - a.y0 < a.room.bottom + 2 && !hit(a, ...v) ? v : null; };   // 몸이 방 위로 솟은 자리는 발밑, 방 벽 안쪽에. 캐릭터를 가리지 않는다
   for (const a of T) {
     const px = +a.t.dataset.tx || 0, cost = v => Math.abs(v[0]) + Math.abs(v[1]) * .6 + (v[1] && px && v[1] * px < 0 ? 6 * a.k : 0);   // 좌우로 깜빡이지 않게 지금 쪽을 먼저
     // 12/20 B: 폰·아이패드 거실에 7명 앉으면 후보가 모자라 [0,0]으로 포개졌음 → 후보를 위아래 세 줄·옆 다섯 칸으로 넓히고, 그래도 없으면 덜 겹치는 자리
-    const h = a.y1 - a.y0 + 1, w = a.x1 - a.x0, hw = w / 2 + 13 * a.k, C = [0, -h, h * .7, h * 1.3, -2 * h, h * 2.1, -3 * h].flatMap(d => (d > 0 ? [-hw, hw, -hw - w * .6, hw + w * .6] : [0, -w * .35, w * .35, -w * .7, w * .7, -w * 1.05, w * 1.05]).map(e => [d, e])).sort((p, q) => cost(p) - cost(q));
-    const ovl = (d, e) => put.reduce((s, b) => s + Math.max(0, Math.min(a.x1 + e, b.x1) - Math.max(a.x0 + e, b.x0)) * Math.max(0, Math.min(a.y1 + d, b.y1) - Math.max(a.y0 + d, b.y0)), 0);
+    const h = a.y1 - a.y0 + 1, w = a.x1 - a.x0, hw = w / 2 + 13 * a.k, C = [0, -h, h * .7, h * 1.3, -2 * h, h * 2.1, -3 * h].flatMap(d => (d > 0 ? [-hw, hw, -hw - w * .6, hw + w * .6] : [0, -w * .35, w * .35, -w * .7, w * .7, -w * 1.05, w * 1.05]).map(e => [d, e])).concat(a.room && a.y0 < a.room.top ? [w / 2 + 24 * a.k, -w / 2 - 24 * a.k].map(e => [a.room.top - a.y0 + 2, e]) : []).sort((p, q) => cost(p) - cost(q));   // 몸이 방 위로 솟은 자리는 방 안쪽 옆에
+    const ovl = (d, e) => put.reduce((s, b) => s + Math.max(0, Math.min(a.x1 + e, b.x1) - Math.max(a.x0 + e, b.x0)) * Math.max(0, Math.min(a.y1 + d, b.y1) - Math.max(a.y0 + d, b.y0)) * (b.pc ? 20 : 1), 0);
     const cur = [(parseFloat(a.t.style.getPropertyValue('--ty')) || 0) * a.k, px * a.k], best = C.find(v => inR(a, ...v) && !hit(a, ...v)), better = best && cost(best) < cost(cur) - 1;
     a.t._bt = better ? (a.t._bt || 0) + 1 : 0;   // 더 좋은 자리가 2초(0.3초 × 7번) 이어서 비어 있을 때만 옮김
     const keep = (cur[0] || cur[1]) && inR(a, ...cur) && !hit(a, cur[0], cur[1]) && a.t._bt < 7;   // 지금 자리가 괜찮으면 그대로(이리저리 옮기지 않음)
-    const [d, e] = (keep ? cur : null) || best || [0, -h, -2 * h, h, -3 * h, 2 * h].map(v => [v, 0]).find(v => !hit(a, ...v)) || C.reduce((m, v) => { const o = ovl(...v) + (inR(a, ...v) ? 0 : w * h * .3) + cost(v) * .01; return o < m[1] ? [v, o] : m; }, [[0, 0], Infinity])[0];
+    const [d, e] = under(a) || (keep ? cur : null) || best || [0, -h, -2 * h, h, -3 * h, 2 * h].map(v => [v, 0]).find(v => !hit(a, ...v)) || C.reduce((m, v) => { const o = ovl(...v) + (inR(a, ...v) ? 0 : w * h * .3) + cost(v) * .01; return o < m[1] ? [v, o] : m; }, [[0, 0], Infinity])[0];
     put.push({ x0: a.x0 + e, x1: a.x1 + e, y0: a.y0 + d, y1: a.y1 + d });
     const v = Math.round(d / a.k) + 'px', u = Math.round(e / a.k);
     if (a.t.style.getPropertyValue('--ty') !== v) a.t.style.setProperty('--ty', v);
@@ -1514,7 +1558,8 @@ function loop(now) {
   const dt = Math.min(.05, (now - last) / 1000); last = now;
   let mv = false;
   envTick(dt); courierTick(dt); fxTick(dt);
-  for (const id in chars) { const c = chars[id]; if (c.path.length) mv = true; try { tickChar(c, dt); } catch (e) { wrErr(e, id); } if (c.dying && c.el.hidden) { doorClear(c); c.el.remove(); delete chars[id]; } }
+  for (const id in chars) { const c = chars[id]; if (c.path.length) mv = true; try { tickChar(c, dt); } catch (e) { wrErr(e, id); } if (c.dying && c.el.hidden) dropChar(id); }
+  roomCount(); WRSay.tick(chars, now);   // 말풍선: 걷는 동안만 한 줄(say.js)
   paperTick(dt);   // 12/20: 사람이 움직인 다음에 종이를 옮김 — 뛰는 친구 손에서 종이가 한 박자 뒤처지던 것
   cardT += dt; tagT += dt;
   if (tagT > .3) { tagT = 0; untangleTags(); }
@@ -1545,7 +1590,7 @@ function bellPaint(on) {   // 12/21 석스님 "좌우로 미는 형식이든 좀
   const b = $('#bell'); if (!b) return;
   b.setAttribute('aria-checked', on); b.classList.toggle('on', on);
   b.querySelector('.ts').textContent = on ? '켜짐' : '꺼짐';
-  b.title = on ? '누르면 이 기기 알림을 끕니다' : '누르면 승인실 질문을 이 기기로 알림';
+  b.title = on ? '누르면 이 기기 알림을 끕니다' : '누르면 승인실 질문을 이 기기로 알려 드립니다';
 }
 async function bellState() {
   const b = $('#bell'); if (!b) return;
@@ -1554,8 +1599,8 @@ async function bellState() {
 }
 async function bellOn() {
   if (LOCAL || demo) return toast('시연 화면에서는 알림을 켜지 않아요');
-  if (!STANDALONE() && /iPad|iPhone|Macintosh/.test(navigator.userAgent) && 'ontouchend' in document) return toast('아이패드는 사파리 공유 단추 → ‘홈 화면에 추가’로 연 작업실에서 켜 주세요');
-  if (!('serviceWorker' in navigator) || !('PushManager' in window)) return toast('이 브라우저는 웹 알림을 못 받아요 — 홈 화면에 추가한 작업실에서 켜 주세요');
+  if (!STANDALONE() && /iPad|iPhone|Macintosh/.test(navigator.userAgent) && 'ontouchend' in document) return toast('아이패드는 사파리 공유 단추 → ‘홈 화면에 추가’로 연 상황실에서 켜 주세요');
+  if (!('serviceWorker' in navigator) || !('PushManager' in window)) return toast('이 브라우저는 웹 알림을 못 받아요 — 홈 화면에 추가한 상황실에서 켜 주세요');
   try {
     const reg = await navigator.serviceWorker.register('/workroom/sw.js', { scope: '/workroom/' });
     const old = await reg.pushManager.getSubscription();
@@ -1599,44 +1644,52 @@ async function start() {
   if (OPENASK) openAskById(OPENASK);
   bellState();
   setInterval(() => poll(false), POLL);
+  setInterval(newPage, 300000);
   pullOrders(); setInterval(pullOrders, 20000);
-  addEventListener('visibilitychange', () => { if (!document.hidden) poll(false); });
+  addEventListener('visibilitychange', () => { if (!document.hidden) { poll(false); newPage(); } });
+}
+/* 열어 둔 화면이 스스로 새 판으로 바뀐다(12/30: 어제 판이 열린 채 새 자료를 잘못 그렸다). 글을 쓰는 중이거나 창이 열려 있으면 다음 차례에 */
+const verOf = h => (h.match(/[\w./-]+\.(?:js|css)\?v=\d+/g) || []).map(x => x.replace(/^.*\/workroom\//, '')).sort().join();
+const MYVER = verOf([...document.querySelectorAll('script[src],link[rel=stylesheet]')].map(e => e.getAttribute('src') || e.getAttribute('href')).join('\n'));
+async function newPage() {
+  if (LOCAL && !window.WRTEST) return;
+  const a = document.activeElement; if (a && /^(INPUT|TEXTAREA)$/.test(a.tagName) && a.value || document.querySelector('.mon:not([hidden]),dialog[open]')) return;
+  try { const r = await fetch(location.pathname, { cache: 'no-store', credentials: 'same-origin' }); if (!r.ok) return; const v = verOf(await r.text()); if (!v || v === MYVER || sessionStorage.getItem('wr-ver') === v) return; sessionStorage.setItem('wr-ver', v); location.reload(); } catch (e) { /* 다음 차례에 */ }
 }
 
+if (window.WRTEST) Object.assign(window, { WRpoll: poll, WRnew: newPage });   // core/workroom/pile_test.js만 쓴다
 /* ---------- 잠금(실적 레이더와 같은 비밀번호·쿠키) ---------- */
-async function gate() {
-  if (LOCAL) return start();
-  let ok = false;
-  try { const r = await fetch('/api/radar/me', { credentials: 'same-origin', cache: 'no-store' }); ok = r.ok && (await r.json()).unlocked; } catch (e) { $('#lockmsg').textContent = '잠금 서버에 닿지 못했어요 — 잠시 뒤 다시 열어 주세요'; }
-  if (ok) return start();
-  $('#lock').hidden = false; setTimeout(() => $('#pw').focus(), 80);
-}
-$('#lockf').addEventListener('submit', async e => {
-  e.preventDefault();
-  const pw = $('#pw').value; if (!pw) return;
-  $('#lockmsg').textContent = '확인 중';
-  try {
-    const r = await fetch('/api/radar/login', { method: 'POST', credentials: 'same-origin', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ pw }) });
-    const j = await r.json().catch(() => ({}));
-    if (r.ok && j.ok) { $('#pw').value = ''; $('#lock').hidden = true; start(); }
-    else $('#lockmsg').textContent = j.error || '비밀번호가 달라요';
-  } catch (err) { $('#lockmsg').textContent = '잠금 서버에 닿지 못했어요'; }
-});
+let opened = false;
+const Door = window.SeoksDoor, door = Door.keep({ open() { $('#pw').value = ''; $('#lock').hidden = true; if (opened) return poll(false); opened = true; start(); }, paint(s, say, busy) {
+  const L = $('#lock'), was = L.hidden || L.classList.contains('busy');
+  L.hidden = false; L.classList.toggle('busy', !!busy);
+  if (busy) $('#lockp').innerHTML = busy; else $('#lockp').textContent = opened ? '로그인이 풀렸습니다.\n비밀번호를 한 번 다시 넣어 주세요.' : '실적 레이더, 자산관리사와 같은 비밀번호입니다.\n한 번 열면 이 기기는 1년 동안 묻지 않습니다.';
+  $('#lockb').textContent = busy ? '지금 다시 열기' : '들어가기'; $('#lockmsg').textContent = say;
+  if (!busy && was) setTimeout(() => $('#pw').focus(), 80);
+} });
+async function gate() { if (LOCAL) return start(); const s = await Door.look(); if (s === 'open') { opened = true; $('#lock').hidden = true; start(); } else door.at(s); }
+$('#lockf').addEventListener('submit', async e => { e.preventDefault(); const b = $('#lockb'); b.disabled = true; await door.push($('#pw').value); b.disabled = false; });
 gate();
 
 /* ---------- 아래 상태 줄: 지금 대장 · 계정별 일 · 원주 날씨와 빛 ---------- */
 function renderBar() {
   const all = REAL(), L = all.find(c => c.m.leader);
-  $('#blead').innerHTML = L ? `${av(L.m)}<b>${esc(NM(L.m.id))}</b><i class="${COL[L.st.state || 'off']}">${SNAME[L.st.state || 'off']}</i>` : '정하지 않음';
+  const status = L && (L.st.asking ? '석스님 답 기다림' : SNAME[L.st.state || 'off']);
   const W = all.filter(c => c.st.state === 'work' && c.st.kind), F = W.filter(isFit);
   const SP = all.filter(hasSpare);
   $('#bfit').innerHTML = (W.length ? `<b>✦ 주특기 맞춤</b> ${F.length}/${W.length}` : '') + (SP.length ? `${W.length ? ' · ' : ''}<b class="sp">⚡ 여유 연산</b> ${SP.map(c => esc(nmOf(c))).join('·')}` : '');
   $('#bfit').title = W.length ? W.map(c => `${nmOf(c)}: ${KNAME[c.st.kind] || c.st.kind}${isFit(c) ? ' ✦' : ' (주특기 ' + (c.m.goodT || '모름') + ')'}`).join('\n') : '';
+  const fuel = window.WRFuel?.strip({ usage: data?.usage, credits: data?.credits, example: data?.usage_example, all, av, NM, leader: L?.m.id, status });
+  if (fuel) $('#bteams').innerHTML = fuel;
+  const merged = !!fuel && !!$('#fuel [data-leader]');
+  $('#bar .bk').hidden = $('#blead').hidden = merged;
+  $('#blead').innerHTML = merged ? '' : L ? `${av(L.m)}<b>${esc(NM(L.m.id))}</b><i class="${L.st.asking ? 'c-wait' : COL[L.st.state || 'off']}">${status}</i>` : '정하지 않음';
+  if (fuel) { WRFuel.fit(); return; }
   const T = [['A', '계정 A'], ['B', '계정 B'], ['구독', '구독 AI'], ['바깥', '바깥 동료']];
   $('#bteams').innerHTML = T.map(([k, n]) => {
     const g = all.filter(c => c.m.team === k); if (!g.length) return '';
-    const w = g.filter(c => ['work', 'meet', 'deliver'].includes(c.st.state)).length, x = g.filter(c => c.st.state === 'wait' && !pipeW(c.st)).length, pw = g.filter(c => pipeW(c.st)).length;
-    return `<span class="bt"><b>${n}</b> ${g.map(c => `<span class="bdot ${COL[c.st.state || 'off']}" title="${esc(nmOf(c))} — ${SNAME[c.st.state || 'off']}"></span>`).join('')} 일 ${w}${x ? ` · 막힘 ${x}` : ''}${pw ? ` · 통로 대기 ${pw}` : ''}</span>`;
+    const w = g.filter(c => ['work', 'meet', 'deliver'].includes(c.st.state)).length, x = g.filter(blockedWait).length, pw = g.filter(c => c.st.state === 'wait').length - x;
+    return `<span class="bt"><b>${n}</b> ${g.map(c => `<span class="bdot ${c.st.asking ? 'c-wait' : COL[c.st.state || 'off']}" title="${esc(nmOf(c))} — ${SNAME[c.st.state || 'off']}"></span>`).join('')} 일 ${w}${x ? ` · 막힘 ${x}` : ''}${pw ? ` · 대기 ${pw}` : ''}</span>`;
   }).join('');
 }
 // 원주(37.34, 127.92) 날씨·해 뜨고 지는 시각 → 지도 빛(밤엔 일하는 방만 불이 켜짐), 비·눈 내림
@@ -1814,7 +1867,7 @@ function paintLawn() {   // 마당 잔디: 겨울엔 누런 들잔디, 봄에 �
 }
 /* 12/20 석스님 "꽃이 너무 구려.. 정말 진짜 꽃을 모델로 해서 실물같이" · "실제 마당 정원에 심는 꽃들 화초 들을 기준으로 사진 같은 실사" · "겨울에도 꽃피는 애들 … 군데군데 … 눈 오면 그 위에 눈이 덮힌 모습"
    → 코드로 그리던 네모 화단(garden.js)을 빼고, 같은 화단 자리에 철마다 다른 실사 마당 그림(img/house1/season/<철>.webp, 집 안은 그대로)을 날짜(KST)로 바꿔 깐다. 눈은 같은 화단에 눈이 덮인 whole-snow.webp를 쌓인 만큼 겹침(paintShade) */
-const SEASONS = [['late', '02-01'], ['spring', '03-26'], ['early', '05-11'], ['summer', '06-26'], ['autumn', '09-16'], ['winter', '11-21']], SEAV = 2;
+const SEASONS = [['late', '02-01'], ['spring', '03-26'], ['early', '05-11'], ['summer', '06-26'], ['autumn', '09-16'], ['winter', '11-21']], SEAV = 3;
 const seasonOf = ms => { const d = new Date(ms + 9 * 3600e3).toISOString().slice(5, 10); let k = 'winter'; for (const [s, from] of SEASONS) if (d >= from) k = s; return k; };
 let SEAK = '';
 function paintSeason(ms) { const k = seasonOf(ms); if (k === SEAK) return; SEAK = k; const u = `img/house1/season/${k}.webp?v=${SEAV}`, im = new Image();

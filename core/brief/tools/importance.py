@@ -426,7 +426,102 @@ def L_src(c, src):
     return a0 / (a0 + b0)
 
 
-def roots_of(c):
+ROOT_DEDUP_FROM = '2026-12-26'   # 12/25 노선도 점검: 같은 원문을 여러 방이 옮기면 방마다 한 뿌리로 세던 것 — 이 판부터 원문 주소로 묶음(평가 기간 나눔: core/thesis/CHANGES.md)
+_SHORT_RE = re.compile(r'^(buly\.kr|bit\.ly|han\.gl|vo\.la|me2\.kr|t\.co|lrl\.kr|url\.kr|naver\.me)/')
+_CLEAN_IDX = {}
+_TRACK_Q = re.compile(r'^(utm_.*|fbclid|gclid|igshid|si|feature|ref|ref_src|from|share|shared|mc_cid|mc_eid|cmpid|ocid|spm|s_cid)$', re.I)
+_TRACK_HOST = {'youtube.com': {'t', 'si', 'feature', 'pp', 'ab_channel'}, 'youtu.be': {'t', 'si', 'feature'}, 'm.youtube.com': {'t', 'si', 'feature', 'pp'}}   # 사이트마다 다른 꼬리표(t는 게시판 글 번호일 수 있어 유튜브만)
+_LIST_Q = {'page', 'p', 'pg', 'q', 'query', 'keyword', 'cat', 'category', 'sort', 'order', 'section', 'sc_section_code', 'tab', 'type', 'limit', 'offset', 'view'}
+_PROMO_SEG = {'join', 'subscribe', 'signup', 'invite', 'login', 'register'}
+_LIST_SEG = {'news', 'list', 'lists', 'index', 'index.html', 'index.htm', 'index.php', 'main', 'home', 'articlelist.html', 'search', 'category', 'section', 'tag', 'tags'}
+
+
+def _clean_idx(window, root=None):
+    """소화 묶기 전 글 색인(digest/clean/<창>/index.json) — 카드 members가 가리키는 글의 원문 주소·방. 없거나 못 읽으면 {}(담아 두지 않음)."""
+    if not window:
+        return {}
+    root = root or os.environ.get('LEDGER_DIR')
+    if not root:
+        return {}
+    p = os.path.abspath(os.path.join(root, 'digest', 'clean', str(window), 'index.json'))
+    try:
+        st = os.stat(p)
+    except OSError:
+        return {}   # 색인이 아직 없을 수 있음 — 빈 값을 담아 두지 않음
+    key = (p, st.st_mtime_ns, st.st_size)   # 파일이 바뀌면 다시 읽음
+    if key not in _CLEAN_IDX:
+        v = _load(p, None)
+        if not isinstance(v, dict) or not v:
+            return {}
+        _CLEAN_IDX[key] = v
+    return _CLEAN_IDX[key]
+
+
+def article_key(url):
+    """원문 주소를 기사 하나의 열쇠로. 호스트만 소문자·www 뺌, 경로 대소문자 그대로, 기사 번호가 든 ?뒤(idxno·v·rcpNo…)는 남기고 추적 꼬리표(utm_ 등)만 뺌.
+    첫 화면·목록 주소·짧은 길·텔레그램·줄인 주소는 None(같은 사이트 다른 글이 묶이지 않게)."""
+    from urllib.parse import urlsplit, parse_qsl, urlencode
+    u = str(url or '').strip()
+    if not u:
+        return None
+    if '://' not in u:
+        u = 'http://' + u
+    try:
+        sp = urlsplit(u)
+    except ValueError:
+        return None
+    host = (sp.hostname or '').lower()
+    if host.startswith('www.'):
+        host = host[4:]
+    path = sp.path.rstrip('/')
+    if not host or host in ('t.me', 'telegram.me', 'telegram.dog') or _SHORT_RE.match(host + '/'):
+        return None   # 텔레그램 방 주소·줄인 주소는 방 기준
+    drop = _TRACK_HOST.get(host, ())
+    q = sorted((k, v) for k, v in parse_qsl(sp.query, keep_blank_values=True) if not _TRACK_Q.match(k) and k not in drop)
+    segs = [x for x in path.split('/') if x]
+    last = segs[-1].lower() if segs else ''
+    if not segs or last in _PROMO_SEG:
+        return None   # 첫 화면·가입·홍보 링크
+    if last in _LIST_SEG and all(k.lower() in _LIST_Q for k, _ in q):
+        return None   # 목록 주소(?page=·?q= 같은 목록용 칸만 있을 때) — news/index.html?mode=view&nid=… 같은 기사는 남김
+    if not q and (len(path.lstrip('/')) <= 3 or (len(segs) == 1 and len(last) <= 15 and not re.search(r'\d', last))):
+        return None   # 짧은 길·섹션 주소(/world 같은)
+    return host + path + ('?' + urlencode(q) if q else '')
+
+
+def member_roots(c, idx):
+    """members 글을 원문 주소로 묶은 독립 뿌리 수 — 기사 열쇠가 없는 글(텔레그램 안 글·줄인 주소·목록)은 (출처 종류, 방)이 한 뿌리.
+    글을 하나라도 못 찾거나, members가 문자열이 아니거나, 방 정보도 주소도 없는 글이 있으면 None(옛 셈)."""
+    ms = c.get('members') or []
+    if not ms or any(not isinstance(m, str) for m in ms):
+        return None
+    mem = [idx.get(m) for m in ms]
+    if any(not isinstance(e, dict) for e in mem):
+        return None   # 일부라도 못 찾으면 옛 셈 그대로(모르는 것을 줄이지 않음)
+    g = set()
+    for e in mem:
+        k = article_key(e.get('url'))
+        if k:
+            g.add('url:' + k)
+        else:
+            ch = e.get('ch') or e.get('pub')
+            if not ch:
+                return None   # 방을 모르면 다른 방 글끼리 합쳐질 수 있음
+            g.add(('ch', e.get('src'), ch))
+    return len(g)
+
+
+def roots_of(c, day=None, idx=None):
+    """독립 뿌리 수. day가 ROOT_DEDUP_FROM 이후면 members를 원문 주소로 묶은 수와 견줘 작은 쪽(옮김 중복만 걷어냄 — 늘리지는 않음)."""
+    n = _roots_raw(c)
+    if day and str(day)[:10] >= ROOT_DEDUP_FROM and not c.get('root'):
+        m = member_roots(c, idx if idx is not None else _clean_idx(c.get('window')))
+        if m is not None and m < n:
+            return max(1, m)
+    return n
+
+
+def _roots_raw(c):
     rs = set()
     for x in c.get('src') or []:
         if isinstance(x, dict):
@@ -698,7 +793,7 @@ def compute_one(ctx, c, day=None):
     parts['P'] = sum(ps) / len(ps) if ps else None
     parts['X'] = X_term(ctx, c, known)
     parts['N'] = N_term(ctx, c)
-    roots = roots_of(c)
+    roots = roots_of(c, day=ctx.date)
     parts['Q'] = Q_term(c, roots)
     parts['R'] = R_term(c, ctx.lines)
     parts['V'] = V_term(c)
@@ -2243,7 +2338,43 @@ def selftest_recall():
 
 
 # ── 시험 ──
+def _selftest_roots():
+    """12/25 노선도 점검 — 같은 원문을 세 방이 옮긴 카드는 뿌리 1(12/26 판부터), 그 전 판은 옛 셈 그대로."""
+    c = {'src': [{'src_key': 'tg:가방'}, {'src_key': 'tg:나방'}, {'src_key': 'tg:다방'}], 'members': ['tg1', 'tg2', 'tg3'], 'window': 'w'}
+    idx = {'tg1': {'src': 'tg', 'ch': '가방', 'url': 'https://www.Reuters.com/world/abc?utm_source=tg&fbclid=9'}, 'tg2': {'src': 'tg', 'ch': '나방', 'url': 'http://reuters.com/world/abc'},
+           'tg3': {'src': 'tg', 'ch': '다방', 'url': 'https://reuters.com/world/abc/'}}
+    assert roots_of(c) == 3 and roots_of(c, day='2026-12-25', idx=idx) == 3, '평가 기간 앞 판은 옛 셈'
+    assert roots_of(c, day='2026-12-26', idx=idx) == 1, '같은 원문 세 방 → 한 뿌리'
+    idx2 = dict(idx, tg3={'src': 'tg', 'ch': '다방', 'url': 'https://t.me/dabang/9'})
+    assert roots_of(c, day='2026-12-26', idx=idx2) == 2, '텔레그램 안 글은 방이 뿌리'
+    idx3 = dict(idx, tg2={'src': 'tg', 'ch': '나방', 'url': 'https://buly.kr/AbC'}, tg3={'src': 'tg', 'ch': '다방', 'url': 'https://bit.ly/Q'})
+    assert roots_of(c, day='2026-12-26', idx=idx3) == 3, '줄인 주소는 묶지 않음'
+    assert roots_of(c, day='2026-12-26', idx={'tg1': idx['tg1']}) == 3, '글을 다 못 찾으면 옛 셈'
+    home = {k: dict(v, url='https://hankyung.com/') for k, v in idx.items()}
+    assert roots_of(c, day='2026-12-26', idx=home) == 3, '사이트 첫 화면 주소는 묶지 않음'
+    assert roots_of(dict(c, src=[{'src_key': 'tg:가방'}]), day='2026-12-26', idx=dict(idx, tg2=idx2['tg3'])) == 1, '늘리지는 않음'
+    # 12/25 아스트라 검토 반영: ?뒤 기사 번호는 남김 · 경로 대소문자 그대로 · 목록 주소·방 모르는 글·문자열 아닌 members는 옛 셈
+    art = {k: dict(v, url=f'https://news.einfomax.co.kr/news/articleView.html?idxno={i}') for i, (k, v) in enumerate(idx.items())}
+    assert roots_of(c, day='2026-12-26', idx=art) == 3, '?뒤 기사 번호가 다르면 다른 기사'
+    yt = {k: dict(v, url='https://youtube.com/watch?v=' + ('aB' if k != 'tg3' else 'Ab')) for k, v in idx.items()}
+    assert roots_of(c, day='2026-12-26', idx=yt) == 2, '?뒤 값 대소문자는 그대로'
+    case = dict(idx, tg2=dict(idx['tg2'], url='http://reuters.com/World/ABC'))
+    assert roots_of(c, day='2026-12-26', idx=case) == 2, '경로 대소문자는 그대로'
+    lst = {k: dict(v, url='https://hankyung.com/news/') for k, v in idx.items()}
+    assert roots_of(c, day='2026-12-26', idx=lst) == 3, '목록 주소는 방 기준'
+    noch = dict(idx2, tg3={'src': 'tg', 'url': 'https://t.me/dabang/9'})
+    assert roots_of(c, day='2026-12-26', idx=noch) == 3, '방을 모르면 옛 셈'
+    assert roots_of(dict(c, members=['tg1', 'tg2', 3]), day='2026-12-26', idx=idx) == 3, '문자열 아닌 members면 옛 셈'
+    assert article_key('https://dart.fss.or.kr/dsaf001/main.do?rcpNo=1') != article_key('https://dart.fss.or.kr/dsaf001/main.do?rcpNo=2')
+    assert article_key('https://forum.x.com/viewtopic.php?t=101') != article_key('https://forum.x.com/viewtopic.php?t=102'), '게시판 t는 글 번호'
+    assert article_key('https://youtube.com/watch?v=aB&t=30') == article_key('https://www.youtube.com/watch?v=aB&si=zz')
+    assert article_key('https://hankyung.com/news?page=1') is None and article_key('https://x.com/search?q=nvda') is None and article_key('https://reuters.com/world') is None
+    assert article_key('https://yakup.com/news/index.html?mode=view&nid=336470') is not None
+    assert article_key('https://telegram.me/growth_semi') is None and article_key('https://muse.ai/join') is None
+
+
 def selftest():
+    _selftest_roots()
     days = [(dt.date(2026, 6, 1) + dt.timedelta(days=i)) for i in range(200)]
     days = [d.isoformat() for d in days if d.weekday() < 5]
     import random

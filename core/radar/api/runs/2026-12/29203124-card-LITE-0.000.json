@@ -1,0 +1,49 @@
+{
+ "at": "2026-12-29T20:31:24+09:00",
+ "app": "radar",
+ "service": "claude_api",
+ "job": "api-card",
+ "target": "2026-11-02-LITE",
+ "usd": 0.0,
+ "sec": 66.7,
+ "tokens_in": 49794,
+ "tokens_out": 2421,
+ "tokens": {
+  "in": 36994,
+  "out": 2421,
+  "cache_write": 0,
+  "cache_read": 12800
+ },
+ "models": [
+  "gpt-6.3-astra"
+ ],
+ "calls": [
+  {
+   "label": "LITE 추출",
+   "model": "gpt-6.3-astra",
+   "in": 14340,
+   "out": 2038,
+   "cache_write": 0,
+   "cache_read": 8192,
+   "usd": 0.0
+  },
+  {
+   "label": "LITE 인용 다시",
+   "model": "gpt-6.3-astra",
+   "in": 13186,
+   "out": 76,
+   "cache_write": 0,
+   "cache_read": 0,
+   "usd": 0.0
+  },
+  {
+   "label": "LITE 병목 판정",
+   "model": "gpt-6.3-astra",
+   "in": 9468,
+   "out": 307,
+   "cache_write": 0,
+   "cache_read": 4608,
+   "usd": 0.0
+  }
+ ]
+}

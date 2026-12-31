@@ -27,7 +27,7 @@ def main():
         req = {'id': 't1-polish', 'to': 'gemini', 'rules': 'polish', 'title': '시험 윤문', 'prompt': '초고를 다듬어라', 'want': 'md', 'model': 'neon'}
 
         # ① agy 주간 한도 바닥 → 제미나이를 돌리지 않고 대체 길
-        R.agy_gem_low = lambda: True
+        R.agy_gem_low = lambda req=None: True
         R.run_gemini = lambda *a, **k: (_ for _ in ()).throw(AssertionError('제미나이를 돌리면 안 됨'))
         R.run_gpt = lambda *a, **k: (_ for _ in ()).throw(AssertionError('GPT를 바로 돌리면 안 됨(일감으로)'))
         res = R._run_one('gemini', None, dict(req), 60)
@@ -38,7 +38,7 @@ def main():
         ok(not os.path.exists(R.CHAT_REQ), '제미나이 채팅으로 안 넘김')
 
         # ② 한도는 남았지만 두 번째 실패 → 대체 길
-        R.agy_gem_low = lambda: False
+        R.agy_gem_low = lambda req=None: False
         R.run_gemini = lambda *a, **k: {'error': 'agy rc=1 fail: 시험', 'why': 'fail'}
         r2 = dict(req, id='t2-polish')
         json.dump({'error': 'x', 'tries': 1}, open(R.err_path('t2-polish', 'gemini'), 'w'))
@@ -58,11 +58,11 @@ def main():
         ok(not R.polish_alt_on(r4), '배치표 깨짐 → 끔')
         ok('다시 쓰지 않는다' in g['prompt'] and g['prompt'].startswith('[GPT 검수'), 'GPT 지시: 검수 머리·꼬리')
         ok(len(R.POLISH_NEW) == 4, '이번 실행이 만든 파일 4개만 기록')
-        # ⑤ 배치표 alt에 gpt가 없는 지금(muse → pickle)도 한도 바닥의 윤문은 GPT로 새지 않고 뮤즈로(12/14·12/22)
+        # ⑤ 배치표 alt에 gpt가 없는 지금(muse → pickle)도 한도 바닥의 윤문은 GPT로 새지 않는다 — 12/27부터 뮤즈 우편함(안 읽음) 대신 제미나이 채팅
         json.dump({'jobs': {'polish': {'alt': 'muse → pickle'}}}, open(R.ROUTING, 'w'))
-        R.agy_gem_low = lambda: True
+        R.agy_gem_low = lambda req=None: True
         res = R._run_one('gemini', None, dict(req, id='t5-polish'), 60)
-        ok(res.get('chat') and res.get('route') == 'muse(윤문)' and os.path.exists(os.path.join(R.MUSE_REQ, 'm-t5-polish.md')), '윤문: GPT 아닌 뮤즈')
+        ok(res.get('chat') and res.get('route') == 'gemchat(윤문)' and os.path.exists(os.path.join(R.CHAT_REQ, 't-t5-polish.md')), '윤문: GPT 아닌 제미나이 채팅')
     print('통과', N)
 
 

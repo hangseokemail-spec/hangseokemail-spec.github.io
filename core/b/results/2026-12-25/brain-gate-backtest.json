@@ -1,0 +1,80 @@
+{
+ "m5_src": "memory/m5.json",
+ "made": "2026-12-25T21:09+09:00",
+ "asof": "2026-12-24",
+ "m5": {
+  "shadow": 0.088,
+  "formal": 0.05
+ },
+ "rows": [
+  {
+   "cfg": "now",
+   "label": "지금(날 3·출처 1·한 갈래 공식 p≤0.05) (중간까지 2026-05-21)",
+   "tests": 11,
+   "single_src_share": 0.909,
+   "passed": 0,
+   "passed_unique": 0,
+   "passed_unique_nonbasket": 0,
+   "complete": false,
+   "passed_basket": 0,
+   "ripe": 0,
+   "follow8w_hit": null,
+   "false_pass_est": 0.0535,
+   "errors": 0,
+   "sec": 525,
+   "lines": []
+  },
+  {
+   "cfg": "days2",
+   "label": "날 2 (중간까지 2026-03-22)",
+   "tests": 11,
+   "single_src_share": 1.0,
+   "passed": 0,
+   "passed_unique": 0,
+   "passed_unique_nonbasket": 0,
+   "complete": false,
+   "passed_basket": 0,
+   "ripe": 0,
+   "follow8w_hit": null,
+   "false_pass_est": 0.05,
+   "errors": 0,
+   "sec": 601,
+   "lines": []
+  },
+  {
+   "cfg": "shadow1",
+   "label": "한 갈래도 그림자 문턱(p≤0.09) (중간까지 2026-05-21)",
+   "tests": 11,
+   "single_src_share": 0.909,
+   "passed": 0,
+   "passed_unique": 0,
+   "passed_unique_nonbasket": 0,
+   "complete": false,
+   "passed_basket": 0,
+   "ripe": 0,
+   "follow8w_hit": null,
+   "false_pass_est": 0.088,
+   "errors": 0,
+   "sec": 606,
+   "lines": []
+  },
+  {
+   "cfg": "nobasket",
+   "label": "지금 + ETF·구성종목 쌍 뺌 (중간까지 2026-04-21)",
+   "tests": 3,
+   "single_src_share": 0.667,
+   "passed": 0,
+   "passed_unique": 0,
+   "passed_unique_nonbasket": 0,
+   "complete": false,
+   "passed_basket": 0,
+   "ripe": 0,
+   "follow8w_hit": null,
+   "false_pass_est": 0.0627,
+   "errors": 0,
+   "sec": 562,
+   "lines": []
+  }
+ ],
+ "recommend": "거짓 통과 5% 안에 드는 완주 조합 없음 — 출처 둘 이상 흔적은 어느 조합이든 그림자 문턱(M5 0.088)이라 섞으면 5%를 넘음. 완주한 조합도 없음"
+}

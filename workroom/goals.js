@@ -30,7 +30,7 @@
     // 12/20 석스님 "그밖의 일 이런식으로 쓰지마 .. 정확하게 뭐하는지 써" — 묶을 프로젝트가 없으면 할 일 글 자체로 목표를 짓고, 할 일도 비었으면 '일 내용 없음'으로 드러냄(보낸 곳 함께)
     const byTask = w => { const t = String(w.task || '').replace(/^(방금 끝냄|끝냄|못 함\(실패\)|끝\(무소식\)|소식 끊김 — 휴게실로 \()\s*—?\s*/, '').replace(/\s+외 \d+건$/, '').split(' — ')[0].trim();
       if (t && !GENERIC.test(t)) { const g = mk(t); g.note = '묶을 프로젝트 없이 온 일 — ' + String(w.task || ''); return g; }
-      const g = mk('일 내용 없음'); g.note = '보고에 할 일이 비어 옴' + (w.src ? ' — 보낸 곳: ' + w.src : w.project ? ' — 프로젝트 칸: ' + w.project : ''); return g; };
+      const g = mk('일 내용 없음'); g.note = '보고에 할 일이 비어 있음' + (w.src ? ' — 보낸 곳: ' + w.src : w.project ? ' — 프로젝트 칸: ' + w.project : ''); return g; };
     const put = (g, w) => { const v = live[g.id] || (live[g.id] = { g, n: 0, t: '' }); v.n++; v.t = v.t || w.task || ''; return v; }, seen = new Set(), steps = [];
     for (const w of works) if (w.key != null) { if (!WORK.includes(w.state)) continue; const v = put(pick(w), w); of[w.key] = v.g.id; seen.add(w.task); } else steps.push(w);
     const fin = []; for (const w of steps) { if (!(now - w.at < 6 * 3600e3)) continue; const g = pick(w); if (w.done) { if (g !== ETC && now - w.at < 600e3) fin.push(g); } else if (!seen.has(w.task)) put(g, w); }

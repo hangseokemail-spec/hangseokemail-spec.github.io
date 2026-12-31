@@ -1,5 +1,7 @@
 # 서버 실행기 `core/runner/` — 깃허브 Actions 대신 아마존 서버가 돌린다
 
+> **처리 순서(12/25 석스님 11:27 "이 컴이 켜 있으면 모든 처리 작업의 1순위는 이 자체 컴이야. 서버는 이 컴이 꺼 있을때만")**: 집 PC → 노트북·학교 PC → 서버. 원본 규칙은 `core/home/README.md` 맨 위 절, 작업마다 판정 `core/home/plan.json`.
+
 > **12/10 석스님**: 서버 메모리를 늘리지 않는다 — 700MB를 넘을 계산·OOM 난 계산·게임 시간의 큰 한 번짜리는 `core/heavy/`(깃허브 Actions)로. Actions는 서버가 멈출 때의 예비이기도 하다(정기 반복은 넣지 않음).
 
 **2026-11-28 선생님 결정(14:36~14:40, 새 판)**: 깃허브는 코드·자료 창고로만 쓴다(Actions·Pages 안 씀). **아마존 서버(3.34.169.45, 서울, 구구탑과 같이 씀)가 시계·계산**, 화면은 Cloudflare(seoks.app), 글·판단은 계정 A Claude 예약. 서버 첫 설치는 구구탑 프로젝트가 한 번 하고, 그 뒤 서버는 **1분마다 허브를 당겨 이 폴더의 `jobs.json`을 읽고 스스로 맞춰 돈다** — 지휘 본부는 작업표만 고친다(클라우드에서 서버 SSH 불가). 주문 O-hq-5(조사)·O-hq-7(실행기). 조사 첫 판·잰 시간: `core/ops/actions-fallback.md`.
@@ -11,6 +13,7 @@
 - **멈춤 막기(12/19 — tick이 상태 잠금을 쥔 채 멈춰 배포가 4시간 선 뒤)**: 원격 확인은 잠금 밖에서 한꺼번에, 작업 하나의 차례 보기는 45초(감시 하나마다 +10초), 전체는 120초를 넘으면 놓고 다음 차례에 이어서. 상태 잠금은 90초만 기다림. 허브 감시는 조종 사본(root/hub)으로 봐서 저장소 잠금이 필요 없음. 아침 창(`server.heavy_guard`)에 시작한 heavy는 30분 넘으면 끊고 21:00 뒤로. 배포가 30분 넘게 밀리면 `deploy-watch`가 hq에 급한 편지. 시험 `python3 core/runner/test_tick_guard.py`. 실행 기록의 `cpu_s`가 작업별 CPU 초(서버 CPU 크레딧을 무엇이 쓰나).
 - **무거운 작업 시각 분산**: `mem_mb` ≥ `server.heavy_mb`(200)인 시각표 작업은 같은 10분 칸에 둘 이상 두지 않는다. 점검 `python3 core/runner/memgrid.py`(겹침 수), 표 `--table`. 11/29에 06:37 배포 → 06:47, TOP100 06:40 → 06:52, Picker 예비 07:30 → 07:45로 옮겨 겹침 6 → 0(발행 사슬 06:30 풍향계·07:00 Paper·07:30 SEOKONOMY·08:30 Bridge와 텔레그램 03:40·유튜브 04:31·레딧 05:30은 그대로 — 그 뒤 배포는 감시 배포가 바로 함).
 - **아침 순서**(06:00~08:45, `server.morning.order`): 풍향계(keys-work) → Picker(chart-daily·flags) → Paper 수집(nd-close·gemini-tasks·collect·research…) → Bridge → 배포. 목록에 없는 작업은 그 뒤. 두 자리 모두 이 순서로 고른다.
+- **화면과 로그인 먼저**(12/30, `server.guard`, `pressure.py`): 서버가 눌려 로그인이 느리면 큰 작업을 새로 시작하지 않고(최대 20분), 도는 작업은 15초 세웠다 15초 돌린다(한 작업에 4분까지, 그만큼 시간 한도도 늘림). 작업 하나가 메모리와 스왑을 800MB(작업 칸 `mem_cap_mb` 먼저) 넘게 쓰면 끊고 21:30에 한 번 다시. 아침 발행 창에는 쉰다. 기록의 `used_mb`·`paused_s`. 시험 `test_pressure.py`. 밤낮 한도도 1250/1400M에서 1000/1200M으로 줄임.
 - **시간대 한도**(`server.mem`, root 도우미 `seoks-memmode`가 1분마다 `seoks.slice`에 건다 — 두 자리 합계): 21:00~13:00 MemoryHigh 1250M / MemoryMax **1400M**, **13:00~21:00(게임 시간) 620M / 700M**. `heavy: true` 작업은 게임 시간에 시작하지 않고 21시 뒤로 미룬다. `not_during`(예 04:20~08:45) 창에는 그 작업을 시작하지 않는다.
 - **메모리 넘침**: 본부 작업 `OOMScoreAdjust=+500`, 게임·Caddy·Nova `-500`(서비스 drop-in + 1분마다 `/proc` 값 확인 — 서비스 파일 본문·재시작 없음). 본부 작업이 OOM으로 죽으면 한 번 다시(게임 시간이면 21시 뒤).
 - **메모리 늘리기**: zram(zstd, 메모리 **50%** — 2GB면 약 1GB, 스왑 순위 100) → 디스크 스왑 2GB(`/swapfile-seoks`, 순위 10), `vm.swappiness=60`·`page-cluster=0`(`server.zram`). 1GB 때는 75%·80. 이미 zram이 켜진 서버는 그대로 두므로 크기를 바꾸려면 `sudo swapoff /dev/zram0 && sudo zramctl --reset /dev/zram0 && sudo /usr/local/sbin/seoks-zram`.
@@ -68,7 +71,7 @@ systemd 타이머 seoks-runner@all.timer(큰 자리)·seoks-runner@light.timer(�
 | `cmd` `finally` | bash 줄들(`set -eo pipefail` 한 스크립트로) · 성공·실패와 상관없이 마지막에 |
 | `env` `env_opt` `env_map` `vars` | 꼭 필요한 비밀값 이름 · 있으면 넣는 이름 · 다른 이름으로 넣기(`GITHUB_TOKEN←GH_TOKEN`) · 비밀 아닌 고정값 |
 | `timeout_min` | 시간 한도(넘으면 묶음째 끔) |
-| `commit` | `{paths, message, always, theirs, checkout, post, message_cmd}` — 바뀐 것만 커밋·올림. message 안 `{kst_date} {kst_hm} {utc} {utc_date} {out:이름|기본}` |
+| `commit` | `{paths, message, always, theirs, checkout, post, message_cmd}` — 바뀐 것만 커밋·올림. 칸이 여럿이면 모두 커밋한 뒤 한 번에 올림(12/24, 시험 `test_commit_push.py`). message 안 `{kst_date} {kst_hm} {utc} {utc_date} {out:이름|기본}` |
 | `min_gap_min` `max_per_day` | 감시·뒤 잇기로 도는 횟수 조절(배포: 5분 간격·하루 30번 + 정시 6번 — 12/1 10→30) |
 | watch 칸의 `gap_min` | 그 감시만 바뀌었을 때의 간격(분). 배포: 화면·코드 5분, 자료만 바뀐 것 30분(12/19). 여러 칸이 밀렸으면 가장 짧은 것 |
 | `own_clone` | 그 작업만 쓰는 저장소 사본을 따로 둠(값은 이름) — 긴 작업이 저장소 잠금을 쥐어도 안 기다림(배포 12/19 · 장부를 쓰는 짧은 중계 넷은 `relay` 한 벌을 함께, 12/22) |

@@ -87,6 +87,16 @@ def is_v3(doc):
         return False
 
 
+def voice_lines(doc):
+    """말투 막음(core/polish/voice.py) — 12/27 석스님 "글에서 말투의 어색함이 너무 많아서 못 읽겠어 … 매번 똑같게 하지 말고"."""
+    try:
+        sys.path.insert(0, os.path.normpath(os.path.join(HERE, '..', '..', 'polish')))
+        import voice
+        return voice.lines(doc), None
+    except Exception as e:  # noqa: BLE001
+        return [], f'말투 검사 못 돎 {type(e).__name__}: {e}'[:200]
+
+
 def check_v3(doc):
     """v3 원고 → check()와 같은 모양 {'ok','errors','warns','stats'}. 실패는 HARD 머리말 '잠금 기준'을 달아 잠금을 막는다."""
     try:
@@ -110,7 +120,22 @@ def check(doc, mode='pre', asof=None):
     if not is_v3(doc):
         return {'ok': False, 'errors': [f"잠금 기준: v3 원고가 아님(v={doc.get('v')!r}) — 석코노미는 v3 원고만 잠근다(core/seokonomy/SPEC.md 2절)"],
                 'warns': [], 'stats': {}}
-    return check_v3(doc)
+    res = check_v3(doc)
+    vs, why = voice_lines(doc)
+    res['stats']['voice'] = len(vs)
+    if why:
+        res['warns'].append(why)
+    # 토요일 제작 끝 검사(--pre)는 막는다. 일요일 06:50 잠금은 손볼 사람이 없는 시각이라 마감이 먼저 — 남은 것은 적어 두고 polish_round.py late가 고친 판으로 올린다
+    (res['errors'] if mode == 'pre' and str(doc.get('date') or '9')[:10] >= '2026-12-27' else res['warns']).extend(vs)
+    try:   # 윤문팀 필수 확인표(12/27 석스님 "윤문팀은 필수적으로 확인하게 하고")
+        import must
+        ms = must.errors('week', str(doc.get('date') or '')[:10] or '0')
+        res['stats']['must'] = len(ms)
+        (res['errors'] if mode == 'pre' else res['warns']).extend(ms)
+    except Exception as e:  # noqa: BLE001
+        res['warns'].append(f'윤문 확인표 검사 못 돎 {type(e).__name__}: {e}'[:200])
+    res['ok'] = not res['errors']
+    return res
 
 
 def save_check(res, sat, reh, wr, now, tag):
@@ -272,6 +297,12 @@ def put_index(sat, doc, now):
     jsave(ip, {'updated': now.isoformat(timespec='minutes'), 'issues': rows})
 
 
+def n3_tool():
+    sys.path.insert(0, os.path.join(os.path.abspath(os.path.join(HERE, '..', '..', '..')), 'core', 'seokonomy', 'tools'))
+    import n3
+    return n3
+
+
 def cmd_move(A, up):
     """unpublish / republish — 전략실 내리기(core/publish/down/seokonomy-<토>.json)대로 목록에서 빼고 호 파일을 core/seokonomy/down/으로(되올리기는 거꾸로).
     core/tools/publish.py down이 부른다. 표시가 없으면(되올리기는 있으면) 아무것도 안 함."""
@@ -288,6 +319,10 @@ def cmd_move(A, up):
         return 1
     os.makedirs(os.path.dirname(b), exist_ok=True)
     os.replace(a, b)
+    if up:
+        print(n3_tool().put(ROOT, sat, doc))
+    else:
+        n3_tool().drop(ROOT, sat)
     put_index(sat, doc if up else None, dt.datetime.now(KST))
     print(f'석코노미 {sat} ' + ('되올림' if up else '내림 — 목록에서 빼고 core/seokonomy/down/으로'))
     return 0
@@ -342,6 +377,7 @@ def cmd_release(A):
         print(f'숫자 대조 건너뜀: {type(e).__name__}: {str(e)[:160]}')
     doc.setdefault('range', doc.get('range') or '')
     jsave(out, doc)
+    print(n3_tool().put(ROOT, sat, doc))   # 새 화면(12/24 석스님 '26일 호부터 새 화면') — 새 글이 없거나 틀리면 옛 화면으로 나간다
     put_index(sat, doc, now)
     gate.log(ROOT, 'seokonomy', sat, '공개')
     sw = switch_card()
@@ -406,16 +442,24 @@ def selftest():
         assert cmd_release(rel) == 0 and not os.path.exists(isp), '멈춤이면 허락이 있어도 안 나감'
         os.remove(stp)
         assert cmd_release(['--date', '2026-12-12', '--now', '2026-12-13T06:30']) == 0 and not os.path.exists(isp), '정시 전에는 안 나감'
+        n3h, n3p = (os.path.join(tmp, 'core', 'seokonomy', *x) for x in (('hold', '2026-12-12', 'n3.json'), ('issues', 'n3', '2026-12-12.json')))
+        new = {'date': '2026-12-05', 'nums': {'dp_n1': '앞 호 값'}, 'tabs': [1], 'issues': [1], 'fore': {'asof': 1}, 'n3': dict(no=d['issue'], must=1, only=1, reports=1, power=1)}
+        jsave(n3h, dict(new, n3=dict(new['n3'], no=99)))
+        assert '싣지 않음' in n3_tool().put(tmp, '2026-12-12', d) and not os.path.exists(n3p), '호가 다르면 새 글을 싣지 않음'
+        jsave(n3h, new)
         assert cmd_release(rel) == 0 and os.path.exists(isp)
+        nw = jload(n3p)
+        assert nw['n3']['deep']['id'] == 'depth' and nw['nums']['dp_n1'] == '앞 호 값', '깊이를 붙이고 앞 호 숫자는 그대로'
+        assert all(k in nw['nums'] for k in n3_tool().TOK.findall(json.dumps(nw['n3']['deep']))), '깊이의 숫자가 모두 있음'
         ixp = os.path.join(tmp, 'core', 'seokonomy', 'issues', 'index.json')
         was = jload(ixp)['issues']
         assert cmd_move(['--date', '2026-12-12'], False) == 1, '전략실 표시가 없으면 안 내림'
         jsave(dnp, {'down': True, 'why': '시험'})
-        assert cmd_move(['--date', '2026-12-12'], False) == 0 and not os.path.exists(isp) and jload(ixp)['issues'] == [], '내리면 목록·파일에서 빠짐'
+        assert cmd_move(['--date', '2026-12-12'], False) == 0 and not os.path.exists(isp) and jload(ixp)['issues'] == [] and not os.path.exists(n3p), '내리면 목록·파일에서 빠짐'
         assert cmd_release(rel) == 0 and not os.path.exists(isp), '내린 판은 다시 안 나감'
         assert issue_no('2026-12-19') == 2, '내린 호도 번호는 차지'
         os.remove(dnp)
-        assert cmd_move(['--date', '2026-12-12'], True) == 0 and os.path.exists(isp) and jload(ixp)['issues'] == was, '표시를 풀면 그대로 되올림'
+        assert cmd_move(['--date', '2026-12-12'], True) == 0 and os.path.exists(isp) and jload(ixp)['issues'] == was and os.path.exists(n3p), '표시를 풀면 그대로 되올림'
         ix = jload(os.path.join(tmp, 'core', 'seokonomy', 'issues', 'index.json'))
         assert (ix['issues'][0]['headline'], ix['issues'][0]['v']) == (d['title'], 3)
         # v3이 아닌 원고는 검사·잠금 모두 막힌다

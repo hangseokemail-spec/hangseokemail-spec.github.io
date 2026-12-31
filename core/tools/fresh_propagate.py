@@ -140,11 +140,14 @@ def brief(date, dry):
         print('시세 풀이 없는 자리(클라우드) — 서버에서만 돈다')
         return 0
     asof = ed.get('asof') or (ed.get('checks') or {}).get('numfill', {}).get('asof_us')
+    import px_gate  # noqa: E402 — 옛 시세 관문과 같은 잣대
     changes, flips = [], []
     for k, n in (ed.get('nums') or {}).items():
         tok = (n or {}).get('tok') or ''
         if not tok or tok.startswith('card:'):
             continue                       # 카드 숫자는 원문 인용 — 풀 값이 아님
+        if (n or {}).get('hold') and px_gate.check({k: n}, asof)[1]:
+            continue                       # '확인 중'으로 비운 칸은 기준일 값이 들어온 뒤에만 채운다
         new, err = numfill.resolve(tok, asof)
         if err or not new or str(new.get('d')) == str(n.get('d')):
             continue
@@ -158,8 +161,24 @@ def brief(date, dry):
             flips.append(row)              # 부호가 뒤집힘 — 글이 '올랐다/내렸다'로 어긋날 수 있음
             continue
         new['tok'] = tok
-        ed['nums'][k] = {**n, **new}
+        ed['nums'][k] = {**{x: v for x, v in n.items() if x not in ('mv', 'hold', 'why')}, **new}
         changes.append(row)
+    nums = ed.get('nums') or {}
+    if not px_gate.pool_late(asof):   # 변화 폭 창(mv)도 풀 최신 값으로 — 거래일이 빠진 계열은 손대지 않음
+        for name in px_gate.pin(nums, asof):
+            changes.append({'key': name, 'tok': name, 'label': (numfill.spec_of(name) or {}).get('label'), 'from': '하루 늦은 값', 'to': '기준일 값',
+                            'asof_from': None, 'asof_to': asof})
+        for k, n in nums.items():
+            if not isinstance(n, dict) or n.get('hold') or not str(n.get('asof') or '').startswith(asof):
+                continue
+            t = {'x': {x: v for x, v in n.items() if x != 'mv'}}
+            numfill.attach_moves(t, asof)
+            px_gate.drop_moves(t, asof)
+            mv = t['x'].get('mv')
+            if mv and mv != n.get('mv'):
+                changes.append({'key': k, 'tok': n.get('tok'), 'label': f"{n.get('label') or n.get('tok')} 변화 폭", 'from': (n.get('mv') or {}).get('d1'), 'to': mv.get('d1'),
+                                'asof_from': n.get('asof'), 'asof_to': n.get('asof')})
+                n['mv'] = mv
     if flips:
         letter(f'브리프 {date} 수치가 부호까지 바뀜 — 수정판 필요',
                '\n'.join(f"- {r['label'] or r['tok']}: {r['from']} → {r['to']} (기준일 {r['asof_from']} → {r['asof_to']})" for r in flips)
@@ -407,14 +426,33 @@ def us_day_expected():
     return d.isoformat()
 
 
+def px_alert(px_gate, want, got):
+    """08:15에도 시세가 옛 종가면 바로 알림 — 텔레그램 한 장(그날 한 번)과 전략실 편지, prices-daily 다시 깨움."""
+    sys.path.insert(0, os.path.join(HUB, 'core', 'publish'))
+    import gate as pub  # noqa: E402
+    woke = px_gate.wake(NOW)
+    md = lambda s: f'{int(s[5:7])}/{int(s[8:10])}' if s else '없음'   # noqa: E731
+    pub.tell(HUB, f'브리프-옛시세-{NOW:%Y-%m-%d}',
+             f'석스 브리프 {NOW:%Y-%m-%d}: {NOW:%H:%M}에도 미국 시세가 {md(got)} 종가에 머물러 있습니다. 오늘 판에는 {md(want)} 종가가 필요합니다.\n'
+             f'옛 숫자로 내지 않도록 발행을 미뤘습니다. 시세가 들어오면 3~5분 안에 자동으로 판을 확정하고 공개 절차로 넘깁니다.')
+    letter(f'브리프 {NOW:%Y-%m-%d} 시세가 옛 종가 — 잠금 미룸',
+           f"- 기대 {want}, 풀 {got or '없음'}\n- prices-daily {'다시 깨움' if woke else '이미 줄에 있거나 방금 깨움'}\n- 08:45까지 안 풀리면 prices-daily 기록과 실행기 줄을 볼 것")
+
+
 def gate(dry):
     """계열마다 기대 관측일이 찼는지 → 옛 값이면 둘째 원천을 바로 당김(지금은 재무부 일별 수익률 = late_fill.py treasury).
     결과 core/brief/check/<날짜>-fresh-gate.json 한 장 + 표준 출력 한 줄(brief-precheck 결과 옆에 둠)."""
     import subprocess
     U = us_day_expected()
     rows = []
-    ps = (rj(os.path.join(HUB, 'core', 'data', 'prices', 'status.json'), {}).get('daily') or {}).get('us') or {}
-    rows.append({'series': '시세 풀(미국 일봉)', 'want': U, 'got': ps.get('asof'), 'next': '07:40 prices-daily 재시도 → 야후 직접(allow_fetch)'})
+    st = rj(os.path.join(HUB, 'core', 'data', 'prices', 'status.json'), {})
+    sys.path.insert(0, os.path.join(HUB, 'core', 'brief', 'tools'))
+    import px_gate  # noqa: E402 — 잠금과 같은 잣대: 풀 상태표가 아니라 대표 지수의 마지막 날짜를 직접 본다
+    if px_gate.N.pool_here():
+        got = min((r[-1][0] if r else '') for r in (px_gate.N.load_rows('px:' + s, U)[0] for s in px_gate.ANCHORS)) or None
+    else:
+        got = ((st.get('sample') or {}).get('^GSPC') or {}).get('date')
+    rows.append({'series': '시세 풀(미국 일봉)', 'want': U, 'got': got, 'next': 'prices-daily 다시 깨움 → 들어오면 brief-lock이 잠금'})
     vx = (rj(os.path.join(HUB, 'core', 'series', 'vix.json'), {}).get('last') or {})
     rows.append({'series': 'VIX(vix.json 한 원천)', 'want': U, 'got': vx.get('date'), 'next': '06:26·07:40 prices-daily 끝 vix.py build(정산 16:15 ET 뒤)'})
     lf = (rj(os.path.join(HUB, 'core', 'series', 'late_fill.json'), {}).get('days') or {}).get(U) or {}
@@ -432,6 +470,8 @@ def gate(dry):
         r['ok'] = (r['got'] or '') >= U
     line = f"수치 관문 {NOW:%H:%M}: 기대 {U} — " + ('모두 찼음' if not late else '옛 값 ' + ', '.join(f"{r['series']}({r['got'] or '없음'})" for r in late))
     print(line)
+    if not rows[0]['ok'] and not dry:
+        px_alert(px_gate, U, got)
     if not dry:
         wj(os.path.join(HUB, 'core', 'brief', 'check', f'{NOW:%Y-%m-%d}-fresh-gate.json'),
            {'at': NOW.strftime('%Y-%m-%dT%H:%M+09:00'), 'want_us': U, 'line': line, 'rows': rows, 'pulled': pulled})

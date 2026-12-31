@@ -1,0 +1,50 @@
+{
+ "at": "2026-12-31T15:03+09:00",
+ "companies": [
+  "ALNY",
+  "CAT",
+  "CGNX",
+  "COHR",
+  "GEV",
+  "HTFL",
+  "NOW",
+  "NTRA",
+  "PODD",
+  "SHOP"
+ ],
+ "companies_100": [
+  "ABBV",
+  "AMAT",
+  "AMD",
+  "AMGN"
+ ],
+ "pages": 590,
+ "last": "SHOP",
+ "last_co": "AMGN",
+ "bad": [
+  {
+   "t": "CGNX",
+   "size": "PC 1366×650",
+   "at": "p3",
+   "what": "칸 안 스크롤 c 26"
+  },
+  {
+   "t": "GEV",
+   "size": "PC 1366×650",
+   "at": "p3",
+   "what": "칸 안 스크롤 c 26"
+  },
+  {
+   "t": "NOW",
+   "size": "PC 1366×650",
+   "at": "p3",
+   "what": "칸 안 스크롤 c 26"
+  },
+  {
+   "t": "SHOP",
+   "size": "PC 1366×650",
+   "at": "p3",
+   "what": "칸 안 스크롤 c 25"
+  }
+ ]
+}

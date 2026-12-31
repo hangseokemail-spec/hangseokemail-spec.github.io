@@ -5,7 +5,7 @@ start(cfg, st, me): worker.py가 바퀴마다 부름 — 올라온 지 40초 안
 run <일감 파일>   : 뒤에서 도는 몫 — CLI를 부르고 run.py와 같은 모양(write_result)으로 결과를 써서 바로 푸시, 선점 지움.
 올리기는 허브 사본(hub/ — launch.py가 30초마다 원격 그대로 되돌림)을 건드리지 않고 seoks-hq/push.git(빈 저장소)에서 커밋을 만들어 민다.
 실패하면 err.json(tries 1)과 서버 깨우기(core/runner/kick/agent-tasks.txt)를 같이 올려 서버가 한 번 더 한다."""
-import datetime as dt, glob, json, os, random, shutil, socket, subprocess, sys, tempfile, time
+import re, datetime as dt, glob, json, os, random, shutil, socket, subprocess, sys, tempfile, time
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 HUB = os.path.dirname(os.path.dirname(HERE))
@@ -118,8 +118,21 @@ def call(args, cwd, env, timeout, data=None):
     return p.returncode, o.decode('utf-8', 'replace'), e.decode('utf-8', 'replace')
 
 
+_MASK = [(re.compile(r'(?i)(token|key|secret|password|authorization)(["\']?\s*[:=]\s*)\S+'), r'\1\2***'),
+         (re.compile(r'https?://[^@\s/]+@'), 'https://***@'), (re.compile(r'\b(gh[pousr]_|github_pat_|sk-)[A-Za-z0-9_\-]{8,}'), '***'),
+         (re.compile(r'[\w.+-]+@[\w-]+\.[\w.]+'), '***@***')]
+
+
 def tail(text, n=4):
-    return '\n'.join([l for l in text.splitlines() if l.strip() and not any(w in l.lower() for w in ('token', 'key', 'http', '@', 'account'))][-n:])[-300:]
+    """끝 n줄 — 줄은 버리지 않고 민감한 부분만 가림(12/25: '@'가 든 줄을 통째로 버려 오류가 빈칸으로 남던 것)."""
+    out = []
+    for l in text.splitlines():
+        if not l.strip():
+            continue
+        for pat, rep in _MASK:
+            l = pat.sub(rep, l)
+        out.append(l)
+    return '\n'.join(out[-n:])[-300:]
 
 
 def effort(model):
@@ -127,8 +140,51 @@ def effort(model):
     return ['-c', 'model_reasoning_effort="high"'] if 'astra' in (model or '') else []
 
 
+def codex_usage(out, had=None):
+    """codex exec --json이 차례마다 적는 쓴 양을 더한다. in은 새로 읽은 것, cached는 저장분에서 읽은 것."""
+    u = dict(had or {'calls': 0, 'in': 0, 'cached': 0, 'out': 0})
+    u['calls'] += 1
+    for ln in (out or '').splitlines():
+        try:
+            x = json.loads(ln)
+        except ValueError:
+            continue
+        if isinstance(x, dict) and x.get('type') == 'turn.completed':
+            g = x.get('usage') or {}
+            hit = int(g.get('cached_input_tokens') or 0)
+            u['in'] += max(0, int(g.get('input_tokens') or 0) - hit)
+            u['cached'] += hit
+            u['out'] += int(g.get('output_tokens') or 0)
+    u['total_tokens'] = u['in'] + u['out']
+    return u
+
+
 def gpt(run, req, timeout):
-    """run.py run_gpt와 같은 모델 차례(직접 지정 → 난이도 자동 → Codex 기본), 지시문만 표준 입력으로."""
+    """계정 차례는 seoks_codex.py와 같다(12/31 18:42 석스님 "아스트라2는 한달만 쓰는 계정이라 일단 갸부터 써야해").
+    부르기가 막히면(한도, 로그인, 계정 끝남) 그 자리에서 다음 계정으로. 답이 왔는데 꼴이 틀린 것은 계정 탓이 아니라 넘기지 않는다.
+    Seoks Daily(daily-ask)와 CODEX_HOME을 정해 부른 곳은 스스로 계정을 고르므로 그대로 둔다."""
+    SC = run.SC
+    if os.environ.get('CODEX_HOME') or req.get('job') == 'daily-ask' or len(SC.accounts()) < 2:
+        return gpt_one(run, req, timeout)
+    end, st, bad = time.time() + timeout, SC.load_state(), []
+    for name, home in SC.order(SC.accounts(), st):
+        if bad and end - time.time() < 60:
+            break
+        r = gpt_one(run, req, end - time.time(), home)
+        err = r.get('error')
+        if not err:
+            return dict(r, account=name, note=' / '.join([*bad, *([r['note']] if r.get('note') else [])]) or None)
+        bad.append(f'계정 {name.upper()}: {err}')
+        if SC.LIMIT_RE.search(err):
+            st[name] = {'until': SC.rest_until(err).isoformat(timespec='minutes'), 'at': SC._now().isoformat(timespec='minutes'), 'why': '사용량 한도'}
+            SC.save_state(st)
+        elif not re.search(r'실패\(rc=(?!0\))', err):
+            break
+    return {'error': ' / '.join(bad)}
+
+
+def gpt_one(run, req, timeout, home=None):
+    """계정 하나로. run.py run_gpt와 같은 모델 차례(직접 지정 → 난이도 자동 → Codex 기본), 지시문만 표준 입력으로."""
     import cli
     exe = cli.codex_exe()
     if not exe:
@@ -142,7 +198,7 @@ def gpt(run, req, timeout):
             extra += '\n(빠진 파일: ' + ', '.join(skipped) + ')'
     prompt, want = run.full_prompt(req, extra), req.get('want', 'json')
     models = list(dict.fromkeys(([req['model']] if req.get('model') else []) + [run.SC.pick(run.gpt_task(req)), None]))
-    end, notes = time.time() + timeout, []
+    end, notes, used = time.time() + timeout, [], None
     work = tempfile.mkdtemp(prefix='seoks-gpt-')
     last = os.path.join(work, 'last.txt')
     try:
@@ -150,12 +206,14 @@ def gpt(run, req, timeout):
             left = end - time.time()
             if left < 30:
                 return {'error': ' / '.join(notes) + ' / 남은 시간 없음'}
-            rc, o, e = call([exe, 'exec', *cli.CODEX_SAFE, *(['-m', m] if m else []), *effort(m), '--output-last-message', last, '-'], work, cli_env(run), left, prompt)
+            rc, o, e = call([exe, 'exec', *cli.CODEX_SAFE, *(['-m', m] if m else []), *effort(m), *(['--json'] if req.get('count') else []), '--output-last-message', last, '-'], work, {**cli_env(run), **({'CODEX_HOME': home} if home else {})}, left, prompt)
+            if req.get('count'):
+                used, o = codex_usage(o, used), ''
             txt = open(last, encoding='utf-8', errors='replace').read().strip() if os.path.exists(last) else ''
             if rc == 0 and not txt:
                 txt = o.strip()
             if txt and (want != 'json' or run.jfrom(txt) is not None):
-                base = {'model': 'codex' + (f':{m}' if m else ''), 'note': ' / '.join(notes) or None}
+                base = {'model': 'codex' + (f':{m}' if m else ''), 'note': ' / '.join(notes) or None, **({'usage': used} if used else {})}
                 return dict(base, data=run.jfrom(txt)) if want == 'json' else dict(base, text=txt)
             notes.append(f'모델 {m or "기본"} 실패(rc={rc}): ' + (tail(e) if rc else 'JSON 없음' if txt else '빈 답').replace('\n', ' ')[-160:])
             if run.SC.LIMIT_RE.search(tail(e, 8)):
@@ -173,6 +231,9 @@ def gemini(run, req, timeout):
     exe = cli.agy_exe()
     if not exe:
         return {'error': 'agy.exe 없음'}
+    no = cli.neon_blocked(cli.neon_windows())
+    if no:      # 한도가 바닥이면 기다리지 않고 바로 다음 길로
+        return {'error': no}
     prompt, want, model = run.full_prompt(req), req.get('want', 'json'), run.gemini_model(req)
     end, first = time.time() + timeout, ''
     work = tempfile.mkdtemp(prefix='seoks-agy-')
@@ -199,6 +260,9 @@ def gemini(run, req, timeout):
                     return dict(base, text=txt.strip())
                 d = run.jfrom(txt)
                 return dict(base, data=d) if d is not None else {'error': 'agy: JSON 없음'}
+            quota = cli.why(o[-4000:] + e)
+            if quota:
+                return {'error': quota}
             err = f'agy rc={rc}: ' + (tail(str(j.get('error') or '')) or tail(e) or '빈 답').replace('\n', ' ')
             if first or not any(w in (o + e) for w in run.DENIED):
                 return {'error': (first + ' / ' if first else '') + err}
@@ -232,10 +296,12 @@ def push_files(files, msg, drop=(), append=None, url=None, repo=None, branch='ma
             if i:
                 time.sleep(random.uniform(0.5, 2.5) * min(i, 4))
             rc, _, why = g(repo, 'fetch', '-q', '--depth', '1', '--filter=blob:none', 'origin', f'+refs/heads/{branch}:{ref}', env=env)
-            if rc:
+            fresh = bool(rc) and branch != 'main' and "couldn't find remote ref" in why   # 처음 쓰는 기계 갈래(home-run 등) — 빈 나무에서 시작(작게)
+            if rc and not fresh:
                 continue
-            tip = g(repo, 'rev-parse', ref)[1].decode().strip()
-            has = lambda p: bool(g(repo, 'ls-tree', '-z', tip, '--', p)[1])
+            rc = 0
+            tip = None if fresh else g(repo, 'rev-parse', ref)[1].decode().strip()
+            has = lambda p: bool(tip) and bool(g(repo, 'ls-tree', '-z', tip, '--', p)[1])
             dup = bool(unless) and has(unless)
             put = {} if dup else dict(files)
             for p, b in ({} if dup else append or {}).items():
@@ -249,13 +315,13 @@ def push_files(files, msg, drop=(), append=None, url=None, repo=None, branch='ma
             for p, b in put.items():
                 rc, sha, why = g(repo, 'hash-object', '-w', '--stdin', data=b)
                 lines += b'100644 ' + sha.strip() + b'\t' + p.encode() + b'\0'
-            if g(repo, 'read-tree', tip, env=env)[0] or g(repo, 'update-index', '-z', '--index-info', data=lines, env=env)[0]:
+            if g(repo, 'read-tree', *([tip] if tip else ['--empty']), env=env)[0] or g(repo, 'update-index', '-z', '--index-info', data=lines, env=env)[0]:
                 why = '색인 실패'
                 continue
             tree = g(repo, 'write-tree', '--missing-ok', env=env)[1].decode().strip()
-            if tree == g(repo, 'rev-parse', tip + '^{tree}')[1].decode().strip():
+            if tip and tree == g(repo, 'rev-parse', tip + '^{tree}')[1].decode().strip():
                 return 'dup' if dup else 'ok'
-            rc, c, why = g(repo, 'commit-tree', tree, '-p', tip, '-F', '-', data=msg.encode(), env=env)
+            rc, c, why = g(repo, 'commit-tree', tree, *(['-p', tip] if tip else []), '-F', '-', data=msg.encode(), env=env)
             if rc:
                 continue
             rc, _, why = g(repo, 'push', '-q', 'origin', f'{c.decode().strip()}:refs/heads/{branch}', env=env)
@@ -267,6 +333,38 @@ def push_files(files, msg, drop=(), append=None, url=None, repo=None, branch='ma
         for p in (idx, idx + '.lock'):
             if os.path.exists(p):
                 os.remove(p)
+
+
+HR = 'home-run'     # 넘김 표시·선점·끝 표시만 담는 기계 갈래(12/25 — main 커밋 몰림을 없애려고). main과 나무를 나누지 않아 작음
+
+
+def branch_files(prefixes, branch=HR, url=None, repo=None, timeout=40):
+    """그 갈래 끝의 prefixes 아래 파일 {경로: bytes}. 못 받으면 None(갈래가 아직 없으면 {})."""
+    repo = repo or os.path.join(BASE, 'push.git')
+    if not os.path.isdir(repo):
+        os.makedirs(repo, exist_ok=True)
+        g(repo, 'init', '-q', '--bare')
+    url = url or g(HUB, 'remote', 'get-url', 'origin')[1].decode().strip()
+    g(repo, 'config', 'remote.origin.url', url)
+    ref = f'refs/seoks/view-{branch}'
+    rc, _, why = g(repo, 'fetch', '-q', '--depth', '1', 'origin', f'+refs/heads/{branch}:{ref}', timeout=timeout, env={'GIT_TERMINAL_PROMPT': '0'})
+    if rc:
+        return {} if "couldn't find remote ref" in why else None
+    rc, o, _ = g(repo, 'ls-tree', '-r', '-z', ref, '--', *prefixes)
+    ents = [(e.split(b'\t', 1)[1].decode(), e.split(b'\t', 1)[0].split()[2]) for e in o.split(b'\0') if b'\t' in e]
+    if not ents:
+        return {}
+    rc, raw, _ = g(repo, 'cat-file', '--batch', data=b''.join(sha + b'\n' for _, sha in ents))   # 한 번에(윈도우에서 파일마다 git을 띄우면 느림)
+    out, i = {}, 0
+    for p, sha in ents:
+        j = raw.index(b'\n', i)
+        head = raw[i:j].split()
+        if len(head) < 3:
+            break
+        n = int(head[2])
+        out[p] = raw[j + 1:j + 1 + n]
+        i = j + 1 + n + 1
+    return out
 
 
 # ───────────── 뒤에서 도는 몫 ─────────────

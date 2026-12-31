@@ -1,5 +1,16 @@
 # AI 작업실 (core/workroom)
 
+## 지금 도는 AI를 아는 길 (12/29, 이 길이 먼저)
+- 왼쪽 ‘기다리는 일’은 현재 담당 AI가 일하지 않는 인계 흐름 수다. 오른쪽 ‘막힘’은 중단·실패·보고 끊김과 막힌 작업 단계를 센다. 같은 통로의 중단은 한 건으로 묶고, 줄 서기와 일반 답 대기, 석스님께 드린 물음은 뺀다.
+- AI가 적어 주는 한 줄에 기대지 않는다. `watch.py`가 컴퓨터마다 프로세스에서 codex, agy, claude를 직접 읽어 바뀌면 바로, 그대로면 1분마다 보낸다(`POST /api/workroom/scan`). 새 앱이나 새 스레드가 생겨도 손댈 것이 없다.
+- 띄우는 곳: 서버는 `live.py`가 스스로 읽음, 집 컴퓨터는 `core/home/worker.py`, 노트북은 예약 작업 SeoksWatch(`watch_setup.ps1`), 학교 컴퓨터도 노트북과 같은 길(`-Kind 학교`), 클라우드 스레드는 환경 Default의 설정 스크립트. 아이패드와 휴대폰은 명령만 하는 곳이라 띄울 것이 없다. 자리는 `live.py`의 PCS 셋이고, 소식을 받은 적 없는 컴퓨터는 state가 none.
+- 네 상태: 일하는 중, 줄 서는 중(무엇 때문에, 언제부터. 실행기가 `queue.json`에 적음), 쉬는 중, 끊김(일하다 4분 넘게 소식 없음). 쉬다 조용해진 컴퓨터는 꺼짐.
+- 어느 계정인가: 감시기는 계정과 상관없이 돌고, 서버가 주간 한도가 다시 차는 때로 A와 B를 가른다(`ai_usage.py` `lane()`, 메일과 로그인 파일은 안 봄). 잠긴 화면 자료의 `links[].acct`에 ca, astra, gem 칸이 'A', 'B', null(모르거나 못 잼). 잠금 없는 live-check에는 싣지 않는다. B로 로그인하면 그 컴퓨터의 클로드 일도 cb로 간다(사용량을 30분마다 재므로 그만큼 늦을 수 있음). 모르는 값은 A에 넣지 않는다.
+- 맞는지 보기: `GET /api/workroom/live-check`(일 이름은 안 나감). `verify.py`가 5분마다 실제 프로세스와 견주고 두 번 이어 어긋나면 실행기가 실패로 알린다.
+- 시험: `test_watch.py`, `core/runner/test_wr_queue.py`, `verify.py --selftest`.
+
+**「상황실」과 「작업실」은 같은 앱이다**(seoks.app/workroom, 12/29 석스님 "내가 작업실이든 상황실이든 보내라고 하면 그쪽으로 보내라고"). 새 이름이 상황실이고 주소는 그대로다. 이름이 비슷한 프로젝트 「작업실」, 「석스 금융 알고리즘 작업실」을 가리키는 말이 아니다.
+
 화면 seoks.app/workroom/ · 상태는 서버 `workroom-state`가 `build_state.py`로 2분마다, 잠금 뒤 `GET /api/workroom/state`는 `order_api.py overlay`가 그 위에 바로 보낸 한 줄을 얹는다.
 
 ## 한 줄 남기기
@@ -18,9 +29,19 @@
 - `track.py`(표준 라이브러리, 모델 0) — 석스님 명령(orders)·지시 번호(oid) 달린 한 줄·일감 통로 req/out·B 일감함과 선점·제미나이 채팅·뮤즈를 번호로 묶어 `state.flows {rows, n}`을 만든다. `order_api.flows()`가 15초 캐시로 얹고 **잠금 뒤 `/api/workroom/state`로만** 나간다.
 - 빨강 셋: `norun` 지시 뒤 30분 실행 없음 · `late` 시한(req timeout_min·beat 2시간·B 선점 끝·채팅 2시간)+10분 넘김 · `nores` 끝났는데 결과 없음/못 함. 석스님 지시와 B 일감은 48시간, 동료 한 건은 6시간 뒤 '못 끝냄'(회색)으로 닫음. 지시 번호 없는 줄은 보이기만.
 - 화면 `workroom/flow.js`·`flow.css`(오른쪽 판 + 크게 보기). wr.js `renderSide`가 부른다.
+- 아스트라와 네온은 감시기가 확인한 실행을 먼저 본다. 그록과 뮤즈는 답이 오지 않은 일감의 시한까지 지도와 지시 흐름에 함께 표시한다. 시한이 지나면 경고가 뜨기 전이라도 일하는 중에서 뺀다.
 - 보기 `python3 core/workroom/track.py`, 시험 `python3 core/workroom/track.py selftest`. 자료 폴더 장부 `workroom-beats/flow-<날짜>.jsonl`, 허브 장부 `flow/<날짜>.jsonl`(merge=union).
 - **멈춤 스스로 풀기** `stall.py`(서버 `workroom-stall`, 10분마다, 모델 0): 일감 통로 60분 무결과 → 깨우기 파일, 30분 뒤에도 그대로면 일감 셋까지 API 실행기로(`req.sub`가 있는 동안 run.py·집 PC가 건너뜀 — 겹침 막기. 협의체·검토·교차·비교는 다른 회사 눈이 목적이라 안 넘김) · '결과 못 올림' 줄은 드라이브 지시함 [보고] 문서가 확인되면 끝으로, 없으면 전략실 편지. 시험 `stall.py selftest`.
 
 ## 승인실·창작실 (12/21)
 - 옛 그림방 자리 = **승인실**: 세션이 `POST /api/workroom/ask`(잠금 없음, IP당 한 시간 60번)로 질문·보기를 올리면 `L/workroom-asks/<id>.json`에 쌓이고, 잠금 뒤 `/api/workroom/state`의 `asks`로 화면에 나감. 화면은 열린 질문마다 서류판 든 분신(kind ask)을 승인실 선 자리(art3~6)에 세움. 누르면 질문·보기(추천 표시) → `POST /api/workroom/answer`(잠금 뒤, 화면의 유일한 쓰기) → 물은 쪽은 `GET /api/workroom/ask?id=`로 받고, 명령 길(orders/in → 지시서)로도 감. 쓰는 법은 스킬 seoks-workroom-beat '승인실'.
 - 옛 음악·영상실 = **창작실**(음악·영상·미술): 그림 일(kind art)도 여기 이젤(media6). 그림은 whole.webp·season/*.webp 두 방 자리만 바꿈(원본 조각 core/b/results/20261221/workroom-ask/).
+
+## 작업실에 얹는 자료(12/28 석스님 "작업실에 다 붙이자", "금융노선도도 이 앱에 붙이고")
+- 잠금 뒤 `/api/workroom/state`에 다섯 칸이 더 실린다. `usage` AI마다 남은 사용량, `map` 노선도, `relay` 만들고 살피는 흐름, `next` 다음 일정, `alarm` 먼저 볼 것(답 기다림, 전달 안 된 답, 정기 업무 누락, 막힘)과 이어받을 글. 만드는 곳은 `extra.py`(10초 묵힘, 한 칸이 깨져도 나머지는 나감). 모양은 디자인팀 몫이고 여기서는 자료만 싣는다.
+- **석스님이 하실 일**(`todo`, 12/30): 프로젝트 스레드가 석스님을 기다리는지는 서버가 볼 수 없어, 기다리는 스레드가 스스로 적는다. 부탁드린 뒤 `python3 core/workroom/todo.py add <번호> "한 줄" --why "왜" --then "하시면 달라지는 것" --rec "추천" [--url 주소 또는 --where "어디서"]`, 하셨으면(그 즉시 빠짐) `done <번호>`. 비공개 장부 `command/workroom/todo.json`에 들어가고 잠금 안쪽에만 보인다. 사흘 동안 다시 적지 않은 줄은 숨긴다. 새 줄은 석스님 텔레그램에도 바로 간다(12/31).
+- 같은 번호를 고쳐 쓸 때 `add`에 `--keep-at`을 붙이면 처음 적은 시각을 유지한다. 사흘 기한과 자동 확인 기준도 그대로다. 화면에서 동그라미를 누른 뒤 6초 안에 되돌리면 잠금 뒤 `POST /api/workroom/todo`가 해당 완료 기록만 지운다.
+- 지도를 가로지르는 선, 화살표, 날아가는 물건은 그리지 않는다(12/20, 12/30 석스님). `look.js`가 본다.
+- 사용량은 `core/runner/ai_usage.py`가 잰다. 집 컴퓨터가 30분마다(`core/home/worker.py`), 서버가 agy-usage 작업에서 잰다. 모델은 부르지 않고, 못 재면 앞의 값과 잰 시각, 까닭을 남긴다. 0으로 적지 않는다.
+- 다음 일정은 `core/ops/fin_stop/plan.json`과 `board.py`에서 온다. 사람이 고칠 것은 plan.json뿐이다.
+- 시험: `python3 core/workroom/extra.py selftest`, `python3 core/workroom/board.py selftest`, `python3 core/runner/test_ai_usage.py`.

@@ -40,9 +40,9 @@ export function buildCandidates({ market = 'US', allowLev = false }) {
     ];
     const timings = (multi, sig = M.sig, sigName = M.sigName) => [
       { id: 't0', label: null },
-      { id: 'ma', label: `${josa(sigName, '이/가')} 10개월 평균선 아래면 ${josa(M.cashName, '으로/로')} 피신`, tm: { kind: 'switch', signal: sig, sell: { type: 'ma', n: 10, unit: 'm', op: 'below' }, buy: null, to: M.cash, check: 'M' } },
+      { id: 'ma', label: `${josa(sigName, '이/가')} 10개월 평균선 아래면 ${josa(M.cashName, '으로/로')} 대피`, tm: { kind: 'switch', signal: sig, sell: { type: 'ma', n: 10, unit: 'm', op: 'below' }, buy: null, to: M.cash, check: 'M' } },
       { id: 'abs', label: `${sigName}의 12개월 수익률이 단기채보다 낮으면 ${josa(M.bondName, '으로/로')}`, tm: { kind: 'switch', signal: sig, sell: { type: 'ret', n: 12, unit: 'm', op: 'below', th: 'cash' }, buy: null, to: M.bond, check: 'M' } },
-      { id: 'dd', label: `${josa(sigName, '이/가')} 고점 대비 −15%면 피신, 10개월선 위로 올라오면 복귀`, tm: { kind: 'switch', signal: sig, sell: { type: 'dd', th: -15, op: 'below' }, buy: { type: 'ma', n: 10, unit: 'm', op: 'above' }, to: M.cash, check: 'M' } },
+      { id: 'dd', label: `${josa(sigName, '이/가')} 고점 대비 −15%면 대피, 10개월선 위로 올라오면 복귀`, tm: { kind: 'switch', signal: sig, sell: { type: 'dd', th: -15, op: 'below' }, buy: { type: 'ma', n: 10, unit: 'm', op: 'above' }, to: M.cash, check: 'M' } },
       ...(multi ? [{ id: 'each', label: `종목마다 10개월선 아래면 그 비중만 ${josa(M.cashName, '으로/로')}`, tm: { kind: 'switch', signal: 'each', sell: { type: 'ma', n: 10, unit: 'm', op: 'below' }, buy: null, to: M.cash, check: 'M' } }] : []),
     ];
     for (const f of fixed) for (const reb of ['Q', 'A']) for (const t of timings(f.assets.length > 1, f.sig, f.sigName)) {
@@ -200,7 +200,7 @@ export function candRule(c) {
     steps.push({ k: '확인', t: '매달 마지막 거래일 종가로 한 번만 확인하고, 사고팔 일이 생기면 다음 거래일에 거래해요.' });
     const back = c.kind === 'rank' ? '그때의 순위로 다시 골라 사요' : (c.assets.length === 1 ? `${josa(keyLabel(c.assets[0][0]), '을/를')} 다시 사요` : '처음 비중대로 다시 사요');
     if (tId === 'ma') {
-      tag = `${sp}10개월선 아래면 ${to} 피신, 다시 위면 복귀`;
+      tag = `${sp}10개월선 아래면 ${to} 대피, 다시 위면 복귀`;
       steps.push({ k: '팔기', t: `${sig} 종가가 10개월 평균선(최근 10번 월말 종가의 평균)보다 낮으면 → 전부 팔고 ${josa(cash, '을/를')} 사요.` });
       steps.push({ k: '돌아오기', t: `${sig} 종가가 다시 10개월 평균선 이상이 되면 → ${josa(cash, '을/를')} 팔고 ${back}.` });
     } else if (tId === 'abs') {
@@ -208,7 +208,7 @@ export function candRule(c) {
       steps.push({ k: '팔기', t: `${sig}의 최근 12개월 수익률이 단기채(${MKT[c.mk].cash === '153130' ? 'KODEX 단기채권' : 'BIL'})의 12개월 수익률보다 낮으면 → 전부 팔고 ${josa(cash, '을/를')} 사요.` });
       steps.push({ k: '돌아오기', t: `다시 단기채보다 높아지면 → ${josa(cash, '을/를')} 팔고 ${back}.` });
     } else if (tId === 'dd') {
-      tag = `${sp}고점 대비 −15%면 ${to} 피신, 10개월선 위면 복귀`;
+      tag = `${sp}고점 대비 −15%면 ${to} 대피, 10개월선 위면 복귀`;
       steps.push({ k: '팔기', t: `${josa(sig, '이/가')} 지금까지의 최고가보다 15% 넘게 떨어져 있으면 → 전부 팔고 ${josa(cash, '을/를')} 사요.` });
       steps.push({ k: '돌아오기', t: `${sig} 종가가 10개월 평균선 위로 올라오면 → ${josa(cash, '을/를')} 팔고 ${back}.` });
     } else if (tId === 'each') {
@@ -220,7 +220,7 @@ export function candRule(c) {
   if (c.kind === 'rank' && c.nowPicks?.length) {
     const eq = c.nowPicks.every((x) => Math.abs(x[1] - c.nowPicks[0][1]) < 1e-6);
     const list = c.nowPicks.slice(0, 20).map(([k, w]) => `${keyLabel(k)}${eq ? '' : ` ${(w * 100).toFixed(1).replace(/\.0$/, '')}%`}`).join(' · ');
-    steps.push({ k: '지금 고른다면', t: `${fmtYmDot(c.nowYm)} 말 가격으로 이 규칙을 적용하면 ${list}${c.nowPicks.length > 20 ? ` 외 ${c.nowPicks.length - 20}개` : ''}${eq ? `(각 ${(c.nowPicks[0][1] * 100).toFixed(1).replace(/\.0$/, '')}%)` : ''}를 담아요.${tm && c.nowIn === false ? ' 단, 지금은 피신 조건이라 이 종목 대신 피신처를 들고 있을 때예요.' : ''}` });
+    steps.push({ k: '지금 고른다면', t: `${fmtYmDot(c.nowYm)} 말 가격으로 이 규칙을 적용하면 ${list}${c.nowPicks.length > 20 ? ` 외 ${c.nowPicks.length - 20}개` : ''}${eq ? `(각 ${(c.nowPicks[0][1] * 100).toFixed(1).replace(/\.0$/, '')}%)` : ''}를 담아요.${tm && c.nowIn === false ? ' 단, 지금은 대피 조건이라 이 종목 대신 대피 자산을 보유할 때예요.' : ''}` });
   }
   if (c.turnover != null) steps.push({ k: '거래 양', t: `1년에 평균 ${Math.round(c.turnover * 100)}%를 교체해요(연 회전율). ${c.turnover < 0.25 ? '거의 매매하지 않는 편이에요.' : c.turnover < 0.6 ? '1년에 몇 번 정도 바꿔요.' : c.turnover < 1.5 ? '자주 바꾸는 편이라 거래비용·세금을 고려해야 해요.' : '매우 자주 바꿔요. 거래비용·세금이 수익을 크게 줄일 수 있어요.'}` });
   const title = tm ? `${hold} · ${tag}` : (c.kind === 'static' && c.assets.length === 1 ? `${singleLabel(c)}만 계속 보유하기` : c.kind === 'static' ? `${hold}, ${REB_WORD[c.rebalance] || ''} 리밸런싱` : `${hold}, ${(REB_WORD[c.rebalance] || '').replace(/\(.*\)/, '')} ${c.rank?.top === 1 ? '갈아타기' : '교체'}`);

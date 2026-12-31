@@ -43,3 +43,13 @@
 .bs .tp{min-width:0}
 @media(min-width:1001px) and (max-width:1250px){.bs .hd{gap:10px 14px}.bs .hd h1,.bs .px b{font-size:26px}.bs .go a{padding:0 12px}.bs .find input{width:128px}}
 @media(min-width:1001px){#v-chart .bs>.say+.find{margin-top:0;align-self:start}}
+/* 창이 낮으면 할 일 목록을 눌러 겹치게 하지 않는다. 가운데 줄이 목록 높이만큼은 지키고, 모자라면 화면을 아래로 넘겨 본다(차트는 그 높이를 따라간다) */
+@media(min-width:1001px){#v-chart .bs{height:auto;min-height:calc(100dvh - var(--hd,58px))}#v-chart .bs.v1{grid-template-rows:auto minmax(min-content,1fr) 226px}.bs.v1 .mid{grid-template-rows:minmax(min-content,1fr)}.bs.v1 .cc{contain:size}.bs.v1 .lad{flex-basis:auto;flex-shrink:0}#v-chart .bs .lad li{flex:1 0 auto}}
+@media(min-width:1001px) and (max-height:880px){#v-chart .bs.v1{grid-template-rows:auto minmax(min-content,1fr) 216px}}
+/* 차트를 위아래로 길게(12/25 석스님): 머리와 아래 칸을 조금 줄여 그만큼 차트에 준다 */
+@media(min-width:1001px){#v-chart .bs{gap:10px;padding-block:8px 12px}.bs .hd{min-height:46px}#v-chart .bs.v1{grid-template-rows:auto minmax(min-content,1fr) minmax(188px,auto)}.bs.v1 .bot .card{padding:10px 16px}.bs.v1 .cc{padding:4px 14px 6px}.bs .why{margin-top:2px}#v-chart .bs .why li{min-height:0;height:20px;line-height:20px}.bs .trust{margin-top:3px!important}.bs .fx svg{margin-top:2px}}
+@media(min-width:1001px) and (max-height:880px){#v-chart .bs.v1{grid-template-rows:auto minmax(min-content,1fr) minmax(182px,auto)}#v-chart .bs .why li{height:19px;line-height:19px}}
+@media(min-width:1001px) and (max-height:700px){#v-chart .bs{padding-bottom:6px}.bs.v1 .ans{padding-block:8px 4px;gap:2px}}
+/* 이유 막대: 글자가 커지는 아이패드에서도 이름이 한 줄에 들게 이름 칸을 글자 길이에 맞춘다 */
+@media(min-width:1001px){#v-chart .bs .why li{grid-template-columns:max-content minmax(24px,1fr)}#v-chart .bs .why li>span{white-space:nowrap;min-width:92px}.bs.v1 .why{gap:0 14px}}
+@media(min-width:1001px) and (max-width:1250px){.bs .hd{flex-wrap:wrap}#v-chart .bs .hd>*{flex:none}}

@@ -41,12 +41,14 @@ def run(*args, timeout=None):
     return r.stdout
 
 
-def v3_swap(H, L, pub_html, work):
+def v3_swap(H, L, pub_html, work, site=None):
     """3판을 임시 폴더에 만들고 점검한 뒤에만 radar/v3/를 바꿔 끼운다(12/17 크로스체크 — 반쯤 쓰인 화면·남은 옛 파일 막기)."""
     dst = os.path.join(H, 'radar', 'v3')
     tmp = os.path.join(work, 'v3new')
+    # 쌓인 기록은 TOP100 저장소의 c/에(12/29 09:03 석스님)
     print(run(os.path.join(HERE, 'v3', 'gen.py'), '--radar', pub_html, '--ledger', L, '--out', tmp,
-              '--pool', os.path.join(L, 'radar', 'v3', 'pool'), timeout=600).strip().splitlines()[-1])
+              '--pool', os.path.join(L, 'radar', 'v3', 'pool'),
+              *(('--book', os.path.join(site, 'c'), '--top100', site) if site else ()), timeout=600).strip().splitlines()[-1])
     cdir = os.path.join(tmp, 'c')
     n_new = len([f for f in os.listdir(cdir) if f.endswith('.html')]) if os.path.isdir(cdir) else 0
     n_old = len([f for f in os.listdir(os.path.join(dst, 'c')) if f.endswith('.html')]) if os.path.isdir(os.path.join(dst, 'c')) else 0
@@ -216,7 +218,7 @@ def main():
             print('기본 지표 편지 건너뜀:', e)
         try:  # 6. 3판 회사 화면(7탭)·첫 화면 — 12/15 23:27 석스님 "한 회사가 발표되면 연관 회사 전체 … 그날 한꺼번에 연동"
             #    매번 발표한 회사 전부(12/17부터 전체)를 최신 R로 다시 만든다 → 이어진 회사의 선·면도 같은 회차에 갱신. 자료는 비공개 데이터풀에 분기별로 쌓음.
-            v3_swap(H, L, pub_html, work)
+            v3_swap(H, L, pub_html, work, a.site)
         except (Exception, SystemExit) as e:  # run()은 실패 때 SystemExit — 3판이 깨져도 옛 화면 갱신은 지킴
             print('3판 화면 건너뜀:', e)
             fail_letter(H, '3판실패', '회사 화면·첫 화면(radar/v3)', e)

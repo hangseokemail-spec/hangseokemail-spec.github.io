@@ -479,6 +479,23 @@ def pool_items():
     ITEMS[-1]['no_rev'] = True   # Paper는 아직 풀을 안 씀(전환 O-hq-공동시세풀-2) — 07:40 회차가 굳힘 뒤라 Paper 수정판 후보로 잡히지 않게
 
 
+def late_names(late):
+    """health.json late 칸 → 종목 이름 목록. 짝(["META","2026-12-22"])·글자·사전·빈 값 모두(12/24: 짝 목록을 그대로 join해 TypeError로 경보가 죽음)."""
+    if not late:
+        return []
+    if isinstance(late, (str, dict)):
+        late = [late]
+    out = []
+    for x in late:
+        if isinstance(x, (list, tuple)):
+            x = x[0] if x else ''
+        elif isinstance(x, dict):
+            x = x.get('t') or x.get('ticker') or x.get('sym') or ''
+        if x:
+            out.append(str(x))
+    return out
+
+
 def judge_items():
     """판정 앱 가격 날짜(O-hq-시세판정점검, 12/1): 판정·계산에 쓰는 가격이 마지막 미국 거래일(U)인지 앱이 남긴 검사 줄로 본다.
     Picker는 picker_items(장중 판 포함). 검사 줄이 아직 없는 앱(옛 코드로 돈 날)은 'bad'가 아니라 'ok·검사 줄 없음'으로만(첫날 오경보 막기)."""
@@ -498,7 +515,7 @@ def judge_items():
     # TOP100 — data 가지 health.json(expected·late) 없으면 quotes.json px_date
     h = raw('top100', 'health.json', ref='data') or {}
     if h:
-        late = h.get('late') or []
+        late = late_names(h.get('late'))
         st = 'ok' if h.get('expected') == u and len(late) <= 5 else 'bad'
         det = f'expected {h.get("expected")}(기대 {u}) · 늦음 {len(late)}' + (': ' + ', '.join(late[:6]) if late else '')
     else:

@@ -195,6 +195,8 @@ def pull(st, dry=False):
         if not m:
             continue
         rid = re.sub(r'\.(txt|docx)$', '', m.group(1))
+        if rid.startswith('FIN-'):   # 금융 설계 협의(비공개, 12/30 FIN-1230-3). 드라이브에 그대로 두고 맡은 대화가 장부 finance-map/<번호>/로 옮김, 공개 out에 두지 않음
+            continue
         if rid.startswith('c-'):   # 자산관리사 협의체(비공개) — core/agents/tasks/council.py가 장부로 받음, 공개 out에 두지 않음
             continue
         again = d.endswith('/받음')   # 다시 받기(recover_list) — 이미 '받음'에 있으니 옮기지 않음

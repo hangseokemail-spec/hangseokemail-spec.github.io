@@ -1,0 +1,11 @@
+{
+ "job": "tg-getfeed",
+ "why": "cron",
+ "slot": "07:17",
+ "changed": [],
+ "at": "2026-12-25T10:53:23+09:00",
+ "home_failed": "CalledProcessError: ",
+ "where": "home-desktop-knu9eat",
+ "start": "2026-12-25T10:54:26+09:00",
+ "sec": 40
+}

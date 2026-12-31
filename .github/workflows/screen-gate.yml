@@ -1,0 +1,127 @@
+name: 화면 문(겹침·잘림 검사)
+# 2026-12-24 석스님 "이런일 다시는 생기지 않게 내보내기 전에 점검해". 쓰는 법과 규칙은 core/ui/gate/README.md
+#  - PR·main 푸시에서 화면 코드(html, js, css)가 바뀐 앱만 크롬과 사파리 엔진으로 검사한다. 자료(json)만 바뀐 푸시에는 돌지 않는다
+#  - 통과하지 못한 앱은 배포기(deploy_cf.py → hold.py)가 앞 화면을 그대로 둔다. 자료와 다른 앱은 멈추지 않는다
+#  - 하루 두 번은 그날 자료로 모든 앱을 본다. 이때는 막지 않고 screen-gate 갈래의 last/에 적기만 한다
+on:
+  pull_request:
+    paths: &paths
+      # 12/25 12:2x: 화면 파일만(파이썬·자료 json 푸시가 잦아 기다리던 main 검사가 계속 밀림 — core/share는 90분에 89번)
+      - "core/ui/**/*.js"
+      - "core/ui/**/*.css"
+      - "core/ui/**/*.html"
+      - "core/share/**/*.js"
+      - "core/share/**/*.css"
+      - "home.js"
+      - "pb/*.html"
+      - "pb/*.js"
+      - "pb/*.css"
+      - "ta/*.html"
+      - "ta/*.js"
+      - "ta/*.css"
+      - "fund/*.html"
+      - "fund/*.js"
+      - "regime/*.html"
+      - "brief/**/*.html"
+      - "brief/**/*.js"
+      - "brief/**/*.css"
+      - "map/*.html"
+      - "map/*.js"
+      - "map/*.css"
+      - ".github/workflows/screen-gate.yml"
+      - ".github/workflows/screen-gate-app.yml"
+  push:
+    branches: [main]
+    paths: *paths
+  schedule:
+    - cron: "7,22,37,52 * * * *"   # 줍기: 집 PC가 맡았다가 꺼졌거나 끝까지 재지 못한 앱만. 없으면 1분 안에 끝난다
+    #   GitHub 예약은 바쁜 낮에 몇 시간씩 빠진다(12/25 오후 한 번도 안 돎). 그래서 집 PC가 시간을 넘겨 포기하면 그 회차를 실패로 올리고,
+    #   다음 main 푸시의 plan이 곧바로 깃허브에서 잰다(turn.home). 예약이 빠진 동안은 배포 작업(deploy-site.yml)이 turn.py nudge로 줍기를 깨운다
+    - cron: "10 0 * * *"    # 09:10 KST 아침 자료가 나간 뒤
+    - cron: "20 11 * * *"   # 20:20 KST 저녁 자료가 나간 뒤
+  workflow_dispatch:
+    inputs:
+      all:
+        description: "모든 앱을 다시 검사(yes)"
+        default: "yes"
+      allow:
+        description: "급한 고침: 검사 없이 내보낼 앱 이름(pb, ta, fund, regime, brief)"
+        default: ""
+      rescue:
+        description: "아무도 재지 않은 앱만 줍기(yes). 배포 작업이 스스로 부른다(turn.py nudge)"
+        default: ""
+      why:
+        description: "급한 까닭(allow를 쓸 때 꼭)"
+        default: ""
+permissions:
+  contents: write
+  actions: write
+  issues: write
+  pull-requests: write
+  statuses: read      # 집 PC가 남긴 PR 검사 상태(screen-gate/home)
+concurrency:
+  # 줍기는 푸시와 한 줄로 선다(같은 앱을 둘이 재지 않게)
+  group: screen-gate-${{ github.event_name == 'pull_request' && github.ref || (github.event.schedule == '7,22,37,52 * * * *' || inputs.rescue == 'yes') && 'push' || github.event_name }}
+  # main의 검사는 끝까지 둔다. 푸시가 잦은 시간에 서로 끊으면 아무 앱도 통과 표를 받지 못한다(2026-12-25 08:46~09:00에 네 번 끊김)
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+env:
+  RESCUE: ${{ github.event.schedule == '7,22,37,52 * * * *' || inputs.rescue == 'yes' }}
+  WATCH: ${{ github.event_name == 'schedule' && github.event.schedule != '7,22,37,52 * * * *' || (github.event_name == 'workflow_dispatch' && inputs.allow == '' && inputs.rescue != 'yes') }}
+jobs:
+  plan:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    outputs:
+      apps: ${{ steps.p.outputs.apps }}
+      watch: ${{ steps.p.outputs.watch }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: 장부 받기
+        run: |
+          git clone -q --depth 1 -b screen-gate "https://github.com/$GITHUB_REPOSITORY.git" "$RUNNER_TEMP/led" || mkdir -p "$RUNNER_TEMP/led"
+          python3 core/ui/gate/test_hold.py; python3 core/ui/gate/test_turn.py
+      - id: p
+        env:
+          ALLOW: ${{ inputs.allow }}
+          GH_TOKEN: ${{ github.token }}
+          PR_SHA: ${{ github.event.pull_request.head.sha }}
+        run: |
+          if [ -n "$ALLOW" ]; then a='[]'; elif [ "$WATCH" = true ]; then a=$(python3 core/ui/gate/hold.py hash | python3 -c 'import json,sys; print(json.dumps(list(json.load(sys.stdin))))'); else t=$(python3 core/ui/gate/turn.py "$([ "$RESCUE" = true ] && echo rescue || echo "$GITHUB_EVENT_NAME")" --ledger "$RUNNER_TEMP/led") || { echo "$t"; exit 1; }; echo "$t"; a=$(echo "$t" | tail -1); fi
+          echo "검사할 앱: $a"; echo "apps=$a" >> "$GITHUB_OUTPUT"; echo "watch=$WATCH" >> "$GITHUB_OUTPUT"
+  # 앱마다 따로 돈다: 한 앱의 여섯 조각이 끝나면 다른 앱을 기다리지 않고 장부에 적고 내보낸다
+  app:
+    needs: plan
+    if: needs.plan.outputs.apps != '[]'
+    strategy:
+      fail-fast: false
+      matrix:
+        app: ${{ fromJSON(needs.plan.outputs.apps) }}
+    uses: ./.github/workflows/screen-gate-app.yml
+    with:
+      app: ${{ matrix.app }}
+      watch: ${{ needs.plan.outputs.watch == 'true' }}
+  # 깃허브가 잴 앱이 없을 때(집 PC가 쟀거나 급한 고침): 통과한 판을 적고, 막힌 것을 알리고, 새로 통과한 것이 있으면 내보낸다
+  note:
+    needs: plan
+    if: needs.plan.outputs.apps == '[]'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: 장부에 적기
+        env:
+          ALLOW: ${{ inputs.allow }}
+          WHY: ${{ inputs.why }}
+          TOK: ${{ github.token }}
+        run: bash core/ui/gate/note.sh "$RUNNER_TEMP/all" ${{ github.ref == 'refs/heads/main' && '--main' || '' }}
+      - name: 막힌 것 알리기
+        if: github.ref == 'refs/heads/main'
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 core/ui/gate/tell.py --ledger "$LED"
+      - name: 새로 통과한 화면 내보내기
+        if: env.NEW == '1' && github.ref == 'refs/heads/main'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh api -X POST "repos/$GITHUB_REPOSITORY/actions/workflows/deploy-site.yml/dispatches" -f ref=main

@@ -183,6 +183,32 @@ def result_file(hub, b):
     return ''
 
 
+def inbox_done(hub, b):
+    """B 일감함 done(core/b/inbox/done)에 '처리:' 줄이 든, 같은 일 이름(띄어쓰기·줄표 빼고)의 일감 — 하루 앞뒤(12/25 점검: 「디자인 연구 마지막 정리」가 done에 있는데 '오류로 닫음')."""
+    t0 = ts(b.get('at'))
+    name = re.sub(r'[\s\-—·_]+', '', re.sub(r'^(끝냄|끝남|끝|오류로 닫음)\s*[—-]\s*', '', str(b.get('task') or '')))
+    ids = [x for x in (str(b.get('sid') or ''), str(b.get('oid') or '')) if len(x) >= 6]
+    if not t0 or (len(name) < 6 and not ids):
+        return ''
+    for p in sorted(glob.glob(os.path.join(hub, 'core', 'b', 'inbox', 'done', '*.md'))):
+        n = os.path.basename(p)[:-3]
+        m = re.match(r'(\d{8})-\d{4}-(?:b-)?(.+)$', n)
+        if not m:
+            continue
+        try:
+            if abs((dt.datetime.strptime(m.group(1), '%Y%m%d').date() - t0.date()).days) > 1:
+                continue
+            head_txt = open(p, encoding='utf-8', errors='ignore').read(4000)
+        except (OSError, ValueError):
+            continue
+        if not re.search(r'^-?\s*처리:', head_txt, re.M):
+            continue
+        stem = re.sub(r'[\s\-—·_]+', '', m.group(2))
+        if (len(name) >= 6 and (name in stem or stem in name)) or any(x in n or x in head_txt for x in ids):
+            return 'B 일감 끝 ' + n
+    return ''
+
+
 def head(t):
     return re.sub(r'^(끝냄|끝남|끝)\s*[—-]\s*', '', str(t or '')).strip()[:8]
 
@@ -206,7 +232,7 @@ def finish_rows(a):
     """③ 닫을 줄 — (경로, 줄, 근거, 오류?)."""
     rows = []
     for p, b, raw in open_work(a.data, a.hub):
-        why = letter_done(a.ledger, b) or result_file(a.hub, b) or later_done(a.data, a.hub, b) or (('드라이브 ' + got_by_drive(a, b)) if got_by_drive(a, b) else '')
+        why = letter_done(a.ledger, b) or result_file(a.hub, b) or inbox_done(a.hub, b) or later_done(a.data, a.hub, b) or (('드라이브 ' + got_by_drive(a, b)) if got_by_drive(a, b) else '')
         if why:
             rows.append((p, b, raw, why, False))
         elif mins(b.get('at')) >= STALE_H * 60:
@@ -376,6 +402,9 @@ def selftest():
     w(LV + 'ca.json', {'state': 'work', 'task': '작업실 전체 점검 — 총동원', 'project': 'Claude', 'at': at(30 * 60)})
     w(LV + 'ca-x9.json', {'state': 'rest', 'task': '끝냄 — 작업실 전체 점검 — 1차 끝', 'project': 'Claude', 'at': at(29 * 60)})
     w(D + '/workroom-beats/beat-cb-q.json', {'state': 'work', 'who': 'cb', 'sid': 'qqqq9999', 'task': '옛 일', 'at': at(30 * 60)})
+    w(LV + 'cb-5wFwCy00.json', {'state': 'work', 'who': 'cb', 'sid': '5wFwCy00', 'task': '디자인 연구 마지막 정리', 'project': 'B 실행기', 'at': at(26 * 60)})
+    os.makedirs(H + '/core/b/inbox/done', exist_ok=True)
+    open(H + f"/core/b/inbox/done/{box['t'] - dt.timedelta(hours=27):%Y%m%d}-1755-b-디자인연구-마지막정리.md", 'w').write('처리: 끝냄\n# 디자인 연구 마지막 정리\n')
     ok.append('finish' in plan(a, load(S + '/workroom_stall.json'))[1])
     run(a)
     L = lambda n: load(LV + n)   # noqa: E731
@@ -385,6 +414,7 @@ def selftest():
            L('pickle-ckle.json').get('error') is True and L('pickle-ckle.json')['state'] == 'rest',
            L('muse-0545musf.json')['state'] == 'work',
            load(D + '/workroom-beats/beat-cb-q.json')['state'] == 'work' and load(D + '/workroom-beats/beat-cb-stallqqqq9999.json').get('error') is True,
+           not L('cb-5wFwCy00.json').get('error') and 'B 일감 끝' in L('cb-5wFwCy00.json')['result'],
            'finish' not in plan(a, load(S + '/workroom_stall.json'))[1]]
     now = real
     print('통과 %d' % len(ok) if all(ok) else ('틀림', ok))

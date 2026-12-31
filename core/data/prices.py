@@ -562,7 +562,7 @@ def paper_marker(bars, hist_days=0):
     return o
 
 
-ALT_SRCS = ('kiwoom', 'alpaca')   # 미국 일봉 대체 순서(SOURCES.md 4절: 키움 1 → 알파카 2)
+ALT_SRCS = ('alpaca', 'kiwoom')   # 미국 일봉 대체 순서(SOURCES.md 4절). 12/25 시험: 알파카로 바꾸면 차트 11,142개 가운데 6개만 달랐고, 키움은 차트 79개와 타점 2개가 달랐다
 
 
 def alt_root(src):

@@ -172,7 +172,7 @@
     if (DP && DP.date && DP.date !== today0) DP = null;   // 12/12 석스님 '4·5호가 같다' — 지난 날 인뎁스를 오늘 것처럼 다시 보이지 않음
     const hasDeep = DP && (DP.items || []).length;
     if ((!L || !(L.theses || []).length && !(L.conflicts || []).length) && !hasDeep && !hasBd) {
-      el.innerHTML = `<div class="empty">아직 오늘 내용이 없습니다(매일 밤 갱신).</div>`;
+      el.innerHTML = `<div class="empty">아직 오늘 내용이 없다(매일 밤 갱신).</div>`;
       return;
     }
     L = L || {theses: [], conflicts: [], seeds: []};
@@ -197,18 +197,18 @@
     // 맨 위 '오늘의 …' — 카드마다 제목·출처·핵심 주장만, 나머지는 카드마다 '더 보기'(펼치면 한 줄을 다 씀)
     // 12/12 15:54 석스님 2차 9번: 머리말은 제목과 날짜만 — 설명 문장(capTxt)은 싣지 않는다
     const sec = (title, sub, capTxt, cards, extra) => `<section class="lp-top"><div class="lp-h"><h2 class="sec">${title}${sub ? ` <small>${sub}</small>` : ''}</h2></div><div class="lp-cards" data-n="${cards.length}">${cards.join('')}</div>${extra || ''}</section>`;
-    const dp = hasDeep ? sec('오늘의 인뎁스', DP.date ? `${esc(md(DP.date))} 고른 리포트` : '', '하루 한두 편만 골라 끝까지 읽고, 리포트의 논리를 처음부터 따라갑니다. 숫자는 원문과 대조한 값만.', DP.items.map(deepOne)) : '';
+    const dp = hasDeep ? sec('오늘의 인뎁스', DP.date ? `${esc(md(DP.date))} 고른 리포트` : '', '하루 한두 편만 골라 끝까지 읽고, 리포트의 논리를 처음부터 따라간다. 숫자는 원문과 대조한 값만.', DP.items.map(deepOne)) : '';
     // 12/10 석스님 '렌즈가 어제 판 그대로' — 새 리포트가 없던 날은 서버가 어제 논리를 오늘 날짜로 넘기며 carried_from을 적는다. 날짜가 묵었으면 그대로 알린다.
     const today = today0;   // 지난 호면 그 판 날짜가 기준
     const stale = L.date && L.date < today, carried = L.carried_from && L.carried_from !== L.date;
-    const ntc = stale ? `아직 오늘 Lens가 없어 ${md(L.date)} 장부를 보여 줍니다.`
-      : carried ? `새 리포트가 없어 ${md(L.carried_from)} 장부의 논리를 그대로 싣고, 오늘 판과 겹치지 않는 것만 골랐습니다.` : '';
+    const ntc = stale ? `아직 오늘 Lens가 없어 ${md(L.date)} 장부를 보여 준다.`
+      : carried ? `새 리포트가 없어 ${md(L.carried_from)} 장부의 논리를 그대로 싣고, 오늘 판과 겹치지 않는 것만 골랐다.` : '';
     const bdOld = hasBd && BD.date && BD.date < today;
     const folder = BD && BD.folder ? `<p class="note lp-cap" style="font-size:12.5px">전문은 ${esc(BD.folder)}에.</p>` : '';
     const bd = hasBd && bdInd && !bdOld ? sec(BD.mode === 'reports' ? '오늘의 리포트' : '오늘의 산업 리포트', esc(md(BD.date)),
-        BD.mode === 'reports' ? '이 판에서 처음 소개하는 리포트 — 한 번 소개한 리포트는 다시 싣지 않습니다. 숫자는 리포트 원문에서 확인한 값만.' : '오늘은 같은 주제로 묶을 리포트가 없어, 최근 두 달 산업 리포트 중 깊이 있는 것을 골랐습니다(한 번 소개한 리포트는 다시 싣지 않음). 숫자는 리포트 원문에서 확인한 값만.',
+        BD.mode === 'reports' ? '이 판에서 처음 소개하는 리포트 — 한 번 소개한 리포트는 다시 싣지 않는다. 숫자는 리포트 원문에서 확인한 값만.' : '오늘은 같은 주제로 묶을 리포트가 없어, 최근 두 달 산업 리포트 중 깊이 있는 것을 골랐다(한 번 소개한 리포트는 다시 싣지 않음). 숫자는 리포트 원문에서 확인한 값만.',
         BD.items.map(industryOne))
-      : hasBd && !bdOld ? sec('오늘의 묶음', BD.date ? esc(md(BD.date)) : '', '하루 한두 묶음만 — 같은 주제를 다룬 리포트, 또는 반대 결론을 낸 리포트를 나란히 놓고 논리와 근거를 끝까지 따라갑니다. 숫자는 리포트 원문에서 확인한 값만.', BD.items.map(bundleOne), folder) : '';
+      : hasBd && !bdOld ? sec('오늘의 묶음', BD.date ? esc(md(BD.date)) : '', '하루 한두 묶음만 — 같은 주제를 다룬 리포트, 또는 반대 결론을 낸 리포트를 나란히 놓고 논리와 근거를 끝까지 따라간다. 숫자는 리포트 원문에서 확인한 값만.', BD.items.map(bundleOne), folder) : '';
     // 아래 칸들 — 제목 + 첫 요지 한 줄만, '더 보기'를 누르면 그 칸 전부(펼친 칸만 한 줄을 다 씀)
     const tl = timeline(sorted);
     const T0 = sorted[0], C0 = (L.conflicts || [])[0], S0 = (L.seeds || [])[0];

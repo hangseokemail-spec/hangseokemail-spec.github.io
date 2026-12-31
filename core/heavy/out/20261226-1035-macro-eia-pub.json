@@ -1,0 +1,21 @@
+{
+ "id": "20261226-1035-macro-eia-pub",
+ "name": "macro-eia-pub",
+ "by": "듀엣 A 12/26 macro-eia 이어받기",
+ "where": "actions",
+ "start": "2026-12-26T10:12:14+09:00",
+ "ok": false,
+ "code": 1,
+ "sec": 155,
+ "tail": [
+  "EIA: 성공 0/6 · 실패 {\"WCESTUS1\": \"EIA 키 없음 · leaf HTTP Error 403: Forbidden · fred The read operation timed out\", \"WCSSTUS1\": \"EIA 키 없음 · leaf HTTP Error 403: Forbidden · fred The read operation timed out\", \"WGTSTUS1\": \"EIA 키 없음 · leaf HTTP Error 403: Forbidden · fred The read operation timed out\", \"WDISTUS1\": \"EIA 키 없 · 호출 0 · 최근 주 2026-12-11",
+  "  원유 상업 재고 2026-12-11: 5년 평균 대비 -0.869% · 전주 -2074.0"
+ ],
+ "paths": [
+  "core/series/us_eia.json"
+ ],
+ "files": [
+  "core/series/us_eia.json"
+ ],
+ "end": "2026-12-26T10:14:49+09:00"
+}

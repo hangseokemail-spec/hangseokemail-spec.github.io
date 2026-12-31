@@ -1,0 +1,152 @@
+{
+ "_": "최근에 다른 회사를 인수해 매출이 한꺼번에 커진 회사(2026-12-25 아스트라, 오퍼스 둘과 협의). 인수로 붙은 매출은 출발점으로는 쓰되 해마다 되풀이되는 성장으로 세지 않는다. date = 인수를 마친 날. end = organic을 잰 분기, organic = 인수를 뺀 1년 매출 성장률(회사가 밝힌 값, 없으면 공시로 셈한 값). miss = 산 회사의 매출 가운데 최근 네 분기에 아직 들어오지 않은 몫(최근 네 분기 매출에 견준 비율, 어림). organic이 없거나 새 분기가 나와 end가 묵으면, 인수를 뺀 성장을 0%로 보아도 답이 같을 때만 답을 낸다.",
+ "OMC": {
+  "date": "2025-11-26",
+  "what": "인터퍼블릭",
+  "end": "2026-09-30",
+  "organic": 0.072,
+  "miss": 0.05,
+  "src": "https://www.sec.gov/Archives/edgar/data/0000029989/000002998926000024/a2026q3earningsrelease.htm"
+ },
+ "KDP": {
+  "date": "2026-04-01",
+  "what": "JDE 피츠",
+  "end": "2026-09-30",
+  "organic": 0.086,
+  "miss": 0.23,
+  "src": "https://www.sec.gov/Archives/edgar/data/0001418135/000141813526000064/ex991-keurigdrpepperreport.htm"
+ },
+ "GPN": {
+  "date": "2026-01-09",
+  "what": "월드페이",
+  "end": "2026-09-30",
+  "organic": 0.045,
+  "miss": 0.11,
+  "src": "https://www.sec.gov/Archives/edgar/data/0001123360/000112336026000091/exhibit99120260930.htm"
+ },
+ "PH": {
+  "date": "2026-08-13",
+  "what": "필트레이션 그룹",
+  "end": "2026-09-30",
+  "organic": 0.115,
+  "miss": 0.07,
+  "src": "https://www.sec.gov/Archives/edgar/data/0000076334/000007633426000170/exhibit991q1fy27.htm"
+ },
+ "MKC": {
+  "date": "2026-01-02",
+  "what": "멕시코 합작사 지분",
+  "end": "2026-08-31",
+  "organic": 0.019,
+  "miss": 0.04,
+  "src": "https://www.sec.gov/Archives/edgar/data/0000063754/000006375426000326/mkcreportssolidthirdquar.htm"
+ },
+ "APH": {
+  "date": "2026-01-09",
+  "what": "컴스코프 케이블 사업",
+  "end": "2026-09-30",
+  "organic": 0.37,
+  "miss": 0.03,
+  "src": "https://finviz.com/news/409950/amphenol-reports-record-third-quarter-2026-results-and-announces-dividend-increase-and-new-stock-repurchase-program"
+ },
+ "ETN": {
+  "date": "2026-03-12",
+  "what": "보이드 서멀",
+  "end": "2026-09-30",
+  "organic": 0.19,
+  "miss": 0.03,
+  "src": "https://finviz.com/news/414001/eaton-reports-record-third-quarter-2026-results-with-strong-organic-growth-accelerating-record-orders-and-backlog-raises-organic-growth-guidance"
+ },
+ "NRG": {
+  "date": "2026-01-30",
+  "what": "LS 파워 발전소",
+  "end": "2026-09-30",
+  "organic": 0.125,
+  "miss": 0.03,
+  "src": "https://www.sec.gov/Archives/edgar/data/1013871/000101387126000025/R56.htm",
+  "note": "두 회사를 처음부터 합친 3분기 매출 기준"
+ },
+ "CPAY": {
+  "date": "2025-10-31",
+  "what": "알파 그룹",
+  "end": "2026-09-30",
+  "organic": 0.11,
+  "miss": 0.0,
+  "src": "https://www.sec.gov/Archives/edgar/data/0001175454/000117545426000054/ex991q3_2026.htm"
+ },
+ "HUBB": {
+  "date": "2026-06-09",
+  "what": "NSI 인더스트리스 등",
+  "end": "2026-09-30",
+  "organic": 0.113,
+  "miss": 0.07,
+  "src": "https://www.sec.gov/Archives/edgar/data/0000048898/000162828026067421/exhibit991_10272026.htm"
+ },
+ "CLX": {
+  "date": "2026-04-01",
+  "what": "고조",
+  "end": "2026-09-30",
+  "organic": 0.04,
+  "miss": 0.06,
+  "note": "분기 유기 성장 18%는 지난해 전산 교체로 줄었던 재고를 다시 채운 효과라, 회사의 올해 유기 성장 전망 3.5~4.5%를 쓴다",
+  "src": "https://finviz.com/news/413562/clorox-reports-q1-fiscal-year-2027-results-updates-outlook"
+ },
+ "CEG": {
+  "date": "2026-01-07",
+  "what": "캘파인",
+  "end": "2026-09-30",
+  "organic": 0.043,
+  "miss": 0.07,
+  "note": "두 회사를 처음부터 합친 9개월 매출 기준",
+  "src": "https://sec-api.io/insights/constellation-energy-ceg-q3-2026-earnings-sec-filing-analysis-calpine-hyperscaler-nuclear-deals-and-12-50-to-12-80-eps-guidance"
+ },
+ "AMCR": {
+  "date": "2025-04-30",
+  "what": "베리 글로벌",
+  "end": "2026-09-30",
+  "organic": 0.067,
+  "miss": 0.0,
+  "note": "인수한 지 1년이 지나 분기 성장에는 섞이지 않고, 네 분기 합계 성장에만 섞여 있다",
+  "src": "https://finviz.com/news/415940/amcor-reports-solid-results-for-quarter-ended-september-30-2026"
+ },
+ "AME": {
+  "date": "2026-08-26",
+  "what": "인디코 계측 사업",
+  "src": "https://www.sec.gov/Archives/edgar/data/0001037868/000103786826000196/ame-20260930.htm",
+  "end": "2026-09-30",
+  "organic": 0.1,
+  "miss": 0.11,
+  "note": "miss는 10-Q의 견줌(연초에 샀다면 9개월 매출이 약 11% 더 많음)에서 셈"
+ },
+ "AJG": {
+  "date": "2025-08-18",
+  "what": "어슈어드파트너스",
+  "src": "https://finviz.com/news/412127/arthur-j-gallagher-co-announces-third-quarter-2026-financial-results"
+ },
+ "WAT": {
+  "date": "2026-02-09",
+  "what": "BD의 진단·생명과학 사업",
+  "end": "2026-10-03",
+  "organic": 0.1,
+  "miss": 0.2,
+  "note": "환율 영향을 뺀 유기 성장. miss는 3분기에 붙은 매출 8.96억 달러를 한 해로 늘려 셈",
+  "src": "https://www.sec.gov/Archives/edgar/data/0001000697/000119312526444400/d22941dex991.htm"
+ },
+ "DVN": {
+  "date": "2026-05-07",
+  "what": "코테라",
+  "end": "2026-09-30",
+  "organic": 0.086,
+  "miss": 0.2,
+  "note": "회사가 밝힌 유기 성장률은 없음. 3분기 총매출 68.60억 달러에서 코테라 21.57억을 빼고 지난해 43.31억과 견줌. 기름값과 가스값의 변화가 섞여 있음",
+  "src": "https://www.sec.gov/Archives/edgar/data/1090012/000119312526451216/R10.htm"
+ },
+ "ABT": {
+  "date": "2026-03-23",
+  "what": "이그잭트 사이언스",
+  "end": "2026-09-30",
+  "organic": 0.07,
+  "miss": 0.03,
+  "note": "회사가 밝힌 비교 가능 매출 성장",
+  "src": "https://www.sec.gov/Archives/edgar/data/1800/000162828026070154/abt-20260930.htm"
+ }
+}

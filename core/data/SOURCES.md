@@ -13,7 +13,7 @@
 | 알파카 data API | 서버(무료 계정, 분당 200회, `core/data/alpaca.py`) | 미국 일봉·스냅숏·뉴스 공식 API — 야후가 막힐 때 대체 | 무료 IEX는 일부 거래소 → 종가 대조 필요(12/3 시험: QQQ 0.21%, NVDA 0.01% 차이 — `core/ops/probe_alpaca.json`) | O-hq-알파카 |
 | 집 컴퓨터(내장 브라우저) | 선생님 컴퓨터 예약 08:10·19:10 | RISE 2개 그날 보유(KB 사이트가 서버 차단) | 컴퓨터가 꺼지면 하루 늦음(WiseReport로 대신) | O-etf-5 |
 | Finnhub 무료 API | 서버(`FINNHUB_API_KEY`, 분당 60회, `core/data/finnhub.py`) | 미국 실적 발표 일정(장 전·뒤, EPS·매출 예상/실제), 애널리스트 추천 추세, 내부자 거래 — 12/3 시험 4가지 모두 무료로 됨(`core/ops/probe_finnhub_1203.json`) | 분당 60회라 종목 많이는 못 돎(TOP100 주 1회). 시세는 쓰지 않음(야후·키움·알파카로 충분) | O-hq-핀허브 |
-| 야후 애널리스트 추정치(yfinance) | 서버(키 없음, 비공식 — 종목당 3초, `core/data/yf_est.py`) | EPS 추정 추세·수정 건수·추정 요약·목표가(TOP100·레이더 명부 137곳) — 무료 원천 중 EPS 리비전을 주는 유일한 길(제미나이 조사 12/8) | 비공식·약관 위험·공용 IP 429 — 그림자로만, 막히면 Finnhub 무료 목표가(/stock/price-target) | 수치 자동화 5(12/9) |
+| 야후 애널리스트 추정치(yfinance) | 서버(키 없음, 비공식 — 종목당 3초, `core/data/yf_est.py`) | EPS 추정 추세·수정 건수·추정 요약·목표가(TOP100·레이더 명부 137곳) — 무료 원천 중 EPS 리비전을 주는 유일한 길(제미나이 조사 12/8) | 비공식·약관 위험·공용 IP 429 — 그림자로만. 막히면 Alpha Vantage(회차마다 8종목) → Finviz Elite(파생 칸만) → 닷새 안의 지난 값으로 저절로 넘어감(12/28, `core/data/est_backup.py`). 예비 값은 재배포 조건 때문에 서버 비공개 자리에만 둠 | 수치 자동화 5(12/9) |
 | 미국 재무부 FiscalData(키 없음) | 서버 `core/data/macro_free.py tga` | TGA 일별 닫는 잔고(2015~, 10억 달러) — FRED WTREGEN(주간, 목~수 7일 평균에 가까움: 12/3 대조 152주 중 105주가 1% 안)보다 며칠 빠름 | 미 동부 다음 영업일 16시쯤 올라옴, 2022-04 전은 줄 이름이 다름(코드가 맞춤) | O-hq-무료원천3 |
 | Kalshi·Polymarket 공개 API(키 없음) | 서버 `core/data/macro_free.py odds` | 시장이 보는 확률 — 다음 FOMC 결정·미국 경기침체(올해·내년)·CPI 전월비·전년비, 두 곳 10%p 넘게 다르면 표시 | 매크로 시장만(정치·선거·스포츠 안 받음), 경기침체는 두 곳 기준이 조금 다름(NBER 그해 vs 그해 말까지) | O-hq-무료원천3 |
 | 야후 원자재 선물·ETF + CFTC 분해 보고서(키 없음) | 서버 `core/data/macro_cmdty.py` | WTI·브렌트·천연가스·금·은·구리·DBC·DBA·BDRY 일봉, 금/은·브렌트−WTI, 원유·금·구리 관리 자금 순포지션(미결제약정 대비 %)·3년 백분위, 후보 M14~M16 값 | 점수 밖(표시 전용) — 12/3 시험에서 M14~M16 모두 채택 안 됨(`core/factors/macro_trial_2026-12-03_원자재_결과.json`). 선물은 근월 연결(만기 바뀔 때 틈) | O-hq-핵심매크로-원자재 |
@@ -28,6 +28,7 @@
 |---|---|---|---|
 | 보유 ETF 구성 종목·비중(자산관리사 '속까지', 주 1회) | 삼성·삼성액티브·미래에셋 구성종목 PDF + stockanalysis.com 보유 표(미국) · 막히면 지수 대용 어림 | 일 23:40 | 비공개 장부 `wealth/etf_look.json`(공개 구성만) · 거울 `etf_look` — `core/wealth/etf_look.py` |
 | 국내 ETF 전체 목록·일별 시세 | 공공데이터(정답, T+1) + 키움 ka40004(당일) | 14:10 / 16:30 | `core/data/krx_etf/status.json` · `core/data/kiwoom/status.json` |
+| 액티브 ETF 그날 보유(미국 주식 56개 ETF) | 운용사 홈페이지 → 집 파일 → ETFro(최근 거래일만, 비중은 계산값) → WiseReport(하루 늦음). 한국거래소 data.krx.co.kr과 FunETF는 자동 수집을 막아 이 길에 쓰지 않음 | 서버 작업 `etf-us-changes` | 비공개 장부 `snap/etf/us_hold/state.json` |
 | 액티브 ETF 당일 NAV·괴리율 | 키움 ka40003 | 16:25 | `core/etf/nav.json` |
 | ETF 자금 흐름(상장좌수·순자산 변화) | 공공데이터 | 14:10 | `core/data/krx_etf/flows.json` → board.json `fund` |
 | 국내 일봉 | 야후·네이버(지금) ↔ 키움 ka10081 | 16:40 | `core/data/prices/status.json` · `kiwoom/kr_shadow.json` 일치율 |
@@ -64,7 +65,7 @@
 | Active ETF 탭(desk) | 괴리율·NAV(키움, primary), 자금 흐름(공공데이터), YTD(풀 국내 일봉), RISE 집 수집 | 12/3 08:45 뒤 단계적 | O-etf-5·6·새원천정리 |
 | 증시 풍향계 | 미국 신고가·신저가 개수(키움) — 시장 폭(Finviz) 교차 확인 | 그림자만(점수는 검증실 뒤) | O-seoks-키움폭 |
 | Seok's Picker | 신고가 목록 교차 확인, 미국 업종별 기간 수익률(섹터 흐름 탭 대조) | 그림자 | O-picker-키움교차 |
-| TOP100 | 미국 일봉 대체 원천(야후 실패 때 키움 → 알파카) | 그림자 | O-top100-미국일봉대체 |
+| TOP100 | 미국 일봉 대체 원천(야후 실패 때 알파카 → 키움) | 그림자 | O-top100-미국일봉대체 |
 | Bridge | 국내 ETF NAV·괴리율(국내 ETF 담을 때 비싸게 사는지) | 그림자 | O-bridge-국내ETF괴리 |
 | Paper·SEOKONOMY | 국내 업종·외국인·기관 수급 한 줄, 알파카 뉴스 피드 | 편집국 판단 | O-paper-키움수급 |
 | Bridge·Paper·SEOKONOMY·Wind | 이번 주 미국 실적 발표 일정(Finnhub `earnings_cal.json` — TOP100 표시, `top100_this_week`) | 그림자 → 각 앱 판단(일정 칸·판단 재료) | O-hq-핀허브 |
@@ -77,7 +78,7 @@
 
 ## 4. 전환 판단 (전략실 몫 — 앱은 기다림)
 - **2주 일치율 99% 넘으면**: 국내 일봉 1순위 → 키움(ka10081), 국내 ETF 목록 1순위 → 공공데이터(이미 Stock 목록은 풀 먼저).
-- **야후 429·실패가 주 2회 넘으면**: 미국 일봉 대체를 키움(1)·알파카(2) 순으로 자동 전환(TOP100·Stock·Picker 공통, `prices.py`가 맡음).
+- **야후 429·실패가 주 2회 넘으면**: 미국 일봉 대체를 알파카(1)·키움(2) 순으로 자동 전환(12/26에 순서를 바꿈 — 12/25 실제 자료 시험에서 배당과 분할을 맞춘 알파카 종가는 시장국면·판단 기준·타점·저울의 답이 같고 차트 11,142개 가운데 6개만 달랐다. 키움은 차트 79개, 타점 2개가 달랐고 보정 방식을 모른다)(TOP100·Stock·Picker 공통, `prices.py`가 맡음).
 - 판단 기록은 `core/decisions/`, 바꾸면 이 표와 `consumers.json` `mode`를 같은 커밋에서.
 
 ## 5. 알린 곳 (12/3 05:15)

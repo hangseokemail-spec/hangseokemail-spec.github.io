@@ -349,7 +349,7 @@ def run_gemini_cli(prompt, want, timeout_s, model=None, cwd=None, extra_args=(),
     except subprocess.TimeoutExpired:
         return {'error': f'agy {timeout_s}초 넘음', 'why': 'timeout'}
     except OSError as e:  # 프롬프트가 인자 한도(128KB)를 넘는 경우 등
-        return {'error': f'agy 실행 못 함: {type(e).__name__} {getattr(e, "errno", "")}', 'why': 'fail'}
+        return {'error': f'agy 실행 못 함: {type(e).__name__} {getattr(e, "errno", "")} {os.path.basename(str(getattr(e, "filename", "") or ""))[:40]}', 'why': 'fail'}
     low = (r.stderr or '').lower() + (r.stdout or '').lower()[-2000:]
     txt, usage, bad = r.stdout or '', None, False
     try:
@@ -683,7 +683,7 @@ def write_result(req, who, res, t_start):
     meta = {'id': rid, 'to': who, 'title': req.get('title'), 'model': res.get('model'), 'route': res.get('route'), 'note': res.get('note'),
             'kind': req.get('kind'), 'trial': req.get('trial'), 'job': req.get('job'), 'slot': req.get('slot'), 'target': req.get('target'),
             'seat': seat_name(who, res.get('model') or ('agy:' + (gemini_model(req) or '') if who == 'gemini' else None)) if req.get('job') else None, 'usd': res.get('usd'),
-            'started': t_start.isoformat(timespec='seconds'), 'finished': now().isoformat(timespec='seconds'), 'where': res.get('where')}
+            'started': t_start.isoformat(timespec='seconds'), 'finished': now().isoformat(timespec='seconds'), 'where': res.get('where'), 'usage': res.get('usage') if req.get('count') else None}
     meta = {k: v for k, v in meta.items() if v is not None or k in ('model', 'route', 'note')}
     if res.get('error'):
         ep = err_path(rid, who)
@@ -993,15 +993,16 @@ def agy_gpt_model():
 
 
 CHAT_REQ = os.path.join(ROOT, 'core', 'agents', 'gemchat', 'req')
-AGY_FLOOR = int(os.environ.get('AGY_GEM_FLOOR', '12'))  # 제미나이 주간 남은 % — 이 아래면 일감 통로는 채팅으로(아침 발행·xcheck 몫 남김)
+AGY_FLOOR = int(os.environ.get('AGY_GEM_FLOOR', '25'))  # 제미나이 주간 남은 % — 이 아래면 일감 통로는 채팅으로(아침 발행·xcheck 몫 남김)
+AGY_POLISH_FLOOR = 2  # 윤문은 남겨 둔 몫을 쓰는 쪽이다. 12/21~22 다른 일이 주간 몫을 다 써 12/23~25 아침 윤문이 하나도 안 돌았다(12/27 석스님 "윤문 제대로 돌리고 있는거야?") → 다른 일은 25%에서 멈추고 윤문만 끝까지
 
 
-def agy_gem_low():
+def agy_gem_low(req=None):
     """core/ops/agy_usage.json(서버 agy-usage 3시간마다)의 Gemini Models 주간 남은 양이 AGY_FLOOR 아래면 True. 못 읽으면 False."""
     try:
         rows = json.load(open(os.path.join(ROOT, 'core', 'ops', 'agy_usage.json'), encoding='utf-8')).get('rows') or []
         w = [r for r in rows if r.get('group') == 'Gemini Models' and 'Weekly' in (r.get('window') or '')]
-        return bool(w) and w[0].get('left_pct') is not None and float(w[0]['left_pct']) < AGY_FLOOR
+        return bool(w) and w[0].get('left_pct') is not None and float(w[0]['left_pct']) < (AGY_POLISH_FLOOR if (req or {}).get('rules') == 'polish' else AGY_FLOOR)
     except Exception:
         return False
 
@@ -1109,14 +1110,13 @@ def _run_one(who, fn, req, tmo):
             res = run_grok(full_prompt(req), req.get('want', 'json'), int(min(tmo, left() - 30)), approve=bool(req.get('grok_approve')))
         elif who == 'api':  # 배치표 claude_api 자리
             res = run_api(req, req.get('want', 'json'), int(min(tmo, left() - 30)))
-        elif who == 'gemini' and not req.get('trial') and req.get('chat_fallback', True) is not False and agy_gem_low() and polish_alt_on(req):
+        elif who == 'gemini' and not req.get('trial') and req.get('chat_fallback', True) is not False and agy_gem_low(req) and polish_alt_on(req):
             res = polish_alt_res(req, f'agy 제미나이 주간 {AGY_FLOOR}% 아래')
-        elif who == 'gemini' and not req.get('trial') and req.get('chat_fallback', True) is not False and agy_gem_low() and req.get('rules') == 'polish':
-            # 윤문은 GPT(아스트라)에 보내지 않는다(12/14 석스님) — 배치표 alt에 gpt가 없어도 아래 GPT 길로 새지 않게 뮤즈로
-            res = {'error': f'agy 제미나이 주간 {AGY_FLOOR}% 아래 → 윤문은 GPT에 안 보내고 뮤즈로 넘김(일감 {to_muse(req, "agy 주간 한도 — 윤문")})',
-                   'chat': True, 'route': 'muse(윤문)'}
-            POLISH_NEW.append(os.path.join(MUSE_REQ, 'm-' + req['id'] + '.md'))
-        elif who == 'gemini' and not req.get('trial') and req.get('chat_fallback', True) is not False and agy_gem_low():
+        elif who == 'gemini' and not req.get('trial') and req.get('chat_fallback', True) is not False and agy_gem_low(req) and req.get('rules') == 'polish':
+            # 윤문은 GPT(아스트라)에 보내지 않는다(12/14 석스님). 뮤즈 우편함은 뮤즈가 읽지 않아(보냄 31, 받음 0) 12/27부터 제미나이 채팅으로 — 늦게 와도 나간 판을 고치는 데 쓴다.
+            # 뮤즈·피클은 polish_round.py의 원고 자리를 스스로 읽는다.
+            res = {'error': f'agy 제미나이 주간 {AGY_POLISH_FLOOR}% 아래 → 제미나이 채팅으로 넘김(일감 {to_gemchat(req, "agy 주간 한도 — 윤문")})', 'chat': True, 'route': 'gemchat(윤문)'}
+        elif who == 'gemini' and not req.get('trial') and req.get('chat_fallback', True) is not False and agy_gem_low(req):
             # 주간 한도가 바닥 가까우면 agy를 아껴 아침 발행·교차 확인 몫을 남긴다.
             # 12/12 17:08 석스님 "gpt는 유지 … 앞으로도 gpt 활용해": 채팅 통로는 느려(5분~1시간) 협의체·검토 마감을 놓쳤으므로
             # 깊은 조사(research)·유튜브가 아닌 일감은 GPT(Codex)로 먼저 돌리고, GPT도 안 되면 채팅으로.

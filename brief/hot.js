@@ -106,11 +106,13 @@
       ${(h.src || []).length ? `<p class="src" data-textfit="off"><b>출처</b> ${h.src.filter(Boolean).map(linkOf).join(' ')}</p>` : ''}</article>`;
   }
   // 겹창 글자 크기: 겹창이 화면을 넘지 않는 가장 큰 크기
-  const fitPanel = P => { if (!P || !wide() || !P.querySelector('.ar')) return; for (let f = 18; f >= 14; f -= .5) { P.style.setProperty('--fs', f + 'px'); if (P.scrollHeight <= P.clientHeight + 1) return; } };
+  const fitPanel = P => { if (!P || !wide() || !P.querySelector('.ar')) return; const TF = window.TextFit, L = TF && TF.reset ? [...P.querySelectorAll('[data-ef]')] : []; L.forEach(TF ? TF.reset : () => 0);   // 줄이 굳은 채로 글자 크기를 바꾸면 줄이 옆 단까지 넘친다. 풀고 재고 다시 맞춘다
+    for (let f = 18; f >= 14; f -= .5) { P.style.setProperty('--fs', f + 'px'); if (P.scrollHeight <= P.clientHeight + 1) break; } if (L.length) TF.run(P); };
 
   /* ---------- 그리기 ---------- */
   let ST = null;   // 지금 화면 상태 {el, e, cells, N, cur, mode}
-  const wide = () => innerWidth >= 1100, MAXN = 12;
+  // 목록과 요약을 함께 보이는 창: 넓은 창(옆으로 나란히)과 세로 아이패드(위아래로, css/tall.css와 같은 조건)
+  const TALL = matchMedia('(min-width:761px) and (max-width:1099px) and (min-height:900px)'), wide = () => innerWidth >= 1100 || TALL.matches, MAXN = 12;
   const dress = (root) => { if (window.BRIEF_FRONT) window.BRIEF_FRONT.glue(root); if (typeof gloss === 'function') gloss(root); if (typeof mvBind === 'function') mvBind(root, ST.N, ST.e.asof); };
   function modal(html, label) {
     const el = ST.el; let m = el.querySelector('.hx-modal');
@@ -160,7 +162,7 @@
     if (H0.length > MAXN) console.warn(`[핫이슈] ${H0.length}건 — 최대 ${MAXN}건만 보임`);
     const cells = cellsOf(H0.slice(0, MAXN)), ct = C ? (typeof C === 'string' ? C : C.text || '') : '', cw = C && typeof C === 'object' ? C.would_show || '' : '';
     ST = {el, e, cells, N, cur: 0, ct, cw, mode: ''}; document.documentElement.classList.remove('hx-lock');
-    el.innerHTML = `${headHtml || ''}${cells.length ? `<div class="hn"><nav class="hn-l" aria-label="핫이슈 ${cells.length}">${cells.map(c => rowHtml(c, N)).join('')}${ct || cw ? '<button type="button" class="con" data-i="con" aria-pressed="false"><span>반대로 보면</span><span>›</span></button>' : ''}</nav><article class="hn-d" aria-live="polite"></article></div>` : '<div class="empty">오늘 판에는 핫이슈가 없습니다.</div>'}`;
+    el.innerHTML = `${headHtml || ''}${cells.length ? `<div class="hn"><nav class="hn-l" aria-label="핫이슈 ${cells.length}">${cells.map(c => rowHtml(c, N)).join('')}${ct || cw ? '<button type="button" class="con" data-i="con" aria-pressed="false"><span>반대로 보면</span><span>›</span></button>' : ''}</nav><article class="hn-d" aria-live="polite"></article></div>` : '<div class="empty">오늘 판에는 핫이슈가 없다.</div>'}`;
     el.querySelectorAll('.hn-l button').forEach(b => { b.onclick = () => { if (b.dataset.i !== String(ST.cur)) window.__bfReturn = null; open(b.dataset.i === 'con' ? 'con' : +b.dataset.i); }; });
     if (cells.length) open(0, true);
     if (document.fonts && document.fonts.ready) document.fonts.ready.then(refit);

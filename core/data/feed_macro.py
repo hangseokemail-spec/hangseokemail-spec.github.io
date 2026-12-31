@@ -28,6 +28,9 @@ FRED_SERIES = {  # id: (설명, 축·쓰는 곳)
     # 12/8 O-hq-Flow신선도 2: 풍향계 Flow가 FRED를 직접 부르지 않고 풀에서 읽게(seoks data/pool_map.json)
     'EFFR': '연방기금 실효금리(영업일, DFF와 정의 다름)', 'M2SL': 'M2 통화량(월간)', 'TOTBKCR': '은행 신용 총액(H.8 주간)',
     'NFCI': '시카고 연준 금융여건지수(주간)', 'VXVCLS': 'VIX 3개월(VIX3M)',
+    # 12/25 시장국면: 글로벌 리포트가 인용한 통계를 공식 값으로 확인(core/regime/series.json)
+    'PAYEMS': '비농업 고용', 'JTSJOL': '구인 건수', 'CPILFESL': '근원 소비자물가', 'DRTSCILM': '대기업 대출 기준을 조인 은행 비율(분기)', 'BUSLOANS': '은행의 기업 대출(월간)',
+    'DRBLACBS': '기업 대출 연체율(분기)', 'DRCCLACBS': '신용카드 연체율(분기)', 'CP': '미국 기업 세후 이익(분기)',
 }
 RELEASES = {10: 'CPI', 50: '고용보고서', 53: 'GDP', 54: '개인소득·PCE', 46: 'PPI', 9: '소매판매', 13: '산업생산',
             180: '주간 실업수당 청구', 101: 'FOMC 성명'}
@@ -58,14 +61,18 @@ def fred_series(errs):
 
 def fred_calendar(errs):
     t0 = feed.now().date()
+    end = (t0 + dt.timedelta(days=45)).isoformat()
     try:
-        d = fred('releases/dates', realtime_start=t0.isoformat(), realtime_end=(t0 + dt.timedelta(days=30)).isoformat(),
-                 include_release_dates_with_no_data='true', sort_order='asc', limit=1000)
+        rows = []
+        for rid in RELEASES:                                    # 지표마다 따로 묻는다. 모든 발표를 한꺼번에 받으면 줄 수에 걸려 뒤쪽 일정이 말없이 빠질 수 있다
+            d = fred('release/dates', release_id=rid, realtime_start=t0.isoformat(), realtime_end='9999-12-31',
+                     include_release_dates_with_no_data='true', sort_order='asc', limit=1000)
+            rows += [{'release_id': rid, 'date': r['date']} for r in d.get('release_dates', []) if t0.isoformat() <= r['date'] <= end]
     except Exception as e:  # noqa
         errs.append(f'fred 일정: {e}'[:120])
         return 0
     items = [{'date': r['date'], 'kind': 'macro', 'title': RELEASES[r['release_id']], 'release_id': r['release_id']}
-             for r in d.get('release_dates', []) if r.get('release_id') in RELEASES]
+             for r in rows if r.get('release_id') in RELEASES]
     return ledger.put_calendar(items, 'fred')
 
 

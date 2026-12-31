@@ -10,7 +10,7 @@
 API 몫: 예산판 칸 misc(work 등급), 한 회 입력 약 60KB 안(코드가 줄임). 결과는 제안이다 — 고치기는 그 문서 주인(전략실·각 앱)이 한다.
 공개 저장소라 비밀·보유 종목은 보내지 않는다(문서 diff만, .env·seoks-ledger 경로 제외).
 """
-import argparse, datetime as dt, json, os, re, subprocess, sys
+import argparse, datetime as dt, glob, json, os, re, subprocess, sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 HUB = os.path.normpath(os.path.join(HERE, '..', '..'))
@@ -154,8 +154,8 @@ def cmd_check(a):
     return 1 if docs else 0
 
 
-def render(day, docs, res, miss, cost):
-    L = [f'# 지침·공지 점검 {day} — 서버 Claude API(work) · core/tools/doc_watch.py', '',
+def render(day, docs, res, miss, cost, by='서버 Claude API(work)'):
+    L = [f'# 지침·공지 점검 {day} — {by} · core/tools/doc_watch.py', '',
          f'바뀐 문서 {len(docs)}개: ' + ', '.join(f'`{d}`' for d in docs), '']
     if miss:
         L += ['## 없는 경로(코드 점검)', ''] + [f"- `{m['file']}` → `{m['path']}`" for m in miss] + ['']
@@ -175,11 +175,49 @@ def render(day, docs, res, miss, cost):
         L.append('')
     if res.get('partial'):
         L.append('답이 두 번 끊겨 다 닫힌 항목만 실음.')
-    L.append(f"비용: 호출 {cost.get('calls')} · ${cost.get('usd', 0):.3f}")
+    if cost:
+        L.append(f"비용: 호출 {cost.get('calls')} · ${cost.get('usd', 0):.3f}")
     return '\n'.join(L) + '\n'
 
 
+def write(day, docs, res, miss, nt, cost, by):
+    os.makedirs(OUT, exist_ok=True)
+    json.dump({'date': day, 'made_at': now().isoformat(timespec='minutes'), 'by': by, 'docs': docs, 'missing_paths': miss, 'untested': nt,
+               'partial': bool(res.get('partial')), **{k: res.get(k) or [] for k in ('conflicts', 'tidy', 'tests')}, 'cost': cost},
+              open(os.path.join(OUT, day + '.json'), 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
+    open(os.path.join(OUT, day + '.md'), 'w', encoding='utf-8').write(render(day, docs, res, miss, cost, by))
+    print(f"지침 점검 {day}: 문서 {len(docs)} · 충돌 {len(res.get('conflicts') or [])} · 정리 {len(res.get('tidy') or [])} · 테스트 {len(res.get('tests') or [])} · {by}")
+
+
+# 서버 키가 달 한도로 막힌 동안에는 아스트라에게 묻는다(12/27 석스님 "연산 부족하면 다른애를 활용해서 일을 끝까지 마무리 해"). 지침과 공지는 공개 글이라 일감 통로를 쓴다
+TASKS = os.path.join(HUB, 'core', 'agents', 'tasks')
+
+
+def ask_astra(day, docs, miss, nt, user):
+    rid = f"{day.replace('-', '')}-gpt-지침점검"
+    json.dump({'id': rid, 'to': 'gpt', 'title': '지침과 공지 하루치 점검', 'rules': 'work', 'want': 'json', 'timeout_min': 20, 'job': 'doc-watch',
+               'side': {'day': day, 'docs': docs, 'miss': miss, 'nt': nt}, 'prompt': SYS + '\n\n' + user},
+              open(os.path.join(TASKS, 'req', rid + '.json'), 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
+    print(f'서버 키가 막혀 아스트라에게 맡김: {rid}. 답은 다음 회차가 받는다')
+
+
+def collect():
+    """앞서 아스트라에게 맡긴 답을 받아 그날 점검으로 쓴다"""
+    for p in sorted(glob.glob(os.path.join(TASKS, 'req', '*-gpt-지침점검.json')))[-7:]:
+        try:
+            s = json.load(open(p, encoding='utf-8'))['side']
+            if os.path.exists(os.path.join(OUT, s['day'] + '.json')):
+                continue
+            res = json.load(open(os.path.join(TASKS, 'out', os.path.basename(p)[:-5] + '.gpt.json'), encoding='utf-8'))['result']
+        except (OSError, ValueError, KeyError):
+            continue
+        if isinstance(res, dict):
+            write(s['day'], s['docs'], res, s['miss'], s['nt'], {}, '아스트라')
+
+
 def cmd_run(a):
+    if not a.dry:
+        collect()
     day = now().strftime('%Y-%m-%d')
     docs, pys = changed(a.hours)
     if not docs:
@@ -191,6 +229,11 @@ def cmd_run(a):
             f'[테스트 없는 파이썬(함수 머리)]\n{json.dumps(nt, ensure_ascii=False)}')
     if a.dry:
         print(f'문서 {len(docs)} · diff {len(diff)}자 · 없는 경로 {len(miss)} · 테스트 없음 {len(nt)} · 스킬 문제 {len(skill_problems())}')
+        return 0
+    sys.path.insert(0, os.path.join(HUB, 'core', 'agents'))
+    import api_down
+    if api_down.live():
+        ask_astra(day, docs, miss, [x['file'] for x in nt], user)
         return 0
     import claude_api as CA
     m = CA.Meter('hq', 'doc-watch', target=day, bucket='misc')
@@ -208,12 +251,7 @@ def cmd_run(a):
             res = salvage(raw2) or salvage(raw)
             res['partial'] = True
     cost = {'calls': len(m.calls), 'usd': m.usd}
-    os.makedirs(OUT, exist_ok=True)
-    json.dump({'date': day, 'made_at': now().isoformat(timespec='minutes'), 'docs': docs, 'missing_paths': miss,
-               'untested': [x['file'] for x in nt], 'partial': bool(res.get('partial')), **{k: res.get(k) or [] for k in ('conflicts', 'tidy', 'tests')}, 'cost': cost},
-              open(os.path.join(OUT, day + '.json'), 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
-    open(os.path.join(OUT, day + '.md'), 'w', encoding='utf-8').write(render(day, docs, res, miss, cost))
-    print(f"지침 점검 {day}: 문서 {len(docs)} · 충돌 {len(res.get('conflicts') or [])} · 정리 {len(res.get('tidy') or [])} · 테스트 {len(res.get('tests') or [])} · ${m.usd:.3f}")
+    write(day, docs, res, miss, [x['file'] for x in nt], cost, '서버 Claude API(work)')
     return 0
 
 

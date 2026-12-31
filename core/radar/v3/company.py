@@ -145,6 +145,12 @@ def cards(ledger, t):
         facts = []
         for x in d.get('facts') or []:
             x = dict(x); x['metric'] = norm_metric(x.get('metric')); facts.append(x)
+        gl = {g.get('fact'): g for g in d.get('guide') or []}
+        for x in facts:   # 범위 전망은 카드가 따로 적어 둔 lo, hi의 가운데 값을 쓴다(한국어 문장을 다시 읽다 틀리지 않게, 12/29)
+            g = gl.get(x.get('id')) or {}
+            if (x.get('kind') == 'guide' and x.get('value') is None and None not in (g.get('lo'), g.get('hi'))
+                    and norm_metric(g.get('metric')) == x['metric'] and g.get('period') == x.get('period')):
+                x['value'], x['unit'] = round((g['lo'] + g['hi']) / 2, 6), g.get('unit') or x.get('unit')
         out.append({'call_date': d.get('call_date'), 'fq': d.get('fiscal_q'), 'facts': facts, 'changed': d.get('changed') or [], 'guide': d.get('guide') or []})
     return out
 
@@ -314,7 +320,7 @@ def build(t, a):
                       sub=f"콜 {len(st)}번: " + ' → '.join(f"{round(x[1] * 10):,}" for x in st) if st else '')
         elif k['kind'] == 'xbrl':
             ser = [(q['lab'], q['rpo']) for q in Q if q.get('rpo') is not None]
-            it.update(v=ser[-1][1] if ser else None, unit='억', ser=ser[-6:], sub=f"{ser[-1][0]} 기준 · 이번 분기 값은 10-K 나오면" if ser else '')
+            it.update(v=ser[-1][1] if ser else None, unit='억', ser=ser[-6:], sub=f"{ser[-1][0]} 기준 · 이번 분기 값은 10-K가 제출되면 반영" if ser else '')
         elif k['kind'] == 'risk':
             st = gd.get((k['metric'], 'FY2027')) or []
             it.update(v=round(st[-1][1] * 10) if st else None, unit='억', risk=True, ser=[('지금', k.get('now', 0) * 10), ('FY27 말 예정', round(st[-1][1] * 10) if st else None)],

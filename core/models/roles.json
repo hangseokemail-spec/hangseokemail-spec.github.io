@@ -49,13 +49,13 @@
     "sayo_tech": "judge",
     "sayo_biz": "judge",
     "sayo_macro": "judge",
-    "sayo_final": "top",
+    "sayo_final": "judge",
     "sayo_update": "work",
     "sayo_review": "judge",
     "week_a": "judge",
     "week_b": "judge",
     "week_c": "judge",
-    "week_d": "top",
+    "week_d": "judge",
     "ask": "work"
    }
   },
@@ -73,7 +73,7 @@
   },
   {
    "where": "각 앱 지침의 'Agent model fable/opus' 문구",
-   "rule": "fable=top, opus=judge 로 읽는다"
+   "rule": "fable=top, opus=judge 로 읽는다. 금융 앱에서는 fable도 judge로 읽는다(12/28 석스님: 확실히 뛰어난 게 없으면 오퍼스로만, 대협의회가 증거를 찾지 못함)"
   },
   {
    "where": "계정 A 예약의 model 칸(list_triggers)",

@@ -1,0 +1,24 @@
+{
+ "id": "20261226-gpt-home-blocked-검토",
+ "to": "gpt",
+ "title": "실행기 고침 한 줄 검토(꺼진 PC에 되묻기)",
+ "model": "codex:gpt-6.3-astra",
+ "route": null,
+ "note": null,
+ "started": "2026-12-26T11:57:53+09:00",
+ "finished": "2026-12-26T11:58:07+09:00",
+ "where": "home-desktop-knu9eat",
+ "grounding": null,
+ "queries": null,
+ "result": {
+  "ok": true,
+  "must_fix": [],
+  "maybe": [
+   "작업을 미룰 때 hold_until 분기가 pending을 새로 쓰면서 home_tried와 took_back을 지운다. 기존 문제지만 미룬 작업은 PC가 꺼져 있어도 다시 물을 수 있다.",
+   "재시도 시 home_blocked와 home_wanted가 alive 기록을 각각 읽는다. 두 조회 사이에 기록이 사라지면 home_first 작업은 다시 물을 수 있다.",
+   "PC가 꺼졌다가 다시 켜졌을 때 재시도가 가능한지, 정확히 30분과 120분에도 재시도를 허용하는지 시험을 추가하면 좋다.",
+   "back_why가 없거나 took_back 대신 at을 쓰는 옛 기록과 일시 정지·유효기간 만료 PC도 시험에서 빠졌다."
+  ],
+  "why": "수정안은 켜진 PC가 없을 때 재요청을 막아 서버가 작업을 되찾은 시각을 유지한다. 120분이 지나면 우선 실행 대상이 되고, 그 전에 PC가 켜지면 기존 조건에 따라 다시 요청할 수 있다. 제공된 코드에서 이번 수정으로 작업이 멈추거나 중복 실행되거나 새 예외가 발생하는 경로는 확인되지 않았다."
+ }
+}

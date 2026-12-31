@@ -243,8 +243,12 @@ def run(A):
     return 1 if failed else 0
 
 
-def cap(now):
-    return MAX_LETTERS + (now.hour >= EVENING)
+def cap(now, lean=None):
+    """하루 일감 장수. 예산판 lean 칸에 그 달 장수가 있으면 그것(일감 한 장이 API 0.5달러쯤)."""
+    if lean is None:
+        b = jload(os.path.join(HERE, '..', 'agents', 'api_budget.json'), {}) or {}
+        lean = (b.get('lean') or {}).get(now.strftime('%Y-%m')) or {}
+    return lean.get('cycle_letters_day') or MAX_LETTERS + (now.hour >= EVENING)
 
 
 def selftest():
@@ -266,7 +270,7 @@ def selftest():
     ny = dt.datetime(2027, 1, 1, 0, 30, tzinfo=KST)
     assert last_miss({'what': '(마지막 12-31 23:55)'}, ny).year == 2026
     assert ts('2026-12-20T10:00') and ts('2026-12-20T01:00Z').hour == 1 and ts('x') is None
-    assert [cap(t0.replace(hour=h)) for h in (0, 17, 18, 23)] == [3, 3, 4, 4]
+    assert [cap(t0.replace(hour=h), {}) for h in (0, 17, 18, 23)] == [3, 3, 4, 4]
     print('통과 9')
 
 

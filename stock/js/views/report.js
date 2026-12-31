@@ -49,7 +49,7 @@ function render() {
   const goalOk = G ? G.ratePct <= 15 : false;
   const steps = [
     { n: 1, t: '지금 가진 돈', v: assets ? fmtKRW(assets) : fmtKRW(p.initial), sub: assets ? `${esc(assetsLb || '내 자산')} 기준${Math.abs(assets - p.initial) / Math.max(1, assets) > 0.1 ? ` · 노후 계획엔 ${esc(fmtKRWShort(p.initial))}로 넣었어요` : ''}` : '노후 계획에 넣은 돈 · 내 자산 탭에 넣으면 실제 금액으로 보여요', href: '#assets' },
-    G ? { n: 2, t: '목표', v: `${Math.max(1, Math.ceil(G.months / 12))}년 뒤 ${fmtKRWShort(G.target)}`, sub: `그때 통장 숫자 · 현재 가치 ${esc(fmtKRWShort(G.today))}`, href: '#goal' }
+    G ? { n: 2, t: '목표', v: `${Math.max(1, Math.ceil(G.months / 12))}년 뒤 ${fmtKRWShort(G.target)}`, sub: `그때 통장 금액 · 현재 가치 ${esc(fmtKRWShort(G.today))}`, href: '#goal' }
       : { n: 2, t: '목표', v: '아직 없음', sub: '목표 탭에서 정하면 여기 나와요', href: '#goal' },
     G ? { n: 3, t: '모으는 방법', v: `매달 ${fmtKRWShort(G.monthly)} · 연 ${G.ratePct}%`, sub: `처음 ${esc(fmtKRWShort(G.initial))}로 시작 → ${esc(span(G.months))} 뒤 ${esc(fmtKRWShort(G.end))}`, stamp: goalOk ? ['good', '목표 달성 가능'] : ['caution', '수익률이 높아요'], href: '#goal' }
       : { n: 3, t: '모으는 방법', v: `매달 ${fmtKRWShort(p.monthly)}`, sub: `연 ${(needRate * 100).toFixed(1)}% 가정`, href: '#plan' },
@@ -187,6 +187,12 @@ function aiPayload(rd, bt) {
     시험해본_투자방법: bt?.sum ? { 설명: bt.short, 과거_연수익률: P1(bt.sum.cagr), 최대낙폭: P1(bt.sum.mdd) } : null,
     내자산_구성: mix,
   };
+}
+/** 노후 설계 새 화면: 같은 요약을 서랍 안에 그린다 */
+export function aiInto(container, rd) {
+  root = container;
+  container.innerHTML = '<section class="rp2-ai" id="rpAi"></section>';
+  renderAi(rd, (store('ss.btHistory') || [])[0]);
 }
 let aiBusy = false;
 function renderAi(rd, bt) {

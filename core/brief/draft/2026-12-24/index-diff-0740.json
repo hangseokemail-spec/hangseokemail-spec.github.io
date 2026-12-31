@@ -1,0 +1,38 @@
+{
+ "ed": "2026-12-24",
+ "at": "2026-12-24T15:22+09:00",
+ "slot": "07:40",
+ "by": "index-watch(서버)",
+ "ref": "2026-12-24T08:30+09:00",
+ "lo": "2026-12-22T20:30+09:00",
+ "prev_lock": "2026-12-23",
+ "bad_pub": [],
+ "prev_lock_at": "2026-12-23T08:21+09:00",
+ "seen": 6,
+ "now": 8,
+ "new": [
+  {
+   "index": "Nasdaq-100",
+   "tier": "major",
+   "kinds": [
+    "정기 변경"
+   ],
+   "ids": [
+    "ix:6bad6d974c4d",
+    "ix:6fb75ad717cf"
+   ],
+   "tickers": [],
+   "rep": {
+    "title": "How Nasdaq-100 Rebalancing Impacts New and Old Stocks",
+    "link": "https://news.google.com/rss/articles/CBMitwFBVV95cUxOMHRUaF9DVU5EblVjd0NyYXEyaGh4eGpuUUVtZDYzX3lscHpFRktLQ1dhXzlnQUJJTnpia2pReFEycUNpUEFPUEZHT2FMQnlMX2NfRlBfZkUyczBKVmlzejl2OFcwRlZabE00N0xBdjJkRFhLSVFUTWk1NUgxR09pMkhtTTNBZ1lfdzdxVnQ3akFGY0ZHc0o2YnpnZF9qVFYzYTBXUXBtemhSdllqVEtUTTdtbTBuR2s?oc=5",
+    "src": "Schaeffer's Investment Research",
+    "pub": "2026-12-23T22:00+09:00",
+    "kind": "정기 변경"
+   },
+   "covered": true
+  }
+ ],
+ "todo": 0,
+ "_설명": "05:40 slate 뒤 새로 들어온 지수 발표 — covered=false만 편집 진행이 배정(RUN-front 2절). 서버 index-watch가 06:20·07:40에 코드로 씀",
+ "after_lock": true
+}

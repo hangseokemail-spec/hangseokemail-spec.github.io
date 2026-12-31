@@ -1,0 +1,16 @@
+{
+ "at": "2026-12-25T19:28:27+09:00",
+ "by": "a-takeover 「석스 금융 앱 정보 연계 점검」",
+ "kind": "watch",
+ "what": "서버 Claude 키 둘 다 12월 한도: api_down 칸(1/1까지)으로 '실행: API' 일감을 B가 잡고 API 실행기는 쉼, SEC·Finviz 일감은 집 PC 길. keyhealth가 월 상한을 blocked로 적고 노선도 신선도에 '서버 AI 키 막힘' 한 줄",
+ "why": "계정 A 편지 20261225-1925 1·4번",
+ "files": [
+  "core/agents/api_budget.json",
+  "core/agents/api_down.py",
+  "core/runner/signal_watch.py",
+  "core/tools/api_exec.py",
+  "core/runner/keyhealth.py",
+  "core/ops/fresh_map.py",
+  "core/b/CHANNEL.md"
+ ]
+}

@@ -1,0 +1,31 @@
+{
+ "at": "2026-12-29T20:50:38+09:00",
+ "app": "radar",
+ "service": "claude_api",
+ "job": "api-card",
+ "target": "2026-10-28-AUR",
+ "usd": 0.0,
+ "sec": 155.0,
+ "tokens_in": 12972,
+ "tokens_out": 143,
+ "tokens": {
+  "in": 12972,
+  "out": 143,
+  "cache_write": 0,
+  "cache_read": 0
+ },
+ "models": [
+  "gpt-6.3-astra"
+ ],
+ "calls": [
+  {
+   "label": "AUR 병목 판정",
+   "model": "gpt-6.3-astra",
+   "in": 12972,
+   "out": 143,
+   "cache_write": 0,
+   "cache_read": 0,
+   "usd": 0.0
+  }
+ ]
+}

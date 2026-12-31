@@ -1,0 +1,143 @@
+{
+ "ok": true,
+ "fails": [],
+ "warns": [
+  {
+   "rule": "⑤분량",
+   "where": "week.칼럼",
+   "why": "2,711자 — 800~2,200자"
+  },
+  {
+   "rule": "⑤분량",
+   "where": "week.달라진 것",
+   "why": "553자 — 420~480자"
+  }
+ ],
+ "notes": [
+  {
+   "rule": "①구조",
+   "where": "tabs.study",
+   "why": "공부 탭 없음 — 목요일 초고가 없으면 쉰다(SPEC 3-7)"
+  },
+  {
+   "rule": "②문장",
+   "where": "next.blocks[4].text[0]",
+   "why": "주의 → 내부 등급 말로 쓴 것이면 풀어 쓴다(일반 낱말이면 그대로)"
+  },
+  {
+   "rule": "③숫자",
+   "where": "{{wk_n20}} tabs[0].lead",
+   "why": "numlink 경고 ② 수준/변화: 수준 값(60%)이 '올랐다/내렸다' 바로 앞 — 변화 값이 맞는지"
+  },
+  {
+   "rule": "③숫자",
+   "where": "{{wk_n20}} tabs[0].blocks[4].text",
+   "why": "numlink 경고 ② 수준/변화: 수준 값(60%)이 '올랐다/내렸다' 바로 앞 — 변화 값이 맞는지"
+  },
+  {
+   "rule": "③숫자",
+   "where": "{{wk_n32}} tabs[0].blocks[6].text",
+   "why": "numlink 경고 ② 수준/변화: 수준 값(20%대 초반)이 '올랐다/내렸다' 바로 앞 — 변화 값이 맞는지"
+  },
+  {
+   "rule": "③숫자",
+   "where": "{{wk_n37}} tabs[0].blocks[11].text",
+   "why": "numlink 경고 ② 수준/변화: 수준 값(10%)이 '올랐다/내렸다' 바로 앞 — 변화 값이 맞는지"
+  },
+  {
+   "rule": "③숫자",
+   "where": "{{nx_n59}} tabs[1].blocks[9].text[1]",
+   "why": "numlink 경고 ④ 기간: 문장 구간 ['W1'] ↔ 값 구간 ['M1']"
+  }
+ ],
+ "stats": {
+  "mode": "thin",
+  "style": {
+   "ban": 0,
+   "suggest": 1
+  },
+  "numbers": {
+   "places": 226,
+   "keys": 210,
+   "nums": 210,
+   "undefined": 0,
+   "numlink_fail": 0,
+   "numlink_warn": 5,
+   "hand": 0,
+   "tok_err": 0
+  },
+  "keep": {
+   "checks": 3,
+   "new": 7
+  },
+  "length": {
+   "week": {
+    "p": 2539,
+    "est": 172,
+    "reader": 4388,
+    "est_share": 0.06,
+    "p_share": 0.58,
+    "est_n": 1,
+    "column": 2711,
+    "changed": 553,
+    "box": 328
+   },
+   "next": {
+    "p": 3576,
+    "est": 486,
+    "reader": 8371,
+    "est_share": 0.12,
+    "p_share": 0.43,
+    "est_n": 2
+   }
+  },
+  "time": {
+   "range": "2026-12-20~2026-12-26",
+   "this_week_sentences": 4
+  },
+  "cross_tab": {
+   "shared_keys": 0
+  },
+  "overlap": {
+   "editions": [
+    "2026-12-22",
+    "2026-12-23",
+    "2026-12-24",
+    "2026-12-25"
+   ],
+   "tabs": {
+    "week": {
+     "sent": 98,
+     "overlap": 0,
+     "rate": 0.0,
+     "pair_sent": 15,
+     "pair_in_brief": 3,
+     "pair_rate": 0.2,
+     "fresh_pairs": 12,
+     "new_num_sent": 14
+    },
+    "next": {
+     "sent": 151,
+     "overlap": 0,
+     "rate": 0.0,
+     "pair_sent": 7,
+     "pair_in_brief": 0,
+     "pair_rate": 0.0,
+     "fresh_pairs": 7,
+     "new_num_sent": 11
+    }
+   }
+  },
+  "by_rule": {
+   "⑤분량": {
+    "fail": 0,
+    "warn": 2
+   }
+  }
+ },
+ "sat": "2026-12-26",
+ "v": 3,
+ "issue": 3,
+ "gate": "gate_v3",
+ "src": "core/seokonomy/hold/2026-12-26/seokonomy.json"
+}

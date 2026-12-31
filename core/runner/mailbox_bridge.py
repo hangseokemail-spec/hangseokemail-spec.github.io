@@ -5,7 +5,7 @@
 그래서 서버 폴더 하나를 우편함으로 두고, 이 작업이 허브 신호줄과 이어 준다(키 없음, 표준 라이브러리만).
 
   /srv/seoks/mailbox/in/<앱>/*.md    B 앱 → 지휘 본부   → 허브 core/signal/hq/inbox/<YYYYMMDD-HHMM>-<앱>-<제목>.md
-                                                         ('받는 곳: game'이면 core/signal/game/inbox/ — routes.json mailbox_to)
+                                                         ('받는 곳: game'·'kids'면 core/signal/<game|kids>/inbox/ — routes.json mailbox_to)
                                                          (원본은 in/<앱>/sent/로, '급함: 즉시'면 signal-watch가 수신기를 깨움)
                                                          개인 정보가 의심되면 → seoks-ledger mail/<앱>/in/ (허브에는 경로만 적은 짧은 편지)
                                                          키·비밀번호·토큰으로 보이면 → 옮기지 않고 in/<앱>/held/ + out/<앱>/에 보류 안내
@@ -171,7 +171,7 @@ def copy_apps():
 
 
 def box_of(f):
-    """편지 '받는 곳'이 routes.json에서 mailbox_to를 단 앱이면 그 편지함, 아니면 hq(12/24 게임 개발팀 game)."""
+    """편지 '받는 곳'이 routes.json에서 mailbox_to를 단 앱이면 그 편지함, 아니면 hq(12/24 게임 개발팀 game·아이 앱 개발팀 kids)."""
     to = f.get('받는 곳', '').strip().strip('`').lower()
     for k, v in (routes().get('apps') or {}).items():
         if APP_RE.match(k) and any(re.match(re.escape(n.lower()) + r'(?![0-9a-z-])', to) for n in (v or {}).get('mailbox_to') or []):

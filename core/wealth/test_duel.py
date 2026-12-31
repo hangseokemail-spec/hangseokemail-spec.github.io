@@ -44,7 +44,7 @@ def ledger(steps=(), now=None, first=None, cur=None, fills=(), judg=None):
     for ts, a, mv, avg in steps:
         for t, (_, n) in mv.items():
             H[a][t] = (n, avg.get(t, H[a].get(t, (0, 0))[1]))
-        lines.append(json.dumps({'ts': ts, 'account': a, 'fp_after': 'x', 'diff': [{'ticker': t, 'before': o, 'after': n} for t, (o, n) in mv.items()]}))
+        lines.append(json.dumps({'ts': ts, 'account': a, 'fp_after': 'x' if any(q for q, _ in H[a].values()) else '', 'diff': [{'ticker': t, 'before': o, 'after': n} for t, (o, n) in mv.items()]}))
         wr(f'db/daily/{ts[:10]}.json', {'date': ts[:10], 'accounts': book()})
     wr('db/changes.jsonl', '\n'.join(lines))
     wr('db/holdings.json', {'accounts': cur or book()})
@@ -68,6 +68,21 @@ def ret(a):
 
 def acc(d, i='a1'):
     return next(a for a in d['acc'] if a['id'] == i)
+
+
+def test_undone_edit():
+    L = ledger([('2026-12-11T10:00+09:00', 'a1', {'AAA': (100, 0)}, {}),
+                ('2026-12-12T10:00+09:00', 'a1', {'BBB': (0, 2)}, {'BBB': 3}),
+                ('2026-12-13T10:00+09:00', 'a1', {'AAA': (0, 100)}, {'AAA': 10})])
+    p = os.path.join(L, 'wealth', 'db', 'changes.jsonl')
+    lines = B.read_jsonl(p)
+    lines[0].update(kind='edit', eid='a')
+    lines[2].update(kind='edit', eid='b', undo_of='a')
+    with open(p, 'w', encoding='utf-8') as f:
+        for c in lines:
+            print(json.dumps(c), file=f)
+    books, bad = D.load_books(L)
+    assert not bad and [s[2] for s in books['a1']['steps']] == [{'BBB': (0, 2)}]
 
 
 def test_port_starts_after_publish():
@@ -143,6 +158,16 @@ def test_new_account():
     assert not d['bad'] and a['base'] == [0, 0, 600000] and a['flow'] == [0, 600000, 0], a   # 나중에 생긴 계좌는 산 날부터
 
 
+def test_sold_all_then_bought_again():
+    # 진짜 장부처럼 다 판 줄의 지문은 빈 글자. 다 팔아도 기록은 이어지고, 빈 날의 손익은 0
+    out = ('2026-12-15T05:00:00+09:00', 'a1', {'AAA': (100, 0)}, {})
+    d = run(ledger([out]))
+    assert not d['bad'] and acc(d)['pnl'][2] == 0, d['bad']
+    d = run(ledger([out, ('2026-12-16T05:00:00+09:00', 'a1', {'BBB': (0, 5)}, {'BBB': 105})]))
+    a = acc(d)
+    assert not d['bad'] and len(a['pnl']) == 3 and a['base'][1] == 0 and a['base'][2] > 0, a
+
+
 def test_no_high_low_is_wide():
     b = D.load_bars(B.HUB, {'SPY'}, '2026-11-20', fetch=False).get('SPY') or {}
     assert all(x['lo'] <= x['c'] <= x['hi'] for x in b.values())
@@ -196,6 +221,20 @@ def test_changes_show_at_once():
     # 종가를 받기 전에 되돌리면 바뀐 것이 없다
     assert at('2026-12-23T17:00:00+09:00', {**js, '20261223-1600.json': J('2026-12-23T16:00+09:00', {'BBB': 60, 'AAA': 40})}) == []
     assert at('2027-01-20T15:00:00+09:00', js) == []
+
+
+def test_kr_codes_ask_pool_by_market():
+    asked, old = [], D.PR.get_daily
+    def fake(ts, **k):
+        asked.append(list(ts))
+        return {t: [{'date': '2026-12-30', 'close': 10.0}] for t in ts if t in ('123450.KS', '0999Z0.KQ', 'AAA')}
+    D.PR.get_daily = fake
+    try:
+        b = D.load_bars('/없음', {'123450', '0999Z0', 'AAA'}, '2026-12-01')
+    finally:
+        D.PR.get_daily = old
+    assert set(b) == {'123450', '0999Z0', 'AAA'} and b['0999Z0']['2026-12-30']['c'] == 10.0, b
+    assert asked == [['AAA'], ['0999Z0.KS', '123450.KS'], ['0999Z0.KQ']], asked
 
 
 if __name__ == '__main__':
