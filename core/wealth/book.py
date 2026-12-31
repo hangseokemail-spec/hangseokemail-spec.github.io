@@ -522,6 +522,7 @@ def apply_op(holdings, op, when=None):
     was = a.get('cash_at')
     said = 'cash' in op or 'cash' in (op.get('edit') or {})
     if said:
+        a.pop('cash_guess', None)      # 진짜 금액을 알려 주셨으니 가정은 지운다
         a['cash_at'] = op['cash_at'] if 'cash_at' in op else when      # 되돌리기는 앞의 확인 시각까지 되돌린다
         if not a['cash_at']:
             a.pop('cash_at')
