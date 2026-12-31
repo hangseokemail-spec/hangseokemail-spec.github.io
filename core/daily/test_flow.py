@@ -28,7 +28,7 @@ for x, y, my, s, big, nxt in itertools.product((10, 60, 90), (5, 50, 95), (5, 95
         o = day(x, y, my, s, 133, big, k, nxt)
         t = ' '.join([o['h'], *o['p'], o['watch']])
         assert '  ' not in t and 'None' not in t and '-' not in t and len(o['p']) == 3 and all(q.endswith('.') for q in o['p']), t
-        assert ('늘었습니다' if s > 0 else '줄었습니다') in o['p'][0] and ('돈은 늘고' in o['here']) == (s > 0 and x >= 50), t
+        assert ('늘었다' if s > 0 else '줄었다') in o['p'][0] and ('돈은 늘고' in o['here']) == (s > 0 and x >= 50), t
         L = F.mind(o)
         less, more = sum(r['d'] >= F.MOVE for r in L), sum(r['d'] <= -F.MOVE for r in L)
         # 제목은 몇이 움직였는지를 넘어서 말하지 않는다
@@ -48,7 +48,7 @@ with tempfile.TemporaryDirectory() as t:
     w = F.why(t)
     assert [(q['n'], q['v']) for q in w['parts'][:2]] == [('재무부가 통장에 쌓은 돈', -20), ('시중 현금에서 돌아온 돈', 5)] and sum(q['v'] for q in w['parts']) == w['sum'] == -10, w
 if '--show' in sys.argv:
-    print(*sorted(seen, key=len)[-12:], *sorted({q for q in seen if 'S&P' in q or '없습니다' in q})[:8], sep='\n')
+    print(*sorted(seen, key=len)[-12:], *sorted({q for q in seen if 'S&P' in q or '없다' in q})[:8], sep='\n')
 # 자리는 앞날을 보지 않는다
 a, _ = F.spots(lambda d: d, list(range(150)))
 b, _ = F.spots(lambda d: d if d < 150 else -1, list(range(160)))

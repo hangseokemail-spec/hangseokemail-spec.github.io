@@ -637,6 +637,37 @@
    "note": "12/31 10:31 석스님 \"유동성과 심리를 확인할 수 있는 정량 데이터들을 잘 엮고 분석해서 한 탭으로 변화를 확인할 수 있게\": 판의 flow 칸을 코드로 계산해 비공개 장부 daily/flow.json에 둔다. 06:34(미국 마감 뒤 값이 나오는 때부터 07:00까지 여유)는 미국 마감 자료(macro-us 06:42, macro-more 06:36) 뒤, 08:14는 늦게 온 값을 줍는 회차. 바뀌면 daily-put이 판에 끼운다. AI 안 부름"
   },
   {
+   "name": "daily-say",
+   "lane": "quick",
+   "priority": 8,
+   "repo": "seoks-ledger",
+   "where": "server",
+   "stay_server": "석스님의 답이 담긴 폴더(/srv/seoks/state/radar-data/daily-say)를 서버에서만 읽음",
+   "cron": [
+    "*/5 * * * *"
+   ],
+   "late_ok_min": 10,
+   "log_skip": false,
+   "skip_if": "python3 \"$RUNNER_HUB/core/daily/say.py\" /srv/seoks/state/radar-data . todo",
+   "skip_on": [
+    "cron"
+   ],
+   "cmd": [
+    "python3 \"$RUNNER_HUB/core/daily/say.py\" /srv/seoks/state/radar-data ."
+   ],
+   "commit": {
+    "paths": [
+     "daily/답"
+    ],
+    "message": "Seoks Daily 글마다 답 {kst_date} {kst_hm}(서버 daily-say)"
+   },
+   "mem_mb": 20,
+   "timeout_min": 2,
+   "own_clone": "map",
+   "own_why": "공용 사본 잠금을 기다리지 않게(daily-put과 같음)",
+   "note": "12/31 17:02 석스님 \"내가 오케이 할 때 등록하면 됨.. 각 글별로\": /daily/에서 누르신 「올리기」와 「고칠 곳」을 비공개 장부 daily/답/<날짜>.jsonl로 옮기기만. 새 답이 없으면 건너뜀. AI 안 부름"
+  },
+  {
    "name": "daily-put",
    "lane": "quick",
    "priority": 10,
@@ -644,7 +675,7 @@
    "where": "server",
    "stay_server": "서버 자료 폴더(/srv/seoks/state/radar-data)에 Seoks Daily 판을 놓음",
    "cmd": [
-    "D=/srv/seoks/state/radar-data/daily; [ -f daily/latest.json ] || { echo 판이 아직 없음; exit 0; }; mkdir -p $D && python3 -m json.tool daily/latest.json /dev/null && { python3 \"$RUNNER_HUB/core/daily/flow.py\" --merge daily/latest.json --flow daily/flow.json --out $D/latest.json.tmp || cp daily/latest.json $D/latest.json.tmp; } && mv $D/latest.json.tmp $D/latest.json && echo 놓음"
+    "D=/srv/seoks/state/radar-data/daily; [ -f daily/latest.json ] || { echo 판이 아직 없음; exit 0; }; mkdir -p $D && python3 -m json.tool daily/latest.json /dev/null && python3 \"$RUNNER_HUB/core/daily/final.py\" daily/latest.json && { python3 \"$RUNNER_HUB/core/daily/flow.py\" --merge daily/latest.json --flow daily/flow.json --out $D/latest.json.tmp || cp daily/latest.json $D/latest.json.tmp; } && mv $D/latest.json.tmp $D/latest.json && echo 놓음"
    ],
    "watch": [
     {
