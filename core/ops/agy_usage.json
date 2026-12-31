@@ -1,6 +1,24 @@
 {
- "at": "2027-01-01T00:47:54+09:00",
- "rows": [],
- "ok": false,
- "why": "TimeoutExpired"
+ "at": "2027-01-01T03:07:08+09:00",
+ "rows": [
+  {
+   "group": "Gemini Models",
+   "window": "Weekly Limit Remaining",
+   "left_pct": 0.0,
+   "reset_utc": "2027-01-02T23:29:11Z"
+  },
+  {
+   "group": "Claude and GPT models",
+   "window": "Weekly Limit Remaining",
+   "left_pct": 100.0,
+   "reset_utc": ""
+  },
+  {
+   "group": "Claude and GPT models",
+   "window": "Five Hour Limit Remaining",
+   "left_pct": 100.0,
+   "reset_utc": ""
+  }
+ ],
+ "ok": true
 }
