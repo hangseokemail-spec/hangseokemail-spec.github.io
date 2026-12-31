@@ -298,6 +298,9 @@ def build(a):
     with ThreadPoolExecutor(4) as ex:
         jobs = [ex.submit(fred, 'WRESBAL', a.fred)] + [ex.submit(yahoo, q) for q in ('%5EGSPC', '%5EVIX', '%5EVIX3M')]
         res, spx, v, v3 = [j.result() for j in jobs]
+    # 목요일 발표는 시리즈마다 몇 분씩 다르게 올라온다. 네 가지가 모두 나온 주까지만 써서 지도와 막대와 글이 같은 주를 말하게 한다(1/1 아침에 지준만 먼저 올라와 어긋났다)
+    w = why(a.fred)
+    res = [q for q in res if q[0] <= w['to']]
     spx, v, v3 = Line(spx), dict(v), dict(v3)
     ratio = Line([(d, v[d] / v3[d]) for d in v if d in v3])
     money, fear = axes(res, ratio)
@@ -318,7 +321,7 @@ def build(a):
     o = {'date': day, 'asof': {'money': res[-1][0], 'mood': last},
          'map': {'trail': P[-14:], 'now': P[-1], 'week': ago(7), 'month': ago(28), 'cells': cells,
                  'x13': round(100 * rawx[-1], 1), 'ratio': round(rawy[-1], 2), 'vix': round(v[last], 2)},
-         'why': why(a.fred), 'money': [], 'mood': []}
+         'why': w, 'money': [], 'mood': []}
 
     def put(where, *k, **kw):
         try:
