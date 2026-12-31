@@ -1,1 +1,2 @@
 {"at": "2027-01-01T00:03+09:00", "app": "api-exec", "job": "20261231-1937-A한도-nova-plan", "label": "일감", "model": "claude-fable-5-2", "key": "B", "batch": false, "usd": 17.8583, "turns": 5, "ok": true, "why": "B 선점 만료(2026-12-31T22:47+09:00) — 멈춘 일감 이어받음", "min": 31.2, "bucket": "agent_exec"}
+{"at": "2027-01-01T00:55+09:00", "app": "api-exec", "job": "편지 12장", "label": "편지", "model": "claude-sonnet-5-6", "key": "B", "batch": false, "usd": 0.3549, "turns": 13, "ok": true, "min": 7.1, "bucket": "agent_exec"}
