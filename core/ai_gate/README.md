@@ -9,6 +9,10 @@
 - 서버 실행기의 묶음 처리(반값)는 지금처럼 `core/tools/claude_api.py`가 같은 키 자리에서 읽어 보낸다. 두 곳의 클로드 쓴 돈은 서로 더해 센다.
 - 남은 돈: 서버 `/srv/seoks/state/ai-gate/status.json`(5분마다). 처음 값은 같은 폴더 `credits.json`에 적는다(공개 저장소에 두지 않음).
 
+**fin-read** (기본 꺼짐)
+- `core/runner/jobs.json`의 `fin-read` 작업 `vars`에 `"FIN_READ_GATE": "1"`을 두면 통로부터 부른다. 이 변수로 멈춘 작업이 켜지지는 않는다.
+- 거절·연결 실패·답 누락·하루 4달러 도달 때와 한국 날짜 2027-01-22부터는 구독 Codex로 읽는다. 변수를 지우거나 0으로 두면 기존 오퍼스 묶음으로 돌아간다.
+
 **잘 됐나**: `python3 core/ai_gate/test_gate.py`, 서버에서 `curl -s 127.0.0.1:8860/status`. 앱을 옮긴 뒤에는 그 앱에서 실제로 물어 답이 나오는지 본다.
 
 **조심할 것**
