@@ -106,14 +106,14 @@ const before=sound.calls.length;sound.tick(20);hit();assert.ok(sound.calls.lengt
 sound.reset();sound.mute();hit();sound.winSnd(ALL[0]);assert.equal(sound.calls.length,0);
 // 방 보스도 포함하고, 전장을 바꾸면 이전 이미지 참조를 남기지 않는다.
 class FakeImage{decode(){this.decoded=true;return Promise.reject(new Error('decode'))}}
-const warm=new Function('ROOMS','FIELDS','byId','Image',cut('const img=','const MELEE=')+cut('const FACES=','const ROOMS=')+
+const warm=new Function('ROOMS','FIELDS','byId','Image',cut('const INK=','const MELEE=')+cut('const FACES=','const ROOMS=')+
  cut('let fieldFaces=','async function play(')+';return (f,r)=>{warmFaces(f,r);return fieldFaces}')(ROOMS,FIELDS,id=>ALL.find(m=>m.id===id),FakeImage);
 let previous=[];
 for(const [field,room] of [...Object.keys(ROOMS).map(r=>['home',r]),...Object.keys(FIELDS).filter(f=>f!=='home').map(f=>[f])]){
  const list=warm(field,room),zone=room?ROOMS[room]:FIELDS[field];
  assert.ok(list.every(im=>im.decoded&&!previous.includes(im)));
  const want=[...zone.pool,zone.boss].flatMap(id=>{
-  const m=ALL.find(o=>o.id===id),base=m.boss?'b'+(id-100):'m'+String(id).padStart(2,'0');
+  const m=ALL.find(o=>o.id===id),base=([110,7,18,19,27,28,31].includes(m.id)?'ink/':'')+(m.boss?'b'+(id-100):'m'+String(id).padStart(2,'0'));
   return (m.faces?['hurt','dead']:['hurt']).map(f=>'img/'+base+'_'+f+'.webp')});
  assert.deepStrictEqual(list.map(im=>im.src),want);previous=list}
 console.log('피격 시험 통과',ids.length+'마리',places.length+'곳','30/60/120fps');
