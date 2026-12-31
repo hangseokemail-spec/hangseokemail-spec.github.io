@@ -61,6 +61,7 @@ h1,h2,h3,.btn{font-family:"Jua",system-ui,sans-serif;font-weight:400}
 #home h1{position:absolute;left:18px;top:calc(20px + env(safe-area-inset-top));margin:0;font-size:50px;line-height:1;text-shadow:0 4px 0 #1d1140;pointer-events:none}
 #home button{border:0;color:#fff;font-family:inherit;cursor:pointer}
 #hmSnd{position:absolute;right:14px;top:calc(22px + env(safe-area-inset-top));height:44px;min-width:64px;padding:0 14px;border-radius:22px;background:#0009;font-size:15px}
+/* 음악 단추: 켜짐은 연두 바탕에 뛰는 막대, 꺼짐은 어두운 바탕에 빗금 친 음표, 막혀서 안 나면 노란 테두리로 눌러 달라고 한다 */
 #hmSt{position:absolute;left:50%;width:min(100%,560px);transform:translateX(-50%);top:calc(92px + env(safe-area-inset-top));bottom:380px}
 #hmHp{position:absolute;left:0;right:0;top:0;margin:auto;width:220px;text-align:center;font-size:19px;text-shadow:0 2px 4px #000}#hmHp i{display:block;height:13px;margin-top:4px;border:2px solid #fff;border-radius:8px;background:linear-gradient(90deg,#ff3b30,#ffd23f 78%,#0008 78%)}
 #hmB{--w:min(320px,calc((100vh - 472px)*.86));left:calc(50% - var(--w)/2);top:11%;width:var(--w);z-index:1}
@@ -283,7 +284,7 @@ h1,h2,h3,.btn{font-family:"Jua",system-ui,sans-serif;font-weight:400}
 #dark{position:absolute;inset:0;pointer-events:none;z-index:7;display:none;background:radial-gradient(circle at 50% 50%,rgba(0,0,0,0) 0,rgba(0,0,0,0) 110px,rgba(0,0,10,.93) 190px)}
 .bubble{position:absolute;border-radius:50%;z-index:6;pointer-events:none;background:radial-gradient(circle at 35% 30%,rgba(255,255,255,.9),rgba(200,235,255,.25) 40%,rgba(150,200,255,.15) 70%,rgba(255,255,255,.5) 72%,rgba(255,255,255,0) 74%)}
 #radar{position:absolute;right:10px;top:calc(100px + env(safe-area-inset-top));width:84px;height:84px;border-radius:50%;background:radial-gradient(circle,rgba(30,60,40,.75),rgba(10,30,20,.85));border:2px solid rgba(200,241,105,.7);z-index:9;display:none;overflow:hidden}
-@media(max-height:500px) and (orientation:landscape){#radar{right:auto;left:calc(12px + env(safe-area-inset-left));top:calc(66px + env(safe-area-inset-top))}#game #combo{left:calc(108px + env(safe-area-inset-left));top:calc(104px + env(safe-area-inset-top))}#game #bossBar{left:calc(108px + env(safe-area-inset-left));right:110px}#game{--ab:calc(24px + env(safe-area-inset-bottom))}#game #arms{left:170px;right:12px}#game #skills{flex-direction:row;right:calc(12px + env(safe-area-inset-right));bottom:calc(var(--ab) + 92px)}#game #hint{left:120px;right:230px;bottom:calc(var(--ab) + 104px)}}@media(min-width:780px) and (max-height:500px) and (orientation:landscape){#game #arms{right:230px}#game #skills{bottom:calc(var(--ab) + 8px)}} @media(max-height:500px) and (orientation:landscape){#game #clear .card,#game #over .card{width:min(540px,80vw);padding:10px 20px 0}#game #praise{left:226px;right:12px;top:calc(102px + env(safe-area-inset-top));transform:none;line-height:1;grid-template-columns:auto auto;justify-content:center;align-items:center;column-gap:10px}#game #praise.on{display:grid;animation-name:przL}#game #praise .ic{grid-row:1/3;margin:0;gap:3px}#game #praise .ic i{width:30px;height:30px}#game #praise .ic i svg{width:18px;height:18px}#game #praise .ic em{font-size:20px}#game #praise b{grid-column:2;font-size:22px;line-height:1;-webkit-text-stroke-width:4px;paint-order:stroke fill}#game #praise small{grid-column:2;font-size:14px;line-height:1.15;margin:2px 0 0;paint-order:stroke fill}body:has(#praise.on) #toast{top:62%}#game #tut{left:calc(50% + 70px);right:4px;top:calc(104px + env(safe-area-inset-top));flex-direction:row;justify-content:flex-start}#game #tut .phone{width:32px;height:54px;border-width:4px}#game #tut b{font-size:17px;-webkit-text-stroke-width:3px;paint-order:stroke fill;padding:4px 12px}#game #clear .st{font-size:26px;line-height:1.1}#game #clSc,#game #ovSc{line-height:1.15}#clear .card>.row,#over .card>.row{position:sticky;bottom:-1px;background:inherit;padding:8px 0 10px;z-index:2}} /* 휴대폰 가로: 레이더는 왼쪽 위, 기술 단추 셋은 오른쪽 아래에 한 줄 */
+@media(max-height:500px) and (orientation:landscape){#radar{right:auto;left:calc(12px + env(safe-area-inset-left));top:calc(66px + env(safe-area-inset-top))}#game #combo{left:calc(108px + env(safe-area-inset-left));top:calc(104px + env(safe-area-inset-top))}#game #bossBar{left:calc(76px + env(safe-area-inset-left));right:110px;top:calc(50px + env(safe-area-inset-top))}#game #bossBar b{position:absolute;inset:0;z-index:1;font-size:13px;line-height:18px}#game #bossBar .bar{height:18px;box-sizing:border-box}#game{--ab:calc(24px + env(safe-area-inset-bottom))}#game #arms{left:170px;right:12px}#game #skills{flex-direction:row;right:calc(12px + env(safe-area-inset-right));bottom:calc(var(--ab) + 92px)}#game #hint{left:120px;right:230px;bottom:calc(var(--ab) + 104px)}}@media(min-width:780px) and (max-height:500px) and (orientation:landscape){#game #arms{right:230px}#game #skills{bottom:calc(var(--ab) + 8px)}} @media(max-height:500px) and (orientation:landscape){#game #clear .card,#game #over .card{width:min(540px,80vw);padding:10px 20px 0}#game #praise{left:226px;right:12px;top:calc(102px + env(safe-area-inset-top));transform:none;line-height:1;grid-template-columns:auto auto;justify-content:center;align-items:center;column-gap:10px}#game #praise.on{display:grid;animation-name:przL}#game #praise .ic{grid-row:1/3;margin:0;gap:3px}#game #praise .ic i{width:30px;height:30px}#game #praise .ic i svg{width:18px;height:18px}#game #praise .ic em{font-size:20px}#game #praise b{grid-column:2;font-size:22px;line-height:1;-webkit-text-stroke-width:4px;paint-order:stroke fill}#game #praise small{grid-column:2;font-size:14px;line-height:1.15;margin:2px 0 0;paint-order:stroke fill}body:has(#praise.on) #toast{top:62%}#game #tut{left:calc(50% + 70px);right:4px;top:calc(104px + env(safe-area-inset-top));flex-direction:row;justify-content:flex-start}#game #tut .phone{width:32px;height:54px;border-width:4px}#game #tut b{font-size:17px;-webkit-text-stroke-width:3px;paint-order:stroke fill;padding:4px 12px}#game #clear .st{font-size:26px;line-height:1.1}#game #clSc,#game #ovSc{line-height:1.15}#clear .card>.row,#over .card>.row{position:sticky;bottom:-1px;background:inherit;padding:8px 0 10px;z-index:2}} /* 휴대폰 가로: 레이더는 왼쪽 위, 기술 단추 셋은 오른쪽 아래에 한 줄 */
 #radar::before{content:"";position:absolute;left:50%;top:6px;bottom:50%;width:2px;background:rgba(200,241,105,.6);transform:translateX(-50%)}
 #radar i{position:absolute;width:8px;height:8px;border-radius:50%;background:#ff5a4a;transform:translate(-50%,-50%);box-shadow:0 0 6px #ff5a4a}
 #radar i.near{width:11px;height:11px;background:#ff2020;animation:pop .2s infinite alternate}
@@ -1004,7 +1005,7 @@ function drawHome(){const F=FIELDS[hmF],b=hmBoss(hmF),P=hmF==='home'?ROOMS[nextR
  $('hmBg').style.backgroundImage=F.pano?`url(img/pano_${F.pano}.webp)`:'linear-gradient(135deg,#5a3f9b,#24506e)';$('hmBg').style.backgroundSize=F.pano?'':'100% 100%';
  $('hmSt').innerHTML=L.map((id,i)=>`<img class="m s${i}" src="${img(byId(id),i%5?'atk':'idle')}" alt="" style="animation-delay:${-i*.7}s">`).join('')+`<img class="m" id="hmB" src="${img(b,'atk')}" alt=""><div class="aim"></div><div id="hmHp">${b.name}${d!=='easy'?' '+dpill(d):''}<i></i></div>`;
  $('hmB').onpointerdown=()=>{sndReady();const e=$('hmB');e.src=img(b,'hurt');clearTimeout(e._t);e._t=setTimeout(()=>e.src=img(b,'atk'),320);hitSnd('sword');if(e.animate&&!CALM)e.animate([{transform:'none'},{transform:'scale(1.08,.92)',offset:.2},{transform:'scale(1.08,.92)',offset:.5},{transform:'none'}],{duration:220})};
- $('hmR').querySelectorAll('.f').forEach(x=>x.classList.toggle('on',x.dataset.f===hmF));$('hmSnd').textContent=sndOn?'소리 켬':'소리 끔'}
+ $('hmR').querySelectorAll('.f').forEach(x=>x.classList.toggle('on',x.dataset.f===hmF));$('hmSnd').textContent=sndOn?'소리 켬':'소리 끔';bgmPlay(hmF)}
 $('hmSnd').onclick=()=>{setSnd(!sndOn);$('hmSnd').textContent=sndOn?'소리 켬':'소리 끔';sndReady();if(sndOn)tone(660,880,.1,.06,'triangle')};
 $('hmMore').onclick=()=>openLobby();$('toHome').onclick=()=>openHome();
 $('nameIn').addEventListener('keydown',e=>{if(e.key==='Enter')$('enter').click()});
@@ -1041,7 +1042,7 @@ function openLobby(){$('me').textContent=prof===TMP?'이름 정하기':`${prof} 
  show('lobby')}
 
 // ===== 소리 =====
-let ac=null,sndOn=true;
+let ac=null,sndOn=ld('hf-snd',true)!==false,musOn=sndOn,musHold=false,musN=0;
 // 배경음악(공용 자료실 곡 — music/*.m4a). 아이폰은 첫 터치 때 한 번 풀어 둬야 나중에 재생된다
 let bgm=null,bgmCur='';
 function bgmEl(){if(!bgm){bgm=new Audio();bgm.loop=true;bgm.preload='auto';bgm.volume=.42}return bgm}
@@ -1049,9 +1050,13 @@ function bgmEl(){if(!bgm){bgm=new Audio();bgm.loop=true;bgm.preload='auto';bgm.v
 let bgmG=null;function bgmLink(){if(bgmG||!bgm||!ac||ac.state!=='running'||!ac.createMediaElementSource)return;try{const s=ac.createMediaElementSource(bgm);bgmG=ac.createGain();bgmG.gain.value=.42;s.connect(bgmG).connect(ac.destination);bgm.volume=1}catch(e){}}
 function wakeSnd(){if(ac&&ac.state!=='running')ac.resume().then(bgmLink).catch(()=>{});else bgmLink()}
 document.addEventListener('pointerup',wakeSnd,true);document.addEventListener('visibilitychange',()=>{if(!document.hidden)wakeSnd()});
-document.addEventListener('pointerdown',()=>{const a=bgmEl();if(a.src)return;a.src='music/home.m4a';a.muted=true;a.play().then(()=>{a.pause();a.muted=false}).catch(()=>{a.muted=false})},{once:true,capture:true});
-function bgmPlay(k){const a=bgmEl();if(k)bgmCur=k;if(!sndOn||!bgmCur){a.pause();return}const src='music/'+((FIELDS[bgmCur]&&FIELDS[bgmCur].music)||bgmCur)+'.m4a';if(!a.src.endsWith(src)){a.src=src;a.currentTime=0}a.muted=false;a.play().catch(()=>{})}
-function bgmStop(){bgmCur='';if(bgm)bgm.pause()}
+document.addEventListener('pointerdown',()=>{const a=bgmEl();if(a.src)return;a.src='music/home.m4a';a.muted=true;a.play().then(()=>{a.muted=false;if(musOn&&bgmCur&&!musHold)bgmPlay();else a.pause()}).catch(()=>{a.muted=false})},{once:true,capture:true});
+function bgmPlay(k){const a=bgmEl();if(k)bgmCur=k;musHold=false;if(!musOn||!bgmCur||document.hidden){a.pause();return}const src='music/'+((FIELDS[bgmCur]&&FIELDS[bgmCur].music)||bgmCur)+'.m4a';if(!a.src.endsWith(src)){a.src=src;a.currentTime=0}a.muted=false;a.play().catch(()=>{})}
+function bgmPause(){musHold=true;if(bgm)bgm.pause()}
+document.addEventListener('visibilitychange',()=>{if(document.hidden){if(bgm)bgm.pause()}else if(!G&&bgmCur)bgmPlay()});
+// 브라우저가 막아 둔 음악은 첫 손짓에 이어서 켠다
+document.addEventListener('click',e=>{if(e.target.closest('#hmSnd'))return;if(musOn&&!musHold&&bgmCur&&bgm&&bgm.paused){sndReady();bgmPlay()}},true);
+function bgmStop(){bgmCur='';musHold=false;if(bgm)bgm.pause()}
 // 모든 소리는 한 줄로 모아 눌러 준다(여럿 겹쳐도 찢어지지 않게)
 let mix=null,nzB=null,hits=[];
 function out(){if(!mix){mix=ac.createDynamicsCompressor();mix.threshold.value=-16;mix.ratio.value=5;const g=ac.createGain();g.gain.value=.85;mix.connect(g).connect(ac.destination);
@@ -1245,7 +1250,7 @@ document.addEventListener('pointerdown',()=>{const v=bVid();if(v.dataset.ok)retu
 function bossId(){return G.field==='home'?ROOMS[G.room].boss:FIELDS[G.field].boss}
 function prepBossVid(){try{const v=bVid(),n=bossId()-100,src='video/boss'+n+'.mp4';v.poster='img/bintro'+n+'.webp';if(!v.src.endsWith(src)){v.src=src;v.load()}}catch(e){}}
 function bossSting(){beep(70,.7,'sawtooth',.09,-30);setTimeout(()=>beep(55,.9,'square',.07,-20),250);setTimeout(()=>{beep(880,.15,'square',.04);setTimeout(()=>beep(660,.15,'square',.04),180)},500)}
-function bossIntro(){if(G.introOn||G.boss||G.bossDone)return;G.introOn=1;const b=byId(bossId()),box=$('bIntro'),v=bVid();setPz('i',true);if(bgm)bgm.pause();
+function bossIntro(){if(G.introOn||G.boss||G.bossDone)return;G.introOn=1;const b=byId(bossId()),box=$('bIntro'),v=bVid();setPz('i',true);bgmPause();
  $('bName').textContent=b.name;$('bSkill').textContent=b.desc;box.classList.add('on');if(sndOn)bossSting();
  let done=false;const end=()=>{if(done)return;done=true;clearTimeout(tm);v.pause();box.classList.remove('on');if(!G||G.dead){setPz('i',false);return}if(document.hidden)$('pauseB').onclick();setPz('i',false);G.introOn=0;spawnBoss(true)};
  let tm=setTimeout(end,7500);v.onended=end;v.onerror=()=>{clearTimeout(tm);tm=setTimeout(end,3000)};$('bSkip').onclick=end;
@@ -2273,11 +2278,13 @@ let playN=0;async function play(field,room){const n=++playN;sndReady();bgmPlay(f
   if(Fd.flight){F3.gb=gamma;F3.bb=beta}}
  setTimeout(()=>{if(G===g&&!G.dead)toast(`${G.D.name} · ${G.D.tag}${(c=>c?`\n콤보: ${c.r} = ${c.n}!`:'')(Fd.combo&&(field==='volcano'&&myCombo(1)||myCombo()))}`,3400)},900);
  if(!sensorOK)setTimeout(()=>{if(G===g&&!G.dead&&!sensorOK)toast('동작 센서가 꺼져 있어요. 화면을 끌어서 하세요',2600)},2500)}
-$('pauseB').onclick=()=>{if(!G||G.dead)return;setPz('u',true);$('pauseP').textContent=`${stageName()} · ${G.score.toLocaleString()}점 · ${G.kills}마리`;$('pause').style.display='flex';if(bgm)bgm.pause()};
+$('pauseB').onclick=()=>{if(!G||G.dead)return;setPz('u',true);$('pauseP').textContent=`${stageName()} · ${G.score.toLocaleString()}점 · ${G.kills}마리`;$('pause').style.display='flex';bgmPause()};
 $('edgeHere').onclick=()=>{if(G&&G.world)recenterHere('여기가 새 가운데예요')};
 $('resume').onclick=()=>{$('pause').style.display='none';setPz('u',false);bgmPlay()};
 $('quit').onclick=()=>{$('pause').style.display='none';setPz('u',false);if(G&&G.bossDone&&!G.dead)stageClear();else if(G&&G.score>0&&!G.dead)die(1);else endGame()};
-function setSnd(v){sndOn=v;$('snd').checked=v;if(!v&&bgm)bgm.pause()}
+// 소리 단추 하나로 음악과 효과음을 함께 켜고 끈다(석스님 12/31 "소리 켜짐 꺼짐 버튼 있으면 그냥 그거 쓰자")
+function setSnd(v){sndOn=musOn=v;sv('hf-snd',v);$('snd').checked=v;if(!v){if(bgm)bgm.pause()}else if(!musHold&&bgmCur)bgmPlay()}
+$('snd').checked=sndOn;
 function sndReady(){try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch(e){}try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();sndLoad();ac.resume().then(bgmLink).catch(()=>{})}catch(e){}}
 $('snd').onchange=e=>setSnd(e.target.checked);
 $('hzB').addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();if(G&&G.hz)G.hz.btn=1});
