@@ -1,10 +1,10 @@
 #!/bin/bash
-# 우르릉 사냥단 v0.9.2: 시험용 주소만. 서버 프로그램(127.0.0.1:18411), 화면, 주소. root로 한 번 돌린다. 다시 돌려도 된다(기록은 그대로)
+# 우르릉 사냥단 v0.9.3: 시험용 주소만. 서버 프로그램(127.0.0.1:18411), 화면, 주소. root로 한 번 돌린다. 다시 돌려도 된다(기록은 그대로)
 # 본 게임(ururung)의 폴더, 기록, 서비스는 건드리지 않는다. 걷어내기는 server/SERVER.md 「시험용 주소」
 set -euo pipefail
-H=e56f0c629b8245788e178a327fdcfe7d0ef8ee3e
-A=1bc95da6ae165cc3579e33c2bea30106494f32d8f9d3e0b35c339d66f0e50f27
-N=294
+H=d3dce1113737597c502d31bf594466da71252596
+A=e39d2cb4cd936fa080a18561776dd5edce3d270e369bb1c616bb7c84c4b3c73b
+N=311
 SERVER_FILES='6df482c34f37f1f361ad67a6cac5bc5daad112877287694b7d8061672a89b5b8  server/SERVER.md
 71d698fa341e03e04dff692386dd430d4c23a6143864181d447b1ae3eb716c40  server/admin.js
 8609d284a8ece6ae0b56b28be293dce78aa871c6aefc71f18a7fbf93871c140f  server/deploy/caddy-block.txt
