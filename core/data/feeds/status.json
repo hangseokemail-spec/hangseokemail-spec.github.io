@@ -13,31 +13,31 @@
   "series": 15
  },
  "datagokr-more": {
-  "at": "2026-12-30T13:12:20+09:00",
-  "calls": 352,
+  "at": "2026-12-31T15:12:13+09:00",
+  "calls": 290,
   "deriv": {
-   "days": 2,
+   "days": 0,
    "fut_ok": true,
    "incomplete_days": 0,
    "oi_key": "opnint",
    "opt_bf_done": false,
-   "opt_bf_end": "2025-12-04",
-   "opt_bf_rows": 17,
+   "opt_bf_end": "2025-11-06",
+   "opt_bf_rows": 20,
    "opt_bf_stopped": false,
-   "opt_days": 2,
+   "opt_days": 0,
    "opt_ok": true,
-   "rows_added": 23
+   "rows_added": 20
   },
   "div": {
    "amt_key": "stckGenrDvdnAmt",
    "api_total": 71683,
    "codes": 2510,
    "day_key": "dvdnBasDt",
-   "fetched": true,
+   "fetched": false,
    "incomplete": 0,
-   "new_rows": 71684,
+   "new_rows": 0,
    "raw_total": 71683,
-   "rows_added": 1
+   "rows_added": 0
   },
   "error_sample": [],
   "errors": 0,
@@ -51,7 +51,7 @@
     "vkospi": true
    },
    "bond_name": null,
-   "rows_added": 10,
+   "rows_added": 0,
    "series": [
     "k200",
     "kosdaq",
@@ -61,7 +61,7 @@
    ],
    "vkospi_name": "코스피 200 변동성지수"
   },
-  "last_ok": "2026-12-30T13:12:20+09:00",
+  "last_ok": "2026-12-31T15:12:13+09:00",
   "ok": true
  },
  "etf-flow-rank": {
@@ -80,13 +80,13 @@
   "rows_added": 3864
  },
  "etf-krx-daily": {
-  "at": "2026-12-30T14:59:16+09:00",
+  "at": "2026-12-31T14:12:58+09:00",
   "basDt": "2026-12-29",
-  "calls": 6,
+  "calls": 5,
   "fail_streak": 0,
-  "fetched_days": 2,
+  "fetched_days": 1,
   "flows_etfs": 56,
-  "last_ok": "2026-12-30T14:59:16+09:00",
+  "last_ok": "2026-12-31T14:12:58+09:00",
   "n": 1206,
   "nav_check": {
    "date": "2026-12-28",

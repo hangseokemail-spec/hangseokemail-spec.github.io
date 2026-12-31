@@ -173,8 +173,8 @@ def login_once(x, res, n):
             break
     att = {'n': n, 'started': now().isoformat(timespec='seconds'), 'cmd': ' '.join(args[1:]), 'url_found': bool(url), 'code_found': bool(code)}
     if url:
-        att['tg'] = tg(f'그록 CLI 로그인({n}번째): {url} 열고' + (f' 코드 {code} 입력' if code else ' 승인') +
-                       ' — 15분 안에. 끝나면 다시 알려 드려요.', 'grok-login', secret=True)
+        att['tg'] = tg(f'종류: 승인\n열쇠: grok-login-{now():%m%d%H%M}\n무엇: 서버의 그록에 로그인하기(15분 안에)\n왜: 서버에 있는 그록의 로그인이 풀렸습니다.\n승인하면: 그록에게 맡긴 일이 바로 이어집니다.\n'
+                       f'추천: 하시기. 시간이 지나면 이 코드는 쓸 수 없게 되고 새 코드를 다시 보냅니다.\n하는 곳: {url} 을 열고 ' + (f'코드 {code} 를 넣어 주세요.' if code else '승인을 눌러 주세요.'), 'grok-login', secret=True)
     try:
         p.wait(timeout=min(LOGIN_WAIT_S, max(30, left() - 300)) if url else 5)
     except subprocess.TimeoutExpired:

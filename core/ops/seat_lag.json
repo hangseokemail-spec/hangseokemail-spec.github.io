@@ -1,34 +1,9 @@
 {
- "at": "2026-12-31T13:42+09:00",
- "state": "고장",
+ "at": "2026-12-31T17:25+09:00",
+ "state": "정상",
  "warn_min": 30,
  "alarm_min": 45,
- "waiting": 5,
- "late": [
-  {
-   "job": "hq-letter-api",
-   "why": "watch",
-   "since": "2026-12-31T12:24+09:00",
-   "min": 78
-  },
-  {
-   "job": "firm-strength",
-   "why": "after",
-   "since": "2026-12-31T12:24+09:00",
-   "min": 78
-  },
-  {
-   "job": "top100-daily",
-   "why": "cron",
-   "since": "2026-12-31T12:24+09:00",
-   "min": 78
-  },
-  {
-   "job": "agy-usage",
-   "why": "cron",
-   "since": "2026-12-31T12:47+09:00",
-   "min": 55
-  }
- ],
- "letter_at": "2026-12-31T11:44+09:00"
+ "waiting": 1,
+ "late": [],
+ "letter_at": "2026-12-31T13:52+09:00"
 }
