@@ -1,8 +1,0 @@
-{
- "job": "filings-pull",
- "why": "cron",
- "slot": "17:15",
- "slot_date": "2026-12-28",
- "changed": [],
- "at": "2026-12-28T17:15:29+09:00"
-}

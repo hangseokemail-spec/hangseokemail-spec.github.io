@@ -1,8 +1,0 @@
-{
- "job": "report-gpt-ask",
- "why": "cron",
- "slot": "12:20",
- "slot_date": "2026-12-28",
- "changed": [],
- "at": "2026-12-28T12:20:33+09:00"
-}
