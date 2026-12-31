@@ -1,5 +1,5 @@
 {
- "at": "2026-12-31T22:43+09:00",
+ "at": "2026-12-31T22:45+09:00",
  "state": "고장",
  "warn_min": 30,
  "alarm_min": 45,
@@ -9,19 +9,19 @@
    "job": "finance-map-daily",
    "why": "watch",
    "since": "2026-12-31T18:53+09:00",
-   "min": 230
+   "min": 231
   },
   {
    "job": "etf-us-changes",
    "why": "cron",
    "since": "2026-12-31T21:20+09:00",
-   "min": 83
+   "min": 85
   },
   {
    "job": "radar-ko",
    "why": "cron",
    "since": "2026-12-31T21:20+09:00",
-   "min": 83
+   "min": 85
   }
  ],
  "letter_at": "2026-12-31T21:52+09:00"
