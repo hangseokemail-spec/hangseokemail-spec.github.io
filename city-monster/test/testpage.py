@@ -15,6 +15,8 @@ r('<link rel="manifest" href="manifest.json">','')
 r("['forest','castle','space','sky','volcano','cave','snow','home'].map(f=>`<button","['volcano'].map(f=>`<button")
 r('</title>\n<meta name="claude','</title>\n<meta name="claude')
 s=s.replace('.m4a','.mp4')
+# 새로 빚은 몬스터만 나오게
+r('pool:[31,18,7,27,19,28],boss:110','pool:[18],boss:110');r('ON3={volcano:[31,18,7,27,19,28,110]}','ON3={volcano:[18,110]}')
 i=s.rindex('</body>')
 s=s[:i]+'''<div id="fpsT" style="position:fixed;left:8px;bottom:8px;z-index:200;pointer-events:none;background:#000a;color:#fff;font:14px/1.4 sans-serif;padding:3px 9px;border-radius:9px"></div>
 <script>
@@ -34,6 +36,7 @@ for d,_,fs in os.walk(S):
         if p.startswith('img/') and not re.match(r'img/(m(31|18|07|7|27|19|28)_|b10_|bintro10|[a-z]+_volcano|dummy)',p):continue
         if p.startswith('assets/characters') and 'lava-rhino' not in p:continue
         if p.startswith('music/') and not re.search('castle|home|boss|win|clear',p):continue
+        if re.match(r'm3d/m\d+\.bin',p) or re.match(r'img/m(31|07|27|19|28)_',p):continue
         files.append({'as':p.replace('.m4a','.mp4'),'path':os.path.abspath(S+'/'+p).replace(chr(92),'/')})
 for f in files[1:]:
     q=O+'/'+f['as'];os.makedirs(os.path.dirname(q),exist_ok=True);shutil.copyfile(f['path'],q);f['path']=os.path.abspath(q).replace(chr(92),'/')

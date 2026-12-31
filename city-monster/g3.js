@@ -1,5 +1,6 @@
 // 헌터 필드 3D: 몬스터 모형(m3d/*.bin, 도구는 게임 저장소 밖 sculpt.py)과 전장 공간. index.html은 window.G3만 부른다.
 import * as T from './lib/three.module.js';
+import {GLTFLoader} from './lib/GLTFLoader.js';
 const V=T.Vector3,PI=Math.PI,clamp=(v,a,b)=>v<a?a:v>b?b:v,mix=(a,b,t)=>a+(b-a)*t,ease=(a,b,x)=>{x=clamp((x-a)/(b-a),0,1);return x*x*(3-2*x)};
 const uT={value:0},uRim={value:new T.Color(1,.45,.2)},uNoise={value:null},uCell={value:null};
 const NOISE=`float h21(vec2 p){p=fract(p*vec2(123.34,345.45));p+=dot(p,p+34.345);return fract(p.x*p.y);}
@@ -35,7 +36,7 @@ function makeEye(e,sx){const g=new T.Group(),b=new T.Group();g.position.set(...e
  const lid=new T.Mesh(gLid,new T.MeshStandardMaterial({color:e.lid,roughness:.7,side:T.DoubleSide})),lz=new T.Group();lz.rotation.z=sx*(e.brow||0);lz.add(lid);b.add(lz);
  return{g,b,ball,lid,lz,e,sx,open:.02+(e.half||0)+(e.brow?.3:0)}}
 // ---------- 불꽃, 연기 ----------
-const FX_V=`varying vec2 u;uniform float uS;void main(){u=uv;vec4 c=modelViewMatrix*vec4(0.,0.,0.,1.);float s=length(vec3(modelMatrix[0]));c.xy+=position.xy*s;gl_Position=projectionMatrix*c;}`;
+const FX_V=`varying vec2 u;uniform float uS;void main(){u=uv;vec4 c=modelViewMatrix*vec4(0.,0.,0.,1.);float s=length(vec3(modelMatrix[0]));c.xy+=position.xy*s;gl_Position=projectionMatrix*c;if(uS>0.){vec4 d=projectionMatrix*(c+vec4(0.,0.,uS,0.));gl_Position.z=d.z/d.w*gl_Position.w;}}`;
 const flameG=new T.PlaneGeometry(1.15,1.25).translate(0,.5,0),smokeG=new T.PlaneGeometry(1,1.7).translate(0,.75,0);
 function flame(s){const m=new T.Mesh(flameG,new T.ShaderMaterial({uniforms:{uT,uN:uNoise,uP:{value:Math.random()*9}},vertexShader:FX_V,transparent:true,depthWrite:false,fragmentShader:`varying vec2 u;uniform float uT,uP;uniform sampler2D uN;
 void main(){vec2 p=vec2((u.x-.5)*2.,u.y);float n=texture2D(uN,vec2(u.x*.55+uP,u.y*.42-uT*.75)).r-.5,n2=texture2D(uN,vec2(u.x*1.3+uP,u.y*.9-uT*1.25)).g-.5;p.x+=(n*1.5+n2*.6)*u.y;
@@ -48,7 +49,14 @@ void main(){float n=texture2D(uN,vec2(u.x*.5+uP,u.y*.35-uT*.16)).r,n2=texture2D(
 }`}));m.scale.setScalar(s);m.renderOrder=4;return m}
 function tuft(x){const g=new T.Group();for(let i=0;i<5;i++){const c=new T.Mesh(new T.ConeGeometry(.42,1.5,9).translate(0,.55,0),new T.MeshStandardMaterial({color:i%2?x.c2:x.c,roughness:.5,emissive:x.c,emissiveIntensity:.25}));c.position.set((i-2)*.24,0,-.1*Math.abs(i-2));c.rotation.set(-.35,0,(2-i)*.28+.25);c.scale.setScalar(.8+.25*(2-Math.abs(i-2))*.6);g.add(c)}g.scale.setScalar(x.s);return g}
 // ---------- 모형 읽기 ----------
-const cache={};export function load(id){return cache[id]||(cache[id]=fetch(new URL(`m3d/m${id}.bin`,import.meta.url)).then(r=>{if(!r.ok)throw Error('모형 없음 '+id);return r.arrayBuffer()}).then(parse).catch(e=>{delete cache[id];throw e}))}
+// 블렌더에서 빚은 모형: 번호 -> [파일, 게임 안 키]
+export const GLB={18:['m18.glb',.92],110:['m110.glb',1.12,.46,.5,[0,-.35,.13]]};
+// 젖은 눈과 돌 모서리에 비칠 둘레 빛: 위는 노을 하늘, 옆은 용암, 앞은 밝은 창
+let around=null;function bakeAround(R){const S=new T.Scene(),p=new T.PMREMGenerator(R);S.add(new T.Mesh(new T.SphereGeometry(20,24,16),new T.ShaderMaterial({side:T.BackSide,vertexShader:'varying vec3 d;void main(){d=normalize(position);gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',fragmentShader:'varying vec3 d;void main(){vec3 n=normalize(d);vec3 c=mix(vec3(.55,.16,.05),vec3(.34,.27,.42),smoothstep(-.25,.35,n.y));c=mix(c,vec3(.5,.52,.72),smoothstep(.4,1.,n.y));c+=vec3(1.5,.5,.12)*(1.-smoothstep(0.,.22,abs(n.y+.04)))*(1.-smoothstep(-.6,.2,n.z))*.8;c+=vec3(5.,4.6,4.)*smoothstep(.93,.98,dot(n,normalize(vec3(-.45,.55,.7))));gl_FragColor=vec4(c,1.);}'})));const t=p.fromScene(S,.02).texture;p.dispose();return t}
+const cache={};function loadGlb(id){return new GLTFLoader().loadAsync(new URL('m3d/'+GLB[id][0],import.meta.url).href).then(g=>{
+ // 재질은 모형마다 하나씩만 두고, 맞은 번쩍임과 얼음빛은 복제본마다 따로 준다
+ g.scene.updateMatrixWorld(true);const box=new T.Box3().setFromObject(g.scene);return{glb:g,box}})}
+export function load(id){if(GLB[id])return cache[id]||(cache[id]=loadGlb(id).catch(e=>{delete cache[id];throw e}));return cache[id]||(cache[id]=fetch(new URL(`m3d/m${id}.bin`,import.meta.url)).then(r=>{if(!r.ok)throw Error('모형 없음 '+id);return r.arrayBuffer()}).then(parse).catch(e=>{delete cache[id];throw e}))}
 function parse(b){const n=new DataView(b).getUint32(4,true),h=JSON.parse(new TextDecoder().decode(new Uint8Array(b,8,n)));let o=8+n;const N=h.n,g=new T.BufferGeometry();
  const f=new Float32Array(N*3),q=new Int16Array(b,o,N*4);for(let i=0;i<N;i++){f[i*3]=q[i*4]/32767*h.q;f[i*3+1]=q[i*4+1]/32767*h.q;f[i*3+2]=q[i*4+2]/32767*h.q}o+=N*8;g.setAttribute('position',new T.BufferAttribute(f,3));
  g.setAttribute('normal',new T.InterleavedBufferAttribute(new T.InterleavedBuffer(new Int8Array(b,o,N*4),4),3,0,true));o+=N*4;
@@ -265,9 +273,47 @@ const ENV={volcano(S,R){const g=new T.Group();S.fog=new T.FogExp2(0x3a1420,.026)
  const N=170,ep=new Float32Array(N*3),es=new Float32Array(N);for(let i=0;i<N;i++){const a=Math.random()*7,r=2.5+Math.random()*17;ep.set([Math.sin(a)*r,Math.random()*9,-Math.cos(a)*r],i*3);es[i]=Math.random()}const eg=new T.BufferGeometry();eg.setAttribute('position',new T.BufferAttribute(ep,3));eg.setAttribute('s',new T.BufferAttribute(es,1));
  const em=new T.Points(eg,new T.ShaderMaterial({uniforms:{uT,uPx:{value:R.domElement.height}},transparent:true,depthWrite:false,blending:T.AdditiveBlending,vertexShader:'attribute float s;uniform float uT,uPx;varying float a;void main(){vec3 p=position;p.y=mod(p.y+uT*(.35+s*.7),9.);p.x+=sin(uT*.7+s*30.)*.5;p.z+=cos(uT*.6+s*20.)*.5;a=smoothstep(0.,.6,p.y)*smoothstep(9.,5.,p.y)*(.55+.45*sin(uT*5.+s*60.));vec4 m=modelViewMatrix*vec4(p,1.);gl_Position=projectionMatrix*m;gl_PointSize=clamp(uPx*.034*(.4+s)/-m.z,1.5,16.);}',fragmentShader:'varying float a;void main(){float d=length(gl_PointCoord-.5);gl_FragColor=vec4(vec3(1.,.42,.1)*smoothstep(.5,.05,d)*a,1.);\n#include <colorspace_fragment>\n}'}));em.frustumCulled=false;g.add(em);
  return g}};
+// ---------- 블렌더 모형 ----------
+// 뼈대까지 함께 복제(뼈와 살의 짝을 다시 맞춤)
+function cloneRig(src){const c=src.clone(),m=new Map(),w=(a,b)=>{m.set(a,b);a.children.forEach((x,i)=>w(x,b.children[i]))};w(src,c);src.traverse(o=>{if(o.isSkinnedMesh){const n=m.get(o);n.skeleton=o.skeleton.clone();n.skeleton.bones=o.skeleton.bones.map(b=>m.get(b));n.bind(n.skeleton,o.bindMatrix)}});return c}
+// 클립: idle walk windup attack hit death sleep (보스는 roar slam)
+export class GMon{
+ constructor(d,id){this.id=id;const k=GLB[id][1]/(d.box.max.y-d.box.min.y);this.root=new T.Group();this.pose=new T.Group();this.root.add(this.pose);this.sh=shadow();
+  const m=this.model=cloneRig(d.glb.scene);m.scale.multiplyScalar(k);this.pose.add(m);this.u={uF:{value:0},uI:{value:0}};this.mats=[];const seen=new Map();
+  m.traverse(o=>{if(!o.isMesh)return;o.frustumCulled=false;let q=seen.get(o.material);if(!q){q=o.material.clone();if(q.isMeshStandardMaterial){q.envMap=around;q.envMapIntensity=.9}q.onBeforeCompile=h=>{h.uniforms.uF=this.u.uF;h.uniforms.uI=this.u.uI;h.fragmentShader=h.fragmentShader.replace('#include <common>','#include <common>\nuniform float uF,uI;').replace('#include <emissivemap_fragment>','#include <emissivemap_fragment>\n{float e=max(totalEmissiveRadiance.r,max(totalEmissiveRadiance.g,totalEmissiveRadiance.b));diffuseColor.rgb*=1.-.92*smoothstep(.04,.45,e);totalEmissiveRadiance=vec3(e,pow(totalEmissiveRadiance.g/max(e,.001),1.5)*e,pow(totalEmissiveRadiance.b/max(e,.001),2.2)*e)*.95;}\ndiffuseColor.rgb=mix(diffuseColor.rgb,vec3(.42,.78,1.),uI*.55);totalEmissiveRadiance=mix(totalEmissiveRadiance,vec3(.05,.16,.24),uI)+vec3(1.,.9,.75)*uF*.8;')};seen.set(o.material,q);this.mats.push(q)}o.material=q});
+  this.b={};m.traverse(o=>{if(o.isBone)this.b[o.name]=o});this.head=this.b.head||this.b.Head;this.neck=this.b.neck||this.b.Neck;this.b.body=this.b.pelvis||this.b.hips||this.b.spine||m;
+  this.mx=new T.AnimationMixer(m);this.a={};for(const c of d.glb.animations){const a=this.mx.clipAction(c);a.enabled=true;this.a[c.name]=a}
+  for(const n of['windup','attack','hit','death','roar','slam'])if(this.a[n]){this.a[n].setLoop(T.LoopOnce,1);this.a[n].clampWhenFinished=true}
+  this.H=(d.box.max.y-d.box.min.y)*k;this.W=Math.max(.5,(d.box.max.x-d.box.min.x)*k);this.style={kind:'glb',soft:.35,fall:0,roll:0,lift:.05};this.frame={};this.cur='';this.w={};this.busy=0;this.lk=0;
+  this.fx=[];for(const n in this.b){const e=n==='fx_horn'?flame(GLB[id][2]||.5):n==='fx_volcano'?smoke(GLB[id][3]||.5,'#4a3a40'):null;if(e){this.b[n].updateWorldMatrix(true,false);e.scale.multiplyScalar(1/k);const o=n==='fx_horn'&&GLB[id][4];if(o){const w=this.b[n].getWorldPosition(new T.Vector3()).add(new T.Vector3(...o));this.b[n].worldToLocal(w);e.position.copy(w);e.material.uniforms.uS={value:.7}}this.b[n].add(e);this.fx.push(e)}}
+  this.to('idle',0);if(this.a.idle)this.a.idle.time=Math.random()*this.a.idle.getClip().duration;this.mx.update(0)}
+ // 앞 동작에서 부드럽게 넘어감
+ to(n,f=.12,re){const a=this.a[n];if(!a||this.cur===n&&!re)return;const o=this.a[this.cur];a.reset();a.setEffectiveWeight(1);a.setEffectiveTimeScale(1);a.play();if(o&&o!==a)f>0?a.crossFadeFrom(o,f,false):o.stop();this.cur=n}
+ once(n,f,extra=0){const a=this.a[n];if(!a)return;this.to(n,f,1);this.busy=a.getClip().duration+extra}
+ update(st){const{dt}=st;this.u.uF.value=st.flash||0;this.u.uI.value+=((st.frozen?1:0)-this.u.uI.value)*(1-Math.exp(-12*dt));for(const f of this.fx)f.visible=!st.frozen&&!(st.dead&&st.death>.6);
+  if(st.frozen)return;
+  if(st.dead){const a=this.a.death;if(a){if(this.cur!=='death')this.to('death',.06);a.paused=true;a.time=Math.min(1,(st.death||0)/.86)*a.getClip().duration*.999}this.mx.update(a?dt*.0001+dt:dt);if(a)a.time=Math.min(1,(st.death||0)/.86)*a.getClip().duration*.999;return}
+  this.busy=Math.max(0,this.busy-dt);
+  const ch=st.charge,strike=ch!=null?ch>=.75:st.atk&&!this.was;
+  if(st.hit||st.hurt&&!this.hu){if(this.cur!=='attack'||this.busy<.35)this.once('hit',.035)}
+  else if(strike&&!this.st){this.once('attack',.05)}
+  else if(st.up&&!this.up&&this.a.slam)this.once('slam',.08);
+  else if(st.rage&&!this.rg&&this.a.roar)this.once('roar',.12);
+  else if(this.cur!=='attack'&&(st.wind||ch!=null&&ch<.75))this.to('windup',.1);
+  else if(!this.busy)this.to(st.sleep?'sleep':st.walk>.25?'walk':'idle',.18);
+  this.was=st.atk;this.st=ch!=null?ch>=.75:false;this.hu=st.hurt;this.up=st.up;this.rg=st.rage;
+  this.mx.timeScale=(st.slow?.5:1)*(st.rage&&!this.busy?1.25:1);this.mx.update(Math.min(.1,dt));
+  // 몸은 비스듬해도 얼굴은 아이 쪽을 본다
+  const L=st.look||0;if(L&&this.head){const w=st.sleep?0:1;if(this.neck){turnY(this.neck,L*.45*w);turnY(this.head,L*.55*w)}else turnY(this.head,L*w)}}
+ dispose(){this.mx.stopAllAction();this.mats.forEach(m=>m.dispose());this.root.removeFromParent();this.sh.removeFromParent();this.model.traverse(o=>o.skeleton&&o.skeleton.dispose())}
+}
+// 몸의 위쪽 축으로 뼈를 돌림(뼈마다 축이 달라도 같은 방향)
+const _q=new T.Quaternion(),_p=new T.Quaternion(),_y=new T.Vector3(0,1,0);
+function turnY(b,a){b.parent.getWorldQuaternion(_p);_q.setFromAxisAngle(_y.set(0,1,0).applyQuaternion(_p.invert()),a);b.quaternion.premultiply(_q);b.updateMatrixWorld(true)}
+export const make=(d,id)=>d.glb?new GMon(d,id):new Mon(d,id);
 // ---------- 무대 ----------
-export function stage(cv){const R=new T.WebGLRenderer({canvas:cv,antialias:true,powerPreference:'high-performance'});R.toneMapping=T.NeutralToneMapping;R.toneMappingExposure=1.08;const S=new T.Scene(),C=new T.PerspectiveCamera(60,1,.05,400);uNoise.value=bakeTex(R,512,F_NOISE);uCell.value=bakeTex(R,1024,F_CELL);let env=null,name='';const rig=new T.Group();S.add(rig);
- const o={R,S,C,T,rig,load,Mon,dpr:Math.min(devicePixelRatio||1,2),size(w,h){R.setPixelRatio(o.dpr);R.setSize(w,h,false);C.aspect=w/h;C.updateProjectionMatrix()},
+export function stage(cv){const R=new T.WebGLRenderer({canvas:cv,antialias:true,powerPreference:'high-performance'});R.toneMapping=T.NeutralToneMapping;R.toneMappingExposure=1.08;const S=new T.Scene(),C=new T.PerspectiveCamera(60,1,.05,400);uNoise.value=bakeTex(R,512,F_NOISE);uCell.value=bakeTex(R,1024,F_CELL);around=bakeAround(R);let env=null,name='';const rig=new T.Group();S.add(rig);
+ const o={R,S,C,T,rig,load,Mon,make,dpr:Math.min(devicePixelRatio||1,2),size(w,h){R.setPixelRatio(o.dpr);R.setSize(w,h,false);C.aspect=w/h;C.updateProjectionMatrix()},
   env(n){if(n===name)return;if(env){env.traverse(x=>{x.geometry&&x.geometry.dispose();x.material&&x.material.dispose&&x.material.dispose()});env.removeFromParent()}name=n;env=ENV[n]?ENV[n](S,R):null;if(env)S.add(env)},has:n=>!!ENV[n],
   render(t){uT.value=t;if(env)for(const l of env.children)if(l.userData.follow){if(!l.userData.p0)l.userData.p0=l.position.clone();l.position.copy(l.userData.p0).applyAxisAngle(new V(0,1,0),C.rotation.y)}R.render(S,C)}};return o}
 // ---------- 싸움판: 게임 규칙은 index.html이, 자리와 그림은 여기서 ----------
@@ -286,7 +332,7 @@ export function battle(cv){const st=stage(cv),{S,C,R,rig}=st;let W=1,H=1,f=1,vf=
  const rings=[],rgG=new T.RingGeometry(.88,1,48),ringAt=(p,col,s,flat)=>{const m=new T.Mesh(rgG,new T.MeshBasicMaterial({color:col,transparent:true,depthWrite:false,blending:T.AdditiveBlending,side:T.DoubleSide}));m.position.copy(p);if(flat)m.rotation.x=-PI/2;else m.quaternion.copy(C.quaternion);m.renderOrder=5;S.add(m);rings.push({m,t:0,s})};
  const mpp=d=>d/f,proj=(p,o)=>{v.copy(p).applyMatrix4(C.matrixWorldInverse);o.d=-v.z;const z=Math.max(.05,-v.z);o.x=W/2+v.x/z*f;o.y=H/2-v.y/z*f;return o},un=(x,y,d)=>{v2.set((x-W/2)/f*d,-(y-H/2)/f*d,-d);return v2.clone().applyMatrix4(C.matrixWorld)};
  const SZ=e=>(e.boss?2.55:e.m.id===28?1.35:1.32)*(e.mini?.6:1)*(e.m.act==='sniper'?.9:1);
- function mon(e){let m=L.get(e);if(m)return m;m={e,o:null,D:9,x:0,p:new V(),face:0,vx:0,fl:0,dn:e.m.act==='burrow'?1:0};L.set(e,m);load(e.m.id).then(d=>{if(!L.has(e))return;m.o=new Mon(d,e.m.id);rig.add(m.o.root,m.o.sh)}).catch(()=>{m.no=1;e.el.classList.remove('m3')});return m}
+ function mon(e){let m=L.get(e);if(m)return m;m={e,o:null,D:9,x:0,p:new V(),face:0,vx:0,fl:0,dn:e.m.act==='burrow'?1:0};L.set(e,m);load(e.m.id).then(d=>{if(!L.has(e))return;m.o=make(d,e.m.id);rig.add(m.o.root,m.o.sh)}).catch(()=>{m.no=1;e.el.classList.remove('m3')});return m}
  function burst(p,cols,n,pw,s=.07){for(let i=0;i<n;i++)chunk(p,new V(rnd(-1,1)*pw,rnd(.4,1.5)*pw,rnd(-1,1)*pw),cols[i%cols.length],s*rnd(.5,1.4),rnd(.5,1.05))}
  const HITC={fire:['#ff8a1e','#ffd24a'],ice:['#bff0ff','#6fd0ff'],water:['#6fd0ff','#d8f4ff']};
  const api={st,calm:globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches??false,get hf(){return hf},has:n=>st.has(n),ready:id=>load(id),
@@ -342,7 +388,7 @@ export function battle(cv){const st=stage(cv),{S,C,R,rig}=st;let W=1,H=1,f=1,vf=
     a.wind=!!e.wind;a.charge=e.lunge?(now-e.lunge)*.001:null;
     a.atk=!e.wind&&(e.face==='atk'||!!e.lunge);a.hurt=e.face==='hurt';
     a.hit=!!m.hx;a.dir=m.hx||e.hitDir||1;m.hx=0;
-    a.walk=dt>0?ease(.06,.46,m.mv/dt):a.walk||0;a.up=e.up;
+    a.walk=dt>0?ease(.06,.46,m.mv/dt):a.walk||0;a.up=e.boss?e.face==='sk1':e.up;
     a.frozen=fz;a.slow=e.slow>now;a.flash=m.fl*m.fl;
     a.rage=e.raged||(e.boss&&e.hp<e.max*.5);a.sleep=e.sleep||e.stun>now;
     {const g=POSE[e.m.id]||[0,0],q=e.wind||e.lunge||e.face==='atk'?0:1;a.look=mix(a.look||0,-g[0]*q*.62,1-Math.exp(-9*dt));a.up3=g[1]}

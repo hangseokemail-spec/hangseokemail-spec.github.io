@@ -1,0 +1,9 @@
+<!doctype html><meta charset=utf8><title>블렌더 모형 보기</title><style>body{margin:0;background:#445}canvas{display:block;width:100vw;height:100vh}</style><canvas id=c></canvas><script type=module>
+// ?id=18&file=m18.glb&h=1&yaws=0,-35,-90,180 : 여러 방향   ?...&clip=attack&n=6&yaw=-30 : 동작 차례 그림   &old=1 옛 모형을 옆에
+const q=new URLSearchParams(location.search),{stage,GLB,GMon,Mon}=await import('/city-monster/g3.js');
+const id=+q.get('id'),h=+q.get('h')||1,s=stage(document.getElementById('c'));if(q.get('file'))GLB[id]=[q.get('file'),h,+q.get('fire')||0,+q.get('fire')||0];s.size(innerWidth,innerHeight);s.env('volcano');
+if(q.get('env')!=='1'){s.S.children.find(o=>o.children.length>4)?.children.forEach(o=>{if(o.isMesh||o.isPoints)o.visible=false});s.S.fog=null;s.S.background=new s.T.Color(0x3c3444)}
+const d=await s.load(id),R=Math.PI/180,clip=q.get('clip'),n=clip?+q.get('n')||6:0,yaws=clip?Array(n).fill(+q.get('yaw')||0):(q.get('yaws')||'0,-35,-90,180').split(',').map(Number),gap=(+q.get('gap')||1.7)*h,C=yaws.length;
+s.C.fov=+q.get('fov')||24;s.C.position.set(0,h*(+q.get('cy')||.62),gap*C/2/s.C.aspect/Math.tan(s.C.fov*R/2)*(+q.get('z')||1));s.C.lookAt(0,h*(+q.get('ly')||.46),0);s.C.updateProjectionMatrix();
+yaws.forEach((y,i)=>{const m=new GMon(d,id);m.root.position.x=(i-(C-1)/2)*gap;m.root.rotation.y=y*R;s.rig.add(m.root);m.mx.stopAllAction();const a=m.a[clip||'idle'];if(a){a.reset().play();a.time=a.getClip().duration*(clip?i/Math.max(1,n-1)*.999:0);a.paused=true;m.mx.update(0)}});
+s.R.info.autoReset=true;s.render(1);window.info={tri:s.R.info.render.triangles,calls:s.R.info.render.calls,clips:d.glb.animations.map(a=>[a.name,+a.duration.toFixed(2)])};document.title=JSON.stringify(window.info);window.ready=1</script>
