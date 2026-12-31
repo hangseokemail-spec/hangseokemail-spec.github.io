@@ -1255,10 +1255,10 @@ function spawnBoss(now){if(!now){bossIntro();return}const F=FIELDS[G.field],b=by
 
 // --- 화면 위치·크기 ---
 // ===== 3D 전장(g3.js): 켤 수 있는 기기에서만, 못 켜면 그림 전장 그대로 =====
-let D3=window.D3=null,D3P=null;const ON3={volcano:[31,18,7,27,19,28,110]};
+let D3=window.D3=null,D3P=null;const ON3={volcano:[31,18,7,27,19,28,110],castle:[19,11,8,22,7,28,106]};
 function load3(){return D3P||(D3P=import('./g3.js').then(m=>{D3=window.D3=m.battle($('gl3'));D3.wc=k=>(WEP[k]&&WEP[k].col)||['#ffd24a','#ffffff'];return D3}).catch(e=>{D3P=null;console.warn('3D 못 켬',e);return null}))}
 // 싸우는 도중에 그림이 바뀌지 않게: 전장 고르는 화면에서 미리 받고, 덜 받았으면 최대 8초 기다린다. 넘으면 그 판은 끝까지 옛 그림
-function ready3(f){return load3().then(d=>d?Promise.all(ON3[f].map(i=>d.ready(i))).then(()=>true):false).catch(()=>false)}
+function ready3(f){return load3().then(d=>d?Promise.all([d.stage(f),...ON3[f].map(i=>d.ready(i))]).then(()=>true):false).catch(()=>false)}
 // 고른 전장 것만 미리 받는다(전장마다 몇 MB라 한꺼번에 받지 않음)
 // 첫 물대포와 첫 얼음이 터질 때 끊기지 않게, 자주 쓰는 효과를 시작할 때 거의 투명하게 한 번 그려 둔다
 let fxW=0;function warmFx(){if(fxW)return;fxW=1;const b=document.createElement('div');b.style.cssText='position:absolute;inset:0;opacity:.012;pointer-events:none';$('world').appendChild(b);['boom ice','boom','boom elec','boom wind','boom green','boom pink','boom blast','spark','ember','smoke','poof','shard','ring','slash','dirt','txt big','txt bad'].forEach((c,i)=>{const e=document.createElement('div');e.className=c;e.style.left=60+i%4*80+'px';e.style.top=120+(i>>2)*90+'px';if(c.startsWith('txt'))e.textContent='잘 통해요! 0123456789';b.appendChild(e)});Object.keys(STATE).forEach((c,i)=>{const e=document.createElement('div');e.className='mon m3 '+c;e.dataset.st=c;e.style.cssText=`left:${80+i%3*110}px;top:${300+(i/3|0)*120}px;width:110px;height:110px;--sc:${STATE[c].c}`;e.innerHTML='<div class="stl"></div><div class="sti"><b>'+STATE[c].i+'</b></div>';b.appendChild(e)});b.insertAdjacentHTML('beforeend','<div class="cfx flash" style="left:180px;top:300px;width:150px;height:150px"><div class="base"></div><div class="crust"></div><div class="ring"></div><div class="burst"></div><div class="tag">급랭</div></div>');setTimeout(()=>b.remove(),900)}
@@ -1318,7 +1318,7 @@ function behave(e,now,t,dt){const W=innerWidth,H=innerHeight,m=e.m,ts=tsc(now);i
  attackTick(e,now)}
 function attackTick(e,now){const m=e.m,W=innerWidth;if(e.sleep||e.lunge||!e.ghost)return;
  const fast=G.field==='home'&&ROOMS[G.room].mech==='fast'?.7:1,rage=e.boss&&e.hp<e.max*.5?.75:1;e.hzBusy=0;
- if(!e.wind&&now>e.nextAtk&&e.sx>20&&e.sx<W-20&&m.act!=='thief'){e.wind=now+700;e.el.classList.add('wind');setFace(e,'atk');SFX.warn()}
+ if(!e.wind&&now>e.nextAtk&&e.sx>20&&e.sx<W-20&&m.act!=='thief'){e.wind=now+700;e.slam=e.boss&&!m.skills&&!/lunge|feint/.test(nextPat(e));e.el.classList.add('wind');setFace(e,'atk');SFX.warn()}
  if(e.wind&&now>e.wind){e.wind=0;e.el.classList.remove('wind');
   if(e.boss&&m.skills){bossSkill(e,m.skills[e.atkN++%m.skills.length],now)}
   else if(e.boss)bossPattern(e,now);
@@ -1800,8 +1800,10 @@ function bossSkill(e,k,now){const W=innerWidth,b=e.m,lv=G.D.lv,sh=(dx,o,ms=0)=>l
    if(k==='jump'&&lv===2)G.hzQ.push('jump');if(k==='duck'&&lv===2)G.hzQ.push('jump');if(k==='still'&&lv===2)G.hzQ.push('still');
    if(lv===1&&(k==='jump'||k==='duck'))G.hzAfter=b.id===112?'snowball':'lava';if(k==='web'&&lv===1)sh(-.08,{hard:1,T:3400,dmg:12,col:'#b388ff'},1500);if(k==='web'&&lv===2)later(()=>{if(G&&!e.dying)for(const d of[-1,1])spawn(byId(32),{kind:'dir',az:e.anc.az+d*20,el:-8},{mini:1})},1200)}}
 // 옛 보스 9마리: 급마다 패턴이 달라요(초급 3가지 → 중급 4가지 → 고급 5가지 + 화나면 두 개 연달아)
+const BPAT=[['volley','lunge','summon'],['volley','sweep','lunge2','summon'],['sweep','feint','volley','homing','summon']];
+function nextPat(e){const P=BPAT[G.D.lv];return P[e.atkN%P.length]}
 function bossPattern(e,now){const lv=G.D.lv,W=innerWidth,f3=e.anc.kind==='f3d',rage=e.hp<e.max*.5;
- const P=[['volley','lunge','summon'],['volley','sweep','lunge2','summon'],['sweep','feint','volley','homing','summon']][lv];
+ const P=BPAT[lv];
  if(lv>0&&rage&&!e.ragePat){e.ragePat=1;say(e.sx,e.sy-e.size*.6,'화났다! 패턴이 빨라져요','big')}
  let k=P[e.atkN++%P.length];if(f3&&/lunge|feint/.test(k))k='volley';
  doPattern(e,k,now);if(lv===2&&rage&&k!=='summon'&&Math.random()<.45){const k2=k==='sweep'?'volley':'sweep';e.patBusy=1600;later(()=>{if(G&&!e.dying&&!G.dead)doPattern(e,k2,gnow())},1300)}

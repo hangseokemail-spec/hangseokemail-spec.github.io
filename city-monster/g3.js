@@ -50,9 +50,13 @@ void main(){float n=texture2D(uN,vec2(u.x*.5+uP,u.y*.35-uT*.16)).r,n2=texture2D(
 function tuft(x){const g=new T.Group();for(let i=0;i<5;i++){const c=new T.Mesh(new T.ConeGeometry(.42,1.5,9).translate(0,.55,0),new T.MeshStandardMaterial({color:i%2?x.c2:x.c,roughness:.5,emissive:x.c,emissiveIntensity:.25}));c.position.set((i-2)*.24,0,-.1*Math.abs(i-2));c.rotation.set(-.35,0,(2-i)*.28+.25);c.scale.setScalar(.8+.25*(2-Math.abs(i-2))*.6);g.add(c)}g.scale.setScalar(x.s);return g}
 // ---------- 모형 읽기 ----------
 // 블렌더에서 빚은 모형: 번호 -> [파일, 게임 안 키, 화산 연기 크기]
-export const GLB={18:['m18.glb',.92],31:['m31.glb',1.04,.22],27:['m27.glb',1],19:['m19.glb',1.04],7:['m7.glb',1,.42],28:['m28.glb',.98],110:['m110.glb',1.12,.5]};
+export const GLB={18:['m18.glb',.92],31:['m31.glb',1.04,.22],27:['m27.glb',1],19:['m19.glb',1.04],7:['m7.glb',1,.42],28:['m28.glb',.98],110:['m110.glb',1.12,.5],
+ 11:['m11.glb',1.04],8:['m8.glb',.92],22:['m22.glb',.92],106:['m106.glb',1.14,.13]};
 // 젖은 눈과 돌 모서리에 비칠 둘레 빛: 위는 노을 하늘, 옆은 용암, 앞은 밝은 창
-let around=null;function bakeAround(R){const S=new T.Scene(),p=new T.PMREMGenerator(R);S.add(new T.Mesh(new T.SphereGeometry(20,24,16),new T.ShaderMaterial({side:T.BackSide,vertexShader:'varying vec3 d;void main(){d=normalize(position);gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',fragmentShader:'varying vec3 d;void main(){vec3 n=normalize(d);vec3 c=mix(vec3(.55,.16,.05),vec3(.34,.27,.42),smoothstep(-.25,.35,n.y));c=mix(c,vec3(.5,.52,.72),smoothstep(.4,1.,n.y));c+=vec3(1.5,.5,.12)*(1.-smoothstep(0.,.22,abs(n.y+.04)))*(1.-smoothstep(-.6,.2,n.z))*.8;c+=vec3(5.,4.6,4.)*smoothstep(.93,.98,dot(n,normalize(vec3(-.45,.55,.7))));gl_FragColor=vec4(c,1.);}'})));const t=p.fromScene(S,.02).texture;p.dispose();return t}
+// 전장마다 몬스터 둘레 빛: [바닥, 중간, 하늘, 지평선 빛, 해]
+const AIR={volcano:[[.55,.16,.05],[.34,.27,.42],[.5,.52,.72],[1.2,.4,.096],[5,4.6,4]],castle:[[.36,.29,.27],[.58,.46,.47],[.44,.5,.76],[1.25,.72,.3],[5,4.5,3.7]]};
+const v3g=a=>'vec3('+a.map(x=>x.toFixed(3)).join(',')+')';
+let around=null;const airs={};function bakeAround(R,n){n=AIR[n]?n:'volcano';if(airs[n])return airs[n];const A=AIR[n].map(v3g),S=new T.Scene(),p=new T.PMREMGenerator(R);S.add(new T.Mesh(new T.SphereGeometry(20,24,16),new T.ShaderMaterial({side:T.BackSide,vertexShader:'varying vec3 d;void main(){d=normalize(position);gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',fragmentShader:'varying vec3 d;void main(){vec3 n=normalize(d);vec3 c=mix('+A[0]+','+A[1]+',smoothstep(-.25,.35,n.y));c=mix(c,'+A[2]+',smoothstep(.4,1.,n.y));c+='+A[3]+'*(1.-smoothstep(0.,.22,abs(n.y+.04)))*(1.-smoothstep(-.6,.2,n.z));c+='+A[4]+'*smoothstep(.93,.98,dot(n,normalize(vec3(-.45,.55,.7))));gl_FragColor=vec4(c,1.);}'})));const t=p.fromScene(S,.02).texture;p.dispose();return airs[n]=t}
 const cache={};function loadGlb(id){return new GLTFLoader().loadAsync(new URL('m3d/'+GLB[id][0],import.meta.url).href).then(g=>{
  // 재질은 모형마다 하나씩만 두고, 맞은 번쩍임과 얼음빛은 복제본마다 따로 준다
  g.scene.updateMatrixWorld(true);const box=new T.Box3().setFromObject(g.scene);return{glb:g,box}})}
@@ -290,7 +294,7 @@ const emG=new T.OctahedronGeometry(1,0);function embers(){const g=new T.Group(),
  g.userData.tick=t=>L.forEach(o=>{const[x,y,z,i]=o.userData;o.position.set(x,y+Math.sin(t*1.7+i*1.9)*.05,z);o.rotation.set(t*.5+i,t*.8+i*2,0)});return g}
 // 뿔 밑동의 한가운데
 function hornBase(g){const p=g.attributes.position,q=g.attributes.uv,c=new T.Vector3();let n=0;for(let i=0;i<p.count;i++){const x=q.getX(i),y=q.getY(i);if(x>.755&&x<.995&&y>.475&&y<.715&&p.getY(i)>1.4&&p.getY(i)<1.6){c.x+=p.getX(i);c.z+=p.getZ(i);n++}}return c.multiplyScalar(1/Math.max(1,n)).setY(1.44)}
-const STEP={18:.48,31:.59,27:.9,19:.28,7:.48,28:.3,110:.36};
+const STEP={18:.48,31:.59,27:.9,19:.28,7:.48,28:.3,110:.36,11:.31,8:.53,22:1.1,106:.34};
 // 조각한 불(재질 이름 fire, UV v=밑동 0 ~ 끝 1): 끝으로 갈수록 흔들리고 결이 위로 흐른다
 function fireMat(u,A){const m=new T.ShaderMaterial({side:T.DoubleSide,uniforms:{uT,uN:uNoise,uD:u.uD,uI:u.uI,uF:u.uF,uA:{value:A}},vertexShader:`varying float h;varying vec3 vp,vn,ve;uniform float uT,uD,uA;
 #include <common>
@@ -325,7 +329,7 @@ export class GMon{
   this.mx=new T.AnimationMixer(m);this.a={};for(const c of d.glb.animations){const a=this.mx.clipAction(c);a.enabled=true;this.a[c.name]=a}
   for(const n of['windup','attack','hit','death','roar','slam'])if(this.a[n]){this.a[n].setLoop(T.LoopOnce,1);this.a[n].clampWhenFinished=true}
   this.H=(d.box.max.y-d.box.min.y)*k;this.W=Math.max(.5,(d.box.max.x-d.box.min.x)*k);this.style={kind:'glb',soft:.35,fall:0,roll:0,lift:.05};this.frame={};this.cur='';this.w={};this.busy=0;this.lk=0;
-  this.fx=[];for(const n in this.b){const e=/^fx_(volcano|smoke)/.test(n)&&id!==27?puffs(GLB[id][2]||.3,id===7):null;if(e){this.b[n].updateWorldMatrix(true,false);e.scale.multiplyScalar(1/k);this.b[n].add(e);this.fx.push(e)}}
+  this.fx=[];for(const n in this.b){const e=/^fx_(volcano|smoke)/.test(n)&&id!==27?puffs(GLB[id][2]||.3,id===7||id===106):null;if(e){this.b[n].updateWorldMatrix(true,false);e.scale.multiplyScalar(1/k);this.b[n].add(e);this.fx.push(e)}}
   if(id===18){const e=embers();this.pose.add(e);this.fx.push(e)}
   this.to('idle',0);if(this.a.idle)this.a.idle.time=Math.random()*this.a.idle.getClip().duration;this.mx.update(0)}
  // 앞 동작에서 부드럽게 넘어감
@@ -335,14 +339,14 @@ export class GMon{
   if(st.frozen)return;
   if(st.dead){this.u.uD.value=T.MathUtils.smoothstep(st.death||0,.3,.6);const a=this.a.death;if(a){if(this.cur!=='death')this.to('death',.06);a.paused=true;a.time=Math.min(1,(st.death||0)/.86)*a.getClip().duration*.999}this.mx.update(a?dt*.0001+dt:dt);if(a)a.time=Math.min(1,(st.death||0)/.86)*a.getClip().duration*.999;return}
   this.busy=Math.max(0,this.busy-dt);
-  const ch=st.charge,strike=ch!=null?ch>=.75:st.atk&&!this.was;
+  const ch=st.charge,sl=this.cur==='slam'&&this.busy>.1&&ch==null,strike=ch!=null?ch>=.75:st.atk&&!this.was&&!sl;
   if(st.hit||st.hurt&&!this.hu){if(this.cur!=='attack'||this.busy<.35)this.once('hit',.035)}
   else if(strike&&!this.st){this.once('attack',.05)}
   else if(st.up&&!this.up&&this.a.slam)this.once('slam',.08);
-  else if(st.rage&&!this.rg&&this.a.roar)this.once('roar',.12);
-  else if(this.cur!=='attack'&&(st.wind||ch!=null&&ch<.75))this.to('windup',.1);
+  else if((st.rage&&!this.rg||st.hello&&!this.met)&&this.a.roar&&!sl)this.once('roar',.12);
+  else if(this.cur!=='attack'&&!sl&&(st.wind||ch!=null&&ch<.75))this.to('windup',.1);
   else if(!this.busy)this.to(st.sleep?'sleep':st.walk>.25?'walk':'idle',.18);
-  this.was=st.atk;this.st=ch!=null?ch>=.75:false;this.hu=st.hurt;this.up=st.up;this.rg=st.rage;
+  this.was=st.atk;this.met=1;this.st=ch!=null?ch>=.75:false;this.hu=st.hurt;this.up=st.up;this.rg=st.rage;
   this.mx.timeScale=this.cur==='walk'?Math.min(2.4,Math.max(.55,(st.spd||0)/(STEP[this.id]||.6))):(st.slow?.5:1)*(st.rage&&!this.busy?1.25:1);this.mx.update(Math.min(.1,dt));
   // 땅속으로 들어가도 흙더미는 땅 위에 남는다
   if(this.b.mound){const o=this.b.mound,y=o.position.y===this.mdW?this.mdB:o.position.y;this.mdB=y;o.position.y=this.mdW=y+(st.sink||0)/this.k;const w=1-.22*Math.min(1,(st.dn||0));o.scale.set(w,1-.45*(st.dn||0),w)}
@@ -357,18 +361,31 @@ const _q=new T.Quaternion(),_p=new T.Quaternion(),_y=new T.Vector3(0,1,0);
 function turnY(b,a){b.parent.getWorldQuaternion(_p);_q.setFromAxisAngle(_y.set(0,1,0).applyQuaternion(_p.invert()),a);b.quaternion.premultiply(_q);b.updateMatrixWorld(true)}
 export const make=(d,id)=>d.glb?new GMon(d,id):new Mon(d,id);
 // ---------- 무대 ----------
-export function stage(cv){const R=new T.WebGLRenderer({canvas:cv,antialias:true,powerPreference:'high-performance'});R.toneMapping=T.NeutralToneMapping;R.toneMappingExposure=1.08;const S=new T.Scene(),C=new T.PerspectiveCamera(60,1,.05,400);uNoise.value=bakeTex(R,512,F_NOISE);uCell.value=bakeTex(R,1024,F_CELL);around=bakeAround(R);let env=null,name='';const rig=new T.Group();S.add(rig);
+// ---------- 성벽 전장(블렌더로 만든 무대 m3d/castle.glb. 빛은 색에 구워져 있다) ----------
+const STAGE={castle:'castle.glb'},stg={};
+export const loadStage=n=>!STAGE[n]?Promise.resolve():stg[n]||(stg[n]=new GLTFLoader().loadAsync(new URL('m3d/'+STAGE[n],import.meta.url).href).catch(e=>{delete stg[n];throw e}));
+const WAVE=(b,a,v='')=>m=>{m.onBeforeCompile=h=>{h.uniforms.uT=uT;h.vertexShader=h.vertexShader.replace('#include <common>','#include <common>\nuniform float uT;'+v+(v?'attribute vec2 uvR;':'')).replace('#include <begin_vertex>','#include <begin_vertex>\n'+b);if(a)h.fragmentShader=h.fragmentShader.replace('#include <common>','#include <common>\nuniform float uT;'+v).replace('#include <map_fragment>',a)};return m};
+ENV.castle=S=>{const g=new T.Group();S.fog=null;uRim.value.setRGB(1,.72,.42);
+ g.add(new T.HemisphereLight(0xcfd2f2,0x9a7a66,1.7));const key=new T.DirectionalLight(0xfff0d8,2.6);key.position.set(-4,8,7);key.userData.follow=1;g.add(key);const back=new T.DirectionalLight(0xffa552,1.6);back.position.set(3,2.4,-8);back.userData.follow=1;g.add(back);
+ loadStage('castle').then(d=>{if(g.userData.gone)return;const s=d.scene.clone(true);s.traverse(o=>{if(!o.isMesh)return;o.frustumCulled=false;const n=o.name+' '+(o.parent?.name||''),mn=o.material.name;if((mn==='fire'||/flag_/.test(n))&&!o.geometry.attributes.normal)o.geometry.computeVertexNormals();
+  if(mn==='fire'){o.geometry.computeBoundingBox();const b=o.geometry.boundingBox;o.material=fireMat({uF:{value:0},uI:{value:0},uD:{value:0}},Math.max(.05,b.max.y-b.min.y));return}
+  o.material=o.material.clone();o.material.fog=false;
+  if(/flag_/.test(n)){o.material.side=T.DoubleSide;WAVE('{float k=uv.x,w=uT*3.4+position.x*1.3+position.z*1.7;transformed+=normal*(sin(k*7.-w)*.16+sin(k*13.-w*1.7)*.05)*k;transformed.y+=(sin(k*5.-w*.8)*.05-.05*k)*k;}')(o.material)}
+  else if(mn==='water'){o.geometry.setAttribute('uvR',o.geometry.attributes.uv1||o.geometry.attributes.uv);WAVE('vRv=uvR;','#include <map_fragment>\n{float a=sin(vRv.x*26.+sin(vRv.y*31.-uT*.9)*1.6)*sin(vRv.y*150.-uT*2.6);diffuseColor.rgb+=vec3(.34,.24,.13)*smoothstep(.45,.95,a);}','varying vec2 vRv;')(o.material)}
+  else if(/cloud_/.test(n))o.userData.cloud=1});g.add(s);g.userData.s=s}).catch(e=>console.warn('무대를 못 받음',e));
+ g.userData.tick=t=>{const s=g.userData.s;if(s)s.traverse(o=>{if(o.userData.cloud)o.rotation.y=t*.0016})};return g};
+export function stage(cv){const R=new T.WebGLRenderer({canvas:cv,antialias:true,powerPreference:'high-performance'});R.toneMapping=T.NeutralToneMapping;R.toneMappingExposure=1.08;const S=new T.Scene(),C=new T.PerspectiveCamera(60,1,.05,400);uNoise.value=bakeTex(R,512,F_NOISE);uCell.value=bakeTex(R,1024,F_CELL);around=bakeAround(R,'volcano');let env=null,name='';const rig=new T.Group();S.add(rig);
  const o={R,S,C,T,rig,load,Mon,make,dpr:Math.min(devicePixelRatio||1,2),size(w,h){R.setPixelRatio(o.dpr);R.setSize(w,h,false);C.aspect=w/h;C.updateProjectionMatrix()},
-  env(n){if(n===name)return;if(env){env.traverse(x=>{x.geometry&&x.geometry.dispose();x.material&&x.material.dispose&&x.material.dispose()});env.removeFromParent()}name=n;env=ENV[n]?ENV[n](S,R):null;if(env)S.add(env)},has:n=>!!ENV[n],
-  render(t){uT.value=t;if(env)for(const l of env.children)if(l.userData.follow){if(!l.userData.p0)l.userData.p0=l.position.clone();l.position.copy(l.userData.p0).applyAxisAngle(new V(0,1,0),C.rotation.y)}R.render(S,C)}};return o}
+  env(n){if(n===name)return;if(env){env.traverse(x=>{x.geometry&&x.geometry.dispose();x.material&&x.material.dispose&&x.material.dispose()});env.removeFromParent();env.userData.gone=1}name=n;around=bakeAround(R,n);RIM.value.setRGB(...(n==='castle'?[1.35,.92,.5]:[1.5,.62,.22]));env=ENV[n]?ENV[n](S,R):null;if(env)S.add(env)},has:n=>!!ENV[n],
+  render(t){uT.value=t;env?.userData.tick?.(t);if(env)for(const l of env.children)if(l.userData.follow){if(!l.userData.p0)l.userData.p0=l.position.clone();l.position.copy(l.userData.p0).applyAxisAngle(new V(0,1,0),C.rotation.y)}R.render(S,C)}};return o}
 // ---------- 싸움판: 게임 규칙은 index.html이, 자리와 그림은 여기서 ----------
 const D2=PI/180,wrap=a=>((a+540)%360)-180,rnd=(a,b)=>a+Math.random()*(b-a);
 // 예전 그림처럼 비스듬히 선 자세 [몸을 돌림, 머리를 듦] 라디안. 공격할 때는 정면
-export const POSE={31:[.3,-.08],18:[.6,-.26],7:[.18,0],27:[.32,-.1],19:[.45,-.2],28:[.1,-.06],110:[-.6,-.2]};
+export const POSE={31:[.3,-.08],18:[.6,-.26],7:[.18,0],27:[.32,-.1],19:[.45,-.2],28:[.1,-.06],110:[-.6,-.2],11:[.22,-.06],8:[.2,-.1],22:[.16,-.06],106:[-.28,-.08]};
 // 얼굴이 낮은 몹은 덮칠 때 더 높이 뜬다(단추 뒤로 얼굴이 내려가지 않게)
-const NEAR={18:2.45,27:2.15,31:2.25,7:2.5};
-const LOW={19:1.7,7:1.35,31:1.25};
-const FLY=new Set([27]),COL={불:['#ff7a1e','#ffcf4a','#4a3a3f'],돌:['#8d9094','#5f646b','#b8b4ac'],흙:['#7a4a33','#a8734f','#4a2c1e'],잎:['#74c234','#a7e05a','#4c7f1c'],물:['#5ec3ff','#c9efff','#2a8fd4'],얼음:['#bfeaff','#ffffff','#6fc3f0'],털:['#8a5be0','#c9a6ff','#4b2a8a'],솜:['#ffffff','#e8dcc8','#c9b8a0'],빛:['#fff3a0','#ffd23f','#ffffff'],천:['#e06a6a','#ffe0c0','#7a4ab8'],종이:['#ffffff','#f3e6c4','#8fd0ff'],깃:['#d8a05a','#fff0d0','#7a4a28'],젤리:['#ff7fb0','#ffc0d8','#e23a7a'],연기:['#5a4a7a','#8a78b0','#2a2040'],눈:['#ffffff','#cfe8ff','#9fc8f0']};
+const NEAR={18:2.45,27:2.15,31:2.25,7:2.5,11:2.4,8:2.3,22:2.2};
+const LOW={19:1.7,7:1.35,31:1.25,8:1.5};
+const FLY=new Set([27,22]),COL={불:['#ff7a1e','#ffcf4a','#4a3a3f'],돌:['#8d9094','#5f646b','#b8b4ac'],흙:['#7a4a33','#a8734f','#4a2c1e'],잎:['#74c234','#a7e05a','#4c7f1c'],물:['#5ec3ff','#c9efff','#2a8fd4'],얼음:['#bfeaff','#ffffff','#6fc3f0'],털:['#8a5be0','#c9a6ff','#4b2a8a'],솜:['#ffffff','#e8dcc8','#c9b8a0'],빛:['#fff3a0','#ffd23f','#ffffff'],천:['#e06a6a','#ffe0c0','#7a4ab8'],종이:['#ffffff','#f3e6c4','#8fd0ff'],깃:['#d8a05a','#fff0d0','#7a4a28'],젤리:['#ff7fb0','#ffc0d8','#e23a7a'],연기:['#5a4a7a','#8a78b0','#2a2040'],눈:['#ffffff','#cfe8ff','#9fc8f0']};
 export function battle(cv){const st=stage(cv),{S,C,R,rig}=st;let W=1,H=1,f=1,vf=60,hf=60,on=false,L=new Map(),dead=[],shots=new Map(),fly=[],shake=0,tN=0,dir=new V(),v=new V(),v2=new V();
  S.add(C);
  // 조각과 불똥 한 덩이로
@@ -384,10 +401,10 @@ export function battle(cv){const st=stage(cv),{S,C,R,rig}=st;let W=1,H=1,f=1,vf=
  function burst(p,cols,n,pw,s=.07){for(let i=0;i<n;i++)chunk(p,new V(rnd(-1,1)*pw,rnd(.4,1.5)*pw,rnd(-1,1)*pw),cols[i%cols.length],s*rnd(.5,1.4),rnd(.5,1.05))}
  const HITC={fire:['#ff8a1e','#ffd24a'],ice:['#bff0ff','#6fd0ff'],water:['#6fd0ff','#d8f4ff']};
  const warm=new Map();
- const api={st,calm:globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches??false,get hf(){return hf},has:n=>st.has(n),ready:id=>load(id),
+ const api={st,calm:globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches??false,get hf(){return hf},has:n=>st.has(n),ready:id=>load(id),stage:loadStage,
   size(){W=innerWidth;H=innerHeight;st.size(W,H);const p=W/H;vf=p<.7?74:p<1?66:p>1.9?46:58;C.fov=vf;C.updateProjectionMatrix();f=H/2/Math.tan(vf/2*D2);hf=2*Math.atan(W/2/f)/D2;gMt.uniforms.uH.value=R.domElement.height*1.1},
   // 이 전장 몬스터를 시작 화면 뒤에서 한 번 그려 둔다(처음 나올 때 끊기지 않게). 재질이 살아 있도록 숨겨서 데리고 있는다
-  start(field,ids=[]){on=true;st.env(field);api.size();cv.style.display='block';for(const[i,o]of warm)if(!ids.includes(i)){o.dispose();warm.delete(i)}
+  start(field,ids=[]){on=true;if(api.f!==field){for(const o of warm.values())o.dispose();warm.clear();api.f=field}st.env(field);api.size();cv.style.display='block';for(const[i,o]of warm)if(!ids.includes(i)){o.dispose();warm.delete(i)}
    Promise.all(ids.filter(i=>!warm.has(i)).map(async i=>{const d=await load(i);if(on&&!warm.has(i)){const o=make(d,i);o.root.position.set(0,0,-6);warm.set(i,o);rig.add(o.root)}})).then(()=>{if(!on)return;for(const o of warm.values())o.root.visible=true;st.render(tN);for(const o of warm.values())o.root.visible=false}).catch(()=>{})},stop(){on=false;cv.style.display='none';for(const [e] of L)api.drop(e);for(const d of dead)d.o.dispose();dead=[];for(const s of shots.values())s.g.removeFromParent();shots.clear();fly.forEach(q=>q.g.removeFromParent());fly=[]},get on(){return on},
   drop(e){const m=L.get(e);if(m&&m.o)m.o.dispose();L.delete(e)},
   cam(h,b,dt,t){shake=api.calm?0:shake*Math.pow(.002,dt);C.rotation.order='YXZ';C.position.set(Math.sin(t*37)*shake*.05,1.58+Math.sin(t*1.3)*(api.calm?0:.012)+Math.sin(t*43)*shake*.05,0);C.rotation.set(((b-90)*.9-(H>W?6.5:4.5)+Math.sin(t*41)*shake*.6)*D2,-h*D2,Math.sin(t*31)*shake*.012);C.updateMatrixWorld(true)},
@@ -441,7 +458,7 @@ export function battle(cv){const st=stage(cv),{S,C,R,rig}=st;let W=1,H=1,f=1,vf=
     a.wind=!!e.wind;a.charge=e.lunge?(now-e.lunge)*.001:null;
     a.atk=!e.wind&&(e.face==='atk'||!!e.lunge);a.hurt=e.face==='hurt';
     a.hit=!!m.hx;a.dir=m.hx||e.hitDir||1;m.hx=0;
-    a.walk=dt>0?ease(.06,.46,m.mv/dt):a.walk||0;a.spd=dt>0?mix(a.spd||0,m.mv/dt/(m.s||1),.15):a.spd||0;a.up=e.boss?e.face==='sk1':e.up;
+    a.walk=dt>0?ease(.06,.46,m.mv/dt):a.walk||0;a.spd=dt>0?mix(a.spd||0,m.mv/dt/(m.s||1),.15):a.spd||0;a.up=e.boss?e.face==='sk1'||!!(e.slam&&e.wind):e.up;a.hello=e.boss;
     a.dn=m.dn;a.sink=e.m.act==='burrow'?-m.p.y/(m.s||1):0;a.frozen=fz;a.slow=e.slow>now;a.flash=m.fl*m.fl;
     a.rage=e.raged||(e.boss&&e.hp<e.max*.5);a.sleep=e.sleep||e.stun>now;
     {const g=POSE[e.m.id]||[0,0],q=e.wind||e.lunge||e.face==='atk'?0:1;a.look=mix(a.look||0,-g[0]*q*.62,1-Math.exp(-9*dt));a.up3=g[1]}

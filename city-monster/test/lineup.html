@@ -2,6 +2,7 @@
 // ?ids=31,27,19&env=volcano&lift=0|1&yaw=1(게임에서 서는 비스듬한 자세) : 여러 몬스터를 게임 빛으로 나란히
 const q=new URLSearchParams(location.search),g=await import('/city-monster/g3.js'),{stage,GMon,GLB,LIFT}=g,ids=q.get('ids').split(',').map(Number),s=stage(document.getElementById('c')),R=Math.PI/180;
 s.size(innerWidth,innerHeight);s.env(q.get('env')||'volcano');if(q.get('lift'))LIFT.value=+q.get('lift');
+await g.loadStage(q.get('env')||'volcano');await new Promise(r=>setTimeout(r,300));
 const D=await Promise.all(ids.map(i=>s.load(i))),gap=+q.get('gap')||1.5,C=ids.length;
 s.C.fov=24;s.C.position.set(0,.85,gap*C/2/s.C.aspect/Math.tan(12*R));s.C.lookAt(0,.55,0);s.C.updateProjectionMatrix();
 ids.forEach((id,i)=>{const m=new GMon(D[i],id),P=q.get('yaw')==='0'?[0,0]:(g.POSE||{})[id]||[0,0];m.root.position.set((i-(C-1)/2)*gap,0,0);m.root.rotation.y=P[0];s.rig.add(m.root);m.mx.stopAllAction();const a=m.a.idle;a.reset().play();a.time=.05;a.paused=true;m.mx.update(0);if(m.head)m.head.rotation.x+=P[1]*.5});
