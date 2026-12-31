@@ -58,6 +58,20 @@ try:
     if D.now().hour != 3:
         r = D.share_objects(min_mb=0); assert not r['bad'] and objs(a) < 200, objs(a)
         shutil.rmtree(a); assert objs(R.ensure_repo('', 'seoks-ledger')) < 200
+    # 작은 팩 합치기는 백업 바로 앞 시각에만 한다. 낮에 하면 옛 팩이 백업에 붙잡혀 두 벌이 된다(1/1)
+    npack = lambda: sum(n.endswith('.pack') for n in os.listdir(os.path.join(mirror, 'objects', 'pack')))
+    real_now, real_packs, D.PACKS = D.now, D.PACKS, (2, 99)
+    sh('checkout', '-q', '-b', 'packs', cwd=dev)
+    for i in range(4):
+        commit(dev, f'p{i}.bin', 20_000); sh('push', '-q', 'origin', 'packs', cwd=dev)
+        D.now = lambda: real_now().replace(hour=14)
+        assert D.refresh_mirrors(['seoks-ledger']) == []
+    many = npack(); assert many >= 4, many
+    D.now = lambda: real_now().replace(hour=1)
+    assert D.refresh_mirrors(['seoks-ledger']) == [] and npack() < many, (many, npack())
+    sh('fsck', '--connectivity-only', cwd=mirror)
+    D.now, D.PACKS = real_now, real_packs
+    sh('checkout', '-q', 'main', cwd=dev)
     # 쉬는 사본: 목록에 있고 오래 쉰 것만 작업 파일을 치우고, 다음 회차에 그대로 돌아온다
     import json, time
     hub = os.path.join(T, 'hub'); os.makedirs(os.path.join(hub, 'core', 'runner'))
