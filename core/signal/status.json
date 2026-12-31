@@ -1,14 +1,7 @@
 {
  "about": "신호줄 감시(서버 signal-watch) 편지 상태 — core/signal/README.md",
- "updated": "2027-01-01T01:01:49+09:00",
+ "updated": "2027-01-01T01:08:43+09:00",
  "letters": {
-  "core/b/inbox/20261230-2305-듀엣루틴-일시정지-확인.md": {
-   "app": "b",
-   "status": "deferred",
-   "at": "2026-12-31T07:07:36+09:00",
-   "not_before": "2026-12-31T07:08:36+09:00",
-   "note": "1분 간격"
-  },
   "core/b/inbox/20261230-2305-b듀엣편지-대신줍기.md": {
    "app": "b",
    "status": "deferred",
@@ -528,6 +521,12 @@
    "status": "fired",
    "at": "2027-01-01T01:01:49+09:00",
    "url": "https://claude.ai/code/cse_01AmPJk5UM65EMk5A8X4LjHC"
+  },
+  "core/b/inbox/20270101-0108-수신기판정-20261231-1825.md": {
+   "app": "b",
+   "status": "fired",
+   "at": "2027-01-01T01:08:43+09:00",
+   "url": "https://claude.ai/code/cse_01AmPJk5XmhvZGeyVC7Fz8fN"
   }
  }
 }
