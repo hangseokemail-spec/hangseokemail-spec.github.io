@@ -39,7 +39,7 @@ aside p{margin:0}
 .see .bad{color:#c81e1e}
 .mode{margin-top:18px;height:50px;border:0;border-radius:16px;background:#0e1117;color:#fff;font:inherit;font-weight:600;cursor:pointer;flex:none}
 @media (max-height:900px) and (min-width:901px){aside{padding:18px 24px}.now{margin-top:8px;min-height:120px}.ray{margin-top:4px;height:150px}.set{margin-top:6px}.set label{min-height:44px}.see,.mode{margin-top:10px}}
-@media (max-width:1100px) and (min-width:901px){body{grid-template-columns:minmax(0,1fr) 320px}.big{width:300px}}
+@media (max-width:1100px) and (min-width:901px){body{grid-template-columns:minmax(0,1fr) 320px}.big{width:300px;bottom:92px}}
 @media (max-width:900px){
  body{display:block;height:auto}
  #stage{height:56dvh;min-height:560px}
@@ -47,15 +47,18 @@ aside p{margin:0}
  .now,.set,.mode,.see,.ray{margin:0}.see{order:3}.mode{order:4}
 }
 @media (max-width:760px){
- #stage{height:min(620px,74dvh);min-height:540px}
+ #stage{height:56dvh;min-height:470px;max-height:560px}
+ #stage [role=menu]{width:150px}
  .top{left:12px;right:12px;top:12px}
  .big{left:12px;bottom:76px;width:calc(100% - 24px)}
- .acts{right:12px;left:12px;bottom:14px;justify-content:space-between;gap:8px}
- .eye{top:36%}
+ .acts{right:12px;left:12px;bottom:max(14px,env(safe-area-inset-bottom));justify-content:space-between;gap:8px}
+ #stage .eye{top:45%;left:42%;width:112px;height:112px;margin:-56px 0 0 -56px}
  #stage [data-glass=tabs] button{padding:0 11px;min-width:50px}
  aside{display:flex;padding:24px 20px 40px;align-items:stretch}
  .now{min-height:0}
 }
+/* 휴대폰: 아래 값을 바꾸는 동안에도 유리가 보이게 위에 붙여 둔다 */
+@media (max-width:760px) and (min-height:740px){#stage{position:sticky;top:0;z-index:5}}
 </style>
 </head>
 <body>
@@ -85,18 +88,18 @@ aside p{margin:0}
 </main>
 
 <aside>
-  <header><h1>만져 보는 유리 부품</h1><p>사진 위의 유리를 누르고 끌어 보세요.</p></header>
+  <header><h1>만져 보는 유리 부품</h1><p id="tip"></p></header>
   <div class="now" id="now" aria-live="polite"></div>
   <svg class="ray" id="ray" viewBox="0 0 312 176" role="img" aria-label="빛이 유리 가장자리에서 휘는 모습"></svg>
   <div class="set">
     <label>휘는 정도<input type="range" id="bend" min="0" max="200" value="100"></label>
     <label>흐림<input type="range" id="blur" min="0" max="24" value="7"></label>
-    <label>무지갯빛<input type="range" id="split" min="0" max="200" value="50"></label>
+    <label>무지갯빛<input type="range" id="split" min="0" max="200" value="35"></label>
     <label>유리 진하기<input type="range" id="tint" min="0" max="80" value="20"></label>
   </div>
   <button class="mode" id="mode" aria-pressed="false">휘지 않는 유리와 견주기</button>
   <div class="see">
-    <div><b id="con">-</b>글자와 바탕의 밝기 차이<br>4.5배부터 잘 읽힘</div>
+    <div><b id="con">-</b>밝기 차이(계산값)<br>4.5배부터 잘 읽힘</div>
     <div><b id="fps">쉬는 중</b><span id="fpst">멈추면 그리지 않음</span></div>
   </div>
 </aside>
@@ -125,7 +128,10 @@ aside p{margin:0}
     fish.forEach(function (f) { var x = (f.x + t * f.v) % 1360 - 80, y = f.y + Math.sin(t * 2 + f.p) * 10, s = f.s; g.fillStyle = 'hsl(' + f.h + ' 92% 60%)'; g.beginPath(); g.ellipse(x, y, s, s * .58, 0, 0, 7); g.fill(); g.beginPath(); g.moveTo(x - s * .8, y); g.lineTo(x - s * 1.55, y - s * .5 + Math.sin(t * 9 + f.p) * 5); g.lineTo(x - s * 1.55, y + s * .5); g.fill(); g.fillStyle = '#fff'; g.beginPath(); g.arc(x + s * .5, y - s * .1, s * .17, 0, 7); g.fill(); g.fillStyle = '#111'; g.beginPath(); g.arc(x + s * .54, y - s * .1, s * .09, 0, 7); g.fill(); });
   }
   sea(3);
-  function swim(ms) { if (now !== 3) return; sea(ms / 1000); requestAnimationFrame(swim); }
+  var still = matchMedia('(prefers-reduced-motion: reduce)');
+  var TIP = ['사진 위의 유리를 누르고 끌어 보세요.', '사진 위의 유리를 누르고 끌어 보세요.', '글이 빽빽하면 유리가 지저분해집니다. 쓰지 않을 자리입니다.', '움직이는 게임 위입니다. 맨 아래에 이 기기의 속도가 나옵니다.'];
+  $('#tip').textContent = TIP[0];
+  function swim(ms) { if (now !== 3 || still.matches) return; sea(ms / 1000); requestAnimationFrame(swim); }
 
   // 부품마다 한 줄: 무엇을 하나, 어디에 쓰나
   var TALK = {
@@ -133,7 +139,7 @@ aside p{margin:0}
     menu: ['메뉴', '단추가 그대로 커져 목록이 되고, 닫으면 단추로 돌아갑니다.', '사진이나 게임 위에서 가끔 쓰는 기능을 모을 때'],
     guard: ['스위치', '누르면 흰 손잡이가 투명하게 부풀며 뒤의 길을 비춥니다. 지금 끄면 유리 위 글자를 지키는 기능이 꺼집니다.', '켜고 끄기'],
     light: ['밀대', '손잡이가 색 길을 확대해 비춥니다. 어둡게 하면 글자가 흰색으로 바뀝니다.', '소리 크기, 밝기처럼 눈으로 맞추는 값'],
-    save: ['물방울 단추', '물방울이 단추에 녹아들며 일을 시작합니다. 글이 바뀌어도 단추 크기는 그대로입니다.', '저장, 보내기처럼 잠깐 기다리는 일'],
+    save: ['물방울 단추', '물방울이 단추에 녹아들며 일을 시작합니다. 견본이라 파일은 만들지 않습니다.', '저장, 보내기처럼 잠깐 기다리는 일'],
     next: ['단추', '누르면 부풀고 손가락 쪽으로 조금 끌려옵니다. 색은 가장 중요한 단추 하나에만 넣습니다.', '사진이나 게임 위의 단추'],
     lens: ['돋보기', '끌면 뒤의 그림을 휘어 키웁니다.', '사진, 지도, 현미경 그림을 들여다볼 때']
   };
@@ -145,7 +151,7 @@ aside p{margin:0}
   $('#save').work = function () { return new Promise(function (r) { setTimeout(r, 900); }); };
 
   function show(n) {
-    bgs[now].classList.remove('on'); now = n; bgs[n].classList.add('on'); stage.backdrop(bgs[n], n === 3); stage.read();
+    bgs[now].classList.remove('on'); now = n; bgs[n].classList.add('on'); $('#tip').textContent = TIP[n]; stage.backdrop(bgs[n], n === 3 && !still.matches); stage.read();
     if (n === 3) requestAnimationFrame(swim);
   }
   $('#scene').addEventListener('pick', function (e) { show(e.detail); });
@@ -153,7 +159,7 @@ aside p{margin:0}
   $('#guard input').addEventListener('change', function () { stage.set({ guard: this.checked }); });
   $('#light input').addEventListener('input', function () { stage.gain = this.value / 100; bgs.forEach(function (b) { b.style.filter = stage.gain === 1 ? '' : 'brightness(' + stage.gain + ')'; }); stage.read(); stage.wake(); });
 
-  var LOOKS = { '맑게': [100, 0, 60, 6], '보통': [100, 7, 50, 20], '뿌옇게': [60, 16, 0, 45], '물방울': [190, 0, 160, 2] }, keys = ['bend', 'blur', 'split', 'tint'];
+  var LOOKS = { '맑게': [100, 0, 60, 6], '보통': [100, 7, 35, 20], '뿌옇게': [60, 16, 0, 45], '물방울': [190, 0, 160, 2] }, keys = ['bend', 'blur', 'split', 'tint'];
   function apply() { stage.set({ bend: $('#bend').value / 100, blur: +$('#blur').value, split: $('#split').value / 100, tint: $('#tint').value / 100 }); ray(); }
   keys.forEach(function (k) { $('#' + k).addEventListener('input', apply); });
   $('#menu').addEventListener('click', function (e) { var b = e.target.closest('[data-look]'); if (!b) return; LOOKS[b.dataset.look].forEach(function (v, i) { $('#' + keys[i]).value = v; }); apply(); });
@@ -162,8 +168,8 @@ aside p{margin:0}
   function ray() {
     var L = 36, R = 276, T = 46, B = 90, h = B - T, bev = h * .5, bend = 60 * $('#bend').value / 100, s = '', C = ['#e5484d', '#1f9d55', '#2f6fed'], sp = $('#split').value / 100 * .36;
     s += '<text x="156" y="16" text-anchor="middle">눈</text><rect x="' + L + '" y="' + T + '" width="' + (R - L) + '" height="' + h + '" rx="22" fill="#cfe3fb" stroke="#7fb0ee" stroke-width="1.5"/>';
-    for (var i = 0; i <= 24; i++) {
-      var x = L + 3 + i * (R - L - 6) / 24, d = Math.min(x - L, R - x), t = Math.max(0, 1 - d / bev), k = (1 - Math.sqrt(1 - t * t)) * bend * (x < 156 ? 1 : -1), y0 = d < 22 ? T + 22 - Math.sqrt(484 - (22 - d) * (22 - d)) : T;
+    for (var i = 0; i <= 16; i++) {
+      var x = L + 3 + i * (R - L - 6) / 16, d = Math.min(x - L, R - x), t = Math.max(0, 1 - d / bev), k = (1 - Math.sqrt(1 - t * t)) * bend * (x < 156 ? 1 : -1), y0 = d < 22 ? T + 22 - Math.sqrt(484 - (22 - d) * (22 - d)) : T;
       (Math.abs(k) > .5 && sp > .02 ? C : ['#0a5fd8']).forEach(function (c, n, a) { var kk = a.length > 1 ? k * (1 + (1 - n) * sp) : k; s += '<path d="M' + x.toFixed(1) + ' 24V' + y0.toFixed(1) + 'L' + (x + kk).toFixed(1) + ' 146" fill="none" stroke="' + c + '" stroke-width="1.5" stroke-linejoin="round"/>'; });
     }
     $('#ray').innerHTML = s + '<rect x="16" y="146" width="280" height="6" rx="3" fill="#0e1117"/><text x="156" y="171" text-anchor="middle">뒤의 그림</text>';
@@ -171,18 +177,16 @@ aside p{margin:0}
   ray();
 
   // 다른 네 곳이 사파리에서 물러나는 모양(흐림만)과 견준다
-  var gl = stage.gl;
+  if (!stage.gl) { $('#mode').disabled = true; $('#mode').textContent = '이 기기에서는 휘지 않는 유리로 나옵니다'; }
   $('#mode').addEventListener('click', function () {
-    var plain = this.getAttribute('aria-pressed') !== 'true'; this.setAttribute('aria-pressed', plain); this.textContent = plain ? '휘는 유리로 돌아가기' : '휘지 않는 유리와 견주기';
-    if (!gl) return; stage.gl = plain ? null : gl; root.classList.toggle('lg-plain', plain); stage.canvas.style.display = plain ? 'none' : '';
-    if (!plain) root.querySelectorAll('[data-glass],[data-glass] button,[role=menu]').forEach(function (e) { e.style.backgroundColor = ''; });
-    stage.fresh = true; stage.fit();
+    var plain = this.getAttribute('aria-pressed') !== 'true'; stage.plain(plain);
+    this.setAttribute('aria-pressed', plain); this.textContent = plain ? '휘는 유리로 돌아가기' : '휘지 않는 유리와 견주기';
   });
 
   // 읽히는 정도와 속도
   var times = [], last = 0, quiet;
   stage.onframe = function () {
-    var t = performance.now(); if (last && t - last < 200) times.push(t - last); last = t; if (times.length > 40) times.shift();
+    var t = performance.now(); if (last && t - last < 500) times.push(t - last); last = t; if (times.length > 40) times.shift();
     clearTimeout(quiet); quiet = setTimeout(function () { times = []; last = 0; $('#fps').textContent = '쉬는 중'; $('#fpst').textContent = '멈추면 그리지 않음'; }, 500);
     if (times.length > 12 && stage.stats.draws % 12 === 0) { var m = times.slice().sort(function (a, b) { return a - b; })[times.length >> 1]; $('#fps').textContent = Math.round(1000 / m) + '장'; $('#fpst').textContent = '이 기기에서 1초에 그리는 화면'; }
     var c = Math.min.apply(null, stage.items.filter(function (i) { return i.contrast; }).map(function (i) { return i.contrast; }));

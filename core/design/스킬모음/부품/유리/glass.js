@@ -1,4 +1,4 @@
-/* 유리 부품 1판 (2027-01-01, 석스 디자인팀)
+/* 유리 부품 2판 (2027-01-01, 석스 디자인팀)
  * 사진, 그림판(canvas), 영상 위에 놓는 유리 단추와 스위치. 묶음 설치 없이 이 파일 하나만 붙인다.
  * 굴절을 WebGL2로 직접 그려서 사파리와 크롬에서 같은 모양이 나온다. 안 되는 기기에서는 흐린 유리(CSS)로 바뀐다.
  *
@@ -75,12 +75,12 @@
 
   var mix = function (a, b, t) { return a + (b - a) * t; };
   var clamp = function (v, a, b) { return Math.min(b, Math.max(a, v)); };
-  function hex(s) { var n = parseInt(s.slice(1), 16); return [(n >> 16 & 255) / 255, (n >> 8 & 255) / 255, (n & 255) / 255]; }
+  function hex(s) { if (s.length === 4) s = '#' + s[1] + s[1] + s[2] + s[2] + s[3] + s[3]; var n = parseInt(s.slice(1), 16); return [(n >> 16 & 255) / 255, (n >> 8 & 255) / 255, (n & 255) / 255]; }
   function lin(v) { return v <= 0.04045 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); }
   function luma(r, g, b) { return 0.2126 * lin(r) + 0.7152 * lin(g) + 0.0722 * lin(b); }
   function contrast(a, b) { return (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05); }
 
-  var LOOK = { bend: 1, blur: 7, split: 0.5, tint: 0.2, guard: true };
+  var LOOK = { bend: 1, blur: 7, split: 0.35, tint: 0.2, guard: true };
   var WHITE = [1, 1, 1], DARK = [0.055, 0.065, 0.09];
 
   function Stage(root, options) {
@@ -99,23 +99,51 @@
     this.pen = this.small.getContext('2d', { willReadFrequently: true });
     var self = this;
     this.tick = function (now) { self.frame(now); };
+    this.offs = [];
     this.start();
     this.backdrop(options.backdrop, options.live);
     [].forEach.call(root.querySelectorAll('[data-glass]'), function (el) { self.add(el); });
-    if (global.ResizeObserver) { this.watch = new ResizeObserver(function () { self.fit(); }); this.watch.observe(root); }
+    var fit = function () { self.fit(); };
+    if (global.ResizeObserver) { this.watch = new ResizeObserver(fit); this.watch.observe(root); }
+    this.listen(global, 'resize', fit);
+    if (document.fonts) { this.listen(document.fonts, 'loadingdone', fit); document.fonts.ready.then(fit); }
+    if (solid.addEventListener) this.listen(solid, 'change', function () { if (!self.ctx) self.start(); self.plain(solid.matches || !self.ctx); });
     this.fit();
-    if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { self.fit(); });
   }
+
+  /** 다 쓴 화면을 치울 때 destroy()가 한꺼번에 떼도록 적어 둔다. */
+  Stage.prototype.listen = function (to, name, fn, opt) { to.addEventListener(name, fn, opt); this.offs.push(function () { to.removeEventListener(name, fn, opt); }); };
 
   Stage.prototype.start = function () {
     var self = this, gl = null;
     if (!solid.matches) gl = this.canvas.getContext('webgl2', { alpha: true, premultipliedAlpha: true, antialias: false, powerPreference: 'low-power' });
-    this.gl = gl;
-    if (!gl) { this.root.classList.add('lg-plain'); return; }
+    if (gl) {
+      this.gl = this.ctx = gl;
+      try { this.build(); } catch (e) { this.gl = this.ctx = gl = null; if (global.console) console.warn(e); }
+    }
+    if (!gl) { this.gl = null; this.root.classList.add('lg-plain'); return; }
     this.root.insertBefore(this.canvas, this.root.firstChild);
-    this.canvas.addEventListener('webglcontextlost', function (e) { e.preventDefault(); self.gl = null; self.root.classList.add('lg-plain'); });
-    this.canvas.addEventListener('webglcontextrestored', function () { self.gl = gl; self.root.classList.remove('lg-plain'); self.build(); self.items.forEach(function (i) { i.ink = null; }); self.fresh = true; self.fit(); });
-    this.build();
+    this.listen(this.canvas, 'webglcontextlost', function (e) { e.preventDefault(); self.plain(true); });
+    this.listen(this.canvas, 'webglcontextrestored', function () {
+      self.items.forEach(function (i) { i.ink = null; });
+      self.gl = self.ctx; self.glass = self.flat = self.inkp = null;
+      try { self.build(); } catch (e) { self.plain(true); return; }
+      self.plain(solid.matches);
+    });
+  };
+
+  /** 참이면 휘지 않는 흐린 유리로, 거짓이면 휘는 유리로. 그래픽이 고장 나도 글자와 조작은 남는다. */
+  Stage.prototype.plain = function (on) {
+    this.gl = on ? null : this.ctx; on = !this.gl;
+    this.root.classList.toggle('lg-plain', on); this.root.classList.remove('lg-live'); this.canvas.style.display = on ? 'none' : '';
+    if (!on) this.items.forEach(function (i) { [i.el, i.drop, i.word, i.key, i.list].forEach(function (e) { if (e && e.style) e.style.backgroundColor = ''; }); });
+    this.fresh = true; this.fit();
+  };
+
+  Stage.prototype.destroy = function () {
+    this.dead = true; this.offs.forEach(function (f) { f(); }); this.offs = []; if (this.watch) this.watch.disconnect();
+    var lose = this.ctx && this.ctx.getExtension('WEBGL_lose_context'); if (lose) lose.loseContext();
+    this.gl = this.ctx = null; this.items = []; this.canvas.remove(); this.root.classList.remove('lg-stage', 'lg-plain', 'lg-live');
   };
 
   Stage.prototype.build = function () {
@@ -128,10 +156,12 @@
         gl.attachShader(pr, sh);
       });
       gl.linkProgram(pr);
+      if (!gl.getProgramParameter(pr, gl.LINK_STATUS)) throw new Error('유리 셰이더: ' + gl.getProgramInfoLog(pr));
       var at = {}, n = gl.getProgramParameter(pr, gl.ACTIVE_UNIFORMS);
       for (var i = 0; i < n; i++) { var u = gl.getActiveUniform(pr, i); at[u.name] = { loc: gl.getUniformLocation(pr, u.name), type: u.type }; }
       return { pr: pr, at: at };
     }
+    [this.glass, this.flat, this.inkp].forEach(function (q) { if (q) gl.deleteProgram(q.pr); });
     this.glass = program(GLASS); this.flat = program(FLAT); this.inkp = program(INK);
     this.back = this.texture(true); this.done = this.texture(false); this.doneSize = '';
     gl.bindVertexArray(gl.createVertexArray());
@@ -152,13 +182,14 @@
   Stage.prototype.backdrop = function (el, live) {
     this.media = el; this.live = !!live; this.fresh = true; this.sampled = 0;
     var self = this;
-    if (el && el.tagName === 'IMG' && !el.complete) el.addEventListener('load', function () { self.fresh = true; self.wake(); }, { once: true });
+    // 늦게 온 그림과 영상은 도착한 뒤에 글자 색까지 다시 정한다
+    if (el && !this.size()[0]) this.listen(el, el.tagName === 'VIDEO' ? 'loadeddata' : 'load', function () { if (self.media === el) { self.fresh = true; self.read(); self.wake(); } }, { once: true });
     this.wake();
   };
 
   Stage.prototype.set = function (look) { Object.assign(this.look, look); this.read(); this.wake(); };
 
-  Stage.prototype.size = function () { var m = this.media; return m ? [m.videoWidth || m.naturalWidth || m.width || 0, m.videoHeight || m.naturalHeight || m.height || 0] : [0, 0]; };
+  Stage.prototype.size = function () { var m = this.media; return m && !(m.readyState < 2) ? [m.videoWidth || m.naturalWidth || m.width || 0, m.videoHeight || m.naturalHeight || m.height || 0] : [0, 0]; };
 
   Stage.prototype.cover = function () {
     var s = this.size(), z = Math.max(this.w / s[0], this.h / s[1]);
@@ -170,6 +201,7 @@
     if (!r.width || !r.height) return;
     this.w = r.width; this.h = r.height;
     if (this.gl) {
+      if (this.dpr !== Math.min(global.devicePixelRatio || 1, 2)) { this.items.forEach(function (i) { i.ink = null; }); this.build(); this.fresh = true; }   // 확대하거나 다른 화면으로 옮긴 때
       var W = Math.round(r.width * this.dpr), H = Math.round(r.height * this.dpr);
       if (this.canvas.width !== W || this.canvas.height !== H) { this.canvas.width = W; this.canvas.height = H; }
     }
@@ -204,7 +236,7 @@
     var mean = sum / list.length;
     // 글자 색은 한 번 정하면 조금 넘어가도 바꾸지 않는다(깜빡임 막기)
     var edge = item.dark === undefined ? 0.26 : item.dark ? 0.34 : 0.2;
-    item.dark = item.color ? true : mean < edge;                 // dark: 어두운 유리에 흰 글자
+    item.dark = item.color ? contrast(1, luma(item.color[0], item.color[1], item.color[2])) >= 4.5 : mean < edge;   // 밝은 색 단추에는 짙은 글자. dark: 어두운 유리에 흰 글자
     var under = item.color || (item.dark ? DARK : WHITE), ink = item.dark ? 1 : luma(DARK[0], DARK[1], DARK[2]), t = item.color ? Math.max(0.72, base) : base;
     function worst(t) {
       var low = 99;
@@ -221,16 +253,17 @@
     var item = new Kind(el, this); this.items.push(item); return item;
   };
 
-  Stage.prototype.wake = function () { if (!this.on) { this.on = true; this.last = 0; requestAnimationFrame(this.tick); } };
+  Stage.prototype.wake = function () { if (!this.on && !this.dead) { this.on = true; this.last = 0; requestAnimationFrame(this.tick); } };
 
   Stage.prototype.frame = function (now) {
+    if (this.dead) return;
     var dt = this.last ? Math.min(0.034, (now - this.last) / 1000) : 0.016, moving = false, self = this;
     this.last = now;
-    if (this.live && now - this.sampled > 260) this.read();
+    if (this.live && now - this.sampled > 400) this.read();
     this.items.forEach(function (i) { if (i.step(dt)) moving = true; });
     var t0 = performance.now();
-    if (this.gl && this.w) this.draw();
-    this.stats.ms = performance.now() - t0; this.stats.draws++;
+    if (this.gl && this.w) { this.draw(); this.stats.draws++; }
+    this.stats.ms = performance.now() - t0;
     if (this.onframe) this.onframe(this.stats);
     if (moving || this.live) requestAnimationFrame(this.tick); else this.on = false;   // 멈추면 그리지 않는다
   };
@@ -254,10 +287,11 @@
     gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, this.back);
     if (this.fresh || this.live) {
       try { gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, this.media); gl.generateMipmap(gl.TEXTURE_2D); this.fresh = false; }
-      catch (e) { this.root.classList.add('lg-plain'); this.gl = null; return; }
+      catch (e) { this.ctx = null; this.plain(true); return; }
     }
     this.place = this.cover(); this.texel = s[0] / this.place[2];
     this.items.forEach(function (i) { if (i.shown !== false) i.draw(self); });
+    if (!this.lit || !this.root.classList.contains('lg-live')) { this.lit = true; this.root.classList.add('lg-live'); }   // 첫 그림이 나온 뒤에만 원래 글자를 감춘다
   };
 
   /** 유리 한 장. o: {a:[x,y,hx,hy], r, b, br, k, ...}. over가 참이면 지금까지 그린 것까지 비춘다. */
@@ -279,7 +313,7 @@
       bevel: o.bevel === undefined ? Math.min(0.25 * h, 20) : o.bevel,                       // iOS 27에서 잰 값
       bend: (o.bend === undefined ? Math.min(0.5 * h, 60) : o.bend) * L.bend,
       blur: o.blur === undefined ? L.blur : o.blur, split: (o.split === undefined ? 1 : o.split) * L.split, zoom: o.zoom || 1,
-      tint: o.tint, sat: o.sat || 1.3, shine: o.shine === undefined ? 0.6 : o.shine, shade: o.shade === undefined ? 0.13 : o.shade,
+      tint: o.tint, sat: o.sat || 1.3, shine: o.shine === undefined ? 0.6 : o.shine, shade: o.shade === undefined ? 0.08 : o.shade,
       alpha: o.alpha === undefined ? 1 : o.alpha, glow: o.glow || [0, 0, 0]
     });
   };
@@ -308,15 +342,22 @@
     (item.drop ? [item.drop, item.word] : [item.face || item.el]).forEach(function (e) { e.style.backgroundColor = bg; });
   }
   function tint(item) { return item.under.concat(item.tintTo.x); }
+  /** 처음 누른 손가락 하나만 따라간다. up의 둘째 값이 참이면 스크롤 따위로 끊긴 것이라 앞의 값으로 되돌린다. */
   function press(el, down, move, up) {
+    var id = null;
     el.addEventListener('pointerdown', function (e) {
-      if (e.button) return;
-      down(e);
-      function m(e) { if (move) move(e); }
-      function u(e) { global.removeEventListener('pointermove', m); global.removeEventListener('pointerup', u); global.removeEventListener('pointercancel', u); up(e); }
+      if (e.button || id !== null) return;
+      id = e.pointerId; down(e);
+      function m(e) { if (e.pointerId === id && move) move(e); }
+      function u(e) {
+        if (e.pointerId !== id) return; id = null;
+        global.removeEventListener('pointermove', m); global.removeEventListener('pointerup', u); global.removeEventListener('pointercancel', u); up(e, e.type === 'pointercancel');
+      }
       global.addEventListener('pointermove', m); global.addEventListener('pointerup', u); global.addEventListener('pointercancel', u);
     });
   }
+  /** 끌고 난 뒤 따라오는 누름 한 번을 흘려보낸다. 다음에 누르면 바로 풀린다. */
+  function skip(item) { item.skip = true; clearTimeout(item.skipping); item.skipping = setTimeout(function () { item.skip = false; }, 350); }
 
   /** 단추와 카드. 단추는 누르면 부풀고 손가락 쪽으로 조금 끌려온다. */
   function Pane(el, stage) {
@@ -345,7 +386,7 @@
   };
 
   /** 물방울 단추. 둥근 방울이 단추에 녹아들며 일을 시작하고, 끝나면 글이 바뀐다.
-   *  <button data-glass="drop"><i>그림</i><b data-done="저장됨">저장</b></button>, stage.work = 약속(Promise)을 돌려주는 함수 */
+   *  <button data-glass="drop"><i>그림</i><b data-done="저장됨">저장</b></button>, el.work = 약속(Promise)을 돌려주는 함수 */
   function Drop(el, stage) {
     base(this, el, stage); this.reads = true; this.near = new Spring(0, 260, 17); this.size = new Spring(0, 520, 24);
     this.drop = el.querySelector('i'); this.word = el.querySelector('b'); var self = this, first = this.word.textContent, busy = false;
@@ -354,7 +395,7 @@
     press(el, function () { self.size.to = 1; stage.wake(); }, null, function () { self.size.to = 0; stage.wake(); });
     el.addEventListener('click', function () {
       if (busy) return; busy = true; self.near.to = 1; stage.wake();
-      Promise.resolve(el.work ? el.work() : null).then(function () { self.word.textContent = self.word.getAttribute('data-done'); el.setAttribute('data-state', 'done'); return new Promise(function (r) { setTimeout(r, 1600); }); },
+      Promise.resolve().then(function () { return el.work && el.work(); }).then(function () { self.word.textContent = self.word.getAttribute('data-done'); el.setAttribute('data-state', 'done'); return new Promise(function (r) { setTimeout(r, 1600); }); },
         function () { self.word.textContent = '다시'; return new Promise(function (r) { setTimeout(r, 1600); }); })
         .then(function () { self.word.textContent = first; el.removeAttribute('data-state'); self.near.to = 0; busy = false; stage.wake(); });
     });
@@ -374,12 +415,13 @@
   function Switch(el, stage) {
     base(this, el, stage); this.input = el.querySelector('input'); this.pos = new Spring(this.input.checked ? 1 : 0, 380, 27); this.lift = new Spring(0, 420, 25);
     var self = this, moved = false, x0, p0;
-    press(el, function (e) { self.lift.to = 1; moved = false; x0 = e.clientX; p0 = self.input.checked ? 1 : 0; stage.wake(); }, function (e) {
+    press(el, function (e) { self.skip = false; self.lift.to = 1; moved = false; x0 = e.clientX; p0 = self.input.checked ? 1 : 0; stage.wake(); }, function (e) {
       if (Math.abs(e.clientX - x0) > 4) moved = true;
       if (moved) { self.pos.to = clamp(p0 + (e.clientX - x0) / 22, 0, 1); stage.wake(); }
-    }, function () {
+    }, function (e, cut) {
       self.lift.to = 0;
-      if (moved) { var want = self.pos.to > 0.5; self.skip = true; setTimeout(function () { self.skip = false; }, 0); if (want !== self.input.checked) { self.input.checked = want; self.input.dispatchEvent(new Event('change', { bubbles: true })); } self.pos.to = want ? 1 : 0; }
+      if (cut) self.pos.to = self.input.checked ? 1 : 0;
+      else if (moved) { var want = self.pos.to > 0.5; skip(self); if (want !== self.input.checked) { self.input.checked = want; self.input.dispatchEvent(new Event('change', { bubbles: true })); } self.pos.to = want ? 1 : 0; }
       stage.wake();
     });
     el.addEventListener('click', function (e) { if (self.skip) { e.preventDefault(); self.skip = false; } }, true);
@@ -414,7 +456,7 @@
     press(this.input, function () { self.lift.to = 1; stage.wake(); }, null, function () { self.lift.to = 0; stage.wake(); });
   }
   Slider.prototype = {
-    part: function () { var i = this.input; return (i.value - i.min) / (i.max - i.min); },
+    part: function () { var i = this.input, a = i.min === '' ? 0 : +i.min, b = i.max === '' ? 100 : +i.max; return b > a ? (i.value - a) / (b - a) : 0; },
     measure: function (s) { this.box = rect(s, this.input); },
     paint: function () { },
     step: function (dt) { var a = this.pos.step(dt), b = this.lift.step(dt); return a || b; },
@@ -435,12 +477,12 @@
       k.addEventListener('click', function () { if (!self.skip) self.pick(n, true); });
       k.addEventListener('keydown', function (e) { var d = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 }[e.key]; if (d) { e.preventDefault(); var t = (n + d + self.keys.length) % self.keys.length; self.pick(t, true); self.keys[t].focus(); } });
     });
-    press(el, function (e) { moved = false; x0 = e.clientX; c0 = self.x.to; var r = stage.root.getBoundingClientRect().left, b = self.at[self.now]; self.hold = Math.abs(e.clientX - r - b.x - b.w / 2) < b.w / 2; if (self.hold) { self.lift.to = 1; stage.wake(); } }, function (e) {
+    press(el, function (e) { self.skip = false; moved = false; x0 = e.clientX; c0 = self.x.to; var r = stage.root.getBoundingClientRect().left, b = self.at[self.now]; self.hold = Math.abs(e.clientX - r - b.x - b.w / 2) < b.w / 2; if (self.hold) { self.lift.to = 1; stage.wake(); } }, function (e) {
       if (!self.hold) return; if (Math.abs(e.clientX - x0) > 5) moved = true;
       if (moved) { var f = self.at[0], l = self.at[self.at.length - 1]; self.x.to = clamp(c0 + e.clientX - x0, f.x + f.w / 2, l.x + l.w / 2); stage.wake(); }
-    }, function () {
+    }, function (e, cut) {
       self.lift.to = 0; self.hold = false;
-      if (moved) { self.skip = true; setTimeout(function () { self.skip = false; }, 0); var best = 0; self.at.forEach(function (b, n) { if (Math.abs(b.x + b.w / 2 - self.x.to) < Math.abs(self.at[best].x + self.at[best].w / 2 - self.x.to)) best = n; }); self.pick(best, true); }
+      if (cut) self.pick(self.now); else if (moved) { skip(self); var best = 0; self.at.forEach(function (b, n) { if (Math.abs(b.x + b.w / 2 - self.x.to) < Math.abs(self.at[best].x + self.at[best].w / 2 - self.x.to)) best = n; }); self.pick(best, true); }
       stage.wake();
     });
   }
@@ -458,7 +500,7 @@
       this.pick(this.now); this.x.x = this.x.to; this.wd.x = this.wd.to;
       if (!s.gl) return;
       // 렌즈가 글자까지 휘게 하려고 글자를 그림으로 떠 둔다. 읽어 주는 글과 누르는 자리는 원래 단추 그대로
-      var gl = s.gl, c = document.createElement('canvas'), d = s.dpr, g = c.getContext('2d'); c.width = Math.ceil(this.box.w * d); c.height = Math.ceil(this.box.h * d);
+      var gl = s.gl, c = document.createElement('canvas'), d = Math.min(global.devicePixelRatio || 1, 3), g = c.getContext('2d'); c.width = Math.ceil(this.box.w * d); c.height = Math.ceil(this.box.h * d);
       this.inkAt = [this.box.x, this.box.y, c.width / d, c.height / d];
       g.scale(d, d); g.textAlign = 'center'; g.textBaseline = 'middle';
       this.keys.forEach(function (k, n) { var t = getComputedStyle(k), b = self.at[n]; g.font = t.fontWeight + ' ' + t.fontSize + ' ' + t.fontFamily; g.fillText(k.textContent.trim(), b.x - self.box.x + b.w / 2, b.y - self.box.y + b.h / 2 + 1); });
@@ -487,7 +529,7 @@
     var self = this; this.key.setAttribute('aria-haspopup', 'menu'); this.key.setAttribute('aria-expanded', 'false'); this.list.inert = true;
     this.key.addEventListener('click', function () { self.toggle(true); });
     this.list.addEventListener('click', function (e) { if (e.target.closest('[role=menuitem]')) self.toggle(false, true); });
-    document.addEventListener('pointerdown', function (e) { if (self.open.to && !el.contains(e.target)) self.toggle(false); });
+    stage.listen(document, 'pointerdown', function (e) { if (self.open.to && !el.contains(e.target)) self.toggle(false); });
     el.addEventListener('keydown', function (e) {
       if (!self.open.to) return; var all = [].slice.call(self.list.querySelectorAll('[role=menuitem]')), n = all.indexOf(document.activeElement);
       if (e.key === 'Escape') self.toggle(false, true); else if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { e.preventDefault(); all[(n + (e.key === 'ArrowDown' ? 1 : -1) + all.length) % all.length].focus(); }
@@ -498,6 +540,7 @@
       this.open.to = on ? 1 : 0; this.open.k = on ? 300 : 480; this.open.c = on ? 24 : 40;      // 닫을 때는 더 빠르게
       this.key.setAttribute('aria-expanded', String(on)); this.list.inert = !on; this.el.classList.toggle('is-open', on); this.box = on ? this.big : this.small;
       this.face = on ? this.list : this.key; if (!this.stage.gl) this.key.style.backgroundColor = '';
+      if (on) this.list.style.visibility = 'visible';                                          // 보여야 초점이 간다
       if (on) this.list.querySelector('[role=menuitem]').focus({ preventScroll: true }); else if (back) this.key.focus({ preventScroll: true });
       this.stage.read(); this.stage.wake();
     },
@@ -505,14 +548,14 @@
     paint: function () { ink(this); },
     step: function (dt) {
       var m = [this.tintTo, this.open].map(function (s) { return s.step(dt); }).some(Boolean), o = this.open.x;
-      this.list.style.opacity = clamp((o - 0.45) / 0.4, 0, 1).toFixed(3); this.list.style.visibility = o > 0.3 ? 'visible' : 'hidden'; this.key.style.opacity = clamp(1 - o / 0.3, 0, 1).toFixed(3);
+      this.list.style.opacity = clamp((o - 0.45) / 0.4, 0, 1).toFixed(3); this.list.style.visibility = this.open.to || o > 0.3 ? 'visible' : 'hidden'; this.key.style.opacity = clamp(1 - o / 0.3, 0, 1).toFixed(3);
       return m;
     },
     draw: function (s) {
       var o = Math.max(0, this.open.x), a = pane(this.small), z = pane(this.big), h = clamp(o * 1.15, 0, 1.08), w = o;
       var L = mix(this.small.x, this.big.x, w), R = mix(this.small.x + this.small.w, this.big.x + this.big.w, w), T = mix(this.small.y, this.big.y, h), B = mix(this.small.y + this.small.h, this.big.y + this.big.h, h);
       var hx = (R - L) / 2, hy = (B - T) / 2, big = clamp(o, 0, 1);
-      s.pane({ a: [L + hx, T + hy, hx, hy], r: Math.min(mix(a[3], this.r, big), hx, hy), tint: tint(this), over: true, blur: mix(s.look.blur, s.look.blur + 5, big), split: 1 - 0.6 * big });
+      s.pane({ a: [L + hx, T + hy, hx, hy], r: Math.min(mix(a[3], this.r, big), hx, hy), tint: tint(this), over: true, blur: mix(s.look.blur, s.look.blur + 3, big), split: 1 - 0.4 * big });
     }
   };
 
@@ -529,7 +572,7 @@
     step: function (dt) { var m = [this.x, this.y, this.lift].map(function (s) { return s.step(dt); }).some(Boolean); this.el.style.transform = 'translate(' + this.x.x.toFixed(1) + 'px,' + this.y.x.toFixed(1) + 'px)'; return m; },
     draw: function (s) {
       var a = pane(this.box, 5 * this.lift.x), v = clamp(this.x.v * 0.00012, -0.1, 0.1), w = clamp(this.y.v * 0.00012, -0.1, 0.1); a[0] += this.x.x; a[1] += this.y.x; a[2] *= 1 + Math.abs(v) - Math.abs(w) * 0.6; a[3] *= 1 + Math.abs(w) - Math.abs(v) * 0.6;
-      s.pane({ a: a, r: Math.min(a[2], a[3]), tint: [1, 1, 1, 0.02], blur: 0, bevel: a[3] * 0.42, bend: a[3] * 0.7, split: 1, zoom: 1.5, shine: 0.85, sat: 1.08, over: true });
+      s.pane({ a: a, r: Math.min(a[2], a[3]), tint: [1, 1, 1, 0.02], blur: 0, bevel: a[3] * 0.42, bend: a[3] * 0.6, split: 0.7, zoom: 1.5, shine: 0.85, sat: 1.08, over: true });
     }
   };
 

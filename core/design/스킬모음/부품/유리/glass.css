@@ -2,6 +2,7 @@
 .lg-stage{position:relative;overflow:hidden;isolation:isolate}
 .lg-canvas{position:absolute;inset:0;width:100%;height:100%;z-index:1;pointer-events:none}
 :where(.lg-stage [data-glass]){position:relative;z-index:2}
+.lg-stage [data-glass],.lg-stage [data-glass] *{box-sizing:border-box}
 .lg-stage [data-glass]{font:inherit;color:#0e1117;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none}
 .lg-stage [data-glass] button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer;-webkit-tap-highlight-color:transparent}
 .lg-stage :focus{outline:0}
@@ -24,7 +25,7 @@
 
 .lg-stage [data-glass=tabs]{display:inline-flex;padding:5px;border-radius:28px;font-weight:600;touch-action:pan-y}
 .lg-stage [data-glass=tabs] button{height:46px;min-width:64px;padding:0 20px;border-radius:23px;white-space:nowrap}
-.lg-stage:not(.lg-plain) [data-glass=tabs] button{color:transparent}      /* 글자는 glass.js가 그린다 */
+.lg-live [data-glass=tabs] button{color:transparent}      /* 글자는 glass.js가 그린다 */
 
 .lg-stage [data-glass=menu]{display:inline-block;z-index:5}
 .lg-stage [data-glass=menu]>button{display:grid;place-items:center;width:48px;height:48px;border-radius:24px}
@@ -36,7 +37,7 @@
 .lg-stage [data-glass=lens]{width:150px;height:150px;border-radius:50%;cursor:grab;touch-action:none}
 
 /* WebGL을 못 쓰는 기기, 투명도 줄이기를 켠 기기: 휘지 않는 흐린 유리 */
-.lg-plain [data-glass=button],.lg-plain [data-glass=card],.lg-plain [data-glass=tabs],.lg-plain [data-glass=drop] i,.lg-plain [data-glass=drop] b,.lg-plain [data-glass=menu]>button,.lg-plain [data-glass=menu]>[role=menu]{background-color:rgb(255 255 255/.55);-webkit-backdrop-filter:blur(12px) saturate(1.4);backdrop-filter:blur(12px) saturate(1.4);box-shadow:inset 0 0 0 1px rgb(255 255 255/.45),0 6px 20px rgb(0 0 0/.16)}
+.lg-plain [data-glass=button],.lg-plain [data-glass=card],.lg-plain [data-glass=tabs],.lg-plain [data-glass=drop] i,.lg-plain [data-glass=drop] b,.lg-plain [data-glass=menu]>button,.lg-plain [data-glass=menu]>[role=menu]{background-color:rgb(255 255 255/.55);-webkit-backdrop-filter:blur(12px) saturate(1.4);backdrop-filter:blur(12px) saturate(1.4);box-shadow:inset 0 0 0 1px rgb(255 255 255/.45),0 4px 16px rgb(0 0 0/.12)}
 .lg-plain [data-glass=tabs] button[aria-checked=true]{background:#0e1117;color:#fff}
 .lg-plain [data-glass=tabs][data-ink=light] button[aria-checked=true]{background:#fff;color:#0e1117}
 .lg-plain [data-glass=switch]::before{content:"";position:absolute;left:0;top:8px;width:63px;height:28px;border-radius:14px;background:#7b808a}
@@ -46,4 +47,5 @@
 .lg-plain [data-glass=slider] input::-webkit-slider-runnable-track{height:6px;border-radius:3px;background:#7b808a}
 .lg-plain [data-glass=slider] input::-webkit-slider-thumb{width:38px;height:24px;margin-top:-9px;border-radius:12px;background:#fff;box-shadow:0 2px 6px rgb(0 0 0/.3)}
 .lg-plain [data-glass=lens]{display:none}
-@media (prefers-reduced-transparency:reduce){.lg-plain [data-glass]{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}}
+@media (prefers-reduced-motion:reduce){.lg-plain [data-glass=switch]::after{transition:none}}
+@media (prefers-reduced-transparency:reduce){.lg-plain [data-glass],.lg-plain [data-glass] *{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}}
