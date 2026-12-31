@@ -2179,30 +2179,32 @@
     ]
    ],
    "late_ok_min": 300,
-   "timeout_min": 10,
+   "timeout_min": 20,
    "cmd": [
     "mkdir -p /srv/seoks/state/radar-data/tech",
-    "python3 -B future/signal/watch/watch.py --hub \"$RUNNER_HUB\" --out /srv/seoks/state/radar-data/tech/watch.json"
+    "python3 -B future/signal/watch/watch.py --hub \"$RUNNER_HUB\" --out /srv/seoks/state/radar-data/tech/watch.json",
+    "python3 -B future/signal/plan/run.py --hub \"$RUNNER_HUB\" --out /srv/seoks/state/radar-data/tech"
    ],
    "commit": {
     "paths": [
      "future/signal/watch/book.jsonl",
      "future/signal/watch/latest.json",
      "future/signal/watch/score.jsonl",
-     "future/signal/firm"
+     "future/signal/firm",
+     "future/signal/plan/book.jsonl"
     ],
     "message": "지켜보는 사인 장부 {kst_date}(서버 tech-watch)"
    },
    "mem_mb": 330,
    "mem_cap_mb": 600,
    "mem_src": "클라우드에서 잰 값 317MB(pandas, 회사 열 곳의 2008년부터 일봉), 47초",
-   "est_min": 2,
+   "est_min": 5,
    "priority": 7,
    "nice": 15,
    "settle": {
     "skip": "장중·발표형·파생 — 굳는 시각 점검 밖(core/data/SETTLE.md 2절)"
    },
-   "note": "12/31 18:24 석스님 \"그게 있다면 그 기업이 그 패턴에 딱 오면 매수 사인, 매도 사인 내고 이유 적어주면\". 시총 열 곳의 고정한 사인 120개를 종가마다 적고 정한 날 뒤 채점한다. 합친 점수와 회사별 수첩도 함께 적음. earn-days 뒤에 돎. 한 날은 한 번만 적혀 예비 회차가 겹쳐도 늘지 않음. AI 안 부름. 규칙은 장부 future/signal/watch/README.md. 손 실행 core/runner/kick/tech-watch.txt"
+   "note": "12/31 18:24 석스님 \"그게 있다면 그 기업이 그 패턴에 딱 오면 매수 사인, 매도 사인 내고 이유 적어주면\". 시총 열 곳의 고정한 사인 120개를 종가마다 적고 정한 날 뒤 채점한다. 합친 점수와 회사별 수첩도 함께 적음. earn-days 뒤에 돎. 한 날은 한 번만 적혀 예비 회차가 겹쳐도 늘지 않음. AI 안 부름. 규칙은 장부 future/signal/watch/README.md. 이어서 「지금 사?」(/tech/)의 회사별 계획 100곳을 셈해 plan-list.json과 plan-firm.json을 놓는다(장부 future/signal/plan, 메모리 200MB). 손 실행 core/runner/kick/tech-watch.txt"
   },
   {
    "name": "earn-days",
