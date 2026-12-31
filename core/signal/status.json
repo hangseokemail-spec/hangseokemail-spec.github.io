@@ -1,13 +1,7 @@
 {
  "about": "신호줄 감시(서버 signal-watch) 편지 상태 — core/signal/README.md",
- "updated": "2026-12-31T15:07:38+09:00",
+ "updated": "2026-12-31T15:16:07+09:00",
  "letters": {
-  "core/b/inbox/20261228-2013-b듀엣편지-대신줍기.md": {
-   "app": "b",
-   "status": "fired",
-   "at": "2026-12-28T20:14:00+09:00",
-   "url": "https://claude.ai/code/cse_01AmPJk99wuxPT3DH7gDZ7Hy"
-  },
   "core/b/inbox/20261228-2017-a-takeover-안전망.md": {
    "app": "b",
    "status": "fired",
@@ -493,6 +487,12 @@
    "status": "fired",
    "at": "2026-12-31T15:07:38+09:00",
    "url": "https://claude.ai/code/cse_01AmPJk6SGqiRsvi9DDqDJqN"
+  },
+  "core/signal/hq/inbox/20261231-1515-b-결과.md": {
+   "app": "hq",
+   "status": "fired",
+   "at": "2026-12-31T15:16:07+09:00",
+   "url": "https://claude.ai/code/cse_01AmPJk7z92aNZEyE2TpYmRh"
   }
  }
 }
