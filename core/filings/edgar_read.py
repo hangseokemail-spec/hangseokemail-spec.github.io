@@ -7,7 +7,7 @@
   … 주석 COHR --낱말 debt                                             최근 10-Q의 주석(--양식 10-K 로 연차)
   … 위험 COHR                                                         올해 연차보고서의 위험 항목에 새로 생기고 사라진 문단
   … 찾기 COHR --낱말 "material weakness" --양식 10-K                   공시 본문에서 낱말 둘레
-  … 까닭 COHR --날 2026-12-07                                          그날 앞뒤로 회사가 낸 8-K와 무엇에 관한 것인지
+  … 이유 COHR --날 2026-12-07                                          그날 앞뒤로 회사가 낸 8-K와 무엇에 관한 것인지
   … 맞대기 COHR                                                        이익과 현금이 어디서 왔는지 세 표를 견줌(tie.py)
 
 연락처는 환경값 SEC_UA만 쓴다. 없으면 멈춘다. 지어낸 메일이나 새 메일을 적지 않는다.
@@ -157,7 +157,7 @@ def show_why(a):
     from edgar import Company
     d = dt.date.fromisoformat(a.날)
     fs = Company(a.누구).get_filings(form='8-K', filing_date=f'{d - dt.timedelta(3)}:{d + dt.timedelta(2)}')
-    print(f'{a.누구} {a.날} 앞뒤 8-K {len(fs) if fs else 0}건. 때가 겹친다는 것뿐이고 까닭이라는 증거는 아니다.')
+    print(f'{a.누구} {a.날} 앞뒤 8-K {len(fs) if fs else 0}건. 때가 겹친다는 것뿐이고 이유라는 증거는 아니다.')
     for f in list(fs or [])[:6]:
         o = f.obj()
         its = [re.sub(r'[^0-9.]', '', str(i)) for i in (o.items or [])]
@@ -179,15 +179,15 @@ def show_tie(a):
 
 if __name__ == '__main__':
     p = argparse.ArgumentParser()
-    p.add_argument('무엇', choices=['임원', '큰손', '주석', '위험', '찾기', '까닭', '맞대기'])
+    p.add_argument('무엇', choices=['임원', '큰손', '주석', '위험', '찾기', '이유', '까닭', '맞대기'])
     p.add_argument('누구'); p.add_argument('--낱말', default=''); p.add_argument('--양식', default='10-Q')
     p.add_argument('--날', default='')
     p.add_argument('--건', type=int, default=20); p.add_argument('--길이', type=int, default=700)
     a = p.parse_args()
     if not os.environ['EDGAR_IDENTITY']:
         sys.exit('SEC_UA가 없다. 서버에서 돌린다: 비공개 장부 filings/ask/에 물음을 올린다(edgar_ask.py)')
-    if a.무엇 == '까닭' and not re.fullmatch(r'\d{4}-\d\d-\d\d', a.날):
-        p.error('까닭에는 --날 2026-12-07 처럼 날짜가 있어야 한다')
+    if a.무엇 in ('이유', '까닭') and not re.fullmatch(r'\d{4}-\d\d-\d\d', a.날):
+        p.error('이유에는 --날 2026-12-07 처럼 날짜가 있어야 한다')
     if a.무엇 == '찾기' and not a.낱말:
         p.error('찾기에는 --낱말이 있어야 한다')
-    {'임원': show_insiders, '큰손': show_big, '주석': show_note, '위험': show_risk, '찾기': show_find, '까닭': show_why, '맞대기': show_tie}[a.무엇](a)
+    {'임원': show_insiders, '큰손': show_big, '주석': show_note, '위험': show_risk, '찾기': show_find, '이유': show_why, '까닭': show_why, '맞대기': show_tie}[a.무엇](a)

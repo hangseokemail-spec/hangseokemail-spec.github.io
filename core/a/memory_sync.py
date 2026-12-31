@@ -220,7 +220,7 @@ def check(box):
     return out + [f'갈림 남음: {n}' for n in names(box.fork)]
 
 
-SKILLS = ('seoks-storage',)   # 두 계정이 글자까지 똑같이 갖는 스킬(12/31 22:20 석스님)
+SKILLS = ('seoks-storage', 'seoks-filings')   # 두 계정이 글자까지 똑같이 갖는 스킬(12/31 22:20 석스님)
 
 
 def body(b):
