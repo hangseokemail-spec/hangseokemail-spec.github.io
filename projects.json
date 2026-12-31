@@ -1156,10 +1156,10 @@
       },
       "tile": {
         "line": "구구단으로 탑 오르기",
-        "img": "/icons/tile/gugutop-0101.webp",
+        "img": "/icons/tile/gugutop.webp",
         "bg": "#33456b",
         "tone": "light",
-        "pos": "68% 100%",
+        "pos": "68% 60%",
         "find": "구구단 게임",
         "face": "jua",
         "lock": true
