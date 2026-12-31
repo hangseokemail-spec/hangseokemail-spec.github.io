@@ -215,7 +215,7 @@ function startCell(button){
  if(!button)return;
  if(locked())return;
  /* 가린 동안에는 입력칸에 실제 숫자가 나오므로 열지 않는다 */
- if(hid){notice={id:st.a,text:'금액을 가린 동안에는 고칠 수 없습니다. 위의 눈 단추를 눌러 금액이 보이게 한 뒤 고쳐 주세요.'};return render()}
+ if(hid){notice={id:st.a,veil:1,text:'금액을 가린 동안에는 고칠 수 없습니다. 위의 눈 단추를 눌러 금액이 보이게 한 뒤 고쳐 주세요.'};return render()}
  const id=st.a,row=button.closest('tr'),field=button.dataset.cell,raw=by[id].raw,cur=row.dataset.currency;
  const h=cur?null:raw.holdings.find(x=>x.key===row.dataset.symbol);
  if(!h&&!cur)return;
@@ -385,7 +385,7 @@ goal(){if(!R0)return ['<div class="pg gp"><header class="say"><div><h1>목표 �
  const res=gb('은퇴 뒤 매달 쓸 수 있는 돈',`<span>${man(n.spend)}</span>`,ds?`매달 <span>${man(Math.abs(ds))}</span> ${ds>0?'더 씀':'덜 씀'}`:'',ds>=0,b.spend/B.need/2,n.spend/B.need/2,gs.need/B.need/2,`목표 <span>${gs.need}만 원</span>${left<0?`에 <span>${man(-left)}</span> 부족`:left>0?`보다 <span>${man(left)}</span> 많음`:'을 채움'}`)
  +gb(`${when(M)}까지 모이는 돈`,eok(n.E),sgn(n.E-b.E>500||b.E-n.E>500?n.E-b.E:0,eok),n.E>=b.E,b.E/g0,n.E/g0,gl/g0,`필요한 돈 ${eok(gl)}`)
  +gb('필요한 돈이 모이는 때',when(n.at),n.at===b.at?'':n.at>480||b.at>480?'처음 계획과 다름':`${mon(Math.abs(n.at-b.at))} ${n.at<b.at?'앞당겨짐':'늦어짐'}`,n.at<=b.at,at0(b.at),at0(n.at),at0(M),`은퇴 ${when(M)}`);
- return [`<div class="pg gp"><header class="say"><div><small>${cp.who}, 지금 ${won(R0.pool*1e4)}${eye()}</small><h1>${same?'지금대로면':'이렇게 바꾸면'} 은퇴 뒤 매달 <span>${man(n.spend)}</span></h1></div><p class="lead">${same?`목표인 매달 <span>${gs.need}만 원</span>에 <span>${Math.round(gs.need-n.spend)}만 원</span> 부족합니다. 1년에 ${B.rate}%, ${cp.addFrom}부터 매달 <span>${gs.add}만 원</span>으로 계산했습니다.`:`${ds?`처음 계획의 <span>${man(b.spend)}</span>보다 매달 <span>${man(Math.abs(ds))}</span> ${ds>0?'더':'덜'} 쓸 수 있습니다.`:'쓸 수 있는 돈은 처음 계획과 같습니다.'} 목표인 매달 <span>${gs.need}만 원</span>${n.spend>=gs.need-.5?'을 채웁니다.':`에는 <span>${Math.round(gs.need-n.spend)}만 원</span> 부족합니다.`}`} <b>금액은 모두 지금 돈의 가치</b>이고, 수익률은 계좌에 찍히는 1년 수익률입니다.${G.guess?.length?` ${G.guess.map(k=>by[k]?.name).filter(Boolean).join(', ')}의 현금은 0원으로 봤습니다.`:''}</p></header>
+ return [`<div class="pg gp"><header class="say"><div><small>${cp.who}, 지금 ${won(R0.pool*1e4)}${eye()}</small><h1>${same?'지금대로면':'이렇게 바꾸면'} 은퇴 뒤 매달 <span>${man(n.spend)}</span></h1></div><p class="lead">${same?`목표인 매달 <span>${gs.need}만 원</span>에 <span>${Math.round(gs.need-n.spend)}만 원</span> 부족합니다. 1년에 ${B.rate}%, ${cp.addFrom}부터 매달 <span>${gs.add}만 원</span>으로 계산했습니다.`:`${ds?`처음 계획의 <span>${man(b.spend)}</span>보다 매달 <span>${man(Math.abs(ds))}</span> ${ds>0?'더':'덜'} 쓸 수 있습니다.`:'쓸 수 있는 돈은 처음 계획과 같습니다.'} 목표인 매달 <span>${gs.need}만 원</span>${n.spend>=gs.need-.5?'을 채웁니다.':`에는 <span>${Math.round(gs.need-n.spend)}만 원</span> 부족합니다.`}`} <b>금액은 모두 지금 돈의 가치</b>이고, 수익률은 계좌에 찍히는 1년 수익률입니다.${G.guess?.length?` ${G.guess.map(k=>by[k]?.name).filter(Boolean).join(', ')}의 현금은 아직 몰라 0원으로 계산했습니다.`:''}</p></header>
  <div class="gg"><section class="ru gc"><h2>${yr}년 은퇴까지 모이는 돈</h2><div class="c" id="gch"></div></section>
  <section class="gr"><div class="ru r5 gs"><h2 class="fx"><span>숫자를 바꿔 보기</span><button class="sc" data-g0="1">처음대로</button></h2><h3>수익률 1%p가 매달 <span>${eq}만 원</span> 더 넣는 것과 같습니다</h3>${sl('rate','1년 수익률',3,20,.1,v=>(+v).toFixed(1)+'%',ef('rate',1,'1%p 올리면',eR))}${sl('add',cp.addFrom+'부터 매달 넣는 돈',0,600,1,v=>v+'만 원',ef('add',50,'<span>50만 원</span> 더 넣으면',eA))}${sl('need','은퇴 뒤 매달 쓰고 싶은 돈',400,1200,10,v=>v+'만 원',ef('need',-50,'<span>50만 원</span> 줄이면',50))}</div>
  <div class="ru dif"><h2>${same?'지금 계획의 결과':'무엇이 달라지나'}</h2>${res}</div></section>
@@ -500,7 +500,7 @@ root.addEventListener('click',e=>{const g=$('#src');if(e.target===g)return g.clo
  if(d.order){shut();return env.order(d.order==='1'?null:d.order)}if(d.reason){shut();return env.reason(d.reason)}
  if(d.tab){st.from=null;go(d.tab)}else if(d.go){st.from=1;st.look=0;go('account',d.go)}else if(d.a){st.from=null;go(st.tab,d.a)}
  else if(d.it){closeDraft();st.item=d.it;st.look=0;render()}else if(d.look){closeDraft();notice=null;st.look=+d.look;render()}else if(d.l){const on=st.on.has(d.l);if(d.m&&!d.off){st.on.add(d.l);render();if(D.model[d.l])open(model(d.l)+`<div class="f"><button data-l="${d.l}" data-m="1" data-off="1">그래프에서 빼기</button><button data-x>닫기</button></div>`)}else{on?st.on.size>1&&st.on.delete(d.l):st.on.add(d.l);shut();render()}}
- else if('hide' in d){closeDraft();hid=!hid;env.hide(hid);render();$('.eye')?.focus()}
+ else if('hide' in d){closeDraft();if(notice?.veil)notice=null;hid=!hid;env.hide(hid);render();$('.eye')?.focus()}
  else if('list' in d)open(listDlg()+close)
  else if('days' in d)open(daysDlg()+close)
  else if('cosall' in d)open(cosAll()+close)
