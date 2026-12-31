@@ -1,6 +1,6 @@
 {
  "about": "신호줄 감시(서버 signal-watch) 편지 상태 — core/signal/README.md",
- "updated": "2026-12-31T08:51:32+09:00",
+ "updated": "2026-12-31T09:02:05+09:00",
  "letters": {
   "core/signal/hq/inbox/20261227-1011-gemchat-결과.md": {
    "app": "hq",
@@ -484,23 +484,24 @@
   },
   "core/signal/hq/inbox/20261231-0719-b-결과.md": {
    "app": "hq",
-   "status": "deferred",
-   "at": "2026-12-31T08:51:32+09:00",
-   "not_before": "2026-12-31T08:56:32+09:00",
-   "note": "5분 간격"
+   "status": "fired",
+   "at": "2026-12-31T08:57:30+09:00",
+   "url": "https://claude.ai/code/cse_01AmPJk5gR7n4YzEWohSrCGn"
   },
   "core/signal/hq/inbox/20261231-0722-b-결과.md": {
    "app": "hq",
-   "status": "deferred",
-   "at": "2026-12-31T08:51:32+09:00",
-   "not_before": "2026-12-31T08:56:32+09:00",
+   "status": "fired",
+   "at": "2026-12-31T08:57:30+09:00",
+   "again": "2026-12-31T09:02:05+09:00",
+   "not_before": "2026-12-31T09:02:30+09:00",
    "note": "5분 간격"
   },
   "core/signal/hq/inbox/20261231-0732-서버-보관-75.md": {
    "app": "hq",
-   "status": "deferred",
-   "at": "2026-12-31T08:51:32+09:00",
-   "not_before": "2026-12-31T08:56:32+09:00",
+   "status": "fired",
+   "at": "2026-12-31T08:57:30+09:00",
+   "again": "2026-12-31T09:02:05+09:00",
+   "not_before": "2026-12-31T09:02:30+09:00",
    "note": "5분 간격"
   }
  }

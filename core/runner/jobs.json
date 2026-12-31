@@ -357,9 +357,7 @@
     ],
     "message": "노선도 설명 하루 모아 고침 {kst_date} {kst_hm}(서버 finance-map-daily)",
     "always": true
-   },
-   "enabled": false,
-   "fin_stop": "2026-12-28T20:07+09:00"
+   }
   },
   {
    "name": "firm-promises",
@@ -485,6 +483,124 @@
    "note": "12/30 10:58 석스님 \"조직도는 나만보는 걸로\" \"그래도 어디 가판대에 올려는 두고.. 비번 걸자\": 비공개 장부 org/index.html을 잠금 서버(qa_api /radar/org) 자료 폴더에 놓기만. AI 안 부름",
    "own_clone": "map",
    "own_why": "dangol-put과 같은 까닭(공용 사본 잠금을 기다리지 않게)"
+  },
+  {
+   "name": "daily-soje",
+   "lane": "quick",
+   "priority": 7,
+   "repo": "seoks-ledger",
+   "where": "server",
+   "stay_server": "소재함이 내보낸 폴더(/var/lib/soje-daily)를 서버에서만 읽음",
+   "cron": [
+    "3,6,12 21 * * *"
+   ],
+   "late_ok_min": 60,
+   "cmd": [
+    "D=$(TZ=Asia/Seoul date +%F); S=/var/lib/soje-daily/$D; [ -f $S/items.json ] || { echo 아직 없음; exit 0; }; mkdir -p daily/inbox/$D && cp -r $S/. daily/inbox/$D/ && echo 받음"
+   ],
+   "commit": {
+    "paths": [
+     "daily/inbox"
+    ],
+    "message": "Seoks Daily 소재 {kst_date}(서버 daily-soje)"
+   },
+   "mem_mb": 20,
+   "timeout_min": 3,
+   "own_clone": "map",
+   "own_why": "공용 사본 잠금을 기다리지 않게(daily-put과 같음)",
+   "note": "12/31 08:14 석스님 \"매일 이 루틴으로 가자\": 소재함 내보내기(21:00:05)를 비공개 장부 daily/inbox/<날짜>/로 옮기기만. 21:03, 21:06, 21:12 세 번 보고 이미 있으면 바뀐 것이 없어 끝. AI 안 부름"
+  },
+  {
+   "name": "daily-ask",
+   "lane": "codex",
+   "priority": 7,
+   "nice": 15,
+   "repo": "seoks-ledger",
+   "own_clone": "dask",
+   "own_why": "25분까지 걸리는 물음이 공용 사본 잠금을 쥐지 않게",
+   "where": "server",
+   "where_why": "Codex CLI 로그인이 서버에 있음(firm-promises와 같음)",
+   "mem_mb": 350,
+   "mem_src": "Codex CLI 300MB(firm-promises와 같음)",
+   "timeout_min": 80,
+   "watch": [
+    {
+     "repo": "seoks-ledger",
+     "paths": [
+      "daily/ask"
+     ]
+    }
+   ],
+   "cron": [
+    "20 22,0,2,4 * * *"
+   ],
+   "late_ok_min": 60,
+   "skip_if": "python3 \"$RUNNER_HUB/core/daily/ask.py\" . todo",
+   "skip_on": [
+    "cron",
+    "watch"
+   ],
+   "checkouts": [
+    {
+     "repo": "news-data",
+     "link": "{tmp}/nd"
+    }
+   ],
+   "cmd": [
+    "mkdir -p ~/.codex && printf 'cli_auth_credentials_store = \"file\"\\n' > ~/.codex/config.toml",
+    "python3 \"$RUNNER_TMP/nd/tools/codex_auth.py\" load || echo \"Codex 인증 못 불러옴, 다음 회차에\"",
+    "python3 \"$RUNNER_HUB/core/daily/ask.py\" ."
+   ],
+   "finally": [
+    "python3 \"$RUNNER_TMP/nd/tools/codex_auth.py\" save"
+   ],
+   "commit": [
+    {
+     "paths": [
+      "daily/ask"
+     ],
+     "message": "Seoks Daily 대조와 교열 {kst_date} {kst_hm}(서버 daily-ask)",
+     "always": true
+    },
+    {
+     "checkout": "{tmp}/nd",
+     "paths": [
+      "config/codex_auth.enc"
+     ],
+     "message": "Codex 인증 갱신(Seoks Daily) {kst_date}",
+     "always": true
+    }
+   ],
+   "env": [
+    "TG_API_ID",
+    "TG_API_HASH"
+   ],
+   "note": "12/31 08:14 석스님 \"매일 이 루틴으로 가자\": 글을 쓰지 않은 AI가 대조하고 교열하는 몫. 비공개 장부 daily/ask/에 물음이 올라오면 답을 옆에 남긴다. 하루 두세 번, 없으면 AI를 부르지 않는다"
+  },
+  {
+   "name": "daily-put",
+   "lane": "quick",
+   "priority": 8,
+   "repo": "seoks-ledger",
+   "where": "server",
+   "stay_server": "서버 자료 폴더(/srv/seoks/state/radar-data)에 Seoks Daily 판을 놓음",
+   "cmd": [
+    "D=/srv/seoks/state/radar-data/daily; mkdir -p $D && python3 -m json.tool daily/latest.json /dev/null && cp daily/latest.json $D/latest.json.tmp && mv $D/latest.json.tmp $D/latest.json && echo 놓음"
+   ],
+   "watch": [
+    {
+     "repo": "seoks-ledger",
+     "paths": [
+      "daily/latest.json"
+     ]
+    }
+   ],
+   "mem_mb": 20,
+   "timeout_min": 2,
+   "late_ok_min": 30,
+   "note": "12/31 07:10 석스님 \"내일 창간호를 내줘\": 비공개 장부 daily/latest.json이 바뀌면 잠금 서버(qa_api /radar/daily) 자료 폴더에 놓기만. 시각 예약 없음, AI 안 부름",
+   "own_clone": "map",
+   "own_why": "공용 사본 잠금을 기다리지 않게(org-put과 같음)"
   },
   {
    "name": "dangol-put",
@@ -7397,18 +7513,21 @@
    "late_ok_min": 30,
    "cmd": [
     "python3 core/data/pool.py daily --group kr --only-stale",
-    "python3 core/data/pool.py status --hub ."
+    "python3 core/data/pool.py status --hub .",
+    "python3 stock/tools/from_pool.py || echo 'px 잇기 못 함 — 앞 값 그대로'"
    ],
    "timeout_min": 40,
    "commit": {
     "paths": [
      "core/data/prices",
-     "core/data/kiwoom"
+     "core/data/kiwoom",
+     "stock/data/px",
+     "stock/data/universe.json"
     ],
     "message": "공동 시세 풀: {kst_date} {kst_hm} 요약(서버)",
     "theirs": true
    },
-   "note": "O-hq-공동시세풀(12/1): 시세를 한 곳에서 한 번만 — core/data/PRICES.md. 서버 /srv/seoks/data/prices에만 쓰고 허브에는 작은 요약(core/data/prices/status.json)만 — 국내 일봉(Stock 16:50 앞) · O-hq-키움풀(12/3): 국내 일봉에 키움 ka10081(수정주가)을 그림자 원천으로 — 같은 날 종가를 풀과 대조(0.2%), core/data/kiwoom/kr_shadow.json·status.json '키움 일치율'. 키 없거나 실패해도 풀 회차는 그대로(|| echo). 636종목 × 1호출(초당 5건 안) 약 4분 → 한도 40분",
+   "note": "12/31: 받은 풀로 stock/data/px 꼬리를 이음(stock-data가 쉬는 동안 자산관리사 과거 성과가 12/24에 멈춰서, 새로 받는 것 없음) · O-hq-공동시세풀(12/1): 시세를 한 곳에서 한 번만 — core/data/PRICES.md. 서버 /srv/seoks/data/prices에만 쓰고 허브에는 작은 요약(core/data/prices/status.json)만 — 국내 일봉(Stock 16:50 앞) · O-hq-키움풀(12/3): 국내 일봉에 키움 ka10081(수정주가)을 그림자 원천으로 — 같은 날 종가를 풀과 대조(0.2%), core/data/kiwoom/kr_shadow.json·status.json '키움 일치율'. 키 없거나 실패해도 풀 회차는 그대로(|| echo). 636종목 × 1호출(초당 5건 안) 약 4분 → 한도 40분",
    "env_opt": [
     "KIWOOM_APP_KEY",
     "KIWOOM_APP_SECRET"

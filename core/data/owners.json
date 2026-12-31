@@ -60,6 +60,10 @@
     "data.sec.gov/api/xbrl/companyfacts/CIK": {
       "core/data/feed_sec.py": "그날 새로 공시한 회사만",
       "core/radar/sec_numbers.py": "레이더 회사 전체, 토요일에 한 번"
+    },
+    "query2.finance.yahoo.com/v8/finance/chart": {
+      "core/data/macro_us.py": "원자재와 매크로 지표를 받음",
+      "stock/tools/fetch_data.py": "prices-kr의 from_pool.py가 파일 쓰는 함수만 빌려 씀. 야후는 부르지 않음. stock-data를 켜면 prices-daily, prices-kr과 겹침(pairs)"
     }
   },
   "pairs": [
