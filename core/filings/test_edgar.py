@@ -3,7 +3,7 @@ import os, sys, tempfile, types, unittest
 from unittest import mock
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-import edgar_ask as A, edgar_read as R
+import edgar_ask as A, edgar_read as R, tie as X
 
 NS = types.SimpleNamespace
 
@@ -35,6 +35,25 @@ class T(unittest.TestCase):
             with mock.patch.object(A, 'python', lambda: 'py'), mock.patch.object(A, 'answer', lambda x, p: '답'):
                 A.main(d)
             self.assertEqual(A.main(d, True), 0)
+
+    def test_세_표_맞대기는_코히런트_원문대로(self):
+        """2026-09-30 10-Q 원문 숫자(천 달러). 둘째 분기는 누적에서 빼서 구한다."""
+        v = dict(세전=358754, 세금=-22847, 순이익=384673, 영업현금=-92681, 설비=775547, 감가=77665, 줄돈변화=429824, 선수금변화=269276, 미지급설비=None,
+                 줄돈=2506431, 줄돈앞=1905357, 설비잔액=3869814, 설비잔액앞=2999343, 현금=1552929, 현금앞=1162018, 단기투자=200000, 단기투자앞=825000,
+                 장기빚=3980711, 장기빚앞=3214308, 곧갚을빚=19887, 곧갚을빚앞=7916)
+        c = X.checks({k: x and x * 1000 for k, x in v.items()})
+        self.assertEqual([x[2] for x in c], [True] * 4)
+        for i, w in enumerate(['98백만 달러(26%)', '-792백만 달러', '173백만 달러', '-1,012백만 달러']):
+            self.assertIn(w, c[i][1])
+        self.assertIn('171백만 달러', c[2][1])
+
+    def test_누적에서_석_달_빼기와_모름(self):
+        def f(*r):
+            return {'units': {'USD': [dict(start=s, end=e, val=v, filed=e) for s, e, v in r]}}
+        g = {'NetIncomeLoss': f(('2026-01-01', '2026-03-31', 3), ('2026-01-01', '2026-06-30', 10))}
+        self.assertEqual(X.quarter(g, ['NetIncomeLoss'], '2026-06-30'), 7)
+        empty = dict.fromkeys(list(X.FLOW) + list(X.STOCK) + [k + '앞' for k in X.STOCK])
+        self.assertEqual({x[2] for x in X.checks(empty)}, {None})
 
 
 if __name__ == '__main__':

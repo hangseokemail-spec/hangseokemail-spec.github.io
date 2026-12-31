@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""미국 회사 공시를 바로 읽는다. EdgarTools(MIT, github.com/dgunning/edgartools)를 우리 물음 여섯 가지에 맞춰 감쌌다. 열쇠와 AI를 쓰지 않는다.
+"""미국 회사 공시를 바로 읽는다. EdgarTools(MIT, github.com/dgunning/edgartools)를 우리 물음 일곱 가지에 맞춰 감쌌다. 열쇠와 AI를 쓰지 않는다.
 
   서버에서만 돈다(SEC가 연락처를 요구하고 그 값 SEC_UA는 서버에만 있다). 물음은 edgar_ask.py로 보낸다.
   임원 COHR --건 40                                                   임원이 시장에서 산 것과 판 것, 미리 정한 계획인지
@@ -8,6 +8,7 @@
   … 위험 COHR                                                         올해 연차보고서의 위험 항목에 새로 생기고 사라진 문단
   … 찾기 COHR --낱말 "material weakness" --양식 10-K                   공시 본문에서 낱말 둘레
   … 까닭 COHR --날 2026-12-07                                          그날 앞뒤로 회사가 낸 8-K와 무엇에 관한 것인지
+  … 맞대기 COHR                                                        이익과 현금이 어디서 왔는지 세 표를 견줌(tie.py)
 
 연락처는 환경값 SEC_UA만 쓴다. 없으면 멈춘다. 지어낸 메일이나 새 메일을 적지 않는다.
 한 번에 한 회사씩 부른다. SEC는 1초 10번까지만 받고, 막히면(429) 10분 쉰다.
@@ -166,9 +167,19 @@ def show_why(a):
                 print(' ', re.sub(r'\s+', ' ', str(o['Item ' + i] or ''))[:a.길이])
 
 
+def show_tie(a):
+    import json, urllib.request
+    from edgar import Company
+    sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+    import tie
+    c = Company(a.누구)
+    r = urllib.request.Request(f'https://data.sec.gov/api/xbrl/companyfacts/CIK{int(c.cik):010d}.json', headers={'User-Agent': os.environ['EDGAR_IDENTITY']})
+    tie.show(c.name, json.load(urllib.request.urlopen(r, timeout=60)))
+
+
 if __name__ == '__main__':
     p = argparse.ArgumentParser()
-    p.add_argument('무엇', choices=['임원', '큰손', '주석', '위험', '찾기', '까닭'])
+    p.add_argument('무엇', choices=['임원', '큰손', '주석', '위험', '찾기', '까닭', '맞대기'])
     p.add_argument('누구'); p.add_argument('--낱말', default=''); p.add_argument('--양식', default='10-Q')
     p.add_argument('--날', default='')
     p.add_argument('--건', type=int, default=20); p.add_argument('--길이', type=int, default=700)
@@ -179,4 +190,4 @@ if __name__ == '__main__':
         p.error('까닭에는 --날 2026-12-07 처럼 날짜가 있어야 한다')
     if a.무엇 == '찾기' and not a.낱말:
         p.error('찾기에는 --낱말이 있어야 한다')
-    {'임원': show_insiders, '큰손': show_big, '주석': show_note, '위험': show_risk, '찾기': show_find, '까닭': show_why}[a.무엇](a)
+    {'임원': show_insiders, '큰손': show_big, '주석': show_note, '위험': show_risk, '찾기': show_find, '까닭': show_why, '맞대기': show_tie}[a.무엇](a)
