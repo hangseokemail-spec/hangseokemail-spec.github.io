@@ -712,6 +712,55 @@
    "starve_why": "12/31: 줄이 90분 밀린 날에도 Seoks Daily의 소재 옮기기(21:03), 물음, 판 놓기(07:00 전)는 맨 앞에서"
   },
   {
+   "name": "edgar-ask",
+   "lane": "signal",
+   "priority": 8,
+   "nice": 15,
+   "repo": "seoks-ledger",
+   "own_clone": "firm",
+   "own_why": "filings-pull과 같은 사본. 공시 폴더만 쓴다",
+   "where": "server",
+   "where_why": "SEC가 요구하는 연락처(SEC_UA)가 서버에만 있음",
+   "mem_mb": 450,
+   "mem_src": "추정(pandas와 pyarrow를 함께 불러옴, 첫 실행 뒤 고침)",
+   "timeout_min": 25,
+   "watch": [
+    {
+     "repo": "seoks-ledger",
+     "paths": [
+      "filings/ask"
+     ]
+    }
+   ],
+   "not_during": [
+    [
+     "00:15",
+     "01:10"
+    ],
+    [
+     "03:30",
+     "08:45"
+    ]
+   ],
+   "skip_if": "python3 \"$RUNNER_HUB/core/filings/edgar_ask.py\" . todo",
+   "skip_on": [
+    "watch"
+   ],
+   "cmd": [
+    "python3 \"$RUNNER_HUB/core/filings/edgar_ask.py\" ."
+   ],
+   "commit": {
+    "paths": [
+     "filings/ask"
+    ],
+    "message": "공시 물음의 답 {kst_date} {kst_hm}(서버 edgar-ask)"
+   },
+   "env": [
+    "SEC_UA"
+   ],
+   "note": "12/31 23:13 석스님 \"1,2번 가져오고\": 바깥 도구 EdgarTools(MIT)로 임원 매매, 큰손 보유 변화, 주석, 위험 문단 변화, 낱말 찾기를 어느 계정이든 글 한 장으로 묻는다. AI와 새 열쇠를 쓰지 않는다. 물음이 없으면 돌지 않는다"
+  },
+  {
    "name": "daily-ask",
    "lane": "codex",
    "priority": 10,
