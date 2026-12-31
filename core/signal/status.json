@@ -1,6 +1,6 @@
 {
  "about": "신호줄 감시(서버 signal-watch) 편지 상태 — core/signal/README.md",
- "updated": "2027-01-01T00:44:56+09:00",
+ "updated": "2027-01-01T00:56:07+09:00",
  "letters": {
   "core/b/inbox/20261230-2057-b듀엣편지-대신줍기.md": {
    "app": "b",
@@ -509,6 +509,7 @@
    "app": "hq",
    "status": "fired",
    "at": "2027-01-01T00:14:39+09:00",
+   "again": "2027-01-01T00:56:07+09:00",
    "note": "Actions 예비 신호선이 먼저 깨움"
   },
   "core/signal/hq/inbox/20261231-2141-안끝남-gmail-daily.md": {
