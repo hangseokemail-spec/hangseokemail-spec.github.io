@@ -29,7 +29,7 @@ try:
     n = {'offload': 0, 'notify': 0}
     D.offload = lambda routine=False: n.update(offload=n['offload'] + 1) or {'pct': 73.2, 'urgent': False}
     D.notify = lambda x: n.update(notify=n['notify'] + 1)
-    D.backup_age_days = lambda: 0
+    D.backup_age_days, D.io_full = lambda: 0, lambda *a: 0.0
     out = argparse.Namespace(out=os.path.join(D.HUB, 'core/ops/disk.json'))
     q, g = os.path.join(D.HUB, 'core/ops/disk_survey.json'), os.path.join(D.HUB, 'core/ops/disk_growth.json')
 
@@ -75,6 +75,13 @@ try:
     assert [D.sweep(fresh=True), D.sweep(), D.sweep()] == [False, False, True] and D.load_tree()['miss'] == [S + '/repos/all/x']
     D.growth(conf, g, {p: k for k, p in D.tree()}); assert '사본' in json.load(open(g))['days']['2026-12-31']   # 전에 잰 값을 지우지 않음
     D.du_k = real
+
+    # 디스크가 막혀 있으면 합치기와 조사를 쉰다(다만 자리가 급하면 합치기는 한다)
+    did, sw = [], D.sweep
+    D.share_objects, D.sweep = lambda **k: did.append('합침') or {'gb': 0, 'bad': []}, lambda *a, **k: did.append('조사')
+    D.io_full = lambda *a: 80.0; D.watch(out); assert did == [], did
+    D.io_full = lambda *a: 10.0; D.watch(out); assert did == ['합침', '조사'], did
+    D.sweep = sw
 
     # 시간이 다 되면 재지 않는다
     D.DEADLINE[0] = time.time() - 1
