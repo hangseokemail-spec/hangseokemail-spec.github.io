@@ -1,6 +1,6 @@
 {
  "about": "신호줄 감시(서버 signal-watch) 편지 상태 — core/signal/README.md",
- "updated": "2026-12-31T14:51:14+09:00",
+ "updated": "2026-12-31T14:56:27+09:00",
  "letters": {
   "core/b/inbox/20261227-2141-A한도-gmail-daily.md": {
    "app": "b",
@@ -490,10 +490,9 @@
   },
   "core/signal/hq/inbox/20261231-1217-안끝남-order-exec.md": {
    "app": "hq",
-   "status": "deferred",
-   "at": "2026-12-31T14:51:14+09:00",
-   "not_before": "2026-12-31T14:55:21+09:00",
-   "note": "5분 간격"
+   "status": "fired",
+   "at": "2026-12-31T14:56:27+09:00",
+   "url": "https://claude.ai/code/cse_01AmPJk9HvdRCxWnYV1K4xC4"
   }
  }
 }
