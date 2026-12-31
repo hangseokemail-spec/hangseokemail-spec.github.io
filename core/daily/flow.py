@@ -154,9 +154,11 @@ def record(days, xs, ys, spx):
 NAMES = {'tga': ('재무부가 통장에서 푼 돈', '재무부가 통장에 쌓은 돈'), 'cash': ('시중 현금에서 돌아온 돈', '시중 현금으로 나간 돈'), 'abroad': ('해외 중앙은행이 찾아간 돈', '해외 중앙은행이 더 맡긴 돈')}
 
 
-def why(folder):
+def why(folder, res=None):
     """지준이 13주 동안 왜 움직였나. 모두 같은 표(H.4.1)의 주간 평균이다. 단위 억 달러."""
-    s = {k: dict(fred(i, folder, '2026-01-01')) for k, i in (('res', 'WRESBAL'), ('tga', 'WTREGEN'), ('cash', 'WCURCIR'), ('abroad', 'WREPOFOR'))}
+    s = {k: dict(fred(i, folder, '2026-01-01')) for k, i in (('res', 'WRESBAL'), ('tga', 'WTREGEN'), ('cash', 'WCURCIR'), ('abroad', 'WREPOFOR')) if not (k == 'res' and res)}
+    if res:   # 지도에 쓴 바로 그 지준. 두 번 받으면 발표 직후에는 서로 다른 주가 오기도 한다
+        s['res'] = dict(res)
     to = max(set.intersection(*(set(v) for v in s.values())))
     fr = add(to, -91)
     raw = {k: (v[to] - v[fr]) / 100 for k, v in s.items()}
@@ -253,6 +255,9 @@ def words(o):
         mood = f"VIX로 잰 겁은 {day(step[0]['d'])} 뒤 한 주 사이에 크게 {'줄었다' if dy < 0 else '커졌다'}."
     else:
         mood = f"VIX로 잰 겁은 한 달 동안 {'줄었다' if dy < 0 else '커졌다'}."
+    wk = y - m['week']['y']   # 한 달은 줄었어도 이번 주에 다시 커졌으면 말한다(1/1: VIX가 12/31 하루에 16.8에서 18.0으로)
+    if abs(wk) >= MOVE and (abs(dy) < MOVE or wk * dy < 0):
+        mood += f" 다만 최근 한 주는 {'커졌다' if abs(dy) < MOVE and wk > 0 else '줄었다' if abs(dy) < MOVE else '다시 커졌다' if wk > 0 else '다시 줄었다'}."
     say = []
     for q in L[1:]:
         same = abs(q['d']) < MOVE
@@ -298,6 +303,9 @@ def build(a):
     with ThreadPoolExecutor(4) as ex:
         jobs = [ex.submit(fred, 'WRESBAL', a.fred)] + [ex.submit(yahoo, q) for q in ('%5EGSPC', '%5EVIX', '%5EVIX3M')]
         res, spx, v, v3 = [j.result() for j in jobs]
+    # 목요일 발표는 시리즈마다 몇 분씩 다르게 올라온다. 네 가지가 모두 나온 주까지만 써서 지도와 막대와 글이 같은 주를 말하게 한다(1/1 아침에 지준만 먼저 올라와 어긋났다)
+    w = why(a.fred, res)
+    res = [q for q in res if q[0] <= w['to']]
     spx, v, v3 = Line(spx), dict(v), dict(v3)
     ratio = Line([(d, v[d] / v3[d]) for d in v if d in v3])
     money, fear = axes(res, ratio)
@@ -318,7 +326,7 @@ def build(a):
     o = {'date': day, 'asof': {'money': res[-1][0], 'mood': last},
          'map': {'trail': P[-14:], 'now': P[-1], 'week': ago(7), 'month': ago(28), 'cells': cells,
                  'x13': round(100 * rawx[-1], 1), 'ratio': round(rawy[-1], 2), 'vix': round(v[last], 2)},
-         'why': why(a.fred), 'money': [], 'mood': []}
+         'why': w, 'money': [], 'mood': []}
 
     def put(where, *k, **kw):
         try:
