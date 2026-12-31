@@ -7978,7 +7978,9 @@
    "mem_mb": 20,
    "mem_src": "추정",
    "priority": 10,
-   "own_clone": "ops"
+   "own_clone": "ops",
+   "starve_min": 10,
+   "starve_why": "12/31: 서버가 밀릴 때 까닭을 보는 길이라 먼저"
   },
   {
    "name": "runner-journal",

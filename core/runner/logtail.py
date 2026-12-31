@@ -190,6 +190,68 @@ def io_look(root, sec=20):
     return out
 
 
+def who_look(sec=60):
+    """어떤 명령이 디스크를 기다리나: sec초 동안 1초마다. git은 무슨 일(fetch, log 등)인지와 사본 이름, 부른 프로그램까지만. 다른 인자는 적지 않는다."""
+    import time
+
+    def name(pid):
+        try:
+            v = open(f'/proc/{pid}/cmdline', 'rb').read().decode('utf-8', 'replace').split('\0')
+        except OSError:
+            return ''
+        b = os.path.basename(v[0])
+        if b == 'git':
+            at, i, sub = '', 1, ''
+            while i < len(v):
+                if v[i] == '-C':
+                    at = os.path.basename(v[i + 1].rstrip('/')) if i + 1 < len(v) else ''
+                    i += 2
+                elif v[i] == '-c':
+                    i += 2
+                elif v[i].startswith('-') or not v[i]:
+                    i += 1
+                else:
+                    sub = v[i]
+                    break
+            if not at:
+                try:
+                    at = os.path.basename(os.readlink(f'/proc/{pid}/cwd'))
+                except OSError:
+                    pass
+            return f'git {sub if re.fullmatch(r"[a-z-]+", sub) else "?"} [{at}]'
+        for a in v[1:4]:
+            if re.fullmatch(r'[\w./-]+\.(py|js|mjs|sh)', a):
+                return f'{b} {os.path.basename(a)}'
+        return b
+    seen, wait, flt = {}, {}, {}
+    try:
+        for _ in range(sec):
+            for d in glob.glob('/proc/[0-9]*'):
+                pid = d[6:]
+                try:
+                    raw = open(d + '/stat').read()
+                except OSError:
+                    continue
+                f = raw[raw.rindex(')') + 2:].split()
+                key = (pid, f[19])
+                if key not in seen:
+                    seen[key] = [None, int(f[9]) if _ == 0 else 0, f[1]]
+                o = seen[key]
+                if f[0] == 'D' or int(f[9]) > o[1]:
+                    if o[0] is None:
+                        me, up = name(pid), name(f[1])
+                        o[0] = (me or raw[raw.index('(') + 1:raw.rindex(')')]) + (f' ← {up}' if up and up not in ('systemd', 'init') else '')
+                    if f[0] == 'D':
+                        wait[o[0]] = wait.get(o[0], 0) + 1
+                    flt[o[0]] = flt.get(o[0], 0) + int(f[9]) - o[1]
+                    o[1] = int(f[9])
+            time.sleep(1)
+    except (OSError, ValueError, IndexError) as e:
+        return [f'- (못 읽음: {e.__class__.__name__})', '']
+    row = lambda d: [f'- {clean(k)[:150]}: {v}' for k, v in sorted(d.items(), key=lambda x: -x[1])[:22]]
+    return [f'## 누가 디스크를 기다리나({sec}번 봄, 본 횟수)', *row(wait), '', '## 디스크에서 읽어 온 쪽(번)', *row(flt), '']
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('--root', default='/srv/seoks')
@@ -203,7 +265,7 @@ def main():
     for f in sorted(glob.glob(os.path.join(A.root, 'state', 'state-*.json'))):
         out.append(f'- {os.path.basename(f)}: {mtime(f)}')
     out.append('')
-    out += cpu_look() + io_look(A.root)
+    out += cpu_look() + io_look(A.root) + who_look()
     # 작업실·레이더 API가 새 코드로 다시 켜졌나(12/22 B — 잠금 밖에서 볼 길이 없어서). 시각만, 내용은 안 읽는다
     # 지금 도는 작업 전부(12/23 금융 신선도 — 목록 밖 작업이 허브 잠금을 쥐어 ta-build·regime-daily가 밀린 것을 보려고)
     run = []
