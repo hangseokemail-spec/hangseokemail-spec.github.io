@@ -1,0 +1,10 @@
+{
+ "job": "wealth-duel",
+ "why": "watch",
+ "slot": "",
+ "slot_date": "",
+ "changed": [
+  "seoks-ledger@main:wealth/judgments/all/**,wealth/db/holdings.json,wealth/db/fills.jsonl"
+ ],
+ "at": "2026-12-31T22:10:13+09:00"
+}
