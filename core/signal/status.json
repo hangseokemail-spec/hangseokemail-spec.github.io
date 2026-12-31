@@ -1,13 +1,7 @@
 {
  "about": "신호줄 감시(서버 signal-watch) 편지 상태 — core/signal/README.md",
- "updated": "2027-01-01T02:22:17+09:00",
+ "updated": "2027-01-01T03:04:40+09:00",
  "letters": {
-  "core/signal/hq/inbox/20261231-0710-a-takeover-채팅시작-적음.md": {
-   "app": "hq",
-   "status": "fired",
-   "at": "2026-12-31T07:07:36+09:00",
-   "again": "2026-12-31T15:26:59+09:00"
-  },
   "core/signal/hq/inbox/20261231-0712-a-takeover-정정-통합전략팀이-이어받음.md": {
    "app": "hq",
    "status": "fired",
@@ -531,6 +525,12 @@
    "at": "2027-01-01T01:20:50+09:00",
    "again": "2027-01-01T02:22:17+09:00",
    "note": "Actions 예비 신호선이 먼저 깨움"
+  },
+  "core/signal/hq/inbox/20261231-2159-b-결과.md": {
+   "app": "hq",
+   "status": "fired",
+   "at": "2027-01-01T03:04:40+09:00",
+   "url": "https://claude.ai/code/cse_01AmPJk8scQEgirqgYBpQTiS"
   }
  }
 }
