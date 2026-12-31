@@ -1,27 +1,33 @@
 {
- "at": "2027-01-01T00:29+09:00",
+ "at": "2027-01-01T00:30+09:00",
  "state": "고장",
  "warn_min": 30,
  "alarm_min": 45,
- "waiting": 12,
+ "waiting": 9,
  "late": [
   {
    "job": "a-copy-check",
    "why": "cron",
    "since": "2026-12-31T23:25+09:00",
-   "min": 64
+   "min": 65
   },
   {
    "job": "agy-usage",
    "why": "cron",
    "since": "2026-12-31T23:47+09:00",
-   "min": 42
+   "min": 43
   },
   {
    "job": "edgar-ask",
    "why": "watch",
    "since": "2026-12-31T23:53+09:00",
-   "min": 35
+   "min": 36
+  },
+  {
+   "job": "deploy-kick",
+   "why": "watch",
+   "since": "2027-01-01T00:00+09:00",
+   "min": 30
   }
  ],
  "letter_at": "2026-12-31T23:55+09:00"
