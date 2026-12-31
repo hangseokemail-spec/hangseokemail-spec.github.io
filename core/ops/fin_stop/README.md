@@ -33,7 +33,7 @@
 |---|---|---|
 | 브리프(새 방식) | 08:56 "일단 브리프를 다시 내자" | brief-precheck, brief-lock, brief-release, brief-live-check(08:36 공개 확인), prices-daily(미국 종가. 직전 거래일 종가가 없으면 잠금이 열리지 않음, AI 안 부름) |
 | 실적 레이더 | 09:03 "이번 실적에 한한 분석이 주를 이루면 좋겠고" | fh-earnings(발표 날짜), yf-est와 radar-consensus(시장 예상), filings-pull(공시), radar-call-chase(발표한 회사의 콜 원고), radar-numbers(분기 숫자, 토요일), radar-rebuild(두 앱의 화면 만들기), radar-api-card(새 실적 발표를 아스트라가 한 번 읽음, 회사 하나에 3만 4천 토큰) |
-| 기업 TOP100 | 09:03 "기업별로 꾸준히 쌓아나가는 건 기업 top100이 맡아서 하자" | 위와 같은 자료를 함께 씀 |
+| 기업 TOP100 | 09:03 "기업별로 꾸준히 쌓아나가는 건 기업 top100이 맡아서 하자" | 위와 같은 자료를 함께 씀. top100-daily, top100-daily-late, top100-px(하루 종가와 시가총액. 12/24에 멈춰 있어 12/31 10:23 석스님이 카드에서 고르셔서 켬, AI 안 부름) |
 | 기술적 분석 | 09:04 "기술적 분석도 만들어줘" | tech-build(하루 시세 셈, 화~토 06:20). 허브 PR 656이 합쳐질 때부터 돎 |
 | 함께 쓰는 자료(12/29 13:04 "시작해") | 계획서의 자료 다섯과 무료 API | nd-telegram(1순위 폴더), feed-blogs(이웃 6곳), report-pick(하루 5~7편 고르기, 아스트라), feed-industry(반도체 현물가), index-watch(지수 편입), customs10(관세청 수출), fh-weekly(임원 매매, 일요일) |
 | 모은 글 읽기(같은 말씀) | 달마다 오는 크레딧으로 하루 한 번 | fin-read(1월 1일부터, 한 달 40달러에서 멈춤) |
