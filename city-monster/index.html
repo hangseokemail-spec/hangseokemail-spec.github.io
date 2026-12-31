@@ -273,6 +273,9 @@ h1,h2,h3,.btn{font-family:"Jua",system-ui,sans-serif;font-weight:400}
 #arms .w span{font-size:13px}
 #game.dead #pano,#game.dead #sky3d{filter:grayscale(1) brightness(.5);transition:filter 1.2s}
 .mon.boss .hp,.mon.boss .nm{display:none}
+#gl3{position:absolute;inset:0;width:100%;height:100%;display:none}#game.g3 #pano{visibility:hidden}#game.dead #gl3{filter:grayscale(1) brightness(.5);transition:filter 1.2s}#game.quit #gl3{filter:brightness(.6)}
+/* 3D 전장: 몸과 날아오는 것은 3D가 그리고, 이름과 체력만 글자로 */
+.mon.m3 .bw,.mon.m3 .ice,.mon.m3 .hole{visibility:hidden}.mon.m3{animation:none!important;filter:none!important}#game.g3 .eshot{background:none!important;box-shadow:none!important}#game.g3 .eshot.hard::before{opacity:.75}
 #pano{position:absolute;inset:0;background-repeat:repeat-x;display:none;will-change:background-position}
 #sky3d{position:absolute;inset:-12%;display:none;background-repeat:repeat-x;background-size:auto 100%;transition:transform .2s}
 #dark{position:absolute;inset:0;pointer-events:none;z-index:7;display:none;background:radial-gradient(circle at 50% 50%,rgba(0,0,0,0) 0,rgba(0,0,0,0) 110px,rgba(0,0,10,.93) 190px)}
@@ -598,7 +601,7 @@ body:has(#pause[style*="flex"]) #toast{visibility:hidden}
 #game .over .card,#game #clear .card,#game .over .card *,#game #clear .card *{touch-action:pan-y}
 </style>
 <section id="game" class="screen">
-  <div id="pano"></div><div id="sky3d"></div>
+  <div id="pano"></div><canvas id="gl3"></canvas><div id="sky3d"></div>
   <video id="cam" playsinline muted autoplay></video>
   <canvas id="xrc"></canvas>
   <div id="world"><div id="boxes"></div></div>
@@ -940,6 +943,7 @@ function kickStep(k,dt){
  k.x+=k.dx*u;k.y+=k.dy*u;
  return b===1}
 function homeGain(t){const a=8*t;return (1+a)*Math.exp(-a)}
+function lv3(d,e){return e.boss?(d>25?3:d>12?2:1):d>30?3:d>12?2:1}
 function hitFlash(e,k,now){
  if(k==='water'){const last=e.waterHitAt;e.waterHitAt=now;if(last!=null&&now-last<=400)return false}
  if(e.flashAt!=null&&now-e.flashAt<400)return false;
@@ -951,7 +955,7 @@ let paused=false,waterT=0,pzU=false,pzI=false,laterQ=[];
 function setPz(k,v){if(k==='u')pzU=v;else pzI=v;const p=pzU||pzI;if(p===paused)return;clk.pause(p);paused=p;clearInterval(waterT);if(!p&&G)G.ease=gnow()+800;if(p){dragP=null;joyOff()}}
 function later(fn,ms){laterQ.push({t:gnow()+ms,fn,g:G})}
 function runLater(now){if(!laterQ.length)return;const due=laterQ.filter(q=>q.t<=now).sort((a,b)=>a.t-b.t);if(!due.length)return;laterQ=laterQ.filter(q=>q.t>now);for(const q of due)if(q.g===G)q.fn()}
-let U=393,UM=1;function fitU(){U=unitOf(innerWidth,innerHeight);UM=monOf(U);FX=innerWidth>=1000&&innerWidth>innerHeight?80:60}
+let U=393,UM=1;function fitU(){U=unitOf(innerWidth,innerHeight);UM=monOf(U);FX=innerWidth>=1000&&innerWidth>innerHeight?80:60;if(window.D3&&D3.on){D3.size();FX=D3.hf}}
 addEventListener('resize',()=>fitU());
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 
@@ -1104,7 +1108,7 @@ async function askSensors(){if(sensorAsked)return;sensorAsked=true;
  try{if(typeof DeviceOrientationEvent!=='undefined'&&DeviceOrientationEvent.requestPermission)await DeviceOrientationEvent.requestPermission()}catch(e){}
  try{if(typeof DeviceMotionEvent!=='undefined'&&DeviceMotionEvent.requestPermission)await DeviceMotionEvent.requestPermission()}catch(e){}
  addEventListener('deviceorientation',onOri);addEventListener('devicemotion',onMotion)}
-let FX=60;const FY=80,camH=()=>heading??0;
+let FX=60;let FY=80,camH0=0;const camH=()=>heading??0;
 // 센서가 없으면 화면을 끌어서 둘러보기(하늘 비행은 끌어서 조종)
 let dragMode=false,dragP=null,joy=null;const aimOK=()=>sensorOK||dragMode;
 const joyOff=()=>{joy=null;$('joy').style.display='none'};
@@ -1226,11 +1230,18 @@ function spawnBoss(now){if(!now){bossIntro();return}const F=FIELDS[G.field],b=by
  $('bossBar').style.display='block';$('bossN').textContent=b.name;$('bossF').style.width='100%';$('goal').textContent='';drawHUD()}
 
 // --- 화면 위치·크기 ---
+// ===== 3D 전장(g3.js): 켤 수 있는 기기에서만, 못 켜면 그림 전장 그대로 =====
+let D3=window.D3=null,D3P=null;const ON3={volcano:[31,18,7,27,19,28,110]};
+function load3(){return D3P||(D3P=import('./g3.js').then(m=>{D3=window.D3=m.battle($('gl3'));D3.wc=k=>(WEP[k]&&WEP[k].col)||['#ffd24a','#ffffff'];return D3}).catch(e=>{D3P=null;console.warn('3D 못 켬',e);return null}))}
+async function start3(field){const g=G;if(!ON3[field]){stop3();return}const d=await load3();if(!d||G!==g)return;await Promise.all(ON3[field].map(i=>d.ready(i))).catch(()=>{});if(G!==g)return;try{d.start(field);$('game').classList.add('g3');fitU()}catch(e){console.warn(e);stop3()}}
+function stop3(){if(D3&&D3.on){D3.stop();$('game').classList.remove('g3');fitU()}}
+function on3(e){return !!(D3&&D3.on&&G&&ON3[G.field]&&ON3[G.field].includes(e.m.id))}
 function place(e){const W=innerWidth,H=innerHeight,a=e.anc;let x,y,size;
  if(a.kind==='box'){const s=a.sb,b=a.b;if(a.lost<6)for(const k of['x','y','w','h'])s[k]+=(b[k]-s[k])*.3;
   x=s.x+s.w/2;y=clamp(s.y+s.h*.3,120,H*.72);size=clamp(Math.sqrt(s.w*s.h)*.62,80,300);e.el.classList.toggle('lost',a.lost>=6)}
  else if(a.kind==='w3'){const r=proj(a.w.x,a.w.y,a.w.z,wHeight(e));if(!r||r.behind){if(r&&(!e.bs||Math.abs(r.tx)>.45))e.bs=r.side;x=(e.bs||1)<0?-400:W+400;y=H/2;size=100}else{e.bs=0;x=r.x;y=r.y;size=Math.min(r.px*1.15,W*1.4)}return{x,y,size:size*e.appr}}
  else if(a.kind==='f3d'){const k=U*.9/Math.max(6,a.z);x=W/2+(a.x-F3.px)*k;y=H/2+(a.y-F3.py)*k;size=Math.min((e.boss?150:70)*k,U*1.05)}
+ else if(on3(e)){e.el.classList.add('m3');return D3.place(e,camH())}
  else{let d=ang(a.az,camH());if(Math.abs(d)>150){if(!e.bs)e.bs=d<0?-1:1;d=e.bs*Math.abs(d)}else e.bs=0; // 바로 등 뒤(±180°)에서 ◀▶가 번갈아 뜨지 않게
   x=W/2+d/FX*W;y=H/2-(a.el-(beta-90))/FY*H;if(!aimOK()){x=W/2+ang(a.az,0)/FX*W;y=e.m.ground?H*.62:H*.5-a.el*4}
   size=(e.m.fly?125:e.m.ground?150:140)*clamp(zoom/e.z0,.4,2.5)*(e.boss?1.9:1)*UM}
@@ -1300,14 +1311,14 @@ function fly3d(e,now,t,dt,sp){const a=e.anc,m=e.m;
 function enemyShot(e,dx,o={}){const Fd=FIELDS[G.field],hard=o.hard??(!e.boss&&Math.random()<G.D.hard),c=o.col||SHOTC[e.m.atk]||'#fff',el=document.createElement('div');el.className='eshot'+(hard?' hard':'');
  el.style.background=`radial-gradient(circle at 38% 32%,#fff 0,${c} 42%,${c}cc 68%,rgba(0,0,0,0) 72%)`;el.style.boxShadow=`0 0 26px 8px ${c}aa`;$('world').appendChild(el);
  const fast=G.field==='home'&&ROOMS[G.room].mech==='fast'?.8:1;
- const n0=gnow();eshots.push({el,hard,big:o.big||1,x0:e.sx+dx,y0:e.sy,tx:innerWidth/2+dx*.5,h0:camH(),b0:beta,p0:F3.px,q0:F3.py,t:n0,lt:n0,age:0,home:o.home,curve:o.curve||0,T:o.T?o.T*[1.15,1,.85][G.D.lv]:(e.m.act==='sniper'?1300:1900)*fast*G.D.shotT,dmg:o.dmg||(e.boss?12:[0,6,8,10][e.m.rar])})}
+ const n0=gnow();eshots.push({el,hard,col3:c,big:o.big||1,x0:e.sx+dx,y0:e.sy,tx:innerWidth/2+dx*.5,h0:camH(),b0:beta,p0:F3.px,q0:F3.py,t:n0,lt:n0,age:0,home:o.home,curve:o.curve||0,T:o.T?o.T*[1.15,1,.85][G.D.lv]:(e.m.act==='sniper'?1300:1900)*fast*G.D.shotT,dmg:o.dmg||(e.boss?12:[0,6,8,10][e.m.rar])})}
 function shotXY(s,now){const q=Math.min(1,(s.age??(now-s.t))/s.T),W=innerWidth,H=innerHeight,k=q*q;let sx=0,sy=0;
  if(G&&G.field==='sky'){sx=-(F3.px-s.p0)*7*k;sy=-(F3.py-s.q0)*7*k}else if(aimOK()){sx=-ang(camH(),s.h0)/FX*W;sy=(beta-s.b0)/FY*H}
  const cv=s.curve?s.curve*Math.sin(q*Math.PI)*W*.32:0;return{q,x:s.x0+(s.tx-s.x0)*k+sx+cv,y:s.y0+(H/2-s.y0)*k+sy,size:(24+300*k)*(s.big||1),lx:s.tx+sx,ly:H/2+sy}}
 function shotPos(s,now){return s.w3?{x:s.sx??-999,y:s.sy??-999,size:s.size||0}:shotXY(s,now)}
 function moveShots(now){const ts=G?tsc(now):1,W=innerWidth,H=innerHeight;let dg=0,dir=0;
  for(const s of eshots.slice()){if(s.w3)continue;if(s.lt!=null){s.age+=(now-s.lt)*ts;s.lt=now}if(s.home&&s.age<s.T*.6&&aimOK()){const hk=1-Math.pow(.95,fdt*60);s.h0+=ang(camH(),s.h0)*hk;s.b0+=(beta-s.b0)*hk}const p=shotXY(s,now);
- if(G&&now<G.mirror&&p.q>.3){reflect(s,p);continue}Object.assign(s.el.style,{left:p.x+'px',top:p.y+'px',width:p.size+'px',height:p.size+'px'});
+ if(G&&now<G.mirror&&p.q>.3){reflect(s,p);continue}Object.assign(s.el.style,{left:p.x+'px',top:p.y+'px',width:p.size+'px',height:p.size+'px'});if(D3&&D3.on)D3.shot(s,p.x,p.y,p.size,p.q,s.col3,s.hard);
  const hit=Math.hypot(p.lx-W/2,p.ly-H/2)<U*.2;
  if(!s.mk){s.mk=document.createElement('div');s.mk.className='mk';$('world').appendChild(s.mk)}
  const ms=mkFit(p.lx,p.ly,U*.42*(1.55-p.q));Object.assign(s.mk.style,{left:p.lx+'px',top:p.ly+'px',width:ms+'px',height:ms+'px',opacity:Math.min(1,.3+p.q*1.3)});
@@ -1339,7 +1350,7 @@ function tutDone(ok){if(!G||!G.tut)return;G.tut=null;G.tutT=gnow()+6000;$('tut')
 function killShot(s){s.el.remove();if(s.mk)s.mk.remove();eshots=eshots.filter(x=>x!==s);if(G&&G.tut&&G.tut.s===s)tutDone(false)}
 function clearShots(){eshots.forEach(s=>{s.el.remove();if(s.mk)s.mk.remove()});eshots=[];if(G)G.tut=null;$('tut').classList.remove('on');$('dangerFx').style.opacity=0;$('dangerFx').classList.remove('hi');$('game').classList.remove('dg');$('dodgeL').classList.remove('on');$('dodgeR').classList.remove('on')}
 function hurtMe(d,behind){if(!G||G.dead||G.bossDone)return;const now=gnow();if(now<G.shield){say(innerWidth/2,innerHeight*.3,'방패로 막았다!','big');SFX.shield();return}
- if(G.hearts!=null){if(now<G.iframe)return;G.iframe=now+1300;G.hearts--;G.hp=Math.max(0,G.hearts)/G.maxH*100;if(G.pat)G.pat.hurt=1}else{if(G.boss)d=Math.max(1,Math.round(d*G.D.bd));if(G.pat)G.pat.hurt=1;G.hp=Math.max(0,G.hp-d)}G.lastHurt=gnow();G.everHurt=1;G.combo=0;G.dstreak=0;drawHUD();SFX.hurt();if(G.hearts!=null)put('heartb',innerWidth/2,innerHeight*.42,'💔',800);
+ if(G.hearts!=null){if(now<G.iframe)return;G.iframe=now+1300;G.hearts--;G.hp=Math.max(0,G.hearts)/G.maxH*100;if(G.pat)G.pat.hurt=1}else{if(G.boss)d=Math.max(1,Math.round(d*G.D.bd));if(G.pat)G.pat.hurt=1;G.hp=Math.max(0,G.hp-d)}G.lastHurt=gnow();G.everHurt=1;G.combo=0;G.dstreak=0;drawHUD();SFX.hurt();if(D3&&D3.on)D3.shake(.8);if(G.hearts!=null)put('heartb',innerWidth/2,innerHeight*.42,'💔',800);
  $('flash').classList.add('on');setTimeout(()=>$('flash').classList.remove('on'),240);if(navigator.vibrate)navigator.vibrate(120);say(innerWidth/2,innerHeight*.3,(behind?'뒤에서! ':'')+(G.hearts!=null?(G.hearts>=0?'-❤':''):`-${Math.round(d)}`),'bad');
  $('lastH').style.display=G.hearts===0?'block':'none';if(G.hearts!=null?G.hearts<0:G.hp<=0)die()}
 
@@ -1389,7 +1400,8 @@ function cd(id,ms){const b=$(id);if(!b)return;b.style.setProperty('--cd',ms+'ms'
 function drawArms(){drawSkills();const L=loadout.slice(0,G&&G.D?G.D.keys:3);$('arms').classList.toggle('k4',L.length>3);$('arms').innerHTML=L.map((k,i)=>{const w=WEP[k];return `<div class="w" id="w${i}" style="background:radial-gradient(circle at 40% 35%,${w.col[0]},${w.col[1]})"><svg viewBox="0 0 40 40">${IC[k]}</svg><span>${w.name}</span></div>`}).join('');
  L.forEach((k,i)=>{const b=$('w'+i);b.addEventListener('pointerdown',e=>{e.preventDefault();press(b,k);shoot(k);if(k==='water'){clearInterval(waterT);waterT=setInterval(()=>shoot(k),150)}});
   if(k==='water')for(const ev of['pointerup','pointerleave','pointercancel'])b.addEventListener(ev,()=>clearInterval(waterT))})}
-function flyShot(k,sx,sy,tx,ty,T,arc,done){const n=gnow(),g0=G,e=document.createElement('div');e.className='shot '+k;
+function flyShot(k,sx,sy,tx,ty,T,arc,done){if(D3&&D3.on){const g0=G;D3.shoot(k,D3.wc(k));D3.fly(k,sx,sy,tx,ty,T,arc,D3.wc(k),()=>{if(G===g0)done&&done()},gnow());return}
+ const n=gnow(),g0=G,e=document.createElement('div');e.className='shot '+k;
  if(k==='arrow')e.innerHTML='<svg width="18" height="70" viewBox="0 0 18 70"><path d="M9 0l8 14H11v44H7V14H1z" fill="#e8f4ff" stroke="#14121f" stroke-width="1.5"/><path d="M3 58l6 10 6-10z" fill="#ff5a5a"/></svg>';
  if(k==='poison')e.innerHTML='<i></i>';
  $('world').appendChild(e);const a=Math.atan2(tx-sx,sy-ty)*180/Math.PI,spin=['fire','boomer','star','tornado','net','bomb'].includes(k);
@@ -1466,7 +1478,7 @@ function poseStep(e,now){
  const goal=[x*d,e.m.fly||e.m.act==='burrow'?0:-h*s*.38,rot*d,1+w*s*.01,1+h*s*.01,sk*d];
  e.pose=goal.map((v,i)=>r.from[i]+(v-r.from[i])*mix);e.bw.style.transform=bodyPose(e.pose)}
 function fall(e){
- const [,,,mat,end,finish]=REACTS[e.m.id],d=e.hitDir||1;
+ const [,,,mat,end,finish]=REACTS[e.m.id],d=e.hitDir||1;if(on3(e)){D3.chips(e,mat,true);D3.die(e,finish,d);return}
  if(CALM||!e.bw.animate)return;
  const mole=e.m.act==='burrow',duration=e.boss?930:510;
  const frames=[{transform:bodyPose(e.pose||REST_POSE),offset:0,easing:'ease-out'}];
@@ -1494,6 +1506,7 @@ function fleck(mat,x,y,z,life){
  if(shape.startsWith('polygon'))p.style.clipPath=shape;else p.style.borderRadius=shape;
  return p}
 function chips(e,mat,dead,x,y){
+ if(D3&&D3.on&&on3(e)){D3.chips(e,mat,dead);return 0}
  if(CALM||!e.bw.animate)return;
  const d=e.hitDir||1,now=gnow(),small=e.splash||now-(G.chipT??-100)<=45;
  G.chipT=now;
@@ -1571,7 +1584,7 @@ function damage(e,k,d,part=1,hx=e.sx,hy=e.sy){if(e.dying||!G||G.dead)return;cons
  if(e.shield&&(k==='fire'||k==='bomb')){mul*=2;e.shield=0;e.nextShield=now+6000;e.el.classList.remove('shielded');say(e.sx,e.sy-e.size*.6,'껍질 깨짐!','big')}
  const dm=Math.max(1,Math.round(rnd(w.dmg[0],w.dmg[1])*mul));loseHp(e,dm);const lv=cb?3:crit||HEAVY.has(k)?2:part<1||k==='water'?0:1,dir=Math.abs(e.sx-innerWidth/2)<e.size*.08?(Math.random()<.5?-1:1):e.sx<innerWidth/2?-1:1;e.hitDir=dir;hitSnd(k,crit,m);feel(e,lv,dir,now,fx==='freeze');if(crit)put('dia',innerWidth/2,innerHeight/2,'',420);if(cb)comboHit(e,cb,now,just);
  if(part===1){G.combo++;say(e.sx+rnd(-20,20),e.sy-e.size*.45,(crit?'챙! ':cb?'':mul>1.25?'잘 통해요! ':mul<.8?'잘 안 통해요… ':'')+dm,crit?'big':'',true)}
- setFace(e,'hurt',380);if(hitFlash(e,k,now)){e.el.classList.add('hurt');clearTimeout(e.flashT);e.flashT=setTimeout(()=>e.el.classList.remove('hurt'),CALM?42:64)}
+ setFace(e,'hurt',380);const fl3=hitFlash(e,k,now);if(on3(e))D3.hit(e,k,hx,hy,lv3(d,e),e.hitDir,fl3);if(fl3){e.el.classList.add('hurt');clearTimeout(e.flashT);e.flashT=setTimeout(()=>e.el.classList.remove('hurt'),CALM?42:64)}
  kick(e,lv,dir,fx,now);e.splash=part<1||!!w.aoe||['sword','quake','bolt','laser'].includes(k);
  if(e.hp>0)chips(e,REACTS[m.id][3],false,hx,hy);
  if(!e.boss){e.wind=0;e.el.classList.remove('wind')}
@@ -2117,7 +2130,7 @@ function frame(){const raw=performance.now(),gap=raw-rawLast;rawLast=raw;if(gap>
   if(G.world){if(G.normT>1&&!G.arenaSet){G.arenaSet=1;G.setAt=now;recenterArena();$('hint').textContent=G.v3d?{castle:'성 안마당이에요! 해자 끝까지 걸어가 내려다보고, 몬스터에게 다가가 싸우세요',forest:'숲속 공터예요! 연못가로 걸어가 들여다보고, 몬스터를 피하며 싸우세요',space:'공중 발판이에요! 난간까지 걸어가 아래 원자로를 내려다보세요'}[G.field]:'초록 원 안에서 싸워요! 몬스터가 나타나면 다가가거나 비키세요'}spawnWorldTick(now);moveShots3(dt);if(G.v3d){envTick(t,dt);drawRadarW()}}
   const p=G.peek;if(p){if(now-p.t0>4000)openPeek(true);else if(p.az!=null&&aimOK()){const px=W/2+ang(p.az,camH())/FX*W,py=H/2-(p.el2-(beta-90))/FY*H;p.el.style.left=px+'px';p.el.style.top=(py-60)+'px'}
    else{const s=p.sb;for(const k of['x','y','w','h'])s[k]+=(p.b[k]-s[k])*.3;const top=s.y<100;p.el.style.left=(s.x+s.w/2)+'px';p.el.style.top=(top?s.y+8:s.y-84)+'px'}}
-  let aim=false;
+  let aim=false;const g3=D3&&D3.on;if(g3)D3.cam(camH(),beta,dt,t);
   for(const e of mons.slice()){if(e.dying)continue;if(e.kick)moveKick(e,now);behave(e,now,t,dt);if(e.dying)continue;if(e.lunge)lungeStep(e,now);
    if(e.faceT&&now>e.faceT)setFace(e,'idle');
    if(e.frozen&&now>e.frozen){e.frozen=0;e.el.classList.remove('frozen');iceBreak(e,0);e.el.classList.add('slow');say(e.sx,e.sy-e.size*.5,'느려짐')}
@@ -2144,7 +2157,9 @@ function frame(){const raw=performance.now(),gap=raw-rawLast;rawLast=raw;if(gap>
   if(G.hearts==null&&now-G.lastHurt>4000&&G.hp<100){G.hp=Math.min(100,G.hp+dt*2);if(Math.random()<dt*3)drawHUD()}
   if(Fd.cam){const left=Math.max(0,G.nextWave-now);$('waveT').textContent=`${Math.floor(left/60000)}:${String(Math.floor(left/1000)%60).padStart(2,'0')}`;if(left<=0&&!G.boss)startWave();
    if(G.waveEnd&&now>G.waveEnd){G.waveEnd=0;for(const e of mons.filter(m=>m.wave)){poof(e);remove(e)}toast('웨이브 몬스터들이 돌아갔어요',1500)}
-   homeExtras(now)}}
+   homeExtras(now)}
+  if(g3){D3.tick(now,t,dt,{h:camH(),live:e=>mons.includes(e)});D3.pace(gap)}}
+ else if(D3&&D3.on&&G){if(!paused||!D3.pz){D3.cam(camH(),beta,dt,t);D3.tick(now,t,paused?0:dt,{h:camH(),live:e=>mons.includes(e),hide:G.dead})}D3.pz=paused}
  requestAnimationFrame(frame)}
 requestAnimationFrame(frame);
 function homeExtras(now){const W=innerWidth,H=innerHeight,R=ROOMS[G.room];
@@ -2192,7 +2207,7 @@ function nextStage(){if(G.field==='home'){const i=ROOM_ORDER.indexOf(G.room);ret
 $('clNext').onclick=()=>{const n=nextStage();stopXR();if(n)play(n[0],n[1])};
 $('clLobby').onclick=$('toLobby').onclick=()=>endGame();
 $('again').onclick=()=>{stopXR();play(G.field,G.room)};
-function endGame(){fieldFaces=[];stopXR();bgmStop();if(G)hzClear();$('bIntro').classList.remove('on');try{$('bVid').pause()}catch(e){}G=null;mons.forEach(m=>m.el.remove());mons=[];clearShots();deco.forEach(d=>d.el.remove());deco=[];document.querySelectorAll('.bubble,.peek').forEach(e=>e.remove());
+function endGame(){stop3();fieldFaces=[];stopXR();bgmStop();if(G)hzClear();$('bIntro').classList.remove('on');try{$('bVid').pause()}catch(e){}G=null;mons.forEach(m=>m.el.remove());mons=[];clearShots();deco.forEach(d=>d.el.remove());deco=[];document.querySelectorAll('.bubble,.peek').forEach(e=>e.remove());
  stopCam();setPz('u',false);setPz('i',false);$('pause').style.display='none';$('over').style.display='none';$('clear').style.display='none';openHome()}
 
 // ===== 시작 =====
@@ -2210,7 +2225,7 @@ function warmFaces(field,room){
  for(const m of list)for(const face of facesOf(m))if(face!=='hurt'&&face!=='dead')new Image().src=img(m,face)}
 async function play(field,room){sndReady();bgmPlay(field);warmFaces(field,room);setTimeout(()=>{if(G)prepBossVid()},1500);await askSensors();sndReady();
  const Fd=FIELDS[field];
- show('game');newGame(field,room);drawArms();const g=G;
+ show('game');newGame(field,room);drawArms();const g=G;start3(field);
  if(WALK_ON&&Fd.pano&&!Fd.flight&&ld('hf-mode3','walk')==='walk'&&!xrBad){G.wait3=1;$('pano').style.display='none';$('hint').textContent='3D 전장을 짓는 중… (처음엔 10초쯤)';
   if(await loadXR()&&G===g){G.world=true;G.v3d=true;G.wait3=0;ARENA_R=2.5;WALK_R=2.8;try{startXR();toast('부딪힐 물건이 없는 넓은 곳(지름 6m쯤)에서 하세요!',2800);$('hint').textContent='바닥을 비추며 폰을 천천히 좌우로 움직여 주세요';return}catch(e){G.world=G.v3d=false;stopXR()}}
   if(G!==g)return;G.wait3=0;$('pano').style.display='block';toast('3D 전장을 못 켜서 제자리 360°로 할게요',2600)}

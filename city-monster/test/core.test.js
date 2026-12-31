@@ -70,7 +70,7 @@ near(run(60,'dir',2,false,28)[1],0);
 // 브라우저 없이 자세·재타격·얼음·퇴장 키프레임과 조각 수를 확인한다.
 let pieces=0,delayed=0;
 const stub=()=>{pieces++;return {style:{},animate(path,opt){if(opt.delay){delayed++;assert.equal(opt.fill,'both');assert.ok(opt.delay+opt.duration<=1160);assert.equal(path[0].opacity,0)}}}};
-const body=new Function('put','rnd','gnow',core+cut('const ICUT=','function iceBreak(')+cut('function impactTime(','const REACT=')+
+const body=new Function('put','rnd','gnow','const D3=null,on3=()=>false;'+core+cut('const ICUT=','function iceBreak(')+cut('function impactTime(','const REACT=')+
  ';const CALM=false,G={};return {feel,poseStep,fall,G}')(stub,(a,b)=>(a+b)/2,()=>1000);
 for(const m of ALL){
  const classList={add(){},remove(){}},bw={classList,style:{},animate(frames,opt){

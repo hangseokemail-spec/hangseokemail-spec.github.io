@@ -1,0 +1,7 @@
+<!doctype html><meta charset=utf8><title>3D 모형 보기</title><style>body{margin:0;background:#445}canvas{display:block;width:100vw;height:100vh}</style><canvas id=c></canvas><script type=module>
+// ?ids=31,18&cols=4&yaw=20&st=hurt&env=volcano : 모형을 나란히 세워 본다
+const q=new URLSearchParams(location.search);const {stage}=await import('/city-monster/g3.js');
+const ids=q.get('ids').split(',').map(Number),cols=+q.get('cols')||4,yaw=(+q.get('yaw')||0)*Math.PI/180,st=q.get('st')||'';const s=stage(document.getElementById('c'));s.size(innerWidth,innerHeight);s.env('volcano');if(q.get('env')!=='1'){s.S.children[1].children.forEach(o=>{if(o.isMesh||o.isPoints)o.visible=false});s.S.fog=null;s.S.background=new s.T.Color(0x3c3444)}
+const rows=Math.ceil(ids.length/cols);s.C.fov=28;s.C.position.set(0,.75-(rows-1)*.8,Math.max(rows*1.65,cols*1.65/s.C.aspect)*2.05);s.C.updateProjectionMatrix();const M=[];
+for(const [i,id] of ids.entries()){const m=new s.Mon(await s.load(id),id);m.root.position.set((i%cols-(Math.min(cols,ids.length)-1)/2)*1.65,-Math.floor(i/cols)*1.6,0);m.root.rotation.y=yaw;s.rig.add(m.root);M.push(m)}
+let t=0;const step=dt=>{t+=dt;for(const m of M)m.update({t,dt,fly:[27].includes(m.id),wind:st==='wind',atk:st==='atk',hurt:st==='hurt',walk:st==='walk',frozen:st==='ice'})};for(let i=0;i<60;i++)step(.016);s.render(t);window.ready=1;</script>
