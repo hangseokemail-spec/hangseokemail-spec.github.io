@@ -64,7 +64,7 @@ def gh(path, method='GET', body=None, raw=False):  # noqa: E302
         if path == 'graphql':
             pr['draft'] = 'convert' in body['query']
         return {}
-    if '/contents/core/review/' in path:
+    if '/contents/core/review/' in path or '/contents/core/b/' in path:
         f = os.path.join(P.HUB, path.split('/contents/')[1])
         if not os.path.exists(f):
             raise no(404)
