@@ -1,7 +1,7 @@
 {
- "at": "2026-12-31T11:15:44+09:00",
- "run": "8c76c5ed-1798683344",
- "sha": "8c76c5edadb3",
+ "at": "2026-12-31T11:26:26+09:00",
+ "run": "6e9cda3c-1798683986",
+ "sha": "6e9cda3cbd40",
  "by": "home-desktop-knu9eat",
  "lane": "fast",
  "lane_apps": [
@@ -14,13 +14,13 @@
   "daily"
  ],
  "apps": [
-  "tech"
+  "daily"
  ],
  "done": [
-  "tech"
+  "daily"
  ],
  "rcs": {
-  "tech": [
+  "daily": [
    0,
    0
   ]
@@ -28,15 +28,11 @@
  "claimed": true,
  "ok": true,
  "end": true,
- "sec": 623,
+ "sec": 88,
  "lines": [
-  "11:15 CPU 25.3% · 남은 메모리 15.5GB · 그래픽 0% · 그 밖 25% · python 7%",
-  "11:17 CPU 71.0% · 남은 메모리 12.8GB · 그래픽 0% · webkit 32% · 그 밖 31% · chrome 25% · node 4% · claude 1%",
-  "11:19 CPU 81.5% · 남은 메모리 12.6GB · 그래픽 0% · webkit 39% · chrome 25% · 그 밖 22% · playwright 0% · claude 0%",
-  "11:22 CPU 49.5% · 남은 메모리 12.9GB · 그래픽 0% · webkit 29% · 그 밖 27% · chrome 19% · playwright 2% · python 1%",
-  "tech chromium: 끝 코드 0 · 427초",
-  "11:24 CPU 53.6% · 남은 메모리 14.0GB · 그래픽 0% · webkit 23% · 그 밖 11% · node 1% · playwright 0%",
-  "tech webkit: 끝 코드 0 · 551초",
-  "tech 적음: tech 통과"
+  "11:26 CPU 44.5% · 남은 메모리 15.5GB · 그래픽 0% · 그 밖 27% · python 5% · git 0%",
+  "daily chromium: 끝 코드 0 · 12초",
+  "daily webkit: 끝 코드 0 · 13초",
+  "daily 적음: daily 통과\ndaily 새 판을 통과한 판으로 삼음"
  ]
 }
