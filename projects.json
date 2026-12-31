@@ -167,9 +167,10 @@
       "tile": {
         "line": "아침에 깊이 읽는다",
         "img": "/icons/tile/daily.webp",
+        "wide": "/icons/tile/daily-w.webp",
         "bg": "#ffe066",
         "tone": "dark",
-        "pos": "50% 34%",
+        "pos": "50% 45%",
         "lock": true,
         "find": "신문 뉴스 아침 브리프",
         "face": "serif",
