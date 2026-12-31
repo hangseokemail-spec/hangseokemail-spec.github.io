@@ -503,3 +503,5 @@
 {"rel": "core/signal/hq/inbox/20261231-1825-b-결과.md", "at": "2026-12-31T19:34:16+09:00", "app": "hq", "status": "fired", "http": 200}
 {"rel": "core/b/inbox/20261231-1937-A한도-command-pickup.md", "at": "2026-12-31T19:45:52+09:00", "app": "b", "status": "fired", "http": 200}
 {"rel": "core/b/inbox/20261231-1937-A한도-nova-plan.md", "at": "2026-12-31T19:45:52+09:00", "app": "b", "status": "fired", "http": 200}
+{"rel": "core/signal/hq/inbox/20261231-1906-키알림-1개.md", "at": "2026-12-31T20:12:50+09:00", "app": "hq", "status": "fired", "http": 200}
+{"rel": "core/b/inbox/20261231-2007-a-takeover-안전망.md", "at": "2026-12-31T20:12:50+09:00", "app": "b", "status": "fired", "http": 200}
