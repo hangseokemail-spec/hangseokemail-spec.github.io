@@ -16134,7 +16134,7 @@
    ],
    "late_ok_min": 180,
    "cmd": [
-    "python3 core/tools/gh_secret_put.py CLOUDFLARE_API_TOKEN CLOUDFLARE_ACCOUNT_ID SRC_TOKEN ANTHROPIC_API_KEY ANTHROPIC_API_KEY_B DART_API_KEY SIG_TOKEN_hq SIG_TOKEN_b"
+    "python3 core/tools/gh_secret_put.py CLOUDFLARE_API_TOKEN CLOUDFLARE_ACCOUNT_ID SRC_TOKEN ANTHROPIC_API_KEY ANTHROPIC_API_KEY_B DART_API_KEY SIG_TOKEN_hq SIG_TOKEN_b TELEGRAM_BOT_TOKEN TELEGRAM_CHAT_ID"
    ],
    "timeout_min": 8,
    "env_opt": [
@@ -16146,7 +16146,7 @@
     "ANTHROPIC_API_KEY_B",
     "DART_API_KEY",
     "SIG_TOKEN_hq",
-    "SIG_TOKEN_b"
+    "SIG_TOKEN_b", "TELEGRAM_BOT_TOKEN", "TELEGRAM_CHAT_ID"
    ],
    "commit": {
     "paths": [
