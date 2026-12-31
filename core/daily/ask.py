@@ -20,7 +20,15 @@ def waiting(led):
     return out
 
 
-def ask(b, minutes=25):
+def accounts(b):
+    """아스트라2(계정 b)부터. 막히면 A가 잇는다. 만든 쪽이 심사하지 않게, 이름이 'A-'로 시작하는 물음은 A만 답한다."""
+    sys.path.insert(0, os.path.join(HUB, 'core/tools'))
+    import seoks_codex as S
+    acc = S.accounts()
+    return [x for x in acc if x[0] == 'a'] if os.path.basename(b).startswith('A-') else S.order(acc, S.load_state())
+
+
+def ask(b, home=None, minutes=25):
     sys.path.insert(0, os.path.join(HUB, 'core/agents'))
     import cli_now
     known = open(os.path.join(HUB, 'core/models/peers_known.json'), encoding='utf-8').read()
@@ -28,6 +36,10 @@ def ask(b, minutes=25):
     rid = 'daily-' + re.sub(r'\W', '-', os.path.basename(b), flags=re.A)
     with tempfile.TemporaryDirectory() as d:
         cli_now.OUT, cli_now.CLI_DIR = os.path.join(d, 'out'), os.path.join(d, 'cli')
+        if home:
+            os.environ['CODEX_HOME'] = home
+        else:
+            os.environ.pop('CODEX_HOME', None)
         msg = cli_now.run({'id': rid, 'to': ['gpt'], 'rules': 'work', 'want': 'md', 'timeout_min': minutes, 'title': 'Seoks Daily',
                            'prompt': open(b + '.md', encoding='utf-8').read(), 'job': 'daily-ask', 'model': astra, 'chat_fallback': False}, ['gpt']).get('gpt')
         p = os.path.join(cli_now.OUT, rid + '.gpt.md')
@@ -45,7 +57,14 @@ def main(led, todo=False):
         return 1 if w else 0
     for b in w:
         try:
-            t = ask(b)
+            acc = accounts(b)
+            for i, (name, home) in enumerate(acc):
+                try:
+                    t = f'<!-- 답한 계정: 아스트라 {name.upper()} -->\n' + ask(b, home)
+                    break
+                except Exception:  # 앞 계정이 막히면 다음 계정으로
+                    if i + 1 == len(acc):
+                        raise
         except Exception as e:  # 하나가 막혀도 다음 물음은 묻는다
             with open(b + '.못함.txt', 'a', encoding='utf-8') as f:
                 f.write(re.sub(r'\s+', ' ', f'{type(e).__name__}: {e}') + '\n')
