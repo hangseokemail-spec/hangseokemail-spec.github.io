@@ -7,7 +7,7 @@
   은행, 보험, 자산운용은 영업현금의 뜻이 달라 셈하지 않는다.
 실적을 다시 살펴볼 표시일 뿐이다. 매도 신호, 추천 점수, 판단 기준에 넣지 않는다(1년 주가는 차이가 없었다).
 
-  gap(분기 목록, 티커, 오늘) → {'lit': True|False|None, 'why': None일 때 까닭, 'end', 'ni', 'ni_p', 'cfo', 'cfo_p'}
+  gap(분기 목록, 티커, 오늘) → {'lit': True|False|None, 'why': None일 때 이유, 'end', 'ni', 'ni_p', 'cfo', 'cfo_p'}
   say(gap 결과) → 화면에 놓을 세 문장(켜졌을 때만)
 분기 목록은 장부 radar/v2/numbers.json의 quarters 모양(end, net_income, net_any, op_cash, 달러).
 """
@@ -66,9 +66,9 @@ def say(g):
     if not g or not g.get('lit'):
         return None
     a, b = g['cfo_p'], g['cfo']
-    cash = (f'영업으로는 {usd(a)}를 벌던 데서 {usd(b)}를 까먹었다' if b < 0 else
+    cash = (f'영업으로 번 현금은 {usd(a)}였는데, 이제는 영업에서 {usd(b)}가 빠져나갔다' if b < 0 else
             f'영업으로 번 현금은 {usd(a)}에서 {usd(b)}로 줄었다' if b < a * .995 and usd(a) != usd(b) else
             f'영업으로 번 현금은 {usd(b)}로 1년 전과 비슷하다')
     return {'head': '이익은 늘었는데 영업으로 번 현금은 따라오지 않았다',
             'now': f"최근 네 분기 순이익은 {usd(g['ni_p'])}에서 {usd(g['ni'])}로 늘었다. {cash}.",
-            'past': f"팔라는 신호는 아니다. 예전에 이랬던 회사 100곳 중 {100 - PAST['lit']}곳은 1년 뒤에도 이익이 크게 줄지 않았다. 대금을 늦게 받거나 재고를 미리 쌓아도 이렇게 보이니 까닭부터 확인한다."}
+            'past': f"팔라는 신호는 아니다. 예전에 이랬던 회사 100곳 중 {100 - PAST['lit']}곳은 1년 뒤에도 이익이 크게 줄지 않았다. 대금을 늦게 받거나 재고를 미리 쌓아도 이렇게 보이니 이유부터 확인한다."}

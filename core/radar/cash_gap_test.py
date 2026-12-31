@@ -29,7 +29,7 @@ def hand():
     assert gap(q)['lit'] is True                    # 순이익이 다른 이름으로만 있는 회사(MA)
     s = say(gap(Q(10, 12, 10, 9)))
     assert '100억 달러에서 90.0억 달러로 줄었다' in s['now'] and '팔라는 신호는 아니다' in s['past'] and '68곳' in s['past'], s
-    assert '까먹었다' in say(gap(Q(10, 12, 10, -3)))['now'] and '비슷하다' in say(gap(Q(10, 12, 10, 10.3)))['now']
+    assert '빠져나갔다' in say(gap(Q(10, 12, 10, -3)))['now'] and '비슷하다' in say(gap(Q(10, 12, 10, 10.3)))['now']
     assert say(gap(Q(10, 11, 10, 12))) is None
 
 
