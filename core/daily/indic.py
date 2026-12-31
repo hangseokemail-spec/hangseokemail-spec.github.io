@@ -5,6 +5,7 @@
 
 원천: 하이일드 스프레드 FRED BAMLH0A0HYM2, 달러와 10년물 야후(DX-Y.NYB, ^TNX), 공포와 탐욕 core/series/us_sentiment.json, VIX core/series/vix.json.
 --fred는 <시리즈>.csv를 미리 받아 둔 폴더(FRED가 막힌 자리에서 쓴다). 못 받은 카드는 --old의 지난 값과 날짜를 그대로 두고, 그것도 없으면 뺀다. 값은 지어내지 않는다.
+`stat`은 글 쓰는 이가 "지금 어떤 수준이고 무엇이 바뀌었나"를 셈하지 않고 쓰게 하는 숫자다(화면에는 안 나온다).
 비공개 장부에만 쓴다. 하이일드 스프레드는 권리자(ICE)가 공개를 막아 둔 자료다.
 """
 import argparse
@@ -20,13 +21,19 @@ N = 120   # 그림에 쓰는 날 수(약 여섯 달)
 
 
 def get(u):
-    with urllib.request.urlopen(urllib.request.Request(u, headers={'User-Agent': 'Mozilla/5.0'}), timeout=25) as r:
-        return r.read().decode('utf-8', 'replace')
+    h = {} if 'stlouisfed' in u else {'User-Agent': 'Mozilla/5.0'}   # FRED는 브라우저 이름을 대면 끊는다
+    for k in range(3):   # FRED는 이름이 맞아도 가끔 끊는다
+        try:
+            with urllib.request.urlopen(urllib.request.Request(u, headers=h), timeout=25) as r:
+                return r.read().decode('utf-8', 'replace')
+        except OSError:
+            if k == 2:
+                raise
 
 
 def fred(sid, folder):
     p = folder and os.path.join(folder, sid + '.csv')
-    since = (dt.date.today() - dt.timedelta(days=300)).isoformat()
+    since = (dt.date.today() - dt.timedelta(days=1130)).isoformat()
     t = open(p, encoding='utf-8').read() if p and os.path.exists(p) else get(f'https://fred.stlouisfed.org/graph/fredgraph.csv?id={sid}&cosd={since}')
     out = []
     for r in list(csv.reader(io.StringIO(t)))[1:]:
@@ -38,7 +45,7 @@ def fred(sid, folder):
 
 
 def yahoo(sym):
-    j = json.loads(get(f'https://query1.finance.yahoo.com/v8/finance/chart/{sym}?range=8mo&interval=1d'))['chart']['result'][0]
+    j = json.loads(get(f'https://query1.finance.yahoo.com/v8/finance/chart/{sym}?range=3y&interval=1d'))['chart']['result'][0]
     off, d = j['meta'].get('gmtoffset', -18000), {}
     for t, c in zip(j['timestamp'], j['indicators']['quote'][0]['close']):
         if c is not None:
@@ -68,8 +75,31 @@ CARDS = [
     ('usd', '달러 지수', '', '', 2, lambda a: yahoo('DX-Y.NYB')),
     ('fg', '공포와 탐욕', '점', '점', 0, lambda a: fg(a.hub)),
     ('t10', '미국 10년물 금리', '%', '%p', 2, lambda a: yahoo('%5ETNX')),
-    ('vix', 'VIX', '', '', 2, lambda a: vix(a.hub)),
+    ('vix', 'VIX', '', '', 2, lambda a: sorted({**dict(yahoo('%5EVIX')), **dict(vix(a.hub))}.items())),
 ]
+
+
+def stat(s, dp):
+    """그린 기간 안의 자리, 5거래일과 한 달(21거래일) 전, 가장 높은 날과 낮은 날"""
+    v = [x for _, x in s]
+    far = lambda k: [s[-1 - k][0], round(v[-1] - v[-1 - k], dp)] if len(s) > k else None
+    hi, lo = max(s, key=lambda r: r[1]), min(s, key=lambda r: r[1])
+    return {'rank': round(100 * sum(x <= v[-1] for x in v) / len(v)), 'd5': far(5), 'd21': far(21), 'hi': hi, 'lo': lo, 'avg': round(sum(v) / len(v), max(dp, 1))}
+
+
+def side(i, v, t):
+    """주식에 부담인가. 느낌으로 나누지 않게 같은 자로 잰다(12/31). 견주는 기간은 유동성과 심리 탭과 같은 3년.
+    부담: 3년 가운데 위쪽 4분의 1에 있고 한 달 전보다 오름. VIX는 20 이상도 부담.
+    안심: 3년의 가운데 아래에 있고 한 달 전보다 내림. 나머지는 가운데(높지만 내려오는 중이거나, 낮지만 오르는 중).
+    공포와 탐욕은 이미 1년과 견준 점수라 25 이하와 75 이상만 부담. 3년 자료가 없으면 가운데."""
+    if i == 'fg':
+        return '부담' if v <= 25 or v >= 75 else '가운데'
+    if i == 'vix' and v >= 20:
+        return '부담'
+    up, r = (t['d21'] or [0, 0])[1], t['rank3y']
+    if r is None:
+        return '가운데'
+    return '부담' if r >= 75 and up > 0 else '안심' if r <= 50 and up < 0 else '가운데'
 
 
 def main():
@@ -86,11 +116,15 @@ def main():
     cards, bad = [], []
     for i, n, u, cu, dp, src in CARDS:
         try:
-            s = src(a)[-N:]
+            full = src(a)
+            s = full[-N:]
             if len(s) < 2:
                 raise ValueError(f'값이 {len(s)}개뿐')
             (_, p), (d, v) = s[-2:]
-            c = {'id': i, 'n': n, 'v': f'{v:.{dp}f}', 'u': u, 'chg': round(v - p, dp), 'cu': cu, 'dp': dp, 'date': d, 'hist': s}
+            c = {'id': i, 'n': n, 'v': f'{v:.{dp}f}', 'u': u, 'chg': round(v - p, dp), 'cu': cu, 'dp': dp, 'date': d, 'hist': s, 'stat': stat(s, dp)}
+            y3 = [x for _, x in full[-756:]]
+            c['stat']['rank3y'] = round(100 * sum(x <= v for x in y3) / len(y3)) if len(y3) > 600 else None
+            c['side'] = side(i, v, c['stat'])
             if i in old and old[i]['date'] > d:   # 받은 것이 앞 판보다 옛것이면 앞 판을 둔다
                 c = old[i]
         except Exception as e:  # noqa: BLE001  한 카드가 막혀도 나머지는 나간다
@@ -102,7 +136,7 @@ def main():
     with open(a.out, 'w', encoding='utf-8') as f:
         json.dump({'cards': cards, 'bad': bad}, f, ensure_ascii=False, indent=1)
     for c in cards:
-        print(c['n'], c['v'] + c['u'], c['chg'], c['date'], len(c['hist']))
+        print(c.get('side'), c['n'], c['v'] + c['u'], c['chg'], c['date'], len(c['hist']), json.dumps(c.get('stat'), ensure_ascii=False))
     print('\n'.join('못 받음 ' + b for b in bad))
     return 0 if cards else 1
 
