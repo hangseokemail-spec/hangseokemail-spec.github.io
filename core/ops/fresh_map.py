@@ -284,6 +284,19 @@ def job_state(root, hub, name):
     return best, streak
 
 
+def job_failed(root, hub, name):
+    """마지막 회차가 실패였나. 앞 회차가 빈손으로 성공해 둔 시각이 있어도 가려지지 않게(작업표 fail_is_late)."""
+    got = []
+    for p in glob.glob(os.path.join(root, 'state', 'state-*.json')) if root else []:
+        js = (((jload(p, {}) or {}).get('jobs') or {}).get(name)) or {}
+        if js.get('last_end'):
+            got.append((ts(js['last_end']), js.get('last_status')))
+    if not got:
+        js = (((jload(os.path.join(hub, 'core', 'ops', 'runner_status.json'), {}) or {}).get('jobs') or {}).get(name)) or {}
+        got = [(None, js.get('last_status'))]
+    return max(got, key=lambda g: g[0])[1] in ('fail', 'oom')
+
+
 def pool_last(name):
     try:
         import ledger  # noqa — core/data
@@ -348,6 +361,8 @@ def check_one(c, hub, ledger, root, now):
             r.update(state='고장', why=f"{c['n']}: 작업 {c['j']}가 {streak}번 잇달아 실패")
         elif not last:
             r.update(state='모름', why=f"{c['n']}: 작업 {c['j']} 성공 기록을 못 찾음")
+        elif (jobs_of(hub).get(c['j']) or {}).get('fail_is_late') and job_failed(root, hub, c['j']):
+            r.update(state='늦음', why=f"{c['n']}: 작업 {c['j']}의 마지막 회차가 실패(빈손)", plain=f"{c['n']}{josa(c['n'], '이', '가')} 마지막 회차에서 실패했습니다.")
         else:
             a = (now - last).total_seconds() / 3600
             r.update(state=age_state(a, c['age_h']), why=f"{c['n']}: 마지막 성공 {fmt_age(a)} 전(한도 {fmt_age(c['age_h'])})")

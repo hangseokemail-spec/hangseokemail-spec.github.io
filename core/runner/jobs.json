@@ -522,8 +522,9 @@
     "3,6,12 21 * * *"
    ],
    "late_ok_min": 60,
+   "fail_is_late": true,
    "cmd": [
-    "D=$(TZ=Asia/Seoul date +%F); S=/var/lib/soje-daily/$D; [ -f $S/items.json ] || { echo 아직 없음; exit 0; }; mkdir -p daily/inbox/$D && cp -r $S/. daily/inbox/$D/ && echo 받음"
+    "D=$(TZ=Asia/Seoul date +%F); S=/var/lib/soje-daily/$D; [ -f $S/items.json ] || { [ $(TZ=Asia/Seoul date +%H%M) -lt 2112 ] && { echo 아직 없음; exit 0; }; echo 없음: 마지막 회차에도 소재가 오지 않음; exit 1; }; mkdir -p daily/inbox/$D && cp -r $S/. daily/inbox/$D/ && echo 받음"
    ],
    "commit": {
     "paths": [
