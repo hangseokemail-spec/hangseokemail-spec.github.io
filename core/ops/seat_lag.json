@@ -1,16 +1,22 @@
 {
- "at": "2026-12-31T19:35+09:00",
- "state": "늦음",
+ "at": "2026-12-31T19:41+09:00",
+ "state": "고장",
  "warn_min": 30,
  "alarm_min": 45,
- "waiting": 3,
+ "waiting": 4,
  "late": [
   {
    "job": "finance-map-daily",
    "why": "watch",
    "since": "2026-12-31T18:53+09:00",
-   "min": 41
+   "min": 47
+  },
+  {
+   "job": "tech-watch",
+   "why": "queue",
+   "since": "2026-12-31T19:08+09:00",
+   "min": 32
   }
  ],
- "letter_at": "2026-12-31T13:52+09:00"
+ "letter_at": "2026-12-31T19:41+09:00"
 }
