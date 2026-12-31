@@ -5,7 +5,7 @@
   const usd = v => v == null ? '' : '$' + v.toLocaleString('en-US', v >= 10000 ? { maximumFractionDigits: 0 } : { minimumFractionDigits: 2, maximumFractionDigits: 2 });
   const sg = v => (v > 0 ? '+' : v < 0 ? '−' : '') + Math.abs(v).toFixed(1) + '%', cl = v => v > 0 ? 'up' : v < 0 ? 'down' : '', ar = v => (v > 0 ? '▲ ' : v < 0 ? '▼ ' : '') + sg(v);
   const SPAN = { '3개월': ['d', 63], '1년': ['d', 252], '5년': ['w', 260] };
-  let IX, rows, cur, span = '1년', candle = false, flt = null, word = '', at = null, seq = 0, more = new Set(), week = null;
+  let IX, rows, cur, span = '1년', candle = false, now = null, nowOn = true, flt = null, word = '', at = null, seq = 0, more = new Set(), week = null;
   const keep = (k, v) => { try { if (v === undefined) return localStorage.getItem('tech.' + k); localStorage.setItem('tech.' + k, v) } catch { return null } };
 
   const ribbon = s => { let o = '', i = 0; while (i < s.length) { let j = i; while (s[j] === s[i]) j++; if (s[i] !== '-') o += `<rect x="${i}" width="${j - i + .05}" height="8" fill="var(--s${s[i]})"/>`; i = j } return `<svg class="rib" viewBox="${s.length - 42} 0 42 8" preserveAspectRatio="none" aria-hidden="true">${o}</svg>` };
@@ -71,7 +71,9 @@
     let o;
     try { const r = await fetch(`data/t/${encodeURIComponent(t)}.json?v=${encodeURIComponent(IX.made)}`); if (!r.ok) throw 0; o = await r.json() }
     catch { if (me === seq) $('#main').innerHTML = '<p class="load">이 회사의 자료를 받지 못했습니다. 잠시 뒤 다시 눌러 주세요.</p>'; return }
+    let nw = null; if (IX.now ? IX.now.includes(t) : t === 'NVDA') try { const r = await fetch(`data/now/${encodeURIComponent(t)}.json?v=${encodeURIComponent(IX.made)}`); if (r.ok) nw = await r.json() } catch { }
     if (me !== seq) return;
+    now = NOW.live(nw) && nw.asof === o.asof ? nw : null; if (now) NOW.set(now);
     unpack(o.d); unpack(o.w); cur = o; at = null; keep('last', t); choose(false);
     document.title = o.n + ' ' + title;
     page(); side();
@@ -99,17 +101,28 @@
   }
 
   const gap = (v, u) => '<span class="nb">' + (v > 0 ? '+' : v < 0 ? '−' : '') + Math.round(Math.abs(v)) + u + '</span>';   // 이익 예상은 90일, 주가는 석 달 동안 S&P 500과 견준 차이(core/radar/gap.py)
+  const links = o => `${o.rel && o.t !== 'QQQ' && IX.radar?.includes(o.t) ? `<a href="/radar/#${esc(o.t)}">이번 실적 보기</a>` : ''}${more.has(o.t) ? `<a href="/top100/c/${esc(o.t)}.html">쌓인 기록 보기</a>` : ''}`;
+  const spans = () => `${now ? `<button type="button" aria-pressed="${!!showing()}">지금 사면</button>` : ''}${Object.keys(SPAN).map(k => `<button type="button" aria-pressed="${!showing() && k === span}">${k}</button>`).join('')}`;
+  const showing = () => now && nowOn;
   function page() {
-    const o = cur; G = null;
+    const o = cur; G = null; $('#main').className = showing() ? 'isnow' : '';
+    if (showing()) {
+      $('#main').innerHTML = `<div class="top"><div><div class="who">${esc(o.n)}<small>${esc(o.t)}</small><span class="ok">${NOW.ok()}</span></div><h2 class="now">${NOW.head()}</h2></div><div class="px"><b>${usd(o.px)}</b><span class="${cl(o.chg)}">${ar(o.chg)}</span><div class="slot" data-slot="score" hidden></div></div></div>
+<p class="turn">${NOW.turn()}</p><p class="say">${NOW.say()}</p>
+<div class="bar"><div class="seg" id="span">${spans()}</div><div class="seg" id="sum" aria-label="산 돈">${[100, 500, 1000].map(v => `<button type="button" data-sum="${v}" aria-pressed="${v === NOW.sum}">${v.toLocaleString()}만 원</button>`).join('')}</div><div class="read" aria-live="off">${NOW.read()}</div></div>
+<div id="chart"></div><div class="tiles">${NOW.tiles()}</div>
+<div class="foot">${links(o)}<p>미국 ${day(o.asof)} 종가 기준. 사고파는 결정은 스스로 하셔야 합니다</p></div>`;
+      NOW.draw($('#chart')); watch.disconnect(); watch.observe($('#chart')); return;
+    }
     $('#main').innerHTML = `<div class="top"><div><div class="who">${esc(o.n)}${o.n === o.t ? '' : `<small>${esc(o.t)}</small>`}</div><h2 class="now">${HOLD}</h2></div><div class="px"><b>${usd(o.px)}</b><span class="${cl(o.chg)}">${ar(o.chg)}</span></div></div>
 <p class="turn">${esc(o.say)}</p><p class="say">시험을 통과한 매수, 매도 규칙이 아직 없습니다${week ? week.t === o.t ? `<a class="wk" href="/radar/v3/#f5-gap">이익 예상 ${gap(week.eps, '%')}인데 주가 ${gap(week.rel, '%p')}</a>` : `<a class="wk" href="#${esc(week.t)}">이번 주 살필 회사 ${esc(week.n)}, 예상 ${gap(week.eps, '%')}인데 주가 ${gap(week.rel, '%p')}</a>` : ''}</p>
-<div class="bar"><div class="seg" id="span">${Object.keys(SPAN).map(k => `<button type="button" aria-pressed="${k === span}">${k}</button>`).join('')}</div><div class="seg" id="kind"><button type="button" aria-pressed="${!candle}">선</button><button type="button" aria-pressed="${candle}">봉</button></div><button type="button" id="ind">보조지표</button><div class="read" aria-live="off"></div></div>
+<div class="bar"><div class="seg" id="span">${spans()}</div><div class="seg" id="kind"><button type="button" aria-pressed="${!candle}">선</button><button type="button" aria-pressed="${candle}">봉</button></div><button type="button" id="ind">보조지표</button><div class="read" aria-live="off"></div></div>
 <ul id="notes"></ul><button type="button" id="more-notes" aria-controls="notes" aria-expanded="false" hidden>더 보기</button>
 <div id="chart"></div><div class="tiles">${tiles(o)}</div>
-<div class="foot">${o.rel && o.t !== 'QQQ' && IX.radar?.includes(o.t) ? `<a href="/radar/#${esc(o.t)}">이번 실적 보기</a>` : ''}${more.has(o.t) ? `<a href="/top100/c/${esc(o.t)}.html">쌓인 기록 보기</a>` : ''}${o.er?.p.length >= 4 && o.tt ? `<button type="button" id="cond">미너비니 조건 ${o.tt.length}개 중 ${o.tt.filter(x => x[1]).length}개</button>` : ''}<button type="button" id="how">차트 읽는 법</button><p>미국 ${day(o.asof)} 종가 기준${o.partial ? ' · 일부 지표는 최근 일봉만 반영' : ''}</p></div>`;
+<div class="foot">${links(o)}${o.er?.p.length >= 4 && o.tt ? `<button type="button" id="cond">미너비니 조건 ${o.tt.length}개 중 ${o.tt.filter(x => x[1]).length}개</button>` : ''}<button type="button" id="how">차트 읽는 법</button><p>미국 ${day(o.asof)} 종가 기준${o.partial ? ' · 일부 지표는 최근 일봉만 반영' : ''}</p></div>`;
     draw(); read(); watch.disconnect(); watch.observe($('#chart'));
   }
-  const watch = new ResizeObserver(() => { const b = $('#chart'); if (G && b && (b.clientWidth !== G.W || b.clientHeight !== G.H)) { draw(); read() } });
+  const watch = new ResizeObserver(() => { const b = $('#chart'); if (b && showing()) return NOW.draw(b); if (G && b && (b.clientWidth !== G.W || b.clientHeight !== G.H)) { draw(); read() } });
 
   function how() {
     const d = $('#help');
@@ -360,6 +373,8 @@
     if (e.target.closest('.band')) return how();
     const b = e.target.closest('button'); if (!b) return;
     if (b.id === 'how') return how();
+    if (b.dataset.now) { const d = $('#help'); d.className = ''; d.innerHTML = NOW.more(b.dataset.now); d.showModal(); d.scrollTop = 0; return }
+    if (b.dataset.sum) { NOW.sum = +b.dataset.sum; return page() }
     if (b.id === 'cond') return cond();
     if (b.id === 'earn') return earn();
     if (b.id === 'ind') return pick();
@@ -372,17 +387,17 @@
     if (b.id === 'open') return choose()
     if (b.dataset.k) { const k = b.dataset.k; flt = flt === k ? null : k; word = $('#q').value = ''; side(); $('#list').scrollTop = 0 }
     else if (b.dataset.t) { if (location.hash.slice(1) === b.dataset.t) choose(false); else location.hash = b.dataset.t }
-    else if (b.closest('#span')) { span = b.textContent; at = null; seg(b); draw(); read() }
+    else if (b.closest('#span')) { const was = showing(); nowOn = b.textContent === '지금 사면'; at = null; if (!nowOn) span = b.textContent; if (was || nowOn) page(); else { seg(b); draw(); read() } }
     else if (b.closest('#kind')) { candle = b.textContent === '봉'; seg(b); draw(); read() }
   });
   const seg = b => [...b.parentNode.children].forEach(x => x.setAttribute('aria-pressed', x === b));
-  const move = e => { const c = e.target.closest && e.target.closest('#chart'); if (!c || !G) { if (e.type === 'pointermove' && e.pointerType === 'mouse' && at != null) { at = null; read() } return } const x = e.clientX - c.getBoundingClientRect().left; at = Math.max(0, Math.min(G.N - 1, Math.floor(x / G.w))); read() };
+  const move = e => { const c = e.target.closest && e.target.closest('#chart'); if (showing()) { const q = c?.getBoundingClientRect(), ch = c ? NOW.pick(e.clientX - q.left, e.clientY - q.top) : e.pointerType === 'mouse' && NOW.clear(); if (ch) { NOW.draw($('#chart')); $('.read').innerHTML = NOW.read() } return } if (!c || !G) { if (e.type === 'pointermove' && e.pointerType === 'mouse' && at != null) { at = null; read() } return } const x = e.clientX - c.getBoundingClientRect().left; at = Math.max(0, Math.min(G.N - 1, Math.floor(x / G.w))); read() };
   document.addEventListener('pointermove', move); document.addEventListener('pointerdown', move);
   $('#q').addEventListener('input', e => { word = e.target.value; side(); $('#list').scrollTop = 0 });
   $('#q').addEventListener('keydown', e => { if (e.key === 'Enter') { const b = $('#list button'); if (b) b.click() } });
   $('#help').addEventListener('close', e => { e.target.className = '' });
   addEventListener('hashchange', go);
-  let rz; addEventListener('resize', () => { clearTimeout(rz); rz = setTimeout(() => { if (cur) { draw(); read() } }, 80) });
+  let rz; addEventListener('resize', () => { clearTimeout(rz); rz = setTimeout(() => { if (cur && showing()) NOW.draw($('#chart')); else if (cur) { draw(); read() } }, 80) });
   function go() { let t = ''; try { t = decodeURIComponent(location.hash.slice(1)).toUpperCase() } catch { } t = IX.aliases?.[t] || t; if (!rows.some(r => r.t === t)) { t = keep('last'); t = IX.aliases?.[t] || t; if (!rows.some(r => r.t === t)) t = rows.some(r => r.t === 'NVDA') ? 'NVDA' : rows[0].t } show(t) }
   fetch('data/index.json', { cache: 'no-cache' }).then(r => { if (!r.ok) throw 0; return r.json() }).then(d => {
     IX = d; rows = d.rows.map(r => { const o = Object.fromEntries(d.cols.map((c, i) => [c, r[i]])); o.idx = +(o.t === 'SPY' || o.t === 'QQQ'); o.alias = Object.entries(d.aliases || {}).filter(([,to]) => to === o.t).map(([from]) => (from + ' ' + (d.rows.find(r => r[0] === from)?.[1] || '')).toLowerCase()).join(' '); return o }).filter(o => !d.aliases?.[o.t]);
