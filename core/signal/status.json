@@ -1,13 +1,7 @@
 {
  "about": "신호줄 감시(서버 signal-watch) 편지 상태 — core/signal/README.md",
- "updated": "2026-12-31T15:33:54+09:00",
+ "updated": "2026-12-31T15:41:05+09:00",
  "letters": {
-  "core/b/inbox/20261228-2017-a-takeover-안전망.md": {
-   "app": "b",
-   "status": "fired",
-   "at": "2026-12-28T20:19:24+09:00",
-   "url": "https://claude.ai/code/cse_01AmPJk4jrDQY5YimH41Tnm1"
-  },
   "core/signal/hq/inbox/20261228-2050-duet-B쉼-맡을곳-안.md": {
    "app": "hq",
    "status": "fired",
@@ -494,6 +488,12 @@
    "status": "fired",
    "at": "2026-12-31T15:16:07+09:00",
    "url": "https://claude.ai/code/cse_01AmPJk7z92aNZEyE2TpYmRh"
+  },
+  "core/b/inbox/20261231-1537-A한도-command-pickup.md": {
+   "app": "b",
+   "status": "fired",
+   "at": "2026-12-31T15:41:05+09:00",
+   "url": "https://claude.ai/code/cse_01AmPJk99VdZcmD7b4cRwVKR"
   }
  }
 }
