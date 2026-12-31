@@ -161,3 +161,15 @@
 @media(max-width:600px){#plan .cd .w{min-height:0;font-size:13px}#plan .cds{gap:10px}#plan .cd{padding:10px}#plan .cd .f i+i{display:none}#plan .cd .h{flex-direction:column;gap:0}#plan .cd strong{font-size:17px}}
 @media(max-width:600px){#plan .card>h3{flex-wrap:wrap;gap:0 8px}}
 #toplan{white-space:nowrap}@media(max-width:360px){#plan .cd .h b{font-size:16px;letter-spacing:-.04em}#plan .cd{padding:10px 8px}}
+@media(min-width:901px) and (max-height:980px){#plan main{grid-template-rows:auto minmax(200px,1fr) auto minmax(250px,auto)}}
+@media(min-width:901px) and (max-height:900px){#plan main{grid-template-rows:auto minmax(150px,1fr) auto auto}}
+@media(min-width:901px) and (max-height:800px){#plan main{grid-template-rows:auto minmax(124px,1fr) auto auto;gap:7px;padding:8px 14px}#plan .top h2{margin-bottom:3px}#plan .cs svg{min-height:22px;height:0;flex:1}#plan .cs{gap:3px 10px;margin-top:3px}#plan .cs div,#plan .cs b{font-size:12px;white-space:nowrap;letter-spacing:-.02em}#plan .low .card,#plan .st{padding:6px 12px}#plan .sg{margin-top:4px}#plan .pe{margin-top:5px;padding-top:4px}#plan .two .card{padding:8px 12px 4px}}
+/* 디자인팀 12/31 20:50: 두 묶음을 같은 무게로, 휴대폰에서도 나란히 */
+#plan section h2,#plan section.sell h2{color:#fff;background:var(--buy);border-radius:12px;padding:4px 14px;font-size:26px;align-items:center}#plan section.sell h2{background:var(--out)}#plan section h2 span,#plan section.sell h2 span{color:#fff;font-size:14px}
+#plan .cd.out{background:#E1E8ED}#plan .cd.buy.sure strong{align-self:flex-start;background:var(--buy);color:#fff;border-radius:7px;padding:1px 9px}
+#plan .cd .f{color:var(--ink)}
+@media(min-width:1301px){#plan .home2{gap:10px;padding-top:12px;padding-bottom:10px}#plan .cd{padding:10px 14px}#plan .cd svg{height:0;margin:6px 0 4px}}
+@media(max-width:900px){#plan .cols{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}#plan .cds{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){#plan .home2{padding:10px 10px 14px}#plan section h2,#plan section.sell h2{flex-direction:column;align-items:flex-start;gap:0;padding:7px 10px;font-size:24px;min-height:82px}#plan section h2 span,#plan section.sell h2 span{font-size:13px;line-height:1.35}#plan .cd svg{flex:none;height:44px;min-height:0}}
+@media(min-width:380px) and (max-width:600px){#plan header:not(:has([data-home])) i{display:block;font-size:12px;margin:0}}
+@media(max-width:600px){#plan .cd .h b{overflow-wrap:anywhere;font-size:17px}#plan .cds{grid-auto-rows:auto;align-content:start}#plan section h2,#plan section.sell h2{min-height:80px}}
