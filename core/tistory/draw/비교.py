@@ -10,7 +10,7 @@ v = json.loads(Path(sys.argv[2]).read_text()); start(sys.argv[3])
 C = dict(빨강=RED, 파랑=BLU, 먹=INK, 보라='#4b3fa0', 연보라='#8a7bd8', 초록='#0f6b4f', 주황='#e8641b')
 bars, bot, top = v['막대'], 1090, 550
 k = (bot - top) / max(sum(c[0] for c in b['칸']) for b in bars)
-left, right = v.get('왼쪽', 560), 1500
+left, right = v.get('왼쪽', 560), 1490
 gap = 60; w = (right - left - gap * (len(bars) - 1)) / len(bars)
 s = bg(v['종이'])
 for i, (t, c) in enumerate(v['제목']):
