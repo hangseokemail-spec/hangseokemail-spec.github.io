@@ -24,6 +24,8 @@ h1,h2,h3,.btn{font-family:"Jua",system-ui,sans-serif;font-weight:400}
 @keyframes bob{50%{transform:translateY(-8px)}}
 @keyframes pop{to{transform:scale(1.22)}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+#go3{position:fixed;inset:0;z-index:99;display:grid;place-content:center;justify-items:center;gap:18px;background:#2b1624;color:#fff;font-size:22px}#go3 i{width:46px;height:46px;border-radius:50%;border:5px solid #ffffff33;border-top-color:#ff8a1e;animation:go3 .9s linear infinite}@keyframes go3{to{transform:rotate(1turn)}}
+#game.g3 .mon .nm{background:rgba(24,12,24,.62);padding:1px 8px;border-radius:9px;top:-38px}
 </style>
 </head>
 <body>
@@ -994,7 +996,7 @@ function askShare(id){const b=$(id),on=prof!==TMP&&shareOf(prof)===null&&ld('hf-
 // ===== 첫 화면 =====
 let hmF='';const HMM={forest:[23,9,24,16,29,1]};
 const hmBoss=f=>byId(f==='home'?ROOMS[nextRoom()].boss:FIELDS[f].boss);
-function openHome(){hmF=FIELDS[ld('hf-last','')]?ld('hf-last',''):'forest';flushRankQ();
+function openHome(){setTimeout(warm3,900);hmF=FIELDS[ld('hf-last','')]?ld('hf-last',''):'forest';flushRankQ();
  $('hmR').innerHTML=['forest','castle','space','sky','volcano','cave','snow','home'].map(f=>`<button class="f" data-f="${f}" style="background-image:${FIELDS[f].pano?`url(img/thumb_${FIELDS[f].pano}.webp)`:'linear-gradient(135deg,#5a3f9b,#24506e)'}"><img src="${img(hmBoss(f),'idle')}" alt=""><div><b>${FIELDS[f].name}</b><span>${hmBoss(f).name}</span></div></button>`).join('')+'<button id="hmGo">사냥 시작</button>';
  $('hmR').querySelectorAll('.f').forEach(b=>b.onclick=()=>{if(hmF===b.dataset.f)return;hmF=b.dataset.f;sv('hf-last',hmF);sndReady();tone(520,780,.09,.06,'triangle');drawHome()});
  $('hmGo').onclick=()=>{sv('hf-last',hmF);hmF==='home'?play('home',nextRoom()):play(hmF)};drawHome();show('home')}
@@ -1233,7 +1235,12 @@ function spawnBoss(now){if(!now){bossIntro();return}const F=FIELDS[G.field],b=by
 // ===== 3D 전장(g3.js): 켤 수 있는 기기에서만, 못 켜면 그림 전장 그대로 =====
 let D3=window.D3=null,D3P=null;const ON3={volcano:[31,18,7,27,19,28,110]};
 function load3(){return D3P||(D3P=import('./g3.js').then(m=>{D3=window.D3=m.battle($('gl3'));D3.wc=k=>(WEP[k]&&WEP[k].col)||['#ffd24a','#ffffff'];return D3}).catch(e=>{D3P=null;console.warn('3D 못 켬',e);return null}))}
-async function start3(field){const g=G;if(!ON3[field]){stop3();return}const d=await load3();if(!d||G!==g)return;await Promise.all(ON3[field].map(i=>d.ready(i))).catch(()=>{});if(G!==g)return;try{d.start(field);$('game').classList.add('g3');fitU()}catch(e){console.warn(e);stop3()}}
+// 싸우는 도중에 그림이 바뀌지 않게: 전장 고르는 화면에서 미리 받고, 덜 받았으면 최대 8초 기다린다. 넘으면 그 판은 끝까지 옛 그림
+function ready3(f){return load3().then(d=>d?Promise.all(ON3[f].map(i=>d.ready(i))).then(()=>true):false).catch(()=>false)}
+function warm3(){for(const f in ON3)ready3(f)}
+async function wait3(f){if(!ON3[f])return false;let ok=null;const p=ready3(f).then(v=>ok=v);await Promise.race([p,new Promise(r=>setTimeout(r,60))]);if(ok!==null)return ok;
+ const o=document.createElement('div');o.id='go3';o.setAttribute('role','status');o.innerHTML='<i></i><b></b>';o.lastChild.textContent=FIELDS[f].name+'에 가는 중';document.body.append(o);await Promise.race([p,new Promise(r=>setTimeout(r,8000))]);o.remove();return !!ok}
+function start3(field,ok){if(!ok){stop3();return}try{D3.start(field);D3.calm=CALM;$('game').classList.add('g3');fitU()}catch(e){console.warn(e);stop3()}}
 function stop3(){if(D3&&D3.on){D3.stop();$('game').classList.remove('g3');fitU()}}
 function on3(e){return !!(D3&&D3.on&&G&&ON3[G.field]&&ON3[G.field].includes(e.m.id))}
 function place(e){const W=innerWidth,H=innerHeight,a=e.anc;let x,y,size;
@@ -1400,7 +1407,7 @@ function cd(id,ms){const b=$(id);if(!b)return;b.style.setProperty('--cd',ms+'ms'
 function drawArms(){drawSkills();const L=loadout.slice(0,G&&G.D?G.D.keys:3);$('arms').classList.toggle('k4',L.length>3);$('arms').innerHTML=L.map((k,i)=>{const w=WEP[k];return `<div class="w" id="w${i}" style="background:radial-gradient(circle at 40% 35%,${w.col[0]},${w.col[1]})"><svg viewBox="0 0 40 40">${IC[k]}</svg><span>${w.name}</span></div>`}).join('');
  L.forEach((k,i)=>{const b=$('w'+i);b.addEventListener('pointerdown',e=>{e.preventDefault();press(b,k);shoot(k);if(k==='water'){clearInterval(waterT);waterT=setInterval(()=>shoot(k),150)}});
   if(k==='water')for(const ev of['pointerup','pointerleave','pointercancel'])b.addEventListener(ev,()=>clearInterval(waterT))})}
-function flyShot(k,sx,sy,tx,ty,T,arc,done){if(D3&&D3.on){const g0=G;D3.shoot(k,D3.wc(k));D3.fly(k,sx,sy,tx,ty,T,arc,D3.wc(k),()=>{if(G===g0)done&&done()},gnow());return}
+function flyShot(k,sx,sy,tx,ty,T,arc,done){if(D3&&D3.on){const g0=G;D3.fly(k,sx,sy,tx,ty,T,arc,D3.wc(k),()=>{if(G===g0)done&&done()},gnow());return}
  const n=gnow(),g0=G,e=document.createElement('div');e.className='shot '+k;
  if(k==='arrow')e.innerHTML='<svg width="18" height="70" viewBox="0 0 18 70"><path d="M9 0l8 14H11v44H7V14H1z" fill="#e8f4ff" stroke="#14121f" stroke-width="1.5"/><path d="M3 58l6 10 6-10z" fill="#ff5a5a"/></svg>';
  if(k==='poison')e.innerHTML='<i></i>';
@@ -2223,9 +2230,9 @@ function warmFaces(field,room){
   const im=new Image();fieldFaces.push(im);im.src=img(m,face);
   try{if(im.decode)im.decode().catch(()=>{})}catch{}}
  for(const m of list)for(const face of facesOf(m))if(face!=='hurt'&&face!=='dead')new Image().src=img(m,face)}
-async function play(field,room){sndReady();bgmPlay(field);warmFaces(field,room);setTimeout(()=>{if(G)prepBossVid()},1500);await askSensors();sndReady();
+let playN=0;async function play(field,room){const n=++playN;sndReady();bgmPlay(field);warmFaces(field,room);setTimeout(()=>{if(G)prepBossVid()},1500);await askSensors();const ok3=await wait3(field);if(n!==playN)return;sndReady();
  const Fd=FIELDS[field];
- show('game');newGame(field,room);drawArms();const g=G;start3(field);
+ show('game');newGame(field,room);drawArms();const g=G;start3(field,ok3);
  if(WALK_ON&&Fd.pano&&!Fd.flight&&ld('hf-mode3','walk')==='walk'&&!xrBad){G.wait3=1;$('pano').style.display='none';$('hint').textContent='3D 전장을 짓는 중… (처음엔 10초쯤)';
   if(await loadXR()&&G===g){G.world=true;G.v3d=true;G.wait3=0;ARENA_R=2.5;WALK_R=2.8;try{startXR();toast('부딪힐 물건이 없는 넓은 곳(지름 6m쯤)에서 하세요!',2800);$('hint').textContent='바닥을 비추며 폰을 천천히 좌우로 움직여 주세요';return}catch(e){G.world=G.v3d=false;stopXR()}}
   if(G!==g)return;G.wait3=0;$('pano').style.display='block';toast('3D 전장을 못 켜서 제자리 360°로 할게요',2600)}

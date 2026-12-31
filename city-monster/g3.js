@@ -194,7 +194,7 @@ export class Mon{
    b.head.position.z=b.head.userData.p.z+j[10];
    const puff=kind==='hop'?amp*(.034*(1+s.breath)+.115*s.wind-.055*at+.15*s.flail):0;
    b.head.scale.set(1+puff,1,1+puff*.6);
-   turn(b.head,j[0],j[2]+(st.look||0),-.46*s.roll)
+   turn(b.head,j[0]+(st.up3||0),j[2]+(st.look||0),-.46*s.roll)
   }
   turn(b.jaw,j[4],0,0);turn(b.tail,-j[0]*.8+.1*amp*Math.sin(T0*1.9),j[6],0);
   for(let z=-1;z<=1;z+=2){
@@ -242,7 +242,7 @@ const ENV={volcano(S,R){const g=new T.Group();S.fog=new T.FogExp2(0x3a1420,.026)
  const R0=13,gg=new T.RingGeometry(.01,R0,96,24).rotateX(-PI/2),pa=gg.attributes.position;for(let i=0;i<pa.count;i++){const x=pa.getX(i),z=pa.getZ(i),r=Math.hypot(x,z),a=Math.atan2(z,x),k=1+.07*Math.sin(a*5)+.05*Math.sin(a*11+2)+.03*Math.sin(a*23);const e=ease(.86,1,r/R0);pa.setXYZ(i,x*mix(1,k,e),-e*.12,z*mix(1,k,e))}gg.computeVertexNormals();g.add(new T.Mesh(gg,gm));
  // 둘레의 용암 호수
  const lava=(fall)=>new T.ShaderMaterial({fog:false,uniforms:{uT,uN:uNoise},side:T.DoubleSide,vertexShader:'varying vec2 u;varying vec3 w;void main(){u=uv;vec4 p=modelMatrix*vec4(position,1.);w=p.xyz;gl_Position=projectionMatrix*viewMatrix*p;}',fragmentShader:`varying vec2 u;varying vec3 w;uniform float uT;uniform sampler2D uN;void main(){${fall?'vec2 q=vec2(u.x*.9,u.y*.55+uT*.16);float ed=smoothstep(0.,.16,u.x)*smoothstep(1.,.84,u.x);':'vec2 q=w.xz*.045+vec2(uT*.006,uT*.004);float ed=1.;'}
-  float a=texture2D(uN,q+${fall?'vec2(0.)':'vec2(uT*.004)'}).r,b=texture2D(uN,q*${fall?'vec2(2.6,.8)':'2.3'}-a*.25).g;float c=smoothstep(.34,.68,a*.55+b*.55);vec3 k=mix(vec3(.32,.025,.012),vec3(.92,.2,.02),smoothstep(.0,.55,c));k=mix(k,vec3(1.,.66,.16),smoothstep(.6,1.,c));${fall?'k*=mix(.75,1.15,u.y);if(ed+a*.5<.62)discard;':'float d=length(w.xz);k*=mix(.8,.46,smoothstep(14.,30.,d));'}gl_FragColor=vec4(k,1.);
+  float a=texture2D(uN,q+${fall?'vec2(0.)':'vec2(uT*.004)'}).r,b=texture2D(uN,q*${fall?'vec2(2.6,.8)':'2.3'}-a*.25).g;float c=smoothstep(.34,.68,a*.55+b*.55);vec3 k=mix(vec3(.32,.025,.012),vec3(.92,.2,.02),smoothstep(.0,.55,c));k=mix(k,vec3(1.,.66,.16),smoothstep(.6,1.,c));${fall?'k*=mix(.75,1.15,u.y);k*=.72;if(ed*smoothstep(1.,.9,u.y)+a*.5<.62)discard;':'float d=length(w.xz);k*=mix(.8,.46,smoothstep(14.,30.,d));'}gl_FragColor=vec4(k,1.);
 #include <colorspace_fragment>
 }`});
  const lk=new T.Mesh(new T.RingGeometry(10,42,80,1).rotateX(-PI/2),lava(0));lk.position.y=-.32;g.add(lk);
@@ -255,12 +255,12 @@ const ENV={volcano(S,R){const g=new T.Group();S.fog=new T.FogExp2(0x3a1420,.026)
  const falls=[-.62,1.05,2.75,4.2],NA=240,NH=9,cg=new T.BufferGeometry(),cp=[],ci=[];for(let j=0;j<=NH;j++)for(let i=0;i<=NA;i++){const a=i/NA*PI*2,ii=i%NA;let gap=1;for(const f of falls){const d=Math.abs(((a-f+PI*3)%(PI*2))-PI);gap=Math.min(gap,ease(.05,.16,d))}
   const hh=(4.2+5.5*n2(ii*.09*1.0,7)+3.2*n2(ii*.31,2))+3.4*(1-gap),h=j/NH,r=30-4.5*(n2(ii*.17,h*3)-.3)-3*(1-h)*n2(ii*.4,h*6+20)+h*4+(1-gap)*3.4;cp.push(Math.sin(a)*r,-.6+hh*h+(j?(n2(ii*.8,h*9)-.5)*.9:0),-Math.cos(a)*r)}
  for(let j=0;j<NH;j++)for(let i=0;i<NA;i++){const a=j*(NA+1)+i,b=a+1,c=a+NA+1,d=c+1;ci.push(a,b,c,b,d,c)}cg.setAttribute('position',new T.Float32BufferAttribute(cp,3));cg.setIndex(ci);const cliff=new T.Mesh(rock(cg,.0,1,1.0),rm);cliff.material.side=T.DoubleSide;g.add(cliff);
- for(const a of falls){const w=2.6+hash(a*9)*1.6,m=new T.Mesh(new T.PlaneGeometry(w,7.4,1,1),lava(1));m.position.set(Math.sin(a)*31.2,2.5,-Math.cos(a)*31.2);m.lookAt(0,2.5,0);g.add(m)}
+ for(const a of falls){const w=2.6+hash(a*9)*1.6,m=new T.Mesh(new T.PlaneGeometry(w,7.4,1,1),lava(1));m.position.set(Math.sin(a)*26.8,2.5,-Math.cos(a)*26.8);m.lookAt(0,2.5,0);g.add(m)}
  // 멀리 솟은 화산과 연기, 솟구치는 불덩이
  const vg=rock(new T.CylinderGeometry(5.5,34,30,40,10,true),1.6,.16,0),vm=new T.Mesh(vg,rm);vm.position.set(34,12,-86);g.add(vm);const vt=new T.Mesh(new T.CylinderGeometry(5.2,5.2,.5,24),new T.MeshBasicMaterial({color:0xff7a22,fog:false}));vt.position.set(34,26.6,-86);g.add(vt);
  for(const [dx,s] of[[0,34],[3,26]]){const q=smoke(s,'#4a2a30');q.position.set(34+dx,27,-88);g.add(q)}{const f=flame(13);f.position.set(34,26,-85);g.add(f)}
  // 싸움터 둘레 바위와 뾰족 바위(가까운 것일수록 깊이가 느껴짐)
- const rg=[rock(new T.IcosahedronGeometry(1,2),.34,1.5),rock(new T.DodecahedronGeometry(1,1),.4,1.2),rock(new T.ConeGeometry(.72,3,7,5),.24,1.4,.5)];rg.forEach((q,k)=>{const n=k===2?22:26,im=new T.InstancedMesh(q,rm,n),o=new T.Object3D();for(let i=0;i<n;i++){const a=i/n*PI*2+hash(i,k)*.5,r=k===2?13.5+hash(i,k+3)*12:8.6+hash(i,k+5)*4.4,s=k===2?.8+hash(i,k+7)*1.5:.22+hash(i,k+9)*.62;o.position.set(Math.sin(a)*r,k===2?s*.9-.5:s*.18-.05,-Math.cos(a)*r);o.rotation.set((hash(i,1)-.5)*.35,hash(i,2)*6,(hash(i,3)-.5)*.35);o.scale.set(s,s*(k===2?1:.62+hash(i,4)*.4),s);o.updateMatrix();im.setMatrixAt(i,o.matrix)}im.frustumCulled=false;g.add(im)});
+ const rg=[rock(new T.IcosahedronGeometry(1,2),.34,1.5),rock(new T.DodecahedronGeometry(1,1),.4,1.2),rock(new T.ConeGeometry(.72,3,7,5),.24,1.4,.5)];rg.forEach((q,k)=>{const n=k===2?22:26,im=new T.InstancedMesh(q,rm,n),o=new T.Object3D();for(let i=0;i<n;i++){const a=i/n*PI*2+hash(i,k)*.5,r=k===2?13.5+hash(i,k+3)*12:13.3+hash(i,k+5)*1.3,s=k===2?.8+hash(i,k+7)*1.5:.22+hash(i,k+9)*.62;o.position.set(Math.sin(a)*r,k===2?s*.9-.5:s*.18-.05,-Math.cos(a)*r);o.rotation.set((hash(i,1)-.5)*.35,hash(i,2)*6,(hash(i,3)-.5)*.35);o.scale.set(s,s*(k===2?1:.62+hash(i,4)*.4),s);o.updateMatrix();im.setMatrixAt(i,o.matrix)}im.frustumCulled=false;g.add(im)});
  // 불티
  const N=170,ep=new Float32Array(N*3),es=new Float32Array(N);for(let i=0;i<N;i++){const a=Math.random()*7,r=2.5+Math.random()*17;ep.set([Math.sin(a)*r,Math.random()*9,-Math.cos(a)*r],i*3);es[i]=Math.random()}const eg=new T.BufferGeometry();eg.setAttribute('position',new T.BufferAttribute(ep,3));eg.setAttribute('s',new T.BufferAttribute(es,1));
  const em=new T.Points(eg,new T.ShaderMaterial({uniforms:{uT,uPx:{value:R.domElement.height}},transparent:true,depthWrite:false,blending:T.AdditiveBlending,vertexShader:'attribute float s;uniform float uT,uPx;varying float a;void main(){vec3 p=position;p.y=mod(p.y+uT*(.35+s*.7),9.);p.x+=sin(uT*.7+s*30.)*.5;p.z+=cos(uT*.6+s*20.)*.5;a=smoothstep(0.,.6,p.y)*smoothstep(9.,5.,p.y)*(.55+.45*sin(uT*5.+s*60.));vec4 m=modelViewMatrix*vec4(p,1.);gl_Position=projectionMatrix*m;gl_PointSize=clamp(uPx*.034*(.4+s)/-m.z,1.5,16.);}',fragmentShader:'varying float a;void main(){float d=length(gl_PointCoord-.5);gl_FragColor=vec4(vec3(1.,.42,.1)*smoothstep(.5,.05,d)*a,1.);\n#include <colorspace_fragment>\n}'}));em.frustumCulled=false;g.add(em);
@@ -272,11 +272,11 @@ export function stage(cv){const R=new T.WebGLRenderer({canvas:cv,antialias:true,
   render(t){uT.value=t;if(env)for(const l of env.children)if(l.userData.follow){if(!l.userData.p0)l.userData.p0=l.position.clone();l.position.copy(l.userData.p0).applyAxisAngle(new V(0,1,0),C.rotation.y)}R.render(S,C)}};return o}
 // ---------- 싸움판: 게임 규칙은 index.html이, 자리와 그림은 여기서 ----------
 const D2=PI/180,wrap=a=>((a+540)%360)-180,rnd=(a,b)=>a+Math.random()*(b-a);
+// 예전 그림처럼 비스듬히 선 자세 [몸을 돌림, 머리를 듦] 라디안. 공격할 때는 정면
+const POSE={31:[.3,-.08],18:[.6,-.26],7:[.18,0],27:[.32,-.1],19:[.45,-.2],28:[.1,-.06],110:[-.6,-.2]};
 const FLY=new Set([27]),COL={불:['#ff7a1e','#ffcf4a','#4a3a3f'],돌:['#8d9094','#5f646b','#b8b4ac'],흙:['#7a4a33','#a8734f','#4a2c1e'],잎:['#74c234','#a7e05a','#4c7f1c'],물:['#5ec3ff','#c9efff','#2a8fd4'],얼음:['#bfeaff','#ffffff','#6fc3f0'],털:['#8a5be0','#c9a6ff','#4b2a8a'],솜:['#ffffff','#e8dcc8','#c9b8a0'],빛:['#fff3a0','#ffd23f','#ffffff'],천:['#e06a6a','#ffe0c0','#7a4ab8'],종이:['#ffffff','#f3e6c4','#8fd0ff'],깃:['#d8a05a','#fff0d0','#7a4a28'],젤리:['#ff7fb0','#ffc0d8','#e23a7a'],연기:['#5a4a7a','#8a78b0','#2a2040'],눈:['#ffffff','#cfe8ff','#9fc8f0']};
 export function battle(cv){const st=stage(cv),{S,C,R,rig}=st;let W=1,H=1,f=1,vf=60,hf=60,on=false,L=new Map(),dead=[],shots=new Map(),fly=[],shake=0,tN=0,dir=new V(),v=new V(),v2=new V();
  S.add(C);
- // 손에 든 총
- const gun=new T.Group();C.add(gun);let gm=null,rec=1,gOK=false;const tip=new T.Object3D(),nz=new T.PointLight(0xffa040,0,4,1.6),orbM=new T.MeshBasicMaterial({color:0xffa040}),orb=new T.Mesh(new T.SphereGeometry(.07,16,12),orbM);load(900).then(d=>{gm=new Mon(d,900);gm.update({t:0,dt:.016});gm.pose.position.set(0,-.55,0);gun.add(gm.root);tip.position.set(0,.02,-.62);orb.position.set(0,.02,-.5);gm.root.add(tip,orb);gOK=true});gun.add(nz);nz.position.set(0,.05,-.8);
  // 조각과 불똥 한 덩이로
  const CN=220,cg=new T.InstancedMesh(new T.IcosahedronGeometry(1,0),new T.MeshStandardMaterial({roughness:.6,flatShading:true}),CN),cs=[];cg.frustumCulled=false;cg.instanceMatrix.setUsage(T.DynamicDrawUsage);for(let i=0;i<CN;i++)cg.setColorAt(i,new T.Color(1,1,1));S.add(cg);let ci=0;const M4=new T.Matrix4(),Q=new T.Quaternion(),EU=new T.Euler(),SC=new V(),HID=new T.Matrix4().makeScale(0,0,0);for(let i=0;i<CN;i++)cg.setMatrixAt(i,HID);
  const GN=160,gp=new Float32Array(GN*3),gc=new Float32Array(GN*3),gs=new Float32Array(GN),gl=[],gG=new T.BufferGeometry();gG.setAttribute('position',new T.BufferAttribute(gp,3));gG.setAttribute('color',new T.BufferAttribute(gc,3));gG.setAttribute('s',new T.BufferAttribute(gs,1));let gi=0;const gMt=new T.ShaderMaterial({transparent:true,depthWrite:false,blending:T.AdditiveBlending,uniforms:{uH:{value:800}},vertexShader:'attribute vec3 color;attribute float s;varying vec3 c;uniform float uH;void main(){c=color;vec4 m=modelViewMatrix*vec4(position,1.);gl_Position=projectionMatrix*m;gl_PointSize=min(uH*s/-m.z,420.);}',fragmentShader:'varying vec3 c;void main(){float d=length(gl_PointCoord-.5)*2.;float a=pow(max(0.,1.-d),2.2);gl_FragColor=vec4(c*a+vec3(a*a*.5)*c,1.);\n#include <colorspace_fragment>\n}'}),GP=new T.Points(gG,gMt);GP.frustumCulled=false;GP.renderOrder=6;S.add(GP);
@@ -289,8 +289,8 @@ export function battle(cv){const st=stage(cv),{S,C,R,rig}=st;let W=1,H=1,f=1,vf=
  function mon(e){let m=L.get(e);if(m)return m;m={e,o:null,D:9,x:0,p:new V(),face:0,vx:0,fl:0,dn:e.m.act==='burrow'?1:0};L.set(e,m);load(e.m.id).then(d=>{if(!L.has(e))return;m.o=new Mon(d,e.m.id);rig.add(m.o.root,m.o.sh)}).catch(()=>{m.no=1;e.el.classList.remove('m3')});return m}
  function burst(p,cols,n,pw,s=.07){for(let i=0;i<n;i++)chunk(p,new V(rnd(-1,1)*pw,rnd(.4,1.5)*pw,rnd(-1,1)*pw),cols[i%cols.length],s*rnd(.5,1.4),rnd(.5,1.05))}
  const HITC={fire:['#ff8a1e','#ffd24a'],ice:['#bff0ff','#6fd0ff'],water:['#6fd0ff','#d8f4ff']};
- const api={st,calm:globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches??false,get hf(){return hf},has:n=>st.has(n),tip:()=>{tip.getWorldPosition(v2);const o=proj(v2,{});return[o.x,o.y]},ready:id=>load(id),
-  size(){W=innerWidth;H=innerHeight;st.size(W,H);const p=W/H;vf=p<.7?74:p<1?66:p>1.9?46:58;C.fov=vf;C.updateProjectionMatrix();f=H/2/Math.tan(vf/2*D2);hf=2*Math.atan(W/2/f)/D2;const s=p<1?.5:.62;gun.scale.setScalar(s);const hh=Math.tan(vf/2*D2)*1.05,hw=hh*p;gun.userData.x=hw*(p<1?.66:.7);gun.userData.y=-hh*(p<1?.68:.86);gun.userData.z=-1.05;gMt.uniforms.uH.value=R.domElement.height*1.1},
+ const api={st,calm:globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches??false,get hf(){return hf},has:n=>st.has(n),ready:id=>load(id),
+  size(){W=innerWidth;H=innerHeight;st.size(W,H);const p=W/H;vf=p<.7?74:p<1?66:p>1.9?46:58;C.fov=vf;C.updateProjectionMatrix();f=H/2/Math.tan(vf/2*D2);hf=2*Math.atan(W/2/f)/D2;gMt.uniforms.uH.value=R.domElement.height*1.1},
   start(field){on=true;st.env(field);api.size();cv.style.display='block'},stop(){on=false;cv.style.display='none';for(const [e] of L)api.drop(e);for(const d of dead)d.o.dispose();dead=[];for(const s of shots.values())s.g.removeFromParent();shots.clear();fly.forEach(q=>q.g.removeFromParent());fly=[]},get on(){return on},
   drop(e){const m=L.get(e);if(m&&m.o)m.o.dispose();L.delete(e)},
   cam(h,b,dt,t){shake=api.calm?0:shake*Math.pow(.002,dt);C.rotation.order='YXZ';C.position.set(Math.sin(t*37)*shake*.05,1.58+Math.sin(t*1.3)*(api.calm?0:.012)+Math.sin(t*43)*shake*.05,0);C.rotation.set(((b-90)*.9-(H>W?6.5:4.5)+Math.sin(t*41)*shake*.6)*D2,-h*D2,Math.sin(t*31)*shake*.012);C.updateMatrixWorld(true)},
@@ -298,7 +298,7 @@ export function battle(cv){const st=stage(cv),{S,C,R,rig}=st;let W=1,H=1,f=1,vf=
   // 몬스터가 설 자리: 게임이 정한 방향과 다가온 정도를 실제 거리로
   place(e,h){const m=mon(e),a=e.anc,s=SZ(e)*(e.appr<1?Math.max(.05,e.appr):1),adv=e.adv??1,lg=Math.max(1,e.appr),b3=e.boss;let D=(b3?6.9:4.5)/adv;D=mix(D,b3?3.6:1.9,clamp((lg-1)/(b3?1:1.7),0,1));D=clamp(D,b3?3.4:1.75,13);m.D+=(D-m.D)*.25;D=m.D;
    const k=mpp(D),fl=FLY.has(e.m.id)||e.m.fly,kx=(e.kx||0)*k*1.25,ky=Math.max(0,-(e.ky||0))*k*1.5,back=Math.min(2.6,Math.hypot(e.kx||0,e.ky||0)*k*1.3),r=D+back,az=a.az*D2,ox=clamp(e.ox*k*.8,-r*.75,r*.75)+kx,sx=Math.sin(az),cx=-Math.cos(az),hh=(m.o?m.o.H:1)*s;
-   let y=fl?Math.max(.35,1.62+Math.sin(tN*1.7+e.phase)*.16-hh*.5+D*Math.tan(clamp(a.el||0,-10,16)*.4*D2)-e.oy*k*.7):(e.m.act==='bounce'?Math.max(0,-e.oy*k):0);if(e.hop&&!fl&&!b3&&e.adv!=null)y+=Math.abs(Math.sin(e.hop))*.1*(m.mv>.006&&!(e.frozen>tN*1e3)?1:0);y+=ky;
+   let y=fl?Math.max(.35,1.62+Math.sin(tN*1.7+e.phase)*.16-hh*.5+D*Math.tan(clamp(a.el||0,-10,16)*.4*D2)-e.oy*k*.7):(e.m.act==='bounce'?Math.max(0,-e.oy*k):0);if(e.hop&&!fl&&!b3&&e.adv!=null)y+=Math.abs(Math.sin(e.hop))*.1*(m.mv>.006&&!(e.frozen>tN*1e3)?1:0);y+=ky;if(!fl&&!b3&&e.m.act!=='burrow')y+=ease(1,2,lg)*Math.max(0,1.12-hh*.62);
    const dw=e.el.classList.contains('down')?1:0;m.dn+=(dw-m.dn)*.2;if(e.m.act==='burrow')y=-m.dn*hh*1.05;
    const px=m.p.x,pz=m.p.z;m.p.set(sx*r-cx*ox,y,cx*r+sx*ox);m.s=s;m.vx+=(((m.p.x-px)*-cx+(m.p.z-pz)*sx)-m.vx)*.2;m.mv=Math.hypot(m.p.x-px,m.p.z-pz);
    const c=proj(v.set(m.p.x,y+hh*.52,m.p.z).clone(),{}),d=wrap(Math.atan2(m.p.x,-m.p.z)/D2-h);if(Math.abs(d)>80){c.x=d<0?-400:W+400;c.y=H/2;c.d=D}
@@ -309,8 +309,7 @@ export function battle(cv){const st=stage(cv),{S,C,R,rig}=st;let W=1,H=1,f=1,vf=
   // 쓰러짐: 넘어짐, 터짐, 흩날림, 흡수
   die(e,fin,d){const m=L.get(e);if(!m||!m.o)return;L.delete(e);m.o.root.visible=true;dead.push({o:m.o,m,e,mat:m.mat,fin,d,t:0,T:e.boss?1.5:.95,p:m.p.clone(),s:m.s,b:0})},
   // 내가 쏜 것
-  shoot(k,cols){rec=0;orbM.color.set(cols[0]);nz.color.set(cols[0]);nz.intensity=9;if(gOK){tip.getWorldPosition(v2);const p=v2.clone();spark(p,new V(),cols[0],.5,.11);for(let i=0;i<4;i++)spark(p,new V(rnd(-1,1),rnd(-.4,1),rnd(-1,1)),cols[i%2],.06,.22,2)}},
-  fly(k,sx,sy,tx,ty,Tm,arc,cols,done,now){let d=9;for(const m of L.values()){if(!m.p)continue;const q=Math.hypot(m.e.sx-tx,m.e.sy-ty);if(q<m.e.size*.55)d=Math.min(d,Math.hypot(m.p.x,m.p.z)-m.s*.3)}const from=gOK&&Math.hypot(sx-W/2,sy-H)<H*.6?(tip.getWorldPosition(v2),v2.clone()):un(sx,sy,3),to=un(tx,ty,Math.max(1.2,d)),g=new T.Group();let o;
+  fly(k,sx,sy,tx,ty,Tm,arc,cols,done,now){let d=9;for(const m of L.values()){if(!m.p)continue;const q=Math.hypot(m.e.sx-tx,m.e.sy-ty);if(q<m.e.size*.55)d=Math.min(d,Math.hypot(m.p.x,m.p.z)-m.s*.3)}const from=un(sx,sy,3),to=un(tx,ty,Math.max(1.2,d)),g=new T.Group();let o;
    const glos=c=>new T.MeshStandardMaterial({color:c,roughness:.12,metalness:.05,emissive:c,emissiveIntensity:.35});
    if(k==='fire'){o=new T.Mesh(new T.IcosahedronGeometry(.1,2),new T.MeshBasicMaterial({color:'#ffd860'}));const q=flame(.3);q.position.y=-.07;g.add(o,q)}
    else if(k==='ice'){o=new T.Mesh(new T.OctahedronGeometry(.13,0),glos('#8fe0ff'));o.scale.set(.75,.75,1.9);g.add(o);for(const a of[0,2.1,4.2]){const c=new T.Mesh(new T.OctahedronGeometry(.055),glos('#d8f6ff'));c.position.set(Math.cos(a)*.12,Math.sin(a)*.12,.12);c.scale.z=1.8;g.add(c)}}
@@ -327,7 +326,7 @@ export function battle(cv){const st=stage(cv),{S,C,R,rig}=st;let W=1,H=1,f=1,vf=
     o.root.position.copy(m.p);o.root.scale.setScalar(s);
     if(!fz||!a.ready){
      const side=dt>0?m.vx/(60*dt):0;
-     const want=Math.atan2(-m.p.x,-m.p.z)+clamp(-side*9,-.6,.6)*(e.wind||e.lunge?0:amp);
+     const ps=POSE[e.m.id]||[0,0],fr=e.wind||e.lunge||e.face==='atk'?0:1;const want=Math.atan2(-m.p.x,-m.p.z)+ps[0]*fr+clamp(-side*9,-.6,.6)*(e.wind||e.lunge?0:amp);
      const delta=Math.atan2(Math.sin(want-m.face),Math.cos(want-m.face));
      m.face+=a.ready?clamp(delta*(1-Math.exp(-34*dt)),-7*dt,7*dt):delta;
      o.root.rotation.y=m.face;a.ready=true;
@@ -346,6 +345,7 @@ export function battle(cv){const st=stage(cv),{S,C,R,rig}=st;let W=1,H=1,f=1,vf=
     a.walk=dt>0?ease(.06,.46,m.mv/dt):a.walk||0;a.up=e.up;
     a.frozen=fz;a.slow=e.slow>now;a.flash=m.fl*m.fl;
     a.rage=e.raged||(e.boss&&e.hp<e.max*.5);a.sleep=e.sleep||e.stun>now;
+    {const g=POSE[e.m.id]||[0,0],q=e.wind||e.lunge||e.face==='atk'?0:1;a.look=mix(a.look||0,-g[0]*q*.62,1-Math.exp(-9*dt));a.up3=g[1]}
     o.update(a);
     const air=m.p.y,ss=s*o.W*1.18/(1+air*.35);o.sh.position.set(m.p.x,.02,m.p.z);o.sh.scale.set(ss,1,ss*.8);o.sh.rotation.y=m.face;o.sh.material.opacity=(1/(1+air*.9))*(o.root.visible?1:.2)*(m.dn>.5?0:1);
     if(e.burn>now&&Math.random()<dt*22)spark(v.set(m.p.x+rnd(-.3,.3)*s,m.p.y+rnd(.1,.9)*s,m.p.z+.2).clone(),new V(rnd(-.2,.2),1.2,0),Math.random()<.5?'#ff7a1e':'#ffc83a',.2,.5)}
@@ -363,7 +363,7 @@ export function battle(cv){const st=stage(cv),{S,C,R,rig}=st;let W=1,H=1,f=1,vf=
      if(p.kind==='ram')rx+=.32*pulse(u,.22,.54);
      y=q.p.y*(1-air*air)+s*p.lift*amp*(4*air*(1-air)+.21*bounce);
      sy=1-p.soft*amp*(.14*slam+.09*pop);bk=amp*ease(0,land,u)*.9;
-     if(u>=land&&!q.b){q.b=1;burst(v.set(q.p.x,.1,q.p.z).clone(),['#6b5a5e','#a08c86','#3a2c32'],10,1.6,.06*s);shake=Math.min(1,shake+(q.e.boss?.9:.15))}
+     if(u>=land&&!q.b){q.b=1;(o.b.body||o.root).getWorldPosition(v);burst(v.setY(.1).clone(),['#6b5a5e','#a08c86','#3a2c32'],10,1.6,.06*s);shake=Math.min(1,shake+(q.e.boss?.9:.15))}
      sc=1-ease(.86,1,u)
     }
     else if(q.fin==='터짐'){const a=u<.42?u/.42:1;sc=a<1?1+.34*Math.sin(a*PI*2.5)*a+a*.22:0;sy=a<1?1-.22*Math.sin(a*PI*2.5):1;if(a>=1&&!q.b){q.b=1;v.set(q.p.x,q.p.y+s*.5,q.p.z);burst(v.clone(),COL[q.mat]||COL.불,20,3.1,.085*s);ringAt(v.clone(),'#fff0c0',1.1*s);for(let i=0;i<14;i++)spark(v.clone(),new V(rnd(-3,3),rnd(-1,4),rnd(-3,3)),(COL[q.mat]||COL.불)[i%2],.2,.5,4)}}
@@ -379,10 +379,10 @@ export function battle(cv){const st=stage(cv),{S,C,R,rig}=st;let W=1,H=1,f=1,vf=
     o.pose.rotation.set(rx,0,rz);
     o.pose.position.set(d*amp*(.09*pop+.13*ease(0,.5,u)),Math.abs(Math.sin(rx))*.22+Math.abs(Math.sin(rz))*.3+Math.max(0,-Math.cos(rx))*o.H*.9,0);
     o.root.scale.setScalar(Math.max(.001,s*sc));o.pose.scale.set(1,sy,1);
-    const a=o.frame;a.t=t;a.dt=dt;a.dead=true;a.death=u;a.hurt=true;a.dir=d;
+    const a=o.frame;a.t=t;a.dt=dt;a.dead=true;a.death=u;a.look=a.up3=0;a.hurt=true;a.dir=d;
     a.hit=!q.started;q.started=true;a.frozen=a.sleep=a.wind=a.atk=a.fly=a.slow=a.rage=false;
     a.charge=null;a.walk=0;a.flash=u<.07?.4:0;a.calm=api.calm;o.update(a);
-    o.sh.position.set(o.root.position.x,.02,o.root.position.z);o.sh.scale.setScalar(s*o.W*1.15*Math.max(.001,sc));o.sh.material.opacity=.9*(1-ease(.8,1,u));
+    (o.b.body||o.root).getWorldPosition(v);o.sh.position.set(v.x,.02,v.z);o.sh.scale.setScalar(s*o.W*1.15*Math.max(.001,sc));o.sh.material.opacity=.9*(1-ease(.8,1,u));
     if(u>=1-1e-9){o.dispose();dead[i]=dead[dead.length-1];dead.pop()}
    }
    for(const [s,o] of shots){if(!o.seen){o.g.removeFromParent();shots.delete(s)}o.seen=0}
@@ -390,14 +390,6 @@ export function battle(cv){const st=stage(cv),{S,C,R,rig}=st;let W=1,H=1,f=1,vf=
    for(let i=0;i<CN;i++){const c=cs[i];if(!c)continue;c.l-=dt;if(c.l<=0){cg.setMatrixAt(i,HID);cs[i]=null;continue}c.v.y-=8.5*dt;c.p.addScaledVector(c.v,dt);if(c.p.y<c.s*.6){c.p.y=c.s*.6;c.v.y*=-.42;c.v.x*=.7;c.v.z*=.7;c.w*=.7}c.r+=c.w*dt;const k=c.s*Math.min(1,c.l/c.L*3);M4.compose(c.p,Q.setFromEuler(EU.set(c.r,c.r*.7,0)),SC.set(k,k*.8,k));cg.setMatrixAt(i,M4)}cg.instanceMatrix.needsUpdate=true;
    for(let i=0;i<GN;i++){const c=gl[i];if(!c){gs[i]=0;continue}c.l-=dt;if(c.l<=0){gl[i]=null;gs[i]=0;continue}c.v.y-=c.g*dt;c.p.addScaledVector(c.v,dt);const k=c.l/c.L;c.p.toArray(gp,i*3);gc[i*3]=c.c.r*k;gc[i*3+1]=c.c.g*k;gc[i*3+2]=c.c.b*k;gs[i]=c.s*(.6+.4*k)}for(const n of['position','color','s'])gG.attributes[n].needsUpdate=true;
    for(const r of rings.slice()){r.t+=dt*3.4;if(r.t>=1){r.m.removeFromParent();r.m.material.dispose();rings.splice(rings.indexOf(r),1);continue}r.m.scale.setScalar(r.s*(.25+1.1*Math.sqrt(r.t)));r.m.material.opacity=(1-r.t)*(1-r.t)*.75}
-   // 손이 먼저 밀리고 총구가 뒤따라 복귀
-   rec=Math.min(1,rec+dt);nz.intensity*=Math.pow(1e-6,dt);
-   const gx=gun.userData,kick=pulse(rec,.036,.155)-.15*pulse(rec-.13,.062,.18);
-   const rise=pulse(rec,.06,.19)-.18*pulse(rec-.16,.07,.19);
-   const lag=wrap(h-(api.h0??h)),sway=clamp(-lag*.004,-.05,.05);
-   api.h0=(api.h0??h)+lag*(1-Math.exp(-9*dt));
-   gun.position.set(gx.x+amp*(Math.sin(t*1.1)*.006+sway),gx.y+amp*(Math.sin(t*2.2)*.007+.024*rise)-(info.hide?.9:0),gx.z+amp*kick*.125);
-   gun.rotation.set(.06+amp*rise*.19,.2+amp*(sway*.65-kick*.035),amp*(rise*.054-sway));
    st.render(t)}};
  let rb;function rockBall(){if(!rb){rb=new T.IcosahedronGeometry(1,2);const p=rb.attributes.position;for(let i=0;i<p.count;i++){const x=p.getX(i),y=p.getY(i),z=p.getZ(i),k=1+.13*Math.sin(x*5+y*3)*Math.sin(z*4+x*2);p.setXYZ(i,x*k,y*k,z*k)}rb.computeVertexNormals()}return rb}
  let hm;function hardM(){if(!hm){hm=new T.MeshStandardMaterial({color:0x2a1c20,roughness:.8,emissive:0xff5a12,emissiveIntensity:1.4,emissiveMap:null});const c=document.createElement('canvas');c.width=c.height=256;const g=c.getContext('2d');g.fillStyle='#000';g.fillRect(0,0,256,256);g.strokeStyle='#fff';for(let i=0;i<16;i++){g.lineWidth=rnd(4,10);g.beginPath();let x=rnd(0,256),y=rnd(0,256);g.moveTo(x,y);for(let k=0;k<4;k++)g.lineTo(x+=rnd(-60,60),y+=rnd(-60,60));g.stroke()}hm.emissiveMap=new T.CanvasTexture(c)}return hm}

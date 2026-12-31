@@ -32,10 +32,10 @@ def c18(P,N):
     c,e=L['col'](P,N);b=ss(.1,.55,-N[:,1]+.75*N[:,2]*(P[:,1]<.42))*ss(.02,.1,.2-abs(P[:,0]))*(P[:,1]<.5);return c*(1-b[:,None])+(be+(be2-be)*ss(.1,.4,P[:,1])[:,None])*b[:,None],e*(1-b)+.35*b
 m.add(chain([(0,.33,.06),(0,.32,-.32)],[.2,.17]),c18,disp=L['disp'])
 def h18(P,N):
-    c,e=L['col'](P,N);b=ss(-.01,.02,.5-P[:,1]+.9*P[:,0]**2)*ss(.1,.22,P[:,2]);return c*(1-b[:,None])+(hexc('#ffae68'))*b[:,None],e*(1-b)
-m.add(ell((0,.57,.2),(.32,.215,.27)),h18,'head',.08,disp=lambda P:L['disp'](P)*(1-.6*ss(.25,.4,P[:,2])));m.add(ell((0,.5,.36),(.25,.12,.18)),h18,'head',.08)
+    c,e=L['col'](P,N);q=ss(.12,.26,P[:,2]);c=c*(1-q[:,None])+(hexc('#5f4d52')*(1+.12*fbm(P,10))[:,None])*q[:,None];e=e*(1-q);b=ss(-.01,.02,.5-P[:,1]+.9*P[:,0]**2)*ss(.1,.22,P[:,2]);return c*(1-b[:,None])+(hexc('#ffae68'))*b[:,None],e*(1-b)
+m.add(ell((0,.57,.2),(.32,.215,.27)),h18,'head',.08,disp=lambda P:L['disp'](P)*(1-ss(.12,.28,P[:,2])));m.add(ell((0,.5,.36),(.25,.12,.18)),h18,'head',.08)
 m.add(chain([(-.24,.545,.43),(-.12,.482,.53),(0,.468,.56),(.12,.482,.53),(.24,.545,.43)],[.013,.017,.017,.017,.013]),'#3a1414','head',.012,cut=True)
-m.sym(lambda s:cone((s*.07,.69,.42),(s*.25,.745,.33),.036,.036),L['col'],'head',k=.045,disp=lambda P:.004*fbm(P,15))
+m.sym(lambda s:cone((s*.08,.725,.42),(s*.27,.8,.31),.024,.03),'#4b3b41','head',k=.03)
 for z,y,q in((.12,.79,.085),(-.02,.74,.09),(-.17,.55,.085),(-.31,.5,.07)):
     for s in(-1,1):m.add(box((s*.085,y,z),(q*.8,q*.95,q*.8),.035,rotm(-20,25*s,-18*s)),'#5d4b4e','head' if z>-.1 else 'body',.035,disp=lambda P:.008*fbm(P,12))
 m.add(chain([(0,.3,-.38),(0,.24,-.58),(.08,.3,-.7),(.13,.44,-.7)],[.15,.12,.11,.09]),L['col'],'tail',.07,disp=L['disp']);m.add(ell((.11,.52,-.67),(.11,.1,.11)),L['col'],'tail',.04,disp=L['disp'])
@@ -43,7 +43,7 @@ for s,t in((1,'R'),(-1,'L')):
     for n,z in(('arm',.14),('leg',-.3)):
         m.add(chain([(s*.19,.3,z),(s*.28,.17,z+.03),(s*.28,.07,z+.07)],[.115,.095,.085]),L['col'],n+t,.05,disp=L['disp'])
         for a in(-.065,0,.065):m.add(ell((s*.285+a,.042,z+.165-abs(a)*.4),(.04,.042,.05)),'#ff9128','%s%s'%(n,t),.02,emi=.3)
-m.eyes=[dict(p=[s*.175,.615,.35],r=.118,iris='#ffb52e',iris2='#d8330a',sclera='#ffcf6a',bone='head',dir=[s*.2,-.02,1],lid='#43353a',brow=.27) for s in(1,-1)];m.x=[]
+m.eyes=[dict(p=[s*.165,.63,.36],r=.138,iris='#ff8a1e',iris2='#c22a08',sclera='#ffd98a',bone='head',dir=[s*.16,-.02,1],lid='#5a484d',brow=.34) for s in(1,-1)];m.x=[]
 bake(18,m,cell=.0125,hi=(.8,1.1,.8),lo=(-.8,-.05,-1))
 # 7 탄빵괴물
 m=Mob('탄빵괴물',{'root':(v(0,0,0),None),'body':(v(0,.2,0),'root'),'head':(v(0,.5,0),'body'),'armR':(v(.34,.5,0),'body'),'armL':(v(-.34,.5,0),'body'),'legR':(v(.15,.2,0),'root'),'legL':(v(-.15,.2,0),'root')})
@@ -117,7 +117,7 @@ m.eyes=[dict(p=[s*.11,.485,.595],r=.108,iris='#8a4a1c',iris2='#3a1a08',bone='hea
 bake(19,m,cell=.0125,hi=(.8,1.2,.9))
 # 28 장판두더지 (땅에서 솟음: 아래는 땅속)
 m=Mob('장판두더지',{'root':(v(0,0,0),None),'body':(v(0,.1,0),'root'),'head':(v(0,.45,0),'body'),'armR':(v(.3,.2,.1),'body'),'armL':(v(-.3,.2,.1),'body')})
-F=fur('#74452f','#b0714c');F2=fur('#dcb58c','#f3d9b4')
+F=fur('#6f4533','#8a5a42',amp=.002);F2=fur('#e2c09a','#f0d8b6',amp=.0015)
 def mole(P,N):
     a=F['col'](P,N);b=F2['col'](P,N);w=ss(.2,.3,P[:,2])*(ss(0,.05,.18-np.hypot(P[:,0]*.8,(P[:,1]-.42)*1.15))+ss(0,.06,.13-abs(P[:,0]))*(P[:,1]<.36));w=np.clip(w,0,1)[:,None];return a*(1-w)+b*w
 m.add(ell((0,.24,0),(.43,.44,.35)),mole,'body',disp=F['disp']);m.add(ell((0,.57,.02),(.34,.29,.28)),mole,'head',.1,disp=F['disp']);m.sym(lambda s:ell((s*.105,.45,.26),(.13,.095,.1)),mole,'head',k=.04,disp=F2['disp'])
@@ -142,7 +142,7 @@ m.add(cone((0,.7,-.22),(0,.98,-.24),.27,.12),vol,'body',.08,disp=L['disp']);m.ad
 m.add(ell((0,.6,.36),(.24,.2,.24)),L['col'],'head',.08,disp=L['disp']);m.add(ell((0,.53,.56),(.19,.125,.17)),L['col'],'head',.08,disp=lambda P:.6*L['disp'](P));m.add(ell((0,.42,.5),(.18,.07,.19)),'#8f5a48','jaw',.02)
 m.add(ell((0,.465,.6),(.16,.03,.14)),'#5a0f10','head',.02,cut=True)
 hn=lambda P,N:(hexc('#d8340c')+(hexc('#ffb02e')-hexc('#d8340c'))*ss(.66,.95,P[:,1])[:,None],1.*np.ones(len(P)))
-m.add(chain([(0,.62,.62),(0,.74,.69),(0,.87,.69),(0,.99,.63)],[.085,.066,.042,.01]),hn,'head',.03,disp=lambda P:.006*fbm(P,16))
+m.add(chain([(0,.62,.66),(0,.68,.74),(0,.745,.77),(0,.81,.76)],[.058,.044,.027,.007]),hn,'head',.03,disp=lambda P:.006*fbm(P,16))
 for s,t in((1,'R'),(-1,'L')):
     m.sym(lambda q:cone((q*.05,.735,.56),(q*.25,.83,.42),.042,.052),L['col'],'head',k=.02) if s==1 else None
     m.add(cone((s*.19,.74,.27),(s*.29,.9,.2),.06,.015),L['col'],'head',.03);m.add(ell((s*.075,.56,.725),(.022,.018,.02)),'#1c1014','head',.01,cut=True)
@@ -154,7 +154,7 @@ for s,t in((1,'R'),(-1,'L')):
     for p,q,n in(((s*.46,.74,.07),(s*.56,.83,.05),'arm'),((s*.52,.36,.14),(s*.61,.4,.14),'arm'),((s*.36,.62,-.4),(s*.45,.7,-.43),'body')):m.add(cone(p,q,.08,.014),lambda P,N:(hexc('#e8401c')+(hexc('#ff9a3c')-hexc('#e8401c'))*np.clip(N[:,1],0,1)[:,None],.25*np.ones(len(P))),n+t if n=='arm' else n,.015)
     for y,z,q in((.93,.02,.06),(.86,.16,.055)):m.add(cone((s*.12,y-.08,z),(s*.17,y+.06,z-.05),q,.01),'#54464c','body',.02)
 for x,y in((-.07,.33),(.05,.3),(.11,.35)):m.add(chain([(x,.45,.66),(x,y,.665)],[.016,.01]),lambda P,N:(np.tile(hexc('#ff7a1a'),(len(P),1)),np.ones(len(P))),'jaw',.02);m.add(ell((x,y,.665),.017),lambda P,N:(np.tile(hexc('#ffc03a'),(len(P),1)),np.ones(len(P))),'jaw',.01)
-m.eyes=[dict(p=[s*.15,.69,.495],r=.07,iris='#ffe27a',iris2='#ff6a08',sclera='#ff8a14',bone='head',dir=[s*.25,-.02,1],lid='#3a2f36',brow=.6,glow=1) for s in(1,-1)];m.x=[dict(t='fire',p=[0,.78,.72],s=.6,bone='head'),dict(t='fire',p=[0,1.0,-.24],s=.2,bone='body'),dict(t='smoke',p=[0,1.15,-.24],s=.9,bone='body',c='#3a2f38')]
+m.eyes=[dict(p=[s*.15,.7,.5],r=.09,iris='#ffe27a',iris2='#ff6a08',sclera='#ff8a14',bone='head',dir=[s*.25,-.02,1],lid='#3a2f36',brow=.6,glow=1) for s in(1,-1)];m.x=[dict(t='fire',p=[0,.8,.4],s=.52,bone='head'),dict(t='fire',p=[0,1.0,-.24],s=.2,bone='body'),dict(t='smoke',p=[0,1.15,-.24],s=.9,bone='body',c='#3a2f38')]
 bake(110,m,cell=.0145,lo=(-.9,-.05,-.95),hi=(.9,1.35,1))
 # 900 손에 든 장난감 총(앞이 -z)
 m=Mob('장난감 총',{'root':(v(0,0,0),None),'body':(v(0,.5,0),'root')})
