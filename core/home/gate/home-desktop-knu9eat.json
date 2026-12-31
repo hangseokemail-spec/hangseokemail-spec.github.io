@@ -1,7 +1,7 @@
 {
- "at": "2026-12-31T17:34:55+09:00",
- "run": "1fea73ac-1798706095",
- "sha": "1fea73ac886a",
+ "at": "2026-12-31T22:29:07+09:00",
+ "run": "264d68e9-1798723747",
+ "sha": "264d68e9e3bb",
  "by": "home-desktop-knu9eat",
  "lane": "fast",
  "lane_apps": [
@@ -28,11 +28,12 @@
  "claimed": true,
  "ok": true,
  "end": true,
- "sec": 46,
+ "sec": 199,
  "lines": [
-  "17:35 CPU 35.9% · 남은 메모리 15.1GB · 그래픽 3% · 그 밖 27% · python 4% · chrome 2% · claude 1%",
-  "daily chromium: 끝 코드 0 · 15초",
-  "daily webkit: 끝 코드 0 · 16초",
+  "22:29 CPU 100.0% · 남은 메모리 10.5GB · 그래픽 19% · blender 47% · chrome 30% · 그 밖 14% · node 3% · git 0%",
+  "22:31 CPU 100.0% · 남은 메모리 9.3GB · 그래픽 2% · blender 60% · 그 밖 11% · chrome 9% · claude 2% · codex 1%",
+  "daily chromium: 끝 코드 0 · 22초",
+  "daily webkit: 끝 코드 0 · 28초",
   "daily 적음: daily 통과\ndaily 새 판을 통과한 판으로 삼음"
  ]
 }

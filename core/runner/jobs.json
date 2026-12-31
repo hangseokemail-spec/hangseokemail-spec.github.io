@@ -14,6 +14,177 @@
  ],
  "jobs": [
   {
+   "name": "bank-take",
+   "label": "석스뱅크에 넣기",
+   "lane": "signal",
+   "priority": 8,
+   "nice": 19,
+   "repo": "seoks-ledger",
+   "own_clone": "late",
+   "own_clone_why": "파일을 옮기는 동안 공용 사본을 쥐지 않게",
+   "where": "server",
+   "where_why": "드라이브 연결(rclone seoks-drive:)이 서버에만",
+   "env": [
+    "GITHUB_TOKEN"
+   ],
+   "cron": [
+    "*/10 * * * *"
+   ],
+   "late_ok_min": 10,
+   "not_during": [
+    [
+     "04:00",
+     "08:45"
+    ],
+    [
+     "20:40",
+     "21:25"
+    ]
+   ],
+   "skip_if": "python3 \"$RUNNER_HUB/core/storage/bank.py\" idle --ledger .",
+   "skip_on": [
+    "cron"
+   ],
+   "watch": [
+    {
+     "repo": "hangseokemail-spec.github.io",
+     "paths": [
+      "core/runner/kick/bank-take.txt"
+     ]
+    }
+   ],
+   "cmd": [
+    "python3 \"$RUNNER_HUB/core/storage/bank.py\" take --ledger ."
+   ],
+   "commit": {
+    "paths": [
+     "bank"
+    ],
+    "message": "석스뱅크에 넣음 {kst_date} {kst_hm}(서버 bank-take)",
+    "always": true
+   },
+   "timeout_min": 40,
+   "mem_mb": 95,
+   "mem_src": "추정(표준 라이브러리와 rclone 세 줄기, 파일은 45MB씩)",
+   "settle": {
+    "skip": "파일 옮기기, 굳는 시각 점검 밖"
+   },
+   "note": "12/31 21:24 석스님 \"지금 내가 생성하고 수집하고 모으는 모든 데이터는 석스 뱅크에 체계적으로 잘 모아놓고 있지?\": 클라우드의 프로젝트 폴더와 서버에서 만든 파일을 드라이브 AI/원장 보관/만든 자료로. 새것이 없으면 바로 끝남. 규칙 core/storage/README.md"
+  },
+  {
+   "name": "bank-board",
+   "label": "석스뱅크 목록",
+   "lane": "signal",
+   "priority": 7,
+   "nice": 19,
+   "repo": "seoks-ledger",
+   "own_clone": "late",
+   "own_clone_why": "드라이브를 세는 동안 공용 사본을 쥐지 않게",
+   "where": "server",
+   "where_why": "드라이브 연결(rclone seoks-drive:)이 서버에만",
+   "env": [
+    "GITHUB_TOKEN"
+   ],
+   "env_opt": [
+    "TELEGRAM_BOT_TOKEN",
+    "TELEGRAM_CHAT_ID"
+   ],
+   "cron": [
+    "35 0 * * *",
+    "5 9 * * *"
+   ],
+   "daily": false,
+   "late_ok_min": 300,
+   "not_during": [
+    [
+     "04:00",
+     "08:45"
+    ],
+    [
+     "20:40",
+     "21:25"
+    ]
+   ],
+   "watch": [
+    {
+     "repo": "hangseokemail-spec.github.io",
+     "paths": [
+      "core/runner/kick/bank-board.txt"
+     ]
+    }
+   ],
+   "cmd": [
+    "python3 \"$RUNNER_HUB/core/storage/bank.py\" board --ledger ."
+   ],
+   "commit": {
+    "paths": [
+     "bank"
+    ],
+    "message": "석스뱅크 목록 {kst_date} {kst_hm}(서버 bank-board)",
+    "always": true
+   },
+   "timeout_min": 45,
+   "mem_mb": 150,
+   "mem_src": "추정(드라이브 파일 이름 몇만 줄)",
+   "settle": {
+    "skip": "목록 만들기, 굳는 시각 점검 밖"
+   },
+   "note": "12/31 21:27 석스님 \"목록을 만들고 그게 뭔지 모을때 바로 써두면 다시 읽을 필요 없지..가져다 쓰기도 편하고\": 드라이브 시트 「석스뱅크 목록」을 새로 쓰고, 갈래마다 마지막 날짜를 재서 이틀 이어 늦으면 알림. AI를 부르지 않음"
+  },
+  {
+   "name": "bank-save",
+   "label": "서버 자료를 석스뱅크로",
+   "lane": "slow",
+   "priority": 4,
+   "nice": 19,
+   "heavy": true,
+   "repo": "seoks-ledger",
+   "own_clone": "late",
+   "own_clone_why": "오래 걸리는 올리기라 공용 사본을 쥐지 않게",
+   "where": "server",
+   "where_why": "서버에만 있는 자료",
+   "cron": [
+    "20 13 * * 0"
+   ],
+   "daily": true,
+   "late_ok_min": 600,
+   "not_during": [
+    [
+     "04:00",
+     "08:45"
+    ],
+    [
+     "20:40",
+     "21:25"
+    ]
+   ],
+   "watch": [
+    {
+     "repo": "hangseokemail-spec.github.io",
+     "paths": [
+      "core/runner/kick/bank-save.txt"
+     ]
+    }
+   ],
+   "cmd": [
+    "python3 \"$RUNNER_HUB/core/storage/bank.py\" save --ledger ."
+   ],
+   "commit": {
+    "paths": [
+     "bank"
+    ],
+    "message": "서버 자료를 석스뱅크로 {kst_date} {kst_hm}(서버 bank-save)",
+    "always": true
+   },
+   "timeout_min": 60,
+   "mem_mb": 110,
+   "mem_src": "추정(흘려보내기라 파일을 쌓지 않음)",
+   "settle": {
+    "skip": "보관, 굳는 시각 점검 밖"
+   },
+   "note": "12/31 21:24 석스님 말씀: 서버에만 있던 시세 등을 매주 통째로 드라이브 AI/원장 보관/서버 자료로. 지문이 맞아야 했다고 적음. 새로 받지 않고 있는 것만 옮김"
+  },
+  {
    "name": "share-board",
    "lane": "quick",
    "priority": 6,
@@ -522,8 +693,9 @@
     "3,6,12 21 * * *"
    ],
    "late_ok_min": 60,
+   "fail_is_late": true,
    "cmd": [
-    "D=$(TZ=Asia/Seoul date +%F); S=/var/lib/soje-daily/$D; [ -f $S/items.json ] || { echo 아직 없음; exit 0; }; mkdir -p daily/inbox/$D && cp -r $S/. daily/inbox/$D/ && echo 받음"
+    "D=$(TZ=Asia/Seoul date +%F); S=/var/lib/soje-daily/$D; [ -f $S/items.json ] || { [ $(TZ=Asia/Seoul date +%H%M) -lt 2112 ] && { echo 아직 없음; exit 0; }; echo 없음: 마지막 회차에도 소재가 오지 않음; exit 1; }; mkdir -p daily/inbox/$D && cp -r $S/. daily/inbox/$D/ && echo 받음"
    ],
    "commit": {
     "paths": [

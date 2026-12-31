@@ -1,0 +1,88 @@
+{
+ "id": "20261231-gpt-지침점검",
+ "to": "gpt",
+ "title": "지침과 공지 하루치 점검",
+ "model": "codex:gpt-6.2-sol",
+ "route": null,
+ "note": "계정 B: 모델 gpt-6.2-sol 실패(rc=1): mit. Upgrade to Pro (https://chatgpt.com/explore/pro), visit https://chatgpt.com/settings/usage to purchase more credits or try again at Jan 1st, 2027 12:40 AM.",
+ "job": "doc-watch",
+ "seat": "gpt",
+ "started": "2026-12-31T21:34:11+09:00",
+ "finished": "2026-12-31T21:34:48+09:00",
+ "where": "home-desktop-knu9eat",
+ "grounding": null,
+ "queries": null,
+ "result": {
+  "conflicts": [
+   {
+    "file": "CLAUDE.md",
+    "rule": "브리프는 12월 30일 22시 48분에 멈췄으며 새 지시가 있을 때까지 제작과 발행을 중단한다.",
+    "clash": "CLAUDE.md 같은 문단은 브리프를 계속 운영하는 네 앱에 넣고, '그 밖의 것은 켜지 않는다'는 문구는 core/ops/fin_stop/README.md의 12월 31일 재가동 내역과 충돌한다.",
+    "fix": "네 앱만 운영한다는 문구를 지우고 브리프 중단과 자료 수집 유지 원칙을 남긴 뒤, 가동 목록은 core/ops/fin_stop/README.md를 따르도록 한다."
+   },
+   {
+    "file": "core/ops/fin_stop/README.md",
+    "rule": "tech-watch는 매수·매도 신호를 기록하고 채점하며 결과를 화면에 내지 않는다.",
+    "clash": "tech/README.md는 tech-watch가 제공한 계획을 잠금이 풀린 기기에 먼저 표시한다고 적는다.",
+    "fix": "tech-watch 작업 설명에 잠금이 풀린 기기에서 /api/radar/plan의 계획을 표시하며 잠긴 기기에는 기존 차트만 표시한다고 명시한다."
+   },
+   {
+    "file": "core/notify/README.md",
+    "rule": "텔레그램 알림은 석스님과의 1대1 대화에만 보낸다.",
+    "clash": "같은 문서의 union-relay-find 재실행 안내는 중계 그룹·채널을 찾아 번호를 저장하고 시험 메시지를 보내는 절차를 남겨 둔다.",
+    "fix": "union-relay-find의 그룹·채널 시험 발송과 재실행 절차를 현행 안내에서 삭제한다."
+   },
+   {
+    "file": "core/ops/fin_stop/README.md",
+    "rule": "현재 가동 중인 작업은 문단에 열거한 예외만 AI를 호출한다.",
+    "clash": "같은 문서의 작업표에는 signal-ask와 finance-map-daily도 아스트라를 호출한다고 적혀 있다.",
+    "fix": "AI 호출 예외 목록에 signal-ask와 finance-map-daily를 추가하고 각 작업의 실행 조건은 표에서 확인하도록 한다."
+   },
+   {
+    "file": "core/ask/README.md",
+    "rule": "텔레그램에 즉시 알려야 하면 core/notify/out/에 승인 글을 쓴다.",
+    "clash": "core/notify/README.md는 승인실과 할 일 등록을 기본 경로로 두고, out/은 서버에 닿지 못할 때 쓰도록 한다.",
+    "fix": "4단계에 out/은 서버에 접속할 수 없을 때 쓰는 예비 경로라고 명시하고 승인 글의 필수 항목은 유지한다."
+   }
+  ],
+  "tidy": [
+   {
+    "file": "tools/GUIDE.md",
+    "what": "금융 탭의 현행 목록에 카드가 내려간 brief가 남아 있어 제목의 여섯 장과 목록의 일곱 항목이 어긋난다.",
+    "fix": "현행 목록에서 brief를 빼고 12월 30일 카드 내림 기록은 유지한다."
+   },
+   {
+    "file": "tools/GUIDE.md",
+    "what": "경로 점검에서 wealth/db를 찾지 못했다.",
+    "fix": "wealth/db 경로를 지우고 해당 자료가 비공개 장부에 있다는 설명을 남긴다."
+   },
+   {
+    "file": "core/map/README.md",
+    "what": "경로 점검에서 wealth/acct/log.jsonl과 wealth/bigview/view_log.jsonl을 찾지 못했다.",
+    "fix": "두 기록의 실제 위치를 확인해 경로를 고치고 확인할 수 없는 경로 표기는 삭제한다."
+   },
+   {
+    "file": "core/storage/README.md",
+    "what": "경로 점검에서 core/storage/hub_archive.jsonl을 찾지 못했다.",
+    "fix": "보관 기록의 생성 위치를 확인해 경로를 고치고 실행 시 생성되는 파일이면 생성 조건을 곁들인다."
+   },
+   {
+    "file": "core/ops/fin_stop/README.md",
+    "what": "finance-map-daily의 실행 간격을 '40분 안쪽'으로만 설명해 야간 휴지 시간이 빠졌다.",
+    "fix": "core/map/README.md에 맞춰 확인할 항목이 있을 때 40분 간격으로 실행하며 21시 30분부터 다음 날 8시 45분까지 쉰다고 적는다."
+   }
+  ],
+  "tests": [
+   {
+    "file": "core/tools/fin_stop.py",
+    "test_file": "core/tools/test_fin_stop.py",
+    "draft": "from pathlib import Path\nfrom tempfile import TemporaryDirectory\n\nfrom fin_stop import dump, load\n\n\nif __name__ == '__main__':\n    with TemporaryDirectory() as directory:\n        path = Path(directory) / 'state.json'\n        assert load(path, {'jobs': []}) == {'jobs': []}\n        expected = {'jobs': ['example']}\n        dump(path, expected)\n        assert load(path) == expected"
+   },
+   {
+    "file": "core/data/yf_est.py",
+    "test_file": "core/data/test_yf_est.py",
+    "draft": "import json\nfrom pathlib import Path\nfrom tempfile import TemporaryDirectory\n\nfrom yf_est import jsave\n\n\nif __name__ == '__main__':\n    with TemporaryDirectory() as directory:\n        path = Path(directory) / 'data.json'\n        expected = {'items': [1, None, '예시']}\n        jsave(path, expected)\n        assert json.loads(path.read_text(encoding='utf-8')) == expected"
+   }
+  ]
+ }
+}
