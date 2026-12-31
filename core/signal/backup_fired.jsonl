@@ -466,3 +466,4 @@
 {"rel": "core/signal/hq/inbox/20261231-0904-b-결과.md", "at": "2026-12-31T09:14:10+09:00", "app": "hq", "status": "fired", "http": 200}
 {"rel": "core/signal/hq/inbox/20261231-0947-b-결과.md", "at": "2026-12-31T09:54:05+09:00", "app": "hq", "status": "fired", "http": 200}
 {"rel": "core/signal/hq/inbox/20261231-1047-b-결과.md", "at": "2026-12-31T10:52:23+09:00", "app": "hq", "status": "fired", "http": 200}
+{"rel": "core/signal/hq/inbox/20261231-1120-자료실-줍기-멈춤.md", "at": "2026-12-31T11:26:23+09:00", "app": "hq", "status": "fired", "http": 200}
