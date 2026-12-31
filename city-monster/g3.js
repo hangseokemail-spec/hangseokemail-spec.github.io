@@ -296,7 +296,7 @@ const emG=new T.OctahedronGeometry(1,0);function embers(){const g=new T.Group(),
  g.userData.tick=t=>L.forEach(o=>{const[x,y,z,i]=o.userData;o.position.set(x,y+Math.sin(t*1.7+i*1.9)*.05,z);o.rotation.set(t*.5+i,t*.8+i*2,0)});return g}
 // 뿔 밑동의 한가운데
 function hornBase(g){const p=g.attributes.position,q=g.attributes.uv,c=new T.Vector3();let n=0;for(let i=0;i<p.count;i++){const x=q.getX(i),y=q.getY(i);if(x>.755&&x<.995&&y>.475&&y<.715&&p.getY(i)>1.4&&p.getY(i)<1.6){c.x+=p.getX(i);c.z+=p.getZ(i);n++}}return c.multiplyScalar(1/Math.max(1,n)).setY(1.44)}
-const STEP={18:.48,31:.59,27:.9,19:.28,7:.48,28:.3,110:.36,11:.31,8:.53,22:1.1,21:.9,30:.34,106:.34};
+const STEP={18:.48,31:.59,27:.9,19:.28,7:.48,28:.3,110:.36,11:.31,8:.53,22:1.1,21:.9,30:.48,106:.34};
 // 조각한 불(재질 이름 fire, UV v=밑동 0 ~ 끝 1): 끝으로 갈수록 흔들리고 결이 위로 흐른다
 function fireMat(u,A){const m=new T.ShaderMaterial({side:T.DoubleSide,uniforms:{uT,uN:uNoise,uD:u.uD,uI:u.uI,uF:u.uF,uA:{value:A}},vertexShader:`varying float h;varying vec3 vp,vn,ve;uniform float uT,uD,uA;
 #include <common>
