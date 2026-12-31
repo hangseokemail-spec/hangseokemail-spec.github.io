@@ -46,7 +46,7 @@ svg .bar{fill:var(--bar)}svg .bar.on{fill:var(--primary)}
 .lead:hover h2{text-decoration:underline;text-decoration-thickness:3px;text-underline-offset:.16em;text-decoration-color:var(--primary)}
 
 /* 그림이 무엇을 재는지 그림 바로 위에 적는다 */
-.gf{display:grid;grid-template-rows:auto minmax(0,1fr);min-width:0;min-height:0;margin-top:calc(14px*var(--u))}.gf .pic{grid-row:2;margin-top:calc(6px*var(--u))}.ft{font-size:max(14px,calc(15px*var(--u)));line-height:1.4;color:var(--ink-2)}
+.gf{display:grid;grid-template-rows:auto minmax(0,1fr);min-width:0;min-height:0;margin-top:calc(14px*var(--u))}.gf .pic{grid-row:2;margin-top:calc(6px*var(--u))}.ft{font-size:max(14px,calc(15px*var(--u)));line-height:1.4;color:var(--ink-2);text-wrap:balance}
 
 /* 긴 글: 머리와 왼쪽 단은 제자리에 있고 글만 내려간다 */
 .long #app{height:auto;min-height:100dvh}
