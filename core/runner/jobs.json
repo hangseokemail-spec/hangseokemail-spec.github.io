@@ -1941,17 +1941,33 @@
    ],
    "late_ok_min": 300,
    "timeout_min": 10,
-   "cmd": [
-    "python3 tech/engine.py build"
+   "checkouts": [
+    {
+     "repo": "seoks-ledger",
+     "link": "{tmp}/ledger",
+     "own": "signal",
+     "keep_local": true
+    }
    ],
-   "commit": {
-    "paths": [
-     "tech/data"
-    ],
-    "message": "기술적 분석: 매일 갱신 {utc}"
-   },
-   "mem_mb": 130,
-   "mem_src": "잼(클라우드 124MB, 7초)",
+   "cmd": [
+    "python3 tech/engine.py build",
+    "unset ALPACA_API_KEY_ID ALPACA_API_SECRET",
+    "cd \"$RUNNER_TMP/ledger/future/signal\"",
+    "python3 -B -m live.daily"
+   ],
+   "commit": [
+    {
+     "paths": ["tech/data"],
+     "message": "기술적 분석: 매일 갱신 {utc}"
+    },
+    {
+     "checkout": "{tmp}/ledger",
+     "paths": ["future/signal/live/book"],
+     "message": "연습 후보와 채점 기록 {utc}"
+    }
+   ],
+   "mem_mb": 190,
+   "mem_src": "연습 지표는 32종목씩 계산. 가짜 4300일 503종목 지표 약 150MiB(윈도우). 서버 첫 회차에 장부 포함 확인",
    "est_min": 1,
    "priority": 7,
    "settle": {
@@ -1959,7 +1975,7 @@
      "us_equity"
     ]
    },
-   "note": "기술적 분석(tech/) 매일 갱신. 석스님 12/29 09:04 \"기술적 분석도 만들어줘\". 실적 레이더와 TOP100 명단 137곳과 지수 둘만 셈함. prices-daily가 꺼져 있어도 돈다. 이미 셈한 날의 예비 회차는 바로 끝남. 마지막 종가를 알파카와 견주어 0.3% 넘게 다른 회사는 앞 값을 두고 tech/data/index.json의 check에 까닭을 적음(12/29). 손 실행 core/runner/kick/tech-build.txt"
+   "note": "기술적 분석 차트를 갱신하고 비공개 장부의 시작일이 있으면 연습 후보와 채점을 잇는다. 차트가 이미 완성된 회차에도 채점은 확인한다. 손 실행 core/runner/kick/tech-build.txt"
   },
   {
    "name": "ta-build",

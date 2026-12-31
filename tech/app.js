@@ -66,14 +66,23 @@
     $('#list').innerHTML = hit.map(r => `<li><button type="button" data-t="${esc(r.t)}" aria-current="${cur?.t === r.t}"><span class="n">${esc(LIST[r.t] || r.n)}${r.n === r.t ? '' : `<small>${esc(r.t)}</small>`}</span><span class="p">${usd(r.px)} <span class="${cl(r.chg)}">${sg(r.chg)}</span></span><span class="s">${SIDE[r.rib.slice(-1)] || ''}${r.asof === IX.asof ? '' : ' · ' + day(r.asof)}</span>${ribbon(r.rib)}</button></li>`).join('') || '<li class="none">이름이나 티커를 다시 확인해 주세요.</li>';
   }
 
-  async function show(t) {
+  let practiceChart = false;
+  async function show(t, practice = false) {
+    if (practice) practiceChart = true;
     const me = ++seq;
     let o;
-    try { const r = await fetch(`data/t/${encodeURIComponent(t)}.json?v=${encodeURIComponent(IX.made)}`); if (!r.ok) throw 0; o = await r.json() }
+    try {
+      const r = await fetch(`data/t/${encodeURIComponent(t)}.json?v=${encodeURIComponent(IX.made)}`,
+        practice ? {cache:'no-store'} : {});
+      if (!r.ok) throw 0;
+      o = await r.json();
+    }
     catch { if (me === seq) $('#main').innerHTML = '<p class="load">이 회사의 자료를 받지 못했습니다. 잠시 뒤 다시 눌러 주세요.</p>'; return }
     if (me !== seq) return;
-    unpack(o.d); unpack(o.w); cur = o; at = null; keep('last', t); choose(false);
-    document.title = o.n + ' ' + title;
+    practiceChart = practice;
+    unpack(o.d); unpack(o.w); cur = o; at = null; choose(false);
+    if (!practice) keep('last', t);
+    document.title = practice ? title : o.n + ' ' + title;
     page(); side();
     const on = $('#list [aria-current=true]'); if (on && on.offsetParent) { const L = $('#list'), y = on.offsetTop - L.offsetTop; if (y < L.scrollTop || y + on.offsetHeight > L.scrollTop + L.clientHeight) { const b = on.parentNode.previousElementSibling; L.scrollTop = b ? b.offsetTop - L.offsetTop : 0 } }
   }
@@ -96,7 +105,7 @@
   function page() {
     const o = cur; G = null;
     $('#main').innerHTML = `<div class="top"><div><div class="who">${esc(o.n)}${o.n === o.t ? '' : `<small>${esc(o.t)}</small>`}</div><h2 class="now">${HOLD}</h2></div><div class="px"><b>${usd(o.px)}</b><span class="${cl(o.chg)}">${ar(o.chg)}</span></div></div>
-<p class="turn">${esc(o.say)}</p><p class="say">시험을 통과한 매수, 매도 규칙이 아직 없습니다</p>
+<p class="turn">${esc(o.say)}</p><p class="say">실전 시험을 통과한 매수, 매도 규칙이 아직 없습니다.</p>
 <div class="bar"><div class="seg" id="span">${Object.keys(SPAN).map(k => `<button type="button" aria-pressed="${k === span}">${k}</button>`).join('')}</div><div class="seg" id="kind"><button type="button" aria-pressed="${!candle}">선</button><button type="button" aria-pressed="${candle}">봉</button></div><button type="button" id="ind">보조지표</button><div class="read" aria-live="off"></div></div>
 <ul id="notes"></ul><button type="button" id="more-notes" aria-controls="notes" aria-expanded="false" hidden>더 보기</button>
 <div id="chart"></div><div class="tiles">${tiles(o)}</div>
@@ -358,7 +367,7 @@
     if (b.id === 'shut') return $('#help').close();
     if (b.id === 'open') return choose()
     if (b.dataset.k) { const k = b.dataset.k; flt = flt === k ? null : k; word = $('#q').value = ''; side(); $('#list').scrollTop = 0 }
-    else if (b.dataset.t) { if (location.hash.slice(1) === b.dataset.t) choose(false); else location.hash = b.dataset.t }
+    else if (b.dataset.t) { if (location.hash.slice(1) === b.dataset.t) go(); else location.hash = b.dataset.t }
     else if (b.closest('#span')) { span = b.textContent; at = null; seg(b); draw(); read() }
     else if (b.closest('#kind')) { candle = b.textContent === '봉'; seg(b); draw(); read() }
   });
@@ -373,8 +382,28 @@
   function go() { let t = ''; try { t = decodeURIComponent(location.hash.slice(1)).toUpperCase() } catch { } t = IX.aliases?.[t] || t; if (!rows.some(r => r.t === t)) { t = keep('last'); t = IX.aliases?.[t] || t; if (!rows.some(r => r.t === t)) t = rows.some(r => r.t === 'NVDA') ? 'NVDA' : rows[0].t } show(t) }
   fetch('data/index.json', { cache: 'no-cache' }).then(r => { if (!r.ok) throw 0; return r.json() }).then(d => {
     IX = d; rows = d.rows.map(r => { const o = Object.fromEntries(d.cols.map((c, i) => [c, r[i]])); o.idx = +(o.t === 'SPY' || o.t === 'QQQ'); o.alias = Object.entries(d.aliases || {}).filter(([,to]) => to === o.t).map(([from]) => (from + ' ' + (d.rows.find(r => r[0] === from)?.[1] || '')).toLowerCase()).join(' '); return o }).filter(o => !d.aliases?.[o.t]);
-    $('#asof').textContent = `미국 ${day(d.asof)} 종가`; side(); go();
+    $('#asof').textContent = `미국 ${day(d.asof)} 종가`; side(); go(); updateCompanies();
     // 기업 TOP100에 쌓인 기록이 있는 회사만 잇는다. 아직 없으면 조용히 넘어간다
     fetch('/top100/c/list.json').then(r => r.json()).then(x => { more = new Set((Array.isArray(x) ? x : x.list || x.companies || []).map(v => v.t || v)); if (cur && more.has(cur.t)) page() }).catch(() => {});
   }).catch(() => { $('#main').innerHTML = '<p class="load">자료를 받지 못했습니다. 잠시 뒤 다시 열어 주세요.</p>' });
+  function practiceCompany(symbol) {
+    const ticker = IX?.aliases?.[symbol] || symbol;
+    return rows?.find(row => row.t === ticker);
+  }
+  const updateCompanies = startPractice($('#candidates'), practiceCompany, async t => {
+    await show(t, true);
+    if (!practiceChart) return;
+    $('#main').focus({preventScroll:true});
+    $('#main').scrollIntoView({block:'start'});
+  }, () => {
+    if (!practiceChart) return;
+    practiceChart = false;
+    ++seq;
+    cur = G = null;
+    $('#help').close();
+    $('#help').innerHTML = '';
+    $('#main').innerHTML = '';
+    side();
+    go();
+  });
 })();

@@ -13,6 +13,8 @@ export async function onRequest(ctx) {
   }
   h.set('X-Radar-Client-IP', req.headers.get('CF-Connecting-IP') || '');  // 틀린 비밀번호 막기를 사람마다 세려고
   const init = { method: req.method, headers: h, redirect: 'manual' };
+  const tech = u.pathname.replace(/\/+$/, '') === '/api/radar/tech';
+  if (tech) init.cache = 'no-store';
   if (req.method !== 'GET' && req.method !== 'HEAD') init.body = await req.text();
   try {
     const r = await fetch(UPSTREAM + u.pathname + u.search, init);
@@ -21,6 +23,7 @@ export async function onRequest(ctx) {
       const v = r.headers.get(k);
       if (v) out.set(k, v);
     }
+    if (tech) out.set('cache-control', 'private, no-store');
     out.set('X-Robots-Tag', 'noindex');
     // 12/12 석스님 '원문을 못 불러왔어요 — Unexpected token <': 서버(qa_api.py)는 늘 JSON만 낸다.
     // JSON이 아닌 응답은 서버가 다시 켜지는 사이 Caddy 502(빈 본문)·HTML 오류 쪽이므로, 화면이 깨지지 않게 JSON 오류로 바꿔 준다.
@@ -33,6 +36,6 @@ export async function onRequest(ctx) {
     return new Response(r.body, { status: r.status, headers: out });
   } catch (e) {
     return new Response(JSON.stringify({ ok: false, error: '레이더 서버에 닿지 못함' }), {
-      status: 502, headers: { 'content-type': 'application/json; charset=utf-8' } });
+      status: 502, headers: { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store' } });
   }
 }

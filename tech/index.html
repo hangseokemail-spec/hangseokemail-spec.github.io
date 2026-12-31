@@ -8,7 +8,7 @@
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@900&display=swap">
 <link rel="stylesheet" href="/core/ui/tokens.css">
-<link rel="stylesheet" href="app.css?v=13">
+<link rel="stylesheet" href="app.css?v=14">
 </head>
 <body>
 <header>
@@ -27,15 +27,16 @@
     <div id="lh"><span>이름순</span><span>색 띠는 200일선 기준</span><small><i>1년 전</i><i>지금</i></small></div>
     <ul id="list"></ul>
   </aside>
-  <main id="main"><p class="load">자료를 불러오는 중입니다.</p></main>
+  <main>
+    <section id="candidates" aria-label="연습 후보" hidden></section>
+    <div id="main" tabindex="-1"><p class="load">자료를 불러오는 중입니다.</p></div>
+  </main>
 </div>
 <dialog id="help" aria-label="보조지표와 차트 설명"></dialog>
-<section id="candidates" hidden aria-label="후보" data-source="data/signals.json">
-  <h2>후보</h2><ul></ul>
-</section>
 <script src="guides.js?v=13"></script>
-<script src="app.js?v=13"></script>
+<script src="practice.js?v=15"></script>
+<script src="app.js?v=15"></script>
 <!-- 글자 맞춤(양쪽 정렬 + 줄마다 글자 사이 고르게) — 공용 core/ui/textfit.js, 지우지 마세요 -->
-<script src="/core/ui/textfit.js?v=17" data-engine="even" data-words data-all data-skip="#side,#chart,.tile,#notes,#help" defer></script>
+<script src="/core/ui/textfit.js?v=17" data-engine="even" data-words data-all data-skip="#side,#chart,.tile,#notes,#help,#candidates" defer></script>
 </body>
 </html>

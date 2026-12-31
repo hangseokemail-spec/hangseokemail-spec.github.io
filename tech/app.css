@@ -33,7 +33,44 @@ header h1{font-size:22px;letter-spacing:-.02em;margin:0;white-space:nowrap}
 #list .rib{align-self:center;width:84px;height:8px;display:block;justify-self:end}
 #list .none{padding:var(--space-6);color:var(--mute);font-size:14px}
 .up{color:var(--up)}.down{color:var(--down)}
-main{display:flex;flex-direction:column;min-height:0;min-width:0;padding:var(--space-4) var(--space-6) var(--space-4) var(--space-8)}
+main{min-height:0;min-width:0;overflow-y:auto;padding:var(--space-4) var(--space-6) var(--space-4) var(--space-8)}
+#main{display:flex;flex-direction:column;min-height:calc(100dvh - 100px);scroll-margin-top:12px}
+#main:focus{outline:none}
+#candidates{padding-bottom:16px;margin-bottom:18px;border-bottom:1px solid var(--line);overflow-wrap:anywhere}
+#candidates form,.practice-head{display:flex;align-items:center;gap:8px 14px;flex-wrap:wrap}
+#candidates label,#candidates h3{font-size:16px;font-weight:700;margin:0}
+#candidates h2{font:900 22px/1.4 var(--serif);margin:0}
+#candidates small,.practice-head span,#candidates form span{font-size:14px;color:var(--mute);font-weight:400}
+#practice-pw,#candidates .control{border:1px solid var(--line);border-radius:var(--radius-control);min-height:44px;padding:0 14px}
+#practice-pw{background:var(--surface-2);min-width:0;width:200px}
+#candidates .control{font-size:14px;font-weight:600}
+#candidates p{margin:4px 0;font-size:15px}
+#candidates .pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));margin:14px 0 8px}
+#candidates .pair>div:first-child{padding-right:20px}
+#candidates .pair>div+div{padding-left:20px;border-left:1px solid var(--line)}
+#candidates ul{list-style:none;margin:6px 0;padding:0}
+#candidates li{border-top:1px solid var(--hair)}
+#candidates li button{display:grid;width:100%;grid-template-columns:minmax(0,1fr) 24%;align-items:center;gap:10px;padding:10px 0;line-height:1.4}
+#candidates li button:disabled{cursor:default}
+#candidates li button:hover:enabled,#candidates .control:hover{background:var(--bg-on)}
+#candidates svg{width:100%;max-width:112px;justify-self:end}
+#candidates em{display:inline-block;font:600 13px/1.5 var(--font-sans);padding:0 5px;margin-right:4px;background:var(--track);border-radius:4px}
+#candidates .when{white-space:nowrap}
+#candidates .why{display:block;font-size:14px;color:var(--ink-2);margin-top:3px}
+#candidates .record{margin-top:14px;border-top:1px solid var(--line);padding-top:12px}
+#candidates dl{display:grid;grid-template-columns:repeat(4,1fr);margin:8px 0}
+#candidates dt{font-size:14px;color:var(--mute)}
+#candidates dd{font-size:clamp(18px,1.75vw,26px);line-height:1.4;font-weight:700;margin:0}
+#candidates summary{cursor:pointer;font-size:14px;font-weight:600;min-height:44px;padding:11px 0}
+#candidates details{max-width:72ch}
+@media(max-width:700px){
+ #candidates .pair{grid-template-columns:1fr;gap:16px}
+ #candidates .pair>div:first-child{padding:0}
+ #candidates .pair>div+div{border:0;border-top:1px solid var(--hair);padding:12px 0 0}
+ #candidates dl{grid-template-columns:1fr 1fr;gap:8px}
+ #candidates label{width:100%}
+ #practice-pw{flex:1;width:auto}
+}
 .load{color:var(--mute)}
 .top{display:flex;align-items:flex-end;gap:var(--space-6)}
 .who{font-size:16px;font-weight:600;line-height:1.4}.who small{font-size:14px;font-weight:400;color:var(--mute);margin-left:6px}
@@ -114,7 +151,7 @@ main{display:flex;flex-direction:column;min-height:0;min-width:0;padding:var(--s
  #asof{display:none}
  #side{position:fixed;inset:60px 0 0;background:var(--bg);z-index:5;display:none;border:0}
  .choose #side{display:flex}.choose main{visibility:hidden}.choose{overflow:hidden}
- main{min-height:calc(100dvh - 60px);padding:var(--space-4)}
+ main{overflow:visible;min-height:calc(100dvh - 60px);padding:var(--space-4)}
  .tile{grid-template-columns:1fr;gap:var(--space-2);align-content:space-between}.dots{justify-content:flex-start;height:48px}
 }
 @media(max-width:600px){

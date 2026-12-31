@@ -858,6 +858,24 @@ class Gate:
     def ok(self, cookie_header):
         return self.valid(cookie_header) is not None
 
+    def tech_expiry(self, cookie_header):
+        """공용 서명 쿠키 중 마지막 비밀번호 변경 뒤에 발급한 것만 쓴다."""
+        if not self.secret:
+            return None
+        token = self.valid(cookie_header)
+        if not token:
+            return None
+        expires = int(token.split('.')[0])
+        if GATE_DIR:
+            with open(os.path.join(GATE_DIR, 'radar', 'gate.json'), encoding='utf-8') as f:
+                settings = json.load(f)
+            if not settings.get('hash') or not settings.get('salt'):
+                return None
+            changed = dt.datetime.fromisoformat(settings['set'])
+            if changed.utcoffset() is None or expires - COOKIE_DAYS * 86400 < changed.timestamp():
+                return None
+        return expires
+
     def blocked(self, ip):
         with self.lock:
             allf = [t for v in self.fails.values() for t in v if time.time() - t < FAIL_WIN]
@@ -1071,6 +1089,37 @@ def few_arenas():
         ctypes.CDLL(None).mallopt(-8, 2)
     except Exception:  # noqa: BLE001
         pass
+
+
+def tech_view(folder, expires):
+    """로그인 뒤 비공개 요약에서 화면에 쓸 항목만 읽는다."""
+    with open(os.path.join(folder, 'tech', 'view.json'), encoding='utf-8') as f:
+        data = json.load(f)
+    close = dt.datetime.fromisoformat(data['close_at'])
+    if close.utcoffset() is None or close.astimezone(dt.timezone.utc).date().isoformat() != data['t']:
+        raise ValueError('마감 시각을 확인하세요.')
+    stats = data['performance']
+    if (type(stats['stopped']) is not bool or type(stats['count']) is not int
+            or stats['count'] < 0 or not isinstance(data['picks'], list)):
+        raise ValueError('요약을 확인하세요.')
+    view = {k: data[k] for k in ('t', 'as_of', 'close_at', 'checked', 'skipped', 'reason')}
+    for k in ('start', 'last_buy', 'history', 'risk'):
+        view[k] = data.get(k)
+    view['performance'] = {k: stats.get(k) for k in (
+        'count', 'days', 'pending', 'waiting_control', 'missing', 'hit_pct', 'control_pct',
+        'mean_pct', 'control_mean_pct', 'badge', 'stopped', 'reason')}
+    if stats['count'] < 30:
+        view['performance'].update(hit_pct=None, control_pct=None, badge=None)
+    remaining = close.timestamp() - time.time()
+    if stats['stopped']:
+        view['reason'] = stats['reason']
+        view['performance']['badge'] = None
+    elif remaining <= 0:
+        view['reason'] = '장이 끝났습니다. 다음 장의 후보를 기다리고 있습니다.'
+    view['picks'] = [] if view['reason'] or stats['stopped'] else [
+        {k: p.get(k) for k in ('symbol', 'reason', 'note', 'line')} for p in data['picks']]
+    view['refresh_in'] = min(expires - time.time(), remaining if remaining > 0 else 300, 300)
+    return view
 
 
 def serve(store, port, allow_origin, gate=None, vault=None):
@@ -1559,6 +1608,22 @@ def serve(store, port, allow_origin, gate=None, vault=None):
             u = urllib.parse.urlparse(self.path)
             q = urllib.parse.parse_qs(u.query)
             path = u.path.rstrip('/')
+            if path in ('/api/radar/tech', '/radar/tech'):
+                # _authed는 잠금 기능이 꺼지면 참이다. 여기서는 서명과 만료 시각이 꼭 필요하다.
+                try:
+                    expires = gate.tech_expiry(self.headers.get('Cookie')) if gate else None
+                except (TypeError, ValueError, OSError, KeyError, AttributeError, OverflowError):
+                    expires = None
+                if not expires:
+                    return self._send(401, {'ok': False})
+                try:
+                    view = tech_view(store.L, expires)
+                    body = json.dumps(view, ensure_ascii=False, allow_nan=False).encode('utf-8')
+                except (OSError, ValueError, KeyError, TypeError, AttributeError, OverflowError):
+                    return self._send(503, {'ok': False})
+                if view['refresh_in'] <= 0:
+                    return self._send(401, {'ok': False})
+                return self._raw(200, body, 'application/json; charset=utf-8')
             if path.endswith('/workroom/beat') and WORKROOM is not None:
                 # 셸 없는 채팅(웹 가져오기만 되는 곳)도 주소 한 번으로 보고 — ?who=ca&phase=start&project=..&text=..
                 try:
