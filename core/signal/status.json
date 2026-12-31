@@ -1,6 +1,6 @@
 {
  "about": "신호줄 감시(서버 signal-watch) 편지 상태 — core/signal/README.md",
- "updated": "2026-12-31T15:26:59+09:00",
+ "updated": "2026-12-31T15:33:54+09:00",
  "letters": {
   "core/b/inbox/20261228-2017-a-takeover-안전망.md": {
    "app": "b",
@@ -376,13 +376,13 @@
    "app": "hq",
    "status": "fired",
    "at": "2026-12-31T09:08:45+09:00",
-   "again": "2026-12-31T15:00:38+09:00"
+   "again": "2026-12-31T15:33:54+09:00"
   },
   "core/signal/hq/inbox/20261231-0940-자리밀림.md": {
    "app": "hq",
    "status": "fired",
    "at": "2026-12-31T09:41:47+09:00",
-   "again": "2026-12-31T15:00:38+09:00"
+   "again": "2026-12-31T15:33:54+09:00"
   },
   "core/b/inbox/20261231-0937-A한도-command-pickup.md": {
    "app": "b",
@@ -438,7 +438,7 @@
    "app": "hq",
    "status": "fired",
    "at": "2026-12-31T11:45:16+09:00",
-   "again": "2026-12-31T15:00:38+09:00"
+   "again": "2026-12-31T15:33:54+09:00"
   },
   "core/b/inbox/20261231-1137-A한도-command-pickup.md": {
    "app": "b",
