@@ -18,7 +18,7 @@
   const why = x => quick(x) ? `${MO[quick(x).k][0]}. ${MO[quick(x).k][1]}.` : x.state === 'buy' ? `${NAME[x.rule].replace('빠졌을 때', '빠져서')} 사는 사인이 켜졌습니다. ${x.off < -.05 ? `1년 고점보다 ${pc(-x.off)} 낮습니다.` : ''}`
     : x.state === 'sell' ? `${md(x.open.d)}에 샀다면 ${sg(x.open.r)}입니다. 기다리던 되돌림이 왔습니다.`
     : held(x) ? `${md(x.open.d)}에 사인대로 샀다면 ${sg(x.open.r)}입니다. ${x.open.r < -.1 ? '크게 물린 자리입니다. ' : ''}${usd(x.out)} 위로 마감하면 팝니다.`
-    : x.hot.on && x.hot.ok ? x.hot.wk ? `주봉이 ${x.hot.wk}주째 과열. 석 달 안에 5% 빠진 때 ${pc(x.hot.hit)}, 보통 ${pc(x.hot.base)}. 가진 것을 팔 근거는 아닙니다.` : `요 며칠 거의 오르기만 함. 이런 날 뒤 5일은 평균 ${sg(x.hot.avg)}, 보통 때는 ${sg(x.hot.any)}. 가진 것을 팔 근거는 아닙니다.`
+    : x.hot.on && x.hot.ok ? x.hot.wk ? `주봉이 ${x.hot.wk}주째 과열. 석 달 안에 5% 빠진 때 ${pc(x.hot.hit)}, 보통 ${pc(x.hot.base)}. 가진 것을 팔 근거는 아닙니다.` : `요 며칠 거의 오르기만 함. 이 뒤 5일은 평균 ${sg(x.hot.avg)}, 보통은 ${sg(x.hot.any)}. 팔 근거는 아님.`
     : `${usd(x.line)} 아래로 마감하면 ${x.trust > 1 ? '살 때입니다.' : x.trust ? '살펴볼 때입니다.' : '지켜봅니다.'} ${x.off < -.05 ? `1년 고점보다 ${pc(-x.off)} 낮습니다.` : '1년 고점에 가깝습니다.'}`;
   const CW = ['없음', '아주 작음', '작음', '보통', '큼'], bars = n => `<em class="cf" role="img" aria-label="확신 네 칸 중 ${n}칸">${[1, 2, 3, 4].map(i => `<u class="${i <= n ? 'k' : i === 4 ? 'z' : ''}"></u>`).join('')}</em>`, isHot = x => !held(x) && x.hot.on && x.hot.ok, cn = x => isHot(x) ? stop(x) : sure(x);
   const base = x => `확신 ${bars(cn(x))}`;
@@ -29,7 +29,7 @@
   function home() {
     now = null; document.title = '지금 사?';
     const B = buys(), S = sells(), col = (k, n, L, t) => `<section class="${k}"><h2>${n}<span>${t}</span></h2><div class="cds">${L.slice(0, open[k] ? 99 : 6).map(card).join('')}</div>${L.length > 6 ? `<button type="button" class="more" data-more="${k}">${open[k] ? '여섯 곳만 보기' : `${L.length - 6}곳 더 보기`}</button>` : ''}</section>`;
-    root.innerHTML = head() + `<div class="home2"><div class="cols">${col('buy', '사', B, '지금 켜진 곳부터, 확신이 큰 차례')}${col('sell', '말아', S, '새로 사지 말 곳과 팔 때, 확신이 큰 차례')}</div><p class="note"><b>확신 네 칸</b>은 이 말을 얼마나 믿을지입니다. 지난 성적으로는 세 칸까지만 차고, 점선 칸은 앞으로 실제로 맞혀야 찹니다. 「팔 값」은 여기 사인대로 산 것의 이야기입니다. 그림은 60거래일 주가, 점선은 살 값이나 팔 값입니다. 결정은 직접 하셔야 합니다.</p></div>`;
+    root.innerHTML = head() + `<div class="home2"><div class="cols">${col('buy', '사', B, '지금 켜진 곳부터, 확신이 큰 차례')}${col('sell', '말아', S, '새로 사지 말 곳과 팔 때, 확신이 큰 차례')}</div><p class="note"><b>확신 네 칸</b>은 이 말을 얼마나 믿을지입니다. 지난 성적으로는 세 칸까지만 차고, 점선 칸은 앞으로 실제로 맞혀야 찹니다. 「팔 값」은 여기 사인대로 산 것의 이야기입니다. 그림의 점선은 살 값이나 팔 값입니다. 결정은 직접 하셔야 합니다.</p></div>`;
   }
 
   const row = x => { const [k, s] = say(x); return `<button type="button" class="r${x.t === now ? ' on' : ''}" data-t="${esc(x.t)}"><p><b>${esc(x.ko)}</b><span class="a ${k}">${s}</span></p><p class="s"><span>${esc(x.does)}</span>${x.rec ? `<i aria-label="최근 ${x.rec[0]}번 중 ${x.rec[1]}번 오름">${[...Array(x.rec[0])].map((_, i) => `<u class="${i < x.rec[1] ? 'f' : ''}"></u>`).join('')}</i>` : ''}</p></button>` };
