@@ -1,63 +1,45 @@
 {
- "at": "2026-12-31T10:22+09:00",
+ "at": "2026-12-31T10:37+09:00",
  "state": "고장",
  "warn_min": 30,
  "alarm_min": 45,
- "waiting": 15,
+ "waiting": 9,
  "late": [
-  {
-   "job": "agy-usage",
-   "why": "cron",
-   "since": "2026-12-31T08:47+09:00",
-   "min": 95
-  },
-  {
-   "job": "agent-tasks",
-   "why": "cron",
-   "since": "2026-12-31T09:30+09:00",
-   "min": 52
-  },
   {
    "job": "peer-model-watch",
    "why": "cron",
    "since": "2026-12-31T09:30+09:00",
-   "min": 52
+   "min": 67
   },
   {
    "job": "search-index",
    "why": "cron",
    "since": "2026-12-31T09:30+09:00",
-   "min": 52
+   "min": 67
   },
   {
    "job": "yf-est",
    "why": "cron",
    "since": "2026-12-31T09:30+09:00",
-   "min": 52
-  },
-  {
-   "job": "radar-yf",
-   "why": "cron",
-   "since": "2026-12-31T09:30+09:00",
-   "min": 52
+   "min": 67
   },
   {
    "job": "fin-read",
    "why": "cron",
    "since": "2026-12-31T09:30+09:00",
-   "min": 52
+   "min": 67
   },
   {
    "job": "firm-story",
    "why": "cron",
    "since": "2026-12-31T09:30+09:00",
-   "min": 52
+   "min": 67
   },
   {
-   "job": "rise-relay",
-   "why": "cron",
-   "since": "2026-12-31T09:40+09:00",
-   "min": 42
+   "job": "hq-letter-api",
+   "why": "watch",
+   "since": "2026-12-31T09:53+09:00",
+   "min": 44
   }
  ],
  "letter_at": "2026-12-31T09:40+09:00"
