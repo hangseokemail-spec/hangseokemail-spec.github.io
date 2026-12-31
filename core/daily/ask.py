@@ -54,7 +54,18 @@ def first(b, ask=ask):
             print('둘째 계정이 안 되어 첫째로:', re.sub(r'\s+', ' ', str(e))[:120])
         finally:
             os.environ.pop('CODEX_HOME') if old is None else os.environ.update(CODEX_HOME=old)
-    return '<!-- 답한 계정: 아스트라 A -->\n' + ask(b)
+    try:
+        return '<!-- 답한 계정: 아스트라 A -->\n' + ask(b)
+    except Exception as e:  # 1/1 01:36 두 계정의 연산이 함께 바닥나 창간호 새벽 대조가 막힐 뻔함
+        print('첫째 계정도 안 되어 오픈AI 크레딧으로:', re.sub(r'\s+', ' ', str(e))[:120])
+        return '<!-- 답한 계정: 아스트라(오픈AI 크레딧) -->\n' + credit(b)
+
+
+def credit(b):
+    """구독 두 계정이 다 막혔을 때만. 서버 통로의 credit 앱이라 크레딧 안에서만 쓴다."""
+    sys.path.insert(0, os.path.join(HUB, 'core/agents'))
+    import ask_credit
+    return ask_credit.ask('openai', open(b + '.md', encoding='utf-8').read())
 
 
 def main(led, todo=False):
