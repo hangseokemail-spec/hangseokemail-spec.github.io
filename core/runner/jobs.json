@@ -1991,6 +1991,88 @@
    "note": "기술적 분석(tech/) 매일 갱신. 석스님 12/29 09:04 \"기술적 분석도 만들어줘\". 실적 레이더와 TOP100 명단 137곳과 지수 둘만 셈함. prices-daily가 꺼져 있어도 돈다. 이미 셈한 날의 예비 회차는 바로 끝남. 마지막 종가를 알파카와 견주어 0.3% 넘게 다른 회사는 앞 값을 두고 tech/data/index.json의 check에 까닭을 적음(12/29). 손 실행 core/runner/kick/tech-build.txt"
   },
   {
+   "name": "earn-days",
+   "repo": "hangseokemail-spec.github.io",
+   "lane": "signal",
+   "where": "server",
+   "nice": 15,
+   "priority": 8,
+   "own_clone": "yf",
+   "not_during": [
+    [
+     "04:20",
+     "08:45"
+    ]
+   ],
+   "settle": {
+    "skip": "장중·발표형·파생 — 굳는 시각 점검 밖(core/data/SETTLE.md 2절)"
+   },
+   "env": [
+    "SEC_UA"
+   ],
+   "cron": [
+    "10 10 * * 2-6"
+   ],
+   "late_ok_min": 600,
+   "cmd": [
+    "python3 core/data/earn_days.py --hub ."
+   ],
+   "timeout_min": 12,
+   "mem_mb": 60,
+   "mem_src": "추정(표준 라이브러리, 회사 540곳을 차례로 받음, 클라우드 128초)",
+   "commit": {
+    "paths": [
+     "core/data/earn_days.json"
+    ],
+    "message": "지난 실적 발표일 {kst_date}(서버 earn-days, SEC 접수 시각)",
+    "theirs": true
+   },
+   "where_why": "SEC 티커표가 서버에서만 열림. 키와 AI를 쓰지 않음",
+   "note": "12/31 10:23 석스님이 카드에서 고르신 보강 2번. 다음 날 아침 tech-build가 읽어 '실적 발표 뒤 첫날'을 셈한다. 손 실행 core/runner/kick/earn-days.txt"
+  },
+  {
+   "name": "radar-gap",
+   "repo": "hangseokemail-spec.github.io",
+   "lane": "signal",
+   "where": "server",
+   "nice": 15,
+   "priority": 8,
+   "own_clone": "yf",
+   "not_during": [
+    [
+     "04:20",
+     "08:45"
+    ]
+   ],
+   "settle": {
+    "skip": "장중·발표형·파생 — 굳는 시각 점검 밖(core/data/SETTLE.md 2절)"
+   },
+   "cron": [
+    "20 10 * * 2-6"
+   ],
+   "after": [
+    "tech-build:changed",
+    "yf-est"
+   ],
+   "late_ok_min": 600,
+   "cmd": [
+    "python3 core/radar/gap.py --hub ."
+   ],
+   "timeout_min": 5,
+   "mem_mb": 120,
+   "mem_src": "추정(표준 라이브러리, 회사 자료 546개를 하나씩 읽음, 클라우드 3초)",
+   "commit": {
+    "paths": [
+     "core/data/gap.json",
+     "core/data/gap_log.json"
+    ],
+    "message": "이익 예상과 주가가 엇갈린 회사 {kst_date}(서버 radar-gap)",
+    "theirs": true
+   },
+   "where_why": "키와 AI를 쓰지 않음",
+   "note": "12/31 10:23 석스님이 카드에서 고르신 보강 1번과 3번. 세 앱이 core/data/gap.json 하나를 함께 읽는다. 이번 주 볼 회사는 월요일마다 바뀌고, 60거래일 뒤 저절로 채점한다. 손 실행 core/runner/kick/radar-gap.txt"
+  },
+  {
    "name": "ta-build",
    "lane": "main",
    "repo": "hangseokemail-spec.github.io",

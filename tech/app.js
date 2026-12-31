@@ -5,7 +5,7 @@
   const usd = v => v == null ? '' : '$' + v.toLocaleString('en-US', v >= 10000 ? { maximumFractionDigits: 0 } : { minimumFractionDigits: 2, maximumFractionDigits: 2 });
   const sg = v => (v > 0 ? '+' : v < 0 ? '−' : '') + Math.abs(v).toFixed(1) + '%', cl = v => v > 0 ? 'up' : v < 0 ? 'down' : '', ar = v => (v > 0 ? '▲ ' : v < 0 ? '▼ ' : '') + sg(v);
   const SPAN = { '3개월': ['d', 63], '1년': ['d', 252], '5년': ['w', 260] };
-  let IX, rows, cur, span = '1년', candle = false, flt = null, word = '', at = null, seq = 0, more = new Set();
+  let IX, rows, cur, span = '1년', candle = false, flt = null, word = '', at = null, seq = 0, more = new Set(), week = null;
   const keep = (k, v) => { try { if (v === undefined) return localStorage.getItem('tech.' + k); localStorage.setItem('tech.' + k, v) } catch { return null } };
 
   const ribbon = s => { let o = '', i = 0; while (i < s.length) { let j = i; while (s[j] === s[i]) j++; if (s[i] !== '-') o += `<rect x="${i}" width="${j - i + .05}" height="8" fill="var(--s${s[i]})"/>`; i = j } return `<svg class="rib" viewBox="${s.length - 42} 0 42 8" preserveAspectRatio="none" aria-hidden="true">${o}</svg>` };
@@ -79,6 +79,7 @@
   }
 
   const fig = s => `<svg viewBox="0 0 200 48" preserveAspectRatio="none" aria-hidden="true">${s}</svg>`;
+  const nextEarn = e => e.next ? `다음 발표 ${day(e.next)} 예정, ${e.left}거래일 남음` : '다음 발표일은 아직 나오지 않음';
   function tiles(o) {
     const idx = o.t === 'SPY' || o.t === 'QQQ', T = [], put = (h, big, p, f, id) => T.push(`<${id ? `button type="button" id="${id}"` : 'section'} class="tile"><div><h2>${h}</h2><div class="big">${big}</div><p>${p}</p></div>${f}</${id ? 'button' : 'section'}>`);
     if (idx) {
@@ -88,19 +89,24 @@
       const L = o.rel.line, lo = Math.min(...L, 100), hi = Math.max(...L, 100), y = v => 44 - (v - lo) / (hi - lo || 1) * 40, e = L.length - 1, r = o.rel.r3;
       put('S&amp;P 500과 견준 석 달', r == null ? '자료가 짧음' : `<span class="${cl(r)}">${sg(r)}</span><small>${r > 0 ? '더 올랐음' : r < 0 ? '뒤처짐' : '같음'}</small>`, o.rel.rank ? `1년 상승률은 ${o.rel.rank[1]}종목 중 ${o.rel.rank[0]}위` : '점선은 S&amp;P 500', fig(`<path d="M0 ${y(100)}H200" stroke="var(--line)" stroke-dasharray="4 4" vector-effect="non-scaling-stroke"/><path d="M${L.map((v, i) => (i / (e || 1) * 200).toFixed(1) + ' ' + y(v).toFixed(1)).join('L')}" fill="none" stroke="var(--ink)" stroke-width="2" vector-effect="non-scaling-stroke"/>`));
     }
-    if (!idx && o.tt) { const n = o.tt.filter(x => x[1]).length, no = o.tt.filter(x => x[1] === false).map(x => x[0]); put('미너비니 조건', `8개 가운데 ${n}개<small class="go">조건 보기</small>`, no.length ? `안 맞는 조건은 ‘${esc(no[0])}’${no.length > 1 ? `. 그 밖에 ${no.length - 1}가지` : ''}` : '모두 맞습니다', `<span class="dots" aria-hidden="true">${o.tt.map(x => `<i class="${x[1] ? 'y' : ''}"></i>`).join('')}</span>`, 'cond') }
+    if (!idx && o.er?.p.length >= 4) {
+      const P = o.er.p, n = P.filter(x => x[3] <= -5).length, up = P.filter(x => x[3] >= 5).length, m = Math.max(6, ...P.map(x => Math.abs(x[3]))), w = 200 / P.length;
+      put('실적 발표 뒤 첫날', n ? `${P.length}번 중 ${n}번<small>5% 넘게 하락</small>` : `5% 넘게 내린 적 없음<small>최근 ${P.length}번</small>`, `${nextEarn(o.er)}<small class="go">날짜별로 보기</small>`,
+        fig(`<path d="M0 24H200" stroke="var(--line)" vector-effect="non-scaling-stroke"/>${P.map((x, i) => { const h = Math.max(1, Math.abs(x[3]) / m * 23); return `<rect x="${(i * w + w * .22).toFixed(1)}" y="${(x[3] > 0 ? 24 - h : 24).toFixed(1)}" width="${(w * .56).toFixed(1)}" height="${h.toFixed(1)}" fill="var(--s${x[3] > 0 ? 0 : 3})"/>` }).join('')}`), 'earn');
+    } else if (!idx && o.tt) { const n = o.tt.filter(x => x[1]).length, no = o.tt.filter(x => x[1] === false).map(x => x[0]); put('미너비니 조건', `8개 가운데 ${n}개<small class="go">조건 보기</small>`, no.length ? `안 맞는 조건은 ‘${esc(no[0])}’${no.length > 1 ? `. 그 밖에 ${no.length - 1}가지` : ''}` : '모두 맞습니다', `<span class="dots" aria-hidden="true">${o.tt.map(x => `<i class="${x[1] ? 'y' : ''}"></i>`).join('')}</span>`, 'cond') }
     else put('1년 가운데 지금 자리', `최고가보다 ${sg(o.hip)}`, `최저 ${usd(o.lo)}, 최고 ${usd(o.hi)}`, fig(`<path d="M0 24H200" stroke="var(--line)" stroke-width="4" vector-effect="non-scaling-stroke"/><rect x="${(o.px - o.lo) / (o.hi - o.lo || 1) * 196}" y="10" width="4" height="28" fill="var(--ink)"/>`));
     return T.join('');
   }
 
+  const gap = (v, u) => '<span class="nb">' + (v > 0 ? '+' : v < 0 ? '−' : '') + Math.round(Math.abs(v)) + u + '</span>';   // 이익 예상은 90일, 주가는 석 달 동안 S&P 500과 견준 차이(core/radar/gap.py)
   function page() {
     const o = cur; G = null;
     $('#main').innerHTML = `<div class="top"><div><div class="who">${esc(o.n)}${o.n === o.t ? '' : `<small>${esc(o.t)}</small>`}</div><h2 class="now">${HOLD}</h2></div><div class="px"><b>${usd(o.px)}</b><span class="${cl(o.chg)}">${ar(o.chg)}</span></div></div>
-<p class="turn">${esc(o.say)}</p><p class="say">시험을 통과한 매수, 매도 규칙이 아직 없습니다</p>
+<p class="turn">${esc(o.say)}</p><p class="say">시험을 통과한 매수, 매도 규칙이 아직 없습니다${week ? week.t === o.t ? `<a class="wk" href="/radar/v3/#f5-gap">이익 예상 ${gap(week.eps, '%')}인데 주가 ${gap(week.rel, '%p')}</a>` : `<a class="wk" href="#${esc(week.t)}">이번 주 살필 회사 ${esc(week.n)}, 예상 ${gap(week.eps, '%')}인데 주가 ${gap(week.rel, '%p')}</a>` : ''}</p>
 <div class="bar"><div class="seg" id="span">${Object.keys(SPAN).map(k => `<button type="button" aria-pressed="${k === span}">${k}</button>`).join('')}</div><div class="seg" id="kind"><button type="button" aria-pressed="${!candle}">선</button><button type="button" aria-pressed="${candle}">봉</button></div><button type="button" id="ind">보조지표</button><div class="read" aria-live="off"></div></div>
 <ul id="notes"></ul><button type="button" id="more-notes" aria-controls="notes" aria-expanded="false" hidden>더 보기</button>
 <div id="chart"></div><div class="tiles">${tiles(o)}</div>
-<div class="foot">${o.rel && o.t !== 'QQQ' && IX.radar?.includes(o.t) ? `<a href="/radar/#${esc(o.t)}">이번 실적 보기</a>` : ''}${more.has(o.t) ? `<a href="/top100/c/${esc(o.t)}.html">쌓인 기록 보기</a>` : ''}<button type="button" id="how">차트 읽는 법</button><p>미국 ${day(o.asof)} 종가 기준${o.partial ? ' · 일부 지표는 최근 일봉만 반영' : ''}</p></div>`;
+<div class="foot">${o.rel && o.t !== 'QQQ' && IX.radar?.includes(o.t) ? `<a href="/radar/#${esc(o.t)}">이번 실적 보기</a>` : ''}${more.has(o.t) ? `<a href="/top100/c/${esc(o.t)}.html">쌓인 기록 보기</a>` : ''}${o.er?.p.length >= 4 && o.tt ? `<button type="button" id="cond">미너비니 조건 ${o.tt.length}개 중 ${o.tt.filter(x => x[1]).length}개</button>` : ''}<button type="button" id="how">차트 읽는 법</button><p>미국 ${day(o.asof)} 종가 기준${o.partial ? ' · 일부 지표는 최근 일봉만 반영' : ''}</p></div>`;
     draw(); read(); watch.disconnect(); watch.observe($('#chart'));
   }
   const watch = new ResizeObserver(() => { const b = $('#chart'); if (G && b && (b.clientWidth !== G.W || b.clientHeight !== G.H)) { draw(); read() } });
@@ -114,6 +120,12 @@
   function cond() {
     const d = $('#help');
     d.innerHTML = `<h2>${esc(cur.n)}의 미너비니 조건</h2><p>오르는 힘이 센 회사를 고르는 여덟 조건</p><table>${cur.tt.map(x => `<tr><td>${esc(x[0])}</td><th class="${x[1] ? '' : 'no'}">${x[1] == null ? '자료가 짧음' : x[1] ? '맞음' : '안 맞음'}</th></tr>`).join('')}</table><button type="button" id="shut">닫기</button>`;
+    d.showModal();
+  }
+
+  function earn() {
+    const d = $('#help'), P = [...cur.er.p].reverse(), g = v => `<span class="${cl(v)}">${sg(v)}</span>`;
+    d.innerHTML = `<h2>${esc(cur.n)}의 실적 발표 뒤 첫날</h2><p>${nextEarn(cur.er)}. 예정일은 바뀔 수 있습니다.</p><table class="er"><tr><td>발표한 날</td><th>장 시작</th><th>장 마감</th></tr>${P.map(x => `<tr><td>${x[0].slice(0, 4)}년 ${day(x[0])}</td><th>${g(x[2])}</th><th>${g(x[3])}</th></tr>`).join('')}</table><p>발표를 처음 반영한 거래일의 주가를 전날 종가와 견준 값입니다. 장이 시작할 때 이미 크게 움직이므로, 그날 팔려고 해도 전날 값에 팔리지 않을 수 있습니다.</p><button type="button" id="shut">닫기</button>`;
     d.showModal();
   }
 
@@ -349,6 +361,7 @@
     const b = e.target.closest('button'); if (!b) return;
     if (b.id === 'how') return how();
     if (b.id === 'cond') return cond();
+    if (b.id === 'earn') return earn();
     if (b.id === 'ind') return pick();
     if (b.id === 'more-notes') return expandNotes(b.getAttribute('aria-expanded') !== 'true');
     if (b.dataset.tab != null) return selectTab(+b.dataset.tab);
@@ -375,6 +388,7 @@
     IX = d; rows = d.rows.map(r => { const o = Object.fromEntries(d.cols.map((c, i) => [c, r[i]])); o.idx = +(o.t === 'SPY' || o.t === 'QQQ'); o.alias = Object.entries(d.aliases || {}).filter(([,to]) => to === o.t).map(([from]) => (from + ' ' + (d.rows.find(r => r[0] === from)?.[1] || '')).toLowerCase()).join(' '); return o }).filter(o => !d.aliases?.[o.t]);
     $('#asof').textContent = `미국 ${day(d.asof)} 종가`; side(); go();
     // 기업 TOP100에 쌓인 기록이 있는 회사만 잇는다. 아직 없으면 조용히 넘어간다
+    fetch('/core/data/gap.json', { cache: 'no-cache' }).then(r => r.ok ? r.json() : null).then(x => { week = x?.week; if (cur && week) page() }).catch(() => {});
     fetch('/top100/c/list.json').then(r => r.json()).then(x => { more = new Set((Array.isArray(x) ? x : x.list || x.companies || []).map(v => v.t || v)); if (cur && more.has(cur.t)) page() }).catch(() => {});
   }).catch(() => { $('#main').innerHTML = '<p class="load">자료를 받지 못했습니다. 잠시 뒤 다시 열어 주세요.</p>' });
 })();

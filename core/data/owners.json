@@ -33,13 +33,19 @@
       "core/data/feed_industry.py": "주력",
       "core/runner/keyhealth.py": "키가 살아 있는지만 봄"
     },
+    "data.sec.gov/submissions": {
+      "core/data/earn_days.py": "함께 씀. once.py, 은행처럼 공시가 많은 회사의 옛 묶음",
+      "core/earnings/collect.py": "함께 씀. once.py"
+    },
     "data.sec.gov/submissions/CIK": {
+      "core/data/earn_days.py": "함께 씀. once.py, 지난 실적 발표일만",
       "core/data/feed_sec.py": "함께 씀. once.py",
       "core/tools/filings_pull.py": "함께 씀. once.py",
       "core/earnings/collect.py": "함께 씀. once.py",
       "core/earnings/watch.py": "녹취가 안 올라온 회사의 지난 발표 하나만(radar-new-calls의 --latest)"
     },
     "www.sec.gov/files/company_tickers.json": {
+      "core/data/earn_days.py": "함께 씀. once.py, 하루 한 번",
       "core/data/feed_sec.py": "함께 씀. once.py, 하루 한 번",
       "core/tools/filings_pull.py": "함께 씀. once.py, 하루 한 번",
       "core/earnings/collect.py": "함께 씀. once.py, 하루 한 번"

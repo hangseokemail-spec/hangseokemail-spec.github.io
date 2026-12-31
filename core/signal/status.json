@@ -1,21 +1,7 @@
 {
  "about": "신호줄 감시(서버 signal-watch) 편지 상태 — core/signal/README.md",
- "updated": "2026-12-31T10:38:01+09:00",
+ "updated": "2026-12-31T10:51:56+09:00",
  "letters": {
-  "core/b/inbox/20261227-1709-글로벌리포트-깊이읽기.md": {
-   "app": "b",
-   "status": "deferred",
-   "at": "2026-12-27T17:11:36+09:00",
-   "not_before": "2026-12-28T20:00:00+09:00",
-   "note": "계정 B 쉼 창"
-  },
-  "core/signal/hq/inbox/20261227-1910-자리밀림.md": {
-   "app": "hq",
-   "status": "deferred",
-   "at": "2026-12-27T19:11:49+09:00",
-   "not_before": "2026-12-28T20:00:00+09:00",
-   "note": "계정 B 쉼 창"
-  },
   "core/signal/hq/inbox/20261227-1940-노선도-점검-설명밀림.md": {
    "app": "hq",
    "status": "deferred",
@@ -497,6 +483,19 @@
    "status": "fired",
    "at": "2026-12-31T10:38:01+09:00",
    "url": "https://claude.ai/code/cse_01AmPJk5rAkhKBQsGVbvyxGe"
+  },
+  "core/signal/hq/inbox/20261231-1047-b-결과.md": {
+   "app": "hq",
+   "status": "fired",
+   "at": "2026-12-31T10:51:56+09:00",
+   "url": "https://claude.ai/code/cse_01AmPJk5rkj6i95J1a4kXfEX"
+  },
+  "core/b/inbox/20261231-1045-a-takeover-안전망.md": {
+   "app": "b",
+   "status": "deferred",
+   "at": "2026-12-31T10:51:56+09:00",
+   "not_before": "2026-12-31T10:54:56+09:00",
+   "note": "수신기 3분 간격"
   }
  }
 }
