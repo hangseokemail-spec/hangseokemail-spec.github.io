@@ -283,6 +283,7 @@
      "finance-map/out.json",
      "finance-map/state.json",
      "finance-map/todo.json",
+     "finance-map/due.json",
      "finance-map/apps/*.md"
     ],
     "message": "금융 앱 노선도 {kst_date} {kst_hm}(서버 finance-map)"
@@ -304,7 +305,7 @@
   },
   {
    "name": "finance-map-daily",
-   "why": "12/26 05:03 석스님 '제안1 너가 말한대로' — 노선도 앱 설명은 하루 한 번 모아 아스트라가 코드와 견줘 고침(노선도 스레드 caaa358262). 할 일 없는 날은 몇 초",
+   "why": "12/26 05:03 석스님 '제안1 너가 말한대로' — 아스트라가 노선도의 설명, 연결, 새 앱, 새 작업을 코드와 견줘 고침(core/map/daily.py, auto.py). 볼 것이 없으면 돌지 않음",
    "lane": "codex",
    "priority": 5,
    "nice": 15,
@@ -315,10 +316,34 @@
    "mem_mb": 350,
    "timeout_min": 80,
    "cron": [
-    "30 10 * * *"
+    "30 10,14,18,22 * * *"
    ],
+   "cron_why": "12/31 09:56 석스님 '우리가 뭔가를 바꾸면 로직도 알아서 바뀌어서 들어가게' — 하루를 기다리지 않고, finance-map이 새로 볼 것을 due.json에 적으면 바로. 정시는 놓친 것을 줍는 예비",
+   "watch": [
+    {
+     "repo": "seoks-ledger",
+     "paths": [
+      "finance-map/due.json"
+     ]
+    }
+   ],
+   "min_gap_min": 40,
+   "max_per_day": 10,
+   "not_during": [
+    [
+     "04:20",
+     "08:45"
+    ]
+   ],
+   "skip_if": "python3 \"$RUNNER_HUB/core/map/daily.py\" idle --ledger .",
+   "skip_on": [
+    "cron",
+    "watch",
+    "after"
+   ],
+   "log_skip": false,
    "late_ok_min": 600,
-   "late_why": "하루 한 번 모아 고치는 일이라 늦어도 같음",
+   "late_why": "늦어도 밀린 것을 함께 고침",
    "checkouts": [
     {
      "repo": "seoks",
@@ -355,7 +380,7 @@
      "finance-map/proof.json",
      "finance-map/inbox"
     ],
-    "message": "노선도 설명 하루 모아 고침 {kst_date} {kst_hm}(서버 finance-map-daily)",
+    "message": "노선도를 코드와 맞춤 {kst_date} {kst_hm}(서버 finance-map-daily)",
     "always": true
    }
   },
