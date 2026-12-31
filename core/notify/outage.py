@@ -3,14 +3,14 @@
 
   python3 core/notify/outage.py run [--dry]      서버 작업 outage-watch(5분마다). AI를 부르지 않는다
 
-보는 것: ① 앱이 열리나(projects.json에서 숨기지 않은 앱 모두) ② 그날 나와야 할 것이 나왔나 ③ 놓치면 안 되는 작업이 끝난 지 오래됐나(outages.json) ④ 서버 자리가 95%를 넘었나.
+보는 것: ① 앱이 열리나(projects.json에서 숨기지 않은 앱 모두) ② 그날 나와야 할 것이 나왔나 ③ 놓치면 안 되는 작업이 끝난 지 오래됐나(outages.json) ④ 서버 자리가 95%를 넘었나 ⑤ AI 키, 크레딧, 구독 연산이 막혔나(ai_watch.py).
 앱은 세 번(10분) 이어서 안 열릴 때만 고장으로 본다. 그 전에 스스로 돌아오면 상황실에만 한 줄 남는다.
 서버가 통째로 멈추면 이 파일도 멈추므로, 그것은 서버 밖의 outside.py(깃허브 작업 core-heartbeat)가 본다."""
 import argparse, concurrent.futures as cf, datetime as dt, glob, json, os, shutil, sys, urllib.error, urllib.request
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
-import gate  # noqa: E402
+import ai_watch, gate  # noqa: E401,E402
 
 HUB = os.path.abspath(os.path.join(HERE, '..', '..'))
 KST = gate.KST
@@ -79,7 +79,7 @@ def look(hub, state, conf, t, probe=opens, disk=None):
     out.append(('disk', False if pct >= 95 else True if pct < 90 else None, 1, {
         '무엇': f'서버의 저장 자리가 {pct:.0f}% 찼습니다', '영향': '가득 차면 앱에 새 자료가 들어오지 않고 모든 자동 작업이 멈춥니다. 지금은 아직 돌고 있습니다.',
         '하는 중': '매시간 임시 파일을 지우고, 드라이브에 사본이 있는 것부터 서버에서 내리고 있습니다.', '하실 일': ASK.format('서버 자리 비워')}))
-    return out
+    return out + ai_watch.rows(hub, state, t)
 
 
 def tick(rows, w, send=True):
@@ -101,6 +101,11 @@ def tick(rows, w, send=True):
         return new
     A = [(k, f) for k, f in new if k.startswith('app-')]
     with gate.state() as s:
+        if '_ai' not in w:      # 처음 볼 때 이미 막혀 있던 AI는 채팅에서 알려 드린 것이라 보내지 않고 적어만 둔다(12/31 20:3x). 풀리면 알린다
+            for k, f in new:
+                if k.startswith(ai_watch.PRE):
+                    s['open'].setdefault(k, {'what': f['무엇'], 'at': gate.now().isoformat(timespec='seconds')})
+            w['_ai'] = 1
         opened = set(s['open'])
         grouped = set(w.get('_many') or [])
     fresh = [(k, f) for k, f in A if k not in opened and k not in grouped]

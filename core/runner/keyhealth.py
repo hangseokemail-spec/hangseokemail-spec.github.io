@@ -206,8 +206,29 @@ def c_fred(v):
 
 
 def c_gemini(v):
-    code, _, _ = http('https://generativelanguage.googleapis.com/v1beta/models?pageSize=1&key=' + urllib.parse.quote(v))
-    return by_status(code), None
+    """목록 조회는 월 지출 한도를 안 본다(12/30에 목록은 되는데 답은 429). 가장 짧은 물음 한 번까지 본다."""
+    base = 'https://generativelanguage.googleapis.com/v1beta/models'
+    code, _, _ = http(base + '?pageSize=1&key=' + urllib.parse.quote(v))
+    if code != 200:
+        st = by_status(code)
+        return st, f'키 거부({code})' if st == 'bad' else None
+    req = json.dumps({'contents': [{'parts': [{'text': '.'}]}], 'generationConfig': {'maxOutputTokens': 1}}).encode()
+    c2, _, body = http(base + '/gemini-4-hydrogen:generateContent?key=' + urllib.parse.quote(v), {'content-type': 'application/json'}, data=req)
+    return after_ask(c2, body)
+
+
+def after_ask(code, body):
+    """목록은 되는 키로 짧게 물은 결과 → (상태, 까닭). 답 글 원문은 남기지 않는다."""
+    low = (body or '').lower()
+    if code == 200:
+        return 'ok', None
+    if 'spending cap' in low or 'spend limit' in low or 'usage limit' in low:
+        return 'blocked', '이번 달 지출 한도에 닿음'
+    if code == 402 or 'insufficient_quota' in low or 'credit' in low:
+        return 'bad', '크레딧이나 잔액이 모자람'
+    if code in (401, 403):
+        return 'bad', f'물음 거부({code})'
+    return ('ok', '목록은 됨, 짧은 물음은 모델 이름이 안 맞음') if code in (400, 404) else ('err', f'물음에 답이 없음({code})')
 
 
 def c_youtube(v):
@@ -224,8 +245,14 @@ def _anth_err(body):
 
 
 def c_openai(v):
-    code, _, _ = http('https://api.openai.com/v1/models', {'Authorization': 'Bearer ' + v})
-    return by_status(code, bad_codes=(401, 403)), None
+    """목록 조회는 잔액을 안 본다. 가장 싼 벡터 한 번(1토큰)까지 본다."""
+    h = {'Authorization': 'Bearer ' + v}
+    code, _, _ = http('https://api.openai.com/v1/models', h)
+    if code != 200:
+        st = by_status(code, bad_codes=(401, 403))
+        return st, f'키 거부({code})' if st == 'bad' else None
+    c2, _, body = http('https://api.openai.com/v1/embeddings', dict(h, **{'content-type': 'application/json'}), data=json.dumps({'model': 'text-embedding-3-small', 'input': '.'}).encode())
+    return after_ask(c2, body)
 
 
 def c_anthropic(v):
@@ -369,9 +396,10 @@ def run_checks():
     plan = [('GITHUB_TOKEN', c_github), ('CLOUDFLARE_API_TOKEN', c_cloudflare), ('FINVIZ_API_KEY', c_finviz),
             ('FINVIZ_AUTH', c_finviz), ('FINVIZ_KEY', c_finviz), ('FRED_KEY', c_fred),
             ('YOUTUBE_API_KEY', c_youtube), ('ANTHROPIC_API_KEY', c_anthropic), ('ANTHROPIC_API_KEY_B', c_anthropic), ('OPENAI_API_KEY', c_openai),
+            ('GEMINI_RESEARCH_KEY', c_gemini), ('GEMINI_API_KEY', c_gemini),
             ('DART_API_KEY', c_dart), ('DATA_GO_KR_KEY', c_datagokr), ('ALPHAVANTAGE_KEY', c_alphav), ('EQUIBLES_KEY', c_equibles), ('ROIC_KEY', c_roic), ('SEC_UA', c_secua),
             ('TMDB_API_KEY', c_tmdb), ('KOBIS_API_KEY', c_kobis)]
-    ALWAYS = {'ANTHROPIC_API_KEY_B', 'DATA_GO_KR_KEY', 'ALPHAVANTAGE_KEY', 'SEC_UA', 'EQUIBLES_KEY', 'ROIC_KEY'}  # 12/2 새로 받은 키 — 쓰는 작업이 붙기 전에도 확인
+    ALWAYS = {'ANTHROPIC_API_KEY', 'ANTHROPIC_API_KEY_B', 'OPENAI_API_KEY', 'GEMINI_RESEARCH_KEY', 'GEMINI_API_KEY', 'DATA_GO_KR_KEY', 'ALPHAVANTAGE_KEY', 'SEC_UA', 'EQUIBLES_KEY', 'ROIC_KEY'}  # 12/2 새로 받은 키 — 쓰는 작업이 붙기 전에도 확인
     for name, fn in plan:
         v = (env.get(name) or '').strip()
         if not v or (used is not None and name not in used and name not in ALWAYS):

@@ -36,6 +36,11 @@ def test_map():
     assert len(F.key_down(hub, t)) == 1 and F.key_down(hub, t.replace(year=2027, month=1, day=2)) == []
 
 
+def test_ask():
+    assert K.after_ask(200, "")[0] == "ok" and K.after_ask(429, "exceeded your monthly spending cap")[0] == "blocked"
+    assert K.after_ask(429, "insufficient_quota")[0] == "bad" and K.after_ask(429, "slow down")[0] == "err"
+
+
 if __name__ == '__main__':
     for k, f in list(globals().items()):
         if k.startswith('test_'):
