@@ -152,6 +152,7 @@ def test_new_app():
     assert n['id'] == 'c' and [len(g[1]) for g in n['calc']] == [3] and n['run'] == [['c-day', '만들기']] and n['out'] == 'data/c/latest.json' and w.map['edges'][-1]['t'] == 'c'
     m, todo = w.build()
     assert todo == [] and [a['id'] for a in m['frame']['apps']] == ['c', 'b'] and 'a' in m['frame']['fold'] and m['frame']['next'] == []   # 내린 앱의 자리를 새 앱이 잇는다
+    assert [h['what'] for h in m['history'] if h['id'] == 'c' and h['kind'] == '새 앱'] == ['다: 노선도에 칸이 생김']
     w.cards[0]['hidden'] = False; w.save()
     assert [a['id'] for a in w.build()[0]['frame']['apps']] == ['c', 'a', 'b']   # 다시 올리면 펴진다
 
