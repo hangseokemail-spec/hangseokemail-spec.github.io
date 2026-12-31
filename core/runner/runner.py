@@ -540,6 +540,9 @@ def brief_hold(job, now):
 def _window_hold(job, now, bw):
     if not bw or now.weekday() not in bw.get('weekdays', [1, 2, 3, 4, 5]):
         return None
+    nj = JOBS.get(bw.get('needs_job') or '')
+    if nj is not None and not nj.get('enabled', True):   # 12/31: 지키려는 발행 작업이 꺼져 있으면 창도 쉼 — 멈춘 브리프의 판을 09:30까지 기다리느라 스무 개가 한꺼번에 밀렸다
+        return None
     name = job['name']
     if name in bw.get('allow', []) or any(name.startswith(p) for p in bw.get('exempt_prefix', ['brief-'])):
         return None

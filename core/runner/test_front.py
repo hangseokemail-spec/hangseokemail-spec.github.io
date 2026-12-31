@@ -162,4 +162,11 @@ ck('기다린 시간이 줄지 않음', (a, b), (49.0, 50.0))
 R.SERVER['cron_age_boost']['front_min'] = 90
 ck('밤 예약이 있어도 정시는 창의 8할', R.front_due(J('a', late_ok_min=60), {'pending': {'why': 'watch', 'night': True}}, CR(48), NOW), 48.0)
 ck('시간대 없는 성공 기록', R.slot_day_ok(cd, {'last_ok': '2026-12-25T08:00:00'}, NOW))
+# 12/31: 지키려는 발행 작업이 꺼져 있으면 그 창도 쉰다(멈춘 브리프의 판을 09:30까지 기다리지 않음)
+R.SERVER['brief_window'] = dict(R.SERVER['brief_window'], needs_job='brief-lock')
+R.SERVER['hold_windows'], big, at = [], J('긴작업', timeout_min=30, repo=R.HUB_REPO), dt.datetime(2027, 1, 1, 8, 40, tzinfo=K)
+R.JOBS['brief-lock'] = {'name': 'brief-lock', 'enabled': False}
+ck('꺼진 브리프는 기다리지 않음', R.brief_hold(big, at), None)
+R.JOBS['brief-lock'] = {'name': 'brief-lock'}
+ck('켜지면 다시 기다림', R.brief_hold(big, at), at + dt.timedelta(minutes=3))
 print(f'앞줄 시험 통과 {n}')
