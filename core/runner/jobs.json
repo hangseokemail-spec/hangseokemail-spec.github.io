@@ -12376,6 +12376,55 @@
    "fin_stop": "2026-12-29T08:57+09:00"
   },
   {
+   "name": "wealth-trades",
+   "lane": "quick",
+   "priority": 5,
+   "repo": "seoks-ledger",
+   "cron": [
+    "5 8 * * *"
+   ],
+   "late_ok_min": 600,
+   "after": [
+    "wealth-port-sync:changed"
+   ],
+   "watch": [
+    {
+     "repo": "seoks-ledger",
+     "paths": [
+      "wealth/db/trade_notes.jsonl",
+      "wealth/db/fills.jsonl"
+     ]
+    },
+    {
+     "repo": "hangseokemail-spec.github.io",
+     "paths": [
+      "core/wealth/trades.py"
+     ]
+    }
+   ],
+   "cmd": [
+    "python3 \"$RUNNER_HUB/core/wealth/trades.py\" build --ledger . --hub \"$RUNNER_HUB\"",
+    "python3 \"$RUNNER_HUB/core/wealth/trades.py\" month --ledger . --hub \"$RUNNER_HUB\""
+   ],
+   "timeout_min": 4,
+   "nice": 10,
+   "commit": {
+    "paths": [
+     "wealth/db/trades.jsonl",
+     "wealth/review"
+    ],
+    "message": "매매기록 {kst_date} {kst_hm}(서버 wealth-trades)"
+   },
+   "where": "server",
+   "where_why": "비공개 장부(보유 변화) + 공동 시세 풀",
+   "mem_mb": 60,
+   "mem_src": "추정(wealth-duel과 같은 일봉)",
+   "settle": {
+    "skip": "지난 종가만 읽어 매매를 되살림"
+   },
+   "note": "1/1 석스님 \"내 매매기록 알아서 잘 만들어서 한달마다 피드백 줘\". 계좌가 바뀔 때마다 앞뒤 장부를 견줘 매매를 적고 그때 우리 앱이 한 말을 떠 둠. 매달 1~3일에는 지난달 셈까지. 보유는 읽기만, AI와 키 없음, 출력에 종목과 금액 없음"
+  },
+  {
    "name": "wealth-duel",
    "lane": "quick",
    "priority": 5,
