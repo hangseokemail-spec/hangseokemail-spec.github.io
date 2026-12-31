@@ -515,3 +515,16 @@
 {"rel": "core/signal/hq/inbox/20261231-1937-안끝남-command-pickup.md", "at": "2026-12-31T22:15:19+09:00", "app": "hq", "status": "fired", "http": 200}
 {"rel": "core/signal/hq/inbox/20261231-1937-안끝남-nova-plan.md", "at": "2026-12-31T22:15:19+09:00", "app": "hq", "status": "fired", "http": 200}
 {"rel": "core/b/inbox/20261231-2220-A한도-twin.md", "at": "2026-12-31T22:28:24+09:00", "app": "b", "status": "fired", "http": 200}
+{"rel": "core/signal/hq/inbox/20261231-1352-자리밀림.md", "at": "2026-12-31T23:19:25+09:00", "app": "hq", "status": "fired", "http": 200}
+{"rel": "core/signal/hq/inbox/20261231-1430-gemchat-막힘.md", "at": "2026-12-31T23:19:25+09:00", "app": "hq", "status": "fired", "http": 200}
+{"rel": "core/signal/hq/inbox/20261231-1503-TOP100-한화면.md", "at": "2026-12-31T23:19:25+09:00", "app": "hq", "status": "fired", "http": 200}
+{"rel": "core/signal/hq/inbox/20261231-1920-안끝남-twin.md", "at": "2026-12-31T23:19:25+09:00", "app": "hq", "status": "fired", "http": 200}
+{"rel": "core/signal/hq/inbox/20261231-1937-안끝남-command-pickup.md", "at": "2026-12-31T23:19:25+09:00", "app": "hq", "status": "fired", "http": 200}
+{"rel": "core/signal/hq/inbox/20261231-1937-안끝남-nova-plan.md", "at": "2026-12-31T23:19:25+09:00", "app": "hq", "status": "fired", "http": 200}
+{"rel": "core/signal/hq/inbox/20261231-1941-자리밀림.md", "at": "2026-12-31T23:19:25+09:00", "app": "hq", "status": "fired", "http": 200}
+{"rel": "core/signal/hq/inbox/20261231-2035-grok-대형주매매조건백테스트.md", "at": "2026-12-31T23:19:25+09:00", "app": "hq", "status": "fired", "http": 200}
+{"rel": "core/signal/hq/inbox/20261231-2122-b-결과.md", "at": "2026-12-31T23:19:25+09:00", "app": "hq", "status": "fired", "http": 200}
+{"rel": "core/signal/hq/inbox/20261231-2314-b-결과.md", "at": "2026-12-31T23:19:25+09:00", "app": "hq", "status": "fired", "http": 200}
+{"rel": "core/b/inbox/20261231-1937-A한도-command-pickup.md", "at": "2026-12-31T23:19:25+09:00", "app": "b", "status": "fired", "http": 200}
+{"rel": "core/b/inbox/20261231-1937-A한도-nova-plan.md", "at": "2026-12-31T23:19:25+09:00", "app": "b", "status": "fired", "http": 200}
+{"rel": "core/b/inbox/20261231-2117-A한도-order-exec.md", "at": "2026-12-31T23:19:25+09:00", "app": "b", "status": "fired", "http": 200}
