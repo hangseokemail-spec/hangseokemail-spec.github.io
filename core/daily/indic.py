@@ -79,27 +79,41 @@ CARDS = [
 ]
 
 
+def ago(s, n=28):
+    """n일 전까지 나온 마지막 값"""
+    d = (dt.date.fromisoformat(s[-1][0]) - dt.timedelta(days=n)).isoformat()
+    return next((r for r in reversed(s) if r[0] <= d), None)
+
+
+def month(s, dp):
+    a = ago(s)
+    return a and [a[0], round(s[-1][1] - a[1], dp)]
+
+
 def stat(s, dp):
-    """그린 기간 안의 자리, 5거래일과 한 달(21거래일) 전, 가장 높은 날과 낮은 날"""
+    """그린 기간 안의 자리, 5거래일과 한 달(28일, 유동성과 심리 탭과 같은 날) 전, 가장 높은 날과 낮은 날"""
     v = [x for _, x in s]
     far = lambda k: [s[-1 - k][0], round(v[-1] - v[-1 - k], dp)] if len(s) > k else None
     hi, lo = max(s, key=lambda r: r[1]), min(s, key=lambda r: r[1])
-    return {'rank': round(100 * sum(x <= v[-1] for x in v) / len(v)), 'd5': far(5), 'd21': far(21), 'hi': hi, 'lo': lo, 'avg': round(sum(v) / len(v), max(dp, 1))}
+    return {'rank': round(100 * sum(x <= v[-1] for x in v) / len(v)), 'd5': far(5), 'm1': month(s, dp), 'hi': hi, 'lo': lo, 'avg': round(sum(v) / len(v), max(dp, 1))}
+
+
+MOVE = 10   # 3년 자리가 28일 새 이만큼 넘게 움직여야 달라졌다고 본다. 유동성과 심리 탭(flow.py)과 같은 값
 
 
 def side(i, v, t):
-    """주식에 부담인가. 느낌으로 나누지 않게 같은 자로 잰다(12/31). 견주는 기간은 유동성과 심리 탭과 같은 3년.
-    부담: 3년 가운데 위쪽 4분의 1에 있고 한 달 전보다 오름. VIX는 20 이상도 부담.
-    안심: 3년의 가운데 아래에 있고 한 달 전보다 내림. 나머지는 가운데(높지만 내려오는 중이거나, 낮지만 오르는 중).
+    """주식에 부담인가. 수준이 먼저고, 한 달 변화는 뚜렷할 때만 판정을 누그러뜨린다. 견주는 기간(3년), 한 달(28일), 뚜렷함(10)은 유동성과 심리 탭과 같다.
+    부담: 3년 가운데 위쪽 4분의 1에 있고, 한 달 새 자리가 10 넘게 내려오지 않음. VIX는 20 이상도 부담.
+    안심: 3년의 가운데 아래에 있고, 한 달 새 자리가 10 넘게 오르지 않음. 나머지는 가운데.
     공포와 탐욕은 이미 1년과 견준 점수라 25 이하와 75 이상만 부담. 3년 자료가 없으면 가운데."""
     if i == 'fg':
         return '부담' if v <= 25 or v >= 75 else '가운데'
     if i == 'vix' and v >= 20:
         return '부담'
-    up, r = (t['d21'] or [0, 0])[1], t['rank3y']
+    r, was = t['rank3y'], t['was3y']
     if r is None:
         return '가운데'
-    return '부담' if r >= 75 and up > 0 else '안심' if r <= 50 and up < 0 else '가운데'
+    return '부담' if r >= 75 and r - was > -MOVE else '안심' if r <= 50 and r - was < MOVE else '가운데'
 
 
 def main():
@@ -124,6 +138,8 @@ def main():
             c = {'id': i, 'n': n, 'v': f'{v:.{dp}f}', 'u': u, 'chg': round(v - p, dp), 'cu': cu, 'dp': dp, 'date': d, 'hist': s, 'stat': stat(s, dp)}
             y3 = [x for _, x in full[-756:]]
             c['stat']['rank3y'] = round(100 * sum(x <= v for x in y3) / len(y3)) if len(y3) > 600 else None
+            m = ago(full)
+            c['stat']['was3y'] = round(100 * sum(x <= m[1] for x in y3) / len(y3)) if len(y3) > 600 and m else None
             c['side'] = side(i, v, c['stat'])
             if i in old and old[i]['date'] > d:   # 받은 것이 앞 판보다 옛것이면 앞 판을 둔다
                 c = old[i]
