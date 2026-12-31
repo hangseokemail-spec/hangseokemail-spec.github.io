@@ -108,6 +108,50 @@ def test_loops():
     assert len(d['rebuy']) == 1 and d['rebuy'][0]['pct'] > 0 and d['rebuy'][0]['qty'] == 6 and len(d['quick_sell']) == 1 and not d['habit']['rebuy']['enough']
 
 
+def test_rebuy_is_capped():
+    L = ledger([FIRST, ch('2026-11-03T20:00:00', {'AAA': (10, 0)}), ch('2026-11-05T20:00:00', {'AAA': (0, 8)}), ch('2026-11-06T20:00:00', {'AAA': (8, 16)})], {'AAA': (16, 100)})
+    _, d = run(L)
+    assert [x['qty'] for x in d['rebuy']] == [8, 2]
+
+
+def test_missed_trade_is_told():
+    L = ledger([FIRST, ch('2026-11-03T20:00:00', {'AAA': (10, 5)}), ch('2026-11-12T20:00:00', {'AAA': (8, 4)})], {'AAA': (4, 100)})      # 5주가 8주로, 그 사이를 못 봄
+    _, d = run(L)
+    assert d['bad'] == ['a1'] and d['accounts']['a1'].get('bad') and d['total']['n'] == 0
+
+
+def test_first_minute_of_month():
+    L = ledger([FIRST, ch('2026-11-01T08:00:00', {'AAA': (10, 5)}), ch('2026-12-01T08:00:00', {'AAA': (5, 0)})], {})
+    _, d = run(L)
+    assert [x['at'][:10] for x in d['trades']] == ['2026-11-01']
+
+
+def test_known_price_and_cash():
+    c = ch('2026-11-10T20:00:00', {'005930': (1, 0), '000660': (10, 0)})
+    b = {**BARS, '005930': line(30000, 0), '000660': line(100000, 0)}
+    L = ledger([FIRST, c], {}, notes=[{'capture': c['ts'], 'account': 'a1', 'proceeds': 1031000}], fills=[{'capture': c['ts'], 'account': 'a1', 'ticker': '005930', 'price': 30000}])
+    r = {x['ticker']: x for x in T.build(L, L, bars=b)}
+    assert r['005930']['price'] == 30000 and abs(r['000660']['price'] - 100100) < 1e-6 and r['000660']['price_kind'] == '맞춤'
+
+
+def test_broken_source_keeps_old():
+    L = ledger([FIRST, ch('2026-11-03T20:00:00', {'AAA': (10, 5)}), ch('2026-11-12T20:00:00', {'AAA': (5, 0)})], {})
+    run(L)
+    p, q = (os.path.join(L, 'wealth/db', x) for x in ('trades.jsonl', 'changes.jsonl'))
+    was, rows = open(p).read(), open(q).read().splitlines()
+    no = {k: v for k, v in BARS.items() if k != 'AAA'}
+    T.build(L, L, bars=no)      # 시세가 끊겨도 앞서 센 값과 폭은 남는다
+    assert [json.loads(x) for x in open(p)] == [json.loads(x) for x in was.splitlines()]
+    was = open(p).read()
+    for keep in (rows[:1], rows[:2]):
+        open(q, 'w').write('\n'.join(keep))
+        try:
+            T.build(L, L, bars=BARS)
+            raise AssertionError('줄어든 기록을 덮어씀')
+        except SystemExit:
+            assert open(p).read() == was
+
+
 if __name__ == '__main__':
     for k, f in list(globals().items()):
         if k.startswith('test_'):

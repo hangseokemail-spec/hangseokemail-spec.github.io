@@ -144,6 +144,8 @@ def build(L, hub, bars=None, fetch=True):
     notes = B.read_jsonl(j(L, 'wealth', 'db', 'trade_notes.jsonl'))
     fills = B.read_jsonl(j(L, 'wealth', 'db', 'fills.jsonl'))
     if not mv:
+        if old:
+            raise SystemExit('바뀐 기록이 비어 있어 매매기록을 그대로 둠')      # 자료가 깨진 날 쌓인 것을 잃지 않게
         return []
     since = (mv[0][1].date() - dt.timedelta(days=10)).isoformat()
     bars = bars if bars is not None else D.load_bars(hub, {t for m in mv for t in m[3]} | {'KRW=X'}, since, fetch)
@@ -177,16 +179,22 @@ def build(L, hub, bars=None, fetch=True):
             if o and o.get('price_kind') != '맞춤' and RANK.get(o.get('price_kind'), -1) > RANK.get(r['price_kind'], -1):     # 하루 한 장 사이의 평균단가는 지나면 다시 못 셈
                 r.update({k: o[k] for k in ('price', 'price_kind')})
                 r.pop('lo', None), r.pop('hi', None)
+            elif o and o.get('price') and not w and kind == '어림':      # 시세가 끊긴 날에도 앞서 센 값과 폭을 잃지 않게
+                r.update({k: o[k] for k in ('price', 'price_kind', 'lo', 'hi') if k in o})
             r['apps'] = o['apps'] if o and 'apps' in o else said_apps(L, hub, acc, t, names.get(t, ''), ts, ports)
             out.append(r)
         cash = next((n['proceeds'] for n in notes if n.get('capture') == key and n.get('account') == acc and n.get('proceeds')), None)
-        sold = [r for r in out if r['at'] == key and r['account'] == acc and r['side'] == 'sell' and r['price_kind'] in ('어림', '맞춤')]
-        if cash and sold and all(r['cur'] == 'KRW' for r in sold):
-            k = cash / sum(r['qty'] * r['price'] for r in sold)
+        sold = [r for r in out if r['at'] == key and r['account'] == acc and r['side'] == 'sell' and r['price_kind'] in ('어림', '맞춤', '확인')]
+        if cash and sold and all(r['cur'] == 'KRW' and r['price'] for r in sold):
+            cash -= sum(r['qty'] * r['price'] for r in sold if r['price_kind'] == '확인')
+            sold = [r for r in sold if r['price_kind'] != '확인']
+            k = cash / sum(r['qty'] * r['price'] for r in sold) if sold else 0
             if .95 < k < 1.05:
                 for r in sold:
                     r.update(price=round(r['price'] * k, 4), price_kind='맞춤')
                     r.pop('lo', None), r.pop('hi', None)
+    if len(out) < len(old) * .8:
+        raise SystemExit(f'매매기록이 {len(old)}줄에서 {len(out)}줄로 줄어 그대로 둠. 바뀐 기록이 빠졌는지 볼 것')
     with open(path + '.new', 'w', encoding='utf-8') as f:
         f.writelines(json.dumps(r, ensure_ascii=False) + '\n' for r in out)
     os.replace(path + '.new', path)
@@ -195,12 +203,14 @@ def build(L, hub, bars=None, fetch=True):
 
 def loops(rows):
     """같은 계좌에서 같은 종목을 팔았다가 30일 안에 되산 것, 산 지 7일 안에 판 것. 값의 차이는 %, 되산 것은 +면 더 비싸게 산 것이고 바로 판 것은 −면 밑지고 판 것."""
-    back, quick, last = [], [], {}
+    back, quick, last, left = [], [], {}, {}
     for r in sorted((r for r in rows if r['status'] != '바로잡음' and r.get('price')), key=lambda r: D.ts_of(r['at'])):
         k = (r['account'], r['ticker'])
         o, t = last.get((*k, 'sell' if r['side'] == 'buy' else 'buy')), D.ts_of(r['at'])
-        if o and t - D.ts_of(o['at']) <= dt.timedelta(days=REBUY_DAYS if r['side'] == 'buy' else QUICK_DAYS):
-            (back if r['side'] == 'buy' else quick).append({'account': k[0], 'ticker': k[1], 'name': r['name'], 'first': o['at'], 'then': r['at'], 'qty': min(o['qty'], r['qty']),
+        n = o and min(left.get(o['id'], o['qty']), r['qty'])
+        if n and t - D.ts_of(o['at']) <= dt.timedelta(days=REBUY_DAYS if r['side'] == 'buy' else QUICK_DAYS):
+            left[o['id']] = left.get(o['id'], o['qty']) - n      # 10주를 판 뒤 8주씩 두 번 사면 되산 것은 10주
+            (back if r['side'] == 'buy' else quick).append({'account': k[0], 'ticker': k[1], 'name': r['name'], 'first': o['at'], 'then': r['at'], 'qty': n,
                                                           'p0': o['price'], 'p1': r['price'], 'pct': round((r['price'] / o['price'] - 1) * 100, 1)})
         last[(*k, r['side'])] = r
     return back, quick
@@ -231,7 +241,14 @@ def month(L, hub, mon, bars=None, now=None, fetch=True):
     for r in rows:
         hold.setdefault(r['account'], {})
     after = [r for r in rows if D.ts_of(r['at']) >= t1]
-    mine = [r for r in rows if t0 < D.ts_of(r['at']) < t1]
+    mine = [r for r in rows if (t0 if t0 > first else t0 + dt.timedelta(microseconds=1)) <= D.ts_of(r['at']) < t1]
+    seen, broken = {}, set()      # 앞 매매의 뒤 수량과 다음 매매의 앞 수량이 다르면 그 사이에 못 본 매매가 있다
+    for r in sorted(rows, key=lambda r: D.ts_of(r['at'])):
+        k = (r['account'], r['ticker'])
+        if k in seen and abs(seen[k] - r['before']) > 1e-6:
+            broken.add(k[0])
+        seen[k] = r['after']
+    broken |= {a for (a, t), v in seen.items() if abs(hold[a].get(t, 0) - v) > 1e-6}
     end = {a: dict(q) for a, q in hold.items()}
     for r in after:
         q = end[r['account']]
@@ -274,6 +291,7 @@ def month(L, hub, mon, bars=None, now=None, fetch=True):
             guess[t] = round((m - 1) * 100, 2)
         return b['c'] * m, p
 
+    stale = sorted(t for t in names if t in bars and (last(t, close_day(t, t1)) or ('0001-01-01',))[0] < (t1.date() - dt.timedelta(days=7)).isoformat())
     ep = {t: end_px(t) for t in names if t in bars and t != 'KRW=X' and last(t, close_day(t, t1))}
     won = lambda t, d: 1.0 if D.is_kr(t) else fx(d)
 
@@ -298,10 +316,12 @@ def month(L, hub, mon, bars=None, now=None, fetch=True):
             x['gain_lo'], x['gain_hi'] = sorted((round(g(r['lo'])), round(g(r['hi']))))
         trades.append(x)
     ids = {a['id']: a for a in (B.load(j(L, 'wealth', 'db', 'accounts.json'), {}) or {}).get('accounts') or []}
+    if not ids:
+        raise SystemExit('계좌 목록이 비어 셈하지 않음')
     for a in ids:
         q0 = {t: v for t, v in beg.get(a, {}).items() if v > 1e-9}
         mt = [x for x in trades if x['account'] == a]
-        if a in bad or any(t not in E for t in q0):
+        if a in bad or a in broken or any(t in stale for t in {*q0, *(x['ticker'] for x in mt)}) or any(t not in E for t in q0):
             accs[a] = {'name': ids[a]['name'], 'bad': True}
             continue
         v0 = sum(v * start(t) for t, v in q0.items())
@@ -334,7 +354,7 @@ def month(L, hub, mon, bars=None, now=None, fetch=True):
            'total': tot, 'bench_pct': spy, 'accounts': accs, 'steps': steps, 'trades': trades, 'by_ticker': dict(sorted(by.items(), key=lambda x: x[1])),
            'rebuy': here(back), 'quick_sell': here(quick), 'habit': {'rebuy': habit(back), 'quick_sell': habit(quick)},
            'gone': [x['id'] for x in trades if x['status'] == '사라짐'], 'fixed': [r['id'] for r in mine if r['status'] == '바로잡음'],
-           'skipped': [r['id'] for r in mine if r['status'] != '바로잡음' and not any(x['id'] == r['id'] for x in trades)], 'bad': bad, 'miss': miss, 'kr_guess_pct': guess}
+           'skipped': [r['id'] for r in mine if r['status'] != '바로잡음' and not any(x['id'] == r['id'] for x in trades)], 'bad': sorted({*bad, *broken, *(a for a, v in accs.items() if v.get('bad'))}), 'miss': miss, 'stale': stale, 'kr_guess_pct': guess}
     B.write(j(L, 'wealth', 'review', f'{mon}.json'), doc, mode=0o644)
     return doc
 
@@ -356,7 +376,7 @@ def main():
         if not a.month and B.now().day > 3 and os.path.exists(j(L, 'wealth', 'review', f'{mon}.json')):
             return print(f'{mon} 셈은 이미 끝남')      # 드린 피드백의 숫자가 나중에 바뀌지 않게
         d = month(L, hub, mon, fetch=not a.no_fetch)
-        print(f"{d['month']} 셈 · 매매 {d['total']['n']} · 시세 없음 {len(d['miss'])} · 안 맞는 계좌 {len(d['bad'])} · 값을 몰라 뺀 매매 {len(d['skipped'])}")
+        print(f"{d['month']} 셈 · 매매 {d['total']['n']} · 시세 없음 {len(d['miss'])} · 시세 묵음 {len(d['stale'])} · 안 맞는 계좌 {len(d['bad'])} · 값을 몰라 뺀 매매 {len(d['skipped'])}")
 
 
 if __name__ == '__main__':
