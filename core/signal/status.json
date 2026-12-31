@@ -1,13 +1,7 @@
 {
  "about": "신호줄 감시(서버 signal-watch) 편지 상태 — core/signal/README.md",
- "updated": "2026-12-31T13:50:12+09:00",
+ "updated": "2026-12-31T14:07:52+09:00",
  "letters": {
-  "core/signal/hq/inbox/20261228-1508-감시-오래-성공없음.md": {
-   "app": "hq",
-   "status": "fired",
-   "at": "2026-12-28T20:03:43+09:00",
-   "again": "2026-12-28T22:52:21+09:00"
-  },
   "core/signal/hq/inbox/20261228-1656-muse-막힘.md": {
    "app": "hq",
    "status": "fired",
@@ -494,6 +488,12 @@
    "status": "fired",
    "at": "2026-12-31T13:50:12+09:00",
    "url": "https://claude.ai/code/cse_01AmPJk6ntai83omf6J62979"
+  },
+  "core/signal/hq/inbox/20261231-1137-안끝남-command-pickup.md": {
+   "app": "hq",
+   "status": "fired",
+   "at": "2026-12-31T14:07:52+09:00",
+   "url": "https://claude.ai/code/cse_01AmPJk4j4qoTkVjxEXds7aL"
   }
  }
 }
