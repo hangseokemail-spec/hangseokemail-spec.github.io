@@ -240,7 +240,11 @@ def who_look(sec=60):
                 if f[0] == 'D' or int(f[9]) > o[1]:
                     if o[0] is None:
                         me, up = name(pid), name(f[1])
-                        o[0] = (me or raw[raw.index('(') + 1:raw.rindex(')')]) + (f' ← {up}' if up and up not in ('systemd', 'init') else '')
+                        try:   # 어느 서비스가 띄웠나
+                            unit = open(d + '/cgroup').read().strip().split('/')[-1]
+                        except OSError:
+                            unit = ''
+                        o[0] = (f'({unit}) ' if unit.endswith('.service') and 'runner' not in unit else '') + (me or raw[raw.index('(') + 1:raw.rindex(')')]) + (f' ← {up}' if up and up not in ('systemd', 'init') else '')
                     if f[0] == 'D':
                         wait[o[0]] = wait.get(o[0], 0) + 1
                     flt[o[0]] = flt.get(o[0], 0) + int(f[9]) - o[1]
