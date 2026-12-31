@@ -5,17 +5,17 @@ s=open(S+'/index.html',encoding='utf-8',newline='').read()
 def r(a,b):
     global s;assert s.count(a)==1,a;s=s.replace(a,b)
 r('<title>헌터 필드</title>','''<title>헌터 필드 3D 시험</title>
-<meta name="claude:search" content="헌터 필드의 용암 화산과 성벽 전장을 3D로 바꾼 시험판 게임. 전장을 고르고 물대포, 얼음, 불덩이로 몬스터를 맞혀 보스까지 잡는다. 왼쪽 아래에 초당 화면 수가 나온다. 순위와 기록은 저장되는 곳이 따로라 진짜 게임과 섞이지 않는다. 휴대폰과 태블릿용 몬스터 사냥 액션.">
+<meta name="claude:search" content="헌터 필드의 마법 숲과 용암 화산, 성벽 전장을 3D로 바꾼 시험판 게임. 전장을 고르고 물대포, 얼음, 불덩이로 몬스터를 맞혀 보스까지 잡는다. 왼쪽 아래에 초당 화면 수가 나온다. 순위와 기록은 저장되는 곳이 따로라 진짜 게임과 섞이지 않는다. 휴대폰과 태블릿용 몬스터 사냥 액션.">
 <script>
 // 시험판: 순위 서버로 아무것도 보내지 않는다
 {const f=window.fetch.bind(window);window.fetch=(u,o)=>String(u&&u.url||u).includes('/api/')?Promise.resolve(new Response('{"ok":true,"list":[],"players":0}',{status:200,headers:{'Content-Type':'application/json'}})):f(u,o);
-try{if(!localStorage.getItem('hf-cur')){localStorage.setItem('hf-profiles','["시험"]');localStorage.setItem('hf-cur','"시험"')}if(!localStorage.getItem('hf-last'))localStorage.setItem('hf-last','"castle"')}catch(e){}}
+try{if(!localStorage.getItem('hf-cur')){localStorage.setItem('hf-profiles','["시험"]');localStorage.setItem('hf-cur','"시험"')}if(!localStorage.getItem('hf-last'))localStorage.setItem('hf-last','"forest"')}catch(e){}}
 </script>''')
 r('<link rel="manifest" href="manifest.json">','')
-r("['forest','castle','space','sky','volcano','cave','snow','home'].map(f=>`<button","['castle','volcano'].map(f=>`<button")
+r("['forest','castle','space','sky','volcano','cave','snow','home'].map(f=>`<button","['forest','castle','volcano'].map(f=>`<button")
 r('</title>\n<meta name="claude','</title>\n<meta name="claude')
 s=s.replace('.m4a','.mp4')
-s=s.replace('const nx=nextStage();',"const nx=G.field==='castle'?['volcano']:G.field==='volcano'?['castle']:null;")
+s=s.replace('const nx=nextStage();',"const nx={forest:['castle'],castle:['volcano'],volcano:['forest']}[G.field]||null;")
 s=s.replace("'sfx/'+n+'.mp3'","'sfx/'+n+'.mp4'")
 i=s.rindex('</body>')
 s=s[:i]+'''<style>#sndT{position:fixed;right:8px;top:50%;z-index:190;display:flex;flex-direction:column;gap:6px;background:#1b1830e6;border-radius:14px;padding:8px;font:700 14px/1.2 sans-serif;color:#fff;text-align:center}#sndT button{min-width:84px;min-height:46px;border:0;border-radius:10px;font:700 15px sans-serif;background:#3b3560;color:#fff}#sndT button[aria-pressed=true]{background:#ffd24a;color:#1b1830;outline:3px solid #fff}body:has(#game[style*="block"]) #sndT.min{top:auto;bottom:190px}</style>
@@ -46,8 +46,8 @@ for d,_,fs in os.walk(S):
     for f in fs:
         p=f if rel=='.' else rel+'/'+f
         if p in('index.html','manifest.json') or f.endswith('.md') or f=='LICENSE' or p.startswith('video/combo_'):continue
-        if p.startswith('video/') and p not in('video/boss10.mp4','video/boss06.mp4','video/boss6.mp4'):continue
-        if p.startswith('img/') and not re.match(r'img/(m(31|18|07|7|27|19|28|11|08|8|30|22|21)_|b10_|b6_|bintro10|bintro6|[a-z]+_(volcano|castle)|dummy)',p):continue
+        if p.startswith('video/') and p not in('video/boss10.mp4','video/boss06.mp4','video/boss6.mp4','video/boss7.mp4'):continue
+        if p.startswith('img/') and not re.match(r'img/(m(31|18|07|7|27|19|28|11|08|8|30|22|21|01|1|09|9|16|20|23|24|25|29)_|b10_|b6_|b7_|bintro10|bintro6|bintro7|[a-z]+_(volcano|castle|forest)|dummy)',p):continue
         if p.startswith('assets/characters') and 'lava-rhino' not in p:continue
         if p.startswith('music/') and not re.search(r'/(bulgama|clock|firefly|market|moon|pixel|plane|x-)',p):continue
         if re.match(r'm3d/m\d+\.bin',p):continue

@@ -1102,7 +1102,7 @@ function hitSmp(k,crit,m,lv){const c=sndOf(m),w=k==='water'?.4:1,n=performance.n
  if(crit){smp('crit-1 crit-2',.42,1);tone(2093,2060,.24,.05,'triangle',.01);tone(3136,3100,.18,.035,'sine',.02)}
  if(lv>=1&&n-voiceT>420){voiceT=n;smp(c.mat==='솜'||c.mat==='안개'?'mob-cute mob-grunt-2':'mob-grunt-1 mob-grunt-2 mob-grunt-3',.36,c.vo,.03)}return true}
 // 3D 모형이 쓰러질 때 몸이 바닥에 닿는 때(동작 파일의 초, NOTES에서)
-const LAND={18:[.53],31:[.53],27:[.7],19:[.67,.87],7:[.7],28:[.67],110:[.77],11:[.4,.77],21:[.67,1.03],30:[.53],8:[.53],22:[.67,.9],106:[.47,.67],107:[.47,1],1:[.53],20:[.87],23:[.9],16:[1.1],9:[.87],25:[.73]};
+const LAND={18:[.53],31:[.53],27:[.7],19:[.67,.87],7:[.7],28:[.67],110:[.77],11:[.4,.77],21:[.67,1.03],30:[.53],8:[.53],22:[.67,.9],106:[.47,.67],107:[.47,1],1:[.53],20:[.87],23:[.9],16:[1.1],9:[.87],25:[.73],24:[1.0]};
 function fallSmp(e){const m=e.m,c=sndOf(m),T=e.boss?1.5:.95;if(!SMP['mob-hit'])return false;const td=on3(e)&&LAND[m.id],fin=REACTS[m.id][5];
  if(e.boss)smp('growl',.5,.85);else smp('mob-hit',.5,c.vo);
  const L=td?td.map(x=>x*.86*T/1.3):fin==='착지'?[.55*T]:[];
@@ -1264,7 +1264,7 @@ function spawnBoss(now){if(!now){bossIntro();return}const F=FIELDS[G.field],b=by
 
 // --- 화면 위치·크기 ---
 // ===== 3D 전장(g3.js): 켤 수 있는 기기에서만, 못 켜면 그림 전장 그대로 =====
-let D3=window.D3=null,D3P=null;const ON3={volcano:[31,18,7,27,19,28,110],castle:[19,11,8,30,22,21,7,28,106],forest:[107,1,20,23,16,9,25]};
+let D3=window.D3=null,D3P=null;const ON3={volcano:[31,18,7,27,19,28,110],castle:[19,11,8,30,22,21,7,28,106],forest:[107,1,20,23,16,9,25,24]};
 function load3(){return D3P||(D3P=import('./g3.js').then(m=>{D3=window.D3=m.battle($('gl3'));D3.wc=k=>(WEP[k]&&WEP[k].col)||['#ffd24a','#ffffff'];return D3}).catch(e=>{D3P=null;console.warn('3D 못 켬',e);return null}))}
 // 싸우는 도중에 그림이 바뀌지 않게: 전장 고르는 화면에서 미리 받고, 덜 받았으면 최대 8초 기다린다. 넘으면 그 판은 끝까지 옛 그림
 function ready3(f){return load3().then(d=>d?Promise.all([d.stage(f),...ON3[f].map(i=>d.ready(i))]).then(()=>true):false).catch(()=>false)}
