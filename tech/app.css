@@ -147,3 +147,20 @@ main{display:flex;flex-direction:column;min-height:0;min-width:0;padding:var(--s
 }
 /* 섹터에서 들어오면 「이전」 단추가 붙어 휴대폰 머리줄이 넘친다 */
 @media(max-width:600px){header:has(.sk-prev[href]) h1{display:none}#open{margin-left:auto}}
+
+/* 살 때, 새로 사지 말 때(watch.js). 잠금이 풀린 기기에만 나온다. 빨강과 파랑은 주가의 오르내림에만 쓴다 */
+header .what{margin:0;font-size:14px;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.turn b{font-weight:700}.say.hold{font-size:16px;line-height:1.45;color:var(--ink)}.say.hold:has(span:empty:only-child){display:none}
+.tile.watch{display:block;align-self:start;border-bottom:1px solid var(--hair);padding:var(--space-3) var(--space-4) var(--space-3) 0}.tile.watch+.tile.watch{padding-right:0;padding-left:var(--space-4)}.tile.watch+.tile:not(.watch){border-left:0;padding-left:0}
+.tile.watch h2{display:flex;justify-content:space-between;gap:8px;margin-bottom:4px}.tile.watch h2 u{color:var(--ink);font-weight:600;text-underline-offset:4px;white-space:nowrap}
+.wr{display:grid;grid-template-columns:minmax(0,1fr) 96px 98px;gap:0 12px;align-items:center;min-height:27px;font-size:15px}.wr span:last-child{text-align:right;font-size:14px;color:var(--ink-2);white-space:nowrap}.wr b{font-weight:700;color:var(--ink)}
+.tile .wr svg{height:18px;width:96px}.wr em,#help .wl em{font-style:normal;font-weight:400;font-size:13px;color:var(--mute);margin-left:6px;white-space:nowrap}
+.hr{display:grid;grid-template-columns:minmax(0,1fr) auto;font-size:15px;margin-top:4px}.hr b{font-weight:600}.hr>span{font-size:14px;color:var(--ink-2)}
+.hr i{grid-column:1/-1;display:block;height:10px;background:var(--hair);position:relative;margin:4px 0 5px}.hr i u{position:absolute;inset:0 auto 0 0;background:var(--mute)}.hr i s{position:absolute;top:-3px;bottom:-3px;width:2px;background:var(--ink)}
+#list .s.on{font-weight:700;color:var(--ink)}.isq #dist,.isq #dh{display:none}.isq #lh{border-top:0}
+#unmark{display:flex;flex-wrap:wrap;gap:0 12px;align-items:center;min-height:44px;font-size:14px;line-height:1.45;color:var(--ink-2)}#unmark span{white-space:nowrap}#unmark svg{width:12px;height:11px;margin-right:4px}#unmark u{color:var(--ink);font-weight:600;text-underline-offset:4px}
+#help .wl{list-style:none;margin:var(--space-1) 0;padding:0}#help .wl li{padding:10px 0;border-top:1px solid var(--hair);font-size:14px;line-height:1.5}#help .wl b{font-size:16px}#help .wl span{display:block;color:var(--ink-2)}
+#help .wt small{display:block;color:var(--mute)}#help .wt td{font-variant-numeric:tabular-nums}
+@media(max-width:900px){header .what{display:none}}
+@media(max-width:480px){.wr{grid-template-columns:minmax(0,1fr) 56px 82px;gap:0 8px;padding:3px 0;line-height:1.35}.tile .wr svg{width:56px}.wr em{display:block;margin:0}.tile.watch,.tile.watch+.tile.watch{padding-left:0;padding-right:0}.say.hold{font-size:15px}}
+#notes[hidden]{display:none}
