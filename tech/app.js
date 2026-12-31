@@ -98,10 +98,11 @@
     return T.join('');
   }
 
+  const gap = (v, u) => (v > 0 ? '+' : v < 0 ? '−' : '') + Math.round(Math.abs(v)) + u;   // 이익 예상은 90일, 주가는 석 달 동안 S&P 500과 견준 차이(core/radar/gap.py)
   function page() {
     const o = cur; G = null;
     $('#main').innerHTML = `<div class="top"><div><div class="who">${esc(o.n)}${o.n === o.t ? '' : `<small>${esc(o.t)}</small>`}</div><h2 class="now">${HOLD}</h2></div><div class="px"><b>${usd(o.px)}</b><span class="${cl(o.chg)}">${ar(o.chg)}</span></div></div>
-<p class="turn">${esc(o.say)}</p><p class="say">시험을 통과한 매수, 매도 규칙이 아직 없습니다${week ? week.t === o.t ? `<a class="wk" href="/radar/v3/#f5">${esc(week.q)}</a>` : `<a class="wk" href="#${esc(week.t)}">이번 주 볼 회사, ${esc(week.n)}</a>` : ''}</p>
+<p class="turn">${esc(o.say)}</p><p class="say">시험을 통과한 매수, 매도 규칙이 아직 없습니다${week ? week.t === o.t ? `<a class="wk" href="/radar/v3/#f5-gap">이익 예상 ${gap(week.eps, '%')}인데 주가 ${gap(week.rel, '%p')}</a>` : `<a class="wk" href="#${esc(week.t)}">이번 주 살필 회사 ${esc(week.n)}, 예상 ${gap(week.eps, '%')}인데 주가 ${gap(week.rel, '%p')}</a>` : ''}</p>
 <div class="bar"><div class="seg" id="span">${Object.keys(SPAN).map(k => `<button type="button" aria-pressed="${k === span}">${k}</button>`).join('')}</div><div class="seg" id="kind"><button type="button" aria-pressed="${!candle}">선</button><button type="button" aria-pressed="${candle}">봉</button></div><button type="button" id="ind">보조지표</button><div class="read" aria-live="off"></div></div>
 <ul id="notes"></ul><button type="button" id="more-notes" aria-controls="notes" aria-expanded="false" hidden>더 보기</button>
 <div id="chart"></div><div class="tiles">${tiles(o)}</div>
@@ -124,7 +125,7 @@
 
   function earn() {
     const d = $('#help'), P = [...cur.er.p].reverse(), g = v => `<span class="${cl(v)}">${sg(v)}</span>`;
-    d.innerHTML = `<h2>${esc(cur.n)}의 실적 발표 뒤 첫날</h2><p>${nextEarn(cur.er)}. 예정일은 바뀔 수 있습니다.</p><table class="er"><tr><td>발표한 날</td><th>시작할 때</th><th>마칠 때</th></tr>${P.map(x => `<tr><td>${x[0].slice(0, 4)}년 ${day(x[0])}</td><th>${g(x[2])}</th><th>${g(x[3])}</th></tr>`).join('')}</table><p>발표를 처음 반영한 거래일의 주가를 전날 종가와 견준 값입니다. 시작할 때 이미 크게 움직이므로, 그날 팔려고 해도 전날 값에 팔리지 않을 수 있습니다.</p><button type="button" id="shut">닫기</button>`;
+    d.innerHTML = `<h2>${esc(cur.n)}의 실적 발표 뒤 첫날</h2><p>${nextEarn(cur.er)}. 예정일은 바뀔 수 있습니다.</p><table class="er"><tr><td>발표한 날</td><th>장 시작</th><th>장 마감</th></tr>${P.map(x => `<tr><td>${x[0].slice(0, 4)}년 ${day(x[0])}</td><th>${g(x[2])}</th><th>${g(x[3])}</th></tr>`).join('')}</table><p>발표를 처음 반영한 거래일의 주가를 전날 종가와 견준 값입니다. 장이 시작할 때 이미 크게 움직이므로, 그날 팔려고 해도 전날 값에 팔리지 않을 수 있습니다.</p><button type="button" id="shut">닫기</button>`;
     d.showModal();
   }
 

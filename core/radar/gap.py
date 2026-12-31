@@ -81,6 +81,15 @@ def scan(hub, E):
     return out, seen, ix['asof'], px
 
 
+def about(days, today):
+    """날짜가 아직 안 나온 회사의 다음 발표 달. 지난해 같은 때 발표한 날에서 어림한다"""
+    for d in sorted(days or []):
+        n = dt.date.fromisoformat(d) + dt.timedelta(days=364)
+        if n > today:
+            return n.month if (n - today).days <= 120 else None
+    return None
+
+
 def ask(x):
     """세 앱에 같은 글로 거는 질문"""
     last = ord(x['n'][-1])
@@ -140,8 +149,11 @@ def main():
         for k, w in (('win', '덕 보는 곳'), ('lose', '부담 지는 곳')):
             for x in c.get(k, []):
                 kick.setdefault(x['t'], []).append([c['tag'], w])
+    days = (jl(os.path.join(a.hub, 'core/data/earn_days.json')) or {}).get('d', {})
     for x in rows:
         x['kick'] = kick.get(x['t'], [])
+        if not x['next']:
+            x['about'] = about([d[0] for d in days.get(x['t'], [])], now.date())
     p = os.path.join(a.hub, 'core/data/gap_log.json')
     log = jl(p, {}) or {}
     out = {'asof': asof, 'at': now.isoformat(timespec='minutes'), 'of': seen, 'score': score(rows, log, asof, px), 'week': weekly(rows, log, now.date(), kick),
