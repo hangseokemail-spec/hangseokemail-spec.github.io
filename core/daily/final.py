@@ -62,6 +62,8 @@ def run(p):
             d = json.load(f)
         if 'articles' in d:
             out = edition(d)
+            if '니다' in re.sub('아니다', '', ' '.join(check.texts(d.get('flow') or {}))):
+                out.append((14, 0, '유동성과 심리 글이 「니다」로 끝남', 'flow.py로 새로 뽑는다'))
             d = {k: v for k, v in d.items() if k != 'flow'}   # 유동성과 심리의 글은 코드가 만들고 제 시험이 따로 있다
         t = '\n'.join(check.texts(d))
     else:
