@@ -1,13 +1,7 @@
 {
  "about": "신호줄 감시(서버 signal-watch) 편지 상태 — core/signal/README.md",
- "updated": "2026-12-31T22:25:56+09:00",
+ "updated": "2026-12-31T23:21:25+09:00",
  "letters": {
-  "core/signal/design/inbox/20261230-1600-hq-탐구매니저-2판화면-검수.md": {
-   "app": "design",
-   "status": "fired",
-   "at": "2026-12-30T15:53:37+09:00",
-   "url": "https://claude.ai/code/cse_01VsSCNwvVVFbEV2MDLjG6EP"
-  },
   "core/signal/hq/inbox/20261230-1556-design-탐구매니저-2판화면-검수-결과.md": {
    "app": "hq",
    "status": "fired",
@@ -530,6 +524,13 @@
    "app": "b",
    "status": "deferred",
    "at": "2026-12-31T22:25:56+09:00",
+   "not_before": "2027-01-01T00:05:00+09:00",
+   "note": "하루 상한 40"
+  },
+  "core/signal/hq/inbox/20261231-2314-b-결과.md": {
+   "app": "hq",
+   "status": "deferred",
+   "at": "2026-12-31T23:21:25+09:00",
    "not_before": "2027-01-01T00:05:00+09:00",
    "note": "하루 상한 40"
   }
