@@ -89,6 +89,10 @@ h1,h2,h3,.btn{font-family:"Jua",system-ui,sans-serif;font-weight:400}
  #hmB{--w:min(calc(100vh - 150px),38vw);top:0}#home .aim{top:calc(min(100vh - 150px,38vw)*.5 - 39px)}#home .s1,#home .s2,#home .s3,#home .s4{width:22vh}#home h1{font-size:36px;top:14px}#hmSnd{right:calc(54% + 24px);top:10px}#hmMore{left:182px;right:auto;width:auto;padding:0 12px;max-width:calc(46% - 200px);min-width:150px}}
 @media(max-width:780px) and (max-height:500px) and (min-aspect-ratio:1/1){#hmMore{min-width:0;max-width:none;width:calc(46% - 206px);padding:0;font-size:13px}}
 </style>
+<style>/* 첫 화면도 굵은 먹선으로 */
+#hmR .f{background-size:cover;box-shadow:0 0 0 3px #120f14,0 5px 0 3px #0a060c8c}#hmR .f::after{box-shadow:inset 0 0 0 2px #fff1d0}#hmR .f.on{box-shadow:0 0 0 3px #120f14,0 5px 0 3px #0a060c8c}#hmR .f.on::after{box-shadow:inset 0 0 0 5px #c8f169}
+#hmR .f b,#hmR .f span,#home h1,#hmHp{paint-order:stroke;-webkit-text-stroke:4px #120f14}#home h1{color:#fff1d0;-webkit-text-stroke-width:10px;text-shadow:0 6px 0 #120f14}
+#hmGo{border:4px solid #120f14}#hmHp i{border:3px solid #120f14;box-shadow:0 0 0 2px #fff1d0}#home .aim{box-shadow:0 0 0 3px #120f14,inset 0 0 0 3px #120f14}#hmMore,#hmSnd{background:#2b2530;border:3px solid #120f14;box-shadow:0 0 0 2px #fff1d0;color:#fff1d0}</style>
 <section id="home" class="screen"><div id="hmBg"></div><div id="hmSt"></div><h1>헌터 필드</h1><button id="hmSnd"></button><div id="hmR"></div><button id="hmMore">무기·도감·랭킹</button></section>
 
 <!-- 전장 고르기 -->
@@ -608,7 +612,7 @@ body:has(#pause[style*="flex"]) #toast{visibility:hidden}
 #bArt{display:none}#bIntro.inkI #bVid{display:none}#bIntro.inkI #bArt{display:block;position:absolute;inset:0;background:#0d1a24 47% 50%/cover no-repeat;transform-origin:47% 50%;animation:inkIn 3.6s cubic-bezier(.12,.8,.3,1) both}@keyframes inkIn{0%{transform:scale(1.5)}14%{transform:scale(1.02)}17%{transform:scale(1.05) translateY(1%)}20%{transform:scale(1.02)}100%{transform:scale(1.09)}}
 #bIntro.inkI .bCap{background:#2b2530;border:3px solid #120f14;box-shadow:0 0 0 2px #fff1d0,0 5px 0 2px rgba(10,6,12,.6);border-radius:9px 14px 8px 15px}#bIntro.inkI .bCap b{color:#ffb84a}#bIntro.inkI .bWarn{animation:none;color:#fff1d0;text-shadow:none;paint-order:stroke;-webkit-text-stroke:7px #120f14}
 @media(max-height:500px) and (orientation:landscape){#bIntro.inkI #bArt{background-position:50% 22%}#bIntro.inkI .bCap{left:12px;right:auto;bottom:12px;width:44%;max-width:44%;padding:8px 14px}}
-@media(prefers-reduced-motion:reduce){#bIntro.inkI #bArt{animation:none}}
+@media(prefers-reduced-motion:reduce){#bIntro.inkI #bArt{animation:none}}body:has(#bIntro.on) #toast{visibility:hidden}@media(max-height:500px) and (orientation:landscape){#bIntro.inkI .bWarn{font-size:18px;top:4px}}
 #game.ink .w,#game.ink .sk{background:none!important;border:0;box-shadow:none;overflow:visible;filter:drop-shadow(0 4px 0 rgba(10,6,12,.55))}
 #game.ink .w>svg,#game.ink .sk>svg{display:none}#game.ink .w .ic,#game.ink .sk .ic{display:block;position:absolute;inset:-6%;width:112%;height:112%;max-width:none;object-fit:contain}
 #game.ink .w:has(.blank)>svg,#game.ink .sk:has(.blank)>svg{display:block;position:relative;z-index:1}
@@ -633,6 +637,12 @@ body:has(#pause[style*="flex"]) #toast{visibility:hidden}
 #game.ink .shot.fire,#game.ink .eshot.lava{background:url(img/ink/ball.webp) center/contain no-repeat!important;box-shadow:none!important;border-radius:0}#game.ink .shot.fire{width:84px;height:84px}
 #game.ink .shot.ice{width:74px;height:74px;background:url(img/ink/fx_ice.webp) center/contain no-repeat;box-shadow:none;border-radius:0}
 #game.ink .shot.water{width:30px;height:52px;border:3px solid var(--ink);background:linear-gradient(90deg,#c9f6ff 0 32%,#38b6cf 32% 70%,#177f9c 70%);box-shadow:none}
+#game.ink .shot.pic{width:78px;height:78px;background:center/contain no-repeat;box-shadow:none;border-radius:0;clip-path:none;filter:none}#game.ink .shot.pic.bomb,#game.ink .shot.pic.tornado,#game.ink .shot.pic.pollen,#game.ink .shot.pic.net{width:96px;height:96px}
+#game.ink .cloud3d{background:center/contain no-repeat;border-radius:0}#game.ink .ring3d{border:0;border-radius:0;box-shadow:none;background:url(img/ink/goldring.webp) center/contain no-repeat}
+#game.ink .mk{border:7px solid #ff3b2a;box-shadow:0 0 0 4px #120f14,inset 0 0 0 4px #120f14;animation:inkMk .5s infinite alternate}@keyframes inkMk{to{border-color:#ffb020}}#game.ink .mk.safe{border:4px dashed #a6e052;box-shadow:none;animation:none}#game.ink .chg{border:6px solid #ff7ad0;box-shadow:0 0 0 4px #120f14,inset 0 0 0 4px #120f14}#game.ink .dia{box-shadow:0 0 0 4px #120f14,inset 0 0 0 4px #120f14}
+#game.ink .smoke,#game.ink .poof{border-radius:0;background:url(img/ink/puff.webp) center/contain no-repeat}#game.ink .beam{background:linear-gradient(90deg,#120f14 0 14%,#ff5ac8 14% 34%,#fff1d0 34% 66%,#ff5ac8 66% 86%,#120f14 86%);box-shadow:none;width:22px}
+#game.ink .chain{height:9px;background:linear-gradient(#120f14 0 22%,#ffe14d 22% 78%,#120f14 78%);box-shadow:none}#game.ink .ember{border:2px solid #120f14;box-shadow:none;width:12px;height:12px}#game.ink .bit{box-shadow:0 0 0 2px #120f14}#game.ink .spark{width:18px;height:18px;background:#ffe14d}
+#game.ink .pbub{background:#a6e052;border:2.5px solid #120f14}#game.ink .shard{background:#8fe3ff}
 #game.ink .dirt{width:16px;height:14px;background:#4a4450;border:2.5px solid var(--ink);border-radius:3px 6px 2px 5px}
 @media(max-height:500px) and (orientation:landscape){#game.ink #hand{width:min(38vw,74vh);right:54px}}
 </style>
@@ -769,8 +779,8 @@ const RAR={1:{pt:100,hp:60,w:10,label:'흔함',col:'#6a9a3a'},2:{pt:200,hp:85,w:
 const MOODC={귀여움:'#ff8fb1',무서움:'#5a3b7a',웃김:'#f0a020',재밌음:'#2aa198'};
 const SPOT={tv:'TV',laptop:'노트북',remote:'리모컨',keyboard:'키보드','cell phone':'휴대폰','potted plant':'화분',vase:'꽃병',refrigerator:'냉장고',sink:'싱크대',bottle:'병',cup:'컵',bowl:'그릇',
  microwave:'전자레인지',oven:'오븐',toaster:'토스터',clock:'시계',couch:'소파',bed:'침대','teddy bear':'인형',chair:'의자','dining table':'식탁',book:'책',backpack:'가방',suitcase:'여행가방',handbag:'손가방',toilet:'변기',bench:'벤치'};
-// 「굵은 붓」 그림체(석스님 12/29 고르심). 먼저 화산 보스전만 이 그림으로 바꿈. 다른 전장은 줄을 더하면 됨
-const INK={field:{volcano:1,snow:1,castle:1,cave:1,forest:1,space:1,sky:1},mon:{110:1,7:1,18:1,19:1,27:1,28:1,31:1,33:1,11:1,8:1,30:1,22:1,21:1},w:['fire','ice','water','arrow','goo','flare','star'],sk:['sword','shield','bolt','heal']};
+// 「굵은 붓」 그림체(석스님 12/29 고르심). 12/31에 몬스터 33마리와 보스 12마리, 전장 전부로 넓힘
+const INK={field:{home:1,volcano:1,snow:1,castle:1,cave:1,forest:1,space:1,sky:1},mon:Object.fromEntries([...Array(33).keys()].map(i=>[i+1,1]).concat([...Array(12).keys()].map(i=>[i+101,1]))),w:['fire','ice','water','arrow','goo','flare','star','net','bomb','laser','poison','boomer','pollen','tornado','chain'],sk:['sword','shield','bolt','heal','mirror','slowmo','quake']};
 const panoUrl=n=>`url(img/${INK.field[n]?'ink/':''}pano_${n}.webp)`;
 const img=(m,f)=>(INK.mon[m.id]?'img/ink/':'img/')+((!m.faces&&!['idle','atk','hurt'].includes(f)&&(f=f==='dead'?'hurt':'idle'),0)||m.boss?`b${m.id-100}_${f}.webp`:`m${String(m.id).padStart(2,'0')}_${f}.webp`);
 const MELEE=new Set(['dash','tank','mimic','swoop']),MELEE_ATK=new Set(['punch','chomp','claw']);
@@ -1034,7 +1044,7 @@ function askShare(id){const b=$(id),on=prof!==TMP&&shareOf(prof)===null&&ld('hf-
 let hmF='';const HMM={forest:[23,9,24,16,29,1]};
 const hmBoss=f=>byId(f==='home'?ROOMS[nextRoom()].boss:FIELDS[f].boss);
 function openHome(){hmF=FIELDS[ld('hf-last','')]?ld('hf-last',''):'forest';flushRankQ();
- $('hmR').innerHTML=['forest','castle','space','sky','volcano','cave','snow','home'].map(f=>`<button class="f" data-f="${f}" style="background-image:${FIELDS[f].pano?`url(img/thumb_${FIELDS[f].pano}.webp)`:'linear-gradient(135deg,#5a3f9b,#24506e)'}"><img src="${img(hmBoss(f),'idle')}" alt=""><div><b>${FIELDS[f].name}</b><span>${hmBoss(f).name}</span></div></button>`).join('')+'<button id="hmGo">사냥 시작</button>';
+ $('hmR').innerHTML=['forest','castle','space','sky','volcano','cave','snow','home'].map(f=>`<button class="f" data-f="${f}" style="background-image:${FIELDS[f].pano?`url(img/ink/thumb_${FIELDS[f].pano}.webp)`:'linear-gradient(135deg,#5a3f9b,#24506e)'}"><img src="${img(hmBoss(f),'idle')}" alt=""><div><b>${FIELDS[f].name}</b><span>${hmBoss(f).name}</span></div></button>`).join('')+'<button id="hmGo">사냥 시작</button>';
  $('hmR').querySelectorAll('.f').forEach(b=>b.onclick=()=>{if(hmF===b.dataset.f)return;hmF=b.dataset.f;sv('hf-last',hmF);sndReady();tone(520,780,.09,.06,'triangle');drawHome()});
  $('hmGo').onclick=()=>{sv('hf-last',hmF);hmF==='home'?play('home',nextRoom()):play(hmF)};drawHome();show('home')}
 function drawHome(){const F=FIELDS[hmF],b=hmBoss(hmF),P=hmF==='home'?ROOMS[nextRoom()].pool:F.pool,L=HMM[hmF]||[0,1,2,3,4,5].map(i=>P[i%P.length]),d=diffOf(hmF);
@@ -1269,6 +1279,8 @@ function spawnBoss(now){if(!now){bossIntro();return}const F=FIELDS[G.field],b=by
  $('bossBar').style.display='block';$('bossN').textContent=b.name;$('bossF').style.width='100%';$('goal').textContent='';drawHUD()}
 
 // --- 화면 위치·크기 ---
+// 보스마다 눈이 그림 위에서 얼마쯤에 있는지(누운 휴대폰에서 눈이 체력 막대 아래로 오게)
+const BEYE=[.29,.24,.28,.33,.18,.23,.23,.32,.28,.38,.44,.2];
 function place(e){const W=innerWidth,H=innerHeight,a=e.anc;let x,y,size;
  if(a.kind==='box'){const s=a.sb,b=a.b;if(a.lost<6)for(const k of['x','y','w','h'])s[k]+=(b[k]-s[k])*.3;
   x=s.x+s.w/2;y=clamp(s.y+s.h*.3,120,H*.72);size=clamp(Math.sqrt(s.w*s.h)*.62,80,300);e.el.classList.toggle('lost',a.lost>=6)}
@@ -1280,7 +1292,7 @@ function place(e){const W=innerWidth,H=innerHeight,a=e.anc;let x,y,size;
  size*=e.appr*(e.m.act==='sniper'&&a.kind!=='f3d'?.7:1)*(e.mini?.6:1)*(e.adv??1);if(a.kind!=='f3d'){x+=e.ox;y+=e.oy;
   if(e.kx||e.ky){const edge=Math.min(size*.38,W*.4),dx=e.kx||0,dy=e.ky||0;
    x+=clamp(dx,Math.min(0,edge-x),Math.max(0,W-edge-x));y+=Math.max(dy,Math.min(0,edge-y))}}
- if(e.boss&&a.kind==='dir'&&H<=500){size=Math.min(size,H*.56);y=Math.max(y,119+size*.2)} // 누운 휴대폰: 보스 얼굴이 체력 막대에 가리지 않게
+ if(e.boss&&H<=500){size=Math.min(size,H*.54);y=Math.max(y,119+size*(.6-BEYE[e.m.id-101]))} // 누운 휴대폰: 보스 얼굴이 체력 막대에 가리지 않게
  return{x,y,size}}
 
 // --- 행동 패턴 ---
@@ -1341,8 +1353,10 @@ function fly3d(e,now,t,dt,sp){const a=e.anc,m=e.m;
  if(a.z<240)attackTick(e,now)}
 
 // --- 몬스터가 쏜 것: 쏜 순간 내가 보던 방향으로 날아오며 커짐 → 폰을 돌리면(비행은 기울여 피하면) 비켜 감 ---
+// 새 그림: 던지는 것마다 제 그림. 손톱과 주먹은 바위와 같은 뭉치로
+function inkShot(el,e){const a=e.m.atk in SHOTC?e.m.atk:'dust';if(a!=='fire')el.style.cssText+=`;background:url(img/ink/es_${a}.webp) center/contain no-repeat;box-shadow:none`;el.classList.add('pic')}
 function enemyShot(e,dx,o={}){const Fd=FIELDS[G.field],hard=o.hard??(!e.boss&&Math.random()<G.D.hard),c=o.col||SHOTC[e.m.atk]||'#fff',el=document.createElement('div');el.className='eshot'+(hard?' hard':'')+(e.m.atk==='fire'?' lava':'');
- el.style.background=`radial-gradient(circle at 38% 32%,#fff 0,${c} 42%,${c}cc 68%,rgba(0,0,0,0) 72%)`;el.style.boxShadow=`0 0 26px 8px ${c}aa`;$('world').appendChild(el);
+ el.style.background=`radial-gradient(circle at 38% 32%,#fff 0,${c} 42%,${c}cc 68%,rgba(0,0,0,0) 72%)`;el.style.boxShadow=`0 0 26px 8px ${c}aa`;if(INK.field[G.field])inkShot(el,e);$('world').appendChild(el);
  const fast=G.field==='home'&&ROOMS[G.room].mech==='fast'?.8:1;
  const n0=gnow();eshots.push({el,hard,big:o.big||1,x0:e.sx+dx,y0:e.sy,tx:innerWidth/2+dx*.5,h0:camH(),b0:beta,p0:F3.px,q0:F3.py,t:n0,lt:n0,age:0,home:o.home,curve:o.curve||0,T:o.T?o.T*[1.15,1,.85][G.D.lv]:(e.m.act==='sniper'?1300:1900)*fast*G.D.shotT,dmg:o.dmg||(e.boss?12:[0,6,8,10][e.m.rar])})}
 function shotXY(s,now){const q=Math.min(1,(s.age??(now-s.t))/s.T),W=innerWidth,H=innerHeight,k=q*q;let sx=0,sy=0;
@@ -1438,9 +1452,10 @@ function handShot(k){const h=$('hand');h.classList.add('fire');clearTimeout(h._t
 function drawArms(){drawSkills();const L=loadout.slice(0,G&&G.D?G.D.keys:3);$('arms').classList.toggle('k4',L.length>3);$('arms').innerHTML=L.map((k,i)=>{const w=WEP[k];return `<div class="w" id="w${i}" style="background:radial-gradient(circle at 40% 35%,${w.col[0]},${w.col[1]})"><svg viewBox="0 0 40 40">${IC[k]}</svg>${inkIc('w',k)}<span>${w.name}</span></div>`}).join('');
  L.forEach((k,i)=>{const b=$('w'+i);b.addEventListener('pointerdown',e=>{e.preventDefault();press(b,k);shoot(k);if(k==='water'){clearInterval(waterT);waterT=setInterval(()=>shoot(k),150)}});
   if(k==='water')for(const ev of['pointerup','pointerleave','pointercancel'])b.addEventListener(ev,()=>clearInterval(waterT))})}
-function flyShot(k,sx,sy,tx,ty,T,arc,done){const n=gnow(),g0=G,e=document.createElement('div');e.className='shot '+k;
- if(k==='arrow')e.innerHTML='<svg width="18" height="70" viewBox="0 0 18 70"><path d="M9 0l8 14H11v44H7V14H1z" fill="#e8f4ff" stroke="#14121f" stroke-width="1.5"/><path d="M3 58l6 10 6-10z" fill="#ff5a5a"/></svg>';
- if(k==='poison')e.innerHTML='<i></i>';
+function flyShot(k,sx,sy,tx,ty,T,arc,done){const n=gnow(),g0=G,e=document.createElement('div'),ink=INK.field[G.field];e.className='shot '+k;
+ if(ink&&!['fire','ice','water'].includes(k)){e.style.backgroundImage=`url(img/ink/ps_${k}.webp)`;e.classList.add('pic')}
+ else if(k==='arrow')e.innerHTML='<svg width="18" height="70" viewBox="0 0 18 70"><path d="M9 0l8 14H11v44H7V14H1z" fill="#e8f4ff" stroke="#14121f" stroke-width="1.5"/><path d="M3 58l6 10 6-10z" fill="#ff5a5a"/></svg>';
+ if(!ink&&k==='poison')e.innerHTML='<i></i>';
  $('world').appendChild(e);const a=Math.atan2(tx-sx,sy-ty)*180/Math.PI,spin=['fire','boomer','star','tornado','net','bomb'].includes(k);
  (function step(){if(G!==g0){e.remove();return}const t=gnow(),q=clamp((t-n)/T,0,1),x=sx+(tx-sx)*q,y=sy+(ty-sy)*q-Math.sin(q*Math.PI)*arc,s=1-q*.45;
   e.style.transform=`translate(${x}px,${y}px) translate(-50%,-50%) rotate(${spin?t/(k==='boomer'?1.2:3):a}deg) scale(${s})`;
@@ -1883,7 +1898,7 @@ function drawRadar(){const R=$('radar');let h='';for(const e of mons){if(e.dying
 function moveScars(){const n0=gnow();scars=scars.filter(q=>q.t>n0);for(const q of scars){q.el.style.left=innerWidth/2+ang(q.az,camH())/FX*innerWidth+'px';q.el.style.top=innerHeight/2-(q.e-(beta-90))/FY*innerHeight+'px'}}
 function drawPano(){const W=innerWidth,H=innerHeight,pw=W*360/FX,ph=H*180/FY,p=$('pano');
  // 새 그림 배경: 창 모양에 맞는 한 바퀴 그림을 고르고, 지평선(그림의 52%쯤)을 화면 41%에 두어 몬스터 발이 땅에 닿게
- if(INK.field[G.field]){const tall=pw/H<4,h=Math.max(H*(tall?1.85:1.7),Math.min(pw/(tall?2:4),H*2.1)),y=clamp(H*.41-h*.522+(beta-90)/FY*H,H-h,0),u=`url(img/ink/pano_${G.field}${tall?'_p':''}.webp)`;
+ if(!FIELDS[G.field].cam&&INK.field[G.field]){const tall=pw/H<4,h=Math.max(H*(tall?1.85:1.7),Math.min(pw/(tall?2:4),H*2.1)),y=clamp(H*.41-h*.522+(beta-90)/FY*H,H-h,0),u=`url(img/ink/pano_${G.field}${tall?'_p':''}.webp)`;
   if(p.dataset.u!==u){p.dataset.u=u;p.style.backgroundImage=u}p.style.backgroundSize=`${pw}px ${h}px`;p.style.backgroundPosition=`${W/2-(camH()/360)*pw}px ${y}px`;return}
  p.dataset.u='';
  p.style.backgroundSize=`${pw}px ${ph}px`;p.style.backgroundPosition=`${W/2-(camH()/360)*pw}px ${H/2-ph/2+(beta-90)/FY*H}px`}
@@ -1897,11 +1912,11 @@ function flightTick(now,dt){const W=innerWidth,H=innerHeight;let sx,sy;
  if(now>F3.cloudT){F3.cloudT=now+rnd(250,500);addDeco('cloud3d',F3.px+rnd(-160,160),F3.py+rnd(-90,90))}
  if(now>F3.ringT&&!G.boss){F3.ringT=now+rnd(3500,5500);addDeco('ring3d',F3.px+rnd(-50,50),F3.py+rnd(-30,30),1)}
  for(const d of deco.slice()){d.z-=60*dt;const k=U*.9/Math.max(4,d.z),x=W/2+(d.x-F3.px)*k,y=H/2+(d.y-F3.py)*k,sz=(d.ring?36:60)*k;
-  Object.assign(d.el.style,{left:x+'px',top:y+'px',width:sz+'px',height:sz+'px',opacity:Math.min(1,(300-d.z)/80)});
+  Object.assign(d.el.style,{left:x+'px',top:y+'px',width:sz+'px',height:sz+'px',opacity:Math.min(d.ring?1:.8,(300-d.z)/80,d.ring?1:(d.z-8)/45)});
   if(d.z<8){if(d.ring){if(Math.hypot(x-W/2,y-H/2)<sz/2){G.score+=150;G.hp=Math.min(100,G.hp+6);say(W/2,H*.35,'고리 통과! +150','big');SFX.win();drawHUD()}else say(W/2,H*.35,'고리 놓침','bad')}d.el.remove();deco=deco.filter(q=>q!==d)}}
  // 적 나타나기
  const n=mons.filter(m=>!m.boss).length;if(!G.bossDone&&n<Math.min(2+Math.floor(G.kills/4),G.boss?2:5)&&now>G.nextSpawn){G.nextSpawn=now+rnd(1400,2600);const m=pickW(pool()),f=!G.spN++;spawn(m,{kind:'f3d',x:F3.px+(f?rnd(-20,20):rnd(-90,90)),y:F3.py+(f?rnd(-12,12):rnd(-50,40)),z:f?190:300})}}
-function addDeco(cls,x,y,ring){const el=document.createElement('div');el.className=cls;$('world').appendChild(el);deco.push({el,x,y,z:300,ring})}
+function addDeco(cls,x,y,ring){const el=document.createElement('div');el.className=cls;if(INK.field[G.field]&&!ring)el.style.backgroundImage=`url(img/ink/cl${1+Math.floor(Math.random()*3)}.webp)`;$('world').appendChild(el);deco.push({el,x,y,z:300,ring})}
 
 // ===== 걸어 다니는 AR(우리 집): 8th Wall 엔진(SLAM)으로 폰의 위치·방향을 따라감 — 몬스터가 방 안 실제 자리에 서 있음 =====
 // 다가가면 커지고, 뒷걸음질하면 작아지고, 옆으로 비키거나 앉으면 날아오는 공격을 피함. 검은 1.6m 안에서만 닿음.
