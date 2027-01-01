@@ -22,7 +22,7 @@ import judge_lint as JL  # noqa: E402
 GATE = os.environ.get('SEOKS_AI_GATE', 'http://127.0.0.1:8860')
 PRICE = {'input_tokens': 4, 'output_tokens': 20, 'cache_creation_input_tokens': 5, 'cache_read_input_tokens': 0.2}      # 백만 토큰에 달러(오퍼스 5.6)
 SEARCH_USD = 0.01
-MEET_USD, DAY_USD = 12, 20          # 회의 하나, 하루에 쓸 수 있는 돈
+MEET_USD, DAY_USD = 18, 20          # 회의 하나, 하루에 쓸 수 있는 돈
 TRIES, FAILS = 3, 4                 # 한 번 도는 동안 고쳐 쓰기 · 같은 단계에서 이만큼 못 받으면 그만 부름(열두 시간 뒤 고장 편지는 acct_watch.py)
 WAIT_MIN = 15                       # 못 받은 뒤 다시 부르기까지(분), 거듭할수록 길게
 CALL_S, RUN_S = 600, 1440          # 한 번 부르는 데, 한 번 도는 데 쓸 수 있는 시간(초). 실행기 제한 28분 안에 받은 것을 적고 끝내게
