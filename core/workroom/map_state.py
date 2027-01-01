@@ -20,6 +20,10 @@ BACKUP = {'top100-daily-late': 'top100-daily'}   # 예비 작업: 놓친 차례 
 # 소재함(1/1 20:51 석스님 "그거 노선도에도 공유해서"). 지도는 코드가 있는 금융 자료만 알아서 여기서 더한다. 지금 소화를 읽는 금융 앱은 Seoks Daily뿐이라 길도 하나다(장부 daily/매일.md). 다른 앱이 읽기 시작하면 to에 더한다
 BOX = {'id': 's_box', 'name': '소재함', 'run': [['daily-soje', '모은 소재 받기'], ['soje-digest', '소재 읽고 정리하기']], 'to': [('daily', '그날의 소재')]}
 
+# 석스님이 이으라고 하신 길 가운데 아직 읽는 코드가 없는 것. 점선으로 그린다. 지도에 길이 생기면 저절로 이어진 선이 된다
+WANT = [['daily', 'radar', '새 소식 반영하기'], ['daily', 'top100', '새 소식 반영하기'], ['daily', 'tech', '새 소식 반영하기'],   # 1/1 20:48 "데일리가 만든 것들이 다른 곳으로도 가야지"
+        ['s_box', 'radar', '회사에 맞는 소재'], ['s_box', 'top100', '회사에 맞는 소재'], ['s_box', 'tech', '회사에 맞는 소재']]   # 1/1 20:50 "다른 곳에서는 그 정보가 의미가 있을수도 있는데"
+
 
 def boxed(m):
     """지도에 없는 것만 더한다. 지도에 이미 적힌 칸과 길은 그대로 쓴다."""
@@ -111,4 +115,5 @@ def build(m, jl, rs, now_files, now, missed, times, fin=(), box=None):
     J = {n: v for n, v in J.items() if set(v['at']) & (ids | {CORE})}
     return {'at': now.isoformat(timespec='seconds'), 'live': now - checked < D.timedelta(minutes=90), 'map_last': rs['checked_at'],
             'back': [],   # 만든 것을 풀의 한 자리(core/data/apps/)에 내놓고 다른 앱이 거기서 읽게 된 앱의 id를 넣는다. 그 전에는 앱이 풀로 올려보내는 열차를 그리지 않는다(지금은 앱끼리 서로의 폴더를 바로 읽음)
+            'want': [w for w in WANT if w[0] in ids and w[1] in ids and w[:2] not in [e[:2] for e in edges]],
             'core': node(CORE, '공동 데이터 풀'), 'src': src, 'app': app, 'edges': edges, 'jobs': J}
