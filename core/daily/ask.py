@@ -23,7 +23,9 @@ def waiting(led, hour=None):
         if os.path.exists(no) and len(open(no, encoding='utf-8').read().splitlines()) >= 2:
             continue
         out.append(b)
-    return sorted(out, key=lambda b: (LATER in os.path.basename(b), asked(led, b)))     # 먼저 올린 물음부터(이름 차례로 하면 한글 이름이 늘 맨 뒤)
+    # 돈으로 묻는 빠른 것, 날짜로 시작하는 Seoks Daily 호의 물음(0103-), 그 밖의 차례. 같은 무리에서는 먼저 올린 물음부터
+    rank = lambda n: 3 if LATER in n else 0 if n.startswith('크레딧-') else 1 if re.match(r'\d{4}-', n) else 2
+    return sorted(out, key=lambda b: (rank(os.path.basename(b)), asked(led, b)))
 
 
 def asked(led, b):
