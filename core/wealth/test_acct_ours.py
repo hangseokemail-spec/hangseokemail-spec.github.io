@@ -24,6 +24,11 @@ with tempfile.TemporaryDirectory() as d:
     ok = {'account': 'z', 'target': [{'ticker': 'AAA'}], 'ours': [row], 'trades': [{'ticker': 'AAA', 'better': '추천이 낫다', 'why': '까닭'}]}
     assert not U.answer_errors(ok, o, ['AAA'])
     assert U.answer_errors({**ok, 'ours': []}, o, ['AAA']) and U.answer_errors({**ok, 'trades': []}, o, ['AAA']) and U.answer_errors({**ok, 'ours': [{**row, 'moved': '?'}]}, o, [])
+    mk = {**o, 'market': {'지표': {'app': 'Daily 경제 지표', 'at': '2026-12-31', 'v': 9}}}
+    assert U.answer_errors({**ok, 'ours': [{**row, 'app': 'Daily 경제 지표'}]}, mk, []), '그 회사의 카드 없이 시장 지표만으로 사고팔지 못함'
+    assert not U.answer_errors({**ok, 'ours': [{**row, 'app': 'Daily 경제 지표'}, row]}, mk, [])
+    put(L + '/wealth/acct/meet/k/dossier.json', {'ours': o, 'accounts': {'z': {'rec': {'rows': [{'t': 'AAA'}]}, 'now': {}}}})
+    assert U.lacking(L, {'key': 'k'}, [{'account': 'z', 'target': [{'ticker': 'ZZZ'}], 'ours': []}]), '추천에서 빼는 종목도 카드로 답함'
     assert U.traded({'rows': [{'t': 'A', 'rec': 40, 'part': 30}, {'t': 'B', 'rec': 10, 'part': 12}, {'t': 'C', 'rec': 10, 'now': None}, {'t': '현금', 'rec': 0, 'now': 30}]}) == ['A', 'C']
     c = {'stocks': {'AAA': {'est': {'app': 'E', 'at': '2026-12-31', '변화%': -10.04, '몇 배': 37.6}, 'radar': {'app': 'R', 'at': '2026-11-03', 'verdict': ['성장 빨라짐(+38%→+58%)']}, 'reports': {'app': 'P', 'rows': [{'date': '2026-12-01', 't': '목표 50'}, {'date': '2026-12-09', 't': '목표 70'}]}, '안에 든 회사': {'BBB': {'est': {'at': '2026-12-31', '석 달 변화%': 16.9}}}}}, 'market': {'지표': {'app': 'M', 'at': '2026-12-31', 'now': [{'n': '금리', 'v': 4.2, 'u': '%'}]}}}
     for app, v, at, want in (('E', '-10%', '2026-12-31', 0), ('E', '10% 줄었다', '2026-12-31', 0), ('E', '+10%', '2026-12-31', 1), ('E', '10% 늘었다', '2026-12-31', 1), ('E', '37.6배', '2026-12-31', 0), ('E', '45% 성장', '2026-12-31', 1),
