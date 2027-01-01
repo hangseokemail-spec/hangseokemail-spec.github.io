@@ -1,6 +1,6 @@
 {
  "v": 1,
- "made": "2027-01-02T05:21+09:00",
+ "made": "2027-01-02T06:22+09:00",
  "_설명": "지수 편입·편출·정기 변경 발표(최근 4일) — core/data/index_watch.py(서버 index-watch). 브리프는 그 판 기준 36시간 안 발표를 핫이슈에 반드시 싣는다(RUN-front 맨 위 상자·checks.py index_check). tickers는 (Nasdaq: X)·(NYSE: X) 꼴만.",
  "items": [
   {
@@ -59,21 +59,6 @@
    "link": "https://news.google.com/rss/articles/CBMiwgFBVV95cUxQT3pwVmY2ektXQkYyVm1PenJNdWhqcWFueDBVa3Ewb2RGOFBXXzZLYkR0eTRhOVJ0Qm9yZ3YtOFBxRmlWV1VJRDhqYVlncV9HZ3gxRVA4VW1jOGt3bDg2amwybVZSdlUza3dpWDJpaFFoWE91dG5PVVhlT0VFLXRtN3RzSzB3Q2ZWNjAzaXFBWW9kTVljd1V4TGZMVDVvQkFzUS1yck02SkY3eTdBUlRMb3VaczdmajdRLVFOVmJMM25qUQ?oc=5",
    "src": "AD HOC NEWS",
    "pub": "2026-12-31T12:33+09:00",
-   "tickers": []
-  },
-  {
-   "id": "ix:554d8240ecd8",
-   "index": "S&P 500",
-   "indexes": [
-    "S&P 500",
-    "S&P SmallCap 600"
-   ],
-   "tier": "major",
-   "kind": "편출",
-   "title": "Aptiv stock to leave S&P 500 for S&P SmallCap 600",
-   "link": "https://news.google.com/rss/articles/CBMitwFBVV95cUxNMHk4UktWMExQd1dHUjVneVJCbDIycTg2YTVJbWc5MTlpRkw1T0t1NnVsVXhZSHpxd281dlRpbnFERm9DaUlfcHJod1RtWGpRV2lzTU93RTdBRG5hWEhTanVEXy1kTldLMlZjbGlabDVfYXRSXzZWdjNtbGpNb01zbXNDMHo2TnlqUUdtcnJDSHI0aE9Mc3ZicFpWZjdtUVdpSHVlOXBHYU5xeE1KNmhiSzdib3djUk0?oc=5",
-   "src": "AD HOC NEWS",
-   "pub": "2026-12-31T10:19+09:00",
    "tickers": []
   },
   {
@@ -1999,9 +1984,9 @@
   }
  ],
  "status": {
-  "at": "2027-01-02T05:21+09:00",
+  "at": "2027-01-02T06:22+09:00",
   "ok": true,
-  "raw": 289,
+  "raw": 286,
   "calls": {
    "google": 11,
    "PR Newswire": 1,
@@ -2014,11 +1999,11 @@
    "gn:\"Nasdaq-100\" annual reconstitution": 6,
    "gn:\"added to the Nasdaq-100\"": 9,
    "gn:\"join the Nasdaq-100\"": 10,
-   "gn:\"Dow Jones Industrial Average\" change join replace": 8,
+   "gn:\"Dow Jones Industrial Average\" change join replace": 7,
    "gn:Russell reconstitution": 9,
    "gn:\"S&P MidCap 400\" \"S&P SmallCap 600\" join": 25,
    "gn:\"S&P Dow Jones Indices\" site:prnewswire.com": 5,
-   "gn:Nasdaq-100 site:globenewswire.com": 91,
+   "gn:Nasdaq-100 site:globenewswire.com": 89,
    "PR Newswire": 20,
    "GlobeNewswire": 20
   }
