@@ -58,7 +58,7 @@ def first(b, ask=ask, flip=False):
         return '<!-- 답한 AI: 네온(구글 크레딧) -->\n' + neon(b)
     if os.path.basename(b).startswith('안티-'):        # 자료를 붙인 초고와 대조. 1/2 07:51 석스님 "언티그래비티 cli로 불러다 많이 시켜"
         who = '네온(안티그래비티)' if '안티-네온-' in b else '안티그래비티의 클로드 오퍼스'   # 네온 몫이 남으면 안티-네온-부터
-        return '<!-- 답한 AI: ' + who + '. 웹 없음 -->\n' + anti(b)
+        return '<!-- 답한 AI: ' + who + ' -->\n' + anti(b)
     if os.path.basename(b).startswith('크레딧-'):      # 이 길이 사는지 시험할 때
         return '<!-- 답한 계정: 아스트라(오픈AI 크레딧) -->\n' + credit(b)
     two = os.path.expanduser('~/.codex-b')
@@ -127,7 +127,8 @@ def anti(b, run=None, minutes=20):
     if run is None:
         sys.path.insert(0, os.path.join(HUB, 'core/agents/tasks'))
         import run
-    q = open(b + '.md', encoding='utf-8').read() + '\n\n(도구를 쓰지 말고 위에 붙은 자료만으로 마지막 답을 바로 낸다. 자료에 없는 사실과 숫자는 쓰지 않는다.)'
+    web = '안티-네온-' in b and re.search('문장|판단', os.path.basename(b))   # 네온의 대조는 웹을 열어 본다(서버가 허락한 웹 도구만)
+    q = open(b + '.md', encoding='utf-8').read() + ('' if web else '\n\n(도구를 쓰지 말고 위에 붙은 자료만으로 마지막 답을 바로 낸다. 자료에 없는 사실과 숫자는 쓰지 않는다.)')
     if len(q.encode()) > 120000:
         raise RuntimeError('물음이 너무 긺(12만 바이트까지)')
     r = run.run_gemini_cli(q, 'md', minutes * 60, 'gemini-4-neon-high' if '안티-네온-' in b else 'claude-opus-5-5-high', clean_env=True)
