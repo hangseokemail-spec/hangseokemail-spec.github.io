@@ -9,7 +9,7 @@
   초안: draft.json · 검토: 아스트라 · 결정: decision-rN.json · 반영: 판단 파일 wealth/judgments/<계좌>/<때>.json(뼈대는 그대로 두고 화면 글만 채움)
 오퍼스는 서버 AI 통로의 credit 앱(크레딧), 아스트라는 서버 작업 daily-ask(구독 둘째 계정 → 첫째 → 크레딧)로 부른다. 쓴 돈은 장부 wealth/acct/ai.jsonl에 적고 한도를 넘으면 멈춘다.
 """
-import argparse, concurrent.futures as cf, copy, datetime as dt, glob, json, os, re, sys, time, urllib.error, urllib.request
+import argparse, concurrent.futures as cf, contextlib, copy, datetime as dt, fcntl, glob, json, os, re, sys, tempfile, threading, time, urllib.error, urllib.request
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
@@ -27,6 +27,8 @@ TRIES, FAILS = 3, 4                 # 한 번 도는 동안 고쳐 쓰기 · 같
 WAIT_MIN = 15                       # 못 받은 뒤 다시 부르기까지(분), 거듭할수록 길게
 CALL_S, RUN_S = 600, 1440          # 한 번 부르는 데, 한 번 도는 데 쓸 수 있는 시간(초). 실행기 제한 28분 안에 받은 것을 적고 끝내게
 T0 = time.time()
+TOP = 24000                         # 한 번에 받을 가장 긴 답(토큰)
+SHAPE = (KeyError, TypeError, ValueError, AttributeError, IndexError)
 CALLS = ('괜찮음', '조심', '손볼 것')
 NO_WEB = '웹에서 찾을 때는 회사 이름과 공개된 숫자만 쓴다. 계좌, 보유, 비중, 가족, 목표 이야기는 찾는 말에 넣지 않는다.'
 STYLE = '글은 한국어 존댓말로 짧고 쉽게, 결론부터 쓴다. 줄표(—)와 화살표를 쓰지 않는다. 낱말을 나열하지 말고 문장으로 쓴다. 영어 이름과 낯선 말은 처음에 뜻을 풀어 쓴다.'
@@ -49,16 +51,19 @@ def opus(system, data, turns, web=0, top=24000):
     end = min(t0 + CALL_S, T0 + RUN_S)
     if end - t0 < 120:
         raise No('이번 차례의 시간이 다 됨')
+    sure = False        # 돈이 든 것이 확실하지 않은(요청이 거절된) 때와 도중에 끊긴 때를 가린다
+    lost = lambda: {'model': model, 'usd': round(guess(len(json.dumps(body, ensure_ascii=False).encode()), top, web), 4), 'guess': True, 'sec': round(time.time() - t0)}      # noqa: E731 얼마가 들었는지 모르면 0이 아니라 가장 크게 적음
     try:
         with urllib.request.urlopen(q, timeout=320) as r:
+            sure = True
             for ln in r:
                 if time.time() > end:
-                    raise No('너무 오래 걸림')
+                    raise No('너무 오래 걸림', lost())
                 if not ln.startswith(b'data:'):
                     continue
                 e = json.loads(ln[5:])
                 if e.get('type') == 'error':
-                    raise No('회사 쪽 오류 ' + str((e.get('error') or {}).get('type')))
+                    raise No('회사 쪽 오류 ' + str((e.get('error') or {}).get('type')), lost())
                 m = e.get('message') or {}
                 model = m.get('model') or model
                 use.update({k: v for k, v in (e.get('usage') or m.get('usage') or {}).items() if v is not None})
@@ -69,7 +74,10 @@ def opus(system, data, turns, web=0, top=24000):
     except urllib.error.HTTPError as e:
         raise No(f"통로 {e.code} {e.read(300).decode('utf-8', 'replace')[:160]}")
     except (OSError, ValueError) as e:
-        raise No(f'통로에 닿지 못함({type(e).__name__})')
+        why = f'통로에 닿지 못함({type(e).__name__})'
+        raise No(why, lost()) if sure or isinstance(e, TimeoutError) else No(why)
+    if not use.get('output_tokens') or not any(use.get(k) for k in PRICE if k != 'output_tokens'):
+        raise No('쓴 양을 알려 주지 않음', lost())
     usd = sum(p * (use.get(k) or 0) for k, p in PRICE.items()) / 1e6 + SEARCH_USD * ((use.get('server_tool_use') or {}).get('web_search_requests') or 0)
     info = {'model': model, 'usd': round(usd, 4), 'sec': round(time.time() - t0), 'in': sum(use.get(k) or 0 for k in PRICE if k != 'output_tokens'), 'out': use.get('output_tokens') or 0}
     if why != 'end_turn' or not W.CHAIR.fullmatch(model):      # 답이 잘렸거나 다른 모델이 대신 답함
@@ -77,12 +85,37 @@ def opus(system, data, turns, web=0, top=24000):
     return '\n'.join(txt[i] for i in sorted(txt)), info
 
 
+def guess(chars_bytes, top, web=0):
+    """한 번 부르는 데 들 수 있는 가장 큰 돈(어림). 한글은 글자(3바이트)마다 토큰 하나 반까지로 잡고, 찾은 글이 다시 읽히는 값까지 넣는다."""
+    return (chars_bytes / 2 * PRICE['cache_creation_input_tokens'] + top * PRICE['output_tokens'] + web * 15000 * PRICE['input_tokens']) / 1e6 + web * SEARCH_USD
+
+
+NOTE = threading.Lock()
+PURSE, HELD = threading.Lock(), []       # 지금 부르고 있어 아직 장부에 적히지 않은 돈 [(회의, 달러)]
+
+
+@contextlib.contextmanager
+def hold(L, m, usd, now):
+    """부르기 전에 들 돈을 먼저 떼어 둔다. 남은 돈이 모자라면 부르지 않는다. 쓴 돈을 장부에 적은 뒤 놓는다."""
+    x = (m['key'], usd)
+    with PURSE:
+        if spent(L, m['key']) + sum(u for k, u in HELD if k == m['key']) + usd > MEET_USD or spent(L, day=f'{now:%Y-%m-%d}') + sum(u for _, u in HELD) + usd > DAY_USD:
+            raise No('정해 둔 돈이 모자라 부르지 않음')
+        HELD.append(x)
+    try:
+        yield
+    finally:
+        with PURSE:
+            HELD.remove(x)
+
+
 def spent(L, key=None, day=None):
     return sum(float(x.get('usd') or 0) for x in A.lines(L, 'ai.jsonl') if (not key or x.get('meet') == key) and (not day or str(x.get('at'))[:10] == day))
 
 
 def note(L, m, what, info, now, why=''):
-    B.append_jsonl(W.p(L, 'ai.jsonl'), {'at': now.isoformat(timespec='seconds'), 'meet': m['key'], 'step': m['step'], 'what': what, **info, **({'why': why[:200]} if why else {})})
+    with NOTE:
+        B.append_jsonl(W.p(L, 'ai.jsonl'), {'at': now.isoformat(timespec='seconds'), 'meet': m['key'], 'step': m['step'], 'what': what, **info, **({'why': why[:200]} if why else {})})
 
 
 # ── 회의 하나의 기록 ──
@@ -198,6 +231,16 @@ def seat_errors(L, m, j, want, sha, more=()):
     return bad
 
 
+def afford(L, m, text, now):
+    """아스트라가 크레딧으로 답하게 되어도 한도 안인가. 이미 온 답을 읽는 것은 막지 않는다."""
+    try:
+        with hold(L, m, guess(len(text.encode()), TOP), now):
+            return True
+    except No as e:
+        print(f"{m['key']}: 아스트라에게 묻지 않음({e})")
+        return False
+
+
 def astra(L, m, now):
     jobs = astra_jobs(L, m)
     if not jobs:
@@ -207,7 +250,7 @@ def astra(L, m, now):
     for what, rid, n in jobs:
         req = B.load(os.path.join(L, 'wealth', 'council-req', rid + '.json')) or {}
         if what == '묻기':
-            if req.get('prompt'):
+            if req.get('prompt') and afford(L, m, req['prompt'], now):
                 put(q_path(L, rid), f"{NO_WEB}\n파일을 만들지 말고 답만 낸다.\n\n{req['prompt']}\n")
                 print(f'{rid}: 아스트라에게 물음')
             continue
@@ -215,14 +258,19 @@ def astra(L, m, now):
         with open(f + '.답.md', encoding='utf-8') as h:
             t = h.read()
         who = (re.match(r'<!-- 답한 계정: (.+?) -->', t) or [None, '아스트라'])[1]
+        if '크레딧' in who:      # 구독이 막혀 크레딧으로 답한 것도 이 회의의 돈으로 센다(통로가 쓴 양을 알려 주지 않아 크게 어림)
+            note(L, m, '아스트라', {'model': who, 'usd': round(guess(len((req.get('prompt') or '').encode()), TOP), 4), 'guess': True}, now)
         j = W.PC._parse(re.sub(r'^<!--.*?-->\s*', '', t))
-        bad = seat_errors(L, m, j, want, sha)
+        try:
+            bad = seat_errors(L, m, j, want, sha)
+        except SHAPE as e:      # 모양이 틀린 답을 차례마다 다시 읽다 멈추지 않게 돌려보낸다
+            bad = [f'답의 모양이 다름({type(e).__name__} {e})']
         if not bad:
             B.write(os.path.join(L, 'wealth', 'council-out', f'{rid}.gpt.json'), {'id': rid, 'at': now.isoformat(timespec='seconds'), 'by': who, 'result': json.dumps(j, ensure_ascii=False)}, mode=0o644)
             print(f'{rid}: {who}의 답을 받음')
         else:
             put(f + '.버림.txt', '\n'.join(bad) + '\n')
-            if n < 2 and req.get('prompt'):
+            if n < 2 and req.get('prompt') and afford(L, m, req['prompt'] + t, now):
                 put(q_path(L, rid, n + 1), f"{NO_WEB}\n앞서 낸 답이 아래 까닭으로 받아들여지지 않았다. 판단은 네 것 그대로 두고 빠진 것을 채워 전체를 다시 낸다.\n- " + '\n- '.join(bad) + f"\n\n# 앞서 낸 답\n{json.dumps(j, ensure_ascii=False) if j else t[:20000]}\n\n# 물음\n{req['prompt']}\n")
             print(f'{rid}: 답을 돌려보냄({len(bad)}곳)')
 
@@ -236,20 +284,20 @@ def loop(L, m, a, sys_, data, ask, good, web, now):
     """한 계좌를 묻고, 검사에 걸리면 까닭을 붙여 다시 묻는다 → (답, 모델). good(j) → 까닭들."""
     turns, bad = [ask], []
     for k in range(TRIES):
-        if spent(L, m['key']) >= MEET_USD or spent(L, day=f'{now:%Y-%m-%d}') >= DAY_USD:
-            raise No('정해 둔 돈을 다 씀')
-        try:
-            t, info = opus(sys_, data, turns, web if k == 0 else 0)
-        except No as e:
-            if len(e.args) > 1:
-                note(L, m, a, e.args[1], now, e.args[0])
-            raise
-        j = W.PC._parse(t)
-        try:
-            bad = good(j) if isinstance(j, dict) else ['JSON 하나로 답하지 않음']
-        except (KeyError, TypeError, ValueError, AttributeError) as e:
-            bad = [f'답의 모양이 다름({type(e).__name__} {e})']
-        note(L, m, a, info, now, ' / '.join(bad))
+        w = web if k == 0 else 0
+        with hold(L, m, guess(sum(len(x.encode()) for x in (sys_, data, *turns)), TOP, w), now):
+            try:
+                t, info = opus(sys_, data, turns, w, TOP)
+            except No as e:
+                if len(e.args) > 1:
+                    note(L, m, a, e.args[1], now, e.args[0])
+                raise
+            j = W.PC._parse(t)
+            try:
+                bad = good(j) if isinstance(j, dict) else ['JSON 하나로 답하지 않음']
+            except SHAPE as e:
+                bad = [f'답의 모양이 다름({type(e).__name__} {e})']
+            note(L, m, a, info, now, ' / '.join(bad))
         if not bad:
             return j, info['model']
         turns += [t or '(빈 답)', '이 답은 아래 까닭으로 받아들여지지 않았다. 판단을 까닭 없이 바꾸지 말고, 걸린 곳만 고쳐 전체 JSON을 다시 낸다.\n- ' + '\n- '.join(bad)]
@@ -377,12 +425,22 @@ def settle(L, hub, m, now):
     B.write(W.p(L, 'meet', m['key'], name), {'sha': m['sha'], 'by': model, 'at': now.isoformat(timespec='seconds'), 'heard': [], 'accounts': [got[a][0] if a in got else prev[a] for a in m['accounts']]}, mode=0o644)
 
 
-PAGE = {'headline': '추천을 한 줄로(60자 안). 무엇을 몇 퍼센트 담는지', 'verdict': '|'.join(CALLS), 'changed': '앞 추천과 무엇이 왜 달라졌나 한 문장(첫 추천이면 처음 정했다고)', 'me': '목표 비중을 종목마다 이름(티커)과 퍼센트로 한 줄',
+PAGE = {'headline': '추천을 한 줄로(60자 안). 무엇을 몇 퍼센트 담는지', 'verdict': '|'.join(CALLS), 'changed': '앞 추천과 무엇이 왜 달라졌나 한 문장(첫 추천이면 처음 정했다고)',
         'watch': ['확인할 날짜와 숫자 한 줄'], 'stocks': [{'ticker': '…', 'name': '우리말 이름', 'call': '매수|보유|늘리기|줄이기', 'line': '왜 이 계좌에 담나 한 문장', 'me': '이번에 무엇을 하나 한 문장(사는 날은 쓰지 않음)', 'next_check': '다음에 확인할 것 한 문장'}]}
 
 
-def page_errors(j, sk, L, hub, a):
-    bad = [f'{k}가 비었음' for k in ('headline', 'changed', 'me') if not str(j.get(k) or '').strip()]
+PCT = r'(\d+(?:\.\d+)?)\s*(?:%|퍼센트)'
+
+
+def goal(j, sk):
+    """목표 비중 한 줄. 정해진 추천에서 그대로 만든다(AI가 옮겨 적다 뒤바꾸지 않게)."""
+    name = {A.norm(x['ticker']): x['name'] for x in j['stocks']}
+    cash = 100 - sum(x['pct'] for x in sk['target'])
+    return ', '.join([f"{name[A.norm(x['ticker'])]}({x['ticker']}) {x['pct']:g}%" for x in sk['target']] + ([f'현금 {cash:g}%'] if cash > 0.05 else []))
+
+
+def page_errors(j, sk, L, hub, a, was={}):
+    bad = [f'{k}가 비었음' for k in ('headline', 'changed') if not str(j.get(k) or '').strip()]
     if j.get('verdict') not in CALLS:
         bad.append('verdict는 ' + '|'.join(CALLS) + ' 가운데 하나')
     if not isinstance(j.get('watch'), list) or not all(isinstance(x, str) for x in j['watch']):
@@ -391,10 +449,11 @@ def page_errors(j, sk, L, hub, a):
     if want != set(got):
         bad.append('stocks의 종목이 추천 종목과 다름: ' + ', '.join(sorted(want ^ set(got))))
     bad += [f"{t}: {k}가 비었음" for t, x in got.items() for k in ('name', 'call', 'line', 'me', 'next_check') if not str(x.get(k) or '').strip()]
-    pct = {f"{x['pct']:g}" for x in sk['target']}
-    for n in re.findall(r'(\d+(?:\.\d+)?)\s*%', str(j.get('me'))):      # 목표 비중의 줄에 추천에 없는 비중이 섞이지 않게
-        if n not in pct and f"{100 - sum(x['pct'] for x in sk['target']):g}" != n:
-            bad.append(f'me에 추천에 없는 비중 {n}%가 있음')
+    pct = {f"{x['pct']:g}" for x in sk['target']} | {f"{100 - sum(x['pct'] for x in sk['target']):g}"}
+    bad += [f'headline에 추천에 없는 비중 {n}%가 있음' for n in re.findall(PCT, str(j.get('headline'))) if n not in pct]
+    for t, w in {A.norm(x['ticker']): x['pct'] for x in sk['target']}.items():      # 종목 줄에 다른 종목의 비중을 적지 않게
+        ok = {f'{w:g}', f'{was.get(t, 0):g}', f'{abs(w - was.get(t, 0)):g}'}
+        bad += [f'{t}의 me에 이 종목의 비중이 아닌 {n}%가 있음' for n in re.findall(PCT, str((got.get(t) or {}).get('me'))) if n not in ok]
     return bad or JL.check(copy.deepcopy(merged(j, sk)), a, None, L, hub=hub)[1]
 
 
@@ -403,7 +462,7 @@ def merged(j, sk):
     got = {A.norm(x['ticker']): x for x in j['stocks']}
     own = {A.norm(s.get('ticker')): s for s in sk.get('stocks') or []}
     stocks = [{**{k: got[t][k] for k in ('name', 'call', 'line', 'me', 'next_check')}, **own.get(t, {'ticker': t})} if t in got else own[t] for t in dict.fromkeys([*own, *(A.norm(x['ticker']) for x in sk['target'])])]
-    return {**{k: j[k] for k in ('headline', 'verdict', 'changed', 'me', 'watch')}, 'new': True, 'do_now': [], 'dont': [], 'triggers': [], **sk, 'stocks': stocks}
+    return {**{k: j[k] for k in ('headline', 'verdict', 'changed', 'watch')}, 'me': goal(j, sk), 'new': True, 'do_now': [], 'dont': [], 'triggers': [], **sk, 'stocks': stocks}
 
 
 def apply(L, hub, m, now):
@@ -414,7 +473,7 @@ def apply(L, hub, m, now):
         sk = B.load(W.p(L, 'meet', m['key'], f'new_{a}.json'))
         was = {k: v for k, v in (A.judged(L, W.last_recs(A.read_log(L)[0]).get(a) or {'id': '-'}) or {}).items() if k in ('headline', 'me', 'target')}
         ask = f'계좌 {a}의 화면 글을 쓴다. 답은 JSON 하나로만: {json.dumps(PAGE, ensure_ascii=False)}\n\n# 앞 추천\n{json.dumps(was, ensure_ascii=False)}'
-        return loop(L, m, a, sys_, f'# 정해진 추천\n{json.dumps(sk, ensure_ascii=False)}', ask, lambda j: page_errors(j, sk, L, hub, a), 0, now)
+        return loop(L, m, a, sys_, f'# 정해진 추천\n{json.dumps(sk, ensure_ascii=False)}', ask, lambda j: page_errors(j, sk, L, hub, a, {A.norm(x['ticker']): x['pct'] for x in was.get('target') or []}), 0, now)
     got = gather(L, m, 'page' + ','.join(sorted(left)), sorted(left), f, now)
     for a, (j, _) in (got or {}).items():
         d, n = os.path.join(L, 'wealth', 'judgments', a), now
@@ -425,6 +484,16 @@ def apply(L, hub, m, now):
 
 
 def run(L, hub, now=None):
+    with open(os.path.join(tempfile.gettempdir(), 'wealth-acct-ai.lock'), 'a') as lf:      # 두 차례가 겹치면 같은 답을 두 번 사지 않게 늦은 쪽이 쉼
+        try:
+            fcntl.flock(lf, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        except OSError:
+            print('다른 차례가 부르는 중이라 쉼')
+            return
+        _run(L, hub, now)
+
+
+def _run(L, hub, now):
     t = now or B.now()
     if A.paused(hub):
         print('멈춤 칸이 켜져 있어 부르지 않음')

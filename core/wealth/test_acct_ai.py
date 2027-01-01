@@ -49,8 +49,8 @@ def fake(system, data, turns, web=0, top=0):
         assert '너무 이르다' in turns[0], '검토가 안 보임'
         j = {'sha': m['sha'], 'accounts': [{**ROW, 'split': NO, 'why': '검토를 읽고도 그대로 정한 이유'}]}
     else:
-        j = {'headline': '다섯 회사를 20%씩 담습니다', 'verdict': '조심', 'changed': '한 곳을 바꿨습니다', 'me': 'BBB 20%, 나머지 20%' if again else 'BBB 35%', 'watch': [], 'target': '훔친 칸',
-             'stocks': [{'ticker': t, 'name': t, 'call': '매수', 'line': '한 줄', 'me': '담습니다', 'next_check': '실적'} for t in NEW]}
+        j = {'headline': '다섯 회사를 20%씩 담습니다', 'verdict': '조심', 'changed': '한 곳을 바꿨습니다', 'me': '뒤바꾼 비중 35%', 'watch': [], 'target': '훔친 칸',
+             'stocks': [{'ticker': t, 'name': t, 'call': '매수', 'line': '한 줄', 'me': '20%까지 담습니다' if again else '35%까지 담습니다', 'next_check': '실적'} for t in NEW]}
     return '앞말\n' + json.dumps(j, ensure_ascii=False) + '\n뒷말', {'model': 'claude-opus-5-6', 'usd': 0.5, 'sec': 1, 'in': 1, 'out': 1}
 
 
@@ -88,7 +88,7 @@ ok('비중은 그대로 두고 이유만 적은 결정은 바로 반영', W.tick
 AI.run(L, H, at(12, 10, 15))
 f = sorted(glob.glob(L + '/wealth/judgments/a1/*.json'))[-1]
 j, sk = B.load(f), B.load(mp('new_a1.json'))
-ok('추천에 없는 비중을 쓴 화면 글은 고치고, 뼈대는 한 칸도 바뀌지 않음', GOT[-1][:2] == ('반영', 3) and j['me'].startswith('BBB 20%') and all(j.get(k) == sk.get(k) for k in A.SAME) and A.why_of(j) == A.why_of(sk) and j['stocks'][0]['line'] == '한 줄')
+ok('추천에 없는 비중을 쓴 화면 글은 고치고, 뼈대는 한 칸도 바뀌지 않음', GOT[-1][:2] == ('반영', 3) and j['me'].count('20%') == 5 and '35' not in j['me'] and all(j.get(k) == sk.get(k) for k in A.SAME) and A.why_of(j) == A.why_of(sk) and j['stocks'][0]['line'] == '한 줄')
 ok('기록까지 끝남', W.tick(L, H, at(12, 10, 20)) == ['끝'] and len(A.read_log(L)[0]) == 2 and not A.meetings(L), B.load(W.p(L, 'held.json')))
 ok('쓴 돈을 적음', AI.spent(L, key) == 0.5 * len(GOT) and not AI.todo(L, at(12, 11)))
 
@@ -156,4 +156,36 @@ AI.run(L, H, at(12, 9, 45))
 W.tick(L, H, at(12, 9, 50))
 g = A.read_log(L)[0]
 ok('잠정이 아닌 추천으로 기록됨', len(g) == 2 and not g[1].get('pending') and g[1]['rows'] == g[0]['rows'] or len(g) == 2 and {x['t']: x['w'] for x in g[1]['rows']} == {t: 20 for t in W5}, B.load(W.p(L, 'held.json')))
+
+# 돈과 겹침, 모양이 틀린 답
+m = {'key': 'k', 'step': '의견'}
+L2 = tempfile.mkdtemp()
+os.makedirs(L2 + '/wealth/acct')
+AI.note(L2, m, 'a1', {'usd': AI.MEET_USD - 1}, T0)
+try:
+    with AI.hold(L2, m, 0.6, T0):
+        try:
+            with AI.hold(L2, m, 0.6, T0):
+                both = True
+        except AI.No:
+            both = False
+except AI.No:
+    both = None
+ok('나란히 부를 때 둘이 합쳐 한도를 넘으면 하나는 부르지 않음', both is False and not AI.HELD)
+ok('한도가 모자라면 아스트라에게도 묻지 않음', not AI.afford(L2, m, 'x' * 800000, T0) and AI.afford(L2, m, 'x', T0))
+import fcntl
+with open(os.path.join(tempfile.gettempdir(), 'wealth-acct-ai.lock'), 'a') as lf:
+    fcntl.flock(lf, fcntl.LOCK_EX)
+    real, AI._run, hit = AI._run, lambda *a: hit.append(1), []
+    AI.run(L, H, T0)
+    AI._run = real
+ok('다른 차례가 돌고 있으면 쉼', not hit)
+L, H = world()
+key = scan(L, H, T0, [E1])
+AI.opus = lambda *a, **k: (_ for _ in ()).throw(AI.No('쉼'))
+AI.run(L, H, at(12, 9, 5))
+astra(0, {**A1, 'sha': ask()['sha'], 'accounts': [{**A1['accounts'][0], 'ours': 5}]})
+AI.run(L, H, at(12, 9, 6))
+rid = ask()['ids']['gpt']
+ok('모양이 틀린 아스트라 답은 돌려보내고 다시 물음', os.path.exists(AI.q_path(L, rid)[:-3] + '.버림.txt') and os.path.exists(AI.q_path(L, rid, 1)))
 print(f'회의 AI 담당 시험 {n_}개 통과')

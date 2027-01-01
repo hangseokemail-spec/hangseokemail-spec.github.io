@@ -25,4 +25,7 @@ with tempfile.TemporaryDirectory() as d:
     assert not U.answer_errors(ok, o, ['AAA'])
     assert U.answer_errors({**ok, 'ours': []}, o, ['AAA']) and U.answer_errors({**ok, 'trades': []}, o, ['AAA']) and U.answer_errors({**ok, 'ours': [{**row, 'moved': '?'}]}, o, [])
     assert U.traded({'rows': [{'t': 'A', 'rec': 40, 'part': 30}, {'t': 'B', 'rec': 10, 'part': 12}, {'t': 'C', 'rec': 10, 'now': None}, {'t': '현금', 'rec': 0, 'now': 30}]}) == ['A', 'C']
+    for v, at, want in (('9.0', '2026-12-31', 0), ('77.7', '2026-12-31', 1), ('9', '2020-01-01', 1), ('9', '최근', 1), ('석 달 사이 그대로(3개월)', '2026-12-31', 0)):
+        assert len(U.made_up({'ticker': 'AAA', 'value': v, 'at': at}, o)) == want, (v, at, U.made_up({'ticker': 'AAA', 'value': v, 'at': at}, o))
+    assert U.lacking(L, {'key': '없는 회의'}, [{'account': 'a1'}]), '자료를 못 읽으면 통과시키지 않음'
 print('통과')

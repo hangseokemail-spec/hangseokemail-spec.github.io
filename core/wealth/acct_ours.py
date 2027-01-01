@@ -4,6 +4,7 @@ root가 같은 값은 여러 앱에서 나와도 근거 하나다. 시험에서 
 import datetime as dt
 import json
 import os
+import re
 import urllib.request
 
 SITE = 'https://seoks.app'
@@ -185,14 +186,14 @@ def claims(L, t, now):
     """날마다 읽기(future/claims): 모은 글에서 원문과 대조된 주장. 요약글이 섞여 있어 이것만으로 비중을 바꾸지 않는다."""
     d, out = os.path.join(L, 'future', 'claims', 'day'), []
     alias = _read(os.path.join(L, 'wealth', 'acct', 'alias.json')) or {}
-    ko = (alias.get('name') or {}).get(t) or (_pool(L, t) or {}).get('ko') or t
+    ko = (alias.get('name') or {}).get(t) or (_pool(L, t) or {}).get('ko')
     flat = lambda x: str(x).replace(' ', '').lower()      # noqa: E731
     for n in sorted(os.listdir(d)) if os.path.isdir(d) else []:
         if n.endswith('.jsonl') and _days(n[:10], now) <= 7:
             with open(os.path.join(d, n), encoding='utf-8') as f:
                 for line in f:
                     x = json.loads(line)
-                    if any(flat(ko) in flat(v) or flat(v) == t.lower() for v in x.get('firms') or []) or x.get('move') in ((alias.get('move') or {}).get(t) or ()):
+                    if any(ko and flat(ko) in flat(v) or flat(v) == t.lower() for v in x.get('firms') or []) or x.get('move') in ((alias.get('move') or {}).get(t) or ()):
                         out.append({k: x.get(k) for k in ('at', 'src', 'claim', 'num', 'side', 'fact')})
     return out[-6:]
 
@@ -262,6 +263,26 @@ MOVED = ('늘리는 쪽', '줄이는 쪽', '그대로 두는 쪽', '바꾸지 �
 TRADED = ('추천이 낫다', '실제가 낫다', '가릴 수 없다')
 
 
+HAS = ('radar', 'est', 'top100', '안에 든 회사', 'timing', 'chart', 'hints', 'reports', 'claims')
+NUM = re.compile(r'\d[\d,]*(?:\.\d+)?')
+
+
+def made_up(r, card):
+    """답에 적은 값과 날이 그 종목(또는 시장)의 자료에 정말 있나 → 까닭들. 반올림은 봐주고, 기간을 말하는 작은 수(3개월)와 연도는 보지 않는다."""
+    src = json.dumps([card['stocks'].get(r.get('ticker')), card.get('market')], ensure_ascii=False)
+    have = [float(x.replace(',', '')) for x in NUM.findall(src)]
+    day, out = re.findall(r'\d{4}-\d{2}-\d{2}', str(r['at'])), []
+    if not day or not all(x in src for x in day):
+        out.append(f"의 at({str(r['at'])[:30]})이 자료에 있는 날(YYYY-MM-DD)이 아님")
+    txt = re.sub(r'\d{4}-\d{2}(-\d{2})?|\b20\d\d\b|\d+\s*(?:개월|달|주|일|년|분기|월|곳|개|명|번|가지|거래일)', ' ', str(r['value']))
+    for m in NUM.finditer(txt):
+        x = m.group().replace(',', '')
+        d = len(x.split('.')[1]) if '.' in x else 0
+        if not any(abs(abs(h) * k - float(x)) <= 0.5 * 10 ** -d + 1e-9 for h in have for k in (1, 100)):
+            out.append(f'의 value에 자료에 없는 숫자 {m.group()}이 있음')
+    return out
+
+
 def answer_errors(x, card, traded):
     """답 한 계좌가 우리 값을 썼고 실제 매매에 답했나. card = ours의 stocks와 market, traded = 추천과 다르게 담긴 종목들."""
     a, bad = x.get('account'), []
@@ -269,7 +290,9 @@ def answer_errors(x, card, traded):
     for r in rows:
         if r.get('moved') not in MOVED or not str(r.get('value') or '').strip() or not str(r.get('at') or '').strip():
             bad.append(f"{a}: 우리 값 줄이 덜 채워짐({r.get('ticker')})")
-    want = {t for t in {y.get('ticker') for y in x.get('target') or []} | set(traded) if any(k in card['stocks'].get(t, {}) for k in ('radar', 'est', 'top100', '안에 든 회사'))}
+        else:
+            bad += [f"{a}: {r.get('ticker')} {e}" for e in made_up(r, card)]
+    want = {t for t in {y.get('ticker') for y in x.get('target') or []} | set(traded) if any(k in card['stocks'].get(t, {}) for k in HAS)}
     if want - {r.get('ticker') for r in rows}:
         bad.append(f"{a}: 우리 앱 값으로 답하지 않은 종목 {', '.join(sorted(want - {r.get('ticker') for r in rows}))}")
     done = {r.get('ticker'): r for r in x.get('trades') or [] if isinstance(r, dict)}
@@ -292,8 +315,8 @@ def _far(r):
 
 def lacking(L, m, rows):
     d = _read(os.path.join(L, 'wealth', 'acct', 'meet', m['key'], 'dossier.json')) or {}
-    if not d.get('ours'):
-        return []
+    if not d.get('ours') or not d.get('accounts'):
+        return ['회의 자료를 읽지 못해 근거를 확인할 수 없음']
     by = {}
     for a, x in d['accounts'].items():
         by[a] = {r['t'] if 't' in r else r.get('ticker') for r in (x.get('rec') or {}).get('rows') or []}
