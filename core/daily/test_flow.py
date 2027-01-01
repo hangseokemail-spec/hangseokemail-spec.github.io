@@ -10,7 +10,7 @@ import tempfile
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import flow as F  # noqa: E402
 
-C = {c: {'n': 100, 'runs': 9, 'avg': v, 'up': 70, 'dip': 20} for c, v in (('more-fear', 6.8), ('more-calm', 3.4), ('less-fear', 2.6), ('less-calm', -0.7), ('all', 3.1))}
+C = {c: {'rest': 3.1, 'n': 100, 'runs': 9, 'avg': v, 'up': 70, 'dip': 20} for c, v in (('more-fear', 6.8), ('more-calm', 3.4), ('less-fear', 2.6), ('less-calm', -0.7), ('all', 3.1))}
 
 
 def day(x, y, my, s, m4, big, moves, nxt, wk=-25, wy=None):
@@ -47,7 +47,7 @@ for y, my, wy, want in ((22, 78, 12, '다시 커졌다'), (20, 78, 12, ''), (22,
     assert want in q if want else '최근 한 주' not in q, (q, want)
 # 자리의 뜻과 움직일 방향: 기록이 뚜렷할 때만 사는 속도를 말하고, 어느 때도 팔라고 하지 않는다
 for c, up, G in itertools.product(F.SPOT, (True, False), itertools.product((1, 0, -1), repeat=4)):
-    q = F.act(c, {**{k: dict(C[k], gap=g) for k, g in zip(F.SPOT, G)}, 'all': C['all']}, up)
+    q = F.act(c, {**{k: dict(C[k], gap=g, rest=3.1) for k, g in zip(F.SPOT, G)}, 'all': C['all']}, up)
     g, t = dict(zip(F.SPOT, G))[c], q['mean'] + ' ' + q['do']
     assert '  ' not in t and 'None' not in t and '-' not in t and t.endswith('.') and ('뚜렷한 차이는 없었다' in t) == (g == 0) and '생각한다' in q['do'] and '파는 것이 좋' not in t, t
     assert ('빨리 늘' in q['mean'] or '빨리 느' in q['mean']) == (up and c[0] == 'm'), t

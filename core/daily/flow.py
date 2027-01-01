@@ -151,10 +151,11 @@ def record(days, xs, ys, spx):
         for c, z in gap([(k, q[1]) for q in got['all'] for k in [where[q[0]]]]).items():
             out[c]['gap'] = z
             out[c]['tip'] = TIP[z]
+            out[c]['rest'] = round(100 * st.mean(q[1] for q in got['all'] if where[q[0]] != c), 1)
     return out
 
 
-TIP = {1: '나눠 사기 좋았던 자리', -1: '새로 사기를 늦출 자리', 0: '평소와 비슷한 자리'}
+TIP = {1: '나눠 사기를 고려할 자리', -1: '서두르지 않을 자리', 0: '계획대로 갈 자리'}   # 석스님이 물으신 것은 '내 행동'이라 아래 글의 첫 문장과 같은 말로
 
 
 def gap(rows, times=600, block=26):
@@ -266,20 +267,16 @@ def act(c, C, up):
     q, a, z = C[c], C['all'], C[c].get('gap', 0)
     num = lambda v: f'{v}%'.replace('-', '−')
     spot = SPOT[c] if up else SPOT[c].replace('빨리 느는데', '덜 주는데').replace('빨리 늘고', '덜 줄고').replace('더딘데', '빨리 주는데')
-    mean = f"{spot} {a.get('since', '2012')[:4]}년부터 이런 때가 {q['n']}주 있었고, 13주 뒤 S&P 500은 평균 {num(abs(q['avg']))} {'올랐다' if q['avg'] >= 0 else '내렸다'}. 아무 때나 샀을 때({num(a['avg'])})"
+    mean = f"{spot} {a.get('since', '2012')[:4]}년부터 이런 때가 {q['n']}주 있었고, 13주 뒤 S&P 500은 평균 {num(abs(q['avg']))} {'올랐다' if q['avg'] >= 0 else '내렸다'}. 나머지 때의 {num(q['rest'])}"
     mean += {1: '보다 뚜렷이 높았다.', -1: '보다 뚜렷이 낮았다.', 0: '와 뚜렷한 차이는 없었다.'}[z]
+    # 나눠 사기, 현금 남기기, 자리 옮길 때마다 사고팔기의 성과는 재지 않았다. 그래서 고려와 서두르지 않기까지만 말한다(1/1 아스트라)
     if z > 0:
-        do = f"겁이 난다고 팔기보다 사려던 회사를 나눠 사기 시작하는 것이 좋다고 생각한다. 다만 100번에 {q['dip']}번은 도중에 5% 넘게 빠졌으니 한 번에 다 사지는 않는 것이 좋다." if c.endswith('fear') else f"사려던 회사가 있다면 나눠 사기를 미루지 않는 것이 좋다고 생각한다. 다만 100번에 {q['dip']}번은 도중에 5% 넘게 빠졌다."
+        do = f"{'겁이 난다고 팔기보다, ' if c.endswith('fear') else ''}사려던 미국 주식이 있다면 나눠 사기를 고려하는 것이 좋다고 생각한다. 다만 과거에도 {q['dip']}%는 도중에 5% 넘게 빠졌다."
     elif z < 0:
-        do = f"새로 사는 속도를 늦추고 현금을 조금 남겨 두는 것이 좋다고 생각한다. 그래도 100번에 {q['up']}번은 올랐으니, 가진 주식을 이 그림만 보고 팔 까닭은 없다고 생각한다."
+        do = f"새로 사는 것을 서두르지 않는 것이 좋다고 생각한다. 그래도 과거의 {q['up']}%는 올랐으니, 가진 주식을 이 그림만 보고 팔 까닭은 없다고 생각한다."
     else:
-        do = '이 자리만 보고 더 사거나 팔 까닭은 없다고 생각한다.'
-        # 옆자리 가운데 기록이 뚜렷한 곳으로 옮겨 가면 무엇을 바꿀지 미리 말한다
-        money, mood = c.split('-')
-        near = [(money + ('-calm' if mood == 'fear' else '-fear'), '겁이 걷히면' if mood == 'fear' else '시장이 겁을 먹으면'),
-                (('less-' if money == 'more' else 'more-') + mood, '은행 돈이 ' + (('더뎌지면' if up else '더 빨리 줄면') if money == 'more' else ('빨리 늘면' if up else '덜 줄면')))]
-        todo = [f"{when} {'나눠 사기를 시작하' if C[t]['gap'] > 0 else '새로 사는 속도를 늦추'}" for t, when in near if C.get(t, {}).get('gap')]
-        do += f" {'고, '.join(todo)}는 것이 좋다고 생각한다." if todo else ' 살 회사는 실적과 주가를 보고 평소처럼 고르는 것이 좋다.'
+        do = '이 자리만 보고 사고파는 계획을 바꾸지 않는 것이 좋다고 생각한다.'
+    do += ' 여러 지표를 시험해 고른 그림이라, 앞으로도 같은 차이가 날지는 알 수 없다.'
     return {'mean': mean, 'do': do}
 
 
