@@ -268,6 +268,13 @@ PROMPT = """너는 석스님 투자 시스템의 'API 실행기'다 — 계정 B
 TOOLS = 'Bash,Read,Write,Edit,Glob,Grep'
 
 
+def tier_of(text):
+    """일감의 '- 모델:' 줄. top은 구독으로 도는 B 몫이고, 돈이 나가는 여기서는 judge로 낮춘다
+    (예산판 rules "top은 API로 쓰지 않음". 1/1 일감 하나가 17.86달러)."""
+    t = (re.search(r'^- 모델:\s*(top|judge|work)', text, re.M) or [None, 'judge'])[1]
+    return 'judge' if t == 'top' else t
+
+
 def claude_run(prompt, tier, max_turns, timeout):
     """헤드리스 Claude Code 한 번. 0턴·0달러로 헛돌면 깃발을 바꿔 다시(12/9 17:51·18:03 헛돎 뒤 — 까닭을 모르는 동안 셋 다 해 봄):
     ① 그 등급+권한 건너뛰기 ② 그 등급+도구 허용 목록(root에서 건너뛰기가 막히는 경우) ③ work 등급+도구 허용 목록(모델 접근이 막히는 경우)."""
@@ -328,7 +335,7 @@ def run_one(path, name, text, why, dry=False):
         return 0
     if sh('python3', 'core/tools/claim.py', 'take', key, '--by', ME, '--ttl', '120').returncode != 0:
         return None
-    tier = (re.search(r'^- 모델:\s*(top|judge|work)', text, re.M) or [None, 'judge'])[1]
+    tier = tier_of(text)
     model = model_of(tier)
     m = re.search(r'^- 결과 둘 곳:\s*(.*)$', text, re.M)
     result = m.group(1).strip() if m else 'core/b/results/<날짜>/'
