@@ -1,0 +1,49 @@
+{
+ "at": "2027-01-01T10:11:29+09:00",
+ "app": "radar",
+ "service": "claude_api",
+ "job": "api-card",
+ "target": "2026-01-12-GS",
+ "usd": 0.0,
+ "sec": 31.2,
+ "tokens_in": 23235,
+ "tokens_out": 2321,
+ "tokens": {
+  "in": 23235,
+  "out": 2321,
+  "cache_write": 0,
+  "cache_read": 0
+ },
+ "models": [
+  "gpt-6.3-astra"
+ ],
+ "calls": [
+  {
+   "label": "GS 추출",
+   "model": "gpt-6.3-astra",
+   "in": 16536,
+   "out": 2038,
+   "cache_write": 0,
+   "cache_read": 0,
+   "usd": 0.0
+  },
+  {
+   "label": "GS 인용 다시",
+   "model": "gpt-6.3-astra",
+   "in": 5255,
+   "out": 65,
+   "cache_write": 0,
+   "cache_read": 0,
+   "usd": 0.0
+  },
+  {
+   "label": "GS 병목 판정",
+   "model": "gpt-6.3-astra",
+   "in": 1444,
+   "out": 218,
+   "cache_write": 0,
+   "cache_read": 0,
+   "usd": 0.0
+  }
+ ]
+}
