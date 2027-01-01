@@ -20,9 +20,11 @@ BACKUP = {'top100-daily-late': 'top100-daily'}   # 예비 작업: 놓친 차례 
 # 소재함(1/1 20:51 석스님 "그거 노선도에도 공유해서"). 지도는 코드가 있는 금융 자료만 알아서 여기서 더한다. 지금 소화를 읽는 금융 앱은 Seoks Daily뿐이라 길도 하나다(장부 daily/매일.md). 다른 앱이 읽기 시작하면 to에 더한다
 BOX = {'id': 's_box', 'name': '소재함', 'run': [['daily-soje', '모은 소재 받기'], ['soje-digest', '소재 읽고 정리하기']], 'to': [('daily', '그날의 소재')]}
 
+# 공동 데이터 풀에서 다른 앱의 것을 읽는 길. 읽는 코드가 화면 쪽(core/ui/from-daily.js)이라 지도가 못 찾아 여기서 더한다. 그 코드를 걷으면 이 줄도 지운다
+POOL = [('daily', t, '그 회사를 다룬 글') for t in ('radar', 'top100', 'tech')]   # 1/1 20:48 "데일리가 만든 것들이 다른 곳으로도 가야지"
+
 # 석스님이 이으라고 하신 길 가운데 아직 읽는 코드가 없는 것. 점선으로 그린다. 지도에 길이 생기면 저절로 이어진 선이 된다
-WANT = [['daily', 'radar', '새 소식 반영하기'], ['daily', 'top100', '새 소식 반영하기'], ['daily', 'tech', '새 소식 반영하기'],   # 1/1 20:48 "데일리가 만든 것들이 다른 곳으로도 가야지"
-        ['s_box', 'radar', '회사에 맞는 소재'], ['s_box', 'top100', '회사에 맞는 소재'], ['s_box', 'tech', '회사에 맞는 소재']]   # 1/1 20:50 "다른 곳에서는 그 정보가 의미가 있을수도 있는데"
+WANT = [['s_box', 'radar', '회사에 맞는 소재'], ['s_box', 'top100', '회사에 맞는 소재'], ['s_box', 'tech', '회사에 맞는 소재']]   # 1/1 20:50 "다른 곳에서는 그 정보가 의미가 있을수도 있는데"
 
 
 def boxed(m):
@@ -31,7 +33,8 @@ def boxed(m):
     have = [(e.get('f'), e.get('t')) for e in m['edges']]
     return {**m, 'frame': {**F, 'mats': F['mats'] if i in F['mats'] else [*F['mats'], i]},
             'nodes': m['nodes'] if any(n['id'] == i for n in m['nodes']) else [*m['nodes'], {k: BOX[k] for k in ('id', 'name', 'run')}],
-            'edges': [*m['edges'], *({'f': i, 't': t, 'w': w, 'st': 'ok'} for t, w in BOX['to'] if (i, t) not in have)]}
+            'edges': [*m['edges'], *({'f': i, 't': t, 'w': w, 'st': 'ok'} for t, w in BOX['to'] if (i, t) not in have),
+                      *({'f': f, 't': t, 'w': w, 'st': 'ok'} for f, t, w in POOL if (f, t) not in have and {f, t} <= {n['id'] for n in m['nodes']})]}
 
 
 def count(b):

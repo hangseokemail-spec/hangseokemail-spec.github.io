@@ -41,19 +41,18 @@ window.WRRail = (() => {
   const line = (c, P, w, col, a = 1) => { c.globalAlpha = a; c.strokeStyle = col; c.lineWidth = w; c.lineCap = c.lineJoin = 'round'; c.beginPath(); P.forEach((p, i) => i ? c.lineTo(p[0], p[1]) : c.moveTo(p[0], p[1])); c.stroke(); c.globalAlpha = 1; };
   const mix = (h, k) => `rgb(${[1, 3, 5].map(i => Math.round(lerp(parseInt(h.slice(i, i + 2), 16), [248, 249, 250][(i - 1) / 2], k))).join()})`;   // 종이 쪽으로 옅게
   const LINK = '#8793a6', PALE = '#c9d1dc';
-  const arc = (a, b, k) => { const P = [], n = 48; for (let i = 0; i <= n; i++) { const t = i / n * Math.PI; P.push([a.x + k * Math.sin(t), (a.y + b.y) / 2 + (a.y - b.y) / 2 * Math.cos(t)]); } return road(P, 0); };   // 앱에서 앱으로 가는 짧은 곡선
   function rank(A) {   // 서로 많이 읽는 앱이 곁에 오게 세운다. 앱이 일곱을 넘으면 받은 차례 그대로
     const E = M.edges.filter(e => A.some(a => a.id === e[0]) && A.some(a => a.id === e[1])), F = (M.want || []); if (A.length < 3 || A.length > 7) return A; let best = A, low = 1e9;
     const go = (L, R) => { if (!R.length) { const i = Object.fromEntries(L.map((a, k) => [a.id, k])), s = E.reduce((z, e) => z + (i[e[0]] - i[e[1]]) ** 2, 0) + F.reduce((z, e) => z + (e[0] in i && e[1] in i ? .3 * (i[e[0]] - i[e[1]]) ** 2 : 0), 0); if (s < low) low = s, best = L; return; } R.forEach((a, k) => go([...L, a], R.filter((_, j) => j !== k))); };
     go([], A); return best;
   }
-  function lay() {   // 1/2 05:30 석스님 "가는 길이 너무 길어..좀더 직관적으로", "지금 정보가 어디서 어디로 움직이는가", "그 길이 살아있는가", "앱간에 연동이 되는가". 왼쪽 자료, 가운데 세로로 긴 풀, 오른쪽 앱. 어느 역이든 곧은 길 하나로 풀에 닿고, 앱끼리 읽는 길은 오른쪽의 짧은 곡선이다
+  function lay() {   // 1/2 05:30 석스님 "가는 길이 너무 길어..좀더 직관적으로", "지금 정보가 어디서 어디로 움직이는가", "그 길이 살아있는가", "앱간에 연동이 되는가". 왼쪽 자료, 가운데 세로로 긴 풀, 오른쪽 앱. 어느 역이든 곧은 길 하나로 풀에 닿고, 앱끼리 읽는 길은 오른쪽의 줄 하나를 함께 쓴다(곡선으로 저마다 그으니 열한 개가 엉켰다)
     const box = $('#rail'), W = box.clientWidth, H = box.clientHeight; if (!W || !H || !M) return false;
     const D = Math.min(2, devicePixelRatio || 1), ph = W < 640, u = Math.max(.8, Math.min(1.15, W / 1000, H / 760)), d = ph ? 15 : 24 * u, w = ph ? 5.5 : 11 * u, N = all(), S = N.filter(n => n.side === 'src'), A = rank(N.filter(n => n.side === 'app')), nS = S.length, nA = A.length;
     const ink = $('#r-cell').getContext('2d'), wide = L => { ink.font = `750 ${ph ? 12.5 : 17}px Pretendard,sans-serif`; return Math.max(ph ? 70 : 100, ...L.map(n => ink.measureText(n.name).width)) * (ph ? .97 : 1); };
     const top = ph ? 64 : 72, y0 = top + (ph ? 54 : 62), foot = ph ? 84 : H < 660 ? 92 : 118, y1 = H - foot - (ph ? 8 : 12), tight = (y1 - y0) / Math.max(nS, nA) < (ph ? 44 : 58);
-    const pad = ph ? 8 : 20, far = ph ? 44 : 132 * u, l1 = wide(S) + (ph ? 8 : (tight ? 110 : 64) * u), l2 = wide(A) + (ph ? 8 : (tight ? 110 : 64) * u), pw = ph ? Math.max(56, W - pad - d * 3 - l1 - l2 - far) : Math.min(176 * u, W - pad * 2 - d * 3 - l1 - l2 - far), x0 = Math.max(pad, (W - d * 3 - l1 - l2 - pw - far) / 2), row = (i, n) => lerp(y0, y1, (i + .5) / n), sx = x0 + d, xl = sx + d + l1, xr = xl + pw, ax = xr + l2 + d;
-    G = { W, H, D, u, ph, tight: tight && !ph, d, w, xl, xr, top, bot: y1 + (ph ? 4 : 6), far: far - (ph ? 3 : 10), N: {}, jobs: [], A: A.map(a => a.id), R: null, rkey: '' };
+    const pad = ph ? 8 : 20, far = ph ? 25 : 84 * u, l1 = wide(S) + (ph ? 8 : (tight ? 110 : 64) * u), l2 = wide(A) + (ph ? 8 : (tight ? 110 : 64) * u), pw = ph ? Math.max(56, W - pad - d * 4 - l1 - l2 - far) : Math.min(176 * u, W - pad * 2 - d * 4 - l1 - l2 - far), x0 = Math.max(pad, (W - d * 4 - l1 - l2 - pw - far) / 2), row = (i, n) => lerp(y0, y1, (i + .5) / n), sx = x0 + d, xl = sx + d + l1, xr = xl + pw, ax = xr + l2 + d;
+    G = { W, H, D, u, ph, tight: tight && !ph, d, w, xl, xr, top, bot: y1 + (ph ? 4 : 6), bus: ax + d + far * .56, N: {}, jobs: [], A: A.map(a => a.id), R: null, rkey: '' };
     for (const id of ['cell', 'bead', 'live']) { const c = $('#r-' + id); c.width = W * D; c.height = H * D; c.getContext('2d').setTransform(D, 0, 0, D, 0, 0); }
     const to = id => M.edges.filter(e => e[0] === id && A.some(a => a.id === e[1])).map(e => e[1]);
     S.forEach((s, i) => G.N[s.id] = { ...s, x: sx, y: row(i, nS), at: 'at-und', c: HUE.src[M.src.findIndex(x => x.id === s.id) % HUE.src.length], to: to(s.id), pool: true });
@@ -61,17 +60,18 @@ window.WRRail = (() => {
     for (const n of Object.values(G.N)) for (const j of mine(n.id)) G.jobs.push({ job: j.n, id: n.id });
     return true;
   }
-  const bow = (a, b) => { const k = Math.abs(a.i - b.i), n = Math.max(2, G.A.length - 1), lo = G.d * (G.ph ? 1 : 1.15); return lerp(lo, G.far, (k - 1) / (n - 1)); };
+  const pairs = () => M.edges.filter(e => G.N[e[0]]?.side === 'app' && !G.N[e[0]].pool && G.N[e[1]]?.side === 'app' && e[0] !== e[1]);   // 앱이 다른 앱의 것을 읽는 이음
   // 지금 정보가 지나는 길. 자료마다 풀 안에서 제 줄을 하나씩 쓰고, 한 앱에 여럿이 닿으면 나란히 선다
-  const slots = new Map();
+  const slots = new Map(), lanes = new Map();
   function routes(ids, peek = []) {
     const key = ids.join() + '|' + peek.map(p => p.join('>')).join(); if (G.R && key === G.rkey) return G.R; G.rkey = key; const { w, d, xl, xr } = G, R = G.R = new Map(), L = [...new Set([...ids, ...peek.map(p => p[0])])].filter(i => G.N[i]);
-    for (const k of slots.keys()) if (!L.includes(k)) slots.delete(k);
-    for (const i of L) if (G.N[i].pool && !slots.has(i)) { const u = [...slots.values()]; slots.set(i, [...Array(u.length + 1).keys()].find(k => !u.includes(k))); }
-    const n = Math.max(1, ...[...slots.values()].map(v => v + 1)), gap = Math.min(w * 2.1, (xr - xl - w * 3) / n), X = k => (xl + xr) / 2 + (k - (n - 1) / 2) * gap, goal = i => ids.includes(i) ? G.N[i].to : peek.filter(p => p[0] === i).map(p => p[1]), came = {};
+    for (const Z of [slots, lanes]) { for (const k of Z.keys()) if (!L.includes(k) || G.N[k].pool !== (Z === slots)) Z.delete(k); for (const i of L) if (G.N[i].pool === (Z === slots) && !Z.has(i)) { const u = [...Z.values()]; Z.set(i, [...Array(u.length + 1).keys()].find(k => !u.includes(k))); } }
+    const n = Math.max(1, ...[...slots.values()].map(v => v + 1)), gap = Math.min(w * 2.1, (xr - xl - w * 3) / n), X = k => (xl + xr) / 2 + (k - (n - 1) / 2) * gap, goal = i => ids.includes(i) ? G.N[i].to : peek.filter(p => p[0] === i).map(p => p[1]), came = {}, side = {}, v = w * .58, nl = Math.max(1, ...[...lanes.values()].map(k => k + 1)), BX = k => G.bus + (k - (nl - 1) / 2) * Math.min(v * 2, (G.ph ? 20 : 48 * G.u) / nl);   // side: 앱의 오른쪽에서 나가고 들어오는 줄
     for (const i of L) if (G.N[i].pool) for (const t of goal(i)) (came[t] ??= []).push(i);
+    for (const i of L) if (!G.N[i].pool && goal(i).length) for (const t of [i, ...goal(i)]) (side[t] ??= []).push(i);
+    const ey = (t, i) => { const m = side[t]; return G.N[t].y + (m.indexOf(i) - (m.length - 1) / 2) * Math.min(v * 1.8, d * 1.5 / m.length); };
     for (const i of L) { const a = G.N[i], T = goal(i), r = { id: i, hot: ids.includes(i), P: null, len: 0, arms: [] }; R.set(i, r);
-      if (!a.pool) { r.arms = T.map(t => { const b = G.N[t], both = ids.includes(t) && !G.N[t].pool && G.N[t].to.includes(i) && a.i > b.i, P = arc(a, b, bow(a, b) + (both ? w * 1.3 : 0)); return { id: t, P, w: w * .58 }; }); }
+      if (!a.pool) { const x = BX(lanes.get(i)); r.arms = T.map(t => ({ id: t, P: road([[a.x, ey(i, i)], [x, ey(i, i)], [x, ey(t, i)], [G.N[t].x, ey(t, i)]], v * 2), w: v })); }
       else { const x = X(slots.get(i)), y = a.side === 'app' ? a.y + w * 1.2 : a.y; const z = a.side === 'app' ? xr : xl; r.P = road([[a.x, y], [z, y]], 0); r.len = (r.P.length - 1) * 3; r.arms = T.map(t => { const b = G.N[t], m = came[t].length, h = m > 1 ? Math.min(w * .9, w * 3 / m) : w, e = b.y + (came[t].indexOf(i) - (m - 1) / 2) * h * 1.25; return { id: t, P: road([[z, y], [x, y], [x, e], [b.x, e]], w * 1.8), w: h }; }); }
       for (const m of r.arms) m.len = (m.P.length - 1) * 3; }
     return R;
@@ -81,17 +81,16 @@ window.WRRail = (() => {
   const hotIds = () => dead() ? [] : [...new Set(G.jobs.filter(b => jobs.get(b.job)?.s === 'run' || flash.some(f => f.job === b.job)).map(b => b.id))];
   const peeks = () => !pick || !G.N[pick] ? [] : G.N[pick].side === 'src' ? G.N[pick].to.map(t => [pick, t]) : [...M.edges.filter(e => e[1] === pick && G.N[e[0]]).map(e => [e[0], e[1]]), ...G.N[pick].to.map(t => [pick, t])];   // 누른 역이 주고받는 길
   const mark = (X, x, y, r, st) => { const f = st === 'bad' ? BAD : LATE; X.fillStyle = '#f8f9fa'; X.beginPath(); X.arc(x, y, r * 1.45, 0, 7); X.fill(); X.fillStyle = f; X.beginPath(); X.arc(x, y, r, 0, 7); X.fill(); X.strokeStyle = '#fff'; X.lineWidth = r * .32; X.lineCap = 'round'; const z = r * .38; X.beginPath(); if (st === 'bad') { X.moveTo(x - z, y - z); X.lineTo(x + z, y + z); X.moveTo(x + z, y - z); X.lineTo(x - z, y + z); } else { X.moveTo(x, y - r * .55); X.lineTo(x, y); X.lineTo(x + r * .42, y + r * .2); } X.stroke(); };
-  const dash = (X, P, w, c, L) => { X.save(); X.setLineDash(L); line(X, P, w, c); X.restore(); };
-  function way(X, a, b, y, c, st, m) {   // 길 하나. 살아 있으면 이어진 선, 늦으면 토막 난 선에 시계, 실패하면 가운데가 끊긴 선에 가위표
+  function way(X, a, b, y, c, st, m) {   // 길 하나. 살아 있으면 이어진 선, 늦으면 이어진 선에 시계(점선은 끊긴 길처럼 보인다), 실패하면 가운데가 끊긴 선에 가위표
     const { w } = G, r = w * .95;
-    if (st === 'bad') { line(X, [[a, y], [m - r * 2.1, y]], w, c); line(X, [[m + r * 2.1, y], [b, y]], w, c); } else if (st === 'late') dash(X, [[a, y], [b, y]], w * .8, c, [w * .1, w * 1.5]); else line(X, [[a, y], [b, y]], w, c);
+    if (st === 'bad') { line(X, [[a, y], [m - r * 2.1, y]], w, c); line(X, [[m + r * 2.1, y], [b, y]], w, c); } else line(X, [[a, y], [b, y]], w, c);
   }
   function beads() {   // 길과 풀. 작업이 시작되거나 끝날 때와 1분마다 다시 칠한다
     const { W, H, w, d, xl, xr, top, bot, ph } = G, X = $('#r-bead').getContext('2d'), off = dead(), ids = hotIds(), peek = peeks(), lit = linked(), L = Object.values(G.N), R = routes(ids, peek); X.clearRect(0, 0, W, H);
     const spot = n => n.side === 'src' ? xl - w * 2.6 : xr + w * 2.6, st = n => off ? 'rest' : stateOf(mine(n.id)), box = (g, f) => { X.fillStyle = f; X.beginPath(); X.roundRect(xl - g, top - g, xr - xl + g * 2, bot - top + g * 2, (ph ? 16 : 26) + g); X.fill(); };
-    // 앱끼리: 실제로 읽는 길은 이어진 선과 받는 쪽 화살표, 아직 안 이은 길은 점선
-    const seen = new Set(); for (const [f, t, no] of [...(M.want || []).map(e => [e[0], e[1], 1]), ...M.edges.filter(e => G.N[e[0]]?.side === 'app' && !G.N[e[0]].pool)]) { const a = G.N[f], b = G.N[t]; if (!a || !b || a === b || a.side !== 'app' || b.side !== 'app') continue; if (no === 1 && M.edges.some(e => e[0] === f && e[1] === t)) continue;
-      const P = arc(a, b, bow(a, b)), k = [f, t].sort().join(), c = lit && !(lit.has(f) && lit.has(t) && (f === pick || t === pick)) ? '#dfe4ea' : no === 1 ? '#a9b3c1' : LINK; if (no === 1) { if (!M.edges.some(e => e[0] === t && e[1] === f)) dash(X, P, w * .28, c, [.1, w * .75]); continue; } if (!seen.has(k)) { seen.add(k); line(X, P, w * .34, c); } const back = M.edges.some(e => e[0] === t && e[1] === f); tip(X, P, (P.length - 1) * 3 * (back ? .62 : .54), w * .8, c); }
+    // 앱끼리: 줄 하나에 모두 매단다. 누구에게서 누구에게인지는 지금 가는 길과 누른 역이 짙게 보여 준다. 화살표는 남의 것을 읽는 앱 쪽으로
+    const E = pairs(), on2 = Object.values(G.N).filter(n => E.some(e => e[0] === n.id || e[1] === n.id)).sort((a, b) => a.y - b.y), lk = lit ? '#dfe4ea' : '#a9b3c1';
+    if (on2.length > 1) { const a = on2[0], z = on2.at(-1), e = n => [[n.x + d, n.y], [G.bus, n.y]]; line(X, road([e(a)[0], e(a)[1], e(z)[1], e(z)[0]], w * 1.6), w * .5, lk); for (const n of on2.slice(1, -1)) line(X, e(n), w * .5, lk); for (const n of on2) if (E.some(e => e[1] === n.id)) tip(X, [[G.bus, n.y], [n.x + d + w * .9, n.y]], 3, w * .8, lk); }
     for (const n of L) { const src = n.side === 'src', dim = lit && !lit.has(n.id); way(X, src ? n.x + d : xr, src ? xl : n.x - d, n.y, src ? mix(n.c, dim ? .85 : .5) : dim ? '#e3e7ec' : PALE, st(n), spot(n)); }
     box(w * .3, '#f8f9fa'); box(0, off ? '#7b8494' : INK); box(-w * .42, '#eef3f8');
     for (const n of L) { const x = n.side === 'src' ? xl + w * .2 : xr - w * .2; X.fillStyle = '#fff'; X.beginPath(); X.arc(x, n.y, w * .78, 0, 7); X.fill(); X.fillStyle = n.side === 'src' ? mix(n.c, .25) : LINK; X.beginPath(); X.arc(x, n.y, w * .42, 0, 7); X.fill(); }
@@ -112,7 +111,7 @@ window.WRRail = (() => {
     const go = '<svg viewBox="0 0 20 12" aria-label="에서"><path d="M1 6h16M12 1l5 5-5 5"/></svg>', names = T => T.map(t => esc(G.N[t].name)).join(', '), nx = next([...jobs.values()].filter(j => j.at.some(i => G.N[i]))), nj = nx && [...jobs.values()].find(j => j.next === nx && j.at.some(i => G.N[i]));
     const trip = n => `<b style="--c:${n.c}">${esc(n.name)}</b>${n.to.length ? `${n.pool ? `${go}<i>풀</i>` : ''}<span class="to">${go}${names(G.A.filter(t => n.to.includes(t)))}</span>` : `<span>${n.side === 'app' ? '만드는 중' : '받아서 풀에 둠'}</span>`}`, was = rows.map(n => [n, last(mine(n.id))]).filter(x => x[1]).sort((a, b) => Date.parse(b[1]) - Date.parse(a[1]))[0], most = ph ? 2 : 3;
     $('#r-cap').innerHTML = off ? `<p><b class="bad">소식이 끊겼습니다.</b> ${M.at ? `${when(link.at || M.at)}의 모습입니다` : ''}</p>` : ids.length ? ids.slice(0, most).map((i, k) => `<p>${trip(G.N[i])}${k === most - 1 && ids.length > most ? `<em>외 ${ids.length - most}곳</em>` : ''}</p>`).join('') : `<p>${[was ? `마지막 ${when(was[1])} ${esc(was[0].name)}` : '', nj ? `다음 ${when(nx)} ${esc(G.N[nj.at.find(i => G.N[i])].name)}` : ''].filter(Boolean).join(ph ? '</p><p>' : '<em class="sep"></em>')}</p>`;
-    const J = [...jobs.values()], key = [['hot', '지금 가는 길'], ['way', '살아 있는 길'], ...(M.edges.some(e => G.N[e[0]]?.side === 'app' && !G.N[e[0]].pool) ? [['link', '앱끼리']] : []), ...(J.some(j => j.s === 'late' && j.at.some(i => G.N[i])) ? [['late', '늦은 길']] : []), ...(J.some(j => j.s === 'bad' && j.at.some(i => G.N[i])) ? [['bad', '끊긴 길']] : []), ...((M.want || []).some(([f, t]) => G.N[f]?.side === 'app' && G.N[t] && !M.edges.some(e => e[0] === f && e[1] === t)) ? [['want', '아직 안 이음']] : [])].filter(x => !ph || !['late', 'bad'].includes(x[0]));   // 휴대폰은 늦음과 실패를 역 이름 밑에서 읽는다
+    const J = [...jobs.values()], key = [['hot', '지금 가는 길'], ['way', '살아 있는 길'], ...(pairs().length ? [['link', '앱끼리']] : []), ...(J.some(j => j.s === 'late' && j.at.some(i => G.N[i])) ? [['late', '늦은 길']] : []), ...(J.some(j => j.s === 'bad' && j.at.some(i => G.N[i])) ? [['bad', '끊긴 길']] : [])].filter(x => !ph || !['late', 'bad'].includes(x[0]));   // 휴대폰은 늦음과 실패를 역 이름 밑에서 읽는다
     $('#r-key').innerHTML = `<p>${key.slice(0, ph ? 2 : 9).map(([k, t]) => `<span><i class="${k}"></i>${t}</span>`).join('')}</p>${ph ? `<p>${key.slice(2).map(([k, t]) => `<span><i class="${k}"></i>${t}</span>`).join('')}</p>` : ''}`; $('#rail').classList.toggle('dead', off); $('#rail').classList.toggle('ph', ph); $('#rail').classList.toggle('tight', G.tight); fit(L);
   }
 
@@ -171,7 +170,7 @@ window.WRRail = (() => {
     const d = $('#stopm') || document.body.appendChild(Object.assign(document.createElement('div'), { id: 'stopm' })), top = again && d.querySelector('.stopc')?.scrollTop, held = again && d.contains(document.activeElement); d.hidden = false; opened = id; if (!again) { pick = id === 'core' ? null : id; draw(true); }
     const row = j => `<li class="${esc(j.s)}"><i class="${esc(j.s)}"></i><b>${esc(j.t)}</b><span>${j.s === 'run' ? took(j.start).startsWith('방금') ? '방금 시작' : `${W.run} ${took(j.start)}` : [W[j.s], j.end ? `마지막 ${when(j.end)}` : '', Date.parse(j.next) > clock() ? `다음 ${when(j.next)}` : ''].filter(Boolean).join(', ')}</span></li>`;
     d.innerHTML = `<div class="mcard2 stopc" role="dialog" aria-labelledby="stoph"><div class="mhead"><div class="mht"><h2 id="stoph">${esc(n.name)}</h2><p class="msub">${esc(id === 'core' ? '들어온 자료를 모아 두고 나눠 쓰는 곳' : n.q || (n.side === 'src' ? '들어오는 자료' : ''))}</p></div>${/^(https?:\/\/|\/)/.test(n.url || '') ? `<a class="go" href="${esc(n.url)}">앱 열기</a>` : ''}<button type="button" class="mx">닫기</button></div>
-      ${J.some(j => j.s === 'run') ? `<ul>${J.filter(j => j.s === 'run').map(row).join('')}</ul>` : ''}${pass ? `<p class="pass">마지막으로 지나간 때 <b>${when(pass)}</b></p>` : ''}${M.edges.some(e => e[0] === id || e[1] === id) || not.length ? `<div class="ways" data-textfit="off">${way('풀에서 꺼내 쓰는 것', by(0, via))}${way('다른 앱에서 바로 읽는 것', by(0, i => !via(i)))}${way(via(id) ? '이것을 풀에서 꺼내 쓰는 곳' : '이것을 바로 읽는 앱', by(1, () => true))}${way('아직 잇지 않은 곳', not)}</div><h3 class="jt">서버 작업</h3>` : ''}
+      ${J.some(j => j.s === 'run') ? `<ul>${J.filter(j => j.s === 'run').map(row).join('')}</ul>` : ''}${pass ? `<p class="pass">마지막으로 지나간 때 <b>${when(pass)}</b></p>` : ''}${M.edges.some(e => e[0] === id || e[1] === id) || not.length ? `<div class="ways" data-textfit="off">${way('풀에서 꺼내 쓰는 것', by(0, via))}${way('다른 앱이 만든 것 가운데 읽는 것', by(0, i => !via(i)))}${way(via(id) ? '이것을 풀에서 꺼내 쓰는 곳' : '이것을 읽는 앱', by(1, () => true))}${way('아직 잇지 않은 곳', not)}</div><h3 class="jt">서버 작업</h3>` : ''}
       <ul>${J.filter(j => j.s !== 'run').map(row).join('')}</ul><p class="dn" aria-hidden="true">아래로 더 보기</p></div>`;
     place(); if (again) d.querySelector('.stopc').scrollTop = top; if (!again || held) d.querySelector('.mx').focus({ preventScroll: true });
   }
