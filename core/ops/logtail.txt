@@ -278,7 +278,7 @@ FileNotFoundError: [Errno 2] No such file or directory: '‹가림›.json'
 {"job": "visit-count", "lane": "quick", "why": "cron", "slot": "11:12", "start": "2027-01-01T11:42:49+09:00", "end": "2027-01-01T11:42:52+09:00", "sec": 3, "status": "fail", "pushed": false, "seat": "light", "note": "FileNotFoundError: [Errno 2] No such file or directory: '‹가림›.json'", "used_mb": 28, "rss_mb": 37, "cpu_s": 0.3, "cg_mb": 46}
 
 ## pair-review.log (끝 80줄)
-kkaboni 못 읽음 403
+(비공개 목록) 못 읽음 403
 
 ===== 2027-01-01 11:44:15 KST pair-review (cron 11:42) =====
 seoks-ledger 못 읽음 403
@@ -293,7 +293,7 @@ beat 못 읽음 403
 art 못 읽음 403
 science-inquiry-manager 못 읽음 403
 inquiry 못 읽음 403
-kkaboni 못 읽음 403
+(비공개 목록) 못 읽음 403
 hangseokemail-spec.github.io 1090 아스트라(크레딧) 35초, 고칠 것 1, 전체 8
 ----- 끝: 성공 rc=0 올림 메모리 {'used_mb': 48, 'rss_mb': 28, 'cpu_s': 0.6, 'cg_mb': 131}
 seoks-ledger 못 읽음 403
@@ -308,7 +308,7 @@ beat 못 읽음 403
 art 못 읽음 403
 science-inquiry-manager 못 읽음 403
 inquiry 못 읽음 403
-kkaboni 못 읽음 403
+(비공개 목록) 못 읽음 403
 
 ===== 2027-01-01 11:51:25 KST pair-review (cron 11:51) =====
 seoks-ledger 못 읽음 403
@@ -323,7 +323,7 @@ beat 못 읽음 403
 art 못 읽음 403
 science-inquiry-manager 못 읽음 403
 inquiry 못 읽음 403
-kkaboni 못 읽음 403
+(비공개 목록) 못 읽음 403
 hangseokemail-spec.github.io 1090 아스트라(크레딧) 28초, 고칠 것 0, 전체 7
 ----- 끝: 성공 rc=0 올림 메모리 {'used_mb': 45, 'rss_mb': 30, 'cpu_s': 0.5, 'cg_mb': 118}
 seoks-ledger 못 읽음 403
@@ -338,7 +338,7 @@ beat 못 읽음 403
 art 못 읽음 403
 science-inquiry-manager 못 읽음 403
 inquiry 못 읽음 403
-kkaboni 못 읽음 403
+(비공개 목록) 못 읽음 403
 
 ===== 2027-01-01 12:04:42 KST pair-review (cron 12:03) =====
 건너뜀(skip_if — 이미 됨)
@@ -354,7 +354,7 @@ beat 못 읽음 403
 art 못 읽음 403
 science-inquiry-manager 못 읽음 403
 inquiry 못 읽음 403
-kkaboni 못 읽음 403
+(비공개 목록) 못 읽음 403
 
 ===== 2027-01-01 12:07:18 KST pair-review (cron 12:06) =====
 건너뜀(skip_if — 이미 됨)
