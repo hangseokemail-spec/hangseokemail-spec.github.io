@@ -181,7 +181,7 @@ class T(unittest.TestCase):
     def test_weave_and_pool(self):
         for i, ok in (('c1', True), ('c2', None)):
             I.put(I.box(self.led, 'cards', i + '.json'), {'id': i, 'src': 'a' if ok else 'pickle', 'org': '가' + i, 'title': '글', 'date': I.today(), 'at': I.today() + ' 00:10', 'url': 'https://a.kr/' + i, 'state': '읽음', 'v': '싣기', 'judged': I.today() + ' 01:00', 'card': {'plain': '쉬운 말', 'nums': [{'key': '수요', 'period': '2030', 'value': '1200', 'unit': 'TWh', 'raw': '1,200TWh', 'kind': '전망', 'ok': ok}]}})
-        idea = {'h': '둘이 같은 말을 한다', 'say': '수요가 는다.', 'chain': '추정: 누가 번다', 'firms': ['NVDA', 'ZZZZZ'], 'fields': ['전력'], 'cards': ['c1', 'c2', '없음'], 'wrong': [{'d': '2월 초', 't': '1,000 아래면'}],
+        idea = {'h': '둘이 같은 말을 한다', 'say': '수요가 는다.', 'chain': '추정: 누가 번다', 'firms': ['NVDA', 'ZZZZZ'], 'side': {'NVDA': 'up', 'ZZZZZ': 'down', 'A': '좋음'}, 'fields': ['전력'], 'cards': ['c1', 'c2', '없음'], 'wrong': [{'d': '2월 초', 't': '1,000 아래면'}],
                 'facts': [{'card': 'c1', 'n': 0, 'firms': ['NVDA']}, {'card': 'c2', 'n': '0'}, {'card': 'c1', 'n': 9}, {'card': 'c1'}, {'card': '없음', 'n': 0}]}
         self.neon.read, self.neon.OPUS = (lambda files, p, **k: {'model': 'o', 'data': {'ideas': [idea, dict(idea, cards=['c1'])], 'open': []}}), lambda: 'opus'
         self.go(I.weave)
@@ -190,21 +190,21 @@ class T(unittest.TestCase):
         hub = os.path.join(self.led, 'hub')
         I.put(os.path.join(hub, 'tech/data/index.json'), {'rows': [['NVDA', '엔비디아']]})
         self.go(I.pool, hub)
-        with open(os.path.join(hub, 'core/data/apps/inst.json'), encoding='utf-8') as f:
-            x = json.load(f)['items'][0]
-        self.assertEqual((x['firms'], [[(f['num']['kind'], f['check']['how']) for f in x[k]] for k in ('facts', 'unchecked')]), (['NVDA'], [[('전망', '원문 대조')], [('확인 전', '봇이 읽음')]]))
-        self.assertRegex(x['facts'][0]['t'], r'가c1의 20\d\d년 \d+월 글: 2030 수요는 1,200TWh로 내다봤다\.')
+        get = lambda: {x['by']: x for x in I.load(os.path.join(self.led, 'pool/inst.json'), {})['items']}
+        x = get()
+        self.assertEqual(sorted(x), ['가c1', '가c2', '기관 리서치 엮기'])
+        w = x['기관 리서치 엮기']
+        self.assertEqual((w['firms'], w['side'], w['from'], [[(f['num']['kind'], f['check']) for f in w[k]] for k in ('facts', 'unchecked')]), (['NVDA'], {'NVDA': 'up'}, ['inst-c1', 'inst-c2'], [[('전망', '원문 대조')], [('확인 전', '봇이 읽음')]]))
+        self.assertRegex(w['facts'][0]['t'], r'가c1의 20\d\d년 \d+월 글: 2030 수요는 1,200TWh로 내다봤다\.')
+        ids = [f['id'] for y in x.values() for f in y['facts'] + y['unchecked']]
+        self.assertEqual(len(ids), len(set(ids)))
         p = I.box(self.led, 'cards', 'c1.json')
         c = I.load(p, {})
         c['card']['nums'][0]['raw'] = '900TWh'         # 나중에 고쳐진 숫자는 거둔다
         I.put(p, c)
         self.go(I.pool, hub)
-        y = I.load(os.path.join(hub, 'core/data/apps/inst.json'), {})
-        self.assertIn(x['facts'][0]['id'], y['off'])
-        self.assertEqual(y['items'][0]['facts'], [])
-        I.put(p, dict(c, url='https://drive.google.com/x'))
-        self.assertEqual(I.public_url(I.load(p, {})), '')
-        self.go(I.pool, hub)
+        self.assertIn(w['facts'][0]['id'], I.load(os.path.join(self.led, 'pool/inst.json'), {})['off'])
+        self.assertEqual(get()['기관 리서치 엮기']['facts'], [])
         self.go(I.pool, hub)
         self.assertIn('새로 낼 것 없음', self.out)
         self.go(I.show)
