@@ -22,6 +22,7 @@ key = scan(L, H, T0, [E1])
 ask = lambda: B.load(W.p(L, 'meet', key, 'ask.json'))      # noqa: E731
 mp = lambda n: W.p(L, 'meet', key, n)      # noqa: E731
 GOT, WEB = [], []
+real_filings = AI.filings
 AI.filings = lambda ts, now: {'AAA': ['2026-12-28 8-K 경영진이나 이사 바뀜 https://x.y']}
 NEW = {'BBB': 20, 'CCC': 20, 'DDD': 20, 'EEE': 20, 'FFF': 20}
 TR = [{'ticker': t, 'better': '추천이 낫다', 'why': '우리 값이 그대로라 추천이 낫습니다'} for t in W5]
@@ -96,7 +97,7 @@ f = sorted(glob.glob(L + '/wealth/judgments/a1/*.json'))[-1]
 j, sk = B.load(f), B.load(mp('new_a1.json'))
 ok('추천에 없는 비중을 쓴 화면 글은 고치고, 뼈대는 한 칸도 바뀌지 않음', GOT[-1][:2] == ('반영', 3) and j['me'].count('20%') == 5 and '35' not in j['me'] and all(j.get(k) == sk.get(k) for k in A.SAME) and A.why_of(j) == A.why_of(sk) and j['stocks'][0]['line'] == '한 줄')
 ok('기록까지 끝남', W.tick(L, H, at(12, 10, 20)) == ['끝'] and len(A.read_log(L)[0]) == 2 and not A.meetings(L), B.load(W.p(L, 'held.json')))
-ok('쓴 돈을 적음', AI.spent(L, key) == 0.5 * len(GOT) and not AI.todo(L, at(12, 11)))
+ok('쓴 돈을 적음', abs(AI.spent(L, key) - 0.5 * len(GOT) - 0.1 * len(WEB)) < 1e-6 and not AI.todo(L, at(12, 11)))
 
 L, H = world()
 key = scan(L, H, T0, [E1])
@@ -140,6 +141,8 @@ SAME_W.pop('wrong_before'), SAME_W.pop('turned')
 
 def soft(system, data, turns, web=0, top=0):
     m = ask()
+    if web:
+        return 'ㄱ', {'model': 'claude-opus-5-6', 'usd': 0.1}
     if m['step'] == '의견':
         x = STAY
     elif m['step'] == '초안':
@@ -167,11 +170,12 @@ W.tick(L, H, at(12, 9, 50))
 g = A.read_log(L)[0]
 ok('잠정이 아닌 추천으로 기록됨', len(g) == 2 and not g[1].get('pending') and g[1]['rows'] == g[0]['rows'] or len(g) == 2 and {x['t']: x['w'] for x in g[1]['rows']} == {t: 20 for t in W5}, B.load(W.p(L, 'held.json')))
 
+CAP_ = min(AI.MEET_USD, AI.DAY_USD)
 # 돈과 겹침, 모양이 틀린 답
 m = {'key': 'k', 'step': '의견'}
 L2 = tempfile.mkdtemp()
 os.makedirs(L2 + '/wealth/acct')
-AI.note(L2, m, 'a1', {'usd': AI.MEET_USD - 1}, T0)
+AI.note(L2, m, 'a1', {'usd': CAP_ - 1}, T0)
 one_ = AI.hold(L2, m, 'a1', 0.6, T0)
 try:
     AI.hold(L2, m, 'a2', 0.6, T0)
@@ -180,9 +184,9 @@ except AI.Poor:
     both = False
 ok('나란히 부를 때 둘이 합쳐 한도를 넘으면 하나는 부르지 않음', not both)
 os.remove(L2 + '/wealth/acct/ai.jsonl')
-ok('작업이 끊겨 장부에 못 올려도 떼어 둔 돈을 기억함', abs(AI.spent(L2, 'k') - AI.MEET_USD + 0.4) < 1e-6)
+ok('작업이 끊겨 장부에 못 올려도 떼어 둔 돈을 기억함', abs(AI.spent(L2, 'k') - CAP_ + 0.4) < 1e-6)
 AI.note(L2, m, 'a1', {'usd': 0.1}, T0, id=one_)
-ok('쓴 양을 받으면 그만큼만 남김', abs(AI.spent(L2, 'k') - AI.MEET_USD + 0.9) < 1e-6)
+ok('쓴 양을 받으면 그만큼만 남김', abs(AI.spent(L2, 'k') - CAP_ + 0.9) < 1e-6)
 AI.fail(L2, m, '돈', T0, poor=True)
 ok('돈이 모자란 것은 실패로 세지 않고 다음 날 다시', AI.box(L2, m)['fails'] == 0 and not AI.ready(L2, m, T0) and AI.ready(L2, m, T0 + AI.dt.timedelta(days=1, hours=2)))
 import fcntl
@@ -219,4 +223,51 @@ AI.opus, WEB[:], ask = fake, [], lambda: m
 os.remove(AI.LOG)
 ok('밖에서 확인하는 일에는 회사 숫자만 주고 한 번만 부름', AI.look_up(L2, m, T0) == AI.look_up(L2, m, T0) == '공시로 확인함' and len(WEB) == 1 and '비밀' not in WEB[0])
 ok('지난 석 달 공시 목록을 함께 주고 경영진, 인수, 조사, 증자를 묻게 함', '경영진이나 이사 바뀜' in WEB[0])
+AI.filings = lambda ts, now: {'AAA': '공시 목록을 읽지 못함(OSError)'}
+os.remove(W.p(L2, 'meet', 'k', 'web.json'))
+for f9 in (AI.LOG, W.p(L2, 'ai.jsonl')):
+    if os.path.exists(f9):
+        os.remove(f9)
+ok('공시를 못 받은 종목은 소식이 없다는 뜻이 아니라고 적음', '받지 못한 종목: AAA' in AI.look_up(L2, m, T0))
+# 공시 목록: 번호를 못 찾음, 분기 보고서뿐, 칸 길이가 다름, 서른 건 넘음
+import types
+REC = lambda f, n, cut=0: {'filings': {'recent': {'filingDate': ['2027-01-05'] * n, 'form': [f] * n, 'items': ['5.02'] * n, 'accessionNumber': ['1-2-3'] * n, 'primaryDocument': ['a.htm'] * (n - cut)}}}      # noqa: E731
+DOC = {'1': REC('10-Q', 2), '2': REC('8-K', 3, 1), '3': REC('8-K', 40), '4': REC('8-K', 1)}
+sys.modules['filings_pull'] = types.SimpleNamespace(cik_map=lambda f: {'Q': '1', 'BAD': '2', 'MANY': '3', 'ONE': '4'}, sec_sym=lambda t: t, shared=lambda u, s: DOC[u.split('CIK')[1][:-5]])
+g = real_filings(['Q', 'BAD', 'MANY', 'ONE', 'NONE'], T0)
+ok('공시를 못 찾은 것, 수시 공시가 없는 것, 잘린 것을 가려 적음', '찾지 못함' in g['NONE'] and '분기와 연간 보고서는' in g['Q'] and '읽지 못함' in g['BAD'] and len(g['MANY']) == 31 and '10건은 줄임' in g['MANY'][-1] and len(g['ONE']) == 1 and '경영진' in g['ONE'][0], g)
+
+# 늦게 온 옛 답이 있으면 새로 묻지 않고 먼저 받는다
+m9 = {'step': '의견', 'ids': {'gpt': 'new'}, 'old': {'gpt': ['old']}}
+AI.put(AI.q_path(L2, 'old'), 'ㄱ')
+AI.put(AI.q_path(L2, 'old')[:-3] + '.답.md', 'ㄴ')
+ok('받을 답이 먼저', [x[0] for x in AI.astra_jobs(L2, m9)] == ['받기', '묻기'], AI.astra_jobs(L2, m9))
+
+# 검토를 다 쓴 뒤에는 마지막으로 검토받은 비중과 이유만 받아들인다
+L, H = world()
+key = scan(L, H, T0, [E1])
+ask = lambda: B.load(W.p(L, 'meet', key, 'ask.json'))      # noqa: E731
+seen = {**ROW, 'split': []}
+bad_ = {**ROW, 'split': NO, 'why': '다시 고친 이유', 'stocks': [{'ticker': t, 'why': {**WHY, 'sell': '다른 때'}} for t in NEW]}
+B.write(mp('draft-r3.json'), {'sha': ask()['sha'], 'accounts': [seen]})
+B.write(mp('decision-r3.json'), {'sha': ask()['sha'], 'accounts': [bad_]})
+B.write(mp('review.json'), {'accounts': [{'account': 'a1', 'ok': '반대', 'against': '너무 이르다', 'why': '숫자가 부족함'}]})
+B.write(mp('errors.json'), {'file': 'decision-r3.json', 'errors': ['세 번 고쳐도 합의한 비중이 없음']})
+B.write(mp('seat_astra.json'), {'accounts': [A1['accounts'][0]]})
+B.write(mp('web.json'), {'text': 'ㄱ'})
+m = {**ask(), 'step': '결정', 'round': 3, 'stops': 1, 'stopped': A.digest(B.load(mp('decision-r3.json')))}
+B.write(mp('ask.json'), m)
+said_ = []
+
+
+def last(system, data, turns, web=0, top=0):
+    said_.append(turns)
+    x = bad_ if len(turns) == 1 else {**seen, 'split': NO}
+    return json.dumps({'sha': m['sha'], 'accounts': [x]}, ensure_ascii=False), {'model': 'claude-opus-5-6', 'usd': 0.1}
+
+
+AI.opus = last
+AI.settle(L, H, m, at(12, 10))
+out_ = B.load(mp('decision-r3.json'))['accounts'][0]
+ok('검토를 다 쓴 뒤 비중이나 이유를 또 고치면 돌려보내고, 검토받은 그대로면 받음', len(said_) == 2 and '다른 때' not in said_[0][0] and '마지막으로 검토한' in said_[1][-1] and W.changing({'accounts': [out_]}) == W.changing({'accounts': [seen]}) and out_['split'] == NO, [t[-1][-300:] for t in said_])
 print(f'회의 AI 담당 시험 {n_}개 통과')

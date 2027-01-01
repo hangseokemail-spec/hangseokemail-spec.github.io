@@ -491,6 +491,15 @@ def holdings_mark(L):
         return ''
 
 
+def hold_errors(acc, own, rows):
+    """석스님이 계속 가져가기로 하신 종목(목적의 hold, t) 가운데 가지고 계신 것이 추천(rows)에서 빠졌나 → 막는 이유들. own은 own_qty의 값(못 읽었으면 None)."""
+    keep = {norm(t) for i in (acc or {}).get('items') or [] if i.get('k') == 'hold' for t in i.get('t') or []}
+    if keep and own is None:
+        return ['지금 가진 종목과 수량을 읽지 못해, 계속 가져가기로 하신 종목이 빠졌는지 알 수 없음']
+    gone = sorted({t for t in keep if (own.get(t) or 0) > 0} - {norm(t) for t in rows}) if keep else []
+    return [f"석스님이 계속 가져가기로 하신 종목이 빠짐({', '.join(gone)})"] if gone else []
+
+
 def own_qty(L, a):
     """지금 가진 {티커: 수량}. 장부를 못 읽거나 계좌·보유 칸·수량이 이상하면 None(모르는 것을 빈 것으로 적지 않음)."""
     d = B.load(os.path.join(L, 'wealth', 'db', 'holdings.json'))
@@ -693,9 +702,9 @@ def small_ones(bp):
     return sorted(t for t, w in bp.items() if w * 100 < tot * MIN_ONE - 1e-6)
 
 
-def errors(j, acc, now, sp500=(), etfs=None, day=None, last=None, base=None, sold=None):
+def errors(j, acc, now, sp500=(), etfs=None, day=None, last=None, base=None, sold=None, own=None):
     """판단 파일 하나를 추천으로 기록해도 되나 → 막는 이유들. 하나라도 있으면 앞 추천이 그대로 남는다.
-    acc 계좌(kind·items·safe), etfs {국내 ETF 코드: 이름}, day 사는 날, last 앞 추천 줄, base 이미 산 마지막 추천 줄, sold {티커: (방향, 그 매매를 한 날)}."""
+    acc 계좌(kind·items·safe), etfs {국내 ETF 코드: 이름}, day 사는 날, last 앞 추천 줄, base 이미 산 마지막 추천 줄, sold {티커: (방향, 그 매매를 한 날)}, own 지금 가진 {티커: 수량}(못 읽었으면 None)."""
     import judge_lint as JL
     import ports_council as PC
     bad = shape(j)
@@ -711,7 +720,7 @@ def errors(j, acc, now, sp500=(), etfs=None, day=None, last=None, base=None, sol
     if any(r['w'] <= 0 or abs(r['w'] * 100 - bp[r['t']]) > 1e-6 for r in rows):
         return ['비중이 0 이하이거나 소수 둘째 자리보다 잘게 적힘']
     left = 10000 - sum(bp.values())
-    bad = purpose_errors(acc) + seats_errors(j) + JL.split_check(j)
+    bad = purpose_errors(acc) + hold_errors(acc, own, bp) + seats_errors(j) + JL.split_check(j)
     if left < 0:
         bad.append('비중 합이 100을 넘음')
     bad += cash_errors(j, max(0, left), now, mk)
@@ -821,13 +830,14 @@ def check_for(L, hub, a, P, log, now, sp=None, day=None):
     """한 계좌의 판단을 검사하는 데 드는 것들 — 기록할 때와 회의에서 미리 볼 때 같은 것으로. 견주는 상대는 새로 사는 날(day) 직전에 들고 있을 추천이다."""
     mine = [r for r in log if r['account'] == a]
     acc = {**P['accounts'][a], 'safe': P.get('irp_safe') or {}}
-    skip = unbought(L, a, mine, own_qty(L, a), now)      # 안내가 멈춰 있어 사지 않으신 추천에는 산 것에만 거는 규칙(전부 또는 절반, 20거래일 안에 뒤집기)을 걸지 않음
+    own = own_qty(L, a)
+    skip = unbought(L, a, mine, own, now)      # 안내가 멈춰 있어 사지 않으신 추천에는 산 것에만 거는 규칙(전부 또는 절반, 20거래일 안에 뒤집기)을 걸지 않음
     real = [r for r in held_rows(mine) if r['id'] not in skip]
     done, alts = next((r for r in reversed(real) if r['buy_day'] < day), None) if day else bought(real, now), read_alts(L, log)[0]
     if done:      # 조건에 걸려 덜 샀으면 줄인 비중을 기준으로 '전부 또는 절반'을 본다
         w = target_of(done, alts)
         done = {**done, 'rows': w and [{'t': t, 'w': x} for t, x in w.items()]}
-    return {'acc': acc, 'now': now, 'sp500': sp if sp is not None else sp500() if acc['kind'] == 'us' else set(), 'etfs': None if acc['kind'] == 'us' else kr_etfs(hub), 'last': next((r for r in reversed(mine) if not r.get('pending')), None), 'base': done,      # 잠정은 아직 추천이 아니므로 확정이 첫 추천일 수 있음
+    return {'acc': acc, 'now': now, 'own': own, 'sp500': sp if sp is not None else sp500() if acc['kind'] == 'us' else set(), 'etfs': None if acc['kind'] == 'us' else kr_etfs(hub), 'last': next((r for r in reversed(mine) if not r.get('pending')), None), 'base': done,      # 잠정은 아직 추천이 아니므로 확정이 첫 추천일 수 있음
            
             'sold': recent_trades([x for x in real if x['n'] <= done['n']], alts) if done else {}}
 
