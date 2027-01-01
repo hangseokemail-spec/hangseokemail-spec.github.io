@@ -358,6 +358,9 @@ def load_conf(path=None):
         return json.load(f)
 
 
+PACKS = (40, 150)   # 거울 팩이 이만큼 넘으면 합침: 백업 앞(01~02시대), 그 밖
+
+
 def refresh_mirrors(repos):
     """사본이 빌려 쓰는 거울을 매시간 최신으로 — 거울이 하루 묵으면 그날 새 커밋이 사본마다 한 벌씩 쌓인다(12/24: 허브 하루 0.2GB × 사본 11개).
     거울에서는 아무것도 버리지 않는다(기하 묶기는 작은 팩을 합치기만 함). 03시 백업이 도는 때는 건너뜀."""
@@ -374,7 +377,9 @@ def refresh_mirrors(repos):
             # 낱개로 풀지 않고 팩으로 받아야 사본 쪽 낱개가 덜린다(prune-packed는 팩에 든 것만 봄)
             subprocess.run(g + ['-C', d, 'config', 'fetch.unpackLimit', '1'], check=True, capture_output=True, timeout=30)
             subprocess.run(g + ['-C', d, 'remote', 'update', '--prune'], check=True, capture_output=True, timeout=300, env={**os.environ, 'GIT_TERMINAL_PROMPT': '0'})
-            if sum(n.endswith('.pack') for n in os.listdir(os.path.join(d, 'objects', 'pack'))) > 40:
+            # 합치면 백업 스냅숏이 붙잡은 옛 팩이 다음 백업까지 두 벌로 남으므로 03시 백업 바로 앞에만 한다. 팩이 아주 많아지면 아무 때나(1/1)
+            packs = sum(n.endswith('.pack') for n in os.listdir(os.path.join(d, 'objects', 'pack')))
+            if packs > PACKS[now().hour not in (1, 2)]:
                 subprocess.run(g + ['-C', d, 'repack', '-d', '-q', '--geometric=2'], check=True, capture_output=True, timeout=600)
         except (OSError, subprocess.SubprocessError):
             bad.append(r)

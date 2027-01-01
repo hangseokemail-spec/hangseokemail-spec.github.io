@@ -58,6 +58,20 @@ try:
     if D.now().hour != 3:
         r = D.share_objects(min_mb=0); assert not r['bad'] and objs(a) < 200, objs(a)
         shutil.rmtree(a); assert objs(R.ensure_repo('', 'seoks-ledger')) < 200
+    # 작은 팩 합치기는 백업 바로 앞 시각에만 한다. 낮에 하면 옛 팩이 백업에 붙잡혀 두 벌이 된다(1/1)
+    npack = lambda: sum(n.endswith('.pack') for n in os.listdir(os.path.join(mirror, 'objects', 'pack')))
+    real_now, real_packs, D.PACKS = D.now, D.PACKS, (2, 99)
+    sh('checkout', '-q', '-b', 'packs', cwd=dev)
+    for i in range(4):
+        commit(dev, f'p{i}.bin', 20_000); sh('push', '-q', 'origin', 'packs', cwd=dev)
+        D.now = lambda: real_now().replace(hour=14)
+        assert D.refresh_mirrors(['seoks-ledger']) == []
+    many = npack(); assert many >= 4, many
+    D.now = lambda: real_now().replace(hour=1)
+    assert D.refresh_mirrors(['seoks-ledger']) == [] and npack() < many, (many, npack())
+    sh('fsck', '--connectivity-only', cwd=mirror)
+    D.now, D.PACKS = real_now, real_packs
+    sh('checkout', '-q', 'main', cwd=dev)
     # 쉬는 사본: 목록에 있고 오래 쉰 것만 작업 파일을 치우고, 다음 회차에 그대로 돌아온다
     import json, time
     hub = os.path.join(T, 'hub'); os.makedirs(os.path.join(hub, 'core', 'runner'))
@@ -84,7 +98,25 @@ try:
     R.SERVER['repos'] = {'seoks-ledger': {'own_sparse_exclude': ['/b.bin']}}   # 쉬는 사이 안 펼칠 목록이 바뀌어도
     R.ensure_repo('', 'seoks-ledger', own='y')
     assert sorted(os.listdir(y)) == ['.git', 'a.bin', 'c.bin', 'd.bin'] and not sh('status', '--porcelain', cwd=y)
+    # own_only(1/1): 그 사본은 적힌 폴더와 맨 위 파일만 펼치고, 적힌 폴더 안 새 파일은 그대로 올라간다
+    os.makedirs(os.path.join(dev, 'q', 'ask')); os.makedirs(os.path.join(dev, 'big'))
+    for n in ('q/ask/x.md', 'big/y.bin', 'q/z.bin'):
+        with open(os.path.join(dev, n), 'w') as f:
+            f.write(n)
+    sh('add', '-A', cwd=dev); sh('commit', '-qm', 'only', cwd=dev); sh('push', '-q', 'origin', 'main', cwd=dev)
+    R.SERVER['repos'] = {'seoks-ledger': {'own_sparse_exclude': ['/b.bin'], 'own_only': {'y': ['/q/ask/']}}}
+    R.ensure_repo('', 'seoks-ledger', own='y')
+    assert sorted(os.listdir(y)) == ['.git', 'a.bin', 'c.bin', 'd.bin', 'q'] and os.listdir(os.path.join(y, 'q')) == ['ask'], os.listdir(y)
+    with open(os.path.join(y, 'q', 'ask', 'x.답.md'), 'w') as f:
+        f.write('답')
+    sh('add', 'q/ask', cwd=y); sh('commit', '-qm', 'ans', cwd=y); sh('push', '-q', 'origin', 'HEAD:main', cwd=y)
+    R.ensure_repo('', 'seoks-ledger', own='y'); assert not sh('status', '--porcelain', cwd=y) and not os.path.exists(os.path.join(y, 'big'))
     R.SERVER['repos'] = {}
+    R.ensure_repo('', 'seoks-ledger', own='y'); assert os.path.exists(os.path.join(y, 'big', 'y.bin')), '목록을 빼면 다시 다 펼침'
+    R.SERVER['repos'] = {'seoks-ledger': {'own_only': {'y': ['/q/ask/']}}}
+    R.ensure_repo('', 'seoks-ledger', own='y'); assert not os.path.exists(os.path.join(y, 'big')), '다시 넣으면 다시 좁힘'
+    R.SERVER['repos'] = {}; R.ensure_repo('', 'seoks-ledger', own='y')
+    sh('pull', '-q', 'origin', 'main', cwd=dev)
     commit(y, 'mine.bin'); age(y, 30); assert D.rest_clones(conf)['n'] == 0 and os.path.exists(os.path.join(y, 'mine.bin')), '못 올린 커밋'
     # 거울 갈아 끼우기: 깃허브 팩 하나로 바뀌고, 지운 갈래의 객체도 남고, 빌려 쓰는 사본은 그대로 읽힌다
     sh('checkout', '-q', '-b', 'side', cwd=dev); commit(dev, 'side.bin', 300_000); side = sh('rev-parse', 'HEAD', cwd=dev).strip()

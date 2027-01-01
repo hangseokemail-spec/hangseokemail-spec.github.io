@@ -425,11 +425,23 @@ def memo():
         return {}
 
 
+def repos(led):
+    """볼 저장소. 공개 저장소에 이름을 적지 않을 것은 비공개 장부 command/review/더볼곳.json에서 읽는다."""
+    try:
+        more = json.load(open(os.path.join(led, OUT, '더볼곳.json'), encoding='utf-8'))['repos']
+        if not (isinstance(more, list) and all(isinstance(x, str) for x in more)):
+            raise ValueError('목록이 아님')
+    except (OSError, ValueError, KeyError, TypeError) as e:
+        print('더볼곳.json 못 읽음', type(e).__name__)
+        more = []
+    return list(dict.fromkeys(RULES['repos'] + more))
+
+
 def waiting(led, late=False):
     """아직 안 본 (저장소, PR, 파일들, 갈래, 열쇠, 기록). 본 것과 걸리지 않는 것은 서버 메모에 적어 다시 받지 않는다."""
     memo_ = memo()
     out, new = [], {}
-    for repo in RULES['repos'] if RULES['on'] else []:
+    for repo in repos(led) if RULES['on'] else []:
         try:
             ps = prs(repo)
         except (urllib.error.URLError, OSError) as e:

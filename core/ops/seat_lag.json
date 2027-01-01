@@ -1,9 +1,52 @@
 {
- "at": "2027-01-01T10:20+09:00",
- "state": "정상",
+ "at": "2027-01-01T12:00+09:00",
+ "state": "고장",
  "warn_min": 30,
  "alarm_min": 45,
- "waiting": 4,
- "late": [],
+ "waiting": 17,
+ "late": [
+  {
+   "job": "finance-map-daily",
+   "why": "watch",
+   "since": "2027-01-01T10:22+09:00",
+   "min": 97
+  },
+  {
+   "job": "radar-rebuild",
+   "why": "after",
+   "since": "2027-01-01T10:44+09:00",
+   "min": 76
+  },
+  {
+   "job": "top100-daily-late",
+   "why": "cron",
+   "since": "2027-01-01T10:45+09:00",
+   "min": 75
+  },
+  {
+   "job": "agy-usage",
+   "why": "cron",
+   "since": "2027-01-01T10:47+09:00",
+   "min": 73
+  },
+  {
+   "job": "radar-ko",
+   "why": "after",
+   "since": "2027-01-01T10:50+09:00",
+   "min": 69
+  },
+  {
+   "job": "filings-pull",
+   "why": "cron",
+   "since": "2027-01-01T11:15+09:00",
+   "min": 45
+  },
+  {
+   "job": "cover-watch",
+   "why": "cron",
+   "since": "2027-01-01T11:30+09:00",
+   "min": 30
+  }
+ ],
  "letter_at": "2027-01-01T10:05+09:00"
 }

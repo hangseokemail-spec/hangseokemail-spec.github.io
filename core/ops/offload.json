@@ -5,7 +5,7 @@
  "goal_pct": 50,
  "cache_keep_mb": 300,
  "mirror_hourly": ["hangseokemail-spec.github.io", "seoks-ledger", "news-data"],
- "rest": {"evo": 3, "fund": 3, "rep": 3, "gem": 3, "pb": 3, "yf": 3, "duel": 3, "mapd": 3, "long": 3, "ta": 3, "late": 3, "dd": 3, "wealth": 3, "hint": 3, "dask": 3},
+ "rest": {"evo": 3, "fund": 3, "rep": 3, "gem": 3, "pb": 3, "yf": 3, "duel": 3, "mapd": 3, "long": 3, "ta": 3, "late": 3, "dd": 3, "wealth": 3, "hint": 3, "watch": 3, "dask": 3},
  "dest": "seoks-drive:AI/Seoks App/서버 보관",
  "versions": [
   {"path": "home/.grok/downloads", "links": "home/.grok/bin", "prefix": "grok-", "why": "그록 CLI가 새 판을 받을 때마다 옛 판(240MB씩)이 남음 — 지금 쓰는 판만 둠"}

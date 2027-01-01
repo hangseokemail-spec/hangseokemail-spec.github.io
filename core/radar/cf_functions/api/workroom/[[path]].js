@@ -9,10 +9,15 @@ export async function onRequest(ctx) {
   const req = ctx.request;
   if (req.method !== 'GET' && req.method !== 'POST') return J(405, { ok: false, error: 'GET·POST만' });
   const u = new URL(req.url);
+  // 쓰기는 이 사이트의 화면에서 온 것만. 다른 주소의 화면이 석스님 쿠키를 빌려 쓰지 못하게. 어디서 왔는지 모르는 쓰기에는 쿠키를 넘기지 않는다
+  const from = req.headers.get('origin');
+  // beat, scan, ask는 잠금 없이 받는 길이라(확장 프로그램도 씀) 쿠키를 넘기지 않고 받는다
+  const open = /\/workroom\/(beat|scan|ask)\/?$/.test(u.pathname);
+  if (req.method === 'POST' && !open && from && from !== u.origin) return J(403, { ok: false, error: '다른 주소에서 온 요청' });
   const h = new Headers();
   for (const k of ['cookie', 'content-type', 'accept', 'user-agent']) {
     const v = req.headers.get(k);
-    if (v) h.set(k, v);
+    if (v && !((open || (req.method === 'POST' && !from)) && k === 'cookie')) h.set(k, v);
   }
   h.set('X-Radar-Client-IP', req.headers.get('CF-Connecting-IP') || '');
   const init = { method: req.method, headers: h, redirect: 'manual' };

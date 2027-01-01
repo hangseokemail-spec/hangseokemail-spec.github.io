@@ -57,6 +57,12 @@ old = {'last_status': 'ok', 'last_ok': '2026-12-25T09:00:00+09:00', 'last_end': 
 fine = {'last_status': 'ok', 'last_ok': (now - D.timedelta(minutes=5)).isoformat()}
 back = lambda p: one(go(turn(['top100-daily', 'top100-daily-late'], True), st={'top100-daily-late': old, 'top100-daily': p}), 'top100')['그 밖의 일']  # noqa: E731
 assert back(fine) != 'late' and back(old) == 'late', (back(fine), back(old))              # 본 작업이 그 뒤 성공했으면 예비는 늦음이 아니다
+# 아침에 보는 전날 예비 차례(1/1): daily는 그날 성공했으면 늦음이 아니고, 자정 넘어 주운 앞날 몫은 그날 성공이 아니다
+at = lambda d, h, mi=0: D.datetime(2026, 12, d, h, mi, tzinfo=X.KST)
+miss = lambda cron, ok: X.missed([{'name': 'a', 'daily': True, 'late_ok_min': 90, 'cron': cron}], {'a': {'last_ok': ok.isoformat(), 'last_end': ok.isoformat()}}, at(31, 9, 40))
+assert not miss(['40 15 * * *', '10 18 * * *'], at(30, 15, 45))          # 그날 성공 뒤의 예비 차례
+assert miss(['40 15 * * *', '10 18 * * *'], at(29, 15, 45))              # 그날 성공이 없으면 늦음
+assert miss(['40 23 * * *'], at(30, 0, 10))                               # 29일 몫을 30일 0시 10분에 함
 assert not go(hours=3)['live']                                                                # 서버 기록이 끊기면 정상이라고 하지 않는다
 real = M.build(JL, read('ops', 'runner_status.json'), set(), D.datetime.now(X.KST), X.missed, X.cron_times, FIN)
 print('통과. 지금:', ', '.join(f"{s['name']} {len(s['apps'])}" for s in real['stops']), '| 길', real['links'])
