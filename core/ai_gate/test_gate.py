@@ -56,7 +56,7 @@ class T(unittest.TestCase):
         u = f'http://127.0.0.1:{up}'
         cls.p = subprocess.Popen([sys.executable, '-c', 'import sys,runpy;sys.path.insert(0,sys.argv[1]);import claude_api as C;C.LEDGER=sys.argv[2];runpy.run_path(sys.argv[3],run_name="__main__")',
                                   os.path.join(HERE, '..', 'tools'), cls.d + '/none', os.path.join(HERE, 'gate.py')], env={**os.environ, 'GATE_PORT': str(cls.port), 'GATE_STATE': cls.d, 'GATE_KEYS': cls.keys,
-                                 'GATE_APPS': cls.apps, 'GATE_UP_CLAUDE': u, 'GATE_UP_OPENAI': u, 'GATE_UP_GOOGLE': u})
+                                 'GATE_APPS': cls.apps, 'GATE_HEALTH': cls.d + '/none', 'GATE_UP_CLAUDE': u, 'GATE_UP_OPENAI': u, 'GATE_UP_GOOGLE': u})
         for _ in range(50):
             try:
                 urllib.request.urlopen(f'http://127.0.0.1:{cls.port}/health'); break
@@ -164,6 +164,15 @@ class T(unittest.TestCase):
         out = subprocess.run([sys.executable, '-c', code, os.path.join(HERE, '..', 'tools'), os.path.join(self.d, 'hub')], capture_output=True, text=True,
                              env={**os.environ, 'ANTHROPIC_BASE_URL': f'http://127.0.0.1:{self.port}', 'GATE_STATE': self.d, 'PLAIN_OFF': '1'})
         self.assertIn('0.003', out.stdout, out.stderr); self.assertFalse(os.path.exists(os.path.join(self.d, 'hub')))
+
+    def test_google_month_opens_at_pacific_midnight(self):
+        """한국 1월 1일 아침에 구글은 아직 12월이라 그날 17시에 풀린다. 클로드는 이미 1월이라 2월 1일 9시."""
+        code = """import sys;sys.path[:0]=sys.argv[1:3]
+import datetime as dt, gate
+k=dt.timezone(dt.timedelta(hours=9));gate.CA.now=lambda:dt.datetime(2027,1,1,9,12,tzinfo=k)
+print(*[dt.datetime.fromtimestamp(gate.refused(429,'monthly spending cap',e)[1],k).isoformat()[:13] for e in ('google','claude')])"""
+        out = subprocess.run([sys.executable, '-c', code, HERE, os.path.join(HERE, '..', 'tools')], capture_output=True, text=True, env={**os.environ, 'GATE_STATE': self.d})
+        self.assertEqual(out.stdout.split(), ['2027-01-01T17', '2027-02-01T09'], out.stderr)
 
 
 if __name__ == '__main__':

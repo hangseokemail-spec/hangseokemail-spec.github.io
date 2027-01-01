@@ -1,49 +1,66 @@
 {
- "at": "2026-12-30T11:14:18+09:00",
+ "at": "2027-01-01T10:49:26+09:00",
  "mode": "auto",
  "cards": [
   {
-   "key": "2026-12-16-JBL",
+   "key": "2026-01-13-BLK",
    "facts": 12,
    "quotes_ok": 12,
-   "retried": 1,
+   "retried": 0,
    "emptied": 0,
    "check_ok": true,
    "errors": [],
-   "calls": 3,
-   "in": 43933,
-   "cache_read": 8192,
-   "out": 2436,
-   "astra_tokens": 46369,
+   "calls": 2,
+   "in": 13967,
+   "cache_read": 0,
+   "out": 2658,
+   "astra_tokens": 16625,
    "opus_tokens": 0,
    "usd": 0.0,
-   "sec": 304.9
+   "sec": 34.8
   },
   {
-   "key": "2026-12-16-HEI",
+   "key": "2026-01-13-MS",
    "facts": 12,
    "quotes_ok": 12,
-   "retried": 1,
+   "retried": 0,
    "emptied": 0,
    "check_ok": true,
    "errors": [],
-   "calls": 3,
-   "in": 36085,
-   "cache_read": 16384,
-   "out": 1869,
-   "astra_tokens": 37954,
+   "calls": 2,
+   "in": 13511,
+   "cache_read": 0,
+   "out": 2185,
+   "astra_tokens": 15696,
    "opus_tokens": 0,
    "usd": 0.0,
-   "sec": 55.2
+   "sec": 28.9
+  },
+  {
+   "key": "2026-01-12-C",
+   "facts": 12,
+   "quotes_ok": 12,
+   "retried": 0,
+   "emptied": 0,
+   "check_ok": true,
+   "errors": [],
+   "calls": 2,
+   "in": 14799,
+   "cache_read": 0,
+   "out": 2109,
+   "astra_tokens": 16908,
+   "opus_tokens": 0,
+   "usd": 0.0,
+   "sec": 28.0
   }
  ],
  "stop": "",
- "day_usd": 0.0,
- "month_usd": 17.533,
+ "day_usd": 0.041,
+ "month_usd": 0.041,
  "summary": {
-  "cards": 2,
+  "cards": 3,
   "quote_pass": 1.0,
   "usd_per_card": 0.0,
-  "sec_per_card": 180.0
+  "sec_per_card": 30.6
  }
 }

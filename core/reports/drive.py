@@ -56,13 +56,17 @@ def remote():
     if not shutil.which('rclone'):
         return _REMOTE
     want = os.environ.get('DRIVE_REMOTE', 'seoks-drive:')
-    try:
-        r = subprocess.run(['rclone', 'listremotes'], capture_output=True, text=True, timeout=30)
+    for wait in (0, 10, 30):   # 12/31 22:44: 서버가 바쁠 때 한 번 못 물어본 것을 「연결 없음」으로 적고 그날 글로벌 리포트를 건너뛰었다
+        time.sleep(wait)
+        try:
+            r = subprocess.run(['rclone', 'listremotes'], capture_output=True, text=True, timeout=60)
+        except (OSError, subprocess.TimeoutExpired):
+            continue
         if want in r.stdout.split():
             _REMOTE = (want, dict(os.environ))
             return _REMOTE
-    except (OSError, subprocess.TimeoutExpired):
-        pass
+        if r.returncode == 0:
+            break
     tok = os.environ.get('GDRIVE_RCLONE_TOKEN')
     if tok:
         env = dict(os.environ, RCLONE_CONFIG_GDRIVE_TYPE='drive', RCLONE_CONFIG_GDRIVE_SCOPE='drive', RCLONE_CONFIG_GDRIVE_TOKEN=tok)

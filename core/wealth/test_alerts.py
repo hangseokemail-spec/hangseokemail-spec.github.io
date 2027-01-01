@@ -369,9 +369,8 @@ def t_http(tmp):
         sub = json.dumps({'endpoint': 'https://web.push.apple.com/zz', 'keys': {'p256dh': PU.b64u(pub), 'auth': PU.b64u(os.urandom(16))}}).encode()
         c, _, _ = TW.req(base + '/wealth/push/subscribe', sub)
         ok(c == 401, f'쿠키 없이 구독 → 401 ({c})')
-        exp = str(int(time.time()) + 3600)
-        secret = open(os.path.join(st, 'cookie_secret')).read().strip().encode()
-        ck = f'radar_auth={exp}.{hmac.new(secret, exp.encode(), hashlib.sha256).hexdigest()}'
+        from test_ticket import ticket
+        ck = 'radar_auth=' + ticket(D, st)
         c, _, _ = TW.req(base + '/wealth/push/key', cookie=ck)
         ok(c == 503, f'키 만들기 전 → 503 ({c})')
         PU.vapid(D)
@@ -617,9 +616,8 @@ def t_ack_http(tmp):
                 time.sleep(0.1)
         c, _, _ = TW.req(base + '/wealth/ack', b'{"id":"t1"}')
         ok(c == 401, '쿠키 없이 봤음 → 401')
-        exp = str(int(time.time()) + 3600)
-        secret = open(os.path.join(st, 'cookie_secret')).read().strip().encode()
-        ck = f'radar_auth={exp}.{hmac.new(secret, exp.encode(), hashlib.sha256).hexdigest()}'
+        from test_ticket import ticket
+        ck = 'radar_auth=' + ticket(D, st)
         c, _, _ = TW.req(base + '/wealth/ack', b'{"id":"t1"}', cookie=ck)
         ok(c == 200 and 't1' in B.acks(D), '봤음 → 자료 폴더 ack.json')
         c, _, _ = TW.req(base + '/wealth/ack', b'{"id":"../x y"}', cookie=ck)

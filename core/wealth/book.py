@@ -41,6 +41,7 @@ HUB = os.path.abspath(os.path.join(HERE, '..', '..'))
 
 MAX_BODY = 64_000
 MAX_ROWS = 60
+UNDO_DAYS = 7               # 고친 것을 되돌릴 수 있는 기간(화면과 서버가 같음)
 MAX_PER_ACCOUNT = 8          # 석스님 원칙 — 9종목째부터 경고
 DEBOUNCE_MIN = 10            # 10분 안 여러 번 바뀌면 판단 요청 한 번
 SOURCES = ('capture', 'trades', 'message', 'chat', 'app-vault', 'edit')
@@ -374,11 +375,34 @@ def _resolve_edit(b, op):
         ch = next((c for c in changes if c.get('eid') == eid and c.get('kind') == 'edit'), None)
         if not ch or ch.get('undo_of') or any(c.get('undo_of') == eid for c in changes):
             raise Reject('이 변경은 되돌릴 수 없습니다.')
+        if _secs(ch.get('ts')) < now().timestamp() - UNDO_DAYS * 86400:
+            raise Reject(f'{UNDO_DAYS}일이 지난 변경은 되돌릴 수 없습니다.')
         e = ch['edit']
         op = {**op, 'undo_of': eid}
         del op['undo']
         if 'cash' in e:
             op['cash'] = {'cur': e['cash'], 'was': e['after'], 'now': e['before']}
+            # 그 뒤에 현금을 또 알려 주셨으면 그 확인 시각을 둔다
+            later = changes[:changes.index(ch)]
+            undone = {c['undo_of'] for c in later if c.get('undo_of')}
+            again = any('cash_at_before' in c and not c.get('undo_of') and c.get('eid') not in undone for c in later)
+            if again:
+                op['cash_at'] = a.get('cash_at')
+            else:
+                # 먼저 고친 것을 먼저 되돌렸으면 그 앞까지 거슬러 올라간다. 모두 되돌렸을 때 처음의 확인 시각과 가정이 나와야 한다.
+                base, gone = ch, {c['undo_of'] for c in changes if c.get('undo_of')}
+                guess = ch.get('cash_guess_before')
+                for c in changes[changes.index(ch) + 1:]:
+                    if 'cash_at_before' in c and not c.get('undo_of'):
+                        if c.get('eid') not in gone:
+                            break
+                        base, guess = c, guess or c.get('cash_guess_before')
+                op['cash_at'] = base.get('cash_at_before')
+                if guess:
+                    op['cash_guess'] = guess     # 고치면서 지운 가정도 함께 되살린다
+                moved = [c for c in changes[:changes.index(base)] if c.get('diff')]
+                if base.get('cash_ok_before') and moved and all(c.get('kind') == 'edit' for c in moved):
+                    op['cash_at'] = a.get('qty_at')  # 사이에 수량만 바로잡았으면 그때까지 맞던 현금이다
         else:
             # 수량이 우연히 되돌아와도 사이의 매매는 남는다. 양 끝만 빼면 매매 전후 수량이 이어지지 않는다.
             if ch.get('diff'):
@@ -414,7 +438,7 @@ def _resolve_edit(b, op):
                 'before': current, 'after': after}
         if row and after is None:
             op = {**op, 'removed': {'index': matches[0][0], 'row': row}}
-    return {k: op[k] for k in ('op', 'account', 'kind', 'source', 'undo_of', 'removed', 'restore') if k in op} | {
+    return {k: op[k] for k in ('op', 'account', 'kind', 'source', 'undo_of', 'removed', 'restore', 'cash_at', 'cash_guess') if k in op} | {
         'eid': os.urandom(16).hex(), 'edit': edit}
 
 
@@ -492,8 +516,6 @@ def apply_op(holdings, op, when=None):
         rows = [r for r in rows if float(r.get('qty') or 0) > 1e-9]
         if 'cash' in op:   # 메시지에 예수금이 함께 왔으면 그 값으로
             a['cash'] = {**(a.get('cash') or {}), **op['cash']}
-    if op['kind'] == 'edit' or 'cash' in op:
-        a['cash_at'] = when
     if op['kind'] != 'edit':
         for r in rows:
             r['qty'] = int(r['qty']) if float(r['qty']).is_integer() else round(float(r['qty']), 6)
@@ -511,6 +533,25 @@ def apply_op(holdings, op, when=None):
     diff = [{'ticker': t, 'before': q0.get(t, 0), 'after': q1.get(t, 0)} for t in sorted(set(q0) | set(q1)) if q0.get(t, 0) != q1.get(t, 0)]
     change = {'ts': when, 'account': op['account'], 'source': op['source'], 'kind': op['kind'], 'note': op.get('note') or '',
               'diff': diff, 'fp_before': fp0, 'fp_after': a['fp']}
+    # 현금을 확인한 때(cash_at)는 현금을 알려 주셨을 때만 새로 적는다. 평단가만 고친 것은 확인이 아니다.
+    # 수량을 바로잡은 것은 매매가 아니므로, 그 전까지 현금이 맞던 계좌만 맞는 채로 둔다(매매 뒤 현금을 모르는 계좌는 모르는 채로).
+    was = a.get('cash_at')
+    fresh = bool(was and _secs(a.get('qty_at') or was) <= _secs(was))      # 확인한 뒤로 사고판 적이 없는가
+    said = 'cash' in op or 'cash' in (op.get('edit') or {})
+    if said:
+        guess = a.pop('cash_guess', None)      # 진짜 금액을 알려 주셨으니 가정은 지운다
+        if guess:
+            change['cash_guess_before'] = guess
+        if op.get('cash_guess'):
+            a['cash_guess'] = op['cash_guess']
+        a['cash_at'] = op['cash_at'] if 'cash_at' in op else when      # 되돌리기는 앞의 확인 시각까지 되돌린다
+        if not a['cash_at']:
+            a.pop('cash_at')
+        change.update(cash_at_before=was, cash_ok_before=fresh)
+    elif op['kind'] == 'edit' and diff and fresh:
+        a['cash_at'] = when
+    if diff:
+        a['qty_at'] = when
     if op['kind'] == 'edit':
         change.update({k: op[k] for k in ('eid', 'edit', 'undo_of', 'removed') if k in op})
     return change, warn, fp0, a['fp']
@@ -600,7 +641,7 @@ def _empty_book():
 
 def _recent_changes(newest_first):
     """최근 60건과 일주일 안의 편집부터 지금까지 사이의 매매를 거울에 남긴다."""
-    cutoff = (now() - dt.timedelta(days=7)).timestamp()
+    cutoff = (now() - dt.timedelta(days=UNDO_DAYS)).timestamp()
     changes = list(newest_first)
     for i in range(len(changes) - 1, 59, -1):
         c = changes[i]

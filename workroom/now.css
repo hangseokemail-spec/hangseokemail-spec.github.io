@@ -1,0 +1,84 @@
+/* 상황실의 두 판과 화면 짜임(1/1 석스님 "상황실 화면이 좀 더 커지면 좋긴 하겠네"). 색과 모서리는 wr.css의 것을 쓴다. */
+.mc{background:var(--card);border-radius:16px;padding:12px 14px;box-shadow:0 4px 14px #6b4f3a12;display:flex;flex-direction:column;gap:6px;min-height:0}
+.mc h3{flex:none;font-size:16px;font-weight:800;line-height:1.3;display:flex;align-items:center;justify-content:space-between}
+.cnt{flex:none;display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:2px 0 4px}.cnt p{padding:5px 4px 6px;border-radius:12px;font-size:13.5px;font-weight:700;line-height:1.25;text-align:center;word-break:keep-all}.cnt b{display:block;font-size:23px;font-weight:900;line-height:1.1;font-variant-numeric:tabular-nums}
+.c-ok{background:#e0f2e7;color:#1b5e3c}.c-rest{background:#fbeccb;color:#7a4c00}.c-bad{background:#fde0db;color:#a3200f}.cnt .zero{background:#f4eee4;color:#75685d}
+.ex{flex:none;width:30px;height:30px;margin:0 2px;border-radius:50%;background:#b3200f;color:#fff;font:900 18px/30px var(--F);text-align:center}
+.nr small .on{font-style:normal;font-weight:700;color:#1b6b43}.mc .h-quiet{color:#7a4c00}
+.nd{flex:none;min-width:44px;height:44px;padding:0 4px;border:0;background:none;color:#75685d;font:500 13px var(--F);cursor:pointer}.nold{display:block;width:100%;min-height:44px;border:0;border-top:1px solid var(--line);background:none;color:#7a4c00;font:700 14px var(--F);text-align:left;cursor:pointer}
+#seg [data-bad]:not([data-bad=""])::before{content:attr(data-bad);display:inline-block;margin-right:7px;padding:2px 7px;border-radius:99px;background:#b3200f;color:#fff;font-size:12.5px;line-height:1.3}
+.mc h3 em{font-style:normal;font-size:26px;font-weight:900;line-height:1;font-variant-numeric:tabular-nums}
+.mc h4{margin:12px 0 2px;font-size:13.5px;font-weight:700;color:#75685d}.mc .hb{margin-top:0;color:#a3321f}.nl>h4:first-child{margin-top:0}
+.mdo.on{box-shadow:inset 0 0 0 2.5px var(--acc),0 4px 14px #6b4f3a12}.mdo h3 em{color:#c9492c}
+.nl{min-height:0;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin}
+.nl.more{-webkit-mask-image:linear-gradient(#000 calc(100% - 42px),#0000);mask-image:linear-gradient(#000 calc(100% - 42px),#0000)}
+.nr{display:flex;align-items:center;gap:10px;width:100%;min-height:54px;padding:6px 0;border:0;background:none;color:inherit;font:inherit;text-align:left}
+.nr+.nr{border-top:1px solid var(--line)}.nr[data-id],.nr[data-ask]{cursor:pointer}
+.nr p{flex:1;min-width:0}.nr b{display:block;font-size:15px;font-weight:700;line-height:1.35;word-break:keep-all;overflow-wrap:anywhere}
+.nr small{display:block;margin-top:1px;font-size:13px;line-height:1.35;color:#75685d;word-break:keep-all}
+.mdo .nt{min-height:54px;gap:6px;padding:4px 0}.ntx{flex:1;min-width:0;display:flex;align-items:center;gap:8px;color:inherit;text-decoration:none}.go{flex:none;font:700 22px/1 var(--F);color:#b8482c}
+.st-work .mav{border-radius:50%;background-color:#fff1d8;box-shadow:0 0 0 2px var(--work)}
+.st-bad,.st-lost{margin-bottom:2px;padding:6px 8px;border-radius:12px;background:#fdece8}.st-bad small,.st-lost small{color:#8f2f1c}.st-bad+.st-bad,.st-lost+.st-lost,.st-bad+.st-lost{border-top:0}
+.st-quiet,.st-done,.st-unk{min-height:46px}.st-quiet b,.st-done b,.st-unk b{font-weight:500;color:#5e5851}.st-quiet .mav,.st-done .mav,.st-unk .mav{opacity:.5}
+.no{padding:8px 0;font-size:15px;line-height:1.5;color:#75685d;word-break:keep-all}
+.nmore{display:none}
+.mav{flex:none;width:34px;height:34px;background-repeat:no-repeat;background-size:408px 34px;background-position:-204px 0}
+.mav.s{width:28px;height:28px;background-size:336px 28px;background-position:-168px 0}
+.mok{flex:none;width:44px;height:44px;margin:0 -2px 0 -11px;padding:0;border:0;background:none;cursor:pointer;display:grid;place-items:center}.mok::before{content:"";width:20px;height:20px;border:2px solid #b8482c;border-radius:50%;box-sizing:border-box;font:800 13px/16px var(--F);text-align:center;color:#fff}.mok:focus-visible::before{background:#b8482c22}.mok:active::before{content:"✓";background:#b8482c}
+.src.off{background:#8f2f1c;border-color:#8f2f1c;color:#fff;font-weight:700}
+body.cut .map,body.cut .mgoing .nl{filter:grayscale(.85);opacity:.6}
+/* 1/1 석스님 "5개 정도 할일이 보이는 공간이 확보되면 좋겠어": 하실 일이 있으면 두 줄짜리 다섯이 들어갈 자리를 늘 비워 둔다 */
+@media (min-width:641px){.mdo.on{min-height:min(364px,46vh)}}
+/* 세로에서는 칸 자리가 364보다 낮아 아래가 「남은 사용량」 밑에 깔린다. 옆 「하는 일」과 같은 높이로 채운다 */
+@media (min-width:641px) and (max-aspect-ratio:1/1){.mdo.on{flex:1;min-height:0}}
+/* 짜임. 넓은 화면: 하실 일, 집, 하는 일. 아이패드 가로: 왼쪽에 두 판을 쌓고 나머지는 모두 집. 세로: 집 아래에 두 판. 어느 쪽도 쪽 전체를 밀지 않는다 */
+.main{display:grid;gap:10px;min-height:0}.col,.side{display:flex;flex-direction:column;min-height:0;min-width:0}.col>.mc{max-height:100%}.side>.mc{flex:1}
+.mapbox{width:100%;height:100%;max-width:none;aspect-ratio:auto}
+.top{justify-content:space-between}
+@media (max-width:1499px){#connect{display:none}}
+@media (min-aspect-ratio:1/1){
+  .main{grid-template:auto minmax(0,1fr)/clamp(292px,24.5vw,340px) minmax(0,1fr);grid-template-areas:"todo map" "work map"}
+  .col{grid-area:todo;max-height:48vh}.mapbox{grid-area:map}.side{grid-area:work}
+}
+@media (min-width:1500px) and (min-aspect-ratio:3/2){
+  /* 넓은 창: 남은 사용량을 왼쪽 아래 빈 곳으로 올려 집이 창 바닥까지 커진다(1/1 디자인팀) */
+  #app{grid-template:44px auto minmax(0,1fr)/340px minmax(0,1fr) 360px;grid-template-areas:"top top top" "todo map work" "fuel map work";gap:8px 10px}
+  .top{grid-area:top}.main{display:contents}.col{max-height:50vh}
+  .bar:has(#fuel){grid-area:fuel;display:block;height:auto;padding:12px 14px;border-radius:16px;overflow:auto;flex-wrap:wrap;scrollbar-width:thin}.bar:has(#fuel) .connect{display:none}.bar:has(#fuel) .bsky{display:block;margin-top:10px;white-space:normal}
+  .bar:has(#fuel) .bteams{display:block;overflow:visible}#fuel{display:grid;grid-template-columns:minmax(0,1fr);gap:6px;width:100%;padding:0}#fuel>b{font-size:16px;font-weight:800;margin-bottom:2px}
+  #fuel .fu,#fuel .fu:is(.low,.soon,.duo,.none,.api){width:100%;min-height:42px;gap:8px;padding:5px 10px 5px 6px}#fuel .fu .slot{flex:1;min-width:0}#fuel .fu.duo,#fuel .fu.api{display:grid;grid-template-columns:auto minmax(0,1fr)}#fuel .fu.duo .mav{grid-row:span 2}#fuel .fu.api .apl{display:none}#fuel .fu.api .slot,#fuel .fu.duo .slot{grid-column:2;margin:0;border-left:0}
+  #fuel .slot>b{font-size:13.5px}#fuel .slot small,#fuel .funum{font-size:12.5px}
+}
+@media (max-aspect-ratio:1/1){
+  html,body{overflow:hidden}#app{position:fixed;display:grid;grid-template-rows:auto minmax(0,1fr) auto;min-height:0;gap:8px}
+  .top{position:static;flex-wrap:nowrap;margin:0;padding:0}.topr{flex:0 1 auto}
+  .main{grid-template:auto minmax(0,1fr)/repeat(2,minmax(0,1fr));grid-template-areas:"map map" "todo work"}
+  .col{grid-area:todo}.side{grid-area:work}.mapbox{grid-area:map;height:auto;order:0;aspect-ratio:932/740!important}
+}
+@media (max-width:640px) and (max-aspect-ratio:1/1){
+  .main{grid-template:auto auto minmax(0,1fr)/minmax(0,1fr);grid-template-areas:"todo" "map" "work";gap:8px}.mapbox{aspect-ratio:1.17!important}
+  .mc{padding:9px 12px;gap:2px}.mdo h3{font-size:14px}.mdo h3 em{font-size:20px}.nr{min-height:48px}
+  .mdo:not(.open) .nr:nth-child(n+2){display:none}.mdo .nl{max-height:34vh}.mdo .no{padding:2px 0}
+  .mgoing:not(.cutoff){display:grid;grid-template:auto minmax(0,1fr)/auto minmax(0,1fr);gap:4px 10px}.mgoing .nl{grid-column:1/-1}.cnt{margin:0;gap:5px}.cnt p{display:flex;align-items:center;justify-content:center;gap:4px;padding:5px 2px;font-size:12.5px;white-space:nowrap}.cnt b{font-size:18px}
+  .nmore{display:block;margin:-8px 10px -8px auto;padding:0 6px;min-height:44px;border:0;background:none;font:700 14px var(--F);color:#b8482c;cursor:pointer}
+  #mapbox #seg{left:8px;top:8px}#mapbox #seg button{position:relative;height:32px;padding:0 10px;font-size:13px}#seg button::after{content:"";position:absolute;inset:-7px 0}
+  .clock,#demo{display:none}#bell .ts{display:none}#bell{min-width:0;width:auto}.topr{gap:6px}.topr .pill{padding:0 11px}   /* 「방문」이 들어온 만큼 「실시간」이 눌리지 않게 */
+}
+/* 지도 이름표와 되돌리기 줄 */
+.ch.w1:not(.me) .hand,.ch.w2:not(.me) .hand,.ch.w3:not(.me) .hand{left:112%;top:14px}
+.ch.k-rest:not(.sel):not(:hover) .tag{display:none!important}
+.map:not(.zoom) .ch.mini:not(.sel):not(:hover) .tag{font-size:0!important;padding:2px 5px!important}.map:not(.zoom) .ch.mini:not(.sel):not(:hover) .tag>*{display:none}
+.map:not(.zoom) .ch.mini:not(.sel):not(:hover) .tag::before{font-size:13px;margin:0}
+.map:not(.zoom) .ch.mini.tiny:not(.sel):not(:hover) .tag{padding:0 3px!important;border-radius:5px}.map:not(.zoom) .ch.mini.tiny:not(.sel):not(:hover) .tag::before{font-size:10px}
+#todoUndo{position:fixed;z-index:61;bottom:max(24px,env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);width:max-content;max-width:calc(100% - 24px);display:grid;gap:6px}
+#todoUndo>div{display:flex;align-items:center;gap:12px;min-width:0;padding:4px 6px 4px 16px;border-radius:14px;background:var(--ink);color:white;box-shadow:0 4px 16px #35251530;font-size:14px}
+#todoUndo>div>span{display:flex;min-width:0;white-space:nowrap}
+#todoUndo .undo-name{min-width:0;overflow:hidden;text-overflow:ellipsis}
+#todoUndo .undo-end{flex:none}
+#todoUndo button{flex:none;min-height:44px;padding:0 12px;border:0;border-radius:10px;background:#fff3dc;color:#87351e;font:800 15px var(--F);cursor:pointer}
+@media (min-width:901px) and (min-aspect-ratio:1/1){#todoUndo{bottom:74px}}
+/* 디자인팀 1/1: 휴대폰 방 창의 글이 반쪽으로 눌리던 것, 하실 일 줄의 누르는 높이 */
+.mlog{overflow:auto}.mlog .lg{flex:none}
+.ntx{min-height:44px}
+/* 옛 노선도가 좁은 아이패드에서 보기 단추에 가리던 것. 새 노선도(PR 1063)가 들어오면 이 줄을 지운다 */
+@media (min-width:641px) and (max-width:1250px){body.rail .mapbox #rail{margin-top:40px}}

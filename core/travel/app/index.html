@@ -1697,7 +1697,7 @@ function gOpen(){$('#gate').classList.add('off');window.TextFit&&TextFit.run&&Te
 function gLoad(){
   const T=window.__TRAVEL__||{};
   if(T.authed||T.public)return gOpen();
-  if(T.noGate)return gMode('set','처음 여는 날이에요. 이 앱을 열 때 쓸 비밀번호를 정해 주세요. 네 자리 이상이면 됩니다.');
+  if(T.noGate)return gMode('set','처음 여는 날이에요. 이 앱을 열 때 쓸 비밀번호를 정해 주세요. 여덟 자 이상이면 됩니다.');
   gMode('enter','비밀번호를 넣어 주세요. 한 번 열면 이 기기는 1년 동안 기억합니다.');
 }
 window.tvKey=()=>{$('#gate').classList.remove('off');gMode('enter','코스 받기와 저장한 코스는 주인 열쇠로 엽니다. 둘러보기와 가고 싶은 곳 꽂기는 열쇠 없이도 되고, 꽂은 곳은 이 기기에 남습니다.');$('#gchg').hidden=false};
@@ -1706,7 +1706,7 @@ $('#gchg').addEventListener('click',()=>{const T=window.__TRAVEL__||{};if(T.auth
 $('#gform').addEventListener('submit',async e=>{
   e.preventDefault();const m=GATE.mode,a=$('#gp0').value,b=$('#gp1').value,c=$('#gp2').value;
   if(m==='wait')return;
-  if((m==='set'||m==='change')&&b.length<4)return gMode(m,'네 자리 이상으로 정해 주세요.',true);
+  if((m==='set'||m==='change')&&b.length<8)return gMode(m,'여덟 자 이상으로 정해 주세요.',true);
   if((m==='set'||m==='change')&&b!==c)return gMode(m,'두 칸이 서로 다릅니다. 다시 넣어 주세요.',true);
   $('#gbtn').disabled=true;
   try{

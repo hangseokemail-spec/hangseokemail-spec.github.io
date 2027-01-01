@@ -1,10 +1,10 @@
 {
- "at": "2026-12-31T23:52+09:00",
+ "at": "2027-01-01T10:39+09:00",
  "prints_at": "2026-12-30T21:14+09:00",
  "prints_fresh": true,
- "jobs": 10,
+ "jobs": 7,
  "bad": 0,
- "warn": 3,
+ "warn": 2,
  "items": [
   {
    "job": "order-exec",
@@ -66,44 +66,6 @@
    "warns": [],
    "notes": [
     "gmail-daily: 원본 꺼짐 — 사본이 원본 몫"
-   ]
-  },
-  {
-   "job": "nova-plan",
-   "state": "정상",
-   "copies": [
-    "nova-plan"
-   ],
-   "problems": [],
-   "warns": [],
-   "notes": [
-    "nova-plan: 원본 꺼짐 — 사본이 원본 몫"
-   ]
-  },
-  {
-   "job": "nova-make",
-   "state": "정상",
-   "copies": [
-    "nova-make"
-   ],
-   "problems": [],
-   "warns": [],
-   "notes": [
-    "nova-make: 원본 꺼짐 — 사본이 원본 몫"
-   ]
-  },
-  {
-   "job": "nova-finish",
-   "state": "주의",
-   "copies": [
-    "nova-finish"
-   ],
-   "problems": [],
-   "warns": [
-    "nova-finish.md 에 '원본 맞춘 때'가 없음"
-   ],
-   "notes": [
-    "nova-finish: 원본 꺼짐 — 사본이 원본 몫"
    ]
   },
   {

@@ -65,6 +65,7 @@ def make_token(key, now=None, max_age=MAX_AGE):
 
 
 def check_token(key, tok, now=None):
+    """로그인 표가 우리가 만든 것이고 아직 기한이 남았으면 참."""
     if not key or not tok or len(tok) > 200 or not tok.isascii():
         return False
     parts = tok.split(".")

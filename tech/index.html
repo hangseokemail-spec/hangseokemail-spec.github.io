@@ -9,12 +9,13 @@
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@900&display=swap">
 <link rel="stylesheet" href="/core/ui/tokens.css">
-<link rel="stylesheet" href="app.css?v=19">
+<link rel="stylesheet" href="app.css?v=20">
 <link rel="stylesheet" href="now.css?v=4">
-<link rel="stylesheet" href="plan.css?v=6">
+<link rel="stylesheet" href="plan.css?v=7">
+<script>window.PLAN0 = fetch('/api/radar/plan', { cache: 'no-store' }).then(r => r.ok ? r.json() : null).catch(() => null)</script>
 </head>
-<body>
-<div id="plan" hidden></div>
+<body class="planned">
+<div id="plan"><header><a href="/">가판대</a><h1>지금 사?</h1></header><p class="wait0" role="status">자료를 불러오는 중입니다</p></div>
 <header>
   <a class="home" href="/" aria-label="가판대로">가판대</a>
   <h1></h1>
@@ -39,10 +40,10 @@
 <section id="candidates" hidden aria-label="후보" data-source="data/signals.json">
   <h2>후보</h2><ul></ul>
 </section>
-<script src="guides.js?v=13"></script>
+<script src="guides.js?v=14"></script>
 <script src="now.js?v=6"></script>
-<script src="app.js?v=21"></script>
-<script src="plan.js?v=11"></script>
+<script src="app.js?v=22"></script>
+<script src="plan.js?v=12"></script>
 <!-- 글자 맞춤(양쪽 정렬 + 줄마다 글자 사이 고르게) — 공용 core/ui/textfit.js, 지우지 마세요 -->
 <script src="/core/ui/textfit.js?v=17" data-engine="even" data-words data-all data-skip="#plan,#side,#chart,.tile,#notes,#help" defer></script>
 </body>

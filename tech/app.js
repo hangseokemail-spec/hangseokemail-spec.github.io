@@ -48,7 +48,9 @@
   }
   let ind = new Set();
   for (const k of (keep('ind') ?? 'a,b').split(',')) enable(ind, k);
-  const lows = () => [...ind].filter(k => LOW.some(x => x[0] === k) && (k !== 'x' || !cur || cur.t !== 'SPY'));
+  // 계획 화면의 작은 차트는 주가와 두 평균선만. 보조지표는 크게 열었을 때 보인다(1/1 석스님 "보조지표는 크게 했을때만 보이게")
+  const shown = () => host && !host.wide && innerWidth > 900 ? new Set([...ind].filter(k => k === 'a' || k === 'b')) : ind;
+  const lows = () => [...shown()].filter(k => LOW.some(x => x[0] === k) && (k !== 'x' || !cur || cur.t !== 'SPY'));
   const LIST = { 'BRK-A': '버크셔' };
   const choose = on => { document.body.classList.toggle('choose', on); $('#open').textContent = document.body.classList.contains('choose') ? '닫기' : '회사 고르기' };
   function side() {
@@ -65,16 +67,19 @@
     $('#list').innerHTML = hit.map(r => `<li><button type="button" data-t="${esc(r.t)}" aria-current="${cur?.t === r.t}"><span class="n">${esc(LIST[r.t] || r.n)}${r.n === r.t ? '' : `<small>${esc(r.t)}</small>`}</span><span class="p">${usd(r.px)} <span class="${cl(r.chg)}">${sg(r.chg)}</span></span><span class="s">${SIDE[r.rib.slice(-1)] || ''}${r.asof === IX.asof ? '' : ' · ' + day(r.asof)}</span>${ribbon(r.rib)}</button></li>`).join('') || '<li class="none">이름이나 티커를 다시 확인해 주세요.</li>';
   }
 
+  // 누르기 전에 미리 받아 두는 회사 자료. 한 번 받은 것은 다시 받지 않는다
+  const box0 = new Map();
+  const load = t => { if (!box0.has(t)) box0.set(t, fetch(`data/t/${encodeURIComponent(t)}.json?v=${encodeURIComponent(IX.made)}`).then(r => { if (!r.ok) throw 0; return r.json() }).then(o => { unpack(o.d); unpack(o.w); return o }).catch(e => { box0.delete(t); throw e })); return box0.get(t) };
   async function show(t) {
     const me = ++seq;
     if (cur?.t === t) { at = null; page(); side(); return }
     let o;
-    try { const r = await fetch(`data/t/${encodeURIComponent(t)}.json?v=${encodeURIComponent(IX.made)}`); if (!r.ok) throw 0; o = await r.json() }
+    try { o = await load(t) }
     catch { if (me === seq) (host ? host.el : $('#main')).innerHTML = '<p class="load">이 회사의 자료를 받지 못했습니다. 잠시 뒤 다시 눌러 주세요.</p>'; return }
     let nw = null; if (NOW.has(t)) try { const r = await fetch(`data/now/${encodeURIComponent(t)}.json?v=${encodeURIComponent(IX.made)}`); if (r.ok) nw = await r.json() } catch { }
     if (me !== seq) return;
     now = NOW.live(nw) && nw.asof === o.asof ? nw : null; if (now) NOW.set(now);
-    unpack(o.d); unpack(o.w); cur = o; at = null; keep('last', t); choose(false);
+    cur = o; at = null; keep('last', t); choose(false);
     if (!host) document.title = o.n + ' ' + title;
     page(); side();
     const on = $('#list [aria-current=true]'); if (on && on.offsetParent) { const L = $('#list'), y = on.offsetTop - L.offsetTop; if (y < L.scrollTop || y + on.offsetHeight > L.scrollTop + L.clientHeight) { const b = on.parentNode.previousElementSibling; L.scrollTop = b ? b.offsetTop - L.offsetTop : 0 } }
@@ -123,7 +128,7 @@ const bar = `<div class="bar">${spans}<div class="seg" id="kind"><button type="b
 <ul id="notes"></ul><button type="button" id="more-notes" aria-controls="notes" aria-expanded="false" hidden>더 보기</button>
 <div id="chart"></div><div class="tiles">${tiles(o)}</div>
 <div class="foot">${o.rel && o.t !== 'QQQ' && IX.radar?.includes(o.t) ? `<a href="/radar/#${esc(o.t)}">이번 실적 보기</a>` : ''}${more.has(o.t) ? `<a href="/top100/c/${esc(o.t)}.html">쌓인 기록 보기</a>` : ''}${o.er?.p.length >= 4 && o.tt ? `<button type="button" id="cond">미너비니 조건 ${o.tt.length}개 중 ${o.tt.filter(x => x[1]).length}개</button>` : ''}<button type="button" id="how">차트 읽는 법</button><p>미국 ${day(o.asof)} 종가 기준${o.partial ? ' · 일부 지표는 최근 일봉만 반영' : ''}</p></div>`;
-    draw(); read(); watch.disconnect(); watch.observe($('#chart'));
+    host?.m?.on?.(o); draw(); read(); watch.disconnect(); watch.observe($('#chart'));
   }
   const watch = new ResizeObserver(() => { const b = $('#chart'); if (b && showing()) return NOW.draw(b); if (G && b && (b.clientWidth !== G.W || b.clientHeight !== G.H)) { draw(); read() } });
 
@@ -212,7 +217,7 @@ const bar = `<div class="bar">${spans}<div class="seg" id="kind"><button type="b
     if (k === 'y') return [N, `최고 ${usd(cur.hi)}, 최저 ${usd(cur.lo)}. ${cur.hip ? `최신 종가는 최고가보다 ${Math.abs(cur.hip)}% 낮습니다` : '최신 종가가 최고가입니다'}`];
     if (k === 'w') return [N + ' ' + v.toLocaleString('ko-KR') + '주', v ? `${week ? '그 주 하루 평균' : '하루'} 거래량은 평소의 ${(G.v[i] / v / (week ? I.k[i] : 1)).toFixed(1)}배입니다` : '거래가 없습니다'];
     if (k === 'r') return [`RSI ${v}`, Math.abs(v - 50) < 2 ? '오른 힘과 내린 힘이 비슷합니다' : v > 50 ? '오른 힘이 더 셉니다' : '내린 힘이 더 셉니다'];
-    if (k === 'q') return [`MACD ${v.toFixed(2)}`, I.g[i] == null ? '점선을 그릴 자료가 부족합니다' : `9일 평균${v === I.g[i] ? '과 같습니다' : v > I.g[i] ? ' 위입니다' : ' 아래입니다'}`];
+    if (k === 'q') return [`MACD ${v.toFixed(2)}`, I.g[i] == null ? '시그널선을 그릴 자료가 부족합니다' : `9일 평균${v === I.g[i] ? '과 같습니다' : v > I.g[i] ? ' 위입니다' : ' 아래입니다'}`];
     if (k === 'x') {
       const b = Math.max(0, i - (week ? 13 : 63)), r = (v / I.x[b] - 1) * 100;
       return [`${N} ${v}`, i === b || !I.x[b] ? '비교할 이전 값이 없습니다' : `${i-b}${week ? '주' : '거래일'} 전보다 ${Math.abs(r).toFixed(1)}% ${r >= 0 ? '세졌습니다' : '약해졌습니다'}`];
@@ -255,7 +260,7 @@ const bar = `<div class="bar">${spans}<div class="seg" id="kind"><button type="b
 
   let G = null;
   function draw() {
-    const o = cur, box = $('#chart'); if (!box) return;
+    const o = cur, box = $('#chart'), ind = shown(); if (!box) return;
     const P = lows(); box.style.setProperty('--n', P.length);
     const W = box.clientWidth, H = box.clientHeight; if (W < 50 || H < 50) return;
     const [k, n] = SPAN[span], S = o[k], a = Math.max(0, S.t.length - n), N = S.t.length - a, c = S.c.slice(a), h = S.h.slice(a), l = S.l.slice(a), op = S.o.slice(a), v = S.v.slice(a), A = S.a.slice(a), B = S.b.slice(a), st = S.s.slice(a), t = S.t.slice(a), I = Object.fromEntries(Object.entries(S.i).map(([k, x]) => [k, x.slice(a)]));
@@ -342,7 +347,7 @@ const bar = `<div class="bar">${spans}<div class="seg" id="kind"><button type="b
     const say = (x, y, w, txt, k, end, big) => { const l = end ? x - w : x, hit = v => done.some(q => Math.abs(q[0] - l) < Math.max(q[2], w) && Math.abs(q[1] - v) < 17), on = v => wall.reduce((n, q) => n + (q[0] > l - 4 && q[0] < l + w + 2 && q[1] > v - 15 && q[1] < v + 5 ? q[2] : 0), 0); const y0 = Math.max(PT + 12, Math.min(PB - 4, y)); let z = null, best = 1e9; for (let i = 0; i <= 80; i += 4) for (const v of [y0 - i, y0 + i]) { if (v < PT + 12 || v > PB - 4 || hit(v)) continue; const e = on(v) * 12 + i; if (e < best) { best = e; z = v } } if (z == null) return; done.push([l, z, w]); T += `<text x="${x.toFixed(1)}" y="${z.toFixed(1)}"${end ? ' text-anchor="end"' : ''} style="font-size:${big ? 14 : 13}px;font-weight:700;paint-order:stroke;stroke:#fff;stroke-width:5px;fill:${k}">${txt}</text>` };
     for (const q of M.lines) if (Math.abs(q[0] / c[N - 1] - 1) < .3) s += `<path d="M0 ${Y(q[0]).toFixed(1)}H${X1}" stroke="${q[2]}" stroke-width="1.6" stroke-dasharray="6 4"/>`;
     const L = M.cases.filter(z => z.d >= t[0] && (!M.quiet || z.d === M.focus)), F = L.find(z => z.d === M.focus), five = span === '5년';
-    if (M.now) { const i = N - 1; if (M.now[0]) say(X(i) + 12, Y(c[i]) + 30, 62, M.now[0], 'var(--buy)', 1, 1); s += `<circle cx="${X(i).toFixed(1)}" cy="${Y(c[i]).toFixed(1)}" r="11" fill="none" stroke="${M.now[2] || 'var(--buy)'}" stroke-width="3"/>` }
+    if (M.now) { const i = Math.max(0, t.findLastIndex(d => d <= (M.date || t[N - 1]))); if (M.now[0]) say(X(i) + 12, Y(c[i]) + 30, 62, M.now[0], 'var(--buy)', 1, 1); s += `<circle cx="${X(i).toFixed(1)}" cy="${Y(c[i]).toFixed(1)}" r="11" fill="none" stroke="${M.now[2] || 'var(--buy)'}" stroke-width="3"/>` }
     if (M.own && M.own >= t[0]) { const a = mi(M.own); s += `<circle cx="${X(a)}" cy="${Y(c[a])}" r="8" fill="var(--buy)" stroke="#fff" stroke-width="2"/>`; say(X(a) - 11, Y(c[a]) + 22, 48, '이번', 'var(--buy)', X(a) > 60, 1) }
     for (const z of [...L].sort((p, q) => (q === F) - (p === F))) {
       const a = mi(z.d), b = mi(z.e), on = z === F, k = `var(--${z.r > 0 ? 'up' : 'dn'})`; if (a < 0 || b < 0) continue;
@@ -372,10 +377,14 @@ const bar = `<div class="bar">${spans}<div class="seg" id="kind"><button type="b
       const a = Y(p-I.g[i]), b = Y(0);
       s += `<rect x="${X(i) - X(0) * .68}" y="${Math.min(a,b)}" width="${Math.max(.8,X(0)*1.36)}" height="${Math.abs(a-b)}" fill="var(--soft)" opacity=".45"/>`;
     });
-    other.forEach((key,i) => { if (I[key]) s += line(I[key], k === 'adx' ? (i ? 'var(--s3)' : 'var(--s0)') : '#8a5f10', 1.4, i ? '' : '4 3', Y) });
-    s += line(I[k], 'var(--ink)', 1.6, '', Y);
+    other.forEach((key,i) => { if (I[key]) s += line(I[key], k === 'adx' ? (i ? 'var(--s3)' : 'var(--s0)') : SIGNAL, k === 'adx' ? 1.4 : 1.8, k === 'adx' && !i ? '4 3' : '', Y) });
+    s += line(I[k], 'var(--ink)', k === 'q' ? 2.6 : 2, '', Y);
+    // 봐야 할 선은 진한 남색, 견줄 신호선은 주황. 이름과 값을 제 색으로 적는다
+    const pair = {q:['MACD','시그널'], stoch:['%K','%D'], srsi:['%K','%D']}[k], g = pair && I[other[0]]?.[z];
+    if (pair && v != null) { const f = x => x.toLocaleString('ko-KR', {maximumFractionDigits:k === 'q' ? 2 : 1}); return s + `<text class="tag" x="${X1 + 14}" y="${y0 + 41}" style="fill:var(--ink)">${k === 'q' ? '' : pair[0] + ' '}${f(v)}</text>${g == null ? '' : `<text class="tag" x="${X1 + 14}" y="${y0 + 58}" style="fill:${SIGNAL}">${pair[1]} ${f(g)}</text>`}` }
     return s + tx(y0 + 41, v == null ? '자료 부족' : v.toLocaleString('ko-KR', {notation:'compact',maximumFractionDigits:k === 'cmf' ? 3 : 2}) + (k === 'n' ? '%' : ''));
   }
+  const SIGNAL = '#B45309';
   const short = v => v == null ? '' : v >= 1000 ? Math.round(v).toLocaleString('en-US') : v.toFixed(v >= 100 ? 0 : 1);
 
   function read() {
@@ -427,6 +436,7 @@ const bar = `<div class="bar">${spans}<div class="seg" id="kind"><button type="b
   const code = t => IX.aliases?.[t] || t;
   window.TECH = {
     mount(el, t, m) { host = { el, t, m, wide: host?.wide }; if (IX) show(code(t)) },
+    warm(t) { return IX ? load(code(t)).catch(() => {}) : Promise.resolve() },
     focus(d) { if (!host?.m || !cur) return; const m = host.m; m.focus = m.focus === d ? null : d; if (m.focus) nowOn = false; if (m.focus) span = d >= cur.d.t[Math.max(0, cur.d.t.length - 252)] ? '1년' : '5년'; page() },
     off() { const was = host; host = null; if (was) was.el.innerHTML = ''; if (IX && (was || !cur)) go() }
   };
@@ -434,7 +444,7 @@ const bar = `<div class="bar">${spans}<div class="seg" id="kind"><button type="b
   function go() { let t = ''; try { t = decodeURIComponent(location.hash.slice(1)).toUpperCase() } catch { } t = IX.aliases?.[t] || t; if (!rows.some(r => r.t === t)) { t = keep('last'); t = IX.aliases?.[t] || t; if (!rows.some(r => r.t === t)) t = rows.some(r => r.t === 'NVDA') ? 'NVDA' : rows[0].t } show(t) }
   fetch('data/index.json', { cache: 'no-cache' }).then(r => { if (!r.ok) throw 0; return r.json() }).then(d => {
     IX = d; rows = d.rows.map(r => { const o = Object.fromEntries(d.cols.map((c, i) => [c, r[i]])); o.idx = +(o.t === 'SPY' || o.t === 'QQQ'); o.alias = Object.entries(d.aliases || {}).filter(([,to]) => to === o.t).map(([from]) => (from + ' ' + (d.rows.find(r => r[0] === from)?.[1] || '')).toLowerCase()).join(' '); return o }).filter(o => !d.aliases?.[o.t]);
-    $('#asof').textContent = `미국 ${day(d.asof)} 종가`; side(); if (host) show(code(host.t)); else go();
+    $('#asof').textContent = `미국 ${day(d.asof)} 종가`; side(); if (host) show(code(host.t)); else if (!document.body.classList.contains('planned')) go();
     // 기업 TOP100에 쌓인 기록이 있는 회사만 잇는다. 아직 없으면 조용히 넘어간다
     fetch('/core/data/gap.json', { cache: 'no-cache' }).then(r => r.ok ? r.json() : null).then(x => { week = x?.week; if (cur && week) page() }).catch(() => {});
     fetch('/top100/c/list.json').then(r => r.json()).then(x => { more = new Set((Array.isArray(x) ? x : x.list || x.companies || []).map(v => v.t || v)); if (cur && more.has(cur.t)) page() }).catch(() => {});

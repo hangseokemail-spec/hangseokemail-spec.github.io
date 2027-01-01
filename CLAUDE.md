@@ -47,6 +47,7 @@
 | 아스트라와 네온 부르기 | 스킬 seoks-cli-agents |
 | 계정 B 실행기 | `core/b/CHANNEL.md` |
 | 멈춘 계정 A의 일 이어받기 | 비공개 장부 `command/twin/이어받기.md`, `core/a/twin.py` |
+| 스레드를 시작할 때와 끝낼 때(상황실에 이름이 뜬다) | `python3 core/workroom/todo.py on "스레드 제목"`과 `off` |
 | 전략실 일 | `core/NOW.md`, `core/projects/hq.md`. 구조와 주소는 `core/WIKI.md`에서 찾는다 |
 | 석스님이 하셔야 끝나는 일을 부탁드렸을 때와 하셨을 때 | `python3 core/workroom/todo.py add`와 `done`(상황실 「석스님이 하실 일」에 나온다) |
 | 석스님 텔레그램에 알리기(승인, 추천 변화, 고장 셋만) | `core/notify/README.md` |
@@ -62,3 +63,5 @@
 
 ## 올리기 전에 코드가 보는 것
 화면은 `node core/ui/gate/gate.js <앱>`, 글은 `python3 core/skills/seoks-writing/check.py scan <파일>`, 화면 결정을 되돌리는지는 `python3 core/tools/decision_guard.py check <열쇠말>`. 올린 뒤 실제 주소를 한 번 연다.
+
+로그인, 개인 기록, 자료 구조, 돈을 건드리는 PR은 만든 AI가 아닌 다른 AI가 보고, 「다른 AI 검토」가 초록일 때만 합친다. 저절로 돌고 나머지 PR에는 아무 일도 없다. 두 번 고쳐도 안 되면 멈추고 이유를 적는다. 급할 때 여는 법은 `core/review/README.md`.

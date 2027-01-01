@@ -1,5 +1,15 @@
 # AI 작업실 (core/workroom)
 
+## 화면이 읽는 한 줄기 (1/1, 아래의 모든 절보다 먼저)
+1/1 석스님 "코드로 돌고 실시간으로 되고 정확한것들 위주로 남기고 없앨것 없애자", "너가 노력하지 않아도 실시간으로 탁탁 표시가 되게". 화면에는 다섯만 남겼다: 하실 일, AI마다 하는 일, 잘 도는지(하는 중, 멈춤, 막힘), 남은 사용량, 집과 노선도. 지시 흐름, 내 명령, 오늘 끝난 일 판은 뺐다(자료는 그대로 쌓임).
+- **스레드가 할 것은 둘뿐**: 시작할 때 `python3 core/workroom/todo.py on "스레드 제목"`, 정말 끝나면 `todo.py off`. 일하는 중과 멈춤은 `watch.py`가 안다. on을 잊어도 줄은 뜨고, 이름 자리에 마지막에 올린 것의 제목이 나온다.
+- 자료는 `now.py` 하나: `GET /api/workroom/tick`(잠금 뒤)을 화면이 3초마다 읽는다. 집 그림, 하는 일, 하실 일, 노선도의 작업 시각이 모두 여기서 나온다. 화면은 `workroom/now.js`.
+- 합치지 않은 PR이 있는데 조용하면 「멈춤」, 10분 안에 일한 자국이 있으면 「방금까지 일함」, 나머지는 끝났는지 코드가 모르므로 세지 않고 접어 둔다.
+- 하실 일이 사라지는 길은 셋뿐: `todo.py done`, 석스님이 누르심, `--check`로 코드가 확인. 여쭌 스레드가 움직인다고 숨기지 않는다.
+- 클로드 B 사용량: 집 컴퓨터의 `~/.claude-b`에 B로 한 번 로그인해 두면 `ai_usage.py home`이 A와 나란히 잰다.
+- 잰 값(1/1): 새 일이 서버에 뜨기까지 7초 안, 하실 일을 장부에서 지우면 약 100초. 일이 멈춘 것은 마지막 자국 뒤 3분.
+- 시험: `now.py`, `test_watch.py`, `extra.py --selftest`, `look.js`, `pile_test.js`. 맞는지는 `/api/workroom/live-check`의 `now.threads`를 프로젝트의 실제 스레드 목록과 맞댄다.
+
 ## 지금 도는 AI를 아는 길 (12/29, 이 길이 먼저)
 - 왼쪽 ‘기다리는 일’은 현재 담당 AI가 일하지 않는 인계 흐름 수다. 오른쪽 ‘막힘’은 중단·실패·보고 끊김과 막힌 작업 단계를 센다. 같은 통로의 중단은 한 건으로 묶고, 줄 서기와 일반 답 대기, 석스님께 드린 물음은 뺀다.
 - AI가 적어 주는 한 줄에 기대지 않는다. `watch.py`가 컴퓨터마다 프로세스에서 codex, agy, claude를 직접 읽어 바뀌면 바로, 그대로면 1분마다 보낸다(`POST /api/workroom/scan`). 새 앱이나 새 스레드가 생겨도 손댈 것이 없다.
@@ -28,13 +38,13 @@
 ## 지시 흐름 — 지시 → 실행 → 결과 (12/20 석스님 06:58 "지시하는 모든 라인과 실제로 행해지는 모든 라인")
 - `track.py`(표준 라이브러리, 모델 0) — 석스님 명령(orders)·지시 번호(oid) 달린 한 줄·일감 통로 req/out·B 일감함과 선점·제미나이 채팅·뮤즈를 번호로 묶어 `state.flows {rows, n}`을 만든다. `order_api.flows()`가 15초 캐시로 얹고 **잠금 뒤 `/api/workroom/state`로만** 나간다.
 - 빨강 셋: `norun` 지시 뒤 30분 실행 없음 · `late` 시한(req timeout_min·beat 2시간·B 선점 끝·채팅 2시간)+10분 넘김 · `nores` 끝났는데 결과 없음/못 함. 석스님 지시와 B 일감은 48시간, 동료 한 건은 6시간 뒤 '못 끝냄'(회색)으로 닫음. 지시 번호 없는 줄은 보이기만.
-- 화면 `workroom/flow.js`·`flow.css`(오른쪽 판 + 크게 보기). wr.js `renderSide`가 부른다.
+- 화면 판은 1/1에 뺐다(맨 위 절). 자료만 쌓인다.
 - 아스트라와 네온은 감시기가 확인한 실행을 먼저 본다. 그록과 뮤즈는 답이 오지 않은 일감의 시한까지 지도와 지시 흐름에 함께 표시한다. 시한이 지나면 경고가 뜨기 전이라도 일하는 중에서 뺀다.
 - 보기 `python3 core/workroom/track.py`, 시험 `python3 core/workroom/track.py selftest`. 자료 폴더 장부 `workroom-beats/flow-<날짜>.jsonl`, 허브 장부 `flow/<날짜>.jsonl`(merge=union).
 - **멈춤 스스로 풀기** `stall.py`(서버 `workroom-stall`, 10분마다, 모델 0): 일감 통로 60분 무결과 → 깨우기 파일, 30분 뒤에도 그대로면 일감 셋까지 API 실행기로(`req.sub`가 있는 동안 run.py·집 PC가 건너뜀 — 겹침 막기. 협의체·검토·교차·비교는 다른 회사 눈이 목적이라 안 넘김) · '결과 못 올림' 줄은 드라이브 지시함 [보고] 문서가 확인되면 끝으로, 없으면 전략실 편지. 시험 `stall.py selftest`.
 
 ## 승인실·창작실 (12/21)
-- 옛 그림방 자리 = **승인실**: 세션이 `POST /api/workroom/ask`(잠금 없음, IP당 한 시간 60번)로 질문·보기를 올리면 `L/workroom-asks/<id>.json`에 쌓이고, 잠금 뒤 `/api/workroom/state`의 `asks`로 화면에 나감. 화면은 열린 질문마다 서류판 든 분신(kind ask)을 승인실 선 자리(art3~6)에 세움. 누르면 질문·보기(추천 표시) → `POST /api/workroom/answer`(잠금 뒤, 화면의 유일한 쓰기) → 물은 쪽은 `GET /api/workroom/ask?id=`로 받고, 명령 길(orders/in → 지시서)로도 감. 쓰는 법은 스킬 seoks-workroom-beat '승인실'.
+- 옛 그림방 자리 = **승인실**: 세션이 장부 길(`ask_in.py put --push`)로 질문·보기를 올리면(1/1부터 이 길만 알림과 답 전달이 됨. `POST /api/workroom/ask`는 「확인 안 됨」으로 보이기만 함) `L/workroom-asks/<id>.json`에 쌓이고, 잠금 뒤 `/api/workroom/state`의 `asks`로 화면에 나감. 화면은 열린 질문마다 서류판 든 분신(kind ask)을 승인실 선 자리(art3~6)에 세움. 누르면 질문·보기(추천 표시) → `POST /api/workroom/answer`(잠금 뒤, 화면의 유일한 쓰기) → 물은 쪽은 `GET /api/workroom/ask?id=`로 받고, 명령 길(orders/in → 지시서)로도 감. 쓰는 법은 스킬 seoks-workroom-beat '승인실'.
 - 옛 음악·영상실 = **창작실**(음악·영상·미술): 그림 일(kind art)도 여기 이젤(media6). 그림은 whole.webp·season/*.webp 두 방 자리만 바꿈(원본 조각 core/b/results/20261221/workroom-ask/).
 
 ## 작업실에 얹는 자료(12/28 석스님 "작업실에 다 붙이자", "금융노선도도 이 앱에 붙이고")

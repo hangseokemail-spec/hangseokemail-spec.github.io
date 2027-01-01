@@ -10,11 +10,13 @@
 칸의 모양은 디자인팀 README(core/design/review/workroom)가 정했다. 한 칸이 깨져도 나머지는 나가고, 깨진 칸은 넣지 않는다.
 시험: python3 core/workroom/extra.py selftest
 """
+import calendar
 import datetime as dt
 import glob
 import hashlib
 import importlib.util as _ilu
 import json
+import math
 import os
 import re
 import sys
@@ -25,7 +27,7 @@ KST = dt.timezone(dt.timedelta(hours=9))
 HERE = os.path.dirname(os.path.abspath(__file__))
 HUB = os.path.abspath(os.path.join(HERE, '..', '..'))
 SEAT = {'오퍼스': 'ca', '클로드': 'ca', '아스트라': 'astra', '네온': 'gem', '뮤즈': 'muse', '피클': 'pickle', '그록': 'grok'}
-USAGE = {'claude-a': 'ca', 'claude-b': 'cb', 'astra': 'astra', 'neon': 'gem', 'grok': 'grok', 'muse': 'muse', 'pickle': 'pickle', 'api': 'api', 'neon-chat': 'gem-chat'}
+USAGE = {'claude-a': 'ca', 'claude-b': 'cb', 'astra': 'astra', 'astra-b': 'astra-b', 'neon': 'gem', 'grok': 'grok', 'muse': 'muse', 'pickle': 'pickle', 'api': 'api', 'neon-chat': 'gem-chat'}
 NAMES = {'ca': '클로드 A가', 'astra': '아스트라가', 'gem': '네온이', 'grok': '그록이', 'muse': '뮤즈가', 'pickle': '피클이'}
 OLD_MIN = 100     # 서버가 30분마다 잰다(12/30 석스님 "남은 용량 확인 텀은 주기가 어찌 되지?"). 긴 작업 하나에 막혀도 견디게 잡았고, 그보다 오래된 값은 '마지막 값'
 HAND_MIN = 130    # 뮤즈, 피클, 제미나이 채팅은 한 시간마다(12/30 석스님 "아무리 못해도 1시간"). 한 번 거르면 흐리게
@@ -107,16 +109,159 @@ def usage(files, now):
 
 
 GATE = os.environ.get('SEOKS_AI_GATE_STATUS', '/srv/seoks/state/ai-gate/status.json')
+PURSES = {'claude-a': '클로드 A', 'claude-b': '클로드 B', 'openai': '오픈AI', 'google': '구글'}
 
 
-def credits(d, now):
-    """API 크레딧(서버 AI 통로가 5분마다 쓰는 status.json). 금액이라 잠긴 화면의 상태에만 싣는다. 모르는 값은 None으로 둔다(0이 아님)."""
-    at, num = ts((d or {}).get('at')), lambda x: x if isinstance(x, (int, float)) and not isinstance(x, bool) else None  # noqa: E731
-    if not at:
+def amount(v):
+    return v if type(v) in (int, float) and math.isfinite(v) and v >= 0 else None
+
+
+def credit_label(s):
+    return re.sub(r'[ _-]', '', str(s)).lower()
+
+
+def purse(x):
+    eng = x.get('engine')
+    if eng == 'claude' and x.get('key') in ('A', 'B'):
+        return 'claude-' + x['key'].lower()
+    if eng in ('openai', 'google'):
+        return eng
+    label = credit_label(x.get('id')) + credit_label(x.get('name'))
+    for i, pattern in (('claude-a', '클로드a|claudea'), ('claude-b', '클로드b|claudeb'),
+                       ('openai', '오픈ai|openai|gpt'), ('google', '구글|google|gemini|제미나이')):
+        if re.search(pattern, label):
+            return i
+
+
+def credit_spent(now, since, keys, folders):
+    """통로와 클로드 묶음 처리 장부를 달마다 한 번씩 읽는다. key는 A/B 등 장부의 구분 이름이다."""
+    if not folders:
+        return {}, {}
+    start = now.replace(hour=0, minute=0, second=0, microsecond=0)
+    today, after = dict.fromkeys(PURSES, 0), dict.fromkeys(since, 0)
+    month = start.date().replace(day=1)
+    first = min([start, *since.values()]).date().replace(day=1)
+    claude = {'A': 'claude-a', 'B': 'claude-b'}
+    while month >= first:
+        for folder in dict.fromkeys(folders):
+            batch = folder != folders[0]
+            path = os.path.join(folder, f'{month:%Y-%m}.jsonl')
+            if batch and not os.path.exists(path):
+                continue   # 묶음 처리가 없는 달
+            try:
+                with open(path, encoding='utf-8') as f:
+                    for line in f:
+                        if not line.strip():
+                            continue
+                        r = json.loads(line)
+                        usd = amount(r.get('usd'))
+                        if usd == 0:   # 중복이라 건너뛴 일은 키도 없다
+                            continue
+                        eng, key = r.get('engine', 'claude'), r.get('key')
+                        if eng not in ('claude', 'openai', 'google') or batch and eng != 'claude':
+                            continue
+                        at = ts(r.get('at'))
+                        if not at:
+                            raise ValueError
+                        if at > now:
+                            continue
+                        slot = claude.get(key) if eng == 'claude' else eng
+                        if key and slot in keys and keys[slot] != key:
+                            continue
+                        if not slot or (not key and slot in keys):
+                            usd = None   # 어느 키로 썼는지 모르면 그 회사만 비운다
+                        for i in [slot] if slot else claude.values():
+                            for sums, cut in ((today, start), (after, since.get(i))):
+                                if cut and at >= cut and sums[i] is not None:
+                                    sums[i] = sums[i] + usd if usd is not None else None
+            except (OSError, ValueError, AttributeError, TypeError):
+                for i in claude.values() if batch else PURSES:
+                    if month.month == now.month and month.year == now.year:
+                        today[i] = None
+                    if i in since and since[i].date().replace(day=1) <= month:
+                        after[i] = None
+        month = (month - dt.timedelta(days=1)).replace(day=1)
+    return today, after
+
+
+def credit_pairs(plans, status):
+    def same(i, p, x):
+        # 통로는 회사와 장부 구분 이름을 따로 보내지 않는다. 회사만 같으면 충전금일 수도 있다.
+        slot = purse(x)
+        if slot and slot != i:
+            return False
+        if slot == i and i.startswith('claude-'):   # 클로드는 이름에 A/B가 있다
+            return True
+        return credit_label(p['id']) == credit_label(x['id']) or bool(p.get('name') and p['name'] == x.get('name'))
+
+    # gate.status는 번호와 이름을 보낸다. ask_credit.purses처럼 번호가 같은 짝부터 떼어 둔다.
+    rest = {k: x for k, x in status.items() if k not in plans}
+    companies = {p.get('engine') for p in plans.values()}
+    for k, p in plans.items():
+        x = status.get(k, {})
+        i = purse(p) or purse(x)
+        if not i:
+            continue
+        companies.add(i.split('-')[0])
+        if not x:
+            matches = [j for j, r in rest.items() if same(i, p, r)]
+            if len(matches) == 1:
+                x = rest.pop(matches[0])
+        yield i, p, x
+    for x in rest.values():
+        i = purse(x)
+        if i and i.split('-')[0] not in companies:
+            yield i, {}, x
+
+
+def credits(d, now, plan=(), folders=()):
+    """잠긴 상태에만 싣는다. 통로가 모르는 잔액은 일감 장부에서 마지막으로 본 값으로 보충한다."""
+    at = ts(d.get('at')) if isinstance(d, dict) else None
+    status = {x['id']: x for x in (d.get('items') or []) if isinstance(x, dict) and isinstance(x.get('id'), str)} if at else {}
+    plans = {p['id']: p for p in plan if isinstance(p, dict) and isinstance(p.get('id'), str)}
+    grants, since, keys = {i: [] for i in PURSES}, {}, {}
+    for i, p, x in credit_pairs(plans, status):
+        if p.get('key'):
+            keys[i] = p['key']
+        end, seen = ts(x.get('expires')) or ts(p.get('end')), ts(p.get('seen'))
+        left, cur, observed = amount(x.get('left')), x.get('cur') or 'USD', (ts(x.get('at')) or at) if x else None
+        # 통로는 클로드 잔액에서 쓴 돈을 빼지 않는다. 장부에 본 시각이 있으면 거기서부터 뺀다.
+        manual = amount(p.get('left'))
+        if manual is not None and (left is None or seen and (i.startswith('claude-') or seen > observed)):
+            left, cur, observed = manual, 'USD', seen
+        # ask_credit.turned와 같이 달마다 다시 차는 날부터 새로 센다.
+        renewed = False
+        while end and end <= now and amount(p.get('renew')):
+            if not observed or observed <= end or left is None:
+                left, cur, observed, renewed = p['renew'], 'USD', end, True
+            y, m = end.year + end.month // 12, end.month % 12 + 1
+            end = end.replace(year=y, month=m, day=min(end.day, calendar.monthrange(y, m)[1]))
+        if end and end <= now:
+            left = None
+        if i.startswith('claude-') and left is not None and observed and cur == 'USD':
+            since[i] = observed.astimezone(KST)
+        grants[i].append(dict(left=left, cur=cur, seen=seen or (None if renewed else observed), end=end, renewed=renewed, usable=x.get('usable', p.get('ok')),
+                              note=x.get('note'), resets=x.get('resets'), given=amount(x.get('given')) or amount(p.get('renew'))))
+    if not any(grants.values()) and not folders:
         return None
-    items = [{**{k: x.get(k) for k in ('id', 'name', 'cur', 'expires', 'resets', 'free', 'note')}, **{k: num(x.get(k)) for k in ('left', 'given', 'used_month')}, 'usable': x.get('usable') is True}
-             for x in (d.get('items') or [])[:12] if x.get('name')]
-    return {'at': d['at'], 'old': (now - at).total_seconds() > 30 * 60, 'items': items} if items else None
+    today, after = credit_spent(now, since, keys, folders)
+    items = []
+    for i, name in PURSES.items():
+        rows = [g for g in grants[i] if not g['end'] or g['end'] > now] or grants[i]
+        g = rows[0] if rows else {}
+        left = sum(r['left'] for r in rows) if rows and all(r['left'] is not None and r['cur'] == g['cur'] for r in rows) else None
+        if left is not None and after.get(i) is not None:
+            left = max(0, left - after[i])
+        end = min((r['end'] for r in rows if r['end'] and r['left'] != 0), default=g.get('end'))
+        seen = min((r['seen'] for r in rows if r['seen']), default=None)
+        usable = [r['usable'] for r in rows if r['usable'] is not None]
+        # 끝 시각부터는 못 쓴다. 화면에는 마지막으로 쓸 수 있는 한국 날짜를 보인다.
+        expires = (end.astimezone(KST) - dt.timedelta(seconds=1)).date().isoformat() if end else None
+        items.append(dict(id=i, name=name, cur=g.get('cur', 'USD'), left=left, today=today.get(i),
+                          expires=expires, seen=seen.isoformat() if seen else None,
+                          first=len(rows) > 1, renewed=any(r['renewed'] for r in rows), given=g.get('given') if len(rows) == 1 else None,
+                          usable=any(usable) if usable else None, note=g.get('note'), resets=g.get('resets')))
+    return {'at': now.isoformat(timespec='seconds'), 'old': not at or (now - at).total_seconds() > 30 * 60, 'items': items}
 
 
 TODO_DONE = 'todo-done.json'   # 석스님이 화면에서 누른 줄 {번호: 누른 시각}. 자료 폴더에만 둔다
@@ -168,8 +313,40 @@ def todo(d, now, L='', gate=None):
         if at and ((ts((tap or {}).get(str(x.get('id')))) or at) > at or did(x, L, gate)):
             continue
         if x.get('t') and at and 0 <= (now - at).total_seconds() + 300 < 3 * 86400:
-            out.append({'id': str(x.get('id') or x['t']), 't': str(x['t'])[:80], 'at': x['at'], **({'url': x['url']} if str(x.get('url') or '').startswith('https://') else {}), **({'where': str(x['where'])[:40]} if x.get('where') else {})})
-    return out[:8]
+            out.append({'id': str(x.get('id') or x['t']), 't': str(x['t'])[:80], 'at': x['at'], **({'url': x['url']} if str(x.get('url') or '').startswith('https://') else {}), **({'where': str(x['where'])[:40]} if x.get('where') else {}), **({'sid': str(x['sid'])[:40]} if x.get('sid') else {})})
+    return out[:12]
+
+
+def todo_file(L, api):
+    """장부가 바뀌면 서버 작업 workroom-todo가 1분 안에 놓는 사본과 서버의 장부 가운데 나중에 바뀐 것(장부 사본은 긴 작업이 쥐고 있으면 늦는다)."""
+    F = [os.path.join(L, 'workroom-beats', 'todo.json'), os.path.join(api._LEDGER, 'command', 'workroom', 'todo.json')]
+    return max(F, key=lambda f: os.path.getmtime(f) if os.path.exists(f) else 0)
+
+
+def todo_now(L, api):
+    """하실 일을 지금 읽는다. 누르신 것과 답하신 것이 다음 물음(3초)에 바로 빠지게 묵혀 두지 않는다."""
+    return todo(load(todo_file(L, api)), dt.datetime.now(KST), L, load(GATE))
+
+
+def bad_rows(al, jobs, rs, label, now):
+    """막힌 것: 코드가 스스로 아는 것만. 차례에 안 돈 정기 작업, 이어서 실패하는 작업, 전달되지 않은 답, 끊긴 기록. AI가 적은 줄은 넣지 않는다."""
+    out, st = [], rs.get('jobs') or {}
+    for r in al.get('rows') or []:
+        if r['kind'] == 'undelivered':
+            out.append({'id': r['id'], 't': '고르신 답이 맡은 쪽에 전달되지 않음', 'why': '전달 안 됨', 'since': r['since'], 'who': r.get('who') or ''})
+        if r['kind'] == 'miss' and (not ts(r.get('last')) or (now - ts(r['last'])).total_seconds() > 30 * 3600):   # 하루에 두 번 거는 작업은 앞 차례가 되면 뒤 차례를 건너뛴다. 그날 한 번 됐으면 막힌 것이 아니다
+            out.append({'id': r['id'], 't': label(r['id'][4:]), 'why': '정해진 때에 안 돎', 'since': r['since'], 'who': ''})
+    for j in jobs:
+        s = st.get(j.get('name')) or {}
+        if j.get('enabled', True) and j.get('cron') and (s.get('fail_streak') or 0) >= 2 and ts(s.get('last_end')) and (now - ts(s['last_end'])).total_seconds() < 3 * 86400:
+            out.append({'id': 'fail-' + j['name'], 't': label(j['name']), 'why': f"이어서 {s['fail_streak']}번 실패", 'since': s['last_end'], 'who': ''})
+    if not al.get('jobs_ok'):
+        out.insert(0, {'id': 'jobs', 't': '서버 작업 기록', 'why': '소식이 끊겨 실패를 알 수 없음', 'since': al.get('jobs_at'), 'who': ''})
+    return out[:12]
+
+
+def bad_now(L, api):
+    return get(L, api, 30).get('bad') or []
 
 
 def running(folder, now):
@@ -239,9 +416,19 @@ def missed(jl, status, checked):
         last = ts(s.get('last_end'))
         if j.get('daily') and last and last.date() == checked.date():
             continue
+        if j.get('daily') and due and done_for(ts(s.get('last_ok')), due, lim):   # 그날 몫을 이미 했으면 뒤의 예비 차례는 늦음이 아니다(1/1 듀엣 점검)
+            continue
         if due and last and last < max(due):   # 돈 기록이 아예 없으면 막 더해진 작업일 수 있다
             out.append({'name': j['name'], 'slot': max(due), 'last': last})
     return out
+
+
+def done_for(ok, due, lim):
+    """마지막 성공이 놓친 차례와 같은 날의 몫인가. 앞날 차례를 줍는 창 안에서 자정 넘어 성공한 것은 앞날 몫이다."""
+    if not ok or ok.date() != max(due).date():
+        return False
+    prev = [t for t in due if t.date() < ok.date()]
+    return not (prev and ok - max(prev) <= dt.timedelta(minutes=lim))
 
 
 def cron_times(expr, start, end):
@@ -311,26 +498,28 @@ def upcoming(b, now):
 _cache = {'t': 0, 'v': {}}
 
 
-def get(L, api):
-    if time.time() - _cache['t'] < 10:
+def get(L, api, keep=10):
+    if time.time() - _cache['t'] < keep and _cache['v']:
         return _cache['v']
     now, out = dt.datetime.now(KST), {}
     core = lambda *p: os.path.join(HUB, 'core', *p)  # noqa: E731
     b = mod('board').collect(L, api, now)
     jobs, rs = (load(core('runner', 'jobs.json')) or {}).get('jobs') or [], load(core('ops', 'runner_status.json')) or {}
+    gate = load(GATE)
+    folders = (os.environ.get('GATE_LEDGER') or os.path.join(os.path.dirname(GATE), 'ledger'), core('ops', 'ask', 'ledger'))
     for k, f in (('usage', lambda: usage([load(p) for p in glob.glob(core('ops', 'ai_usage*.json')) + glob.glob(os.path.join(L, 'workroom-beats', 'usage-*.json'))] + ledger_usage(), now)),
+                 ('credits', lambda: credits(gate, now, (load(os.path.join(api._LEDGER, 'command', 'credit', '일감.json')) or {}).get('credits') or [], folders)),
                  ('map', lambda: mod('map_state').build(jobs, rs, running(os.path.join(L, 'workroom', 'now'), now), now, missed, cron_times, {x['name'] for x in (load(core('ops', 'fin_stop', '20261228.json')) or {}).get('server') or []})),
                  ('relay', lambda: relay([d for d in (load(p) for p in glob.glob(core('design', 'desk', 'box', '*.json'))) if isinstance(d, dict)], now)),
-                 ('todo', lambda: todo(load(os.path.join(api._LEDGER, 'command', 'workroom', 'todo.json')), now, L, load(GATE))),
+                 ('todo', lambda: todo(load(todo_file(L, api)), now, L, gate)),
                  ('next', lambda: upcoming(b, now)),
-                 ('alarm', lambda: alarm({**b, 'stuck': dry(out.get('usage') or [], now) + (b.get('stuck') or [])}, api.asks_list(L), jobs, rs, now))):
+                 ('alarm', lambda: alarm({**b, 'stuck': dry(out.get('usage') or [], now) + (b.get('stuck') or [])}, api.asks_list(L), jobs, rs, now)),
+                 ('bad', lambda: bad_rows(out.get('alarm') or {}, jobs, rs, lambda j: api.live.plain(api._label(j)) if api.live else api._label(j), now))):
         try:
             out[k] = f()
         except Exception as e:  # noqa: BLE001
             print('작업실 칸', k, type(e).__name__, e, file=sys.stderr, flush=True)
-    c = credits(load(GATE), now)
-    if c:   # 크레딧 칸이 오면 우리가 정한 예산만 보이던 옛 '서버 API' 칸을 대신한다
-        out['credits'] = c
+    if out.get('credits'):   # 크레딧 칸이 오면 우리가 정한 예산만 보이던 옛 '서버 API' 칸을 대신한다
         out['usage'] = [u for u in out.get('usage') or [] if u['who'] != 'api']
     _cache.update(t=time.time(), v=out)
     return out
@@ -367,8 +556,63 @@ def selftest():
         assert set(load(os.path.join(L, 'workroom-beats', TODO_DONE))) == {'b'}
         assert todo_done(L, {'id': 'a', 'undo': True})['ok'] and n(W(check='wealth')) == 0
 
-    c = credits({'at': '2026-12-29T01:58:00+09:00', 'items': [{'id': 'o', 'name': '오픈AI', 'cur': 'USD', 'left': 5, 'given': 10, 'usable': True}, {'id': 'c', 'name': '클로드 A', 'cur': 'USD', 'left': None, 'usable': False, 'note': '한도'}]}, now)
-    assert not c['old'] and c['items'][0]['left'] == 5 and c['items'][1]['left'] is None and credits(None, now) is None and credits({'at': 'x'}, now) is None
+    # 크레딧과 통로 기록은 모두 지어낸 표본 값
+    gate = {'at': '2026-12-29T01:58:00+09:00', 'items': [{'id': 'o', 'name': '오픈AI', 'cur': 'USD', 'left': 5, 'given': 10, 'usable': True}, {'id': 'c', 'name': '클로드 A', 'cur': 'USD', 'left': None, 'usable': False, 'note': '한도'}]}
+    c = credits(gate, now)
+    assert not c['old'] and c['items'][2]['left'] == 5 and c['items'][0]['left'] is None and credits(None, now) is None and credits({'at': 'x'}, now) is None
+    plan = [{'id': 'c', 'engine': 'claude', 'key': 'A', 'left': 14, 'seen': '2026-12-28', 'end': '2027-01-07'},
+            {'id': 'b', 'engine': 'claude', 'key': 'B', 'left': 0, 'seen': '2026-11-29', 'end': '2026-12-29', 'renew': 12},
+            {'id': 'o', 'engine': 'openai', 'key': '표본', 'left': 17, 'end': '2027-02-01'},
+            {'id': 'g', 'engine': 'google', 'left': None, 'how': '표본'}]
+    with __import__('tempfile').TemporaryDirectory() as L:
+        folders = (L, os.path.join(L, 'batch'))
+        os.mkdir(folders[1])
+        assert all(x['today'] is None for x in credits(gate, now, plan, folders)['items'])
+        def write_rows(folder, rows):
+            with open(os.path.join(folder, '2026-12.jsonl'), 'w', encoding='utf-8') as f:
+                for r in rows:
+                    print(json.dumps({'at': '2026-12-29T00:05:00+09:00', **r}), file=f)
+        write_rows(L, [{'engine': 'claude', 'key': 'A', 'usd': 2, 'at': '2026-12-28T14:59:59+00:00'},
+                       {'engine': 'claude', 'key': 'B', 'usd': 3, 'at': '2026-12-28T15:00:00+00:00'},
+                       {'engine': 'openai', 'key': '표본', 'usd': .25}, {'engine': 'openai', 'key': '다른 표본', 'usd': 1}])
+        write_rows(folders[1], [{'key': 'A', 'usd': .5}, {'key': '-', 'usd': 0}])
+        a, b, o, g = credits(gate, now, plan, folders)['items']
+        assert [x['name'] for x in (a, b, o, g)] == list(PURSES.values())
+        assert (a['left'], a['today'], a['expires'], a['usable']) == (11.5, .5, '2027-01-06', False)
+        assert a['seen'].startswith('2026-12-28') and b['renewed'] and (b['left'], b['today'], b['expires']) == (9, 3, '2027-01-28')
+        assert (o['left'], o['today'], o['expires']) == (5, .25, '2027-01-31') and (g['left'], g['today']) == (None, 0)
+        assert all('key' not in x and 'how' not in x for x in (a, b, o, g))
+        write_rows(L, [{'engine': 'google', 'usd': False}])
+        assert credits(None, now, plan, folders)['items'][3]['today'] is None
+        write_rows(L, [{'engine': 'claude', 'usd': 1}])
+        a, b, o, g = credits(None, now, plan, folders)['items']
+        assert a['today'] is b['today'] is None and o['today'] == g['today'] == 0
+        more = {'id': 'openai-top', 'cur': 'USD', 'left': 3, 'expires': '2027-02-07'}
+        both = {**gate, 'items': gate['items'] + [more]}
+        o = credits(both, now, plan)['items'][2]
+        assert (o['left'], o['first'], o['expires'], o['given']) == (5, False, '2027-01-31', 10)
+        o = credits(both, now, plan[:2])['items'][2]   # 일감에 회사가 없으면 통로의 둘 다
+        assert (o['left'], o['first'], o['expires']) == (8, True, '2027-02-06')
+        assert credits(both, now, plan + [{'id': more['id'], 'engine': 'openai'}])['items'][2]['left'] == 8
+        other = {**gate, 'items': [{'id': '다른 번호', 'name': '클로드 A', 'usable': False}, {'id': 'claude-b', 'left': 7}]}
+        a, b = credits(other, now, plan[:1])['items'][:2]
+        assert a['usable'] is False and not a['first'] and b['left'] is None
+        alias = {**plan[2], 'id': '다른 번호', 'name': '오픈AI'}
+        assert credits(both, now, [alias])['items'][2]['left'] == 5
+        assert credits({**gate, 'items': [more]}, now, [alias])['items'][2]['left'] == 17
+        sub = {**gate['items'][0], 'id': 'openai-sub'}
+        d = {**gate, 'items': [more, sub]}
+        assert credits(d, now, [{**plan[2], 'id': 'OpenAI_Sub'}])['items'][2]['left'] == 5
+        assert credits({**gate, 'items': [sub, gate['items'][0]]}, now, [alias])['items'][2]['left'] == 17   # 이름만으로 둘 중 하나를 고르지 않는다
+
+        # 한국 자정 직전까지 잔액은 그대로, 자정부터 만료. 낮에 끝나면 그날까지다.
+        midnight = ts('2027-01-01')
+        for end in ('2027-01-01', '2027-01-01T00:00:00+09:00', '2026-12-31T15:00:00+00:00'):
+            d = {**gate, 'items': [{**gate['items'][0], 'expires': end}]}
+            o = credits(d, midnight - dt.timedelta(seconds=1))['items'][2]
+            assert (o['left'], o['expires']) == (5, '2026-12-31')
+            assert credits(d, midnight)['items'][2]['left'] is None
+        assert credits(gate, now, [{**plan[2], 'end': '2027-01-01T12:00:00+09:00'}])['items'][2]['expires'] == '2027-01-01'
 
     assert short('구구탑 2층부터 5층까지 만든 3D 원본을 저장소에 올리기') == '구구탑 2층부터 5층까지 만든 3D 원본을 저장소에…' and short('짧은 글') == '짧은 글'
     zero = [{'who': 'gem', 'at': 'x', 'h5': {'left': 0.0, 'reset': '2026-12-29T03:00:00+09:00'}, 'wk': {'left': 69, 'reset': None}}, {'who': 'astra', 'at': 'x', 'wk': {'left': 93, 'reset': None}},
@@ -400,6 +644,9 @@ def selftest():
     assert [r['kind'] for r in o['rows']] == ['ask', 'undelivered', 'miss', 'miss', 'stuck'] and o['jobs_ok'], o
     assert 'take' not in o['rows'][0] and all('claim.py take ' + r['id'] in r['take'] for r in o['rows'][1:])
     old = alarm(B, A, J, {**rs, 'checked_at': '2026-12-28T23:00:00+09:00'}, now)
+    b2 = bad_rows(o, [{'name': 'z', 'cron': ['x']}], {'jobs': {'z': {'fail_streak': 3, 'last_end': now.isoformat()}}}, lambda j: '작업 ' + j, now)
+    assert [(r['t'], r['why']) for r in b2] == [('고르신 답이 맡은 쪽에 전달되지 않음', '전달 안 됨'), ('작업 a', '정해진 때에 안 돎'), ('작업 e', '정해진 때에 안 돎'), ('작업 z', '이어서 3번 실패')], b2
+    assert bad_rows(old, [], {}, str, now)[0]['id'] == 'jobs'
     assert not old['jobs_ok'] and 'miss' not in [r['kind'] for r in old['rows']]   # 기록이 끊기면 누락 없음이 아니라 모름
     print('통과')
 

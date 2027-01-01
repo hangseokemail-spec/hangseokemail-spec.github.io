@@ -1,0 +1,40 @@
+{
+ "at": "2027-01-01T10:48:58+09:00",
+ "app": "radar",
+ "service": "claude_api",
+ "job": "api-card",
+ "target": "2026-01-12-C",
+ "usd": 0.0,
+ "sec": 28.0,
+ "tokens_in": 14799,
+ "tokens_out": 2109,
+ "tokens": {
+  "in": 14799,
+  "out": 2109,
+  "cache_write": 0,
+  "cache_read": 0
+ },
+ "models": [
+  "gpt-6.3-astra"
+ ],
+ "calls": [
+  {
+   "label": "C 추출",
+   "model": "gpt-6.3-astra",
+   "in": 13341,
+   "out": 1833,
+   "cache_write": 0,
+   "cache_read": 0,
+   "usd": 0.0
+  },
+  {
+   "label": "C 병목 판정",
+   "model": "gpt-6.3-astra",
+   "in": 1458,
+   "out": 276,
+   "cache_write": 0,
+   "cache_read": 0,
+   "usd": 0.0
+  }
+ ]
+}

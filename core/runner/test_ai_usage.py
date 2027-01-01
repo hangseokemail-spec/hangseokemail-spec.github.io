@@ -65,6 +65,8 @@ ln = U.by_lane([W('claude-a', '2027-01-07T06:59:00+09:00'), W('astra', '2027-01-
 assert [r['id'] for r in ln[0]] == ['claude-b', 'astra-b', 'claude-a'] and ln[1] == {'claude': 'b', 'astra': 'b', 'neon': None}, ln
 assert U.lane(W('claude-a', '2027-01-02T12:00:00+09:00'), h) is None and U.lane(W('claude-a', None), h) is None
 
+assert [(r['id'], bool(r.get('windows'))) for r in U.one_each([{'id': 'claude-b'}, W('claude-b', 'x'), W('claude-a', 'y'), W('claude-a', 'z')])] == [('claude-b', True), ('claude-a', True)]
+
 os.makedirs(f'{h}/command/muse/outbox')
 open(f'{h}/command/muse/outbox/20261229-a.md', 'w').write('글\n사용량: 주간 쓴 비율 62% | 다시 차는 때 12/31 07:18 | 본 시각 21:14\n')
 open(f'{h}/command/muse/outbox/20261229-b.md', 'w').write('사용량: 주간 쓴 비율 58% | 다시 차는 때 12/31 07:18 | 본 시각 08:51')

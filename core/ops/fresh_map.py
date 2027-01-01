@@ -24,7 +24,7 @@ import re
 import sys
 
 KST = dt.timezone(dt.timedelta(hours=9))
-EVERY_MIN = 5
+EVERY_MIN = 10
 RANK = {'쉼': -1, '정상': 0, '모름': 1, '늦음': 2, '고장': 3}
 
 # 자리 id → 검사들. f=파일(h 허브·l 장부), k=날짜 칸(점으로), want: us(직전 미국 거래일, due 시각 전엔 그 전날 몫)·age_h·until(오늘 이후여야)
