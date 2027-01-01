@@ -32,9 +32,10 @@ def http(path, body=None, timeout=320):
         raise RuntimeError(f'통로에 닿지 못함({type(e).__name__})')
 
 
-def ask(engine, text):
+def ask(engine, text, web=0):
     if engine == 'openai':
-        d = http('/openai/v1/responses', {'model': ASTRA, 'input': text, 'reasoning': {'effort': 'medium'}, 'max_output_tokens': 24000})
+        more = {'tools': [{'type': 'web_search'}], 'max_tool_calls': min(int(web), 40)} if web else {}      # 검색 한 번 0.01달러는 통로가 안 세어 횟수로 막는다
+        d = http('/openai/v1/responses', {'model': ASTRA, 'input': text, 'reasoning': {'effort': 'medium'}, 'max_output_tokens': 24000, **more})
         out = ''.join(p.get('text', '') for o in d.get('output') or [] if o.get('type') == 'message' for p in o.get('content') or [] if p.get('type') == 'output_text')
         whole = d.get('status') == 'completed'
     else:
@@ -139,7 +140,10 @@ def tripped(led, it, engine):
     except OSError:
         return False
     for x in rs:
-        a, b = map(int, re.match(r'(\d+)/(\d+)', x['got']).groups())
+        m = re.match(r'(\d+)/(\d+)', str(x.get('got')))      # 네온 사실 확인은 다른 모양의 줄을 남긴다(1/1 여기서 멈춰 아무것도 못 물음)
+        if not m:
+            continue
+        a, b = map(int, m.groups())
         if x['at'][:10] == f'{now():%Y-%m-%d}' and x['what'].startswith(it['name'] + ' ') and who in x['ai'] and a < b * 0.6 and x['usd'] > 0.1:
             return True
     return False
@@ -180,7 +184,7 @@ def one(led, it, b, engine):
     def go(q):
         for i in range(2):
             try:
-                t = ask(engine, q[1])
+                t = ask(engine, q[1], it.get('calls') or 10) if it.get('web') is True and engine == 'openai' else ask(engine, q[1])      # web은 원문을 찾아야 하는 물음, 오픈AI만. calls는 한 물음에 여는 횟수
                 if q[0]:
                     rules(t)
                 return q[0], t

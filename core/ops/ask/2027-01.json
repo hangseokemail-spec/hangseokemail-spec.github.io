@@ -1,0 +1,220 @@
+{
+ "about": "앱·기능별 Claude API 사용량(주문 O-hq-질문사용량). ~ 표시는 추정(Nova).",
+ "days": {
+  "2027-01-01": {
+   "radar|api-card": {
+    "n": 9,
+    "in": 139282,
+    "out": 22151,
+    "usd": 0.0409,
+    "est": false
+   },
+   "api-exec|20261231-1937-A한도-nova-plan": {
+    "n": 1,
+    "in": 0,
+    "out": 0,
+    "usd": 17.8583,
+    "est": false
+   },
+   "api-exec|편지 12장": {
+    "n": 1,
+    "in": 0,
+    "out": 0,
+    "usd": 0.3549,
+    "est": false
+   },
+   "api-exec|편지 2장": {
+    "n": 1,
+    "in": 0,
+    "out": 0,
+    "usd": 0.2501,
+    "est": false
+   },
+   "api-exec|20261231-1937-A한도-command-pickup": {
+    "n": 1,
+    "in": 0,
+    "out": 0,
+    "usd": 0.1833,
+    "est": false
+   },
+   "firm|strength-verify": {
+    "n": 8,
+    "in": 86376,
+    "out": 4689,
+    "usd": 0.439284,
+    "est": false
+   },
+   "api-exec|편지 1장": {
+    "n": 4,
+    "in": 0,
+    "out": 0,
+    "usd": 0.5082,
+    "est": false
+   },
+   "api-exec|20261231-2117-A한도-order-exec": {
+    "n": 1,
+    "in": 0,
+    "out": 0,
+    "usd": 0.9716,
+    "est": false
+   },
+   "api-exec|20261231-2141-A한도-gmail-daily": {
+    "n": 1,
+    "in": 0,
+    "out": 0,
+    "usd": 0.1852,
+    "est": false
+   },
+   "api-exec|편지 6장": {
+    "n": 1,
+    "in": 0,
+    "out": 0,
+    "usd": 0.2551,
+    "est": false
+   },
+   "firm|about-story": {
+    "n": 5,
+    "in": 131919,
+    "out": 69192,
+    "usd": 0.955758,
+    "est": false
+   },
+   "share|news": {
+    "n": 53,
+    "in": 543176,
+    "out": 149341,
+    "usd": 2.159122,
+    "est": false
+   },
+   "api-exec|20270101-1137-A한도-command-pickup": {
+    "n": 1,
+    "in": 0,
+    "out": 0,
+    "usd": 0.2122,
+    "est": false
+   },
+   "hq|doc-watch": {
+    "n": 1,
+    "in": 30752,
+    "out": 3889,
+    "usd": 0.102244,
+    "est": false
+   },
+   "api-exec|20270101-1217-A한도-order-exec": {
+    "n": 1,
+    "in": 0,
+    "out": 0,
+    "usd": 0.8318,
+    "est": false
+   }
+  }
+ },
+ "month": {
+  "radar|api-card": {
+   "n": 9,
+   "in": 139282,
+   "out": 22151,
+   "usd": 0.0409,
+   "est": false
+  },
+  "api-exec|20261231-1937-A한도-nova-plan": {
+   "n": 1,
+   "in": 0,
+   "out": 0,
+   "usd": 17.8583,
+   "est": false
+  },
+  "api-exec|편지 12장": {
+   "n": 1,
+   "in": 0,
+   "out": 0,
+   "usd": 0.3549,
+   "est": false
+  },
+  "api-exec|편지 2장": {
+   "n": 1,
+   "in": 0,
+   "out": 0,
+   "usd": 0.2501,
+   "est": false
+  },
+  "api-exec|20261231-1937-A한도-command-pickup": {
+   "n": 1,
+   "in": 0,
+   "out": 0,
+   "usd": 0.1833,
+   "est": false
+  },
+  "firm|strength-verify": {
+   "n": 8,
+   "in": 86376,
+   "out": 4689,
+   "usd": 0.439284,
+   "est": false
+  },
+  "api-exec|편지 1장": {
+   "n": 4,
+   "in": 0,
+   "out": 0,
+   "usd": 0.5082,
+   "est": false
+  },
+  "api-exec|20261231-2117-A한도-order-exec": {
+   "n": 1,
+   "in": 0,
+   "out": 0,
+   "usd": 0.9716,
+   "est": false
+  },
+  "api-exec|20261231-2141-A한도-gmail-daily": {
+   "n": 1,
+   "in": 0,
+   "out": 0,
+   "usd": 0.1852,
+   "est": false
+  },
+  "api-exec|편지 6장": {
+   "n": 1,
+   "in": 0,
+   "out": 0,
+   "usd": 0.2551,
+   "est": false
+  },
+  "firm|about-story": {
+   "n": 5,
+   "in": 131919,
+   "out": 69192,
+   "usd": 0.955758,
+   "est": false
+  },
+  "share|news": {
+   "n": 53,
+   "in": 543176,
+   "out": 149341,
+   "usd": 2.159122,
+   "est": false
+  },
+  "api-exec|20270101-1137-A한도-command-pickup": {
+   "n": 1,
+   "in": 0,
+   "out": 0,
+   "usd": 0.2122,
+   "est": false
+  },
+  "hq|doc-watch": {
+   "n": 1,
+   "in": 30752,
+   "out": 3889,
+   "usd": 0.102244,
+   "est": false
+  },
+  "api-exec|20270101-1217-A한도-order-exec": {
+   "n": 1,
+   "in": 0,
+   "out": 0,
+   "usd": 0.8318,
+   "est": false
+  }
+ },
+ "updated": "2027-01-01T23:51+09:00"
+}
