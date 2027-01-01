@@ -26,6 +26,8 @@ HUB = os.path.dirname(os.path.dirname(os.path.dirname(HERE)))
 sys.path.insert(0, HERE)
 import cases as K      # noqa: E402
 import words as W      # noqa: E402
+sys.path.insert(0, os.path.join(HUB, 'core/data'))
+import once  # noqa: E402
 
 UA = os.environ.get('SEC_UA') or 'SeoksRadar research contact@example.com'
 V = 2                  # 흐름의 뜻이나 글의 틀을 바꾸면 올린다
@@ -70,7 +72,8 @@ def sec(path):
 
 
 def ciks():
-    return {v['ticker']: v['cik_str'] for v in json.loads(W.get('https://www.sec.gov/files/company_tickers.json', UA)).values()}
+    url = 'https://www.sec.gov/files/company_tickers.json'
+    return {v['ticker']: v['cik_str'] for v in json.loads(once.fetch(url, lambda: W.get(url, UA), 86400)).values()}
 
 
 def told(subs):
