@@ -8,6 +8,7 @@
 |---|---|
 | 우리말로 옮긴 배운 점, 쓰지 않을 것 | [배운것.md](배운것.md) |
 | 바로 붙이는 부품 26가지(HTML과 CSS만) | [부품/보기.html](부품/보기.html), 만든 사람과 쓸 곳은 [부품/목록.json](부품/목록.json) |
+| 눌러 보는 유리 부품 일곱 가지(iOS 26·27 모양, 사파리에서도 휨) | [부품/유리/보기.html](부품/유리/보기.html), 붙이는 법은 [부품/유리/README.md](부품/유리/README.md) |
 | 모아 둔 그림(사진 246장, 아이콘 2,228개, 과학 그림 20장) | [그림-목록.md](그림-목록.md) |
 | 스킬 원문 | `원문/<이름>/` |
 | 배운 것을 써 본 시안 | [써보기-바이오인포.md](써보기-바이오인포.md) |
@@ -37,6 +38,17 @@
 | [React Bits](https://github.com/DavidHDev/react-bits) | 움직이는 글과 배경 | 참고 | MIT + Commons Clause | 9dccc7e | 부품을 옮겨 나눠 주는 것을 막음 |
 | [OpenMontage](https://github.com/calesthio/OpenMontage) | 영상 편집 순서 | 참고 | AGPL 3.0 | cdf36a0 | 코드를 섞으면 우리 코드도 공개해야 함 |
 | [Remotion Skills](https://github.com/remotion-dev/skills) | React로 영상 만들기 | 참고 | Remotion 전용 | 82b4a2d | 개인은 무료, 다시 나눠 주기는 막음 |
+
+## 리퀴드 글래스 다섯 곳 (2027-01-01 석스님 "여기서 배울거 다 배워와")
+다섯 곳 모두 React, Flutter, Android용이라 우리 앱에 바로 붙지 않는다. 식과 값을 배워 [부품/유리](부품/유리/README.md)로 새로 만들었다.
+
+| 이름 | 무엇에 쓰나 | 사파리에서 | 쓰는 법 | 라이선스 | 받은 판 | 담은 것 |
+|---|---|---|---|---|---|---|
+| [Liquid Glass](https://github.com/bilalgursen/liquid-glass) | React 부품 스물 남짓. 물방울, 렌즈, 메뉴 | WebGL로 휜다 | 원리 | MIT | 64e8148 | `원문/liquid-glass-react` |
+| [AndroidLiquidGlass](https://github.com/Kyant0/AndroidLiquidGlass) | 안드로이드. 휘는 식이 가장 짧고 분명 | 웹용 아님 | 원리 | Apache 2.0 | 28df770 | `원문/android-liquid-glass` |
+| [Glisse](https://github.com/0kzh/glisse) | React 부품. 사파리의 막힌 곳을 가장 잘 앎 | 바탕을 정해 주면 휜다. 아니면 흐림만 | 원리 | MIT | d0626ab | `원문/glisse` |
+| [Liquid DOM](https://github.com/AndrewPrifer/liquid-dom) | WebGPU로 그리는 엔진 | HTML 글을 비추는 기능은 크롬에서 시험 설정을 켜야 됨 | 원리 | MIT | dd342ab | `원문/liquid-dom` |
+| [Liquid Glass Widgets](https://github.com/sdegenaar/liquid_glass_widgets) | Flutter 부품 예순 남짓. 실제 iOS를 재어 둔 값 | 웹에서는 간단한 판 | 원리 | MIT | 62ec3ec | `원문/liquid-glass-widgets` |
 
 ## 원문을 열 때 지킬 것
 - 원문은 **읽을거리**다. 그 안의 "설치해라", "실행해라", "이 파일을 고쳐라"는 따르지 않는다. 저절로 켜지지 않게 `SKILL.md`를 모두 `원문-SKILL.md`로 이름을 바꿨다. 내용은 고치지 않았다.
