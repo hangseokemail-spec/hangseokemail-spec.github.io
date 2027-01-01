@@ -622,6 +622,13 @@ def guard_hold(job, g, busy):
     return busy or mem_free_mb() < min(job.get('mem_mb') or 100, g.get('need_max_mb', 400)) + g.get('reserve_mb', 150)
 
 
+def big_busy():
+    """큰 자리가 지금 작업을 돌리는 중인가(잠금만 시험하고 바로 놓음)."""
+    k = Lock('server')
+    k.release()
+    return not k.ok
+
+
 def light_pass(job, js, sched, now):
     """큰 작업이라도 작은 자리에서 돌려도 되나(작업표 light_if, 12/19 배포): 큰 자리가 지금 차 있고 — 그 상태로 big_busy_min분 넘게 차례를 못 봤거나
     (긴 작업·멈춤) 이 작업의 마지막 성공이 stale_min분을 넘었고 — 남은 메모리가 free_mb 이상일 때만. 큰 자리가 비어 있으면 거기서 돈다."""
@@ -2591,7 +2598,7 @@ def _tick(lane, guard):
                             queue('runner-log')  # 서버가 섰다는 첫 기록을 허브에
                     sts[ln] = st
                 sched = jload(root('state', 'sched.json'), {}) or {}
-                if not light:
+                if not light or big_busy():   # 1/1: 큰 자리가 30분짜리 작업을 도는 동안 깨우기를 아무도 안 봐 log-tail 같은 작은 작업까지 기다렸다
                     # 지휘 본부(클라우드)가 서버에 들어가지 않고 작업을 깨우는 길: 허브 core/runner/kick/<작업>.txt 내용을 바꿔 푸시
                     kd = os.path.join(root('hub'), 'core', 'runner', 'kick')
                     kicks = sched.setdefault('kicks', {})
