@@ -1745,6 +1745,14 @@ def serve(store, port, allow_origin, gate=None, vault=None):
                         return self._raw(200, f.read(), 'text/html; charset=utf-8')
                 except OSError:
                     return self._send(503, {'ok': False, 'error': '조직도가 아직 없음'})
+            if path.endswith('/radar/visit'):   # 방문(/visit/). 본문은 서버 작업 visit-count가 놓는다. 배포 함수가 JSON만 넘겨서 글로 싸서 준다
+                if gate is None or not self._authed():
+                    return self._send(401, {'ok': False, 'error': '이 기기는 아직 잠금이 안 풀렸어요'})
+                try:
+                    with open(os.path.join(store.L, 'visit', 'index.html'), encoding='utf-8') as f:
+                        return self._send(200, {'ok': True, 'html': f.read()})
+                except OSError:
+                    return self._send(503, {'ok': False, 'error': '방문 화면이 아직 없음'})
             if path.endswith('/radar/daily'):   # Seoks Daily(/daily/). 판은 비공개 장부 daily/latest.json, 서버 작업 daily-put이 놓는다. 읽기는 잠금 없음(1/1 07:16 석스님 "공개해"), 글마다의 답은 잠금이 풀린 기기에만
                 mine = gate is not None and self._authed()
                 try:

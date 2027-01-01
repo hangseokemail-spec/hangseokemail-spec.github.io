@@ -676,7 +676,8 @@
     "CLOUDFLARE_API_TOKEN"
    ],
    "cmd": [
-    "python3 visits/collect.py --live /srv/seoks/state/radar-data/visit"
+    "python3 visits/collect.py --live /srv/seoks/state/radar-data/visit",
+    "python3 visits/build.py --live /srv/seoks/state/radar-data/visit --out /srv/seoks/state/radar-data/visit/index.html"
    ],
    "commit": {
     "paths": [
