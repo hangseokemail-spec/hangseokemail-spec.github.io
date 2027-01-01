@@ -20,7 +20,7 @@ new ResizeObserver(([h]) => document.documentElement.style.setProperty('--head',
 /* 그림: 칸 크기를 재어 그 크기대로 그린다(글자가 늘어나거나 눌리지 않게) */
 function draw(box) {
   const f = box._f, W = box.clientWidth, H = box.clientHeight; if (!f || W < 40 || H < 30) return;
-  const P = f.pts, v = P.map(p => p[1]), mini = f.mini, fs = mini ? 0 : Math.max(14, Math.min(20, H / 14)), top = mini ? (f.dom ? 8 : 24) : fs * 1.7, bot = mini ? 26 : f.kind === 'bar' ? Math.max(38, fs * 1.9) + (Math.min(...v) < 0 ? fs * 1.3 : 0) : Math.max(38, fs * 1.9);
+  const P = f.pts, v = P.map(p => p[1]), mini = f.mini, fs = mini ? 0 : Math.max(14, Math.min(20, H / 14)), top = mini ? 8 : fs * 1.7, bot = mini ? 10 : f.kind === 'bar' ? Math.max(38, fs * 1.9) + (Math.min(...v) < 0 ? fs * 1.3 : 0) : Math.max(38, fs * 1.9);
   const u = f.unit || '', sign = f.kind === 'bar' && Math.min(...v) < 0, say = x => (sign && x > 0 ? '+' : '') + (f.dp != null ? x.toFixed(f.dp) : String(x)).replace('-', '−').replace(/\B(?=(\d{3})+$)/g, ',') + u;
   let lo = Math.min(...v), hi = Math.max(...v); if (f.kind === 'bar') { lo = Math.min(0, lo); hi = Math.max(0, hi); } const low = lo;
   // 큰 선 그림에서 가장 낮은 값이 가장 높은 값의 절반보다 작으면 바닥을 0으로 둔다(차이가 부풀어 보이지 않게)
@@ -48,9 +48,7 @@ function draw(box) {
     for (const R of Rs) { const ry = y(R.v), ey = y(v[n]), want = !mini && Math.abs(ry - ey) < fs * 1.2 ? (ry <= ey ? ey - fs * 1.2 : ey + fs * 1.2) : ry; const gap = mini ? Math.min(want, was - rs * 1.1) : want; was = gap; s += `<line class="rule" x1="0" x2="${W - room}" y1="${ry}" y2="${ry}"/><text x="${W - room + r + 6}" y="${gap + rs * .36}" font-size="${rs}">${e(R.t)}</text>`; }
     s += `<path class="ln" stroke-width="${mini ? 2 : 3}" d="M${P.map((p, i) => x(i).toFixed(1) + ' ' + y(p[1]).toFixed(1)).join('L')}"/><circle class="dot" cx="${x(n)}" cy="${y(v[n])}" r="${r}"/>`;
     const at = (i, t, yy) => { const w = tw(t, z), q = Math.max(0, Math.min(W - w, x(i) - w / 2)); return `<text x="${q}" y="${yy}" font-size="${z}">${e(t)}</text>`; };
-    if (mini && f.dom) s += '';   // 0부터 100까지 그대로 그리니 기준선이면 된다
-    else if (mini) s += at(v.indexOf(Math.max(...v)), '최고 ' + say(Math.max(...v)), z * .9) + at(v.indexOf(low), '최저 ' + say(low), H - 4);
-    else {
+    if (!mini) {   // 작은 그림의 최고와 최저는 그림 아래 한 줄에 쓴다. 안에 쓰면 선이 눌린다
       if (n - v.indexOf(hi) > n * .08) s += at(v.indexOf(hi), say(hi), Math.max(fs, y(hi) - fs * .6));
       s += `<text class="end" x="${x(n) + r + 6}" y="${y(v[n]) + fs * .36}" font-size="${fs}">${e(say(v[n]))}</text><text x="0" y="${H - fs * .2}" font-size="${fs}">${e(P[0][0])}</text><text x="${x(n) + r}" y="${H - fs * .2}" font-size="${fs}" text-anchor="end">${e(P[n][0])}</text>`;
     }
@@ -102,11 +100,14 @@ const V = {
   },
   flow: () => window.DailyFlow(D.flow),
   ind() {
-    const x = D.ind, last = x.cards.map(c => c.date).sort().at(-1), weeks = c => Math.round((new Date(c.hist.at(-1)[0]) - new Date(c.hist[0][0])) / 6048e5), late = c => (new Date(last) - new Date(c.date)) / 864e5 > 3, d = c => c.chg == null ? '' : `<span class="${c.chg > 0 ? 'up' : c.chg < 0 ? 'down' : ''}">${c.chg > 0 ? '▲ +' : c.chg < 0 ? '▼ −' : ''}${Math.abs(c.chg).toFixed(c.dp ?? 2)}${e(c.cu || '')}</span>`;
+    const x = D.ind, d = c => c.chg == null ? '' : `<span class="${c.chg > 0 ? 'up' : c.chg < 0 ? 'down' : ''}">${c.chg > 0 ? '▲ ' : c.chg < 0 ? '▼ ' : ''}${Math.abs(c.chg).toFixed(c.dp ?? 2).replace(/\B(?=(\d{3})+(?!\d))/g, ',')}${e(c.cu || '')}</span>`;
+    const hl = c => { const v = c.hist.map(p => p[1]), f = x => x.toFixed(c.dp ?? 2).replace('-', '−').replace(/\B(?<!\.\d*)(?=(\d{3})+(?!\d))/g, ','); return `${f(Math.min(...v))}~${f(Math.max(...v))}`; };
+    // 그림이 언제부터인가. 다달이 나오는 것은 해와 달로
+    const from = c => { const t = c.hist[0][0]; return c.per === '달' || c.per === '분기' ? `${t.slice(0, 4)}년 ${+t.slice(5, 7)}월부터` : `${md(t)}부터`; };
     // 이름표: 나누는 기준은 core/daily/indic.py의 side()에 있다
     const tag = [['부담', '주식에 부담', 'bad'], ['가운데', '가운데', ''], ['안심', '한숨 돌림', '']].map(([k, t, c]) => { const L = x.cards.filter(v => v.side === k); return L.length ? `<div class="${c}"><b>${t}</b><p>${L.map(v => `<span>${e(v.n)}</span>`).join('')}</p></div>` : ''; }).join('');
     return `<div class="ind"><div class="sum"><div><h1>${e(x.h)}</h1><div class="tag">${tag}</div></div><dl>${x.sum.map(o => `<div><dt>${e(o.k)}</dt><dd><p>${e(o.t)}</p></dd></div>`).join('')}</dl></div>
-    <div class="cards">${x.cards.map(c => `<div class="card"><h2>${e(c.n)}</h2><div>${big(c)}</div><p class="chg" data-textfit="off">${d(c)} <span class="cap${late(c) ? ' old' : ''}">${e(md(c.date))}${late(c) ? ' 기준' : ''}</span></p>${pic({ pts: c.hist, mini: 1, rule: { vix: { v: 20, t: '20' }, fg: [{ v: 25, t: '25' }, { v: 75, t: '75' }] }[c.id], dom: c.id === 'fg' ? [0, 100] : null, dp: c.dp, t: `${c.n}, ${md(c.hist[0]?.[0] || c.date)}부터` })}<p class="cap from" data-textfit="off">${c.hist.length > 1 ? `${e(md(c.hist[0][0]))}부터${{ hy: ', ICE BofA, FRED', usd: ', ICE', fg: ', CNN', vix: ', Cboe' }[c.id] || ''}${weeks(c) < 16 ? `<b class="old"> ${weeks(c)}주치</b>` : ''}` : ''}</p>${c.now ? `<h3>${e(c.now)}</h3>` : ''}<p>${e(c.why)}</p></div>`).join('')}</div>
+    <div class="cards">${x.cards.map(c => `<div class="card"><div class="val"><h2>${e(c.n)}</h2><p class="amt" data-textfit="off">${big(c)}${d(c)}</p><p class="cap" data-textfit="off">${e(c.dl || md(c.date))}</p></div><div class="g">${pic({ pts: c.hist, mini: 1, rule: c.rule, dom: c.id === 'fg' ? [0, 100] : null, dp: c.dp, t: `${c.n}, ${from(c)}` })}<p class="cap" data-textfit="off"><span>${e(from(c))}<i>${e(c.by || '')}</i></span><span>${e(hl(c))}</span></p></div><div class="mean"><h3 data-textfit="off">${c.pick ? `<b>${e(c.pick)}</b>` : ''}<span>${e(c.now)}</span></h3><p>${e(c.why)}</p></div></div>`).join('')}</div>
     <div class="rows"><div><h2>방금 나온 숫자</h2>${x.out.length ? `<ul class="days">${x.out.map(o => `<li><b>${e(md(o.d))}</b><span>${e(o.t)}</span></li>`).join('')}</ul>` : `<p>${e(x.none || '오늘은 새로 나온 큰 지표가 없다.')}</p>`}</div><div><h2>곧 나올 숫자</h2><ul class="days two">${x.ahead.map(o => `<li><b>${e(md(o.d))}</b><span>${e(o.t)}</span></li>`).join('')}</ul></div></div></div>`;
   },
 };
