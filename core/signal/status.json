@@ -1,6 +1,6 @@
 {
  "about": "신호줄 감시(서버 signal-watch) 편지 상태 — core/signal/README.md",
- "updated": "2027-01-01T18:59:41+09:00",
+ "updated": "2027-01-01T19:17:22+09:00",
  "letters": {
   "core/signal/game/inbox/20261231-1511-b-우르릉-시험용주소-못올림.md": {
    "app": "game",
@@ -521,6 +521,7 @@
    "app": "hq",
    "status": "fired",
    "at": "2027-01-01T18:13:49+09:00",
+   "again": "2027-01-01T19:17:22+09:00",
    "url": "https://claude.ai/code/cse_01AmPJk8GHdCGwtbiFKfCVoP"
   },
   "core/signal/hq/inbox/20270101-1620-안끝남-twin.md": {
