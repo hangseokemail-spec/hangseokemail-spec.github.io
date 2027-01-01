@@ -21544,7 +21544,7 @@
     {
      "paths": [
       "core/ops/ask/ledger",
-      "core/data/apps"
+      "core/data/apps/daily.json"
      ],
      "message": "API 장부, 풀에 내놓은 것 — 회사별 큰 소식 {kst_date} {kst_hm}"
     }
