@@ -1,0 +1,40 @@
+{
+ "at": "2027-01-01T22:20:11+09:00",
+ "app": "radar",
+ "service": "claude_api",
+ "job": "api-card",
+ "target": "2026-01-12-JPM",
+ "usd": 0.0,
+ "sec": 34.3,
+ "tokens_in": 16662,
+ "tokens_out": 2479,
+ "tokens": {
+  "in": 16662,
+  "out": 2479,
+  "cache_write": 0,
+  "cache_read": 0
+ },
+ "models": [
+  "gpt-6.3-astra"
+ ],
+ "calls": [
+  {
+   "label": "JPM 추출",
+   "model": "gpt-6.3-astra",
+   "in": 15091,
+   "out": 2269,
+   "cache_write": 0,
+   "cache_read": 0,
+   "usd": 0.0
+  },
+  {
+   "label": "JPM 병목 판정",
+   "model": "gpt-6.3-astra",
+   "in": 1571,
+   "out": 210,
+   "cache_write": 0,
+   "cache_read": 0,
+   "usd": 0.0
+  }
+ ]
+}

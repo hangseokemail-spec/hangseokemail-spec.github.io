@@ -202,7 +202,7 @@ def price(engine, model, u, c):
         i, o, extra = max(0, (u.get('input_tokens') or 0) - cr - cw), u.get('output_tokens') or 0, 0
     else:
         cr, cw, extra = u.get('cachedContentTokenCount') or 0, 0, 0
-        i = max(0, (u.get('promptTokenCount') or 0) - cr)
+        i = max(0, (u.get('promptTokenCount') or 0) - cr) + (u.get('toolUsePromptTokenCount') or 0)   # 연 주소의 글도 읽은 값으로 셈
         o = (u.get('candidatesTokenCount') or 0) + (u.get('thoughtsTokenCount') or 0)
     return i, o, cw, cr, (i * p['in'] + o * p['out'] + cw * p['cw'] + cr * p['cr']) / 1e6 + extra
 
@@ -414,6 +414,9 @@ class H(BaseHTTPRequestHandler):
             try:
                 if engine == 'openai' and text_only(body):
                     e = c['engines']['openai']
+                    only = a.get('allowed_models_by_path')
+                    if only is not None and e['model'] not in only.get('/openai/v1/responses', []):   # 클로드가 막혔다고 표에 없는 비싼 모델로 넘기지 않는다(1/1)
+                        continue   # 앞 회사의 오류를 그대로 돌려준다
                     r, k = open_up('openai', '/v1/responses', to_openai(body, e), self.headers, c)
                     with r:
                         d = json.loads(r.read())

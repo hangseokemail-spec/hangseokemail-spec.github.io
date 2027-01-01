@@ -22,6 +22,7 @@ key = scan(L, H, T0, [E1])
 ask = lambda: B.load(W.p(L, 'meet', key, 'ask.json'))      # noqa: E731
 mp = lambda n: W.p(L, 'meet', key, n)      # noqa: E731
 GOT, WEB = [], []
+AI.filings = lambda ts, now: {'AAA': ['2026-12-28 8-K 경영진이나 이사 바뀜 https://x.y']}
 NEW = {'BBB': 20, 'CCC': 20, 'DDD': 20, 'EEE': 20, 'FFF': 20}
 TR = [{'ticker': t, 'better': '추천이 낫다', 'why': '우리 값이 그대로라 추천이 낫습니다'} for t in W5]
 WHY = {'w': 20, 'grade': {k: '보통' for k in A.GRADES}, 'change': 'ㄱ이 바뀜', 'moat': 'ㄴ이 지킴', 'now': '지금', 'size': '크기', 'anti': [{'q': '반대', 'a': '답', 'ok': '답이 됨'}], 'sell': '파는 때'}
@@ -217,4 +218,5 @@ B.write(W.p(L2, 'meet', 'k', 'dossier.json'), doss)
 AI.opus, WEB[:], ask = fake, [], lambda: m
 os.remove(AI.LOG)
 ok('밖에서 확인하는 일에는 회사 숫자만 주고 한 번만 부름', AI.look_up(L2, m, T0) == AI.look_up(L2, m, T0) == '공시로 확인함' and len(WEB) == 1 and '비밀' not in WEB[0])
+ok('지난 석 달 공시 목록을 함께 주고 경영진, 인수, 조사, 증자를 묻게 함', '경영진이나 이사 바뀜' in WEB[0])
 print(f'회의 AI 담당 시험 {n_}개 통과')

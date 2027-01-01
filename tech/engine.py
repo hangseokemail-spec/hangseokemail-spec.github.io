@@ -584,8 +584,6 @@ def build(only=None, force=False, offline=False):
     if not only:
         import sector
         sector.build()
-        import screen
-        screen.build()
 
 
 if __name__ == '__main__':

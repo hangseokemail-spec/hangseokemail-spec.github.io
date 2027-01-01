@@ -13,30 +13,30 @@
   "series": 15
  },
  "datagokr-more": {
-  "at": "2026-12-31T15:12:13+09:00",
-  "calls": 290,
+  "at": "2027-01-01T18:32:51+09:00",
+  "calls": 327,
   "deriv": {
    "days": 0,
    "fut_ok": true,
    "incomplete_days": 0,
    "oi_key": "opnint",
    "opt_bf_done": false,
-   "opt_bf_end": "2025-11-06",
-   "opt_bf_rows": 20,
+   "opt_bf_end": "2025-10-09",
+   "opt_bf_rows": 19,
    "opt_bf_stopped": false,
    "opt_days": 0,
    "opt_ok": true,
-   "rows_added": 20
+   "rows_added": 19
   },
   "div": {
    "amt_key": "stckGenrDvdnAmt",
-   "api_total": 71683,
+   "api_total": 71684,
    "codes": 2510,
    "day_key": "dvdnBasDt",
-   "fetched": false,
+   "fetched": true,
    "incomplete": 0,
-   "new_rows": 0,
-   "raw_total": 71683,
+   "new_rows": 71685,
+   "raw_total": 71684,
    "rows_added": 0
   },
   "error_sample": [],
@@ -61,7 +61,7 @@
    ],
    "vkospi_name": "코스피 200 변동성지수"
   },
-  "last_ok": "2026-12-31T15:12:13+09:00",
+  "last_ok": "2027-01-01T18:32:51+09:00",
   "ok": true
  },
  "etf-flow-rank": {
@@ -102,14 +102,14 @@
   "ok": true
  },
  "feed-alpaca-news": {
-  "at": "2027-01-01T08:10:39+09:00",
-  "calls": 2,
+  "at": "2027-01-02T01:55:25+09:00",
+  "calls": 1,
   "error_sample": [],
   "errors": 0,
-  "events_added": 64,
+  "events_added": 9,
   "fail_streak": 0,
-  "got": 65,
-  "last_ok": "2027-01-01T08:10:39+09:00",
+  "got": 10,
+  "last_ok": "2027-01-02T01:55:25+09:00",
   "note": "알파카 뉴스 그림자(O-hq-알파카) — 사건 장부 kind alpaca_news(비공개), 지금 앱·화면에 안 씀",
   "ok": true,
   "sources": [
@@ -117,15 +117,15 @@
   ]
  },
  "feed-blogs": {
-  "at": "2027-01-01T13:22:33+09:00",
+  "at": "2027-01-01T22:16:53+09:00",
   "blogs": {
    "doctordk": {
-    "bodies": 1,
+    "bodies": 0,
     "channel": "군포금융치료센터",
     "fail": 0,
     "items": 50,
     "last_post": "2027-01-01T07:00:00+09:00",
-    "new": 1,
+    "new": 0,
     "nick": "의교창(추정)",
     "stale": false
    },
@@ -150,12 +150,12 @@
     "stale": false
    },
    "ranto28": {
-    "bodies": 1,
+    "bodies": 0,
     "channel": "메르의 블로그",
     "fail": 0,
     "items": 50,
     "last_post": "2027-01-01T11:00:00+09:00",
-    "new": 1,
+    "new": 0,
     "nick": "메르",
     "stale": false
    },
@@ -181,29 +181,30 @@
    }
   },
   "blogs_ok": 6,
-  "events_added": 2,
+  "events_added": 0,
   "fail_streak": 0,
-  "last_ok": "2027-01-01T13:22:33+09:00",
+  "last_ok": "2027-01-01T22:16:53+09:00",
   "ok": true,
   "tier": "neighbor_blog",
   "total": 6,
   "weight": 1.2
  },
  "feed-industry": {
-  "at": "2026-12-31T23:36:12+09:00",
+  "at": "2027-01-01T23:11:52+09:00",
   "customs": "ok",
   "customs_nation": "오늘 받음",
   "customs_nation_rows_added": 0,
   "customs_rows_added": 0,
   "dram_rows_added": 0,
   "error_sample": [
+   "scout hsimp: Comtrade 2026-08: HTTPError",
    "scout domn: HTTP Error 403: Forbidden",
    "scout erco: HTTPError 403",
    "scout2 ergis: HTTPError HTTP Error 403: Forbidden"
   ],
-  "errors": 3,
+  "errors": 4,
   "fail_streak": 0,
-  "last_ok": "2026-12-31T23:36:12+09:00",
+  "last_ok": "2027-01-01T23:11:52+09:00",
   "mem_cn": {
    "cfm_date": "2026-12-29",
    "cxmt": [
@@ -220,7 +221,7 @@
      8.98
     ]
    ],
-   "date": "2026-12-31",
+   "date": "2027-01-01",
    "ddr5_16g_7d": -0.58,
    "filled": 0,
    "items": 274,
@@ -3450,10 +3451,10 @@
   "ok": true,
   "taiwan_rows_added": 0,
   "tw_odm_filled": 0,
-  "vast_rows_added": 7
+  "vast_rows_added": 6
  },
  "feed-macro": {
-  "at": "2027-01-01T08:58:22+09:00",
+  "at": "2027-01-01T19:04:42+09:00",
   "earnings_dates": 0,
   "eps_snapshots": 0,
   "error_sample": [
@@ -3461,8 +3462,8 @@
   ],
   "errors": 1,
   "fail_streak": 0,
-  "fred_rows_added": 25,
-  "last_ok": "2027-01-01T08:58:22+09:00",
+  "fred_rows_added": 0,
+  "last_ok": "2027-01-01T19:04:42+09:00",
   "macro_dates": 52,
   "nasdaq_failed_days": 11,
   "ok": true
@@ -3478,15 +3479,15 @@
   "with_symbols": 4
  },
  "feed-sec": {
-  "at": "2027-01-01T09:01:39+09:00",
+  "at": "2027-01-01T22:41:33+09:00",
   "cik_added": 0,
   "error_sample": [],
   "errors": 0,
-  "events_added": 7,
+  "events_added": 1,
   "facts_refetched": 0,
   "facts_ver": 3,
   "fail_streak": 0,
-  "last_ok": "2027-01-01T09:01:39+09:00",
+  "last_ok": "2027-01-01T22:41:33+09:00",
   "ok": true,
   "q4_fixed": 0,
   "series_rows_added": 0

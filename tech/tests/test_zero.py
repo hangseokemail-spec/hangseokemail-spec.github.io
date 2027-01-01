@@ -7,7 +7,7 @@ J = lambda *p: json.load(open(os.path.join(HUB, *p), encoding='utf-8'))
 o = screen.money({'end': '2026-09-30', 'rev': 10.0}, 10.0, 100.0, {}, None)
 assert not [k for k, v in o.items() if v == 0], ('빈 재무에서 0이 나옴', o)
 assert screen.payout({}, {}, 10, None, None) is None and screen.payout({}, {'div_yield': 2}, 10, 10, None) == .2 and screen.payout({'nodiv': 1}, {}, 10, None, None) == 0
-d, P = J('tech', 'data', 'screen.json'), J('core', 'data', 'companies', 'us_profile.json')
+d, P = J(screen.BOOK, 'table.json'), J('core', 'data', 'companies', 'us_profile.json')
 R, y = [dict(zip(d['cols'], x)) for x in d['rows']], P['cols'].index('div_yield')
 p = {x[0]: x[y] for x in P['rows']}
 bad = [r['t'] for r in R if r['dy'] is not None and r['t'] in p and (r['dy'] == 0) != (not p[r['t']])]
