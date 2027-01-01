@@ -6,9 +6,9 @@
 
 쓰는 법:
   python3 core/tools/deploy_cf.py --hub <허브 저장소 폴더> --src <다른 저장소들을 받아 둔 폴더> \
-      --env <seoks-ledger>/secrets/cloudflare.env [--dry]
+      --env <열쇠 두 줄이 든 파일> [--dry]
   --src 아래에는 SUBSITES 이름 그대로 폴더가 있어야 한다(없는 것은 건너뛰고 알림).
-키는 seoks-ledger(비공개)의 secrets/cloudflare.env 에만 있다. 어디에도 출력·커밋하지 않는다.
+키는 서버와 집 컴퓨터의 비밀값 파일에만 있다. 어디에도 출력·커밋하지 않는다.
 """
 import argparse, os, re, shutil, subprocess, sys, tempfile
 
