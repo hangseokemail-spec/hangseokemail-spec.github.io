@@ -1264,7 +1264,7 @@ function spawnBoss(now){if(!now){bossIntro();return}const F=FIELDS[G.field],b=by
 
 // --- 화면 위치·크기 ---
 // ===== 3D 전장(g3.js): 켤 수 있는 기기에서만, 못 켜면 그림 전장 그대로 =====
-let D3=window.D3=null,D3P=null;const ON3={volcano:[31,18,7,27,19,28,110],castle:[19,11,8,30,22,21,7,28,106],forest:[107,1,20,23,16,9,25,24,29],cave:[8,16,22,21,26,30],sky:[12,15,21,22,23,24,25,26,27,4,109],space:[27,10,26,108,3,12,15]};
+let D3=window.D3=null,D3P=null;const ON3={volcano:[31,18,7,27,19,28,110],castle:[19,11,8,30,22,21,7,28,106],forest:[107,1,20,23,16,9,25,24,29],cave:[8,16,22,21,26,30],snow:[12,4,24,20,25],sky:[12,15,21,22,23,24,25,26,27,4,109],space:[27,10,26,108,3,12,15]};
 function load3(){return D3P||(D3P=import('./g3.js').then(m=>{D3=window.D3=m.battle($('gl3'));D3.wc=k=>(WEP[k]&&WEP[k].col)||['#ffd24a','#ffffff'];return D3}).catch(e=>{D3P=null;console.warn('3D 못 켬',e);return null}))}
 // 싸우는 도중에 그림이 바뀌지 않게: 전장 고르는 화면에서 미리 받고, 덜 받았으면 최대 8초 기다린다. 넘으면 그 판은 끝까지 옛 그림
 // 우리 집은 방마다 나오는 몬스터가 달라 그 방 것만 받는다
