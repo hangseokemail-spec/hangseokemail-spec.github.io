@@ -43,7 +43,7 @@ assert '\n바뀐줄' in '\n' + P.near('\n'.join(['a'] * 300 + ['바뀐줄'] + ['
 
 # 한 바퀴: 깃허브 작업이 막고, 서버가 결과를 올리고, 깃허브 작업이 표시한다. 같은 내용은 다시 묻지 않음
 import base64, urllib.error  # noqa: E401, E402
-calls, asked = [], []
+calls, asked, P_credit = [], [], P.credit
 L, P.HUB, P.HUBNAME = tempfile.mkdtemp(), tempfile.mkdtemp(), 'hub'
 os.makedirs(os.path.join(P.HUB, P.DONE))
 P.RULES.update(repos=['비공개', 'hub'], since='2026-01-01T00:00:00+09:00')
@@ -69,6 +69,8 @@ def gh(path, method='GET', body=None, raw=False):  # noqa: E302
         if not os.path.exists(f):
             raise no(404)
         return {'sha': 'o', 'content': base64.b64encode(open(f, 'rb').read()).decode()}
+    if '/compare/a...b' in path:
+        return {'files': [F(P.DONE + '/7.json'), F('core/review/README.md')]}
     return [dict(pr)] if 'pulls?' in path else dict(pr) if re.search(r'/pulls/\d+$', path) else [{'event': 'convert_to_draft', 'actor': {'login': who_drafted[0]}}] if '/events' in path else FS if '/files' in path else [] if '/commits?' in path else {'statuses': []} if path.endswith('/status') else 'x'
 P.gh = gh
 def go(a, body='{"summary":"s","items":[],"ask":null}'):  # noqa: E302
@@ -86,7 +88,7 @@ def act(ev):  # noqa: E302
     os.environ['GITHUB_EVENT_PATH'] = f
     P.main(['gate'])
     return list(calls)
-PR, PUSH = {'pull_request': {'number': 7}}, {'commits': [{'added': [], 'modified': [P.DONE + '/7.json', 'core/review/README.md']}]}
+PR, PUSH = {'pull_request': {'number': 7}}, {'before': 'a', 'after': 'b', 'commits': [{'id': 'b'}]}
 assert act(PR) == [('statuses', 'pending'), ('convert', None)] and pr['draft'], calls
 assert go('todo') == 1 and not calls
 go('run', json.dumps({'summary': 's', 'items': [hi], 'ask': None}))
@@ -114,4 +116,10 @@ pr.update(state='closed', merged_at=now, number=8)
 assert go('todo') == 1 and not calls, '이미 올린 것은 표시하지 않고 뒤에 검토'
 go('run', json.dumps({'summary': 's', 'items': [hi], 'ask': None}))
 assert len(calls) == 1 and '-review-hub-8.md' in calls[0][1], calls
+# 오픈AI는 오늘 몫을 다 써도 크레딧이 남았으면 부른다
+import types  # noqa: E402
+sys.modules['ask_credit'] = C = types.SimpleNamespace(LIST='l.json', purses=lambda *a: {'claude': 9, 'openai': 0}, ask=None, http=lambda *a, **k: {'items': [{'id': 'o', 'usable': True, 'left': left[0]}]})
+json.dump({'credits': [{'id': 'o', 'engine': 'openai', 'ok': True}]}, open(os.path.join(L, 'l.json'), 'w'))
+for left, want in (([80], ['claude', 'openai']), ([2], ['claude'])):
+    assert sorted(x[0] for x in P_credit(L)) == want
 print('통과')
