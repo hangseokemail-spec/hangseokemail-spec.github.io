@@ -281,7 +281,8 @@ def cloud_id():
 
 
 class Cloud:
-    """도구를 쓴 자국: 이 컨테이너의 claude 프로그램이 쓴 CPU 시간. 가만히 있으면 15초에 1~4칸, 도구를 한 번 부르면 10칸 넘게 는다. 5초마다 보므로 셋을 이어 본다."""
+    """도구를 쓴 자국: 이 컨테이너의 claude 프로그램이 쓴 CPU 시간. 가만히 있으면 15초에 1~4칸, 도구를 한 번 부르면 10칸 넘게 는다. 5초마다 보므로 셋을 이어 본다.
+    시킨 명령이 도는 동안에는 claude가 CPU를 거의 안 쓰므로(1/1: 도는 스레드 열 가운데 셋이 조용한 것으로 나옴) 명령이 떠 있는지도 본다. 켜 두고 잊은 서버는 30분이 지나면 세지 않는다."""
     def __init__(self):
         self.last, self.t0, self.hit, self.t = None, 0.0, 0.0, 0.0
 
@@ -296,9 +297,13 @@ class Cloud:
                     pass
         return n
 
-    def run(self, now=None, ticks=None):
+    def busy(self, ps=None, now=None):
+        ps, now = procs_linux() if ps is None else ps, now or time.time()
+        return any('shell-snapshots/' in ' '.join(p['args']) and base(ps[p['ppid']]['args'][0]) == 'claude' and now - p['start'] < 1800 for p in ps.values() if p['ppid'] in ps)
+
+    def run(self, now=None, ticks=None, busy=None):
         now, n = now or time.time(), self.ticks() if ticks is None else ticks
-        if self.last is None or n < self.last or n - self.last > 6:
+        if (self.busy() if busy is None else busy) or self.last is None or n < self.last or n - self.last > 6:
             if now - self.hit > CLOUD_S:
                 self.t0 = now
             self.hit, self.last, self.t = now, n, now
