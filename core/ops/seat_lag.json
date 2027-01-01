@@ -1,62 +1,55 @@
 {
- "at": "2027-01-01T16:40+09:00",
+ "at": "2027-01-01T16:53+09:00",
  "state": "고장",
  "warn_min": 30,
  "alarm_min": 45,
- "waiting": 13,
+ "waiting": 16,
  "late": [
   {
    "job": "finance-map-daily",
    "why": "watch",
    "since": "2027-01-01T13:15+09:00",
-   "min": 204
-  },
-  {
-   "job": "tech-build",
-   "why": "queue",
-   "since": "2027-01-01T13:15+09:00",
-   "min": 204
+   "min": 218
   },
   {
    "job": "report-global",
    "why": "cron",
    "since": "2027-01-01T13:20+09:00",
-   "min": 200
+   "min": 213
   },
   {
    "job": "agy-usage",
    "why": "cron",
    "since": "2027-01-01T13:47+09:00",
-   "min": 173
+   "min": 186
   },
   {
    "job": "hq-letter-api",
    "why": "watch",
    "since": "2027-01-01T15:38+09:00",
-   "min": 61
+   "min": 75
   },
   {
    "job": "firm-think",
    "why": "after",
    "since": "2027-01-01T15:38+09:00",
-   "min": 61
+   "min": 75
   },
   {
    "job": "kick-weave",
    "why": "after",
    "since": "2027-01-01T15:38+09:00",
-   "min": 61
+   "min": 75
   },
   {
    "job": "earn-days",
    "why": "queue",
    "since": "2027-01-01T15:44+09:00",
-   "min": 55
+   "min": 68
   }
  ],
  "queue": [
   "finance-map-daily",
-  "tech-build",
   "report-global",
   "agy-usage",
   "hq-letter-api",
@@ -64,34 +57,39 @@
   "kick-weave",
   "earn-days",
   "deploy-kick",
-  "daily-ask",
   "finance-map",
+  "wealth-acct-ai",
+  "mailbox-bridge",
+  "card-sync",
+  "tech-watch",
+  "tech-build",
   "disk-watch",
-  "wealth-acct-ai"
+  "radar-gap"
  ],
  "running": [
   {
-   "job": "radar-onepage",
-   "since": "2027-01-01T16:29+09:00",
-   "min": 10
+   "job": "disk-watch",
+   "since": "2027-01-01T16:44+09:00",
+   "min": 8
+  },
+  {
+   "job": "daily-ask",
+   "since": "2027-01-01T16:50+09:00",
+   "min": 3
   },
   {
    "job": "seat-lag",
-   "since": "2027-01-01T16:40+09:00",
-   "min": 0
-  },
-  {
-   "job": "tech-watch",
-   "since": "2027-01-01T16:40+09:00",
+   "since": "2027-01-01T16:53+09:00",
    "min": 0
   }
  ],
  "held": [
   "light",
   "light2",
+  "repo-hangseokemail-spec.github.io@main+ops",
   "repo-hangseokemail-spec.github.io@main+watch",
-  "repo-hangseokemail-spec.github.io@main",
-  "repo-seoks-ledger@main+long",
+  "repo-news-data@main",
+  "repo-seoks-ledger@main+dask",
   "server"
  ],
  "letter_at": "2027-01-01T16:40+09:00"
