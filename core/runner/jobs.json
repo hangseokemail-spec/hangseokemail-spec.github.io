@@ -2754,6 +2754,11 @@
    ],
    "timeout_min": 25,
    "mem_mb": 160,
+   "light_if": {
+     "big_busy_min": 10,
+     "stale_min": 180,
+     "free_mb": 400
+   },
    "mem_src": "잼(클라우드 106MB, 회사 셋 2.5초. 새 보고서가 없으면 목록만 봐 1분 안팎)",
    "commit": {
     "paths": [
