@@ -1,0 +1,42 @@
+"""python3 core/daily/test_ask_two.py — 물음 둘을 나란히, 계정이 겹치지 않게, 시간이 지나면 새로 시작하지 않는다."""
+import os, sys, tempfile
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import ask
+ask.tell = lambda b='': None
+ask.asked = lambda led, b: os.path.getmtime(b + '.md')
+T = [0]; LIVE = {False: 0, True: 0}; LOG = []
+
+
+class P:
+    def __init__(s, b, flip):
+        assert not LIVE[flip], '한 계정에 둘'
+        assert flip or not os.path.basename(b).startswith('A-')
+        LIVE[flip] = 1; s.end, s.flip = T[0] + 300, flip; LOG.append((T[0], os.path.basename(b), flip))
+
+    def poll(s):
+        if T[0] < s.end:
+            return None
+        LIVE[s.flip] = 0
+        return 0
+
+
+def nap(n): T[0] += n
+
+
+def go(names):
+    T[0] = 0; LOG.clear()
+    with tempfile.TemporaryDirectory() as d:
+        os.makedirs(d + '/daily/ask')
+        for i, n in enumerate(names):
+            p = f'{d}/daily/ask/{n}.md'; open(p, 'w').write('x'); os.utime(p, (i, i))
+        ask.main(d, run=P, now=lambda: T[0], nap=nap)
+    return list(LOG)
+
+
+a = go(['패턴', '가', 'A-나'])
+assert a[0][1] == '패턴' and a[1][0] == 0 and len(a) == 3, a
+b = go([f'q{i}' for i in range(9)])
+assert len(b) == 6 and max(x[0] for x in b) < ask.LAST_START, b
+assert len(go(['A-1', 'A-2'])) == 2
+assert go([]) == []
+print('통과 4')

@@ -570,3 +570,5 @@
 {"rel": "core/signal/hq/inbox/20270101-1020-안끝남-twin.md", "at": "2027-01-01T13:03:13+09:00", "app": "hq", "status": "fired", "http": 200}
 {"rel": "core/signal/hq/inbox/20270101-0937-안끝남-command-pickup.md", "at": "2027-01-01T13:31:15+09:00", "app": "hq", "status": "fired", "http": 200}
 {"rel": "core/signal/hq/inbox/20270101-1220-b-결과.md", "at": "2027-01-01T13:31:15+09:00", "app": "hq", "status": "fired", "http": 200}
+{"rel": "core/signal/hq/inbox/20270101-1020-안끝남-twin.md", "at": "2027-01-01T14:14:29+09:00", "app": "hq", "status": "fired", "http": 200}
+{"rel": "core/signal/hq/inbox/20270101-1137-안끝남-command-pickup.md", "at": "2027-01-01T14:14:29+09:00", "app": "hq", "status": "fired", "http": 200}

@@ -581,6 +581,8 @@ def share_objects(min_mb=60, dry=False, budget=None):
             if '@' in n and not n.endswith('.new')]
     freed = 0 if dry else trim_control()
     t0 = time.time()
+    if budget:   # 이름 차례로 하면 시간이 다해 뒤쪽(장부) 사본은 늘 못 줄인다(1/1 86%). 가장 많이 겹친 것부터
+        todo.sort(key=lambda x: -sum(k for k, _ in du_k(os.path.join(x[0], '.git', 'objects'), 0)[-1:]))
     for d, repo, lock in todo:
         if budget and time.time() - t0 > budget:   # 매시간 도는 watch는 이만큼만 — 나머지는 다음 시각에
             break
@@ -919,11 +921,14 @@ def watch(a):
     linked, shared, rested = {'gb': 0}, {'gb': 0, 'bad': []}, {'n': 0}
     if busy and not 5 <= t.hour < 9 and df('/')['pct'] >= conf['start_pct']:
         rested = rest_clones(conf)
+        if df('/')['pct'] >= 80:   # 1/1: 막혔다고 건너뛰는 동안 사본마다 새로 받은 객체가 쌓여 두 시간에 82%에서 89%로 오름
+            refresh_mirrors(conf['mirror_hourly'])
+            shared = share_objects(budget=300)
     elif not busy and (not 5 <= t.hour < 9 or df('/')['pct'] >= 85):   # 아침 발행 때는 작은 자리를 오래 쥐지 않는다(급할 때만)
         refresh_mirrors(conf['mirror_hourly'])
         if t.hour in (10, 16, 22) or df('/')['pct'] >= 85:   # 모든 사본의 객체를 다 읽는데 한 번에 0.01~0.1GB뿐(12/30 기록) — 하루 세 번만
             linked = dedupe_clones()
-        shared = share_objects(budget=300)
+        shared = share_objects(budget=900 if df('/')['pct'] >= 75 else 300)
         rested = rest_clones(conf)
     if t.hour in (1, 2) and cpu_steal() < 20:   # 03시 백업 바로 앞. 갈아 끼우면 옛 팩이 다음 백업까지 날짜 스냅숏에 남아 두 벌이 된다(12/29 18:13에 해서 밤새 2.4GB가 겹침)
         for r in conf['mirror_hourly']:
