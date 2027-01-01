@@ -23,13 +23,13 @@ class P:
 def nap(n): T[0] += n
 
 
-def go(names):
+def go(names, tight=False):
     T[0] = 0; LOG.clear()
     with tempfile.TemporaryDirectory() as d:
         os.makedirs(d + '/daily/ask')
         for i, n in enumerate(names):
             p = f'{d}/daily/ask/{n}.md'; open(p, 'w').write('x'); os.utime(p, (i, i))
-        ask.main(d, run=P, now=lambda: T[0], nap=nap)
+        ask.main(d, run=P, now=lambda: T[0], nap=nap, tight=lambda: tight)
     return list(LOG)
 
 
@@ -39,6 +39,8 @@ b = go([f'q{i}' for i in range(9)])
 assert len(b) == 6 and max(x[0] for x in b) < ask.LAST_START, b
 assert len(go(['A-1', 'A-2'])) == 2
 assert go([]) == []
+c = go(['가', 'A-나', '다'], True)
+assert [x[0] for x in c] == [0, 300, 600] and len(c) == 3, c      # 눌려 있으면 하나씩
 with tempfile.TemporaryDirectory() as d:
     os.makedirs(d + '/daily/ask')
     for i, n in enumerate(['한눈에-1', 'A-한눈에-1-확인', '교열']):
