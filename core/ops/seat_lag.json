@@ -1,57 +1,57 @@
 {
- "at": "2027-01-01T16:29+09:00",
+ "at": "2027-01-01T16:40+09:00",
  "state": "고장",
  "warn_min": 30,
  "alarm_min": 45,
- "waiting": 12,
+ "waiting": 13,
  "late": [
   {
    "job": "finance-map-daily",
    "why": "watch",
    "since": "2027-01-01T13:15+09:00",
-   "min": 194
+   "min": 204
   },
   {
    "job": "tech-build",
    "why": "queue",
    "since": "2027-01-01T13:15+09:00",
-   "min": 194
+   "min": 204
   },
   {
    "job": "report-global",
    "why": "cron",
    "since": "2027-01-01T13:20+09:00",
-   "min": 189
+   "min": 200
   },
   {
    "job": "agy-usage",
    "why": "cron",
    "since": "2027-01-01T13:47+09:00",
-   "min": 162
+   "min": 173
   },
   {
    "job": "hq-letter-api",
    "why": "watch",
    "since": "2027-01-01T15:38+09:00",
-   "min": 50
+   "min": 61
   },
   {
    "job": "firm-think",
    "why": "after",
    "since": "2027-01-01T15:38+09:00",
-   "min": 50
+   "min": 61
   },
   {
    "job": "kick-weave",
    "why": "after",
    "since": "2027-01-01T15:38+09:00",
-   "min": 50
+   "min": 61
   },
   {
    "job": "earn-days",
    "why": "queue",
    "since": "2027-01-01T15:44+09:00",
-   "min": 44
+   "min": 55
   }
  ],
  "queue": [
@@ -63,35 +63,36 @@
   "firm-think",
   "kick-weave",
   "earn-days",
-  "tech-watch",
   "deploy-kick",
   "daily-ask",
+  "finance-map",
+  "disk-watch",
   "wealth-acct-ai"
  ],
  "running": [
   {
-   "job": "disk-watch",
-   "since": "2027-01-01T16:28+09:00",
-   "min": 1
-  },
-  {
    "job": "radar-onepage",
    "since": "2027-01-01T16:29+09:00",
-   "min": 0
+   "min": 10
   },
   {
    "job": "seat-lag",
-   "since": "2027-01-01T16:29+09:00",
+   "since": "2027-01-01T16:40+09:00",
+   "min": 0
+  },
+  {
+   "job": "tech-watch",
+   "since": "2027-01-01T16:40+09:00",
    "min": 0
   }
  ],
  "held": [
   "light",
   "light2",
-  "repo-hangseokemail-spec.github.io@main+ops",
   "repo-hangseokemail-spec.github.io@main+watch",
   "repo-hangseokemail-spec.github.io@main",
+  "repo-seoks-ledger@main+long",
   "server"
  ],
- "letter_at": "2027-01-01T14:36+09:00"
+ "letter_at": "2027-01-01T16:40+09:00"
 }
