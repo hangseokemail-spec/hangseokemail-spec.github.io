@@ -1,6 +1,6 @@
 {
  "v": 1,
- "made": "2027-01-01T13:28+09:00",
+ "made": "2027-01-01T22:09+09:00",
  "_설명": "지수 편입·편출·정기 변경 발표(최근 4일) — core/data/index_watch.py(서버 index-watch). 브리프는 그 판 기준 36시간 안 발표를 핫이슈에 반드시 싣는다(RUN-front 맨 위 상자·checks.py index_check). tickers는 (Nasdaq: X)·(NYSE: X) 꼴만.",
  "items": [
   {
@@ -15,6 +15,20 @@
    "link": "https://news.google.com/rss/articles/CBMiREFVX3lxTFBhTmhua0tzRGF6OXprQjJoYmZEQUwxSFBtV2lRTkZ3cHJGWE1lQTgtUmFkazRydE5OTnhHY093cTJaYzJn?oc=5",
    "src": "Digg",
    "pub": "2027-01-01T02:50+09:00",
+   "tickers": []
+  },
+  {
+   "id": "ix:3ea60d4c0081",
+   "index": "S&P 500",
+   "indexes": [
+    "S&P 500"
+   ],
+   "tier": "major",
+   "kind": "편입",
+   "title": "S&P 500 inclusion involves committee choices, and meeting the index’s criteria does not guarantee a spot.",
+   "link": "https://news.google.com/rss/articles/CBMigwFBVV95cUxOTHFMbFRnbl9iaEtNckcxbzVFQmlMMjhSQnpwa2xBS1dNMy1yOGZIS0M5Y0hXZnJhXzJSd1h4SW5VMkxxTXlZWC1oRTlNdWdReHBRakFoaVItUTZlMFJBanIwWm5Ra2FSaUZlOXJUVElyOW9HaUQ2OHVrM3pfRkVuZ2Jlaw?oc=5",
+   "src": "Pluang",
+   "pub": "2026-12-31T22:54+09:00",
    "tickers": []
   },
   {
@@ -291,9 +305,9 @@
    "tier": "major",
    "kind": "편입",
    "title": "Axiom Joins S&P 500 as IonQ Enters MidCap 400",
-   "link": "https://news.google.com/rss/articles/CBMi3AFBVV95cUxPMnRqRlYzQm9UbmNPV3Q3Wlo2dzBEbXFHN09ERmt1LXhlM3MxRVAyalpxcXBKaG1EU2lDbU1Cd19ZWlkxRWUyTkFpSXVzcGdGbUJiYXg2QmJSMHlLcTd3SjFjODhZamtaWUhRYmk1NEdjZ1Jjb3RJUGVvNUUyVy1fZURoZDdnZzZ2WWpvV3h2QzZXWjM4a0pQZ0oyN21zUG45WDBsejFfNG9YTmV1ZER3eF9sMFFBbDBtLUZwTDlhcEczTDFWS0NZalVlbldRWlN2LWYxUFJtZ084ajY0?oc=5",
+   "link": "https://news.google.com/rss/articles/CBMijwFBVV95cUxOdW5nT1huODJhU0IzMEZiMjRKVGpQamFoRnpXS1dXNmFhdmhRX29Oek5lOGRGNE1SWTk3c2VSb09FR0NZVUZ2N3RadGJQdTUxQWREYnNnTjZ4N0dkNG1Vcl8wN0dEdGlucmdmeFU0S0lQRU9ZV0djUHhnUXkzdUVJN05NX0ZWdmVYc2MteFo5VQ?oc=5",
    "src": "grafa.com",
-   "pub": "2026-12-29T17:13+09:00",
+   "pub": "2026-12-29T17:21+09:00",
    "tickers": []
   },
   {
@@ -421,8 +435,8 @@
    "tier": "major",
    "kind": "편입",
    "title": "Flex Set to Join S&P 500; IonQ to Join S&P MidCap 400; Others to Join S&P SmallCap 600",
-   "link": "https://news.google.com/rss/articles/CBMi3gFBVV95cUxOYVowekNSU1ZVaWY1ejlhSGN6QWhhVHFyME55WGRCd2t1aVRPVTE4cEdDU0ExalNxdFZMZjZpWV8tUEFjZzdWTEkzSHVVSTd4RmlJdmJ0WGRrQ2JMbHNLeUFCWURSVkkxeEZzNnJhNG44NXlzblRjbXpRNWpYWEl5MHRWS3ROZ05ITGhfdjVoX0JaN0RQNXJVTlhJM0E5aUhPMF9jVmVCbnk0QXVBYWk2bjBKdEtFWmxkM3pQekg0NlVMd2JYcWlibU1Fd2VBOE9lZERCZ01RSVZOd05ValE?oc=5",
-   "src": "TradingView",
+   "link": "https://news.google.com/rss/articles/CBMiigFBVV95cUxPU29JY2c3VWg4WWRTZm5MUW1mUGcyeEdsUUE1ZHVVWEREYVNRaHUzd0xTNlVQXzlzeDZSQWZtU0FOWnNscDI0RDIwcWh0al9kRGpyMmgwV3MxenE1MDNxalNFdzVlOW1VTDFXeXZrWUhqU1Y1c1Vsbl9oUkFfWThET2Q3QUJZQjB2Y2c?oc=5",
+   "src": "Quantisnow",
    "pub": "2026-12-29T07:54+09:00",
    "tickers": []
   },
@@ -1990,26 +2004,32 @@
     "what"
    ],
    "pub": "2026-12-31T13:17+09:00"
+  },
+  {
+   "id": "ix:3ea60d4c0081",
+   "index": "S&P 500",
+   "sig": [],
+   "pub": "2026-12-31T22:54+09:00"
   }
  ],
  "status": {
-  "at": "2027-01-01T13:28+09:00",
+  "at": "2027-01-01T22:09+09:00",
   "ok": true,
-  "raw": 294,
+  "raw": 296,
   "calls": {
-   "google": 11,
+   "google": 12,
    "PR Newswire": 1,
    "GlobeNewswire": 1
   },
   "src": {
    "gn:\"set to join S&P 500\"": 16,
-   "gn:\"S&P 500\" index changes": 44,
-   "gn:\"join the S&P 500\"": 22,
-   "gn:\"Nasdaq-100\" annual reconstitution": 6,
-   "gn:\"added to the Nasdaq-100\"": 8,
+   "gn:\"S&P 500\" index changes": 48,
+   "gn:\"join the S&P 500\"": 21,
+   "gn:\"Nasdaq-100\" annual reconstitution": 5,
+   "gn:\"added to the Nasdaq-100\"": 9,
    "gn:\"join the Nasdaq-100\"": 10,
    "gn:\"Dow Jones Industrial Average\" change join replace": 7,
-   "gn:Russell reconstitution": 10,
+   "gn:Russell reconstitution": 9,
    "gn:\"S&P MidCap 400\" \"S&P SmallCap 600\" join": 27,
    "gn:\"S&P Dow Jones Indices\" site:prnewswire.com": 4,
    "gn:Nasdaq-100 site:globenewswire.com": 100,

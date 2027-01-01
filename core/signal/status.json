@@ -1,105 +1,7 @@
 {
  "about": "신호줄 감시(서버 signal-watch) 편지 상태 — core/signal/README.md",
- "updated": "2027-01-01T18:13:49+09:00",
+ "updated": "2027-01-01T22:27:14+09:00",
  "letters": {
-  "core/signal/hq/inbox/20261231-1537-안끝남-command-pickup.md": {
-   "app": "hq",
-   "status": "fired",
-   "at": "2026-12-31T18:11:07+09:00",
-   "url": "https://claude.ai/code/cse_01AmPJk7cPKzkt2RD4Wb5Xsx"
-  },
-  "core/signal/game/inbox/20261231-1511-b-우르릉-시험용주소-못올림.md": {
-   "app": "game",
-   "status": "no-route",
-   "at": "2026-12-31T18:16:51+09:00"
-  },
-  "core/signal/hq/inbox/20261231-1152-b-결과.md": {
-   "app": "hq",
-   "status": "fired",
-   "at": "2026-12-31T18:16:51+09:00",
-   "again": "2026-12-31T19:20:21+09:00",
-   "url": "https://claude.ai/code/cse_01AmPJk6wch4uTqAwo4CVDG3"
-  },
-  "core/signal/hq/inbox/20261231-1235-b-결과.md": {
-   "app": "hq",
-   "status": "fired",
-   "at": "2026-12-31T18:16:51+09:00",
-   "again": "2027-01-01T00:01:21+09:00",
-   "not_before": "2026-12-31T18:21:51+09:00",
-   "note": "5분 간격"
-  },
-  "core/signal/hq/inbox/20261231-1351-b-결과.md": {
-   "app": "hq",
-   "status": "fired",
-   "at": "2026-12-31T18:16:51+09:00",
-   "again": "2027-01-01T00:01:21+09:00",
-   "not_before": "2026-12-31T18:21:51+09:00",
-   "note": "5분 간격"
-  },
-  "core/signal/hq/inbox/20261231-1409-b-결과.md": {
-   "app": "hq",
-   "status": "fired",
-   "at": "2026-12-31T18:16:51+09:00",
-   "again": "2027-01-01T00:01:21+09:00",
-   "not_before": "2026-12-31T18:21:51+09:00",
-   "note": "5분 간격"
-  },
-  "core/signal/hq/inbox/20261231-1457-b-결과.md": {
-   "app": "hq",
-   "status": "fired",
-   "at": "2026-12-31T18:16:51+09:00",
-   "again": "2027-01-01T00:01:21+09:00",
-   "not_before": "2026-12-31T18:21:51+09:00",
-   "note": "5분 간격"
-  },
-  "core/signal/hq/inbox/20261231-1511-b-결과.md": {
-   "app": "hq",
-   "status": "fired",
-   "at": "2026-12-31T18:16:51+09:00",
-   "again": "2027-01-01T00:01:21+09:00",
-   "not_before": "2026-12-31T18:21:51+09:00",
-   "note": "5분 간격"
-  },
-  "core/signal/hq/inbox/20261231-1518-b-결과.md": {
-   "app": "hq",
-   "status": "fired",
-   "at": "2026-12-31T18:16:51+09:00",
-   "again": "2027-01-01T00:01:21+09:00",
-   "not_before": "2026-12-31T18:21:51+09:00",
-   "note": "5분 간격"
-  },
-  "core/signal/hq/inbox/20261231-1544-b-결과.md": {
-   "app": "hq",
-   "status": "fired",
-   "at": "2026-12-31T18:16:51+09:00",
-   "again": "2027-01-01T00:01:21+09:00",
-   "not_before": "2026-12-31T18:21:51+09:00",
-   "note": "5분 간격"
-  },
-  "core/signal/hq/inbox/20261231-1554-b-결과.md": {
-   "app": "hq",
-   "status": "fired",
-   "at": "2026-12-31T18:16:51+09:00",
-   "again": "2027-01-01T00:01:21+09:00",
-   "not_before": "2026-12-31T18:21:51+09:00",
-   "note": "5분 간격"
-  },
-  "core/signal/hq/inbox/20261231-1612-b-결과.md": {
-   "app": "hq",
-   "status": "fired",
-   "at": "2026-12-31T18:16:51+09:00",
-   "again": "2027-01-01T00:01:21+09:00",
-   "not_before": "2026-12-31T18:21:51+09:00",
-   "note": "5분 간격"
-  },
-  "core/signal/hq/inbox/20261231-1623-b-결과.md": {
-   "app": "hq",
-   "status": "fired",
-   "at": "2026-12-31T18:16:51+09:00",
-   "again": "2027-01-01T00:01:21+09:00",
-   "not_before": "2026-12-31T18:21:51+09:00",
-   "note": "5분 간격"
-  },
   "core/signal/hq/inbox/20261231-1722-b-결과.md": {
    "app": "hq",
    "status": "fired",
@@ -527,7 +429,95 @@
    "app": "hq",
    "status": "fired",
    "at": "2027-01-01T18:13:49+09:00",
+   "again": "2027-01-01T19:17:22+09:00",
    "url": "https://claude.ai/code/cse_01AmPJk8GHdCGwtbiFKfCVoP"
+  },
+  "core/signal/hq/inbox/20270101-1620-안끝남-twin.md": {
+   "app": "hq",
+   "status": "fired",
+   "at": "2027-01-01T18:59:41+09:00",
+   "url": "https://claude.ai/code/cse_01AmPJk5f8yAcgUPcaq8a32S"
+  },
+  "core/b/inbox/20270101-1920-A한도-twin.md": {
+   "app": "b",
+   "status": "fired",
+   "at": "2027-01-01T19:44:19+09:00",
+   "note": "Actions 예비 신호선이 먼저 깨움"
+  },
+  "core/b/inbox/20270101-1937-A한도-command-pickup.md": {
+   "app": "b",
+   "status": "fired",
+   "at": "2027-01-01T19:46:19+09:00",
+   "url": "https://claude.ai/code/cse_01AmPJk61gFVjWS5U4r489nC"
+  },
+  "core/signal/hq/inbox/20270101-1717-안끝남-command-pickup.md": {
+   "app": "hq",
+   "status": "deferred",
+   "at": "2027-01-01T19:52:09+09:00",
+   "not_before": "2027-01-02T00:05:00+09:00",
+   "note": "하루 상한 40"
+  },
+  "core/b/inbox/20270101-2003-a-takeover-안전망.md": {
+   "app": "b",
+   "status": "deferred",
+   "at": "2027-01-01T20:06:01+09:00",
+   "not_before": "2027-01-02T00:05:00+09:00",
+   "note": "하루 상한 40"
+  },
+  "core/signal/hq/inbox/20270101-2020-감시-외부자리-일감통로.md": {
+   "app": "hq",
+   "status": "deferred",
+   "at": "2027-01-01T20:21:39+09:00",
+   "not_before": "2027-01-02T00:05:00+09:00",
+   "note": "하루 상한 40"
+  },
+  "core/b/inbox/20270101-2045-a-takeover-안전망.md": {
+   "app": "b",
+   "status": "deferred",
+   "at": "2027-01-01T20:46:34+09:00",
+   "not_before": "2027-01-02T00:05:00+09:00",
+   "note": "하루 상한 40"
+  },
+  "core/b/inbox/20270101-2117-A한도-order-exec.md": {
+   "app": "b",
+   "status": "deferred",
+   "at": "2027-01-01T21:26:28+09:00",
+   "not_before": "2027-01-02T00:05:00+09:00",
+   "note": "하루 상한 40"
+  },
+  "core/b/inbox/20270101-2141-A한도-gmail-daily.md": {
+   "app": "b",
+   "status": "deferred",
+   "at": "2027-01-01T21:50:11+09:00",
+   "not_before": "2027-01-02T00:05:00+09:00",
+   "note": "하루 상한 40"
+  },
+  "core/signal/hq/inbox/20270101-1920-안끝남-twin.md": {
+   "app": "hq",
+   "status": "fired",
+   "at": "2027-01-01T21:58:51+09:00",
+   "note": "Actions 예비 신호선이 먼저 깨움"
+  },
+  "core/b/inbox/20270101-2157-A한도-command-pickup.md": {
+   "app": "b",
+   "status": "deferred",
+   "at": "2027-01-01T21:59:46+09:00",
+   "not_before": "2027-01-02T00:05:00+09:00",
+   "note": "하루 상한 40"
+  },
+  "core/signal/hq/inbox/20270101-1937-안끝남-command-pickup.md": {
+   "app": "hq",
+   "status": "deferred",
+   "at": "2027-01-01T22:12:13+09:00",
+   "not_before": "2027-01-02T00:05:00+09:00",
+   "note": "하루 상한 40"
+  },
+  "core/b/inbox/20270101-2220-A한도-twin.md": {
+   "app": "b",
+   "status": "deferred",
+   "at": "2027-01-01T22:27:14+09:00",
+   "not_before": "2027-01-02T00:05:00+09:00",
+   "note": "하루 상한 40"
   }
  }
 }
