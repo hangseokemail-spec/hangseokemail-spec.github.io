@@ -9974,19 +9974,19 @@
   },
   {
    "name": "disk-survey-1203",
-   "once": "2027-01-01T14:20",
+   "once": "2027-01-01T14:55",
    "once_until": "2027-01-01T17:30",
    "lane": "signal",
    "repo": "hangseokemail-spec.github.io",
    "cmd": [
-    "python3 core/runner/disk.py dedupe > core/ops/disk_dedupe.txt; df -h / | tail -1 >> core/ops/disk_dedupe.txt",
-    "python3 core/runner/disk.py survey --out core/ops/disk_survey.json"
+    "python3 core/runner/disk.py peek --out core/ops/disk_now.json"
    ],
    "timeout_min": 20,
    "nice": 15,
    "commit": {
     "paths": [
      "core/ops/disk_dedupe.txt",
+     "core/ops/disk_now.json",
      "core/ops/disk_survey_before.json",
      "core/ops/disk_survey.json",
      "core/ops/disk.json"
