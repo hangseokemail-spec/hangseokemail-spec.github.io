@@ -50,7 +50,8 @@ def edition(d):
     """판의 짜임에서 보이는 것"""
     out, L = [], d.get('articles') or []
     week = day.fill(dt.date.fromisoformat(d['date']))   # 1/2 06:46 석스님: 미국 장이 쉰 다음 날은 Seoks Weekly, 다른 탭 없이 두세 편
-    if week != bool(d.get('week')) or week and d.get('week') != 1:
+    flag = d.get('week', 0)   # 빈 객체나 true를 파이썬과 화면이 다르게 읽는다. 0이나 1만 받는다
+    if type(flag) is not int or flag != int(week):
         out.append((30, 1, f"{d['date']}은 {'Seoks Weekly' if week else 'Seoks Daily'}인 날", 'week 표시를 day.py에 맞춘다(python3 core/daily/day.py <날짜> --fix <판.json>)'))
     if week and any(k in d for k in ('ind', 'flow', 'res')):   # 빈 칸도 화면은 탭으로 연다
         out.append((30, 1, 'Seoks Weekly에 다른 탭이 남음', '경제 지표, 유동성과 심리, 리서치를 뺀다'))

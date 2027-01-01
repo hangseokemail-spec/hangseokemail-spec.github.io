@@ -38,11 +38,15 @@ def one(d, day):
     # 파일 이름과 안쪽 날짜가 다르거나 모양이 깨진 호는 목록에도 읽기에도 내지 않는다
     if not isinstance(ed, dict) or ed.get('date') != day:
         return None
-    arts, ind = ed.get('articles'), ed.get('ind') or {}
-    if not isinstance(arts, list) or not arts or not all(isinstance(a, dict) and isinstance(a.get('h'), str) for a in arts) or not isinstance(ind, dict):
+    arts, ind = ed.get('articles'), ed.get('ind')
+    if not isinstance(arts, list) or not arts or not all(isinstance(a, dict) and isinstance(a.get('h'), str) for a in arts):
         return None
-    for c in ind.get('cards') or []:   # 화면에 쓰지 않는 셈 자료
-        c.pop('stat', None)
+    if ind is not None:
+        cards = ind.get('cards') if isinstance(ind, dict) else None
+        if not isinstance(cards, list) or not all(isinstance(c, dict) for c in cards):
+            return None
+        for c in cards:   # 화면에 쓰지 않는 셈 자료
+            c.pop('stat', None)
     return ed
 
 
@@ -63,14 +67,20 @@ def issues(d):
     return out
 
 
-def previous(d):
-    """지난 호 목록. 지금 걸려 있는 호는 뺀다"""
+def now(d):
     try:
         with open(os.path.join(d, 'latest.json'), encoding='utf-8') as f:
-            now = json.load(f).get('date')
+            return json.load(f).get('date')
     except (OSError, ValueError, AttributeError):
-        now = None
-    return [x for x in issues(d) if x['date'] != now]
+        return None
+
+
+def previous(d, day=None):
+    """지난 호 목록, 날짜를 주면 그 호. 지금 걸려 있는 호는 지난 호가 아니다"""
+    at = now(d)
+    if day:
+        return None if day == at else one(d, day)
+    return [x for x in issues(d) if x['date'] != at]
 
 
 def selftest():
@@ -87,7 +97,10 @@ def selftest():
             with open(os.path.join(d, 'past', day + '.json'), 'w') as f:
                 json.dump({'date': 20270104, 'articles': [{'h': 'x'}]}, f)
             assert one(d, day) is None
-        assert [x['date'] for x in previous(d)] == ['2027-01-01']
+        assert [x['date'] for x in previous(d)] == ['2027-01-01'] and previous(d, '2027-01-02') is None and previous(d, '2027-01-01')
+        with open(os.path.join(d, 'past', '2027-01-04.json'), 'w') as f:
+            json.dump({'date': '2027-01-04', 'articles': [{'h': 'x'}], 'ind': {'cards': {}}}, f)
+        assert one(d, '2027-01-04') is None
         assert [(x['date'], x['week'], x['h']) for x in issues(d)] == [('2027-01-02', True, ['2027-01-02']), ('2027-01-01', False, ['2027-01-01'])]
         assert 'stat' not in one(d, '2027-01-01')['ind']['cards'][0]
         assert one(d, '../latest') is None and one(d, '2027-01-01\n') is None and one(d, '2026-12-31') is None

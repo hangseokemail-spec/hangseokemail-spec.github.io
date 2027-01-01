@@ -116,7 +116,8 @@ const said = id => { const s = SAY[id] || { ok: false, fix: [] }, a = id[0] === 
   return `<h2>${s.fix.length ? '고쳐서 다시 보여 드립니다' : a ? s.ok ? '올리기로 하셨습니다' : s.again ? '고친 글을 올릴까요?' : '이 글을 올릴까요?' : '고칠 곳이 있나요?'}</h2>${a && (s.ok || s.fix.length) ? `<p class="how">${s.ok ? '홈페이지에 나가기 전까지 취소할 수 있습니다.' : '고친 글을 보시고 「올리기」를 누르셔야 올립니다.'}</p>` : ''}${s.fix.length ? `<ul>${s.fix.map(t => `<li>${e(t)}</li>`).join('')}</ul>` : ''}
   <div class="do">${a && !s.fix.length ? `<button type="button" class="${s.ok ? '' : 'go'}" data-op="${s.ok ? 'undo' : 'ok'}">${s.ok ? '올리기 취소' : '올리기'}</button>` : ''}<button type="button" data-op="open">${s.fix.length ? '고칠 곳 더 적기' : '고칠 곳 적기'}</button></div>
   <form ${old ? '' : 'hidden'}><label for="fix-${id}">고칠 곳</label><textarea id="fix-${id}" rows="4" maxlength="3000">${e(old)}</textarea><button class="go">보내기</button></form><p class="told" role="status"></p>`; };
-async function tell(box, op, text) {
+let writing = 0, sends = 0; const write = f => async (...a) => { writing++; sends++; try { return await f(...a); } finally { writing--; } };   // 답이나 공개를 보내는 동안과 그 앞에 시작한 새로 받기는 버린다
+const tell = write(async (box, op, text) => {
   const sent = D;
   const id = box.dataset.id, B = [...box.querySelectorAll('button')], say = (t, bad) => { const p = box.querySelector('.told'); p.textContent = t; p.classList.toggle('bad', !!bad); }; if (box._t > Date.now()) return; B.forEach(b => { b.disabled = true; }); say('보내는 중입니다.');
   let r, j; if (window.DAILY) { const s = SAY[id] ||= { ok: false, fix: [] }; if (op === 'fix') { s.fix.push(text); s.ok = false; } else s.ok = op === 'ok'; r = { ok: true }; j = { say: SAY }; }   // 시안에서는 보내지 않고 모양만
@@ -124,17 +125,17 @@ async function tell(box, op, text) {
   if (D !== sent || OLD) return;   // 보내는 사이 다른 호를 열었으면 그 화면을 건드리지 않는다
   if (r?.ok && j?.say) { SAY = j.say; if (op === 'fix') keep.set(id, ''); box.toggleAttribute('data-ok', !!SAY[id]?.ok); box.innerHTML = said(id); box._t = Date.now() + 700; box.querySelector('.told').textContent = op === 'fix' ? '받았습니다.' : keep.get(id) ? '적으신 고칠 곳은 아직 보내지 않았습니다.' : ''; return; }   // 두 번 연달아 눌러도 바로 취소되지 않게
   B.forEach(b => { b.disabled = false; }); say(r?.status === 401 ? '전하지 못했습니다. 화면을 새로 열어 비밀번호를 넣어 주세요. 적으신 글은 이 기기에 남아 있습니다.' : r?.status === 400 && j?.error ? j.error : { ok: '아직 올리기로 되지 않았습니다. 다시 눌러 주세요.', undo: '아직 취소되지 않았습니다. 다시 눌러 주세요.' }[op] || '아직 보내지 못했습니다. 적으신 글은 이 기기에 남아 있습니다. 다시 눌러 주세요.', true);
-}
+});
 
 /* 새 호는 석스님께 먼저(1/1 "비공개 판으로 내게 먼저 보여줘"). 이 칸은 잠금이 풀린 기기에만 나온다 */
 function pub(msg) { const b = $('#pub'); b.hidden = OLD || OPEN === null; if (b.hidden) return;
   b.innerHTML = !SAY ? '<a href="#login">새 호 먼저 보기</a>' : `<button type="button" class="${OPEN ? '' : 'go'}">${msg || (OPEN ? '공개 되돌리기' : '공개하기')}</button>`; }
-$('#pub').addEventListener('click', async v => { const b = v.target.closest('button'); if (!b || b.disabled) return; b.disabled = true; const op = OPEN ? 'shut' : 'open', sent = D; let r, j;
+$('#pub').addEventListener('click', write(async v => { const b = v.target.closest('button'); if (!b || b.disabled) return; b.disabled = true; const op = OPEN ? 'shut' : 'open', sent = D; let r, j;
   if (window.DAILY) { r = { ok: true }; j = { open: !OPEN }; }   // 시안에서는 보내지 않고 모양만
   else try { r = await fetch('/api/radar/daily/say', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ date: D.date, id: 'ed', op }), signal: AbortSignal.timeout(20000) }); j = await r.json(); } catch { /* 아래에서 알린다 */ }
   if (D !== sent || OLD) return;
   if (r?.ok && typeof j?.open === 'boolean') { OPEN = j.open; pub(); const n = $('#pub button'); n.disabled = true; setTimeout(() => { n.disabled = false; }, 700); return; }   // 두 번 연달아 눌러도 바로 되돌아가지 않게
-  pub(r?.status === 401 ? '비밀번호 다시 넣기' : r?.status === 400 && j?.error ? '새 호가 나옴, 다시 열기' : '안 됐습니다. 다시 누르기'); });
+  pub(r?.status === 401 ? '비밀번호 다시 넣기' : r?.status === 400 && j?.error ? '새 호가 나옴, 다시 열기' : '안 됐습니다. 다시 누르기'); }));
 
 /* 글마다 제 색: 기사 c1~c3, 리서치 cr */
 const tint = (k, i) => k === 'r' ? 'cr' : 'c' + (i + 1);
@@ -231,7 +232,7 @@ let held = null;   // 시안에서 지난 호를 보는 동안 새 호의 답을
 $('#past').addEventListener('click', v => { const b = v.target.closest('button'), a = v.target.closest('a[data-d]'); if (b) return past(b); if (!a || !window.DAILY) return; v.preventDefault(); const d = a.dataset.d, o = d ? window.DAILY_PAST.find(x => x.date === d) : NEW; if (!o) return;
   if (d && !OLD) { held = [SAY, OPEN]; SAY = OPEN = null; } else if (!d && OLD) [SAY, OPEN] = held;
   OLD = !!d; shut(); at = null; if (location.hash && location.hash !== '#front') history.replaceState(null, '', '#front'); show(o); });
-document.addEventListener('click', v => { if (pane.hidden || v.target.closest('#past')) return; v.preventDefault(); v.stopPropagation(); shut(); }, true); document.addEventListener('keydown', v => { if (v.key === 'Escape') shut(); }); addEventListener('hashchange', shut);
+document.addEventListener('click', v => { if (pane.hidden || v.target.closest('#pane, #past button')) return; v.preventDefault(); v.stopPropagation(); shut(); }, true); document.addEventListener('keydown', v => { if (v.key === 'Escape') shut(); }); addEventListener('hashchange', shut);
 const door = window.SeoksDoor.keep({ open: () => load(), paint(s, say, busy) {
   $('#app').hidden = true; $('#gate').hidden = false; $('#gate label').hidden = $('#pw').hidden = !!busy; $('#pw').required = !busy;
   $('#how').innerHTML = busy; $('#how').hidden = !busy; $('#gate button').textContent = busy ? '지금 다시 열기' : '열기'; $('#gmsg').textContent = say;
@@ -256,6 +257,6 @@ $('#gate').addEventListener('submit', async x => { x.preventDefault(); const b =
 addEventListener('hashchange', () => location.hash === '#login' && !SAY && D ? door.at('lock') : ($('#app').hidden && D && ($('#gate').hidden = true, $('#app').hidden = false), go()));
 load();
 /* 열어 둔 채 다음 날이 되면 새 판을 저절로 받는다 */
-const busy = () => !!$('.say form:not([hidden])') || !!$('.say textarea')?.value;   // 고칠 곳을 적는 중에는 판을 바꾸지 않는다
-document.addEventListener('visibilitychange', async () => { if (document.hidden || !D || OLD || window.DAILY || busy() || !$('#gate').hidden) return; const was0 = D; try { const r = await fetch('/api/radar/daily', { cache: 'no-store' }); if (!r.ok) return; const j = await r.json(); if (!j?.daily || D !== was0 || OLD || busy() || !$('#gate').hidden) return; const say = j.say || (j.mine ? {} : null), open = j.open ?? null; if (JSON.stringify([j.daily, say, open]) === JSON.stringify([D, SAY, OPEN])) return; if (j.daily.date !== D.date) at = null; SAY = say; OPEN = open; NEW = j.daily; show(NEW); } catch { /* 다음에 볼 때 다시 */ } });
+const busy = () => writing > 0 || !!$('.say form:not([hidden])') || !!$('.say textarea')?.value;   // 고칠 곳을 적는 중에는 판을 바꾸지 않는다
+document.addEventListener('visibilitychange', async () => { if (document.hidden || !D || OLD || window.DAILY || busy() || !$('#gate').hidden) return; const was0 = D, sends0 = sends; try { const r = await fetch('/api/radar/daily', { cache: 'no-store' }); if (!r.ok) return; const j = await r.json(); if (!j?.daily || D !== was0 || sends !== sends0 || OLD || busy() || !$('#gate').hidden) return; const say = j.say || (j.mine ? {} : null), open = j.open ?? null; if (JSON.stringify([j.daily, say, open]) === JSON.stringify([D, SAY, OPEN])) return; if (j.daily.date !== D.date) at = null; SAY = say; OPEN = open; NEW = j.daily; show(NEW); } catch { /* 다음에 볼 때 다시 */ } });
 })();

@@ -1768,7 +1768,7 @@ def serve(store, port, allow_origin, gate=None, vault=None):
                 try:
                     if not pm[1]:
                         return self._send(200, {'ok': True, 'issues': PAST.previous(os.path.join(store.L, 'daily'))})
-                    ed = PAST.one(os.path.join(store.L, 'daily'), pm[1])
+                    ed = PAST.previous(os.path.join(store.L, 'daily'), pm[1])
                     return self._send(200, {'ok': True, 'daily': ed}) if ed else self._send(404, {'ok': False, 'error': '그 날짜의 호가 없음'})
                 except (OSError, ValueError, AttributeError):
                     return self._send(503, {'ok': False, 'error': '지난 호를 읽지 못함'})
