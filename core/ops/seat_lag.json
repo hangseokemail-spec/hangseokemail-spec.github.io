@@ -1,86 +1,64 @@
 {
- "at": "2027-01-01T23:20+09:00",
+ "at": "2027-01-01T23:30+09:00",
  "state": "고장",
  "warn_min": 30,
  "alarm_min": 45,
- "waiting": 11,
+ "waiting": 7,
  "late": [
-  {
-   "job": "firm-promises",
-   "why": "cron",
-   "since": "2027-01-01T21:20+09:00",
-   "min": 120
-  },
-  {
-   "job": "firm-think",
-   "why": "cron",
-   "since": "2027-01-01T21:20+09:00",
-   "min": 120
-  },
-  {
-   "job": "firm-fill",
-   "why": "cron",
-   "since": "2027-01-01T21:20+09:00",
-   "min": 120
-  },
   {
    "job": "analyst-score",
    "why": "cron",
    "since": "2027-01-01T21:20+09:00",
-   "min": 120
+   "min": 130
   },
   {
    "job": "report-global",
    "why": "cron",
    "since": "2027-01-01T21:20+09:00",
-   "min": 120
+   "min": 130
   },
   {
    "job": "radar-yf",
    "why": "cron",
    "since": "2027-01-01T21:20+09:00",
-   "min": 120
+   "min": 130
   },
   {
    "job": "etf-us-changes",
    "why": "cron",
    "since": "2027-01-01T21:20+09:00",
-   "min": 120
+   "min": 130
   },
   {
    "job": "top100-call-key",
    "why": "after",
    "since": "2027-01-01T22:23+09:00",
-   "min": 57
+   "min": 66
   }
  ],
  "queue": [
-  "firm-promises",
-  "firm-think",
-  "firm-fill",
   "analyst-score",
   "report-global",
   "radar-yf",
   "etf-us-changes",
   "top100-call-key",
-  "wealth-acct",
-  "wealth-acct-ai",
-  "agent-tasks"
+  "agent-tasks",
+  "wealth-acct"
  ],
  "running": [
   {
-   "job": "wealth-acct-ai",
-   "since": "2027-01-01T23:15+09:00",
+   "job": "daily-ask",
+   "since": "2027-01-01T23:25+09:00",
    "min": 4
   },
   {
-   "job": "daily-ask",
-   "since": "2027-01-01T23:17+09:00",
-   "min": 2
+   "job": "pair-review",
+   "since": "2027-01-01T23:30+09:00",
+   "min": 0
   },
   {
    "job": "seat-lag",
-   "since": "2027-01-01T23:20+09:00",
+   "since": "2027-01-01T23:30+09:00",
    "min": 0
   }
  ],
@@ -90,7 +68,7 @@
   "repo-hangseokemail-spec.github.io@main+watch",
   "repo-news-data@main",
   "repo-seoks-ledger@main+dask",
-  "repo-seoks-ledger@main+wai",
+  "repo-seoks-ledger@main+spair",
   "server"
  ],
  "letter_at": "2027-01-01T21:51+09:00"
