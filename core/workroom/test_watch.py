@@ -97,6 +97,17 @@ def test_rise():
         assert open(out).read() == 'loop --cloud --alone'
 
 
+def test_only():
+    import tempfile
+    from unittest import mock
+    with tempfile.TemporaryDirectory() as d, mock.patch.object(watch, 'stamp', lambda: d + '/s'):
+        a = watch.only()
+        assert a and not watch.only()
+        if hasattr(a, 'close'):
+            a.close()
+            assert watch.only()
+
+
 def test_cloud():
     c = watch.Cloud()
     os.environ['CLAUDE_CODE_REMOTE_SESSION_ID'] = 'cse_01TESTabcdefgh'
