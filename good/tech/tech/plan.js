@@ -107,7 +107,9 @@
   }
   let T1 = null, T2 = null;   // TOP100에 분석이 있는 회사. 새 쪽이 있으면 그쪽, 없으면 앞선 보고서
   const top = t => T1?.has(t) ? `/top100/c/${encodeURIComponent(t)}.html` : T2?.has(t) ? `/top100/?all#co-${encodeURIComponent(t.toLowerCase())}` : '';
-  const link = () => { const a = $('.tl'); if (!a || !now) return; const h = top(now); a.hidden = !h; if (h) a.href = h };
+  const link = () => { const a = $('.tl'); if (!a || !now) return; const h = top(now); a.hidden = !h; if (h) a.href = h; daily(a) };
+  // 그 옆에 Seoks Daily가 이 회사를 다룬 글(풀에서 읽음). 답과 값에는 쓰지 않는다
+  const daily = a => { let b = $('.td'); if (!b) { b = document.createElement('button'); b.type = 'button'; b.className = 'tl td'; b.hidden = true; b.style.cssText = 'border:0;background:none;padding:0;font:inherit;font-weight:700;line-height:44px;cursor:pointer'; a.after(b) } if (b.dataset.t !== now) { b.dataset.t = now; window.fromDaily?.(now, b, by?.get(now)?.ko) } };
   const names = u => fetch(u).then(r => r.ok ? r.json() : null).then(j => new Set(Array.isArray(j) ? j.map(v => v.t || v) : Object.keys(j || {}))).catch(() => null);
   Promise.all([names('/top100/c/list.json'), names('/top100/data/reports.json')]).then(r => { [T1, T2] = r; link() });
   let view = 'case';
