@@ -21,5 +21,10 @@ F.clear(); F.update({str(i): [t] for i in range(40)}); assert m._slow_down('z') 
 F.clear()
 assert [bool(m._slow_down(dev)) for _ in range(10)] == [False] * 8 + [True] * 2; m._passed(dev); assert not m._slow_down(dev)
 assert len({m._token() for _ in range(9)}) > 5
+S = []
+h = H(tok); h._send = lambda code, *a: S.append(code); m._authed = lambda x: True; m._pw_ok = lambda pw, g: pw == 'ok'; m._gate = lambda: {'h': 'x'}
+for old, new in [('ok', 'short')] * 20 + [('no', 'long-enough')]:
+    m._slow_down(dev); m._change_pw(h, dev, old, new)
+assert S == [400] * 20 + [403] and len(F[dev]) == 1
 assert '5분' in m._wait_msg(300) and '2시간' in m._wait_msg(7200)
 print('통과')

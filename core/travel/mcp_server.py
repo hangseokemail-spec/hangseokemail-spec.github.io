@@ -1297,10 +1297,12 @@ def _body(handler, cap):
 def _change_pw(handler, who, old, new):
     g = _gate()
     if not g:
+        _passed(who)   # 틀린 것이 아님
         handler._send(503, {'error': 'no_gate', 'message': '비밀번호 기록이 서버에 아직 없습니다.'}); return True
     if not (_authed(handler) and _pw_ok(old, g)):
         handler._send(403, {'error': 'wrong', 'message': '지금 비밀번호가 맞지 않습니다.'}); return True
     if len(new) < NEW_PW_MIN:
+        _passed(who)
         handler._send(400, {'error': 'short', 'message': '여덟 자 이상으로 정해 주세요.'}); return True
     salt = secrets.token_bytes(16)
     it = 150000
@@ -1334,7 +1336,10 @@ def app_write(handler, method, path):
         except ValueError:
             pw = ''
         g = _gate()
-        if not g or not pw or not _pw_ok(pw, g):
+        if not g:
+            _passed(who)
+            handler._send(503, {'error': 'no_gate', 'message': '비밀번호 기록을 읽지 못했습니다. 잠시 뒤 다시 해 주세요.'}); return True
+        if not pw or not _pw_ok(pw, g):
             handler._send(403, {'error': 'wrong', 'message': '비밀번호가 맞지 않습니다.'}); return True
         _passed(who)
         b = json.dumps({'ok': True}).encode()
