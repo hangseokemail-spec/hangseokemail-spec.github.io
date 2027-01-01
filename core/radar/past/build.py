@@ -307,6 +307,16 @@ def pending(led, only=None):
     return [d for _, d in sorted(out, key=lambda x: x[0], reverse=True)]
 
 
+def neon(text, minutes=15):
+    """네온에게 묻기. 서버의 agy는 경로에 없고 열쇠고리를 함께 띄워야 해서, 서버에서 쓰는 길(core/agents/tasks/run.py)로 바로 부른다"""
+    sys.path.insert(0, os.path.join(HUB, 'core/agents/tasks'))
+    import run as R
+    r = R.run_gemini_cli(text, 'json', minutes * 60, R.gemini_model({'model': 'neon'}))
+    if not isinstance(r.get('data'), dict):
+        raise RuntimeError('네온 답 없음: ' + str(r.get('error'))[:200])
+    return r['data'], r['model']
+
+
 def write(a):
     sys.path.insert(0, os.path.join(a.ledger, 'future', 'firm'))
     import promises as P
@@ -315,6 +325,7 @@ def write(a):
         f, t = d['flows'][0], d['t']
         src, tab = materials(d, f, a.ledger), table(d, f)
         text = f"일감: 이 회사의 이번 실적과 닮은 과거를 견주어 짧은 분석을 쓴다. 미국 주식에 투자하는 사람이 읽는다.\n{RULES}\n\n답은 JSON 하나:\n{SHAPE}\n\n{tab}\n\n" + '\n\n'.join(f'[{k}]\n{v}' for k, v in src.items())
+        off = False
         try:
             r, bad, by = None, None, None
             for turn in 'abc':
@@ -322,21 +333,25 @@ def write(a):
                 r, by = ask('gpt', f"past-{t.lower()}-{d['now']['end'].replace('-', '')}-{turn}", text + more)
                 bad = faults(r, d, f, src, tab)
                 if not bad:
-                    c, by2 = ask('gemini', f"past-{t.lower()}-{d['now']['end'].replace('-', '')}-{turn}-n", CHECK + f"\n\n[쓴 글]\n{json.dumps(r, ensure_ascii=False)}\n\n{tab}\n\n" + '\n\n'.join(f'[{k}]\n{v}' for k, v in src.items()))
+                    c, by2 = neon(CHECK + f"\n\n[쓴 글]\n{json.dumps(r, ensure_ascii=False)}\n\n{tab}\n\n" + '\n\n'.join(f'[{k}]\n{v}' for k, v in src.items()))
                     bad = [] if c.get('ok') is True else ['확인한 AI: ' + str(c.get('problem'))]
                 if not bad:
                     break
             if bad:
                 raise RuntimeError('막힘: ' + '; '.join(bad[:4]))
             d['said'].append({'now': d['now']['end'], 'rule': f['rule'], 'start': f['from'], 'for': f['for'], 'v': V, 'on': D.date.today().isoformat(), **{k: r[k] for k in ('head', 'cases', 'diff', 'so', 'watch', 'lean')}, 'by': by, 'ok': by2})
-            d.pop('held', None)
+            d.pop('held', None), d.pop('held_why', None)
             print(t, r['head'], flush=True)
         except (RuntimeError, KeyError, AttributeError, TypeError) as e:
             fail += 1
-            d['held'] = [d['now']['end'], V]
-            d['held_why'] = str(e)[:400]
+            d['held_why'], off = str(e)[:400], '답 없음' in str(e)
+            d.pop('held', None)
+            if not off:      # 글이 막힌 것만 다음 분기까지 쉰다. AI가 안 불린 것은 다음 회차에 다시
+                d['held'] = [d['now']['end'], V]
             print(t, '못 함:', str(e)[:400], flush=True)
         save(os.path.join(home(a.ledger), t + '.json'), d)
+        if off:      # AI가 안 불리는 회차에 다른 회사까지 헛돌지 않는다
+            break
     return 1 if fail else 0
 
 

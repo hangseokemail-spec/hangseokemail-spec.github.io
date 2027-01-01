@@ -59,10 +59,17 @@ class A:
     ledger, only, max = L, None, 3
 
 
-sys.modules['promises'] = P = types.SimpleNamespace(caller=fake(False))
+def down(text):
+    raise RuntimeError('네온 답 없음: 시험')
+
+
+sys.modules['promises'] = P = types.SimpleNamespace(caller=fake(True))
+B.neon = down
+assert B.write(A) == 1 and [d['t'] for d in B.pending(L)] == ['TT'], 'AI가 안 불린 것은 다음 회차에 다시 한다'
+B.neon = lambda text: ({'ok': False, 'problem': '틀림'}, 'neon')
 assert B.write(A) == 1 and not B.jl(B.home(L) + '/TT.json')['said'] and B.pending(L) == [], '막힌 것은 싣지 않고 같은 분기에 되풀이하지 않는다'
 A.only = 'TT'
-P.caller = fake(True)
+B.neon = lambda text: ({'ok': True, 'problem': None}, 'neon')
 assert B.write(A) == 0
 B.HUB = tempfile.mkdtemp()
 B.pub(A)
