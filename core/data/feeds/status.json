@@ -3453,17 +3453,17 @@
   "vast_rows_added": 7
  },
  "feed-macro": {
-  "at": "2026-12-31T18:15:51+09:00",
+  "at": "2027-01-01T08:58:22+09:00",
   "earnings_dates": 0,
   "eps_snapshots": 0,
   "error_sample": [
-   "nasdaq 2026-12-31: TimeoutError · https://api.nasdaq.com/api/calendar/earnings"
+   "nasdaq 2027-01-01: TimeoutError · https://api.nasdaq.com/api/calendar/earnings"
   ],
   "errors": 1,
   "fail_streak": 0,
-  "fred_rows_added": 0,
-  "last_ok": "2026-12-31T18:15:51+09:00",
-  "macro_dates": 53,
+  "fred_rows_added": 25,
+  "last_ok": "2027-01-01T08:58:22+09:00",
+  "macro_dates": 52,
   "nasdaq_failed_days": 11,
   "ok": true
  },
@@ -3478,15 +3478,15 @@
   "with_symbols": 4
  },
  "feed-sec": {
-  "at": "2027-01-01T02:34:30+09:00",
+  "at": "2027-01-01T09:01:39+09:00",
   "cik_added": 0,
   "error_sample": [],
   "errors": 0,
-  "events_added": 8,
+  "events_added": 7,
   "facts_refetched": 0,
   "facts_ver": 3,
   "fail_streak": 0,
-  "last_ok": "2027-01-01T02:34:30+09:00",
+  "last_ok": "2027-01-01T09:01:39+09:00",
   "ok": true,
   "q4_fixed": 0,
   "series_rows_added": 0
