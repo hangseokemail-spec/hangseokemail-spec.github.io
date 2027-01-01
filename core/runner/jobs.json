@@ -2706,6 +2706,8 @@
   },
   {
    "name": "tech-watch",
+   "starve_min": 20,
+   "starve_why": "1/1: 하루 세 번뿐인데 줄이 밀리면 한두 시간 늦어 「지금 사?」 값이 묵음",
    "light_if": {
     "big_busy_min": 10,
     "stale_min": 180,
