@@ -805,6 +805,80 @@
    "note": "12/31 23:13 석스님 \"1,2번 가져오고\": 바깥 도구 EdgarTools(MIT)로 임원 매매, 큰손 보유 변화, 주석, 위험 문단 변화, 낱말 찾기를 어느 계정이든 글 한 장으로 묻는다. AI와 새 열쇠를 쓰지 않는다. 물음이 없으면 돌지 않는다"
   },
   {
+   "name": "mag-research",
+   "lane": "codex",
+   "priority": 6,
+   "nice": 15,
+   "repo": "seoks-ledger",
+   "own_clone": "mask",
+   "own_why": "한 시간까지 걸리는 조사가 공용 사본 잠금을 쥐지 않게",
+   "where": "server",
+   "where_why": "Codex CLI 로그인이 서버에 있음(daily-ask와 같음)",
+   "mem_mb": 350,
+   "mem_src": "Codex CLI 300MB(daily-ask와 같음)",
+   "timeout_min": 100,
+   "watch": [
+    {
+     "repo": "seoks-ledger",
+     "paths": [
+      "magazine/in"
+     ]
+    }
+   ],
+   "cron": [
+    "40 7-20 * * *"
+   ],
+   "cron_why": "놓친 글감과 못한 조사를 줍는 예비. 할 일이 없으면 AI를 부르지 않음",
+   "late_ok_min": 50,
+   "not_during": [
+    [
+     "20:50",
+     "07:30"
+    ]
+   ],
+   "not_during_why": "밤에는 아스트라 줄을 Seoks Daily에 비움",
+   "skip_if": "python3 \"$RUNNER_HUB/core/magazine/research.py\" . todo",
+   "skip_on": [
+    "cron",
+    "watch"
+   ],
+   "log_skip": false,
+   "checkouts": [
+    {
+     "repo": "news-data",
+     "link": "{tmp}/nd"
+    }
+   ],
+   "cmd": [
+    "mkdir -p ~/.codex && printf 'cli_auth_credentials_store = \"file\"\\n' > ~/.codex/config.toml",
+    "python3 \"$RUNNER_TMP/nd/tools/codex_auth.py\" load || echo \"Codex 인증 못 불러옴, 다음 회차에\"",
+    "python3 \"$RUNNER_HUB/core/magazine/research.py\" ."
+   ],
+   "finally": [
+    "python3 \"$RUNNER_TMP/nd/tools/codex_auth.py\" save"
+   ],
+   "commit": [
+    {
+     "paths": [
+      "magazine/out"
+     ],
+     "message": "잡지 글감 조사 {kst_date} {kst_hm}(서버 mag-research)",
+     "always": true
+    },
+    {
+     "checkout": "{tmp}/nd",
+     "paths": [
+      "config/codex_auth.enc"
+     ],
+     "message": "Codex 인증 갱신(잡지 글감) {kst_date}",
+     "always": true
+    }
+   ],
+   "note": "1/1 15:05 석스님 \"여기 소재 후보가 될 수 있는 것들 올려주면 그것도 조사해서 알려주면 좋겠는데\": 소재함 잡지 탭의 글감을 아스트라2가 조사하고 아스트라 A가 원문과 대조해 비공개 장부 magazine/out에 답을 둔다",
+   "starve_min": 240,
+   "starve_why": "하루 안에 답하기로 함"
+  },
+  {
    "name": "daily-ask",
    "lane": "codex",
    "priority": 10,
