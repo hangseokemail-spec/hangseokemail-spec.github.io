@@ -16,6 +16,7 @@ srv.listen(0, async () => {
     await p.click('[data-sort=pe]'); const v = await p.evaluate(() => { const i = [...document.querySelectorAll('thead th')].findIndex(e => e.querySelector('[data-sort=pe]')); return [...document.querySelectorAll('tbody tr')].map(r => parseFloat(r.children[i].textContent)) }); assert.deepEqual(v, [...v].sort((a, b) => a - b));
     await p.click('#how'); assert.match(await p.locator('#help').textContent(), /SEC/); await p.click('#shut');
     const t = await p.locator('tbody tr').first().getAttribute('data-t'); await p.locator('tbody tr').first().click(); await p.waitForURL(u => u.hash === '#' + t && !u.pathname.includes('screen')); await p.goBack(); await p.waitForSelector('tbody tr'); assert.equal(await n(), left, '뒤로 오면 조건이 남아 있음');
+    for (const [id, ts] of Object.entries(D.new?.by || {}).slice(0, 2)) { await p.click('#clear').catch(() => { }); await p.click(`[data-set="${id}"]`); assert.equal(await p.locator('tbody small em').count(), ts.length, '새로 든 곳'); assert.match(await p.locator('.nu b').textContent(), new RegExp(` ${ts.length}$`)); await fit('새로') }
     await p.click('[data-del="0"]'); assert.equal(await p.locator('.my').count(), 0); await p.close();
   };
   try { await Promise.all([[2541, 1290], [1440, 900], [1366, 1024], [1024, 1366], [834, 1194], [390, 844], [320, 640]].map(size)); assert.deepEqual(bad, []); console.log('통과') }
