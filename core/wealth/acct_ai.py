@@ -290,7 +290,10 @@ def astra(L, m, now):
             return      # 받은 답으로 먼저 나아간다. 그래도 물을 것이 남았으면 다음 차례에
         put(q_path(L, rid, n)[:-3] + '.버림.txt', '\n'.join(bad) + '\n')
         print(f'{rid}: 답을 돌려보냄({len(bad)}곳)')
-    for what, rid, n in astra_jobs(L, m):
+    left = astra_jobs(L, m)
+    if any(x[0] == '받기' for x in left):      # 읽는 사이 답이 더 왔으면 묻지 않고 다음 차례에 그것부터
+        return
+    for what, rid, n in left:
         prompt = (B.load(os.path.join(L, 'wealth', 'council-req', rid + '.json')) or {}).get('prompt')
         if not prompt:
             continue
