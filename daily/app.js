@@ -132,7 +132,8 @@ const V = {
   front: () => leads(D.articles, 'a'),
   res: () => leads(D.res, 'r'),
   read(L, i, k) {
-    const o = L.map((a, n) => n === i ? '' : `<a class="${tint(k, n)}" href="#${k}${n + 1}"><span class="kick" data-textfit="off">${state(k + (n + 1)) ? `<i>${state(k + (n + 1))}</i>` : ''}${e(a.kick)}</span><b>${e(a.h)}</b></a>`).join('');
+    const alone = L.length === 1 && k === 'r', q = alone ? 'a' : k;   // 리서치가 한 편인 날은 글 끝에서 그날 기사로 잇는다
+    const o = (alone ? D.articles : L).map((a, n) => !alone && n === i ? '' : `<a class="${tint(q, n)}" href="#${q}${n + 1}"><span class="kick" data-textfit="off">${state(q + (n + 1)) ? `<i>${state(q + (n + 1))}</i>` : ''}${e(a.kick)}</span><b>${e(a.h)}</b></a>`).join('');
     return story(L[i], tint(k, i), k + (i + 1), o ? `<div class="hop">${o}</div>` : '');
   },
   flow: () => window.DailyFlow(D.flow),
