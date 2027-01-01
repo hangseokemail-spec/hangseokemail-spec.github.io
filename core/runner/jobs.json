@@ -655,6 +655,41 @@
    "own_why": "12/25 16:25 노선도 스레드 부탁(신선도 B가 넣음): 큰 자리 긴 작업(pb-board 등)이 seoks-ledger·seoks·top100·guru13f 공용 사본 잠금을 쥐면 노선도가 멈춤 — 제 사본으로"
   },
   {
+   "name": "visit-count",
+   "label": "방문 세기",
+   "lane": "quick",
+   "priority": 4,
+   "repo": "seoks-ledger",
+   "own_clone": "map",
+   "own_why": "공용 사본 잠금을 기다리지 않게(org-put과 같음)",
+   "where": "server",
+   "stay_server": "서버 자료 폴더(/srv/seoks/state/radar-data)에 오늘 숫자를 놓음",
+   "cron": [
+    "12 * * * *"
+   ],
+   "late_ok_min": 50,
+   "env": [
+    "CLOUDFLARE_ACCOUNT_ID"
+   ],
+   "env_opt": [
+    "CF_ANALYTICS_TOKEN",
+    "CLOUDFLARE_API_TOKEN"
+   ],
+   "cmd": [
+    "python3 visits/collect.py --live /srv/seoks/state/radar-data/visit"
+   ],
+   "commit": {
+    "paths": [
+     "visits/days"
+    ],
+    "message": "방문 기록 {kst_date}(서버 visit-count)"
+   },
+   "timeout_min": 5,
+   "mem_mb": 30,
+   "mem_src": "추정(표준 라이브러리)",
+   "note": "1/1 석스님 \"조회수가 얼마나 되고 이런 기능넣을 수 있어? 우리가 분석하려면 그런 기능이 있어야\": 방문 수를 읽기만 해 비공개 장부 visits/days에 날마다 쌓음. AI 안 부름"
+  },
+  {
    "name": "org-put",
    "lane": "quick",
    "priority": 8,
