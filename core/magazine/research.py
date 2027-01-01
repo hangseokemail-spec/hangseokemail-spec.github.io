@@ -13,12 +13,13 @@ import ask as daily
 KST = dt.timezone(dt.timedelta(hours=9))
 SLOTS = ('긴 글', '생명과학', '물건')
 WORTH = ('바로 쓸 만함', '더 모으면 됨', '약함')
-TEXT = ('title', 'what', 'how', 'blocked', 'unlocks', 'slot_why', 'worth_why')
+TEXT = ('title', 'reply', 'what', 'how', 'blocked', 'unlocks', 'slot_why', 'worth_why')
 LAST_START = 30 * 60      # 이 뒤에는 새 글감을 시작하지 않는다(대조와 교열이 같은 줄을 쓴다)
 MAX_FAIL, REST = 4, 3 * 3600
 
 SHAPE = '''답은 아래 모양의 JSON 하나만 낸다. 앞뒤에 다른 글을 붙이지 않는다.
-{"title": "글감을 한눈에 알아볼 짧은 제목",
+{"title": "무엇에 관한 글감인지 알아볼 스무 글자 안팎의 이름. 신문 제목처럼 쓰지 않는다",
+ "reply": "글감에 [석스님의 생각]이 있으면 그 생각이나 물음에 대한 곧은 답 한두 문장. 없으면 빈 글",
  "what": "무엇인지. 처음 듣는 사람도 알 쉬운 한두 문장",
  "how": "어떤 원리로 되는지. 서너 문장. 전문 낱말은 처음 나올 때 쉬운 말로 푼다",
  "blocked": "지금 무엇이 막혀 있는지, 그것을 뚫으려고 어떤 길들이 시도되는지",
