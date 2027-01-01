@@ -30,7 +30,7 @@ def lines(data, day, sub='daily-say'):
             for x in f:
                 if good(x):
                     out.append(json.loads(x))
-                    at = out[-1]['at']
+                    at = max(at, out[-1]['at'])   # 장부의 옛 줄이 뒤에 붙어도 망가진 줄은 그때까지의 맨 뒤로 본다
                 elif x.strip():
                     out.append({'id': '?', 'op': 'bad', 'at': at})
     except FileNotFoundError:
@@ -68,9 +68,11 @@ def public(data, ledger, new):
     now = N['date']
     if dt.date.fromisoformat(now).isoformat() != now:
         raise SystemExit('날짜 모양이 틀림')
-    had, heads = peek(os.path.join(data, 'daily', 'latest.json')) or {}, lambda e: {a.get('h') for a in e.get('articles') or [] if isinstance(a, dict)}
-    if had.get('date') == now and opened(lines(data, now)) and heads(had) and not heads(had) & heads(N):   # 공개한 날짜를 그대로 둔 채 다른 호를 놓으면 바로 새어 나간다
-        raise SystemExit(f'{now} 호는 이미 공개했는데 기사 제목이 모두 다르다. 날짜를 확인할 것')
+    heads = lambda e: {a.get('h') for a in e.get('articles') or [] if isinstance(a, dict) and a.get('h')}
+    if opened(lines(data, now)):   # 공개한 날짜를 그대로 둔 채 다른 호를 놓으면 바로 새어 나간다. 앞서 보이던 그 날짜의 판과 견주고, 견줄 판이 없으면 놓지 않는다
+        had = next((x for x in (peek(os.path.join(data, 'daily', 'latest.json')), peek(to)) if x and x.get('date') == now and heads(x)), None)
+        if not had or not heads(had) & heads(N):
+            raise SystemExit(f'{now} 호는 이미 공개했는데 ' + ('기사 제목이 모두 다르다. 날짜를 확인할 것' if had else '견줄 판이 없다. 사람이 확인할 것'))
     days = {os.path.basename(p)[:-6] for r in (os.path.join(data, 'daily-say'), os.path.join(ledger, 'daily', '답')) for p in glob.glob(os.path.join(r, '20*.jsonl'))}
     L = {d: lines(data, d) + lines(ledger, d, 'daily/답') for d in days if d < now}
     day = max((d for d, x in L.items() if opened(x)), default=None)
@@ -160,7 +162,7 @@ def save(data, body):
             raise Reject('오늘은 더 받을 수 없습니다')
         if op == 'ok' and read(data, day).get(key, {}).get('fix'):
             raise Reject('고친 글을 보신 뒤에 올리기를 눌러 주세요')
-        if not (had and op == 'fix' and any(x.get('id') == key and x.get('text') == text for x in had)):   # 두 번 눌러도 한 번만
+        if not (had and op == 'fix' and text in read(data, day).get(key, {}).get('fix', [])):   # 두 번 눌러도 한 번만
             add(data, day, row)
     return {'ok': True, 'say': read(data, day)}
 
@@ -168,10 +170,18 @@ def save(data, body):
 def add(data, day, row):
     os.makedirs(os.path.join(data, 'daily-say'), exist_ok=True)
     p = os.path.join(data, 'daily-say', day + '.jsonl')
-    with open(p, 'rb') if os.path.exists(p) else open(os.devnull, 'rb') as f:
-        cut = not f.read().endswith(b'\n') and os.path.exists(p) and os.path.getsize(p) > 0
-    with open(p, 'a', encoding='utf-8') as f:   # 쓰다 끊긴 줄에 이어 붙지 않게
-        f.write(('\n' if cut else '') + json.dumps(row, ensure_ascii=False) + '\n')
+    tail(p, [json.dumps(row, ensure_ascii=False)])
+
+
+def tail(p, rows):
+    """쓰다 끊긴 줄에 이어 붙지 않게 줄을 더한다"""
+    cut = False
+    if os.path.exists(p):
+        with open(p, 'rb') as f:
+            t = f.read()
+            cut = bool(t) and not t.endswith(b'\n')
+    with open(p, 'a', encoding='utf-8') as f:
+        f.write(('\n' if cut else '') + '\n'.join(rows) + '\n')
 
 
 def good(x):
@@ -198,8 +208,7 @@ def move(data, ledger, todo):
         n += len(new) + len(back)
         if back and not todo:
             try:
-                with open(p, 'a', encoding='utf-8') as f:
-                    f.write('\n'.join(back) + '\n')
+                tail(p, back)
             except OSError as e:   # 되돌려 적지 못해도 새 답은 옮긴다
                 print('화면 쪽에 되돌려 적지 못함', e)
         if new and not todo:   # 장부에는 채팅으로 하신 말씀과 fixed 줄도 있으니 덮지 않고 없는 줄만 더한다
@@ -263,6 +272,12 @@ def selftest():
         add(d, '2027-01-01', {'at': '2099-01-01T00:00:01+09:00', 'id': 'ed', 'op': 'open'})
         assert anon() == '2027-01-01'
         open(say, 'w', encoding='utf-8').write(keep)
+        led = {'at': '2027-01-01T01:00:00+09:00', 'id': 'a9', 'op': 'ok'}   # 되받은 옛 줄 뒤에서 끊겨도
+        open(say, 'a', encoding='utf-8').write(json.dumps(led) + '\n{"op": "sh')
+        assert anon() is None and not any(v['ok'] for v in read(d, '2027-01-01').values())
+        tail(say, [json.dumps(led)])
+        assert lines(d, '2027-01-01')[-1] == led
+        open(say, 'w', encoding='utf-8').write(keep)
         E = lambda op: {'at': '2027-01-01T09:00:00+09:00', 'id': 'ed', 'op': op}
         assert not opened([E('open'), E('shut')]) and not opened([E('shut'), E('open')])
         add(d, '2027-01-02', {**E('open'), 'at': '2027-01-03T00:00:00+09:00'})
@@ -279,12 +294,19 @@ def selftest():
         add(d, '2027-01-01', {**E('open'), 'at': '2100-01-02T00:00:00+09:00'})
         open(D, 'w').write('{'), put(new, {'date': '2027-01-01', 'articles': [{'h': '다른 글'}]})
         assert anon() == '2027-01-01'   # 새 판이 깨져도 앞서 공개한 호는 열린다
-        put(D, {'date': '2027-01-01', 'articles': [{'h': '가'}]})
-        try:
+        for one in ({'date': '2026-12-31'}, {'date': '2027-01-01', 'articles': [{'h': '가'}]}):
+          put(D, one)
+          try:
             public(d, g, new)
             raise AssertionError('공개한 날짜에 다른 호')
-        except SystemExit:
+          except SystemExit:
             pass
+        put(new, {'date': '2027-01-01', 'articles': [{'h': '가', 'dek': '고침'}]}), public(d, g, new)   # 같은 호를 고친 것은 놓인다
+        f = lambda: save(d, {'date': '2027-01-01', 'id': 'a1', 'op': 'fix', 'text': '같은 말씀'})['say']['a1']['fix'].count('같은 말씀')   # 고친 뒤 다시 하신 같은 말씀은 새로 받는다
+        assert f() == 1 and f() == 1
+        add(d, '2027-01-01', {'at': dt.datetime.now(KST).isoformat(timespec='milliseconds'), 'id': 'a1', 'op': 'fixed'})
+        time.sleep(.002)
+        assert read(d, '2027-01-01')['a1']['again'] and f() == 1
     print('selftest 통과')
 
 
