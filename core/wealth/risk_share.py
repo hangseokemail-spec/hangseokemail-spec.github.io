@@ -9,7 +9,7 @@ DAYS, LEAST, COVER = 252, 60, 0.7      # 길어야 지난 1년. 60일이 안 되
 
 
 def _ok(x):
-    return isinstance(x, (int, float)) and math.isfinite(x) and x > 0
+    return isinstance(x, (int, float)) and not isinstance(x, bool) and math.isfinite(x) and x > 0
 
 
 def prices(bars, ticks, expect):
@@ -23,12 +23,12 @@ def prices(bars, ticks, expect):
     return out
 
 
-def returns(px):
-    """{티커: [하루 수익률]}과 날짜들. 하나라도 빠진 날을 건너뛴 수익률은 여러 날치라 버린다."""
+def returns(px, step):
+    """{티커: [하루 수익률]}과 날짜들. step(티커, 날) = 그 종목 시장의 다음 거래일. 하나라도 빠진 날을 건너뛴 수익률은 여러 날치라 버린다."""
     if not px:
         return {}, []
     whole = sorted(set().union(*px.values()))
-    both = [(a, b) for a, b in zip(whole, whole[1:]) if all(a in s and b in s for s in px.values())][-DAYS:]
+    both = [(a, b) for a, b in zip(whole, whole[1:]) if all(a in s and b in s and step(t, a) == b for t, s in px.items())][-DAYS:]
     return {t: [s[b] / s[a] - 1 for a, b in both] for t, s in px.items()}, both
 
 
@@ -58,12 +58,12 @@ def share(r, both, w):
             'closest': {'pair': [top[1], top[2]], 'corr': round(top[0], 2)} if top and top[0] > 0 else None}
 
 
-def of(bars, rows, expect, cash):
+def of(bars, rows, expect, step, cash):
     """acct.gap의 rows → 지금 담긴 주식끼리(now)와 추천(rec). 두 쪽을 같은 날들로 재서 견줄 수 있게 한다. 현금(cash)은 흔들리지 않으니 뺀다."""
     w = {'now': {}, 'rec': {}}
     for x in rows:
         for name, k in (('now', 'part'), ('rec', 'rec')):
             if x['t'] != cash and x.get(k):
                 w[name][x['t']] = w[name].get(x['t'], 0) + x[k]
-    r, both = returns(prices(bars, {t for v in w.values() for t in v}, expect))
+    r, both = returns(prices(bars, {t for v in w.values() for t in v}, expect), step)
     return {name: share(r, both, v) for name, v in w.items() if v}

@@ -531,8 +531,9 @@ def dossier(L, hub, accounts, sig, now, ctx, bad):
     except Exception as e:      # noqa: BLE001
         long, lost = None, lost + [f'계좌가 흔들리는 몫을 셈하지 못함({type(e).__name__})']
     for a in accounts if long is not None else ():
+        mk = lambda t: 'KR' if A.D.is_kr(t) else 'US'      # noqa: E731
         try:
-            out[a]['risk'] = K.of(long, out[a]['now']['rows'], lambda t: ctx['expect']['KR' if A.D.is_kr(t) else 'US'], A.CASH)
+            out[a]['risk'] = K.of(long, out[a]['now']['rows'], lambda t: ctx['expect'][mk(t)], lambda t, d: A.shift(d, mk(t)), A.CASH)
         except Exception as e:      # noqa: BLE001
             lost = lost + [f'{a} 계좌가 흔들리는 몫을 셈하지 못함({type(e).__name__})']
     now_apps, gone = U.ours(hub, L, tick, now)
