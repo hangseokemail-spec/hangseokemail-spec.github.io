@@ -39,13 +39,13 @@ assert '지금은 없다' in seen(D) and '새 리포트 & 전망' in seen(K.day(
 open(f'{B}/읽을것.txt', 'w').write(f'2026-old-3 참고 # 메모\n2026-hand {D}\n../../x\n'); assert K.todo(led) == 1 and K.run(led) == 0 and card('2026-old-3')['state'] == '참고' and K.todo(led) == 0
 assert K.judge(led, '2026-hand', D, '실음', '좋은 글이 되어 실었다') == 0
 s = K.load(f'{B}/목록.json'); s['day'] = ''; s['seen'].pop('2026-hand'); K.put(f'{B}/목록.json', s); site['map'] += ['hand', 'big']; site['pdf'] = pdf(100); n = len(asks)
-assert K.run(led) == 0 and asks[n:] == [90, 10] and card('2026-hand')['state'] == '실음' and card('2026-big')['pages'] == 100 and [x['p'] for x in card('2026-big')['claims']][-1] == '1-100'
+assert K.run(led) == 0 and asks[n:] == [90, 10] and card('2026-hand')['picked'] == [D] and card('2026-hand')['state'] == '후보' and card('2026-big')['pages'] == 100 and [x['p'] for x in card('2026-big')['claims']][-1] == '1-100'
 # 첫 화면이 안 열리거나 사이트맵이 짧아지면 본 것은 챙기되 끝난 날로 치지 않는다
 s = K.load(f'{B}/목록.json'); s['day'] = ''; K.put(f'{B}/목록.json', s); site.update(home=None, pdf=pdf(1)); site['map'] += ['late']
 assert K.run(led) == 1 and card('2026-late') and K.todo(led) == 1
 site.update(home=b'', map=old[:5]); assert K.run(led) == 1 and K.todo(led) == 1
 # 판정과 알림
-for i in ('2026-big', '2026-late'): edit(i, **{'from': K.day(3)})
+for i in ('2026-big', '2026-late', '2026-hand'): edit(i, **{'from': K.day(3)})
 assert K.tell(led) == 0 and not sent
 edit('2026-new-1', **{'from': D}); K.tell(led); assert not sent                                                          # 오늘 판이 없으면 기다린다
 K.put(f'{led}/daily/{D}.json', {'articles': [{'src': [{'t': 'x', 'u': c['url']}]}], 'res': []}); K.tell(led); assert not sent
@@ -57,8 +57,22 @@ edit('2026-new-1', **{'from': K.day(-2)})
 J(K.day(-1), '미룸'); assert card('2026-new-1')['state'] == '미룸'; J(K.day(-2), '미룸'); assert card('2026-new-1')['state'] == '뺌' and '2026-new-1' not in seen(D)
 gate.wire = lambda t, quiet=False: '실패: 막힘'; assert K.tell(led) == 1                                                    # 못 보내면 다음 날 다시
 gate.wire = lambda t, quiet=False: sent.append(t) or 'ok'; assert K.tell(led) == 0 and len(sent) == 3 and '세 번 견줬지만' in sent[2] and '석스뱅크' in sent[2]
-J(D, '실음'); J(K.day(-1), '뺌'); assert card('2026-new-1')['state'] == '실음'                                              # 늦게 적은 지난 판정이 뒤집지 않는다
+K.put(f'{led}/daily/{D}.json', {'articles': [{'src': [{'u': c['url'] + '.bak'}]}]}); assert card('2026-new-1')['state'] == '뺌'          # 비슷한 주소는 실린 것이 아니다
+K.put(f'{led}/daily/{D}.json', {'articles': [{'src': [{'u': c['url']}]}]}); assert card('2026-new-1')['state'] == '실음' and '2026-new-1' not in seen(K.day(1))      # 판정이 없거나 달라도 실린 글이 이긴다
+K.put(f'{led}/daily/{D}.json', {'articles': []})
 wipe(); edit('2026-new-1', **{'from': K.day(-7)}); assert card('2026-new-1')['state'] == '뺌' and '이레' in card('2026-new-1')['judged'][-1]['why']
+# 후보 기간은 나오는 날로 센다. 싣기로 했다가 빠지면 알린다
+wipe(); edit('2026-new-1', **{'from': K.day(-6)}); assert '번호 2026-new-1' in seen(D) and '번호 2026-new-1' not in seen(K.day(1)) and J(K.day(1), '미룸') == 2
+n = len(sent); edit('2026-late', **{'from': D}); assert K.judge(led, '2026-late', D, '실음', '좋은 글이 되어 실었다') == 0; K.tell(led); assert any('마지막에 빠졌' in t for t in sent[n:])
+# 없는 날짜와 빈 목록
+bad_day = '2027-02-29'; open(f'{B}/읽을것.txt', 'a').write(f'2026-x {bad_day}\n'); assert '2026-x' not in K.wish(led) and K.show(led, bad_day) == 2 and J(bad_day, '뺌') == 2
+edit('2026-big', **{'from': bad_day}); assert all(x['id'] != '2026-big' for x in K.cards(led)) and card('2026-new-1')
+K.put(f'{B}/목록.json', {'seen': {}})
+try: K.todo(led); raise AssertionError('빈 목록을 지나침')
+except SystemExit: pass
+# 뒤쪽 묶음: 부록뿐이어도 되고, 뒤에만 있는 미국 이야기도 남는다
+parts = iter([dict(ans), dict(ans, claims=[], us='뒤에 나온 이야기')]); K.sonnet = lambda t, p: (json.dumps(next(parts), ensure_ascii=False), 'm')
+x, _ = K.learn('t', [[('1-1', b''), ('1-2', b'')], [('1-3', b'')]]); assert x['us'] == '뒤에 나온 이야기' and len(x['claims']) == 1
 # 바깥 주소
 for u in ('http://kpmg.com/a', 'https://evil.com/a', 'https://kpmg.com@evil.com/', 'https://kpmg.com:8/a'):
     try: real(u); raise SystemExit('막지 못함 ' + u)
