@@ -3,6 +3,7 @@
 import datetime as dt
 import json
 import os
+import sys
 import tempfile
 
 import words
@@ -86,4 +87,14 @@ with tempfile.TemporaryDirectory() as L:
     assert [x[2] for x in got['VST']['cards']] == ['새 주장'] and 'LLY' not in got
 long_ = '가나 회사 이야기 ' * 45 + 'BBBCORP 매출이 늘었다'
 assert 'BBBCORP' in words.around(long_, 'BBB', lambda x: {'BBB'} if 'BBBCORP' in x else set()), '문장이 나뉘지 않는 긴 줄에서도 그 회사가 나오는 자리를 옮김'
+# 새 글이 없는 날: 앞 결과를 덮지 않고, 실패로 끝내지 않아 뒤의 후보 찾기(scout.py)가 돈다
+with tempfile.TemporaryDirectory() as L:
+    import subprocess
+    keep = os.path.join(L, 'wealth', 'acct', 'words.json')
+    os.makedirs(os.path.dirname(keep))
+    with open(keep, 'w', encoding='utf-8') as f_:
+        f_.write('{"made": "옛것"}')
+    r_ = subprocess.run([sys.executable, words.__file__, 'run', '--ledger', L], capture_output=True, text=True)
+    assert r_.returncode == 0 and '모자라' in r_.stdout, (r_.returncode, r_.stdout, r_.stderr)
+    assert open(keep, encoding='utf-8').read() == '{"made": "옛것"}'
 print('글 자료 시험 통과')
