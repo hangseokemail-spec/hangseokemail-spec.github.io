@@ -1,332 +1,478 @@
-#!/usr/bin/env python3
-"""정보 창구: 금융 앱이 만든 정보를 찾고, 목록을 만들고, 앱이 규칙을 지키는지 본다. AI를 부르지 않는다. 까닭과 꼴은 core/data/POOL.md.
-  python3 core/data/pool.py find --firm NVDA [--topic 반도체] [--since 2027-01-01] [--kind 기사] [--ledger <장부>] [--limit 10]
-  python3 core/data/pool.py index [--ledger <장부>]   목록을 다시 만든다. 장부를 주면 비공개 목록은 장부에만 쓴다
-  python3 core/data/pool.py check                     가판대의 금융 앱이 창구를 쓰는지. 걸리면 끝 코드 1
-  python3 core/data/pool.py done 낱말 [낱말 ...] --ledger <장부>   연산을 쓰기 전에: 이미 한 일, 안 된 일, 있는 자료를 한 번에. 낱말이 모두 든 것만 나온다
-  python3 core/data/pool.py log '{"무엇":…,"결과":…,"왜":…,"자리":…,"된것":false}' --ledger <장부>   해 본 일 한 줄. 안 된 것도 이유와 함께. 매매 시험은 시험장부.py add로
-  python3 core/data/pool.py test"""
-import argparse, datetime as dt, glob, json, os, re, sys
+"""공동 시세 풀 수집기 (O-hq-공동시세풀, 2026-12-01) — 서버 작업 prices-daily·prices-kr·prices-live·prices-backfill이 부른다.
 
-HUB = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-KST = dt.timezone(dt.timedelta(hours=9))
-LIFE = {'기사': 30, '리서치': 60, '실적': 120, '주가 자리': 4, '회사 기록': 7, '변화': 90, '소재': 21}   # 종류마다 며칠까지 새것으로 치나. 없는 종류는 30일
-MIN = 20      # 채점이 이보다 적은 눈에는 순위를 매기지 않는다
-SPARE = 5     # 다섯 자리에 한 자리는 채점이 적은 눈의 몫
-SIDES = ('up', 'down', 'mixed')
-CALL = re.compile(r'fromDaily(?:\?\.)?\(|pool\.find\(')   # 창구를 부르는 줄
-SKIP = ('soje.json',)   # 건수만 든 파일이라 정보가 아니다
+    python3 core/data/pool.py daily --group us [--only-stale] [--max-new 150] [--deadline 06:33]
+    python3 core/data/pool.py daily --group kr ...
+    python3 core/data/pool.py live                      # 장중 지금 가격(장 밖이면 건너뜀, --force)
+    python3 core/data/pool.py status --hub .            # 허브 core/data/prices/status.json(작은 요약 — 화면·감사용)
+    python3 core/data/pool.py universe                  # 앱별·합집합 종목 수
 
+받는 것은 consumers.json의 합집합 하나뿐. 쓰는 곳(서버, 깃허브에 안 올림):
+    bars/<종목>.csv        분할 반영 OHLC·조정가·거래량·배당·분할(긴 역사 — 앱 판정용 작업 시계열, 야후에서 언제든 다시 지음)
+    bars/_index.json       종목마다 first·last·fetched·src·rows·fail
+    journal/<KST날짜>.csv  그 회차에 새로 들어오거나 바뀐 봉(종목·날짜·OHLCV·조정가·출처·받은 시각) — 90일 뒤 드라이브
+    quote.json             장중 마지막 가격 {at, q:{종목:[가격, 등락%, 시각, 전일종가, 거래량]}}
+    intraday/<KST날짜>.jsonl  장중 회차마다 바뀐 가격 — 90일 뒤 드라이브
+    manifest.json          회차 기록(일봉 asof·성공·실패·묵음, 장중 마지막 시각) — 아침 감사·신선도 감시가 읽음
+    universe.json          마지막으로 본 종목 목록(원천을 못 읽은 날에도 30일 유지)
+"""
+import argparse, csv, datetime as dt, glob, json, os, re, sys, time, urllib.request
+from concurrent.futures import ThreadPoolExecutor, as_completed
 
-def load(*p):
-    p = os.path.join(*p)
-    if not os.path.exists(p):
-        return None
-    with open(p, encoding='utf-8') as f:
-        return json.load(f)
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import prices as P  # noqa: E402
 
-
-def today():
-    return dt.datetime.now(KST).date().isoformat()
+HERE = os.path.dirname(os.path.abspath(__file__))
+HUB = os.path.abspath(os.path.join(HERE, '..', '..'))
+TICK = re.compile(r'^[\^A-Z0-9][A-Z0-9.\-=^]{0,14}$')
 
 
-def plus(day, n):
-    return (dt.date.fromisoformat(day) + dt.timedelta(days=n)).isoformat()
+def pool_root(create=True):
+    root = os.environ.get('RUNNER_ROOT', '/srv/seoks')
+    cands = [os.environ.get('PRICE_POOL_DIR')] if os.environ.get('PRICE_POOL_DIR') else [os.path.join(root, 'data', 'prices'), os.path.join(root, 'cache', 'prices')]
+    for p in cands:  # data/가 쓸 수 없는 서버면 실행기 캐시 자리(cache/prices)로 — prices.pool_dir()도 같은 순서로 찾음
+        try:
+            if create:
+                for s in ('bars', 'journal', 'intraday', 'misses'):
+                    os.makedirs(os.path.join(p, s), exist_ok=True)
+                t = os.path.join(p, '.w'); open(t, 'w').close(); os.remove(t)
+            return p
+        except OSError as e:
+            print(f'풀 자리 못 씀: {p} ({e})')
+    raise SystemExit('풀 자리를 만들 수 없음')
 
 
-def sectors(hub):
-    """기호 > 업종. 회사 표에 없으면 빈다"""
-    d = load(hub, 'core/data/companies/us_profile.json') or {'cols': [], 'rows': []}
-    c = {k: i for i, k in enumerate(d['cols'])}
-    return {r[c['t']]: [x for x in (r[c['sector']], r[c['industry_ko']]) if x] for r in d['rows']} if c else {}
-
-
-def side(x, firm=None):
-    """판단의 쪽. 앱이 적은 것만 쓴다. 회사마다 쪽이 다르면 {기호: 쪽}으로 적혀 있고, 회사를 묻지 않으면 섞인 것은 mixed다"""
-    s = x.get('side')
-    if isinstance(s, dict):
-        all_ = {v for v in s.values() if v in SIDES}
-        s = s.get(firm) if firm else (all_.pop() if len(all_) == 1 else 'mixed' if all_ else None)
-    return s if s in SIDES else None
-
-
-def kick(hub):
-    """레이더 kick: 변화 하나가 여러 회사에 미친 영향. 이기는 쪽과 지는 쪽, 반대 근거가 이미 나뉘어 있어 그대로 옮긴다"""
-    d, out = load(hub, 'radar/kick.json') or {}, []
-    for c in d.get('changes') or []:
-        if c.get('secret') or c.get('pub') is False:
-            continue
-        win, lose = ({x['t'] for x in c.get(k) or []} for k in ('win', 'lose'))
-        who = {t: 'mixed' if t in win & lose else 'up' if t in win else 'down' for t in win | lose}
-        out.append({'id': f"kick-{c['id']}-{c['date']}", 'day': c['date'], 'kind': '변화', 'h': c['title'], 'firms': sorted(set(who) | set(c.get('say') or [])), 'topic': [c['tag']] if c.get('tag') else [],
-                    'facts': [], 'view': c.get('so') or '', 'against': c.get('against') or '', 'side': who, 'by': '레이더 kick', 'next': []})
-    return {'app': 'kick', 'name': '실적 레이더 kick', 'at': d.get('asof') or '', 'url': '/radar/', 'items': out}
-
-
-def soje(ledger):
-    """소재함에서 읽은 것(비공개). 확인 전인 소재라 사실이 아니라 판단 칸에 둔다"""
-    out = []
-    for p in sorted(glob.glob(os.path.join(ledger, 'daily/소화', '20*.apps.json')))[-LIFE['소재']:]:
-        d = load(p)
-        for x in d.get('items') or []:
-            out.append({'id': f"soje-{d['day']}-{x['id']}", 'day': d['day'], 'kind': '소재', 'h': x['title'], 'firms': sorted({f['ticker'] for f in x.get('firms') or [] if f.get('ticker')}),
-                        'facts': [], 'view': x.get('what') or '', 'by': '소재함', 'next': []})
-    return {'app': 'soje', 'name': '소재함', 'at': max((x['day'] for x in out), default=''), 'url': '', 'items': out}
-
-
-def files(hub, ledger=None):
-    """앱마다 낸 파일 [(내용, 비공개인가)]. 파일을 여는 곳은 여기 하나다"""
-    out = [(load(p), False) for p in sorted(glob.glob(os.path.join(hub, 'core/data/apps', '*.json'))) if os.path.basename(p) not in SKIP] + [(kick(hub), False)]
-    if ledger:
-        out += [(load(p), True) for p in sorted(glob.glob(os.path.join(ledger, 'pool', '*.json'))) if os.path.basename(p) != 'index.json'] + [(soje(ledger), True)]
-    return [(d, s) for d, s in out if d and d.get('items') is not None]
-
-
-def day(v):
+def jload(path, default=None):
     try:
-        return bool(re.fullmatch(r'20\d\d-\d\d-\d\d', v) and dt.date.fromisoformat(v))
-    except (TypeError, ValueError):
-        return False
+        return json.load(open(path, encoding='utf-8'))
+    except Exception:
+        return default
 
 
-def faults(x, secret=False):
-    """정보 한 건의 잘못. 하나라도 있으면 창구에 나오지 않는다"""
-    if not isinstance(x, dict):
-        return ['정보가 아님']
-    bad = [f'{k}가 없음' for k in ('id', 'kind', 'h') if not isinstance(x.get(k), str) or not x[k]]
-    bad += [f'{k}의 날짜가 틀림' for k in ('day', 'until') if (k == 'day' or x.get(k)) and not day(x.get(k))]
-    bad += [f'{k}가 목록이 아님' for k in ('facts', 'firms', 'topic', 'next', 'from') if not isinstance(x.get(k) or [], list)]
-    bad += [f'{k} 안에 글자가 아닌 것' for k in ('firms', 'topic', 'from') if isinstance(x.get(k), list) and any(not isinstance(i, str) for i in x[k])]
-    bad += ['볼 날의 꼴이 틀림'] if isinstance(x.get('next'), list) and any(not isinstance(n, dict) or not isinstance(n.get('firms') or [], list) for n in x['next']) else []
-    if bad:
-        return bad
-    for f in x.get('facts') or []:
-        if not isinstance(f, dict) or not isinstance(f.get('id'), str) or not f['id'] or not f.get('t'):
-            bad.append('번호나 문장이 빈 사실')
-        elif not isinstance(f.get('firms') or [], list) or not isinstance(f.get('num') or {}, dict):
-            bad.append(f"꼴이 틀린 사실 {f['id']}")
-        elif not isinstance(f.get('src'), list) or not any(isinstance(s, dict) and re.match(r'https?://[^\s/?#]+\.[^\s/?#]+', str(s.get('u'))) for s in f['src']):
-            bad.append(f"출처가 없는 사실 {f['id']}")
-    if not secret and any(y.get('secret') or y.get('pub') is False for y in [x, *(x.get('facts') or []), *(x.get('next') or [])] if isinstance(y, dict)):
-        bad.append('비공개 정보가 공개 자리에 있음')
-    return bad
+def jsave(path, obj, indent=None):
+    tmp = path + '.tmp'
+    with open(tmp, 'w', encoding='utf-8') as f:
+        json.dump(obj, f, ensure_ascii=False, indent=indent, separators=None if indent else (',', ':'))
+    os.replace(tmp, path)
 
 
-def ids(x):
-    return [x['id'], *(f['id'] for f in x.get('facts') or [])]
+# ───────────── 종목 목록 ─────────────
+def _repo_file(repo, branch, path):
+    """서버 저장소 한 벌 → 허브 작업본 → 깃허브(공개는 raw, 비공개는 토큰)."""
+    branch = branch or 'main'
+    cands = []
+    if repo.endswith('hangseokemail-spec.github.io') and branch == 'main':
+        cands += [os.environ.get('RUNNER_HUB', ''), HUB]
+    if os.environ.get('RUNNER_ROOT'):
+        for r in (repo.split('/')[-1], repo):  # 실행기는 짧은 이름(top100@data)으로 한 벌
+            cands.append(os.path.join(os.environ['RUNNER_ROOT'], 'repos', 'all', f'{r}@{branch}'))
+    for c in cands:
+        if c and os.path.exists(os.path.join(c, path)):
+            return os.path.join(c, path)
+    return None
 
 
-def rows(D, hub, now=None):
-    """낸 정보를 한 줄기로. 거둔 것과, 거둔 것을 가져다 쓴 것(from)은 몇 다리를 건넜어도 빠진다. (남은 것, 그 때문에 빠진 것)"""
-    now, sec, good, fix = now or today(), sectors(hub), [], []
-    gone = {i for d, _ in D for i in [*(d.get('off') or []), *(d.get('cut') or [])]}
-    # 꼴이 틀려 안 나오는 정보도 다리가 된다. 그래서 꼴을 보기 전에 먼저 퍼뜨린다
-    raw = [(x, d['app'], s) for d, s in D for x in d['items'] if isinstance(x, dict) and isinstance(x.get('id'), str)]
-    arr = lambda x, k: x[k] if isinstance(x.get(k), list) else []
-    own = lambda x: {x['id'], *(f['id'] for f in arr(x, 'facts') if isinstance(f, dict) and isinstance(f.get('id'), str))}
-    use = lambda x: {i for i in arr(x, 'from') if isinstance(i, str)}
-    gone |= {i for x, _, _ in raw if x['id'] in gone for i in own(x)}
-    while hit := [(x, a, s) for x, a, s in raw if x['id'] not in gone and gone & use(x)]:
-        fix += [{'id': x['id'], 'app': a, 'from': sorted(gone & use(x)), 'secret': s} for x, a, s in hit]
-        gone |= {i for x, _, _ in hit for i in own(x)}
-    for d, secret in D:
-        for x in d['items']:
-            if faults(x, secret) or x['id'] in gone:
+def _gh_json(repo, branch, path):
+    url = f'https://raw.githubusercontent.com/{repo}/{branch or "main"}/{path}'
+    hdr = {'User-Agent': 'seoks-pool'}
+    tok = os.environ.get('GH_TOKEN') or os.environ.get('GITHUB_TOKEN')
+    if tok:
+        hdr['Authorization'] = 'token ' + tok
+    urls = [(url, hdr)]
+    if tok:  # 비공개·raw가 안 되는 갈래는 API로
+        urls.append((f'https://api.github.com/repos/{repo}/contents/{path}?ref={branch or "main"}', {**hdr, 'Accept': 'application/vnd.github.raw'}))
+    for u_, h_ in urls:
+        try:
+            with urllib.request.urlopen(urllib.request.Request(u_, headers=h_), timeout=20, context=P._ctx()) as r:
+                return json.loads(r.read().decode('utf-8'))
+        except Exception:
+            continue
+    return None
+
+
+def _scan(obj, out):
+    if isinstance(obj, dict):
+        for k, v in obj.items():
+            if k in ('t', 'ticker', 'sym', 'symbol') and isinstance(v, str):
+                out.add(v)
+            elif k in ('holdings', 'pos', 'positions', 'hold') and isinstance(v, dict):
+                out.update(x for x in v if isinstance(x, str))
+            _scan(v, out)
+    elif isinstance(obj, list):
+        for v in obj:
+            _scan(v, out)
+
+
+def _pick(d, pick):
+    if pick == '{keys}':
+        return list(d.keys()) if isinstance(d, dict) else []
+    if pick == '{tickers}':
+        s = set(); _scan(d, s); return list(s)
+    m = re.match(r'^(\w+)\[(\w*)\](?:\.(\w+))?$', pick)
+    if not m:
+        return []
+    key, cond, field = m.groups()
+    arr = d.get(key, []) if isinstance(d, dict) else []
+    out = []
+    for x in arr:
+        if cond and not (isinstance(x, dict) and x.get(cond)):
+            continue
+        v = x.get(field) if field and isinstance(x, dict) else x
+        if isinstance(v, str):
+            out.append(v)
+    return out
+
+
+def resolve_spec(spec):
+    if 'static' in spec:
+        return list(spec['static'])
+    repo, br, path = spec['repo'], spec.get('branch'), spec['path']
+    local = _repo_file(repo, br, path)
+    docs = []
+    if local and os.path.isdir(local):
+        fs = sorted(glob.glob(os.path.join(local, '*.json')))[-int(spec.get('last_files', 10)):]
+        docs = [jload(f, {}) for f in fs]
+    elif local:
+        docs = [jload(local, {})]
+    elif not path.endswith('/') and path.endswith('.json'):
+        g = _gh_json(repo, br, path)
+        docs = [g] if g is not None else []
+    if not docs:
+        raise RuntimeError(f'못 읽음: {repo}@{br or "main"}:{path}')
+    out = []
+    for d in docs:
+        out += _pick(d, spec['pick'])
+    return out
+
+
+def load_consumers():
+    return jload(os.path.join(HERE, 'consumers.json'), {}).get('consumers', {})
+
+
+def universe(pool=None, save=True):
+    """{종목: {'from': 날짜, 'apps': [...], 'live': 분 또는 0}} + 원천 오류 목록. 못 읽은 원천은 지난 목록(30일)으로."""
+    pool = pool or pool_root()
+    prev = jload(os.path.join(pool, 'universe.json'), {}) or {}
+    prev_s = prev.get('syms', {})
+    today = P.now_kst().date().isoformat()
+    u, errs = {}, []
+    for app, c in load_consumers().items():
+        if c.get('mode') == 'off':
+            continue
+        frm = c.get('daily_from', '2020-01-01')
+        got, ok = [], True
+        for spec in c.get('universe', []):
+            try:
+                got += resolve_spec(spec)
+            except Exception as e:
+                ok = False; errs.append(f'{app}: {e}')
+        if not ok:  # 지난 목록에서 이 앱 몫을 되살림
+            got += [s for s, v in prev_s.items() if app in v.get('apps', []) and v.get('seen', '') >= (P.now_kst().date() - dt.timedelta(days=30)).isoformat()]
+        live = c.get('live_min', 0)
+        lv = set()
+        if live:
+            lu = c.get('live_universe')
+            if lu == 'universe':
+                lv = set(got)
+            else:
+                for spec in lu or []:
+                    try:
+                        lv.update(resolve_spec(spec))
+                    except Exception as e:
+                        errs.append(f'{app} live: {e}')
+        for s in got:
+            s = s.strip().upper()
+            if not TICK.match(s):
                 continue
-            name = d.get('name') or d['app']
-            good.append({**x, 'app': d['app'], 'name': name, 'url': d.get('url') or '', 'facts': [f for f in x.get('facts') or [] if f['id'] not in gone], 'firms': x.get('firms') or [], 'view': x.get('view') or '',
-                         'topic': x.get('topic') or sorted({s for t in x.get('firms') or [] for s in sec.get(t, [])}), 'until': x.get('until') or plus(x['day'], LIFE.get(x['kind'], 30)),
-                         'by': x.get('by') or f"{name} {x['kind']}", 'secret': secret})
-    return [{**x, 'old': x['until'] < now} for x in good], fix
+            f = c.get('daily_from_kr', frm) if P.market_of(s) == 'kr' else frm
+            e = u.setdefault(s, {'from': f, 'apps': [], 'live': 0, 'seen': today})
+            e['from'] = min(e['from'], f)
+            if app not in e['apps']:
+                e['apps'].append(app)
+            if s in lv or s.upper() in lv:
+                e['live'] = min([x for x in (e['live'], live) if x]) if e['live'] else live
+    if save:
+        jsave(os.path.join(pool, 'universe.json'), {'updated': P.now_kst().isoformat(timespec='minutes'), 'errors': errs, 'syms': u})
+    return u, errs
 
 
-def score(ledger):
-    """이미 있는 채점 결과를 눈마다 [채점, 맞음]으로 센다. 새로 채점하지 않는다. 늦음과 자료 없음은 세지 않는다"""
-    out = {}
-    for p, by, key, yes, no in (('daily/견줌.jsonl', 'Seoks Daily 기사', 'got', '맞음', '끊어짐'), ('future/kick/score.jsonl', '레이더 kick', 'done', '맞음', '틀림')):
-        p = os.path.join(ledger, p)
-        if os.path.exists(p):
-            with open(p, encoding='utf-8') as f:
-                got = [json.loads(s).get(key) for s in f if s.strip()]
-            out[by] = [got.count(yes) + got.count(no), got.count(yes)]
-    return {k: v for k, v in out.items() if v[0]}
+# ───────────── 일봉 ─────────────
+def _merge(old, new, mk=None):
+    """겹친 날짜의 조정가가 0.2% 넘게 바뀌면(분할·배당 재조정) None → 처음부터 다시."""
+    om = {r['date']: r for r in old}
+    for r in new:
+        o = om.get(r['date'])
+        if o and o.get('adjclose') and r.get('adjclose') and abs(r['adjclose'] / o['adjclose'] - 1) > 0.002 and r['date'] < new[-1]['date']:
+            return None
+    # 새로 받은 구간이 기준: 그 앞의 옛 줄 + 새 줄(옛 파일에 남은 덜 끝난 봉·사라진 날짜는 버림)
+    # 다만 원천이 비운 거래일은 옛 줄로 메운다(prices.lost_rows)
+    return [o for o in old if o['date'] < new[0]['date']] + sorted(list(new) + P.lost_rows(old, new, mk), key=lambda r: r['date'])
 
 
-def rate(by, sc):   # 표본이 적을 때 한두 번 맞은 것으로 앞서지 않게 절반 쪽으로 당긴다
-    n, hit = sc.get(by) or (0, 0)
-    return (hit + 5) / (n + 10) if n >= MIN else None
+def _refill(was, new, mk):
+    """처음부터 다시 받은 줄 + 원천이 비운 거래일의 옛 줄."""
+    return sorted(list(new) + P.lost_rows(was, new, mk), key=lambda r: r['date'])
 
 
-def choose(L, sc, limit, firm=None, now=None):
-    """판단 고르기. 잘 맞은 눈이 먼저고 한 달이 지나면 무게가 절반이 된다. 반대쪽, 아직 채점이 적은 눈, 서로 다른 눈의 자리를 먼저 채운다"""
-    now = dt.date.fromisoformat(now or today())
-    w = lambda x: (rate(x['by'], sc) or .5) * .5 ** (max(0, (now - dt.date.fromisoformat(x['day'])).days) / 30)
-    L = sorted(L, key=lambda x: (w(x), x['day'], x['id']), reverse=True)
-    if not limit or len(L) <= limit:
-        return L
-    got = [next((x for x in L if side(x, firm) == s), None) for s in ('up', 'down')]
-    got = got if limit > 1 and all(got) else []
-    young = [x for x in L if rate(x['by'], sc) is None]
-    for once in (True, False):   # 이 몫도 서로 다른 눈부터
-        for x in young:
-            if len(got) < limit and sum(y in young for y in got) < limit // SPARE and x not in got and not (once and x['by'] in {y['by'] for y in got}):
-                got.append(x)
-    for once in (True, False):   # 먼저 눈마다 하나씩, 그다음 나머지
-        for x in L:
-            if len(got) < limit and x not in got and not (once and x['by'] in {y['by'] for y in got}):
-                got.append(x)
-    return [x for x in L if x in got]
+def _changed(a, b):
+    if not a:
+        return True
+    for k in ('open', 'high', 'low', 'close', 'adjclose', 'volume'):
+        x, y = a.get(k), b.get(k)
+        if (x is None) != (y is None) or (x is not None and abs((x or 0) - (y or 0)) > 1e-6 * max(1, abs(y or 0))):
+            return True
+    return False
 
 
-def find(firm=None, topic=None, since=None, kind=None, app=None, limit=10, old=False, hub=HUB, ledger=None, now=None):
-    """조건에 맞는 정보. app은 읽는 쪽의 이름이고 자기가 낸 것은 빼고 준다.
-    facts는 출처가 달린 사실, guess는 아직 일어나지 않은 숫자(전망, 추정), views는 판단이다. 셋을 섞지 않는다. sides는 고르기 전 모두의 쪽 수다"""
-    def ok(x):
-        return ((old or not x['old']) and x['app'] != app and (not firm or firm in x['firms']) and (not topic or any(topic in t for t in x['topic']))
-                and (not since or x['day'] >= since) and (not kind or x['kind'] == kind))
-    L, sc = [x for x in rows(files(hub, ledger), hub, now)[0] if ok(x)], {**(load(hub, 'core/data/pool/score.json') or {}), **(score(ledger) if ledger else {})}
-    tag = lambda x: {'item': x['id'], **{k: x[k] for k in ('app', 'name', 'day', 'until', 'kind', 'secret')}}
-    flat = sorted(({**f, **tag(x)} for x in L for f in x['facts'] if not firm or not f.get('firms') or firm in f['firms']), key=lambda f: (f['day'], f['id']), reverse=True)
-    real = lambda f: (f.get('num') or {}).get('kind', '실제') == '실제'
-    V = [x for x in L if x['view']]
-    views = [{**tag(x), 'h': x['h'], 'by': x['by'], 'score': sc.get(x['by']), 'side': side(x, firm), 'view': x['view'], 'against': x.get('against') or ''} for x in choose(V, sc, limit, firm, now)]
-    nxt = sorted(({**n, **tag(x)} for x in L for n in x.get('next') or [] if not firm or firm in (n.get('firms') or [])), key=lambda n: str(n.get('d')))
-    return {'facts': [f for f in flat if real(f)][:limit or None], 'guess': [f for f in flat if not real(f)][:limit or None], 'views': views, 'next': nxt, 'sides': {s: sum(side(x, firm) == s for x in V) for s in SIDES}}
+def daily(group='us', only_stale=False, max_new=150, deadline=None, workers=6, only=None):
+    pool = pool_root()
+    u, errs = universe(pool)
+    idx_p = os.path.join(pool, 'bars', '_index.json')
+    idx = jload(idx_p, {}) or {}
+    now = P.now_kst()
+    syms = [s for s in sorted(u) if (P.market_of(s) == 'kr') == (group == 'kr')]
+    if only:
+        syms = [s for s in syms if s in only] or list(only)
+    todo, new_n = [], 0
+    for s in syms:
+        exp = P.expected_date(s, now).isoformat()
+        last = (idx.get(s) or {}).get('last')
+        if only_stale and last and last >= exp and P.market_of(s) not in ('24h', 'other') and s not in P.VIX_FAMILY:
+            # VIX 계열(6개)은 회차마다 다시 받는다 — 정산값·CBOE 공식값으로 마지막 봉이 고쳐질 수 있음(core/data/VIX.md)
+            continue  # 환율·선물·코인·해외 지수(25개 안팎)는 날짜 기준이 느슨해 회차마다 다시 받음
+        frm = dt.date.fromisoformat((u.get(s) or {}).get('from', '2020-01-01'))
+        e0 = idx.get(s) or {}
+        first = e0.get('first')
+        # 처음이거나, 지금 요구 깊이(from)가 예전에 처음부터 받은 깊이보다 더 앞이고 가진 첫 날도 그보다 늦을 때만 처음부터
+        full = not first or (first > (frm + dt.timedelta(days=7)).isoformat() and e0.get('full_from', '9999') > frm.isoformat())
+        if full:
+            if new_n >= max_new:
+                continue
+            new_n += 1
+        todo.append((s, frm, full))
+    stamp = now.isoformat(timespec='seconds')
+    jpath = os.path.join(pool, 'journal', now.strftime('%Y-%m-%d') + '.csv')
+    jnew = not os.path.exists(jpath)
+    jf = open(jpath, 'a', encoding='utf-8', newline='')
+    jw = csv.writer(jf)
+    if jnew:
+        jw.writerow(['sym', 'date', 'open', 'high', 'low', 'close', 'adjclose', 'volume', 'div', 'split', 'src', 'fetched_at'])
+    stats = {'n': len(todo), 'ok': 0, 'fail': [], 'full': 0, 'rows_new': 0, 'calls': 0, 'kept': {}}
+    stop_at = None
+    if deadline:
+        h, m = map(int, deadline.split(':'))
+        stop_at = now.replace(hour=h, minute=m, second=0, microsecond=0)
+
+    def one(item):
+        s, frm, full = item
+        if stop_at and P.now_kst() >= stop_at:
+            return s, None, 'deadline', 0
+        path = os.path.join(pool, 'bars', P.fname(s) + '.csv')
+        was = P.read_bars(path)
+        old = [] if full else was
+        start = frm if (full or not old) else dt.date.fromisoformat(old[-1]['date']) - dt.timedelta(days=20)
+        calls = 1
+        try:
+            new, _ = P.yahoo_daily(s, start)
+            if not new:
+                return s, None, '빈 응답', calls
+            mk = P.market_of(s)
+            merged = _merge(old, new, mk) if old else _refill(was, new, mk)
+            if merged is None:  # 재조정 → 처음부터
+                new, _ = P.yahoo_daily(s, frm); calls += 1
+                merged, old = _refill(was, new, mk), []
+            om = {r['date']: r for r in old}
+            changed = [r for r in new if _changed(om.get(r['date']), r)]
+            P.write_bars(path, merged)
+            got = {r['date'] for r in new}
+            kept = [r['date'] for r in merged if r['date'] > new[0]['date'] and r['date'] not in got]
+            was_full = full or not old
+            # 줄 전체를 돌려주면 종목 수만큼 메모리에 쌓여 1.3GB까지 감(12/30 서버가 멈춤) → 뒤에서 쓰는 것만
+            return s, (merged[0]['date'], merged[-1]['date'], len(merged), len(changed), merged[-1:] if was_full else changed[-5:], was_full, kept), None, calls
+        except Exception as e:
+            return s, None, str(e)[:120], calls
+
+    with ThreadPoolExecutor(workers) as ex:
+        futs = [ex.submit(one, it) for it in todo]
+        for fu in as_completed(futs):
+            s, res, err, calls = fu.result()
+            stats['calls'] += calls
+            if err:
+                if err != 'deadline':
+                    stats['fail'].append(s)
+                    e = idx.setdefault(s, {}); e['fail'] = e.get('fail', 0) + 1; e['err'] = err
+                continue
+            first, last, rows_n, new_rows, tail, was_full, kept = res
+            if kept:
+                stats['kept'][s] = kept
+            stats['ok'] += 1; stats['full'] += int(was_full); stats['rows_new'] += new_rows
+            ff = (idx.get(s) or {}).get('full_from')
+            if was_full:
+                ff = min(ff or '9999', (u.get(s) or {}).get('from', '2020-01-01'))
+            idx[s] = {'first': first, 'last': last, 'rows': rows_n, 'fetched': stamp, 'src': 'yahoo', 'fail': 0, 'full_from': ff}
+            for r in tail:
+                jw.writerow([s, r['date']] + [r.get(k) if r.get(k) is not None else '' for k in P.COLS[1:]] + ['yahoo', stamp])
+    jf.close()
+    jsave(idx_p, idx)
+    # 묵음: 이 회차 대상 전체 기준
+    stale = [s for s in syms if (idx.get(s) or {}).get('last', '') < P.expected_date(s, now).isoformat()]
+    man_p = os.path.join(pool, 'manifest.json')
+    man = jload(man_p, {}) or {}
+    asof = P.last_us_session(now).isoformat() if group == 'us' else P.expected_date('005930.KS', now).isoformat()
+    rnd = {'at': stamp, 'expected': asof, 'universe': len(syms), 'fetched': stats['n'], 'ok': stats['ok'], 'full': stats['full'],
+           'rows_new': stats['rows_new'], 'calls': stats['calls'], 'fail': stats['fail'][:50], 'fail_n': len(stats['fail']),
+           'stale_n': len(stale), 'stale': stale[:50], 'only_stale': only_stale, 'source_errors': errs,
+           'kept_n': len(stats['kept']), 'kept': dict(sorted(stats['kept'].items())[:20])}   # 원천이 비워 옛 줄로 메운 날
+    # asof = 거의 모두(98%)가 기대 날짜에 닿았으면 그 날짜
+    rnd['asof'] = asof if len(stale) <= max(2, 0.02 * len(syms)) else None
+    man.setdefault('daily', {})[group] = rnd
+    hist = man.setdefault('rounds', [])
+    hist.append({'kind': 'daily-' + group, **{k: rnd[k] for k in ('at', 'expected', 'asof', 'fetched', 'ok', 'fail_n', 'stale_n', 'calls')}})
+    man['rounds'] = hist[-60:]
+    jsave(man_p, man, indent=1)
+    print(f'일봉 {group}: 대상 {len(syms)} · 받음 {stats["ok"]}/{stats["n"]}(처음부터 {stats["full"]}) · 새 봉 {stats["rows_new"]} · 호출 {stats["calls"]} · 실패 {len(stats["fail"])} · 묵음 {len(stale)} · 옛 줄로 메움 {len(stats["kept"])} · asof {rnd["asof"] or "아직(" + asof + " 기대)"}')
+    if errs:
+        print('원천 못 읽음(지난 목록 씀):', '; '.join(errs))
+    return rnd
 
 
-def index(hub, ledger=None, now=None):
-    """사람과 화면이 보는 목록. 공개 목록은 공개 파일만 읽은 것과 글자까지 같아야 한다"""
-    reg = (load(hub, 'core/data/pool/apps.json') or {}).get('apps') or {}
-    def one(D, secret, sc):
-        R, fix = rows(D, hub, now)
-        used = {}
-        for x in R:
-            for i in x.get('from') or []:
-                used.setdefault(i, []).append(x['app'])
-        mine, apps = [x for x in R if x['secret'] == secret], []
-        for d, s in D:
-            if s == secret:
-                L = [x for x in mine if x['app'] == d['app']]
-                apps.append({'app': d['app'], 'name': d.get('name') or d['app'], 'at': d.get('at') or '', 'live': sum(not x['old'] for x in L), 'bad': sum(bool(faults(x, s)) for x in d['items']),
-                             'readers': sorted({u for x in L for i in ids(x) for u in used.get(i, [])} | {a for a, r in reg.items() if d['app'] in (r.get('reads') or {})})})
-        return {'v': 1, 'cols': ['id', 'app', 'day', 'until', 'kind', 'h', 'firms', 'topic', 'facts', 'side', 'used'], 'apps': apps, 'fix': [{k: f[k] for k in ('id', 'app', 'from')} for f in fix if f['secret'] == secret], 'eyes': sc,
-                'rows': [[x['id'], x['app'], x['day'], x['until'], x['kind'], x['h'], x['firms'], x['topic'], len(x['facts']), x.get('side'), sum(len(used.get(i, [])) for i in ids(x))]
-                         for x in sorted(mine, key=lambda x: (x['day'], x['id']), reverse=True) if not x['old']]}
-    pub = one(files(hub), False, load(hub, 'core/data/pool/score.json') or {})
-    return pub, one(files(hub, ledger), True, {}) if ledger else None
+# ───────────── 장중 ─────────────
+def live(force=False, hub=None, every=30):
+    pool = pool_root()
+    now = P.now_kst()
+    if not force and not P.us_market_open(now) and not (P.us_market_open(now - dt.timedelta(minutes=12))):
+        print('장 밖 — 건너뜀'); return None
+    u, _ = universe(pool, save=False)
+    syms = sorted(s for s, v in u.items() if v.get('live'))
+    got = P.yahoo_spark(syms) if syms else {}
+    qp = os.path.join(pool, 'quote.json')
+    old = (jload(qp, {}) or {}).get('q', {})
+    stamp = now.isoformat(timespec='seconds')
+    if not got:   # 하나도 못 받았으면 앞 값과 앞 시각을 그대로 둔다(묵은 값에 새 시각이 찍혀 새것처럼 보이던 것 — 편지 20261225-1938)
+        man_p = os.path.join(pool, 'manifest.json')
+        man = jload(man_p, {}) or {}
+        man['live'] = {**(man.get('live') or {}), 'tried': stamp, 'asked': len(syms), 'got': 0}
+        jsave(man_p, man, indent=1)
+        print(f'장중: 0/{len(syms)}종목 — 받은 것이 없어 앞 값과 시각을 그대로 둠')
+        return man['live']
+    q = dict(old); q.update(got)
+    jsave(qp, {'at': stamp, 'n': len(got), 'asked': len(syms), 'q': q})
+    ch = {s: v for s, v in got.items() if old.get(s, [None])[0] != v[0]}
+    if ch:
+        with open(os.path.join(pool, 'intraday', now.strftime('%Y-%m-%d') + '.jsonl'), 'a', encoding='utf-8') as f:
+            f.write(json.dumps({'at': stamp, 'q': ch}, separators=(',', ':')) + '\n')
+    man_p = os.path.join(pool, 'manifest.json')
+    man = jload(man_p, {}) or {}
+    man['live'] = {'at': stamp, 'asked': len(syms), 'got': len(got), 'changed': len(ch), 'calls': (len(syms) + 19) // 20,
+                   'missing': sorted(set(syms) - set(got))[:30]}
+    jsave(man_p, man, indent=1)
+    print(f'장중: {len(got)}/{len(syms)}종목 · 바뀜 {len(ch)} · 호출 {(len(syms) + 19) // 20}')
+    if hub:  # 허브 요약은 30분에 한 번만(커밋을 늘리지 않게) — 신선도 감시가 장중 마지막 시각을 봄
+        old_st = jload(os.path.join(hub, 'core', 'data', 'prices', 'status.json'), {}) or {}
+        try:
+            last = dt.datetime.fromisoformat(old_st.get('updated'))
+        except Exception:
+            last = None
+        if not last or (now - last).total_seconds() >= every * 60 - 30:
+            status(hub)
+    return man['live']
 
 
-def put(p, obj):
-    """달라졌을 때만 쓴다. 바뀐 것이 없는데 저장소에 줄이 쌓이지 않게"""
-    if load(p) == obj:
-        return False
-    os.makedirs(os.path.dirname(p), exist_ok=True)
-    with open(p + '.tmp', 'w', encoding='utf-8') as f:
-        json.dump(obj, f, ensure_ascii=False, separators=(',', ':'))
-    os.replace(p + '.tmp', p)
-    return True
+# ───────────── 허브 요약 ─────────────
+def status(hub):
+    pool = pool_root(create=False)
+    man = jload(os.path.join(pool, 'manifest.json'), {}) or {}
+    uni = jload(os.path.join(pool, 'universe.json'), {}) or {}
+    syms = uni.get('syms', {})
+    per = {}
+    for s, v in syms.items():
+        for a in v.get('apps', []):
+            per[a] = per.get(a, 0) + 1
+    cons = load_consumers()
+    sample = {}
+    for s in ('SPY', '^GSPC', '^VIX', 'KRW=X'):
+        rows = P.read_bars(os.path.join(pool, 'bars', P.fname(s) + '.csv'))
+        if rows:
+            sample[s] = {'date': rows[-1]['date'], 'close': round(rows[-1]['close'], 4)}
+    out = {'_설명': '공동 시세 풀 요약(서버 pool.py status가 일봉 회차마다 씀). 원본은 서버 /srv/seoks/data/prices — core/data/PRICES.md',
+           'updated': P.now_kst().isoformat(timespec='minutes'),
+           'daily': {g: {k: r.get(k) for k in ('at', 'expected', 'asof', 'universe', 'ok', 'fail_n', 'stale_n', 'calls')} for g, r in (man.get('daily') or {}).items()},
+           'live': {k: (man.get('live') or {}).get(k) for k in ('at', 'asked', 'got')},
+           'universe': {'all': len(syms), 'live': sum(1 for v in syms.values() if v.get('live')), 'apps': per, 'errors': uni.get('errors', [])},
+           'modes': {a: c.get('mode') for a, c in cons.items()},
+           'sample': sample}
+    kw = jload(os.path.join(hub, 'core', 'data', 'kiwoom', 'kr_shadow.json'), {}) or {}
+    if kw.get('summary'):  # O-hq-키움풀(12/3): 국내 일봉 키움 그림자 — '키움 일치율'(2주 99% 넘으면 국내 1순위 전환 후보)
+        s = kw['summary']
+        out['kiwoom'] = {'키움 일치율': s.get('match_rate'), '2주 일치율': s.get('rate_14d'), '2주 날 수': s.get('days_14d'),
+                         'asof': kw.get('asof'), 'compared': s.get('compared'), 'diff_n': s.get('diff_n'),
+                         '전환 후보': s.get('switch_candidate'), 'src': 'core/data/kiwoom/kr_shadow.json'}
+    try:  # O-hq-알파카(12/3): 미국 일봉 알파카 그림자 — '알파카 일치율'(2주 99%·10일이면 야후 실패 때 대체 후보)
+        al = (jload(os.path.join(hub, 'core', 'data', 'alpaca', 'status.json'), {}) or {}).get('daily') or {}
+        if al.get('compared'):
+            out['alpaca'] = {'알파카 일치율': al.get('알파카 일치율'), '2주 일치율': al.get('rate_14d'), '2주 날 수': al.get('days_14d'),
+                             'asof': al.get('asof'), 'feed': al.get('feed'), 'compared': al.get('compared'), 'diff_n': al.get('diff_n'),
+                             '대체 후보': al.get('backup_candidate'), 'src': 'core/data/alpaca/status.json'}
+    except Exception:
+        pass
+    d = os.path.join(hub, 'core', 'data', 'prices')
+    os.makedirs(d, exist_ok=True)
+    jsave(os.path.join(d, 'status.json'), out, indent=1)
+    print('요약:', json.dumps(out['daily'], ensure_ascii=False)[:300])
 
 
-def check(hub, now=None):
-    """규칙을 어긴 곳. 가판대의 금융 앱마다 내는 것과 읽는 것이 명부에 있고, 적힌 대로 실제로 내고 읽어야 한다"""
-    now, bad, seen, D = now or today(), [], {}, files(hub)
-    A, gives = (load(hub, 'core/data/pool/apps.json') or {}).get('apps') or {}, {d['app'] for d, _ in D}
-    for p in load(hub, 'projects.json')['projects']:
-        if p.get('tab') != 'market' or p.get('hidden'):
-            continue
-        a, who = A.get(p['id']), f"{p['name']}({p['id']})"
-        if not a:
-            bad.append(f'{who}: 명부 core/data/pool/apps.json에 없음. 내는 것(gives)과 읽는 것(reads)을 적을 것')
-            continue
-        w = a.get('wait') or {}
-        late = not (w.get('why') and day(w.get('by')) and w['by'] >= now)
-        for k, say in (('gives', '창구에 내는 정보'), ('reads', '창구에서 읽는 정보')):
-            if not a.get(k) and not (a.get('none') or {}).get(k) and late:
-                bad.append(f'{who}: {say}가 없음' + (f", 미룬 날 {w.get('by')}이 지남" if w else ''))
-        bad += [f'{who}: 낸다고 적힌 {g}이 창구에 없음' for g in a.get('gives') or [] if g not in gives and not g.startswith('장부:')]
-        for g, f in (a.get('reads') or {}).items():
-            f = os.path.join(hub, f)
-            if not os.path.isfile(f) or not CALL.search(open(f, encoding='utf-8').read()):
-                bad.append(f'{who}: {g}을 읽는다고 적힌 파일에 창구를 부르는 줄이 없음')
-    for d, _ in D:
-        for x in d['items']:
-            bad += [f"{d['app']} {x.get('id') if isinstance(x, dict) else ''}: {b}" for b in faults(x)]
-            for i in ids(x) if not faults(x) else []:
-                if i in seen:
-                    bad.append(f"{d['app']} {i}: {seen[i]}의 번호와 겹침")
-                seen[i] = d['app']
-    known = set(seen) | {i for d, _ in D for i in [*(d.get('off') or []), *(d.get('cut') or [])]}
-    # 비공개 정보의 번호가 공개 파일에 적히면 그것만으로 샌다. 지난 공개 번호와 가릴 수 없어 공개 앱이 낸 꼴인지로 본다
-    bad += [f"{d['app']} {x['id']}: 가져온 번호 {i}가 공개 창구에 없음" for d, _ in D for x in d['items'] if not faults(x) for i in x.get('from') or [] if i not in known]
-    return bad
+def doctor(hub):
+    """서버 상태를 허브 core/data/prices/doctor.txt로(키·비밀 없음): 풀 자리·파일 수·manifest·작업 기록 끝."""
+    lines = [f'점검 {P.now_kst():%Y-%m-%d %H:%M} KST']
+    try:
+        p = pool_root()
+        n = len(glob.glob(os.path.join(p, 'bars', '*.csv')))
+        du = sum(os.path.getsize(f) for f in glob.glob(os.path.join(p, 'bars', '*.csv'))) // (1 << 20)
+        lines += [f'풀 자리 {p} · 일봉 파일 {n}개 · {du}MB', json.dumps(jload(os.path.join(p, 'manifest.json'), {}), ensure_ascii=False)[:3000]]
+        st = os.statvfs(p); lines.append(f'디스크 남음 {st.f_bavail * st.f_frsize // (1 << 30)}GB')
+    except BaseException as e:
+        lines.append(f'풀 오류: {e}')
+    for job in ('prices-backfill', 'prices-daily', 'prices-shadow', 'prices-live'):
+        lp = os.path.join(os.environ.get('RUNNER_ROOT', '/srv/seoks'), 'logs', job + '.log')
+        if os.path.exists(lp):
+            tail = open(lp, encoding='utf-8', errors='replace').read().splitlines()[-25:]
+            lines += [f'── {job}.log 끝'] + [l for l in tail if 'TOKEN' not in l.upper() and 'KEY' not in l.upper()]
+        else:
+            lines.append(f'── {job}.log 없음')
+    d = os.path.join(hub, 'core', 'data', 'prices'); os.makedirs(d, exist_ok=True)
+    open(os.path.join(d, 'doctor.txt'), 'w', encoding='utf-8').write('\n'.join(lines) + '\n')
+    print('\n'.join(lines[:6]))
 
 
-def lines(p):
-    with open(p, encoding='utf-8') as f:
-        return [json.loads(l) for l in f if l.strip()]
-
-
-def done(words, hub=HUB, ledger=None, now=None):
-    """이미 한 일. 해 본 일(장부 pool/해본일.jsonl), 매매 시험(future/signal/시험장부.jsonl), 창구의 정보(지난 것까지), 석스뱅크의 자료에서 낱말이 모두 든 것.
-    못 읽은 자리는 '없다'로 넘기지 않고 miss에 적는다"""
-    W, out, miss = [w.lower() for w in words], [], []
-    hit = lambda o: all(w in json.dumps(o, ensure_ascii=False).lower() for w in W)
-    for name, f in (('해 본 일', 'pool/해본일.jsonl'), ('매매 시험', 'future/signal/시험장부.jsonl'), ('자료', 'bank/목록.jsonl')):
-        p = os.path.join(ledger or '', f)
-        if not ledger or not os.path.exists(p):
-            miss.append(name)
-            continue
-        out += [{'where': name, 'day': r.get('날짜') or r.get('만든날') or '', 'what': r.get('이름') or r.get('무엇') or '', 'got': r.get('결과') or (r.get('무엇') if r.get('이름') else '') or '', 'why': r.get('왜') or '', 'at': r.get('자리') or ''} for r in lines(p) if hit(r)]
-    out += [{'where': '날마다 모으는 자료', 'day': str(i.get('last') or ''), 'what': i.get('name') or '', 'got': i.get('note') or '', 'why': '', 'at': i.get('where') or ''} for i in (load(hub, 'core/data/catalog.json') or {}).get('items') or [] if hit(i)]
-    out += [{'where': '창구', 'day': x['day'], 'what': x['h'], 'got': x.get('view') or '', 'why': '', 'at': x['id']} for x in rows(files(hub, ledger), hub, now)[0] if hit(x)]
-    return sorted(out, key=lambda r: r['day'], reverse=True), miss
-
-
-def log(r, ledger, now=None):
-    """해 본 일 한 줄. 안 된 일은 이유가 있어야 다음 사람이 다시 하지 않는다. 같은 줄은 두 번 적지 않는다"""
-    if not isinstance(r, dict) or any(not isinstance(r.get(k), str) or not r[k].strip() for k in ('무엇', '결과', '자리')) or not isinstance(r.get('된것'), bool) or (not r['된것'] and not str(r.get('왜') or '').strip()):
-        raise SystemExit('무엇, 결과, 자리, 된것(true나 false)이 있어야 하고 안 된 일에는 왜가 있어야 합니다')
-    p = os.path.join(ledger, 'pool/해본일.jsonl')
-    if os.path.exists(p) and any(o['무엇'] == r['무엇'] and o['결과'] == r['결과'] for o in lines(p)):
-        return False
-    os.makedirs(os.path.dirname(p), exist_ok=True)
-    with open(p, 'a', encoding='utf-8') as f:
-        f.write(json.dumps({'날짜': now or today(), **r}, ensure_ascii=False) + '\n')
-    return True
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument('cmd', choices=['daily', 'live', 'status', 'universe', 'doctor'])
+    ap.add_argument('--group', default='us', choices=['us', 'kr'])
+    ap.add_argument('--only-stale', action='store_true')
+    ap.add_argument('--max-new', type=int, default=150)
+    ap.add_argument('--deadline')
+    ap.add_argument('--workers', type=int, default=6)
+    ap.add_argument('--only', nargs='*')
+    ap.add_argument('--force', action='store_true')
+    ap.add_argument('--hub', default=HUB)
+    ap.add_argument('--status', action='store_true', help='live: 허브 요약도(30분에 한 번)')
+    a = ap.parse_args()
+    if a.cmd == 'daily':
+        daily(a.group, a.only_stale, a.max_new, a.deadline, a.workers, a.only)
+    elif a.cmd == 'live':
+        live(a.force, a.hub if a.status else None)
+    elif a.cmd == 'status':
+        status(a.hub)
+    elif a.cmd == 'doctor':
+        doctor(a.hub)
+    else:
+        u, errs = universe(save=False)
+        per = {}
+        for v in u.values():
+            for x in v['apps']:
+                per[x] = per.get(x, 0) + 1
+        print(json.dumps({'all': len(u), 'kr': sum(1 for s in u if P.market_of(s) == 'kr'), 'live': sum(1 for v in u.values() if v['live']),
+                          'apps': per, 'errors': errs}, ensure_ascii=False))
 
 
 if __name__ == '__main__':
-    q = argparse.ArgumentParser()
-    q.add_argument('what', choices=('find', 'index', 'check', 'done', 'log', 'test'))
-    q.add_argument('words', nargs='*')
-    for k in ('firm', 'topic', 'since', 'kind', 'app', 'ledger'):
-        q.add_argument('--' + k)
-    q.add_argument('--hub', default=HUB); q.add_argument('--limit', type=int, default=10); q.add_argument('--old', action='store_true')
-    o = q.parse_args()
-    if o.what == 'test':
-        import test_pool
-        sys.exit(test_pool.run())
-    if o.what == 'find':
-        print(json.dumps(find(o.firm, o.topic, o.since, o.kind, o.app, o.limit, o.old, o.hub, o.ledger), ensure_ascii=False, indent=1))
-    elif o.what == 'done':
-        if not o.words:
-            q.error('찾을 낱말이 없습니다')
-        L, miss = done(o.words, o.hub, o.ledger)
-        for r in L[:o.limit]:
-            print(f"[{r['where']}] {r['day']} {r['what']}" + ''.join(f"\n  {k}: {' '.join(str(r[c]).split())[:300]}" for k, c in (('결과', 'got'), ('이유', 'why'), ('자리', 'at')) if r[c]))
-        print(f"{len(L)}개" + (f" 가운데 {o.limit}개" if len(L) > o.limit else '') + (f". 못 본 곳: {', '.join(miss)} (--ledger로 장부를 줄 것)" if miss else '') + ('' if L else '. 낱말을 줄이거나 비슷한 말로 한 번 더 찾을 것'))
-    elif o.what == 'log':
-        if not o.ledger or len(o.words) != 1:
-            q.error('log에는 적을 줄 하나와 --ledger가 있어야 합니다')
-        print('적음. 장부를 올릴 것' if log(json.loads(o.words[0]), o.ledger) else '이미 적혀 있음')
-    elif o.what == 'index':
-        if o.ledger:
-            put(os.path.join(o.hub, 'core/data/pool/score.json'), score(o.ledger))   # 눈마다 몇 번 가운데 몇 번 맞았나만. 공개된 글의 성적이다
-        pub, sec = index(o.hub, o.ledger)
-        a = put(os.path.join(o.hub, 'core/data/pool/index.json'), pub)
-        b = put(os.path.join(o.ledger, 'pool/index.json'), sec) if sec else False
-        print(f"공개 {len(pub['rows'])}건" + (f", 비공개 {len(sec['rows'])}건" if sec else '') + ('' if a or b else ', 달라진 것 없음'))
-    else:
-        bad = check(o.hub)
-        print('\n'.join(bad) or '통과')
-        sys.exit(bool(bad))
+    main()

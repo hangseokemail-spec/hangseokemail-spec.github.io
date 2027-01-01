@@ -22067,7 +22067,7 @@
    ],
    "cmd": [
     "python3 core/ops/fresh_map.py run --hub . --ledger \"$RUNNER_TMP/ledger\" --root \"$RUNNER_ROOT\" --health /srv/seoks/state/radar-data/finance-map/health.json",
-    "timeout 30 python3 core/data/pool.py index --ledger \"$RUNNER_TMP/ledger\" || echo \"정보 창구 목록을 못 만듦, 다음 회차에\""
+    "timeout 30 python3 core/data/info.py index --ledger \"$RUNNER_TMP/ledger\" || echo \"정보 창구 목록을 못 만듦, 다음 회차에\""
    ],
    "timeout_min": 2,
    "where": "server",

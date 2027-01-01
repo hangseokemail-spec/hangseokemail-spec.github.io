@@ -4,8 +4,8 @@ on:
   pull_request:
     paths:
       - "projects.json"
-      - "core/data/pool.py"
-      - "core/data/test_pool.py"
+      - "core/data/info.py"
+      - "core/data/test_info.py"
       - "core/data/pool/apps.json"
       - "core/data/apps/**"
       - "core/radar/v3/company.html"
@@ -27,5 +27,5 @@ jobs:
             /radar/kick.json
             /tech/plan.js
           sparse-checkout-cone-mode: false
-      - run: python3 core/data/pool.py test
-      - run: python3 core/data/pool.py check
+      - run: python3 core/data/info.py test
+      - run: python3 core/data/info.py check
