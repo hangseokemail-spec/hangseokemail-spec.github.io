@@ -1,15 +1,7 @@
 {
  "about": "신호줄 감시(서버 signal-watch) 편지 상태 — core/signal/README.md",
- "updated": "2027-01-01T21:26:28+09:00",
+ "updated": "2027-01-01T21:50:11+09:00",
  "letters": {
-  "core/signal/hq/inbox/20261231-1518-b-결과.md": {
-   "app": "hq",
-   "status": "fired",
-   "at": "2026-12-31T18:16:51+09:00",
-   "again": "2027-01-01T00:01:21+09:00",
-   "not_before": "2026-12-31T18:21:51+09:00",
-   "note": "5분 간격"
-  },
   "core/signal/hq/inbox/20261231-1544-b-결과.md": {
    "app": "hq",
    "status": "fired",
@@ -522,6 +514,13 @@
    "app": "b",
    "status": "deferred",
    "at": "2027-01-01T21:26:28+09:00",
+   "not_before": "2027-01-02T00:05:00+09:00",
+   "note": "하루 상한 40"
+  },
+  "core/b/inbox/20270101-2141-A한도-gmail-daily.md": {
+   "app": "b",
+   "status": "deferred",
+   "at": "2027-01-01T21:50:11+09:00",
    "not_before": "2027-01-02T00:05:00+09:00",
    "note": "하루 상한 40"
   }
