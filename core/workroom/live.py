@@ -144,6 +144,8 @@ def save_scan(L, body):
             th = body.get('thread') if isinstance(body.get('thread'), dict) else {}
             t = re.sub(r'[\x00-\x1f\ufffd<>]+', ' ', str(th.get('t') or '')).strip()[:60]
             d['t'] = t if t and not BAD.search(t) else old.get('t') or ''
+            did = re.sub(r'[\x00-\x1f\ufffd<>]+', ' ', str(th.get('did') or '')).strip()[:60]
+            d['did'] = did if did and not BAD.search(did) else old.get('did') or ''   # 이름을 모를 때만 쓰는, 마지막에 올린 것의 제목
             s, sa = th.get('st') if th.get('st') in ('on', 'ask', 'off') else None, ts(th.get('at'))
             d['st'], d['st_at'] = (s, min(sa, now).isoformat(timespec='seconds')) if s and sa else (old.get('st') or '', old.get('st_at'))
             d['ran'] = d['at'] if run else old.get('ran')
@@ -389,6 +391,6 @@ def check(L, st):
     return {'ok': not bad, 'at': datetime.now(KST).isoformat(timespec='seconds'), 'real': n, 'shown': shown, 'bad': bad, 'waiting': len(c['wait']),
             'links': [{k: x[k] for k in ('name', 'at', 'state', 'n')} for x in c['links']],
             'now': {'v': n_.get('v'), 'at': n_.get('at'), 'n': n_.get('n'), 'todo': len(n_.get('todo') or []), 'bad': len(n_.get('bad') or []),
-                    'threads': {r['id']: [r['st'], r['since'], r['t'] != '이름을 아직 모르는 일'] for r in n_.get('work') or [] if r.get('where') == '스레드'}},   # 스레드 번호 끝자리와 상태만. 이름과 물음은 잠금 뒤에서만
+                    'threads': {r['id']: [r['st'], r['since'], not r['t'].startswith('이름을 아직 모르는 일')] for r in n_.get('work') or [] if r.get('where') == '스레드'}},   # 스레드 번호 끝자리와 상태만. 이름과 물음은 잠금 뒤에서만
             'web_at': (load(os.path.join(bdir(L), 'usage-web-gemini.json'), {}) or {}).get('at'),   # 크롬 확장의 마지막 소식(시각만, 값은 잠긴 화면에서만)
             'self_at': {w: (load(os.path.join(bdir(L), f'usage-{d}.json'), {}) or {}).get('at') for d, w in SEEN.items() if w != 'neon-chat'}}   # 뮤즈와 피클이 마지막으로 보낸 시각

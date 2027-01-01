@@ -158,6 +158,13 @@ def test_received_flows():
     assert order_api._true_flows(fl, {}, NOW + dt.timedelta(minutes=6))['rows'][0]['state'] == 'wait'
 
 
+def test_last_commit():
+    d = tempfile.mkdtemp(); p = os.path.join(d, 'HEAD')
+    open(p, 'w', encoding='utf-8').write('a b X <x@y> 100 +0000\tcommit: 표 고침\nb c X <x@y> 120 +0000\tcommit (amend): 표 고침 둘\nc d X <x@y> 130 +0000\tpull: Fast-forward\n')
+    assert watch.last_commit([p, p + 'x']) == '표 고침 둘' and watch.last_commit([]) == ''
+    shutil.rmtree(d)
+
+
 def test_cloud_and_claude():
     """스레드: 계정은 번호 앞자리로, 이름은 한 번 알린 것으로. 컨테이너가 새로 떠 이름이 빠져도 지킨다."""
     L, now = box(), dt.datetime.now(live.KST)
@@ -165,6 +172,8 @@ def test_cloud_and_claude():
     run = [{'who': 'ca', 'task': '스레드에서 일하는 중', 'since': now.isoformat(), 'key': 'xyz12345'}]
     put_(run=run)
     assert [(d['who'], d['t'], d['ran'] == d['at']) for d in live.clouds(L)] == [('cb', '', True)]
+    put_(run=run, thread={'did': '표 고침'}); put_(run=run)
+    assert (live.clouds(L)[0]['t'], live.clouds(L)[0]['did']) == ('', '표 고침')
     put_(run=run, thread={'t': '상황실 고치기', 'st': 'on', 'at': now.isoformat()})
     put_(run=[])
     d = live.clouds(L)[0]
