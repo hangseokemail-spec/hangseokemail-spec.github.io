@@ -87,4 +87,4 @@ def build(m, jl, rs, now_files, now, missed, times, fin=()):
     edges = [[e['f'], e['t'], e.get('w') or ''] for e in m['edges'] if e['f'] in ids and e['t'] in ids and not e.get('aside') and e.get('st', 'ok') == 'ok']
     J = {n: v for n, v in J.items() if set(v['at']) & (ids | {CORE})}
     return {'at': now.isoformat(timespec='seconds'), 'live': now - checked < D.timedelta(minutes=90), 'map_last': rs['checked_at'],
-            'core': node(CORE, '석스 서버'), 'src': src, 'app': app, 'edges': edges, 'jobs': J}
+            'core': node(CORE, '공동 데이터 풀'), 'src': src, 'app': app, 'edges': edges, 'jobs': J}
