@@ -10,7 +10,7 @@ import datetime as dt, fcntl, glob, hashlib, json, os, re, sys, tempfile, time, 
 
 GATE = os.environ.get('SEOKS_AI_GATE', 'http://127.0.0.1:8860')
 MODEL, IN, OUT = 'gemini-4-neon', 3.0, 15.0
-DIR, LOG, N, MINUTES = 'command/credit/사실', 'command/credit/쓴것.jsonl', 30, 20
+DIR, LOG, N, MINUTES = 'command/credit/사실', 'command/credit/쓴것.jsonl', 15, 20      # 30문장은 4~5분이 걸려 통로의 300초를 두 번 넘겼다(1/1)
 CAP, MOST, LONG = 8.0, 3.4, 24000     # 달 상한, 물음 하나가 가장 많이 쓸 수 있는 돈(읽기 100만 토큰 3달러 + 쓰기 2만 4천 토큰 .36달러), 쓰기 상한
 WHO, GOT = '네온(구글 크레딧)', ('맞음', '틀림', '단서', '못 봄')
 KST = dt.timezone(dt.timedelta(hours=9))
