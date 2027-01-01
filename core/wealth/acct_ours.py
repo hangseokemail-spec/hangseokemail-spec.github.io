@@ -110,6 +110,10 @@ def estimate(est, gap, t, now):
     return {k: z for k, z in r.items() if z is not None}, None
 
 
+# 규칙마다 다시 재는 중이라 살 값과 팔 값을 쓰지 않는 회사(1/1 15:29, 「지금 사?」 스레드). 보여도 되는 규칙의 표시가 나오면 이 줄을 지우고 그 표시로 거른다
+WAIT = {'AXP', 'GS', 'META', 'MSFT', 'TJX'}
+
+
 def timing(t, now, web=_web):
     """「지금 사?」: 시험을 통과한 것만. 며칠에서 몇 주짜리라 추천 비중이 아니라 사는 날과 파는 날에만 쓴다."""
     got = web('/api/radar/plan?t=' + t)
@@ -125,7 +129,7 @@ def timing(t, now, web=_web):
         return None, '지금 사?에 이 회사의 과거로 확인된 조건이 없음(사지도 팔지도 않음)'
     on = [{k: o.get(k) for k in ('side', 'easy', 'age', 'h', 'n', 'k', 'any')} for o in x.get('outer') or [] if 0 < (o.get('age') or 0) <= min(3, o.get('h') or 3)]      # 시험한 자리는 켜진 첫날. 오래 켜져 있는 것은 이미 지난 신호
     # 통과했어도 최근 성적이 나빠 믿을 정도(목록의 trust와 같은 값)가 0이 된 회사의 살 값과 팔 값은 쓰지 않는다
-    dip = {n: {'state': r.get('state'), 'line': r.get('line'), 'out': r.get('out'), '지난 1년 [횟수, 오른 횟수, 평균, 아무 날 평균]': (r.get('y') or [None])[0]} for n, r in (x.get('rules') or {}).items() if x.get('passed') and (x.get('grade') or 0) > 0 and r and r.get('ok') and (r.get('state') == 'buy' or r.get('open'))}
+    dip = {n: {'state': r.get('state'), 'line': r.get('line'), 'out': r.get('out'), '지난 1년 [횟수, 오른 횟수, 평균, 아무 날 평균]': (r.get('y') or [None])[0]} for n, r in (x.get('rules') or {}).items() if t not in WAIT and x.get('passed') and (x.get('grade') or 0) > 0 and r and r.get('ok') and (r.get('state') == 'buy' or r.get('open'))}
     return {'app': '지금 사?', 'at': x['date'], 'root': '주가', '쓰는 곳': '사는 날과 파는 날만. 비중의 근거로 쓰지 않음', '믿을 정도(0 우연과 비슷, 1 약함, 2 보통)': x.get('grade'),
             '켜진 눌림 매수(이 회사의 과거로 확인된 것만)': dip or '없음', '켜진 바깥 신호': on or '없음'}, None
 
@@ -339,6 +343,8 @@ def answer_errors(x, card, traded):
     for r in rows:
         if r.get('moved') not in MOVED or not str(r.get('value') or '').strip() or not str(r.get('at') or '').strip():
             bad.append(f"{a}: 우리 값 줄이 덜 채워짐({r.get('ticker')})")
+        elif r.get('app') == CARD['timing'] and r.get('ticker') in WAIT:      # 먼저 굳힌 회의 자료에는 값이 남아 있다
+            bad.append(f"{a}: {r['ticker']}의 지금 사? 값은 다시 재는 중이라 근거로 쓰지 않음")
         else:
             bad += [f"{a}: {r.get('ticker')} {e}" for e in made_up(r, card)]
     want = {t for t in {y.get('ticker') for y in x.get('target') or []} | set(traded) if any(k in card['stocks'].get(t, {}) for k in HAS)}
