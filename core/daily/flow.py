@@ -258,11 +258,12 @@ def mood_head(L):
     return '시장은 태연하다' if sum(r['pos'] >= 50 for r in L) * 2 > n else '겁은 아직 남았다'
 
 
+# 「돈」이라고만 쓰면 시장에 도는 돈으로 읽힌다(1/1 석스님 "시장에 돈이 많아진다는거야? 연준 통장에 돈이 늘어난다는거야?"). 늘 「은행 여윳돈」이라고 쓴다.
 # 제목은 「조금 늘고」인데 여기서 「빨리 늘고」라고 하면 어긋나 보인다(1/1 디자인팀). 얼마나 빠른지는 제목만 말하고 여기서는 쪽만 말한다
-SPOT = {'more-fear': ('은행 돈이 느는 쪽인데 VIX로 본 겁은 큰 자리다.', '은행 돈이 덜 줄어드는 쪽이고 VIX로 본 겁은 큰 자리다.'),
-        'more-calm': ('은행 돈이 느는 쪽이고 VIX로 본 겁은 작은 자리다.', '은행 돈이 덜 줄어드는 쪽이고 VIX로 본 겁은 작은 자리다.'),
-        'less-fear': ('은행 돈이 더딘 쪽이고 VIX로 본 겁도 큰 자리다.', '은행 돈이 빨리 줄어드는 쪽이고 VIX로 본 겁도 큰 자리다.'),
-        'less-calm': ('은행 돈이 더딘 쪽인데 VIX로 본 겁은 작은 자리다.', '은행 돈이 빨리 줄어드는 쪽인데 VIX로 본 겁은 작은 자리다.')}
+SPOT = {'more-fear': ('은행 여윳돈이 느는 쪽인데 VIX로 본 겁은 큰 자리다.', '은행 여윳돈이 덜 줄어드는 쪽이고 VIX로 본 겁은 큰 자리다.'),
+        'more-calm': ('은행 여윳돈이 느는 쪽이고 VIX로 본 겁은 작은 자리다.', '은행 여윳돈이 덜 줄어드는 쪽이고 VIX로 본 겁은 작은 자리다.'),
+        'less-fear': ('은행 여윳돈이 덜 느는 쪽이고 VIX로 본 겁도 큰 자리다.', '은행 여윳돈이 많이 줄어드는 쪽이고 VIX로 본 겁도 큰 자리다.'),
+        'less-calm': ('은행 여윳돈이 덜 느는 쪽인데 VIX로 본 겁은 작은 자리다.', '은행 여윳돈이 많이 줄어드는 쪽인데 VIX로 본 겁은 작은 자리다.')}
 
 
 def act(c, C, up):
@@ -288,10 +289,10 @@ def words(o):
     m, now, w = o['map'], o['map']['now'], o['why']
     x, y, up, L = now['x'], now['y'], w['sum'] > 0, mind(o)
     big = max((p for p in w['parts'] if p['v'] * w['sum'] > 0), key=lambda p: abs(p['v']), default=None)
-    o['h'] = ('돈은 빠르게 늘고, ' if x >= 75 and up else '돈은 조금 늘고, ' if x >= 50 and up else '돈은 더디게 늘고, ' if up else '돈은 줄고, ') + mood_head(L)
-    o['here'] = ('돈은 늘고 ' if up and x >= 50 else '돈은 더디고 ' if up else '돈은 줄고 ') + ('겁은 크다' if y >= 50 else '태연하다')
+    o['h'] = '은행 여윳돈은 ' + ('많이 늘고, ' if x >= 75 and up else '조금 늘고, ' if x >= 50 and up else '더디게 늘고, ' if up else '줄고, ') + mood_head(L)
+    o['here'] = '은행 여윳돈은 ' + ('늘고 ' if up and x >= 50 else '더디고 ' if up else '줄고 ') + ('겁은 크다' if y >= 50 else '태연하다')
     # 돈
-    money = f"은행들이 연준에 맡겨 둔 돈(지준)이 13주 동안 {won(w['sum'])} {'늘었다' if up else '줄었다'}."
+    money = f"은행들이 연준 통장에 넣어 둔 여윳돈(지급준비금)이 13주 동안 {won(w['sum'])} {'늘었다' if up else '줄었다'}."
     if big:
         t = big['v'] > 0
         money += {'tga': f" 재무부가 통장에{'서' if t else ''} {won(big['v'])}를 {'푼' if t else '쌓은'} 몫이 가장 크다.",
@@ -333,12 +334,12 @@ def words(o):
     if not wait:
         a, b = C['more-calm' if x >= 50 else 'less-calm']['avg'], C['more-fear' if x >= 50 else 'less-fear']['avg']
         so = '네 심리가 모두 태연한 쪽이다.' if len(L) == 4 else '심리가 모두 태연한 쪽이다.'
-        so += f" 돈 사정이 비슷할 때 13주 뒤 S&P 500은 이렇게 태연할 때({num(a)})보다 겁이 클 때({num(b)}) 더 올랐다. 태연하다는 것이 더 오른다는 신호는 아니었다." if b > a else ' 하나라도 먼저 겁으로 돌아서는지 본다.'
+        so += f" 은행 여윳돈 사정이 비슷할 때 13주 뒤 S&P 500은 이렇게 태연할 때({num(a)})보다 겁이 클 때({num(b)}) 더 올랐다. 태연하다는 것이 더 오른다는 신호는 아니었다." if b > a else ' 하나라도 먼저 겁으로 돌아서는지 본다.'
     elif less and len(less) >= len(more):
         so = f"겁이 줄었다는 신호는 아직 {'반쪽이다' if len(less) * 2 <= len(L) else '다가 아니다'}. {need(2)} 시장 전체가 마음을 놓은 것이다."
     elif more:
         a, b = C['more-fear']['avg'], C['less-fear']['avg']
-        so = '겁이 커지는 쪽이다.' + (f" 지난 기록에서 겁이 클 때의 13주 뒤 S&P 500은 은행 돈이 빨리 늘 때({num(a)})가 더딜 때({num(b)})보다 나았다. 지금 돈은 {'빨리 느는' if x >= 50 and up else '더딘' if up else '줄어드는'} 쪽이다." if a > b and y >= 50 else f' {need(2)} 겁이 걷힌 것이다.')
+        so = '겁이 커지는 쪽이다.' + (f" 지난 기록에서 겁이 클 때의 13주 뒤 S&P 500은 은행 여윳돈이 늘 때({num(a)})가 덜 늘거나 줄 때({num(b)})보다 나았다. 지금은 {'느는' if x >= 50 and up else '덜 느는' if up else '줄어드는'} 쪽이다." if a > b and y >= 50 else f' {need(2)} 겁이 걷힌 것이다.')
     else:
         so = f'한 달 새 크게 달라진 심리가 없다. {need(3)} 겁이 걷히는 첫 신호다.'
     o['p'] = [money, mood, so]
@@ -349,7 +350,7 @@ def words(o):
         o['watch'] = f"재무부 통장은 {day(n['to'])} {won(n['level'])}로 {day(n['from'])}보다 {won(n['v'])} {'늘었다' if fill else '줄었다'}. "
         # 하루 잔액이 움직여도 주 평균은 늦게 따라온다. 다음 평균까지 같은 쪽일 때만 다음 발표를 말한다
         soon = n['week'] * n['v'] > 0 and abs(n['week']) >= 100
-        o['watch'] += (f"다음 발표에서 은행들의 돈을 {'누르는' if fill else '늘리는'} 쪽이다." if soon else f"다음 발표에는 덜 보여도, 이 수준이 이어지면 그다음부터 은행들의 돈을 {'누를' if fill else '늘릴'} 수 있다.")
+        o['watch'] += (f"다음 발표에서 은행 여윳돈을 {'누르는' if fill else '늘리는'} 쪽이다." if soon else f"다음 발표에는 덜 보여도, 이 수준이 이어지면 그다음부터 은행 여윳돈을 {'누를' if fill else '늘릴'} 수 있다.")
     return o
 
 

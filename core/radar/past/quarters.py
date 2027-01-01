@@ -17,6 +17,7 @@ DUR = {
     'cfo': ['NetCashProvidedByUsedInOperatingActivities', 'NetCashProvidedByUsedInOperatingActivitiesContinuingOperations'],
     'capex': ['PaymentsToAcquirePropertyPlantAndEquipment', 'PaymentsToAcquireProductiveAssets'],
 }
+TAXED = DUR['rev'].index('RevenueFromContractWithCustomerIncludingAssessedTax')
 INV = ['InventoryNet', 'InventoryFinishedGoodsNetOfReserves']
 FORMS = ('10-Q', '10-K', '10-KT', '10-QT')
 
@@ -75,6 +76,8 @@ def series(cfs):
             n = (day(e) - day(s)).days + 1
             if abs((day(e) - day(end)).days) <= 8 and lo <= n <= hi:
                 c = [(i, a) for i, a in v if tag is None or i == tag]
+                if k == 'rev':      # 담배와 술 회사는 걷어서 낼 세금까지 넣은 매출도 싣는다. 다른 매출이 있으면 그것은 쓰지 않는다
+                    c = [x for x in c if x[0] != TAXED] or c
                 if c:
                     p = max(c, key=lambda c: c[1]) if k == 'rev' else min(c)
                     if best is None or (p[1] > best[1] if k == 'rev' else p[0] < best[0]):

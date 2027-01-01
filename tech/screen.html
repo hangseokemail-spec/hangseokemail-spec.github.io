@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>조건으로 고르기</title>
+<meta name="description" content="이익, 값, 빚, 차트 조건을 골라 미국 회사를 걸러 봅니다.">
+<meta name="robots" content="noindex,nofollow">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<link rel="stylesheet" href="/core/ui/tokens.css">
+<link rel="stylesheet" href="screen.css?v=7">
+</head>
+<body>
+<header>
+  <a class="home" href="/" aria-label="가판대로">가판대</a>
+  <h1>조건으로 고르기</h1>
+  <a href="./">지금 사?</a>
+  <span id="asof"></span>
+</header>
+<!-- 이전·가판대 단추 — 공용 home.js 머리줄 모드, 지우지 마세요 -->
+<script src="/home.js?v=1222a" data-head="header .home"></script>
+<nav id="sets" aria-label="묶음"></nav>
+<main>
+  <section id="cond" aria-label="조건">
+    <div class="tabs" role="tablist"></div>
+    <div class="groups"></div>
+    <button type="button" id="see"></button>
+  </section>
+  <section id="out" aria-label="고른 회사"><p class="load">자료를 불러오는 중입니다.</p></section>
+</main>
+<dialog id="help" aria-label="조건 설명"></dialog>
+<script src="screen.js?v=11"></script>
+</body>
+</html>

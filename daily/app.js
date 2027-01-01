@@ -59,14 +59,21 @@ function draw(box) {
   }
   box.innerHTML = `<svg class="fig" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" role="img" aria-label="${e(f.t || '')}">${s}</svg>`;
 }
-/* 짝 막대: 이름마다 두 값을 나란히(옅은 것, 짙은 것). 이름은 바닥에, 값은 막대 끝에 */
+/* 짝 막대: 이름마다 두 값을 나란히(옅은 것, 짙은 것). 막대보다 넓은 숫자는 바깥쪽으로 뻗어 짝끼리 겹치지 않는다. 이름은 바닥에, 값은 막대 끝에 */
 const wide = t => [...t].reduce((n, c) => n + (c > '~' ? .92 : c === ' ' ? .28 : .62), 0);
 function pair(box, f, W, H) {
-  const P = f.pts, v = P.flatMap(p => [p[1], p[2]]), w = W / P.length, b = Math.min(w * .3, 62), say = x => (x > 0 && Math.min(...v) < 0 ? '+' : '') + x.toFixed(f.dp ?? 0).replace('-', '−') + (f.unit || '');
-  const fs = Math.max(W < 320 ? 11 : 13, Math.min(18, H / 13, (b * 1.2) / Math.max(...v.map(x => wide(say(x)))))), two = P.some(p => p[0].includes(' ')), ls = Math.max(12, Math.min(17, (w - 4) / Math.max(...P.flatMap(p => p[0].split(' ').map(wide))))), bot = ls * (two ? 2.5 : 1.5) + (Math.min(...v) < 0 ? fs * 1.3 : 0), top = fs * 1.5;
-  const lo = Math.min(0, ...v), hi = Math.max(0, ...v), y = x => top + (hi - x) / (hi - lo || 1) * (H - top - bot);
-  box.innerHTML = `<svg class="fig" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" role="img" aria-label="${e(f.t || '')}"><line class="base" x1="0" x2="${W}" y1="${y(0)}" y2="${y(0)}"/>${P.map((p, i) => { const c = w * (i + .5), L = p[0].split(' ');
-    return [1, 2].map(k => { const x = p[k], h = Math.max(2, Math.abs(y(0) - y(x))), X = c + (k === 1 ? -b - 2 : 2), Y = y(Math.max(0, x)); return `<rect class="bar${k === 2 ? ' on' : ''}" x="${X}" y="${Y}" width="${b}" height="${h}"/><text class="${k === 2 ? 'end' : ''}" x="${X + b / 2}" y="${x < 0 ? Y + h + fs * 1.05 : Y - fs * .4}" font-size="${fs}" text-anchor="middle">${e(say(x))}</text>`; }).join('') + L.map((t, k) => `<text x="${c}" y="${H - 4 - (L.length - 1 - k) * ls * 1.2}" font-size="${ls}" text-anchor="middle">${e(t)}</text>`).join(''); }).join('')}</svg>`;
+  const ok = x => typeof x === 'number' && isFinite(x), P = f.pts.map(p => [p[0], ...[p[1], p[2]].map(x => ok(x) && !+x.toFixed(f.dp ?? 0) ? 0 : x)]), v = P.flatMap(p => [p[1], p[2]]), nums = v.filter(ok), w = W / P.length, b = Math.min(w * .3, 62), min = W < 420 ? 11 : 13, neg = Math.min(0, ...nums) < 0; let unit = f.unit || '', dp = f.dp ?? 0;
+  const say = x => { if (!ok(x)) return '없음'; const n = Math.abs(x).toLocaleString('en-US', { minimumFractionDigits: dp, maximumFractionDigits: dp }), z = !/[1-9]/.test(n); return (z ? '' : x < 0 ? '−' : neg ? '+' : '') + n + unit; };
+  const tw = (x, z) => wide(say(x)) * z * 1.12, most = z => Math.max(...v.map(x => tw(x, z))), tight = () => 2 * most(min) + 10 > w;
+  /* 가장 작은 글자로도 옆 짝과 부딪히면 단위를 숫자에서 떼어 그림 제목 뒤에 한 번만 적는다 */
+  const ft = box.parentNode.querySelector('.ft'); if (ft) delete ft.dataset.u; if (unit && ft && tight()) { ft.dataset.u = ` (${unit})`; unit = ''; }
+  /* 그래도 부딪히면 두 숫자를 위아래로 쌓는다(옅은 것이 위). 그래도 넓으면 소수점 아래를 뗀다 */
+  const pile = tight(), twin = s => pile && P.some(p => [p[1], p[2]].every(x => (ok(x) && x < 0) === s)); if (pile && most(min) + 4 > w) dp = 0;
+  const fs = Math.max(min, Math.min(18, H / 13, pile ? (w - 4) / most(1) : Math.min((b * 1.2) / Math.max(...v.map(x => wide(say(x)))), (w - 10) / 2 / most(1)))), lh = fs * 1.3, two = P.some(p => p[0].includes(' ')), ls = Math.max(12, Math.min(17, (w - 4) / Math.max(...P.flatMap(p => p[0].split(' ').map(wide))))), bot = ls * (two ? 2.5 : 1.5) + (neg ? lh * (twin(true) ? 2 : 1) : 0), top = fs * 1.5 + (twin(false) ? lh : 0);
+  const lo = Math.min(0, ...nums), hi = Math.max(0, ...nums), y = x => top + (hi - x) / (hi - lo || 1) * (H - top - bot);
+  box.innerHTML = `<svg class="fig" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" role="img" aria-label="${e(f.t || '')}"><line class="base" x1="0" x2="${W}" y1="${y(0)}" y2="${y(0)}"/>${P.map((p, i) => { const c = w * (i + .5), L = p[0].split(' '), dn = k => ok(p[k]) && p[k] < 0, same = dn(1) === dn(2);
+    return [1, 2].map(k => { const x = ok(p[k]) ? p[k] : 0, h = Math.max(2, Math.abs(y(0) - y(x))), X = c + (k === 1 ? -b - 2 : 2), Y = y(Math.max(0, x)), out = !pile && tw(p[k], fs) > b, far = pile && same ? (x < 0 ? y(Math.min(p[1], p[2])) : y(Math.max(0, p[1] || 0, p[2] || 0))) : x < 0 ? Y + h : Y, up = pile && same ? (x < 0 ? (k - 1) * lh : (k - 2) * lh) : 0;
+      return `${ok(p[k]) ? `<rect class="bar${k === 2 ? ' on' : ''}" x="${X}" y="${Y}" width="${b}" height="${h}"/>` : ''}<text class="${k === 2 ? 'end' : ''}" x="${pile ? c : out ? (k === 1 ? X + b : X) : X + b / 2}" y="${(x < 0 ? far + fs * 1.05 : far - fs * .4) + up}" font-size="${fs}" text-anchor="${out ? (k === 1 ? 'end' : 'start') : 'middle'}">${e(say(p[k]))}</text>`; }).join('') + L.map((t, k) => `<text x="${c}" y="${H - 4 - (L.length - 1 - k) * ls * 1.2}" font-size="${ls}" text-anchor="middle">${e(t)}</text>`).join(''); }).join('')}</svg>`;
 }
 /* 돈의 흐름: 가운데 한 회사, 위와 아래에 하나씩, 왼쪽과 오른쪽에 둘씩. 그 글이 걱정하는 곳(risk)에 글의 색을 칠한다. 좁은 화면에서는 한 줄씩 읽는 목록으로 바뀐다 */
 const WAY = { money: '돈', vow: '약속(보증, 대출 한도)', chip: '물건' };

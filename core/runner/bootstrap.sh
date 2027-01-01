@@ -200,7 +200,7 @@ fi
 say "9/10 명령(seoks-secret·seoks-runner·seoks-memmode), 로그 돌리기"
 cat > /usr/local/sbin/seoks-secret <<'EOF'
 #!/bin/bash
-# 비밀값 넣기: sudo seoks-secret 이름   |  sudo seoks-secret --list   |  sudo seoks-secret --from-ledger  |  sudo seoks-secret --normalize
+# 비밀값 넣기: sudo seoks-secret 이름   |  sudo seoks-secret --list   |  sudo seoks-secret --normalize
 set -e
 SEC=/etc/seoks/secrets.env
 [ "$(id -u)" = 0 ] || { echo "sudo seoks-secret …"; exit 1; }
@@ -232,20 +232,12 @@ open(p+".tmp","w").write("\n".join(o)+"\n"); os.chmod(p+".tmp",0o600); os.replac
 print("따옴표로 감쌈:", ", ".join(ch) or "없음")' "$SEC"; /usr/local/sbin/seoks-fixperm
   ( set -a; . "$SEC" ) >/dev/null 2>&1 && echo "읽기 시험: 0(오류 없음)" || echo "읽기 시험: 실패(종료 코드 $?) — 줄 이름만 seoks-secret --list로 확인"; }
 case "${1:-}" in
-  ""|-h|--help) echo "sudo seoks-secret 이름 (값은 화면에 안 보이게 물어봄) | --list | --from-ledger | --normalize(공백 든 값 따옴표로, 값은 안 보임)"; exit 0;;
+  ""|-h|--help) echo "sudo seoks-secret 이름 (값은 화면에 안 보이게 물어봄) | --list | --normalize(공백 든 값 따옴표로, 값은 안 보임)"; exit 0;;
   --normalize) normalize; exit 0;;
   --list)
     for n in $(grep -oE '^[A-Z_0-9]+=' /srv/seoks/hub/core/runner/secrets.example | tr -d '='); do
       v=$(grep -E "^$n=" "$SEC" | head -1 | cut -d= -f2-); [ -n "$v" ] && echo "  있음  $n" || echo "  비어 있음  $n"; done; exit 0;;
-  --from-ledger)
-    T=$(grep -E '^GITHUB_TOKEN=' "$SEC" | head -1 | cut -d= -f2- | tr -d '\042\047'); [ -n "$T" ] || T=$(grep -E '^GH_TOKEN=' "$SEC" | head -1 | cut -d= -f2- | tr -d '\042\047')
-    [ -n "$T" ] || { echo "깃허브 토큰(GITHUB_TOKEN) 먼저"; exit 1; }
-    D=$(mktemp -d); trap 'rm -rf "$D"' EXIT
-    git -c "http.extraHeader=Authorization: Basic $(printf 'x-access-token:%s' "$T" | base64 -w0)" clone -q --depth 1 --filter=blob:none --sparse https://github.com/hangseokemail-spec/seoks-ledger "$D/l"
-    git -C "$D/l" sparse-checkout set secrets >/dev/null 2>&1
-    for n in CLOUDFLARE_API_TOKEN CLOUDFLARE_ACCOUNT_ID; do
-      v=$(grep -E "^$n=" "$D/l/secrets/cloudflare.env" | head -1 | cut -d= -f2-); [ -n "$v" ] && printf '%s' "$v" | put "$n" && echo "  넣음 $n"
-    done; exit 0;;
+  --from-ledger) echo "장부에는 이제 열쇠를 두지 않습니다. 새 값은 sudo seoks-secret 이름 으로 넣으세요"; exit 1;;
   *) read -r -s -p "$1 값(화면에 안 보임): " v; echo; [ -n "$v" ] || { echo "빈 값 — 그대로 둠"; exit 1; }
      printf '%s' "$v" | put "$1"; echo "넣음: $1";;
 esac
@@ -413,5 +405,5 @@ say "끝 — 메모리 ${MEM_MB}MB·CPU ${NCPU}개 → 실행기 몫 지금 $(sy
 swapon --show || true
 sudo -u seoks env HOME=$ROOT/home SEOKS_ROOT=$ROOT SEOKS_SECRETS=$SEC $ROOT/venv/bin/python $R/runner.py --dry | head -60 || true
 echo
-echo "비밀값 상태: sudo seoks-secret --list   ·   넣기: sudo seoks-secret 이름   ·   Cloudflare 두 값: sudo seoks-secret --from-ledger"
+echo "비밀값 상태: sudo seoks-secret --list   ·   넣기: sudo seoks-secret 이름"
 echo "구구탑 확인: 게임 서비스·nginx·포트는 이 스크립트가 바꾸지 않았다(systemctl status 로 그대로인지 한 번 보기)"

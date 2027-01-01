@@ -104,11 +104,18 @@ def starts(q, rule):
     return out
 
 
+def alike(a, b):
+    """두 분기의 이익률을 견줘도 되나. 1년 뒤 보고서가 옛 매출을 크게 고쳐 실었으면(사업을 떼어 냄) 다른 회사를 견주는 셈이라 세지 않는다"""
+    return bool(a['rev'] and b['rev0']) and 0.9 <= b['rev0'] / a['rev'] <= 1.1
+
+
 def outcome(q, i, rule):
     """→ (1년 뒤 분기, 그대로 됐나). 아직 1년이 안 지났거나 숫자가 없으면 None"""
     _, k, ok, *_ = RULES[rule]
     a, b = q[i], step(q, i, 4)
     if not b or a[k] is None or b[k] is None:
+        return None
+    if k == 'om' and not alike(a, b):
         return None
     return b, bool(ok(a, b))
 
