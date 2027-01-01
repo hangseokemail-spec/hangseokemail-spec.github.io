@@ -872,6 +872,16 @@ def main():
         if not cut and not a.dry and str(c.get('path') or '').startswith(os.path.join(STORE, 'pick')) and os.path.exists(c['path']):
             os.remove(c['path'])
     rec = save(not cut)
+    if not a.dry:   # 서버에는 하루만 둔다(1/2 석스님). 아직 차례를 기다리는 것과 카드에 쓸 것은 여기 적어 남긴다(core/runner/disk.py offload의 keep)
+        need = [c.get('path') for c in st['pool'].values()]
+        for dp in sorted(glob.glob(os.path.join(D, '20*.json')))[-5:]:
+            for r in jload(dp, {}).get('picks', []):
+                need += [r.get('pdf'), r.get('text') and os.path.join(STORE, r['text'])]
+        kp = os.path.join(os.path.dirname(os.path.dirname(STORE)), 'state', 'reports_keep.json')
+        os.makedirs(os.path.dirname(kp), exist_ok=True)
+        with open(kp + '.tmp', 'w', encoding='utf-8') as f:
+            json.dump({'at': T_START, 'files': sorted({p for p in need if p})}, f, ensure_ascii=False)
+        os.replace(kp + '.tmp', kp)
     shutil.rmtree(tmp, ignore_errors=True)
     print(f"오늘 {len(rec['picks'])}편 · 대기열 {len(st['pool'])}편" + (f" · 리포트함 {box.n}" if box is not None else ' · 드라이브 연결 없음'))
     if len(rec['picks']) < a.n:   # 문턱을 낮춰 채우지 않는다

@@ -116,6 +116,67 @@
    "note": "12/31 21:24 석스님 \"지금 내가 생성하고 수집하고 모으는 모든 데이터는 석스 뱅크에 체계적으로 잘 모아놓고 있지?\": 클라우드의 프로젝트 폴더와 서버에서 만든 파일을 드라이브 AI/원장 보관/만든 자료로. 새것이 없으면 바로 끝남. 규칙 core/storage/README.md"
   },
   {
+   "name": "bank-day",
+   "label": "하루치를 드라이브에 쌓기",
+   "lane": "slow",
+   "priority": 6,
+   "nice": 19,
+   "repo": "seoks-ledger",
+   "own_clone": "late",
+   "own_clone_why": "올리는 동안 공용 사본을 쥐지 않게",
+   "where": "server",
+   "where_why": "드라이브 연결(rclone seoks-drive:)과 저장소 거울이 서버에만",
+   "env": [
+    "GITHUB_TOKEN"
+   ],
+   "cron": [
+    "50 1 * * *",
+    "20 9 * * *",
+    "40 12 * * *"
+   ],
+   "late_ok_min": 300,
+   "not_during": [
+    [
+     "02:45",
+     "08:45"
+    ],
+    [
+     "20:40",
+     "21:25"
+    ]
+   ],
+   "skip_clean": true,
+   "skip_if": "python3 \"$RUNNER_HUB/core/storage/day.py\" todo --ledger .",
+   "skip_on": [
+    "cron"
+   ],
+   "watch": [
+    {
+     "repo": "hangseokemail-spec.github.io",
+     "paths": [
+      "core/runner/kick/bank-day.txt"
+     ]
+    }
+   ],
+   "cmd": [
+    "python3 \"$RUNNER_HUB/core/storage/day.py\" run --ledger ."
+   ],
+   "commit": {
+    "paths": [
+     "bank/하루.json"
+    ],
+    "message": "하루치를 드라이브에 쌓음 {kst_date} {kst_hm}(서버 bank-day)",
+    "always": true
+   },
+   "timeout_min": 50,
+   "mem_mb": 110,
+   "mem_src": "추정(git 꺼내기와 rclone 세 줄기)",
+   "settle": {
+    "skip": "보관, 굳는 시각 점검 밖"
+   },
+   "note": "1/2 06:21 석스님 \"지금 매일매일 정리한 자료는 구글 드라이브에 차고차곡 잘 쌓아놔\": 어제 장부에 새로 생기거나 바뀐 파일을 드라이브 AI/원장 보관/매일 정리/<연>/<월>/<일>/<갈래>/에. 다 쌓은 날은 바로 끝남. AI를 부르지 않음"
+  },
+  {
    "name": "bank-board",
    "label": "석스뱅크 목록",
    "lane": "signal",
@@ -2535,7 +2596,7 @@
    "where_why": "서버 AI 통로(127.0.0.1:8860)가 서버에만",
    "mem_mb": 60,
    "mem_src": "추정(표준 라이브러리로 답만 기다림, 그림 몇 장)",
-   "timeout_min": 20,
+   "timeout_min": 26,
    "est_min": 6,
    "priority": 10,
    "starve_min": 10,
@@ -2547,18 +2608,20 @@
    ],
    "cron_why": "21:03~21:12에 소재가 옮겨진 바로 뒤. 뒤의 셋은 막혔을 때 남은 것만 잇는 자리이고, 다 됐으면 skip_if에서 끝남",
    "late_ok_min": 60,
-   "skip_if": "python3 \"$RUNNER_HUB/core/daily/digest.py\" . todo",
+   "skip_if": "python3 \"$RUNNER_HUB/core/daily/digest.py\" . todo && python3 \"$RUNNER_HUB/core/magazine/lab.py\" . todo",
    "skip_on": [
     "cron",
     "watch"
    ],
    "cmd": [
-    "rc=0; python3 \"$RUNNER_HUB/core/daily/digest.py\" . || rc=$?; python3 \"$RUNNER_HUB/core/daily/digest.py\" . share || echo 건수 내놓기는 다음 차례에; exit $rc"
+    "rc=0; python3 \"$RUNNER_HUB/core/daily/digest.py\" . || rc=$?; python3 \"$RUNNER_HUB/core/daily/digest.py\" . share || echo 건수 내놓기는 다음 차례에; python3 \"$RUNNER_HUB/core/magazine/lab.py\" . || rc=$?; exit $rc"
    ],
    "commit": [
     {
      "paths": [
-      "daily/소화"
+      "daily/소화",
+      "magazine/정리.json",
+      "magazine/정리.md"
      ],
      "message": "소재함 소재 소화 {kst_date} {kst_hm}(서버 soje-digest)",
      "always": true
@@ -2570,7 +2633,7 @@
    "settle": {
     "skip": "AI에게 묻는 작업, 굳는 시각 점검 밖"
    },
-   "note": "1/1 20:49 석스님 \"소재함에 있는 정보들 소화하는거 api 시키자\", 20:50 \"괜찮은건 데일리에서 소화 안되도 다른 곳으로 보낼 수 있을까?\": 소재마다 칸을 채우고 갈 곳을 붙여 비공개 장부 daily/소화/<날짜>.json과 .md에. 달마다 거저 차는 크레딧만, 하루 6달러에서 멈춤. 끄기는 core/ai_gate/apps.json의 digest"
+   "note": "1/1 20:49 석스님 \"소재함에 있는 정보들 소화하는거 api 시키자\", 20:50 \"괜찮은건 데일리에서 소화 안되도 다른 곳으로 보낼 수 있을까?\": 소재마다 칸을 채우고 갈 곳을 붙여 비공개 장부 daily/소화/<날짜>.json과 .md에. 달마다 거저 차는 크레딧만, 하루 6달러에서 멈춤. 끄기는 core/ai_gate/apps.json의 digest. 이어서 1/2 06:17 \"소재함의 석스랩 정리도 api 시키고\": 잡지에 맞는 것을 가려 비공개 장부 magazine/정리.md로(core/magazine/lab.py, 밖으로 가는 길 없음)"
   },
   {
    "name": "fact-neon",
@@ -23057,7 +23120,8 @@
       "/future/signal/ask/",
       "/command/credit/",
       "/daily/inbox/",
-      "/daily/소화/"
+      "/daily/소화/",
+      "/magazine/"
      ],
      "spair": [
       "/command/"
