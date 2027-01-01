@@ -2571,6 +2571,77 @@
    "note": "1/1 20:49 석스님 \"소재함에 있는 정보들 소화하는거 api 시키자\", 20:50 \"괜찮은건 데일리에서 소화 안되도 다른 곳으로 보낼 수 있을까?\": 소재마다 칸을 채우고 갈 곳을 붙여 비공개 장부 daily/소화/<날짜>.json과 .md에. 달마다 거저 차는 크레딧만, 하루 6달러에서 멈춤. 끄기는 core/ai_gate/apps.json의 digest"
   },
   {
+   "name": "kpmg-new",
+   "label": "삼정KPMG 새 리포트 읽기",
+   "lane": "seoks",
+   "repo": "seoks-ledger",
+   "own_clone": "sask",
+   "own_why": "AI 답을 기다리는 동안 공용 사본을 쥐지 않게(soje-digest와 같음)",
+   "where": "server",
+   "where_why": "서버 AI 통로와 석스뱅크 넣는 곳이 서버에만",
+   "mem_mb": 250,
+   "mem_src": "추정(PDF 쪽 그리기와 그림 90장을 보낼 글)",
+   "timeout_min": 25,
+   "est_min": 4,
+   "priority": 8,
+   "cron": [
+    "3 17 * * *",
+    "5 18,20 * * *"
+   ],
+   "cron_why": "석스님 \"하루 한번 오후 5시쯤\". 뒤의 둘은 막혔을 때만, 다 됐으면 skip_if에서 끝남. 21:20에 밤 예약이 고름",
+   "late_ok_min": 60,
+   "skip_if": "python3 \"$RUNNER_HUB/core/daily/kpmg.py\" . todo",
+   "skip_on": [
+    "cron",
+    "watch"
+   ],
+   "cmd": [
+    "python3 \"$RUNNER_HUB/core/daily/kpmg.py\" . run"
+   ],
+   "commit": [
+    {
+     "paths": [
+      "daily/후보"
+     ],
+     "message": "삼정KPMG 새 리포트 {kst_date} {kst_hm}(서버 kpmg-new)",
+     "always": true
+    }
+   ],
+   "env": [
+    "GITHUB_TOKEN"
+   ],
+   "settle": {
+    "skip": "AI에게 묻는 작업, 굳는 시각 점검 밖"
+   },
+   "note": "1/2 06:34 석스님 \"석스 데일리에 삼정 kpmg에 리포트가 뜨면 그것부터 우선적으로 후보로 올려\". 사이트맵에서 처음 보는 경제연구원 리포트만 소넷이 읽어 비공개 장부 daily/후보/에. 새것이 없으면 AI를 안 부름. 손 실행 core/runner/kick/kpmg-new.txt"
+  },
+  {
+   "name": "kpmg-tell",
+   "label": "안 실은 삼정KPMG 리포트 알리기",
+   "tidy": true,
+   "lane": "quick",
+   "priority": 8,
+   "repo": "seoks-ledger",
+   "own_clone": "map",
+   "own_why": "공용 사본 잠금을 기다리지 않게(todo-tell과 같음)",
+   "where": "server",
+   "where_why": "텔레그램 비밀값이 서버에만",
+   "env_opt": [
+    "TELEGRAM_BOT_TOKEN",
+    "TELEGRAM_CHAT_ID"
+   ],
+   "cron": [
+    "10 9 * * *"
+   ],
+   "late_ok_min": 180,
+   "cmd": [
+    "python3 \"$RUNNER_HUB/core/daily/kpmg.py\" . tell"
+   ],
+   "timeout_min": 2,
+   "mem_mb": 20,
+   "note": "1/2 06:34 석스님 \"탈락하면 내게 어떤 내용인데 탈락했다고 알려줘\". 안 실린 리포트가 있는 날만 한 번. AI 안 부름"
+  },
+  {
    "name": "fact-neon",
    "label": "올린 글 사실 다시 찾기",
    "lane": "seoks",
