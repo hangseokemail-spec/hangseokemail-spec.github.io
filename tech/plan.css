@@ -226,5 +226,6 @@ body.planned #help{--bg:#fff;--bg-on:#EDF1F4;--line:#D5DDE3;--hair:#E6ECF0;--ink
 #plan .wk{display:inline-block;font-style:normal;font-size:13px;font-weight:700;line-height:1.5;color:#6B4A00;background:#FFF1CC;border-radius:6px;padding:0 8px;white-space:nowrap}#plan .cd strong:has(.wk){display:flex;flex-wrap:wrap;align-items:center;gap:2px 8px}#plan .ev .wk{font-size:15px;padding:2px 10px}
 #plan .tell{margin:0;padding:10px 16px;border-radius:12px;background:#FFF6DF;font-size:15px;line-height:1.55;text-align:justify}
 #plan .tell~.cols section h2,#plan .tell~.cols section.sell h2{background:#4A606D}
+#plan main:has(.ev .wk){--buy:#4A606D}
 #plan .tell~.cols .more{color:var(--ink)}#plan nav:has(+main .ev .wk) .sw [aria-pressed=true]{background:#4A606D}
 @media(min-width:901px){#plan .tell~.cols .cd svg{min-height:24px;height:0}#plan .tell~.cols .cd{padding-bottom:8px}#plan .tell{padding:7px 14px;line-height:1.45}#plan .tell~.cols .cd .w{min-height:0}}
