@@ -51,7 +51,7 @@ function tuft(x){const g=new T.Group();for(let i=0;i<5;i++){const c=new T.Mesh(n
 // ---------- 모형 읽기 ----------
 // 블렌더에서 빚은 모형: 번호 -> [파일, 게임 안 키, 화산 연기 크기]
 export const GLB={18:['m18.glb',.92],31:['m31.glb',1.04,.22],27:['m27.glb',1],19:['m19.glb',1.04],7:['m7.glb',1,.42],28:['m28.glb',.98],110:['m110.glb',1.12,.5],
- 11:['m11.glb',1.04],8:['m8.glb',.92],22:['m22.glb',.92],21:['m21.glb',.86],30:['m30.glb',.98],106:['m106.glb',1.14,.13],107:['m107.glb',1.14,.13],1:['m1.glb',.88],20:['m20.glb',.98],23:['m23.glb',1.04],16:['m16.glb',1],9:['m9.glb',.98],25:['m25.glb',1.06],24:['m24.glb',1.02],29:['m29.glb',.98],10:['m10.glb',1.0],26:['m26.glb',1.14],108:['m108.glb',1.14,.13],3:['m3.glb',.94],4:['m4.glb',1.0],109:['m109.glb',1.1],12:['m12.glb',1.0],15:['m15.glb',1.1],6:['m6.glb',1.1],32:['m32.glb',1.0]};
+ 11:['m11.glb',1.04],8:['m8.glb',.92],22:['m22.glb',.92],21:['m21.glb',.86],30:['m30.glb',.98],106:['m106.glb',1.14,.13],107:['m107.glb',1.14,.13],1:['m1.glb',.88],20:['m20.glb',.98],23:['m23.glb',1.04],16:['m16.glb',1],9:['m9.glb',.98],25:['m25.glb',1.06],24:['m24.glb',1.02],29:['m29.glb',.98],10:['m10.glb',1.0],26:['m26.glb',1.14],108:['m108.glb',1.14,.13],3:['m3.glb',.94],4:['m4.glb',1.0],109:['m109.glb',1.1],12:['m12.glb',1.0],15:['m15.glb',1.1],6:['m6.glb',1.1],32:['m32.glb',1.0],111:['m111.glb',1.14]};
 // 젖은 눈과 돌 모서리에 비칠 둘레 빛: 위는 노을 하늘, 옆은 용암, 앞은 밝은 창
 // 전장마다 몬스터 둘레 빛: [바닥, 중간, 하늘, 지평선 빛, 해]
 const AIR={volcano:[[.55,.16,.05],[.34,.27,.42],[.5,.52,.72],[1.2,.4,.096],[5,4.6,4]],castle:[[.36,.29,.27],[.58,.46,.47],[.44,.5,.76],[1.25,.72,.3],[5,4.5,3.7]],forest:[[.12,.2,.2],[.22,.36,.46],[.34,.46,.82],[.3,.75,.62],[3.6,4,5]],space:[[.24,.24,.36],[.3,.36,.56],[.3,.26,.6],[.25,.8,1.05],[4.4,4.6,5]],sky:[[.62,.66,.78],[.5,.68,.95],[.3,.5,.95],[.8,.8,.85],[5,4.7,4]],cave:[[.16,.1,.28],[.26,.2,.44],[.2,.14,.42],[.3,.7,1],[4.6,4,3.2]],snow:[[.6,.68,.85],[.42,.54,.74],[.34,.46,.7],[.7,.9,1.15],[5,4.8,4.4]],home:[[.42,.36,.32],[.5,.48,.46],[.62,.62,.64],[.6,.5,.38],[5,4.9,4.6]]};
@@ -296,7 +296,7 @@ const emG=new T.OctahedronGeometry(1,0);function embers(){const g=new T.Group(),
  g.userData.tick=t=>L.forEach(o=>{const[x,y,z,i]=o.userData;o.position.set(x,y+Math.sin(t*1.7+i*1.9)*.05,z);o.rotation.set(t*.5+i,t*.8+i*2,0)});return g}
 // 뿔 밑동의 한가운데
 function hornBase(g){const p=g.attributes.position,q=g.attributes.uv,c=new T.Vector3();let n=0;for(let i=0;i<p.count;i++){const x=q.getX(i),y=q.getY(i);if(x>.755&&x<.995&&y>.475&&y<.715&&p.getY(i)>1.4&&p.getY(i)<1.6){c.x+=p.getX(i);c.z+=p.getZ(i);n++}}return c.multiplyScalar(1/Math.max(1,n)).setY(1.44)}
-const STEP={18:.48,31:.59,27:.9,19:.28,7:.48,28:.3,110:.36,11:.31,8:.53,22:1.1,21:.9,30:.48,106:.34,107:.26,1:.63,20:.62,23:1.25,16:.7,9:.4,25:1.1,24:0.7,29:.304,10:0.55,26:1.3,108:0.286,3:0.432,4:0.72,109:1.28,12:0.288,15:1.8,6:1.4,32:0.244};
+const STEP={18:.48,31:.59,27:.9,19:.28,7:.48,28:.3,110:.36,11:.31,8:.53,22:1.1,21:.9,30:.48,106:.34,107:.26,1:.63,20:.62,23:1.25,16:.7,9:.4,25:1.1,24:0.7,29:.304,10:0.55,26:1.3,108:0.286,3:0.432,4:0.72,109:1.28,12:0.288,15:1.8,6:1.4,32:0.244,111:0.383};
 // 조각한 불(재질 이름 fire, UV v=밑동 0 ~ 끝 1): 끝으로 갈수록 흔들리고 결이 위로 흐른다
 function fireMat(u,A){const m=new T.ShaderMaterial({side:T.DoubleSide,uniforms:{uT,uN:uNoise,uD:u.uD,uI:u.uI,uF:u.uF,uA:{value:A}},vertexShader:`varying float h;varying vec3 vp,vn,ve;uniform float uT,uD,uA;
 #include <common>
@@ -425,12 +425,12 @@ export function stage(cv){const R=new T.WebGLRenderer({canvas:cv,alpha:true,anti
 // ---------- 싸움판: 게임 규칙은 index.html이, 자리와 그림은 여기서 ----------
 const D2=PI/180,wrap=a=>((a+540)%360)-180,rnd=(a,b)=>a+Math.random()*(b-a);
 // 예전 그림처럼 비스듬히 선 자세 [몸을 돌림, 머리를 듦] 라디안. 공격할 때는 정면
-export const POSE={31:[.3,-.08],18:[.6,-.26],7:[.18,0],27:[.32,-.1],19:[.45,-.2],28:[.1,-.06],110:[-.6,-.2],11:[.22,-.06],8:[.2,-.1],22:[.16,-.06],106:[-.28,-.08],107:[-.24,-.08],21:[.12,-.04],30:[.12,-.06],1:[.14,-.04],20:[.3,-.1],23:[.14,-.05],16:[.2,-.05],9:[.6,-.05],25:[.18,-.05],24:[.14,-.05],29:[.08,-.05],10:[.14,-.04],26:[.14,-.05],108:[.2,-.07],3:[.14,-.04],4:[.14,-.04],109:[.16,-.06],12:[.14,-.04],15:[.14,-.05],6:[.14,-.05],32:[.14,-.03]};
+export const POSE={31:[.3,-.08],18:[.6,-.26],7:[.18,0],27:[.32,-.1],19:[.45,-.2],28:[.1,-.06],110:[-.6,-.2],11:[.22,-.06],8:[.2,-.1],22:[.16,-.06],106:[-.28,-.08],107:[-.24,-.08],21:[.12,-.04],30:[.12,-.06],1:[.14,-.04],20:[.3,-.1],23:[.14,-.05],16:[.2,-.05],9:[.6,-.05],25:[.18,-.05],24:[.14,-.05],29:[.08,-.05],10:[.14,-.04],26:[.14,-.05],108:[.2,-.07],3:[.14,-.04],4:[.14,-.04],109:[.16,-.06],12:[.14,-.04],15:[.14,-.05],6:[.14,-.05],32:[.14,-.03],111:[.14,-.03]};
 // 얼굴이 낮은 몹은 덮칠 때 더 높이 뜬다(단추 뒤로 얼굴이 내려가지 않게)
 const NEAR={18:2.45,27:2.15,31:2.25,7:2.5,11:2.4,8:2.3,22:2.2,21:2.1,1:2.4,20:2.35,23:2.2,16:2.6,9:2.35,25:2.3,24:2.35,10:2.35,26:2.4,3:2.35,4:2.4,12:2.35,15:2.4,6:2.4,32:2.3};
 const LOW={26:.78,10:1.55,19:1.7,7:1.35,31:1.25,8:1.5,1:1.6,20:1.6,9:1.6,3:1.5,12:1.45,15:0.8,6:0.85};
 // 때리는 자세가 낮아지는 몹은 먼저 떠올라야 때리는 순간 얼굴이 가운데 온다
-const SOON=new Set([1,20,23,16,9,25,24,10,26,3,4,12,15,6,32]);
+const SOON=new Set([1,20,23,16,9,25,24,10,26,3,4,12,15,6,32,111]);
 const WALKS=new Set([12]),FLY=new Set([27,22,21,23,16,25,24,26,15,6]),COL={불:['#ff7a1e','#ffcf4a','#4a3a3f'],돌:['#8d9094','#5f646b','#b8b4ac'],흙:['#7a4a33','#a8734f','#4a2c1e'],잎:['#74c234','#a7e05a','#4c7f1c'],물:['#5ec3ff','#c9efff','#2a8fd4'],얼음:['#bfeaff','#ffffff','#6fc3f0'],털:['#8a5be0','#c9a6ff','#4b2a8a'],솜:['#ffffff','#e8dcc8','#c9b8a0'],빛:['#fff3a0','#ffd23f','#ffffff'],천:['#e06a6a','#ffe0c0','#7a4ab8'],종이:['#ffffff','#f3e6c4','#8fd0ff'],깃:['#d8a05a','#fff0d0','#7a4a28'],젤리:['#ff7fb0','#ffc0d8','#e23a7a'],연기:['#5a4a7a','#8a78b0','#2a2040'],눈:['#ffffff','#cfe8ff','#9fc8f0']};
 export function battle(cv){const st=stage(cv),{S,C,R,rig}=st;let W=1,H=1,f=1,vf=60,hf=60,on=false,L=new Map(),dead=[],shots=new Map(),hoops=new Map(),fly=[],shake=0,tN=0,dir=new V(),v=new V(),v2=new V();
  S.add(C);
@@ -461,7 +461,7 @@ export function battle(cv){const st=stage(cv),{S,C,R,rig}=st;let W=1,H=1,f=1,vf=
   // 하늘의 금빛 고리: 게임이 정한 화면 자리와 지름
   hoop(d,x,y,z){let o=hoops.get(d);if(!o){const g=new T.Group(),a=new T.Mesh(mk('hp',()=>new T.TorusGeometry(1,.085,14,64)),mk('hpM',()=>new T.MeshStandardMaterial({color:0xffc52e,roughness:.28,metalness:.35,emissive:0xff9a00,emissiveIntensity:.38}))),b=new T.Mesh(mk('hq',()=>new T.TorusGeometry(.88,.025,8,64)),mk('hqM',()=>new T.MeshBasicMaterial({color:0xfff6c8})));g.add(a,b);const st=mk('hs',()=>new T.OctahedronGeometry(.13,0));for(let i=0;i<8;i++){const c=new T.Mesh(st,mk('hsM',()=>new T.MeshStandardMaterial({color:0x7fe9ff,roughness:.15,emissive:0x19b6e8,emissiveIntensity:.5})));c.position.set(Math.cos(i*PI/4),Math.sin(i*PI/4),.05);g.add(c)}S.add(g);hoops.set(d,o={g,a:rnd(0,6)})}o.seen=1;const k=2.2*f/Math.max(6,z*.93);o.g.position.copy(un(x,y,k));o.g.quaternion.copy(C.quaternion);o.g.rotateZ(tN*.5+o.a);o.g.scale.setScalar(1.1)},
   // 몬스터가 설 자리: 게임이 정한 방향과 다가온 정도를 실제 거리로
-  place(e,h){const m=mon(e),a=e.anc,s=SZ(e)*(e.appr<1?Math.max(.05,e.appr):1),adv=e.adv??1,lg=Math.max(1,e.appr),b3=e.boss;let D=(b3?6.9:4.5)/adv;const bn=C.aspect>1?4.7:3.5;D=mix(D,b3?bn:1.9,clamp((lg-1)/(b3?1:1.7),0,1));D=clamp(D,b3?bn:1.75,13);
+  place(e,h){const m=mon(e),a=e.anc,s=SZ(e)*(e.appr<1?Math.max(.05,e.appr):1),adv=e.adv??1,lg=Math.max(1,e.appr),b3=e.boss;let D=(b3?6.9+(e.m.id===111&&C.aspect>1?1.5:0):4.5)/adv;const bn=(C.aspect>1?4.7:3.5)+(e.m.id===111?1.3:0);D=mix(D,b3?bn:1.9,clamp((lg-1)/(b3?1:1.7),0,1));D=clamp(D,b3?bn:1.75,13);
    // 디자인팀 제안: 블렌더 모형은 땅에서 웅크렸다가(0~.62초) 한 번에 뛰어(.62~.9초) 덮치고 내려앉는다. 물기 동작이 앞으로 나오므로 2.45m에서 멈춘다
    const gl=!!GLB[e.m.id]&&!b3&&e.lunge,lc=gl?tN-e.lunge/1e3:0,lp=gl?ease(.62,.9,lc)*(1-ease(1.0,1.4,lc)):0;if(gl)D=mix(3.5,NEAR[e.m.id]||2.95,lp);m.D+=(D-m.D)*(gl?(lc<.6?.09:.45):.25);D=m.D;
    const k=mpp(D),fl=(FLY.has(e.m.id)||e.m.fly)&&!WALKS.has(e.m.id),kx=(e.kx||0)*k*1.25,ky=Math.max(0,-(e.ky||0))*k*1.5,back=Math.min(2.6,Math.hypot(e.kx||0,e.ky||0)*k*1.3),r=D+back,az=a.az*D2,ox=clamp(e.ox*k*.8,-r*.75,r*.75)+kx,sx=Math.sin(az),cx=-Math.cos(az),hh=(m.o?m.o.H:1)*s;
