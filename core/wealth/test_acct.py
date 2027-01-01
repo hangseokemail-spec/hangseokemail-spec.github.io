@@ -96,6 +96,12 @@ def test_cash_not_said():
         ok('두 번 고치고 뒤의 것만 되돌리면 가정은 지운 채로', 'cash_guess' not in h['accounts']['a1'])
         do(T[6], undo=e)
         ok('앞의 것까지 되돌리면 가정도 돌아옴', h['accounts']['a1'].get('cash_guess') == g)
+        do(T[5], cash={'cur': 'KRW', 'was': None, 'now': 100})
+        e = log[0]['eid']
+        do(T[6], cash={'cur': 'USD', 'was': 3, 'now': 8})
+        e2 = log[0]['eid']
+        ok('원화를 먼저 되돌리면 달러를 알려 주신 때가 남음', do(T[6], undo=e) == T[6] and 'cash_guess' not in h['accounts']['a1'])
+        ok('달러까지 되돌리면 처음의 가정과 확인 시각이 돌아옴', do(T[6], undo=e2) == T[0] and h['accounts']['a1'].get('cash_guess') == g)
         BK.apply_op(h, {'account': 'a1', 'kind': 'trades', 'source': 'message', 'trades': [], 'cash': {'USD': 3}}, T[6])
         do(T[6], cash={'cur': 'USD', 'was': 3, 'now': 9})
         e = log[0]['eid']

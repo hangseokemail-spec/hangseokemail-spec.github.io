@@ -386,12 +386,22 @@ def _resolve_edit(b, op):
             later = changes[:changes.index(ch)]
             undone = {c['undo_of'] for c in later if c.get('undo_of')}
             again = any('cash_at_before' in c and not c.get('undo_of') and c.get('eid') not in undone for c in later)
-            op['cash_at'] = a.get('cash_at') if again else ch.get('cash_at_before')
-            if not again:
-                if ch.get('cash_guess_before'):      # 고치면서 지운 가정도 함께 되살린다
-                    op['cash_guess'] = ch['cash_guess_before']
-                moved = [c for c in later if c.get('diff')]
-                if ch.get('cash_ok_before') and moved and all(c.get('kind') == 'edit' for c in moved):
+            if again:
+                op['cash_at'] = a.get('cash_at')
+            else:
+                # 먼저 고친 것을 먼저 되돌렸으면 그 앞까지 거슬러 올라간다. 모두 되돌렸을 때 처음의 확인 시각과 가정이 나와야 한다.
+                base, gone = ch, {c['undo_of'] for c in changes if c.get('undo_of')}
+                guess = ch.get('cash_guess_before')
+                for c in changes[changes.index(ch) + 1:]:
+                    if 'cash_at_before' in c and not c.get('undo_of'):
+                        if c.get('eid') not in gone:
+                            break
+                        base, guess = c, guess or c.get('cash_guess_before')
+                op['cash_at'] = base.get('cash_at_before')
+                if guess:
+                    op['cash_guess'] = guess     # 고치면서 지운 가정도 함께 되살린다
+                moved = [c for c in changes[:changes.index(base)] if c.get('diff')]
+                if base.get('cash_ok_before') and moved and all(c.get('kind') == 'edit' for c in moved):
                     op['cash_at'] = a.get('qty_at')  # 사이에 수량만 바로잡았으면 그때까지 맞던 현금이다
         else:
             # 수량이 우연히 되돌아와도 사이의 매매는 남는다. 양 끝만 빼면 매매 전후 수량이 이어지지 않는다.
