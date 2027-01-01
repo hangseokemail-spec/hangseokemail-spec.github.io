@@ -12,6 +12,7 @@ LIFE = {'기사': 30, '리서치': 60, '실적': 120, '주가 자리': 4, '회�
 MIN = 20      # 채점이 이보다 적은 눈에는 순위를 매기지 않는다
 SPARE = 5     # 다섯 자리에 한 자리는 채점이 적은 눈의 몫
 SIDES = ('up', 'down', 'mixed')
+CALL = re.compile(r'fromDaily(?:\?\.)?\(|pool\.find\(')   # 창구를 부르는 줄
 SKIP = ('soje.json',)   # 건수만 든 파일이라 정보가 아니다
 
 
@@ -39,71 +40,104 @@ def sectors(hub):
 
 
 def side(x, firm=None):
-    """판단의 쪽. 앱이 적은 것만 쓴다. 회사마다 쪽이 다르면 {기호: 쪽}으로 적혀 있다"""
+    """판단의 쪽. 앱이 적은 것만 쓴다. 회사마다 쪽이 다르면 {기호: 쪽}으로 적혀 있고, 회사를 묻지 않으면 섞인 것은 mixed다"""
     s = x.get('side')
-    s = s.get(firm) if isinstance(s, dict) else s
+    if isinstance(s, dict):
+        all_ = {v for v in s.values() if v in SIDES}
+        s = s.get(firm) if firm else (all_.pop() if len(all_) == 1 else 'mixed' if all_ else None)
     return s if s in SIDES else None
 
 
 def kick(hub):
     """레이더 kick: 변화 하나가 여러 회사에 미친 영향. 이기는 쪽과 지는 쪽, 반대 근거가 이미 나뉘어 있어 그대로 옮긴다"""
-    d = load(hub, 'radar/kick.json')
-    if not d or not isinstance(d.get('changes'), list):
-        return None
-    out = []
-    for c in d['changes']:
-        who = {**{x['t']: 'up' for x in c.get('win') or []}, **{x['t']: 'down' for x in c.get('lose') or []}}
-        both = {x['t'] for x in c.get('win') or []} & {x['t'] for x in c.get('lose') or []}
-        who.update({t: 'mixed' for t in both})
-        out.append({'id': f"kick-{c['id']}-{c['date']}", 'day': c['date'], 'kind': '변화', 'h': c['title'], 'firms': sorted(set(who) | set(c.get('say') or [])), 'topic': [c['tag']],
-                    'facts': [], 'view': c.get('so') or '', 'against': c.get('against') or '', 'side': who, 'by': '여러 회사 어닝콜 엮기', 'next': []})
-    return {'v': 1, 'app': 'kick', 'name': '실적 레이더 kick', 'at': d['asof'], 'url': '/radar/', 'off': [], 'items': out}
+    d, out = load(hub, 'radar/kick.json') or {}, []
+    for c in d.get('changes') or []:
+        win, lose = ({x['t'] for x in c.get(k) or []} for k in ('win', 'lose'))
+        who = {t: 'mixed' if t in win & lose else 'up' if t in win else 'down' for t in win | lose}
+        out.append({'id': f"kick-{c['id']}-{c['date']}", 'day': c['date'], 'kind': '변화', 'h': c['title'], 'firms': sorted(set(who) | set(c.get('say') or [])), 'topic': [c['tag']] if c.get('tag') else [],
+                    'facts': [], 'view': c.get('so') or '', 'against': c.get('against') or '', 'side': who, 'by': '레이더 kick', 'next': []})
+    return {'app': 'kick', 'name': '실적 레이더 kick', 'at': d.get('asof') or '', 'url': '/radar/', 'items': out}
 
 
 def soje(ledger):
-    """소재함에서 읽은 것(비공개). 누가 말했는지 확인 전인 소재라 사실이 아니라 판단 칸에 둔다"""
+    """소재함에서 읽은 것(비공개). 확인 전인 소재라 사실이 아니라 판단 칸에 둔다"""
     out = []
     for p in sorted(glob.glob(os.path.join(ledger, 'daily/소화', '20*.apps.json')))[-LIFE['소재']:]:
         d = load(p)
         for x in d.get('items') or []:
             out.append({'id': f"soje-{d['day']}-{x['id']}", 'day': d['day'], 'kind': '소재', 'h': x['title'], 'firms': sorted({f['ticker'] for f in x.get('firms') or [] if f.get('ticker')}),
-                        'facts': [], 'view': x.get('what') or '', 'by': '소재함 ' + str(x.get('source') or '확인 전'), 'next': []})
-    return {'v': 1, 'app': 'soje', 'name': '소재함', 'at': out[-1]['day'] if out else '', 'url': '', 'off': [], 'items': out}
+                        'facts': [], 'view': x.get('what') or '', 'by': '소재함', 'next': []})
+    return {'app': 'soje', 'name': '소재함', 'at': max((x['day'] for x in out), default=''), 'url': '', 'items': out}
 
 
 def files(hub, ledger=None):
-    """앱마다 낸 파일. (내용, 비공개인가)"""
-    for p in sorted(glob.glob(os.path.join(hub, 'core/data/apps', '*.json'))):
-        if os.path.basename(p) not in SKIP:
-            yield load(p), False
-    k = kick(hub)
-    if k:
-        yield k, False
+    """앱마다 낸 파일 [(내용, 비공개인가)]. 파일을 여는 곳은 여기 하나다"""
+    out = [(load(p), False) for p in sorted(glob.glob(os.path.join(hub, 'core/data/apps', '*.json'))) if os.path.basename(p) not in SKIP] + [(kick(hub), False)]
     if ledger:
-        for p in sorted(glob.glob(os.path.join(ledger, 'pool', '*.json'))):
-            if os.path.basename(p) not in ('index.json', 'score.json'):
-                yield load(p), True
-        yield soje(ledger), True
+        out += [(load(p), True) for p in sorted(glob.glob(os.path.join(ledger, 'pool', '*.json'))) if os.path.basename(p) != 'index.json'] + [(soje(ledger), True)]
+    return [(d, s) for d, s in out if d and d.get('items') is not None]
 
 
-def rows(hub, ledger=None, now=None):
-    """낸 정보를 한 줄기로. 빈 칸에는 기본값을 넣되 쪽과 사실 여부는 짐작하지 않는다"""
-    now, sec, out = now or today(), sectors(hub), []
-    for d, secret in files(hub, ledger):
-        off = set(d.get('off') or []) | set(d.get('cut') or [])
-        for x in d.get('items') or []:
-            if x['id'] in off:
+def day(v):
+    try:
+        return bool(re.fullmatch(r'\d{4}-\d\d-\d\d', v) and dt.date.fromisoformat(v))
+    except (TypeError, ValueError):
+        return False
+
+
+def faults(x, secret=False):
+    """정보 한 건의 잘못. 하나라도 있으면 창구에 나오지 않는다"""
+    if not isinstance(x, dict):
+        return ['정보가 아님']
+    bad = [f'{k}가 없음' for k in ('id', 'kind', 'h') if not isinstance(x.get(k), str) or not x[k]]
+    bad += [f'{k}의 날짜가 틀림' for k in ('day', 'until') if (k == 'day' or x.get(k)) and not day(x.get(k))]
+    bad += [f'{k}가 목록이 아님' for k in ('facts', 'firms', 'topic', 'next', 'from') if not isinstance(x.get(k) or [], list)]
+    if bad:
+        return bad
+    for f in x.get('facts') or []:
+        if not isinstance(f, dict) or not f.get('id') or not f.get('t'):
+            bad.append('번호나 문장이 빈 사실')
+        elif not any(isinstance(s, dict) and re.match('https?://', str(s.get('u'))) for s in f.get('src') or []):
+            bad.append(f"출처가 없는 사실 {f['id']}")
+    if not secret and any(y.get('secret') or y.get('pub') is False for y in [x, *(x.get('facts') or [])] if isinstance(y, dict)):
+        bad.append('비공개 정보가 공개 자리에 있음')
+    return bad
+
+
+def ids(x):
+    return [x['id'], *(f['id'] for f in x.get('facts') or [])]
+
+
+def rows(D, hub, now=None):
+    """낸 정보를 한 줄기로. 거둔 것과, 거둔 것을 가져다 쓴 것(from)은 몇 다리를 건넜어도 빠진다. (남은 것, 그 때문에 빠진 것)"""
+    now, sec, good = now or today(), sectors(hub), []
+    gone = {i for d, _ in D for i in [*(d.get('off') or []), *(d.get('cut') or [])]}
+    for d, secret in D:
+        for x in d['items']:
+            if faults(x, secret) or x['id'] in gone:
                 continue
-            topic = list(x.get('topic') or []) or sorted({s for t in x.get('firms') or [] for s in sec.get(t, [])})
-            until = x.get('until') or plus(x['day'], LIFE.get(x['kind'], 30))
-            out.append({**x, 'app': d['app'], 'name': d.get('name') or d['app'], 'url': d.get('url') or '', 'facts': [f for f in x.get('facts') or [] if f['id'] not in off],
-                        'topic': topic, 'until': until, 'by': x.get('by') or f"{d.get('name') or d['app']} {x['kind']}", 'old': until < now, 'secret': secret})
-    return out
+            name = d.get('name') or d['app']
+            good.append({**x, 'app': d['app'], 'name': name, 'url': d.get('url') or '', 'facts': [f for f in x.get('facts') or [] if f['id'] not in gone], 'firms': x.get('firms') or [], 'view': x.get('view') or '',
+                         'topic': x.get('topic') or sorted({s for t in x.get('firms') or [] for s in sec.get(t, [])}), 'until': x.get('until') or plus(x['day'], LIFE.get(x['kind'], 30)),
+                         'by': x.get('by') or f"{name} {x['kind']}", 'secret': secret})
+    fix = []
+    while hit := [x for x in good if gone & set(x.get('from') or [])]:
+        fix += [{'id': x['id'], 'app': x['app'], 'from': sorted(gone & set(x['from'])), 'secret': x['secret']} for x in hit]
+        gone |= {i for x in hit for i in ids(x)}
+        good = [x for x in good if x not in hit]
+    return [{**x, 'old': x['until'] < now} for x in good], fix
 
 
-def scores(hub, ledger=None):
-    """눈(by)마다 채점한 수와 맞은 수 {눈: [채점, 맞음]}"""
-    return {**(load(hub, 'core/data/pool/score.json') or {}), **((load(ledger, 'pool/score.json') or {}) if ledger else {})}
+def score(ledger):
+    """이미 있는 채점 결과를 눈마다 [채점, 맞음]으로 센다. 새로 채점하지 않는다. 늦음과 자료 없음은 세지 않는다"""
+    out = {}
+    for p, by, key, yes, no in (('daily/견줌.jsonl', 'Seoks Daily 기사', 'got', '맞음', '끊어짐'), ('future/kick/score.jsonl', '레이더 kick', 'done', '맞음', '틀림')):
+        p = os.path.join(ledger, p)
+        if os.path.exists(p):
+            with open(p, encoding='utf-8') as f:
+                got = [json.loads(s).get(key) for s in f if s.strip()]
+            out[by] = [got.count(yes) + got.count(no), got.count(yes)]
+    return {k: v for k, v in out.items() if v[0]}
 
 
 def rate(by, sc):   # 표본이 적을 때 한두 번 맞은 것으로 앞서지 않게 절반 쪽으로 당긴다
@@ -111,67 +145,62 @@ def rate(by, sc):   # 표본이 적을 때 한두 번 맞은 것으로 앞서지
     return (hit + 5) / (n + 10) if n >= MIN else None
 
 
-def order(L, sc, limit, firm=None):
-    """새것부터, 같은 날이면 잘 맞은 눈부터. 채점이 적은 눈의 자리를 남기고, 한쪽 판단만 남지 않게 한다"""
-    key = lambda x: (x['day'], rate(x['by'], sc) if rate(x['by'], sc) is not None else .5, x['id'])
-    L = sorted(L, key=key, reverse=True)
+def choose(L, sc, limit, firm=None, now=None):
+    """판단 고르기. 잘 맞은 눈이 먼저고 한 달이 지나면 무게가 절반이 된다. 반대쪽, 아직 채점이 적은 눈, 서로 다른 눈의 자리를 먼저 채운다"""
+    now = dt.date.fromisoformat(now or today())
+    w = lambda x: (rate(x['by'], sc) or .5) * .5 ** (max(0, (now - dt.date.fromisoformat(x['day'])).days) / 30)
+    L = sorted(L, key=lambda x: (w(x), x['day'], x['id']), reverse=True)
     if not limit or len(L) <= limit:
         return L
+    got = [next((x for x in L if side(x, firm) == s), None) for s in ('up', 'down')]
+    got = got if limit > 1 and all(got) else []
     young = [x for x in L if rate(x['by'], sc) is None]
-    top = L[:limit]
-    need = min(len(young), max(1, limit // SPARE)) - sum(x in young for x in top)
-    for x in [y for y in young if y not in top][:max(0, need)]:
-        top.remove([y for y in top if y not in young][-1])
-        top.append(x)
-    have = {side(x, firm) for x in top}
-    for a, b in (('up', 'down'), ('down', 'up')):
-        other = next((x for x in L if side(x, firm) == b), None)
-        if limit > 1 and a in have and b not in have and other:
-            out = [y for y in top if side(y, firm) is None] or [y for y in top if side(y, firm) == a][1:] or top[1:]
-            top.remove(out[-1])
-            top.append(other)
-    return sorted(top, key=key, reverse=True)
+    for x in young:
+        if len(got) < limit and sum(y in young for y in got) < max(1, limit // SPARE) and x not in got:
+            got.append(x)
+    for once in (True, False):   # 먼저 눈마다 하나씩, 그다음 나머지
+        for x in L:
+            if len(got) < limit and x not in got and not (once and x['by'] in {y['by'] for y in got}):
+                got.append(x)
+    return [x for x in L if x in got]
 
 
 def find(firm=None, topic=None, since=None, kind=None, app=None, limit=10, old=False, hub=HUB, ledger=None, now=None):
     """조건에 맞는 정보. app은 읽는 쪽의 이름이고 자기가 낸 것은 빼고 준다.
-    facts는 출처가 달린 사실, views는 판단이다. 둘을 섞지 않는다. split은 판단의 쪽이 갈린다는 뜻이다"""
+    facts는 출처가 달린 사실, guess는 아직 일어나지 않은 숫자(전망, 추정), views는 판단이다. 셋을 섞지 않는다. sides는 고르기 전 모두의 쪽 수다"""
     def ok(x):
-        return ((old or not x['old']) and x['app'] != app and (not firm or firm in (x.get('firms') or [])) and (not topic or any(topic in t for t in x['topic']))
+        return ((old or not x['old']) and x['app'] != app and (not firm or firm in x['firms']) and (not topic or any(topic in t for t in x['topic']))
                 and (not since or x['day'] >= since) and (not kind or x['kind'] == kind))
-    L, sc = [x for x in rows(hub, ledger, now) if ok(x)], scores(hub, ledger)
-    tag = lambda x: {k: x[k] for k in ('app', 'name', 'day', 'until', 'kind', 'secret')}
-    facts = [{**tag(x), 'item': x['id'], **f} for x in order([x for x in L if x['facts']], sc, limit, firm) for f in x['facts'] if not firm or not f.get('firms') or firm in f['firms']]
-    views = [{**tag(x), 'item': x['id'], 'h': x['h'], 'by': x['by'], 'score': sc.get(x['by']), 'side': side(x, firm), 'view': x['view'], 'against': x.get('against') or ''} for x in order([x for x in L if x.get('view')], sc, limit, firm)]
-    nxt = sorted(({**tag(x), 'item': x['id'], **n} for x in L for n in x.get('next') or [] if not firm or firm in (n.get('firms') or [])), key=lambda n: str(n['d']))
-    return {'facts': facts, 'views': views, 'next': nxt, 'split': {'up', 'down'} <= {v['side'] for v in views}}
+    L, sc = [x for x in rows(files(hub, ledger), hub, now)[0] if ok(x)], {**(load(hub, 'core/data/pool/score.json') or {}), **(score(ledger) if ledger else {})}
+    tag = lambda x: {'item': x['id'], **{k: x[k] for k in ('app', 'name', 'day', 'until', 'kind', 'secret')}}
+    flat = sorted(({**tag(x), **f} for x in L for f in x['facts'] if not firm or not f.get('firms') or firm in f['firms']), key=lambda f: (f['day'], f['id']), reverse=True)
+    real = lambda f: (f.get('num') or {}).get('kind', '실제') == '실제'
+    V = [x for x in L if x['view']]
+    views = [{**tag(x), 'h': x['h'], 'by': x['by'], 'score': sc.get(x['by']), 'side': side(x, firm), 'view': x['view'], 'against': x.get('against') or ''} for x in choose(V, sc, limit, firm, now)]
+    nxt = sorted(({**tag(x), **n} for x in L for n in x.get('next') or [] if not firm or firm in (n.get('firms') or [])), key=lambda n: str(n.get('d')))
+    return {'facts': [f for f in flat if real(f)][:limit or None], 'guess': [f for f in flat if not real(f)][:limit or None], 'views': views, 'next': nxt, 'sides': {s: sum(side(x, firm) == s for x in V) for s in SIDES}}
 
 
 def index(hub, ledger=None, now=None):
-    """사람과 화면이 보는 목록. 공개 목록에는 공개 정보만, 비공개 목록에는 비공개 정보만 담는다"""
-    D, sc = list(files(hub, ledger)), scores(hub, ledger)
-    pub, all_used = {d['app'] for d, s in D if not s}, {}
-    for d, _ in D:
-        for i in d.get('used') or []:
-            all_used.setdefault(i, []).append(d['app'])
-    R = rows(hub, ledger, now)
-    names = (load(hub, 'core/data/pool/apps.json') or {}).get('apps') or {}
-    def one(secret):
-        mine = [x for x in R if x['secret'] == secret]
-        used = all_used if secret else {i: L for i, U in all_used.items() if (L := [u for u in U if u in pub])}   # 공개 목록에는 비공개 앱의 이름도 쓴 횟수도 남지 않게
-        apps = []
+    """사람과 화면이 보는 목록. 공개 목록은 공개 파일만 읽은 것과 글자까지 같아야 한다"""
+    reg = (load(hub, 'core/data/pool/apps.json') or {}).get('apps') or {}
+    def one(D, secret, sc):
+        R, fix = rows(D, hub, now)
+        used = {}
+        for x in R:
+            for i in x.get('from') or []:
+                used.setdefault(i, []).append(x['app'])
+        mine, apps = [x for x in R if x['secret'] == secret], []
         for d, s in D:
             if s == secret:
-                ids = [x for x in mine if x['app'] == d['app']]
-                by = sorted({u for x in ids for i in [x['id'], *(f['id'] for f in x['facts'])] for u in used.get(i, [])} | {a for a, r in names.items() if d['app'] in (r.get('reads') or [])})
-                apps.append({'app': d['app'], 'name': d.get('name') or d['app'], 'at': d.get('at') or '', 'n': len(ids), 'live': sum(not x['old'] for x in ids), 'readers': by})
-        gone = {i: d['app'] for d, s in D if s == secret for i in {*(d.get('off') or []), *(d.get('cut') or [])}}
-        fix = [{'id': i, 'from': a, 'app': u} for i, a in sorted(gone.items()) for u in used.get(i, [])]
-        cols = ['id', 'app', 'day', 'until', 'kind', 'h', 'firms', 'topic', 'facts', 'side', 'used']
-        return {'v': 1, 'cols': cols, 'apps': apps, 'fix': fix, 'eyes': {b: sc[b] for b in sorted({x['by'] for x in mine}) if b in sc},
-                'rows': [[x['id'], x['app'], x['day'], x['until'], x['kind'], x['h'], x.get('firms') or [], x['topic'], len(x['facts']), x.get('side'), len(used.get(x['id'], []))]
+                L = [x for x in mine if x['app'] == d['app']]
+                apps.append({'app': d['app'], 'name': d.get('name') or d['app'], 'at': d.get('at') or '', 'live': sum(not x['old'] for x in L), 'bad': sum(bool(faults(x, s)) for x in d['items']),
+                             'readers': sorted({u for x in L for i in ids(x) for u in used.get(i, [])} | {a for a, r in reg.items() if d['app'] in (r.get('reads') or {})})})
+        return {'v': 1, 'cols': ['id', 'app', 'day', 'until', 'kind', 'h', 'firms', 'topic', 'facts', 'side', 'used'], 'apps': apps, 'fix': [{k: f[k] for k in ('id', 'app', 'from')} for f in fix if f['secret'] == secret], 'eyes': sc,
+                'rows': [[x['id'], x['app'], x['day'], x['until'], x['kind'], x['h'], x['firms'], x['topic'], len(x['facts']), x.get('side'), sum(len(used.get(i, [])) for i in ids(x))]
                          for x in sorted(mine, key=lambda x: (x['day'], x['id']), reverse=True) if not x['old']]}
-    return one(False), one(True) if ledger else None
+    pub = one(files(hub), False, load(hub, 'core/data/pool/score.json') or {})
+    return pub, one(files(hub, ledger), True, {}) if ledger else None
 
 
 def put(p, obj):
@@ -186,10 +215,9 @@ def put(p, obj):
 
 
 def check(hub, now=None):
-    """규칙을 어긴 곳. 가판대의 금융 앱마다 내는 것과 읽는 것이 명부에 있어야 한다"""
-    now, bad = now or today(), []
-    A = (load(hub, 'core/data/pool/apps.json') or {}).get('apps') or {}
-    gives = {os.path.basename(p)[:-5] for p in glob.glob(os.path.join(hub, 'core/data/apps', '*.json'))} | {'kick'}
+    """규칙을 어긴 곳. 가판대의 금융 앱마다 내는 것과 읽는 것이 명부에 있고, 적힌 대로 실제로 내고 읽어야 한다"""
+    now, bad, seen, D = now or today(), [], {}, files(hub)
+    A, gives = (load(hub, 'core/data/pool/apps.json') or {}).get('apps') or {}, {d['app'] for d, _ in D}
     for p in load(hub, 'projects.json')['projects']:
         if p.get('tab') != 'market' or p.get('hidden'):
             continue
@@ -198,23 +226,25 @@ def check(hub, now=None):
             bad.append(f'{who}: 명부 core/data/pool/apps.json에 없음. 내는 것(gives)과 읽는 것(reads)을 적을 것')
             continue
         w = a.get('wait') or {}
-        late = not (w.get('why') and re.fullmatch(r'\d{4}-\d\d-\d\d', str(w.get('by'))) and w['by'] >= now)
+        late = not (w.get('why') and day(w.get('by')) and w['by'] >= now)
         for k, say in (('gives', '창구에 내는 정보'), ('reads', '창구에서 읽는 정보')):
             if not a.get(k) and not (a.get('none') or {}).get(k) and late:
-                bad.append(f"{who}: {say}가 없음" + (f", 미룬 날 {w.get('by')}이 지남" if w else ''))
-        for g in a.get('gives') or []:
-            if g not in gives and not g.startswith('장부:'):
-                bad.append(f'{who}: 낸다고 적힌 {g}이 없음')
-    for d, _ in files(hub):
-        seen = set()
-        for x in d.get('items') or []:
-            miss = [k for k in ('id', 'day', 'kind', 'h', 'facts') if k not in x]
-            if miss or x.get('secret') or x.get('pub') is False:
-                bad.append(f"{d.get('app')} {x.get('id')}: " + ('빈 칸 ' + ', '.join(miss) if miss else '비공개 정보가 공개 자리에 있음'))
-            if x.get('id') in seen:
-                bad.append(f"{d.get('app')} {x['id']}: 번호가 겹침")
-            seen.add(x.get('id'))
-            bad += [f"{d['app']} {f.get('id')}: 출처가 없는 사실" for f in x.get('facts') or [] if not f.get('src')]
+                bad.append(f'{who}: {say}가 없음' + (f", 미룬 날 {w.get('by')}이 지남" if w else ''))
+        bad += [f'{who}: 낸다고 적힌 {g}이 창구에 없음' for g in a.get('gives') or [] if g not in gives and not g.startswith('장부:')]
+        for g, f in (a.get('reads') or {}).items():
+            f = os.path.join(hub, f)
+            if not os.path.isfile(f) or not CALL.search(open(f, encoding='utf-8').read()):
+                bad.append(f'{who}: {g}을 읽는다고 적힌 파일에 창구를 부르는 줄이 없음')
+    for d, _ in D:
+        for x in d['items']:
+            bad += [f"{d['app']} {x.get('id') if isinstance(x, dict) else ''}: {b}" for b in faults(x)]
+            for i in ids(x) if not faults(x) else []:
+                if i in seen:
+                    bad.append(f"{d['app']} {i}: {seen[i]}의 번호와 겹침")
+                seen[i] = d['app']
+    known = set(seen) | {i for d, _ in D for i in [*(d.get('off') or []), *(d.get('cut') or [])]}
+    # 비공개 정보의 번호가 공개 파일에 적히면 그것만으로 샌다. 지난 공개 번호와 가릴 수 없어 공개 앱이 낸 꼴인지로 본다
+    bad += [f"{d['app']} {x['id']}: 가져온 번호 {i}가 공개 창구에 없음" for d, _ in D for x in d['items'] if not faults(x) for i in x.get('from') or [] if i not in known]
     return bad
 
 
@@ -231,6 +261,8 @@ if __name__ == '__main__':
     if o.what == 'find':
         print(json.dumps(find(o.firm, o.topic, o.since, o.kind, o.app, o.limit, o.old, o.hub, o.ledger), ensure_ascii=False, indent=1))
     elif o.what == 'index':
+        if o.ledger:
+            put(os.path.join(o.hub, 'core/data/pool/score.json'), score(o.ledger))   # 눈마다 몇 번 가운데 몇 번 맞았나만. 공개된 글의 성적이다
         pub, sec = index(o.hub, o.ledger)
         a = put(os.path.join(o.hub, 'core/data/pool/index.json'), pub)
         b = put(os.path.join(o.ledger, 'pool/index.json'), sec) if sec else False

@@ -1,11 +1,11 @@
 {
- "_설명": "금융 앱마다 창구에 내는 것(gives)과 창구에서 읽는 것(reads). direct는 아직 창구를 거치지 않고 다른 앱의 파일을 바로 읽는 길. 뜻은 core/data/POOL.md",
+ "_설명": "금융 앱마다 창구에 내는 것(gives)과 창구에서 읽는 것(reads, 읽는 줄이 있는 파일). direct는 아직 창구를 거치지 않고 다른 앱의 파일을 바로 읽는 길. 뜻은 core/data/POOL.md",
  "apps": {
   "daily": {
    "gives": [
     "daily"
    ],
-   "reads": [],
+   "reads": {},
    "wait": {
     "why": "1월 3일 호부터 쓸 때 창구를 먼저 찾게 잇는다",
     "by": "2027-01-10"
@@ -16,9 +16,9 @@
     "radar",
     "kick"
    ],
-   "reads": [
-    "daily"
-   ],
+   "reads": {
+    "daily": "core/radar/v3/company.html"
+   },
    "direct": [
     "top100"
    ]
@@ -27,20 +27,22 @@
    "gives": [
     "top100"
    ],
-   "reads": [
-    "daily"
-   ],
+   "reads": {},
    "direct": [
     "radar"
-   ]
+   ],
+   "wait": {
+    "why": "회사 화면의 Daily 소식은 이어졌고, 레이더의 결과를 창구에서 읽게 옮긴다",
+    "by": "2027-01-17"
+   }
   },
   "tech": {
    "gives": [
     "tech"
    ],
-   "reads": [
-    "daily"
-   ],
+   "reads": {
+    "daily": "tech/plan.js"
+   },
    "direct": [
     "radar",
     "top100"
@@ -48,7 +50,7 @@
   },
   "wealth": {
    "gives": [],
-   "reads": [],
+   "reads": {},
    "direct": [
     "daily",
     "radar",
@@ -67,14 +69,14 @@
    "gives": [
     "장부:soje"
    ],
-   "reads": [],
+   "reads": {},
    "none": {
     "reads": "밖에서 온 소재를 담는 곳이라 읽을 것이 없다"
    }
   },
   "map": {
    "gives": [],
-   "reads": [],
+   "reads": {},
    "none": {
     "gives": "이어진 길을 그리는 그림이다",
     "reads": "정보의 내용이 아니라 길만 본다"
@@ -82,7 +84,7 @@
   },
   "seokonomy": {
    "gives": [],
-   "reads": [],
+   "reads": {},
    "none": {
     "gives": "지난 호만 보는 곳이다",
     "reads": "지난 호만 보는 곳이다"
